@@ -64,6 +64,22 @@ func test_hunt_takes_the_last_card_and_skips_an_empty_hand() -> void:
 	assert_bool(main.is_choosing()).is_false()
 
 
+## 한 장뿐인 손에 짝패가 오면 저절로 익히지 않고 둘 가운데 고른다 (독립 검토 12-27).
+func test_hunt_pair_card_is_a_choice_not_an_auto_pick() -> void:
+	await _open_main()
+	var pair: UpgradeDef = main.build.hero.major_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u and u.pair.size() == 2)[0]
+	CardFree.on = true
+	var caller := main.build.target_of(pair.pair[0]) as SkillDef
+	caller.set_meta(&"wide", SkillRows.full())
+	caller.set_meta(&"many", SkillRows.full())
+	(main.build.target_of(pair.pair[1]) as SkillDef).set_meta(&"wide", 1)
+	_offer(true, [&"vitality"])
+	assert_bool(main.is_choosing()).is_true()
+	assert_int(main.seal_choice.choices.size()).is_equal(2)
+	assert_int(main.seal_choice.choices.filter(func(u: UpgradeDef) -> bool: return u.pair.size() == 2).size()).is_equal(1)
+	assert_bool(main.seal_choice.choices.any(func(u: UpgradeDef) -> bool: return u.id == &"vitality")).is_true()
+
+
 func test_normal_stage_still_fills_with_herbs() -> void:
 	await _open_main()
 	_offer(false, [&"vitality"])

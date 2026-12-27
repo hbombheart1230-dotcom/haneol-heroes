@@ -16,6 +16,7 @@ var start := 0
 
 
 func _init() -> void:
+	CardFree.cap_all = SkillGrowthData.get_default().cap_normal  # 게임(StageApply)과 같게
 	var runs := _env("HH_OF_RUNS", 200.0)
 	for row: Array in [["보통 솜씨", 0.5, 0], ["잘하는 솜씨", 1.0, 3]]:
 		act = row[1]
@@ -99,11 +100,11 @@ func _run(hd: HeroData, st: StageTheme, step: int, mode: int, seed_value: int, p
 func _hunts(runs: int) -> void:
 	CardFree.on = true
 	var d := load(FoeHunt.PATH) as FoeHuntData
-	print("[offer-run] | 적장 사냥 | 고르기 (%d칸) | 약초 낀 손 | 첫 약초 손 | 첫 약초 칸 | 손의 기술 패가 한 기술(2장↑) | 기본 두 장 손 |" % RUNGS)
+	print("[offer-run] | 적장 사냥 | 고르기 (%d칸) | 약초 낀 손 | 첫 약초 손 | 첫 약초 칸 | 손의 기술 패가 한 기술(2장↑) | 기본 두 장 손 | 세 장 안 되는 손 |" % RUNGS)
 	for id: String in HEROES:
 		var hd := load("res://data/heroes/%s.tres" % id) as HeroData
 		var rules := FoeHuntRun.levels_for((load("res://data/runs/default_run.tres") as RunConfig).levels, d)
-		var s := {"picks": 0, "herb": 0, "first": 0, "rung": 0, "same": 0, "two": 0}
+		var s := {"picks": 0, "herb": 0, "first": 0, "rung": 0, "same": 0, "two": 0, "short": 0}
 		for r in runs:
 			var rng := RandomNumberGenerator.new()
 			rng.seed = 5000 + r
@@ -132,12 +133,13 @@ func _hunts(runs: int) -> void:
 				s.herb += int(hands[k].herb)
 				s.same += int(hands[k].same)
 				s.two += int(hands[k].two)
+				s.short += int(hands[k].short)
 				if hands[k].herb and not seen:
 					seen = true
 					s.first += k + 1
 					s.rung += rung_of[k]
 		var n := float(runs)
-		print("[offer-run] | %s | %.1f | %.2f | %.1f | %.1f | %.2f | %.2f |" % [id, s.picks / n, s.herb / n, s.first / n, s.rung / n, s.same / n, s.two / n])
+		print("[offer-run] | %s | %.1f | %.2f | %s | %s | %.2f | %.2f | %.2f |" % [id, s.picks / n, s.herb / n, "%.1f" % (s.first / n) if s.herb > 0 else "-", "%.1f" % (s.rung / n) if s.herb > 0 else "-", s.same / n, s.two / n, s.short / n])
 	CardFree.on = false
 
 
@@ -193,7 +195,7 @@ func _offer(b: RunBuild, p: RunProgress, rng: RandomNumberGenerator, gain: int, 
 	if not CardFree.on:  # 적장 사냥은 채우지 않는다
 		hand = FillerCards.top_up(hand, COUNT, rng)
 	if FormSides.mix(b, hand) == &"":
-		PairCards.mix(b, p.stacks, hand, rng)
+		PairCards.mix(b, p.stacks, hand, rng, CardFree.on)
 	var seen: Array = hand.filter(func(u: UpgradeDef) -> bool: return u.row != &"").map(func(u: UpgradeDef) -> StringName: return u.mods[0].target)
 	hands.append({"herb": hand.any(func(u: UpgradeDef) -> bool: return u is FillerCard), "one_left": open.size() == 1,
 		"same": seen.size() >= 2 and seen.count(seen[0]) == seen.size(), "short": hand.size() < COUNT,
