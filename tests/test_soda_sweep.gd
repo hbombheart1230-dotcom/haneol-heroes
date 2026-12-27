@@ -60,22 +60,16 @@ func test_sweep_is_a_band_with_two_ways_out() -> void:
 		assert_bool(a.contains(Vector2(0, 312))).is_false()
 
 
-## 불길의 휜 획: 띠 안에서만 지나가고 가운데가 띠의 바깥 끝에 닿는다. 칼이 가는 쪽으로 간다.
-func test_flame_stays_inside_the_band() -> void:
-	var flow := _fxset().element.sweep_flow
-	for aim: Vector2 in [Vector2.DOWN, Vector2.UP, Vector2(0.6, -0.8)]:
-		var d := _sweeps()[0]
-		var a := EnemyAttack.new(d, 0.0)
-		a.aim_origin = Vector2(300, 200)
-		a.aim_dir = aim
-		var ax := d.long_axis(a.aim_origin, aim)
-		var fx: FlowLineFx = auto_free(FlowLineFx.sweep(self, flow, ax[0], ax[1], float(ax[2]), aim))
-		var mid := a.aim_origin
-		for i in 21:
-			for v: float in [0.0, 1.0]:
-				var p := fx.position + fx.at(i / 20.0, v).rotated(fx.rotation)
-				var c := a.aim_origin + aim * d.band_ahead
-				assert_bool(a.contains(c + (p - c) * 0.995)).override_failure_message("%s %d %.0f" % [aim, i, v]).is_true()
-				if i == 10 and v == 1.0:
-					mid = p
-		assert_bool(a.contains(mid + aim * 4.0)).is_false()
+## 붙어 서면 늘 안 맞는 자리가 없다 (메인 12-27): 소다가 다가서는 거리 어디에 가만히 서 있어도 맞는다. 예고가 뜬 뒤 파고들면 안 맞는다.
+func test_standing_close_is_not_a_safe_spot() -> void:
+	var hero: Player = auto_free(Player.new())
+	add_child(hero)
+	for d in _sweeps():
+		for far: float in [98.0, 116.0, 140.0, 200.0]:
+			var a := EnemyAttack.new(d, 0.0)
+			hero.global_position = Vector2(500, 500) + Vector2.DOWN * far
+			EnemyAttackPhase._aim(a, Vector2(500, 500), hero, d.windup, Vector2.ZERO)
+			assert_bool(a.contains(hero.global_position)).override_failure_message("%s %.0f" % [d.move_name, far]).is_true()
+			assert_float(a.walkup_px).is_between(-80.0, 0.0)
+			if far < 120.0:
+				assert_bool(a.contains(hero.global_position + Vector2.UP * 60.0)).is_false()

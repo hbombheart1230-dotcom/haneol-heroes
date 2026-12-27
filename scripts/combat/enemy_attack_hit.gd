@@ -8,7 +8,7 @@ extends RefCounted
 static func check_escape(a: EnemyAttack, player: Player) -> void:
 	if a._evaded or player == null or player.is_dead():
 		return
-	var inside := contains(a, player.global_position)
+	var inside := covers(a, player.global_position)
 	if a._was_inside and not inside and (player.is_dashing() or (player.dashed_within(EnemyAttack.escape_window) and contains(a, player.dash_start_position()))) \
 			and not into_block(a, player):
 		a._evaded = true
@@ -51,6 +51,16 @@ static func into_block(a: EnemyAttack, player: Player) -> bool:
 ## 순수 로직: 제 둘레 거리 d가 충격파에 드는가. inner > 0이면 속 빈 고리 (inner 안은 안전), 0이면 꽉 찬 원.
 static func in_ring(d: float, inner: float, outer: float) -> bool:
 	return d <= outer and (inner <= 0.0 or d > inner)
+
+
+## 예고 전체 안인지 (33): 갈라진 띠(발톱)는 줄 사이 틈도 안으로 친다 — 틈을 스쳐 지나간 것만으로 빠져나간 셈이 되어 다른 줄에 멈춰도 안 맞았다.
+static func covers(a: EnemyAttack, pos: Vector2) -> bool:
+	var d := a.data
+	if d.band_lines <= 1 or d.band_tilt_deg == 0.0 or d.kind != EnemyAttackData.Kind.THRUST:
+		return contains(a, pos)
+	var way := d.tilt_dir(a.aim_dir)
+	var off := pos - a.aim_origin - a.aim_dir * d.band_ahead
+	return absf(off.dot(way)) <= d.length * 0.5 and absf(off.dot(way.orthogonal())) <= d.width * 0.5
 
 
 ## 예고 영역 안인지 (모양별).

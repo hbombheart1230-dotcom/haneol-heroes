@@ -116,6 +116,7 @@ line_gap = 56.0
 no_lane_flanks = true
 pick_kind = 3
 hurt_style = 1
+hero_knock = 2
 
 [sub_resource type="Resource" id="Q_pounce_lead"]
 script = ExtResource("2_attack")
