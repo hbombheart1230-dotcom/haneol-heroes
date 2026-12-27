@@ -34,6 +34,14 @@ func test_it_points_away_or_where_the_thumb_pushes() -> void:
 	assert_vector(DashCue.way(Vector2.ZERO, Vector2.ZERO, Vector2.ZERO)).is_equal(Vector2.DOWN)
 
 
+## 내닫기 화살촉에는 붓줄이 붙고 앞에서 쏘아져 나간다. 걸어서 푸는 올가미·우리는 이 그림을 안 쓴다 (count 0).
+func test_dash_lines_shoot_out_first() -> void:
+	assert_int(HintRule.DATA.dash_lines.size()).is_greater(1)
+	assert_float(DashCue.shot(0.0)).is_equal(0.0)
+	assert_float(DashCue.shot(HintRule.DATA.dash_shot * 0.5)).is_greater(0.6)
+	assert_float(DashCue.shot(1.0)).is_equal(1.0)
+
+
 ## 가리키는 뜻이 참인지: 이 넷은 정말 어느 쪽으로 내달아도 풀린다 (심지는 두 번).
 func test_any_direction_really_frees() -> void:
 	for path: String in [WAKI, FROG, GAL, SODA]:

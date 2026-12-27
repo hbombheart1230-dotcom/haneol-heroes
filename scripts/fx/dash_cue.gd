@@ -4,16 +4,16 @@ extends Node2D
 ## 사슬(와키)·붙잡힘(갈다합)·튕겨 날아감(오이당)에 하나, 심지(소다)에 둘 — 내달을 때마다 하나씩 사라진다.
 ## 이 넷은 어느 쪽으로 내달아도 풀린다: 손가락이 미는 쪽을 가리키고, 가만히 있으면 늘 대장 반대쪽.
 ## (날아가는 동안 나는 쪽 반대를 가리켜 봤더니 처음 보는 눈 넷 다 "대장에게 돌아가라는 건가" 하고 헷갈렸다, 12-24)
-## 갈로한·오시와케는 제 그림이 화살촉을 그린다. 두드리기·베기·등지기로 푸는 것에는 붙이지 않는다. 그리기 한 번 (같은 그림 한 장).
+## 갈로한·오시와케는 제 그림이 화살촉을 그린다. 두드리기·베기·등지기로 푸는 것에는 붙이지 않는다.
+## 뒤에 빠른 붓줄이 따라붙어 쏘아져 나간다 (33, HintRuleData.dash_lines): 걷기가 아니라 내닫기. 그리기 두 번 (붓줄·화살촉, 그림 한 장씩).
 
 const INK := Color(0.07, 0.045, 0.035, 0.9)
 const PALE := Color(0.98, 0.94, 0.82, 0.95)
 const PX := 84.0
-const OUT := Vector2(84.0, 112.0)  ## 화살촉이 오가는 거리 (허리에서)
 const HEAD_ROOM := 66.0  ## 위를 가리킬 땐 머리를, 아래는 체력 막대를 비켜 더 멀리
 const BAR_ROOM := 34.0
 const NEXT := 70.0  ## 둘째 화살촉까지
-const HZ := 2.6
+const HZ := 2.2
 const FADE := 0.16
 
 var run: WeakRef
@@ -62,6 +62,11 @@ static func way(from: Vector2, at: Vector2, push: Vector2) -> Vector2:
 	return off.normalized() if off.length_squared() > 1.0 else Vector2.DOWN
 
 
+## 순수: 한 번 쏘는 진행 k(0~1)에서 나아간 몫. 앞 dash_shot에 거의 다 나가고 끝에 멈춰 선다.
+static func shot(k: float) -> float:
+	return ease(clampf(k / HintRule.DATA.dash_shot, 0.0, 1.0), 0.35)
+
+
 func _process(delta: float) -> void:
 	_t += delta
 	var r := run.get_ref() as RefCounted
@@ -93,9 +98,18 @@ func _draw() -> void:
 		return
 	var k := fmod(_t * HZ, 1.0)
 	var a := hint.arrow(_held) * minf(_t / 0.1, 1.0) * lerpf(1.0, 0.75, k) * (1.0 - clampf((_t - _gone) / FADE, 0.0, 1.0) if _gone >= 0.0 else 1.0)
-	var far := lerpf(OUT.x, OUT.y, ease(k, 0.4)) + HEAD_ROOM * maxf(-_way.y, 0.0) + BAR_ROOM * maxf(_way.y, 0.0)
+	var go := shot(k)
+	var far := lerpf(HintRule.DATA.dash_out.x, HintRule.DATA.dash_out.y, go) + HEAD_ROOM * maxf(-_way.y, 0.0) + BAR_ROOM * maxf(_way.y, 0.0)
 	var from := to_local(legs.waist(p))
 	var sz := Vector2(PX, PX * 0.9)
+	for line in HintRule.DATA.dash_lines:  # 첫 화살촉 뒤에만: 영웅 몸에서 쏘아져 나간 길
+		var tail := line.y * go
+		if tail < 4.0:
+			continue
+		var side := _way.orthogonal() * line.x * PX
+		var mid := from + _way * (far - PX * 0.2 - tail * 0.5) + side
+		InkPaint.stamp(self, InkPaint.STROKE, mid, _way.angle() + PI, Vector2(tail + 8.0, line.z + 8.0), Color(INK, INK.a * a))
+		InkPaint.stamp(self, InkPaint.STROKE, mid, _way.angle() + PI, Vector2(tail, line.z), Color(PALE, PALE.a * a))
 	for i in _n:
 		var at := from + _way * (far + NEXT * i)
 		InkPaint.stamp(self, InkPaint.ARROW_HEAD, at, _way.angle(), sz * 1.32, Color(INK, INK.a * a))

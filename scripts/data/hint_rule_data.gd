@@ -15,3 +15,10 @@ extends Resource
 @export var arrow_wait_part: float = 0.4
 ## 기다렸다 뜨는 화살촉이 짙어지는 초.
 @export var arrow_in: float = 0.1
+## 내닫기로 푸는 것(DashCue)에만: 화살촉 뒤 빠른 붓줄. 걸어서 푸는 올가미·방패 우리의 화살촉에는 없다 (12-27: 처음 보는 눈이 둘을 못 갈랐다).
+## 한 줄에 하나: x = 옆 자리 (화살촉 크기의 몫), y = 꼬리 길이 (px), z = 굵기 (px). 비우면 붓줄 없음.
+@export var dash_lines: PackedVector3Array = PackedVector3Array([Vector3(0.0, 120.0, 20.0), Vector3(-0.3, 78.0, 13.0), Vector3(0.3, 92.0, 13.0)])
+## 화살촉이 튀어 나가는 거리 (허리에서, px: 처음, 끝). 걷기 화살촉(84~112)보다 멀리 쏘아진다.
+@export var dash_out: Vector2 = Vector2(58.0, 138.0)
+## 한 번 쏘는 동안 나아가는 몫 (나머지는 그 자리에서 옅어진다).
+@export var dash_shot: float = 0.35
