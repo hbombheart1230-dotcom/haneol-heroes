@@ -249,7 +249,8 @@ charge = SubResource("Charge")
 own_band = SubResource("OwnBand")
 gather = SubResource("Gather")
 snares = {
-"올가미 낚기": ExtResource("snare")
+"올가미 낚기": ExtResource("snare"),
+"frenzy_lasso": ExtResource("snare")
 }
 late = SubResource("LateStack")
 late_k = 0.9
