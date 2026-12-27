@@ -350,7 +350,7 @@ script = ExtResource("3_mod")
 target = &"counter"
 property = &"stab_ratio"
 op = 0
-value = 0.79
+value = 0.75
 
 [sub_resource type="Resource" id="Up_sundial_stab"]
 script = ExtResource("2_up")
