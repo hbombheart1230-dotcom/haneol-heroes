@@ -29,7 +29,7 @@ func before_test() -> void:
 	caster.enemy_source = func() -> Array: return enemies
 	add_child(caster)
 	caster.set_physics_process(false)
-	caster.skill_started.connect(func(s: SkillCaster.Slot, _d: SkillDef) -> void: casts.append(s))  # 나간 순간 (긴 칼바람은 skill_cast가 끝에 온다)
+	caster.skill_cast.connect(func(s: SkillCaster.Slot, _h: int) -> void: casts.append(s))
 	ctrl = auto_free(TouchController.new())  # 트리에 넣지 않음 (설정 파일 미사용)
 	ctrl.player = player
 	ctrl.skill_caster = caster
