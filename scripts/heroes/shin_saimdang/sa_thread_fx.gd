@@ -13,9 +13,9 @@ const BUD := 0.5    ## 한 적에게서 셋이 함께 떠날 때의 크기 몫: 
 const TAUT := 0.09  ## 다 건넌 뒤 줄이 곧게 당겨지는 초
 const STITCH := 0.26 ## 무는 획이 보이는 초
 const PRESS := 0.55 ## 꿴 적에서 더 굵어지는 몫
-const HAIRS: Array[Vector4] = [Vector4(-0.52, 0.12, 0.12, 0.1), Vector4(-0.36, 0.2, 0.03, 0.0), Vector4(0.38, 0.22, 0.0, 0.07), Vector4(0.55, 0.1, 0.2, 0.24),
-	Vector4(-0.24, 0.13, 0.08, 0.3), Vector4(-0.04, 0.2, 0.02, 0.12), Vector4(0.24, 0.12, 0.1, 0.36), Vector4(0.1, 0.07, 0.18, 0.42)]  ## 붓털 [옆 자리, 굵기 (둘 다 획 폭의 몫), 늦게 시작, 먼저 끝나는 몫]
-const DARK := 4         ## 앞의 이만큼은 먹 (획 밖으로 비져나가 끝이 갈라진다), 마지막 하나는 밝은 결, 나머지는 보라
+const HAIRS: Array[Vector4] = [Vector4(-0.52, 0.12, 0.12, 0.1), Vector4(-0.36, 0.2, 0.03, 0.0), Vector4(0.38, 0.22, 0.0, 0.07),
+	Vector4(-0.24, 0.13, 0.08, 0.3), Vector4(0.0, 0.24, 0.02, 0.12), Vector4(0.17, 0.07, 0.18, 0.42)]  ## 붓털 [옆 자리, 굵기 (둘 다 획 폭의 몫), 늦게 시작, 먼저 끝나는 몫]
+const DARK := 3         ## 앞의 이만큼은 먹 (획 밖으로 비져나가 끝이 갈라진다), 마지막 하나는 밝은 결, 나머지는 보라
 const SPLIT := 0.3      ## 먹 바탕은 획 끝의 이 몫 앞에서 멈춘다: 거기부터는 붓털만
 
 var knots: Array[PackedVector2Array] = []    ## 나비마다: 꿴 자리들 (줄이 당겨질 때의 곧은 길)
@@ -111,7 +111,7 @@ static func hairs(b: SaBrushBatch, way: PackedVector2Array, wide: float, press: 
 	for i in HAIRS.size():
 		var h := HAIRS[i]
 		var c := SaBrushBatch.INK if i < DARK else SaBrushBatch.LIGHT if i == HAIRS.size() - 1 else SaBrushBatch.VIOLET
-		_strand(b, mid, side, h.x, h.y, h.z, 1.0 - h.w, maxi(n / 2, 6), Color(c, a))
+		_strand(b, mid, side, h.x, h.y, h.z, 1.0 - h.w, n, Color(c, a))
 
 
 ## 가닥 하나: 획의 from~to 몫, 옆으로 off, 굵기 wide (둘 다 획 폭의 몫), 마디 n.
