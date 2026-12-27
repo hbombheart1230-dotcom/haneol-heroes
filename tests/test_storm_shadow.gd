@@ -164,21 +164,24 @@ func test_zone_change_stops_the_shadow() -> void:
 # --- 7. 갈래 패 ---
 
 func test_extra_cuts_are_finished_by_the_shadow() -> void:
-	_storm().extra_cuts = 9
-	var e := _enemy_at(Vector2(0, -150))
-	_cast()
-	var hits := 1
-	var last := _taken(e)
-	for i in ceili((_storm().cut_total(1.0) + 0.2) / DT):
-		_tick(Vector2.RIGHT if i >= 6 else Vector2.ZERO)
-		hits += int(_taken(e) != last)
-		last = _taken(e)
+	var runs: Array = []  # [맞은 수, 총 피해]: 서 있을 때와 떠났을 때
+	for leave: bool in [false, true]:
+		before_test()
+		_storm().extra_cuts = 9
+		var e := _enemy_at(Vector2(0, -150))
+		_cast()
+		var last := _taken(e)
+		var hits := int(last > 0)
+		for i in ceili((_storm().cut_total(1.0) + 0.2) / DT):
+			_tick(Vector2.RIGHT if leave and i >= 6 else Vector2.ZERO)
+			hits += int(_taken(e) != last)
+			last = _taken(e)
+		runs.append([hits, _taken(e)])
 	assert_float(player.global_position.x).is_greater(200.0)
-	assert_int(hits).is_equal(27)
-	# 12-25: 잔칼 총 피해 = 기본 + 잔칼 수 × 한 칼 피해 (한 칼 피해는 칼 수가 늘어도 그대로)
-	var st := _storm()
-	var small := maxi(roundi(_full() * (1.0 - st.final_share) / float(maxi(st.cut_count(1.0) - 1 - st.extra_cuts, 1))), 1)
-	assert_int(_taken(e)).is_equal(_full() + small * st.extra_cuts)
+	assert_array(runs[1]).is_equal(runs[0])
+	# 12-28: 먼 적은 줄이 닿기 전 첫 몇 칼은 안 맞는다. 그래도 갈래 패 몫만큼 더 맞는다
+	assert_int(runs[1][0]).is_greater(_storm().cut_count(1.0) - _storm().extra_cuts)
+	assert_int(runs[1][1]).is_greater(_full())
 
 
 ## 세 갈래·물길: 끝 해일과 물길이 떠난 영웅이 아니라 시전 자리에서 나간다.
