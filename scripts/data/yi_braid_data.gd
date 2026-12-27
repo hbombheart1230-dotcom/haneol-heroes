@@ -53,7 +53,7 @@ static var _d: YiBraidData
 @export var lunge: float = 0.16  ## 멈칫했다가 달려들어 무는 길
 @export var lunge_k: float = 0.45  ## 그 가운데 멈칫하는 동안 나아가는 몫
 @export_group("박자")
-@export var late: float = 0.02  ## 뒤 용이 뒤따르는 시각(초)
+@export var late: float = 0.04  ## 뒤 용이 뒤따르는 시각(초)
 @export var bite: PackedFloat32Array = PackedFloat32Array([0.14, 0.165, 0.19, 0.215])  ## 마리마다 무는 시각(초)
 @export var bite_show: PackedFloat32Array = PackedFloat32Array([0.11, 0.15, 0.185, 0.215])  ## 그림만: 마리마다 무는 모습의 시각 (간격 약 0.037초, "하나 둘 셋"). 때리는 시각은 bite 그대로
 @export var bite_all: float = 0.21  ## 넷째 장·완성: 머리들이 한꺼번에 무는 시각 (마지막 머리)
