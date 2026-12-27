@@ -107,6 +107,9 @@ extends Resource
 @export var shot_life: float = 0.95
 @export var shot_dark: Color = Color(0.3, 0.2, 0.12)
 @export var shot_light: Color = Color(0.95, 0.85, 0.65)
+@export_group("내려찍은 쪽으로 갈라지는 땅 (33)")
+## 친 적 → 맞은 자리 방향으로 맞는 원을 가로지르는 금과 돌 (AxeSplitFx). 없으면 없음.
+@export var split: AxeSplitData
 @export_group("퍼지는 물결 (판정이 고리일 때만)")
 @export var waves: int = 0
 @export var wave_gap: float = 0.09
