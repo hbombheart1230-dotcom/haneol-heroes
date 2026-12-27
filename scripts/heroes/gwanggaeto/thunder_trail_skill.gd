@@ -22,6 +22,7 @@ extends SkillDef
 ## 0보다 크면 (변형 꽂히는 벼락) 남은 전기가 길 끝으로 몰려와 이 안(px)의 가장 센 적에게 한 번 꽂힌다: 피해 = field_damage × field_final_hits.
 @export var field_final: float = 0.0
 @export var field_final_hits: float = 19.5
+@export var field_final_share: float = 0.5  ## 꽂힌 적 둘레와 창길의 적이 받는 몫
 ## 0보다 크면 (변형 남은 벼락) 달려간 벼락이 길에 남아 길 폭의 이 배 안을 네 번 더 친다 (ShockTrailZone).
 @export var field_spread: float = 0.0
 @export var field_shares := PackedFloat32Array([5.7, 3.0, 2.0, 2.0])  ## 한 번 = field_damage × (졸병 · 정예 · 중장 · 대장)
@@ -279,6 +280,7 @@ class TrailRun extends SkillRun:
 				z.no_art = true
 				z.damage = roundi(skill.field_damage * skill.field_final_hits)
 				z.reach = skill.field_final
+				z.share = skill.field_final_share
 				z.wait = calm
 				z.a = a
 				z.b = b

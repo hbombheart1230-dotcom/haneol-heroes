@@ -66,7 +66,6 @@ func test_its_strike_puts_no_mark_of_its_own_on_every_foe() -> void:
 	var ink := _build(SA, {}).hero.kit.dash as InkBleedSkill
 	assert_object(ink.vfx_hit).is_not_null()
 	assert_object(SynergyInkButterfly.bare(ink).vfx_hit).is_null()
-	assert_int(SynergyInkButterfly.bare(ink).soldier_fill.size()).is_equal(0)  # 좁아진 먹길의 졸병 채움은 나비에게 안 간다
 	assert_object(ink.vfx_hit).is_not_null()  # 발묵 자신은 그대로
 
 
@@ -129,7 +128,7 @@ func test_the_ink_lands_where_the_skill_lays_it() -> void:
 	var ink := rb.hero.kit.dash as InkBleedSkill
 	ctx.skill = ink
 	player.set("_dash_start_pos", player.global_position + Vector2(-330, 90))  # 긴 내닫기
-	var line := SynergyInkButterfly.path_of(ctx, ink)
+	var line := ink.path(ctx)
 	assert_float(line[0].distance_to(line[1])).is_greater(ink.min_length)
 	ink.cast(ctx, 0.0)
 	var pools := get_children().filter(func(c: Node) -> bool: return c is DamageZone)
@@ -138,12 +137,10 @@ func test_the_ink_lands_where_the_skill_lays_it() -> void:
 	assert_int(SynergyInkButterfly.lift_ink(ctx)).is_equal(0)  # 갓 번진 먹은 그대로
 
 
-## 넓게를 고른 먹은 붓길과 베낀 꽃으로 그린다: 나비가 떠나면 제 붓길이 옅어지고 (아직 치는 자리는 보인다), 완성의 마지막 타는 붓끝의 적을 친다 (독립 검토 12-26).
-func test_the_brush_path_folds_away_and_the_last_stroke_lands() -> void:
+## 넓게를 고른 먹은 붓길로 그린다: 나비가 떠나면 제 붓길이 옅어진다 (아직 치는 자리는 보인다, 독립 검토 12-26).
+func test_the_brush_path_folds_away() -> void:
 	var ink := _full(&"dash", &"").hero.kit.dash as InkBleedSkill
 	ctx.skill = ink
-	assert_bool(ink.washed()).is_true()
-	assert_object(ink._bloom_of(ink.finale_vfx)).is_not_same(ink.finale_vfx)
 	var a := player.global_position
 	var path := SaInkPathFx.new()  # 시험 판에는 효과 층이 없어 start가 안 그린다
 	path.ctx = ctx
@@ -156,21 +153,14 @@ func test_the_brush_path_folds_away_and_the_last_stroke_lands() -> void:
 	path._t = 1.0 + SaInkPathFx.GONE
 	assert_float(path.shade()).is_between(0.3, was * 0.4)  # 옅게, 그러나 아직 보인다
 	path.free()
-	enemies.clear()
-	_foe(a + Vector2(60, 0), SOLDIER)
-	_foe(a + Vector2(90, 20), UnframedBoss.of(BOSS))
-	assert_int(ink._last_stroke(ctx, a + Vector2(70, 0), a)).is_equal(2)
-	var whole := roundi(ink.finale_damage * ink.fill_k() * ink.wash_burst)
-	assert_int(int(enemies[1].get_meta(&"raw"))).is_equal(whole)  # 대장급은 온전히
-	assert_int(int(enemies[0].get_meta(&"raw"))).is_equal(ink.filled(roundi(ink.finale_damage * ink.fill_k() * ink.wash_burst * ink.wash_crowd), enemies[0]))
 
 
 ## 붓길의 띠는 한 번만 셈한다: 그어지는 동안의 그물이 다 그은 그물과 같은 점을 쓰고, 셰이더 배열 안에 든다.
 func test_the_brush_path_is_built_once() -> void:
-	for whole in [false, true]:
+	for cards: int in [1, 4]:
 		var path: SaInkPathFx = auto_free(SaInkPathFx.new())
-		path.wide = 170.0
-		path._plan(Vector2(260, -40), 4, whole)
+		path.wide = 106.0
+		path._plan(Vector2(260, -40), cards)
 		path._build()
 		path._build_tips()
 		assert_int(path._reach.size()).is_between(20, SaInkPathFx.MOST)
@@ -178,17 +168,17 @@ func test_the_brush_path_is_built_once() -> void:
 		assert_int(path._uv.size()).is_equal(path._ink.pts.size())
 		assert_int(path._raw.size()).is_equal(path._ink.pts.size())
 		assert_float(path._uv[-1].y).is_equal(2.0 * path._reach.size() - 1.0)
-		_push_frames(whole)
-	assert_vector(SaInkPathFx.grown(0.0)).is_equal(Vector4.ZERO)
-	assert_float(SaInkPathFx.grown(SaInkPathFx.TIP + 1.0 / 60.0).w).is_equal(0.0)  # 끝의 획은 자라기 전에 셈이 끝나 있다
-	assert_vector(SaInkPathFx.grown(SaInkPathFx.FLICK)).is_equal_approx(Vector4.ONE, Vector4.ONE * 0.001)
+		_push_frames(cards)
+	assert_vector(SaInkPathFx.grown(0.0)).is_equal(Vector2.ZERO)
+	assert_float(SaInkPathFx.grown(SaInkPathFx.TIP + 1.0 / 60.0).y).is_equal(0.0)  # 끝의 획은 자라기 전에 셈이 끝나 있다
+	assert_vector(SaInkPathFx.grown(SaInkPathFx.FLICK)).is_equal_approx(Vector2.ONE, Vector2.ONE * 0.001)
 
 
-## 틀을 밀어 본다: 끝의 획은 (2~4장의 가는 획도 완성의 갈래도) TIP에 한 번만 늘고, 다 그으면 셰이더를 뗀다.
-func _push_frames(whole: bool) -> void:
+## 틀을 밀어 본다: 끝의 획은 TIP에 한 번만 늘고, 다 그으면 셰이더를 뗀다.
+func _push_frames(cards: int) -> void:
 	var go: SaInkPathFx = auto_free(SaInkPathFx.new())
-	go.wide = 170.0
-	go._plan(Vector2(260, -40), 4, whole)
+	go.wide = 106.0
+	go._plan(Vector2(260, -40), cards)
 	go._build()
 	go._low = Node2D.new()
 	go.add_child(go._low)

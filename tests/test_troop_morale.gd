@@ -17,6 +17,7 @@ func before_test() -> void:
 	now = 100.0
 	EnemyAttack.clock = func() -> float: return now
 	d = TroopFlinch.data()
+	d.only_calls = false  # 여기서는 부를 무리 없이 박자만 본다 (부르는 북은 test_beat_call·test_drum_sit)
 	player = auto_free(Player.new())
 	var h := Health.new()
 	h.name = "Health"
@@ -32,6 +33,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	d.only_calls = true
 	await get_tree().process_frame
 	for c in sp.get_children():
 		c.free()

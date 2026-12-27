@@ -105,6 +105,8 @@ func tick(delta: float) -> int:
 
 ## 마지막 박자에 덤빌 수 있는 몹인가 (살아 있는 둘레 잡몹 또는 박자 정예, 대형은 대형 박자(FormationBrain 일제 사격)를 따른다).
 func _may_join(o: Enemy, on_beat: bool) -> bool:
+	if o != null and o.reaction != null and o.reaction.is_down():
+		return false  # 넘어지거나 주저앉은 몸은 끌려오지 않는다
 	if o == null or o == drummer or o.health.is_dead() or o.data == null or ((o.data.is_elite or o.data.is_boss) and not on_beat):
 		return false
 	return o.formation == null and o.global_position.distance_to(drummer.global_position) <= data.radius and not o.is_stunned() and o.attack != null

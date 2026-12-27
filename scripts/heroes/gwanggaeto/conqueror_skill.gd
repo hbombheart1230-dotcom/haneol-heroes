@@ -80,9 +80,9 @@ func _share(en: Enemy, ground_foot: bool) -> float:
 	return seal_crowd_strike if seal_ratio > 0.0 and restamp_delay > 0.0 and StrongestFoe.rank(en) == 0 else 1.0
 
 
-## 완성과 번지는 땅의 쾅은 이어 솟는 땅이 주연이다 (33): 맞은 적 위의 호는 뭉치면 회색 꽃잎으로 보였고, 발밑 먼지는 영웅과 금을 덮었다. 0장과 깊은 옥새는 그대로.
+## 완성과 두 변형의 쾅은 땅과 옥새가 주연이다 (33): 맞은 적 위의 호는 뭉치면 회색 꽃잎으로 보였고, 발밑 먼지는 영웅과 금을 덮었다. 0장은 그대로.
 func ground_shows() -> bool:
-	return restamp_delay > 0.0 and seal_ratio <= 0.0
+	return restamp_delay > 0.0
 
 
 func _less_dust(en: Enemy, center: Vector2) -> void:
@@ -108,7 +108,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 
 ## 내리찍기 한 번 (쿵-쿵-쾅). pin.id = 날리거나 띄우지 않을 적 (옥새에 박힌다), ground_foot = 졸병을 모두 땅에 둔다 (밀려 나가는 땅). 반환: 맞을 적 수.
 func strike(ctx: SkillContext, center: Vector2, dmg: int, pin: Dictionary = {}, ground_foot: bool = false) -> int:
-	var targets := BeatHits.alive(ctx.enemies_in_radius(center, radius)).filter(func(en: Enemy) -> bool: return not only_seen() or StrongestFoe.seen(en))
+	var targets := BeatHits.alive(ctx.enemies_in_radius(center, radius))
 	if beats <= 1:
 		for en in targets:
 			ComboSteps.push_out(en, center, launch_px * core_mult(en, center), knockback)
@@ -237,7 +237,7 @@ class HeaveRun extends GroundHeaveRun:
 
 	func _targets() -> Array[Enemy]:
 		var foes := ctx.enemies_in_radius(center, _reach())
-		return StrongestFoe.fair(foes, center, skill.reach_end()) if skill.wave_push > 0.0 else foes  # 번지는 땅: 기술의 끝 안, 화면 안의 적만
+		return StrongestFoe.within(foes, center, skill.reach_end()) if skill.wave_push > 0.0 else foes  # 번지는 땅: 기술의 끝 안의 적만
 
 	func _reach() -> float:
 		return skill.radius

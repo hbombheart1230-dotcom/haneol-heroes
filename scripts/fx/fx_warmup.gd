@@ -49,20 +49,26 @@ static func run(parent: Node, hero: HeroData, stage: StageTheme, extra: Array = 
 		layer.words = found["words"]
 		layer.flow = found["flow"]
 		layer.texts = warm_texts(hero, stage, parent.get_viewport().get_visible_rect().size.x if parent.is_inside_tree() else 0.0)
-		var sv := SubViewport.new()  # 본 화면이 아니라 숨은 작은 화면에 그린다: 막 곱한 알파 재질·COLOR를 스스로 쓰는 셰이더는 modulate를 무시해 첫 틀에 보였다 (32 "이상한 창문")
-		sv.size = Vector2i(SIZE_PX, SIZE_PX)
-		sv.transparent_bg = true
-		sv.use_hdr_2d = parent.get_viewport().use_hdr_2d if parent.is_inside_tree() else false  # 본 화면과 같은 형식이라야 같은 갈래가 데워진다
-		sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-		sv.gui_disable_input = true
-		if parent.is_inside_tree():  # 글자판은 배율마다 따로다: 본 화면(canvas_items 늘이기라 폰에서 1보다 큼)과 같은 배율로 그려야 데운 글자를 본 화면이 쓴다
-			sv.oversampling_override = parent.get_viewport().get_oversampling()
-		sv.add_child(layer)
-		parent.add_child(sv)
+		hide_in_view(parent, layer)
+		FoldRewarm.watch(parent, hero, stage)  # 접고 펼 때 글자판을 새 배율로 다시 데운다 (싸움 가운데 몰리지 않게)
 	last_ms = (Time.get_ticks_usec() - t0) / 1000.0
 	last_counts = "%s textures %d vfx %d sheets %d words %d" % [hero.id if hero else &"-", found["textures"].size(),
 		found["vfx"].size(), found["sheets"].size(), found["words"].size()]
 	return found
+
+
+## 예열 그림판을 본 화면이 아니라 숨은 작은 화면(SubViewport)에 건다 (run과 FoldRewarm이 같이 쓴다).
+static func hide_in_view(parent: Node, layer: Node) -> void:
+	var sv := SubViewport.new()  # 본 화면이 아니라 숨은 작은 화면에 그린다: 막 곱한 알파 재질·COLOR를 스스로 쓰는 셰이더는 modulate를 무시해 첫 틀에 보였다 (32 "이상한 창문")
+	sv.size = Vector2i(SIZE_PX, SIZE_PX)
+	sv.transparent_bg = true
+	sv.use_hdr_2d = parent.get_viewport().use_hdr_2d if parent.is_inside_tree() else false  # 본 화면과 같은 형식이라야 같은 갈래가 데워진다
+	sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	sv.gui_disable_input = true
+	if parent.is_inside_tree():  # 글자판은 배율마다 따로다: 본 화면(canvas_items 늘이기라 폰에서 1보다 큼)과 같은 배율로 그려야 데운 글자를 본 화면이 쓴다
+		sv.oversampling_override = parent.get_viewport().get_oversampling()
+	sv.add_child(layer)
+	parent.add_child(sv)
 
 
 ## 판 도중에 적이 바뀔 때 (적장 사냥의 다음 싸움): 그 적들의 효과만 더 예열한다. 설정 자원·글자는 판 시작에 했다.

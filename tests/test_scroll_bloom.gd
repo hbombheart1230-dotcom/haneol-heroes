@@ -127,7 +127,7 @@ func test_a_fallen_hero_ends_the_later_beats() -> void:
 	assert_int(_n(0)).is_equal(1)
 
 
-## 첫 타 뒤에 끝 밖으로 나간 적은 남은 타를 안 맞는다 (화면 밖도 같은 검사 StrongestFoe.fair).
+## 첫 타 뒤에 끝 밖으로 나간 적은 남은 타를 안 맞는다.
 func test_a_foe_gone_far_misses_the_later_beats() -> void:
 	var run := _start([[Vector2(90, 0), SOLDIER], [Vector2(80, 30), SOLDIER]])
 	await _to_first_beat(run)
@@ -149,13 +149,11 @@ func _to_first_beat(run: SkillRun) -> void:
 func test_the_bloom_waits_for_the_whole_scroll() -> void:
 	var s := _build(SA, {}).hero.kit.charge as CanvasSkill
 	assert_float(s.done_at()).is_equal_approx(s.delay, 0.001)
-	s.twin = 1
-	assert_float(s.done_at()).is_equal_approx(s.twin_gap + s.delay + CanvasSkill.TWIN_LATE, 0.001)  # 작은 화폭까지
 	s.unroll_ratio = 1.0
-	assert_float(s.done_at()).is_equal_approx(s.delay + s.curl_secs + CanvasForms.SPREAD, 0.001)
+	assert_float(s.done_at()).is_equal_approx(s.delay + s.form_gap + CanvasForms.SPREAD, 0.001)
 	s.unroll_ratio = 0.0
 	s.clamp_ratio = 1.0
-	assert_float(s.done_at()).is_equal_approx(s.delay + s.curl_secs * 0.8 + CanvasForms.BEATS[-1], 0.001)
+	assert_float(s.done_at()).is_equal_approx(s.delay + s.form_gap + CanvasForms.BEATS[-1], 0.001)
 
 
 func test_the_ink_runs_forward_and_never_repaints() -> void:
@@ -187,10 +185,9 @@ func test_the_ink_runs_forward_and_never_repaints() -> void:
 	assert_array(d._items).is_equal([other, far])
 
 
-## 완성은 베낀 그림으로 터진다: 화폭과 발묵 모두 화면에 나간 그 그림이 걷힌다 (독립 검토 12-26).
+## 완성도 0장과 같은 그림으로 터진다: 화폭과 발묵 모두 화면에 나간 그 그림이 걷힌다 (독립 검토 12-26).
 func test_the_finished_bursts_are_cleared_too() -> void:
 	var canvas := _full(&"charge", &"").hero.kit.charge as CanvasSkill
-	assert_object(canvas._ink_only(canvas.final_vfx)).is_not_same(canvas.final_vfx)
 	var ink := _full(&"dash", &"").hero.kit.dash as InkBleedSkill
 	var f: Feedback = auto_free(Feedback.new())
 	var d: VfxDecals = auto_free(VfxDecals.new())
@@ -200,8 +197,8 @@ func test_the_finished_bursts_are_cleared_too() -> void:
 	var was := Feedback.instance
 	Feedback.instance = f
 	f.decals = d
-	for pair: Array in [[canvas._ink_only(canvas.final_vfx), SynergyScrollBloom.inks(canvas)], [canvas._ink_only(canvas.beat_vfx), SynergyScrollBloom.inks(canvas)],
-			[ink._bloom_of(ink.finale_vfx), SynergyInkButterfly.inks(ink)]]:
+	for pair: Array in [[canvas.final_vfx, SynergyScrollBloom.inks(canvas)], [canvas.beat_vfx, SynergyScrollBloom.inks(canvas)],
+			[ink.finale_vfx, SynergyInkButterfly.inks(ink)]]:
 		d._items.clear()
 		d._items.append({"data": pair[0], "pos": Vector2.ZERO, "t": 0.02, "life": 0.55, "rot": 0.0, "spin": 0.0})
 		var c := VfxClear.hurry(pair[1], Vector2.ZERO, 150.0, 0.1)
@@ -244,3 +241,30 @@ func test_the_pair_adds_a_measured_share() -> void:
 		var k := 1.0 + float(more) / maxf(full["모두"], 1.0)
 		print("[form-ground] 피어난 그림 %s: 화폭 %s + 꽃 %d (%.2f배)" % [g[0], full, more, k])
 		assert_float(k).override_failure_message("%s %.2f" % [g[0], k]).is_between(1.05, g[2])
+
+
+## 가둘 때만 화면 안: 처음부터 화면 밖이면 꽃이 안 피고, 갇힌 뒤 화면 밖이 된 적은 꽃잎이 닿으면 맞는다 (사용자 12-27).
+func test_only_the_capture_asks_for_the_screen() -> void:
+	for seen_first: bool in [true, false]:
+		_build(SA, {})
+		var cam := Camera2D.new()
+		add_child(cam)
+		cam.make_current()
+		var hidden := Vector2(-200.0 - get_viewport().get_visible_rect().size.x * 0.5, 0)  # 오른쪽 끝이 -200
+		cam.global_position = Vector2.ZERO if seen_first else hidden
+		cam.reset_smoothing()
+		await get_tree().process_frame
+		await get_tree().process_frame
+		player.free()
+		var run := _start([[Vector2(90, 0), SOLDIER]])
+		assert_bool(run != null).is_equal(seen_first)
+		if run:
+			cam.global_position = hidden
+			cam.reset_smoothing()
+			await _spin(run, (player.hero.kit.charge as CanvasSkill).done_at() + 1.4)
+			assert_bool(StrongestFoe.seen(enemies[0])).is_false()
+			assert_int(_n(0)).is_greater(0)
+		cam.free()
+		for e: Enemy in enemies:
+			e.free()
+		player.free()

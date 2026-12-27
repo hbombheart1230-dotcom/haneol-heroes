@@ -219,6 +219,7 @@ func _attach() -> void:
 	m.set_shader_parameter("erode_gain", r.erode_gain)
 	m.set_shader_parameter("reveal", 1.0)
 	m.set_shader_parameter("erode", 0.0)
+	m.set_shader_parameter("taper", 1.0)  # 폭을 UV.y에 싣는다 (width_no)
 	material = m
 	if data and data.body_color.a > 0.0:
 		colour(data.body_color, data.rim_color, data.light_color)
@@ -319,6 +320,11 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
+## 순수: 그 마디 폭의 번호 (¼px 눈금, 1~4000). 셰이더가 무게로 써서 폭이 줄어드는 마디의 그림 결을 곧게 편다 (ink_stroke taper, 12-28 톱니).
+static func width_no(w: float) -> float:
+	return clampf(roundf(w * 4.0), 1.0, 4000.0)
+
+
 ## 이번 틀의 띠: 마디마다 두 점과 그림 좌표 (세모 차례·색은 안 변해 그대로 쓴다).
 var _pts := PackedVector2Array()
 var _uvs := PackedVector2Array()
@@ -387,5 +393,6 @@ func _build(h0: float, h: float) -> void:
 			_uvs.append(c + m)
 			continue
 		var x := uv.position.x + along * data.tex_end * uv.size.x
-		_uvs.append(Vector2(x, uv.position.y))
-		_uvs.append(Vector2(x, uv.end.y))
+		var wide_no := width_no(w)
+		_uvs.append(Vector2(x, wide_no + uv.position.y * 0.5))
+		_uvs.append(Vector2(x, wide_no + uv.end.y * 0.5))

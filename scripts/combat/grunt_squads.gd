@@ -16,6 +16,7 @@ class Squad:
 	var since := 0.0  # 지금 상태가 된 시각
 	var struck := {}  # 들어온 뒤 친 졸병
 	var tell_at := -INF  # 북이 부른 무리 (BeatCall): 이때부터 예고를 시작할 수 있다
+	var coming_at := -INF  # 북이 부르는 중 (BeatBuff): 이때까지 제 차례로는 안 들어오고, 들어올 자리는 비워 둔다
 	var guests := {}  # 줄 끝에 자리를 부탁한 밖의 적 (ask_place) → 마지막으로 부탁한 시각
 
 
@@ -80,6 +81,13 @@ static func calm(until: float) -> void:
 
 static func quiet_for(now: float) -> float:
 	return now - _heard_at
+
+
+## 이 졸병은 앞으로 secs초 못 친다 (주저앉은 동안은 제 소식을 못 전한다): 앉은 무리에게 차례가 가지 않게.
+static func not_ready(id: int, secs: float) -> void:
+	var m: Man = _men.get(id)
+	if m:
+		m.ready_in = maxf(m.ready_in, secs)
 
 
 static func is_inside(id: int) -> bool:

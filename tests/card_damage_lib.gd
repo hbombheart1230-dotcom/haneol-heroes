@@ -39,7 +39,8 @@ static func table(suite: Node, id: String, mode: int) -> void:
 
 
 ## 반환 [한 번에 준 피해, 맞은 수, 시전 수].
-static func one(suite: Node, id: String, mode: int, slot: String, wide: int, many: int, target: String, sd: int) -> Array:
+## form: 비어 있지 않으면 변형 패 (완성은 apply가 바탕으로 먼저 얹는다), base = true면 변형 없이 완성 바탕만 (변형 견줌, 12-28).
+static func one(suite: Node, id: String, mode: int, slot: String, wide: int, many: int, target: String, sd: int, form := &"", base := false, secs := 0.0) -> Array:
 	var rig = await Bal.make(suite, id, {"level": 1, "stacks": {}}, sd, 0.2)
 	SkillGrowthData.mode = mode
 	SkillGrowthData.top_open = mode > 0
@@ -47,6 +48,18 @@ static func one(suite: Node, id: String, mode: int, slot: String, wide: int, man
 	for k in 2:
 		for i in [wide, many][k]:
 			rig.build.apply(BossRush.find(rig.build.hero, StringName(ROWS[id][slot][k])))
+	if form != &"":
+		rig.build.apply(BossRush.find(rig.build.hero, form))
+	elif base:  # 완성 = 그 칸에서 저절로 붙던 장(auto)의 mods만 (고른 변형의 chosen_mods 빼고, 12-28 메인). 바탕 전용 패가 있는 영웅은 그 패.
+		var b0 := FormSides.base_of(rig.build.hero, StringName(slot))
+		if b0 == null:
+			for u: UpgradeDef in rig.build.hero.major_pool.upgrades:
+				if u and u.auto and u.form_of == StringName(slot):
+					b0 = u.duplicate() as UpgradeDef
+					b0.side = &""  # 변형 몫(chosen_mods)·고르기 규칙 없이 mods만 한 번
+					break
+		if b0 != null:
+			rig.build.apply(b0)
 	var started := [0]
 	var hits := [0]
 	rig.caster.skill_started.connect(func(s: int, _d: SkillDef) -> void:
@@ -54,6 +67,26 @@ static func one(suite: Node, id: String, mode: int, slot: String, wide: int, man
 			started[0] += 1)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = sd
+	if secs > 0.0:  # 12-28 메인: 대장은 서 있는 하나, 떼는 다가오는 졸병 물결(가까이 오면 앞쪽 먼 데서 다시 걸어옴)로 secs초 동안 쓸 수 있을 때마다 (쿨 그대로)
+		for e: Enemy in _foes(rig, target, rng):
+			e.health.damaged.connect(func(_a: Node, _b: int, _c: int, _d: int, _e: float, _f: int) -> void: hits[0] += 1)
+			rig.list.append(e)
+		var waves := func() -> void:
+			if target == "대장":
+				return
+			for e in rig.list:
+				if is_instance_valid(e) and e.global_position.distance_to(rig.p.global_position) < 70.0:
+					e.global_position = Vector2.from_angle(-PI * 0.5 + rng.randf_range(-1.2, 1.2)) * rng.randf_range(300.0, 380.0)
+		var left := secs
+		while left > 0.0:
+			if rig.caster.cooldown_left(SLOTS[slot]) <= 0.0:
+				rig.solo(SLOTS[slot], 0.1)
+			else:
+				rig.run(0.1, waves)
+			left -= 0.1
+		var got2 := float(rig.total())
+		rig.teardown()
+		return [got2, hits[0], started[0]]
 	for c in CASTS:
 		for e in rig.list:
 			if is_instance_valid(e):
