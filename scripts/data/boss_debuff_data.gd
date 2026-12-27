@@ -135,6 +135,8 @@ enum Kind { TETHER, SWALLOW, WET, BLIND, GRASS, FLING, DRAG, CAGE, FUSE, GRAB, S
 @export var steam_time: float = 0.42
 @export var spring_time: float = 0.8
 @export var dust_time: float = 0.55
+## 배가 닿는 순간 겨눈 쪽 부채꼴로 밀려 나가는 물마루 (그림만, 끝 = 판정 반지름).
+@export var splash: WaveFrontData
 @export_group("독풀 (GRASS)")
 ## 비워 두는 길 수 (첫째는 늘 대장 쪽) · hurt_every초마다 닳는 최대 체력 몫. 번지는 지름은 spread_width.
 @export var lanes: PackedFloat32Array = PackedFloat32Array([2.0, 1.0, 1.0])

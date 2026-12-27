@@ -9,7 +9,8 @@ const GROW := 110.0  ## 보이는 곳보다 이만큼 넓게 (내닫는 동안 �
 const EDGE := 22.0  ## 살 곳 줄 앞에 남기는 틈 px
 const FAR := -99.0  ## 다 지난 때 (안 그려짐)
 const AIR_Z := 18
-const LOOKS := ["res://data/vfx/pilsal/oshiwake_arrow_rain.tres", "res://data/vfx/pilsal/murongxi_snow_wall.tres", "res://data/vfx/pilsal/limanju_ice_rift.tres"]  ## 예열할 때 셰이더로 찾는 자료들
+const LOOKS := ["res://data/vfx/pilsal/oshiwake_arrow_rain.tres", "res://data/vfx/pilsal/murongxi_snow_wall.tres", "res://data/vfx/pilsal/limanju_ice_rift.tres",
+	"res://data/vfx/pilsal/kurushima_breaker.tres"]  ## 예열할 때 셰이더로 찾는 자료들
 
 var d: StrikeFieldData
 var kind := 0
@@ -212,7 +213,7 @@ func _process(delta: float) -> void:
 
 ## 예열: 여러 개를 한 번에 그리는 길(MultiMesh)이라 네모로는 안 데워진다. 이 셰이더가 여기 것이면 true.
 static func warm_shader(parent: Node, sh: Shader) -> bool:
-	if not sh in [ArrowRain.SHADER, SnowWall.SHADER, IceRift.SHADER]:
+	if not sh in [ArrowRain.SHADER, SnowWall.SHADER, IceRift.SHADER, WaveFront.SHADER]:
 		return false
 	for path: String in LOOKS:
 		var data := load(path) as StrikeFieldData  # 다 이미 전장 자료로 읽혀 있거나 아주 작다

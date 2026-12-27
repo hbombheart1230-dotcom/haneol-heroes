@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="WaveFrontData" format=3]
+
+; 오이당 배 튕기기 (33): 배가 닿는 순간 연못물이 부채꼴 물마루로 밀려 나간다. 흔들림은 배 튕기기가 따로 낸다.
+[ext_resource type="Script" path="res://scripts/data/wave_front_data.gd" id="1_d"]
+[ext_resource type="Resource" path="res://data/vfx/flow/oidang_pond.tres" id="2_p"]
+
+[resource]
+script = ExtResource("1_d")
+palette = ExtResource("2_p")
+height = 220.0
+rough = Vector2(70, 0.65)
+trail = 260.0
+drops = 34
+speed = 2300.0
+lead = 0.0
+from_px = 215.0
+fan_degrees = 130.0
+stay = Vector2(0.3, 0.3)
+fade = 0.42
+shake = 0.0
