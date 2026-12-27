@@ -69,6 +69,8 @@ extends Resource
 @export var chip_fly: float = 0.42
 ## 0 = 모난 돌·널 (구르고 튄다), 1 = 젖은 진흙 (둥글고, 날 때 꼬리가 늘어지고, 떨어지면 납작하게 붙어 잠깐 남는다).
 @export_range(0.0, 1.0) var chip_soft: float = 0.0
+## 조각이 남는 시간 (초).
+@export var chip_life: float = 1.0
 @export var chip_dark: Color = Color(0.5, 0.33, 0.17)
 @export var chip_light: Color = Color(1.0, 0.78, 0.42)
 @export_group("밀려나는 먼지·연기")

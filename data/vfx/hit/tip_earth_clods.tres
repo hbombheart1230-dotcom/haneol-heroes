@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="BossHitData" format=3]
+
+; 만주 정예·중장 찌르기·돌진 끝 (33): 맞는 폭 안에서 흙덩이가 들려 떨어진다. 짙은 흙 몸이 짙은 바닥에 붙어 보여서.
+[ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
+[ext_resource type="Resource" path="res://data/vfx/flow/dug_soil_palette.tres" id="2_pal"]
+
+[resource]
+script = ExtResource("1_hit")
+palette = ExtResource("2_pal")
+from = 0.1
+rise = 0.95
+thick = 0.3
+trail = 0.15
+fly = 0.34
+life = 0.5
+squash = 0.85
+shade_life = 0.4
+chips = true
+chip_size = 0.34
+chip_long = 1.15
+chip_rise = 0.8
+chip_from = 0.2
+chip_fly = 0.36
+chip_life = 0.55
+cool = 0.05
+chip_dark = Color(0.28, 0.16, 0.085, 1)
+chip_light = Color(0.97, 0.82, 0.56, 1)

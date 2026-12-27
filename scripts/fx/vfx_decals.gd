@@ -170,7 +170,7 @@ func burst(d: SkillVfxData, pos: Vector2, dir: Vector2 = Vector2.ZERO, level: in
 			pl["band_k"] = d.fitted_size(band_radius) / size
 		pieces.pieces(d, pos, dir, level, size, pl)
 	for i in (0 if pieced else (maxi(d.layers_for(level), 1) if d.whole_fade else d.layers_for(level))):
-		_items.append({"data": d, "pos": pos, "rot": base_rot + feel.decal_layer_turn * i,
+		_items.append({"data": d, "pos": pos, "aim": dir.angle(), "rot": base_rot + feel.decal_layer_turn * i,
 			"spin": d.decal_spin * (1.0 if i % 2 == 0 else -1.0), "size": size * pow(feel.decal_layer_shrink, i),
 			"t": 0.0, "life": d.decal_time * float(pl["time"]), "bright": bright, "grow": BossBrush.grow_of(d, StrikePeak.grow_of(d, float(pl["grow"]))),
 			"glow_k": pl["glow_k"], "glow": VfxRamp.glow_of(d.ramp, d.glow_for(level)) * float(pl["light"]) if i == 0 else 0.0,
@@ -275,7 +275,7 @@ func draw_item(to: CanvasItem, it: Dictionary, feet: Array) -> void:
 	var tex := d.decal_at(float(it["t"]))
 	if tex == null:
 		return
-	to.draw_set_transform(it["pos"], float(it["rot"]), Vector2.ONE)
+	to.draw_set_transform_matrix(VfxLongDecal.place(it) * Transform2D(float(it["rot"]), Vector2.ZERO))
 	to.draw_texture_rect(tex, Rect2(Vector2.ONE * -sh.y * 0.5, Vector2.ONE * sh.y), false, d.ink_color(float(it["bright"]), sh.z))
 
 
@@ -288,10 +288,9 @@ func _draw_stroke() -> void:
 		if not StrokeReveal.wants(d, t) or BossBrush.sweeps(d):
 			continue
 		var tex := d.decal_at(t)
-		if tex == null:
-			continue
+		if tex == null: continue
 		var sh := _shape(it)
-		_stroke.draw_set_transform(it["pos"], float(it["rot"]), Vector2.ONE)
+		_stroke.draw_set_transform_matrix(VfxLongDecal.place(it) * Transform2D(float(it["rot"]), Vector2.ZERO))
 		_stroke.draw_texture_rect(tex, Rect2(Vector2.ONE * -sh.y * 0.5, Vector2.ONE * sh.y), false,
 			d.ink_color(float(it["bright"]), StrokeReveal.painted(d, t, StrokeReveal.draw_on_of(d))))
 	_stroke.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
@@ -304,7 +303,8 @@ func _draw_sweep() -> void:
 		var d: SkillVfxData = it["data"]
 		var t := float(it["t"])
 		if BossBrush.sweeps(d) and StrokeReveal.wants(d, t):
-			BossBrush.fan(_sweep.get_canvas_item(), d.decal_at(t), d, it["pos"], _shape(it).y, float(it["rot"]),
+			_sweep.draw_set_transform_matrix(VfxLongDecal.place(it))
+			BossBrush.fan(_sweep.get_canvas_item(), d.decal_at(t), d, Vector2.ZERO, _shape(it).y, float(it["rot"]),
 				StrokeReveal.painted(d, t, StrokeReveal.draw_on_of(d)), d.ink_color(float(it["bright"]), 1.0))
 
 

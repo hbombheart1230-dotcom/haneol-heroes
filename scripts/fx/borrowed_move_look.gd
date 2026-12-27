@@ -70,15 +70,19 @@ static func snug(fx: EnemyFxSet, d: EnemyAttackData, slot: EnemyFxSet.Slot, v: S
 		p["fit"] = float(p["fit"]) / v.donut_out
 	p["keep_size"] = true
 	var k := el.tip_time if tip else 1.0
-	var key := [v, k]
+	var long := el.thrust_long if tip and d.kind == EnemyAttackData.Kind.THRUST else 1.0
+	var key := [v, k, long]
 	var out: SkillVfxData = _snug.get(key)
 	if out == null:
 		out = _kept(v, k)
+		out.decal_long = long
 		if v.stack:
 			out.stack = v.stack.duplicate() as VfxStackData
 			var ls: Array[SkillVfxData] = []
 			for l in v.stack.layers:
 				ls.append(_kept(l, k) if l else null)
+				if l:
+					ls[-1].decal_long = long
 			out.stack.layers = ls
 			var z := PackedFloat32Array()
 			for x in v.stack.sizes:
@@ -90,6 +94,15 @@ static func snug(fx: EnemyFxSet, d: EnemyAttackData, slot: EnemyFxSet.Slot, v: S
 			out.stack.delays = dl
 		_snug[key] = out
 	return out
+
+
+## 끝 터짐과 함께 밖으로 튀는 조각·금 (BossElementSet.tip_hits). snug 뒤에 부른다 (크기 = 그때 정해진 fit).
+static func tip_scatter(fx: EnemyFxSet, d: EnemyAttackData, p: Dictionary) -> void:
+	var el := _borrowed(fx) if fx else null
+	if el == null or not el.snug or p.is_empty() or not d.kind in [EnemyAttackData.Kind.CHARGE, EnemyAttackData.Kind.THRUST]:
+		return
+	for i in el.tip_hits.size():
+		BossHitFx.play(el.tip_hits[i], p["pos"], float(p["fit"]) * (el.tip_hit_k[i] if i < el.tip_hit_k.size() else 1.0))
 
 
 static func _kept(v: SkillVfxData, k: float) -> SkillVfxData:

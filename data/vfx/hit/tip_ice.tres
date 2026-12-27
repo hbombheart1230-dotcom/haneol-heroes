@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="BossHitData" format=3]
+
+; 정예·중장 찌르기·돌진 끝에서 밖으로 튀는 얼음 조각과 금 (33): 0.15초 안에 사라진다. 맞는 폭은 가운데 몸이 말한다.
+[ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
+[ext_resource type="Resource" path="res://data/vfx/flow/ice_palette.tres" id="2_pal"]
+
+[resource]
+script = ExtResource("1_hit")
+palette = ExtResource("2_pal")
+jets = false
+shade = false
+squash = 0.9
+life = 0.2
+crack = 0.92
+crack_life = 0.2
+chips = true
+chip_size = 0.11
+chip_long = 2.4
+chip_rise = 0.22
+chip_from = 0.36
+chip_fly = 0.17
+chip_life = 0.2
+cool = 0.0
+chip_dark = Color(0.3, 0.6, 0.72, 1)
+chip_light = Color(0.95, 0.98, 1, 1)
