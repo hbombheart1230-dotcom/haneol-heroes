@@ -242,6 +242,34 @@ func test_the_seam_bends_and_stays_shut() -> void:
 			assert_float(BrokenGroundFx.bend(s.y, s, phase)).is_equal_approx(0.0, 0.01)
 
 
+## 그 꺾임이 그려지는 그물까지 간다: 맞닿은 변의 점들이 곧은 줄에서 벗어난 폭 (이빨만이면 5px 안쪽).
+func test_the_drawn_seam_is_not_a_ruler_line() -> void:
+	var plates := BrokenGround.plan(270.0, Vector2.ZERO)
+	var bent := BrokenGroundFx.seams(plates)
+	for k in 8:
+		var arr := BrokenGroundFx.mesh(plates).surface_get_arrays(0)
+		var uvs: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
+		var cols: PackedColorArray = arr[Mesh.ARRAY_COLOR]
+		var more: PackedFloat32Array = arr[Mesh.ARRAY_CUSTOM0]
+		var seen := 0
+		for n in plates.size():
+			var shape := plates[n].shape
+			for e in shape.size():
+				var s: Vector3 = bent[n][e]
+				if s.x <= 0.0:
+					continue
+				seen += 1
+				var u := shape[e].direction_to(shape[(e + 1) % shape.size()])
+				var off := []
+				for i in uvs.size():  # 윗면(COLOR.b 1)에서 이 판(CUSTOM0.y)의 점만
+					var d := u.cross(uvs[i] - shape[e])
+					if cols[i].b > 0.75 and roundi(more[i * 2 + 1]) == n and uvs[i].y > s.y + 15.0 and uvs[i].y < s.z - 15.0 and absf(d) < 25.0:
+						off.append(d)
+				assert_int(off.size()).is_greater(3)
+				assert_float(float(off.max()) - float(off.min())).override_failure_message(str(off)).is_greater(6.0)
+		assert_int(seen).is_equal(2)
+
+
 ## 번지는 땅의 칸은 바닥에 그린 금을 따라 뜯기니 꺾지 않는다.
 func test_the_spreading_ground_does_not_bend() -> void:
 	var plates := BrokenGround.plan(270.0, Vector2.ZERO)
