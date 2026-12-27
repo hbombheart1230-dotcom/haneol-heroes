@@ -95,13 +95,6 @@ property = &"twin"
 op = 0
 value = 1.0
 
-[sub_resource type="Resource" id="Mod_major_twin_1"]
-script = ExtResource("3_mod")
-target = &"charge"
-property = &"curl_share"
-op = 0
-value = 0.6
-
 [sub_resource type="Resource" id="Mod_major_twin_2"]
 script = ExtResource("3_mod")
 target = &"charge"
@@ -131,7 +124,7 @@ icon = ExtResource("icon_major_twin")
 color = Color(0.55, 0.3, 0.62, 1)
 max_stacks = 1
 weight = 0.0
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_twin_0"), SubResource("Mod_major_twin_1"), SubResource("Mod_major_twin_2"), SubResource("Mod_major_twin_3")])
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_twin_0"), SubResource("Mod_major_twin_2"), SubResource("Mod_major_twin_3")])
 
 [sub_resource type="Resource" id="Mod_major_petals_0"]
 script = ExtResource("3_mod")
