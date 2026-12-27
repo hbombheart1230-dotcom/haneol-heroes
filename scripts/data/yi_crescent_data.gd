@@ -19,8 +19,15 @@ extends Resource
 @export var head_span: float = 0.0
 @export var head_z: int = 24
 ## 그림에서 날(갈필로 풀리는 끝)이 안 보이는 만큼 획 끝을 더 길게 (맞는 끝에 대한 배). 막타도 같은 몫. 12-27: 그림에서 끝이 맞는 끝의 7할이었다.
+## 가로 베기 줄 쌓기: 첫 줄 거리(px), 마지막 잔 줄은 맞는 끝(반경)의 이 몫, 줄 굵기(휜 폭 px: 가까운 줄 ~ 먼 줄), 막타 뒤 남는 초와 줄마다 늦춰 사라지는 초, 마르는 초.
+@export var row_near: float = 100.0
+@export var row_far_k: float = 0.92
+@export var row_bend: Vector2 = Vector2(34.0, 58.0)
+@export var stack_hold: float = 0.12
+@export var stack_step: float = 0.035
+@export var stack_dry: float = 0.22
 @export var reach_over: float = 1.26
-@export var last_over: float = 1.16
+@export var last_over: float = 1.0
 ## 앞으로 뻗는 획 (12-27 사용자 "앞으로 길어져야"): 시작은 영웅 앞 (반경의 몫, 짧은 것 ~ 긴 것), 끝은 reach_k. 휜 폭은 길이의 몫 (bend_k).
 @export var start_k: Vector2 = Vector2(0.1, 0.3)
 ## 마르는 초 = 다음 칼까지 간격 × dry_gaps, dry 안에서 (한 번에 둘셋만 보이게).

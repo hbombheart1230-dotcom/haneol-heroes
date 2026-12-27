@@ -7,13 +7,16 @@ static var _fit: Dictionary = {}
 
 
 ## 잔 칼 k번째 (hit_in초 뒤 판정, gap = 다음 칼까지 초). 반환: 그 획의 자리 (시험).
-static func cut(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vector2, k: int, hit_in: float, gap: float, side := false) -> Array:
+static func cut(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vector2, k: int, hit_in: float, gap: float, side := false, n := 0, last_in := 0.0) -> Array:
 	var l := s.look.crescent
-	var p := place(s, center, dir, k, side)
+	var p := place(s, center, dir, k, side, n)
 	var pair := s.side_cuts > 0
 	var dry := clampf(gap * l.dry_gaps * (l.pair_gap_k if pair else 1.0), l.pair_dry if pair else l.dry.x, l.dry.y)
+	var cd := dried(l.cut, dry)
+	if n > 0 and not side and not s.is_line():  # 가로 베기를 앞으로 쌓기: 앞서 그은 획은 남았다가, 막타가 그어진 뒤 가까운 줄부터 사라진다
+		cd = held(l.cut, last_in + l.stack_hold + k * l.stack_step, l.stack_dry)
 	_at(ctx, l.cut.draw, hit_in, func(parent: Node, age: float) -> void:
-		_aged(_brush_cut(ctx, parent, l, dried(l.cut, dry), p, age), age))
+		_aged(_brush_cut(ctx, parent, l, cd, p, age), age))
 	return p
 
 
@@ -26,9 +29,11 @@ static func _len_r(s: BladeStormSkill) -> float:
 const LINE_FILL := 0.8  ## 외줄기 앞 칼질 획의 현 = 그 자리 맞는 폭 × 이 값
 
 
-static func place(s: BladeStormSkill, center: Vector2, dir: Vector2, k: int, side := false) -> Array:
+static func place(s: BladeStormSkill, center: Vector2, dir: Vector2, k: int, side := false, n := 0) -> Array:
 	var l := s.look.crescent
 	var narrow := side or s.is_line()  # 옆 칼·외줄기: 겨눈 줄 위에 짧은 획이 차례로
+	if not narrow and n > 1:
+		return _row(s, l, center, dir, k, n)
 	if not narrow:
 		return _forward(s, l, center, dir, k)
 	var a := dir
@@ -43,6 +48,33 @@ static func place(s: BladeStormSkill, center: Vector2, dir: Vector2, k: int, sid
 	mid -= a * _over(l, center, mid - out.orthogonal() * length * 0.5, mid + out.orthogonal() * length * 0.5, out, bend, s.radius)
 	var along := out.orthogonal() * length * 0.5 * (1.0 if k % 2 == 0 else -1.0)  # 오가는 칼
 	return [mid - along, mid + along, bend, out]
+
+
+## 가로 베기 줄 (12-27 사용자 "가로로 그으면서 앞쪽으로 쌓아 나가"): k째 잔 칼 = 영웅 앞 d 거리에서 부채를 가로지르는 살짝 휜 초승달 (왼→오, 다음은 오→왼).
+## 첫 줄은 영웅 바로 앞(row_near px), 줄 사이는 고르게, 막타(부채를 훑는 큰 획)가 맨 끝 줄. 폭 = 그 거리의 부채 폭.
+## 반환: [시작, 끝, 휜 폭 px, 불룩한 쪽(앞)].
+static func _row(s: BladeStormSkill, l: YiCrescentData, center: Vector2, dir: Vector2, k: int, n: int) -> Array:
+	var m := maxi(n - 2, 1)
+	var u := clampf(float(k) / m, 0.0, 1.0)
+	var d := lerpf(l.row_near, s.radius * l.row_far_k, u)
+	var half := deg_to_rad(s.cone_deg) * 0.5
+	var a := center + dir.rotated(-half) * d
+	var b := center + dir.rotated(half) * d
+	var bend := lerpf(l.row_bend.x, l.row_bend.y, u) * GrowthStep.k(l.thick_by_stage, s.vfx_level)
+	if k % 2 == 1:
+		return [b, a, bend, dir]
+	return [a, b, bend, dir]
+
+
+## 막지 않고 남아 있다가 마르는 자료 (hold초 뒤 dry초).
+static func held(d: BladeCutData, hold: float, dry: float) -> BladeCutData:
+	var key := "k%d:%d:%d" % [d.get_instance_id(), roundi(hold * 100.0), roundi(dry * 100.0)]
+	if not _fit.has(key):
+		var c := d.duplicate() as BladeCutData
+		c.hold = roundf(hold * 100.0) / 100.0
+		c.dry = dry
+		_fit[key] = c
+	return _fit[key]
 
 
 ## 부채 칼질: 영웅 앞에서 시작해 겨눈 쪽으로 길게 나가 맞는 끝(reach_k 몫)에 닿는 한 획 (12-27). 휜 쪽은 칼마다 번갈아.
