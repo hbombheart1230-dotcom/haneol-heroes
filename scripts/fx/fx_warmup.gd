@@ -157,6 +157,8 @@ static func _walk(v: Variant, found: Dictionary, seen: Dictionary, depth: int) -
 		found["vfx"].append(r)
 	if r is SnowSlideData and not found["flow"].has(SnowBalls.SHADER):  # 갈다합 필살의 눈 (30)
 		found["flow"].append_array([SnowBalls.SHADER, SnowBalls.MASS])
+	if r is StrikeFieldData and not found["flow"].has((r as StrikeFieldData).shader()):  # 위험한 곳을 채우는 필살 (33): 표시만 — 그물째 StrikeField.warm이 데운다
+		found["flow"].append((r as StrikeFieldData).shader())
 	if r is BossMarkData and (r as BossMarkData).fold_paper and not found["flow"].has(PaperBurst.SHADER):  # 접히는 그림 폭 (30)
 		found["flow"].append_array([PaperBurst.SHADER, FoldPaper.SHADER, PaperPicture.SHADER])
 	if r is BossHitData and (r as BossHitData).surge and not found["flow"].has(TideBandFx.SHADER):

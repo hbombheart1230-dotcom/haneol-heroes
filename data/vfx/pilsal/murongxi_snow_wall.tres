@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SnowWallData" format=3]
+
+; 모용희 필살 마지막 타 (33): 눈은 하얗게, 그늘만 하늘빛. 눈보라 벽이 한쪽에서 다른 쪽으로 쓸고 가며 잔잔한 길만 비켜 간다.
+[ext_resource type="Script" path="res://scripts/data/snow_wall_data.gd" id="1_d"]
+[ext_resource type="Resource" path="res://data/vfx/flow/murongxi_snow_palette.tres" id="2_p"]
+
+[resource]
+script = ExtResource("1_d")
+palette = ExtResource("2_p")
+cell_px = 88.0
+ripple = 2100.0
+stay = Vector2(0.3, 0.24)
+fade = 0.4

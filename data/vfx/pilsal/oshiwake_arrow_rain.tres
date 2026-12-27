@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ArrowRainData" format=3]
+
+; 오시와케 필살 마지막 타 (33): 쇠, 어두운 강철 몸에 밝은 날 한 줄, 꽂히며 흙이 튄다. 먼저 살 곳에 성기게, 칠 때 영웅 쪽에 큰 쇠화살과 함께.
+[ext_resource type="Script" path="res://scripts/data/arrow_rain_data.gd" id="1_d"]
+[ext_resource type="Resource" path="res://data/vfx/flow/oshiwake_steel.tres" id="2_p"]
+
+[resource]
+script = ExtResource("1_d")
+palette = ExtResource("2_p")
+ripple = 6500.0
+stay = Vector2(0.3, 0.45)
+fade = 0.3
