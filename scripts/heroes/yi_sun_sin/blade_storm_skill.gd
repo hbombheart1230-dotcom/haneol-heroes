@@ -127,7 +127,7 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	if BigMomentData.get_default().flag(&"kalbaram_release"):
 		ChargeRelease.play(ctx, self, c, center, dir)  # 큰 순간 시험판: 다른 충전 기술처럼 놓는 순간 (예전엔 안 불림)
 	if fx_beats:  # 짜인 연출: 칼끝 길 (영웅 → 부채 끝), 부채 안 적은 첫 칼에 몸 위 호 (마지막 큰 칼은 끝 해일 혼자 — Codex 12-15)
-		var cone := StrongestFoe.in_sight(ctx.enemies_in_radius(center, radius)).filter(func(en: Node2D) -> bool: return in_cone(center, dir, en.global_position) and not (look != null and look.crescent != null and not is_line() and en.global_position.distance_to(center) > look.crescent.row_near))  # 줄 쌓기판: 줄이 닿기 전 먼 적 위에 호를 먼저 띄우지 않는다 (12-28)
+		var cone := StrongestFoe.in_sight(ctx.enemies_in_radius(center, radius)).filter(func(en: Node2D) -> bool: return in_cone(center, dir, en.global_position) and not (look != null and look.crescent != null and en.global_position.distance_to(center) > look.crescent.row_near))  # 줄 쌓기판: 줄이 닿기 전 먼 적 위에 호를 먼저 띄우지 않는다 (12-28)
 		play_beats(center, dir, radius, func(p: float) -> Vector2: return center + dir * lerpf(30.0, radius, p),
 			FxBeatPlay.hits_of(cone, 0.0))
 	var pre := {}  # 완성: 먼저 스치는 획에 맞은 적 → 그때 준 피해 (막타에서 뺀다)
@@ -209,7 +209,7 @@ func in_cone(center: Vector2, dir: Vector2, p: Vector2) -> bool:
 func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, k: int, n: int, gap: float, dmg: int) -> int:
 	var hits := 0
 	ctx.blow_side = -1  # 보이는 획이 모두 오른쪽 → 왼쪽 (BladeStormFx._flurry_cut): 몸도 그쪽으로 거듭
-	var rows_mode := look != null and look.crescent != null and not is_line() and n > 2
+	var rows_mode := look != null and look.crescent != null and n > 2
 	var total := gap * (n - 1)
 	var t_now := cut_times(n, total)[k] if rows_mode else 0.0
 	for en in ctx.enemies_in_radius(center, radius):

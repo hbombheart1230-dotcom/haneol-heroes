@@ -9,7 +9,7 @@ static var _fit: Dictionary = {}
 ## 잔 칼 k번째 (hit_in초 뒤 판정, gap = 다음 칼까지 초). 반환: 그 획의 자리 (시험).
 static func cut(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vector2, k: int, hit_in: float, gap: float, side := false, n := 0, last_in := 0.0) -> Array:
 	var l := s.look.crescent
-	if n > 2 and not side and not s.is_line():
+	if n > 2 and not side:  # 12-28: 긴 칼바람(is_line)도 같은 줄 쌓기 (폭만 좁은 부채대로)
 		if k == 0:
 			_rows_draw(ctx, s, l, center, dir, n, last_in)  # 가로 줄은 칼 번호가 아니라 정한 박자로 (총 시간의 몫)
 		return []
@@ -132,7 +132,7 @@ static func row_dist(s: BladeStormSkill, l: YiCrescentData, j: int, r: int) -> f
 
 ## 시각 t의 잔 칼 판정이 닿는 거리: 그 시각까지 그어진 가장 먼 줄까지 (쌓인 데 전부). 첫 줄 전엔 첫 줄까지.
 static func row_reach(s: BladeStormSkill, t: float, n: int, total: float) -> float:
-	if s.look == null or s.look.crescent == null or n < 3 or s.is_line():
+	if s.look == null or s.look.crescent == null or n < 3:
 		return INF
 	var l := s.look.crescent
 	var r := rows(s, n)
