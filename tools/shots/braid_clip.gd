@@ -94,7 +94,7 @@ func _run() -> void:
 			var side := int(CROP * img.get_width() / 720.0)
 			var o := Vector2i(clampi(int(at.x) - side / 2, 0, img.get_width() - side), clampi(int(at.y - side * 0.62), 0, img.get_height() - side))
 			shots.append(img.get_region(Rect2i(o, Vector2i(side, side))))
-			lines.append("%s %d draws %d process_ms %.3f" % [sets[k], f, int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)), Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0])
+			lines.append("%d %s draws %d process_ms %.3f" % [roundi(f * 1000.0 / 60.0), sets[k], int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)), Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0])
 		for i in 40:
 			await process_frame
 	for i in shots.size():

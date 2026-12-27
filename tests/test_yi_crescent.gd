@@ -32,7 +32,7 @@ func _storm() -> BladeStormSkill:
 
 
 func _cuts() -> Array:
-	return ctx.fx.get_children().filter(func(n: Node) -> bool: return n is BladeCutFx and n.z_as_relative)  # 앞머리 겹그림(절대 z)은 따로 센다
+	return ctx.fx.get_children().filter(func(n: Node) -> bool: return n is BladeCutFx and not n.has_meta(&"head"))  # 앞머리 겹그림은 따로 센다
 
 
 func test_yi_uses_the_crescent_and_warms_it() -> void:
@@ -178,7 +178,7 @@ func test_each_stroke_has_a_head_over_the_enemies() -> void:
 	assert_float(d.dry).is_less_equal(0.04)
 	assert_float(l.cut.span).is_equal(2.0)  # 몸 자료는 그대로
 	YiCrescentFx.cut(ctx, s, Vector2.ZERO, Vector2.UP, 0, 0.0, 0.1)
-	var heads := ctx.fx.get_children().filter(func(n: Node) -> bool: return n is BladeCutFx and not n.z_as_relative)
+	var heads := ctx.fx.get_children().filter(func(n: Node) -> bool: return n is BladeCutFx and n.has_meta(&"head"))
 	assert_int(heads.size()).is_equal(1)
 	assert_int((heads[0] as BladeCutFx).z_index).is_equal(l.head_z)
 	for n in ctx.fx.get_children():

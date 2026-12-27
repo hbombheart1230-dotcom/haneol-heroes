@@ -13,6 +13,8 @@ func _initialize() -> void:
 
 func _rows(b: RunBuild, slot: StringName, wide: int, many: int) -> void:
 	for row in [&"wide", &"many"]:
+		if (wide if row == &"wide" else many) <= 0:
+			continue
 		var c := b.hero.upgrade_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.row == row and u.weight > 0.0 and u.mods[0].target == slot)[0] as UpgradeDef
 		for i in (wide if row == &"wide" else many):
 			b.apply(c)

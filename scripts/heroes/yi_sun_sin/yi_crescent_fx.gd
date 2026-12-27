@@ -140,6 +140,7 @@ static func _brush_cut(_ctx: SkillContext, parent: Node, l: YiCrescentData, d: B
 	if h:
 		h.z_as_relative = false
 		h.z_index = l.head_z
+		h.set_meta(&"head", true)
 		_aged(h, age)
 	return BladeCutFx.play(parent, d, p[0], p[1], p[2], p[3])
 
@@ -164,6 +165,7 @@ static func cone(_ctx: SkillContext, parent: Node, d: BladeCutData, origin: Vect
 		if h:
 			h.z_as_relative = false
 			h.z_index = l.head_z
+			h.set_meta(&"head", true)
 			_aged(h, age)
 	return BladeCutFx.cone(parent, d, origin, aim, radius, deg, side)
 
