@@ -49,8 +49,8 @@ extends SkillDef
 @export var end_bloom_vfx: SkillVfxData
 @export var end_bloom_shake: float = 0.0
 @export var end_bloom_sfx: StringName = &""
-@export_group("완성 (넓게·많이 다 채움): 같은 획을 한 번 더 비껴 긋는다")
-## 둘째 획의 타 = 피해의 이만큼 (0 = 끔). 변형을 고르면 그 변형이 대신한다.
+@export_group("완성 (변형의 바탕): 같은 획을 한 번 더 비껴 긋는다")
+## 둘째 획의 타 = 피해의 이만큼 (0 = 끔). 변형이 있으면 그 변형이 대신해, 판에서는 안 보이고 변형의 세기를 재는 바탕으로만 쓴다.
 @export var finish_ratio: float = 0.0
 @export var second_delay: float = 0.12
 ## 같은 꼬리에서 이만큼(도) 비껴, 가장 센 적이 있는 쪽으로.

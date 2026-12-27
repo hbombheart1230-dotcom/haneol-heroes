@@ -112,12 +112,16 @@ func test_forms_hit_what_the_drawing_touches_off_the_screen() -> void:
 	cam.make_current()
 	cam.global_position = Vector2(get_viewport().get_visible_rect().size.x * 0.5 - 100.0, 0)  # 왼쪽 끝이 -100
 	cam.force_update_scroll()
-	ctx.skill = rb.hero.kit.charge
+	var s := rb.hero.kit.charge as CanvasSkill
+	s.range_end = 0.0  # 변형의 거름만 본다 (먼 데 닿는 기술의 공통 규칙은 test_range_end)
+	ctx.skill = s
 	var away := _foe(Vector2(-260, 0), SOLDIER)
 	assert_bool(StrongestFoe.seen(away)).is_false()
 	assert_object(FoeSpot.pick(ctx, Vector2.ZERO, 300.0, 40.0, Vector2.ZERO)).is_null()
 	assert_int(CanvasForms._wash(ctx, Vector2.ZERO, 300.0, 1.0, 10, {}, CastLife.zone_of(ctx))).is_equal(1)
+	assert_int(int(away.get_meta(&"n"))).is_equal(1)
 	away.global_position = Vector2(60, 0)
 	var spot := FoeSpot.pick(ctx, Vector2.ZERO, 300.0, 40.0, Vector2.ZERO)
 	away.global_position = Vector2(-260, 0)
 	assert_int(spot._hit(ctx, 10, 0.0, true)).is_equal(1)
+	assert_int(int(away.get_meta(&"n"))).is_equal(2)

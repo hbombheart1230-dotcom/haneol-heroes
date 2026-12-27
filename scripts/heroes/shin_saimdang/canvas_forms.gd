@@ -72,10 +72,11 @@ static func _wash(ctx: SkillContext, center: Vector2, reach: float, k: float, dm
 	for en in StrongestFoe.within(ctx.enemies_in_radius(center, reach * k), center, reach + 60.0):  # 여유 = 적 몸
 		if done.has(en.get_instance_id()) or not en.health.is_alive() or en._damage_mult <= 0.0 or not en.health.damageable:  # 지금 무적이면 몫을 쓰지 않는다
 			continue
+		var big := StrongestFoe.rank(en) >= 2
+		if not ctx.tick_hit(en, maxi(roundi(dmg * TO_BOSS), 1) if big else dmg):  # 안 맞았으면 몫을 쓰지 않는다
+			continue
 		done[en.get_instance_id()] = true
 		n += 1
-		var big := StrongestFoe.rank(en) >= 2
-		ctx.tick_hit(en, maxi(roundi(dmg * TO_BOSS), 1) if big else dmg)
 		if is_instance_valid(en) and en.health.is_alive() and pushable(en):
 			ComboSteps.push_out(en, center, PUSH, 0.0)
 	return n

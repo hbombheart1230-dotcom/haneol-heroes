@@ -57,7 +57,7 @@ const MARK_DRY := 2.5  ## 넓게를 고르면 먹 자국의 그림은 이만큼 
 @export var hold_rim: int = 0
 ## 두루마리의 폭은 맞는 원의 지름 그대로, 화면을 덮지 않게 이만큼(px)까지 (넓게 2장부터 이 폭).
 @export var art_max: float = 640.0
-@export_group("완성 (넓게·많이 다 채움): 새 그림 없이 같은 화폭의 조임이 세진다")
+@export_group("완성 (변형의 바탕): 새 그림 없이 같은 화폭의 조임이 세진다")
 ## 완성이 화폭의 타에 더하는 몫 (화폭 피해의 몫). 변형을 고르면 그 변형의 타가 대신한다.
 @export var finish_ratio: float = 0.0
 @export_group("변형 (32, CanvasForms)")
