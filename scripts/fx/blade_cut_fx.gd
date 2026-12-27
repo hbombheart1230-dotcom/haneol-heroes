@@ -31,8 +31,10 @@ static func strike(e: Enemy, d: EnemyAttackData) -> bool:
 	if d.kind == EnemyAttackData.Kind.CONE:
 		BambooReapFx.cut(e, c, at, aim)
 		return cone(f.fx, c, at, aim, d.radius, d.angle_degrees, float(d.sweep_side) if d.sweep_side != 0 else (BossElementFx.next_side(e) if c.alternate else -1.0)) != null
-	var ax := d.long_axis(at, aim)
-	return play(f.fx, c, ax[0], ax[1], float(ax[2]), aim) != null
+	var done := false
+	for ax: Array in d.strips(at, aim):  # 갈라진 띠(발톱)는 맞는 줄마다 한 획
+		done = play(f.fx, c, ax[0], ax[1], float(ax[2]), aim) != null or done
+	return done
 
 
 ## 부채꼴: 날 = 판정 끝. side = 쓸고 가는 쪽 (±1).

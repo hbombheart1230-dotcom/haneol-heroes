@@ -29,7 +29,7 @@ func test_mukpo_claw_second_hit_is_a_pounce_band() -> void:
 	var d := _boss("mukpodo_squirrel")
 	var claw: EnemyAttackData = d.patterns[0]
 	assert_str(claw.move_name).is_equal("앞발 할퀴기")
-	assert_int(int(claw.kind)).is_equal(int(EnemyAttackData.Kind.CONE))  # 첫 타는 부채 그대로
+	assert_bool(claw.swept()).is_true()  # 33: 첫 타도 부채 대신 비스듬히 내려 긋는 띠 (test_mukpo_motion)
 	var b := claw.follow_up
 	var read: EnemyAttackData = b.level_up.follow_by_level[1]
 	var acorn: EnemyAttackData = d.patterns[2]

@@ -72,6 +72,6 @@ static func contains(a: EnemyAttack, pos: Vector2) -> bool:
 			if data.kind == EnemyAttackData.Kind.THRUST and data.band_tilt_deg != 0.0:  # 비스듬한 띠 (29)
 				var way := data.tilt_dir(a.aim_dir)
 				off -= a.aim_dir * data.band_ahead
-				return absf(off.dot(way)) <= data.length * 0.5 and absf(off.dot(way.orthogonal())) <= data.width * 0.5
+				return absf(off.dot(way)) <= data.length * 0.5 and data.on_line(off.dot(way.orthogonal()))
 			return along >= -data.back_px() and along <= data.length and side <= data.width * 0.5
 	return pos.distance_to(a.target_point) <= data.radius
