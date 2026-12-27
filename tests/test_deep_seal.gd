@@ -277,9 +277,12 @@ func test_the_seal_lands_where_the_foe_is() -> void:
 		var fx := DeepSealFx.spawn(ctx, enemies[0], Vector2.ZERO, c.seal_size)
 		fx.touch(0.0)
 		var at := fx.global_position
+		fx._process(1.0)  # 창이 닿았다
+		var first := fx._slam
 		enemies[0].global_position += row[0]
 		fx.land()
 		assert_bool(fx.global_position.is_equal_approx(at)).is_equal(row[1])
+		assert_bool(is_instance_valid(fx._slam) and fx._slam != first).is_true()  # 찍히는 순간에 흙이 다시 튄다
 		assert_vector(fx.global_position + fx._feet).is_equal_approx(enemies[0].global_position, Vector2(0.1, 0.1))
 		fx.free()
 

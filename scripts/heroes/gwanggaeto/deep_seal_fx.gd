@@ -151,10 +151,10 @@ func land() -> void:
 			_feet = off
 		else:
 			_place()
-			if _touched and not _waits:  # 멀리 뛴 적의 발밑에 새로 새긴다
-				if is_instance_valid(_slam):
-					_slam.queue_free()
-				_slam = SealSlamFx.spawn(self, size)
+		if _touched and not _waits:  # 쾅에 흙이 다시 튀고 금이 새로 뻗는다: 첫 쿵에만 나서 정작 찍히는 순간이 잠잠했다 (33)
+			if is_instance_valid(_slam):
+				_slam.queue_free()
+			_slam = SealSlamFx.spawn(self, size)
 	_dress()
 	_show()
 
