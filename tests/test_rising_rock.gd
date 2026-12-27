@@ -284,6 +284,14 @@ func test_two_small_rocks_follow_around_the_big_one() -> void:
 					var face := RisingRockMesh.face(s, f)
 					assert_int(Geometry2D.triangulate_polygon(face).size()).is_equal((face.size() - 2) * 3)
 			assert_int(starts.size()).is_equal(3)
+			for s in got:  # 곁의 바위는 밑동을 두고 꼭대기가 바깥으로 눕는다
+				if s.start > 0.0:
+					var top := Vector2(0, INF)
+					var foot := 0.0
+					for i in s.pts.size():
+						top = s.pts[i] if s.pts[i].y < top.y else top
+						foot += s.pts[i].x / 3.0 if RisingRockMesh.SHAPE[i].y <= 0.0 else 0.0
+					assert_float(top.x * signf(foot)).is_greater(absf(foot))
 			for at: float in tall:
 				if at > 0.0:
 					assert_float(tall[at]).is_less(tall[0.0] * 0.7)

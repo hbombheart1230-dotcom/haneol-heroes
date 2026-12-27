@@ -320,3 +320,21 @@ func test_the_finished_dash_swells_to_the_last() -> void:
 		assert_float(thick[5]).override_failure_message(str(thick)).is_greater(thick[4] * 1.3)
 		assert_float(thick[0]).is_greater_equal(roundf(GwStroke.beat_w(w) * 4.0))
 	assert_float(GwStroke.swell([Transform2D(), 1], 5, 6)).is_equal(1.0)
+
+
+## 완성·변형의 큰 벼락에는 모난 돌이 튀지 않는다 (먹 테가 벌집처럼 보였다). 0장에서 자란 것은 그대로.
+func test_forms_throw_no_stones() -> void:
+	var s := _storm()
+	s.land_big(Vector2.ZERO, 100.0, true, false)
+	s.land_again(Vector2.ZERO, 60.0, 2.0)
+	s.path_rise(Vector2.ZERO, Vector2(200, 0), s.path_stroke(Vector2.ZERO, Vector2(200, 0), 200.0, true), 200.0, 3, 4)
+	assert_int(s._stones.live()).is_equal(0)
+	s.land_big(Vector2.ZERO, 100.0)
+	assert_int(s._stones.live()).is_equal(1)
+	var l := LightningSkill.new()
+	assert_bool(GwStorm.stony(l)).is_true()
+	l.leap_count = 3
+	assert_bool(GwStorm.stony(l)).is_false()
+	l.leap_count = 0
+	l.pillar_strikes = 8
+	assert_bool(GwStorm.stony(l)).is_false()
