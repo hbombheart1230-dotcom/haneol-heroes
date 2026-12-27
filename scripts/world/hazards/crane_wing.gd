@@ -5,6 +5,7 @@ extends Node2D
 
 var show: Node2D
 var d: CraneWingData
+var reds: SetPieceReds
 ## 물기둥 [자리, 닿는 때, 크기] (CraneWingPainter.begin이 채운다).
 var pillars: Array = []
 var _pil := Node2D.new()
@@ -46,10 +47,12 @@ func _draw_pillars() -> void:
 	if not show.active() or d.pillar_tex == null:
 		return
 	var cell := d.pillar_tex.get_size() / Vector2(3, 2)
-	for p: Array in pillars:
+	reds.look()
+	for n in pillars.size():
+		var p: Array = pillars[n]
 		var f := CraneWingPlan.pillar_cell(d, show.u - p[1])
 		if f < 0:
 			continue
-		var s: float = p[2]
+		var s: float = p[2] * reds.squat(n, p[0], p[2] * 0.8)
 		_pil.draw_texture_rect_region(d.pillar_tex, Rect2(p[0] - Vector2(s * 0.5, s * 0.92), Vector2(s, s)), Rect2(Vector2(f % 3, f / 3) * cell, cell))
 		show.stamps += 1
