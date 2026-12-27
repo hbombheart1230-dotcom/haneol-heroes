@@ -10,6 +10,7 @@ const JOIN := 2.5  ## 이어진 변으로 보는 틈 (px)
 
 var _seed := 0.0
 var _sites := {}  # 이미 셈한 칸의 가운데
+var _polys := {}  # 이미 자른 칸의 둘레
 
 
 func _init(p_seed: float) -> void:
@@ -28,7 +29,7 @@ func _site(c: Vector2i) -> Vector2:
 	var py := c.y + _seed * 17.3
 	var a := Vector3(fposmod(px * 0.1031, 1.0), fposmod(py * 0.103, 1.0), fposmod(px * 0.0973, 1.0))
 	a += Vector3.ONE * a.dot(Vector3(a.y, a.z, a.x) + Vector3.ONE * 33.33)
-	var in_cell := Vector2(fposmod((a.x + a.y) * a.z, 1.0), fposmod((a.x + a.z) * a.y, 1.0))
+	var in_cell := Vector2(absf(fposmod((a.x + a.y) * a.z, 1.0) * 2.0 - 1.0), absf(fposmod((a.x + a.z) * a.y, 1.0) * 2.0 - 1.0))  # 접어서 잇는다: 0과 1의 사이를 넘는 작은 어긋남에 칸이 튀지 않게
 	return (Vector2(c) + Vector2.ONE * 0.12 + 0.76 * in_cell - Vector2.ONE * _seed * 19.0) * CELL
 
 
@@ -47,6 +48,12 @@ func between(near: float, far: float) -> Array[Vector2i]:
 
 ## 칸의 둘레: 이웃과의 가운데 줄로 차례로 자른다.
 func cell(c: Vector2i) -> Array:
+	if not _polys.has(c):
+		_polys[c] = _clip(c)
+	return _polys[c]
+
+
+func _clip(c: Vector2i) -> Array:
 	var m := site(c)
 	var poly := [[m + Vector2(-FAR, -FAR), NONE], [m + Vector2(FAR, -FAR), NONE], [m + Vector2(FAR, FAR), NONE], [m + Vector2(-FAR, FAR), NONE]]
 	for y in range(-2, 3):

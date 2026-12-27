@@ -36,7 +36,7 @@ vec2 spot(vec2 c) {
 	vec2 at = c + seed * vec2(37.7, 17.3);
 	vec3 a = fract(at.xyx * vec3(0.1031, 0.103, 0.0973));
 	a += dot(a, a.yzx + 33.33);
-	return 0.12 + 0.76 * fract((a.xx + a.yz) * a.zy);
+	return 0.12 + 0.76 * abs(fract((a.xx + a.yz) * a.zy) * 2.0 - 1.0);  // 접어서 잇는다: 셈의 끝자리가 달라도 칸이 튀지 않게
 }
 
 float leap(float t, float len) {

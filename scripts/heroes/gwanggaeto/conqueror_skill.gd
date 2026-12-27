@@ -205,6 +205,7 @@ class HeaveRun extends GroundHeaveRun:
 	var ground: GwQuakeGround
 	var _dust: GroundDust
 	var _wave: BrokenGroundFx  # 번지는 땅: 일어섰다 넘어가는 판들
+	var _plan: RollingGround  # 그 판들을 기다리는 동안 틀마다 하나씩 미리 셈한다
 	var _thrown := 0
 
 	func _init(p_skill: ConquerorSkill, p_ctx: SkillContext, p_center: Vector2, first: int) -> void:
@@ -213,6 +214,15 @@ class HeaveRun extends GroundHeaveRun:
 		announce_hits = first  # 반격 성공 알림은 첫 내리찍기에 바로
 		_setup(p_ctx, p_center, p_skill.beat_interval * maxi(p_skill.beats - 1, 0) + p_skill.restamp_delay, p_skill.wave_time if p_skill.wave_push > 0.0 else p_skill.heave_time,
 			roundi(p_skill.damage * p_skill.restamp_ratio), p_skill.stun_time, p_skill.boss_stun_mult, p_skill.heave_sfx)
+
+	func tick(delta: float) -> bool:
+		if skill.wave_push > 0.0 and not _begun and not finished and is_instance_valid(ctx.fx):
+			if _plan:
+				_plan.step()
+			else:
+				var under := GwQuakeGround.find(ctx.fx, center, skill.radius + skill.ring_edge_px)
+				_plan = RollingGround.ready_for(ctx, under, time) if under else null
+		return super(delta)
 
 	func _targets() -> Array[Enemy]:
 		var foes := ctx.enemies_in_radius(center, _reach())
@@ -236,7 +246,7 @@ class HeaveRun extends GroundHeaveRun:
 		if ground:
 			ground.heave(time)
 			if skill.wave_push > 0.0:
-				_wave = RollingGround.roll(ctx, ground, time)
+				_wave = RollingGround.roll(ctx, ground, time, _plan)
 			else:
 				_dust = GroundDust.new()
 				ground.add_child(_dust)

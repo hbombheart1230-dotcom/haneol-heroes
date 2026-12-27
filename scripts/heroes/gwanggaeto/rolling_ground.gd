@@ -20,22 +20,58 @@ const CLEAR := 6.0   ## 옥새 둘레의 빈틈 (px)
 const GLINT := 0.6   ## 서는 순간 깨진 가장자리를 스치는 빛 (짝패가 1)
 static var _last: WeakRef  # 마지막으로 세운 판들
 
+var plates: Array[BrokenGround.Plate] = []
+var _cells: GwQuakeCells
+var _reach := 0.0
+var _time := 0.0
+var _hole := Rect2()
+var _all: Array[Vector2i] = []
+var _used := {}
+var _row := 0
+var _i := 0
+
 
 ## reach = 맞는 끝 (px), time = 물결이 끝까지 가는 초, seal = 옥새가 누른 네모 (가운데에서의 px): 그 땅은 안 들린다. mark = 갈라진 땅의 씨앗.
 static func plan(reach: float, time: float, seal: Rect2 = Rect2(), mark: float = 0.0) -> Array[BrokenGround.Plate]:
-	var out: Array[BrokenGround.Plate] = []
-	var cells := GwQuakeCells.new(mark)
-	var hole := seal.grow(CLEAR) if seal.has_area() else Rect2()
-	var used := {}
-	for row in BANDS.size():
-		var all := cells.between(BANDS[row].x * reach, BANDS[row].y * reach)
-		for i in TURNS[row].size():
-			var p := _plate(cells, all, used, hole, row, i, reach)
-			if p == null:
-				continue
-			p.when = maxf(time * p.at.length() / reach - RISE * 0.6 + 0.02 * _odd(row + 1, i), 0.0)  # 피해가 그 판을 지나는 때에 거의 다 서 있다
-			out.append(p)
-	return out
+	var r := _start(reach, time, seal, mark)
+	while r.step():
+		pass
+	return r.plates
+
+
+static func _start(reach: float, time: float, seal: Rect2, mark: float) -> RollingGround:
+	var r := RollingGround.new()
+	r._cells = GwQuakeCells.new(mark)
+	r._reach = reach
+	r._time = time
+	r._hole = seal.grow(CLEAR) if seal.has_area() else Rect2()
+	return r
+
+
+## 쾅을 기다리는 동안 미리 셈할 준비 (step을 틀마다 하나씩): 물결이 서는 한 틀에 다 셈하면 그 틀이 무겁다.
+static func ready_for(ctx: SkillContext, ground: GwQuakeGround, time: float) -> RollingGround:
+	var stamp := ConquerorSealFx.find(ctx, ground.center) if ctx.player else null
+	var seal := Rect2()
+	if stamp:
+		seal = Rect2(stamp.global_position - ground.center - Vector2.ONE * stamp.size * 0.5, Vector2.ONE * stamp.size)
+	return _start(ground.reach, time, seal, ground.mark)
+
+
+## 판 하나를 셈한다. 더 할 것이 없으면 false.
+func step() -> bool:
+	if _row >= BANDS.size():
+		return false
+	if _i == 0:
+		_all = _cells.between(BANDS[_row].x * _reach, BANDS[_row].y * _reach)
+	var p := _plate(_cells, _all, _used, _hole, _row, _i, _reach)
+	if p:
+		p.when = maxf(_time * p.at.length() / _reach - RISE * 0.6 + 0.02 * _odd(_row + 1, _i), 0.0)  # 피해가 그 판을 지나는 때에 거의 다 서 있다
+		plates.append(p)
+	_i += 1
+	if _i >= TURNS[_row].size():
+		_i = 0
+		_row += 1
+	return true
 
 
 ## 판 하나: 제 자리에서 가까운 칸부터 붙여 간다 (바닥의 금대로 뜯긴 들쭉날쭉한 덩어리: 매끈한 호는 잘라 놓은 빵으로 보였다, 메인 12-28).
@@ -87,15 +123,20 @@ static func _odd(a: int, b: int) -> float:
 	return sin(a * 12.9 + b * 4.7 + 1.3)
 
 
-## 갈라진 땅(ground) 위에 물결을 얹는다. ground가 없으면 아무 일도 안 한다.
-static func roll(ctx: SkillContext, ground: GwQuakeGround, time: float) -> BrokenGroundFx:
+## 갈라진 땅(ground) 위에 물결을 얹는다 (ready = 미리 셈한 것). ground가 없거나 짝패가 그 땅을 이미 들어 올렸으면 아무 일도 안 한다.
+static func roll(ctx: SkillContext, ground: GwQuakeGround, time: float, ready: RollingGround = null) -> BrokenGroundFx:
 	if ground == null or ctx == null or not is_instance_valid(ctx.fx):
 		return null
-	var stamp := ConquerorSealFx.find(ctx, ground.center) if ctx.player else null
-	var seal := Rect2()
-	if stamp:
-		seal = Rect2(stamp.global_position - ground.center - Vector2.ONE * stamp.size * 0.5, Vector2.ONE * stamp.size)
-	var fx := BrokenGroundFx.spawn(ctx.fx, ground.center, plan(ground.reach, time, seal, ground.mark))
+	clear(ground.center)  # 앞 물결의 판은 새 물결에 자리를 내준다
+	for c in ground.get_parent().get_children():
+		if c is BrokenGroundFx and not c.is_queued_for_deletion() and c.global_position.is_equal_approx(ground.center):
+			return null
+	var r := ready if ready else ready_for(ctx, ground, time)
+	while r.step():
+		pass
+	if r.plates.is_empty():
+		return null
+	var fx := BrokenGroundFx.spawn(ctx.fx, ground.center, r.plates)
 	if fx:
 		_pace(fx)
 		_last = weakref(fx)

@@ -79,6 +79,48 @@ func test_the_pair_takes_the_ground_over() -> void:
 	assert_object(fx).is_not_null()
 	RollingGround.clear(Vector2(40, 0))
 	assert_bool(fx.is_queued_for_deletion()).is_true()
+	var pair := BrokenGroundFx.spawn(ctx.fx, Vector2(40, 0), BrokenGround.plan(REACH, Vector2.ZERO))  # 짝패가 먼저 들었으면 물결의 판은 안 선다
+	assert_object(RollingGround.roll(ctx, ground, TIME)).is_null()
+	pair.queue_free()
+	assert_object(RollingGround.roll(ctx, ground, TIME)).is_not_null()
+
+
+## 기다리는 동안 틀마다 하나씩 셈해도 한꺼번에 셈한 것과 같다 (판이 서는 틀에 셈이 몰리지 않는다).
+func test_the_plates_are_worked_out_ahead() -> void:
+	var r := RollingGround._start(REACH, TIME, Rect2(), 0.3)
+	var steps := 0
+	while r.step():
+		steps += 1
+		assert_int(r.plates.size()).is_less_equal(steps)
+	assert_int(steps).is_equal(5)
+	var whole := RollingGround.plan(REACH, TIME, Rect2(), 0.3)
+	assert_array(r.plates.map(func(p: BrokenGround.Plate) -> Vector2: return p.at)).is_equal(whole.map(func(p: BrokenGround.Plate) -> Vector2: return p.at))
+
+
+## 셰이더(32비트 셈)와 되짚은 칸이 1px 안에서 같다. 끝자리 하나로 칸이 건너편으로 튀지 않는다.
+func test_the_cells_agree_in_shader_precision() -> void:
+	var f := PackedFloat32Array([0.0])
+	var r32 := func(v: float) -> float:
+		f[0] = v
+		return f[0]
+	for n in 60:
+		var mark: float = r32.call(n / 60.0 + 0.003)
+		var cells := GwQuakeCells.new(mark)
+		for c in cells.between(0.0, REACH):
+			var px: float = r32.call(c.x + r32.call(mark * r32.call(37.7)))
+			var py: float = r32.call(c.y + r32.call(mark * r32.call(17.3)))
+			var a := [r32.call(px * r32.call(0.1031)), r32.call(py * r32.call(0.103)), r32.call(px * r32.call(0.0973))]
+			a = a.map(func(v: float) -> float: return r32.call(v - floorf(v)))
+			var d := 0.0
+			for i in 3:
+				d = r32.call(d + r32.call(a[i] * r32.call(a[[1, 2, 0][i]] + r32.call(33.33))))
+			a = a.map(func(v: float) -> float: return r32.call(v + d))
+			var got := Vector2.ZERO
+			for i in 2:
+				var v: float = r32.call(r32.call(a[0] + a[1 + i]) * a[2 - i])
+				got[i] = 0.12 + 0.76 * absf(r32.call(r32.call(v - floorf(v)) * 2.0) - 1.0)
+			got = (Vector2(c) + got - Vector2.ONE * mark * 19.0) * GwQuakeCells.CELL
+			assert_float(got.distance_to(cells.site(c))).is_less(1.0)
 
 
 ## 판의 둘레는 바닥에 그려진 금이다: 꼭짓점마다 가장 가까운 칸 셋(적어도 둘)에서 같은 거리고, 매끈한 호가 아니라 꺾인다. 판끼리 겹치지 않는다.
@@ -108,7 +150,7 @@ func test_the_plates_tear_along_the_drawn_cracks() -> void:
 ## 셰이더의 칸 셈과 같은 셈이다 (하나만 바꾸면 판이 금에서 어긋난다).
 func test_the_shader_draws_the_same_cells() -> void:
 	var code := GwQuakeGround.SHADER.code
-	for bit: String in ["vec3(0.1031, 0.103, 0.0973)", "a.yzx + 33.33", "seed * vec2(37.7, 17.3)", "0.12 + 0.76 * fract((a.xx + a.yz) * a.zy)", "seed * 19.0", "cell = 86.0"]:
+	for bit: String in ["vec3(0.1031, 0.103, 0.0973)", "a.yzx + 33.33", "seed * vec2(37.7, 17.3)", "0.12 + 0.76 * abs(fract((a.xx + a.yz) * a.zy) * 2.0 - 1.0)", "seed * 19.0", "cell = 86.0"]:
 		assert_bool(code.contains(bit)).override_failure_message(bit).is_true()
 
 
