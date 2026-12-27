@@ -52,6 +52,7 @@ varying vec2 px;
 varying float rise;
 varying float high;
 varying float full;  // 다 솟았을 때 들리는 높이 (px)
+varying vec2 seat;  // 그려지는 자리 (게임 px)
 varying float wall;  // 드러난 흙벽의 높이 (px)
 
 float risen(float a) {
@@ -101,6 +102,7 @@ void vertex() {
 	VERTEX.x += sign(VERTEX.x) * wall * COLOR.a * 0.36 * stone;  // 솟는 바위는 바깥으로 비스듬히 (곧게 서면 잘린 상자로 읽힌다)
 	full = COLOR.g * TOP * COLOR.a;
 	VERTEX.y -= wall * COLOR.a;
+	seat = VERTEX.xy;
 }
 
 void fragment() {
@@ -109,7 +111,7 @@ void fragment() {
 	vec4 o = vec4(0.0);
 	float sunk = kind < 1.5 ? inner * wall : inner;
 	vec2 fall = vec2(dFdx(sunk), dFdy(sunk));
-	float brink = sunk / max(length(fall), 0.0001);  // 깨진 변에서 떨어진 화면 px: 가파른 변에서 테가 1px 아래로 가늘어져 점선으로 깨졌다 (33)
+	float brink = sunk / max(length(fall), 0.0001) * length(vec2(dFdx(seat.x), dFdy(seat.x)));  // 깨진 변에서 떨어진 게임 px (폰의 해상도와 상관없이 같은 두께): 가파른 변에서 테가 1px 아래로 가늘어져 점선으로 깨졌다 (33)
 	float level = smoothstep(0.25, 0.7, abs(fall.y) / max(length(fall), 0.0001));  // 1 = 누운 변. 세로로 선 변에는 밝은 테를 안 두른다
 	if (own > 0.0) {
 		if (kind < 1.5) {  // 드러난 땅속: 흙빛 (잿빛 돌은 누런 바닥에서 떠 보였다, 메인 12-26), 검정은 맨 아래 가장자리만 (검은 옆면은 구덩이와 이어져 큰 덩어리가 됐다, 12-26).

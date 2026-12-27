@@ -175,14 +175,14 @@ func test_shape() -> void:
 	assert_float(RisingRockFx.STAND).is_greater_equal(0.25)  # 가장 큰 순간이 읽힐 만큼 선다
 
 
-## [한쪽 무더기의 가장 넓은 폭, 가장 높은 높이].
+## [양옆 무더기 가운데 좁은 쪽의 폭, 가장 높은 높이].
 func _size_of(plates: Array[BrokenGround.Plate]) -> Vector2:
-	var out := Vector2.ZERO
+	var out := Vector2(INF, 0.0)
 	for way: float in [-1.0, 1.0]:
 		var xs := []
 		for p in plates:
 			if p.at.x * way > 0.0:
 				xs.append_array(Array(p.shape).map(func(v: Vector2) -> float: return v.x))
 				out.y = maxf(out.y, p.high)
-		out.x = maxf(out.x, xs.max() - xs.min())
+		out.x = minf(out.x, xs.max() - xs.min())
 	return out

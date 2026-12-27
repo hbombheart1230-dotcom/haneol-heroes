@@ -183,11 +183,11 @@ func arc(a: Vector2, b: Vector2) -> void:
 
 
 ## 벽력돌파 1: 내닫는 순간 지나온 길 a→b가 가늘게 쩍 갈라진다. width = 판정 폭.
-func path_open(a: Vector2, b: Vector2, width: float, soot: bool = true) -> void:
+func path_open(a: Vector2, b: Vector2, width: float, soot: bool = true, crack: float = 1.3) -> void:
 	if soot:
 		_scorch(a, b, width, 0.8, 1.1)
 	var set_no := _pick(&"trail")
-	_trails.put(_along(a, b), _now, 0.0, set_no, 0.0, 1.3, 1.3)
+	_trails.put(_along(a, b), _now, 0.0, set_no, 0.0, crack, crack)
 
 
 ## 길을 달리는 벼락 한 획 (한 번 쓸 때 하나): 타마다 이 획이 같은 길에서 번쩍인다. 반환 [자리, 벌].
