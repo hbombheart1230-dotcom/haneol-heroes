@@ -71,7 +71,7 @@ func _tick() -> void:
 	for e: Enemy in foes + grunts:
 		var was := e.attack.state
 		e.attack.tick(DT, e.global_position, player)
-		e._melee_context()
+		EnemyMeleeContext.apply(e)
 		if e in grunts:
 			var to := player.global_position - e.global_position
 			e.brain.steer(to.normalized(), to.length())

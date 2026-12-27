@@ -59,7 +59,7 @@ func _squad(from: Vector2) -> Array[Enemy]:
 
 
 func _sense(e: Enemy) -> void:
-	e._melee_context()
+	EnemyMeleeContext.apply(e)
 	var to := player.global_position - e.global_position
 	e.brain.steer(to.normalized(), to.length())
 
