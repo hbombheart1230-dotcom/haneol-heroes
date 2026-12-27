@@ -22,7 +22,7 @@ extends Resource
 ## 가로 베기 줄 쌓기: 첫 줄 거리(px), 마지막 잔 줄은 맞는 끝(반경)의 이 몫, 줄 굵기(휜 폭 px: 가까운 줄 ~ 먼 줄), 막타 뒤 남는 초와 줄마다 늦춰 사라지는 초, 마르는 초.
 @export var row_near: float = 100.0
 @export var row_far_k: float = 0.92
-@export var row_bend: Vector2 = Vector2(34.0, 58.0)
+@export var row_bend: Vector2 = Vector2(20.0, 34.0)
 @export var stack_hold: float = 0.12
 @export var stack_step: float = 0.035
 @export var stack_dry: float = 0.22
