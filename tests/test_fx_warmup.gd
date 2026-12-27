@@ -101,7 +101,7 @@ func test_layer_draws_then_frees_itself() -> void:
 	assert_object(layer).is_not_null()
 	var bursts := layer.get_children().filter(func(c: Node) -> bool: return c is InkBurstParticles).size()
 	assert_int(bursts).is_equal(2)  # 먹 튀김 입자 두 갈래 (휘두를 때·맞을 때, 12-16); 꽃잎은 사임당 판만 (아래)
-	assert_int(layer.get_child_count() - bursts - layer.flow.size()).is_equal(FxWarmupLayer.materials().size())  # 그림 없이 그리는 효과 셰이더는 이 판이 쓰는 만큼 자식이 더 (12-23, 평타 획도 그 자료)
+	assert_int(layer.get_child_count() - bursts - layer.flow.size()).is_equal(FxWarmupLayer.materials(String(layer.hero_id)).size())  # 그림 없이 그리는 효과 셰이더는 이 판이 쓰는 만큼 자식이 더 (12-23, 평타 획도 그 자료)
 	assert_float(layer.modulate.a).is_less(0.05)
 	for i in layer.frames + 2:
 		layer._process(0.016)
@@ -228,7 +228,7 @@ func test_flow_shaders_are_warmed_only_where_used() -> void:
 	var layer := FxWarmupLayer.new()
 	soda = soda.filter(func(s: Shader) -> bool: return s != BossHitFx.JET)  # 맞는 순간 부품은 그물째 데운다 (BossHitFx.warm)
 	layer.flow = soda
-	var before := FxWarmupLayer.materials().size()
+	var before := FxWarmupLayer.materials(String(layer.hero_id)).size()
 	add_child(layer)
 	assert_int(layer.get_children().filter(func(c: Node) -> bool: return c is Node2D and (c as Node2D).material is ShaderMaterial and soda.has(((c as Node2D).material as ShaderMaterial).shader)).size()).is_equal(soda.size())
 	assert_int(layer.get_child_count()).is_greater_equal(before + soda.size())
@@ -240,3 +240,26 @@ func test_cycle_breaking_loads_are_warmed_at_start() -> void:
 	var paths := FxWarmup.lazy_paths()
 	for p: String in [FarAnswers.DUST_PATH, CommanderKit.DATA_PATH, FoePairs.DATA_PATH, ZoneHop.DEFAULT_FEEL_PATH]:
 		assert_bool(paths.has(p)).override_failure_message(p).is_true()
+
+
+## 영웅 전용 셰이더는 그 영웅 판에서만 데운다 (32 시작 멈칫): 순신·세종은 31과 같은 재질 수, 재질은 한 프레임에 몇 개씩 나눠 그린다.
+func test_hero_only_materials_and_waves() -> void:
+	var shaders := func(h: String) -> Array:
+		return FxWarmupLayer.materials(h).filter(func(m: Variant) -> bool: return m is ShaderMaterial).map(func(m: ShaderMaterial) -> Shader: return m.shader)
+	var all: int = FxWarmupLayer.materials().size()
+	assert_int(FxWarmupLayer.materials("yi_sun_sin").size()).is_equal(all - 4)
+	assert_int(FxWarmupLayer.materials("sejong").size()).is_equal(all - 4)
+	assert_array(shaders.call("gwanggaeto")).contains([DeepSealFx.LIVE_SOIL])
+	assert_array(shaders.call("gwanggaeto")).not_contains([SaInkPathFx.GROW])
+	assert_array(shaders.call("shin_saimdang")).contains([CanvasSwirl.PETAL_INK, ScrollBloomFx.BLOOM, SaInkPathFx.GROW])
+	assert_array(shaders.call("shin_saimdang")).not_contains([DeepSealFx.LIVE_SOIL])
+	var layer := FxWarmupLayer.new()
+	layer.hero_id = "shin_saimdang"
+	add_child(layer)
+	var last := 0
+	for c in layer.get_children():
+		if c.has_meta(&"wave"):
+			last = maxi(last, int(c.get_meta(&"wave")))
+	assert_int(last).is_greater(0)  # 재질이 한 틀에 몰리지 않는다
+	assert_int(layer.frames).is_greater_equal(last + layer._full + 2)  # 마지막 물결도 끝까지 그리고 비운다
+	layer.free()
