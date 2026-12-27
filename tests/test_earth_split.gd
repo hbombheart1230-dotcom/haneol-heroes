@@ -96,6 +96,12 @@ func test_the_same_cracks_grow() -> void:
 	assert_int(seen.filter(func(v: float) -> bool: return v > 0.05 and v < 0.95).size()).is_greater_equal(5)  # 여러 틀에 걸쳐 자란다
 	assert_float(seen[-1]).is_equal_approx(1.0, 0.01)
 	assert_int(fx._paths.size()).is_equal(count)
+	assert_bool(run.finished).is_true()
+	assert_float(fx._kick_at).is_equal_approx(run.skill.aftershock_delay + run.time, 0.04)  # 다 갈라진 순간에 한 번 벌컥
+	fx._t = fx._kick_at
+	assert_float(fx.jolt()).is_equal_approx(EarthSplitRun.SPLIT, 0.001)
+	fx._t += QuakeEarthFx.KICK
+	assert_float(fx.jolt()).is_equal(0.0)
 	var grown := fx._paths.filter(func(p: Dictionary) -> bool: return p.has("from"))
 	assert_int(grown.size()).is_equal(3)
 	for w in run.ways:

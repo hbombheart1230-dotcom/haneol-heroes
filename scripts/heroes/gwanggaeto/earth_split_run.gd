@@ -5,6 +5,7 @@ extends GroundHeaveRun
 
 const PACE := 0.5  ## 완성의 솟음보다 이만큼 짧은 시간에 원 끝을 지난다 (멀리 가니 빠르게)
 const TURNS := [0.0, 12.0, -12.0, 24.0, -24.0]  ## 앞에서 이만큼(도)까지 돌려 보고 적이 가장 많이 걸리는 쪽
+const SPLIT := 0.45  ## 다 갈라지는 순간 금이 벌컥 벌어지는 몫 (QuakeEarthFx.kick)
 const LINGER := 0.2  ## 다 갈라진 뒤 버티는 시간 (초)
 
 var skill: QuakeSkill
@@ -70,6 +71,12 @@ func _amount(en: Enemy) -> int:
 func _begin() -> void:
 	if is_instance_valid(quake):
 		quake.rift(ways, _reach())
+
+
+## 끝까지 갈라진 순간: 세 금이 한 번 벌컥 벌어졌다 앉는다. 금이 스르르 멎기만 해서 치는 맛이 없었다 (33). 그림만.
+func _end() -> void:
+	if is_instance_valid(quake):
+		quake.kick(SPLIT)
 
 
 func _calm() -> void:

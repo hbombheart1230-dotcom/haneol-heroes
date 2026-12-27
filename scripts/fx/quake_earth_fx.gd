@@ -19,6 +19,7 @@ var _heave_time := 0.0
 var _thrown := 0
 var _stopped := -1.0  # 그만둔 때 솟는 앞 (자라던 금이 한순간에 줄지 않게)
 var _kick_at := INF  # 마지막으로 벌컥 벌어진 때
+var _kick_k := 1.0  # 그때 벌어진 만큼
 var _shuts := false  # 이어 솟은 땅(완성·변형)은 갉아 지우지 않고 끝에서부터 다물어진다
 
 
@@ -166,15 +167,16 @@ func calm() -> void:
 	_heave_at = INF
 
 
-## 한 번 더 내리쳤다: 갈라진 땅이 통째로 벌컥 벌어졌다 앉는다 (KICK초). 새 금은 안 생긴다.
-func kick() -> void:
+## 한 번 더 내리쳤다: 갈라진 땅이 통째로 벌컥 벌어졌다 앉는다 (KICK초). 새 금은 안 생긴다. k = 벌어지는 만큼 (벌써 굵은 금은 적게).
+func kick(k: float = 1.0) -> void:
 	_kick_at = _t
+	_kick_k = k
 
 
 ## 벌컥 벌어진 몫 (0~1): 치는 순간 가장 크고 바로 앉는다.
 func jolt() -> float:
 	var k := (_t - _kick_at) / KICK if _t >= _kick_at else 1.0
-	return pow(1.0 - k, 2.0) if k < 1.0 else 0.0
+	return _kick_k * pow(1.0 - k, 2.0) if k < 1.0 else 0.0
 
 
 ## 금 가의 흙먼지 한 번 (GroundDust): i번째 금에서 닿는 끝의 k배 거리, 너비 r px.
