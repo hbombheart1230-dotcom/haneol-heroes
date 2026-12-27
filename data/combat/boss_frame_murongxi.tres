@@ -9,6 +9,7 @@
 [ext_resource type="Resource" path="res://data/combat/murongxi_calls.tres" id="9_calls"]
 [ext_resource type="Resource" path="res://data/combat/skill_break.tres" id="10_sb"]
 [ext_resource type="Resource" path="res://data/combat/pilsal_answer/murongxi_seals.tres" id="pa_answer"]
+[ext_resource type="Resource" path="res://data/vfx/pilsal/murongxi_snow_wall.tres" id="blow_field"]
 
 [sub_resource type="Resource" id="Greed_shrug"]
 script = ExtResource("2_atk")
@@ -108,3 +109,4 @@ pilsal_range_size = 130.0
 pilsal_range_prefer = PackedFloat32Array(-75, -105)
 pilsal_lock_text = "잔잔한 길로"
 pilsal_answer = ExtResource("pa_answer")
+pilsal_field = ExtResource("blow_field")
