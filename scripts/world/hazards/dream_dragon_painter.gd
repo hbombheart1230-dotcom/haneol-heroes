@@ -1,6 +1,6 @@
 extends SetPiecePainter
 ## 오죽헌 꿈속 검은 용 그리기 (33): 움직임은 DreamDragonPlan. 몸·갈기·머리·오죽을 저마다 한 묶음으로 (삼각형 묶음 하나씩).
-## 그림자와 영웅·중장·대장 둘레의 마디는 몸 아래 층, 나머지는 위 층 (이어진 띠라 층이 갈려도 자리는 같다).
+## 그림자와 중장·대장 둘레의 마디는 몸 아래 층, 나머지는 위 층 (이어진 띠라 층이 갈려도 자리는 같다).
 ## 붉은 예고 위에서는 (SetPieceReds) 몸은 몸 아래에서 옅어지고 오죽은 낮아진다: 이어진 몸을 줄이면 잘록해 보인다.
 
 const BODY_CLEAR := 120.0
@@ -56,9 +56,11 @@ func _place(u: float) -> void:
 	var v := view()
 	plan.size = v.size
 	var hero: Node2D = show.ev.host.player if show.ev.host else null
-	plan.pose(u, hero.global_position - v.position if hero else Vector2(-9999, -9999))
+	plan.pose(u, hero.global_position - Vector2(0, d.hero_mid) - v.position if hero else Vector2(-9999, -9999))
 	var bodies := leads()
 	_under.resize(plan.spine.size())
+	if hero and not bodies.is_empty():  # 영웅은 둘레를 비우므로 층을 가르지 않는다 (사이에 낀 영웅 획에 몸이 토막 나 보이지 않게)
+		bodies = bodies.slice(1)
 	_pale.resize(plan.spine.size())
 	for k in plan.spine.size():
 		var at := plan.spine[k] + v.position

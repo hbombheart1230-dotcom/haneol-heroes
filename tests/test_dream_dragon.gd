@@ -46,12 +46,23 @@ func test_tail_lash_is_big_and_on_screen_at_the_big_hit() -> void:
 		assert_bool(Rect2(Vector2.ZERO, SIZE).grow(60.0).has_point(tail)).override_failure_message("꼬리 끝 %s" % tail).is_true()
 		low = minf(low, tail.y)
 		high = maxf(high, tail.y)
-	assert_float(high - low).is_greater(300.0)
+	assert_float(high - low).override_failure_message("꼬리가 내려친 거리").is_greater(500.0)
 	p.pose(0.2, FAR)
 	var seen := 0
 	for q in p.spine:
 		seen += 1 if Rect2(Vector2.ZERO, SIZE).has_point(q) else 0
 	assert_int(seen).override_failure_message("큰 타 0.2초 뒤에도 몸이 남아야").is_greater(10)
+
+
+func test_body_never_folds() -> void:
+	var p := _plan()
+	for hero: Vector2 in [FAR, Vector2(360, 587), Vector2(300, 450), Vector2(470, 760)]:
+		p.begin()
+		for k in 50:
+			p.pose(-1.3 + k * 0.035, hero)
+			for j in range(2, p.spine.size()):
+				var bend := absf((p.spine[j - 1] - p.spine[j - 2]).angle_to(p.spine[j] - p.spine[j - 1]))
+				assert_float(bend).override_failure_message("영웅 %s 때 %.2f 마디 %d" % [hero, -1.3 + k * 0.035, j]).is_less(1.0)
 
 
 func test_hero_keeps_his_room() -> void:
