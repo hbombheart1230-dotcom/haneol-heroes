@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="SetPieceActData" format=3]
 
-; 초충도 나비 떼 (33): 예고 내내 멈칫, 쓰러짐은 판정 획(S자)이 맡는다. 적장 멈칫은 예전 0.8초, 홀림은 붙잡기(enemy_hold).
+; 초충도 나비 떼 (33): 예고 내내 멈칫, 쓰러짐은 판정 획(S자)이 맡는다. 적장 멈칫은 예전 0.8초.
 [ext_resource type="Script" path="res://scripts/data/set_piece_act_data.gd" id="1_a"]
 
 [resource]

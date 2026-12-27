@@ -33,6 +33,8 @@ func begin() -> void:
 
 
 func paint(part: int) -> void:
+	if show.u >= maxf(d.fade.y, 0.05 + d.ink_life):  # 다 사라졌다
+		return
 	reds.look()
 	_place()
 	if part != AllyShow.Part.FIRE:
