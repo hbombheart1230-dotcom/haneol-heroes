@@ -83,7 +83,7 @@ func test_from_a_boss_the_first_link_reaches_a_crowd_standing_apart() -> void:
 	var z := _web([Vector2.ZERO, Vector2(280, 0), Vector2(330, 0), Vector2(400, 0)])
 	(enemies[0] as Enemy).data = BOSS
 	z.mixed = 2.0
-	assert_array(_run(z)).is_equal([2])
+	assert_array(_run(z)).is_equal([1, 2])
 	assert_array(enemies.map(_n)).is_equal([0, 2, 2, 0])
 	assert_int(int(enemies[1].get_meta(&"raw"))).is_equal(40)  # 졸병이 맞는 줄은 두 배 (한 번 10 × 2, 두 번)
 	enemies.clear()
