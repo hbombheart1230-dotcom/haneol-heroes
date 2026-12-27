@@ -4,7 +4,7 @@ python tools/ci/clip_review.py <영상 폴더 ...> --out <폴더> --spent-month 
 영상 폴더 하나 = 영상 하나: 그 안의 그림(6~8장)을 이름 순서로 한 번에 보낸다. 파일 이름에 시각을 넣는다 (예: t06.5.png → 6.5초).
 다섯 물음 (12-17 사용자 "사람이 직관적으로 봤을때 어떻겠냐 안보여도 추측이 되냐 입체적이냐 자연스럽냐 다른 게임은?") +
 note에 적은 첫 판 물음 (예: "사슬을 치면 기꺾, 내닫아 나가면 산다를 처음 하는 사람이 알까?").
-돈 지키기는 image_check.py와 같다: run 상한 --max-run-usd (0.5), 달 상한 --max-month-usd (40), 비용은 usage로, 키는 환경 변수로만.
+돈 지키기는 image_check.py와 같다: run 상한 --max-run-usd (0.5), 달 상한 --max-month-usd (45), 비용은 usage로, 키는 환경 변수로만.
 출력: <out>/image_check.md (job 요약), <out>/clip_review.json, <out>/cost.txt. 종료 코드는 늘 0.
 """
 import argparse
@@ -115,7 +115,7 @@ def main() -> int:
     ap.add_argument("--out", required=True)
     ap.add_argument("--spent-month", type=float, required=True)
     ap.add_argument("--max-run-usd", type=float, default=0.5)
-    ap.add_argument("--max-month-usd", type=float, default=40.0)
+    ap.add_argument("--max-month-usd", type=float, default=45.0)
     ap.add_argument("--note", default="")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
