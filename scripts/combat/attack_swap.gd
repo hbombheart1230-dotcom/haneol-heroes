@@ -24,6 +24,7 @@ static func to(a: EnemyAttack, d: EnemyAttackData) -> bool:
 	if a == null or d == null or blocked(a, d) or (a.has_meta(BossBigBeat.LOCK) and a.get_meta(BossBigBeat.LOCK) != d):  # 큰 박자를 끼운 동안은 덮지 않는다
 		return false
 	a.data = d
+	DrawnMoveDue.forced(a, d)
 	return true
 
 

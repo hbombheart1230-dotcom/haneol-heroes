@@ -48,12 +48,21 @@ func test_normal_and_hard_stay_exactly_as_before() -> void:
 			a._cooldown = 0.5 if i % 7 == 0 else 0.0
 			a.hold_left = 0.2 if i % 11 == 0 else 0.0
 			a._chained = i % 5 == 0
-			a.start_check = (func(_p: Vector2) -> bool: return false) if i % 3 == 0 else Callable()
+			var calls: Array[String] = []
+			a.start_check = func(_p: Vector2) -> bool:
+				calls.append("start")
+				return i % 3 != 0
+			a.big_defer = func() -> bool:
+				calls.append("big")
+				return i % 4 == 0
 			p.global_position = Vector2(dist, 0)
 			var was := a.data
 			var old: bool = a._cooldown <= 0.0 and a.hold_left <= 0.0 and (a._chained or dist <= a.data.trigger_range + a._walkup()) \
 				and EnemyAttackPhase.gates_open(a, Vector2.ZERO)
+			var asked := calls.duplicate()
+			calls.clear()
 			assert_bool(EnemyAttackPhase.may_start(a, Vector2.ZERO, p)).is_equal(old)
+			assert_array(calls).is_equal(asked)  # 문을 묻는 차례와 횟수도 같다
 			assert_object(a.data).is_same(was)
 		for key: StringName in [DrawnMoveDue.META, DrawnMoveDue.PUT, DrawnMoveDue.WAS, DrawnMoveDue.HOLD]:
 			assert_bool(a.has_meta(key)).is_false()
@@ -216,3 +225,53 @@ func test_it_never_adds_an_attack_while_the_chosen_one_is_walking_in() -> void:
 	p.global_position = Vector2(140, 0)
 	assert_bool(EnemyAttackPhase.may_start(a, Vector2.ZERO, p)).is_true()
 	assert_object(a.data).is_same(due)
+
+
+## 예고가 거절된 사이 단계·광폭으로 목록이 바뀌었거나 다른 공격이 끼었으면 옛것을 되살리지 않는다 (독립 검토 12-28).
+func test_a_phase_or_a_shove_after_a_refusal_is_not_undone() -> void:
+	var due := _atk(K.SLAM, 200.0, "ㄱ")
+	var plain := _atk(K.CONE, 500.0)
+	var shove := _atk(K.CHARGE, 400.0)
+	for swapped in [false, true]:
+		var a := _boss([plain, due] as Array[EnemyAttackData], 2).attack
+		a.age = 20.0
+		assert_bool(DrawnMoveDue.take(a, Vector2.ZERO, 150.0)).is_true()
+		if swapped:
+			assert_bool(AttackSwap.to(a, shove)).is_true()
+		else:
+			a.patterns = [shove] as Array[EnemyAttackData]
+			a.data = shove
+		DrawnMoveDue.settle(a)
+		assert_object(a.data).is_same(shove)
+		assert_bool(a.has_meta(DrawnMoveDue.WAS)).is_false()
+
+
+## 고르기 밖에서 끼운 것은 목록에 있는 기술이어도 밀어내지 않는다 (와키자카 군기 꽂기·먼바람·버릇 읽기). 예고가 나오면 풀린다.
+func test_a_forced_move_from_the_list_is_kept() -> void:
+	var due := _atk(K.SLAM, 200.0, "ㄱ")
+	var flag := _atk(K.CONE, 500.0)
+	var a := _boss([_atk(K.CHARGE, 500.0), due, flag] as Array[EnemyAttackData], 2).attack
+	a.age = 20.0
+	assert_bool(AttackSwap.to(a, flag)).is_true()
+	assert_bool(DrawnMoveDue.take(a, Vector2.ZERO, 150.0)).is_false()
+	assert_object(a.data).is_same(flag)
+	a.set_meta(BossPatternPicker.HEAD, flag)
+	DrawnMoveDue.note(a)
+	assert_bool(DrawnMoveDue.take(a, Vector2.ZERO, 150.0)).is_true()
+
+
+## 기다리던 것이 닿지 않게 되거나 다른 공격이 끼면 곧바로 그만 기다린다.
+func test_the_wait_ends_when_there_is_nothing_to_wait_for() -> void:
+	var due := _atk(K.SLAM, 200.0, "ㄱ")
+	var shove := _atk(K.CHARGE, 400.0)
+	for far in [false, true]:
+		var a := _boss([_atk(K.CONE, 500.0), due] as Array[EnemyAttackData], 2).attack
+		a.age = 20.0
+		a.big_defer = func() -> bool: return a.data == due
+		DrawnMoveDue.take(a, Vector2.ZERO, 150.0)
+		assert_bool(DrawnMoveDue.waiting(a)).is_true()
+		if far:
+			DrawnMoveDue.take(a, Vector2.ZERO, 400.0)
+		else:
+			AttackSwap.to(a, shove)
+		assert_bool(DrawnMoveDue.waiting(a)).is_false()
