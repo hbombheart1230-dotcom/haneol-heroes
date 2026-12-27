@@ -13,6 +13,7 @@ const FADE := 0.1
 const CUT := 0.25       ## 베는 동작이 흐르는 시간
 const GAP := 70.0       ## 벨 때 영웅과 최소 이만큼(px) 떨어진다
 const STAND := 65.0     ## 적 앞에 서는 거리
+const STRONG_SIDE := 260.0  ## 센 적은 길 옆으로 이만큼(px)까지도 고른다
 const REACH := 150.0    ## 물길 끝 너머로 찾는 거리
 const BODY := Color(0.17, 0.2, 0.34, 0.92)   ## 먹빛이 바탕인 몸 (곱해 그린다: 갑옷 무늬는 어렴풋, 명량 적 그림자처럼 어둡고 덜 선명하게)
 const EDGE := Color(0.45, 0.78, 1.0, 0.7)  ## 남색·물빛은 가장자리 테에만
@@ -44,9 +45,10 @@ static func plan(a: Vector2, dir: Vector2, length: float, width: float, hero: Ve
 		var rel: Vector2 = e.global_position - a
 		var along := rel.dot(dir)
 		var side := absf(rel.dot(dir.orthogonal()))
-		if along < 0.0 or along > length + REACH or side > width * 0.5 + 40.0:
+		var strong := StrongestFoe.rank(e) >= 1  # 대장·중장·정예는 길 옆에 있어도 먼저 벤다 (졸병 떼에 가려 약해지지 않게, 메인 12-27)
+		if along < 0.0 or along > length + REACH or side > width * 0.5 + (STRONG_SIDE if strong else 40.0):
 			continue
-		if best == null or e.health.max > best.health.max:
+		if best == null or (strong and StrongestFoe.rank(best) < 1) or (strong == (StrongestFoe.rank(best) >= 1) and e.health.max > best.health.max):
 			best = e
 	var stand := a + dir * (length + 40.0)
 	if best != null:

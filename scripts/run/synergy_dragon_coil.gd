@@ -30,7 +30,7 @@ const PENDING := &"syn_dragon_pending"  ## 첫 벰이 빗나간 반격 (이 시�
 func after_cast(ctx: SkillContext, run: SkillRun) -> void:
 	if run != null and run.hits > 0:
 		_start(ctx)
-	elif ctx != null and ctx.player != null:
+	elif ctx != null and ctx.player != null and _is_trigger(ctx):  # 다른 기술의 시전은 표를 덮지 않는다 (아스트라 12-27 4번)
 		ctx.player.set_meta(PENDING, ctx)  # 첫 벰이 빗나갔다: 이 반격의 첫 실제 명중 때 나간다 (on_hit)
 
 
@@ -39,6 +39,13 @@ func on_hit(ctx: SkillContext, _en: Enemy, _dmg: int) -> void:
 		return
 	ctx.player.remove_meta(PENDING)  # 시전당 한 번
 	_start(ctx)
+
+
+## 이 짝패의 기술(반격)이 낸 시전인가.
+func _is_trigger(ctx: SkillContext) -> bool:
+	var kit := ctx.player.hero.kit if ctx.player.hero != null else null
+	var trig: SkillDef = kit.get(trigger_slot) as SkillDef if kit else null
+	return trig != null and ctx.skill != null and ctx.skill.id == trig.id
 
 
 func _start(ctx: SkillContext) -> void:
