@@ -207,3 +207,21 @@ func test_long_blade_front_cuts_fill_the_hit_width() -> void:
 		var width := 2.0 * 525.0 * s.look.crescent.reach_k[k % s.look.crescent.reach_k.size()] * tan(deg_to_rad(41.6) * 0.5)
 		assert_float(chord).is_greater_equal(width * 0.7)
 		assert_float(chord).is_less_equal(width * 0.95)
+
+
+# 울돌목 첫 벰이 빗나가고 뒤 벰이 맞으면, 그 첫 실제 명중에서 한 번만 용이 나간다.
+func test_dragon_starts_on_the_first_real_hit_after_a_miss() -> void:
+	var b := RunBuild.new()
+	b.hero = (load("res://data/heroes/yi_sun_sin.tres") as HeroData).duplicate_deep(Resource.DEEP_DUPLICATE_INTERNAL)
+	var eff := b.hero.upgrade_pool.synergies.filter(func(s: SynergyDef) -> bool: return s.id == &"yi_pair_dragon")[0].effect as SynergyDragonCoil
+	var ctx := SkillContext.new()
+	ctx.player = auto_free(Player.new())
+	ctx.player.hero = b.hero
+	ctx.skill = b.hero.kit.counter
+	eff.after_cast(ctx, SkillRun.instant(0))
+	assert_bool(ctx.player.has_meta(SynergyDragonCoil.KEY)).is_false()
+	eff.on_hit(SkillContext.new(), null, 1)  # 다른 시전의 명중은 상관없다
+	assert_bool(ctx.player.has_meta(SynergyDragonCoil.KEY)).is_false()
+	eff.on_hit(ctx, null, 1)
+	assert_bool(ctx.player.has_meta(SynergyDragonCoil.KEY)).is_true()
+	assert_bool(ctx.player.has_meta(SynergyDragonCoil.PENDING)).is_false()
