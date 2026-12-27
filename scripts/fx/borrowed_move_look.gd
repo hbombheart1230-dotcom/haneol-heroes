@@ -57,6 +57,8 @@ static func snug(fx: EnemyFxSet, d: EnemyAttackData, slot: EnemyFxSet.Slot, v: S
 	var el := _borrowed(fx) if fx else null
 	if el == null or not el.snug or v == null or p.is_empty() or bool(p.get("strip", false)):
 		return v
+	if d.ring_inner > 0.0 and v.donut_out > 0.0:  # 도넛 고리는 donut_fit이 이미 세기까지 셈해 판정 끝에 맞췄다
+		return v
 	var tip := slot == EnemyFxSet.Slot.IMPACT and d.kind in [EnemyAttackData.Kind.CHARGE, EnemyAttackData.Kind.THRUST]
 	if tip:
 		p["fit"] = d.width * el.tip_k
@@ -80,6 +82,10 @@ static func snug(fx: EnemyFxSet, d: EnemyAttackData, slot: EnemyFxSet.Slot, v: S
 			for x in v.stack.sizes:
 				z.append(minf(x, 1.0))
 			out.stack.sizes = z
+			var dl := PackedFloat32Array()  # 끝 터짐은 잔향·바닥 먹의 시차도 같이 줄인다 (꺼졌다 다시 뜨지 않게)
+			for x in v.stack.delays:
+				dl.append(x * k)
+			out.stack.delays = dl
 		_snug[key] = out
 	return out
 

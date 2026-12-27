@@ -46,7 +46,8 @@ static func _pick(d: EnemyAttackData, fx: EnemyFxSet, slot: EnemyFxSet.Slot) -> 
 	return h if h else fx.get_slot(slot, int(d.kind))
 
 
-static var _tinted := BorrowedMoveLook.tints  # 같은 사전 (시험이 비움)
+static var _tinted: Dictionary:  # 시험·도구가 비우는 이름 (사전은 하나)
+	get: return BorrowedMoveLook.tints
 
 
 ## 공용 기술 그림 (MoveVfxTable, 서랍 번호 move_tag): 기술의 주된 칸 하나만 — 내려찍기·충격파는 맞닿음, 나머지는 휘두름.

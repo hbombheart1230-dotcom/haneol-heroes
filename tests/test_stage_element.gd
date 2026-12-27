@@ -132,7 +132,7 @@ func test_rest_of_army_art_takes_the_element_ramp() -> void:
 			assert_object(EnemyAttackFx.pick(d, fx, EnemyFxSet.Slot.WINDUP).ramp).override_failure_message("%s %d 예고" % [id, k]).is_null()
 			d.impact_vfx = SkillVfxData.new()
 			var own := EnemyAttackFx.pick(d, fx, EnemyFxSet.Slot.IMPACT)
-			assert_bool(own != d.impact_vfx or own.ramp == null).override_failure_message("%s %d 제 그림" % [id, k]).is_true()
+			assert_object(own).override_failure_message("%s %d 제 그림" % [id, k]).is_same(d.impact_vfx)
 	var off := BossElementSet.new()
 	off.move_ramp = (load("res://data/stages/hansan_1592.tres") as StageTheme).element.move_ramp
 	EnemyFxSet.stage_now = off
@@ -167,6 +167,22 @@ func test_snug_art_ends_at_the_hit_edge() -> void:
 	assert_float(tip.decal_time).is_equal_approx(v.decal_time * el.tip_time, 0.001)
 	assert_float(out.decal_time).is_equal(v.decal_time)
 	assert_float(float(p["fit"])).is_equal_approx(80.0 * el.tip_k, 0.001)
+	# 겹: 크기는 본 그림을 넘지 않고, 시차는 끝 터짐만 줄고, 붓 커지기를 안 쓴다
+	var full := SkillVfxData.new()
+	full.stack = VfxStackData.new()
+	full.stack.layers = [SkillVfxData.new(), SkillVfxData.new()] as Array[SkillVfxData]
+	full.stack.delays = PackedFloat32Array([0.0, 0.4])
+	full.stack.sizes = PackedFloat32Array([1.0, 1.3])
+	var st := BorrowedMoveLook.snug(fx, d, slot, full, {"strip": false, "fit": 0.0}).stack
+	assert_float(st.sizes[1]).is_equal(1.0)
+	assert_float(st.delays[1]).is_equal_approx(0.4 * el.tip_time, 0.001)
+	assert_bool(st.layers[1].has_meta(BossElementSet.KEEP_SIZE)).is_true()
+	d.kind = EnemyAttackData.Kind.SLAM
+	assert_float(BorrowedMoveLook.snug(fx, d, slot, full, {"strip": false, "fit": 90.0}).stack.delays[1]).is_equal_approx(0.4, 0.001)
+	d.leap = true
+	p = {"strip": false, "fit": 170.0}  # 착지: 몸 크기 배율을 뺀 판정 반지름
+	BorrowedMoveLook.snug(fx, d, slot, v, p)
+	assert_float(float(p["fit"])).is_equal(100.0)
 	var off := el.duplicate() as BossElementSet
 	off.snug = false
 	EnemyFxSet.stage_now = off
