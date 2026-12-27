@@ -39,9 +39,9 @@ static var _cached: ShotTrailData
 @export var streak_side: Vector3 = Vector3(6.0, 0.62, 0.5)
 ## 화살 몸 밑에 깔리는 붓 한 획 (종이빛 타원 대신): 붓끝 자리(탄 앞 px) · 길이 · 굵기 · 종이색을 섞는 몫.
 @export var under_tip: float = 32.0
-@export var under_len: float = 128.0
-@export var under_width: float = 22.0
-@export_range(0.0, 1.0) var under_pale: float = 0.35
+@export var under_len: float = 118.0
+@export var under_width: float = 12.0
+@export_range(0.0, 1.0) var under_pale: float = 0.2
 
 
 ## 이 적이 지금 쏘는 화살의 꼬리 색 (활 쏘는 정예·중장이 전장 원소를 빌릴 때만, 아니면 알파 0).

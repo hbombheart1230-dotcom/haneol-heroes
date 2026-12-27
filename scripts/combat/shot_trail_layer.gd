@@ -152,10 +152,7 @@ func _paint_streak(a: EnemyArrow, d: ShotTrailData, p: Vector2, dir: Vector2, k:
 	var tip := p + dir * d.under_tip
 	var back := minf(d.under_len * k, a.traveled + d.under_tip)
 	if back > 8.0:
-		if probe_mode == 1:
-			_b.tail(p - dir * (back - d.under_tip), p - dir * 2.0, d.under_width * k, Color(c.lerp(d.halo_color, d.under_pale), c.a))
-		else:
-			_b.stroke(tip - dir * back, tip, d.under_width * k, Color(c.lerp(d.halo_color, d.under_pale), c.a))
+		_b.stroke(tip - dir * back, tip, d.under_width * k, Color(c.lerp(d.halo_color, d.under_pale), c.a))
 	var from := d.streak_from * k
 	var run := minf(d.streak_len * k, a.traveled - from)
 	if a.streak.a > 0.0 and run > 8.0:  # 털은 끝이 가늘다 (꼬리 그림은 왼쪽이 가늘다)
