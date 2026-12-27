@@ -11,3 +11,4 @@ script = ExtResource("1_h")
 claws = {"mukpodo_squirrel/앞발 할퀴기": ExtResource("claw")}
 last_cuts = {"chochungdo2_mantis/낫 2연 베기": ExtResource("scythe")}
 shell = ExtResource("shell")
+shell_r = 1.1
