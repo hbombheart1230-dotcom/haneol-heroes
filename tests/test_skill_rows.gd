@@ -164,7 +164,8 @@ func test_rules_yi_reach_and_forward_only() -> void:
 		var storm := g.scaled_def(b.hero.kit.charge) as BladeStormSkill
 		assert_float(storm.cone_deg).is_less_equal(240.5)
 		assert_int(storm.side_cuts).is_equal(0)  # 고르기 전
-		b.apply(FormSides.cards(b.hero, &"charge")[0])
+		for m in FormSides.cards(b.hero, &"charge")[0].mods:  # 번지는 바람의 옆 칼질 (고른 몫의 벌어진 각은 test_storm_stages)
+			b.hero.kit.charge.set(m.property, m.apply_to(b.hero.kit.charge.get(m.property)))
 		storm = g.scaled_def(b.hero.kit.charge) as BladeStormSkill
 		assert_int(storm.side_cuts).is_greater(0)
 		for k in [1, 2]:

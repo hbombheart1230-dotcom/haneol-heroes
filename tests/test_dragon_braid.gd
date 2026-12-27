@@ -185,7 +185,7 @@ func test_burst_hits_end_with_the_picture() -> void:
 			await get_tree().process_frame
 
 
-## 다 차도 고르기 전에는 함께 물지 않는다 (12-27): 부서짐은 '부서지는 용'을, 큰 물기는 '무는 용'을 골랐을 때만.
+## 다 차도 고르기 전에는 넘친 용(다섯째부터)만 함께 문다 (12-27): 부서짐은 '부서지는 용'을, 큰 물기는 '무는 용'을 골랐을 때만.
 func test_forms_only_when_chosen() -> void:
 	var keep := SkillGrowthData.mode
 	for mode in [0, 1]:  # 보통은 한 줄 셋, 어려움부터 넷
@@ -195,7 +195,7 @@ func test_forms_only_when_chosen() -> void:
 
 
 func _forms_only_when_chosen() -> void:
-	for want in [[&"", 0, 0, false], [&"sign_storm", 1, 0, true], [&"major_whirl", 0, 1, true]]:
+	for want in [[&"", 0, 0, SkillRows.full() + 1 > YiBraidData.get_default().most], [&"sign_storm", 1, 0, true], [&"major_whirl", 0, 1, true]]:
 		var b := RunBuild.new()
 		b.own = false
 		b.hero = YI.duplicate_deep(Resource.DEEP_DUPLICATE_INTERNAL)

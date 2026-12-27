@@ -60,6 +60,7 @@ func test_the_last_card_never_lowers_a_value() -> void:
 					var boss := _hit(two[1], false) / maxf(_hit(two[0], false), 0.001)
 					var crowd := _hit(two[1], true) / maxf(_hit(two[0], true), 0.001)
 					print("[six-power] %d %s %s 마지막=%s 한 방 대장 ×%.3f 졸병 ×%.3f 내려간 값 %s" % [mode, hero, slot, last, boss, crowd, down])
-					if boss < 0.995 or crowd < 0.995 or not down.is_empty():
+					var fill := last == &"wide" and not two[0].soldier_fill.is_empty()  # 졸병 채움은 넓어진 만큼 내려간다: 떼에 준 합으로 본다 (test_form_wait_dealt)
+					if boss < 0.995 or (crowd < 0.995 and not fill) or not down.is_empty():
 						bad.append("%d %s %s %s ×%.3f ×%.3f %s" % [mode, hero, slot, last, boss, crowd, down])
 	assert_array(bad).override_failure_message("마지막 장이 약하게 함: %s" % "\n".join(bad)).is_empty()
