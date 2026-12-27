@@ -16,10 +16,11 @@ func test_data_is_consistent() -> void:
 	assert_vector(EVENT.sweep.fell_dir).is_equal(Vector2(0, 1))
 	assert_float(EVENT.commander_scale).is_equal(0.5)
 	assert_array(d.warm_textures()).is_not_empty()
-	for k: String in ["volleys", "margin", "jitter", "fall_time", "fall_height", "lean_base_deg", "lean_deg", "band_weights", "feather_color", "feather_tint", "feather_len", "buried", "splash_life", "arrow_len", "arrow_width", "arrow_tex", "shaft_color", "head_color", "head_len", "stuck_life", "wobble", "shade_tex", "shade_color", "shade_lead", "puff_color", "puff_size", "puff_life", "hero_clear", "shake", "seed_value"]:
+	for k: String in ["volleys", "margin", "jitter", "fall_time", "fall_height", "lean_base_deg", "lean_deg", "band_weights", "feather_color", "feather_tint", "feather_len", "feather_open_deg", "buried", "splash_life", "arrow_len", "arrow_width", "arrow_tex", "shaft_color", "head_color", "head_len", "stuck_life", "wobble", "shade_tex", "shade_color", "shade_lead", "puff_color", "puff_size", "puff_life", "hero_clear", "shake", "seed_value"]:
 		assert_bool(k in d).override_failure_message("그림이 쓰는 항목 없음: " + k).is_true()
 	assert_float(d.stuck_life).is_less_equal(0.5)  # 꽂힌 화살은 0.5초 안에 옅어짐
 	assert_float(d.lean_base_deg).is_between(15.0, 25.0)  # 한쪽으로 함께 기운다
+	assert_float(d.feather_open_deg).is_less(12.0)  # 깃은 대에 붙어 눕는다 (Y자로 벌어지지 않음)
 	assert_float(d.buried).is_less(1.0)  # 꽂힌 뒤 촉은 묻힘
 	for i in range(1, d.volleys.size()):
 		assert_int(d.volleys[i]).override_failure_message("뒤 차례일수록 빽빽").is_greater(d.volleys[i - 1])

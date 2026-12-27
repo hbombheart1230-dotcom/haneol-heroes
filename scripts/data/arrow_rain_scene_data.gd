@@ -19,8 +19,9 @@ extends SetPieceSceneData
 @export var head_color: Color = Color(0.85, 0.86, 0.9, 1.0)
 @export var head_len: float = 18.0
 @export var feather_color: Color = Color(0.96, 0.96, 0.92, 1.0)  ## 깃 두 획 (하나는 쪽빛 섞임)
-@export var feather_tint: Color = Color(0.6, 0.74, 0.96, 1.0)
-@export var feather_len: float = 0.3  ## 대 길이 몫
+@export var feather_tint: Color = Color(0.82, 0.89, 0.98, 1.0)
+@export var feather_len: float = 0.25  ## 대 길이 몫 (대에 붙어 눕는 길이)
+@export var feather_open_deg: float = 7.0  ## 두 깃이 대와 벌어진 각 (12도 안)
 @export var buried: float = 0.5  ## 꽂힌 뒤 땅 위에 남는 대 길이 몫 (촉은 묻힘)
 @export var splash_life: float = 0.16  ## 닿는 자리 흙·눈 튐
 @export var stuck_life: float = 0.5  ## 꽂힌 뒤 옅어지는 시간

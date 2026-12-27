@@ -83,11 +83,13 @@ func _arrow(tip: Vector2, dir: Vector2, len: float, alpha: float, head: bool, fu
 	if head:
 		_shots.quad(tip - dir * d.head_len * 0.5, Vector2(d.head_len, d.arrow_width * 1.9), a, Color(d.head_color.r, d.head_color.g, d.head_color.b, alpha))
 	var fl := full * d.feather_len
-	var tailp := back + dir * fl * 0.35
+	var nock := fl * 0.15  # 대 끝이 깃보다 조금 튀어나옴
+	var side := dir.orthogonal()
 	for sgn: float in [-1.0, 1.0]:
-		var fa: float = a + sgn * 0.5
+		var fa: float = a + sgn * deg_to_rad(d.feather_open_deg)
 		var c := d.feather_color if sgn < 0.0 else d.feather_tint
-		_shots.quad(tailp - Vector2.from_angle(fa) * fl * 0.5, Vector2(fl, d.arrow_width * 1.2), fa, Color(c.r, c.g, c.b, alpha))
+		var mid := back + dir * (nock + fl * 0.5) + side * sgn * d.arrow_width * 0.45
+		_shots.quad(mid, Vector2(fl, d.arrow_width * 1.15), fa, Color(c.r, c.g, c.b, alpha))
 
 
 ## 차례 앞서 그 띠에 그늘이 차오르고 맞은 뒤 걷힌다.
