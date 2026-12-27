@@ -22,7 +22,7 @@ func _init() -> void:
 		act = row[1]
 		start = row[2]
 		for policy: String in ["무작위", "모으기"]:
-			print("[offer-run] | 판·손 | 영웅 | 난이도 | 끝 경지 | 고르기 | 약초 낀 손 | 약초 낀 판 | 첫 약초 손 | 기술 하나만 남은 손 | 손의 기술 패가 한 기술(2장↑) 앞 절반 | 뒤 절반 | 기본 두 장 손 | 기술 0·기본 셋↑ 남은 손 | 세 장 안 되는 손 | 첫·둘째·셋째 완성 (몇 번째 고르기, 닿은 판) |")
+			print("[offer-run] | 판·손 | 영웅 | 난이도 | 끝 경지 | 고르기 | 약초 낀 손 | 약초 낀 판 | 첫 약초 손 | 기술 하나만 남은 손 | 손의 기술 패가 한 기술(2장↑) 앞 절반 | 뒤 절반 | 기본 두 장 손 | 기술 0·기본 셋↑ 남은 손 | 세 장 안 되는 손 | 첫·둘째·셋째 완성 (몇 번째 고르기, 닿은 판) | 한 판 완성 수 |")
 			for h: String in HEROES:
 				for mode in 3:
 					_hero(h, mode, int(runs), policy, "%s·%s" % [row[0], policy])
@@ -34,17 +34,17 @@ func _hero(id: String, mode: int, runs: int, policy: String, label: String) -> v
 	SkillGrowthData.mode = mode
 	SynergyState.level = mode
 	var hd := load("res://data/heroes/%s.tres" % id) as HeroData
-	var t := {"n": 0, "level": 0, "picks": 0, "herb": 0, "herb_runs": 0, "first": 0, "one_left": 0, "same_a": 0, "same_b": 0, "two": 0, "basics": 0, "short": 0, "done": [0, 0, 0], "done_at": [0, 0, 0]}
+	var t := {"n": 0, "level": 0, "picks": 0, "herb": 0, "herb_runs": 0, "first": 0, "one_left": 0, "same_a": 0, "same_b": 0, "two": 0, "basics": 0, "short": 0, "forms": 0, "done": [0, 0, 0], "done_at": [0, 0, 0]}
 	var slots: Array = (load("res://data/campaigns/%s.tres" % id) as HeroCampaign).slots
 	for step in slots.size():
 		var st := load("res://data/stages/%s.tres" % slots[step].id) as StageTheme
 		for r in runs:
 			_run(hd, st, step, mode, 5000 + r, policy, t)
 	var n := float(t.n)
-	print("[offer-run] | %s | %s | %s | %.1f | %.1f | %.2f | %.0f%% | %s | %.2f | %.2f | %.2f | %.2f | %.2f | %.2f | %s |" % [label, id, MODES[mode], t.level / n, t.picks / n,
+	print("[offer-run] | %s | %s | %s | %.1f | %.1f | %.2f | %.0f%% | %s | %.2f | %.2f | %.2f | %.2f | %.2f | %.2f | %s | %.3f |" % [label, id, MODES[mode], t.level / n, t.picks / n,
 		t.herb / n, 100.0 * t.herb_runs / n, "%.1f" % (float(t.first) / t.herb_runs) if t.herb_runs > 0 else "-", t.one_left / n,
 		t.same_a / n, t.same_b / n, t.two / n, t.basics / n, t.short / n,
-		" · ".join(range(3).map(func(k: int) -> String: return "%.2f (%.0f%%)" % [float(t.done_at[k]) / maxi(t.done[k], 1), 100.0 * t.done[k] / n]))])
+		" · ".join(range(3).map(func(k: int) -> String: return "%.2f (%.0f%%)" % [float(t.done_at[k]) / maxi(t.done[k], 1), 100.0 * t.done[k] / n])), t.forms / n])
 
 
 func _run(hd: HeroData, st: StageTheme, step: int, mode: int, seed_value: int, policy: String, t: Dictionary) -> void:
@@ -74,6 +74,8 @@ func _run(hd: HeroData, st: StageTheme, step: int, mode: int, seed_value: int, p
 			if rest > 0:
 				gains.append(rest)
 			_note_done(b, hands.size(), at)
+	for slot: StringName in [&"tap", &"dash", &"charge", &"counter"]:
+		t.forms += int(SkillRows.done(b.hero.kit.get(slot) as SkillDef))
 	for k in at.size():
 		t.done[k] += 1
 		t.done_at[k] += at[k]
