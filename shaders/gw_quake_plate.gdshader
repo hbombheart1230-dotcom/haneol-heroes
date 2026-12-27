@@ -14,6 +14,7 @@ uniform float rest = 0.0;                  // 마지막 쿵 뒤 흐른 시간 (�
 uniform float wave = -1.0;                 // 이어 솟는 앞이 간 데까지 (몫, 정복자 완성). 음수 = 없음
 uniform vec2 sink_at = vec2(0.0);            // 판이 기우는 곳 (깊은 옥새, 가운데에서의 px)
 uniform float sink = 0.0;                  // 기운 몫
+uniform float spring = -1.0;               // 옥새가 박힌 뒤 흐른 시간 (깊은 옥새, 음수 = 없음)
 uniform float core = 2.1;                  // 가운데 판의 틈은 첫 쿵부터 이만큼 (바깥은 open만큼, 쿵마다). 때리는 순간이 실금뿐이라 약했다 (12-26)
 uniform float power = 1.0;                 // 단계
 uniform float hold = 0.55;                 // 마지막 쿵 뒤 이만큼 버티고 판마다 따로 사라진다
@@ -72,6 +73,11 @@ float swell(float at) {
 float buck(float at) {
 	float h = max(leap(beat_age.x, 0.24), 0.55 * leap(beat_age.y, 0.18));
 	return h * (1.0 - smoothstep(0.4, 0.75, at));
+}
+
+// 옥새가 박히며 그 둘레의 판이 튀어 올랐다 앉는다: 옥새 가장자리에서 바깥으로 차례로. 옥새 밑의 판은 눌린 채
+float kick(float away) {
+	return 1.25 * leap(spring - max(away - 100.0, 0.0) / 1600.0, 0.26) * smoothstep(70.0, 125.0, away) * (1.0 - smoothstep(170.0, 270.0, away));
 }
 
 void vertex() {
@@ -134,7 +140,7 @@ void fragment() {
 			bool next = far_b < min(0.86 + 0.1 * rb, front);
 			if (on) {
 				float up = swell(far);
-				float bucked = buck(far);
+				float bucked = max(buck(far), kick(length(px + a.xy - sink_at)));
 				float lift = bucked;
 				float open_at = mix(open, core, 1.0 - smoothstep(0.25, 0.75, far));  // 이 판의 틈: 가운데가 굵다
 				float jolt = heave_at(beat_age) + 1.3 * up;

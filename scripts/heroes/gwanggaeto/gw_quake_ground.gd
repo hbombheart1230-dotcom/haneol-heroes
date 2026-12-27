@@ -75,7 +75,7 @@ func heave(time: float) -> void:
 	_show()
 
 
-## 둘레의 판이 at(옥새가 박힌 자리)으로 time초에 걸쳐 기운다 (깊은 옥새).
+## 옥새가 at에 박힌다 (깊은 옥새): 둘레의 판이 튀어 올랐다 앉으며 time초에 걸쳐 그쪽으로 기운다.
 func lean_to(at: Vector2, time: float) -> void:
 	_lean_at = _since
 	_lean_time = maxf(time, 0.01)
@@ -163,6 +163,7 @@ func _show() -> void:
 	m.set_shader_parameter("rest", _since)
 	m.set_shader_parameter("wave", wave())
 	m.set_shader_parameter("sink", clampf((_since - _lean_at) / _lean_time, 0.0, 1.0) if _lean_at >= 0.0 else 0.0)
+	m.set_shader_parameter("spring", _since - _lean_at if _lean_at >= 0.0 else -1.0)
 	m.set_shader_parameter("hold", HOLD + maxf(_stay, _keep))
 
 

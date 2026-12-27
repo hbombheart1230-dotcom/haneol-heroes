@@ -303,3 +303,19 @@ func test_depth() -> void:
 	assert_float(DeepSealFx.pit(0.0, -1.0, 0.14)).is_equal(0.0)
 	assert_float(DeepSealFx.pit(0.3, -1.0, 0.14)).is_equal(DeepSealFx.DENT)
 	assert_float(DeepSealFx.pit(0.9, 0.5, 0.14)).is_equal_approx(DeepSealFx.PIT, 0.01)
+
+
+## 옥새가 박히는 때에만 둘레의 판이 튄다. 다른 정복자의 땅과 새로 치는 쿵은 그대로다 (spring < 0).
+func test_the_ground_springs_only_when_the_seal_lands() -> void:
+	var fx: Node2D = auto_free(FxLayer.new())
+	add_child(fx)
+	var g := GwQuakeGround.stamp(fx, Vector2.ZERO, 270.0, 1.0, 2)
+	var spring := func() -> float: return float((g.material as ShaderMaterial).get_shader_parameter("spring"))
+	g._process(0.05)
+	assert_float(spring.call()).is_less(0.0)
+	g.lean_to(Vector2(0, 90), 0.2)
+	g._process(0.1)
+	assert_float(spring.call()).is_equal_approx(0.1, 0.001)
+	g.beat(0.0)
+	assert_float(spring.call()).is_less(0.0)
+	g.free()
