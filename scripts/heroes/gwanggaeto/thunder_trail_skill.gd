@@ -164,7 +164,7 @@ func thunder(ctx: SkillContext, a: Vector2, b: Vector2) -> void:
 	HeroLine.note(ctx.player, ctx.skill, a, b)
 	var storm := _storm(ctx)
 	if storm:
-		storm.path_burn(a, b, width, not fills_road())
+		storm.path_burn(a, b, width, not fills_road(), 0.42 + FinalBoltZone.EMBER if field_time > 0.0 and field_final > 0.0 else 1.5)
 	var keep := vfx_impact
 	if storm:  # 그림은 GwStorm이 맡고, 여기서는 소리·떨림·무대 장치만
 		vfx_impact = GwStorm.quiet(keep)

@@ -136,7 +136,7 @@ func test_no_foe_no_rock_and_cancel_hits_nobody() -> void:
 	assert_bool(r.run.cancelled).is_true()
 
 
-## 금은 바깥 끝에서 떠나 발밑에서 끝나고, 토막 금은 없다. 판 둘은 몸의 양옆 바깥에서 (큰 판은 영웅 반대쪽) 바깥 끝이 들리고, 0.48초 안에 끝난다.
+## 금은 바깥 끝에서 떠나 발밑에서 끝나고, 토막 금은 없다. 조각 셋씩 몸의 양옆 바깥에서 (높은 무더기는 영웅 반대쪽) 바깥 변이 들리고, 0.48초 안에 끝난다.
 func test_shape() -> void:
 	var at := Vector2(90, 30)
 	var tips := PackedVector2Array([Vector2(180, 0), Vector2(0, 180), Vector2(-180, 0), Vector2(0, -180)])
@@ -147,16 +147,17 @@ func test_shape() -> void:
 		assert_float(p[0].length()).is_greater(180.0 * 0.4)
 	var body := 200.0 * RisingRockFx.BODY
 	var plates := RisingRockFx.slabs(200.0)
-	assert_int(plates.size()).is_equal(2)
+	assert_int(plates.size()).is_equal(RisingRockFx.SLABS.size())
 	assert_float(plates[0].at.x * plates[1].at.x).is_less(0.0)  # 왼쪽과 오른쪽
+	var far := Vector2.ZERO  # [왼쪽, 오른쪽] 끝
 	for p in plates:
-		var far := 0.0
 		for v in p.shape:
-			far = maxf(far, absf(v.x))
-		assert_float(far).is_between(body + 25.0, body + 70.0)  # 몸 밖으로 보이고 멀리 떨어지지 않는다
+			far = Vector2(maxf(far.x, -v.x), maxf(far.y, v.x))
 		var lifts := Array(p.shape).map(p.tilt)
 		assert_float(lifts.min()).is_less(0.35)  # 뒤쪽은 땅에 물리고
-		assert_float(lifts.max()).is_greater(0.9)  # 앞쪽 모서리가 든다
+		assert_float(lifts.max()).is_greater(0.9)  # 바깥 변이 든다
+	for end: float in [far.x, far.y]:
+		assert_float(end).is_between(body + 25.0, body + 70.0)  # 몸 밖으로 보이고 멀리 떨어지지 않는다
 	assert_float(plates[0].at.x).is_greater(0.0)  # 큰 판은 영웅 반대쪽에
 	assert_float(RisingRockFx.slabs(200.0, INF, -1.0)[0].at.x).is_less(0.0)
 	# 졸병·중장에게도 키는 대장의 0.8배 아래로 안 줄고, 바닥에서는 옆으로 맞는 자리를 안 넘는다
@@ -174,10 +175,14 @@ func test_shape() -> void:
 	assert_float(RisingRockFx.STAND).is_greater_equal(0.25)  # 가장 큰 순간이 읽힐 만큼 선다
 
 
-## 판의 [가장 넓은 폭, 가장 높은 높이].
+## [한쪽 무더기의 가장 넓은 폭, 가장 높은 높이].
 func _size_of(plates: Array[BrokenGround.Plate]) -> Vector2:
 	var out := Vector2.ZERO
-	for p in plates:
-		var xs := Array(p.shape).map(func(v: Vector2) -> float: return v.x)
-		out = out.max(Vector2(xs.max() - xs.min(), p.high))
+	for way: float in [-1.0, 1.0]:
+		var xs := []
+		for p in plates:
+			if p.at.x * way > 0.0:
+				xs.append_array(Array(p.shape).map(func(v: Vector2) -> float: return v.x))
+				out.y = maxf(out.y, p.high)
+		out.x = maxf(out.x, xs.max() - xs.min())
 	return out

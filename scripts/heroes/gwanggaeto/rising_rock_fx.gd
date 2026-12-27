@@ -1,6 +1,6 @@
 class_name RisingRockFx
 extends Node2D
-## 뇌진격 몰아치기 '솟는 바위'의 그림 (32): 바깥에서 가장 센 적의 발밑으로 달려드는 금 + 거기서 갈라진 땅의 판 둘이 비스듬히 치솟았다 떨어진다.
+## 뇌진격 몰아치기 '솟는 바위'의 그림 (32): 바깥에서 가장 센 적의 발밑으로 달려드는 금 + 거기서 깨진 땅 조각들이 양옆에서 비스듬히 치솟았다 떨어진다.
 ## 판은 짝패 '무너지는 땅'의 것 그대로 (BrokenGroundFx의 그물·재질: 윗면은 그 자리 바닥, 옆면은 뇌진격의 갈라진 바위), 금은 뇌진격의 금. 새 그림 없음 (따로 그린 바위산은 뺐다, 메인 12-26).
 ## 그리기 둘 (금 띠 한 묶음, 판 그물 하나)과 흙먼지. 모두 몸 아래 층: 판은 적의 양옆 앞에서 솟고 몸을 덮지 않는다.
 ## 시간은 게임 시간이라 멈칫에 같이 선다. 그림뿐, 판정·피해는 RisingRockRun.
@@ -13,6 +13,7 @@ const SHIFT := 1600.0  ## 다시 고른 자리로 금이 옮겨 가는 빠르기
 const MIN_CRACKS := 5
 const JOINTS := 7
 const CRACK_W := 46.0
+const GAPE := 1.5  ## 솟는 순간 금의 밑동이 이만큼 더 벌어진다 (몫): 판이 그 틈에서 솟아 금과 한 덩이로 읽힌다
 const LEAST := 92.0
 const MOST := 210.0  ## 대장의 키 (이보다 커도 바위는 안 큰다)
 const SMALL := 0.8   ## 졸병·중장에게도 바위의 키는 대장에게 솟는 키의 이 몫보다 작지 않다 (폭은 맞는 자리까지) (메인 12-26)
@@ -21,17 +22,28 @@ const BODY := 0.52  ## 몸의 반 폭 = 키의 이 몫: 판은 그 바깥에 선
 const WIDE := 0.62  ## 판 하나의 폭 = 키의 이 몫 (WIDE_MOST까지, 땅에서는 맞는 자리까지)
 const INNER := 8.0  ## 판은 발밑의 제 쪽에만 (px): 가운데를 넘은 귀퉁이는 셰이더가 반대쪽으로 기울여 찢어진다
 const WIDE_MOST := 124.0
-## 판 둘 [가운데 각, 벌어진 반각 (도), 솟는 높이 (적 키의 몫)]: 큰 판은 영웅 반대쪽 옆 (영웅 뒤에 가려 안 보였다, 메인 12-27), 낮은 판은 영웅 쪽 앞.
-const SLABS := [[38.0, 58.0, 1.3], [142.0, 42.0, 0.65]]
+## 양옆에 조각 셋씩 [가운데 각, 벌어진 반각 (도), 솟는 높이 (적 키의 몫), 폭의 몫]: 높은 무더기는 영웅 반대쪽 옆 (영웅 뒤에 가려 안 보였다, 메인 12-27), 낮은 무더기는 영웅 쪽 앞.
+## 한 조각씩이던 때는 칼날 하나로 읽혔다 (33): 전체의 폭과 키는 그대로, 높낮이가 다른 조각으로 깨진다.
+const SLABS := [[44.0, 26.0, 1.12, 1.0], [144.0, 24.0, 0.65, 1.0], [4.0, 24.0, 0.85, 1.0], [82.0, 22.0, 0.66, 1.0], [176.0, 20.0, 0.5, 0.9], [108.0, 16.0, 0.38, 1.0]]
+const EDGE := [0.85, 0.95, 1.0, 0.93, 0.8]  ## 조각 바깥 변의 다섯 점: 발밑에서의 거리 (몫)
+const CREST := [0.45, 0.8, 1.0, 0.78, 0.55]  ## 그 다섯 점이 들리는 몫: 한쪽 어깨가 높은 깨진 마루
+const PINCH := 0.4  ## 들린 만큼 위가 이 몫까지 오므라든다: 폭이 그대로면 나무판으로 읽혔다
 
 
-## 앞쪽 바깥 모서리가 높이 들리고 뒤쪽은 땅에 물린 판: 갈라진 돌 옆면이 보는 쪽으로 선다 (뒤 끝이 들리면 바닥과 같은 윗면만 보여 솟은 줄 몰랐다, 12-26).
+## 안쪽 끝은 땅에 물리고 바깥 변이 통째로 들린 조각 (한 귀퉁이만 들면 칼끝처럼 뾰족했다): 갈라진 돌 옆면이 보는 쪽으로 선다.
 class Slab extends BrokenGround.Plate:
-	func tilt(v: Vector2) -> float:
-		return clampf(0.48 + 0.6 * (v - at).dot(up_way()) / size, 0.02, 1.0)
+	var foot: Vector2
+	var half: float  ## 벌어진 반각
+	var flip: float  ## 1 = 오른쪽 차례, -1 = 뒤집힌 차례
+	var far: float
 
-	func up_way() -> Vector2:
-		return Vector2(way.x * 0.7, 0.8).normalized()
+	func tilt(v: Vector2) -> float:
+		var k := clampf(way.angle_to(v - foot) * flip / half, -1.0, 1.0) * 2.0 + 2.0
+		var i := mini(int(k), 3)
+		return maxf(lerpf(CREST[i], CREST[i + 1], k - i) * clampf(((v - foot).length() / far - 0.12) / 0.5, 0.0, 1.0), 0.02)
+
+	func crown(v: Vector2, lift: float) -> Vector2:
+		return v.lerp(at, PINCH * lift)
 
 
 var foe: Enemy
@@ -131,9 +143,10 @@ func _process(delta: float) -> void:
 func _burst() -> void:
 	var dust := GroundDust.new()  # 밀려 나온 흙먼지: 양옆으로 낮게, 판 뒤
 	add_child(dust)
+	var puff := maxf(tall, MOST * SMALL) * 0.32  # 바위처럼 졸병·중장에게도 대장의 0.8배 아래로 안 준다
 	for i in 4:
 		var out := Vector2.from_angle((0.0 if i % 2 == 0 else PI) + VfxRng.range_f(-0.45, 0.45))
-		dust.pop(out * tall * 0.3, out, tall * 0.3)
+		dust.pop(out * puff, out, puff)
 	_slabs = BrokenGroundFx.piece(slabs(tall, hold, side), ground, spot)
 	for k: Array in [["up_time", UP], ["fall_at", UP + STAND], ["down_time", DROP]]:
 		_slabs.set_time(k[0], k[1])
@@ -141,7 +154,7 @@ func _burst() -> void:
 	add_child(_slabs)
 
 
-## 솟는 판 둘 (순수, 시험): 키가 high인 몸의 양옆 바깥에 부채꼴로 (큰 판이 p_side 쪽), 앞쪽 바깥 모서리가 든다. 키는 SMALL 아래로 안 줄고, 바닥에서는 옆으로 p_hold를 넘지 않게 몸 쪽으로 당기되 가운데(INNER)를 넘지 않는다.
+## 솟는 조각들 (순수, 시험): 키가 high인 몸의 양옆 바깥에 부채꼴로 (높은 무더기가 p_side 쪽), 바깥 변이 든다. 키는 SMALL 아래로 안 줄고, 바닥에서는 옆으로 p_hold를 넘지 않게 몸 쪽으로 당기되 가운데(INNER)를 넘지 않는다.
 static func slabs(high: float, p_hold := INF, p_side := 1.0) -> Array[BrokenGround.Plate]:
 	var out: Array[BrokenGround.Plate] = []
 	var big := maxf(high, MOST * SMALL)
@@ -153,16 +166,20 @@ static func slabs(high: float, p_hold := INF, p_side := 1.0) -> Array[BrokenGrou
 		p.way = Vector2.from_angle(mid) * Vector2(p_side, 1.0)
 		var foot := p.way * maxf(minf(high * BODY - r * 0.4, p_hold - r), 0.0) + Vector2(0.0, FRONT)  # 안쪽 끝만 몸 밑에 물린다
 		p.at = foot + p.way * r * 0.6
+		p.foot = foot
+		p.half = half
+		p.flip = p_side
+		p.far = r * float(sl[3])
 		p.high = minf(big * float(sl[2]), BrokenGroundFx.TOP)
 		p.shape = PackedVector2Array([foot + p.way * r * 0.12])
 		for i in 5:
 			var k := i / 2.0 - 1.0
-			p.shape.append(foot + Vector2.from_angle(mid + half * k) * Vector2(p_side, 1.0) * r * [0.72, 0.8, 1.0, 0.86, 0.66][i])  # 가운데가 뾰족한 조각: 네모난 상자로 읽히지 않게
+			p.shape.append(foot + Vector2.from_angle(mid + half * k) * Vector2(p_side, 1.0) * r * float(sl[3]) * EDGE[i])
 		var out_x := signf(p.way.x)
 		for i in p.shape.size():
 			p.shape[i].x = out_x * maxf(p.shape[i].x * out_x, INNER)
 		for v in p.shape:
-			p.size = maxf(p.size, absf((v - p.at).dot(p.up_way())))
+			p.size = maxf(p.size, v.distance_to(p.at))
 		out.append(p)
 	return out
 
@@ -176,14 +193,15 @@ func _draw() -> void:
 	if fade <= 0.0:
 		return
 	var tint := Color(data.tint, data.tint.a * fade)
+	var gape := GAPE * clampf((_t - gather) / UP, 0.0, 1.0) if _slabs else 0.0
 	var s := BrushStrip.new()
 	for pts in _paths:
-		_strip(s, pts, k, tint)
+		_strip(s, pts, k, tint, gape)
 	s.flush(self, data.crack_tex)
 
 
 ## 바깥 끝에서 발밑까지 k만큼 자란 금. 발밑이 굵다 (그림의 밑동이 발밑 쪽).
-func _strip(s: BrushStrip, pts: PackedVector2Array, k: float, tint: Color) -> void:
+func _strip(s: BrushStrip, pts: PackedVector2Array, k: float, tint: Color, gape: float) -> void:
 	var segs := pts.size() - 1
 	var shown := k * segs
 	s.cut()
@@ -191,7 +209,7 @@ func _strip(s: BrushStrip, pts: PackedVector2Array, k: float, tint: Color) -> vo
 		var f := minf(float(i), shown)
 		var j := clampi(int(f), 0, segs - 1)
 		var at := pts[j].lerp(pts[j + 1], f - j)
-		var n := (pts[j + 1] - pts[j]).normalized().orthogonal() * CRACK_W * 0.5 * lerpf(0.55, 1.0, f / segs)
+		var n := (pts[j + 1] - pts[j]).normalized().orthogonal() * CRACK_W * 0.5 * lerpf(0.55, 1.0, f / segs) * (1.0 + gape * smoothstep(0.55, 1.0, f / segs))
 		s.pair(at - n, at + n, 1.0 - f / segs, tint, tint)
 		if float(i) >= shown:
 			break

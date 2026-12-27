@@ -220,11 +220,12 @@ func path_beat(stroke: Array, width: float, hold: float = 0.0) -> void:
 
 
 ## 벽력돌파 3 (쾅): 길이 통째로 갈라져 달아올랐다 그을린 채 식는다. 끝에서 벼락이 땅을 기며 흩어진다.
-func path_burn(a: Vector2, b: Vector2, width: float, soot: bool = true) -> void:
+## crack = 그을린 금이 남는 초: 꽂히는 벼락은 불씨가 걷힐 때 금도 함께 걷혀 길이 빈다 (남은 벼락과 갈리게, 33).
+func path_burn(a: Vector2, b: Vector2, width: float, soot: bool = true, crack: float = 1.5) -> void:
 	if soot:
 		_scorch(a, b, width, 1.15, 1.7)
 	var set_no := _pick(&"trail")
-	_trails.put(_along(a, b), _now, 0.0, set_no, 1.0, 1.5, 1.5)
+	_trails.put(_along(a, b), _now, 0.0, set_no, 1.0, crack, crack)
 	for k: float in [0.3, 0.65, 1.0]:
 		_sparks.put(_at(a.lerp(b, k)), _now, 0.0, _pick(&"spark"), 0.8 + 0.7 * k, 0.36, 0.36)
 	_light(b, width * 1.1, 0.35)

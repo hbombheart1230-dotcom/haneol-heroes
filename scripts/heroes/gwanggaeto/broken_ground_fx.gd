@@ -162,7 +162,8 @@ static func mesh(p_plates: Array[BrokenGround.Plate]) -> ArrayMesh:
 					var at := pts.size()
 					var lean := n.normalized().x
 					for q: Array in [[a, lifts[i], 0.0], [b, lifts[j], 0.0], [b, 0.0, 1.0], [a, 0.0, 1.0]]:
-						pts.append(Vector3(q[0].x, q[0].y, 0.0))
+						var on := p.crown(q[0], q[1])
+						pts.append(Vector3(on.x, on.y, 0.0))
 						uvs.append(q[0])
 						more.append_array([q[2], lean])
 						cols.append(tone.call(kind, q[1]))
@@ -174,7 +175,8 @@ static func mesh(p_plates: Array[BrokenGround.Plate]) -> ArrayMesh:
 			more.append_array([1.0, id])
 			cols.append(tone.call(kind, p.tilt(p.at)))
 			for i in shape.size():
-				pts.append(Vector3(shape[i].x, shape[i].y, 0.0))
+				var top := p.crown(shape[i], lifts[i])
+				pts.append(Vector3(top.x, top.y, 0.0))
 				uvs.append(shape[i])
 				more.append_array([0.0, id])
 				cols.append(tone.call(kind, lifts[i]))
