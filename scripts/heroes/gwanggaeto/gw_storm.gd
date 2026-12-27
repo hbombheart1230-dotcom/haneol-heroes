@@ -275,7 +275,7 @@ func path_rise(a: Vector2, b: Vector2, stroke: Array, width: float, n: int, beat
 		path_beat(stroke, width, 0.12, RISE[mini(n, RISE.size() - 1)], LEADS[mini(n, LEADS.size() - 1)])
 		var at := a.lerp(b, (n + 0.6) / (beats - 1))
 		var left := (beats - 1 - n) * LIVE_BEAT + 0.35  # 마지막 타까지 남아 있다
-		_cracks.put(Transform2D(0.0, Vector2(width, width * SQUASH) * (0.45 + 0.2 * n), 0.0, at), _now, 0.0, _pick(&"crack"), 0.0, left, left)
+		_cracks.put(Transform2D(0.0, Vector2(1.0, SQUASH) * minf(width * (0.45 + 0.2 * n), width * 0.5 + 20.0), 0.0, at), _now, 0.0, _pick(&"crack"), 0.0, left, left)
 		_light(at, width * (0.8 + 0.3 * n), 0.14)
 		return
 	path_run(a, b, width, stroke, true, 1.3)

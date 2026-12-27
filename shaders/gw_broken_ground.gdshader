@@ -155,7 +155,7 @@ void fragment() {
 			if (fresh_soil > 0.0) {  // 세로 결을 지우고 흙덩이가 얼룩지게: 결이 곧게 서면 나무토막으로 읽힌다
 				float clod = texture(noise_tex, vec2(px.x + 0.6 * px.y, deep * 1.3) / 70.0 + seed).r;
 				float grit = texture(noise_tex, vec2(px.x + 0.6 * px.y, deep * 1.1) / 23.0 - seed).r;
-				vec3 dirt = mix(top, chestnut.rgb, 0.15 + 0.75 * smoothstep(0.1, 0.95, inner)) * (0.45 + 0.8 * clod + 0.35 * grit);
+				vec3 dirt = mix(top, chestnut.rgb, 0.15 + 0.75 * smoothstep(0.1, 0.95, inner)) * (0.45 + 0.8 * clod + 0.35 * grit) * mix(1.0, 0.58, smoothstep(0.12, 0.4, dot(here, LUMA)));  // 밝은 바닥에서는 벽이 어두워야 들린 높이가 읽힌다
 				c = mix(c, dirt, 0.85 * fresh_soil);
 			}
 			c = mix(c, top * 1.12, edge);

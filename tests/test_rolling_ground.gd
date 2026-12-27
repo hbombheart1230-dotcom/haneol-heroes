@@ -58,5 +58,19 @@ func test_spread_card_rolls_once_and_goes_away() -> void:
 			continue
 		var fx := found[0] as BrokenGroundFx
 		assert_float(fx.life).is_less(1.4)
+		RollingGround.clear(Vector2(500, 0))
+		assert_bool(fx.is_queued_for_deletion()).is_false()  # 다른 자리의 짝패는 상관없다
 		assert_bool(run.cancel()).is_true()
 		assert_bool(fx.is_queued_for_deletion()).is_true()  # 구역을 넘으면 함께 걷힌다
+
+
+## 그 땅을 짝패가 새로 들어 올리면 서 있던 판은 비킨다.
+func test_the_pair_takes_the_ground_over() -> void:
+	ctx = SkillContext.new()
+	ctx.fx = auto_free(FxLayer.new())
+	add_child(ctx.fx)
+	var ground := GwQuakeGround.stamp(ctx.fx, Vector2(40, 0), REACH, 1.0, 2)
+	var fx := RollingGround.roll(ctx, ground, TIME)
+	assert_object(fx).is_not_null()
+	RollingGround.clear(Vector2(40, 0))
+	assert_bool(fx.is_queued_for_deletion()).is_true()

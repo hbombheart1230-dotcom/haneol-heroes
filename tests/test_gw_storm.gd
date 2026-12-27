@@ -284,3 +284,20 @@ func test_dash_numbers_are_unchanged() -> void:
 	assert_int(t.beats).is_equal(2)
 	assert_float(t.beat_interval).is_equal_approx(0.12, 0.0001)
 	assert_float(t.gather_radius).is_equal(200.0)
+
+
+## 남은 벼락의 네 타: 갈수록 굵고 마지막이 가장 굵다. 가장 넓은 폭에서도 굵기가 셰이더의 표시(32·64)로 넘치지 않는다.
+func test_the_four_strikes_grow() -> void:
+	var w := ShockTrailZone.WIDEST
+	var s := _storm()
+	var stroke := s.path_stroke(Vector2.ZERO, Vector2(260, 0), w, true)
+	var thick := []
+	for n in ShockTrailZone.BEATS:
+		s.path_rise(Vector2.ZERO, Vector2(260, 0), stroke, w, n, ShockTrailZone.BEATS)
+		var a: float = s._runs.data[n].a
+		assert_bool(floorf(a) >= GwStorm.BIG).is_equal(n == 3)
+		assert_bool(fmod(floorf(a), GwStorm.BIG) >= GwStorm.HOLD).is_equal(n < 3)
+		thick.append(fmod(floorf(a), GwStorm.HOLD))
+	for n in 3:
+		assert_float(thick[n]).override_failure_message(str(thick)).is_less(thick[n + 1] - 2.0)
+	assert_int(s._cracks.live()).is_equal(3)

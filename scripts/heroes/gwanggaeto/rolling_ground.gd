@@ -14,6 +14,7 @@ const HOLD := 0.2    ## 서기 시작해서 넘어가기까지 (초): 바깥 줄
 const DROP := 0.1
 const CLEAR := 6.0   ## 옥새 둘레의 빈틈 (px)
 const GLINT := 0.6   ## 서는 순간 깨진 가장자리를 스치는 빛 (짝패가 1)
+static var _last: WeakRef  # 마지막으로 세운 판들
 const ARC := 4       ## 바깥 변을 나누는 수
 
 
@@ -71,7 +72,15 @@ static func roll(ctx: SkillContext, ground: GwQuakeGround, time: float) -> Broke
 	var fx := BrokenGroundFx.spawn(ctx.fx, ground.center, plan(ground.reach, time, seal))
 	if fx:
 		_pace(fx)
+		_last = weakref(fx)
 	return fx
+
+
+## at에 아직 서 있는 판을 걷는다: 그 땅을 짝패(무너지는 땅)가 새로 들어 올리면 같은 바닥이 두 벌 서지 않게.
+static func clear(at: Vector2) -> void:
+	var fx := _last.get_ref() as BrokenGroundFx if _last else null
+	if fx and fx.global_position.is_equal_approx(at):
+		fx.queue_free()
 
 
 static func _pace(fx: BrokenGroundFx) -> void:
