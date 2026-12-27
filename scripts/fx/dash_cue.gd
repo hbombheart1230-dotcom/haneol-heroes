@@ -22,6 +22,9 @@ const WALK_HZ := 1.1  ## 걷기 화살촉: 쏘지 않고 천천히
 const WALK_OUT := Vector2(120.0, 190.0)  ## 걷힌 길로 들어서는 자리: 몸·무기에 안 겹치게
 const WALK_STEPS := 2  ## 길을 따라 놓이는 수: 하나면 어디로 가라는지가 흰 눈에 묻혔다
 
+const WIN_RUN := 0.6  ## 풀어낸 뒤 win_time의 이 몫까지 붓결이 영웅을 따라붙고, 그 뒤로 떠난 자리부터 마른다
+const WIN_DRY := 2.0  ## 마르는 빠르기 (틀마다 자리 수)
+
 var run: WeakRef
 var boss: WeakRef
 var hero: WeakRef
@@ -37,6 +40,7 @@ var _way := Vector2.DOWN
 var _gone := -1.0
 var _win := -1.0  # 풀어낸 뒤 흐른 초 (-1 = 아직)
 var _spot := Vector2.ZERO  # 풀어낸 자리 (월드)
+var _trail := FlingWind.new()  # 풀어낸 자리에서 영웅까지 따라붙는 붓결
 
 
 ## 걸린 순간 (BossDebuff.land). 화살촉이 없는 디버프거나 이 난이도엔 안 나오면 null.
@@ -113,6 +117,10 @@ func _process(delta: float) -> void:
 			_won(e, p)
 	if _win >= 0.0:
 		_win += delta
+		if _win < HintRule.DATA.win_time * WIN_RUN:
+			_trail.follow(legs.waist(p))
+		else:
+			_trail.fade(delta * WIN_DRY)
 	if _gone >= 0.0 and _t - _gone > FADE and (_win < 0.0 or _win > HintRule.DATA.win_time):
 		queue_free()
 		return
@@ -142,34 +150,28 @@ func _won(e: Enemy, p: Player) -> void:
 		return
 	_win = 0.0
 	_spot = legs.waist(p)
+	_trail.follow(_spot)
 	if e and look:
 		BigBeatCueView.fold(e, look.word, 0.25)
 
 
-## 풀어낸 답: 화살촉 하나가 앞으로 쏘아져 나가고, 떠난 자리에서 영웅 뒤꿈치까지 붓 한 획이 따라붙었다 마른다. 있는 그림 두 장.
-func _draw_win(p: Player) -> void:
+## 풀어낸 답: 화살촉 하나가 앞으로 쏘아져 나가고, 떠난 자리에서 영웅까지 던져진 몸과 같은 붓결(FlingWind)이 따라붙었다 마른다.
+## 굵은 한 획은 못·칼로, 부챗살은 가시·왕관으로 읽혔다 (12-28).
+func _draw_win() -> void:
 	var w := HintRule.DATA
 	var k := clampf(_win / w.win_time, 0.0, 1.0)
 	var a := 1.0 - smoothstep(0.5, 1.0, k)
-	var at := to_local(_spot)
-	if p:
-		var run_to := to_local(legs.waist(p)) - at
-		var long := run_to.length() - 34.0  # 몸은 안 덮는다
-		if long > 20.0:
-			var dir := run_to.normalized()
-			for pass_i in 2:
-				var col := INK if pass_i == 0 else PALE
-				var thick := w.win_px.y * (1.0 - 0.55 * k) + (12.0 if pass_i == 0 else 0.0)
-				InkPaint.stamp(self, InkPaint.STROKE, at + dir * long * 0.5, dir.angle() + PI, Vector2(long + (14.0 if pass_i == 0 else 0.0), thick), Color(col, col.a * a * (0.55 if pass_i == 0 else 0.8)))
+	if not fly:  # 튕겨 나간 몸(오이당)에는 제 붓결이 이미 있다
+		_trail.draw(self, PALE, global_position)
 	for pass_i in 2:
 		var col := INK if pass_i == 0 else PALE
-		InkPaint.stamp(self, InkPaint.ARROW_HEAD, at + _way * (90.0 + w.win_px.x * ease(k, 0.3)), _way.angle(), Vector2(PX, PX * 0.9) * 1.3 * (1.32 if pass_i == 0 else 1.0), Color(col, col.a * a))
+		InkPaint.stamp(self, InkPaint.ARROW_HEAD, to_local(_spot) + _way * (90.0 + w.win_px * ease(k, 0.3)), _way.angle(), Vector2(PX, PX * 0.9) * 1.3 * (1.32 if pass_i == 0 else 1.0), Color(col, col.a * a))
 
 
 func _draw() -> void:
 	var p := hero.get_ref() as Player
 	if _win >= 0.0 and _win <= HintRule.DATA.win_time:
-		_draw_win(p)
+		_draw_win()
 		return
 	if p == null or _n <= 0:
 		return
