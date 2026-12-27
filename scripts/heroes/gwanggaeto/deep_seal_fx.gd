@@ -13,7 +13,7 @@ const META := &"deep_seal"
 const FLAT := 0.86    ## 땅에 누운 옥새: 세로를 이만큼
 const PRESS := 0.05   ## 찍히는 시간 (초)
 const DENT := 9.0     ## 찍힌 순간의 깊이 (px)
-const SHALLOW := [3.0, 6.0]  ## 첫 쿵 · 둘째 쿵의 깊이 (사용자 12-27 "너무 늦게 나오고": 쾅에야 처음 보였다)
+const SHALLOW := Vector2(3.0, 8.5)  ## 첫 쿵의 깊이 → 쿵마다 고르게 깊어지는 끝 (사용자 12-27 "너무 늦게 나오고": 쾅에야 처음 보였다)
 const SAME := 45.0    ## 쾅까지 적이 이만큼(px) 안에서만 움직였으면 닿은 자리 그대로 찍힌다. 더 멀리 갔으면 그 발밑에 새로
 const PIT := 36.0     ## 다 꺼진 깊이
 const STAND := 0.6    ## 꺼진 채 버티는 시간
@@ -149,14 +149,14 @@ func land() -> void:
 	_show()
 
 
-## 앞의 쿵 (i 0 · 1): 같은 옥새가 얕게 닿아 있고, 쾅에 그 자리에서 깊이 박힌다. 그림뿐: 누가 맞고 묶이는지는 여전히 쾅에 정한다.
-func touch(i: int) -> void:
+## 앞의 쿵 (k 0 = 첫 쿵 → 1 = 쾅): 같은 옥새가 얕게 닿아 있고, 쾅에 그 자리에서 깊이 박힌다. 그림뿐: 누가 맞고 묶이는지는 여전히 쾅에 정한다.
+func touch(k: float) -> void:
 	if landed:
 		return
 	if not _touched:
 		_touched = true
 		_place()
-	_shallow = Vector2(_early(), SHALLOW[clampi(i, 0, SHALLOW.size() - 1)])
+	_shallow = Vector2(_early(), lerpf(SHALLOW.x, SHALLOW.y, clampf(k, 0.0, 1.0)))
 	_tap = 0.0
 	_dress()
 	_show()

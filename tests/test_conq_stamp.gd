@@ -50,9 +50,13 @@ func test_one_seal_at_every_card_count() -> void:
 			["완성", FULL, [1, 0]], ["번지는 땅", FULL.merged({&"conq_spread": 1}), [1, 0]], ["깊은 옥새", FULL.merged({&"conq_seal": 1}), [0, 1]]]:
 		assert_array(await _seals(row[1])).override_failure_message(row[0]).is_equal(row[2])
 		assert_int(at_once).override_failure_message(row[0]).is_equal(row[2][0])  # 첫 쿵에 바로
-		if row[2][0] == 1:  # 쿵 · 쿵 · 쾅: 하나가 세 번, 갈수록 깊이
-			assert_array(depths.map(func(v: Vector2) -> float: return v.y)).override_failure_message(row[0]).is_equal(ConquerorSealFx.DEPTH)
-			assert_float(depths[-1].x).is_equal(3.0)
+		if row[2][0] == 1:  # 하나가 쿵마다 한 번씩, 갈수록 깊이
+			var beats := (ctx.skill as ConquerorSkill).beats
+			assert_int(depths.size()).override_failure_message(row[0]).is_equal(beats)
+			assert_float(depths[-1].x).is_equal(float(beats))
+			for i in range(1, depths.size()):
+				assert_float(depths[i].y).override_failure_message(row[0]).is_greater(depths[i - 1].y)
+			assert_float(depths[-1].y).is_equal(ConquerorSealFx.BOOM)
 	SkillGrowthData.mode = 1  # 어려움: 한 줄 넷이라도 첫 장부터
 	assert_array(await _seals({&"conq_wide": 1})).is_equal([1, 0])
 
@@ -66,8 +70,18 @@ func test_the_seal_grows_with_the_wide_cards() -> void:
 		var now := ConquerorSealFx.size_at(d, SkillRows.level_for(wide, 0))
 		assert_float(now).is_greater(last)
 		last = now
-	assert_float(ConquerorSealFx.DEPTH[2] - ConquerorSealFx.DEPTH[1]).is_greater(ConquerorSealFx.DEPTH[1] - ConquerorSealFx.DEPTH[0])
-	assert_float(ConquerorSealFx.GLOW[2]).is_equal(1.0)
+	assert_float(ConquerorSealFx.STAY).is_greater_equal(0.4)  # 마지막 쾅 뒤에 글자가 읽힐 만큼 남는다 (메인 12-27)
+
+
+## 쿵이 셋이든 여섯이든 깊이를 고르게 나누고, 마지막 쾅이 가장 크게 내려간다.
+func test_the_last_beat_goes_deepest() -> void:
+	for beats: int in [3, 4, 5, 6]:
+		var steps: Array[float] = []
+		for b in range(1, beats):
+			steps.append(ConquerorSealFx.depth_at(float(b) / (beats - 1)) - ConquerorSealFx.depth_at(float(b - 1) / (beats - 1)))
+		for i in range(1, steps.size() - 1):
+			assert_float(steps[i]).is_equal_approx(steps[0], 0.01)
+		assert_float(steps[-1]).is_greater(steps[0])
 
 
 ## 잇달아 쓰면 앞 옥새는 걷힌다: 글자가 포개지지 않는다.

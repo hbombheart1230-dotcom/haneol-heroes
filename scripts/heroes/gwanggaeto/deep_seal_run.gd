@@ -30,7 +30,7 @@ func _init(p_skill: ConquerorSkill, p_ctx: SkillContext, p_center: Vector2, p_fo
 	fx = DeepSealFx.spawn(ctx, foe, center, skill.seal_size)
 	_aim(foe)
 	if is_instance_valid(fx):
-		fx.touch(0)  # 첫 쿵에 바로 보인다
+		fx.touch(0.0)  # 첫 쿵에 바로 보인다
 
 
 func _aim(p_foe: Enemy) -> void:
@@ -59,7 +59,7 @@ func _here() -> Array[Enemy]:
 func tick(delta: float) -> bool:
 	if not finished and taps < skill.beats - 1 and is_instance_valid(fx) \
 			and left - delta <= skill.restamp_delay + skill.beat_interval * (skill.beats - 1 - taps) + 0.001:
-		fx.touch(taps)
+		fx.touch(float(taps) / (skill.beats - 1))
 		taps += 1
 	if not finished and chosen and not _standing() and is_instance_valid(ctx.player):
 		_again()

@@ -238,7 +238,7 @@ func test_the_seal_shows_from_the_first_beat() -> void:
 		seen.append(run.fx._mat.get_shader_parameter("depth"))
 	for i in range(1, seen.size()):
 		assert_float(seen[i]).is_greater_equal(seen[i - 1] - 0.01)  # 도로 떠오르지 않는다
-	assert_float(seen[6]).is_equal_approx(DeepSealFx.SHALLOW[0], 0.01)
+	assert_float(seen[6]).is_equal_approx(DeepSealFx.SHALLOW.x, 0.01)
 	assert_int(run.taps).is_equal(c.beats - 1)
 	assert_vector(run.fx.global_position).is_equal(at)
 	run.fx.free()
@@ -249,7 +249,7 @@ func test_the_seal_lands_where_the_foe_is() -> void:
 	for row: Array in [[Vector2(20, 0), true], [Vector2(90, 0), false]]:
 		var c := _open([[Vector2(60, 0), BOSS]])
 		var fx := DeepSealFx.spawn(ctx, enemies[0], Vector2.ZERO, c.seal_size)
-		fx.touch(0)
+		fx.touch(0.0)
 		var at := fx.global_position
 		enemies[0].global_position += row[0]
 		fx.land()

@@ -1,13 +1,15 @@
 class_name ConquerorSealFx
 extends Node2D
-## 정복자의 옥새 (사용자 12-27 "옥쇄도 좀 너무 늦게 나오고"): 첫 쿵에 바로 찍히고, 둘째 쿵과 쾅에는 같은 옥새가 그 자리에서 더 깊이 눌린다.
+## 정복자의 옥새 (사용자 12-27 "옥쇄도 좀 너무 늦게 나오고"): 첫 쿵에 바로 찍히고, 뒤의 쿵과 쾅에는 같은 옥새가 그 자리에서 더 깊이 눌린다.
 ## 새로 찍는 것은 쓸 때마다 한 번. 그림·색은 gw_seal 그대로 (금테·붉은 속), 바로 선 한 장, 돌지 않는다.
 ## 그리기 하나, 갈라진 땅 위·몸 아래 층 (SkillArtLayer). 깊은 옥새(DeepSealFx)와 같은 셰이더로 땅에 눌린다. 그림뿐, 판정·피해는 ConquerorSkill.
 
 const PRESS := 0.05   ## 한 번 눌리는 시간 (초)
 const FIRST := 0.4    ## 첫 칸부터 옥새가 다 보인다: 내려오는 끝에서 시작 (PRESS의 몫)
-const DEPTH := [5.0, 11.0, 24.0]  ## 쿵 · 쿵 · 쾅 뒤의 깊이 (px)
-const GLOW := [0.5, 0.35, 1.0]    ## 그 순간의 금빛
+const TAP := 5.0      ## 첫 쿵 뒤의 깊이 (px). 뒤의 쿵들은 여기서 DEEP까지를 고르게 나눈다 (많이를 모으면 쿵이 여섯)
+const DEEP := 17.0
+const BOOM := 24.0    ## 마지막 쾅은 한 번에 여기까지
+const GLOW := 0.45    ## 쿵마다의 금빛 (쾅은 1)
 const DIM := 0.2      ## 금빛이 식는 시간
 const STAY := 0.65    ## 마지막으로 눌린 뒤 버티는 시간
 const FADE := 0.35
@@ -65,12 +67,16 @@ static func find(ctx: SkillContext, at: Vector2) -> ConquerorSealFx:
 	return null
 
 
+## 이 쿵 뒤의 깊이 (순수). k 0 = 첫 쿵 → 1 = 쾅.
+static func depth_at(k: float) -> float:
+	return BOOM if k >= 1.0 else lerpf(TAP, DEEP, clampf(k, 0.0, 1.0))
+
+
 func press(k: float) -> void:
-	var i := 0 if k <= 0.0 else (2 if k >= 1.0 else 1)
 	presses += 1
 	_from = _depth
-	_to = maxf(_depth, DEPTH[i])
-	_glow = GLOW[i]
+	_to = maxf(_depth, depth_at(k))
+	_glow = 1.0 if k >= 1.0 else GLOW
 	_t = 0.0
 	if _mat == null:
 		_dress()
