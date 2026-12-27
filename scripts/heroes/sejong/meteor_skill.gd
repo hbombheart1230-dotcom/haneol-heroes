@@ -78,7 +78,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 func strike(ctx: SkillContext, at: Vector2, dmg: int, r: float) -> int:
 	var n := 0
 	if beats > 1:
-		var targets := BeatHits.alive(ctx.enemies_in_radius(at, r))
+		var targets := BeatHits.alive(ctx.enemies_in_radius(at, r)).filter(func(en: Enemy) -> bool: return not ctx.out_of_sight(en))
 		var rake := BeatHits.start(ctx, at, targets, dmg, beats, beat_interval, -beat_first_weight, true, beat_sfx, Callable(), Callable(), crowd_share)
 		for en in targets:  # 맡긴 뒤 묶는다 (처벌 배율을 먼저 잡는다)
 			en.stun(stun_time)

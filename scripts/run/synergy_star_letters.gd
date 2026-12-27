@@ -231,6 +231,7 @@ class LettersRun extends SkillRun:
 	func _miss() -> bool:
 		if _own:
 			chain.skill = _own
+			chain.wait = maxf(chain.wait, 0.0)  # 기다리는 사이 밀린 줄이 한 틱에 몰려 나오지 않게
 		finished = true
 		return true
 
