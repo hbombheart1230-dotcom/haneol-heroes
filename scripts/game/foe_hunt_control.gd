@@ -98,10 +98,15 @@ static func mate_holds(e: Enemy) -> bool:
 	return false
 
 
-## 다른 대장이 큰 한 방을 이미 겨누고 있나 (예고부터 칠 때까지, 이어치기 사이도).
+## 다른 대장이 큰 한 방을 이미 겨누고 있나 (예고부터 칠 때까지, 이어치기 사이와 큰 다음 타가 남은 회복도: 그 타는 문을 안 지난다).
 static func mate_aims_big(e: Enemy) -> bool:
 	for o in BossTurns.others(e):
 		var a := o.attack
-		if a and a.data and heavy(a.data) and a.state != EnemyAttack.State.RECOVER and (a.state != EnemyAttack.State.READY or BossHush._chain_gap(a, BossHush.DATA)):
+		if a == null or a.data == null:
+			continue
+		if a.state == EnemyAttack.State.RECOVER:
+			if a.data.follow_up != null and heavy(a.data.follow_up):
+				return true
+		elif heavy(a.data) and (a.state != EnemyAttack.State.READY or BossHush._chain_gap(a, BossHush.DATA)):
 			return true
 	return false

@@ -153,6 +153,13 @@ static func entry_point(sp: EnemySpawner, kit: EnemyData) -> Vector2:
 ## 대장 하나가 쓰러짐 (RunOffers). 끝은 _physics_process가 본다 (남은 적장이 없을 때).
 func commander_down(e: Enemy) -> void:
 	_last = e
+	_drop_tip()
+
+
+## 쓰러진 대장의 답 띠 (벽 사이 빈틈 등)를 바로 걷는다: 남은 대장과 싸우는 동안이나 다음 싸움 앞까지 남지 않게.
+static func _drop_tip() -> void:
+	if is_instance_valid(FirstTimeTip.instance):
+		FirstTimeTip.instance.drop()
 
 
 ## 마지막 적장이 쓰러짐: 남은 물건을 거두고 잠깐 느려졌다가 패. 조작은 멈추지 않는다.
@@ -167,8 +174,7 @@ func _fall() -> void:
 		s.play_finale(Callable(), false)  # 남은 물건·화살 정리만 (승리 연출 없음)
 	main.spawner.finale_until_ms = 0
 	FoeHuntSweep.danger(main)
-	if is_instance_valid(FirstTimeTip.instance):
-		FirstTimeTip.instance.drop()  # 쓰러진 대장의 답 (벽 사이 빈틈 등)이 다음 싸움 앞까지 남지 않게
+	_drop_tip()
 	var p: Player = main.player
 	p.grant_invulnerability(d.fall_time)
 	if is_inside_tree():

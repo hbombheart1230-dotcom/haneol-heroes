@@ -173,6 +173,10 @@ func test_no_control_into_a_big_hit_already_aimed() -> void:
 	b.attack.set_patterns([_atk(true)])
 	b.attack.data = b.attack.patterns[0]
 	assert_bool(FoeHuntControl.defers(b)).is_false()
+	a.attack.data.follow_up = _atk(false, 60)  # 큰 다음 타가 남은 회복
+	assert_bool(FoeHuntControl.defers(b)).is_true()
+	a.attack.data.follow_up = _atk(false)
+	assert_bool(FoeHuntControl.defers(b)).is_false()
 
 
 ## 끌어당기는 바람도 제어: 제어 뒤에 안 불고, 부는 동안 다른 대장이 기다리고, 분 뒤엔 제어가 안 나간다.
@@ -245,7 +249,7 @@ func test_learning_tips_stay_away_in_the_hunt() -> void:
 	assert_int(t._queue.size()).is_equal(1)
 	t.current = t._queue[0]
 	t._left = 3.0
-	t.drop()  # 대장이 쓰러짐: 떠 있던 답도 걷는다
+	FoeHuntRun._drop_tip()  # 대장이 쓰러짐: 떠 있던 답도 걷는다
 	assert_int(t._queue.size()).is_equal(0)
 	assert_bool(t.is_showing()).is_false()
 	FoeHunt._active = false
