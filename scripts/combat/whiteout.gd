@@ -6,6 +6,7 @@ extends SlipField
 ## 사는 동안·필살이 시작되면 걷힘은 SlipField와 같은 길. 그림: 셰이더 하나, 꼭짓점 한 번 (틀마다 값만).
 
 const SHADER := preload("res://shaders/whiteout.gdshader")
+const SAY_AT := 0.12  ## 글은 화살촉과 함께: 다 차오른 뒤(0.5초)에 뜨면 늦었다 (12-28 처음 보는 눈)
 const BOSS_CLEAR := 1.9  ## 대장 둘레: 몸 반지름의 배
 const TELL_PAD := 30.0
 
@@ -79,7 +80,7 @@ func _physics_process(delta: float) -> void:
 		_cued = true
 		if data.dash_clear_px > 0.0 or data.lane_px.y > 0.0:
 			DashCue.attach(boss, player, self)
-	if not _told and _t > data.rise_time and is_instance_valid(boss):
+	if not _told and _t > minf(data.rise_time, SAY_AT) and is_instance_valid(boss):
 		_told = true
 		BossDebuff.say(boss, data, 1.2)
 
