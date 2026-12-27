@@ -147,7 +147,7 @@ static func _row(s: BladeStormSkill, l: YiCrescentData, center: Vector2, dir: Ve
 	return [a, b, bend, dir]
 
 
-## 시각 t에 보이는 줄들이 덮은 띠 안인가 (12-28 메인): 가장 뒤 보이는 줄부터 가장 앞 줄까지와 그 사이 공간, 폭은 줄의 실제 폭(앞 줄은 앞으로 touch_k, 뒤 줄은 뒤로 touch_back만큼 불룩). 막 접힌 줄은 옅어질 때까지 남는다. 그림보다 넓게는 하지 않는다.
+## 시각 t에 보이는 줄들이 덮은 띠 안인가 (12-28 메인): 영웅 앞에서 가장 앞 보이는 줄까지(이미 훑은 자리 포함), 폭은 줄의 실제 폭(앞 줄은 앞으로 touch_k, 뒤 줄은 뒤로 touch_back만큼 불룩). 막 접힌 줄은 옅어질 때까지 남는다. 그림보다 넓게는 하지 않는다.
 static func touches_rows(s: BladeStormSkill, center: Vector2, dir: Vector2, n: int, total: float, t: float, pos: Vector2, body: float) -> bool:
 	if s.look == null or s.look.crescent == null or n < 3:
 		return false
@@ -160,7 +160,7 @@ static func touches_rows(s: BladeStormSkill, center: Vector2, dir: Vector2, n: i
 	if last < 0:
 		return false
 	var first := maxi(last - l.keep_rows, 0)
-	var pts := PackedVector2Array()
+	var pts := PackedVector2Array([center])  # 띠의 뒤쪽 끝 = 영웅 (한 번 훑은 자리는 막타까지 칼바람 속, 12-28 메인)
 	for j in range(first, last + 1):
 		var p := _row(s, l, center, dir, j, r)
 		var push := dir * float(p[2]) * (l.touch_k if j == last else (-l.touch_back if j == first else 0.0))
