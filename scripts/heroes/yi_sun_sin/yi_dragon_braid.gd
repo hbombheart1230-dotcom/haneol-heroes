@@ -130,11 +130,18 @@ func _process(delta: float) -> void:
 func over(i: int, t: float) -> bool:
 	if not line.is_empty():
 		return t >= hit_at - braid.over_before and t < hit_at + braid.over_after
-	return t >= bite_at(i) - braid.over_before and t < bite_at(i) + braid.over_after
+	return t >= show_at(i) - braid.over_before and t < show_at(i) + braid.over_after
 
 
 func _col() -> Color:
 	return data.tint
+
+
+## i째 용이 무는 모습이 그려지는 시각 (그림만 — 때리는 시각 bite_at은 그대로). 한꺼번에 물 때는 같다.
+func show_at(i: int) -> float:
+	if all_at_once or braid.bite_show.is_empty():
+		return bite_at(i)
+	return braid.bite_show[mini(i, braid.bite_show.size() - 1)]
 
 
 ## i째 용이 무는 시각(초).
@@ -190,7 +197,7 @@ func strand_p(i: int, t: float) -> float:
 	if p <= e:
 		return p
 	var te := from + e * data.sweep_time
-	var q := clampf((t - te) / maxf(bite_at(i) - te, 0.001), 0.0, 1.0)
+	var q := clampf((t - te) / maxf(show_at(i) - te, 0.001), 0.0, 1.0)
 	return e + braid.lunge * lerpf(q * q * q, q, braid.lunge_k)
 
 

@@ -86,12 +86,12 @@ func test_heads_gather_in_front_and_stand_apart() -> void:
 					assert_float(_tip(fx, i).distance_to(_tip(fx, k))).override_failure_message("%d마리 넓게 %d 머리 %d·%d" % [beats, wide, k, i]).is_greater(fx.head_px().y * 0.7)
 
 
-## 꼬인 몸 전체의 폭은 175px 안, 바깥 끝은 닿는 끝, 무는 끝까지 앞뒤를 바꿔 가며 감긴다.
+## 꼬인 몸 전체의 폭은 235px 안 (12-27: 마리 수가 늘수록 분명히 넓게), 바깥 끝은 닿는 끝, 무는 끝까지 앞뒤를 바꿔 가며 감긴다.
 func test_braid_band_and_over_under() -> void:
 	for beats in [2, 3, 4]:
 		for wide in 5:
 			var f := _fx(beats, 188.0, 150.0, wide)
-			assert_float(f.swing() * 2.0 + f.body_px()).is_less_equal(175.1)
+			assert_float(f.swing() * 2.0 + f.body_px()).is_less_equal(235.1)
 	for beats in [2, 3, 4]:
 		var fx := _fx(beats)
 		var hi := -INF
@@ -119,13 +119,13 @@ func test_heads_part_only_in_the_last_quarter() -> void:
 				assert_float(absf(fx.strand_at(i, p).length() - fx.strand_at(k, p).length())).is_less(fx.head_px().y * 0.6)
 
 
-## 머리가 적 위로 올라오는 것은 0.1초까지. 마지막으로 문 뒤 0.08초에 다 사라지고 (0.3초에는 없다), 그때까지 목이 붙어 있다.
+## 머리가 적 위로 올라오는 것은 0.1초까지. 마지막으로 문 뒤 0.26초에 다 사라지고 (0.5초에는 없다: 12-27 갈라진 머리 모습을 0.18초 더 남김), 그때까지 목이 붙어 있다.
 func test_short_and_gone_after_the_bite() -> void:
 	for beats in [2, 3, 4, 5]:
 		var fx := _fx(beats)
 		assert_float(fx.braid.over_before + fx.braid.over_after).is_less_equal(0.1001)
-		assert_float(fx.life()).is_less(0.3)
-		assert_float(fx.life() - fx.last_bite()).is_less_equal(0.0801)
+		assert_float(fx.life()).is_less(0.5)
+		assert_float(fx.life() - fx.last_bite()).is_less_equal(0.2601)
 		var h := fx.end_of(0)
 		var neck := (h - fx.tail_p(0, h, fx.life())) * fx.run_px()  # 잘린 머리만 뜨지 않게: 갈기(그림의 45%) 뒤로 머리 절반 길이의 목
 		assert_float(neck - fx.head_px().x * fx.data.head_neck).is_greater_equal(fx.head_px().x * 0.5)
@@ -297,3 +297,18 @@ func _cast(beats: int, finish := 0.0, boss := false) -> Dictionary:
 			c.queue_free()
 	await get_tree().process_frame
 	return out
+
+
+## 12-27 사용자 '용 늘어나는 게 티가 안 남': 마리마다 무는 모습이 하나·둘·셋으로 읽히게 (그림 간격 0.03초 이상, 때리는 시각은 그대로),
+## 두 마리째부터 전체 폭이 한 마리보다 분명히 넓다.
+func test_each_dragon_bite_reads_one_by_one_and_the_braid_widens() -> void:
+	var fx4 := _fx(4)
+	for i in range(1, 4):
+		assert_float(fx4.show_at(i) - fx4.show_at(i - 1)).is_greater_equal(0.03)
+		assert_float(absf(fx4.show_at(i) - fx4.bite_at(i))).override_failure_message("그림이 때리는 시각에서 0.04초 안").is_less_equal(0.04)
+	assert_float(fx4.show_at(3)).is_equal_approx(fx4.bite_at(3), 0.001)  # 마지막 용은 때리는 때와 같다
+	var one := _fx(2).swing() * 2.0 + _fx(2).body_px()
+	for beats in [3, 4]:
+		var f := _fx(beats)
+		assert_float(f.swing() * 2.0 + f.body_px()).is_greater_equal(one * 0.99)
+	assert_float(_fx(2).swing() * 2.0 + _fx(2).body_px()).is_greater(_fx(2).body_px() * 1.5)
