@@ -13,6 +13,7 @@ const NOW := -0.001  ## 이번 틱에 바로 맞는다 (0이면 갈퀴의 시각
 @export var splash_radius: float = 60.0
 ## 불똥 그림(vfx_impact) 끝 = 벼락이 닿는 끝: splash_radius + 적 몸 (예전엔 그림 크기 그대로라 판정의 1.4~1.6배).
 @export var splash_edge_px: float = 20.0
+@export var boss_catch: PackedFloat32Array = PackedFloat32Array()  ## 넓게 장 수마다, 정예부터의 큰 적을 이만큼(px) 모자라 비껴간 벼락은 그쪽으로 당겨진다 (BoltCatch). 비면 끔
 @export_group("모으며 조준 (끌면)")
 ## 모으는 동안 끌면 그 방향 steer_reach px 자리를 가운데로 반경 steer_radius 안 적부터 벼락 (끌지 않으면 영웅 주변 자동).
 @export var steer_reach: float = 240.0
@@ -25,8 +26,7 @@ const NOW := -0.001  ## 이번 틱에 바로 맞는다 (0이면 갈퀴의 시각
 @export var chain_ratio: float = 0.5
 @export var chain_range: float = 180.0
 @export_group("박자 (WaveRake, 해일검기와 같은 다단 타격)")
-## 벼락이 차례로 떨어지는 간격(초), 사슬이 한 칸 건너뛰는 간격(초). 맞은 적은 crackle_hits번 지지직 (간격 crackle_interval),
-## 피해는 그대로 나눠 마지막 타가 크게. crackle_hits 1이면 예전처럼 한 번에.
+## 벼락이 차례로 떨어지는 간격(초), 사슬이 한 칸 건너뛰는 간격(초). 맞은 적은 crackle_hits번 지지직 (간격 crackle_interval), 피해는 그대로 나눠 마지막 타가 크게. crackle_hits 1이면 예전처럼 한 번에.
 @export var bolt_beat: float = 0.07
 @export var chain_beat: float = 0.09
 @export var crackle_hits: int = 3
@@ -47,15 +47,14 @@ const NOW := -0.001  ## 이번 틱에 바로 맞는다 (0이면 갈퀴의 시각
 ## 광개토 축 '무게' (메인 12-07): 끝 큰 벼락에 멈칫(초, 멈춤 끈 쪽은 없음)·땅울림 소리.
 @export var last_stop: float = 0.0
 @export var last_ground_sfx: StringName = &""
-## 큰 변형 · 한 기둥 (패 v4): 0보다 크면 다 모았을 때 흩어지던 벼락은 pillar_scatter 몫만 남고, 큰 벼락이 같은 적 자리에
-## pillar_gap초마다 이만큼 거듭 내리꽂힌다 (굵기 pillar_thick배, 멈칫·번쩍은 첫 번만). 여운은 마지막 기둥 뒤.
+## 큰 변형 · 한 기둥 (패 v4): 0보다 크면 다 모았을 때 흩어지던 벼락은 pillar_scatter 몫만 남고, 큰 벼락이 같은 적 자리에 pillar_gap초마다 이만큼 거듭 내리꽂힌다 (굵기 pillar_thick배, 멈칫·번쩍은 첫 번만). 여운은 마지막 기둥 뒤.
 @export var pillar_strikes: int = 0
 @export var pillar_scatter: float = 0.25
 @export var pillar_gap: float = 0.22
 @export var pillar_thick: float = 1.4
 ## 첫 기둥이 꽂힌 뒤 서 있는 시간(초). 0.1초면 번쩍하고 사라져 29보다 약했다 (12-26). 뒤따르는 기둥은 다음 것이 꽂히기 전에 꺼진다.
 @export var pillar_first_stay: float = 0.28
-## 완성: 정예부터 꽂힌 기둥의 둘레 적이 맞는 배율. 31은 누를 때 둘레였던 적이 어디로 가든 다 맞았고, 이제는 큰 적을 따라간 기둥이 닿은 적만 맞아 섞인 싸움이 0.8배였다 (12-26 실측).
+## 완성: 정예부터 꽂힌 기둥의 둘레 적이 맞는 배율. 31은 누를 때 둘레였던 적이 어디로 가든 다 맞았고, 이제는 큰 적을 따라간 기둥이 닿은 적만 맞아 섞인 싸움이 0.8배였다 (12-26 실측). 광개토는 1.1 (12-27: 1.5면 흩어진 떼와 섞인 싸움이 31의 1.48배)
 @export var stand_side: float = 1.5
 @export var stand_late: float = 0.25  ## 완성: 졸병에게 꽂힌 기둥에 나중에 들어온 졸병의 배율. 31은 아예 안 맞았다 (쫓아오는 떼가 31의 1.37배였다)
 @export var pillar_grow: float = 1.0  ## 변형 벼락 기둥: 1보다 크면 끝에는 이만큼 굵어지고, 마지막에 땅을 크게 가르며 끝난다 (여운 없음)
@@ -233,6 +232,7 @@ static func bolt_spots(targets: Array[Enemy], n: int, center: Vector2, r: float)
 func _bolt(ctx: SkillContext, rake: WaveRake, spot: Vector2, dmg: int, delay: float, big: bool = false, again: bool = false, thin: bool = false, post: StandBoltFx = null, mark: FoeMark = null) -> int:
 	var n := 0
 	var sr := splash_radius * (last_radius_mult if big else 1.0)
+	spot = BoltCatch.onto(self, ctx, spot, sr) if mark == null else spot
 	var storm := GwStorm.of(ctx.fx) if vfx_impact else null
 	if storm and post == null:  # 맞기 앞서 하늘에서 꽂기 시작해 맞는 순간 땅에 닿는다
 		rake.schedule_fx(maxf(delay - GwStorm.FALL, 0.0), func() -> void:
