@@ -101,7 +101,7 @@ static func push_in(at: Vector2, dir: Vector2, px: float, mid: Vector2, r: float
 ## 맞은 센 적: 젖혀지는 크기만 크게 (그림만, 경직·자리는 유성 그대로).
 func _reel(_e: Node, _k: int, _a: int, _i: int, _m: float, _p: int) -> void:
 	if is_instance_valid(foe) and foe.reaction:
-		foe.reaction.swell.call_deferred(eff.reel, foe.global_position - sky())
+		foe.reaction.swell.call_deferred(eff.reel, foe.global_position - (rim(_go) + _leave() * reach))  # 빛이 떠난 쪽의 반대로 젖혀진다
 
 
 static func _sound(kind: StringName, db: float, pitch: float) -> void:

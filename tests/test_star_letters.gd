@@ -324,6 +324,9 @@ func test_letters_that_lose_their_foe_give_the_redraw_back() -> void:
 		got.append((await _draw_out(run.chain, run if pair else null, 3.0))[0])
 		if pair:
 			assert_object(run.fx).is_null()
+			var hold: ConstellationHold = run.chain.hold
+			if hold and is_instance_valid(hold._art):  # 옅어지던 검은 금도 제 먹빛으로
+				assert_float(float((hold._art.material as ShaderMaterial).get_shader_parameter("calm"))).is_equal(0.0)
 	assert_int(got[1]).is_equal(got[0])
 
 

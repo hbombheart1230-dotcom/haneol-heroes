@@ -236,6 +236,8 @@ class LettersRun extends SkillRun:
 		if _own:
 			chain.skill = _own
 			chain.wait = maxf(chain.wait, 0.0)  # 기다리는 사이 밀린 줄이 한 틱에 몰려 나오지 않게
+		if chain and chain.hold:
+			chain.hold.calm(0.0)  # 옅어지던 검은 금도 성좌진 그대로
 		finished = true
 		return true
 

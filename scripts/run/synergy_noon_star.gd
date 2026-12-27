@@ -26,7 +26,7 @@ const NOON := 6  ## 십이지 '오'의 눈금 (자 = 0): 한 바퀴의 절반
 ## 떨어진 별이 땅에 박혀 남는 시간 (초).
 @export var star_stay: float = 0.24
 @export_group("떨어지는 순간 (메인 12-26 '아, 이거')")
-## 0장 유성보다 이만큼 크게: 별 그림·터짐·맞는 넓이 함께.
+## 0장 유성보다 이만큼 크게: 터짐·맞는 넓이 함께.
 @export var size: float = 1.4
 ## 적의 발밑에서 옆으로 퍼지는 흙과 먹 (BossHitFx, 적 아래 층).
 @export var land_hit: BossHitData
