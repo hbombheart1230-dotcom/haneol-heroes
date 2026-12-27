@@ -28,23 +28,31 @@ func roll(rng: RandomNumberGenerator, stacks: Dictionary, count: int, useful: Ca
 				and not BranchLock.blocks(self, u, stacks) and (not useful.is_valid() or useful.call(u)):
 			pool.append(u)
 	var picked: Array[UpgradeDef] = []
+	var basics: Array[UpgradeDef] = []  # 한 장 뽑힌 뒤 미뤄 둔 기본 패
 	while picked.size() < count and not pool.is_empty():
-		var total := 0.0
-		for u in pool:
-			total += weight_of(u, stacks)
-		var r := rng.randf() * total
-		var idx := pool.size() - 1
-		for i in pool.size():
-			r -= weight_of(pool[i], stacks)
-			if r <= 0.0:
-				idx = i
-				break
-		var took := pool[idx]
+		var took := _draw(rng, pool, stacks)
 		picked.append(took)
-		pool.remove_at(idx)
 		if is_basic(took):  # 기본 패는 한 손에 한 장까지 (패 v4, 12-24)
+			basics = pool.filter(is_basic)
 			pool = pool.filter(func(o: UpgradeDef) -> bool: return not is_basic(o))
+	while picked.size() < count and not basics.is_empty():  # 기술 패가 모자라 자리가 비었다: 약초보다 먼저 남은 기본 패 (32)
+		picked.append(_draw(rng, basics, stacks))
 	return BranchReward.inject(self, picked, stacks, count, useful)  # 갈래 3장째 뒤에는 갈래 변형이 반드시 한 자리
+
+
+## 가중치로 하나를 뽑아 list에서 뺀다.
+func _draw(rng: RandomNumberGenerator, list: Array[UpgradeDef], stacks: Dictionary) -> UpgradeDef:
+	var total := 0.0
+	for u in list:
+		total += weight_of(u, stacks)
+	var r := rng.randf() * total
+	var idx := list.size() - 1
+	for i in list.size():
+		r -= weight_of(list[i], stacks)
+		if r <= 0.0:
+			idx = i
+			break
+	return list.pop_at(idx)
 
 
 ## 기본 패 = 기술 칸(탭·내닫기·충전·반격)을 건드리지 않는 패 (공격 속도·충전 시간·걸음·막기 등). 큰 변형은 해당 없음.
