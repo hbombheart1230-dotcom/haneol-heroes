@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="FlowBurstData" format=3]
+
+; 성벽에서 떨어진 바위가 깨진 조각 (33).
+[ext_resource type="Script" path="res://scripts/data/flow_burst_data.gd" id="1_b"]
+[ext_resource type="Resource" path="res://data/vfx/flow/soil_palette.tres" id="pal"]
+
+[resource]
+script = ExtResource("1_b")
+palette = ExtResource("pal")
+fire = false
+shards = 13
+sparks = 0
+shard_px = Vector2(11, 30)
+shard_color = Color(0.5, 0.51, 0.53, 1)
+shard_edge = Color(0.76, 0.77, 0.79, 1)
+shard_dark = Color(0.2, 0.21, 0.24, 1)
+spread = 1.6
+reach = Vector2(0.35, 1.05)
+up = Vector2(160, 380)
+gravity = 1300.0
+shard_life = 0.95

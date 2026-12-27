@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="FlowBurstData" format=3]
+
+; 포탄에 튀는 돌과 흙덩이 (33).
+[ext_resource type="Script" path="res://scripts/data/flow_burst_data.gd" id="1_b"]
+[ext_resource type="Resource" path="res://data/vfx/flow/soil_palette.tres" id="pal"]
+
+[resource]
+script = ExtResource("1_b")
+palette = ExtResource("pal")
+fire = false
+shards = 9
+sparks = 0
+shard_px = Vector2(8, 19)
+shard_color = Color(0.44, 0.36, 0.28, 1)
+shard_edge = Color(0.72, 0.62, 0.5, 1)
+shard_dark = Color(0.18, 0.14, 0.11, 1)
+spread = 1.6
+reach = Vector2(0.35, 1.05)
+up = Vector2(280, 520)
+gravity = 1300.0
+shard_life = 0.95
