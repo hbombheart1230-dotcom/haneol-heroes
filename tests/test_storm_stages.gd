@@ -15,8 +15,8 @@ func after_test() -> void:
 
 func _def() -> BladeStormSkill:
 	var d := BladeStormSkill.new()
-	d.stage_reach = PackedFloat32Array([261, 300, 345, 395, 450])
-	d.stage_deg = PackedFloat32Array([200, 180, 160, 145, 130])
+	d.stage_reach = PackedFloat32Array([360, 400, 445, 490, 540])
+	d.stage_deg = PackedFloat32Array([100, 95, 90, 86, 82])
 	return d
 
 
@@ -90,3 +90,28 @@ func test_side_cuts_stop_at_340_even_when_the_fan_reaches_further() -> void:
 	assert_float(d.side_reach_max).is_equal(340.0)
 	d.radius = 450.0
 	assert_float(d._side_look().radius).is_equal_approx(340.0 * d.side_out, 0.01)
+
+
+## 영웅 자료: 0장부터 앞으로 길게 (12-27 사용자 '칼바람 앞으로 늘리기'): 0장 360/100도 → 4장 540/82도 (사용자 12-27 ㉡), 부채 넓이(반경² × 각)는 전 표의 0.9~0.96배, 모자란 몫은 칼 피해 배율이 채운다.
+func test_hero_table_is_long_from_stage_zero_with_the_same_area() -> void:
+	var d := (load("res://data/heroes/yi_sun_sin.tres") as HeroData).kit.charge as BladeStormSkill
+	assert_array(Array(d.stage_reach)).is_equal([360.0, 400.0, 445.0, 490.0, 540.0])
+	assert_array(Array(d.stage_deg)).is_equal([100.0, 95.0, 90.0, 86.0, 82.0])
+	assert_float(d.range_end).is_equal(540.0)
+	var old_reach := [261.0, 300.0, 345.0, 395.0, 450.0]
+	var old_deg := [200.0, 180.0, 160.0, 145.0, 130.0]
+	for i in 5:
+		var area: float = d.stage_reach[i] * d.stage_reach[i] * d.stage_deg[i]
+		var was: float = old_reach[i] * old_reach[i] * old_deg[i]
+		assert_float(area / was).override_failure_message("넓이 단계 %d" % i).is_between(0.9, 0.96)
+		assert_float(area / was * d.stage_dmg_k[i] / [1.0, 1.1, 1.2, 1.25, 1.3][i]).override_failure_message("피해 채움 %d" % i).is_between(0.97, 1.10)  # 12-27: 앞 떼 견줌(32의 1.0)에 맞춰 +5% (대장 상한 1.15 안)
+
+
+## 옆 칼질은 가장 좁은 부채 (82도) 안에 든다.
+func test_side_cuts_stay_inside_the_narrowest_fan() -> void:
+	var d := BladeStormSkill.new()
+	d.side_cuts = 2
+	d.cone_deg = 82.0
+	for k in 1:
+		var a := d.side_dir(Vector2.RIGHT, k)
+		assert_float(absf(rad_to_deg(a.angle())) + d.side_deg * 0.5).is_less_equal(41.0 + 0.01)

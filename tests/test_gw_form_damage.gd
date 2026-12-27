@@ -11,10 +11,10 @@ var _dealt := 0
 
 func _total(slot: StringName, cards: Dictionary, form: StringName, foes: Array) -> int:
 	enemies.clear()
-	var all := cards.duplicate()
-	if form != &"":
-		all[form] = 1
-	var rb := _build(GW, all)
+	var rb := _build(GW, cards)
+	# 견줌의 바탕 = 변형과 함께 얹히는 완성 (12-27부터 줄이 다 차도 저절로 안 붙는다). 변형 패는 apply가 바탕을 먼저 얹는다.
+	var top: UpgradeDef = _card(rb.hero, form) if form != &"" else FormSides.base_of(rb.hero, slot)
+	rb.apply(top)
 	if slot == &"tap" and (rb.hero.kit.tap as QuakeSkill).aftershock_delay <= 0.0:
 		rb.apply(_card(rb.hero, &"major_aftershock"))
 	_dealt = 0

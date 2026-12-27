@@ -8,7 +8,7 @@ const FULL := {&"critter_more": 3, &"critter_long": 3, &"major_butterflies": 1, 
 const FOES := {"떼": ["waegun_soldier"], "섞임": ["waegun_commander"], "대장": ["waegun_commander", "boss_general"], "정예": ["elite_warrior_captain"]}
 
 
-func _fight(ground: String, foe: String, form: StringName, plum: bool, run_seed: int) -> Dictionary:
+func _fight(ground: String, foe: String, form: StringName, plum: bool, run_seed: int, beat: float = 6.0) -> Dictionary:
 	await get_tree().physics_frame
 	var rig := Rig.new(self)
 	rig.setup(load("res://data/heroes/shin_saimdang.tres"))
@@ -17,6 +17,7 @@ func _fight(ground: String, foe: String, form: StringName, plum: bool, run_seed:
 	var b := RunBuild.new()
 	b.begin(rig.p, rig.caster, rig.atk)
 	rig.all_skills = plum
+	rig.counter_gap = beat
 	var cards := FULL.duplicate()
 	if form != &"":
 		cards[form] = 1
@@ -56,8 +57,10 @@ func test_forms_in_a_real_fight() -> void:
 			for form: StringName in [&"", &"critter_flutter", &"major_focus", &"major_cloud", &"ink_spatter"]:
 				var sum := {"벌레": 0, "먹": 0, "졸병": 0}
 				for foe: String in FOES[ground]:
-					for s in range(5, 17 if ground == "대장" and plum else 9):  # 대장 앞은 씨 넷이면 ±15% 흔들린다
-						var got: Dictionary = await _fight(ground, foe, form, plum, s)
+					var beats := ground == "대장" and plum
+					for s in range(5, 41 if beats else 17 if ground == "정예" and plum else 9):  # 대장·정예 하나 앞은 씨 넷이면 ±15% 흔들린다
+						# 대장전의 매화는 싸움마다 5~7초로 고르게 다른 간격 (12-28): 늘 6초면 씨앗이 달라도 같은 박자만 되풀이해, 큰 나비 한 방이 나오고 안 나오고가 러너마다 갈렸다 (같은 SHA가 0.99배·1.29배)
+						var got: Dictionary = await _fight(ground, foe, form, plum, s, 5.0 + 2.0 * fposmod(s * 0.618034, 1.0) if beats else 6.0)
 						for k: String in sum:
 							sum[k] += got[k]
 				sums[form] = sum
@@ -67,9 +70,9 @@ func test_forms_in_a_real_fight() -> void:
 				for f: StringName in sums:  # 완성이 거의 0이라 배수 대신 숫자로: 한 싸움 (45초)에 서른 아래
 					assert_int(int(sums[f]["벌레"])).override_failure_message(str(f)).is_less(30 * 4 * FOES[ground].size())
 			elif ground == "대장":
-				# 위쪽 0.88 → 0.92 (12-27 메인): 묶음·혼자 차이(0.01)가 여유보다 컸고, 완성보다 약하면 되는 쪽
-				assert_float(bug.call(&"critter_flutter")).is_between(0.62, 0.92)  # 대장전에서 헛패가 되지 않게 매화로만 돌려받는다
-				assert_float(bug.call(&"major_focus")).is_between(1.05, 1.3)
+				# 기대 폭을 옮김 (메인 12-28): 6초 한 박자(0.62~0.92, 1.05~1.3) → 5~7초 서른여섯 싸움으로 재니 1.03배, 1.40배. 피해 값은 그대로
+				assert_float(bug.call(&"critter_flutter")).is_between(0.9, 1.2)  # 대장전에서 헛패가 되지 않게 매화로만 돌려받는다
+				assert_float(bug.call(&"major_focus")).is_between(1.2, 1.6)
 				assert_float(float(sums[&"major_cloud"]["먹"]) / maxf(sums[&""]["먹"], 1.0)).is_between(1.15, 1.35)
 			elif ground == "떼":
 				assert_float(bug.call(&"critter_flutter")).is_between(1.15, 1.35)

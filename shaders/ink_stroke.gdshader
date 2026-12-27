@@ -44,18 +44,57 @@ uniform sampler2D tone_tex : source_color, repeat_disable, filter_linear;
 uniform float rim_px = 9.0;
 uniform float light_cut = 0.62;
 
+// --- 가닥마다 색표 (12-27 해룡참 많이: 마리마다 흰·남·쪽빛·먹남색). 1이면 UV.y의 정수 몫 = 가닥 번호 (0은 그림 그대로, 1~3은 어둡/밝은 색으로 다시 칠함; 결은 그림 밝기에서). 0 = 끔. ---
+uniform float strands = 0.0;
+uniform vec4 pal_d1; uniform vec4 pal_l1; uniform vec2 pal_c1;
+uniform vec4 pal_d2; uniform vec4 pal_l2; uniform vec2 pal_c2;
+uniform vec4 pal_d3; uniform vec4 pal_l3; uniform vec2 pal_c3;
+
+// --- 폭이 바뀌는 띠 (12-28 와키 필살 톱니): 1이면 UV.y = 폭 번호(정수) + 폭 위치 × 0.5. 마디 네모를 세모 둘로 나누면 폭이 줄 때 두 세모의 그림 결이
+// 다른 쪽을 봐 가장자리가 톱니로 꺾인다 → 폭을 무게로 싣고 픽셀에서 나눠 곧게 편다 (점·그리기 수 그대로). 0 = 끔. ---
+uniform float taper = 0.0;
+
 varying vec4 vcol;
+varying vec3 wuv;
 
 void vertex() {
 	vcol = COLOR;
+	float wq = max(floor(UV.y), 1.0);
+	wuv = taper > 0.5 ? vec3(vec2(UV.x, (UV.y - floor(UV.y)) * 2.0) * wq, wq) : vec3(UV, 1.0);
 }
 
 void fragment() {
 	vec4 c = COLOR;  // 그림 × 정점 색 (modulate)
-	vec2 uv = UV;
+	vec2 at = UV;
+	if (taper > 0.5) {
+		at = wuv.xy / wuv.z;
+		c = texture(TEXTURE, at) * vcol;
+	}
+	vec2 uv = at;
+	if (strands > 0.5) {  // UV.y = 번호 + 0.01 + 0.98 × 폭 위치
+		float sid = floor(UV.y);
+		uv.y = clamp((UV.y - sid - 0.01) / 0.98, 0.0, 1.0);
+		vec4 t = texture(TEXTURE, uv);
+		vec3 dk = vec3(0.0); vec3 lt = vec3(1.0); vec2 cc = vec2(0.0, 1.0);
+		if (sid > 2.5) { dk = pal_d3.rgb; lt = pal_l3.rgb; cc = pal_c3; }
+		else if (sid > 1.5) { dk = pal_d2.rgb; lt = pal_l2.rgb; cc = pal_c2; }
+		else if (sid > 0.5) { dk = pal_d1.rgb; lt = pal_l1.rgb; cc = pal_c1; }
+		vec3 rgb = t.rgb;
+		if (sid > 0.5) {
+			float lm = dot(t.rgb, vec3(0.333));
+			rgb = mix(dk, lt, smoothstep(cc.x, cc.y, lm));
+			if (sid < 1.5) {  // 흰 물보라 몸: 밝은 바닥에서 묻히지 않게 남색 가는 테
+				vec2 px = TEXTURE_PIXEL_SIZE * 4.0;
+				float inn = min(min(texture(TEXTURE, uv + vec2(px.x, 0.0)).a, texture(TEXTURE, uv - vec2(px.x, 0.0)).a),
+					min(texture(TEXTURE, uv + vec2(0.0, px.y)).a, texture(TEXTURE, uv - vec2(0.0, px.y)).a));
+				rgb = mix(rgb, vec3(0.05, 0.12, 0.38), (1.0 - smoothstep(0.2, 0.8, inn)) * 0.9);
+			}
+		}
+		c = vec4(rgb * vcol.rgb, t.a * vcol.a);
+	}
 	float tq = step_fps > 0.0 ? floor(TIME * step_fps) / step_fps : 0.0;
 	if (boil > 0.0) {  // 끓는 선: 박자마다 다른 잡음으로 그림을 살짝 흔들어 다시 읽는다
-		uv += (texture(noise_tex, UV * 1.7 + vec2(tq * 0.37, tq * 0.61)).rg - 0.5) * boil;
+		uv += (texture(noise_tex, at * 1.7 + vec2(tq * 0.37, tq * 0.61)).rg - 0.5) * boil;
 		c = texture(TEXTURE, uv) * vcol;
 	}
 	if (dissolve > 0.0) {  // 마르며 사라짐: 정점 알파를 문턱으로
@@ -84,7 +123,7 @@ void fragment() {
 		c.rgb = mix(col, rim_col.rgb, edge * rim_col.a);
 	}
 	float n = texture(noise_tex, uv * noise_uv).r;
-	float u = clamp(dot(UV - vec2(0.5), normalize(axis)) + 0.5, 0.0, 1.0);
+	float u = clamp(dot(at - vec2(0.5), normalize(axis)) + 0.5, 0.0, 1.0);
 	float rv = reveal;
 	if (paint > 0.0) {
 		float rank = smoothstep(0.08, 0.75, dot(c.rgb, vec3(0.299, 0.587, 0.114)));

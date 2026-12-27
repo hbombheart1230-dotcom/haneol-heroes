@@ -111,7 +111,7 @@ func _pop() -> void:
 	var done := {}
 	for i in nodes.size():
 		var a := nodes[maxi(i - 1, 0)]
-		for en in StrongestFoe.fair(ctx.enemies_near_segment(a, nodes[i], d.pop_line), pts[-1]):  # 화면 안의 적만
+		for en in StrongestFoe.within(ctx.enemies_near_segment(a, nodes[i], d.pop_line), pts[-1]):
 			if done.has(en.get_instance_id()) or not en.health.is_alive():
 				continue
 			done[en.get_instance_id()] = true

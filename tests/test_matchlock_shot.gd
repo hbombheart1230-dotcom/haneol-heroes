@@ -4,7 +4,8 @@ extends GdUnitTestSuite
 ## 다른 전장 궁수는 화살 그대로. 속도·피해·판정은 그대로.
 
 const GUNNERS := ["waegun_gunner", "waegun_gunner_captain"]
-const ARCHERS := ["archer", "jurchen_archer", "cc_grasshopper", "khitan_bow_captain", "jurchen_bow_captain", "cc_hopper_captain"]
+const ARCHERS := ["archer", "jurchen_archer", "cc_grasshopper", "khitan_bow_captain", "jurchen_bow_captain", "cc_hopper_captain",
+	"silla_archer", "yodong_archer", "fg_archer", "gu_yan_wall_archer"]  # 활을 들고 총알을 쏘던 넷 (33)
 
 
 func _shots(id: String) -> Array:
@@ -32,7 +33,14 @@ func test_archers_keep_arrows() -> void:
 	for id in ARCHERS:
 		for a: EnemyAttackData in _shots(id):
 			assert_object(a.shot_look).override_failure_message(id).is_null()
+			assert_str(String(a.strike_sfx)).override_failure_message(id).is_not_equal("e_gun")
+			assert_object(a.fire_vfx).override_failure_message(id).is_null()
 			assert_object(a.smoke_vfx).override_failure_message(id).is_null()
+			# 소리도 활 졸병의 기본 값 (메인 12-28: 비면 안 됨)
+			for windup: bool in [true, false]:
+				var k := EnemyActions.sfx_for(a, windup)
+				assert_str(String(k)).override_failure_message("%s %s" % [id, windup]).is_equal(String(EnemyActions.sfx_for(_shots("archer")[0], windup)))
+				assert_bool(k != &"" and (load("res://data/audio/sfx_bank.tres") as Resource).get("sounds").has(k)).override_failure_message("%s 소리 %s" % [id, k]).is_true()
 
 
 func test_shot_carries_look_and_texture_fits_rect() -> void:

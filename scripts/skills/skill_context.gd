@@ -95,18 +95,12 @@ func enemies_near_segment(a: Vector2, b: Vector2, half_width: float) -> Array[En
 	return out
 
 
-## 먼 데 닿는 기술이 못 맞히는 화면 밖의 적인가. 몸이 조금이라도 걸치면 보이는 적이고, 일부러 끌어 거리까지 고른 성좌진은 화면 밖도 맞힌다
-## (사용자 12-10 "가로가 답답해"로 넓힌 조준, 메인 12-27).
-func out_of_sight(en: Enemy) -> bool:
-	return skill != null and skill.only_seen() and not (aim_steered and aim_reach_chosen and skill.steers_reach()) and not StrongestFoe.peeks(en)
-
-
 ## 살아 있는 적에게 피해. 반환: 실제로 맞았으면 true.
 ## stop: 기술 명중 멈춤 공통 규칙(SkillHitStop)에 알림. 계속 닿는 장판·도는 글자·벌레는 false.
 ## power = 맞은 반응 세기 (기본 4타·기술 = 가장 큰 반응, 칼바람 잔 칼처럼 잘게 많이 치는 타는 LIGHT: 넘어짐·큰 움찔 없이).
 func hit(en: Enemy, dmg: int, stop: bool = true, power: int = HitReaction.Power.BIG) -> bool:
 	var h := en.get_node_or_null("Health") as Health
-	if h == null or not h.is_alive() or out_of_sight(en):  # 먼 데 닿는 기술: 화면 밖은 안 맞는다
+	if h == null or not h.is_alive():
 		return false
 	HitBlow.from_skill(self, en)
 	en.hit_power = power  # 4타·기술 = 가장 큰 반응 (HitWeightData.power_flinch)
@@ -161,6 +155,19 @@ func hit(en: Enemy, dmg: int, stop: bool = true, power: int = HitReaction.Power.
 		if stop:  # 한 번에 끊어 치는 명중만 (계속 닿는 장판·글자는 자국·밀림 없음)
 			SkillStageFx.on_hit(skill.vfx_hit, en.global_position, dir, dmg, skill.vfx_level, skill.hit_layer_sfx, skill.shake_once > 0.0)
 	return true
+
+
+## 졸병 채움(SkillDef.soldier_fill)만 뺀 같은 시전: 채움은 가늘어지거나 좁아진 자리의 몫이라, 그렇지 않은 타(하늘 벼락, 터지는 먹의 큰 한 방)는 이것으로 친다. 시전마다 한 번만 만든다 (퍽 소리·칼 박힘을 이미 냈는지는 나누지 않는다).
+func unfilled() -> SkillContext:
+	if skill == null or skill.soldier_fill.is_empty():
+		return self
+	var c := SkillContext.new()
+	for p in get_property_list():
+		if p.usage & PROPERTY_USAGE_SCRIPT_VARIABLE:
+			c.set(p.name, get(p.name))
+	c.skill = skill.duplicate() as SkillDef
+	c.skill.soldier_fill = PackedFloat32Array()
+	return c
 
 
 ## 이 적의 맞음 그림(먹 튀김·터짐)은 이미 낸 셈으로 친다 (hit_vfx_once 기술만; 피해·숫자·반응은 그대로).

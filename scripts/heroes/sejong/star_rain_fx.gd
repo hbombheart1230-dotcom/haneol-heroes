@@ -85,7 +85,7 @@ func _land(at: Vector2, size: float) -> void:
 	if not JeongForms.alive(ctx):
 		return
 	ctx.shake(d.rain_shake)
-	for en in StrongestFoe.fair(ctx.enemies_in_radius(at, d.rain_radius * size), global_position):  # 화면 안의 적만
+	for en in StrongestFoe.within(ctx.enemies_in_radius(at, d.rain_radius * size), global_position):
 		if _done.has(en.get_instance_id()) or not en.health.is_alive():
 			continue
 		_done[en.get_instance_id()] = true

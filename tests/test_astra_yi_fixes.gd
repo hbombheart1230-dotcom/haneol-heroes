@@ -17,8 +17,8 @@ func _storm(level: int) -> BladeStormSkill:
 	var d := BladeStormSkill.new()
 	d.radius = 330.0
 	d.cone_deg = 200.0
-	d.stage_reach = PackedFloat32Array([261, 300, 345, 395, 450])
-	d.stage_deg = PackedFloat32Array([200, 180, 160, 145, 130])
+	d.stage_reach = PackedFloat32Array([330, 370, 410, 460, 510])
+	d.stage_deg = PackedFloat32Array([125, 118, 113, 107, 101])
 	d.vfx_level = level
 	return d
 
