@@ -200,6 +200,10 @@ msgid "길이"
 msgstr "Length"
 
 #: data/ui/upgrade_readout.tres:
+msgid "먹 길이"
+msgstr "Stroke length"
+
+#: data/ui/upgrade_readout.tres:
 msgid "소환 시간"
 msgstr "Summon Time"
 

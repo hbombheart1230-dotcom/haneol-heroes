@@ -133,7 +133,7 @@ func open(ctx: SkillContext, c: float, center: Vector2) -> TrapRun:
 		if en.health.is_alive() and (not only_seen() or StrongestFoe.seen(en)):  # 화면 밖의 적은 안 가둔다
 			en.stun(hold_for(c))
 			trapped.append(en)
-	_with_flair(1, func() -> void: ctx.impact(center, Vector2.ZERO, minf(r, art_max * 0.5)))  # 두루마리가 가두는 동안 가운데부터 양옆으로 펼쳐진다 (판정 크기)
+	_with_flair(1, func() -> void: ctx.impact(center, Vector2.ZERO, minf(r, art_max * 0.5), -1.0, center, r))  # 무대 장치(화약통)는 맞는 반경 그대로. 두루마리가 가두는 동안 가운데부터 양옆으로 펼쳐진다 (판정 크기)
 	if ctx.fx and range_rings:
 		ctx.fx.add_ring(center, r, delay + 0.3, fx_color)
 		ctx.fx.add_ring(center, r * 0.97, delay + 0.3, Color(Ink.INK, 0.6))

@@ -147,7 +147,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	return SkillRun.instant(0)
 
 
-## 완성의 둘째 획: 같은 꼬리에서 비껴 긋는 같은 붓 (고리·갈래·꽃 없음). 그림과 같은 길의 웅덩이가 따로 친다.
+## 완성의 둘째 획: 같은 꼬리에서 비껴 긋는 같은 붓 (고리·갈래·꽃 없음). 그림과 같은 길의 웅덩이가 따로 친다. 한 번만 긋는다: 거듭 번짐은 첫 획만 다시 긋고 이 획은 제 때까지 마른다.
 func _second(ctx: SkillContext, a: Vector2, b: Vector2, steps: int) -> void:
 	if ctx.player == null or not ctx.player.is_inside_tree():
 		return

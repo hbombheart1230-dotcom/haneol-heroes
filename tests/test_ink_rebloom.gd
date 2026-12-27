@@ -1,6 +1,6 @@
 extends FormGroundRig
 ## 사임당 2번 발묵 '거듭 번짐' (메인 12-25 30, 옛 '먹 길게' 자리): 패 한 장마다 같은 길에 먹이 한 번 더 번져 한 번 더 친다. 숨은 피해 % 없이 눈에 보이는 횟수.
-## 뒤쪽: 남은 먹은 구역을 넘기거나 영웅이 쓰러지면 새 적을 치지 않는다 (아스트라 12-27 3번). 화폭 변형·겹화폭·정음진 되울림도 여기서 본다.
+## 뒤쪽: 남은 먹은 구역을 넘기거나 영웅이 쓰러지면 새 적을 치지 않는다 (아스트라 12-27 3번). 화폭 변형·정음진 되울림도 여기서 본다.
 
 const SJ := preload("res://data/heroes/sejong.tres")
 const YI := preload("res://data/heroes/yi_sun_sin.tres")
@@ -121,6 +121,15 @@ func test_left_pools_do_not_strike_a_new_zone() -> void:
 		d.cast(ctx, 0.0)
 		await _wait(0.3)
 		_check(fate, await _then(fate, d.duration + 0.3), "웅덩이와 마무리")
+
+
+func test_the_second_stroke_does_not_come_to_a_new_zone() -> void:
+	for fate: String in FATES:
+		var d := _ink()
+		d.finish_ratio = 1.0
+		d._second(ctx, Vector2(-120, 0), Vector2(120, 0), 2)
+		await _wait(0.03)
+		_check(fate, await _then(fate, d.second_delay + 0.6), "둘째 획")
 
 
 func test_waiting_waves_do_not_come_to_a_new_zone() -> void:

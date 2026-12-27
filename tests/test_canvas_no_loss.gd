@@ -38,10 +38,10 @@ func _canvas(wide: int, many: int) -> CanvasSkill:
 
 @warning_ignore("unused_parameter")
 func test_the_last_card_never_weakens_anyone(timeout := 300000) -> void:
-	for step: Array in [[0, 3, 2, 3, 3], [0, 2, 3, 3, 3], [1, 4, 3, 4, 4], [1, 3, 4, 4, 4]]:  # 난이도, 앞 장, 완성
+	for step: Array in [[0, 3, 2, 3, 3], [0, 2, 3, 3, 3], [1, 4, 3, 4, 4], [1, 3, 4, 4, 4], [1, 2, 0, 3, 0], [1, 3, 0, 4, 0], [1, 3, 3, 4, 3]]:  # 난이도, 앞 장, 완성
 		SkillGrowthData.mode = step[0]
 		SkillGrowthData.top_open = true
-		assert_float(_canvas(step[3], step[4]).finish_ratio).is_greater(0.0)
+		assert_bool(_canvas(step[3], step[4]).finish_ratio > 0.0).is_equal(step[4] == step[3])
 		var old := _canvas(step[1], step[2])
 		var r := old.radius_for(1.0)
 		var spots := []
