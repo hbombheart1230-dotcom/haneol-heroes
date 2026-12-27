@@ -277,3 +277,27 @@ func test_pair_damage_follows_the_foes_band_and_bosses_pair_only_in_the_hunt() -
 	assert_bool(pairs._bosses()).is_false()
 	FoeHunt._active = true
 	assert_bool(pairs._bosses()).is_true()
+
+
+## 협공 사이 쉼만 난이도를 따른다 (보통 9 · 어려움 7 · 지옥 5초, 메인 12-27). 쉬는 동안엔 다른 적을 안 막고, 협공 중엔 어느 난이도든 막는다.
+func test_harder_modes_only_shorten_the_rest_between_pincers() -> void:
+	var third := _foe(Vector2(-300, 200))
+	for row: Array in [[0, 9.0], [1, 7.0], [2, 5.0]]:
+		sp.difficulty_mode = row[0]
+		pairs.pair(a, b)
+		var done := pairs.done
+		assert_float(pairs.left).is_equal(pairs.data.first_wait)
+		var held := true
+		_run(20.0, func() -> bool:
+			if pairs.live():
+				held = held and third.attack.hold_left > 0.0
+			return pairs.done > done)
+		assert_int(pairs.done).override_failure_message("난이도 %d" % row[0]).is_equal(done + 1)
+		assert_bool(held).override_failure_message("난이도 %d: 협공 중 다른 적이 풀렸다" % row[0]).is_true()
+		assert_float(pairs.left).override_failure_message("난이도 %d" % row[0]).is_equal(row[1])
+		third.attack.hold_left = 0.0
+		_run(1.0)
+		assert_float(third.attack.hold_left).is_equal(0.0)
+		for e: Enemy in [a, b]:
+			e.attack.state = EnemyAttack.State.READY
+			e.attack.hold_left = 0.0
