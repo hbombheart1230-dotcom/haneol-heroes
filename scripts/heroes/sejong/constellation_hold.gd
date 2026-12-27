@@ -24,6 +24,7 @@ var _art: ConstellationSeam = null
 var quiet := false
 var form: Node2D = null
 var flashed := false
+var calmed := Vector2.ZERO  ## 먹금이 가늘어진 정도, 걷힌 정도 (calm, 0 = 성좌진 그대로)
 
 
 func _init(p_skill: ConstellationSkill, p_ctx: SkillContext, p_pts: PackedVector2Array, hold: float, p_quiet := false, p_form: Node2D = null) -> void:
@@ -43,6 +44,7 @@ func _init(p_skill: ConstellationSkill, p_ctx: SkillContext, p_pts: PackedVector
 
 ## 먹금을 가늘게, 다음에 걷기 (짝패 별이 된 글자): 그림만, 고동과 피해는 그대로.
 func calm(k: float, gone := 0.0) -> void:
+	calmed = Vector2(k, gone)
 	if is_instance_valid(_art):
 		_art.calm(k, gone)
 
