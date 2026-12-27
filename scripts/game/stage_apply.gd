@@ -79,7 +79,7 @@ static func difficulty(m, st: StageTheme) -> void:
 		m._base_spawn = {"start": m.spawner.interval_start, "min": m.spawner.interval_min, "alive": m.spawner.max_alive}
 	var tier: int = m.difficulty_tier()
 	var sid: StringName = st.id if st else &""
-	var more := FoeHunt.round_mult()  # 적장 사냥 둘째 바퀴부터 (그 밖엔 빈 값)
+	var more := FoeHunt.round_mult()  # 적장 사냥 끝없는 구간 (그 밖엔 빈 값)
 	var dif := maxi(BossDraw.level_of(m), 0)  # 고른 난이도: 능력치 배율 표 (StatBands, 곡선 뒤에 곱)
 	var table: Array[EnemyData] = []
 	for e in (st.spawn_table if not st.spawn_table.is_empty() else m.spawner.spawn_table):
@@ -104,7 +104,7 @@ static func difficulty(m, st: StageTheme) -> void:
 ## 적장 사냥에서 같이 오는 다른 전장의 대장도 같은 길로 (FoeHuntRun).
 static func boss_kit(m, boss: EnemyData) -> EnemyData:
 	boss = BossModePick.apply(boss)  # 와키자카 시험 설정 (지금·빠름·아주 빠름, 12-10) — 뽑기 전에
-	boss = BossDraw.apply(BossHpScale.for_hero(boss, _hero(m)), BossDraw.seed_of(m), -1, SmartsLadder.level_of(m), maxi(BossDraw.level_of(m), 0))
+	boss = BossDraw.apply(BossHpScale.for_hero(boss, _hero(m)), BossDraw.seed_of(m), FoeHunt.draws() if FoeHunt.on() else -1, SmartsLadder.level_of(m), maxi(BossDraw.level_of(m), 0))
 	boss = BossLevels.apply(boss, maxi(BossDraw.level_of(m), 0))  # 간판 기술 어려움·지옥판 (AttackLevelData) + 단계별 이어치기 떼기 (follow_min_level, 보통도 사본일 수 있음)
 	boss = BossSpeed.apply(boss)  # 대장 빠르기 (보통·빠르게·아주 빠르게 곱하기, 12-17 첫 나눔 → 12-21 되돌림) — 뽑힌 기술·난이도판까지
 	return FoeHuntBody.fit(boss, FoeHunt.data()) if FoeHunt.on() else boss  # 적장 사냥: 필살 끔 · 큰 대장 줄임 · 걷기

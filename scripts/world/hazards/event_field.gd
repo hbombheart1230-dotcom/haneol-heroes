@@ -47,6 +47,8 @@ static func apply(d: BattleEventData, spots: PackedVector2Array, angle: float, h
 			var v := drift(d, c, angle, p.global_position, p.walk_velocity())
 			if v != Vector2.ZERO:
 				p.cc_guard.pull(v * HERO_STEP, HERO_STEP, true)  # 걷기에 더해지는 끌림 칸 (걸을 곳·벽은 Player가 막음)
+				if d.linger_wind != Vector2.ZERO:
+					p.hinder.blow(d.linger_wind.rotated(angle).normalized(), HERO_STEP * 3.0)  # 버티는 자세 (그림만). 끌림 칸이 비어야 다시 걸리므로 그 틈보다 길게
 				moved.y = 1
 	return moved
 
