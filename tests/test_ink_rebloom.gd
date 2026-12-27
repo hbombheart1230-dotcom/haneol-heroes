@@ -304,13 +304,13 @@ func test_cancelled_runs_do_not_come_back() -> void:
 		runs.add(0, run)
 		runs.cancel()
 		assert_bool(run.cancelled).override_failure_message(what + ": 안 그만뒀다").is_true()
+		assert_bool(int(CastFreeze._open[run.freeze_token][0]) < from + int(d.window_s * 1000.0)).override_failure_message(what + ": 멈칫 표가 열린 채").is_true()
 		var told := [0]
 		for i in 240:
 			runs.tick(1.0 / 60.0, func(_slot: int, _hits: int) -> void: told[0] += 1)
 			run.tick(1.0 / 60.0)
 		assert_int(told[0]).override_failure_message(what + ": 거짓 발동 알림").is_equal(0)
 		assert_int(int(foe.get_meta(&"n"))).override_failure_message(what + ": 남은 타가 쳤다").is_equal(0)
-		assert_bool(int(CastFreeze._open[run.freeze_token][0]) < from + int(d.window_s * 1000.0)).override_failure_message(what + ": 멈칫 표가 열린 채").is_true()
 		CastFreeze.reset()
 
 
