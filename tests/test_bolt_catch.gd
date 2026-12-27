@@ -44,6 +44,27 @@ func test_a_boss_is_struck_as_often_as_in_31() -> void:
 			assert_float(float(now)).override_failure_message(why).is_between((was if kind[1] else bare) * 0.99, (was if kind[1] else bare) * 1.01)
 
 
+## 숨은 정예가 원 안에 있어도 곁의 대장을 향한 당김은 그대로다 (숨은 적은 후보가 아니다).
+func test_a_hidden_foe_does_not_stop_the_pull() -> void:
+	var s := _bolt_of(2)
+	var boss := _foe(Vector2.ZERO, BOSS)
+	boss.global_position = Vector2(s.splash_radius + SkillContext.edge_of(boss) + 5.0, 0)
+	var want := BoltCatch.onto(s, ctx, Vector2.ZERO, s.splash_radius)
+	assert_float(want.x).is_greater(4.0)
+	var elite: EnemyData = SOLDIER.duplicate()
+	elite.is_elite = true
+	var hid := _foe(Vector2(0, 10), elite)
+	assert_vector(BoltCatch.onto(s, ctx, Vector2.ZERO, s.splash_radius)).is_equal(Vector2.ZERO)  # 보이면 이미 맞는 적
+	var leap := EnemyLeap.new()
+	leap.name = String(EnemyLeap.NODE)
+	leap.enemy = hid
+	hid.add_child(leap)
+	leap.set_process(false)
+	leap.set_physics_process(false)
+	assert_bool(EnemyLeap.is_hidden(hid)).is_true()
+	assert_vector(BoltCatch.onto(s, ctx, Vector2.ZERO, s.splash_radius)).is_equal(want)
+
+
 ## 진짜로 쓴 낙뢰: 바닥 벼락이 비껴가던 자리의 대장이 31의 크기로 쓴 것과 같은 수를 맞는다 (당김을 빼면 줄어든다).
 func test_a_real_cast_lands_the_pulled_bolts() -> void:
 	var s := _bolt_of(2)
