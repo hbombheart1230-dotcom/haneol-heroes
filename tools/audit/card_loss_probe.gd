@@ -9,6 +9,7 @@ extends SceneTree
 ## HH_LOSS_RUN=1: 영웅이 서 있지 않고 걷다가 기술을 낸 0.3초 뒤 내달린다 (한 번은 저쪽, 한 번은 이쪽. 32 변형을 움직이며 견줌).
 ## HH_LOSS_ONLY=canvas_clamp-plum_rain: 변형 견줌에서 이 변형만 (씨앗을 많이 돌릴 때).
 ## HH_LOSS_ROAD=1: 시전마다 대장을 길 한가운데에 다시 세운다 (벽력돌파·파도격: 한 대의 피해가 같은지). 기본은 영웅 둘레 아무 쪽이고, 영웅이 제자리에서 같은 길로만 쏘아 대장이 뛰어넘으면 빗나간다.
+## HH_LOSS_BOSS=elite_warrior: 대장 자리에 이 적 하나 (중장 재기).
 ## HH_LOSS_ROW=wide: 이 줄의 패만. HH_LOSS_MIXED=1: 섞임 자리만 (떼와 대장을 한 싸움에서).
 ## 줄: [card-loss] <영웅> <칸> <자리> <패> <장> seed <씨앗>: 떼 a 대장 b 타 c 쓴 번 d 늦춤 e 초 f  (e = 한때 가장 많이 늦춰진 적 수, f = 늦춰진 적·초)
 
@@ -17,7 +18,6 @@ const SLOTS := {&"tap": SkillCaster.Slot.TAP, &"dash": SkillCaster.Slot.DASH, &"
 const EVERY := {&"tap": 1.7, &"dash": 3.0, &"charge": 5.0, &"counter": 6.0}
 const SECS := 10.0
 const SOLDIER := "res://data/enemies/waegun_soldier.tres"
-const BOSS := "res://data/enemies/boss_general.tres"
 
 ## 일부러 앞 차례보다 낮게 두는 칸 (메인 12-27): "영웅 칸/기술/자리 앞줄>뒷줄" → 이 비율까지는 봐준다. 그보다 더 내려가면 여전히 [guard-fail].
 ## 풀벌레 부르기 혼자 대장 하나만 때릴 때뿐이다. 풀벌레는 대장에게 혼자서는 약하고, 모아서 매화로 터뜨릴 때 세다 (사용자 규칙).
@@ -273,7 +273,7 @@ func _fight(plan: Array, with_boss: bool, sd: int) -> String:
 	var boss: Enemy = null
 	for i in foes + (1 if with_boss else 0):
 		var is_boss := with_boss and i == foes
-		var d := (load(BOSS if is_boss else SOLDIER) as EnemyData).duplicate() as EnemyData
+		var d := (load(("res://data/enemies/%s.tres" % _env("HH_LOSS_BOSS", "boss_general")) if is_boss else SOLDIER) as EnemyData).duplicate() as EnemyData
 		d.xp = 0
 		var e := sp.spawn_at(d, spot + ((_on_road() if _env("HH_LOSS_ROAD", "") != "" else Vector2.from_angle(turn) * 150.0) if is_boss else (Vector2.RIGHT * (110.0 + 55.0 * i) if _env("HH_LOSS_LINE", "") != "" else (Vector2.RIGHT.rotated(deg_to_rad(-60.0 + 120.0 * fmod(i * 0.618, 1.0))) * (150.0 + 300.0 * float(i) / maxf(foes - 1, 1)) if _env("HH_LOSS_FAN", "") != "" else Vector2.from_angle(turn + i * 2.39996) * (90.0 + 18.0 * i)))))
 		if e == null:
