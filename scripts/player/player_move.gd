@@ -57,3 +57,47 @@ static func step(p: Player, delta: float) -> Vector2:
 		v_move += p._glide_vel * (p._glide_left / p.dash_glide_time)
 		p._glide_left = maxf(p._glide_left - delta, 0.0)
 	return v_move
+
+
+## 이번 틱 속도 (Player.compute_velocity와 같음, player.gd에서 나눔): 시계들을 흘리고, 삼켜짐·날아감·걷기·내닫기 가운데 하나를 고른다.
+static func compute(p: Player, delta: float) -> Vector2:
+	p.dash.update(delta)
+	p.bite.tick(delta)
+	p.cc_guard.tick(delta)
+	p.hinder.tick(delta)
+	p._since_dash_start += delta
+	p.since_strike += delta
+	p._skill_invuln = maxf(p._skill_invuln - delta, 0.0)
+	p.stand_invuln = maxf(p.stand_invuln - delta, 0.0)
+	p._face_hold = maxf(p._face_hold - delta, 0.0)
+	p.look_hold = maxf(p.look_hold - delta, 0.0)
+	p.brace.tick(delta)
+	p.rally.tick(p.hero.rally if p.hero else null, delta)
+	if p.hinder.locked():  # 삼켜짐: 손을 못 쓰고 입 쪽으로만 (12-23)
+		return p.hinder.carry
+	if p.knock.active() or p.knock.invulnerable():
+		var kv := p.knock.step(delta)  # 날기·쓰러짐 동안은 걷기·내닫기 없음 (일어난 뒤 무적만 흐름)
+		if p.knock.active():
+			return kv
+	if not p.is_dashing():
+		return step(p, delta)  # 걷기·느려짐·반동·끌림·미끄러짐
+	p.cc_guard.free_root()  # 내닫기로 묶기가 풀린다
+	p.cc_guard.break_push()  # 큰 한 방 밀림도 내닫기로 끊긴다 (영웅 제어 B1)
+	if p._recoil_hurt:
+		p._recoil_left = 0.0  # 맞는 순간 작은 밀림도 (내닫기 뒤에 남은 밀림이 다시 흐르지 않게)
+	return PlayerDash.step(p, delta)
+
+
+## 움직임을 멈춘다 (Player.halt): 속도·내닫기 끝 미끄러짐·되튐을 지운다.
+static func halt(p: Player) -> void:
+	p.velocity = Vector2.ZERO
+	p._glide_left = 0.0
+	p._recoil_left = 0.0
+	p.cc_guard.stop_pull()
+	p.knock.stop()
+	p.hinder.blast.stop()
+	ThrowHold.clear(p)  # 구역 넘기: 던질 때 돌린 몸·느려짐도 새 구역으로 가져가지 않는다
+	p._walk_vel = Vector2.ZERO  # 걷던 속도도: 몸무게 그림(MoveBody)·걸음 먼지가 새 자리로 이어지지 않게
+	var view := p.get_node_or_null("PlayerView") as PlayerView
+	if view:
+		PlayerPose.body_of(view).reset()
