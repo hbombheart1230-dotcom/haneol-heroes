@@ -119,12 +119,14 @@ func test_rows_come_one_by_one_on_the_beat_and_few_stay_clear() -> void:
 			if not seen.has(c.get_instance_id()):
 				seen[c.get_instance_id()] = true
 				var j := seen.size() - 1
+				if j >= r:
+					continue  # 줄이 다 놓인 뒤 칼마다 다시 긋는 획 (12-28)
 				assert_float(t + l.cut.draw).override_failure_message("row %d" % j).is_less_equal(YiCrescentFx.row_time(l, j, r, total) + FRAME + 0.001)
 				assert_float(t + l.cut.draw).is_greater(YiCrescentFx.row_time(l, j, r, total) - FRAME - 0.001)
 			var b := c as BladeCutFx
 			b.set_process(false)
 			b._t += FRAME
-	assert_int(seen.size()).is_equal(r)
+	assert_int(seen.size()).is_greater(r)  # 줄 r개 + 그 뒤 칼마다 다시 그은 획
 
 
 ## 막타: 맞는 끝까지, 앞 부채만 (고리 아님). 넓게 패는 획도 길어지게, 완성은 작은 획이 먼저.
