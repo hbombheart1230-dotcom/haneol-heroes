@@ -50,6 +50,8 @@ enum Trigger { CLOCK, BOSS_ENTER, LAST_WAVE, BOSS_BREAK }
 ## 줄 방향(도, 0 = 가로) ± 흔들림(도).
 @export var angle_deg: float = 0.0
 @export var angle_jitter_deg: float = 0.0
+## 화면을 쓰는 장면 (33): 있으면 자리 대신 화면 안 졸병 모두 (SetPieceSweepData). 자리는 그림만.
+@export var sweep: SetPieceSweepData
 ## 우두머리 몸 둘레 이 거리(px) 안에는 자리를 두지 않는다 (0 = 상관없음): 명량 기함 뱃전처럼 큰 고정 우두머리 위에 뜨지 않게.
 @export var boss_clear: float = 0.0
 ## 영웅을 노릴 때 영웅이 걷는 쪽으로 앞당기는 시간(초, 0 = 지금 자리). 예고가 길수록 그대로 서 있으면 맞는다.

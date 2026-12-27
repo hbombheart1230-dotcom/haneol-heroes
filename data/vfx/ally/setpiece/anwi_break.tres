@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="AnwiBreakData" format=3]
+
+; 명량 안위의 배 (33): 새 그림 없음 — 물길은 ally_wake.tres (흰 거품 획), 덩이는 파도 가르기의 먹 물마루, 물보라는 순신 낱장.
+[ext_resource type="Script" path="res://scripts/data/anwi_break_data.gd" id="1_a"]
+[ext_resource type="Script" path="res://scripts/data/set_piece_crowd_data.gd" id="2_c"]
+[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/ally_wake.tres" id="3_w"]
+[ext_resource type="Texture2D" path="res://assets/vfx/yi/pado_wave_ink.png" id="4_p"]
+[ext_resource type="Texture2D" path="res://assets/vfx/flipbook/yi_foam_burst.png" id="5_f"]
+
+[sub_resource type="Resource" id="Crest"]
+script = ExtResource("2_c")
+tex = ExtResource("4_p")
+cells = Vector2i(1, 1)
+frames = 1
+count = 46
+size = Vector2(210, 100)
+foot = Vector2(0.6, 0.85)
+uneven_size = 0.45
+uneven_fps = 0.3
+uneven_at = Vector2(22, 22)
+
+[resource]
+script = ExtResource("1_a")
+wake = ExtResource("3_w")
+crest = SubResource("Crest")
+foam_tex = ExtResource("5_f")
