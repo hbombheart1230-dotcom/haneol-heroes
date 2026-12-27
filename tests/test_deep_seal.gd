@@ -230,14 +230,22 @@ func test_the_seal_shows_from_the_first_beat() -> void:
 	assert_object(run.fx.material).is_not_null()
 	assert_bool(run.fx.landed).is_false()
 	assert_bool(enemies[0].has_meta(DeepSealFx.META)).is_false()  # 아직 아무도 안 박혔다
+	assert_bool(run.fx.visible).is_false()  # 창이 닿기 전엔 아무것도 없다
 	var at := run.fx.global_position
 	var seen: Array[float] = []
+	var gold: Array[float] = []
 	while not run.finished:
 		run.tick(DT)
 		run.fx._process(DT)
 		seen.append(run.fx._mat.get_shader_parameter("depth"))
+		gold.append(run.fx._mat.get_shader_parameter("fill"))
 	for i in range(1, seen.size()):
 		assert_float(seen[i]).is_greater_equal(seen[i - 1] - 0.01)  # 도로 떠오르지 않는다
+		assert_float(gold[i]).is_greater_equal(gold[i - 1] - 0.001)  # 금빛은 차오르기만 한다
+	assert_bool(run.fx.visible).is_true()
+	assert_object(run.fx._slam).is_not_null()
+	assert_float(gold[6]).is_equal(0.0)
+	assert_float(gold[-1]).is_equal_approx(1.0, 0.001)
 	assert_float(seen[6]).is_equal_approx(DeepSealFx.SHALLOW.x, 0.01)
 	assert_int(run.taps).is_equal(c.beats - 1)
 	assert_vector(run.fx.global_position).is_equal(at)

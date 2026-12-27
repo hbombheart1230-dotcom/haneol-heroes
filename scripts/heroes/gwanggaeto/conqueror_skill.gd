@@ -61,7 +61,7 @@ extends SkillDef
 @export var seal_ratio: float = 0.0
 ## 옥새로 바꾸면 졸병이 내리찍기에서 받는 몫 (떼에서 완성의 0.7배 이상).
 @export var seal_crowd_strike: float = 1.1
-@export var seal_size: float = 200.0
+@export var seal_size: float = 260.0
 @export var seal_time: float = 0.14
 ## 졸병·정예가 박혀 못 움직이는 시간 (초).
 @export var seal_hold: float = 0.8

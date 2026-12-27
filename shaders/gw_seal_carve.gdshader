@@ -1,12 +1,14 @@
 shader_type canvas_item;
 render_mode blend_premul_alpha;
-// 정복자의 옥새 (ConquerorSealFx, 사용자 12-27 "너무 그냥 짜잔하고 나오는거 같은 느낌"): 판이 나타나는 게 아니라 내려침이 땅에 王을 눌러 새긴다.
+// 정복자의 옥새 (ConquerorSealFx · DeepSealFx, 사용자 12-27 "너무 그냥 짜잔하고 나오는거 같은 느낌"): 판이 나타나는 게 아니라 내려침이 땅에 王을 눌러 새긴다.
 // 옥새 그림 하나의 밝기 문턱으로 획을 뽑는다: 첫 쿵 = 어두운 음각, 쿵마다 깊어지며 가운데에서 바깥으로 금빛이 차고, 쾅에 번쩍인 뒤 식어 음각으로 남는다.
-// 바닥 그림은 비쳐 보이고, 눌린 흙·그늘·밀려난 흙턱만 얹는다. VERTEX = 옥새 가운데에서의 px.
+// 바닥 그림은 비쳐 보이고, 획 둘레의 그늘과 밀려난 흙조각만 얹는다. VERTEX = 옥새 가운데에서의 px.
 
 uniform sampler2D noise_tex : repeat_enable, filter_linear;
 uniform sampler2D seal_tex : filter_linear;  // 옥새 그림
 uniform float half_px = 90.0;
+uniform float flat_y = 1.0;  // 땅에 누운 몫 (깊은 옥새)
+uniform vec4 socket = vec4(0.0);  // 깊은 옥새: 몸이 박힌 구멍의 자리 xy, 반 너비, 벌어진 몫
 uniform float seed = 0.0;
 uniform float depth = 0.0;  // 새긴 깊이 (0 ~ 24)
 uniform float fill = 0.0;   // 금빛이 찬 몫
@@ -23,7 +25,7 @@ uniform vec4 ember : source_color = vec4(0.42, 0.19, 0.05, 1.0);
 varying vec2 px;
 
 void vertex() {
-	px = VERTEX;
+	px = VERTEX / vec2(1.0, flat_y);
 }
 
 float noise(vec2 p) {
@@ -59,6 +61,13 @@ float carved(vec2 p) {
 	return smoothstep(0.24, 0.36, s.g * s.a) * (1.0 - smoothstep(0.99, 1.03, max(abs(q.x), abs(q.y)))) * keep;
 }
 
+// 王의 획만 (테두리와 새는 뺀다)
+float stroke(vec2 p) {
+	vec2 q = p / half_px;
+	vec4 s = seal(p);
+	return smoothstep(0.24, 0.36, s.g * s.a) * step(max(abs(q.x), abs(q.y)), 0.8) * (1.0 - step(0.42, q.x) * step(q.y, -0.42));
+}
+
 void over(inout vec4 o, vec3 c, float a) {
 	a = clamp(a, 0.0, 1.0);
 	o = o * (1.0 - a) + vec4(c * a, a);
@@ -77,19 +86,28 @@ void fragment() {
 	float c0 = carved(p);
 	float r = length(p) / half_px;
 
-	// 눌린 땅과 위쪽 벽의 그늘
-	over(o, mix(clay.rgb, soil.rgb * 0.8, clamp(0.35 + 1.4 * fine + 0.8 * n + depth / 60.0, 0.0, 1.0)), (1.0 - smoothstep(-0.42 * half_px, 2.0, d + 0.55 * half_px * n + 18.0 * fine)) * (0.75 + 0.25 * (1.0 - smoothstep(0.5, 1.2, r))) * (0.62 + 0.12 * deep));  // 가장자리는 얼룩지며 바닥에 섞인다: 고르면 어두운 바닥에서 갈색 판으로 보인다
-	if (d < 0.0) {
-		over(o, pit.rgb * 0.8, 0.6 * smoothstep(0.42, 0.55, noise(p / 85.0 + 0.1)) * (1.0 - smoothstep(0.0, 3.0 + depth * 0.55, -d)) * smoothstep(0.2, -0.4, (p.y + 0.4 * p.x) / half_px));
-	} else {  // 바깥으로 밀려 들린 흙조각: 군데군데만
-		float w = max(3.0 + 9.0 * clamp(p.y / half_px, 0.0, 1.0) + 30.0 * chip(p.x + p.y, 37.0, 307.0) + 8.0 * chip(p.x - p.y, 17.0, 91.0), 0.0) * min(0.45 + deep, 1.0) * smoothstep(0.5, 0.58, noise(p / 75.0 + 0.6));
+	// 획 바로 둘레만 눌려 어두워진다. 그 사이는 바닥 그대로: 바닥을 칠하면 네모난 흙판으로 보인다 (메인 12-27)
+	float ring = 11.0 + 0.22 * depth;
+	float close = 0.0;
+	for (int i = 0; i < 8; i++) {
+		float t = float(i) * TAU / 8.0;
+		close += stroke(p + ring * vec2(cos(t), sin(t)));
+	}
+	for (int i = 0; i < 4; i++) {
+		float t = float(i) * TAU / 4.0 + 0.4;
+		close += stroke(p + 0.45 * ring * vec2(cos(t), sin(t)));
+	}
+	close /= 12.0;
+	over(o, mix(soil.rgb * 0.75, pit.rgb, clamp(0.3 + 1.2 * fine + depth / 60.0, 0.0, 1.0)), smoothstep(0.0, 0.5, close + 0.25 * fine * step(0.001, close)) * (0.6 + 0.15 * deep));
+	if (d >= 0.0) {  // 바깥으로 밀려 들린 흙조각: 군데군데만
+		float w = max(3.0 + 9.0 * clamp(p.y / half_px, 0.0, 1.0) + 30.0 * chip(p.x + p.y, 37.0, 307.0) + 8.0 * chip(p.x - p.y, 17.0, 91.0), 0.0) * min(0.45 + deep, 1.0) * smoothstep(0.52, 0.6, noise(p / 75.0 + 0.6));
 		float a = 1.0 - smoothstep(w - 1.5, w + 1.0, d);
 		over(o, mix(sand.rgb * 1.05, soil.rgb, clamp(smoothstep(0.0, max(w, 1.0), d) + 1.6 * fine, 0.0, 1.0)), a);
 		over(o, pit.rgb, a * 0.85 * smoothstep(w - 3.5, w - 1.0, d));
 	}
 
 	// 음각: 왼쪽 위 벽은 그늘, 오른쪽 아래 벽과 턱은 빛을 받는다
-	over(o, sand.rgb * 1.15, (0.75 - 0.45 * smoothstep(0.8, 0.84, max(abs(p.x), abs(p.y)) / half_px)) * clamp(carved(p - vec2(1.4, 2.4)) - c0, 0.0, 1.0));
+	over(o, sand.rgb * 1.25, (0.85 - 0.55 * smoothstep(0.8, 0.84, max(abs(p.x), abs(p.y)) / half_px)) * clamp(carved(p - vec2(1.4, 2.4)) - c0, 0.0, 1.0));
 	float up = carved(p - vec2(0.45, 0.85) * e);
 	if (c0 > 0.0) {
 		over(o, mix(pit.rgb * 0.7, soil.rgb * 0.55, smoothstep(0.4, 0.7, noise(p / vec2(60.0, 14.0)))), c0 * 0.94);
@@ -110,6 +128,12 @@ void fragment() {
 		over(o, gold, c0 * run * (1.0 - smoothstep(0.5, 1.0, k)) * (1.0 - 0.55 * (1.0 - up)));
 		float halo = 0.25 * (carved(p + vec2(8.0, 3.0)) + carved(p + vec2(-8.0, -3.0)) + carved(p + vec2(-3.0, 8.0)) + carved(p + vec2(3.0, -8.0)));
 		over(o, vec3(1.0, 0.66, 0.18), halo * (1.0 - c0) * smoothstep(0.0, 0.15, reach - r) * (0.1 + 0.4 * flash) * (1.0 - min(cool * 2.0, 1.0)));
+	}
+	if (socket.w > 0.0) {  // 박힌 몸의 구멍: 앞 테두리가 빛을 받아 발을 가린 턱으로 보인다
+		vec2 q = (p * vec2(1.0, flat_y) - socket.xy) / vec2(max(socket.z, 1.0), max(socket.z * 0.4, 1.0));
+		float hole = length(q) - socket.w * (1.0 + 0.7 * chip(atan(q.y, q.x) * 40.0, 31.4, 211.0));
+		over(o, sand.rgb, 0.85 * smoothstep(0.0, 0.05, hole) * (1.0 - smoothstep(0.1, 0.2, hole)) * smoothstep(0.1, 0.5, q.y) * socket.w);
+		over(o, pit.rgb * 0.6, 1.0 - smoothstep(0.0, 0.07, hole));
 	}
 	COLOR = o * (1.0 - smoothstep(0.35, 1.0, fade + n * 0.5 * step(0.001, fade)));
 }
