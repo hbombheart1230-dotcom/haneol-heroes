@@ -353,6 +353,6 @@ func _build(h0: float, h: float) -> void:
 		_pts.append(at - n)
 		_pts.append(at + n)
 		var x := uv.position.x + along * data.tex_end * uv.size.x
-		var q := width_no(w)
-		_uvs.append(Vector2(x, q + uv.position.y * 0.5))
-		_uvs.append(Vector2(x, q + uv.end.y * 0.5))
+		var wide_no := width_no(w)
+		_uvs.append(Vector2(x, wide_no + uv.position.y * 0.5))
+		_uvs.append(Vector2(x, wide_no + uv.end.y * 0.5))
