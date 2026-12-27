@@ -50,7 +50,10 @@ func test_real_troops_classify() -> void:
 	# 활을 든 명궁 넷은 화살을 쏜다 (33, 메인 12-28 — 전에는 둥근 탄에 총구 불이었다)
 	for id: String in ["yodong_archer", "fg_archer", "silla_archer", "gu_yan_wall_archer"]:
 		var bow := load("res://data/enemies/%s.tres" % id) as EnemyData
-		assert_bool(TroopHitFx.is_archer(bow.patterns[0])).override_failure_message(id).is_true()
+		var shots := bow.patterns.filter(func(d: EnemyAttackData) -> bool: return d.kind == EnemyAttackData.Kind.SHOOT)
+		assert_int(shots.size()).override_failure_message(id).is_greater(0)
+		for d: EnemyAttackData in shots:
+			assert_bool(TroopHitFx.is_archer(d)).override_failure_message(id).is_true()
 
 
 func test_contact_stays_inside_reach() -> void:
