@@ -68,8 +68,8 @@ func _physics_process(delta: float) -> void:
 		_track()
 	if not landed and _out == INF and _t >= land_at():
 		landed = true
+		_brush.mesh = rays()
 		if is_instance_valid(ctx.player) and not ctx.player.is_dead():
-			_brush.mesh = rays()
 			_land()
 	_paint()
 	queue_redraw()
