@@ -371,13 +371,13 @@ func test_flurry_card_adds_cuts_and_keeps_gaps_readable() -> void:
 	assert_int(_taken(e)).is_equal(dmg + small * s.extra_cuts)
 
 
-## 12-28: 첫 칼이 아무도 못 맞혀도(적이 300px 밖에만) 충전 보상은 처음 맞는 때에 알려진다 (announce_hits -1 = 끝 알림), 그려진 줄에 닿아 맞는다.
+## 12-28: 첫 칼이 아무도 못 맞혀도(적이 몸 앞 130px 밖에만) 충전 보상은 처음 맞는 때에 알려진다 (announce_hits -1 = 끝 알림), 그려진 줄에 닿아 맞는다.
 func test_announce_waits_for_the_first_hit_when_nobody_is_near() -> void:
 	var s := (HERO.kit.charge as BladeStormSkill).duplicate() as BladeStormSkill  # 그림을 켠 채: 줄 판정
 	var fx := FxLayer.new()
 	add_child(auto_free(fx))
 	ctx.fx = fx
-	var e := _enemy_at(Vector2(0, -300))
+	var e := _enemy_at(Vector2(0, -240))
 	var run := s.cast(ctx, 1.0)
 	assert_int(run.announce_hits).is_equal(-1)
 	_run(s.cut_total(1.0) + 0.3)

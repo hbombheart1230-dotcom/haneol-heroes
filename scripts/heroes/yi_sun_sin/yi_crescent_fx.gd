@@ -159,8 +159,8 @@ static func touches_rows(s: BladeStormSkill, center: Vector2, dir: Vector2, n: i
 			last = j
 	for j in range(maxi(last - l.keep_rows + 1, 0), last + 1):
 		var p := _row(s, l, center, dir, j, r)
-		var seg := Geometry2D.get_closest_point_to_segment(pos, p[0], p[1])
-		if seg.distance_to(pos) <= float(p[2]) * l.touch_k + body:
+		var off := pos - Geometry2D.get_closest_point_to_segment(pos, p[0], p[1])  # 줄은 앞(적 쪽)으로 불룩하다: 앞은 touch_k, 뒤는 touch_back
+		if off.length() <= float(p[2]) * (l.touch_k if off.dot(dir) > 0.0 else l.touch_back) + body:
 			return true
 	return false
 
