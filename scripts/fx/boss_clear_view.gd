@@ -69,6 +69,11 @@ static func band(n: Node, y_ratio: float) -> Vector2:
 	return Vector2(d.band_boss_y_ratio, d.band_boss_alpha)
 
 
+## 우두머리를 덮었는지 따질 지름: 머무는 그림(decal_stays)은 처음 크기로 (장이 늘어 커졌다고 먼저 걷히지 않게, 12-27).
+static func cover_size(d: SkillVfxData, size: float) -> float:
+	return minf(size, d.decal_size) if d.decal_stays else size
+
+
 ## 기술 그림 진하기 배율 (순수): 지름 size 그림이 pos에서 발 고리(feet)를 덮고 t초 지났으면 흐리게.
 static func decal_alpha(pos: Vector2, size: float, t: float, feet_list: PackedVector3Array, d: BossInkData, hole: float = 0.0) -> float:
 	if t <= d.foot_clear_time:

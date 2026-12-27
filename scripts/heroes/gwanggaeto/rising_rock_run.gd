@@ -1,7 +1,7 @@
 class_name RisingRockRun
 extends GroundHeaveRun
 ## 뇌진격 몰아치기 '솟는 바위' (32): 갈라진 금이 바깥에서 가장 센 적에게 모여들고, 그 밑에서 큰 바위 하나가 한 번 솟는다.
-## 피해는 그 적에게 한 번. 완성(AftershockRun)의 바깥으로 이어 솟는 땅 대신이다 (둘이 함께 나오지 않는다). 그림은 RisingRockFx.
+## 피해는 그 적에게 한 번. 완성(AftershockRun)의 땅이 이어 솟는 그림은 그대로 두고 (고른 것은 완성에 더해진다, 메인 12-27) 그 피해만 바위 하나로 모은다. 그림은 RisingRockFx.
 
 const FAR := 1e6  ## 앞이 닿았나는 안 본다 (HIT로 거른다)
 const HIT := 60.0  ## 바위가 솟는 자리에서 이 둘레(px, 몸 끝까지)만 맞는다: 모이는 사이 뛰어 나간 적은 빗나간다
@@ -22,7 +22,7 @@ func _init(p_skill: QuakeSkill, p_ctx: SkillContext, p_center: Vector2, p_dir: V
 	_setup(p_ctx, p_center, p_skill.aftershock_delay, p_skill.gather_time, roundi(p_skill.damage * p_skill.rock_ratio),
 		p_skill.stun_time, p_skill.boss_stun_mult, p_skill.heave_sfx)
 	if quake:
-		quake.stay(left)
+		quake.heave(left, p_skill.heave_time)
 
 
 ## 모여드는 동안은 아무도 안 맞고, 다 모인 순간 솟는 자리의 적 하나만 맞는다 (고른 적이 거기 있으면 그 적).
@@ -71,5 +71,7 @@ func _begin() -> void:
 
 
 func _calm() -> void:
+	if is_instance_valid(quake):
+		quake.calm()
 	if is_instance_valid(fx):
 		fx.calm()

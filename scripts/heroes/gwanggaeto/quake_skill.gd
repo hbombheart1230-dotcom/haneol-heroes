@@ -61,7 +61,7 @@ extends SkillDef
 @export var heave_time: float = 0.5
 @export var heave_sfx: StringName = &"rumble"
 @export_group("몰아치기 · 솟는 바위 (32)")
-## 0보다 크면 완성의 바깥으로 이어 솟는 땅 대신, 금이 가장 센 적에게 모여들어 그 밑에서 바위가 한 번 솟는다 (RisingRockRun).
+## 0보다 크면 완성의 땅은 그림만 이어 솟고, 금이 가장 센 적에게 모여들어 그 밑에서 바위가 한 번 솟는다 (RisingRockRun).
 ## 피해는 그 적에게만 damage × 이 비율.
 @export var rock_ratio: float = 0.0
 @export var gather_time: float = 0.34
