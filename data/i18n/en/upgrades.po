@@ -1814,7 +1814,7 @@ msgid "물결 탄 칼바람"
 msgstr "Riding Gale"
 
 #: data/upgrades/yi_sun_sin_major.tres
-msgid "파도 끝에서 또 벤다"
+msgid "파도 뒤에 또 벤다"
 msgstr "A gale rides the wave"
 
 #: data/upgrades/yi_sun_sin_major.tres
@@ -1838,8 +1838,8 @@ msgid "휘감은 용이 앞 가득 물마루로\n부서져 적을 밀어낸다"
 msgstr "The coiled dragon breaks into a wide wave\nthat pushes foes back"
 
 #: data/upgrades/yi_sun_sin_major.tres
-msgid "파도격이 밀려간 끝에서 칼바람이 한 번 더 나간다"
-msgstr "Where Tide Strike ends, Blade Gale strikes once more"
+msgid "파도격을 쓰면 칼바람이 한 번 더 나간다"
+msgstr "Using Tide Strike sends Blade Gale out once more"
 
 #: data/upgrades/yi_sun_sin_major.tres
 msgid "반격이 들어가면 그 자리에서 해룡참이 솟아 둘레를 휘감는다"

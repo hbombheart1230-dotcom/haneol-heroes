@@ -18,6 +18,8 @@ extends Resource
 ## 점 하나가 남는 시간(초) — 띠 길이. 점 사이 최소 거리(px).
 @export var life: float = 0.22
 @export var min_step: float = 6.0
+## 칼끝이 초당 이만큼(px/s) 넘게 튀면 (타와 타 사이 자세가 바뀔 때) 옛 띠를 잇지 않고 새로 시작한다 (가는 철사처럼 꺾인 선, 12-28). 틀 수가 아니라 속도라 30·60틀이 같게 끊는다. 0 = 안 끊음.
+@export var max_speed: float = 8400.0
 ## 띠 폭 = 칼끝에서 손 쪽으로 칼 길이의 이 몫 (새 점일수록 넓고, 오래된 점은 칼끝 한 줄로 좁아진다).
 @export var blade_share: float = 0.35
 ## 기본 색 (순신 쪽빛 '나': swing_color 계열 짙은 쪽빛), 빨강·금빛 없음.

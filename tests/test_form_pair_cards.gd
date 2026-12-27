@@ -20,7 +20,7 @@ func _pair(a: StringName, b: StringName) -> UpgradeDef:
 	var u := UpgradeDef.new()
 	u.id = &"pair"
 	u.title = "물결 탄 칼바람"
-	u.line = "파도 끝에서 또 벤다"
+	u.line = "파도 뒤에 또 벤다"
 	u.pair = [a, b] as Array[StringName]
 	u.max_stacks = 1
 	return u
