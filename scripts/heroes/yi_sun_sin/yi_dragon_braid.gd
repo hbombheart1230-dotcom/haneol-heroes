@@ -36,6 +36,7 @@ static func play(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: Vect
 		fx.free()
 		return null
 	fx.body_in = 0.001  # 몸은 길이가 자라며 그어진다 (띠 그림 칠함은 다 보임)
+	fx.paint_palette()
 	fx.lift(b.over_z, 0.0, 0.0)  # 마리마다의 때는 over가 정한다
 	if fx.all_at_once:
 		TickDelay.after(ctx.player, b.bite_all, func() -> void: Feedback.shake(b.shake_all))
@@ -137,6 +138,18 @@ func _col() -> Color:
 	return data.tint
 
 
+## 마리마다 색표를 셰이더에 (가닥 1~3; 첫째는 그림 그대로). 재질을 못 얻으면 (붓 그림 끔) 색은 그대로.
+func paint_palette() -> void:
+	var m := material as ShaderMaterial
+	if m == null:
+		return
+	m.set_shader_parameter("strands", 1.0)
+	for k in 3:
+		m.set_shader_parameter("pal_d%d" % (k + 1), braid.pal_dark[k])
+		m.set_shader_parameter("pal_l%d" % (k + 1), braid.pal_light[k])
+		m.set_shader_parameter("pal_c%d" % (k + 1), braid.pal_cut[k])
+
+
 ## i째 용이 무는 모습이 그려지는 시각 (그림만 — 때리는 시각 bite_at은 그대로). 한꺼번에 물 때는 같다.
 func show_at(i: int) -> float:
 	if all_at_once or braid.bite_show.is_empty():
@@ -170,11 +183,12 @@ func last_bite() -> float:
 
 ## 한 마리의 몸 굵기(px).
 func body_px() -> float:
-	return data.body_width * size_k * wide_k * YiBraidData.of(braid.thin, n)
+	return maxf(data.body_width * size_k * wide_k * YiBraidData.of(braid.thin, n), braid.body_floor)
 
 
 func head_px() -> Vector2:
-	return data.head_size * size_k * YiBraidData.of(braid.head_k, n) * wide_k / braid.body_k[0]
+	var s := data.head_size * size_k * YiBraidData.of(braid.head_k, n) * wide_k / braid.body_k[0]
+	return s * maxf(data.head_min_w / maxf(s.x, 1.0), 1.0)  # 이목구비가 읽히는 크기 아래로는 줄지 않는다
 
 
 ## 가운데 줄에서 흔들리는 폭(px).
@@ -304,8 +318,8 @@ func _draw() -> void:
 			var u := skin_u((1.0 - v) * long, w, long / BODY_SEGS)
 			pts.append(at - nn)
 			pts.append(at + nn)
-			uvs.append(Vector2(u, 0.0))
-			uvs.append(Vector2(u, 1.0))
+			uvs.append(Vector2(u, float(i) + 0.01))  # y의 정수 몫 = 가닥 번호 (셰이더 strands)
+			uvs.append(Vector2(u, float(i) + 0.99))
 			var front := lerpf(cos(wind(i, p)), cos(weave(i, v)), m) * 0.5 + 0.5
 			var c := col * lerpf(lerpf(braid.shade, 1.0, front), 1.0, smoothstep(0.5, 0.95, q))
 			c.a = col.a
@@ -356,10 +370,18 @@ func _head(on: Node2D, i: int, col: Color) -> void:
 		at = at.lerp(line_at(lunge_u(q)), m)
 		turn = lerp_angle(turn, line_way(lunge_u(q)).angle(), m)
 		s = s.lerp(data.head_size * braid.bite_head, smoothstep(0.2, 1.0, q)) if i == 0 else s * lerpf(1.0, 0.6, m)
+	var xf := Transform2D(turn - data.head_angle * side, Vector2(braid.head_x[i % 4], side * braid.head_y[i % 4]), 0.0, at)
 	on.draw_set_transform(at, turn - data.head_angle * side, Vector2(braid.head_x[i % 4], side * braid.head_y[i % 4]))
 	if data.head_rim.a > 0.0:
 		var o := s * data.head_rim_size
 		on.draw_texture_rect(data.head_tex, Rect2(Vector2(-s.x * data.head_neck - (o.x - s.x) * 0.5, -o.y * 0.5), o), false,
 			Color(data.head_rim, data.head_rim.a * col.a))
-	on.draw_texture_rect(data.head_tex, Rect2(Vector2(-s.x * data.head_neck, -s.y * 0.5), s), false, col)
+	if i == 0 or material == null:
+		on.draw_texture_rect(data.head_tex, Rect2(Vector2(-s.x * data.head_neck, -s.y * 0.5), s), false, col)
+	else:  # 둘째부터는 색표 가닥 번호를 UV에 실어 같은 그림에 다른 색 (셰이더 strands)
+		var r := Rect2(Vector2(-s.x * data.head_neck, -s.y * 0.5), s)
+		var pts := PackedVector2Array([xf * r.position, xf * Vector2(r.end.x, r.position.y), xf * r.end, xf * Vector2(r.position.x, r.end.y)])
+		var uvs := PackedVector2Array([Vector2(0, i + 0.01), Vector2(1, i + 0.01), Vector2(1, i + 0.99), Vector2(0, i + 0.99)])
+		RenderingServer.canvas_item_add_triangle_array(on.get_canvas_item(), PackedInt32Array([0, 1, 2, 0, 2, 3]), pts, PackedColorArray([col, col, col, col]), uvs, PackedInt32Array(),
+			PackedFloat32Array(), data.head_tex.get_rid())
 	on.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

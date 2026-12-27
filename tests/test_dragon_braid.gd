@@ -86,12 +86,12 @@ func test_heads_gather_in_front_and_stand_apart() -> void:
 					assert_float(_tip(fx, i).distance_to(_tip(fx, k))).override_failure_message("%d마리 넓게 %d 머리 %d·%d" % [beats, wide, k, i]).is_greater(fx.head_px().y * 0.7)
 
 
-## 꼬인 몸 전체의 폭은 235px 안 (12-27: 마리 수가 늘수록 분명히 넓게), 바깥 끝은 닿는 끝, 무는 끝까지 앞뒤를 바꿔 가며 감긴다.
+## 꼬인 몸 전체의 폭은 175px 안, 바깥 끝은 닿는 끝, 무는 끝까지 앞뒤를 바꿔 가며 감긴다.
 func test_braid_band_and_over_under() -> void:
 	for beats in [2, 3, 4]:
 		for wide in 5:
 			var f := _fx(beats, 188.0, 150.0, wide)
-			assert_float(f.swing() * 2.0 + f.body_px()).is_less_equal(235.1)
+			assert_float(f.swing() * 2.0 + f.body_px()).is_less_equal(175.1)
 	for beats in [2, 3, 4]:
 		var fx := _fx(beats)
 		var hi := -INF
@@ -237,11 +237,11 @@ func test_burst_goes_out_with_heads_on() -> void:
 			assert_float(fx.burst_at(i, k / 18.0)).is_between(50.0 * fx.braid.burst_near - 0.01, 50.01)
 
 
-## 넓게 = 두께: 61 → 96px, 큰 용의 바깥 끝은 장마다 닿는 끝에 맞고, 비늘은 굵기에 맞춰 되풀이된다.
+## 넓게 = 두께: 46 → 84px (12-27), 큰 용의 바깥 끝은 장마다 닿는 끝에 맞고, 비늘은 굵기에 맞춰 되풀이된다.
 func test_wide_is_thickness() -> void:
 	var d := YiFinisherFrame.get_default().clean_dragon
 	for i in 5:
-		assert_float(d.body_width * d.size_by_stage[i]).is_equal_approx([61.0, 69.0, 78.0, 87.0, 96.0][i], 1.0)
+		assert_float(d.body_width * d.size_by_stage[i]).is_equal_approx([46.0, 54.0, 63.0, 73.0, 84.0][i], 1.0)
 	var fx := InkDragonFx.new()
 	fx.data = d
 	fx.size_k = d.size_by_stage[4]

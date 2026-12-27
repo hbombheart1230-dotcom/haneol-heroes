@@ -8,14 +8,22 @@ static var _d: YiBraidData
 @export var most: int = 4  ## 용은 이만큼까지. 그 위의 장은 끝에서 한꺼번에 무는 것으로
 @export_group("꼬임")
 ## 넓게 장 수(0~4)마다 한 마리의 굵기 (같은 장 수의 큰 용 = 1). 꼬인 용은 모두 같은 굵기.
-@export var body_k: PackedFloat32Array = PackedFloat32Array([0.8, 0.8, 0.8, 0.75, 0.7])
+@export var body_k: PackedFloat32Array = PackedFloat32Array([1.0, 1.0, 1.0, 1.0, 1.0])  ## 12-27: 굵기는 용 자료의 size_by_stage (46~84px)가 정하고, 꼬임은 thin으로만
 ## 마리 수(2부터)마다 머리 크기 (큰 용의 머리 × body_k ÷ 0.8에 곱함).
-@export var head_k: PackedFloat32Array = PackedFloat32Array([0.95, 0.92, 0.9])
+@export var head_k: PackedFloat32Array = PackedFloat32Array([1.0, 1.0, 1.0])
 ## 가운데 줄에서 좌우로 흔들리는 폭(px, 마리 수마다). 꼬인 몸 전체의 폭 = 이것 × 2 + 몸 굵기, band_max까지.
 @export var swing_px: PackedFloat32Array = PackedFloat32Array([48.0, 56.0, 62.0])  ## 12-27: 둘·셋·넷이 한 줄기로 보이던 것 → 마리 수가 늘수록 전체 폭이 분명히 넓게
 ## 마리 수마다 꼬인 몸의 굵기 몫 (사용자 12-26 "더 꼬이게": 많을수록 가늘게, 가닥이 한 덩어리로 뭉치지 않게). 머리 크기는 그대로.
-@export var thin: PackedFloat32Array = PackedFloat32Array([0.9, 0.9, 0.86])
-@export var band_max: float = 235.0
+@export var thin: PackedFloat32Array = PackedFloat32Array([0.9, 0.85, 0.8])
+@export var band_max: float = 175.0
+@export_group("마리마다 색")
+## 둘째·셋째·넷째 용의 어두운 쪽 / 밝은 쪽 색 (첫째는 그림 그대로: 남색 몸 + 흰 물마루). 같은 그림에 색표만 바꿈 (사용자 12-27, 해룡참 덧용만 예외).
+@export var pal_dark: PackedColorArray = PackedColorArray([Color(0.14, 0.25, 0.62), Color(0.1, 0.4, 0.86), Color(0.05, 0.08, 0.27)])
+@export var pal_light: PackedColorArray = PackedColorArray([Color(0.95, 0.98, 1.0), Color(0.96, 0.99, 1.0), Color(0.72, 0.87, 1.0)])
+## 그림 밝기가 이 둘 사이에서 어두운 색 → 밝은 색 (둘째는 몸 대부분이 흰색이라 낮게)
+@export var pal_cut: PackedVector2Array = PackedVector2Array([Vector2(0.15, 0.42), Vector2(0.34, 0.66), Vector2(0.34, 0.66)])
+@export var body_floor: float = 40.0  ## 꼬인 한 마리의 굵기 바닥(px): 실처럼 보이지 않게
+@export_group("꼬임 나머지")
 @export var turns: PackedFloat32Array = PackedFloat32Array([2.1, 2.4, 2.3])  ## 마리 수마다 부채 끝에서 끝까지 감기는 바퀴 수 (두 가닥은 바퀴마다 두 번 교차). 가닥이 맞닿는 폭에서는 많이 감아야 결이 비스듬히 보인다
 @export var shade: float = 0.68  ## 뒤로 지나가는 가닥의 밝기 (앞 가닥이 앞에 있음이 보이게, 색은 그대로 짙게만)
 @export var tight: float = 0.35  ## 나아가는 동안 머리 자리의 흔들림 몫 (머리들이 한데 모여 간다)
