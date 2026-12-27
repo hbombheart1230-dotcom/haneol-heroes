@@ -21,6 +21,10 @@ extends SetPieceSceneData
 
 @export_group("흙먼지 (만주 흙 붓 획)")
 @export var dust_tex: Texture2D  ## 흙먼지 덩이 (earth_dust)
+@export var dust_tint: Color = Color(0.93, 0.85, 0.7, 1.0)
+@export var dust_per_horse: int = 5  ## 말마다 한꺼번에 떠 있는 먼지 덩이 수
+@export var dust_life: float = 0.5
+@export var dust_size: float = 170.0
 @export var trail_tex: Texture2D  ## 뒤로 남는 마른 먼지 덩이 (brush_dot 같은 부드러운 번짐)
 @export var trail_tint: Color = Color(0.96, 0.91, 0.8, 0.85)  ## 바닥보다 밝은 흙빛 흰색
 @export var trail_puffs: int = 7  ## 바깥 말 하나 뒤에 한꺼번에 떠 있는 덩이 수
