@@ -168,7 +168,17 @@ func test_every_standing_distance_is_hit() -> void:
 	for x: EnemyAttackData in (load("res://data/enemies/draw/jungnim_pool.tres")).skills:  # 죽림공 낫은 덮친 뒤 이어지는 기술
 		if x.follow_up and x.follow_up.band_tilt_deg != 0.0:
 			list.append(x.follow_up)
-	assert_int(list.size()).is_greater_equal(2)
+	var mantis := load("res://data/enemies/chochungdo2_mantis.tres") as EnemyData
+	var pools: Array = [mantis.patterns]
+	for ph: BossPhaseData in mantis.phases:
+		pools.append(ph.patterns)
+	for pool: Array in pools:  # 낫 2연 (두 타 모두)
+		for x: EnemyAttackData in pool:
+			while x:
+				if x.band_tilt_deg != 0.0 and not x.leap and not list.has(x):
+					list.append(x)
+				x = x.follow_up
+	assert_int(list.size()).is_greater_equal(4)
 	for d: EnemyAttackData in list:
 		var a := EnemyAttack.new(d, 0.0)
 		a.aim_origin = Vector2.ZERO
