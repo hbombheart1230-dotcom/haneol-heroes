@@ -80,7 +80,7 @@ class EchoRun extends SkillRun:
 		if finished:
 			return true
 		if _ctx.player == null or not is_instance_valid(_ctx.player) or _ctx.player.is_dead():
-			finished = true  # 기다리는 중이든 휘감는 중이든 영웅이 쓰러지면 멈춘다
+			cancel()  # 기다리는 중이든 휘감는 중이든 영웅이 쓰러지면 멈춘다 (진행도 같이, 끝 알림 없이)
 			return true
 		if CastLife.over(_ctx, _gen):  # 구역을 넘기면 옛 자리에서 다시 나오지 않는다
 			cancel()

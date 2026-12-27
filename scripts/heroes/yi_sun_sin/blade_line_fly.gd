@@ -39,8 +39,9 @@ static func fire(s: BladeStormSkill, ctx: SkillContext, center: Vector2, dir: Ve
 static func _fly(s: BladeStormSkill, ctx: SkillContext, d: BladeCutData, center: Vector2, dir: Vector2, size: float, flight: float) -> void:
 	if ctx.fx == null or d == null:
 		return
-	var r := s.radius * size
-	var fx := YiCrescentFx.cone(ctx, ctx.fx, d, center + dir * (FROM - r), dir, r, YiCrescentFx.last_deg(s), 1.0, s.look.crescent)
+	var deg := arc_deg(s)
+	var r := visible_width(s) / (2.0 * sin(deg_to_rad(deg) * 0.5)) * size / FINAL_K  # 막타(FINAL_K)의 현 = 맞는 줄 폭, 앞 셋은 그 비율로
+	var fx := YiCrescentFx.cone(ctx, ctx.fx, d, center + dir * (FROM - r), dir, r, deg, 1.0, s.look.crescent)
 	if fx == null:
 		return
 	var tw := fx.create_tween()
@@ -92,6 +93,12 @@ static func _data(src: BladeCutData, flight: float) -> BladeCutData:
 
 static func _later(ctx: SkillContext, delay: float, fn: Callable) -> void:
 	YiSwingStroke.later(ctx, delay, fn)
+
+
+## 날아가는 초승달의 휜 각 (도): 완성의 막타와 같은 각. 줄로 좁힌 부채각(cone_k)이 아니라 좁히기 전 부채에서 구한다 — 각을 따라 크기가 줄어 작은 조각이 되던 것 (메인 12-27).
+static func arc_deg(s: BladeStormSkill) -> float:
+	var l := s.look.crescent
+	return minf(s.cone_deg / maxf(s.cone_k, 0.01) * l.last_arc_k, l.last_max_deg)
 
 
 ## 막타 초승달의 보이는 폭 (px, 날아가는 방향에 수직인 현) — 맞는 폭은 이것의 WIDTH_K배.
