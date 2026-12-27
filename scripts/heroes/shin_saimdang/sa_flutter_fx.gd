@@ -150,9 +150,11 @@ func _jaw(b: SaBrushBatch, age: float, big: float) -> void:
 		return
 	var k := clampf((age + SNAP) / SNAP, 0.0, 1.0)
 	var old := clampf(age / JAW, 0.0, 1.0)
-	var left := _moved >= 0.0 and _t - age < _moved  # 옮겨 앉기 전에 다문 획은 물었던 그 적의 자리에 남는다
+	var left := _moved >= 0.0 and _t - age - SNAP < _moved  # 옮겨 앉기 전에 다문 획은 물었던 그 적의 자리에 남는다
 	var r := (_was if left else _ring) * big
 	var spot := _from - global_position if left else Vector2.ZERO
+	if not left and _moved >= 0.0 and is_instance_valid(foe):  # 옮겨 앉는 동안 새로 다무는 획은 새 적의 자리에
+		spot = foe.global_position - global_position
 	for side: float in [-1.0, 1.0]:
 		var out := spot + Vector2(side * r.x * 0.45 * (1.0 - k * k), 0.0)
 		var hook := SaBrushBatch.arc(Vector2(side * r.x * 1.05, -r.y * 2.1) + out, Vector2(-side * r.x * 0.32, r.y * 0.75) + out, side * 0.34, 14)
