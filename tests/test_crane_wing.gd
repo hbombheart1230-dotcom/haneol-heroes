@@ -50,16 +50,28 @@ func _enemy(at: Vector2, boss: bool = false, elite: bool = false, hp: int = 5000
 func test_ships_row_in_open_wide_v_then_close() -> void:
 	var d := EVENT.show.scene as CraneWingData
 	var warn := EVENT.warn_time
+	var n := d.slots.size()
 	var last := Vector2(0, INF)
-	for slot in d.slots.size():
-		var l := CraneWingPlan.ship_at(d, slot, -1.0, -0.4, warn, VIEW)
-		var r := CraneWingPlan.ship_at(d, slot, 1.0, -0.4, warn, VIEW)
-		assert_float(l.x).is_equal_approx(-r.x, 0.01)
+	for slot in n:
+		var l := CraneWingPlan.ship_at(d, n - 1 - slot, -0.4, warn, VIEW)
+		var r := CraneWingPlan.ship_at(d, n + slot, -0.4, warn, VIEW)
+		assert_float(absf(l.x + r.x)).override_failure_message("배 %d: 두 날개가 마주 봄" % slot).is_less(VIEW.x * 0.05)
 		assert_float(r.x).override_failure_message("배 %d: 밖으로 벌어짐" % slot).is_greater(last.x)
 		assert_float(r.y).override_failure_message("배 %d: 앞섬" % slot).is_less(last.y)
 		last = r
-		assert_float(CraneWingPlan.ship_at(d, slot, 1.0, -warn, warn, VIEW).y).override_failure_message("화면 아래에서").is_greater(VIEW.y * 0.5)
-	assert_float(CraneWingPlan.ship_at(d, d.slots.size() - 1, 1.0, 0.0, warn, VIEW).x).is_less(last.x - VIEW.x * 0.08)
+		assert_float(CraneWingPlan.ship_at(d, n + slot, -warn, warn, VIEW).y).override_failure_message("화면 아래에서").is_greater(VIEW.y * 0.5)
+	assert_float(CraneWingPlan.ship_at(d, n * 2 - 1, 0.0, warn, VIEW).x).is_less(last.x - VIEW.x * 0.08)
+	# 가운데 두 배의 뱃머리는 끝까지 서로 닿지 않는다
+	for u: float in [-0.6, -0.4, 0.0, 0.5]:
+		var gap := CraneWingPlan.ship_at(d, n, u, warn, VIEW).x - CraneWingPlan.ship_at(d, n - 1, u, warn, VIEW).x
+		assert_float(gap).override_failure_message("뱃머리 u %.1f" % u).is_greater((d.ship_scale[n] + d.ship_scale[n - 1]) * 0.5 * d.ship_width * VIEW.x)
+	# 배마다 다르고, 저마다 제 포를 쏘기 전에 제자리에 선다
+	for i in n * 2:
+		var l := CraneWingPlan.leg(d, i)
+		var x := EVENT.sweep.side_part * (i + 0.5) / n if i < n else 1.0 - EVENT.sweep.side_part * (n * 2 - i - 0.5) / n
+		assert_float(l.x + l.y - warn).override_failure_message("배 %d: 늦음" % i).is_less_equal(EVENT.sweep.land_u(Vector2(x, 0.5) * VIEW, VIEW) - d.flight + 0.12)
+		for k in i:
+			assert_bool(d.ship_scale[i] == d.ship_scale[k] and l.y == CraneWingPlan.leg(d, k).y).is_false()
 	assert_float(d.smoke_life).is_less_equal(0.5)
 	assert_float(d.hold).is_less_equal(2.0 / 60.0)
 	assert_int(CraneWingPlan.pillar_cell(d, -0.01)).is_equal(-1)

@@ -91,7 +91,11 @@ func _still(u: float) -> bool:
 	if _built == INF or _built > u:
 		return false
 	var warn: float = show.ev.data.warn_time
-	return (_built >= d.sail_time - warn and u <= d.close.x) or _built >= d.close.y
+	var done := 0.0
+	for side: float in [-1.0, 1.0]:
+		var l := CraneWingPlan.leg(d, CraneWingPlan.tip(d, side))
+		done = maxf(done, l.x + l.y)
+	return (_built >= done - warn and u <= d.close.x) or _built >= d.close.y
 
 
 ## 날개마다 줄을 따라가는 붓 띠 하나: 그림의 꼬리 = 화면 아래, 흰 물마루 머리 = 끝 배, 물마루는 늘 화면 가운데 쪽.
@@ -99,11 +103,11 @@ func _build(u: float, size: Vector2) -> void:
 	_pts.clear()
 	_uvs.clear()
 	_idx.clear()
-	var head := CraneWingPlan.water_head(d, u, show.ev.data.warn_time)
-	if head < 0.02:
-		return
 	var a := CraneWingPlan.arm(d, u)
 	for side: float in [-1.0, 1.0]:
+		var head := CraneWingPlan.water_head(d, side, u, show.ev.data.warn_time)
+		if head < 0.02:
+			continue
 		var way := PackedVector2Array()
 		for k in SEGS + 1:
 			var p := CraneWingPlan.arm_at(a, head * k / SEGS) * size

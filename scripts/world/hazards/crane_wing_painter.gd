@@ -1,10 +1,14 @@
 extends "res://scripts/world/hazards/ally_ship_painter.gd"
 ## 학익진 판옥선과 포 (33, AllyShowData.wing): 배들이 아래에서 노 저어 들어와 넓은 V로 선다.
 ## 포는 왼 날개 끝 배부터 오른 날개 끝 배까지 한 척씩 (양옆 졸병), 마지막에 모든 배가 한꺼번에 (가운데). 닿는 때는 판정(SetPieceSweep)과 같다.
-## 배와 흰 포연은 몸 층(적·영웅 아래), 포구 불·포탄은 위 층.
+## 흰 포연과 배는 몸 층(적·영웅 아래), 포구 불·포탄은 위 층.
 
 ## 포연 크기·비킴을 배마다 다르게 (고른 줄무늬로 보이지 않게).
 const UNEVEN: Array[float] = [1.0, 0.85, 1.18, 0.78, 1.1, 0.72, 1.2, 0.9]
+## 배 그물의 가로 칸 수, 세로 줄 (배 높이 몫), 돛이 갑판에 닿는 높이.
+const COLS := 10
+const ROWS: Array[float] = [0.0, 0.2, 0.4, 0.56, 0.69, 0.8, 0.9, 1.0]
+const SAIL_FOOT := 0.56
 
 var d: CraneWingData
 var _wing: CraneWing
@@ -13,6 +17,9 @@ var _warn: float = 1.5
 var _land := PackedFloat32Array()  ## 포탄이 닿는 때 (앞 절반 = 차례 포, 뒤 절반 = 일제 포)
 var _to := PackedVector2Array()
 var _rng := RandomNumberGenerator.new()
+var _pts := PackedVector2Array()
+var _uvs := PackedVector2Array()
+var _idx := PackedInt32Array()
 
 
 func _init(owner_show: AllyShow) -> void:
@@ -61,50 +68,81 @@ func _aim(foes: PackedVector2Array, x: float, half: float) -> Vector2:
 
 
 func _ship(n: int, u: float) -> Vector2:
-	var w := CraneWingPlan.ship_of(d, n)
-	return _view.get_center() + CraneWingPlan.ship_at(d, w.x, w.y, u, _warn, _view.size)
+	return _view.get_center() + CraneWingPlan.ship_at(d, n, u, _warn, _view.size)
 
 
-func _size() -> Vector2:
+func _size(i: int) -> Vector2:
 	var r := show.data.body_region.size
-	return Vector2(1.0, r.y / r.x) * d.ship_width * _view.size.x
+	return Vector2(1.0, r.y / r.x) * d.ship_width * d.ship_scale[i] * _view.size.x
 
 
 ## 배 i의 포구 자리 (쏜 때의 배 자리에 남는다).
 func _gun(i: int, launch: float) -> Vector2:
 	var side := float(CraneWingPlan.ship_of(d, i).y)
-	return _ship(i, launch) + Vector2(-side * _size().x * 0.2, _size().y * 0.12)
+	var size := _size(i)
+	return _ship(i, launch) + Vector2(-side * size.x * 0.2, size.y * 0.12)
 
 
 func paint(part: int) -> void:
 	if part != AllyShow.Part.FIRE:
 		_view = show.view_now()
 		_ships()
-		_smokes()
 	if part != AllyShow.Part.HULL:
 		_guns()
 
 
+## 물에 비친 어둠 → 포연 → 배 (포연이 배를 가리지 않아 날개 꼴이 또렷하다). 배 여덟 척은 그리기 한 번 (_mesh).
 func _ships() -> void:
 	var a := show.data
 	var u := show.u
 	var n := d.slots.size() * 2
-	var size := _size()
 	var alpha := 1.0 - smoothstep(lerpf(d.ship_leave.x, d.ship_leave.y, 0.35), d.ship_leave.y, u)
-	if alpha <= 0.0:
-		return
-	for k in n:  # 끝 배(위)부터: 아래 배가 앞에 온다
+	_pts.clear()
+	_uvs.clear()
+	_idx.clear()
+	for k in n if alpha > 0.0 else 0:  # 끝 배(위)부터: 아래 배가 앞에 온다
 		var i := (k / 2) if k % 2 == 0 else n - 1 - k / 2
 		var side := float(CraneWingPlan.ship_of(d, i).y)
+		var size := _size(i)
 		var kick := 0.0
 		for l: float in [_land[i] - d.flight, _land[i + n] - d.flight]:
 			if u >= l:
 				kick = maxf(kick, 1.0 - (u - l) / maxf(d.recoil.y, 0.01))
-		var wave := (u + i * 0.37) * TAU * a.bob.y
+		var wave := (u * (1.3 - 0.3 * d.ship_scale[i]) + i * 0.37) * TAU * a.bob.y  # 큰 배는 느리게 출렁인다
 		var at := _ship(i, u) + Vector2(side * d.recoil.x * kick, sin(wave) * a.bob.x)
-		var ang := side * deg_to_rad(d.tilt_deg + a.recoil_tilt * kick) + cos(wave) * deg_to_rad(a.rock_tilt)
+		var ang := side * deg_to_rad(d.tilt_deg + d.ship_lean[i] + a.recoil_tilt * kick) + cos(wave) * deg_to_rad(a.rock_tilt)
 		show._stamp(a.body_region, at + Vector2(0, size.y * 0.5), PI, size * Vector2(0.95, 0.42), Color(d.mirror, d.mirror.a * alpha), side < 0.0)
-		_rowing(at, ang, size, Color(a.body_color, a.body_color.a * alpha), side > 0.0, i)
+		_mesh(Transform2D(ang, Vector2(-1.0 if side > 0.0 else 1.0, 1.0), 0.0, at), size, i)
+	_smokes()
+	if _idx.is_empty():
+		return
+	var cols := PackedColorArray()
+	cols.resize(_pts.size())
+	cols.fill(Color(a.body_color, a.body_color.a * alpha))
+	RenderingServer.canvas_item_add_triangle_array(show._cv.get_canvas_item(), _idx, _pts, cols, _uvs, PackedInt32Array(), PackedFloat32Array(), a.atlas.get_rid())
+	show.stamps += n
+
+
+## 배 한 척의 그물: 돛은 위로 갈수록 바람에 쏠리고(배마다 다른 때), 노는 아래 띠에서 앞뒤로 젓는다. 갑판은 그대로.
+func _mesh(xf: Transform2D, size: Vector2, i: int) -> void:
+	var a := show.data
+	var look := a.look
+	var sheet := Vector2(a.atlas.get_size())
+	var row := (show.u * (1.25 - 0.25 * d.ship_scale[i]) + i * 0.37) * TAU * look.band_hz
+	var wind := (show.u + i * 0.61) * TAU * d.sail_sway.y
+	var oar := look.band_shear * size.y * (look.band.y - look.band.x)
+	for r in ROWS.size():
+		var y := ROWS[r]
+		for c in COLS + 1:
+			var x := float(c) / COLS
+			var dx := size.y * d.sail_sway.x * maxf(1.0 - y / SAIL_FOOT, 0.0) * (sin(wind + x * 4.0) + 0.6 * sin(i * 2.1))
+			if y > look.band.x:
+				dx += oar * (y - look.band.x) / (look.band.y - look.band.x) * sin(row) * (1.0 - smoothstep(0.5, 0.62, x))
+			_pts.append(xf * Vector2((x - 0.5) * size.x + dx, (y - 0.5) * size.y))
+			_uvs.append((a.body_region.position + Vector2(x, y) * a.body_region.size) / sheet)
+			if r > 0 and c > 0:
+				var o := _pts.size() - 1
+				_idx.append_array([o, o - 1, o - COLS - 1, o - 1, o - COLS - 2, o - COLS - 1])
 
 
 ## 흰 포연: 쏜 배 옆구리에서 과녁 쪽으로 두 덩이가 부풀며 밀려 나가고 smoke_life 안에 걷힌다.
