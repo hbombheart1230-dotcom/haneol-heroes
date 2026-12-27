@@ -93,7 +93,7 @@ script = ExtResource("3_mod")
 target = &"charge"
 property = &"finish_ratio"
 op = 0
-value = 0.35
+value = 0.5
 
 [sub_resource type="Resource" id="Up_major_twin"]
 script = ExtResource("2_up")
