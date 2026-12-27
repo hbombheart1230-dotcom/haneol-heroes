@@ -219,13 +219,13 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, k: int, n: int, gap:
 	for en in StrongestFoe.in_sight(ctx.enemies_in_radius(center, radius)):
 		if not in_cone(center, dir, en.global_position):
 			continue
+		_hold(en, k, gap, n)  # 줄이 아직 닿지 않은 먼 적도 전처럼 묶는다 (걸어 나가 부채 밖으로 빠지지 않게)
 		var share := dmg
 		if look and look.crescent and not is_line() and n > 2:  # 12-27: 그려진 줄까지의 적만 (쌓인 데 전부, 먼 적은 뒤쪽 줄부터)
 			var total := gap * (n - 1)
 			var dist := (en.global_position - center).length()
 			if dist > YiCrescentFx.row_reach(self, cut_times(n, total)[k], n, total):
 				continue  # 아직 줄이 닿지 않은 먼 적: 못 맞은 만큼은 끝의 큰 파도가 지나가며 이어 맞는다 (_final)
-		_hold(en, k, gap, n)
 		if ctx.hit(en, _vs(en, share), k == 0, HitReaction.Power.LIGHT):
 			_row_seen[en.get_instance_id()] = int(_row_seen.get(en.get_instance_id(), 0)) + 1  # 잔 칼은 가벼운 반응 (넘어짐·먼지 없이 묶인 채 다다닥)
 			BladeStormFx.tick(ctx, en, k, hits)
