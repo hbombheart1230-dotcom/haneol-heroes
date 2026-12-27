@@ -489,9 +489,9 @@ chosen_mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_tide_c0")])
 [sub_resource type="Resource" id="Up_pair_wave"]
 script = ExtResource("2_up")
 id = &"pair_wave"
-line = "파도 끝에서 또 벤다"
+line = "파도 뒤에 또 벤다"
 title = "물결 탄 칼바람"
-description = "파도격이 밀려간 끝에서 칼바람이 한 번 더 나간다"
+description = "파도격을 쓰면 칼바람이 한 번 더 나간다"
 pair = Array[StringName]([&"dash", &"charge"])
 icon = ExtResource("icon_major_burst")
 color = Color(0.9, 0.75, 0.3, 1)
