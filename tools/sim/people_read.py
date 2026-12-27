@@ -12,6 +12,7 @@ import run_score
 
 T = [0, 12.71, 4.30, 3.18, 2.78, 2.57, 2.45, 2.36, 2.31, 2.26, 2.23, 2.20, 2.18, 2.16, 2.14, 2.13, 2.12, 2.11, 2.10, 2.09, 2.09, 2.08, 2.07, 2.07]
 NAMES = ["서툰", "보통", "능숙"]
+SHORT = 0.3  # 예고가 이보다 짧게 보였으면 바로 알아채도 못 피한다 (단순 반응 0.2 + 손짓 0.1초)
 WIDE = 30.0  # 이긴 몫의 폭이 이보다 넓으면 '모름' (%p)
 
 
@@ -50,6 +51,11 @@ def load(paths):
     return games, errs
 
 
+def why(r):
+    """맞은 것의 갈래. 틈없음은 예고가 짧았나, 봇의 손이 묶여 있었나로 나눈다."""
+    return ("짧은 예고" if r[5] < SHORT else "손이 묶임") if r[4] == "틈없음" else r[4]
+
+
 def pair(a, b, games, errs):
     A, B = games[a], games[b]
     ks = [k for k in sorted(A) if k in B and "who" in A[k] and "who" in B[k]]
@@ -75,8 +81,8 @@ def pair(a, b, games, errs):
         full = [r for r in h if r[9] == r[10]]
         print("\n[%s] 맞을 자리에 든 예고 %d, 틈없음 %.0f%%, act 짧음 %.0f%% | 가득 찬 채 맞은 적의 공격 %d, 모두 %d" % (arm, t["n"], 100 * t["no_free"] / t["n"], 100 * t["no_act"] / t["n"], sum(gs[k]["full"] for k in ks), sum(gs[k]["full_all"] for k in ks)))
         for name, rows in (("맞음", h), ("가득 찬 채 맞음", full)):
-            c, m = Counter(r[4] for r in rows), sum(r[4] != "-" for r in rows)
-            print("  %s %d, 틈을 잰 %d:" % (name, len(rows), m), ", ".join("%s %d (%.0f%%)" % (x, c[x], 100 * c[x] / max(m, 1)) for x in ("틈없음", "늦음", "판단")), "| 까닭", Counter(r[3] for r in rows).most_common(7))
+            c, m = Counter(why(r) for r in rows), sum(r[4] != "-" for r in rows)
+            print("  %s %d, 틈을 잰 %d:" % (name, len(rows), m), ", ".join("%s %d (%.0f%%)" % (x, c[x], 100 * c[x] / max(m, 1)) for x in ("짧은 예고", "손이 묶임", "늦음", "판단")), "| 까닭", Counter(r[3] for r in rows).most_common(7))
         bl = Counter()
         for k in ks:
             bl.update(gs[k]["block"])
@@ -84,7 +90,7 @@ def pair(a, b, games, errs):
         print("  못 내닫던 까닭 (초의 몫):", ", ".join("%s %.0f%%" % (x, 100 * v / s) for x, v in bl.most_common()))
         lost = [gs[k] for k in ks if not gs[k]["win"] and gs[k]["hits"]]
         z = [g["hits"][-1] for g in lost]
-        print("  진 판 %d, 진 자리" % len(lost), dict(Counter(g["died"] for g in lost)), "| 마지막에 맞은 것", dict(Counter(r[4] for r in z)), "가득 %d, 남음 %d, 없음 %d" % (
+        print("  진 판 %d, 진 자리" % len(lost), dict(Counter(g["died"] for g in lost)), "| 마지막에 맞은 것", dict(Counter(why(r) for r in z)), "가득 %d, 남음 %d, 없음 %d" % (
             sum(r[9] == r[10] for r in z), sum(0 < r[9] < r[10] for r in z), sum(r[9] == 0 for r in z)), "|", Counter(r[2] for r in z).most_common(5))
         dm = Counter()
         for r in h:
