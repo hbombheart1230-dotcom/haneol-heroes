@@ -6,6 +6,8 @@ const BOSSES := ["waegun_commander", "myeongnyang_kurushima", "noryang_shimazu",
 
 var _p: Player
 var _sp: EnemySpawner
+var _pulls := 0  # 방금 친 타의 당김 수 (예고·앞 당김 때문에 건너뛴 것도 부른 것)
+var _shake := 0.0
 
 
 func before_test() -> void:
@@ -49,6 +51,8 @@ func _stops(e: Enemy, d: EnemyAttackData, last: bool) -> int:
 	GameTime.reset_all()
 	GameTime.tracing = true
 	GameTime.trace.clear()
+	Feedback.instance.trauma = 0.0
+	var before := _asked()
 	if last and BossFrame.of(e).pilsal_must_hit:
 		PilsalRange.start(e)
 		PilsalRange.lock_now(e)
@@ -56,7 +60,14 @@ func _stops(e: Enemy, d: EnemyAttackData, last: bool) -> int:
 		PilsalRange.clear(e)
 	EnemyActions.on_attack_result(e, EnemyAttack.Result.MISSED)
 	GameTime.tracing = false
+	_pulls = _asked() - before
+	_shake = Feedback.instance.trauma
 	return GameTime.trace.filter(func(t: Array) -> bool: return t[5] == &"pilsal_boss").size()
+
+
+func _asked() -> int:
+	var cam := Feedback.instance.camera
+	return int(cam.get_meta(PilsalCam.PLAYED, 0)) + int(cam.get_meta(PilsalCam.SKIPPED, 0))
 
 
 func test_every_last_blow_stops_exactly_once() -> void:
@@ -73,5 +84,8 @@ func test_every_last_blow_stops_exactly_once() -> void:
 		for i in chain.size():
 			var last := i == chain.size() - 1
 			assert_int(_stops(e, chain[i], last)).override_failure_message("%s %d번째 타" % [id, i + 1]).is_equal(int(last))
+			assert_int(_pulls).override_failure_message("%s %d번째 타 당김" % [id, i + 1]).is_equal(int(last))
+			if last:
+				assert_float(_shake).override_failure_message(id + " 흔들림").is_greater_equal(PilsalCam.data().boss_trauma - 0.001)
 		assert_int(_stops(e, e.data.attack if e.data.attack else EnemyAttackData.new(), false)).override_failure_message(id + " 평소 공격").is_equal(0)
 		e.free()
