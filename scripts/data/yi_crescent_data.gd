@@ -29,11 +29,13 @@ extends Resource
 @export var lift_s: float = 0.1  ## 긋는 첫 이 초만 적 위
 @export var catch_s: float = 0.14  ## 못 맞은 잔 칼을 끝의 큰 파도가 이 초 동안 이어 맞는다
 @export var keep_rows: int = 3  ## 또렷하게 남는 줄 수 (새 줄이 그어지면 이만큼 앞 줄은 걷힘)
-@export var fold_s: float = 0.2  ## 걷히는 초
+@export var fold_s: float = 0.12  ## 걷히는 초
 @export var row_gap_k: float = 1.3  ## 띠 폭 ≤ 줄 간격 × 이 값
 @export var behind_rows: int = 2  ## 앞 이만큼 줄만 영웅 뒤 층 (나머지는 적 밑·영웅 위가 아니라 기술 층 그대로)
+@export var row_shift: float = 40.0  ## 줄마다 번갈아 왼·오로 치우침(px)
+@export var fold_push: float = 20.0  ## 걷힐 때 앞으로 밀리는 px
 @export var row_z: int = -1  ## 적 위로 올린 첫 순간 뒤 층 (영웅 뒤)
-@export var row_tilt: float = 7.0  ## 줄마다 번갈아 기울기(도)
+@export var row_tilt: float = 6.0  ## 줄마다 번갈아 기울기(도)
 @export var row_margin: float = 45.0  ## 줄 판정이 줄 거리보다 더 닿는 몸 반지름
 @export var stack_hold: float = 0.12
 @export var stack_step: float = 0.035

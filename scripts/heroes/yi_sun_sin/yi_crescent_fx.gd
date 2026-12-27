@@ -37,6 +37,12 @@ static func _rows_draw(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData,
 			var node := BladeCutFx.play(parent, cd, p[0], p[1], p[2], p[3])
 			_aged(node, age)
 			lift_then_drop(node, l, j < l.behind_rows)
+			if node and j + l.keep_rows < r:  # 동시에 또렷한 줄은 셋: 넷째 줄이 그어지는 순간 첫 줄은 옅어지며 앞으로 밀려 새 줄에 먹히듯 걷힘
+				var gone := node.create_tween()
+				gone.tween_interval(keep)
+				gone.set_parallel(true)
+				gone.tween_property(node, "position", node.position + dir * l.fold_push, l.fold_s)
+				gone.tween_property(node, "modulate:a", 0.0, l.fold_s)
 			if node:  # 앞 줄: 다음 줄이 그어질 때 85%, 그다음 65%로 옅어지며 남는다
 				var tw := node.create_tween()
 				tw.tween_interval(step)
@@ -132,12 +138,11 @@ static func _row(s: BladeStormSkill, l: YiCrescentData, center: Vector2, dir: Ve
 	var a := center + dir.rotated(-half) * d
 	var b := center + dir.rotated(half) * d
 	var mid := (a + b) * 0.5
+	var shift := dir.orthogonal() * l.row_shift * (1.0 if j % 2 == 0 else -1.0)  # 줄마다 번갈아 왼·오로 치우침: 가로 평행선으로 안 보이게
 	var tilt := deg_to_rad(l.row_tilt) * (1.0 if j % 2 == 0 else -1.0) * lerpf(0.8, 1.0, _seq(j, 0.618034))  # 자로 댄 동심원이 되지 않게
-	a = mid + (a - mid).rotated(tilt)
-	b = mid + (b - mid).rotated(tilt)
+	a = mid + (a - mid).rotated(tilt) + shift
+	b = mid + (b - mid).rotated(tilt) + shift
 	var bend := s.radius * l.row_size[mini(j * 5 / maxi(r, 1), 4)] * l.row_wave_k * GrowthStep.k(l.thick_by_stage, s.vfx_level)
-	if r > 1:  # 띠 폭은 줄 사이를 넘지 않는다 (넓게로 두꺼워져도 한 덩어리가 안 되게)
-		bend = minf(bend, l.row_gap_k * (s.radius * l.row_far_k - l.row_near) / (r - 1))
 	if j % 2 == 1:
 		return [b, a, bend, dir]
 	return [a, b, bend, dir]
