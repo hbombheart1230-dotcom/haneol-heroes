@@ -172,11 +172,11 @@ glow = 0.0
 ; 욕심 떨치기 (33, 메인 12-28): 젖은 이끼 덩이와 물방울이 큰 몸 둘레 밖으로 튄다. 옷자락 위 획은 벌레로 읽혀 버렸다.
 script = ExtResource("9_out")
 look = 2
-lines = 30
-per_line = 2
-lag = 0.03
-stray = 0.16
-size = Vector2(30, 64)
+lines = 32
+per_line = 3
+lag = 0.024
+stray = 0.2
+size = Vector2(26, 92)
 width_k = 0.6
 from_k = 1.0
 reach = Vector2(1.5, 2.5)
@@ -185,7 +185,7 @@ lift = 150.0
 sag = 46.0
 fly = 0.36
 fade = 0.18
-head = 0.07
+head = 0.05
 curl = 0.0
 
 [resource]

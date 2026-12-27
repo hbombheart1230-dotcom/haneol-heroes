@@ -5,9 +5,9 @@ shader_type canvas_item;
 uniform vec4 ink : source_color = vec4(0.07, 0.12, 0.05, 1.0);
 uniform vec4 moss : source_color = vec4(0.27, 0.47, 0.13, 1.0);
 uniform vec4 lit : source_color = vec4(0.71, 0.82, 0.32, 1.0);
-uniform vec4 water : source_color = vec4(0.42, 0.66, 0.55, 1.0);
+uniform vec4 water : source_color = vec4(0.60, 0.78, 0.62, 1.0);
 uniform vec4 glint : source_color = vec4(0.93, 0.98, 0.88, 1.0);
-uniform float clump_part = 0.36;
+uniform float clump_part = 0.45;
 
 varying flat float own;
 
@@ -36,16 +36,17 @@ void fragment() {
 	vec3 c;
 	if (clump) {  // 너덜한 덩이: 앞은 뭉툭하고 뒤로 올이 찢겨 나간다
 		float w = 0.72 * sqrt(max(1.0 - pow(abs(p.x - 0.25) / (p.x > 0.25 ? 0.62 : 1.2), 2.0), 0.0));
-		e = w - abs(p.y) - (n - 0.35) * 0.55 - fine * 0.5 * smoothstep(0.1, -0.9, p.x);
-		c = mix(moss.rgb, lit.rgb, smoothstep(0.45, 0.8, fine) * 0.8 * smoothstep(0.5, -0.4, p.y));
+		e = w - abs(p.y) - (n - 0.35) * 0.6 - fine * 0.95 * smoothstep(0.35, -0.8, p.x) - (fine - 0.5) * 0.3;
+		c = mix(moss.rgb, lit.rgb, smoothstep(0.35, 0.7, fine) * smoothstep(0.6, -0.3, p.y));
 		c = mix(c, glint.rgb, smoothstep(0.74, 0.86, noise(p * 6.0 + seed * 2.3)) * 0.7);  // 물기
 	} else {  // 물방울: 앞이 둥글고 꼬리가 가늘게 끌린다
 		float bend = (fract(own * 13.0) - 0.5) * 0.5;
 		float y = p.y - bend * (1.0 - p.x) * (1.0 - p.x) * 0.25;
-		float head = 0.34 * sqrt(max(1.0 - pow((p.x - 0.55) / 0.4, 2.0), 0.0));
-		float tail = 0.3 * pow(clamp((p.x + 0.95) / 1.5, 0.0, 1.0), 1.7) * step(p.x, 0.58);
-		e = max(head, tail) - abs(y) - (n - 0.5) * 0.12;
-		c = mix(moss.rgb, water.rgb, smoothstep(-0.7, 0.5, p.x));
+		float plump = 0.16 + 0.16 * fract(own * 29.0);  // 가는 튀김부터 굵은 방울까지
+		float head = plump * sqrt(max(1.0 - pow((p.x - 0.6) / 0.34, 2.0), 0.0));
+		float tail = plump * 0.8 * pow(clamp((p.x + 0.95) / 1.55, 0.0, 1.0), 1.3) * step(p.x, 0.62);
+		e = max(head, tail) - abs(y) - (n - 0.5) * 0.2 - fine * 0.34 * smoothstep(0.45, -0.7, p.x);  // 꼬리는 붓이 마르듯 끊긴다
+		c = mix(moss.rgb, water.rgb, smoothstep(-0.9, 0.1, p.x));
 		c = mix(c, glint.rgb, smoothstep(0.17, 0.08, length((vec2(p.x, y) - vec2(0.62, -0.1)) * vec2(0.8, 1.3))));
 	}
 	float aa = max(fwidth(e), 0.02);

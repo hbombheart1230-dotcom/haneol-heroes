@@ -101,7 +101,7 @@ func test_the_frog_shakes_wet_moss_past_its_body() -> void:
 	assert_int(d.look).is_equal(OutburstData.Look.MOSS)
 	assert_float(d.life()).is_less_equal(0.7)
 	var bits := OutburstFx.bits(d, 150.0)
-	assert_int(bits.size()).is_between(40, 70)
+	assert_int(bits.size()).is_between(60, 100)
 	for x in bits:
 		assert_float(float(x["end"]) + float(x["px"]) * 0.5).is_between(170.0, 150.0 * d.past + 0.1)
 		assert_float(OutburstFx.at(x, d, 150.0, 1.0).y - sin(float(x["angle"])) * float(x["end"])).is_equal_approx(d.sag - d.lift, 0.1)
