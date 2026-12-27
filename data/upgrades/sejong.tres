@@ -372,7 +372,7 @@ script = ExtResource("3_mod")
 target = &"attack"
 property = &"ranged_splash_radius"
 op = 1
-value = 1.15
+value = 1.05
 
 [sub_resource type="Resource" id="Mod_splash_1"]
 script = ExtResource("3_mod")
@@ -388,7 +388,7 @@ word = "더 번지게"
 who = "치기"
 line = "글자가 옆 적에게 더 튄다"
 title = "문자탄 · 번지는 글자"
-description = "기본 공격이 옆 적 하나에게 더 튀고 번짐 범위 +15%"
+description = "기본 공격이 옆 적 하나에게 더 튀고 번짐 범위 +5%"
 icon = ExtResource("icon_letters_splash")
 color = Color(1, 0.86, 0.42, 1)
 max_stacks = 3

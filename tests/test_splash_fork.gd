@@ -94,7 +94,7 @@ func test_fork_skips_non_auto_target() -> void:
 	assert_int(a.health.current).is_equal(a_hp - 5)
 
 
-## 번지는 글자 패 (32): 한 장마다 갈래 +1, 번짐 1.15배. 석 장이면 다섯 적에게 튄다.
+## 번지는 글자 패 (32): 한 장마다 갈래 +1, 번짐 1.05배 (떼 피해가 31의 1.35배 안). 석 장이면 다섯 적에게 튄다.
 func test_the_spread_card_adds_a_fork_each() -> void:
 	var sj: HeroData = load("res://data/heroes/sejong.tres")
 	var card: UpgradeDef = sj.upgrade_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.id == &"letters_splash")[0]
@@ -106,7 +106,7 @@ func test_the_spread_card_adds_a_fork_each() -> void:
 		_enemy(Vector2.from_angle(i * 0.7) * (70.0 + 6.0 * i))
 	for n in 4:
 		assert_int(d.ranged_splash_forks).is_equal(2 + n)
-		assert_float(d.ranged_splash_radius).is_equal_approx(130.0 * pow(1.15, n), 0.01)
+		assert_float(d.ranged_splash_radius).is_equal_approx(130.0 * pow(1.05, n), 0.01)
 		assert_int(SplashFork.run(get_tree(), hit, Vector2.ZERO, d, 1, d.ranged_splash_radius, d.ranged_splash_ring)).is_equal(2 + n)
 		for m: StatMod in card.mods:
 			assert_str(String(m.target)).is_equal("attack")
