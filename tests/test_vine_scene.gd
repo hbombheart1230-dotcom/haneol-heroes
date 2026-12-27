@@ -72,8 +72,14 @@ func test_bunches_burst_with_the_hit_where_they_hang() -> void:
 
 
 func test_hero_keeps_his_room() -> void:
-	for hero: Vector2 in [Vector2(360, 640), Vector2(300, 440), Vector2(600, 700)]:
+	for hero: Vector2 in [Vector2(360, 640), Vector2(300, 440), Vector2(600, 700), Vector2(410, 370), Vector2(180, 560)]:
 		var p := _plan(_crowd(hero), hero)
+		for i in range(1, p.arms.size()):  # 비켜 휘어도 갈래는 앞 줄기에 붙어 있다
+			var root := p.arms[i].at(0.0, SIZE)
+			var gap := INF
+			for j in i:
+				gap = minf(gap, p.arms[j].curve(SIZE).get_closest_point(root).distance_to(root))
+			assert_float(gap).override_failure_message("영웅 %s 갈래 %d" % [hero, i]).is_less(30.0)
 		assert_float(_nearest(p, hero)).override_failure_message("영웅 %s" % hero).is_greater_equal(p.d.hero_room)
 		assert_bool(p.room_for(p.big, p.d.big_bunch)).override_failure_message("큰 송이가 영웅 %s 를 덮지 않게" % hero).is_true()
 		for n in p.nodes:

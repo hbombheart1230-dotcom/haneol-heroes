@@ -4,6 +4,7 @@ extends RefCounted
 ## 그리기와 무관하다 (시험이 바로 읽는다). 자리는 화면 왼쪽 위 기준 px.
 
 const SAMPLES := 28
+const ASIDE_TRIES := 12
 
 var d: VineSceneData
 var size := Vector2(720, 1280)
@@ -34,10 +35,60 @@ func _bent(s: SetPieceStroke, foes: PackedVector2Array, hero: Vector2) -> SetPie
 	way.points = pts
 	var out := PackedVector2Array()
 	for k in SAMPLES + 1:
-		out.append(ButterflyFlock.around(way.at(float(k) / SAMPLES, size), hero, d.hero_room + d.stem_width.x) / size)
+		out.append(way.at(float(k) / SAMPLES, size))
+	var room := d.hero_room + d.stem_width.x
+	_attach(out)
+	_step_aside(out, hero, room)
+	if _attach(out, 20.0):  # 영웅이 갈래목 곁이라 첫머리가 떨어졌다: 다시 붙이고 조금 덜 비킨다
+		_step_aside(out, hero, room * 0.85)
+	return _way(s, out)
+
+
+func _way(s: SetPieceStroke, px: PackedVector2Array) -> SetPieceStroke:
 	var done := s.duplicate() as SetPieceStroke
-	done.points = out
+	for k in px.size():
+		px[k] /= size
+	done.points = px
 	return done
+
+
+## 갈래의 첫머리가 앞 줄기(이미 휜)에서 slack보다 떨어졌으면 그 위에 붙인다 (붙였으면 참). px는 그 자리에서 바뀐다.
+func _attach(px: PackedVector2Array, slack: float = 0.0) -> bool:
+	var best := Vector2(INF, 0)
+	for a in arms:
+		var c := a.curve(size)
+		var q := c.get_closest_point(px[0])
+		if q.distance_to(px[0]) < best.distance_to(px[0]):
+			best = q
+	if best.x == INF or best.distance_to(px[0]) <= slack:
+		return false
+	var off := best - px[0]
+	for k in 9:
+		px[k] += off * pow(cos(k / 9.0 * PI * 0.5), 2.0)
+	return true
+
+
+## 영웅 둘레를 한쪽으로 크게 비켜 휜다 (점마다 밀면 양쪽으로 갈려 영웅을 가로지른다). 가장 가까운 자리를 둘레 밖으로 들어 올리기를 되풀이.
+func _step_aside(px: PackedVector2Array, hero: Vector2, room: float) -> void:
+	var step := px[0].distance_to(px[1])
+	var out := Vector2.ZERO
+	for i in ASIDE_TRIES:
+		var c := _way(SetPieceStroke.new(), px.duplicate()).curve(size)
+		var on := c.get_closest_offset(hero)
+		var v := c.sample_baked(on, true) - hero
+		if v.length() >= room - 0.5:
+			return
+		if out == Vector2.ZERO:
+			out = (c.sample_baked(on + 3.0) - c.sample_baked(on - 3.0)).normalized().orthogonal()
+			if out.dot(v) < 0.0:
+				out = -out
+		var up := out.dot(v)
+		var lift := sqrt(maxf(room * room - v.length_squared() + up * up, 0.0)) - up
+		var mid := on / c.get_baked_length() * (px.size() - 1)
+		for k in px.size():
+			var x := (k - mid) * step / (room * d.aside)
+			if absf(x) < 1.0:
+				px[k] += out * lift * 1.03 * pow(cos(x * PI * 0.5), 2.0)
 
 
 ## 가까운 적 떼가 p를 당기는 거리 (떼가 클수록 세게, 가장 멀리 pull_most).
