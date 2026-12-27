@@ -24,6 +24,8 @@ var _hop_up := 0.0  # 지난 틱의 솟은 높이 (hop)
 ## 큰 한 방의 몸 (HeroKnockPose)과 누운 몸이 안 잘리게 넓힌 화면.
 var _knock_pose := HeroKnockPose.new()
 var _wide := false
+var _flew := false   # 지난 틀에 누운·재주넘는 몸이었다 (knock)
+var _wide_left := 0.0  # 넓은 채로 둘 남은 초 (Live3DHeroData.wide_hold)
 var _bowed := false  # 맞아서 굽히는 중 (pose_body): 내려앉은 치마가 화면 아래 끝에 잘리지 않게 넓혀 둔다
 var _hit_flash := HeroHitFlash.new()
 
@@ -67,6 +69,8 @@ func _attach_live(h: HeroData) -> void:
 	ImpactExtras.attach(player)  # 기술 쓸 때 앞쪽 먹 물보라 (12-16 '라')
 	_wide = false
 	_bowed = false
+	_flew = false
+	_wide_left = 0.0
 	if rig:
 		rig.queue_free()
 		rig = null
@@ -162,7 +166,12 @@ func _update_sprite(delta: float) -> void:
 		seek = frame_time(cur, hold)  # 내닫기 자세: 구운 칸과 같은 시각에 멈춤 (speed_scale 0)
 	var kd := HeroKnockPoseData.get_default()
 	var flying := knock_posed() and _knock_pose.update(player.knock, kd)
-	_widen(flying or _bowed)
+	_wide_left = live.wide_hold if flying or _bowed else maxf(_wide_left - delta, 0.0)
+	if _flew and not flying and not _bowed:  # 화면은 아직 넓어도 누운 자세는 바로 푼다
+		rig.set_flip(0.0, 0.0)
+		rig.set_body(Vector2.ZERO, 0.0, 0.0, 0.0)
+	_flew = flying
+	_widen(flying or _bowed or _wide_left > 0.0)
 	if flying:
 		rig.set_flip(_knock_pose.flip, kd.waist)
 		rig.set_body(Vector2.ZERO, 0.0, _knock_pose.bend, 0.0, _knock_pose.spread)

@@ -138,7 +138,7 @@ func _charge_case(live: bool) -> void:
 	assert_float(v._sprite.speed_scale).is_greater(0.0)
 
 
-## 맞아서 굽힌 몸 (12-28): 내려앉은 치마가 3D 화면 아래 끝에 일자로 잘리지 않게, 굽힌 그 틀부터 화면을 넓히고 펴지면 되돌린다.
+## 맞아서 굽힌 몸 (12-28): 내려앉은 치마가 3D 화면 아래 끝에 일자로 잘리지 않게, 굽힌 그 틀부터 화면을 넓히고 펴진 뒤 wide_hold초에 되돌린다.
 func test_bowed_body_gets_the_wide_view() -> void:
 	var was: Variant = ProjectSettings.get_setting("hh/art/live3d", true)
 	ProjectSettings.set_setting("hh/art/live3d", true)
@@ -154,4 +154,11 @@ func test_bowed_body_gets_the_wide_view() -> void:
 	assert_float(Live3DHeroData.still_px(v, rig.texture())).is_equal(float(base.x))  # 내닫기 잔상·그림자 분신이 재는 너비는 안 커진다
 	v.call(&"pose_body", Vector2.ZERO, Vector2.ZERO, 0.0, 0.0, 0.0)
 	v._update_sprite(DT)
+	assert_int(rig.viewport.size.x).is_greater(base.x)  # 펴진 뒤에도 잠깐은 넓은 채로 (잇달아 맞을 때 크기를 덜 바꾼다)
+	v._update_sprite((v.get(&"live") as Live3DHeroData).wide_hold)
 	assert_object(rig.viewport.size).is_equal(base)
+	rig.set_flip(1.0, 0.0)  # 재주넘던 몸이 끝난 틀: 화면이 넓은 채여도 자세는 바로 풀린다
+	v.set(&"_flew", true)
+	v.set(&"_wide_left", 1.0)
+	v._update_sprite(DT)
+	assert_float(rig.get(&"_flip")).is_equal(0.0)
