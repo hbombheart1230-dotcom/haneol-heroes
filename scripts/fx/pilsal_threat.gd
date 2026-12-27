@@ -7,6 +7,7 @@ extends Node2D
 const META := &"pilsal_threat"
 ## 답 물체 (boss-rush-match 12-17: BossPilsalAnswer.GROUP, 답 창 동안 들어 있음). 비어 있으면 영웅이 답 (와키 마지막 칼 피하기).
 const ANSWER_GROUP := &"pilsal_answer"
+const FLAT := 0.6  ## 바닥에 눕힌 고리의 세로 몫
 ## 답 못 한 마지막 칼 (boss-rush-match BossPilsalAnswer.ATTACK_MUST, EnemyAttack meta): 반드시 맞는다 → 피할 영역 예고를 감추고 어둠·정적만 (메인 12-17).
 const MUST_STRIKE := &"pilsal_must_strike"
 ## 답 실패부터 마지막 칼이 칠 때까지 우두머리 meta (boss-rush-match BossPilsalAnswer.MUST_HIT).
@@ -155,11 +156,9 @@ func _draw() -> void:
 	var rr := r * lerpf(d.ring_from, d.ring_to, k)  # 좁혀 드는 고리: 끊긴 거친 붓 호 몇 개 (완전한 원 아님, Codex 12-17 FIX)
 	var spin := t * d.ring_spin
 	var gap := TAU / maxf(float(d.ring_arcs), 1.0)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.6))
 	for i in d.ring_arcs:
 		var a0 := spin + gap * float(i) + 0.35 * sin(float(i) * 2.3)
-		InkPaint.arc(self, Vector2.ZERO, rr, a0, a0 + gap * d.ring_fill, d.ring_width * lerpf(0.6, 1.0, k), Color(d.ring_color, d.ring_alpha * k), 10)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		InkPaint.arc(self, Vector2.ZERO, rr, a0, a0 + gap * d.ring_fill, d.ring_width * lerpf(0.6, 1.0, k), Color(d.ring_color, d.ring_alpha * k), 10, FLAT)
 	if d.mote_art:  # 붓 줄기: 머리(굵은 쪽)가 대장 쪽, 꼬리가 바깥으로 — 빨려 드는 기운
 		var core := Vector2(0, -r * 0.6)
 		for i in d.motes:
@@ -175,7 +174,7 @@ func _draw() -> void:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
-## 답만 밝게: 어둠 속에서 답 물체(없으면 영웅) 둘레에 한지빛 붓 테두리가 숨 쉬듯 (가리지 않게 둘레만).
+## 답만 밝게: 어둠 속에서 답 물체 둘레에 (답 물체가 없는 필살은 아무것도 안 그린다, 33) 한지빛 붓 테두리가 숨 쉬듯 (가리지 않게 둘레만).
 func _draw_answers(k: float, t: float) -> void:
 	if d.answer_alpha <= 0.0:
 		return
@@ -183,17 +182,13 @@ func _draw_answers(k: float, t: float) -> void:
 	for n in get_tree().get_nodes_in_group(ANSWER_GROUP):
 		if n is Node2D and (n as Node2D).is_visible_in_tree():
 			targets.append(n)
-	if targets.is_empty() and is_instance_valid(boss.target):
-		targets.append(boss.target)
 	var pulse := 0.75 + 0.25 * sin(TAU * d.answer_hz * t)
 	var col := Color(d.answer_color, d.answer_alpha * maxf(k, 0.35) * pulse)
 	for n in targets:
 		var p := to_local(n.global_position)
-		draw_set_transform(p, 0.0, Vector2(1.0, 0.6))
 		for i in 3:
 			var a0 := -t * 0.6 + TAU * float(i) / 3.0
-			InkPaint.arc(self, Vector2.ZERO, d.answer_radius, a0, a0 + TAU / 3.0 * 0.72, d.answer_width, col, 10)
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			InkPaint.arc(self, p, d.answer_radius, a0, a0 + TAU / 3.0 * 0.72, d.answer_width, col, 10, FLAT)
 
 
 ## 반드시 맞는 칼: 정적이 시작되면 영웅 몸에 먹 베임 자국이 이미 그어져 있다 ('피할 공격이 아니라 정해진 타격', Codex 12-17). 붓 획 그림 한 장.
