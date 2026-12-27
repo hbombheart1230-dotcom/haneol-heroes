@@ -153,3 +153,27 @@ func test_a_body_across_the_edge_counts_and_a_dragged_constellation_goes_past_it
 		assert_bool(ctx.hit(out, 1)).override_failure_message(str(row)).is_equal(row[2])
 	ctx.skill = (load("res://data/heroes/yi_sun_sin.tres") as HeroData).kit.dash
 	assert_bool(ctx.hit(out, 1)).is_false()
+
+
+## 정음진 완성의 글자는 탄으로 날아가 ctx.hit을 안 거친다: 그래도 화면 안의 적만 맞는다.
+func test_flying_letters_leave_the_foes_off_screen_alone() -> void:
+	_build(load("res://data/heroes/sejong.tres"))
+	var cam: Camera2D = auto_free(Camera2D.new())
+	add_child(cam)
+	cam.make_current()
+	cam.force_update_scroll()
+	var edge := CameraView.rect(get_viewport()).end.x
+	ctx.projectile_scene = load("res://scenes/projectile.tscn")
+	ctx.skill = player.hero.kit.tap
+	var j := (ctx.skill as JeongeumSkill).duplicate() as JeongeumSkill
+	j.burst_glyphs = 28
+	var inside := _foe(Vector2(edge - 60.0, 0), SOLDIER)
+	var out := _foe(Vector2(edge + 90.0, 0), SOLDIER)
+	assert_int(j.burst(ctx, Vector2(edge - 180.0, 0))).is_equal(28)
+	for i in 150:
+		await get_tree().physics_frame
+	assert_int(int(inside.get_meta(&"n"))).is_greater(0)
+	assert_int(int(out.get_meta(&"n"))).is_equal(0)
+	for n in get_children():
+		if n is Projectile:
+			n.free()
