@@ -49,7 +49,7 @@ func test_every_stage_has_its_own_floor() -> void:
 ## 바닥에 딸린 것만 바뀐다: 막는 것·걷는 땅·소품·넓이는 벌판 것 그대로, 전장 지도에 맞춘 겹침 그림은 없다.
 func test_only_the_ground_changes() -> void:
 	var field := load(FIELD) as StageTheme
-	var t := HuntFloorData.of(&"hansan_1592").theme(field, 880.0)
+	var t := HuntFloorData.of(&"hansan_1592").theme(field, FoeHunt.data().floor_pool_cell)
 	for k: StringName in [&"map_blockers", &"walk_area", &"background_rect", &"solid_props", &"prop_textures", &"seed", &"camera_zoom", &"hazards"]:
 		assert_that(t.get(k)).override_failure_message(String(k)).is_equal(field.get(k))
 	assert_object(t.look.overlay_texture).is_null()
