@@ -21,7 +21,9 @@ const WET: Array[Color] = [Color(0.13, 0.06, 0.19), Color(0.17, 0.09, 0.25), Col
 const DRY: Array[Color] = [Color(0.2, 0.09, 0.32), Color(0.82, 0.66, 0.98), Color(0.15, 0.06, 0.24), Color(0.13, 0.05, 0.2)]  ## 날개: 짙은 밑동, 맑은 보라, 먹으로 두른 끝
 const HERO := Rect2(0, -64, 46, 82)  ## 영웅 몸 [가운데, 반 크기]
 const NAMES: Array[StringName] = [&"deep", &"mid", &"paper", &"pool"]
-const MARK := 0.2
+const MARK := 0.3
+const CUT := 0.07       ## 스친 획이 다 그어지는 초
+const TRAIL := 34.0     ## 날개 끝이 끄는 획의 굵기 px
 const STROKES := 4     ## 획을 긋는 졸병 수 (맞는 차례)
 
 var _t := 0.0
@@ -81,13 +83,13 @@ func _layer(to: Node, paint: Callable) -> Node2D:
 	return c
 
 
-## 나비가 친 적: 나는 쪽으로 스친 먹 획 하나 (대장급과 처음 넷만).
+## 나비가 친 적: 나는 쪽으로 날개가 스치고 간 갈라진 붓 획 하나 (대장급과 처음 넷만).
 func mark(en: Enemy) -> void:
 	var big := StrongestFoe.rank(en) >= 2
 	if not big:
 		_left -= 1
 	if big or _left >= 0:
-		_marks.append({"at": en.global_position - global_position + Vector2(0, -26), "t": _t, "dir": Vector2.from_angle(_face() + VfxRng.range_f(-0.3, 0.3)), "size": 100.0 if big else VfxRng.range_f(56.0, 74.0)})
+		_marks.append({"at": en.global_position - global_position + Vector2(0, -26), "t": _t, "dir": Vector2.from_angle(_face() + VfxRng.range_f(-0.25, 0.25)), "size": 190.0 if big else VfxRng.range_f(115.0, 145.0), "bend": 0.2 if _marks.size() % 2 == 0 else -0.2})
 
 
 func life() -> float:
@@ -241,6 +243,7 @@ func _paint_body() -> void:
 ## 날개 끝이 끌고 가는 먹 자락 둘과 적 위의 획.
 func _draw() -> void:
 	var b := SaBrushBatch.new()
+	var cuts := SaBrushBatch.new()
 	var u := _far()
 	if u > 0.0 and gone() < 1.0:
 		var off := _tangent().orthogonal() * SIZE * 0.62
@@ -248,7 +251,7 @@ func _draw() -> void:
 			var tail := PackedVector2Array()
 			for i in 7:
 				tail.append(SaBrushBatch.along(_way, maxf(u - 0.42 * (1.0 - i / 6.0), 0.0)) + off * side * (0.7 + 0.3 * i / 6.0) - Vector2(0, HIGH))
-			b.ribbon(tail, 15.0, Color(SaBrushBatch.VIOLET, 0.6 * (1.0 - gone())))
+			SaThreadFx.hairs(cuts, tail, TRAIL, func(x: float) -> float: return 0.25 + 0.75 * x, 0.0, 1.0, 1.0 - gone())
 	var end := gone()
 	if end > 0.0 and end < 1.0:  # 터짐: 나비가 날던 쪽으로 먹이 되어 뿌려진다
 		var turn := _tangent().angle()
@@ -264,7 +267,9 @@ func _draw() -> void:
 		if k < 0.0 or k >= 1.0:
 			continue
 		var go: Vector2 = (m["dir"] as Vector2) * float(m["size"])
-		var line := SaBrushBatch.arc((m["at"] as Vector2) - go * 0.6, (m["at"] as Vector2) + go * 0.6, 0.14, 7)
-		ScrollBloomFx._slash(b, line, float(m["size"]) * 0.17, Color(SaBrushBatch.INK, 1.0 - k * k), clampf(k * 1.6 - 0.7, 0.0, 0.9), minf(k * 4.0, 1.0))
-		ScrollBloomFx._slash(b, line, float(m["size"]) * 0.06, Color(SaBrushBatch.LIGHT, 1.0 - k * k), clampf(k * 1.6 - 0.7, 0.0, 0.9), minf(k * 4.0, 1.0))
+		var line := SaBrushBatch.arc((m["at"] as Vector2) - go * 0.55, (m["at"] as Vector2) + go * 0.6, m["bend"], 10)
+		SaThreadFx.hairs(cuts, line, float(m["size"]) * 0.27, func(x: float) -> float: return smoothstep(0.0, 0.2, x + 0.1) * (1.0 - 0.55 * x),
+			clampf(k * 1.5 - 0.6, 0.0, 0.85), clampf((_t - float(m["t"])) / CUT, 0.15, 1.0), 1.0 - k * k * k)
+	_spare(cuts)
+	cuts.flush(self, SaBrushBatch.LINE)
 	b.flush(self, SaBrushBatch.STREAK)
