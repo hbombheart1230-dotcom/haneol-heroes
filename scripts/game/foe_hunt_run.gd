@@ -167,6 +167,8 @@ func _fall() -> void:
 		s.play_finale(Callable(), false)  # 남은 물건·화살 정리만 (승리 연출 없음)
 	main.spawner.finale_until_ms = 0
 	FoeHuntSweep.danger(main)
+	if is_instance_valid(FirstTimeTip.instance):
+		FirstTimeTip.instance.drop()  # 쓰러진 대장의 답 (벽 사이 빈틈 등)이 다음 싸움 앞까지 남지 않게
 	var p: Player = main.player
 	p.grant_invulnerability(d.fall_time)
 	if is_inside_tree():

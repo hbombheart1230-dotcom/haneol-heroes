@@ -243,9 +243,14 @@ func test_learning_tips_stay_away_in_the_hunt() -> void:
 	assert_int(GameSettings.tips_seen.size()).is_equal(0)
 	t.on_event(&"boss_wall")
 	assert_int(t._queue.size()).is_equal(1)
+	t.current = t._queue[0]
+	t._left = 3.0
+	t.drop()  # 대장이 쓰러짐: 떠 있던 답도 걷는다
+	assert_int(t._queue.size()).is_equal(0)
+	assert_bool(t.is_showing()).is_false()
 	FoeHunt._active = false
 	t.on_event(&"summon_ready")
-	assert_int(t._queue.size()).is_equal(2)
+	assert_int(t._queue.size()).is_equal(1)
 	GameSettings.tips_seen = seen
 	GameSettings.tips_enabled = on
 
@@ -265,9 +270,9 @@ func test_effect_copies_of_the_last_commander_are_let_go() -> void:
 	BossFxFrame.data()._marks[v] = v
 	var held: WeakRef = weakref(v)
 	v = null
-	assert_object(held.get_ref()).is_not_null()
+	assert_bool(held.get_ref() != null).is_true()  # assert_object에 넘기면 시험 틀이 붙들고 있다
 	FoeHuntSweep.art()
 	FoeHuntSweep.cut_sheets()
-	assert_object(held.get_ref()).is_null()
+	assert_bool(held.get_ref() == null).is_true()
 	assert_bool(VfxSheets._cache.has(id)).is_false()
 	assert_bool(VfxSheets._cache.has(tex.get_instance_id())).is_true()

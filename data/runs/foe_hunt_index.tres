@@ -6,12 +6,14 @@
 script = ExtResource("1")
 stages = {
 "hansan_1592": {
+"element": "res://data/vfx/element/waki_wind_troop.tres",
 "boss": "res://data/enemies/waegun_commander.tres",
 "boss_name": "왜 수군 대장 · 와키자카 야스하루",
 "mid_names": PackedStringArray("왜군 무사 대장 · 와타나베 시치에몬", "왜군 조총 명수 · 마나베 사마노조", "왜군 북잡이 · 와키자카 사헤에"),
 "mids": PackedStringArray("res://data/enemies/waegun_elite.tres", "res://data/enemies/waegun_gunner_captain.tres", "res://data/enemies/waegun_drummer.tres")
 },
 "myeongnyang_1597": {
+"element": "res://data/vfx/element/kurushima_typhoon_troop.tres",
 "boss": "res://data/enemies/myeongnyang_kurushima.tres",
 "boss_name": "왜 수군 선봉장 · 구루시마 미치후사",
 "mid_names": PackedStringArray("왜 수군 대장 · 도도 다카토라", "왜군 쌍칼 검객 · 모리 다카마사", "왜 수군 부장 · 가토 요시아키"),
