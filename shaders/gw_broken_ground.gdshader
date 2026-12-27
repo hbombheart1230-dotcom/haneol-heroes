@@ -85,7 +85,7 @@ vec3 ground(vec2 p) {
 
 // 솟는 바위 (RisingRockMesh, 33): 꺾인 면마다 밝기(mark)가 갈리고, 결은 구덩이 벽의 먹결을 면마다 다른 쪽으로 옅게 (세로 결은 통나무로 읽혔다).
 // mark 1.5 이상 = 깨진 변의 밝은 테, 0 아래 = 획의 먹금 (inner = 획의 가로).
-vec4 shard(float n) {
+vec4 shard(float n, vec3 here) {
 	vec2 p = vec2(px.x, px.y - full);
 	float turn = mark * 5.0;
 	p = mat2(vec2(cos(turn), sin(turn)), vec2(-sin(turn), cos(turn))) * p;
@@ -107,7 +107,7 @@ vec4 shard(float n) {
 	}
 	// 밑동: 그 자리 바닥의 흙가루가 돌에 묻어 올라오고, 알갱이로 흩어지며 땅에 잠긴다
 	float buried = min(46.0, wall * 0.34);
-	vec3 earth = mix(soil.rgb * 0.55, ground(px), 0.55) * (0.6 + 0.6 * load);
+	vec3 earth = mix(soil.rgb * 0.55, here, 0.55) * (0.6 + 0.6 * load);
 	c = mix(c, earth, smoothstep(0.35, 0.6, 1.0 - up / buried + 0.5 * (grit - 0.5)));
 	a *= smoothstep(0.0, 0.16, up / buried * 1.5 - 0.1 - smoothstep(0.3, 0.72, grit));
 	return vec4(c * a, a);
@@ -129,16 +129,17 @@ void vertex() {
 void fragment() {
 	float n = texture(noise_tex, px / 95.0 + seed).r;
 	float after = max(t - fall_at - down_time, 0.0);
+	vec3 here = ground(px);  // 이 자리 바닥 (한 번만 잰다)
 	vec4 o = vec4(0.0);
 	if (stone > 0.0 && own > 0.0) {
-		o = shard(n) * (1.0 - smoothstep(0.02, 0.2, after));
+		o = shard(n, here) * (1.0 - smoothstep(0.02, 0.2, after));
 	} else if (own > 0.0) {
 		if (kind < 1.5) {  // 드러난 땅속: 흙빛 (잿빛 돌은 누런 바닥에서 떠 보였다, 메인 12-26), 검정은 맨 아래 가장자리만 (검은 옆면은 구덩이와 이어져 큰 덩어리가 됐다, 12-26).
 			// 결은 구덩이 그림의 밝기만 받는다 (그 그림의 붉은 불씨는 예고 빛이라 뺀다)
 			float deep = inner * wall;  // 윗면에서 내려온 깊이 (px)
 			float along = abs(fract((px.x + 0.8 * px.y) / 260.0 + seed) * 2.0 - 1.0);
 			float v = dot(texture(rock_tex, vec2(mix(0.35, 0.66, along), mix(0.31, 0.52, min((deep + 14.0 * n) / 130.0, 1.0)))).rgb, LUMA);
-			vec3 near = (ground(px) + ground(px + vec2(37.0, 21.0)) + ground(px - vec2(29.0, 43.0))) / 3.0;  // 둘레 바닥의 빛깔 (무늬는 빼고)
+			vec3 near = (here + ground(px + vec2(37.0, 21.0)) + ground(px - vec2(29.0, 43.0))) / 3.0;  // 둘레 바닥의 빛깔 (무늬는 빼고)
 			vec3 top = mix(soil.rgb, near * (dot(soil.rgb, LUMA) / max(dot(near, LUMA), 0.05)), 0.6 * smoothstep(0.35, 0.65, 1.0 - near.b / max(near.r, 0.004)) * smoothstep(0.02, 0.08, near.r));  // 흙빛 바닥만: 푸르거나 바랜 나무판을 섞으면 잿빛이다
 			vec3 c = mix(top, chestnut.rgb, smoothstep(0.05, 0.75, inner + 0.25 * (n - 0.5)));
 			float edge = 1.0 - smoothstep(2.0 + 3.0 * n, 4.0 + 5.0 * n, deep);
@@ -148,7 +149,7 @@ void fragment() {
 			float a = step(2.0, wall) * (1.0 - smoothstep(0.9, 1.0, inner + (n - 0.5) * 0.2));
 			o = vec4(c * a, a);
 		} else {  // 윗면: 들린 바닥 그대로. 어두운 바닥에서는 더 밝혀 둘레와 갈라진다
-			vec3 c = ground(px);
+			vec3 c = here;
 			float lit = mix(1.6, 1.22, smoothstep(0.12, 0.45, dot(c, LUMA)));
 			c *= mix(1.0, lit * mix(0.85, 1.0, smoothstep(0.45, 0.9, high)), rise);
 			c = mix(pit.rgb, c, max(smoothstep(0.012, 0.03, inner), after * 8.0));
@@ -156,7 +157,7 @@ void fragment() {
 			o = vec4(c * a, a);
 		}
 	}
-	float dim = smoothstep(0.04, 0.4, dot(ground(px), LUMA));
+	float dim = smoothstep(0.04, 0.4, dot(here, LUMA));
 	if (stone <= 0.0 && kind < 1.5) o.rgb *= mix(0.66, 1.0, dim);  // 어두운 바닥에서 흙벽만 환하면 오려 붙인 것처럼 뜬다 (33)
 	if (stone <= 0.0 && own > 0.0) {  // 짝패: 솟는 순간 판의 깨진 가장자리마다 옅은 노란빛이 한 번 스치고 꺼진다 (혼자 솟는 완성과 갈린다, 33)
 		float rim = kind < 1.5 ? 1.0 - smoothstep(4.0, 12.0 + 8.0 * n, inner * wall) : 1.0 - smoothstep(0.03, 0.12 + 0.06 * n, inner);

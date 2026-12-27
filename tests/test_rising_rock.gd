@@ -239,11 +239,21 @@ func test_only_the_dust_by_the_rock_thins() -> void:
 		var fx := AirSlamFx.new()
 		fx.data = AirJuggleData.get_default()
 		fx._marks.append([Vector2(x, 0.0), 0.0, 0.0, false])
+		fx._marks.append([Vector2(x, 0.0), 90.0, 0.0, true])
 		world.add_child(fx)
 		made.append(fx)
-	AirSlamFx.thin(world, Vector2.ZERO, 190.0, RisingRockFx.THIN)
-	assert_float(made[0].modulate.a).is_equal_approx(RisingRockFx.THIN, 0.01)
-	assert_float(made[1].modulate.a).is_equal(1.0)
+	var rock := RisingRockFx.new()
+	rock.data = EarthCrackData.new()
+	rock.hold = 90.0
+	rock.gather = 0.01
+	rock._slabs = auto_free(BrokenGroundFx.new())  # 이미 솟아 있다: 뒤에 난 먼지도 걷는다
+	rock._t = 0.02
+	world.add_child(rock)
+	for i in 2:  # 두 번 걸러도 한 번만 옅어진다
+		rock._process(0.01)
+	assert_float(made[0]._marks[0][4]).is_equal_approx(RisingRockFx.THIN, 0.01)
+	assert_int(made[0]._marks[1].size()).is_equal(4)  # 흙기둥은 그대로
+	assert_int(made[1]._marks[0].size()).is_equal(4)  # 먼 데 먼지도 그대로
 
 
 ## 그물이 실제로 만들어진다: 조각마다 면·먹금·테, 번호는 모두 있는 점.

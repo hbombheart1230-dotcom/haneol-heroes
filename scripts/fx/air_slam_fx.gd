@@ -7,7 +7,7 @@ extends Node2D
 ## 띄울 때 (AirLook, 20.9 '위로 띄워야지'): 발에서 위로 자라는 밝은 흙기둥 한 획 + 발밑 흙먼지 한 장 — 내리꽂기(먹, 위→아래)와 반대.
 
 const META := &"air_slam_h"
-## [자리(발), 높이(px, 0 = 먼지), 나이, 솟음(참 = 띄움 흙기둥)] — 곧장 위·아래 (12-17, 좌우 비킴 없음)
+## [자리(발), 높이(px, 0 = 먼지), 나이, 솟음(참 = 띄움 흙기둥), 남길 몫(thin이 붙인다)] — 곧장 위·아래 (12-17, 좌우 비킴 없음)
 var _marks: Array = []
 var data: AirJuggleData
 
@@ -42,12 +42,15 @@ static func on_launch(en: Enemy, peak: float) -> AirSlamFx:
 	return fx
 
 
-## at 둘레 r(px) 안의 흙먼지를 k만큼만 남기고 옅게 (솟는 바위 앞을 먼지가 덮지 않게, 메인 12-27). 다른 자리의 먼지는 그대로.
+## at 둘레 r(px) 안의 흙먼지를 k만큼만 남기고 옅게 (솟는 바위 앞을 먼지가 덮지 않게, 메인 12-27). 다른 자리의 먼지, 띄움 흙기둥과 먹 자취는 그대로.
 static func thin(parent: Node, at: Vector2, r: float, k: float) -> void:
 	for c in parent.get_children() if parent else []:
 		var fx := c as AirSlamFx
-		if fx and fx._marks.any(func(m: Array) -> bool: return at.distance_to(m[0]) <= r):
-			fx.modulate.a = minf(fx.modulate.a, k)
+		if fx == null:
+			continue
+		for m: Array in fx._marks:
+			if m.size() == 4 and float(m[1]) <= 0.0 and at.distance_to(m[0]) <= r:
+				m.append(k)
 
 
 static func _of(en: Enemy) -> AirSlamFx:
@@ -100,6 +103,8 @@ func _draw() -> void:
 		elif h <= 0.0 and data.slam_dust_tex:  # 발밑 흙먼지 (밝은 흙빛: 어두운 부채·적 몸 위에서 읽힘, 나이 따라 퍼짐)
 			var dc := data.slam_dust_color
 			dc.a *= 1.0 - clampf(float(m[2]) / maxf(data.slam_life, 0.001), 0.0, 1.0)
+			if m.size() > 4:
+				dc.a *= float(m[4])
 			var s := data.slam_dust_size * (1.0 + 0.5 * clampf(float(m[2]) / maxf(data.slam_life, 0.001), 0.0, 1.0))
 			draw_set_transform(at, 0.0, Vector2(1.0, 0.45))
 			draw_texture_rect(data.slam_dust_tex, Rect2(-s * 0.5, -s * 0.5, s, s), false, dc)

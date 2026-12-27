@@ -115,6 +115,8 @@ func _process(delta: float) -> void:
 		global_position = (foe.global_position if stays else spot) + feet  # 맞는 적의 발밑에서 솟는다 (모이는 사이 조금 밀려도)
 	if was < gather and _t >= gather and not _stopped:
 		_burst()
+	if _slabs and _t < gather + UP + STAND:
+		_clear_dust()
 	_push(PUSH * lift(_t - gather) if _slabs else 0.0)
 	if _t >= life():
 		queue_free()
@@ -152,8 +154,12 @@ func _exit_tree() -> void:
 	_push(0.0)
 
 
+## 바위가 선 동안 그 앞의 흙먼지를 걷는다. 솟은 뒤에 떠오른 졸병의 먼지도 (쿵이 여섯이면 바위가 먼저 솟는다).
+func _clear_dust() -> void:
+	AirSlamFx.thin(foe.get_parent() if is_instance_valid(foe) else get_parent(), global_position, minf(hold, RisingRockMesh.WIDE_MOST) + 75.0, THIN)
+
+
 func _burst() -> void:
-	AirSlamFx.thin(foe.get_parent() if is_instance_valid(foe) else get_parent(), spot, minf(hold, RisingRockMesh.WIDE_MOST) + 75.0, THIN)
 	var dust := GroundDust.new()  # 밀려 나온 흙먼지: 양옆으로 낮게, 판 뒤
 	add_child(dust)
 	var puff := maxf(tall, RisingRockMesh.MOST * RisingRockMesh.SMALL) * 0.32  # 바위처럼 졸병·중장에게도 대장의 0.8배 아래로 안 준다
