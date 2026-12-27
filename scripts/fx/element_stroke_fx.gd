@@ -119,7 +119,9 @@ static func ring(parent: Node, d: ElementStrokeData, origin: Vector2, aim: Vecto
 		fx.global_position = origin
 		fx._attach()
 		out.append(fx)
-		ElementDustFx.along(parent, d, fx, tier, size_k)
+		var dust := ElementDustFx.along(parent, d, fx, tier, size_k)
+		if dust and d.under_bodies:
+			dust.z_as_relative = false  # 획의 가루도 함께 몸 아래로
 	return out
 
 

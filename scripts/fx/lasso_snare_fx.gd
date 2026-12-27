@@ -33,6 +33,7 @@ var caught := false  # 이번에 정말 묶었다
 var stood := Vector2.ZERO  # 묶인 순간 영웅의 발 (원의 가운데가 아닐 수 있다)
 var floor_y := 0.0  # 고리 밑 땅의 높이 (그림자)
 var radius := 100.0
+var line := false  # 곧은 띠로 당기는 던지기 (광폭 "올가미 던지기" 33): 묶지 않고 끌기만 한다
 var rough := 0.5  # 고리 꼴의 세기 (돌 땐 반, 누우면 온전히, 조이면 0)
 var kin := 0.0  # 던질 때마다 다른 꼴
 var mark_knot := 0.0  # 누웠을 때의 매듭 쪽 (자국의 꼴)
@@ -53,8 +54,9 @@ static func stand(e: Enemy) -> LassoSnareFx:
 	v._boss = weakref(e)
 	v._legs = LassoLegs.new(e)
 	v._serial = e.attack.windup_serial
-	v.radius = e.attack.data.radius
-	v._hold_max = e.attack.data.root_time + 0.15
+	v.line = e.attack.data.kind == EnemyAttackData.Kind.PULL
+	v.radius = e.attack.data.width * 0.5 if v.line else e.attack.data.radius
+	v._hold_max = e.attack.data.pull_time + 0.2 if v.line else e.attack.data.root_time + 0.15
 	v._ang = e.attack.aim_dir.angle() + PI
 	v.z_index = 7  # 몸 위, 맞음 섬광(20) 아래
 	v.material = RopeStrand.material()
@@ -80,14 +82,23 @@ static func strike(e: Enemy, d: EnemyAttackData) -> bool:
 		return false
 	var v := MetaRef.live(e, META) as LassoSnareFx
 	if v and v._serial == e.attack.windup_serial and v.phase <= Phase.FLY:
-		v.land = e.attack.target_point
-		v._close(MetaRef.valid(e.target) as Player)
+		v.land = v._spot(e.attack)
+		v._close(MetaRef.valid(e.target) as Player if not v.line or e.attack.last_hit else null)
 	return true
 
 
 static func _of(e: Enemy, d: EnemyAttackData) -> LassoSnareData:
 	var s := e.data.attack_fx.element_set() if e.data and e.data.attack_fx else null
 	return s.snares.get(BossElementFx.move_id(d)) as LassoSnareData if s and d else null
+
+
+## 고리가 누울 자리: 둥근 자리는 겨눈 곳, 띠는 그 띠 위에서 겨눈 곳에 가장 가까운 곳 (띠 밖으로 안 나간다).
+func _spot(a: EnemyAttack) -> Vector2:
+	if not line:
+		return a.target_point
+	var from := a.aim_origin if a.aim_origin != Vector2.ZERO else _foot
+	var way := a.aim_dir.normalized()
+	return from + way * clampf((a.target_point - from).dot(way), 0.0, a.data.length)
 
 
 func _see(e: Enemy) -> void:
@@ -122,6 +133,8 @@ func _puff(at: Vector2, go: Vector2, px: float, life: float) -> void:
 ## 이 올가미에 묶인 영웅 (없으면 null = 빗나갔거나, 풀렸거나, 쓰러졌거나, 남이 묶은 것).
 func held() -> Player:
 	var p := _hero.get_ref() as Player if _hero else null
+	if line:
+		return p if p and not p.is_dead() else null
 	return p if p and not p.is_dead() and p.cc_guard and p.cc_guard.rooted_by(_boss.get_ref() as Enemy) else null
 
 
@@ -190,7 +203,7 @@ func _process(delta: float) -> void:
 ## 돌리다가 치기 직전에 던진다. 늦게 치기면 그만큼 더 돌린다.
 func _wind(e: Enemy, delta: float) -> void:
 	var left := EnemyAttackPhase.strike_left(e.attack)
-	land = e.attack.target_point
+	land = _spot(e.attack)
 	if phase == Phase.SPIN:
 		floor_y = _foot.y
 		var k := e.attack.windup_ratio()
