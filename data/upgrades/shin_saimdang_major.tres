@@ -49,7 +49,7 @@ script = ExtResource("3_mod")
 target = &"dash"
 property = &"burst_ratio"
 op = 0
-value = 32.0
+value = 34.0
 
 [sub_resource type="Resource" id="Up_major_cloud"]
 script = ExtResource("2_up")
@@ -270,7 +270,7 @@ script = ExtResource("3_mod")
 target = &"dash"
 property = &"spatter_ratio"
 op = 0
-value = 4.3
+value = 6.0
 
 [sub_resource type="Resource" id="Up_ink_spatter"]
 script = ExtResource("2_up")

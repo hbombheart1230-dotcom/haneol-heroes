@@ -3,7 +3,7 @@ extends CardsV4Rig
 ## 풀벌레는 대장에게 붙어 물어서는 완성보다 세지 않다 (너프 역사): 한 놈 물기의 자리는 정예 하나, 대장 몫은 매화로 돌려받는다 (test_sa_forms_real).
 ## 대장은 진짜처럼 턴다 (CritterSwat·BossShake).
 
-const CARDS := {&"tap": {&"critter_more": 3, &"critter_long": 3}, &"dash": {&"ink_dmg": 3, &"ink_long": 3}}  # 보통은 세 장씩이면 완성이 저절로 붙는다
+const CARDS := {&"tap": {&"critter_more": 3, &"critter_long": 3}, &"dash": {&"ink_dmg": 3, &"ink_long": 3}}  # 보통은 세 장씩이 가득
 const FORMS := {&"tap": [&"critter_flutter", &"major_focus"], &"dash": [&"ink_spatter", &"major_cloud"]}
 const ELITE := preload("res://data/enemies/elite_warrior_captain.tres")
 const SECS := {&"tap": 6.0, &"dash": 6.0}
@@ -19,10 +19,8 @@ func _crowd() -> Array:
 ## 기술을 한 번 내고 모든 적이 받은 피해 (대장은 서 있어도 벌레를 턴다: CritterSwat.tick).
 func _total(slot: StringName, form: StringName, foes: Array) -> int:
 	enemies.clear()
-	var cards: Dictionary = CARDS[slot].duplicate()
-	if form != &"":
-		cards[form] = 1
-	var rb := _build(SA, cards)
+	var rb := _build(SA, CARDS[slot])
+	rb.apply(_card(rb.hero, form) if form != &"" else FormSides.base_of(rb.hero, slot))  # 견줌의 바탕 = 변형과 함께 얹히는 완성만
 	for f: Array in foes:
 		_foe(f[0], f[1])
 	VfxRng.seed_for_test(3)
