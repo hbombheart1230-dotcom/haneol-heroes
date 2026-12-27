@@ -4,6 +4,8 @@ extends Resource
 ## 결 세 겹: under(밑에 비껴 깔림) → main → top(바깥 가장자리의 끊긴 선). 색은 알파까지 여기서.
 
 @export_group("결")
+## 양끝이 가늘고 가운데가 굵은 한 획 (갈래 없음). 반폭 = head_w × 폭, 잎(leaves)은 획 양끝에서만.
+@export var spindle: bool = false
 @export var under: Color = Color(0, 0, 0, 0)
 @export var under_hairs: int = 0
 @export var main: Color = Color(0.05, 0.05, 0.06, 1)

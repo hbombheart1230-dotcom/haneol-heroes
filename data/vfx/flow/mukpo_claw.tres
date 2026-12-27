@@ -1,21 +1,24 @@
 [gd_resource type="Resource" script_class="ScratchData" format=3]
 
-; 묵포공이 종이를 긁어 찢은 발톱 한 줄 (33): 먹 결이 눌려 시작해 세 갈래로, 밑에 바닥의 누런 흙색. 묵포공 할퀴기가 같이 쓴다.
+; 묵포공이 바닥을 비스듬히 할퀸 굵은 먹 획 (33): 양끝이 가늘고 가운데가 굵다. 누런 흙은 획 끝에서만 조금. 묵포공 할퀴기가 같이 쓴다.
 [ext_resource type="Script" path="res://scripts/data/scratch_data.gd" id="1_s"]
 
 [resource]
 script = ExtResource("1_s")
-under = Color(0.8, 0.58, 0.14, 0.95)
-under_hairs = 1
-main = Color(0.05, 0.045, 0.04, 0.96)
-main_hairs = 1
-hair_px = 5.5
-head_w = 0.025
-bow = 0.09
-split = 0.6
-tines = 3
-fork = 0.05
-jitter = 1.6
+spindle = true
+main = Color(0.045, 0.04, 0.035, 0.96)
+main_hairs = 3
+head_w = 0.5
+bow = 0.35
+jitter = 1.5
 gaps = 0.0
-ragged = 0.3
-press = 1.45
+ragged = 0.22
+press = 1.2
+draw = 0.07
+hold = 0.45
+dry = 0.35
+leaves = 3
+leaf = Color(0.82, 0.6, 0.16, 1)
+leaf_px = 11.0
+leaf_fly = 55.0
+leaf_life = 0.35

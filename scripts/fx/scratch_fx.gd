@@ -19,6 +19,13 @@ static func play(parent: Node, d: ScratchData, from: Vector2, to: Vector2, wide:
 	var n := ScratchFx._make(parent, d, from)
 	n._build(to - from, wide)
 	var way := (to - from).normalized()
+	if d.spindle:
+		n.z_as_relative = false
+		n.z_index = Feedback.instance.feel.skill_art_z if Feedback.instance else 0
+		for i in d.leaves * 2:
+			var tip := (to - from) * (0.08 if i % 2 == 0 else 0.92)
+			n._leaf(tip, (way * (-1.0 if i % 2 == 0 else 1.0)).rotated((VfxRng.f() - 0.5) * 2.0))
+		return n
 	for i in d.leaves:
 		var s := VfxRng.f()
 		n._leaf((to - from) * (0.25 + 0.75 * s), way.rotated((VfxRng.f() - 0.5) * 2.6))
@@ -55,6 +62,12 @@ func _build(path: Vector2, wide: float) -> void:
 	var half := data.head_w * wide
 	for layer in [[data.under, data.under_hairs, 1.0, 0.4], [data.main, data.main_hairs, 0.0, 1.0]]:
 		var n := int(layer[1])
+		for h in n if data.spindle else 0:  # 한 획: 결이 양끝에서 모인다
+			var u := (h + 0.5) / float(n) * 2.0 - 1.0
+			var w := half / n * data.press
+			rows.append(_ribbon(path, wide, layer[0], 0.0, 1.0, u * (half - w), 0.0, w, w, 0.0))
+		if data.spindle:
+			continue
 		for h in n:  # 몸
 			var u := (h + 0.5) / float(n) * 2.0 - 1.0
 			var shift: float = u * half + float(layer[2]) * half * 0.9
@@ -87,6 +100,10 @@ func _ribbon(path: Vector2, wide: float, color: Color, t0: float, t1: float, shi
 		var t := lerpf(t0, t1, u)
 		var off := shift + spread * pow(u, 1.3) + data.bow * wide * sin(PI * t) + (VfxRng.f() - 0.5) * data.jitter
 		var w := lerpf(w0, w1, u)
+		if data.spindle:
+			var thin := maxf(pow(sin(PI * u), 0.7), 0.08)
+			off = (off - data.bow * wide * sin(PI * t)) * thin + data.bow * wide * sin(PI * t)
+			w *= thin
 		var c := path * t + side * off
 		_pts.append(c + side * w * (1.0 + (VfxRng.f() - 0.5) * 2.0 * data.ragged))
 		_pts.append(c - side * w * (1.0 + (VfxRng.f() - 0.5) * 2.0 * data.ragged))

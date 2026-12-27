@@ -17,19 +17,12 @@ static func strike(e: Enemy, d: EnemyAttackData) -> void:
 	var aim := e.attack.aim_dir
 	var claw := h.claws.get(key) as ScratchData
 	if claw:
-		claws(e.get_parent(), h, claw, d, h.claw_lines.y if on() else h.claw_lines.x, 1.0, at, aim)
-		if on():
-			var who: WeakRef = weakref(e)
-			TickDelay.after(e.get_parent(), h.again_at, func() -> void:
-				var body := who.get_ref() as Enemy
-				if body:
-					claws(body.get_parent(), h, claw, d, h.claw_lines.y, h.again_spread, at, aim))
+		claws(e.get_parent(), h, claw, d, on(), at, aim)
 	if not on():
 		return
 	var last := h.last_cuts.get(key) as ScratchData
 	if last and is_last(d):
-		var ax := d.long_axis(at, aim)
-		ScratchFx.play(e.get_parent(), last, ax[0], ax[1], float(ax[2]))
+		back_stroke(e, d, h, last, at, aim)
 	var leaves := h.land_leaves.get(key) as ScratchData
 	if leaves:  # 뛰어 내려앉은 뒤에
 		var body: WeakRef = weakref(e)
@@ -51,11 +44,40 @@ static func is_last(d: EnemyAttackData) -> bool:
 	return d.follow_up == null or BossElementFx.move_id(d.follow_up) != BossElementFx.move_id(d)
 
 
-## 몸에 안 가리는 바깥쪽을 쓸고 가는 쪽으로 길게 긁은 발톱 줄 n개 (맞는 자리 안). spread = 줄 사이 배율.
-static func claws(parent: Node, h: HardFxData, c: ScratchData, d: EnemyAttackData, n: int, spread: float, at: Vector2, aim: Vector2) -> void:
-	var reach := d.radius if d.kind == EnemyAttackData.Kind.CONE else d.length
-	var wide := d.radius if d.kind == EnemyAttackData.Kind.CONE else d.width
-	var along := HeroBlow.blade_dir(aim, d.sweep_side if d.sweep_side != 0 else 1) * wide * 0.48
+## 둘째 획: 보통 첫 획의 결 있는 붓(ElementStrokeData)을 그대로, 판정 띠의 1.3배 길이로 반대쪽에서 한 번 더. 끝에서 잎만 튄다.
+static func back_stroke(e: Enemy, d: EnemyAttackData, h: HardFxData, leaves: ScratchData, at: Vector2, aim: Vector2) -> void:
+	var brush := BossElementFx.band_brush(e.data.attack_fx, d)
+	var f := Feedback.instance
+	if brush == null or f == null or f.fx == null:
+		return
+	var back := brush.duplicate() as ElementStrokeData
+	back.overrun = Vector2.ZERO
+	var ax := d.long_axis(at, aim)
+	var mid: Vector2 = ((ax[0] as Vector2) + (ax[1] as Vector2)) * 0.5
+	var half: Vector2 = ((ax[1] as Vector2) - (ax[0] as Vector2)) * 0.5 * h.back_len
+	var row := [mid + half, mid - half, ax[2]]
+	for fx: ElementStrokeFx in BossElementFx.sweep(f.fx, back, [row], aim, FxWeightData.tier_of(e, d)):
+		fx.delay += h.back_after
+	var parent := e.get_parent()
+	TickDelay.after(parent, h.back_after + back.draw_on, func() -> void:
+		ScratchFx.burst(parent, leaves, mid - half))
+
+
+## 맞는 자리 바닥을 비스듬히 가로지르는 먹 획. 가로 띠(기운 줄)는 겨눔의 옆으로 나란히, 곧은 돌진 띠는 겨눔을 따라 나란히.
+## 획 사이 = 획 굵기만큼 띄움.
+static func claws(parent: Node, h: HardFxData, c: ScratchData, d: EnemyAttackData, hard: bool, at: Vector2, aim: Vector2) -> void:
+	var n := h.claw_lines.y if hard else h.claw_lines.x
+	var wide := h.claw_px.y if hard else h.claw_px.x
+	var fwd := aim.normalized()
+	var side := fwd.orthogonal()
+	var across := d.band_tilt_deg != 0.0 or d.kind == EnemyAttackData.Kind.CONE
+	var turn := deg_to_rad(h.claw_deg if across else 90.0 - h.claw_deg)
+	var way := fwd.rotated(turn)
+	var length := h.claw_len if across else d.width / maxf(sin(turn), 0.1)
+	var ax := d.long_axis(at, aim)
+	var mid: Vector2 = ((ax[0] as Vector2) + (ax[1] as Vector2)) * 0.5
+	var row := side if across else fwd
+	var step := wide * 2.0 / maxf(absf(row.orthogonal().dot(way)), 0.1)
 	for i in n:
-		var mid := at + aim * reach * (h.claw_at + h.claw_gap * spread * (i - (n - 1) * 0.5))
-		ScratchFx.play(parent, c, mid - along, mid + along, wide)
+		var centre := mid + row * step * (i - (n - 1) * 0.5)
+		ScratchFx.play(parent, c, centre - way * length * 0.5, centre + way * length * 0.5, wide)
