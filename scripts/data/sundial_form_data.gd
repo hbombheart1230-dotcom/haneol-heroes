@@ -31,8 +31,6 @@ const PATH := "res://data/vfx/sundial_forms.tres"
 @export var turn_brush_px: float = 66.0
 @export var turn_brush_thin: float = 0.42
 @export var turn_brush_long: float = 2.4
-## 맞은 졸병마다 튀는 별가루의 크기 (px).
-@export var turn_spark: float = 62.0
 @export var turn_trails: int = 2
 @export var turn_gap: float = 0.13
 ## 닿은 졸병이 느려지는 정도와 시간 (초), 제자리에서 젖혀지는 크기, 흔들림. 대장·중장은 맞지 않는다 (떼의 몫, 메인 12-26).

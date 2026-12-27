@@ -54,7 +54,7 @@ const PATH := "res://data/vfx/star_forms.tres"
 ## 닿기 이만큼 전에 자리를 정함 (초), 그 자리에서 맞는 반경 (px, 몸 반지름은 따로).
 @export var gather_lock: float = 0.1
 @export var gather_hit: float = 65.0
-## 터지는 큰 별의 빛살이 닿는 끝 (px), 한순간의 빛이 꺼지는 시간 (초), 흔들림.
+## 터지는 큰 별의 빛살이 닿는 끝 (px, gather_ray_tall을 곱하기 전), 한순간의 빛이 꺼지는 시간 (초), 흔들림.
 @export var gather_star: float = 170.0
 @export var gather_flash: float = 0.18
 @export var gather_shake: float = 0.55

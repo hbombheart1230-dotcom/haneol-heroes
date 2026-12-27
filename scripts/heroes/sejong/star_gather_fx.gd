@@ -91,7 +91,7 @@ func _strike() -> void:
 	if lands() and JeongForms.strike(ctx, foe, damage, true):
 		hits += 1
 	_brush.mesh = rays()
-	StarRayFx.burst(global_position + heart(), d.gather_star, 0.0, false)  # 흩어지는 별 부스러기만: 빛살은 큰 붓 별이
+	StarRayFx.burst(global_position + heart(), 0.0, 0.0, false)  # 흩어지는 별 부스러기만: 빛살은 큰 붓 별이
 	ctx.shake(d.gather_shake)
 	if Feedback.instance:
 		Feedback.instance.play(&"gugak_big", 0.0)
@@ -174,7 +174,7 @@ func _draw_dots(c: Node2D) -> void:
 	if _t < d.wait:
 		return
 	var out := StarThread.new()
-	if struck:  # 큰 별 하나로 터지는 순간의 빛: 곧 꺼진다 (빛살은 StarRayFx)
+	if struck:  # 큰 별 하나로 터지는 순간의 빛: 곧 꺼진다 (빛살은 _brush)
 		var gone := clampf((_t - strike_at()) / d.gather_flash, 0.0, 1.0)
 		out.dot(heart(), d.gather_dot * lerpf(4.0, 2.0, gone), (1.0 - gone) * (1.0 - gone))
 	else:

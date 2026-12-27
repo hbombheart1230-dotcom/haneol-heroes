@@ -100,7 +100,7 @@ func _cut(gone: float) -> void:
 			continue
 		hits += 1
 		fresh += 1
-		StarRayFx.burst(en.global_position + Vector2(0, -en.body_radius), d.turn_spark, 0.0, false)
+		StarRayFx.burst(en.global_position + Vector2(0, -en.body_radius), 0.0, 0.0, false)  # 별가루만 (크기·수는 StarRayData)
 		if en.health.is_alive():
 			en.slow(d.turn_slow, d.turn_slow_time)
 			if en.reaction:
