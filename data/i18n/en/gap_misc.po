@@ -315,3 +315,6 @@ msgstr "If hit from afar: raise shield"
 
 msgid "칼을 받아라!"
 msgstr "Taste my blade!"
+
+msgid "숲 매복"
+msgstr "Forest Ambush"
