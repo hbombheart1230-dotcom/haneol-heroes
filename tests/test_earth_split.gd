@@ -201,4 +201,5 @@ func test_a_heaved_crack_shuts_instead_of_wearing_away() -> void:
 	fx._process(fx.data.dry * 0.9)
 	assert_float(fx.shut()).is_equal_approx(0.9, 0.02)
 	assert_float(mat.get_shader_parameter("erode")).is_equal(0.0)
+	assert_float(mat.get_shader_parameter("tail_dry")).is_equal(0.0)
 	assert_float(mat.get_shader_parameter("reveal")).is_equal(1.0)
