@@ -31,7 +31,7 @@ extends Resource
 @export var keep_rows: int = 3  ## 또렷하게 남는 줄 수 (새 줄이 그어지면 이만큼 앞 줄은 걷힘)
 @export var fold_s: float = 0.12  ## 걷히는 초
 @export var row_gap_k: float = 1.3  ## 띠 폭 ≤ 줄 간격 × 이 값
-@export var behind_rows: int = 2  ## 앞 이만큼 줄만 영웅 뒤 층 (나머지는 적 밑·영웅 위가 아니라 기술 층 그대로)
+@export var behind_rows: int = 99  ## 앞 이만큼 줄만 영웅 뒤 층 (나머지는 적 밑·영웅 위가 아니라 기술 층 그대로)
 @export var row_shift: float = 40.0  ## 줄마다 번갈아 왼·오로 치우침(px)
 @export var fold_push: float = 20.0  ## 걷힐 때 앞으로 밀리는 px
 @export var row_z: int = -1  ## 적 위로 올린 첫 순간 뒤 층 (영웅 뒤)

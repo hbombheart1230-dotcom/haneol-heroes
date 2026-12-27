@@ -68,7 +68,7 @@ static func _redraw_between(ctx: SkillContext, s: BladeStormSkill, l: YiCrescent
 		_at(ctx, cd.draw, ct[k], func(parent: Node, age: float) -> void:
 			var node := BladeCutFx.play(parent, cd, p[1] if flip else p[0], p[0] if flip else p[1], p[2], p[3])
 			_aged(node, age)
-			lift_then_drop(node, l)
+			lift_then_drop(node, l, true)  # 몸통은 적 밑, 막 그어질 때만 잠깐 위 (12-28)
 			if node:
 				node.modulate.a = 0.8)
 
