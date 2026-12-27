@@ -7,7 +7,7 @@ const State := preload("res://tools/ui/menu_state.gd")
 const Play := preload("res://tools/ui/menu_scenes_play.gd")
 
 const IDS: Array[String] = ["language", "title", "story_0", "story_1", "story_last", "story_yi_sun_sin", "story_shin_saimdang",
-	"hero_locked", "hero_locked_notice", "hero_open",
+	"hero_first", "hero_open",
 	"stage_new", "stage_new_notice", "stage_mid", "stage_mid_hard", "stage_hell", "stage_seal_hint", "stage_test", "stage_lock", "stage_lock_first",
 	"stage_side", "stage_side_record", "stage_side_lock",
 	"stage_gwanggaeto", "stage_sejong", "stage_shin_saimdang", "expedition", "expedition_far",
@@ -84,6 +84,7 @@ static func _story(which: String, sv: Node) -> Control:
 	return s
 
 
+## first = 아직 아무 전장도 못 이긴 처음 (순신 카드에 "처음이면 순신부터"), open = 영웅마다 하나씩 이긴 뒤.
 static func _heroes(which: String, sv: Node) -> Control:
 	var all := State.heroes()
 	if which == "open":
@@ -92,9 +93,6 @@ static func _heroes(which: String, sv: Node) -> Control:
 	var h := HeroSelect.new()
 	add_full(sv, h)
 	h.open(all, HeroUnlock.locks(all, State.stages()))
-	if which == "locked_notice":
-		h.handle_touch(0, h.slot_rect(3).get_center(), true)
-		h.handle_touch(0, h.slot_rect(3).get_center(), false)
 	gear(sv)
 	return h
 

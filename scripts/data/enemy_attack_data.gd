@@ -36,6 +36,7 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 ## (죽림공 낫 2연: 음수라 몸 옆에서 앞으로 나간다). length = 띠 길이, width = 폭.
 @export var band_tilt_deg: float = 0.0
 @export var band_ahead: float = 110.0
+@export var band_enters: bool = false  ## 비스듬한 띠라도 다시 다가들 때(BossReentry) 고를 수 있다 (죽림공 낫 2연: 멀리 앞까지 베며 붙는다)
 ## 비스듬한 띠를 나란한 줄 몇으로 가르나 (33 묵포공 발톱 셋)와 줄 사이 틈(px). 틈은 맞지 않는다 — 예고·판정·그림이 모두 strips()를 쓴다. width = 바깥 줄 끝에서 끝까지.
 @export var band_lines: int = 1
 @export var line_gap: float = 0.0

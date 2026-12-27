@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SetPieceActData" format=3]
+
+; 초충도 나비 떼 (33): 예고 내내 멈칫, 쓰러짐은 판정 획(S자)이 맡는다. 적장 멈칫은 예전 0.8초.
+[ext_resource type="Script" path="res://scripts/data/set_piece_act_data.gd" id="1_a"]
+
+[resource]
+script = ExtResource("1_a")
+first_u = -1.15
+first_time = 0.6
+omen_freeze = 1.5
+omen_commander = 0.8
+first_knock = false
+first_push = 150.0
+gust_push = 120.0
+gust_reach = 420.0
+gust_time = 0.4
+sweep_dir = Vector2(0, -1)

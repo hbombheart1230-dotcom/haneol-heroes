@@ -83,6 +83,10 @@ msgstr "The way it was meant to be played"
 msgid "{hero} {stage} 깨면 열립니다"
 msgstr "Win {stage} with {hero} to unlock"
 
+#: data/progression/hero_unlock_order.tres:first_hint scripts/data/hero_unlock_order.gd
+msgid "처음이면 순신부터"
+msgstr "New? Start with Yi Sun-sin"
+
 #: data/progression/hero_unlock_order.tres:call_format scripts/data/hero_unlock_order.gd:17
 msgid "한얼이 {hero} 불렀습니다"
 msgstr "Haneol calls {hero}"

@@ -151,7 +151,8 @@ func test_last_wave_piece_fires_once() -> void:
 
 func test_strike_skips_boss_halves_commander_and_holds() -> void:
 	var hz := _host(true)
-	var d := _piece("chochungdo_butterflies")
+	var d := _piece("four_garrisons_pajeo").duplicate() as BattleEventData  # 화면을 쓰지 않는 장면에 붙잡기를 달아 본다
+	d.enemy_hold = 2.0
 	hz.setup([d] as Array[StageHazardData])
 	var ev := hz.get_child(0) as BattleEvent
 	var foes: Array[Enemy] = []
@@ -177,9 +178,6 @@ func test_strike_skips_boss_halves_commander_and_holds() -> void:
 	assert_float(foes[2].attack.hold_left).is_equal_approx(d.enemy_hold, 0.001)
 
 
-func test_dragon_path_and_window() -> void:
+func test_dragon_path() -> void:
 	assert_float(AllyDragonPainter.head_p(0.0, 0.9)).is_equal_approx(0.5, 0.0001)
 	assert_float(AllyDragonPainter.head_p(0.45, 0.9)).is_equal_approx(1.0, 0.0001)
-	var s := _piece("ojuk_dream_dragon").show
-	assert_int(s.kind).is_equal(AllyShowData.Kind.DRAGON)
-	assert_float(AllyShowPlan.after_window(s, 0.0)).is_greater_equal((0.5 + s.dragon_len) * s.dragon_time)

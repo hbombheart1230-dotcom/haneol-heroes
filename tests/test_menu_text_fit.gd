@@ -116,6 +116,19 @@ func _put(sv: SubViewport, v: Node) -> void:
 	v.set_process(false)
 
 
+## 처음 화면에는 순신 카드의 처음 안내가 실제로 있고 (글자 맞춤이 재는 줄), 이긴 뒤 화면에는 없다.
+func test_first_run_scene_carries_the_hint() -> void:
+	for id: String in ["hero_first", "hero_open"]:
+		var sv := SubViewport.new()
+		sv.size = State.SIZES.values()[0]
+		add_child(sv)
+		var h := Scenes.make(id, sv) as HeroSelect
+		var lines := h.tag_lines(State.hero("yi_sun_sin"), 600.0)
+		assert_bool(lines.has(Loc.t("처음이면 순신부터"))).override_failure_message("%s %s" % [id, lines]).is_equal(id == "hero_first")
+		sv.free()
+		get_tree().paused = false
+
+
 func test_menus_korean(timeout := 240000) -> void:
 	assert_array(await _problems(Scenes.IDS, Loc.KO)).is_empty()
 

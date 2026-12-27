@@ -6,12 +6,12 @@
 
 [resource]
 script = ExtResource("1_s")
-cue_u = PackedFloat32Array(-1.5, -1.2, -0.95, -0.7, -0.3, 0, 0, 0.06, 0.3)
-cue_kind = Array[StringName]([&"gugak_buk", &"gugak_buk", &"gugak_jing", &"e_gun_windup", &"evade", &"e_gun", &"e_heavy", &"tell_shockwave", &"gugak_jing"])
+cue_u = PackedFloat32Array(-1.5, -1.13, -0.9, -0.66, -0.23, 0, 0, 0.06, 0.3)
+cue_kind = Array[StringName]([&"gugak_buk", &"gugak_buk", &"gugak_jing", &"gugak_buk", &"gugak_buk", &"thud", &"e_heavy", &"tell_shockwave", &"gugak_jing"])
 cue_pitch = PackedFloat32Array(0.75, 0.8, 0.7, 0.7, 0.5, 0.6, 0.65, 0.55, 0.55)
-patter_kind = Array[StringName]([&"mat_fire", &"e_gun", &"thud", &"mat_fire"])
+patter_kind = Array[StringName]([&"thud", &"hit", &"thud"])
 patter_count = 14
-patter_from = -0.2
-patter_to = 0.8
+patter_from = -1.1
+patter_to = 0.05
 patter_pitch = Vector2(0.75, 1.05)
 haptic_u = PackedFloat32Array(0.3, 0.6)

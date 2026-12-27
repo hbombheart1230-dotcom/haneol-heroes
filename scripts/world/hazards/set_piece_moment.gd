@@ -58,9 +58,12 @@ func begin(real_spots: PackedVector2Array) -> void:
 		_splats.append(Vector4(p.x, p.y, _rng.randf() * TAU, _rng.randf_range(m.splat_size.x, m.splat_size.y)))
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if show == null:
 		return
+	self_modulate.a = move_toward(self_modulate.a, 0.0 if show.reds_big() else 1.0, delta / 0.1)  # 우두머리 필살 예고 위에서는 걷힌다
+	if _light:
+		_light.self_modulate.a = self_modulate.a
 	if show.active() and show.u >= 0.0 and not _peaked:
 		_peaked = true
 		if m.peak_sfx != &"" and Feedback.instance:

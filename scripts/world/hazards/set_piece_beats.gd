@@ -51,7 +51,7 @@ func tick(_delta: float) -> void:
 	if not _froze:
 		_froze = true
 		for pair in _list:
-			SetPieceReact.freeze(pair[0], pair[1], a.omen_freeze)
+			SetPieceReact.freeze(pair[0], pair[1], a.omen_commander if pair[1] < 1.0 and a.omen_commander >= 0.0 else a.omen_freeze)
 	var t := (u - a.first_u) / maxf(a.first_time, 0.01)
 	if t >= 0.0 and t <= 1.0:
 		if not _gusted:

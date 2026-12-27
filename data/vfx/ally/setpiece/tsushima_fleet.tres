@@ -1,13 +1,15 @@
 [gd_resource type="Resource" script_class="AllyShowData" format=3]
-; 대마도 역사 장면 (12-16): 기해동정 이종무 함대가 왜선을 불사름 — 판옥선 셋이 불화살 다발.
+; 대마도 역사 장면 (12-16 → 33): 이종무의 군사가 훈내곶에 목책을 줄줄이 세운다 (palisade_line.tres). 배와 불화살은 뺌.
 
 [ext_resource type="Script" path="res://scripts/data/ally_show_data.gd" id="1_s"]
 [ext_resource type="Texture2D" path="res://assets/vfx/ally/ally_fx.png" id="2_a"]
 [ext_resource type="Resource" path="res://data/vfx/ally/look/hansan.tres" id="3_look"]
 [ext_resource type="Resource" path="res://data/vfx/ally/setpiece/moment_tsushima_fleet.tres" id="9_moment"]
 
-[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/beats_side.tres" id="9_beats"]
+[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/beats_palisade.tres" id="9_beats"]
 [ext_resource type="Resource" path="res://data/vfx/ally/setpiece/sound/tsushima.tres" id="9_sound"]
+
+[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/palisade_line.tres" id="10_scene"]
 
 [resource]
 script = ExtResource("1_s")
@@ -79,3 +81,4 @@ extra_spread = Vector2(420, 380)
 moment = ExtResource("9_moment")
 act = ExtResource("9_beats")
 sound = ExtResource("9_sound")
+scene = ExtResource("10_scene")

@@ -36,6 +36,8 @@ extends Resource
 @export var retry: float = 2.0
 ## 외침부터 짝의 공격까지 둘이 묶이지 않는다 (맞기는 함). 끝난 협공이 깨진·미뤄진 수보다 적으면 켠다.
 @export var steady: bool = true
+## 영웅이 묶이거나 끌렸으면 풀리고 이 초가 지난 뒤에만 시작한다 (본편·사냥 모두, 메인 12-27). 도는 중에 묶이면 거둔다.
+@export var after_bound: float = 0.8
 @export_group("깨짐")
 ## 깨진 뒤 남은 쪽이 머뭇거리는 초 (때릴 틈).
 @export var hesitate: float = 0.8

@@ -31,6 +31,8 @@ static func set_flight(v: Vector2, at: Vector2 = Vector2.INF, en: Object = null)
 
 ## 지금 타가 이 적을 친 것인가.
 static func mine(e: Enemy) -> bool:
+	if e.has_meta(EnemyDamage.BLOW):  # 아군 장면의 쓸기에 맞음: 영웅이 친 자리·쪽 기억이 아니라 민 쪽으로 (기병이 오른쪽으로 쳐도 위로 뜨던 까닭)
+		return false
 	return target == 0 or target == e.get_instance_id()
 
 

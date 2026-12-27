@@ -230,6 +230,7 @@ func test_every_side_mode_cell() -> void:
 
 ## 영웅 열림 차례: 순신 → 광개토 → 사임당 → 세종 (앞 영웅이 제 첫 전장을 보통으로). 사면 넷 다. 환불되면 다시 차례대로, 넷 다 연 적이 있으면 그대로.
 func test_every_hero_door() -> void:
+	HeroUnlock.rules_override = LockRig.ordered()
 	var hs := LockRig.heroes()
 	for wins in 4:
 		for own in OWN.size():
@@ -261,6 +262,7 @@ func test_every_hero_door() -> void:
 
 ## 사서 세종부터 해 본 사람이 환불해도: 제 첫 전장을 이긴 세종은 열려 있고 (무료 첫 전장 보통), 안 이긴 영웅은 다시 차례대로. '새로 열린' 연출은 없다.
 func test_a_hero_with_a_first_win_stays_open_after_a_refund() -> void:
+	HeroUnlock.rules_override = LockRig.ordered()
 	var hs := LockRig.heroes()
 	GameSettings.heroes_all_open = false
 	GameSettings.full_unlocked = true

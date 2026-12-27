@@ -48,6 +48,8 @@ try {
         & $godot --headless --path . --script tools/build/check_release_gate.gd
         if ($LASTEXITCODE -ne 0) { throw "출시 관문 실패 (위 [release-gate] 줄). 시험판 AAB면 -Trial" }
     }
+    . (Join-Path $PSScriptRoot "stamp_version.ps1")
+    $stamp = Set-BuildVersion -Proj (Get-Location).Path -Tag ""  # 판 번호 (메인 12-28), finally에서 되돌림
     Remove-Item -Recurse -Force .godot/exported -ErrorAction SilentlyContinue  # 묵은 내보내기 캐시: 관문은 파일을 보는데 판에는 옛 값(enabled=false)이 들어갈 수 있다 (12-25)
     New-Item -ItemType Directory -Force (Split-Path $Out) | Out-Null
     & $godot --headless --path . --export-release "Android Play (AAB)" $Out
@@ -58,6 +60,7 @@ try {
     }
 }
 finally {
+    if ($stamp) { Restore-BuildVersion -Proj (Get-Location).Path -Text $stamp }
     Remove-Item Env:GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD -ErrorAction SilentlyContinue
     Remove-Item Env:GODOT_ANDROID_KEYSTORE_RELEASE_USER -ErrorAction SilentlyContinue
     Remove-Item Env:GODOT_ANDROID_KEYSTORE_RELEASE_PATH -ErrorAction SilentlyContinue

@@ -6,7 +6,8 @@ extends RefCounted
 
 
 ## hero·stage가 없으면 늘 나오는 HUD 글자만. view_w = 화면 폭 (우두머리 이름이 폭에 맞춰 줄어드는 크기, 0이면 줄임 없음).
-static func texts(hero: HeroData = null, stage: StageTheme = null, view_w: float = 0.0) -> Array:
+## light = 느린 몫(패 고르기 글 폭 세기 ~0.5s, 우두머리 글 ~0.4s)을 건너뛴다 (TextWarmCache 열쇠용: 가벼운 나머지 글의 지문, ~30ms).
+static func texts(hero: HeroData = null, stage: StageTheme = null, view_w: float = 0.0, light: bool = false) -> Array:
 	var im := Feedback.feel_data().impact_data()
 	var out: Array = HeroBadge.warm_texts() + ComboCounter.warm_texts(load(ComboCounter.DATA_PATH) as ComboTextData) + WaveBanner.warm_texts()
 	for px in [im.number_size, im.number_size_big, im.number_size_heavy]:  # 피해 숫자 (FxLayer: 테두리 + 글씨)
@@ -21,15 +22,17 @@ static func texts(hero: HeroData = null, stage: StageTheme = null, view_w: float
 	for pair_text: Array in [[pd.call_text, pd.text_px], [pd.break_text, pd.break_px]]:  # 협공 외침·깨짐 (FxLayer.add_label)
 		out.append([UiStyle.TITLE_FONT, pair_text[0], pair_text[1], im.number_outline])
 	out += RewardFx.warm_texts(hero)
-	out += UpgradeCardWarm.texts(hero, view_w)  # 패 고르기 화면 (패 창이 열리는 틀에 처음 글자를 그리던 멈칫, 끊김 12-08)
+	if not light:
+		out += UpgradeCardWarm.texts(hero, view_w)  # 패 고르기 화면 (패 창이 열리는 틀에 처음 글자를 그리던 멈칫, 끊김 12-08)
 	out += hero_line_texts(hero)
 	out += skill_texts(hero, im)  # 기술이 띄우는 글자 (해시계 십이지 등)
 	out += DeathFx.warm_texts(hero)  # 세종 글자 조각
 	if stage:
 		out += ZoneHopCover.warm_texts(stage.zone_hop)  # 구역 넘기 글자 가림 (경복궁)
-	out += BossBanner.warm_texts(bosses(stage), view_w)
-	out += BossMoveName.warm_texts(bosses(stage))  # 대장 기술 이름 붓글씨 (큼·작음)
-	out += BossTextWarm.texts(bosses(stage))  # 필살 이름·답 글·셈·휘청·군기 알림
+	if not light:
+		out += BossBanner.warm_texts(bosses(stage), view_w)
+		out += BossMoveName.warm_texts(bosses(stage))  # 대장 기술 이름 붓글씨 (큼·작음)
+		out += BossTextWarm.texts(bosses(stage))  # 필살 이름·답 글·셈·휘청·군기 알림
 	out += FirstTimeTip.warm_texts()
 	var fin := FinaleStamp.DATA
 	out.append([UiStyle.TITLE_FONT, fin.text, fin.font_px, 18])  # 승리 도장 (FinaleStamp._draw)

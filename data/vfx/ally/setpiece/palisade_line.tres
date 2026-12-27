@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="PalisadeLineData" format=3]
+
+; 대마도 목책 (33): 새 그림 없음 — 서 있는 목책 그림을 말뚝 다섯 칸으로 나눠 하나씩 박는다.
+[ext_resource type="Script" path="res://scripts/data/palisade_line_data.gd" id="1_p"]
+[ext_resource type="Script" path="res://scripts/data/set_piece_crowd_data.gd" id="2_c"]
+[ext_resource type="Texture2D" path="res://assets/props/gyeongbok/palisade_stand.png" id="3_t"]
+[ext_resource type="Texture2D" path="res://assets/vfx/flipbook/kur_splinters.png" id="4_s"]
+
+[sub_resource type="Resource" id="Stake"]
+script = ExtResource("2_c")
+tex = ExtResource("3_t")
+cells = Vector2i(5, 1)
+frames = 5
+count = 18
+size = Vector2(42, 190)
+uneven_size = 0.16
+uneven_at = Vector2(5, 9)
+
+[sub_resource type="Resource" id="Soil"]
+script = ExtResource("2_c")
+tex = ExtResource("4_s")
+cells = Vector2i(3, 2)
+frames = 6
+count = 1
+size = Vector2(230, 230)
+foot = Vector2(0.5, 0.86)
+
+[resource]
+script = ExtResource("1_p")
+stake = SubResource("Stake")
+soil = SubResource("Soil")

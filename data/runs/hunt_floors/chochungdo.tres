@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HuntFloorData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/hunt_floor_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+tile = "res://assets/textures/floor/chochungdo.png"
+px = 700.1
+look = "res://data/stages/looks/chochungdo.tres"
+step_fx = "res://data/vfx/step/chochung_step_fx.tres"
+floor_base = Color(0.884, 0.746, 0.563, 1)
+floor_stain = Color(0.55, 0.5, 0.42, 1)
+floor_kind = &"paper"
+vignette = 0.4
+vignette_bleed = 0.5
+vignette_reach = 0.0

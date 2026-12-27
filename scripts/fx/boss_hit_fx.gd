@@ -137,7 +137,10 @@ static func strike(e: Enemy, a: EnemyAttackData, fx: EnemyFxSet) -> bool:
 	if a.length > 1.0 and (a.kind == EnemyAttackData.Kind.CHARGE or a.kind == EnemyAttackData.Kind.THRUST):  # 길을 따라 잇달아
 		var ax := a.long_axis(e.attack.aim_origin if e.attack.aim_origin != Vector2.ZERO else e.global_position, e.attack.aim_dir)
 		return run(h, ax[0], ax[1], float(ax[2])) != null
-	return play(h, spot(e, a, h as BossHitData), a.radius, a.ring_inner, e) != null
+	var at := spot(e, a, h as BossHitData)
+	var n := play(h, at, a.radius, a.ring_inner, e)
+	BossHitExtra.after(n, h as BossHitData, e, at, a.radius)
+	return n != null
 
 
 ## 중장 무기의 벤 자국 (순수, 시험용): 한 바퀴 도는 베기는 도는 획으로.
