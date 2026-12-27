@@ -96,7 +96,7 @@ float light_at(float k, float t) {
 		if (t < part.x || t >= part.y) {
 			return 0.0;
 		}
-		return t < 0.0 ? 1.0 : (0.74 + 0.26 * exp(-mod(t, stand_beat) * 16.0)) * clamp(1.0 - (t - stand) / 0.14, 0.0, 1.0);
+		return t < 0.0 ? 1.0 : (0.74 + 0.26 * exp(-mod(t, stand_beat) * 16.0)) * clamp(1.0 - (t - stand - 0.07) / 0.07, 0.0, 1.0);  // 먼저 가늘어지고(vertex의 gone) 그 다음 어두워진다
 	}
 	if (t < 0.0) {
 		return 1.0;
@@ -160,16 +160,20 @@ void vertex() {
 		}
 	}
 	float share = COLOR.b;
-	bool ending = stand <= 0.0 && (road ? inst.y > 5.5 && mod(floor(inst.w), 64.0) < 32.0 : k > 0.5 && k < 1.5 && fract(inst.w) * 8.0 > 1.05);  // 완성의 마지막 번쩍임
-	if (ending) {  // 꺼질 때는 가지마다 끝에서부터 가늘어지며 뿌리로 걷힌다 (가는 끝이 먼저 0이 된다). 통째로 옅어지기만 하지 않게 (메인 12-28)
-		share = max(share - (trunk > 0.75 ? 0.55 : 0.75) * sm(0.1, 0.4, age - fall), 0.0);
+	// 완성·변형의 마지막 번쩍임이 꺼질 때는 가지마다 끝에서부터 가늘어지며 뿌리로 걷힌다 (가는 끝이 먼저 0이 된다). 통째로 옅어지기만 하지 않게 (메인 12-28)
+	float gone = 0.0;
+	if (road) {  // 벽력돌파 완성
+		gone = inst.y > 5.5 && mod(floor(inst.w), 64.0) < 32.0 ? sm(0.1, 0.4, age - fall) : 0.0;
+	} else if (k > 0.5 && k < 1.5) {  // 낙뢰: 선 기둥은 다 선 뒤, 튀는 벼락의 굵은 것은 0.1초만 서니 꽂히자마자. 0장(굵기 1)은 그대로
+		gone = stand > 0.0 ? sm(stand, stand + 0.13, age - fall) : (fract(inst.w) * 8.0 > 1.05 ? sm(0.035, 0.1, age - fall) : 0.0);
 	}
+	share = max(share - (trunk < 0.75 ? 0.75 : (road ? 0.55 : 0.85)) * gone, 0.0);
 	body = base * share * mix(0.45, 1.0, lit) * (age > fall && age < fall + 0.035 ? 1.3 : 1.0);
 	if (k > 4.5) {
 		body *= mix(0.3, 1.0, sm(0.1, 0.7, lit));  // 불씨는 가는 선
 	}
 	ext = body * 2.6 + 12.0 * (k < 1.5 && k > 0.5 ? 2.2 : 1.0) * (0.35 + 0.65 * share);
-	ext *= ending ? min(share * 12.0, 1.0) : 1.0;
+	ext *= mix(1.0, min(share * 12.0, 1.0), min(gone * 4.0, 1.0));
 	vec2 n = (COLOR.rg * 2.0 - 1.0) * 2.0;
 	if (k < 1.5 && trunk > 0.9) {  // 땅에 닿는 끝은 뾰족하게 모인다 (뚝 잘린 직선이 아니게)
 		bool thick = k > 0.5 && fract(inst.w) * 8.0 > 1.05;  // 굵어진 큰 기둥은 폭만큼 위에서부터: 마지막 한 마디에서만 좁히면 그 마디가 비스듬한 직선으로 섰다 (33)
@@ -299,7 +303,7 @@ void fragment() {
 	}
 	float glow = exp(-max(d - b, 0.0) / (body * 0.75 + 3.0)) * (1.0 - sm(ext * 0.6, ext, d)) * ends;
 	glow *= filled ? 0.7 : 1.0;  // 가지 사이가 빛으로 메워지지 않게
-	if (filled && trunk > 0.75) {  // 번짐의 폭도 길의 두 끝으로 갈수록 좁아진다: 몸만 가늘어지고 빛은 그물 폭 그대로 서서, 마지막 쾅의 끝이 곧게 잘린 네모로 보였다 (33)
+	if (filled && trunk > 0.75) {  // 번짐의 폭도 길의 두 끝으로 갈수록 좁아진다 (가운데의 바깥 빛도 조금 준다): 몸만 가늘어지고 빛은 그물 폭 그대로 서서, 마지막 쾅의 끝이 곧게 잘린 네모로 보였다 (33)
 		float wide = ext * sqrt(sm(0.0, 0.24, s) * sm(1.0, 0.76, s)) + 0.01;
 		glow *= sm(wide, wide * 0.3, d);
 	}

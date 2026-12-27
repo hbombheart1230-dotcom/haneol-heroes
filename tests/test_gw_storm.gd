@@ -331,3 +331,10 @@ func test_forms_throw_no_stones() -> void:
 	assert_int(s._stones.live()).is_equal(0)
 	s.land_big(Vector2.ZERO, 100.0)
 	assert_int(s._stones.live()).is_equal(1)
+	var l := LightningSkill.new()
+	assert_bool(GwStorm.stony(l)).is_true()
+	l.leap_count = 3
+	assert_bool(GwStorm.stony(l)).is_false()
+	l.leap_count = 0
+	l.pillar_strikes = 8
+	assert_bool(GwStorm.stony(l)).is_false()
