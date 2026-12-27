@@ -24,10 +24,11 @@ func test_every_archer_elite_and_mid_only_snaps_the_string() -> void:
 
 
 func test_guns_commanders_and_other_blows_keep_their_own() -> void:
-	for id: String in ["waegun_gunner_captain", "my_gun_leader", "mk_frog", "gu_ink_rain_frog", "cc2_frog", "cc2_frog_elite", "fg_clan_chief"]:
+	for id: String in ["waegun_gunner_captain", "my_gun_leader", "mk_frog", "cc2_frog", "cc2_frog_elite", "fg_clan_chief"]:
 		var x := _shot(id)
 		assert_array(x).override_failure_message(id).is_not_empty()
 		assert_bool(WindPassFx.snap(x[0], x[1], Vector2.ZERO)).override_failure_message(id).is_false()
+	assert_bool((load("res://data/enemies/gu_ink_rain_frog.tres") as EnemyData).no_bow).is_true()  # 보통 공격 표에는 쏘기가 없다
 	var y := _shot("silla_archer")
 	var chief := (y[0] as Enemy).data.duplicate() as EnemyData  # 대장이 쏘면 제 효과 그대로
 	chief.is_boss = true
