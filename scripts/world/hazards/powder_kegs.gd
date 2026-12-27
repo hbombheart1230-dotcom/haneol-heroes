@@ -237,7 +237,7 @@ func _draw() -> void:
 	KegDraw.draw(self, data, plan, EnemyAttack.now_sec())
 
 
-## 붙은 통의 폭발 둘레 (붉은 고리 + 먹 번짐, 심지가 탈수록 짙게) — 양날: 속이 먹 (적도 맞는다), 테가 붉다 (나도 맞는다).
+## 붙은 통의 폭발 둘레 (붉은 고리 + 먹 번짐, 심지가 탈수록 짙게) — 양날: 속이 먹 (끌어들여 써먹는 전장의 것), 테가 붉다 (나도 맞는다).
 func _draw_rim() -> void:
 	var red := TelegraphStyleData.default().seal_dull
 	for i in plan.at.size():

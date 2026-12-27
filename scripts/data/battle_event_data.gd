@@ -108,7 +108,7 @@ func make() -> Node2D:
 	return BattleEvent.new(self)
 
 
-## 테 색 (33, 메인 12-27): 양날 사건은 속이 먹 (적도 맞는다), 테가 붉다 (나도 맞는다). 나머지는 속과 같다.
+## 테 색 (33, 메인 12-27): 양날 사건은 속이 먹 (끌어들여 써먹는 전장의 것), 테가 붉다 (나도 맞는다). 적이 나를 노리고 쏘는 것은 적이 함께 맞아도 속까지 붉다.
 func rim_color() -> Color:
 	return TelegraphStyleData.default().seal_dull if side == Camp.BOTH and hits_hero() else tell_color()
 
