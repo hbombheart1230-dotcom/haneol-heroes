@@ -177,3 +177,17 @@ func test_late_echo_drops_after_zone_hop() -> void:
 	assert_bool(CastLife.over(ctx, gen)).is_true()
 	assert_bool(run.tick(0.1)).is_true()  # 기다리던 짝패가 새 구역에서 나오지 않는다
 	assert_bool(run.cancelled).is_true()
+
+
+# 긴 칼바람 그림: 날아가는 초승달의 각은 줄로 좁힌 부채각이 아니라 완성과 같은 각, 막타의 현은 맞는 줄 폭 그대로 (작은 조각이 되지 않는다).
+func test_long_blade_crescent_keeps_the_completion_arc() -> void:
+	var s := BladeStormSkill.new()
+	s.look = BladeStormLook.new()
+	s.look.crescent = YiCrescentData.new()
+	s.cone_deg = 130.0 * 0.32
+	s.cone_k = 0.32
+	s.radius = 525.0
+	var done := minf(130.0 * s.look.crescent.last_arc_k, s.look.crescent.last_max_deg)
+	assert_float(BladeLineFly.arc_deg(s)).is_equal_approx(done, 0.01)
+	var chord := 2.0 * (BladeLineFly.visible_width(s) / (2.0 * sin(deg_to_rad(done) * 0.5))) * sin(deg_to_rad(done) * 0.5)
+	assert_float(chord).is_equal_approx(BladeLineFly.visible_width(s), 0.01)
