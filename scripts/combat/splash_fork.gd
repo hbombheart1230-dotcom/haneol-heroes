@@ -17,6 +17,8 @@ static func pick(tree: SceneTree, hit: Enemy, at: Vector2, radius: float, forks:
 			continue
 		if en.data and en.data.get("auto_target") == false:
 			continue  # 목책처럼 자동 공격이 고르지 않는 적은 갈래도 안 튄다 (Projectile.splash와 같음; get = 칸 없는 가지에서도 돎)
+		if not StrongestFoe.seen(en):
+			continue  # 튈 적을 고르는 것이니 화면에 보이는 적만
 		var h := en.get_node_or_null("Health") as Health
 		var d := en.global_position.distance_to(at)
 		if h == null or not h.is_alive() or d > radius or d <= min_dist:  # min_dist 안 = 둘레 번짐이 이미 맞힘

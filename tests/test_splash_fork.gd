@@ -92,3 +92,36 @@ func test_fork_skips_non_auto_target() -> void:
 	pr.splash(hit)
 	assert_int(wall.health.current).is_equal(wall_hp)
 	assert_int(a.health.current).is_equal(a_hp - 5)
+
+
+## 번지는 글자 패 (32): 한 장마다 갈래 +1, 번짐 1.15배. 석 장이면 다섯 적에게 튄다.
+func test_the_spread_card_adds_a_fork_each() -> void:
+	var sj: HeroData = load("res://data/heroes/sejong.tres")
+	var card: UpgradeDef = sj.upgrade_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.id == &"letters_splash")[0]
+	assert_int(card.max_stacks).is_equal(3)
+	var d := sj.attack.duplicate() as BasicAttackData
+	d.ranged_splash_fork_gap = 0.0
+	var hit := _enemy(Vector2.ZERO)
+	for i in 8:
+		_enemy(Vector2.from_angle(i * 0.7) * (70.0 + 6.0 * i))
+	for n in 4:
+		assert_int(d.ranged_splash_forks).is_equal(2 + n)
+		assert_float(d.ranged_splash_radius).is_equal_approx(130.0 * pow(1.15, n), 0.01)
+		assert_int(SplashFork.run(get_tree(), hit, Vector2.ZERO, d, 1, d.ranged_splash_radius, d.ranged_splash_ring)).is_equal(2 + n)
+		for m: StatMod in card.mods:
+			assert_str(String(m.target)).is_equal("attack")
+			d.set(m.property, m.apply_to(d.get(m.property)))
+
+
+## 튈 적은 화면에 보이는 적 가운데서만 고른다.
+func test_forks_pick_only_foes_on_screen() -> void:
+	var cam: Camera2D = auto_free(Camera2D.new())
+	add_child(cam)
+	cam.make_current()
+	cam.force_update_scroll()
+	var edge := CameraView.rect(get_viewport()).end.x
+	var hit := _enemy(Vector2(edge - 60.0, 0))
+	var inside := _enemy(Vector2(edge - 160.0, 0))
+	var out := _enemy(Vector2(edge + 60.0, 0))
+	assert_bool(StrongestFoe.seen(out)).is_false()
+	assert_array(SplashFork.pick(get_tree(), hit, hit.global_position, 130.0, 5)).contains_exactly([inside])
