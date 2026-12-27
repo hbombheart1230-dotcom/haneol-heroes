@@ -31,6 +31,15 @@ func _slot(slot: String, secs: float) -> void:
 			var k: float = got / maxf(table[target], 1.0)
 			var range_v: Vector2 = GOOD[f[1]][target]
 			print("[yi-form-dmg] mode=%s slot=%s form=%s side=%s target=%s base=%.1f form_dmg=%.1f ratio=%.2f %s" % ["20s" if secs > 0.0 else "once", slot, f[0], f[1], target, table[target], got, k, "OK" if k >= range_v.x and k <= range_v.y else "벗어남(%.2f~%.2f)" % [range_v.x, range_v.y]])
+	for target in ["떼", "대장"]:  # 0장(패 없음) 대비: 변형이 0장 기본보다 약해지는 자리가 없는지 (12-28 메인)
+		var z := 0.0
+		for sd: int in Lib.SEEDS:
+			var r: Array = await Lib.one(self, "yi_sun_sin", 0, slot, 0, 0, target, sd, &"", false, secs)
+			z += r[0]
+		z /= Lib.SEEDS.size()
+		for f: Array in FORMS[slot]:
+			var got := await _mean(slot, target, StringName(f[0]), false, secs)
+			print("[yi-form-dmg] zero mode=%s slot=%s form=%s target=%s zero=%.1f form_dmg=%.1f vs_zero=%.2f" % ["20s" if secs > 0.0 else "once", slot, f[0], target, z, got, got / maxf(z, 1.0)])
 	assert_float(float(table["대장"])).is_greater(0.0)
 
 
