@@ -110,6 +110,40 @@ func test_everything_goes_under_the_boss_finisher() -> void:
 		ev.host.free()
 
 
+## 두 층이 어느 차례로 그려도 같은 답: 한 때(u)에 번호마다 한 번만 잰다. 중장이 놓은 바닥 표시에도 비킨다.
+func test_both_layers_get_one_answer_and_commander_marks_count() -> void:
+	var ev := _event()
+	var foe: Enemy = ENEMY_SCENE.instantiate()
+	foe.data = load("res://data/enemies/waegun_heavy.tres")
+	add_child(auto_free(foe))
+	foe.set_physics_process(false)
+	ev.begin_warn()
+	var show := ev.show_node
+	var reds: SetPieceReds = show._ships.reds
+	var spot := Vector2(300, 300)
+	var d := BossMarkData.new()
+	var mark: BossMark = null
+	var seen := PackedFloat32Array()
+	for i in 30:
+		if i == 6:
+			mark = BossMark.drop(foe, d, spot, 5.0, 1)
+			mark.set_physics_process(false)
+		if i == 18:
+			mark.free()
+		ev.clock.warn = 0.6 - i * 0.01
+		show._physics_process(0.0)
+		reds.look()
+		var top := reds.squat(3, spot, 20.0)  # 위 층이 먼저
+		var top_low := reds.is_low(3)
+		reds.look()
+		assert_float(reds.squat(3, spot, 20.0)).is_equal(top)
+		assert_bool(reds.is_low(3)).is_equal(top_low)
+		seen.append(top)
+	assert_float(seen[5]).is_equal(1.0)
+	assert_float(seen[17]).is_equal_approx(EVENT.show.scene.under_red, 0.01)
+	assert_float(seen[29]).is_equal(1.0)
+
+
 func test_flames_catch_when_fire_arrives_and_scene_rests() -> void:
 	var ev := _event()
 	var view := ev.host.view_rect()
