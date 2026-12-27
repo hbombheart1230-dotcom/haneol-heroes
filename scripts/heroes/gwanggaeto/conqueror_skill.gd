@@ -173,7 +173,7 @@ func _ground(ctx: SkillContext, center: Vector2, k: float) -> void:
 	if quake_ground:
 		GwQuakeGround.stamp(ctx.fx, center, radius + ring_edge_px, k, SkillGrowthData.get_default().stage_of(vfx_level))
 	if stamp_vfx and (seal_ratio <= 0.0 or restamp_delay <= 0.0) and SkillFxGate.open(self, stamp_from_stage):  # 깊은 옥새는 제 자리에 한 번만
-		ConquerorSealFx.stamp(ctx, stamp_vfx, center, k, vfx_level)
+		ConquerorSealFx.stamp(ctx, stamp_vfx, center, k, vfx_level, radius + ring_edge_px)
 
 
 ## 앞 쿵: 고리 하나 + 흔들림.

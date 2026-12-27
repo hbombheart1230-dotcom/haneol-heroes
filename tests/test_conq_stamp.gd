@@ -118,6 +118,14 @@ func _u(seal: ConquerorSealFx, key: String) -> float:
 	return seal._mat.get_shader_parameter(key)
 
 
+## 王의 윗획이 발에 안 가리게 내려 찍되, 아랫변은 땅이 갈라지는 끝을 안 넘는다.
+func test_the_seal_sits_below_the_feet() -> void:
+	for side: float in [180.0, 220.0, 250.0]:
+		assert_float(ConquerorSealFx.ahead_of(side, INF)).is_equal_approx(side * ConquerorSealFx.AHEAD, 0.01)
+		assert_float(ConquerorSealFx.ahead_of(side, 250.0) + side * 0.5).is_less_equal(250.0)
+	assert_float(ConquerorSealFx.ahead_of(182.0, 240.0)).is_greater(182.0 * 0.47 + 40.0)  # 0장은 한 획 (40px) 넘게 내려온다
+
+
 ## 잇달아 쓰면 앞 옥새는 걷힌다: 글자가 포개지지 않는다.
 func test_a_new_cast_replaces_the_old_seal() -> void:
 	var c := _build(GW).hero.kit.counter as ConquerorSkill

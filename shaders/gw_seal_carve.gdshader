@@ -55,13 +55,13 @@ float stroke(vec2 p) {
 	return smoothstep(0.24, 0.36, s.g * s.a) * step(max(abs(q.x), abs(q.y)), 0.8) * (1.0 - step(0.42, q.x) * step(q.y, -0.42));
 }
 
-// 도장 테두리의 가운데 줄까지 (모서리는 살짝 둥글다, half_px의 몫)
+// 도장 테두리의 가운데 줄까지 (half_px의 몫)
 float box(vec2 p) {
-	vec2 a = abs(p) / half_px - 0.72;
-	return length(max(a, vec2(0.0))) + min(max(a.x, a.y), 0.0) - 0.17;
+	vec2 a = abs(p) / half_px - 0.84;
+	return length(max(a, vec2(0.0))) + min(max(a.x, a.y), 0.0) - 0.05;
 }
 
-// 도장 테두리 (사용자 12-27 "네모칸도 해줘야지"): 王 획의 0.7배 굵기로 네 변이 이어진다. 붓결로 가장자리가 울고, 두 군데 이가 빠지고, 한 모서리가 닳았다.
+// 도장 테두리 (사용자 12-27 "네모칸도 해줘야지"): 王 획의 0.7배 굵기로 네 변이 이어진다. 굵기가 조금씩 변하고, 두 군데 이가 빠지고, 모서리마다 다르게 닳았다.
 float frame(vec2 p) {
 	float d = abs(box(p));
 	if (d > 0.12) {
@@ -70,10 +70,12 @@ float frame(vec2 p) {
 	bool flat_side = abs(p.y) > abs(p.x);
 	vec2 along = flat_side ? p : p.yx;
 	vec2 q = p / half_px;
-	float w = 0.074 + 0.05 * (noise(along / vec2(170.0, 26.0) + 0.7) - 0.5);
+	float side = flat_side ? sign(p.y) : 3.0 * sign(p.x);
+	float w = 0.076 + 0.045 * (noise(along / vec2(170.0, 26.0) + 0.7) - 0.5) + 0.045 * chip(along.x, half_px * 0.42, side * 17.0);
 	float bite = min(length((q - vec2(1.0, -0.34)) * vec2(1.0, 1.3)), length((q - vec2(-0.5, 1.0)) * vec2(1.2, 1.0)));
-	bite = min(bite, length(q + 0.98) - 0.03);
 	float cut = smoothstep(0.055, 0.085, bite + 0.06 * (noise(p / 40.0) - 0.5));
+	vec2 worn = 1.0 - abs(q);  // 모서리 끝이 비스듬히 닳는다 (자리마다 다르게)
+	cut *= smoothstep(0.0, 0.03, worn.x + worn.y - 0.05 - 0.11 * h1(sign(q.x) + 3.0 * sign(q.y)) + 0.05 * (noise(p / 60.0) - 0.5));
 	float dry = 1.0 - 0.85 * smoothstep(0.68, 0.76, noise(along / vec2(210.0, 15.0) + 0.3));
 	return (1.0 - smoothstep(w - 0.018, w + 0.012, d)) * cut * dry;
 }
@@ -143,7 +145,13 @@ void fragment() {
 	if (fill > 0.0 && cool < 1.0) {
 		float ragged = 0.35 * (noise(p / 80.0 + 0.2) - 0.5) * step(fill, 0.999);
 		float run = smoothstep(0.0, 0.1, reach - r - ragged);
-		vec3 s = mix(seal(p).rgb, mix(vec3(0.72, 0.4, 0.06), vec3(1.0, 0.78, 0.22), smoothstep(0.25, 0.7, noise((abs(p.y) > abs(p.x) ? p : p.yx) / vec2(420.0, 90.0) + 0.5))), edge);
+		vec3 s = seal(p).rgb;
+		if (edge > 0.0) {  // 테두리의 금은 王의 맨 아랫획에서 떠 온다: 같은 붓, 같은 금
+			vec2 a = abs(p.y) > abs(p.x) ? vec2(p.x * sign(p.y), abs(p.y)) : vec2(-p.y * sign(p.x), abs(p.x));
+			a = a / half_px;
+			float x = 195.0 + 92.0 * clamp(a.x, -1.0, 1.0);
+			s = mix(s, textureLod(seal_tex, vec2(x, 266.0 - 0.09 * x + 70.0 * clamp(a.y - 0.89, -0.1, 0.1)) / 384.0, 0.0).rgb, edge);
+		}
 		vec3 gold = mix(s * 1.05, vec3(1.0, 0.9, 0.52), 0.75 * flash * smoothstep(0.2, 0.6, s.g));
 		gold += vec3(0.35, 0.25, 0.08) * exp(-max(reach - r, 0.0) * 9.0) * step(fill, 0.999);
 		float k = clamp(cool * 1.6 - 0.6 * (1.0 - clamp(r / 1.3, 0.0, 1.0)) - 0.5 * fine, 0.0, 1.0);
