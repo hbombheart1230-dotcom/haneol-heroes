@@ -22,6 +22,7 @@ func after_test() -> void:
 	for k in KEYS:
 		gs.set(k, _saved[k])
 	FullUnlock.rules_override = null
+	HeroUnlock.rules_override = null
 	FirstTimeTip.instance = null
 	get_tree().paused = false
 	GameTime.reset()
@@ -283,6 +284,7 @@ func test_win_line_tells_the_truth_about_the_next_battlefield() -> void:
 
 
 func test_list_points_to_the_newly_called_hero_until_met() -> void:
+	HeroUnlock.rules_override = LockRig.ordered()
 	var heroes: Array = [load("res://data/heroes/gwanggaeto.tres"), load("res://data/heroes/sejong.tres")]
 	GameSettings.hero_unlock_seen = PackedStringArray()
 	GameSettings.hero_unlock_pending = ""

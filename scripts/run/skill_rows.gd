@@ -120,6 +120,16 @@ static func place(b: RunBuild, u: UpgradeDef, stacks: Dictionary) -> UpgradeDef:
 	return same[0] if not same.is_empty() else (room[0] if not room.is_empty() else null)
 
 
+## 두 줄을 다 채운 기술이 하나라도 있나 (고른 장 수로만 센다).
+static func any_done(pool: UpgradePool, stacks: Dictionary) -> bool:
+	var filled := {}
+	for c in pool.upgrades:
+		if c and c.row != &"" and not c.mods.is_empty():
+			var slot: StringName = c.mods[0].target
+			filled[slot] = int(filled.get(slot, 0)) + mini(int(stacks.get(c.id, 0)), full())
+	return filled.values().any(func(n: int) -> bool: return n >= full() * 2)
+
+
 ## 이 패의 뽑기 배율: 덤을 받는 기술의 두 패면 row_pull, 아니면 1.
 static func pull_of(pool: UpgradePool, u: UpgradeDef, stacks: Dictionary) -> float:
 	var g := SkillGrowthData.get_default()
