@@ -59,6 +59,10 @@ extends SkillDef
 @export var twin: int = 0
 @export var twin_k: float = 0.6
 @export var twin_gap: float = 0.35
+## 작은 화폭이 다른 무리로 갔을 때 큰 화폭 안의 큰 적(정예부터)만 더 받는 몫 (화폭 피해의 몫, 넓게 장 수마다): 안쪽 · 감기는 가장자리.
+## 완성이 낮춘 몫을 앞 장만큼만 메운다. 졸병은 그대로 (떼가 이미 31의 1.34배, 메인 12-27).
+@export var twin_big_in: PackedFloat32Array = PackedFloat32Array()
+@export var twin_big_rim: PackedFloat32Array = PackedFloat32Array()
 @export var twin_crowd: int = 3    ## 이만큼 모여야 무리다 (대장·중장은 혼자여도)
 @export var twin_apart: float = 0.35  ## 작은 화폭의 가운데는 큰 화폭 끝에서 제 반경의 이만큼 밖
 @export_group("변형 (32, CanvasForms)")
@@ -115,6 +119,7 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 		var spot := twin_spot(ctx, center, radius_for(c), radius_for(c) * twin_k)
 		if spot.is_finite():
 			_twin_after(ctx, c, center, spot)
+			return open(ctx, c, center, 0.0, true)
 		else:
 			return open(ctx, c, center, twin_k)
 	return open(ctx, c, center)
@@ -143,13 +148,20 @@ func power() -> float:
 	return damage * damage_mult * (wide_fill[mini(wide_cards(), wide_fill.size() - 1)] if not wide_fill.is_empty() else 1.0)
 
 
+## 작은 화폭이 다른 무리로 갔을 때 큰 적의 덤 (twin_big_*).
+func big_fill(rim: bool) -> float:
+	var t := twin_big_rim if rim else twin_big_in
+	return t[mini(wide_cards(), t.size() - 1)] if not t.is_empty() else 0.0
+
+
 ## 넓게를 고른 장 수 (두 줄 셈일 때만).
 func wide_cards() -> int:
 	return SkillRows.wide_of(vfx_level) if SkillRows.packed(vfx_level) else 0
 
 
 ## center에 화폭 하나를 펼친다 (가두고 조인다). core > 0: 안의 적 모두 펼치지 않은 작은 화폭의 피해(core배)까지 받는다 (가운데만 주면 가장자리는 완성의 감산만 남아 3장보다 약했다, 12-27).
-func open(ctx: SkillContext, c: float, center: Vector2, core: float = 0.0) -> TrapRun:
+## away: 작은 화폭이 다른 무리로 갔다 (큰 적만 twin_big_* 만큼 더).
+func open(ctx: SkillContext, c: float, center: Vector2, core: float = 0.0, away: bool = false) -> TrapRun:
 	var r := radius_for(c)
 	ctx.foretell(center)  # 펼쳐질 화폭으로 먹 기운이 모인다
 	var trapped: Array[Enemy] = []
@@ -166,7 +178,7 @@ func open(ctx: SkillContext, c: float, center: Vector2, core: float = 0.0) -> Tr
 	var n := hits_for(c)
 	var squeezed := n > 1 and not trapped.is_empty()
 	if squeezed:
-		_squeeze(ctx, trapped, center, r, n, core)
+		_squeeze(ctx, trapped, center, r, n, core, away)
 	var run := TrapRun.new(self, ctx, trapped, center, r)
 	run.squeezed = squeezed
 	run.mark_time = _stage_val(mark_by_stage, c, 0.0)
@@ -259,7 +271,7 @@ func squeeze_gap(hits: int = -1) -> float:
 	return span / float(n - 1) if is_equal_approx(a, 1.0) else span * (1.0 - a) / (1.0 - pow(a, n - 1))
 
 
-func _squeeze(ctx: SkillContext, trapped: Array[Enemy], center: Vector2, r: float, n: int, core: float = 0.0) -> void:
+func _squeeze(ctx: SkillContext, trapped: Array[Enemy], center: Vector2, r: float, n: int, core: float = 0.0, away: bool = false) -> void:
 	var rake := WaveRake.standalone(ctx, center, squeeze_gap(n))
 	rake.accel = squeeze_accel
 	rake.sfx = &"mat_ink"
@@ -271,7 +283,8 @@ func _squeeze(ctx: SkillContext, trapped: Array[Enemy], center: Vector2, r: floa
 	for en in trapped:
 		var out := en.global_position - center
 		var pushed := hold_rim <= 0 and not (CanvasSwirl.under(out, r, land) and CanvasSwirl.draggable(en))  # 곧 안으로 쓸릴 적은 밖으로 밀지 않는다
-		var pl := WaveRake.plan(dmg + roundi(dmg * core), n, squeeze_last_weight, final_push if pushed else 0.0, 0.0)  # 밀침은 마지막 타에만
+		var more := core if not away or StrongestFoe.rank(en) == 0 else big_fill(CanvasSwirl.under(out, r, land))
+		var pl := WaveRake.plan(dmg + roundi(dmg * more), n, squeeze_last_weight, final_push if pushed else 0.0, 0.0)  # 밀침은 마지막 타에만
 		rake.schedule(en, squeeze_start, pl[0], pl[1], out.normalized() if out.length_squared() > 1.0 else Vector2.RIGHT)
 	if beats:
 		var t := squeeze_start

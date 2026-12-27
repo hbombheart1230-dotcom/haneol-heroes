@@ -57,3 +57,29 @@ func test_a_far_twin_never_weakens_a_big_foe(timeout := 300000) -> void:
 		for i in WHO.size():
 			assert_int(int(was[i])).is_greater(0)
 			assert_int(int(now[i])).override_failure_message("난이도 %d %dm%d → 완성, %s: %d → %d" % [st[0], st[1], st[2], WHO[i], was[i], now[i]]).is_greater_equal(floori(int(was[i]) * 0.98))
+
+
+## 대장 하나만 있으면 '풀리는 화폭'은 완성의 덤을 잃는다: 쓸어버리기라 대장에게 약하되 0.7 아래로는 안 내려간다 (메인 12-27).
+@warning_ignore("unused_parameter")
+func test_the_unrolling_form_keeps_its_share_on_a_lone_boss(timeout := 300000) -> void:
+	for st: Array in [[0, 3], [1, 4]]:
+		for at: float in [60.0, 150.0, 300.0]:
+			var got := []
+			for form: float in [0.0, 1.02]:
+				var s := _canvas(st[0], st[1], st[1])
+				s.unroll_ratio = form
+				enemies.clear()
+				var e := _foe(Vector2(0, at), BOSS)
+				ctx.skill = s
+				var run := s.cast(ctx, 1.0)
+				for i in 300:
+					await get_tree().physics_frame
+					if run and not run.finished:
+						run.tick(1.0 / 60.0)
+				got.append(int(e.get_meta(&"raw")))
+				e.free()
+				for c in get_children():
+					if c is DamageZone or c is CanvasSwirl or c is WaveRake:
+						c.free()
+			print("[form-dmg] 풀리는 화폭, 대장 하나 (난이도 %d, %.0fpx): 완성 %d → 변형 %d (%.2f배)" % [st[0], at, got[0], got[1], float(got[1]) / got[0]])
+			assert_float(float(got[1]) / got[0]).is_between(0.7, 0.9)
