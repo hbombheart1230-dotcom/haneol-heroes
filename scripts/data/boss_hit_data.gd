@@ -11,6 +11,8 @@ extends Resource
 @export var own_floor: bool = false
 ## 겹마다 한꺼번에 살아 있는 자리 수. 달리는 발굽처럼 잇달아 많이 디디는 것만 늘린다.
 @export var slots: int = 16
+## 0보다 크면 이 층에 올린다 (FxLayer는 5): 맞는 그림이 제 조각을 덮을 때만. 0 = 첫 적 아래.
+@export var z: int = 0
 ## 켜면 띠 표시에서 물 면 하나가 띠를 가로질러 밀고 간다 (TideBandFx). 다른 겹은 그리지 않는다.
 @export var surge: bool = false
 ## 세우는 기술(깃발·방패, EnemyAttackData.spawn_toward_px)이 터지는 자리. 세운 것이 맞는 원 밖에 서면 (모용희 방패 성벽: 반지름 70, 90 비껴 섬)
@@ -69,6 +71,10 @@ extends Resource
 @export var chip_fly: float = 0.42
 ## 0 = 모난 돌·널 (구르고 튄다), 1 = 젖은 진흙 (둥글고, 날 때 꼬리가 늘어지고, 떨어지면 납작하게 붙어 잠깐 남는다).
 @export_range(0.0, 1.0) var chip_soft: float = 0.0
+## 켜면 뾰족한 파편: 앞이 날카롭고 테가 얇다. 날아가는 쪽을 보고 늘어나며 옅어진다 (정예·중장 창끝 터짐 33).
+@export var chip_shard: bool = false
+## 조각의 테 색. 비면(투명) 색 벌의 먹.
+@export var chip_edge: Color = Color(0, 0, 0, 0)
 ## 조각이 남는 시간 (초).
 @export var chip_life: float = 1.0
 @export var chip_dark: Color = Color(0.5, 0.33, 0.17)

@@ -50,3 +50,16 @@ func test_what_flies_past_the_hit_is_gone_at_once() -> void:
 				assert_float(maxf(maxf(h.life, h.chip_life), h.crack_life)).override_failure_message(h.resource_path).is_less_equal(0.2)
 				assert_float(h.fly + h.trail if h.jets else 0.0).is_less_equal(0.2)  # 가는 줄기도 그 안에
 				assert_bool(h.crown or h.shade or h.dust > 0).is_false()
+
+
+## 조각은 네모가 아니라 뾰족한 파편, 테는 얇게 (메인 12-28). 다른 기술의 조각은 전과 같은 그물·층.
+func test_pieces_are_thin_edged_shards_only_here() -> void:
+	for f: String in ["earth", "snow", "blizzard", "ice", "earth_clods"]:
+		assert_bool((load("res://data/vfx/hit/tip_%s.tres" % f) as BossHitData).chip_shard).override_failure_message(f).is_true()
+	assert_object(BossHitMesh.shards()).is_not_same(BossHitMesh.chips())
+	assert_object(BossHitMesh.shards()).is_same(BossHitMesh.shards())
+	var plain := BossHitData.new()
+	assert_bool(plain.chip_shard).is_false()
+	assert_int(plain.z).is_equal(0)
+	assert_float(plain.chip_edge.a).is_equal(0.0)
+	assert_float(plain.chip_life).is_equal(1.0)
