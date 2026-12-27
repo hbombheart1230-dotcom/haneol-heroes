@@ -11,7 +11,7 @@ const BLOOMS: Array[Vector3] = [Vector3(1.2, 0.95, -0.35), Vector3(0.9, 0.62, 0.
 const OPEN := 0.11       ## 꽃이 벌어지는 초: 맞는 순간에 다 핀다
 const LEAP_DRY := 0.3    ## 마지막 타 뒤 꽃과 남은 꽃잎이 마르는 초
 const STREAM := 6          ## 튀는 줄기 하나의 꽃잎
-const STREAM_GAP := 0.13   ## 앞 꽃잎과의 사이 (한 번 튀는 길의 몫)
+const STREAM_GAP := 0.17   ## 앞 꽃잎과의 사이 (한 번 튀는 길의 몫)
 const STREAM_SIZE := 78.0
 const HEAD := 1.35         ## 맨 앞 꽃잎의 크기 몫: 뒤로 갈수록 가늘어져 한 획처럼 가는 쪽을 가리킨다
 const REST := 0.3          ## 지나간 길의 꽃잎이 제 타 뒤에 남는 초 (다음 튐이 읽히게 먼저 간 길부터 걷힌다)
@@ -195,7 +195,9 @@ func _stream(b: SaBrushBatch, h: Dictionary) -> void:
 		var k := now - STREAM_GAP * j
 		if k > 0.0 and k <= 1.0:
 			var size := STREAM_SIZE * HEAD * (1.0 - 0.72 * j / (STREAM - 1.0))
-			b.piece(_leap_at(h, k), Vector2(1.1, 0.72) * size, _leap_way(h, k), Color(PINK if j % 2 == 0 else PALE, 1.0 - 0.1 * j))
+			var way := _leap_way(h, k)
+			var loose := sin(float(h["turn"]) + j * 2.3) * j / (STREAM - 1.0)  # 뒤 꽃잎일수록 옆으로 흩날린다 (꼰 줄처럼 보이지 않게)
+			b.piece(_leap_at(h, k) + Vector2.from_angle(way).orthogonal() * 22.0 * loose, Vector2(1.1, 0.66) * size, way + 0.7 * loose, Color(PINK if j % 2 == 0 else PALE, 1.0 - 0.1 * j))
 	var puff := (now - 1.0) * PlumForms.HOP / PUFF_SECS
 	if puff <= 0.0 or puff >= 1.0:
 		return
@@ -203,7 +205,7 @@ func _stream(b: SaBrushBatch, h: Dictionary) -> void:
 	for i in PUFF:
 		var way := go + PUFF_FAN * (float(i) / (PUFF - 1) - 0.5)
 		var mid := 1.0 - absf(float(i) / (PUFF - 1) - 0.5)  # 가운데가 가장 크고 멀리
-		b.piece((h["at"] as Vector2) + Vector2.from_angle(way) * PUFF_FAR * mid * StrokeReveal.ease_out(puff), Vector2(1.1, 0.72) * STREAM_SIZE * lerpf(1.25, 0.7, puff) * mid, way,
+		b.piece((h["at"] as Vector2) + Vector2.from_angle(way) * PUFF_FAR * mid * StrokeReveal.ease_out(puff), Vector2(1.1, 0.72) * STREAM_SIZE * lerpf(1.4, 0.75, puff) * mid, way,
 			Color(PALE if i % 2 == 0 else PINK, 1.0 - puff * puff))
 
 
