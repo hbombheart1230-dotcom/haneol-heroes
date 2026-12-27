@@ -128,16 +128,19 @@ func _draw() -> void:
 	var out := WALK_OUT if walk else HintRule.DATA.fling_out if r is BossFling and not r is BossGrab else HintRule.DATA.dash_out
 	var far := lerpf(out.x, out.y, go) + HEAD_ROOM * maxf(-_way.y, 0.0) + BAR_ROOM * maxf(_way.y, 0.0)
 	var from := to_local(legs.waist(p))
-	var sz := Vector2(PX, PX * 0.9) * (FLING_BIG if r is BossFling and not r is BossGrab else 1.0)
+	var fly := r is BossFling and not r is BossGrab
+	var sz := Vector2(PX, PX * 0.9) * (FLING_BIG if fly else 1.0)
+	var rim := PALE if fly else INK  # 오이당의 밝은 종이 바닥에서는 흰 화살촉이 묻힌다: 먹 화살촉에 흰 테
+	var core := INK if fly else PALE
 	for line in PackedVector3Array() if walk else HintRule.DATA.dash_lines:  # 첫 화살촉 뒤에만: 영웅 몸에서 쏘아져 나간 길
 		var tail := line.y * go
 		if tail < 4.0:
 			continue
 		var side := _way.orthogonal() * line.x * PX
 		var mid := from + _way * (far - PX * LINE_GAP - tail * 0.5) + side
-		InkPaint.stamp(self, InkPaint.STROKE, mid, _way.angle() + PI, Vector2(tail + 8.0, line.z + 8.0), Color(INK, INK.a * a))
-		InkPaint.stamp(self, InkPaint.STROKE, mid, _way.angle() + PI, Vector2(tail, line.z), Color(PALE, PALE.a * a))
+		InkPaint.stamp(self, InkPaint.STROKE, mid, _way.angle() + PI, Vector2(tail + 8.0, line.z + 8.0), Color(rim, rim.a * a))
+		InkPaint.stamp(self, InkPaint.STROKE, mid, _way.angle() + PI, Vector2(tail, line.z), Color(core, core.a * a))
 	for i in _n * (WALK_STEPS if walk else 1):
 		var at := from + _way * (far + NEXT * i)
-		InkPaint.stamp(self, InkPaint.ARROW_HEAD, at, _way.angle(), sz * 1.32, Color(INK, INK.a * a))
-		InkPaint.stamp(self, InkPaint.ARROW_HEAD, at, _way.angle(), sz, Color(PALE, PALE.a * a))
+		InkPaint.stamp(self, InkPaint.ARROW_HEAD, at, _way.angle(), sz * 1.32, Color(rim, rim.a * a))
+		InkPaint.stamp(self, InkPaint.ARROW_HEAD, at, _way.angle(), sz, Color(core, core.a * a))
