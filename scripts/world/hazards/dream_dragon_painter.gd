@@ -1,16 +1,19 @@
 extends SetPiecePainter
 ## 오죽헌 꿈속 검은 용 그리기 (33): 움직임은 DreamDragonPlan. 몸·갈기·머리·오죽을 저마다 한 묶음으로 (삼각형 묶음 하나씩).
 ## 그림자와 영웅·중장·대장 둘레의 마디는 몸 아래 층, 나머지는 위 층 (이어진 띠라 층이 갈려도 자리는 같다).
+## 붉은 예고 위에서는 (SetPieceReds) 몸은 몸 아래에서 옅어지고 오죽은 낮아진다: 이어진 몸을 줄이면 잘록해 보인다.
 
 const BODY_CLEAR := 120.0
 const HAIR_STEPS := 10
 const STALK_STEPS := 8
+const STALK_KEY := 1000  # 붉은 예고 번호: 오죽 (몸은 마디 번호)
 
 var d: DreamDragonSceneData
 var plan: DreamDragonPlan
 var _posed_at := INF
 var _under := PackedByteArray()  # 마디마다 1 = 아래 층
 var _head_under := false
+var _pale := PackedFloat32Array()  # 마디마다 붉은 예고 위에서 남는 몫
 var _ink := InkStrips.new()
 
 
@@ -31,18 +34,19 @@ func paint(part: int) -> void:
 	var a := 1.0 - smoothstep(d.fade.x, d.fade.y, u)
 	if a <= 0.0:
 		return
+	reds.look()
 	_place(u)
 	if part != AllyShow.Part.FIRE:
 		_body(a, d.shadow_color, Vector2(0, d.shadow_drop), -1)
 		_bamboo(u, true)
 		_body(a, Color.WHITE, Vector2.ZERO, 1)
 		if _head_under:
-			_head(u, a)
-	if part != AllyShow.Part.HULL:
+			_head(u, a * _pale[0])
+	if reds.tops(part):
 		_bamboo(u, false)
 		_body(a, Color.WHITE, Vector2.ZERO, 0)
 		if not _head_under:
-			_head(u, a)
+			_head(u, a * _pale[0])
 
 
 func _place(u: float) -> void:
@@ -55,8 +59,11 @@ func _place(u: float) -> void:
 	plan.pose(u, hero.global_position - v.position if hero else Vector2(-9999, -9999))
 	var bodies := leads()
 	_under.resize(plan.spine.size())
+	_pale.resize(plan.spine.size())
 	for k in plan.spine.size():
-		_under[k] = 1 if near_lead(plan.spine[k] + v.position, bodies, BODY_CLEAR) else 0
+		var at := plan.spine[k] + v.position
+		_pale[k] = reds.squat(k, at, 0.0)
+		_under[k] = 1 if reds.is_low(k) or near_lead(at, bodies, BODY_CLEAR) else 0
 	_head_under = _under[0] == 1
 
 
@@ -69,7 +76,7 @@ func _body(a: float, col: Color, shift: Vector2, layer: int) -> void:
 		var t := float(k) / (n - 1)
 		var dir := plan.spine[maxi(k - 1, 0)] - plan.spine[mini(k + 1, n - 1)]
 		var side := dir.normalized().orthogonal() * plan.half(t)
-		var c := Color(col, col.a * a)
+		var c := Color(col, col.a * a * _pale[k])
 		_ink.edge(plan.spine[k] + o + side, plan.spine[k] + o - side, lerpf(d.body_uv.y, d.body_uv.x, t), c, k > 0 and (layer < 0 or _under[k - 1] == layer))
 	show.stamps += _ink.flush(show._cv, d.body_tex)
 
@@ -122,13 +129,14 @@ func _bamboo(u: float, under: bool) -> void:
 	var bodies := leads()
 	for i in d.bamboo_at.size():
 		var root := pin(i) + d.bamboo_at[i] * v.size
-		if near_lead(root, bodies, BODY_CLEAR, d.bamboo_tall) != under:
+		var short := reds.squat(STALK_KEY + i, root, d.bamboo_tall)
+		if (reds.is_low(STALK_KEY + i) or near_lead(root, bodies, BODY_CLEAR, d.bamboo_tall)) != under:
 			continue
 		var grow := clampf((u + warn() - 0.03 * i) / 0.25, 0.0, 1.0)
 		var gone := smoothstep(d.fade.x + 0.03 * i, d.fade.y, u)
 		if grow <= 0.0 or gone >= 1.0:
 			continue
-		var tall := d.bamboo_tall * (0.85 + 0.3 * fposmod(i * 0.618034, 1.0)) * (1.0 - pow(1.0 - grow, 3.0))
+		var tall := d.bamboo_tall * (0.85 + 0.3 * fposmod(i * 0.618034, 1.0)) * (1.0 - pow(1.0 - grow, 3.0)) * short
 		var wide := tall * d.bamboo_tex.get_width() / d.bamboo_tex.get_height() * (0.5 if root.x > v.get_center().x else -0.5)
 		var bend := plan.bend(i, u, root - v.position)
 		var p := root

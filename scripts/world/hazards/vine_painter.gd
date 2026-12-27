@@ -1,6 +1,7 @@
 extends SetPiecePainter
 ## 묵포도 넝쿨과 먹비 그리기 (33): 길과 때는 VinePlan, 판정은 VineSweepData. 한 때에 한 번 묶음을 짜고 층마다 내보낸다.
 ## 줄기·잎·먹 튐·감은 넝쿨 뒤쪽은 몸 아래 층, 감은 넝쿨 앞쪽·송이·튀는 알은 위 층 (영웅·중장·대장 둘레의 송이는 아래).
+## 붉은 예고 위에서는 (SetPieceReds) 잎·송이가 작아지고 먹 튐이 옅어진다.
 
 const STEM_STEPS := 44
 const COIL_STEPS := 26
@@ -8,6 +9,8 @@ const BODY_CLEAR := 110.0
 const CELL := {"L": Rect2(0, 0, 0.5, 0.5), "l": Rect2(0.5, 0, 0.5, 0.5), "b": Rect2(0, 0.5, 0.5, 0.5),
 	"g": Rect2(0.5, 0.5, 0.25, 0.25), "t": Rect2(0.75, 0.5, 0.25, 0.25)}
 const WHOLE := Rect2(0, 0, 1, 1)
+const BIG_KEY := 500  # 붉은 예고 번호: 큰 송이 (잎·송이는 마디 번호, 먹 튐은 1000 + 제 번호)
+const MARK_KEY := 1000
 
 var d: VineSceneData
 var plan: VinePlan
@@ -68,12 +71,13 @@ func _root(p: Vector2) -> Vector2:
 
 
 func paint(part: int) -> void:
+	reds.look()
 	_build()
 	var cv: CanvasItem = show._cv
 	if part != AllyShow.Part.FIRE:
 		show.stamps += _stem.flush(cv, d.stem_tex) + _leaf.flush(cv, d.parts_tex) + _splat.flush(cv, d.splat_tex)
 		show.stamps += _dot.flush(cv, d.dot_tex) + _low.flush(cv, d.parts_tex)
-	if part != AllyShow.Part.HULL:
+	if reds.tops(part):
 		show.stamps += _coil.flush(cv, d.stem_tex) + _top.flush(cv, d.parts_tex)
 
 
@@ -116,7 +120,7 @@ func _arm(a: int, u: float) -> void:
 
 
 ## 마디 하나: 늦게 펴지는 잎(끝에 떨어짐)·덩굴손·송이.
-func _node(i: int, u: float, bodies: PackedVector2Array) -> void:
+func _node(i: int, u: float, bodies: Array[Rect2]) -> void:
 	var n := plan.nodes[i]
 	var t: float = u - n.tip
 	if t < 0.0:
@@ -124,6 +128,7 @@ func _node(i: int, u: float, bodies: PackedVector2Array) -> void:
 	var r: PackedFloat32Array = n.r
 	var at: Vector2 = _o + n.at
 	var fall := plan.fallen(n, u)
+	var short := reds.squat(i, at, n.bunch)
 	var x := clampf((t - 0.06 - 0.1 * r[1]) / 0.28, 0.0, 1.0)
 	var open := 1.0 - pow(1.0 - x, 2.0) * (1.0 - 1.6 * x)  # 살짝 넘쳤다 제 크기로
 	if open > 0.0 and fall < 1.0:
@@ -133,36 +138,36 @@ func _node(i: int, u: float, bodies: PackedVector2Array) -> void:
 		var down := Vector2(sin(fall * 5.0 + i) * 42.0 * fall, d.fall_drop * (0.7 + 0.6 * r[1]) * pow(fall, 1.5))
 		var flat := maxf(open, 0.15) * (1.0 - 0.65 * absf(sin(fall * 4.5)))
 		var alpha := 1.0 - pow(fall, 2.5)
-		_box(_leaf, "L" if wide else "l", at + down, turn, n.leaf * open * (1.0 - 0.25 * fall), Vector2(0.73, 0.36) if wide else Vector2(0.36, 0.34), flat, alpha)
+		_box(_leaf, "L" if wide else "l", at + down, turn, n.leaf * short * open * (1.0 - 0.25 * fall), Vector2(0.73, 0.36) if wide else Vector2(0.36, 0.34), flat, alpha)
 		if i % 5 == 3:
 			_box(_leaf, "t", at + down, r[6] * 6.0, 70.0 * open, Vector2(0.0, 0.1), 1.0, alpha)
 	if n.bunch <= 0.0:
 		return
 	if u < n.burst:
-		_bunch(at, n.bunch, clampf((t - 0.03) / 0.25, 0.0, 1.0), n.burst - u, u * (5.0 + 3.0 * r[5]) + i, bodies)
+		_bunch(i, at, n.bunch * short, clampf((t - 0.03) / 0.25, 0.0, 1.0), n.burst - u, u * (5.0 + 3.0 * r[5]) + i, bodies)
 	else:
 		_burst(at + Vector2(0, n.bunch * 0.55), u - n.burst, i, 1.0, d.grains, bodies)
 
 
-func _big(u: float, bodies: PackedVector2Array) -> void:
+func _big(u: float, bodies: Array[Rect2]) -> void:
 	var at := _o + plan.big
 	if u < 0.0:
-		_bunch(at, d.big_bunch, clampf((u - d.big_from) / 0.35, 0.0, 1.0), -u, u * 6.0, bodies)
+		_bunch(BIG_KEY, at, d.big_bunch * reds.squat(BIG_KEY, at, d.big_bunch), clampf((u - d.big_from) / 0.35, 0.0, 1.0), -u, u * 6.0, bodies)
 	else:
 		_burst(at + Vector2(0, d.big_bunch * 0.55), u, 77, 1.7, d.grains * 3, bodies)
 
 
 ## 매달린 송이: 흔들리다 터지기 0.1초 앞부터 부풀며 떤다.
-func _bunch(at: Vector2, full: float, x: float, left: float, sway: float, bodies: PackedVector2Array) -> void:
+func _bunch(key: int, at: Vector2, full: float, x: float, left: float, sway: float, bodies: Array[Rect2]) -> void:
 	if x <= 0.0:
 		return
 	var ready := clampf(1.0 - left / 0.1, 0.0, 1.0)
-	var ink := _low if near_lead(at + Vector2(0, full * 0.5), bodies, BODY_CLEAR + full * 0.3, full * 0.5) else _top
+	var ink := _low if reds.is_low(key) or near_lead(at + Vector2(0, full * 0.5), bodies, BODY_CLEAR + full * 0.3, full * 0.5) else _top
 	_box(ink, "b", at, 0.2 * sin(sway) * x + ready * 0.1 * sin(show.u * 90.0), full * (1.0 - pow(1.0 - x, 3.0)) * (1.0 + 0.12 * ready), Vector2(0.5, 0.02), 1.0, 1.0)
 
 
 ## 터짐: 바닥의 먹 튐 하나 + 튀어 올랐다 떨어져 저마다 먹점이 되는 알.
-func _burst(at: Vector2, t: float, key: int, k: float, count: int, bodies: PackedVector2Array) -> void:
+func _burst(at: Vector2, t: float, key: int, k: float, count: int, bodies: Array[Rect2]) -> void:
 	_mark(at, t, key, k)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = key * 7919 + d.seed_value
@@ -186,7 +191,7 @@ func _mark(at: Vector2, t: float, key: int, k: float) -> void:
 	if e <= 0.0:
 		return
 	var w := lerpf(d.burst_size.x, d.burst_size.y, 1.0 - e * e) * k
-	_splat.box(Transform2D(0.0, at) * VinePlan.splat_shape(key), Rect2(-w * 0.5, -w * 0.5, w, w), WHOLE, Color(d.splat_color, d.splat_color.a * pow(minf(e * 1.6, 1.0), 1.5)))
+	_splat.box(Transform2D(0.0, at) * VinePlan.splat_shape(key), Rect2(-w * 0.5, -w * 0.5, w, w), WHOLE, Color(d.splat_color, d.splat_color.a * pow(minf(e * 1.6, 1.0), 1.5) * reds.squat(MARK_KEY + key, at, 0.0)))
 
 
 ## 적 하나: 줄기에서 뻗은 가는 넝쿨이 발을 두 바퀴 감고, 쓰러지면 그 자리에 먹이 튄다 (중장은 큰 타 뒤 풀린다).
