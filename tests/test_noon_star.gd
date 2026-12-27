@@ -209,7 +209,7 @@ func test_the_light_hands_over_to_the_star() -> void:
 	var run := _cast([[Vector2(100, 0), BOSS]])
 	_spin(run, run.sweep * 0.5 + 0.03)
 	var fx := run.fx
-	assert_float(fx.light(fx.drop_at()).distance_to(fx.fall(fx.drop_at()))).is_less(1.0)
+	assert_float(fx.light(fx.drop_at()).distance_to(fx.fall(0, fx.drop_at()))).is_less(1.0)
 	assert_float(run.eff.bud_time).is_greater(0.0)
 	assert_int(fx.z_index).is_less(Enemy.ai_data().telegraph_rim_z - 1)
 	run.cancel()

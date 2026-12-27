@@ -13,12 +13,16 @@ const NOON := 6  ## 십이지 '오'의 눈금 (자 = 0): 한 바퀴의 절반
 ## 닿기 이만큼 전에 자리를 못박는다 (초), 꼬리가 끌리는 시간 (초).
 @export var lock_before: float = 0.1
 @export var trail_time: float = 0.09
-## 유성이 떨어지기 시작하는 하늘 (맞을 자리 기준 px, 좌우는 빛이 올라온 쪽), 빛줄기와 유성 꼬리의 굵기 (px).
-@export var sky: Vector2 = Vector2(150, -300)
+## 유성이 떨어지기 시작하는 하늘 (맞을 자리 기준 px, 바로 위), 빛줄기와 별 꼬리의 굵기 (px).
+@export var sky: Vector2 = Vector2(0, -300)
 @export var light_px: float = 22.0
-@export var tail_px: float = 58.0
 ## 별이 솟는 획의 끝에서 맺히는 시간 (초, 떨어지기 전).
 @export var bud_time: float = 0.06
+## 갈라져 떨어지는 작은 별 수 (첫 별이 센 적에게), 하나씩 늦는 시간 (초), 둘레에 앉는 자리 (맞는 넓이의 몫), 둘레 별의 크기 (첫 별의 몫).
+@export var stars: int = 6
+@export var star_late: float = 0.025
+@export var star_spread: float = 0.62
+@export var star_small: float = 0.7
 ## 떨어진 별이 땅에 박혀 남는 시간 (초).
 @export var star_stay: float = 0.24
 @export_group("떨어지는 순간 (메인 12-26 '아, 이거')")
