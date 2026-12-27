@@ -17,7 +17,7 @@ func test_unroll_hits_each_foe_once_inside_the_picture() -> void:
 	_foe(Vector2(0, -300), SOLDIER)
 	_foe(Vector2(-390, 0), SOLDIER)
 	ctx.skill = s
-	CanvasForms._unroll(s, ctx, Vector2.ZERO, 340.0)
+	CanvasForms._unroll(s, ctx, Vector2.ZERO, 340.0, 0)
 	for i in 40:
 		await get_tree().physics_frame
 	assert_array(enemies.map(func(e: Enemy) -> int: return int(e.get_meta(&"n")))).is_equal([1, 1, 0])
@@ -31,7 +31,7 @@ func test_a_foe_that_leaves_the_locked_spot_is_missed() -> void:
 		var s := rb.hero.kit.charge as CanvasSkill
 		var boss := _foe(Vector2(110, 0), UnframedBoss.of(BOSS))
 		ctx.skill = s
-		CanvasForms._clamp(s, ctx, Vector2.ZERO, 340.0)
+		CanvasForms._clamp(s, ctx, Vector2.ZERO, 340.0, 0)
 		var t := 0.0
 		for i in 60:
 			await get_tree().physics_frame
@@ -98,7 +98,7 @@ func test_a_steered_scroll_reaches_its_end_from_where_it_lies() -> void:
 	_foe(center + Vector2(540, 0), SOLDIER)
 	_foe(center + Vector2(-445, 0), SOLDIER)
 	ctx.skill = s
-	CanvasForms._unroll(s, ctx, center, s.reach_end())
+	CanvasForms._unroll(s, ctx, center, s.reach_end(), 0)
 	for i in 40:
 		await get_tree().physics_frame
 	assert_array(enemies.map(func(e: Enemy) -> int: return int(e.get_meta(&"n")))).is_equal([1, 0, 1])
