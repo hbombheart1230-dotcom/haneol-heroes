@@ -54,7 +54,7 @@ static func entries(h: HeroData, stacks: Dictionary) -> Array[Dictionary]:
 		if rows.is_empty():
 			continue
 		var br := _branch(h, b)
-		out.append({"header": Loc.t(br.title) if br else Loc.t("공용"), "count": 0, "color": br.color if br else Color(UiStyle.GOLD)})
+		out.append({"header": Loc.t(br.title) if br else Loc.t("공용"), "count": 0, "color": br.color if br else Color(UiStyle.PAPER)})
 		out.append_array(rows)
 	return out
 
@@ -173,7 +173,7 @@ func _draw() -> void:
 		var r := Rect2(left + (i / per) * col_w, 250.0 + (i % per) * ROW_H, col_w - 8.0, ROW_H - 8.0)
 		if e.has("header"):  # 갈래 머리 줄: 갈래 색 먹 띠 + 이름
 			InkPaint.wash_rect(self, Rect2(r.position + Vector2(0, 22), Vector2(r.size.x, r.size.y - 44)), Color(Color(e["color"]).darkened(0.6), 0.85 * k))
-			UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(r.position.x, r.position.y + r.size.y * 0.5 + 11.0), "― %s ―" % e["header"], 30, Color(UiStyle.GOLD, k), r.size.x, Color(0, 0, 0, 0.9 * k), 5)
+			UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(r.position.x, r.position.y + r.size.y * 0.5 + 11.0), "― %s ―" % e["header"], 30, Color(UiStyle.PAPER, k), r.size.x, Color(0, 0, 0, 0.9 * k), 5)
 			continue
 		var ir := Rect2(r.position + Vector2(8, 8), Vector2.ONE * (r.size.y - 16.0))
 		var u: UpgradeDef = e["def"]
