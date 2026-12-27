@@ -140,7 +140,7 @@ func _physics_process(delta: float) -> void:
 
 ## 맞기 전에 (HitBox2D가 피해를 넣기 전): 평타 탄이 엄폐 적(목책)에 닿으면 피해 없이 막힌다 — 맞은 몸만 번쩍, 둔탁한 소리.
 func _on_area_entered(area: Area2D) -> void:
-	if view_only and area is HurtBox2D and area.get_parent() is Enemy and not StrongestFoe.in_view(area.get_parent() as Enemy):
+	if view_only and area is HurtBox2D and area.get_parent() is Enemy and not StrongestFoe.peeks(area.get_parent() as Enemy):
 		return
 	if basic and not ignore_collisions and area is HurtBox2D:
 		var en := area.get_parent() as Enemy

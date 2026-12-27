@@ -315,16 +315,17 @@ func _linger(ctx: SkillContext, spot: Vector2, big_at: float, mark: FoeMark = nu
 	var r := splash_radius * last_radius_mult * linger_radius_k
 	var dmg := maxi(roundi(damage * linger_hit_ratio), 1)
 	var storm := GwStorm.of(ctx.fx) if vfx_impact else null
+	var gen := CastLife.zone_of(ctx)
 	for k in linger_pulses:
 		var when := big_at + linger_delay + linger_interval * k
 		if storm:  # 여운: 가는 벼락도 앞서 떨어져 치는 순간 닿는다
 			TickDelay.after(ctx.player, maxf(when - GwStorm.FALL, 0.0), func() -> void:
 				var at := mark.now() if mark else spot
-				if _linger_alive(ctx, at) and is_instance_valid(storm):
+				if _linger_alive(ctx, at, gen) and is_instance_valid(storm):
 					storm.fall(at, GwStorm.FALL, false, true))
 		TickDelay.after(ctx.player, when, func() -> void:
 			var at := mark.now() if mark else spot
-			if not _linger_alive(ctx, at):
+			if not _linger_alive(ctx, at, gen):
 				return
 			var keep := vfx_impact
 			if is_instance_valid(storm):
@@ -339,10 +340,8 @@ func _linger(ctx: SkillContext, spot: Vector2, big_at: float, mark: FoeMark = nu
 
 
 ## 여운이 칠 수 있는가: 영웅이 살아 있고 구역 넘기 뒤 옛 자리가 아니다 (해룡참 겹물결과 같은 지킴).
-func _linger_alive(ctx: SkillContext, at: Vector2) -> bool:
-	if not is_instance_valid(ctx.player) or not ctx.player.is_inside_tree() or ctx.player.is_dead():
-		return false
-	return ctx.player.global_position.distance_to(at) <= search_radius * 3.0
+func _linger_alive(ctx: SkillContext, at: Vector2, gen: int) -> bool:
+	return not CastLife.over(ctx, gen) and ctx.player.global_position.distance_to(at) <= search_radius * 3.0
 
 
 ## 튀는 벼락: when초 뒤 큰 벼락이 꽂힌 적에게서 그물이 이어진다.

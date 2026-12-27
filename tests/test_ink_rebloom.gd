@@ -3,9 +3,11 @@ extends FormGroundRig
 ## 뒤쪽: 남은 먹은 구역을 넘기거나 영웅이 쓰러지면 새 적을 치지 않는다 (아스트라 12-27 3번). 화폭 변형·겹화폭·정음진 되울림도 여기서 본다.
 
 const SJ := preload("res://data/heroes/sejong.tres")
+const YI := preload("res://data/heroes/yi_sun_sin.tres")
 const PROJECTILE_SCENE := preload("res://scenes/projectile.tscn")
 const FATES := ["그대로", "구역", "쓰러짐"]
 var spawner: EnemySpawner
+var _fling := 0.0
 
 
 ## 진짜 ZoneHop이 도는 데 필요한 것만 있는 판.
@@ -25,8 +27,17 @@ class HopState extends RefCounted:
 		return true
 
 
+## 센 타격에 졸병이 가끔 날아가는 것(EnemyFling)은 끈다: 물리를 꺼 둔 적은 비행이 끝나지 않아, 뒤에 서는 새 적마다 한 대씩 친다
+## (게임에서는 0.74초면 끝난다). 주사위라 다른 시험과 묶어 돌릴 때만 걸렸다 (12-27).
+func before_test() -> void:
+	super()
+	_fling = EnemyFlingData.get_default().chance
+	EnemyFlingData.get_default().chance = 0.0
+
+
 func after_test() -> void:
 	super()
+	EnemyFlingData.get_default().chance = _fling
 	for c in get_children():
 		if c is TickDelay:
 			c.free()
@@ -271,6 +282,65 @@ func test_a_real_hop_leaves_the_ink_behind() -> void:
 		assert_int(int(e.get_meta(&"n"))).is_equal(0)
 	BossSim.reset_globals()
 	GameTime.reset()
+
+
+## 구역을 넘기 전에 그만둔 진행(유성·물길·화폭)은 남은 타도 발동 알림도 내지 않고, 멈칫 표도 닫는다 (아스트라 둘째 1·15번).
+func test_cancelled_runs_do_not_come_back() -> void:
+	CastFreeze.reset()
+	var d := CastFreezeData.get_default()
+	for what: String in ["유성", "물길", "화폭"]:
+		_ink()
+		var foe := _foe(Vector2.ZERO, SOLDIER)
+		var run: SkillRun
+		var from := GameTime.now_ms()
+		if what == "유성":
+			run = MeteorSkill.StarRun.new(SJ.kit.dash.duplicate() as MeteorSkill, ctx, Vector2.ZERO)
+		elif what == "물길":
+			run = PadoSkill.PadoRun.new(YI.kit.dash.duplicate() as PadoSkill, ctx, Vector2(-50, 0), Vector2(50, 0))
+		else:
+			run = CanvasSkill.TrapRun.new(player.hero.kit.charge as CanvasSkill, ctx, [foe] as Array[Enemy], Vector2.ZERO, 90.0)
+		run.freeze_token = CastFreeze.open(from, d)
+		var runs := SkillRuns.new()
+		runs.add(0, run)
+		runs.cancel()
+		assert_bool(run.cancelled).override_failure_message(what + ": 안 그만뒀다").is_true()
+		assert_bool(int(CastFreeze._open[run.freeze_token][0]) < from + int(d.window_s * 1000.0)).override_failure_message(what + ": 멈칫 표가 열린 채").is_true()
+		var told := [0]
+		for i in 240:
+			runs.tick(1.0 / 60.0, func(_slot: int, _hits: int) -> void: told[0] += 1)
+			run.tick(1.0 / 60.0)
+		assert_int(told[0]).override_failure_message(what + ": 거짓 발동 알림").is_equal(0)
+		assert_int(int(foe.get_meta(&"n"))).override_failure_message(what + ": 남은 타가 쳤다").is_equal(0)
+		CastFreeze.reset()
+
+
+## 장판 밖에서 따로 도는 것: 나눠 치는 긁기, 낙뢰의 여운, 화폭의 감김 (아스트라 둘째 4번).
+func test_loose_strikes_end_with_the_zone() -> void:
+	for fate: String in FATES:
+		_ink()
+		var beats := [0]
+		var old := _foe(Vector2(300, 0), SOLDIER)
+		var rake := WaveRake.standalone(ctx, Vector2.ZERO, 0.05)
+		rake.schedule(old, 0.3, PackedInt32Array([5, 5]), PackedFloat32Array([0.0, 0.0]), Vector2.RIGHT)
+		rake.schedule_fx(0.3, func() -> void: beats[0] += 1)
+		await _wait(0.1)
+		await _then(fate, 0.8)
+		_check(fate, int(old.get_meta(&"n")), "나눠 치는 타")
+		_check(fate, beats[0], "나눠 치는 박자")
+		_ink()
+		var bolt := GW.kit.charge.duplicate() as LightningSkill
+		ctx.skill = bolt
+		assert_int(bolt._linger(ctx, Vector2(60, 0), 0.2)).is_greater(0)
+		await _wait(0.1)
+		_check(fate, await _then(fate, 0.4 + bolt.linger_delay + bolt.linger_interval * bolt.linger_pulses), "낙뢰 여운")
+		_ink()
+		var s := player.hero.kit.charge as CanvasSkill
+		ctx.skill = s
+		var swirl := CanvasSwirl.start(ctx, s, Vector2.ZERO, 300.0, 3)
+		await _wait(0.1)
+		_check(fate, await _then(fate, s.delay + s.curl_secs + 0.5, Vector2(285, 0)), "화폭 감김")
+		if is_instance_valid(swirl):
+			swirl.free()
 
 
 ## 판을 다시 시작하면 무대가 통째로 사라진다: 남은 먹도 걸어 둔 번짐도 함께.

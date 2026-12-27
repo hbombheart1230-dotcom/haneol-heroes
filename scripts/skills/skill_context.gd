@@ -95,12 +95,18 @@ func enemies_near_segment(a: Vector2, b: Vector2, half_width: float) -> Array[En
 	return out
 
 
+## 먼 데 닿는 기술이 못 맞히는 화면 밖의 적인가. 몸이 조금이라도 걸치면 보이는 적이고, 일부러 끌어 거리까지 고른 성좌진은 화면 밖도 맞힌다
+## (사용자 12-10 "가로가 답답해"로 넓힌 조준, 메인 12-27).
+func out_of_sight(en: Enemy) -> bool:
+	return skill != null and skill.only_seen() and not (aim_steered and aim_reach_chosen and skill.steers_reach()) and not StrongestFoe.peeks(en)
+
+
 ## 살아 있는 적에게 피해. 반환: 실제로 맞았으면 true.
 ## stop: 기술 명중 멈춤 공통 규칙(SkillHitStop)에 알림. 계속 닿는 장판·도는 글자·벌레는 false.
 ## power = 맞은 반응 세기 (기본 4타·기술 = 가장 큰 반응, 칼바람 잔 칼처럼 잘게 많이 치는 타는 LIGHT: 넘어짐·큰 움찔 없이).
 func hit(en: Enemy, dmg: int, stop: bool = true, power: int = HitReaction.Power.BIG) -> bool:
 	var h := en.get_node_or_null("Health") as Health
-	if h == null or not h.is_alive() or (skill and skill.only_seen() and not StrongestFoe.seen(en)):  # 340보다 멀리 닿는 기술: 화면 밖은 안 맞는다
+	if h == null or not h.is_alive() or out_of_sight(en):  # 먼 데 닿는 기술: 화면 밖은 안 맞는다
 		return false
 	HitBlow.from_skill(self, en)
 	en.hit_power = power  # 4타·기술 = 가장 큰 반응 (HitWeightData.power_flinch)

@@ -195,3 +195,15 @@ func test_each_side_wins_in_its_own_place() -> void:
 	assert_int(raw[&"meteor_dive"][0]).is_less(raw[&""][0])
 	assert_float(raw[&"meteor_dive"][1]).is_greater(raw[&""][1])
 	assert_float(raw[&"meteor_rain"][1]).is_less(raw[&""][1])
+
+
+## 대장이 받는 채움은 별이 정말 돌 때만 꺼진다: 변형을 고르면 도는 별이 없으니 넓게 장 수의 채움 그대로 (졸병 셈과 같은 갈림).
+func test_the_boss_fill_stays_when_no_star_orbits() -> void:
+	for form: StringName in [&"", &"meteor_rain", &"meteor_dive"]:
+		var r := _finish(form, [[Vector2(40, 0), BOSS], [Vector2(60, 0), SOLDIER]])
+		var s: MeteorSkill = r.s
+		var w := SkillRows.wide_of(s.vfx_level)
+		var fill := s.boss_by_wide[mini(w, s.boss_by_wide.size() - 1)]
+		assert_float(fill).is_greater(1.0)
+		assert_float(s.crowd_share(r.foes[0])).override_failure_message("대장 %s" % form).is_equal_approx(1.0 if form == &"" else fill, 0.001)
+		assert_float(s.crowd_share(r.foes[1])).override_failure_message("졸병 %s" % form).is_equal_approx(s.crowd_orbit if form == &"" else s.crowd_by_wide[mini(w, s.crowd_by_wide.size() - 1)], 0.001)

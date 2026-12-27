@@ -148,7 +148,7 @@ func wide_cards() -> int:
 	return SkillRows.wide_of(vfx_level) if SkillRows.packed(vfx_level) else 0
 
 
-## center에 화폭 하나를 펼친다 (가두고 조인다). core > 0: 가운데 (반경의 core배) 적은 펼치지 않은 작은 화폭의 피해(core배)까지 받는다.
+## center에 화폭 하나를 펼친다 (가두고 조인다). core > 0: 안의 적 모두 펼치지 않은 작은 화폭의 피해(core배)까지 받는다 (가운데만 주면 가장자리는 완성의 감산만 남아 3장보다 약했다, 12-27).
 func open(ctx: SkillContext, c: float, center: Vector2, core: float = 0.0) -> TrapRun:
 	var r := radius_for(c)
 	ctx.foretell(center)  # 펼쳐질 화폭으로 먹 기운이 모인다
@@ -186,7 +186,9 @@ func _twin_after(ctx: SkillContext, c: float, center: Vector2, seen: Vector2) ->
 		if spot.distance_to(center) < radius_for(c) + t.max_radius and CanvasSwirl.land_of(self, wide_cards()) < 1.0:
 			t.final_push = 0.0  # 겹치면 막 쓸려 온 적을 도로 밀지 않는다
 		var run := t.open(ctx, c, spot)
-		TickDelay.after(ctx.player, delay, func() -> void: run.tick(delay + 1.0)))
+		TickDelay.after(ctx.player, delay, func() -> void:
+			if not CastLife.over(ctx, gen):
+				run.tick(delay + 1.0)))
 
 
 ## 작은 화폭 (사본).
@@ -265,14 +267,11 @@ func _squeeze(ctx: SkillContext, trapped: Array[Enemy], center: Vector2, r: floa
 	rake.heavy_ticks = beats  # 박자마다 묵직한 한 타 충격 (톡톡 대신)
 	rake.finale = not beats  # 마무리 멈춤은 마지막 박자가 직접 (두 번 멈추지 않게)
 	var dmg := roundi(power())
-	var inner: Array[Enemy] = []
-	if core > 0.0:
-		inner = ctx.enemies_in_radius(center, r * core)
 	var land := CanvasSwirl.land_of(self, wide_cards())
 	for en in trapped:
 		var out := en.global_position - center
 		var pushed := hold_rim <= 0 and not (CanvasSwirl.under(out, r, land) and CanvasSwirl.draggable(en))  # 곧 안으로 쓸릴 적은 밖으로 밀지 않는다
-		var pl := WaveRake.plan(dmg + (roundi(dmg * core) if en in inner else 0), n, squeeze_last_weight, final_push if pushed else 0.0, 0.0)  # 밀침은 마지막 타에만
+		var pl := WaveRake.plan(dmg + roundi(dmg * core), n, squeeze_last_weight, final_push if pushed else 0.0, 0.0)  # 밀침은 마지막 타에만
 		rake.schedule(en, squeeze_start, pl[0], pl[1], out.normalized() if out.length_squared() > 1.0 else Vector2.RIGHT)
 	if beats:
 		var t := squeeze_start
