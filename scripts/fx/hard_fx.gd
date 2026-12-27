@@ -51,11 +51,11 @@ static func is_last(d: EnemyAttackData) -> bool:
 	return d.follow_up == null or BossElementFx.move_id(d.follow_up) != BossElementFx.move_id(d)
 
 
-## 몸 앞에서 겨눈 쪽으로 긁어 내린 발톱 줄 n개 (맞는 자리 안). spread = 줄 사이 배율.
+## 몸에 안 가리는 바깥쪽을 쓸고 가는 쪽으로 길게 긁은 발톱 줄 n개 (맞는 자리 안). spread = 줄 사이 배율.
 static func claws(parent: Node, h: HardFxData, c: ScratchData, d: EnemyAttackData, n: int, spread: float, at: Vector2, aim: Vector2) -> void:
 	var reach := d.radius if d.kind == EnemyAttackData.Kind.CONE else d.length
 	var wide := d.radius if d.kind == EnemyAttackData.Kind.CONE else d.width
-	var side := aim.orthogonal()
+	var along := HeroBlow.blade_dir(aim, d.sweep_side if d.sweep_side != 0 else 1) * wide * 0.48
 	for i in n:
-		var off := side * wide * h.claw_gap * spread * (i - (n - 1) * 0.5)
-		ScratchFx.play(parent, c, at + aim * reach * h.claw_span.x + off, at + aim * reach * h.claw_span.y + off * 1.25, wide)
+		var mid := at + aim * reach * (h.claw_at + h.claw_gap * spread * (i - (n - 1) * 0.5))
+		ScratchFx.play(parent, c, mid - along, mid + along, wide)

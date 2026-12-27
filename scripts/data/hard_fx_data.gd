@@ -7,11 +7,11 @@ const PATH := "res://data/feel/hard_fx.tres"
 @export_group("앞발 할퀴기: 발톱 줄")
 ## "적 id/기술 이름" → 긁힌 줄 하나 (ScratchData).
 @export var claws: Dictionary = {}
-## 발톱 줄 수 (보통, 어려움), 줄 사이 (띠 폭의 몫), 한 번 더 벌어지는 초와 벌어지는 배율.
+## 발톱 줄 수 (보통, 어려움), 줄 사이, 한 번 더 벌어지는 초와 벌어지는 배율.
 @export var claw_lines: Vector2i = Vector2i(3, 5)
 @export var claw_gap: float = 0.17
-## 발톱 줄이 시작하고 끝나는 거리 (닿는 길이의 몫).
-@export var claw_span: Vector2 = Vector2(0.4, 1.05)
+## 발톱 줄 묶음 가운데까지의 거리 (닿는 길이의 몫). 줄 사이(claw_gap)도 닿는 길이의 몫.
+@export var claw_at: float = 0.8
 @export var again_at: float = 0.1
 @export var again_spread: float = 1.25
 @export_group("낫 2연: 둘째 획")
