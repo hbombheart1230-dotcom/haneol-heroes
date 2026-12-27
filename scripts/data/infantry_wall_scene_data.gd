@@ -28,8 +28,8 @@ extends SetPieceSceneData
 @export var pole_len: float = 210.0
 @export var pole_color: Color = Color(0.13, 0.09, 0.06, 1.0)
 @export var cloth_color: Color = Color(0.2, 0.42, 0.88, 1.0)
-@export var cloth_len: float = 95.0
-@export var cloth_width: float = 56.0
+@export var cloth_len: float = 130.0
+@export var cloth_width: float = 80.0
 @export var cloth_wave: float = 10.0
 
 @export_group("북마다 이는 먼지")
