@@ -86,3 +86,10 @@ func test_colours_outside_the_ramp_are_ash_too() -> void:
 	assert_int(seen).is_greater(40)
 	var blow := (load("res://data/combat/boss_frame_vfast.tres") as Resource).get("pilsal_blow_light") as Color
 	assert_float(blow.r - blow.b).is_less(0.04)
+
+
+## 돌진 덧타의 띠 그림(검은 몸 + 흰 불꽃)도 바람 색 띠로 물든다 (12-28 화면에서 찾음).
+func test_dash_strip_takes_the_ramp() -> void:
+	var fx := load("res://data/vfx/enemy/waki_fx.tres") as EnemyFxSet
+	for kind in [EnemyAttackData.Kind.CHARGE, EnemyAttackData.Kind.THRUST]:
+		assert_object(fx.strike[kind].ramp).is_same(load("res://data/vfx/ramp/element_wind.tres"))

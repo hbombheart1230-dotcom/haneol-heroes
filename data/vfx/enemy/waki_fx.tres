@@ -22,6 +22,7 @@
 [ext_resource type="Resource" path="res://data/vfx/flipbook/waki_gale_dry_cue.tres" id="flip_gale"]
 [ext_resource type="Resource" path="res://data/vfx/element/waki_dry.tres" id="element"]
 [ext_resource type="Resource" path="res://data/vfx/band/waki.tres" id="band_piece"]
+[ext_resource type="Resource" path="res://data/vfx/ramp/element_wind.tres" id="r_wind"]
 
 [sub_resource type="AtlasTexture" id="A_band"]
 atlas = ExtResource("3_atlas")
@@ -113,6 +114,7 @@ stack = SubResource("S_slash")
 script = ExtResource("2_vfx")
 count = 0
 strip = SubResource("A_band")
+ramp = ExtResource("r_wind")
 strip_width = 110.0
 strip_time = 0.48
 strip_reveal = 0.1
