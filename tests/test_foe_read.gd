@@ -98,7 +98,7 @@ func test_only_a_drummer_you_can_see_calls() -> void:
 			e.attack._cooldown = 0.0
 			men.append(e)
 		for e in men:
-			e._melee_context()
+			EnemyMeleeContext.apply(e)
 			var to := player.global_position - e.global_position
 			e.brain.steer(to.normalized(), to.length())
 		GruntTurns.enter(GruntSquads.squad_of(men[0].brain.id), false, sd, now - 5.0)

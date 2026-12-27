@@ -232,6 +232,7 @@ static func strike(e: Enemy) -> void:
 		i = fx.planted(i)
 	if fr and d.move_rank == EnemyAttackData.MoveRank.SIGNATURE:  # 간판 기술 치는 순간 = 영웅 발동 흔들림 (등급별)
 		Feedback.shake(float(fr.ratio(t)["shake"]))
+	if WindPassFx.snap(e, d, origin): return  # 활: 손에는 시위 바람만 (33)
 	if BossElementFx.burst(e, d, fx): return  # 그림 없이 엔진이 그리는 터짐 (12-23)
 	var art_under := fx != null and fx.art_under_bodies
 	var sp := plan(EnemyFxSet.Slot.STRIKE, d, origin, e.attack.target_point, e.attack.aim_dir, sc)

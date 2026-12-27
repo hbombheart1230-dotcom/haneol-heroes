@@ -216,6 +216,8 @@ func _process(delta: float) -> void:
 		pop(_thrown * 2 + _thrown / 3, HEAVE_DUST[_thrown][0], HEAVE_DUST[_thrown][1])  # 잇달아 다른 쪽에서
 		_thrown += 1
 	StrokeReveal.dry(self, 0.0 if _shuts else _t - data.draw - _hold, data.dry)
+	if shut() > 0.0 and material is ShaderMaterial:  # 옅어지는 동안 밑동부터 알갱이가 되살아나지 않게
+		(material as ShaderMaterial).set_shader_parameter("tail_dry", 0.0)
 	if _t >= life():
 		queue_free()
 	queue_redraw()
@@ -248,7 +250,7 @@ func _draw() -> void:
 				var root := float(p["at"])
 				var part := back if root <= 0.0 else clampf((back - root) / maxf(1.0 - root, 0.001), 0.0, 1.0)  # 곁가지는 큰 금이 제 뿌리까지 물러나기 전에 사라진다
 				if part > 0.01:
-					_strip(s, p["pts"], float(p["w"]) * thin * slim, k * part * _segs(p), part * _segs(p), 0.0, tint)
+					_strip(s, p["pts"], float(p["w"]) * thin * slim * (1.0 if root <= 0.0 or shut_k <= 0.0 else minf(part * 3.0, 1.0)), k * part * _segs(p), part * _segs(p), 0.0, tint)
 	s.flush(self, data.crack_tex)
 
 

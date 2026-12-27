@@ -63,9 +63,11 @@ static func strike(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet, origin: Vector2
 	if band != null and f != null and f.fx != null:
 		var ax := d.long_axis(origin, e.attack.aim_dir)
 		return ElementStrokeFx.band(f.fx, band, ax[0], (ax[1] as Vector2) - (ax[0] as Vector2), (ax[0] as Vector2).distance_to(ax[1]), float(ax[2])) != null
-	if f != null and f.fx != null and fx.element_set().shrug != null and move_id(d) == SHRUG:
+	if f != null and f.fx != null and (fx.element_set().shrug != null or fx.element_set().shrug_swarm != null) and move_id(d) == SHRUG:
 		if fx.element_set().shrug_swarm != null and not GameTime.clock.is_valid():
 			OutburstFx.play(f.fx, fx.element_set().shrug_swarm, origin, d.radius)
+		if fx.element_set().shrug == null:  # 오이당: 획 없이 떼만
+			return true
 		return not ElementStrokeFx.ring(f.fx, fx.element_set().shrug, origin, e.attack.aim_dir, d.radius, 0.0, tier, size_k).is_empty()
 	if s == null or f == null or f.fx == null:
 		return false
