@@ -130,7 +130,7 @@ func open(ctx: SkillContext, c: float, center: Vector2) -> TrapRun:
 	ctx.foretell(center)  # 펼쳐질 화폭으로 먹 기운이 모인다
 	var trapped: Array[Enemy] = []
 	for en in ctx.enemies_in_radius(center, r):
-		if en.health.is_alive() and (not only_seen() or StrongestFoe.seen(en)):  # 화면 밖의 적은 안 가둔다
+		if en.health.is_alive():
 			en.stun(hold_for(c))
 			trapped.append(en)
 	_with_flair(1, func() -> void: ctx.impact(center, Vector2.ZERO, minf(r, art_max * 0.5), -1.0, center, r))  # 무대 장치(화약통)는 맞는 반경 그대로. 두루마리가 가두는 동안 가운데부터 양옆으로 펼쳐진다 (판정 크기)
