@@ -97,3 +97,27 @@ func test_art_has_no_red_or_gold_and_hollow_rings() -> void:
 		if sq and not SOLID.has(n):  # 고리 가운데(반지름 35% 안)는 비어 영웅이 보임
 			assert_float(img.get_pixel(64, 64).a).override_failure_message(n).is_less(0.05)
 			assert_float(img.get_pixel(64 + 20, 64).a).override_failure_message(n).is_less(0.05)
+
+
+func test_every_hero_piece_wears_fire() -> void:  # 12-28 돌진 띠 하나가 빠져 쪽빛 불꽃으로 나와 순신 획과 닮았다
+	var hero := load("res://data/vfx/enemy/shimazu_hero_fx.tres") as EnemyFxSet
+	var fire := (load(SET) as EnemyFxSet).element
+	for v: SkillVfxData in hero.strike + hero.impact + ([hero.phase] as Array[SkillVfxData]):
+		if v == null:
+			continue
+		var w := fire.swap_art(v)
+		var art := w.strip if w.strip else w.decal
+		assert_str(art.resource_path).contains("/shimazu/fire/")
+		assert_float(w.color.r).is_greater(w.color.b)  # 튀는 조각도 쪽빛 아님
+	assert_object(EnemyAttackFx.pick(_rush(), load(SET), SLOT.STRIKE).strip).is_not_null()
+
+
+func _rush() -> EnemyAttackData:
+	for p in (load(BOSS) as EnemyData).patterns:
+		if p.kind == KIND.CHARGE:
+			return p
+	for ph in (load(BOSS) as EnemyData).phases:
+		for p in ph.patterns:
+			if p.kind == KIND.CHARGE:
+				return p
+	return null
