@@ -147,7 +147,7 @@ static func _row(s: BladeStormSkill, l: YiCrescentData, center: Vector2, dir: Ve
 	return [a, b, bend, dir]
 
 
-## 시각 t에 보이는 줄(가장 최근 셋)에 적 몸이 닿았나: 줄의 실제 길이·두께(치우침·기울기 포함)만큼, 그림보다 넓게는 하지 않는다.
+## 시각 t에 보이는 줄들이 덮은 띠 안인가 (12-28 메인): 가장 뒤 보이는 줄부터 가장 앞 줄까지와 그 사이 공간, 폭은 줄의 실제 폭(앞 줄은 앞으로 touch_k, 뒤 줄은 뒤로 touch_back만큼 불룩). 막 접힌 줄은 옅어질 때까지 남는다. 그림보다 넓게는 하지 않는다.
 static func touches_rows(s: BladeStormSkill, center: Vector2, dir: Vector2, n: int, total: float, t: float, pos: Vector2, body: float) -> bool:
 	if s.look == null or s.look.crescent == null or n < 3:
 		return false
@@ -157,10 +157,22 @@ static func touches_rows(s: BladeStormSkill, center: Vector2, dir: Vector2, n: i
 	for j in r:
 		if row_time(l, j, r, total) <= t + 0.001:
 			last = j
-	for j in range(maxi(last - l.keep_rows + 1, 0), last + 1):
+	if last < 0:
+		return false
+	var first := maxi(last - l.keep_rows, 0)
+	var pts := PackedVector2Array()
+	for j in range(first, last + 1):
 		var p := _row(s, l, center, dir, j, r)
-		var off := pos - Geometry2D.get_closest_point_to_segment(pos, p[0], p[1])  # 줄은 앞(적 쪽)으로 불룩하다: 앞은 touch_k, 뒤는 touch_back
-		if off.length() <= float(p[2]) * (l.touch_k if off.dot(dir) > 0.0 else l.touch_back) + body:
+		var push := dir * float(p[2]) * (l.touch_k if j == last else (-l.touch_back if j == first else 0.0))
+		pts.append(p[0] + push)
+		pts.append(p[1] + push)
+	var hull := Geometry2D.convex_hull(pts)
+	if hull.size() < 4:
+		return false
+	if Geometry2D.is_point_in_polygon(pos, hull):
+		return true
+	for i in hull.size() - 1:
+		if Geometry2D.get_closest_point_to_segment(pos, hull[i], hull[i + 1]).distance_to(pos) <= body:
 			return true
 	return false
 

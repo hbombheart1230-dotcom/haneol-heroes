@@ -99,9 +99,6 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	var dmg := charge_scaling.damage_at(min_damage, max_damage, c) if charge_scaling else roundi(lerpf(min_damage, max_damage, c))
 	var small := maxi(roundi(dmg * (1.0 - final_share) / float(maxi(n - 1 - maxi(extra_cuts, 0), 1))), 1)  # 칼 수가 늘면 한 칼 피해는 그대로 (총 피해가 칼 수만큼 늘어난다, 패 v4 '잔칼'이 정말 한 번 더 맞게)
 	var last := maxi(dmg - small * (n - 1 - maxi(extra_cuts, 0)), 1)  # 큰 칼은 원래 몫 그대로 (잔칼이 늘어도 줄지 않는다, 12-25 검토)
-	_row_seen = {}
-	_row_n = n
-	_row_small = small
 	var run := YiStormRun.begin(ctx, self, center, dir, total)  # 무적·제자리, 도중에 떠나면 그림자
 	ctx.player.facing = dir
 	_swing = YiSwingStroke.on()  # 사임당 방식 시제품 (12-18): 정리판 그림 그대로, 칼질 박자대로 그어지며 자람
@@ -138,7 +135,6 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 		TickDelay.after(ctx.player, maxf(total - look.crescent.pre_lead, 0.0), func() -> void:
 			if not run.finished and is_instance_valid(ctx.player) and not ctx.player.is_dead():
 				run.hits += _pre_cut(ctx, center, dir, last, pre))
-	YiStormRows.wave_ticks(self, ctx, run, center, dir, total)  # 줄에 못 맞은 잔 칼: 막타 앞 큰 파도가 닿는 동안 0.04초 간격 최대 3번
 	run.hits = _cut(ctx, center, dir, 0, n, gap, small)
 	run.announce_hits = run.hits if run.hits > 0 else -1  # 누르는 순간 알림, 첫 칼이 아무도 못 맞혔으면 처음 맞는 때(끝 알림)에 충전 보상
 	for i in range(1, n):
@@ -208,9 +204,6 @@ func in_cone(center: Vector2, dir: Vector2, p: Vector2) -> bool:
 	return off.length_squared() < 1.0 or absf(dir.angle_to(off)) <= deg_to_rad(cone_deg) * 0.5 + 0.15
 
 
-var _row_seen: Dictionary = {}  ## 이번 시전에서 적마다 맞은 잔 칼 수
-var _row_n: int = 0
-var _row_small: int = 1
 
 ## 잔 칼 한 번: 부채 안 적을 묶고 (넉백 없음) 작은 몫, 멈춤은 첫 칼만 (가운데는 흘려 다다닥).
 func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, k: int, n: int, gap: float, dmg: int) -> int:
@@ -221,17 +214,16 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, k: int, n: int, gap:
 	var t_now := cut_times(n, total)[k] if rows_mode else 0.0
 	for en in ctx.enemies_in_radius(center, radius):
 		var ep := en.global_position
-		if rows_mode:  # 12-28: 맞는 자리 = 그려진 줄 (보이는 줄 셋에 닿은 적). 줄 없이 맞는 것은 몸 앞 휘두르는 칼이 닿는 row_near까지만 (시험판: 칼마다)
+		if rows_mode:  # 12-28: 맞는 자리 = 보이는 줄들이 덮은 띠 + 몸 앞 row_near (칼마다)
 			var near := in_cone(center, dir, ep) and ep.distance_to(center) <= look.crescent.row_near + SkillContext.edge_of(en)
 			if not near and not YiCrescentFx.touches_rows(self, center, dir, n, total, t_now, ep, SkillContext.edge_of(en)):
 				if in_cone(center, dir, ep):
 					_hold(en, k, gap, n)  # 줄이 아직 닿지 않은 먼 적도 전처럼 묶는다 (걸어 나가 부채 밖으로 빠지지 않게)
-				continue  # 못 맞은 만큼은 끝의 큰 파도가 지나가며 이어 맞는다 (_final)
+				continue  # 띠 밖 (아직 줄이 안 간 먼 적, 옆 적)
 		elif not in_cone(center, dir, ep):
 			continue
 		_hold(en, k, gap, n)
 		if ctx.hit(en, _vs(en, dmg), k == 0, HitReaction.Power.LIGHT):
-			_row_seen[en.get_instance_id()] = int(_row_seen.get(en.get_instance_id(), 0)) + 1  # 잔 칼은 가벼운 반응
 			BladeStormFx.tick(ctx, en, k, hits)
 			BladeStormFx.flash(self, en, k + hits)
 			hits += 1
