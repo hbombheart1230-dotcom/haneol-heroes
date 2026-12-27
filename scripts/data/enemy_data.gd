@@ -115,6 +115,8 @@ extends Resource
 @export var hires_render_scale: float = 0.0
 ## 이 적이 쏘는 탄 그림 배율 (겉모습만: 판정 반지름·속도·피해는 그대로). 잡몹 1, 정예·중간 우두머리 약 1.3, 우두머리 약 1.6 (덩치에 맞게).
 @export var shot_scale: float = 1.0
+## 활이 아닌 것(먹물·창·곤봉)으로 쏜다: 손에 시위 바람을 안 그린다 (WindPassFx.snap, 33). 겉모습만.
+@export var no_bow: bool = false
 @export var sprite_offset: Vector2 = Vector2(0, -24)
 ## 스프라이트 색 보정 (보스 금빛 등).
 @export var sprite_tint: Color = Color(1, 1, 1)
