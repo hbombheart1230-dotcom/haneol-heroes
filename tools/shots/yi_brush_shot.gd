@@ -65,6 +65,7 @@ func _run() -> void:
 			e.health.current = 9999999
 	var mx := 0.0
 	var sum := 0.0
+	var lines := PackedStringArray()
 	for f in frames:
 		if f == 20:
 			caster.reset_cooldown(slots[which])
@@ -78,6 +79,10 @@ func _run() -> void:
 		var c := Vector2i(player.get_global_transform_with_canvas().origin + Vector2(0, -230))
 		var r := Rect2i(c - Vector2i(360, 360), Vector2i(720, 720)).intersection(Rect2i(Vector2i.ZERO, img.get_size()))
 		img.get_region(r).save_png("%s/f_%03d.png" % [out, f])
+		lines.append("%d %s" % [roundi(f * 1000.0 / 60.0), "s" if f == 20 else ""])
 		await process_frame
+	var tf := FileAccess.open(out + "/times.txt", FileAccess.WRITE)
+	tf.store_string("\n".join(lines))
+	tf.close()
 	print("[ybs] %s wide=%d many=%d draws max=%d mean=%.0f" % [which, wide, many, mx, sum / maxf(frames - 20, 1)])
 	quit()

@@ -59,11 +59,12 @@ static func draw_circle_aim(canvas: CanvasItem, center: Vector2, r: float, c: fl
 
 
 ## 바닥 먹 꺾은선 (별자리): pts를 폭 width로 잇고 마디마다 점. c = 충전 0~1.
-static func draw_polyline_aim(canvas: CanvasItem, pts: PackedVector2Array, width: float, c: float, d: ChargeMarkerData) -> void:
+## dots = false면 마디 점 없이 매끈한 붓 선만 (순신 칼바람 부채, 12-27).
+static func draw_polyline_aim(canvas: CanvasItem, pts: PackedVector2Array, width: float, c: float, d: ChargeMarkerData, dots := true) -> void:
 	if pts.size() < 2:
 		return
 	var a := lerpf(d.aim_alpha_min, d.aim_alpha_max, c)
 	InkPaint.path(canvas, InkPaint.STREAK, pts, width * 1.6, Color(d.aim_fill, d.aim_fill.a * a))  # 붓 획 마디 + 마디마다 먹 튐
 	InkPaint.path(canvas, InkPaint.STROKE, pts, d.aim_line_width * 4.2, Color(d.aim_ink, d.aim_ink.a * a))  # 별 잇는 선 = 털 갈라진 붓 한 획 (12-10 그림 검사 '평범한 직선')
-	for i in pts.size():
+	for i in (pts.size() if dots else 0):
 		InkPaint.stamp(canvas, InkPaint.SPLAT, pts[i], i * 1.7, Vector2.ONE * d.aim_line_width * 7.0, Color(d.aim_ink, d.aim_ink.a * a))

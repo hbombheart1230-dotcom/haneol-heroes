@@ -390,11 +390,16 @@ func aim_width(_c: float) -> float:
 
 
 func draw_aim(canvas: CanvasItem, c: float, dir: Vector2, d: ChargeMarkerData, _power: float = 1.0) -> bool:
-	var pts := PackedVector2Array([Vector2.ZERO])
 	var half := deg_to_rad(cone_deg) * 0.5
-	for i in 13:
-		pts.append(dir.rotated(lerpf(-half, half, i / 12.0)) * radius)
+	var arc := PackedVector2Array()
+	for i in 25:  # 촘촘한 점: 꺾이지 않는 매끈한 붓 호 (마디 점 없음, 12-27 '도형')
+		arc.append(dir.rotated(lerpf(-half, half, i / 24.0)) * radius)
+	var pts := PackedVector2Array([Vector2.ZERO])
+	pts.append_array(arc)
 	pts.append(Vector2.ZERO)
-	ChargeAim.draw_polyline_aim(canvas, pts, 6.0, c, d)
+	ChargeAim.draw_polyline_aim(canvas, pts, 6.0, c, d, false)
+	# 끝까지 닿는 앞쪽 호를 한 번 더 또렷하게: 여기까지 닿는다
+	var a := lerpf(d.aim_alpha_min, d.aim_alpha_max, c)
+	InkPaint.path(canvas, InkPaint.STROKE, arc, d.aim_line_width * 5.6, Color(d.aim_ink, d.aim_ink.a * a))
 	return true
 
