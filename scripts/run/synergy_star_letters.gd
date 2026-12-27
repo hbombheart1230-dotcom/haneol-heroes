@@ -159,6 +159,8 @@ func sky_box() -> Rect2:
 class LettersRun extends SkillRun:
 	const PATIENCE := 1.0  ## 성좌진이 이만큼(초) 안에 안 나가면 그만둔다
 
+	const CALM := 0.15  ## 성좌진의 먹금이 옅어지는 초
+
 	var eff: SynergyStarLetters
 	var glyph: JeongeumSkill
 	var ctx := SkillContext.new()  # 성좌진의 시전 상태와 나누지 않는다
@@ -195,6 +197,8 @@ class LettersRun extends SkillRun:
 		if not is_instance_valid(ctx.player) or ctx.player.is_dead():
 			return cancel()
 		_t += delta
+		if chain and chain.hold and _t > _go - CALM:  # 글자가 써질 자리의 검은 금은 미리 옅어진다 (밝은 바닥에서 글자를 덮었다)
+			chain.hold.calm(clampf((_t - _go) / CALM + 1.0, 0.0, 1.0))
 		if _called:  # 별 셋의 줄이 다 이어질 때까지 쥐고 있다가 (구역을 넘으면 cancel이 지운다) 끝난다
 			finished = not is_instance_valid(fx) or fx.linked >= fx.spots.size() - 1 or _t > _go + fx.over_at() + 0.5
 			return finished

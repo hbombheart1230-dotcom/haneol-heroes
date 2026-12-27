@@ -33,9 +33,10 @@ static func make(parent: Node2D, d: SjLetterData, chars: String, px: float, stag
 	m.shader = SHADER
 	for k: String in ["hot", "gold", "deep", "ink"]:
 		m.set_shader_parameter(k, d.get(k))
-	m.set_shader_parameter("thick", d.band_thick)
+	var small := 1.0 - smoothstep(d.small_px, d.small_px * 1.4, px)  # 작은 글자(패 0·1장)만: 크기는 그대로, 획은 조금 굵게, 옅은 줄도 진하게
+	m.set_shader_parameter("thick", d.band_thick * lerpf(1.0, d.small_thick, small))
 	m.set_shader_parameter("write", write)
-	m.set_shader_parameter("strength", strength)
+	m.set_shader_parameter("strength", maxf(strength, d.small_show * small))
 	b.material = m
 	parent.add_child(b)
 	return b

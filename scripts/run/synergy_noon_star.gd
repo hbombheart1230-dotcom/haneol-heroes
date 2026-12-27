@@ -19,6 +19,8 @@ const NOON := 6  ## 십이지 '오'의 눈금 (자 = 0): 한 바퀴의 절반
 @export var tail_px: float = 58.0
 ## 별이 솟는 획의 끝에서 맺히는 시간 (초, 떨어지기 전).
 @export var bud_time: float = 0.06
+## 떨어진 별이 땅에 박혀 남는 시간 (초).
+@export var star_stay: float = 0.24
 @export_group("떨어지는 순간 (메인 12-26 '아, 이거')")
 ## 0장 유성보다 이만큼 크게: 별 그림·터짐·맞는 넓이 함께.
 @export var size: float = 1.4

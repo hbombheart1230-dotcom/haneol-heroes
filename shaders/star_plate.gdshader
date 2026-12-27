@@ -19,6 +19,7 @@ uniform float shut = 0.0;       // 0 → 1 아무는 정도
 uniform float dust_age = -1.0;  // 별가루가 난 뒤의 초 (0보다 작으면 없음)
 uniform float dust_life = 0.85;
 uniform float seed = 0.0;
+uniform float calm = 0.0;        // 1 = 먹금과 눌린 조각이 옅다 (그 위에 짝패의 글자가 써지는 동안). 고동의 금빛은 그대로
 uniform float whole = 0.0;       // 1 = 완성: 금이 줄 전체로 이어지고 가운데가 굵다
 uniform vec2 way = vec2(1.0, 0.0);  // 별자리가 뻗은 쪽: 판은 이쪽으로 길다
 uniform vec2 span = vec2(0.0, 500.0);  // 그쪽으로 잰 처음과 끝 px
@@ -154,6 +155,7 @@ void fragment() {
 		vec4 hairs = textureLod(brush_tex, uv, 0.0);
 		float line = uv.x < 1.0 && uv.y > 0.0 && uv.y < 1.0 ? hairs.a * 0.95 * smoothstep(0.2, 1.5, thick) * soak : 0.0;
 		o = vec4((ink.rgb + (1.0 - hairs.r) * 0.25) * line, line) + o * (1.0 - line);
+		o *= 1.0 - 0.8 * calm;
 		// 고동의 금빛: 먹선 안쪽에서 가늘게 터진다
 		float cw = w * 0.42 * sqrt(lit);
 		float core = (1.0 - smoothstep(cw * 0.5, cw * 0.5 + 1.2, edge)) * gate * smoothstep(0.16, 0.5, lit);  // 꺼지면 완전한 먹 (옅은 금이 남으면 올리브빛으로 탁하다)

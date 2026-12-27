@@ -89,6 +89,11 @@ func pulse(k: float) -> void:
 	(material as ShaderMaterial).set_shader_parameter("beat_k", lerpf(0.7, 1.0, k))
 
 
+## 먹금을 옅게 (0 → 1): 이 위에 글자가 써진다.
+func calm(k: float) -> void:
+	(material as ShaderMaterial).set_shader_parameter("calm", k)
+
+
 ## 끝: fade초 안에 틈이 아물며 판과 함께 사라진다.
 func close(fade: float) -> void:
 	if shutting:
