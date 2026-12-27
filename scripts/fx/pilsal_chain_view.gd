@@ -5,7 +5,8 @@ extends Node2D
 ## 날아감 → 갑판을 물음(팽팽, 떨림) → 끊김(우두머리 쪽 반이 튕겨 감기고 끊긴 고리가 튐 + 뱃전 물보라) → 걷힘.
 ## 사슬은 고리 이음 (ChainLinks, MultiMesh 그림자 + 고리), 갈고리 한 장, 끊기는 0.9초 동안 최대 3장 더.
 ## 12-17 읽기 고침 (Codex·Claude 영상 검토: 갈고리가 잔해로 보이고 칠 곳이 안 보임): 땅 그림자, 갈고리 박힌 자리 먹 자국,
-## 칠 곳(답 물체 자리)에 숨쉬는 한지빛 붓 고리, 칠 곳이 화면 밖이면 가장자리 붓 화살촉. 물 때 그리기 +4장 (그림자·자국·고리 둘).
+## 칠 곳(답 물체 자리)을 옆에서 가리키는 붓 화살, 칠 곳이 화면 밖이면 가장자리 붓 화살촉. 물 때 그리기 +5장 (그림자·자국·화살 셋).
+## 12-28: 숨쉬던 붓 고리는 갈고리에 걸린 털 화환으로 보여 다른 대장들과 같은 화살로 바꿨다.
 
 const EDGE_PX := 110.0  # 화면 밖 사슬 끝 화살 (46은 두 획이 가늘어 안 보임, 와키 12-18과 같은 크기)
 const LINKS := preload("res://data/fx/kur_chain_links.tres")  # 고리 이음 (12-17 사용자 '가')
@@ -13,8 +14,9 @@ const HOOK := preload("res://assets/vfx/kur_hook.png")
 const SNAP := preload("res://assets/vfx/kur_snap.png")
 const SPRAY := preload("res://assets/vfx/kur_spray.png")
 const SHADOW := Color(0.0, 0.0, 0.02, 0.45)
-const MARK := Color(0.96, 0.92, 0.82, 0.95)  # 칠 곳 고리: 한지빛 (빨강=예고·금=기꺾이 아님)
-const MARK_R := 46.0
+const MARK := Color(0.96, 0.92, 0.82, 0.95)  # 칠 곳 화살: 한지빛 (빨강=예고·금=기꺾이 아님)
+const NEAR_PX := 84.0  # 칠 곳 화살 (AnswerMark의 가까운 화살과 같은 크기)
+const NEAR_GAP := 78.0  # 칠 곳에서 화살까지
 const HOOK_PX := 96.0
 const SNAP_T := 0.9
 const CRACK_PX: Array[float] = [120.0, 175.0]
@@ -42,6 +44,7 @@ var _sea := Vector2.ZERO
 var _target: WeakRef
 var _links: ChainLinks
 var _target_hp := -1
+var _side := 0.0  # 화살이 선 쪽 (0 아직 · 1 · -1)
 var _crack := 0  # 금 간 단계 (0 멀쩡 · 1 · 2, PilsalChainGauge.left)
 
 
@@ -151,25 +154,51 @@ func _cracks(at: Vector2) -> void:
 	draw_set_transform(Vector2.ZERO)
 
 
-## 칠 곳: 숨쉬는 한지빛 붓 고리 (먹 그림자 위), 화면 밖이면 가장자리 붓 화살촉.
+## 칠 곳: 옆에서 쿡쿡 가리키는 한지빛 붓 화살, 화면 밖이면 가장자리 붓 화살촉.
 func _mark() -> void:
 	var w := _target.get_ref() as Node2D if _target else null
 	if w == null or not is_instance_valid(w):
 		return
 	var at := w.global_position - global_position
 	_cracks(at)
-	var pulse := 0.8 + 0.2 * sin(_t * TAU * 1.6)
-	InkPaint.stamp(self, InkPaint.BRUSH_RING, at, _t * 0.6, Vector2.ONE * MARK_R * 2.3 * pulse, SHADOW)
-	InkPaint.stamp(self, InkPaint.BRUSH_RING, at, _t * 0.6, Vector2.ONE * MARK_R * 2.0 * pulse, MARK)
 	var vp := get_viewport()  # 화면 사각은 캔버스 변환으로 (카메라를 Feedback이 못 쥔 판에서도, 12-18 와키 안내와 같은 탈)
 	var view := (vp.get_canvas_transform().affine_inverse() * vp.get_visible_rect()).grow(-56.0)
 	if not view.has_area() or view.has_point(w.global_position):
+		var tip := w.global_position + _near_side(w.global_position, view) * (NEAR_GAP + 10.0 * sin(_t * TAU * 1.4)) - global_position
+		_arrow(tip, (at - tip).angle(), NEAR_PX)
 		return
 	var edge := BossFlagGuide.edge_point(view, view.get_center(), w.global_position) - global_position
 	var ang := (w.global_position - view.get_center()).angle()
-	InkPaint.stamp(self, InkPaint.DOT, edge, 0.0, Vector2.ONE * EDGE_PX * 1.25, Color(SHADOW, 0.75))  # 먹 방울 바탕 (와키 화살과 같은 꼴)
-	InkPaint.stamp(self, InkPaint.ARROW_HEAD, edge, ang, Vector2(EDGE_PX, EDGE_PX * 0.8) * 1.2, SHADOW)
-	InkPaint.stamp(self, InkPaint.ARROW_HEAD, edge, ang, Vector2(EDGE_PX, EDGE_PX * 0.8), MARK)
+	_arrow(edge, ang, EDGE_PX)
+
+
+## 화살이 설 쪽: 처음 정한 쪽을 지키고, 그 쪽이 화면 밖일 때만 바꾼다 (좌우로 튀지 않게).
+func _near_side(at: Vector2, view: Rect2) -> Vector2:
+	if _side == 0.0:
+		var e := boss.get_ref() as Enemy if boss else null
+		var p := MetaRef.valid(e.target) as Node2D if e and is_instance_valid(e) else null
+		_side = away_side(_from, at, p.global_position if p else view.get_center())
+	var out := across(_from, at) * _side
+	if view.has_area() and not view.has_point(at + out * NEAR_GAP) and view.has_point(at - out * NEAR_GAP):
+		_side = -_side
+		out = -out
+	return out
+
+
+## 순수: 사슬과 직각인 쪽 (사슬도 갈고리도 안 가린다).
+static func across(from: Vector2, at: Vector2) -> Vector2:
+	return (at - from).normalized().orthogonal() if at.distance_squared_to(from) > 1.0 else Vector2.RIGHT
+
+
+## 순수: 두 쪽 가운데 영웅 반대쪽 (치러 온 영웅 몸을 화살이 안 덮는다). 1 또는 -1.
+static func away_side(from: Vector2, at: Vector2, hero: Vector2) -> float:
+	return -1.0 if across(from, at).dot(hero - at) > 0.0 else 1.0
+
+
+func _arrow(at: Vector2, ang: float, px: float) -> void:
+	InkPaint.stamp(self, InkPaint.DOT, at, 0.0, Vector2.ONE * px * 1.25, Color(SHADOW, 0.75))  # 먹 방울 바탕 (와키 화살과 같은 꼴)
+	InkPaint.stamp(self, InkPaint.ARROW_HEAD, at, ang, Vector2(px, px * 0.8) * 1.2, SHADOW)
+	InkPaint.stamp(self, InkPaint.ARROW_HEAD, at, ang, Vector2(px, px * 0.8), MARK)
 
 
 func _hook(at: Vector2, dir: Vector2, alpha: float) -> void:
