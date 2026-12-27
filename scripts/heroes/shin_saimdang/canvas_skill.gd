@@ -208,7 +208,8 @@ func _squeeze(ctx: SkillContext, trapped: Array[Enemy], center: Vector2, r: floa
 ## 한 박자 (화폭 하나에 한 번): 먹 맥박·멈춤·흔들림, 마지막은 터짐·큰 멈춤·국악.
 func _beat(ctx: SkillContext, center: Vector2, r: float, last: bool) -> void:
 	FxCoverage.cap_k = wide_k()
-	_with_flair(1, func() -> void: Feedback.vfx_burst(final_vfx if last else beat_vfx, center, Vector2.ZERO, vfx_level, r))
+	if last or not SkillRows.packed(vfx_level):  # 패를 고르면 박자마다 커지고 잦아지는 물결 고리가 희게 이어져 두루마리를 덮는다: 조임은 적의 움찔과 멈칫으로만
+		_with_flair(1, func() -> void: Feedback.vfx_burst(final_vfx if last else beat_vfx, center, Vector2.ZERO, vfx_level, r))
 	FxCoverage.cap_k = 1.0
 	ctx.hit_stop(final_stop if last else beat_stop)
 	ctx.shake(final_shake if last else beat_shake)
