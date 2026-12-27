@@ -50,6 +50,10 @@ func test_completion_without_a_form_still_orbits() -> void:
 	var r := _finish(&"", [[Vector2(40, 0), BOSS]])
 	assert_int(r.fx.size()).is_equal(0)
 	assert_int(_orbits()).is_equal(1)
+	var o: OrbitStars = get_children().filter(func(n: Node) -> bool: return n is OrbitStars)[0]
+	assert_float(o.tail).is_less_equal(TAU / 8.0)  # 꼬리 넷이 이어져 고리로 보이지 않게
+	assert_float(o.tail_px).is_less_equal(o.glyph_radius * 2.0)  # 꼬리는 맞는 폭 안
+	assert_object(o._tails).is_not_null()
 
 
 func test_rain_hits_many_once_each() -> void:

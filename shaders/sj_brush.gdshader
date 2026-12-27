@@ -15,6 +15,7 @@ uniform float tail = 0.55;       // 꼬리 길이 (길의 몫, kind 1)
 uniform bool split = false;      // 꼬리가 마른 붓처럼 세 갈래로 갈라져 끝난다 (kind 1)
 uniform float gone = 0.0;        // 0~1 결을 따라 마른다
 uniform float heat = 0.0;
+uniform float faint = 1.0;       // 통째로 옅게 (오래 켜져 있는 획)
 uniform float seed = 0.0;
 uniform int strokes = 4;
 uniform vec4 from[12];           // xy = 떠나는 자리(px), z = 떠나는 때(초), w = 도는 각
@@ -113,7 +114,7 @@ void fragment() {
 	}
 	vec4 b = texture(stroke_tex, p);
 	float light = dot(b.rgb, vec3(0.333));
-	float a = b.a * show * ends * (1.0 - smoothstep(hair * 0.55, hair * 0.55 + 0.45, gone * 1.05 - (1.0 - t) * 0.05));
+	float a = b.a * show * ends * faint * (1.0 - smoothstep(hair * 0.55, hair * 0.55 + 0.45, gone * 1.05 - (1.0 - t) * 0.05));
 	if (a < 0.01) {
 		discard;
 	}
