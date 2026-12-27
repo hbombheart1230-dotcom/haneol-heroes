@@ -48,6 +48,9 @@ extends StageHazardData
 @export var hit_spacing: float = 140.0
 ## 줄을 따라 쏟아지는 물살의 색 (LaneCurrentFx, 33). 있으면 번쩍임·포구·조각·쓸기 대신 이것만.
 @export var current: FlowPaletteData
+## 포탄이 떨어진 자리의 화약 불·연기 (StageBlastFx, 33). 있으면 나무 조각 대신, 줄 폭의 blast_k배.
+@export var blast: PowderJarData
+@export var blast_k: float = 0.9
 
 
 func make() -> Node2D:

@@ -95,6 +95,8 @@ enum Trigger { CLOCK, BOSS_ENTER, LAST_WAVE, BOSS_BREAK }
 @export var rim_alpha: float = 0.85
 ## 그 사건이 보이는 바닥 그림 (EventArt, 31). 있으면 먹 번짐·테 대신 이것만.
 @export var art: EventArtData
+## 정말 떨어지는 것 (EventDropFx, 33): 바위·대나무. 예고 끝에 와서 칠 때 닿는다.
+@export var drop: EventDropData
 ## 누가 하는지 보이는 모습 (배·기병·신기전, AllyShowData). 비면 먹 번짐·테만.
 @export var show: AllyShowData
 ## 아군 장면 부르기 단추 (AllyCallButton, 12-17): 둥근 단추 그림 (붓 그림, Codex image_gen)·다 찼을 때 줄에 쓰는 이름.
@@ -106,10 +108,22 @@ func make() -> Node2D:
 	return BattleEvent.new(self)
 
 
+## 양날 사건의 예고를 붉게 (33, "맞으면 아픈 것은 모두 붉은 예고"): 안 함 / 테두리만 (쓰러지는 그늘은 둔다) / 모두.
+enum Red { NONE, RIM, ALL }
+@export var red: Red = Red.NONE
+
+
+## 테 색: 붉은 테가 켜졌으면 적 예고와 같은 인주.
+func rim_color() -> Color:
+	return TelegraphStyleData.default().seal_dull if red != Red.NONE else tell_color()
+
+
 ## 편에 맞춘 예고 색.
 func tell_color() -> Color:
 	if warn_color.a > 0.0:
 		return warn_color
+	if red == Red.ALL:
+		return TelegraphStyleData.default().seal_dull
 	match side:
 		Camp.ENEMY:
 			return TelegraphStyleData.default().seal_dull

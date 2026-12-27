@@ -109,13 +109,16 @@ func _strike_fx(r: Vector3) -> void:
 	Feedback.vfx_burst(data.muzzle_vfx, a, Vector2.RIGHT, 1)
 	Feedback.vfx_burst(data.muzzle_vfx, b, Vector2.LEFT, 1)
 	_sweep(r)
-	if data.splinter_vfx and data.hit_spacing > 0.0:
+	if (data.splinter_vfx or data.blast) and data.hit_spacing > 0.0:
 		var view := host.view_rect().grow(60.0)
 		var x := a.x + data.hit_spacing * 0.5
 		while x < b.x:
 			var at := Vector2(x, r.x)
 			if view.has_point(at):
-				Feedback.vfx_burst(data.splinter_vfx, at, Vector2.UP)
+				if data.blast:
+					StageBlastFx.play(data.blast, at, data.half_width * data.blast_k)
+				else:
+					Feedback.vfx_burst(data.splinter_vfx, at, Vector2.UP)
 				if data.ground_burst > 0.0:
 					GroundHitFx.burst(at + Vector2(0.0, VfxRng.range_f(-0.4, 0.4) * data.half_width), data.ground_burst, true)
 			x += data.hit_spacing

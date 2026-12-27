@@ -150,7 +150,7 @@ func _draw() -> void:
 	var fade := clampf((time + STAY - _t) / 0.4, 0.0, 1.0)
 	for i in [3, 1, 2, 0]:  # 대장 위 줄기를 맨 나중에
 		if i < _ropes.size():
-			_stem(_ropes[i].points, 30.0 if i == 0 else 26.0, i, fade)
+			stem(_ink, _ropes[i].points, 30.0 if i == 0 else 26.0, i, fade)
 	_slash()
 	last_calls = _ink.flush(self)
 
@@ -170,20 +170,20 @@ func _slash() -> void:
 
 
 ## 대나무 한 줄기 (묵죽): 마디마다 끊어 그은 초록 획 + 먹 밑획 + 마디 먹 점, 끝 쪽에 잎 몇 획.
-func _stem(pts: PackedVector2Array, w: float, seed_i: int, f: float) -> void:
+static func stem(ink: StrokeBatch, pts: PackedVector2Array, w: float, seed_i: int, f: float) -> void:
 	var n := pts.size() - 1
 	for i in n:
-		_ink.along(InkPaint.STREAK, pts[i] + Vector2(5, 9), pts[i + 1] + Vector2(5, 9), w * 1.4, Color(0, 0, 0, 0.26 * f), 0.05)
+		ink.along(InkPaint.STREAK, pts[i] + Vector2(5, 9), pts[i + 1] + Vector2(5, 9), w * 1.4, Color(0, 0, 0, 0.26 * f), 0.05)
 	for i in n:
 		var a := pts[i]
 		var b := pts[i + 1]
 		var l := a.distance_to(b)
 		var thin := w * (1.0 - 0.5 * float(i) / n)
 		var ang := (b - a).angle()
-		_ink.rect(InkPaint.BAR_FILL, a, ang, Rect2(0, -thin * 0.72, l * 0.985, thin * 1.44), Color(INK, f))
-		_ink.rect(InkPaint.BAR_FILL, a, ang, Rect2(1.5, -thin * 0.46, l * 0.985 - 3.0, thin * 0.86), Color(GREEN.lightened(0.06 * (i % 2)), f))
+		ink.rect(InkPaint.BAR_FILL, a, ang, Rect2(0, -thin * 0.72, l * 0.985, thin * 1.44), Color(INK, f))
+		ink.rect(InkPaint.BAR_FILL, a, ang, Rect2(1.5, -thin * 0.46, l * 0.985 - 3.0, thin * 0.86), Color(GREEN.lightened(0.06 * (i % 2)), f))
 		var out := (b - a).orthogonal().normalized() * thin * 0.95
-		_ink.along(InkPaint.STROKE, b - out, b + out, 5.0, Color(INK, f))
+		ink.along(InkPaint.STROKE, b - out, b + out, 5.0, Color(INK, f))
 	for i in 5:  # 잎: 끝 쪽 마디에서 뻗는 짧은 획
 		var u := (0.62 + 0.09 * i) * n
 		var k := mini(int(u), n - 1)
@@ -191,5 +191,5 @@ func _stem(pts: PackedVector2Array, w: float, seed_i: int, f: float) -> void:
 		var at := pts[k].lerp(pts[k + 1], u - k)
 		var side := 1.0 if (i + seed_i) % 2 == 0 else -1.0
 		var leaf := dir.rotated(side * (0.55 + 0.12 * i)) * (54.0 - 5.0 * i)
-		_ink.along(InkPaint.STROKE, at, at + leaf, 15.0, Color(INK, 0.9 * f))
-		_ink.along(InkPaint.STROKE, at + leaf * 0.08, at + leaf * 0.92, 8.0, Color(GREEN, f))
+		ink.along(InkPaint.STROKE, at, at + leaf, 15.0, Color(INK, 0.9 * f))
+		ink.along(InkPaint.STROKE, at + leaf * 0.08, at + leaf * 0.92, 8.0, Color(GREEN, f))
