@@ -136,3 +136,10 @@ func _paint_shot(a: EnemyArrow, d: ShotTrailData) -> void:
 	_b.wash(p - dir * d.halo_len * 0.35 * k, Vector2(d.halo_len * 0.65, d.halo_width * 0.5) * k, dir.angle(), d.halo_color)
 	if tail > 2.0:
 		_b.tail(p, p - dir * tail, d.trail_width * k, d.trail_color)
+	if a.streak.a > 0.0:  # 전장 원소 붓털 (정예·중장의 화살): 깃 뒤로 가늘게 끌린다. 먹 자취와 같은 묶음이라 그리기 수는 그대로
+		var from := d.streak_from * k
+		var run := minf(d.streak_len * k, a.traveled - from)
+		if run > 8.0:
+			var side := dir.orthogonal() * d.streak_side.x * k
+			_b.tail(p - dir * from, p - dir * (from + run), d.streak_width * k, a.streak)
+			_b.tail(p - dir * from + side, p - dir * (from + run * d.streak_side.y) + side * 1.6, d.streak_width * d.streak_side.z * k, a.streak)

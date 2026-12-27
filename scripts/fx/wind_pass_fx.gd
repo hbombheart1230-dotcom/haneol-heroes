@@ -34,7 +34,7 @@ static func add(parent: Node, d: BossWindLookData, at: Vector2, along: Vector2) 
 
 ## 활을 쏜 정예·중장의 손: 결정·연기 대신 이것만 그리고 true (원소는 화살과 맞는 자리에서만). 대장·조총·표창·활 없는 정예는 false.
 static func snap(e: Enemy, d: EnemyAttackData, tip: Vector2) -> bool:
-	if e == null or e.data == null or e.data.is_boss or e.data.no_bow or d == null or not TroopHitFx.is_archer(d):
+	if not bowed(e, d):
 		return false
 	var aim := e.attack.aim_dir if e.attack.aim_dir != Vector2.ZERO else Vector2.DOWN
 	var v := add(Feedback.instance.fx if Feedback.instance else null, SNAP, tip + aim * SNAP_RUN * 0.12, aim)
@@ -44,6 +44,11 @@ static func snap(e: Enemy, d: EnemyAttackData, tip: Vector2) -> bool:
 		v.lanes = 2
 		v.gap = 13.0
 	return true
+
+
+## 활을 쏘는 정예·중장인가 (대장·잡몹은 아님).
+static func bowed(e: Enemy, d: EnemyAttackData) -> bool:
+	return e != null and e.data != null and not e.data.is_boss and not e.data.no_bow and d != null and TroopHitFx.is_archer(d)
 
 
 func _process(delta: float) -> void:

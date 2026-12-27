@@ -28,6 +28,25 @@ static var _cached: ShotTrailData
 @export var shadow_width: float = 14.0
 @export var shadow_color: Color = Color(0.05, 0.04, 0.06, 0.35)
 
+@export_group("원소 꼬리 (정예·중장의 화살, 33)")
+## 전장 원소 (BossElementSet.element) → 색. 보라·붉은색 없음 (사임당 것·예고 것). 불·화약은 주황·재.
+@export var streak_tint: Dictionary[StringName, Color] = {}
+## 깃 뒤로 끌리는 길이·굵기 (px, 화살 그림 배율을 따른다). 길이 0 = 끔. 화살(120 × 30px)이 먼저 보이게: 길이 1.5배 안, 굵기는 더 가늘게.
+@export var streak_len: float = 130.0
+@export var streak_width: float = 13.0
+## 깃 끝 자리 (탄 자리에서 뒤로 px) · 곁가닥의 [옆으로 px, 길이 몫, 굵기 몫].
+@export var streak_from: float = 74.0
+@export var streak_side: Vector3 = Vector3(6.0, 0.62, 0.5)
+
+
+## 이 적이 지금 쏘는 화살의 꼬리 색 (활 쏘는 정예·중장이 전장 원소를 빌릴 때만, 아니면 알파 0).
+static func streak_of(e: Enemy, d: EnemyAttackData) -> Color:
+	if not WindPassFx.bowed(e, d):
+		return Color(0, 0, 0, 0)
+	var fx := EnemyAttackFx._fx_of(e)
+	var el := fx.element_set() if fx else null
+	return default().streak_tint.get(el.element, Color(0, 0, 0, 0)) if el else Color(0, 0, 0, 0)
+
 
 static func default() -> ShotTrailData:
 	if _cached == null:
