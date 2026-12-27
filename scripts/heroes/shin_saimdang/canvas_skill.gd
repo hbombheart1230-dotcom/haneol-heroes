@@ -175,8 +175,9 @@ func open(ctx: SkillContext, c: float, center: Vector2, core: float = 0.0) -> Tr
 
 ## 겹화폭: twin_gap초 뒤 옆 무리에 작은 화폭 하나 더 (모두 twin_k배 — 크기·시간·피해). 멈칫은 큰 화폭에만.
 func _twin_after(ctx: SkillContext, c: float, center: Vector2, seen: Vector2) -> void:
+	var gen := CastLife.zone_of(ctx)
 	TickDelay.after(ctx.player, twin_gap, func() -> void:
-		if not is_instance_valid(ctx.player) or ctx.player.is_dead():
+		if CastLife.over(ctx, gen):
 			return
 		var t := small_one(c)
 		var spot := twin_spot(ctx, center, radius_for(c), t.max_radius)
