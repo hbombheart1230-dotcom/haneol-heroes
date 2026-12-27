@@ -95,8 +95,8 @@ func _paint_shade(u: float, v: Rect2) -> void:
 		var y := v.position.y + (b.x + b.y) * 0.5 * v.size.y
 		var hgt := (b.y - b.x) * v.size.y * 1.1
 		var col := Color(d.shade_color.r, d.shade_color.g, d.shade_color.b, d.shade_color.a * a)
-		for c in 6:
-			_shade.quad(Vector2(v.position.x + (c + 0.5) / 6.0 * v.size.x, y), Vector2(v.size.x / 6.0 * 1.9, hgt), 0.0, col)
+		for c in 9:
+			_shade.quad(Vector2(v.position.x + (c + 0.5) / 9.0 * v.size.x, y), Vector2(v.size.x / 9.0 * 2.6, hgt), 0.0, col)
 	_shade.flush(show._cv, d.shade_tex)
 
 

@@ -11,9 +11,9 @@ extends SetPieceSceneData
 @export var fall_height: float = 520.0  ## 떨어지기 시작하는 높이 (px)
 @export var lean_deg: float = 9.0  ## 기울기 (±, 발마다)
 @export var arrow_len: Vector2 = Vector2(70.0, 120.0)
-@export var arrow_width: float = 4.5
+@export var arrow_width: float = 5.0
 @export var arrow_tex: Texture2D  ## 화살대·촉 먹 획 (brush_line)
-@export var shaft_color: Color = Color(0.1, 0.08, 0.06, 1.0)
+@export var shaft_color: Color = Color(0.78, 0.68, 0.5, 1.0)
 @export var head_color: Color = Color(0.85, 0.86, 0.9, 1.0)
 @export var head_len: float = 16.0
 @export var stuck_life: float = 0.5  ## 꽂힌 뒤 옅어지는 시간
@@ -21,10 +21,10 @@ extends SetPieceSceneData
 
 @export_group("화살 그늘과 먼지")
 @export var shade_tex: Texture2D  ## 부드러운 번짐 (ink_wash)
-@export var shade_color: Color = Color(0.03, 0.04, 0.08, 0.34)
+@export var shade_color: Color = Color(0.03, 0.04, 0.08, 0.26)
 @export var shade_lead: float = 0.55  ## 차례 앞서 그늘이 차오르는 시간 (초)
-@export var puff_color: Color = Color(0.93, 0.85, 0.7, 0.45)
-@export var puff_size: float = 46.0
+@export var puff_color: Color = Color(0.93, 0.85, 0.7, 0.2)
+@export var puff_size: float = 34.0
 @export var puff_life: float = 0.22
 @export var hero_clear: float = 70.0  ## 영웅 둘레 이만큼엔 꽂히지 않는다 (px)
 @export var shake: float = 0.22  ## 차례마다 한 번 (마지막은 1.5배)
