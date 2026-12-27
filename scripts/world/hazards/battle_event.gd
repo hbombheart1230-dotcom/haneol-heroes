@@ -78,6 +78,12 @@ func flee_dir(p: Vector2, r: float) -> Vector2:
 	return Vector2.ZERO if c == Vector2.INF else EventPlan.push_dir(data, c, angle, p)
 
 
+## 장면이 도중에 치워지면 떠 있던 몸을 내려놓는다.
+func _exit_tree() -> void:
+	if sweep:
+		sweep.fly(INF)
+
+
 func _physics_process(delta: float) -> void:
 	if host == null:
 		return
@@ -98,7 +104,7 @@ func _physics_process(delta: float) -> void:
 	elif sweep:
 		sweep.late(delta)
 	if sweep:
-		sweep.fly(delta)
+		sweep.fly(delta / maxf(Engine.time_scale, 0.01))
 	_flash = maxf(_flash - delta, 0.0)
 	if _linger > 0.0:
 		EventField.apply(data, spots, angle, host, delta)

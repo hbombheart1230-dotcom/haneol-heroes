@@ -102,6 +102,12 @@ func active() -> bool:
 	return u != INF
 
 
+## 우두머리 필살 범위가 보이는 중인가 (SetPieceReds, 화면을 쓰는 장면만).
+func reds_big() -> bool:
+	var r := _ships.get(&"reds") as SetPieceReds if _ships else null
+	return r != null and r.big
+
+
 ## 지금 화면 (흔들림 뺀).
 func view_now() -> Rect2:
 	return ev.host.view_rect() if ev and ev.host else _view

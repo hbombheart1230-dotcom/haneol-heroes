@@ -1,6 +1,6 @@
 extends SetPiecePainter
 ## 초충도 나비 떼 그리기 (33): 자리는 ButterflyFlock, 그리기는 SetPieceCrowd (층마다 한 번).
-## 그림자·먹 번짐과 영웅·중장·대장 둘레의 나비는 몸 아래 층, 나머지는 위 층. 쓰러진 벌레 자리에 먹이 번졌다 걷힌다.
+## 그림자·먹 번짐과 영웅·중장·대장 둘레, 붉은 예고 위의 나비는 몸 아래 층, 나머지는 위 층. 예고 위에서는 작아진다 (SetPieceReds). 쓰러진 벌레 자리에 먹이 번졌다 걷힌다.
 
 const BODY_CLEAR := 95.0
 
@@ -9,6 +9,7 @@ var flock: ButterflyFlock
 var _crowd: SetPieceCrowd
 var _pose: Array[Transform2D] = []
 var _under := PackedByteArray()
+var _small := PackedFloat32Array()  # 붉은 예고 위에서 줄어드는 몫
 var _posed_at := INF
 var _foes: Dictionary = {}  # 졸병 instance id → 마지막 자리
 var _ink: Array[Vector3] = []  # (x, y, 번지기 시작한 때)
@@ -21,6 +22,7 @@ func _init(owner_show: Node2D) -> void:
 	_crowd = SetPieceCrowd.new(d.crowd, d.seed_value)
 	_pose.resize(d.crowd.count)
 	_under.resize(d.crowd.count)
+	_small.resize(d.crowd.count)
 
 
 func begin() -> void:
@@ -31,12 +33,13 @@ func begin() -> void:
 
 
 func paint(part: int) -> void:
+	reds.look()
 	_place()
 	if part != AllyShow.Part.FIRE:
 		_blots()
 		_flush(true, true)
 		_flush(false, true)
-	if part != AllyShow.Part.HULL:
+	if reds.tops(part):
 		_flush(false, false)
 
 
@@ -56,7 +59,8 @@ func _place() -> void:
 		if hero:  # 날개 끝까지 비도록 제 폭의 절반을 더한다
 			p.origin = ButterflyFlock.around(p.origin, hero.global_position, d.hero_room + flock.width[i] * 0.5)
 		_pose[i] = p
-		_under[i] = 1 if near_lead(p.origin, bodies, BODY_CLEAR) else 0
+		_small[i] = reds.squat(i, p.origin, flock.width[i] * 0.5)
+		_under[i] = 1 if reds.is_low(i) or near_lead(p.origin, bodies, BODY_CLEAR) else 0
 	_watch(u, v)
 
 
@@ -105,7 +109,7 @@ func _flush(shadow: bool, under: bool) -> void:
 			p.origin.y += d.shadow_drop
 		var tone := col if shadow else Color(flock.light[i], flock.light[i], flock.light[i], a)
 		var wing := flock.wings(i, u)
-		var w: float = flock.width[i]
+		var w: float = flock.width[i] * _small[i]
 		var h: float = w * d.crowd.size.y / d.crowd.size.x
 		var top := -h * d.crowd.foot.y
 		for side: float in [-1.0, 1.0]:  # 몸 축에서 접히는 날개 한 쪽씩

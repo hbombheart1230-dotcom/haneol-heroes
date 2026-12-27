@@ -1,10 +1,37 @@
 [gd_resource type="Resource" script_class="BattleEventData" format=3]
 
-; 대마도 1419 역사 장면 (12-16 안 가): 기해동정 — 이종무 함대가 왜선을 불사름. 우두머리 첫 무력화 틈에 불화살, 우두머리 0.
+; 대마도 1419 역사 장면: 기해동정 — 훈내곶에 목책을 세워 왜구의 길목을 막음. 우두머리 첫 무력화 틈에, 우두머리 0. 33: 목책 세 줄이 화면 안 졸병 모두를 (sweep).
 [ext_resource type="Script" path="res://scripts/data/battle_event_data.gd" id="1_ev"]
-[ext_resource type="Resource" path="res://data/vfx/ally/ally_spark.tres" id="2_hit"]
+[ext_resource type="Script" path="res://scripts/data/set_piece_sweep_data.gd" id="4_sw"]
+[ext_resource type="Script" path="res://scripts/data/set_piece_stroke.gd" id="5_st"]
 [ext_resource type="Resource" path="res://data/vfx/ally/setpiece/tsushima_fleet.tres" id="3_show"]
 [ext_resource type="Texture2D" path="res://assets/ui/ally_call/tsushima_gihae.png" id="call_icon"]
+
+[sub_resource type="Resource" id="Row1"]
+script = ExtResource("5_st")
+points = PackedVector2Array(-0.02, 0.88, 0.5, 0.85, 1.02, 0.89)
+from_u = -1.15
+to_u = -0.9
+reach = 0.34
+
+[sub_resource type="Resource" id="Row2"]
+script = ExtResource("5_st")
+points = PackedVector2Array(1.02, 0.6, 0.5, 0.63, -0.02, 0.59)
+from_u = -0.68
+to_u = -0.48
+reach = 0.34
+
+[sub_resource type="Resource" id="Row3"]
+script = ExtResource("5_st")
+points = PackedVector2Array(-0.02, 0.33, 0.5, 0.3, 1.02, 0.34)
+from_u = -0.25
+to_u = -0.06
+reach = 0.34
+
+[sub_resource type="Resource" id="Sweep"]
+script = ExtResource("4_sw")
+strokes = Array[ExtResource("5_st")]([SubResource("Row1"), SubResource("Row2"), SubResource("Row3")])
+fell_toss = Vector2(230, 0.5)
 
 [resource]
 script = ExtResource("1_ev")
@@ -21,7 +48,7 @@ aim = 1
 from_wave = -1
 rest_after = 4.0
 warn_sfx = &""
-fill_alpha = Vector2(0.06, 0.2)
+fill_alpha = Vector2(0, 0)
 warn_color = Color(0.3, 0.46, 0.78, 1)
 rim_alpha = 0.0
 enemy_damage = 70
@@ -30,9 +57,9 @@ spread = 190.0
 radius = 100.0
 enemy_push = 0.0
 boss_clear = 140.0
-strike_sfx = &"mat_fire"
+strike_sfx = &"thud"
 strike_pitch = 0.85
-strike_vfx = ExtResource("2_hit")
+sweep = SubResource("Sweep")
 show = ExtResource("3_show")
 call_icon = ExtResource("call_icon")
 call_name = "기해동정"
