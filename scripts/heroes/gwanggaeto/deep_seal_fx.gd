@@ -104,6 +104,11 @@ func held() -> float:
 	return k * k * (1.0 - _gone()) * (1.0 - clampf((_t - _up_at) / UP, 0.0, 1.0)) * (1.0 - clampf((off - 16.0) / 30.0, 0.0, 1.0))
 
 
+## 다 꺼졌고 몸도 도로 올라섰다 (꺼지기 시작할 때도 held는 0이라 따로 본다: 그때 걷으면 옥새 없이 몸만 잘린다, 검토 12-27).
+func spent() -> bool:
+	return _sink_at >= 0.0 and _t - _sink_at > _sink_time and held() < 0.01
+
+
 ## 지금 몇 초째 묶여 있나 (안 묶였으면 음수). BossShake가 본다.
 func bound() -> float:
 	return _t - _sink_at if _hold > 0.0 and _sink_at >= 0.0 and _up_at == INF else -1.0
@@ -157,7 +162,7 @@ func touch(k: float) -> void:
 		_touched = true
 		_place()
 		for old in get_parent().get_children() if is_inside_tree() else []:  # 앞 옥새는 걷는다 (몸이 아직 박혀 있으면 그대로)
-			if old is DeepSealFx and old != self and old.landed and old.held() < 0.01:
+			if old is DeepSealFx and old != self and old.spent():
 				old.visible = false
 	_shallow = Vector2(_early(), lerpf(SHALLOW.x, SHALLOW.y, clampf(k, 0.0, 1.0)))
 	_tap = 0.0

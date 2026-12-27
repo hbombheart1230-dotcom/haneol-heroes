@@ -258,6 +258,21 @@ func test_the_seal_lands_where_the_foe_is() -> void:
 		fx.free()
 
 
+## 새 옥새가 닿으면 다 쓴 앞 옥새만 걷는다: 꺼지는 가운데나 몸이 박혀 있으면 그대로.
+func test_only_a_spent_seal_is_cleared() -> void:
+	for row: Array in [[0.0, true], [0.05, true], [0.3, true], [1.0, false]]:
+		var c := _open([[Vector2(60, 0), SOLDIER]])
+		var old := DeepSealFx.spawn(ctx, enemies[0], Vector2.ZERO, c.seal_size)
+		old.sink(0.14, 0.6)
+		old._up_at = 0.6
+		old._t = row[0]
+		var fresh := DeepSealFx.spawn(ctx, enemies[0], Vector2.ZERO, c.seal_size)
+		fresh.touch(0.0)
+		assert_bool(old.visible).override_failure_message(str(row)).is_equal(row[1])
+		old.free()
+		fresh.free()
+
+
 func test_depth() -> void:
 	assert_float(DeepSealFx.pit(0.0, -1.0, 0.14)).is_equal(0.0)
 	assert_float(DeepSealFx.pit(0.3, -1.0, 0.14)).is_equal(DeepSealFx.DENT)
