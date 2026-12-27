@@ -136,7 +136,7 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 			if not run.finished and is_instance_valid(ctx.player) and not ctx.player.is_dead():
 				run.hits += _pre_cut(ctx, center, dir, last, pre))
 	run.hits = _cut(ctx, center, dir, 0, n, gap, small)
-	run.announce_hits = run.hits if run.hits > 0 else -1  # 누르는 순간 알림, 첫 칼이 아무도 못 맞혔으면 처음 맞는 때(끝 알림)에 충전 보상
+	run.announce_hits = maxi(run.hits, _in_reach(ctx, center, dir))  # 언제나 누르는 순간 알림 (31처럼 첫 칼이 닿던 자리 = 부채 안·닿는 끝까지 서 있는 적 수, 아무도 없으면 0): 놓는 순간 손맛·충전 보상이 늦지 않게
 	for i in range(1, n):
 		var kk := i
 		TickDelay.after(ctx.player, at[i], func() -> void:
@@ -199,10 +199,14 @@ func on_line(center: Vector2, dir: Vector2, p: Vector2) -> bool:
 	return off.dot(dir) >= 0.0 and off.dot(dir) <= line_len and absf(off.dot(dir.orthogonal())) <= (BladeLineFly.visible_width(self) * BladeLineFly.WIDTH_K if look != null and look.crescent != null else line_w) * 0.5 + BladeLineFly.ON_LINE_PAD
 
 
+## 부채 안·닿는 끝(radius)까지 지금 보이는 적 수.
+func _in_reach(ctx: SkillContext, center: Vector2, dir: Vector2) -> int:
+	return ctx.enemies_in_radius(center, radius).filter(func(en: Node2D) -> bool: return not ctx.out_of_sight(en) and in_cone(center, dir, en.global_position)).size()
+
+
 func in_cone(center: Vector2, dir: Vector2, p: Vector2) -> bool:
 	var off := p - center
 	return off.length_squared() < 1.0 or absf(dir.angle_to(off)) <= deg_to_rad(cone_deg) * 0.5 + 0.15
-
 
 
 ## 잔 칼 한 번: 부채 안 적을 묶고 (넉백 없음) 작은 몫, 멈춤은 첫 칼만 (가운데는 흘려 다다닥).
