@@ -218,7 +218,19 @@ func test_nobody_and_cancel() -> void:
 	run = DeepSealRun.new(c, ctx, Vector2.ZERO, enemies[0], 0)
 	run.tick(DT)
 	run.cancel()
-	run.fx._process(DeepSealFx.FADE + 0.01)  # 닿아 있던 옥새는 그대로 옅어진다
+	assert_bool(run.fx.is_queued_for_deletion()).is_true()  # 창이 닿기 전에 그만두면 아무것도 안 남긴다
+	run = DeepSealRun.new(c, ctx, Vector2.ZERO, enemies[0], 0)
+	for i in 5:
+		run.tick(DT)
+		run.fx._process(DT)
+	assert_bool(run.fx.visible).is_true()
+	var deep: float = run.fx._mat.get_shader_parameter("depth")
+	run.cancel()
+	run.fx._process(DT)  # 새겨진 옥새는 더 깊어지지도 식지도 않고 그대로 옅어진다
+	assert_float(run.fx._mat.get_shader_parameter("depth")).is_equal_approx(deep, 0.01)
+	assert_float(run.fx._mat.get_shader_parameter("cool")).is_equal(0.0)
+	assert_bool(run.fx.is_queued_for_deletion()).is_false()
+	run.fx._process(DeepSealFx.FADE)
 	assert_bool(run.fx.is_queued_for_deletion()).is_true()
 	assert_int(int(enemies[0].get_meta(&"n"))).is_equal(0)
 

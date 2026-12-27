@@ -76,7 +76,7 @@ void over(inout vec4 o, vec3 c, float a) {
 void fragment() {
 	vec2 p = px;
 	float far = max(abs(p.x), abs(p.y));
-	if (far > half_px * 1.21 + 24.0) {  // 흙조각도 안 닿는 빈 데는 재지 않는다
+	if (far > half_px * 1.21 + 33.0) {  // 흙조각도 안 닿는 빈 데는 재지 않는다
 		discard;
 	}
 	vec4 o = vec4(0.0);

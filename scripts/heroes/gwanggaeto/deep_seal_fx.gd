@@ -262,7 +262,7 @@ func _process(delta: float) -> void:
 
 
 func _show() -> void:
-	_mat.set_shader_parameter("depth", maxf(pit(_t, _t - _sink_at if _sink_at >= 0.0 else -1.0, _sink_time) if landed else 0.0, _early()))
+	_mat.set_shader_parameter("depth", maxf(pit(_t, _t - _sink_at if _sink_at >= 0.0 else -1.0, _sink_time) if landed and not _quits else 0.0, _early()))
 	_mat.set_shader_parameter("fade", _gone())
 	_mat.set_shader_parameter("fill", _filled())
 	_mat.set_shader_parameter("flash", 1.0 - clampf(_t / ConquerorSealFx.FLASH, 0.0, 1.0) if landed else 0.0)
