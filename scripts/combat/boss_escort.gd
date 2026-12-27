@@ -3,7 +3,7 @@ extends RefCounted
 ## 대장과 호위 (BossEscortData, 12-25): 광폭이 부른 호위 하나가 대장의 약점을 메운다. BossStaging이 매 틱 tick.
 ##   보통: 끼어들지 않는다. 대장이 큰 공격을 할 때는 광폭 중에도 비켜선다 (BossHush.keep_dist).
 ##   어려움: 대장의 빈틈 — 그로기가 끝난 직후, 큰 공격이 지나간 뒤 — 에 제 줄 공격 한 타.
-##   지옥: 정해진 겹침 하나. 대장이 치기 lead초 전에 예고를 시작한다. 대장 공격을 피하는 쪽과 호위 줄을 피하는 쪽이 같을 때만.
+##   지옥: 호위가 쓰러지면 나와 있는 다른 적장이 잇고 (BossEscortHeir), 정해진 겹침 하나. 대장이 치기 lead초 전에 예고를 시작한다. 대장 공격을 피하는 쪽과 호위 줄을 피하는 쪽이 같을 때만.
 ## 묶기·끌기·디버프·필살 동안과 뒤에는 안 하고, 다른 적장의 예고와는 적장 차례대로 (turn_free). 바닥 줄은 어느 난이도든 보인다.
 
 const STATE := &"boss_escort"
@@ -28,11 +28,11 @@ static func data_of(boss: Enemy) -> BossEscortData:
 
 ## 광폭이 부른 이 적이 살아 있는 대장의 호위인가.
 static func is_escort(e: Enemy) -> bool:
-	if e == null or e.data == null or not e.has_meta(BossFrenzyRoar.SUMMONED) or not e.is_inside_tree():
+	if e == null or e.data == null or not (e.has_meta(BossFrenzyRoar.SUMMONED) or e.has_meta(BossEscortHeir.HEIR)) or not e.is_inside_tree():
 		return false
 	for b: Enemy in e.get_tree().get_nodes_in_group(Enemy.BOSS_GROUP):
 		var d := data_of(b)
-		if d and d.id == e.data.id and b.health and not b.health.is_dead():
+		if d and (d.id == e.data.id or e.has_meta(BossEscortHeir.HEIR)) and b.health and not b.health.is_dead():
 			return true
 	return false
 
@@ -84,7 +84,9 @@ static func tick(boss: Enemy, sp: EnemySpawner) -> void:
 	if idle or broken:
 		s["big"] = false
 	s["broken"] = broken
-	if broken or quiet(boss):
+	var still := broken or quiet(boss)
+	BossEscortHeir.tick(boss, sp, d, s, now, still)
+	if still:
 		s.erase("held")
 		_ready(sp, d, s, now, boss)  # 그로기(영웅의 보상)와 쉼 동안 호위도 가만히 있다가, 끝난 직후를 메운다
 		_twins_wait(sp, d, now)
@@ -108,7 +110,7 @@ static func tick(boss: Enemy, sp: EnemySpawner) -> void:
 	elif idle and gap and not BossReentry.active(boss):  # 물러났다 뛰어드는 것을 쉼으로 막지 않는다
 		if _go(sp, d, s, null):
 			var rest := cover_rest(sp, d)
-			BossEscortWalk.give_way(boss, find(sp, d), sp.target.global_position, rest, d)
+			BossEscortWalk.give_way(boss, BossEscortHeir.holder(sp, d), sp.target.global_position, rest, d)
 			a.hold(rest)  # 메우는 동안 대장은 쉰다: 예고도 돌진도 하나씩 (쿨이 아니라 멈춤: 내닫기 직후 노리기 hurry가 못 깎게)
 			s["cover_at"] = now + (d.cover_every_hell if hell else d.cover_every)
 			s["open"] = -INF
@@ -154,7 +156,7 @@ static func _yield_follow(a: EnemyAttack, d: BossEscortData, s: Dictionary) -> v
 
 ## 호위가 제 공격을 새로 시작하지 않고 기다리게 한다 (아직 쉬는 중일 때만). wait_max초를 기다리고도 못 끼어들었으면 풀어서 제 공격을 한 번 하게 한다.
 static func _ready(sp: EnemySpawner, d: BossEscortData, s: Dictionary, now: float, boss: Enemy) -> void:
-	var e := find(sp, d)
+	var e := BossEscortHeir.holder(sp, d)
 	if e == null or e.attack == null or e.attack.state != EnemyAttack.State.READY or e.attack.is_chaining():
 		s.erase("held")
 		return
@@ -177,7 +179,7 @@ static func waiting(e: Enemy) -> bool:
 
 ## 광폭이 같은 정예를 하나 더 부르는 전장 (만주·요동·쓰시마·4군·초충도): 메우는 것은 하나지만, 그로기와 쉼에는 그 짝도 가만히 있는다.
 static func _twins_wait(sp: EnemySpawner, d: BossEscortData, now: float) -> void:
-	var first := find(sp, d)
+	var first := BossEscortHeir.holder(sp, d)
 	for c in sp.get_children():
 		var e := c as Enemy
 		if e and e != first and e.data and e.data.id == d.id and e.has_meta(BossFrenzyRoar.SUMMONED) and e.health and not e.health.is_dead() \
@@ -187,7 +189,7 @@ static func _twins_wait(sp: EnemySpawner, d: BossEscortData, now: float) -> void
 
 ## 빈틈을 메우는 동안 대장이 쉬는 초: 호위의 예고 + 돌진.
 static func cover_rest(sp: EnemySpawner, d: BossEscortData) -> float:
-	var e := find(sp, d)
+	var e := BossEscortHeir.holder(sp, d)
 	return d.windup + 0.1 + (e.attack.data.charge_time if e and e.attack and e.attack.data.kind == EnemyAttackData.Kind.CHARGE else 0.0)
 
 
@@ -203,7 +205,7 @@ static func controls(d: EnemyAttackData) -> bool:
 
 ## 호위의 한 타를 지금 예고부터. over = 겹칠 대장의 공격 (null = 빈틈 메우기).
 static func _go(sp: EnemySpawner, d: BossEscortData, s: Dictionary, over: EnemyAttack) -> bool:
-	var e := find(sp, d)
+	var e := BossEscortHeir.holder(sp, d)
 	var p := MetaRef.valid(sp.target) as Player
 	if e == null or p == null or not _free(e, sp, d):
 		return false
@@ -298,6 +300,8 @@ static func reach_of(src: EnemyAttackData) -> float:
 
 ## 그 줄 공격의 원본 (사본을 안 만든다).
 static func source_of(e: Enemy, d: BossEscortData) -> EnemyAttackData:
+	if e.has_meta(BossEscortHeir.HEIR):
+		return BossEscortHeir.line_of(e, d)
 	for src: EnemyAttackData in e.attack.patterns:
 		if src and src.kind == d.kind and src.damage > 0 and not controls(src):
 			return src

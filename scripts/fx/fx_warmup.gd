@@ -248,6 +248,8 @@ static func flow_shader(r: Resource) -> Shader:
 		return AcornFall.SHADER
 	if r is BeeStreamData:
 		return BeeStream.SHADER
+	if r is OutburstData:
+		return OutburstFx.SHADERS[(r as OutburstData).look]
 	if r is PatchLookData:  # 바닥 장판 (27)
 		return PatchFloor.SHADER
 	if r is EnemyAttackData and (r as EnemyAttackData).curtain_px > 0.0:  # 먹비 장막 (30)

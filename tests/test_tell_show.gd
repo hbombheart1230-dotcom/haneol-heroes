@@ -83,7 +83,7 @@ func test_difficulty_reaches_the_attack_at_once() -> void:
 	e.difficulty_level = 4  # 똑똑함 단계 (지도 걸음 + 난이도 덤)는 예고 보이기와 상관없음
 	e.difficulty_mode = 1
 	assert_int(e.attack.tell_level).is_equal(1)
-	e._melee_context()
+	EnemyMeleeContext.apply(e)
 	assert_int(e.attack.tell_level).is_equal(1)  # 매 틱 다시 넣을 때도 고른 난이도
 
 
@@ -185,7 +185,7 @@ func test_no_lead_aim_in_no_floor_mode() -> void:
 		e.set_physics_process(false)
 		e.difficulty_level = level
 		e.difficulty_mode = level  # 예고 보이기는 고른 난이도로
-		e._melee_context()
+		EnemyMeleeContext.apply(e)
 		ks.append(e.attack.lead_k)
 	assert_float(ks[1]).is_equal(0.0)
 	if EnemyAIData.on(Enemy.ai_data().lead_aim_level, 1):

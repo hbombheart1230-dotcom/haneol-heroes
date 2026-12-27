@@ -182,3 +182,23 @@ func test_the_lift_dust_leaves_the_hero_and_the_cracks_clear() -> void:
 							left.append(m[4] if m.size() > 4 else 1.0)
 					c.free()
 		assert_array(left).override_failure_message(str(row[0])).is_equal([0.0, QuakeSkill.DUST_FAR] if row[1] else [1.0, 1.0])
+
+
+## 이어 솟은 땅의 금은 갉아 지우지 않고 다물어진다. 0장(솟지 않는 것)은 예전 그대로 마른다.
+func test_a_heaved_crack_shuts_instead_of_wearing_away() -> void:
+	var fx: QuakeEarthFx = auto_free(QuakeEarthFx.new())
+	fx.data = _q().earth
+	fx._hold = fx.data.hold
+	StrokeReveal.attach(fx, Vector2.RIGHT, 0.35)
+	var mat := fx.material as ShaderMaterial
+	fx._process(fx.life() - 0.01)
+	assert_float(fx.shut()).is_equal(0.0)
+	assert_float(mat.get_shader_parameter("erode")).is_greater(0.5)
+	fx._t = 0.0
+	fx.heave(0.1, 0.4)
+	fx._process(fx.data.draw + fx._hold)
+	assert_float(fx.shut()).is_equal_approx(0.0, 0.01)
+	fx._process(fx.data.dry * 0.9)
+	assert_float(fx.shut()).is_equal_approx(0.9, 0.02)
+	assert_float(mat.get_shader_parameter("erode")).is_equal(0.0)
+	assert_float(mat.get_shader_parameter("reveal")).is_equal(1.0)

@@ -50,7 +50,7 @@ static func all(m: Node) -> void:
 ## 앞 적장의 효과 그림을 쥐고 있던 만들어 둔 사본들 (12-27, 싸움을 거듭하면 702 → 1330MB로 쌓였다). 떠 있는 효과는 제 것을 따로 쥐고 있어
 ## 사라질 때까지 그대로다. 다음 적장의 것은 처음 쓸 때 다시 만든다. 다음 싸움을 데우기 (FoeHuntLevel.warm) 바로 앞에 부른다.
 static func art() -> void:
-	for kept: Dictionary in [BossElementFx._marks, BossElementFx._no_echo, BossElementFx._donuts, BandMarkFx._made, BandMarkFx._strokes,
+	for kept: Dictionary in [BossElementFx._marks, BossElementFx._no_echo, BossElementFx._donuts, BandMarkFx._made, BandMarkFx._strokes, BandMarkFx._tinted,
 			BossCallFx._made, BossFanFill._light, EnemyAttackFx._tinted, EnemyAttackFx._boosted, BorrowedMoveLook._timed, BossFxFrame._made]:
 		kept.clear()
 	for f: BossFxFrame in [BossFxFrame.data()] + BossFxFrame._tiers.values():
