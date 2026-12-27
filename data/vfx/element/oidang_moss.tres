@@ -124,7 +124,7 @@ echo_delay = 0.1
 echo_width_k = 0.9
 dust_tex = ExtResource("t_dust")
 dust_size = Vector2(84, 30)
-dust_by_tier = PackedInt32Array(3, 3, 4, 4, 5)
+dust_by_tier = PackedInt32Array(6, 6, 7, 8, 9)
 dust_tint = Color(0.62, 0.52, 0.36, 0.95)
 
 [sub_resource type="Resource" id="V_burst"]
