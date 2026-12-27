@@ -128,3 +128,20 @@ func test_only_the_spear_clears_the_road() -> void:
 	storm.path_burn(Vector2.ZERO, Vector2(200, 0), 160.0, false, ThunderTrailSkill.CLEAR.y)
 	assert_float(storm._trails.data[0].a).is_equal_approx(0.9, 0.001)
 	assert_float(storm._trails.data[1].a).is_equal_approx(0.62, 0.001)
+
+
+## 길의 벼락은 꽂히는 벼락에서만 가늘고, 창이 박히는 순간 벼락이 몸을 꿰고 머리 위까지 터진다 (남은 벼락과 갈리게, 그림만).
+func test_the_road_is_faint_and_the_spear_bursts_overhead() -> void:
+	var s := ThunderTrailSkill.new()
+	s.beats = 6
+	s.field_time = 1.0
+	var full := [Transform2D(), GwStroke.FULL]
+	assert_float(s.road_k(full, 5)).is_equal(GwStroke.SWELL.z)
+	s.field_final = 240.0
+	assert_float(s.road_k(full, 5)).is_equal_approx(GwStroke.SWELL.z * ThunderTrailSkill.FAINT, 0.001)
+	var storm: GwStorm = auto_free(GwStorm.new())
+	add_child(storm)
+	var before := storm._live_top._next
+	storm.path_plant(Vector2.ZERO, 100.0)
+	assert_int(storm._live_top._next - before).is_equal(GwStorm.BURST.size())
+	assert_float(GwStorm.BURST.map(func(v: Vector2) -> float: return v.y).min()).is_less(-150.0)

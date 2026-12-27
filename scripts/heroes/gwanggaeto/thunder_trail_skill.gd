@@ -168,6 +168,14 @@ func clears_road() -> bool:
 	return field_time > 0.0 and field_final > 0.0
 
 
+## 꽂히는 벼락은 길의 벼락을 가늘게 둔다: 남은 벼락과 같은 노란 덩이라 두 변형이 닮아 보였다. 힘은 창이 꽂히는 순간에 (메인 12-28, 그림만).
+const FAINT := 0.5
+
+
+func road_k(stroke: Array, i: int) -> float:
+	return GwStroke.swell(stroke, i, beats) * (FAINT if clears_road() else 1.0)
+
+
 ## 굵은 벼락 (마지막 쾅, 또는 한 번에 칠 때).
 func thunder(ctx: SkillContext, a: Vector2, b: Vector2) -> void:
 	HeroLine.note(ctx.player, ctx.skill, a, b)
@@ -242,7 +250,7 @@ class TrailRun extends SkillRun:
 				skill.beat_last_weight, true, skill.beat_sfx)
 			hits = targets.size()
 			if storm and skill.beats > 2:
-				storm.path_beat(stroke, skill.width, skill.beat_interval, GwStroke.swell(stroke, 0, skill.beats))  # 패: 첫 타도 같은 획
+				storm.path_beat(stroke, skill.width, skill.beat_interval, skill.road_k(stroke, 0))  # 패: 첫 타도 같은 획
 			elif storm:
 				storm.arc(a, b)  # 우르릉: 가는 번개
 			ctx.shake(0.12)
@@ -254,10 +262,10 @@ class TrailRun extends SkillRun:
 			for i in range(1, skill.beats - 1):  # 한 번 더: 는 타마다 다른 모양의 획이 한 번 (두 타면 예전 그대로)
 				rake.schedule_fx(maxf(skill.beat_interval * i - GwStorm.BEAT_LEAD, 0.0), func() -> void:
 					if is_instance_valid(storm):
-						storm.path_beat(GwStroke.again(stroke, i, s.width), s.width, s.beat_interval, GwStroke.swell(stroke, i, s.beats)))
+						storm.path_beat(GwStroke.again(stroke, i, s.width), s.width, s.beat_interval, s.road_k(stroke, i)))
 			rake.schedule_fx(maxf(boom - GwStorm.FALL, 0.0), func() -> void:  # 쾅 앞서 달리기 시작해 치는 순간 끝에 닿는다
 				if is_instance_valid(storm):
-					storm.path_run(pa, pb, s.width, boom_stroke, s.beats > 2, GwStroke.swell(boom_stroke, s.beats - 1, s.beats)))
+					storm.path_run(pa, pb, s.width, boom_stroke, s.beats > 2 and not s.clears_road(), s.road_k(boom_stroke, s.beats - 1)))
 			rake.schedule_fx(boom, func() -> void: s.thunder(c, pa, pb))  # 쾅
 		hits += skill.path_strike(ctx, a, b, road)
 		if skill.field_time > 0.0:

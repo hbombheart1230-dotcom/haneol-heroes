@@ -33,6 +33,7 @@ var _low: GwStormLayer  # 감전 지대: 몸 아래 땅을 달리는 전기
 var _live: GwStormLayer  # 남은 벼락: 길에 남은 한 획
 var _live_top: GwStormLayer  # 몸 위로 지나가는 것 (꽂히는 창, 튀는 줄)
 const GATHER := 0.2  ## 불씨가 달려와 꽂히는 시간 (gw_bolt gather_time)
+const BURST: Array[Vector2] = [Vector2(12, -170), Vector2(-88, -112), Vector2(96, -100)]  ## 창이 박힌 몸에서 머리 위로 터지는 줄 (px)
 const LANCE_MIN := 260.0  ## 꽂히는 창의 가장 짧은 길이 (px)
 var _last_run := []  # 마지막으로 길을 달린 굵은 벼락 [자리, 벌]
 var _cracks: GwStormLayer
@@ -298,9 +299,11 @@ func path_lance(a: Vector2, to: Vector2) -> void:
 	_live_top.put(_along(from, to + way * 80.0), _now, 0.0, _last_run[1] % GwStormMesh.RUNS if _last_run else 0, 7.0, 0.0, GATHER + 0.26)
 
 
-## 3: 박히는 순간 그 발밑이 크게 갈라지고 전기가 땅을 기며 흩어진다.
+## 3: 박히는 순간 벼락이 몸을 꿰고 머리 위로 터져 나가고 (0.1초), 그 발밑이 크게 갈라지며 전기가 땅을 기며 흩어진다.
 func path_plant(to: Vector2, r: float = 80.0) -> void:
 	_light(to, 260.0, 0.3)
+	for i in BURST.size():  # 몸 앞으로: 무리에 가려 꽂히는 순간이 안 보였다
+		_live_top.put(_along(to + Vector2(0, -40), to + Vector2(0, -40) + BURST[i]), _now, 0.0, GwStormMesh.LINKS.x + i, 6.0, 6.0, 0.3)
 	_big_cracks.put(Transform2D(0.0, Vector2(r, r * SQUASH) * GROUND_K, 0.0, to), _now, 0.0, _pick(&"big_crack"), 1.0, 1.1, 1.1)
 	_sparks.put(_at(to), _now, 0.0, _pick(&"spark"), 0.8, 0.26, 0.26)  # 작게: 크면 노란 덩이가 적의 다리와 배를 덮는다
 	for i in 3:
