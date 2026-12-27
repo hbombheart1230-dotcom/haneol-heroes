@@ -166,9 +166,10 @@ void vertex() {
 	ext = body * 2.6 + 12.0 * (k < 1.5 && k > 0.5 ? 2.2 : 1.0) * (0.35 + 0.65 * COLOR.b);
 	vec2 n = (COLOR.rg * 2.0 - 1.0) * 2.0;
 	if (k < 1.5 && trunk > 0.9) {  // 땅에 닿는 끝은 뾰족하게 모인다 (뚝 잘린 직선이 아니게)
-		float foot = sm(1.0, 0.955, s);
+		bool thick = k > 0.5 && fract(inst.w) * 8.0 > 1.05;  // 굵어진 큰 기둥은 폭만큼 위에서부터: 마지막 한 마디에서만 좁히면 그 마디가 비스듬한 직선으로 섰다 (33)
+		float foot = sm(1.0, thick ? 1.0 - clamp(ext / 1800.0, 0.045, 0.3) : 0.955, s);
 		body *= mix(0.12, 1.0, sqrt(foot));
-		ext *= mix(0.45, 1.0, foot);
+		ext *= mix(thick ? 0.2 : 0.45, 1.0, foot);
 	}
 	if (k > 1.5) {
 		n /= max(length(MODEL_MATRIX[0].xy), 0.001);  // 길이 1 그물을 늘려 놓는 것 (기는 전기·사슬): 굵기는 px 그대로
@@ -233,6 +234,7 @@ void fragment() {
 	float fill = 0.0;
 	float line = min(k > 0.5 && k < 1.5 ? 5.5 : 3.0, body * 0.28 + 0.6);  // 먹 테: 가는 가지는 가늘게
 	line += cut * min(body * 0.12 + 0.6, 2.0);
+	line *= filled ? 1.9 : 1.0;  // 완성의 벼락: 밝은 땅에서도 가지의 꼴이 먹 테로 읽히게 (노란 빛 덩이로 뭉개졌다, 33)
 	line *= stand > 0.0 ? 1.5 : 1.0;  // 선 기둥은 노란 땅에서도 도드라지게 테를 굵게 (빛은 그대로)
 	float ends = 1.0;
 	if (k > 6.5) {  // 창: 앞끝은 뾰족하고 바로 뒤가 가장 굵고, 꼬리로 갈수록 가늘다
@@ -284,6 +286,7 @@ void fragment() {
 		col = mix(col, hot.rgb, max(c, tip * 0.8));
 	}
 	float glow = exp(-max(d - b, 0.0) / (body * 0.75 + 3.0)) * (1.0 - sm(ext * 0.6, ext, d)) * ends;
+	glow *= filled ? 0.55 : 1.0;  // 가지 사이가 빛으로 메워지지 않게
 	float cover = max(fill, rim) * show * sm(0.0, 0.3, lit);
 	vec3 paint = mix(ink.rgb, col, fill) * cover;
 	paint += mix(deep.rgb, gold.rgb, 0.45) * glow * (1.0 - fill) * show * lit * (0.55 + 0.5 * flash);
