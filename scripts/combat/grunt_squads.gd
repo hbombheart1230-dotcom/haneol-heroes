@@ -16,6 +16,7 @@ class Squad:
 	var since := 0.0  # 지금 상태가 된 시각
 	var struck := {}  # 들어온 뒤 친 졸병
 	var tell_at := -INF  # 북이 부른 무리 (BeatCall): 이때부터 예고를 시작할 수 있다
+	var coming_at := -INF  # 북이 부르는 중 (BeatBuff): 이때까지 제 차례로는 안 들어오고, 들어올 자리는 비워 둔다
 	var guests := {}  # 줄 끝에 자리를 부탁한 밖의 적 (ask_place) → 마지막으로 부탁한 시각
 
 

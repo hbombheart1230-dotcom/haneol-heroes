@@ -138,10 +138,21 @@ static func _begin_cue(e: Enemy, a: EnemyAuraData, s: Array, now: float, d: Troo
 		s[4] = 1
 		_crouch(near)
 		return
-	e.set_meta(CALL_FROM, now + d.call_rest[clampi(e.difficulty_mode, 0, d.call_rest.size() - 1)])
 	e.set_meta(CALLED, near.filter(func(o: Enemy) -> bool: return BeatCall.waits(o)))
 	for q: GruntSquads.Squad in called:
-		q.tell_at = maxf(q.tell_at, float(s[1]))  # 제 차례로 먼저 들어와도 둘째 번 북 전에는 예고하지 않는다
+		q.tell_at = maxf(q.tell_at, float(s[1]))
+		q.coming_at = float(s[1]) + 0.3  # 둘째 번 북에 들어온다: 그때까지 자리를 비워 둔다 (끊기면 바로 푼다)
+
+
+## 부른 무리에게 비워 둔 자리를 푼다 (들어올 때, 끊겼을 때).
+static func _release(s: Array) -> void:
+	for q: GruntSquads.Squad in s[5]:
+		q.coming_at = -INF
+
+
+## 부른 북은 난이도별로 한참 쉰다 (call_rest): 무리가 들어왔거나 끊겼을 때만. 아무도 못 들어왔으면 다음 쉼 뒤에 다시 부른다.
+static func _spent(e: Enemy, now: float, d: TroopMoraleData) -> void:
+	e.set_meta(CALL_FROM, now + d.call_rest[clampi(e.difficulty_mode, 0, d.call_rest.size() - 1)])
 
 
 static func _crouch(list: Array) -> void:
@@ -154,10 +165,13 @@ static func _crouch(list: Array) -> void:
 static func _begin_rush(e: Enemy, s: Array, now: float, d: TroopMoraleData) -> void:
 	s[0] = Phase.RUSH
 	s[1] = now + d.rush_time
+	_release(s)
 	if not (s[5] as Array).is_empty() or BeatCall.seen(e, d):  # 안 보이는 북은 다음 무리를 앞당기지도 않는다
 		BeatCall.go(s[5], now, d)
 	if e.has_meta(CALLED):
 		TroopLink.strike(e, 1)
+		if (s[5] as Array).any(func(q: GruntSquads.Squad) -> bool: return q.inside):
+			_spent(e, now, d)
 	s[5] = []
 	for o: Variant in s[2]:
 		var en: Enemy = o if is_instance_valid(o) else null  # 그사이 쓰러져 사라진 졸병
@@ -178,6 +192,7 @@ static func _to_rest(e: Enemy, s: Array, now: float, d: TroopMoraleData, broke :
 static func _sit_called(e: Enemy, now: float, d: TroopMoraleData) -> void:
 	if not e.has_meta(CALLED):
 		return
+	_spent(e, now, d)
 	var sat := 0
 	for o: Variant in e.get_meta(CALLED):
 		var en: Enemy = o if is_instance_valid(o) else null
@@ -201,6 +216,8 @@ static func cut(e: Enemy) -> void:
 	var s: Array = e.get_meta(META, [])
 	if s.is_empty():
 		return
+	_release(s)
+	s[5] = []
 	var d := TroopFlinch.data()
 	if int(s[0]) == Phase.RUSH and _owner and _owner.get_ref() == e:  # 늦게 깨어난 북잡이가 다른 북의 몰아침도 빨라짐도 끊지 않게 (제 빨라짐은 그때 이미 끝났다)
 		BeatCall.stop()

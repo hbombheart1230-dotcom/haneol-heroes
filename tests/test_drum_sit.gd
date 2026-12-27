@@ -274,11 +274,51 @@ func test_the_normal_drum_rests_long_between_calls() -> void:
 		var s := _squad(Vector2(0, -260), mode)
 		_beat(0.0)
 		assert_int(int(drum.get_meta(BeatBuff.META)[0])).is_equal(BeatBuff.Phase.CUE)
+		_beat(d.call_time + 0.01)
+		assert_bool(_of(s).inside).is_true()
+		GruntTurns.enter(_of(s), false, sd, now)
 		drum.set_meta(BeatBuff.META, [BeatBuff.Phase.REST, now, [], 0, false, []])  # 쉼이 끝난 때로
-		_beat(5.0)
+		now += 5.0
+		for e in s:
+			_sense(e)
+		_beat(0.0)
 		assert_int(int(drum.get_meta(BeatBuff.META)[0])).override_failure_message("난이도 %d, 5초 뒤" % mode).is_equal(BeatBuff.Phase.REST if mode == 0 else BeatBuff.Phase.CUE)
 		drum.set_meta(BeatBuff.META, [BeatBuff.Phase.REST, now, [], 0, false, []])
-		_beat(16.0)
+		now += 16.0
+		for e in s:
+			_sense(e)
+		_of(s).coming_at = -INF
+		_beat(0.0)
 		assert_int(int(drum.get_meta(BeatBuff.META)[0])).override_failure_message("난이도 %d, 21초 뒤" % mode).is_equal(BeatBuff.Phase.CUE)
 		for e in s:
+			e.free()
+
+
+## 부르는 동안 다른 무리가 제 차례로 끼어들어 자리를 채우지 않는다: 두 번 친 북에는 늘 불린 무리가 들어온다. 끊기면 자리는 바로 풀린다.
+func test_the_called_squads_place_is_kept() -> void:
+	for cut_it: bool in [false, true]:
+		GruntSquads.clear()
+		drum.set_meta(BeatBuff.META, [BeatBuff.Phase.REST, now, [], 0, false, []])
+		var front := _squad(Vector2(-260, 0), 0)
+		var called := _squad(Vector2(0, -260), 0)
+		var other := _squad(Vector2(0, 260), 0)
+		GruntTurns.enter(_of(front), true, sd, now - 0.5)
+		_of(called).since = 50.0
+		_of(other).since = 60.0
+		_beat(0.0)
+		assert_int(GruntTurns.coming(now)).is_equal(1)
+		now += 0.6  # 앞 무리가 들어온 지 next_after를 넘겼다
+		GruntTurns.run(sd, now)
+		assert_bool(_of(other).inside).is_false()
+		if cut_it:
+			drum.health.damage(1)
+			_beat(0.01)
+			assert_int(GruntTurns.coming(now)).is_equal(0)
+			assert_float(float(drum.get_meta(BeatBuff.CALL_FROM))).is_greater_equal(now)
+		else:
+			_beat(0.05)
+			_beat(d.call_time)
+			assert_bool(_of(called).inside).is_true()
+			assert_int(GruntTurns.coming(now)).is_equal(0)
+		for e in front + called + other:
 			e.free()
