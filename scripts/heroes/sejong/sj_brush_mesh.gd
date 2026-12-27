@@ -38,8 +38,8 @@ static func mids(ch: String) -> PackedVector2Array:
 	return out
 
 
-## 길 여럿 → 띠 그물 (획 번호 = 차례).
-static func ribbons(ways: Array[PackedVector2Array]) -> ArrayMesh:
+## 길 여럿 → 띠 그물 (획 번호 = 차례). wide = 획마다 굵기의 몫 (0~1, 비면 모두 1).
+static func ribbons(ways: Array[PackedVector2Array], wide := PackedFloat32Array()) -> ArrayMesh:
 	var v := PackedVector2Array()
 	var uv := PackedVector2Array()
 	var col := PackedColorArray()
@@ -54,7 +54,7 @@ static func ribbons(ways: Array[PackedVector2Array]) -> ArrayMesh:
 		for i in w.size():
 			if i > 0:
 				gone += w[i].distance_to(w[i - 1])
-			var side := (w[mini(i + 1, w.size() - 1)] - w[maxi(i - 1, 0)]).orthogonal().normalized()
+			var side := (w[mini(i + 1, w.size() - 1)] - w[maxi(i - 1, 0)]).orthogonal().normalized() * (wide[k] if k < wide.size() else 1.0)
 			for u: float in [-1.0, 1.0]:
 				v.append(w[i])
 				uv.append(Vector2(u + 4.0 * k, 0.0))

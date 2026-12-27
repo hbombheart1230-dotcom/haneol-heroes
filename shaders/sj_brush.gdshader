@@ -12,6 +12,7 @@ uniform float fly = 0.3;         // 획 하나가 날아오는 시간 / 꼬리�
 uniform float stamp_at = 0.4;    // 찍히는 순간 (kind 0)
 uniform float lift = 0.28;       // 찍히기 전에 떠 있는 만큼 더 크게
 uniform float tail = 0.55;       // 꼬리 길이 (길의 몫, kind 1)
+uniform bool split = false;      // 꼬리가 마른 붓처럼 세 갈래로 갈라져 끝난다 (kind 1)
 uniform float gone = 0.0;        // 0~1 결을 따라 마른다
 uniform float heat = 0.0;
 uniform float seed = 0.0;
@@ -36,6 +37,9 @@ float straight(float x, float v) {
 	int i = int(k);
 	return mix(MID[i], MID[i + 1], fract(k)) + v * mix(HALF[i], HALF[i + 1], fract(k));
 }
+
+// 갈래마다 가운데(옆), 반폭, 끝나는 자리 (0 = 머리, 1 = 꼬리 끝).
+const vec3 LANE[3] = {vec3(-0.64, 0.33, 0.82), vec3(0.02, 0.34, 1.0), vec3(0.66, 0.31, 0.66)};
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -71,11 +75,13 @@ void vertex() {
 }
 
 void fragment() {
-	float flip = mod(idx, 2.0) < 0.5 ? 1.0 : -1.0;  // 획마다 결이 다르게
-	float hair = hash(vec2(floor(u * 26.0) + idx * 7.0, floor(seed)));
+	float n = floor(idx + 0.5);  // 보간 오차로 결이 뒤집히지 않게
+	float flip = mod(n, 2.0) < 0.5 ? 1.0 : -1.0;  // 획마다 결이 다르게
+	float hair = hash(vec2(floor(u * 26.0) + n * 7.0, floor(seed)));
 	vec2 p;
 	float inner = 0.0;
 	float ends = 1.0;
+	float edge = 1.0;
 	if (kind == 1) {
 		float k = clamp(age / fly, 0.0, 1.0);
 		float head = 1.0 - (1.0 - k) * (1.0 - k);
@@ -84,6 +90,21 @@ void fragment() {
 			discard;
 		}
 		p = vec2(mix(0.16, 0.99, back), 0.5 + 0.5 * u * flip);
+		if (split) {
+			float x = mix(0.16, 0.52, back);  // 그림의 뾰족한 끝은 쓰지 않는다: 갈래가 저마다 끝난다
+			p = vec2(x, mix(0.5 + 0.38 * u * flip, straight(x, u * 0.8 * flip), smoothstep(0.08, 0.3, back)));  // 뒤로 갈수록 획을 곧게 펴 갈래마다 금빛이 실린다
+			float near = -1.0;
+			for (int i = 0; i < 3; i++) {
+				float far = clamp((back - 0.1) / (LANE[i].z - 0.1), 0.0, 1.0);
+				near = max(near, LANE[i].y * (1.2 - 1.12 * pow(far, 1.3)) - abs(u * flip - LANE[i].x - 0.05 * sin(back * 11.0 + LANE[i].x * 9.0)));
+			}
+			near += 1.0 - smoothstep(0.06, 0.2, back) - hair * 0.2 * smoothstep(0.1, 0.3, back);
+			float row = floor(u * 13.0) + n * 5.0;
+			float dash = back * 7.0 + hash(vec2(row, 2.0)) * 7.0;  // 털마다 끊기는 자리가 다르다
+			float dry = step(0.6, hash(vec2(row, floor(seed) + floor(dash)))) * smoothstep(0.0, 0.25, 0.5 - abs(fract(dash) - 0.5));
+			ends = smoothstep(0.0, 0.05, near) * smoothstep(hair * 0.03, hair * 0.03 + 0.02, back) * (1.0 - dry * smoothstep(0.12, 0.75, back));
+			edge = smoothstep(0.02, 0.1, near);
+		}
 	} else {
 		float x = mix(0.18, 0.8, t);
 		p = vec2(x, straight(x, u * 1.2 * flip));
@@ -96,7 +117,7 @@ void fragment() {
 	if (a < 0.01) {
 		discard;
 	}
-	float body = smoothstep(0.16, 0.6, light);
+	float body = smoothstep(0.16, 0.6, light) * edge;
 	vec3 c = mix(deep.rgb, gold.rgb, smoothstep(0.25, 0.62, light));
 	c = mix(c, hot.rgb, smoothstep(0.66, 0.8, light) * 0.3 + heat * 0.6 * body);
 	c = mix(c, ink.rgb, (1.0 - body) * (1.0 - inner * 0.85));
