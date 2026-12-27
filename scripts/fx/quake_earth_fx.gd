@@ -19,6 +19,7 @@ var _heave_time := 0.0
 var _thrown := 0
 var _stopped := -1.0  # 그만둔 때 솟는 앞 (자라던 금이 한순간에 줄지 않게)
 var _kick_at := INF  # 마지막으로 벌컥 벌어진 때
+var _shuts := false  # 이어 솟은 땅(완성·변형)은 갉아 지우지 않고 끝에서부터 다물어진다
 
 
 static func spawn(ctx: SkillContext, d: EarthCrackData, center: Vector2, p_reach: float, level: int, wide: float = 1.0) -> QuakeEarthFx:
@@ -85,6 +86,7 @@ func stay(until: float) -> void:
 func heave(delay: float, time: float) -> void:
 	_heave_at = _t + delay
 	_heave_time = maxf(time, 0.001)
+	_shuts = true
 	stay(delay + time)
 
 
@@ -153,6 +155,11 @@ static func _segs(p: Dictionary) -> int:
 	return (p["pts"] as PackedVector2Array).size() - 1
 
 
+## 금이 다물어진 몫 (0~1): 끝에서부터 짧아지고 가늘어진다. 갉아 지우는 무늬는 굵은 금에서 얼룩말 줄로, 가는 금에서 알갱이로 보였다 (메인 12-28). 0장은 그대로 마른다.
+func shut() -> float:
+	return clampf((_t - data.draw - _hold) / maxf(data.dry, 0.001), 0.0, 1.0) if _shuts else 0.0
+
+
 ## 솟음을 그만둔다 (구역 넘기). 자라던 금은 거기서 멈춘 채 마른다.
 func calm() -> void:
 	_stopped = maxf(front(), 0.0)
@@ -208,7 +215,7 @@ func _process(delta: float) -> void:
 	while dust and _thrown < HEAVE_DUST.size() and front() >= HEAVE_DUST[_thrown][0]:
 		pop(_thrown * 2 + _thrown / 3, HEAVE_DUST[_thrown][0], HEAVE_DUST[_thrown][1])  # 잇달아 다른 쪽에서
 		_thrown += 1
-	StrokeReveal.dry(self, _t - data.draw - _hold, data.dry)
+	StrokeReveal.dry(self, 0.0 if _shuts else _t - data.draw - _hold, data.dry)
 	if _t >= life():
 		queue_free()
 	queue_redraw()
@@ -216,10 +223,14 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var g := clampf(_t / data.draw, 0.0, 1.0)  # 그어진 몫 (밖으로)
+	var shut_k := shut()
+	var long := 1.0 - 0.8 * shut_k
+	var slim := 1.0 - 0.75 * shut_k
+	var tint := Color(data.tint, data.tint.a * (1.0 - smoothstep(0.6, 1.0, shut_k)))
 	if data.slam_tex:
 		var pop := lerpf(data.slam_pop, 1.0, clampf(_t / 0.06, 0.0, 1.0))
 		var s := reach * data.slam_k * pop * (1.0 + 0.22 * maxf(burst(front()), jolt()))  # 솟기 시작하며 가운데가 한 번 확 부푼다
-		draw_texture_rect(data.slam_tex, Rect2(-Vector2.ONE * s * 0.5, Vector2.ONE * s), false, data.tint)
+		draw_texture_rect(data.slam_tex, Rect2(-Vector2.ONE * s * 0.5, Vector2.ONE * s), false, Color(data.tint, data.tint.a * (1.0 - shut_k)))
 	var run := 0.0  # 땅 가르기의 금이 자란 몫
 	for p in _paths:
 		if p.has("from"):
@@ -229,19 +240,20 @@ func _draw() -> void:
 		var k := clampf((g - float(p["at"])) / maxf(1.0 - float(p["at"]), 0.001), 0.0, 1.0)
 		if k > 0.0:
 			if p.has("from"):
-				var shown := _grown(p)
-				_strip(s, p["pts"], float(p["w"]), shown, shown, run)  # 자랄수록 굵어진다
+				var shown := _grown(p) * long
+				_strip(s, p["pts"], float(p["w"]) * slim, shown, shown, run, tint)  # 자랄수록 굵어진다
 			else:
-				var back := 1.0 - 0.6 * run  # 땅 가르기면 나머지 금은 짧게 물러난다
+				var thin := 1.0 - 0.6 * run
+				var back := thin * long  # 땅 가르기면 나머지 금은 짧게 물러난다
 				var root := float(p["at"])
 				var part := back if root <= 0.0 else clampf((back - root) / maxf(1.0 - root, 0.001), 0.0, 1.0)  # 곁가지는 큰 금이 제 뿌리까지 물러나기 전에 사라진다
 				if part > 0.01:
-					_strip(s, p["pts"], float(p["w"]) * back, k * part * _segs(p), part * _segs(p))
+					_strip(s, p["pts"], float(p["w"]) * thin * slim, k * part * _segs(p), part * _segs(p), 0.0, tint)
 	s.flush(self, data.crack_tex)
 
 
 ## 꺾인 길을 따라 갈라짐 그림 띠 (UV x = 밑동 0 → whole마디에서 1), shown마디까지만. wide = 가운데가 굵어진 몫 (밑동은 그대로라 잘린 면이 안 보인다). s에 새 띠로 보탠다.
-func _strip(s: BrushStrip, pts: PackedVector2Array, w: float, shown: float, whole: float, wide: float = 0.0) -> void:
+func _strip(s: BrushStrip, pts: PackedVector2Array, w: float, shown: float, whole: float, wide: float, tint: Color) -> void:
 	var segs := pts.size() - 1
 	s.cut()
 	for i in segs + 1:
@@ -254,7 +266,7 @@ func _strip(s: BrushStrip, pts: PackedVector2Array, w: float, shown: float, whol
 		if i == 0:  # 땅 가르기의 밑동: 구덩이 안으로 들어가며 뾰족하게 모인다 (구덩이 끝에서 곧은 줄로 잘려 보였다, 33)
 			at *= 1.0 - 0.45 * wide
 			n *= 1.0 - 0.85 * wide
-		s.pair(at - n, at + n, grain(f / whole, wide), data.tint, data.tint)
+		s.pair(at - n, at + n, grain(f / whole, wide), tint, tint)
 		if float(i) >= shown:
 			break
 
