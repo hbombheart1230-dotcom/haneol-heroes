@@ -9,6 +9,8 @@ func _scene() -> InfantryWallSceneData:
 
 
 func test_data_is_consistent() -> void:
+	assert_float(EVENT.fill_alpha.y).is_equal(0.0)  # 옛 바닥 번짐(옅은 원) 없음
+	assert_object(EVENT.strike_vfx).is_null()  # 옛 흰 불똥 없음
 	var d := _scene()
 	assert_int(d.cols * d.rows).override_failure_message("군사 수 = 시트 낱 수").is_equal(d.crowd.count)
 	assert_int(d.crowd.cells.x).is_equal(d.crowd.frames)
