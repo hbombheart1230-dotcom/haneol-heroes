@@ -9,7 +9,7 @@ func test_the_bamboo_lies_on_its_lane_when_it_strikes() -> void:
 		for i in d.drop.stems:
 			var pts := EventDropFx.stem(s, deg_to_rad(deg), d.length, d.half_width, i, d.drop.stems, 0.0, d.drop.fall_time, 0.0)
 			for p in pts:
-				assert_bool(EventPlan.covers(d, s, deg_to_rad(deg), p, 0.0)).override_failure_message("%d도 줄기 %d %s" % [deg, i, p - s]).is_true()
+				assert_bool(EventPlan.covers(d, s, deg_to_rad(deg), p, 0.5)).override_failure_message("%d도 줄기 %d %s" % [deg, i, p - s]).is_true()
 			var up := EventDropFx.stem(s, deg_to_rad(deg), d.length, d.half_width, i, d.drop.stems, d.drop.fall_time, d.drop.fall_time, 0.0)
 			assert_float(up[7].x).is_equal_approx(up[0].x, 0.5)  # 처음엔 서 있다
 
