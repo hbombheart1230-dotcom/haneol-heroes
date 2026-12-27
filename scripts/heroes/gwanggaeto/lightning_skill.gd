@@ -247,14 +247,14 @@ func _bolt(ctx: SkillContext, rake: WaveRake, spot: Vector2, dmg: int, delay: fl
 		if is_instance_valid(storm):  # 그림은 GwStorm이 맡고, 여기서는 소리·떨림·무대 장치만
 			sk.vfx_impact = GwStorm.quiet(keep)
 			if again and not thin and pillar_grow > 1.0:  # 벼락 기둥의 끝: 땅을 크게 가른다
-				storm.land_big(at, (sr + splash_edge_px) * 1.3)
+				storm.land_big(at, (sr + splash_edge_px) * 1.3, false, false)
 				ctx.shake(last_shake)
 				if last_sfx != &"" and Feedback.instance:
 					Feedback.instance.play(last_sfx, 0.0, 0.85)
 			elif again:
 				storm.land_again(at, sr + splash_edge_px, post.swell() if is_instance_valid(post) else 1.0)
 			elif big:
-				storm.land_big(at, sr + splash_edge_px, leap_count > 0)
+				storm.land_big(at, sr + splash_edge_px, leap_count > 0, leap_count == 0 and pillar_strikes <= 1)
 			else:
 				storm.land(at, sr + splash_edge_px)
 		ctx.impact(at, Vector2.ZERO, sr, sr + splash_edge_px)

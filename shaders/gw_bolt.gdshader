@@ -159,11 +159,17 @@ void vertex() {
 			base /= max(fract(inst.w) * 8.0, 0.1);
 		}
 	}
-	body = base * COLOR.b * mix(0.45, 1.0, lit) * (age > fall && age < fall + 0.035 ? 1.3 : 1.0);
+	float share = COLOR.b;
+	bool ending = stand <= 0.0 && (road ? inst.y > 5.5 && mod(floor(inst.w), 64.0) < 32.0 : k > 0.5 && k < 1.5 && fract(inst.w) * 8.0 > 1.05);  // 완성의 마지막 번쩍임
+	if (ending) {  // 꺼질 때는 가지마다 끝에서부터 가늘어지며 뿌리로 걷힌다 (가는 끝이 먼저 0이 된다). 통째로 옅어지기만 하지 않게 (메인 12-28)
+		share = max(share - (trunk > 0.75 ? 0.55 : 0.75) * sm(0.1, 0.4, age - fall), 0.0);
+	}
+	body = base * share * mix(0.45, 1.0, lit) * (age > fall && age < fall + 0.035 ? 1.3 : 1.0);
 	if (k > 4.5) {
 		body *= mix(0.3, 1.0, sm(0.1, 0.7, lit));  // 불씨는 가는 선
 	}
-	ext = body * 2.6 + 12.0 * (k < 1.5 && k > 0.5 ? 2.2 : 1.0) * (0.35 + 0.65 * COLOR.b);
+	ext = body * 2.6 + 12.0 * (k < 1.5 && k > 0.5 ? 2.2 : 1.0) * (0.35 + 0.65 * share);
+	ext *= ending ? min(share * 12.0, 1.0) : 1.0;
 	vec2 n = (COLOR.rg * 2.0 - 1.0) * 2.0;
 	if (k < 1.5 && trunk > 0.9) {  // 땅에 닿는 끝은 뾰족하게 모인다 (뚝 잘린 직선이 아니게)
 		bool thick = k > 0.5 && fract(inst.w) * 8.0 > 1.05;  // 굵어진 큰 기둥은 폭만큼 위에서부터: 마지막 한 마디에서만 좁히면 그 마디가 비스듬한 직선으로 섰다 (33)

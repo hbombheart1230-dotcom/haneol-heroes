@@ -42,7 +42,6 @@ var _burst: GwStormLayer
 var _big_cracks: GwStormLayer
 var _sparks: GwStormLayer
 var _stones: GwStormLayer
-var _low_stones: GwStormLayer  # 벼락 기둥이 서 있는 동안 몸 뒤에서 튀는 돌
 var _trails: GwStormLayer
 var _runs: GwStormLayer
 
@@ -99,7 +98,6 @@ func _ready() -> void:
 	_crawl = _layer(_under, &"crawl", BOLT, 12, hot)
 	_low = _layer(_under, &"run", BOLT, 6, hot.merged({"ebb": Vector2(0.12, 0.3)}))
 	_live = _layer(_under, &"live", BOLT, 26, hot.merged({"pulse": LIVE_BEAT}))
-	_low_stones = _layer(_under, &"stone", DEBRIS, 4, {"stones": true})
 	_stones = _layer(_over, &"stone", DEBRIS, 3, {"stones": true})
 	_bolts = _layer(_over, &"bolt", BOLT, 16, hot)
 	_arcs = _layer(_over, &"arc", BOLT, 28, hot)
@@ -117,7 +115,7 @@ func _layer(parent: Node, kind: StringName, shader: Shader, cap: int, uniforms: 
 
 func _process(delta: float) -> void:
 	_now += delta
-	for l: GwStormLayer in [_glow, _cracks, _big_cracks, _trails, _crawl, _low, _live, _live_top, _runs, _shafts, _stones, _low_stones, _bolts, _arcs, _big, _burst, _sparks]:
+	for l: GwStormLayer in [_glow, _cracks, _big_cracks, _trails, _crawl, _low, _live, _live_top, _runs, _shafts, _stones, _bolts, _arcs, _big, _burst, _sparks]:
 		l.tick(_now)
 	if Feedback.instance and is_instance_valid(Feedback.instance.player):  # 영웅을 덮지 않게 비치는 자리
 		for l: GwStormLayer in [_big, _live_top]:
@@ -147,7 +145,8 @@ func land(at: Vector2, reach: float, faint: bool = false) -> void:
 
 ## 큰 벼락이 맞은 순간: 크게 갈라지는 땅, 솟는 흙·돌, 사방 불꽃, 땅을 기는 전기.
 ## soft = 땅의 빛만 0.1초 뒤 반으로 (튀는 벼락의 첫 줄이 묻히지 않게, 갈라진 땅은 그대로).
-func land_big(at: Vector2, reach: float, soft: bool = false) -> void:
+## stones = 튀는 돌: 0장에서 자란 것까지만. 완성·변형에서는 모난 먹 테가 벌집처럼 보여 뺐다 (메인 12-28).
+func land_big(at: Vector2, reach: float, soft: bool = false, stones: bool = true) -> void:
 	_glow.put(Transform2D(0.0, Vector2(reach, reach * SQUASH) * 2.0, 0.0, at), _now, 0.0, 0, 3.0, 1.7, 1.7)
 	_light(at, reach * 3.2, 0.3 if soft else 0.75)
 	var set_no := _pick(&"big_crack")
@@ -155,7 +154,8 @@ func land_big(at: Vector2, reach: float, soft: bool = false) -> void:
 	_big_cracks.put(ground, _now, 0.0, set_no, 1.3 if soft else 1.0, 1.6, 1.6)
 	_shafts.put(ground, _now, 0.0, set_no, 4.0, 0.3 if soft else 0.62, 0.62)
 	_burst.put(Transform2D(0.0, Vector2(reach * 1.5, reach * 0.5), 0.0, at), _now, 0.0, 0, 2.0, 0.22, 0.22)
-	_stones.put(_at(at), _now, 0.0, 0, 1.0, 1.15, 1.15)
+	if stones:
+		_stones.put(_at(at), _now, 0.0, 0, 1.0, 1.15, 1.15)
 	for i in 3:
 		_sparks.put(_at(at), _now, 0.0, (i + _count) % int(GwStormMesh.SETS[&"spark"]), 1.9 - 0.3 * i, 0.42, 0.42)
 	for i in int(GwStormMesh.SETS[&"crawl"]):
@@ -163,13 +163,11 @@ func land_big(at: Vector2, reach: float, soft: bool = false) -> void:
 
 
 ## 한 기둥의 거듭 꽂힘: 갈라짐과 불꽃만, 빛은 아주 짧게 (여덟 번이 쌓여 화면이 하얘지지 않게).
-## swell = 벼락 기둥이 굵어진 배율: 발밑의 빛이 함께 커지고, 셋에 한 번 튀는 돌도 점점 높고 멀리 난다 (몸들 뒤에서: 앞에 두면 맞는 적 위에 돌이 덩어리로 쌓인다).
+## swell = 벼락 기둥이 굵어진 배율: 발밑의 빛이 함께 커진다.
 func land_again(at: Vector2, reach: float, swell: float = 1.0) -> void:
 	_cracks.put(Transform2D(0.0, Vector2(reach, reach * SQUASH), 0.0, at), _now, 0.0, _pick(&"crack"), 0.0, 0.55, 0.8)
 	_light(at, reach * 1.1 * swell, 0.08 if swell <= 1.0 else 0.13)
 	_count += 1
-	if swell > 1.0 and _count % 3 == 0:
-		_low_stones.put(_at(at), _now, 0.0, 0, 0.55 * swell, 0.8, 0.8)
 	_sparks.put(_at(at), _now, 0.0, _pick(&"spark"), 1.0, 0.26, 0.26)
 
 
@@ -265,7 +263,7 @@ func path_live(stroke: Array, beats: int) -> void:
 
 
 ## 남은 벼락의 n번째 타 (모두 beats번): 치는 수가 세어지게 갈수록 굵고, 칠 때마다 길바닥이 한 군데씩 뒤에서 앞으로 갈라져 남는다.
-## 마지막은 길이 통째로 갈라져 달아오르고 돌이 튄다.
+## 마지막은 길이 통째로 갈라져 달아오른다.
 const RISE: Array[float] = [0.45, 0.8, 1.15]
 const LEADS: Array[float] = [0.0, 0.02, 0.04]  ## 작은 것은 번쩍 하고, 클수록 길을 달려오는 것이 보인다
 func path_rise(a: Vector2, b: Vector2, stroke: Array, width: float, n: int, beats: int) -> void:
@@ -280,8 +278,6 @@ func path_rise(a: Vector2, b: Vector2, stroke: Array, width: float, n: int, beat
 		return
 	path_run(a, b, width, stroke, true, 1.3)
 	path_burn(a, b, width, false, 1.1)
-	for k: float in [0.25, 0.75]:
-		_low_stones.put(_at(a.lerp(b, k)), _now, 0.0, 0, 0.7, 0.8, 0.8)
 
 
 ## 꽂히는 벼락 (벽력돌파 변형) 1: 달려간 획이 한 번 희미하게 번쩍이고 가는 불씨로 남는다.
