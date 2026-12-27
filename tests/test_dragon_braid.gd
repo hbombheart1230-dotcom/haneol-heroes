@@ -324,5 +324,5 @@ func test_every_tip_stands_out_near_the_reach() -> void:
 			for reach in [168.0, 188.0, 210.0]:
 				var fx := _fx(beats, reach, 150.0, wide)
 				for i in fx.n:
-					var r := _tip(fx, i).length() / reach
+					var r: float = _tip(fx, i).length() / reach
 					assert_float(r).override_failure_message("넓게 %d 마리 %d 머리 %d 반지름 %.2f" % [wide, beats, i, r]).is_between(0.7, 1.1)

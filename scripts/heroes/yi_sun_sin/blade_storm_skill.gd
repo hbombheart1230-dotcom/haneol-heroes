@@ -207,19 +207,18 @@ func in_cone(center: Vector2, dir: Vector2, p: Vector2) -> bool:
 	return off.length_squared() < 1.0 or absf(dir.angle_to(off)) <= deg_to_rad(cone_deg) * 0.5 + 0.15
 
 
-## 잔 칼 한 번: 부채 안 적을 묶고 (넉백 없음) 작은 몫, 멈춤은 첫 칼만 (가운데는 흘려 다다닥).
 var _row_seen: Dictionary = {}  ## 이번 시전에서 적마다 맞은 잔 칼 수
 var _row_n: int = 0
 var _row_small: int = 1
 
-
+## 잔 칼 한 번: 부채 안 적을 묶고 (넉백 없음) 작은 몫, 멈춤은 첫 칼만 (가운데는 흘려 다다닥).
 func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, k: int, n: int, gap: float, dmg: int) -> int:
 	var hits := 0
 	ctx.blow_side = -1  # 보이는 획이 모두 오른쪽 → 왼쪽 (BladeStormFx._flurry_cut): 몸도 그쪽으로 거듭
 	var rows_mode := look != null and look.crescent != null and not is_line() and n > 2
 	var total := gap * (n - 1)
 	var t_now := cut_times(n, total)[k] if rows_mode else 0.0
-	for en in StrongestFoe.in_sight(ctx.enemies_in_radius(center, radius * (1.25 if rows_mode else 1.0))):
+	for en in StrongestFoe.in_sight(ctx.enemies_in_radius(center, radius)):
 		var ep := en.global_position
 		if rows_mode:  # 12-27: 맞는 자리 = 그려진 줄 (보이는 줄 셋에 닿은 적, 또는 부채 안 그려진 줄까지)
 			var inside := in_cone(center, dir, ep) and ep.distance_to(center) <= YiCrescentFx.row_reach(self, t_now, n, total)
@@ -230,9 +229,8 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, k: int, n: int, gap:
 		elif not in_cone(center, dir, ep):
 			continue
 		_hold(en, k, gap, n)
-		var share := dmg
-		if ctx.hit(en, _vs(en, share), k == 0, HitReaction.Power.LIGHT):
-			_row_seen[en.get_instance_id()] = int(_row_seen.get(en.get_instance_id(), 0)) + 1  # 잔 칼은 가벼운 반응 (넘어짐·먼지 없이 묶인 채 다다닥)
+		if ctx.hit(en, _vs(en, dmg), k == 0, HitReaction.Power.LIGHT):
+			_row_seen[en.get_instance_id()] = int(_row_seen.get(en.get_instance_id(), 0)) + 1  # 잔 칼은 가벼운 반응
 			BladeStormFx.tick(ctx, en, k, hits)
 			BladeStormFx.flash(self, en, k + hits)
 			hits += 1
@@ -246,32 +244,9 @@ func _stroke_final() -> bool:
 	return _swing and look != null and look.final_stroke and look.final_stroke_tex != null
 
 
-## 칼 n개의 시각(초, 첫 칼 0 ~ 막타 total): 잔 칼 간격은 accel.x → accel.y배로 고르게 변하고 막타 앞은 final_pause배,
-## 전체를 total에 맞춘다.
+## 칼 n개의 시각(초, 첫 칼 0 ~ 막타 total) — 계산은 YiStormRows.
 func cut_times(n: int, total: float) -> PackedFloat32Array:
-	var out := PackedFloat32Array([0.0])
-	if n < 2:
-		return out
-	var w := PackedFloat32Array()
-	var fixed := final_pause_s > 0.0 and n > 2 and final_pause_s < total * 0.5
-	for i in n - 1:
-		var last := i == n - 2
-		w.append(final_pause if last else lerpf(accel.x, accel.y, float(i) / maxf(n - 3, 1)))
-	var sum := 0.0
-	for i in w.size():
-		if not (fixed and i == w.size() - 1):
-			sum += w[i]
-	var span := total - final_pause_s if fixed else total
-	var t := 0.0
-	for i in w.size():
-		if fixed and i == w.size() - 1:
-			t = total
-		else:
-			t += span * w[i] / (sum if fixed else sum)
-		out.append(t)
-	if not fixed:
-		out[out.size() - 1] = total
-	return out
+	return YiStormRows.cut_times(self, n, total)
 
 
 ## 묶기 (멈춤(freeze)으로 묶으면 그림이 멈춘 채 번쩍임이 남아 크림색 실루엣이 된다, 시안 12-08 → 기절 규칙):
@@ -297,7 +272,7 @@ func _final(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, c: float
 	for en in StrongestFoe.in_sight(ctx.enemies_in_radius(center, radius)):  # 막타도 그려진 끝(radius)까지, 화면 안만
 		if not in_cone(center, dir, en.global_position):
 			continue
-		_wave_catch_up(ctx, en)  # 큰 파도가 지금 닿는 적만 (날리기 전에: 날아간 적은 화면 밖이라 안 맞는다)
+		YiStormRows.catch_up(self, ctx, en)  # 큰 파도가 지금 닿는 적만 (날리기 전에: 날아간 적은 화면 밖이라 안 맞는다)
 		ComboSteps.push_out(en, center, final_launch, final_knockback)
 		ctx.hit(en, _vs(en, maxi(dmg - int(pre.get(en.get_instance_id(), 0)), 1)), true)
 	SkillMultiHit.finale(ctx)
@@ -311,33 +286,6 @@ func _final(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, c: float
 	_finish_wave(ctx, center, dir, 0)
 	if path_time > 0.0:  # 물길: 끝 해일이 간 길 (시작·끝·폭만 넘긴다)
 		YiWaterPath.leave(ctx, center, center + dir * (radius + finish_reach()), radius * 0.5, path_time, path_tex)
-
-
-## 줄 하나가 그어질 때, 아직 또렷한 줄(마지막 셋) 위에 선 적도 함께 한 번 맞는다 (뒤에서 앞으로 물결이 이어 밀려가는 그림과 맞게, 12-27 메인).
-func _row_hits_plan(ctx: SkillContext, center: Vector2, dir: Vector2, n: int, total: float, small: int) -> void:
-	if look == null or look.crescent == null or is_line() or n < 3:
-		return
-	var l := look.crescent
-	var r := YiCrescentFx.rows(self, n)
-	for j in r:
-		var jj := j
-		TickDelay.after(ctx.player, YiCrescentFx.row_time(l, jj, r, total), func() -> void:
-			if not is_instance_valid(ctx.player) or ctx.player.is_dead():
-				return
-			for en in StrongestFoe.in_sight(ctx.enemies_in_radius(center, radius * 1.25)):
-				if not YiCrescentFx.touches_rows(self, center, dir, n, total, YiCrescentFx.row_time(l, jj, r, total) + 0.002, en.global_position, SkillContext.edge_of(en)):
-					continue
-				if ctx.hit(en, _vs(en, small), false, HitReaction.Power.LIGHT):
-					_row_seen[en.get_instance_id()] = int(_row_seen.get(en.get_instance_id(), 0)) + 1)
-
-
-## 줄이 늦게 닿아 못 맞은 잔 칼 수만큼, 끝의 큰 파도가 지나가는 동안 이어 맞는다 (타 수·총 피해를 전과 같게, 12-27).
-func _wave_catch_up(ctx: SkillContext, en: Enemy) -> void:
-	if look == null or look.crescent == null or is_line() or _row_n < 3:
-		return
-	var missing := (_row_n - 1) - int(_row_seen.get(en.get_instance_id(), 0))
-	for i in maxi(missing, 0):
-		ctx.hit(en, _vs(en, _row_small), false, HitReaction.Power.LIGHT)
 
 
 ## 완성의 먼저 스치는 획: 보이는 자리(반경 × pre_k, 막타가 훑는 각) 안 적을 막타 몫의 pre_share만큼 벤다.
