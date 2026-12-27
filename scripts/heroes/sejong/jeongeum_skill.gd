@@ -310,6 +310,7 @@ func burst(ctx: SkillContext, at: Vector2) -> int:
 			pr.speed = 0.0 if w else burst_speed  # 써지는 동안 제자리 (판정 끔), 다 써지면 GlyphWriter가 놓아 준다
 			pr.lifetime = burst_life + hold
 			pr.pierce = true
+			pr.view_only = only_seen()  # 글자도 화면 안의 적만
 			pr.damage = burst_damage
 			pr.glyph = ch
 			pr.glyph_px = burst_px

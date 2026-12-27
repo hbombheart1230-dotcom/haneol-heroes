@@ -186,7 +186,9 @@ func _twin_after(ctx: SkillContext, c: float, center: Vector2, seen: Vector2) ->
 		if spot.distance_to(center) < radius_for(c) + t.max_radius and CanvasSwirl.land_of(self, wide_cards()) < 1.0:
 			t.final_push = 0.0  # 겹치면 막 쓸려 온 적을 도로 밀지 않는다
 		var run := t.open(ctx, c, spot)
-		TickDelay.after(ctx.player, delay, func() -> void: run.tick(delay + 1.0)))
+		TickDelay.after(ctx.player, delay, func() -> void:
+			if not CastLife.over(ctx, gen):
+				run.tick(delay + 1.0)))
 
 
 ## 작은 화폭 (사본).

@@ -27,6 +27,7 @@ var arms := 3
 var wait := 0.84
 var whole := false  ## 완성
 var _t := 0.0
+var _gen := 0  ## 펼친 구역의 번호 (CastLife)
 var _spin := 0.0
 var _picked := false
 var _foes: Array[Dictionary] = []  ## {id, from, ang, stop, turn, hit}
@@ -39,6 +40,7 @@ static func start(p_ctx: SkillContext, p_sk: CanvasSkill, center: Vector2, p_r: 
 	var n := CanvasSwirl.new()
 	n.ctx = p_ctx
 	n.sk = p_sk
+	n._gen = CastLife.zone_of(p_ctx)
 	n.r = p_r
 	n.land = to
 	n.arms = clampi(cards + 2, 3, ARMS.size())
@@ -84,6 +86,9 @@ func front() -> float:
 
 
 func _physics_process(delta: float) -> void:
+	if CastLife.over(ctx, _gen):  # 영웅이 쓰러졌거나 구역을 넘겼다: 새 구역의 적을 치거나 끌지 않는다
+		queue_free()
+		return
 	_t += delta
 	if not _picked and _t >= wait - LEAD:
 		_pick()
