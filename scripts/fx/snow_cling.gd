@@ -1,0 +1,78 @@
+class_name SnowCling
+extends Node2D
+## 눈보라에 걸린 표시 (모용희 33): 바람 불어오는 쪽 몸 반에 눈이 쌓인다 — 맞서 있으면 차오르고, 등지면 바람 쪽으로 털려 날아간다.
+## 12-27 처음 보는 눈 둘 다 몸에 남은 것이 없어 "멀쩡히 서 있다"고 했다. 있는 붓 방울 그림 한 장, 그리기 한 번.
+
+const UP_TIME := 0.9  ## 다 쌓이는 초
+const OFF_TIME := 0.3  ## 털리는 초
+const BODY := Vector2(25.0, 44.0)  ## 허리 가운데에서 몸 가장자리까지 (px)
+const FAN := 1.25  ## 바람 쪽을 가운데로 양옆 라디안
+const CLUMPS := 9
+const PX := 30.0
+const FLY := 90.0  ## 털린 눈이 날아가는 px
+
+var veil: WeakRef
+var legs: LassoLegs
+var _k := 0.0  # 쌓인 몫 0~1
+var _off := 1.0  # 털린 진행 (1 = 다 날아감)
+var _full := 0.0  # 털리기 시작할 때 쌓여 있던 몫
+
+
+static func attach(w: Whiteout) -> SnowCling:
+	var c := SnowCling.new()
+	c.veil = weakref(w)
+	c.legs = LassoLegs.new(w.boss)
+	c.top_level = true
+	c.z_as_relative = false
+	c.z_index = w.z_index + 1  # 눈보라 바로 위, 날아오는 탄·예고 아래
+	w.add_child(c)
+	return c
+
+
+## 순수: i번째 덩이의 자리 (허리에서). wind = 바람이 가는 쪽 — 눈은 그 반대쪽 몸에 붙는다.
+static func spot(i: int, wind: Vector2) -> Vector2:
+	var u := (i + 0.5) / CLUMPS * 2.0 - 1.0
+	return Vector2.from_angle((-wind).angle() + u * FAN) * BODY * (0.82 + 0.16 * sin(i * 2.7))
+
+
+## 순수: i번째 덩이의 크기 몫 (쌓인 몫 k에서: 가운데부터 차오른다).
+static func grown(i: int, k: float) -> float:
+	var u := absf((i + 0.5) / CLUMPS * 2.0 - 1.0)
+	return smoothstep(u * 0.55, u * 0.55 + 0.45, k) * (1.0 - 0.35 * u)
+
+
+func _physics_process(delta: float) -> void:
+	var w := veil.get_ref() as Whiteout
+	if w == null or not is_instance_valid(w.player):
+		return
+	if w.backed() or w.left < SlipField.DRY:
+		if _k > 0.0:
+			_full = _k
+			_k = 0.0
+			_off = 0.0
+	else:
+		_k = minf(_k + delta / UP_TIME, 1.0)
+	_off = minf(_off + delta / OFF_TIME, 1.0)
+	queue_redraw()
+
+
+func _draw() -> void:
+	var w := veil.get_ref() as Whiteout
+	if w == null or not is_instance_valid(w.player):
+		return
+	var at := to_local(legs.waist(w.player))
+	var pal := w.data.palette
+	if _off < 1.0:
+		_clumps(at + w.dir * FLY * ease(_off, 0.5), w.dir, _full, 1.0 - _off, pal)
+	_clumps(at, w.dir, _k, 1.0, pal)
+
+
+func _clumps(at: Vector2, wind: Vector2, k: float, a: float, pal: FlowPaletteData) -> void:
+	if k <= 0.0:
+		return
+	for pass_i in 3:  # 옅은 테 → 몸 → 흰 심
+		var col: Color = [pal.deep, pal.core, pal.hot][pass_i]
+		for i in CLUMPS:
+			var s := PX * grown(i, k) * ([1.22, 1.0, 0.6][pass_i] as float) * (1.0 + 0.25 * sin(i * 4.1))
+			if s > 2.0:
+				InkPaint.stamp(self, InkPaint.DOT, at + spot(i, wind) + (Vector2(-2, -3) if pass_i == 2 else Vector2.ZERO), i * 1.9, Vector2(s * 1.2, s), Color(col, a))

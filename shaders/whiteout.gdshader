@@ -8,6 +8,7 @@ uniform vec2 mid = vec2(0.0);      // 화면 가운데 (바닥 자리)
 uniform vec2 wind = vec2(0.0, 1.0);
 uniform float open_k = 0.0;        // 0 아직 없음 → 1 다 덮음
 uniform vec3 hero = vec3(0.0, 0.0, 230.0);  // 자리, 또렷한 반지름
+uniform float lane = 0.0;          // 영웅에게서 바람 가는 쪽으로 걷힌 길 (px, 0 = 없음)
 uniform vec3 boss = vec3(0.0, 0.0, 150.0);
 uniform vec3 tell_a = vec3(0.0);   // 예고 자리 (반지름 0 = 없음)
 uniform vec3 tell_b = vec3(0.0);
@@ -33,6 +34,19 @@ void fragment() {
 	float hair = tile(vec2(q.x / 900.0 - t * 1.15, q.y / 95.0) + seed * 2.3);
 	float rough = (big - 0.5) * 150.0;
 	float v = veil(w, hero, 150.0, rough * 0.7);
+	// 걷힌 길: 영웅 발치에서 바람 가는 쪽으로 벌어지는 부채꼴. 끝은 안개로 스민다
+	float ridge = 0.0;
+	if (lane > 0.0) {
+		vec2 r = w - hero.xy;
+		vec2 l = vec2(dot(r, wind), dot(r, vec2(-wind.y, wind.x)));
+		float along = l.x / lane;
+		float half_w = 58.0 + 70.0 * clamp(along, 0.0, 1.0) + rough * 0.22;
+		float inside = smoothstep(-0.05, 0.12, along) * (1.0 - smoothstep(0.72, 1.05, along + (big - 0.5) * 0.3));
+		v *= 1.0 - inside * (1.0 - smoothstep(half_w, half_w + 46.0, abs(l.y)));
+		// 양옆으로 밀려 쌓인 눈둑
+		float e = (abs(l.y) - half_w - 16.0) / 17.0;
+		ridge = inside * exp(-e * e) * smoothstep(0.30, 0.62, big * 0.6 + hair * 0.4) * open_k;
+	}
 	v *= veil(w, boss, 90.0, rough * 0.4);
 	v *= veil(w, tell_a, 50.0, 0.0) * veil(w, tell_b, 50.0, 0.0) * veil(w, tell_c, 50.0, 0.0);
 	v *= smoothstep(1.0 - open_k * 1.3, 1.3 - open_k * 1.3, 0.35 + 0.65 * big);
@@ -41,6 +55,7 @@ void fragment() {
 	float body_a = v * (0.74 + 0.20 * smoothstep(0.35, 0.65, big));
 	vec4 o = vec4(mix(core_col.rgb, hot_col.rgb, smoothstep(0.35, 0.62, hair)), body_a);
 	o = over(o, body_col.rgb, v * smoothstep(0.60, 0.74, 1.0 - hair) * 0.35);
+	o = over(o, mix(core_col.rgb, hot_col.rgb, hair), ridge * 0.9);
 	// 스치는 눈발: 또렷한 자리에도 몇 줄 지나가 바람 쪽이 읽힌다
 	vec2 c = vec2((q.x - t * 1050.0) / 150.0, q.y / 34.0);
 	vec2 id = floor(c);

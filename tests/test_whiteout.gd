@@ -92,3 +92,26 @@ func test_tell_rule_counts_every_blizzard_and_ends_with_the_scene() -> void:
 	two.free()
 	assert_int(Whiteout._up).is_equal(0)
 	_drop()
+
+
+## 걸린 표시와 나갈 쪽 (33): 바람 가는 쪽으로 길이 걷히고, 등지면 길어진다. 눈은 바람 불어오는 쪽 몸에만 붙고 가운데부터 차오른다.
+func test_lane_downwind_and_snow_on_the_windward_half() -> void:
+	var b := _open(load(MURONG), false, false)
+	var f := _veil(b)
+	player.facing = Vector2.UP
+	for i in 80:
+		f._physics_process(DT)
+	assert_float(f.lane).is_equal_approx(f.data.lane_px.x, 12.0)
+	player.facing = Vector2.DOWN
+	for i in 80:
+		f._physics_process(DT)
+	assert_float(f.lane).is_equal_approx(f.data.lane_px.y, 20.0)
+	f.free()
+	_drop()
+	for wind: Vector2 in [Vector2.DOWN, Vector2.LEFT, Vector2(1, 1).normalized()]:
+		for i in SnowCling.CLUMPS:
+			assert_float(SnowCling.spot(i, wind).dot(wind)).is_less(0.0)
+	var mid := SnowCling.CLUMPS / 2
+	assert_float(SnowCling.grown(mid, 0.0)).is_equal(0.0)
+	assert_float(SnowCling.grown(mid, 0.4)).is_greater(SnowCling.grown(0, 0.4))
+	assert_float(SnowCling.grown(0, 1.0)).is_greater(0.3)

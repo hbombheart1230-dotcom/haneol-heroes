@@ -16,6 +16,8 @@ const TOLD := &"whiteout_tell"
 static var _up := 0
 
 var clear := 230.0
+var lane := 0.0  # 지금 걷힌 길의 길이 (px)
+var _drawn := Vector2.ZERO  # 지금 그린 반 크기
 
 
 ## 어려움·지옥은 바닥 예고를 늦게만 보이거나 숨긴다 (TellShowData). 앞이 좁은 동안에는 그 규칙을 풀어 모든 예고를 처음부터 다 보인다
@@ -44,6 +46,8 @@ func settle(_area: PackedVector2Array) -> void:
 	var m := data.palette.material(SHADER)
 	m.set_shader_parameter("wind", dir)
 	material = m
+	if data.lane_px.y > 0.0 and is_instance_valid(player) and is_instance_valid(boss):
+		SnowCling.attach(self)
 	_look()
 
 
@@ -67,6 +71,7 @@ func want_clear() -> float:
 func _physics_process(delta: float) -> void:
 	super(delta)
 	clear = lerpf(clear, want_clear(), 1.0 - exp(-data.clear_ease * delta))
+	lane = lerpf(lane, data.lane_px.y if backed() else data.lane_px.x, 1.0 - exp(-data.clear_ease * delta))
 	if not _told and _t > data.rise_time and is_instance_valid(boss):
 		_told = true
 		BossDebuff.say(boss, data, 1.2)
@@ -118,6 +123,10 @@ func _look() -> void:
 	m.set_shader_parameter("t", _t)
 	m.set_shader_parameter("open_k", clampf(_t / data.rise_time, 0.0, 1.0) * clampf(left / DRY, 0.0, 1.0))
 	m.set_shader_parameter("hero", Vector3(h.x, h.y, clear))
+	if data.lane_px.y > 0.0:
+		m.set_shader_parameter("lane", lane)
+		if (_quad_half() - _drawn).abs().length() > 8.0:  # 화면 확대·접고 펴기로 화면이 네모보다 커지면 네모 가장자리가 드러난다: 다시 그린다
+			queue_redraw()
 	if is_instance_valid(boss):
 		m.set_shader_parameter("boss", Vector3(boss.global_position.x, boss.global_position.y - boss.body_radius * 0.6, boss.body_radius * boss.size_mult * BOSS_CLEAR))
 	var list := tells()
@@ -128,6 +137,13 @@ func _look() -> void:
 func _draw() -> void:
 	if material == null:
 		return
-	var s := CameraView.half(get_viewport(), get_viewport().get_camera_2d()) + Vector2(80, 80) if get_viewport().get_camera_2d() else Vector2(500, 800)
+	var s := _quad_half()
+	_drawn = s
 	var quad := PackedVector2Array([-s, Vector2(s.x, -s.y), s, Vector2(-s.x, s.y)])
-	draw_polygon(quad, PackedColorArray([Color.WHITE]), quad, InkNoise.texture())
+	draw_polygon(quad, PackedColorArray([Color.WHITE]), quad)  # 셰이더가 읽는 잡음을 여기 걸면 읽기 설정이 바뀌어 네모 이음매가 난다 (PowderSmoke._draw, 12-24)
+
+
+## 화면 반 크기 + 흔들림 여유.
+func _quad_half() -> Vector2:
+	var cam := get_viewport().get_camera_2d()
+	return CameraView.half(get_viewport(), cam) + Vector2(80, 80) if cam else Vector2(500, 800)
