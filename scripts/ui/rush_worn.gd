@@ -175,25 +175,29 @@ func _draw() -> void:
 			InkPaint.wash_rect(self, Rect2(r.position + Vector2(0, 22), Vector2(r.size.x, r.size.y - 44)), Color(Color(e["color"]).darkened(0.6), 0.85 * k))
 			UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(r.position.x, r.position.y + r.size.y * 0.5 + 11.0), "― %s ―" % e["header"], 30, Color(UiStyle.GOLD, k), r.size.x, Color(0, 0, 0, 0.9 * k), 5)
 			continue
-		InkPaint.wash_rect(self, r, Color(0.05, 0.05, 0.07, 0.85 * k))
 		var ir := Rect2(r.position + Vector2(8, 8), Vector2.ONE * (r.size.y - 16.0))
 		var u: UpgradeDef = e["def"]
+		var td := CardTierData.get_default()  # 변형·짝패 줄은 고르는 화면처럼 바탕째 제 색 (12-27)
+		var tier := CardTier.of(u, false, null) if FormPairArt.special(u) else CardTier.Tier.COMMON
+		var ink := td.body_color(tier)
+		var halo := td.halo_of(tier)
+		InkPaint.wash_rect(self, r, Color(td.fill_of(tier), 0.96 * k) if td.filled(tier) else Color(0.05, 0.05, 0.07, 0.85 * k))
 		if FormPairArt.draw(self, b, u, ir, k):
 			pass
 		elif e["icon"]:
-			draw_texture_rect(e["icon"], ir, false, Color(1, 1, 1, k))
+			FormPairArt.plain(self, e["icon"], ir, k, td.plain_edge, not bool(e["major"]))
 		else:
 			draw_rect(ir, Color(e["color"], 0.5 * k))
 		var nx := ir.end.x + 10.0
 		var px := UiStyle.fit_px(UiStyle.BODY_FONT, e["title"], 26, r.end.x - nx - 70.0, 16)
 		var mid := r.position.y + r.size.y * 0.5
 		if String(e["skill"]) != "":  # 기술 이름은 작게 위에
-			UiStyle.text(self, UiStyle.BODY_FONT, Vector2(nx, mid - 8.0), e["skill"], UiStyle.fit_px(UiStyle.BODY_FONT, e["skill"], 19, r.end.x - nx - 70.0, 13), Color(UiStyle.PAPER, 0.62 * k), -1.0, Color(0, 0, 0, 0.9 * k), 4)
-			UiStyle.text(self, UiStyle.BODY_FONT, Vector2(nx, mid + 22.0), e["title"], px, Color(UiStyle.PAPER, k), -1.0, Color(0, 0, 0, 0.9 * k), 5)
+			UiStyle.text(self, UiStyle.BODY_FONT, Vector2(nx, mid - 8.0), e["skill"], UiStyle.fit_px(UiStyle.BODY_FONT, e["skill"], 19, r.end.x - nx - 70.0, 13), Color(ink, (0.85 if td.filled(tier) else 0.62) * k), -1.0, halo, 4)
+			UiStyle.text(self, UiStyle.BODY_FONT, Vector2(nx, mid + 22.0), e["title"], px, Color(ink, k), -1.0, halo, 5)
 		else:
-			UiStyle.text(self, UiStyle.BODY_FONT, Vector2(nx, mid + 9.0), e["title"], px, Color(UiStyle.PAPER, k), -1.0, Color(0, 0, 0, 0.9 * k), 5)
+			UiStyle.text(self, UiStyle.BODY_FONT, Vector2(nx, mid + 9.0), e["title"], px, Color(ink, k), -1.0, halo, 5)
 		if bool(e["major"]):  # 큰 패 표시 (변형·짝패는 제 색으로)
 			var tag := "변형" if FormPairArt.is_form(u) else ("짝" if FormPairArt.is_pair(u) else "큰 패")
-			UiStyle.text(self, UiStyle.BODY_FONT, Vector2(r.end.x - 64.0, mid - 14.0), tag, UiStyle.fit_px(UiStyle.BODY_FONT, tag, 18, 56.0), Color(CardTier.tint(u, UiStyle.GOLD) if FormPairArt.special(u) else UiStyle.GOLD, 0.8 * k), 56.0, Color(0, 0, 0, 0.9 * k), 4)
-		UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(r.end.x - 64.0, mid + 16.0), ("×%d" if Loc.english else "%d장") % int(e["count"]), 30, Color(UiStyle.GOLD, k), 56.0, Color(0, 0, 0, 0.9 * k), 5)
+			UiStyle.text(self, UiStyle.BODY_FONT, Vector2(r.end.x - 64.0, mid - 14.0), tag, UiStyle.fit_px(UiStyle.BODY_FONT, tag, 18, 56.0), Color(td.name_color(tier), 0.9 * k), 56.0, halo, 4)
+		UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(r.end.x - 64.0, mid + 16.0), ("×%d" if Loc.english else "%d장") % int(e["count"]), 30, Color(td.name_color(tier), k), 56.0, halo, 5)
 	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, 214), ("누르면 싸움을 시작한다" if start_mode else "누르면 닫힌다"), 26, Color(UiStyle.PAPER, 0.75 * k), vp.x)

@@ -140,7 +140,7 @@ func test_a_special_hand_is_the_usual_size() -> void:
 			assert_str(c.head_text()).contains("해룡참")
 
 
-## 변형은 구릿빛, 짝패는 밝은 노랑, 평소 패는 그대로 (테두리 · 이름 글씨).
+## 변형은 구리 바탕, 짝패는 밝은 노란 금 바탕, 평소 패는 검은 옻칠에 상아 이름 (금색은 특별한 패만, 12-27).
 func test_tier_colours_tell_forms_and_pairs_apart() -> void:
 	var c := _cards("yi_sun_sin", Vector2(720, 1600))
 	var d := CardTierData.get_default()
@@ -150,7 +150,16 @@ func test_tier_colours_tell_forms_and_pairs_apart() -> void:
 	c.open([form, pair, plain] as Array[UpgradeDef], false, {})
 	var cols: Array = c.choices.map(func(u: UpgradeDef) -> Color:
 		return UpgradeCardLayout.rows(c, u, c.card_rect(0)).filter(func(x: Dictionary) -> bool: return x["role"] == UpgradeCardLayout.Role.NAME)[0]["color"])
-	assert_array(cols).is_equal([d.color_of(CardTier.Tier.MAJOR), d.color_of(CardTier.Tier.PAIR), UiStyle.GOLD])
+	assert_array(cols).is_equal([d.name_color(CardTier.Tier.MAJOR), d.name_color(CardTier.Tier.PAIR), UiStyle.PAPER])
+	var fills: Array = c.choices.map(func(u: UpgradeDef) -> Color: return d.fill_of(c.tier_of(u)))
+	assert_that(fills[2]).is_equal(UiStyle.LACQUER)
+	assert_float(fills[1].get_luminance() - fills[0].get_luminance()).is_greater(0.3)  # 멀리서도 밝기부터 갈린다
+	assert_float(fills[0].get_luminance() - fills[2].get_luminance()).is_greater(0.1)
+	for t: int in [CardTier.Tier.COMMON, CardTier.Tier.SKILL, CardTier.Tier.PAIR, CardTier.Tier.MAJOR]:  # 글씨가 바탕 위에서 읽힌다 (대비 4.5)
+		for ink: Color in [d.name_color(t), d.body_color(t)]:
+			var a := ink.srgb_to_linear().get_luminance() + 0.05
+			var b := d.fill_of(t).srgb_to_linear().get_luminance() + 0.05
+			assert_float(maxf(a, b) / minf(a, b)).is_greater(4.5)
 	assert_that(CardTier.tint(plain, UiStyle.PAPER)).is_equal(UiStyle.PAPER)
 
 

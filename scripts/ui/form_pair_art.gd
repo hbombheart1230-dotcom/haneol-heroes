@@ -50,7 +50,7 @@ static func draw(c: CanvasItem, b: RunBuild, u: UpgradeDef, r: Rect2, a: float) 
 	if own:
 		var clip := rounded(r)
 		_piece(c, own, Transform2D(Vector2(r.size.x, 0), Vector2(0, r.size.y), r.position), clip, _shade(1.0, a))
-		_edge(c, clip, Color(CardTierData.get_default().color_of(CardTier.Tier.MAJOR if is_form(u) else CardTier.Tier.PAIR), a))
+		_edge(c, clip, Color(CardTierData.get_default().inner_edge(CardTier.Tier.MAJOR if is_form(u) else CardTier.Tier.PAIR), a))
 		return true
 	if is_form(u):
 		var sk := skill_at(b, u.form_of)
@@ -66,6 +66,24 @@ static func draw(c: CanvasItem, b: RunBuild, u: UpgradeDef, r: Rect2, a: float) 
 	else:
 		return false
 	return true
+
+
+## 평소 패 그림: 그림에 새겨진 금테를 잘라 내고 edge 테를 두른다. badge = 오른쪽 아래 동그란 표시가 있는 그림 (금 고리만 벗겨 온전히 다시 얹는다).
+static func plain(c: CanvasItem, tex: Texture2D, r: Rect2, a: float, edge: Color, badge: bool) -> void:
+	var d := CardTierData.get_default()
+	var size := r.size / (1.0 - d.art_trim * 2.0)
+	var at := r.position - size * d.art_trim
+	var xf := Transform2D(Vector2(size.x, 0), Vector2(0, size.y), at)
+	var clip := rounded(r)
+	_piece(c, tex, xf, clip, _shade(1.0, a))
+	_edge(c, clip, Color(edge, a))
+	if badge:
+		var ring := PackedVector2Array()
+		for i in CUT_STEPS:
+			ring.append(at + size * (d.badge_at + Vector2.from_angle(TAU * i / CUT_STEPS) * d.badge_r))
+		_edge(c, ring, Color(UiStyle.INK, a), size.x * (0.17 - d.badge_r) * 2.0)
+		_piece(c, tex, xf, ring, _shade(1.0, a))
+		_edge(c, ring, Color(edge, a))
 
 
 static func _form(c: CanvasItem, icon: Texture2D, side: StringName, r: Rect2, a: float, tint: Color) -> void:
@@ -84,7 +102,7 @@ static func _form(c: CanvasItem, icon: Texture2D, side: StringName, r: Rect2, a:
 		var tex := InkPaint.ARROW_HEAD
 		_piece(c, tex, _strip(r.position + r.size * d.focus_from, r.position + r.size * d.focus_to, d.focus_width * r.size.x), clip,
 			Color(tint, d.focus_alpha * a), Transform2D().scaled(Vector2.ONE / tex.get_size()) * _strip(SLASH_FROM, SLASH_TO, SLASH_WIDE))
-	_edge(c, clip, Color(CardTierData.get_default().color_of(CardTier.Tier.MAJOR), a))
+	_edge(c, clip, Color(CardTierData.get_default().inner_edge(CardTier.Tier.MAJOR), a))
 
 
 static func _pair(c: CanvasItem, one: Texture2D, two: Texture2D, r: Rect2, a: float) -> void:
@@ -107,7 +125,7 @@ static func _pair(c: CanvasItem, one: Texture2D, two: Texture2D, r: Rect2, a: fl
 	_ribbon(lines, cut, d.cut_px * 2.2, Color(UiStyle.INK, a))
 	_ribbon(lines, cut, d.cut_px, Color(col, a))
 	lines.flush(c)
-	_edge(c, clip, Color(col, a))
+	_edge(c, clip, Color(CardTierData.get_default().inner_edge(CardTier.Tier.PAIR), a))
 
 
 ## 두 그림이 맞물리는 물결 (위 → 아래).
@@ -172,8 +190,8 @@ static func _ribbon(b: InkBatch, pts: PackedVector2Array, px: float, col: Color)
 		b.line(pts[i] - ext, pts[i + 1] + ext, w, col)
 
 
-static func _edge(c: CanvasItem, clip: PackedVector2Array, col: Color) -> void:
+static func _edge(c: CanvasItem, clip: PackedVector2Array, col: Color, px: float = 3.0) -> void:
 	var b := InkBatch.new()
 	for i in clip.size():
-		b.line(clip[i], clip[(i + 1) % clip.size()], 3.0, col)
+		b.line(clip[i], clip[(i + 1) % clip.size()], px, col)
 	b.flush(c)
