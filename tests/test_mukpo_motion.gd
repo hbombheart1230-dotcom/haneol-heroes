@@ -62,6 +62,22 @@ func test_crossing_a_gap_is_not_an_escape() -> void:
 	assert_bool(EnemyAttackHit.contains(a, (one + two) * 0.5)).is_false()
 	assert_bool(EnemyAttackHit.covers(a, (one + two) * 0.5)).is_true()
 	assert_bool(EnemyAttackHit.covers(a, one + (one - two))).is_false()
+	var hero: Player = auto_free(Player.new())
+	add_child(hero)
+	hero.set_physics_process(false)
+	hero._dash_time_left = 0.1
+	var gap := (one + two) * 0.5
+	var out := one + (one - two)
+	for row: Array in [[one, gap, two, false], [one, gap, out, true], [gap, gap, out, false]]:  # 줄 → 틈 → 다른 줄 / 줄 → 틈 → 밖 / 틈 → 밖
+		var b := EnemyAttack.new(d, 0.0)
+		b.aim_origin = Vector2.ZERO
+		b.aim_dir = Vector2.DOWN
+		b._was_inside = b.contains(row[0])
+		hero._dash_start_pos = row[0]
+		for i in 3:
+			hero.global_position = row[i]
+			b._check_escape(hero)
+		assert_bool(b._evaded).override_failure_message(str(row)).is_equal(row[3])
 	assert_int(HeroKnockData.new().knock_for(d, true, true)).is_equal(HeroKnockData.Knock.FLY)  # 부채였을 때와 같이 날아간다
 
 
@@ -94,3 +110,24 @@ func test_band_brushes_follow_the_hit_lines() -> void:
 				for uv in fx._uvs:
 					assert_bool(Rect2(-0.06, -0.06, 1.12, 1.12).has_point(uv)).is_true()
 				fx.queue_free()
+
+
+## 다가와 치기 시작하는 거리 끝에 가만히 서 있어도 첫 타가 닿는다 (메인 12-27: 늘 안 맞는 자리 없게). 몸 바로 앞부터.
+func test_every_standing_distance_is_hit() -> void:
+	var list: Array = [SQUIRREL.patterns[0]]
+	list.append_array((load("res://data/enemies/draw/jungnim_pool.tres")).skills.filter(func(x: EnemyAttackData) -> bool: return x.live_anim == &"l_claw" and x.band_tilt_deg != 0.0))
+	assert_int(list.size()).is_greater_equal(2)
+	for d: EnemyAttackData in list:
+		var a := EnemyAttack.new(d, 0.0)
+		a.aim_origin = Vector2.ZERO
+		a.aim_dir = Vector2.DOWN
+		var y := 60.0
+		while y <= d.trigger_range:
+			assert_bool(a.contains(Vector2.DOWN * y)).override_failure_message("%s %.0f" % [d.label if d.label != "" else String(d.live_anim), y]).is_true()
+			y += 5.0
+
+
+## 제자리에서 가로로 베는 띠는 다시 들어오는 기술로 고르지 않는다 (부채였을 때와 같이).
+func test_bands_are_not_entry_moves() -> void:
+	var r := load("res://data/combat/boss_reentry.tres") as BossReentryData
+	assert_object(BossReentry.entry_of([SQUIRREL.patterns[0]], 200.0, r, 0.0)).is_null()

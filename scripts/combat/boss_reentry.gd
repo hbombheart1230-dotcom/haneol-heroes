@@ -207,6 +207,8 @@ static func entry_of(list: Array, dist: float, d: BossReentryData, k: float, bea
 		var q := x as EnemyAttackData
 		if q == null or not (int(q.kind) in d.enter_kinds or q.leap) or q.trigger_range < dist - d.enter_slack:
 			continue
+		if q.band_tilt_deg != 0.0 and not q.leap:  # 제자리에서 가로로 베는 띠: 들어오는 기술이 아니다
+			continue
 		if beat and beat.in_chain(q):
 			continue
 		ok.append(q)

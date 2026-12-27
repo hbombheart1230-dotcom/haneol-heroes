@@ -13,7 +13,7 @@ static func check_escape(a: EnemyAttack, player: Player) -> void:
 			and not into_block(a, player):
 		a._evaded = true
 		player.register_evade(a.is_big_hit())
-	a._was_inside = inside
+	a._was_inside = inside and (a._was_inside or contains(a, player.global_position))  # 처음부터 틈에 서 있던 것은 피한 것이 아니다
 
 
 ## 타격 판정. 이미 대시로 빠져나갔거나, 대시 무적으로 원 안에서 버텼으면 회피.

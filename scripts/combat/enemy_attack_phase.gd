@@ -92,7 +92,7 @@ static func _aim(a: EnemyAttack, self_pos: Vector2, player: Player, w: float, tu
 	if a.walkup_px > 0.0 and a.ai:  # 걸어서 시작했으면 한 걸음 더 들어가 친다 (영웅이 예고 끝이 아니라 안쪽에)
 		a.walkup_px += a.ai.walkup_depth
 	if a.walkup_px <= 0.0:
-		a.walkup_px = -a.data.give_ground(self_pos.distance_to(player.global_position))  # 너무 붙었다: 한 걸음 물러나며 벤다
+		a.walkup_px = -a.data.give_ground(self_pos.distance_to(player.global_position))  # 너무 붙었다: 한 걸음 물러나며 벤다 (고침은 BossFrameRead.aim도)
 	var to_p := a.target_point - self_pos
 	a.aim_dir = to_p.normalized() if to_p.length_squared() > 0.01 else Vector2.DOWN
 	if turn_from != Vector2.ZERO:  # 만주 말 돌진: 영웅 쪽으로 chain_turn_max_deg까지만 꺾는다

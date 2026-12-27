@@ -73,3 +73,54 @@ func test_standing_close_is_not_a_safe_spot() -> void:
 			assert_float(a.walkup_px).is_between(-80.0, 0.0)
 			if far < 120.0:
 				assert_bool(a.contains(hero.global_position + Vector2.UP * 60.0)).is_false()
+
+
+## 적장 사냥의 작은 몸 (GiantForm.scaled): 띠 자리·물러섬도 같이 줄어, 몸 앞부터 시작 거리 가까이까지 서 있으면 맞는다.
+func test_a_smaller_body_still_hits_in_front() -> void:
+	var hero: Player = auto_free(Player.new())
+	add_child(hero)
+	hero.set_physics_process(false)
+	var k := 0.457
+	for src in _sweeps():
+		var d := GiantForm.scaled(src, k, 0.0)
+		assert_float(d.band_ahead).is_equal_approx(src.band_ahead * k, 0.01)
+		for far: float in [72.0, 85.0, 100.0]:
+			var a := EnemyAttack.new(d, 0.0)
+			hero.global_position = Vector2.DOWN * far
+			EnemyAttackPhase._aim(a, Vector2.ZERO, hero, d.windup, Vector2.ZERO)
+			assert_bool(a.contains(hero.global_position)).override_failure_message("%.0f" % far).is_true()
+
+
+## 연속기 둘째 타: 내닫는 중에 예고가 떠도 물러설 거리를 내닫기 끝 자리로 다시 셈한다 (그대로 멈추면 맞는다). 몸은 칠 때 예고 자리에.
+func test_reading_a_dash_in_takes_the_step_back_again() -> void:
+	var hero: Player = auto_free(Player.new())
+	add_child(hero)
+	hero.set_physics_process(false)
+	var sp: EnemySpawner = auto_free(EnemySpawner.new())
+	sp.enemy_scene = preload("res://scenes/enemy.tscn")
+	sp.target = hero
+	sp.horde_enabled = false
+	add_child(sp)
+	sp.set_physics_process(false)
+	hero.global_position = Vector2.DOWN * 240.0
+	var b: Enemy = sp.spawn_at(load("res://data/enemies/tsushima_pirate_chief.tres"), Vector2.ZERO)
+	b.set_physics_process(false)
+	var d: EnemyAttackData = _sweeps().filter(func(x: EnemyAttackData) -> bool: return x.follow_up != null and x.follow_up.band_give > 0.0)[0].follow_up
+	hero.request_dash(Vector2.UP)
+	hero.velocity = Vector2.UP * 1300.0
+	hero._dash_time_left = 0.1
+	var a := b.attack
+	a.state = EnemyAttack.State.WINDUP
+	a.data = d
+	a._chain_hit = true
+	a._timer = d.windup
+	EnemyAttackPhase._aim(a, b.global_position, hero, d.windup, Vector2.ZERO)
+	assert_float(a.walkup_px).is_equal(0.0)
+	BossFrameRead.aim(b)
+	assert_float(a.walkup_px).is_less(-40.0)
+	var end := BossFrameRead.dash_end(hero)
+	assert_bool(a.contains(end)).is_true()
+	assert_vector(b.global_position + EnemySteer.busy(b) * a._windup_total).is_equal_approx(a.aim_origin, Vector2.ONE)
+	a.state = EnemyAttack.State.READY
+	b.free()
+	EnemyAttack.active_windups = 0
