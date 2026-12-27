@@ -8,6 +8,7 @@ extends Resource
 ## 쓰러지는 졸병이 날아가는 쪽 (0 = 영웅 반대쪽, 예전 그대로). fell_out이면 가장 먼저 닿은 획에서 바깥으로 (명량: 갈라진 물에 양옆으로).
 @export var fell_dir: Vector2 = Vector2.ZERO
 @export var fell_out: bool = false
+@export var fell_toss: Vector2 = Vector2.ZERO  ## 쓰러진 몸이 위로 튕겼다 떨어지는 높이(px)·시간(초). 0 = 안 뜸 (대마도: 솟는 말뚝에 걸려)
 
 @export_group("양옆 먼저 (strokes가 비었을 때)")
 @export var first_u: float = -0.85  ## 왼쪽 끝이 맞는 때
