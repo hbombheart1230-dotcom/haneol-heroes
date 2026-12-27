@@ -87,6 +87,13 @@ func test_one_letter_a_beat_and_the_last_on_the_strongest() -> void:
 
 
 ## 자모는 한 적에 하나, 별 셋의 줄도 한 적에 한 번.
+func test_the_rings_soldier_fill_stays_with_the_ring() -> void:
+	var run := _cast([[Vector2(0, -200), SOLDIER]], {&"jeong_wide": 2})
+	assert_float(run.glyph.soldier_fill[2]).is_greater(1.0)
+	assert_int(run.ctx.skill.soldier_fill.size()).is_equal(0)
+	assert_int(run.ctx.skill.filled(100, enemies[0])).is_equal(100)
+
+
 func test_each_foe_is_hit_once_by_letters_and_once_by_the_line() -> void:
 	var foes := [[Vector2(0, -200), UnframedBoss.of(BOSS)]]
 	for i in 14:
