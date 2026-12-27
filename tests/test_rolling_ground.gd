@@ -55,8 +55,14 @@ func test_spread_card_rolls_once_and_goes_away() -> void:
 		assert_int(RollingGround.plan(end, TIME, seal).size()).override_failure_message("끝 %.0f 옥새 %.0f" % [end, side]).is_equal(5)
 		GwQuakeGround.stamp(ctx.fx, Vector2.ZERO, c.radius + c.ring_edge_px, 1.0, 2)
 		var run := ConquerorSkill.HeaveRun.new(c, ctx, Vector2.ZERO, 0)
+		for i in 8:  # 쾅과 솟음 사이에 틀마다 하나씩 미리 셈해 둔다
+			run.tick(1.0 / 60.0)
+		assert_float(run.left).is_greater(0.0)
+		assert_int(run._plan.plates.size() if run._plan else 0).is_equal(5 if card != &"" else 0)
 		while run.left > -0.05:
 			run.tick(1.0 / 60.0)
+		if card != &"":
+			assert_object(run._wave.plates[0]).is_same(run._plan.plates[0])
 		var found := ctx.fx.find_children("*", "BrokenGroundFx", true, false)
 		assert_int(found.size()).is_equal(1 if card != &"" else 0)  # 완성은 판이 서지 않는다
 		if card == &"":

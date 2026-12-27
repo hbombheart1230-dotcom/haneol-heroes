@@ -289,7 +289,7 @@ func path_ember(a: Vector2, b: Vector2, time: float) -> void:
 	_live.put(_last_run[0] if _last_run else _along(a, b), _now, FALL, _last_run[1] % GwStormMesh.RUNS if _last_run else 0, 5.0, 2.0, FALL + time)
 
 
-## 2: 그 획이 뒤에서 앞으로 달려와 (GATHER초, 갈수록 빠르고 굵게) to의 몸을 꿰고 박힌다. 박힌 채 0.1초 희게, 그 뒤 앞으로 빨려 들며 꺼진다.
+## 2: 그 획이 뒤에서 앞으로 달려와 (GATHER초, 갈수록 빠르고 굵게) to의 몸을 꿰고 박힌다. 박힌 채 0.15초 희게, 그 뒤 앞으로 빨려 들며 꺼진다.
 ## 짧은 토막을 따로 그리지 않는다: 달려온 그 획 하나가 그대로 꽂힌 창이 된다.
 func path_lance(a: Vector2, to: Vector2) -> void:
 	var way := (to - a).normalized() if a.distance_to(to) > 1.0 else Vector2.RIGHT
@@ -298,9 +298,9 @@ func path_lance(a: Vector2, to: Vector2) -> void:
 
 
 ## 3: 박히는 순간 그 발밑이 크게 갈라지고 전기가 땅을 기며 흩어진다.
-func path_plant(to: Vector2) -> void:
+func path_plant(to: Vector2, r: float = 80.0) -> void:
 	_light(to, 260.0, 0.3)
-	_big_cracks.put(Transform2D(0.0, Vector2(100.0, 100.0 * SQUASH) * GROUND_K, 0.0, to), _now, 0.0, _pick(&"big_crack"), 1.0, 1.1, 1.1)
+	_big_cracks.put(Transform2D(0.0, Vector2(r, r * SQUASH) * GROUND_K, 0.0, to), _now, 0.0, _pick(&"big_crack"), 1.0, 1.1, 1.1)
 	_sparks.put(_at(to), _now, 0.0, _pick(&"spark"), 0.8, 0.26, 0.26)  # 작게: 크면 노란 덩이가 적의 다리와 배를 덮는다
 	for i in 3:
 		_crawl.put(Transform2D(0.0, Vector2(130, 130 * SQUASH) * VfxRng.range_f(0.9, 1.2), 0.0, to), _now, 0.0, i * 2, 2.0, VfxRng.f(), 0.6)

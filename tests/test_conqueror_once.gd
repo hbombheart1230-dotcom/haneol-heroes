@@ -183,3 +183,15 @@ func test_the_last_strike_leaves_the_ground_to_show() -> void:
 	for row: Array in [[MODES["0장"], false], [MODES["완성"], true], [MODES["완성"].merged({&"conq_spread": 1}), true], [MODES["완성"].merged({&"conq_seal": 1}), false]]:
 		var c := _build(GW, row[0]).hero.kit.counter as ConquerorSkill
 		assert_bool(c.ground_shows()).override_failure_message(str(row[0])).is_equal(row[1])
+		var left := []
+		for x: float in [60.0, 160.0]:
+			var e := _foe(Vector2(x, 0), SOLDIER)
+			AirJuggle.launch(e, c.air_launch_px)
+			c._less_dust(e, Vector2.ZERO)
+			for n in e.get_parent().get_children():
+				if n is AirSlamFx:
+					for m: Array in n._marks:
+						if float(m[1]) <= 0.0:
+							left.append(m[4] if m.size() > 4 else 1.0)
+					n.free()
+		assert_array(left).override_failure_message(str(row[0])).is_equal([0.0, QuakeSkill.DUST_FAR] if row[1] else [1.0, 1.0])
