@@ -23,6 +23,8 @@ func _run() -> void:
 	SkillGrowthData.mode = mode
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()
 	seed(7)
+	for tip in TipList.get_default().tips:  # 다른 처음 안내가 디버프 글을 가리지 않게
+		GameSettings.mark_tip_seen(tip.id)
 	var main: Node = await ShotStage.open(self, StringName(a[1]), StringName(a[2]))
 	for i in 120:
 		await process_frame

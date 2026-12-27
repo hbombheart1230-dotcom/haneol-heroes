@@ -1641,8 +1641,8 @@ msgid "눈보라 장막"
 msgstr "Blizzard Veil"
 
 #: data/enemies/frenzy_skill/murongxi.tres
-msgid "바람을 등져라!"
-msgstr "Back to the wind!"
+msgid "바람을 등지고 걸어라!"
+msgstr "Walk with the wind!"
 
 #: data/enemies/frenzy_skill/jungnim.tres
 msgid "독풀 돋우기"

@@ -72,6 +72,8 @@ static func walks(r: Object) -> bool:
 func _want(e: Enemy, p: Player, r: Object) -> Vector2:
 	if walks(r):
 		return (r as Whiteout).dir
+	if r is PowderSmoke and _held > 0.0 and p.move_input.length_squared() <= 0.04:
+		return _way  # 연기는 어느 쪽으로든 헤친다: 대장이 걷는 대로 기울면 겨누는 것처럼 보였다 (12-28)
 	return (r as BossGrab).aim if r is BossGrab else way(e.global_position, p.global_position, p.move_input)
 
 

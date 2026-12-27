@@ -42,6 +42,7 @@ const TIP_PX := 46
 const TIP_AT := 0.35  # "피했다"를 먼저 읽고
 const TIP_SECS := 1.7
 var stagger_px := 44
+var _wide := 0.0  # 맞춘 글의 가장 긴 줄 너비 (먹 판이 덮을 만큼)
 var _fit := ["", 0.0, 0, 0]  # 띠 글을 화면 너비에 맞춘 크기 [글, 너비, 청한 px, 맞춘 px]
 ## 머리 글 (PilsalTell '꺾어라!', 금빛 = 기꺾으로 이어지는 것): head_left초 동안 혼자 크게, 그 뒤 그 자리에 본문만 (거인 몸을 세 줄이 덮던 것, 12-24).
 var gold_first := false
@@ -271,7 +272,8 @@ func _process(delta: float) -> void:
 
 ## 띠 글 뒤 먹 판 (머리 글·본문 같은 자리·같은 비율): 글 크기 px, 줄 수.
 func _plate(vp: Vector2, px: int, rows: int, a: float) -> void:
-	InkPaint.wash_rect(self, Rect2(vp.x * 0.15, vp.y * stagger_y - px * 1.25, vp.x * 0.7, px * (1.8 + 1.15 * (rows - 1))), Color(0.02, 0.02, 0.04, 0.8 * a))
+	var w := clampf(_wide + px * 1.1, vp.x * 0.7, vp.x)  # 긴 글이 판 밖으로 나가지 않게 (12-28)
+	InkPaint.wash_rect(self, Rect2((vp.x - w) * 0.5, vp.y * stagger_y - px * 1.25, w, px * (1.8 + 1.15 * (rows - 1))), Color(0.02, 0.02, 0.04, 0.8 * a))
 
 
 ## 띠 글이 width 너비 화면에 다 들어가는 크기: 가장 긴 줄에 맞춘다 (영어만 줄고 한국어는 그대로, UiStyle.fit_px).
@@ -284,6 +286,9 @@ static func fit_line(shown: String, px: int, width: float) -> int:
 func _fitted(width: float) -> int:
 	if _fit[0] != stagger_word or _fit[1] != width or _fit[2] != stagger_px:
 		_fit = [stagger_word, width, stagger_px, fit_line(Loc.t(stagger_word), stagger_px, width)]
+		_wide = 0.0
+		for line in Loc.t(stagger_word).split("\n"):
+			_wide = maxf(_wide, UiStyle.TITLE_FONT.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, _fit[3]).x)
 	return _fit[3]
 
 
