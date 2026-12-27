@@ -1,6 +1,7 @@
 extends SceneTree
 ## 순신 칼바람(charge)·울돌목(counter) 그림 점검 (12-27 32 한 붓): 한 판에서 한 번 쓰고 앞 부채를 잘라 낸 프레임을 남긴다.
-## godot --fixed-fps 60 --resolution 720x1280 -s res://tools/shots/yi_brush_shot.gd -- <출력 폴더> <무대 id> <charge|counter> <넓게 장> <많이 장> [프레임=70]
+## godot --fixed-fps 60 --resolution 720x1280 -s res://tools/shots/yi_brush_shot.gd -- <출력 폴더> <무대 id> <charge|counter|aim> <넓게 장> <많이 장> [프레임=70] [안=a|b]
+## aim = 칼바람 기 모으는 중 표시만 (놓지 않음). 안 a = 330/125…510/101 (표 그대로), 안 b = 360/100…540/82 (칼바람만, 시험용).
 ## 출력: <폴더>/f_000.png … (영웅 앞 720×720), [ybs] 줄에 그리기 호출 최대·평균.
 
 const SOLDIER := "res://data/enemies/waegun_soldier.tres"
@@ -25,6 +26,7 @@ func _run() -> void:
 	var wide := int(a[3])
 	var many := int(a[4])
 	var frames := int(a[5]) if a.size() > 5 else 70
+	var opt := String(a[6]) if a.size() > 6 else "a"
 	DirAccess.make_dir_recursive_absolute(out)
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_ybs_%d.cfg" % OS.get_process_id()
 	GameSettings.tips_enabled = false
@@ -49,8 +51,13 @@ func _run() -> void:
 	for c in get_nodes_in_group(Enemy.GROUP):
 		c.queue_free()
 	await process_frame
-	var slots := {&"charge": SkillCaster.Slot.CHARGE, &"counter": SkillCaster.Slot.COUNTER}
-	_rows(main.build, which, wide, many)
+	var slots := {&"charge": SkillCaster.Slot.CHARGE, &"counter": SkillCaster.Slot.COUNTER, &"aim": SkillCaster.Slot.CHARGE}
+	_rows(main.build, &"charge" if which == &"aim" else which, wide, many)
+	if opt == "b" and which != &"counter":
+		var cd := caster.def_of(SkillCaster.Slot.CHARGE)
+		cd.set("stage_reach", PackedFloat32Array([360, 400, 445, 490, 540]))
+		cd.set("stage_deg", PackedFloat32Array([100, 95, 90, 86, 82]))
+		cd.set("range_end", 540.0)
 	player.facing = Vector2.UP
 	caster.aim.active = true
 	caster.aim.dir = Vector2.UP
@@ -66,8 +73,17 @@ func _run() -> void:
 	var mx := 0.0
 	var sum := 0.0
 	var lines := PackedStringArray()
+	if which == &"aim":  # 놓지 않고 모으는 중 표시만 (끌어서 앞을 겨눔, 다 모은 것)
+		var now := Time.get_ticks_usec() / 1_000_000.0
+		caster.input.press(0, now, SkillInput.Source.GESTURE, caster.kit.gesture_hold_threshold)
+		await physics_frame
+		player.set_move_input(Vector2.UP)
+		await physics_frame
+		await physics_frame
+		player.set_move_input(Vector2.ZERO)
+		caster.input._press_time = Time.get_ticks_usec() / 1_000_000.0 - caster.input._threshold - caster.input.full_charge_time * 0.8
 	for f in frames:
-		if f == 20:
+		if f == 20 and which != &"aim":
 			caster.reset_cooldown(slots[which])
 			caster.cast(slots[which], 1.0)
 		await RenderingServer.frame_post_draw
