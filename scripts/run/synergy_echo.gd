@@ -58,18 +58,32 @@ class EchoRun extends SkillRun:
 	var _charge: float
 	var _wait: float
 	var _run: SkillRun
+	var _gen := 0  ## 부른 때의 구역
 
 	func _init(p_ctx: SkillContext, p_def: SkillDef, p_charge: float, p_wait: float) -> void:
 		_ctx = p_ctx
 		_def = p_def
 		_charge = p_charge
 		_wait = p_wait
+		_gen = CastLife.zone_of(p_ctx)
+		announce_hits = 0  # 불린 기술의 끝은 따로 알리지 않는다 (불러 준 기술의 발동 알림이 한 번 더 나가던 것)
+
+	## 구역을 넘길 때: 기다리는 중이든 나가는 중이든 그만둔다 (새 구역에서 다시 나오지 않게). 쿨타임은 돌려주지 않는다 (unfired 거짓).
+	func cancel() -> bool:
+		if _run != null:
+			_run.cancel()
+		finished = true
+		cancelled = true
+		return true
 
 	func tick(delta: float) -> bool:
 		if finished:
 			return true
 		if _ctx.player == null or not is_instance_valid(_ctx.player) or _ctx.player.is_dead():
 			finished = true  # 기다리는 중이든 휘감는 중이든 영웅이 쓰러지면 멈춘다
+			return true
+		if CastLife.over(_ctx, _gen):  # 구역을 넘기면 옛 자리에서 다시 나오지 않는다
+			cancel()
 			return true
 		if _run == null:
 			_wait -= delta

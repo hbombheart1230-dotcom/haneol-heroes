@@ -65,3 +65,9 @@ static func on_cast(ctx: SkillContext, charge: float) -> SkillRun:
 		if r:
 			return r
 	return null
+
+
+## 기술이 나간 직후: 맞힌 뒤에 나가는 짝이 본다.
+static func after_cast(ctx: SkillContext, run: SkillRun) -> void:
+	for s in active:
+		s.effect.after_cast(ctx, run)

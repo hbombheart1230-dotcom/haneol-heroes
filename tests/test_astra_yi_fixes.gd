@@ -1,0 +1,179 @@
+extends GdUnitTestSuite
+## 아스트라 test/32 읽기 결함 중 순신 여섯 (12-27): 긴 칼바람·미는 물살·부서지는 용·물결 탄 칼바람·울돌목의 용·구역 넘긴 뒤 짝패.
+
+var _old_mode := 0
+
+
+func before_test() -> void:
+	_old_mode = SkillGrowthData.mode
+	SkillGrowthData.mode = -1
+
+
+func after_test() -> void:
+	SkillGrowthData.mode = _old_mode
+
+
+func _storm(level: int) -> BladeStormSkill:
+	var d := BladeStormSkill.new()
+	d.radius = 330.0
+	d.cone_deg = 200.0
+	d.stage_reach = PackedFloat32Array([261, 300, 345, 395, 450])
+	d.stage_deg = PackedFloat32Array([200, 180, 160, 145, 130])
+	d.vfx_level = level
+	return d
+
+
+# 1. 긴 칼바람: 성장표가 카드의 닿는 끝·각을 지우지 않는다.
+func test_long_card_keeps_its_reach_on_top_of_the_table() -> void:
+	var lvl := SkillRows.level_for(SkillRows.full(), SkillRows.full())
+	var plain := BladeStormStages.apply(_storm(lvl))
+	var d := _storm(lvl)
+	d.reach_add = 75.0
+	d.cone_k = 0.32
+	d.line_k = 1
+	var c := BladeStormStages.apply(d)
+	assert_float(c.radius).is_greater(plain.radius)  # 변형이 완성보다 길다
+	assert_float(c.cone_deg).is_less(plain.cone_deg)
+	assert_float(c.line_len).is_greater_equal(c.radius)  # 막타가 340에서 끊기지 않는다
+
+
+func test_spread_card_widens_the_cone_over_the_table() -> void:
+	var lvl := SkillRows.level_for(SkillRows.full(), SkillRows.full())
+	var plain := BladeStormStages.apply(_storm(lvl))
+	var d := _storm(lvl)
+	d.cone_add = 80.0
+	assert_float(BladeStormStages.apply(d).cone_deg).is_equal_approx(plain.cone_deg + 80.0, 0.01)
+
+
+func test_long_card_data_uses_the_new_properties() -> void:
+	var pool := load("res://data/upgrades/yi_sun_sin_major.tres") as UpgradePool
+	var lance: UpgradeDef = pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.id == &"major_lance")[0]
+	var props := lance.mods.map(func(m: StatMod) -> StringName: return m.property)
+	assert_bool(props.has(&"reach_add") and props.has(&"cone_k")).is_true()
+	assert_bool(props.has(&"radius") or props.has(&"cone_deg")).is_false()
+
+
+# 2. 미는 물살: 파도격이 '마지막 벰만 민다'고 걸어 둔 동안은 밀지 않는다.
+class SpyTide extends BranchRuleTide:
+	var pushes := 0
+
+	func push(_ctx: SkillContext, _en: Enemy, _dmg: int) -> bool:
+		pushes += 1
+		return false
+
+
+func test_tide_does_not_push_while_pado_holds_the_push() -> void:
+	var rule := SpyTide.new()
+	rule.skills = [&"pado"] as Array[StringName]
+	var ctx := SkillContext.new()
+	ctx.player = auto_free(Player.new())
+	var sk := PadoSkill.new()
+	sk.id = &"pado"
+	ctx.skill = sk
+	rule.on_hit(ctx, null, 10)
+	assert_int(rule.pushes).is_equal(1)  # 걸려 있지 않으면 민다
+	ctx.set_meta(PadoSkill.HOLD_PUSH, true)
+	rule.on_hit(ctx, null, 10)
+	assert_int(rule.pushes).is_equal(1)  # 걸려 있으면 안 민다
+	ctx.remove_meta(PadoSkill.HOLD_PUSH)
+	rule.on_hit(ctx, null, 10)
+	assert_int(rule.pushes).is_equal(2)  # 마지막 벰은 민다
+
+
+# 7. 물결 탄 칼바람: 카드가 얹힌 칼바람을 베끼지 않고 0장 칼바람을 부른다.
+func test_called_blade_storm_is_the_zero_card_one() -> void:
+	var base := load("res://data/heroes/yi_sun_sin.tres") as HeroData
+	var b := RunBuild.new()
+	b.hero = base.duplicate_deep(Resource.DEEP_DUPLICATE_INTERNAL)
+	var wide: UpgradeDef = b.hero.upgrade_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.row == &"wide" and u.weight > 0.0 and u.mods[0].target == &"charge")[0]
+	b.apply(wide)  # 칼바람 넓게 한 장: 현재 기술은 커졌다
+	var eff := b.hero.upgrade_pool.synergies.filter(func(s: SynergyDef) -> bool: return s.id == &"yi_pair_wave")[0].effect as SynergyCall
+	var ctx := SkillContext.new()
+	ctx.player = auto_free(Player.new())
+	ctx.player.hero = b.hero
+	ctx.player.set_meta(RunBuild.META_BASE_HERO, base)
+	ctx.skill = b.hero.kit.dash
+	var zero := eff.zero_card(ctx, b.hero.kit.charge) as BladeStormSkill
+	var raw := BladeStormStages.apply(SkillGrowthData.get_default().scaled_def(base.kit.charge.duplicate()) as BladeStormSkill)
+	assert_float(zero.radius).is_equal_approx(raw.radius, 0.01)  # 0장 크기 (넓게 한 장의 크기가 아니다)
+	assert_int(zero.vfx_level).is_equal(base.kit.charge.vfx_level)
+	assert_int(zero.line_k).is_equal(0)
+	assert_object(b.hero.kit.charge).is_not_same(base.kit.charge)  # 원본은 그대로
+
+
+# 9. 울돌목의 용: 헛반격에는 안 나가고 3초 쉼도 안 먹는다.
+func test_dragon_waits_for_a_real_hit() -> void:
+	var b := RunBuild.new()
+	b.hero = (load("res://data/heroes/yi_sun_sin.tres") as HeroData).duplicate_deep(Resource.DEEP_DUPLICATE_INTERNAL)
+	var eff := b.hero.upgrade_pool.synergies.filter(func(s: SynergyDef) -> bool: return s.id == &"yi_pair_dragon")[0].effect as SynergyDragonCoil
+	var ctx := SkillContext.new()
+	ctx.player = auto_free(Player.new())
+	ctx.player.hero = b.hero
+	ctx.skill = b.hero.kit.counter
+	eff.after_cast(ctx, SkillRun.instant(0))
+	assert_bool(ctx.player.has_meta(SynergyDragonCoil.KEY)).is_false()  # 헛반격: 쉼도 안 먹는다
+	eff.after_cast(ctx, SkillRun.instant(2))
+	assert_bool(ctx.player.has_meta(SynergyDragonCoil.KEY)).is_true()
+
+
+func test_dragon_hits_only_inside_the_drawn_arc() -> void:
+	var eff := SynergyDragonCoil.new()
+	var half := deg_to_rad(eff.arc_deg) * 0.5
+	var stand := Vector2(100, 100)
+	var t: Enemy = auto_free(Enemy.new())
+	t.global_position = stand + Vector2.RIGHT * 100.0
+	assert_bool(eff._inside(t, stand, Vector2.RIGHT, half)).is_true()
+	t.global_position = stand + Vector2.LEFT * 100.0  # 용이 안 지나가는 뒤쪽 빈 각 (330도 밖)
+	assert_bool(eff._inside(t, stand, Vector2.RIGHT, half)).is_false()
+	t.global_position = stand + Vector2.RIGHT * 900.0  # 달아났다
+	assert_bool(eff._inside(t, stand, Vector2.RIGHT, half)).is_false()
+
+
+# 10. 구역을 넘기면 기다리는 짝패 칼바람도 그만두고, 불린 기술의 끝 알림은 따로 안 낸다.
+func test_zone_cancel_stops_a_waiting_echo() -> void:
+	var ctx := SkillContext.new()
+	ctx.player = auto_free(Player.new())
+	var run := SynergyEcho.EchoRun.new(ctx, BladeStormSkill.new(), 1.0, 0.45)
+	assert_int(run.announce_hits).is_equal(0)
+	var runs := SkillRuns.new()
+	runs.add(SkillCaster.Slot.DASH, run)
+	assert_int(runs.size()).is_equal(1)
+	runs.cancel()
+	assert_int(runs.size()).is_equal(0)
+	assert_bool(run.cancelled).is_true()
+	assert_bool(run.unfired()).is_false()  # 파도격 쿨타임을 돌려주지 않는다
+
+
+# 판을 다시 시작하거나 영웅을 바꾸면 원본 이름표도 그 영웅 것으로 바뀐다 (지난 판·다른 영웅의 0장 기술이 남지 않는다).
+func test_base_hero_meta_follows_each_run_start() -> void:
+	var yi := load("res://data/heroes/yi_sun_sin.tres") as HeroData
+	var sejong := load("res://data/heroes/sejong.tres") as HeroData
+	var p: Player = auto_free(Player.new())
+	var b := RunBuild.new()
+	p.hero = yi
+	b.begin(p, null, null)
+	assert_object(p.get_meta(RunBuild.META_BASE_HERO)).is_same(yi)
+	assert_object(p.hero).is_not_same(yi)  # 판 안은 사본
+	p.hero = sejong
+	b.begin(p, null, null)
+	assert_object(p.get_meta(RunBuild.META_BASE_HERO)).is_same(sejong)
+
+
+class FakeWorld extends Node:
+	var spawner: EnemySpawner
+
+
+# 구역을 넘기면 늦게 치는 짝패 칼바람은 그만두고 (CastLife.over), 시전 때의 구역 번호를 쥔다.
+func test_late_echo_drops_after_zone_hop() -> void:
+	var w: FakeWorld = auto_free(FakeWorld.new())
+	w.spawner = auto_free(EnemySpawner.new())
+	var ctx := SkillContext.new()
+	ctx.player = auto_free(Player.new())
+	ctx.world = w
+	var gen := CastLife.zone_of(ctx)
+	var run := SynergyEcho.EchoRun.new(ctx, BladeStormSkill.new(), 1.0, 0.45)
+	w.spawner.zone_gen += 1
+	assert_int(CastLife.zone_of(ctx)).is_equal(gen + 1)  # 구역 번호가 바뀐다
+	assert_bool(CastLife.over(ctx, gen)).is_true()
+	assert_bool(run.tick(0.1)).is_true()  # 기다리던 짝패가 새 구역에서 나오지 않는다
+	assert_bool(run.cancelled).is_true()
