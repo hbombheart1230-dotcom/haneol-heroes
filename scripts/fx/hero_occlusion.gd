@@ -202,6 +202,7 @@ func _show_ghost(e: Enemy, key: StringName, src: AnimatedSprite2D, feet: Vector2
 	g.flip_h = src.flip_h
 	g.flip_v = src.flip_v
 	g.global_transform = src.global_transform
+	g.queue_redraw()  # 3D 판이 넓어지거나 되돌아간 틀에도 새 칸 크기로
 	g.visible = true
 	var m := g.material as ShaderMaterial
 	for k in STROKE:  # 붓획 값 (OcclusionData, 판 중에 바꿔도 다음 프레임에)

@@ -103,7 +103,7 @@ func _baked_frame(live: Texture2D, want: String = "") -> Texture2D:
 	var at := sheet.frame_texture(anim, sheet.dir_index(player.facing), clampi(d.evade_frame, 0, sheet.frame_count(anim) - 1))  # 그 동작 그림만 읽는다
 	if at == null:
 		return null
-	_baked_scale = live.get_size().x / maxf(at.get_size().x, 1.0)
+	_baked_scale = Live3DHeroData.still_px(BodyMotion.view_of(player), live) / maxf(at.get_size().x, 1.0)
 	return at
 
 

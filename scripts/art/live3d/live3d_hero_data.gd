@@ -105,3 +105,9 @@ static func from_job(job: Dictionary) -> Live3DHeroData:
 	return d
 ## 상태별 몸 재질 (12-20: 모용희 얼음 거인·소다 불타는 배, Live3DStateLook). 비면 원래 재질.
 @export var state_look: Live3DStateLookData
+
+
+## 구운 칸을 3D 판 크기로 늘릴 때의 기준 너비 (px): 몸을 굽히거나 누워 화면을 넓힌 동안(rig.widen)에도 몸 크기는 그대로이니 넓히기 전 너비로 잰다.
+static func still_px(view: Node, live_tex: Texture2D) -> float:
+	var d := view.get(&"live") as Live3DHeroData if view else null
+	return float(roundi(d.frame * d.render_scale)) if d else live_tex.get_size().x

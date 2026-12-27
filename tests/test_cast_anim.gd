@@ -136,3 +136,22 @@ func _charge_case(live: bool) -> void:
 	else:
 		assert_int(v._sprite.frame).is_greater(0)
 	assert_float(v._sprite.speed_scale).is_greater(0.0)
+
+
+## 맞아서 굽힌 몸 (12-28): 내려앉은 치마가 3D 화면 아래 끝에 일자로 잘리지 않게, 굽힌 그 틀부터 화면을 넓히고 펴지면 되돌린다.
+func test_bowed_body_gets_the_wide_view() -> void:
+	var was: Variant = ProjectSettings.get_setting("hh/art/live3d", true)
+	ProjectSettings.set_setting("hh/art/live3d", true)
+	var v: PlayerView = _rig(load("res://data/heroes/shin_saimdang.tres") as HeroData)[2]
+	ProjectSettings.set_setting("hh/art/live3d", was)
+	var rig: Node = v.get("rig")
+	assert_object(rig).is_not_null()
+	var base: Vector2i = rig.viewport.size
+	v.call(&"pose_body", Vector2.ZERO, Vector2.ZERO, 0.0, 0.5, 1.0)
+	assert_int(rig.viewport.size.x).is_greater(base.x)
+	v._update_sprite(DT)
+	assert_int(rig.viewport.size.x).is_greater(base.x)  # 굽힌 동안은 그대로
+	assert_float(Live3DHeroData.still_px(v, rig.texture())).is_equal(float(base.x))  # 내닫기 잔상·그림자 분신이 재는 너비는 안 커진다
+	v.call(&"pose_body", Vector2.ZERO, Vector2.ZERO, 0.0, 0.0, 0.0)
+	v._update_sprite(DT)
+	assert_object(rig.viewport.size).is_equal(base)

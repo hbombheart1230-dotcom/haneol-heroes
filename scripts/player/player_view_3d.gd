@@ -24,6 +24,7 @@ var _hop_up := 0.0  # 지난 틱의 솟은 높이 (hop)
 ## 큰 한 방의 몸 (HeroKnockPose)과 누운 몸이 안 잘리게 넓힌 화면.
 var _knock_pose := HeroKnockPose.new()
 var _wide := false
+var _bowed := false  # 맞아서 굽히는 중 (pose_body): 내려앉은 치마가 화면 아래 끝에 잘리지 않게 넓혀 둔다
 var _hit_flash := HeroHitFlash.new()
 
 
@@ -65,6 +66,7 @@ func _attach_live(h: HeroData) -> void:
 	StrokeReveal.register(h)  # 붓 획 그어짐 (heroes 영웅의 그림 조각, 12-16 '가')
 	ImpactExtras.attach(player)  # 기술 쓸 때 앞쪽 먹 물보라 (12-16 '라')
 	_wide = false
+	_bowed = false
 	if rig:
 		rig.queue_free()
 		rig = null
@@ -160,7 +162,7 @@ func _update_sprite(delta: float) -> void:
 		seek = frame_time(cur, hold)  # 내닫기 자세: 구운 칸과 같은 시각에 멈춤 (speed_scale 0)
 	var kd := HeroKnockPoseData.get_default()
 	var flying := knock_posed() and _knock_pose.update(player.knock, kd)
-	_widen(flying)
+	_widen(flying or _bowed)
 	if flying:
 		rig.set_flip(_knock_pose.flip, kd.waist)
 		rig.set_body(Vector2.ZERO, 0.0, _knock_pose.bend, 0.0, _knock_pose.spread)
@@ -200,6 +202,10 @@ func _widen(on: bool) -> void:
 ## 맞는 순간의 작은 몸짓 (HeroCcReact): 온몸 기울기(화면 쪽 × 라디안) + 윗몸을 look 쪽으로 돌리기·허리 접기·무릎 꺾기 (라디안).
 func pose_body(tilt: Vector2, look: Vector2, twist: float, bend: float, knee: float) -> void:
 	if rig:
+		_bowed = tilt != Vector2.ZERO or twist != 0.0 or bend != 0.0 or knee != 0.0
+		if _bowed:  # 굽힌 바로 그 틀부터 (되돌리는 것은 _update_sprite)
+			_widen(true)
+			rig.set_flip(0.0, 0.0)  # 재주넘다 바로 맞으면 넓힌 채라 _widen이 지우지 않는다
 		rig.set_body(tilt, twist * (rig.turn_toward(look) if look != Vector2.ZERO else 0.0), bend, knee)
 
 
