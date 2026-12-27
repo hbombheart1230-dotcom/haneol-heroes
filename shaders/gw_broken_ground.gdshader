@@ -165,11 +165,12 @@ void fragment() {
 				c = mix(c, dirt, 0.85 * fresh_soil);
 			}
 			c = mix(c, top * 1.12, edge);
-			c = mix(c, pit.rgb, smoothstep(0.7, 0.92, inner + (n - 0.5) * 0.3) * 0.9);
+			float foot = fresh_soil > 0.0 ? texture(noise_tex, (px + vec2(0.0, deep)) / 52.0 - seed).r : n;
+			c = mix(c, pit.rgb, smoothstep(0.7, 0.92, inner + (foot - 0.5) * 0.3) * 0.9);
 			float a = step(2.0, wall) * (1.0 - smoothstep(0.9, 1.0, inner + (n - 0.5) * 0.2));
 			if (fresh_soil > 0.0) {  // 밑동은 곧은 줄로 끊기지 않고 부스러진다
-				float bit = texture(noise_tex, px / 31.0 + seed * 3.0).r;
-				a *= 1.0 - smoothstep(0.8, 0.88, inner + (bit - 0.5) * 0.55 * smoothstep(0.35, 0.8, inner));
+				float bit = texture(noise_tex, (px + vec2(0.35 * deep, deep)) / 37.0 + seed * 3.0).r;  // 깊이까지 넣어 알갱이로: 가로로만 바뀌면 빗살로 늘어졌다
+				a *= 1.0 - smoothstep(0.78, 0.9, inner + (bit - 0.5) * 0.5 * smoothstep(0.4, 0.85, inner));
 				a *= kind < 0.5 ? 1.0 - smoothstep(0.0, 0.14, after) : 1.0;
 			}
 			o = vec4(c * a, a);
