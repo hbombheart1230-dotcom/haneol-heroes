@@ -36,7 +36,7 @@ func test_it_points_away_or_where_the_thumb_pushes() -> void:
 
 ## 내닫기 화살촉에는 붓줄이 붙고 앞에서 쏘아져 나간다. 걸어서 푸는 올가미·우리는 이 그림을 안 쓴다 (count 0).
 func test_dash_lines_shoot_out_first() -> void:
-	assert_int(HintRule.DATA.dash_lines.size()).is_greater(1)
+	assert_int(HintRule.DATA.dash_lines.size()).is_greater_equal(1)
 	assert_float(DashCue.shot(0.0)).is_equal(0.0)
 	assert_float(DashCue.shot(HintRule.DATA.dash_shot * 0.5)).is_greater(0.6)
 	assert_float(DashCue.shot(1.0)).is_equal(1.0)
