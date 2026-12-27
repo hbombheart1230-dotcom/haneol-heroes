@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/ally/ally_fx.png" id="2_a"]
 [ext_resource type="Resource" path="res://data/vfx/ally/setpiece/cavalry_manchuria.tres" id="3_scene"]
 [ext_resource type="Resource" path="res://data/vfx/ally/setpiece/beats_cavalry.tres" id="4_beats"]
+[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/sound/cavalry_manchuria.tres" id="5_sound"]
 
 [resource]
 script = ExtResource("1_s")
@@ -12,3 +13,4 @@ kind = 0
 atlas = ExtResource("2_a")
 scene = ExtResource("3_scene")
 act = ExtResource("4_beats")
+sound = ExtResource("5_sound")
