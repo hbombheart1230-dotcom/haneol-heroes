@@ -17,6 +17,8 @@ const SHADOW := Color(0.0, 0.0, 0.02, 0.45)
 const MARK := Color(0.96, 0.92, 0.82, 0.95)  # 칠 곳 화살: 한지빛 (빨강=예고·금=기꺾이 아님)
 const NEAR_PX := 84.0  # 칠 곳 화살 (AnswerMark의 가까운 화살과 같은 크기)
 const NEAR_GAP := 78.0  # 칠 곳에서 화살까지
+const NEAR_SWAP := 34.0  # 영웅이 화살 쪽으로 이만큼 넘어오면 화살이 반대쪽으로 (사슬 위에서 오가도 안 튀게 틈을 둔다)
+const TOP_Z := 22  # 다른 대장 화살(AnswerMarkData.top_z)과 같은 층
 const HOOK_PX := 96.0
 const SNAP_T := 0.9
 const CRACK_PX: Array[float] = [120.0, 175.0]
@@ -45,6 +47,7 @@ var _target: WeakRef
 var _links: ChainLinks
 var _target_hp := -1
 var _side := 0.0  # 화살이 선 쪽 (0 아직 · 1 · -1)
+var _top: Node2D  # 화살 층: 갈고리가 문 자리의 먼지·조각 위 (먼지에 묻혀 안 읽혔다, 33)
 var _crack := 0  # 금 간 단계 (0 멀쩡 · 1 · 2, PilsalChainGauge.left)
 
 
@@ -63,6 +66,11 @@ static func make(e: Enemy, at: Vector2, fly: float) -> PilsalChainView:
 	v.global_position = Vector2.ZERO
 	v._links = ChainLinks.make(v, LINKS, Color(SHADOW, LINKS.shadow_alpha), Vector2(0, LINKS.shadow_drop), true)
 	v._links.begin_fly(v._from, at)
+	v._top = Node2D.new()
+	v._top.z_as_relative = false
+	v._top.z_index = TOP_Z
+	v._top.draw.connect(v._draw_top)
+	v.add_child(v._top)
 	return v
 
 
@@ -122,6 +130,7 @@ func _process(delta: float) -> void:
 		fade = 1.0 - ease(clampf(_t / LEFT_T, 0.0, 1.0), 2.5)
 	_links.tick(delta, _from, _tip(), fade)
 	queue_redraw()
+	_top.queue_redraw()
 
 
 ## 이번 틀 사슬 고리 가운데 (세계 좌표, 우두머리 쪽부터).
@@ -160,7 +169,6 @@ func _mark() -> void:
 	if w == null or not is_instance_valid(w):
 		return
 	var at := w.global_position - global_position
-	_cracks(at)
 	var vp := get_viewport()  # 화면 사각은 캔버스 변환으로 (카메라를 Feedback이 못 쥔 판에서도, 12-18 와키 안내와 같은 탈)
 	var view := (vp.get_canvas_transform().affine_inverse() * vp.get_visible_rect()).grow(-56.0)
 	if not view.has_area() or view.has_point(w.global_position):
@@ -172,17 +180,22 @@ func _mark() -> void:
 	_arrow(edge, ang, EDGE_PX)
 
 
-## 화살이 설 쪽: 처음 정한 쪽을 지키고, 그 쪽이 화면 밖일 때만 바꾼다 (좌우로 튀지 않게).
+## 화살이 설 쪽: 영웅 반대쪽. 영웅이 뚜렷이 넘어오거나 그 쪽이 화면 밖일 때만 바꾼다 (좌우로 튀지 않게).
 func _near_side(at: Vector2, view: Rect2) -> Vector2:
-	if _side == 0.0:
-		var e := boss.get_ref() as Enemy if boss else null
-		var p := MetaRef.valid(e.target) as Node2D if e and is_instance_valid(e) else null
-		_side = away_side(_from, at, p.global_position if p else view.get_center())
+	var e := boss.get_ref() as Enemy if boss else null
+	var p := MetaRef.valid(e.target) as Node2D if e and is_instance_valid(e) else null
+	_side = keep_side(_side, _from, at, p.global_position if p else view.get_center())
 	var out := across(_from, at) * _side
 	if view.has_area() and not view.has_point(at + out * NEAR_GAP) and view.has_point(at - out * NEAR_GAP):
-		_side = -_side
 		out = -out
 	return out
+
+
+## 순수: 지금 쪽(0 = 아직)과 영웅 자리 → 다음 쪽. 영웅이 화살 쪽으로 NEAR_SWAP 넘게 와야 바뀐다.
+static func keep_side(side: float, from: Vector2, at: Vector2, hero: Vector2) -> float:
+	if side == 0.0 or (across(from, at) * side).dot(hero - at) > NEAR_SWAP:
+		return away_side(from, at, hero)
+	return side
 
 
 ## 순수: 사슬과 직각인 쪽 (사슬도 갈고리도 안 가린다).
@@ -196,14 +209,19 @@ static func away_side(from: Vector2, at: Vector2, hero: Vector2) -> float:
 
 
 func _arrow(at: Vector2, ang: float, px: float) -> void:
-	InkPaint.stamp(self, InkPaint.DOT, at, 0.0, Vector2.ONE * px * 1.25, Color(SHADOW, 0.75))  # 먹 방울 바탕 (와키 화살과 같은 꼴)
-	InkPaint.stamp(self, InkPaint.ARROW_HEAD, at, ang, Vector2(px, px * 0.8) * 1.2, SHADOW)
-	InkPaint.stamp(self, InkPaint.ARROW_HEAD, at, ang, Vector2(px, px * 0.8), MARK)
+	InkPaint.stamp(_top, InkPaint.DOT, at, 0.0, Vector2.ONE * px * 1.25, Color(SHADOW, 0.75))  # 먹 방울 바탕 (와키 화살과 같은 꼴)
+	InkPaint.stamp(_top, InkPaint.ARROW_HEAD, at, ang, Vector2(px, px * 0.8) * 1.2, SHADOW)
+	InkPaint.stamp(_top, InkPaint.ARROW_HEAD, at, ang, Vector2(px, px * 0.8), MARK)
 
 
 func _hook(at: Vector2, dir: Vector2, alpha: float) -> void:
 	draw_set_transform(at, dir.angle() - PI * 0.5, Vector2.ONE)
 	draw_texture_rect(HOOK, Rect2(-HOOK_PX * 0.5, -HOOK_PX * 0.3, HOOK_PX, HOOK_PX), false, Color(1, 1, 1, alpha))
+
+
+func _draw_top() -> void:
+	if phase == Phase.FLY or phase == Phase.BITE:
+		_mark()
 
 
 func _draw() -> void:
@@ -223,7 +241,9 @@ func _draw() -> void:
 		var pts := link_points()
 		_hook(tip, (tip - pts[pts.size() - 2]) if pts.size() >= 2 else tip - _from, 1.0)  # 마지막 고리 방향
 		draw_set_transform(Vector2.ZERO)
-		_mark()
+		var w := _target.get_ref() as Node2D if _target else null
+		if w and is_instance_valid(w):
+			_cracks(w.global_position - global_position)
 		return
 	var k := clampf(_t / SNAP_T, 0.0, 1.0)
 	var fade := 1.0 - k

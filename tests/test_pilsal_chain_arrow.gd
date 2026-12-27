@@ -15,3 +15,14 @@ func test_the_arrow_stands_across_the_chain_away_from_the_hero() -> void:
 
 func test_a_chain_of_no_length_still_has_a_side() -> void:
 	assert_vector(PilsalChainView.across(Vector2(5, 5), Vector2(5, 5))).is_equal(Vector2.RIGHT)
+
+
+## 영웅이 사슬 위에서 조금 오가는 동안은 화살이 그대로, 화살 쪽으로 뚜렷이 넘어오면 반대쪽으로.
+func test_the_arrow_swaps_only_when_the_hero_clearly_crosses() -> void:
+	var from := Vector2(300, 200)
+	var at := Vector2(300, 600)
+	var out := PilsalChainView.across(from, at)
+	var side := PilsalChainView.keep_side(0.0, from, at, at - out * 60.0)
+	assert_float(side).is_equal(1.0)
+	assert_float(PilsalChainView.keep_side(side, from, at, at + out * 20.0)).is_equal(1.0)
+	assert_float(PilsalChainView.keep_side(side, from, at, at + out * 60.0)).is_equal(-1.0)
