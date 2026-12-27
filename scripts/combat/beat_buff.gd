@@ -130,9 +130,8 @@ static func cut(e: Enemy) -> void:
 	if s.is_empty():
 		return
 	var d := TroopFlinch.data()
-	if int(s[0]) == Phase.RUSH:
-		if _owner and _owner.get_ref() == e:  # 늦게 깨어난 북잡이가 다른 북의 몰아침을 끊지 않게
-			BeatCall.stop()
+	if int(s[0]) == Phase.RUSH and _owner and _owner.get_ref() == e:  # 늦게 깨어난 북잡이가 다른 북의 몰아침도 빨라짐도 끊지 않게 (제 빨라짐은 그때 이미 끝났다)
+		BeatCall.stop()
 		for o: Variant in s[2]:
 			var en: Enemy = o if is_instance_valid(o) else null  # 그사이 쓰러져 사라진 졸병
 			if en != null and is_equal_approx(en._boost, d.rush_mult):
