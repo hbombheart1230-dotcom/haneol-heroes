@@ -165,7 +165,9 @@ func test_all_three_claws_are_drawn_when_it_hits() -> void:
 ## 다가와 치기 시작하는 거리 끝에 가만히 서 있어도 첫 타가 닿는다 (메인 12-27: 늘 안 맞는 자리 없게). 몸 바로 앞부터.
 func test_every_standing_distance_is_hit() -> void:
 	var list: Array = [SQUIRREL.patterns[0]]
-	list.append_array((load("res://data/enemies/draw/jungnim_pool.tres")).skills.filter(func(x: EnemyAttackData) -> bool: return x.live_anim == &"l_claw" and x.band_tilt_deg != 0.0))
+	for x: EnemyAttackData in (load("res://data/enemies/draw/jungnim_pool.tres")).skills:  # 죽림공 낫은 덮친 뒤 이어지는 기술
+		if x.follow_up and x.follow_up.band_tilt_deg != 0.0:
+			list.append(x.follow_up)
 	assert_int(list.size()).is_greater_equal(2)
 	for d: EnemyAttackData in list:
 		var a := EnemyAttack.new(d, 0.0)
@@ -173,7 +175,7 @@ func test_every_standing_distance_is_hit() -> void:
 		a.aim_dir = Vector2.DOWN
 		var y := 60.0
 		while y <= d.trigger_range:
-			assert_bool(a.contains(Vector2.DOWN * y)).override_failure_message("%s %.0f" % [d.label if d.label != "" else String(d.live_anim), y]).is_true()
+			assert_bool(a.contains(Vector2.DOWN * y)).override_failure_message("%s %.0f" % [d.live_anim, y]).is_true()
 			y += 5.0
 
 
