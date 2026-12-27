@@ -57,10 +57,12 @@ static func art() -> void:
 		if f:
 			f._marks.clear()
 			f._links.clear()
+	EnemyLook.drop_copies()
 
 
-## 원본 시트가 이미 놓인 것의 잘라 둔 장들. 앞 적장의 시트를 놓은 뒤 (SheetPreload.foes) 부른다.
+## 원본이 이미 놓인 것의 잘라 둔 장들과 칠함 번호. 앞 적장의 시트를 놓은 뒤 (SheetPreload.foes) 부른다.
 static func cut_sheets() -> void:
+	StrokeReveal.prune()
 	for id: int in VfxSheets._cache.keys():
 		if not is_instance_id_valid(id):
 			VfxSheets._cache.erase(id)

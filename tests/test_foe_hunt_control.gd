@@ -276,3 +276,26 @@ func test_effect_copies_of_the_last_commander_are_let_go() -> void:
 	assert_bool(held.get_ref() == null).is_true()
 	assert_bool(VfxSheets._cache.has(id)).is_false()
 	assert_bool(VfxSheets._cache.has(tex.get_instance_id())).is_true()
+
+
+## 싸움마다 새로 만든 적 자료의 재질과, 놓인 그림 조각의 번호도 쌓이지 않는다. 파일인 적과 살아 있는 조각은 그대로.
+func test_per_fight_materials_and_paint_ids_do_not_pile_up() -> void:
+	EnemyLook._cache.clear()
+	var file: EnemyData = load("res://data/enemies/waegun_captain.tres")
+	var copy := file.duplicate() as EnemyData
+	copy.rim_color = Color.RED
+	EnemyLook.material_for(file)
+	EnemyLook.material_for(copy)
+	var kept := EnemyLook._cache.keys().filter(func(k: String) -> bool: return k.begins_with("res://"))
+	var live := SkillVfxData.new()
+	var gone := SkillVfxData.new()
+	var ids := [live.get_instance_id(), gone.get_instance_id()]
+	StrokeReveal.adopt(live, "yi_sun_sin")
+	StrokeReveal.adopt(gone, "yi_sun_sin")
+	gone = null
+	FoeHuntSweep.art()
+	FoeHuntSweep.cut_sheets()
+	assert_array(EnemyLook._cache.keys()).is_equal(kept)
+	assert_bool(StrokeReveal._vfx.has(ids[0]) and StrokeReveal._adopted.has(ids[0])).is_true()
+	assert_bool(StrokeReveal._vfx.has(ids[1]) or StrokeReveal._adopted.has(ids[1])).is_false()
+	StrokeReveal.register(null)
