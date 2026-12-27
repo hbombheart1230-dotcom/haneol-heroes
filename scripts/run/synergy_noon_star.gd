@@ -24,13 +24,16 @@ const NOON := 6  ## 십이지 '오'의 눈금 (자 = 0): 한 바퀴의 절반
 @export var star_spread: float = 0.62
 @export var star_small: float = 0.7
 ## 떨어진 별이 땅에 박혀 남는 시간 (초).
-@export var star_stay: float = 0.34
-## 첫 별 (33, 센 적을 치는 별): 별 그림의 크기 (배), 내리꽂히는 금빛 붓 획의 반 굵기 (px)와 길이 (sky의 몫), 닿은 자리에 서는 붓 별의 빛살 (px: 옆, 위, 아래; 높이까지 더해 맞는 넓이 안)과 반 굵기, 그 별의 높이 (발에서 px).
+@export var star_stay: float = 0.24
+## 첫 별 (33, 센 적을 치는 별): 별 그림의 크기 (배), 내리꽂히는 금빛 붓 획의 반 굵기 (px)와 길이 (sky의 몫), 닿은 자리에 꽂히는 붓 별의 빛살 (px: 옆, 위, 아래; 커진 채 높이까지 더해 맞는 넓이 안)과 밑동의 반 굵기, 털 수, 처음 크기 (배), 걷히는 시간 (초), 그 별의 높이 (발에서 px).
 @export var lead_big: float = 1.3
 @export var lead_px: float = 30.0
 @export var lead_long: float = 0.75
-@export var lead_ray: Vector3 = Vector3(135, 142, 90)
-@export var lead_ray_px: float = 34.0
+@export var lead_ray: Vector3 = Vector3(78, 118, 62)
+@export var lead_ray_px: float = 13.0
+@export var lead_hairs: float = 5.0
+@export var lead_pop: float = 1.2
+@export var lead_time: float = 0.15
 @export var lead_lift: float = 40.0
 @export_group("떨어지는 순간 (메인 12-26 '아, 이거')")
 ## 0장 유성보다 이만큼 크게: 터짐·맞는 넓이 함께.
