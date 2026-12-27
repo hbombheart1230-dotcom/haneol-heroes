@@ -36,6 +36,13 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 ## (죽림공 낫 2연: 음수라 몸 옆에서 앞으로 나간다). length = 띠 길이, width = 폭.
 @export var band_tilt_deg: float = 0.0
 @export var band_ahead: float = 110.0
+## 비스듬한 띠를 나란한 줄 몇으로 가르나 (33 묵포공 발톱 셋)와 줄 사이 틈(px). 틈은 맞지 않는다 — 예고·판정·그림이 모두 strips()를 쓴다. width = 바깥 줄 끝에서 끝까지.
+@export var band_lines: int = 1
+@export var line_gap: float = 0.0
+## 물러나며 베기 (33): 영웅이 띠 안쪽 끝보다 가까이 붙어 있으면 예고 동안 이만큼(px)까지 뒤로 물러서며 친다. 예고는 처음부터 물러설 자리에서 뜬다
+## (뒤가 막혀 못 물러나도 맞는 자리는 예고 그대로). 붙어 서면 늘 안 맞는 자리가 없게. 0 = 제자리.
+@export var band_give: float = 0.0
+@export var give_in: float = 24.0  ## 띠 안쪽 끝에서 영웅까지 이만큼(px)은 안에 들게
 ## 따라 겨눔 (AttackTrackData, 12-24): 겨눔이 끝 lock초까지 영웅을 따라간다. 비면 예고 첫 틱에 굳는다.
 @export var track: AttackTrackData
 ## 동시 예고 수 제한을 받지 않음 (보스).
@@ -300,3 +307,35 @@ func long_axis(origin: Vector2, aim: Vector2) -> Array:
 	var mid := origin + aim * (length - back_px()) * 0.5
 	var half := HeroBlow.blade_dir(aim, sweep_side if sweep_side != 0 else 1) * width * 0.5
 	return [mid - half, mid + half, length + back_px()]
+
+
+## 영웅이 dist만큼 떨어져 있을 때 물러설 거리 (px).
+func give_ground(dist: float) -> float:
+	if band_give <= 0.0 or band_tilt_deg == 0.0:
+		return 0.0
+	return clampf(band_ahead - width * 0.5 / cos(deg_to_rad(band_tilt_deg)) + give_in - dist, 0.0, band_give)
+
+
+## 나란한 줄 하나의 폭.
+func line_px() -> float:
+	return (width - line_gap * (band_lines - 1)) / maxi(band_lines, 1)
+
+
+## 맞는 줄들 (예고·그림용): [시작, 끝, 폭]의 목록. 안 가른 띠는 long_axis 하나.
+func strips(origin: Vector2, aim: Vector2) -> Array:
+	var ax := long_axis(origin, aim)
+	if band_lines <= 1 or band_tilt_deg == 0.0:
+		return [ax]
+	var out := []
+	var n := tilt_dir(aim).orthogonal()
+	for i in band_lines:
+		var off := n * (line_px() + line_gap) * (i - (band_lines - 1) * 0.5)
+		out.append([ax[0] + off, ax[1] + off, line_px()])
+	return out
+
+
+## 띠 가운데 줄에서 옆으로 side px인 자리가 맞는 줄 안인가 (틈이면 아님).
+func on_line(side: float) -> bool:
+	if absf(side) > width * 0.5:
+		return false
+	return band_lines <= 1 or fposmod(side + width * 0.5, line_px() + line_gap) <= line_px()

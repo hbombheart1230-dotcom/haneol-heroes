@@ -83,7 +83,7 @@ func test_soda_is_a_giant_from_the_start() -> void:
 		_check_stomp(_stomp(l), d)
 		assert_float(_stomp(l).patch.hurt_frac).is_greater(0.0)  # 불타는 갑판: 밟으면 화상
 	var sweep: EnemyAttackData = d.patterns[0]
-	assert_float(sweep.radius).is_greater_equal(300.0)
+	assert_float(sweep.band_ahead + sweep.width * 0.5).is_greater_equal(300.0)  # 33: 가로 띠의 바깥 끝
 	var jar: EnemyAttackData = d.patterns.filter(func(a: EnemyAttackData) -> bool: return a.move_name == "화약 항아리")[0]
 	assert_object(jar.patch).is_not_null()
 	assert_array(BossRuleCheck.problems(d)).is_empty()

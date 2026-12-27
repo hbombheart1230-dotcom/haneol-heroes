@@ -28,6 +28,27 @@
 [ext_resource type="Resource" path="res://data/vfx/element/frenzy/soda.tres" id="frenzy_el"]
 [ext_resource type="Resource" path="res://data/vfx/jar/soda_jar.tres" id="jar"]
 
+[sub_resource type="Resource" id="BandBrush"]
+; 해적칼 쓸기 (33): 있는 화약 불길 획. 뭉친 불이 앞머리, 갈라지는 불이 꼬리, 불 혀는 화면 위로
+script = ExtResource("2_stroke")
+body_tex = ExtResource("t_powder")
+sheet_lines = Array[PackedVector2Array]([PackedVector2Array(0.47, 0.535, 0.36, 0.53, 0.2, 0.5, 0.015, 0.5)])
+sheet_half = PackedFloat32Array(0.09)
+sheet_tail = 0.55
+lanes = PackedVector3Array(0, 1.15, 0)
+overrun = Vector2(0.1, 0.03)
+tail_w = 0.85
+tip_w = 1.0
+tint = Color(1, 1, 1, 1)
+grow = 1.0
+under_bodies = true
+start_k = 0.68
+draw_on = 0.08
+hold = 0.105
+dry = 0.22
+dry_fade = 0.6
+licks_up = true
+
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_powder")
@@ -195,6 +216,7 @@ frenzy_ring = Color(0.96, 0.45, 0.13, 1)
 element = &"powder"
 move_ramp = ExtResource("r_move")
 keep_art = true
+band_brush = SubResource("BandBrush")
 mark_cone = false
 cone = SubResource("Cone")
 cone_flow = ExtResource("flow_sweep")
