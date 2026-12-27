@@ -95,6 +95,7 @@ void fragment() {
 			float wedge = TAU / corners;
 			float part = (turn - k) * wedge;
 			rim = half_px.y * r0 * r1 * sin(wedge) / max(r0 * sin(part) + r1 * sin(wedge - part), 0.01) - length(mid);
+			rim += solid * min(half_px.y / 110.0, 1.0) * ((texture(noise_tex, px / 95.0 + seed).r - 0.5) * 34.0 + (texture(noise_tex, px.yx / 31.0 - seed).r - 0.5) * 14.0);  // 짙은 얼음의 둘레는 반듯한 다각형이 아니라 서리가 번진 끝
 		} else {
 			float tooth = px.x / 27.0 + (px.y > 0.0 ? 40.0 : 0.0);
 			float bite = mix(h1(floor(tooth) * 4.17 + seed * 23.0), h1((floor(tooth) + 1.0) * 4.17 + seed * 23.0), fract(tooth));
@@ -170,7 +171,7 @@ void fragment() {
 		w *= broken * (disc > 0.5 ? (snap > 0.0 ? 1.45 : 2.0) : 1.0) * (1.0 + 0.9 * flash);
 		w *= mix(1.0, min(half_px.y / 190.0, 1.0), solid);  // 짙은 얼음은 작은 판일수록 금이 가늘다: 먹빛 틈이 몸을 덮지 않게
 		float light = clamp(-(a.x * 0.5 + a.y * 0.8) / 40.0, -1.0, 1.0);  // 판마다 한쪽이 밝다
-		vec4 o = vec4(mix(body.rgb, hot.rgb, max(0.5 - solid * (0.42 - 0.2 * light), 0.0)), 1.0) * clamp(0.5 * solid + 0.16 + 0.12 * ra + 0.08 * light + 0.42 * fresh + 0.3 * (1.0 - broken) + 0.16 * heave * (ra - 0.3), 0.0, 0.72 + 0.16 * solid);  // 깨지기 전의 온전한 얼음은 또렷하게
+		vec4 o = vec4(mix(mix(body.rgb, deep.rgb, solid * (0.22 + 0.3 * ra) * (1.0 - 0.5 * light)), hot.rgb, max(0.5 - solid * (0.42 - 0.2 * light), 0.0)), 1.0) * clamp(0.85 * solid + 0.16 + 0.12 * ra + 0.08 * light + 0.42 * fresh + 0.3 * (1.0 - broken) + 0.16 * heave * (ra - 0.3), 0.0, 0.72 + 0.22 * solid);  // 깨지기 전의 온전한 얼음은 또렷하게
 		float lip = (1.0 - smoothstep(w * 0.5 + 0.5, w * 0.5 + 2.4, edge)) * (light > 0.0 ? 0.9 : 0.5) * mix(0.0, 1.0, broken);
 		lip = max(lip, (1.0 - smoothstep(0.6, 2.6, rim)) * 0.7);
 		o = vec4(hot.rgb * lip, lip) + o * (1.0 - lip);
