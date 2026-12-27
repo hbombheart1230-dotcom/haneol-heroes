@@ -294,7 +294,8 @@ func test_forms_leave_foes_off_the_screen_alone() -> void:
 		cam.reset_smoothing()
 		await get_tree().process_frame
 		await get_tree().process_frame
-		var away := _foe(Vector2(-290, 0), ELITE)
+		var away := _foe(Vector2(-275, 119) if row[1] == &"ink_spatter" else Vector2(-290, 0), ELITE)  # 흩뿌린 먹은 획 하나(TAU × 3/7)가 지나는 자리
+		assert_bool(StrongestFoe.seen(away)).is_false()
 		var near := _foe(Vector2(90, 0), SOLDIER)
 		var far := _foe(Vector2(600, 0), SOLDIER)
 		var d := rb.hero.kit.get(row[0]) as SkillDef
