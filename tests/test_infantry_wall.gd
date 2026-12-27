@@ -18,7 +18,7 @@ func test_data_is_consistent() -> void:
 	assert_vector(EVENT.sweep.fell_dir).is_equal(Vector2(0, -1))
 	assert_float(EVENT.commander_scale).is_equal(0.5)
 	assert_array(d.warm_textures()).is_not_empty()
-	for k: String in ["row_gap", "stagger", "margin", "hop", "steps", "hold", "ease_pow", "cycles", "shadow", "spear_tex", "spear_len", "spear_width", "spear_color", "head_len", "head_color", "hand", "front_rows", "lean_deg", "jab_len", "jab_time", "banner_soldiers", "cloth_tex", "pole_len", "cloth_color", "splat_tex", "splat_color", "splat_count", "splat_life", "hero_clear", "cloth_len", "cloth_width", "cloth_wave", "dust_tex", "dust_tint", "dust_life", "dust_size", "shake"]:
+	for k: String in ["row_gap", "stagger", "margin", "hop", "steps", "wait_share", "ease_pow", "cycles", "shadow", "spear_tex", "spear_len", "spear_width", "spear_color", "head_len", "head_color", "hand", "front_rows", "lean_deg", "jab_len", "jab_time", "banner_soldiers", "cloth_tex", "pole_len", "cloth_color", "splat_tex", "splat_color", "splat_count", "splat_life", "hero_clear", "cloth_len", "cloth_width", "cloth_wave", "dust_tex", "dust_tint", "dust_life", "dust_size", "shake"]:
 		assert_bool(k in d).override_failure_message("그림이 쓰는 항목 없음: " + k).is_true()
 
 
@@ -42,10 +42,10 @@ func test_steps_only_go_forward_and_stand_at_the_drums() -> void:
 		last = v
 	assert_float(InfantryWallPlan.stepped(d, 0.0)).is_equal_approx(0.0, 0.0001)
 	assert_float(InfantryWallPlan.stepped(d, 1.0)).is_equal_approx(1.0, 0.0001)
-	for k in range(1, d.steps + 1):  # 북(도착)에 진행 = k/steps, 그 뒤 hold 몫은 선 채
+	for k in range(1, d.steps + 1):  # 북(도착)에 진행 = k/steps, 그 뒤 wait_share 몫은 선 채
 		assert_float(InfantryWallPlan.stepped(d, float(k) / d.steps)).is_equal_approx(float(k) / d.steps, 0.0001)
 		if k < d.steps:
-			var after := (k + d.hold * 0.9) / d.steps
+			var after := (k + d.wait_share * 0.9) / d.steps
 			assert_float(InfantryWallPlan.stepped(d, after)).override_failure_message("북 뒤 딱 섬").is_equal_approx(float(k) / d.steps, 0.0001)
-	assert_float(d.hold).is_between(0.2, 0.4)
+	assert_float(d.wait_share).is_between(0.2, 0.4)
 

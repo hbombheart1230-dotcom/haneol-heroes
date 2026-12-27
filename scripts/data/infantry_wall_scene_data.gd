@@ -12,7 +12,7 @@ extends SetPieceSceneData
 @export var margin: float = 0.04  ## 화면 양옆 밖으로 넘치는 폭 (화면 폭 몫)
 @export var hop: float = 4.0  ## 걸을 때 위아래로 뜨는 px
 @export var steps: int = 3  ## 북 박자(걸음) 수
-@export_range(0.0, 0.9) var hold: float = 0.3  ## 걸음마다 선 채 기다리는 몫 (한 걸음 시간 대비), 나머지는 확 나아감 (가속)
+@export_range(0.0, 0.9) var wait_share: float = 0.3  ## 걸음마다 선 채 기다리는 몫 (한 걸음 시간 대비), 나머지는 확 나아감 (가속)
 @export var ease_pow: float = 1.6  ## 나아갈 때 가속 (1 = 고름)
 @export var cycles: float = 16.0  ## 머리가 끝까지 가는 동안 걷는 걸음 바퀴 수 (걸음은 간 거리를 따라 → 북에서 서면 발도 멎음)
 @export var shadow: Texture2D
