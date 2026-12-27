@@ -152,6 +152,8 @@ func _show(main: Node, e: Enemy, p: Player, d: EnemyAttackData, hand: String) ->
 			if a.state == EnemyAttack.State.WINDUP and a.data == d:
 				began = f
 				_from = p.global_position
+				if hand == "mute":  # 대장과 맞서 있다가 맞는다 (거리 맞추느라 등진 채로 찍히지 않게)
+					p.facing = -off.normalized()
 			elif f % 200 == 199:
 				print("DCLIP 기다림 f %d 거리 %d 상태 %d 지금 %s 화면안 %s 미룸 %s 멈춤 %.1f" % [f, off.length(), a.state, a.data.move_name, not a.start_check.is_valid() or bool(a.start_check.call(e.global_position)), a.big_defer.is_valid() and bool(a.big_defer.call()), a.hold_left])
 			await process_frame
