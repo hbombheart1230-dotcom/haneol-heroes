@@ -276,7 +276,7 @@ static func lead_brush(e: Enemy) -> void:
 	var aim := [e.attack.aim_origin, e.attack.aim_dir]
 	var out := sweep(f.fx, b, d.strips(_from(e), aim[1]), aim[1])
 	var full := b.draw_on + b.echo_delay * (out.size() - 1)
-	var who := weakref(e)
+	var who: WeakRef = weakref(e)
 	for fx in out:
 		fx.clock = func() -> float: return lead_age(who.get_ref() as Enemy, d, aim, full)
 		fx._t = lead_age(e, d, aim, full)
