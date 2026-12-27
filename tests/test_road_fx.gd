@@ -89,6 +89,7 @@ func test_warmed_before_the_fight() -> void:
 	for c: Array in [["limanju", CRACK], ["murongxi", PULL]]:
 		var found := FxWarmup.collect([load("res://data/vfx/enemy/%s_fx.tres" % c[0])])
 		assert_bool((found["flow"] as Array).has((load(c[1]) as RoadFxData).shader())).is_true()
+		assert_bool((found["flow"] as Array).has(IceSpikes.DRY)).is_equal(c[0] == "limanju")  # 마른 붓 송곳
 
 
 ## 옆 띠의 금은 돌진과 같은 쪽으로 달린다 (0.15초 늦게 터져 그때 대장은 저쪽 끝: 가까운 끝에서 그으면 거꾸로였다, 독립 검토 12-25).
@@ -288,3 +289,61 @@ func test_landing_lays_ice_under_the_spikes() -> void:
 		assert_int(mark.get_index()).is_greater((ice[0] as Node).get_index())
 		assert_int(e.get_index()).is_greater((up[0] as Node).get_index())
 	Feedback.instance = was
+
+
+## 사냥개 부르고 내려찍기 (33): 뛰지 않으니 겨눈 자리가 언다 (예전 도약의 길은 긋지 않는다). 맞는 첫 칸에 판이 다 깔리고 0.3초 넘게 남고 판정의 8할을 넘게 덮는다.
+func test_limanju_slam_freezes_the_aimed_spot() -> void:
+	var was := Feedback.instance
+	var pool := load("res://data/enemies/draw/limanju_four_pool.tres") as BossDrawPool
+	var slam: EnemyAttackData = null
+	for a: EnemyAttackData in pool.skills:
+		if a.resource_name == "draw_hounds_slam":
+			slam = a.follow_up
+	assert_bool(slam.leap).is_false()
+	var world: Node2D = auto_free(Node2D.new())
+	add_child(world)
+	var spawner := Node2D.new()
+	spawner.name = "EnemySpawner"
+	world.add_child(spawner)
+	var fb: Feedback = auto_free(Feedback.new())
+	fb.fx = FxLayer.new()
+	world.add_child(fb.fx)
+	add_child(fb)
+	Feedback.instance = fb
+	var e := _puller(true)
+	e.reparent(spawner)
+	e.attack.data = slam
+	e.attack.target_point = Vector2(60, 150)
+	e.set_meta(BossElementFx.LEAP_FROM, Vector2(-900, 0))
+	assert_bool(BossElementFx.burst(e, slam, load("res://data/vfx/enemy/limanju_fx.tres") as EnemyFxSet)).is_true()
+	var ice: Array = spawner.get_children().filter(func(n: Node) -> bool: return n is RoadFx)
+	var up: Array = spawner.get_children().filter(func(n: Node) -> bool: return n is IceSpikes)
+	var paw := RoadFx.paw(load("res://data/vfx/road/limanju_paws.tres") as RoadFxData, Vector2(300, -40), 40.0, Vector2(3, 4))  # 사냥개 발밑: 개 밑에 가운데, 달리는 쪽으로 길쭉
+	Feedback.instance = was
+	assert_vector(paw.to_global(Vector2(paw.length * 0.5, 0))).is_equal_approx(Vector2(300, -40), Vector2.ONE)
+	assert_float(paw.global_transform.x.length() / paw.global_transform.y.length()).is_equal_approx(RoadFx.STRETCH * RoadFx.STRETCH, 0.01)
+	assert_float(absf(paw.global_transform.x.angle_to(Vector2(3, 4)))).is_less(0.26)
+	assert_int(ice.size()).is_equal(1)
+	assert_int(up.size()).is_equal(1)
+	assert_vector((up[0] as Node2D).global_position).is_equal(e.attack.target_point)
+	assert_object((up[0] as Node2D).material).is_not_null()  # 마른 붓 송곳
+	var tall := (up[0] as IceSpikes)._rough.map(func(s: Dictionary) -> float: return (s["tip"] as Vector2).distance_to(s["root"]) / (up[0] as IceSpikes).r)
+	assert_int(tall.filter(func(k: float) -> bool: return k > 0.85).size()).is_equal(IceSpikes.LONG.size())
+	assert_int(tall.filter(func(k: float) -> bool: return k < 0.72).size()).is_equal(IceSpikes.COUNT - IceSpikes.LONG.size())
+	var r := (ice[0] as RoadFx).data
+	assert_vector((ice[0] as RoadFx).to_global(Vector2((ice[0] as RoadFx).length * 0.5, 0))).is_equal_approx(e.attack.target_point, Vector2.ONE)
+	assert_object(r).is_same(LeapTrail.SLAM)
+	assert_float(r.run * 0.9).is_less_equal(RoadFx.START)
+	assert_float(r.life * 0.45 - RoadFx.START).is_greater_equal(0.3)  # 판이 스러지기 시작하는 때 (road_crack의 melt)
+	var low := 1.0  # 판이 덮는 넓이 ÷ 맞는 원 (road_crack의 corner, 13각형): 씨앗마다
+	for salt in 60:
+		var c := PackedFloat32Array()
+		for k in 13:
+			c.append(1.0 - 0.26 * fposmod(sin(k * 4.17 + salt / 60.0 * 23.0) * 43758.5453, 1.0) * (1.0 - 0.55 * r.solid))
+		var sum := 0.0
+		for k in 13:
+			sum += c[k] * c[(k + 1) % 13]
+		low = minf(low, sum * 0.5 * sin(TAU / 13.0) / PI * r.cover * r.cover)
+	assert_float(low).is_greater_equal(0.8)
+	assert_float(r.solid).is_greater(0.5)
+	assert_float(LeapTrail.LAND.solid + LeapTrail.FINALE.solid + LeapTrail.ROAD.solid).is_equal(0.0)  # 평소 도약·필살·길은 그대로
