@@ -148,6 +148,24 @@ static func _row(s: BladeStormSkill, l: YiCrescentData, center: Vector2, dir: Ve
 	return [a, b, bend, dir]
 
 
+## 시각 t에 보이는 줄(가장 최근 셋)에 적 몸이 닿았나: 줄의 실제 길이·두께(치우침·기울기 포함)만큼, 그림보다 넓게는 하지 않는다.
+static func touches_rows(s: BladeStormSkill, center: Vector2, dir: Vector2, n: int, total: float, t: float, pos: Vector2, body: float) -> bool:
+	if s.look == null or s.look.crescent == null or n < 3:
+		return false
+	var l := s.look.crescent
+	var r := rows(s, n)
+	var last := -1
+	for j in r:
+		if row_time(l, j, r, total) <= t + 0.001:
+			last = j
+	for j in range(maxi(last - l.keep_rows + 1, 0), last + 1):
+		var p := _row(s, l, center, dir, j, r)
+		var seg := Geometry2D.get_closest_point_to_segment(pos, p[0], p[1])
+		if seg.distance_to(pos) <= float(p[2]) * l.touch_k + body:
+			return true
+	return false
+
+
 ## 막지 않고 남아 있다가 마르는 자료 (hold초 뒤 dry초).
 static func held(d: BladeCutData, hold: float, dry: float) -> BladeCutData:
 	var key := "k%d:%d:%d" % [d.get_instance_id(), roundi(hold * 100.0), roundi(dry * 100.0)]

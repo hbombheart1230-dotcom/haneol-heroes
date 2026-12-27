@@ -138,7 +138,6 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 		TickDelay.after(ctx.player, maxf(total - look.crescent.pre_lead, 0.0), func() -> void:
 			if not run.finished and is_instance_valid(ctx.player) and not ctx.player.is_dead():
 				run.hits += _pre_cut(ctx, center, dir, last, pre))
-	_row_hits_plan(ctx, center, dir, n, total, small)
 	run.hits = _cut(ctx, center, dir, 0, n, gap, small)
 	run.announce_hits = run.hits  # 누르는 순간 알림 (예전 instant와 같이), 끝날 때 다시 알리지 않는다
 	for i in range(1, n):
@@ -217,16 +216,21 @@ var _row_small: int = 1
 func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, k: int, n: int, gap: float, dmg: int) -> int:
 	var hits := 0
 	ctx.blow_side = -1  # 보이는 획이 모두 오른쪽 → 왼쪽 (BladeStormFx._flurry_cut): 몸도 그쪽으로 거듭
-	for en in StrongestFoe.in_sight(ctx.enemies_in_radius(center, radius)):
-		if not in_cone(center, dir, en.global_position):
+	var rows_mode := look != null and look.crescent != null and not is_line() and n > 2
+	var total := gap * (n - 1)
+	var t_now := cut_times(n, total)[k] if rows_mode else 0.0
+	for en in StrongestFoe.in_sight(ctx.enemies_in_radius(center, radius * (1.25 if rows_mode else 1.0))):
+		var ep := en.global_position
+		if rows_mode:  # 12-27: 맞는 자리 = 그려진 줄 (보이는 줄 셋에 닿은 적, 또는 부채 안 그려진 줄까지)
+			var inside := in_cone(center, dir, ep) and ep.distance_to(center) <= YiCrescentFx.row_reach(self, t_now, n, total)
+			if not inside and not YiCrescentFx.touches_rows(self, center, dir, n, total, t_now, ep, SkillContext.edge_of(en)):
+				if in_cone(center, dir, ep):
+					_hold(en, k, gap, n)  # 줄이 아직 닿지 않은 먼 적도 전처럼 묶는다 (걸어 나가 부채 밖으로 빠지지 않게)
+				continue  # 못 맞은 만큼은 끝의 큰 파도가 지나가며 이어 맞는다 (_final)
+		elif not in_cone(center, dir, ep):
 			continue
-		_hold(en, k, gap, n)  # 줄이 아직 닿지 않은 먼 적도 전처럼 묶는다 (걸어 나가 부채 밖으로 빠지지 않게)
+		_hold(en, k, gap, n)
 		var share := dmg
-		if look and look.crescent and not is_line() and n > 2:  # 12-27: 그려진 줄까지의 적만 (쌓인 데 전부, 먼 적은 뒤쪽 줄부터)
-			var total := gap * (n - 1)
-			var dist := (en.global_position - center).length()
-			if dist > YiCrescentFx.row_reach(self, cut_times(n, total)[k], n, total):
-				continue  # 아직 줄이 닿지 않은 먼 적: 못 맞은 만큼은 끝의 큰 파도가 지나가며 이어 맞는다 (_final)
 		if ctx.hit(en, _vs(en, share), k == 0, HitReaction.Power.LIGHT):
 			_row_seen[en.get_instance_id()] = int(_row_seen.get(en.get_instance_id(), 0)) + 1  # 잔 칼은 가벼운 반응 (넘어짐·먼지 없이 묶인 채 다다닥)
 			BladeStormFx.tick(ctx, en, k, hits)
@@ -320,13 +324,8 @@ func _row_hits_plan(ctx: SkillContext, center: Vector2, dir: Vector2, n: int, to
 		TickDelay.after(ctx.player, YiCrescentFx.row_time(l, jj, r, total), func() -> void:
 			if not is_instance_valid(ctx.player) or ctx.player.is_dead():
 				return
-			var near := YiCrescentFx.row_dist(self, l, maxi(jj - l.keep_rows + 1, 0), r) - l.row_margin
-			var far := YiCrescentFx.row_dist(self, l, jj, r) + l.row_margin
-			for en in StrongestFoe.in_sight(ctx.enemies_in_radius(center, radius)):
-				if not in_cone(center, dir, en.global_position):
-					continue
-				var d := (en.global_position - center).length()
-				if d < near or d > far:
+			for en in StrongestFoe.in_sight(ctx.enemies_in_radius(center, radius * 1.25)):
+				if not YiCrescentFx.touches_rows(self, center, dir, n, total, YiCrescentFx.row_time(l, jj, r, total) + 0.002, en.global_position, SkillContext.edge_of(en)):
 					continue
 				if ctx.hit(en, _vs(en, small), false, HitReaction.Power.LIGHT):
 					_row_seen[en.get_instance_id()] = int(_row_seen.get(en.get_instance_id(), 0)) + 1)

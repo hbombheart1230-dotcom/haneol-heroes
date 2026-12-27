@@ -35,6 +35,7 @@ extends Resource
 @export var row_shift: float = 40.0  ## 줄마다 번갈아 왼·오로 치우침(px)
 @export var fold_push: float = 20.0  ## 걷힐 때 앞으로 밀리는 px
 @export var row_z: int = -1  ## 적 위로 올린 첫 순간 뒤 층 (영웅 뒤)
+@export var touch_k: float = 0.4  ## 줄에 닿는 폭 = 띠 폭 × 이 값 (+ 적 몸)
 @export var row_tilt: float = 6.0  ## 줄마다 번갈아 기울기(도)
 @export var row_margin: float = 45.0  ## 줄 판정이 줄 거리보다 더 닿는 몸 반지름
 @export var stack_hold: float = 0.12

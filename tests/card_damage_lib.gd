@@ -83,6 +83,14 @@ static func _foes(rig, target: String, rng: RandomNumberGenerator) -> Array:
 		var e: Enemy = rig.enemy(b, Vector2.from_angle(-PI * 0.5 + rng.randf_range(-0.5, 0.5)) * rng.randf_range(60.0, 130.0))
 		e.phase_invuln = 0.0
 		return [e]
+	if target == "앞떼":  # 12-27: 순신 앞 ±50도, 80~360px에 졸병 12
+		var f := rig._soldier.duplicate() as EnemyData
+		f.max_hp = HP
+		f.attack = null
+		var front := []
+		for i in 12:
+			front.append(rig.enemy(f, Vector2.from_angle(-PI * 0.5 + rng.randf_range(-0.87, 0.87)) * rng.randf_range(80.0, 360.0)))
+		return front
 	var d := rig._soldier.duplicate() as EnemyData
 	d.max_hp = HP
 	d.attack = null

@@ -8,7 +8,7 @@ const STATES := [["0", 0, 0], ["넓게2", 2, 0], ["넓게4", 4, 0], ["많이2", 
 @warning_ignore("unused_parameter")
 func test_print_storm_damage_table(timeout := 1800000) -> void:
 	for st: Array in STATES:
-		for target in ["떼", "대장"]:
+		for target in ["떼", "앞떼", "대장"]:
 			var sum := 0.0
 			var hits := 0
 			Lib.BINS = [0, 0, 0]
