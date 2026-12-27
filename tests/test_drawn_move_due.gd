@@ -43,6 +43,7 @@ func test_normal_picks_exactly_as_before() -> void:
 	for i in 60:
 		var dist := 80.0 + 10.0 * i
 		assert_object(BossPatternPicker.next_of(a, dist, i / 60.0)).is_same(BossPatternPicker.pick(list, a.last_kind, dist, i / 60.0))
+		assert_bool(DrawnMoveDue.take(a, Vector2.ZERO, dist)).is_false()
 
 
 func test_after_twelve_seconds_in_reach_it_comes_first_even_if_the_kind_repeats() -> void:
@@ -53,8 +54,43 @@ func test_after_twelve_seconds_in_reach_it_comes_first_even_if_the_kind_repeats(
 	a.age = 12.0
 	assert_object(DrawnMoveDue.pick(a, 150.0)).is_null()
 	a.age = 12.1
-	for i in 10:
-		assert_object(BossPatternPicker.next_of(a, 150.0, i / 10.0)).is_same(due)
+	assert_bool(DrawnMoveDue.take(a, Vector2.ZERO, 150.0)).is_true()
+	assert_object(a.data).is_same(due)
+
+
+## 바꾸지 않는 때: 안 닿음, 이어치기 중, 큰 박자로 잠김, 고르기 밖에서 끼운 것, 시작 문이 닫힘. 골라 둔 것이 그대로 남아 쫓아다니지 않는다.
+func test_leaves_the_chosen_move_alone() -> void:
+	var plain := _atk(K.CONE, 500.0)
+	var list: Array[EnemyAttackData] = [plain, _atk(K.SLAM, 200.0, "ㄱ")]
+	var a := _boss(list, 2).attack
+	a.age = 20.0
+	assert_bool(DrawnMoveDue.take(a, Vector2.ZERO, 260.0)).is_false()
+	a._chained = true
+	assert_bool(DrawnMoveDue.take(a, Vector2.ZERO, 150.0)).is_false()
+	a._chained = false
+	a.set_meta(BossBigBeat.LOCK, true)
+	assert_bool(DrawnMoveDue.take(a, Vector2.ZERO, 150.0)).is_false()
+	a.remove_meta(BossBigBeat.LOCK)
+	a.start_check = func(_p: Vector2) -> bool: return false
+	assert_bool(DrawnMoveDue.take(a, Vector2.ZERO, 150.0)).is_false()
+	assert_object(a.data).is_same(plain)
+	a.start_check = Callable()
+	a.data = _atk(K.CONE, 500.0)
+	assert_bool(DrawnMoveDue.take(a, Vector2.ZERO, 150.0)).is_false()
+
+
+## 사이에 낀 칼질은 '바로 앞 기술'이 아니다 (시마즈: 뽑힌 것 → 칼질 → 뽑힌 것).
+func test_a_plain_swing_between_does_not_reset_the_order() -> void:
+	var one := _atk(K.SLAM, 300.0, "ㄱ")
+	var swing := _atk(K.CONE, 200.0)
+	swing.set_meta(CommanderBasic.MARK, true)
+	var a := _boss([_atk(K.CONE, 500.0), one, _atk(K.CHARGE, 300.0, "ㄴ")] as Array[EnemyAttackData], 2).attack
+	a.age = 40.0
+	for d: EnemyAttackData in [one, swing]:
+		a.data = d
+		a.set_meta(BossPatternPicker.HEAD, d)
+		DrawnMoveDue.note(a)
+		assert_object(DrawnMoveDue.pick(a, 100.0)).is_null()
 
 
 ## 제자리 기술은 닿는 거리 안에서만, 다가서는 기술(돌진·뛰어들기, 그것으로 이어지는 것)은 1.3배까지. 너무 가까우면 안 쓰는 것도 지킨다.
@@ -83,8 +119,10 @@ func test_oldest_first_and_never_two_in_a_row() -> void:
 	a.age = 40.0
 	assert_object(DrawnMoveDue.pick(a, 100.0)).is_same(two)
 	a.data = two
-	DrawnMoveDue.note(a)
 	a.set_meta(BossPatternPicker.HEAD, two)
+	DrawnMoveDue.note(a)
 	assert_object(DrawnMoveDue.pick(a, 100.0)).is_null()
+	a.data = plain
 	a.set_meta(BossPatternPicker.HEAD, plain)
+	DrawnMoveDue.note(a)
 	assert_object(DrawnMoveDue.pick(a, 100.0)).is_same(one)

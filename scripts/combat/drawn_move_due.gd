@@ -1,10 +1,12 @@
 class_name DrawnMoveDue
 extends RefCounted
 ## 오래 안 나온 뽑힌 기술 먼저 (어려움·지옥 대장, 메인 12-28 '가'): 뽑히고도 60초 열 번 가운데 6~9번은 한 번도 안 나왔다 —
-## 닿는 거리가 200~300px로 짧고 바탕 공격과 같은 종류라 고르기에서 빠지기 때문. 고르기(BossPatternPicker.next_of) 안에서만 앞세우므로
-## 필살·광폭 공격·무력화·교통정리처럼 고르기 밖에서 끼우는 것은 언제나 먼저다. 공격 횟수·피해·예고는 그대로.
+## 닿는 거리가 200~300px로 짧고 바탕 공격과 같은 종류라 고르기에서 빠지기 때문. 다음 공격을 시작할 바로 그때(EnemyAttackPhase.may_start) 닿으면
+## 골라 둔 것 대신 먼저 낸다 — 미리 골라 두면 영웅이 물러났을 때 그것만 기다리며 쫓아다닌다 (검토 12-28).
+## 필살·광폭 공격·무력화처럼 고르기 밖에서 끼운 것과 칼질·이어치기는 바꾸지 않는다. 공격 횟수·피해·예고는 그대로.
 
 const META := &"drawn_due"  ## {기술 이름: 마지막으로 예고가 나온 때 (EnemyAttack.age)}
+const LAST := &"drawn_last"  ## 바로 앞 기술의 이름 (칼질은 세지 않는다)
 const WAIT := 12.0
 const REACH := 1.3  ## 다가서며 치는 기술(돌진·뛰어들기)은 닿는 거리의 이만큼까지. 제자리 기술은 닿는 거리 안에서만
 
@@ -22,8 +24,28 @@ static func setup(e: Enemy) -> void:
 
 ## 예고가 나왔다 (EnemyAttackPhase.begin).
 static func note(a: EnemyAttack) -> void:
-	if a.has_meta(META) and a.data.draw_name != "":
+	if not a.has_meta(META):
+		return
+	var head: EnemyAttackData = a.get_meta(BossPatternPicker.HEAD) if a.has_meta(BossPatternPicker.HEAD) else null
+	if head != null and not CommanderBasic.is_basic(head):
+		a.set_meta(LAST, head.draw_name)
+	if a.data.draw_name != "":
 		(a.get_meta(META) as Dictionary)[a.data.draw_name] = a.age
+
+
+## 시작 직전: 앞세울 것이 있고 시작 문이 열렸으면 바꿔 끼우고 true. 아니면 골라 둔 것 그대로.
+static func take(a: EnemyAttack, self_pos: Vector2, dist: float) -> bool:
+	if not a.has_meta(META) or a._chained or a.has_meta(BossBigBeat.LOCK) or not a.patterns.has(a.data):
+		return false
+	var due := pick(a, dist)
+	if due == null or due == a.data:
+		return false
+	var was := a.data
+	a.data = due
+	if EnemyAttackPhase.gates_open(a, self_pos):
+		return true
+	a.data = was
+	return false
 
 
 ## 지금 앞세울 뽑힌 기술 (없으면 null): 가장 오래 안 나온 것. 바로 앞 공격이 뽑힌 기술이었으면 쉰다 (연달아 둘은 없음).
@@ -31,8 +53,7 @@ static func pick(a: EnemyAttack, dist: float) -> EnemyAttackData:
 	if not a.has_meta(META):
 		return null
 	var seen: Dictionary = a.get_meta(META)
-	var head: EnemyAttackData = a.get_meta(BossPatternPicker.HEAD) if a.has_meta(BossPatternPicker.HEAD) else null
-	if head != null and seen.has(head.draw_name):
+	if seen.has(a.get_meta(LAST, "")):
 		return null
 	var out: EnemyAttackData = null
 	for d: EnemyAttackData in FoeHuntControl.pool(a):  # 적장 사냥: 제어 뒤엔 제어를 뺀다
