@@ -216,7 +216,7 @@ func _draw() -> void:
 	for i in eff.stars:
 		var k := clampf((_t - span(i).y) / eff.star_stay, 0.0, 1.0)  # 닿으면 그 자리에 박혀 잠깐 남는다
 		var at := fall(i, _t) - (Vector2(0, eff.lead_lift) if i == 0 and landed else Vector2.ZERO)
-		StarTail.star(self, star.orbit_art, at, Vector2.ONE * star.orbit_art_px * (1.0 if i == 0 else eff.star_small) * lerpf(0.35, 1.0, grow) * (1.0 - 0.3 * k), Color(1, 1, 1, grow * (1.0 - k * k * k)))
+		StarTail.star(self, star.orbit_art, at, Vector2.ONE * star.orbit_art_px * (eff.lead_big if i == 0 else eff.star_small) * lerpf(0.35, 1.0, grow) * (1.0 - 0.3 * k), Color(1, 1, 1, grow * (1.0 - k * k * k)))
 
 
 func _add(tails: StarTail, path: Callable, from: float, px: float, fade: float, both: bool, long := 1.0) -> void:
