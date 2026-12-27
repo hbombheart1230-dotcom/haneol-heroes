@@ -44,7 +44,7 @@ static func wave_ticks(s: BladeStormSkill, ctx: SkillContext, run: SkillRun, cen
 		TickDelay.after(ctx.player, maxf(total - WAVE_LEAD + TICK * j, 0.0), func() -> void:
 			if run.finished or not is_instance_valid(ctx.player) or ctx.player.is_dead():
 				return
-			for en in StrongestFoe.in_sight(ctx.enemies_in_radius(center, s.radius)):
+			for en in ctx.enemies_in_radius(center, s.radius):
 				var id := en.get_instance_id()
 				if not s.in_cone(center, dir, en.global_position) or int(caught.get(id, 0)) >= MAX_TICKS or s._row_n - 1 - int(s._row_seen.get(id, 0)) <= 0:
 					continue

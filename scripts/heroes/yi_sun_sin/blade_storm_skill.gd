@@ -219,7 +219,7 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, k: int, n: int, gap:
 	var rows_mode := look != null and look.crescent != null and not is_line() and n > 2
 	var total := gap * (n - 1)
 	var t_now := cut_times(n, total)[k] if rows_mode else 0.0
-	for en in StrongestFoe.in_sight(ctx.enemies_in_radius(center, radius)):
+	for en in ctx.enemies_in_radius(center, radius):
 		var ep := en.global_position
 		if rows_mode:  # 12-28: 맞는 자리 = 그려진 줄 (보이는 줄 셋에 닿은 적). 줄 없이 맞는 것은 몸 앞 휘두르는 칼이 닿는 row_near까지만 (시험판: 칼마다)
 			var near := in_cone(center, dir, ep) and ep.distance_to(center) <= look.crescent.row_near + SkillContext.edge_of(en)
@@ -270,7 +270,7 @@ func _final(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, c: float
 	if is_line():  # 막타는 날아가는 초승달 (BladeLineFly.fire가 cast에서 미리 걸어 둠)
 		SkillMultiHit.finale(ctx)
 		return
-	for en in StrongestFoe.in_sight(ctx.enemies_in_radius(center, radius)):  # 막타도 그려진 끝(radius)까지, 화면 안만
+	for en in ctx.enemies_in_radius(center, radius):  # 막타도 그려진 끝(radius)까지 (그림이 닿으면 화면 밖이라도, 12-28)
 		if not in_cone(center, dir, en.global_position):
 			continue
 		ComboSteps.push_out(en, center, final_launch, final_knockback)
@@ -295,7 +295,7 @@ func _pre_cut(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, pre: D
 	var half := deg_to_rad(YiCrescentFx.last_deg(self)) * 0.5
 	var hits := 0
 	ctx.blow_side = 1  # 막타와 반대쪽에서
-	for en in StrongestFoe.in_sight(ctx.enemies_in_radius(center, radius * l.pre_k)):
+	for en in ctx.enemies_in_radius(center, radius * l.pre_k):
 		if absf(dir.angle_to(en.global_position - center)) > half + 0.15:
 			continue
 		var was: int = en.health.current
@@ -317,7 +317,7 @@ func side_dir(dir: Vector2, k: int) -> Vector2:
 func _side_cut(ctx: SkillContext, center: Vector2, dir: Vector2, k: int, n: int, gap: float, dmg: int) -> int:
 	var hits := 0
 	var a := side_dir(dir, k)
-	for en in StrongestFoe.in_sight(ctx.enemies_in_radius(center, minf(radius, side_reach_max))):
+	for en in ctx.enemies_in_radius(center, minf(radius, side_reach_max)):
 		var off := en.global_position - center
 		if off.length_squared() < 1.0 or absf(a.angle_to(off)) > deg_to_rad(side_deg) * 0.5 + 0.1:
 			continue
