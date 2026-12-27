@@ -10,11 +10,13 @@ const CELL := {"L": Rect2(0, 0, 0.5, 0.5), "l": Rect2(0.5, 0, 0.5, 0.5), "b": Re
 	"g": Rect2(0.5, 0.5, 0.25, 0.25), "t": Rect2(0.75, 0.5, 0.25, 0.25)}
 const WHOLE := Rect2(0, 0, 1, 1)
 const BIG_KEY := 500  # 붉은 예고 번호: 큰 송이 (잎·송이는 마디 번호, 먹 튐은 1000 + 제 번호)
+const DIM_KEY := 3000
 const MARK_KEY := 1000
 
 var d: VineSceneData
 var plan: VinePlan
 var _built_at := INF
+var _dim := 1.0
 var _o := Vector2.ZERO  # 넝쿨이 뿌리박은 화면 왼쪽 위
 var _foes: Array[Dictionary] = []  # {id, at, wide, touch, root, run(줄기에서 뻗는 시간), gone(쓰러진 때)}
 var _stem := InkStrips.new()
@@ -89,6 +91,7 @@ func _build() -> void:
 	(sweep() as VineSweepData).drift = _o - view().position
 	for ink: InkStrips in [_stem, _leaf, _splat, _dot, _coil, _low, _top]:
 		ink.open()
+	_dim = reds.squat(DIM_KEY, Vector2(-99999, -99999), 0.0)  # 필살 범위가 떠 있는 동안 줄기·잎도 옅게 (안전한 틈이 비어 보이게)
 	for a in plan.arms.size():
 		_arm(a, u)
 	var bodies := leads()
@@ -116,7 +119,7 @@ func _arm(a: int, u: float) -> void:
 		var w := lerpf(d.stem_width.x, d.stem_width.y, way / full) * (1.0 + 0.22 * sin(way / 17.0 + a) + 0.16 * sin(way / 41.0)) * clampf((head - way) / 90.0, 0.12, 1.0)
 		var p := _o + on.origin + side * (sin(way / 33.0 + a * 2.0) * 5.0 + sin(way / 88.0) * 7.0)
 		var alpha := clampf((way - dry * 1.15 * full) / 80.0 + 1.0, 0.0, 1.0) if dry > 0.0 else 1.0
-		_stem.edge(p + side * w * 0.5, p - side * w * 0.5, lerpf(0.08, 0.98, q), Color(d.ink_color, d.ink_color.a * alpha), k > 0)
+		_stem.edge(p + side * w * 0.5, p - side * w * 0.5, lerpf(0.08, 0.98, q), Color(d.ink_color, d.ink_color.a * alpha * _dim), k > 0)
 
 
 ## 마디 하나: 늦게 펴지는 잎(끝에 떨어짐)·덩굴손·송이.
@@ -137,7 +140,7 @@ func _node(i: int, u: float, bodies: Array[Rect2]) -> void:
 		var turn := (2.0 if side > 0.0 else -0.9) + (r[4] - 0.5) * 1.2 + 0.09 * sin(u * (4.0 + 2.0 * r[5]) + i) + side * fall * (1.4 + 1.6 * r[6])
 		var down := Vector2(sin(fall * 5.0 + i) * 42.0 * fall, d.fall_drop * (0.7 + 0.6 * r[1]) * pow(fall, 1.5))
 		var flat := maxf(open, 0.15) * (1.0 - 0.65 * absf(sin(fall * 4.5)))
-		var alpha := 1.0 - pow(fall, 2.5)
+		var alpha := (1.0 - pow(fall, 2.5)) * _dim
 		_box(_leaf, "L" if wide else "l", at + down, turn, n.leaf * short * open * (1.0 - 0.25 * fall), Vector2(0.73, 0.36) if wide else Vector2(0.36, 0.34), flat, alpha)
 		if i % 5 == 3:
 			_box(_leaf, "t", at + down, r[6] * 6.0, 70.0 * open, Vector2(0.0, 0.1), 1.0, alpha)
