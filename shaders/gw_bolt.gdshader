@@ -189,7 +189,8 @@ void fragment() {
 	float lit = light_at(k, t);
 	float head = clamp(age / fall, 0.0, 1.0);
 	float show = sm(head + 0.004, head - 0.004, s);
-	if (k > 0.5 && k < 1.5) {  // 큰 기둥이 내려오는 동안 앞끝은 뾰족하게 (숨 멈춤에 선 채로 뚝 잘린 네모로 보였다, 31)
+	bool thick = k > 0.5 && k < 1.5 && fract(inst.w) * 8.0 > 1.05;  // 패로 굵어진 큰 기둥 (0장은 29 그대로)
+	if (k > 0.5 && k < 1.5 && !thick) {  // 큰 기둥이 내려오는 동안 앞끝은 뾰족하게 (숨 멈춤에 선 채로 뚝 잘린 네모로 보였다, 31)
 		show *= 1.0 - (1.0 - step(1.0, head)) * sm(head - abs(u) * 0.16 - 0.01, head - abs(u) * 0.16 + 0.01, s);
 	}
 	float tip = t < 0.0 ? exp(-abs(head - s) * 26.0) : 0.0;  // 꽂히는 앞끝이 가장 밝다
@@ -251,6 +252,12 @@ void fragment() {
 	}
 	if (k > 3.5 && k < 4.5 && inst.y > 2.5 && trunk > 0.5) {  // 굵어진 길의 벼락: 달리는 앞끝도 다 달린 끝도 뾰족하게 (네모로 잘려 보였다)
 		ends = clamp((head - s) / 0.05, 0.0, 1.0) * mix(0.25, 1.0, clamp(s / 0.1, 0.0, 1.0));
+		b *= ends;
+		line *= ends;
+	}
+	if (thick) {  // 굵은 기둥은 앞끝도, 다 내려온 곁줄기의 끝도 몸과 빛이 함께 가늘어진다: 빛만 남아 밑동이 곧은 선으로 잘려 보였다 (33)
+		float left = min(head - s + step(1.0, head), trunk < 0.75 ? 1.0 - s : 1.0);
+		ends = sm(0.0, 0.2, left);
 		b *= ends;
 		line *= ends;
 	}
