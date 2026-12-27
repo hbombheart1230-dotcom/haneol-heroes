@@ -47,7 +47,7 @@ func begin() -> void:
 		if v.has_point(e.global_position):
 			at.append(e.global_position - _o)
 	var hero: Node2D = show.ev.host.player if show.ev.host else null
-	plan.aim(w.strokes, at, hero.global_position - _o if hero else Vector2(-9999, -9999), w.grip)
+	plan.aim(w.strokes, at, hero.global_position - Vector2(0, d.hero_mid) - _o if hero else Vector2(-9999, -9999), w.grip)
 	w.live = plan.arms.duplicate()
 	w.drift = Vector2.ZERO
 	for pair in list:

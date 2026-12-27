@@ -10,6 +10,7 @@ var size := Vector2(720, 1280)
 var arms: Array[SetPieceStroke] = []
 var nodes: Array[Dictionary] = []  ## {arm, at, tip(줄기가 닿는 때), t(줄기 위 몫), leaf, bunch, burst, r}
 var big := Vector2.ZERO  ## 큰 송이가 달린 자리
+var _hero := Vector2(-9999, -9999)
 
 
 func _init(data: VineSceneData) -> void:
@@ -18,6 +19,7 @@ func _init(data: VineSceneData) -> void:
 
 ## 줄기를 다시 짠다. grip = 감긴 뒤 터지기까지.
 func aim(base: Array[SetPieceStroke], foes: PackedVector2Array, hero: Vector2, grip: float) -> void:
+	_hero = hero
 	arms.clear()
 	for s in base:
 		arms.append(_bent(s, foes, hero))
@@ -66,16 +68,25 @@ func _place(grip: float) -> void:
 			var r := PackedFloat32Array()
 			for k in 8:
 				r.append(rng.randf())
+			var hang := lerpf(d.bunch.x, d.bunch.y, r[7])
 			nodes.append({"arm": a, "at": s.at(t, size), "tip": tip, "t": t, "r": r,
 				"leaf": d.leaf.x + (d.leaf.y - d.leaf.x) * pow(r[2], 1.5),
-				"bunch": lerpf(d.bunch.x, d.bunch.y, r[7]) if n % 2 == 1 else 0.0, "burst": minf(tip + grip, 0.0)})
+				"bunch": hang if n % 2 == 1 and room_for(s.at(t, size), hang) else 0.0, "burst": minf(tip + grip, 0.0)})
 			way += rng.randf_range(d.gap.x, d.gap.y)
 			n += 1
-	big = Vector2(INF, 0)
-	for k in SAMPLES + 1:
+	var best := INF
+	for k in SAMPLES + 1:  # 가운데 가까이, 영웅을 덮지 않고 화면 안에
 		var p := arms[0].at(float(k) / SAMPLES, size)
-		if absf(p.x - d.big_at * size.x) < absf(big.x - d.big_at * size.x):
+		var far := absf(p.x - d.big_at * size.x) + (0.0 if room_for(p, d.big_bunch) else size.x)
+		if far < best:
+			best = far
 			big = p
+
+
+## p에 매달린 폭 wide의 송이가 영웅 둘레를 비우는가 (송이는 칸의 가운데 3분의 2, 아래로 칸 높이만큼).
+func room_for(p: Vector2, wide: float) -> bool:
+	var near := _hero.clamp(p - Vector2(wide * 0.32, 0), p + Vector2(wide * 0.32, wide))
+	return near.distance_to(_hero) >= d.hero_room
 
 
 ## 잎이 지는 몫 (0 = 달려 있음, 1 = 다 짐). 줄기 뿌리 쪽부터 차례로.

@@ -75,6 +75,9 @@ func test_hero_keeps_his_room() -> void:
 	for hero: Vector2 in [Vector2(360, 640), Vector2(300, 440), Vector2(600, 700)]:
 		var p := _plan(_crowd(hero), hero)
 		assert_float(_nearest(p, hero)).override_failure_message("영웅 %s" % hero).is_greater_equal(p.d.hero_room)
+		assert_bool(p.room_for(p.big, p.d.big_bunch)).override_failure_message("큰 송이가 영웅 %s 를 덮지 않게" % hero).is_true()
+		for n in p.nodes:
+			assert_bool(n.bunch == 0.0 or p.room_for(n.at, n.bunch)).is_true()
 
 
 func test_splats_differ() -> void:

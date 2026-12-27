@@ -14,7 +14,8 @@ extends SetPieceSceneData
 @export_group("뻗는 길")
 @export var pull_range: float = 0.28  ## 이만큼(화면 폭 몫) 안의 적 떼가 줄기를 당긴다
 @export var pull_most: float = 0.2  ## 줄기의 한 점이 끌려가는 가장 먼 거리 (화면 폭 몫)
-@export var hero_room: float = 100.0  ## 영웅 둘레를 비우는 반지름
+@export var hero_room: float = 100.0  ## 영웅 둘레를 비우는 반지름 (몸 가운데에서)
+@export var hero_mid: float = 55.0  ## 발에서 몸 가운데까지
 @export var stem_width: Vector2 = Vector2(28, 11)
 
 @export_group("잎과 송이")
