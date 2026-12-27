@@ -128,7 +128,6 @@ func test_threads_skip_the_boss_and_stay_on_screen() -> void:
 	var tap := rb.hero.kit.tap as CritterSkill
 	ctx.skill = tap
 	assert_int(CritterForms.spread(tap, ctx, boss)).is_equal(1)
-	assert_float(CritterPile.held(player, boss)).is_equal_approx(tap.flutter_hold_crowd, 0.001)  # 떼 속의 대장은 매화 몫이 조금 크다
 	for i in 60:
 		await get_tree().physics_frame
 	assert_int(int(boss.get_meta(&"n"))).is_equal(0)
