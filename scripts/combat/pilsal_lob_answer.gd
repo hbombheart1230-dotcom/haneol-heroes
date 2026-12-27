@@ -112,11 +112,15 @@ static func drift(a: Vector2, b: Vector2, left: float, d: PilsalAnswerData) -> V
 	return a.lerp(b, smoothstep(0.0, 1.0, (d.slip_stop + d.slip_time - left) / maxf(d.slip_time, 0.01)))
 
 
-## 순수: 밀려 갈 자리들 — 화면 가로로만 (대장 앞 거리는 그대로), 영웅에게서 spot과 같은 거리(lob_px × 0.8) 밖만. 멀리 밀리는 것부터.
+## 밀리는 쪽: 옆이 먼저, 화면 끝이나 영웅에게 막히면 비스듬히 아래로 (대장 쪽인 위로는 안 밀린다).
+const SLIPS: Array[Vector2] = [Vector2(1, 0), Vector2(-1, 0), Vector2(0.8, 0.6), Vector2(-0.8, 0.6), Vector2(0.4, 0.9), Vector2(-0.4, 0.9), Vector2(0.7, 0), Vector2(-0.7, 0)]
+
+
+## 순수: 밀려 갈 자리들 — 영웅에게서 spot과 같은 거리(lob_px × 0.8) 밖만.
 static func slips(a: Vector2, hero: Vector2, r: Rect2, d: PilsalAnswerData) -> Array[Vector2]:
 	var out: Array[Vector2] = []
-	for k: float in [1.0, -1.0, 0.7, -0.7]:
-		var q := PilsalAnswerSpots.clamp_into(a + Vector2(d.slip_px * k, 0), r)
+	for k in SLIPS:
+		var q := PilsalAnswerSpots.clamp_into(a + k * d.slip_px, r)
 		if a.distance_to(q) >= d.slip_px * 0.6 and q.distance_to(hero) >= d.lob_px * 0.8:
 			out.append(q)
 	return out

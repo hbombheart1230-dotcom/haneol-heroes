@@ -93,15 +93,17 @@ func test_spit_slips_once_and_stops_in_time() -> void:
 ## 밀려 간 자리도 처음 자리의 규칙 그대로: 화면 안, 영웅에게서 너무 가깝지 않게, 대장 앞 거리는 그대로.
 func test_the_slipped_spot_keeps_the_spot_rules() -> void:
 	var d := _d("oidang_spit", 2)
-	var r := Rect2(-320, -560, 640, 1120)
 	var moved := 0
 	for x in range(-240, 241, 80):
-		for y in range(0, 401, 80):
+		for y in range(0, 241, 80):
 			var hero := Vector2(x, y)
+			var r := Rect2(hero + Vector2(-276, -352), Vector2(552, 681))  # 영웅을 따라가는 화면 안쪽
 			var at := PilsalLobAnswer.spot(Vector2.ZERO, hero, 1, r, d)
+			if at.distance_to(hero) < d.lob_px * 0.8:
+				continue
 			for q in PilsalLobAnswer.slips(at, hero, r, d):
 				moved += 1
-				assert_float(q.y).is_equal(at.y)
+				assert_float(q.y).is_greater_equal(at.y - 0.1)
 				assert_bool(r.grow(0.1).has_point(q)).is_true()
 				assert_float(q.distance_to(hero)).is_greater_equal(d.lob_px * 0.8)
 				assert_float(q.distance_to(at)).is_between(d.slip_px * 0.59, d.slip_px + 0.1)

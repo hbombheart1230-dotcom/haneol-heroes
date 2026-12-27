@@ -6,7 +6,7 @@ extends Node2D
 const PAPER := Color(0.97, 0.94, 0.84)
 const SWEEP := 0.75  ## 영웅 양쪽으로 훑는 각 (라디안)
 const PAST := 190.0  ## 영웅 너머까지
-const HAIRS: Array[Vector3] = [Vector3(-0.3, 0.42, 0.0), Vector3(0.05, 0.5, 0.05), Vector3(0.36, 0.3, 0.12)]  ## 가로 자리 · 굵기 몫 · 늦게 시작
+const HAIRS: Array[Vector3] = [Vector3(-0.42, 0.16, 0.04), Vector3(0.02, 0.3, 0.0), Vector3(0.4, 0.12, 0.14)]  ## 가로 자리 · 굵기 몫 · 늦게 시작
 
 var boss: Enemy
 var rule: PilsalAnswerData
@@ -67,7 +67,7 @@ func _draw() -> void:
 		var col := PackedColorArray()
 		for i in 10:
 			var u := lerpf(h.z, 1.0, i / 9.0)
-			var thick := lerpf(10.0, 96.0, u)
+			var thick := lerpf(10.0, 72.0, u)
 			at_p.append(eye + dir * far * u + side * h.x * thick)
 			wide.append(thick * h.y)
 			col.append(Color(PAPER, a * 0.75 * (1.0 - u * u)))
