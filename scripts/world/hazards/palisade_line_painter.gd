@@ -5,7 +5,6 @@ extends SetPiecePainter
 var d: PalisadeLineData
 var _wood: SetPieceCrowd
 var _size := Vector2.ZERO
-var _o := Vector2.ZERO
 ## 말뚝 [자리(px, 화면 왼쪽 위 기준), 솟는 때, 번호, 솟는 시간, 기울기, 스러지는 때], 위 → 아래.
 var stakes: Array = []
 
@@ -17,6 +16,7 @@ func _init(owner_show: Node2D) -> void:
 
 
 func begin() -> void:
+	super()
 	_size = view().size
 	stakes.clear()
 	var rng := RandomNumberGenerator.new()
@@ -43,7 +43,6 @@ func out_of_ground(k: Array, u: float) -> float:
 
 func paint(part: int) -> void:
 	var v := view()
-	_o = v.position
 	_size = v.size
 	var bodies := leads()
 	if part != AllyShow.Part.FIRE:
@@ -56,8 +55,11 @@ func paint(part: int) -> void:
 func _stand(bodies: PackedVector2Array, low: bool) -> void:
 	var u: float = show.u
 	_wood.open()
-	for k: Array in stakes:
-		var at: Vector2 = _o + k[0]
+	for n in stakes.size():
+		var k: Array = stakes[n]
+		if u < k[1]:
+			continue
+		var at: Vector2 = pin(n) + k[0]
 		if near_lead(at, bodies, d.hero_clear, d.stake.size.y) != low:
 			continue
 		var h := out_of_ground(k, u)
@@ -74,11 +76,12 @@ func _stand(bodies: PackedVector2Array, low: bool) -> void:
 ## 박히는 자리마다 흙먼지 한 덩이 (말뚝 둘에 하나).
 func _dust() -> void:
 	var a: AllyShowData = show.data
-	for k: Array in stakes:
+	for n in stakes.size():
+		var k: Array = stakes[n]
 		var i: int = k[2]
 		var age: float = show.u - k[1] - k[3] * 0.5
 		if i % 2 == 1 or age < 0.0 or age > d.dust_life:
 			continue
 		var t := age / d.dust_life
 		var s := d.dust * _size.x * _wood.scale[i] * (0.5 + 0.7 * t)
-		show._stamp(a.puff_region, _o + k[0] + Vector2(0, -6.0 - 14.0 * t), i * 2.4, Vector2(s, s * 0.6), Color(d.dust_color, d.dust_color.a * (1.0 - t)), false)
+		show._stamp(a.puff_region, pin(n) + k[0] + Vector2(0, -6.0 - 14.0 * t), i * 2.4, Vector2(s, s * 0.6), Color(d.dust_color, d.dust_color.a * (1.0 - t)), false)
