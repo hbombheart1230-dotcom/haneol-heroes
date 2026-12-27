@@ -29,6 +29,9 @@ const PETALS := 130
 const BALL := 45.0         ## 머리 위 덩이의 반지름
 const COLUMN := 34.0       ## 깔때기 아래 폭의 절반 (위는 MOUTH배)
 const MOUTH := 2.8
+const GATHER := 0.15       ## 모여드는 꽃잎의 처음과 끝 사이: 쏟아지기 시작할 때까지 줄이 이어진다 (한꺼번에 떠나면 그 뒤 싸우는 자리가 빈다)
+const RISE := 0.22         ## 꽃잎 하나가 모여드는 초
+const VIEW_TOP := 150.0    ## 덩이가 화면 위 끝에서 이만큼은 아래 (위쪽에 선 대장에서도 모이는 것이 보인다)
 const DROP := 0.12         ## 꽃잎 하나가 쏟아지는 초
 const SPLASH := 270.0      ## 바닥에서 튀는 끝
 
@@ -234,9 +237,13 @@ func _bloom(b: SaBrushBatch, h: Dictionary, age: float) -> void:
 
 
 
-## 머리 위 덩이의 가운데 (적 몸 크기대로).
+## 머리 위 덩이의 가운데 (적 몸 크기대로, 화면 위로 넘지 않게).
 func ball_at() -> Vector2:
-	return Vector2(0.0, -3.4 * (spot.half - PlumForms.ROOM) - 60.0)
+	var y := -3.4 * (spot.half - PlumForms.ROOM) - 60.0
+	var view := CameraView.rect(get_viewport())
+	if view.has_area():
+		y = clampf(view.position.y + VIEW_TOP - global_position.y, y, maxf(y, -1.6 * spot.half))
+	return Vector2(0.0, y)
 
 
 ## 꽃비의 꽃잎들: 빨려 올라 돌고 → 기둥으로 쏟아지고 → 바닥을 따라 튄다. 적 아래 층(_under)과 위 층(_over)의 몫을 한 번에 셈한다.
@@ -256,7 +263,7 @@ func _pour() -> void:
 		var over := false
 		var long := 1.0
 		if _t < leave:  # 저마다 휘어 올라가 덩이로 돈다
-			var k := clampf((_t - 0.08 * float(d["late"])) / 0.27, 0.0, 1.0)
+			var k := clampf((_t - GATHER * float(d["late"])) / RISE, 0.0, 1.0)
 			var swirl := (d["ball"] as Vector2).rotated(_t * 13.0) * Vector2(BALL, BALL * 0.8)
 			at = SaBrushBatch.along(SaBrushBatch.arc(d["from"], top + swirl, 0.3, 8), k * k)
 			turn += _t * 9.0
@@ -267,13 +274,13 @@ func _pour() -> void:
 			turn += k * 2.0
 			if float(d["late"]) < 0.3:  # 앞선 꽃잎은 떨어지는 쪽으로 살짝 흐른다
 				long = 1.7
-				turn = PI * 0.5
+				turn = PI * 0.5 - NOSE
 				a = 0.7
 			over = at.y < top.y * 0.75 or _t >= hit - 0.1  # 몸 앞을 지나는 것은 닿기 전 0.1초뿐
 		else:
 			var k := clampf((_t - leave - DROP) / 0.36, 0.0, 1.0)
 			at = feet + (d["far"] as Vector2) * Vector2(SPLASH, SPLASH * 0.55) * (1.0 - pow(1.0 - k, 4.0)) - Vector2(0.0, 20.0 * sin(k * PI))
-			turn += k * 5.0
+			turn = (d["far"] as Vector2).angle() - NOSE + sin(turn) * 0.8 * k  # 넓은 잎이 앞서 퍼지고, 가며 흐트러진다
 			size *= 1.15
 			a = 1.0 - _dry()
 		(_over if over else _under).piece(at, Vector2(long, 0.85) * size, turn, Color(PINK if i % 3 != 0 else PALE, a))
