@@ -14,7 +14,7 @@ const WIDTHS: Array[float] = [1.0, 0.74, 1.12, 0.84, 1.06, 0.7, 0.92]  ## 흩뿌
 const BENDS: Array[float] = [0.15, -0.07, 0.05, -0.17, 0.1, -0.05, 0.13]  ## 획마다 휘는 몫: 손목으로 턴 자국은 똑같이 곧지 않다
 ## 짙은 붓털 셋: 가운데에서 옆으로 (굵기의 몫), 굵기, 끝나는 자리. 끝이 저마다 달라 창끝처럼 모이지 않고 갈라진 붓끝이 된다
 const HAIRS := [[-0.2, 0.34, 0.84], [0.04, 0.4, 1.0], [0.24, 0.24, 0.92]]
-const GATHER := 72.0  ## 모여드는 줄기의 굵기
+const GATHER := 60.0  ## 모여드는 줄기의 굵기
 const PETAL := 86.0   ## 솟구치는 획의 굵기
 const LONG: Array[float] = [1.0, 0.8, 1.05, 0.9, 1.0, 0.86, 0.94]  ## 솟구치는 획마다의 길이 몫
 const PASS := 0.25  ## 획 하나가 안쪽부터 바깥으로 마르는 초 (앞의 획은 다음 획이 이어받은 뒤)
@@ -24,7 +24,7 @@ const HOLD := 0.04   ## 흩뿌린 획이 닿은 뒤 마르기 전까지: 멈춰 
 const BLOOM := 0.32  ## 솟구친 꽃이 서 있는 초
 const DRY := 0.35    ## 바닥 얼룩이 옅어지는 초
 const LAG := [0.45, 0.62, 0.6, 0.8, 1.25]  ## 마르는 차례 (작을수록 먼저): 몸, 보라 속, 붓털 셋 — 넓은 몸이 먼저 걷히고 가는 붓털이 끝으로 갈수록 남아 안쪽 끝이 뭉툭하지 않다
-const ROOT := [0.55, 0.42, 0.18, 0.3, 0.12]  ## 이어 뻗는 획이 앞 획에서 스며 나오는 몫 (같은 차례): 시작도 저마다 달라 네모지게 끊기지 않는다
+const ROOT := [0.55, 0.42, 0.18, 0.3, 0.12]  ## 이어 뻗는 획·모여드는 줄기의 떠난 쪽이 스며 나오는 몫 (같은 차례): 시작도 저마다 달라 네모지게 끊기지 않는다
 const HEART := Color(0.4, 0.22, 0.56)  ## 획 속의 보라 (가운데 절반). 먹빛은 가장자리와 끝에만
 
 var ways: Array[PackedVector2Array] = []
@@ -163,7 +163,7 @@ func _draw_flow() -> void:
 	if _t < _end:  # 뻗어 와서 그대로 보이다가, 꼬리부터 한꺼번에 빨려 들어 발밑에 짙게 뭉친다
 		var k := clampf(_t / (_end - SUCK), 0.0, 1.0)
 		for i in ways.size():
-			_stroke(b, ways[i], GATHER * WIDTHS[i % WIDTHS.size()], i, _suck() * 0.8, k * (2.0 - k))
+			_stroke(b, ways[i], GATHER * WIDTHS[i % WIDTHS.size()], i, _suck() * 0.8, k * (2.0 - k), true)  # 바깥 끝은 붓털마다 다른 데서 스며 나온다 (네모 끝이 아니게)
 	var up := clampf((_t - _end) / 0.09, 0.0, 1.0)
 	if up > 0.0:
 		var off := clampf((_t - _end - _hold) / PASS, 0.0, 1.0)
@@ -175,7 +175,7 @@ func _draw_flow() -> void:
 	b.flush(_flow, SaBrushBatch.LINE)
 
 
-## 붓 획 하나: 먹빛 몸과 저마다 다른 데서 끝나는 붓털 셋, 속은 보라, 그 위에 마른 결 하나. off = 안쪽부터 마른 몫, next = 앞 획에서 이어 나온 획.
+## 붓 획 하나: 먹빛 몸과 저마다 다른 데서 끝나는 붓털 셋, 속은 보라, 그 위에 마른 결 하나. off = 안쪽부터 마른 몫, next = 떠난 쪽이 스며 나오는 획.
 func _stroke(b: SaBrushBatch, way: PackedVector2Array, wide: float, i: int, off: float, to: float, next: bool = false) -> void:
 	var turn := 1.0 if i % 2 == 0 else -1.0
 	b.gone = pow(off, LAG[0])
