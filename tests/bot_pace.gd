@@ -12,9 +12,12 @@ const MU := 0.29
 const SD := 0.08
 const LOAD := -0.5  ## 실력이 좋을수록 빠르다: 다른 손 축(BotPersona.AXES)과 같은 부하 [짐작]
 const CYCLE := 0.176
+const RELAND := 0.3  ## 0.075 / 0.25 [셈, 잰 값 아님]
 
 static var FLICK: bool = BotVersion.ask("HH_BOT_FLICKGAP") == "1"
 static var WALK_TAP: bool = BotVersion.ask("HH_BOT_WALKTAP") == "1"
+## HH_BOT_TAPFLICK=1 (v25에만): 멈춤 0.25초 = 뜸 0.075 + 닿음 0.10 + 뜸 0.075인데 봇의 톡은 손을 뗀 때 센다. 튕기려면 마지막 뜸만 남았다.
+static var TAP_FLICK: bool = BotVersion.ask("HH_BOT_TAPFLICK") == "1"
 static var _gap := -1.0
 static var _pause := -1.0
 
@@ -35,6 +38,11 @@ static func cycle() -> float:
 	if _pause < 0.0:
 		_pause = BotPeople.pause_of(BotPeople.me())
 	return _pause
+
+
+## 봇 25 (12-27, player_panel.md 37절): 걷다 친 톡 뒤, 멈춤의 앞 RELAND만 지나면 튕길 수 있나 (end = 그 톡의 멈춤이 끝나는 때).
+static func flick_free(end: float, now: float) -> bool:
+	return TAP_FLICK and now >= end - cycle() * (1.0 - RELAND)
 
 
 ## 순수: i번째 사람의 튕김 사이. 끝 사람(20~23)과 가운데 사람은 고유 잡음 0 (BotPersona와 같게), 이름 붙은 손은 평균.

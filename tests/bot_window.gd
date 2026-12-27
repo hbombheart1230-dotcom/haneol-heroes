@@ -25,9 +25,9 @@ static func block(p: Player, now: float) -> String:
 		return "몸"
 	if BotLift.charging():
 		return "모으기"
-	if BotLift.tap_pause(now):
+	if BotLift.tap_pause(now) and not BotPace.flick_free(BotLift._tap_end, now):
 		return "톡"
-	return "손" if BotLift.away(now) or BotLift._just_flicked() else ""
+	return "손" if (BotLift.away(now) and not BotLift.tap_pause(now)) or BotLift._just_flicked() else ""
 
 
 ## 틱마다, 눈(BotEyes.update) 바로 뒤.

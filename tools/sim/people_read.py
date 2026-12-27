@@ -121,6 +121,16 @@ def stage(arm, games, errs):
                 lo, hi = wilson(w, len(v))
             print("| %s | %s | %d/%d | %.0f%% (%.0f~%.0f) | %s | %.2f (%.2f~%.2f) | %.1f (%.1f~%.1f) | %.0f (%.0f~%.0f) |" % (s, NAMES[g] if g is not None else "**모두**", w, len(v), 100 * w / len(v), lo, hi,
                 "모름" if hi - lo > WIDE else "", *per("score"), *per("hpm"), *per("dpm")))
+    print("\n가장 많이 맞은 공격 셋 (번, 피해, 맞은 사람 수)")
+    for s in sts:
+        n, dm, who = Counter(), Counter(), defaultdict(set)
+        for k, x in G.items():
+            for r in x["hits"] if k[0] == s else []:
+                name = r[2] if r[2] != "-" else "예고 정보 없음 (%s)" % r[3]
+                n[name] += 1
+                dm[name] += r[11]
+                who[name].add(x["who"])
+        print("  %s (모두 %d번, 피해 %d):" % (s, sum(n.values()), sum(dm.values())), " · ".join("%s %d번 %d, %d명" % (a, c, dm[a], len(who[a])) for a, c in n.most_common(5)))
     print("\n같은 사람의 다른 전장과 판 점수 차이")
     for s in sts:
         own = {x["who"]: x["score"] for k, x in G.items() if k[0] == s}

@@ -51,3 +51,4 @@ func test_a_tell_counts_only_when_the_hero_stood_in_it() -> void:
 
 func test_the_pair_arm_is_bot_25_with_one_change() -> void:
 	assert_that(PairRun.ARMS["quick"]).is_equal({"ver": "v25", "HH_BOT_REACTX": "0.5"})
+	assert_that(PairRun.ARMS["tied"]).is_equal({"ver": "v25", "HH_BOT_TAPFLICK": "0"})

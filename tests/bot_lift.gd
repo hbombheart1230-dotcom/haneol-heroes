@@ -101,14 +101,15 @@ static func wait(flick := true) -> bool:
 	if not ON or _bot == null:
 		return false
 	var now := EnemyAttack.now_sec()
-	if flick and tap_pause(now):
+	var free := flick and tap_pause(now) and BotPace.flick_free(_tap_end, now)  # 톡은 손을 뗀 때 셌다: 다시 대기만 하면 튕긴다 (걷기는 멈춤 그대로)
+	if flick and tap_pause(now) and not free:
 		BotLiftCount.blocked(now)
 	if _bot.caster.is_gesture_charging():
 		_bot.charge.release(_bot)
 		_until = now + GAP
 		c["lift"] += 1
 		return true
-	return away(now)
+	return away(now) and not free
 
 
 ## 손가락이 톡(반격·두드림)을 칠 수 있나. 모으던 중이면 먼저 떼고 (모은 만큼 나간다) GAP 뒤에. 막 누른 손가락이면 그 손을 떼는 것이 곧 톡이다.

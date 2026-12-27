@@ -82,6 +82,25 @@ func test_tap_while_walking_stops_the_walk() -> void:
 			assert_bool(BotLift.away(EnemyAttack.now_sec())).is_false()
 
 
+## 톡 뒤 멈춤의 앞 30%가 지나면 튕길 수 있다. 걷기는 끝까지 못 한다.
+func test_flick_only_waits_for_the_finger_to_land_again() -> void:
+	var keep := BotPace.TAP_FLICK
+	BotPace.WALK_TAP = true
+	for on: bool in [false, true]:
+		BotPace.TAP_FLICK = on
+		BotLift.reset()
+		BotLift.begin(_sim)
+		_sim.player.set_move_input(Vector2.RIGHT)
+		BotLift.tapped(_sim.caster)
+		assert_bool(BotLift.wait()).is_true()
+		_sim._t += BotPace.CYCLE * 0.5
+		assert_bool(BotLift.wait()).is_equal(not on)
+		assert_bool(BotLift.away(EnemyAttack.now_sec())).is_true()
+		assert_bool(BotLift.wait(false)).is_true()
+		_sim._t += BotPace.CYCLE
+	BotPace.TAP_FLICK = keep
+
+
 func test_bot_24_is_bot_23_and_two_more() -> void:
 	assert_str(BotHands.base_of("v24persona7")).is_equal("persona7")
 	for k: String in ["HH_BOT_FLICKGAP", "HH_BOT_WALKTAP"]:
