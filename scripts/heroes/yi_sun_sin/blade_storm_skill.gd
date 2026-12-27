@@ -138,6 +138,7 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 		TickDelay.after(ctx.player, maxf(total - look.crescent.pre_lead, 0.0), func() -> void:
 			if not run.finished and is_instance_valid(ctx.player) and not ctx.player.is_dead():
 				run.hits += _pre_cut(ctx, center, dir, last, pre))
+	_row_hits_plan(ctx, center, dir, n, total, small)
 	run.hits = _cut(ctx, center, dir, 0, n, gap, small)
 	run.announce_hits = run.hits  # 누르는 순간 알림 (예전 instant와 같이), 끝날 때 다시 알리지 않는다
 	for i in range(1, n):
@@ -306,6 +307,29 @@ func _final(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, c: float
 	_finish_wave(ctx, center, dir, 0)
 	if path_time > 0.0:  # 물길: 끝 해일이 간 길 (시작·끝·폭만 넘긴다)
 		YiWaterPath.leave(ctx, center, center + dir * (radius + finish_reach()), radius * 0.5, path_time, path_tex)
+
+
+## 줄 하나가 그어질 때, 아직 또렷한 줄(마지막 셋) 위에 선 적도 함께 한 번 맞는다 (뒤에서 앞으로 물결이 이어 밀려가는 그림과 맞게, 12-27 메인).
+func _row_hits_plan(ctx: SkillContext, center: Vector2, dir: Vector2, n: int, total: float, small: int) -> void:
+	if look == null or look.crescent == null or is_line() or n < 3:
+		return
+	var l := look.crescent
+	var r := YiCrescentFx.rows(self, n)
+	for j in r:
+		var jj := j
+		TickDelay.after(ctx.player, YiCrescentFx.row_time(l, jj, r, total), func() -> void:
+			if not is_instance_valid(ctx.player) or ctx.player.is_dead():
+				return
+			var near := YiCrescentFx.row_dist(self, l, maxi(jj - l.keep_rows + 1, 0), r) - l.row_margin
+			var far := YiCrescentFx.row_dist(self, l, jj, r) + l.row_margin
+			for en in StrongestFoe.in_sight(ctx.enemies_in_radius(center, radius)):
+				if not in_cone(center, dir, en.global_position):
+					continue
+				var d := (en.global_position - center).length()
+				if d < near or d > far:
+					continue
+				if ctx.hit(en, _vs(en, small), false, HitReaction.Power.LIGHT):
+					_row_seen[en.get_instance_id()] = int(_row_seen.get(en.get_instance_id(), 0)) + 1)
 
 
 ## 줄이 늦게 닿아 못 맞은 잔 칼 수만큼, 끝의 큰 파도가 지나가는 동안 이어 맞는다 (타 수·총 피해를 전과 같게, 12-27).
