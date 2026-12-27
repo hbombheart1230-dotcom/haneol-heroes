@@ -267,3 +267,36 @@ func test_hero_only_materials_and_waves() -> void:
 	assert_int(last).is_greater(0)  # 재질이 한 틀에 몰리지 않는다
 	assert_int(layer.frames).is_greater_equal(last + layer._full + 2)  # 마지막 물결도 끝까지 그리고 비운다
 	layer.free()
+
+
+## 글 목록 저장 (32 시작 멈칫): 저장한 목록 = 새로 센 목록 (네 영웅), 두 번째는 읽어 오고, 깨진 파일·다른 열쇠에서는 다시 센다.
+func test_text_warm_cache_round_trip() -> void:
+	TextWarmCache.path = "user://tw_cache_test.dat"
+	DirAccess.remove_absolute(TextWarmCache.path)
+	for pair: Array in [["yi_sun_sin", "hansan_1592"], ["sejong", "tsushima_1419"], ["gwanggaeto", "manchuria_395"], ["shin_saimdang", "chochungdo"]]:
+		var h := _hero(pair[0])
+		var st := _stage(pair[1])
+		var fresh := TextWarm.texts(h, st, 720.0)
+		var before := TextWarmCache.hits
+		var first := TextWarmCache.texts(h, st, 720.0)  # 처음: 세고 적는다
+		assert_int(TextWarmCache.hits).is_equal(before)
+		var second := TextWarmCache.texts(h, st, 720.0)  # 두 번째: 읽는다
+		assert_int(TextWarmCache.hits).is_equal(before + 1)
+		assert_int(second.size()).is_equal(fresh.size())
+		for i in fresh.size():
+			assert_array(second[i]).is_equal(fresh[i])
+		assert_int(first.size()).is_equal(fresh.size())
+	var h0 := _hero("yi_sun_sin")
+	var s0 := _stage("hansan_1592")
+	var n := TextWarm.texts(h0, s0, 720.0).size()
+	var wide := TextWarmCache.hits  # 다른 폭 = 다른 열쇠
+	TextWarmCache.texts(h0, s0, 360.0)
+	assert_int(TextWarmCache.hits).is_equal(wide)
+	var f := FileAccess.open(TextWarmCache.path, FileAccess.WRITE)  # 깨진 파일
+	f.store_string("not a variant")
+	f.close()
+	var after := TextWarmCache.hits
+	assert_int(TextWarmCache.texts(h0, s0, 720.0).size()).is_equal(n)
+	assert_int(TextWarmCache.hits).is_equal(after)  # 읽기 실패 → 센다
+	DirAccess.remove_absolute(TextWarmCache.path)
+	TextWarmCache.path = TextWarmCache.FILE

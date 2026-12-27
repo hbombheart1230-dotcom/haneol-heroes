@@ -63,7 +63,7 @@ static func run(parent: Node, hero: HeroData, stage: StageTheme, extra: Array = 
 ## 싸우는 중 처음 나오는 글자 (경지 오름·타 수·물결 제목·피해 숫자): FxWarmupLayer가 같은 글꼴·크기·테두리로 미리 그린다.
 ## 글꼴은 크기·테두리마다 글자판(텍스처)을 만들고 새 글자마다 다시 올린다 — 싸우는 중이면 폰(S20)이 그 틀에 멈칫했다 (끊김 12-05).
 static func warm_texts(hero: HeroData = null, stage: StageTheme = null, view_w: float = 0.0) -> Array:
-	return TextWarm.texts(hero, stage, view_w)
+	return TextWarmCache.texts(hero, stage, view_w)  # 처음 한 번만 센다 (user:// 파일)
 
 
 ## 따라 내려갈 시작점: 영웅, 무대 적(물결·표·정예·보스), 늦게 불러오는 효과 설정들.
