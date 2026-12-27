@@ -11,10 +11,7 @@ var plan: DreamDragonPlan
 var _posed_at := INF
 var _under := PackedByteArray()  # 마디마다 1 = 아래 층
 var _head_under := false
-var _pts := PackedVector2Array()
-var _uvs := PackedVector2Array()
-var _cols := PackedColorArray()
-var _idx := PackedInt32Array()
+var _ink := InkStrips.new()
 
 
 func _init(owner_show: Node2D) -> void:
@@ -65,7 +62,7 @@ func _place(u: float) -> void:
 
 ## 등뼈를 따라 휜 몸. layer: -1 = 통째(그림자), 0 = 위 층 마디, 1 = 아래 층 마디.
 func _body(a: float, col: Color, shift: Vector2, layer: int) -> void:
-	_open()
+	_ink.open()
 	var n := plan.spine.size()
 	var o := view().position + shift
 	for k in n:
@@ -73,8 +70,8 @@ func _body(a: float, col: Color, shift: Vector2, layer: int) -> void:
 		var dir := plan.spine[maxi(k - 1, 0)] - plan.spine[mini(k + 1, n - 1)]
 		var side := dir.normalized().orthogonal() * plan.half(t)
 		var c := Color(col, col.a * a)
-		_edge(plan.spine[k] + o + side, plan.spine[k] + o - side, lerpf(d.body_uv.y, d.body_uv.x, t), c, k > 0 and (layer < 0 or _under[k - 1] == layer))
-	_flush(d.body_tex)
+		_ink.edge(plan.spine[k] + o + side, plan.spine[k] + o - side, lerpf(d.body_uv.y, d.body_uv.x, t), c, k > 0 and (layer < 0 or _under[k - 1] == layer))
+	show.stamps += _ink.flush(show._cv, d.body_tex)
 
 
 ## 머리: 갈기 → 머리 → 수염. 왼쪽을 볼 때는 위아래를 뒤집되 도는 동안 부드럽게 넘어간다.
@@ -85,21 +82,21 @@ func _head(u: float, a: float) -> void:
 	var ang := plan.face.angle() + 0.13 * sin(u * 8.3)
 	var xf := Transform2D(ang, at) * Transform2D(Vector2(1, 0), Vector2(0, roll), Vector2.ZERO)
 	var k := d.head_width / 400.0
-	_open()
+	_ink.open()
 	for j in d.mane:  # 가닥마다 길이·때·흔들림이 다르다
 		_hair(xf, Vector2(-60.0 - 6.0 * j, -70.0 + 154.0 * j / maxf(d.mane - 1, 1)) * k, 170.0 + 30.0 * (j * 3 % 5), 13.0, 0.35, u, j * 1.9, 7.0 + j * 0.8, 22.0, a)
-	_flush(d.hair_tex)
+	show.stamps += _ink.flush(show._cv, d.hair_tex)
 	var w := d.head_width
 	var h := w * d.head_tex.get_height() / d.head_tex.get_width()
-	_open()
+	_ink.open()
 	var head := xf.translated(plan.face * 40.0 * k)
-	_edge(head * Vector2(-0.62 * w, -0.52 * h), head * Vector2(-0.62 * w, 0.48 * h), 0.0, Color(1, 1, 1, a), false)
-	_edge(head * Vector2(0.38 * w, -0.52 * h), head * Vector2(0.38 * w, 0.48 * h), 1.0, Color(1, 1, 1, a), true)
-	_flush(d.head_tex)
-	_open()
+	_ink.edge(head * Vector2(-0.62 * w, -0.52 * h), head * Vector2(-0.62 * w, 0.48 * h), 0.0, Color(1, 1, 1, a), false)
+	_ink.edge(head * Vector2(0.38 * w, -0.52 * h), head * Vector2(0.38 * w, 0.48 * h), 1.0, Color(1, 1, 1, a), true)
+	show.stamps += _ink.flush(show._cv, d.head_tex)
+	_ink.open()
 	for j in 2:
 		_hair(xf, Vector2(118.0, -26.0 + 60.0 * j) * k, 250.0 - 35.0 * j, 4.5, 2.6, u, j * 2.4, 6.2 + j * 1.7, 46.0, a)
-	_flush(d.hair_tex)
+	show.stamps += _ink.flush(show._cv, d.hair_tex)
 
 
 ## 갈기·수염 한 가닥: 뿌리는 머리에, 나머지는 머리가 지나온 길을 따라 늦게 흐른다.
@@ -114,13 +111,13 @@ func _hair(xf: Transform2D, root: Vector2, long: float, thick: float, flare: flo
 		var p := from + back * 0.95 + side * (sin(u * hz - q * 5.0 + phase) * amp * q + root.y * xf.y.length() * signf(plan.face.x + 0.001) * flare * q)
 		var dir := (last - p).normalized() if k > 0 else plan.face
 		var w := thick * (lerpf(0.7, 1.0, q / 0.3) if q < 0.3 else lerpf(1.0, 0.12, (q - 0.3) / 0.7))
-		_edge(p + dir.orthogonal() * w, p - dir.orthogonal() * w, lerpf(0.95, 0.05, q), Color(d.hair_color, d.hair_color.a * a), k > 0)
+		_ink.edge(p + dir.orthogonal() * w, p - dir.orthogonal() * w, lerpf(0.95, 0.05, q), Color(d.hair_color, d.hair_color.a * a), k > 0)
 		last = p
 
 
 ## 오죽 무더기: 뿌리는 땅에 박히고 위로 갈수록 휜다. 예고 처음에 붓이 올라가듯 자라고, 끝나면 걷힌다.
 func _bamboo(u: float, under: bool) -> void:
-	_open()
+	_ink.open()
 	var v := view()
 	var bodies := leads()
 	for i in d.bamboo_at.size():
@@ -139,30 +136,6 @@ func _bamboo(u: float, under: bool) -> void:
 			var t := float(k) / STALK_STEPS
 			var ang := bend * pow(t, 0.6)
 			var across := Vector2.from_angle(ang) * wide
-			_edge(p - across, p + across, 1.0 - t, Color(1, 1, 1, 1.0 - gone), k > 0, true)
+			_ink.edge(p - across, p + across, 1.0 - t, Color(1, 1, 1, 1.0 - gone), k > 0, true)
 			p += Vector2(sin(ang), -cos(ang)) * tall / STALK_STEPS
-	_flush(d.bamboo_tex)
-
-
-func _open() -> void:
-	_pts.clear()
-	_uvs.clear()
-	_cols.clear()
-	_idx.clear()
-
-
-## 띠의 가로 한 줄 (p, q). joined면 앞 줄과 잇는다. at = 그림의 가로 몫 (upright면 세로 몫).
-func _edge(p: Vector2, q: Vector2, at: float, col: Color, joined: bool, upright: bool = false) -> void:
-	var o := _pts.size()
-	_pts.append_array([p, q])
-	_uvs.append_array([Vector2(0, at), Vector2(1, at)] if upright else [Vector2(at, 0), Vector2(at, 1)])
-	_cols.append_array([col, col])
-	if joined:
-		_idx.append_array([o - 2, o - 1, o + 1, o - 2, o + 1, o])
-
-
-func _flush(tex: Texture2D) -> void:
-	if _idx.is_empty() or tex == null:
-		return
-	RenderingServer.canvas_item_add_triangle_array(show._cv.get_canvas_item(), _idx, _pts, _cols, _uvs, PackedInt32Array(), PackedFloat32Array(), tex.get_rid())
-	show.stamps += 1
+	show.stamps += _ink.flush(show._cv, d.bamboo_tex)
