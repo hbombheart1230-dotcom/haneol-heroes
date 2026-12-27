@@ -118,6 +118,8 @@ func _process(delta: float) -> void:
 	var over := a == null or e.health.is_dead() or (_hit < 0.0 and _t > 0.05 and not (mine and a.state == EnemyAttack.State.WINDUP)) \
 		or (since > look.spring_time and (not mine or a.state != EnemyAttack.State.RECOVER or since > 3.0))
 	if over:
+		if _warned and _hit < 0.0 and e:  # 예고가 끊겼다: 오지 않을 공격의 글을 걷는다
+			BigBeatCueView.fold(e, look.word, 0.15)
 		queue_free()
 		return
 	global_position = e.global_position

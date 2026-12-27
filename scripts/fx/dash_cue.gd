@@ -27,6 +27,8 @@ var boss: WeakRef
 var hero: WeakRef
 var legs: LassoLegs
 var look: BossDebuffData
+var walk := false  # 걸어서 푸는 것 (눈보라)
+var fly := false  # 날아가는 몸 (오이당): 걸린 것이 풀려 사라져도 마저 옅어지는 동안 꼴이 바뀌지 않게 적어 둔다
 var hint: HintRule
 var _held := 0.0  # 걸린 뒤 흐른 초
 var _t := 0.0
@@ -40,7 +42,7 @@ var _spot := Vector2.ZERO  # 풀어낸 자리 (월드)
 ## 걸린 순간 (BossDebuff.land). 화살촉이 없는 디버프거나 이 난이도엔 안 나오면 null.
 static func attach(e: Enemy, p: Player, r: Object, b: BossDebuffData = null) -> DashCue:
 	var rule := BossDebuff.hint(e)
-	if GameTime.clock.is_valid() or e.get_parent() == null or (count(r) <= 0 and not walks(r)) or rule.arrow(INF) <= 0.0:
+	if GameTime.clock.is_valid() or e.get_parent() == null or (count(r) <= 0 and not r is Whiteout) or rule.arrow(INF) <= 0.0:
 		return null
 	var c := DashCue.new()
 	c.hint = rule
@@ -51,6 +53,8 @@ static func attach(e: Enemy, p: Player, r: Object, b: BossDebuffData = null) -> 
 	c.legs = LassoLegs.new(e)
 	c.z_as_relative = false
 	c.z_index = (r as Node2D).z_index + 1 if r is Whiteout else 8  # 대장 몸·사슬·연기 위, 예고·맞음 섬광(20) 아래
+	c.walk = walks(r)
+	c.fly = r is BossFling and not r is BossGrab
 	c._n = count(r)
 	c._way = c._want(e, p, r)
 	e.get_parent().add_child(c)
@@ -168,15 +172,12 @@ func _draw() -> void:
 		return
 	if p == null or _n <= 0:
 		return
-	var walk := walks(run.get_ref() as Object)
 	var k := fmod(_t * (WALK_HZ if walk else HZ), 1.0)
 	var a := hint.arrow(_held) * minf(_t / 0.1, 1.0) * lerpf(1.0, 0.75, k) * (1.0 - clampf((_t - _gone) / FADE, 0.0, 1.0) if _gone >= 0.0 else 1.0)
 	var go := k if walk else shot(k)
-	var r := run.get_ref() as Object
-	var out := WALK_OUT if walk else HintRule.DATA.fling_out if r is BossFling and not r is BossGrab else HintRule.DATA.dash_out
+	var out := WALK_OUT if walk else HintRule.DATA.fling_out if fly else HintRule.DATA.dash_out
 	var far := lerpf(out.x, out.y, go) + HEAD_ROOM * maxf(-_way.y, 0.0) + BAR_ROOM * maxf(_way.y, 0.0)
 	var from := to_local(legs.waist(p))
-	var fly := r is BossFling and not r is BossGrab
 	var sz := Vector2(PX, PX * 0.9) * (FLING_BIG if fly else 1.0)
 	var rim := PALE if fly else INK  # 오이당의 밝은 종이 바닥에서는 흰 화살촉이 묻힌다: 먹 화살촉에 흰 테
 	var core := INK if fly else PALE

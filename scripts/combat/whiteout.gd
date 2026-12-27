@@ -65,6 +65,12 @@ func backed() -> bool:
 	return is_instance_valid(player) and player.facing.dot(dir) >= data.back_dot
 
 
+## 나갈 쪽을 보여 주는 것(걷힌 길·연기 틈)은 보통과 처음 만난 때에만 (HintRule): 앞이 보이는 만큼 쉬워지니 어려움·지옥은 예전 그대로.
+func shows_way() -> bool:
+	var rule := BossDebuff.hint(boss) if is_instance_valid(boss) else null
+	return rule != null and (rule.mode == 0 or rule.first)
+
+
 func want_clear() -> float:
 	var r := BossDebuffData.at(data.clear_px, boss.difficulty_mode if is_instance_valid(boss) else 0)
 	if data.dash_clear_px > 0.0:  # 연기 (시마즈 29): 내달으면 헤쳐져 잠깐 넓어진다
@@ -75,7 +81,7 @@ func want_clear() -> float:
 func _physics_process(delta: float) -> void:
 	super(delta)
 	clear = lerpf(clear, want_clear(), 1.0 - exp(-data.clear_ease * delta))
-	lane = lerpf(lane, data.lane_px.y if backed() else data.lane_px.x, 1.0 - exp(-data.clear_ease * delta))
+	lane = lerpf(lane, 0.0 if not shows_way() else data.lane_px.y if backed() else data.lane_px.x, 1.0 - exp(-data.clear_ease * delta))
 	if not _cued and _t > data.rise_time * CUE_AT and is_instance_valid(boss) and is_instance_valid(player):  # 앞이 다 막히기 전에 (33: "화살촉이 늦게 나와 앞 절반은 할 일을 모르겠다")
 		_cued = true
 		if data.dash_clear_px > 0.0 or data.lane_px.y > 0.0:

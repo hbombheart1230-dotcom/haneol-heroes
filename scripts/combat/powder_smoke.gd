@@ -201,8 +201,8 @@ func shut() -> bool:
 
 ## 영웅 앞 연기에 좁은 틈이 벌어졌다 닫힌다 (화살촉과 같은 쪽). 연기를 걷기만 하니 붉은 예고를 새로 가리지 않는다.
 func _peek() -> void:
-	_peeking = shut() and is_instance_valid(boss)
-	_cut_k = lerpf(PEEK_K.x, PEEK_K.y, pow(sin(PI * fposmod(_t / PEEK, 1.0)), 2.0)) * minf(_t / data.rise_time, 1.0) if _peeking else 0.0
+	_peeking = shut() and is_instance_valid(boss) and shows_way()
+	_cut_k = lerpf(PEEK_K.x, PEEK_K.y, pow(sin(PI * fposmod(_t / PEEK, 1.0)), 2.0)) * minf(_t / data.rise_time, 1.0) if _peeking else _cut_k  # 못 엿보게 되면 뚝 닫히지 않고 _look이 천천히 닫는다
 	if _peeking:
 		var h := player.global_position + Vector2(0, -40)
 		var way := DashCue.way(boss.global_position, player.global_position, player.move_input)

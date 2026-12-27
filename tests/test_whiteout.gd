@@ -120,6 +120,23 @@ func test_lane_downwind_and_snow_on_the_windward_half() -> void:
 	assert_float(SnowCling.grown(0, 1.0)).is_greater(0.3)
 
 
+## 걷힌 길은 앞이 더 보여 쉬워진다: 보통과 처음 만난 때에만. 어려움·지옥은 두 번째부터 예전 그대로 (검토 12-28).
+func test_the_open_lane_does_not_ease_hard_modes() -> void:
+	for c: Array in [[0, false, true], [1, false, false], [2, false, false], [2, true, true]]:
+		var b := _open(load(MURONG), false, false)
+		var f := _veil(b)
+		b.set_meta(BossDebuff.HINT, HintRule.new(c[0], c[1]))
+		player.facing = Vector2.UP
+		for i in 8:
+			f._physics_process(DT)
+		b.set_meta(BossDebuff.HINT, HintRule.new(c[0], c[1]))  # 그 사이 글이 뜨며 새로 적힌다
+		for i in 80:
+			f._physics_process(DT)
+		assert_bool(f.lane > 100.0).override_failure_message(str(c)).is_equal(c[2])
+		f.free()
+		_drop()
+
+
 ## 벗어나는 법 글(위 띠)이 가장 좁은 화면(720)에서 한 줄에 다 들어간다 (12-28 "눈보라! 화살 쪽으로 걸어라!"가 '걸'에서 잘림. 한국어는 글을 줄이지 않는다).
 func test_every_debuff_word_fits_the_band() -> void:
 	var seen := 0
