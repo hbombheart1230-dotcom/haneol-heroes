@@ -18,7 +18,6 @@ var _idx := PackedInt32Array()
 var _built := INF  ## 획을 만든 때 (벌어진 채 서 있는 동안은 다시 만들지 않는다)
 var _warm := 3
 var _drawn := false
-var _before := INF
 
 
 func _init(owner_show: Node2D, data: CraneWingData) -> void:
@@ -53,10 +52,6 @@ func _notification(what: int) -> void:
 func _physics_process(_delta: float) -> void:
 	if show == null:
 		return
-	var u: float = show.u
-	if _before < 0.0 and u >= 0.0 and u != INF:  # 일제 포: 화면이 짧게 눌린다
-		GameTime.stop_world(get_tree(), d.hold, 0.05, 0.0, false, 0.0, &"ally_wing")
-	_before = u
 	if show.active() or _drawn or _warm > 0:
 		queue_redraw()
 		_pil.queue_redraw()

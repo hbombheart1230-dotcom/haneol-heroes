@@ -17,7 +17,7 @@ var _rng := RandomNumberGenerator.new()
 
 func _init(owner_show: AllyShow) -> void:
 	super(owner_show)
-	d = owner_show.data.wing
+	d = owner_show.data.scene as CraneWingData
 	_wing = CraneWing.new(owner_show, d)
 	owner_show.add_child(_wing)
 
@@ -38,7 +38,7 @@ func begin() -> void:
 			foes.append((e as Node2D).global_position)
 	for i in n:  # 왼쪽 3분의 1을 왼 날개가, 오른쪽 3분의 1을 오른 날개가 나눠 맡는다
 		var x := s.side_part * (i + 0.5) / c if i < c else 1.0 - s.side_part * (n - i - 0.5) / c
-		_land.append(SetPieceSweep.land_u(s, x))
+		_land.append(s.land_u(Vector2(x, 0.5) * _view.size, _view.size))
 		_to.append(_aim(foes, x, s.side_part / c * 0.5))
 	for i in n:
 		_land.append(0.0)

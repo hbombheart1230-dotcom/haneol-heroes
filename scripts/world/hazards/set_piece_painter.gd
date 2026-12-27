@@ -1,0 +1,31 @@
+class_name SetPiecePainter
+extends RefCounted
+## 화면을 쓰는 장면의 그리기 뿌리 (33): SetPieceSceneData.painter()가 가리키는 스크립트가 이어받는다.
+## AllyShow가 예고 시작에 begin(), 그릴 때마다 paint(part)를 부른다 (HULL = 적·영웅 몸 아래, FIRE = 위 — body_under일 때 둘로).
+## 판정은 하지 않는다: 때와 자리는 sweep()의 획을 읽어 그림과 판정이 같은 순간에 닿게 한다. 순환 참조를 만들지 않게 느슨한 타입.
+
+var show: Node2D
+
+
+func _init(owner_show: Node2D) -> void:
+	show = owner_show
+
+
+func begin() -> void:
+	pass
+
+
+func paint(_part: int) -> void:
+	pass
+
+
+func view() -> Rect2:
+	return show.view_now()
+
+
+func warn() -> float:
+	return show.ev.data.warn_time
+
+
+func sweep() -> SetPieceSweepData:
+	return show.ev.data.sweep

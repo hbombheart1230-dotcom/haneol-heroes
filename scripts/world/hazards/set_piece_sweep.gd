@@ -14,22 +14,12 @@ func _init(owner_event: BattleEvent, data: SetPieceSweepData) -> void:
 	d = data
 
 
-## 화면 폭 몫 x(0 = 왼쪽 끝, 1 = 오른쪽 끝)에 포탄이 닿는 때.
-static func land_u(s: SetPieceSweepData, x: float) -> float:
-	var mid := (s.first_u + s.last_u) * 0.5
-	if x < s.side_part:
-		return lerpf(s.first_u, mid, clampf(x / s.side_part, 0.0, 1.0))
-	if x > 1.0 - s.side_part:
-		return lerpf(mid, s.last_u, clampf((x - 1.0 + s.side_part) / s.side_part, 0.0, 1.0))
-	return 0.0
-
-
 ## 예고 동안: 닿는 때가 지난 졸병을 쓰러뜨린다.
 func tick(u: float) -> void:
 	var view := ev.host.view_rect()
 	for pair in SetPieceReact.targets(ev):
 		var en := pair[0] as Enemy
-		if pair[1] >= 1.0 and view.has_point(en.global_position) and u >= land_u(d, (en.global_position.x - view.position.x) / view.size.x):
+		if pair[1] >= 1.0 and view.has_point(en.global_position) and u >= d.land_u(en.global_position - view.position, view.size):
 			_fell(en)
 
 
