@@ -467,7 +467,7 @@ script = ExtResource("3_mod")
 target = &"dash"
 property = &"leave_path_time"
 op = 0
-value = 2.2
+value = 4.0
 
 [sub_resource type="Resource" id="Up_major_tide"]
 script = ExtResource("2_up")
