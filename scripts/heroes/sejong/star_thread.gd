@@ -48,15 +48,16 @@ static func glow() -> Texture2D:
 func line(way: PackedVector2Array, px: float, c: Color, tail := false) -> void:
 	if way.size() < 2 or c.a <= 0.0 or px <= 0.0:
 		return
-	var first := _pts.size()
 	for k in way.size():
 		var f := float(k) / (way.size() - 1)
 		var side := (way[mini(k + 1, way.size() - 1)] - way[maxi(k - 1, 0)]).orthogonal().normalized() * px * 0.5 * ((1.0 - f) * minf(0.2 + f * 5.0, 1.0) if tail else 1.0)  # 뿌리도 둥글게
+		var n := _pts.size()
 		_pts.append_array([way[k] - side, way[k] + side])
 		var shade := Color(c, c.a * (1.0 - f * f)) if tail else c
 		_cols.append_array([shade, shade])
 		_uvs.append_array([Vector2(f, 0), Vector2(f, 1)])
-	TaperGrid.join(_pts, _uvs, _cols, _idx, first, way.size())  # 꼬리의 뿌리에서 폭이 급히 바뀌어 톱니로 꺾였다 (33)
+		if k > 0:
+			_idx.append_array([n - 2, n - 1, n, n - 1, n + 1, n])
 
 
 ## 빛점 하나: 흰 심 px + 그 둘레 옅은 금빛.
