@@ -186,6 +186,10 @@ class LettersRun extends SkillRun:
 		_before = _chains()
 		cancelled = true  # 성좌진의 발동 알림(소리·흔들림·점수)을 또 내지 않는다
 
+	## 마지막 자모가 찍히는 때 (_go부터 초).
+	func _stamped() -> float:
+		return eff.write + eff.beat * (eff.word.length() - 1)
+
 	## 지금 긋고 있는 별자리들.
 	func _chains() -> Array:
 		var caster := ctx.player.get_node_or_null("SkillCaster") as SkillCaster
@@ -197,8 +201,8 @@ class LettersRun extends SkillRun:
 		if not is_instance_valid(ctx.player) or ctx.player.is_dead():
 			return cancel()
 		_t += delta
-		if chain and chain.hold and _t > _go - CALM:  # 글자가 써질 자리의 검은 금은 미리 옅어진다 (밝은 바닥에서 글자를 덮었다)
-			chain.hold.calm(clampf((_t - _go) / CALM + 1.0, 0.0, 1.0))
+		if chain and chain.hold and _t > _go - CALM:  # 글자가 찍히는 동안 검은 금은 가늘게, 마지막 자모가 찍힌 뒤 빠르게 걷힌다 (밝은 바닥에서 글자를 덮었다)
+			chain.hold.calm(clampf((_t - _go) / CALM + 1.0, 0.0, 1.0), clampf((_t - _go - _stamped()) / CALM, 0.0, 1.0))
 		if _called:  # 별 셋의 줄이 다 이어질 때까지 쥐고 있다가 (구역을 넘으면 cancel이 지운다) 끝난다
 			finished = not is_instance_valid(fx) or fx.linked >= fx.spots.size() - 1 or _t > _go + fx.over_at() + 0.5
 			return finished

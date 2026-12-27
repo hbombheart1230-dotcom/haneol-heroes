@@ -41,10 +41,10 @@ func _init(p_skill: ConstellationSkill, p_ctx: SkillContext, p_pts: PackedVector
 			_art.position = pts[0]
 
 
-## 먹금을 옅게 (짝패 별이 된 글자): 그림만, 고동과 피해는 그대로.
-func calm(k: float) -> void:
+## 먹금을 가늘게, 다음에 걷기 (짝패 별이 된 글자): 그림만, 고동과 피해는 그대로.
+func calm(k: float, gone := 0.0) -> void:
 	if is_instance_valid(_art):
-		_art.calm(k)
+		_art.calm(k, gone)
 
 
 func done() -> bool:

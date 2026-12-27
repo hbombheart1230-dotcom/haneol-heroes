@@ -19,7 +19,8 @@ uniform float shut = 0.0;       // 0 → 1 아무는 정도
 uniform float dust_age = -1.0;  // 별가루가 난 뒤의 초 (0보다 작으면 없음)
 uniform float dust_life = 0.85;
 uniform float seed = 0.0;
-uniform float calm = 0.0;        // 1 = 먹금과 눌린 조각이 옅다 (그 위에 짝패의 글자가 써지는 동안). 고동의 금빛은 그대로
+uniform float calm = 0.0;        // 1 = 먹금이 가늘다 (짝패의 글자가 찍히는 동안). 먹이 덮던 데로 고동의 금빛이 번지지 않게 빛도 줄인다
+uniform float clear = 0.0;       // 1 = 글자가 다 찍혔다: 금·눌린 조각·번진 빛이 함께 걷힌다
 uniform float whole = 0.0;       // 1 = 완성: 금이 줄 전체로 이어지고 가운데가 굵다
 uniform vec2 way = vec2(1.0, 0.0);  // 별자리가 뻗은 쪽: 판은 이쪽으로 길다
 uniform vec2 span = vec2(0.0, 500.0);  // 그쪽으로 잰 처음과 끝 px
@@ -150,19 +151,20 @@ void fragment() {
 		float lip = smoothstep(w * 0.5 + 2.5, w * 0.5 + 5.0, torn) * (1.0 - smoothstep(w * 0.5 + 5.0, w * 0.5 + 10.0, torn)) * max(0.2 - up * 0.8, 0.0) * 0.6 * gate;
 		o = vec4(sand.rgb * lip, lip) + o * (1.0 - lip);
 		float run_at = -dot(a.xy + b.xy, line_way) * 0.5;  // 이 틈의 가운데에서 획을 따라 px
-		float thick = max(half_px * 0.13 * (0.75 + 0.5 * pair) * (0.7 + 0.6 * press) * (1.0 + 0.15 * whole * (1.0 - smoothstep(0.1, 0.45, far))) * open, 0.01);
+		float thick = max(half_px * 0.13 * (0.75 + 0.5 * pair) * (0.7 + 0.6 * press) * (1.0 + 0.15 * whole * (1.0 - smoothstep(0.1, 0.45, far))) * open * (1.0 - 0.62 * calm), 0.01);
 		vec2 uv = vec2(max(0.4 + (pair < 0.5 ? 1.0 : -1.0) * run_at / (big * 1.4), 0.04), 0.5 + turn * edge / (2.0 * thick));
 		vec4 hairs = textureLod(brush_tex, uv, 0.0);
 		float line = uv.x < 1.0 && uv.y > 0.0 && uv.y < 1.0 ? hairs.a * 0.95 * smoothstep(0.2, 1.5, thick) * soak : 0.0;
 		o = vec4((ink.rgb + (1.0 - hairs.r) * 0.25) * line, line) + o * (1.0 - line);
-		o *= 1.0 - 0.8 * calm;
+		o *= 1.0 - 0.8 * clear;
+		float glow = (1.0 - 0.5 * calm) * (1.0 - 0.8 * clear);
 		// 고동의 금빛: 먹선 안쪽에서 가늘게 터진다
 		float cw = w * 0.42 * sqrt(lit);
 		float core = (1.0 - smoothstep(cw * 0.5, cw * 0.5 + 1.2, edge)) * gate * smoothstep(0.16, 0.5, lit);  // 꺼지면 완전한 먹 (옅은 금이 남으면 올리브빛으로 탁하다)
 		o = mix(o, vec4(mix(gold.rgb, hot.rgb, (1.0 - smoothstep(0.0, cw * 0.35 + 0.4, edge)) * lit), 1.0), core);
-		o.rgb += gold.rgb * exp(-edge / (half_px * (0.05 + 0.1 * lit))) * gate * lit * smoothstep(0.08, 0.35, lit) * 0.6 * (0.6 + 0.8 * hair);
+		o.rgb += gold.rgb * exp(-edge / (half_px * (0.05 + 0.1 * lit))) * gate * lit * smoothstep(0.08, 0.35, lit) * 0.6 * (0.6 + 0.8 * hair) * glow;
 		o *= heal * fade;
-		o.rgb += mix(gold.rgb, hot.rgb, 0.3) * lit * (0.26 + 0.8 * hair) * 0.36 * open * reach_k;  // 맞는 폭 끝까지 번진 빛
+		o.rgb += mix(gold.rgb, hot.rgb, 0.3) * lit * (0.26 + 0.8 * hair) * 0.36 * open * reach_k * glow;  // 맞는 폭 끝까지 번진 빛
 		o.rgb += hot.rgb * exp(-star / (half_px * half_px * 0.07)) * 0.4 * lit * open;     // 박힌 별 자리
 	}
 	if (dust_age >= 0.0) {  // 별가루: 마디를 따라 몇 점, 천천히 뜨며 깜박인다

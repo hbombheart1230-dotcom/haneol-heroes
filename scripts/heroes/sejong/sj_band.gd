@@ -7,6 +7,8 @@ const SHADER := preload("res://shaders/sj_band.gdshader")
 
 ## 이 표를 단 줄(패로 커진 글자, GlyphRows)은 영웅 몸 위를 지날 때 글자가 오그라들어 몸을 덮지 않는다 (그림만).
 const CLEAR := &"clear_hero"
+## 이 표를 단 줄(패를 하나라도 고른 고리, GlyphRows)만 작은 글자의 획을 굵고 진하게. 0장은 표가 없다 = 29 그대로 (메인 12-27).
+const BOLD := &"bold_small"
 const CLEAR_R := 62.0  ## 영웅 가슴께에서 이만큼 (글자 반 크기는 더한다)
 const CHEST := Vector2(0, -44)
 
@@ -33,7 +35,7 @@ static func make(parent: Node2D, d: SjLetterData, chars: String, px: float, stag
 	m.shader = SHADER
 	for k: String in ["hot", "gold", "deep", "ink"]:
 		m.set_shader_parameter(k, d.get(k))
-	var small := 1.0 - smoothstep(d.small_px, d.small_px * 1.4, px)  # 작은 글자(패 0·1장)만: 크기는 그대로, 획은 조금 굵게, 옅은 줄도 진하게
+	var small := 1.0 - smoothstep(d.small_px, d.small_px * 1.4, px) if parent.has_meta(BOLD) else 0.0  # 크기는 그대로, 획은 조금 굵게, 옅은 줄도 진하게
 	m.set_shader_parameter("thick", d.band_thick * lerpf(1.0, d.small_thick, small))
 	m.set_shader_parameter("write", write)
 	m.set_shader_parameter("strength", maxf(strength, d.small_show * small))
