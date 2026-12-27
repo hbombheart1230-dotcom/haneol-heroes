@@ -137,7 +137,10 @@ static func strike(e: Enemy, a: EnemyAttackData, fx: EnemyFxSet) -> bool:
 	if a.length > 1.0 and (a.kind == EnemyAttackData.Kind.CHARGE or a.kind == EnemyAttackData.Kind.THRUST):  # 길을 따라 잇달아
 		var ax := a.long_axis(e.attack.aim_origin if e.attack.aim_origin != Vector2.ZERO else e.global_position, e.attack.aim_dir)
 		return run(h, ax[0], ax[1], float(ax[2])) != null
-	return play(h, spot(e, a, h as BossHitData), a.radius, a.ring_inner, e) != null
+	var at := spot(e, a, h as BossHitData)
+	var n := play(h, at, a.radius, a.ring_inner, e)
+	BossHitExtra.after(n, h as BossHitData, e, at, a.radius)
+	return n != null
 
 
 ## 중장 무기의 벤 자국 (순수, 시험용): 한 바퀴 도는 베기는 도는 획으로.
@@ -201,6 +204,7 @@ static func seat(data: BossHitData, body: Enemy = null) -> BossHitFx:
 	var n := host.get_node_or_null(NodePath(_name_of(data))) as BossHitFx
 	if n == null:
 		n = make(data)
+		n.z_index = data.z
 		host.add_child(n)
 	if on_boss:
 		host.move_child(n, 0)
@@ -273,7 +277,7 @@ func _ready() -> void:
 		_jets = GwStormLayer.make(self, BossHitMesh.jets(), JET, d.slots, cols.merged({"rise": d.rise, "fly": d.fly, "trail": d.trail,
 			"thick": d.thick, "from": d.from, "squash": d.squash, "reach": d.reach, "sticky": d.sticky, "cool": d.cool}))
 	if d.chips:
-		_chips = GwStormLayer.make(self, BossHitMesh.chips(d.chip_soft > 0.0), CHIP, d.slots, {"dark": d.chip_dark, "light": d.chip_light, "ink": p.ink, "size": d.chip_size,
+		_chips = GwStormLayer.make(self, BossHitMesh.shards() if d.chip_shard else BossHitMesh.chips(d.chip_soft > 0.0), CHIP, d.slots, {"dark": d.chip_dark, "light": d.chip_light, "shard": float(d.chip_shard), "ink": d.chip_edge if d.chip_edge.a > 0.0 else p.ink, "size": d.chip_size,
 			"longer": d.chip_long, "rise": d.chip_rise, "fly": d.chip_fly, "from": d.chip_from, "squash": d.squash, "cool": d.cool, "soft": d.chip_soft})
 	if d.peak > 0.0:
 		_light = GwStormLayer.make(self, GwStormMesh.of(&"glow"), GwStorm.CRACK, d.slots, {"gold": p.core, "deep": p.body})
@@ -312,7 +316,7 @@ func hit(at: Vector2, radius: float, inner: float = 0.0, wait: float = 0.0, by: 
 	if _jets:
 		_jets.put(xf, _now, EARLY - wait, VfxRng.range_i(0, BossHitMesh.SETS - 1), 0.0, d.life, d.life)
 	if _chips:
-		_chips.put(xf, _now, EARLY - wait, VfxRng.range_i(0, BossHitMesh.SETS - 1), 0.0, 1.0, 1.0)
+		_chips.put(xf, _now, EARLY - wait, VfxRng.range_i(0, BossHitMesh.SETS - 1), 0.0, d.chip_life, d.chip_life)
 	for i in (d.waves if _waves else 0):
 		_waves.put(xf, _now, -wait - d.wave_gap * i, (VfxRng.range_i(0, 3) + i) % BossHitMesh.SETS, clampf(inner / radius, 0.02, 0.9) if d.wave_from_inner else 0.02,
 			d.life, d.life)

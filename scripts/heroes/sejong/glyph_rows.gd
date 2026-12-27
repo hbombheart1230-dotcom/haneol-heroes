@@ -54,6 +54,7 @@ static func dress(o: OrbitGlyphs, inner: OrbitGlyphs, level: int, k: int) -> voi
 	var wide := SkillRows.wide_of(level)
 	var many := SkillRows.many_of(level)
 	o.set_meta(SjBand.CLEAR, true)
+	o.set_meta(SjBand.BOLD, true)
 	if wide > 0 and (k == 0 or many == 0):
 		o.glyph_scale *= 1.0 + BIG * wide
 		o.glyph_color.a = 1.0
@@ -82,7 +83,10 @@ static func edge(inner: OrbitGlyphs) -> float:
 
 ## 넓게를 고르면 안쪽 판정 줄도 맞는 끝을 따라 함께 커진다 (그림만, 판정 점 그대로). 도는 중에 패를 더 골라 다시 불러도 겹쳐 커지지 않는다.
 static func spread_inner(inner: OrbitGlyphs, level: int) -> void:
-	if not SkillRows.packed(level) or SkillRows.wide_of(level) <= 0:
+	if not SkillRows.packed(level):
+		return
+	inner.set_meta(SjBand.BOLD, true)
+	if SkillRows.wide_of(level) <= 0:
 		return
 	inner.set_meta(SjBand.CLEAR, true)
 	inner.draw_offset = edge(inner) * INNER_AT - inner.radius

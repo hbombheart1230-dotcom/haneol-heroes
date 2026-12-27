@@ -65,6 +65,8 @@ static func start(e: Enemy, f: BossFrameData) -> void:
 			"speed": duel.backdash_speed_mult})
 		e.set_meta(COUNT, int(e.get_meta(COUNT, 0)) + 1)
 		return
+	if BossEscortWalk.yielding(e):  # 호위에게 자리를 내주는 중: 옆걸음 대신 그 걸음 (연타 뒤 뒤로 내닫기는 위에서 그대로)
+		return
 	var side := float(e.get_meta(SIDE, 1.0))
 	e.set_meta(SIDE, -side)
 	e.set_meta(STEP, {"dir": step_dir(to_hero, side, f.step_back), "left": f.step_px,

@@ -268,3 +268,30 @@ func test_a_pull_that_went_out_is_not_given_back() -> void:
 	e.attack.data = BOSS.patterns[0]
 	BossFrenzyShove.tick(e, player)
 	assert_object(e.attack.data).is_same(BOSS.patterns[0])
+
+
+## 적장 사냥: 제어 바로 뒤에는 기다리고, 제어 미루기가 다른 기술로 바꾸면 차례를 돌려받아 정확히 한 번 나간다.
+func test_hunt_pull_goes_out_exactly_once() -> void:
+	var e := _ready_to_pull()
+	FoeHunt._active = true
+	e.attack.set_meta(FoeHuntControl.WAS, true)
+	BossFrenzyShove.tick(e, player)
+	assert_bool(e.has_meta(BossFrenzyShove.META)).is_false()  # 제어 바로 뒤: 차례를 안 썼다
+	e.attack.set_meta(FoeHuntControl.WAS, false)
+	var out := 0
+	for i in 6:
+		BossFrenzyShove.tick(e, player)
+		var pulls: bool = e.attack.data.kind == EnemyAttackData.Kind.PULL
+		if i == 0:  # 예고 전에 다른 대장의 제어가 시작돼 미뤄졌다
+			assert_bool(pulls).is_true()
+			e.attack.data = BOSS.patterns[0]
+			continue
+		if pulls:
+			out += 1
+			e.attack.state = EnemyAttack.State.WINDUP
+			BossFrenzyShove.tick(e, player)
+			e.attack.state = EnemyAttack.State.READY
+			e.attack.last_kind = -1
+			e.attack.data = BOSS.patterns[0]
+	FoeHunt._active = false
+	assert_int(out).is_equal(1)

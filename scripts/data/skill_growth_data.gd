@@ -61,7 +61,7 @@ const PATH := "res://data/feel/skill_growth.tres"
 @export var free_length_props: PackedStringArray = PackedStringArray(["length"])
 ## 그림 띠의 끝 이만큼(px)을 옅게 (화면 안에서 끝나는 띠가 네모로 잘려 보이지 않게, StripTip). 0이면 끔.
 @export var free_tip_fade: float = 60.0
-## 켜면 곁 모드가 아닌 보통 전장에도 위 범위 끝이 걸린다 (CardFree.cap_all, 사용자 12-23 '화면 밖은 안 맞게'). 패 규칙은 그대로.
+## 켜면 곁 모드가 아닌 보통 전장에도 위 범위 끝이 걸린다 (CardFree.cap_all, 12-23; 끝까지 닿으면 화면 밖이라도 맞는다, 12-27). 패 규칙은 그대로.
 @export var cap_normal: bool = true
 ## 부채가 이 각 이하로 좁아진 기술(칼바람 외줄기 = 곧게 뻗는 한 줄)은 둥근 끝(free_radius_cap) 대신 긴 것의 끝(free_length_cap)까지 (12-24: 둥근 끝에 걸려 '두 배 멀리'가 하나도 안 멀어졌음). 0이면 끔.
 @export var narrow_cone_deg: float = 60.0

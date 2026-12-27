@@ -50,6 +50,8 @@ enum Trigger { CLOCK, BOSS_ENTER, LAST_WAVE, BOSS_BREAK }
 ## 줄 방향(도, 0 = 가로) ± 흔들림(도).
 @export var angle_deg: float = 0.0
 @export var angle_jitter_deg: float = 0.0
+## 화면을 쓰는 장면 (33): 있으면 자리 대신 화면 안 졸병 모두 (SetPieceSweepData). 자리는 그림만.
+@export var sweep: SetPieceSweepData
 ## 우두머리 몸 둘레 이 거리(px) 안에는 자리를 두지 않는다 (0 = 상관없음): 명량 기함 뱃전처럼 큰 고정 우두머리 위에 뜨지 않게.
 @export var boss_clear: float = 0.0
 ## 영웅을 노릴 때 영웅이 걷는 쪽으로 앞당기는 시간(초, 0 = 지금 자리). 예고가 길수록 그대로 서 있으면 맞는다.
@@ -64,6 +66,8 @@ enum Trigger { CLOCK, BOSS_ENTER, LAST_WAVE, BOSS_BREAK }
 @export var hero_push_time: float = 0.3
 @export var shake: float = 0.35
 @export var strike_vfx: SkillVfxData
+## 떨어진 자리에서 솟는 불길 (StageFlareFx, 33). 있으면 strike_vfx 대신. 둥근 자리 사건만.
+@export var flare: StageFlareData
 ## 떨어진 자리마다 땅이 받는 그 바닥이 튐 (GroundHitFx, 크게, 반지름 몫; 0 = 없음). 둥근 자리 사건만 (12-24 troops-29).
 @export_range(0.0, 1.5) var ground_burst: float = 0.0
 ## 줄 사건 (화살 일제·화차·돌격): 줄을 따라 이만큼의 자리에서 바닥이 튄다 (0 = 없음). 화면 안 자리만.
@@ -93,6 +97,8 @@ enum Trigger { CLOCK, BOSS_ENTER, LAST_WAVE, BOSS_BREAK }
 @export var rim_alpha: float = 0.85
 ## 그 사건이 보이는 바닥 그림 (EventArt, 31). 있으면 먹 번짐·테 대신 이것만.
 @export var art: EventArtData
+## 정말 떨어지는 것 (EventDropFx, 33): 바위·대나무. 예고 끝에 와서 칠 때 닿는다.
+@export var drop: EventDropData
 ## 누가 하는지 보이는 모습 (배·기병·신기전, AllyShowData). 비면 먹 번짐·테만.
 @export var show: AllyShowData
 ## 아군 장면 부르기 단추 (AllyCallButton, 12-17): 둥근 단추 그림 (붓 그림, Codex image_gen)·다 찼을 때 줄에 쓰는 이름.
@@ -102,6 +108,11 @@ enum Trigger { CLOCK, BOSS_ENTER, LAST_WAVE, BOSS_BREAK }
 
 func make() -> Node2D:
 	return BattleEvent.new(self)
+
+
+## 테 색 (33, 메인 12-27): 양날 사건은 속이 먹 (끌어들여 써먹는 전장의 것), 테가 붉다 (나도 맞는다). 적이 나를 노리고 쏘는 것은 적이 함께 맞아도 속까지 붉다.
+func rim_color() -> Color:
+	return TelegraphStyleData.default().seal_dull if side == Camp.BOTH and hits_hero() else tell_color()
 
 
 ## 편에 맞춘 예고 색.

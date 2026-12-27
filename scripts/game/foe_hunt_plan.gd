@@ -1,16 +1,13 @@
 class_name FoeHuntPlan
 extends RefCounted
-## 적장 사냥의 칸 짜기 (순수 로직): 칸 하나 = 판 하나. 주인 전장 (칸의 첫 대장의 전장, 중장만 오는 칸은 첫 중장의 전장)을
-## 그 칸의 적장만 남긴 사본으로 만든다. 원본 자료는 그대로.
-## 중장과 대장만 나온다 (사용자 12-24 "적장전에는 중장·대장만 … 다른 전장들이랑 전부 섞어"): 정예·졸병·떠도는 객귀 없음.
-##  - 중장만 오는 칸: 물결 하나 = 그 칸의 중장 무리 (여러 전장에서), 대장 없음 (FoeHuntRun이 대장 자리를 비운다).
-##  - 대장이 있는 칸: 빈 물결 하나 (건너뜀) + 주인 전장의 대장. 같이 오는 대장·중장은 FoeHuntRun이 대장이 나타날 때 세운다.
-## 지도는 공통 벌판 하나 (FoeHuntData.field): 바닥·테두리·소품은 벌판 것, 음악·적 성질은 주인 전장 것. 구역 넘기 없이 한 자리에서.
-## 적 성질은 물결 번호로 켜지므로 사본 물결에 원래 번호를 적는다 (WaveData.number, WaveSetData.boss_number).
+## 적장 사냥의 판 짜기 (순수 로직). 원본 자료는 그대로.
+##  - stage: 판을 여는 전장 = 첫 주인 전장의 사본에 공통 벌판 지도 (FoeHuntData.field), 졸병 없는 빈 물결 하나. 판이 끝날 때까지 이 지도·음악.
+##  - kit: 싸움마다 바뀌는 것만 (주인 전장 id·대장·중장·원소) 담은 사본 — 난이도와 능력치 배율을 입힐 때 쓴다 (FoeHuntLevel). 지도는 다시 안 세운다.
+## 중장과 대장만 나온다 (사용자 12-24 "적장전에는 중장·대장만 … 다른 전장들이랑 전부 섞어"). 모두 FoeHuntRun이 세운다.
+## 적 성질은 물결 번호로 켜지므로 빈 물결에 원래 번호를 적는다 (WaveSetData.boss_number).
 
-const STEPS := 1
 ## 벌판에서 가져오는 것 (지도): 그 밖의 것 (적·대장·물결·음악·적 또렷함·원소·카메라)은 제 전장 것 그대로.
-const MAP_KEYS: Array[StringName] = [&"background_path", &"background_rect", &"floor_tile", &"floor_tile_px", &"prop_inset", &"map_blockers",
+const MAP_KEYS: Array[StringName] = [&"background_path", &"background_rect", &"floor_tile", &"floor_tile_px", &"floor_tile_tint", &"prop_inset", &"map_blockers",
 	&"walk_area", &"solid_props", &"occluder", &"edge_bank", &"breakable", &"hazards", &"floor_base", &"floor_stain", &"floor_value",
 	&"floor_saturation", &"vignette", &"vignette_bleed", &"vignette_reach", &"prop_shadow", &"look", &"zones", &"grass_per_mpx", &"rock_per_mpx",
 	&"grass_color", &"rock_color", &"prop_textures", &"picture_props_per_mpx", &"prop_scale_min", &"prop_scale_max", &"clear_radius", &"seed",
@@ -42,48 +39,45 @@ static func mids_of(st: StageTheme) -> Array[EnemyData]:
 	return out
 
 
-## 칸의 전장 사본. rung = {"bosses": 대장을 낼 전장 id들 (첫째가 주인), "mids": 중장 자료나 그 경로들}. 못 쓰는 전장이면 null.
-static func stage(st: StageTheme, rung: Dictionary, d: FoeHuntData, step: int = 0) -> StageTheme:
+## 판을 여는 전장 (첫 싸움의 주인 전장에서). 못 쓰는 전장이면 null.
+static func stage(st: StageTheme, rung: Dictionary, d: FoeHuntData) -> StageTheme:
 	if not usable(st):
 		return null
-	var bosses: Array = rung.get("bosses", [])
-	var captains := mids(rung)
-	var last := st.waves.waves.size() - 1
 	var out := on_field(st, load(d.field) as StageTheme if d.field != "" else null, d.look_keys)
+	var last := st.waves.waves.size() - 1
 	var ws := st.waves.duplicate() as WaveSetData
-	var w: WaveData
-	if bosses.is_empty():
-		var mi := maxi(mid_wave(st.waves), 0)
-		w = bare(st.waves.waves[mi], mi + 1)
-		var group: Array[EnemyData] = []
-		group.assign(captains)
-		w.elite_group = group
-		w.elite_last = true
-		w.elite_when_left = -1
-		w.first_count = 1
-		w.max_alive = maxi(w.max_alive, group.size())
-	else:
-		w = bare(st.waves.waves[last], last + 1)  # 비어 있다: FoeHuntRun이 바로 대장으로 건너뛴다
-	w.title = Loc.t(d.step_names[0 if bosses.is_empty() else 1])
-	w.note = Loc.t(d.first_format) % FoeHuntData.nth(step)
-	var list: Array[WaveData] = [w]
+	var list: Array[WaveData] = [bare(st.waves.waves[last], last + 1)]
 	ws.waves = list
 	ws.refill_each = false
-	ws.next_when_left = 0
 	ws.boss_number = last + 1
-	ws.wave_clear_heal = 0.0  # 칸 끝에 한 번 채운다 (FoeHuntRun.boss_down)
+	ws.wave_clear_heal = 0.0  # 싸움 끝에 한 번 채운다 (FoeHuntRun)
 	ws.elite_clear_heal = 0.0
-	ws.xp_mult = st.waves.xp_mult * d.xp_of(step)
-	ws.boss_xp_mult = st.waves.xp_mult  # 대장 싸움은 줄지 않았으니 전장 것 그대로
+	ws.boss_xp_mult = st.waves.xp_mult
 	ws.call_formation = null  # 대장이 체력 문턱에서 부르는 대형 (졸병)
 	ws.guests = null  # 떠도는 객귀 정예도 없다 (중장·대장만)
 	out.waves = ws
-	out.title = title(rung, d)  # 이름 띠: 작은 줄에 "왜 수군 대장", 큰 줄에 적장 이름 (벌판이라 전장 이름·연도 대신, 메인 12-24)
-	out.year_label = rank(st) if not bosses.is_empty() else ""
-	out.subtitle = ""  # 제 전장을 말하는 한 줄은 벌판에 안 맞는다
+	out.title = SideMode.data(SideMode.HUNT).title  # 이름 띠: 벌판이라 전장 이름·연도·제 전장을 말하는 한 줄 대신
+	out.year_label = ""
+	out.subtitle = ""
 	var none: Array[ZoneData] = []
 	out.zones = none
-	out.also_warm = guests(rung)
+	out.smarts = null  # 전장 똑똑함·졸병 성질은 판을 연 전장 것이 끝까지 남으므로 쓰지 않는다 (누가 먼저 나오든 같은 판)
+	var plain: Array[EnemyTraitData] = []
+	out.grunt_traits = plain
+	return kit(out, rung)
+
+
+## 이 싸움의 적 자료를 담은 사본: base(판을 연 전장)의 지도·물결·음악은 그대로, 주인 전장 id·대장·중장·원소만.
+## 능력치 배율·지도 칸 (SmartsLadder)은 id로 읽는다.
+static func kit(base: StageTheme, rung: Dictionary) -> StageTheme:
+	var out := base.duplicate() as StageTheme
+	var ids: Array = rung.get("bosses", [])
+	var captains := mids(rung)
+	out.id = rung.get("host", base.id)
+	out.boss = boss(ids[0]) if not ids.is_empty() else null
+	out.elite = captains[0] if not captains.is_empty() else null
+	out.element = FoeHuntIndex.get_default().element(out.id)
+	out.also_warm = foes(rung)
 	return out
 
 
@@ -103,12 +97,9 @@ static func boss(stage_id: StringName) -> EnemyData:
 	return load(p) as EnemyData if p != "" else null
 
 
-## 칸을 열 때 읽을 것: 주인 전장 + 같이 오는 대장 + 중장 (뒤에서 미리 읽기, FoeHuntAhead).
+## 이 싸움에서 읽을 것: 대장과 중장 자료 (전장은 읽지 않는다. 뒤에서 미리 읽기, FoeHuntAhead).
 static func files(rung: Dictionary) -> PackedStringArray:
 	var out := PackedStringArray()
-	if rung.is_empty():
-		return out
-	out.append("res://data/stages/%s.tres" % rung["host"])
 	for id: StringName in rung.get("bosses", []):
 		out.append(FoeHuntIndex.get_default().boss_path(id))
 	for m: Variant in rung.get("mids", []):
@@ -116,17 +107,14 @@ static func files(rung: Dictionary) -> PackedStringArray:
 	return out
 
 
-## 주인 전장 밖에서 같이 오는 적장 (둘째 대장 + 대장 칸의 중장): 판 시작에 주인 것과 같이 미리 읽는다 (StageTheme.also_warm).
-## 칸이 바뀌면 SheetPreload가 지난 칸 것을 놓는다 = 한꺼번에 쥐는 것은 이 칸의 적장뿐.
-static func guests(rung: Dictionary) -> Array[EnemyData]:
+## 이 싸움의 적장 모두 (대장 먼저). 싸움이 바뀌면 SheetPreload가 지난 싸움 것을 놓는다 = 쥐는 것은 이 싸움의 적장뿐.
+static func foes(rung: Dictionary) -> Array[EnemyData]:
 	var out: Array[EnemyData] = []
-	var ids: Array = rung.get("bosses", [])
-	for k in range(1, ids.size()):
-		var b := boss(ids[k])
+	for id: StringName in rung.get("bosses", []):
+		var b := boss(id)
 		if b:
 			out.append(b)
-	if not ids.is_empty():
-		out.append_array(mids(rung))
+	out.append_array(mids(rung))
 	return out
 
 
@@ -172,12 +160,6 @@ static func leader(st: StageTheme) -> String:
 		return Loc.t(st.title) if st else ""
 	var parts := Loc.t(st.boss.display_name).split(" · ")
 	return parts[parts.size() - 1]
-
-
-## 대장 이름 앞의 군대·자리 ("왜 수군 대장"). 없으면 빈 글.
-static func rank(st: StageTheme) -> String:
-	var parts := Loc.t(st.boss.display_name).split(" · ") if st and st.boss else PackedStringArray()
-	return parts[0] if parts.size() > 1 else ""
 
 
 ## 졸병·대형을 비운 물결 사본 (원래 번호를 적어 둔다).

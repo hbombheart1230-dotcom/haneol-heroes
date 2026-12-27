@@ -17,6 +17,8 @@ const ALPHA := 0.012
 var textures: Array = []
 ## 이 판 영웅 (영웅별 먹 방울·별 부스러기 입자만 데운다, 세종 12-16).
 var hero_id: String = ""
+## 원정에서 불려 올 영웅들 (FxWarmup.run extra): 그 영웅 전용 셰이더도 데운다.
+var extra_heroes: PackedStringArray = PackedStringArray()
 ## 기술 이름 (컷인 글씨).
 var words: PackedStringArray = PackedStringArray()
 ## 그림 없이 그리는 효과의 셰이더 (FxWarmup.flow_shader): 대장이 처음 칠 때 컴파일하지 않게.
@@ -46,7 +48,7 @@ func _ready() -> void:
 	modulate = Color(1, 1, 1, ALPHA)
 	_chunks = chunks(texts, TEXT_CHARS_PER_FRAME)
 	_full = frames
-	var mats := materials(hero_id)
+	var mats := materials(hero_id, extra_heroes)
 	frames = maxi(maxi(frames, _chunks.size() + 1), (mats.size() - 1) / MATERIALS_PER_FRAME + _full + 2)
 	_left = frames
 	var ie := ImpactExtras.data()  # 먹 튀김 입자: 입자 처리 셰이더 컴파일·첫 내뿜기 (12-16 '라')
@@ -81,6 +83,9 @@ func _ready() -> void:
 		if sh == BossHitFx.JET:
 			BossHitFx.warm(self)
 			continue
+		if sh == AxeSplitFx.SHADER:  # 진짜 노드 그대로 (돌·금까지 같은 길)
+			add_child(AxeSplitFx.make(AxeSplitData.new(), Vector2.ZERO, Vector2.RIGHT, 1.5, false))
+			continue
 		if sh == PowderJarFx.JAR:
 			PowderJarFx.warm(self)
 			continue
@@ -97,14 +102,14 @@ func _ready() -> void:
 
 
 ## 효과가 쓰는 재질 갈래: 그냥(null), 더하기 빛, 수묵 자국(ink_decal), 기술 입자(ink_vfx), 적 테두리.
-static func materials(hero: String = "") -> Array:
+static func materials(hero: String = "", extra: PackedStringArray = PackedStringArray()) -> Array:
 	var add := CanvasItemMaterial.new()
 	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	var flat := CanvasItemMaterial.new()  # 반 해상도 연기 (PowderSmoke)
 	flat.blend_mode = CanvasItemMaterial.BLEND_MODE_PREMULT_ALPHA
 	var out: Array = [null, add, flat]
 	for sh in [INK_DECAL, INK_VFX, ENEMY_RIM, ENEMY_LIVE, DeepSealFx.LIVE_SOIL, ConquerorSealFx.SHADER, INK_STROKE, SHOCKWAVE, INK_SHADOW, CanvasSwirl.PETAL_INK, ScrollBloomFx.BLOOM, SaInkPathFx.GROW]:
-		if not _hero_uses(sh, hero):
+		if not _hero_uses(sh, hero) and not _any_uses(sh, extra):
 			continue
 		var m := ShaderMaterial.new()
 		m.shader = sh
@@ -117,6 +122,13 @@ static func materials(hero: String = "") -> Array:
 
 
 ## 영웅 전용 셰이더는 그 영웅 판에서만 데운다 (32 시작 멈칫: 안 쓰는 셰이더 넷까지 첫 틀에 컴파일하던 것). 영웅 이름이 없으면(시험) 모두.
+static func _any_uses(sh: Shader, heroes: PackedStringArray) -> bool:
+	for h in heroes:
+		if _hero_uses(sh, h):
+			return true
+	return false
+
+
 static func _hero_uses(sh: Shader, hero: String) -> bool:
 	if hero == "":
 		return true

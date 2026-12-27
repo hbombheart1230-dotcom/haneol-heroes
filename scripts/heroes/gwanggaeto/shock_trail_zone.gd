@@ -22,9 +22,9 @@ static func wide(skill: ThunderTrailSkill) -> float:
 	return minf(skill.width * skill.field_spread, WIDEST)
 
 
-## 지금 환해지면 맞는 적 (길 폭 안, 기술을 낸 자리에서 340 안, 화면 안).
+## 지금 환해지면 맞는 적 (길 폭 안, 기술을 낸 자리에서 340 안).
 func on_road() -> Array[Enemy]:
-	return StrongestFoe.fair(BeatHits.alive(ctx.enemies_near_segment(a, b, width * 0.5)), b).filter(func(en: Enemy) -> bool: return not EnemyLeap.is_hidden(en))
+	return StrongestFoe.within(BeatHits.alive(ctx.enemies_near_segment(a, b, width * 0.5)), b).filter(func(en: Enemy) -> bool: return not EnemyLeap.is_hidden(en))
 
 
 func _ready() -> void:

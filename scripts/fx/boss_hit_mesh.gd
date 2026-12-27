@@ -18,6 +18,7 @@ static var _wave: ArrayMesh
 static var _crown: ArrayMesh
 static var _chips: ArrayMesh
 static var _clods: ArrayMesh
+static var _shards: ArrayMesh
 static var _shots: ArrayMesh
 static var _disc: ArrayMesh
 
@@ -58,6 +59,23 @@ static func chips(soft: bool = false) -> ArrayMesh:
 		else:
 			_chips = made
 	return made
+
+
+## 뾰족한 파편: 앞(+x)이 날카롭고 뒤는 깨진 자리처럼 고르지 않다. 먹 테는 조각의 1/4 두께, 크기는 제각각 (큰 것은 벌마다 둘뿐).
+static func shards() -> ArrayMesh:
+	if _shards == null:
+		var b := _Strip.new()
+		for s in SETS:
+			var turn := VfxRng.f()
+			for i in CHIPS:
+				var c := Color(fposmod(turn + (i + VfxRng.range_f(-0.42, 0.42)) / CHIPS, 1.0), VfxRng.f(), VfxRng.range_f(0.1, 1.0), VfxRng.f())
+				var fat := VfxRng.range_f(0.1, 0.24)
+				var lean := VfxRng.range_f(-0.07, 0.07)
+				var rim := PackedVector2Array([Vector2(0.62, lean), Vector2(VfxRng.range_f(0.0, 0.25), fat), Vector2(VfxRng.range_f(-0.3, -0.1), fat * VfxRng.range_f(0.5, 1.1)),
+					Vector2(VfxRng.range_f(-0.55, -0.35), VfxRng.range_f(-0.05, 0.1)), Vector2(VfxRng.range_f(-0.3, 0.1), -fat * VfxRng.range_f(0.4, 1.0))])
+				b.chip(s, rim, VfxRng.range_f(0.75, 1.0) if i % 5 == 0 else VfxRng.range_f(0.25, 0.65), c, 1.08)
+		_shards = b.commit()
+	return _shards
 
 
 ## 바닥 한 겹: 네모 하나 (1 = 판정 끝, 고르지 않은 앞머리 몫으로 조금 넓게).
@@ -142,12 +160,12 @@ class _Strip:
 			_c.append(c)
 		_i.append_array(PackedInt32Array([v, v + 1, v + 2, v, v + 2, v + 3]))
 
-	func chip(set_no: int, rim: PackedVector2Array, size: float, c: Color) -> void:
+	func chip(set_no: int, rim: PackedVector2Array, size: float, c: Color, edge: float = 1.3) -> void:
 		for pass_i in 3:
-			var peak := Vector2(-0.08, -0.1) if pass_i > 0 else Vector2.ZERO
+			var peak := Vector2(-0.08, -0.1 if edge > 1.2 else -0.02) if pass_i > 0 else Vector2.ZERO
 			for k in rim.size():
-				var a := rim[k] * (1.3 if pass_i == 1 else 1.0)
-				var z := rim[(k + 1) % rim.size()] * (1.3 if pass_i == 1 else 1.0)
+				var a := rim[k] * (edge if pass_i == 1 else 1.0)
+				var z := rim[(k + 1) % rim.size()] * (edge if pass_i == 1 else 1.0)
 				var shade := 2.0 if pass_i == 0 else (0.0 if pass_i == 1 else clampf(0.5 + 0.55 * ((a + z) * 0.5).normalized().dot(Vector2(-0.45, -0.9)), 0.1, 1.0))
 				var v := _p.size()
 				for at: Vector2 in [peak, a, z]:

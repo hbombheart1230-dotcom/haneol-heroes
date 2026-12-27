@@ -14,6 +14,8 @@ extends Resource
 ## 벤 자국 (BladeCutFx, 29): own_cut = 가로·비스듬한 띠와 따라 겨누는 내려베기 띠 모두에 (죽림공 낫 2연). cuts = 이름으로 고른 기술에 {"기술 이름": BladeCutData}, 이름이 같은 다른 꼴이 있으면 "이름#종류"
 ## (부채꼴도 됨, null을 적으면 그 기술만 뺌). 걸린 기술은 다른 치는 그림 없이 이 획만.
 @export var own_cut: BladeCutData
+## 비스듬한 띠(band_tilt_deg, 갈라진 줄 포함)를 칠하는 붓 한 획 (33, BossElementFx.sweep): 전에 쓰던 시트의 붓결을 판정 줄 위로. own_cut보다 먼저. 대장 제 원소에만.
+@export var band_brush: ElementStrokeData
 @export var cuts: Dictionary = {}
 ## 앞으로 미는 한 획 (30, PushStrokeFx): push_distance가 있는 곧은 띠에. 다른 치는 그림 없이 이 획만 (벤 자국보다 먼저).
 @export var push: PushStrokeData
@@ -21,6 +23,8 @@ extends Resource
 @export var plant: BossHitData
 ## 둘레 쓸기 (SHOCKWAVE, 12-20 칼바람 쓸기): 둘레를 휘감는 바람 칼날 여러 갈래 (나선, ElementStrokeFx.ring).
 @export var ring: ElementStrokeData
+## 비우지 않으면 둘레 획은 이 기술에만 (무대 벌을 빌리는 정예·중장의 밀쳐내기에 덧그려지지 않게, 33).
+@export var ring_moves: PackedStringArray = PackedStringArray()
 ## 당기기 (PULL, 12-20 갈고리 당기기): 판정 띠를 따라 꼬여 감기는 바람 줄 (ElementStrokeFx.twist). 갈고리 그림은 그대로.
 @export var pull: ElementStrokeData
 ## 내려찍기 (SLAM, 12-20 군기 꽂기): 꽂은 자리에서 쓸려 나가는 바람 (ElementStrokeFx.ring, 안 → 밖). 깃발 그림은 그대로.
@@ -131,6 +135,21 @@ extends Resource
 @export_group("정예·중장 공용 기술 그림 (12-22, 무대 원소 빌리기)")
 ## 무대 원소를 빌리는 정예·중장의 공용 기술 그림(MoveVfxTable) 색 띠. 비면 군대 색(EnemyFxSet.move_ramp) 그대로.
 @export var move_ramp: VfxRamp
+## 서랍 번호가 없는 나머지 군대 그림(찌르기·돌진 끝 터짐 등)도 move_ramp로 물들임 (BorrowedMoveLook.rest). 끔 = 예전 잿빛 그대로.
+@export var tint_rest := false
+## 판정이 있는 치는 그림을 판정 크기로 (12-27): 세기 배율·붓 커지기·몸 아래 착지 배율을 크기에 안 쓰고 겹·빛에만 쓴다 —
+## 다 퍼진 그림이 예고 원 밖 영웅을 덮지 않게 (BorrowedMoveLook.snug). 끔 = 예전 크기.
+@export var snug := false
+## snug일 때 찌르기·돌진 끝 터짐(판정 없음)의 반지름 = 띠 폭 × 이 값.
+@export var tip_k := 0.9
+## 그 끝 터짐이 남는 시간 배율: 작은 터짐이 오래 서 있으면 바닥에 난 풀처럼 보인다 (명량 초록).
+@export var tip_time := 0.55
+## 창 찌르기 끝 터짐을 찌른 쪽으로 이만큼 길쭉하게 (33): 둥근 꽃이 아니라 꿰뚫고 나간 자국으로. 1 = 둥글게.
+@export var thrust_long := 1.0
+## 끝 터짐과 함께 터지는 것 (33): 몸은 맞는 폭 그대로 두고, 밖으로는 가는 조각과 금만 튀었다 바로 사라진다 ('여기까지 맞는다'로 읽히지 않게).
+@export var tip_hits: Array[BossHitData] = []
+## 그 크기 (끝 터짐 반지름의 배, tip_hits와 같은 차례, 모자라면 1).
+@export var tip_hit_k := PackedFloat32Array()
 ## 기술 그림 시간 배율: 서랍 번호(move_tag) → 배율 (없는 번호는 1). 넘치는 기술을 줄인다 — 틀이 세운 본 그림·잔향·바닥 먹의 시간·시차,
 ## 크기·판정·예고 그대로 (BorrowedMoveLook.timed).
 @export var move_time: Dictionary = {}

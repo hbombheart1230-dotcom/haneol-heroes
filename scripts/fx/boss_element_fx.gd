@@ -15,6 +15,7 @@ static func windup(e: Enemy) -> void:
 	PowderJarFx.start(e)
 	BambooReapFx.stand(e)
 	LassoSnareFx.stand(e)
+	lead_brush(e)
 	if e.attack and e.attack.data and e.attack.data.leap:
 		e.set_meta(LEAP_FROM, e.global_position)
 
@@ -70,6 +71,8 @@ static func strike(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet, origin: Vector2
 		return not ElementStrokeFx.cone(f.fx, s, origin, e.attack.aim_dir, d.radius, d.angle_degrees, side, tier,
 			size_k).is_empty()
 	if d.kind == EnemyAttackData.Kind.SHOCKWAVE:
+		if not fx.element_set().ring_moves.is_empty() and not fx.element_set().ring_moves.has(move_id(d)):
+			return false
 		return not ElementStrokeFx.ring(f.fx, s, origin, e.attack.aim_dir, d.radius, d.ring_inner, tier,
 			size_k).is_empty()
 	if d.kind == EnemyAttackData.Kind.PULL:
@@ -113,15 +116,17 @@ static func burst(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet) -> bool:
 	if d.marks and d.marks.jaws and TrapSnapFx.hit(e):  # 놓아 둔 쇠덫이 맞물린다
 		return true
 	if on(fx) and fx.element_set().spike_leaps.has(move_id(d)) and not GameTime.clock.is_valid():
-		var land := e.global_position
-		var way: Vector2 = land - (e.get_meta(LEAP_FROM, land) as Vector2)
+		var land := e.global_position if d.leap else e.attack.target_point
+		var way: Vector2 = land - (e.get_meta(LEAP_FROM, land) as Vector2) if d.leap else Vector2.ZERO
 		var s: Array = spikes(e, land, d.radius, way.normalized())
 		var struck := PilsalRange.struck(e)
 		if struck.is_empty():  # 필살에는 길이 없다: 살 곳 쪽으로 뻗고, 큰 판에 붙어 자루처럼 보였다 (메인 12-25)
 			LeapTrail.play(e.get_parent(), land - way.limit_length(300.0), land)
-		var ice: RoadFx = RoadFx.burst(LeapTrail.LAND, land, d.radius) if struck.is_empty() \
+		var ice: RoadFx = RoadFx.burst(LeapTrail.LAND if d.leap else LeapTrail.SLAM, land, d.radius) if struck.is_empty() \
 			else RoadFx.burst(LeapTrail.FINALE, struck[0], struck[1])  # 필살의 끝: 맞는 자리가 통째로 얼었다가 한 박자 뒤 깨진다. 살 곳 앞까지만
 		var up: IceSpikes = IceSpikes.burst(e.get_parent(), s[0], s[1], s[2])
+		if up and not d.leap:
+			up.roughen()
 		if up and ice and ice.get_parent() == up.get_parent():
 			up.get_parent().move_child(up, ice.get_index())  # 기둥은 언 땅 바로 위
 		return up != null
@@ -229,6 +234,101 @@ static func own_band(fx: EnemyFxSet, d: EnemyAttackData) -> ElementStrokeData:
 	if (d.kind == EnemyAttackData.Kind.THRUST and fx.element.own_band_thrust) or (d.kind == EnemyAttackData.Kind.CHARGE and fx.element.charge == null):
 		return fx.element.own_band
 	return null
+
+
+## 대장 제 비스듬한 띠의 붓 획 (BossElementSet.band_brush, 33). 빌린 무대 원소는 null.
+static func band_brush(fx: EnemyFxSet, d: EnemyAttackData) -> ElementStrokeData:
+	return fx.element.band_brush if fx and fx.element and d and d.kind == EnemyAttackData.Kind.THRUST and d.band_tilt_deg != 0.0 else null
+
+
+## 치는 순간 (EnemyAttackFx.strike): 비스듬한 띠에 제 붓 획이 있으면 그것만 긋고 true.
+static func brush_band(e: Enemy, d: EnemyAttackData) -> bool:
+	var b := band_brush(e.data.attack_fx if e.data else null, d)
+	var f := Feedback.instance
+	if b == null or e.attack == null or f == null or f.fx == null:
+		return false
+	var out: Array = e.get_meta(LEAD, [])
+	if out.is_empty() or e.get_meta(LEAD_AIM, []) != [e.attack.aim_origin, e.attack.aim_dir] or not out.all(func(x: Variant) -> bool: return is_instance_valid(x)):
+		drop_lead(e)
+		out = sweep(f.fx, b, d.strips(_from(e), e.attack.aim_dir), e.attack.aim_dir)
+	if e.has_meta(LEAD):
+		e.remove_meta(LEAD)
+	if b.before_hit:
+		for fx: ElementStrokeFx in out:
+			fx.clock = Callable()
+			fx._t = b.draw_on + b.echo_delay * (out.size() - 1)
+	return not out.is_empty()
+
+
+static func _from(e: Enemy) -> Vector2:
+	return e.attack.aim_origin if e.attack.aim_origin != Vector2.ZERO else e.global_position
+
+
+const LEAD := &"lead_brush"
+const LEAD_AIM := &"lead_brush_aim"
+
+
+## 예고 시작: 치기 직전에 그어질 붓 획을 미리 건다 (ElementStrokeData.before_hit). 나이 = 칠 때까지 남은 시간에서 거꾸로 — 늦춤·줄어든 예고도 따라간다.
+## 예고가 끊기면 사라지고, 그 사이 겨눔이 바뀌었으면 새 자리에 다시 건다.
+static func lead_brush(e: Enemy) -> void:
+	drop_lead(e)
+	var d := e.attack.data if e.attack else null
+	var b := band_brush(e.data.attack_fx if e.data else null, d)
+	var f := Feedback.instance
+	if b == null or not b.before_hit or f == null or f.fx == null:
+		return
+	var aim := [e.attack.aim_origin, e.attack.aim_dir]
+	var out := sweep(f.fx, b, d.strips(_from(e), aim[1]), aim[1])
+	var full := b.draw_on + b.echo_delay * (out.size() - 1)
+	var who: WeakRef = weakref(e)
+	for fx in out:
+		fx.clock = func() -> float: return lead_age(who.get_ref() as Enemy, d, aim, full)
+		fx._t = lead_age(e, d, aim, full)
+	e.set_meta(LEAD, out)
+	e.set_meta(LEAD_AIM, aim)
+
+
+## 미리 건 획의 나이 (0 아래 = 아직 안 보임, full = 마지막 획까지 다 그어짐). 예고가 끊겼거나 겨눔이 바뀌었으면 NAN.
+static func lead_age(e: Enemy, d: EnemyAttackData, aim: Array, full: float) -> float:
+	if e == null or e.attack == null or e.attack.state != EnemyAttack.State.WINDUP or e.attack.data != d:
+		return NAN
+	var age := full - e.attack.strike_left()
+	if age > 0.0 and aim != [e.attack.aim_origin, e.attack.aim_dir]:
+		if e.get_meta(LEAD_AIM, []) == aim:
+			lead_brush(e)
+		return NAN
+	return minf(age, full)
+
+
+static func drop_lead(e: Enemy) -> void:
+	for x: Variant in e.get_meta(LEAD, []):
+		if is_instance_valid(x):
+			(x as Node).queue_free()
+	if e.has_meta(LEAD):
+		e.remove_meta(LEAD)
+
+
+## 맞는 줄(EnemyAttackData.strips)을 따라 붓 획을 칼이 가는 쪽으로 (ElementStrokeData.lanes). 획마다 시트 속 획을 차례로 하나씩, echo_delay초씩 늦게. aim = 겨눈 쪽.
+static func sweep(parent: Node, d: ElementStrokeData, strips: Array, aim: Vector2) -> Array[ElementStrokeFx]:
+	var out: Array[ElementStrokeFx] = []
+	for i in maxi(strips.size(), d.lanes.size()):
+		var row: Array = strips[mini(i, strips.size() - 1)]
+		var lane := d.lanes[i % d.lanes.size()]
+		var way: Vector2 = (row[1] as Vector2) - (row[0] as Vector2)
+		var right := way.normalized().rotated(PI * 0.5)
+		var ahead := 1.0 if right.dot(aim) >= 0.0 else -1.0
+		var px := float(row[2]) * lane.y
+		var from: Vector2 = (row[0] as Vector2) - way * d.overrun.x + right * ahead * float(row[2]) * lane.x
+		var fx := ElementStrokeFx.band(parent, d, from, way, way.length() * (1.0 + d.overrun.x + d.overrun.y), px)
+		if fx == null:
+			return out
+		fx.delay = d.echo_delay * i
+		fx.bow_px = px * lane.z * ahead
+		if not d.sheet_lines.is_empty():
+			var k := i % d.sheet_lines.size()
+			fx.read_sheet(d.sheet_lines[k], d.sheet_half[k] * (ahead if not d.licks_up else (1.0 if right.y <= 0.0 else -1.0)))
+		out.append(fx)
+	return out
 
 
 ## 예고 자리 자국을 안 까나: 부채꼴은 mark_cone을 끈 벌, 띠는 제 띠 획이 있는 벌 (자국 원이 띠 밖으로 넘쳤음).

@@ -48,7 +48,7 @@ static func form(l: LightningSkill) -> bool:
 	return l.leap_count > 0 or l.pillar_grow > 1.0
 
 
-## 변형이 고르고 칠 수 있는 적만: 기술을 낸 자리(from)에서 기술의 끝 안, 지금 화면 안. 변형이 아니면 그대로.
+## 변형이 고를 수 있는 적만: 기술을 낸 자리(from)에서 기술의 끝 안, 지금 화면 안. 변형이 아니면 그대로.
 static func within(l: LightningSkill, foes: Array[Enemy], from: Vector2) -> Array[Enemy]:
 	return StrongestFoe.fair(foes, from, l.reach_end()) if form(l) else foes
 

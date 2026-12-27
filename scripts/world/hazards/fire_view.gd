@@ -92,7 +92,7 @@ func _build() -> void:
 ## 칸 i의 j번째 불길 밑동 (칸 가운데에서, 순수): 가로는 고루, 높이는 칸 안에서 제각각 — 옆 칸과 줄 서지 않는다.
 static func spot(i: int, j: int, c: float) -> Vector2:
 	var u := Vector2(sin(i * 12.9898 + j * 4.1) * 43758.5453, sin(i * 78.233 + j * 9.7) * 12543.123).posmod(1.0)
-	return Vector2((j + 0.15 + 0.7 * u.x) / TUFTS - 0.5, u.y * 0.80 - 0.36) * c
+	return Vector2((j + 0.02 + 0.96 * u.x) / TUFTS - 0.5, u.y * 0.84 - 0.37) * c
 
 
 ## 그 불길의 제비 0~1 (순수): 안쪽에 설지, 얼마나 클지.
@@ -191,7 +191,7 @@ func _grow(i: int, dt: float, out: Array) -> void:
 			var size := heat[k] * on
 			var half := c * 0.5 - wide(size) * 0.42  # 트인 옆으로는 맞는 칸을 넘지 않게
 			if (s.x < 0.0 and float(side[0]) > 0.0) or (s.x > 0.0 and float(side[1]) > 0.0):
-				s.x *= half * 2.0 / c
+				s.x *= half * 2.0 / c * lerpf(0.55, 1.0, lot(i, j + TUFTS))  # 트인 옆의 불길이 한 줄로 서지 않게 (33)
 			out.append([g.at[i] + s, size, _seed + k * 0.37])
 
 
@@ -206,7 +206,7 @@ static func tuft_size(u: Vector2, side: Array, luck: float, first: bool = false)
 	near = maxf(near, float(side[1]) * smoothstep(-0.05, 0.2, u.x))
 	near = maxf(near, float(side[2]) * smoothstep(0.1, -0.15, u.y))
 	near = maxf(near, float(side[3]) * smoothstep(-0.05, 0.2, u.y))
-	return maxf(near * (0.8 + 0.45 * luck), INNER * (0.4 + 0.75 * luck) if luck > 0.8 or first else 0.0)
+	return maxf(near * (0.6 + 0.7 * luck), INNER * (0.4 + 0.75 * luck) if luck > 0.8 or first else 0.0)
 
 
 ## 불길과 연기는 땅 다음에, 위쪽부터 (앞 불길이 뒤 불길을 덮게).

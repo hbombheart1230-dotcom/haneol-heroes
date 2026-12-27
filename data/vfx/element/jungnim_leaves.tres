@@ -26,6 +26,7 @@
 [ext_resource type="Resource" path="res://data/vfx/flow/jungnim_reap_cut.tres" id="reap_cut"]
 [ext_resource type="Resource" path="res://data/vfx/flow/jungnim_claw_cut.tres" id="claw_cut"]
 [ext_resource type="Resource" path="res://data/vfx/flow/jungnim_scythe.tres" id="own_cut"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/jungnim_hero/slash.png" id="t_slash"]
 
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
@@ -106,6 +107,26 @@ paint_from = 0.0
 paint_out = false
 glow = 0.0
 
+[sub_resource type="Resource" id="BandBrush"]
+; 낫 (33): 전에 쓰던 낫 그림의 큰 획과 작은 획을 판정 띠에 나란히. 칼날 모양 도형을 쓰지 않는다 (사용자)
+script = ExtResource("2_stroke")
+body_tex = ExtResource("t_slash")
+sheet_lines = Array[PackedVector2Array]([PackedVector2Array(0.33, 0.71, 0.55, 0.67, 0.71, 0.6, 0.82, 0.47, 0.85, 0.37, 0.77, 0.28, 0.66, 0.255), PackedVector2Array(0.12, 0.625, 0.3, 0.6, 0.44, 0.555, 0.545, 0.47, 0.59, 0.38, 0.53, 0.3, 0.4, 0.262)])
+sheet_half = PackedFloat32Array(0.075, 0.05)
+lanes = PackedVector3Array(0.22, 0.72, 0.1, -0.27, 0.55, 0.15)
+overrun = Vector2(0.05, 0.16)
+tail_w = 1.0
+tip_w = 1.0
+tint = Color(1, 1, 1, 1)
+grow = 1.0
+under_bodies = true
+start_k = 0.68
+draw_on = 0.08
+hold = 0.105
+dry = 0.2
+dry_fade = 0.6
+echo_delay = 0.03
+
 [sub_resource type="Resource" id="OwnBand"]
 ; 12-22 (사용자 '예고와 효과가 안 맞는다'): 뛰어 덮치기 = 띠를 따라 먹 한 획 (양옆 띠는 흩날리는 잎, BandScatterFx)
 script = ExtResource("2_stroke")
@@ -127,6 +148,7 @@ frenzy = ExtResource("frenzy_el")
 frenzy_ring = Color(0.36, 0.7, 0.38, 1)
 element = &"leaves"
 own_band = SubResource("OwnBand")
+band_brush = SubResource("BandBrush")
 own_cut = ExtResource("own_cut")
 cuts = {
 "대숲 낫질#3": ExtResource("reap_cut"),
@@ -146,6 +168,8 @@ late = SubResource("LateStack")
 late_k = 0.95
 late_moves = PackedStringArray("대숲 낫질")
 move_ramp = ExtResource("r_move")
+tint_rest = true
+snug = true
 ; 정예·중장 공용 기술 그림 시간 (12-22 효과 볼륨 3회차, &"" = 서랍 번호 없는 공격, 영웅 같은 단계 90~130% 목표 — 진하기 아닌 머무는 시간으로)
 move_time = {
 &"지2": 0.85,

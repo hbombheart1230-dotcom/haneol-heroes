@@ -63,6 +63,12 @@ static func drop(e: Enemy) -> void:
 
 ## CommanderMovesActs.tick 끝 (다른 행동이 걸음을 안 바꿨을 때). chase를 바꿔 돌려준다.
 static func steer(e: Enemy, p: Player, d: CommanderMovesData, chase: Vector2, now: float) -> Vector2:
+	var pair := BossEscortWalk.velocity_of(e)  # 대장과 호위가 나란히 서고 비켜서는 걸음이 대형·붙기 차례보다 먼저 (33)
+	if pair != Vector2.INF:
+		if _holder == e.get_instance_id() and e.attack.windup_serial != _serial:
+			_release(e, now, d, "strike")
+		drop(e)
+		return pair
 	if not d.engage_on or not applies(e):
 		drop(e)
 		if d.engage_on and keeps_row(e) and CommanderFormation.has_slot(e, p):  # 쏘는·돕는 적장: 뒷줄 제자리

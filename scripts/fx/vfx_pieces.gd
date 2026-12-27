@@ -252,9 +252,9 @@ func _draw_paint(scroll: bool) -> void:
 			var t := float(st["t"])
 			var size := float(st["size"]) * lerpf(1.0, float(st["grow"]), 1.0 - pow(1.0 - t / float(st["life"]), 2.0))
 			BossBrush.fan(layer.get_canvas_item(), d.decal_at(t), d, st["pos"], size, float(st["rot"]),
-				StrokeReveal.progress(t, StrokeReveal.pieces_on(d)), d.ink_color(float(st["bright"]), 1.0), float(st["start"]))
+				StrokeReveal.painted(d, t, StrokeReveal.pieces_on(d)), d.ink_color(float(st["bright"]), 1.0), float(st["start"]))
 		elif _painting(st) and (d.piece_mode == SkillVfxData.PieceMode.SCROLL) == scroll:
-			_drawer.draw_set(self, st, layer, StrokeReveal.progress(float(st["t"]), StrokeReveal.pieces_on(d)))
+			_drawer.draw_set(self, st, layer, StrokeReveal.painted(d, float(st["t"]), StrokeReveal.pieces_on(d)))
 
 
 ## 4단계 먹 표지: 붓 먹 점이 번지며 옅어짐 (빛 층과 같은 크기 흐름).
