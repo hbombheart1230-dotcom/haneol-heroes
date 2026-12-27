@@ -1,13 +1,13 @@
 class_name SnowCling
 extends Node2D
 ## 눈보라에 걸린 표시 (모용희 33): 바람 불어오는 쪽 몸 반에 눈이 쌓인다 — 맞서 있으면 차오르고, 등지면 바람 쪽으로 털려 날아간다.
-## 12-27 처음 보는 눈 둘 다 몸에 남은 것이 없어 "멀쩡히 서 있다"고 했다. 있는 붓 방울 그림 한 장, 그리기 한 번.
+## 12-27 처음 보는 눈 둘 다 몸에 남은 것이 없어 "멀쩡히 서 있다"고 했다. 있는 붓 획 그림 한 장, 그리기 한 번.
 
 const UP_TIME := 0.9  ## 다 쌓이는 초
 const OFF_TIME := 0.3  ## 털리는 초
 const BODY := Vector2(25.0, 52.0)  ## 허리 가운데에서 몸 가장자리까지 (px)
 const FAN := 1.6  ## 바람 쪽을 가운데로 양옆 라디안
-const CLUMPS := 12
+const CLUMPS := 14
 const PX := 30.0
 const FLY := 90.0  ## 털린 눈이 날아가는 px
 
@@ -75,4 +75,4 @@ func _clumps(at: Vector2, wind: Vector2, k: float, a: float, pal: FlowPaletteDat
 		for i in CLUMPS:
 			var s := PX * grown(i, k) * ([1.22, 1.0, 0.6][pass_i] as float) * (1.0 + 0.25 * sin(i * 4.1))
 			if s > 2.0:
-				InkPaint.stamp(self, InkPaint.DOT, at + spot(i, wind) + (Vector2(-2, -3) if pass_i == 2 else Vector2.ZERO), i * 1.9, Vector2(s * 1.2, s), Color(col, a))
+				InkPaint.stamp(self, InkPaint.STROKE, at + spot(i, wind) + (wind * -3.0 if pass_i == 2 else Vector2.ZERO), wind.angle() + 0.12 * sin(i * 1.9), Vector2(s * 1.9, s * 0.62), Color(col, a))  # 바람에 쓸려 붙은 눈발: 둥근 덩이는 솜·연기로 읽혔다

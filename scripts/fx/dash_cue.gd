@@ -12,12 +12,14 @@ const INK := Color(0.07, 0.045, 0.035, 0.9)
 const PALE := Color(0.98, 0.94, 0.82, 0.95)
 const PX := 84.0
 const HEAD_ROOM := 66.0  ## 위를 가리킬 땐 머리를, 아래는 체력 막대를 비켜 더 멀리
-const BAR_ROOM := 34.0
+const BAR_ROOM := 62.0
+const LINE_GAP := 0.62  ## 화살촉과 붓줄 사이 (화살촉 크기의 몫): 붙으면 삼지창으로 읽혔다 (12-27 처음 보는 눈)
 const NEXT := 70.0  ## 둘째 화살촉까지
 const HZ := 2.2
 const FADE := 0.16
 const WALK_HZ := 1.1  ## 걷기 화살촉: 쏘지 않고 천천히
-const WALK_OUT := Vector2(92.0, 132.0)  ## 걷힌 길 안쪽: 몸·무기에 안 겹치게
+const WALK_OUT := Vector2(120.0, 190.0)  ## 걷힌 길로 들어서는 자리: 몸·무기에 안 겹치게
+const WALK_STEPS := 2  ## 길을 따라 놓이는 수: 하나면 어디로 가라는지가 흰 눈에 묻혔다
 
 var run: WeakRef
 var boss: WeakRef
@@ -143,10 +145,10 @@ func _draw() -> void:
 		if tail < 4.0:
 			continue
 		var side := _way.orthogonal() * line.x * PX
-		var mid := from + _way * (far - PX * 0.2 - tail * 0.5) + side
+		var mid := from + _way * (far - PX * LINE_GAP - tail * 0.5) + side
 		InkPaint.stamp(self, InkPaint.STROKE, mid, _way.angle() + PI, Vector2(tail + 8.0, line.z + 8.0), Color(INK, INK.a * a))
 		InkPaint.stamp(self, InkPaint.STROKE, mid, _way.angle() + PI, Vector2(tail, line.z), Color(PALE, PALE.a * a))
-	for i in _n:
+	for i in _n * (WALK_STEPS if walk else 1):
 		var at := from + _way * (far + NEXT * i)
 		InkPaint.stamp(self, InkPaint.ARROW_HEAD, at, _way.angle(), sz * 1.32, Color(INK, INK.a * a))
 		InkPaint.stamp(self, InkPaint.ARROW_HEAD, at, _way.angle(), sz, Color(PALE, PALE.a * a))

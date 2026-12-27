@@ -40,9 +40,9 @@ void fragment() {
 		vec2 r = w - hero.xy;
 		vec2 l = vec2(dot(r, wind), dot(r, vec2(-wind.y, wind.x)));
 		float along = l.x / lane;
-		float half_w = 58.0 + 70.0 * clamp(along, 0.0, 1.0) + rough * 0.22;
-		float inside = smoothstep(-0.05, 0.12, along) * (1.0 - smoothstep(0.72, 1.05, along + (big - 0.5) * 0.3));
-		v *= 1.0 - inside * (1.0 - smoothstep(half_w, half_w + 46.0, abs(l.y)));
+		float half_w = 62.0 + 46.0 * clamp(along, 0.0, 1.0) + rough * 0.18;
+		float inside = smoothstep(-0.05, 0.12, along) * (1.0 - smoothstep(0.86, 1.08, along + (big - 0.5) * 0.2));
+		v *= 1.0 - inside * (1.0 - smoothstep(half_w, half_w + 30.0, abs(l.y)));
 		// 양옆으로 밀려 쌓인 눈둑
 		float e = (abs(l.y) - half_w - 16.0) / 17.0;
 		ridge = inside * exp(-e * e) * smoothstep(0.30, 0.62, big * 0.6 + hair * 0.4) * open_k;
