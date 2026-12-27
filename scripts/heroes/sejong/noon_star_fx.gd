@@ -1,7 +1,7 @@
 class_name NoonStarFx
 extends Node2D
 ## 짝패 '정오의 별'의 그림과 한 방 (32): 바늘 끝에 붙은 빛이 판의 눈금을 따라 돌다가, '오'에 서는 순간 판을 떠나 휘어 솟고, 하늘에서 작은 별 여럿으로 갈라져 가장 센 적과 그 둘레의 그늘 위로 곧게 떨어진다 (33: 유성의 불덩이 대신, 비스듬히 하나가 박히는 꽂히는 별과 갈리게).
-## 센 적에게 가는 첫 별만 굵은 금빛 붓 획으로 내리꽂히고, 닿은 자리에 세로로 긴 붓 별이 선다 (여섯이 다 같은 크기라 어느 별이 치는지 금빛 판 위에서 안 읽혔다).
+## 센 적에게 가는 첫 별만 굵은 금빛 붓 획으로 내리꽂히고, 닿은 자리에 세로로 긴 붓 별이 꽂혔다가 곧 걷힌다 (여섯이 다 같은 크기라 어느 별이 치는지 금빛 판 위에서 안 읽혔다).
 ## 새 그림 없음: 붓 꼬리(StarTail)와 도는 별의 그림, 유성의 터짐 그대로 (MeteorSkill.strike, 크기 eff.size배, 여진 없이 한 번). 닿기 lock_before초 전에 자리를 못박아, 비키면 빗나간다.
 ## 닿는 순간 적의 발밑에서 흙과 먹이 옆으로 퍼지고 (BossHitFx, 적 아래 층), 맞은 센 적은 크게 휘청이며, 둘레 졸병은 바깥으로 반 걸음 밀린다.
 ## 닿는 때(정오 + 0.36초)는 바늘이 '자' 쪽 적을 다시 훑기 전의 조용한 틈: 한 바퀴 끝에 두면 바늘 타격 그림에 묻혔다.
@@ -158,7 +158,7 @@ func drop() -> ArrayMesh:
 	return SjBrushMesh.ribbons(ways)
 
 
-## 닿은 붓 별: 빛살 넷 (끝 → 가운데), 위가 길고 아래가 짧다: 땅에 꽂혀 선 별.
+## 닿은 붓 별: 빛살 넷 (끝 → 가운데), 위가 길고 옆과 아래가 짧다: 땅에 꽂힌 별. 가운데가 가장 굵다 (hairs).
 func rays() -> ArrayMesh:
 	var ways: Array[PackedVector2Array] = []
 	for out: Vector2 in [Vector2(eff.lead_ray.x, 0), Vector2(0, -eff.lead_ray.y), Vector2(-eff.lead_ray.x, 0), Vector2(0, eff.lead_ray.z)]:
@@ -179,10 +179,11 @@ func _paint() -> void:
 		_brush.position = aim
 		m.set_shader_parameter("age", 1.0 - sqrt(1.0 - gone * gone))  # 획의 머리 = 떨어지는 별 (fall의 k²)
 		return
-	var k := clampf((_t - land_at()) / eff.star_stay, 0.0, 1.0)
+	var k := clampf((_t - land_at()) / eff.lead_time, 0.0, 1.0)  # 크게 꽂혔다가 가늘어지며 걷힌다
+	_brush.visible = k < 1.0
 	_brush.position = aim - Vector2(0, eff.lead_lift)
-	_brush.scale = Vector2.ONE * lerpf(0.8, 1.0, 1.0 - pow(1.0 - minf(k / 0.2, 1.0), 3.0))
-	for row: Array in [["split", false], ["age", 1.0], ["tail", 1.0], ["thick", eff.lead_ray_px * (1.0 + 0.5 * exp(-k * 10.0))], ["heat", 1.4 * maxf(1.0 - k * 2.5, 0.0)], ["gone", clampf((k - 0.35) / 0.65, 0.0, 1.0)]]:
+	_brush.scale = Vector2.ONE * lerpf(eff.lead_pop, 1.0, 1.0 - pow(1.0 - k, 2.0))
+	for row: Array in [["split", false], ["hairs", eff.lead_hairs], ["age", 1.0], ["tail", 1.0], ["thick", eff.lead_ray_px * (1.0 - 0.7 * k)], ["heat", 1.5 * (1.0 - minf(k * 2.0, 1.0))], ["faint", 1.0 - k * k * k]]:
 		m.set_shader_parameter(row[0], row[1])
 
 

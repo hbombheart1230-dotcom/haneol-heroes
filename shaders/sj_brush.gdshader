@@ -13,6 +13,7 @@ uniform float stamp_at = 0.4;    // 찍히는 순간 (kind 0)
 uniform float lift = 0.28;       // 찍히기 전에 떠 있는 만큼 더 크게
 uniform float tail = 0.55;       // 꼬리 길이 (길의 몫, kind 1)
 uniform bool split = false;      // 꼬리가 마른 붓처럼 세 갈래로 갈라져 끝난다 (kind 1)
+uniform float hairs = 0.0;       // 0보다 크면 붓 그림 대신 털 이만큼: 머리에서 가장 굵고 털마다 다른 길이로 가늘게 빠진다 (kind 1)
 uniform float gone = 0.0;        // 0~1 결을 따라 마른다
 uniform float heat = 0.0;
 uniform float faint = 1.0;       // 통째로 옅게 (오래 켜져 있는 획)
@@ -114,11 +115,24 @@ void fragment() {
 	}
 	vec4 b = texture(stroke_tex, p);
 	float light = dot(b.rgb, vec3(0.333));
+	if (hairs > 0.5 && kind == 1) {  // 붓 그림은 배가 불러 짧은 획에서 잎으로 보인다
+		float back = (1.0 - (1.0 - clamp(age / fly, 0.0, 1.0)) * (1.0 - clamp(age / fly, 0.0, 1.0)) - t) / tail;
+		float lane = min((u * 0.5 + 0.5) * hairs, hairs - 0.001);
+		float who = floor(lane) + n * 5.0;
+		float mid = abs((floor(lane) + 0.5) / hairs * 2.0 - 1.0);
+		float thin = back / ((1.0 - 0.85 * mid) * (0.74 + 0.26 * hash(vec2(who, floor(seed)))));
+		float off = abs(fract(lane) - 0.5);
+		float wide = 0.5 * (1.0 - 0.75 * pow(min(thin, 1.0), 1.5));
+		b.a = 1.0;
+		ends = (1.0 - smoothstep(0.9, 1.0, thin)) * (1.0 - smoothstep(wide - 0.06, wide + 0.08, off) * smoothstep(0.0, 0.25, thin));
+		light = 0.3 + 0.22 * hash(vec2(who, floor(seed) + 3.0));  // 해시계의 짙은 금
+		edge = 1.0 - 0.8 * smoothstep(wide - 0.2, wide, off) * smoothstep(0.0, 0.2, thin);
+	}
 	float a = b.a * show * ends * faint * (1.0 - smoothstep(hair * 0.55, hair * 0.55 + 0.45, gone * 1.05 - (1.0 - t) * 0.05));
 	if (a < 0.01) {
 		discard;
 	}
-	float body = smoothstep(0.16, 0.6, light) * edge;
+	float body = (hairs > 0.5 && kind == 1 ? 1.0 : smoothstep(0.16, 0.6, light)) * edge;
 	vec3 c = mix(deep.rgb, gold.rgb, smoothstep(0.25, 0.62, light));
 	c = mix(c, hot.rgb, smoothstep(0.66, 0.8, light) * 0.3 + heat * 0.6 * body);
 	c = mix(c, ink.rgb, (1.0 - body) * (1.0 - inner * 0.85));

@@ -226,6 +226,7 @@ static func fire_arrow(e: Enemy) -> void:
 		a.shooter = e
 		a.volley_key = VolleyBeat.key_for(e)
 		a.visual_scale = e.data.shot_scale if e.data else 1.0
+		a.streak = ShotTrailData.streak_of(e, d)
 		if d.stick_on_miss and MetaRef.valid(e.target) is Player:  # 쏠 때 영웅 자리에서 꽂힌다
 			a.stick_at = tip.distance_to((MetaRef.valid(e.target) as Player).global_position)
 		e.get_parent().add_child(a)
