@@ -163,7 +163,7 @@ func hit(en: Enemy, dmg: int, stop: bool = true, power: int = HitReaction.Power.
 	return true
 
 
-## 졸병 채움(SkillDef.soldier_fill)만 뺀 같은 시전: 채움은 가늘어지거나 좁아진 자리의 몫이라, 그렇지 않은 타(하늘 벼락, 터지는 먹의 큰 한 방)는 이것으로 친다.
+## 졸병 채움(SkillDef.soldier_fill)만 뺀 같은 시전: 채움은 가늘어지거나 좁아진 자리의 몫이라, 그렇지 않은 타(하늘 벼락, 터지는 먹의 큰 한 방)는 이것으로 친다. 시전마다 한 번만 만든다 (퍽 소리·칼 박힘을 이미 냈는지는 나누지 않는다).
 func unfilled() -> SkillContext:
 	if skill == null or skill.soldier_fill.is_empty():
 		return self
