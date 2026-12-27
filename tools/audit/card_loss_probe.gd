@@ -8,6 +8,8 @@ extends SceneTree
 ## HH_LOSS_PLAN=charge-counter-dash: 여러 기술을 HH_LOSS_GAP초(기본 3) 사이로 이어 쓴다 (칸의 패만 바뀐다). HH_LOSS_PLUS=critter_more.3: 늘 같이 끼우는 패. HH_LOSS_SET=counter.break_share.0: 기술 값 바꿔 재기.
 ## HH_LOSS_RUN=1: 영웅이 서 있지 않고 걷다가 기술을 낸 0.3초 뒤 내달린다 (한 번은 저쪽, 한 번은 이쪽. 32 변형을 움직이며 견줌).
 ## HH_LOSS_ONLY=canvas_clamp-plum_rain: 변형 견줌에서 이 변형만 (씨앗을 많이 돌릴 때).
+## HH_LOSS_ROAD=1: 시전마다 대장을 길 한가운데에 다시 세운다 (벽력돌파·파도격: 한 대의 피해가 같은지). 기본은 영웅 둘레 아무 쪽이고, 영웅이 제자리에서 같은 길로만 쏘아 대장이 뛰어넘으면 빗나간다.
+## HH_LOSS_BOSS=elite_warrior: 대장 자리에 이 적 하나 (중장 재기).
 ## HH_LOSS_ROW=wide: 이 줄의 패만. HH_LOSS_MIXED=1: 섞임 자리만 (떼와 대장을 한 싸움에서).
 ## HH_LOSS_PORTRAIT=1: 폰 세로 화면 (720x1280). 없으면 headless 창이 정사각(가로 1174)이라 화면 안만 맞는 기술의 값이 폰과 다르다. [card-loss-view]가 잰 화면.
 ## 줄: [card-loss] <영웅> <칸> <자리> <패> <장> seed <씨앗>: 떼 a 대장 b 보임 a' 보임대장 b' (맞는 순간 화면에 보이던 적의 몫) 타 c 쓴 번 d 늦춤 e 초 f  (e = 한때 가장 많이 늦춰진 적 수, f = 늦춰진 적·초)
@@ -17,7 +19,14 @@ const SLOTS := {&"tap": SkillCaster.Slot.TAP, &"dash": SkillCaster.Slot.DASH, &"
 const EVERY := {&"tap": 1.7, &"dash": 3.0, &"charge": 5.0, &"counter": 6.0}
 const SECS := 10.0
 const SOLDIER := "res://data/enemies/waegun_soldier.tres"
-const BOSS := "res://data/enemies/boss_general.tres"
+
+## 일부러 앞 차례보다 낮게 두는 칸 (메인 12-27): "영웅 칸/기술/자리 앞줄>뒷줄" → 이 비율까지는 봐준다. 그보다 더 내려가면 여전히 [guard-fail].
+## 풀벌레 부르기 혼자 대장 하나만 때릴 때뿐이다. 풀벌레는 대장에게 혼자서는 약하고, 모아서 매화로 터뜨릴 때 세다 (사용자 규칙).
+## 두 장째는 한 마리가 무는 몫이 반 (focus_bite_k 0.5), 완성은 대장 몸에 다섯까지만 앉고 작은 나비가 없다 (full_boss_k 1.0). 떼와 매화를 낀 자리는 봐주지 않는다.
+const LOW_ON_PURPOSE := {
+	"shin_saimdang tap/tap/대장 1m0>2m0": 0.85,  # 잰 값 0.91
+	"shin_saimdang tap/tap/대장 4m0>4m4": 0.58,  # 잰 값 0.63
+}
 
 var hero := &""
 var _slot_now := &""
@@ -117,6 +126,7 @@ func _guard_check(k: float) -> bool:
 	if k <= 0.0:
 		return false
 	var bad := false
+	var steps := _env("HH_LOSS_ROWS", "").split("-", false)
 	for gk: String in _guard:
 		var rows: Array = _guard[gk]
 		for i in range(1, rows.size()):
@@ -125,7 +135,10 @@ func _guard_check(k: float) -> bool:
 				print("[guard-skip] %s 차례 %d: 앞 총 %d 너무 작음" % [gk, i, rows[i - 1]])
 				continue
 			print("[guard] %s 차례 %d 총 %d (앞의 %.2f)" % [gk, i, rows[i], ratio])
-			if ratio < k:
+			var low := float(LOW_ON_PURPOSE.get("%s %s %s>%s" % [hero, gk, steps[i - 1], steps[i]], k)) if i < steps.size() else k
+			if ratio < k and ratio >= low:
+				print("[guard-known] %s 차례 %d: %.2f (일부러, 봐주는 끝 %.2f)" % [gk, i, ratio, low])
+			elif ratio < k:
 				print("[guard-fail] %s 차례 %d: %.2f < %.2f" % [gk, i, ratio, k])
 				bad = true
 	return bad
@@ -213,6 +226,11 @@ func _open(id: StringName, n: int) -> void:
 	SynergyState.announce.clear()
 
 
+## 길 꼴 기술의 길 한가운데 (HH_LOSS_ROAD): 벽력돌파는 내달려 온 뒤쪽, 파도격은 바라보는 앞.
+func _on_road() -> Vector2:
+	return Vector2(-110, 25) if hero == &"gwanggaeto" else Vector2(170, 0)
+
+
 ## 움직이는 영웅의 자리: 기술을 낸 0.3초 뒤 0.2초에 260을 내달려 건너편으로, 그 사이에는 위아래로 걷는다.
 func _strafe(f: int, every: float) -> Vector2:
 	var t := f / 60.0
@@ -265,9 +283,9 @@ func _fight(plan: Array, with_boss: bool, sd: int) -> String:
 	var boss: Enemy = null
 	for i in foes + (1 if with_boss else 0):
 		var is_boss := with_boss and i == foes
-		var d := (load(BOSS if is_boss else SOLDIER) as EnemyData).duplicate() as EnemyData
+		var d := (load(("res://data/enemies/%s.tres" % _env("HH_LOSS_BOSS", "boss_general")) if is_boss else SOLDIER) as EnemyData).duplicate() as EnemyData
 		d.xp = 0
-		var e := sp.spawn_at(d, spot + (Vector2.from_angle(turn) * 150.0 if is_boss else (Vector2.RIGHT * (110.0 + 55.0 * i) if _env("HH_LOSS_LINE", "") != "" else (Vector2.RIGHT.rotated(deg_to_rad(-60.0 + 120.0 * fmod(i * 0.618, 1.0))) * (150.0 + 300.0 * float(i) / maxf(foes - 1, 1)) if _env("HH_LOSS_FAN", "") != "" else Vector2.from_angle(turn + i * 2.39996) * (90.0 + 18.0 * i)))))
+		var e := sp.spawn_at(d, spot + ((_on_road() if _env("HH_LOSS_ROAD", "") != "" else Vector2.from_angle(turn) * 150.0) if is_boss else (Vector2.RIGHT * (110.0 + 55.0 * i) if _env("HH_LOSS_LINE", "") != "" else (Vector2.RIGHT.rotated(deg_to_rad(-60.0 + 120.0 * fmod(i * 0.618, 1.0))) * (150.0 + 300.0 * float(i) / maxf(foes - 1, 1)) if _env("HH_LOSS_FAN", "") != "" else Vector2.from_angle(turn + i * 2.39996) * (90.0 + 18.0 * i)))))
 		if e == null:
 			continue
 		body.append(e)
@@ -304,6 +322,8 @@ func _fight(plan: Array, with_boss: bool, sd: int) -> String:
 					log["pile"].append("%.1f" % CritterPile.strength(CritterPile.on_body(self, player, boss), player))
 				if plan[i] == &"dash":
 					player.set("_dash_start_pos", player.global_position + Vector2(-260, 60).normalized() * player.hero.dash_distance)
+				if _env("HH_LOSS_ROAD", "") != "" and is_instance_valid(boss):
+					boss.global_position = spot + _on_road()
 				caster.cast(SLOTS[plan[i]], 1.0 if plan[i] == &"charge" else 0.0, 1.0, 0.0)
 		await _frame()
 		player.global_position = spot + (_strafe(f, float(EVERY[plan[0]])) if _env("HH_LOSS_RUN", "") != "" else Vector2.ZERO)
