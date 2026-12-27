@@ -105,7 +105,7 @@ func test_a_broken_windup_drops_the_rope() -> void:
 
 func test_only_this_move_and_warmed_up() -> void:
 	var s: BossElementSet = load("res://data/vfx/element/galohan_earth.tres")
-	assert_array(s.snares.keys()).contains_exactly([MOVE])
+	assert_array(s.snares.keys()).contains_exactly([MOVE, "frenzy_lasso"])  # 뒤엣것 = 광폭 당기기 (33)
 	var found := FxWarmup.collect([load("res://data/vfx/enemy/galohan_snare.tres")])  # 이 자료 하나로도 (갈로한의 다른 줄이 이미 데우므로)
 	assert_array(found["flow"]).contains([RopeStrand.SHADER])
 
@@ -236,9 +236,7 @@ func test_the_frenzy_pull_throws_the_same_noose_along_its_lane() -> void:
 		assert_float(v.radius).is_equal(d.width * 0.5)
 		e.attack.target_point = Vector2(0, d.length * 3.0)
 		assert_float(v._spot(e.attack).distance_to(e.global_position)).is_less_equal(d.length + 1.0)
-		var p: Player = auto_free((load("res://scenes/player.tscn") as PackedScene).instantiate())
-		e.get_parent().add_child(p)
-		e.target = p
+		_hero(e, Vector2(0, 260))
 		e.attack.last_hit = hit
 		assert_bool(LassoSnareFx.strike(e, e.attack.data)).is_true()
 		v._process(v.data.cinch + 0.01)
