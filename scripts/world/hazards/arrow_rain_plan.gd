@@ -4,10 +4,17 @@ extends RefCounted
 
 ## 차례 k(0부터)가 맡는 높이 띠 (화면 높이 몫, 위 → 아래, 위아래 margin 밖까지).
 static func band(d: ArrowRainSceneData, k: int) -> Vector2:
-	var n := d.volleys.size()
+	var tot := 0.0
+	var acc := 0.0
+	for i in d.volleys.size():
+		var w := d.band_weights[i] if i < d.band_weights.size() else 1.0
+		tot += w
+		if i < k:
+			acc += w
+	var wk := d.band_weights[k] if k < d.band_weights.size() else 1.0
 	var lo := -d.margin
 	var span := 1.0 + d.margin * 2.0
-	return Vector2(lo + span * k / n, lo + span * (k + 1) / n)
+	return Vector2(lo + span * acc / tot, lo + span * (acc + wk) / tot)
 
 
 ## 차례 k가 닿는 때: 판정 획이 그 띠 가운데에 닿는 때와 같다 (그림과 판정이 같은 순간).
@@ -34,7 +41,7 @@ static func arrows(d: ArrowRainSceneData) -> Dictionary:
 			off.append(rng.randf_range(-d.jitter, d.jitter))
 			fall.append(rng.randf_range(d.fall_time.x, d.fall_time.y))
 			length.append(rng.randf_range(d.arrow_len.x, d.arrow_len.y))
-			lean.append(deg_to_rad(rng.randf_range(-d.lean_deg, d.lean_deg)))
+			lean.append(deg_to_rad(d.lean_base_deg + rng.randf_range(-d.lean_deg, d.lean_deg)))
 			volley.append(k)
 			wob.append(1.0 if rng.randf() < 0.5 else -1.0)
 	return {"land": land, "off": off, "fall": fall, "length": length, "lean": lean, "volley": volley, "wob": wob}
