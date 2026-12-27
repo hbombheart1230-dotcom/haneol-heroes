@@ -145,7 +145,7 @@ func _bamboo(u: float, under: bool) -> void:
 		for k in STALK_STEPS + 1:
 			var t := float(k) / STALK_STEPS
 			var ang := bend * pow(t, 0.6)
-			var across := Vector2.from_angle(ang) * wide
+			var across := Vector2.from_angle(ang * 0.3) * wide  # 넓은 무더기라 가로 줄은 조금만 돌린다 (다 돌리면 밑동이 접혀 잘린 듯 보인다)
 			_ink.edge(p - across, p + across, 1.0 - t, Color(1, 1, 1, 1.0 - gone), k > 0, true)
 			p += Vector2(sin(ang), -cos(ang)) * tall / STALK_STEPS
 	show.stamps += _ink.flush(show._cv, d.bamboo_tex)
