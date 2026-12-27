@@ -12,7 +12,7 @@ static func may_start(a: EnemyAttack, self_pos: Vector2, player: Player) -> bool
 	DrawnMoveDue.settle(a)
 	if not DrawnMoveDue.waiting(a) and not ((a._chained or dist <= a.data.trigger_range + a._walkup()) and gates_open(a, self_pos)):
 		return false
-	return DrawnMoveDue.take(a, self_pos, dist) or not DrawnMoveDue.waiting(a)  # 어려움·지옥 대장: 오래 안 나온 뽑힌 기술 먼저
+	return DrawnMoveDue.take(a, self_pos, dist) or not DrawnMoveDue.waiting(a)  # 지옥 대장: 오래 안 나온 뽑힌 기술 먼저
 
 
 ## 거리·쿨다운 말고 모든 시작 문 (틱 밖 시작 — 맞춰 덤비기 SYNC·끝 자리 내려치기 DASH_END — 도 여기를 지난다, 12-20:

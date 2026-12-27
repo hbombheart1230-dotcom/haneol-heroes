@@ -1,9 +1,10 @@
 class_name DrawnMoveDue
 extends RefCounted
-## 오래 안 나온 뽑힌 기술 먼저 (어려움·지옥 대장, 메인 12-28 '가'): 뽑히고도 60초 열 번 가운데 6~9번은 한 번도 안 나왔다 —
+## 오래 안 나온 뽑힌 기술 먼저 (지옥 대장만, 메인 12-28): 뽑히고도 60초 열 번 가운데 6~9번은 한 번도 안 나왔다 —
 ## 닿는 거리가 200~300px로 짧고 바탕 공격과 같은 종류라 고르기에서 빠지기 때문. 골라 둔 공격이 시작하려는 바로 그때(EnemyAttackPhase.may_start) 닿으면
 ## 그것 대신 먼저 낸다 (아직 걸어가는 중에 끼우면 공격이 하나 더 생긴다: 지옥 받는 피해 +23%, 12-28 셈) — 미리 골라 두면 영웅이 물러났을 때 그것만 기다리며 쫓아다닌다 (검토 12-28).
-## 필살·광폭 공격·무력화처럼 고르기 밖에서 끼운 것과 칼질·이어치기는 바꾸지 않는다. 공격 횟수·피해·예고는 그대로.
+## 필살·광폭 공격·무력화처럼 고르기 밖에서 끼운 것과 칼질·이어치기는 바꾸지 않는다. 피해·예고는 그대로.
+## 여섯 씨앗 셈 (12-28): 지옥은 받는 피해 ×0.90, 첫 타 -0.5%, 이어치기 +1.8%, 한 번도 안 나온 칸 54 → 9. 어려움은 첫 타가 5.5% 줄어 켜지 않는다.
 
 const META := &"drawn_due"  ## {기술 이름: 마지막으로 예고가 나온 때 (EnemyAttack.age)}
 const PUT := &"drawn_put"  ## 앞세워 끼운 기술. 바로 앞 기술이 이것이면 쉰다 (칼질은 세지 않는다). 저절로 골라진 뽑힌 기술은 막지 않는다 —
@@ -15,9 +16,9 @@ const WAIT := 12.0
 const REACH := 1.3  ## 다가서며 치는 기술(돌진·뛰어들기)은 닿는 거리의 이만큼까지. 제자리 기술은 닿는 거리 안에서만
 
 
-## 싸움 시작 (BossStaging): 보통과 중장은 켜지 않는다 — 고르기가 전과 똑같다.
+## 싸움 시작 (BossStaging): 보통·어려움과 중장은 켜지 않는다 — 고르기가 전과 똑같다.
 static func setup(e: Enemy) -> void:
-	if e == null or e.attack == null or e.data == null or not e.data.is_boss or e.difficulty_mode < 1:
+	if e == null or e.attack == null or e.data == null or not e.data.is_boss or e.difficulty_mode < 2:
 		return
 	var seen := {}
 	for d in BossDraw.picks_of(e.data):

@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 어려움·지옥 대장: 12초 넘게 안 나온 뽑힌 기술을 먼저 고른다 (DrawnMoveDue, 메인 12-28 '가'). 보통은 고르기가 전과 똑같다.
+## 지옥 대장: 12초 넘게 안 나온 뽑힌 기술을 먼저 고른다 (DrawnMoveDue, 메인 12-28). 보통·어려움은 고르기가 전과 똑같다.
 
 const K := EnemyAttackData.Kind
 
@@ -26,24 +26,48 @@ func _boss(list: Array[EnemyAttackData], mode: int, big := true) -> Enemy:
 	return e
 
 
-func test_only_hard_and_hell_commanders_turn_it_on() -> void:
+func test_only_hell_commanders_turn_it_on() -> void:
 	var list: Array[EnemyAttackData] = [_atk(K.CONE, 500.0), _atk(K.SLAM, 200.0, "ㄱ")]
-	assert_bool(_boss(list, 0).attack.has_meta(DrawnMoveDue.META)).is_false()
+	for m in [0, 1]:
+		assert_bool(_boss(list, m).attack.has_meta(DrawnMoveDue.META)).is_false()
 	assert_bool(_boss(list, 2, false).attack.has_meta(DrawnMoveDue.META)).is_false()
 	assert_bool(_boss([_atk(K.CONE, 500.0)] as Array[EnemyAttackData], 2).attack.has_meta(DrawnMoveDue.META)).is_false()
-	for m in [1, 2]:
-		assert_bool(_boss(list, m).attack.has_meta(DrawnMoveDue.META)).is_true()
+	assert_bool(_boss(list, 2).attack.has_meta(DrawnMoveDue.META)).is_true()
 
 
-## 보통: 오래돼도 고르기가 옛 규칙(pick)과 똑같다.
-func test_normal_picks_exactly_as_before() -> void:
-	var list: Array[EnemyAttackData] = [_atk(K.CONE, 500.0), _atk(K.SLAM, 200.0, "ㄱ"), _atk(K.CHARGE, 300.0)]
-	var a := _boss(list, 0).attack
-	a.age = 90.0
-	for i in 60:
-		var dist := 80.0 + 10.0 * i
-		assert_object(BossPatternPicker.next_of(a, dist, i / 60.0)).is_same(BossPatternPicker.pick(list, a.last_kind, dist, i / 60.0))
-		assert_bool(DrawnMoveDue.take(a, Vector2.ZERO, dist)).is_false()
+## 보통·어려움: 오래돼도 고르기가 옛 규칙(pick)과, 시작 문이 옛 셈과 글자까지 같다. 아무 표시도 남기지 않는다.
+func test_normal_and_hard_stay_exactly_as_before() -> void:
+	var p := _hero()
+	for mode in [0, 1]:
+		var list: Array[EnemyAttackData] = [_atk(K.CONE, 300.0), _atk(K.SLAM, 200.0, "ㄱ"), _atk(K.CHARGE, 300.0)]
+		var a := _boss(list, mode).attack
+		a.age = 90.0
+		for i in 240:
+			var dist := 80.0 + 10.0 * (i % 60)
+			assert_object(BossPatternPicker.next_of(a, dist, i / 240.0)).is_same(BossPatternPicker.pick(list, a.last_kind, dist, i / 240.0))
+			a._cooldown = 0.5 if i % 7 == 0 else 0.0
+			a.hold_left = 0.2 if i % 11 == 0 else 0.0
+			a._chained = i % 5 == 0
+			a.start_check = (func(_p: Vector2) -> bool: return false) if i % 3 == 0 else Callable()
+			p.global_position = Vector2(dist, 0)
+			var was := a.data
+			var old: bool = a._cooldown <= 0.0 and a.hold_left <= 0.0 and (a._chained or dist <= a.data.trigger_range + a._walkup()) \
+				and EnemyAttackPhase.gates_open(a, Vector2.ZERO)
+			assert_bool(EnemyAttackPhase.may_start(a, Vector2.ZERO, p)).is_equal(old)
+			assert_object(a.data).is_same(was)
+		for key: StringName in [DrawnMoveDue.META, DrawnMoveDue.PUT, DrawnMoveDue.WAS, DrawnMoveDue.HOLD]:
+			assert_bool(a.has_meta(key)).is_false()
+
+
+func _hero() -> Player:
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	p.hero = load("res://data/heroes/yi_sun_sin.tres") as HeroData
+	add_child(p)
+	p.set_physics_process(false)
+	return p
 
 
 func test_after_twelve_seconds_in_reach_it_comes_first_even_if_the_kind_repeats() -> void:
@@ -185,13 +209,7 @@ func test_it_never_adds_an_attack_while_the_chosen_one_is_walking_in() -> void:
 	a.age = 20.0
 	a._cooldown = 0.0
 	a.hold_left = 0.0
-	var p: Player = auto_free(Player.new())
-	var h := Health.new()
-	h.name = "Health"
-	p.add_child(h)
-	p.hero = load("res://data/heroes/yi_sun_sin.tres") as HeroData
-	add_child(p)
-	p.set_physics_process(false)
+	var p := _hero()
 	p.global_position = Vector2(280, 0)
 	assert_bool(EnemyAttackPhase.may_start(a, Vector2.ZERO, p)).is_false()
 	assert_object(a.data).is_same(plain)
