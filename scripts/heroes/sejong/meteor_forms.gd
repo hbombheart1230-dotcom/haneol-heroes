@@ -4,7 +4,7 @@ extends RefCounted
 
 
 static func finish(s: MeteorSkill, ctx: SkillContext, at: Vector2) -> void:
-	if s.rain_ratio <= 0.0 and s.dive_ratio <= 0.0:
+	if s.orbits():
 		s.orbit(ctx)
 		return
 	if not JeongForms.alive(ctx):
@@ -13,5 +13,5 @@ static func finish(s: MeteorSkill, ctx: SkillContext, at: Vector2) -> void:
 		var foe := StrongestFoe.of(StrongestFoe.fair(ctx.enemies_in_radius(at, StrongestFoe.PICK), at))
 		if foe:
 			StarDiveFx.spawn(ctx, s, foe, roundi(s.damage * s.dive_ratio), at)
-	else:
+	elif s.rain_ratio > 0.0:
 		StarRainFx.spawn(ctx, s, at, roundi(s.damage * s.rain_ratio))
