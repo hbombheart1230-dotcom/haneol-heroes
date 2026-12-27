@@ -66,14 +66,13 @@ const NOW := -0.001  ## 이번 틱에 바로 맞는다 (0이면 갈퀴의 시각
 @export var leap_count: int = 0
 @export var leap_ratio: float = 1.2
 @export var leap_near: float = 3.3  ## 바로 옆 적으로 튀는 짧은 줄은 이만큼 더 세다 (멀리 튈수록 약해진다)
+@export var leap_mixed: float = 1.0  ## 큰 적에게 꽂힌 그물: 졸병이 맞는 줄은 이만큼 더 세다 (대장 둘레를 거듭 때리던 완성의 기둥 대신, 12-27)
 @export var leap_big: float = 4.0  ## 거듭 꽂히던 것을 한 방에: 큰 벼락 하나의 피해 배율
 @export var leap_root: float = 3.2  ## 그물이 번쩍일 때 큰 벼락이 꽂힌 적이 맞는 배율
-## 기 모았다 쾅 (사용자 2026-12-08): 모으는 동안 번개 기운·어두워지는 하늘·차오르는 소리, 끝 큰 벼락 직전 멈칫, 쾅에 번쩍임.
-## 그림만. 비면 예전. 판정·피해는 그대로 (큰 벼락의 멈춤·흔들림·북·땅 자국은 위 last_* 그대로).
+## 기 모았다 쾅 (사용자 2026-12-08): 모으는 동안 번개 기운·어두워지는 하늘·차오르는 소리, 끝 큰 벼락 직전 멈칫, 쾅에 번쩍임. 그림만. 비면 예전. 판정·피해는 그대로 (큰 벼락의 멈춤·흔들림·북·땅 자국은 위 last_* 그대로).
 @export var buildup: ChargeBuildupData
 @export_group("끝 번개 여운 (사용자 2026-12-07 '광개토도 모으기 스킬이 짧고 범위가 좁아')")
-## 다 모은 끝 큰 벼락 뒤 linger_delay초부터 linger_interval초마다 linger_pulses번, 큰 벼락 자리 반경(× linger_radius_k) 안 적에게
-## 지지직 한 타 (damage × linger_hit_ratio = 지지직 한 타 몫, 한 타 피해 그대로) + 작은 번개 그림. 0번이면 끔.
+## 다 모은 끝 큰 벼락 뒤 linger_delay초부터 linger_interval초마다 linger_pulses번, 큰 벼락 자리 반경(× linger_radius_k) 안 적에게 지지직 한 타 (damage × linger_hit_ratio = 지지직 한 타 몫, 한 타 피해 그대로) + 작은 번개 그림. 0번이면 끔.
 @export var linger_pulses: int = 0
 @export var linger_delay: float = 0.2
 @export var linger_interval: float = 0.2
@@ -359,6 +358,7 @@ func _leap(ctx: SkillContext, foe: Enemy, when: float) -> void:
 	z.count = leap_count
 	z.damage = maxi(roundi(damage * leap_ratio), 1)
 	z.near_k = leap_near
+	z.mixed = leap_mixed
 	z.root_damage = roundi(damage * leap_root * (form_boss.y if StrongestFoe.rank(foe) > 0 else 1.0))
 	z.storm = GwStorm.of(ctx.fx) if vfx_impact else null
 	ctx.add_to_world(z, z.at)

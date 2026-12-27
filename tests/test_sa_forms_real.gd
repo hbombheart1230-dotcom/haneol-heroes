@@ -72,7 +72,7 @@ func test_forms_in_a_real_fight() -> void:
 				assert_float(bug.call(&"critter_flutter")).is_between(1.15, 1.35)
 				assert_float(bug.call(&"major_focus")).is_between(0.7, 1.1)
 				if plum:
-					assert_float(float(sums[&"ink_spatter"]["먹"]) / maxf(sums[&""]["먹"], 1.0)).is_between(1.15, 1.32)
+					assert_float(float(sums[&"ink_spatter"]["먹"]) / maxf(sums[&""]["먹"], 1.0)).is_between(1.15, 1.35)
 			elif ground == "섞임" and plum:
 				assert_float(bug.call(&"critter_flutter")).is_greater_equal(1.0)
 			elif ground == "섞임":

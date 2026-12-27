@@ -320,7 +320,7 @@ script = ExtResource("3_mod")
 target = &"charge"
 property = &"unroll_ratio"
 op = 0
-value = 1.07
+value = 1.02
 
 [sub_resource type="Resource" id="Up_canvas_unroll"]
 script = ExtResource("2_up")
