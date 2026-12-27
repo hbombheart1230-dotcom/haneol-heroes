@@ -97,7 +97,7 @@ func test_the_plates_are_worked_out_ahead() -> void:
 	assert_array(r.plates.map(func(p: BrokenGround.Plate) -> Vector2: return p.at)).is_equal(whole.map(func(p: BrokenGround.Plate) -> Vector2: return p.at))
 
 
-## 셰이더(32비트 셈)와 되짚은 칸이 1px 안에서 같다. 끝자리 하나로 칸이 건너편으로 튀지 않는다.
+## 셰이더(32비트 셈)와 되짚은 칸이 가장자리 이빨의 절반 안에서 같다 (잰 값은 2px 안, 접기 전에는 60px까지 튀었다). 끝자리 하나로 칸이 건너편으로 튀지 않는다.
 func test_the_cells_agree_in_shader_precision() -> void:
 	var f := PackedFloat32Array([0.0])
 	var r32 := func(v: float) -> float:
@@ -120,7 +120,7 @@ func test_the_cells_agree_in_shader_precision() -> void:
 				var v: float = r32.call(r32.call(a[0] + a[1 + i]) * a[2 - i])
 				got[i] = 0.12 + 0.76 * absf(r32.call(r32.call(v - floorf(v)) * 2.0) - 1.0)
 			got = (Vector2(c) + got - Vector2.ONE * mark * 19.0) * GwQuakeCells.CELL
-			assert_float(got.distance_to(cells.site(c))).is_less(1.0)
+			assert_float(got.distance_to(cells.site(c))).is_less(BrokenGroundFx.JAG * 0.5)
 
 
 ## 판의 둘레는 바닥에 그려진 금이다: 꼭짓점마다 가장 가까운 칸 셋(적어도 둘)에서 같은 거리고, 매끈한 호가 아니라 꺾인다. 판끼리 겹치지 않는다.
