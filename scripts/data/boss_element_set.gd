@@ -25,6 +25,9 @@ extends Resource
 @export var ring: ElementStrokeData
 ## 비우지 않으면 둘레 획은 이 기술에만 (무대 벌을 빌리는 정예·중장의 밀쳐내기에 덧그려지지 않게, 33).
 @export var ring_moves: PackedStringArray = PackedStringArray()
+## 욕심 떨치기(greed_shrug)만의 둘레 획과 몸 밖으로 쏟아지는 떼 (33). 비면 ring.
+@export var shrug: ElementStrokeData
+@export var shrug_swarm: OutburstData
 ## 당기기 (PULL, 12-20 갈고리 당기기): 판정 띠를 따라 꼬여 감기는 바람 줄 (ElementStrokeFx.twist). 갈고리 그림은 그대로.
 @export var pull: ElementStrokeData
 ## 내려찍기 (SLAM, 12-20 군기 꽂기): 꽂은 자리에서 쓸려 나가는 바람 (ElementStrokeFx.ring, 안 → 밖). 깃발 그림은 그대로.

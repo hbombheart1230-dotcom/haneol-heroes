@@ -35,14 +35,49 @@ func test_bosses_and_bare_stages_keep_their_own_piece() -> void:
 	assert_object(BandMarkFx.piece_of(army)).is_same(army.band_piece)
 
 
-## 욕심 떨치기: 네 대장 모두 둘레 획이 있고, 획은 이 기술(과 배 튕기기)에만.
-func test_the_shrug_has_a_ring_stroke() -> void:
-	for b: String in ["galdahap_snow", "oidang_moss", "jungnim_leaves", "mukpo_bees"]:
+## 욕심 떨치기: 네 대장 모두 둘레 획이 있다. 갈다합은 눈 획 셋, 나머지는 한두 획 (같은 조각을 둘레에 붙이지 않는다).
+func test_the_shrug_has_its_own_stroke() -> void:
+	var snow := load("res://data/vfx/element/galdahap_snow.tres") as BossElementSet
+	assert_bool(snow.ring != null and snow.ring_moves.has("greed_shrug")).is_true()
+	for b: String in ["oidang_moss", "jungnim_leaves", "mukpo_bees"]:
 		var el := load("res://data/vfx/element/%s.tres" % b) as BossElementSet
-		assert_object(el.ring).override_failure_message(b).is_not_null()
-		assert_object(el.ring.body_tex).override_failure_message(b).is_not_null()
-		assert_bool(el.ring_moves.has("greed_shrug")).override_failure_message(b).is_true()
-		assert_float(el.ring.ring_span.y).is_less_equal(1.0)  # 획 가운데가 판정 둘레까지
+		assert_object(el.shrug).override_failure_message(b).is_not_null()
+		assert_object(el.shrug.body_tex).override_failure_message(b).is_not_null()
+		assert_bool(el.shrug.ring_under).override_failure_message(b).is_true()  # 영웅을 덮지 않는다
+		for tier in 5:
+			assert_int(el.shrug.strokes(tier)).override_failure_message(b).is_less_equal(2)
+			assert_int(el.shrug.dust_by_tier[mini(tier, el.shrug.dust_by_tier.size() - 1)]).is_equal(0)
+
+
+## 획의 바깥 끝은 몸이 아무리 커도 판정 안에 멎는다.
+func test_the_shrug_stroke_stays_inside_the_hit() -> void:
+	var host := auto_free(Node2D.new()) as Node2D
+	add_child(host)
+	for b: String in ["oidang_moss", "jungnim_leaves", "mukpo_bees"]:
+		var s := (load("res://data/vfx/element/%s.tres" % b) as BossElementSet).shrug
+		for k: float in [1.0, 2.6]:
+			for fx in ElementStrokeFx.ring(host, s, Vector2.ZERO, Vector2.DOWN, 150.0, 0.0, 4, k):
+				assert_float(fx.radius * fx.spiral_out + fx.width * s.grow * 0.5).override_failure_message(b).is_less_equal(150.1)
+
+
+## 쏟아지는 벌떼·댓잎: 한 장으로 묶여 그려지고, 몸 쪽에서 떠나 판정 안에서 멎는다. 작다 (영웅 머리보다 훨씬).
+func test_the_swarm_pours_out_and_stops_inside() -> void:
+	for b: String in ["jungnim_leaves", "mukpo_bees"]:
+		var d := (load("res://data/vfx/element/%s.tres" % b) as BossElementSet).shrug_swarm
+		var bits := OutburstFx.bits(d, 150.0)
+		assert_int(bits.size()).override_failure_message(b).is_between(40, 70)
+		assert_float(d.life()).override_failure_message(b).is_less_equal(0.7)
+		for x in bits:
+			var from := OutburstFx.at(x, d, 150.0, 0.0).length()
+			var to := OutburstFx.at(x, d, 150.0, 1.0).length()
+			assert_float(from).is_less(to)
+			assert_float(to + float(x["px"]) * 0.5).override_failure_message(b).is_less_equal(150.1)
+		var host := auto_free(Node2D.new()) as Node2D
+		add_child(host)
+		var fx := OutburstFx.play(host, d, Vector2.ZERO, 150.0)
+		assert_int(fx.get_child_count()).is_equal(1)
+		assert_object(FxWarmup.flow_shader(d)).is_same(OutburstFx.SHADERS[d.look])
+	assert_float((load("res://data/vfx/element/mukpo_bees.tres") as BossElementSet).shrug_swarm.size.y).is_less_equal(20.0)
 
 
 ## 돌진 둘은 띠를 덮는 눈 획 하나, 다른 대장의 제 띠만큼만 남는다.
