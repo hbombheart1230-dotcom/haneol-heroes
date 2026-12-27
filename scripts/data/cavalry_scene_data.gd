@@ -21,23 +21,14 @@ extends SetPieceSceneData
 
 @export_group("흙먼지 (만주 흙 붓 획)")
 @export var dust_tex: Texture2D  ## 흙먼지 덩이 (earth_dust)
-@export var trail_tex: Texture2D  ## 길게 남는 흙 획 (earth_stroke_c)
-@export var dust_tint: Color = Color(0.86, 0.72, 0.5, 1.0)
-@export var dust_per_horse: int = 5  ## 말마다 한꺼번에 떠 있는 먼지 덩이 수
-@export var dust_life: float = 0.75
-@export var dust_size: float = 170.0
-@export var trail_len: float = 0.7  ## 뒤로 남는 두 줄의 길이 (화면 폭 몫)
-@export var trail_side: float = 0.16  ## 두 줄의 높이 간격 (화면 높이 몫, 가운데 기준 ±)
+@export var trail_tex: Texture2D  ## 뒤로 남는 마른 먼지 덩이 (brush_dot 같은 부드러운 번짐)
+@export var trail_tint: Color = Color(0.96, 0.91, 0.8, 0.85)  ## 바닥보다 밝은 흙빛 흰색
+@export var trail_puffs: int = 7  ## 바깥 말 하나 뒤에 한꺼번에 떠 있는 덩이 수
+@export var trail_life: float = 0.6  ## 부풀었다 걷히는 시간
 @export var trail_width: float = 110.0
 
-@export_group("쪽빛 깃발과 창")
-@export var flag_tex: Texture2D  ## 붓 획 한 줄 (brush_stroke)을 펄럭이는 띠로
+@export_group("앞으로 겨눈 창")
 @export var lance_tex: Texture2D  ## 창끝 먹 획 (brush_line)
-@export var flag_color: Color = Color(0.2, 0.42, 0.88, 1.0)
-@export var flag_len: float = 270.0
-@export var flag_width: float = 80.0
-@export var flag_wave: float = 22.0
-@export var flag_horses: PackedInt32Array = PackedInt32Array([0, 1, 2, 11, 12])  ## 머리 셋과 뒤쪽 둘
 @export var lance_len: float = 110.0  ## 머리 셋의 창끝 먹 획 길이 (앞으로 겨눔)
 @export var lance_color: Color = Color(0.08, 0.08, 0.1, 0.9)
 @export var shake: float = 0.3  ## 쐐기 머리가 화면 가운데에 닿을 때 흔들림 한 번
@@ -53,7 +44,7 @@ func after_time() -> float:
 
 func warm_textures() -> Array[Texture2D]:
 	var out: Array[Texture2D] = []
-	for t in [crowd.tex if crowd else null, dust_tex, trail_tex, flag_tex, lance_tex]:
+	for t in [crowd.tex if crowd else null, dust_tex, trail_tex, lance_tex]:
 		if t:
 			out.append(t)
 	return out

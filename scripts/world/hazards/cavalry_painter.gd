@@ -9,7 +9,6 @@ var _slots := PackedVector2Array()  ## 말마다 쐐기 안 자리 (x = 앞머�
 var _order: Array[int] = []  ## 위쪽 말부터 (아래 말이 앞에 겹침)
 var _dust := CavalryBatch.new()
 var _trail := CavalryBatch.new()
-var _flags := CavalryBatch.new()
 var _lances := CavalryBatch.new()
 var _shook := false
 
@@ -66,10 +65,9 @@ func paint(_part: int) -> void:
 		_shook = true
 		if Feedback.instance and d.shake > 0.0:
 			Feedback.instance.add_trauma(d.shake, Vector2.RIGHT)
-	_paint_trails(u, v, head)
+	_paint_trails(u, v)
 	_paint_dust(u, v, t)
 	_crowd.open()
-	_flags.open()
 	_lances.open()
 	for i in _order:
 		var at := foot(i, u, v)
@@ -82,13 +80,10 @@ func paint(_part: int) -> void:
 		var n := d.horse_rows[i % d.horse_rows.size()] * _crowd.d.cells.x + _crowd.cell(i, t)
 		var cs: Vector2 = _crowd.d.size * sc
 		_crowd.quad(n, Transform2D(0.0, at + bounce), Rect2(-_crowd.d.foot * cs, cs), Color.WHITE)
-		if d.flag_horses.has(i):
-			_flag(at + bounce, sc, t, i)
 		if i < 3:
 			_lance(at + bounce, sc)
 	_crowd.flush(show._cv)
 	_lances.flush(show._cv, d.lance_tex)
-	_flags.flush(show._cv, d.flag_tex)
 
 
 ## 말마다 튀는 흙 덩이: 발굽 자리에서 떠나 뒤(왼쪽)·위로 날다 가라앉는다. 월드에 서 있는 덩이라 말이 앞으로 가면 뒤에 남는다.
@@ -110,39 +105,23 @@ func _paint_dust(u: float, v: Rect2, t: float) -> void:
 	_dust.flush(show._cv, d.dust_tex)
 
 
-## 뒤로 길게 남는 두 줄 먼지: 쐐기 맨 바깥 옆 두 말 발밑에서 뒤쪽으로, 끝으로 갈수록 옅어진다.
-func _paint_trails(u: float, v: Rect2, head: Vector2) -> void:
+## 뒤로 남는 두 줄 마른 먼지: 쐐기 맨 위·맨 아래 바깥 말 뒤에서 덩어리로 부풀었다 trail_life초 안에 걷힌다. 말 뒤쪽에만 (월드에 서 있는 덩이).
+func _paint_trails(u: float, v: Rect2) -> void:
 	if d.trail_tex == null:
 		return
 	_trail.open()
-	var back := d.trail_len * v.size.x
-	for sgn: float in [-1.0, 1.0]:
-		var pts := PackedVector2Array()
-		var half := PackedFloat32Array()
-		var cols := PackedColorArray()
-		var y := head.y + sgn * d.trail_side * v.size.y
-		var x0 := head.x - 0.2 * v.size.x
-		for k in 9:
-			var f := k / 8.0
-			pts.append(Vector2(x0 - back * f, y + sin(u * 5.0 + f * 5.0 + sgn) * 5.0))
-			half.append(d.trail_width * (0.5 + 0.6 * f))
-			cols.append(Color(d.dust_tint.r, d.dust_tint.g, d.dust_tint.b, d.dust_tint.a * 0.55 * (1.0 - f) * minf(f * 9.0 + 0.2, 1.0)))
-		_trail.strip(pts, half, cols)
+	var top := _order[0]
+	var bottom := _order[_order.size() - 1]
+	for i in [top, bottom]:
+		for j in d.trail_puffs:
+			var ph := fposmod(show.u / d.trail_life + float(j) / d.trail_puffs + i * 0.21, 1.0)
+			var at := foot(i, u - ph * d.trail_life, v)
+			if at.x < v.position.x - 200.0 or at.x > v.end.x + 200.0:
+				continue
+			var sz := d.trail_width * (0.5 + 1.5 * sqrt(ph))
+			var col := Color(d.trail_tint.r, d.trail_tint.g, d.trail_tint.b, d.trail_tint.a * (1.0 - ph) * minf(ph * 10.0, 1.0))
+			_trail.quad(at + Vector2(-34.0 * ph - 40.0, -20.0 - 28.0 * ph), Vector2(sz, sz * 0.8), j * 1.7, col)
 	_trail.flush(show._cv, d.trail_tex)
-
-
-## 등 뒤에 꽂은 쪽빛 긴 깃발: 이어진 붓 획 한 줄이 뒤로 펄럭 (메시 띠).
-func _flag(at: Vector2, sc: float, t: float, i: int) -> void:
-	var anchor := at + Vector2(-26.0, -250.0) * sc
-	var pts := PackedVector2Array()
-	var half := PackedFloat32Array()
-	var cols := PackedColorArray()
-	for k in 8:
-		var f := k / 7.0
-		pts.append(anchor + Vector2(-d.flag_len * sc * f, d.flag_wave * sc * sin(t * 9.0 - f * 5.0 + i) * f + 14.0 * f))
-		half.append(d.flag_width * sc * 0.5 * (1.0 - 0.45 * f))
-		cols.append(Color(d.flag_color.r, d.flag_color.g, d.flag_color.b, d.flag_color.a * (1.0 - 0.35 * f)))
-	_flags.strip(pts, half, cols)
 
 
 ## 앞으로 겨눈 창끝: 손 앞으로 뻗은 짧은 먹 획.
