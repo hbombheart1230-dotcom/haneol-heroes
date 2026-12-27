@@ -66,7 +66,7 @@ func paint(_part: int) -> void:
 				_puff.quad(at + Vector2(0.0, -4.0 - 8.0 * pp), Vector2.ONE * d.puff_size * (0.6 + 0.9 * pp), i * 1.7, Color(d.puff_color.r, d.puff_color.g, d.puff_color.b, d.puff_color.a * (1.0 - pp)))
 			if age < d.splash_life:  # 닿는 자리 짧은 흙 튐: 양옆 위로 두 획
 				var sp := age / d.splash_life
-				for sgn in [-1.0, 1.0]:
+				for sgn: float in [-1.0, 1.0]:
 					var sd := Vector2(sgn * 0.8, -0.6).normalized()
 					_shots.quad(at + sd * (8.0 + 22.0 * sp), Vector2(14.0 * (1.0 - sp * 0.5), 3.0), sd.angle(), Color(0.55, 0.45, 0.32, 0.8 * (1.0 - sp)))
 	_shots.flush(show._cv, d.arrow_tex)
@@ -84,8 +84,8 @@ func _arrow(tip: Vector2, dir: Vector2, len: float, alpha: float, head: bool, fu
 		_shots.quad(tip - dir * d.head_len * 0.5, Vector2(d.head_len, d.arrow_width * 1.9), a, Color(d.head_color.r, d.head_color.g, d.head_color.b, alpha))
 	var fl := full * d.feather_len
 	var tailp := back + dir * fl * 0.35
-	for sgn in [-1.0, 1.0]:
-		var fa := a + sgn * 0.5
+	for sgn: float in [-1.0, 1.0]:
+		var fa: float = a + sgn * 0.5
 		var c := d.feather_color if sgn < 0.0 else d.feather_tint
 		_shots.quad(tailp - Vector2.from_angle(fa) * fl * 0.5, Vector2(fl, d.arrow_width * 1.2), fa, Color(c.r, c.g, c.b, alpha))
 
