@@ -163,14 +163,19 @@ func test_the_heir_raises_its_weapon_first() -> void:
 	_pass(d.heir_after + 0.5)
 	assert_object(BossEscortHeir.holder(sp, d)).is_null()
 	near.attack.state = EnemyAttack.State.READY
+	near.attack._chained = true  # 이어 치는 두 타 사이
+	_pass(0.3)
+	assert_object(BossEscortHeir.holder(sp, d)).is_null()
+	near.attack._chained = false
 	_pass(0.1)
 	assert_object(BossEscortHeir.holder(sp, d)).is_same(near)
 	assert_bool(BossEscortHeir.showing(near)).is_true()
 	assert_vector(BossEscortWalk.velocity_of(near)).is_equal(Vector2.ZERO)
-	assert_float(near.attack.hold_left).is_greater_equal(d.heir_show)
+	assert_float(near.attack.hold_left).is_greater_equal(d.heir_rest)
 	assert_float(d.heir_show).is_less_equal(d.heir_rest)
 	_pass(d.heir_show + 0.1)
 	assert_bool(BossEscortHeir.showing(near)).is_false()
+	assert_vector(BossEscortWalk.velocity_of(near)).is_not_equal(Vector2.INF)  # 치켜든 뒤 곁으로 걷는다
 
 
 ## 진짜 호위가 다시 오면 자리를 돌려준다.
@@ -208,6 +213,8 @@ func test_every_stage_has_someone_to_take_over() -> void:
 			if src:
 				ok.append(String(data.id))
 				assert_bool(BossEscort.controls(src)).is_false()
+				assert_object(src.path_walls).is_null()
+				assert_object(src.spawn_on_strike).is_null()
 				assert_float(src.width).is_less_equal(100.0)
 				if src.kind != EnemyAttackData.Kind.SHOOT:
 					assert_int(x.attack.hit_damage.call(src, player)).override_failure_message("%s %s" % [id, data.id]).is_less_equal(ceili(player.health.max * 0.2))

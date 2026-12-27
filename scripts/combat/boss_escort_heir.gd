@@ -59,11 +59,11 @@ static func tick(boss: Enemy, sp: EnemySpawner, d: BossEscortData, s: Dictionary
 	s.erase("held")
 	for k: String in ["cover_at", "over_at"]:  # 누가 이어받았는지 본 다음에 친다
 		s[k] = maxf(float(s[k]), now + d.heir_rest)
-	BossEscortWalk.call_over(e, boss, now)
+	BossEscortWalk.call_over(e, boss, now + d.heir_rest)  # 끼어들 수 있을 때까지 줄곧 곁으로
+	e.attack.hold_left = maxf(e.attack.hold_left, d.heir_rest)  # 표식이 뜨자마자 제 공격을 하지 않는다
 	BossEscortWalk.mark(boss, e, d)
 	if d.heir_show > 0.0 and e.data.sprite_sheet and e.data.sprite_sheet.has_anim(SHOW):  # 내가 잇는다: 서서 무기를 치켜든다 (있던 외침 동작)
 		EnemySprite.show_pose(e, SHOW, d.heir_show)
-		e.attack.hold_left = maxf(e.attack.hold_left, d.heir_show)
 	BossEscort._count("heir")
 
 
@@ -73,7 +73,8 @@ static func pick(boss: Enemy, sp: EnemySpawner, d: BossEscortData) -> Enemy:
 	for c in sp.get_children():
 		var e := c as Enemy
 		if e == null or not CommanderSpacing.yields(e) or EnemyClones.is_decoy(e) or e.is_queued_for_deletion() \
-				or e.health == null or e.health.is_dead() or e.attack == null or e.attack.state != EnemyAttack.State.READY or SpawnEntry.rising(e) or e.is_stunned() or e.is_frozen() \
+				or e.health == null or e.health.is_dead() or e.attack == null or e.attack.state != EnemyAttack.State.READY \
+				or e.attack.is_chaining() or SpawnEntry.rising(e) or e.is_stunned() or e.is_frozen() \
 				or line_of(e, d) == null or FightSense.on_screen(sp, e.global_position, d.edge) == 0:
 			continue
 		if best == null or e.global_position.distance_squared_to(boss.global_position) < best.global_position.distance_squared_to(boss.global_position):
@@ -87,6 +88,7 @@ static func line_of(e: Enemy, d: BossEscortData) -> EnemyAttackData:
 	kinds.append_array(LINES)
 	for k in kinds:
 		for src: EnemyAttackData in e.attack.patterns:
-			if src and src.kind == k and src.damage > 0 and not BossEscort.controls(src) and src.debuff == null and src.lob == null and src.shot_count <= 1:
+			if src and src.kind == k and src.damage > 0 and not BossEscort.controls(src) and src.debuff == null and src.lob == null and src.shot_count <= 1 \
+					and src.path_walls == null and src.spawn_on_strike == null:
 				return src
 	return null
