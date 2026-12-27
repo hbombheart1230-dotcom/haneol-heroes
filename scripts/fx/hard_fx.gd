@@ -49,7 +49,7 @@ static func upper(e: Enemy, d: EnemyAttackData) -> bool:
 	if cut:
 		if d.kind == EnemyAttackData.Kind.CONE:
 			return BladeCutFx.cone(f.fx, cut, e.global_position, aim, d.radius, d.angle_degrees, side, FxWeightData.tier_of(e, d)) != null
-		if d.kind != EnemyAttackData.Kind.THRUST:
+		if d.kind != EnemyAttackData.Kind.THRUST or not d.swept():  # 곧게 찌르는 띠에는 벤 자국이 안 선다
 			return false
 		var ax := d.long_axis(at, aim)
 		return BladeCutFx.play(f.fx, cut, ax[0], ax[1], float(ax[2]), aim, FxWeightData.tier_of(e, d)) != null
@@ -67,11 +67,13 @@ static func upper(e: Enemy, d: EnemyAttackData) -> bool:
 
 ## 윗등급 붓 표: 정예는 제 벌로, 중장은 무대 원소로 찾는다. 대장·졸병은 없음.
 static func upper_of(h: HardFxData, data: EnemyData, element: BossElementSet) -> Resource:
+	if data.is_boss:
+		return null
+	if data.boss_feel:  # 중장 (is_elite도 켜져 있다)
+		return h.upper_mid.get(element.resource_path.get_file().get_basename()) as Resource if element else null
 	if data.is_elite:
 		return h.upper_elite.get(data.attack_fx.resource_path.get_file().get_basename()) as Resource
-	if data.boss_feel == null or data.is_boss or element == null:
-		return null
-	return h.upper_mid.get(element.resource_path.get_file().get_basename()) as Resource
+	return null
 
 
 ## 예고 시작 (BossElementFx.windup).
@@ -94,6 +96,8 @@ static func back_stroke(e: Enemy, d: EnemyAttackData, h: HardFxData, leaves: Scr
 		return
 	var back := brush.duplicate() as ElementStrokeData
 	back.overrun = Vector2.ZERO
+	back.start_k = h.back_start_k
+	back.draw_on = h.back_draw
 	var ax := d.long_axis(at, aim)
 	var mid: Vector2 = ((ax[0] as Vector2) + (ax[1] as Vector2)) * 0.5
 	var half: Vector2 = ((ax[1] as Vector2) - (ax[0] as Vector2)) * 0.5 * h.back_len
@@ -117,7 +121,7 @@ static func claws(parent: Node, h: HardFxData, c: ScratchData, d: EnemyAttackDat
 	var way := fwd.rotated(turn)
 	var length := h.claw_len if across else d.width / maxf(sin(turn), 0.1)
 	var ax := d.long_axis(at, aim)
-	var mid: Vector2 = ((ax[0] as Vector2) + (ax[1] as Vector2)) * 0.5
+	var mid: Vector2 = ((ax[0] as Vector2) + (ax[1] as Vector2)) * 0.5 + (fwd * h.claw_push if across else Vector2.ZERO)
 	var row := side if across else fwd
 	var step := wide * 2.0 / maxf(absf(row.orthogonal().dot(way)), 0.1)
 	for i in n:

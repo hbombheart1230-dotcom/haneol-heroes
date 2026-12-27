@@ -35,5 +35,7 @@ func test_upper_brush_table() -> void:
 		assert_bool(r is BladeCutData or r is BossElementSet).is_true()
 	var elite := load("res://data/enemies/jurchen_elite_captain.tres") as EnemyData
 	assert_object(HardFx.upper_of(h, elite, null)).is_not_null()
+	var mid := load("res://data/enemies/cc2_mantis.tres") as EnemyData
+	assert_object(HardFx.upper_of(h, mid, load("res://data/vfx/element/jungnim_leaves.tres") as BossElementSet)).is_instanceof(BladeCutData)
 	var boss := load("res://data/enemies/chochungdo2_mantis.tres") as EnemyData
 	assert_object(HardFx.upper_of(h, boss, load("res://data/vfx/element/jungnim_leaves.tres") as BossElementSet)).is_null()
