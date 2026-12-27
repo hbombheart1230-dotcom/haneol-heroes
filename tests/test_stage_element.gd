@@ -120,8 +120,10 @@ func test_every_boss_stage_has_its_boss_element() -> void:
 ## 찌르기·돌진 끝 터짐, 번호 없는 기술의 군대 그림도 원소 띠 (12-27). 켠 원소만, 예고 꾸밈과 기술 제 그림은 그대로.
 func test_rest_of_army_art_takes_the_element_ramp() -> void:
 	var fx := load("res://data/vfx/enemy/waegun_mid_fx.tres") as EnemyFxSet
-	for id: String in ["hansan_1592", "myeongnyang_1597", "noryang_1598", "silla_relief_400", "tsushima_1419"]:
+	for id: String in ["hansan_1592", "myeongnyang_1597", "noryang_1598", "silla_relief_400", "tsushima_1419",
+			"manchuria_395", "yodong_402", "four_garrisons_1443", "gyeongbokgung_1433", "chochungdo", "chochungdo2_garden", "mukpodo_garden"]:
 		var el := (load("res://data/stages/%s.tres" % id) as StageTheme).element
+		assert_bool(el.snug).override_failure_message(id).is_true()
 		assert_bool(el.tint_rest).override_failure_message(id).is_true()
 		EnemyFxSet.stage_now = el
 		for k: int in [EnemyAttackData.Kind.THRUST, EnemyAttackData.Kind.CHARGE, EnemyAttackData.Kind.SLAM]:
