@@ -62,6 +62,8 @@ static func claws(parent: Node, h: HardFxData, c: ScratchData, d: EnemyAttackDat
 		to = ax[1]
 		wide = float(ax[2])
 	var side := (to - from).orthogonal().normalized()
-	for i in n:
-		var off := side * wide * h.claw_gap * spread * (i - (n - 1) * 0.5)
-		ScratchFx.play(parent, c, from.lerp(to, 0.28) + off, to + off, wide)
+	if side.dot(aim) < 0.0:
+		side = -side
+	for i in n:  # 몸에 덜 가리게 가운데보다 바깥으로
+		var off := side * wide * (h.claw_out + h.claw_gap * spread * (i - (n - 1) * 0.5))
+		ScratchFx.play(parent, c, from + off, to + off, wide)

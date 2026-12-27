@@ -10,6 +10,8 @@ const PATH := "res://data/feel/hard_fx.tres"
 ## 발톱 줄 수 (보통, 어려움), 줄 사이 (띠 폭의 몫), 한 번 더 벌어지는 초와 벌어지는 배율.
 @export var claw_lines: Vector2i = Vector2i(3, 5)
 @export var claw_gap: float = 0.17
+## 발톱 줄 묶음 가운데를 바깥으로 비키는 몫.
+@export var claw_out: float = 0.14
 @export var again_at: float = 0.1
 @export var again_spread: float = 1.25
 @export_group("낫 2연: 둘째 획")
