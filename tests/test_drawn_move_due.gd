@@ -186,6 +186,10 @@ func test_it_never_adds_an_attack_while_the_chosen_one_is_walking_in() -> void:
 	a._cooldown = 0.0
 	a.hold_left = 0.0
 	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	p.hero = load("res://data/heroes/yi_sun_sin.tres") as HeroData
 	add_child(p)
 	p.set_physics_process(false)
 	p.global_position = Vector2(280, 0)
