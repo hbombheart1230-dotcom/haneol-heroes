@@ -281,3 +281,47 @@ func test_nobody_beyond_the_reach_is_hit() -> void:
 	for i in range(1, foes.size()):
 		if i % 2 == 0:
 			assert_int(_n(i)).is_equal(0)
+
+
+## 별자리와 짝패를 secs초 함께 돌린다 (짝패가 없으면 run = null). 반환: 적마다 맞은 횟수.
+func _draw_out(chain: ConstellationSkill.StarChainRun, run: SynergyStarLetters.LettersRun, secs: float) -> Array:
+	for i in ceili(secs / DT):
+		await get_tree().physics_frame
+		if not chain.finished:
+			chain.tick(DT)
+		if run and not run.finished:
+			run.tick(DT)
+	return enemies.map(func(e: Enemy) -> int: return int(e.get_meta(&"n")))
+
+
+## 짝패가 칠 적이 없으면 (첫 별 곁에만 있음, 마지막 별에서 340 밖) 완성의 두 번째 긋기는 그대로 나온다: 골라서 약해지지 않는다.
+func test_letters_that_cannot_strike_leave_the_redraw() -> void:
+	var foes := [[Vector2(-175, -45), UnframedBoss.of(BOSS)]]
+	var plain := _cast(foes, {&"star_redraw": 1})
+	assert_int(plain.chain.skill.redraws).is_equal(1)
+	var without: Array = await _draw_out(plain.chain, null, 3.0)
+	_clock += 10.0
+	var run := _cast(foes, {&"star_redraw": 1})
+	run._take_redraw()
+	var with: Array = await _draw_out(run.chain, run, 3.0)
+	assert_object(run.fx).is_null()
+	assert_int(without[0]).is_greater(1)
+	assert_array(with).is_equal(without)
+
+
+## 다 그은 때는 칠 적이 있었지만 글자가 써지기 전에 떠나도 마찬가지.
+func test_letters_that_lose_their_foe_give_the_redraw_back() -> void:
+	var foes := [[Vector2(-175, -45), UnframedBoss.of(BOSS)], [Vector2(100, -300), SOLDIER]]
+	var got := []
+	for pair: bool in [false, true]:
+		_clock += 10.0
+		var run := _cast(foes, {&"star_redraw": 1})
+		if pair:
+			run._take_redraw()
+		while run.chain.next < run.chain.pts.size():
+			await _draw_out(run.chain, run if pair else null, DT)
+		enemies[1].global_position = Vector2(2000, 2000)
+		got.append((await _draw_out(run.chain, run if pair else null, 3.0))[0])
+		if pair:
+			assert_object(run.fx).is_null()
+	assert_int(got[1]).is_equal(got[0])
