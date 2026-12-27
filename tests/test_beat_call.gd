@@ -12,6 +12,7 @@ var d: TroopMoraleData
 var sd: GruntSquadData
 var drum: Enemy
 var aura: EnemyAuraData
+var rest: PackedFloat32Array  ## 난이도별 부른 뒤 쉼 (시험 동안은 0, 따로 보는 시험만 되돌림)
 
 
 func before_test() -> void:
@@ -20,6 +21,8 @@ func before_test() -> void:
 	now = 100.0
 	EnemyAttack.clock = func() -> float: return now
 	d = TroopFlinch.data()
+	rest = d.call_rest
+	d.call_rest = PackedFloat32Array([0.0, 0.0, 0.0])
 	sd = GruntSquadData.get_default()
 	player = auto_free(Player.new())
 	var h := Health.new()
@@ -46,6 +49,8 @@ func after_test() -> void:
 	AttackTokens.clear()
 	BossSim.reset_globals()
 	sd.mode = 0
+	d.only_calls = true
+	d.call_rest = rest
 
 
 func _spawn(e_data: EnemyData, at: Vector2) -> Enemy:
@@ -91,7 +96,7 @@ func test_normal_calls_the_group_that_waited_longest() -> void:
 	_beat(0.0)
 	assert_array(drum.get_meta(BeatBuff.META)[5]).contains_exactly([_of(s)])
 	assert_bool(_of(s).inside).is_false()
-	_beat(d.cue_time + 0.01)
+	_beat(d.call_time + 0.01)
 	assert_bool(_of(s).inside).is_true()
 	assert_bool(_of(o).inside).is_false()
 	assert_float(s[0].speed_scale()).is_equal_approx(d.rush_mult, 0.001)
@@ -99,14 +104,14 @@ func test_normal_calls_the_group_that_waited_longest() -> void:
 	assert_float(BeatCall.relay(now)).is_equal(1.0)
 
 
-## 부른 무리가 제 차례로 먼저 들어와도 북소리에서 call_lead초 전에는 예고를 시작하지 않는다.
+## 부른 무리가 제 차례로 먼저 들어와도 둘째 번 북 전에는 예고를 시작하지 않는다.
 func test_no_tell_before_there_was_time_to_hear_it() -> void:
 	var s := _squad(Vector2(0, -260), 0)
 	_beat(0.0)
 	GruntTurns.enter(_of(s), true, sd, now)
 	var id := s[0].brain.id
-	assert_bool(GruntTurns.holds(id, sd, now + d.call_lead - 0.01)).is_true()
-	assert_bool(GruntTurns.holds(id, sd, now + d.call_lead + 0.01)).is_false()
+	assert_bool(GruntTurns.holds(id, sd, now + d.call_time - 0.01)).is_true()
+	assert_bool(GruntTurns.holds(id, sd, now + d.call_time + 0.01)).is_false()
 	assert_float(d.call_lead).is_greater_equal(0.5)
 
 
@@ -115,7 +120,7 @@ func test_hard_shortens_the_relay_only_while_it_lasts() -> void:
 	var s := _squad(Vector2(0, -260), 1)
 	_beat(0.0)
 	assert_float(BeatCall.relay(now)).is_equal(1.0)
-	_beat(d.cue_time + 0.01)
+	_beat(d.call_time + 0.01)
 	assert_bool(_of(s).inside).is_true()
 	assert_float(BeatCall.relay(now)).is_less(1.0)
 	assert_float(BeatCall.relay(now + d.rush_time + 0.01)).is_equal(1.0)
@@ -133,12 +138,12 @@ func test_hell_calls_two_from_different_sides() -> void:
 	_of(o).since = 60.0
 	_beat(0.0)
 	assert_array(drum.get_meta(BeatBuff.META)[5]).contains_exactly([_of(s), _of(o)])
-	_beat(d.cue_time + 0.01)
+	_beat(d.call_time + 0.01)
 	assert_bool(_of(s).inside and _of(o).inside and not _of(near_it).inside).is_true()
 
 
-## 이미 가득 찼으면 부르지 않는다: 아무도 몸을 낮추지 않고, 들어온 졸병의 걸음만 빨라진다.
-func test_a_full_house_only_walks_faster() -> void:
+## 이미 가득 찼으면 치지 않는다. (끄면 예전처럼 아무도 몸을 낮추지 않고, 들어온 졸병의 걸음만 빨라진다.)
+func test_a_full_house_is_not_drummed_for() -> void:
 	var a := _squad(Vector2(0, -110), 0)
 	GruntTurns.enter(_of(a), true, sd, now)
 	var b := _squad(Vector2(0, 110), 0)
@@ -147,6 +152,10 @@ func test_a_full_house_only_walks_faster() -> void:
 	assert_int(int(sd.at(sd.most))).is_equal(2)
 	var age := a[0].reaction._age
 	_beat(0.0)
+	assert_bool(BeatBuff.busy(drum)).is_false()
+	assert_float(a[0].speed_scale()).is_equal(1.0)
+	d.only_calls = false
+	_beat(d.look_gap + 0.01)
 	assert_bool(BeatBuff.busy(drum)).is_true()  # 부를 수 없으니 기다리지 않고 제 주기대로
 	assert_array(drum.get_meta(BeatBuff.META)[5]).is_empty()
 	assert_float(a[0].reaction._age).is_equal(age)  # 몸짓 없음
@@ -161,7 +170,7 @@ func test_the_limit_holds_when_the_place_filled_meanwhile() -> void:
 	var s := _squad(Vector2(0, -260), 0)
 	_beat(0.0)
 	sd.most = PackedFloat32Array([0.0, 0.0, 0.0])
-	_beat(d.cue_time + 0.01)
+	_beat(d.call_time + 0.01)
 	var came := _of(s).inside
 	sd.most = PackedFloat32Array([2.0, 3.0, 4.0])
 	assert_bool(came).is_false()
@@ -176,9 +185,13 @@ func test_a_broken_drum_calls_nobody() -> void:
 	var s := _squad(Vector2(0, -260), 1)
 	_beat(0.0)
 	drum.health.damage(1)
-	_beat(d.cue_time + 0.01)
+	_beat(d.call_time + 0.01)
 	assert_bool(_of(s).inside).is_false()
 	assert_float(BeatCall.relay(now)).is_equal(1.0)
+	now += d.sit_time * 2.0  # 주저앉은 무리가 다 일어선 뒤
+	for e in s:
+		e.reaction.down_left = 0.0
+	_cool(s, 0.0)
 	drum.set_meta(BeatBuff.META, [BeatBuff.Phase.REST, now, [], 0, false, []])
 	drum._freeze_left = 0.0  # 맞은 멈춤은 물리 틱이 풀어 준다 (여기서는 꺼 둠)
 	if drum.reaction:
@@ -186,7 +199,7 @@ func test_a_broken_drum_calls_nobody() -> void:
 	_beat(0.0)
 	assert_array(drum.get_meta(BeatBuff.META)[5]).is_not_empty()
 	drum.health.kill()
-	now += d.cue_time + 0.01
+	now += d.call_time + 0.01
 	assert_array(drum.get_meta(BeatBuff.META)[5]).is_empty()
 	assert_bool(_of(s).inside).is_false()
 	assert_float(BeatCall.relay(now)).is_equal(1.0)
@@ -233,7 +246,7 @@ func test_a_listener_may_vanish_before_the_rush() -> void:
 	var s := _squad(Vector2(0, -260), 0)
 	_beat(0.0)
 	s[3].free()
-	_beat(d.cue_time + 0.01)
+	_beat(d.call_time + 0.01)
 	assert_float(s[0].speed_scale()).is_equal_approx(d.rush_mult, 0.001)
 	s[2].free()
 	_beat(d.rush_time + 0.01)
@@ -247,15 +260,18 @@ func _cool(s: Array[Enemy], cool: float) -> void:
 		_sense(e)
 
 
-## 준비될 무리가 아예 없으면 기다리지 않는다 (제 주기 그대로).
-func test_the_drum_does_not_wait_for_nobody() -> void:
-	_beat(0.0)
-	assert_bool(BeatBuff.busy(drum)).is_true()
-	drum.set_meta(BeatBuff.META, [BeatBuff.Phase.REST, now, [], 0, false, []])
-	_cool(_squad(Vector2(0, -260), 0), d.call_wait + sd.lead + 1.0)  # 2.5초 안에는 준비되지 않는다
-	_beat(0.0)
-	assert_bool(BeatBuff.busy(drum)).is_true()
-	assert_array(drum.get_meta(BeatBuff.META)[5]).is_empty()
+## 부를 무리가 없으면 치지 않고 조용히 살피다가, 생기면 곧 친다.
+func test_the_drum_keeps_silent_until_there_is_someone_to_call() -> void:
+	for i in 40:
+		_beat(0.25)
+		assert_bool(BeatBuff.busy(drum)).is_false()
+	var s := _squad(Vector2(0, -260), 0)
+	_cool(s, d.call_wait + sd.lead + 1.0)  # 2.5초 안에는 준비되지 않는다
+	_beat(0.25)
+	assert_bool(BeatBuff.busy(drum)).is_false()
+	_cool(s, 0.0)
+	_beat(d.look_gap + 0.01)
+	assert_array(drum.get_meta(BeatBuff.META)[5]).contains_exactly([_of(s)])
 
 
 ## 지옥: 한 무리가 준비됐어도 곧 준비될 다른 쪽을 기다려 둘을 부른다.
@@ -309,7 +325,7 @@ func test_the_drum_waits_for_someone_to_call() -> void:
 	_beat(0.1)
 	assert_bool(BeatBuff.busy(drum)).is_true()
 	assert_array(drum.get_meta(BeatBuff.META)[5]).contains_exactly([_of(s)])
-	_beat(d.cue_time + 0.01)
+	_beat(d.call_time + 0.01)
 	assert_bool(_of(s).inside).is_true()
 	assert_float(s[0].speed_scale()).is_equal_approx(d.rush_mult, 0.001)
 

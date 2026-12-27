@@ -75,7 +75,7 @@ func test_hero_charge_is_the_blade_storm() -> void:
 	assert_str(String(s.id)).is_equal("haeil")  # 젖음 짝·패가 id로 찾는다
 	assert_object(s.look).is_not_null()
 	assert_float(s.radius).is_equal(330.0)
-	assert_float(s.cone_deg).is_equal(200.0)
+	assert_float(s.cone_deg).is_equal(100.0)  # 0장부터 앞으로 길게 (12-27)
 	assert_int(s.cut_count(0.0)).is_equal(8)
 	assert_int(s.cut_count(1.0)).is_equal(18)
 	assert_float(s.cut_total(0.0)).is_equal_approx(0.6, 0.001)
@@ -157,7 +157,7 @@ func test_finish_small_stroke_hits_ahead_and_keeps_the_sum() -> void:
 	_run(0.05)
 	var part := roundi(_last_of(s) * l.pre_share)
 	assert_int(part).is_greater(1)
-	assert_int((_taken(near) - before[0]) - (_taken(far) - before[1])).is_equal(part)  # 잔 칼은 둘 다 맞으니 차이 = 스치는 획 하나
+	assert_int(_taken(near) - before[0]).is_greater_equal(part)  # 가까운 적은 스치는 획의 몫을 받는다 (12-27: 먼 적은 줄이 닿는 때부터 맞아 잔 칼 몫이 달라진다)
 	_run(l.pre_lead + 0.1)
 	assert_int(_taken(near)).is_equal(sum[0])  # 정면 적: 옆 칼은 안 닿고, 합은 그대로
 	assert_int(_taken(far)).is_equal(sum[1])
@@ -248,7 +248,7 @@ func test_card_and_growth_widen_the_reach() -> void:
 		s.radius = big.mods[0].apply_to(s.radius)
 	var g := SkillGrowthData.get_default().scaled_def(s) as BladeStormSkill
 	var zero := SkillGrowthData.get_default().scaled_def(HERO.kit.charge) as BladeStormSkill
-	assert_float(g.radius).is_greater(zero.radius * 1.15)  # 261 → 320
+	assert_float(g.radius).is_greater(zero.radius * 1.15)  # 330 → 400쯤
 
 
 ## 원정 도움으로 불려 온 순신도 칼바람 (제 모으기 기술 그대로, 12-24).
@@ -369,3 +369,17 @@ func test_flurry_card_adds_cuts_and_keeps_gaps_readable() -> void:
 	var dmg := s.charge_scaling.damage_at(s.min_damage, s.max_damage, 1.0)
 	var small := maxi(roundi(dmg * (1.0 - s.final_share) / float(maxi(s.cut_count(1.0) - 1 - s.extra_cuts, 1))), 1)
 	assert_int(_taken(e)).is_equal(dmg + small * s.extra_cuts)
+
+
+## 12-28: 첫 칼이 아무도 못 맞혀도(적이 몸 앞 130px 밖에만) 충전 보상은 처음 맞는 때에 알려진다 (announce_hits -1 = 끝 알림), 그려진 줄에 닿아 맞는다.
+func test_announce_waits_for_the_first_hit_when_nobody_is_near() -> void:
+	var s := (HERO.kit.charge as BladeStormSkill).duplicate() as BladeStormSkill  # 그림을 켠 채: 줄 판정
+	var fx := FxLayer.new()
+	add_child(auto_free(fx))
+	ctx.fx = fx
+	var e := _enemy_at(Vector2(0, -240))
+	var run := s.cast(ctx, 1.0)
+	assert_int(run.announce_hits).is_equal(-1)
+	_run(s.cut_total(1.0) + 0.3)
+	assert_int(_taken(e)).is_greater(0)
+	assert_int(run.hits).is_greater(0)

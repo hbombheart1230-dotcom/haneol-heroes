@@ -39,6 +39,7 @@ const ALLOWED := {
 	"res://scripts/skills/finisher_bite.gd": "마무리 멈춤 풀기 (시뮬은 멈춤 끔)",
 	"res://scripts/skills/skill_caster.gd": "기술 제스처 시각 (#10, 자동 조작은 '실제 × K'로 바꿈)",
 	"res://scripts/skills/skill_hit_stop.gd": "멈춤 풀기 (시뮬은 멈춤 끔)",
+	"res://scripts/heroes/yi_sun_sin/yi_crescent_fx.gd": "칼바람 줄을 막 그은 뒤 적 밑 층으로 내리는 그림 시각 (z_index만, 판 결과에 안 닿음, 12-28)",
 }
 
 

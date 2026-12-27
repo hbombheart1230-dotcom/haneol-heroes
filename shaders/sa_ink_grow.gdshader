@@ -4,7 +4,7 @@ shader_type canvas_item;
 // UV.x = 길의 몫, UV.y = 옆 (0~1) + 2 × 띠 번호, COLOR = 띠의 색.
 uniform vec4 reach[64];  // 떠나는 몫, 멈추는 몫, fat (0 = 그림을 뒤집지 않음), 어느 grow
 uniform vec4 edge[64];   // grow에 곱하는 배율, soak, dry, 1 = soak을 다 그은 길로 셈 (자라는 동안 떠나는 자리가 뚝 짙어지지 않게)
-uniform vec4 grow = vec4(0.0);
+uniform vec2 grow = vec2(0.0);
 varying vec4 ink;
 varying vec2 at;
 varying flat vec4 run;   // 떠나는 몫, 지금 끝, fat, 다 그은 끝

@@ -105,7 +105,7 @@ class BreakRun extends SkillRun:
 			finished = true
 			return true
 		_t = -left
-		for en in StrongestFoe.fair(BeatHits.alive(ctx.enemies_in_radius(center, reach)), hit_at):
+		for en in StrongestFoe.within(BeatHits.alive(ctx.enemies_in_radius(center, reach)), hit_at):
 			if _done.has(en.get_instance_id()) or not FoeMark.here(en) or not _up(BrokenGround.owner(plates, en.global_position - center)):
 				continue
 			_done[en.get_instance_id()] = true
@@ -135,6 +135,7 @@ class BreakRun extends SkillRun:
 			return false  # 땅 끝에 겨우 닿았다: 솟을 판이 없다
 		ctx.player.remove_meta(META)
 		if is_instance_valid(ctx.fx):
+			RollingGround.clear(center)
 			BrokenGroundFx.spawn(ctx.fx, center, plates)
 			if eff.label != "":
 				ctx.fx.add_label(at - Vector2(0, 120), eff.label, eff.color)
