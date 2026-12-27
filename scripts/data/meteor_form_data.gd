@@ -29,27 +29,26 @@ const PATH := "res://data/vfx/meteor_forms.tres"
 @export var rain_push: float = 90.0
 @export var rain_shake: float = 0.05
 @export_group("꽂히는 별 (몰아치기)")
-## 별이 하늘로 모이는 시간, 짧은 숨, 큰 유성이 떨어지는 시간, 꼬리가 끌리는 시간, 닿기 이만큼 전에 자리를 정함 (초).
+## 별이 하늘로 모이는 시간, 짧은 숨, 큰 유성이 떨어지는 시간, 닿기 이만큼 전에 자리를 정함 (초).
 @export var dive_gather: float = 0.25
 @export var dive_breath: float = 0.1
 @export var dive_fall: float = 0.12
-@export var dive_trail: float = 0.1
 @export var dive_lock: float = 0.1
-## 하늘 자리 (목표 기준 px), 모이는 별 크기, 유성 크기, 불빛 꼬리 굵기 (px), 닿은 뒤 불덩이가 스러지는 시간 (초).
+## 하늘 자리 (목표 기준 px), 모이는 별 크기, 유성 크기, 하늘에서 그은 획의 굵기 (px).
 @export var dive_from: Vector2 = Vector2(170, -340)
 @export var dive_star_px: float = 90.0
 @export var dive_px: float = 200.0
 @export var dive_tail_px: float = 58.0
-## 머리의 금빛 흰 덩이 (흰 심 px).
+## 머리의 금빛 흰 덩이 (흰 심 px), 닿는 순간 커지는 배, 그 번쩍임이 꺼지는 시간 (초).
 @export var dive_head_px: float = 62.0
-@export var dive_sink: float = 0.06
-## 닿은 자리에서 이 안(px, 몸 가운데까지)이면 맞는다: 그림이 솟는 폭 그대로.
+@export var dive_flash_k: float = 1.5
+@export var dive_flash: float = 0.14
+## 닿은 자리에서 이 안(px, 몸 가운데까지)이면 맞는다.
 @export var dive_hit: float = 80.0
-## 발밑에서 좁고 높게 솟는 불빛: 높이, 가운데 획 굵기, 바닥 먹 튐 크기 (px), 남는 시간 (초).
-@export var dive_rise: float = 300.0
-@export var dive_rise_px: float = 40.0
+## 발밑 터짐의 크기 (px), 박힌 채 남는 시간, 그 끝에서 유성이 스러지는 시간 (초).
 @export var dive_splat: float = 190.0
 @export var dive_glow: float = 0.36
+@export var dive_sink: float = 0.14
 @export var dive_shake: float = 0.45
 @export var dive_stop: float = 0.05
 
