@@ -54,6 +54,14 @@ static func adopt(d: SkillVfxData, key: String) -> void:
 	_adopted.append(d.get_instance_id())
 
 
+## 이미 놓인 그림 조각의 번호를 버린다 (적장 사냥: 한 판에 대장이 수십 번 바뀌어 목록이 계속 길어졌다). 살아 있는 것은 그대로.
+static func prune() -> void:
+	for i in range(_adopted.size() - 1, -1, -1):
+		if not is_instance_id_valid(_adopted[i]):
+			_vfx.erase(_adopted[i])
+			_adopted.remove_at(i)
+
+
 ## d를 칠하는 열쇠의 칠함 값 (없으면 빈 사전).
 static func paint_of(d: SkillVfxData) -> Dictionary:
 	var p: Variant = data().paint.get(hero_of(d)) if d else null

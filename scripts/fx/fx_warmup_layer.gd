@@ -17,6 +17,8 @@ const ALPHA := 0.012
 var textures: Array = []
 ## 이 판 영웅 (영웅별 먹 방울·별 부스러기 입자만 데운다, 세종 12-16).
 var hero_id: String = ""
+## 원정에서 불려 올 영웅들 (FxWarmup.run extra): 그 영웅 전용 셰이더도 데운다.
+var extra_heroes: PackedStringArray = PackedStringArray()
 ## 기술 이름 (컷인 글씨).
 var words: PackedStringArray = PackedStringArray()
 ## 그림 없이 그리는 효과의 셰이더 (FxWarmup.flow_shader): 대장이 처음 칠 때 컴파일하지 않게.
@@ -28,6 +30,9 @@ var frames: int = 2
 ## 한 프레임에 처음 그리는 글자 수 상한: 글자판에 새로 그려 넣는 일이 판 시작 한 틀에 몰리지 않게
 ## (패 고르기 글자를 넣자 PC debug에서 한 틀 22~62ms, 끊김 12-08). 글자는 한 번 그리면 글꼴이 쥐고 있다.
 const TEXT_CHARS_PER_FRAME := 32
+## 재질 갈래를 한 프레임에 이만큼씩만 처음 그린다 (셰이더 첫 컴파일이 판 시작 한 틀에 몰리지 않게 — 폰은 한 틀에 여러 개를 컴파일하면 멈칫).
+## 재질 줄(materials)의 앞쪽부터 물결(wave)로 나눈다: 물결 w는 틱 w+1부터 원래 프레임 수만큼 그리고 한 번 비운다. 그림·수치는 그대로.
+const MATERIALS_PER_FRAME := 3
 var _left: int = 0
 ## 그림·재질 갈래를 그리는 프레임 수 (원래 frames): 그 뒤로는 글 묶음만 그린다 (그리기 호출이 판 시작 내내 늘지 않게).
 var _full: int = 0
@@ -43,7 +48,8 @@ func _ready() -> void:
 	modulate = Color(1, 1, 1, ALPHA)
 	_chunks = chunks(texts, TEXT_CHARS_PER_FRAME)
 	_full = frames
-	frames = maxi(frames, _chunks.size() + 1)
+	var mats := materials(hero_id, extra_heroes)
+	frames = maxi(maxi(frames, _chunks.size() + 1), (mats.size() - 1) / MATERIALS_PER_FRAME + _full + 2)
 	_left = frames
 	var ie := ImpactExtras.data()  # 먹 튀김 입자: 입자 처리 셰이더 컴파일·첫 내뿜기 (12-16 '라')
 	if ie.part_tex:
@@ -56,9 +62,12 @@ func _ready() -> void:
 				InkBurstParticles.attach(self, InkBurstParticles.make(ie, false, Vector2.RIGHT, Color.WHITE, 1.0, 1, ie.fleck_tex), global_position)
 		if h is Dictionary and h.has("petal_color") and ie.petal_tex:  # 꽃잎 튀김 (사임당 12-16): 그림 첫 사용만, 이 판 영웅이 쓸 때
 			InkBurstParticles.attach(self, InkBurstParticles.make(ie, false, Vector2.RIGHT, Color.WHITE, 1.0, 1, ie.petal_tex), global_position)
-	for mat in materials():
+	for mi in mats.size():
+		var mat: Material = mats[mi]
 		var n := Node2D.new()
 		n.material = mat
+		if mat != null:
+			n.set_meta(&"wave", mi / MATERIALS_PER_FRAME)  # 글 갈래(재질 없음, 맨 앞)는 처음부터 끝까지
 		n.draw.connect(_draw_set.bind(n))
 		add_child(n)
 	for sh: Shader in flow:
@@ -90,13 +99,15 @@ func _ready() -> void:
 
 
 ## 효과가 쓰는 재질 갈래: 그냥(null), 더하기 빛, 수묵 자국(ink_decal), 기술 입자(ink_vfx), 적 테두리.
-static func materials() -> Array:
+static func materials(hero: String = "", extra: PackedStringArray = PackedStringArray()) -> Array:
 	var add := CanvasItemMaterial.new()
 	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	var flat := CanvasItemMaterial.new()  # 반 해상도 연기 (PowderSmoke)
 	flat.blend_mode = CanvasItemMaterial.BLEND_MODE_PREMULT_ALPHA
 	var out: Array = [null, add, flat]
-	for sh in [INK_DECAL, INK_VFX, ENEMY_RIM, ENEMY_LIVE, DeepSealFx.LIVE_SOIL, INK_STROKE, SHOCKWAVE, INK_SHADOW, CanvasSwirl.PETAL_INK, ScrollBloomFx.BLOOM, SaInkPathFx.GROW]:
+	for sh in [INK_DECAL, INK_VFX, ENEMY_RIM, ENEMY_LIVE, DeepSealFx.LIVE_SOIL, ConquerorSealFx.SHADER, INK_STROKE, SHOCKWAVE, INK_SHADOW, CanvasSwirl.PETAL_INK, ScrollBloomFx.BLOOM, SaInkPathFx.GROW]:
+		if not _hero_uses(sh, hero) and not _any_uses(sh, extra):
+			continue
 		var m := ShaderMaterial.new()
 		m.shader = sh
 		out.append(m)
@@ -107,21 +118,49 @@ static func materials() -> Array:
 	return out
 
 
+## 영웅 전용 셰이더는 그 영웅 판에서만 데운다 (32 시작 멈칫: 안 쓰는 셰이더 넷까지 첫 틀에 컴파일하던 것). 영웅 이름이 없으면(시험) 모두.
+static func _any_uses(sh: Shader, heroes: PackedStringArray) -> bool:
+	for h in heroes:
+		if _hero_uses(sh, h):
+			return true
+	return false
+
+
+static func _hero_uses(sh: Shader, hero: String) -> bool:
+	if hero == "":
+		return true
+	if sh == DeepSealFx.LIVE_SOIL or sh == ConquerorSealFx.SHADER:
+		return hero == "gwanggaeto"
+	if sh == CanvasSwirl.PETAL_INK or sh == ScrollBloomFx.BLOOM or sh == SaInkPathFx.GROW:
+		return hero == "shin_saimdang"
+	return true
+
+
 func _process(_delta: float) -> void:
-	var cam := get_viewport().get_camera_2d()
-	global_position = cam.get_screen_center_position() if cam else Vector2.ZERO
+	var vp := get_viewport()
+	if vp is SubViewport:  # 숨은 예열 화면 (FxWarmup.run): 가운데에 둔다
+		position = Vector2(vp.size) * 0.5
+	else:
+		var cam := vp.get_camera_2d()
+		global_position = cam.get_screen_center_position() if cam else Vector2.ZERO
 	if _left <= 0:
-		queue_free()
+		(get_parent() if vp is SubViewport else self).queue_free()  # 숨은 화면째 지운다
 		return
 	_left -= 1
 	_tick += 1
-	for c in get_children():  # 재질 갈래는 원래 프레임 수 + 한 번(비우기)만, 글 갈래(null)는 끝까지
-		if (c as CanvasItem).material == null or _tick <= _full + 1:
+	for c in get_children():  # 재질 갈래는 자기 물결부터 원래 프레임 수 + 한 번(비우기)만, 글 갈래(null)는 끝까지
+		if (c as CanvasItem).material == null or (_tick > _wave(c) and _tick <= _wave(c) + _full + 1):
 			(c as CanvasItem).queue_redraw()
 
 
+func _wave(n: Node) -> int:
+	return int(n.get_meta(&"wave", 0))
+
+
 func _draw_set(n: Node2D) -> void:
-	if _tick > _full:  # 그림·재질 예열은 끝: 글 묶음만 (재질 갈래는 빈 그리기로 비운다)
+	if _tick <= _wave(n):  # 아직 이 재질의 차례 아님 (그리기 요청이 일찍 와도 비워 둔다)
+		return
+	if _tick - (_wave(n) if n.material != null else 0) > _full:  # 그림·재질 예열은 끝: 글 묶음만 (재질 갈래는 빈 그리기로 비운다)
 		_draw_text_chunk(n)
 		return
 	var i := 0

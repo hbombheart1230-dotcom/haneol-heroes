@@ -23,7 +23,7 @@ func test_every_stage_fights_on_the_common_field() -> void:
 	for k in FoeHuntPlan.MAP_KEYS:
 		assert_bool(k in field).override_failure_message(String(k)).is_true()
 	_each(func(st: StageTheme, i: int) -> void:
-		var h := FoeHuntPlan.stage(st, {"host": st.id, "bosses": [st.id], "mids": []}, d, i)
+		var h := FoeHuntPlan.stage(st, {"host": st.id, "bosses": [st.id], "mids": []}, d)
 		var why := String(st.id)
 		assert_array(Array(h.walk_area)).override_failure_message(why).is_equal(Array(field.walk_area))
 		assert_object(h.floor_tile).override_failure_message(why).is_same(field.floor_tile)
@@ -32,21 +32,22 @@ func test_every_stage_fights_on_the_common_field() -> void:
 		assert_object(h.breakable).override_failure_message(why).is_null()
 		assert_object(h.survival).override_failure_message(why).is_null()  # 끝없는 싸움의 물결 규칙은 안 따라온다
 		assert_str(String(h.id)).is_equal(String(st.id))
-		assert_str(h.title).is_equal(FoeHuntPlan.leader(st))
-		assert_str(h.year_label).is_equal(FoeHuntPlan.rank(st))
+		assert_str(h.title).is_equal("적장 사냥")
+		assert_str(h.year_label).is_empty()
 		assert_bool(h.title.contains(st.title)).is_false()  # 벌판인데 전장 이름이면 헷갈린다
 		assert_object(h.boss).is_same(st.boss)
-		assert_bool(h.song == st.song and h.element == st.element and h.smarts == st.smarts).override_failure_message(why).is_true())
+		assert_bool(h.song == st.song and _same(h.element, st.element) and h.smarts == null and h.grunt_traits.is_empty()).override_failure_message(why).is_true())
 	assert_object(field.survival).is_not_null()  # 원본 벌판은 그대로
 
 
-## 같이 오는 다른 전장의 대장도 제 전장 대장과 같은 차림 (영웅 배율·기술 뽑기·난이도판·빠르기)을 입는 길이 하나다.
-func test_shapes_and_format() -> void:
+## 목차에 적은 원소가 전장 것과 같다 (다음 싸움은 전장을 열지 않고 목차로 원소를 바꾼다).
+func _same(a: BossElementSet, b: BossElementSet) -> bool:
+	return (a == null and b == null) or (a != null and b != null and a.resource_path == b.resource_path)
+
+
+func test_numbers_and_format() -> void:
 	var d := FoeHunt.data()
-	assert_vector(Vector2(d.shape(0))).is_equal(Vector2(0, 1))
-	assert_vector(Vector2(d.shape(3))).is_equal(Vector2(1, 1))
-	assert_vector(Vector2(d.shape(99))).is_equal(Vector2(2, 1))
-	assert_float(d.xp_of(0)).is_greater(d.xp_of(2))  # 적장이 적은 앞 칸일수록 경험치를 더 쳐 준다
+	assert_float(d.xp_of(0)).is_greater(d.xp_of(2))  # 몸풀기 싸움일수록 경험치를 더 쳐 준다
 	assert_bool(d.more_format.contains("%s") and d.more_format.contains("%d")).is_true()
 	for id in d.walk_speed:
 		assert_bool(ResourceLoader.exists("res://data/enemies/%s.tres" % id)).override_failure_message(String(id)).is_true()
@@ -58,8 +59,8 @@ func test_guest_commanders_are_warmed_with_the_host() -> void:
 	var host := FoeHuntPlan.theme(&"noryang_1598")
 	var other := FoeHuntPlan.theme(&"four_garrisons_1443")
 	var mid: EnemyData = load("res://data/enemies/elite_warrior.tres")
-	var h := FoeHuntPlan.stage(host, {"host": host.id, "bosses": [host.id, other.id], "mids": [mid]}, d, 5)
-	assert_array(h.also_warm).is_equal([other.boss, mid])
+	var h := FoeHuntPlan.stage(host, {"host": host.id, "bosses": [host.id, other.id], "mids": [mid]}, d)
+	assert_array(h.also_warm).is_equal([host.boss, other.boss, mid])
 	var live := StageApply._live_candidates(h)
 	for e: EnemyData in [host.boss, other.boss, mid]:
 		assert_bool(live.has(e)).override_failure_message(String(e.id)).is_true()
@@ -67,8 +68,8 @@ func test_guest_commanders_are_warmed_with_the_host() -> void:
 	for e: EnemyData in [other.boss, mid]:
 		for s in SheetPreload.collect(e):
 			assert_bool(sheets.has(s)).override_failure_message(String(e.id)).is_true()
-	var m := FoeHuntPlan.stage(host, {"host": host.id, "bosses": [], "mids": [mid]}, d, 0)
-	assert_array(m.also_warm).is_empty()
+	var m := FoeHuntPlan.stage(host, {"host": host.id, "bosses": [], "mids": [mid]}, d)
+	assert_array(m.also_warm).is_equal([mid])
 	assert_array(host.also_warm).is_empty()  # 원본은 그대로
 
 
@@ -160,8 +161,9 @@ func test_floor_look_follows_the_host_and_next_rung_is_read_ahead() -> void:
 	assert_str(fa.background_path).is_equal(field.background_path)
 	assert_object(fa.floor_tile).is_same(field.floor_tile)
 	var files := FoeHuntPlan.files({"host": &"hansan_1592", "bosses": [&"hansan_1592", &"chochungdo"], "mids": ["res://data/enemies/waegun_captain.tres"]})
-	assert_str(files[0]).is_equal("res://data/stages/hansan_1592.tres")
-	var foes := Array(files).slice(1).map(func(x: String) -> EnemyData: return load(x) as EnemyData)
+	for f in files:
+		assert_bool(f.begins_with("res://data/enemies/")).override_failure_message(f).is_true()  # 전장은 안 읽는다
+	var foes := Array(files).map(func(x: String) -> EnemyData: return load(x) as EnemyData)
 	assert_int(foes.size()).is_equal(3)
 	var paths := FoeHuntAhead.paths(foes)
 	assert_int(paths.size()).is_greater(0)

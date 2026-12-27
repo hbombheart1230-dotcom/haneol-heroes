@@ -145,6 +145,8 @@ func _may_arm(a: EnemyAttack) -> bool:
 	# 와키: 군기가 없어 막힌 필살은 군기 꽂기로 이어지니 (BossFlag.plant_for_pilsal) 그 꽂기를 덮지 않는다.
 	if b and (b.state != BossBigBeat.State.WAIT or (b.clock and b.clock.ready() and not BossFlag.pilsal_blocked(boss)) or BossFlag.planting_for_pilsal(boss)):
 		return false
+	if not first and FoeHuntControl.was_control(a) and FoeHuntControl.is_control(_head):  # 적장 사냥: 제어가 잇따르지 않게
+		return false
 	if BossFrenzyRoar.roaring(boss):
 		return first
 	if BossFarWind.blowing(boss) or boss.has_meta(DEBUFF) or EnemyAttack.now_sec() < float(boss.get_meta(BossFairGate.GRACE, -INF)):  # 디버프·끌기·묶기가 영웅을 붙든 동안

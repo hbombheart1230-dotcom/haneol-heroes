@@ -86,7 +86,7 @@ static func tick(boss: Enemy, sp: EnemySpawner) -> void:
 	s["broken"] = broken
 	if broken or quiet(boss):
 		s.erase("held")
-		_ready(sp, d, s, now)  # 그로기(영웅의 보상)와 쉼 동안 호위도 가만히 있다가, 끝난 직후를 메운다
+		_ready(sp, d, s, now, boss)  # 그로기(영웅의 보상)와 쉼 동안 호위도 가만히 있다가, 끝난 직후를 메운다
 		_twins_wait(sp, d, now)
 		if now < float(s["open"]):
 			s["open"] = maxf(float(s["open"]), now + KEEP)  # 쉼 동안 빈틈이 닫히지 않게
@@ -94,7 +94,7 @@ static func tick(boss: Enemy, sp: EnemySpawner) -> void:
 	var hell := DifficultyGate.hell(boss.difficulty_mode)
 	var gap := (bool(s["big"]) or now < float(s["open"])) and now >= float(s["cover_at"])
 	if not idle and (gap or (hell and now >= float(s["over_at"]))):
-		_ready(sp, d, s, now)  # 빈틈이나 겹칠 타가 곧 온다: 제 공격을 새로 시작하지 않고 기다린다
+		_ready(sp, d, s, now, boss)  # 빈틈이나 겹칠 타가 곧 온다: 제 공격을 새로 시작하지 않고 기다린다
 	if winding:
 		if not hell or now < float(s["over_at"]) or int(s["serial"]) == a.windup_serial or not fits(a, d, now >= float(s["over_at"]) + d.any_after):
 			return
@@ -107,7 +107,9 @@ static func tick(boss: Enemy, sp: EnemySpawner) -> void:
 				_count("overlap")
 	elif idle and gap and not BossReentry.active(boss):  # 물러났다 뛰어드는 것을 쉼으로 막지 않는다
 		if _go(sp, d, s, null):
-			a.hold(cover_rest(sp, d))  # 메우는 동안 대장은 쉰다: 예고도 돌진도 하나씩 (쿨이 아니라 멈춤: 내닫기 직후 노리기 hurry가 못 깎게)
+			var rest := cover_rest(sp, d)
+			BossEscortWalk.give_way(boss, find(sp, d), sp.target.global_position, rest, d)
+			a.hold(rest)  # 메우는 동안 대장은 쉰다: 예고도 돌진도 하나씩 (쿨이 아니라 멈춤: 내닫기 직후 노리기 hurry가 못 깎게)
 			s["cover_at"] = now + (d.cover_every_hell if hell else d.cover_every)
 			s["open"] = -INF
 			_count("cover")
@@ -151,7 +153,7 @@ static func _yield_follow(a: EnemyAttack, d: BossEscortData, s: Dictionary) -> v
 
 
 ## 호위가 제 공격을 새로 시작하지 않고 기다리게 한다 (아직 쉬는 중일 때만). wait_max초를 기다리고도 못 끼어들었으면 풀어서 제 공격을 한 번 하게 한다.
-static func _ready(sp: EnemySpawner, d: BossEscortData, s: Dictionary, now: float) -> void:
+static func _ready(sp: EnemySpawner, d: BossEscortData, s: Dictionary, now: float, boss: Enemy) -> void:
 	var e := find(sp, d)
 	if e == null or e.attack == null or e.attack.state != EnemyAttack.State.READY or e.attack.is_chaining():
 		s.erase("held")
@@ -161,6 +163,7 @@ static func _ready(sp: EnemySpawner, d: BossEscortData, s: Dictionary, now: floa
 	s["held_seen"] = now
 	if now - float(s["held"]) <= d.wait_max:
 		_wait(e, now)
+		BossEscortWalk.call_over(e, boss, now)
 
 
 static func _wait(e: Enemy, now: float) -> void:
@@ -205,7 +208,7 @@ static func _go(sp: EnemySpawner, d: BossEscortData, s: Dictionary, over: EnemyA
 	if e == null or p == null or not _free(e, sp, d):
 		return false
 	var src := source_of(e, d)  # 거리와 자리는 원본으로 보고, 사본은 정말 칠 때만 (대장이 칠 때까지 틱마다 다시 본다)
-	if src == null or e.global_position.distance_to(p.global_position) > (src.trigger_range if src.kind == EnemyAttackData.Kind.SHOOT else src.length):
+	if src == null or e.global_position.distance_to(p.global_position) > reach_of(src):
 		return false
 	if not has_room(sp, p.global_position, e.global_position, over) or (over and not same_way(over, p.global_position, e.global_position, sp)):
 		_count("side")
@@ -286,6 +289,11 @@ static func turn_free(e: Enemy, p: Player, over: bool) -> bool:
 static func strike_of(e: Enemy, d: BossEscortData) -> EnemyAttackData:
 	var src := source_of(e, d)
 	return cut(src, d) if src else null
+
+
+## 끼어드는 한 타가 닿는 거리.
+static func reach_of(src: EnemyAttackData) -> float:
+	return src.trigger_range if src.kind == EnemyAttackData.Kind.SHOOT else src.length
 
 
 ## 그 줄 공격의 원본 (사본을 안 만든다).

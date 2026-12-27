@@ -14,7 +14,7 @@ func before_test() -> void:
 	GameSettings.hero_unlock_seen = PackedStringArray()
 	GameSettings.hero_cleared = {}
 	GameSettings.level_cleared = {}
-	HeroUnlock.rules_override = null
+	HeroUnlock.rules_override = LockRig.ordered()
 	var main_scene := load("res://scenes/main.tscn") as PackedScene
 	var m: Node = auto_free(main_scene.instantiate())
 	heroes = m.heroes

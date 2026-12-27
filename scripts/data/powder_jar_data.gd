@@ -22,6 +22,14 @@ extends Resource
 @export var smoke_dark: Color = Color(0.19, 0.18, 0.18)
 @export var smoke_light: Color = Color(0.49, 0.47, 0.46)
 
+@export_group("뭉친 터짐 (33 화약통)")
+## 불의 혀 밑동이 밀려나는 몫 (작을수록 가운데에 남는다: 가운데가 뚫린 고리가 안 되게).
+@export_range(0.0, 1.0) var fire_root: float = 0.82
+## 불이 바깥으로 갈수록 끊겨 흩어지는 정도 (0 = 이어진 혀).
+@export_range(0.0, 1.0) var fire_break: float = 0.0
+## 먹 연기가 가운데부터 일찍 솟아 불 위를 덮는다 (0 = 불 밑, 늦게).
+@export_range(0.0, 1.0) var smoke_core: float = 0.0
+
 
 func life() -> float:
 	return maxf(shard_life, maxf(fire_life, smoke_life))

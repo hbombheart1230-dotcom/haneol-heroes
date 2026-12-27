@@ -107,7 +107,7 @@ func tick(delta: float) -> void:
 					_strikes = herder.attack.strikes
 					step = Step.HERD
 				elif left <= -data.give_up:
-					_rest(data.every * 0.5)
+					_rest(data.every(sp.difficulty_mode) * 0.5)
 		Step.HERD:
 			waiter.attack.hold(0.3)
 			if herder.attack.strikes != _strikes or herder.attack.state == EnemyAttack.State.RECOVER:  # 몰이의 공격이 떨어졌다 → 짝의 차례 (예고는 이제부터: 둘이 겹치지 않는다)
@@ -119,14 +119,14 @@ func tick(delta: float) -> void:
 					_strikes = waiter.attack.strikes
 					step = Step.AMBUSH
 				else:
-					_rest(data.every)
+					_rest(data.every(sp.difficulty_mode))
 			elif herder.attack.state == EnemyAttack.State.READY:  # 예고가 끊겼다 (받아치기 등): 조용히 미룸
 				_delay()
 		Step.AMBUSH:
 			if waiter.attack.strikes != _strikes or waiter.attack.state == EnemyAttack.State.RECOVER:  # 쳤다·쐈다
 				_restore(waiter, _was_wait)
 				done += 1
-				_rest(data.every)
+				_rest(data.every(sp.difficulty_mode))
 			elif waiter.attack.state == EnemyAttack.State.READY:  # 짝의 예고가 끊겼다
 				_delay()
 
@@ -301,7 +301,7 @@ func _break(who: Enemy, apart: bool = false) -> void:
 		broken += 1
 		FoePairLook.broke(self, MetaRef.valid(sp.target) as Node2D)
 	if not apart:
-		_rest(data.every)
+		_rest(data.every(sp.difficulty_mode))
 
 
 func _call(hero: Node2D) -> void:

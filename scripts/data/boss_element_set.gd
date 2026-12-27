@@ -14,6 +14,8 @@ extends Resource
 ## 벤 자국 (BladeCutFx, 29): own_cut = 가로·비스듬한 띠와 따라 겨누는 내려베기 띠 모두에 (죽림공 낫 2연). cuts = 이름으로 고른 기술에 {"기술 이름": BladeCutData}, 이름이 같은 다른 꼴이 있으면 "이름#종류"
 ## (부채꼴도 됨, null을 적으면 그 기술만 뺌). 걸린 기술은 다른 치는 그림 없이 이 획만.
 @export var own_cut: BladeCutData
+## 비스듬한 띠(band_tilt_deg, 갈라진 줄 포함)를 칠하는 붓 한 획 (33, BossElementFx.sweep): 전에 쓰던 시트의 붓결을 판정 줄 위로. own_cut보다 먼저. 대장 제 원소에만.
+@export var band_brush: ElementStrokeData
 @export var cuts: Dictionary = {}
 ## 앞으로 미는 한 획 (30, PushStrokeFx): push_distance가 있는 곧은 띠에. 다른 치는 그림 없이 이 획만 (벤 자국보다 먼저).
 @export var push: PushStrokeData

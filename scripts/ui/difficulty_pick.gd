@@ -42,7 +42,8 @@ static func draw(c: CanvasItem, r: Rect2, pressed: bool, hero: HeroData = null, 
 		return
 	var ink := e.seal_ink.lightened(0.2) if e.level > 0 else UiStyle.GOLD  # 단계마다 테·이름 먹 (어려움 쪽빛, 지옥 숯불, 12-08)
 	UiStyle.press_panel(c, r, pressed, ink)
-	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(r.position.x, r.position.y + 26), "난이도", 18,
+	var side := c is Control and "expedition" in c and StageSelectTabs.side_on(c)  # 무한 갈래: 적장 사냥은 늘 보통에서 시작해 저절로 오르니 이 단추는 끝없는 싸움의 것 (12-26)
+	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(r.position.x, r.position.y + 26), "끝없는 싸움 난이도" if side else "난이도", 16 if side else 18,
 		Color(UiStyle.PAPER, 0.75), r.size.x, Color(0, 0, 0, 0.6), 3)
 	UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(r.position.x, r.position.y + 60), e.title, 36, ink, r.size.x)
 	var locked := next_locked(hero, owner, progress)

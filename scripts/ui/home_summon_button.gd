@@ -75,7 +75,7 @@ func fill_now() -> bool:
 func begin() -> void:
 	_begun = true
 	var hero: HeroData = main.player.hero if main.player else null
-	if rules.begin(main.heroes, hero, main.run_stage_id()):
+	if rules.begin(main.heroes, hero, FoeHunt.ally_stage(main)):
 		offered = true
 		DashLookFx.warm(rules.home)  # 불려 올 영웅의 내닫기 잔상 그림 (누르는 틀에 읽느라 끊기지 않게)
 		if not _ally_is_3d(rules.home) and rules.home.sprite_sheet:  # 2D로 그려질 영웅이면 시트 전체를 지금 (누르는 틀에 읽으면 끊김, Codex 15.1)

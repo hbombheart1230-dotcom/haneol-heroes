@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1")
-enabled = true
+enabled = false
 order = Array[StringName]([&"yi_sun_sin", &"gwanggaeto", &"shin_saimdang", &"sejong"])
 need_level = 0
 need_slot = 0
@@ -13,3 +13,4 @@ call_format = "한얼이 {hero} 불렀습니다"
 call_sound = &"gugak_jing"
 reveal_time = 1.2
 silhouette = 0.1
+first_hint = "처음이면 순신부터"

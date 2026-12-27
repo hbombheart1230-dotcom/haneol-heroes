@@ -11,16 +11,18 @@ var _t := 0.0
 var _bits: Array[Dictionary] = []
 
 
-static func make(data: FlowBurstData, aim: Vector2, radius: float) -> FlowShards:
+## spots = 함께 터지는 자리들 (이 마디에서 px): 여러 곳의 조각을 한 번에 그린다. 비우면 제자리 하나.
+static func make(data: FlowBurstData, aim: Vector2, radius: float, spots: PackedVector2Array = [Vector2.ZERO]) -> FlowShards:
 	var s := FlowShards.new()
 	s.d = data
-	for i in data.shards + data.sparks:
+	var each := data.shards + data.sparks
+	for i in each * spots.size():
 		var rr := PackedFloat32Array()
 		for j in 5:
 			rr.append(VfxRng.range_f(0.6, 1.1))
 		s._bits.append({"dir": aim.normalized().rotated((VfxRng.f() + VfxRng.f() + VfxRng.f() - 1.5) * 1.33 * data.spread),
 			"reach": radius * VfxRng.range_f(data.reach.x, data.reach.y), "up": VfxRng.range_f(data.up.x, data.up.y),
-			"size": VfxRng.range_f(data.shard_px.x, data.shard_px.y), "spin": VfxRng.range_f(-12.0, 12.0), "rr": rr, "spark": i >= data.shards})
+			"size": VfxRng.range_f(data.shard_px.x, data.shard_px.y), "spin": VfxRng.range_f(-12.0, 12.0), "rr": rr, "spark": i % each >= data.shards, "from": spots[i / each]})
 	return s
 
 
@@ -32,7 +34,8 @@ static func at(b: Dictionary, data: FlowBurstData, t: float) -> Vector3:
 	var z := up * t - 0.5 * data.gravity * t * t
 	if t >= land:
 		z = maxf(up * data.bounce * (t - land) - 0.5 * data.gravity * (t - land) * (t - land), 0.0)
-	return Vector3(g.x, g.y * 0.92, z)
+	var from := b["from"] as Vector2
+	return Vector3(from.x + g.x, from.y + g.y * 0.92, z)
 
 
 func _process(delta: float) -> void:
@@ -53,7 +56,7 @@ func _draw() -> void:
 		if not b["spark"]:
 			var g := at(b, d, _t)
 			var s := float(b["size"])
-			_poly(pts, cols, Vector2(g.x, g.y), Vector2(s * 0.8, s * 0.3), 0.0, b["rr"], Color(d.shard_dark, 0.4 * fade))
+			_poly(pts, cols, Vector2(g.x, g.y), Vector2(s * 0.8 * d.shard_long, s * 0.3), 0.0, b["rr"], Color(d.shard_dark, 0.4 * fade))
 	var pal := d.palette
 	for b in _bits:
 		if _t < 0.5:
@@ -68,6 +71,8 @@ func _draw() -> void:
 		var ang := float(b["spin"]) * (1.0 - exp(-_t * 2.6))
 		var s := float(b["size"])
 		var tilt := Vector2(s, s * (0.45 + 0.55 * absf(cos(ang * 1.3))))
+		if d.shard_long > 1.0:
+			tilt = Vector2(s * d.shard_long, tilt.y / d.shard_long)
 		_poly(pts, cols, c + Vector2(1.5, 3.0), tilt * 1.15, ang, b["rr"], Color(d.shard_dark, fade))  # 두께·먹 테
 		_poly(pts, cols, c, tilt, ang, b["rr"], Color(d.shard_color, fade))
 		_poly(pts, cols, c - Vector2(s * 0.12, s * 0.16), tilt * 0.55, ang, b["rr"], Color(d.shard_edge, 0.55 * fade))

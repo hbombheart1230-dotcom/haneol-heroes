@@ -57,6 +57,8 @@ func _ready() -> void:
 	if spawner:
 		spawner.boss_spawned.connect(show_boss)
 		spawner.elite_spawned.connect(func(e: Enemy) -> void:
+			if FoeHunt.on():
+				return
 			if not (e.data and e.data.boss_feel):
 				if e.has_meta(&"stage_guest") and card and not card.showing():  # 손님 정예: 띠 없이 소개 카드만 (중간·정예 세션 12-08)
 					card.offer(e)
@@ -73,6 +75,8 @@ func _ready() -> void:
 
 
 func show_boss(b: Enemy) -> void:
+	if FoeHunt.on():  # 적장 사냥: 등장 연출 없이 작은 붓글씨 이름만 (FoeHuntWords, 12-26)
+		return
 	boss = b
 	_t = 0.0
 	_pulse_t = 0.0
@@ -97,16 +101,6 @@ func show_boss(b: Enemy) -> void:
 func add_name(e: Enemy) -> void:
 	if e and e.data and e.data.display_name != "" and not _names.has(e.data.display_name):
 		_names.append(e.data.display_name)
-
-
-## 같이 나온 대장 (적장 사냥의 둘째 대장): 떠 있는 띠·소개 카드에 이름을 나란히.
-func join(e: Enemy) -> void:
-	add_name(e)
-	if e.data and e.data.boss_feel:  # 마지막에 쓰러지는 쪽이 처치 띠를 띄운다
-		e.killed.connect(_on_boss_killed.bind(e.data.boss_feel), CONNECT_ONE_SHOT)
-	if _card_on and card:
-		card.offer(e, true)
-	queue_redraw()
 
 
 ## 처치 띠: 승리 화면이 뜨기 조금 전에 빠지게 (승리하면 멈춘 채 남지 않도록).

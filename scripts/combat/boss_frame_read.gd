@@ -27,7 +27,13 @@ static func aim(e: Enemy) -> void:
 	a._windup_total = w
 	var end := dash_end(p)
 	a.target_point = end
-	if a.data.kind != EnemyAttackData.Kind.SHOCKWAVE:  # 충격파는 제 자리 그대로 (aim_origin이 몸을 따라감)
+	if a.data.band_give > 0.0:  # 물러나며 베기: 물러설 거리도 내닫기 끝 자리로 다시 (겨눔만 바꾸면 발밑에 멈춘 영웅을 넘겨 벤다)
+		var off := end - e.global_position
+		if off.length_squared() > 0.01:
+			a.aim_dir = off.normalized()
+		a.walkup_px = -a.data.give_ground(off.length())
+		a.aim_origin = e.global_position + a.aim_dir * a.walkup_px
+	elif a.data.kind != EnemyAttackData.Kind.SHOCKWAVE:  # 충격파는 제 자리 그대로 (aim_origin이 몸을 따라감)
 		var to_p := end - a.aim_origin
 		if to_p.length_squared() > 0.01:
 			a.aim_dir = to_p.normalized()

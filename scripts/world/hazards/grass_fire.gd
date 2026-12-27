@@ -213,7 +213,8 @@ func _draw() -> void:
 	for i in grid.size():
 		if grid.state[i] == FireGrid.State.DRY and seen.has_point(grid.at[i]):
 			var p := grid.at[i] + _jit[i]  # 칸마다 조금씩 비틀어 줄 맞춘 격자로 안 보이게 (미리 계산해 둔 값)
-			_stain(p, c * 0.62, Color(data.dry_color, 0.16), 0.6)
+			var odd := _jitter(i + 991, 1.0)  # 바탕 얼룩은 크기와 자리를 더 흩는다: 같은 타원이 줄 서 보이지 않게 (33)
+			_stain(p + odd * c * 0.3, c * (0.68 + 0.3 * odd.x), Color(data.dry_color, 0.13 + 0.04 * odd.y), 0.55 + 0.2 * odd.y)
 			_draw_dry(p, c, i, maxf(grid.smoke_part(i), 0.0) if grid.burning > 0 else 0.0)
 	_wash.flush(self, InkPaint.WASH)  # 바탕 먼저 (그림 한 장, 그리기 1회)
 	_batch.flush(self)

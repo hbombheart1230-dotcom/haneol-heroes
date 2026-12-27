@@ -53,6 +53,8 @@ static func dress(m: Node, row: Dictionary, way: StringName) -> void:
 	RushWorn.remember(m.build.hero, RushPath.title(m.build.hero, way if way != &"" else RushPath.MIXED, row), m.progress.stacks)
 	if RushPath.ask:  # 손으로 켠 판만: 싸움 전에 입은 패를 한 번 보여 준다 (누르면 시작)
 		_show_worn.call_deferred(m)
+	else:
+		_offer_forms.call_deferred(m)
 
 
 ## 입은 패 한 화면 (RushWorn): 장면이 다 선 뒤, 누르면 닫고 싸움이 이어진다.
@@ -64,9 +66,18 @@ static func _show_worn(m: Node) -> void:
 	m.add_child(layer)
 	var w := RushWorn.new()
 	layer.add_child(w)
-	w.closed.connect(layer.queue_free, CONNECT_ONE_SHOT)
+	w.closed.connect(func() -> void:
+		layer.queue_free()
+		_offer_forms(m), CONNECT_ONE_SHOT)
 	if not w.open(true):
 		layer.queue_free()
+		_offer_forms(m)
+
+
+## 표의 패로 다 찬 기술의 변형은 싸움 전에 고른다 (다 찼다고 저절로 붙지 않는다). 다 찬 기술이 없으면 아무것도 안 뜬다.
+static func _offer_forms(m: Node) -> void:
+	if is_instance_valid(m) and m.is_inside_tree() and m.get(&"seal_choice") != null and FormSides.owed(m.build) != &"":
+		RunOffers.offer_next(m)
 
 
 ## 싸움 전 한 화면: 아직 안 골랐으면 묻고(RushPathAsk), 고른 뒤 입는다.
@@ -117,7 +128,7 @@ static func grow(progress: RunProgress, build: RunBuild, row: Dictionary) -> voi
 		moved = false
 		for u: UpgradeDef in order:
 			while left.has(u):
-				if SkillRows.on(build.hero):  # 두 줄 셈: 큰 변형 몫과 넘친 단계는 자리가 있는 줄로 (완성은 둘 다 차면 저절로)
+				if SkillRows.on(build.hero):  # 두 줄 셈: 큰 변형 몫과 넘친 단계는 자리가 있는 줄로 (변형은 둘 다 찬 뒤 고른다, _offer_forms)
 					var put := SkillRows.place(build, u, progress.stacks)
 					if put:
 						build.apply(put)

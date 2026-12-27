@@ -19,7 +19,7 @@ func before_test() -> void:
 	PurchaseLockTest.clear()
 	GameSettings.hero_unlock_pending = ""
 	HitRecordLog.force = false
-	HeroUnlock.rules_override = null
+	HeroUnlock.rules_override = LockRig.ordered()
 	var m: Node = auto_free((load("res://scenes/main.tscn") as PackedScene).instantiate())
 	heroes = m.heroes
 	stages = m.stages
@@ -27,6 +27,7 @@ func before_test() -> void:
 
 func after_test() -> void:
 	PurchaseLockTest.clear()
+	HeroUnlock.rules_override = null
 	GameSettings.remove_save_files()
 	GameSettings.heroes_all_open = _saved[0]
 	GameSettings.hero_cleared = _saved[1]
