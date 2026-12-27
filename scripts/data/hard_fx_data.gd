@@ -4,25 +4,7 @@ extends Resource
 
 const PATH := "res://data/feel/hard_fx.tres"
 
-@export_group("앞발 할퀴기: 발톱 줄")
-## "적 id/기술 이름" → 긁힌 줄 하나 (ScratchData).
-@export var claws: Dictionary = {}
-## 획 수 (보통, 어려움), 획 굵기 px (보통, 어려움), 길이 px, 겨눔에서 기운 각.
-@export var claw_lines: Vector2i = Vector2i(3, 5)
-@export var claw_px: Vector2 = Vector2(36, 21)
-## 획 묶음을 몸에서 겨눈 쪽으로 더 내미는 px (몸에 덜 가리게).
-@export var claw_push: float = 30.0
-@export var claw_len: float = 190.0
-@export var claw_deg: float = 40.0
-@export_group("낫 2연: 둘째 획")
-## "적 id/기술 이름" → 어려움의 마지막 타: 첫 획 붓을 반대쪽으로 한 번 더, 그 끝에서 튀는 잎 (ScratchData, 잎만).
-@export var last_cuts: Dictionary = {}
-## 덧긋는 획의 길이(판정 띠의 배율)와 늦음 초.
-@export var back_len: float = 1.3
-@export var back_after: float = 0.14
-## 덧긋는 획이 나올 때 이미 칠해진 몫, 긋는 초 (지나가는 것이 보이게).
-@export var back_start_k: float = 0.2
-@export var back_draw: float = 0.14
+@export_group("죽림공: 잎")
 ## "적 id/기술 이름" → 어려움: 내려앉는 순간 / 예고 시작에 잎 한 겹 (ScratchData, 잎만).
 @export var land_leaves: Dictionary = {}
 @export var raise_leaves: Dictionary = {}
