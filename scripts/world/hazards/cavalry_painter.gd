@@ -77,7 +77,7 @@ func paint(_part: int) -> void:
 		var bounce := Vector2(0.0, -d.hop * absf(sin(t * _crowd.d.fps * _crowd.pace[i] * 0.55 + i)))
 		if d.shadow:
 			show._cv.draw_texture_rect(d.shadow, Rect2(at - d.shadow_size * sc * 0.5 + Vector2(0, 6), d.shadow_size * sc), false, d.shadow_color)
-		var n := d.horse_rows[i % d.horse_rows.size()] * _crowd.d.cells.x + _crowd.cell(i, t)
+		var n: int = d.horse_rows[i % d.horse_rows.size()] * _crowd.d.cells.x + _crowd.cell(i, t)
 		var cs: Vector2 = _crowd.d.size * sc
 		_crowd.quad(n, Transform2D(0.0, at + bounce), Rect2(-_crowd.d.foot * cs, cs), Color.WHITE)
 		if i < 3:
@@ -91,7 +91,7 @@ func _paint_dust(u: float, v: Rect2, t: float) -> void:
 	if d.dust_tex == null:
 		return
 	_dust.open()
-	var n := d.dust_per_horse
+	var n: int = d.dust_per_horse
 	for i in _order:
 		for j in n:
 			var ph := fposmod(t / d.dust_life + float(j) / n + i * 0.37, 1.0)
@@ -99,7 +99,7 @@ func _paint_dust(u: float, v: Rect2, t: float) -> void:
 			if at.x < v.position.x - 200.0 or at.x > v.end.x + 200.0:
 				continue
 			var lift := Vector2(-26.0 * ph, -70.0 * ph * (1.2 - ph))
-			var sz := d.dust_size * (0.55 + 0.7 * ph) * _crowd.scale[i]
+			var sz: float = d.dust_size * (0.55 + 0.7 * ph) * _crowd.scale[i]
 			var col := Color(d.dust_tint.r, d.dust_tint.g, d.dust_tint.b, d.dust_tint.a * (1.0 - ph) * minf(ph * 8.0, 1.0))
 			_dust.quad(at + lift + Vector2(0.0, -8.0), Vector2(sz, sz * 1.03), -0.35 + j * 0.9, col, j % 2 == 1)
 	_dust.flush(show._cv, d.dust_tex)
@@ -118,7 +118,7 @@ func _paint_trails(u: float, v: Rect2) -> void:
 			var at := foot(i, u - ph * d.trail_life, v)
 			if at.x < v.position.x - 200.0 or at.x > v.end.x + 200.0:
 				continue
-			var sz := d.trail_width * (0.5 + 1.5 * sqrt(ph))
+			var sz: float = d.trail_width * (0.5 + 1.5 * sqrt(ph))
 			var col := Color(d.trail_tint.r, d.trail_tint.g, d.trail_tint.b, d.trail_tint.a * (1.0 - ph) * minf(ph * 10.0, 1.0))
 			_trail.quad(at + Vector2(-34.0 * ph - 40.0, -20.0 - 28.0 * ph), Vector2(sz, sz * 0.8), j * 1.7, col)
 	_trail.flush(show._cv, d.trail_tex)
