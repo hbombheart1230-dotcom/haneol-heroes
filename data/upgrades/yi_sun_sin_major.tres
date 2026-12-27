@@ -259,7 +259,7 @@ script = ExtResource("3_mod")
 target = &"dash"
 property = &"shade_strong_k"
 op = 0
-value = 2.2
+value = 2.0
 
 [sub_resource type="Resource" id="Mod_major_follow_c2"]
 script = ExtResource("3_mod")
