@@ -231,6 +231,7 @@ static func mark(fx: EnemyFxSet, fr: BossFxFrame) -> SkillVfxData:
 	if w == null:
 		w = m.duplicate()
 		w.ground_art = fx.element_set().mark_art
+		w.ground_art_tint = fx.element_set().mark_tint
 		_marks[key] = w
 	return w
 

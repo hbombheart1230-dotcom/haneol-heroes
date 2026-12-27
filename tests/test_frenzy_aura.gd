@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## 광폭 기운과 고리 원소색 (사용자 12-23): 자료 색이 예고(빨강)·보라와 헷갈리지 않고, 그림 판에서만 몸 뒤에 한 번 붙는다.
 
-const SETS := {"soda": "soda_powder", "waki": "waki_wind", "shimazu": "shimazu_fire", "kurushima": "kurushima_typhoon", "galohan": "galohan_earth",
+const SETS := {"soda": "soda_powder", "waki": "waki_dry", "shimazu": "shimazu_fire", "kurushima": "kurushima_typhoon", "galohan": "galohan_earth",
 	"murongxi": "murongxi_blizzard", "oshiwake": "oshiwake_iron", "limanju": "limanju_ice", "galdahap": "galdahap_snow", "oidang": "oidang_moss",
 	"jungnim": "jungnim_leaves", "mukpo": "mukpo_bees"}
 

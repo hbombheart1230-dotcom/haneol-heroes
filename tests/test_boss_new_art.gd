@@ -33,7 +33,7 @@ func test_waki_slash_crescent_removed() -> void:
 	assert_object(BossElementFx.swap(fx, EnemyFxSet.Slot.STRIKE, src)).is_null()
 
 
-## 새 그림 5~10 (와키): 칼바람 고리·군기 조각·갈고리 띠·물림 → 바람 새 그림 (띠 waki_deep 그대로, 크기·시간 = 원래 × art_size_mul·art_life_mul). 끔이면 원래 그대로.
+## 새 그림 5~10 (와키): 칼바람 고리·군기 조각·갈고리 띠·물림 → 바람 새 그림 (띠는 원소의 art_ramp = 마른 바람 12-28, 크기·시간 = 원래 × art_size_mul·art_life_mul). 끔이면 원래 그대로.
 func test_waki_new_art_5_to_10() -> void:
 	var fx := load("res://data/vfx/enemy/waki_fx.tres") as EnemyFxSet
 	for old_p in WAKI_SWAP:
@@ -50,7 +50,7 @@ func test_waki_new_art_5_to_10() -> void:
 		var v := BossElementFx.swap_any(fx, src)
 		var t: Texture2D = v.strip if src.strip else v.decal
 		assert_str(t.resource_path).override_failure_message(old_p).is_equal(WAKI_SWAP[old_p])
-		assert_object(v.ramp).is_same(src.ramp)
+		assert_object(v.ramp).is_same(fx.element.art_ramp)
 		var k: float = fx.element.art_size_mul.get(old, 1.0)  # 12-22 효과 볼륨 배율 (없으면 원래대로)
 		var l: float = fx.element.art_life_mul.get(old, 1.0)
 		assert_float(v.decal_size).is_equal_approx(src.decal_size * k, 0.01)
