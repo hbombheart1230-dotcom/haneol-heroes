@@ -30,6 +30,30 @@ func test_every_butterfly_flies_its_own_way() -> void:
 	assert_int(uneven).override_failure_message("왼날개와 오른날개가 따로 접혀야").is_greater(f.width.size() / 2)
 
 
+func test_colours_are_mixed_and_only_the_front_is_big() -> void:
+	var f := _flock()
+	var seen := {}
+	var big := 0
+	for i in f.width.size():
+		seen[f.kind[i]] = int(seen.get(f.kind[i], 0)) + 1
+		if f.width[i] > f.d.small.y:
+			big += 1
+			assert_float(f.lag[i]).override_failure_message("큰 나비는 앞쪽만").is_less(0.05)
+	assert_int(seen.size()).is_equal(3)
+	assert_bool(seen[0] > seen[1] and seen[1] > seen[2]).override_failure_message("옥빛이 가장 많게").is_true()
+	assert_int(big).is_between(3, 10)
+	assert_int(f.d.crowd.cells.x).is_equal(f.d.kinds.size())
+
+
+func test_room_around_the_hero_stays_empty() -> void:
+	var c := Vector2(300, 700)
+	for k in 60:
+		var p := c + Vector2.from_angle(k * 0.7) * k * 4.0
+		assert_float(ButterflyFlock.around(p, c, 100.0).distance_to(c)).is_greater_equal(99.9)
+	var far := c + Vector2(181, 0)
+	assert_vector(ButterflyFlock.around(far, c, 100.0)).is_equal(far)
+
+
 func test_leader_is_the_head_of_the_hit_stroke() -> void:
 	var f := _flock()
 	var s := EVENT.sweep.strokes[0]

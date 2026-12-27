@@ -49,9 +49,12 @@ func _place() -> void:
 	var v := view()
 	var bodies := leads()
 	var s := sweep().strokes[0]
+	var hero: Node2D = show.ev.host.player if show.ev.host else null
 	for i in d.crowd.count:
 		var p := flock.pose(i, u, s, v.size)
-		p.origin += v.position
+		p.origin = p.origin + v.position
+		if hero:  # 날개 끝까지 비도록 제 폭의 절반을 더한다
+			p.origin = ButterflyFlock.around(p.origin, hero.global_position, d.hero_room + flock.width[i] * 0.5)
 		_pose[i] = p
 		_under[i] = 1 if near_lead(p.origin, bodies, BODY_CLEAR) else 0
 	_watch(u, v)
@@ -100,6 +103,7 @@ func _flush(shadow: bool, under: bool) -> void:
 			continue
 		if shadow:
 			p.origin.y += d.shadow_drop
+		var tone := col if shadow else Color(flock.light[i], flock.light[i], flock.light[i], a)
 		var wing := flock.wings(i, u)
 		var w: float = flock.width[i]
 		var h: float = w * d.crowd.size.y / d.crowd.size.x
@@ -107,5 +111,5 @@ func _flush(shadow: bool, under: bool) -> void:
 		for side: float in [-1.0, 1.0]:  # 몸 축에서 접히는 날개 한 쪽씩
 			var f := wing.x if side < 0.0 else wing.y
 			var fold := p * Transform2D(Vector2(f, d.lift * (1.0 - f) * side), Vector2(0, 1), Vector2.ZERO)
-			_crowd.quad(0, fold, Rect2(-w * 0.5 if side < 0.0 else 0.0, top, w * 0.5, h), col, Rect2(0.0 if side < 0.0 else 0.5, 0, 0.5, 1))
+			_crowd.quad(flock.kind[i], fold, Rect2(-w * 0.5 if side < 0.0 else 0.0, top, w * 0.5, h), tone, Rect2(0.0 if side < 0.0 else 0.5, 0, 0.5, 1))
 	show.stamps += _crowd.flush(show._cv)
