@@ -115,8 +115,8 @@ func apply(u: UpgradeDef) -> bool:
 	picked[u.id] = int(picked.get(u.id, 0)) + 1
 	if chosen or not u.auto:  # 완성은 변형이나 마지막 장을 다시 입힐 때 또 붙는다 (적장 사냥의 다음 전장)
 		order.append(u.id)
-	SynergyState.refresh(hero.upgrade_pool, picked)
-	if own:
+	if own:  # 같이 싸우는 영웅의 사본은 고른 영웅의 짝 상태를 건드리지 않는다 (begin의 reset과 같게)
+		SynergyState.refresh(hero.upgrade_pool, picked)
 		BranchRules.refresh(hero.upgrade_pool, picked)  # 갈래 고유 규칙 (잠긴 갈래, 12-14 '다')
 	if caster:
 		caster.apply_kit(hero.kit)  # 입력 판정 시간(충전 등)은 캐시되므로 다시 읽힌다

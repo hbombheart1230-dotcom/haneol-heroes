@@ -282,6 +282,7 @@ func test_every_form_card_changes_something_when_chosen() -> void:
 				var mine: UpgradeDef = b.hero.major_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.id == card.id)[0]
 				var mods: Array = mine.mods + mine.chosen_mods
 				var was := mods.map(func(m: StatMod) -> Variant: return b.target_of(m.target).get(m.property))
+				b.own = mine.id == &"major_tide"  # 짝 상태는 고른 영웅의 판만 켠다
 				b.apply(mine)
 				seen += 1
 				if mine.id == &"major_tide":  # 물살의 일은 시너지(yi_form_tide)도 맡는다: 고르면 켜진다
@@ -324,6 +325,7 @@ func test_pado_shade_only_when_the_shadow_form_is_chosen() -> void:
 func test_tide_synergy_only_when_the_tide_form_is_chosen() -> void:
 	SynergyState.reset()
 	var b := _build()
+	b.own = true
 	_finish(b, &"dash")
 	assert_bool(SynergyState.is_active(&"yi_form_tide")).is_false()
 	var two := FormSides.cards(b.hero, &"dash")
@@ -331,6 +333,7 @@ func test_tide_synergy_only_when_the_tide_form_is_chosen() -> void:
 	assert_bool(SynergyState.is_active(&"yi_form_tide")).is_false()
 	SynergyState.reset()
 	var b2 := _build()
+	b2.own = true
 	_finish(b2, &"dash")
 	b2.apply(two[0])  # 물살
 	assert_bool(SynergyState.is_active(&"yi_form_tide")).is_true()
@@ -341,10 +344,31 @@ func test_tide_synergy_only_when_the_tide_form_is_chosen() -> void:
 func test_tide_form_shows_no_pair_banner_but_pair_cards_do() -> void:
 	SynergyState.reset()
 	var b := _build()
+	b.own = true
 	_finish(b, &"dash")
 	b.apply(FormSides.cards(b.hero, &"dash")[0])
 	assert_bool(SynergyState.is_active(&"yi_form_tide")).is_true()
 	assert_int(SynergyState.announce.size()).is_equal(0)
 	b.apply(b.hero.major_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.id == &"pair_wave")[0])
 	assert_int(SynergyState.announce.size()).is_equal(1)
+	SynergyState.reset()
+
+
+## 같이 싸우는 영웅의 사본(own = false)에 패를 입혀도 고른 영웅의 짝 상태는 그대로 (켜진 것이 꺼지지도, 없던 것이 켜지지도 않는다).
+func test_an_ally_copy_never_touches_the_chosen_heros_pairs() -> void:
+	SynergyState.reset()
+	var ally_yi := _build()
+	_finish(ally_yi, &"dash")
+	ally_yi.apply(FormSides.cards(ally_yi.hero, &"dash")[0])
+	assert_array(SynergyState.active).is_empty()
+	var mine := _build()
+	mine.own = true
+	_finish(mine, &"dash")
+	mine.apply(FormSides.cards(mine.hero, &"dash")[0])
+	var on := SynergyState.active.duplicate()
+	assert_bool(SynergyState.is_active(&"yi_form_tide")).is_true()
+	for id: String in ["yi_sun_sin", "gwanggaeto"]:
+		var ally := _build_of(id)
+		ally.apply(ally.hero.upgrade_pool.upgrades[0])
+		assert_array(SynergyState.active).override_failure_message(id).is_equal(on)
 	SynergyState.reset()
