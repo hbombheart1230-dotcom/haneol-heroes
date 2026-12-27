@@ -279,7 +279,7 @@ func _grow_leaves() -> void:
 		var dir := (at[i + 1] - at[i - 1]).normalized()
 		var root := at[i] + dir.orthogonal() * s * 5.0
 		var out := dir.rotated(1.05 * s + _sway(k))
-		var px := LEAF_PX * (0.8 + 0.3 * absf(sin(k * 2.7))) * (0.72 if live else 1.0)
+		var px := LEAF_PX * (HardFxData.data().vine_fat if HardFx.on() else 1.0) * (0.8 + 0.3 * absf(sin(k * 2.7))) * (0.72 if live else 1.0)
 		var full := _born[i] < INF
 		VineSprouts.put(_outlines, k, root, out, px, 0.0 if full or live else clampf(_shown() - i, 0.0, 1.0) * f)
 		var age := _t - _born[i] - 0.14 if full else -1.0

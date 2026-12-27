@@ -154,6 +154,9 @@ func land() -> void:
 	mark = null
 	var way := Vector2(signf(b.kick.x) if b.kick.x != 0.0 else 1.0, clampf(b.kick.y / 400.0, -0.35, 0.35)).normalized()
 	ElementStrokeFx.band(get_parent(), d.hit, global_position - way * d.hit_px.x * 0.4 + Vector2(0.0, b.size * 0.4), way, d.hit_px.x, d.hit_px.y)
+	var h := HardFxData.data()
+	if HardFx.on() and h.shell:  # 어려움: 깨진 껍질과 먹 튐
+		BossHitFx.play(h.shell, global_position, _radius * h.shell_r)
 	var fb := Feedback.instance
 	if fb:
 		fb.play(&"mat_blunt", 0.05, 0.75)

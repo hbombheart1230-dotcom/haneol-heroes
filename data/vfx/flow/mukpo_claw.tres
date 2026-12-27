@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BladeCutData" format=3]
+
+; 묵포공 앞발이 남기는 발톱 한 줄 (33): 짙은 먹 (묵암 할퀴기의 색).
+[ext_resource type="Script" path="res://scripts/data/blade_cut_data.gd" id="1_c"]
+[ext_resource type="Resource" path="res://data/vfx/flow/claw_ink_palette.tres" id="pal"]
+
+[resource]
+script = ExtResource("1_c")
+palette = ExtResource("pal")
+draw = 0.06
+hold = 0.14
+dry = 0.35
+depth = 0.55
+edge_px = 4.0
+cover = 0.4
+inner_fade = 0.2
+leaves = 0

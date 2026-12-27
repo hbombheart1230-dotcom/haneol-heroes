@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BladeCutData" format=3]
+
+; 죽림공 낫 2연의 둘째 획 (33, 어려움): 첫 획보다 분명히 굵고 잎이 획을 따라 흩날린다. 색은 낫 그대로.
+[ext_resource type="Script" path="res://scripts/data/blade_cut_data.gd" id="1_c"]
+[ext_resource type="Resource" path="res://data/vfx/flow/jungnim_palette.tres" id="pal"]
+
+[resource]
+script = ExtResource("1_c")
+palette = ExtResource("pal")
+depth = 0.95
+cover = 0.3
+inner_fade = 0.35
+edge_px = 11.0
+hold = 0.16
+dry = 0.4
+leaves = 30
+leaf_px = 30.0
+leaf_fly = 210.0
+leaf_life = 0.9
