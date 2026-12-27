@@ -85,12 +85,12 @@ func _draw_low() -> void:
 	b.flush(_low, SaBrushBatch.LINE)
 
 
-## 줄 i의 길: tight = 0 휜 길 → 1 적에서 적으로 반쯤 곧게 당겨진 길.
+## 줄 i의 길: tight = 0 휜 길 → 1 적에서 적으로 조금 곧게 당겨진 길.
 func _pulled(i: int, tight: float) -> PackedVector2Array:
 	var out := threads[i].duplicate()
 	if tight > 0.0:
 		for k in out.size():
-			out[k] = out[k].lerp(SaBrushBatch.along(knots[i], float(k) / (out.size() - 1)), tight * 0.5)
+			out[k] = out[k].lerp(SaBrushBatch.along(knots[i], float(k) / (out.size() - 1)), tight * 0.25)
 	return out
 
 
