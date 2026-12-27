@@ -161,7 +161,7 @@ void fragment() {
 			if (fresh_soil > 0.0) {  // 세로 결을 지우고 흙덩이가 얼룩지게: 결이 곧게 서면 나무토막으로 읽힌다
 				float clod = texture(noise_tex, vec2(px.x + 0.6 * px.y, deep * 1.3) / 70.0 + seed).r;
 				float grit = texture(noise_tex, vec2(px.x + 0.6 * px.y, deep * 1.1) / 23.0 - seed).r;
-				vec3 dirt = mix(top, chestnut.rgb, 0.15 + 0.75 * smoothstep(0.1, 0.95, inner)) * (0.45 + 0.8 * clod + 0.35 * grit) * mix(1.0, 0.58, smoothstep(0.12, 0.4, dot(here, LUMA)));  // 밝은 바닥에서는 벽이 어두워야 들린 높이가 읽힌다
+				vec3 dirt = mix(top, chestnut.rgb, 0.15 + 0.75 * smoothstep(0.1, 0.95, inner)) * (0.45 + 0.8 * clod + 0.35 * grit) * mix(1.0, 0.46, smoothstep(0.12, 0.4, dot(here, LUMA)));  // 밝은 바닥에서는 벽이 어두워야 들린 높이가 읽힌다
 				c = mix(c, dirt, 0.85 * fresh_soil);
 			}
 			c = mix(c, top * 1.12, edge);
@@ -176,10 +176,12 @@ void fragment() {
 			o = vec4(c * a, a);
 		} else {  // 윗면: 들린 바닥 그대로. 어두운 바닥에서는 더 밝혀 둘레와 갈라진다
 			vec3 c = here;
-			float lit = mix(1.6, 1.22, smoothstep(0.12, 0.45, dot(c, LUMA)));
+			float pale = fresh_soil * smoothstep(0.12, 0.35, dot(c, LUMA));  // 번지는 땅, 밝은 바닥: 들린 면이 둘레와 같은 색이라 녹아들었다. 더 밝히고 깨진 가장자리에 끊기는 먹선 (33)
+			float worn = texture(noise_tex, px / 44.0 + seed * 2.0).r;
+			float lit = mix(mix(1.6, 1.22, smoothstep(0.12, 0.45, dot(c, LUMA))), 1.42, pale);
 			c *= mix(1.0, lit * mix(0.85, 1.0, smoothstep(0.45, 0.9, high)), rise);
 			c = mix(c, soil.rgb * (0.5 + 0.45 * n), 0.6 * fresh_soil * rise * (1.0 - smoothstep(0.1, 0.4, dot(here, LUMA))));
-			c = mix(pit.rgb, c, max(smoothstep(0.012, 0.03, inner), after * 8.0));
+			c = mix(pit.rgb, c, max(smoothstep(0.012, 0.03, inner - 0.075 * pale * smoothstep(0.35, 0.65, worn)), after * 8.0));
 			float a = smoothstep(0.0, 0.2, max(rise, step(0.0, fallen(own)))) * (1.0 - smoothstep(0.02, mix(0.25, 0.1, fresh_soil), after));  // 꽂힌 뒤엔 제 바닥으로 스며든다
 			o = vec4(c * a, a);
 		}
