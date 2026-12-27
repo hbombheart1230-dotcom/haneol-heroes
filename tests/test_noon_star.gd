@@ -216,6 +216,11 @@ func test_the_light_hands_over_to_the_star() -> void:
 		assert_float(fx.span(i).y - fx.span(i).x).is_greater(0.05)
 		assert_float(fx.fall(i, fx.span(i).x).x).is_equal_approx(fx.fall(i, fx.span(i).y).x, 0.01)
 		assert_float(fx.seat(i).length()).is_less(fx.star.radius)
+	assert_float(maxf(run.eff.lead_ray.x, maxf(run.eff.lead_ray.y, run.eff.lead_ray.z))).is_less_equal(fx.star.radius)  # 닿은 붓 별도 맞는 넓이 안
+	assert_bool(fx._brush.visible).is_false()  # 떨어지기 전에는 획이 없다
+	_spin(run, fx.drop_at() + 0.05 - fx._t)
+	assert_bool(fx._brush.visible).is_true()
+	assert_vector(fx._brush.position).is_equal(fx.aim)
 	assert_int(fx.z_index).is_less(Enemy.ai_data().telegraph_rim_z - 1)
 	run.cancel()
 
