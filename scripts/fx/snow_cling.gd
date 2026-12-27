@@ -8,6 +8,7 @@ const OFF_TIME := 0.3  ## 털리는 초
 const BODY := Vector2(25.0, 52.0)  ## 허리 가운데에서 몸 가장자리까지 (px)
 const FAN := 1.5  ## 바람 쪽을 가운데로 양옆 라디안 (반 바퀴 아래: 비스듬한 바람에도 반대쪽 몸으로 안 넘어간다)
 const CLUMPS := 14
+const HEAD_Y := -27.0  ## 이보다 위는 얼굴·머리
 const PX := 19.0  ## 작게: 크면 얼굴을 덮고 네모 덩이로 뭉친다
 const FLY := 90.0  ## 털린 눈이 날아가는 px
 
@@ -32,7 +33,10 @@ static func attach(w: Whiteout) -> SnowCling:
 ## 순수: i번째 덩이의 자리 (허리에서). wind = 바람이 가는 쪽 — 눈은 그 반대쪽 몸에 붙는다.
 static func spot(i: int, wind: Vector2) -> Vector2:
 	var u := (i + 0.5) / CLUMPS * 2.0 - 1.0
-	return Vector2.from_angle((-wind * BODY).angle() + u * FAN) * BODY * (0.82 + 0.16 * sin(i * 2.7))
+	var s := Vector2.from_angle((-wind * BODY).angle() + u * FAN) * BODY * (0.82 + 0.16 * sin(i * 2.7))
+	if s.y < HEAD_Y:  # 머리는 비우고 두 어깨로: 정수리에 쌓이면 흰 모자·흰 머리로 읽혔다 (12-28)
+		s = Vector2((1.0 if u >= 0.0 else -1.0) * (13.0 + 5.0 * absf(sin(i * 5.3))), HEAD_Y + 9.0 * absf(sin(i * 3.1)))
+	return s
 
 
 ## 순수: i번째 덩이의 크기 몫 (쌓인 몫 k에서: 가운데부터 차오른다).

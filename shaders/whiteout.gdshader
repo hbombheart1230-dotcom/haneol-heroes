@@ -31,7 +31,8 @@ void fragment() {
 	vec2 w = mid + UV;
 	vec2 q = vec2(dot(w, wind), dot(w, vec2(-wind.y, wind.x)));  // x = 바람 따라
 	float big = tile(vec2(q.x / 1300.0 - t * 0.42, q.y / 420.0) + seed);
-	float hair = tile(vec2(q.x / 900.0 - t * 1.15, q.y / 95.0) + seed * 2.3);
+	float sway = q.y + 26.0 * sin(q.x / 210.0 - t * 2.6);  // 돌풍에 휘는 결: 곧고 긴 줄이면 폭포로 읽힌다 (12-28)
+	float hair = tile(vec2(q.x / 420.0 - t * 2.3, sway / 190.0) + seed * 2.3);
 	float rough = (big - 0.5) * 150.0;
 	float v = veil(w, hero, 150.0, rough * 0.7);
 	// 걷힌 길: 영웅 발치에서 바람 가는 쪽으로 벌어지는 부채꼴. 끝은 안개로 스민다
@@ -40,7 +41,7 @@ void fragment() {
 		vec2 r = w - hero.xy;
 		vec2 l = vec2(dot(r, wind), dot(r, vec2(-wind.y, wind.x)));
 		float along = l.x / lane;
-		float half_w = 62.0 + 46.0 * clamp(along, 0.0, 1.0) + rough * 0.18;
+		float half_w = 62.0 + 46.0 * clamp(along, 0.0, 1.0) + rough * 0.32;
 		float inside = smoothstep(-0.05, 0.12, along) * (1.0 - smoothstep(0.86, 1.08, along + (big - 0.5) * 0.2));
 		v *= 1.0 - inside * (1.0 - smoothstep(half_w, half_w + 30.0, abs(l.y)));
 		// 양옆으로 밀려 쌓인 눈둑
@@ -57,11 +58,13 @@ void fragment() {
 	o = over(o, body_col.rgb, v * smoothstep(0.60, 0.74, 1.0 - hair) * 0.35);
 	o = over(o, mix(core_col.rgb, hot_col.rgb, hair), ridge * 0.9);
 	// 스치는 눈발: 또렷한 자리에도 몇 줄 지나가 바람 쪽이 읽힌다
-	vec2 c = vec2((q.x - t * 1050.0) / 150.0, q.y / 34.0);
+	vec2 c = vec2((q.x - t * 820.0) / 46.0, sway / 38.0);
 	vec2 id = floor(c);
 	float h = hash(id);
-	vec2 f = fract(c) - 0.5;
-	float flake = (1.0 - smoothstep(0.04, 0.11, abs(f.y - (h - 0.5) * 0.6))) * smoothstep(0.42, 0.0, abs(f.x)) * step(0.80, h);
-	o = over(o, hot_col.rgb, flake * open_k * mix(0.35, 0.9, v));
+	vec2 f = (fract(c) - 0.5 - vec2(fract(h * 7.3) - 0.5, fract(h * 13.7) - 0.5) * 0.5) * vec2(46.0 / 1.7, 38.0);  // 바람 쪽으로 조금 긴 눈송이
+	float r_px = 2.2 + 4.6 * fract(h * 31.0);
+	float flake = (1.0 - smoothstep(r_px * 0.55, r_px, length(f))) * step(mix(0.82, 0.45, v), h);
+	o = over(o, hot_col.rgb, flake * open_k * mix(0.6, 0.95, v));
+	o = over(o, body_col.rgb, (1.0 - smoothstep(r_px * 0.5, r_px, length(f - vec2(1.0, 3.0)))) * step(0.45, h) * (1.0 - flake) * v * open_k * 0.45);  // 흰 장막 위에서도 송이가 보이게 아래쪽 그늘
 	COLOR = o;
 }
