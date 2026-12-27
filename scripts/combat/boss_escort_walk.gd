@@ -43,6 +43,8 @@ static func velocity_of(e: Enemy) -> Vector2:
 				return Vector2.ZERO  # 벽: 제자리걸음을 하지 않는다
 			return (y[1] as Vector2) * e.move_speed * dd.yield_speed * e.speed_scale()
 		e.remove_meta(YIELD)
+	if BossEscortHeir.showing(e):
+		return Vector2.ZERO
 	if not e.has_meta(BESIDE):
 		return Vector2.INF
 	var m: Array = e.get_meta(BESIDE)

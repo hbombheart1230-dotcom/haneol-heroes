@@ -55,3 +55,5 @@ extends Resource
 ## 호위가 쓰러지고 이만큼(초) 뒤에 나와 있는 다른 적장이 잇는다 (음수 = 안 이음). 이어받은 뒤 이만큼(초)은 끼어들지 않는다 (누가 잇는지 볼 틈).
 @export var heir_after: float = 1.5
 @export var heir_rest: float = 1.0
+## 이어받는 순간 제자리에 서서 무기를 치켜드는 초 (외침 동작이 있는 적만, 0 = 안 함). heir_rest 안에 끝난다.
+@export var heir_show: float = 0.6

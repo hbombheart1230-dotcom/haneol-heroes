@@ -151,6 +151,28 @@ func test_the_heir_covers_the_gap_with_one_line() -> void:
 	assert_object(near.attack.data.follow_up).is_null()
 
 
+## 이어받는 순간 서서 무기를 치켜든다 (있던 외침 동작). 그동안 걷지도 치지도 않고, 끝나면 대장 곁으로 걷는다. 공격하던 적은 끝낸 뒤에 잇는다.
+func test_the_heir_raises_its_weapon_first() -> void:
+	_fight(2)
+	near.free()
+	near = _spawn(load("res://data/enemies/waegun_elite.tres"), Vector2(180, 100), 2)
+	assert_bool(near.data.sprite_sheet.has_anim(BossEscortHeir.SHOW)).is_true()
+	_pass(0.3)
+	_fell()
+	near.attack.state = EnemyAttack.State.RECOVER
+	_pass(d.heir_after + 0.5)
+	assert_object(BossEscortHeir.holder(sp, d)).is_null()
+	near.attack.state = EnemyAttack.State.READY
+	_pass(0.1)
+	assert_object(BossEscortHeir.holder(sp, d)).is_same(near)
+	assert_bool(BossEscortHeir.showing(near)).is_true()
+	assert_vector(BossEscortWalk.velocity_of(near)).is_equal(Vector2.ZERO)
+	assert_float(near.attack.hold_left).is_greater_equal(d.heir_show)
+	assert_float(d.heir_show).is_less_equal(d.heir_rest)
+	_pass(d.heir_show + 0.1)
+	assert_bool(BossEscortHeir.showing(near)).is_false()
+
+
 ## 진짜 호위가 다시 오면 자리를 돌려준다.
 func test_the_real_escort_takes_its_place_back() -> void:
 	_fight(2)

@@ -6,6 +6,7 @@ extends RefCounted
 ## 진짜 호위가 다시 오면 (광폭) 자리를 돌려준다.
 
 const HEIR := &"boss_escort_heir"
+const SHOW := "shout"
 ## 한 줄로 치는 공격만 (피하는 쪽이 하나): 호위의 종류가 먼저, 없으면 이 차례로.
 const LINES: Array[EnemyAttackData.Kind] = [EnemyAttackData.Kind.THRUST, EnemyAttackData.Kind.CHARGE, EnemyAttackData.Kind.SHOOT]
 
@@ -22,6 +23,11 @@ static func heir(sp: EnemySpawner) -> Enemy:
 		if e and e.has_meta(HEIR) and e.health and not e.health.is_dead() and not e.is_queued_for_deletion():
 			return e
 	return null
+
+
+## 이어받은 적이 무기를 치켜들고 서 있는 동안 (BossEscortWalk.velocity_of).
+static func showing(e: Enemy) -> bool:
+	return e.has_meta(HEIR) and EnemySprite.pose_anim(e) == SHOW
 
 
 ## 매 틱 (BossEscort.tick). still = 그로기·필살·디버프 동안. s = 대장의 호위 상태 (had 호위가 온 적 있음 · lost 빈 때부터).
@@ -55,16 +61,19 @@ static func tick(boss: Enemy, sp: EnemySpawner, d: BossEscortData, s: Dictionary
 		s[k] = maxf(float(s[k]), now + d.heir_rest)
 	BossEscortWalk.call_over(e, boss, now)
 	BossEscortWalk.mark(boss, e, d)
+	if d.heir_show > 0.0 and e.data.sprite_sheet and e.data.sprite_sheet.has_anim(SHOW):  # 내가 잇는다: 서서 무기를 치켜든다 (있던 외침 동작)
+		EnemySprite.show_pose(e, SHOW, d.heir_show)
+		e.attack.hold_left = maxf(e.attack.hold_left, d.heir_show)
 	BossEscort._count("heir")
 
 
-## 이어받을 적: 화면 안의 정예·중장 가운데 한 줄 공격이 있고 대장에게 가장 가까운 하나.
+## 이어받을 적: 화면 안에서 공격하는 중이 아닌 정예·중장 가운데 한 줄 공격이 있고 대장에게 가장 가까운 하나.
 static func pick(boss: Enemy, sp: EnemySpawner, d: BossEscortData) -> Enemy:
 	var best: Enemy = null
 	for c in sp.get_children():
 		var e := c as Enemy
 		if e == null or not CommanderSpacing.yields(e) or EnemyClones.is_decoy(e) or e.is_queued_for_deletion() \
-				or e.health == null or e.health.is_dead() or e.attack == null or SpawnEntry.rising(e) or e.is_stunned() or e.is_frozen() \
+				or e.health == null or e.health.is_dead() or e.attack == null or e.attack.state != EnemyAttack.State.READY or SpawnEntry.rising(e) or e.is_stunned() or e.is_frozen() \
 				or line_of(e, d) == null or FightSense.on_screen(sp, e.global_position, d.edge) == 0:
 			continue
 		if best == null or e.global_position.distance_squared_to(boss.global_position) < best.global_position.distance_squared_to(boss.global_position):
