@@ -41,7 +41,7 @@ static func _escape(t: Object, boss: Enemy, p: Player) -> Vector2:
 	if s.boss.is_finite():
 		s.boss = BotSight.at(boss)
 	return (load(PLAN) as GDScript).call(&"escape", p.global_position, BotSight.at(boss), float((t.get(&"d") as Object).get(&"leap_r")) + 60.0,
-		BossPilsalAnswer.view_rect(), s)
+		PilsalAnswerSpots.view_rect(), s)
 
 
 static func tick(boss: Enemy, p: Player, now: float) -> bool:
