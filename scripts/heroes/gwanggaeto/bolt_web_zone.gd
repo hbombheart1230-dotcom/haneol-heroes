@@ -54,13 +54,15 @@ func _spread(n: int) -> bool:
 	var nodes := range(-1, links.size())  # 이번에 이은 적에게서는 다음 번에 튄다
 	var foes := _open()
 	var got := 0
+	# 대장·중장·정예에게 꽂히면 첫 줄은 그물의 끝까지 뻗는다: 떨어져 선 떼에 못 닿아 섞임의 졸병이 완성의 0.72배였다 (12-27)
+	var far := reach if links.is_empty() and is_instance_valid(first) and StrongestFoe.rank(first) > 0 else link
 	while got < n and links.size() < count:
 		var best := [INF, -1, null]
 		for i: int in nodes:
 			var from := _root(i)
 			for en: Enemy in foes:
 				var d := en.global_position.distance_to(from)
-				if d <= link and d < best[0]:
+				if d <= far and d < best[0]:
 					best = [d, i, en]
 		if best[2] == null:
 			break
