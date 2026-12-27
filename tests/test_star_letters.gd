@@ -325,3 +325,16 @@ func test_letters_that_lose_their_foe_give_the_redraw_back() -> void:
 		if pair:
 			assert_object(run.fx).is_null()
 	assert_int(got[1]).is_equal(got[0])
+
+
+## 늦게 돌려받은 거듭 긋기는 한 틱에 한 줄씩만 긋는다 (밀린 시간만큼 몰려 나오지 않게).
+func test_a_late_redraw_does_not_rush() -> void:
+	_clock += 10.0
+	var run := _cast([[Vector2(-175, -45), UnframedBoss.of(BOSS)], [Vector2(100, -300), SOLDIER]], {&"star_redraw": 1})
+	run._take_redraw()
+	while run.chain.next < run.chain.pts.size():
+		await _draw_out(run.chain, run, DT)
+	enemies[1].global_position = Vector2(2000, 2000)
+	while not run.finished:
+		await _draw_out(run.chain, run, DT)
+	assert_float(run.chain.wait).is_greater_equal(0.0)

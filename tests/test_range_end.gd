@@ -177,3 +177,77 @@ func test_flying_letters_leave_the_foes_off_screen_alone() -> void:
 	for n in get_children():
 		if n is Projectile:
 			n.free()
+
+
+func _view_now() -> Rect2:
+	var cam: Camera2D = auto_free(Camera2D.new())
+	add_child(cam)
+	cam.make_current()
+	cam.force_update_scroll()
+	return CameraView.rect(get_viewport())
+
+
+## 화면 밖이면 피해만이 아니라 느려짐·기절·더 아픈 표식도 안 걸린다 (해시계와 그 그늘, 유성).
+func test_no_slow_stun_or_mark_off_screen() -> void:
+	for slot: StringName in [&"counter", &"dash"]:
+		enemies = []
+		_build(load("res://data/heroes/sejong.tres"))
+		var at := Vector2(_view_now().end.x, 0)
+		var inside := _foe(at + Vector2(-60, 0), SOLDIER)
+		var out := _foe(at + Vector2(60, 0), SOLDIER)
+		ctx.skill = (player.hero.kit.get(slot) as SkillDef).duplicate() as SkillDef
+		if slot == &"dash":
+			(ctx.skill as MeteorSkill).strike(ctx, at, 10, 200.0)
+			(ctx.skill as MeteorSkill).beats = 1
+			(ctx.skill as MeteorSkill).strike(ctx, at, 10, 200.0)
+			assert_bool(inside.is_stunned()).is_true()
+		else:
+			player.global_position = at
+			var s := ctx.skill as SundialSkill
+			s.freeze_time = 0.5
+			s.expose_bonus = 0.2
+			s.radius = 200.0
+			s.cast(ctx, 0.0)
+			assert_float(inside._slow_left).is_greater(0.0)
+			assert_bool(inside.is_stunned()).is_true()
+		assert_float(out._slow_left).override_failure_message(slot).is_equal(0.0)
+		assert_bool(out.is_stunned()).override_failure_message(slot).is_false()
+		assert_float(DamageMark.bonus_of(out)).is_equal(0.0)
+		await get_tree().create_timer(0.1).timeout
+		for n in get_children():
+			if n is Node2D:
+				n.free()
+
+
+## 정음진: 화면 밖 졸병은 안쪽 인원으로 안 센다 (보이는 졸병이 첫 타를 쉬지 않게). 빗나간 적은 간격을 쓰지 않는다.
+func test_foes_off_screen_do_not_pay_for_the_opening() -> void:
+	_build(load("res://data/heroes/sejong.tres"))
+	ctx.skill = player.hero.kit.tap
+	var at := Vector2(_view_now().end.x + 40.0, 0)
+	var row := _foe(at + Vector2(-200, 0), SOLDIER)  # 글자 줄에 선, 보이는 졸병
+	var out := _foe(at + Vector2(40, 0), SOLDIER)  # 안쪽이지만 화면 밖
+	var o := OrbitGlyphs.new()
+	o.set_physics_process(false)
+	o.ctx = ctx
+	o.radius = 200.0
+	o.glyph_radius = 40.0
+	o.open_time = 0.2
+	o.open_at = 0.0
+	add_child(o)
+	o.global_position = at
+	assert_int(GlyphOpen._pay(o)).is_equal(0)
+	assert_bool(o._last_hit.has(row.get_instance_id())).is_false()
+	o._age = 0.19
+	GlyphOpen.tick(o)
+	assert_bool(o._last_hit.has(out.get_instance_id())).is_false()
+	o.free()
+
+
+## 후보 고르기도 같은 규칙: 몸 끝만 걸친 적은 고를 수 있고, 다 나간 적은 아니다.
+func test_picking_uses_the_same_edge() -> void:
+	_build(load("res://data/heroes/sejong.tres"))
+	var x := _view_now().end.x
+	var half := _foe(Vector2(x + 8.0, 0), SOLDIER)
+	var out := _foe(Vector2(x + 200.0, 0), SOLDIER)
+	assert_array(StrongestFoe.fair([half, out] as Array[Enemy], Vector2(x, 0))).contains_exactly([half])
+	assert_array(StrongestFoe.in_sight([half, out])).contains_exactly([half])
