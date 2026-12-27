@@ -38,6 +38,8 @@ var sheet_n := PackedVector2Array()
 var bow_px := 0.0
 ## 늦게 나올 줄이 기다리는 공격 (BossElementFx.spread): 예고가 끊기면 나오지 않고 사라진다. null = 안 봄.
 var wait_for: WeakRef
+## 나이를 밖에서 받는다 (BossElementFx.lead_brush: 칠 때까지 남은 시간에 맞춤). NAN을 받으면 사라진다. 비면 제 시계.
+var clock := Callable()
 var _t := 0.0
 
 
@@ -293,8 +295,8 @@ func called_off() -> bool:
 
 
 func _process(delta: float) -> void:
-	_t += delta
-	if called_off():
+	_t = float(clock.call()) if clock.is_valid() else _t + delta
+	if is_nan(_t) or called_off():
 		queue_free()
 		return
 	var m := material as ShaderMaterial

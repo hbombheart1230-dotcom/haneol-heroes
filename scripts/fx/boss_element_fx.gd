@@ -15,6 +15,7 @@ static func windup(e: Enemy) -> void:
 	PowderJarFx.start(e)
 	BambooReapFx.stand(e)
 	LassoSnareFx.stand(e)
+	lead_brush(e)
 	if e.attack and e.attack.data and e.attack.data.leap:
 		e.set_meta(LEAP_FROM, e.global_position)
 
@@ -242,8 +243,65 @@ static func brush_band(e: Enemy, d: EnemyAttackData) -> bool:
 	var f := Feedback.instance
 	if b == null or e.attack == null or f == null or f.fx == null:
 		return false
-	var at := e.attack.aim_origin if e.attack.aim_origin != Vector2.ZERO else e.global_position
-	return not sweep(f.fx, b, d.strips(at, e.attack.aim_dir), e.attack.aim_dir).is_empty()
+	var out: Array = e.get_meta(LEAD, [])
+	if out.is_empty() or e.get_meta(LEAD_AIM, []) != [e.attack.aim_origin, e.attack.aim_dir] or not out.all(func(x: Variant) -> bool: return is_instance_valid(x)):
+		drop_lead(e)
+		out = sweep(f.fx, b, d.strips(_from(e), e.attack.aim_dir), e.attack.aim_dir)
+	if e.has_meta(LEAD):
+		e.remove_meta(LEAD)
+	if b.before_hit:
+		for fx: ElementStrokeFx in out:
+			fx.clock = Callable()
+			fx._t = b.draw_on + b.echo_delay * (out.size() - 1)
+	return not out.is_empty()
+
+
+static func _from(e: Enemy) -> Vector2:
+	return e.attack.aim_origin if e.attack.aim_origin != Vector2.ZERO else e.global_position
+
+
+const LEAD := &"lead_brush"
+const LEAD_AIM := &"lead_brush_aim"
+
+
+## 예고 시작: 치기 직전에 그어질 붓 획을 미리 건다 (ElementStrokeData.before_hit). 나이 = 칠 때까지 남은 시간에서 거꾸로 — 늦춤·줄어든 예고도 따라간다.
+## 예고가 끊기면 사라지고, 그 사이 겨눔이 바뀌었으면 새 자리에 다시 건다.
+static func lead_brush(e: Enemy) -> void:
+	drop_lead(e)
+	var d := e.attack.data if e.attack else null
+	var b := band_brush(e.data.attack_fx if e.data else null, d)
+	var f := Feedback.instance
+	if b == null or not b.before_hit or f == null or f.fx == null:
+		return
+	var aim := [e.attack.aim_origin, e.attack.aim_dir]
+	var out := sweep(f.fx, b, d.strips(_from(e), aim[1]), aim[1])
+	var full := b.draw_on + b.echo_delay * (out.size() - 1)
+	var who := weakref(e)
+	for fx in out:
+		fx.clock = func() -> float: return lead_age(who.get_ref() as Enemy, d, aim, full)
+		fx._t = lead_age(e, d, aim, full)
+	e.set_meta(LEAD, out)
+	e.set_meta(LEAD_AIM, aim)
+
+
+## 미리 건 획의 나이 (0 아래 = 아직 안 보임, full = 마지막 획까지 다 그어짐). 예고가 끊겼거나 겨눔이 바뀌었으면 NAN.
+static func lead_age(e: Enemy, d: EnemyAttackData, aim: Array, full: float) -> float:
+	if e == null or e.attack == null or e.attack.state != EnemyAttack.State.WINDUP or e.attack.data != d:
+		return NAN
+	var age := full - e.attack.strike_left()
+	if age > 0.0 and aim != [e.attack.aim_origin, e.attack.aim_dir]:
+		if e.get_meta(LEAD_AIM, []) == aim:
+			lead_brush(e)
+		return NAN
+	return minf(age, full)
+
+
+static func drop_lead(e: Enemy) -> void:
+	for x: Variant in e.get_meta(LEAD, []):
+		if is_instance_valid(x):
+			(x as Node).queue_free()
+	if e.has_meta(LEAD):
+		e.remove_meta(LEAD)
 
 
 ## 맞는 줄(EnemyAttackData.strips)을 따라 붓 획을 칼이 가는 쪽으로 (ElementStrokeData.lanes). 획마다 시트 속 획을 차례로 하나씩, echo_delay초씩 늦게. aim = 겨눈 쪽.

@@ -90,9 +90,10 @@ func test_band_brushes_follow_the_hit_lines() -> void:
 		assert_object(b).override_failure_message(row[0]).is_not_null()
 		assert_int(b.sheet_half.size()).is_equal(b.sheet_lines.size())
 		assert_float(b.draw_on).is_less_equal(0.08)
-		var full := b.draw_on + b.hold - b.start_age()
-		var last := b.life() - b.start_age() + b.echo_delay * (int(row[1]) - 1)
-		assert_float(full).is_greater_equal(0.15)
+		var late := b.echo_delay * (int(row[1]) - 1)
+		var full := b.hold - late if b.before_hit else b.draw_on + b.hold - b.start_age()  # 친 뒤 첫 획이 온전한 시간
+		var last := b.hold + b.dry if b.before_hit else b.life() - b.start_age() + late  # 친 뒤 마지막 획이 다 마를 때
+		assert_float(full).is_greater_equal(0.149)
 		assert_float(last).is_between(0.34, 0.42)
 		assert_float(b.dry_fade).is_greater(0.3)
 		assert_bool(EnemyBladeTrail.has_art(d, boss.attack_fx)).is_true()
@@ -110,6 +111,55 @@ func test_band_brushes_follow_the_hit_lines() -> void:
 				for uv in fx._uvs:
 					assert_bool(Rect2(-0.06, -0.06, 1.12, 1.12).has_point(uv)).is_true()
 				fx.queue_free()
+
+
+## 판정이 한꺼번이니 세 획 모두 치는 순간에 다 그어져 있다 (메인 12-27). 예고가 끊기면 사라지고, 겨눔이 바뀌면 새 자리로 옮긴다.
+func test_all_three_claws_are_drawn_when_it_hits() -> void:
+	var was := Feedback.instance
+	var fb: Feedback = auto_free(Feedback.new())
+	var world: FxLayer = auto_free(FxLayer.new())
+	add_child(world)
+	fb.fx = world
+	Feedback.instance = fb
+	var e: Enemy = auto_free(preload("res://scenes/enemy.tscn").instantiate())
+	e.data = SQUIRREL
+	add_child(e)
+	e.set_physics_process(false)
+	var d: EnemyAttackData = SQUIRREL.patterns[0]
+	var a := EnemyAttack.new(d, 0.0)
+	e.attack = a
+	a.state = EnemyAttack.State.WINDUP
+	a.aim_origin = Vector2(300, 200)
+	a.aim_dir = Vector2.DOWN
+	a._timer = d.windup
+	a._windup_total = d.windup
+	BossElementFx.lead_brush(e)
+	var early: Array = e.get_meta(BossElementFx.LEAD)
+	assert_int(early.size()).is_equal(3)
+	for fx: ElementStrokeFx in early:
+		assert_float(fx.tip()).is_equal(0.0)  # 아직 안 보인다
+	a._timer = 0.05
+	early[0]._process(0.016)
+	early[2]._process(0.016)
+	assert_float(early[0].tip()).is_greater(early[2].tip())  # 하나씩 어긋나게
+	a._timer = 0.0
+	assert_bool(BossElementFx.brush_band(e, d)).is_true()
+	for fx: ElementStrokeFx in early:
+		assert_float(fx.tip()).is_equal_approx(1.0, 0.001)
+		fx.queue_free()
+	a._timer = d.windup
+	BossElementFx.lead_brush(e)
+	var old: Array = e.get_meta(BossElementFx.LEAD)
+	a._timer = 0.05
+	a.aim_dir = Vector2.RIGHT
+	old[0]._process(0.016)
+	var turned: Array = e.get_meta(BossElementFx.LEAD)
+	assert_bool(old[0].is_queued_for_deletion()).is_true()
+	assert_bool(turned[0] == old[0]).is_false()
+	a.state = EnemyAttack.State.READY
+	turned[0]._process(0.016)
+	assert_bool(turned[0].is_queued_for_deletion()).is_true()
+	Feedback.instance = was
 
 
 ## 다가와 치기 시작하는 거리 끝에 가만히 서 있어도 첫 타가 닿는다 (메인 12-27: 늘 안 맞는 자리 없게). 몸 바로 앞부터.

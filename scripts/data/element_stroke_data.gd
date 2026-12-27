@@ -30,6 +30,8 @@ extends Resource
 @export var lanes: PackedVector3Array = PackedVector3Array([Vector3(0, 1, 0)])
 ## 획이 띠의 시작·끝을 넘는 몫 (띠 길이 기준): 마른 꼬리와 붓끝만 조금. 시작이 대장 몸 밑이면 넉넉히 (발톱).
 @export var overrun: Vector2 = Vector2.ZERO
+## 켜면 치기 직전(예고 끝)에 긋기 시작해 마지막 획까지 맞는 순간 다 그어져 있다 (BossElementFx.lead_brush, 묵포공 발톱: 판정은 한꺼번인데 한 줄만 보였다).
+@export var before_hit: bool = false
 ## 켜면 그림의 + 쪽(시작 → 끝을 볼 때 오른쪽)이 늘 화면 위로 (불 혀는 위로 솟는다). 끄면 + 쪽 = 겨눈 쪽.
 @export var licks_up: bool = false
 @export_group("세 색")
