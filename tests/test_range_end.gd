@@ -167,7 +167,7 @@ func test_flying_letters_leave_the_foes_off_screen_alone() -> void:
 	ctx.skill = player.hero.kit.tap
 	var j := (ctx.skill as JeongeumSkill).duplicate() as JeongeumSkill
 	j.burst_glyphs = 28
-	var inside := _foe(Vector2(edge - 60.0, 0), SOLDIER)
+	var inside := _foe(Vector2(edge - 450.0, 0), SOLDIER)  # 터진 자리에서 양쪽 270: 글자는 고리에서 바깥으로만 난다
 	var out := _foe(Vector2(edge + 90.0, 0), SOLDIER)
 	assert_int(j.burst(ctx, Vector2(edge - 180.0, 0))).is_equal(28)
 	for i in 150:
