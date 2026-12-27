@@ -1,5 +1,5 @@
 class_name CraneWingData
-extends Resource
+extends SetPieceSceneData
 ## 한산 학익진 (33): 판옥선들이 아래에서 노 저어 들어와 넓은 V(학의 두 날개)로 벌어지고, 배들이 지나온 물길이 날개마다 붓 획 하나로 남는다.
 ## 자리는 화면 몫 (x = 화면 폭, y = 화면 높이, 가운데 0, 오른 날개 기준 — 왼 날개는 거울). 시간 u는 AllyShow와 같다 (치는 순간 0).
 
@@ -35,4 +35,11 @@ extends Resource
 @export var pillar_tex: Texture2D  ## 물기둥 낱장 (3 × 2칸)
 @export var pillar_size: Vector2 = Vector2(200, 240)  ## 차례 포 · 일제 포의 물기둥 칸 크기(px)
 @export var pillar_frame: float = 0.075  ## 낱장 한 칸의 시간
-@export var hold: float = 0.033  ## 일제 포에 화면이 멎는 시간 (두 틀)
+
+
+func painter() -> String:
+	return "res://scripts/world/hazards/crane_wing_painter.gd"
+
+
+func after_time() -> float:
+	return ship_leave.y

@@ -11,7 +11,6 @@ enum Part { ALL, HULL, FIRE }
 ## 배 그리기 스크립트는 이름(class_name)으로 가리키지 않고 실행 때 불러온다 — 그쪽이 AllyShow를 타입으로 쓰니
 ## 서로 가리키면 순환 타입 참조가 되어 내보낸 빌드에서 스크립트가 깨진다 (20.2 boss_break 사고, 12-15 Codex build205).
 const SHIP_PAINTER := "res://scripts/world/hazards/ally_ship_painter.gd"
-const WING_PAINTER := "res://scripts/world/hazards/crane_wing_painter.gd"
 const DRAGON_PAINTER := "res://scripts/world/hazards/ally_dragon_painter.gd"
 ## 판이 움직이는 장면 (12-16): 삼족오 / 고구려 원군 — paint·tick·begin을 가진다.
 const ACT_PAINTERS := {AllyShowData.Kind.CROW: "res://scripts/world/hazards/set_piece_crow.gd",
@@ -50,6 +49,7 @@ var _moment: SetPieceMoment
 var _beats: Node2D
 ## 소리·진동 박자 (data.sound가 있을 때만).
 var _sound: SetPieceSound
+var _warm: int = 3
 
 
 func _init(d: AllyShowData, owner_event: BattleEvent) -> void:
@@ -60,8 +60,11 @@ func _init(d: AllyShowData, owner_event: BattleEvent) -> void:
 	_after = AllyShowPlan.after_window(d, _half_run())
 	z_as_relative = false
 	z_index = Enemy.ai_data().telegraph_rim_z - 3  # 적 몸·영웅 효과 위, 적 빨강 예고 테(22)·접점 섬광(20) 아래 — 빨강 예고가 늘 읽히게
-	if d.kind == AllyShowData.Kind.SHIPS:
-		_ships = load(WING_PAINTER if d.wing else SHIP_PAINTER).new(self)
+	if d.scene:
+		_ships = load(d.scene.painter()).new(self)
+		_after = maxf(_after, d.scene.after_time())
+	elif d.kind == AllyShowData.Kind.SHIPS:
+		_ships = load(SHIP_PAINTER).new(self)
 	elif d.kind == AllyShowData.Kind.DRAGON:
 		_ships = load(DRAGON_PAINTER).new(self)
 	elif ACT_PAINTERS.has(d.kind) and d.act:
@@ -116,6 +119,8 @@ func _physics_process(delta: float) -> void:
 	if ev.strikes != _seen_strikes:  # 친 순간을 먼저 (예고 끝과 같은 틱이어도 u = 0)
 		_seen_strikes = ev.strikes
 		u = 0.0
+		if data.scene and data.scene.hold > 0.0:  # 큰 타: 화면이 짧게 눌린다
+			GameTime.stop_world(get_tree(), data.scene.hold, 0.05, 0.0, false, 0.0, &"ally_wing")
 	elif ev.clock.warning():
 		u = ev.clock.warn_elapsed() - ev.data.warn_time
 	elif active():
@@ -130,7 +135,7 @@ func _physics_process(delta: float) -> void:
 		_ships.call(&"tick", delta)
 	if _beats and active():
 		_beats.call(&"tick", delta)
-	if active() or was:
+	if active() or was or (_warm > 0 and data.scene):
 		stamps = 0  # 이 틱에 그릴 칸 (이 노드 + 몸 층)
 		queue_redraw()
 		if _hull:
@@ -146,7 +151,7 @@ func begin() -> void:
 		_moment.begin(ev.spots)
 	_seen_strikes = ev.strikes
 	u = -ev.data.warn_time  # 앞 모습(연기 등)이 남아 있어도 끊고 새 예고부터
-	if _ships and (ACT_PAINTERS.has(data.kind) or data.wing):
+	if _ships and (ACT_PAINTERS.has(data.kind) or data.scene):
 		_ships.call(&"begin")
 	if _beats:
 		_beats.call(&"begin")
@@ -168,7 +173,16 @@ func begin() -> void:
 
 
 func _draw() -> void:
+	if _warm > 0 and data.scene:  # 판 시작 몇 틀: 안 보이는 한 점으로 그림을 미리 올린다
+		_warm -= 1
+		var dot := Rect2(global_transform.affine_inverse() * get_viewport_rect().get_center(), Vector2.ONE)
+		for tex in data.scene.warm_textures():
+			draw_texture_rect(tex, dot, false, Color(1, 1, 1, 0.004))
 	if not active() or _spots.is_empty() or data.atlas == null:
+		return
+	if data.scene:
+		_ships.call(&"paint", Part.FIRE if _hull else Part.ALL)
+		draws += 1
 		return
 	match data.kind:
 		AllyShowData.Kind.SHIPS:

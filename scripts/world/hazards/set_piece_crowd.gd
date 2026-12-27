@@ -1,0 +1,64 @@
+class_name SetPieceCrowd
+extends RefCounted
+## 무리를 한 번에 그리기 (33, SetPieceCrowdData): 낱낱의 걸음 때·크기·빠르기·자리가 다르고, 온 무리가 그리기 한 번 (삼각형 묶음 하나).
+## 쓰는 법: open() → 뒤에서 앞으로 put(i, 발 자리, 시간 …) → flush(캔버스). 길을 따라간 거리는 장면이 speed[i]를 곱해 저마다 다르게.
+
+var d: SetPieceCrowdData
+var phase := PackedFloat32Array()  ## 걸음이 시작하는 칸 (이웃끼리 늘 다르게: 황금비)
+var scale := PackedFloat32Array()
+var pace := PackedFloat32Array()  ## 걸음 빠르기 배율
+var speed := PackedFloat32Array()  ## 나아가는 빠르기 배율
+var shift := PackedVector2Array()  ## 제자리에서 비킨 거리
+var _pts := PackedVector2Array()
+var _uvs := PackedVector2Array()
+var _cols := PackedColorArray()
+var _idx := PackedInt32Array()
+
+
+func _init(data: SetPieceCrowdData, seed_value: int) -> void:
+	d = data
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value  # 장면마다 정해 둔 씨: 사건·그림 rng 순서를 건드리지 않는다
+	for i in d.count:
+		phase.append(fposmod(i * 0.618034, 1.0) * d.frames)
+		scale.append(1.0 + rng.randf_range(-d.uneven_size, d.uneven_size))
+		pace.append(1.0 + rng.randf_range(-d.uneven_fps, d.uneven_fps))
+		speed.append(1.0 + rng.randf_range(-d.uneven_speed, d.uneven_speed))
+		shift.append(Vector2(rng.randf_range(-1.0, 1.0), rng.randf_range(-1.0, 1.0)) * d.uneven_at)
+
+
+## 낱 i가 시간 t(초)에 보일 칸.
+func cell(i: int, t: float) -> int:
+	return d.first_cell + posmod(floori(phase[i] + t * d.fps * pace[i]), d.frames)
+
+
+func open() -> void:
+	_pts.clear()
+	_uvs.clear()
+	_cols.clear()
+	_idx.clear()
+
+
+## 낱 i를 발이 at에 닿게 (flip = 좌우 뒤집기).
+func put(i: int, at: Vector2, t: float, col: Color = Color.WHITE, ang: float = 0.0, flip: bool = false) -> void:
+	var s := d.size * scale[i]
+	quad(cell(i, t), Transform2D(ang, Vector2(-1.0 if flip else 1.0, 1.0), 0.0, at), Rect2(-d.foot * s, s), col)
+
+
+## 칸 하나를 아무 변환으로 (날개 접기처럼 한 몸을 여러 조각으로 그릴 때).
+func quad(n: int, xf: Transform2D, box: Rect2, col: Color, part: Rect2 = Rect2(0, 0, 1, 1)) -> void:
+	var one := Vector2.ONE / Vector2(d.cells)
+	var uv := Rect2((Vector2(n % d.cells.x, n / d.cells.x) + part.position) * one, part.size * one)
+	var o := _pts.size()
+	_pts.append_array([xf * box.position, xf * Vector2(box.end.x, box.position.y), xf * box.end, xf * Vector2(box.position.x, box.end.y)])
+	_uvs.append_array([uv.position, Vector2(uv.end.x, uv.position.y), uv.end, Vector2(uv.position.x, uv.end.y)])
+	_cols.append_array([col, col, col, col])
+	_idx.append_array([o, o + 1, o + 2, o, o + 2, o + 3])
+
+
+## 모은 것을 한 번에 그린다. 그린 낱 수.
+func flush(ci: CanvasItem) -> int:
+	if _idx.is_empty() or d.tex == null:
+		return 0
+	RenderingServer.canvas_item_add_triangle_array(ci.get_canvas_item(), _idx, _pts, _cols, _uvs, PackedInt32Array(), PackedFloat32Array(), d.tex.get_rid())
+	return _idx.size() / 6

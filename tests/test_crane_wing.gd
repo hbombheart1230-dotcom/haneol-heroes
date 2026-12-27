@@ -48,7 +48,7 @@ func _enemy(at: Vector2, boss: bool = false, elite: bool = false, hp: int = 5000
 
 
 func test_ships_row_in_open_wide_v_then_close() -> void:
-	var d := EVENT.show.wing
+	var d := EVENT.show.scene as CraneWingData
 	var warn := EVENT.warn_time
 	var last := Vector2(0, INF)
 	for slot in d.slots.size():
@@ -67,17 +67,17 @@ func test_ships_row_in_open_wide_v_then_close() -> void:
 
 
 func test_guns_run_from_left_tip_to_right_tip_then_middle_last() -> void:
-	var d := EVENT.show.wing
+	var d := EVENT.show.scene as CraneWingData
 	assert_that(CraneWingPlan.ship_of(d, 0)).is_equal(Vector2i(d.slots.size() - 1, -1))
 	assert_that(CraneWingPlan.ship_of(d, d.slots.size() * 2 - 1)).is_equal(Vector2i(d.slots.size() - 1, 1))
 	var s := EVENT.sweep
 	var last := -INF
 	for x: float in [0.0, 0.1, 0.2, 0.3, 0.7, 0.8, 0.9, 1.0]:
-		var t := SetPieceSweep.land_u(s, x)
+		var t := s.land_u(Vector2(x, 0.5) * VIEW, VIEW)
 		assert_float(t).override_failure_message("x %.1f" % x).is_greater(last)
 		assert_float(t).is_less(0.0)
 		last = t
-	assert_float(SetPieceSweep.land_u(s, 0.5)).is_equal(0.0)
+	assert_float(s.land_u(VIEW * 0.5, VIEW)).is_equal(0.0)
 	assert_float(s.first_u - d.flight).is_greater(-EVENT.warn_time)  # 첫 포도 예고 안에서 떠난다
 
 
@@ -122,7 +122,7 @@ func test_wing_draws_whole_scene_then_rests() -> void:
 		await get_tree().process_frame
 		assert_int(show.stamps).override_failure_message("u %.2f" % u).is_greater(0)
 		assert_int(wing._idx.size()).override_failure_message("날개 u %.2f" % u).is_greater(0)
-	assert_float(show.after_time()).is_greater_equal(EVENT.show.wing.ship_leave.y)
+	assert_float(show.after_time()).is_greater_equal((EVENT.show.scene as CraneWingData).ship_leave.y)
 	ev.clock.warn = -1.0
 	ev.strike()
 	for i in 60:
