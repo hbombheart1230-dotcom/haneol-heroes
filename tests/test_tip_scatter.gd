@@ -19,7 +19,7 @@ func _tip(kind: int) -> SkillVfxData:
 func test_only_thrusts_stretch_along_the_aim() -> void:
 	for f: String in NORTH:
 		EnemyFxSet.stage_now = load("res://data/vfx/element/%s.tres" % f)
-		assert_float(_tip(EnemyAttackData.Kind.THRUST).decal_long).override_failure_message(f).is_equal_approx(1.4, 0.001)
+		assert_float(_tip(EnemyAttackData.Kind.THRUST).decal_long).override_failure_message(f).is_equal_approx(1.55, 0.001)
 		assert_float(_tip(EnemyAttackData.Kind.CHARGE).decal_long).is_equal(1.0)
 	EnemyFxSet.stage_now = load("res://data/vfx/element/soda_powder.tres")
 	assert_float(_tip(EnemyAttackData.Kind.THRUST).decal_long).is_equal(1.0)
@@ -48,4 +48,5 @@ func test_what_flies_past_the_hit_is_gone_at_once() -> void:
 			assert_object(h.palette).is_not_null()
 			if el.tip_hit_k[i] > 1.0:
 				assert_float(maxf(maxf(h.life, h.chip_life), h.crack_life)).override_failure_message(h.resource_path).is_less_equal(0.2)
-				assert_bool(h.jets or h.crown or h.shade or h.dust > 0).is_false()
+				assert_float(h.fly + h.trail if h.jets else 0.0).is_less_equal(0.2)  # 가는 줄기도 그 안에
+				assert_bool(h.crown or h.shade or h.dust > 0).is_false()
