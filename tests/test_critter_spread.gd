@@ -281,6 +281,20 @@ func test_flutter_worms_take_soldiers_before_the_boss() -> void:
 	var worms := get_tree().get_nodes_in_group(CritterSkill.GROUP)
 	assert_int(worms.size()).is_equal(CritterForms.THREADS)
 	for c: SummonCritter in worms:
+		c.set_physics_process(false)
+		assert_object(c.pick_target()).is_same(troop)
+	var cam: Camera2D = auto_free(Camera2D.new())  # 화면 오른쪽 끝이 140: 대장만 보인다
+	add_child(cam)
+	cam.make_current()
+	cam.global_position = Vector2(140.0 - get_viewport().get_visible_rect().size.x * 0.5, 0)
+	cam.reset_smoothing()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	for c: SummonCritter in worms:
+		assert_object(c.pick_target()).is_same(boss)  # 화면 밖 졸병을 쫓아 나가지 않는다
+	cam.enabled = false
+	await get_tree().process_frame
+	for c: SummonCritter in worms:
 		assert_object(c.pick_target()).is_same(troop)
 	troop.health.current = 0
 	for c: SummonCritter in worms:
