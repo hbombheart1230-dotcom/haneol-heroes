@@ -95,7 +95,7 @@ func lands() -> bool:
 func _land() -> void:
 	if lands() and JeongForms.strike(ctx, foe, damage, true):
 		hits += 1
-	for en in StrongestFoe.fair(ctx.enemies_in_radius(home, d.stop_reach), home):
+	for en in StrongestFoe.within(ctx.enemies_in_radius(home, d.stop_reach), home):
 		if en.health.is_alive() and not CritterSwat.is_boss_tier(en):
 			en.stun(d.stop_time)
 			stopped += 1

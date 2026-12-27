@@ -74,6 +74,8 @@ func reap() -> void:
 ## 쓰는 시트는 남긴다. 살아 있는 졸병은 제 SpriteFrames를 쥐고 있어 그림이 남는다. 다시 나올 종류는 warm_step이 미리 다시 읽는다.
 ## 한 번에 하나만: 끝없는 모드는 시간이 갈수록 33종 시트가 쌓여 메모리가 오르던 것을 막는다 (S20 12-25, 9분 1426MB·꼭대기 1.6GB).
 func _sheets_of(r: Resource) -> Array[SpriteSheetSet]:
+	if r is BossElementSet:  # 원소 색 벌에는 시트가 없다: 훑지도 쥐고 있지도 않는다
+		return [] as Array[SpriteSheetSet]
 	if not _sheets_memo.has(r):
 		if _sheets_memo.size() > 160:  # 바퀴마다 새 사본(SurvivalScale)이 생겨 쌓인다: 가끔 비운다
 			_sheets_memo.clear()

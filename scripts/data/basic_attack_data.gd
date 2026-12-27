@@ -148,6 +148,11 @@ extends Resource
 @export var ranged_splash_fork_time: float = 0.2
 @export var ranged_splash_fork_color: Color = Color(1, 0.88, 0.5, 0.95)
 @export var ranged_splash_fork_mark: float = 34.0
+## 강화 패로 늘어난 갈래(이 수를 넘는 것)만 또렷하게: 같은 획 밑에 먹 획을 more_width배로 깔고, 닿은 자리 별빛은 more_mark배 (메인 12-28 "패를 고른 보람"). 0이면 끔.
+@export var ranged_splash_fork_base: int = 0
+@export var ranged_splash_fork_more_width: float = 1.5
+@export var ranged_splash_fork_more_mark: float = 1.4
+@export var ranged_splash_fork_ink: Color = Color(0.08, 0.06, 0.05, 0.95)  # 글자 테두리와 같은 먹 (glyph_rim)
 @export var ranged_splash_fork_sfx: StringName = &""
 ## 비어 있지 않으면 원거리 투사체를 이 글자들로 차례로 그린다 (세종 문자탄).
 @export var ranged_glyphs: String = ""

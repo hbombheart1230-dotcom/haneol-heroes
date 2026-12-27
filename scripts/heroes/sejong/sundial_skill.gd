@@ -76,7 +76,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	var center := SkillAim.point(ctx, true) if SkillAim.enabled(ctx) else ctx.player.global_position  # 세종: 공격한 적 자리에
 	var targets: Array[Enemy] = []
 	for en in ctx.enemies_in_radius(center, radius):
-		if not en.health.is_alive() or ctx.out_of_sight(en):  # 화면 밖은 느려짐·기절·표식도 없다
+		if not en.health.is_alive():
 			continue
 		en.slow(slow_factor, slow_time)
 		if freeze_time > 0.0:

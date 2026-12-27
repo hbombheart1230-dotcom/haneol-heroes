@@ -2,7 +2,7 @@ extends CardsV4Rig
 ## 정복자의 일격은 한 번 내리찍는다 (12-25 "두 번 쓴 것처럼 보인다"): 완성도 옥새 하나·땅 하나, 깨진 땅이 바깥으로 이어 솟는다.
 
 const DT := 1.0 / 60.0
-const MODES := {"0장": {}, "많이3": {&"conq_power": 3}, "완성": {&"conq_power": 3, &"conq_wide": 3}}
+const MODES := {"0장": {}, "많이3": {&"conq_power": 3}, "완성": {&"conq_power": 3, &"conq_wide": 3, &"major_restamp": 1}}  # 완성 패를 직접: 12-27부터 줄이 다 차도 저절로 안 붙는다
 
 
 ## 옥새(마지막 쾅)를 세는 정복자.
@@ -175,3 +175,23 @@ func test_new_strike_on_the_same_ground_ends_the_old_heave() -> void:
 	g._process(0.3)
 	assert_float(g.wave()).is_less(0.0)
 	assert_float(g._stay).is_equal(0.0)
+
+
+## 쾅의 그림 (33): 완성과 번지는 땅은 맞은 적 위의 회색 호와 영웅 앞 먼지를 비운다. 0장과 깊은 옥새는 그대로.
+func test_the_last_strike_leaves_the_ground_to_show() -> void:
+	SkillGrowthData.mode = 0
+	for row: Array in [[MODES["0장"], false], [MODES["완성"], true], [MODES["완성"].merged({&"conq_spread": 1}), true], [MODES["완성"].merged({&"conq_seal": 1}), false]]:
+		var c := _build(GW, row[0]).hero.kit.counter as ConquerorSkill
+		assert_bool(c.ground_shows()).override_failure_message(str(row[0])).is_equal(row[1])
+		var left := []
+		for x: float in [60.0, 160.0]:
+			var e := _foe(Vector2(x, 0), SOLDIER)
+			AirJuggle.launch(e, c.air_launch_px)
+			c._less_dust(e, Vector2.ZERO)
+			for n in e.get_parent().get_children():
+				if n is AirSlamFx:
+					for m: Array in n._marks:
+						if float(m[1]) <= 0.0:
+							left.append(m[4] if m.size() > 4 else 1.0)
+					n.free()
+		assert_array(left).override_failure_message(str(row[0])).is_equal([0.0, QuakeSkill.DUST_FAR] if row[1] else [1.0, 1.0])

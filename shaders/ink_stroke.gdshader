@@ -41,6 +41,12 @@ uniform vec4 light_col : source_color = vec4(1.0);
 uniform float rim_px = 9.0;
 uniform float light_cut = 0.62;
 
+// --- 가닥마다 색표 (12-27 해룡참 많이: 마리마다 흰·남·쪽빛·먹남색). 1이면 UV.y의 정수 몫 = 가닥 번호 (0은 그림 그대로, 1~3은 어둡/밝은 색으로 다시 칠함; 결은 그림 밝기에서). 0 = 끔. ---
+uniform float strands = 0.0;
+uniform vec4 pal_d1; uniform vec4 pal_l1; uniform vec2 pal_c1;
+uniform vec4 pal_d2; uniform vec4 pal_l2; uniform vec2 pal_c2;
+uniform vec4 pal_d3; uniform vec4 pal_l3; uniform vec2 pal_c3;
+
 varying vec4 vcol;
 
 void vertex() {
@@ -50,6 +56,27 @@ void vertex() {
 void fragment() {
 	vec4 c = COLOR;  // 그림 × 정점 색 (modulate)
 	vec2 uv = UV;
+	if (strands > 0.5) {  // UV.y = 번호 + 0.01 + 0.98 × 폭 위치
+		float sid = floor(UV.y);
+		uv.y = clamp((UV.y - sid - 0.01) / 0.98, 0.0, 1.0);
+		vec4 t = texture(TEXTURE, uv);
+		vec3 dk = vec3(0.0); vec3 lt = vec3(1.0); vec2 cc = vec2(0.0, 1.0);
+		if (sid > 2.5) { dk = pal_d3.rgb; lt = pal_l3.rgb; cc = pal_c3; }
+		else if (sid > 1.5) { dk = pal_d2.rgb; lt = pal_l2.rgb; cc = pal_c2; }
+		else if (sid > 0.5) { dk = pal_d1.rgb; lt = pal_l1.rgb; cc = pal_c1; }
+		vec3 rgb = t.rgb;
+		if (sid > 0.5) {
+			float lm = dot(t.rgb, vec3(0.333));
+			rgb = mix(dk, lt, smoothstep(cc.x, cc.y, lm));
+			if (sid < 1.5) {  // 흰 물보라 몸: 밝은 바닥에서 묻히지 않게 남색 가는 테
+				vec2 px = TEXTURE_PIXEL_SIZE * 4.0;
+				float inn = min(min(texture(TEXTURE, uv + vec2(px.x, 0.0)).a, texture(TEXTURE, uv - vec2(px.x, 0.0)).a),
+					min(texture(TEXTURE, uv + vec2(0.0, px.y)).a, texture(TEXTURE, uv - vec2(0.0, px.y)).a));
+				rgb = mix(rgb, vec3(0.05, 0.12, 0.38), (1.0 - smoothstep(0.2, 0.8, inn)) * 0.9);
+			}
+		}
+		c = vec4(rgb * vcol.rgb, t.a * vcol.a);
+	}
 	float tq = step_fps > 0.0 ? floor(TIME * step_fps) / step_fps : 0.0;
 	if (boil > 0.0) {  // 끓는 선: 박자마다 다른 잡음으로 그림을 살짝 흔들어 다시 읽는다
 		uv += (texture(noise_tex, UV * 1.7 + vec2(tq * 0.37, tq * 0.61)).rg - 0.5) * boil;

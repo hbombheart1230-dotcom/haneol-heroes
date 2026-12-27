@@ -44,13 +44,26 @@ enum Grade { NOW, STRONG, HERO }
 @export var stage_element: bool = false
 ## 이 판 무대 원소 (StageApply.stage가 판마다 넣고, 없으면 null).
 static var stage_now: BossElementSet = null
+## 무대 원소 대신 빌릴 제 전장 원소 (끝없는 싸움: 여러 전장의 정예가 한 벌판에 섞인다). 비면 stage_now. 자료에 적지 않고 사본에만 (at_home).
+var home: BossElementSet
 
 
 ## 원소 붓 획을 고를 원소: 제 것, 없으면 (빌리기 켰을 때) 무대 것.
 func element_set() -> BossElementSet:
 	if element != null:
 		return element
-	return stage_now if stage_element else null
+	if not stage_element:
+		return null
+	return home if home != null else stage_now
+
+
+## 제 전장 원소 el을 빌리는 사본. 제 원소가 있거나 빌리지 않는 벌이면 그대로.
+func at_home(el: BossElementSet) -> EnemyFxSet:
+	if el == null or element != null or not stage_element:
+		return self
+	var c := duplicate() as EnemyFxSet
+	c.home = el
+	return c
 
 
 ## 맞는 순간 세기 배율 (단계 '지금'이면 1).

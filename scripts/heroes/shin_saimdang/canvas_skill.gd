@@ -166,7 +166,7 @@ func open(ctx: SkillContext, c: float, center: Vector2, core: float = 0.0, away:
 	ctx.foretell(center)  # 펼쳐질 화폭으로 먹 기운이 모인다
 	var trapped: Array[Enemy] = []
 	for en in ctx.enemies_in_radius(center, r):
-		if en.health.is_alive() and (not only_seen() or StrongestFoe.seen(en)):  # 화면 밖의 적은 안 가둔다
+		if en.health.is_alive():
 			en.stun(hold_for(c))
 			trapped.append(en)
 	ctx.impact(center, Vector2.ZERO, r)  # 두루마리가 가두는 동안 가운데부터 양옆으로 펼쳐진다 (판정 크기)
