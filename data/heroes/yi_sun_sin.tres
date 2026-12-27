@@ -256,8 +256,8 @@ final_pause_s = 0.115
 stage_reach = PackedFloat32Array(360, 400, 445, 490, 540)
 range_end = 540.0
 stage_deg = PackedFloat32Array(100, 95, 90, 86, 82)
-stage_dmg_k = PackedFloat32Array(1.05, 1.17, 1.28, 1.375, 1.40)
-done_dmg_k = 1.21
+stage_dmg_k = PackedFloat32Array(1.10, 1.23, 1.34, 1.44, 1.47)
+done_dmg_k = 1.27
 done_crowd_k = 1.08
 stage_crowd_k = PackedFloat32Array(1.0, 1.0, 1.05, 1.12, 1.12)
 
