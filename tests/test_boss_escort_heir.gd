@@ -4,6 +4,9 @@ extends GdUnitTestSuite
 const STAGES := ["hansan_1592", "myeongnyang_1597", "noryang_1598", "manchuria_395", "yodong_402", "silla_relief_400",
 	"gyeongbokgung_1433", "tsushima_1419", "four_garrisons_1443", "chochungdo", "chochungdo2_garden", "mukpodo_garden"]
 
+## 호위 말고는 한 줄 공격을 가진 적장을 안 부르는 전장: 앞 물결에서 남은 적장이 있을 때만 잇는다.
+const NOBODY := ["noryang_1598", "chochungdo2_garden"]
+
 var sp: EnemySpawner
 var player: Player
 var now := 100.0
@@ -161,7 +164,7 @@ func test_the_real_escort_takes_its_place_back() -> void:
 	assert_bool(BossEscort.is_escort(near)).is_false()
 
 
-## 전장마다 호위 말고도 이을 수 있는 적장이 하나는 있고, 그 한 타는 작은 공격 몫을 넘지 않는다.
+## 대장이 부르는 정예·중장 가운데 호위 말고도 이을 적이 하나는 있고 (둘만 없다: NOBODY), 그 한 타는 작은 공격 몫을 넘지 않는다.
 func test_every_stage_has_someone_to_take_over() -> void:
 	for id: String in STAGES:
 		var st := load("res://data/stages/%s.tres" % id) as StageTheme
@@ -186,4 +189,4 @@ func test_every_stage_has_someone_to_take_over() -> void:
 					assert_int(x.attack.hit_damage.call(src, player)).override_failure_message("%s %s" % [id, data.id]).is_less_equal(ceili(player.health.max * 0.2))
 			x.free()
 		print("[heir] %s 호위 %s 이을 적 %s" % [id, dd.id, ", ".join(ok)])
-		assert_int(ok.size()).override_failure_message("%s: 이을 적이 없다" % id).is_greater(0)
+		assert_bool(ok.is_empty()).override_failure_message("%s: 이을 적 %s" % [id, ok]).is_equal(id in NOBODY)
