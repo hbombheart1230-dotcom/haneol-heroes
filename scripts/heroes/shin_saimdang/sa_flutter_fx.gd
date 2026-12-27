@@ -136,7 +136,10 @@ func _draw_low() -> void:
 
 ## 물 적이 아직 서 있나.
 func _alive() -> bool:
-	return is_instance_valid(foe) and not foe.is_queued_for_deletion() and (not foe is Enemy or (foe as Enemy).health.is_alive())
+	if not is_instance_valid(foe) or foe.is_queued_for_deletion():
+		return false
+	var e := MetaRef.valid(foe) as Enemy
+	return e == null or e.health.is_alive()
 
 
 ## n번째 물기의 마지막 입이 닿는 때 (이 노드가 생긴 뒤 초).
