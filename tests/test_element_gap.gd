@@ -35,7 +35,7 @@ func test_bosses_and_bare_stages_keep_their_own_piece() -> void:
 	assert_object(BandMarkFx.piece_of(army)).is_same(army.band_piece)
 
 
-## 욕심 떨치기: 갈다합은 눈 획 셋, 죽림공·묵포공은 옅은 획 하나와 떼. 오이당은 다음 조각 (같은 조각을 둘레에 붙이지 않는다).
+## 욕심 떨치기: 갈다합은 눈 획 셋, 죽림공·묵포공은 옅은 획 하나와 떼. 오이당은 떼만 (같은 조각을 둘레에 붙이지 않는다).
 func test_the_shrug_has_its_own_stroke() -> void:
 	var snow := load("res://data/vfx/element/galdahap_snow.tres") as BossElementSet
 	assert_bool(snow.ring != null and snow.ring_moves.has("greed_shrug")).is_true()
@@ -91,6 +91,23 @@ func test_galdahap_charges_leave_a_snow_stroke() -> void:
 		var drawn := ElementStrokeFx.band(n, s, Vector2.ZERO, Vector2.RIGHT, 450.0, 100.0)
 		assert_object(drawn).is_not_null()
 		assert_float(s.life()).is_less_equal(0.351)
+
+
+## 오이당: 획 없이 젖은 이끼와 물방울만, 큰 몸 밖까지 튀고 갈수록 처진다. 벌·댓잎은 판정 안 그대로.
+func test_the_frog_shakes_wet_moss_past_its_body() -> void:
+	var el := load("res://data/vfx/element/oidang_moss.tres") as BossElementSet
+	assert_object(el.shrug).is_null()
+	var d := el.shrug_swarm
+	assert_int(d.look).is_equal(OutburstData.Look.MOSS)
+	assert_float(d.life()).is_less_equal(0.7)
+	var bits := OutburstFx.bits(d, 150.0)
+	assert_int(bits.size()).is_between(60, 100)
+	for x in bits:
+		assert_float(float(x["end"]) + float(x["px"]) * 0.5).is_between(170.0, 150.0 * d.past + 0.1)
+		assert_float(OutburstFx.at(x, d, 150.0, 1.0).y - sin(float(x["angle"])) * float(x["end"])).is_equal_approx(d.sag - d.lift, 0.1)
+	for b: String in ["jungnim_leaves", "mukpo_bees"]:
+		var s := (load("res://data/vfx/element/%s.tres" % b) as BossElementSet).shrug_swarm
+		assert_vector(Vector3(s.past, s.lift, s.sag)).is_equal(Vector3(1, 0, 0))
 
 
 ## 예열도 진짜와 같은 길(MultiMesh)로 그린다: 첫 떨치기에서 셰이더를 새로 짜지 않게.

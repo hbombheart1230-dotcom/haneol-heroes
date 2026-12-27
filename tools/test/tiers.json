@@ -28,7 +28,7 @@
  ],
  "sim": [
   "test_autopilot_end_sim", "test_run_cycle_mem_sim", "test_retry_cards_sim", "test_b6_sim_level",
-  "test_boss_rush_table_sim", "test_yi_form_damage",
+  "test_boss_rush_table_sim", "test_yi_form_damage", "test_sa_forms_real", "test_sa_forms_real_boss",
   "test_boss_balance_sim",
   "test_boss_sim",
   "test_card_free_fight_sim",
