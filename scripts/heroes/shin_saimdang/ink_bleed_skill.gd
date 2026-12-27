@@ -53,7 +53,7 @@ extends SkillDef
 ## 둘째 획의 타 = 피해의 이만큼 (0 = 끔). 변형을 고르면 그 변형이 대신한다.
 @export var finish_ratio: float = 0.0
 @export var second_delay: float = 0.12
-## 같은 꼬리에서 이만큼(도) 비껴, 적이 더 많은 쪽으로.
+## 같은 꼬리에서 이만큼(도) 비껴, 가장 센 적이 있는 쪽으로.
 @export var second_deg: float = 14.0
 @export_group("변형 (32, InkForms)")
 ## 흩뿌린 먹 · 터지는 먹의 한 타 = 피해의 이만큼 배 (0 = 끔). 켜지면 완성의 덤은 안 나온다.
@@ -155,9 +155,7 @@ func _second(ctx: SkillContext, a: Vector2, b: Vector2, steps: int) -> void:
 	TickDelay.after(ctx.player.get_parent(), second_delay, func() -> void:
 		if CastLife.over(ctx, gen):
 			return
-		var ends := [a + (b - a).rotated(deg_to_rad(second_deg)), a + (b - a).rotated(-deg_to_rad(second_deg))]
-		var foes := ends.map(func(e: Vector2) -> int: return ctx.enemies_near_segment(a, e, width * grow_to).size())
-		var c: Vector2 = ends[0 if foes[0] >= foes[1] else 1]
+		var c := a + (b - a).rotated(deg_to_rad(second_deg) * _side(ctx, a, b))
 		_strip(ctx, a, c, [])
 		for i in steps + 1:
 			var z := _pool(ctx, damage * finish_ratio)
@@ -165,6 +163,13 @@ func _second(ctx: SkillContext, a: Vector2, b: Vector2, steps: int) -> void:
 			if rebloom > 0:
 				z.art_dry = rebloom_dry
 			ctx.add_to_world(z, a.lerp(c, float(i) / steps)))
+
+
+## 비끼는 쪽 (1 또는 -1): 가장 센 적이 있는 쪽 (졸병뿐이면 빽빽한 쪽).
+func _side(ctx: SkillContext, a: Vector2, b: Vector2) -> float:
+	var home := ctx.player.global_position
+	var foe := StrongestFoe.of(StrongestFoe.fair(ctx.enemies_in_radius(home, StrongestFoe.PICK), home))
+	return -1.0 if foe and (b - a).cross(foe.global_position - a) < 0.0 else 1.0
 
 
 ## 웅덩이 끝: 꽃이 '팍' 지며 그 순간 웅덩이 안 적에게 한 번 (먹 튐·소리, 멈춤·흔들림은 발동마다 한 번). 반환: 맞힌 수 (시험).
