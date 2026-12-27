@@ -50,6 +50,7 @@
 [ext_resource type="Resource" path="res://data/stages/myeongnyang_clarity.tres" id="clarity"]
 [ext_resource type="Resource" path="res://data/feel/tier_look.tres" id="tier_look"]
 [ext_resource type="Resource" path="res://data/stages/setpieces/myeongnyang_anwi.tres" id="sp_setpiece"]
+[ext_resource type="Resource" path="res://data/vfx/element/kurushima_typhoon_troop.tres" id="stage_element"]
 
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("w_wave")
@@ -165,6 +166,7 @@ boss_at = Vector2(-1, -1114)
 
 [resource]
 script = ExtResource("1_theme")
+element = ExtResource("stage_element")
 floor_kind = &"earth"
 enemy_clarity = ExtResource("clarity")
 tier_look = ExtResource("tier_look")
