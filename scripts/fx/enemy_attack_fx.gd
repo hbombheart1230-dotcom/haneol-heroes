@@ -208,7 +208,7 @@ static func _tier_of(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet) -> int:
 ## 타격(발사) 순간 (EnemyActions.on_attack_result, 몸이 돌진하기 전).
 static func strike(e: Enemy) -> void:
 	var d := e.attack.data
-	PilsalCam.boss_strike(e, d)  # 대장 필살 마지막 칼: 짧게 당김 (PilsalCamData, 예고 안 가림)
+	PilsalCam.boss_strike(e, d); HardFx.strike(e, d)  # 필살 마지막 칼 당김 (PilsalCamData), 어려움의 하나 더
 	if BossFrenzySkillFx.strike(e) or PushStrokeFx.strike(e, d) or BossElementFx.brush_band(e, d) or BladeCutFx.strike(e, d): return  # 광폭 새 기술: 제 붓 획만 (12-23)
 	var fx := _fx_of(e)
 	var s := pick(d, fx, EnemyFxSet.Slot.STRIKE)
@@ -222,11 +222,11 @@ static func strike(e: Enemy) -> void:
 	elif d.kind == K.SHOOT:
 		origin = EnemySprite.weapon_tip(e, String(d.anim), e.attack.aim_dir)
 	var sc := _scale(e, fx)
-	var boost := fx.boost() if fx else 1.0
 	var fr := frame_of(e.data, fx)  # 대장 벌 틀 → 정예·중장 등급 틀 (12-17)
 	var t := fr.tier(SkillGrowthData.mode, is_pilsal(e, d)) if fr else 0  # 필살은 보통에서도 4단계 급 (12-16)
-	s = BorrowedMoveLook.timed(fx, d, framed(s, fx, t, fr))  # 무대 원소를 빌리는 정예·중장: 틀이 세운 시간에 move_time (12-22)
-	i = BorrowedMoveLook.timed(fx, d, framed(i, fx, t, fr))
+	var boost := maxf(fx.boost() if fx else 1.0, FxWeightData.data().art_k(t))  # 낱장 그림도 등급만큼 (크기 + 한 겹)
+	s = FxWeightData.data().art(BorrowedMoveLook.timed(fx, d, framed(s, fx, t, fr)), t)  # 무대 원소를 빌리는 정예·중장: 틀이 세운 시간에 move_time (12-22)
+	i = FxWeightData.data().art(BorrowedMoveLook.timed(fx, d, framed(i, fx, t, fr)), t)
 	if d.spawn_on_strike and fx:  # 세우기 수: 잔향·바닥 먹 없이 짧게 (세운 것이 보이게, EnemyFxSet.plant_decal_time)
 		s = fx.planted(s)
 		i = fx.planted(i)
@@ -262,7 +262,7 @@ static func strike(e: Enemy) -> void:
 	if i: BorrowedMoveLook.tip_scatter(fx, d, ip)
 	ArtTrim.wrap(fx, d, origin, e.attack, func() -> void: play(BossBrush.adopt(i, fx), ip, sc, under, boost, fr.free_radius(i, t) if fr and i else 0.0))
 	if fr and not d.spawn_on_strike and not BossElementFx.clears_donut(fx, d, i) and not BossElementFx.no_mark(fx, d):
-		mark_telegraph(BossElementFx.mark(fx, fr), d, origin, e.attack.target_point, e.attack.aim_dir, fr.link_vfx(fx))
+		mark_telegraph(FxWeightData.data().art(BossElementFx.mark(fx, fr), t), d, origin, e.attack.target_point, e.attack.aim_dir, fr.link_vfx(fx))
 
 
 ## 예고 자리 자국 (대장 효과 새로 12-17): 빨강 예고가 꺼진 그 자리에 바닥 자국 (몸 아래 바닥 층) — 빈 땅이 남지 않게.

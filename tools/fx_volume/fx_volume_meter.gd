@@ -194,6 +194,26 @@ func save_peak(path: String) -> void:
 	out.save_png(path)
 
 
+## 효과 점이 at(그림 px)에서 닿는 끝: 거리의 99번째 백분위 (흩날린 조각 몇 점은 뺌), 그림 px.
+static func far(img: Image, base: Image, at: Vector2) -> float:
+	var a := _rgb(img)
+	var b := _rgb(base)
+	var w := a.get_width()
+	var pa := a.get_data()
+	var pb := b.get_data()
+	var off := _tint(pa, pb, w, a.get_height())
+	var ds := PackedFloat32Array()
+	for y in range(0, a.get_height(), STEP):
+		for x in range(0, w, STEP):
+			var i := (y * w + x) * 3
+			if maxi(maxi(absi(pa[i] - pb[i] - off.x), absi(pa[i + 1] - pb[i + 1] - off.y)), absi(pa[i + 2] - pb[i + 2] - off.z)) > THRESHOLD:
+				ds.append(at.distance_to(Vector2(x, y)))
+	if ds.size() < 20:
+		return 0.0
+	ds.sort()
+	return ds[int(ds.size() * 0.99)]
+
+
 static func _rgb(img: Image) -> Image:
 	if img.get_format() == Image.FORMAT_RGB8:
 		return img

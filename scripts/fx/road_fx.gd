@@ -27,10 +27,16 @@ static func strike(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet) -> bool:
 	var from := e.attack.aim_origin if e.attack.aim_origin != Vector2.ZERO else e.global_position
 	var aim := e.attack.aim_dir.normalized()
 	var to := from + aim * d.length
-	if r.kind != RoadFxData.Kind.PULL:
-		return play(r, from, to, d.width) != null
+	var tier := FxWeightData.tier_of(e, d)
+	var w := FxWeightData.data()
+	if r.kind != RoadFxData.Kind.PULL:  # 등급: 띠 폭(판정 밖 over_max까지)·조각, 4단계는 옆에 금 한 줄 더
+		r = w.thick(r, tier, ["shard_px"])
+		if w.again(tier) > 0:
+			var side := aim.orthogonal() * d.width * w.SIDE_AGAIN
+			play(r, from + side, to + side, d.width * w.THICK_AGAIN)
+		return play(r, from, to, d.width * w.art_k(tier)) != null
 	var g := grab(e, d, from, aim)
-	var n := play(r, from, to, d.width, g, e.attack.last_hit)
+	var n := play(r, from, to, d.width * w.art_k(tier), g, e.attack.last_hit)
 	if n:
 		n.owner_ref = weakref(e)
 		n._show()

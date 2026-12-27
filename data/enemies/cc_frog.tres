@@ -86,6 +86,7 @@ level_up = SubResource("Leap_fair_level")
 
 [sub_resource type="Resource" id="Swallow"]
 script = ExtResource("debuff")
+art_k = 1.25
 kind = 1
 seconds = PackedFloat32Array(0.8, 1.2, 1.4)
 hell_follow = SubResource("Fr_spit_leap")

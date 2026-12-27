@@ -24,12 +24,19 @@ var _mesh: MultiMeshInstance2D
 
 
 static func start(e: Enemy, data: BeeStreamData) -> BeeStream:
+	var first := _one(e, data, 1.0)
+	if first and HardFx.on():  # 어려움: 벌 떼 한 겹 더 (안쪽)
+		_one(e, data, HardFxData.data().bee_ring)
+	return first
+
+
+static func _one(e: Enemy, data: BeeStreamData, ring_k: float) -> BeeStream:
 	if data == null or e.get_parent() == null or e.attack == null or GameTime.clock.is_valid():
 		return null
 	var b := BeeStream.new()
 	b.d = data
 	b._boss = weakref(e)
-	b.ring = e.attack.data.radius + data.clear
+	b.ring = (e.attack.data.radius + data.clear) * ring_k
 	b._center = e.global_position
 	b._head = e.global_position
 	b._vel = Vector2.from_angle(VfxRng.f() * TAU) * data.speed

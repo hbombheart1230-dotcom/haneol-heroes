@@ -194,10 +194,14 @@ func ring_for(level: int) -> bool:
 	return g.ring_at(level) if g else level_of(level) >= ring_level
 
 
+## 화면 상한 배율 (33): 상한에 걸리는 판정 맞춤 그림을 줄이는 값 (정예 터짐 0.85).
+@export var cap_mult: float = 1.0
+
+
 ## 화면 너비 대비 상한 (성장 단계가 있으면 단계별, 없으면 base).
 func screen_cap_for(level: int, base: float) -> float:
 	var g := _growth()
-	return g.cap_at(level) if g and base > 0.0 else base
+	return (g.cap_at(level) if g and base > 0.0 else base) * cap_mult
 
 
 @export_group("연출 · 조각 등장")
