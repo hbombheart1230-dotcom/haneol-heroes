@@ -20,10 +20,13 @@ extends Resource
 @export var head_z: int = 24
 ## 그림에서 날(갈필로 풀리는 끝)이 안 보이는 만큼 획 끝을 더 길게 (맞는 끝에 대한 배). 막타도 같은 몫. 12-27: 그림에서 끝이 맞는 끝의 7할이었다.
 ## 가로 베기 줄 쌓기: 첫 줄 거리(px), 마지막 잔 줄은 맞는 끝(반경)의 이 몫, 줄 굵기(휜 폭 px: 가까운 줄 ~ 먼 줄), 막타 뒤 남는 초와 줄마다 늦춰 사라지는 초, 마르는 초.
-@export var row_near: float = 100.0
-@export var row_far_k: float = 0.92
+@export var row_near: float = 110.0
+@export var row_far_k: float = 0.9
 @export var row_bend: Vector2 = Vector2(40.0, 58.0)
 @export var row_t: Vector2 = Vector2(0.36, 0.80)  ## 줄이 닿는 때 = 총 시간 × (첫 줄 ~ 마지막 줄)
+@export var row_size: PackedFloat32Array = PackedFloat32Array([0.45, 0.52, 0.60, 0.68, 0.76])  ## 줄 크기 = 큰 파도(띠 폭 = 반경)의 몫
+@export var row_wave_k: float = 0.5  ## 위 몫에 곱 (줄 사이에 바닥이 보이게)
+@export var lift_s: float = 0.1  ## 긋는 첫 이 초만 적 위
 @export var row_tilt: float = 7.0  ## 줄마다 번갈아 기울기(도)
 @export var row_margin: float = 45.0  ## 줄 판정이 줄 거리보다 더 닿는 몸 반지름
 @export var stack_hold: float = 0.12

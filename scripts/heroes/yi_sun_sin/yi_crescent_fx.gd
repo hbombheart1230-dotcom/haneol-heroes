@@ -28,17 +28,34 @@ static func _rows_draw(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData,
 	for j in r:
 		var p := _row(s, l, center, dir, j, r)
 		var t := row_time(l, j, r, total)
-		var cd := held(l.cut, total - t + l.stack_hold + j * l.stack_step, l.stack_dry)
+		var cd := held(l.cut, total - t + l.stack_hold + j * l.stack_step, l.stack_dry).duplicate() as BladeCutData
+		cd.bristle += 0.18 * (j % 3)  # 줄마다 붓결을 조금 달리 (같은 그림이 되풀이돼 보이지 않게)
+		cd.bristle_n *= 1.0 - 0.07 * (j % 2)
 		var step := total * (l.row_t.y - l.row_t.x) / maxf(r - 1, 1)
 		_at(ctx, l.cut.draw, t, func(parent: Node, age: float) -> void:
-			var node := _brush_cut(ctx, parent, l, cd, p, age)
+			var node := BladeCutFx.play(parent, cd, p[0], p[1], p[2], p[3])
 			_aged(node, age)
+			lift_then_drop(node, l)
 			if node:  # 앞 줄: 다음 줄이 그어질 때 85%, 그다음 65%로 옅어지며 남는다
 				var tw := node.create_tween()
 				tw.tween_interval(step)
 				tw.tween_property(node, "modulate:a", 0.85, 0.04)
 				tw.tween_interval(step)
 				tw.tween_property(node, "modulate:a", 0.65, 0.04))
+
+
+## 막 그어질 때만 적 위로 (lift_s초), 그 뒤엔 적 밑으로 내린다.
+static func lift_then_drop(node: Node2D, l: YiCrescentData) -> void:
+	if node == null or not node.is_inside_tree():
+		return
+	var z := node.z_index
+	var rel := node.z_as_relative
+	node.z_as_relative = false
+	node.z_index = l.head_z
+	node.get_tree().create_timer(l.lift_s, false).timeout.connect(func() -> void:
+		if is_instance_valid(node):
+			node.z_index = z
+			node.z_as_relative = rel)
 
 
 static func row_time(l: YiCrescentData, j: int, r: int, total: float) -> float:
@@ -81,7 +98,7 @@ static func rows(s: BladeStormSkill, n: int) -> int:
 
 ## 줄 j의 영웅으로부터 거리 (px).
 static func row_dist(s: BladeStormSkill, l: YiCrescentData, j: int, r: int) -> float:
-	return lerpf(l.row_near, s.radius, float(j) / r)
+	return lerpf(l.row_near, s.radius * l.row_far_k, float(j) / maxf(r - 1, 1))
 
 
 ## 시각 t의 잔 칼 판정이 닿는 거리: 그 시각까지 그어진 가장 먼 줄까지 (쌓인 데 전부). 첫 줄 전엔 첫 줄까지.
@@ -117,7 +134,7 @@ static func _row(s: BladeStormSkill, l: YiCrescentData, center: Vector2, dir: Ve
 	var tilt := deg_to_rad(l.row_tilt) * (1.0 if j % 2 == 0 else -1.0) * lerpf(0.8, 1.0, _seq(j, 0.618034))  # 자로 댄 동심원이 되지 않게
 	a = mid + (a - mid).rotated(tilt)
 	b = mid + (b - mid).rotated(tilt)
-	var bend := lerpf(l.row_bend.x, l.row_bend.y, float(j) / maxf(r - 1, 1)) * GrowthStep.k(l.thick_by_stage, s.vfx_level)
+	var bend := s.radius * l.row_size[mini(j * 5 / maxi(r, 1), 4)] * l.row_wave_k * GrowthStep.k(l.thick_by_stage, s.vfx_level)
 	if j % 2 == 1:
 		return [b, a, bend, dir]
 	return [a, b, bend, dir]
@@ -175,7 +192,9 @@ static func last(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Ve
 static func _sweep(ctx: SkillContext, s: BladeStormSkill, d: BladeCutData, center: Vector2, dir: Vector2, hit_in: float, size: float,
 		side: float) -> void:
 	_at(ctx, d.draw, hit_in, func(parent: Node, age: float) -> void:
-		_aged(cone(ctx, parent, d, center, dir, s.radius * size, last_deg(s), side, s.look.crescent, age), age))
+		var node := cone(ctx, parent, d, center, dir, s.radius * size, last_deg(s), side, s.look.crescent, age)
+		_aged(node, age)
+		lift_then_drop(node, s.look.crescent))
 
 
 ## 막타가 훑는 각 (도).
