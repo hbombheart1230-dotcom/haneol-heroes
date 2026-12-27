@@ -3,7 +3,7 @@
 ; 대마도 적 왜구 배 대포 (전장 사건 12-08, 적 쪽 위협): 영웅 걷는 쪽 앞에 포탄 둘 — 빨강, 맞는 자리 왜구도 맞는다.
 ; 수치는 첫 값 — 36씨앗 켬·끔 짝 측정으로 다듬는다. 지옥에서만 박자 0.75배 (예고 길이·피해 그대로).
 [ext_resource type="Script" path="res://scripts/data/battle_event_data.gd" id="1_ev"]
-[ext_resource type="Resource" path="res://data/vfx/stage/cannon_splinter.tres" id="2_hit"]
+[ext_resource type="Resource" path="res://data/vfx/stage/shell_blast.tres" id="2_hit"]
 
 [resource]
 script = ExtResource("1_ev")
@@ -29,7 +29,7 @@ enemy_push = 160.0
 hero_push = 90.0
 hero_push_time = 0.22
 shake = 0.45
-strike_vfx = ExtResource("2_hit")
+blast = ExtResource("2_hit")
 ground_burst = 0.9
 warn_sfx = &"gugak_buk"
 strike_sfx = &"e_gun"

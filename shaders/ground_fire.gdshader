@@ -18,9 +18,9 @@ varying flat vec4 open;
 varying vec2 wp;
 
 const float TONGUE = 32.0;  // 불 혀 하나의 너비 (px)
-const float SOFT = 24.0;  // 이웃 칸과 섞는 너비의 절반 (px): 모서리가 이만큼 둥글어진다
-const float OUT = 8.0;  // 불난 자리가 맞는 칸을 넘는 끝 (px)
-const float BITE = 14.0;  // 맞는 칸 안으로 파이는 끝 (px)
+const float SOFT = 38.0;  // 이웃 칸과 섞는 너비의 절반 (px): 모서리가 이만큼 둥글어진다
+const float OUT = 24.0;  // 불난 자리가 맞는 칸을 넘는 끝 (px)
+const float BITE = 16.0;  // 맞는 칸 안으로 파이는 끝 (px)
 
 // 공용 잡음은 결이 잘다 (약 14px): 칸을 넘는 큰 무늬는 네 배로 펴서 읽는다.
 float big(vec2 p) {
@@ -80,20 +80,21 @@ vec4 ground() {
 	if (sum.r + has.x + has.y < 0.001) {
 		return vec4(0.0);
 	}
-	float rag = (big(wp * 0.0065) - 0.5) * 80.0 + (big(wp * 0.027 + 0.4) - 0.5) * 24.0 + (big(vec2(wp.x * 0.075, wp.y * 0.016)) - 0.5) * 11.0;  // 큰 굽이 + 잔 굽이 + 탄 풀 끝
+	float rag = (big(wp * 0.0052) - 0.5) * 130.0 + (big(wp * 0.017 + 0.4) - 0.5) * 46.0 + (big(vec2(wp.x * 0.075, wp.y * 0.016)) - 0.5) * 11.0;  // 큰 굽이 + 잔 굽이 + 탄 풀 끝
 	rag = rag > 0.0 ? OUT * tanh(rag / OUT) : BITE * tanh(rag / BITE);  // 두 끝 안으로 부드럽게 눌러 칸 줄에서 꺾이지 않게
 	float d = (sum.r - 0.5) * 2.0 * SOFT + rag;
 	d = own > 0.5 ? max(d, to_off - BITE) : min(d, OUT - to_on);
-	float hair = big(vec2(wp.x * 0.0035, wp.y * 0.03));  // 가로로 쓸린 붓 결
+	vec2 sw = wp + (vec2(big(wp * 0.004 + 0.1), big(wp * 0.004 + 0.6)) - 0.5) * 120.0;  // 결이 곧은 가로줄로 서지 않게 비틀어 읽는다 (33)
+	float hair = big(vec2(sw.x * 0.007 + sw.y * 0.004, sw.y * 0.020 - sw.x * 0.007));  // 비스듬히 휘는 붓 결
 	float bit = big(wp * 0.028 + 0.2);
 	vec4 o = vec4(0.0);
 	// 재: 붓 결만 남아 옅어진다
 	if (has.y > 0.001) {
 		float left = sum.b / has.y;
 		float thin = mix(0.72, 0.34, left);
-		float ad = (sum.r + has.y - 0.5) * 2.0 * SOFT + rag;
-		float strand = big(vec2(wp.x * 0.003 + wp.y * 0.001, wp.y * 0.034)) * 0.75 + big(wp * 0.04) * 0.25;
-		float a = smoothstep(thin, thin + 0.16, strand) * smoothstep(-2.0, 12.0, ad) * smoothstep(0.0, 0.35, left) * smoothstep(0.0, 0.4, has.y);
+		float ad = (sum.r + has.y - 0.5) * 2.0 * SOFT + rag * 0.8 - 8.0;  // 재에는 판정이 없다: 칸 안쪽에서 풀어진다
+		float strand = hair * 0.55 + big(wp * 0.011 + 0.3) * 0.25 + big(wp * 0.04) * 0.20;
+		float a = smoothstep(thin, thin + 0.16, strand) * smoothstep(-10.0, 30.0, ad) * smoothstep(0.0, 0.35, left) * smoothstep(0.0, 0.4, has.y);
 		o = over(o, mix(ink_col.rgb, ash_dark.rgb, 0.25 + 0.3 * strand), a * 0.55);
 	}
 	// 곧 붙을 칸: 풀이 짙게 그을리고 바깥 가장자리에 불씨가 띄엄띄엄
@@ -101,7 +102,7 @@ vec4 ground() {
 		float grow = smoothstep(0.0, 1.0, sum.g / has.x);
 		float cd = (sum.r + has.x - 0.5) * 2.0 * SOFT + rag * 1.2;
 		float near = smoothstep(0.0, 0.35, has.x);
-		float burnt = smoothstep(-2.0, 12.0, cd) * smoothstep(0.72 - 0.5 * grow, 0.92 - 0.5 * grow, hair * 0.7 + big(wp * 0.008) * 0.3 + 0.15) * near;
+		float burnt = smoothstep(-6.0, 30.0, cd - 8.0) * smoothstep(0.72 - 0.5 * grow, 0.92 - 0.5 * grow, hair * 0.7 + big(wp * 0.008) * 0.3 + 0.15) * near;
 		o = over(o, ink_col.rgb, burnt * 0.62);
 		float spark = smoothstep(0.66 - 0.14 * grow, 0.72 - 0.14 * grow, bit) * (1.0 - smoothstep(4.0, 12.0, abs(cd - 6.0))) * smoothstep(0.0, 0.2, grow) * near;
 		o = over(o, mix(body_col.rgb, core_col.rgb, (0.55 + 0.45 * sin(t * 8.0 + bit * 40.0)) * smoothstep(0.70 - 0.14 * grow, 0.80 - 0.14 * grow, bit)), spark);

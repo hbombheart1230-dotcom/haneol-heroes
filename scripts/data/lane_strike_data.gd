@@ -46,6 +46,8 @@ extends StageHazardData
 @export var sweep_speed: float = 700.0
 @export var sweep_time: float = 0.45
 @export var hit_spacing: float = 140.0
+## 줄을 따라 쏟아지는 물살의 색 (LaneCurrentFx, 33). 있으면 번쩍임·포구·조각·쓸기 대신 이것만.
+@export var current: FlowPaletteData
 
 
 func make() -> Node2D:

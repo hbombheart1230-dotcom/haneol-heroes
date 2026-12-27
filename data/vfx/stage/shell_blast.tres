@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PowderJarData" format=3]
+
+; 떨어지는 포탄·불화살의 작은 터짐 (33): 화약통 터짐을 작고 짧게 (번쩍임·불티 없이 불과 연기만 — 셋이 함께 떨어진다).
+[ext_resource type="Script" path="res://scripts/data/powder_jar_data.gd" id="1_j"]
+[ext_resource type="Resource" path="res://data/vfx/flow/soda_palette.tres" id="pal"]
+
+[resource]
+script = ExtResource("1_j")
+palette = ExtResource("pal")
+fire_life = 0.5
+fire_reach = 1.15
+smoke_life = 1.0
+smoke_thick = 0.6

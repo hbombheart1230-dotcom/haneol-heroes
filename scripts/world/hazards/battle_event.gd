@@ -166,7 +166,10 @@ func strike() -> void:
 	_linger = data.linger_time
 	_flash = data.flash_time
 	for s in spots:
-		Feedback.vfx_burst(data.strike_vfx, s, Vector2.UP, 1)
+		if data.blast:
+			StageBlastFx.play(data.blast, s, data.radius)
+		else:
+			Feedback.vfx_burst(data.strike_vfx, s, Vector2.UP, 1)
 		if data.line_bursts > 0 and data.shape == BattleEventData.Shape.LINE:
 			_line_bursts(s)
 		if data.ground_burst > 0.0 and data.shape == BattleEventData.Shape.CIRCLE:

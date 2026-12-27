@@ -190,7 +190,10 @@ func _blast(i: int) -> void:
 		after += 1 if plan.lit(k) else 0
 	chained += maxi(after - before, 0)
 	_after_light()
-	Feedback.vfx_burst(data.blast_vfx, c, Vector2.UP, 1, data.blast_radius)
+	if data.blast:
+		StageBlastFx.play(data.blast, c, data.blast_radius, data.staves)
+	else:
+		Feedback.vfx_burst(data.blast_vfx, c, Vector2.UP, 1, data.blast_radius)
 	if Feedback.instance:
 		Feedback.instance.play(SoundSlots.pick(SoundSlots.BLAST, data.blast_sfx), 0.03, data.blast_pitch)
 		Feedback.instance.add_trauma(data.shake, Vector2.UP)

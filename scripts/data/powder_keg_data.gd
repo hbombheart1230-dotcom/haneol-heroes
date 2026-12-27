@@ -30,6 +30,9 @@ extends StageHazardData
 @export var shake: float = 0.45
 @export var blast_vfx: SkillVfxData
 @export var smoke_vfx: SkillVfxData
+## 터지는 불·연기와 튀는 나뭇조각 (StageBlastFx, 33). 있으면 blast_vfx 대신.
+@export var blast: PowderJarData
+@export var staves: FlowBurstData
 @export var blast_sfx: StringName = &"e_gun"
 @export var blast_pitch: float = 0.6
 @export var fuse_sfx: StringName = &"mat_blunt"

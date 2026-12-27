@@ -103,6 +103,9 @@ func _strike_fx(r: Vector3) -> void:
 	_play(data.strike_layer_sfx, 1.0)
 	if Feedback.instance:
 		Feedback.instance.add_trauma(data.shake, Vector2.UP)
+	if data.current:
+		LaneCurrentFx.play(self, data.current, r, data.half_width)
+		return
 	Feedback.vfx_burst(data.muzzle_vfx, a, Vector2.RIGHT, 1)
 	Feedback.vfx_burst(data.muzzle_vfx, b, Vector2.LEFT, 1)
 	_sweep(r)
@@ -139,7 +142,7 @@ func _draw() -> void:
 		var fill := Color(st.fill_color(), st.ink_alpha.y) if st.look != TelegraphStyleData.NOW else Color(c, (data.fill_alpha.y + 0.1) * wm)
 		InkPaint.brush_fill(self, Rect2(rect.position, Vector2(half, rect.size.y)), fill, row + 3.0)
 		InkPaint.brush_fill(self, Rect2(Vector2(rect.end.x - half, rect.position.y), Vector2(half, rect.size.y)), fill, row + 5.0)
-	if _flash > 0.0:
+	if _flash > 0.0 and data.current == null:
 		var k := _flash / maxf(data.flash_time, 0.001)
 		InkPaint.brush_fill(self, rect.grow_individual(12, 8 - hw * (1.0 - k), 12, 8 - hw * (1.0 - k)), Color(data.flash_color, data.flash_color.a * k), row + 7.0)  # 번쩍: 붓 획 판
 
