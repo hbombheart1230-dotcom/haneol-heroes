@@ -218,7 +218,7 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, k: int, n: int, gap:
 			var m := YiCrescentFx.hits_at(self, dist, n, total)
 			if m <= 0 or dist > YiCrescentFx.row_reach(self, cut_times(n, total)[k], n, total):
 				continue
-			share = maxi(roundi(dmg * float(n - 1) / float(m)), 1)  # 덜 맞는 먼 적은 한 번을 더 세게 (총 피해는 전과 같게)
+			share = maxi(roundi(dmg * pow(float(n - 1) / float(m), look.crescent.far_pow)), 1)  # 덜 맞는 먼 적은 한 번을 더 세게 (총 피해는 전과 같게)
 		_hold(en, k, gap, n)
 		if ctx.hit(en, _vs(en, share), k == 0, HitReaction.Power.LIGHT):  # 잔 칼은 가벼운 반응 (넘어짐·먼지 없이 묶인 채 다다닥)
 			BladeStormFx.tick(ctx, en, k, hits)
