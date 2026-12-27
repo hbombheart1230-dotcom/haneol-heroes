@@ -406,7 +406,7 @@ script = ExtResource("3_mod")
 target = &"tap"
 property = &"finish_ratio"
 op = 0
-value = 0.1
+value = 0.62
 
 [sub_resource type="Resource" id="Mod_sign_storm_c0"]
 script = ExtResource("3_mod")
@@ -434,7 +434,7 @@ script = ExtResource("3_mod")
 target = &"tap"
 property = &"shatter_boss_k"
 op = 1
-value = 0.45
+value = 0.32
 
 [sub_resource type="Resource" id="Up_sign_storm"]
 script = ExtResource("2_up")
