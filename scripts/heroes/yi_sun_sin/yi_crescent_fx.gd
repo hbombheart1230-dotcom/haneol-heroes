@@ -9,7 +9,7 @@ static var _fit: Dictionary = {}
 ## 잔 칼 k번째 (hit_in초 뒤 판정, gap = 다음 칼까지 초). 반환: 그 획의 자리 (시험).
 static func cut(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vector2, k: int, hit_in: float, gap: float, side := false, n := 0, last_in := 0.0) -> Array:
 	var l := s.look.crescent
-	if n > 2 and not side and not s.is_line():
+	if n > 2 and not side:  # 12-28: 긴 칼바람(is_line)도 같은 줄 쌓기 (폭만 좁은 부채대로)
 		if k == 0:
 			_rows_draw(ctx, s, l, center, dir, n, last_in)  # 가로 줄은 칼 번호가 아니라 정한 박자로 (총 시간의 몫)
 		return []
@@ -27,12 +27,12 @@ static func _rows_draw(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData,
 	var r := rows(s, n)
 	for j in r:
 		var p := _row(s, l, center, dir, j, r)
-		var t := row_time(l, j, r, total)
-		var keep := row_time(l, j + l.keep_rows, r, total) - t if j + l.keep_rows < r else total - t + l.stack_hold + j * l.stack_step  # 또렷한 줄은 마지막 셋까지, 그 앞은 0.2초 안에 걷힘
+		var t := row_time(l, j, r, total, s)
+		var keep := row_time(l, j + l.keep_rows, r, total, s) - t if j + l.keep_rows < r else total - t + l.stack_hold + j * l.stack_step  # 또렷한 줄은 마지막 셋까지, 그 앞은 0.2초 안에 걷힘
 		var cd := held(l.cut, keep, l.stack_dry if j + l.keep_rows >= r else l.fold_s).duplicate() as BladeCutData
 		cd.bristle += 0.18 * (j % 3)  # 줄마다 붓결을 조금 달리 (같은 그림이 되풀이돼 보이지 않게)
 		cd.bristle_n *= 1.0 - 0.07 * (j % 2)
-		var step := total * (l.row_t.y - l.row_t.x) / maxf(r - 1, 1)
+		var step := total * (l.line_t.y - l.line_t.x) / maxf(r, 1) if s.is_line() else total * (l.row_t.y - l.row_t.x) / maxf(r - 1, 1)
 		_at(ctx, l.cut.draw, t, func(parent: Node, age: float) -> void:
 			var node := BladeCutFx.play(parent, cd, p[0], p[1], p[2], p[3])
 			_aged(node, age)
@@ -54,7 +54,7 @@ static func _rows_draw(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData,
 ## 줄이 다 놓인 뒤 막타까지: 순신이 칼을 휘두를 때마다 보이는 세 줄 가운데 하나를 같은 자리에서 다시 긋는다 (왼→오, 오→왼 번갈아, 새 그림 없이, 12-28 메인).
 static func _redraw_between(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, center: Vector2, dir: Vector2, n: int, total: float, r: int) -> void:
 	var ct := s.cut_times(n, total)
-	var done := row_time(l, r - 1, r, total) + 0.02
+	var done := row_time(l, r - 1, r, total, s) + 0.02
 	var shown := 0
 	for k in range(1, n - 1):
 		if ct[k] <= done:
@@ -87,8 +87,18 @@ static func lift_then_drop(node: Node2D, l: YiCrescentData, behind := false) -> 
 			node.z_as_relative = rel and not behind)
 
 
-static func row_time(l: YiCrescentData, j: int, r: int, total: float) -> float:
+static func row_time(l: YiCrescentData, j: int, r: int, total: float, s: BladeStormSkill = null) -> float:
+	if s != null and s.is_line():  # 긴 칼바람: 치는 시간 전체를 묶음 수로 똑같이 나눠 한 줄씩 (12-28 메인, 어느 0.1초에도 물결 하나)
+		var w := wave_of(s, j, r)
+		var waves := 2 if r < 8 else 3
+		var wi := mini(j * waves / maxi(r, 1), waves - 1)
+		return total * lerpf(l.line_t.x, l.line_t.y, (float(wi) + float(w.x) / maxf(w.y, 1)) / waves)
 	return total * lerpf(l.row_t.x, l.row_t.y, float(j) / maxf(r - 1, 1))
+
+
+## 첫 줄 거리: 긴 칼바람(줄 모드)만 영웅 가까이서 시작.
+static func near_of(s: BladeStormSkill, l: YiCrescentData) -> float:
+	return l.line_near if s != null and s.is_line() else l.row_near
 
 
 ## 획의 자리 (순수): [긋기 시작, 끝, 휜 폭 px, 불룩한 쪽]. 칼 번호의 수열로 엇갈린다.
@@ -127,20 +137,35 @@ static func rows(s: BladeStormSkill, n: int) -> int:
 
 ## 줄 j의 영웅으로부터 거리 (px).
 static func row_dist(s: BladeStormSkill, l: YiCrescentData, j: int, r: int) -> float:
-	return lerpf(l.row_near, s.radius * l.row_far_k, float(j) / maxf(r - 1, 1))
+	var w := wave_of(s, j, r)  # 긴 칼바람: 줄 묶음이 앞으로 다 나가면 다시 영웅 앞에서 (12-28 메인), 완성은 한 묶음
+	return lerpf(near_of(s, l), s.radius * l.row_far_k, float(w.x) / maxf(w.y - 1, 1))
+
+
+## 줄 j가 몇째 묶음에서 몇째인가 [묶음 안 번호, 그 묶음 줄 수]. 완성은 한 묶음, 긴 칼바람(줄 모드)은 줄 8 미만 둘·그 이상 셋 (벤 수·총 피해는 그대로, 나눠 그리기만).
+static func wave_of(s: BladeStormSkill, j: int, r: int) -> Vector2i:
+	var waves := 1
+	if s.is_line():
+		waves = 2 if r < 8 else 3
+	var w := mini(j * waves / maxi(r, 1), waves - 1)
+	var first := int(ceil(float(w * r) / waves))
+	var nxt := int(ceil(float((w + 1) * r) / waves)) if w < waves - 1 else r
+	return Vector2i(j - first, maxi(nxt - first, 1))
 
 
 ## 시각 t의 잔 칼 판정이 닿는 거리: 그 시각까지 그어진 가장 먼 줄까지 (쌓인 데 전부). 첫 줄 전엔 첫 줄까지.
 static func row_reach(s: BladeStormSkill, t: float, n: int, total: float) -> float:
-	if s.look == null or s.look.crescent == null or n < 3 or s.is_line():
+	if s.look == null or s.look.crescent == null or n < 3:
 		return INF
 	var l := s.look.crescent
 	var r := rows(s, n)
-	var best := 0
+	var last := 0
 	for j in r:
-		if row_time(l, j, r, total) <= t + 0.001:
-			best = j
-	return row_dist(s, l, best, r) + l.row_margin
+		if row_time(l, j, r, total, s) <= t + 0.001:
+			last = j
+	var far := 0.0  # 아직 보이는 줄(마지막 keep_rows+1개) 가운데 가장 먼 줄까지 (묶음이 다시 시작해도 앞 묶음 줄이 보이는 동안은 닿는다)
+	for j in range(maxi(last - l.keep_rows, 0), last + 1):
+		far = maxf(far, row_dist(s, l, j, r))
+	return far + l.row_margin
 
 
 ## 거리 d의 적이 잔 칼 n-1번 중 몇 번 맞나 (그려진 줄이 닿는 동안).
@@ -164,7 +189,12 @@ static func _row(s: BladeStormSkill, l: YiCrescentData, center: Vector2, dir: Ve
 	var tilt := deg_to_rad(l.row_tilt) * (1.0 if j % 2 == 0 else -1.0) * lerpf(0.8, 1.0, _seq(j, 0.618034))  # 자로 댄 동심원이 되지 않게
 	a = mid + (a - mid).rotated(tilt) + shift
 	b = mid + (b - mid).rotated(tilt) + shift
-	var bend := s.radius * l.row_size[mini(j * 5 / maxi(r, 1), 4)] * l.row_wave_k * GrowthStep.k(l.thick_by_stage, s.vfx_level)
+	if s.is_line() and a.distance_to(b) < l.line_min_w:  # 12-28: 가까운 줄은 폭 line_min_w (그림과 판정이 같이 넓어진다, 먼 쪽은 그대로)
+		var m2 := (a + b) * 0.5
+		var half_v := (b - a).normalized() * l.line_min_w * 0.5 if a != b else dir.orthogonal() * l.line_min_w * 0.5
+		a = m2 - half_v
+		b = m2 + half_v
+	var bend := s.radius * l.row_size[mini(j * 5 / maxi(r, 1), 4)] * l.row_wave_k * GrowthStep.k(l.thick_by_stage, s.vfx_level) * (l.line_bend_k if s.is_line() else 1.0)  # 긴 칼바람: 줄이 좁은 만큼 띠를 두껍게 (흰 마루 px가 완성의 줄만큼 남도록, 12-28)
 	if j % 2 == 1:
 		return [b, a, bend, dir]
 	return [a, b, bend, dir]
@@ -178,7 +208,7 @@ static func touches_rows(s: BladeStormSkill, center: Vector2, dir: Vector2, n: i
 	var r := rows(s, n)
 	var last := -1
 	for j in r:
-		if row_time(l, j, r, total) <= t + 0.001:
+		if row_time(l, j, r, total, s) <= t + 0.001:
 			last = j
 	if last < 0:
 		return false
