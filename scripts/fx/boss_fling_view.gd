@@ -92,7 +92,6 @@ func _burst() -> void:
 	_aim = e.attack.aim_dir
 	e.set_meta(BODY, EnemyAttack.now_sec())
 	_puff(1.35)
-	WaveFront.burst(UnderBody.of(e), look.splash, e.global_position, _aim, e.attack.data.radius)
 	var fb := Feedback.instance
 	if fb:
 		fb.play(&"gugak_buk", 0.0, 0.62)

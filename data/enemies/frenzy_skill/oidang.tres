@@ -7,7 +7,6 @@
 [ext_resource type="Script" path="res://scripts/data/boss_debuff_data.gd" id="3_debuff"]
 [ext_resource type="Resource" path="res://data/vfx/flow/oidang_palette.tres" id="moss"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/oidang_land_mud.tres" id="land_mud"]
-[ext_resource type="Resource" path="res://data/vfx/enemy/oidang_splash.tres" id="splash"]
 
 [sub_resource type="Resource" id="Leap"]
 script = ExtResource("2_atk")
@@ -37,7 +36,6 @@ seconds = PackedFloat32Array(0.65, 0.75, 0.8)
 fling_px = PackedFloat32Array(420, 560, 640)
 hell_follow = SubResource("Leap")
 break_reel = 0.8
-splash = ExtResource("splash")
 word = "날아갈 때 내달아라!"
 word_px = 72
 word_y = 0.74
