@@ -68,7 +68,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _land() -> void:
-	var near := StrongestFoe.fair(BeatHits.alive(ctx.enemies_in_radius(aim, star.radius)), center)  # 판 가운데에서 340 안, 화면 안만 맞고 밀린다
+	var near := StrongestFoe.within(BeatHits.alive(ctx.enemies_in_radius(aim, star.radius)), center)  # 판 가운데에서 340 안만 맞고 밀린다
 	if is_instance_valid(foe) and foe in near:
 		foe.health.damaged.connect(_reel, CONNECT_ONE_SHOT)
 	for en in near:

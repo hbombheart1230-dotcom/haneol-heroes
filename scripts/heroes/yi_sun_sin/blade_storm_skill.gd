@@ -127,7 +127,7 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	if BigMomentData.get_default().flag(&"kalbaram_release"):
 		ChargeRelease.play(ctx, self, c, center, dir)  # 큰 순간 시험판: 다른 충전 기술처럼 놓는 순간 (예전엔 안 불림)
 	if fx_beats:  # 짜인 연출: 칼끝 길 (영웅 → 부채 끝), 부채 안 적은 첫 칼에 몸 위 호 (마지막 큰 칼은 끝 해일 혼자 — Codex 12-15)
-		var cone := StrongestFoe.in_sight(ctx.enemies_in_radius(center, radius)).filter(func(en: Node2D) -> bool: return in_cone(center, dir, en.global_position) and not (look != null and look.crescent != null and not is_line() and en.global_position.distance_to(center) > look.crescent.row_near))  # 줄 쌓기판: 줄이 닿기 전 먼 적 위에 호를 먼저 띄우지 않는다 (12-28)
+		var cone := ctx.enemies_in_radius(center, radius).filter(func(en: Node2D) -> bool: return in_cone(center, dir, en.global_position) and not (look != null and look.crescent != null and not is_line() and en.global_position.distance_to(center) > look.crescent.row_near))  # 줄 쌓기판: 줄이 닿기 전 먼 적 위에 호를 먼저 띄우지 않는다 (12-28)
 		play_beats(center, dir, radius, func(p: float) -> Vector2: return center + dir * lerpf(30.0, radius, p),
 			FxBeatPlay.hits_of(cone, 0.0))
 	var pre := {}  # 완성: 먼저 스치는 획에 맞은 적 → 그때 준 피해 (막타에서 뺀다)
@@ -213,8 +213,6 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, k: int, n: int, gap:
 	var total := gap * (n - 1)
 	var t_now := cut_times(n, total)[k] if rows_mode else 0.0
 	for en in ctx.enemies_in_radius(center, radius):
-		if ctx.out_of_sight(en):
-			continue  # 맞지 못하는 화면 밖 적을 묶거나 밀지 않는다 (맞는 규칙은 ctx.hit)
 		var ep := en.global_position
 		if rows_mode:  # 12-28: 맞는 자리 = 보이는 줄들이 덮은 띠 + 몸 앞 row_near (칼마다)
 			var near := in_cone(center, dir, ep) and ep.distance_to(center) <= look.crescent.row_near
@@ -265,7 +263,7 @@ func _final(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, c: float
 		SkillMultiHit.finale(ctx)
 		return
 	for en in ctx.enemies_in_radius(center, radius):  # 막타도 그려진 끝(radius)까지 (그림이 닿으면 화면 밖이라도, 12-28)
-		if not in_cone(center, dir, en.global_position) or ctx.out_of_sight(en):
+		if not in_cone(center, dir, en.global_position):
 			continue
 		ComboSteps.push_out(en, center, final_launch, final_knockback)
 		ctx.hit(en, _vs(en, maxi(dmg - int(pre.get(en.get_instance_id(), 0)), 1)), true)
