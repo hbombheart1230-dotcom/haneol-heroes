@@ -117,12 +117,12 @@ void fragment() {
 	float light = dot(b.rgb, vec3(0.333));
 	if (hairs > 0.5 && kind == 1) {  // 붓 그림은 배가 불러 짧은 획에서 잎으로 보인다
 		float back = (1.0 - (1.0 - clamp(age / fly, 0.0, 1.0)) * (1.0 - clamp(age / fly, 0.0, 1.0)) - t) / tail;
-		float lane = min((u * 0.5 + 0.5) * hairs, hairs - 0.001);
+		float lane = clamp((u * 0.5 + 0.5) * hairs, 0.0, hairs - 0.001);
 		float who = floor(lane) + n * 5.0;
 		float mid = abs((floor(lane) + 0.5) / hairs * 2.0 - 1.0);
 		float thin = back / ((1.0 - 0.85 * mid) * (0.74 + 0.26 * hash(vec2(who, floor(seed)))));
 		float off = abs(fract(lane) - 0.5);
-		float wide = 0.5 * (1.0 - 0.75 * pow(min(thin, 1.0), 1.5));
+		float wide = 0.5 * (1.0 - 0.75 * pow(clamp(thin, 0.0, 1.0), 1.5));
 		b.a = 1.0;
 		ends = (1.0 - smoothstep(0.9, 1.0, thin)) * (1.0 - smoothstep(wide - 0.06, wide + 0.08, off) * smoothstep(0.0, 0.25, thin));
 		light = 0.3 + 0.22 * hash(vec2(who, floor(seed) + 3.0));  // 해시계의 짙은 금

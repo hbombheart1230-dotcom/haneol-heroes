@@ -2,7 +2,7 @@ extends GdUnitTestSuite
 ## 대장 기술 여러 장 효과 (12-17 와키 칼바람 쓸기): EnemyFxSet.flip_swap · 흐름 섞기(방법 3).
 
 const WAKI_FX := "res://data/vfx/enemy/waki_fx.tres"
-const GALE := "res://data/vfx/flipbook/waki_gale.tres"
+const GALE := "res://data/vfx/flipbook/waki_gale_dry.tres"
 
 
 func _gale_ring(fx: EnemyFxSet) -> SkillVfxData:
@@ -76,7 +76,7 @@ func test_no_flow_keeps_plain_path() -> void:
 
 
 func test_gale_cue_adds_hit_edge_rim() -> void:
-	var c := load("res://data/vfx/flipbook/waki_gale_cue.tres") as FlipbookCue
+	var c := load("res://data/vfx/flipbook/waki_gale_dry_cue.tres") as FlipbookCue
 	assert_int(c.also.size()).is_equal(1)  # 판정 끝 먹 테 (Codex·Gemini 12-18)
 	var rim := c.also[0]
 	assert_float(rim.delay).is_greater(0.0)  # 소용돌이 정점 칸에 맞춰 조금 뒤

@@ -96,5 +96,5 @@ func _draw_cut(k: float) -> void:
 	var tan := (head - _stroke.point(0.98)).normalized()
 	var s := Vector2(_cut_size.x * lerpf(0.85, 1.2, sqrt(k)), _cut_size.y)
 	draw_set_transform(head, tan.angle(), Vector2.ONE)
-	var c := Color(1, 1, 1, 1.0 - smoothstep(0.6, 1.0, k))
+	var c := Color(data.cut_tint, 1.0 - smoothstep(0.6, 1.0, k))
 	draw_texture_rect(data.cut_tex, Rect2(Vector2(-s.x * 0.12, -s.y * 0.5), s), false, c)

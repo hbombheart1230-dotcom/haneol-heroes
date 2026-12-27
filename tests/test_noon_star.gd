@@ -224,6 +224,11 @@ func test_the_light_hands_over_to_the_star() -> void:
 	var age: float = (fx._brush.material as ShaderMaterial).get_shader_parameter("age")
 	assert_float(run.eff.sky.y * (1.0 - age * (2.0 - age))).is_equal_approx(fx.fall(0, fx._t).y - fx.aim.y, 0.5)  # 획의 머리 = 떨어지는 별
 	assert_int(fx.z_index).is_less(Enemy.ai_data().telegraph_rim_z - 1)
+	_spin(run, fx.land_at() + 0.05 - fx._t)
+	assert_bool(fx.landed and fx._brush.visible).is_true()
+	assert_float((fx._brush.material as ShaderMaterial).get_shader_parameter("hairs")).is_greater(1.0)  # 붓 그림이 아니라 털 (잎으로 보였다)
+	_spin(run, fx.land_at() + run.eff.lead_time + 0.03 - fx._t)
+	assert_bool(fx._brush.visible).is_false()  # 빛살은 곧 걷힌다
 	run.cancel()
 
 

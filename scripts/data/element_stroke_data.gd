@@ -39,6 +39,8 @@ extends Resource
 @export var body_color: Color = Color(0, 0, 0, 0)
 @export var rim_color: Color = Color(0.07, 0.08, 0.1, 1)
 @export var light_color: Color = Color(1, 1, 1, 1)
+## 있으면 그림 밝기로 이 띠에서 색을 찾아 다시 칠한다 (왼쪽 = 어두운 곳). 결·모양은 그대로.
+@export var tone: GradientTexture1D
 @export_group("시간")
 ## 그어짐 (사임당 draw_on 0.24).
 @export var draw_on: float = 0.24
@@ -135,6 +137,8 @@ extends Resource
 @export var cut_size := Vector2(300, 120)
 @export var cut_at: float = 0.033
 @export var cut_life: float = 0.1
+## 붓털에 곱하는 색 (흰색 = 그대로).
+@export var cut_tint: Color = Color.WHITE
 
 
 func strokes(tier: int) -> int:

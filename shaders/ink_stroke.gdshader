@@ -37,6 +37,9 @@ uniform float dissolve = 0.0;
 uniform vec4 body_col : source_color = vec4(0.0);
 uniform vec4 rim_col : source_color = vec4(0.07, 0.08, 0.1, 1.0);
 uniform vec4 light_col : source_color = vec4(1.0);
+// 그림 결은 그대로, 색만 밝기로 띠에서 찾는다 (ElementStrokeData.tone, 12-28).
+uniform bool use_tone = false;
+uniform sampler2D tone_tex : source_color, repeat_disable, filter_linear;
 // 테 두께 (그림 px), 밝은 결 문턱 (낮을수록 많다).
 uniform float rim_px = 9.0;
 uniform float light_cut = 0.62;
@@ -104,6 +107,9 @@ void fragment() {
 		float foam = e * smoothstep(crest_break - 0.06, crest_break + 0.06, fn);
 		c.rgb = mix(c.rgb, crest_color.rgb, foam * crest_color.a);
 		c.a = max(c.a, foam * vcol.a);
+	}
+	if (use_tone) {
+		c.rgb = texture(tone_tex, vec2(dot(c.rgb, vec3(0.299, 0.587, 0.114)), 0.5)).rgb;
 	}
 	if (body_col.a > 0.0) {  // 그림은 꼴·농담만 빌리고 색은 셋으로 다시 칠한다
 		float lum = clamp(dot(c.rgb, vec3(0.333)) * 2.0, 0.0, 1.0);
