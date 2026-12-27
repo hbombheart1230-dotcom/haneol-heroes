@@ -317,7 +317,7 @@ func test_the_called_squads_place_is_kept() -> void:
 			assert_float(float(drum.get_meta(BeatBuff.CALL_FROM))).is_greater_equal(now)
 		else:
 			_beat(0.05)
-			_beat(d.call_time)
+			_beat(d.call_time - 0.64)  # 부르기 시작한 뒤 call_time + 0.01
 			assert_bool(_of(called).inside).is_true()
 			assert_int(GruntTurns.coming(now)).is_equal(0)
 		for e in front + called + other:
