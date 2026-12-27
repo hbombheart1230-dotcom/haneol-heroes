@@ -124,8 +124,6 @@ static func ring(parent: Node, d: ElementStrokeData, origin: Vector2, aim: Vecto
 		fx.width = d.width_at(tier) * size_k * (1.0 if i == 0 else d.echo_width_k) * (1.0 + VfxRng.range_f(-0.3, 0.3) * d.vary)
 		if d.ring_fit:
 			fx.width /= maxf(size_k, 0.01)
-			fx.spiral_out = minf(fx.spiral_out, (r_out - fx.width * maxf(d.grow, 1.0) * 0.5) / r)
-			fx.spiral_in = minf(fx.spiral_in, fx.spiral_out)
 		fx.delay = d.echo_delay * i
 		fx._t = d.start_age()
 		fx.z_index = 5
@@ -137,6 +135,9 @@ static func ring(parent: Node, d: ElementStrokeData, origin: Vector2, aim: Vecto
 		fx._attach()
 		if heavy:  # 예고 기운(gather)은 그대로
 			fx.weigh(tier, fx.radius * fx.spiral_out, r_out, i == n - 1)
+		if d.ring_fit:  # 바깥 = 판정 끝: 등급으로 굵어진 뒤의 폭만큼 안쪽으로
+			fx.spiral_out = minf(fx.spiral_out, (r_out - fx.width * maxf(d.grow, 1.0) * 0.5) / r)
+			fx.spiral_in = minf(fx.spiral_in, fx.spiral_out)
 		out.append(fx)
 		ElementDustFx.along(parent, d, fx, tier, size_k)
 	return out
