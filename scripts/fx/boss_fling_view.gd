@@ -5,6 +5,7 @@ extends Node2D
 ## 눌릴 때마다 발밑 이끼 먼지. 고리도 발밑 흰 줄기도 없다 (29: 가시로 읽혔다). 먼지는 셰이더 하나, 김·바람 줄은 있는 그림 (그리기 둘).
 
 const THRUST := 0.07  ## 들이받기에 걸리는 초 (예고의 맨 끝)
+const BURST := 0.3  ## 바깥으로 터지는 획이 사는 초
 const GUT := 42.0  ## 배 가운데에서 살가죽까지 (px)
 const BODY := &"boss_fling_body"  # 우두머리 meta: 친 때 (-1 = 눌리는 중)
 const DUST := preload("res://shaders/press_dust.gdshader")
@@ -159,6 +160,26 @@ func _toward(e: Enemy, a: EnemyAttack) -> Vector2:
 
 func _draw() -> void:
 	_wind.draw(self, Color(look.palette.hot, 0.85), global_position)
+	_draw_burst()
+
+
+## 닿은 곳에서 바깥으로 터지는 굵은 붓 획 (33: 처음 보는 눈이 "끌려가 붙었다"로 거꾸로 읽었다). 첫 칸부터 반은 나가 있고 붓끝이 바깥.
+func _draw_burst() -> void:
+	var u := (_t - _hit) / BURST if _hit >= 0.0 and _hero and look.burst_strokes > 0 else 1.0
+	if u >= 1.0:
+		return
+	var out := lerpf(0.5, 1.0, ease(u, 0.3))
+	var n := look.burst_strokes
+	for pass_i in 2:  # 짙은 테 → 이끼 몸
+		var col := look.palette.ink if pass_i == 0 else look.palette.body
+		for i in n:
+			var s := (i / maxf(n - 1.0, 1.0)) * 2.0 - 1.0
+			var ang := _aim.angle() + s * 1.15
+			var long := lerpf(190.0, 120.0, absf(s)) * (1.0 + 0.16 * sin(i * 2.9)) * out
+			var from := lerpf(18.0, 70.0, ease(u, 0.5))
+			var wide := lerpf(44.0, 28.0, absf(s)) * (1.0 - 0.6 * u)
+			var at := _met - global_position + Vector2.from_angle(ang) * (from + long * 0.5)
+			InkPaint.stamp(self, InkPaint.STROKE, at, ang, Vector2(long, wide) + (Vector2(10, 9) if pass_i == 0 else Vector2.ZERO), Color(col, 1.0 - u * u))
 
 
 ## 닿은 곳의 김: 날아가는 쪽에 가로로 눌려 퍼졌다 옅어진다.
@@ -191,7 +212,7 @@ func _exit_tree() -> void:
 	if e and (MetaRef.live(e, BossDebuff.VIEW) == self or MetaRef.live(e, BossDebuff.VIEW) == null):  # 새 예고가 이미 제 그림을 걸었으면 그대로
 		e.remove_meta(BODY)
 		if e.health.is_dead() and e.sprite and _hit >= 0.0:  # 쓰러지면 그림 자리를 더는 안 고치니 들이받은 만큼 되돌린다
-			e.sprite.position -= _lunge * back(_t - _hit)
+			e.sprite.position -= _lunge * back(_t - _hit, look.recoil)
 		_let_go(e)
 
 
@@ -252,8 +273,8 @@ static func thrust(left_s: float) -> float:
 
 
 ## 순수: 친 뒤 t초에 아직 앞으로 나가 있는 몫 1~0.
-static func back(t: float) -> float:
-	return 1.0 - smoothstep(0.05, 0.5, t)
+static func back(t: float, span: Vector2 = Vector2(0.05, 0.5)) -> float:
+	return 1.0 - smoothstep(span.x, span.y, t)
 
 
 ## 몸 그림: [눌림 배율, 그림 옮김] — BossMotion.pose와 같은 자리에 들어간다.
@@ -268,7 +289,7 @@ static func body(e: Enemy) -> Array:
 		var f := thrust(a.windup_left()) if a and a.state == EnemyAttack.State.WINDUP else 0.0
 		return [shape(-s if f <= 0.0 else spring(f * 0.08, v.look), v.look), v._lunge * f]
 	var t := maxf(EnemyAttack.now_sec() - at, 0.0)
-	return [shape(spring(t + 0.08, v.look), v.look), v._lunge * back(t)]
+	return [shape(spring(t + 0.08, v.look), v.look), v._lunge * back(t, v.look.recoil)]
 
 
 ## 순수: v -1(다 눌림) ~ 1(다 늘어남)의 가로·세로 배율.

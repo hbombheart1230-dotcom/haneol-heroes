@@ -75,6 +75,8 @@ func _physics_process(delta: float) -> void:
 	if not _told and _t > data.rise_time and is_instance_valid(boss):
 		_told = true
 		BossDebuff.say(boss, data, 1.2)
+		if data.dash_clear_px > 0.0 and is_instance_valid(player):
+			DashCue.attach(boss, player, self)
 
 
 ## 지금 떠 있는 예고 자리들 [자리.x, 자리.y, 반지름]: 영웅에게 가까운 것부터 셋.

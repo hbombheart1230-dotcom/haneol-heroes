@@ -29,7 +29,7 @@ var _gone := -1.0
 
 
 ## 걸린 순간 (BossDebuff.land). 화살촉이 없는 디버프거나 이 난이도엔 안 나오면 null.
-static func attach(e: Enemy, p: Player, r: RefCounted) -> DashCue:
+static func attach(e: Enemy, p: Player, r: Object) -> DashCue:
 	var rule := BossDebuff.hint(e)
 	if GameTime.clock.is_valid() or e.get_parent() == null or count(r) <= 0 or rule.arrow(INF) <= 0.0:
 		return null
@@ -40,18 +40,25 @@ static func attach(e: Enemy, p: Player, r: RefCounted) -> DashCue:
 	c.hero = weakref(p)
 	c.legs = LassoLegs.new(e)
 	c.z_as_relative = false
-	c.z_index = 8  # 대장 몸·사슬 위, 맞음 섬광(20) 아래
+	c.z_index = (r as Node2D).z_index + 1 if r is PowderSmoke else 8  # 대장 몸·사슬·연기 위, 예고·맞음 섬광(20) 아래
 	c._n = count(r)
-	c._way = way(e.global_position, p.global_position, Vector2.ZERO)
+	c._way = c._want(e, p, r)
 	e.get_parent().add_child(c)
 	return c
 
 
 ## 순수: 지금 보일 화살촉 수.
-static func count(r: RefCounted) -> int:
+static func count(r: Object) -> int:
+	if r is PowderSmoke:  # 연기 (시마즈 33): 내달아 헤친 동안에는 거둔다
+		return 1 if (r as PowderSmoke).shut() else 0
 	if r is BossFuse:
 		return (r as BossFuse).left_loops()
 	return 1 if r is BossTether or r is BossFling else 0  # BossGrab은 BossFling
+
+
+## 지금 가리킬 쪽: 붙잡아 던지기는 던질 쪽 하나로 고정 (칸마다 바뀌면 못 믿는다, 12-27), 나머지는 way.
+func _want(e: Enemy, p: Player, r: Object) -> Vector2:
+	return (r as BossGrab).aim if r is BossGrab else way(e.global_position, p.global_position, p.move_input)
 
 
 ## 순수: 가리킬 쪽. push = 손가락이 미는 쪽.
@@ -69,13 +76,13 @@ static func shot(k: float) -> float:
 
 func _process(delta: float) -> void:
 	_t += delta
-	var r := run.get_ref() as RefCounted
+	var r := run.get_ref() as Object
 	var e := boss.get_ref() as Enemy
 	var p := hero.get_ref() as Player
 	if p == null:
 		queue_free()
 		return
-	if _gone < 0.0 and (r == null or e == null or BossDebuff.of(e) != r):
+	if _gone < 0.0 and (r == null or e == null or (not r is SlipField and BossDebuff.of(e) != r)):
 		_gone = _t
 	if _gone >= 0.0 and _t - _gone > FADE:
 		queue_free()
@@ -83,7 +90,7 @@ func _process(delta: float) -> void:
 	if _gone < 0.0:
 		_held += delta  # 풀린 뒤엔 멈춤: 사라지는 사이에 새로 뜨지 않게
 		_n = count(r)
-		var want := way(e.global_position, p.global_position, p.move_input)
+		var want := _want(e, p, r)
 		if _way.dot(want) < 0.3:  # 크게 바뀌면 (던져지는 순간) 휘돌며 엉뚱한 쪽을 가리키지 않게 바로
 			_way = want
 			_t = 0.0

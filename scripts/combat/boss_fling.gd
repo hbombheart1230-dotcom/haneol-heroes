@@ -36,9 +36,9 @@ func start(e: Enemy, data: BossDebuffData, p: Player, time: float) -> void:
 		v.strike(p, way, px)
 
 
-## 지금 빠르기 (px/초): 처음 두 배, 끝에 0 → 다 더하면 px.
+## 지금 빠르기 (px/초): 처음 (꺾임+1)배, 끝에 0 → 다 더하면 px.
 func speed() -> float:
-	return px / secs * 2.0 * maxf(1.0 - gone / secs, 0.0)
+	return px / secs * (d.fling_snap + 1.0) * pow(maxf(1.0 - gone / secs, 0.0), d.fling_snap)
 
 
 func _push(p: Player) -> void:

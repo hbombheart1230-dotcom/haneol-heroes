@@ -119,6 +119,11 @@ enum Kind { TETHER, SWALLOW, WET, BLIND, GRASS, FLING, DRAG, CAGE, FUSE, GRAB, S
 ## 날아가는 거리 (px, seconds초 동안) · 몸 기울기(도)와 뜨는 높이(px, 그림만).
 @export var fling_px: PackedFloat32Array = PackedFloat32Array([420.0, 560.0, 640.0])
 @export var fling_tilt: float = 34.0
+## 날아가는 빠르기의 꺾임: 1 = 고르게 느려짐. 클수록 맞는 첫 칸에 멀리 떨어지고 끝이 길다. 거리·시간은 그대로.
+@export var fling_snap: float = 1.0
+## 배가 들이받은 자리에서 몸이 물러나는 초 (처음, 끝) · 닿은 곳에서 바깥으로 터지는 붓 획 수 (0 = 없음).
+@export var recoil: Vector2 = Vector2(0.05, 0.5)
+@export var burst_strokes: int = 0
 @export var fling_lift: float = 84.0
 ## 예고의 몸 (BossFlingView, 그림만): 누름마다 (걸리는 몫, 깊이 0~1) · 누름 사이에 되오르는 몫 · 치기 직전 꽉 눌린 채 멈추는 시간(초).
 @export var press: PackedVector2Array = PackedVector2Array([Vector2(0.44, 0.55), Vector2(0.33, 0.78), Vector2(0.23, 1.0)])

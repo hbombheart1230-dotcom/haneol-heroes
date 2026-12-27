@@ -7,6 +7,7 @@ const PULL_IN := 0.12  ## 손으로 끌려 들어가는 시간
 
 var throw_at := 0.0
 var thrown := false
+var aim := Vector2.LEFT  # 던질 쪽: 잡는 순간 정해 화살촉이 풀릴 때까지 한쪽만 가리킨다 (33)
 
 
 func start(e: Enemy, data: BossDebuffData, p: Player, time: float) -> void:
@@ -17,6 +18,10 @@ func start(e: Enemy, data: BossDebuffData, p: Player, time: float) -> void:
 	PlayerDash.cut(p)
 	if p.dash.charges < 1:
 		p.dash.charges = 1
+	var s := PilsalPushPlan.space_of(e, p)
+	s.boss_r = 0.0
+	s.boss = Vector2.INF
+	aim = PilsalPushPlan.best_dir(hand(e), Vector2(signf(d.grab_hand.x), 0.35).normalized(), BossDebuffData.at(d.fling_px, e.difficulty_mode) * p.cc_taken_scale(), s)["dir"]
 	_hold(e, p)
 	var v := MetaRef.live(e, BossDebuff.VIEW) as BossGrabView
 	if v:
@@ -48,10 +53,7 @@ func tick(e: Enemy, p: Player) -> bool:
 		return false
 	thrown = true
 	super.start(e, d, p, secs)
-	var s := PilsalPushPlan.space_of(e, p)
-	s.boss_r = 0.0
-	s.boss = Vector2.INF
-	way = PilsalPushPlan.best_dir(p.global_position, Vector2(signf(d.grab_hand.x), 0.35).normalized(), px, s)["dir"]
+	way = aim
 	_push(p)
 	var v := MetaRef.live(e, BossDebuff.VIEW) as BossGrabView
 	if v:

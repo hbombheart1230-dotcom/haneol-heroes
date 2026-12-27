@@ -15,6 +15,7 @@ const SWING := 0.26
 
 var hero: WeakRef
 var _wind := FlingWind.new()
+var _hush := HeroArtHush.new()
 var _strand := RopeStrand.new()
 var _dust: Node2D
 var _ground: Node2D
@@ -97,6 +98,7 @@ func _rise() -> void:
 
 
 func _exit_tree() -> void:
+	_hush.clear()
 	_rise()
 
 
@@ -135,6 +137,7 @@ func land(broken: bool) -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
+	_hush.tick(hero != null and _landed < 0.0, delta)
 	var p := hero.get_ref() as Player if hero else null
 	var e := _boss.get_ref() as Enemy
 	if p == null:

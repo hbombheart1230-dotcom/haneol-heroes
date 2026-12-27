@@ -123,3 +123,57 @@ func test_a_locked_chain_is_left_alone() -> void:
 	BossDebuff.defers(b)
 	assert_object(b.attack.data).is_same(chain)
 	b.attack.remove_meta(BossBigBeat.LOCK)
+
+
+## 붙잡아 던지기: 잡는 순간 정한 쪽 하나만 가리키고, 정말 그쪽으로 던진다. 손가락을 돌려도 안 바뀐다 (33).
+func test_grab_arrow_stays_on_the_throw_side() -> void:
+	var b := _open(load(GAL), false, false)
+	var d := _chain(b)
+	if d == null:
+		var s := b.data.boss_feel.frenzy_skill
+		d = BossDebuff.fit_chain(s.trade_in if s.trade_in else s.attack, 0)
+	player.cc_guard = CcGuard.new()
+	player.global_position = b.global_position + Vector2(0, 200)
+	b.attack.data = d
+	b.attack.state = EnemyAttack.State.RECOVER
+	assert_bool(BossDebuff.land(b, d, player)).is_true()
+	var run := BossDebuff.of(b) as BossGrab
+	var cue := DashCue.new()
+	var first := cue._want(b, player, run)
+	player.move_input = -first
+	assert_vector(cue._want(b, player, run)).is_equal(first)
+	for i in 60:
+		now += DT
+		BossDebuff.tick(b)
+		if run.thrown:
+			break
+	assert_bool(run.thrown).is_true()
+	assert_vector(run.way).is_equal(first)
+	cue.free()
+	player.move_input = Vector2.ZERO
+	_drop()
+
+
+## 붙잡힌 동안 옅어진 영웅 그림은 풀리면 제 값으로, 스스로 투명도를 움직이는 그림은 그대로.
+func test_hero_art_hush_gives_back() -> void:
+	var fb: Feedback = auto_free(Feedback.new())
+	fb.fx = auto_free(FxLayer.new())
+	var mine: Node2D = auto_free(Node2D.new())
+	var own: Node2D = auto_free(Node2D.new())
+	own.modulate.a = 0.5
+	fb.fx.add_child(mine)
+	fb.fx.add_child(own)
+	var kept := Feedback.instance
+	Feedback.instance = fb
+	var h := HeroArtHush.new()
+	h.tick(true, 0.05)
+	assert_float(mine.modulate.a).is_between(HeroArtHush.LOW + 0.1, 0.9)  # 갑자기 끄지 않는다
+	h.tick(true, 0.06)
+	assert_float(mine.modulate.a).is_equal_approx(HeroArtHush.LOW, 0.01)
+	assert_float(own.modulate.a).is_equal_approx(0.5, 0.01)
+	assert_bool(h.tick(false, 0.2)).is_true()
+	assert_float(mine.modulate.a).is_equal(1.0)
+	h.tick(true, 0.2)
+	h.clear()
+	assert_float(mine.modulate.a).is_equal(1.0)
+	Feedback.instance = kept
