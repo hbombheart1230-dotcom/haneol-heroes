@@ -28,6 +28,9 @@ var _left: float = 0.0
 ## {tip: Vector2, base: Vector2, t: float}
 var _pts: Array[Dictionary] = []
 var _clock: float = 0.0
+## 바로 앞 틀의 칼끝·시각 (속도를 재는 자리). 칼끝을 안 적는 동안은 비운다.
+var _prev_tip := Vector2.INF
+var _prev_clock: float = 0.0
 ## 띠 색 (영웅마다 heroes[id].color, 없으면 data.color).
 var color := Color.WHITE
 ## 띠 가장자리 먹 색 (heroes[id].edge, 없으면 셰이더 기본 먹): 순신은 파도 색띠의 짙은 쪽.
@@ -180,6 +183,8 @@ func _process(delta: float) -> void:
 	if _left > 0.0:
 		_left -= delta
 		_sample()
+	else:
+		_prev_tip = Vector2.INF
 	VfxDecals.redraw_if(self, _pts.size() >= 2)  # 띠가 없으면 다시 그리지 않는다 (끊김 12-18)
 
 
@@ -210,16 +215,19 @@ func _sample() -> void:
 	var hand := _skel.global_transform * _skel.get_bone_global_pose(_bone)
 	var tip := _to_world(hand * _tip)
 	var base := _to_world(hand * (_tip * (1.0 - (parry_share if _parry else share))))
-	if not _pts.is_empty() and (_pts[-1]["tip"] as Vector2).distance_to(tip) < data.min_step:
+	var cut := _prev_tip != Vector2.INF and jumped(_prev_tip, tip, _clock - _prev_clock, data.max_speed)
+	_prev_tip = tip
+	_prev_clock = _clock
+	if cut:
+		_pts.clear()  # 타 사이에 칼끝이 튄 자리까지 띠를 잇지 않는다 (옛 띠는 지운다)
+	elif not _pts.is_empty() and (_pts[-1]["tip"] as Vector2).distance_to(tip) < data.min_step:
 		return
-	if not _pts.is_empty() and jumped(_pts[-1]["tip"], tip, data.max_jump):
-		_pts.clear()  # 타 사이에 칼끝이 튄 자리까지 띠를 잇지 않는다
 	_pts.append({"tip": tip, "base": base, "t": _clock, "parry": _parry})
 
 
-## 칼끝이 한 틀에 max_px 넘게 튀었는가 (0 이하 = 끊지 않음).
-static func jumped(from: Vector2, to: Vector2, max_px: float) -> bool:
-	return max_px > 0.0 and from.distance_to(to) > max_px
+## 칼끝이 dt초 사이 초당 max_speed(px/s) 넘게 튀었는가 (0 이하 = 끊지 않음). 속도라 틀 수와 상관없다.
+static func jumped(from: Vector2, to: Vector2, dt: float, max_speed: float) -> bool:
+	return max_speed > 0.0 and dt > 0.0 and from.distance_to(to) / dt > max_speed
 
 
 ## 3D 세계 → 3D 화면 픽셀 → 몸 그림 안 자리 → 2D 세계.
