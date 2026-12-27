@@ -270,13 +270,16 @@ func test_the_mesh_builds() -> void:
 func test_two_small_rocks_follow_around_the_big_one() -> void:
 	for side: float in [1.0, -1.0]:
 		for run in 40:
-			var got := RisingRockMesh.around(210.0, 90.0, side, run)
+			var got := RisingRockMesh.around(210.0, 90.0 / RisingRockFx.BIG, side, run)
 			var starts := {}
 			var tall := {}
 			for s in got:
 				starts[s.start] = true
 				tall[s.start] = maxf(tall.get(s.start, 0.0), s.high)
 				assert_float(s.high).is_less_equal(BrokenGroundFx.TOP)  # 그물의 높이 칸
+				for i in s.pts.size():  # 곁의 바위도 밑동은 맞는 자리 안
+					if s.start > 0.0 and RisingRockMesh.SHAPE[i].y <= 0.0:
+						assert_float(s.pts[i].length()).is_less_equal(90.0 / RisingRockFx.BIG + 0.1)
 				for f in RisingRockMesh.FACES.size():
 					var face := RisingRockMesh.face(s, f)
 					assert_int(Geometry2D.triangulate_polygon(face).size()).is_equal((face.size() - 2) * 3)
