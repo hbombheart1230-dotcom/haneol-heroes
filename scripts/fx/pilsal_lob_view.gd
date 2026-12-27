@@ -69,6 +69,16 @@ func back(p_to: Vector2, p_secs: float) -> void:
 	_go(Mode.BACK, p_secs)
 
 
+## 옆바람이 떠밀었다: 침 뒤로 마른 붓 바람결 셋 + 소리.
+func gust(way: Vector2) -> void:
+	var at := arc(from, to, data.lob_height, clampf(_t / maxf(secs, 0.01), 0.0, 1.0))
+	for i in 3:
+		var a := at - way * (150.0 - 25.0 * i) + way.orthogonal() * (i - 1) * 42.0
+		Feedback.vfx_stroke(a, a + way * (190.0 + 30.0 * (i % 2)), 13.0 - 3.0 * i, 0.45, Color(0.93, 0.94, 0.88, 0.85))
+	if Feedback.instance:
+		Feedback.instance.play(&"e_swing", 0.0, 0.6)
+
+
 func splat() -> void:
 	_go(Mode.SPLAT, 0.55)
 

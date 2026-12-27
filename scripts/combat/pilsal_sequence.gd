@@ -53,8 +53,11 @@ static func tick(e: Enemy) -> void:
 			PilsalPayoff.crack(from, w.global_position, d.payoff_color)
 		var next: Array[Enemy] = [w]
 		e.set_meta(BossPilsalAnswer.TARGETS, next)
+		if d.fake_seal:
+			PilsalFakeSeal.beside(e, w, p, d)
 
 
 static func clear(e: Enemy) -> void:
 	e.remove_meta(MORE)
 	e.remove_meta(LAST)
+	PilsalFakeSeal.clear(e)

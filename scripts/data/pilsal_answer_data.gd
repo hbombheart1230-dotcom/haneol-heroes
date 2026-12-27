@@ -133,6 +133,24 @@ func time_for(level: int, nth: int = 1) -> float:
 	return minf(time_again, t) if nth > 1 and time_again > 0.0 else t
 
 
+var _modes := {}
+
+
+## 이 난이도(0 보통·1 어려움·2 지옥)의 답: hard_set·hell_set을 입힌 사본 (한 번 만들어 둔다). 바꿀 것이 없으면 자신.
+func at_mode(mode: int) -> PilsalAnswerData:
+	var over := hell_set if mode >= 2 else (hard_set if mode == 1 else {})
+	if over.is_empty():
+		return self
+	if not _modes.has(mode):
+		var o := duplicate() as PilsalAnswerData
+		o.hard_set = {}
+		o.hell_set = {}
+		for k: StringName in over:
+			o.set(k, over[k])
+		_modes[mode] = o
+	return _modes[mode]
+
+
 func wrap_deg_at(mode: int) -> float:
 	return wrap_deg_by_mode[clampi(mode, 0, wrap_deg_by_mode.size() - 1)] if wrap_deg_by_mode.size() > 0 else wrap_deg
 
@@ -335,6 +353,23 @@ func reflect_need(level: int) -> int:
 @export var lure_stand_art: Texture2D
 @export var lure_snag: Texture2D
 @export var lure_art_px: float = 165.0
+@export_group("어려움·지옥에서 달라지는 것 (33, 메인 12-28)")
+## 그 난이도에서만 바꿔 읽는 칸 {칸 이름: 값} (at_mode). 비면 보통과 같다. 보통은 바꾸는 칸이 없다.
+@export var hard_set: Dictionary = {}
+@export var hell_set: Dictionary = {}
+## STILL: 창이 열리고 gaze_at초에 헤매던 눈길이 gaze_time초에 걸쳐 영웅을 한 번 스쳐 지나간다 (0 = 없음). 그림과 소리만 — 셈은 그대로.
+@export var gaze_at: float = 0.35
+@export var gaze_time: float = 0.0
+## LOB: 이 차례(0부터)의 침이 날아오다 slip_px만큼 옆으로 밀린다 (-1 = 없음). 떨어지기 slip_stop초 전에 멈춘다.
+@export var slip_nth: int = -1
+@export var slip_px: float = 150.0
+@export var slip_time: float = 0.7
+@export var slip_stop: float = 1.2
+## SEALS 하나씩: 둘째부터 금 가고 빛 죽은 가짜가 함께 솟는다 (PilsalFakeSeal). 영웅에게서 진짜보다 이만큼(px) 더 먼 데만.
+@export var fake_seal: bool = false
+@export var fake_farther: float = 60.0
+## REFLECT: 이 차례들(0부터) 가운데 하나는 불이 꺼져 온다 — 되받아도 안 세고 맞아도 안 다친다.
+@export var dud_shots: PackedInt32Array = PackedInt32Array()
 @export_group("")
 ## 푸는 법 한마디 (언제 뜨는지는 HintRule).
 @export var hint: String = ""

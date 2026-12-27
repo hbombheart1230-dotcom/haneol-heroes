@@ -88,6 +88,7 @@ func tick() -> void:
 		if g["done"]:
 			continue
 		var left := float(g["land"]) - now
+		_slide(g, left)
 		if not p.is_dashing():  # 떨어질 자리에 먼저 가 있던 시간
 			g["near"] = float(g["near"]) + now - last if p.global_position.distance_to(g["spot"]) <= data.lob_radius * LIT else 0.0
 		if _view(g):
@@ -104,6 +105,37 @@ func tick() -> void:
 			if p.global_position.distance_to(g["spot"]) <= data.lob_radius:
 				p.apply_hit(data.lob_damage, &"pilsal_lob")
 	last = now
+
+
+## 순수: 떨어지기 left초 전의 자리 — slip_stop초 전에 다 밀려 멈춘다.
+static func drift(a: Vector2, b: Vector2, left: float, d: PilsalAnswerData) -> Vector2:
+	return a.lerp(b, smoothstep(0.0, 1.0, (d.slip_stop + d.slip_time - left) / maxf(d.slip_time, 0.01)))
+
+
+## 옆으로 밀려 갈 자리: 대장과의 거리는 그대로 둔 채 옆으로, 화면 안에서 더 넉넉한 쪽. 자리가 없으면 안 밀린다.
+func _slip_to(a: Vector2) -> Vector2:
+	var side := boss.global_position.direction_to(a).orthogonal() * data.slip_px
+	var r := PilsalAnswerSpots.view_rect()
+	var b := PilsalAnswerSpots.clamp_into(a + side, r)
+	var c := PilsalAnswerSpots.clamp_into(a - side, r)
+	var best := b if a.distance_to(b) >= a.distance_to(c) else c
+	var sp := boss.get_parent() as EnemySpawner
+	best = sp.safe_point(best, best, 40.0, 160.0) if sp else best
+	return best if a.distance_to(best) >= data.slip_px * 0.6 else a
+
+
+## 지옥: 바람에 밀리는 침. 바닥 고리·붓 길·그림이 모두 같은 자리를 본다.
+func _slide(g: Dictionary, left: float) -> void:
+	if g["from"] == g["to"]:
+		return
+	g["spot"] = drift(g["from"], g["to"], left, data)
+	var v := _view(g)
+	if v:
+		v.to = g["spot"]
+	if not g["slid"] and left <= data.slip_stop + data.slip_time:
+		g["slid"] = true
+		if v:
+			v.gust(((g["to"] as Vector2) - (g["from"] as Vector2)).normalized())
 
 
 ## 너무 일찍 내달아 자리를 벗어났다: 그 자리에서 바로 까닭을 말해 준다 (침 하나에 한 번). 아직 안 떨어졌으니 돌아오면 다시 받을 수 있다.
@@ -124,7 +156,8 @@ func _fire(p: Player, now: float) -> void:
 	at = sp.safe_point(at, at, 40.0, 160.0) if sp else at
 	fired += 1
 	next_at = now + data.shot_every
-	globs.append({"spot": at, "land": now + data.lob_flight, "done": false, "near": 0.0, "soon": false, "told": false, "view": PilsalLobView.make(boss, mouth(boss), at, data)})
+	var slip := fired - 1 == data.slip_nth
+	globs.append({"from": at, "to": _slip_to(at) if slip else at, "slid": not slip, "spot": at, "land": now + data.lob_flight, "done": false, "near": 0.0, "soon": false, "told": false, "view": PilsalLobView.make(boss, mouth(boss), at, data)})
 	EnemySprite.show_pose(boss, &"attack", 0.7)
 	if Feedback.instance:
 		Feedback.instance.play(&"mat_water", 0.0, 0.7)
