@@ -193,6 +193,9 @@ func _attach() -> void:
 	material = m
 	if data and data.body_color.a > 0.0:
 		colour(data.body_color, data.rim_color, data.light_color)
+	if data and data.tone:
+		m.set_shader_parameter("use_tone", true)
+		m.set_shader_parameter("tone_tex", data.tone)
 
 
 ## 세 색으로 칠한다: 몸(원소색)·테(가는 먹)·밝은 결. 자료의 body_color와 같은 일 — 그림마다 색이 다른 곳(띠)이 직접 부른다.

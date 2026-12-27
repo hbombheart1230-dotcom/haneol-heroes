@@ -43,6 +43,10 @@ extends Resource
 @export var slam_art: SkillVfxData
 ## 대장 공격 뒤 바닥 자국 그림 (12-20 사용자: 와키 판 불씨 자국 → 회청빛 바람 먼지). null = 벌의 mark_art 그대로.
 @export var mark_art: Texture2D
+## 바닥 자국 그림에 곱하는 색 (12-28 한산). 흰색 = 그림 색 그대로.
+@export var mark_tint: Color = Color.WHITE
+## 켜면 이 무대의 중장·정예 베기는 무기 자국(매끈한 초승달) 대신 원소 획으로 (12-28 한산: 순신 칼과 닮아서).
+@export var own_cone: bool = false
 ## 끄면 부채꼴 공격 뒤엔 예고 자리 자국을 안 깐다 (와키 부채 칼바람 12-22: 바람 한 획만, 다음 예고 위에 소용돌이가 남지 않게).
 @export var mark_cone: bool = true
 ## 예고 기운 (12-20, 모든 기술의 예고 시작): 몸으로 모여드는 바람 줄 (ElementStrokeFx.ring, ring_span 밖 → 안). null = 벌의 예고 그림.
@@ -85,6 +89,8 @@ extends Resource
 @export var art_swap: Dictionary = {}
 ## 갈아 끼운 새 그림은 제 색 그대로 (12-21 적장 새 그림: 원소 색을 그림에 그려 넣음) — 원래 그림의 띠(ramp)와 벌 틀 띠(frame_ramp)로 다시 칠하지 않는다.
 @export var art_own_colour := false
+## 갈아 끼운 새 그림을 이 띠로 다시 칠한다 (12-28 한산: 휜 바람 그림은 그대로, 색만 마른 모래). 비면 예전 그대로.
+@export var art_ramp: VfxRamp
 ## 갈아 끼운 새 그림은 본의 겹 수·먹 그림자·조각 수(decal_layers·ink_shadow·ink_shadow_size·piece_count)로 (12-21 오이당 착지: 원래 decal_layers 0이라
 ## 새 그림이 먹 그림자로만 그려져 검게 보임). false = 원래 그림 값 그대로 (기존 세트 영향 없음).
 @export var art_layers := false
@@ -215,6 +221,8 @@ func swap_art(v: SkillVfxData) -> SkillVfxData:
 			out.strip_time *= l
 		if keep:
 			out.set_meta(KEEP_SIZE, true)  # 크기도 원래대로 (붓 커지기 안 씀)
+		elif art_ramp:
+			out.ramp = art_ramp
 		elif art_own_colour:
 			out.ramp = null
 			out.set_meta(OWN_COLOUR, true)  # 틀 띠도 안 씀 (BossFxFrame.staged)
