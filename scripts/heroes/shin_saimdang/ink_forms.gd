@@ -92,8 +92,12 @@ static func _gather(s: InkBleedSkill, ctx: SkillContext, a: Vector2, b: Vector2,
 			return
 		var f := ref.get_ref() as Enemy
 		for en in StrongestFoe.within(ctx.enemies_in_radius(spot[0], body + 30.0), home):
-			if en.health.is_alive():
-				ctx.hit(en, dmg if en == f and StrongestFoe.might(en) > 0 else maxi(roundi(dmg * BESIDE), 1), en == f))
+			if not en.health.is_alive():
+				continue
+			if en == f and StrongestFoe.might(en) > 0:
+				ctx.unfilled().hit(en, dmg)  # 졸병 채움은 떼의 몫: 중장병에게 가는 큰 한 방에는 안 붙는다
+			else:
+				ctx.hit(en, maxi(roundi(dmg * BESIDE), 1), en == f))
 
 
 ## 먹이 따라가는 끝: 기술을 낸 자리에서 SEEK 안.

@@ -1,6 +1,6 @@
 extends CardsV4Rig
 ## 다 채우고 변형을 고르기 전 (32, 사용자 12-27): 마지막 장이 넓게일 때 졸병 떼에 실제로 준 피해가 앞 장보다 줄지 않는다. 표 줄 [six-dealt].
-## 한 방 몫이 넓게 장에서 내려가거나(낙뢰·발묵의 졸병 채움) 부채가 좁아지는(칼바람) 셋만 친다. 나머지는 값이 안 줄어 test_form_wait_power로 넉넉하다.
+## 한 방 몫이 넓게 장마다 다르거나(낙뢰·발묵의 졸병 채움) 부채가 좁아지는(칼바람) 셋만 친다. 나머지는 값이 안 줄어 test_form_wait_power로 넉넉하다.
 
 const ROWS := [["yi_sun_sin", &"charge"], ["gwanggaeto", &"charge"], ["shin_saimdang", &"dash"]]
 
@@ -70,3 +70,21 @@ func test_the_waiting_fill_ends_with_the_choice() -> void:
 		rb.apply(FormSides.cards(rb.hero, &"charge")[k])
 		assert_int(grown.scaled_def(rb.hero.kit.charge).filled(1000, en)).is_equal(1070)
 		player.free()
+
+
+## 발묵의 졸병 채움: 넓게 4장에서 졸병만 더 맞고 정예·대장은 그대로. 터지는 먹의 큰 한 방은 중장병에게도 채우지 않는다.
+func test_the_ink_fill_is_for_the_crowd_only() -> void:
+	SkillGrowthData.mode = 1
+	var rb := _build(SA, {&"ink_dmg": 4, &"ink_long": 4, &"major_cloud": 1})
+	var ink := SkillGrowthData.get_default().scaled_def(rb.hero.kit.dash) as InkBleedSkill
+	assert_int(ink.wide_cards()).is_equal(4)
+	assert_int(ink.filled(100, _foe(Vector2(900, 0), SOLDIER))).is_equal(roundi(100 * ink.soldier_fill[4]))
+	assert_int(ink.filled(100, _foe(Vector2(900, 0), preload("res://data/enemies/elite_warrior_captain.tres")))).is_equal(100)
+	enemies.clear()
+	var heavy := _foe(Vector2(90, 0), HEAVY)
+	assert_int(StrongestFoe.might(heavy)).is_equal(1)
+	ctx.skill = ink
+	InkForms.cast(ink, ctx, Vector2(-100, 0), Vector2(100, 0))
+	for i in 60:
+		await get_tree().physics_frame
+	assert_int(int(heavy.get_meta(&"raw"))).is_equal(roundi(ink.damage * ink.burst_ratio))
