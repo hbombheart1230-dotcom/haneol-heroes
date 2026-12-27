@@ -138,7 +138,7 @@ func _process(delta: float) -> void:
 ## i째 머리가 지금 적 위에 있는가 (무는 순간 앞뒤만).
 func over(i: int, t: float) -> bool:
 	if not line.is_empty():
-		return t >= hit_at - braid.over_before and t < hit_at + braid.over_after
+		return t >= hit_at - braid.bite_over.x and t < hit_at + braid.bite_over.y
 	return t >= show_at(i) - braid.over_before and t < show_at(i) + braid.over_after
 
 
