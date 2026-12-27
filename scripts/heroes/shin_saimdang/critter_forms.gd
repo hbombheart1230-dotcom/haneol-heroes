@@ -9,7 +9,7 @@ extends RefCounted
 
 const THREADS := 3       ## 번지는 나비의 수와, 하나가 꿰는 적의 수
 const LINKS := 5
-const REACH := 340.0     ## 영웅에게서, 그리고 떠난 적에게서 이 안의 적만. 고를 때도 물 때도 화면 안의 적만 (StrongestFoe.fair)
+const REACH := 340.0     ## 영웅에게서, 그리고 떠난 적에게서 이 안의 적만. 고를 때는 화면 안의 적만 (StrongestFoe.fair), 문 뒤에는 화면 밖이라도 (within)
 const SHAKE := 0.25      ## 대장급은 물결이 닿고 이 초 뒤 떨쳐 낸다 (BossBreakData.shake_delay)
 const TO_ELITE := 0.5    ## 정예에게는 이 몫만
 const SIZE := 150.0
@@ -208,10 +208,10 @@ static func _dmg(s: CritterSkill, ratio: float) -> int:
 	return maxi(roundi(s.damage * s.bite_scale * ratio), 1)
 
 
-## 나비 한 입: 졸병만 움찔 (중장병·정예 이상은 벌레의 사이 입처럼 피해만). 영웅이 쓰러지면 남은 입은 없다. home = 기술을 낸 자리: 그새 범위나 화면을 벗어난 적은 안 문다.
+## 나비 한 입: 졸병만 움찔 (중장병·정예 이상은 벌레의 사이 입처럼 피해만). 영웅이 쓰러지면 남은 입은 없다. home = 기술을 낸 자리: 그새 범위(REACH)를 벗어난 적은 안 문다. 화면 밖은 문다.
 static func _bite(ctx: SkillContext, ref: WeakRef, dmg: int, home: Vector2) -> bool:
 	var t := ref.get_ref() as Enemy
-	if t == null or not is_instance_valid(ctx.player) or ctx.player.is_dead() or not t.health.is_alive() or not _fair(t, home):
+	if t == null or not is_instance_valid(ctx.player) or ctx.player.is_dead() or not t.health.is_alive() or t.global_position.distance_to(home) > REACH:
 		return false
 	t.soft_hit = CritterPile.rank(t) > 0
 	var ok := ctx.tick_hit(t, dmg, false)
