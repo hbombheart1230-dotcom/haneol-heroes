@@ -8,6 +8,11 @@ Set-Location $Proj
 $env:GRADLE_OPTS = "-Dorg.gradle.daemon=false"  # 데몬이 출력 파이프를 잡아 Godot 내보내기가 안 끝나던 것 (18.3)
 if (-not $env:JAVA_HOME) { $env:JAVA_HOME = Join-Path $env:LOCALAPPDATA "Programs\Temurin\jdk-17.0.21+9" }
 & $godot --headless --path . --import 2>&1 | Select-Object -Last 3
+# 판 번호를 굽을 때마다 새로 (메인 12-28: 글 목록 저장의 열쇠 — 같으면 업데이트한 폰이 옛 목록을 쓴다). 끝나면 되돌린다.
+. (Join-Path $Proj "tools/build/stamp_version.ps1")
+$sha = (git rev-parse --short HEAD)
+$stamp = Set-BuildVersion -Proj $Proj -Tag ".test-$sha"
+try {
 & (Join-Path $Proj "tools/build/export_gate.ps1") -Proj $Proj -Godot $godot   # 실패면 throw → 여기서 멈춘다
 Set-Location $Proj
 Remove-Item -Recurse -Force .godot/exported -ErrorAction SilentlyContinue
@@ -31,4 +36,5 @@ try {
 } finally { Remove-Item Env:HH_KS_PASS -ErrorAction SilentlyContinue }
 Remove-Item -Force $raw -ErrorAction SilentlyContinue   # 서명 전 -debug.apk는 남기지 않음 (디스크, 메인 12-15). 오래된 APK는 릴리스 올린 뒤 최근 두 판만 남김
 Remove-Item -Recurse -Force .godot/exported -ErrorAction SilentlyContinue
+} finally { Restore-BuildVersion -Proj $Proj -Text $stamp }
 # AAB: 시험판은 굽지 않음 (사용자 12-07, 계정 풀린 뒤 한 번만)
