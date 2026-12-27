@@ -22,7 +22,6 @@
 [ext_resource type="Resource" path="res://data/intro/story_yi_sun_sin.tres" id="story"]
 [ext_resource type="Resource" path="res://data/vfx/yi_sun_sin_cast.tres" id="vfx_cast"]
 [ext_resource type="Resource" path="res://data/vfx/yi_sun_sin_hit_blade.tres" id="vfx_hit"]
-[ext_resource type="Resource" path="res://data/vfx/yi_sun_sin_hit_plain.tres" id="vfx_hit_plain"]
 [ext_resource type="Resource" path="res://data/vfx/yi_sun_sin_impact.tres" id="vfx_impact"]
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_sun_sin_haeryong.tres" id="vs_haeryong"]
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_sun_sin_pado.tres" id="vs_pado"]
@@ -292,8 +291,8 @@ impact_ahead = 0.62
 impact_fit = 0.4
 vfx_ahead = 0.68
 vfx_fit = 0.36
-vfx_hit = ExtResource("vfx_hit_plain")
-hit_style = 6
+vfx_cast = ExtResource("vfx_cast")
+vfx_hit = ExtResource("vfx_hit")
 hit_vfx_once = true
 vfx_impact = ExtResource("vs_counter")
 impact_art = false
