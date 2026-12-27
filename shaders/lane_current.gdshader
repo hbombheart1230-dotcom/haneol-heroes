@@ -6,6 +6,7 @@ shader_type canvas_item;
 uniform vec2 half_px = vec2(800.0, 70.0);
 uniform float run = 0.0;
 uniform float gone = 0.0;
+uniform float head = 99999.0;  // 앞머리 물마루의 자리 (px)
 
 void fragment() {
 	vec2 p = UV;
@@ -18,9 +19,17 @@ void fragment() {
 	float fine = n(u * vec2(2.7, 2.3) + 0.4);
 	float arm = cos(4.2 * y + x * 0.011 + (rough - 0.5) * 7.0);          // 굵은 가닥
 	float arm2 = cos(9.0 * y - x * 0.017 + (fine - 0.5) * 6.0);          // 거슬러 꼬이는 잔 가닥
-	float wave = n(vec2(x * 0.0021, 0.13 + step(0.0, v) * 0.5 + seed)) - 0.5;
-	float lim = clamp(half_px.y + 26.0 * wave + 6.0 * arm, half_px.y - 14.0, half_px.y + 10.0);
+	float up = step(0.0, v) * 0.5;
+	float roll = n(vec2(x * 0.0019, 0.13 + up + seed)) - 0.5;      // 큰 물굽이
+	float tip = n(vec2(x * 0.0065 - abs(p.y) * 0.004, 0.37 + up + seed));  // 뒤로 눕는 물결 끝
+	float lim = half_px.y - 7.0 + 58.0 * roll + 30.0 * (tip - 0.5) + 6.0 * arm;
+	lim = clamp(lim, half_px.y - 26.0, half_px.y + 12.0);
+	float back = head - p.x - 46.0 * (n(vec2(p.y * 0.006, run * 0.0006 + seed)) - 0.5) - 26.0 * v * v;  // 앞머리에서 뒤로 px
+	float crest = smoothstep(-6.0, 10.0, back) * (1.0 - smoothstep(40.0, 190.0, back));
+	lim += crest * (10.0 + 44.0 * max(n(vec2(x * 0.012, 0.6 + up)) - 0.42, 0.0) * 2.0);  // 물마루는 띠 밖으로 튄다
+	lim = min(lim, half_px.y + 44.0);
 	float cover = 1.0 - smoothstep(lim - 5.0, lim, abs(p.y));
+	cover *= smoothstep(-4.0, 6.0, back);
 	float along = p.x / half_px.x * 0.5 + 0.5;
 	float tail = mix(-0.30, 1.30, gone) + (rough - 0.5) * 0.5 + 0.06 * arm;  // 뒤(왼쪽)부터 빠진다
 	cover *= smoothstep(tail - 0.10, tail + 0.10, along);
@@ -34,5 +43,7 @@ void fragment() {
 	c = mix(c, hot_col.rgb, foam * smoothstep(0.50, 0.66, fine));
 	float lip = smoothstep(lim - 17.0, lim - 6.0, abs(p.y)) * smoothstep(0.30, 0.55, fine);  // 물살 끝의 거품
 	c = mix(c, hot_col.rgb, lip * 0.85);
+	float spray = crest * smoothstep(0.36, 0.60, fine * 0.55 + n(p * 0.011 + seed) * 0.45 + 0.22 * (1.0 - smoothstep(0.0, 70.0, back)));
+	c = mix(c, hot_col.rgb, spray);
 	COLOR = vec4(c, cover * 0.90);
 }

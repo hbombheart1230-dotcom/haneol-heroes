@@ -17,7 +17,6 @@ hero_damage = 9
 period_mult_by_level = PackedFloat32Array(1, 1, 0.75)
 min_rest = 1.0
 side = 2
-red = 1
 hits = 2
 shape = 1
 aim = 1

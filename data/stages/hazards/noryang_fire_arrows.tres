@@ -3,7 +3,7 @@
 ; 노량 적 불화살 비 (전장 사건 12-08, 적 쪽 위협): 영웅 둘레에 불화살 셋 — 빨강, 맞는 자리 적도.
 ; 수치는 첫 값 — 36씨앗 켬·끔 짝 측정으로 다듬는다. 지옥에서만 박자 0.75배 (예고 길이·피해 그대로).
 [ext_resource type="Script" path="res://scripts/data/battle_event_data.gd" id="1_ev"]
-[ext_resource type="Resource" path="res://data/vfx/stage/shell_blast.tres" id="2_hit"]
+[ext_resource type="Resource" path="res://data/vfx/stage/arrow_flare.tres" id="2_hit"]
 
 [resource]
 script = ExtResource("1_ev")
@@ -28,7 +28,7 @@ radius = 80.0
 lead_time = 0.4
 enemy_push = 0.0
 shake = 0.25
-blast = ExtResource("2_hit")
+flare = ExtResource("2_hit")
 warn_sfx = &"e_windup"
 strike_sfx = &"mat_fire"
 strike_pitch = 0.8

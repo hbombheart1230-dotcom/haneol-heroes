@@ -16,7 +16,7 @@ extends StageHazardData
 @export var body_radius: float = 38.0
 
 @export_group("터짐")
-## 맞고 터지기까지 심지(초): 이 동안 폭발 둘레가 먹 고리로 보인다 (양날 = 먹색, 빨강 아님).
+## 맞고 터지기까지 심지(초): 이 동안 폭발 둘레가 보인다 (양날 = 먹 속에 붉은 테, 33).
 @export var fuse_time: float = 0.45
 ## 이어 터질 때 심지(초, 연쇄가 차례로 번지게).
 @export var chain_fuse: float = 0.14

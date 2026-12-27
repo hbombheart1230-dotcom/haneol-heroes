@@ -188,11 +188,10 @@ func test_the_ink_pool_shows_only_after_it_lands() -> void:
 	assert_float(d.linger_time).is_greater(0.0)
 	assert_object(d.strike_vfx).is_null()  # 사임당의 보라 먹꽃을 빌리지 않는다
 	var red := TelegraphStyleData.default().seal_dull
-	for id: String in ["mukpodo_ink_pool", "yodong_rockfall"]:
-		assert_that(_data(id).tell_color()).is_equal(red)
-	var bamboo := _data("bamboo_fall")
-	assert_that(bamboo.rim_color()).is_equal(red)
-	assert_that(bamboo.tell_color()).is_not_equal(red)  # 쓰러지는 그늘은 그대로
+	for id: String in ["mukpodo_ink_pool", "yodong_rockfall", "bamboo_fall"]:  # 붉은 테 = 나도, 먹 속 = 적도 맞는다
+		assert_that(_data(id).rim_color()).is_equal(red)
+		assert_that(_data(id).tell_color()).is_not_equal(red)
+	assert_that(_data("four_hwacha").rim_color()).is_equal(_data("four_hwacha").tell_color())
 	var ev := _event("mukpodo_ink_pool")
 	ev.begin_warn()
 	var m := ev.art.material as ShaderMaterial

@@ -64,8 +64,8 @@ enum Trigger { CLOCK, BOSS_ENTER, LAST_WAVE, BOSS_BREAK }
 @export var hero_push_time: float = 0.3
 @export var shake: float = 0.35
 @export var strike_vfx: SkillVfxData
-## 떨어진 자리의 화약 불·연기 (StageBlastFx, 33). 있으면 strike_vfx 대신. 둥근 자리 사건만.
-@export var blast: PowderJarData
+## 떨어진 자리에서 솟는 불길 (StageFlareFx, 33). 있으면 strike_vfx 대신. 둥근 자리 사건만.
+@export var flare: StageFlareData
 ## 떨어진 자리마다 땅이 받는 그 바닥이 튐 (GroundHitFx, 크게, 반지름 몫; 0 = 없음). 둥근 자리 사건만 (12-24 troops-29).
 @export_range(0.0, 1.5) var ground_burst: float = 0.0
 ## 줄 사건 (화살 일제·화차·돌격): 줄을 따라 이만큼의 자리에서 바닥이 튄다 (0 = 없음). 화면 안 자리만.
@@ -108,22 +108,15 @@ func make() -> Node2D:
 	return BattleEvent.new(self)
 
 
-## 양날 사건의 예고를 붉게 (33, "맞으면 아픈 것은 모두 붉은 예고"): 안 함 / 테두리만 (쓰러지는 그늘은 둔다) / 모두.
-enum Red { NONE, RIM, ALL }
-@export var red: Red = Red.NONE
-
-
-## 테 색: 붉은 테가 켜졌으면 적 예고와 같은 인주.
+## 테 색 (33, 메인 12-27): 양날 사건은 속이 먹 (적도 맞는다), 테가 붉다 (나도 맞는다). 나머지는 속과 같다.
 func rim_color() -> Color:
-	return TelegraphStyleData.default().seal_dull if red != Red.NONE else tell_color()
+	return TelegraphStyleData.default().seal_dull if side == Camp.BOTH and hits_hero() else tell_color()
 
 
 ## 편에 맞춘 예고 색.
 func tell_color() -> Color:
 	if warn_color.a > 0.0:
 		return warn_color
-	if red == Red.ALL:
-		return TelegraphStyleData.default().seal_dull
 	match side:
 		Camp.ENEMY:
 			return TelegraphStyleData.default().seal_dull

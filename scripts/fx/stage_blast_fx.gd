@@ -1,7 +1,7 @@
 class_name StageBlastFx
 extends Node2D
-## 전장 장치의 화약 터짐 (33: 화약통 · 떨어지는 포탄 · 불화살): 소다 화약 항아리의 불과 연기(PowderJarData의 두 셰이더)를 옹기 없이 판정 반지름만큼.
-## 번쩍임은 BossHitFx, 튀는 나뭇조각은 FlowShards — 모두 있는 것을 다시 쓴다. 불·연기는 그리기 한 번씩, 몸 아래, 다 타면 스스로 없어진다. 그림만.
+## 전장 장치의 화약 터짐 (33: 화약통): 소다 화약 항아리의 불과 연기(PowderJarData의 두 셰이더)를 옹기 없이 판정 반지름만큼.
+## 번쩍임은 BossHitFx, 튀는 나뭇조각은 FlowShards — 모두 있는 것을 다시 쓴다. 불·연기는 그리기 한 번씩, 가운데는 먹 연기가 먼저 메우고 불은 바깥에서 끊겨 흩어진다. 몸 아래, 다 타면 스스로 없어진다. 그림만.
 
 const HEAD := 0.02  ## 맞는 틀에 이미 벌어져 있게 (초)
 
@@ -35,9 +35,11 @@ static func make(look: PowderJarData) -> StageBlastFx:
 	var salt := VfxRng.f()
 	var pal := look.palette
 	n._part(PowderJarMesh.smoke(), PowderJarFx.SMOKE, {"puff_tex": PowderSmoke.pattern(), "life": look.smoke_life, "thick": look.smoke_thick, "seed": salt,
-		"dark": look.smoke_dark, "light": look.smoke_light, "fire": pal.body})
-	n._part(PowderJarMesh.fire(), PowderJarFx.FIRE, {"noise_tex": InkNoise.texture(), "life": look.fire_life, "reach": look.fire_reach, "seed": salt,
+		"core": look.smoke_core, "dark": look.smoke_dark, "light": look.smoke_light, "fire": pal.body})
+	n._part(PowderJarMesh.fire(), PowderJarFx.FIRE, {"noise_tex": InkNoise.texture(), "life": look.fire_life, "reach": look.fire_reach, "seed": salt, "root": look.fire_root, "split": look.fire_break,
 		"hot_col": pal.hot, "core_col": pal.core, "body_col": pal.body, "deep_col": pal.deep})
+	if look.smoke_core > 0.0:
+		n.move_child(n._parts[0], 1)  # 연기가 불 위로
 	n._show()
 	return n
 
