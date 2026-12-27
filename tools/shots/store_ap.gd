@@ -1,5 +1,5 @@
 extends "res://tools/sim/game_autopilot.gd"
-## 스토어 화면 그림 촬영 (12-24, store/listing-29): 진짜 판을 자동 조작 봇이 하고, 고른 때부터 연속 칸을 큰 그림으로 남긴다 (고르는 건 사람 눈).
+## 스토어 화면 그림 촬영 (12-24 store/listing-29, 판 30은 store/listing-30): 진짜 판을 자동 조작 봇이 하고, 고른 때부터 연속 칸을 큰 그림으로 남긴다 (고르는 건 사람 눈).
 ## 찍기 전까지는 4배속 + 그리지 않음 (빠름), 찍는 동안은 1배속 · 30칸/초로 돌며 EVERY칸마다 한 장만 그려 담는다.
 ## 게임 코드·자료는 그대로. 영웅 체력만 바닥에 닿기 전에 채운다 (도중에 지지 않게). 싸움 화면에는 시험판 글씨가 없다 (고르기·설정 화면에만 있음).
 ## 클라우드: capture.yml -f resolution=1440x2560 -f fixed_fps=30 -f hh_env=HH_AP_STAGE=..,HH_AP_HERO=..,HH_AP_SEEDS=11,HH_AP_MISS=0,HH_LANG=ko
@@ -64,6 +64,7 @@ func _initialize() -> void:
 		pc.set("fake", true)
 		pc.set("fps", int(_fps))
 	print("[store] clock %s every %d fps %.0f" % ["frames" if ResourceLoader.exists(CLOCK) else "real", _every, _fps])
+	(load("res://tools/shots/store_look.gd") as GDScript).call("apply")  # 출시 빌드와 같은 모습
 	(load("res://scripts/fx/feedback_audio.gd") as GDScript).set("probe", _on_sound)  # 그 칸이 없는 판이면 아무 일 없음
 	Engine.physics_jitter_fix = 0.0
 	if OS.get_environment("HH_SHOT_FIT") == "1":
