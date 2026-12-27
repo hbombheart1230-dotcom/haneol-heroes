@@ -80,6 +80,16 @@ func _share(en: Enemy, ground_foot: bool) -> float:
 	return seal_crowd_strike if seal_ratio > 0.0 and restamp_delay > 0.0 and StrongestFoe.rank(en) == 0 else 1.0
 
 
+## 완성과 번지는 땅의 쾅은 이어 솟는 땅이 주연이다 (33): 맞은 적 위의 호는 뭉치면 회색 꽃잎으로 보였고, 발밑 먼지는 영웅과 금을 덮었다. 0장과 깊은 옥새는 그대로.
+func ground_shows() -> bool:
+	return restamp_delay > 0.0 and seal_ratio <= 0.0
+
+
+func _less_dust(en: Enemy, center: Vector2) -> void:
+	if ground_shows():
+		AirSlamFx.thin(en.get_parent(), en.global_position, 1.0, 0.0 if en.global_position.distance_to(center) < QuakeSkill.DUST_CLEAR else QuakeSkill.DUST_FAR)
+
+
 func wide_k() -> float:
 	return wider_than(radius, radius_base)
 
@@ -114,7 +124,8 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int, pin: Dictionary = {}, 
 				if en.get_instance_id() == int(pin.get("id", 0)) or (ground_foot and StrongestFoe.rank(en) == 0):
 					return
 				ComboSteps.push_out(en, center, launch_px * core_mult(en, center), knockback)
-				AirJuggle.launch(en, air_launch_px),  # 띄워서 패기: 마지막 박에 둘레 잡몹을 높이 (기절 대신 공중)
+				AirJuggle.launch(en, air_launch_px)  # 띄워서 패기: 마지막 박에 둘레 잡몹을 높이 (기절 대신 공중)
+				_less_dust(en, center),
 			Callable(), func(en: Enemy) -> float: return _share(en, ground_foot))
 		rake.finale = true
 		for en in targets:  # 맡긴 뒤 묶는다 (기절이 공격을 끊어 처벌 배율이 사라지기 전에 판정을 잡는다)
@@ -133,7 +144,7 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int, pin: Dictionary = {}, 
 		var ring := (radius + ring_edge_px) * 0.5  # 길 = 판정 반경 절반 둘레 (쿵마다 땅이 둘레로 갈라짐)
 		FxBeatPlay.play(fx_beats, vfx_level, center, Vector2.UP, radius + ring_edge_px,
 			func(p: float) -> Vector2: return center + Vector2.from_angle(TAU * p - PI * 0.5) * ring,
-			FxBeatPlay.hits_of(targets, beat_interval * maxi(beats - 1, 0)))
+			[] if ground_shows() else FxBeatPlay.hits_of(targets, beat_interval * maxi(beats - 1, 0)))
 	if field_time > 0.0:
 		var z := DamageZone.new()
 		z.ctx = ctx
