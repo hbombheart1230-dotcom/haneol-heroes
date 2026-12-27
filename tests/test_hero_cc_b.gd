@@ -171,6 +171,35 @@ func test_flinch_leans_toward_push_then_returns() -> void:
 	assert_float(r.lean()).is_equal(0.0)
 
 
+## 눈보라 (메인 12-26): 0.3초 넘게 밀리면 바람 쪽으로 기울어 버티고, 치거나 내닫으면 곧바로 풀린다. 짧은 바람엔 안 기운다.
+func test_long_wind_braces_until_the_hero_acts() -> void:
+	var p := _player()
+	var r := _react(p)
+	var gust := func(seconds: float) -> void:
+		var t := 0.0
+		while t < seconds:
+			t += DT
+			p.hinder.blow(Vector2.RIGHT, 0.1)
+			p.hinder.tick(DT)
+			r._process(DT)
+	gust.call(r.data.brace_after * 0.8)
+	assert_float(r.lean()).is_equal(0.0)
+	gust.call(2.0)
+	assert_float(r.lean()).is_less(-deg_to_rad(r.data.lean_deg) * 0.9)  # 바람(오른쪽)을 거슬러 왼쪽으로
+	p._swing_left = 0.2
+	r._process(DT)
+	assert_float(r.lean()).is_equal(0.0)
+	gust.call(0.2)
+	assert_float(r.lean()).is_equal(0.0)  # 치는 동안은 안 굽힌다
+	p._swing_left = 0.0
+	gust.call(1.0)
+	assert_float(r.lean()).is_less(0.0)
+	p.hinder.tick(1.0)  # 바람이 그침 → 천천히 돌아온다
+	for i in 120:
+		r._process(DT)
+	assert_float(r.lean()).is_equal(0.0)
+
+
 ## B0: 묶인 동안 먹 그물이 보이고, 풀리면 바랜다.
 func test_net_while_rooted() -> void:
 	var p := _player()

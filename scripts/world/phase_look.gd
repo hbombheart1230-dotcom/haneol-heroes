@@ -9,6 +9,8 @@ const COLORS := ["shadow_tint", "light_tint"]
 
 
 const OWNER := &"phase_look_owner"
+const BEFORE := &"phase_look_before"  # 처음 바꾸기 전 값 (restore)
+const FADING := &"phase_look_tween"
 
 
 ## by = 바닥 색을 바꾸는 대장. 바닥 색은 한꺼번에 하나: 먼저 바꾼 대장이 살아 있는 동안 다른 대장은 못 바꾼다 (대장 둘, 메인 12-24).
@@ -24,10 +26,14 @@ static func apply(sp: Node, look: StageLook, fade: float, by: Enemy = null) -> v
 			return
 		arena.set_meta(OWNER, by)
 	var m := arena.map.material as ShaderMaterial
+	if not arena.has_meta(BEFORE):
+		arena.set_meta(BEFORE, current(sp))
 	if m == null:  # 색 입힘이 꺼진 무대: 새로 입힌다
 		arena.map.grade(look.value_mult, look.saturation, look)
 		return
 	var tw := arena.create_tween().set_parallel(true) if fade > 0.0 else null
+	if tw:
+		arena.set_meta(FADING, tw)
 	for p in FLOATS + COLORS:  # 같은 재질에 값만 (바닥 결 detail_texture 등 다른 값은 그대로)
 		var to: Variant = look.get(p)
 		var from: Variant = m.get_shader_parameter(p)
@@ -37,6 +43,25 @@ static func apply(sp: Node, look: StageLook, fade: float, by: Enemy = null) -> v
 			tw.tween_method(func(v: Color) -> void: m.set_shader_parameter(p, v), from, to, fade)
 		else:
 			tw.tween_method(func(v: float) -> void: m.set_shader_parameter(p, v), float(from), float(to), fade)
+
+
+## 처음 색으로 되돌린다 (한 판에서 대장이 이어질 때, 적장 사냥 12-27). 바뀐 적이 없으면 그대로.
+static func restore(sp: Node) -> void:
+	var arena := sp.get_parent().get_node_or_null("Arena") as Arena if sp and sp.get_parent() else null
+	if arena == null or arena.map == null or not arena.has_meta(BEFORE):
+		return
+	var tw: Variant = arena.get_meta(FADING, null)
+	if tw is Tween:
+		(tw as Tween).kill()
+	var was: Dictionary = arena.get_meta(BEFORE)
+	for k in [BEFORE, FADING, OWNER]:
+		if arena.has_meta(k):
+			arena.remove_meta(k)
+	if was.is_empty():
+		arena.map.material = null
+		return
+	for p in was:
+		(arena.map.material as ShaderMaterial).set_shader_parameter(p, was[p])
 
 
 ## 시험·보고용: 지금 지도에 입힌 값 (없으면 빈 사전).

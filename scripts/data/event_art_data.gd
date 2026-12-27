@@ -2,7 +2,7 @@ class_name EventArtData
 extends Resource
 ## 전장 사건의 바닥 그림 (EventArt, 31): 먹 번짐·테 대신 그 사건이 보이는 그림 — 눈보라·눈사태·소용돌이. 그림만, 자리·때·판정은 BattleEventData.
 
-enum Kind { BLIZZARD, AVALANCHE, WHIRL }
+enum Kind { BLIZZARD, AVALANCHE, WHIRL, POOL }
 
 @export var kind: Kind = Kind.BLIZZARD
 @export var palette: FlowPaletteData
@@ -29,10 +29,17 @@ enum Kind { BLIZZARD, AVALANCHE, WHIRL }
 @export var spin: Vector2 = Vector2(0.7, 2.6)
 
 
+## 친 뒤에만 보이는 그림: 예고는 붓 고리·번짐 그대로 (먹물 웅덩이 33).
+func after_only() -> bool:
+	return kind == Kind.POOL
+
+
 func shader() -> Shader:
 	match kind:
 		Kind.BLIZZARD:
 			return EventArt.WIND
 		Kind.AVALANCHE:
 			return EventArt.SHADE
+		Kind.POOL:
+			return EventArt.POOL
 	return EventArt.WHIRL

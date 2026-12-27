@@ -57,6 +57,17 @@ static func _won_first(h: HeroData) -> bool:
 	return need < ids.size() and DifficultyUnlock.cleared_at(h.id, rules().need_level).has(String(ids[need]))
 
 
+## 영웅 고르기 카드의 처음 안내 한 줄: 순서 첫 영웅에게만, 어느 영웅으로도 전장을 이긴 적 없을 때. 없으면 "".
+static func first_hint(hero: HeroData) -> String:
+	var r := rules()
+	if r == null or hero == null or r.order.is_empty() or hero.id != r.order[0] or not GameSettings.cleared_stages.is_empty():
+		return ""
+	for ids: PackedStringArray in GameSettings.hero_cleared.values():
+		if not ids.is_empty():
+			return ""
+	return Loc.t(r.first_hint)
+
+
 ## 고를 수 있는 영웅만 (원정 목록·전장 고르기의 영웅 바꾸기).
 static func open_heroes(heroes: Array) -> Array[HeroData]:
 	var out: Array[HeroData] = []
@@ -123,13 +134,15 @@ static func call_line(hero: HeroData) -> String:
 ## 전장 고르기 안내 줄: 새로 열렸는데 아직 영웅 고르기에서 못 본 영웅이 있으면 어디서 만나는지. 없으면 "".
 static func waiting_line(heroes: Array) -> String:
 	var h := _by_id(heroes, StringName(GameSettings.hero_unlock_pending))
-	if h == null or GameSettings.hero_unlock_seen.has(String(h.id)):
+	if not rules().enabled or h == null or GameSettings.hero_unlock_seen.has(String(h.id)):
 		return ""
 	return Loc.t("새 영웅 {hero} · 아래 '영웅 고르기'에서 만나세요").format({"hero": Loc.t(h.display_name)})
 
 
 ## 영웅 고르기에서 열림 연출을 아직 안 본, 열린 영웅 (순서 첫 영웅은 빼고). 없으면 &"".
 static func pending_reveal(heroes: Array) -> StringName:
+	if not rules().enabled:  # 순서 규칙을 끈 판: 옛 저장에 남은 '새 영웅' 표시도 쓰지 않는다
+		return &""
 	var p := GameSettings.hero_unlock_pending
 	if p != "" and not GameSettings.hero_unlock_seen.has(p) and _by_id(heroes, StringName(p)) != null:
 		return StringName(p)

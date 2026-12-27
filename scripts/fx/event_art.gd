@@ -7,6 +7,7 @@ extends Node2D
 const WIND := preload("res://shaders/event_wind.gdshader")
 const SHADE := preload("res://shaders/event_snowfall.gdshader")
 const WHIRL := preload("res://shaders/event_whirl.gdshader")
+const POOL := preload("res://shaders/event_pool.gdshader")
 const BODIES := 12  ## event_wind의 bodies 수
 const OUT := 10.0  ## 들쭉날쭉한 둘레 몫의 여유 px
 const OUT_SNOW := 44.0  ## 눈사태: 둘레가 맞는 자리 밖으로 부푼다 (event_snowfall의 OUT 40)
@@ -16,6 +17,7 @@ var d: EventArtData
 var struck := false
 var after := 0.0  ## 끝난 뒤(남는 자리가 다한 뒤) 흐른 초
 var _run := 0.0
+var _since := 0.0  ## 친 뒤 흐른 초 (웅덩이가 번지는 때)
 var _live := false
 var _slides: Array[EventSlide] = []
 var _next_look := 0.0
@@ -37,6 +39,7 @@ func begin() -> void:
 	_live = true
 	struck = false
 	after = 0.0
+	_since = 0.0
 	_run = VfxRng.range_f(0.0, 40.0)
 	_next_look = 0.0
 	visible = true
@@ -88,7 +91,9 @@ func _process(delta: float) -> void:
 		grow = ev.clock.warn_ratio()
 		for s in _slides:
 			s.fall(ev.data.warn_time * (1.0 - grow))
-	elif not ev.lingering():
+	else:
+		_since += delta
+	if struck and not ev.lingering():
 		after += delta
 		if after >= life(d):
 			_end()
@@ -137,6 +142,8 @@ func _show(grow: float = 0.0) -> void:
 	m.set_shader_parameter("run", _run)
 	m.set_shader_parameter("grow", grow)
 	m.set_shader_parameter("hit", 1.0 if struck else 0.0)
+	if d.kind == EventArtData.Kind.POOL:
+		m.set_shader_parameter("since", _since + 0.03)  # 맞는 틀에 이미 번져 있게
 	var wait := d.stay_time if d.kind == EventArtData.Kind.AVALANCHE else 0.0
 	m.set_shader_parameter("gone", clampf((after - wait) / maxf(d.clear_time, 0.01), 0.0, 1.0))
 

@@ -1,10 +1,36 @@
 [gd_resource type="Resource" script_class="BattleEventData" format=3]
 
-; 노량 1598 역사 장면 (12-16 안 가): 진린·등자룡의 명 수군과 합공, 밤바다 화공. 우두머리 등장 뒤 한 번, 호위 졸개 자리에 불화살.
+; 노량 1598 역사 장면 (12-16 안 가): 진린·등자룡의 명 수군과 합공, 밤바다 화공. 우두머리 등장 뒤 한 번, 호위 졸개 자리에 불화살. 33: 불이 배에서 배로 번지듯 화면 안 졸병 모두를 (sweep).
 [ext_resource type="Script" path="res://scripts/data/battle_event_data.gd" id="1_ev"]
-[ext_resource type="Resource" path="res://data/vfx/ally/ally_spark.tres" id="2_hit"]
+[ext_resource type="Script" path="res://scripts/data/set_piece_sweep_data.gd" id="4_sw"]
+[ext_resource type="Script" path="res://scripts/data/set_piece_stroke.gd" id="5_st"]
 [ext_resource type="Resource" path="res://data/vfx/ally/setpiece/noryang_fire_arrows.tres" id="3_show"]
 [ext_resource type="Texture2D" path="res://assets/ui/ally_call/noryang_joint_fire.png" id="call_icon"]
+
+[sub_resource type="Resource" id="Top"]
+script = ExtResource("5_st")
+points = PackedVector2Array(0.66, 0.18, 0.45, 0.13, 0.22, 0.24, -0.05, 0.2)
+from_u = -0.95
+to_u = -0.25
+spread = 0.5
+
+[sub_resource type="Resource" id="Mid"]
+script = ExtResource("5_st")
+points = PackedVector2Array(0.66, 0.18, 0.52, 0.38, 0.3, 0.56, -0.05, 0.74)
+from_u = -0.9
+to_u = -0.12
+spread = 0.5
+
+[sub_resource type="Resource" id="Low"]
+script = ExtResource("5_st")
+points = PackedVector2Array(0.66, 0.18, 0.68, 0.46, 0.56, 0.74, 0.3, 1.05)
+from_u = -0.85
+to_u = -0.1
+spread = 0.5
+
+[sub_resource type="Resource" id="Sweep"]
+script = ExtResource("4_sw")
+strokes = Array[ExtResource("5_st")]([SubResource("Top"), SubResource("Mid"), SubResource("Low")])
 
 [resource]
 script = ExtResource("1_ev")
@@ -21,7 +47,7 @@ aim = 1
 from_wave = -1
 rest_after = 4.0
 warn_sfx = &""
-fill_alpha = Vector2(0.06, 0.2)
+fill_alpha = Vector2(0, 0)
 warn_color = Color(0.3, 0.46, 0.78, 1)
 rim_alpha = 0.0
 enemy_damage = 70
@@ -32,7 +58,7 @@ enemy_push = 0.0
 boss_clear = 140.0
 strike_sfx = &"mat_fire"
 strike_pitch = 0.9
-strike_vfx = ExtResource("2_hit")
+sweep = SubResource("Sweep")
 show = ExtResource("3_show")
 call_icon = ExtResource("call_icon")
 call_name = "조명 합공"

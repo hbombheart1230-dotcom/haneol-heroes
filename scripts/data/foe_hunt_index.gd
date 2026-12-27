@@ -5,7 +5,7 @@ extends Resource
 
 const PATH := "res://data/runs/foe_hunt_index.tres"
 
-## 전장 id → {"boss": 경로, "boss_name": 이름, "mids": 경로들, "mid_names": 이름들}
+## 전장 id → {"boss": 경로, "boss_name": 이름, "mids": 경로들, "mid_names": 이름들, "element": 무대 원소 경로 (없으면 없음)}
 @export var stages: Dictionary = {}
 
 
@@ -23,6 +23,11 @@ func boss_path(stage: StringName) -> String:
 
 func boss_name(stage: StringName) -> String:
 	return String((stages.get(String(stage), {}) as Dictionary).get("boss_name", ""))
+
+
+func element(stage: StringName) -> BossElementSet:
+	var p := String((stages.get(String(stage), {}) as Dictionary).get("element", ""))
+	return load(p) as BossElementSet if p != "" else null
 
 
 func mids(stage: StringName) -> PackedStringArray:

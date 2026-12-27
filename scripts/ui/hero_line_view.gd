@@ -50,9 +50,11 @@ func _ready() -> void:
 	if main == null:
 		return
 	if main.spawner:
-		main.spawner.boss_spawned.connect(func(_b: Enemy) -> void: queue(HeroLines.Case.BOSS))
+		main.spawner.boss_spawned.connect(func(_b: Enemy) -> void:
+			if not FoeHunt.on():  # 적장 사냥: 싸움마다 나오니 등장·승리 대사 없이 잇는다
+				queue(HeroLines.Case.BOSS))
 		main.spawner.enemy_killed.connect(func(e: Enemy) -> void:
-			if e.data and e.data.is_boss:
+			if e.data and e.data.is_boss and not FoeHunt.on():
 				queue(HeroLines.Case.VICTORY))
 	main.state.ended.connect(func(r: GameState.Result) -> void:
 		queue(HeroLines.Case.VICTORY if r == GameState.Result.VICTORY else HeroLines.Case.DEFEAT))

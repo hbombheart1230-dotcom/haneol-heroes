@@ -24,6 +24,8 @@ static var last_counts: String = ""
 static var _keep: Array = []
 ## 따라 내려갈 깊이 상한: 영웅 → 기술 → 효과 → 단계 모습 → 얹는 그림 배열 → 그림까지 (6이면 단계 모습 그림이 빠졌다, 끊김 12-11).
 const MAX_DEPTH := 10
+## 예열 그리기 화면 한 변 (px): 그림은 가운데 ±60 안에 모인다. 화면 밖은 그리기에서 빠지니 너무 작게 하지 않는다.
+const SIZE_PX := 256
 
 
 ## 이 판 예열: 모으고, 미리 만들고, 그리기 한 번을 parent 밑에 건다. 반환: 모은 것 (없으면 빈 사전).
@@ -44,17 +46,40 @@ static func run(parent: Node, hero: HeroData, stage: StageTheme, extra: Array = 
 		layer.words = found["words"]
 		layer.flow = found["flow"]
 		layer.texts = warm_texts(hero, stage, parent.get_viewport().get_visible_rect().size.x if parent.is_inside_tree() else 0.0)
-		parent.add_child(layer)
+		var sv := SubViewport.new()  # 본 화면이 아니라 숨은 작은 화면에 그린다: 막 곱한 알파 재질·COLOR를 스스로 쓰는 셰이더는 modulate를 무시해 첫 틀에 보였다 (32 "이상한 창문")
+		sv.size = Vector2i(SIZE_PX, SIZE_PX)
+		sv.transparent_bg = true
+		sv.use_hdr_2d = parent.get_viewport().use_hdr_2d if parent.is_inside_tree() else false  # 본 화면과 같은 형식이라야 같은 갈래가 데워진다
+		sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		sv.gui_disable_input = true
+		sv.add_child(layer)
+		parent.add_child(sv)
 	last_ms = (Time.get_ticks_usec() - t0) / 1000.0
 	last_counts = "%s textures %d vfx %d sheets %d words %d" % [hero.id if hero else &"-", found["textures"].size(),
 		found["vfx"].size(), found["sheets"].size(), found["words"].size()]
 	return found
 
 
+## 판 도중에 적이 바뀔 때 (적장 사냥의 다음 싸움): 그 적들의 효과만 더 예열한다. 설정 자원·글자는 판 시작에 했다.
+static func more(parent: Node, foes: Array) -> void:
+	if not enabled or parent == null or foes.is_empty():
+		return
+	var found := collect(foes)
+	prepare(found)
+	if found["flow"].has(PowderSmoke.SMOKE) or found["flow"].has(PowderJarFx.JAR):
+		PowderSmoke.warm()
+	if skip.has("draw"):
+		return
+	var layer := FxWarmupLayer.new()
+	layer.textures = found["textures"]
+	layer.flow = found["flow"]
+	parent.add_child(layer)
+
+
 ## 싸우는 중 처음 나오는 글자 (경지 오름·타 수·물결 제목·피해 숫자): FxWarmupLayer가 같은 글꼴·크기·테두리로 미리 그린다.
 ## 글꼴은 크기·테두리마다 글자판(텍스처)을 만들고 새 글자마다 다시 올린다 — 싸우는 중이면 폰(S20)이 그 틀에 멈칫했다 (끊김 12-05).
 static func warm_texts(hero: HeroData = null, stage: StageTheme = null, view_w: float = 0.0) -> Array:
-	return TextWarm.texts(hero, stage, view_w)
+	return TextWarmCache.texts(hero, stage, view_w)  # 처음 한 번만 센다 (user:// 파일)
 
 
 ## 따라 내려갈 시작점: 영웅, 무대 적(물결·표·정예·보스), 늦게 불러오는 효과 설정들.
@@ -182,6 +207,8 @@ static func flow_shader(r: Resource) -> Shader:
 		return BambooReapFx.SHADER
 	if r is BladeCutData:
 		return BladeCutFx.SHADER
+	if r is LaneStrikeData:  # 울돌목 물살 (33)
+		return LaneCurrentFx.SHADER if (r as LaneStrikeData).current else null
 	if r is EventArtData:  # 전장 사건 바닥 (31)
 		return (r as EventArtData).shader()
 	if r is PushStrokeData:

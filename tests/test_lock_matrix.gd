@@ -230,6 +230,7 @@ func test_every_side_mode_cell() -> void:
 
 ## 영웅 열림 차례: 순신 → 광개토 → 사임당 → 세종 (앞 영웅이 제 첫 전장을 보통으로). 사면 넷 다. 환불되면 다시 차례대로, 넷 다 연 적이 있으면 그대로.
 func test_every_hero_door() -> void:
+	HeroUnlock.rules_override = LockRig.ordered()
 	var hs := LockRig.heroes()
 	for wins in 4:
 		for own in OWN.size():
@@ -261,6 +262,7 @@ func test_every_hero_door() -> void:
 
 ## 사서 세종부터 해 본 사람이 환불해도: 제 첫 전장을 이긴 세종은 열려 있고 (무료 첫 전장 보통), 안 이긴 영웅은 다시 차례대로. '새로 열린' 연출은 없다.
 func test_a_hero_with_a_first_win_stays_open_after_a_refund() -> void:
+	HeroUnlock.rules_override = LockRig.ordered()
 	var hs := LockRig.heroes()
 	GameSettings.heroes_all_open = false
 	GameSettings.full_unlocked = true
@@ -333,8 +335,8 @@ func test_english_answers_have_no_korean() -> void:
 	assert_dict(bad).override_failure_message(str(bad.keys())).is_empty()
 
 
-## 적장 사냥의 난이도는 단추에 보이는 그대로 (전엔 첫 칸 전장이 안 이긴 곳이면 말없이 보통).
-func test_hunt_runs_at_the_difficulty_on_the_button() -> void:
+## 적장 사냥은 난이도 단추와 상관없이 늘 보통에서 시작한다 (사용자 12-26 "보통 쭉 나오고 어려움 지옥으로 계속").
+func test_hunt_always_starts_at_normal() -> void:
 	var yi := LockRig.hero("yi_sun_sin")
 	_save(yi, 2, 0)
 	GameSettings.full_unlocked = true
@@ -346,10 +348,8 @@ func test_hunt_runs_at_the_difficulty_on_the_button() -> void:
 	stub.player.hero = yi
 	for i in 12:
 		assert_bool(FoeHunt.start(stub, yi)).is_true()
-		assert_str(String(FoeHunt.difficulty_id)).is_equal("hard")
-	GameSettings.full_unlocked = false  # 환불 뒤에는 보통
-	FoeHunt.start(stub, yi)
-	assert_str(String(FoeHunt.difficulty_id)).is_equal("normal")
+		assert_str(String(FoeHunt.difficulty_id)).is_equal("normal")
+	assert_str(String(GameSettings.difficulty_id)).is_equal("hard")  # 단추 값 (끝없는 싸움·전장)은 그대로
 
 
 ## 끝없는 싸움도 단추에 보이는 난이도로 (전엔 그 전장이 누구의 칸도 아니라 늘 말없이 보통).

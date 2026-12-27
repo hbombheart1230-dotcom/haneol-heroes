@@ -159,7 +159,7 @@ func begin_run() -> void:
 	LookTier.refresh(heroes, player.hero if player else null)  # 기술 모습 성장 단계 (첫 깸 수)
 	if hud:
 		hud.look_line = ""
-	var summon_warm := HomeSummonRules.warm_roots(heroes, player.hero if player else null, run_stage_id())  # 불려 올 영웅 (첫 부르기 멈칫)
+	var summon_warm := HomeSummonRules.warm_roots(heroes, player.hero if player else null, FoeHunt.ally_stage(self))  # 불려 올 영웅 (첫 부르기 멈칫)
 	FxWarmup.run(self, player.hero if player else null, here, summon_warm)  # 효과 첫 사용 멈칫을 판 시작 때 미리
 	EnemySprite3D.warm_hero(summon_warm[0] if not summon_warm.is_empty() and not FxWarmup.skip.has("extra") else null)  # 3D 몸도 (warm_rigs가 리그를)
 	SheetPreload.stage(here)  # 이 전장에서 나올 적 그림만 지금 읽는다 (시트 그림은 처음 쓸 때 읽음, 끊김 12-04)

@@ -30,6 +30,8 @@ static func tick(e: Enemy, target: Node2D) -> void:
 	_watch(e)
 	if a.state != EnemyAttack.State.READY or a.is_chaining():
 		return
+	if FoeHuntControl.wind_waits(e):  # 적장 사냥: 제어 바로 뒤나 다른 대장과 겹칠 때는 끼우지 않고 기다린다 (차례는 그대로)
+		return
 	var now := EnemyAttack.now_sec()
 	var feel := e.data.boss_feel
 	var dist := e.global_position.distance_to(target.global_position)
@@ -79,7 +81,8 @@ static func tick(e: Enemy, target: Node2D) -> void:
 static func _watch(e: Enemy) -> void:
 	if not e.has_meta(SWAPPED):
 		return
-	var lost: bool = e.attack.data != e.get_meta(SWAPPED) and e.attack.has_meta(BossBigBeat.LOCK)
+	var hunted := FoeHunt.on() and e.attack.state == EnemyAttack.State.READY  # 적장 사냥: 제어 미루기 (FoeHuntControl.defers)가 다른 기술로 바꿨다
+	var lost: bool = e.attack.data != e.get_meta(SWAPPED) and (hunted or e.attack.has_meta(BossBigBeat.LOCK))
 	if not lost and e.attack.state == EnemyAttack.State.READY:
 		return
 	e.remove_meta(SWAPPED)

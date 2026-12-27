@@ -79,6 +79,7 @@ static func warm(parent: Node) -> void:
 	s.web_flash(Vector2.ZERO, Vector2(40, 0), s.web_link(Vector2.ZERO, Vector2(40, 0)))
 	GwQuakeGround.warm(parent)  # 정복자의 땅도 같이
 	DeepSealFx.warm(parent)
+	ConquerorSealFx.warm(parent)
 	BrokenGroundFx.warm(parent)
 
 
@@ -183,11 +184,11 @@ func arc(a: Vector2, b: Vector2) -> void:
 
 
 ## 벽력돌파 1: 내닫는 순간 지나온 길 a→b가 가늘게 쩍 갈라진다. width = 판정 폭.
-func path_open(a: Vector2, b: Vector2, width: float, soot: bool = true) -> void:
+func path_open(a: Vector2, b: Vector2, width: float, soot: bool = true, crack: float = 1.3) -> void:
 	if soot:
 		_scorch(a, b, width, 0.8, 1.1)
 	var set_no := _pick(&"trail")
-	_trails.put(_along(a, b), _now, 0.0, set_no, 0.0, 1.3, 1.3)
+	_trails.put(_along(a, b), _now, 0.0, set_no, 0.0, crack, crack)
 
 
 ## 길을 달리는 벼락 한 획 (한 번 쓸 때 하나): 타마다 이 획이 같은 길에서 번쩍인다. 반환 [자리, 벌].
@@ -220,11 +221,12 @@ func path_beat(stroke: Array, width: float, hold: float = 0.0) -> void:
 
 
 ## 벽력돌파 3 (쾅): 길이 통째로 갈라져 달아올랐다 그을린 채 식는다. 끝에서 벼락이 땅을 기며 흩어진다.
-func path_burn(a: Vector2, b: Vector2, width: float, soot: bool = true) -> void:
+## crack = 그을린 금이 남는 초: 꽂히는 벼락은 불씨가 걷힐 때 금도 함께 걷혀 길이 빈다 (남은 벼락과 갈리게, 33).
+func path_burn(a: Vector2, b: Vector2, width: float, soot: bool = true, crack: float = 1.5) -> void:
 	if soot:
 		_scorch(a, b, width, 1.15, 1.7)
 	var set_no := _pick(&"trail")
-	_trails.put(_along(a, b), _now, 0.0, set_no, 1.0, 1.5, 1.5)
+	_trails.put(_along(a, b), _now, 0.0, set_no, 1.0, crack, crack)
 	for k: float in [0.3, 0.65, 1.0]:
 		_sparks.put(_at(a.lerp(b, k)), _now, 0.0, _pick(&"spark"), 0.8 + 0.7 * k, 0.36, 0.36)
 	_light(b, width * 1.1, 0.35)

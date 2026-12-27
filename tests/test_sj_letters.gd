@@ -81,3 +81,14 @@ func test_every_row_mesh_is_small_and_warmed() -> void:
 		var set_v := SjLetterMesh.letters_of(r)
 		assert_bool(_data().warm_rows.has(set_v)).override_failure_message(set_v).is_true()
 		assert_int((SjLetterMesh.mesh(set_v).surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector2Array).size()).override_failure_message(set_v).is_less(420)
+
+
+## 작은 글자의 굵기 보탬은 패를 고른 고리만: 0장은 29 그대로 (메인 12-27).
+func test_no_card_letters_keep_their_plain_stroke() -> void:
+	var look := (load("res://data/heroes/sejong.tres") as HeroData).kit.tap.get("letters") as SjLetterData
+	for level: int in [0, SkillRows.level_for(1, 0), SkillRows.level_for(0, 1)]:
+		var ring: OrbitGlyphs = auto_free(OrbitGlyphs.new())
+		GlyphRows.spread_inner(ring, level)
+		var m := SjBand.make(ring, look, "ㄱㄴ", 24.0, 0.0, 0.1, 0.5).material as ShaderMaterial
+		var plain: bool = is_equal_approx(float(m.get_shader_parameter("thick")), look.band_thick) and is_equal_approx(float(m.get_shader_parameter("strength")), 0.5)
+		assert_bool(plain).is_equal(level == 0)
