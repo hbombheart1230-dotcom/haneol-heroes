@@ -65,13 +65,13 @@ func test_standing_close_is_not_a_safe_spot() -> void:
 	var hero: Player = auto_free(Player.new())
 	add_child(hero)
 	for d in _sweeps():
-		for far: float in [98.0, 116.0, 140.0, 200.0]:
+		for far: float in [10.0, 30.0, 50.0, 74.0, 98.0, 116.0, 140.0, 200.0]:  # 몸이 영웅을 막지 않아 몸 안까지 걸어 들어올 수 있다
 			var a := EnemyAttack.new(d, 0.0)
 			hero.global_position = Vector2(500, 500) + Vector2.DOWN * far
 			EnemyAttackPhase._aim(a, Vector2(500, 500), hero, d.windup, Vector2.ZERO)
 			assert_bool(a.contains(hero.global_position)).override_failure_message("%s %.0f" % [d.move_name, far]).is_true()
-			assert_float(a.walkup_px).is_between(-80.0, 0.0)
-			if far < 120.0:
+			assert_float(a.walkup_px).is_between(-160.0, 0.0)
+			if far > 90.0 and far < 120.0:
 				assert_bool(a.contains(hero.global_position + Vector2.UP * 60.0)).is_false()
 
 
@@ -84,7 +84,7 @@ func test_a_smaller_body_still_hits_in_front() -> void:
 	for src in _sweeps():
 		var d := GiantForm.scaled(src, k, 0.0)
 		assert_float(d.band_ahead).is_equal_approx(src.band_ahead * k, 0.01)
-		for far: float in [72.0, 85.0, 100.0]:
+		for far: float in [15.0, 40.0, 72.0, 85.0, 100.0]:
 			var a := EnemyAttack.new(d, 0.0)
 			hero.global_position = Vector2.DOWN * far
 			EnemyAttackPhase._aim(a, Vector2.ZERO, hero, d.windup, Vector2.ZERO)
