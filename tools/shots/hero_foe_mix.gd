@@ -5,7 +5,7 @@ extends SceneTree
 ## 벌 대신 전장:영웅 (예 noryang_1598:yi_sun_sin) 하나 = 그 전장 대장·중장과 그 영웅 (색 벌 없음, 헷갈리는 짝 훑기).
 
 const SAVE := [3, 5, 7, 9, 12, 15, 18, 22, 26]
-const LEAD := 0.12
+const LEAD := 0.12  ## 치는 순간 영웅 옆에 뜨는 희끄무레한 초승달은 영웅의 막기 획(GuardStroke)
 const SCENES := [
 	{"slot": SkillCaster.Slot.COUNTER, "boss": "duel_combo1", "elite": ["waegun_elite", 3], "at": Vector2(120, -110), "by": Vector2(-150, -40), "lead": 0.12},
 	{"slot": SkillCaster.Slot.DASH, "boss": "duel_combo2", "elite": ["waegun_elite", 3], "at": Vector2(130, -120), "by": Vector2(-160, -60), "lead": 0.1},
@@ -33,7 +33,6 @@ func _run() -> void:
 	sp.active = false
 	sp.waves.phase = WaveRunner.Phase.BOSS
 	hero.get_node("AutoAttack").process_mode = Node.PROCESS_MODE_DISABLED
-	(hero.get_node("AutoAttack") as CanvasItem).visible = false  # 멈춘 평타 초승달이 화면에 남아 적 그림처럼 보였다 (12-28)
 	hero.grant_invulnerability(99999.0)
 	var hud := main.get_node_or_null("HUD") as CanvasLayer
 	if hud:
