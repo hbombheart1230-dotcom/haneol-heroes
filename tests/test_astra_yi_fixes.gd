@@ -142,3 +142,18 @@ func test_zone_cancel_stops_a_waiting_echo() -> void:
 	assert_int(runs.size()).is_equal(0)
 	assert_bool(run.cancelled).is_true()
 	assert_bool(run.unfired()).is_false()  # 파도격 쿨타임을 돌려주지 않는다
+
+
+# 판을 다시 시작하거나 영웅을 바꾸면 원본 이름표도 그 영웅 것으로 바뀐다 (지난 판·다른 영웅의 0장 기술이 남지 않는다).
+func test_base_hero_meta_follows_each_run_start() -> void:
+	var yi := load("res://data/heroes/yi_sun_sin.tres") as HeroData
+	var sejong := load("res://data/heroes/sejong.tres") as HeroData
+	var p: Player = auto_free(Player.new())
+	var b := RunBuild.new()
+	p.hero = yi
+	b.begin(p, null, null)
+	assert_object(p.get_meta(RunBuild.META_BASE_HERO)).is_same(yi)
+	assert_object(p.hero).is_not_same(yi)  # 판 안은 사본
+	p.hero = sejong
+	b.begin(p, null, null)
+	assert_object(p.get_meta(RunBuild.META_BASE_HERO)).is_same(sejong)
