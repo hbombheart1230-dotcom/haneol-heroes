@@ -59,7 +59,7 @@ static func _forward(s: BladeStormSkill, l: YiCrescentData, center: Vector2, dir
 	var length := from.distance_to(to)
 	var bend := length * lerpf(l.bend_k.x, l.bend_k.y, _seq(k, 0.381966)) * GrowthStep.k(l.thick_by_stage, s.vfx_level)
 	var out := (to - from).normalized().orthogonal() * sgn  # 불룩한 쪽 (길 옆)
-	var back := _over(l, center, from, to, out, bend, s.radius)
+	var back := _over(l, center, from, to, out, bend, s.radius) * 0.2  # 획 끝이 실제 맞는 끝까지 닿게: 날의 불룩한 쪽이 조금 넘는 것은 그대로 둔다
 	if back > 0.0:  # 날이 맞는 끝을 넘으면 그만큼 안으로
 		var m := (to - from).normalized()
 		from -= m * back

@@ -19,6 +19,7 @@ uniform float drift_reach = 0.9;
 uniform float drift_time = 0.45;
 uniform float settled = 0.0; // 눈발이 가라앉은 몫
 uniform float cracked = 0.0; // 금이 사라진 몫
+uniform float hump_pow = 1.25;
 uniform float span = 2.0;   // 한 번에 보이는 길이 (길의 몫)
 uniform float cover = 0.0;  // 안쪽 붓결 채움
 uniform float inner_fade = 0.7; // 안쪽으로 갈수록 비치는 몫
@@ -79,7 +80,7 @@ void fragment() {
 	} else {
 		float s = UV.x;
 		float d = UV.y;
-		float hump = sin(PI * pow(clamp(s, 0.0, 1.0), 1.25));
+		float hump = sin(PI * pow(clamp(s, 0.0, 1.0), hump_pow));
 		float q = d / (band_w * depth * pow(max(hump, 0.0), mix(0.85, 0.3, blunt)) + 1.0);
 		float x = s * len / band_w;
 		float wob = n(vec2(x * 0.10 + seed, seed * 3.0)) - 0.5;
