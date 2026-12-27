@@ -43,16 +43,17 @@ func _start(ctx: SkillContext) -> void:
 	ctx.player.set_meta(KEY, now + lock)
 	if ctx.fx and label != "":
 		ctx.fx.add_label(ctx.player.global_position - Vector2(0, 120), label, color)
-	TickDelay.after(ctx.player, delay, func() -> void: _gather(ctx, tap))
+	var gen := CastLife.zone_of(ctx)
+	TickDelay.after(ctx.player, delay, func() -> void: _gather(ctx, tap, gen))
 
 
-func _alive(ctx: SkillContext) -> bool:
-	return not ctx.stopped and is_instance_valid(ctx.player) and ctx.player.is_inside_tree() and not ctx.player.is_dead()
+func _alive(ctx: SkillContext, gen: int) -> bool:
+	return not ctx.stopped and not CastLife.over(ctx, gen)  # 영웅이 서 있고 시전 때의 구역 그대로
 
 
 ## 흰 물살이 둘레에서 가운데로 모인다.
-func _gather(ctx: SkillContext, tap: HaeryongSkill) -> void:
-	if not _alive(ctx):
+func _gather(ctx: SkillContext, tap: HaeryongSkill, gen: int) -> void:
+	if not _alive(ctx, gen):
 		return
 	var center := ctx.player.global_position
 	var dir := _aim(ctx, center)
@@ -60,7 +61,7 @@ func _gather(ctx: SkillContext, tap: HaeryongSkill) -> void:
 	for i in STRANDS:
 		var a := dir.rotated(TAU * (i + 0.5) / float(STRANDS))
 		Feedback.vfx_strip(tex, center + a * reach * 0.9, center + a * 40.0, 22.0, gather + 0.1, gather, 1.0)
-	TickDelay.after(ctx.player, gather, func() -> void: _rise(ctx, tap, dir))
+	TickDelay.after(ctx.player, gather, func() -> void: _rise(ctx, tap, dir, gen))
 
 
 func _aim(ctx: SkillContext, center: Vector2) -> Vector2:
@@ -84,8 +85,8 @@ func _data() -> InkDragonData:
 	return d
 
 
-func _rise(ctx: SkillContext, tap: HaeryongSkill, dir: Vector2) -> void:
-	if not _alive(ctx):
+func _rise(ctx: SkillContext, tap: HaeryongSkill, dir: Vector2, gen: int) -> void:
+	if not _alive(ctx, gen):
 		return
 	var center := ctx.player.global_position
 	var d := _data()
@@ -102,7 +103,7 @@ func _rise(ctx: SkillContext, tap: HaeryongSkill, dir: Vector2) -> void:
 	if front != null:
 		front.z_as_relative = false
 		front.z_index = FRONT_Z
-		_guard(ctx, front, 0.0)
+		_guard(ctx, front, 0.0, gen)
 	var half := deg_to_rad(arc_deg) * 0.5
 	var side := back.side if back != null else InkDragonFx.sweep_side(dir, half)
 	var dmg := _damage(tap)
@@ -117,12 +118,12 @@ func _rise(ctx: SkillContext, tap: HaeryongSkill, dir: Vector2) -> void:
 		var lead := first
 		first = false
 		TickDelay.after(ctx.player, InkDragonFx.pass_time(d, dir, half, rel) + 0.04, func() -> void:
-			if not _alive(ctx):
+			if not _alive(ctx, gen):
 				return
 			var t := instance_from_id(who) as Enemy
 			if t != null and is_instance_valid(t) and _inside(t, stand, dir, half):  # 닿는 순간 다시 확인: 그새 빠졌으면 빗나간다
 				ctx.hit(t, maxi(roundi(dmg * (boss_k if t.data != null and t.data.is_boss else 1.0)), 1), lead))
-	TickDelay.after(ctx.player, sweep, func() -> void: _burst(ctx, tap, center, dir))
+	TickDelay.after(ctx.player, sweep, func() -> void: _burst(ctx, tap, center, dir, gen))
 
 
 func _inside(t: Enemy, stand: Vector2, dir: Vector2, half: float) -> bool:
@@ -138,9 +139,9 @@ func _damage(tap: HaeryongSkill) -> int:
 
 
 ## 앞쪽 용 머리가 대장 몸을 COVER_MAX초 넘게 덮으면 적 아래 층으로 내린다.
-func _guard(ctx: SkillContext, front: InkDragonFx, covered: float) -> void:
+func _guard(ctx: SkillContext, front: InkDragonFx, covered: float, gen: int) -> void:
 	TickDelay.after(ctx.player, STEP, func() -> void:
-		if not is_instance_valid(front) or not _alive(ctx):
+		if not is_instance_valid(front) or not _alive(ctx, gen):
 			return
 		var head := front.global_position + front.point(minf(front.head_p(), 1.0))
 		var c := covered
@@ -151,12 +152,12 @@ func _guard(ctx: SkillContext, front: InkDragonFx, covered: float) -> void:
 		if c >= COVER_MAX:
 			front.z_index = Feedback.instance.feel.skill_art_z if Feedback.instance else 0
 			return
-		_guard(ctx, front, c))
+		_guard(ctx, front, c, gen))
 
 
 ## 용이 걷힌다: 남색·흰 물결이 그대로 옅어진다 (fade_time). 따로 그리는 덩이·획은 없다 (잿빛 모난 고리가 남던 것을 뺌, 사용자 12-26 '울돌목 회색').
-func _burst(ctx: SkillContext, tap: HaeryongSkill, center: Vector2, dir: Vector2) -> void:
-	if not _alive(ctx) or tap.fan == null:
+func _burst(ctx: SkillContext, tap: HaeryongSkill, center: Vector2, dir: Vector2, gen: int) -> void:
+	if not _alive(ctx, gen) or tap.fan == null:
 		return
 	if tap.fan.burst_vfx != null:
 		Feedback.vfx_burst(tap.fan.burst_vfx, center, dir, tap.vfx_level, reach * 0.5)

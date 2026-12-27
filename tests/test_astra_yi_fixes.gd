@@ -157,3 +157,23 @@ func test_base_hero_meta_follows_each_run_start() -> void:
 	p.hero = sejong
 	b.begin(p, null, null)
 	assert_object(p.get_meta(RunBuild.META_BASE_HERO)).is_same(sejong)
+
+
+class FakeWorld extends Node:
+	var spawner: EnemySpawner
+
+
+# 구역을 넘기면 늦게 치는 짝패 칼바람은 그만두고 (CastLife.over), 시전 때의 구역 번호를 쥔다.
+func test_late_echo_drops_after_zone_hop() -> void:
+	var w: FakeWorld = auto_free(FakeWorld.new())
+	w.spawner = auto_free(EnemySpawner.new())
+	var ctx := SkillContext.new()
+	ctx.player = auto_free(Player.new())
+	ctx.world = w
+	var gen := CastLife.zone_of(ctx)
+	assert_bool(CastLife.over(ctx, gen)).is_false()
+	var run := SynergyEcho.EchoRun.new(ctx, BladeStormSkill.new(), 1.0, 0.45)
+	w.spawner.zone_gen += 1
+	assert_bool(CastLife.over(ctx, gen)).is_true()
+	assert_bool(run.tick(0.1)).is_true()  # 기다리던 짝패가 새 구역에서 나오지 않는다
+	assert_bool(run.cancelled).is_true()

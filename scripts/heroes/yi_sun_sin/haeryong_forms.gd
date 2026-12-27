@@ -13,11 +13,12 @@ static func after(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: Vec
 	if ctx == null or not is_instance_valid(ctx.player):
 		return
 	var wrap := YiBraidData.get_default().bite_all if s.beats > 1 else YiFinisherFrame.get_default().hit_window  # 꽈배기가 다 문 뒤
+	var gen := CastLife.zone_of(ctx)  # 시전 때의 구역 (넘긴 뒤에는 옛 자리를 치지 않는다)
 	if s.bite_reach > 0.0:
 		TickDelay.after(ctx.player, wrap, func() -> void:
-			_bite(s, ctx, center, dir))
+			_bite(s, ctx, center, dir, gen))
 	if s.shatter_k > 0.0:
-		TickDelay.after(ctx.player, wrap, func() -> void: _shatter(s, ctx, center, dir))
+		TickDelay.after(ctx.player, wrap, func() -> void: _shatter(s, ctx, center, dir, gen))
 
 
 ## 물러 갈 용: 방금 문 꽈배기, 한 마리였으면 그 자리에서 이어 그린 용.
@@ -49,8 +50,8 @@ static func pick(ctx: SkillContext, center: Vector2, reach: float) -> Enemy:
 	return best
 
 
-static func _bite(s: HaeryongSkill, ctx: SkillContext, from: Vector2, dir: Vector2) -> void:
-	if ctx.stopped or not is_instance_valid(ctx.player) or ctx.player.is_dead():
+static func _bite(s: HaeryongSkill, ctx: SkillContext, from: Vector2, dir: Vector2, gen: int) -> void:
+	if ctx.stopped or CastLife.over(ctx, gen):
 		return
 	var center := ctx.player.global_position
 	var en := pick(ctx, center, s.bite_reach)
@@ -65,7 +66,7 @@ static func _bite(s: HaeryongSkill, ctx: SkillContext, from: Vector2, dir: Vecto
 	if fx:
 		fx.gather(at + waist - fx.global_position, body, BITE_AT)
 	TickDelay.after(ctx.player, BITE_AT, func() -> void:  # 이빨이 닿는 틀
-		if ctx.stopped or not is_instance_valid(ctx.player):
+		if ctx.stopped or CastLife.over(ctx, gen):
 			return
 		var t := instance_from_id(who) as Enemy
 		if t == null or not is_instance_valid(t) or t.global_position.distance_to(at) > 70.0:
@@ -78,8 +79,8 @@ static func _bite(s: HaeryongSkill, ctx: SkillContext, from: Vector2, dir: Vecto
 			Feedback.vfx_burst(s.fan.burst_vfx, foot, bite_dir, s.vfx_level, 180.0))
 
 
-static func _shatter(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: Vector2) -> void:
-	if ctx.stopped or not is_instance_valid(ctx.player) or ctx.player.is_dead() or s.fan == null:
+static func _shatter(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: Vector2, gen: int) -> void:
+	if ctx.stopped or CastLife.over(ctx, gen) or s.fan == null:
 		return
 	# center = 그림이 서 있는 시전 자리 그대로 (영웅이 옆으로 내달아도 용 그림과 피해가 같은 자리, 아스트라 12-27 6번)
 	var burst := s.beats > 1  # 한 마리면 터져 나가는 그림이 없으니 용의 끝까지만
@@ -92,7 +93,7 @@ static func _shatter(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: 
 		var delay := 0.0 if not burst else YiBraidData.get_default().burst_time * BURST_HIT * clampf(off.length() / maxf(reach, 1.0), 0.0, 1.0)
 		var who := en.get_instance_id()
 		TickDelay.after(ctx.player, delay, func() -> void:
-			if ctx.stopped or not is_instance_valid(ctx.player):
+			if ctx.stopped or CastLife.over(ctx, gen):
 				return
 			var t := instance_from_id(who) as Enemy
 			if t == null or not is_instance_valid(t):
