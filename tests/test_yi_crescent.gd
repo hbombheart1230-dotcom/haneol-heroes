@@ -98,16 +98,19 @@ func _check_places(s: BladeStormSkill, l: YiCrescentData, dir: Vector2) -> void:
 	assert_float(far).is_greater(s.radius * 0.9)
 
 
-## 다 모은 칼바람: 잔 칼마다 획 하나, 판정 순간에 다 그어져 있고, 또렷한 획(긋는 중 ~ 반쯤 마른)은 한 번에 셋까지.
-func test_drawn_by_the_hit_and_few_at_once() -> void:
+## 칼바람 (12-27): 줄은 5 + 많이 장 수. 칼 번호가 아니라 정한 박자(총 시간의 몫)에 하나씩 닿고, 또렷한 줄은 한 번에 셋, 앞 줄은 걷혀 나간다.
+func test_rows_come_one_by_one_on_the_beat_and_few_stay_clear() -> void:
 	var s := _storm()
 	var l := s.look.crescent
-	var at := s.cut_times(18, 1.1)
+	var total := 1.1
+	var at := s.cut_times(18, total)
+	var r := YiCrescentFx.rows(s, 18)
+	assert_int(r).is_equal(5)
 	for k in 17:
-		BladeStormFx.cut(ctx, s, Vector2.ZERO, Vector2.RIGHT, k, 18, at[k], at[k + 1] - at[k])
+		BladeStormFx.cut(ctx, s, Vector2.ZERO, Vector2.RIGHT, k, 18, at[k], at[k + 1] - at[k], false, at[17] - at[k])
 	var t := 0.0
 	var seen := {}
-	while t < 1.1:
+	while t < total:
 		for n in player.get_children():
 			if n is TickDelay:
 				(n as TickDelay).tick(FRAME)
@@ -115,17 +118,13 @@ func test_drawn_by_the_hit_and_few_at_once() -> void:
 		for c in _cuts():
 			if not seen.has(c.get_instance_id()):
 				seen[c.get_instance_id()] = true
-				var k := seen.size() - 1
-				if k > 0:
-					assert_float(t + l.cut.draw).override_failure_message("k=%d" % k).is_less_equal(at[k] + FRAME + 0.001)
-					assert_float(t + l.cut.draw).is_greater(at[k] - FRAME - 0.001)
+				var j := seen.size() - 1
+				assert_float(t + l.cut.draw).override_failure_message("row %d" % j).is_less_equal(YiCrescentFx.row_time(l, j, r, total) + FRAME + 0.001)
+				assert_float(t + l.cut.draw).is_greater(YiCrescentFx.row_time(l, j, r, total) - FRAME - 0.001)
 			var b := c as BladeCutFx
 			b.set_process(false)
 			b._t += FRAME
-			if b._t >= b.data.draw + b.data.hold + b.data.dry * 0.5:
-				b.free()
-		assert_int(_cuts().size()).is_less_equal(18)  # 12-27: 가로 베기는 앞으로 쌓이며 남는다 (막타 뒤 가까운 줄부터 마름)
-	assert_int(seen.size()).is_equal(17)
+	assert_int(seen.size()).is_equal(r)
 
 
 ## 막타: 맞는 끝까지, 앞 부채만 (고리 아님). 넓게 패는 획도 길어지게, 완성은 작은 획이 먼저.

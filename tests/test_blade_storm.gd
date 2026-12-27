@@ -157,7 +157,7 @@ func test_finish_small_stroke_hits_ahead_and_keeps_the_sum() -> void:
 	_run(0.05)
 	var part := roundi(_last_of(s) * l.pre_share)
 	assert_int(part).is_greater(1)
-	assert_int((_taken(near) - before[0]) - (_taken(far) - before[1])).is_equal(part)  # 잔 칼은 둘 다 맞으니 차이 = 스치는 획 하나
+	assert_int(_taken(near) - before[0]).is_greater_equal(part)  # 가까운 적은 스치는 획의 몫을 받는다 (12-27: 먼 적은 줄이 닿는 때부터 맞아 잔 칼 몫이 달라진다)
 	_run(l.pre_lead + 0.1)
 	assert_int(_taken(near)).is_equal(sum[0])  # 정면 적: 옆 칼은 안 닿고, 합은 그대로
 	assert_int(_taken(far)).is_equal(sum[1])
