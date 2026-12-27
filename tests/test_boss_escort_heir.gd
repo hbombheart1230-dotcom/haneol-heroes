@@ -37,8 +37,6 @@ func before_test() -> void:
 
 func after_test() -> void:
 	for c in sp.get_children():
-		if c is Enemy and (c as Enemy).attack:
-			(c as Enemy).attack.cancel()  # 시작한 예고를 끝내 둔다 (남은 예고가 노드를 남긴다: test_pocket_guard와 같음)
 		c.free()
 	BossSim.reset_globals()
 	EnemyAttack.clock = Callable()
@@ -149,6 +147,7 @@ func test_the_heir_covers_the_gap_with_one_line() -> void:
 	assert_float(near.attack.data.windup).is_equal(d.windup)
 	assert_float(near.attack.data.width).is_less_equal(d.max_width)
 	assert_object(near.attack.data.follow_up).is_null()
+	near.attack.cancel()  # 시작한 예고를 끝내 둔다: 쏘기 예고 층이 한 프레임 늦게 붙어, 그 앞에 시험이 끝나면 노드로 남는다
 
 
 ## 이어받는 순간 서서 무기를 치켜든다 (있던 외침 동작). 그동안 걷지도 치지도 않고, 끝나면 대장 곁으로 걷는다. 공격하던 적은 끝낸 뒤에 잇는다.
