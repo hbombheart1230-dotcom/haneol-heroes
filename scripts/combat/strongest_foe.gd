@@ -39,6 +39,15 @@ static func seen(en: Enemy) -> bool:
 	return not view.has_area() or AimKeep.on_screen(en, view)
 
 
+## 몸(발에서 머리까지)이 화면에 조금이라도 걸친 적인가 (카메라가 없으면 늘 참): 맞는 순간의 규칙.
+static func peeks(en: Enemy) -> bool:
+	var view := _view([en] as Array[Enemy])
+	if not view.has_area():
+		return true
+	var tall := en.data.sprite_offset * EnemySprite.look(en) * 2.0 if en.data else Vector2.ZERO
+	return view.intersects(Rect2(en.global_position, Vector2.ZERO).expand(en.global_position + tall).grow(en.body_radius * en.size_mult))
+
+
 ## 화면 안 적만 (곧게 뻗는 기술·칼바람이 칠 수 있는 적).
 static func in_sight(foes: Array) -> Array[Enemy]:
 	var out: Array[Enemy] = []

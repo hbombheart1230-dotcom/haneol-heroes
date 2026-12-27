@@ -131,3 +131,23 @@ func test_long_skills_leave_the_foes_off_screen_alone() -> void:
 			assert_int(int(e.get_meta(&"n"))).override_failure_message("%s 화면 밖 %s" % [row, e.position]).is_equal(0)
 		for e: Enemy in enemies:
 			e.free()
+
+
+## 몸이 화면에 조금이라도 걸치면 보이는 적이다. 끌어서 거리까지 고른 성좌진만 화면 밖도 맞힌다 (다른 기술은 끌어도 화면 안만).
+func test_a_body_across_the_edge_counts_and_a_dragged_constellation_goes_past_it() -> void:
+	_build(load("res://data/heroes/sejong.tres"))
+	var cam: Camera2D = auto_free(Camera2D.new())
+	add_child(cam)
+	cam.make_current()
+	cam.force_update_scroll()
+	var view := CameraView.rect(get_viewport())
+	var half := _foe(Vector2(view.end.x + 8.0, view.get_center().y), SOLDIER)  # 발은 밖, 몸은 걸침
+	var out := _foe(Vector2(view.end.x + 200.0, view.get_center().y), SOLDIER)
+	for row: Array in [[&"charge", false, false], [&"charge", true, true]]:
+		ctx.skill = player.hero.kit.get(row[0])
+		ctx.aim_steered = row[1]
+		ctx.aim_reach_chosen = row[1]
+		assert_bool(ctx.hit(half, 1)).is_true()
+		assert_bool(ctx.hit(out, 1)).override_failure_message(str(row)).is_equal(row[2])
+	ctx.skill = (load("res://data/heroes/yi_sun_sin.tres") as HeroData).kit.dash
+	assert_bool(ctx.hit(out, 1)).is_false()
