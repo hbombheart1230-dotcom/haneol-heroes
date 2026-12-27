@@ -52,6 +52,11 @@ var _fx_at := PackedFloat32Array()
 var _fx_call: Array[Callable] = []
 var _age: float = 0.0
 var _sound_i: int = 0
+var _gen := 0  ## 태어난 구역의 번호 (CastLife)
+
+
+func _ready() -> void:
+	_gen = CastLife.zone_of(ctx)
 
 
 ## 총 피해·총 넉백을 n타로 나눈다: 앞 타들은 1, 마지막 타는 last_weight 비중. 앞 타 밀기는 push_share를 나눠, 나머지는 마지막에.
@@ -174,6 +179,9 @@ func on_caught(hb: HurtBox2D) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if CastLife.over(ctx, _gen):  # 영웅이 쓰러졌거나 구역을 넘겼다: 남은 타·박자를 버린다
+		cancel()
+		return
 	_age += delta
 	for j in range(_fx_at.size() - 1, -1, -1):
 		if _fx_at[j] <= _age:
