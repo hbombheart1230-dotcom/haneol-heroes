@@ -16,14 +16,14 @@ extends SetPieceSceneData
 @export var rows: int = 20  ## 길을 따라 거품을 떨구는 자리 수 (양옆, 가까운 것과 먼 것)
 @export var reach: Vector2 = Vector2(0.1, 0.62)  ## 거품이 밀려나 멈추는 거리: 물 앞의 빠르기로 떠나 저마다 이만큼에서 선다
 @export var dry: Vector2 = Vector2(0.4, 0.75)  ## 마르기까지
-@export var turn: float = 0.55  ## 갈라진 물의 기운 각도 (라디안)
+@export var turn: float = 0.0  ## 갈라진 물의 기운 각도 (라디안)
 
 @export_group("물마루 덩이")
 @export var crest: SetPieceCrowdData  ## 한 장 물마루 그림, 낱낱이 따로 솟고 부서진다
 @export var crest_rise: float = 0.12  ## 솟는 시간
 @export var crest_life: Vector2 = Vector2(0.45, 0.75)  ## 부서지기까지 (짧게는, 길게는)
 @export var foam_size: float = 2.1  ## 거품 획 크기 (AllyWake 대비)
-@export var hero_clear: float = 200.0  ## 영웅·적장 옆 (덩이 반 폭까지) 이만큼(px) 안의 덩이는 몸 아래로
+@export var hero_clear: float = 300.0  ## 영웅·적장 옆 (덩이 반 폭까지) 이만큼(px) 안의 덩이는 몸 아래로
 
 @export_group("물보라")
 @export var foam_tex: Texture2D  ## 낱장 (3 × 2칸)
