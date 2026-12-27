@@ -220,6 +220,7 @@ func _heads(on: Node2D, up: bool) -> void:
 		var tan := (point(h + 0.01) - point(h - 0.01)).normalized()
 		on.draw_set_transform(at, tan.angle() - data.head_angle * side, Vector2(1.0, side))
 		var s := data.head_size * _size() * lerpf(0.5, 1.0, clampf(h / maxf(data.rise, 0.001), 0.0, 1.0))
+		s *= maxf(data.head_min_w / maxf(s.x, 1.0), 1.0) if data.head_min_w > 0.0 and h >= data.rise else 1.0
 		if data.head_rim.a > 0.0:  # 먹 테두리 먼저
 			var o := s * data.head_rim_size
 			on.draw_texture_rect(data.head_tex, Rect2(Vector2(-s.x * data.head_neck - (o.x - s.x) * 0.5, -o.y * 0.5), o), false,
