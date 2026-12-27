@@ -4,11 +4,15 @@
 [ext_resource type="Script" path="res://scripts/data/hard_fx_data.gd" id="1_h"]
 [ext_resource type="Resource" path="res://data/vfx/flow/mukpo_claw.tres" id="claw"]
 [ext_resource type="Resource" path="res://data/vfx/flow/jungnim_scythe_hard.tres" id="scythe"]
+[ext_resource type="Resource" path="res://data/vfx/flow/jungnim_leaf_pounce.tres" id="pounce"]
+[ext_resource type="Resource" path="res://data/vfx/flow/jungnim_leaf_raise.tres" id="raise"]
 [ext_resource type="Resource" path="res://data/vfx/hit/acorn_shell.tres" id="shell"]
 
 [resource]
 script = ExtResource("1_h")
 claws = {"mukpodo_squirrel/앞발 할퀴기": ExtResource("claw")}
 last_cuts = {"chochungdo2_mantis/낫 2연 베기": ExtResource("scythe")}
+land_leaves = {"chochungdo2_mantis/뛰어 덮치기": ExtResource("pounce")}
+raise_leaves = {"chochungdo2_mantis/beat_stance": ExtResource("raise")}
 shell = ExtResource("shell")
 shell_r = 1.1

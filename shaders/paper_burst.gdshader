@@ -13,6 +13,9 @@ uniform float near_px = 420.0;  // 가장 센 데의 반 너비 (영웅 둘레)
 uniform vec4 ink : source_color = vec4(0.05, 0.05, 0.05, 1.0);
 uniform vec4 lit : source_color = vec4(1.0, 0.98, 0.92, 1.0);
 
+uniform vec2 clear_at = vec2(0.0);  // 먹을 비울 자리 (UV.x, 선에서 옆 px)
+uniform float clear_px = 0.0;
+
 const float CELL = 64.0;
 
 float rnd(float n) {
@@ -74,5 +77,8 @@ void fragment() {
 	float cover = max(a.x, a.y * 0.34) * gone;
 	vec3 c = mix(mix(ink.rgb * 3.4, ink.rgb, a.x), lit.rgb, core);
 	cover = max(cover, core);
+	if (clear_px > 0.0) {
+		cover *= sm(clear_px, clear_px * 1.3, length(vec2(UV.x, UV.y * half_px) - clear_at));
+	}
 	COLOR = vec4(c * cover, cover);
 }

@@ -14,6 +14,7 @@ static func windup(e: Enemy) -> void:
 	BossHitFx.brace(e)
 	PowderJarFx.start(e)
 	BambooReapFx.stand(e)
+	HardFx.windup(e)
 	LassoSnareFx.stand(e)
 	lead_brush(e)
 	if e.attack and e.attack.data and e.attack.data.leap:

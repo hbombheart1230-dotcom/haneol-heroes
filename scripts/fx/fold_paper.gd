@@ -143,10 +143,9 @@ func fold() -> void:
 			_angle[side][i] = d.clap_angle
 			_spin[side][i] = 0.0
 			_bend[side][i] = 0.0
-	PaperBurst.play(self, dir, length, (hero_s - 0.5) * length, half)
-	if HardFx.on():  # 어려움: 접힌 솔기에서 먹이 한 번 더
-		var at := (hero_s - 0.5) * length
-		TickDelay.after(self, HardFxData.data().fold_again, func() -> void: PaperBurst.play(self, dir, length, -at, half))
+	var burst := PaperBurst.play(self, dir, length, (hero_s - 0.5) * length, half)
+	if HardFx.on():  # 어려움: 영웅 둘레는 비우고, 선의 양쪽에서 먹이 한 번 더
+		burst.ends(HardFxData.data(), get_tree().get_first_node_in_group(&"player") as Node2D)
 	var fb := Feedback.instance
 	if fb:
 		fb.play(&"w_scroll", 0.0, 0.8)

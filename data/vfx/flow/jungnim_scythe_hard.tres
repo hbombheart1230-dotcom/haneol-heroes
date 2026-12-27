@@ -1,19 +1,28 @@
-[gd_resource type="Resource" script_class="BladeCutData" format=3]
+[gd_resource type="Resource" script_class="ScratchData" format=3]
 
-; 죽림공 낫 2연의 둘째 획 (33, 어려움): 첫 획보다 분명히 굵고 잎이 획을 따라 흩날린다. 색은 낫 그대로.
-[ext_resource type="Script" path="res://scripts/data/blade_cut_data.gd" id="1_c"]
-[ext_resource type="Resource" path="res://data/vfx/flow/jungnim_palette.tres" id="pal"]
+; 죽림공 낫 2연의 둘째 획 (33, 어려움): 초록 붓 결 + 끊기는 흰 선, 끝은 댓잎처럼 갈라지고 잎이 흩날린다.
+[ext_resource type="Script" path="res://scripts/data/scratch_data.gd" id="1_s"]
 
 [resource]
-script = ExtResource("1_c")
-palette = ExtResource("pal")
-depth = 0.95
-cover = 0.3
-inner_fade = 0.35
-edge_px = 11.0
-hold = 0.16
-dry = 0.4
-leaves = 30
-leaf_px = 30.0
-leaf_fly = 210.0
-leaf_life = 0.9
+script = ExtResource("1_s")
+under = Color(0.06, 0.24, 0.09, 0.95)
+under_hairs = 6
+main = Color(0.24, 0.55, 0.2, 0.95)
+main_hairs = 9
+top = Color(0.93, 0.97, 0.86, 0.95)
+top_hairs = 2
+hair_px = 9.0
+head_w = 0.2
+bow = 0.45
+split = 0.55
+tines = 3
+fork = 0.3
+jitter = 3.5
+gaps = 0.2
+hold = 0.2
+dry = 0.35
+leaves = 26
+leaf = Color(0.28, 0.56, 0.22, 1)
+leaf_px = 26.0
+leaf_fly = 190.0
+leaf_life = 0.85
