@@ -4,8 +4,8 @@ extends SetPieceSceneData
 ## 자리는 화면 몫 (x = 화면 폭, y = 화면 높이, 가운데 0, 오른 날개 기준 — 왼 날개는 거울). 시간 u는 AllyShow와 같다 (치는 순간 0).
 
 @export_group("날개 (굽은 줄의 네 점)")
-@export var arm_open: PackedVector2Array = PackedVector2Array([Vector2(0.12, 0.44), Vector2(0.16, 0.40), Vector2(0.36, 0.12), Vector2(0.50, -0.36)])
-@export var arm_shut: PackedVector2Array = PackedVector2Array([Vector2(0.12, 0.44), Vector2(0.17, 0.40), Vector2(0.34, 0.12), Vector2(0.41, -0.38)])
+@export var arm_open: PackedVector2Array = PackedVector2Array([Vector2(0.12, 0.40), Vector2(0.16, 0.36), Vector2(0.36, 0.09), Vector2(0.50, -0.36)])
+@export var arm_shut: PackedVector2Array = PackedVector2Array([Vector2(0.12, 0.40), Vector2(0.17, 0.36), Vector2(0.34, 0.09), Vector2(0.41, -0.38)])
 @export var close: Vector2 = Vector2(-0.3, 0.0)  ## 오므라드는 때 (처음 → 끝)
 
 @export_group("판옥선")
@@ -33,7 +33,7 @@ extends SetPieceSceneData
 @export var arc: float = 0.35  ## 포물선 높이 (AllyShowData.arc_height 대비)
 @export var volley_scale: float = 1.2  ## 마지막 일제 포의 불·연기 크기
 @export var flame_tex: Texture2D  ## 포구 불: 왼쪽이 굵고 오른쪽으로 갈라지는 붓 불꽃
-@export var flame_size: Vector2 = Vector2(150, 62)
+@export var flame_size: Vector2 = Vector2(185, 80)
 @export var flame_life: float = 0.17
 @export var soot: Vector3 = Vector3(56, 120, 0.42)  ## 포구 먹 연기 (처음 크기, 다 퍼진 크기 px, 걷히는 시간 초)
 @export var soot_color: Color = Color(0.2, 0.2, 0.26, 0.6)

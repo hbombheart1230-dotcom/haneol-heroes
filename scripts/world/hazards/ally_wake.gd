@@ -84,7 +84,8 @@ func dash(at: Vector2, way: Vector2, side: float, age: float, seed: float, size:
 	var n := x.orthogonal() * side
 	var bend := (dice(seed, 13.0) - 0.5) * th * 1.4
 	var col := Color(d.foam_color, d.foam_color.a * alpha * minf(age / 0.08, 1.0) * minf(dry * 1.8, 1.0))
-	_strip(_foam, at + x * ln * 0.5, -x * ln, n * th, bend * n, Vector2(0.0, 1.0), Vector2(0.0, 1.0), col, col)
+	var cut := (1.0 - d.piece) * 0.6 * dice(seed, 17.0)
+	_strip(_foam, at + x * ln * 0.5, -x * ln, n * th, bend * n, Vector2(cut, cut + d.piece), Vector2(0.0, 1.0), col, Color(col, col.a * 0.25))
 
 
 ## 배 바로 뒤 짙은 물: 짧게, 뒤로 갈수록 사라진다.

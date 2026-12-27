@@ -5,7 +5,8 @@ extends Resource
 @export var foam_tex: Texture2D  ## 왼쪽이 굵고 오른쪽으로 끊겨 사라지는 흰 물마루 획
 @export var every: float = 0.08  ## 거품 획을 떨구는 사이 (양옆 하나씩)
 @export var life: Vector2 = Vector2(0.45, 0.8)  ## 거품이 마르기까지 (짧게는, 길게는)
-@export var dash: Vector2 = Vector2(0.17, 0.05)  ## 획의 길이·굵기
+@export var dash: Vector2 = Vector2(0.16, 0.045)  ## 획의 길이·굵기
+@export var piece: float = 0.5  ## 그림에서 한 획이 쓰는 길이 몫 (획마다 다른 데서 잘라, 물마루가 가늘게 늘어나지 않게)
 @export var start: float = 0.03  ## 처음 갈라진 자리 (배 가운데에서 옆으로)
 @export var drift: float = 0.13  ## 마를 때까지 옆으로 밀려나는 거리
 @export var splay: float = 0.5  ## 두 갈래가 벌어지는 각도 (라디안)
