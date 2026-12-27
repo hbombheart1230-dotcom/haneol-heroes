@@ -68,12 +68,14 @@ static func spread(s: CritterSkill, ctx: SkillContext, from: Enemy) -> int:
 		return e != from and open(e) and not CritterSwat.is_boss_tier(e) and e.global_position.distance_to(at) <= REACH)
 	_store(s, ctx, from)
 	var stops: Array[PackedVector2Array] = []
+	var prey: Array[Array] = []  # stops와 나란히: 그 자리에서 물 적
 	var bitten := 0
 	if foes.is_empty():
 		if CritterSwat.is_boss_tier(from):
 			return 0
 		for i in THREADS:  # 홀로 선 적: 셋이 한 바퀴씩 돌아와 문다
 			stops.append(PackedVector2Array([at, at + Vector2.from_angle(TAU * i / THREADS + 0.5) * 110.0, at]))
+			prey.append([null, null, from])
 			TickDelay.after(host, SaThreadFx.LEG * 2.0, _bite.bind(ctx, weakref(from), _thread_dmg(s, from), home))
 			bitten += 1
 	for chain: Array in chains_of(at, foes):
@@ -83,7 +85,8 @@ static func spread(s: CritterSkill, ctx: SkillContext, from: Enemy) -> int:
 			TickDelay.after(host, SaThreadFx.LEG * (way.size() - 1), _bite.bind(ctx, weakref(e), _thread_dmg(s, e), home))
 			bitten += 1
 		stops.append(way)
-	SaThreadFx.cast(ctx, at, stops, SIZE)
+		prey.append([null] + chain)
+	SaThreadFx.cast(ctx, at, stops, SIZE, prey)
 	return bitten
 
 

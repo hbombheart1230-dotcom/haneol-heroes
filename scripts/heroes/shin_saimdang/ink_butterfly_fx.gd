@@ -22,6 +22,7 @@ const DRY: Array[Color] = [Color(0.2, 0.09, 0.32), Color(0.82, 0.66, 0.98), Colo
 const HERO := Rect2(0, -64, 46, 82)  ## 영웅 몸 [가운데, 반 크기]
 const NAMES: Array[StringName] = [&"deep", &"mid", &"paper", &"pool"]
 const MARK := 0.3
+const TELL := 0.5       ## 대장이 치는 예고 동안 그 몸 위 획의 진하기 몫 (몸짓이 예고라서)
 const CUT := 0.07       ## 스친 획이 다 그어지는 초
 const TRAIL := 34.0     ## 날개 끝이 끄는 획의 굵기 px
 const STROKES := 4     ## 획을 긋는 졸병 수 (맞는 차례)
@@ -91,7 +92,18 @@ func mark(en: Enemy) -> void:
 	if not big:
 		_left -= 1
 	if big or _left >= 0:
-		_marks.append({"at": en.global_position - global_position + Vector2(0, -26), "t": _t, "dir": Vector2.from_angle(_face() + VfxRng.range_f(-0.25, 0.25)), "size": 190.0 if big else VfxRng.range_f(115.0, 145.0), "bend": 0.2 if _marks.size() % 2 == 0 else -0.2})
+		_marks.append({"at": en.global_position - global_position + Vector2(0, -26), "t": _t, "dir": Vector2.from_angle(_face() + VfxRng.range_f(-0.25, 0.25)), "size": 190.0 if big else VfxRng.range_f(115.0, 145.0), "bend": 0.2 if _marks.size() % 2 == 0 else -0.2,
+			"boss": weakref(en) if big else null, "dim": TELL if big and _telling(en) else 1.0})
+
+
+static func _telling(e: Enemy) -> bool:
+	return e.attack != null and e.attack.state == EnemyAttack.State.WINDUP
+
+
+## 획의 진하기 몫 한 걸음: 예고 동안 TELL로, 아니면 1로 (0.05초에 걸쳐). boss = 졸병이면 null.
+static func dim_step(now: float, boss: WeakRef, delta: float) -> float:
+	var e: Enemy = boss.get_ref() as Enemy if boss else null
+	return move_toward(now, TELL if e and _telling(e) else 1.0, delta * 10.0)
 
 
 func life() -> float:
@@ -102,6 +114,8 @@ func _process(delta: float) -> void:
 	_t += delta
 	if _t >= life():
 		queue_free()
+	for m in _marks:
+		m["dim"] = dim_step(m["dim"], m["boss"], delta)
 	var k := smoothstep(SHUT * 0.7, LIFT, _t)  # 접힌 먹에 빛깔이 돈다
 	for i in NAMES.size():
 		_mat.set_shader_parameter(NAMES[i], WET[i].lerp(DRY[i], k))
@@ -269,7 +283,7 @@ func _paint_cuts() -> void:
 		var go: Vector2 = (m["dir"] as Vector2) * float(m["size"])
 		var line := SaBrushBatch.arc((m["at"] as Vector2) - go * 0.55, (m["at"] as Vector2) + go * 0.6, float(m["bend"]), 10)
 		SaThreadFx.hairs(b, line, float(m["size"]) * 0.3, func(x: float) -> float: return smoothstep(0.0, 0.2, x + 0.1) * (1.0 - 0.55 * x),
-			clampf(k * 1.5 - 0.6, 0.0, 0.85), clampf((_t - float(m["t"])) / CUT, 0.15, 1.0), 1.0 - k * k * k)
+			clampf(k * 1.5 - 0.6, 0.0, 0.85), clampf((_t - float(m["t"])) / CUT, 0.15, 1.0), (1.0 - k * k * k) * float(m["dim"]))
 	_spare(b, first, false)  # 스친 획은 대장 몸 위에도 (0.3초)
 	b.flush(_cut, SaBrushBatch.LINE)
 

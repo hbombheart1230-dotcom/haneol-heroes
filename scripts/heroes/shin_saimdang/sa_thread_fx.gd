@@ -20,13 +20,14 @@ const SPLIT := 0.3      ## 먹 바탕은 획 끝의 이 몫 앞에서 멈춘다:
 
 var knots: Array[PackedVector2Array] = []    ## 나비마다: 꿴 자리들 (줄이 당겨질 때의 곧은 길)
 var threads: Array[PackedVector2Array] = []  ## 나비마다: 떠난 곳, 지나는 적들
+var bites: Array[Dictionary] = []            ## 무는 획마다 {i 나비, k 몇째 자리, foe 적, at 자리, live 물 적이 서 있나, done 물었나}
 var size := 150.0
 var _t := 0.0
 var _low: Node2D
 
 
-## stops = 나비마다 들르는 자리들 (세계 좌표, 첫 자리 = 떠난 곳).
-static func cast(ctx: SkillContext, at: Vector2, stops: Array[PackedVector2Array], p_size: float) -> SaThreadFx:
+## stops = 나비마다 들르는 자리들 (세계 좌표, 첫 자리 = 떠난 곳). prey = stops와 나란히 그 자리에서 물 적 (없으면 null: 획 없음).
+static func cast(ctx: SkillContext, at: Vector2, stops: Array[PackedVector2Array], p_size: float, prey: Array[Array]) -> SaThreadFx:
 	if ctx == null or not is_instance_valid(ctx.fx) or stops.is_empty():
 		return null
 	var n := SaThreadFx.new()
@@ -35,6 +36,10 @@ static func cast(ctx: SkillContext, at: Vector2, stops: Array[PackedVector2Array
 		n.knots.append(s)
 		for i in s.size():
 			n.knots[-1][i] = s[i] - at
+	for i in prey.size():
+		for k in prey[i].size():
+			if is_instance_valid(prey[i][k]):
+				n.bites.append({"i": i, "k": k, "foe": weakref(prey[i][k]), "at": stops[i][k] - at, "live": true, "done": false})
 	n.size = p_size
 	ctx.add_to_world(n, at)
 	n.z_index = 6
@@ -69,8 +74,23 @@ func _process(delta: float) -> void:
 	if _t >= end + maxf(TAUT + WIPE, STITCH):
 		queue_free()
 		return
+	_follow()
 	queue_redraw()
 	_low.queue_redraw()
+
+
+## 무는 획은 닿는 순간 적이 선 자리에. 닿기 전에 쓰러지거나 숨은 적의 획은 거둔다 (빈자리에 튀지 않게).
+## 살았는지는 닿기 바로 앞 틀까지만 본다: 이 한 입에 쓰러진 적에게는 획이 남는다.
+func _follow() -> void:
+	for m in bites:
+		if m["done"]:
+			continue
+		m["done"] = _t >= int(m["k"]) * LEG
+		var e := (m["foe"] as WeakRef).get_ref() as Enemy
+		if not m["done"]:
+			m["live"] = e != null and CritterForms.open(e)
+		if e and m["live"]:
+			m["at"] = e.global_position - global_position
 
 
 func _draw_low() -> void:
@@ -136,7 +156,7 @@ static func _strand(b: SaBrushBatch, mid: PackedVector2Array, side: PackedVector
 				b.idx.append(v)
 
 
-## 홀로 선 적을 한 바퀴 돌아와 무는 줄인가 (가운데 자리에는 적이 없다).
+## 홀로 선 적을 한 바퀴 돌아와 무는 줄인가 (가운데 자리에서는 눌리지 않는다).
 func _loops(i: int) -> bool:
 	return knots[i][0].is_equal_approx(knots[i][-1])
 
@@ -144,20 +164,21 @@ func _loops(i: int) -> bool:
 ## 무는 순간: 줄을 가로질러 튀는 짧은 획 하나. 뒤로 갈수록 크고, 마지막 적이 가장 크다.
 func _stitches() -> void:
 	var b := SaBrushBatch.new()
-	for i in threads.size():
+	for m in bites:
+		var i: int = m["i"]
+		var k: int = m["k"]
 		var w := threads[i]
 		var n := legs(w)
-		for k in range(n if _loops(i) else 1, n + 1):
-			var age := (_t - k * LEG) / STITCH
-			if age < 0.0 or age >= 1.0:
-				continue
-			var go := (w[k * STEPS] - w[k * STEPS - 2]).normalized().rotated(1.1 if (i + k) % 2 == 0 else -1.1)
-			var long := size * (0.5 + 0.5 * k / n)
-			var at := w[k * STEPS] + Vector2(0, -24.0)
-			var line := SaBrushBatch.arc(at - go * long * 0.5, at + go * long * 0.5, 0.16, 8)
-			var from := clampf(age * 1.5 - 0.6, 0.0, 0.85)
-			var to := minf(0.35 + age * 5.0, 1.0)
-			hairs(b, line, long * 0.24, func(u: float) -> float: return smoothstep(0.0, 0.12, u + 0.07) * (1.0 - 0.6 * u), from, to, 1.0 - age * age)
+		var age := (_t - k * LEG) / STITCH
+		if not m["done"] or not m["live"] or age >= 1.0:
+			continue
+		var go := (w[k * STEPS] - w[k * STEPS - 2]).normalized().rotated(1.1 if (i + k) % 2 == 0 else -1.1)
+		var long := size * (0.5 + 0.5 * k / n)
+		var at := (m["at"] as Vector2) + Vector2(0, -24.0)
+		var line := SaBrushBatch.arc(at - go * long * 0.5, at + go * long * 0.5, 0.16, 8)
+		var from := clampf(age * 1.5 - 0.6, 0.0, 0.85)
+		var to := minf(0.35 + age * 5.0, 1.0)
+		hairs(b, line, long * 0.24, func(u: float) -> float: return smoothstep(0.0, 0.12, u + 0.07) * (1.0 - 0.6 * u), from, to, 1.0 - age * age)
 	b.flush(self, SaBrushBatch.LINE)
 
 
