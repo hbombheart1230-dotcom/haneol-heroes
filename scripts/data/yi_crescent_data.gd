@@ -23,7 +23,7 @@ extends Resource
 @export var row_near: float = 130.0
 @export var row_far_k: float = 0.9
 @export var row_bend: Vector2 = Vector2(40.0, 58.0)
-@export var row_t: Vector2 = Vector2(0.10, 0.55)  ## 줄이 닿는 때 = 총 시간 × (첫 줄 ~ 마지막 줄)
+@export var row_t: Vector2 = Vector2(0.06, 0.50)  ## 줄이 닿는 때 = 총 시간 × (첫 줄 ~ 마지막 줄)
 @export var row_size: PackedFloat32Array = PackedFloat32Array([0.45, 0.52, 0.60, 0.68, 0.76])  ## 줄 크기 = 큰 파도(띠 폭 = 반경)의 몫
 @export var row_wave_k: float = 0.3  ## 위 몫에 곱 (줄 사이에 바닥이 보이게)
 @export var lift_s: float = 0.1  ## 긋는 첫 이 초만 적 위
