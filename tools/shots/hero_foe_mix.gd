@@ -6,6 +6,7 @@ extends SceneTree
 
 const SAVE := [3, 5, 7, 9, 12, 15, 18, 22, 26]
 const LEAD := 0.12
+var _hush := ""  ## nohero·nofoe: 그쪽 칼 궤적(BladeTrailFx)을 숨긴 벌 — 몸 옆 흰 자락의 주인 찾기
 const SCENES := [
 	{"slot": SkillCaster.Slot.COUNTER, "boss": "duel_combo1", "elite": ["waegun_elite", 3], "at": Vector2(120, -110), "by": Vector2(-150, -40), "lead": 0.12},
 	{"slot": SkillCaster.Slot.DASH, "boss": "duel_combo2", "elite": ["waegun_elite", 3], "at": Vector2(130, -120), "by": Vector2(-160, -60), "lead": 0.1},
@@ -47,7 +48,8 @@ func _run() -> void:
 		quit()
 		return
 	for look in (a.slice(1) if a.size() > 1 else PackedStringArray(["old", "sand", "ash"])):
-		_wear(look)
+		_wear("old" if look.begins_with("no") else look)
+		_hush = look
 		for k in SCENES.size():
 			await _scene(main, sp, hero, spot, SCENES[k], "%s/%s_%d" % [a[0], look, k])
 	print("MIX done")
@@ -59,7 +61,7 @@ func _wear(look: String) -> void:
 	var fx := load("res://data/vfx/enemy/waki_fx.tres") as EnemyFxSet
 	var n := {"old": "wind"}.get(look, look) as String
 	fx.element = load("res://data/vfx/element/waki_%s.tres" % n)
-	fx.core_color = {"old": Color(0.85, 0.95, 1), "sand": Color(0.88, 0.775, 0.67), "ash": Color(0.72, 0.71, 0.69)}[look]
+	fx.core_color = {"old": Color(0.85, 0.95, 1), "sand": Color(0.87, 0.825, 0.735), "ash": Color(0.72, 0.71, 0.69)}[look]
 	fx.link_color = Color(fx.core_color, 0.9)
 	for v: SkillVfxData in fx.flip_swap.values():
 		v.flip_cue = load("res://data/vfx/flipbook/waki_gale%s_cue.tres" % ("" if look == "old" else "_" + n))
@@ -135,8 +137,11 @@ func _scene(main: Node, sp: EnemySpawner, hero: Player, spot: Vector2, s: Dictio
 			hit = f
 			for e: Enemy in [boss, foe]:
 				e.attack.hold(9999.0)
-			_near(root, hero.global_position)
 			print("MIX %s strike %d foe %s" % [path.get_file(), f, foe.attack.state])
+		if _hush == "nohero":
+			hero.find_children("BladeTrailFx", "", true, false).map(func(n: Node) -> void: n.visible = false)
+		elif _hush == "nofoe":
+			sp.find_children("*", "BladeTrailFx", true, false).map(func(n: Node) -> void: n.visible = false)
 		await RenderingServer.frame_post_draw
 		if hit >= 0:
 			if SAVE.has(f - hit):
@@ -144,14 +149,6 @@ func _scene(main: Node, sp: EnemySpawner, hero: Player, spot: Vector2, s: Dictio
 			if f - hit > SAVE[-1]:
 				return
 	print("MIX no strike ", path)
-
-
-## 영웅 둘레에 떠 있는 그림의 주인 (몸 옆 흰 자락이 누구 것인지).
-func _near(n: Node, at: Vector2) -> void:
-	if n is Node2D and n.is_visible_in_tree() and n.get_script() and (n as Node2D).global_position.distance_to(at) < 260.0:
-		print("MIX near %s %s %s" % [(n.get_script() as Script).resource_path.get_file(), n.get_path(), (n as Node2D).modulate])
-	for c in n.get_children():
-		_near(c, at)
 
 
 ## 그 전장 대장의 기술 셋 (꼴이 다른 것부터) + 중장·정예의 베기나 내려찍기.
