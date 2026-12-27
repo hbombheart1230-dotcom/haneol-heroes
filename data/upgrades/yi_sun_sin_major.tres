@@ -469,6 +469,27 @@ property = &"leave_path_time"
 op = 0
 value = 4.0
 
+[sub_resource type="Resource" id="Mod_major_tide_c1"]
+script = ExtResource("3_mod")
+target = &"dash"
+property = &"leave_path_thick"
+op = 0
+value = 0.6
+
+[sub_resource type="Resource" id="Mod_major_tide_c2"]
+script = ExtResource("3_mod")
+target = &"dash"
+property = &"leave_path_bright"
+op = 0
+value = 0.6
+
+[sub_resource type="Resource" id="Mod_major_tide_c3"]
+script = ExtResource("3_mod")
+target = &"dash"
+property = &"brush_w_k"
+op = 1
+value = 1.3
+
 [sub_resource type="Resource" id="Up_major_tide"]
 script = ExtResource("2_up")
 vfx_level_gain = 1
@@ -484,7 +505,7 @@ icon = ExtResource("icon_major_burst")
 color = Color(0.2, 0.5, 0.9, 1)
 max_stacks = 1
 weight = 0.0
-chosen_mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_tide_c0")])
+chosen_mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_tide_c0"), SubResource("Mod_major_tide_c1"), SubResource("Mod_major_tide_c2"), SubResource("Mod_major_tide_c3")])
 
 [sub_resource type="Resource" id="Up_pair_wave"]
 script = ExtResource("2_up")

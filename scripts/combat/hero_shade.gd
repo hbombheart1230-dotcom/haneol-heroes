@@ -16,6 +16,9 @@ const STAND := 65.0     ## 적 앞에 서는 거리
 const STRONG_SIDE := 260.0  ## 센 적은 길 옆으로 이만큼(px)까지도 고른다
 const REACH := 150.0    ## 물길 끝 너머로 찾는 거리
 const BODY := Color(0.17, 0.2, 0.34, 0.92)   ## 먹빛이 바탕인 몸 (곱해 그린다: 갑옷 무늬는 어렴풋, 명량 적 그림자처럼 어둡고 덜 선명하게)
+const TRACE_W := 44.0      ## 분신이 달려온 길 띠 폭 (px, 18 → 또렷하게)
+const TRACE_TIME := 0.7    ## 길이 남는 초 (0.4 → 분신이 베는 순간까지 보이게)
+const TRACE_BRIGHT := 1.0  ## (0.5 → 그대로 밝게)
 const EDGE := Color(0.45, 0.78, 1.0, 0.7)  ## 남색·물빛은 가장자리 테에만
 
 var ctx: SkillContext
@@ -109,7 +112,7 @@ func _physics_process(delta: float) -> void:
 		if k >= 1.0 and not _traced:  # 달려온 길 한 줄: 파도격 물결 띠 (발 뒤 물길 자국)
 			_traced = true
 			if skill != null and skill.vfx_impact and skill.vfx_impact.strip:
-				YiSwingStroke.strip(ctx, skill.vfx_impact.strip, _from, _to, 18.0, 0.4, 0.0, 0.5)
+				YiSwingStroke.strip(ctx, skill.vfx_impact.strip, _from, _to, TRACE_W, TRACE_TIME, 0.0, TRACE_BRIGHT)
 		if run_t >= RUN + BREATH and not _cut:
 			_slash()
 	_alpha = clampf(_t / APPEAR, 0.0, 1.0) * clampf((APPEAR + RUN + BREATH + CUT + FADE - _t) / FADE, 0.0, 1.0)
