@@ -1,7 +1,7 @@
 extends SceneTree
 ## 대장 디버프 기술 영상 (12-23): 그 전장 대장이 디버프 공격(EnemyAttackData.debuff)을 정한 거리에서 쓰는 장면을 이어서 찍는다.
 ## godot --path . --resolution 540x960 --fixed-fps 60 -s res://tools/shots/boss_debuff_clip.gd -- <out 폴더> <전장 id> <영웅 id> <난이도 0~2> <손 이름들 - 로> [공격 차례]
-## mute = 글 없이 가만히 · wade = 꿀 위를 거닒 · cut = 연기를 가로질러 내달음 · break = 방패를 쳐서 깨고 그 자리로 (방패 우리) · 손: stand = 가만히 끌려감 · near = 붙어 있다 맞고 가만히 · walk = 반대로 걸음 · free = 0.35초 뒤 빠져나옴 (내닫기·두드리기) · miss = 예고를 보고 옆으로 비킴 · skate = 젖은 바닥 위를 걷다 서고 돌아서고, 끝에 내닫아 나감
+## read = 게임 그대로의 글까지 · mute = 글 없이 가만히 · wade = 꿀 위를 거닒 · cut = 연기를 가로질러 내달음 · break = 방패를 쳐서 깨고 그 자리로 (방패 우리) · 손: stand = 가만히 끌려감 · near = 붙어 있다 맞고 가만히 · walk = 반대로 걸음 · free = 0.35초 뒤 빠져나옴 (내닫기·두드리기) · miss = 예고를 보고 옆으로 비킴 · skate = 젖은 바닥 위를 걷다 서고 돌아서고, 끝에 내닫아 나감
 ## f_000.png + times.txt. 줄: DCLIP
 
 var _out := ""
@@ -123,6 +123,8 @@ func _show(main: Node, e: Enemy, p: Player, d: EnemyAttackData, hand: String) ->
 	if hand == "mute":  # 글을 가리고 가만히 (12-24 읽히는지 판): 벗어나는 법 한마디를 안 띄운다
 		if d.debuff:
 			d.debuff.word = ""
+	if hand == "read":  # mute와 같되 글은 게임 그대로 (보통은 늘 뜬다)
+		hand = "mute"
 	for sk in EnemySprite3D.rig_of(e).find_children("*", "Skeleton3D", true, false) if EnemySprite3D.rig_of(e) else []:
 		print("DCLIP 척추 뼈 Hips·Spine02·Spine01·Spine = ", [&"Hips", &"Spine02", &"Spine01", &"Spine"].map(func(b: StringName) -> int: return (sk as Skeleton3D).find_bone(b)))
 	var began := -1
