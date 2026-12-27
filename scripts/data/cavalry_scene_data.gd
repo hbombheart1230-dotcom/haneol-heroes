@@ -7,10 +7,10 @@ extends SetPieceSceneData
 @export var crowd: SetPieceCrowdData  ## 시트 한 장: 세로 세 줄 = 잿빛·흰빛·검은 잿빛 말 (낱낱의 들쭉날쭉한 몫도 여기)
 @export var horse_rows: PackedInt32Array = PackedInt32Array([0, 1, 0, 2, 1, 0, 2, 0, 1, 2, 0, 1, 0])  ## 말마다 시트의 줄 (잿빛이 많이)
 @export var rows: PackedInt32Array = PackedInt32Array([1, 2, 3, 3, 4])  ## 쐐기: 맨 앞 하나 → 뒤로 갈수록 넓어짐 (말 수 = 합)
-@export var row_gap: float = 0.09  ## 줄 간격 (화면 폭 몫)
-@export var lane_gap: float = 0.055  ## 맨 앞 줄의 옆 간격 (화면 높이 몫)
-@export var lane_grow: float = 0.035  ## 줄마다 옆 간격이 이만큼씩 늘어난다
-@export var tip_back: float = 0.4  ## 옆 말일수록 뒤로 (쐐기 모양, 옆 간격 비)
+@export var row_gap: float = 0.12  ## 줄 간격 (화면 폭 몫)
+@export var lane_gap: float = 0.045  ## 맨 앞 줄의 옆 간격 (화면 높이 몫)
+@export var lane_grow: float = 0.025  ## 줄마다 옆 간격이 이만큼씩 늘어난다
+@export var tip_back: float = 1.6  ## 옆 말일수록 뒤로 (쐐기 모양, 옆 간격 비)
 @export var drift: float = 0.05  ## 나아간 거리가 말마다 다른 폭 (화면 폭 몫)
 @export var hop: float = 6.0  ## 달릴 때 위아래로 뜨는 px
 @export var shadow: Texture2D  ## 발밑 먹 번짐 (말마다 제 크기)
@@ -22,20 +22,20 @@ extends SetPieceSceneData
 @export_group("흙먼지 (만주 흙 붓 획)")
 @export var dust_tex: Texture2D  ## 흙먼지 덩이 (earth_dust)
 @export var trail_tex: Texture2D  ## 길게 남는 흙 획 (earth_stroke_c)
-@export var dust_tint: Color = Color(0.86, 0.74, 0.52, 0.8)
+@export var dust_tint: Color = Color(0.86, 0.72, 0.5, 1.0)
 @export var dust_per_horse: int = 5  ## 말마다 한꺼번에 떠 있는 먼지 덩이 수
 @export var dust_life: float = 0.75
-@export var dust_size: float = 120.0
+@export var dust_size: float = 170.0
 @export var trail_len: float = 0.7  ## 뒤로 남는 두 줄의 길이 (화면 폭 몫)
 @export var trail_side: float = 0.16  ## 두 줄의 높이 간격 (화면 높이 몫, 가운데 기준 ±)
-@export var trail_width: float = 70.0
+@export var trail_width: float = 110.0
 
 @export_group("쪽빛 깃발과 창")
 @export var flag_tex: Texture2D  ## 붓 획 한 줄 (brush_stroke)을 펄럭이는 띠로
 @export var lance_tex: Texture2D  ## 창끝 먹 획 (brush_line)
-@export var flag_color: Color = Color(0.16, 0.33, 0.72, 0.95)
-@export var flag_len: float = 190.0
-@export var flag_width: float = 50.0
+@export var flag_color: Color = Color(0.2, 0.42, 0.88, 1.0)
+@export var flag_len: float = 270.0
+@export var flag_width: float = 80.0
 @export var flag_wave: float = 22.0
 @export var flag_horses: PackedInt32Array = PackedInt32Array([0, 1, 2, 11, 12])  ## 머리 셋과 뒤쪽 둘
 @export var lance_len: float = 110.0  ## 머리 셋의 창끝 먹 획 길이 (앞으로 겨눔)
