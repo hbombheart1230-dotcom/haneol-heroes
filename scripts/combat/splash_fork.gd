@@ -60,9 +60,12 @@ static func _strike(to_ref: WeakRef, from: Vector2, d: BasicAttackData, dmg: int
 		return
 	var to := en.global_position
 	var fb := Feedback.instance
+	var more := d.ranged_splash_fork_base > 0 and k >= d.ranged_splash_fork_base  # 패로 늘어난 갈래
 	if fb and fb.fx:
+		if more:
+			fb.fx.add_slash(from, to, d.ranged_splash_fork_width * d.ranged_splash_fork_more_width, d.ranged_splash_fork_time, d.ranged_splash_fork_ink)
 		fb.fx.add_slash(from, to, d.ranged_splash_fork_width, d.ranged_splash_fork_time, d.ranged_splash_fork_color)
 	h.damage(dmg)
-	Feedback.vfx_burst(d.ranged_splash_vfx, to, (to - from).normalized(), 0, d.ranged_splash_fork_mark)
+	Feedback.vfx_burst(d.ranged_splash_vfx, to, (to - from).normalized(), 0, d.ranged_splash_fork_mark * (d.ranged_splash_fork_more_mark if more else 1.0))
 	if fb and d.ranged_splash_fork_sfx != &"":
 		fb.play(d.ranged_splash_fork_sfx, 0.02, 1.0 + 0.12 * k)
