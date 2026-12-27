@@ -6,6 +6,7 @@ const SEGS := 16
 
 var d: FireSpreadData
 var _ship: AllyShipMesh
+var _wake: AllyWake
 var _low: AllyBlaze
 var _high: AllyBlaze
 var _size := Vector2.ZERO
@@ -20,6 +21,7 @@ func _init(owner_show: Node2D) -> void:
 	super(owner_show)
 	d = show.data.scene as FireSpreadData
 	_ship = AllyShipMesh.new(show.data)
+	_wake = AllyWake.new(d.wake)
 	_low = AllyBlaze.new(show, 0)
 	_high = AllyBlaze.new(show, show.z_index)
 	for b: AllyBlaze in [_low, _high]:
@@ -85,8 +87,12 @@ func _burn() -> void:
 		if k <= 0.02:
 			continue
 		var at: Vector2 = _o + f[0]
-		var to := _low if near_lead(at, bodies, d.hero_clear) else _high
+		var to := _low if near_lead(at, bodies, d.hero_clear, f[2] * 2.0) else _high
 		to.list.append([at, f[2] * k, f[3], f[4]])
+	for s: Array in _arrows:  # 화살촉에 붙은 불
+		var p: float = (u - s[2] + s[3]) / s[3]
+		if p > 0.0 and p < 1.0:
+			_high.list.append([_tip(s, p), d.tip_fire, d.flame_colors[0], s[2] * 9.0])
 	show.stamps += _low.list.size() + _high.list.size()
 
 
@@ -136,6 +142,12 @@ func _ships() -> void:
 	var alpha := 1.0 - smoothstep(lerpf(d.ship_leave.x, d.ship_leave.y, 0.4), d.ship_leave.y, u)
 	if alpha <= 0.0:
 		return
+	_wake.open(_size.x)
+	for i in d.ship_at.size():
+		var foot := _o + Vector2(0, d.ship_width[i] * _size.x * 0.2)
+		var from := d.ship_late[i] - warn()
+		_wake.track(func(t: float) -> Vector2: return foot + ship_pos(i, t), from, from + d.ship_time[i] + 0.3, u, i + 1.0, d.ship_width[i] / AllyWake.REF, alpha)
+	show.stamps += _wake.flush(show._cv)
 	_ship.open()
 	for i in d.ship_at.size():
 		var width := d.ship_width[i] * _size.x
@@ -148,6 +160,15 @@ func _ships() -> void:
 	show.stamps += _ship.flush(show._cv)
 
 
+## 불화살 s의 촉이 나는 몫 p에 있는 자리.
+func _tip(s: Array, p: float) -> Vector2:
+	return AllyShowPlan.arc_point(_from(s), _o + s[1], p, d.arrow_arc)
+
+
+func _from(s: Array) -> Vector2:
+	return _o + ship_pos(s[0], s[2] - s[3]) + Vector2(-0.12, -0.05) * _size.x
+
+
 func _shots() -> void:
 	var u: float = show.u
 	var a: AllyShowData = show.data
@@ -155,8 +176,5 @@ func _shots() -> void:
 		var p: float = (u - s[2] + s[3]) / s[3]
 		if p <= 0.0 or p >= 1.0:
 			continue
-		var from := _o + ship_pos(s[0], s[2] - s[3]) + Vector2(-0.12, -0.05) * _size.x
-		var to: Vector2 = _o + s[1]
-		var dir := AllyShowPlan.arc_dir(from, to, p, d.arrow_arc)
-		var at := AllyShowPlan.arc_point(from, to, p, d.arrow_arc) - dir * d.arrow_size.x * 0.5  # 촉이 닿게
-		show._stamp(a.shot_region, at, dir.angle(), d.arrow_size, a.shot_color, false)
+		var dir := AllyShowPlan.arc_dir(_from(s), _o + s[1], p, d.arrow_arc)
+		show._stamp(a.shot_region, _tip(s, p) - dir * d.arrow_size.x * 0.5, dir.angle(), d.arrow_size, a.shot_color, false)  # 촉이 닿게

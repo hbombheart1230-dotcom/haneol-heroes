@@ -43,8 +43,10 @@ func leads() -> PackedVector2Array:
 	return out
 
 
-static func near_lead(at: Vector2, bodies: PackedVector2Array, clear: float) -> bool:
+## 발이 at에 닿고 키가 tall인 그림이 그 몸을 가리는가 (몸 = 가운데에서 위 120·아래 70px, 옆으로 clear).
+static func near_lead(at: Vector2, bodies: PackedVector2Array, clear: float, tall: float = 0.0) -> bool:
 	for b in bodies:
-		if at.distance_to(b) < clear:
+		var off := at - b
+		if absf(off.x) < clear and off.y > -120.0 and off.y < 70.0 + tall:
 			return true
 	return false

@@ -18,7 +18,7 @@ func _init(owner_show: Node2D, z: int) -> void:
 	tongues = 3
 	height = 2.0
 	width = 0.42
-	tongue_half = 0.42
+	tongue_half = 0.55
 	tongue_alpha = 0.95
 
 
