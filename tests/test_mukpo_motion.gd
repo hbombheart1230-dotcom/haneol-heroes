@@ -65,7 +65,7 @@ func test_crossing_a_gap_is_not_an_escape() -> void:
 	assert_int(HeroKnockData.new().knock_for(d, true, true)).is_equal(HeroKnockData.Knock.FLY)  # 부채였을 때와 같이 날아간다
 
 
-## 33: 세 대장의 비스듬한 띠 = 전에 쓰던 시트의 붓 한 획 (매끈한 도형 아님). 맞는 줄마다 하나, 0.08초에 끝까지, 0.25초면 다 마르고, 가운데 길이 판정 안이다.
+## 33: 세 대장의 비스듬한 띠 = 전에 쓰던 시트의 붓 한 획 (매끈한 도형 아님). 맞는 줄마다 하나, 0.08초에 끝까지, 친 뒤 0.15초는 온전하고 0.4초 안에 옅어지며 다 마르고, 가운데 길이 판정 안이다.
 func test_band_brushes_follow_the_hit_lines() -> void:
 	for row: Array in [["res://data/enemies/mukpodo_squirrel.tres", 3], ["res://data/enemies/chochungdo2_mantis.tres", 2], ["res://data/enemies/tsushima_pirate_chief.tres", 1]]:
 		var boss := load(row[0]) as EnemyData
@@ -74,7 +74,11 @@ func test_band_brushes_follow_the_hit_lines() -> void:
 		assert_object(b).override_failure_message(row[0]).is_not_null()
 		assert_int(b.sheet_half.size()).is_equal(b.sheet_lines.size())
 		assert_float(b.draw_on).is_less_equal(0.08)
-		assert_float(b.life()).is_less_equal(0.2501)
+		var full := b.draw_on + b.hold - b.start_age()
+		var last := b.life() - b.start_age() + b.echo_delay * (int(row[1]) - 1)
+		assert_float(full).is_greater_equal(0.15)
+		assert_float(last).is_between(0.34, 0.42)
+		assert_float(b.dry_fade).is_greater(0.3)
 		assert_bool(EnemyBladeTrail.has_art(d, boss.attack_fx)).is_true()
 		for aim: Vector2 in [Vector2.DOWN, Vector2.UP, Vector2(0.6, -0.8)]:
 			var a := EnemyAttack.new(d, 0.0)

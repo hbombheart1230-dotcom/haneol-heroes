@@ -154,8 +154,9 @@ grow = 1.0
 under_bodies = true
 start_k = 0.68
 draw_on = 0.08
-hold = 0.06
-dry = 0.11
+hold = 0.105
+dry = 0.17
+dry_fade = 0.6
 echo_delay = 0.03
 
 [sub_resource type="Resource" id="Trim"]

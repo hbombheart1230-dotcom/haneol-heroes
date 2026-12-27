@@ -23,6 +23,8 @@ extends Resource
 @export var sheet_lines: Array[PackedVector2Array] = []
 ## 획마다 휜 줄에서 옆으로 읽는 반폭 (그림 가로의 몫).
 @export var sheet_half: PackedFloat32Array = PackedFloat32Array()
+## 시작 쪽은 이 몫만큼 좁게 읽는다 (1 = 고르게): 그림의 꼬리가 가늘어도 띠 시작까지 두께가 찬다 (소다 불길).
+@export var sheet_tail: float = 1.0
 ## 획마다 [띠 가운데에서 겨눈 쪽으로 비킨 몫, 굵기 몫 (둘 다 띠 폭 기준), 휘는 깊이 (굵기 기준: 가운데가 바깥으로 불룩)].
 ## 띠가 하나면 여기 적힌 수만큼 나란히 긋고 (낫 둘), 줄이 갈라졌으면 줄마다 차례로 하나씩.
 @export var lanes: PackedVector3Array = PackedVector3Array([Vector3(0, 1, 0)])
@@ -64,6 +66,8 @@ extends Resource
 ## 칼 닿은 뒤 마를 때까지 굵기가 이 몫까지 가늘어짐 (빨리 식는 칼바람, Codex 12-20).
 @export var thin_to: float = 1.0
 @export var dry: float = 0.36
+## 마르는 동안 이 몫까지 옅어진다 (0 = 색 그대로 갉히기만): 끝난 판정이 남은 것처럼 보이지 않게.
+@export var dry_fade: float = 0.0
 ## 켜면 마를 때 잡음 갉음 없이 획 전체가 알파로 옅어짐 (12-22 묵포공 벌 띠). 끄면 지금대로.
 @export var whole_fade: bool = false
 ## 칼 닿은 뒤 획 전체가 쓸어 가는 쪽으로 더 나아감 (rad, travel_time초 동안 ease-out) — 바람이 지나가는 움직임 (Codex 12-20).

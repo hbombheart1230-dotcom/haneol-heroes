@@ -157,7 +157,8 @@ func read_sheet(line: PackedVector2Array, half_u: float) -> void:
 		var at := total * i / SEGS
 		var tan := c.sample_baked(minf(at + 4.0, total)) - c.sample_baked(maxf(at - 4.0, 0.0))
 		sheet_at.append(c.sample_baked(at) / size)
-		sheet_n.append(tan.normalized().rotated(PI * 0.5) * half_u * size.x / size)
+		sheet_n.append(tan.normalized().rotated(PI * 0.5) * half_u * size.x / size \
+			* lerpf(data.sheet_tail, 1.0, smoothstep(0.0, 0.6, float(i) / SEGS)))
 	(material as ShaderMaterial).set_shader_parameter("axis", (line[line.size() - 1] - line[0]).normalized())
 
 
@@ -303,6 +304,7 @@ func _process(delta: float) -> void:
 			modulate.a = 1.0 - e
 		else:
 			m.set_shader_parameter("erode", e)
+			modulate.a = 1.0 - e * data.dry_fade
 	if age() >= data.life():
 		queue_free()
 	queue_redraw()
