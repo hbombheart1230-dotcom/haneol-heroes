@@ -7,7 +7,8 @@
 ; 12-21 무게: art_layers 켬 — 새 그림 본마다 겹 1·같은 모양 먹 그림자 Color(0.04,0.04,0.04) 알파 0.55·크기 1.05 (작은 조각 군기 조각·물림은 알파 0.45).
 ; 부채바람 세 자락: 12-22 부채 칼바람 한 획 (Cone). 예고 기운(Gather): 예고 시작에 바람 줄 4(지옥·어려움 6)갈래가 바깥에서 몸으로 휘어 모임 (보라 고리 대신). 갈고리 당기기(Hook): 판정 띠를 따라 끝에서 몸 쪽으로 몰아치는 비백 바람 줄 2(지옥·어려움 3)가닥 (살짝 휨, +0에 반쯤) (갈고리 그림 그대로). 군기 꽂기(Flag): 꽂은 자리에서 바람 4(6)갈래가 휘어 쓸려 나감 (깃발 그림 그대로). 칼바람 쓸기(Ring): 둘레를 휘감는 먹 바람 칼날 3갈래(보통)·4갈래(어려움·지옥) 나선 draw-on + 머리마다 바람 베임.
 
-[ext_resource type="Resource" path="res://data/vfx/ramp/element_sand.tres" id="r_art"]
+[ext_resource type="Gradient" path="res://data/vfx/ramp/hansan_tone.tres" id="g"]
+[ext_resource type="Resource" path="res://data/vfx/ramp/element_wind.tres" id="r_art"]
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
 [ext_resource type="Script" path="res://scripts/data/vfx_stack_data.gd" id="4_stack"]
@@ -29,18 +30,14 @@
 [ext_resource type="Resource" path="res://data/vfx/element/frenzy/waki.tres" id="frenzy_el"]
 [ext_resource type="Script" path="res://scripts/data/art_trim_data.gd" id="s_trim"]
 
-[sub_resource type="Gradient" id="g"]
-offsets = PackedFloat32Array(0, 0.2, 0.54, 0.84, 1)
-colors = PackedColorArray(0.19, 0.14, 0.095, 1, 0.19, 0.14, 0.095, 1, 0.60, 0.53, 0.43, 1, 0.87, 0.825, 0.735, 1, 0.87, 0.825, 0.735, 1)
-
 [sub_resource type="GradientTexture1D" id="gt"]
-gradient = SubResource("g")
+gradient = ExtResource("g")
 
 [sub_resource type="Resource" id="Trim"]
 ; 29 사슬 끝 베기: 그림 한 장만, 판정 원 밖은 옅게
 script = ExtResource("s_trim")
 soft_px = 30.0
-powder = Color(0.87, 0.825, 0.735, 0.4)
+powder = Color(0.80, 0.765, 0.71, 0.4)
 moves = PackedStringArray("사슬 끝 베기")
 strokes = false
 
@@ -68,14 +65,14 @@ echo_width_k = 1.0
 dust_tex = ExtResource("t_dust")
 dust_size = Vector2(70, 22)
 dust_by_tier = PackedInt32Array(6, 6, 10, 12, 14)
-dust_tint = Color(0.92, 0.80, 0.66, 0.95)
+dust_tint = Color(0.82, 0.73, 0.64, 0.95)
 dust_speed = Vector2(60, 140)
 dust_life = Vector2(0.3, 0.5)
 cut_tex = ExtResource("t_band")
 cut_size = Vector2(150, 60)
 cut_at = 0.0
 cut_life = 0.12
-cut_tint = Color(0.92, 0.80, 0.66, 1)
+cut_tint = Color(0.82, 0.73, 0.64, 1)
 width_by_tier = PackedFloat32Array(1, 1, 1, 1, 1.3)
 tint = Color(1, 1, 1, 1)
 
@@ -157,7 +154,7 @@ echo_width_k = 0.6
 dust_tex = ExtResource("t_dust")
 dust_size = Vector2(60, 20)
 dust_by_tier = PackedInt32Array(0, 0, 4, 8, 12)
-dust_tint = Color(0.92, 0.80, 0.66, 0.9)
+dust_tint = Color(0.82, 0.73, 0.64, 0.9)
 width_by_tier = PackedFloat32Array(1, 1, 1, 1, 1.3)
 
 [sub_resource type="Resource" id="Flag"]
@@ -186,7 +183,7 @@ echo_width_k = 0.85
 dust_tex = ExtResource("t_dust")
 dust_size = Vector2(50, 18)
 dust_by_tier = PackedInt32Array(6, 6, 8, 12, 12)
-dust_tint = Color(0.92, 0.80, 0.66, 0.9)
+dust_tint = Color(0.82, 0.73, 0.64, 0.9)
 width_by_tier = PackedFloat32Array(1, 1, 1, 1, 1.3)
 
 [sub_resource type="Resource" id="V_gale"]
@@ -195,7 +192,7 @@ decal = ExtResource("t_gale")
 paint_sweep = 1
 paint_from = -0.25
 glow = 0.1
-glow_color = Color(0.60, 0.53, 0.43, 1)
+glow_color = Color(0.50, 0.46, 0.41, 1)
 decal_layers = 1
 ink_shadow = Color(0.04, 0.04, 0.04, 0.55)
 ink_shadow_size = 1.05
@@ -207,7 +204,7 @@ paint_sweep = 1.0
 paint_from = 0.22
 paint_out = true
 glow = 0.1
-glow_color = Color(0.60, 0.53, 0.43, 1)
+glow_color = Color(0.50, 0.46, 0.41, 1)
 decal_layers = 1
 ink_shadow = Color(0.04, 0.04, 0.04, 0.45)
 ink_shadow_size = 1.05
@@ -216,7 +213,7 @@ ink_shadow_size = 1.05
 script = ExtResource("3_vfx")
 strip = ExtResource("t_hook")
 glow = 0.1
-glow_color = Color(0.60, 0.53, 0.43, 1)
+glow_color = Color(0.50, 0.46, 0.41, 1)
 decal_layers = 1
 ink_shadow = Color(0.04, 0.04, 0.04, 0.55)
 ink_shadow_size = 1.05
@@ -228,7 +225,7 @@ paint_sweep = 1.0
 paint_from = 0.0
 paint_out = false
 glow = 0.1
-glow_color = Color(0.60, 0.53, 0.43, 1)
+glow_color = Color(0.50, 0.46, 0.41, 1)
 decal_layers = 1
 ink_shadow = Color(0.04, 0.04, 0.04, 0.92)
 ink_shadow_size = 1.05
@@ -255,10 +252,10 @@ sizes = PackedFloat32Array(1.0)
 [resource]
 script = ExtResource("1_set")
 art_ramp = ExtResource("r_art")
-mark_tint = Color(0.92, 0.80, 0.66, 1)
+mark_tint = Color(0.82, 0.73, 0.64, 1)
 own_cone = true
 frenzy = ExtResource("frenzy_el")
-frenzy_ring = Color(0.87, 0.825, 0.735, 1)
+frenzy_ring = Color(0.80, 0.765, 0.71, 1)
 element = &"wind"
 cone = SubResource("Cone")
 ring = SubResource("Ring")

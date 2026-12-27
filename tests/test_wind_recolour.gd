@@ -17,7 +17,7 @@ func test_new_fields_default_to_todays_look() -> void:
 
 ## 색을 뺀 모든 값이 지금 바람과 같다 (메인: 자리·크기·움직임까지 그대로).
 func test_only_colours_differ_from_todays_wind() -> void:
-	for look in ["sand", "ash"]:
+	for look in ["dry"]:
 		for part in ["", "_troop"]:
 			var now := load("res://data/vfx/element/waki_wind%s.tres" % part) as BossElementSet
 			var new := load("res://data/vfx/element/waki_%s%s.tres" % [look, part]) as BossElementSet
@@ -34,7 +34,7 @@ func test_only_colours_differ_from_todays_wind() -> void:
 
 
 func test_swapped_pictures_take_the_ramp() -> void:
-	var set := load("res://data/vfx/element/waki_sand.tres") as BossElementSet
+	var set := load("res://data/vfx/element/waki_dry.tres") as BossElementSet
 	for key: Variant in set.art_swap:
 		if set.art_swap[key] == null:
 			continue
@@ -45,10 +45,24 @@ func test_swapped_pictures_take_the_ramp() -> void:
 
 ## 중장 내려찍기의 번개 꼴 조각은 퍼지는 바람 자락으로.
 func test_captain_slam_spreads_instead_of_lightning() -> void:
-	var set := load("res://data/vfx/element/waki_sand_troop.tres") as BossElementSet
+	var set := load("res://data/vfx/element/waki_dry_troop.tres") as BossElementSet
 	var bolt := MoveVfxTable.data().vfx(&"칼1")
 	var w := set.swap_art(bolt)
 	assert_str(w.decal.resource_path).ends_with("wind_flagburst.png")
 	assert_float(w.decal_size).is_equal(bolt.decal_size)
 	assert_float(w.decal_time).is_equal(bolt.decal_time)
 	assert_object(MoveVfxTable.data().vfx(&"칼2")).is_same(set.swap_art(MoveVfxTable.data().vfx(&"칼2")))
+
+
+## 색은 띠 자료 하나로 갈아 끼운다: 획·한 장 그림·여러 장 소용돌이가 모두 hansan_tone을 본다.
+func test_one_file_holds_the_colour() -> void:
+	var tone := load("res://data/vfx/ramp/hansan_tone.tres") as Gradient
+	assert_object((load("res://data/vfx/ramp/element_wind.tres") as VfxRamp).gradient).is_same(tone)
+	assert_object((load("res://data/vfx/flipbook/waki_gale_dry.tres") as FlipbookData).tone.gradient).is_same(tone)
+	for part in ["", "_troop"]:
+		var set := load("res://data/vfx/element/waki_dry%s.tres" % part) as BossElementSet
+		assert_object(set.cone.tone.gradient).is_same(tone)
+		assert_object(set.art_ramp.gradient).is_same(tone)
+	for c in tone.colors:  # 순백·옥색·쪽빛 없음
+		assert_float(c.r).is_less(0.95)
+		assert_float(c.b).is_less_equal(c.r + 0.01)

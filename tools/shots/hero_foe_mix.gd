@@ -55,21 +55,29 @@ func _run() -> void:
 	quit()
 
 
-## 색 벌을 입힌다: old = 지금 게임, sand = 누런 모래, ash = 먹잿빛 (모양·자리·시간은 같다).
+const OLD_RAMP := [Color(0.075, 0.095, 0.11), Color(0.5, 0.61, 0.65), Color(0.5, 0.61, 0.65), Color(0.77, 0.85, 0.88), Color(0.94, 0.97, 0.98), Color.WHITE]
+
+
+## 색 벌을 입힌다: old = 12-28까지의 옥빛, sand·ash = hansan_tone_<이름> (모양·자리·시간은 같다). 띠 자료 하나(hansan_tone)만 바꾼다.
 func _wear(look: String) -> void:
+	var old := look == "old"
 	var fx := load("res://data/vfx/enemy/waki_fx.tres") as EnemyFxSet
-	var n := {"old": "wind"}.get(look, look) as String
-	fx.element = load("res://data/vfx/element/waki_%s.tres" % n)
-	fx.core_color = {"old": Color(0.85, 0.95, 1), "sand": Color(0.87, 0.825, 0.735), "ash": Color(0.72, 0.71, 0.69)}[look]
+	fx.element = load("res://data/vfx/element/waki_%s.tres" % ("wind" if old else "dry"))
+	fx.core_color = Color(0.85, 0.95, 1) if old else Color(0.8, 0.765, 0.71)
 	fx.link_color = Color(fx.core_color, 0.9)
 	for v: SkillVfxData in fx.flip_swap.values():
-		v.flip_cue = load("res://data/vfx/flipbook/waki_gale%s_cue.tres" % ("" if look == "old" else "_" + n))
-	EnemyFxSet.stage_now = load("res://data/vfx/element/waki_%s_troop.tres" % n)
-	var ramp := load("res://data/vfx/ramp/element_%s.tres" % n) as VfxRamp
+		v.flip_cue = load("res://data/vfx/flipbook/waki_gale%s_cue.tres" % ("" if old else "_dry"))
+	EnemyFxSet.stage_now = load("res://data/vfx/element/waki_%s_troop.tres" % ("wind" if old else "dry"))
+	var tone := load("res://data/vfx/ramp/hansan_tone.tres") as Gradient
+	if not old:
+		tone.colors = (load("res://data/vfx/ramp/hansan_tone_%s.tres" % look) as Gradient).colors
+	var was := Gradient.new()
+	was.offsets = PackedFloat32Array([0, 0.08, 0.35, 0.62, 0.85, 1])
+	was.colors = PackedColorArray(OLD_RAMP)
 	var img := VfxRamp.atlas().get_image()
 	for x in VfxRamp.ATLAS_W:
 		for y in 2:
-			img.set_pixel(x, ramp.slot * 2 + y, ramp.gradient.sample(float(x) / (VfxRamp.ATLAS_W - 1)))
+			img.set_pixel(x, 38 + y, (was if old else tone).sample(float(x) / (VfxRamp.ATLAS_W - 1)))
 	VfxRamp.atlas().update(img)
 	EnemyAttackFx._tinted.clear()
 	BossElementFx._marks.clear()

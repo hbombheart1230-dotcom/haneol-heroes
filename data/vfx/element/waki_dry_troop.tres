@@ -3,7 +3,8 @@
 ; 한산도 중장·정예 바람 (12-27, 대장과 같은 원소, 사용자 12-18 '중장 정예도 같은 원소'): 12-21에 이 무대만 빠져 옛 그림이 나오던 것.
 ; 대장 벌에서 폭·갈래·머무는 시간만 줄임: 예고 모임 · 베기 한 획(판정 끝에서 멈춤) · 둘레(고리 판정만) · 내려찍기 · 돌진 길 한 획. 둘레·내려찍기는 꽉 찬 원이라 가운데에서 밖으로 뻗는다(고리로 안 보이게). 당기기 획은 없음 — 갈고리 그림 옆에 실 한 올로 보였다. 새 그림 없음.
 
-[ext_resource type="Resource" path="res://data/vfx/ramp/element_ash.tres" id="r_art"]
+[ext_resource type="Gradient" path="res://data/vfx/ramp/hansan_tone.tres" id="g"]
+[ext_resource type="Resource" path="res://data/vfx/ramp/element_wind.tres" id="r_art"]
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_band_c.png" id="t_band"]
@@ -13,12 +14,8 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_flagburst.png" id="t_flag"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="3_vfx"]
 
-[sub_resource type="Gradient" id="g"]
-offsets = PackedFloat32Array(0, 0.2, 0.54, 0.84, 1)
-colors = PackedColorArray(0.07, 0.07, 0.075, 1, 0.07, 0.07, 0.075, 1, 0.40, 0.40, 0.41, 1, 0.72, 0.71, 0.69, 1, 0.72, 0.71, 0.69, 1)
-
 [sub_resource type="GradientTexture1D" id="gt"]
-gradient = SubResource("g")
+gradient = ExtResource("g")
 
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
@@ -114,7 +111,7 @@ echo_delay = 0.05
 echo_width_k = 0.85
 dust_tex = ExtResource("t_dust")
 dust_size = Vector2(44, 15)
-dust_tint = Color(0.66, 0.60, 0.60, 0.9)
+dust_tint = Color(0.82, 0.73, 0.64, 0.9)
 dust_by_tier = PackedInt32Array(3, 3, 4, 4, 6)
 
 [sub_resource type="Resource" id="Charge"]
@@ -140,7 +137,7 @@ echo_delay = 0.05
 echo_width_k = 0.7
 dust_tex = ExtResource("t_dust")
 dust_size = Vector2(44, 15)
-dust_tint = Color(0.66, 0.60, 0.60, 0.9)
+dust_tint = Color(0.82, 0.73, 0.64, 0.9)
 dust_by_tier = PackedInt32Array(3, 3, 4, 4, 6)
 
 [sub_resource type="Resource" id="V_spread"]
@@ -150,12 +147,12 @@ decal = ExtResource("t_flag")
 paint_sweep = 1.0
 paint_from = 0.22
 paint_out = true
-glow_color = Color(0.40, 0.40, 0.41, 1)
+glow_color = Color(0.50, 0.46, 0.41, 1)
 
 [resource]
 script = ExtResource("1_set")
 art_ramp = ExtResource("r_art")
-mark_tint = Color(0.62, 0.55, 0.54, 1)
+mark_tint = Color(0.82, 0.73, 0.64, 1)
 own_cone = true
 element = &"wind"
 move_ramp = ExtResource("r_art")
