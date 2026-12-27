@@ -83,6 +83,8 @@ static var _d: YiBraidData
 @export var bite_bend: float = 60.0  ## 몸이 휘는 각(도)
 @export var bite_body: float = 85.0  ## 모인 용의 굵기(px)
 @export var bite_head: float = 1.08  ## 모인 용의 머리 (head_size 배)
+@export var start_out: float = 38.0  ## 용이 나오는 자리 = 영웅 중심에서 이만큼 밖 (영웅 몸을 덮지 않게)
+@export var start_sway: float = 0.4  ## 나오는 순간부터 벌어지는 정도 (마리 수에 따라 맞은편)
 @export var bite_weave: float = 1.3  ## 모이는 동안 남는 꼬임(바퀴)
 @export var bite_wait: float = 0.05  ## 문 뒤 모이라는 말이 올 때까지 꼬리를 안 걷는 시간(초). 물 적이 없으면 그 뒤에 걷힌다
 @export var bite_stay: float = 0.05  ## 문 채 머무는 시간(초). 그 뒤 split초에 갈라진다
