@@ -260,3 +260,35 @@ func test_shade_prefers_a_commander_beside_the_path() -> void:
 	assert_object(p[1]).is_same(big)
 	var q := HeroShade.plan(Vector2.ZERO, Vector2.RIGHT, 300.0, 90.0, Vector2(300, 0), [grunt])
 	assert_object(q[1]).is_same(grunt)
+
+
+# 4. 다른 기술이 0명으로 시작해도 반격의 대기표를 덮지 않는다.
+func test_other_skill_does_not_overwrite_the_dragon_pending() -> void:
+	var b := RunBuild.new()
+	b.hero = (load("res://data/heroes/yi_sun_sin.tres") as HeroData).duplicate_deep(Resource.DEEP_DUPLICATE_INTERNAL)
+	var eff := b.hero.upgrade_pool.synergies.filter(func(s: SynergyDef) -> bool: return s.id == &"yi_pair_dragon")[0].effect as SynergyDragonCoil
+	var counter := SkillContext.new()
+	counter.player = auto_free(Player.new())
+	counter.player.hero = b.hero
+	counter.skill = b.hero.kit.counter
+	eff.after_cast(counter, SkillRun.instant(0))
+	var other := SkillContext.new()
+	other.player = counter.player
+	other.skill = b.hero.kit.dash
+	eff.after_cast(other, SkillRun.instant(0))
+	assert_object(counter.player.get_meta(SynergyDragonCoil.PENDING)).is_same(counter)
+	eff.on_hit(counter, null, 1)
+	assert_bool(counter.player.has_meta(SynergyDragonCoil.KEY)).is_true()
+
+
+# 10. 날아가는 막타: 맞는 때 계산(_pierce)이 그린 반경(_fly)과 같은 반경을 쓴다 (긴 칼바람은 s.radius*FINAL_K가 아니다).
+func test_line_fly_pierce_uses_the_drawn_radius() -> void:
+	var s := BladeStormSkill.new()
+	s.look = BladeStormLook.new()
+	s.look.crescent = YiCrescentData.new()
+	s.cone_deg = 130.0 * 0.32
+	s.cone_k = 0.32
+	s.radius = 525.0
+	var drawn := BladeLineFly.final_radius(s)
+	assert_float(2.0 * drawn * sin(deg_to_rad(BladeLineFly.arc_deg(s)) * 0.5)).is_equal_approx(BladeLineFly.visible_width(s), 0.01)
+	assert_float(absf(drawn - s.radius * BladeLineFly.FINAL_K)).is_greater(1.0)  # 옛 계산과 다르다
