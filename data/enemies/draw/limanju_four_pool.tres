@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/data/boss_draw_pool.gd" id="1_pool"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
 [ext_resource type="Resource" path="res://data/enemies/four_garrisons_hound.tres" id="6_hound"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/limanju_hounds.tres" id="hv_hounds"]
 
 [sub_resource type="Resource" id="F_whirl"]
 script = ExtResource("2_attack")
@@ -119,6 +120,7 @@ follow_up = SubResource("F_leap_slam")
 follow_gap = 0.4
 draw_tags = PackedStringArray("summon")
 resource_name = "draw_hounds_slam"
+strike_vfx = ExtResource("hv_hounds")
 draw_name = "사냥개 부르고 내려찍기"
 
 [resource]
