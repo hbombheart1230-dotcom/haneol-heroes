@@ -73,9 +73,9 @@ func test_soldiers_fall_row_by_row_and_scene_rests() -> void:
 		ev.clock.warn = -u
 		show._physics_process(0.0)
 		ev.sweep.tick(u)
-		await get_tree().process_frame
 		assert_bool(low.health.is_alive()).override_failure_message("아랫줄 u %.2f" % u).is_equal(u < hit)
 		assert_bool(high.health.is_alive()).is_true()
+		await get_tree().process_frame
 	assert_int(show.stamps).is_greater(20)
 	ev.clock.warn = -1.0
 	ev.strike()
