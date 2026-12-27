@@ -61,10 +61,10 @@ func test_soldiers_fall_when_water_arrives_and_scene_rests() -> void:
 		ev.clock.warn = -u
 		show._physics_process(0.0)
 		ev.sweep.tick(u)
-		await get_tree().process_frame
-		assert_int(show.stamps).override_failure_message("u %.1f" % u).is_greater(3)
 		assert_bool(near.health.is_alive()).override_failure_message("가까운 졸병 u %.1f" % u).is_equal(u < hit)
 		assert_bool(far.health.is_alive()).override_failure_message("먼 졸병 u %.1f" % u).is_true()
+		await get_tree().process_frame
+		assert_int(show.stamps).override_failure_message("u %.1f" % u).is_greater(3)
 	ev.clock.warn = -1.0
 	ev.strike()
 	assert_bool(far.health.is_alive()).is_false()
