@@ -32,8 +32,9 @@
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_powder")
 sheet_lines = Array[PackedVector2Array]([PackedVector2Array(0.62, 0.6, 0.42, 0.55, 0.2, 0.5, 0.015, 0.5)])
-sheet_half = PackedFloat32Array(0.105)
-bow = 0.3
+sheet_half = PackedFloat32Array(0.095)
+lanes = PackedVector3Array(0, 1.2, 0.25)
+overrun = 1.06
 tail_w = 1.0
 tip_w = 1.0
 tint = Color(1, 1, 1, 1)

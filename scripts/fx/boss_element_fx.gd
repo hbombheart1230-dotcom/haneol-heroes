@@ -243,7 +243,30 @@ static func brush_band(e: Enemy, d: EnemyAttackData) -> bool:
 	if b == null or e.attack == null or f == null or f.fx == null:
 		return false
 	var at := e.attack.aim_origin if e.attack.aim_origin != Vector2.ZERO else e.global_position
-	return not ElementStrokeFx.sweep(f.fx, b, d.strips(at, e.attack.aim_dir), e.attack.aim_dir).is_empty()
+	return not sweep(f.fx, b, d.strips(at, e.attack.aim_dir), e.attack.aim_dir).is_empty()
+
+
+## 맞는 줄(EnemyAttackData.strips)을 따라 붓 획을 칼이 가는 쪽으로 (ElementStrokeData.lanes). 획마다 시트 속 획을 차례로 하나씩, echo_delay초씩 늦게. aim = 겨눈 쪽.
+static func sweep(parent: Node, d: ElementStrokeData, strips: Array, aim: Vector2) -> Array[ElementStrokeFx]:
+	var out: Array[ElementStrokeFx] = []
+	for i in maxi(strips.size(), d.lanes.size()):
+		var row: Array = strips[mini(i, strips.size() - 1)]
+		var lane := d.lanes[i % d.lanes.size()]
+		var way: Vector2 = (row[1] as Vector2) - (row[0] as Vector2)
+		var right := way.normalized().rotated(PI * 0.5)
+		var ahead := 1.0 if right.dot(aim) >= 0.0 else -1.0
+		var px := float(row[2]) * lane.y
+		var from: Vector2 = (row[0] as Vector2) - way * (d.overrun - 1.0) * 0.5 + right * ahead * float(row[2]) * lane.x
+		var fx := ElementStrokeFx.band(parent, d, from, way, way.length() * d.overrun, px)
+		if fx == null:
+			return out
+		fx.delay = d.echo_delay * i
+		fx.bow_px = px * lane.z * ahead
+		if not d.sheet_lines.is_empty():
+			var k := i % d.sheet_lines.size()
+			fx.read_sheet(d.sheet_lines[k], d.sheet_half[k] * (ahead if not d.licks_up else (1.0 if right.y <= 0.0 else -1.0)))
+		out.append(fx)
+	return out
 
 
 ## 예고 자리 자국을 안 까나: 부채꼴은 mark_cone을 끈 벌, 띠는 제 띠 획이 있는 벌 (자국 원이 띠 밖으로 넘쳤음).

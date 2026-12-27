@@ -67,7 +67,7 @@ func test_crossing_a_gap_is_not_an_escape() -> void:
 
 ## 33: 세 대장의 비스듬한 띠 = 전에 쓰던 시트의 붓 한 획 (매끈한 도형 아님). 맞는 줄마다 하나, 0.08초에 끝까지, 0.25초면 다 마르고, 가운데 길이 판정 안이다.
 func test_band_brushes_follow_the_hit_lines() -> void:
-	for row: Array in [["res://data/enemies/mukpodo_squirrel.tres", 3], ["res://data/enemies/chochungdo2_mantis.tres", 1], ["res://data/enemies/tsushima_pirate_chief.tres", 1]]:
+	for row: Array in [["res://data/enemies/mukpodo_squirrel.tres", 3], ["res://data/enemies/chochungdo2_mantis.tres", 2], ["res://data/enemies/tsushima_pirate_chief.tres", 1]]:
 		var boss := load(row[0]) as EnemyData
 		var d: EnemyAttackData = boss.patterns.filter(func(x: EnemyAttackData) -> bool: return x.band_tilt_deg != 0.0)[0]
 		var b := BossElementFx.band_brush(boss.attack_fx, d)
@@ -80,12 +80,12 @@ func test_band_brushes_follow_the_hit_lines() -> void:
 			var a := EnemyAttack.new(d, 0.0)
 			a.aim_origin = Vector2(300, 200)
 			a.aim_dir = aim
-			var all := ElementStrokeFx.sweep(self, b, d.strips(a.aim_origin, aim), aim)
+			var all := BossElementFx.sweep(self, b, d.strips(a.aim_origin, aim), aim)
 			assert_int(all.size()).is_equal(row[1])
 			for fx in all:
 				fx._build(0.0, 1.0)
 				assert_int(fx._uvs.size()).is_equal(fx._pts.size())
-				for i in range(1, 20):
+				for i in range(2, 19):  # 양 끝은 마른 붓이 조금 넘는다
 					assert_bool(a.contains(fx.global_position + fx.point(i / 20.0))).override_failure_message("%s %s %d" % [row[0], aim, i]).is_true()
 				for uv in fx._uvs:
 					assert_bool(Rect2(-0.06, -0.06, 1.12, 1.12).has_point(uv)).is_true()

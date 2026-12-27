@@ -32,7 +32,7 @@ var phase := 0.0
 var turns_k := 1.0
 ## 둘레를 비울 영웅 (꼬인 줄, data.clear_r > 0일 때). 매 그림마다 지금 자리를 읽는다 (당겨지며 움직임).
 var clear_ref: WeakRef
-## 시트 속 휜 획 (ElementStrokeData.sheet_lines): 마디마다 휜 줄 위의 그림 자리와 옆 반폭 (그림 좌표). 비면 그림을 곧게.
+## 시트 속 휜 획 (ElementStrokeData.sheet_lines, BossElementFx.sweep): 마디마다 휜 줄 위의 그림 자리와 옆 반폭 (그림 좌표). 비면 그림을 곧게.
 var sheet_at := PackedVector2Array()
 var sheet_n := PackedVector2Array()
 var bow_px := 0.0
@@ -145,27 +145,8 @@ static func band(parent: Node, d: ElementStrokeData, origin: Vector2, aim: Vecto
 	return fx
 
 
-## 가로·비스듬한 띠 (33): 맞는 줄(EnemyAttackData.strips)마다 붓 한 획을 칼이 가는 쪽으로. 시트 속 획을 줄 차례로 하나씩 쓴다. aim = 겨눈 쪽.
-static func sweep(parent: Node, d: ElementStrokeData, strips: Array, aim: Vector2) -> Array[ElementStrokeFx]:
-	var out: Array[ElementStrokeFx] = []
-	for i in strips.size():
-		var from: Vector2 = strips[i][0]
-		var way: Vector2 = (strips[i][1] as Vector2) - from
-		var fx := band(parent, d, from, way, way.length(), float(strips[i][2]))
-		if fx == null:
-			return out
-		fx.delay = d.echo_delay * i
-		var right := way.normalized().rotated(PI * 0.5)
-		fx.bow_px = float(strips[i][2]) * d.bow * (1.0 if right.dot(aim) >= 0.0 else -1.0)
-		if not d.sheet_lines.is_empty():
-			var k := i % d.sheet_lines.size()
-			fx._read_sheet(d.sheet_lines[k], d.sheet_half[k] * (1.0 if right.dot(Vector2.UP if d.licks_up else aim) >= 0.0 else -1.0))
-		out.append(fx)
-	return out
-
-
 ## 휜 줄을 마디 수만큼 나눠 그림 자리와 옆 반폭을 미리 셈한다. 마르는 차례(꼬리부터)도 그 줄의 쪽으로.
-func _read_sheet(line: PackedVector2Array, half_u: float) -> void:
+func read_sheet(line: PackedVector2Array, half_u: float) -> void:
 	var size := tex.get_size()
 	var c := Curve2D.new()
 	for i in line.size():
