@@ -32,7 +32,7 @@ static func burst(parent: Node, d: ScratchData, at: Vector2) -> ScratchFx:
 	var n := ScratchFx._make(parent, d, at)
 	for i in d.leaves:
 		var way := Vector2.from_angle(TAU * (i + VfxRng.f() * 0.6) / d.leaves)
-		n._leaf(way * 18.0, way)
+		n._leaf(way * 46.0, way)
 	return n
 
 
