@@ -73,9 +73,9 @@ func _stand(bodies: PackedVector2Array, low: bool) -> void:
 		if h <= 0.02:
 			continue
 		var i: int = k[2]
-		var box := d.stake.size * Vector2(1.0, _wood.scale[i]) * k[6]
+		var box: Vector2 = d.stake.size * Vector2(1.0, _wood.scale[i]) * k[6]
 		var seen := minf(h, 1.0)  # 땅속은 안 보인다: 위에서부터 나온 만큼만, 넘치면 통째로 뛰어오른다
-		var hop := maxf(h - 1.0, 0.0) * box.y * 0.45
+		var hop: float = maxf(h - 1.0, 0.0) * box.y * 0.45
 		_wood.quad(_wood.cell(i, 0.0), Transform2D(k[4], at - Vector2(0, hop)), Rect2(-box.x * 0.5, -box.y * seen, box.x, box.y * seen), Color.WHITE, Rect2(0, 0, 1, seen))
 	show.stamps += _wood.flush(show._cv)
 	show.stamps += _soil.flush(show._cv)
@@ -89,7 +89,7 @@ func _spurt(k: Array, at: Vector2, age: float) -> void:
 	var i: int = k[2]
 	var col := Color(d.soil_color, d.soil_color.a * (1.0 - t * t))
 	for side: float in [-1.0, 1.0]:
-		var box := d.soil.size * k[6] * Vector2(0.35 + 0.65 * sqrt(t), 0.7 + 0.5 * t) * (_wood.scale[i] if side > 0.0 else 0.75)
+		var box: Vector2 = d.soil.size * k[6] * Vector2(0.35 + 0.65 * sqrt(t), 0.7 + 0.5 * t) * (_wood.scale[i] if side > 0.0 else 0.75)
 		_soil.quad(0, Transform2D(-PI * 0.5 + side * (0.3 + 0.12 * (i % 3)), at), Rect2(-box.x * 0.06, -box.y * 0.5, box.x, box.y), col)
 
 
