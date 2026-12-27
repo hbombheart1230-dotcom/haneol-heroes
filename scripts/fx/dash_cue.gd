@@ -146,29 +146,30 @@ func _won(e: Enemy, p: Player) -> void:
 		BigBeatCueView.fold(e, look.word, 0.25)
 
 
-## 풀어낸 답: 화살촉 하나가 앞으로 쏘아져 나가고, 떠난 자리에서 붓 획이 뒤로 부챗살처럼 터진다. 같은 그림 두 장이라 그리기는 그대로.
-func _draw_win() -> void:
+## 풀어낸 답: 화살촉 하나가 앞으로 쏘아져 나가고, 떠난 자리에서 영웅 뒤꿈치까지 붓 한 획이 따라붙었다 마른다. 있는 그림 두 장.
+func _draw_win(p: Player) -> void:
 	var w := HintRule.DATA
 	var k := clampf(_win / w.win_time, 0.0, 1.0)
-	var go := ease(k, 0.3)
-	var a := 1.0 - smoothstep(0.55, 1.0, k)
+	var a := 1.0 - smoothstep(0.5, 1.0, k)
 	var at := to_local(_spot)
-	var n := int(w.win_px.z)
+	if p:
+		var run_to := to_local(legs.waist(p)) - at
+		var long := run_to.length() - 34.0  # 몸은 안 덮는다
+		if long > 20.0:
+			var dir := run_to.normalized()
+			for pass_i in 2:
+				var col := INK if pass_i == 0 else PALE
+				var thick := w.win_px.y * (1.0 - 0.55 * k) + (12.0 if pass_i == 0 else 0.0)
+				InkPaint.stamp(self, InkPaint.STROKE, at + dir * long * 0.5, dir.angle() + PI, Vector2(long + (14.0 if pass_i == 0 else 0.0), thick), Color(col, col.a * a * (0.55 if pass_i == 0 else 0.8)))
 	for pass_i in 2:
 		var col := INK if pass_i == 0 else PALE
-		for i in n:
-			var way_i := (-_way).rotated((i - (n - 1) * 0.5) * 0.4)
-			var long := w.win_px.y * (0.75 + 0.25 * sin(i * 2.4)) * (1.0 - 0.45 * k)
-			InkPaint.stamp(self, InkPaint.STROKE, at + way_i * (26.0 + 84.0 * go + long * 0.5), way_i.angle(), Vector2(long + (10.0 if pass_i == 0 else 0.0), lerpf(22.0, 7.0, k) + (8.0 if pass_i == 0 else 0.0)), Color(col, col.a * a))
-	for pass_i in 2:
-		var col := INK if pass_i == 0 else PALE
-		InkPaint.stamp(self, InkPaint.ARROW_HEAD, at + _way * (90.0 + w.win_px.x * go), _way.angle(), Vector2(PX, PX * 0.9) * 1.3 * (1.32 if pass_i == 0 else 1.0), Color(col, col.a * a))
+		InkPaint.stamp(self, InkPaint.ARROW_HEAD, at + _way * (90.0 + w.win_px.x * ease(k, 0.3)), _way.angle(), Vector2(PX, PX * 0.9) * 1.3 * (1.32 if pass_i == 0 else 1.0), Color(col, col.a * a))
 
 
 func _draw() -> void:
 	var p := hero.get_ref() as Player
 	if _win >= 0.0 and _win <= HintRule.DATA.win_time:
-		_draw_win()
+		_draw_win(p)
 		return
 	if p == null or _n <= 0:
 		return
