@@ -324,6 +324,7 @@ class TrapRun extends SkillRun:
 	var squeezed: bool = false
 	## 끝난 자리에 남길 먹 자국 시간 (0이면 없음).
 	var mark_time: float = 0.0
+	var _gen := 0  # 펼친 구역의 번호: 넘어간 뒤 끝나면 새 구역에 먹 자국을 남기지 않는다
 
 	func _init(p_skill: CanvasSkill, p_ctx: SkillContext, p_trapped: Array[Enemy], p_center: Vector2, p_r: float) -> void:
 		skill = p_skill
@@ -332,6 +333,7 @@ class TrapRun extends SkillRun:
 		center = p_center
 		r = p_r
 		left = p_skill.delay
+		_gen = CastLife.zone_of(ctx)
 
 	func tick(delta: float) -> bool:
 		left -= delta
@@ -355,7 +357,7 @@ class TrapRun extends SkillRun:
 
 	## 먹 자국: 화폭 자리에 느림만 남는 웅덩이 (피해 0, DamageZone).
 	func _mark() -> void:
-		if mark_time <= 0.0 or (skill.mark_slow >= 1.0 and skill.mark_damage <= 0):
+		if CastLife.over(ctx, _gen) or mark_time <= 0.0 or (skill.mark_slow >= 1.0 and skill.mark_damage <= 0):
 			return
 		var z := DamageZone.new()
 		z.ctx = ctx

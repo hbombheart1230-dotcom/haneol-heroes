@@ -150,6 +150,19 @@ func test_zones_with_their_own_tick_end_too() -> void:
 		assert_bool(is_instance_valid(shade)).override_failure_message("남는 그늘 · " + fate).is_equal(fate == "그대로")
 
 
+## 화폭을 펼치고 넘어가면, 뒤늦게 끝난 화폭이 새 구역에 먹 자국을 남기지 않는다.
+func test_a_canvas_leaves_no_mark_in_a_new_zone() -> void:
+	for fate: String in FATES:
+		_ink()
+		var run := CanvasSkill.TrapRun.new(player.hero.kit.charge as CanvasSkill, ctx, [] as Array[Enemy], Vector2.ZERO, 90.0)
+		run.mark_time = 0.5
+		var n := await _then(fate, 0.05)
+		assert_int(n).is_equal(0)
+		run.tick(9.0)
+		await _wait(0.7)
+		_check(fate, int(enemies[-1].get_meta(&"n")), "화폭 먹 자국")
+
+
 ## 판을 다시 시작하면 무대가 통째로 사라진다: 남은 먹도 걸어 둔 번짐도 함께.
 func test_nothing_is_left_after_a_restart() -> void:
 	var d := _ink({&"ink_long": 3})
