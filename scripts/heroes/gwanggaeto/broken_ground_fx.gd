@@ -9,11 +9,14 @@ const LIFE := BrokenGround.DOWN_AT + 0.3  ## 다 걷히는 때 (초)
 const STEP := 20.0      ## 부서진 가장자리의 이빨 사이 (px)
 const JAG := 6.5       ## 이빨 깊이
 const CLOSE := 3.0     ## 세로로 맞닿은 변을 이만큼 붙인다 (px)
+const UNDER: Array[float] = [0.07, 0.19, 0.3]  ## 파이는 몫 (위 → 밑동)
+const EAT := 5.0        ## 파인 자리마다 어긋나는 거리 (px)
 const TOP := 240.0     ## 색에 담는 높이의 끝 (셰이더의 TOP)
 
 const GRADE: Array[StringName] = [&"detail_tex", &"detail_strength", &"map_px", &"detail_px", &"value_mult", &"saturation", &"contrast", &"pivot", &"shadow_tint", &"light_tint", &"tint_mix", &"tint_split"]
 
 var plates: Array[BrokenGround.Plate] = []
+var life := LIFE  ## 다 걷히는 때 (번지는 땅은 줄마다 따로 눕는다, RollingGround)
 var _t := 0.0
 var _mat: ShaderMaterial
 
@@ -43,7 +46,7 @@ static func stone(p_mesh: ArrayMesh, fx: Node, at: Vector2) -> BrokenGroundFx:
 	return g
 
 
-## 솟고 떨어지는 때를 바꾼다 (up_time · fall_at · down_time).
+## 솟고 떨어지는 때를 바꾼다 (up_time · fall_at · down_time · own_hold).
 func set_time(key: StringName, sec: float) -> void:
 	_mat.set_shader_parameter(key, sec)
 
@@ -118,10 +121,32 @@ static func _ragged(shape: PackedVector2Array, mid: Vector2, rng: RandomNumberGe
 	return out
 
 
+## 옆면에서 부스러져 떨어지는 흙덩이 (번지는 땅): COLOR = (떨어지기 시작하는 때, 높이, 0, 떨어지는 데), CUSTOM0 = (위에서 아래로, 옆으로 튀는 쪽).
+static func _crumble(p: BrokenGround.Plate, shape: PackedVector2Array, high: float, rng: RandomNumberGenerator, pts: PackedVector3Array, uvs: PackedVector2Array, more: PackedFloat32Array, cols: PackedColorArray, idx: PackedInt32Array) -> void:
+	var low: Array[Vector2] = []
+	for v in shape:
+		if v.y > p.at.y + 10.0:
+			low.append(v)
+	for k in p.crumbs if low.size() > 2 else 0:
+		var at := low[mini(int((k + rng.randf()) / p.crumbs * low.size()), low.size() - 1)] + Vector2(0, 4)
+		var tone := Color(p.when + rng.randf_range(0.04, 0.12), high, 0.0, p.tilt(at) * rng.randf_range(0.5, 0.85))
+		var side := rng.randf_range(-1.0, 1.0)
+		var big := rng.randf_range(7.0, 13.0)
+		var from := pts.size()
+		for i in 6:
+			var v := Vector2.from_angle(TAU * i / 6.0 + side) * big * rng.randf_range(0.6, 1.1) * Vector2(1.0, 0.8)
+			pts.append(Vector3(at.x + v.x, at.y + v.y, 0.0))
+			uvs.append(at + v)
+			more.append_array([clampf(0.42 + v.y / big * 0.4, 0.0, 0.84), side])
+			cols.append(tone)
+			if i > 1:
+				idx.append_array([from, from + i - 1, from + i])
+
+
 func _process(delta: float) -> void:
 	_t += delta
 	_mat.set_shader_parameter("t", _t)
-	if _t >= LIFE:
+	if _t >= life:
 		queue_free()
 
 
@@ -145,6 +170,10 @@ static func mesh(p_plates: Array[BrokenGround.Plate]) -> ArrayMesh:
 		var lifts := PackedFloat32Array()  # 밀고 온 쪽이 더 높이 들린다
 		for v in shape:
 			lifts.append(p.tilt(v))
+		var eaten := PackedVector2Array()  # 번지는 땅: 옆면이 밑으로 갈수록 들쭉날쭉 파인다 (곧게 올리면 판의 양 끝이 자로 자른 세로줄로 섰다, 메인 12-28)
+		for v in shape if p.crumbs > 0 else PackedVector2Array():
+			for k in UNDER:
+				eaten.append(Vector2((p.at.x - v.x) * k + rng.randf_range(-EAT, EAT), (p.at.y - v.y) * k * 0.3))
 		var tone := func(kind: float, lift: float) -> Color: return Color(p.when, high, kind, lift)
 		for kind: float in [0.5, 1.0]:
 			if kind == 0.5:
@@ -162,12 +191,18 @@ static func mesh(p_plates: Array[BrokenGround.Plate]) -> ArrayMesh:
 						continue  # 뒤쪽 옆면은 안 보이고, 거의 세로로 선 옆면은 검은 말뚝처럼 서서 뺀다
 					var at := pts.size()
 					var lean := n.normalized().x
-					for q: Array in [[a, lifts[i], 0.0], [b, lifts[j], 0.0], [b, 0.0, 1.0], [a, 0.0, 1.0]]:
-						pts.append(Vector3(q[0].x, q[0].y, 0.0))
-						uvs.append(q[0])
-						more.append_array([q[2], lean])
-						cols.append(tone.call(kind, q[1]))
-					idx.append_array([at, at + 1, at + 2, at, at + 2, at + 3])
+					var steps := UNDER.size() if p.crumbs > 0 else 1
+					for f in steps + 1:
+						var down := float(f) / steps
+						for q: int in [i, j]:
+							var v := shape[q] + (eaten[q * steps + f - 1] if p.crumbs > 0 and f > 0 else Vector2.ZERO)
+							pts.append(Vector3(v.x, v.y, 0.0))
+							uvs.append(v)
+							more.append_array([down, lean])
+							cols.append(tone.call(kind, lifts[q] * (1.0 - down)))
+						if f > 0:
+							var o := at + f * 2
+							idx.append_array([o - 2, o - 1, o + 1, o - 2, o + 1, o])
 				continue
 			var hub := pts.size()
 			pts.append(Vector3(p.at.x, p.at.y, 0.0))
@@ -180,6 +215,7 @@ static func mesh(p_plates: Array[BrokenGround.Plate]) -> ArrayMesh:
 				more.append_array([0.0, id])
 				cols.append(tone.call(kind, lifts[i]))
 				idx.append_array([hub, hub + 1 + i, hub + 1 + (i + 1) % shape.size()])
+		_crumble(p, shape, high, rng, pts, uvs, more, cols, idx)
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
 	arr[Mesh.ARRAY_VERTEX] = pts

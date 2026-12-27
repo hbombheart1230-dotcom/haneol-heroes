@@ -59,7 +59,7 @@ float ember_at(float q, bool last) {
 vec2 live_at(float k, float t, float w) {
 	if (k > 6.5) {
 		float in_foe = t + 0.03 - gather_time;  // 박힌 뒤 지난 초
-		return vec2(in_foe < 0.0 ? 0.85 : ember_at(in_foe, true), 0.0);
+		return vec2(in_foe < 0.0 ? 0.85 : ember_at(in_foe - 0.05, true), 0.0);  // 박힌 채 0.15초 (불씨보다 한 숨 길게)
 	}
 	if (k > 5.5) {
 		if (w >= 8.0) {  // 튀는 벼락의 줄: 그물이 번쩍일 때까지 남는다
@@ -147,7 +147,7 @@ void vertex() {
 	}
 	if (k > 4.5) {
 		float come = clamp(age / gather_time, 0.0, 1.0);
-		base = k > 6.5 ? run_px * (come < 1.0 ? mix(0.7, 1.6, come) : 2.3) : run_px * (k > 5.5 ? 0.5 * mix(1.0, 1.25, live.y) * (inst.w >= 8.0 && age < 0.1 ? 1.4 : 1.0) : (inst.w >= 8.0 ? floor(inst.w / 8.0) * 0.25 : 0.8 * mix(1.0, 1.7, live.y)));
+		base = k > 6.5 ? run_px * (come < 1.0 ? mix(0.7, 1.6, come) : mix(3.0, 2.2, sm(0.03, 0.12, age - gather_time))) : run_px * (k > 5.5 ? 0.5 * mix(1.0, 1.25, live.y) * (inst.w >= 8.0 && age < 0.1 ? 1.4 : 1.0) : (inst.w >= 8.0 ? floor(inst.w / 8.0) * 0.25 : 0.8 * mix(1.0, 1.7, live.y)));
 	}
 	float strand = trunk > 0.25 && trunk < 0.75 && k > 0.5 && k < 1.5 ? floor((trunk - 0.3) / 0.05 + 0.5) : -1.0;
 	float pull = 0.0;
@@ -243,7 +243,7 @@ void fragment() {
 		float q = clamp((s - tail) / max(tipp - tail, 0.001), 0.0, 1.0);
 		ends = pow(q, 0.7) * min((1.0 - q) / 0.22, 1.0);
 		b *= ends;
-		line *= ends;
+		line *= ends * 1.8;  // 밝은 땅과 적의 옷 위에서도 창의 꼴이 보이게 먹 테를 굵게 (33)
 	} else if (cut > 0.5 && trunk > 0.5) {  // 줄기의 두 끝, 가지의 뿌리와 끝은 뾰족하게 모인다 (뚝 잘린 네모가 아니게)
 		ends = sqrt(sm(0.0, 0.13, s) * sm(1.0, 0.88, s));
 		b *= ends;

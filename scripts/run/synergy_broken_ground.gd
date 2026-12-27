@@ -135,6 +135,7 @@ class BreakRun extends SkillRun:
 			return false  # 땅 끝에 겨우 닿았다: 솟을 판이 없다
 		ctx.player.remove_meta(META)
 		if is_instance_valid(ctx.fx):
+			RollingGround.clear(center)
 			BrokenGroundFx.spawn(ctx.fx, center, plates)
 			if eff.label != "":
 				ctx.fx.add_label(at - Vector2(0, 120), eff.label, eff.color)
