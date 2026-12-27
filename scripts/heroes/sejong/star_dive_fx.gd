@@ -22,6 +22,7 @@ var _home := Vector2.ZERO    # 별이 떠난 자리 (영웅)
 var _light: Node2D
 var _head: Node2D
 var _ground := Node2D.new()
+var _stroke: MeshInstance2D  # 하늘에서 그은 붓 획
 var _ramp: VfxRamp
 
 
@@ -39,6 +40,7 @@ static func spawn(p_ctx: SkillContext, s: MeteorSkill, p_foe: Enemy, p_damage: i
 	fx.z_as_relative = false
 	fx.z_index = 5
 	p_ctx.add_to_world(fx, Vector2.ZERO)
+	fx._stroke = fx._make_stroke()
 	fx._light = StarThread.light(fx, fx._draw_light)
 	fx._light.show_behind_parent = true  # 불덩이가 꼬리 앞에
 	fx._head = StarThread.light(fx, fx._draw_head)  # 불덩이 앞의 금빛 흰 덩이
@@ -128,28 +130,39 @@ func _draw() -> void:
 		var tilt := (-d.dive_from).angle() - deg_to_rad(skill.fall_angle_deg)
 		StarRainFx.ball(self, skill.fall_art, _fall(_t), tilt, d.dive_px * lerpf(0.35, 1.0, grow), minf(grow * 2.0, 1.0) * clampf(1.0 - (_t - land_at()) / d.dive_sink, 0.0, 1.0))
 		draw_set_transform(Vector2.ZERO)
-	_stroke()
+	_brush()
 	if landed:  # 하늘에서 뭉친 그 별 하나가 발밑에 박혀 남는다
 		var k := clampf((_t - land_at()) / d.dive_glow, 0.0, 1.0)
 		StarTail.star(self, skill.orbit_art, _aim, Vector2.ONE * d.dive_px * (1.0 - 0.3 * k), Color(1, 1, 1, 1.0 - k * k * k))
 
 
-## 하늘에서 유성까지 그은 한 획: 먹 테 → 금빛 → 흰 심 (유성 쪽이 굵고 하늘 쪽이 가늘다). 박힌 뒤에는 하늘 끝부터 발밑으로 빨려 든다.
-func _stroke() -> void:
-	if _t < drop_at():
-		return
-	var k := clampf((_t - land_at()) / d.dive_glow, 0.0, 1.0)
-	var foot := _fall(_t)
-	var top := sky().lerp(_aim, k * k)
-	if foot.distance_squared_to(top) < 16.0:
-		return
+## 하늘(처음)에서 발밑(끝)으로 그은 붓 획 하나: 흩날리는 글자의 꼬리와 같은 붓 (SjBrushMesh) — 옆이 갈라지고, 두께가 고르지 않고, 하늘 쪽이 마른 붓처럼 끊긴다. 색은 별빛의 금·흰빛과 먹 테.
+func _make_stroke() -> MeshInstance2D:
 	var way := PackedVector2Array()
-	for q in 9:
-		way.append(foot.lerp(top, q / 8.0))
-	var out := StarThread.new()
-	for lay: Array in [[1.35, StarThread.INK], [1.0, StarThread.HALO], [0.5, StarThread.WHITE]]:
-		out.line(way, d.dive_tail_px * lay[0], Color(lay[1], (lay[1] as Color).a * (1.0 - k * k)), true)
-	out.flush(self, StarThread.LINE)
+	for q in 13:
+		way.append(d.dive_from * (1.0 - q / 12.0))
+	var m := MeshInstance2D.new()
+	m.mesh = SjBrushMesh.ribbons([way])
+	m.material = SjBrushMesh.material({"kind": 1, "thick": d.dive_tail_px, "fly": 1.0, "tail": 1.0, "age": 0.0, "heat": 0.55,
+		"hot": StarThread.WHITE, "gold": StarThread.HALO, "deep": StarThread.HALO, "ink": Color(StarThread.INK, 1.0)})
+	m.show_behind_parent = true  # 유성과 박힌 별이 앞에
+	m.visible = false
+	add_child(m)
+	return m
+
+
+## 획은 유성의 머리를 따라 그어지고, 박힌 뒤에는 하늘 끝부터 발밑으로 빨려 들며 결을 따라 마른다.
+func _brush() -> void:
+	_stroke.visible = _t >= drop_at()
+	if not _stroke.visible:
+		return
+	_stroke.position = _aim
+	var k := clampf((_t - land_at()) / d.dive_glow, 0.0, 1.0)
+	var head := pow(clampf((_t - drop_at()) / d.dive_fall, 0.0, 1.0), 1.4)  # _fall과 같은 빠르기
+	var m := _stroke.material as ShaderMaterial
+	m.set_shader_parameter("age", 1.0 - sqrt(1.0 - head))
+	m.set_shader_parameter("tail", maxf(1.0 - k * k, 0.02))
+	m.set_shader_parameter("gone", k)
 
 
 ## 빛: 솟는 별 셋의 꼬리.

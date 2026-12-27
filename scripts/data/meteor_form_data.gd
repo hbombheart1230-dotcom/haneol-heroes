@@ -34,7 +34,7 @@ const PATH := "res://data/vfx/meteor_forms.tres"
 @export var dive_breath: float = 0.1
 @export var dive_fall: float = 0.12
 @export var dive_lock: float = 0.1
-## 하늘 자리 (목표 기준 px), 모이는 별 크기, 유성(박힌 별) 크기, 하늘에서 그은 획의 굵기 (px).
+## 하늘 자리 (목표 기준 px), 모이는 별 크기, 유성(박힌 별) 크기, 하늘에서 그은 붓 획의 반 굵기 (px, 붓 그림의 빈 가장자리까지).
 @export var dive_from: Vector2 = Vector2(170, -340)
 @export var dive_star_px: float = 90.0
 @export var dive_px: float = 200.0
