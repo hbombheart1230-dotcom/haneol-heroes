@@ -57,32 +57,35 @@ static func snug(fx: EnemyFxSet, d: EnemyAttackData, slot: EnemyFxSet.Slot, v: S
 	var el := _borrowed(fx) if fx else null
 	if el == null or not el.snug or v == null or p.is_empty() or bool(p.get("strip", false)):
 		return v
-	if slot == EnemyFxSet.Slot.IMPACT and d.kind in [EnemyAttackData.Kind.CHARGE, EnemyAttackData.Kind.THRUST]:
+	var tip := slot == EnemyFxSet.Slot.IMPACT and d.kind in [EnemyAttackData.Kind.CHARGE, EnemyAttackData.Kind.THRUST]
+	if tip:
 		p["fit"] = d.width * el.tip_k
 	elif slot == EnemyFxSet.Slot.IMPACT and EnemyAttackFx.lands_on_self(d) and d.radius > 0.0:
 		p["fit"] = d.radius
 	if float(p.get("fit", 0.0)) <= 0.0:
 		return v
 	p["keep_size"] = true
-	var out: SkillVfxData = _snug.get(v)
+	var k := el.tip_time if tip else 1.0
+	var key := [v, k]
+	var out: SkillVfxData = _snug.get(key)
 	if out == null:
-		out = _kept(v)
+		out = _kept(v, k)
 		if v.stack:
 			out.stack = v.stack.duplicate() as VfxStackData
 			var ls: Array[SkillVfxData] = []
 			for l in v.stack.layers:
-				ls.append(_kept(l) if l else null)
+				ls.append(_kept(l, k) if l else null)
 			out.stack.layers = ls
 			var z := PackedFloat32Array()
 			for x in v.stack.sizes:
 				z.append(minf(x, 1.0))
 			out.stack.sizes = z
-		_snug[v] = out
+		_snug[key] = out
 	return out
 
 
-static func _kept(v: SkillVfxData) -> SkillVfxData:
-	var o := v.duplicate() as SkillVfxData
+static func _kept(v: SkillVfxData, k: float) -> SkillVfxData:
+	var o := _scaled(v, k)
 	o.set_meta(BossElementSet.KEEP_SIZE, true)
 	o.fit_to_hit = true
 	return o

@@ -163,7 +163,9 @@ func test_snug_art_ends_at_the_hit_edge() -> void:
 	d.kind = EnemyAttackData.Kind.THRUST
 	d.width = 80.0
 	p = {"strip": false, "fit": 0.0}
-	BorrowedMoveLook.snug(fx, d, slot, v, p)
+	var tip := BorrowedMoveLook.snug(fx, d, slot, v, p)
+	assert_float(tip.decal_time).is_equal_approx(v.decal_time * el.tip_time, 0.001)
+	assert_float(out.decal_time).is_equal(v.decal_time)
 	assert_float(float(p["fit"])).is_equal_approx(80.0 * el.tip_k, 0.001)
 	var off := el.duplicate() as BossElementSet
 	off.snug = false

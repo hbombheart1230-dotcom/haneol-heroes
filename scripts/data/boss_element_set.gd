@@ -138,6 +138,8 @@ extends Resource
 @export var snug := false
 ## snug일 때 찌르기·돌진 끝 터짐(판정 없음)의 반지름 = 띠 폭 × 이 값.
 @export var tip_k := 0.9
+## 그 끝 터짐이 남는 시간 배율: 작은 터짐이 오래 서 있으면 바닥에 난 풀처럼 보인다 (명량 초록).
+@export var tip_time := 0.55
 ## 기술 그림 시간 배율: 서랍 번호(move_tag) → 배율 (없는 번호는 1). 넘치는 기술을 줄인다 — 틀이 세운 본 그림·잔향·바닥 먹의 시간·시차,
 ## 크기·판정·예고 그대로 (BorrowedMoveLook.timed).
 @export var move_time: Dictionary = {}
