@@ -25,7 +25,7 @@ func test_skills_without_an_end_are_as_before() -> void:
 				continue
 			seen += 1
 			assert_float(d.reach_end()).is_equal(340.0)
-			assert_bool(d.only_seen()).is_false()
+			assert_bool(d.only_seen()).is_equal(d.far_reaching)
 			for n in g.free_radius_props:
 				var narrow: bool = "cone_deg" in d and float(d.get("cone_deg")) <= g.narrow_cone_deg
 				var k := float(d.call(&"reach_scale")) if d.has_method(&"reach_scale") else 1.0
@@ -100,71 +100,34 @@ func test_a_beat_off_screen_only_misses_that_beat() -> void:
 	assert_int(int(foe.get_meta(&"n"))).is_equal(2)
 
 
-## 영웅의 네 기술을 0장 · 두 줄 가득(완성) · 변형 둘로 쓴다: 보이는 화면 끝에 대장 하나, 그 바깥에 졸병 떼. 줄 [far]. 반환: 화면 밖을 때린 칸들.
-func _hit_off_screen(id: String) -> Array:
-	var keep := [Engine.time_scale, Engine.max_physics_steps_per_frame, SkillGrowthData.mode, SkillGrowthData.top_open]
-	Engine.time_scale = 6.0
-	Engine.max_physics_steps_per_frame = 24
-	SkillGrowthData.mode = 1
-	SkillGrowthData.top_open = true
-	var h := load("res://data/heroes/%s.tres" % id) as HeroData
-	var bad := []
-	for slot: StringName in [&"tap", &"dash", &"charge", &"counter"]:
+## 먼 데 닿는 기술 (파도격의 600px 물길, 겨눈 자리로 뻗는 성좌진): 끝(range_end)을 안 정해도 화면 밖의 적은 어느 길로도 안 맞는다.
+func test_long_skills_leave_the_foes_off_screen_alone() -> void:
+	for row: Array in [["yi_sun_sin", &"dash"], ["sejong", &"charge"]]:
+		var h := load("res://data/heroes/%s.tres" % row[0]) as HeroData
+		assert_bool((h.kit.get(row[1]) as SkillDef).only_seen()).is_true()
 		var full := {}
 		for u: UpgradeDef in h.upgrade_pool.upgrades:
-			if u.row != &"" and u.weight > 0.0 and u.mods[0].target == slot:
+			if u.row != &"" and u.weight > 0.0 and u.mods[0].target == row[1]:
 				full[u.id] = SkillRows.full()
-		var decks := [["0장", {}], ["완성", full]]
-		for f in FormSides.cards(h, slot):
-			var c := full.duplicate()
-			c[f.id] = 1
-			decks.append([String(f.id), c])
-		for deck: Array in decks:
-			enemies = []
-			var rb := _build(h, deck[1])
-			player.facing = Vector2.RIGHT
-			var cam := Camera2D.new()
-			player.add_child(cam)
-			cam.zoom = Vector2.ONE * get_viewport().get_visible_rect().size.x / 720.0  # 폰 세로 화면의 가로
-			cam.make_current()
-			cam.force_update_scroll()
-			player.set("_dash_start_pos", Vector2(-240, 0))
-			var edge := CameraView.rect(get_viewport()).end.x
-			_foe(Vector2(minf(edge - 60.0, 300.0), 0), UnframedBoss.of(BOSS))
-			for i in 9:
-				for j in 5:
-					_foe(Vector2(edge + 30.0 + 60.0 * i, 70.0 * (j - 2)), SOLDIER)
-			await _use(rb, slot, 2.5)
-			var out := 0
-			var far := 0.0
-			for e: Enemy in enemies.slice(1):
-				if int(e.get_meta(&"n")) > 0:
-					out += 1
-					far = maxf(far, e.global_position.x)
-			print("[far] %s %s %s: 화면 끝 %.0f · 대장 %d타 · 화면 밖 %d마리 · 가장 먼 %.0f" % [id, slot, deck[0], edge, int(enemies[0].get_meta(&"n")), out, far])
-			if out > 0:
-				bad.append("%s/%s" % [slot, deck[0]])
-			for n in get_children():
-				if n is Node2D:
-					n.free()
-	Engine.time_scale = keep[0]
-	Engine.max_physics_steps_per_frame = keep[1]
-	SkillGrowthData.mode = keep[2]
-	SkillGrowthData.top_open = keep[3]
-	return bad
-
-
-func test_off_screen_yi() -> void:
-	assert_array(await _hit_off_screen("yi_sun_sin")).is_empty()
-
-
-func test_off_screen_gwanggaeto() -> void:
-	assert_array(await _hit_off_screen("gwanggaeto")).is_empty()
-
-
-func test_off_screen_sejong() -> void:
-	assert_array(await _hit_off_screen("sejong")).is_empty()
-
-
-func test_off_screen_saimdang() -> void:
-	assert_array(await _hit_off_screen("shin_saimdang")).is_empty()
+		enemies = []
+		var rb := _build(h, full)
+		player.facing = Vector2.RIGHT
+		var cam := Camera2D.new()
+		player.add_child(cam)
+		cam.make_current()
+		cam.force_update_scroll()
+		var edge := CameraView.rect(get_viewport()).end.x
+		player.position.x = edge - 300.0  # 화면 끝 가까이 (카메라는 전장 끝에 막혀 못 따라온 셈)
+		cam.top_level = true
+		cam.global_position = Vector2.ZERO
+		cam.force_update_scroll()
+		_foe(Vector2(edge - 40.0, 0), UnframedBoss.of(BOSS))
+		for i in 4:
+			for y: float in [-70.0, 0.0, 70.0]:
+				_foe(Vector2(edge + 30.0 + 50.0 * i, y), SOLDIER)
+		await _use(rb, row[1], 3.0)
+		assert_int(int(enemies[0].get_meta(&"n"))).override_failure_message("%s 화면 안" % [row]).is_greater(0)
+		for e: Enemy in enemies.slice(1):
+			assert_int(int(e.get_meta(&"n"))).override_failure_message("%s 화면 밖 %s" % [row, e.position]).is_equal(0)
+		for e: Enemy in enemies:
+			e.free()

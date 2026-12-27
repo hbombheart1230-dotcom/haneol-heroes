@@ -106,13 +106,18 @@ func strike(ctx: SkillContext, at: Vector2, dmg: int, r: float) -> int:
 	return n
 
 
+## 정말 도는 별을 만드나: 완성의 별은 남아 있어도 변형을 고르면 그 별이 변형의 별로 쓰인다 (피해 채움과 끝마무리가 함께 본다).
+func orbits() -> bool:
+	return orbit_stars > 0 and rain_ratio <= 0.0 and dive_ratio <= 0.0
+
+
 ## 그 적이 받는 몫: 졸병과 대장이 따로, 넓게 장 수의 배 (BeatHits share_of).
 func crowd_share(en: Enemy) -> float:
 	if crowd_by_wide.is_empty() or not SkillRows.packed(vfx_level):
 		return 1.0
 	if StrongestFoe.rank(en) > 0:
-		return 1.0 if orbit_stars > 0 or boss_by_wide.is_empty() else boss_by_wide[mini(SkillRows.wide_of(vfx_level), boss_by_wide.size() - 1)]
-	if orbit_stars > 0 and rain_ratio <= 0.0 and dive_ratio <= 0.0:
+		return 1.0 if orbits() or boss_by_wide.is_empty() else boss_by_wide[mini(SkillRows.wide_of(vfx_level), boss_by_wide.size() - 1)]
+	if orbits():
 		return crowd_orbit
 	return crowd_by_wide[mini(SkillRows.wide_of(vfx_level), crowd_by_wide.size() - 1)]
 

@@ -161,6 +161,7 @@ counter_tags = PackedStringArray("line")
 growth = true
 top_plus_props = PackedStringArray("hit_count")
 id = &"pado"
+far_reaching = true
 display_name = "파도격"
 element = &"water"
 icon = ExtResource("i_pado")
