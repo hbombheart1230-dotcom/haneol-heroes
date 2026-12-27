@@ -5,6 +5,7 @@ const HEROES := ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]
 
 
 func after_test() -> void:
+	TextWarmCache.enabled = false
 	FxWarmup.enabled = true
 	FxWarmup.skip = PackedStringArray()
 
@@ -86,6 +87,11 @@ func test_roots_include_lazy_feel_data() -> void:
 	assert_bool(r.has(DeathStyleData.get_default())).is_true()
 	assert_bool(r.has(RangedFeelData.get_default())).is_true()
 	assert_bool(FxWarmup.roots(null, null).has(null)).is_false()
+
+
+## 모든 시험은 저장 파일을 읽지도 쓰지도 않는다 (TextWarmCache 시험만 켠다).
+func before_test() -> void:
+	TextWarmCache.enabled = false
 
 
 ## 그리기 한 번: 재질 갈래마다 자식 하나, 거의 투명, frames프레임 뒤 스스로 사라진다.
@@ -239,6 +245,18 @@ func test_flow_shaders_are_warmed_only_where_used() -> void:
 	layer.free()
 
 
+## 도끼가 가른 땅(33)은 갈로한이 나오는 판에서만 데운다.
+func test_axe_split_warms_only_for_galohan() -> void:
+	assert_array(FxWarmup.collect([_stage("hansan_1592")])["flow"]).not_contains([AxeSplitFx.SHADER])
+	var galo: Array = FxWarmup.collect([load("res://data/enemies/boss_general.tres")])["flow"]
+	assert_array(galo).contains([AxeSplitFx.SHADER])
+	var layer := FxWarmupLayer.new()
+	layer.flow = [AxeSplitFx.SHADER]
+	add_child(layer)
+	assert_int(layer.get_children().filter(func(c: Node) -> bool: return c is AxeSplitFx).size()).is_equal(1)
+	layer.free()
+
+
 ## 읽기 고리를 끊으려고 처음 쓸 때 읽게 바꾼 넷 (30)도 판 시작에 읽어 둔다: 싸우는 중 처음 읽지 않게.
 func test_cycle_breaking_loads_are_warmed_at_start() -> void:
 	var paths := FxWarmup.lazy_paths()
@@ -271,6 +289,7 @@ func test_hero_only_materials_and_waves() -> void:
 
 ## 글 목록 저장 (32 시작 멈칫): 저장한 목록 = 새로 센 목록 (네 영웅), 두 번째는 읽어 오고, 깨진 파일·다른 열쇠에서는 다시 센다.
 func test_text_warm_cache_round_trip() -> void:
+	TextWarmCache.enabled = true
 	TextWarmCache.dir = "user://tw_cache_test"
 	for old in DirAccess.get_files_at(TextWarmCache.dir):  # 앞 판 남은 것 비움
 		DirAccess.remove_absolute(TextWarmCache.dir + "/" + old)
@@ -314,3 +333,27 @@ func test_text_warm_cache_round_trip() -> void:
 	for old in DirAccess.get_files_at(TextWarmCache.dir):
 		DirAccess.remove_absolute(TextWarmCache.dir + "/" + old)
 	TextWarmCache.dir = TextWarmCache.DIR
+
+
+## 숨은 예열 화면의 글꼴 배율은 본 화면과 같다 (글자판은 배율마다 따로: 폰은 canvas_items 늘이기라 1보다 큼).
+func test_hidden_view_uses_main_oversampling() -> void:
+	var holder: Node2D = auto_free(Node2D.new())
+	add_child(holder)
+	FxWarmup.run(holder, _hero("yi_sun_sin"), null)
+	var sv: SubViewport = holder.get_children().filter(func(c: Node) -> bool: return c is SubViewport)[0]
+	assert_float(sv.oversampling_override).is_equal_approx(holder.get_viewport().get_oversampling(), 0.0001)
+
+
+## 원정에서 불려 올 영웅의 전용 셰이더도 데운다.
+func test_extra_hero_materials() -> void:
+	var base := FxWarmupLayer.materials("yi_sun_sin").size()
+	assert_int(FxWarmupLayer.materials("yi_sun_sin", PackedStringArray(["gwanggaeto"])).size()).is_equal(base + 2)  # 옛 흙 + 옥새 새김
+	assert_int(FxWarmupLayer.materials("yi_sun_sin", PackedStringArray(["shin_saimdang"])).size()).is_equal(base + 3)
+
+
+## 열쇠에는 패 글 말고 나머지 글(기술 이름·물결 제목…)도 들어간다: 영웅이 다르면 열쇠가 다르다.
+func test_cache_key_covers_non_card_texts() -> void:
+	var k1 := TextWarmCache.key_of(_hero("yi_sun_sin"), _stage("hansan_1592"), 720.0)
+	var k2 := TextWarmCache.key_of(_hero("yi_sun_sin"), _stage("hansan_1592"), 720.0)
+	assert_str(k1).is_equal(k2)
+	assert_str(k1).is_not_equal(TextWarmCache.key_of(_hero("sejong"), _stage("hansan_1592"), 720.0))

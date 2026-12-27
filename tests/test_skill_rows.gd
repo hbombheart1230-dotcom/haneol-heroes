@@ -56,7 +56,8 @@ func test_wide_grows_size_only_and_many_adds_strokes_only() -> void:
 		assert_int(g.stage_of(sk.vfx_level)).is_equal(2)  # 한 줄을 다 채움
 
 
-func test_both_rows_full_finish_once() -> void:
+## 다 차도 완성·변형이 저절로 붙지 않는다 (사용자 12-27).
+func test_both_rows_full_attach_nothing() -> void:
 	for mode: int in [0, 1]:
 		SkillGrowthData.mode = mode
 		for slot: StringName in WIDE:
@@ -67,18 +68,24 @@ func test_both_rows_full_finish_once() -> void:
 			assert_bool(SkillRows.done(sk)).is_false()
 			_put(b, MANY[slot], 1)
 			var end: UpgradeDef = b.hero.major_pool.upgrades.filter(func(m: UpgradeDef) -> bool: return m.auto and m.form_of == slot)[0]
-			assert_int(int(b.picked.get(end.id, 0))).is_equal(1)
+			assert_int(int(b.picked.get(end.id, 0))).is_equal(0)
+			assert_array(b.pending_forms).is_equal([slot])
 			assert_bool(b.order.has(end.id)).is_false()
 			assert_int(SkillGrowthData.get_default().stage_of(sk.vfx_level)).is_equal(3 if mode == 0 else 4)
 
 
-func test_only_the_sixth_card_is_gold() -> void:
+## 변형을 고르는 칸의 마지막 장은 금테·완성 말 없이 평소 패 그대로 (사용자 12-27). 변형이 없는 칸만 예전대로.
+func test_the_last_card_is_gold_only_without_forms() -> void:
 	var b := _build()
 	_put(b, &"haeil_big", 3)
 	_put(b, &"haeil_more", 1)
 	var more: UpgradeDef = b.hero.upgrade_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.id == &"haeil_more")[0]
 	assert_bool(SkillRows.completes(b, more, 1)).is_false()
 	b.apply(more)
+	assert_bool(SkillRows.completes(b, more, 1)).is_false()
+	b.hero.major_pool = b.hero.major_pool.duplicate(true)
+	for m in b.hero.major_pool.upgrades:
+		m.side = &""
 	assert_bool(SkillRows.completes(b, more, 1)).is_true()
 	b.apply(more)
 	assert_bool(SkillRows.completes(b, more, 1)).is_false()
@@ -137,7 +144,7 @@ func _wide_of(d: SkillDef) -> Vector2:
 
 
 ## 규칙 (skill_rules_all_1225): 해룡참은 끝까지 골라도 29의 거리(보통 305 / 어려움 319, 이제 212까지)를 안 넘고, 파도격 굵기도 29(74 / 80, 메인 12-25 밤: 56까지는 넓게가 안 보여 끝까지)를 안 넘고,
-## 칼바람 부채는 240도까지만이고 완성의 옆 칼질은 앞으로만 나간다.
+## 칼바람 부채는 240도까지만이고 번지는 바람의 옆 칼질은 앞으로만 나간다.
 func test_rules_yi_reach_and_forward_only() -> void:
 	var g := SkillGrowthData.get_default()
 	g.row_full_by_mode = PackedInt32Array([3, 4, 4])
@@ -156,6 +163,10 @@ func test_rules_yi_reach_and_forward_only() -> void:
 		assert_float((g.scaled_def(b.hero.kit.dash) as PadoSkill).width).is_less_equal([74.1, 80.1][mode])
 		var storm := g.scaled_def(b.hero.kit.charge) as BladeStormSkill
 		assert_float(storm.cone_deg).is_less_equal(240.5)
+		assert_int(storm.side_cuts).is_equal(0)  # 고르기 전
+		for m in FormSides.cards(b.hero, &"charge")[0].mods:  # 번지는 바람의 옆 칼질 (고른 몫의 벌어진 각은 test_storm_stages)
+			b.hero.kit.charge.set(m.property, m.apply_to(b.hero.kit.charge.get(m.property)))
+		storm = g.scaled_def(b.hero.kit.charge) as BladeStormSkill
 		assert_int(storm.side_cuts).is_greater(0)
 		for k in [1, 2]:
 			assert_float(absf(rad_to_deg(Vector2.RIGHT.angle_to(storm.side_dir(Vector2.RIGHT, k)))) + storm.side_deg * 0.5).is_less_equal(90.0)

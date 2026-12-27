@@ -15,9 +15,13 @@ static func tint(u: UpgradeDef, plain: Color) -> Color:
 
 ## 패 등급 (순수). major = 큰 변형 고르기, pair = 고르면 맞는 짝 (없으면 null).
 static func of(u: UpgradeDef, major: bool, pair: SynergyDef) -> Tier:
-	if major or FormPairArt.is_form(u):
+	if FormPairArt.is_form(u):
 		return Tier.MAJOR
-	if pair != null or FormPairArt.is_pair(u):
+	if FormPairArt.is_pair(u):  # 짝패는 큰 고르기 손에 나와도 '변형' 띠·구리 테가 붙지 않게 먼저
+		return Tier.PAIR
+	if major:
+		return Tier.MAJOR
+	if pair != null:
 		return Tier.PAIR
 	if u != null and u.row != &"":
 		return Tier.SKILL

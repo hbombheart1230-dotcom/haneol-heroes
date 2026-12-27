@@ -146,6 +146,12 @@ extends Resource
 @export var tip_k := 0.9
 ## 그 끝 터짐이 남는 시간 배율: 작은 터짐이 오래 서 있으면 바닥에 난 풀처럼 보인다 (명량 초록).
 @export var tip_time := 0.55
+## 창 찌르기 끝 터짐을 찌른 쪽으로 이만큼 길쭉하게 (33): 둥근 꽃이 아니라 꿰뚫고 나간 자국으로. 1 = 둥글게.
+@export var thrust_long := 1.0
+## 끝 터짐과 함께 터지는 것 (33): 몸은 맞는 폭 그대로 두고, 밖으로는 가는 조각과 금만 튀었다 바로 사라진다 ('여기까지 맞는다'로 읽히지 않게).
+@export var tip_hits: Array[BossHitData] = []
+## 그 크기 (끝 터짐 반지름의 배, tip_hits와 같은 차례, 모자라면 1).
+@export var tip_hit_k := PackedFloat32Array()
 ## 기술 그림 시간 배율: 서랍 번호(move_tag) → 배율 (없는 번호는 1). 넘치는 기술을 줄인다 — 틀이 세운 본 그림·잔향·바닥 먹의 시간·시차,
 ## 크기·판정·예고 그대로 (BorrowedMoveLook.timed).
 @export var move_time: Dictionary = {}
