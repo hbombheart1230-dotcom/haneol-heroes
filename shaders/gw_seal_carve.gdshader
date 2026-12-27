@@ -78,18 +78,18 @@ void fragment() {
 	float r = length(p) / half_px;
 
 	// 눌린 땅과 위쪽 벽의 그늘
-	over(o, mix(clay.rgb, soil.rgb * 0.8, clamp(0.35 + 1.4 * fine + 0.8 * n + depth / 60.0, 0.0, 1.0)), (1.0 - smoothstep(-16.0, -2.0, d + 10.0 * fine)) * (0.62 + 0.12 * deep));
+	over(o, mix(clay.rgb, soil.rgb * 0.8, clamp(0.35 + 1.4 * fine + 0.8 * n + depth / 60.0, 0.0, 1.0)), (1.0 - smoothstep(-0.42 * half_px, 2.0, d + 0.55 * half_px * n + 18.0 * fine)) * (0.75 + 0.25 * (1.0 - smoothstep(0.5, 1.2, r))) * (0.62 + 0.12 * deep));  // 가장자리는 얼룩지며 바닥에 섞인다: 고르면 어두운 바닥에서 갈색 판으로 보인다
 	if (d < 0.0) {
-		over(o, pit.rgb * 0.8, 0.75 * (1.0 - smoothstep(0.0, 3.0 + depth * 0.55, -d)) * smoothstep(0.2, -0.4, (p.y + 0.4 * p.x) / half_px));
+		over(o, pit.rgb * 0.8, 0.6 * smoothstep(0.42, 0.55, noise(p / 85.0 + 0.1)) * (1.0 - smoothstep(0.0, 3.0 + depth * 0.55, -d)) * smoothstep(0.2, -0.4, (p.y + 0.4 * p.x) / half_px));
 	} else {  // 바깥으로 밀려 들린 흙조각: 군데군데만
-		float w = max(3.0 + 9.0 * clamp(p.y / half_px, 0.0, 1.0) + 30.0 * chip(p.x + p.y, 37.0, 307.0) + 8.0 * chip(p.x - p.y, 17.0, 91.0), 0.0) * min(0.45 + deep, 1.0) * smoothstep(0.42, 0.5, noise(p / 75.0 + 0.6));
+		float w = max(3.0 + 9.0 * clamp(p.y / half_px, 0.0, 1.0) + 30.0 * chip(p.x + p.y, 37.0, 307.0) + 8.0 * chip(p.x - p.y, 17.0, 91.0), 0.0) * min(0.45 + deep, 1.0) * smoothstep(0.5, 0.58, noise(p / 75.0 + 0.6));
 		float a = 1.0 - smoothstep(w - 1.5, w + 1.0, d);
 		over(o, mix(sand.rgb * 1.05, soil.rgb, clamp(smoothstep(0.0, max(w, 1.0), d) + 1.6 * fine, 0.0, 1.0)), a);
 		over(o, pit.rgb, a * 0.85 * smoothstep(w - 3.5, w - 1.0, d));
 	}
 
 	// 음각: 왼쪽 위 벽은 그늘, 오른쪽 아래 벽과 턱은 빛을 받는다
-	over(o, sand.rgb * 1.15, 0.75 * clamp(carved(p - vec2(1.4, 2.4)) - c0, 0.0, 1.0));
+	over(o, sand.rgb * 1.15, (0.75 - 0.45 * smoothstep(0.8, 0.84, max(abs(p.x), abs(p.y)) / half_px)) * clamp(carved(p - vec2(1.4, 2.4)) - c0, 0.0, 1.0));
 	float up = carved(p - vec2(0.45, 0.85) * e);
 	if (c0 > 0.0) {
 		over(o, mix(pit.rgb * 0.7, soil.rgb * 0.55, smoothstep(0.4, 0.7, noise(p / vec2(60.0, 14.0)))), c0 * 0.94);
