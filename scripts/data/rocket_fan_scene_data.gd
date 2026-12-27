@@ -8,9 +8,13 @@ extends SetPieceSceneData
 @export var finale: int = 30  ## 마지막에 한꺼번에 나가는 주화 수
 @export var finale_u: float = -0.5  ## 한꺼번에 나가는 때
 @export var finale_spread: float = 0.1  ## 한꺼번에여도 발마다 흩어지는 때 (초, ±)
-@export var origin: Vector2 = Vector2(0.5, 1.06)  ## 떠나는 자리 (화면 몫)
+@export var origin: Vector2 = Vector2(0.5, 1.06)  ## 부채의 가운데 자리 (화면 몫, 판정 부채와 같게)
+@export var origin_spread: float = 0.25  ## 떠나는 자리가 아래 가장자리에서 좌우로 흩어지는 폭 (화면 폭 몫, ±) — 한 점에서 뻗는 빛살로 안 보이게
+@export var aim_r: float = 1.0  ## 흩어진 자리에서도 부채 방향 이만큼(화면 폭) 앞의 점을 겨눈다
 @export var fan_from_deg: float = -168.0
 @export var fan_to_deg: float = -12.0
+@export var finale_from_deg: float = -150.0  ## 마지막 한꺼번에는 위쪽까지 닿게 모아서
+@export var finale_to_deg: float = -30.0
 @export var speed: float = 2.3  ## 날아가는 빠르기 (화면 폭 / 초)
 @export var reach_w: float = 1.7  ## 이만큼(화면 폭) 가면 사라진다
 @export var wobble: float = 26.0  ## 길이 좌우로 흔들리는 크기 (px, 발마다 달라짐)
@@ -18,14 +22,23 @@ extends SetPieceSceneData
 @export var crooked_share: float = 0.18  ## 비뚤게 가는 주화 몫
 @export var crooked_deg: float = 11.0
 @export var jitter_deg: float = 3.0  ## 발마다 방향이 흩어지는 폭 (±)
-@export var rocket_len: Vector2 = Vector2(84.0, 112.0)
-@export var rocket_width: float = 6.5
+@export var rocket_len: Vector2 = Vector2(110.0, 146.0)
+@export var rocket_width: float = 8.5
 @export var rocket_tex: Texture2D  ## 대 (brush_line)
 @export var shaft_color: Color = Color(0.82, 0.7, 0.5, 1.0)
 @export var tube_color: Color = Color(0.7, 0.2, 0.12, 1.0)  ## 화약통 (대의 앞쪽 3분의 1)
 @export var flame_tex: Texture2D  ## 불꼬리 (brush_splat)
 @export var flame_color: Color = Color(1.0, 0.62, 0.2, 0.95)
-@export var flame_size: float = 46.0
+@export var flame_size: float = 60.0
+
+@export_group("터짐 (닿은 자리)")
+@export var burst_y: Vector2 = Vector2(0.1, 0.4)  ## 쓸어 가는 주화가 터지는 높이 (화면 높이 몫, 발마다)
+@export var finale_burst_y: float = 0.2  ## 마지막 서른 발이 줄지어 터지는 높이
+@export var burst_life: float = 0.3
+@export var burst_size: float = 120.0  ## 불꽃 크기 (px)
+@export var burst_smoke_size: float = 150.0
+@export var burst_color: Color = Color(1.0, 0.7, 0.25, 0.95)
+@export var burst_sparks: int = 6
 
 @export_group("연기")
 @export var smoke_tex: Texture2D  ## 흰 연기 띠 (ink_wash)
@@ -33,7 +46,7 @@ extends SetPieceSceneData
 @export var smoke_life: Vector2 = Vector2(0.5, 0.9)  ## 연기 꼬리가 남는 시간 (초, 발마다)
 @export var smoke_width: Vector2 = Vector2(5.0, 11.0)  ## 반폭
 @export var smoke_points: int = 10
-@export var smoke_drift: float = 30.0  ## 연기가 뒤로 갈수록 옆으로 구불거리는 크기 (px)
+@export var smoke_drift: float = 55.0  ## 연기가 뒤로 갈수록 옆으로 구불거리는 크기 (px)
 @export var shake: float = 0.2  ## 쓸기 시작과 마지막 한꺼번에에 한 번씩
 @export var seed_value: int = 1433
 @export var after: float = 0.6
