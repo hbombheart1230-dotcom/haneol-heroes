@@ -198,6 +198,7 @@ func test_long_blade_front_cuts_fill_the_hit_width() -> void:
 	var s := BladeStormSkill.new()
 	s.look = BladeStormLook.new()
 	s.look.crescent = YiCrescentData.new()
+	s.look.crescent.cut = BladeCutData.new()
 	s.radius = 525.0
 	s.cone_deg = 41.6
 	s.line_k = 1
