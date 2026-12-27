@@ -48,6 +48,9 @@ static func key_of(a: EnemyAttackData) -> Variant:
 
 ## 이 적의 다음 공격 (EnemyAttack.pick_next).
 static func next_of(a: EnemyAttack, dist: float, roll: float) -> EnemyAttackData:
+	var due := DrawnMoveDue.pick(a, dist)  # 어려움·지옥 대장: 오래 안 나온 뽑힌 기술 먼저
+	if due != null:
+		return due
 	var list := FoeHuntControl.pool(a)  # 적장 사냥: 제어 뒤엔 제어를 뺀다 (보통 판은 a.patterns 그대로)
 	if a.has_meta(FRESH_HEAD) and a.has_meta(HEAD):
 		var keep := float(a.get_meta(FRESH_HEAD))

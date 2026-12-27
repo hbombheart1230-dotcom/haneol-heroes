@@ -1,0 +1,90 @@
+extends GdUnitTestSuite
+## 어려움·지옥 대장: 12초 넘게 안 나온 뽑힌 기술을 먼저 고른다 (DrawnMoveDue, 메인 12-28 '가'). 보통은 고르기가 전과 똑같다.
+
+const K := EnemyAttackData.Kind
+
+
+func _atk(kind: int, reach: float, drawn := "", tail: EnemyAttackData = null) -> EnemyAttackData:
+	var d := EnemyAttackData.new()
+	d.kind = kind
+	d.trigger_range = reach
+	d.draw_name = drawn
+	d.follow_up = tail
+	return d
+
+
+func _boss(list: Array[EnemyAttackData], mode: int, big := true) -> Enemy:
+	var e: Enemy = auto_free(Enemy.new())
+	e.data = EnemyData.new()
+	e.data.is_boss = big
+	e.data.patterns = list
+	e.attack = EnemyAttack.new(list[0])
+	e.attack.patterns = list
+	e.attack.data = list[0]
+	e.difficulty_mode = mode
+	DrawnMoveDue.setup(e)
+	return e
+
+
+func test_only_hard_and_hell_commanders_turn_it_on() -> void:
+	var list: Array[EnemyAttackData] = [_atk(K.CONE, 500.0), _atk(K.SLAM, 200.0, "ㄱ")]
+	assert_bool(_boss(list, 0).attack.has_meta(DrawnMoveDue.META)).is_false()
+	assert_bool(_boss(list, 2, false).attack.has_meta(DrawnMoveDue.META)).is_false()
+	assert_bool(_boss([_atk(K.CONE, 500.0)] as Array[EnemyAttackData], 2).attack.has_meta(DrawnMoveDue.META)).is_false()
+	for m in [1, 2]:
+		assert_bool(_boss(list, m).attack.has_meta(DrawnMoveDue.META)).is_true()
+
+
+## 보통: 오래돼도 고르기가 옛 규칙(pick)과 똑같다.
+func test_normal_picks_exactly_as_before() -> void:
+	var list: Array[EnemyAttackData] = [_atk(K.CONE, 500.0), _atk(K.SLAM, 200.0, "ㄱ"), _atk(K.CHARGE, 300.0)]
+	var a := _boss(list, 0).attack
+	a.age = 90.0
+	for i in 60:
+		var dist := 80.0 + 10.0 * i
+		assert_object(BossPatternPicker.next_of(a, dist, i / 60.0)).is_same(BossPatternPicker.pick(list, a.last_kind, dist, i / 60.0))
+
+
+func test_after_twelve_seconds_in_reach_it_comes_first_even_if_the_kind_repeats() -> void:
+	var due := _atk(K.SLAM, 200.0, "ㄱ")
+	var list: Array[EnemyAttackData] = [_atk(K.CONE, 500.0), due]
+	var a := _boss(list, 2).attack
+	a.last_kind = K.SLAM
+	a.age = 12.0
+	assert_object(DrawnMoveDue.pick(a, 150.0)).is_null()
+	a.age = 12.1
+	for i in 10:
+		assert_object(BossPatternPicker.next_of(a, 150.0, i / 10.0)).is_same(due)
+
+
+## 제자리 기술은 닿는 거리 안에서만, 다가서는 기술(돌진·뛰어들기, 그것으로 이어지는 것)은 1.3배까지. 너무 가까우면 안 쓰는 것도 지킨다.
+func test_reach() -> void:
+	var still := _atk(K.SLAM, 200.0, "ㄱ")
+	var step := _atk(K.THRUST, 200.0, "ㄱ", _atk(K.CHARGE, 300.0))
+	for c in [[still, 199.0, true], [still, 201.0, false], [step, 259.0, true], [step, 261.0, false]]:
+		var a := _boss([_atk(K.CONE, 500.0), c[0]] as Array[EnemyAttackData], 2).attack
+		a.age = 20.0
+		assert_bool(DrawnMoveDue.pick(a, c[1]) != null).override_failure_message(str(c)).is_equal(c[2])
+	step.min_range = 150.0
+	var b := _boss([_atk(K.CONE, 500.0), step] as Array[EnemyAttackData], 2).attack
+	b.age = 20.0
+	assert_object(DrawnMoveDue.pick(b, 100.0)).is_null()
+
+
+## 둘이 함께 밀렸으면 더 오래 안 나온 것부터, 연달아 둘은 없다. 예고가 나오면 다시 12초.
+func test_oldest_first_and_never_two_in_a_row() -> void:
+	var one := _atk(K.SLAM, 300.0, "ㄱ")
+	var two := _atk(K.CHARGE, 300.0, "ㄴ")
+	var plain := _atk(K.CONE, 500.0)
+	var a := _boss([plain, one, two] as Array[EnemyAttackData], 2).attack
+	a.age = 5.0
+	a.data = one
+	DrawnMoveDue.note(a)
+	a.age = 40.0
+	assert_object(DrawnMoveDue.pick(a, 100.0)).is_same(two)
+	a.data = two
+	DrawnMoveDue.note(a)
+	a.set_meta(BossPatternPicker.HEAD, two)
+	assert_object(DrawnMoveDue.pick(a, 100.0)).is_null()
+	a.set_meta(BossPatternPicker.HEAD, plain)
+	assert_object(DrawnMoveDue.pick(a, 100.0)).is_same(one)

@@ -40,6 +40,7 @@ static func begin(a: EnemyAttack, self_pos: Vector2, player: Player) -> bool:
 	a._chain_hit = a._chained
 	if not a._chain_hit and BossPatternPicker.is_head(a, a.data):
 		a.set_meta(BossPatternPicker.HEAD, a.data)  # 이번 공격의 첫 타 (다음 고르기가 본다)
+	DrawnMoveDue.note(a)
 	if not a._chain_hit:
 		FoeHuntControl.note(a)  # 적장 사냥: 제어 기술이 잇따르지 않게
 	a._chained = false

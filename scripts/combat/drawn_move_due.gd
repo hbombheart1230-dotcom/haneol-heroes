@@ -1,0 +1,57 @@
+class_name DrawnMoveDue
+extends RefCounted
+## 오래 안 나온 뽑힌 기술 먼저 (어려움·지옥 대장, 메인 12-28 '가'): 뽑히고도 60초 열 번 가운데 6~9번은 한 번도 안 나왔다 —
+## 닿는 거리가 200~300px로 짧고 바탕 공격과 같은 종류라 고르기에서 빠지기 때문. 고르기(BossPatternPicker.next_of) 안에서만 앞세우므로
+## 필살·광폭 공격·무력화·교통정리처럼 고르기 밖에서 끼우는 것은 언제나 먼저다. 공격 횟수·피해·예고는 그대로.
+
+const META := &"drawn_due"  ## {기술 이름: 마지막으로 예고가 나온 때 (EnemyAttack.age)}
+const WAIT := 12.0
+const REACH := 1.3  ## 다가서며 치는 기술(돌진·뛰어들기)은 닿는 거리의 이만큼까지. 제자리 기술은 닿는 거리 안에서만
+
+
+## 싸움 시작 (BossStaging): 보통과 중장은 켜지 않는다 — 고르기가 전과 똑같다.
+static func setup(e: Enemy) -> void:
+	if e == null or e.attack == null or e.data == null or not e.data.is_boss or e.difficulty_mode < 1:
+		return
+	var seen := {}
+	for d in BossDraw.picks_of(e.data):
+		seen[d.draw_name] = e.attack.age
+	if not seen.is_empty():
+		e.attack.set_meta(META, seen)
+
+
+## 예고가 나왔다 (EnemyAttackPhase.begin).
+static func note(a: EnemyAttack) -> void:
+	if a.has_meta(META) and a.data.draw_name != "":
+		(a.get_meta(META) as Dictionary)[a.data.draw_name] = a.age
+
+
+## 지금 앞세울 뽑힌 기술 (없으면 null): 가장 오래 안 나온 것. 바로 앞 공격이 뽑힌 기술이었으면 쉰다 (연달아 둘은 없음).
+static func pick(a: EnemyAttack, dist: float) -> EnemyAttackData:
+	if not a.has_meta(META):
+		return null
+	var seen: Dictionary = a.get_meta(META)
+	var head: EnemyAttackData = a.get_meta(BossPatternPicker.HEAD) if a.has_meta(BossPatternPicker.HEAD) else null
+	if head != null and seen.has(head.draw_name):
+		return null
+	var out: EnemyAttackData = null
+	for d: EnemyAttackData in FoeHuntControl.pool(a):  # 적장 사냥: 제어 뒤엔 제어를 뺀다
+		if not seen.has(d.draw_name) or a.age - float(seen[d.draw_name]) <= WAIT:
+			continue
+		if dist < d.min_range or dist > d.trigger_range * (REACH if steps_in(d) else 1.0) or not BossPatternPicker._ready(d, a.used_at, a.age):
+			continue
+		if out == null or float(seen[d.draw_name]) < float(seen[out.draw_name]):
+			out = d
+	return out
+
+
+## 다가서며 치는 기술인가: 돌진·뛰어들기, 또는 그것으로 이어지는 기술 (쓸고 돌진).
+static func steps_in(d: EnemyAttackData) -> bool:
+	var x := d
+	for i in 8:
+		if x == null:
+			return false
+		if x.kind == EnemyAttackData.Kind.CHARGE or x.leap:
+			return true
+		x = x.follow_up
+	return false
