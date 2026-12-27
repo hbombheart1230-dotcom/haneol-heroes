@@ -14,6 +14,10 @@ extends SkillDef
 ## 넓게 장 수마다 닿는 끝(px)과 베는 각(도) (32, 사용자 "각도를 좁히면서 앞으로 넓히는 건 어때"): 비면 끔. 성장·한계가 다 정해진 뒤 SkillGrowthData가 덮는다 (칼바람만의 예외).
 @export var stage_reach: PackedFloat32Array = PackedFloat32Array()
 @export var stage_deg: PackedFloat32Array = PackedFloat32Array()
+## 카드(긴·번지는 바람)가 성장표 위에 얹는 몫: 닿는 끝 +reach_add, 각 ×cone_k + cone_add (표로 덮여도 카드는 남는다).
+@export var reach_add: float = 0.0
+@export var cone_k: float = 1.0
+@export var cone_add: float = 0.0
 ## 각이 좁아진 만큼 칼 한 번의 피해를 채우는 배율 (넓게 장 수마다, 0장 = 1). 완성(둘 다 끝)은 done_dmg_k. 31과 대장 ±5% (32 재기, 12-26).
 @export var stage_dmg_k: PackedFloat32Array = PackedFloat32Array()
 @export var done_dmg_k: float = 0.0
@@ -56,9 +60,7 @@ var crowd_k: float = 1.0
 ## 외줄기 막타가 맞는 폭 (px) = 마지막 초승달의 보이는 폭 (line_crescent × 1.05의 약 95%). 날아가는 초승달이 지나는 순간 줄 위 적을 꿴다.
 @export var line_crescent: float = 140.0  ## 앞 칼 초승달 기본 길이 (px); 막타는 1.05 × 1.5배
 @export var line_w: float = 132.0
-## 외줄기 막타가 닿는 길이 (px, 보이는 획 길이와 같게).
-@export var line_len: float = 340.0
-## 완성의 모습: 끔 = 29에 가깝게, 켬 = 발전시킨 것 (YiGrandFinish).
+@export var line_len: float = 340.0  ## 외줄기 막타가 닿는 길이 (px, 보이는 획 길이와 같게; 닿는 끝이 더 길면 그만큼)
 @export var grand: bool = false
 @export var side_at: float = 50.0
 ## 옆 칼질(번지는 바람) 닿는 끝 한계 (둥근 것 340)
@@ -72,7 +74,6 @@ var crowd_k: float = 1.0
 ## 갈래 변형 · 물길 (카드 개편 4a): 0보다 크면 끝 해일이 간 길에 물길이 이 시간(초) 남아 파도격이 따라 친다 (YiWaterPath).
 @export var path_time: float = 0.0
 @export var path_tex: Texture2D
-## 끝 해일 (화면 안에서 짧게 나아가다 부서짐): 그림·크기·빠르기·수명. 크기는 반경 비례.
 @export var finish_wave: Texture2D
 @export var finish_wave_size: Vector2 = Vector2(154, 56)
 @export var finish_scale: float = 2.4

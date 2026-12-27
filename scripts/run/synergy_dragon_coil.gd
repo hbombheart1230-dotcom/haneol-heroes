@@ -25,20 +25,25 @@ const STRANDS := 6
 const KEY := &"syn_dragon_coil"
 
 
-func on_cast(ctx: SkillContext, _charge: float) -> SkillRun:
+## 반격이 정말 맞힌 뒤에만 용이 나간다 (헛반격은 3초 쉼도 먹지 않는다, 아스트라 12-27 9번).
+func after_cast(ctx: SkillContext, run: SkillRun) -> void:
+	if run != null and run.hits > 0:
+		_start(ctx)
+
+
+func _start(ctx: SkillContext) -> void:
 	var kit := ctx.player.hero.kit if ctx != null and ctx.player != null and ctx.player.hero != null else null
 	var trig: SkillDef = kit.get(trigger_slot) as SkillDef if kit else null
 	var tap := kit.tap as HaeryongSkill if kit else null
 	if trig == null or tap == null or tap.fan == null or ctx.skill == null or ctx.skill.id != trig.id:
-		return null
+		return
 	var now := SynergyMark.now()
 	if float(ctx.player.get_meta(KEY, -INF)) > now:
-		return null
+		return
 	ctx.player.set_meta(KEY, now + lock)
 	if ctx.fx and label != "":
 		ctx.fx.add_label(ctx.player.global_position - Vector2(0, 120), label, color)
 	TickDelay.after(ctx.player, delay, func() -> void: _gather(ctx, tap))
-	return null
 
 
 func _alive(ctx: SkillContext) -> bool:
@@ -102,9 +107,12 @@ func _rise(ctx: SkillContext, tap: HaeryongSkill, dir: Vector2) -> void:
 	var side := back.side if back != null else InkDragonFx.sweep_side(dir, half)
 	var dmg := _damage(tap)
 	var first := true
+	var stand := center  # 용이 솟은 자리 (닿는 순간에도 이 자리에서 잰다)
 	for en in ctx.enemies_in_radius(center, reach + 20.0):
 		var off := en.global_position - center
 		var rel := dir.angle_to(off) if off.length_squared() > 1.0 else 0.0
+		if absf(rel) > half:  # 그림은 arc_deg뿐: 부채 밖은 용이 안 지나간다
+			continue
 		var who := en.get_instance_id()
 		var lead := first
 		first = false
@@ -112,9 +120,14 @@ func _rise(ctx: SkillContext, tap: HaeryongSkill, dir: Vector2) -> void:
 			if not _alive(ctx):
 				return
 			var t := instance_from_id(who) as Enemy
-			if t != null and is_instance_valid(t):
+			if t != null and is_instance_valid(t) and _inside(t, stand, dir, half):  # 닿는 순간 다시 확인: 그새 빠졌으면 빗나간다
 				ctx.hit(t, maxi(roundi(dmg * (boss_k if t.data != null and t.data.is_boss else 1.0)), 1), lead))
 	TickDelay.after(ctx.player, sweep, func() -> void: _burst(ctx, tap, center, dir))
+
+
+func _inside(t: Enemy, stand: Vector2, dir: Vector2, half: float) -> bool:
+	var off := t.global_position - stand
+	return off.length() <= reach + 20.0 + 40.0 and (off.length_squared() < 1.0 or absf(dir.angle_to(off)) <= half + 0.1)
 
 
 ## 해룡참 피해 × ratio × 덧타 몫 (성장·경지 반영).

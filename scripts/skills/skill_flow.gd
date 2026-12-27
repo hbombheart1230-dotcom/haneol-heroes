@@ -116,6 +116,8 @@ static func cast_def(c: SkillCaster, slot: SkillCaster.Slot, d: SkillDef, charge
 	BossBreak.by = player  # 무력화 몫은 기술을 쓴 영웅의 배율로 (부른 영웅이 고른 영웅의 배율을 쓰던 것, 12-24)
 	var run := d.cast(ctx, charge)
 	BossBreak.by = by_was
+	if not player.has_meta(&"ally_hero"):
+		SynergyState.after_cast(ctx, run)  # 맞힌 뒤에 나가는 짝 (울돌목의 용)
 	if player.hero:  # 쓴 뒤 몸을 겨눈 쪽·가까운 적 쪽으로 (skill_face_time, 0이면 끔; 시전 방향은 이미 정해짐)
 		FaceTarget.on_skill(player, ctx.aim_dir if slot == SkillCaster.Slot.CHARGE else Vector2.ZERO,
 			c.enemy_source.call() if c.enemy_source.is_valid() else [], player.hero.attack)

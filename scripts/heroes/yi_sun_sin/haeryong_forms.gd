@@ -81,7 +81,7 @@ static func _bite(s: HaeryongSkill, ctx: SkillContext, from: Vector2, dir: Vecto
 static func _shatter(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: Vector2) -> void:
 	if ctx.stopped or not is_instance_valid(ctx.player) or ctx.player.is_dead() or s.fan == null:
 		return
-	center = ctx.player.global_position
+	# center = 그림이 서 있는 시전 자리 그대로 (영웅이 옆으로 내달아도 용 그림과 피해가 같은 자리, 아스트라 12-27 6번)
 	var burst := s.beats > 1  # 한 마리면 터져 나가는 그림이 없으니 용의 끝까지만
 	var reach := s.fan_reach() * (s.shatter_k if burst else 1.0)
 	var half := deg_to_rad(s.fan_deg()) * 0.5 + 0.15  # 부채 판정과 같은 각
@@ -96,6 +96,9 @@ static func _shatter(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: 
 				return
 			var t := instance_from_id(who) as Enemy
 			if t == null or not is_instance_valid(t):
+				return
+			var now := t.global_position - center  # 닿는 순간 다시 본다: 그새 부채 밖으로 빠졌으면 빗나간다
+			if now.length() > reach + s.ring_edge_px or absf(dir.angle_to(now)) > half:
 				return
 			ComboSteps.push_out(t, center, s.shatter_launch, s.knockback)
 			ctx.hit(t, maxi(roundi(s.damage * s.shatter_ratio * (s.shatter_boss_k if t.data != null and t.data.is_boss else 1.0)), 1), false))

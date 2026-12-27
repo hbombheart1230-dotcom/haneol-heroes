@@ -45,13 +45,13 @@ func adjust(ctx: SkillContext, en: Enemy, dmg: int) -> int:
 
 ## 피해가 들어간 뒤 (살아남은 적만 — 죽은 몸은 처치 날림 몫). 밀었으면 이 기술의 날림 주사위는 쉰다 (한 기술 한 날림).
 func on_hit(ctx: SkillContext, en: Enemy, dmg: int) -> void:
-	if mine(ctx) and push(ctx, en, dmg):
+	if mine(ctx) and not ctx.has_meta(PadoSkill.HOLD_PUSH) and push(ctx, en, dmg):  # 파도격은 마지막 벰에만 민다 (먼저 밀려나면 남은 벰이 헛친다)
 		ctx.set_meta(EnemyFling.META_CAST, true)
 
 
 ## 탄 피해는 이미 들어갔다 (Projectile → SkillContext.on_projectile_hit).
 func on_projectile_hit(ctx: SkillContext, p: Projectile, en: Enemy) -> void:
-	if mine(ctx) and p and push(ctx, en, p.damage):
+	if mine(ctx) and p and not ctx.has_meta(PadoSkill.HOLD_PUSH) and push(ctx, en, p.damage):
 		ctx.set_meta(EnemyFling.META_CAST, true)
 
 

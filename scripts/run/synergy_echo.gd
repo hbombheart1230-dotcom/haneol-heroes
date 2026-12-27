@@ -64,6 +64,15 @@ class EchoRun extends SkillRun:
 		_def = p_def
 		_charge = p_charge
 		_wait = p_wait
+		announce_hits = 0  # 불린 기술의 끝은 따로 알리지 않는다 (불러 준 기술의 발동 알림이 한 번 더 나가던 것)
+
+	## 구역을 넘길 때: 기다리는 중이든 나가는 중이든 그만둔다 (새 구역에서 다시 나오지 않게). 쿨타임은 돌려주지 않는다 (unfired 거짓).
+	func cancel() -> bool:
+		if _run != null:
+			_run.cancel()
+		finished = true
+		cancelled = true
+		return true
 
 	func tick(delta: float) -> bool:
 		if finished:

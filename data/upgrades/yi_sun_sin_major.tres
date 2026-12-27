@@ -117,7 +117,7 @@ value = 0.2
 [sub_resource type="Resource" id="Mod_major_triple_c3"]
 script = ExtResource("3_mod")
 target = &"charge"
-property = &"cone_deg"
+property = &"cone_add"
 op = 0
 value = 80.0
 
@@ -316,16 +316,16 @@ chosen_mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_trail_c2"), Su
 [sub_resource type="Resource" id="Mod_major_lance_0"]
 script = ExtResource("3_mod")
 target = &"charge"
-property = &"cone_deg"
+property = &"cone_k"
 op = 1
 value = 0.32
 
 [sub_resource type="Resource" id="Mod_major_lance_1"]
 script = ExtResource("3_mod")
 target = &"charge"
-property = &"radius"
+property = &"reach_add"
 op = 0
-value = 264.0
+value = 75.0
 
 [sub_resource type="Resource" id="Mod_major_lance_c0"]
 script = ExtResource("3_mod")
