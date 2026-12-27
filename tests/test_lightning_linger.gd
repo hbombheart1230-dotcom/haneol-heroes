@@ -83,36 +83,6 @@ func test_linger_hits_after_big_bolt() -> void:
 	await get_tree().process_frame
 
 
-## 여운이 치기 전에 다른 기술을 써도 여운은 낙뢰의 그림으로 터지고, 지금 기술은 그대로다 (12-27).
-func test_linger_keeps_its_own_picture() -> void:
-	var b := _rig(true)
-	var ctx := _Seen.new()
-	ctx.player = b[0]
-	ctx.world = self
-	ctx.hit_stop_enabled = false
-	ctx.enemy_source = func() -> Array: return []
-	var sk: LightningSkill = b[2]
-	ctx.skill = sk
-	var n := sk._linger(ctx, Vector2(150, 0), 0.1)
-	var other := (load(HERO) as HeroData).kit.tap
-	ctx.skill = other
-	_step(3.0)
-	assert_int(n).is_greater(0)
-	assert_int(ctx.seen.size()).is_equal(n)
-	for s: SkillDef in ctx.seen:
-		assert_object(s).is_same(sk)
-	assert_object(ctx.skill).is_same(other)
-	await get_tree().process_frame
-
-
-## 터질 때의 기술을 적어 두는 문맥.
-class _Seen extends SkillContext:
-	var seen: Array[SkillDef] = []
-
-	func impact(_pos: Vector2, _dir := Vector2.ZERO, _radius := 0.0, _fit := -1.0, _at := Vector2.ZERO, _device := -1.0) -> void:
-		seen.append(skill)
-
-
 ## 영웅이 쓰러지면 남은 여운은 치지 않는다.
 func test_dead_hero_drops_linger() -> void:
 	var b := _rig(true)

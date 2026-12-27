@@ -236,14 +236,6 @@ func impact(pos: Vector2, dir: Vector2 = Vector2.ZERO, radius: float = 0.0, fit_
 	SkillStageFx.play(SkillFxGate.impact_sound(skill), 0.06)
 
 
-## 늦게 터지는 그림 (낙뢰 여운): 그사이 다른 기술을 썼어도 그 기술(s)의 그림과 소리로.
-func impact_as(s: SkillDef, pos: Vector2, radius: float, fit_radius: float) -> void:
-	var was := skill
-	skill = s
-	impact(pos, Vector2.ZERO, radius, fit_radius)
-	skill = was
-
-
 ## 지연 기술의 예고 (vfx_impact.gather_*): 떨어질·펼쳐질 자리로 기운이 모인다.
 func foretell(pos: Vector2) -> void:
 	if skill and skill.vfx_impact:
