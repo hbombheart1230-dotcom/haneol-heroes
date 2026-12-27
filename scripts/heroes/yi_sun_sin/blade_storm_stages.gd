@@ -16,7 +16,8 @@ static func apply(d: BladeStormSkill) -> BladeStormSkill:
 	c.cone_deg = c.cone_deg * d.cone_k + d.cone_add
 	if d.reach_add > 0.0 and c.is_line():  # 외줄기 막타도 그려진 끝까지 (완성 때 맞던 자리가 변형 뒤 340에서 끊기지 않게)
 		c.line_len = maxf(d.line_len, c.radius)
-	var done := SkillRows.wide_of(d.vfx_level) >= SkillRows.full() and SkillRows.many_of(d.vfx_level) >= SkillRows.full()
+	var form := d.side_cuts > 0 or d.line_k > 0  # 완성 몫은 변형(번지는·긴 바람)의 덤을 셈한 값: 다 찼어도 고르기 전에는 장 수의 몫 그대로 (다섯 장보다 약해지지 않게, 12-27)
+	var done := form and SkillRows.wide_of(d.vfx_level) >= SkillRows.full() and SkillRows.many_of(d.vfx_level) >= SkillRows.full()
 	var k := 1.0
 	if d.done_dmg_k > 0.0 and done:
 		k = d.done_dmg_k

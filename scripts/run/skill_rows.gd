@@ -63,7 +63,8 @@ static func skill_of(b: RunBuild, u: UpgradeDef) -> SkillDef:
 	return b.target_of(u.mods[0].target) as SkillDef if b and u and u.row != &"" and not u.mods.is_empty() else null
 
 
-## 한 장 올린다. 둘 다 차는 순간이면 저절로 붙을 큰 변형을 돌려준다 (없으면 null).
+## 한 장 올린다. 둘 다 차는 순간 변형이 있는 칸은 변형 고르기를 기다리고 (저절로 붙는 것 없음, 사용자 12-27 "6번째 자동 변형은 빼자"),
+## 변형이 없는 칸이면 저절로 붙을 완성을 돌려준다 (없으면 null).
 static func add(b: RunBuild, u: UpgradeDef) -> UpgradeDef:
 	var sk := skill_of(b, u)
 	if sk == null:
@@ -71,9 +72,13 @@ static func add(b: RunBuild, u: UpgradeDef) -> UpgradeDef:
 	var was := done(sk)
 	sk.set_meta(u.row, count(sk, u.row) + 1)
 	sk.vfx_level = level_for(count(sk, &"wide"), count(sk, &"many"))
-	if done(sk) and not was and FormSides.sided(b.hero, u.mods[0].target):  # 32: 완성은 저절로 붙고, 그 위에서 변형을 고른다 (손에 세 장)
-		b.pending_forms.append(u.mods[0].target)
-	return finish_of(b, u) if done(sk) and not was else null
+	if was or not done(sk):
+		return null
+	if FormSides.sided(b.hero, u.mods[0].target):
+		if not b.form_taken.has(u.mods[0].target):
+			b.pending_forms.append(u.mods[0].target)
+		return null
+	return finish_of(b, u)
 
 
 ## 이 기술의 완성 (큰 변형 하나, UpgradeDef.auto).
@@ -86,10 +91,10 @@ static func finish_of(b: RunBuild, u: UpgradeDef) -> UpgradeDef:
 	return null
 
 
-## steps장 고르면 완성되는 패인가 (금테).
+## steps장 고르면 완성이 저절로 붙는 패인가 (금테). 변형을 고르는 칸의 마지막 장은 평소 패 그대로 (이름·테두리).
 static func completes(b: RunBuild, u: UpgradeDef, steps: int) -> bool:
 	var sk := skill_of(b, u)
-	if sk == null or done(sk):
+	if sk == null or done(sk) or FormSides.sided(b.hero, u.mods[0].target):
 		return false
 	var other := &"many" if u.row == &"wide" else &"wide"
 	return count(sk, other) >= full() and count(sk, u.row) + steps >= full()

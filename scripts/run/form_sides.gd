@@ -1,7 +1,8 @@
 class_name FormSides
 extends RefCounted
-## 변형 고르기 (32, 메인 12-25 forms_pairs_32.md): 한 기술의 두 줄(넓게·많이)이 다 차는 순간, 저절로 붙던 완성 대신
-## 금테 패 두 장 — 왼쪽 쓸어버리기(sweep, 떼) · 오른쪽 몰아치기(focus, 센 적 하나) — 중 하나를 고른다. 못 고른 쪽은 그 판에서 안 나온다.
+## 변형 고르기 (32, 메인 12-25 forms_pairs_32.md): 한 기술의 두 줄(넓게·많이)이 다 차면 바로 다음 손에
+## 금테 패 두 장 — 왼쪽 쓸어버리기(sweep, 떼) · 오른쪽 몰아치기(focus, 센 적 하나) — 이 반드시 한 번 뜬다 (고르기 몫을 쓰지 않는다, owed).
+## 다 찬 것만으로는 아무것도 안 붙는다 (사용자 12-27). 못 고른 쪽은 그 판에서 안 나온다.
 ## 영웅 자료가 큰 변형 더미(major_pool)에 같은 기술 칸(form_of) 변형 패 둘을 side로 적어 두면 켜진다. 없는 영웅은 예전 저절로 붙는 완성 그대로.
 ## 순수 계산 (게임·시뮬 같은 길).
 
@@ -41,12 +42,22 @@ static func chosen(hero: HeroData, slot: StringName, stacks: Dictionary) -> bool
 	return false
 
 
-## 저절로 붙는 그 칸의 완성 (auto 변형 하나, 없으면 null).
-static func auto_of(hero: HeroData, slot: StringName) -> UpgradeDef:
-	for u in cards(hero, slot):
-		if u.auto:
+## 변형의 바탕: 두 변형이 함께 딛는 완성 (auto인데 어느 쪽도 아닌 셋째 패, 없으면 null). 변형을 고르는 순간 먼저 얹힌다.
+static func base_of(hero: HeroData, slot: StringName) -> UpgradeDef:
+	if hero == null or hero.major_pool == null:
+		return null
+	for u in hero.major_pool.upgrades:
+		if u and u.auto and u.side == &"" and u.form_of == slot:
 			return u
 	return null
+
+
+## 다 찼는데 변형 손이 아직 한 번도 안 뜬 칸 (없으면 &""): 그 손은 고르기 몫이 없어도 열린다 (RunOffers).
+static func owed(b: RunBuild) -> StringName:
+	for slot in b.pending_forms:
+		if int(b.form_shown.get(slot, 0)) <= 0:
+			return slot
+	return &""
 
 
 const SHOWN := 3  ## 변형 두 장이 손에 나오는 최대 횟수 (고를 때까지 두 번 더 = 모두 세 번)
@@ -54,10 +65,15 @@ const SHOWN := 3  ## 변형 두 장이 손에 나오는 최대 횟수 (고를 �
 
 ## 손(choices)을 변형 손으로 바꾼다: [쓸어버리기, 몰아치기, 평소 패 하나(원래 손의 첫 평소 패)]. 바꿨으면 그 기술 칸, 아니면 &"".
 ## 변형을 고르면 닫히고, 평소 패를 고르면 다음 손에 다시 (SHOWN번까지). 변형과 짝패가 겹치면 변형이 먼저.
+## 아직 한 번도 안 뜬 칸(owed)이 먼저이고, 그 손은 평소 패가 바닥나 비었어도 변형 두 장으로 열린다.
 static func mix(b: RunBuild, choices: Array[UpgradeDef]) -> StringName:
-	if b == null or choices.is_empty():
+	if b == null:
 		return &""
-	for slot in b.pending_forms:
+	var first := owed(b)
+	if choices.is_empty() and first == &"":
+		return &""
+	var slots: Array[StringName] = [first] if first != &"" else b.pending_forms
+	for slot in slots:
 		if int(b.form_shown.get(slot, 0)) >= SHOWN or b.form_taken.has(slot):
 			continue
 		var two := cards(b.hero, slot)
