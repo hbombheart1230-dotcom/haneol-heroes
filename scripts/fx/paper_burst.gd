@@ -44,7 +44,9 @@ func ends(h: HardFxData, hero: Node2D) -> void:
 	TickDelay.after(self, h.fold_again, func() -> void:
 		for s in [-1.0, 1.0]:
 			var n := PaperBurst.play(self, _dir, h.fold_end_len, 0.0, band)
-			n.position = at + _dir * h.fold_end * s)
+			n.position = at + _dir * h.fold_end * s
+			(n.material as ShaderMaterial).set_shader_parameter("flash", 0.0)
+			(n.material as ShaderMaterial).set_shader_parameter("end_px", h.fold_end_len * 0.5))
 
 
 func _process(delta: float) -> void:

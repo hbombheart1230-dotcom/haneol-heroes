@@ -6,19 +6,19 @@
 [resource]
 script = ExtResource("1_s")
 under = Color(0.06, 0.24, 0.09, 0.95)
-under_hairs = 6
+under_hairs = 3
 main = Color(0.24, 0.55, 0.2, 0.95)
-main_hairs = 9
+main_hairs = 4
 top = Color(0.93, 0.97, 0.86, 0.95)
 top_hairs = 2
-hair_px = 9.0
+hair_px = 8.0
 head_w = 0.2
 bow = 0.45
 split = 0.55
-tines = 3
-fork = 0.3
-jitter = 3.5
-gaps = 0.2
+tines = 4
+fork = 0.34
+jitter = 5.0
+gaps = 0.28
 hold = 0.2
 dry = 0.35
 leaves = 26
