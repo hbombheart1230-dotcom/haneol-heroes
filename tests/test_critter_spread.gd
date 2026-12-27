@@ -249,3 +249,40 @@ func test_two_quick_cards_on_real_critters() -> void:
 		assert_float(c.speed).is_equal_approx(base.speed * 1.44, 0.001)
 		assert_int(c.bites).is_equal(base.bites + 2)
 		c.free()
+
+
+## 번지는 나비 (쓸어버리기, 32): 부른 벌레는 대장이 더 가까워도 졸병부터 고른다. 졸병이 쓰러지고 나면 대장에게 간다.
+func test_flutter_worms_take_soldiers_before_the_boss() -> void:
+	var b := RunBuild.new()
+	b.hero = _hero().duplicate_deep(Resource.DEEP_DUPLICATE_INTERNAL)
+	for u in b.hero.upgrade_pool.upgrades + b.hero.major_pool.upgrades:
+		if u.id in [&"critter_more", &"critter_long", &"critter_flutter"]:
+			for i in mini(3, u.max_stacks):
+				b.apply(u)
+	var d := b.hero.kit.tap as CritterSkill
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	p.hero = b.hero
+	add_child(p)
+	p.set_physics_process(false)
+	assert_object(CritterPile.rule(p)).is_not_null()  # 모으기가 켜진 판 (센 적부터 고르던 까닭)
+	var boss := _foe(Vector2(90, 0))
+	boss.data = preload("res://data/enemies/boss_general.tres")
+	var troop := _foe(Vector2(200, 0))
+	troop.data = preload("res://data/enemies/waegun_soldier.tres")
+	var ctx := SkillContext.new()
+	ctx.player = p
+	ctx.world = self
+	ctx.enemy_source = func() -> Array: return [boss, troop]
+	ctx.skill = d
+	d.cast(ctx, 0.0)
+	var worms := get_tree().get_nodes_in_group(CritterSkill.GROUP)
+	assert_int(worms.size()).is_equal(CritterForms.THREADS)
+	for c: SummonCritter in worms:
+		assert_object(c.pick_target()).is_same(troop)
+	troop.health.current = 0
+	for c: SummonCritter in worms:
+		assert_object(c.pick_target()).is_same(boss)
+		c.free()

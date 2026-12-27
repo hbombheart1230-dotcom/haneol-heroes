@@ -105,6 +105,25 @@ func test_full_is_few_big_butterflies_and_the_damage_holds() -> void:
 	SkillGrowthData.mode = -1
 
 
+## 번지는 나비 (쓸어버리기, 32): 대장급이 떼와 함께 서도 졸병이 완성보다 덜 맞지 않는다 (벌레가 모두 대장에게 가 떨쳐지면 0.5배였다). 대장 몫은 완성을 안 넘는다.
+func test_flutter_sweeps_the_soldiers_beside_a_boss() -> void:
+	SkillGrowthData.mode = 0
+	for plum: bool in [false, true]:
+		var sums := []
+		for form: int in [0, 1]:
+			var hand: Dictionary = HANDS["완성"].duplicate()
+			hand[&"critter_flutter"] = form
+			var sum := Vector2.ZERO
+			for s in range(5, 13):
+				var r: Dictionary = await _fight("섞임", hand, plum, s)
+				sum += Vector2(r["dmg"], r["boss"])
+			sums.append(sum)
+		print("[flutter-mixed] %s 완성 %s 번지는 나비 %s = 졸병 %.2f 대장 %.2f" % ["매화" if plum else "벌레만", sums[0], sums[1], sums[1].x / sums[0].x, sums[1].y / maxf(sums[0].y, 1.0)])
+		assert_float(sums[1].x / sums[0].x).is_greater_equal(1.0)
+		assert_float(sums[1].y / maxf(sums[0].y, 1.0)).is_less_equal(1.0)
+	SkillGrowthData.mode = -1
+
+
 ## 0장의 벌레는 넓이도 그림도 그대로다. 패가 있을 때의 그림은 사임당 몸을 비킨다.
 func test_bare_worms_stay_and_carded_worms_leave_her_body() -> void:
 	var c: SummonCritter = auto_free((load("res://data/heroes/shin_saimdang.tres") as HeroData).kit.tap.duplicate().make_critter(SkillContext.new(), SummonCritter.Kind.BUTTERFLY, null, 5.0, 4))
