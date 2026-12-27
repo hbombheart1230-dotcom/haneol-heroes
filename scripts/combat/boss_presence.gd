@@ -61,7 +61,8 @@ static func on_plant(e: Enemy, w: Enemy) -> void:
 	var set_fx := e.data.attack_fx if e.data else null
 	var burst := BossHitFx.found(set_fx, BossElementFx.move_id(e.attack.data) + PLANT) as BossHitData if set_fx and e.attack and e.attack.data else null
 	if burst:
-		RoadFx.burst(BossHitFx.found(set_fx, BossElementFx.move_id(e.attack.data) + ICE) as RoadFxData, w.global_position, w.body_radius * w.size_mult * ICE_K)
+		var run := (e.target as Node2D).global_position - w.global_position if is_instance_valid(e.target) else Vector2.DOWN
+		RoadFx.paw(BossHitFx.found(set_fx, BossElementFx.move_id(e.attack.data) + ICE) as RoadFxData, w.global_position, w.body_radius * w.size_mult * ICE_K, run)
 	if burst:  # 제 원소로 바닥이 터지며 선다: 먹 별 대신 (모용희 방패 성벽, 30)
 		BossHitFx.play(burst, w.global_position, w.body_radius * w.size_mult * 1.5, 0.0, e)
 		return

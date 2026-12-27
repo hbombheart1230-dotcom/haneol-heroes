@@ -21,7 +21,7 @@ uniform vec4 deep : source_color = vec4(0.2, 0.5, 0.6, 1.0);
 uniform vec4 ink : source_color = vec4(0.05, 0.16, 0.22, 1.0);
 
 const vec2 PLATE = vec2(64.0, 42.0);  // 판 하나의 크기 px
-const float RAYS = 9.0;                // 퍼지는 꼴: 한 바퀴의 조각 수
+uniform float rays = 9.0;              // 퍼지는 꼴: 한 바퀴의 조각 수
 const float CORNERS = 13.0;            // 둥근 판의 꼭짓점 수
 const float SPIKES = 18.0;             // 필살의 끝(snap): 뾰족한 자락과 파인 골이 번갈아 (짝수)
 
@@ -107,8 +107,8 @@ void fragment() {
 		if (spread) {
 			vec2 q = p - vec2(half_px.x, 0.0);
 			float r = max(length(q), 1.0);
-			u = vec2(sqrt(r / length(half_px)) * 3.6, atan(q.y, q.x) / TAU * RAYS);
-			scale = max(vec2(1.1 * r / max(u.x, 0.01), r * TAU / RAYS), vec2(8.0));
+			u = vec2(sqrt(r / length(half_px)) * 3.6, atan(q.y, q.x) / TAU * rays);
+			scale = max(vec2(1.1 * r / max(u.x, 0.01), r * TAU / rays), vec2(8.0));
 		} else {
 			u = (p + vec2(0.0, 10.0 * sin(p.x / 70.0 + seed * 6.0))) / PLATE;
 			scale = PLATE;
@@ -120,7 +120,7 @@ void fragment() {
 		vec4 b = vec4(0.0);
 		for (int n = 0; n < 9 && rim > 0.0; n++) {  // 둘레 밖은 셈하지 않는다 (폰)
 			vec2 c = g + vec2(float(n % 3) - 1.0, float(n / 3) - 1.0);
-			vec2 id = spread ? vec2(c.x, c.y < -0.5 ? c.y + RAYS : c.y) : c;
+			vec2 id = spread ? vec2(c.x, c.y < -0.5 ? c.y + rays : c.y) : c;
 			vec2 v = (c + spot(id) - u) * scale;
 			float d = dot(v, v);
 			if (d < f1) {

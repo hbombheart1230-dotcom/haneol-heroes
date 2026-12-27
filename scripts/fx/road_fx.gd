@@ -79,6 +79,21 @@ static func burst(r: RoadFxData, at: Vector2, reach: float) -> RoadFx:
 	return play(r, at - Vector2(radius, 0), at + Vector2(radius, 0), radius * 2.0)
 
 
+## 발밑의 작은 판: 달리는 쪽(way)으로 길쭉하고(넓이는 그대로) 판마다 조각 수·돌림이 다르다 (이만주 사냥개 33).
+const STRETCH := 1.28
+
+
+static func paw(r: RoadFxData, at: Vector2, reach: float, way: Vector2) -> RoadFx:
+	var n := burst(r, at, reach)
+	if n == null:
+		return null
+	var turn := way.angle() + VfxRng.range_f(-0.25, 0.25)
+	var grow := Vector2(STRETCH, 1.0 / STRETCH) * VfxRng.range_f(0.94, 1.06)
+	n.global_transform = Transform2D(turn, grow, 0.0, at - Vector2.from_angle(turn) * n.length * 0.5 * grow.x)
+	(n.material as ShaderMaterial).set_shader_parameter("rays", float(VfxRng.range_i(4, 7)))
+	return n
+
+
 static func make(r: RoadFxData, long: float, band_w: float, turn: float, grab: Vector2 = Vector2.ZERO, held: bool = false) -> RoadFx:
 	var n := RoadFx.new()
 	n.data = r

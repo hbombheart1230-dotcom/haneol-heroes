@@ -321,6 +321,10 @@ func test_limanju_slam_freezes_the_aimed_spot() -> void:
 	assert_int(ice.size()).is_equal(1)
 	assert_int(up.size()).is_equal(1)
 	assert_vector((up[0] as Node2D).global_position).is_equal(e.attack.target_point)
+	assert_object((up[0] as Node2D).material).is_not_null()  # 마른 붓 송곳
+	var tall := (up[0] as IceSpikes)._rough.map(func(s: Dictionary) -> float: return (s["tip"] as Vector2).distance_to(s["root"]) / (up[0] as IceSpikes).r)
+	assert_int(tall.filter(func(k: float) -> bool: return k > 0.85).size()).is_equal(IceSpikes.LONG)
+	assert_int(tall.filter(func(k: float) -> bool: return k < 0.75).size()).is_equal(IceSpikes.COUNT - IceSpikes.LONG)
 	var r := (ice[0] as RoadFx).data
 	assert_vector((ice[0] as RoadFx).to_global(Vector2((ice[0] as RoadFx).length * 0.5, 0))).is_equal_approx(e.attack.target_point, Vector2.ONE)
 	assert_object(r).is_same(LeapTrail.SLAM)

@@ -3,6 +3,7 @@ extends Node2D
 ## 땅에서 솟는 얼음 송곳 한 무더기 (이만주 도약이 내려찍은 자리 · 덫이 다물린 자리, 12-23): 가운데서 바깥으로 비껴 확 솟았다가 가라앉는다.
 ## 바위 화환·얼음 줄 그림 대신. 붓 획 삼각형 한 묶음 = 그리기 한 번.
 
+const DRY := preload("res://shaders/ice_spike_dry.gdshader")
 const GROW := 0.07
 const HOLD := 0.24
 const SINK := 0.3
@@ -17,6 +18,7 @@ var light := LIGHT
 var lean := Vector2.ZERO  # 쏠리는 쪽 (도약이 온 방향)
 var _t := 0.0
 var _brush := BrushRibbons.new()
+var _rough: Array[Dictionary] = []  # 들쭉날쭉한 송곳 {root, tip(다 자란 끝), w, seed, tone} — 비면 고른 부채꼴
 
 
 static func burst(parent: Node, at: Vector2, radius: float, way: Vector2 = Vector2.ZERO, over: bool = false) -> IceSpikes:
@@ -39,6 +41,65 @@ func paint(p: FlowPaletteData) -> void:
 	light = p.core
 
 
+## 자로 그린 부채꼴 대신 (이만주 내려찍기 33): 긴 것 셋, 나머지는 짧게, 각과 자리도 흩어지고 옆면과 끝은 마른 붓결.
+func roughen(p: FlowPaletteData) -> void:
+	_rough = shapes(r)
+	var m := ShaderMaterial.new()
+	m.shader = DRY
+	m.set_shader_parameter("noise_tex", InkNoise.texture())
+	m.set_shader_parameter("ink", p.ink)
+	m.set_shader_parameter("deep", p.deep)
+	m.set_shader_parameter("body", p.body)
+	m.set_shader_parameter("light", p.hot)
+	material = m
+
+
+const COUNT := 12
+const LONG := 3
+
+
+## 들쭉날쭉한 송곳들 (난수는 VfxRng): 뒤에서 앞 차례.
+static func shapes(radius: float) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var first := VfxRng.range_i(0, COUNT - 1)
+	for i in COUNT:
+		var long := (i - first + COUNT) % COUNT in [0, 4, 7]  # 서로 떨어진 셋
+		var a := TAU * (i + VfxRng.range_f(-0.38, 0.38)) / COUNT
+		var out_way := Vector2(cos(a), sin(a) * 0.55)
+		var root := out_way * radius * (VfxRng.range_f(0.34, 0.5) if long else VfxRng.range_f(0.3, 0.8))
+		var tall := radius * (VfxRng.range_f(0.95, 1.25) if long else VfxRng.range_f(0.28, 0.6))
+		var way := Vector2(out_way.x * 0.6 + VfxRng.range_f(-0.28, 0.28), -1.0 + out_way.y * 0.4)
+		out.append({"root": root, "tip": root + way.normalized() * tall, "long": long, "w": radius * (VfxRng.range_f(0.13, 0.17) if long else VfxRng.range_f(0.09, 0.14)),
+			"seed": VfxRng.f(), "tone": VfxRng.f()})
+	out.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return x["root"].y < y["root"].y)
+	return out
+
+
+func _draw_rough(tall: float, fade: float) -> void:
+	const WIDE := [0.62, 1.0, 0.86, 0.5, 0.0]
+	var pts := PackedVector2Array()
+	var uvs := PackedVector2Array()
+	var cols := PackedColorArray()
+	var idx := PackedInt32Array()
+	for s in _rough:
+		var root := s["root"] as Vector2
+		var way := ((s["tip"] as Vector2) - root) * tall
+		var side := way.orthogonal().normalized() * float(s["w"])
+		var bend := side * (float(s["tone"]) - 0.5) * 0.9
+		var from := pts.size()
+		for j in WIDE.size():
+			var u := j / (WIDE.size() - 1.0)
+			var at := root + way * u + bend * u * u
+			for k: float in [-1.0, 1.0]:
+				pts.append(at - side * WIDE[j] * k)
+				uvs.append(Vector2(k, u))
+				cols.append(Color(s["seed"], s["tone"], 0.0, fade))
+			if j > 0:
+				var o := from + j * 2
+				idx.append_array([o - 2, o - 1, o, o - 1, o + 1, o])
+	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, pts, cols, uvs)
+
+
 func _process(delta: float) -> void:
 	_t += delta
 	if _t >= GROW + HOLD + SINK:
@@ -53,6 +114,9 @@ func _draw() -> void:
 	var down := clampf((_t - GROW - HOLD) / SINK, 0.0, 1.0)
 	var tall := up * (1.0 - down * down)
 	var fade := 1.0 - down * 0.6
+	if not _rough.is_empty():
+		_draw_rough(tall, fade)
+		return
 	for ring in 2:
 		var n := 9 - ring * 4
 		for i in n:

@@ -142,6 +142,8 @@ static func _walk(v: Variant, found: Dictionary, seen: Dictionary, depth: int) -
 		found["flow"].append_array([PilsalPaper.FACE, PilsalPaper.INK].filter(func(x: Shader) -> bool: return not found["flow"].has(x)))
 	if r is BossFrameData:  # 필살에 맞은 영웅을 휩싸는 불길 (PilsalResult, 모든 대장)
 		found["flow"].append_array([FlowFlames.SHADER].filter(func(x: Shader) -> bool: return not found["flow"].has(x)))
+	if r is RoadFxData and (r as RoadFxData).solid > 0.0 and not found["flow"].has(IceSpikes.DRY):  # 이만주 내려찍기의 마른 붓 송곳 (33)
+		found["flow"].append(IceSpikes.DRY)
 	if r is BossDebuffData and (r as BossDebuffData).kind == BossDebuffData.Kind.CAGE and not found["flow"].has(BossCageView.SHADER):  # 쇠 방패 (29)
 		found["flow"].append(BossCageView.SHADER)
 	if r is BossDebuffData and (r as BossDebuffData).kind == BossDebuffData.Kind.SWALLOW and not found["flow"].has(FrogTongue.SHADER):  # 오이당 혀 (30)
