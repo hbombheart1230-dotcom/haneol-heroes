@@ -35,10 +35,13 @@ extends SetPieceSceneData
 @export var burst_y: Vector2 = Vector2(0.1, 0.4)  ## 쓸어 가는 주화가 터지는 높이 (화면 높이 몫, 발마다)
 @export var finale_burst_y: float = 0.2  ## 마지막 서른 발이 줄지어 터지는 높이
 @export var burst_life: float = 0.55
-@export var burst_size: float = 170.0  ## 불길 길이 (px, 터짐마다 ×0.75~1.25)
+@export var burst_size: float = 90.0  ## 불꽃이 바깥으로 번지는 거리 (px, 터짐마다 ×0.8~1.2)
 @export var burst_smoke_size: float = 130.0
-@export var burst_color: Color = Color(0.95, 0.4, 0.08, 0.95)  ## 짙은 주황
-@export var burst_sparks: int = 7  ## 불길 갈래 (±)
+@export var flame_life: float = 0.25  ## 불꽃이 타는 시간 (그 뒤 먹빛 연기만)
+@export var burst_edge: float = 0.12  ## 화면 양옆 이만큼(폭 몫)은 터뜨리지 않음
+@export var fire_radius: Vector2 = Vector2(24.0, 52.0)  ## 불꽃 반지름 (노량 불과 같음)
+@export var fire_colors: Array[Color] = [Color(1.0, 0.52, 0.12), Color(1.0, 0.66, 0.24), Color(0.95, 0.42, 0.1)]  ## 속 밝은 노랑~주황, 끝 짙은 주황 (색마다 점 색을 기억하니 투명도는 바꾸지 않음)
+@export var burst_sparks: int = 7  ## (안 씀)
 
 @export_group("연기")
 @export var smoke_tex: Texture2D  ## 흰 연기 띠 (ink_wash)

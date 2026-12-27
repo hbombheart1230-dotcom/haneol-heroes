@@ -12,6 +12,7 @@ var _body := SetPieceBatch.new()
 var _flame := SetPieceBatch.new()
 var _fan: SetPieceFan
 var _shook := 0
+var _fire: AllyBlaze  ## 터진 불꽃: 노량 불과 같은 붓 불 혀 (그리기 한 번)
 
 
 func _init(owner_show: Node2D) -> void:
@@ -19,6 +20,8 @@ func _init(owner_show: Node2D) -> void:
 	d = owner_show.data.scene as RocketFanSceneData
 	_fan = sweep().strokes[0] as SetPieceFan
 	_r = RocketFanPlan.rockets(d, _fan)
+	_fire = AllyBlaze.new(show, show.z_index)
+	show.add_child(_fire)
 
 
 func begin() -> void:
@@ -45,6 +48,7 @@ func paint(_part: int) -> void:
 		if Feedback.instance and d.shake > 0.0:
 			Feedback.instance.add_trauma(d.shake * (1.4 if _shook == 1 else 1.0), Vector2.UP)
 		_shook += 1
+	_fire.list.clear()
 	_smoke.open()
 	_body.open()
 	_flame.open()
@@ -61,32 +65,34 @@ func paint(_part: int) -> void:
 			var ang := ahead.angle() if ahead.length() > 0.01 else RocketFanPlan.dir(d, _r, i, size).angle()
 			_rocket(head, ang, _r["len"][i])
 		elif tau - te < d.burst_life:
-			_burst(head, (tau - te) / d.burst_life, i)
+			if head.x > org.x + size.x * d.burst_edge and head.x < org.x + size.x * (1.0 - d.burst_edge):  # 양옆 가장자리는 터뜨리지 않음
+				_burst(head, (tau - te) / d.burst_life, i)
 	_smoke.flush(show._cv, d.smoke_tex)
 	_body.flush(show._cv, d.rocket_tex)
 	_flame.flush(show._cv, d.flame_tex)
 
 
-## 터짐: 짙은 주황 붓 불길이 위로 갈라져 튀고, 그 뒤에 먹빛 연기가 불규칙하게 남는다 (터짐마다 각도·크기·갈래 수가 다름).
+## 터짐: 노량 불과 같은 붓 불꽃 3~4개가 바깥으로 번지며 짧게(flame_life 초) 타고, 그 뒤 먹빛 연기만 불규칙하게 남는다.
 func _burst(at: Vector2, f: float, i: int) -> void:
-	var fade := clampf(1.0 - f, 0.0, 1.0)
-	var big := 0.75 + 0.5 * fposmod(float(i) * 0.618, 1.0)  # 터짐마다 크기가 다름
-	var tongues := d.burst_sparks - 2 + i % 3
-	var tilt := (fposmod(float(i) * 0.37, 1.0) - 0.5) * 0.7  # 위로 갈라지는 중심 각이 터짐마다 다름
-	var rise := minf(f * 3.0, 1.0)  # 불길은 빨리 솟고
-	for k in tongues:
-		var spread := (float(k) / float(maxi(tongues - 1, 1)) - 0.5) * 2.2
-		var a := -PI * 0.5 + tilt + spread * (0.8 + 0.3 * fposmod(float(i * 7 + k) * 0.29, 1.0))
-		var ln := d.burst_size * big * (0.55 + 0.6 * fposmod(float(k * 5 + i) * 0.41, 1.0)) * rise
-		var w := 22.0 * big * (1.0 - 0.5 * f)
-		var dir := Vector2.from_angle(a)
-		var col := Color(d.burst_color.r, d.burst_color.g * (0.75 + 0.3 * fposmod(float(k) * 0.53, 1.0)), d.burst_color.b, d.burst_color.a * fade)
-		_body.quad(at + dir * ln * 0.5, Vector2(ln, w), a, col)
-	# 먹빛 연기: 불규칙한 덩이 몇 개가 위로 번지며 남는다
+	var t := f * d.burst_life
+	var big := 0.8 + 0.4 * fposmod(float(i) * 0.618, 1.0)  # 터짐마다 크기가 다름
+	if t < d.flame_life:
+		var p := t / d.flame_life
+		var k := smoothstep(0.0, 0.3, p) * (1.0 + 0.3 * maxf(1.0 - absf(p - 0.3) / 0.3, 0.0)) * (1.0 - smoothstep(0.6, 1.0, p))  # 솟았다 작아짐
+		var n := 3 + i % 2
+		var base := fposmod(float(i) * 0.37, 1.0) * TAU
+		for j in n:
+			var a := base + TAU * float(j) / float(n)
+			var out := d.burst_size * big * (0.25 + 0.6 * smoothstep(0.0, 1.0, p))
+			var r := lerpf(d.fire_radius.x, d.fire_radius.y, fposmod(float(i * 5 + j * 3) * 0.37, 1.0)) * big
+			_fire.list.append([at + Vector2.from_angle(a) * out * (0.6 + 0.4 * fposmod(float(j) * 0.7, 1.0)), r * k, d.fire_colors[(i + j) % d.fire_colors.size()], float(i * 7 + j) * 1.3])
+	var sf := clampf((t - d.flame_life * 0.4) / maxf(d.burst_life - d.flame_life * 0.4, 0.01), 0.0, 1.0)
+	if sf <= 0.0:
+		return
 	for k in 3:
-		var off := Vector2((fposmod(float(i * 3 + k) * 0.47, 1.0) - 0.5) * 70.0 * big, -f * 60.0 * big - float(k) * 14.0)
-		var sz := d.burst_smoke_size * big * (0.5 + 0.7 * f) * (0.7 + 0.2 * k)
-		_flame.quad(at + off, Vector2(sz, sz * 0.8), float(i + k * 2), Color(0.12, 0.1, 0.09, 0.55 * fade))
+		var off := Vector2((fposmod(float(i * 3 + k) * 0.47, 1.0) - 0.5) * 80.0 * big, -sf * 55.0 * big - float(k) * 14.0)
+		var sz := d.burst_smoke_size * big * (0.5 + 0.7 * sf) * (0.7 + 0.2 * k)
+		_flame.quad(at + off, Vector2(sz, sz * 0.8), float(i + k * 2), Color(0.1, 0.09, 0.08, 0.6 * (1.0 - sf)))
 
 
 ## 연기 꼬리: 지나온 길을 되짚어 가며 점점 옅고 넓게 (구불거림은 뒤로 갈수록 커짐). 주화가 터진 뒤에도 그 자리에서 걷힌다.
