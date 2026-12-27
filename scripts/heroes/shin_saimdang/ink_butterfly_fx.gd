@@ -208,10 +208,12 @@ static func _seen(at: Vector2, skip: Array) -> float:
 	return a
 
 
-## 붓 획 묶음에서 몸 자리의 점을 비운다.
-func _spare(b: SaBrushBatch) -> void:
+## 붓 획 묶음에서 몸 자리의 점을 비운다 (from번째 점부터, all이 아니면 영웅 몸만).
+func _spare(b: SaBrushBatch, from: int = 0, all: bool = true) -> void:
 	var skip := _covers()
-	for i in b.pts.size():
+	if not all:
+		skip = skip.slice(0, 1 if is_instance_valid(_hero) else 0)
+	for i in range(from, b.pts.size()):
 		b.cols[i].a *= _seen(b.pts[i], skip)
 
 
@@ -253,6 +255,8 @@ func _paint_cuts() -> void:
 			for i in 7:
 				tail.append(SaBrushBatch.along(_way, maxf(u - 0.42 * (1.0 - i / 6.0), 0.0)) + off * side * (0.7 + 0.3 * i / 6.0) - Vector2(0, HIGH))
 			SaThreadFx.hairs(b, tail, TRAIL, func(x: float) -> float: return 0.25 + 0.75 * x, 0.0, 1.0, 1.0 - gone())
+	_spare(b)
+	var first := b.pts.size()
 	for m in _marks:
 		var k := (_t - float(m["t"])) / MARK
 		if k < 0.0 or k >= 1.0:
@@ -261,7 +265,7 @@ func _paint_cuts() -> void:
 		var line := SaBrushBatch.arc((m["at"] as Vector2) - go * 0.55, (m["at"] as Vector2) + go * 0.6, float(m["bend"]), 10)
 		SaThreadFx.hairs(b, line, float(m["size"]) * 0.3, func(x: float) -> float: return smoothstep(0.0, 0.2, x + 0.1) * (1.0 - 0.55 * x),
 			clampf(k * 1.5 - 0.6, 0.0, 0.85), clampf((_t - float(m["t"])) / CUT, 0.15, 1.0), 1.0 - k * k * k)
-	_spare(b)
+	_spare(b, first, false)  # 스친 획은 대장 몸 위에도 (0.3초)
 	b.flush(_cut, SaBrushBatch.LINE)
 
 
