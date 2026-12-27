@@ -167,7 +167,7 @@ func _draw_flow() -> void:
 	var up := clampf((_t - _end) / 0.09, 0.0, 1.0)
 	if up > 0.0:
 		var off := clampf((_t - _end - _hold) / PASS, 0.0, 1.0)
-		for i in 7:
+		for i: int in ([0, 6, 1, 5, 2, 4, 3] if off < 1.0 else []):  # 바깥 꽃잎부터: 가운데가 맨 위 (보라 속이 한쪽으로 덮이지 않게)
 			var side := (i - 3) / 3.0
 			var h := tall * (1.0 - 0.38 * absf(side)) * LONG[i]
 			var root := Vector2(side * 26.0, 6.0)
