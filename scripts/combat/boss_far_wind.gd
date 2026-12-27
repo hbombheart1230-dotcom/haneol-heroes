@@ -83,7 +83,7 @@ func _tick(e: Enemy, d: BossFarWindData, p: Player, delta: float) -> void:
 ## 지금 시작해도 되는 틈인가: 쉬는 중이고, 더 큰 것이 돌거나 곧 열리지 않는다.
 static func may_start(e: Enemy) -> bool:
 	var a := e.attack
-	if a.state != EnemyAttack.State.READY or a.is_chaining() or a.has_meta(BossBigBeat.LOCK) or a.hold_left > 0.0 or broken_off(e):
+	if a.state != EnemyAttack.State.READY or a.is_chaining() or a.has_meta(BossBigBeat.LOCK) or a.hold_left > 0.0 or broken_off(e) or FoeHuntControl.wind_waits(e):
 		return false
 	var b := BossBigBeat.of(e)
 	if b and b.clock and b.clock.ready() and (not a.start_check.is_valid() or bool(a.start_check.call(e.global_position))):
@@ -112,6 +112,7 @@ func _begin(e: Enemy, d: BossFarWindData, p: Player) -> void:
 	from = p.global_position
 	dir = (e.global_position - from).normalized()
 	e.set_meta(NOW, true)
+	FoeHuntControl.note_wind(e)
 	_wait(e, 0.0)
 	if d.pose != "":
 		BossHeldPose.hold(e, d.pose, 0.0, d.pose_to, d.tell * 0.8, d.tell + d.blow)

@@ -126,14 +126,14 @@ script = ExtResource("3_mod")
 target = &"charge"
 property = &"min_damage"
 op = 1
-value = 0.725
+value = 0.87
 
 [sub_resource type="Resource" id="Mod_major_triple_c5"]
 script = ExtResource("3_mod")
 target = &"charge"
 property = &"max_damage"
 op = 1
-value = 0.725
+value = 0.87
 
 [sub_resource type="Resource" id="Mod_major_triple_c6"]
 script = ExtResource("3_mod")
@@ -147,7 +147,7 @@ script = ExtResource("3_mod")
 target = &"charge"
 property = &"boss_k"
 op = 1
-value = 0.55
+value = 0.8
 
 [sub_resource type="Resource" id="Up_major_triple"]
 script = ExtResource("2_up")
@@ -259,7 +259,7 @@ script = ExtResource("3_mod")
 target = &"dash"
 property = &"shade_strong_k"
 op = 0
-value = 2.0
+value = 3.0
 
 [sub_resource type="Resource" id="Mod_major_follow_c2"]
 script = ExtResource("3_mod")
@@ -339,14 +339,14 @@ script = ExtResource("3_mod")
 target = &"charge"
 property = &"min_damage"
 op = 1
-value = 0.85
+value = 0.94
 
 [sub_resource type="Resource" id="Mod_major_lance_c2"]
 script = ExtResource("3_mod")
 target = &"charge"
 property = &"max_damage"
 op = 1
-value = 0.85
+value = 0.94
 
 [sub_resource type="Resource" id="Mod_major_lance_c3"]
 script = ExtResource("3_mod")
@@ -360,7 +360,7 @@ script = ExtResource("3_mod")
 target = &"charge"
 property = &"boss_k"
 op = 1
-value = 0.57
+value = 1.5
 
 [sub_resource type="Resource" id="Up_major_lance"]
 script = ExtResource("2_up")
@@ -469,6 +469,27 @@ property = &"leave_path_time"
 op = 0
 value = 4.0
 
+[sub_resource type="Resource" id="Mod_major_tide_c1"]
+script = ExtResource("3_mod")
+target = &"dash"
+property = &"leave_path_thick"
+op = 0
+value = 0.8
+
+[sub_resource type="Resource" id="Mod_major_tide_c2"]
+script = ExtResource("3_mod")
+target = &"dash"
+property = &"leave_path_bright"
+op = 0
+value = 1.2
+
+[sub_resource type="Resource" id="Mod_major_tide_c3"]
+script = ExtResource("3_mod")
+target = &"dash"
+property = &"brush_w_k"
+op = 1
+value = 1.3
+
 [sub_resource type="Resource" id="Up_major_tide"]
 script = ExtResource("2_up")
 vfx_level_gain = 1
@@ -484,14 +505,14 @@ icon = ExtResource("icon_major_burst")
 color = Color(0.2, 0.5, 0.9, 1)
 max_stacks = 1
 weight = 0.0
-chosen_mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_tide_c0")])
+chosen_mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_tide_c0"), SubResource("Mod_major_tide_c1"), SubResource("Mod_major_tide_c2"), SubResource("Mod_major_tide_c3")])
 
 [sub_resource type="Resource" id="Up_pair_wave"]
 script = ExtResource("2_up")
 id = &"pair_wave"
-line = "파도 끝에서 또 벤다"
+line = "파도 뒤에 또 벤다"
 title = "물결 탄 칼바람"
-description = "파도격이 밀려간 끝에서 칼바람이 한 번 더 나간다"
+description = "파도격을 쓰면 칼바람이 한 번 더 나간다"
 pair = Array[StringName]([&"dash", &"charge"])
 icon = ExtResource("icon_major_burst")
 color = Color(0.9, 0.75, 0.3, 1)

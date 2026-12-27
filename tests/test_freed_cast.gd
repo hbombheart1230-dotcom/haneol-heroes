@@ -117,7 +117,7 @@ func test_freed_target_is_skipped() -> void:
 	e.unstick.tick(e, 0.1, Vector2.RIGHT * 100.0)
 	assert_vector(EnemySteer.chase(e, [])).is_equal(Vector2.ZERO)
 	assert_vector(EnemySteer.dir_to_target(e)).is_equal(Vector2.ZERO)
-	e._melee_context()
+	EnemyMeleeContext.apply(e)
 
 
 func test_the_check_knows_which_classes_can_be_freed() -> void:

@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## 전장 사건의 바닥 그림 (EventArt·EventSlide, 31): 셋 다 그림이 있고, 자리 = 맞는 자리, 예고 → 온 힘 → 꼬리부터 걷힘, 판정은 그대로.
 
-const NAMES := ["manchuria_blizzard", "four_avalanche", "myeongnyang_whirlpool"]
+const NAMES := ["manchuria_blizzard", "four_avalanche", "myeongnyang_whirlpool", "mukpodo_ink_pool"]
 
 
 func after_test() -> void:
@@ -33,7 +33,7 @@ func test_each_event_has_its_own_picture_and_warms_it() -> void:
 		assert_int(d.shape).is_not_equal(BattleEventData.Shape.LINE)  # 줄의 그림은 없다
 		seen[d.art.shader()] = true
 		assert_array(FxWarmup.collect([d])["flow"]).contains([d.art.shader()])
-	assert_int(seen.size()).is_equal(3)
+	assert_int(seen.size()).is_equal(4)
 	assert_object(_data("four_avalanche").art.slide).is_not_null()
 	assert_array(FxWarmup.collect([_data("four_avalanche")])["flow"]).contains([SnowBalls.SHADER])
 
@@ -179,3 +179,24 @@ func test_snow_lumps_mix_big_and_small() -> void:
 	assert_int(s._big.filter(func(b: Vector4) -> bool: return b.z >= a.big_px.x).size()).is_equal(a.big)
 	assert_float(EventSlide.tail_px(a, 200.0, a.stay_time)).is_equal(0.0)
 	assert_float(EventSlide.tail_px(a, 200.0, a.stay_time + a.clear_time)).is_greater(200.0)
+
+
+## 먹물 웅덩이 (33): 예고 동안은 붓 고리(붉게)만, 친 뒤 미끄러지는 동안 그림이 온전히 남는다.
+func test_the_ink_pool_shows_only_after_it_lands() -> void:
+	var d := _data("mukpodo_ink_pool")
+	assert_bool(d.art.after_only()).is_true()
+	assert_float(d.linger_time).is_greater(0.0)
+	assert_object(d.strike_vfx).is_null()  # 사임당의 보라 먹꽃을 빌리지 않는다
+	var red := TelegraphStyleData.default().seal_dull
+	for id: String in ["mukpodo_ink_pool", "yodong_rockfall", "bamboo_fall"]:  # 붉은 테 = 나도 맞는다, 먹 속 = 끌어들여 써먹는 것
+		assert_that(_data(id).rim_color()).is_equal(red)
+		assert_that(_data(id).tell_color()).is_not_equal(red)
+	assert_that(_data("four_hwacha").rim_color()).is_equal(_data("four_hwacha").tell_color())
+	var ev := _event("mukpodo_ink_pool")
+	ev.begin_warn()
+	var m := ev.art.material as ShaderMaterial
+	assert_float(float(m.get_shader_parameter("hit"))).is_equal(0.0)
+	ev.strike()
+	ev.art._process(0.1)
+	assert_float(float(m.get_shader_parameter("hit"))).is_equal(1.0)
+	assert_float(float(m.get_shader_parameter("gone"))).is_equal(0.0)

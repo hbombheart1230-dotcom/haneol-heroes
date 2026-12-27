@@ -77,7 +77,7 @@ func _plant() -> void:
 	if Feedback.instance:
 		Feedback.instance.play_db(SFX, 6.0, 0.72)
 	if is_instance_valid(storm):
-		storm.path_plant(spot)
+		storm.path_plant(spot, 100.0)  # 무리의 발밑에 다 가리지 않게
 	ctx.shake(0.35)
 	var here := _struck(ctx.enemies_in_radius(spot, NEAR))
 	var foe := StrongestFoe.of(here.filter(func(en: Enemy) -> bool: return en == _mark or StrongestFoe.seen(en)))  # 겨눈 적은 화면 끝 밖으로 비켜도 큰 것

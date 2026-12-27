@@ -110,3 +110,21 @@ func test_wins_on_a_boss_and_loses_on_a_crowd(timeout := 900000) -> void:
 	if spots >= 24:
 		assert_float(k["대장 하나"]).is_between(1.15, 1.35)
 	assert_float(k["떼 열"]).is_between(0.65, 0.9)
+
+
+## 창이 떠나기 전에 길이 빈다 (33): 이 변형만 금이 일찍 걷히고, 남은 벼락과 완성은 그대로.
+func test_only_the_spear_clears_the_road() -> void:
+	var s := ThunderTrailSkill.new()
+	assert_bool(s.clears_road()).is_false()
+	s.field_time = 1.0
+	s.field_spread = 1.6
+	assert_bool(s.clears_road()).is_false()
+	s.field_spread = 0.0
+	s.field_final = 240.0
+	assert_bool(s.clears_road()).is_true()
+	var storm: GwStorm = auto_free(GwStorm.new())
+	add_child(storm)
+	storm.path_open(Vector2.ZERO, Vector2(200, 0), 160.0, false, ThunderTrailSkill.CLEAR.x)
+	storm.path_burn(Vector2.ZERO, Vector2(200, 0), 160.0, false, ThunderTrailSkill.CLEAR.y)
+	assert_float(storm._trails.data[0].a).is_equal_approx(0.9, 0.001)
+	assert_float(storm._trails.data[1].a).is_equal_approx(0.62, 0.001)

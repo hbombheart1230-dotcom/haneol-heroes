@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="CraneWingData" format=3]
+
+; 한산 학익진 날개 (33): 새 그림 없음 — 물길은 ally_wake.tres, 포구 불은 화약 붓 불꽃, 물기둥은 순신 낱장. 값은 crane_wing_data.gd 기본값.
+[ext_resource type="Script" path="res://scripts/data/crane_wing_data.gd" id="1_w"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/soda/powder/powder_stroke.png" id="2_t"]
+[ext_resource type="Texture2D" path="res://assets/vfx/flipbook/yi_water_pillar.png" id="3_p"]
+[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/ally_wake.tres" id="4_k"]
+
+[resource]
+script = ExtResource("1_w")
+wake = ExtResource("4_k")
+flame_tex = ExtResource("2_t")
+pillar_tex = ExtResource("3_p")

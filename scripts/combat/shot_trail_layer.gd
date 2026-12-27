@@ -121,6 +121,13 @@ func _paint_shot(a: EnemyArrow, d: ShotTrailData) -> void:
 	_b.wash(p + Vector2(0.0, d.shadow_drop), Vector2(d.shadow_len * 0.5, d.shadow_width * 0.5) * k, dir.angle(), d.shadow_color)
 	if a.lift() > 0.0:  # 아직 높이 뜬 답 탄: 땅엔 그림자만 — 종이빛 테두리(받아칠 수 있음)는 낮아진 뒤에
 		return
+	if a.has_meta(PilsalReflectAnswer.DUD):  # 불 꺼진 답 화살 (지옥): 금빛 대신 뒤로 끌리는 잿빛 연기
+		for i in 6:
+			var u := (i + 1) / 6.0
+			var back := minf(u * 210.0, a.traveled)
+			var off := dir.orthogonal() * sin(a.traveled * 0.035 - i * 1.3) * 16.0 * u + Vector2(0, -34.0 * u)
+			_b.wash(p - dir * (back + 40.0) + off, Vector2(34.0 + 30.0 * u, 15.0 + 15.0 * u), dir.angle() + 0.4 * sin(i * 2.1), Color(0.3, 0.29, 0.29, 0.8 * (1.0 - 0.75 * u)))
+		return
 	if a.low_from > 0.0:  # 필살 답 불화살: 이제 내달아 받을 수 있다 — 넓은 종이빛 대신 뜨거운 금빛 줄기와 흰 심 (메인 12-24)
 		var pulse := 1.0 + 0.12 * sin(a.traveled * 0.09)
 		_b.wash(p - dir * d.halo_len * 0.45 * k, Vector2(d.halo_len * 0.85, d.halo_width * 0.42 * pulse) * k, dir.angle(), Color(1.0, 0.76, 0.24, 0.95))

@@ -7,6 +7,13 @@ const SHADER := preload("res://shaders/enemy_rim.gdshader")
 static var _cache: Dictionary = {}
 
 
+## 그 자리에서 만든 적 자료 (파일이 아닌 사본: 적장 사냥의 대장·중장)의 재질을 버린다. 쓰는 몸은 제 재질을 쥐고 있다.
+static func drop_copies() -> void:
+	for key: String in _cache.keys():
+		if not key.begins_with("res://"):
+			_cache.erase(key)
+
+
 ## 지금 전장의 적 또렷하게 값 (Arena.apply_theme가 넣는다, 없으면 그대로). 이 뒤에 만드는 적 재질·도깨비불에.
 static var clarity: EnemyClarity
 ## 지금 전장의 등급 사다리 (StageTheme.tier_look, 없으면 그대로). 재질·도깨비불에.

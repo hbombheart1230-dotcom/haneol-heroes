@@ -4,6 +4,7 @@
 ; 수치는 첫 값 — 36씨앗 켬·끔 짝 측정으로 다듬는다. 지옥에서만 박자 0.75배 (예고 길이·피해 그대로).
 [ext_resource type="Script" path="res://scripts/data/battle_event_data.gd" id="1_ev"]
 [ext_resource type="Resource" path="res://data/vfx/stage/stone_dust.tres" id="2_hit"]
+[ext_resource type="Resource" path="res://data/vfx/stage/drop_bamboo.tres" id="3_drop"]
 
 [resource]
 script = ExtResource("1_ev")
@@ -30,6 +31,7 @@ enemy_push = 120.0
 hero_push = 80.0
 hero_push_time = 0.22
 shake = 0.35
+drop = ExtResource("3_drop")
 strike_vfx = ExtResource("2_hit")
 warn_sfx = &"gugak_buk"
 strike_sfx = &"e_heavy"

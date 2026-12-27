@@ -71,7 +71,7 @@ func test_short_mode_shortens_the_windup_with_a_floor() -> void:
 func test_both_draw_paths_and_the_enemy_level_are_wired() -> void:
 	assert_bool(FileAccess.get_file_as_string("res://scripts/combat/enemy_art.gd").contains("floor_visible(a, a.tell_level)")).is_true()
 	assert_bool(FileAccess.get_file_as_string("res://scripts/combat/ranged_telegraph_layer.gd").contains("floor_visible(e.attack, e.attack.tell_level)")).is_true()
-	assert_bool(FileAccess.get_file_as_string("res://scripts/combat/enemy.gd").contains("attack.tell_level = difficulty_mode")).is_true()
+	assert_bool(FileAccess.get_file_as_string("res://scripts/combat/enemy_melee_context.gd").contains("attack.tell_level = e.difficulty_mode")).is_true()
 
 
 ## 스포너가 난이도를 넣는 순간 공격에도 (첫 예고부터).
@@ -83,7 +83,7 @@ func test_difficulty_reaches_the_attack_at_once() -> void:
 	e.difficulty_level = 4  # 똑똑함 단계 (지도 걸음 + 난이도 덤)는 예고 보이기와 상관없음
 	e.difficulty_mode = 1
 	assert_int(e.attack.tell_level).is_equal(1)
-	e._melee_context()
+	EnemyMeleeContext.apply(e)
 	assert_int(e.attack.tell_level).is_equal(1)  # 매 틱 다시 넣을 때도 고른 난이도
 
 
@@ -185,7 +185,7 @@ func test_no_lead_aim_in_no_floor_mode() -> void:
 		e.set_physics_process(false)
 		e.difficulty_level = level
 		e.difficulty_mode = level  # 예고 보이기는 고른 난이도로
-		e._melee_context()
+		EnemyMeleeContext.apply(e)
 		ks.append(e.attack.lead_k)
 	assert_float(ks[1]).is_equal(0.0)
 	if EnemyAIData.on(Enemy.ai_data().lead_aim_level, 1):

@@ -83,11 +83,18 @@ func _ready() -> void:
 		if sh == BossHitFx.JET:
 			BossHitFx.warm(self)
 			continue
+		if sh == AxeSplitFx.SHADER:  # 진짜 노드 그대로 (돌·금까지 같은 길)
+			add_child(AxeSplitFx.make(AxeSplitData.new(), Vector2.ZERO, Vector2.RIGHT, 1.5, false))
+			continue
 		if sh == PowderJarFx.JAR:
 			PowderJarFx.warm(self)
 			continue
+		if StrikeField.warm_shader(self, sh):
+			continue
 		if sh == SaButterflyFx.WING:
 			SaButterflyFx.warm(self)
+			continue
+		if OutburstFx.warm(self, sh):  # 벌떼·댓잎 (33): 이것도 MultiMesh 길
 			continue
 		var n := Node2D.new()
 		var m := ShaderMaterial.new()

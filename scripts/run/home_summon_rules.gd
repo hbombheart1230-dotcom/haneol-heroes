@@ -52,6 +52,11 @@ func on_boss() -> bool:
 	return charges > before
 
 
+## 다음 싸움 (적장 사냥은 한 판에 대장이 여럿): 대장이 나올 때마다 이미 썼으면 다시 하나.
+func next_fight() -> void:
+	_boss_given = false
+
+
 ## 시간으로 채운다 (판이 흐르는 동안만 부른다). 이번에 한 번이 다 찼으면 true.
 func tick(delta: float) -> bool:
 	if home == null or not by_clock() or data.recharge_time <= 0.0 or charges >= data.charges_max:

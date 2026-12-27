@@ -11,6 +11,7 @@ paint = {
 "band": 0.15,
 "draw_on": 0.24,
 "grow": 1.35,
+"lead": 0.5,
 "pieces_on": 0.24,
 "rank": 0.6,
 "start": 0.12

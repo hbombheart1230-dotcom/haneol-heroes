@@ -68,6 +68,8 @@ func _begin() -> void:
 	if foe == null:
 		return  # 첫 내리찍기에 다 쓰러졌다: 모일 곳이 없으니 솟지 않는다
 	fx = RisingRockFx.spawn(ctx, skill.earth, foe, center, skill.reach() + skill.ring_edge_px, quake.tips() if is_instance_valid(quake) else PackedVector2Array(), time)
+	if fx and is_instance_valid(quake) and quake.get_parent() == fx.get_parent() and fx.get_index() < quake.get_index():
+		fx.get_parent().move_child(fx, quake.get_index())  # 갈라진 땅 위로 솟는다 (구덩이 그림 밑에 묻혀 있었다)
 
 
 func _calm() -> void:
