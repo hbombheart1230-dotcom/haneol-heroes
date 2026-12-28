@@ -167,6 +167,8 @@ static func _recolor(model: Node, cfg: Dictionary) -> void:
 			for k in mini(ramp.size(), 4):
 				mat.set_shader_parameter("c%d" % k, Color(ramp[k]))
 			mat.set_shader_parameter("mix_amount", float(cfg.get("mix", 0.85)))
+			if cloth:
+				mat.set_shader_parameter("red_min", float(cfg.get("red_min", 0.08)))  # 살갗까지 물들면 올린다
 			mat.set_shader_parameter("contrast", float(cfg.get("contrast", 1.25)))
 			mat.set_shader_parameter("gain", float(cfg.get("gain", 1.0)))
 			mat.set_shader_parameter("roughness_v", float(cfg.get("roughness", 0.55)))

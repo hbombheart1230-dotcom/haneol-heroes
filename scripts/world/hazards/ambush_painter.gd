@@ -1,12 +1,18 @@
 extends SetPiecePainter
-## 4군 숲 매복 (33, AmbushSceneData): 나오기 직전 화면 아래 가장자리 나뭇잎이 먼저 흔들리고, 세 무리가 시차로 위로 달려 나와 엇갈려 지나간다.
-## 군사 한 명씩 달리는 칸·크기·빠르기·간격이 다르고 발마다 눈이 튄다. 그리기: 군사 한 번(SetPieceCrowd), 눈·잎 따로 한 번씩.
+## 4군 숲 매복 (33, AmbushSceneData): 양옆 풀숲이 흔들림 → 숨 멈춤 → 군사들이 튀어나와 저마다 한 적을 내려침 → 반대쪽 풀숲으로.
+## 군사·덤불은 땅에 붙어 있다 (처음 화면 자리에 박음). 그리기: 먼지·군사·칼 붓획·풀숲 각각 한 번 + 그림자.
+
+const FAR := 1.0e9
 
 var d: AmbushSceneData
 var _crowd: SetPieceCrowd
-var _snow := SetPieceBatch.new()
-var _leaf := SetPieceBatch.new()
-var _out := PackedInt32Array()  ## 이미 흔든 무리 (shake 한 번씩)
+var _dust := SetPieceBatch.new()
+var _shade := SetPieceBatch.new()
+var _cuts := SetPieceBatch.new()
+var _bush := SetPieceBatch.new()
+var _men: Array[AmbushPlan.Man] = []
+var _at := PackedVector2Array()  ## 이 틀의 발 자리 (화면 왼쪽 위 기준)
+var _shook := false
 
 
 func _init(owner_show: Node2D) -> void:
@@ -17,107 +23,124 @@ func _init(owner_show: Node2D) -> void:
 
 func begin() -> void:
 	super()
-	_out.clear()
+	_men.clear()
+	_shook = false
 
 
 func paint(_part: int) -> void:
 	var u: float = show.u
-	var v := view()
-	var g_n := sweep().strokes.size()
-	if _out.size() != g_n:
-		_out.resize(g_n)
-		_out.fill(0)
-	_leaves(u, v)
-	_snow.open()
+	var burst: float = sweep().strokes[0].from_u
+	if u < burst - d.bush_lead:
+		return
+	var o := pin(0)
+	var size := view().size
+	_men_paint(u, burst, o, size)
+	_bushes(u, burst, o, size)
+
+
+func _men_paint(u: float, burst: float, o: Vector2, size: Vector2) -> void:
+	if u < burst - 0.12:
+		return
+	if _men.is_empty():
+		_men = AmbushPlan.make(d, sweep(), _foes(o, size, false), size, _foes(o, size, true))
+	if not _shook and u >= burst:
+		_shook = true
+		if Feedback.instance and d.shake > 0.0:
+			Feedback.instance.add_trauma(d.shake, Vector2.UP)
+	for b in [_dust, _shade, _cuts]:
+		b.open()
 	_crowd.open()
-	for i in mini(d.crowd.count, AmbushPlan.total(d)):
-		var s := sweep().strokes[AmbushPlan.group_of(d, i)]
-		if u < s.from_u - 0.05:
-			continue
-		_shake_once(AmbushPlan.group_of(d, i), u)
-		var at := _around_hero(_foot(i, s, u, v), i)
-		if at.y < v.position.y - 280.0 or at.y > v.end.y + 260.0 or at.x < v.position.x - 200.0 or at.x > v.end.x + 200.0:
-			continue
-		var sc: float = _crowd.scale[i]
-		if d.shadow:
-			show._cv.draw_texture_rect(d.shadow, Rect2(at - d.shadow_size * sc * 0.5 + Vector2(0, 4), d.shadow_size * sc), false, d.shadow_color)
-		var cs: Vector2 = _crowd.d.size * sc
-		_crowd.quad(_cell(i, s, u), Transform2D(0.0, at), Rect2(-_crowd.d.foot * cs, cs), d.body_tint)
-		_puffs(i, s, u, v, sc)
-	_snow.flush(show._cv, d.snow_tex)  # 눈은 군사 뒤(발 쪽)에 깔려야 몸을 덮지 않는다
+	_at.resize(_men.size())
+	var order: Array[int] = []
+	for i in _men.size():
+		var m := _men[i]
+		var at := AmbushPlan.foot(d, m, u, _crowd.speed[i])
+		at = o + at
+		_at[i] = _around_hero(at, i)
+		if u >= m.go_u and at.x > o.x - 170.0 and at.x < o.x + size.x + 170.0:
+			order.append(i)
+	order.sort_custom(func(a: int, b: int) -> bool: return _at[a].y < _at[b].y)  # 뒷줄 먼저
+	for i in order:
+		_man(i, _men[i], u, clampf((_at[i].y - o.y) / size.y, 0.0, 1.0))
+	_shade.flush(show._cv, d.shadow)
+	_dust.flush(show._cv, d.dust_tex)
 	_crowd.flush(show._cv)
+	_cuts.flush(show._cv, d.cut_tex)
 
 
-func _foot(i: int, s: SetPieceStroke, u: float, v: Rect2) -> Vector2:
-	# 빠르기가 저마다 달라 (±15%) 앞장선 몇이 먼저 튀어 나가고 뒤가 따라붙는다: 군사 몫의 때는 출발부터 제 빠르기만큼 흐른다
-	var ue := s.from_u + (u - s.from_u) * _crowd.speed[i]
-	var h := AmbushPlan.head(d, s, ue, v.size)
-	var slot := AmbushPlan.slot(d, AmbushPlan.index_in_group(d, i))
-	var dir := AmbushPlan.dir_of(s, v.size)
-	var side := dir.orthogonal()
-	var back := slot.y + (_crowd.speed[i] - 1.0) * d.strag * 0.0
-	var at := v.position + h + side * slot.x * v.size.x - dir * back * v.size.y + _crowd.shift[i]
-	return at
+func _man(i: int, m: AmbushPlan.Man, u: float, low: float) -> void:
+	var at := _at[i]
+	var sc: float = _crowd.scale[i]
+	var cs: Vector2 = d.crowd.size * sc
+	var cut := AmbushPlan.cut_cell(d, m, u)
+	var cell := d.cut_first + cut if cut >= 0 else _crowd.cell(i, u - m.go_u)
+	_shade.quad(at + Vector2(0, 2), d.shadow_size * sc, 0.0, d.shadow_color)
+	_crowd.quad(cell, Transform2D(0.0, Vector2(m.side, 1.0), 0.0, at), Rect2(-d.crowd.foot * cs, cs), d.far_tint.lerp(d.body_tint, clampf(low * 1.6 - 0.3, 0.0, 1.0)))
+	if cut < 0:  # 달리는 발 뒤 먼지: 저마다 다른 때에 하나씩
+		var p := fposmod((u - m.go_u) * 5.0 * _crowd.pace[i] + i * 0.37, 1.0)
+		_dust.quad(at + Vector2(-m.side * (22.0 + 40.0 * p), -8.0 * p), Vector2(1.3, 0.8) * d.dust_size * sc * (0.6 + 0.8 * p), 0.0, Color(d.dust_color, d.dust_color.a * (1.0 - p)))
+	var t := (u - m.hit_u) / d.cut_stay
+	if m.target and t >= 0.0 and t < 1.0:  # 칼이 닿는 순간의 붓획: 위에서 앞 아래로 한 번에 긋고 끝부터 마른다
+		var ang := (0.72 + 0.28 * sin(i * 2.4)) * m.side
+		var grow := minf(t / 0.3, 1.0)
+		var dir := Vector2.from_angle(ang) * m.side
+		var mid := at + Vector2(m.side * d.stand_off * 0.9, -58.0 * sc) - dir * d.cut_size.x * 0.5 * (1.0 - grow)
+		var a := 1.0 - maxf(t - 0.4, 0.0) / 0.6
+		var len := Vector2(d.cut_size.x * (0.35 + 0.65 * grow), d.cut_size.y * (1.0 - 0.6 * t)) * sc
+		var turn := dir.angle()
+		_cuts.quad(mid, len * Vector2(1.12, 1.7), turn, Color(d.cut_ink, d.cut_ink.a * a))
+		_cuts.quad(mid, len, turn, Color(d.cut_pale, d.cut_pale.a * a))
 
 
-## 영웅 둘레는 비우고: 안에 든 군사는 옆으로 비켜 지나간다 (신라 보병 벽과 같은 방법).
+## 화면 안 졸병 자리 (장면이 온전히 쓰러뜨리는 몫), strong이면 정예·중장 자리.
+func _foes(o: Vector2, size: Vector2, strong: bool) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	for pair in SetPieceReact.targets(show.ev):
+		var p: Vector2 = pair[0].global_position - o
+		if (pair[1] < 1.0) == strong and Rect2(Vector2.ZERO, size).has_point(p):
+			out.append(p)
+	return out
+
+
+## 영웅 둘레는 비운다: 옆으로 달리는 군사는 위아래로 비켜 지나간다.
 func _around_hero(at: Vector2, i: int) -> Vector2:
 	var hero := _hero()
-	var dx := at.x - hero.x
-	var dist := Vector2(dx * 0.8, (at.y - hero.y) * 0.9).length()
-	var inside := dist < d.hero_clear
-	var side := dodge_side(i, 1.0 if (dx > 0.0 or (absf(dx) < 1.0 and i % 2 == 0)) else -1.0, inside)
-	at.x += dodge_ease(i, Vector2(side * (d.hero_clear - dist) * 1.3 if inside else 0.0, 0.0)).x
+	var off := at - hero
+	var room := sqrt(maxf(d.hero_clear * d.hero_clear - off.x * off.x, 0.0)) if absf(off.x) < d.hero_clear else 0.0
+	var inside := absf(off.y) < room
+	var side := dodge_side(i, 1.0 if off.y > 0.0 or (is_zero_approx(off.y) and i % 2 == 0) else -1.0, inside)
+	at.y += dodge_ease(i, Vector2(0.0, side * room - off.y if inside else 0.0)).y
 	return at
 
 
 func _hero() -> Vector2:
 	var host: Node = show.ev.host
-	return host.player.global_position if host and host.player else view().get_center()
+	return host.player.global_position if host and host.player else view().get_center() + Vector2(0, FAR)
 
 
-func _cell(i: int, s: SetPieceStroke, u: float) -> int:
-	var ue := s.from_u + (u - s.from_u) * _crowd.speed[i]
-	var p := clampf((ue - s.from_u) / maxf(s.to_u - s.from_u, 0.001), 0.0, 1.0 + d.over_run)
-	return _crowd.d.first_cell + posmod(floori(_crowd.phase[i] + p * d.cycles * _crowd.d.frames * _crowd.pace[i]), _crowd.d.frames)
-
-
-## 발 뒤로 눈이 튀어 흩어짐: 조금 앞서 있던 자리에 옅게.
-func _puffs(i: int, s: SetPieceStroke, u: float, v: Rect2, sc: float) -> void:
-	if d.snow_tex == null:
-		return
-	for k in d.snow_puffs:
-		var lag := 0.05 * (k + 1)
-		var p := _foot(i, s, u - lag, v)
-		var a := d.snow_color.a * (1.0 - float(k) / float(d.snow_puffs + 1))
-		_snow.quad(p + Vector2(0.0, -6.0), Vector2.ONE * d.snow_size * sc * (0.8 + 0.4 * k), float(i * 3 + k), Color(d.snow_color.r, d.snow_color.g, d.snow_color.b, a))
-
-
-func _shake_once(g: int, u: float) -> void:
-	var s := sweep().strokes[g]
-	if _out[g] == 0 and u >= s.from_u + 0.15:
-		_out[g] = 1
-		if Feedback.instance and d.shake > 0.0:
-			Feedback.instance.add_trauma(d.shake, Vector2.UP)
-
-
-## 무리가 나오기 직전 화면 아래 가장자리 (무리 시작 자리)의 나뭇잎이 먼저 흔들림.
-func _leaves(u: float, v: Rect2) -> void:
-	if d.leaf_tex == null:
-		return
-	_leaf.open()
-	for g in sweep().strokes.size():
-		var s := sweep().strokes[g]
-		var t := u - (s.from_u - d.leaf_lead)  # 0 → 흔들림 시작
-		if t < 0.0 or t > d.leaf_lead + 0.45:
+## 양옆 풀숲: 밑동에서 돋아 먼저 흔들리고, 숨을 멈췄다가, 군사가 나올 때와 들어갈 때 크게 젖혀진다. 군사 앞에 그려 몸을 숨긴다.
+func _bushes(u: float, burst: float, o: Vector2, size: Vector2) -> void:
+	var t := u - (burst - d.bush_lead)
+	var gone := clampf((d.after - u) / 0.25, 0.0, 1.0)
+	_bush.open()
+	for k in d.bush_count * 2:
+		var side := 1.0 if k % 2 == 0 else -1.0
+		var row := k / 2
+		var own := fposmod(k * 0.618034, 1.0)
+		var up := clampf((t - own * 0.07) / 0.1, 0.0, 1.0) * gone
+		if up <= 0.0:
 			continue
-		var fade := clampf(t / 0.15, 0.0, 1.0) * clampf((d.leaf_lead + 0.45 - t) / 0.3, 0.0, 1.0)
-		var base := v.position + s.at(0.0, v.size)
-		base.x = clampf(base.x, v.position.x + v.size.x * (d.leaf_spread * 0.6), v.end.x - v.size.x * (d.leaf_spread * 0.6))
-		for k in d.leaf_count:
-			var r := float(k) / float(d.leaf_count - 1) - 0.5
-			var sway := sin(t * 22.0 + k * 1.9 + g * 2.3) * 0.5
-			var at := Vector2(base.x + r * d.leaf_spread * v.size.x, v.end.y - 28.0 - float((k * 7 + g * 3) % 5) * 14.0)
-			at += Vector2(sway * 12.0, absf(sway) * -8.0)
-			_leaf.quad(at, d.leaf_size * (0.8 + 0.1 * float((k + g) % 4)), -0.7 + float(k % 3) * 0.6 + sway * 0.5, Color(d.leaf_color.r, d.leaf_color.g, d.leaf_color.b, d.leaf_color.a * fade), k % 2 == 0)
-	_leaf.flush(show._cv, d.leaf_tex)
+		var y := lerpf(d.lane.x, d.lane.y + 0.04, (row + 0.5 + (own - 0.5) * 0.5) / d.bush_count) * size.y
+		var base := o + Vector2(size.x * 0.5 - side * (size.x * 0.5 - 14.0 - 34.0 * own), y + 20.0)
+		var early := clampf(1.0 - (t - d.bush_shake) / 0.06, 0.0, 1.0)  # 먼저 흔들림 → 딱 멈춤
+		var ang := sin(t * 44.0 + k * 1.9) * d.bush_sway * early
+		var out := u - burst - own * d.burst_wait
+		if out > 0.0:  # 뛰쳐나온 쪽으로 확 젖혀졌다 되돌아옴
+			ang += side * 0.55 * exp(-out * 5.0) * cos(out * 17.0)
+		var back := u - 0.12 - own * 0.2
+		if back > 0.0:  # 반대쪽 군사가 뛰어듦: 바깥으로
+			ang -= side * 0.4 * exp(-back * 6.0) * cos(back * 17.0)
+		var sz := d.bush_size * (0.82 + 0.36 * own) * Vector2(1.0, up)
+		var tone := d.bush_color.darkened(0.22 * fposmod(k * 0.37, 1.0))
+		_bush.quad(base + Vector2(0, -sz.y * 0.5).rotated(ang), sz, ang, Color(tone, minf(up * 2.0, 1.0)), own > 0.5)
+	_bush.flush(show._cv, d.bush_tex)

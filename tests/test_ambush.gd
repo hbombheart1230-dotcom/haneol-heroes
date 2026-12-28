@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 4군 숲 매복 (33): 왼쪽·오른쪽·가운데 세 곳에서 거의 한꺼번에 튀어나옴, 왼쪽·오른쪽은 가장자리 3분의 1을 따라 위로 살짝 벌어지고 가운데는 둘로 갈라져 좌우로 합류, 길은 수직에서 20도 안, 군사 수가 맞고 저마다 다름, 첫 무리는 예고 안에서 나옴.
+## 4군 숲 매복 (33, 메인 12-28): 양옆 풀숲이 먼저 흔들리고 숨을 멈춘 뒤, 양쪽에서 튀어나온 군사가 저마다 한 적을 획이 닿는 때에 내려치고 반대쪽으로 사라진다.
 
 const EVENT := preload("res://data/stages/setpieces/four_garrisons_pajeo.tres")
 const SIZE := Vector2(660, 1174)
@@ -9,62 +9,77 @@ func _d() -> AmbushSceneData:
 	return EVENT.show.scene as AmbushSceneData
 
 
-func test_data_is_consistent() -> void:
+func _foes() -> Array[Vector2]:
+	return [Vector2(90, 300), Vector2(250, 420), Vector2(300, 800), Vector2(410, 350), Vector2(600, 640)]
+
+
+func test_damage_and_call_values_stay() -> void:
+	assert_int(EVENT.enemy_damage).is_equal(60)
+	assert_float(EVENT.commander_scale).is_equal(0.5)
+	assert_int(EVENT.hero_damage).is_equal(0)
+	assert_float(EVENT.warn_time).is_equal(2.6)
+	assert_float(EVENT.fill_alpha.y).is_equal(0.0)
+
+
+func test_bushes_shake_first_then_hold_breath_then_burst() -> void:
 	var d := _d()
-	assert_float(EVENT.fill_alpha.y).is_equal(0.0)  # 옛 바닥 번짐(옅은 원) 없음
-	assert_object(EVENT.strike_vfx).is_null()  # 옛 흰 불똥 없음
-	assert_int(EVENT.sweep.strokes.size()).is_equal(d.group_sizes.size())
-	assert_int(d.crowd.count).is_equal(AmbushPlan.total(d))
-	assert_int(AmbushPlan.total(d)).is_less_equal(30)  # 몸 사이가 보이게
+	var burst := EVENT.sweep.strokes[0].from_u
+	assert_float(d.bush_shake).is_equal_approx(0.3, 0.05)
+	assert_float(d.bush_lead - d.bush_shake).override_failure_message("숨 멈춤").is_between(0.15, 0.5)
+	assert_float(EVENT.warn_time + burst - d.bush_lead).override_failure_message("풀숲도 예고 안에서").is_greater(0.0)
+	for m in AmbushPlan.make(d, EVENT.sweep, _foes(), SIZE):
+		assert_float(m.go_u).is_greater(burst - 0.35)
+
+
+## 화면 어디나 큰 타 전에 획이 닿고 (맞는 범위 그대로), 양옆이 먼저 · 가운데가 나중.
+func test_whole_screen_is_swept_from_both_sides() -> void:
+	for y in [0.0, 0.5, 1.0]:
+		var edge := EVENT.sweep.land_u(Vector2(5, SIZE.y * y), SIZE)
+		var mid := EVENT.sweep.land_u(Vector2(SIZE.x * 0.5, SIZE.y * y), SIZE)
+		assert_float(edge).is_less(mid)
+		assert_float(mid).is_less(0.0)
+		assert_float(EVENT.sweep.land_u(Vector2(SIZE.x - 5, SIZE.y * y), SIZE)).is_equal_approx(edge, 0.01)
+	assert_float(EVENT.sweep.blow(Vector2(100, 500), SIZE).x).is_greater(0.9)  # 군사가 달려온 쪽에서 밀려
+	assert_float(EVENT.sweep.blow(Vector2(560, 500), SIZE).x).is_less(-0.9)
+
+
+func test_each_foe_gets_a_man_whose_blade_lands_when_it_falls() -> void:
+	var d := _d()
+	var men := AmbushPlan.make(d, EVENT.sweep, _foes(), SIZE)
+	assert_int(men.size()).is_between(16, 20)
+	assert_int(men.filter(func(m: AmbushPlan.Man) -> bool: return m.side > 0.0).size()).is_equal(men.size() / 2)
+	for p in _foes():
+		var near := men.filter(func(m: AmbushPlan.Man) -> bool: return m.target and m.hit.distance_to(p) < d.stand_off + 10.0)
+		assert_int(near.size()).is_equal(1)
+		assert_float(near[0].hit_u).is_equal_approx(EVENT.sweep.land_u(p, SIZE), 0.001)
+		assert_int(AmbushPlan.cut_cell(d, near[0], near[0].hit_u + 0.001)).is_equal(d.cut_strike)
+
+
+func test_men_start_and_end_off_screen() -> void:
+	var d := _d()
+	for m in AmbushPlan.make(d, EVENT.sweep, _foes(), SIZE):
+		assert_bool(Rect2(Vector2.ZERO, SIZE).has_point(AmbushPlan.foot(d, m, m.go_u, 1.0))).is_false()
+		var end := AmbushPlan.foot(d, m, d.after, 1.0 - d.crowd.uneven_speed).x
+		assert_bool(end < 0.0 or end > SIZE.x).override_failure_message("끝나기 전에 다 빠져나간다").is_true()
+
+
+## 정예·중장은 큰 타에 피해가 들어가므로 그때 양쪽에서 칼이 떨어진다.
+func test_strong_foe_is_cut_from_both_sides_at_the_big_blow() -> void:
+	var men := AmbushPlan.make(_d(), EVENT.sweep, _foes(), SIZE, [Vector2(330, 500)] as Array[Vector2])
+	var on := men.filter(func(m: AmbushPlan.Man) -> bool: return m.target and m.hit_u == 0.0)
+	assert_int(on.size()).is_equal(2)
+	assert_float(on[0].side * on[1].side).is_equal(-1.0)
+
+
+## 무리를 복사해 붙인 듯 보이지 않게: 치는 때·나오는 때·크기가 저마다 다르다.
+func test_men_differ() -> void:
+	var d := _d()
+	assert_float(d.crowd.uneven_size).is_equal_approx(0.06, 0.001)
 	assert_float(d.hero_clear).is_greater_equal(100.0)
-	assert_float(d.body_tint.g).is_greater(0.85)  # 덧입힘은 살짝만
-	assert_array(d.warm_textures()).is_not_empty()
-	assert_float(EVENT.warn_time + EVENT.sweep.strokes[0].from_u).override_failure_message("첫 무리는 예고 안에서").is_greater(0.0)
-	for k: String in ["crowd", "group_sizes", "cols", "hero_clear", "lane_gap", "row_gap", "strag", "over_run", "cycles", "body_tint", "shadow", "shadow_color", "shadow_size", "seed_value", "shake", "snow_tex", "snow_color", "snow_size", "snow_back", "snow_puffs", "leaf_tex", "leaf_color", "leaf_count", "leaf_lead", "leaf_size", "leaf_spread"]:
-		assert_bool(k in d).override_failure_message("그림이 쓰는 항목 없음: " + k).is_true()
-
-
-func test_three_places_almost_at_once_edges_fan_and_center_splits() -> void:
-	var s: Array = EVENT.sweep.strokes
-	var lo := INF
-	var hi := -INF
-	for st in s:
-		lo = minf(lo, st.from_u)
-		hi = maxf(hi, st.from_u)
-		assert_float(AmbushPlan.tilt_deg(st, SIZE)).override_failure_message("뒷모습이 어색하지 않은 각").is_less(20.0)
-		assert_float(st.at(0.0, SIZE).y).is_greater(SIZE.y)  # 화면 아래 밖에서 시작
-		assert_float(st.at(1.0, SIZE).y).is_less(0.0)  # 위로 지나감
-	assert_float(hi - lo).override_failure_message("세 곳에서 거의 한꺼번에").is_less_equal(0.25)
-	assert_float(s[0].at(0.0, SIZE).x).is_less(SIZE.x * 0.2)  # 왼쪽 가장자리 아래
-	assert_float(s[3].at(0.0, SIZE).x).is_greater(SIZE.x * 0.8)  # 오른쪽 가장자리 아래
-	assert_float(s[0].at(1.0, SIZE).x).override_failure_message("왼쪽 무리는 왼쪽 3분의 1에 머묾").is_less(SIZE.x / 3.0)
-	assert_float(s[3].at(1.0, SIZE).x).is_greater(SIZE.x * 2.0 / 3.0)
-	# 가운데 무리는 같은 자리에서 둘로 갈라져 좌우로
-	assert_float(absf(s[1].at(0.0, SIZE).x - s[2].at(0.0, SIZE).x)).is_less(1.0)
-	assert_float(s[1].at(1.0, SIZE).x).is_less(SIZE.x * 0.5)
-	assert_float(s[2].at(1.0, SIZE).x).is_greater(SIZE.x * 0.5)
-
-
-func test_soldiers_have_their_own_slots_and_groups() -> void:
-	var d := _d()
-	var per_group := {}
-	for i in d.crowd.count:
-		var g := AmbushPlan.group_of(d, i)
-		per_group[g] = int(per_group.get(g, 0)) + 1
-		assert_int(AmbushPlan.index_in_group(d, i)).is_between(0, d.group_sizes[g] - 1)
-	for g in d.group_sizes.size():
-		assert_int(per_group[g]).is_equal(d.group_sizes[g])
-	var seen := {}
-	for k in d.group_sizes[0]:
-		seen[AmbushPlan.slot(d, k)] = true
-	assert_int(seen.size()).is_equal(d.group_sizes[0])
-
-
-func test_head_runs_on_past_the_end_then_stops_after_over_run() -> void:
-	var d := _d()
-	var s: SetPieceStroke = EVENT.sweep.strokes[1]
-	var end := AmbushPlan.head(d, s, s.to_u, SIZE)
-	var past := AmbushPlan.head(d, s, s.to_u + 0.1, SIZE)
-	assert_float(past.y).is_less(end.y)
-	var far := AmbushPlan.head(d, s, s.to_u + 99.0, SIZE)
-	assert_float(far.y).is_greater(end.y - SIZE.y * 2.0)
+	var hits := {}
+	var goes := {}
+	for m in AmbushPlan.make(d, EVENT.sweep, _foes(), SIZE):
+		hits[snappedf(m.hit_u, 0.01)] = true
+		goes[snappedf(m.go_u, 0.005)] = true
+	assert_int(hits.size()).is_greater(9)
+	assert_int(goes.size()).is_greater(9)

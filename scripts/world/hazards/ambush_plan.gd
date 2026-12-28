@@ -1,60 +1,86 @@
 class_name AmbushPlan
 extends RefCounted
-## 4군 숲 매복의 계획 (33, 순수 계산 — 시험이 직접 읽는다): 무리 수, 군사마다 무리 안 자리, 획을 따라간 때의 머리 자리.
-
-static func groups(ev: BattleEventData) -> int:
-	return ev.sweep.strokes.size()
+## 4군 숲 매복의 계획 (33, 순수 계산 — 시험이 직접 읽는다): 군사마다 어느 쪽 풀숲에서 나와 누구를 언제 치고 어디로 빠지는지.
+## 자리는 화면 왼쪽 위 기준 px, 때는 u (큰 타 = 0).
 
 
-## 군사 수 합.
-static func total(d: AmbushSceneData) -> int:
-	var n := 0
-	for k in d.group_sizes:
-		n += k
-	return n
+## 군사 하나.
+class Man:
+	var side: float  ## 1 = 왼쪽에서 오른쪽으로, -1 = 오른쪽에서 왼쪽으로
+	var from: Vector2  ## 숨은 자리 (화면 밖)
+	var hit: Vector2  ## 치는 순간 발 자리
+	var go_u: float  ## 튀어나오는 때
+	var hit_u: float  ## 칼이 닿는 때
+	var target: bool  ## 앞에 진짜 적이 있나 (붓획은 이때만)
 
 
-## 군사 i의 무리 번호.
-static func group_of(d: AmbushSceneData, i: int) -> int:
-	var acc := 0
-	for g in d.group_sizes.size():
-		acc += d.group_sizes[g]
-		if i < acc:
-			return g
-	return maxi(d.group_sizes.size() - 1, 0)
+## foes = 화면 안 졸병 자리들. 군사는 홀짝으로 양쪽에 나뉘고, 제 쪽 적을 하나씩 맡는다. 남는 군사는 빈 높이를 메운다.
+## leads = 화면 안 정예·중장: 양쪽에서 한 명씩 붙어 큰 타(u = 0)에 친다 (피해가 들어가는 때).
+static func make(d: AmbushSceneData, sweep: SetPieceSweepData, foes: Array[Vector2], size: Vector2, leads: Array[Vector2] = []) -> Array[Man]:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = d.seed_value
+	var out: Array[Man] = []
+	var per := d.crowd.count / 2
+	for g in 2:
+		var side := 1.0 if g == 0 else -1.0
+		var s := sweep.strokes[g]
+		var mine := foes.filter(func(p: Vector2) -> bool: return (p.x < size.x * 0.5) == (g == 0))
+		mine.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.y < b.y)
+		var strong := leads.slice(0, 3)
+		while mine.size() + strong.size() > per:  # 너무 많으면 고르게 솎는다 (나머지도 판정은 획이 맡는다)
+			mine.remove_at(rng.randi_range(0, mine.size() - 1))
+		var rows: Array[float] = []
+		for k in per:
+			var m := Man.new()
+			m.side = side
+			m.target = k < mine.size() + strong.size()
+			if k >= mine.size() and m.target:
+				m.hit = strong[k - mine.size()] + Vector2(-side * d.stand_off * 1.25, 6.0)
+				m.hit_u = 0.0
+			elif m.target:
+				m.hit = mine[k] + Vector2(-side * d.stand_off, 6.0)
+				m.hit_u = sweep.land_u(mine[k], size)
+			else:
+				var x := rng.randf_range(0.2, 0.46)
+				m.hit = Vector2(size.x * (x if g == 0 else 1.0 - x), size.y * _free_row(rows, d.lane, size.y))
+				m.hit_u = s.land_u(m.hit, size) + rng.randf_range(-0.05, 0.08)
+			rows.append(m.hit.y / size.y)
+			m.from = Vector2(-d.hide_out if g == 0 else size.x + d.hide_out, m.hit.y + rng.randf_range(-46.0, 46.0))
+			m.go_u = minf(s.from_u - 0.1 + rng.randf() * d.burst_wait, m.hit_u - 0.2)
+			if m.hit_u >= 0.0:  # 정예를 맡은 군사는 조금 늦게 나와 큰 타에 맞춘다
+				m.go_u = -0.62 + rng.randf() * d.burst_wait
+			out.append(m)
+	return out
 
 
-## 군사 i가 제 무리 안에서 몇 번째인지.
-static func index_in_group(d: AmbushSceneData, i: int) -> int:
-	var acc := 0
-	for g in d.group_sizes.size():
-		if i < acc + d.group_sizes[g]:
-			return i - acc
-		acc += d.group_sizes[g]
-	return 0
+## 이미 선 높이들에서 가장 먼 높이 (화면 높이 몫).
+static func _free_row(rows: Array[float], lane: Vector2, _h: float) -> float:
+	var best := (lane.x + lane.y) * 0.5
+	var far := -1.0
+	for k in 13:
+		var y := lerpf(lane.x, lane.y, k / 12.0)
+		var near := INF
+		for r in rows:
+			near = minf(near, absf(r - y))
+		if near > far:
+			far = near
+			best = y
+	return best
 
 
-## 무리 안 k번째 군사의 자리: x = 옆(화면 폭 몫, 가운데 0), y = 머리 뒤(화면 높이 몫, 아래쪽 +).
-static func slot(d: AmbushSceneData, k: int) -> Vector2:
-	var c := k % d.cols
-	var r := k / d.cols
-	return Vector2((c - (d.cols - 1) * 0.5) * d.lane_gap, r * d.row_gap)
+## 때 u의 발 자리: 튀어나와 (처음이 가장 빠름) 적 앞에서 치고, 치는 동안 조금 파고들고, 같은 쪽으로 빠져나간다.
+static func foot(d: AmbushSceneData, m: Man, u: float, pace: float) -> Vector2:
+	if u <= m.hit_u:
+		var p := clampf((u - m.go_u) / maxf(m.hit_u - m.go_u, 0.01), 0.0, 1.0)
+		return m.from.lerp(m.hit, 1.0 - pow(1.0 - p, 1.35))
+	var t := u - m.hit_u
+	var rest := d.cut_time * (1.0 - float(d.cut_strike) / d.cut_frames)
+	var lunge := minf(t / rest, 1.0) * 34.0
+	return m.hit + Vector2(m.side * (lunge + maxf(t - rest, 0.0) * d.leave_speed * pace), 0.0)
 
 
-## 획 s의 머리가 때 u에 있는 자리(px, 화면 왼쪽 위 기준): 끝을 지나면 같은 방향으로 더 달린다 (곧은 길).
-static func head(d: AmbushSceneData, s: SetPieceStroke, u: float, size: Vector2) -> Vector2:
-	var a := s.at(0.0, size)
-	var b := s.at(1.0, size)
-	var p := (u - s.from_u) / maxf(s.to_u - s.from_u, 0.001)
-	return a + (b - a) * clampf(p, 0.0, 1.0 + d.over_run)
-
-
-## 달리는 방향 (단위).
-static func dir_of(s: SetPieceStroke, size: Vector2) -> Vector2:
-	return (s.at(1.0, size) - s.at(0.0, size)).normalized()
-
-
-## 길이 수직에서 벗어난 각 (도): 뒷모습이 어색하지 않게 20도 안이어야 한다.
-static func tilt_deg(s: SetPieceStroke, size: Vector2) -> float:
-	var v := s.at(1.0, size) - s.at(0.0, size)
-	return rad_to_deg(absf(atan2(v.x, -v.y)))
+## 때 u에 내려치는 칸 (0부터), 치는 중이 아니면 -1.
+static func cut_cell(d: AmbushSceneData, m: Man, u: float) -> int:
+	var one := d.cut_time / d.cut_frames
+	var k := floori((u - m.hit_u) / one) + d.cut_strike
+	return k if k >= 0 and k < d.cut_frames else -1

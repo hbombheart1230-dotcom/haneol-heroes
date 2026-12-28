@@ -1,0 +1,44 @@
+{
+  "name": "ally_joseon_ambush",
+  "model": "res://assets/live3d/biryeo_soldier/model.scn",
+  "ortho_size": 2.4,
+  "frame": 192,
+  "style": "ink",
+  "ink": {
+    "inner_line": 0.1,
+    "line_px": 1.6,
+    "wash_amount": 0.5,
+    "grain": 0.05
+  },
+  "lossy_quality": 0.5,
+  "dirs": 1,
+  "dir_first": 0,
+  "anims": [
+    {
+      "key": "run",
+      "frames": 12,
+      "fps": 16.0,
+      "loop": true,
+      "src": "run2",
+      "from": "res://assets/live3d/biryeo_soldier/anims/run2.res"
+    },
+    {
+      "key": "cut",
+      "frames": 6,
+      "fps": 16.0,
+      "loop": false,
+      "src": "righthandswordslash",
+      "from": "res://assets/live3d/biryeo_soldier/anims/righthandswordslash.res",
+      "times": [0.1, 0.25, 0.4, 0.55, 0.8, 1.1]
+    }
+  ],
+  "recolor": {
+    "cloth_stops": ["#0b1530", "#1d3f7a", "#4f7fc4", "#d6e6f7"],
+    "stops": ["#0b1530", "#1d3f7a", "#4f7fc4", "#d6e6f7"],
+    "mix": 0.9,
+    "gain": 1.15,
+    "contrast": 1.15,
+    "red_min": 0.24
+  },
+  "_note": "33 4군 숲 매복: 비려 병사 몸의 제 달리기와 칼질을 오른쪽 옆모습으로, 주황 옷감만 쪽빛 (살갗·갈색 갑옷은 그대로). 두 줄을 ambush.png 한 장(12 x 2)으로 묶어 쓴다."
+}
