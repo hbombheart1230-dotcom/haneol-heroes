@@ -5,6 +5,7 @@ extends SetPiecePainter
 
 var d: CavalrySceneData
 var _crowd: SetPieceCrowd
+var _gait: SetPieceGait
 var _slots := PackedVector2Array()  ## 말마다 쐐기 안 자리 (x = 앞머리 뒤로 화면 폭 몫 음수, y = 높이 몫)
 var _order: Array[int] = []  ## 위쪽 말부터 (아래 말이 앞에 겹침)
 var _dust := SetPieceBatch.new()
@@ -18,6 +19,7 @@ func _init(owner_show: Node2D) -> void:
 	super(owner_show)
 	d = owner_show.data.scene as CavalrySceneData
 	_crowd = SetPieceCrowd.new(d.crowd, d.seed_value)
+	_gait = SetPieceGait.new(d.crowd.gait, d.crowd.size, d.crowd.foot)
 	_make_slots()
 
 
@@ -76,16 +78,18 @@ func paint(_part: int) -> void:
 		var at := foot(i, u, v)
 		if at.x < v.position.x - 330.0 or at.x > v.end.x + 330.0:
 			continue
-		at = _around_hero(at, i)
 		var sc: float = _crowd.scale[i]
-		var bounce := Vector2(0.0, -d.hop * absf(sin(t * _crowd.d.fps * _crowd.pace[i] * 0.55 + i)))
-		_shadows.quad(at + Vector2(0, 6), d.shadow_size * sc, 0.0, d.shadow_color)
-		var near := 1.0 + bounce.y / maxf(d.hop, 0.01) * 0.35  # 뜨면 옅고 작게
-		for side: float in [-1.0, 1.0]:
-			_shadows.quad(at + Vector2(d.hoof_at.x * side, d.hoof_at.y) * sc, d.hoof_size * sc * near, 0.0, Color(d.hoof_color, d.hoof_color.a * near))
-		var n: int = d.horse_rows[i % d.horse_rows.size()] * _crowd.d.cells.x + _crowd.cell(i, t)
+		var row: int = d.horse_rows[i % d.horse_rows.size()]
+		_gait.at((at.x - v.position.x) / (d.crowd.gait.stride * sc) + _crowd.phase[i] / d.crowd.frames, row, Vector2.RIGHT)  # 칸은 나간 거리로 (35)
+		at = _around_hero(at, i)
+		var bounce := Vector2(0.0, -d.hop * _gait.lift * sc)
+		var near := 1.0 - 0.4 * _gait.lift  # 뜨면 옅고 작게
+		_shadows.quad(at, d.shadow_size * sc * near, 0.0, Color(d.shadow_color, d.shadow_color.a * near))
+		if _gait.grounded:  # 디딘 발굽 바로 밑
+			_shadows.quad(at + _gait.under * sc, d.hoof_size * sc, 0.0, d.hoof_color)
+		var n: int = row * _crowd.d.cells.x + _gait.cell
 		var cs: Vector2 = _crowd.d.size * sc
-		_crowd.quad(n, Transform2D(0.0, at + bounce), Rect2(-_crowd.d.foot * cs, cs), Color.WHITE)
+		_crowd.quad(n, Transform2D(0.0, at + bounce), Rect2(-_crowd.d.foot * cs, cs), Color.WHITE, Rect2(0, 0, 1, 1), _gait.slip * sc)
 		if i < 3:
 			_lance(at + bounce, sc)
 	_shadows.flush(show._cv, d.shadow)

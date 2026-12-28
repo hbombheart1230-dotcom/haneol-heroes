@@ -1,17 +1,27 @@
-"""신라 400 고구려 보병 시트 (35): 초록 바탕 걸음 띠 세 장(자세마다 넷) → 초록 빼기 → 발·키 맞춤 → 가로 4 × 세로 3 시트.
+"""신라 400 고구려 보병 달리기 시트 (35): 초록 바탕 자세 띠 세 장 → 초록 빼기 → 허리띠 맞춤 → 가로 8 × 세로 3 시트와 디딘 발 자리(gait).
 쓰기: python tools/art/make_goguryeo_foot.py   (원본 assets/concept/vfx_src/ally/goguryeo_foot_{shield,spear,flag}.png)
-방패병 셋째 걸음은 원본이 첫 걸음과 같은 다리라 치마 아래 다리만 좌우로 뒤집는다."""
+한 바퀴 = 왼발 닿음·눌림·차고 오름·뜸, 오른발 넷. 원본에는 한쪽 발의 눌림·차고 오름·뜸이 있다: 반대쪽은 치마 아래 다리만 좌우로 뒤집고,
+닿음은 눌림의 다리를 위아래로 줄인다 (뒤에서 보면 앞으로 내디딘 다리는 짧아 보인다). 몸은 허리띠 높이로 맞춰 발만 앞뒤로 오간다."""
+import re
+
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageChops
 from scipy import ndimage
 
 SRC = "assets/concept/vfx_src/ally/goguryeo_foot_%s.png"
 OUT = "assets/sprites/ally_goguryeo_foot/run.png"
 CELL = (384, 512)
 FOOT = (0.5, 0.93)  # 칸 안에서 발이 닿는 자리
-BODY = 268  # 투구 꼭대기에서 발까지 (px)
-# 자세: tall = 원본에서 투구 꼭대기부터 발까지 px, flip = 다리 뒤집는 칸, hem = 발에서 치마 끝까지 px
-POSES = {"shield": {"tall": 366, "flip": 2, "hem": 138}, "spear": {"tall": 430}, "flag": {"tall": 591}}
+BODY = 268  # 눌린 자세의 투구 꼭대기에서 발까지 (px)
+GAIT = "data/vfx/ally/setpiece/gait_goguryeo_foot.tres"
+REACH = 0.7  # 닿음: 다리를 이만큼으로 줄인다
+# 자세마다 (원본 그림 번호, 다리 뒤집기): 왼발로 디딘 반 바퀴의 눌림·차고 오름·뜸. tall = 투구 꼭대기~발 (눌림).
+# belt·hem = 그림마다 허리띠 가운데 (x, y)와 다리를 자를 치마 끝 y (원본 폭 1500으로 맞춘 px).
+POSES = {
+    "shield": {"tall": 377, "half": [(1, False), (0, False), (3, False)], "belt": {0: (160, 463), 1: (535, 460), 3: (1285, 460)}, "hem": {0: 522, 1: 519, 3: 516}},
+    "spear": {"tall": 284, "half": [(1, False), (0, True), (3, True)], "belt": {0: (184, 1224), 1: (559, 1212), 3: (1313, 1212)}, "hem": {0: 1290, 1: 1276, 3: 1276}},
+    "flag": {"tall": 590, "half": [(1, False), (0, False), (3, False)], "belt": {0: (111, 2081), 1: (475, 2073), 3: (1182, 2071)}, "hem": {0: 2172, 1: 2161, 3: 2166}},
+}
 
 
 def key(im):
@@ -38,44 +48,64 @@ def figures(im, n=4):
         c = a[ys, xs].copy()
         near = ndimage.binary_dilation(lab[ys, xs] == k + 1, iterations=2)
         c[..., 3] = np.where(near, c[..., 3], 0)
-        out.append((xs.start, Image.fromarray(c, "RGBA")))
-    return [f for _, f in sorted(out, key=lambda t: t[0])]
+        out.append((xs.start, ys.start, Image.fromarray(c, "RGBA")))
+    return sorted(out, key=lambda t: t[0])
 
 
-def center(fig, tall):
-    """몸 축 x: 허리께(발에서 키의 38~55%) 알맹이의 가운데."""
-    al = np.asarray(fig)[..., 3] > 60
-    h = round(tall)
-    xs = np.where(al[al.shape[0] - int(h * 0.55):al.shape[0] - int(h * 0.38)].any(0))[0]
-    return (xs[0] + xs[-1]) / 2.0
+def legs(im, belt_x, hem, flip, squash):
+    """치마 끝 아래 다리만 허리 축으로 뒤집거나 줄인다."""
+    low = im.crop((0, hem, im.width, im.height))
+    out = im.copy()
+    out.paste(Image.new("RGBA", low.size), (0, hem))
+    if flip:
+        low = low.transpose(Image.FLIP_LEFT_RIGHT)
+        low = ImageChops.offset(low, 2 * round(belt_x) - low.width + 1, 0)
+    if squash != 1.0:
+        low = low.resize((low.width, round(low.height * squash)), Image.LANCZOS)
+    under = Image.new("RGBA", im.size)
+    under.paste(low, (0, hem))
+    under.alpha_composite(out)
+    return under
 
 
 def main():
-    sheet = Image.new("RGBA", (CELL[0] * 4, CELL[1] * len(POSES)))
+    sheet = Image.new("RGBA", (CELL[0] * 8, CELL[1] * len(POSES)))
+    feet = []
+    top = 0
     for row, (name, p) in enumerate(POSES.items()):
-        figs = figures(key(Image.open(SRC % name)))
-        assert len(figs) == 4, name
-        tall = p["tall"]
-        for c, f in enumerate(figs):
-            if p.get("flip") == c:
-                y = f.height - p["hem"]
-                legs = f.crop((0, y, f.width, f.height)).transpose(Image.FLIP_LEFT_RIGHT)
-                al = np.asarray(f)[..., 3] > 60
-                xs = np.where(al[y + 6])[0]
-                shift = int(round(xs[0] + xs[-1] - (f.width - 1)))
-                g = f.copy()
-                g.paste(Image.new("RGBA", legs.size), (0, y))
-                g.paste(legs, (shift, y), legs)
-                f = g
-            k = BODY / tall
+        src = key(Image.open(SRC % name))
+        z = src.width / 1500.0
+        figs = {k: f for k, f in enumerate(figures(src))}
+        k = BODY / (p["tall"] * z)
+        ground = None
+        for c in range(8):
+            pose = {0: 0, 1: 0, 2: 1, 3: 2}[c % 4]
+            n, flip = p["half"][pose]
+            fig = figs[n]
+            bx, by = p["belt"][n][0] * z - fig[0], (p["belt"][n][1] - top) * z - fig[1]
+            hem = round((p["hem"][n] - top) * z - fig[1])
+            wide = Image.new("RGBA", (fig[2].width * 3, fig[2].height + 40))
+            wide.paste(fig[2], (fig[2].width, 0))
+            f = legs(wide, bx + fig[2].width, hem, flip != (c >= 4), REACH if c % 4 == 0 else 1.0)
             m = f.resize((round(f.width * k), round(f.height * k)), Image.LANCZOS)
-            x = CELL[0] * FOOT[0] - center(m, BODY)
-            yy = CELL[1] * FOOT[1] - m.height
+            if ground is None:  # 눌린 자세의 발이 땅 (허리띠에서 발까지)
+                n1 = p["half"][0][0]
+                ground = (figs[n1][1] + figs[n1][2].height - (p["belt"][n1][1] - top) * z) * k
             cell = Image.new("RGBA", CELL)
-            cell.paste(m, (round(x), round(yy)))
-            print(name, c, m.size, "자리", round(x), round(yy))
+            x = round(CELL[0] * FOOT[0] - (bx + fig[2].width) * k)
+            y = round(CELL[1] * FOOT[1] - ground - by * k)
+            cell.paste(m, (x, y))
             sheet.paste(cell, (c * CELL[0], row * CELL[1]))
+            al = np.asarray(cell)[..., 3] > 90
+            low = np.where(al.any(1))[0][-1]
+            xs = np.where(al[low - 14 : low + 1].any(0))[0]
+            feet += [((xs[0] + xs[-1]) / 2 / CELL[0], (low - 3) / CELL[1])]
+            print(name, c, "발", round(feet[-1][0], 3), round(feet[-1][1], 3))
+        top += 1500 * src.height // src.width
     sheet.save(OUT, optimize=True)
+    text = open(GAIT, encoding="utf8").read()
+    line = "feet = PackedVector2Array(" + ", ".join("%.4f, %.4f" % f for f in feet) + ")"
+    open(GAIT, "w", encoding="utf8", newline="\n").write(re.sub(r"feet = PackedVector2Array\(.*\)", line, text))
 
 
 if __name__ == "__main__":

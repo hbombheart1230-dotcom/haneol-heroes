@@ -14,13 +14,12 @@ extends SetPieceSceneData
 @export var nose_back: float = 100.0  ## 그림을 판정 머리보다 이만큼(px) 뒤로 물림 → 말 코·창끝이 닿을 때 졸병이 쓰러짐
 @export var drift: float = 0.05  ## 나아간 거리가 말마다 다른 폭 (화면 폭 몫)
 @export var hero_clear: float = 100.0  ## 영웅 둘레 이만큼(px)은 비우고: 안에 든 말은 위·아래로 비켜 지나간다 (그림만, 쐐기·판정·때 그대로)
-@export var hop: float = 6.0  ## 달릴 때 위아래로 뜨는 px
+@export var hop: float = 6.0  ## 네 발이 다 뜬 칸에서 몸이 뜨는 px
 @export var shadow: Texture2D  ## 발밑 먹 번짐 (말마다 제 크기)
 @export var shadow_color: Color = Color(0.06, 0.05, 0.04, 0.34)
 @export var shadow_size: Vector2 = Vector2(220, 62)
-@export var hoof_color: Color = Color(0.04, 0.03, 0.03, 0.62)  ## 앞발·뒷발 바로 밑의 짙은 그림자 (땅에 닿아 보이게)
+@export var hoof_color: Color = Color(0.04, 0.03, 0.03, 0.62)  ## 디딘 발굽 바로 밑의 짙은 그림자 (땅에 닿아 보이게)
 @export var hoof_size: Vector2 = Vector2(84, 24)
-@export var hoof_at: Vector2 = Vector2(58, 2)  ## 발 자리에서 앞발(+)·뒷발(-)까지
 @export var seed_value: int = 395
 @export var after: float = 0.8
 

@@ -23,7 +23,7 @@ func test_data_is_consistent() -> void:
 	assert_int(EVENT.sweep.strokes.size()).is_equal(1)
 	assert_float(EVENT.commander_scale).is_equal(0.5)  # 우두머리 0, 적장 절반은 그대로
 	assert_array(d.warm_textures()).is_not_empty()
-	for k: String in ["dust_per_horse", "dust_life", "dust_size", "dust_tint", "trail_puffs", "trail_life", "trail_size", "hoof_color", "hoof_size", "hoof_at", "trail_tint", "lance_len", "lance_color", "shake", "hop", "horse_rows"]:
+	for k: String in ["dust_per_horse", "dust_life", "dust_size", "dust_tint", "trail_puffs", "trail_life", "trail_size", "hoof_color", "hoof_size", "trail_tint", "lance_len", "lance_color", "shake", "hop", "horse_rows"]:
 		assert_bool(k in d).override_failure_message("그림이 쓰는 항목 없음: " + k).is_true()  # (그림 코드가 읽는 이름이 자료에 있어야: 없으면 장면이 열릴 때 오류)
 	assert_float(d.dust_life).is_between(0.2, 0.8)
 	assert_float(d.trail_life).is_less_equal(0.6)

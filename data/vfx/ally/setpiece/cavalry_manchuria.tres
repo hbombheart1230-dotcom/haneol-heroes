@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/ink_wash.png" id="4_sh"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/element/earth_dust.png" id="5_dust"]
 [ext_resource type="Texture2D" path="res://assets/vfx/brush_line.png" id="8_lance"]
+[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/gait_goguryeo_cav.tres" id="9_gait"]
 
 [sub_resource type="Resource" id="Crowd"]
 script = ExtResource("2_cd")
@@ -16,6 +17,7 @@ cells = Vector2i(12, 3)
 first_cell = 0
 frames = 12
 fps = 20.6
+gait = ExtResource("9_gait")
 count = 13
 size = Vector2(383, 383)
 foot = Vector2(0.5, 0.78)

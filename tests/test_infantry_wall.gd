@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 신라 고구려 보병 벽 (33): 자료가 앞뒤 맞음(군사 수·시트 줄·판정 획·북 때), 군사마다 다른 걸음·크기, 걸음 곡선이 앞으로만 가고 북에서 멎음.
+## 신라 고구려 보병 벽 (33): 자료가 앞뒤 맞음(군사 수·시트 줄·판정 획·북 때), 군사마다 다른 걸음·크기, 앞으로만 감.
 
 const EVENT := preload("res://data/stages/setpieces/silla_relief_host.tres")
 
@@ -41,24 +41,7 @@ func test_each_soldier_walks_his_own_way() -> void:
 	assert_int(scales.size()).is_greater_equal(12)
 
 
-func test_steps_only_go_forward_and_stand_at_the_drums() -> void:
-	var d := _scene()
-	var last := -1.0
-	for i in 301:
-		var v := InfantryWallPlan.stepped(d, i / 300.0)
-		assert_float(v).override_failure_message("뒤로 가면 안 됨").is_greater_equal(last)
-		last = v
-	assert_float(InfantryWallPlan.stepped(d, 0.0)).is_equal_approx(0.0, 0.0001)
-	assert_float(InfantryWallPlan.stepped(d, 1.0)).is_equal_approx(1.0, 0.0001)
-	for k in range(1, d.steps + 1):  # 북(도착)에 진행 = k/steps, 그 뒤 wait_share 몫은 선 채
-		assert_float(InfantryWallPlan.stepped(d, float(k) / d.steps)).is_equal_approx(float(k) / d.steps, 0.0001)
-		if k < d.steps:
-			var after := (k + d.wait_share * 0.9) / d.steps
-			assert_float(InfantryWallPlan.stepped(d, after)).override_failure_message("북 뒤 딱 섬").is_equal_approx(float(k) / d.steps, 0.0001)
-	assert_float(d.wait_share).is_between(0.2, 0.4)
-
-
-## 군사마다 발을 떼는 때가 다르고, 늦게 떼도 앞으로만 가며 판정보다 앞서지 않는다.
+## 군사마다 발을 떼는 때가 다르고, 쉬지 않고 앞으로만 가며 판정보다 앞서지 않는다.
 func test_soldiers_leave_at_their_own_time_but_never_before_the_blow() -> void:
 	var d := _scene()
 	var lates := {}
@@ -68,9 +51,9 @@ func test_soldiers_leave_at_their_own_time_but_never_before_the_blow() -> void:
 		lates[snappedf(late, 0.001)] = true
 		var last := -1.0
 		for k in 121:
-			var v := InfantryWallPlan.stepped(d, k / 100.0, late)
+			var v := InfantryWallPlan.gone(d, k / 100.0, late)
 			assert_float(v).is_greater_equal(last)
-			assert_float(v).is_less_equal(InfantryWallPlan.stepped(d, k / 100.0) + (0.0 if k <= 100 else 1.0) + 0.0001)
+			assert_float(v).is_less_equal(k / 100.0 + 0.0001)
 			last = v
 	assert_int(lates.size()).is_greater_equal(12)
 	assert_float(InfantryWallPlan.late(d, 0)).is_equal(0.0)

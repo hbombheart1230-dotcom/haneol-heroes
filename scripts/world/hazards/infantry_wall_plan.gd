@@ -1,18 +1,11 @@
 class_name InfantryWallPlan
 extends RefCounted
-## 신라 보병 벽의 걸음 곡선·자리·물 (33·35, 순수 계산 — 시험이 직접 읽는다).
+## 신라 보병 벽의 나아감·자리·물 (33·35, 순수 계산 — 시험이 직접 읽는다).
 
 
-## 머리 진행 0~1: 한 걸음마다 wait_share 몫은 선 채 기다리고 나머지는 가속(ease_pow)해 확 나아간다. 북(도착)은 p = k/steps에서 진행과 같다.
-## late = 이 군사가 발을 늦게 떼는 몫 (한 걸음 대비): 앞사람이 닿은 뒤 그만큼 늦게 닿는다.
-static func stepped(d: InfantryWallSceneData, p: float, late: float = 0.0) -> float:
-	var s := maxf(p * d.steps - late, 0.0)
-	if late <= 0.0:
-		s = minf(s, d.steps)
-	var k := floorf(s) if s < d.steps else maxf(d.steps - 1.0, 0.0)
-	var f := minf(s - k, 1.0)
-	var e := 0.0 if f < d.wait_share else pow((f - d.wait_share) / (1.0 - d.wait_share), d.ease_pow)
-	return (k + e) / d.steps
+## 이 군사가 간 몫: 판정 획과 같은 빠르기로 쉬지 않고 달린다 (35: 섰다 튀어 나가면 발이 미끄러진다). late = 늦게 떼는 몫 (한 걸음 대비), 끝점을 지나서도 그대로 나간다.
+static func gone(d: InfantryWallSceneData, p: float, late: float = 0.0) -> float:
+	return maxf(p - late / d.steps, 0.0)
 
 
 ## 군사마다 줄 안 자리 (x = 화면 폭 몫, y = 앞줄 뒤 화면 높이 몫). 줄마다 수가 달라 칸이 엇갈린다.

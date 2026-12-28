@@ -1,7 +1,7 @@
 class_name InfantryWallSceneData
 extends SetPieceSceneData
-## 신라 400 고구려 보병 벽 (33 → 35 "통째 한 판이 미끄러진다"): 화면 폭에 들쭉날쭉 늘어선 보병이 아래 → 위로 북 세 번에 세 걸음씩 밀고 올라간다.
-## 자세 셋(방패·찌르는 창·깃발 든 이, 창과 깃대는 그림 안에서 손에 쥐고 있다)을 섞고, 군사마다 발 떼는 때·걸음 칸·키·기울기가 다르다.
+## 신라 400 고구려 보병 벽 (33 → 35 "통째 한 판이 미끄러진다"): 화면 폭에 들쭉날쭉 늘어선 보병이 아래 → 위로 북 세 번 사이 쉬지 않고 달려 올라간다.
+## 자세 셋(방패·찌르는 창·깃발 든 이, 창과 깃대는 그림 안에서 손에 쥐고 있다)을 섞고, 군사마다 발 떼는 때·걸음 칸·키가 다르다.
 ## 판정은 판정 획 하나(strokes[0]) 그대로: 수를 줄여도 쓸리는 자리·때·피해는 같다. 먼지·물보라는 있던 붓 그림.
 
 @export var crowd: SetPieceCrowdData  ## 시트: 세로 줄 = 자세, 가로 = 걸음 칸
@@ -10,19 +10,13 @@ extends SetPieceSceneData
 @export var row_gap: float = 0.105  ## 줄 간격 (화면 높이 몫, 뒤쪽 = 아래)
 @export var stagger: float = 0.5  ## 홀수 줄이 비켜 선 몫 (칸 폭 대비)
 @export var margin: float = 0.02  ## 화면 양옆 밖으로 넘치는 폭 (화면 폭 몫)
-@export var hop: float = 11.0  ## 걸을 때 위아래로 뜨는 px
-@export var steps: int = 3  ## 북 박자(걸음) 수
-@export_range(0.0, 0.9) var wait_share: float = 0.3  ## 걸음마다 선 채 기다리는 몫 (한 걸음 시간 대비), 나머지는 확 나아감 (가속)
-@export var ease_pow: float = 1.6  ## 나아갈 때 가속 (1 = 고름)
+@export var hop: float = 9.0  ## 두 발이 다 뜬 칸에서 몸이 뜨는 px
+@export var steps: int = 3  ## 북 박자 수 (북마다 흔들림)
 @export_range(0.0, 0.3) var lag: float = 0.2  ## 군사마다 발을 늦게 떼는 몫 (한 걸음 시간 대비, 0~이만큼). 앞줄 첫 군사는 판정과 같은 때
-@export var cycles: float = 6.0  ## 머리가 끝까지 가는 동안 걷는 걸음 바퀴 수 (걸음은 간 거리를 따라 → 북에서 서면 발도 멎음)
-@export var rock_deg: float = 4.0  ## 걸음마다 몸이 좌우로 기우는 각
 @export var shade: float = 0.16  ## 군사마다 밝기가 어두워지는 폭 (0~이만큼)
-@export var lunge: float = 34.0  ## 북마다 앞줄이 앞으로 내지르는 px
-@export var lunge_time: float = 0.2
 @export var shadow: Texture2D
 @export var shadow_color: Color = Color(0.06, 0.05, 0.04, 0.5)
-@export var shadow_size: Vector2 = Vector2(104, 34)
+@export var shadow_size: Vector2 = Vector2(96, 30)  ## 디딘 발 바로 밑 (뜨면 작고 옅게)
 @export var seed_value: int = 400
 @export var after: float = 0.8
 @export var shake: float = 0.25  ## 북마다 한 번

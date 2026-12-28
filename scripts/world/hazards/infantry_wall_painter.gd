@@ -1,20 +1,21 @@
 extends SetPiecePainter
-## 신라 고구려 보병 벽 (33 → 35, InfantryWallSceneData): 들쭉날쭉한 세 줄 보병이 판정 획(strokes[0])의 머리를 따라 아래 → 위로 북 세 번에 세 걸음씩 오른다.
-## 군사 한 명씩: 자세(방패·창·깃발)·발 떼는 때·걸음 칸·키·기울기가 다르다. 북(도착)에 앞줄이 몸째 내지른다. 영웅 둘레는 비우고 지나간다.
+## 신라 고구려 보병 벽 (33 → 35, InfantryWallSceneData): 들쭉날쭉한 세 줄 보병이 판정 획(strokes[0])의 머리를 따라 아래 → 위로 쉬지 않고 달려 오른다.
+## 걸음은 나간 거리를 따르고 디딘 발은 땅 한 자리에 박혀 있다 (SetPieceGait): 그림자도 그 발 밑에, 뜬 칸에서만 작고 옅게.
+## 군사 한 명씩: 자세(방패·창·깃발)·발 떼는 때·걸음 칸·키가 다르다. 영웅 둘레는 비우고 지나간다.
 ## 발이 닿을 때마다 땅이면 마른 붓 먼지, 물이면 물보라가 그 자리에 남는다 (월드에 서 있어 군사가 지나가면 뒤에 남음).
 
-const WALK := 2  ## 걸음 한 바퀴에 발이 닿는 수
+const AHEAD := Vector2.UP  ## 달리는 쪽
 
 var d: InfantryWallSceneData
 var _crowd: SetPieceCrowd
+var _gait: SetPieceGait
 var _slots := PackedVector2Array()
-var _front := 0  ## 앞줄 군사 수
 var _order: Array[int] = []  ## 위쪽 군사부터 (아래가 앞에 겹침)
 var _shadows := SetPieceBatch.new()
 var _dust := SetPieceBatch.new()
 var _splash := SetPieceBatch.new()
 var _beat := 0
-var _falls: Dictionary = {}  ## 군사 번호 → 마지막에 센 발 디딤 번호
+var _falls: Dictionary = {}  ## 군사 번호 → 마지막에 센 디딤 번호 (SetPieceGait.steps)
 var _marks: Array[Vector4] = []  ## 발 디딘 자리 (x, y, 닿은 때, 젖음 0·1)
 
 
@@ -23,7 +24,7 @@ func _init(owner_show: Node2D) -> void:
 	d = owner_show.data.scene as InfantryWallSceneData
 	_crowd = SetPieceCrowd.new(d.crowd, d.seed_value)
 	_slots = InfantryWallPlan.slots(d)
-	_front = d.line_counts[0]
+	_gait = SetPieceGait.new(d.crowd.gait, d.crowd.size, d.crowd.foot)
 	for i in mini(_slots.size(), d.crowd.count):
 		_order.append(i)
 	_order.sort_custom(func(a: int, b: int) -> bool: return _slots[a].y * 1200.0 + _crowd.shift[a].y < _slots[b].y * 1200.0 + _crowd.shift[b].y)
@@ -36,16 +37,16 @@ func begin() -> void:
 	_marks.clear()
 
 
-## 북이 치는 때 u (k = 1..steps): 머리가 k/steps 만큼 간 때 = 그 걸음이 막 닿은 때.
+## 북이 치는 때 u (k = 1..steps): 머리가 k/steps 만큼 간 때 .
 func beat_u(k: int) -> float:
 	var s := sweep().strokes[0]
 	return lerpf(s.from_u, s.to_u, float(k) / d.steps)
 
 
-## 이 군사가 u 때까지 간 몫 (제 늦음을 넣은 걸음 곡선).
+## 이 군사가 u 때까지 간 몫 (제 늦음만큼 뒤에서).
 func _gone(i: int, u: float) -> float:
 	var s := sweep().strokes[0]
-	return InfantryWallPlan.stepped(d, (u - s.from_u) / maxf(s.to_u - s.from_u, 0.001), InfantryWallPlan.late(d, i))
+	return InfantryWallPlan.gone(d, (u - s.from_u) / maxf(s.to_u - s.from_u, 0.001), InfantryWallPlan.late(d, i))
 
 
 func foot(i: int, u: float, v: Rect2) -> Vector2:
@@ -94,15 +95,13 @@ func paint(_part: int) -> void:
 		if at.y < v.position.y - 300.0 or at.y > v.end.y + 380.0:
 			continue
 		var sc: float = _crowd.scale[i]
-		var walk := _walk(i, u)
 		var wet := InfantryWallPlan.wet(d, ground, at)
-		_step(i, walk, at, u, wet)
-		var up := absf(sin(walk * PI))  # 디딜 때 0, 무릎이 지날 때 1
-		at.y += -d.hop * up * sc + (d.wade if wet else 0.0)
-		if i < _front:
-			at.y -= _lunge(i, u) * d.lunge
+		_gait.at(_cycle(i, u, v.size), d.poses[i % d.poses.size()], AHEAD)
+		var under := _gait.under * sc
+		_step(i, at + under, u, wet)
 		if not wet:
-			_shadows.quad(at + Vector2(0.0, d.hop * up * sc), d.shadow_size * sc * (1.0 - 0.15 * up), 0.0, d.shadow_color)
+			var near := 1.0 - 0.45 * _gait.lift  # 뜨면 작고 옅게
+			_shadows.quad(at + under, d.shadow_size * sc * near, 0.0, Color(d.shadow_color, d.shadow_color.a * near))
 		var cs: Vector2 = d.crowd.size * sc
 		var box := Rect2(-d.crowd.foot * cs, cs)
 		var part := Rect2(0, 0, 1, 1)
@@ -110,38 +109,28 @@ func paint(_part: int) -> void:
 			part.size.y = d.crowd.foot.y - d.wade / cs.y
 			box.size.y *= part.size.y
 		var dim := 1.0 - d.shade * fposmod(i * 0.755, 1.0)
-		_crowd.quad(_cell(i, walk), Transform2D(deg_to_rad(d.rock_deg) * sin(walk * PI + i), at), box, Color(dim, dim, dim), part)
+		var body := at + Vector2(0.0, (d.wade if wet else 0.0) - d.hop * _gait.lift * sc)
+		_crowd.quad(d.poses[i % d.poses.size()] * d.crowd.cells.x + _gait.cell, Transform2D(0.0, body), box, Color(dim, dim, dim), part, _gait.slip * sc)
 	_shadows.flush(show._cv, d.shadow)
 	_paint_marks(u, false)
 	_crowd.flush(show._cv)
 	_paint_marks(u, true)
 
 
-## 걸어온 발 디딤 수 (정수 = 발이 막 닿음). 간 거리를 따르므로 북에서 서면 발도 선다.
-func _walk(i: int, u: float) -> float:
-	return _gone(i, u) * d.cycles * WALK * _crowd.pace[i] + _crowd.phase[i] / d.crowd.frames * WALK
+## 걸은 바퀴 수 (제 키만큼 큰 걸음 + 제 어긋남): 나간 거리를 따르므로 서면 발도 선다.
+func _cycle(i: int, u: float, size: Vector2) -> float:
+	var s := sweep().strokes[0]
+	var way := (s.at(1.0, size) - s.at(0.0, size)).length()
+	return _gone(i, u) * way / (d.crowd.gait.stride * _crowd.scale[i]) + _crowd.phase[i] / d.crowd.frames
 
 
-func _cell(i: int, walk: float) -> int:
-	var n := posmod(roundi(walk * d.crowd.frames / WALK), d.crowd.frames)
-	return d.poses[i % d.poses.size()] * d.crowd.cells.x + n
-
-
-## 북 뒤 lunge_time 동안 앞줄 몸이 내질러지는 정도 (0~1~0), 군사마다 제 늦음만큼 뒤에.
-func _lunge(i: int, u: float) -> float:
-	var one := (beat_u(2) - beat_u(1)) * InfantryWallPlan.late(d, i)
-	for k in range(1, d.steps + 1):
-		var since := u - beat_u(k) - one
-		if since >= 0.0 and since < d.lunge_time:
-			return sin(since / d.lunge_time * PI)
-	return 0.0
-
-
-## 발이 새로 닿았으면 그 자리를 적어 둔다.
-func _step(i: int, walk: float, at: Vector2, u: float, wet: bool) -> void:
-	var n := floori(walk)
-	if _falls.get(i, n) != n and (wet or n % 2 == 0):
-		_marks.append(Vector4(at.x + (13.0 if (n / 2 if not wet else n) % 2 else -13.0), at.y, u, 1.0 if wet else 0.0))
+## 발이 새로 닿았으면 그 자리를 적어 둔다 (땅의 먼지는 두 디딤에 한 번).
+func _step(i: int, at: Vector2, u: float, wet: bool) -> void:
+	if not _gait.grounded:
+		return
+	var n := _gait.steps
+	if _falls.get(i, n) != n and (wet or _gait.cell < d.crowd.cells.x / 2):
+		_marks.append(Vector4(at.x, at.y, u, 1.0 if wet else 0.0))
 	_falls[i] = n
 
 
