@@ -32,7 +32,9 @@ func test_report_which_draw_skills_the_bot_sees() -> void:
 				e.attack.begin_windup(e.global_position, p)
 				var marks := BossMark.spawn(e)
 				var d := e.attack.data
-				var sees := SimDodge.sees(e.attack, p.global_position)  # 봇과 같은 판단
+				# 봇과 같은 판단: 주 공격이나 함께 깔린 표시 (SimDodge). 반지름 0에 표시도 없으면(부르기) 피할 것이 없다 (37)
+				var idle := d.kind == EnemyAttackData.Kind.SLAM and d.radius <= 0.0 and marks.is_empty()
+				var sees := idle or SimDodge.sees(e.attack, p.global_position) or marks.any(func(m: BossMark) -> bool: return m.contains(p.global_position))
 				seen.append("%d:%s" % [gap, "yes" if sees else "NO"])
 				print("[bot-sees] %s %s gap %d: kind %d, sees %s, marks %d, root %.1f, pull %.0f, push %.0f, spawn %s, patch %s" % [
 					stage, skill, gap, d.kind, sees, marks.size(), d.root_time, d.pull_distance, d.push_distance,
