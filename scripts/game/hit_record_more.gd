@@ -4,13 +4,15 @@ extends RefCounted
 ## 읽기만 한다 (게임 동작 같음). 화면 있는 시험판에서만 (출시판·시뮬에서는 노드도 신호도 없음). 개인정보 없음.
 ## wave 칸은 셋 다 비우고 물결은 tag에 적는다: 읽는 도구가 wave 칸의 첫 줄~끝 줄로 물결 길이를 재기 때문.
 ##  - row=vital: VITAL_S초마다. note = hp=지금/최대|foes=산 적 수|boss=이름:남은 비율+… (대장·중장이 없으면 boss 없음).
-##  - row=dealt: 물결이 끝날 때 등급마다 한 줄. rank = grunt 떼·elite 정예와 중장·boss 대장, dmg = 실제로 깎은 합, wind = 그 물결 초,
-##    kind = done 끝남 / part 도중에 저장함, note = 기술:피해|… 많은 것부터 (basic 기본 공격·dash 내닫기 타·card 패의 덤 타·ally 부른 동료·other 불과 장치 등).
+##  - row=dealt: 물결이 끝날 때 등급마다 한 줄. rank = grunt 떼·elite 정예와 중장·boss 대장·prop 필살 답 물체 (체력을 되채우며 타 수로 세는 것도 있어
+##    떼와 따로), dmg = 깎은 합 (대장이 광폭 문턱에 닿는 한 방은 넘친 몫까지), wind = 그 물결 초,
+##    kind = done 끝남 / part 도중에 저장함, note = 기술:피해|… 많은 것부터 (basic 기본 공격·dash 내닫기 타·card 패의 덤 타·
+##    fling 날아간 몸·ally 부른 동료·other 불과 장치 등).
 ##  - row=end: 파일마다 맨 끝 한 줄. kind = win 이김 / lose 쓰러짐 / quit 그만둠 / open 아직 하는 중에 저장 (앱을 밀어 끄면 이것으로 남는다).
 ##    dmg·cause·enemy·rank = 마지막에 맞은 것, note = 그때의 초(last_t)·끝난 물결·hp·처치 수.
 
 const VITAL_S := 5.0
-const RANKS := ["grunt", "elite", "boss"]
+const RANKS := ["grunt", "elite", "boss", "prop"]
 
 ## 시험용: 화면이 없어도 켠다 (HitRecordLog.force와 따로 — 그것은 시뮬도 켠다).
 static var force := false
@@ -70,8 +72,9 @@ static func segment(w: WaveRunner) -> String:
 
 
 func _on_dealt(_en: Node, _t: int, _amount: int, _inc: int, _mult: float, applied: int, e: Enemy) -> void:
-	if applied > 0:
-		add(HitRecordDash.rank_of(e), DealtBy.who(), applied)
+	if applied <= 0 or not is_instance_valid(e) or e.has_meta(BossFlag.NO_CREDIT):  # 처치 연출의 정리·적 화살은 준 피해가 아니다
+		return
+	add("prop" if e.is_in_group(BossPilsalAnswer.GROUP) else HitRecordDash.rank_of(e), DealtBy.who(), applied)
 
 
 func add(rank: String, who: String, n: int) -> void:

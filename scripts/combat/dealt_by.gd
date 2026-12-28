@@ -6,6 +6,9 @@ extends RefCounted
 const BASIC := &"basic"
 const DASH := &"dash"
 const ALLY := &"ally"
+const CARD := &"card"
+## 날아간 몸(적·영웅)이 길에서 친 것.
+const FLING := &"fling"
 ## 기술 탄에 붙이는 기술 이름 (SkillContext.spawn_projectile_configured).
 const SHOT := &"dealt_by"
 
@@ -29,4 +32,4 @@ static func leave(was: StringName) -> void:
 static func who() -> String:
 	if tag != &"":
 		return String(tag)
-	return "card" if HeroRally.from != null else "other"
+	return String(CARD) if HeroRally.from != null else "other"

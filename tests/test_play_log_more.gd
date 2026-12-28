@@ -133,6 +133,23 @@ func test_real_run() -> void:
 	ctx.hit(elite, 70, false)
 	assert_str(String(DealtBy.tag)).is_equal("")  # 되돌림
 	elite.health.damage(5)  # 표시 없음 = 불·장치
+	# 준 피해가 아닌 것: 처치 연출의 정리. 필살 답 물체는 떼와 따로
+	var swept: Enemy = sp.spawn_at(load("res://data/enemies/archer.tres"), p.global_position + Vector2(-300, 0))
+	var prop: Enemy = sp.spawn_at(load("res://data/enemies/archer.tres"), p.global_position + Vector2(0, -300))
+	await get_tree().process_frame
+	await get_tree().process_frame
+	swept.set_meta(BossFlag.NO_CREDIT, true)
+	swept.health.kill()
+	prop.add_to_group(BossPilsalAnswer.GROUP)
+	prop.health.damage(1)
+	assert_int(int(log.more._sum["prop"]["other"])).is_equal(1)
+	assert_int(log.more._sum["grunt"].size()).is_equal(1)
+	log.more._sum.erase("prop")
+	prop.free()
+	# 기술 탄에는 그 기술 이름이 붙는다
+	var shot := ctx.spawn_projectile_configured(func(_s: Projectile) -> void: pass)
+	assert_str(String(shot.get_meta(DealtBy.SHOT, &""))).is_equal("test_skill")
+	shot.free()
 	var done_grunt := 1000 - grunt.health.current
 	var done_elite := 1000 - elite.health.current
 	# 체력 줄
