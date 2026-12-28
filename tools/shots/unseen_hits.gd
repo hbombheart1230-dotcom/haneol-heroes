@@ -126,7 +126,7 @@ func _view() -> Rect2:
 
 ## 세계 → 그림 점. 캔버스 좌표(720 폭)와 그림(540 폭)이 달라 그 비율까지 넣는다 (첫 확인 그림에서 영웅이 구석에 있었다).
 func _to_img() -> Transform2D:
-	return Transform2D.IDENTITY.scaled(Vector2(root.get_texture().get_size()) / root.get_visible_rect().size) * root.get_canvas_transform()
+	return Transform2D.IDENTITY.scaled(Vector2(root.size) / root.get_visible_rect().size) * root.get_canvas_transform()
 
 
 func _px(w: Vector2) -> Vector2:
@@ -226,7 +226,7 @@ func _keep(a: Image, b: Image, p: Player, name: String) -> void:
 	out.blit_rect(b, Rect2i(c, Vector2i(300, 300)), Vector2i(300, 0))
 	if _pics <= 2:
 		a.save_jpg("%s/full_%s_%d.jpg" % [_out, _stage, _pics], 0.85)
-		print("[uh] img %s view %s canvas %s size %s" % [a.get_size(), root.get_visible_rect(), root.get_canvas_transform(), root.size])
+		print("[uh] img %s hero %s tex %s" % [a.get_size(), _px(p.global_position), root.get_texture().get_size()])
 	out.save_jpg("%s/pic_%s_%02d_%s.jpg" % [_out, _stage, _pics, name], 0.9)
 
 
