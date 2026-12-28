@@ -11,19 +11,21 @@ static var strike_count := 0
 
 
 ## 공격이 나가는 순간. 꺼졌거나 시뮬·대장·궁수면 아무것도 안 한다.
-static func strike(e: Enemy) -> void:
+## a = 그릴 공격 (비면 지금 공격): 달리는 돌진은 설 때 이미 다음 공격으로 바뀌어 있을 수 있다 (ChargeFx).
+## landed = 맞았나 (1·0, -1 = last_hit): 돌진은 맺은 것을 직접 넘긴다 — last_hit이 앞이나 다음 공격의 값이어도 안 섞이게.
+static func strike(e: Enemy, a: EnemyAttackData = null, landed: int = -1) -> void:
 	strike_count += 1
-	if not TroopHitData.enabled() or GameTime.clock.is_valid() or not eligible(e):
+	if not TroopHitData.enabled() or GameTime.clock.is_valid() or not eligible(e, a):
 		return
 	var l := PaintFlashLayer.shared()
 	if l:
-		play(l, e, e.attack.last_hit)
+		play(l, e, e.attack.last_hit if landed < 0 else landed > 0, a)
 
 
-static func eligible(e: Enemy) -> bool:
+static func eligible(e: Enemy, a: EnemyAttackData = null) -> bool:
 	if e == null or e.data == null or e.data.is_boss or e.attack == null or e.attack.data == null:
 		return false
-	return not is_archer(e.attack.data)
+	return not is_archer(a if a else e.attack.data)
 
 
 static func is_archer(d: EnemyAttackData) -> bool:
@@ -55,9 +57,9 @@ static func arc_way(d: TroopHitData, r: float) -> Vector2:
 	return Vector2(start, (stop - start) / maxf(d.arc_time, 0.01))
 
 
-## 이 적이 지금 입은 원소: 제 벌의 것 (기술만 다른 원소면 그것), 벌이 없으면 이 판의 것.
-static func tone_set(e: Enemy) -> BossElementSet:
-	var fx := EliteBrush.dressed(e.data.attack_fx, e.attack.data)
+## 이 적이 지금 입은 원소: 제 벌의 것 (기술만 다른 원소면 그것, atk = 그릴 공격), 벌이 없으면 이 판의 것.
+static func tone_set(e: Enemy, atk: EnemyAttackData = null) -> BossElementSet:
+	var fx := EliteBrush.dressed(e.data.attack_fx, atk if atk else e.attack.data)
 	if fx and fx.element_set():
 		return fx.element_set()
 	return GroundHitFx.stage.element if GroundHitFx.stage else null
@@ -70,9 +72,9 @@ static func arc_tone(d: TroopHitData, el: BossElementSet) -> Color:
 
 ## landed = 영웅이 정말 맞았다 (EnemyAttack.last_hit). 빗나갔거나 피했거나 막았으면 '맞았다' 그림(번쩍·먹 심·불똥·맞은 자국·
 ## 붓 호)은 없다. 남는 것: 총구, 졸병이 바닥을 때린 조각, 말발굽 먼지. 피해 0인 기술(부르기·자세·장막)은 아무것도 없다 (36).
-static func play(l: PaintFlashLayer, e: Enemy, landed: bool = true) -> void:
+static func play(l: PaintFlashLayer, e: Enemy, landed: bool = true, atk: EnemyAttackData = null) -> void:
 	var d := TroopHitData.get_default()
-	var a := e.attack.data
+	var a := atk if atk else e.attack.data
 	if a.damage <= 0:
 		return
 	var aim := e.attack.aim_dir if e.attack.aim_dir.length_squared() > 0.0001 else Vector2.DOWN
@@ -100,7 +102,7 @@ static func play(l: PaintFlashLayer, e: Enemy, landed: bool = true) -> void:
 	elif a.kind != EnemyAttackData.Kind.SHOOT and landed:
 		var way := arc_way(d, r) if big else Vector2(r * 0.4, 0.0)
 		l.put(L.TOP, d.arc_art, at + aim * way.x, aim * way.y, Vector2(1.0, 0.53) * r * d.arc_k, aim.angle(), ARC_GROW,
-			d.arc_time, arc_tone(d, tone_set(e)) if big else d.arc_color)
+			d.arc_time, arc_tone(d, tone_set(e, a)) if big else d.arc_color)
 	if e.data.super_armor and landed:  # 중갑·방패: 부딪힘 불똥
 		for i in d.sparks:
 			var turn := aim.angle() + VfxRng.range_f(-0.7, 0.7)

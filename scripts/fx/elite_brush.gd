@@ -180,7 +180,8 @@ static func _charge(e: Enemy, d: EnemyAttackData, b: EliteBrushData, from: Vecto
 	var way := stop - from
 	if way.length() <= 1.0:
 		return true
-	_answer(e, d, b.charge_hit, stop, d.width * b.charge_hit_k, d.charge_time)
+	if not ChargeFx.road_only:  # 달리는 돌진은 몸이 닿거나 설 때 (ChargeFx)
+		_answer(e, d, b.charge_hit, stop, d.width * b.charge_hit_k, d.charge_time)
 	return ElementStrokeFx.band(Feedback.instance.fx, b.charge, from, way, way.length(), d.width * b.charge_wide,
 		FxWeightData.tier_of(e, d), false) != null
 

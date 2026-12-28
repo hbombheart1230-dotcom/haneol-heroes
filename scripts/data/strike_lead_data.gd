@@ -1,0 +1,33 @@
+class_name StrikeLeadData
+extends Resource
+## 맞기 전부터 긋는 공통 박자(StrikeLead·SlamBeat, 35)를 쓰는 기술 (메인 12-28): 맞는 틀부터 12틀까지 획이 덮는 넓이 × 진하기를
+## 전/후로 재서 예전의 95% 이상인 것만 적는다. 약해지는 것·못 잰 것·적지 않은 것은 예전 그대로.
+
+const PATH := "res://data/vfx/strike_lead.tres"
+
+static var _made: StrikeLeadData
+
+## 쓰는 기술: "적 이름/기술 이름", 이름 없는 기술은 "적 이름/종류/반지름/길이" (key).
+@export var moves: PackedStringArray = PackedStringArray()
+
+var every := false  ## 시험용: 목록과 상관없이 모두
+var _set: Dictionary = {}
+
+
+static func data() -> StrikeLeadData:
+	if _made == null:
+		_made = load(PATH) as StrikeLeadData
+		for m in _made.moves:
+			_made._set[m] = true
+	return _made
+
+
+## 판에서 난이도에 맞춰 복제한 적은 파일 이름이 없으므로 화면 이름으로 적는다.
+static func key(e: Enemy, d: EnemyAttackData) -> String:
+	var id := BossElementFx.move_id(d)
+	return "%s/%s" % [e.data.display_name, id] if id != "" else "%s/%d/%d/%d" % [e.data.display_name, d.kind, int(d.radius), int(d.length)]
+
+
+## 이 기술은 예전 그대로인가.
+static func skips(e: Enemy, d: EnemyAttackData) -> bool:
+	return e == null or e.data == null or d == null or not (data().every or data()._set.has(key(e, d)))
