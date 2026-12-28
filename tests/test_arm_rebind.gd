@@ -177,3 +177,24 @@ func test_raised_boss_weapons_fit_the_cell() -> void:
 	for pair: Array in [["yodong_murongxi", 1.03], ["silla_relief_chief", 1.34], ["waegun_commander", 1.36], ["myeongnyang_kurushima", 1.27], ["mukpodo_squirrel", 1.29], ["boss_general", 1.36], ["gu_khitan_chief", 1.36], ["jurchen_chieftain", 1.24], ["chochungdo2_mantis", 1.03], ["cc_frog", 1.03], ["noryang_shimazu", 1.15]]:
 		var d := load("res://data/live3d/%s.tres" % pair[0]) as Live3DHeroData
 		assert_float(d.room).override_failure_message(pair[0]).is_between(pair[1], minf(float(pair[1]) + 0.06, 1.4))
+
+
+## 칸을 넓혀도 겹침 셈(가려진 영웅·발밑 테두리)의 사각형은 그대로 (독립 검토 12-29: 빈 여백이 겹침으로 세였다).
+func test_wider_cell_does_not_grow_the_overlap_boxes() -> void:
+	var e: Enemy = auto_free(Enemy.new())
+	var s := AnimatedSprite2D.new()
+	s.sprite_frames = SpriteFrames.new()
+	e.sprite = s  # 적은 나무에 넣지 않는다 (그림 사각형만 본다)
+	add_child(auto_free(s))
+	var boxes: Array[Rect2] = []
+	for room: float in [1.0, 1.4]:
+		s.sprite_frames.clear(&"default")
+		s.sprite_frames.add_frame(&"default", ImageTexture.create_from_image(Image.create(roundi(100 * room), roundi(100 * room), false, Image.FORMAT_RGBA8)))
+		s.animation = &"default"
+		s.offset = Vector2(0, -30)
+		e.set_meta(EnemySprite.ROOM, room)
+		boxes.append(HeroOcclusion.foe_rect(e))
+		boxes.append(HeroOverlap.picture_rect(s, room))
+	assert_bool(boxes[0].is_equal_approx(boxes[2])).is_true()
+	assert_bool(boxes[1].is_equal_approx(boxes[3])).is_true()
+	assert_float(boxes[2].size.x).is_equal_approx(100.0, 0.5)

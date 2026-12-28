@@ -2,6 +2,7 @@
   "name": "waegun_commander",
   "model": "res://assets/models/meshy/waegun_commander/animated.glb",
   "ortho_size": 2.6,
+  "live3d_room": 1.4,
   "frame": 224,
   "style": "ink",
   "ink": {
