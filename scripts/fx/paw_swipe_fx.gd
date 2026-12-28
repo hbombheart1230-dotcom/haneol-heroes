@@ -5,12 +5,14 @@ extends RefCounted
 ## 둥근 자리를 후려친 길 (EnemyFxSet.hits에 ElementStrokeData, 30 오이당 앞발): 판정 원을 옆으로 가로지르는 나란한 세 줄 — 물갈퀴 손가락 셋이 긁고 갔다.
 ## 손이 온 쪽(track.side_px)에서 반대쪽으로. 자는 원 반지름: 휘두르는 축이 원 가운데에서 몸 쪽으로 물러난 만큼, 바깥 줄의 바깥 끝, 줄마다 몸 쪽으로 물러남.
 ## 세 줄이 원을 바깥 끝부터 몸 쪽까지 고르게 덮는다 — 예고가 거의 없는 지옥에서도 그림이 맞는 넓이를 말하게 (처음엔 바깥 절반이 비었다).
-const BACK := 0.4
-const OUT := 1.32
-const GAP := 0.5
+const BACK := 0.57
+const OUT := 1.5
+const GAP := 0.54
+## 획 그림에서 먹이 찬 몫 (폭의 절반쯤): 보이는 줄은 폭보다 가늘다 — 덮는 넓이는 이것으로 센다 (37).
+const FILL := 0.55
 ## 줄마다 벌어진 각 (안쪽 줄은 원 안에 들게 짧다), 굵기 배, 늦음 (초).
-const DEGS: Array[float] = [80.0, 100.0, 86.0]
-const W: Array[float] = [1.0, 1.0, 0.9]
+const DEGS: Array[float] = [82.0, 90.0, 74.0]
+const W: Array[float] = [1.0, 1.0, 1.0]
 const LATE: Array[float] = [0.01, 0.0, 0.02]
 const SPLASH_AT := 0.03  ## 진흙이 튀는 때 (초): 줄이 맞는 틀에 다 그어져 있어 (37) 손 앞머리도 그때 멈춘다
 

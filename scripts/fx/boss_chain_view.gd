@@ -63,6 +63,9 @@ func miss(at: Vector2) -> void:
 	if phase == Phase.SPIN:
 		hero = null
 		_throw(at)
+		var e := boss.get_ref() as Enemy if boss else null
+		if e and e.attack and e.attack.data and e.attack.data.width > 0.0:
+			_links.keep_in(e.attack.aim_origin, e.attack.aim_dir, e.attack.data.width * 0.5)
 
 
 func _throw(at: Vector2) -> void:

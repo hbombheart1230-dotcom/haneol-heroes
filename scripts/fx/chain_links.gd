@@ -26,6 +26,11 @@ var _soft: Array[PackedVector2Array] = []  # 이번 틀의 고른 밧줄 (그림
 var _rope: RopeStrand  # 밧줄로 그릴 때 (ChainLinksData.strand_px)
 var _cast: RopeStrand
 var _ground: Node2D
+var _shade: Node2D  # 고리의 바닥 그림자
+## 빗나간 사슬이 못 나가는 띠 (37): 시작·방향·반폭. 반폭 0 = 안 막음 (늘).
+var band_at := Vector2.ZERO
+var band_dir := Vector2.RIGHT
+var band_half := 0.0
 var _kinds := PackedByteArray()  # 고리마다 아틀라스 칸 번호 (셰이더 INSTANCE_CUSTOM.x와 같음, v6 = 0 납작·1 옆면)
 
 
@@ -55,6 +60,7 @@ static func make(parent: Node2D, data: ChainLinksData, shadow: Color, drop: Vect
 		mi.texture = data.atlas
 		mi.material = mat
 		if i == 0:
+			c._shade = mi
 			mi.position = drop
 			mi.modulate = shadow
 			if ground:
@@ -207,6 +213,8 @@ func tick(delta: float, from: Vector2, tip: Vector2, alpha: float) -> void:
 	a.step(delta, from, tip if mode != Mode.LEFT else _aim)
 	if b:
 		b.step(delta, _aim, _aim)
+	if band_half > 0.0:
+		a.points = kept(a.points, band_at, band_dir, band_half - d.link_px * 0.3)
 	if _rope:
 		_alpha = alpha
 		_soft.clear()
@@ -216,6 +224,28 @@ func tick(delta: float, from: Vector2, tip: Vector2, alpha: float) -> void:
 		_ground.queue_redraw()
 		return
 	_fill(alpha)
+
+
+## 빗나간 사슬은 예고 띠 안에만 (맞지 않은 영웅 위를 지나가 맞은 것처럼 보이던 것, 37). 그림자는 고리 바로 밑으로.
+func keep_in(at: Vector2, dir: Vector2, half: float) -> void:
+	band_at = at
+	band_dir = dir.normalized()
+	band_half = half
+	if _shade:
+		_shade.position = Vector2(0, d.shadow_drop * 0.5)
+
+
+## 줄의 점을 띠 안으로 (순수): 띠 옆으로 벗어난 몫만 줄인다. 손에서 나온 첫 마디들은 손 높이에서 띠로 고르게 내려온다.
+static func kept(pts: PackedVector2Array, at: Vector2, dir: Vector2, half: float) -> PackedVector2Array:
+	var out := pts.duplicate()
+	var side := dir.orthogonal()
+	var room := maxf(half, 0.0)
+	var hand := absf((pts[0] - at).dot(side)) if not pts.is_empty() else 0.0
+	for i in pts.size():
+		var off := (pts[i] - at).dot(side)
+		var lim := maxf(room, hand * (1.0 - float(i) / maxf(pts.size() * 0.25, 1.0)))
+		out[i] += side * (clampf(off, -lim, lim) - off)
+	return out
 
 
 func _shake(i: int, n: int) -> Vector2:
