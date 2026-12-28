@@ -175,7 +175,7 @@ extends Resource
 @export var pocket_hero_r: float = 22.0
 @export var pocket_secs: float = 1.5
 @export var shot_screen_margin: float = 24.0
-## 쏘는 졸병(대형 밖)은 몸 가운데가 화면 가장자리에서 몸 반지름 × 이만큼 안쪽에 든 뒤에만 준비를 시작한다 (PocketGuard.feet_rect, 12-29). 음수 = 끔.
+## 쏘는 졸병은 몸 가운데가 화면 가장자리에서 몸 반지름 × 이만큼 안쪽에 든 뒤에만 준비를 시작한다 (PocketGuard.feet_rect, 12-29). 음수 = 끔.
 @export var shot_body_inset: float = 1.0
 ## 걸어 들어올 때 그 문턱보다 이만큼(px) 더 안쪽까지 (문턱에서 떨지 않게).
 @export var shot_walk_in_extra: float = 12.0

@@ -138,7 +138,7 @@ func test_elite_and_switch_off_keep_old_margin() -> void:
 	assert_bool(ok).is_true()
 
 
-## 대형: 겨누기 바로 앞에 절반이 화면 밖이면 아무도 시작하지 않고 멈춤으로 돌아가 걷는다. 절반 넘게 안이면 함께 시작한다.
+## 대형: 겨누기 바로 앞에 절반이 화면 밖이면 아무도 시작하지 않고 멈춤으로 돌아가 걷는다. 절반 넘게 안이면 화면 안 사람이 함께 시작한다.
 func test_formation_starts_when_most_are_in_view() -> void:
 	var v := _view()
 	var d := FormationData.new()
@@ -161,9 +161,9 @@ func test_formation_starts_when_most_are_in_view() -> void:
 	b.cycle._go(FormationCycle.Phase.AIM, 0.0)
 	FormationAim.all(b, hero)
 	assert_int(b.cycle.phase).is_equal(FormationCycle.Phase.AIM)
-	for e in all:  # 가장자리에 걸친 넷째도 줄과 함께 (예전 여유)
-		assert_int(e.attack.state).is_equal(EnemyAttack.State.WINDUP)
-		e.attack.cancel()
+	for i in 4:  # 화면 밖에 걸친 넷째만 이번 일제에서 빠진다
+		assert_int(all[i].attack.state).is_equal(EnemyAttack.State.WINDUP if i < 3 else EnemyAttack.State.READY)
+		all[i].attack.cancel()
 
 
 ## 영웅 곁(stop_range 안)이라 더 걸어오지 않는 줄: 절반이 화면 밖이면 갇히지 않고, 화면 안에 든 사람만 시작한다.

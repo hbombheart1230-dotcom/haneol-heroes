@@ -169,21 +169,14 @@ static func shot_ok(p: Vector2, e: Enemy) -> bool:
 		return free_offscreen(e) or sp.pockets.on_view(p, Enemy.ai_data().rush_screen_inset if rushes(e) else 0.0)
 	if CritterSwat.is_boss_tier(e):
 		return true
-	return sp.pockets.can_shoot(p) and (e.attack.is_chaining() or not (body_in_view(e) or _line_off(e)) or _in(feet_rect(e), p))
+	return sp.pockets.can_shoot(p) and (e.attack.is_chaining() or not body_in_view(e) or _in(feet_rect(e), p))
 
-## 쏘는 졸병(대형 밖): 발이 화면 안이고 몸 가운데가 가장자리에서 몸 반지름 안쪽에 든 뒤에만 준비를 시작한다 (12-29 "왜 맞는지 모르게 맞는다":
+## 쏘는 졸병: 발이 화면 안이고 몸 가운데가 가장자리에서 몸 반지름 안쪽에 든 뒤에만 준비를 시작한다 (12-29 "왜 맞는지 모르게 맞는다":
 ## 예전엔 가장자리 24px 밖에서도 시작했다). 시작한 뒤 화면 밖이 된 것은 그대로 쏘고, 이어 쏘는 다음 발도 예전 여유대로.
-## 대형은 대형 단위 (FormationWalkIn.wants), 정예·중장·대장과 화면 밖 동작이 의도된 적은 예전 그대로.
+## 대형은 절반 넘게 화면 안이어야 겨누기 시작하고 (FormationWalkIn.wants), 그때도 화면 밖 사람은 그 일제에서 빠진다 (예전 24px 밖과 같이). 정예·중장·대장과 화면 밖 동작이 의도된 적은 예전 그대로.
 static func body_in_view(e: Enemy) -> bool:
-	return e.data != null and e.attack != null and e.formation == null and not e.data.is_boss and not e.data.is_elite and e.data.boss_feel == null \
+	return e.data != null and e.attack != null and not e.data.is_boss and not e.data.is_elite and e.data.boss_feel == null \
 			and not e.data.offscreen_exempt and Enemy.ai_data().shot_body_inset >= 0.0 and e.attack.is_shoot() and e.is_inside_tree()
-
-
-## 이 졸병의 대형이 절반 넘게 화면 안은 아닌가. 더 걸어 들어올 수 없는 줄(영웅 곁 stop_range 안·제자리에 선 줄·막힌 줄)은 갇히지 않고 겨누되
-## 화면 안에 든 사람만 시작한다. 절반 넘게 안이면 가장자리에 걸친 사람도 줄과 함께 (예전 여유).
-static func _line_off(e: Enemy) -> bool:
-	return e.formation != null and not e.data.is_elite and Enemy.ai_data().shot_body_inset >= 0.0 and e.is_inside_tree() \
-			and FormationWalkIn.members_off(e.formation, e.get_viewport(), OffscreenCatchup.get_default().members_off_ratio)
 
 
 ## 이 졸병의 발이 서면 몸이 화면 안인 네모 (CameraView.rect: 세로 폰·폴드 안쪽 모두 지금 보이는 크기). 카메라가 없으면 빈 Rect2.
@@ -209,13 +202,13 @@ static func _in(r: Rect2, p: Vector2) -> bool:
 
 ## 화면 밖이라 걸어 들어와야 하는 쏘는 졸병인가. 솟는 중·숨은 매복·휩쓸기 중 등 제 길이 있는 적은 뺀다.
 static func must_come(e: Enemy) -> bool:
-	return body_in_view(e) and not _in(feet_rect(e), e.global_position) and OffscreenCatchup.eligible(e)
+	return e.formation == null and body_in_view(e) and not _in(feet_rect(e), e.global_position) and OffscreenCatchup.eligible(e)
 
 
 ## 쏘는 졸병이 이번 틱 걸을 방향 (EnemySteer.chase): 밖이면 서지 않고 가장 가까운 화면 안 자리로 (걸을 수 없는 자리면 영웅 쪽으로).
 ## extra만큼 더 안쪽까지 들어오면 dir 그대로, 다만 물러나는 걸음이 화면 밖으로 이어지면 선다 (들어왔다 나갔다 떨지 않게).
 static func way_in(e: Enemy, dir: Vector2) -> Vector2:
-	if not body_in_view(e) or not OffscreenCatchup.eligible(e):
+	if e.formation != null or not body_in_view(e) or not OffscreenCatchup.eligible(e):
 		return dir
 	var r := feet_rect(e)
 	if not r.has_area():
