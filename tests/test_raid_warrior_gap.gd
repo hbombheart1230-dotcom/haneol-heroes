@@ -62,7 +62,8 @@ func _fight(d: EnemyData) -> Dictionary:
 		var a := e.attack
 		var was := a.state
 		if was == EnemyAttack.State.WINDUP and a.windup_left() < 0.1:
-			player.global_position = e.global_position + Vector2(-320, 0)  # 비켜난다
+			var out_way := e.global_position.direction_to(a.target_point).orthogonal()
+			player.global_position = a.target_point + (out_way if out_way != Vector2.ZERO else Vector2.LEFT) * 320.0  # 칠 자리와 몸에서 모두 비켜난다
 		elif was != EnemyAttack.State.WINDUP and e.global_position.distance_to(player.global_position) > 130.0:
 			player.global_position = player.global_position.move_toward(e.global_position, 390.0 * DT)  # 다가간다
 		e._physics_process(DT)
