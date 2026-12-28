@@ -285,7 +285,7 @@ static func row(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, center
 	var rc := crescent_rc(0.0, chord)
 	var sag := rc * (1.0 - cos(asin(minf(chord * 0.5 / rc, 0.9))))
 	var th := maxf(lerpf(18.0, 30.0, float(j) / maxf(r - 1, 1)), 16.0)  # 시안 18 → 30, 겹침은 줄 수와 보이는 셋으로 막는다
-	var sgn := (1.0 if (a - mid).dot(fwd.orthogonal()) > 0.0 else -1.0) * (1.0 if YiCrescentFx.ltr(l, j, dir) else -1.0)  # 긋는 쪽 = 칼끝 표
+	var sgn := 1.0 if YiCrescentFx.ltr(l, j, dir) else -1.0  # 긋는 쪽 = 칼끝 표 (side +1 = 몸 기준 왼→오)
 	YiCrescentFx._at(ctx, sw.peak_t(), t, func(_parent: Node, age: float) -> void:
 		# 막타와 같은 그리기를 작게 (사용자 12-28): 은백 앞날(14) 아래 남색 몸(th), 한 획, 처음 0.1초는 마름 없이 양끝까지
 		var pair: Array = []

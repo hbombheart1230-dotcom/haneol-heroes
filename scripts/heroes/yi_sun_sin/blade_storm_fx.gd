@@ -17,11 +17,14 @@ static func body(ctx: SkillContext, s: BladeStormSkill, dir: Vector2, total: flo
 	var dirs := body_dirs(s, m, dir, total)
 	var trail := BladeTrailFx.of(ctx.player)
 	if trail != null and s.look.crescent != null and s.look.crescent.tex_stroke and not s.is_line():
-		trail.clip(dir, total + 0.3)
+		if not live.is_valid() or live.call():
+			trail.clip(dir, total + 0.3)  # 떠난 뒤(그림자)에는 걸지 않는다
 	if not s.is_line() and s.look.crescent != null and s.look.crescent.tex_stroke and m.pull_lead > 0.0:
 		dirs = dirs.slice(0, YiCrescentFx.swings(s, total))  # 휘두름은 줄 수만, 마지막은 당김 (칼이 앞을 지날 때 막타가 떠난다)
 		dirs.append(dir)
-		BodyMotion.blink(ctx.player, s, dirs, false, live, -1.0, dir, YiCrescentFx.pull_at(s, total))  # 몸은 늘 겨눈 쪽 (사용자 12-28)
+		var step := m.blink_step if m.blink_step > 0.0 else 0.12
+		var pull := maxf(YiCrescentFx.pull_at(s, total), float(dirs.size() - 2) * step + YiCrescentFx.SWING_END)  # 짧은 모음에서도 당김은 마지막 휘두름이 끝난 뒤
+		BodyMotion.blink(ctx.player, s, dirs, false, live, -1.0, dir, pull)  # 몸은 늘 겨눈 쪽 (사용자 12-28)
 	else:
 		BodyMotion.blink(ctx.player, s, dirs, false, live)
 	s.body_motion = keep
