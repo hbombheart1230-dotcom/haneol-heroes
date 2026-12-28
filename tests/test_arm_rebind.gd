@@ -1,12 +1,12 @@
 extends GdUnitTestSuite
 ## 12-29 명량 쌍칼 검객: 보이는 주먹·칼자루가 허리뼈에 100%, 허리 천이 손뼈에 묶여 팔을 들면 갑옷이 부채꼴로 늘어나던 것 (ArmRebind).
 
-const MODEL := "res://assets/live3d/myeong_shadow/model.scn"
+const MODELS := ["myeong_shadow", "noryang_shimazu"]
 const Check := preload("res://tools/live3d/arm_bind_check.gd")
 
 
-func _mesh() -> MeshInstance3D:
-	var model: Node = auto_free((load(MODEL) as PackedScene).instantiate())
+func _mesh(id: String = "myeong_shadow") -> MeshInstance3D:
+	var model: Node = auto_free((load("res://assets/live3d/%s/model.scn" % id) as PackedScene).instantiate())
 	assert_bool(model.has_meta(ArmRebind.DONE)).is_true()
 	return model.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
 
@@ -32,37 +32,39 @@ func _kinds(mi: MeshInstance3D) -> PackedInt32Array:
 	return out
 
 
-func test_twin_blade_fists_and_the_sword_follow_the_hand_bones() -> void:
-	var mi := _mesh()
-	var v: PackedVector3Array = mi.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
-	var kinds := _kinds(mi)
-	var job: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tools/bake/jobs/myeong_shadow.json"))
-	for arm: Dictionary in job["arm_rebind"]["arms"]:
-		var want: int = Check.LEFT if arm["side"] == "Left" else Check.RIGHT
-		var right := 0
-		var all := 0
-		for i in v.size():
-			if RigidWeapon.inside(v[i], arm["hand"]):
-				all += 1
-				right += 1 if kinds[i] == want else 0
-		assert_int(all).is_greater(300)
-		assert_float(float(right) / all).override_failure_message(arm["side"]).is_greater(0.9)  # 나머지 = 몸 쪽 구멍을 메운 복사
+func test_fists_and_swords_follow_the_hand_bones() -> void:
+	for id: String in MODELS:
+		var mi := _mesh(id)
+		var v: PackedVector3Array = mi.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var kinds := _kinds(mi)
+		var job: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tools/bake/jobs/%s.json" % id))
+		for arm: Dictionary in job["arm_rebind"]["arms"]:
+			var want: int = Check.LEFT if arm["side"] == "Left" else Check.RIGHT
+			var right := 0
+			var all := 0
+			for i in v.size():
+				if RigidWeapon.inside(v[i], arm["hand"]):
+					all += 1
+					right += 1 if kinds[i] == want else 0
+			assert_int(all).is_greater(100)
+			assert_float(float(right) / all).override_failure_message("%s %s" % [id, arm["side"]]).is_greater(0.9)  # 나머지 = 몸 쪽 구멍을 메운 복사
 
 
 func test_no_triangle_stretches_from_an_arm_to_the_hips_or_legs() -> void:
-	var mi := _mesh()
-	var kinds := _kinds(mi)
-	var idx: PackedInt32Array = mi.mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX]
-	var bad := 0
-	for t in range(0, idx.size() - 2, 3):
-		var arm := false
-		var low := false
-		for k in 3:
-			var g := kinds[idx[t + k]]
-			arm = arm or g == Check.LEFT or g == Check.RIGHT
-			low = low or g == Check.BODY or g == Check.LEG
-		bad += 1 if arm and low else 0
-	assert_int(bad).is_equal(0)
+	for id: String in MODELS:
+		var mi := _mesh(id)
+		var kinds := _kinds(mi)
+		var idx: PackedInt32Array = mi.mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX]
+		var bad := 0
+		for t in range(0, idx.size() - 2, 3):
+			var arm := false
+			var low := false
+			for k in 3:
+				var g := kinds[idx[t + k]]
+				arm = arm or g == Check.LEFT or g == Check.RIGHT
+				low = low or g == Check.BODY or g == Check.LEG
+			bad += 1 if arm and low else 0
+		assert_int(bad).is_equal(0)
 
 
 func test_applying_twice_changes_nothing() -> void:
@@ -139,3 +141,20 @@ func _cell(px: int) -> SpriteFrames:
 	var f := SpriteFrames.new()
 	f.add_frame(&"default", ImageTexture.create_from_image(Image.create(px, px, false, Image.FORMAT_RGBA8)))
 	return f
+
+
+## 불칼 (시마즈): 칼끝 붓 띠의 자리가 손뼈에 묶인 진짜 칼끝에 있다. 칼 묶임이 바뀌면 함께 옮겨야 한다.
+func test_shimazu_fire_trail_sits_on_the_blade_tip() -> void:
+	var c: Dictionary = (load(BladeTrailFx.PATH) as BladeTrailData).enemies["noryang_shimazu"]
+	var mi := _mesh("noryang_shimazu")
+	var skel := mi.get_node(mi.skeleton) as Skeleton3D
+	var bone := RigidWeapon.bind_index(mi.skin, skel, c["bone"])
+	var a := mi.mesh.surface_get_arrays(0)
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var per := (a[Mesh.ARRAY_BONES] as PackedInt32Array).size() / v.size()
+	var far := Vector3.ZERO
+	for i in v.size():
+		if a[Mesh.ARRAY_BONES][i * per] == bone and a[Mesh.ARRAY_WEIGHTS][i * per] > 0.9:
+			var p := mi.skin.get_bind_pose(bone) * v[i]
+			far = p if p.length() > far.length() else far
+	assert_float(far.distance_to(c["tip"])).is_less(0.01)

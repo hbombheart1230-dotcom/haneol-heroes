@@ -5,6 +5,7 @@ extends RefCounted
 ##   "sleeve": [캡슐…], "grow": g, "soft": m, "elbow": [x, y, z], "from": [x, y, z]}, …]} — 캡슐은 RigidWeapon 꼴, 메시 좌표(m).
 ## 1) fore·hand 안 = 진짜 팔(든 것까지): 아래팔·손뼈로. 팔꿈치에서 soft까지는 위팔과 나눠 묶는다.
 ## 2) 그 밖인데 이 팔뼈(딸린 뼈까지)에 묶인 것 = 옷: 몸뼈로 (sleeve 안이면 위팔뼈로).
+##    loose = ["Bone_031", …]: 보이는 위팔이 머리뼈에 매달린 덤 뼈에 묶인 모델(시마즈)은 그 뼈 이름을 적으면 위팔뼈로 옮긴다.
 ## 3) 팔과 몸을 잇는 세모는 빼고, 몸 쪽·팔 쪽에 저마다 묶인 복사 세모로 구멍을 메운다. 손 쪽 복사가 flap보다 넓으면(치마 자락) 버리고,
 ##    그러고 남은 crumb개 미만 세모의 조각도 버린다.
 ## 4) 보이는 아래팔(elbow에서 from 쪽)이 뼈와 다른 쪽을 보면 묶는 자세를 돌려 맞춘다.
@@ -51,6 +52,9 @@ static func apply(model: Node, cfg: Dictionary) -> Dictionary:
 					b = skel.get_bone_parent(b)
 				if b >= 0:
 					mine[i] = true
+			var loose := {}  # 머리에 매달린 덤 뼈로 묶인 위팔·소매 → 위팔뼈
+			for n: String in arm.get("loose", []):
+				loose[RW.bind_index(mi.skin, skel, n)] = true
 			var e: Array = arm["elbow"]
 			var f: Array = arm["from"]
 			var c := Vector3(e[0], e[1], e[2])  # 보이는 팔꿈치
@@ -74,7 +78,10 @@ static func apply(model: Node, cfg: Dictionary) -> Dictionary:
 					var in_sleeve := RW.inside(v[i], sleeve)
 					var n := 0.0
 					for j in range(i * per, i * per + per):
-						if w[j] > 0.0 and (mine.has(bones[j]) or (in_sleeve and bones[j] == body)):
+						if loose.has(bones[j]):
+							n += w[j]
+							bones[j] = upper
+						elif w[j] > 0.0 and (mine.has(bones[j]) or (in_sleeve and bones[j] == body)):
 							n += w[j]
 							bones[j] = upper if in_sleeve else body
 					if n > 0.3:
