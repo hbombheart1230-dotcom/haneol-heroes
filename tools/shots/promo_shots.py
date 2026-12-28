@@ -46,6 +46,22 @@ FILM_SHOTS = {
             "HH_SHOT_KILL=1,HH_SHOT_SOLO=1,HH_SHOT_BUILD=counter.3.3.sweep-charge.3.3.sweep,"
             "HH_SHOT_CAST=counter,HH_SHOT_CAST_AT=1.0,HH_SHOT_CAST_EVERY=1.5"),
 }
+# 59초 판 v4 (12-28): 원정·함께 싸우기·땅에서 싸우는 아군 지원·다른 대장 둘. 배가 나오는 전장은 아군 지원에 쓰지 않는다
+SOLO8 = "HH_SHOT_FOES=8,HH_SHOT_SOLO=1,HH_SHOT_CAST_AT=0.6,"
+FILM_SHOTS.update({
+    "E1": ("원정: 순신이 신라 구원에서 파도격", ("yi_sun_sin", "silla_relief_400"), "waves 7 3", SOLO8 + "HH_SHOT_BUILD=dash.3.3.sweep,HH_SHOT_CAST=dash,HH_SHOT_CAST_EVERY=2.5"),
+    "E2": ("원정: 광개토가 초충도에서 정복자의 일격", ("gwanggaeto", "chochungdo"), "waves 7 5", SOLO8 + "HH_SHOT_BUILD=counter.3.3.sweep,HH_SHOT_CAST=counter,HH_SHOT_CAST_EVERY=3"),
+    "E3": ("원정: 세종이 만주에서 성좌진", ("sejong", "manchuria_395"), "waves 7 3", SOLO8 + "HH_SHOT_BUILD=charge.3.3.sweep,HH_SHOT_CAST=charge"),
+    "E4": ("원정: 사임당이 4군에서 매화 만개", ("shin_saimdang", "four_garrisons_1443"), "waves 7 3", SOLO8 + "HH_SHOT_BUILD=counter.3.3.sweep,HH_SHOT_CAST=counter,HH_SHOT_CAST_EVERY=3"),
+    "H1": ("함께 싸우기: 신라 구원의 순신이 광개토를 부름", ("yi_sun_sin", "silla_relief_400"), "waves 8 4", "HH_SHOT_FOES=8,HH_SHOT_SOLO=1,HH_SHOT_SUMMON=0.6"),
+    "H2": ("함께 싸우기: 초충도의 세종이 사임당을 부름", ("sejong", "chochungdo"), "waves 8 4", "HH_SHOT_FOES=8,HH_SHOT_SOLO=1,HH_SHOT_SUMMON=0.6"),
+    "A1": ("아군 지원: 만주 고구려 기병", GW, "waves 7 3", "HH_SHOT_FOES=10,HH_SHOT_ALLY=0.4,HH_SHOT_SOLO=1"),
+    "A2": ("아군 지원: 신라 구원 고구려 보기병", GW2, "waves 7 4", "HH_SHOT_FOES=10,HH_SHOT_ALLY=0.4,HH_SHOT_SOLO=1"),
+    "B1": ("시마즈 싸움", ("yi_sun_sin", "noryang_1598"), "boss 16 6", "HH_SHOT_BUILD=tap.3.3.sweep-counter.3.3.sweep"),
+    "B2": ("모용희 싸움", ("gwanggaeto", "yodong_402"), "boss 16 6", "HH_SHOT_BUILD=tap.3.3.sweep-counter.3.3.sweep"),
+    "P1": ("패 고르기 화면", GW2, "cards 5 3", "HH_SHOT_PICK=1.8"),
+    "D1": ("패 없이 내닫기로 피하고 베기", ("yi_sun_sin", "four_garrisons_1443"), "waves 10 2", "HH_SHOT_FOES=6"),
+})
 CAST3 = "HH_SHOT_CAST_AT=0.8,HH_SHOT_CAST_EVERY=3,HH_SHOT_SOLO=1"
 STILL_SHOTS = {
     "S1": ("한 손가락 / 칼바람", YI, "waves 12 6", "HH_SHOT_FOES=10,HH_SHOT_BUILD=charge.3.3.sweep,HH_SHOT_CAST=charge," + CAST3),
@@ -59,7 +75,9 @@ STILL_SHOTS = {
 
 
 def command(key: str, sha: str) -> str:
-    if key == "S3":  # 영웅 고르기는 판이 아니라 메뉴
+    if key == "M1":  # 원정 고르기: 단추를 차례로 누르는 메뉴 영상
+        script, args, env, fps, size = "res://tools/shots/promo_menu.gd", "{OUT}", "HH_LANG=ko", 60, "1080x1920"
+    elif key == "S3":  # 영웅 고르기는 판이 아니라 메뉴
         script, args, env, fps, size = MENU, "{OUT} ko", "HH_LANG=ko", 30, "1440x2560"
     else:
         film = key in FILM_SHOTS
@@ -76,13 +94,13 @@ def command(key: str, sha: str) -> str:
 
 
 def main() -> int:
-    if len(sys.argv) < 3:
+    if len(sys.argv) < 3:  # M1 = 원정 고르기 메뉴
         for k, v in {**FILM_SHOTS, **STILL_SHOTS}.items():
             print(k, v[0], "·", v[1][0], v[1][1], "·", v[2])
         print("S3 우리 영웅 넷 / 영웅 고르기 · store_menu.gd")
         return 0
     key, sha = sys.argv[1:3]
-    if not re.fullmatch(r"[0-9a-f]{40}", sha) or (key != "S3" and key not in FILM_SHOTS and key not in STILL_SHOTS):
+    if not re.fullmatch(r"[0-9a-f]{40}", sha) or (key not in ("S3", "M1") and key not in FILM_SHOTS and key not in STILL_SHOTS):
         print("장면 이름과 40자 SHA가 필요합니다", file=sys.stderr)
         return 2
     print(command(key, sha))

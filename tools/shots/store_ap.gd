@@ -12,7 +12,7 @@ extends "res://tools/sim/game_autopilot.gd"
 ##      HH_SHOT_PICK=0.8: 큰 변형 패를 0.8초 보여 준 뒤 가운데를 고르고 싸움까지 이어 찍음 (waves로 앞 물결부터 찍으면 고르기 전후가 한 줄로)
 ##      HH_SHOT_MP4=1: ffmpeg가 있으면 다 찍고 clip.mp4로 묶은 뒤 큰 그림을 지움 (없으면 그대로 둠)
 ## 소리: fix/sound-29의 FeedbackAudio.probe가 있으면 난 소리를 snd.txt에 (시각 = 영상 초). 꼴은 tools/audit/sound_trace.gd와 같아 tools/audio/mix_trace.py가 읽는다.
-##      장면의 상태 (패·기술·아군): promo_state.gd의 HH_SHOT_BUILD·HH_SHOT_CAST·HH_SHOT_ALLY · HH_SHOT_FOES=5: 화면 안 적이 이만큼일 때 찍기 시작 (waves)
+##      장면의 상태 (패·기술·아군): promo_state.gd의 HH_SHOT_BUILD·HH_SHOT_CAST·HH_SHOT_ALLY·HH_SHOT_SUMMON · HH_SHOT_FOES=5: 화면 안 적이 이만큼일 때 찍기 시작 (waves)
 ##      대장 등장 카드부터: 모드 boss, 넷째 인자 0. 콘티 장면마다의 명령은 python tools/shots/promo_shots.py
 ## 결과: big/s_0000.jpg …, 작은 그림 small/t_0000.jpg …, meta.csv (StoreMarks). 칸 추리기: python tools/shots/store_pick.py <결과 폴더> <장면>
 
@@ -254,7 +254,7 @@ func _start(m: Node) -> void:
 
 ## 정한 기술·아군을 찍는 장면은 영웅이 화면 가운데쯤이고 적 셋 이상이 곁일 때부터 (전장 가장자리에서 시작하지 않게).
 func _framed(m: Node) -> bool:
-	if OS.get_environment("HH_SHOT_CAST") == "" and OS.get_environment("HH_SHOT_ALLY") == "":
+	if OS.get_environment("HH_SHOT_CAST") == "" and OS.get_environment("HH_SHOT_ALLY") == "" and OS.get_environment("HH_SHOT_SUMMON") == "":
 		return true
 	var near := _in_view(m).filter(func(e: Enemy) -> bool: return e.global_position.distance_to(m.player.global_position) < 230.0)
 	return Rect2(0.36, 0.38, 0.28, 0.26).has_point(StoreMarks._at(m.player, root)) and near.size() >= 3

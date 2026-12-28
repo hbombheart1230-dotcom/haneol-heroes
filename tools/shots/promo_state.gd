@@ -6,6 +6,7 @@ extends RefCounted
 ##   HH_SHOT_CAST=charge   찍는 동안 이 기술을 저절로 (tap|dash|charge|counter), HH_SHOT_CAST_AT=0.6 (첫 때, 초), HH_SHOT_CAST_EVERY=0 (0 = 한 번)
 ##   HH_SHOT_SOLO=1        CAST에 적은 기술만 나가게 (나머지는 식는 중으로 둠): 두 기술이 겹쳐 영웅을 가리지 않게
 ##   HH_SHOT_ALLY=0.5      찍기 시작하고 이 초에 아군 단추를 누른다
+##   HH_SHOT_SUMMON=0.5    이 초에 함께 싸우기 단추를 누른다 (원정: 다른 영웅의 전장에서만 있다)
 
 const SLOTS := {"tap": SkillCaster.Slot.TAP, "dash": SkillCaster.Slot.DASH, "charge": SkillCaster.Slot.CHARGE, "counter": SkillCaster.Slot.COUNTER}
 
@@ -13,6 +14,7 @@ var _cast := OS.get_environment("HH_SHOT_CAST")
 var _next := _num("HH_SHOT_CAST_AT", 0.6)
 var _every := _num("HH_SHOT_CAST_EVERY", 0.0)
 var _ally := _num("HH_SHOT_ALLY", -1.0)
+var _help := _num("HH_SHOT_SUMMON", -1.0)
 var _solo := OS.get_environment("HH_SHOT_SOLO") == "1"
 var fired := false  # CAST가 한 번이라도 나갔나
 var _aim_left := 0.0
@@ -82,6 +84,10 @@ func tick(m: Node, caster: SkillCaster, foes: Array, dt: float) -> void:
 		if not btn.is_empty() and (btn[0] as AllyCallButton).call_ally():
 			print("[promo] ally at %.2f" % _t)
 			_ally = -1.0
+	if _help >= 0.0 and _t >= _help and m.hud and m.hud.summon_button:
+		m.hud.summon_button.summon()
+		print("[promo] summon at %.2f" % _t)
+		_help = -1.0
 	if _solo:
 		for k: String in SLOTS:
 			if k != _cast:
