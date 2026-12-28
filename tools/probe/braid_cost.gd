@@ -53,7 +53,7 @@ func _run() -> void:
 		var sum := [0, 0]
 		var top := [0, 0]
 		for f in 300:
-			var t := 0.02 + 0.76 * (f % 30) / 30.0  # 무는 때와 마르는 동안까지 (33)
+			var t := 0.02 + 0.28 * (f % 30) / 30.0
 			for o in olds:
 				o._t = t
 			b._t = t
