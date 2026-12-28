@@ -11,7 +11,7 @@ const FOES := {"떼": ["waegun_soldier"], "섞임": ["waegun_commander"], "대�
 
 
 ## 대장(boss_general)·매화: 씨마다 서는 자리를 조금 달리한다 (각 ±34도, 거리 90~150). 한 자리에서는 씨 열둘이 거의 같은 싸움이라
-## 러너 CPU가 다르면 (AMD·Intel) 한 틱 어긋나 열둘이 함께 갈려 대장 합이 16756~20204로 뛰었다 (12-27). 진짜 체력으로 재는 대장전은 둘 다 (12-28).
+## 러너 CPU가 다르면 (AMD·Intel) 한 틱 어긋나 열둘이 함께 갈려 대장 합이 16756~20204로 뛰었다 (12-27). 중장은 어디서나 같아 그대로.
 static func _stand(run_seed: int) -> Vector2:
 	return Vector2(0, -90.0 - 60.0 * fmod(run_seed * 0.618034, 1.0)).rotated(1.2 * (fmod(run_seed * 0.754878, 1.0) - 0.5))
 
@@ -52,7 +52,7 @@ func _fight(ground: String, foe: String, form: StringName, plum: bool, run_seed:
 		e = rig.enemy(d, at)
 		rig.list.append(e)
 		if real:
-			e.global_position = _stand(run_seed)
+			e.global_position = _stand(run_seed)  # 진짜 체력으로 재는 대장전은 둘 다
 		e.health.damaged.connect(func(_a: Node, _b: int, _c: int, _d: int, _e: float, applied: int) -> void:
 			big[0] += applied if rig.src.begins_with("1번") or rig.src.begins_with("3번") else 0)
 	rig.run(SECS, func() -> void:
