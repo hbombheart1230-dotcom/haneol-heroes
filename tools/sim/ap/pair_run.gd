@@ -49,7 +49,7 @@ const ARMS := {
 	"ally": {"HH_BOT_ALLY": "1"},  # 부르기 단추 둘 (BotAlly)
 	"noally": {"HH_BOT_ALLY": "none"},
 }
-const TAGS := ["[vs-game]", "[bot]", "[vs-hits]", "[hit-share]", "[vs-rec]", "[hunt]", "[hunt-dmg]", "[vs-surv]", "[vs-surv-lv]", "[vs-surv-dmg]", "[vs-surv-round]", "[vs-waves]", "[bot-hop]", "[foe-space]", "[grunt-how]"]
+const TAGS := ["[vs-game]", "[bot]", "[vs-hits]", "[hit-share]", "[vs-rec]", "[hunt]", "[hunt-dmg]", "[vs-surv]", "[vs-surv-lv]", "[vs-surv-dmg]", "[vs-surv-round]", "[vs-waves]", "[bot-hop]", "[foe-space]", "[grunt-how]", "[chief-pace]"]
 
 const SCRIPTS := {"": "game_autopilot.gd", "surv": "surv_sim.gd", "hunt": "ap/hunt_run.gd"}
 
