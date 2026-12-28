@@ -14,7 +14,7 @@ var d: EnemyAttackData
 var from := Vector2.ZERO
 var base := Vector2.ZERO  # 달리는 끝 (띠 끝, 벽이면 그 앞)
 var stop := Vector2.ZERO  # 빗나갔을 때 미끄러짐까지의 끝 (벽이면 그 앞)
-var full := 0.0  # 막히지 않았을 때 달리는 거리
+var open := Vector2.ZERO  # 막히지 않았을 때 달리는 끝
 var time := 0.15
 var elapsed := 0.0
 var _rear := -INF  # 지난 틱 몸 뒤꿈치 (띠 위 거리): 그보다 뒤는 이미 지나간 자리
@@ -32,8 +32,10 @@ static func running(e: Enemy) -> bool:
 
 
 ## 달리는 몸을 방금 내닫기로 피했다 (LandingRead: 예고 중에 피한 것과 같이 센다).
-static func just_evaded(e: Enemy) -> bool:
-	return e.attack.state == EnemyAttack.State.RECOVER and e.attack._evaded and e.is_charging() and deferred(e.attack)
+## from = 내닫기를 시작한 자리: 몸이 닿는 틀에 띠 안에서 내닫던 것도 (회피 신호는 그 틀에 난다, 달리는 중).
+static func just_evaded(e: Enemy, from: Vector2) -> bool:
+	var a := e.attack
+	return a.state == EnemyAttack.State.RECOVER and deferred(a) and e.is_charging() and (a._evaded or (e.charge_run != null and a.contains(from)))
 
 
 ## 예고가 끝났다: 소리·길 그림을 내고 몸이 달리기 시작한다 (아직 안 쳤다).
@@ -45,7 +47,7 @@ static func launch(e: Enemy) -> void:
 	EnemyAttackFx.strike(e)
 	r.from = e.global_position
 	r.base = a.charge_end()
-	r.full = r.from.distance_to(r.base)
+	r.open = r.base
 	var end := r.base + a.aim_dir * (r.d.miss_overshoot + r.d.slide_px)
 	r.stop = EnemyActions.charge_stop(e, end) if e.data and e.data.boss_feel else end
 	if r.from.distance_to(r.stop) < r.from.distance_to(r.base):
@@ -123,8 +125,9 @@ func _meet(e: Enemy, a: EnemyAttack, p: Player) -> EnemyAttack.Result:
 
 func _finish(e: Enemy, r: EnemyAttack.Result) -> void:
 	e.charge_run = null
-	var want := full + d.slide_px + (0.0 if r == EnemyAttack.Result.HIT else d.miss_overshoot)
-	e.attack.last_charge_clipped = from.distance_to(stop) + 1.0 < want  # 벽에 막혔으면 이어 달리는 돌진은 꺾인다
+	var way := e.attack.aim_dir
+	var want := open + way * (d.slide_px + (0.0 if r == EnemyAttack.Result.HIT else d.miss_overshoot))
+	e.attack.last_charge_clipped = (want - stop).dot(way) > 1.0  # 벽에 막혔으면 이어 달리는 돌진은 꺾인다
 	EnemyAttackPhase.settle_run(e.attack, r)
 	if r == EnemyAttack.Result.HIT and d.miss_overshoot > 0.0 and e._charge_tw and e._charge_tw.is_valid():  # 맞았으면 덜 미끄러진다 (예전과 같은 끝)
 		_go(e, base + (stop - base).limit_length(d.slide_px))

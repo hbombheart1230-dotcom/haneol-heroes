@@ -24,12 +24,13 @@ static func note(e: Enemy, went: Vector2, plan: Vector2 = Vector2.ZERO) -> void:
 		return
 	var p := MetaRef.valid(e.target) as Player
 	var was_in := p != null and a.contains(p.global_position)
+	var old := [a.aim_origin, a.target_point]
 	a.aim_origin += step
 	a.target_point += step
 	var now_in := p != null and a.contains(p.global_position)
 	if now_in and not was_in and a.windup_left() < Enemy.ai_data().tell_drift_read:  # 다 와서 영웅 발밑으로 옮겨 오지는 않는다 (볼 틈이 없다)
-		a.aim_origin -= step
-		a.target_point -= step
+		a.aim_origin = old[0]
+		a.target_point = old[1]
 		e.set_meta(META, [a.windup_serial, sum, s[2]])
 		return
 	e.set_meta(META, [a.windup_serial, sum, moved])
