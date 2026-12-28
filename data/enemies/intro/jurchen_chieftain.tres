@@ -6,6 +6,6 @@
 [resource]
 script = ExtResource("1_intro")
 art = ExtResource("2_art")
-cut = PackedVector3Array(1, 0.573, 0.810, 4, 0.721, 0.799)
+cut = PackedVector3Array(1, 0.573, 0.810, 4, 0.721, 0.847)
 title = "북쪽 고개를 넘어온 추장"
 line = "임금의 뜰까지 왔다. 다음은 옥좌다."

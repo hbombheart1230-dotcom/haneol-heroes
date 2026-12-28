@@ -65,10 +65,10 @@ static func ink_band(c: CanvasItem, center: Vector2, w: float, h: float, tilt: f
 
 
 ## 판 시작 예열: 이 판 우두머리들의 잘린 끝 그물을 미리 만든다 (등장하는 순간에 만들면 멈칫한다).
-static func warm(bosses: Array[EnemyData]) -> void:
-	for d in bosses:
-		if d.intro and d.intro.art and not d.intro.cut.is_empty():
-			InkTornEdge.mesh_of(d.intro.art.resource_path, d.intro.cut, BossIntroFeel.get_default().torn_depth)
+static func warm(intros: Array) -> void:
+	for d: BossIntroData in intros:
+		if d.art and not d.cut.is_empty():
+			InkTornEdge.mesh_of(d.art.resource_path, d.cut, BossIntroFeel.get_default().torn_depth)
 
 
 ## 인물 i: 옆에서 밀려 들어와 자리 잡고, 접힐 때 반대쪽으로 빠진다.

@@ -6,6 +6,6 @@
 [resource]
 script = ExtResource("1_intro")
 art = ExtResource("2_art")
-cut = PackedVector3Array(2, 0.332, 0.423, 2, 0.570, 0.660, 2, 0.786, 1.000, 4, 0.000, 0.271, 4, 0.382, 0.799)
+cut = PackedVector3Array(2, 0.332, 0.423, 2, 0.570, 0.660, 2, 0.786, 1.000, 4, 0.000, 0.271, 4, 0.382, 0.905)
 title = "넝쿨 도둑"
 line = "먹물이 마르기 전에 다 먹어 치워라!"

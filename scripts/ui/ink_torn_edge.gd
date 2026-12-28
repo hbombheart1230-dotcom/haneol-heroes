@@ -24,7 +24,7 @@ static var _cache := {}
 
 ## 0~1 네모 그물 (UV = 자리). name = 그림마다 다른 이름 (씨앗과 담아 두기 열쇠), cut = 닿은 자리들 (변, 처음, 끝), depth = 끊기는 깊이 (그림 폭 비율).
 static func mesh_of(name: String, cut: PackedVector3Array, depth: float) -> ArrayMesh:
-	var key := "%s|%.3f" % [name, depth]
+	var key := "%s|%.3f|%d" % [name, depth, hash(cut)]
 	if not _cache.has(key):
 		_cache[key] = _build(cut, depth, name.hash() % 1000)
 	return _cache[key]

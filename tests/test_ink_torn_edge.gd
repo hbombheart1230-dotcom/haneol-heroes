@@ -95,3 +95,13 @@ func test_mesh_covers_whole_art_once_and_leaves_the_rest_alone() -> void:
 				fail("UV가 자리와 다름 %s" % d.resource_path)
 			if pts[i].distance_to(Vector2(0.5, 0.5)) < 0.3 and cols[i] != Color.WHITE:
 				fail("가운데가 바뀜 %s %s" % [d.resource_path, pts[i]])
+
+
+## 판 시작 예열이 이 판 우두머리들의 등장 자료를 빠짐없이 모은다 (등장하는 순간에 그물을 만들면 멈칫한다).
+func test_warmup_collects_every_boss_intro_of_each_stage() -> void:
+	for id in ["hansan_1592", "yodong_402", "mukpodo_garden", "tsushima_1419"]:
+		var stage := load("res://data/stages/%s.tres" % id) as StageTheme
+		var got: Array = FxWarmup.collect([stage])["intros"]
+		for d in TextWarm.bosses(stage):
+			if d.intro:
+				assert_bool(got.has(d.intro)).override_failure_message("%s: %s 등장 자료가 예열에서 빠짐" % [id, d.display_name]).is_true()

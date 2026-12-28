@@ -6,6 +6,6 @@
 [resource]
 script = ExtResource("1_intro")
 art = ExtResource("2_art")
-cut = PackedVector3Array(1, 0.380, 0.547, 1, 0.657, 0.672, 4, 0.738, 0.799)
+cut = PackedVector3Array(1, 0.380, 0.547, 1, 0.657, 0.672, 4, 0.738, 0.890)
 title = "앞장 돌격"
 line = "부족장께 가려면 우리를 먼저 넘어라."
