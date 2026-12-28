@@ -108,11 +108,11 @@ value = 1.0
 [sub_resource type="Resource" id="Up_critter_long"]
 script = ExtResource("2_up")
 id = &"critter_long"
-word = "나비 하나 더"
+word = "더 물기"
 row = &"many"
-line = "작은 나비가 하나 더 따라가 문다"
-title = "풀벌레 · 나비 하나 더"
-description = "작은 나비가 하나 더 따라가 문다"
+line = "작은 나비가 따라와 더 문다"
+title = "풀벌레 · 더 물기"
+description = "작은 나비가 따라와 더 문다"
 icon = ExtResource("icon_critter_long")
 color = Color(0.85, 0.4, 0.55, 1)
 max_stacks = 3

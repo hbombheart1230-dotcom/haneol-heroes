@@ -32,6 +32,8 @@ extends SetPieceSceneData
 @export var coil_time: float = 0.16
 @export var coil_wide: float = 1.5  ## 몸 반지름의 몇 배로 두르나
 @export var coil_tall: float = 2.2
+@export var twig_wait: float = 0.05  ## 줄기 머리가 지나고 잔가지가 돋기까지
+@export var twig_least: float = 0.08  ## 잔가지가 발까지 뻗는 가장 짧은 시간
 
 @export_group("먹비")
 @export var burst_life: float = 0.55
@@ -44,6 +46,7 @@ extends SetPieceSceneData
 @export var fall_time: float = 0.5
 @export var fall_drop: float = 170.0
 @export var fade: Vector2 = Vector2(0.3, 1.05)
+@export var dry_step: float = 0.13  ## 갈래가 걷히기 시작하고 이만큼 뒤에 그 어미 줄기가 걷힌다
 
 
 func painter() -> String:

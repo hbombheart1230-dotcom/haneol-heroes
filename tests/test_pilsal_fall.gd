@@ -50,7 +50,7 @@ func test_patch_art_ends_where_the_slow_ends() -> void:
 func test_every_wet_patch_has_a_material() -> void:
 	for f in DirAccess.get_files_at("res://data/enemies/patch"):
 		var g := load("res://data/enemies/patch/" + f.trim_suffix(".remap")) as GroundPatchData
-		assert_bool(g.look != null or g.flame != null).override_failure_message(f).is_true()
+		assert_bool(g.look != null or g.flame != null or g.pool != null).override_failure_message(f).is_true()
 	for l in DirAccess.get_files_at("res://data/vfx/patch"):
 		assert_float((load("res://data/vfx/patch/" + l.trim_suffix(".remap")) as PatchLookData).ragged).override_failure_message(l).is_less_equal(0.1)
 
