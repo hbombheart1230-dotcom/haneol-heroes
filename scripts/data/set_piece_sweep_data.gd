@@ -5,7 +5,7 @@ extends Resource
 ## 남은 자리는 큰 타(u = 0)에. 정예·중장은 지금 몫(commander_scale), 우두머리 0.
 
 @export var strokes: Array[SetPieceStroke] = []
-## 쓰러지는 졸병이 날아가는 쪽 (0 = 영웅 반대쪽, 예전 그대로). fell_out이면 가장 먼저 닿은 획에서 바깥으로 (명량: 갈라진 물에 양옆으로).
+## 쓰러지는 졸병이 날아가는 쪽 (0 = 영웅 반대쪽, 예전 그대로). fell_out이면 가장 먼저 닿은 획에서 바깥으로 (명량: 포격의 길 양옆으로).
 @export var fell_dir: Vector2 = Vector2.ZERO
 @export var fell_out: bool = false
 @export var fell_along: bool = false  ## 가장 먼저 닿은 획이 가는 쪽으로 (4군: 군사가 달려온 쪽에서 밀려)

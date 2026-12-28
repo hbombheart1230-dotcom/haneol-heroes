@@ -16,6 +16,8 @@ var shots: Array = []
 ## 닿은 자리 [자리, 닿는 때, 크기 px].
 var bursts: Array = []
 var _q := QuadBatch.new()
+var _hulls: Array[Transform2D] = []  # 화면 자리 → 배마다 그림 몫 (화면이 움직일 때만 다시)
+var _hulls_at := Rect2()
 
 
 func _init(owner_show: Node2D, data: AllyBowsData, red_look: SetPieceReds) -> void:
@@ -55,6 +57,20 @@ func frame(i: int, u: float, kick: float) -> Transform2D:
 	var ang := deg_to_rad(d.tilt_deg + d.lean[i] + d.dip_deg * minf(over * 14.0, 1.0) - d.recoil.z * kick)
 	var at := view.get_center() + tip_at(d, i, u, warn, view.size) + Vector2(d.side[i] * d.recoil.x * kick, 0.0)
 	return Transform2D(0.0, Vector2(-d.side[i], 1.0), 0.0, at) * Transform2D(ang, Vector2.ZERO)
+
+
+## 다 들어와 선 배의 몸이 덮는 자리인가 (우리 배 위에 불을 피우지 않게).
+func covers(p: Vector2) -> bool:
+	if _hulls.is_empty() or _hulls_at != view:
+		_hulls.clear()
+		_hulls_at = view
+		for i in d.count():
+			_hulls.append((frame(i, d.leave.x, 0.0) * Transform2D(0.0, size_of(d, i, view.size), 0.0, Vector2.ZERO)).affine_inverse())
+	for h in _hulls:
+		var q := h * p + Vector2(1.0, 0.5)
+		if q.x < 0.97 and q.y > 0.12 and q.y < 0.97:
+			return true
+	return false
 
 
 ## 쏜 뒤 밀린 몫 (1 → 0): 확 밀리고 천천히 돌아온다.
