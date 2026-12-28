@@ -6,13 +6,19 @@
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="3_st"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu/fire/rush_band.png" id="t_road"]
 
+[sub_resource type="Gradient" id="Tone"]
+; 불 띠 (37): 그림의 결은 그대로, 검은 속만 잉걸빛으로 (검은 띠도 납작한 주황 천도 아니게)
+offsets = PackedFloat32Array(0.03, 0.13, 0.4, 0.75)
+colors = PackedColorArray(0.36, 0.1, 0.03, 1, 0.66, 0.21, 0.04, 1, 1, 0.5, 0.1, 1, 1, 0.86, 0.48, 1)
+
+[sub_resource type="GradientTexture1D" id="ToneTex"]
+gradient = SubResource("Tone")
+
 [sub_resource type="Resource" id="Road"]
 script = ExtResource("3_st")
 body_tex = ExtResource("t_road")
 tint = Color(1, 1, 1, 1)
-body_color = Color(1, 0.5, 0.13, 1)
-rim_color = Color(0.24, 0.08, 0.02, 1)
-light_color = Color(1, 0.88, 0.5, 1)
+tone = SubResource("ToneTex")
 tail_w = 0.9
 tip_w = 0.85
 grow = 1.0
