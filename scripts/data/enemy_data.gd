@@ -126,6 +126,8 @@ extends Resource
 
 ## 지휘관 공격 이펙트 한 벌 (군대마다, EnemyFxSet). 비우면 없음 (잡몹).
 @export var attack_fx: EnemyFxSet
+## 말 탄 중장의 말발굽·돌진 (35, RiderFx·RiderPose). 비우면 예전 그대로.
+@export var rider: RiderFxData
 
 @export_group("망령 (사람 모습 + 수묵·후처리)")
 ## 망령 빛 색 (군대마다). 알파 0이면 망령 처리 없음 (곤충 등). 알파 = 세기.
