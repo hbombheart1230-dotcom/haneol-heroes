@@ -124,7 +124,7 @@ func rift(ways: PackedVector2Array, far: float) -> void:
 		left.erase(best)
 		var pts: PackedVector2Array = best["pts"].duplicate()
 		var tip := _tip(best)
-		var n := maxi(roundi((far - tip.length()) / (reach / data.joints)), 3) if far - tip.length() > 12.0 else 0  # 벌써 그만큼 길면 (넓게를 다 모은 어려움) 굵어지기만
+		var n := more_joints(data, reach, tip.length(), far)
 		best["from"] = pts.size() - 1
 		best["tip"] = tip.length()
 		best["far"] = far
@@ -133,6 +133,11 @@ func rift(ways: PackedVector2Array, far: float) -> void:
 			var way := tip.lerp(w * far, k)  # 제 끝에서 갈 쪽으로 천천히 돌아선다
 			pts.append(way + way.normalized().orthogonal() * (rng.randf_range(-9.0, 9.0) if i < n else 0.0))
 		best["pts"] = pts
+
+
+## 금이 끝 tip에서 far까지 자랄 때 더하는 마디 수. 벌써 그만큼 길면 (넓게를 다 모은 어려움) 굵어지기만 한다.
+static func more_joints(d: EarthCrackData, p_reach: float, tip: float, far: float) -> int:
+	return maxi(roundi((far - tip) / (p_reach / d.joints)), 3) if far - tip > 12.0 else 0
 
 
 static func _tip(p: Dictionary) -> Vector2:
@@ -279,7 +284,7 @@ func _strip(s: BrushStrip, pts: PackedVector2Array, w: float, shown: float, whol
 ## 가운데에서 r(닿는 끝 = 1)만큼 떨어진 금이 지금 들린 몫. 자란 금(땅 가르기)은 원 안에서는 고르게 벌컥 벌어지고, 원 밖에서는 적게 벌어진다:
 ## 거기서는 금 위의 적만 맞으니 맞는 폭보다 한참 넓어 보이면 안 된다 (메인 12-28: 15%까지, test_the_split_stays_near_the_hit_width).
 func _lift(r: float, wide: float) -> float:
-	return maxf(swell(r, front()), jolt() * (1.0 - 0.6 * (1.0 - wide) * r) * (1.0 - OUTSIDE * wide * smoothstep(0.85, 1.1, r)))
+	return maxf(swell(r, front()), jolt() * (1.0 - 0.6 * (1.0 - wide) * r) * (1.0 - OUTSIDE * wide * smoothstep(0.7, 0.9, r)))
 
 
 ## 길의 s 자리에서 금이 굵어진 배. 먼 끝은 가늘게 빠진다 (반듯한 열십자로 보이지 않게).

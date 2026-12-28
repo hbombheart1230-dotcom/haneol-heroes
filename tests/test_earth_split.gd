@@ -77,6 +77,17 @@ func test_lines_turn_a_little_toward_foes() -> void:
 	assert_float(absf(run.ways[1].angle_to(Vector2.RIGHT))).is_less_equal(deg_to_rad(24.1))
 
 
+## 원에 닿는 적은 어차피 맞는다: 그쪽으로 돌다가 멀리 있는 적을 놓치지 않는다 (검토 12-28).
+func test_foes_the_circle_reaches_do_not_turn_the_lines() -> void:
+	var q := _q()
+	var far := _foe(Vector2(320, 0), SOLDIER)
+	for a: float in [23.0, 25.0]:
+		_foe(Vector2.from_angle(deg_to_rad(a)) * (q.reach() - 44.0), SOLDIER)
+	var run := EarthSplitRun.new(q, ctx, Vector2.ZERO)
+	_play(run)
+	assert_int(_n(far)).is_equal(1)
+
+
 func test_cancel_stops_the_lines() -> void:
 	var q := _q()
 	var far := _foe(Vector2(330, 0), SOLDIER)
@@ -161,45 +172,81 @@ func test_calm_keeps_what_has_grown() -> void:
 	fx.free()
 
 
-## 벌컥 벌어지는 순간에도 원 밖의 금은 (그림의 짙은 데 평균) 맞는 폭보다 15% 넘게 넓지 않다. 원 안은 다 맞으니 상관없다 (메인 12-28).
+## 그림이 닿으면 맞는다: 원 밖에서 보이는 금의 굵기(짙은 데, 가까운 자리끼리 평균)는 어디서도 맞는 폭의 1.15배를 넘지 않는다. 벌컥 벌어지는 순간에도 (메인 12-28).
+## 거꾸로 맞는 폭이 그림보다 한참 넓지도 않다 (먼 끝의 rift_width만 빼고).
 func test_the_split_stays_near_the_hit_width() -> void:
-	for hard: bool in [false, true]:
-		var q := _q(hard)
+	for wide: int in [0, 1, 2, 3, 4]:
+		CARDS_WIDE[&"quake_wide"] = wide
+		SkillGrowthData.mode = 1 if wide > 3 else 0
+		var q := SkillGrowthData.get_default().scaled_def(_build(GW, CARDS_WIDE).hero.kit.tap) as QuakeSkill
+		player.facing = Vector2.RIGHT
+		ctx.fx = auto_free(FxLayer.new())
+		add_child(ctx.fx)
 		var ink := q.earth.crack_tex.get_image()
 		if ink.is_compressed():
 			ink.decompress()
 		var fx := QuakeEarthFx.spawn(ctx, q.earth, Vector2.ZERO, q.reach() + q.ring_edge_px, 4, q.wide_k())
 		var run := EarthSplitRun.new(q, ctx, Vector2.ZERO, Vector2.ZERO, fx)
 		_watch(run, fx)
-		var calm := _outside(fx, q, ink)
+		var calm := _most(fx, run, ink)
 		fx._t = fx._kick_at
 		assert_float(fx.jolt()).is_greater(0.5)
-		var most := _outside(fx, q, ink)
-		assert_float(most).override_failure_message("어려움 %s: 잔잔할 때 %.1f, 벌컥 %.1f, 맞는 폭 %.1f" % [hard, calm, most, q.rift_width]).is_less(q.rift_width * 1.15)
+		var burst := _most(fx, run, ink)
+		var said := "넓게 %d: 맞는 폭 %.0f → %.0f, 그림/맞는 폭 잔잔 %.2f~%.2f 벌컥 %.2f" % [wide, run.hit_width(q.reach()), run.hit_width(q.rift_len), calm.x, calm.y, burst.y]
+		print("[split-width] ", said)
+		assert_float(burst.y).override_failure_message(said).is_less(1.15)
+		assert_float(calm.y).override_failure_message(said).is_less(1.15)
+		assert_float(calm.x).override_failure_message(said).is_greater(0.4)
+		assert_float(run.hit_width(q.rift_len)).is_equal(q.rift_width)
 		assert_float(fx._lift(0.6, 1.0)).is_greater(0.7)  # 원 안은 확 벌어진다
 		fx.free()
 
 
-## 자란 금 셋의 원 밖에서 보이는 평균 굵기 (px).
-func _outside(fx: QuakeEarthFx, q: QuakeSkill, ink: Image) -> float:
-	var sum := 0.0
-	var n := 0
+var CARDS_WIDE := CARDS.duplicate()
+
+
+## 원 밖에서 보이는 굵기 / 맞는 폭: [맞는 폭이 rift_width보다 넓은 데의 가장 작은 값, 가장 큰 값].
+func _most(fx: QuakeEarthFx, run: EarthSplitRun, ink: Image) -> Vector2:
+	var out := Vector2(INF, 0.0)
 	for p: Dictionary in fx._paths:
 		if not p.has("from"):
 			continue
 		var pts: PackedVector2Array = p["pts"]
-		for k in 200:
-			var s := (k + 0.5) / 200.0
+		for k in 100:
+			var s := (k + 0.5) / 100.0
 			var r := QuakeEarthFx._at(pts, s * (pts.size() - 1)).length()
-			if r < q.reach():
+			if r < run.skill.reach():
 				continue
-			var x := mini(int(QuakeEarthFx.grain(s, 1.0) * ink.get_width()), ink.get_width() - 1)
-			var solid := 0
-			for y in ink.get_height():
-				solid += int(ink.get_pixel(x, y).a > 0.5)
-			sum += float(p["w"]) * QuakeEarthFx.girth(s, 1.0, fx._lift(r / fx.reach, 1.0)) * solid / ink.get_height()
-			n += 1
-	return sum / maxi(n, 1)
+			var solid := 0.0
+			for d in range(-4, 5):  # 그림의 들쭉날쭉한 결은 고른다
+				var x := clampi(int(QuakeEarthFx.grain(clampf(s + d * 0.01, 0.0, 1.0), 1.0) * ink.get_width()), 0, ink.get_width() - 1)
+				for y in ink.get_height():
+					solid += float(ink.get_pixel(x, y).a > 0.5) / ink.get_height() / 9.0
+			var hit := run.hit_width(r)
+			var seen := float(p["w"]) * QuakeEarthFx.girth(s, 1.0, fx._lift(r / fx.reach, 1.0)) * solid / hit
+			out.y = maxf(out.y, seen)
+			if hit > run.skill.rift_width + 8.0:
+				out.x = minf(out.x, seen)
+	return out
+
+
+## 원 바로 밖은 금이 굵은 만큼 넓게 맞고, 먼 끝은 예전 폭 그대로다.
+func test_the_hit_narrows_with_the_crack() -> void:
+	var q := _q()
+	var run := EarthSplitRun.new(q, ctx, Vector2.ZERO)
+	var w := run.ways[1]
+	var last := INF
+	for r in range(int(q.reach()), 341, 5):
+		assert_float(run.hit_width(r)).is_less_equal(last + 0.001)
+		last = run.hit_width(r)
+	assert_float(run.hit_width(q.reach())).is_greater(q.rift_width + 10.0)
+	var foe := _foe(Vector2.ZERO, SOLDIER)
+	for row: Array in [[q.reach() + 4.0, run.hit_width(q.reach() + 4.0)], [335.0, q.rift_width]]:
+		var side: float = row[1] * 0.5 + SkillContext.edge_of(foe)
+		foe.global_position = w * row[0] + w.orthogonal() * (side - 1.0)
+		assert_bool(run._on(run.ways).has(foe)).is_true()
+		foe.global_position = w * row[0] + w.orthogonal() * (side + 1.5)
+		assert_bool(run._on(run.ways).has(foe)).is_false()
 
 
 func test_grain_keeps_ends() -> void:
