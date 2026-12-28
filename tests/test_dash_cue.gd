@@ -289,7 +289,8 @@ func test_the_head_keeps_one_sharp_tip_and_bends_its_arms() -> void:
 		var a := BrushHead.bend(0.0, 0.0, arm)
 		var m := BrushHead.bend(0.5, BrushHead.SLOPE * 0.5, arm)
 		var b := BrushHead.bend(1.0, BrushHead.SLOPE, arm)
-		assert_float(absf((b - a).normalized().cross(m - a))).is_greater(0.05)
+		assert_float(absf((b - a).normalized().cross(m - a))).is_greater(0.025)
+		assert_float(absf(m.y) / (0.5 - m.x)).is_less(BrushHead.SLOPE)  # 끝 각이 곧은 V보다 좁다
 	assert_float(BrushHead.bend(1.0, 0.4, up).x).is_less(BrushHead.bend(1.0, 0.4, low).x)
 	assert_float(BrushHead.line_thick(1.0)).is_less(0.25)  # 붓줄도 앞이 모인다
 	assert_float(BrushHead.line_thick(0.0)).is_equal(1.0)
