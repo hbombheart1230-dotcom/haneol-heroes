@@ -15,6 +15,8 @@ class Piece:
 	var size := 1.0
 	var lean := Vector2.ZERO  ## 졸병 발에서 밑동까지
 	var held := false  ## 받치는 군사 앞의 낮은 토막: 그림을 안 바꾼다
+	var kept: Array = []  ## 다 서서 가만히 있는 그림 [나무·흙, 그림자] (떠 둔 점들)
+	var kept_see := -1.0  ## 떠 둘 때의 진하기
 	var foe := -1  ## 밑에서 솟을 졸병 번호 (-1 = 줄을 잇는 토막)
 
 
@@ -255,6 +257,11 @@ static func unlike(d: PalisadeLineData, wall: Array[Piece], p: Piece) -> void:
 static func wait(d: PalisadeLineData, p: Piece, k: int) -> float:
 	var n: int = d.cuts[p.cell].size() + 1 if p.cell < d.cuts.size() else 1
 	return d.stagger * ((k * 2 + p.id) % n if n % 2 else (k + p.id) % n)
+
+
+## 말뚝이 모두 자리 잡고 아직 스러지지 않아 그림이 한 틀도 안 바뀌는가 (큰 타에 들썩이는 동안은 아니다).
+static func still(d: PalisadeLineData, p: Piece, u: float) -> bool:
+	return u > p.up_u + d.stagger * d.cuts[p.cell].size() + d.rise + d.settle + 0.001 and u < p.sink_u and (u < 0.0 or u > d.lunge.y)
 
 
 ## 나무가 땅 위로 나온 몫 (0 = 땅속, 1 = 다 섬, 넘치면 튀어 오름). late = 이 말뚝이 늦는 시간.
