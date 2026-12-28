@@ -24,6 +24,8 @@ static var last_counts: String = ""
 static var _keep: Array = []
 ## 따라 내려갈 깊이 상한: 영웅 → 기술 → 효과 → 단계 모습 → 얹는 그림 배열 → 그림까지 (6이면 단계 모습 그림이 빠졌다, 끊김 12-11).
 const MAX_DEPTH := 10
+## 예열 그리기 화면 한 변 (px): 그림은 가운데 ±60 안에 모인다. 화면 밖은 그리기에서 빠지니 너무 작게 하지 않는다.
+const SIZE_PX := 256
 
 
 ## 이 판 예열: 모으고, 미리 만들고, 그리기 한 번을 parent 밑에 건다. 반환: 모은 것 (없으면 빈 사전).
@@ -41,20 +43,54 @@ static func run(parent: Node, hero: HeroData, stage: StageTheme, extra: Array = 
 		var layer := FxWarmupLayer.new()
 		layer.textures = found["textures"]
 		layer.hero_id = String(hero.id) if hero else ""
+		for r: Variant in more:  # 원정에서 불려 올 영웅의 전용 셰이더도 데운다
+			if r is HeroData:
+				layer.extra_heroes.append(String((r as HeroData).id))
 		layer.words = found["words"]
 		layer.flow = found["flow"]
 		layer.texts = warm_texts(hero, stage, parent.get_viewport().get_visible_rect().size.x if parent.is_inside_tree() else 0.0)
-		parent.add_child(layer)
+		hide_in_view(parent, layer)
+		FoldRewarm.watch(parent, hero, stage)  # 접고 펼 때 글자판을 새 배율로 다시 데운다 (싸움 가운데 몰리지 않게)
 	last_ms = (Time.get_ticks_usec() - t0) / 1000.0
 	last_counts = "%s textures %d vfx %d sheets %d words %d" % [hero.id if hero else &"-", found["textures"].size(),
 		found["vfx"].size(), found["sheets"].size(), found["words"].size()]
 	return found
 
 
+## 예열 그림판을 본 화면이 아니라 숨은 작은 화면(SubViewport)에 건다 (run과 FoldRewarm이 같이 쓴다).
+static func hide_in_view(parent: Node, layer: Node) -> void:
+	var sv := SubViewport.new()  # 본 화면이 아니라 숨은 작은 화면에 그린다: 막 곱한 알파 재질·COLOR를 스스로 쓰는 셰이더는 modulate를 무시해 첫 틀에 보였다 (32 "이상한 창문")
+	sv.size = Vector2i(SIZE_PX, SIZE_PX)
+	sv.transparent_bg = true
+	sv.use_hdr_2d = parent.get_viewport().use_hdr_2d if parent.is_inside_tree() else false  # 본 화면과 같은 형식이라야 같은 갈래가 데워진다
+	sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	sv.gui_disable_input = true
+	if parent.is_inside_tree():  # 글자판은 배율마다 따로다: 본 화면(canvas_items 늘이기라 폰에서 1보다 큼)과 같은 배율로 그려야 데운 글자를 본 화면이 쓴다
+		sv.oversampling_override = parent.get_viewport().get_oversampling()
+	sv.add_child(layer)
+	parent.add_child(sv)
+
+
+## 판 도중에 적이 바뀔 때 (적장 사냥의 다음 싸움): 그 적들의 효과만 더 예열한다. 설정 자원·글자는 판 시작에 했다.
+static func more(parent: Node, foes: Array) -> void:
+	if not enabled or parent == null or foes.is_empty():
+		return
+	var found := collect(foes)
+	prepare(found)
+	if found["flow"].has(PowderSmoke.SMOKE) or found["flow"].has(PowderJarFx.JAR):
+		PowderSmoke.warm()
+	if skip.has("draw"):
+		return
+	var layer := FxWarmupLayer.new()
+	layer.textures = found["textures"]
+	layer.flow = found["flow"]
+	parent.add_child(layer)
+
+
 ## 싸우는 중 처음 나오는 글자 (경지 오름·타 수·물결 제목·피해 숫자): FxWarmupLayer가 같은 글꼴·크기·테두리로 미리 그린다.
 ## 글꼴은 크기·테두리마다 글자판(텍스처)을 만들고 새 글자마다 다시 올린다 — 싸우는 중이면 폰(S20)이 그 틀에 멈칫했다 (끊김 12-05).
 static func warm_texts(hero: HeroData = null, stage: StageTheme = null, view_w: float = 0.0) -> Array:
-	return TextWarm.texts(hero, stage, view_w)
+	return TextWarmCache.texts(hero, stage, view_w)  # 처음 한 번만 센다 (user:// 파일)
 
 
 ## 따라 내려갈 시작점: 영웅, 무대 적(물결·표·정예·보스), 늦게 불러오는 효과 설정들.
@@ -127,10 +163,14 @@ static func _walk(v: Variant, found: Dictionary, seen: Dictionary, depth: int) -
 		found["vfx"].append(r)
 	if r is SnowSlideData and not found["flow"].has(SnowBalls.SHADER):  # 갈다합 필살의 눈 (30)
 		found["flow"].append_array([SnowBalls.SHADER, SnowBalls.MASS])
+	if r is StrikeFieldData and not found["flow"].has((r as StrikeFieldData).shader()):  # 위험한 곳을 채우는 필살 (33): 표시만 — 그물째 StrikeField.warm이 데운다
+		found["flow"].append((r as StrikeFieldData).shader())
 	if r is BossMarkData and (r as BossMarkData).fold_paper and not found["flow"].has(PaperBurst.SHADER):  # 접히는 그림 폭 (30)
 		found["flow"].append_array([PaperBurst.SHADER, FoldPaper.SHADER, PaperPicture.SHADER])
 	if r is BossHitData and (r as BossHitData).surge and not found["flow"].has(TideBandFx.SHADER):
 		found["flow"].append(TideBandFx.SHADER)
+	if r is BossHitData and (r as BossHitData).split and not found["flow"].has(AxeSplitFx.SHADER):  # 도끼가 가른 땅 (33): 갈로한이 나오는 판만
+		found["flow"].append(AxeSplitFx.SHADER)
 	if r is BossHitData and not found["flow"].has(BossHitFx.JET):  # 맞는 순간 (30): 표시만 — 그물째 BossHitFx.warm이 데운다
 		found["flow"].append(BossHitFx.JET)
 	if r is PowderJarData and not found["flow"].has(PowderJarFx.JAR):  # 던지는 옹기 (30): 표시만 — 그물째 PowderJarFx.warm이 데운다
@@ -142,6 +182,8 @@ static func _walk(v: Variant, found: Dictionary, seen: Dictionary, depth: int) -
 		found["flow"].append_array([PilsalPaper.FACE, PilsalPaper.INK].filter(func(x: Shader) -> bool: return not found["flow"].has(x)))
 	if r is BossFrameData:  # 필살에 맞은 영웅을 휩싸는 불길 (PilsalResult, 모든 대장)
 		found["flow"].append_array([FlowFlames.SHADER].filter(func(x: Shader) -> bool: return not found["flow"].has(x)))
+	if r is RoadFxData and (r as RoadFxData).solid > 0.0 and not found["flow"].has(IceSpikes.DRY):  # 이만주 내려찍기의 마른 붓 송곳 (33)
+		found["flow"].append(IceSpikes.DRY)
 	if r is BossDebuffData and (r as BossDebuffData).kind == BossDebuffData.Kind.CAGE and not found["flow"].has(BossCageView.SHADER):  # 쇠 방패 (29)
 		found["flow"].append(BossCageView.SHADER)
 	if r is BossDebuffData and (r as BossDebuffData).kind == BossDebuffData.Kind.SWALLOW and not found["flow"].has(FrogTongue.SHADER):  # 오이당 혀 (30)
@@ -180,6 +222,8 @@ static func flow_shader(r: Resource) -> Shader:
 		return BambooReapFx.SHADER
 	if r is BladeCutData:
 		return BladeCutFx.SHADER
+	if r is LaneStrikeData:  # 울돌목 물살 (33)
+		return LaneCurrentFx.SHADER if (r as LaneStrikeData).current else null
 	if r is EventArtData:  # 전장 사건 바닥 (31)
 		return (r as EventArtData).shader()
 	if r is PushStrokeData:
@@ -194,6 +238,8 @@ static func flow_shader(r: Resource) -> Shader:
 		return PowderSmoke.SMOKE if (r as BossDebuffData).dash_clear_px > 0.0 else Whiteout.SHADER
 	if r is BossDebuffData and (r as BossDebuffData).kind == BossDebuffData.Kind.GRASS:
 		return VenomGrass.SHADER
+	if r is BossDebuffData and (r as BossDebuffData).kind == BossDebuffData.Kind.DRAG:
+		return SoilWake.SHADER if (r as BossDebuffData).palette else null
 	if r is BossDebuffData and (r as BossDebuffData).kind == BossDebuffData.Kind.STICKY:
 		return HoneyPool.SHADER
 	if r is BossDebuffData and (r as BossDebuffData).kind == BossDebuffData.Kind.FLING:
@@ -204,6 +250,8 @@ static func flow_shader(r: Resource) -> Shader:
 		return AcornFall.SHADER
 	if r is BeeStreamData:
 		return BeeStream.SHADER
+	if r is OutburstData:
+		return OutburstFx.SHADERS[(r as OutburstData).look]
 	if r is PatchLookData:  # 바닥 장판 (27)
 		return PatchFloor.SHADER
 	if r is EnemyAttackData and (r as EnemyAttackData).curtain_px > 0.0:  # 먹비 장막 (30)

@@ -5,6 +5,7 @@ extends RefCounted
 const ROAD := preload("res://data/vfx/road/limanju_leap.tres")
 const FINALE := preload("res://data/vfx/road/limanju_finale.tres")  # 필살의 끝 (BossElementFx.burst)
 const LAND := preload("res://data/vfx/road/limanju_land.tres")  # 평소 도약의 착지
+const SLAM := preload("res://data/vfx/road/limanju_slam.tres")  # 뛰지 않고 겨눈 자리를 찍는 내려찍기
 const WIDTH := 74.0
 
 

@@ -5,7 +5,8 @@
 ; 나무통 하나를 오려 그을린 화약통 — 위에서 비스듬히 본 통, 뚜껑이 보인다 (assets/props/tsushima/powder_keg.png, 같은 크기 142×162) + 코드로 꼰 심지·금빛 불꽃·금빛 위험 고리 (KegDraw). 물약 단지(한산 통·항아리 그림)와 실루엣·색이 다르다.
 [ext_resource type="Script" path="res://scripts/data/powder_keg_data.gd" id="1_keg"]
 [ext_resource type="Texture2D" path="res://assets/props/tsushima/powder_keg.png" id="2_tex"]
-[ext_resource type="Resource" path="res://data/vfx/stage/fire_burst.tres" id="3_burst"]
+[ext_resource type="Resource" path="res://data/vfx/stage/keg_blast.tres" id="3_burst"]
+[ext_resource type="Resource" path="res://data/vfx/stage/keg_staves.tres" id="5_wood"]
 [ext_resource type="Resource" path="res://data/vfx/stage/steam_puff.tres" id="4_smoke"]
 
 [resource]
@@ -29,5 +30,6 @@ enemy_push = 260.0
 hero_push = 150.0
 hero_push_time = 0.28
 shake = 0.45
-blast_vfx = ExtResource("3_burst")
+blast = ExtResource("3_burst")
+staves = ExtResource("5_wood")
 smoke_vfx = ExtResource("4_smoke")

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HardFxData" format=3]
+
+; 어려움 이상의 '하나 더' (33).
+[ext_resource type="Script" path="res://scripts/data/hard_fx_data.gd" id="1_h"]
+[ext_resource type="Resource" path="res://data/vfx/flow/jungnim_leaf_pounce.tres" id="pounce"]
+[ext_resource type="Resource" path="res://data/vfx/flow/jungnim_leaf_raise.tres" id="raise"]
+[ext_resource type="Resource" path="res://data/vfx/hit/acorn_shell.tres" id="shell"]
+
+[resource]
+script = ExtResource("1_h")
+land_leaves = {"chochungdo2_mantis/뛰어 덮치기": ExtResource("pounce")}
+raise_leaves = {"chochungdo2_mantis/beat_stance": ExtResource("raise")}
+shell = ExtResource("shell")
+shell_r = 1.1

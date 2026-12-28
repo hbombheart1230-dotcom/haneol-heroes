@@ -22,3 +22,4 @@ leaf_life = 0.7
 start_k = 0.3
 span = 0.5
 spiral = 0.32
+rough = 1.0

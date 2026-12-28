@@ -17,11 +17,30 @@ extends Resource
 @export var tail_w: float = 0.55
 @export var tip_w: float = 0.2
 @export var tint: Color = Color(1, 1, 1, 0.95)
+@export_group("시트 속 휜 획 (33)")
+## 그림 한 장에 휘어 그려진 획을 그 휜 줄을 따라 읽어 곧은 판정 띠 위에 편다 (BossElementFx.sweep). 획마다 시작 → 붓끝의 점들 (그림 좌표 0~1).
+## 갈라진 띠(EnemyAttackData.strips)는 줄마다 차례로 하나씩, echo_delay초씩 어긋나게. 비면 그림을 곧게 편 띠로 쓴다.
+@export var sheet_lines: Array[PackedVector2Array] = []
+## 획마다 휜 줄에서 옆으로 읽는 반폭 (그림 가로의 몫).
+@export var sheet_half: PackedFloat32Array = PackedFloat32Array()
+## 시작 쪽은 이 몫만큼 좁게 읽는다 (1 = 고르게): 그림의 꼬리가 가늘어도 띠 시작까지 두께가 찬다 (소다 불길).
+@export var sheet_tail: float = 1.0
+## 획마다 [띠 가운데에서 겨눈 쪽으로 비킨 몫, 굵기 몫 (둘 다 띠 폭 기준), 휘는 깊이 (굵기 기준: 가운데가 바깥으로 불룩)].
+## 띠가 하나면 여기 적힌 수만큼 나란히 긋고 (낫 둘), 줄이 갈라졌으면 줄마다 차례로 하나씩.
+@export var lanes: PackedVector3Array = PackedVector3Array([Vector3(0, 1, 0)])
+## 획이 띠의 시작·끝을 넘는 몫 (띠 길이 기준): 마른 꼬리와 붓끝만 조금. 시작이 대장 몸 밑이면 넉넉히 (발톱).
+@export var overrun: Vector2 = Vector2.ZERO
+## 켜면 치기 직전(예고 끝)에 긋기 시작해 마지막 획까지 맞는 순간 다 그어져 있다 (BossElementFx.lead_brush, 묵포공 발톱: 판정은 한꺼번인데 한 줄만 보였다).
+@export var before_hit: bool = false
+## 켜면 그림의 + 쪽(시작 → 끝을 볼 때 오른쪽)이 늘 화면 위로 (불 혀는 위로 솟는다). 끄면 + 쪽 = 겨눈 쪽.
+@export var licks_up: bool = false
 @export_group("세 색")
 ## 몸 = 원소색(맑고 진하게), 테 = 가는 먹(다섯에 하나쯤), 밝은 결 한 줄 (12-23 사용자 '너무 시커멓지 않니'). body_color의 알파 0 = 끔 (그림 색 그대로).
 @export var body_color: Color = Color(0, 0, 0, 0)
 @export var rim_color: Color = Color(0.07, 0.08, 0.1, 1)
 @export var light_color: Color = Color(1, 1, 1, 1)
+## 있으면 그림 밝기로 이 띠에서 색을 찾아 다시 칠한다 (왼쪽 = 어두운 곳). 결·모양은 그대로.
+@export var tone: GradientTexture1D
 @export_group("시간")
 ## 그어짐 (사임당 draw_on 0.24).
 @export var draw_on: float = 0.24
@@ -29,6 +48,10 @@ extends Resource
 @export var grow: float = 1.35
 ## 켜면 부채 획을 몸 아래(기술 그림 층, CombatFeelData.skill_art_z)에 그린다 — 굵은 획이 영웅을 덮지 않게 (갈다합·모용희 12-22). 끄면 지금대로 몸 위.
 @export var under_bodies: bool = false
+## 둘레 획(ring)을 몸 아래에 그린다 (오이당 배 튕기기 33). under_bodies를 켜 둔 다른 둘레 획은 예전 그대로 몸 위라 따로 둔다.
+@export var ring_under: bool = false
+## 켜면 둘레 획의 폭에 몸 배율을 곱하지 않고 바깥 가장자리가 판정 끝에서 멈춘다 (33 욕심 떨치기: 거인 몸 배율로 판정 150px 밖 222px까지 넘쳤다).
+@export var ring_fit: bool = false
 ## 켜면 부채 획의 바깥 가장자리가 판정 끝에서 멈춘다: 다 굵어진 폭의 반만큼 안으로 (구루시마 뱃칼 12-22). 폭은 반지름의 절반까지. 끄면 radius_k대로.
 @export var fit_edge: bool = false
 ## 켜면 부채 획이 나선 없이 판정 바깥 끝을 고르게 따라간다 (fit_edge와 함께, 와키 부채바람 12-22). 끄면 지금대로.
@@ -51,6 +74,8 @@ extends Resource
 ## 칼 닿은 뒤 마를 때까지 굵기가 이 몫까지 가늘어짐 (빨리 식는 칼바람, Codex 12-20).
 @export var thin_to: float = 1.0
 @export var dry: float = 0.36
+## 마르는 동안 이 몫까지 옅어진다 (0 = 색 그대로 갉히기만): 끝난 판정이 남은 것처럼 보이지 않게.
+@export var dry_fade: float = 0.0
 ## 켜면 마를 때 잡음 갉음 없이 획 전체가 알파로 옅어짐 (12-22 묵포공 벌 띠). 끄면 지금대로.
 @export var whole_fade: bool = false
 ## 칼 닿은 뒤 획 전체가 쓸어 가는 쪽으로 더 나아감 (rad, travel_time초 동안 ease-out) — 바람이 지나가는 움직임 (Codex 12-20).
@@ -62,7 +87,7 @@ extends Resource
 @export var straighten: float = 0.0
 ## 둘레(ring) 획: 반지름이 길 따라 안쪽 몫 → 바깥 몫 (판정 고리 안쪽~바깥 사이, 나선이라 원만 있지 않게).
 @export var ring_span := Vector2(0.45, 1.0)
-## 꼬인 줄 (12-20 갈고리 당기기, ElementStrokeFx.twist): 길이 따라 감기는 바퀴 수, 흔들림 폭 = 판정 띠 폭 × twist_amp_k.
+## 꼬인 줄 (12-20 갈고리 당기기, ElementStrokePaths.twist): 길이 따라 감기는 바퀴 수, 흔들림 폭 = 판정 띠 폭 × twist_amp_k.
 ## 둘레 갈래마다 흔들림 몫 (0 = 고르게): 각 ±15°·길이 ±25%·굵기 ±30% × vary (찍어 낸 바람개비처럼 안 보이게).
 @export var vary: float = 0.0
 @export var twist_turns: float = 2.5
@@ -112,6 +137,8 @@ extends Resource
 @export var cut_size := Vector2(300, 120)
 @export var cut_at: float = 0.033
 @export var cut_life: float = 0.1
+## 붓털에 곱하는 색 (흰색 = 그대로).
+@export var cut_tint: Color = Color.WHITE
 
 
 func strokes(tier: int) -> int:

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="FlowBurstData" format=3]
+
+; 배 갑판에 포탄이 떨어질 때 튀는 널조각 (33): 돌이 아니라 나무.
+[ext_resource type="Script" path="res://scripts/data/flow_burst_data.gd" id="1_b"]
+[ext_resource type="Resource" path="res://data/vfx/flow/soil_palette.tres" id="pal"]
+
+[resource]
+script = ExtResource("1_b")
+palette = ExtResource("pal")
+fire = false
+shards = 10
+sparks = 0
+shard_px = Vector2(8, 15)
+shard_long = 2.4
+shard_color = Color(0.5, 0.36, 0.23, 1)
+shard_edge = Color(0.74, 0.58, 0.4, 1)
+shard_dark = Color(0.18, 0.14, 0.11, 1)
+spread = 1.6
+reach = Vector2(0.35, 1.05)
+up = Vector2(220, 420)
+gravity = 1300.0
+shard_life = 0.8

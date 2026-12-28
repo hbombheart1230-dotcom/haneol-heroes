@@ -8,7 +8,9 @@ static func on_attack_result(e: Enemy, r: EnemyAttack.Result) -> void:
 	EnemyLeap.land(e)  # 솟기·뛰기: 그림자 자리에 몸이 나타나며 내려친다
 	SlamWeight.land(e)  # 떨어지던 추가 닿는다: 쿵 (땅 갈라짐·돌먼지·흔들림)
 	TellSound.strike(e, d)  # 휘두름·내려침·발사 소리 (E1)
-	if not PilsalShapeFx.took(e) and not BossDebuff.own_art(d):  # 필살의 새 모양은 치는 획이 따로, 사슬·혀는 제 그림이 있다 (옛 획이 덮지 않게)
+	if PilsalShapeFx.took(e):  # 필살의 새 모양은 치는 그림이 따로 (옛 획이 덮지 않게). 마지막 칼의 당김·흔들림·멈춤은 대장마다 같다
+		PilsalCam.boss_strike(e, d)
+	elif not BossDebuff.own_art(d):  # 사슬·혀는 제 그림이 있다
 		EnemyAttackFx.strike(e)  # 지휘관 휘두름 자취·맞닿음 터짐 (겉모습만, 돌진 전 자리에서)
 	TroopHitFx.strike(e)  # 졸개·정예·중장 친 순간 번쩍·먹 호·병종 그림 (겉모습만, 12-17)
 	if r == EnemyAttack.Result.FIRED:
@@ -224,6 +226,7 @@ static func fire_arrow(e: Enemy) -> void:
 		a.shooter = e
 		a.volley_key = VolleyBeat.key_for(e)
 		a.visual_scale = e.data.shot_scale if e.data else 1.0
+		a.streak = ShotTrailData.streak_of(e, d)
 		if d.stick_on_miss and MetaRef.valid(e.target) is Player:  # 쏠 때 영웅 자리에서 꽂힌다
 			a.stick_at = tip.distance_to((MetaRef.valid(e.target) as Player).global_position)
 		e.get_parent().add_child(a)

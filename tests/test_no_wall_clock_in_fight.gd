@@ -39,6 +39,8 @@ const ALLOWED := {
 	"res://scripts/skills/finisher_bite.gd": "마무리 멈춤 풀기 (시뮬은 멈춤 끔)",
 	"res://scripts/skills/skill_caster.gd": "기술 제스처 시각 (#10, 자동 조작은 '실제 × K'로 바꿈)",
 	"res://scripts/skills/skill_hit_stop.gd": "멈춤 풀기 (시뮬은 멈춤 끔)",
+	"res://scripts/heroes/yi_sun_sin/yi_crescent_fx.gd": "칼바람 줄을 막 그은 뒤 적 밑 층으로 내리는 그림 시각 (z_index만, 판 결과에 안 닿음, 12-28)",
+	"res://scripts/world/floor_spread.gd": "바닥 셰이더 미리 그리기 노드를 0.2초 뒤 지움 (그림만, 판 결과에 안 닿음, 12-28)",
 }
 ## 그림·UI라도 게임 빠르기를 바꾸는 파일은 실제 시각을 못 쓴다 (12-26: skill_cutin이 8초 간격을 실제 시각으로 재고 게임을 느리게 해
 ## 광개토 만주 시뮬 24판 중 10판이 같은 씨앗인데 갈렸다. 그림이라고 통째로 빼 줘서 못 잡았다).

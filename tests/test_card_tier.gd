@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 패 등급 (사용자 2026-12-02): 보통(하양) · 솜씨(파랑, 기술의 보이는 효과) · 짝(노랑) · 큰 변형(갈색) · 비움(보라).
+## 패 등급 (사용자 2026-12-02): 일반(하양) · 기술(파랑, 줄을 채우는 패) · 짝패(노랑) · 변형(구리) · 비움.
 ## 짝패 여는 난이도 (SynergyDef.min_level): 사용자 2026-12-02 결정으로 데이터는 모두 0 = 보통부터. 문턱 위 판에서만 켜지고,
 ## 아래 판에서는 가중치·"짝:" 줄·짝 등급도 없다 (문턱 자체는 그대로 쓸 수 있게 남김).
 
@@ -24,6 +24,17 @@ func test_tiers() -> void:
 	assert_int(CardTier.of(_up(&"haeryong_deep"), false, null)).is_equal(CardTier.Tier.SKILL)  # 겹물결
 	assert_int(CardTier.of(YI.major_pool.upgrades[0], true, null)).is_equal(CardTier.Tier.MAJOR)
 	assert_int(CardTier.of(_up(&"pado_more"), false, SynergyDef.new())).is_equal(CardTier.Tier.PAIR)
+
+
+## 변형이 없는 큰 고르기 손에 짝패가 나와도 짝패 등급 (변형 띠·구리 테가 붙지 않는다).
+func test_pair_card_in_major_hand_stays_pair() -> void:
+	var pair_card: UpgradeDef = null
+	for u in YI.major_pool.upgrades:
+		if u.id == &"pair_wave":
+			pair_card = u
+	assert_object(pair_card).is_not_null()
+	assert_int(CardTier.of(pair_card, true, null)).is_equal(CardTier.Tier.PAIR)
+	assert_int(CardTier.of(YI.major_pool.upgrades[0], true, null)).is_equal(CardTier.Tier.MAJOR)
 
 
 func test_tier_data_no_seal_red() -> void:

@@ -34,11 +34,6 @@ static func many_of(level: int) -> int:
 	return (level >> 16) & 0xf
 
 
-## 완성의 그림도 네 장 끝의 밝기와 겹으로 (끝 칸은 세 겹에 밝기까지 올라 먹이 흰빛·하늘빛으로 떴다, 메인 12-26). 크기 칸은 그대로.
-static func calm(level: int) -> int:
-	return pack(mini(flair_of(level), 2), wide_of(level), many_of(level)) if packed(level) else level
-
-
 static func count(sk: SkillDef, row: StringName) -> int:
 	return int(sk.get_meta(row, 0)) if sk else 0
 
@@ -63,7 +58,8 @@ static func skill_of(b: RunBuild, u: UpgradeDef) -> SkillDef:
 	return b.target_of(u.mods[0].target) as SkillDef if b and u and u.row != &"" and not u.mods.is_empty() else null
 
 
-## 한 장 올린다. 둘 다 차는 순간이면 저절로 붙을 큰 변형을 돌려준다 (없으면 null).
+## 한 장 올린다. 둘 다 차는 순간 변형이 있는 칸은 변형 고르기를 기다리고 (저절로 붙는 것 없음, 사용자 12-27 "6번째 자동 변형은 빼자"),
+## 변형이 없는 칸이면 저절로 붙을 완성을 돌려준다 (없으면 null).
 static func add(b: RunBuild, u: UpgradeDef) -> UpgradeDef:
 	var sk := skill_of(b, u)
 	if sk == null:
@@ -71,9 +67,13 @@ static func add(b: RunBuild, u: UpgradeDef) -> UpgradeDef:
 	var was := done(sk)
 	sk.set_meta(u.row, count(sk, u.row) + 1)
 	sk.vfx_level = level_for(count(sk, &"wide"), count(sk, &"many"))
-	if done(sk) and not was and FormSides.sided(b.hero, u.mods[0].target):  # 32: 완성은 저절로 붙고, 그 위에서 변형을 고른다 (손에 세 장)
-		b.pending_forms.append(u.mods[0].target)
-	return finish_of(b, u) if done(sk) and not was else null
+	if was or not done(sk):
+		return null
+	if FormSides.sided(b.hero, u.mods[0].target):
+		if not b.form_taken.has(u.mods[0].target):
+			b.pending_forms.append(u.mods[0].target)
+		return null
+	return finish_of(b, u)
 
 
 ## 이 기술의 완성 (큰 변형 하나, UpgradeDef.auto).
@@ -86,10 +86,10 @@ static func finish_of(b: RunBuild, u: UpgradeDef) -> UpgradeDef:
 	return null
 
 
-## steps장 고르면 완성되는 패인가 (금테).
+## steps장 고르면 완성이 저절로 붙는 패인가 (금테). 변형을 고르는 칸의 마지막 장은 평소 패 그대로 (이름·테두리).
 static func completes(b: RunBuild, u: UpgradeDef, steps: int) -> bool:
 	var sk := skill_of(b, u)
-	if sk == null or done(sk):
+	if sk == null or done(sk) or FormSides.sided(b.hero, u.mods[0].target):
 		return false
 	var other := &"many" if u.row == &"wide" else &"wide"
 	return count(sk, other) >= full() and count(sk, u.row) + steps >= full()
@@ -113,6 +113,16 @@ static func place(b: RunBuild, u: UpgradeDef, stacks: Dictionary) -> UpgradeDef:
 	var room: Array = b.hero.upgrade_pool.upgrades.filter(open)
 	var same := room.filter(func(c: UpgradeDef) -> bool: return c.mods[0].target == slot)
 	return same[0] if not same.is_empty() else (room[0] if not room.is_empty() else null)
+
+
+## 두 줄을 다 채운 기술이 하나라도 있나 (고른 장 수로만 센다).
+static func any_done(pool: UpgradePool, stacks: Dictionary) -> bool:
+	var filled := {}
+	for c in pool.upgrades:
+		if c and c.row != &"" and not c.mods.is_empty():
+			var slot: StringName = c.mods[0].target
+			filled[slot] = int(filled.get(slot, 0)) + mini(int(stacks.get(c.id, 0)), full())
+	return filled.values().any(func(n: int) -> bool: return n >= full() * 2)
 
 
 ## 이 패의 뽑기 배율: 덤을 받는 기술의 두 패면 row_pull, 아니면 1.

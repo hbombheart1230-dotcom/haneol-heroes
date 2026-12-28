@@ -27,10 +27,16 @@ static func strike(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet) -> bool:
 	var from := e.attack.aim_origin if e.attack.aim_origin != Vector2.ZERO else e.global_position
 	var aim := e.attack.aim_dir.normalized()
 	var to := from + aim * d.length
-	if r.kind != RoadFxData.Kind.PULL:
-		return play(r, from, to, d.width) != null
+	var tier := FxWeightData.tier_of(e, d)
+	var w := FxWeightData.data()
+	if r.kind != RoadFxData.Kind.PULL:  # 등급: 띠 폭(판정 밖 over_max까지)·조각, 4단계는 옆에 금 한 줄 더
+		r = w.thick(r, tier, ["shard_px"])
+		if w.again(tier) > 0:
+			var side := aim.orthogonal() * d.width * w.SIDE_AGAIN
+			play(r, from + side, to + side, d.width * w.THICK_AGAIN)
+		return play(r, from, to, d.width * w.art_k(tier)) != null
 	var g := grab(e, d, from, aim)
-	var n := play(r, from, to, d.width, g, e.attack.last_hit)
+	var n := play(r, from, to, d.width * w.art_k(tier), g, e.attack.last_hit)
 	if n:
 		n.owner_ref = weakref(e)
 		n._show()
@@ -73,8 +79,25 @@ static func play(r: RoadFxData, from: Vector2, to: Vector2, band_w: float, grab:
 
 ## 둥근 판 (RoadFxData.disc): 가운데 at, 맞는 거리 reach (판의 반지름 = reach × cover).
 static func burst(r: RoadFxData, at: Vector2, reach: float) -> RoadFx:
+	if r == null:
+		return null
 	var radius := reach * r.cover
 	return play(r, at - Vector2(radius, 0), at + Vector2(radius, 0), radius * 2.0)
+
+
+## 발밑의 작은 판: 달리는 쪽(way)으로 길쭉하고(넓이는 그대로) 판마다 조각 수·돌림이 다르다 (이만주 사냥개 33).
+const STRETCH := 1.28
+
+
+static func paw(r: RoadFxData, at: Vector2, reach: float, way: Vector2) -> RoadFx:
+	var n := burst(r, at, reach)
+	if n == null:
+		return null
+	var turn := way.angle() + VfxRng.range_f(-0.25, 0.25)
+	var grow := Vector2(STRETCH, 1.0 / STRETCH) * VfxRng.range_f(0.94, 1.06)
+	n.global_transform = Transform2D(turn, grow, 0.0, at - Vector2.from_angle(turn) * n.length * 0.5 * grow.x)
+	(n.material as ShaderMaterial).set_shader_parameter("rays", float(VfxRng.range_i(4, 7)))
+	return n
 
 
 static func make(r: RoadFxData, long: float, band_w: float, turn: float, grab: Vector2 = Vector2.ZERO, held: bool = false) -> RoadFx:
@@ -97,6 +120,7 @@ static func make(r: RoadFxData, long: float, band_w: float, turn: float, grab: V
 	if r.kind == RoadFxData.Kind.CRACK:
 		m.set_shader_parameter("disc", 1.0 if r.disc else 0.0)
 		m.set_shader_parameter("snap", r.snap)
+		m.set_shader_parameter("solid", r.solid)
 	if r.kind == RoadFxData.Kind.PULL:
 		m.set_shader_parameter("hook_x", grab.x)
 		m.set_shader_parameter("drag_px", grab.y)

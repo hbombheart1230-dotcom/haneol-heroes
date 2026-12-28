@@ -279,6 +279,26 @@ func test_tilted_band_matches_its_picture_and_hits_the_front() -> void:
 	assert_float(way.dot(HeroBlow.blade_dir(Vector2.DOWN, d.sweep_side))).is_greater(0.0)
 
 
+## 33: 죽림공의 남은 낫질(피함 읽기, 뽑기 기술의 낫)도 부채가 아니라 낫 2연과 같은 비스듬한 띠. 360도 대숲과 필살 앞발은 그대로.
+func test_jungnim_sickles_are_all_tilted_bands() -> void:
+	var boss := load("res://data/enemies/chochungdo2_mantis.tres") as EnemyData
+	var todo: Array = boss.patterns + load("res://data/enemies/draw/jungnim_pool.tres").skills
+	var seen := 0
+	while not todo.is_empty():
+		var a: EnemyAttackData = todo.pop_back()
+		if a == null:
+			continue
+		todo.append(a.follow_up)
+		if a.level_up:
+			todo.append_array(a.level_up.follow_by_level)
+		if a.live_anim == &"l_claw":
+			seen += 1
+			assert_bool(a.swept()).is_true()
+			assert_float(a.band_tilt_deg).is_equal(-35.0)
+			assert_int(a.pick_kind).is_equal(int(EnemyAttackData.Kind.CONE))
+	assert_int(seen).is_greater_equal(3)
+
+
 ## 되갚을 기회는 이어치기의 마지막 타에만 (12-24 사용자 승인): 앞의 타를 받아쳐 끊지 못한다. 홑 공격의 신호는 그대로.
 func test_counter_cue_only_on_the_last_link() -> void:
 	for d: EnemyAttackData in [_named(OSHIWAKE, "칼 베기"), _named(OIDANG, "앞발 후려치기")]:

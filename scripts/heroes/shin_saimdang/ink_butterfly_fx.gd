@@ -2,7 +2,7 @@ class_name InkButterflyFx
 extends Node2D
 ## 짝패 '먹에서 난 나비' (32, 메인 12-26): 땅에 번진 먹이 지나간 길을 접는 금으로 삼아 반으로 접혀 일어서고 (데칼코마니), 다시 펴질 때는 날개다. 큰 나비 한 마리가 떼 위를 한 번 쓸고 결을 따라 갈라져 먹으로 흩어진다.
 ## 날개 넷은 한 그물 (피어난 그림의 몰골 셰이더 sa_bloom에 먹빛): 그물의 점마다 '번진 먹의 자리'와 '날개의 자리'를 두고, 접혀 있는 동안 옮긴다. 새 그림 없음.
-## 접히는 동안은 몸 아래 층, 떠오르면 적 위. 영웅과 대장·중장의 몸은 덮지 않는다 (그 뒤로 지나가는 것처럼 비운다).
+## 접히는 동안은 몸 아래 층, 떠오르면 적 위. 영웅과 대장·중장의 몸은 덮지 않는다 (스친 획만 0.3초 대장 위에도. 그 뒤로 지나가는 것처럼 비운다).
 
 const SHUT := 0.15     ## 먹이 다 접힌 초
 const HOLD := 0.06     ## 날개를 맞대고 서 있는 초
@@ -21,7 +21,10 @@ const WET: Array[Color] = [Color(0.13, 0.06, 0.19), Color(0.17, 0.09, 0.25), Col
 const DRY: Array[Color] = [Color(0.2, 0.09, 0.32), Color(0.82, 0.66, 0.98), Color(0.15, 0.06, 0.24), Color(0.13, 0.05, 0.2)]  ## 날개: 짙은 밑동, 맑은 보라, 먹으로 두른 끝
 const HERO := Rect2(0, -64, 46, 82)  ## 영웅 몸 [가운데, 반 크기]
 const NAMES: Array[StringName] = [&"deep", &"mid", &"paper", &"pool"]
-const MARK := 0.2
+const MARK := 0.3
+const TELL := 0.5       ## 대장이 치는 예고 동안 그 몸 위 획의 진하기 몫 (몸짓이 예고라서)
+const CUT := 0.07       ## 스친 획이 다 그어지는 초
+const TRAIL := 34.0     ## 날개 끝이 끄는 획의 굵기 px
 const STROKES := 4     ## 획을 긋는 졸병 수 (맞는 차례)
 
 var _t := 0.0
@@ -38,6 +41,7 @@ var _shade: Node2D  ## 땅의 그림자 (몸 아래)
 var _ink: Node2D    ## 접히는 먹 (몸 아래)
 var _wing: Node2D   ## 나는 날개
 var _body: Node2D
+var _cut: Node2D     ## 날개 끝이 끄는 획과 스친 획: 날개 위에 (밑에 깔리면 스치는 순간이 안 보인다)
 
 
 ## line = 먹이 번진 길, way = 나는 길 (모두 세계 자리).
@@ -71,6 +75,7 @@ static func start(ctx: SkillContext, line: PackedVector2Array, way: PackedVector
 	n._ink.material = n._mat
 	n._wing.material = n._mat
 	n._body = n._layer(n, n._paint_body)
+	n._cut = n._layer(n, n._paint_cuts)
 	return n
 
 
@@ -81,13 +86,24 @@ func _layer(to: Node, paint: Callable) -> Node2D:
 	return c
 
 
-## 나비가 친 적: 나는 쪽으로 스친 먹 획 하나 (대장급과 처음 넷만).
+## 나비가 친 적: 나는 쪽으로 날개가 스치고 간 갈라진 붓 획 하나 (대장급과 처음 넷만).
 func mark(en: Enemy) -> void:
 	var big := StrongestFoe.rank(en) >= 2
 	if not big:
 		_left -= 1
 	if big or _left >= 0:
-		_marks.append({"at": en.global_position - global_position + Vector2(0, -26), "t": _t, "dir": Vector2.from_angle(_face() + VfxRng.range_f(-0.3, 0.3)), "size": 100.0 if big else VfxRng.range_f(56.0, 74.0)})
+		_marks.append({"at": en.global_position - global_position + Vector2(0, -26), "t": _t, "dir": Vector2.from_angle(_face() + VfxRng.range_f(-0.25, 0.25)), "size": 190.0 if big else VfxRng.range_f(115.0, 145.0), "bend": 0.2 if _marks.size() % 2 == 0 else -0.2,
+			"boss": weakref(en) if big else null, "dim": TELL if big and _telling(en) else 1.0})
+
+
+static func _telling(e: Enemy) -> bool:
+	return e.attack != null and e.attack.state == EnemyAttack.State.WINDUP
+
+
+## 획의 진하기 몫 한 걸음: 예고 동안 TELL로, 아니면 1로 (0.05초에 걸쳐). boss = 졸병이면 null.
+static func dim_step(now: float, boss: WeakRef, delta: float) -> float:
+	var e: Enemy = boss.get_ref() as Enemy if boss else null
+	return move_toward(now, TELL if e and _telling(e) else 1.0, delta * 10.0)
 
 
 func life() -> float:
@@ -98,10 +114,12 @@ func _process(delta: float) -> void:
 	_t += delta
 	if _t >= life():
 		queue_free()
+	for m in _marks:
+		m["dim"] = dim_step(m["dim"], m["boss"], delta)
 	var k := smoothstep(SHUT * 0.7, LIFT, _t)  # 접힌 먹에 빛깔이 돈다
 	for i in NAMES.size():
 		_mat.set_shader_parameter(NAMES[i], WET[i].lerp(DRY[i], k))
-	for c: Node2D in [self, _shade, _ink, _wing, _body]:
+	for c: Node2D in [self, _shade, _ink, _wing, _body, _cut]:
 		c.queue_redraw()
 
 
@@ -204,10 +222,14 @@ static func _seen(at: Vector2, skip: Array) -> float:
 	return a
 
 
-## 붓 획 묶음에서 몸 자리의 점을 비운다.
-func _spare(b: SaBrushBatch) -> void:
+## 붓 획 묶음에서 몸 자리의 점을 비운다 (from번째 점부터, all이 아니면 영웅 몸만).
+func _spare(b: SaBrushBatch, from: int = 0, all: bool = true) -> void:
+	if from >= b.pts.size():
+		return
 	var skip := _covers()
-	for i in b.pts.size():
+	if not all:
+		skip = skip.slice(0, 1 if is_instance_valid(_hero) else 0)
+	for i in range(from, b.pts.size()):
 		b.cols[i].a *= _seen(b.pts[i], skip)
 
 
@@ -238,33 +260,46 @@ func _paint_body() -> void:
 	b.flush(_body, SaBrushBatch.STREAK)
 
 
-## 날개 끝이 끌고 가는 먹 자락 둘과 적 위의 획.
-func _draw() -> void:
+## 날개 끝이 끌고 가는 붓 획 둘과, 스친 적 위의 획.
+func _paint_cuts() -> void:
 	var b := SaBrushBatch.new()
 	var u := _far()
 	if u > 0.0 and gone() < 1.0:
-		var off := _tangent().orthogonal() * SIZE * 0.62
+		var open := spread_at(_t)
+		var up := sqrt(maxf(1.0 - minf(open, 1.0) * minf(open, 1.0), 0.0)) * 0.92
+		var tip := point_at(0, 1.0, 0.0, 1.0, _long)  # 앞날개 끝: 날갯짓을 따라 (_paint_wings와 같은 셈)
 		for side: float in [-1.0, 1.0]:
 			var tail := PackedVector2Array()
+			var off := Vector2(tip.x, tip.y * side * open).rotated(_face()) - Vector2(0, absf(tip.y) * up)
 			for i in 7:
-				tail.append(SaBrushBatch.along(_way, maxf(u - 0.42 * (1.0 - i / 6.0), 0.0)) + off * side * (0.7 + 0.3 * i / 6.0) - Vector2(0, HIGH))
-			b.ribbon(tail, 15.0, Color(SaBrushBatch.VIOLET, 0.6 * (1.0 - gone())))
-	var end := gone()
-	if end > 0.0 and end < 1.0:  # 터짐: 나비가 날던 쪽으로 먹이 되어 뿌려진다
-		var turn := _tangent().angle()
-		var at := SaBrushBatch.along(_way, 1.0) - Vector2(0, HIGH)
-		var u2 := 1.0 - pow(1.0 - end, 3.0)
-		for i in _spray.size():
-			var way := _spray[i].rotated(turn)
-			var c := (SaBrushBatch.INK if i % 3 != 1 else SaBrushBatch.VIOLET)
-			b.ribbon(SaBrushBatch.arc(at + way * 0.1, at + way, 0.16 if i % 2 == 0 else -0.16, 8), 20.0 + 9.0 * (i % 3), Color(c, 1.0 - end * end), clampf(end * 1.2 - 0.45, 0.0, 0.8), maxf(u2, 0.05))  # 마른 붓결
+				tail.append(SaBrushBatch.along(_way, maxf(u - 0.42 * (1.0 - i / 6.0), 0.0)) + off * (0.7 + 0.3 * i / 6.0) - Vector2(0, HIGH))
+			SaThreadFx.hairs(b, tail, TRAIL, func(x: float) -> float: return 0.25 + 0.75 * x, 0.0, 1.0, (1.0 - gone()) * smoothstep(0.0, 0.15, u))
 	_spare(b)
+	var first := b.pts.size()
 	for m in _marks:
 		var k := (_t - float(m["t"])) / MARK
 		if k < 0.0 or k >= 1.0:
 			continue
 		var go: Vector2 = (m["dir"] as Vector2) * float(m["size"])
-		var line := SaBrushBatch.arc((m["at"] as Vector2) - go * 0.6, (m["at"] as Vector2) + go * 0.6, 0.14, 7)
-		ScrollBloomFx._slash(b, line, float(m["size"]) * 0.17, Color(SaBrushBatch.INK, 1.0 - k * k), clampf(k * 1.6 - 0.7, 0.0, 0.9), minf(k * 4.0, 1.0))
-		ScrollBloomFx._slash(b, line, float(m["size"]) * 0.06, Color(SaBrushBatch.LIGHT, 1.0 - k * k), clampf(k * 1.6 - 0.7, 0.0, 0.9), minf(k * 4.0, 1.0))
+		var line := SaBrushBatch.arc((m["at"] as Vector2) - go * 0.55, (m["at"] as Vector2) + go * 0.6, float(m["bend"]), 10)
+		SaThreadFx.hairs(b, line, float(m["size"]) * 0.3, func(x: float) -> float: return smoothstep(0.0, 0.2, x + 0.1) * (1.0 - 0.55 * x),
+			clampf(k * 1.5 - 0.6, 0.0, 0.85), clampf((_t - float(m["t"])) / CUT, 0.15, 1.0), (1.0 - k * k * k) * float(m["dim"]))
+	_spare(b, first, false)  # 스친 획은 대장 몸 위에도 (0.3초)
+	b.flush(_cut, SaBrushBatch.LINE)
+
+
+## 끝에서 나비가 날던 쪽으로 먹이 되어 뿌려진다.
+func _draw() -> void:
+	var end := gone()
+	if end <= 0.0 or end >= 1.0:
+		return
+	var b := SaBrushBatch.new()
+	var turn := _tangent().angle()
+	var at := SaBrushBatch.along(_way, 1.0) - Vector2(0, HIGH)
+	var u2 := 1.0 - pow(1.0 - end, 3.0)
+	for i in _spray.size():
+		var way := _spray[i].rotated(turn)
+		var c := (SaBrushBatch.INK if i % 3 != 1 else SaBrushBatch.VIOLET)
+		b.ribbon(SaBrushBatch.arc(at + way * 0.1, at + way, 0.16 if i % 2 == 0 else -0.16, 8), 20.0 + 9.0 * (i % 3), Color(c, 1.0 - end * end), clampf(end * 1.2 - 0.45, 0.0, 0.8), maxf(u2, 0.05))  # 마른 붓결
+	_spare(b)
 	b.flush(self, SaBrushBatch.STREAK)

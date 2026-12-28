@@ -69,6 +69,8 @@ func has_bolt() -> bool:
 ## 회전 속도(라디안/초). true면 방향(dir) 쪽으로 돌려 놓는다 (베기·유성·벼락길).
 @export var decal_spin: float = 0.0
 @export var decal_align: bool = false
+## 1보다 크면 방향(dir) 쪽으로 이만큼 길쭉하게 (그림이 어느 각으로 돌아 있든, VfxLongDecal). 폭은 그대로.
+@export var decal_long: float = 1.0
 ## 그림이 원래 가리키는 방향(도, 0 = 오른쪽). 맞출 때 빼 준다 (번개 그림은 아래 = 90).
 @export var decal_angle_deg: float = 0.0
 ## 붓으로 칠해지지 않고 맞는 칸에 온전히 나온다 (대장 내려찍기처럼 첫 칸에 힘이 있어야 하는 그림, BossBrush.adopt가 건너뜀).
@@ -181,7 +183,7 @@ func glow_for(level: int) -> float:
 ## 밝기 배율 (조각·그림·띠).
 func bright_for(level: int) -> float:
 	var g := _growth()
-	return dim * (g.bright_at(level) if g else 1.0 + level_glow * level_of(level))
+	return g.bright_at(level) if g else 1.0 + level_glow * level_of(level)
 
 
 ## 금빛 고리를 두를 단계인지.
@@ -192,10 +194,14 @@ func ring_for(level: int) -> bool:
 	return g.ring_at(level) if g else level_of(level) >= ring_level
 
 
+## 화면 상한 배율 (33): 상한에 걸리는 판정 맞춤 그림을 줄이는 값 (정예 터짐 0.85).
+@export var cap_mult: float = 1.0
+
+
 ## 화면 너비 대비 상한 (성장 단계가 있으면 단계별, 없으면 base).
 func screen_cap_for(level: int, base: float) -> float:
 	var g := _growth()
-	return g.cap_at(level) if g and base > 0.0 else base
+	return (g.cap_at(level) if g and base > 0.0 else base) * cap_mult
 
 
 @export_group("연출 · 조각 등장")
@@ -311,12 +317,12 @@ enum PieceMode { RADIAL, SCROLL }
 @export var hand_art: Texture2D
 ## 바닥 자국 (금 간 바닥·물자국·불탄 자국). 비면 공용 먹 웅덩이를 ground_color로 물들여 씀.
 @export var ground_art: Texture2D
+## 바닥 그림에 곱하는 색 (흰색 = 그대로).
+@export var ground_art_tint: Color = Color.WHITE
 ## 흩어지는 조각 (물보라 덩어리·돌 조각·꽃잎…). 여러 장이면 번갈아. 비면 shape 모양 입자.
 @export var part_art: Array[Texture2D] = []
 ## 켜면 그림이 잡음에 갉히지 않고 알파로 통째 사라진다 (VfxWholeFade 층, 12-22 묵포공 벌 — 작은 생물 그림이 흙 튐 조각으로 쪼개지지 않게). 끄면 지금대로.
 @export var whole_fade: bool = false
-## 그림 밝기 배율 (1 = 그대로): 낮추면 밝은 결이 희게 뜨지 않고 먹으로 가라앉는다 (사임당 화폭 완성).
-@export var dim: float = 1.0
 ## 켜면 조각 그림을 color로 물들인다 (흰 붓 그림 한 장을 전장마다 다른 색 먼지로, 걸음 먼지). 끄면 그림 색 그대로.
 @export var part_tint: bool = false
 

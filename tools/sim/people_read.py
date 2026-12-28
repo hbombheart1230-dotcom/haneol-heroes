@@ -115,7 +115,7 @@ def stage(arm, games, errs):
             for x in v:
                 by[x["who"]].append(x)
             per = lambda q: ci([mean(float(x[q]) for x in xs) for xs in by.values()])
-            if s == "모두":  # 한 사람이 네 판: 사람 단위 폭
+            if s == "모두" or len(v) > len(by):  # 한 사람이 여러 판: 사람 단위 폭
                 m, lo, hi = (100 * z for z in per("win"))
                 lo, hi = max(lo, 0), min(hi, 100)
             else:
@@ -132,17 +132,16 @@ def stage(arm, games, errs):
                 dm[name] += r[11]
                 who[name].add(x["who"])
         print("  %s (모두 %d번, 피해 %d):" % (s, sum(n.values()), sum(dm.values())), " · ".join("%s %d번 %d, %d명" % (a, c, dm[a], len(who[a])) for a, c in n.most_common(5)))
-    print("\n같은 사람의 다른 전장과 판 점수 차이")
+    print("\n같은 사람의 다른 전장 평균과의 차이 (사람마다 그 전장 평균 − 다른 전장들의 평균)")
     for s in sts:
-        own = {x["who"]: x["score"] for k, x in G.items() if k[0] == s}
-        rest = defaultdict(list)
-        for k, x in G.items():
-            if k[0] != s:
-                rest[x["who"]].append(x["score"])
-        d = [own[w] - mean(rest[w]) for w in own if w in rest]
-        if len(d) > 1:
-            c = ci(d)
-            print("  %s %+.2f (%+.2f~%+.2f) %s" % (s, *c, "가림" if c[1] > 0 or c[2] < 0 else "모름"))
+        for q, name, z in (("score", "판 점수", 1), ("win", "이긴 몫 %p", 100), ("dpm", "피해/분", 1)):
+            cell = defaultdict(lambda: defaultdict(list))
+            for k, x in G.items():
+                cell[x["who"]][k[0]].append(z * float(x[q]))
+            d = [mean(v[s]) - mean(mean(v[o]) for o in v if o != s) for v in cell.values() if s in v and len(v) > 1]
+            if len(d) > 1:
+                c, loo = ci(d), [mean(d[:i] + d[i + 1:]) for i in range(len(d))]
+                print("  %s %s %+.2f (%+.2f~%+.2f) %s, 한 사람 빼면 %+.2f~%+.2f" % (s, name, *c, "가림" if c[1] > 0 or c[2] < 0 else "모름", min(loo), max(loo)))
     for s in sts:
         lost = [x for k, x in G.items() if k[0] == s and not x["win"]]
         print("  %s 진 판 %d, 진 자리 %s, 사람 %s" % (s, len(lost), dict(Counter(x["died"] for x in lost)), sorted((NAMES[x["group"]], x["who"]) for x in lost)))

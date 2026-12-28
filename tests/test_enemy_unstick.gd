@@ -56,6 +56,22 @@ func test_wedged_enemy_rises_near_hero() -> void:
 	assert_bool(SpawnEntry.rising(e)).is_true()
 
 
+## 화면이 있으면 옮긴 자리는 늘 화면 밖 (보는 앞에서 툭 옮겨지지 않게, 12-27).
+func test_moved_enemy_never_lands_on_the_screen() -> void:
+	var cam: Camera2D = auto_free(Camera2D.new())
+	add_child(cam)
+	cam.zoom = Vector2(2, 2)
+	cam.make_current()
+	cam.force_update_scroll()
+	var half := sp.view_half()
+	assert_float(half.x).is_less(INF)
+	for i in 12:
+		var e := _enemy(MOUSE, Vector2(900, -400))
+		e.unstick.relocate(e, player.global_position, 0.4)
+		var off := e.global_position - CameraView.center(cam)
+		assert_bool(absf(off.x) > half.x or absf(off.y) > half.y).override_failure_message("%s 화면 반 %s" % [off, half]).is_true()
+
+
 ## 움직이고 있거나, 가려 하지 않거나(서서 쏘기·대형 대기), 영웅 곁이면 그대로.
 func test_moving_idle_or_close_enemy_stays() -> void:
 	var ai := Enemy.ai_data()

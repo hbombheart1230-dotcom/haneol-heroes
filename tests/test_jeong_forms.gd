@@ -118,7 +118,7 @@ func test_gale_hits_everyone_once_and_pushes_grunts_out() -> void:
 	_run(r.fx[0], 3.0)
 	assert_array(r.foes.map(func(e: Enemy) -> int: return int(e.get_meta(&"n")))).is_equal([1, 1, 1, 1, 0])
 	assert_int(int(r.foes[3].get_meta(&"raw"))).is_equal(roundi(r.s.damage * r.s.gale_ratio * r.fx[0].d.gale_boss))
-	assert_int(int(r.foes[0].get_meta(&"raw"))).is_equal(roundi(r.s.damage * r.s.gale_ratio))
+	assert_int(int(r.foes[0].get_meta(&"raw"))).is_equal(r.s.filled(roundi(r.s.damage * r.s.gale_ratio), r.foes[0]))  # 졸병 채움 (넓게 3장)
 	assert_bool(r.fx[0].is_queued_for_deletion()).is_true()
 
 

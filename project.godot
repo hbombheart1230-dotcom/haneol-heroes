@@ -6,6 +6,7 @@ config_version=5
 [application]
 
 config/name="한얼: 영웅들"
+config/version="32"
 config/description="HANEOL: HEROES — P0 전투 프로토타입"
 run/main_scene="res://scenes/boot.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")

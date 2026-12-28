@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="StageFlareData" format=3]
+
+; 한 줄에 대여섯 곳이 함께 터지는 포격 자리 (33, 가닥 수를 줄여 가볍게): 그을린 연기 기둥과 널조각이 앞, 불은 그 속에.
+[ext_resource type="Script" path="res://scripts/data/stage_flare_data.gd" id="1_f"]
+[ext_resource type="Script" path="res://scripts/data/flare_tongues_data.gd" id="2_l"]
+[ext_resource type="Resource" path="res://data/vfx/stage/shell_bits_row.tres" id="3_b"]
+
+[sub_resource type="Resource" id="Back"]
+script = ExtResource("2_l")
+count = 3
+tall = 1.7
+wide = 0.36
+spread = 0.55
+lean = 0.55
+leave = Vector2(0.4, 0.65)
+colors = PackedColorArray(0.33, 0.29, 0.26, 1, 0.24, 0.21, 0.2, 1)
+
+[sub_resource type="Resource" id="Fire"]
+script = ExtResource("2_l")
+count = 3
+tall = 1.2
+wide = 0.38
+spread = 0.35
+lean = 0.2
+leave = Vector2(0.28, 0.5)
+colors = PackedColorArray(0.95, 0.42, 0.12, 1, 1, 0.64, 0.22, 1)
+
+[sub_resource type="Resource" id="Front"]
+script = ExtResource("2_l")
+count = 4
+tall = 0.95
+wide = 0.34
+spread = 0.72
+lean = 0.95
+leave = Vector2(0.38, 0.6)
+colors = PackedColorArray(0.44, 0.35, 0.26, 1, 0.29, 0.24, 0.21, 1)
+
+[resource]
+script = ExtResource("1_f")
+layers = Array[ExtResource("2_l")]([SubResource("Back"), SubResource("Fire"), SubResource("Front")])
+bits = ExtResource("3_b")

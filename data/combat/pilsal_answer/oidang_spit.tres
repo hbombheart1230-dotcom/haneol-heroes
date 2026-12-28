@@ -24,3 +24,12 @@ hint = "떨어지는 자리에서
 hint_px = 58
 why_text = "너무 일러!"
 lob_gulp = 0.82
+hard_set = {
+&"lob_early": 0.5,
+&"shot_every": 1.6
+}
+hell_set = {
+&"lob_early": 0.5,
+&"shot_every": 1.6,
+&"slip_nth": 1
+}

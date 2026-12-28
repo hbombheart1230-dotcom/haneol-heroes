@@ -284,3 +284,57 @@ func test_dash_numbers_are_unchanged() -> void:
 	assert_int(t.beats).is_equal(2)
 	assert_float(t.beat_interval).is_equal_approx(0.12, 0.0001)
 	assert_float(t.gather_radius).is_equal(200.0)
+
+
+## 남은 벼락의 네 타: 갈수록 굵고 마지막이 가장 굵다. 가장 넓은 폭에서도 굵기가 셰이더의 표시(32·64)로 넘치지 않는다.
+func test_the_four_strikes_grow() -> void:
+	var w := ShockTrailZone.WIDEST
+	var s := _storm()
+	var stroke := s.path_stroke(Vector2.ZERO, Vector2(260, 0), w, true)
+	var thick := []
+	for n in ShockTrailZone.BEATS:
+		s.path_rise(Vector2.ZERO, Vector2(260, 0), stroke, w, n, ShockTrailZone.BEATS)
+		var a: float = s._runs.data[n].a
+		assert_bool(floorf(a) >= GwStorm.BIG).is_equal(n == 3)
+		assert_bool(fmod(floorf(a), GwStorm.BIG) >= GwStorm.HOLD).is_equal(n < 3)
+		thick.append(fmod(floorf(a), GwStorm.HOLD))
+	for n in 3:
+		assert_float(thick[n]).override_failure_message(str(thick)).is_less(thick[n + 1] - 2.0)
+	assert_int(s._cracks.live()).is_equal(3)
+
+
+## 벽력돌파 완성: 앞 타들은 차츰 굵어지고 마지막 쾅이 뚜렷이 가장 굵다. 첫 타도 넷째 장의 타보다 가늘지 않고, 완성 전은 그대로다.
+func test_the_finished_dash_swells_to_the_last() -> void:
+	for w: float in [142.0, 160.0, 190.0]:
+		var s := _storm()
+		var stroke := s.path_stroke(Vector2.ZERO, Vector2(260, 0), w, true)
+		var thick := []
+		for i in 5:
+			s.path_beat(GwStroke.again(stroke, i, w), w, 0.12, GwStroke.swell(stroke, i, 6))
+			thick.append(fmod(floorf(s._runs.data[i].a), GwStorm.HOLD))
+		s.path_run(Vector2.ZERO, Vector2(260, 0), w, GwStroke.again(stroke, 5, w), true, GwStroke.swell(stroke, 5, 6))
+		thick.append(fmod(floorf(s._runs.data[5].a), GwStorm.HOLD))
+		assert_bool(s._runs.data[5].a >= GwStorm.BIG).is_true()  # 굵기가 표시를 넘지 않았다
+		for i in 5:
+			assert_float(thick[i]).override_failure_message(str(thick)).is_less_equal(thick[i + 1])
+		assert_float(thick[5]).override_failure_message(str(thick)).is_greater(thick[4] * 1.3)
+		assert_float(thick[0]).is_greater_equal(roundf(GwStroke.beat_w(w) * 4.0))
+	assert_float(GwStroke.swell([Transform2D(), 1], 5, 6)).is_equal(1.0)
+
+
+## 완성·변형의 큰 벼락에는 모난 돌이 튀지 않는다 (먹 테가 벌집처럼 보였다). 0장에서 자란 것은 그대로.
+func test_forms_throw_no_stones() -> void:
+	var s := _storm()
+	s.land_big(Vector2.ZERO, 100.0, true, false)
+	s.land_again(Vector2.ZERO, 60.0, 2.0)
+	s.path_rise(Vector2.ZERO, Vector2(200, 0), s.path_stroke(Vector2.ZERO, Vector2(200, 0), 200.0, true), 200.0, 3, 4)
+	assert_int(s._stones.live()).is_equal(0)
+	s.land_big(Vector2.ZERO, 100.0)
+	assert_int(s._stones.live()).is_equal(1)
+	var l := LightningSkill.new()
+	assert_bool(GwStorm.stony(l)).is_true()
+	l.leap_count = 3
+	assert_bool(GwStorm.stony(l)).is_false()
+	l.leap_count = 0
+	l.pillar_strikes = 8
+	assert_bool(GwStorm.stony(l)).is_false()

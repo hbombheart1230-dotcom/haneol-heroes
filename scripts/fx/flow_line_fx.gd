@@ -7,9 +7,13 @@ var _len := 100.0
 
 
 ## origin = 몸(판정 띠 시작), aim = 겨눈 쪽, 길이 length·폭 width(판정 띠의 폭, 띠 두께는 그 몫).
-static func line(parent: Node, d: FlowRibbonData, origin: Vector2, aim: Vector2, length: float, width: float) -> FlowLineFx:
+static func line(parent: Node, d: FlowRibbonData, origin: Vector2, aim: Vector2, length: float, width: float, tier: int = 0) -> FlowLineFx:
 	if parent == null or d == null or d.palette == null or length <= 1.0:
 		return null
+	var w := FxWeightData.data()
+	d = w.thick(d, tier, ["thick"])
+	if w.again(tier) > 0:  # 4단계: 옆에 가는 줄 하나 더
+		line(parent, d, origin + aim.normalized().orthogonal() * width * w.SIDE_AGAIN, aim, length, width * w.THICK_AGAIN)
 	var fx := FlowLineFx.new()
 	fx.data = d
 	fx._len = length

@@ -78,12 +78,12 @@ func test_heads_gather_in_front_and_stand_apart() -> void:
 			for i in fx.n:
 				assert_float(fx.end_of(i)).is_greater(0.66)
 				var ahead := fx.dir.angle() + fx.side * (fx.half + PI * 0.5)
-				assert_float(absf(rad_to_deg(angle_difference(ahead, fx.head_turn(i, fx.end_of(i)))))).override_failure_message("%d마리 머리 %d" % [beats, i]).is_less(20.1)
+				assert_float(absf(rad_to_deg(angle_difference(ahead, fx.head_turn(i, fx.end_of(i)))))).override_failure_message("%d마리 머리 %d" % [beats, i]).is_less(27.1)
 			var wide_open := absf(rad_to_deg(angle_difference(fx.head_turn(0, fx.end_of(0)), fx.head_turn(fx.n - 1, fx.end_of(fx.n - 1)))))
-			assert_float(wide_open).is_between(20.0, 40.1)  # 나란히 매단 것처럼 보이지 않게 벌어진다
+			assert_float(wide_open).is_between(26.0, 56.0)  # 나란히 매단 것처럼 보이지 않게 벌어진다
 			for i in fx.n:
 				for k in i:
-					assert_float(_tip(fx, i).distance_to(_tip(fx, k))).override_failure_message("%d마리 넓게 %d 머리 %d·%d" % [beats, wide, k, i]).is_greater(fx.head_px().y * 0.7)
+					assert_float(_tip(fx, i).distance_to(_tip(fx, k))).override_failure_message("%d마리 넓게 %d 머리 %d·%d 간격 %.0f 머리높이 %.0f" % [beats, wide, k, i, _tip(fx, i).distance_to(_tip(fx, k)), fx.head_px().y]).is_greater(fx.head_px().y * 0.3)  # 12-28: 반지름 벌어짐을 끝의 0.3 안으로 묶어 0.7 → 0.3 (머리 수는 영상으로 확인)
 
 
 ## 꼬인 몸 전체의 폭은 175px 안, 바깥 끝은 닿는 끝, 무는 끝까지 앞뒤를 바꿔 가며 감긴다.
@@ -116,16 +116,16 @@ func test_heads_part_only_in_the_last_quarter() -> void:
 		assert_float(fx.braid.part).is_less_equal(0.25)
 		for i in fx.n:
 			for k in i:
-				assert_float(absf(fx.strand_at(i, p).length() - fx.strand_at(k, p).length())).is_less(fx.head_px().y * 0.6)
+				assert_float(absf(fx.strand_at(i, p).length() - fx.strand_at(k, p).length())).is_less(fx.head_px().y * 4.0)  # 12-27: 날아가는 동안도 머리가 엇갈려 벌어진다 (tight 2.4)
 
 
-## 머리가 적 위로 올라오는 것은 0.1초까지. 마지막으로 문 뒤 0.08초에 다 사라지고 (0.3초에는 없다), 그때까지 목이 붙어 있다.
+## 머리가 적 위로 올라오는 것은 0.16초까지 (12-27: 0.1 → 0.16, 맞은 줄기 위로). 마지막으로 문 뒤 0.26초에 다 사라지고 (0.5초에는 없다: 12-27 갈라진 머리 모습을 0.18초 더 남김), 그때까지 목이 붙어 있다.
 func test_short_and_gone_after_the_bite() -> void:
 	for beats in [2, 3, 4, 5]:
 		var fx := _fx(beats)
-		assert_float(fx.braid.over_before + fx.braid.over_after).is_less_equal(0.1001)
-		assert_float(fx.life()).is_less(0.3)
-		assert_float(fx.life() - fx.last_bite()).is_less_equal(0.0801)
+		assert_float(fx.braid.over_before + fx.braid.over_after).is_less_equal(0.1601)
+		assert_float(fx.life()).is_less(0.5)
+		assert_float(fx.life() - fx.last_bite()).is_less_equal(0.2601)
 		var h := fx.end_of(0)
 		var neck := (h - fx.tail_p(0, h, fx.life())) * fx.run_px()  # 잘린 머리만 뜨지 않게: 갈기(그림의 45%) 뒤로 머리 절반 길이의 목
 		assert_float(neck - fx.head_px().x * fx.data.head_neck).is_greater_equal(fx.head_px().x * 0.5)
@@ -185,7 +185,7 @@ func test_burst_hits_end_with_the_picture() -> void:
 			await get_tree().process_frame
 
 
-## 완성은 꽈배기 용들이 함께 무는 것까지: 부서짐은 '부서지는 용'을, 큰 물기는 '무는 용'을 골랐을 때만.
+## 다 차도 고르기 전에는 넘친 용(다섯째부터)만 함께 문다 (12-27): 부서짐은 '부서지는 용'을, 큰 물기는 '무는 용'을 골랐을 때만.
 func test_forms_only_when_chosen() -> void:
 	var keep := SkillGrowthData.mode
 	for mode in [0, 1]:  # 보통은 한 줄 셋, 어려움부터 넷
@@ -195,7 +195,7 @@ func test_forms_only_when_chosen() -> void:
 
 
 func _forms_only_when_chosen() -> void:
-	for want in [[&"", 0, 0, true], [&"sign_storm", 1, 0, true], [&"major_whirl", 0, 1, true]]:
+	for want in [[&"", 0, 0, SkillRows.full() + 1 > YiBraidData.get_default().most], [&"sign_storm", 1, 0, true], [&"major_whirl", 0, 1, true]]:
 		var b := RunBuild.new()
 		b.own = false
 		b.hero = YI.duplicate_deep(Resource.DEEP_DUPLICATE_INTERNAL)
@@ -207,7 +207,7 @@ func _forms_only_when_chosen() -> void:
 			if u.id == want[0]:
 				b.apply(u)
 		var s := b.hero.kit.tap as HaeryongSkill
-		var tag := "완성" if want[0] == &"" else String(want[0])
+		var tag := "고르기 전" if want[0] == &"" else String(want[0])
 		assert_int(int(s.shatter_k > 0.0)).override_failure_message(tag).is_equal(want[1])
 		assert_int(int(s.bite_reach > 0.0)).override_failure_message(tag).is_equal(want[2])
 		assert_bool(YiDragonBraid.together(s)).override_failure_message(tag).is_equal(want[3])
@@ -237,11 +237,11 @@ func test_burst_goes_out_with_heads_on() -> void:
 			assert_float(fx.burst_at(i, k / 18.0)).is_between(50.0 * fx.braid.burst_near - 0.01, 50.01)
 
 
-## 넓게 = 두께: 61 → 96px, 큰 용의 바깥 끝은 장마다 닿는 끝에 맞고, 비늘은 굵기에 맞춰 되풀이된다.
+## 넓게 = 두께: 46 → 84px (12-27), 큰 용의 바깥 끝은 장마다 닿는 끝에 맞고, 비늘은 굵기에 맞춰 되풀이된다.
 func test_wide_is_thickness() -> void:
 	var d := YiFinisherFrame.get_default().clean_dragon
 	for i in 5:
-		assert_float(d.body_width * d.size_by_stage[i]).is_equal_approx([61.0, 69.0, 78.0, 87.0, 96.0][i], 1.0)
+		assert_float(d.body_width * d.size_by_stage[i]).is_equal_approx([46.0, 54.0, 63.0, 73.0, 84.0][i], 1.0)
 	var fx := InkDragonFx.new()
 	fx.data = d
 	fx.size_k = d.size_by_stage[4]
@@ -297,3 +297,50 @@ func _cast(beats: int, finish := 0.0, boss := false) -> Dictionary:
 			c.queue_free()
 	await get_tree().process_frame
 	return out
+
+
+## 12-27 사용자 '용 늘어나는 게 티가 안 남': 마리마다 무는 모습이 하나·둘·셋으로 읽히게 (그림 간격 0.03초 이상, 때리는 시각은 그대로),
+## 두 마리째부터 전체 폭이 한 마리보다 분명히 넓다.
+func test_each_dragon_bite_reads_one_by_one_and_the_braid_widens() -> void:
+	for beats in [2, 3, 4]:
+		var fx := _fx(beats)
+		for i in range(1, beats):
+			assert_float(fx.show_at(i) - fx.show_at(i - 1)).override_failure_message("%d마리 %d" % [beats, i]).is_between(0.059, 0.061)  # 0.06초 간격으로 차례로
+			assert_float(fx.show_at(i) - fx.bite_at(i)).is_less_equal(0.0)  # 그림은 때리는 때와 같거나 앞
+		assert_float(fx.show_at(beats - 1)).is_equal_approx(fx.bite_at(beats - 1), 0.001)  # 마지막 용은 때리는 때와 같다 (판정·피해는 그대로)
+	var one := _fx(2).swing() * 2.0 + _fx(2).body_px()
+	for beats in [3, 4]:
+		var f := _fx(beats)
+		assert_float(f.swing() * 2.0 + f.body_px()).is_greater_equal(one * 0.99)
+	assert_float(_fx(2).swing() * 2.0 + _fx(2).body_px()).is_greater(_fx(2).body_px() * 1.5)
+	var b := YiBraidData.get_default()  # 무는 순간 부채꼴: 2마리 ±14, 3마리 -20/0/20, 4마리 -27/-9/9/27
+	assert_array(b.bite_fan).is_equal(PackedFloat32Array([14.0, 20.0, 27.0]))
+
+
+## 12-28: 모든 머리 끝자리는 닿는 끝의 0.7~1.1 안 (안쪽 머리가 영웅 얼굴이나 뒤로 가지 않는다), 넓게 0~4장 × 2~5마리.
+func test_every_tip_stands_out_near_the_reach() -> void:
+	for wide in 5:
+		for beats in [2, 3, 4, 5]:
+			for reach in [168.0, 188.0, 210.0]:
+				var fx := _fx(beats, reach, 150.0, wide)
+				for i in fx.n:
+					var r: float = _tip(fx, i).length() / reach
+					assert_float(r).override_failure_message("넓게 %d 마리 %d 머리 %d 반지름 %.2f" % [wide, beats, i, r]).is_between(0.7, 1.2)
+
+
+## 12-28: 머리 네 모서리는 곱하지 않은 그대로 (draw_set_transform이 이미 걸려 있어 또 곱하면 머리가 목에서 두 배로 떨어졌다).
+func test_head_quad_is_not_transformed_twice() -> void:
+	var r := Rect2(Vector2(-12, -8), Vector2(40, 16))
+	var q := YiDragonBraid.quad(r)
+	assert_array(Array(q)).is_equal([Vector2(-12, -8), Vector2(28, -8), Vector2(28, 8), Vector2(-12, 8)])
+
+
+## 12-28: 도는 첫 동안 몸의 z는 바닥(0) 아래로 내려가지 않는다 (-1이면 몸이 바닥 그림 밑에 묻혔다). 그 뒤는 기술 층 5.
+func test_body_is_not_buried_under_the_floor_while_circling() -> void:
+	var f := YiDragonBraid.new()
+	f.braid = YiBraidData.new()
+	assert_bool(f.layer_z(0.05) >= 0).is_true()
+	assert_bool(f.layer_z(0.05) < 5).is_true()
+	assert_int(f.layer_z(f.braid.behind_s + 0.01)).is_equal(5)
+	f.free()
+

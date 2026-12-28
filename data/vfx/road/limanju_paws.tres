@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="RoadFxData" format=3]
+
+; 이만주 사냥개가 나온 발밑 (33): 작은 푸른 서리판.
+[ext_resource type="Script" path="res://scripts/data/road_fx_data.gd" id="1_r"]
+[ext_resource type="Resource" path="res://data/vfx/flow/ice_palette.tres" id="pal"]
+
+[resource]
+script = ExtResource("1_r")
+palette = ExtResource("pal")
+disc = true
+run = 0.04
+life = 0.9
+cover = 1.0
+solid = 0.9

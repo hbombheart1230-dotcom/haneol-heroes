@@ -29,12 +29,13 @@ func test_four_named_skills_in_every_phase() -> void:
 	assert_array(BossRuleCheck.problems(d)).is_empty()
 
 
-## 꼴 = 피하는 법: 부채꼴(뒤·옆) · 직선(옆, 묶기 한 방) · 원(밖으로) · 고리(틈으로). 기술 거리 띠가 비지 않게 (impact 노트 고르기 함정).
+## 꼴 = 피하는 법: 가로 띠(옆·발밑) · 직선(옆, 묶기 한 방) · 원(밖으로) · 고리(틈으로). 기술 거리 띠가 비지 않게 (impact 노트 고르기 함정).
 func test_shapes_and_rules() -> void:
 	var d := _d()
 	var n := _named(d.patterns)
 	var sweep: EnemyAttackData = n["해적칼 쓸기"]
-	assert_int(int(sweep.kind)).is_equal(int(EnemyAttackData.Kind.CONE))
+	assert_bool(sweep.swept()).is_true()  # 33: 부채 대신 몸 앞을 가로지르는 띠 (고르기에서는 칼질 그대로)
+	assert_int(BossPatternPicker.kind_of(sweep)).is_equal(int(EnemyAttackData.Kind.CONE))
 	assert_bool(sweep.counter_cue).is_true()
 	assert_bool(sweep.momentum_big).is_true()
 	assert_float(sweep.trigger_range).is_greater_equal(260.0)
@@ -49,7 +50,7 @@ func test_shapes_and_rules() -> void:
 	assert_object(jar.follow_up).is_null()
 	var amb: EnemyAttackData = n[""]
 	assert_bool("summon" in amb.draw_tags).is_true()
-	assert_int(_named(d.phases[0].patterns)["해적칼 쓸기"].follow_up.kind).is_equal(int(EnemyAttackData.Kind.CONE))  # 2단계 +1타
+	assert_int(_named(d.phases[0].patterns)["해적칼 쓸기"].follow_up.pick_kind).is_equal(int(EnemyAttackData.Kind.CONE))  # 2단계 +1타
 	for ph: BossPhaseData in d.phases:
 		var ids: Array = ph.summon.map(func(x: EnemyData) -> String: return String(x.id))
 		assert_array(ids).contains_exactly_in_any_order(["tsushima_wako_c", "tsushima_wako_heavy"])  # 주기 부르기

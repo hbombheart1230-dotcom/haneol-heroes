@@ -105,7 +105,7 @@ func test_a_broken_windup_drops_the_rope() -> void:
 
 func test_only_this_move_and_warmed_up() -> void:
 	var s: BossElementSet = load("res://data/vfx/element/galohan_earth.tres")
-	assert_array(s.snares.keys()).contains_exactly([MOVE])
+	assert_array(s.snares.keys()).contains_exactly([MOVE, "frenzy_lasso"])  # 뒤엣것 = 광폭 당기기 (33)
 	var found := FxWarmup.collect([load("res://data/vfx/enemy/galohan_snare.tres")])  # 이 자료 하나로도 (갈로한의 다른 줄이 이미 데우므로)
 	assert_array(found["flow"]).contains([RopeStrand.SHADER])
 
@@ -220,3 +220,26 @@ func test_a_late_strike_keeps_spinning() -> void:
 	e.attack._chain_hit = false
 	v._process(0.01)
 	assert_int(v.phase).is_equal(LassoSnareFx.Phase.SPIN)
+
+
+## 광폭 "올가미 던지기" (33, 띠로 당기기): 같은 고리가 띠 위의 겨눈 자리에 눕고, 맞았을 때만 감긴다. 띠 밖으로는 안 나간다.
+func test_the_frenzy_pull_throws_the_same_noose_along_its_lane() -> void:
+	var e := _boss()
+	var d := e.data.boss_feel.frenzy_pull
+	for hit: bool in [true, false]:
+		e.attack.data = BossFrenzyShove.settled(d, 1.0)  # 게임이 끼우는 사본
+		var v := _windup(e, 20 + int(hit), 0.0)
+		assert_object(v).is_not_null()
+		assert_bool(v.line).is_true()
+		v._process(0.01)
+		assert_vector(v.land).is_equal_approx(e.global_position + Vector2(0, 260), Vector2.ONE)
+		assert_float(v.radius).is_equal(d.width * 0.5)
+		e.attack.target_point = Vector2(0, d.length * 3.0)
+		assert_float(v._spot(e.attack).distance_to(e.global_position)).is_less_equal(d.length + 1.0)
+		_hero(e, Vector2(0, 260))
+		e.attack.last_hit = hit
+		assert_bool(LassoSnareFx.strike(e, e.attack.data)).is_true()
+		v._process(v.data.cinch + 0.01)
+		assert_int(v.phase).is_equal(LassoSnareFx.Phase.HOLD if hit else LassoSnareFx.Phase.REEL)
+		v._process(v._hold_max + 0.01)
+		assert_int(v.phase).is_not_equal(LassoSnareFx.Phase.HOLD)

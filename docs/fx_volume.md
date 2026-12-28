@@ -55,7 +55,21 @@ gh workflow run capture.yml --ref ci/capture -f ref=<SHA> -f script=res://tools/
 - 16개 로그를 받아 `python tools/fx_volume/fxvol_table.py hero <logs…> --write tools/fx_volume/hero_fx_volume.tres --note "<날짜> <SHA>"`로 표를 다시 써요.
 - 기준표는 `tools/fx_volume/hero_fx_volume.tres`예요. 값은 단계마다 16기술의 가운데 값이고, 영웅·기술별 줄은 아래 표에 있어요.
 
-## 지금 기준표
+- 32부터 단계 = 두 줄 패를 실제로 고른 판이에요 (아래 줄의 vfx_level 방식은 옛 것): 1 = 넓게 1+많이 1, 2 = 2+2, 3 = 보통 다 채움 3+3, 4 = 어려움 4+4 (저절로 붙는 완성 없이, `3f`·`4f`는 완성까지). 모습 단계(LookTier)는 `HH_FXVOL_LOOK`(기본 0).
+- 여러 판은 `tools/fx_volume/fx_volume_batch.gd`로 한 번에 돌려요 (`args={OUT} h:<영웅>:<칸> … e:<무대>:<적>:<mode> …`).
+
+## 32 기준표 (hero_fx_volume_32.tres, 2026-12-27)
+
+16기술 가운데 값. 아래 12-22 표(`hero_fx_volume.tres`, 도구가 아직 읽는 값)는 비교용으로 남겨 둬요.
+
+| 단계 | peak | hold | volume |
+|---|---|---|---|
+| 1 | 0.066 | 1.20 | 0.0316 |
+| 2 | 0.072 | 1.37 | 0.0353 |
+| 3 | 0.087 | 1.10 | 0.0377 |
+| 4 | 0.099 | 1.18 | 0.0456 |
+
+## 12-22 기준표
 
 측정: 2026-12-22, 85ffdbfe (test/21 + 이 도구). 아래 '단계' 표가 `hero_fx_volume.tres` 값이에요 (16기술 가운데 값).
 

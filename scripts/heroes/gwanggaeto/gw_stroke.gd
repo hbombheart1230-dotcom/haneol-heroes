@@ -58,6 +58,15 @@ static func beat_w(width: float, n: int = 0) -> float:
 	return run_w(width, n) * (0.75 if n >= FULL else 0.55)
 
 
+## 완성의 i번째 타(모두 beats번)의 굵기 배율: 앞 타들은 차츰 굵어지고 마지막 쾅이 뚜렷이 가장 굵다 (여섯 번이 다 같아 끝이 안 읽혔다, 33). 완성 전은 1.
+## 첫 타도 앞 장(넷째 장)의 타보다 가늘지 않다 (0.75 × SWELL.x ≥ 0.55).
+const SWELL := Vector3(0.75, 1.0, 1.25)
+static func swell(stroke: Array, i: int, beats: int) -> float:
+	if not is_full(stroke):
+		return 1.0
+	return SWELL.z if i >= beats - 1 else lerpf(SWELL.x, SWELL.y, float(i) / maxf(beats - 2, 1.0))
+
+
 ## 셰이더에 주는 종류: 4 = 길을 달리는 벼락, 소수 자리 = 넓은 벼락 장 수 × 0.1 (옆가지 수).
 static func kind(width: float, n: int) -> float:
 	return 4.0 if width < FILL_FROM or n >= FULL else 4.0 + 0.1 * clampf(roundf((run_w(width) - 4.0) * 4.0), 0.0, 4.0)

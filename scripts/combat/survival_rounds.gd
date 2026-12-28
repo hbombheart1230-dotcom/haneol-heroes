@@ -79,6 +79,7 @@ func _make(k: int) -> Dictionary:
 		if r["sig"] != prev:
 			break
 	r["elite"] = String(d.elites[_rng.randi_range(0, d.elites.size() - 1)]) if d.elites_at(k) > 0 else ""  # 정예 한 종류 (그냥 무작위)
+	r["element"] = d.element_of(r["elite"])  # 그 정예의 제 전장 원소
 	return r
 
 

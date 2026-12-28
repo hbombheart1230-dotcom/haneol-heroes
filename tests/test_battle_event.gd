@@ -177,7 +177,75 @@ func test_lingering_field_holds_other_events_and_moves_the_hero_in() -> void:
 	assert_vector(ea.flee_dir(hz.player.global_position, 20.0)).is_not_equal(Vector2.ZERO)
 
 
+## 바람 자리 안에선 '이어서 밀린 초'가 끊기지 않고 쌓인다 (버티는 자세, 12-27: 0.1초마다 처음부터 다시 세던 것).
+func test_wind_time_adds_up_inside_the_field() -> void:
+	var d := _data()
+	d.linger_wind = Vector2(110, 0)
+	var hz := _host()
+	var p := hz.player
+	var t := 0.0
+	while t < 1.0:
+		t += 1.0 / 60.0
+		p.global_position = Vector2.ZERO
+		EventField.apply(d, PackedVector2Array([Vector2.ZERO]), 0.0, hz, 1.0 / 60.0)
+		p.cc_guard.pull_step(1.0 / 60.0)
+		p.hinder.tick(1.0 / 60.0)
+	assert_float(p.hinder.wind_secs).is_greater(0.9)
+	assert_float(p.hinder.wind_dir.x).is_equal_approx(1.0, 0.01)
+
+
 func test_spots_keep_off_a_big_boss() -> void:
 	var out := EventPlan.keep_off(PackedVector2Array([Vector2(100, 0), Vector2(0, -600)]), PackedVector2Array([Vector2.ZERO]), 420.0, VIEW)
 	assert_float(out[0].length()).is_greater_equal(419.0)
 	assert_vector(out[1]).is_equal(Vector2(0, -600))
+
+
+## 예고 채움은 맞는 자리에 (32): 원점에서 먼 곳에 비스듬히 놓은 줄도, 획의 네 모서리가 모두 판정 안이고 줄의 끝에서 끝까지 덮는다.
+func test_line_fill_lies_on_the_judged_strip_far_from_origin() -> void:
+	var l := _data(BattleEventData.Shape.LINE)
+	var half := Vector2(l.length * 0.5, l.half_width)
+	var at := Vector2(2000, 1500)
+	for deg: float in [0.0, 17.0, 60.0, 100.0, -35.0]:
+		var ang := deg_to_rad(deg)
+		var lo := INF
+		var hi := -INF
+		for s: Array in InkPaint.fill_strokes(Rect2(-half, half * 2.0), 1.0, 4, at, ang):
+			var side := ((s[1] - s[0]) as Vector2).normalized().orthogonal() * float(s[2]) * 0.5
+			for q: Vector2 in [s[0] + side, s[0] - side, s[1] + side, s[1] - side]:
+				assert_bool(EventPlan.covers(l, at, ang, q, 0.1)).is_true()
+				var u := (q - at).dot(Vector2.from_angle(ang))
+				lo = minf(lo, u)
+				hi = maxf(hi, u)
+		assert_float(lo).is_equal_approx(-half.x, 0.5)
+		assert_float(hi).is_equal_approx(half.x, 0.5)
+
+
+## 자리와 각도를 안 주면 예전 그대로 (깃발·두루마리·한산 포격이 같이 쓴다).
+func test_fill_strokes_only_move_and_turn() -> void:
+	var r := Rect2(-300, -50, 600, 100)
+	var base := InkPaint.fill_strokes(r, 2.0, 4)
+	var moved := InkPaint.fill_strokes(r, 2.0, 4, Vector2(70, -30), 0.4)
+	assert_int(moved.size()).is_equal(base.size())
+	for i in base.size():
+		assert_vector(moved[i][0]).is_equal_approx(Vector2(70, -30) + (base[i][0] as Vector2).rotated(0.4), Vector2.ONE * 0.01)
+		assert_float(moved[i][2]).is_equal(base[i][2])
+
+
+## 그리기 함수가 InkPaint의 획 앞에 제 자리를 걸어 두지 않는다 (걸어도 지워진다).
+func test_event_fill_hands_its_place_to_the_brush() -> void:
+	var src := (load("res://scripts/world/hazards/battle_event.gd") as GDScript).source_code
+	var f := src.substr(src.find("func _shape_fill"), 700)
+	assert_str(f).not_contains("draw_set_transform")
+	assert_str(f).contains("seed, 4, s, angle")
+
+
+## 아군의 줄 사건은 바닥 번짐이 없다: 채움이 제자리에 그려지게 고친 뒤에도 푸른 띠가 새로 나타나지 않게 (32, 메인 12-27). 모습과 튐이 자리를 보여 준다.
+func test_ally_lines_paint_no_floor_fill() -> void:
+	var n := 0
+	for dir: String in ["res://data/stages/hazards/", "res://data/stages/setpieces/"]:
+		for file in ResourceLoader.list_directory(dir):
+			var d := load(dir + file) as BattleEventData if file.ends_with(".tres") else null
+			if d and d.side == BattleEventData.Camp.ALLY and d.shape != BattleEventData.Shape.CIRCLE and d.art == null:
+				n += 1
+				assert_vector(d.fill_alpha).override_failure_message(file).is_equal(Vector2.ZERO)
+	assert_int(n).is_equal(1)  # 신라 기병 (33: 오죽헌 용꿈은 원 장면)

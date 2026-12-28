@@ -6,7 +6,8 @@ extends RefCounted
 ##  - 한 판이 MAX초를 넘겨도 같다. 판 시간 BEAT_GAME초마다 (멈췄으면 실제 BEAT초마다) [vs-beat] 한 줄: 메모리(정적 MB)·물체 수·노드 수·떠도는 노드 수
 ##    (메인 12-23: test/23 계열 시험이 메모리 부족으로 죽은 적 있음). 한 틀 안에서 도는 무한 루프면 지킴이도 못 도니, 마지막 박자 줄이 어디였는지 알려 준다.
 const STALL := 30.0
-const MAX := 900.0
+## HH_AP_HANG_MAX=초: 한 판이 긴 재기 (적장 사냥은 한 판이 서른 싸움).
+static var MAX: float = float(OS.get_environment("HH_AP_HANG_MAX")) if OS.get_environment("HH_AP_HANG_MAX") != "" else 900.0
 const BEAT := 20.0
 const BEAT_GAME := 10.0
 

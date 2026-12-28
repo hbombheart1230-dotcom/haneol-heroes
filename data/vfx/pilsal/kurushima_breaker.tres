@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="WaveFrontData" format=3]
+
+; 구루시마 필살 마지막 타 (33): 화면 반쪽을 덮는 물마루 하나가 뒤에서 밀려와 영웅 자리를 지나 살 곳 줄 앞에서 멈추고 물이 빠진다.
+[ext_resource type="Script" path="res://scripts/data/wave_front_data.gd" id="1_d"]
+[ext_resource type="Resource" path="res://data/vfx/flow/kurushima_palette.tres" id="2_p"]
+
+[resource]
+script = ExtResource("1_d")
+palette = ExtResource("2_p")
+height = 150.0
+rough = Vector2(44, 30)
+drops = 14
+trail = 620.0
+swell = 165.0
+speed = 2300.0
+lead = 0.26
+stay = Vector2(0.3, 0.34)
+fade = 0.5

@@ -9,6 +9,8 @@ const LINE := preload("res://assets/vfx/brush_line.png")
 const STROKE := preload("res://assets/vfx/brush_stroke.png")
 const STREAK := preload("res://assets/vfx/ink_streak.png")  ## 갈필 결
 const SPLAT := preload("res://assets/vfx/brush_splat.png")
+const DRY := preload("res://shaders/ink_stroke.gdshader")
+const TEAR := 0.4  ## 마르는 앞머리의 폭 (길의 몫)
 const WING := preload("res://assets/vfx/butterfly.png")
 
 var pts := PackedVector2Array()
@@ -16,6 +18,7 @@ var uvs := PackedVector2Array()
 var cols := PackedColorArray()
 var idx := PackedInt32Array()
 var soak := 0.0  ## 다음 ribbon부터: 떠나는 쪽이 이 몫 안에서 스며들며 짙어진다 (0 = 처음부터 짙게)
+var gone := 0.0  ## 다음 ribbon부터: 떠난 쪽부터 끝 쪽으로 마른 몫 (0~1). 점의 진하기만 줄인다 — dry_look 재질이면 그 자리가 붓 자국으로 뜯긴다
 var dry := 0.0   ## 다음 ribbon부터: 끝 3분의 1에서 잃는 진하기 (마른 붓)
 
 
@@ -35,6 +38,8 @@ func ribbon(way: PackedVector2Array, wide: float, c: Color, from: float = 0.0, t
 		uvs.append(Vector2(x, 0.0))
 		uvs.append(Vector2(x, 1.0))
 		var v := c
+		if gone > 0.0:
+			v.a *= clampf((u - gone * (1.0 + TEAR) + TEAR) / TEAR, 0.0, 1.0)
 		if soak > 0.0 or dry > 0.0:
 			v.a *= (minf(u / soak, 1.0) if soak > 0.0 else 1.0) * (1.0 - dry * clampf((u - 0.6) / 0.4, 0.0, 1.0))
 		cols.append(v)
@@ -60,6 +65,17 @@ func piece(at: Vector2, size: Vector2, turn: float, c: Color) -> void:
 		uvs.append(k)
 		cols.append(c)
 	idx.append_array([j, j + 1, j + 2, j, j + 2, j + 3])
+
+
+## 옅어지는 대신 붓결을 따라 끊겨 마르는 재질 (있는 붓 획 셰이더: 점의 진하기가 문턱).
+static func dry_look() -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = DRY
+	m.set_shader_parameter(&"noise_tex", InkNoise.texture())
+	m.set_shader_parameter(&"dissolve", 1.0)
+	m.set_shader_parameter(&"soft", 0.01)
+	m.set_shader_parameter(&"jitter", 0.0)
+	return m
 
 
 func flush(ci: CanvasItem, tex: Texture2D) -> void:

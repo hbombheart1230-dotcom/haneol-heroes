@@ -32,6 +32,8 @@ enum Kind { TETHER, SWALLOW, WET, BLIND, GRASS, FLING, DRAG, CAGE, FUSE, GRAB, S
 ## 풀리기 이만큼(초) 앞서 이어지는 수의 예고를 연다 (0 = 다 풀린 뒤). 지옥 칸만 쓴다.
 @export var overlap: PackedFloat32Array = PackedFloat32Array([0.0, 0.0, 0.0])
 ## 걸린 순간 위 띠 글 (언제 뜨는지는 HintRule) · 크기.
+## 제 그림(쇠사슬·혀) 굵기 배율의 바탕 (33, FxWeightData.debuff — 등급 무게를 곱함). 0 = 그대로.
+@export var art_k: float = 0.0
 @export var word: String = ""
 ## 걸린 뒤 이만큼(초) 늦게 뜬다 (오이당: 혀가 입까지 가는 것을 글이 덮지 않게). 두드림은 걸린 순간부터 받는다.
 @export var word_delay: float = 0.0

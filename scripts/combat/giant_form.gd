@@ -186,6 +186,10 @@ static func scaled(src: EnemyAttackData, k: float, add: float) -> EnemyAttackDat
 	a.ring_inner = src.ring_inner * k
 	a.length = src.length * k
 	a.width = src.width * k
+	a.band_ahead = src.band_ahead * k  # 비스듬한 띠: 자리·틈·물러섬도 같은 비 (안 줄이면 작은 몸이 제 앞 먼 곳만 벤다)
+	a.line_gap = src.line_gap * k
+	a.band_give = src.band_give * k
+	a.give_in = src.give_in * k
 	a.trigger_range = src.trigger_range * k
 	a.min_range = src.min_range * k
 	a.pull_distance = src.pull_distance * k

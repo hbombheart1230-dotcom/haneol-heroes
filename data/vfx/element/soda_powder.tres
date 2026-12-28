@@ -6,6 +6,7 @@
 ; 기술 그림만 — 몸 분위기(옷자락 불·그을린 바닥)는 거인 세션 몫이라 건드리지 않음. 판정·박자·수치·예고 모양 그대로.
 
 ; 12-23 (사용자 "추가 효과 그림들 너무 다 덩어리들이잖아"): 해적칼 쓸기 = 초승달 그림·긁힌 자국 없이 엔진이 그리는 불의 띠 하나 (cone_flow, FlowRibbonFx).
+[ext_resource type="Resource" path="res://data/vfx/band/troop_powder.tres" id="stage_band"]
 [ext_resource type="Resource" path="res://data/vfx/ramp/element_powder.tres" id="r_move"]
 [ext_resource type="Resource" path="res://data/vfx/flow/soda_land.tres" id="flow_land"]
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
@@ -27,6 +28,27 @@
 
 [ext_resource type="Resource" path="res://data/vfx/element/frenzy/soda.tres" id="frenzy_el"]
 [ext_resource type="Resource" path="res://data/vfx/jar/soda_jar.tres" id="jar"]
+
+[sub_resource type="Resource" id="BandBrush"]
+; 해적칼 쓸기 (33): 있는 화약 불길 획. 뭉친 불이 앞머리, 갈라지는 불이 꼬리, 불 혀는 화면 위로
+script = ExtResource("2_stroke")
+body_tex = ExtResource("t_powder")
+sheet_lines = Array[PackedVector2Array]([PackedVector2Array(0.47, 0.535, 0.36, 0.53, 0.2, 0.5, 0.015, 0.5)])
+sheet_half = PackedFloat32Array(0.09)
+sheet_tail = 0.55
+lanes = PackedVector3Array(0, 1.15, 0)
+overrun = Vector2(0.1, 0.03)
+tail_w = 0.85
+tip_w = 1.0
+tint = Color(1, 1, 1, 1)
+grow = 1.0
+under_bodies = true
+start_k = 0.68
+draw_on = 0.08
+hold = 0.105
+dry = 0.22
+dry_fade = 0.6
+licks_up = true
 
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
@@ -194,7 +216,11 @@ frenzy = ExtResource("frenzy_el")
 frenzy_ring = Color(0.96, 0.45, 0.13, 1)
 element = &"powder"
 move_ramp = ExtResource("r_move")
+tint_rest = true
+band = ExtResource("stage_band")
+snug = true
 keep_art = true
+band_brush = SubResource("BandBrush")
 mark_cone = false
 cone = SubResource("Cone")
 cone_flow = ExtResource("flow_sweep")

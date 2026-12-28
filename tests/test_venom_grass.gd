@@ -113,6 +113,35 @@ func test_the_frenzy_skill_lays_the_grass() -> void:
 	BossSim.reset_globals()
 
 
+## 그림 (33): 잎은 포기 수만큼의 MultiMesh 하나, 뒤 포기부터, 그물은 나눠 쓴다. 시뮬에는 없다.
+func test_the_leaves_are_one_draw_and_share_a_mesh() -> void:
+	var b := _open(load(MANTIS), false, false)
+	var pal := b.data.boss_feel.frenzy_skill.attack.debuff.palette
+	var tufts: Array[Vector4] = [Vector4(0, 40, 0, -1), Vector4(10, -60, 0, -1), Vector4(-30, 5, 0, -1)]
+	var n: MultiMeshInstance2D = auto_free(VenomTuftArt.blades(tufts, pal.material(VenomGrass.SHADER), 300.0))
+	assert_int(n.multimesh.instance_count).is_equal(3)
+	assert_object(n.multimesh.mesh).is_same(VenomTuftArt.mesh())
+	assert_array(VenomTuftArt.back_to_front(tufts)).is_equal([1, 2, 0])  # 화면 없는 시험에서는 MultiMesh 자리를 되읽을 수 없다
+	var host: Node2D = auto_free(Node2D.new())
+	assert_bool(VenomTuftArt.warm(host, VenomGrass.SHADER)).is_true()
+	assert_bool(VenomTuftArt.warm(host, SoilWake.SHADER)).is_false()
+	_drop()
+
+
+## 대장이 예고하는 동안만 풀이 가라앉는다 (붉은 테가 묻히지 않게).
+func test_the_grass_hushes_while_the_boss_warns() -> void:
+	var b := _open(load(MANTIS), false, false)
+	var g: VenomGrass = auto_free(VenomGrass.new())
+	g.boss = b
+	var was := b.attack.state
+	b.attack.state = EnemyAttack.State.WINDUP
+	assert_float(g.hushed(0.0, VenomGrass.HUSH)).is_equal(1.0)
+	b.attack.state = EnemyAttack.State.READY
+	assert_float(g.hushed(1.0, VenomGrass.HUSH)).is_equal(0.0)
+	b.attack.state = was
+	_drop()
+
+
 ## 신호를 이름 있는 함수로 잇고, 사라질 때 다 끊는다: 거듭 깔아도 안 쌓인다 (검토 12-24).
 func test_signals_are_let_go_when_the_grass_is_gone() -> void:
 	var b := _open(load(MANTIS), false, false)

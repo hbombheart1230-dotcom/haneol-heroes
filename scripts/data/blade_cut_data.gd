@@ -50,9 +50,15 @@ extends Resource
 @export var cover: float = 0.0
 ## 안쪽으로 갈수록 비치는 몫 (0 = 몸이 꽉 찬 초승달, 0.7 = 날 선만 또렷).
 @export var inner_fade: float = 0.7
+## 갈필 꼬리 (12-27 순신 칼바람): 뒤쪽 절반이 가는 결로 갈라져 흩어지며 사라진다. 0 = 없음 (닫힌 칼날처럼 안 끝나게).
+@export_range(0.0, 1.0) var tail_split: float = 0.0
+## 굵기가 가장 두꺼운 자리 (작을수록 뿌리 쪽에서 눌러 굵게 시작, 1.25 = 가운데 조금 뒤).
+@export_range(0.4, 1.5) var hump_pow: float = 1.25
 ## 마른 붓털: 몸이 가는 결로 갈라지는 세기 (0 = 없음)와 촘촘함.
 @export var bristle: float = 0.0
 @export var bristle_n: float = 1.0
+## 거친 붓 (33): 가장자리 톱니·끊기는 날 선·갈라지는 끝. 0 = 매끈한 날 그대로.
+@export_range(0.0, 1.0) var rough: float = 0.0
 ## 나란히 긋는 줄 수와 사이 (부채꼴만, 반지름의 몫): 쌍낫 2, 발톱 3. 줄마다 그리기 한 번.
 @export var lines: int = 1
 @export var line_gap: float = 0.2
