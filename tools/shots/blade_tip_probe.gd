@@ -62,6 +62,8 @@ func _angles() -> void:
 	root.add_child(m)
 	var sk := m.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
 	var hb := sk.find_bone("RightHand")
+	sk.reset_bone_poses()
+	sk.clear_bones_global_pose_override()
 	var tip := Vector3(-30.68, 128.73, 7.69)  # data/vfx/blade_trail.tres yi_sun_sin
 	var foot := sk.get_bone_global_rest(sk.find_bone("RightToeBase")).origin - sk.get_bone_global_rest(sk.find_bone("RightFoot")).origin
 	var fwd := Vector3(foot.x, 0.0, foot.z).normalized()
@@ -88,6 +90,7 @@ func _angles() -> void:
 					Animation.TYPE_POSITION_3D:
 						if bi != 0:
 							sk.set_bone_pose_position(bi, src.position_track_interpolate(t, st))
+			sk.force_update_all_bone_transforms()
 			var pos := (sk.global_transform * sk.get_bone_global_pose(hb)) * tip
 			var rel := pos - m.global_position
 			line += " %d:%.0f(r%.0f)" % [roundi(g * 1000.0), rad_to_deg(atan2(rel.dot(left), rel.dot(fwd))), Vector2(rel.dot(fwd), rel.dot(left)).length()]
