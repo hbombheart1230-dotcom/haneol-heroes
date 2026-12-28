@@ -4,7 +4,7 @@ extends SetPieceSceneData
 ## 같이 쓰는 것은 떼의 길뿐 = 판정 획(SetPieceSweepData.strokes[0]). 앞 나비가 획의 머리, 나머지는 뒤에 줄줄이. 자리·크기는 화면 px (폭 720 기준).
 
 @export var crowd: SetPieceCrowdData  ## 칸마다 한 빛깔 (옥빛·흰빛·호랑나비), count = 마릿수
-@export var kinds: PackedFloat32Array = PackedFloat32Array([0.24, 0.42, 0.34])  ## 빛깔마다의 몫
+@export var kinds: PackedFloat32Array = PackedFloat32Array([0.6, 0.25, 0.15])  ## 빛깔마다의 몫 (옥빛이 많은 떼는 사용자가 고른 것, 12-16)
 @export var tones: PackedColorArray = PackedColorArray([Color(1.05, 1.05, 1.0), Color(1.3, 1.29, 1.22), Color(1.42, 1.24, 0.84)])  ## 빛깔마다 밝히기 (누런 종이 위에서 흰 나비는 희게, 호랑나비는 노랗게)
 @export_range(0.0, 0.4) var uneven_light: float = 0.14  ## 저마다 다른 밝기
 @export var seed_value: int = 1504

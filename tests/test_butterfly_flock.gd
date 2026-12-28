@@ -40,7 +40,7 @@ func test_colours_are_mixed_and_only_the_front_is_big() -> void:
 			big += 1
 			assert_float(f.lag[i]).override_failure_message("큰 나비는 앞쪽만").is_less_equal(0.31)
 	assert_int(seen.size()).is_equal(3)
-	assert_bool(seen[0] < seen[1] and seen[0] < seen[2]).override_failure_message("흰 나비·호랑나비가 옥빛보다 많게 (잎으로 보이지 않게)").is_true()
+	assert_bool(seen[0] > seen[1] and seen[1] > seen[2]).override_failure_message("옥빛이 가장 많게 (사용자 12-16)").is_true()
 	assert_int(big).is_between(3, 10)
 	assert_int(f.d.crowd.cells.x).is_equal(f.d.kinds.size())
 	assert_int(f.d.tones.size()).is_equal(f.d.kinds.size())
