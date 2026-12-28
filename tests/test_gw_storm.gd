@@ -277,7 +277,7 @@ func test_side_bolts_split_off_the_trunk_and_fill_the_width() -> void:
 				spans[Vector2i(ends / 10.0)] = true
 			assert_int(spans.size()).is_equal(cards)
 			if cards > 0:
-				assert_float(far).override_failure_message("%s %s" % [w, far]).is_between(w * 0.5 - 12.0, w * 0.5 + 2.0)
+				assert_float(far).override_failure_message("%s %s" % [w, far]).is_between(w * 0.42, w * 0.44)
 		cards += 1
 	assert_int(GwStroke.forks(160.0, GwStroke.FULL)).is_equal(0)
 	s.path_run(Vector2.ZERO, Vector2(200, 0), 142.0)

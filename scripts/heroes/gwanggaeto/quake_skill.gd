@@ -81,7 +81,7 @@ const DUST_FAR := 0.35     ## 그 밖의 먼지가 남는 몫
 @export var rift_boss: float = 0.8
 @export var rift_crowd: float = 1.48
 @export_group("많은 진동 그림 (31)")
-## 이 타수까지는 예전 그림 그대로. 그보다 많으면 그 금이 타마다 자라며 벌컥 벌어지고 (QuakeMany, 끝 타가 가장 크다) 금 가에서 흙먼지가 두 번씩 쓸린다 (갈수록 바깥, 모두 GroundDust.MOST까지, 땅을 또 가르지 않는다).
+## 이 타수까지는 예전 그림 그대로. 그보다 많으면 그 금이 타마다 자라며 벌컥 벌어지고 (QuakeMany, 끝 타가 가장 크다) 금 가에서 흙먼지가 한 번씩, 끝 타에 세 번 쓸린다 (갈수록 바깥, 모두 GroundDust.MOST까지, 땅을 또 가르지 않는다).
 @export var shown_beats: int = 2
 @export var dust_px: float = 38.0
 
@@ -170,7 +170,7 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int, dir: Vector2 = Vector2
 			rake.schedule_fx(beat_interval * b, func() -> void:
 				if aftershock_delay <= 0.0 and beats > shown_beats and made and is_instance_valid(made[0]):
 					made[0].strike(b)
-					for i in (0 if b < shown_beats else 3 if last else 2):
+					for i in (0 if b < shown_beats else 3 if last else 1):
 						made[0].pop((b - shown_beats) * 2 + i * 3, 0.35 + 0.5 * float(b - shown_beats + 1) / (beats - shown_beats), dust_px)
 				_ring(ctx, center, 1.15 if last else 0.8, 0.35 if last else 0.2))
 	if daze_expose > 0.0:

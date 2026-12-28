@@ -1,7 +1,7 @@
 class_name RollingGround
 extends RefCounted
 ## 정복자의 이어 솟는 땅 (33, 사용자 12-28 "땅 들어올리는거 그래픽 개선해"): 옥새 둘레의 갈라진 칸들이 안에서 밖으로 한 줄씩 확 솟았다가 바깥으로 기울어 무너지며 앉는다. 갈수록 크고 높다.
-## 번지는 땅(쓸어버리기)은 바깥 줄이 두 칸씩 크게, 완성은 같은 물결이 낮게. 들린 면과 옆면은 그 자리 바닥 그림과 그 재질. 줄이 서는 때 = 피해가 그 줄을 지나는 때 (ConquerorSkill.HeaveRun과 같은 속도).
+## 번지는 땅(쓸어버리기)은 바깥 줄이 두 칸씩 크게, 완성은 같은 물결이 낮게. 들린 면과 옆면은 그 자리 바닥 그림과 그 재질. 완성은 피해가 지나는 때에 서고 (ConquerorSkill.HeaveRun과 같은 속도), 번지는 땅은 그보다 앞서 서서 피해가 지난 뒤에 앉는다 (37).
 ## 그물·셰이더는 짝패 무너지는 땅의 것 (BrokenGroundFx), 그리기 하나. 그림뿐, 난수 없는 셈 (시험).
 
 const BAND := Vector2(0.46, 0.97)  ## 들리는 칸의 가운데가 놓이는 데 (맞는 끝의 몫): 그 안은 가운데에 찍힌 옥새의 땅
@@ -14,6 +14,7 @@ const EARLY: Array[float] = [0.065, 0.03]  ## 피해보다 이만큼 (초) 먼�
 ## 번지는 땅 (37): 판은 피해보다 앞서 안에서 밖으로 솟아 (물결이 끝까지 가는 시간의 몫, 안쪽 → 바깥쪽), 피해가 그 판을 지난 뒤에 내려앉는다. 맞는 순간 발밑이 늘 들려 있다.
 const AHEAD := Vector2(0.17, 0.46)
 const STAY := 0.1    ## 피해가 지난 뒤 더 서 있는 시간 (초)
+const CRUMB_LATE := 0.12  ## 부스러기가 판보다 가장 늦게 떨어지는 만큼 (초, BrokenGroundFx._crumble)
 const CRUMBS := 2    ## 판마다 옆면에서 떨어지는 부스러기
 const RISE := 0.07
 const HOLD := 0.14   ## 솟기 시작해서 무너지기 시작할 때까지 (초)
@@ -200,4 +201,4 @@ static func _pace(fx: BrokenGroundFx, stay: Vector2) -> void:
 	fx.set_time(&"wood", 1.0 if GroundHitFx.floor_kind() == &"wood" else 0.0)
 	fx.life = 0.0
 	for p in fx.plates:
-		fx.life = maxf(fx.life, p.when * (1.0 + stay.y) + stay.x + DROP + TOPPLE + 0.2)
+		fx.life = maxf(fx.life, p.when * (1.0 + stay.y) + stay.x + DROP + TOPPLE + 0.2 + CRUMB_LATE * stay.y)

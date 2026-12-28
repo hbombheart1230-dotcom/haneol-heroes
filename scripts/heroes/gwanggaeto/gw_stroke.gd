@@ -72,9 +72,9 @@ static func forks(width: float, n: int) -> int:
 	return 0 if width < FILL_FROM or n >= FULL else clampi(roundi((run_w(width) - 4.0) * 4.0), 0, 4)
 
 
-## k번째 곁벼락의 자리: 줄기의 한 점에서 갈라져, 가장 먼 데가 맞는 폭의 끝(길 반 폭) 안이다. 좌우 번갈아, 셋째·넷째는 조금 안쪽.
+## k번째 곁벼락의 자리: 줄기의 한 점에서 갈라져, 가장 먼 데가 맞는 폭의 끝(길 반 폭)쯤이다 (굵기까지). 좌우 번갈아, 셋째·넷째는 조금 안쪽.
 ## 벽에 막혀 짧게 달린 길에서는 길이만큼만 벌어진다 (폭만 남으면 영웅을 두르는 네모로 보였다).
-const FORK_OUT: Array[float] = [0.92, -0.92, 0.72, -0.7]
+const FORK_OUT: Array[float] = [0.86, -0.86, 0.68, -0.66]
 static func fork(stroke: Array, width: float, k: int) -> Transform2D:
 	var xf: Transform2D = stroke[0]
 	var side := xf.y.normalized()

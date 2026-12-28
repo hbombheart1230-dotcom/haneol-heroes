@@ -191,7 +191,7 @@ func kick(k: float = 1.0) -> void:
 	_kick_k = k
 
 
-## 벌컥 벌어진 몫 (0~1): 치는 순간 가장 크고 바로 앉는다.
+## 벌컥 벌어진 몫 (0~1, 많은 진동의 끝 타는 QuakeMany.LAST까지): 치는 순간 가장 크고 바로 앉는다.
 func jolt() -> float:
 	var k := (_t - _kick_at) / KICK if _t >= _kick_at else 1.0
 	return _kick_k * pow(1.0 - k, 2.0) if k < 1.0 else 0.0
