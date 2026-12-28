@@ -79,6 +79,7 @@ static func spawn(a: AutoAttack, from: Vector2, dir: Vector2, d: BasicAttackData
 		a._glyph_i += 1
 	p.global_position = from + a.release_point(dir, d)  # 손·무기 끝에서
 	var parent := a.projectile_parent if a.projectile_parent else a.player.get_parent()
+	TickDelay.hold(p, parent)
 	parent.add_child(p)
 	a.projectile_fired.emit(p)
 	if a.aimless and AimKeep.mode(d) == AimKeep.Mode.FULL:

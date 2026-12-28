@@ -31,6 +31,15 @@ func test_resets_only_on_suite_start() -> void:
 	assert_int(GameTime.merge_gap_ms).is_equal(0)
 
 
+## 앞 스위트가 남긴 난이도(보통 = 한 줄 셋)도 되돌린다: 넓게 4장이 4장으로 셈해지게 (34).
+func test_reset_clears_a_left_over_difficulty() -> void:
+	SkillGrowthData.mode = 0
+	assert_int(SkillRows.wide_of(SkillRows.level_for(4, 0))).is_equal(3)
+	assert_str(GameTimeResetHook.leftover()).contains("mode 0")
+	GameTimeResetHook.reset()
+	assert_int(SkillRows.wide_of(SkillRows.level_for(4, 0))).is_equal(4)
+
+
 ## project.godot에 켜져 있다 (빠지면 순서 누수가 다시 난다).
 func test_registered_in_project_settings() -> void:
 	var hooks: Dictionary = ProjectSettings.get_setting("gdunit4/hooks/session_hooks", {})

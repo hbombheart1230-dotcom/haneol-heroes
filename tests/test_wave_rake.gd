@@ -217,6 +217,30 @@ func test_counter_blades_rake() -> void:
 	assert_int(n).is_equal(4)
 
 
+## 화폭 패를 고르면 조임마다 끝의 먹 고리만 조인다 (12-28): 새 고리를 더하지 않고, 같은 자리의 다른 고리와 마지막 박자는 건드리지 않는다.
+func test_canvas_cards_pinch_the_rim_on_every_beat() -> void:
+	var ctx := _ctx()
+	ctx.fx = auto_free(FxLayer.new())
+	add_child(ctx.fx)
+	var s := ((load("res://data/heroes/shin_saimdang.tres") as HeroData).kit.charge as CanvasSkill).duplicate() as CanvasSkill
+	s.open(ctx, 1.0, Vector2.ZERO)  # 진짜로 펼친 고리 둘 (보라·먹)
+	ctx.fx.add_ring(Vector2.ZERO, 200.0, 0.35, Color.WHITE)
+	var pinched := func() -> Array: return ctx.fx._fx.filter(func(f: Dictionary) -> bool: return f.has("pinch"))
+	s._beat(ctx, Vector2.ZERO, 200.0, false)  # 0장: 예전 물결 그대로
+	s.vfx_level = SkillRows.pack(1, 0, 1)
+	s._beat(ctx, Vector2.ZERO, 200.0, true)
+	assert_array(pinched.call()).is_empty()
+	var n := ctx.fx._fx.filter(func(f: Dictionary) -> bool: return f["kind"] == "ring").size()
+	s._beat(ctx, Vector2.ZERO, 200.0, false)
+	assert_int(pinched.call().size()).is_equal(2)
+	assert_int(ctx.fx._fx.filter(func(f: Dictionary) -> bool: return f["kind"] == "ring").size()).is_equal(n)
+	for f: Dictionary in pinched.call():  # 잦은 다음 조임: 앞 간격보다 빨리 돌아온다
+		f["t"] = float(f["t"]) + 0.08
+	s._beat(ctx, Vector2.ZERO, 200.0, false)
+	for f: Dictionary in pinched.call():
+		assert_float(float(f["pinch_over"])).is_equal_approx(0.06, 0.001)
+
+
 ## 화폭 가두고 연타 (2026-12-04 B): 박자는 화폭 하나에 squeeze_hits번, 마지막 타만 바깥으로 밀침, 마무리 멈춤은 박자가 직접.
 func test_canvas_beats_pound_then_fling_out() -> void:
 	var ctx := _ctx()
