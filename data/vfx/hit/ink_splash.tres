@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="BossHitData" format=3]
 
-; 먹비 장막이 내려앉는 순간 (30): 먹물이 낮게 튄다.
+; 먹비 장막이 내려앉는 순간 (30, 36): 굵은 첫 빗줄기가 차례로 떨어지고 먹물이 낮게 튄다 (한 번에 뜨던 별 터짐 뺌).
 [ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
 [ext_resource type="Resource" path="res://data/vfx/flow/mukpo_ink_palette.tres" id="2_pal"]
 
@@ -9,11 +9,19 @@ script = ExtResource("1_hit")
 palette = ExtResource("2_pal")
 crown = false
 fingers = 13.0
-rise = 0.3
+rise = 0.2
 fly = 0.38
-from = 0.5
-thick = 0.07
+from = 0.3
+thick = 0.05
 life = 0.55
 shade = false
 jets = true
-peak = 0.5
+shots = 3
+shot_tall = 0.75
+shot_wide = 0.035
+shot_lean = 0.12
+shot_scatter = 0.12
+shot_dark = Color(0.07, 0.07, 0.09, 1)
+shot_light = Color(0.34, 0.35, 0.38, 1)
+shot_lead = 1.0
+shot_life = 0.8

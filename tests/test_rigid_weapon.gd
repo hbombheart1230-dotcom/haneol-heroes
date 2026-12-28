@@ -186,8 +186,9 @@ func test_aim_dir_per_cell_and_direction() -> void:
 ## 12-29 "이 적들은 예비동작이 안 보여": 칼날이 골반·허벅지·덤 뼈에 묶여 팔만 올라가고 칼은 허리에 남던 넷 → 칼날·주먹이 손뼈에.
 ## 하한 = 가공 때 캡슐 안 정점보다 조금 낮게. grow로 넓힌 정점은 세지 않는다.
 func test_noryang_and_ronin_swords_follow_the_hand() -> void:
-	for n: String in ["myeong_ronin", "tsushima_ronin", "noryang_ninja"]:
+	for n: String in ["tsushima_ronin", "noryang_ninja"]:
 		assert_int(_bound_in_packed(n, n)).override_failure_message(n).is_greater(300)
+	assert_int(_bound_in_packed("myeong_ronin", "myeong_ronin", 0)).is_greater(300)  # 둘째 = 망토 자락
 	assert_int(_bound_in_packed("noryang_lantern", "noryang_lantern", 0)).is_greater(300)
 	assert_int(_bound_in_packed("noryang_lantern", "noryang_lantern", 1)).is_greater(3000)  # 등불은 왼손에
 

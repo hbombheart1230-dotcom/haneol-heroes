@@ -10,6 +10,8 @@ extends RefCounted
 ## 큰 공격을 친 뒤 (EnemyActions.on_attack_result): 피했고 피한 자리 이어치기가 붙어 있으면, 영웅의 피하기 무적이
 ## 풀리고 read_after_invuln초 뒤에 떨어지게 이어치기 예고 시작을 미룬다 (예고는 그대로 다 보임 — 읽으면 피할 수 있다).
 static func on_result(e: Enemy, r: EnemyAttack.Result) -> void:
+	if e.attack and e.attack.data:
+		CommanderTurn.note_own(e)
 	if e.attack and e.attack.data.kit_no_read:
 		e.attack.hold(e.attack.data.recovery)  # 휘청해 회복이 끊겨도 숨 고르는 동안은 재촉받지 않는다 (hurry는 쉼만 줄인다)
 	if r == EnemyAttack.Result.HIT or e.attack == null or CommanderKit.tier_of(e) == CommanderKit.Tier.NONE:
@@ -32,6 +34,8 @@ const LATE := &"beat_late_set"
 
 
 static func on_windup(e: Enemy) -> void:
+	if e.attack:
+		TellTurn.started(e)
 	if CommanderKit.tier_of(e) == CommanderKit.Tier.NONE or e.attack == null:
 		return
 	var d := CommanderKit.data()
@@ -66,7 +70,9 @@ static func join(e: Enemy, d: CommanderThreatData) -> void:
 	if p == null or not e.is_inside_tree():
 		return
 	var left := e.attack.windup_left() + e.attack.late_hold
+	TellTurn.joining = true  # 일부러 함께 치는 협공: 졸병 차례(TellTurn)는 묻지 않는다
 	var picks := pick(EnemySteer.peers(e.get_tree()), p.global_position, d)
+	TellTurn.joining = false
 	for o: Enemy in picks:
 		if EnemyAttack.active_windups + WindupReserve.slots() >= EnemyAttack.max_concurrent:
 			break  # 동시 예고 4 상한은 함께 치기도 지킨다 (한산 셋 싸움 세종 5, 12-13)

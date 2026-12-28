@@ -46,6 +46,7 @@ func _init(f: GrassFire) -> void:
 func _ready() -> void:
 	material = FireArt.material(fire.data.cell)
 	_warn = Node2D.new()  # 불씨 예고 고리는 불길 위에 (타는 칸에 걸쳐도 보이게)
+	_warn.z_as_relative = false
 	_warn.draw.connect(_draw_ember)  # 그리기는 제 draw 때만 된다 (밖에서 부르면 엔진이 막아 고리가 안 보였다)
 	add_child(_warn)
 	_front = Node2D.new()
@@ -106,8 +107,20 @@ func _process(delta: float) -> void:
 	if fire.grid.burning <= 0 and not _front_on and fire.ember < 0:
 		return
 	_clock += delta
+	_warn.z_index = Enemy.ai_data().telegraph_rim_z - 1 if fire.ember >= 0 and ally_over() else 0
 	(material as ShaderMaterial).set_shader_parameter("t", _clock)
 	_lick_feet()
+
+
+## 아군 장면(기병·보병 …)이 지나가는 중인가: 그동안만 불씨 예고 고리를 그 그림 위로 올린다 (35: 말이 고리를 덮던 것). 평소에는 몸 아래 바닥.
+func ally_over() -> bool:
+	if fire.host == null:
+		return false
+	for c in fire.host.get_children():
+		var ev := c as BattleEvent
+		if ev and is_instance_valid(ev.show_node) and ev.show_node.active():
+			return true
+	return false
 
 
 ## GrassFire가 다시 그릴 때 (seen = 보이는 곳): 표를 새로 쓰고 땅·불길·연기를 다시 모은다.

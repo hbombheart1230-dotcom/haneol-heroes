@@ -24,7 +24,10 @@ static func tick(e: Enemy, t: EnemyTraitData) -> void:
 			var a := e.attack
 			if e.formation or not can_sync(a, e.global_position.distance_to(p.global_position)):
 				return  # 대형은 줄 규칙대로
-			if not EnemyAttackPhase.gates_open(a, e.global_position):
+			TellTurn.joining = true  # 맞춰 덤비기는 협공
+			var open := EnemyAttackPhase.gates_open(a, e.global_position)
+			TellTurn.joining = false
+			if not open:
 				return  # 시작 문은 평소와 같은 한 곳 (예고 상한·박자·큰 한 방 미루기, 12-20)
 			for n in e.get_tree().get_nodes_in_group(Enemy.GROUP):
 				var o := n as Enemy

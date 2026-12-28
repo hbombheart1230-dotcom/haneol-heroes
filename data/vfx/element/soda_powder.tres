@@ -28,6 +28,7 @@
 
 [ext_resource type="Resource" path="res://data/vfx/element/frenzy/soda.tres" id="frenzy_el"]
 [ext_resource type="Resource" path="res://data/vfx/jar/soda_jar.tres" id="jar"]
+[ext_resource type="Resource" path="res://data/vfx/flow/soda_palette.tres" id="hit_tone"]
 
 [sub_resource type="Resource" id="BandBrush"]
 ; 해적칼 쓸기 (33): 있는 화약 불길 획. 뭉친 불이 앞머리, 갈라지는 불이 꼬리, 불 혀는 화면 위로
@@ -212,6 +213,8 @@ paint_from = -0.43
 
 [resource]
 script = ExtResource("1_set")
+hit_tone = ExtResource("hit_tone")
+hit_shade = &"deep"
 frenzy = ExtResource("frenzy_el")
 frenzy_ring = Color(0.96, 0.45, 0.13, 1)
 element = &"powder"

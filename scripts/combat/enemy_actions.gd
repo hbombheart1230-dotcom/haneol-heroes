@@ -13,8 +13,6 @@ static func on_attack_result(e: Enemy, r: EnemyAttack.Result) -> void:
 	TellSound.strike(e, d)  # 휘두름·내려침·발사 소리 (E1)
 	if PilsalShapeFx.took(e):  # 필살의 새 모양은 치는 그림이 따로 (옛 획이 덮지 않게). 마지막 칼의 당김·흔들림·멈춤은 대장마다 같다
 		PilsalCam.boss_strike(e, d)
-	elif RiderFx.strike(e):  # 말 탄 중장의 돌진: 갈린 길과 땅의 답 (35)
-		pass
 	elif not BossDebuff.own_art(d):  # 사슬·혀는 제 그림이 있다
 		EnemyAttackFx.strike(e)  # 지휘관 휘두름 자취·맞닿음 터짐 (겉모습만, 돌진 전 자리에서)
 	TroopHitFx.strike(e)  # 졸개·정예·중장 친 순간 번쩍·먹 호·병종 그림 (겉모습만, 12-17)
@@ -45,7 +43,7 @@ static func settle(e: Enemy, r: EnemyAttack.Result) -> void:
 	if d.spawn_on_strike:
 		plant(e, d)
 	if d.curtain_px > 0.0:  # 묵포도도 비 개구리: 먹비 장막
-		RainCurtain.spawn(e.get_parent(), e.global_position + e.attack.aim_dir * d.curtain_px, d.curtain_radius, d.curtain_life)
+		RainCurtain.spawn(e.get_parent(), RainCurtain.spot_of(e), d.curtain_radius, d.curtain_life)
 	if d.wake_stun_mult < 1.0:  # 요동 뿔나팔수: 오라 안 아군 기절을 줄인다
 		EnemyAura.wake(e, d.wake_stun_mult)
 	if r != EnemyAttack.Result.FIRED:  # 우두머리급이 친 범위의 풀벌레 (한 방 최대 수, CritterSwat)

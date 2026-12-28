@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/snow/snow_flurry_c.png" id="t_snow"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/snow/snow_clump.png" id="t_clump"]
+[ext_resource type="Resource" path="res://data/vfx/flow/snow_palette.tres" id="hit_tone"]
 
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
@@ -88,6 +89,7 @@ dust_tint = Color(0.95, 0.97, 1, 0.9)
 
 [resource]
 script = ExtResource("1_set")
+hit_tone = ExtResource("hit_tone")
 element = &"snow"
 move_ramp = ExtResource("r_move")
 tint_rest = true

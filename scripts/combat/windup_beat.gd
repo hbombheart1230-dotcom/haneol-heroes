@@ -64,9 +64,10 @@ static func charge_wait(e: Enemy) -> bool:
 
 ## 3D 달리기 재생 배율: 돌진은 트윈이 몸을 옮겨 velocity가 0 → 실제 달리는 빠르기로, 적어도 1배 (느리면 젖힌 자세에서 달리기로 섞는 시간까지 늘어져 젖힌 채 미끄러진다).
 static func dash_rate(e: Enemy, px: float) -> float:
-	var v := 0.0
-	if e.charge_run:
-		v = e.charge_run.from.distance_to(e.charge_run.base) / maxf(e.charge_run.time, 0.01)
+	var d := e.attack.data if e.attack else null
+	var v := d.length / maxf(d.charge_time, 0.01) if d and d.kind == EnemyAttackData.Kind.CHARGE else 0.0  # 벽에 막혀 짧아져도 빠르기는 같다 (ChargeRun.launch)
+	if e.charge_run == null and not (e._charge_tw and e._charge_tw.is_valid() and d and e._charge_tw.get_total_elapsed_time() < d.charge_time):
+		v *= 0.5  # 길을 다 달린 뒤: 미끄러지며 선다 (MountStride.charge_speed와 같은 몫)
 	return maxf(v / maxf(px, 1.0), 1.0)
 
 

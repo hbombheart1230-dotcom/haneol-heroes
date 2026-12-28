@@ -33,7 +33,7 @@ vfx_level_gain = 1
 id = &"major_butterflies"
 auto = true
 word = "나비가 번진다"
-line = "나비가 옆 적에게 번진다"
+line = "문 자리에서 나비가 난다"
 title = "풀벌레 · 화접도"
 description = "벌레가 두 입 물면 나비 둘로 번져
 옆 적에게 날아간다"
@@ -255,7 +255,7 @@ script = ExtResource("2_up")
 id = &"critter_flutter"
 form_of = &"tap"
 side = &"sweep"
-line = "나비가 옆 적에게 번진다"
+line = "나비가 떼를 줄로 꿴다"
 title = "풀벌레 · 번지는 나비"
 description = "큰 나비 셋이 적에서 적으로 건너가며
 먹 줄로 떼를 꿰어 문다"
@@ -321,7 +321,7 @@ script = ExtResource("2_up")
 id = &"canvas_clamp"
 form_of = &"charge"
 side = &"focus"
-line = "먹이 센 적을 감아 조인다"
+line = "먹이 센 적을 휘감는다"
 title = "화폭 · 조이는 화폭"
 description = "먹이 가장 센 적을 감아 돌며
 꽉 조인다"
@@ -343,7 +343,7 @@ script = ExtResource("2_up")
 id = &"plum_branch"
 form_of = &"counter"
 side = &"sweep"
-line = "꽃잎이 옆 적에게 튄다"
+line = "꽃잎이 거듭 튀어 다닌다"
 title = "매화 · 튀는 꽃잎"
 description = "둘러 핀 매화 가지에서
 꽃잎이 옆 적으로 거듭 튄다"

@@ -19,6 +19,7 @@ static func windup(e: Enemy) -> void:
 	LassoSnareFx.stand(e)
 	lead_brush(e)
 	EliteBrush.windup(e)
+	LaneBrush.windup(e)
 	FirePool.windup(e)
 	if e.attack and e.attack.data and e.attack.data.leap:
 		e.set_meta(LEAP_FROM, e.global_position)
@@ -41,16 +42,16 @@ static func gather(e: Enemy, fx: EnemyFxSet, tier: int, size_k: float) -> bool:
 	var at := e.global_position + Vector2.UP * fx.element_set().gather_lift * size_k
 	var out := ElementStrokeFx.ring(f.fx, fx.element_set().gather, at, e.attack.aim_dir, r.x, r.y, tier, size_k, false)
 	if fx.element_set().gather_through:
-		spread(out, e.attack)
+		spread(out, e.attack, StrikeLead.LEAD if e.attack.data.radius >= SlamBeat.MIN_R and not StrikeLeadData.skips(e, e.attack.data) else 0.0)  # 큰 한 방: 마지막 숨 동안은 기운도 멎는다
 	return not out.is_empty()
 
 
 ## 모여드는 줄을 예고 끝까지 고르게 나눠 하나씩 (와키 12-22: 예고 처음 0.4초에 몰려 나머지가 멈춰 보였다). 마지막 줄이 치기 전에 다 마른다.
 ## 예고가 끊기면(무력화 등) 아직 안 나온 줄은 나오지 않는다.
-static func spread(lines: Array[ElementStrokeFx], a: EnemyAttack) -> void:
+static func spread(lines: Array[ElementStrokeFx], a: EnemyAttack, rest: float = 0.0) -> void:
 	if lines.size() < 2 or a == null:
 		return
-	var span := maxf(a.windup_left() - lines[0].data.life(), 0.0)
+	var span := maxf(a.windup_left() - lines[0].data.life() - rest, 0.0)
 	for i in lines.size():
 		lines[i].delay = span * i / (lines.size() - 1)
 		lines[i].wait_for = weakref(a)
@@ -120,7 +121,7 @@ const LEAP_FROM := &"leap_from"  # 뛴 자리 (예고 시작)
 static func burst(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet) -> bool:
 	if on(fx) and fx.element_set().jars.has(move_id(d)) and PowderJarFx.hit(e, e.attack.target_point, d.radius):  # 던진 항아리가 깨진다
 		return true
-	if LassoSnareFx.strike(e, d) or RoadFx.strike(e, d, fx) or BossHitFx.strike(e, d, fx):
+	if LassoSnareFx.strike(e, d) or RoadFx.strike(e, d, fx) or ChargeFx.holds(e, d, fx) or BossHitFx.strike(e, d, fx):
 		return true
 	var f := Feedback.instance
 	if d.marks and d.marks.jaws and TrapSnapFx.hit(e):  # 놓아 둔 쇠덫이 맞물린다

@@ -13,9 +13,12 @@ func test_every_hero_has_card_pictures_and_special_cards_are_special() -> void:
 	for path: String in HEROES:
 		var hero := load(path) as HeroData
 		assert_object(hero).is_not_null()
-		assert_int(PickFirstDraw.card_pictures(hero).size()).is_greater(0)
+		var pics := PickFirstDraw.card_pictures(hero)
+		assert_int(pics.size()).is_greater(0)
 		for u in PickFirstDraw.special_cards(hero):
 			assert_bool(FormPairArt.special(u)).is_true()
+			if FormPairUiData.get_default().art.has(u.id):  # 제 그림은 한 틀 몇 장씩 먼저 그린다
+				assert_bool(pics.has(FormPairUiData.get_default().art[u.id])).override_failure_message(String(u.id)).is_true()
 
 
 func test_run_adds_a_hidden_view_and_frees_it() -> void:

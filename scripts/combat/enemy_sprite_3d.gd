@@ -291,9 +291,16 @@ static func sync(e: Enemy, anim: String, face: Vector2, frame_driven: bool) -> v
 		rig.set_facing(face, e.get_physics_process_delta_time())
 		rig.play_body(BreakSlump.KEY, false, slump, 0.0)
 		return
+	rig.set_facing(face, e.get_physics_process_delta_time())
+	var cut := ChargeCut.key(e, l) if frame_driven or anim in ChargeCut.DASHES else ""  # 돌진: 닿는 때에 내려침 (36)
+	if cut != "":
+		var c := l.clip(cut)
+		var at := ChargeCut.index(e, c)
+		if at >= 0.0:
+			rig.play_body(cut, false, maxf(LiveAttackMotion.time_at(c["times"], at) - float(c.get("start", 0.0)), 0.0), 0.0)
+			return
 	var key := live_key(e, anim, l)
 	var clip := l.clip(key)
-	rig.set_facing(face, e.get_physics_process_delta_time())
 	var a := e.attack
 	# 3D만의 공격 동작: 치켜들기·버팀 → 원본 빠르기 휘두름 (LiveAttackMotion). 돌진(시트는 되풀이 동작)도 휘두름 동작을
 	# 골랐으면 (key != anim) 같은 길: 예고 = 웅크려 치켜듦, 맞닿음 = 내닫는 순간, 회복 = 미끄러지며 휘두른 자세 (12-13)
@@ -307,7 +314,7 @@ static func sync(e: Enemy, anim: String, face: Vector2, frame_driven: bool) -> v
 			a.state == EnemyAttack.State.RECOVER, wr.x, wr.y)
 		rig.play_body(key, false, maxf(t - float(clip.get("start", 0.0)), 0.0), 0.0)
 	elif key != anim and bool(clip.get("loop", false)):  # 3D만의 되풀이 동작 (덮치기 달리기 등): 시트 칸이 멈춰 있어도 돈다
-		rig.play_body(key, false, -1.0, 0.0 if a and LateStop.stopped(a) else 1.0)  # 지옥 늦춤: 달리던 다리도 멎는다
+		rig.play_body(key, false, -1.0, 0.0 if a and (LateStop.stopped(a) or SlamBeat.still(e)) else 1.0)  # 지옥 늦춤·튀어나가기 직전의 숨: 달리던 다리도 멎는다
 	elif key == "run":
 		var k := move_clip(e, l)
 		rig.play_body(k, false, -1.0, run_rate(e, l, l.walk_px_per_sec if k == "walk" else -1.0))
