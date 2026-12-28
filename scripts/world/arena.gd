@@ -240,7 +240,8 @@ class MapLayer extends Node2D:
 	var rect: Rect2
 	var tile_px: float = 0.0  ## 0보다 크면 texture를 이 크기 칸으로 rect 전체에 되풀이 (그리기 한 번)
 	var tint: Color = Color.WHITE
-	var spill := Vector2.ZERO  ## 그림 끝 위(x)·아래(y)로 이만큼 거울처럼 비춰 이어 그린다 (StageTheme.map_spill, 그리기는 그대로 한 번)
+	const SPILL_DARK := Color(0.2, 0.2, 0.24)
+	var spill := Vector2.ZERO  ## 그림 끝 위(x)·아래(y)로 이만큼 거울처럼 비춰 이어 그린다 (StageTheme.map_spill, 넓힌 쪽마다 그리기 하나 = 없어진 한지 띠와 같은 수)
 
 	func spread(px: Vector2) -> void:
 		spill = px.max(Vector2.ZERO)
@@ -277,12 +278,18 @@ class MapLayer extends Node2D:
 			draw_set_transform(rect.position, 0.0, Vector2(k, k))
 			draw_texture_rect(texture, Rect2(Vector2.ZERO, rect.size / k), true, tint)
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-		elif texture and spill != Vector2.ZERO:
-			var per := texture.get_height() / rect.size.y
-			draw_texture_rect_region(texture, Rect2(rect.position.x, rect.position.y - spill.x, rect.size.x, rect.size.y + spill.x + spill.y),
-				Rect2(0.0, -spill.x * per, texture.get_width(), texture.get_height() + (spill.x + spill.y) * per), Color.WHITE, false, false)
 		elif texture:
 			draw_texture_rect(texture, rect, false)
+			for side: Array in [[rect.position.y, -spill.x, 0.0], [rect.end.y, spill.y, 1.0]]:
+				if side[1] != 0.0:
+					_draw_spill(side[0], side[1], side[2])
+
+	## 그림 끝 y에서 밖으로 px만큼 (위면 음수) 거울처럼 이어 그리며 먹빛으로 가라앉힌다: 뒤집힌 풀·돌이 무늬로 읽히지 않게.
+	func _draw_spill(y: float, px: float, v: float) -> void:
+		var out := v + px / rect.size.y
+		draw_polygon(PackedVector2Array([Vector2(rect.position.x, y), Vector2(rect.end.x, y), Vector2(rect.end.x, y + px), Vector2(rect.position.x, y + px)]),
+			PackedColorArray([Color.WHITE, Color.WHITE, SPILL_DARK, SPILL_DARK]),
+			PackedVector2Array([Vector2(0, v), Vector2(1, v), Vector2(1, out), Vector2(0, out)]), texture)
 
 
 ## 화면 가장자리 먹 비네트: 가운데 투명 → 가장자리 먹. 그라디언트 그림 한 장을 화면에 늘린다.

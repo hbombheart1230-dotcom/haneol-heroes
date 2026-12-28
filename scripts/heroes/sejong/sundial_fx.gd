@@ -5,7 +5,7 @@ extends Node2D
 ## C. 느려진 적마다 머리 위에 금빛 시계 바늘이 느려짐이 풀릴 때까지 천천히 돌다가 꼬리부터 마르고, 화면 네 귀퉁이에 먹이 1초 스몄다 걷히며, 끝날 때 '째깍'.
 
 const OWNER := &"sundial_hand"  # 적마다 바늘은 하나: 다시 걸면 새 바늘이 이어받는다
-const CORNER: Array[float] = [3.1, 2.4, 2.6, 3.4]  # 귀퉁이마다 얼룩 크기 (skill.edge_px의 배)
+const CORNER: Array[float] = [4.0, 3.1, 3.4, 4.3]  # 귀퉁이마다 얼룩 크기 (skill.edge_px의 배)
 const DRY_SOFT := 0.3  # 마르는 끝이 옅어지는 폭 (그림 길이의 비율)
 
 var skill: SundialSkill

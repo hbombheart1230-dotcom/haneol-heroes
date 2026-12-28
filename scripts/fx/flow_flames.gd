@@ -41,9 +41,9 @@ static func scatter(radius: float, n: int, turn: float = 0.0) -> Array[Array]:
 	var out: Array[Array] = []
 	for i in n:
 		var odd := Vector3(fposmod(sin(i * 12.99 + turn) * 437.58, 1.0), fposmod(sin(i * 78.23 + turn) * 143.76, 1.0), fposmod(sin(i * 39.43 + turn) * 271.32, 1.0))
-		var at := Vector2.from_angle(i * 2.4 + deg_to_rad(turn) + (odd.x - 0.5) * 0.7) * radius * (sqrt((i + 0.5) / n) * 0.98)
-		var tilt := deg_to_rad(lerpf(-16.0, 16.0, odd.y))
-		var half := Vector2.from_angle(tilt) * radius * lerpf(0.16, 0.36, odd.z)
+		var at := Vector2.from_angle(i * 2.4 + deg_to_rad(turn) + (odd.x - 0.5) * 0.4) * radius * (sqrt((i + 0.5) / n) * 0.98)
+		var tilt := deg_to_rad(lerpf(-24.0, 24.0, odd.y))
+		var half := Vector2.from_angle(tilt) * radius * lerpf(0.12, 0.25, odd.z)
 		out.append([(at - half).limit_length(radius), (at + half).limit_length(radius), lerpf(0.65, 1.15, odd.x)])
 	out.sort_custom(func(a: Array, b: Array) -> bool: return a[0].y + a[1].y < b[0].y + b[1].y)
 	return out

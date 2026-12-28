@@ -56,6 +56,7 @@ func test_map_is_mirrored_past_its_edge_without_paper_band() -> void:
 		assert_float(arena.map.rect.end.y + arena.map.spill.y).override_failure_message(id).is_greater_equal(float(cam.limit_bottom))
 		assert_float(arena.map.rect.position.y - arena.map.spill.x).override_failure_message(id).is_less_equal(float(cam.limit_top) + 1.0)
 		assert_that(arena.map.rect).is_equal(st.background_rect)  # 지도 자리는 그대로
+	assert_int(arena.map.texture_repeat).is_equal(CanvasItem.TEXTURE_REPEAT_MIRROR)
 	arena.apply_theme(load("res://data/stages/chochungdo.tres") as StageTheme)
 	arena.clamp_camera(cam)
 	assert_that(arena.map.spill).is_equal(Vector2.ZERO)
