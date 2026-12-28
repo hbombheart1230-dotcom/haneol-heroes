@@ -110,6 +110,7 @@ func apply_theme(t: StageTheme) -> void:
 			map.tile_px = 0.0
 			map.tint = Color.WHITE
 			map.texture_repeat = CanvasItem.TEXTURE_REPEAT_PARENT_NODE
+			map.spill = Vector2.ZERO
 			map.rect = t.background_rect if t.background_rect.has_area() else rect
 			if map.material:
 				(map.material as ShaderMaterial).set_shader_parameter("map_px", map.rect.size)
@@ -207,7 +208,9 @@ func clamp_camera(cam: Camera2D) -> void:
 	if has_map():  # 전장 끝에 선 영웅이 HUD 밑에 깔리지 않게 위·아래만 넓힘 → 넓힌 쪽은 그림 끝이 한지로 번져 나감
 		r = CameraBounds.limits(r, theme, cam.zoom.y, Feedback.feel_data())
 		var paper := fringe_paper(theme)
-		fringe.setup(map.rect, r.position.y < map.rect.position.y - 0.5, r.end.y > map.rect.end.y + 0.5, paper,
+		var spill := theme != null and theme.map_spill and map.tile_px <= 0.0  # 그림을 비춰 이은 전장은 한지 띠가 없다
+		map.spread(Vector2(map.rect.position.y - r.position.y, r.end.y - map.rect.end.y) if spill else Vector2.ZERO)
+		fringe.setup(map.rect, not spill and r.position.y < map.rect.position.y - 0.5, not spill and r.end.y > map.rect.end.y + 0.5, paper,
 			theme.floor_stain if theme else Ink.INK, Feedback.feel_data().map_fringe_px)
 	elif fringe:
 		fringe.setup(Rect2(), false, false, Ink.PAPER, Ink.INK)
@@ -237,6 +240,19 @@ class MapLayer extends Node2D:
 	var rect: Rect2
 	var tile_px: float = 0.0  ## 0보다 크면 texture를 이 크기 칸으로 rect 전체에 되풀이 (그리기 한 번)
 	var tint: Color = Color.WHITE
+	const SPILL_DARK := Color(0.2, 0.2, 0.24)
+	const SPILL_MORE := 60.0  # 화면 흔들림은 카메라 한계 밖까지 나간다: 그 몫만큼 더 (바깥 한지색이 띠로 번쩍이지 않게)
+	var spill := Vector2.ZERO  ## 그림 끝 위(x)·아래(y)로 이만큼 거울처럼 비춰 이어 그린다 (StageTheme.map_spill, 넓힌 쪽마다 그리기 하나 = 없어진 한지 띠와 같은 수)
+
+	func spread(px: Vector2) -> void:
+		spill = Vector2(px.x + SPILL_MORE if px.x > 0.5 else 0.0, px.y + SPILL_MORE if px.y > 0.5 else 0.0)
+		if spill != Vector2.ZERO:
+			texture_repeat = CanvasItem.TEXTURE_REPEAT_MIRROR
+		queue_redraw()
+
+	## 실제로 그린 영역 (비춰 이은 땅까지): 바닥 전체를 덮는 물들임이 쓴다.
+	func drawn_rect() -> Rect2:
+		return rect.grow_individual(0.0, spill.x, 0.0, spill.y)
 
 	func grade(value: float, sat: float, look: StageLook = null) -> void:
 		StageLook.now = look  # 물건 물들임이 읽는다 (RopeStrand 등)
@@ -269,6 +285,16 @@ class MapLayer extends Node2D:
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		elif texture:
 			draw_texture_rect(texture, rect, false)
+			for side: Array in [[rect.position.y, -spill.x, 0.0], [rect.end.y, spill.y, 1.0]]:
+				if side[1] != 0.0:
+					_draw_spill(side[0], side[1], side[2])
+
+	## 그림 끝 y에서 밖으로 px만큼 (위면 음수) 거울처럼 이어 그리며 먹빛으로 가라앉힌다: 뒤집힌 풀·돌이 무늬로 읽히지 않게.
+	func _draw_spill(y: float, px: float, v: float) -> void:
+		var out := v + px / rect.size.y
+		draw_polygon(PackedVector2Array([Vector2(rect.position.x, y), Vector2(rect.end.x, y), Vector2(rect.end.x, y + px), Vector2(rect.position.x, y + px)]),
+			PackedColorArray([Color.WHITE, Color.WHITE, SPILL_DARK, SPILL_DARK]),
+			PackedVector2Array([Vector2(0, v), Vector2(1, v), Vector2(1, out), Vector2(0, out)]), texture)
 
 
 ## 화면 가장자리 먹 비네트: 가운데 투명 → 가장자리 먹. 그라디언트 그림 한 장을 화면에 늘린다.

@@ -25,6 +25,9 @@ extends Resource
 @export var strike_frames: PackedInt32Array = PackedInt32Array()
 ## 동작마다 무기 끝 위치 (칸 가운데 기준 px, [방향 × 프레임 수 + 프레임]). 공격·던지기만, 나머지는 빈 배열.
 @export var tips: Array[PackedVector2Array] = []
+## 동작마다 몇 방향 옆 줄의 그림을 쓰는지 (없으면 0). 몸을 옆으로 틀고 겨누는 활 동작에서 활이 과녁을 보게 (12-29, 3D의 clip "yaw"와 같은 일).
+## 그림만 옮긴다: tips는 겨누는 쪽으로 걸어 잰 자리라 원래 방향 줄을 쓴다 (화살이 나가는 자리·지나는 길은 그대로).
+@export var row_shifts: PackedInt32Array = PackedInt32Array()
 
 
 ## 같은 시트는 SpriteFrames를 한 번만 만든다 (적 30마리가 공유).
@@ -153,7 +156,8 @@ func build_sprite_frames() -> SpriteFrames:
 
 
 ## 동작 i, 방향 d, 프레임 f 칸 그림: 격자 시트면 그 칸, 담은 시트면 담긴 자리 + 둘레 여백(margin)으로 원래 칸 크기·자리 그대로.
-func _cell_texture(i: int, d: int, f: int) -> AtlasTexture:
+func _cell_texture(i: int, dir: int, f: int) -> AtlasTexture:
+	var d := row(i, dir)
 	var at := AtlasTexture.new()
 	at.atlas = texture(i)
 	var cell := cell_size(i)
@@ -165,6 +169,11 @@ func _cell_texture(i: int, d: int, f: int) -> AtlasTexture:
 	else:
 		at.region = Rect2(f * cell, d * cell, cell, cell)
 	return at
+
+
+## 동작 i를 방향 dir로 그릴 때 쓰는 시트 줄 (row_shifts).
+func row(i: int, dir: int) -> int:
+	return posmod(dir + row_shifts[i], directions) if i < row_shifts.size() else dir
 
 
 ## 동작 i가 빽빽하게 담긴 시트인지.

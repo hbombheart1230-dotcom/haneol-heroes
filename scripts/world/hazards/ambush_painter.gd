@@ -19,9 +19,10 @@ var _who := {}  ## 적의 처음 자리 → 적
 var _shook := false
 
 
-func _init(owner_show: Node2D) -> void:
+## data = 다른 장면이 이 군사를 빌려 쓸 때 (대마도 목책, palisade_guard.gd). 비면 제 장면.
+func _init(owner_show: Node2D, data: AmbushSceneData = null) -> void:
 	super(owner_show)
-	d = owner_show.data.scene as AmbushSceneData
+	d = data if data else owner_show.data.scene as AmbushSceneData
 	_crowd = SetPieceCrowd.new(d.crowd, d.seed_value)
 	_covers = AmbushCovers.new(d)
 

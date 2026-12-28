@@ -9,6 +9,7 @@ extends RefCounted
 static func tick_freeze(e: Enemy, delta: float) -> void:
 	e._freeze_left = maxf(e._freeze_left - delta, 0.0)
 	e._flash = maxf(e._flash - delta, 0.0)
+	BossRanks.shove(e, delta)
 	CommanderEngage.tick_frozen(e, delta)  # 적장: 맞아 멈춘 동안에도 공격 쉬는 시계는 간다 (12-21 '붙어서 안 침')
 	if e.sprite:
 		e.sprite.speed_scale = 0.0 if e._freeze_left > 0.0 else 1.0
@@ -69,6 +70,7 @@ static func drift(e: Enemy, delta: float) -> void:
 	var was := e.global_position
 	e.move_and_slide()
 	WalkArea.keep_enemy(e)  # 밀려나도 걸을 수 있는 곳 안
+	BossRanks.shove(e, delta)
 	TellDrift.note(e, e.global_position - was)
 	e._flash = maxf(e._flash - delta, 0.0)
 	if e.sprite:

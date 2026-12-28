@@ -38,6 +38,7 @@ static func reset() -> void:
 	_tells = []
 	_key = []
 	joining = false
+	ShotTurns.reset()
 
 
 ## 새 예고를 미뤄야 하나 (EnemySetup hush_hold).
@@ -51,6 +52,16 @@ static func holds(e: Enemy) -> bool:
 	if p == null:
 		return false
 	var now := FightSense.now()
+	if ShotTurns.takes(e, d):  # 대형 밖에서 쏘는 졸병: 같은 쪽 셋까지 함께, 다음 묶음은 쉼 뒤에
+		var say := ShotTurns.ask(e, p, d, now)
+		if say == ShotTurns.Say.JOIN and _pact(e):
+			say = ShotTurns.Say.HOLD
+		if say == ShotTurns.Say.HOLD:
+			ShotTurns.wait(e, now)
+			return true
+		if say == ShotTurns.Say.JOIN:
+			e.set_meta(PASS_AT, now)
+			return false
 	var id := e.get_instance_id()
 	var big := CommanderSpacing.is_big(e)
 	var ask: Array = _asks.get(id, [now, now, big])
@@ -67,7 +78,9 @@ static func holds(e: Enemy) -> bool:
 
 ## 예고가 막 떴다 (CommanderBeat.on_windup, 모든 시작 길): 방금 이 문을 지났으면 저 혼자 친 것.
 static func started(e: Enemy) -> void:
-	if e.has_meta(PASS_AT) and absf(FightSense.now() - float(e.get_meta(PASS_AT))) < 0.03:
+	var passed := e.has_meta(PASS_AT) and absf(FightSense.now() - float(e.get_meta(PASS_AT))) < 0.03
+	ShotTurns.started(e, passed)
+	if passed:
 		lone(e)
 
 
@@ -76,11 +89,18 @@ static func lone(e: Enemy) -> void:
 	e.set_meta(PASS, e.attack.windup_serial)
 
 
+## 다른 협공 (대형 일제·북·적장과 함께)이 떠 있나: 그동안은 쏘기 묶음에 끼어들지 않는다.
+static func _pact(e: Enemy) -> bool:
+	return tells(e.get_tree()).any(func(o: Enemy) -> bool: return is_instance_valid(o) and o != e and o.attack and o.attack.state == EnemyAttack.State.WINDUP and together(o))
+
+
 static func _wait(e: Enemy, p: Player, big: bool, waited: float, d: TellTurnData, now: float) -> bool:
 	var mode := e.difficulty_mode
 	var chief := CommanderSpacing.spaces(e)
 	if chief:
 		waited = maxf(waited, CommanderTurn._waited(e))  # 적장 차례에서 기다린 몫도 함께 (두 번 이어 기다리지 않게)
+	if big and not chief and BossRanks.crowd_wait(e):
+		return true
 	var long := waited > d.at(d.big_wait if big else d.grunt_wait, mode)
 	var mine := CommanderSpacing.strike_in_new(e.attack)
 	var same := 0
@@ -138,7 +158,7 @@ static func tells(tree: SceneTree) -> Array[Enemy]:
 ## 차례를 기다리는 중인가 (지금도 묻고 있다).
 static func waiting(e: Enemy) -> bool:
 	var a: Array = _asks.get(e.get_instance_id(), [])
-	return not a.is_empty() and FightSense.now() - float(a[1]) < 0.1
+	return (not a.is_empty() and FightSense.now() - float(a[1]) < 0.1) or ShotTurns.waiting(e, FightSense.now())
 
 
 ## 걸음의 끝 (적장이 아닌 적, CommanderMoves.tick): 기다리는 동안 영웅 둘레를 옆으로 돌고, 큰 몸은 그려진 몸이 겹치지 않게 벌어진다.
@@ -148,10 +168,10 @@ static func step(e: Enemy, chase: Vector2) -> Vector2:
 	if not d.on or p == null or e.formation != null or e.move_speed <= 1.0:
 		return chase
 	var speed := e.move_speed * e.speed_scale()
-	var v := chase
-	if waiting(e) and chase.length() < speed * 0.5 and not _guarding(e):
+	var v := BossRanks.step(e, p, chase, speed) if CommanderSpacing.is_big(e) and not _guarding(e) else chase
+	if v == chase and waiting(e) and chase.length() < speed * 0.5 and not _guarding(e):
 		v += side_of(e, p) * speed * d.wait_step
-	return CommanderFormation.part(e, v, p, speed) if CommanderSpacing.is_big(e) else v
+	return CommanderFormation.part(e, v, p, speed) if CommanderSpacing.is_big(e) else BossRanks.make_way(e, v, speed)
 
 
 ## 겨누는 아군 앞에 방패로 서 있나 (SHIELD_FRONT): 그 자리를 비우지 않는다.

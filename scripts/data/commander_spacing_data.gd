@@ -44,6 +44,54 @@ extends Resource
 @export var part_run_boss: float = 1.9
 @export var boss_ahead: float = 0.3
 
+@export_group("대장전 대형 (12-29, BossRanks)")
+## 대장이 있는 동안 큰 몸 모두 (무사·중장·방패 포함)가 그려진 몸 크기로 정한 자리에 선다. 끄면 앞줄·뒷줄 고정 각 그대로.
+@export var rank_on: bool = true
+## 두 그림이 겹쳐도 봐주는 몫 (작은 몸의 너비·키).
+@export var over_x: float = 0.12
+@export var over_y: float = 0.18
+## 자리끼리의 여유 (겹치지 않는 거리의 배) · 이 배 안이면 미리 벌어진다 (자리의 여유보다 작아야 제자리에서 떨지 않는다) · 대장 쪽에서 이 각(도) 안에만 선다 (등 뒤는 물러날 길) · 옆이 모자랄 때 한 번에 멀어지는 거리 (px, 두 번까지).
+@export var rank_room: float = 1.2
+@export var rank_push: float = 1.12
+@export var rank_reach: float = 100.0
+## 그림 너비가 big_from (px)을 넘는 대장은 옆을 더 넓게 쓴다: 넘친 px마다 big_deg 도, 많아야 big_max 도 더 (등 뒤 한쪽은 그대로 빈다).
+@export var big_from: float = 160.0
+@export var big_deg: float = 0.2
+@export var big_max: float = 30.0
+## 겹친 그림에서 빠져나오는 걸음의 가장 큰 빠르기 (제 빠르기의 배).
+@export var rank_run: float = 2.4
+## 겹친 채 맞은 큰 몸이 때린 쪽으로 밀리는 첫 빠르기 (px/초, 끝에서 0) · 밀리는 시간 (초) · 다시 밀릴 때까지 (초). 많아야 rank_shove × shove_time ÷ 2 px (RanksShove).
+@export var rank_shove: float = 360.0
+@export var shove_time: float = 0.18
+@export var shove_rest: float = 0.6
+## 대장에게 붙은 영웅을 치러 갈 때, 닿을 만한 자리에서 이만큼 (px) 안에 온 뒤에야 대장 그림 안으로 파고든다.
+@export var rank_press: float = 60.0
+## 대장 그림을 둘러 가려고 앞을 보는 시간 (초).
+@export var rank_look: float = 0.35
+## 걸어오는 다른 큰 몸을 먼저 보내며 늦추는 빠르기 (배).
+@export var rank_yield: float = 0.15
+@export var rank_far: float = 55.0
+## 대장이 큰 기술을 예고하는 동안의 여유: 옆이 이만큼 더 비켜 대장이 다 보인다.
+@export var rank_aside: float = 1.35
+## 칼·방패: 대장 방향에서 이 각(도)부터 — 영웅이 옆으로 빠질 자리에 서서 노려본다.
+@export var rank_side_deg: float = 50.0
+## 자리에 이만큼 (px) 다가서면 멈춰 서고, 자리가 이만큼 달아나면 다시 걷는다.
+@export var rank_near: float = 22.0
+@export var rank_keep: float = 130.0
+## 대장이 예고하는 동안은 자리에서 이만큼 (px) 떨어져 있어도 서서 노려본다 · 겹친 채로는 새 예고를 이만큼 (초)까지 미룬다.
+@export var rank_stare: float = 260.0
+@export var rank_wait: float = 1.2
+## 대장의 옆걸음·물러나기가 큰 몸 위에 내려서지 않게 트는 각 (도)까지.
+@export var rank_turn: float = 55.0
+## 쏘는·돕는 적: 대장 방향에서 이 각(도)부터, 칼 줄보다 이만큼 (px) 뒤.
+@export var rank_back_deg: float = 24.0
+@export var rank_back: float = 60.0
+## 칠 때는 공격이 닿는 거리의 이 몫까지만 제 각으로 다가선다.
+@export var rank_in: float = 0.8
+## 떠돌이 졸병: 큰 몸이 이만큼 (초) 안에 치면 그려진 몸 타원의 clear_k배 밖으로 비킨다.
+@export var clear_lead: float = 0.6
+@export var clear_k: float = 0.8
+
 @export_group("공격 차례 (12-25, CommanderTurn)")
 ## 앞 적장이 친 뒤 이만큼(초)은 지나 치는 수만 함께 예고 · 이어치기 사이를 기다리는 한도 (초) · 한 바퀴 뒤 새 예고 없는 틈 (초).
 @export var beat: float = 0.55

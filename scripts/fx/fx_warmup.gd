@@ -41,6 +41,7 @@ static func run(parent: Node, hero: HeroData, stage: StageTheme, extra: Array = 
 		PowderSmoke.warm()  # 연기 무늬는 뒤 일꾼이 (이 틀을 안 잡는다)
 	BossIntroDraw.warm(found["intros"])
 	InkVeil.warm()
+	InkSoftBlot.tex()  # 해시계 귀퉁이 먹: 싸우는 중 첫 발동에 만들지 않게
 	if not skip.has("draw"):
 		var layer := FxWarmupLayer.new()
 		layer.textures = found["textures"]

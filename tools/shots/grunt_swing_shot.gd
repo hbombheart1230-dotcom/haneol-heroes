@@ -1,6 +1,6 @@
 extends SceneTree
 ## 졸병 공격 몸짓 견줌 (12-28): 진짜 무대에 같은 졸병을 영웅 둘레 여덟 방향에 세우고 차례로 치게 해 화면 가운데를 60틀로 찍는다. 전·후 가지에서 같은 인자.
-## capture.yml: script=res://tools/shots/grunt_swing_shot.gd args="{OUT} <적 id> <무대> <영웅> [치는 간격 틀] [거리 px]" fixed_fps=60 resolution=540x960
+## capture.yml: script=res://tools/shots/grunt_swing_shot.gd args="{OUT} <적 id> <무대> <영웅> [치는 간격 틀] [거리 px] [walk]" fixed_fps=60 resolution=540x960
 ## 결과: <OUT>/clip/f_000.png + times.txt, <OUT>/truth/swing.csv (칸, 적 번호, 상태, 그림 칸, 화면 자리) · draws.csv
 
 const SIZE := 480
@@ -25,6 +25,7 @@ func _run() -> void:
 	var main: Node = await ShotStage.open(self, StringName(a[2]), StringName(a[3]))
 	var gap := int(a[4]) if a.size() > 4 else 12
 	var far := float(a[5]) if a.size() > 5 else 105.0
+	var walk := a.size() > 6 and a[6] == "walk"  # 멀리서 걸어와 제 때에 치고 다시 걷는 것 (걷기 ↔ 공격 이어짐)
 	var sp := main.get_node("EnemySpawner") as EnemySpawner
 	var player := main.get_node("Player") as Player
 	player.grant_invulnerability(9999.0)
@@ -41,10 +42,12 @@ func _run() -> void:
 	for i in 8:
 		var d := load("res://data/enemies/%s.tres" % ids[i % ids.size()]) as EnemyData
 		var e := sp.spawn_at(d, player.global_position + Vector2.from_angle(i * TAU / 8.0) * far)
-		e.move_speed = 0.0
+		if not walk:
+			e.move_speed = 0.0
 		e.health.max = 999999
 		e.health.current = 999999
-		e.attack.hold(9999.0)
+		if not walk:
+			e.attack.hold(9999.0)
 		foes.append(e)
 	for k in 600:
 		await process_frame
@@ -56,7 +59,7 @@ func _run() -> void:
 	var draws := PackedStringArray(["frame,draws"])
 	var times := PackedStringArray()
 	for n in FRAMES:
-		if n % gap == 0 and n / gap < 8:
+		if not walk and n % gap == 0 and n / gap < 8:
 			var e := foes[(n / gap) * 3 % 8]  # 맞은편을 오가며
 			e.attack.state = EnemyAttack.State.READY
 			e.attack.hold_left = 0.0

@@ -8,7 +8,7 @@ sheets = {
 "biryeo_heavy": PackedInt32Array(2, 5),
 "fg_heavy": PackedInt32Array(3, 5),
 "jurchen_heavy": PackedInt32Array(3, 5),
-"silla_wae_heavy": PackedInt32Array(2, 5),
+"silla_wae_heavy": PackedInt32Array(2, 4),
 "tsushima_wako_heavy": PackedInt32Array(2, 5),
 "waegun_heavy": PackedInt32Array(2, 5),
 "yodong_heavy": PackedInt32Array(2, 5)
