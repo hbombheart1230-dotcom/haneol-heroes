@@ -117,6 +117,14 @@ func test_the_real_charge_lays_the_snow() -> void:
 	var sp := EnemySpawner.new()
 	sp.enemy_scene = load("res://scenes/enemy.tscn")
 	sp.horde_enabled = false
+	var p := Player.new()
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	world.add_child(p)
+	p.set_physics_process(false)
+	p.global_position = Vector2(0, 200)
+	sp.target = p
 	world.add_child(sp)
 	sp.set_physics_process(false)
 	var d := load("res://data/enemies/jurchen_chieftain.tres") as EnemyData
