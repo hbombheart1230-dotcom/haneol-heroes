@@ -214,7 +214,7 @@ func _gulp() -> void:
 		fb.play(&"mat_water", 0.0, 0.5)
 		fb.add_trauma(fb.feel.poise_trauma)
 		if fb.fx:
-			fb.fx.add_label(mouth(boss) + Vector2(0, 60), "꿀꺽!", Color(0.96, 0.92, 0.82), 96, 1.4)
+			PilsalWhy.word(fb.fx, mouth(boss) + Vector2(0, 60), "꿀꺽!", Color(0.96, 0.92, 0.82), 96, 1.4)
 
 
 ## 이 침의 그림 (시뮬에서는 없음).

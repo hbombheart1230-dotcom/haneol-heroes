@@ -110,6 +110,16 @@ func cutin_on() -> bool:
 	return main != null and main.state.is_playing() and main.player and main.player.hero and main.player.hero.line_art != null
 
 
+## 대사 그림(컷인)이 떠 있나.
+func cut_up() -> bool:
+	return _cut and _left > 0.0
+
+
+## 우두머리 등장 대사가 차례를 기다리나 (곧 뜬다).
+func boss_due() -> bool:
+	return _pending == HeroLines.Case.BOSS and allowed()
+
+
 func alpha() -> float:
 	return clampf(_left / maxf(fade_time, 0.01), 0.0, 1.0)
 
