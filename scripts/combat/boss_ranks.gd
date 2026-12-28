@@ -250,7 +250,7 @@ static func go_in(e: Enemy, p: Player, chase: Vector2, speed: float) -> Vector2:
 	if at.length() > reach:
 		var boss := boss_of(CommanderFormation.members)
 		at = beside(e, boss, at.normalized() * reach, p, 0.0)
-		if at.length() > e.attack.data.trigger_range * 0.97:
+		if at.length() > e.attack.data.trigger_range * 0.97 and me.distance_to(at) <= d.rank_press:  # 그 자리까지는 대장 그림을 피해 걷고, 거기서부터만 파고든다 (멀리서부터 뚫고 오던 것, 12-29 자취)
 			e.set_meta(PRESS, FightSense.now() + 0.3)
 			return chase  # 대장이 가까워 비킨 자리에서는 안 닿는다: 예전대로 (못 치고 구경하지 않게)
 	var v := CommanderFormation.walk_dir(me, at, speed, d)

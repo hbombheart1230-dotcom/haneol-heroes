@@ -239,3 +239,15 @@ func test_frozen_body_slides_off_the_boss() -> void:
 	var at := e.global_position
 	BossRanks.shove(e, 1.0 / 60.0)
 	assert_vector(e.global_position).is_equal(at)
+
+
+## 대장에게 붙은 영웅을 치러 갈 때: 멀리서는 대장 그림을 뚫고 오지 않고, 닿을 만한 자리 곁에 와서야 파고든다.
+func test_presses_in_only_from_close_by() -> void:
+	var w := _world()
+	var p: Player = w[1]
+	_foe("tsushima_pirate_chief", Vector2(0, -60), p, w[0])
+	var e := _foe("waegun_heavy", Vector2(0, -640), p, w[0])
+	_foe("waegun_elite", Vector2(300, 60), p, w[0])
+	CommanderFormation.has_slot(e, p)
+	BossRanks.go_in(e, p, Vector2.DOWN * 130.0, 130.0)
+	assert_bool(e.has_meta(BossRanks.PRESS)).is_false()
