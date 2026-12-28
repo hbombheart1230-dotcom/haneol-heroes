@@ -1298,6 +1298,9 @@ msgstr "Thicker"
 msgid "더 크게"
 msgstr "Bigger"
 
+msgid "더 멀리"
+msgstr "Farther"
+
 msgid "세 번 더"
 msgstr "3 more"
 

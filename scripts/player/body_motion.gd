@@ -217,6 +217,7 @@ static func _play(view: PlayerView, m: BodyMotionData, k: int, sec: float, over_
 	var anim := String(m.anims[k % m.anims.size()])
 	var from := from_over if from_over >= 0 else beat_from(view, m, k, anim, lead)
 	view.play_oneshot(anim, trimmed_sec(view, anim, sec, from), from)
+	view.rig_alias = m.rig_alias  # 칼바람 전용 3D 동작 (play_oneshot이 늘 먼저 끈다)
 	view._over_fx = over_fx
 
 

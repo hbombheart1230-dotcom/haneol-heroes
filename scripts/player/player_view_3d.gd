@@ -182,7 +182,10 @@ func _update_sprite(delta: float) -> void:
 			_blend.visible = false  # 2D 겹침 그림은 끈다 (아래와 같은 까닭)
 		return
 	rig.set_facing(_shown_facing if _shown_facing.length_squared() > 0.0001 else player.facing, delta)  # 칠 때 적 보기 (FaceTarget, 부모가 돌린 그림 방향)
-	rig.play_body(cur, restart, seek, speed)
+	var key := cur
+	if rig_alias and cur == _oneshot and cur.begins_with("attack") and rig.has_anim("storm1"):
+		key = "storm" + ("1" if cur == "attack" else cur.trim_prefix("attack"))
+	rig.play_body(key, restart, seek, speed)
 	_update_upper(delta, cur)
 	_hop(cur)
 	if _blend:  # 2D 겹침 그림(AnimBlend)은 끈다: 3D가 진짜로 섞고, 찍어 둔 칸이 살아 있는 화면이라 겹쳐 보인다

@@ -24,7 +24,7 @@ static func body(ctx: SkillContext, s: BladeStormSkill, dir: Vector2, total: flo
 		dirs.append(dir)
 		var step := m.blink_step if m.blink_step > 0.0 else 0.12
 		var pull := maxf(YiCrescentFx.pull_at(s, total), float(dirs.size() - 2) * step + YiCrescentFx.SWING_END)  # 짧은 모음에서도 당김은 마지막 휘두름이 끝난 뒤
-		BodyMotion.blink(ctx.player, s, dirs, false, live, -1.0, dir, pull)  # 몸은 늘 겨눈 쪽 (사용자 12-28)
+		BodyMotion.blink(ctx.player, s, dirs, false, live, -1.0, Vector2.ZERO, pull)  # 몸은 옮겨 가는 쪽을 본다 (29처럼)
 	else:
 		BodyMotion.blink(ctx.player, s, dirs, false, live)
 	s.body_motion = keep
@@ -32,7 +32,7 @@ static func body(ctx: SkillContext, s: BladeStormSkill, dir: Vector2, total: flo
 
 ## 칼질 동안 몸이 번쩍일 쪽들 (blink_step초마다 하나, 영웅·그림자 공통).
 static func body_dirs(s: BladeStormSkill, m: BodyMotionData, dir: Vector2, total: float) -> Array[Vector2]:
-	var half := deg_to_rad(s.cone_deg) * 0.35
+	var half := deg_to_rad(m.blink_half_deg) if m.blink_half_deg > 0.0 else deg_to_rad(s.cone_deg) * 0.35
 	var dirs: Array[Vector2] = []
 	for k in maxi(floori(total / m.blink_step), 1):
 		dirs.append(dir if (s.look and s.look.flurry) or s.is_line() else dir.rotated([-half, half, 0.0][k % 3]))  # 환영검무식: 앞만 보고 제자리
