@@ -3,6 +3,7 @@ extends SceneTree
 ## godot --path . --resolution 756x840 --fixed-fps 60 -s res://tools/shots/fg_rider_clip.gd -- <out 폴더> <적 id> <기술+기술…> [난이도 0~2]
 ## 기술 = run(달려오기만) 또는 patterns 차례 번호 또는 data/enemies/draw/sejong_saimdang_mid/<이름>. HH_RIDER_SIDE=1 이면 영웅 옆에서 온다 (아니면 위에서).
 ## 기술 charge = 이 적의 첫 돌진 (적 id는 +로 여럿, 차례로). 기술 뒤에 :miss = 달리는 동안 영웅이 비킴, :cut = 달리다 멈춰짐.
+## 기술 pair = 물결이 흐르는 진짜 판에서 이 적이 몰이인 협공(FoePairs) 두 번 (짝 = 숲 용사), 몰이의 돌진 앞뒤만 찍는다.
 ## HH_STAGE = 전장 (비면 4군).
 ## f_000.jpg, 줄: RD <장> <기술> <상태> <맞기까지> draws <n>
 
@@ -23,6 +24,7 @@ func _run() -> void:
 	VfxRng.seed_for_test(7)
 	if a.size() > 3:
 		SkillGrowthData.mode = int(a[3])
+		GameSettings.difficulty_id = [&"normal", &"hard", &"hell"][int(a[3])]  # 판이 설 때 이것으로 정해진다 (StageApply)
 	var main: Node = await ShotStage.open(self, StringName(OS.get_environment("HH_STAGE") if OS.has_environment("HH_STAGE") else "four_garrisons_1443"), &"sejong")
 	var p := main.get_node("Player") as Player
 	var sp := main.get_node("EnemySpawner") as EnemySpawner
@@ -46,6 +48,8 @@ func _run() -> void:
 		for m in a[2].split("+"):
 			if m == "run":
 				await _ride(sp, p, spot, d, a[0])
+			elif m == "pair":
+				await _pair(main, sp, p, spot, d, a[0])
 			else:
 				await _move(sp, p, spot, d, String(m), a[0])
 	print("RD done %d" % _n)
@@ -141,3 +145,50 @@ func _move(sp: EnemySpawner, p: Player, spot: Vector2, d: EnemyData, id: String,
 	for i in 50:
 		p.global_position = spot
 		await process_frame
+
+
+## 진짜 협공 (36): 외침 → 몰이의 돌진 → 짝의 찌르기. 다른 적도 물결대로 나온다.
+func _pair(main: Node, sp: EnemySpawner, p: Player, spot: Vector2, d: EnemyData, out: String) -> void:
+	sp.active = true
+	var e := sp.spawn_at(d, spot + Vector2.LEFT * 260.0)
+	var o := sp.spawn_at(load("res://data/enemies/fg_forest_brave.tres") as EnemyData, spot + Vector2(0, -420))
+	for x: Enemy in [e, o]:
+		x.health.max = 99999
+		x.health.current = 99999
+	var pairs := FoePairs.attach(sp)
+	pairs.pair(e, o)
+	print("RP start hero level %d mode %d open %s herder %s" % [BossDraw.level_of(main), SkillGrowthData.mode, pairs.open(), pairs.herder == e])
+	var was := -1
+	var after := 99
+	var runs := 0
+	for f in 5400:
+		if main.call("is_choosing"):
+			(main.get("seal_choice") as SealChoice).pick(0)
+		paused = false
+		p.health.max = 99999
+		p.health.current = 99999
+		if runs == 1 and after < 40 and e.charge_run:  # 둘째는 비킨다
+			p.global_position = spot + e.attack.aim_dir.orthogonal() * 240.0
+		else:
+			p.global_position = spot
+		await RenderingServer.frame_post_draw
+		if pairs.step != was:
+			was = pairs.step
+			print("RP %d step %s done %d delayed %d alive %d" % [f, FoePairs.Step.keys()[was], pairs.done, pairs.delayed, sp.alive_count()])
+		if pairs.step == FoePairs.Step.HERD and e.attack.state == EnemyAttack.State.WINDUP:
+			after = 0
+		elif after < 99:
+			after += 1
+			if after == 98:
+				runs += 1
+		if after < 74 and f % 2 == 0:
+			root.get_texture().get_image().save_jpg("%s/f_%03d.jpg" % [out, _n], 0.85)
+			var fx := RiderFx.of(e)
+			print("RP %d after %d own %s run %s draws %d at %s" % [_n, after, e.attack.data.has_meta(FoePairs.MINE), fx.run if fx else -1,
+				int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)), e.global_position - spot])
+			_n += 1
+		if runs >= 2:
+			break
+	print("RP end runs %d done %d" % [runs, pairs.done])
+	e.queue_free()
+	o.queue_free()
