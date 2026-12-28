@@ -261,3 +261,24 @@ func test_chiefs_do_not_stack_in_hell() -> void:
 	a.attack._timer = 0.2
 	assert_bool(CommanderTurn.stacks(b, _hero, a, false)).is_false()
 	a.attack.cancel()
+
+
+## 줄이 영웅 위에 서든 아래에 서든 화면 왼쪽 토막이 먼저 쏜다.
+func test_line_always_starts_on_the_left() -> void:
+	var d := load("res://data/formations/noryang_gunner_line.tres") as FormationData
+	for facing: Vector2 in [Vector2.DOWN, Vector2.UP]:
+		var o := FormationLayout.offsets(d, d.count, facing)
+		var able: Array = []
+		for i in d.count:
+			var e := _foe("noryang_gunner", o[i])
+			e.formation_slot = i
+			able.append(e)
+		var now := FormationVolley.new().split(d, able)
+		assert_int(now.size()).is_between(1, 4)
+		var right := -INF
+		for e: Enemy in now:
+			right = maxf(right, e.global_position.x)
+		for e: Enemy in able:
+			if not now.has(e):
+				assert_float(e.global_position.x).is_greater(right)
+			e.free()

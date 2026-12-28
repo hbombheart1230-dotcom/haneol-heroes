@@ -13,17 +13,35 @@ func split(d: FormationData, able: Array) -> Array:
 	_queue.clear()
 	if d.fire_groups <= 1 or able.is_empty():
 		return able
+	var flip := right_to_left(d, able)
 	var first := d.fire_groups
 	for e in able:
-		first = mini(first, FormationLayout.group_of(d, (e as Enemy).formation_slot))
+		first = mini(first, turn_of(d, (e as Enemy).formation_slot, flip))
 	var now: Array = []
 	for e in able:
-		var g := FormationLayout.group_of(d, (e as Enemy).formation_slot) - first
+		var g := turn_of(d, (e as Enemy).formation_slot, flip) - first
 		if g <= 0:
 			now.append(e)
 		else:
 			_queue.append([e, g * d.group_gap])
 	return now
+
+
+## 한 줄 대형이 영웅 아래쪽에 서면 자리 차례가 화면 오른쪽부터가 된다: 늘 왼쪽부터 쏘게 뒤집을까 (12-29 영상에서 거꾸로 쓸던 것).
+static func right_to_left(d: FormationData, able: Array) -> bool:
+	if d.shape != FormationData.Shape.LINE or d.rows > 1 or able.size() < 2:
+		return false
+	var a := able[0] as Enemy
+	var b := able[0] as Enemy
+	for e: Enemy in able:
+		a = e if e.formation_slot < a.formation_slot else a
+		b = e if e.formation_slot > b.formation_slot else b
+	return a.global_position.x > b.global_position.x
+
+
+static func turn_of(d: FormationData, slot: int, flip: bool) -> int:
+	var g := FormationLayout.group_of(d, slot)
+	return d.fire_groups - 1 - g if flip else g
 
 
 ## delta만큼 흘려 차례가 된 구성원 (살아 있는 것만). 한 무리가 같은 틱에 함께 나온다.
