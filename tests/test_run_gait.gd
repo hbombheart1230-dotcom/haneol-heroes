@@ -122,6 +122,7 @@ func test_men_stop_to_cut() -> void:
 
 
 class Host:
+	extends Node
 	var player: Node2D
 
 
@@ -148,6 +149,7 @@ func _play(foe_v: Vector2, hero_at: Vector2, hero_v: Vector2) -> Array[float]:
 	var foe := auto_free(Node2D.new()) as Node2D
 	for n: Node2D in [show, hero, foe]:
 		add_child(n)
+	show.add_child(show.ev.host)
 	show.ev.host.player = hero
 	hero.position = hero_at
 	foe.position = Vector2(330, 500)
