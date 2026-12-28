@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="FlowPaletteData" format=3]
+
+; 다라치 곡도 획 (35): 서리 낀 흰 획에 옅은 푸른 먹 — 누런 땅에서 깃털처럼 흩어지지 않게 몸을 짙게.
+[ext_resource type="Script" path="res://scripts/data/flow_palette_data.gd" id="1_p"]
+
+[resource]
+script = ExtResource("1_p")
+hot = Color(1, 1, 1, 1)
+core = Color(0.9, 0.95, 1, 1)
+body = Color(0.6, 0.73, 0.87, 1)
+deep = Color(0.28, 0.41, 0.57, 1)
+ink = Color(0.09, 0.14, 0.22, 1)

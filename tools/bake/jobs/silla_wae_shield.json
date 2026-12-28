@@ -2,6 +2,7 @@
   "name": "silla_wae_shield",
   "model": "res://assets/models/meshy/silla_wae_shield/web.glb",
   "ortho_size": 2.2,
+  "stride_m": 1.21,
   "frame": 160,
   "style": "ink",
   "ink": {

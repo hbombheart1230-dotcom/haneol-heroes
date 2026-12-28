@@ -35,7 +35,10 @@ static func connect_run(m: Node) -> void:
 		SynergyBanner.attach(hud)  # 강화 패 짝이 맞은 순간 위쪽 띠
 		BranchLockBanner.attach(hud)  # 갈래가 잠기는 순간 큰 붓글씨 띠 (12-14)
 		m.coach_screen = CoachScreen.attach(hud, m.get_node_or_null("TouchController") as TouchController)  # 조작 안내 화면 (처음 한 번)
-		FirstTimeTip.attach(hud, func() -> bool: return m.tutorial_director != null and m.tutorial_director.running())  # 처음 한 번 뜨는 안내 띠
+		var tip := FirstTimeTip.attach(hud, func() -> bool: return m.tutorial_director != null and m.tutorial_director.running())  # 처음 한 번 뜨는 안내 띠
+		var banner := m.get_node_or_null(^"HUD/BossBanner") as BossBanner
+		if banner:
+			tip.covered = func() -> bool: return banner.scene_up(m.hero_lines)
 		_connect_tips(m)
 	if player and player.health:
 		player.health.died.connect(func(_e: Node) -> void: DeathBeat.start(m, m.state, player))  # 쓰러지는 순간 한 박자 뒤 결과창 (16.1)

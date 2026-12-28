@@ -47,16 +47,17 @@ static func vals(a: EnemyAttackData) -> Dictionary:
 
 
 ## 광폭 공격 목록 (BossFrenzy.tuned_for 앞): 표시가 있는 공격을 뒤 단계로 옮긴 사본.
-static func list_for(list: Array) -> Array:
+static func list_for(list: Array, level: int = -1) -> Array:
 	var memo := {}
 	var out: Array = []
 	for a in list:
-		out.append(shift(a as EnemyAttackData, memo))
+		out.append(shift(a as EnemyAttackData, memo, level))
 	return out
 
 
 ## 순수: 표시(전 → 뒤) 차이만큼 옮긴 사본 (표시는 뗀다 — 두 번 옮기지 않게). 기다림은 비율, 예고는 차이.
-static func shift(a: EnemyAttackData, memo: Dictionary = {}) -> EnemyAttackData:
+## level = 고른 난이도 (공격 자료의 광폭 뒤 예고 바닥 frenzy_tell_by_level, -1 = 바닥 없음).
+static func shift(a: EnemyAttackData, memo: Dictionary = {}, level: int = -1) -> EnemyAttackData:
 	if a == null or not a.has_meta(POST):
 		return a
 	if memo.has(a):
@@ -68,12 +69,13 @@ static func shift(a: EnemyAttackData, memo: Dictionary = {}) -> EnemyAttackData:
 	b.remove_meta(PRE)
 	b.remove_meta(POST)
 	b.windup = maxf(a.windup + float(p["w"]) - float(q["w"]), 0.05)
+	b.hold_tell(a.windup, level)
 	b.set_meta(TELL_CUT, a.windup / b.windup)
 	b.recovery = a.recovery * _ratio(p["r"], q["r"])
 	b.miss_recovery = a.miss_recovery * _ratio(p["m"], q["m"])
 	b.cooldown = a.cooldown * _ratio(p["c"], q["c"])
 	b.follow_gap = a.follow_gap * _ratio(p["g"], q["g"])
-	b.follow_up = shift(a.follow_up, memo)
+	b.follow_up = shift(a.follow_up, memo, level)
 	return b
 
 

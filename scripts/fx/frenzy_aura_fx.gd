@@ -87,7 +87,7 @@ static func release(e: Enemy, d: FrenzyAuraData, secs: float, tall: float, wide:
 		n.name = NAME + "Leave"
 		n._leave = secs
 		n._tall = tall
-		n._wide = maxf(wide, 0.1)
+		n._wide = maxf(wide / float(e.get_meta(EnemySprite.ROOM, 1.0)), 1.0)  # body_of가 늘 넓은 칸 몫은 이미 뺐다
 		n._fit()
 	return n
 
@@ -110,7 +110,7 @@ static func giant_of(body_h: float) -> float:
 static func body_of(e: Enemy) -> Vector2:
 	var s := e.sprite
 	var t := s.sprite_frames.get_frame_texture(s.animation, 0) if s.sprite_frames and s.sprite_frames.has_animation(s.animation) else null
-	var cell := (t.get_size().y if t else 224.0) * EnemySprite.base_scale(e)
+	var cell := (t.get_size().y if t else 224.0) * EnemySprite.base_scale(e) / float(e.get_meta(EnemySprite.ROOM, 1.0))
 	return BODY * cell
 
 

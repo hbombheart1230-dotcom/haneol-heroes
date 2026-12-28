@@ -35,6 +35,8 @@ static func tick(e: Enemy, t: EnemyTraitData) -> void:
 			var wait := CommanderBrain.react_left(e, &"see_dash")  # 적장은 사람 반응 뒤에만 (0 = 읽음, -1 = 놓침, 그 밖은 늘 0)
 			if wait > 0.0 and FightSense.now() - seen <= window:
 				return  # 아직 반응 중: 내려앉은 자리 기억한 채 기다림
+			if wait == 0.0 and FightSense.now() - seen <= window and TellTurn.holds(e):
+				return  # 예고 차례만 기다리는 중: 내려앉은 자리를 기억한 채 (독립 검토)
 			e.remove_meta(&"long_dash_seen")
 			e.remove_meta(&"see_dash")
 			if wait != 0.0 or FightSense.now() - seen > window:  # 바빴던 사이 내려앉은 건 늦게 치지 않는다

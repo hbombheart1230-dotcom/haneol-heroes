@@ -6,6 +6,7 @@
 [sub_resource type="Resource" id="Charge"]
 script = ExtResource("2_attack")
 kind = 4
+charge_time = 0.22
 anim = &"run"
 trigger_range = 300.0
 windup = 0.7

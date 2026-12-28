@@ -153,7 +153,7 @@ static func _add(sets: Dictionary, font: Font, text: String, px: int, outline: i
 ## 잠긴 갈래면 한 단계 더 (BranchLock.top, lock_extra_stacks) — 그 단계 글도 미리 만든다.
 static func _top(u: UpgradeDef, major: bool) -> int:
 	if u.row != &"":
-		return SkillRows.full()
+		return SkillRows.TOP if u.top_word != "" else SkillRows.full()  # 넷째 장의 말은 보통에서도: 저장한 글 목록을 난이도끼리 나눠 쓴다
 	if major or u.max_stacks <= 1 or u.branch == &"":
 		return u.max_stacks
 	return u.max_stacks + maxi(UpgradeFormsData.get_default().lock_extra_stacks, 0)

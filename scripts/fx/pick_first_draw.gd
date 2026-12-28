@@ -37,15 +37,18 @@ static func run(parent: Node, hero: HeroData) -> void:
 	FxWarmup.hide_in_view(parent, n)
 
 
-## 영웅 패 풀의 그림 (일반 패 그림).
+## 영웅 패 풀의 그림: 일반 패 그림과 변형·짝패의 제 그림 (36: 제 그림이 여섯까지 늘어, 마지막 틀에 몰리지 않게 여기서 한 틀 몇 장씩).
 static func card_pictures(hero: HeroData) -> Array[Texture2D]:
 	var out: Array[Texture2D] = []
+	var own := FormPairUiData.get_default().art
 	if hero == null:
 		return out
 	for pool: UpgradePool in [hero.upgrade_pool, hero.major_pool]:
 		for u in pool.upgrades if pool else ([] as Array[UpgradeDef]):
 			if u.icon != null and not out.has(u.icon):
 				out.append(u.icon)
+			if FormPairArt.special(u) and own.get(u.id) != null:
+				out.append(own[u.id] as Texture2D)
 	return out
 
 

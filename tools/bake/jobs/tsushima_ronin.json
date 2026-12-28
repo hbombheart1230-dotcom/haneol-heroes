@@ -2,6 +2,7 @@
   "name": "tsushima_ronin",
   "model": "res://assets/models/meshy/tsushima_ronin/web.glb",
   "ortho_size": 2.4,
+  "live3d_room": 1.25,
   "frame": 256,
   "style": "ink",
   "ink": {
@@ -120,6 +121,14 @@
     "ambient": 1.1
   },
   "ink_note": "12-09 Codex 2차 'better but not there' 한 번 더: 시료 값 위에 이 시트만 덮어씀",
+  "rigid": {
+    "bone": "RightHand",
+    "grow": 0.02,
+    "boxes": [
+      [-0.39, 0.935, 0.035, -0.11, 0.81, 0.15, 0.04],
+      [-0.04, 0.785, 0.19, 0.41, 0.63, 0.395, 0.04]
+    ]
+  },
   "live3d_id": "tsushima_ronin",
   "live3d_render_scale": 2.0,
   "live_clips": [
@@ -131,14 +140,33 @@
       "aim": true,
       "times": [
         1.45,
-        1.65,
-        1.8,
+        1.75,
+        1.95,
         2.1,
-        2.3,
+        2.4,
+        2.5,
         2.6
       ],
-      "strike_i": 3
+      "strike_i": 4,
+      "swing_sec": 0.14
     }
   ],
-  "live3d_max_tex": 2048
+  "live3d_max_tex": 2048,
+  "arm_rebind": {
+    "body": "Hips",
+    "crumb": 30,
+    "flap": 0.02,
+    "arms": [
+      {
+        "side": "Right",
+        "grow": 0.008,
+        "soft": 0.06,
+        "fore": [[-0.26, 1.14, 0.03, -0.222, 0.93, 0.125, 0.075], [-0.32, 1.1, 0.0, -0.31, 1.12, 0.02, 0.05]],
+        "hand": [[-0.22, 0.9, 0.145, -0.2, 0.81, 0.165, 0.05], [-0.39, 0.935, 0.035, -0.11, 0.81, 0.15, 0.04], [-0.04, 0.785, 0.19, 0.41, 0.63, 0.395, 0.04]],
+        "sleeve": [],
+        "elbow": [-0.253, 1.151, -0.033],
+        "from": [0.004, -0.18, -0.063]
+      }
+    ]
+  }
 }

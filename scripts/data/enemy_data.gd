@@ -93,6 +93,8 @@ extends Resource
 @export var move_rhythm: float = 0.0
 ## 정예: 정해진 시각에 나오고, 처치하면 큰 변형 보상.
 @export var is_elite: bool = false
+## 큰 몸: 적장(정예·우두머리)은 아니어도 그려진 몸 간격(CommanderFormation.part)과 큰 몸 차례(TellTurn)를 받는다 — 무사·중장·방패병 (12-28).
+@export var big_body: bool = false
 ## 켜면 북잡이(DrumVolley)가 둘레에서 북을 치는 동안은 스스로 쏘지 않고 마지막 박자에만 겨눈다 (쏘는 때가 북소리로 읽힘).
 ## 북잡이가 없거나 쓰러지면 예전처럼 제때 쏜다. 한산 철포 대장 (사용자 2026-12-01 안 한1).
 @export var fire_on_beat: bool = false
@@ -107,6 +109,9 @@ extends Resource
 ## 크기 기준표 (사용자 12-13, 네 영웅 평균 키(세계 약 164px) = 100, 어느 영웅이 와도 같은 크기: 잡몹 85~90·원거리 80~85·정예·중장병 105~110·중간 우두머리 120·사람 대장 160·짐승 대장 180~200·초거대 250+):
 ## 그림만의 배율 (그림·발 자리·그림자·고리·체력띠·이름·효과가 따라감). 몸 판정·닿는 거리·빠르기는 그대로. 1 = 그대로.
 @export var art_scale: float = 1.0
+## 걷는 동안 그림만 통통 뜨는 높이 (세계 px, 0 = 끔)와 한 박 초 (StepHop, 메뚜기 졸병). 자리·판정은 그대로, 진짜 뛰기보다 훨씬 낮게.
+@export var step_hop_px: float = 0.0
+@export var step_hop_sec: float = 0.32
 ## 공격 넓이 배율 (반지름·길이·폭·시작 거리, 이어치기까지): 몸을 줄인 대장 (적장 사냥, FoeHuntBody)이 같은 비로. 1 = 그대로.
 @export var attack_area: float = 1.0
 ## 이 적의 크기 기준표 값 (영웅 = 100, 위 표). 0 = 적지 않음. 초거대(HitReactionData.giant_size 이상)는 맞음 번쩍을 약하게 (12-14).
@@ -123,6 +128,8 @@ extends Resource
 
 ## 지휘관 공격 이펙트 한 벌 (군대마다, EnemyFxSet). 비우면 없음 (잡몹).
 @export var attack_fx: EnemyFxSet
+## 말 탄 중장의 말발굽·돌진 (35, RiderFx·RiderPose). 비우면 예전 그대로.
+@export var rider: RiderFxData
 
 @export_group("망령 (사람 모습 + 수묵·후처리)")
 ## 망령 빛 색 (군대마다). 알파 0이면 망령 처리 없음 (곤충 등). 알파 = 세기.

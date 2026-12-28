@@ -275,6 +275,8 @@ func test_hero_only_materials_and_waves() -> void:
 	assert_array(shaders.call("gwanggaeto")).not_contains([SaInkPathFx.GROW])
 	assert_array(shaders.call("shin_saimdang")).contains([ScrollBloomFx.BLOOM, SaInkPathFx.GROW])
 	assert_array(shaders.call("shin_saimdang")).not_contains([DeepSealFx.LIVE_SOIL, ConquerorSealFx.SHADER])
+	for h in ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]:  # 첫 적 등장에 처음 쓰이는 예고 셰이더 (12-29)
+		assert_array(shaders.call(h)).contains([TellOwnBody.SHADER])
 	var layer := FxWarmupLayer.new()
 	layer.hero_id = "shin_saimdang"
 	add_child(layer)

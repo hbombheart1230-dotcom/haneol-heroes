@@ -182,6 +182,7 @@ static func _wire(e: Enemy, d: Live3DHeroData, rig: Node) -> void:
 	e.sprite.material = material_for(e.data, d, e.affix)
 	(e.sprite.material as ShaderMaterial).set_shader_parameter("texel_scale", d.render_scale)
 	e.set_meta(EnemySprite.TEX_RATIO, d.render_scale)  # 화면이 render_scale배 크니 스프라이트는 그만큼 작게 (EnemySprite.base_scale)
+	e.set_meta(EnemySprite.ROOM, d.room)
 	e.sprite.scale = Vector2.ONE * EnemySprite.base_scale(e)
 	BossInk.fit_giant(e)  # 초거대 테두리 화면 두께를 사람 대장과 같게 (12-20)
 	EmberCracks.attach(e, d, rig)  # 뼈를 따라가는 잉걸 금 (자료가 있을 때만, 12-20 소다)
@@ -260,6 +261,7 @@ static func material_for(d: EnemyData, l: Live3DHeroData, affix: EliteAffixData)
 	m.set_shader_parameter("ghost_color", d.ghost_color)
 	m.set_shader_parameter("ghost_body_alpha", d.ghost_body_alpha)
 	m.set_shader_parameter("ghost_fade", d.ghost_fade)
+	m.set_shader_parameter("cell_room", l.room)
 	m.set_shader_parameter("halo_alpha", d.rim_halo)
 	m.set_shader_parameter("ghost_rim_mix", d.ghost_rim_mix)
 	BossInk.apply(m, d)  # 우두머리 먹 테두리 (구운 그림과 같은 값)
@@ -281,19 +283,30 @@ static func sync(e: Enemy, anim: String, face: Vector2, frame_driven: bool) -> v
 		return
 	if BossHeldPose.drive(e, rig, face):  # 치켜들고 버팀 (구루시마 31)
 		return
+	if RiderPose.drive(e, rig, anim, face):  # 말 탄 중장의 돌진 (35)
+		return
 	var l: Live3DHeroData = rig.data
 	var slump := BreakSlump.time(e, l.clip(BreakSlump.KEY))  # 무력화: 주저앉음·버팀·일어남 (12-15 연구 안 A)
 	if slump >= 0.0:
 		rig.set_facing(face, e.get_physics_process_delta_time())
 		rig.play_body(BreakSlump.KEY, false, slump, 0.0)
 		return
+	rig.set_facing(face, e.get_physics_process_delta_time())
+	var cut := ChargeCut.key(e, l) if frame_driven or anim in ChargeCut.DASHES else ""  # 돌진: 닿는 때에 내려침 (36)
+	if cut != "":
+		var c := l.clip(cut)
+		var at := ChargeCut.index(e, c)
+		if at >= 0.0:
+			rig.play_body(cut, false, maxf(LiveAttackMotion.time_at(c["times"], at) - float(c.get("start", 0.0)), 0.0), 0.0)
+			return
 	var key := live_key(e, anim, l)
 	var clip := l.clip(key)
-	rig.set_facing(face, e.get_physics_process_delta_time())
 	var a := e.attack
 	# 3D만의 공격 동작: 치켜들기·버팀 → 원본 빠르기 휘두름 (LiveAttackMotion). 돌진(시트는 되풀이 동작)도 휘두름 동작을
 	# 골랐으면 (key != anim) 같은 길: 예고 = 웅크려 치켜듦, 맞닿음 = 내닫는 순간, 회복 = 미끄러지며 휘두른 자세 (12-13)
-	if (frame_driven or key != anim) and a and clip.has("strike_i"):
+	if anim == WindupBeat.ATTACK and WindupBeat.charge_wait(e):  # 돌진 예고: 젖혀 버티다 뛰쳐나감 (36)
+		rig.play_body(key, false, maxf(WindupBeat.charge_time(e, clip) - float(clip.get("start", 0.0)), 0.0), 0.0)
+	elif (frame_driven or key != anim) and a and clip.has("strike_i"):
 		rig.play_body(key, false, maxf(LiveAttackMotion.clip_time(e, clip) - float(clip.get("start", 0.0)), 0.0), 0.0)
 	elif frame_driven and a and clip.has("times"):
 		var wr := BossMotion.ratios(e)
@@ -301,7 +314,7 @@ static func sync(e: Enemy, anim: String, face: Vector2, frame_driven: bool) -> v
 			a.state == EnemyAttack.State.RECOVER, wr.x, wr.y)
 		rig.play_body(key, false, maxf(t - float(clip.get("start", 0.0)), 0.0), 0.0)
 	elif key != anim and bool(clip.get("loop", false)):  # 3D만의 되풀이 동작 (덮치기 달리기 등): 시트 칸이 멈춰 있어도 돈다
-		rig.play_body(key, false, -1.0, 0.0 if a and LateStop.stopped(a) else 1.0)  # 지옥 늦춤: 달리던 다리도 멎는다
+		rig.play_body(key, false, -1.0, 0.0 if a and (LateStop.stopped(a) or SlamBeat.still(e)) else 1.0)  # 지옥 늦춤·튀어나가기 직전의 숨: 달리던 다리도 멎는다
 	elif key == "run":
 		var k := move_clip(e, l)
 		rig.play_body(k, false, -1.0, run_rate(e, l, l.walk_px_per_sec if k == "walk" else -1.0))
@@ -311,6 +324,8 @@ static func sync(e: Enemy, anim: String, face: Vector2, frame_driven: bool) -> v
 
 ## 공격 중이면 그 공격의 3D 동작 (EnemyAttackData.live_anim, 설정에 있을 때만), 아니면 시트 동작 그대로.
 static func live_key(e: Enemy, anim: String, l: Live3DHeroData) -> String:
+	if anim == WindupBeat.ATTACK and WindupBeat.charge_wait(e):
+		return String(WindupBeatData.get_default().charge_key)
 	var a := e.attack
 	if a == null or a.data == null or a.state == EnemyAttack.State.READY or a.data.live_anim == &"":
 		return anim
@@ -335,6 +350,8 @@ const RUN_RATE_MAX := 6.0
 static func move_clip(e: Enemy, l: Live3DHeroData) -> String:
 	if l.walk_px_per_sec <= 0.0 or l.run_px_per_sec <= 0.0 or l.clip("walk").is_empty():
 		return "run"
+	if e.is_charging() and not e.data.is_boss:
+		return "run"
 	return "walk" if e.velocity.length() < sqrt(l.walk_px_per_sec * l.run_px_per_sec) * EnemySprite.look(e) else "run"
 
 
@@ -346,6 +363,8 @@ static func run_rate(e: Enemy, l: Live3DHeroData, px := -1.0) -> float:
 		return e.sprite.speed_scale  # 기마 (갈로한 말 돌진): 3D run은 시트 길이로 맞춰 구운 동작이라 시트 배율이 그대로 맞다 (durations, 12-14)
 	if l.run_px_per_sec <= 0.0:
 		return minf(e.sprite.speed_scale, 2.6)  # 구운 시트 보폭 배율을 3D 동작에 그대로 쓰지 않게 상한 (클립 길이가 다를 수 있음, 독립 검토 12-13)
+	if e.is_charging() and not e.data.is_boss:
+		return minf(WindupBeat.dash_rate(e, l.run_px_per_sec * EnemySprite.look(e)), RUN_RATE_MAX)
 	return clampf(e.velocity.length() / (l.run_px_per_sec * EnemySprite.look(e)), RUN_RATE_MIN, RUN_RATE_MAX)  # 보폭은 그려진 크기 따라 (크기 기준표 12-13, 발 미끄러짐 없게)
 
 

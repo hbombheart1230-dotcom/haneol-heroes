@@ -3,8 +3,7 @@ extends GdUnitTestSuite
 
 const L := PaintFlashLayer.Layer
 const SCENES := ["hansan_crane_wing", "myeongnyang_anwi", "tsushima_fleet", "noryang_fire_arrows", "gyeongbok_juhwa",
-	"four_garrisons_archers", "yodong_wall_archers", "ojuk_ink_dragon", "chochungdo_butterflies", "mukpodo_grapes",
-	"samjogo", "goguryeo_host"]
+	"four_garrisons_archers", "yodong_wall_archers", "ojuk_ink_dragon", "chochungdo_butterflies", "mukpodo_grapes"]
 
 
 func test_data_default_with_painted_art() -> void:

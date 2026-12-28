@@ -47,13 +47,14 @@ clips = Array[Dictionary]([{
 "loop": false,
 "start": 1.4
 }, {
-"end": 2.6,
+"end": 1.25,
 "file": "res://assets/live3d/silla_wae_spear_cpt/anims/thrustslash.res",
 "key": "l1_attack",
 "loop": false,
-"start": 1.45,
-"strike_i": 3,
-"times": [1.45, 1.65, 1.8, 2.1, 2.3, 2.6]
+"start": 0.15,
+"strike_i": 4,
+"swing_sec": 0.14,
+"times": [0.15, 0.35, 0.52, 0.58, 0.9, 1.05, 1.25]
 }])
 ortho_size = 2.4
 frame = 160

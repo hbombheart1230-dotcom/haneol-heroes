@@ -79,13 +79,13 @@ enemies = {
 "noryang_shimazu": {
 "after": 0.26,
 "blade_share": 0.7,
-"bone": "Bone_028",
+"bone": "LeftHand",
 "color": Color(0.98, 0.4, 0.12, 0.95),
 "edge": Color(0.28, 0.03, 0.02, 1),
 "lead": 0.12,
 "life": 0.26,
 "rim_ink": 0.9,
-"tip": Vector3(0.09, 0.388, -0.021)
+"tip": Vector3(0.552, 0.271, -0.122)
 },
 "silla_relief_chief": {
 "after": 0.18,

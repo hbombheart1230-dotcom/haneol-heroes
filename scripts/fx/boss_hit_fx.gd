@@ -310,7 +310,7 @@ func hit(at: Vector2, radius: float, inner: float = 0.0, wait: float = 0.0, by: 
 	if by:
 		_braces.erase(by.get_instance_id())
 	if _press:
-		_press.put(xf, _now, EARLY - wait, 0, VfxRng.f(), d.life, d.life)
+		_press.put(Transform2D(0.0, Vector2(radius, radius) * d.press_reach, 0.0, at), _now, EARLY - wait, 0, VfxRng.f(), d.life, d.life)
 	if _shade and not (was.get("dark", false) and int(was["serial"]) == by.attack.windup_serial):
 		_shade.put(Transform2D(0.0, Vector2(radius, radius * d.squash), 0.0, at), _now, DARK - wait if d.peak > 0.0 else -wait, 0, 3.0, d.shade_life, d.shade_life)
 	if _peak:

@@ -1,18 +1,11 @@
 class_name FireSpreadData
 extends SetPieceSceneData
-## 노량 (33): 오른쪽에 늘어선 판옥선이 불화살을 쏘고, 처음 꽂힌 자리에서 불길 세 갈래가 왼쪽·아래로 번져 화면을 덮는다.
+## 노량 (33 → 35): 오른쪽 가장자리에서 밀고 들어온 판옥선 뱃머리 셋이 불화살을 쏘고, 처음 꽂힌 자리에서 불길 세 갈래가 왼쪽·아래로 번져 화면을 덮는다.
 ## 갈래의 길과 때는 판정과 같은 획 (BattleEventData.sweep.strokes). 크기는 화면 폭 몫, 때 u는 AllyShow와 같다 (큰 타 = 0).
 
-@export_group("배 (오른쪽에서 들어옴, 뱃머리는 왼쪽)")
-@export var ship_at: PackedVector2Array = PackedVector2Array([Vector2(0.86, 0.22), Vector2(0.95, 0.50), Vector2(0.84, 0.80)])  ## 서는 자리 (화면 몫, 왼쪽 위가 0)
-@export var ship_width: PackedFloat32Array = PackedFloat32Array([0.38, 0.44, 0.35])
-@export var ship_late: PackedFloat32Array = PackedFloat32Array([0.0, 0.12, 0.05])  ## 늦게 떠나는 시간(초)
-@export var ship_time: PackedFloat32Array = PackedFloat32Array([0.55, 0.7, 0.62])  ## 들어오는 시간(초)
-@export var ship_lean: PackedFloat32Array = PackedFloat32Array([7.0, 11.0, 5.0])  ## 기운 각도(도)
-@export var ship_leave: Vector2 = Vector2(0.25, 0.8)
-@export var row_hz: float = 1.8
-@export var wake: AllyWakeData
-@export var sail_sway: Vector2 = Vector2(0.045, 0.6)
+@export_group("배 (오른쪽 가장자리에서 뱃머리만)")
+@export var bows: AllyBowsData
+@export var shot_scale: float = 0.7  ## 불화살을 쏘는 포구 불·연기의 크기 (대포 대비)
 
 @export_group("불화살")
 @export var arrows: int = 4  ## 갈래마다 (첫 발은 갈래의 뿌리, 나머지는 불이 닿기 조금 앞서 그 앞에)
@@ -45,8 +38,10 @@ func painter() -> String:
 
 
 func after_time() -> float:
-	return maxf(flame_leave.y + 0.1, ship_leave.y)
+	return maxf(flame_leave.y + 0.1, bows.leave.y)
 
 
 func warm_textures() -> Array[Texture2D]:
-	return [char_tex, wake.foam_tex, wake.deep_tex]
+	var out := bows.warm_textures()
+	out.append(char_tex)
+	return out

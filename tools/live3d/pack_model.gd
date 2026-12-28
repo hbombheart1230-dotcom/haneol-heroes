@@ -103,9 +103,15 @@ func _stage2(job: Dictionary, out: String, n: String) -> void:
 	ap.free()
 	if job.has("tighten"):  # 굽기처럼: 팔다리에서 먼 도포·칼집은 몸통에 (rigid보다 먼저)
 		print("tighten verts: ", SkinTighten.apply(model, job["tighten"]))
+	if job.has("arm_rebind"):  # 팔과 옷이 뒤바뀌어 묶인 모델 (명량 쌍칼 검객 12-29)
+		print("arm rebind: ", ArmRebind.apply(model, job["arm_rebind"]))
+	if job.has("blade_twin"):  # 한 손 칼을 다른 손에도 (ArmRebind 뒤)
+		print("blade twin: ", BladeTwin.apply(model, job["blade_twin"]))
 	var rig: Variant = job.get("rigid", {})  # 무기를 손뼈에만 묶어 저장 (게임은 다시 하지 않는다: tools/는 APK에 없다)
 	for one: Dictionary in (rig as Array if rig is Array else ([rig] if not (rig as Dictionary).is_empty() else [])):  # 두 손 무기면 목록
 		print("rigid weapon verts: ", RigidWeapon.apply(model, one))
+	if job.has("mesh_patch"):  # 칼을 뗀 자리의 구멍 (RigidWeapon 뒤)
+		print("mesh patch: ", MeshPatch.apply(model, job["mesh_patch"]))
 	d.rigid = {}
 	var mat := load(out + "/material.tres") as Material
 	for node in model.find_children("*", "MeshInstance3D", true, false):
@@ -169,7 +175,7 @@ func _sync(job: Dictionary, n: String) -> void:
 			c["file"] = res
 		else:
 			push_error("%s: clip %s not packed yet (%s) — run stage 1·2" % [n, f.get("src", ""), res])
-		for k in ["start", "end", "times", "strike_i"]:
+		for k in ["start", "end", "times", "strike_i", "swing_sec"]:
 			if f.has(k):
 				c[k] = f[k]
 			else:

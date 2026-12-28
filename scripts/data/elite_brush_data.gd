@@ -5,8 +5,9 @@ extends Resource
 @export_group("베기 (CONE)")
 ## 맞기 전에 그어지기 시작해 맞는 틀에 다 그어지고 꼬리부터 마른다. 앞서는 시간 = 이 획의 draw_on (뒤따르는 획의 늦음 포함).
 @export var cone: ElementStrokeData
-## 부채 획의 가장 넓은 각도: 한 바퀴 도는 베기가 온 고리로 닫혀 보이지 않게 (사임당 전장 200). 판정·예고는 그대로.
-@export var cone_max_deg: float = 360.0
+## 판정이 한 바퀴인 베기(EliteBrush.FULL_TURN도 이상)에 저절로 쓰는 획: 등 뒤에서도 왜 맞았는지 보이게 둘레를 다 긋되,
+## 닫힌 고리가 아니라 안쪽에서 시작해 굵어졌다 가늘게 빠지는 붓 한 바퀴 (ElementStrokeData.arc_in). 비면 cone.
+@export var turn: ElementStrokeData
 @export_group("내려찍기 (SLAM)")
 ## 맞은 자리에서 밖으로 휘어 나가는 획(맞는 틀에 다 그어짐)과 땅이 답하는 것. 제 그림이 있는 것(부르기·비·침)은 그대로.
 @export var slam: ElementStrokeData
@@ -16,6 +17,10 @@ extends Resource
 @export var push_moves: PackedStringArray = PackedStringArray()
 @export var push: ElementStrokeData
 @export var push_hit: BossHitData
+## 이 이름의 기술만 (36, push보다 먼저): 겨눈 쪽이 가장 굵고 등 뒤로 갈수록 가늘어지는 한 획이 몸에서 판정 끝까지 밀려 나간다.
+## 판정은 둘레 전부라 뒤에도 가늘게 닿는다. 사방으로 터지는 갈래가 아님 (순신이 맞힌 적의 갈래와 헷갈리지 않게).
+@export var shove_moves: PackedStringArray = PackedStringArray()
+@export var shove: ElementStrokeData
 @export_group("당기기 (PULL)")
 ## 판정 띠의 먼 끝에서 몸 쪽으로 끌려오는 팽팽한 한 획.
 @export var pull: ElementStrokeData

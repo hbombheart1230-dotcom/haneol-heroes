@@ -107,6 +107,8 @@ extends Resource
 ## 가운데에서의 금 굵기의 반 (반지름의 몫), 진하기.
 @export var press_wide: float = 0.07
 @export var press_cracks: float = 0.9
+## 금 길이의 배율: 끝으로 갈수록 가늘어 눈에는 짧게 읽힌다 — 판정 끝까지 또렷이 닿아야 하면 조금 넘긴다.
+@export var press_reach: float = 1.0
 ## 무른 골 0~1 (모래·진흙: 넓고 풀어진 가장자리), 떠서 흩어지는 흰 가루 0~1 (눈).
 @export_range(0.0, 1.0) var press_soft: float = 0.0
 @export_range(0.0, 1.0) var press_fleck: float = 0.0

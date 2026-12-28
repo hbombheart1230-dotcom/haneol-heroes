@@ -95,6 +95,8 @@ windup = 0.8
 pick_kind = 3
 counter_cue = true
 fair_link = true
+frenzy_tell_by_level = PackedFloat32Array(0.8, 0.7, 0)
+read_tell_by_level = PackedFloat32Array(0, 0.65, 0)
 
 [sub_resource type="Resource" id="W_cut2"]
 script = ExtResource("2_attack")
@@ -124,6 +126,11 @@ band_back = 0.0
 windup = 0.8
 pick_kind = 3
 fair_link = true
+frenzy_tell_by_level = PackedFloat32Array(0.8, 0.7, 0)
+read_tell_by_level = PackedFloat32Array(0, 0.65, 0)
+reuse_by_level = PackedFloat32Array(12, 0, 0)
+follow_min_level = 1
+solo_recovery = 1.9
 
 [sub_resource type="Resource" id="W_cut"]
 script = ExtResource("2_attack")
@@ -152,6 +159,7 @@ length = 190.0
 width = 480.0
 band_back = 0.0
 pick_kind = 3
+reuse_by_level = PackedFloat32Array(12, 0, 0)
 
 [sub_resource type="Resource" id="W_ripple2"]
 script = ExtResource("2_attack")
@@ -205,6 +213,24 @@ recovery = 0.8
 bypass_cap = true
 track = SubResource("Track_spear")
 
+[sub_resource type="Resource" id="W_spear_solo"]
+script = ExtResource("2_attack")
+kind = 6
+anim = &"attack"
+live_anim = &"l_thrust"
+trigger_range = 460.0
+windup = 0.85
+length = 460.0
+width = 80.0
+damage = 20
+cooldown = 1.8
+recovery = 0.8
+bypass_cap = true
+track = SubResource("Track_spear")
+pick_max_level = 0
+no_lane_flanks = true
+resource_name = "long_spear"
+
 [sub_resource type="Resource" id="W_wall"]
 script = ExtResource("2_attack")
 impact_vfx = ExtResource("hv_none")
@@ -235,7 +261,7 @@ draw_tags = PackedStringArray("control", "wall")
 [sub_resource type="Resource" id="Phase_2"]
 script = ExtResource("4_phase")
 hp_frac = 0.66
-patterns = Array[ExtResource("2_attack")]([SubResource("W_cut"), SubResource("W_gong"), SubResource("W_wall")])
+patterns = Array[ExtResource("2_attack")]([SubResource("W_cut"), SubResource("W_gong"), SubResource("W_wall"), SubResource("W_spear_solo")])
 summon = Array[ExtResource("1_enemy")]([ExtResource("5_soldier"), ExtResource("6_gunner")])
 invuln_time = 1.8
 seal_label = "물러서라!"
@@ -245,7 +271,7 @@ seal_art = ExtResource("art_seal")
 [sub_resource type="Resource" id="Phase_3"]
 script = ExtResource("4_phase")
 hp_frac = 0.33
-patterns = Array[ExtResource("2_attack")]([SubResource("W_cut"), SubResource("W_gong"), SubResource("W_wall")])
+patterns = Array[ExtResource("2_attack")]([SubResource("W_cut"), SubResource("W_gong"), SubResource("W_wall"), SubResource("W_spear_solo")])
 cooldown_mult = 0.75
 summon = Array[ExtResource("1_enemy")]([ExtResource("5_soldier"), ExtResource("6_gunner")])
 invuln_time = 1.8
@@ -257,7 +283,7 @@ seal_art = ExtResource("art_seal")
 [sub_resource type="Resource" id="Phase_hell"]
 script = ExtResource("4_phase")
 hp_frac = 0.15
-patterns = Array[ExtResource("2_attack")]([SubResource("W_cut"), SubResource("W_gong"), SubResource("W_wall")])
+patterns = Array[ExtResource("2_attack")]([SubResource("W_cut"), SubResource("W_gong"), SubResource("W_wall"), SubResource("W_spear_solo")])
 cooldown_mult = 0.75
 summon = Array[ExtResource("1_enemy")]([ExtResource("6_gunner")])
 invuln_time = 1.8
@@ -359,6 +385,7 @@ smarts_follow = SubResource("W_spear_read_follow")
 frenzy = ExtResource("frenzy")
 frenzy_skill = ExtResource("fz_skill")
 lane_flanks = ExtResource("flanks")
+flank_wait_by_level = PackedFloat32Array(0, 0.6, 0)
 finale_time = 3.9
 finale_slow_time = 1.65
 finale_slow_back = 0.75
@@ -451,7 +478,7 @@ reach_px = 26.0
 color = Color(0.55, 0.42, 0.28, 1)
 knockback_scale = 0.1
 stun_scale = 0.3
-patterns = Array[ExtResource("2_attack")]([SubResource("W_cut"), SubResource("W_gong"), SubResource("W_wall")])
+patterns = Array[ExtResource("2_attack")]([SubResource("W_cut"), SubResource("W_gong"), SubResource("W_wall"), SubResource("W_spear_solo")])
 phases = Array[ExtResource("4_phase")]([SubResource("Phase_2"), SubResource("Phase_3")])
 is_boss = true
 sat_override = 1.5

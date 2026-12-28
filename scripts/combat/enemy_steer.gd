@@ -85,7 +85,7 @@ static func sense(e: Enemy) -> void:
 		if GruntSquads.quiet_for(EnemyAttack.now_sec()) > 0.5 and (TellUnderUi.banner_holding() or SetPieceHush.holding() or BossHush.holds(e)):  # 조용할 때만 묻는다 (싸게)
 			GruntSquads.hush(EnemyAttack.now_sec())
 		GruntSquads.report(b.id, b.squads, EnemyAttack.now_sec(), t.global_position, t.walk_area,
-			b.me, b.ready_in if b.on_ring or b.hit_age >= b.squads.hit_stay else b.squads.beaten, e.attack.windup_serial, sp.formations if sp else [], e.difficulty_mode, e.attack)
+			b.me, b.ready_in if b.on_ring or b.hit_age >= b.squads.hit_stay else b.squads.beaten, e.attack.windup_serial, sp.formations if sp else [], e.difficulty_mode, e.attack, CommanderSpacing.is_big(e))
 	else:
 		if b.grunt and b.melee and e.attack and e.attack.state == EnemyAttack.State.WINDUP:  # 무리 밖의 졸병이 치는 것도 조용하지 않은 것
 			GruntSquads.hush(EnemyAttack.now_sec())
@@ -160,6 +160,12 @@ static func busy(e: Enemy) -> Vector2:
 ## 내려치기 뛰어들기 (EnemyAIData.slam_leap): 남은 예고 동안 겨눈 원 가장자리(반지름 + gap)에 닿을 속도. 이미 그 안이면 서 있음.
 ## 영웅 지금 자리에서 slam_leap_keep 안으로는 안 들어간다 (영웅을 밀지 않게). 막히면 move_and_slide가 거기 세운다.
 const LEAP_FROM := &"slam_leap_from"
+
+
+static func shift_leap(e: Enemy, step: Vector2) -> void:  # 예고가 밀린 몸을 따라 옮겨 감 (TellDrift): 뛴 거리 셈은 이어진다
+	var from: Array = e.get_meta(LEAP_FROM, [])
+	if from.size() == 2:
+		e.set_meta(LEAP_FROM, [from[0] + step, from[1] + step])
 
 
 static func slam_leap(e: Enemy, a: EnemyAttack) -> Vector2:

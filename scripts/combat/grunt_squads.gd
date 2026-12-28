@@ -27,6 +27,7 @@ class Man:
 	var serial := 0
 	var struck_at := -INF  # 마지막 예고를 시작한 시각
 	var attack: EnemyAttack
+	var big := false  # 큰 몸 (무사·중장·방패병): 한 무리에 하나 (12-28)
 	var seen_at := 0.0
 
 
@@ -99,7 +100,7 @@ static func squad_of(id: int) -> Squad:
 
 
 ## 졸병 하나의 지금 (매 틱): 처음이면 무리에 넣는다. 그 틱의 첫 부름이 무리들을 돌린다.
-static func report(id: int, sd: GruntSquadData, now: float, hero: Vector2, ground: PackedVector2Array, at: Vector2, ready_in: float, serial: int, lines: Array = [], mode: int = 0, attack: EnemyAttack = null) -> void:
+static func report(id: int, sd: GruntSquadData, now: float, hero: Vector2, ground: PackedVector2Array, at: Vector2, ready_in: float, serial: int, lines: Array = [], mode: int = 0, attack: EnemyAttack = null, big: bool = false) -> void:
 	sd.mode = mode
 	_hero = hero
 	_ground = ground
@@ -111,6 +112,7 @@ static func report(id: int, sd: GruntSquadData, now: float, hero: Vector2, groun
 		m = Man.new()
 		m.at = at
 		m.serial = serial
+		m.big = big
 		_men[id] = m
 		_enlist(id, m, sd, now)
 	if serial > m.serial:
@@ -176,7 +178,7 @@ static func walk(id: int, sd: GruntSquadData, me: Vector2) -> Vector2:
 static func _enlist(id: int, m: Man, sd: GruntSquadData, now: float) -> void:
 	var best: Squad = null
 	for s in _squads:
-		if not s.inside and s.ids.size() < sd.wait.count and (best == null or _mid(s).distance_squared_to(m.at) < _mid(best).distance_squared_to(m.at)):
+		if not s.inside and s.ids.size() < sd.wait.count and _takes(s, m) and (best == null or _mid(s).distance_squared_to(m.at) < _mid(best).distance_squared_to(m.at)):
 			best = s
 	if best == null:
 		best = Squad.new()
@@ -188,6 +190,11 @@ static func _enlist(id: int, m: Man, sd: GruntSquadData, now: float) -> void:
 	m.squad = best
 	best.ids.append(id)
 	_line_up(best)
+
+
+## 큰 몸은 큰 몸이 없는 무리에만: 무사 둘이 어깨를 맞대고 함께 들어오지 않게.
+static func _takes(s: Squad, m: Man) -> bool:
+	return not m.big or not s.ids.any(func(id: int) -> bool: return (_men[id] as Man).big)
 
 
 static func _mid(s: Squad) -> Vector2:
@@ -232,7 +239,7 @@ static func _merge(sd: GruntSquadData) -> void:
 		if s.inside or s.ids.size() > 1:
 			continue
 		for o in _squads:
-			if o != s and not o.inside and o.ids.size() < sd.wait.count:
+			if o != s and not o.inside and o.ids.size() < sd.wait.count and _takes(o, _men[s.ids[0]]):
 				var id := s.ids[0]
 				_squads.erase(s)
 				(_men[id] as Man).squad = o

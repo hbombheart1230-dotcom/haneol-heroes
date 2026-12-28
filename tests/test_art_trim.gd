@@ -207,17 +207,21 @@ func test_push_moves_the_layer_outward() -> void:
 	Feedback.instance = was
 
 
-## 내려찍기: 75%로 나와 0.1초에 105%, 그 뒤 쉬지 않고 바깥으로, 떴다 떨어진다. 이어 치기도.
+## 내려찍기: 큰 도끼는 맞는 틀에 이미 105% (36 낙뢰식), 이어 치기는 75%로 나와 0.1초에 105%. 그 뒤 쉬지 않고 바깥으로, 떴다 떨어진다.
 func test_slam_opens_fast_then_flies() -> void:
 	var t := _fx().element.trim
 	for n: String in ["도끼 내려찍기", "slam_follow"]:
 		var m: ArtMotionData = t.motions[n]
-		assert_float(m.scale_at(0.0)).is_equal_approx(0.75, 0.001)
+		var snap := n == "도끼 내려찍기"
+		assert_float(m.scale_at(0.0)).is_equal_approx(1.05 if snap else 0.75, 0.001)
 		assert_float(m.scale_at(0.1)).is_equal_approx(1.05, 0.001)
 		var last := 0.0
 		for i in 12:
 			var k := m.scale_at(i * 0.05)
-			assert_float(k).is_greater(last)
+			if snap and i <= 2:
+				assert_float(k).is_equal_approx(1.05, 0.001)
+			else:
+				assert_float(k).is_greater(last)
 			last = k
 		assert_float(m.lift_at(0.1)).is_equal_approx(0.0, 0.01)
 		assert_float(m.lift_at(0.1 + m.fly * 0.5)).is_equal_approx(m.lift, 0.01)
