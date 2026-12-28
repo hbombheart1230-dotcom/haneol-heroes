@@ -11,6 +11,7 @@ class Show extends Node2D:
 	var ev: Dictionary
 	var u := -2.2
 	var _cv: Node2D
+	var stamps := 0
 	var at := Rect2(0, 0, 660, 1468)
 
 	func view_now() -> Rect2:

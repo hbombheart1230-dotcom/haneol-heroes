@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="InfantryWallSceneData" format=3]
 
-; 신라 400 고구려 보병 벽 (33 → 35): 자세 셋(방패·창·깃발)의 달리기 여덟 칸 시트(tools/art/make_goguryeo_foot.py)에서 군사 열여섯(과 화면 옆 밖의 여섯)이 저마다 다른 때에 발을 떼며 밀고 오른다.
+; 신라 400 고구려 원군 세 무리 (33 → 36): 달리기 여덟 칸 셋(tools/art/make_goguryeo_foot.py)과 겨눔·당김·내지름·세움 넷씩(tools/art/pack_goguryeo_spear.py)의 시트에서 군사 열여덟이 저마다 뛰어들어 멈춰 딛고 내지른다.
 ; 발밑은 땅이면 마른 붓 먼지, 강가 바닥 그림의 물 자리면 물보라.
 [ext_resource type="Script" path="res://scripts/data/infantry_wall_scene_data.gd" id="1_w"]
 [ext_resource type="Script" path="res://scripts/data/set_piece_crowd_data.gd" id="2_cd"]
@@ -9,15 +9,16 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/element/earth_dust.png" id="5_dust"]
 [ext_resource type="Texture2D" path="res://assets/vfx/parts/spray_2.png" id="6_splash"]
 [ext_resource type="Resource" path="res://data/vfx/ally/setpiece/gait_goguryeo_foot.tres" id="7_gait"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_line.png" id="8_line"]
 
 [sub_resource type="Resource" id="Crowd"]
 script = ExtResource("2_cd")
 tex = ExtResource("3_run")
-cells = Vector2i(8, 3)
+cells = Vector2i(8, 5)
 first_cell = 0
 frames = 8
 gait = ExtResource("7_gait")
-count = 22
+count = 18
 size = Vector2(240, 320)
 foot = Vector2(0.5, 0.93)
 uneven_size = 0.12
@@ -28,7 +29,8 @@ uneven_at = Vector2(20, 30)
 script = ExtResource("1_w")
 hold = 0.033
 crowd = SubResource("Crowd")
-line_counts = PackedInt32Array(6, 5, 5)
+tips = PackedVector2Array(0.8424, 0.2266, 0.8789, 0.1973)
+streak_tex = ExtResource("8_line")
 shadow = ExtResource("4_sh")
 dust_tex = ExtResource("5_dust")
 splash_tex = ExtResource("6_splash")
