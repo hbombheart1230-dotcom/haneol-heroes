@@ -25,7 +25,7 @@ func after_test() -> void:
 	GameSettings.hero_id = _old[8]
 
 
-func _main() -> Node:
+func _main(hero := &"yi_sun_sin") -> Node:
 	GameSettings.settings_path = GameSettings.test_path()
 	GameSettings.title_seen = true
 	GameSettings.opening_seen = true
@@ -33,7 +33,7 @@ func _main() -> Node:
 	GameSettings.want_stage_list = false  # 바로 판
 	GameSettings.tutorial_enabled = false
 	GameSettings.coach_seen = true
-	GameSettings.hero_id = &"yi_sun_sin"
+	GameSettings.hero_id = hero
 	GameSettings.save_settings()  # 판을 열 때 파일을 다시 읽는다: 안 적으면 앞 스위트가 적어 둔 값(안내 화면 안 봄)으로 열려 멈췄다
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	add_child(main)
@@ -94,3 +94,123 @@ func test_sim_clock_wins() -> void:
 	add_child(c)
 	EnemyAttack.clock = func() -> float: return 42.0
 	assert_float(EnemyAttack.now_sec()).is_equal(42.0)
+
+
+# --- 멈춘 동안 놓인 장판·탄 (34): Main은 ALWAYS라 나중에 그 아래 놓인 것은 패를 고르는 동안에도 돌고 쳤다 ---
+
+const FOE := preload("res://data/enemies/waegun_commander.tres")
+const SLOTS := {&"tap": SkillCaster.Slot.TAP, &"dash": SkillCaster.Slot.DASH, &"charge": SkillCaster.Slot.CHARGE, &"counter": SkillCaster.Slot.COUNTER}
+## 싸움에 닿는 것이 사는 곳. 나머지(scripts/fx의 먹 튐 등)는 그림뿐이라 멈춘 동안 마저 흩어져도 된다.
+const FIGHT := ["res://scripts/heroes/", "res://scripts/skills/", "res://scripts/combat/", "res://scripts/run/", "res://scripts/game/tick_delay.gd"]
+
+
+func _wait(n: int) -> void:
+	for i in n:
+		await get_tree().physics_frame
+
+
+## 멈춘 지금 main 바로 아래에서 도는 것·멈춘 것의 이름. before = 기술을 쓰기 전부터 있던 것.
+func _split(main: Node, before: Array) -> Array:
+	var runs := {}
+	var held := {}
+	for n in main.get_children():
+		var sc: Script = n.get_script()
+		if n in before or sc == null or n is CanvasLayer:
+			continue
+		var fight := FIGHT.any(func(d: String) -> bool: return sc.resource_path.begins_with(d))
+		if not n.can_process():
+			held[sc.get_global_name()] = true
+		elif fight:
+			runs[sc.get_global_name()] = true
+	return [runs.keys(), held.keys()]
+
+
+## 네 영웅의 네 기술(0장 · 쓸어버리기 · 몰아치기)과 평타: 멈추면 놓인 것이 모두 함께 멈추고 그동안 아무도 맞지 않는다.
+func _hero_holds(hero: StringName) -> void:
+	var seen := {}
+	for side: StringName in [&"", FormSides.SWEEP, FormSides.FOCUS]:
+		var main := _main(hero)
+		await _wait(3)
+		main.player.grant_invulnerability(600.0)
+		if side != &"":
+			for slot: StringName in SLOTS:
+				for u in FormSides.cards(main.build.hero, slot):
+					if u.side == side:
+						main.build.pending_forms.append(slot)
+						main.build.apply(u)
+		var hits := [0]
+		for i in 6:
+			var e: Enemy = main.spawner.spawn_at(FOE, main.player.global_position + Vector2.from_angle(TAU * i / 6.0) * (70.0 + 25.0 * i))
+			e.health.max = 100000000
+			e.health.current = 100000000
+			e.health.damaged.connect(func(_a: Node, _b: int, _c: int, _d: int, _e: float, _f: int) -> void: hits[0] += 1)
+		await _wait(2)
+		var before := main.get_children()
+		var sc := main.player.get_node("SkillCaster") as SkillCaster
+		for slot: StringName in SLOTS:
+			sc.cast(SLOTS[slot], 1.0)
+			for gap in [4, 14, 24]:
+				await _wait(gap)
+				get_tree().paused = true
+				var was: int = hits[0]
+				var s := _split(main, before)
+				for k in s[1]:
+					seen[k] = true
+				assert_array(s[0]).override_failure_message("%s %s %s: 멈춰도 도는 것 %s" % [hero, side, slot, s[0]]).is_empty()
+				await _wait(12)
+				assert_int(hits[0] - was).override_failure_message("%s %s %s: 멈춘 동안 %d번 맞음" % [hero, side, slot, hits[0] - was]).is_equal(0)
+				get_tree().paused = false
+		main.free()
+	var names := seen.keys()
+	names.sort()
+	print("[far] 멈춤 %s: %s" % [hero, " ".join(names)])
+	assert_int(names.size()).is_greater(1)
+
+
+func test_yi_things_hold_while_paused() -> void:
+	await _hero_holds(&"yi_sun_sin")
+
+
+func test_gwanggaeto_things_hold_while_paused() -> void:
+	await _hero_holds(&"gwanggaeto")
+
+
+func test_sejong_things_hold_while_paused() -> void:
+	await _hero_holds(&"sejong")
+
+
+func test_saimdang_things_hold_while_paused() -> void:
+	await _hero_holds(&"shin_saimdang")
+
+
+## 풀리면 이어진다: 장판의 나이·늦은 타의 남은 시간이 멈춘 만큼 줄지 않는다. 스스로 늘 돌기로 한 연출은 멈춤에도 돈다.
+func test_zone_and_delay_go_on_after_the_pause() -> void:
+	var main := _main()
+	await _wait(3)
+	var ctx: SkillContext = (main.player.get_node("SkillCaster") as SkillCaster).context()
+	var z := DamageZone.new()
+	z.ctx = ctx
+	z.duration = 1.0
+	z.interval = 0.1
+	ctx.add_to_world(z, main.player.global_position)
+	var show := Node2D.new()
+	show.process_mode = Node.PROCESS_MODE_ALWAYS
+	ctx.add_to_world(show, Vector2.ZERO)
+	var done := [false]
+	TickDelay.after(main, 0.5, func() -> void: done[0] = true)
+	await _wait(6)
+	get_tree().paused = true
+	var age := z._age
+	var ticks := z.ticks
+	await _wait(60)
+	assert_float(z._age).is_equal(age)
+	assert_int(z.ticks).is_equal(ticks)
+	assert_bool(done[0]).is_false()
+	assert_bool(show.can_process()).is_true()
+	get_tree().paused = false
+	await _wait(12)
+	assert_float(z._age).is_greater(age)
+	assert_int(z.ticks).is_greater(ticks)
+	await _wait(40)
+	assert_bool(done[0]).is_true()
+	main.free()
