@@ -2,6 +2,7 @@
   "name": "my_gun_leader",
   "model": "res://assets/models/meshy/my_gun_leader/web.glb",
   "ortho_size": 2.2,
+  "live3d_room": 1.35,
   "frame": 256,
   "style": "ink",
   "ink": {
@@ -83,7 +84,20 @@
         0.6
       ],
       "from": "res://assets/models/meshy/waegun_gunner/animated.glb",
-      "aim": true
+      "aim": true,
+      "live_clear": {
+        "bone": "LeftHand",
+        "from": [
+          0.39,
+          0.49,
+          0.012
+        ],
+        "to": [
+          0.71,
+          1.476,
+          0.268
+        ]
+      }
     },
     {
       "key": "down",
