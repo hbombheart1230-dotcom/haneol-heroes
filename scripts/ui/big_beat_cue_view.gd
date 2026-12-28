@@ -45,8 +45,6 @@ const TIP_SECS := 1.7
 var stagger_px := 44
 var _fit := ["", 0.0, 0, 0, 0.0]  # 띠 글을 화면 너비에 맞춘 크기 [글, 너비, 청한 px, 맞춘 px, 그 글 너비]
 var _run: Object  # 글이 뜰 때 걸려 있던 디버프 (그 할 일 글이면 풀릴 때 함께 걷힌다)
-const GLYPH_MID := 0.305  # 글자 몸의 가운데는 밑줄에서 글자 크기 × 이만큼 위 (덕온공주체)
-const PLATE_SIDE := 0.9  # 글 양옆으로 나가는 먹 판 (글자 크기의 몫)
 ## 머리 글 (PilsalTell '꺾어라!', 금빛 = 기꺾으로 이어지는 것): head_left초 동안 혼자 크게, 그 뒤 그 자리에 본문만 (거인 몸을 세 줄이 덮던 것, 12-24).
 var gold_first := false
 var head := ""
@@ -304,22 +302,9 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
-## 띠 글 뒤 먹 판: 글 너비에 맞추고 (긴 글이 판 밖으로 나가던 것, 12-28) 글자 몸 가운데에 놓는다. 글 크기 px, 줄 수, 글 너비 wide.
+## 띠 글 뒤 먹 번짐 (InkPlate): 글 크기 px, 줄 수, 글 너비 wide.
 func _plate(vp: Vector2, px: int, rows: int, a: float, wide: float) -> void:
-	InkPaint.wash_rect(self, plate_rect(vp, vp.y * stagger_y, px, rows, wide), Color(0.02, 0.02, 0.04, 0.8 * a))
-
-
-## 순수: 첫 줄 밑줄이 base인 글의 먹 판 자리.
-static func plate_rect(vp: Vector2, base: float, px: int, rows: int, wide: float) -> Rect2:
-	var s := Vector2(wide + px * PLATE_SIDE * 2.0, px * (1.8 + 1.15 * (rows - 1)))
-	return Rect2(Vector2(vp.x * 0.5, base + px * (1.15 * (rows - 1) * 0.5 - GLYPH_MID)) - s * 0.5, s)
-
-
-static func wide_of(shown: String, px: int) -> float:
-	var w := 0.0
-	for line in shown.split("\n"):
-		w = maxf(w, UiStyle.TITLE_FONT.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x)
-	return w
+	InkPlate.paint(self, InkPlate.around(vp.x * 0.5, vp.y * stagger_y, px, rows, wide), Color(InkPlate.INK, InkPlate.INK.a * a))
 
 
 ## 띠 글이 width 너비 화면에 다 들어가는 크기: 가장 긴 줄에 맞춘다 (영어만 줄고 한국어는 그대로, UiStyle.fit_px).
@@ -332,7 +317,7 @@ static func fit_line(shown: String, px: int, width: float) -> int:
 func _fitted(width: float) -> int:
 	if _fit[0] != stagger_word or _fit[1] != width or _fit[2] != stagger_px:
 		var px := fit_line(Loc.t(stagger_word), stagger_px, width)
-		_fit = [stagger_word, width, stagger_px, px, wide_of(Loc.t(stagger_word), px)]
+		_fit = [stagger_word, width, stagger_px, px, InkPlate.wide_of(Loc.t(stagger_word), px)]
 	return _fit[3]
 
 
@@ -342,7 +327,7 @@ func _draw() -> void:
 		var sa := clampf(_done / 0.3, 0.0, 1.0)
 		var heading := head_left > 0.0
 		if heading:  # 머리 글만 크게 (금빛)
-			_plate(vp, head_px, 1, sa, wide_of(Loc.t(head), head_px))
+			_plate(vp, head_px, 1, sa, InkPlate.wide_of(Loc.t(head), head_px))
 			UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, vp.y * stagger_y), Loc.t(head), head_px, Color(UiStyle.GOLD, sa), vp.x, Color(UiStyle.INK, sa), 12)
 			return
 		if stagger_word == "":
@@ -362,10 +347,12 @@ func _draw() -> void:
 		if done_dodge:  # 먹빛 글 + 짙은 한지빛 판 (금빛은 기꺾 전용). 12-17 검토: 작고 흐림 → 크게·진하게, 위 띠 (영웅 안 가림)
 			var px := int(DONE_PX * 0.95)
 			var tip := clampf((_t - TIP_AT) / 0.12, 0.0, 1.0) if dodge_tip != "" else 0.0
-			InkPaint.wash_rect(self, Rect2(vp.x * 0.18, vp.y * 0.22 - px * 1.3, vp.x * 0.64, px * 1.9 + TIP_PX * 1.4 * tip), Color(UiStyle.PAPER, 0.95 * a))
+			var shown := Loc.t(dodge_tip)
+			var tip_px := fit_line(shown, TIP_PX, vp.x * 0.8)
+			var pr := InkPlate.around(vp.x * 0.5, vp.y * 0.22, px, 1, maxf(InkPlate.wide_of(Loc.t("피했다"), px), InkPlate.wide_of(shown, tip_px)))
+			InkPlate.paint(self, pr.grow_side(SIDE_BOTTOM, TIP_PX * 1.2 * tip), Color(UiStyle.PAPER, 0.95 * a))
 			if tip > 0.0:
-				var shown := Loc.t(dodge_tip)
-				UiStyle.text(self, font, Vector2(0, vp.y * 0.22 + TIP_PX * 1.35), shown, fit_line(shown, TIP_PX, vp.x * 0.64), Color(UiStyle.INK, a * tip), vp.x, Color(UiStyle.PAPER, a * tip), 10)
+				UiStyle.text(self, font, Vector2(0, vp.y * 0.22 + TIP_PX * 1.35), shown, tip_px, Color(UiStyle.INK, a * tip), vp.x, Color(UiStyle.PAPER, a * tip), 10)
 			UiStyle.text(self, font, Vector2(0, vp.y * 0.22), Loc.t("피했다"), px, Color(UiStyle.INK, a), vp.x, Color(UiStyle.PAPER, a), 10)
 			return
 		InkVeil.band(self, Rect2(0.0, vp.y * 0.62 - DONE_PX * 1.85, vp.x, DONE_PX * 3.0), Color(0.02, 0.02, 0.04, 0.75 * a))  # 글 뒤 번짐 (Codex 12-10 "타격 연출에 묻힘")

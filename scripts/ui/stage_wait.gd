@@ -60,7 +60,7 @@ func _paint() -> void:
 	var y := vp.y * 0.5
 	var px := UiStyle.fit_px(UiStyle.TITLE_FONT, Loc.t(TEXT), TEXT_PX, vp.x - 64.0, 24)
 	for i in 2:  # 두 번 겹쳐: 뒤의 전장 이름이 비치지 않게
-		InkPaint.wash_rect(_view, Rect2(vp.x * 0.12, y - px * 1.6, vp.x * 0.76, px * 3.6), PLATE)
+		InkPlate.paint(_view, InkPlate.around(vp.x * 0.5, y, px, 2, InkPlate.wide_of(Loc.t(TEXT), px), 52.0 / px), PLATE)
 	UiStyle.text(_view, UiStyle.TITLE_FONT, Vector2(0, y), TEXT, px, UiStyle.PAPER, vp.x)
 	for i in 3:  # 살아 있다는 표시: 점이 차례로 밝아진다
 		var lit := 0.5 + 0.5 * cos(TAU * (_t / DOT_LOOP - i / 3.0))
