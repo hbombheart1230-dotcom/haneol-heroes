@@ -5,7 +5,7 @@ extends SceneTree
 ## 결과: <OUT>/<shot|lift>_<적>_<칸>.png, <OUT>/truth/edge.csv (장면, 칸, 적, 동작, 변에 닿은 화소, 높이 px)
 
 const LIMIT_MSEC := 900000  # 도구가 멎으면 이때 끝낸다
-const CROP := 230.0  # 오리는 네모 (판 px)
+const CROP := 400.0  # 오리는 네모 (판 px)
 const STEP := 3
 
 var _rows := PackedStringArray(["scene,frame,foe,clip,edge,lift"])
@@ -39,7 +39,7 @@ func _run() -> void:
 			break
 	DirAccess.make_dir_recursive_absolute(a[0] + "/truth")
 	var foes: Array[Enemy] = []
-	for x: float in [-110.0, 110.0]:
+	for x: float in [-150.0, 150.0]:
 		var e := sp.spawn_at(load("res://data/enemies/%s.tres" % a[1]) as EnemyData, player.global_position + Vector2(x, 0.0))
 		e.move_speed = 0.0
 		e.health.max = 999999
