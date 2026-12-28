@@ -93,6 +93,8 @@ extends Resource
 @export var move_rhythm: float = 0.0
 ## 정예: 정해진 시각에 나오고, 처치하면 큰 변형 보상.
 @export var is_elite: bool = false
+## 큰 몸: 적장(정예·우두머리)은 아니어도 그려진 몸 간격(CommanderFormation.part)과 큰 몸 차례(TellTurn)를 받는다 — 무사·중장·방패병 (12-28).
+@export var big_body: bool = false
 ## 켜면 북잡이(DrumVolley)가 둘레에서 북을 치는 동안은 스스로 쏘지 않고 마지막 박자에만 겨눈다 (쏘는 때가 북소리로 읽힘).
 ## 북잡이가 없거나 쓰러지면 예전처럼 제때 쏜다. 한산 철포 대장 (사용자 2026-12-01 안 한1).
 @export var fire_on_beat: bool = false
