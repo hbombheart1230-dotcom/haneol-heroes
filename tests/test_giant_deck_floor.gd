@@ -112,7 +112,7 @@ func test_deck_leaves_after_the_fall() -> void:
 	n._leave(f)
 	assert_float(m.get_shader_parameter("leave")).is_equal(1.0)
 	assert_float(m.get_shader_parameter("drop")).is_greater_equal(maxf(d.high_art.x, d.high_art.y))  # 난간이 갑판 뒤로 다 들어갔다
-	for low: bool in [false, true]:  # 낮아진 채 쓰러져도 남는 널이 없다: 앞 끝(-0.25)이 기운 난간의 가장 높은 밑줄보다 뒤
+	for low: bool in [false, true]:  # 낮아진 채 쓰러져도 남는 널이 없다: 앞 끝(-0.1)이 기운 난간의 가장 높은 밑줄보다 뒤
 		var cut := d.low_cut if low else d.high_cut
 		var fade := d.low_fade.y if low else d.fade_px
-		assert_float(-0.25 + fade * 0.4).is_less(minf(cut.x, cut.y) - maxf(d.high_cut.x, d.high_cut.y))
+		assert_float(-0.1 + fade * 0.4).is_less(minf(cut.x, cut.y) - maxf(d.high_cut.x, d.high_cut.y))

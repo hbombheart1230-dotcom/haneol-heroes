@@ -33,7 +33,7 @@ const SHADER := preload("res://shaders/deck_floor.gdshader")
 @export var fade_px: float = 0.15
 @export var side: float = 0.2
 ## 대장이 쓰러져 몸이 사라지기 시작할 때부터 뱃전이 다 물러나 기함 바닥이 드러나는 초 (BossFall.end 안에 끝나야 한다).
-@export var leave_time: float = 1.1
+@export var leave_time: float = 1.0
 
 
 ## 뱃전 한 장의 재질. low = 낮아진 뱃전.
@@ -58,5 +58,5 @@ func material(planks: Texture2D, low: bool) -> ShaderMaterial:
 ## 뱃전이 물러난 정도 k(0~1)를 재질에: 난간이 먼저 갑판 뒤로 가라앉고(rail_drop = 이미 가라앉은 길이), 널이 앞에서부터 붓결로 걷힌다.
 func leave(m: ShaderMaterial, low: bool, k: float, rail_drop: float) -> void:
 	var art := low_art if low else high_art
-	m.set_shader_parameter("drop", lerpf(rail_drop, maxf(art.x, art.y), smoothstep(0.0, 0.7, k)))
-	m.set_shader_parameter("leave", smoothstep(0.2, 1.0, k))
+	m.set_shader_parameter("drop", lerpf(rail_drop, maxf(art.x, art.y), smoothstep(0.0, 0.6, k)))
+	m.set_shader_parameter("leave", clampf((k - 0.1) / 0.9, 0.0, 1.0))

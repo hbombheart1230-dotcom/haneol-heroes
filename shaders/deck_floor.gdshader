@@ -38,7 +38,7 @@ void fragment() {
 	wood *= mix(vec3(1.0), front_gain, smoothstep(0.0, gain_at, d) * (1.0 - wet)) * mix(vec3(1.0), wet_tint, wet);
 	float plank = fract(sin(floor(u * 46.0) * 12.9898) * 43758.5453) - 0.5;
 	float edge = fade_at + 0.07 * plank + 0.35 * (grain - 0.42);
-	edge = mix(edge, -0.25, leave);
+	edge = mix(edge, -0.1, leave);
 	float a = 1.0 - smoothstep(edge - fade_px * 0.6, edge + fade_px * 0.4, d);
 	float in_x = min(UV.x, 1.0 - UV.x) - side * smoothstep(0.23, 0.36, d) + 0.03 * (1.0 - smoothstep(0.0, 0.1, d)) + 0.04 * plank * smoothstep(0.02, 0.1, d);
 	a *= smoothstep(0.0, 0.04, in_x) * wood_show;
