@@ -44,6 +44,15 @@ func _one(out: String, spec: String) -> void:
 	var spot := ShotStage.brazier_spot(main) + Vector2(0, 220)
 	ShotStage.move_hero(main, spot)
 	var build := main.get("build") as RunBuild
+	if p[0].begins_with("w"):  # wN = 패 N장 (큰 바람 석 장까지, 그 위는 많이), 33
+		var cards := int(p[0].substr(1))
+		for u: UpgradeDef in build.hero.upgrade_pool.upgrades:
+			if u.id == &"haeil_big":
+				for i in mini(cards, 3):
+					build.apply(u)
+			if u.id == &"haeil_more":
+				for i in maxi(cards - 3, 0):
+					build.apply(u)
 	for u: UpgradeDef in build.hero.upgrade_pool.upgrades:
 		if (u.id == &"haeil_big" and p[0] in ["wide", "full"]) or (u.id == &"haeil_more" and p[0] in ["many", "full"]):
 			for i in 3:
@@ -59,8 +68,6 @@ func _one(out: String, spec: String) -> void:
 	var clock := [Time.get_ticks_msec() + 100.0]
 	GameTime.clock = func() -> int: return int(clock[0])
 	var skill := caster.def_of(SkillCaster.Slot.CHARGE) as BladeStormSkill
-	if p[0].begins_with("w"):  # wN = 넓게 N장 (패 없는 많이), 33
-		skill.vfx_level = SkillRows.level_for(int(p[0].substr(1)), 0)
 	var charge := float(p[3]) if p.size() > 3 else 1.0
 	var total := skill.cut_total(charge)
 	print("[kal] %s radius=%.0f cone=%.0f cuts=%d total=%.3f at=%s" % [key, skill.radius, skill.cone_deg, skill.cut_count(charge), total,
