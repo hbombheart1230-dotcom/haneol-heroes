@@ -55,6 +55,7 @@ static func tick(owner: Enemy, a: EnemyAuraData) -> void:
 		if o.attack.begin_windup(o.global_position, p):
 			stretch(o.attack, a.push_return_windup)
 			EnemyActions.on_windup(o)  # 예고 소리·함께 터질 표시 (tick 밖에서 시작해 Enemy가 못 본다)
+			TellTurn.lone(o)
 			o.set_meta(NEXT, now + a.push_return_cooldown)
 			o.set_meta(RETURNING, true)
 			busy += 1
@@ -92,5 +93,6 @@ static func rhythm(owner: Enemy, a: EnemyAuraData) -> void:
 		if o.attack.begin_windup(o.global_position, p):
 			stretch(o.attack, a.push_return_windup)
 			EnemyActions.on_windup(o)
+			TellTurn.lone(o)
 			MoveTier.mark(owner, now)
 			return
