@@ -10,6 +10,19 @@ extends Resource
 ## 패를 고른 성좌진의 띠 (메인 12-26): 흰 붓 번짐이 별 줄 위에만, 넓이 절반. 완성은 영웅에서 finish_clear 안에는 긋지 않는다 (px). 비면 link 그대로.
 @export var finish_link: SkillVfxData
 @export var finish_clear: float = 95.0
+@export_group("먹 붓 줄 (36)")
+## 0보다 크면 별 사이를 흰 빛 띠와 옅은 맞는 띠 대신 먹 붓 한 획으로 잇는다 (StarLineFx): 이만큼 산다 (초).
+@export var stroke_life: float = 0.0
+@export var stroke_px: float = 13.0  ## 획의 반 굵기 (맞는 폭이 넓어지면 같은 배로)
+@export var stroke_draw: float = 0.09  ## 별에서 별까지 긋는 시간
+@export var stroke_lit: float = 0.2  ## 다 그은 뒤 금빛이 먹으로 식는 시간
+@export var stroke_dry: float = 0.25  ## 끝에 결을 따라 마르는 시간
+@export var stroke_bow: float = 0.05  ## 휘는 정도 (길이의 몫)
+@export var stroke_hot: Color = Color(1.0, 0.93, 0.66)
+@export var stroke_gold: Color = Color(1.0, 0.76, 0.24)
+@export var stroke_deep: Color = Color(0.7, 0.4, 0.08)
+@export var stroke_wet: Color = Color(0.17, 0.13, 0.11)  ## 식은 먹의 밝은 결
+@export_group("")
 @export var flash: SkillVfxData
 ## 번쩍 크기 (반경 px, 그림이 판정에 맞추듯).
 @export var flash_radius: float = 60.0
@@ -17,8 +30,14 @@ extends Resource
 
 ## 별 하나를 이었다 (prev → p). thick = 맞는 폭이 굵어진 배, hero = 영웅 자리, done = 완성 (StarForms.finished). 반환: 그었는지 (시험).
 func on_link(prev: Vector2, p: Vector2, level: int, thick: float = 1.0, hero := Vector2.INF, done := false) -> bool:
-	if link == null or prev.distance_squared_to(p) < 1.0:
+	if prev.distance_squared_to(p) < 1.0 or (link == null and stroke_life <= 0.0):
 		return false
+	if stroke_life > 0.0:
+		var clear := maxf(finish_clear * (1.0 if done else 0.45) - prev.distance_to(hero), 0.0)  # 영웅 몸 위에는 긋지 않는다
+		if clear >= prev.distance_to(p) - 20.0:
+			return false
+		StarLineFx.spawn(self, prev.move_toward(p, clear), p, thick)
+		return true
 	if done and finish_link:
 		var in_body := finish_clear - prev.distance_to(hero)
 		if in_body >= prev.distance_to(p):
