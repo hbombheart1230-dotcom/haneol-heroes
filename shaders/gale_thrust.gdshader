@@ -53,7 +53,7 @@ void vertex() {
 		float fly = 1.0 - pow(1.0 - gone, 2.0);
 		a = vec2(a.x + reach * 1.5 * fly * (1.0 - 0.75 * u), mix(a.y, clamp(a.y, -size.y, size.y), fly));  // 활시위가 놓이듯
 		n = normalize(mix(n, vec2(0.0, 1.0), fly) + vec2(0.0, 0.0001));
-		pos = a + n * v * mix(8.0, 30.0 + 10.0 * c.w, smoothstep(0.2, 0.9, sin(3.14159 * abs(c.x)))) * (0.75 + 0.7 * push * push) * body * (1.0 - gone);
+		pos = a + n * v * mix(8.0, 30.0 + 10.0 * c.w, smoothstep(0.2, 0.9, sin(3.14159 * abs(c.x)))) * (0.45 + 1.0 * push) * body * (1.0 - gone);
 	} else if (part < 0.5) {
 		float head = 1.0 - pow(1.0 - clamp((t - 0.02 * c.y * abs(c.x)) / 0.12, 0.0, 1.0), 3.0);
 		float tail = pow(clamp((t - 0.08 - 0.17 * c.y) / 0.36, 0.0, 1.0), 1.3) * 0.96;
