@@ -243,7 +243,8 @@ static func flow_shader(r: Resource) -> Shader:
 	if r is BossDebuffData and (r as BossDebuffData).kind == BossDebuffData.Kind.GRASS:
 		return VenomGrass.SHADER
 	if r is BossFrenzySkillData:
-		return SnowWake.SNOW if (r as BossFrenzySkillData).plough else null
+		var z := r as BossFrenzySkillData
+		return SnowWake.SNOW if z.plough else (FireScar.SHADER if z.scar else null)
 	if r is BossDebuffData and (r as BossDebuffData).kind == BossDebuffData.Kind.DRAG:
 		return SoilWake.SHADER if (r as BossDebuffData).palette else null
 	if r is BossDebuffData and (r as BossDebuffData).kind == BossDebuffData.Kind.STICKY:

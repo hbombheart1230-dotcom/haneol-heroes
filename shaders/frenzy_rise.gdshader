@@ -19,7 +19,7 @@ uniform float seconds = 0.0;
 uniform float level = 1.0;
 uniform float shell = 0.0;
 uniform float burst = 0.0;
-// 혀 (1 = 핥는 혀, 0에 가까우면 먹 테 없이 위로 스러지는 가는 줄기 — 시마즈).
+// 혀 (1 = 핥는 혀, 0에 가까우면 먹 테 없이 위로 스러지는 가는 줄기, 밑은 들쭉날쭉 — 시마즈).
 uniform float tongue = 1.0;
 // 자리마다 솟는 키가 다른 정도 (거인은 크게).
 uniform float jag = 0.6;
@@ -89,7 +89,7 @@ void fragment() {
 			a *= mix(0.45 + 0.3 * shell, 1.0, smoothstep(0.34, 0.48, br + 0.06));  // 마른 붓 결
 			a *= (1.0 - 0.6 * wisp * smoothstep(0.3, 1.0, s)) * (1.0 - 0.75 * wisp * (1.0 - smoothstep(0.42, 0.54, br)));
 			a *= smoothstep(0.36, 0.86, fd.z + (br - 0.5) * 0.6);
-			float low = smoothstep(-0.02, 0.09, up - 0.1 * u * u + (br - 0.5) * 0.24);  // 밑동은 둥글게: 옆 줄기는 발 뒤에서
+			float low = smoothstep(-0.02, 0.09, up - (0.1 + 0.55 * wisp) * u * u + (br - 0.5) * 0.24 - wisp * 0.7 * smoothstep(0.3, 0.7, 0.6 * lick + 0.4 * br));  // 밑동은 둥글게: 옆 줄기는 발 뒤에서. 가는 줄기는 밑을 위로만 들쭉날쭉하게 (아래로 내리면 칸 끝에서 네모로 잘린다)
 			float tip = 0.62 - 0.5 * u * u + (lick - 0.5) * 1.5 + (br - 0.5) * 0.5 - up;  // 줄기마다 키가 다르다
 			float g = ground * smoothstep(0.0, 0.4, tip) * low * mix(0.2, 1.0, smoothstep(0.42, 0.56, br)) * 0.8;
 			e = g > a * low ? clamp(tip * 2.5, 0.35, 1.2) : e;
