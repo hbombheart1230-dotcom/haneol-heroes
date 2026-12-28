@@ -34,6 +34,7 @@ static func reset() -> void:
 	_dealt = -INF
 	_dealt_ids = []
 	CommanderTurn.reset()
+	BossRanks.reset()
 
 
 ## 적장마다 틱마다 (대장·예고 중도): 모두 예고 중일 때도 차례·돌진·늦추기 셈이 멎지 않게 (EnemySteer.busy·CommanderMoves.tick, 독립 검토 12-25).
@@ -57,7 +58,9 @@ static func refresh(tree: SceneTree, hero: Node2D) -> void:
 	members = []
 	members.assign(bodies.filter(CommanderSpacing.spaces))
 	CommanderTurn.watch(members, now, fresh, gap)
-	if hero == null or members.size() < 2:
+	var ranks := BossRanks.on(members)  # 대장전: 무사·중장·방패까지 자리를 받는다 (12-29)
+	var placed := bodies if ranks else members
+	if hero == null or placed.size() < 2:
 		_slots = {}
 		_front = Vector2.ZERO
 		_dealt_ids = []
@@ -71,9 +74,13 @@ static func refresh(tree: SceneTree, hero: Node2D) -> void:
 	else:
 		var lim := deg_to_rad(d.turn_deg) * gap
 		_front = _front.rotated(clampf(_front.angle_to(want), -lim, lim))
-	var ids := members.map(func(e: Enemy) -> int: return e.get_instance_id())
+	var ids := placed.map(func(e: Enemy) -> int: return e.get_instance_id())
 	if ids != _dealt_ids or now - _dealt > SLOT_KEEP:
 		_deal(hero, d)
+		BossRanks.deal(bodies if ranks else members, hero as Player)
+		if ranks:
+			for e in bodies.filter(BossRanks.takes):
+				_slots[e.get_instance_id()] = _slots.get(e.get_instance_id(), [0.0, 200.0])
 		_dealt = now
 		_dealt_ids = ids
 
@@ -175,7 +182,7 @@ static func keeps_range(e: Enemy) -> bool:
 
 ## 켜져 있고 이 적장의 자리가 있나.
 static func has_slot(e: Enemy, p: Player) -> bool:
-	if not CommanderSpacing.data().form_on or not CommanderSpacing.yields(e) or not e.is_inside_tree():
+	if not CommanderSpacing.data().form_on or not CommanderSpacing.gives_way(e) or not e.is_inside_tree():
 		return false
 	refresh(e.get_tree(), p)
 	return _slots.has(e.get_instance_id())
@@ -184,13 +191,16 @@ static func has_slot(e: Enemy, p: Player) -> bool:
 ## 제자리로 가는 걸음 (has_slot 뒤). speed = 제 걷는 빠르기.
 static func walk(e: Enemy, p: Player, speed: float) -> Vector2:
 	var d := CommanderSpacing.data()
+	var rank := BossRanks.place_of(e, p) if BossRanks.on(members) else Vector2.INF
+	if rank != Vector2.INF:
+		return BossRanks.walk(e, p, rank, speed)
 	var s: Array = _slots[e.get_instance_id()]
 	var ph := FightSense.now() * d.sway_speed + float(e._seed_id() % 7)
 	var dir := _front.rotated(float(s[0]) + deg_to_rad(d.sway_deg) * sin(ph))
 	var at := fit(dir * (float(s[1]) + d.sway_px * cos(ph * 0.7)), _half, d.view_pad)
 	for o in members:  # 대장이 움직여 자리를 덮으면 그 곁으로 비킨 자리
 		if o != e and is_instance_valid(o) and o.data.is_boss:
-			at = beside(at, ahead(o) - p.global_position, gap_of(e, o), _half, d.view_pad)
+			at = BossRanks.beside(e, o, at, p, 0.0) if d.rank_on else beside(at, ahead(o) - p.global_position, gap_of(e, o), _half, d.view_pad)
 	return walk_dir(e.global_position - p.global_position, at, speed, d)
 
 
@@ -209,8 +219,8 @@ static func walk_dir(me: Vector2, at: Vector2, speed: float, d: CommanderSpacing
 
 
 ## 순수: 대장 (boss, 영웅에서)의 타원 gap을 벗어난 가장 가까운 자리. 제 쪽으로 100도까지 돌아 보고, 그래도 덮이면 조금씩 멀리.
-static func beside(at: Vector2, boss: Vector2, gap: Vector2, half: Vector2, pad: float) -> Vector2:
-	if gap.x <= 0.0 or gap.y <= 0.0 or ((at - boss) / gap).length() >= 1.0:
+static func beside(at: Vector2, boss: Vector2, gap: Vector2, half: Vector2, pad: float, square: bool = false) -> Vector2:
+	if gap.x <= 0.0 or gap.y <= 0.0 or _far((at - boss) / gap, square) >= 1.0:
 		return at
 	var turn := boss.angle_to(at)
 	var side := 1.0 if turn >= 0.0 else -1.0
@@ -219,10 +229,14 @@ static func beside(at: Vector2, boss: Vector2, gap: Vector2, half: Vector2, pad:
 		var a := absf(turn)
 		while a <= deg_to_rad(100.0):
 			var q := fit(boss.normalized().rotated(a * side) * r, half, pad)
-			if ((q - boss) / gap).length() >= 1.0:
+			if _far((q - boss) / gap, square) >= 1.0:
 				return q
 			a += deg_to_rad(10.0)
 	return at
+
+
+static func _far(q: Vector2, square: bool) -> float:
+	return maxf(absf(q.x), absf(q.y)) if square else q.length()
 
 
 ## 순수: 화면 밖 자리는 안으로 — 옆으로 넘치면 거리를 앞뒤 (세로)로 옮긴다.
@@ -277,6 +291,8 @@ static func settle(e: Enemy) -> Vector2:
 ## 다른 적장에게서 벌어지는 쪽 (겹칠수록 셈, 겹치지 않으면 ZERO).
 static func parting(e: Enemy) -> Vector2:
 	var out := Vector2.ZERO
+	if BossRanks.on(members):
+		return BossRanks.parting(e) * CommanderSpacing.data().part_push
 	for o in bodies:
 		if o == e or not is_instance_valid(o) or not o.is_inside_tree():
 			continue
@@ -286,11 +302,18 @@ static func parting(e: Enemy) -> Vector2:
 
 ## 비켜야 할 자리: 대장은 boss_ahead초 뒤에 올 곳 (걸어오는 대장을 미리 비킴), 그 밖엔 지금 자리.
 static func ahead(o: Enemy) -> Vector2:
-	return o.global_position + (o.velocity * CommanderSpacing.data().boss_ahead if o.data.is_boss else Vector2.ZERO)
+	if not o.data.is_boss or (CommanderSpacing.data().rank_on and (o.is_stunned() or o.is_frozen())):  # 멎은 대장의 velocity는 멎기 전 값이 남아 있다 (12-29: 무너진 대장을 100px 어긋난 데서 비키던 것)
+		return o.global_position
+	var land := BossRanks.landing(o) if CommanderSpacing.data().rank_on else Vector2.INF
+	if land != Vector2.INF:
+		return land
+	return o.global_position + o.velocity * CommanderSpacing.data().boss_ahead
 
 
 ## 지금 다른 적장과 많이 겹쳐 있나 (타원 k배 안).
 static func crowded(e: Enemy, k: float) -> bool:
+	if BossRanks.on(members):
+		return bodies.any(func(o: Variant) -> bool: return is_instance_valid(o) and o != e and o.is_inside_tree() and DrawnApart.apart(e.global_position - o.global_position, DrawnApart.body_of(e), DrawnApart.body_of(o)) < k)
 	for o in bodies:
 		if o != e and is_instance_valid(o) and o.is_inside_tree() and ((e.global_position - o.global_position) / gap_of(e, o)).length() < k:
 			return true

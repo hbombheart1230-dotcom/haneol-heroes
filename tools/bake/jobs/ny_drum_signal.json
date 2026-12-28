@@ -107,15 +107,16 @@
       "from": "res://assets/models/meshy/waegun_drum_soldier/soldier_web_meshyrig.glb",
       "aim": true,
       "times": [
-        0.63,
-        0.9,
-        1.13,
-        1.37,
-        1.53,
-        1.67,
+        0.6,
+        0.8,
+        0.97,
+        1.1,
+        1.6,
+        1.68,
         1.77
       ],
-      "strike_i": 4
+      "strike_i": 4,
+      "swing_sec": 0.14
     }
   ],
   "live3d_max_tex": 2048,

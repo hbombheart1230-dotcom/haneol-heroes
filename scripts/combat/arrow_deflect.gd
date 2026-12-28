@@ -99,7 +99,7 @@ static func spawn(arrow: EnemyArrow) -> ArrowDeflect:
 	n.global_position = arrow.global_position
 	if d.deflect_sfx != &"" and Feedback.instance:
 		Feedback.instance.play(d.deflect_sfx, 0.0, 1.15)
-	DeflectCue.on_deflect(d, n.ctx, n.global_position, n.dir)
+	DeflectCue.on_deflect(d, n.ctx, n.global_position, n.dir, n.has_meta(BossPilsalAnswer.SHOT))
 	return n
 
 

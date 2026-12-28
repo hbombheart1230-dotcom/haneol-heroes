@@ -42,9 +42,10 @@ clips = Array[Dictionary]([{
 "file": "res://assets/live3d/ny_drum_signal/anims/heavyhammerswing.res",
 "key": "l1_attack",
 "loop": false,
-"start": 0.63,
+"start": 0.6,
 "strike_i": 4,
-"times": [0.63, 0.9, 1.13, 1.37, 1.53, 1.67, 1.77]
+"swing_sec": 0.14,
+"times": [0.6, 0.8, 0.97, 1.1, 1.6, 1.68, 1.77]
 }])
 ortho_size = 2.2
 render_scale = 2.0
