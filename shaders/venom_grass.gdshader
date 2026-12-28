@@ -113,7 +113,7 @@ void fragment() {
 		col = mix(col, core_col.rgb, smoothstep(0.56, 0.78, lit));
 		col = mix(col, hot_col.rgb, smoothstep(0.9, 1.1, lit) * 0.8);
 		col = mix(col, ink_col.rgb, smoothstep(lim - 0.42, lim - 0.16, v.y) * 0.75);  // 그늘 쪽 가장자리만 먹
-		col = mix(col, mix(ink_col.rgb, deep_col.rgb, 0.55 + 0.35 * v.x), hush * 0.72);
+		col = mix(col, mix(ink_col.rgb, deep_col.rgb, 0.55 + 0.35 * v.x), hush * mix(0.72, 0.55, leaf.w));  // 가라앉아도 다치는 풀이 싹보다 밝다
 		col = mix(col, ash_dark.rgb, dry_k * 0.7);
 		o = vec4(col, a);
 	}

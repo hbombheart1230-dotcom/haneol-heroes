@@ -43,16 +43,16 @@ void fragment() {
 	float s6 = seed * 6.283;
 	float hair = tile(vec2(p.x / 1500.0 - t * 0.05, p.y / 170.0) + seed * 1.7, 1.7);  // 물마루의 붓결
 	float m1 = tile(p / 520.0 + seed, 1.0);
-	float m2 = 1.0 - abs(fract(m1 * 2.5 + seed) * 2.0 - 1.0);  // 같은 잡음에서 더 잔 결 (읽기는 모두 두 번: S20)
+	float m2 = 1.0 - abs(fract(m1 * 2.5 + seed) * 2.0 - 1.0);  // 같은 잡음에서 더 잔 결 (읽기는 두 번, 파도가 지나는 동안만 세 번: S20)
 	float yk = min(abs(p.y) / band, 1.0);  // 띠 밖까지 휘면 옆으로 번진 물이 잘린다
 	float front = (len + 260.0) * clamp(t / sweep, 0.0, 1.0) - yk * yk * 130.0 + (hair - 0.5) * 150.0;  // 혀처럼 가운데가 앞선다
 	float age = max(t - p.x / len * sweep, 0.0);
 	float roll_s = p.x + (p.y > 0.0 ? 137.0 : 0.0);
 	float puff = clamp(0.56 + 0.34 * sin(roll_s * 0.0262 + 1.3 * sin(roll_s * 0.0071 + s6)) + 0.2 * sin(roll_s * 0.0117 + s6 * 1.7), 0.0, 1.0);  // 옆으로 쏟아지는 물도 혀처럼 들쭉날쭉 나간다 (고른 관이 안 되게)
-	float laid = smoothstep(0.0, 1.0, clamp(age / spread, 0.0, 1.0));  // 마른 자리는 늦지 않는다 (판정과 같은 때)
-	float open = smoothstep(0.0, 1.0, clamp((age - 0.09 * (1.0 - puff)) / spread, 0.0, 1.0));
+	float laid = smoothstep(0.0, 1.0, clamp(age / spread, 0.0, 1.0));  // 얇은 물과 마른 자리는 판정과 같은 때, 들쭉날쭉한 옆물만 조금 늦다
+	float open = smoothstep(0.0, 1.0, clamp((age - 0.05 * (1.0 - puff)) / spread, 0.0, 1.0));
 	// 물이 닿은 곳: 양수면 안쪽. 마를 때는 안으로 오그라들며 옅어진다
-	float side = mix(band, wide, open) - abs(p.y) + wob(p.x + p.y * 0.3) * open - 12.0;
+	float side = mix(band, wide, laid) - abs(p.y) + wob(p.x + p.y * 0.3) * laid - 12.0;  // 미끄러운 자리(WetDeck.half_at)와 같은 때
 	float d = min(side, min(front - p.x, min(p.x + 30.0, len - p.x - 40.0) + wob(p.y)));
 	float spots = min(spot(p, dry_a), min(spot(p, dry_b), spot(p, dry_c)));
 	float w = min(d, mix(1000.0, spots, laid)) - dry_k * dry_k * 230.0;
@@ -85,29 +85,32 @@ void fragment() {
 	o = over(o, ash_light.rgb, (1.0 - smoothstep(-24.0, -6.0, spots)) * laid * step(0.0, d) * (1.0 - dry_k) * 0.15);
 
 	// 덮치는 물마루: 짙은 물몸이 뒤를 채우고, 앞끝에서 흰 마루가 말려 넘어간다. 지나간 자리는 양옆으로 말리며 쏟아진다
-	float lobe = abs(sin(p.y * 0.021 + 0.6 * sin(p.y * 0.009 + s6)));
-	float tip = (len + 260.0) * clamp(t / sweep, 0.0, 1.0) - yk * yk * 120.0 - (1.0 - lobe * (2.0 - lobe)) * 26.0;
-	float ahead = tip - p.x;
-	float beside = mix(band, wide, open) - abs(p.y) + wob(p.x) * 0.7 * (0.4 + open) - (1.0 - puff) * 12.0;
-	bool lead = ahead < beside;
-	float live = lead ? 1.0 - smoothstep(sweep, sweep + 0.12, t) : (1.0 - smoothstep(0.35, 1.0, open)) * step(0.0, ahead);
-	float high = lead ? 92.0 : mix(22.0, 90.0 + 50.0 * puff, smoothstep(0.0, 0.3, open));  // 말린 마루의 폭 px
-	float e = min(ahead, beside);
-	float deep_k = smoothstep(-2.0, 6.0, e) * (1.0 - smoothstep(180.0, 520.0, ahead + (hair - 0.5) * 220.0)) * smoothstep(-30.0, 40.0, p.x) * (1.0 - smoothstep(sweep, sweep + 0.4, t));  // 지나가면 얇은 물만 남는다
-	float swell = 0.5 + 0.5 * cos((ahead + 24.0 * sin(p.y * 0.017 + s6) + t * 90.0) / 88.0 * 6.283);
-	float curl = 1.0 - e / high;  // 0 물몸 → 1 넘어가는 끝
-	float along2 = lead ? p.y + 26.0 * sin(p.y * 0.042) * curl * curl : roll_s + 30.0 * sin(roll_s * 0.0304) * curl * curl;
-	// 물몸은 물마루와 나란한 긴 붓결, 마루는 넘어가는 쪽으로 감기는 결 (읽기 한 번으로 둘 다)
-	float strand = tile(e > high ? vec2(p.y / 900.0 + 0.2, (ahead + 20.0 * sin(p.y * 0.02 + s6)) / 210.0) : vec2(along2 / 330.0 + 0.31, curl * 0.07 - t * 0.3), 2.4);
-	vec3 water = mix(deep_col.rgb, body_col.rgb, clamp(0.1 + 0.45 * swell + 0.7 * (strand - 0.35), 0.0, 1.0));
-	water = mix(water, core_col.rgb, 0.55 * smoothstep(0.7, 1.0, swell) * smoothstep(0.45, 0.85, strand));
-	o = over(o, water, deep_k * 0.92);
-	vec3 roll = mix(deep_col.rgb, body_col.rgb, smoothstep(0.0, 0.3, curl));
-	roll = mix(roll, core_col.rgb, smoothstep(0.25, 0.65, curl + 0.3 * (strand - 0.5)));
-	roll = mix(roll, hot_col.rgb, smoothstep(0.52, 0.8, curl * 0.8 + strand * 0.34));
-	float hug = lead ? 1.0 : smoothstep(0.05, 0.75, curl + 0.35 * (strand - 0.5)) * mix(0.55, 1.0, puff);  // 옆물은 안쪽으로 젖은 바닥에 녹아든다
-	roll = mix(roll, body_col.rgb, 0.6 * smoothstep(0.88, 0.99, curl));  // 끝은 다시 그늘져 둥글다
-	o = over(o, ink_col.rgb, live * smoothstep(-0.32 * high, 0.0, e) * (1.0 - step(0.0, e)) * near * 0.45);  // 발치 그늘
-	o = over(o, roll, live * smoothstep(0.0, 5.0, e) * smoothstep(0.0, 0.12, curl) * hug * near * 0.97);
+	if (t < sweep + spread + 0.1) {
+		float lobe = abs(sin(p.y * 0.021 + 0.6 * sin(p.y * 0.009 + s6)));
+		float tip = (len + 260.0) * clamp(t / sweep, 0.0, 1.0) - yk * yk * 120.0 - (1.0 - lobe * (2.0 - lobe)) * 26.0;
+		float ahead = tip - p.x;
+		float beside = mix(band, wide, open) - abs(p.y) + wob(p.x) * 0.7 * (0.4 + open) - (1.0 - puff) * 12.0;
+		bool lead = ahead < beside;
+		float live = lead ? 1.0 - smoothstep(sweep, sweep + 0.12, t) : (1.0 - smoothstep(0.35, 1.0, open)) * step(0.0, ahead);
+		float high = lead ? 92.0 : mix(22.0, 90.0 + 50.0 * puff, smoothstep(0.0, 0.3, open));  // 말린 마루의 폭 px
+		float e = min(ahead, beside);
+		float clear = smoothstep(-6.0, 6.0, spots) * smoothstep(0.0, 70.0, len - p.x - 40.0 + wob(p.y));  // 마른 자리는 덮지 않는다 · 바닥 끝에서 곧게 잘리지 않는다
+		float deep_k = smoothstep(-2.0, 6.0, e) * (1.0 - smoothstep(180.0, 520.0, ahead + (hair - 0.5) * 220.0)) * smoothstep(-30.0, 40.0, p.x) * (1.0 - smoothstep(sweep, sweep + 0.4, t));  // 지나가면 얇은 물만 남는다
+		float swell = 0.5 + 0.5 * cos((ahead + 24.0 * sin(p.y * 0.017 + s6) + t * 90.0) / 88.0 * 6.283);
+		float curl = 1.0 - e / high;  // 0 물몸 → 1 넘어가는 끝
+		float along2 = lead ? p.y + 26.0 * sin(p.y * 0.042) * curl * curl : roll_s + 30.0 * sin(roll_s * 0.0304) * curl * curl;
+		// 물몸은 물마루와 나란한 긴 붓결, 마루는 넘어가는 쪽으로 감기는 결 (읽기 한 번으로 둘 다)
+		float strand = tile(e > high ? vec2(p.y / 900.0 + 0.2, (ahead + 20.0 * sin(p.y * 0.02 + s6)) / 210.0) : vec2(along2 / 330.0 + 0.31, curl * 0.07 - t * 0.3), 2.4);
+		vec3 water = mix(deep_col.rgb, body_col.rgb, clamp(0.1 + 0.45 * swell + 0.7 * (strand - 0.35), 0.0, 1.0));
+		water = mix(water, core_col.rgb, 0.55 * smoothstep(0.7, 1.0, swell) * smoothstep(0.45, 0.85, strand));
+		o = over(o, water, deep_k * clear * 0.92);
+		vec3 roll = mix(deep_col.rgb, body_col.rgb, smoothstep(0.0, 0.3, curl));
+		roll = mix(roll, core_col.rgb, smoothstep(0.25, 0.65, curl + 0.3 * (strand - 0.5)));
+		roll = mix(roll, hot_col.rgb, smoothstep(0.52, 0.8, curl * 0.8 + strand * 0.34));
+		float hug = lead ? 1.0 : smoothstep(0.05, 0.75, curl + 0.35 * (strand - 0.5)) * mix(0.55, 1.0, puff);  // 옆물은 안쪽으로 젖은 바닥에 녹아든다
+		roll = mix(roll, body_col.rgb, 0.6 * smoothstep(0.88, 0.99, curl));  // 끝은 다시 그늘져 둥글다
+		o = over(o, ink_col.rgb, live * smoothstep(-0.32 * high, 0.0, e) * (1.0 - step(0.0, e)) * near * clear * 0.45);  // 발치 그늘
+		o = over(o, roll, live * smoothstep(0.0, 5.0, e) * smoothstep(0.0, 0.12, curl) * hug * near * clear * 0.97);
+	}
 	COLOR = o;
 }

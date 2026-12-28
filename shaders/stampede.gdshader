@@ -15,7 +15,7 @@ uniform vec2 stay = vec2(0.3, 0.45);
 uniform float fade = 0.4;
 uniform vec2 way = vec2(1.0, 0.0);
 uniform bool rider = false;  // 말 몸을 그릴 때: 걸음 그림 그대로, 적 몸(enemy_rim)과 같은 대비·채도만
-uniform bool groove = false;  // 끌린 땅의 띠 (SoilWake): COLOR = (삭은 몫, 빛 받는 몫, 0 고랑 · 1 먼지, 1), UV = (길이 px, 가로: 고랑 -1..1 · 먼지 안 0..밖 1)
+uniform bool groove = false;  // 끌린 땅의 띠 (SoilWake): COLOR = (삭은 몫, 빛 받는 몫, 0 고랑 · 1 먼지, 양 끝 흐림 몫), UV = (길이 px, 가로: 고랑 -1..1 · 먼지 안 0..밖 1)
 uniform float contrast = 1.0;
 uniform float sat = 1.0;
 

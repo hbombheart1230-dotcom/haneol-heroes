@@ -81,7 +81,7 @@ void fragment() {
 		o = mix(o, deep.rgb, smoothstep(0.34, 0.66, shade));
 		o = mix(o, ink.rgb, smoothstep(0.72, 1.05, shade) * 0.6);
 		a = (1.0 - smoothstep(edge - 0.3, edge, abs(v) + 0.12 * (grit - 0.5))) * 0.9;
-		a *= smoothstep(0.0, 60.0, u) * COLOR.a * (1.0 - smoothstep(0.0, 1.0, COLOR.r * 1.25 - 0.45 * scrape));
+		a *= smoothstep(0.0, 60.0, u) * COLOR.a * (1.0 - smoothstep(0.0, 1.0, COLOR.r * 1.45 - 0.45 * scrape));
 	} else if (groove) {  // 옆으로 밀린 둑: 안쪽이 도톰하게 희고 밖으로 길게 풀린다
 		float h = soft(vec2(u * 0.0021 - v * 0.05, v * 0.2 + 0.4));
 		float fine = soft(vec2(u * 0.0062, v * 0.55 + 0.7));

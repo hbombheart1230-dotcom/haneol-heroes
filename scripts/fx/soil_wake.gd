@@ -39,6 +39,7 @@ var _dust := DUST
 var _bank := 0.0  # 먼지 띠가 시작하는 자리 (고랑 반 너비의 몫)
 var _rise := 0.34  # 먼지가 솟는 몫
 var _far := 1.0  # 먼지 띠 너비 배율
+var _went := 0.0  # 몸이 마지막으로 달린 때
 
 
 static func make(parent: Node, palette: FlowPaletteData) -> SoilWake:
@@ -135,10 +136,12 @@ func _ride(delta: float) -> void:
 	var at := _body.global_position
 	var speed := (at - _was) / maxf(delta, 0.001)
 	_was = at
+	if speed.length() >= 60.0:
+		_went = _t
 	drag(at, speed)
 	_left -= delta
 	if _left <= 0.0:
-		if _path.size() > 1:
+		if _path.size() > 1 and _t - _went < 0.12:  # 가다 끊겨 이미 서 있었으면 늦게 터뜨리지 않는다
 			burst(at, ((_path[-1]["at"] as Vector2) - (_path[0]["at"] as Vector2)).normalized())
 		done()
 

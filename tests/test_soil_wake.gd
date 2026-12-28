@@ -71,14 +71,67 @@ func test_it_follows_a_charging_body_and_then_dries() -> void:
 	assert_float(w._done).is_greater_equal(0.0)
 	assert_int(w._path.size()).is_greater(12)
 	assert_int(w._next).is_between(14, 30)
-	body.free()
-	w._process(1.0 / 60.0)  # 몸이 사라져도 괜찮다
+
+
+## 가다가 멎으면 끝에서 늦은 눈발을 터뜨리지 않고, 몸이 사라지면 그 자리에서 마른다.
+func test_a_broken_charge_ends_quietly() -> void:
+	var w := _make()
+	var body: Node2D = auto_free(Node2D.new())
+	add_child(body)
+	w.follow(body, Vector2.RIGHT, 0.4, 50.0, 1.2)
+	for i in 8:
+		body.global_position.x += 27.0
+		w._process(1.0 / 60.0)
+	var thrown := w._next
+	for i in 20:
+		w._process(1.0 / 60.0)
+	assert_float(w._done).is_greater_equal(0.0)
+	assert_int(w._next).is_equal(thrown)
+	var lost := _make()
+	var gone := Node2D.new()
+	add_child(gone)
+	lost.follow(gone, Vector2.RIGHT, 0.4, 50.0, 1.2)
+	gone.global_position.x += 27.0
+	lost._process(1.0 / 60.0)
+	assert_float(lost._done).is_less(0.0)
+	gone.free()
+	lost._process(1.0 / 60.0)
+	assert_float(lost._done).is_greater_equal(0.0)
 
 
 func test_galdahap_ploughs_the_snow() -> void:
 	var s := load("res://data/enemies/frenzy_skill/galdahap.tres") as BossFrenzySkillData
 	assert_object(s.plough).is_not_null()
 	assert_object(s.stroke_for(EnemyAttackData.Kind.CHARGE)).is_not_null()
+
+
+## 진짜 길: 갈다합의 광폭 돌진을 치는 순간 눈 자국 하나가 놓여 몸을 따라간다.
+func test_the_real_charge_lays_the_snow() -> void:
+	var was := Feedback.instance
+	var world: Node2D = auto_free(Node2D.new())
+	add_child(world)
+	var fb := Feedback.new()
+	fb.fx = FxLayer.new()
+	world.add_child(fb.fx)
+	world.add_child(fb)
+	var sp := EnemySpawner.new()
+	sp.enemy_scene = load("res://scenes/enemy.tscn")
+	sp.horde_enabled = false
+	world.add_child(sp)
+	sp.set_physics_process(false)
+	var d := load("res://data/enemies/jurchen_chieftain.tres") as EnemyData
+	var e := sp.spawn_at(d, Vector2.ZERO)
+	e.set_physics_process(false)
+	var a := d.boss_feel.frenzy_skill.attack.duplicate() as EnemyAttackData
+	a.set_meta(BossFrenzySkill.MARK, 0)
+	e.attack.data = a
+	e.attack.aim_dir = Vector2.DOWN
+	assert_bool(BossFrenzySkillFx.strike(e)).is_true()
+	var laid := world.find_children("*", "", true, false).filter(func(n: Node) -> bool: return n is SnowWake)
+	assert_int(laid.size()).is_equal(1)
+	assert_object((laid[0] as SnowWake)._body).is_same(e)
+	assert_float((laid[0] as SnowWake)._wide).is_equal_approx(a.width * 0.5, 0.001)
+	Feedback.instance = was
 
 
 ## 눈은 흙과 다른 셰이더·다른 움직임: 옆으로 꺾지 않고, 솟지 않고, 더 오래 남는다.
