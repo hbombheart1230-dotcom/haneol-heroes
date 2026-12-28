@@ -49,19 +49,23 @@ static func spawn(ctx: SkillContext, l: BladeStormLook, s: BladeStormSkill, p_ce
 	if delay <= 0.0 or ctx.player == null or not is_instance_valid(ctx.player):
 		fx.add_child(n)
 	else:
-		var id := n.get_instance_id()
-		var d := TickDelay.after(ctx.player, delay, func() -> void:
-			var m := instance_from_id(id) as YiSweepStroke if is_instance_id_valid(id) else null
-			if m != null and is_instance_valid(fx) and not ctx.stopped:
-				fx.add_child(m)
-			elif m != null:
-				m.free())
-		if d != null:
-			d.tree_exited.connect(func() -> void:  # 기다리는 동안 판이 사라지면 아직 안 놓인 획도 치운다
-				var m := instance_from_id(id) as YiSweepStroke if is_instance_id_valid(id) else null
-				if m != null and m.get_parent() == null:
-					m.free())
+		var d := TickDelay.after(ctx.player, delay, func() -> void: _start_in(fx, n, ctx))
+		if d == null:
+			n.free()
+			return null
+		n.visible = false  # 기다리는 동안은 타이머의 자식: 판이 사라지면 함께 치워진다
+		n.process_mode = Node.PROCESS_MODE_DISABLED
+		d.add_child(n)
 	return n
+
+
+static func _start_in(fx: Variant, n: YiSweepStroke, ctx: SkillContext) -> void:
+	if not is_instance_valid(fx) or not is_instance_valid(n) or ctx.stopped:
+		return
+	n.get_parent().remove_child(n)
+	n.visible = true
+	n.process_mode = Node.PROCESS_MODE_INHERIT
+	(fx as Node).add_child(n)
 
 
 func _process(delta: float) -> void:
