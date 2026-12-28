@@ -4,7 +4,7 @@ extends RefCounted
 ## 굽기 작업의 "arm_rebind": {"body": "Hips", "crumb": n, "flap": m, "arms": [{"side": "Right", "fore": [캡슐…], "hand": [캡슐…],
 ##   "sleeve": [캡슐…], "grow": g, "soft": m, "elbow": [x, y, z], "from": [x, y, z]}, …]} — 캡슐은 RigidWeapon 꼴, 메시 좌표(m).
 ## 1) fore·hand 안 = 진짜 팔(든 것까지): 아래팔·손뼈로. 팔꿈치에서 soft까지는 위팔과 나눠 묶는다.
-## 2) 그 밖인데 이 팔뼈(딸린 뼈까지)에 묶인 것 = 옷: 몸뼈로 (sleeve 안이면 위팔뼈로).
+## 2) 그 밖인데 이 팔뼈(딸린 뼈까지)에 묶인 것 = 옷: 몸뼈로 (sleeve 안이면 위팔뼈로). 팔마다 "body"를 적으면 그 뼈로 (좌우 치마 갑옷이 허벅지 뼈를 따르는 모델).
 ##    loose = ["Bone_031", …]: 보이는 위팔이 머리뼈에 매달린 덤 뼈에 묶인 모델(시마즈)은 그 뼈 이름을 적으면 위팔뼈로 옮긴다.
 ## 3) 팔과 몸을 잇는 세모는 빼고, 몸 쪽·팔 쪽에 저마다 묶인 복사 세모로 구멍을 메운다. 손 쪽 복사가 flap보다 넓으면(치마 자락) 버리고,
 ##    그러고 남은 crumb개 미만 세모의 조각도 버린다.
@@ -33,7 +33,6 @@ static func apply(model: Node, cfg: Dictionary) -> Dictionary:
 		var w: PackedFloat32Array = a[Mesh.ARRAY_WEIGHTS]
 		var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX]
 		var per := bones.size() / v.size()
-		var body := RW.bind_index(mi.skin, skel, String(cfg.get("body", "Hips")))
 		var part := PackedByteArray()  # 0 몸, 1·2 = 팔
 		part.resize(v.size())
 		var side_no := 0
@@ -43,6 +42,7 @@ static func apply(model: Node, cfg: Dictionary) -> Dictionary:
 			var side := String(arm["side"])
 			var names: Array = arm.get("bones", [side + "Arm", side + "ForeArm", side + "Hand"])
 			var leg := arm.has("bones")
+			var body := RW.bind_index(mi.skin, skel, String(arm.get("body", cfg.get("body", "Hips"))))
 			var fore := RW.bind_index(mi.skin, skel, names[1])
 			var hand := RW.bind_index(mi.skin, skel, names[2])
 			var grow := float(arm.get("grow", 0.0))

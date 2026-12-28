@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## 12-29 명량 쌍칼 검객: 보이는 주먹·칼자루가 허리뼈에 100%, 허리 천이 손뼈에 묶여 팔을 들면 갑옷이 부채꼴로 늘어나던 것 (ArmRebind).
 
-const MODELS := ["myeong_shadow", "noryang_shimazu", "noryang_ironclad", "yodong_horn", "noryang_ninja"]
+const MODELS := ["myeong_shadow", "noryang_shimazu", "noryang_ironclad", "yodong_horn", "noryang_ninja", "four_garrisons_chief"]
 const Check := preload("res://tools/live3d/arm_bind_check.gd")
 
 
@@ -95,7 +95,7 @@ func test_wider_cell_keeps_the_drawn_size() -> void:
 
 ## 36에서 칼을 손에 쥐인 적들: 공격 때 칼끝·등불이 칸에서 잘리던 만큼만 넓힌다 (진짜 3D 리그로 그려 잰 값 + 테두리 여유).
 func test_raised_blades_fit_the_cell() -> void:
-	for pair: Array in [["my_ronin_elite", 1.8], ["tsushima_ronin", 1.22], ["noryang_ninja", 1.44], ["noryang_lantern", 1.33], ["ny_twin_blade", 1.55], ["myeong_shadow", 1.6], ["ny_ironclad_elite", 1.33], ["yodong_horn", 1.3]]:
+	for pair: Array in [["my_ronin_elite", 1.8], ["tsushima_ronin", 1.22], ["noryang_ninja", 1.44], ["noryang_lantern", 1.33], ["ny_twin_blade", 1.55], ["myeong_shadow", 1.6], ["ny_ironclad_elite", 1.33], ["yodong_horn", 1.3], ["four_garrisons_chief", 1.33]]:
 		var d := load("res://data/live3d/%s.tres" % pair[0]) as Live3DHeroData
 		assert_float(d.room).override_failure_message(pair[0]).is_between(pair[1], float(pair[1]) + 0.1)
 
