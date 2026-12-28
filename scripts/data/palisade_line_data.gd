@@ -28,7 +28,7 @@ extends SetPieceSceneData
 @export var spear_size: Vector2 = Vector2(38, 270)  ## 화면의 폭, 길이 (px)
 @export var grip: Vector3 = Vector3(0.7, 0.505, 0.68)  ## 칸 안의 앞손 자리(0~1), 그 앞으로 나온 창의 몫
 @export var aim_deg: Vector2 = Vector2(-26.0, 14.0)  ## 창이 향하는 각도의 한계 (위, 아래)
-@export var stab: Vector4 = Vector4(-0.05, 0.035, 0.24, 0.38)  ## 나오기 시작 · 다 뻗음 · 거두기 시작 · 다 들어감
+@export var stab: Vector4 = Vector4(-0.1, -0.016, 0.22, 0.36)  ## 나오기 시작 · 다 뻗음 · 거두기 시작 · 다 들어감
 @export var stab_back: float = 70.0  ## 말뚝 뒤에서 뻗어 나오는 거리 (px)
 @export var men_clear: float = 95.0  ## 영웅 옆 이만큼(px) 안에는 서지 않는다
 

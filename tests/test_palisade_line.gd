@@ -200,7 +200,41 @@ func test_spears_strike_together_on_the_big_hit() -> void:
 	assert_int(painter.men.size()).is_greater_equal(d.men.count * 2)
 	for m: Array in painter.men:
 		assert_float(painter.stab_out(m, d.stab.x - 0.01)).is_equal(0.0)
-		assert_float(painter.stab_out(m, 0.06)).is_equal_approx(1.0, 0.001)
+		assert_float(painter.stab_out(m, 0.0)).is_equal_approx(1.0, 0.001)
 		assert_float(painter.stab_out(m, d.stab.w + 0.03)).is_equal(0.0)
 		assert_float(m[0].x).is_between(0.0, size.x)
 		assert_bool(SetPieceReds.near_lead(m[0], [hero], d.men_clear, d.men.size.y * 0.5)).is_false()
+		assert_float(m[0].distance_to(painter.stakes[m[4]][0])).is_less(size.x * 0.25)  # 가리는 말뚝은 바로 옆
+
+
+## 창 자루가 영웅·우두머리 위를 가로지르면 몸 아래 층으로. 우두머리가 있으면 말뚝도 창도 그쪽을 향하고, 찌르는 틀이 오류 없이 그려진다.
+func test_spears_yield_to_bodies_and_face_the_boss() -> void:
+	var ev := _event()
+	ev.set_physics_process(false)
+	var boss: Enemy = ENEMY_SCENE.instantiate()
+	boss.data = load("res://data/enemies/waegun_commander.tres")
+	add_child(auto_free(boss))
+	boss.set_physics_process(false)
+	var view := ev.host.view_rect()
+	boss.global_position = view.position + view.size * Vector2(0.85, 0.3)
+	ev.begin_warn()
+	var painter: RefCounted = ev.show_node._ships
+	for k: Array in painter.stakes:
+		if k[0].x < view.size.x * 0.8:
+			assert_float(painter.facing(k[0])).is_equal(1.0)
+	var m: Array = painter.men[0].duplicate()
+	m[1] = 1.0
+	m[2] = 0.0
+	var none: Array[Rect2] = []
+	var foot := Vector2(-1000, -1000)
+	assert_bool(painter.spear_under(m, foot, none)).is_false()
+	assert_bool(painter.spear_under(m, foot, [SetPieceReds.body(foot + Vector2(150, 20), 0.0)] as Array[Rect2])).is_true()
+	assert_bool(painter.spear_under(m, foot, [SetPieceReds.body(foot + Vector2(-170, 20), 0.0)] as Array[Rect2])).is_false()
+	var show := ev.show_node
+	for u: float in [-0.05, 0.1, 0.1, 0.3]:
+		ev.clock.warn = -u
+		show._physics_process(0.0)
+		show.queue_redraw()
+		await get_tree().process_frame
+		await get_tree().process_frame
+	assert_int(show.stamps).is_greater(20)

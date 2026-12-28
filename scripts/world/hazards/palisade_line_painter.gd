@@ -13,8 +13,9 @@ var _men: SetPieceCrowd
 var _size := Vector2.ZERO
 ## 말뚝 [자리(px, 화면 왼쪽 위 기준), 솟는 때, 번호, 솟는 시간, 기울기, 스러지는 때, 크기 배율, 큰 타에 다시 솟는 몫, 줄], 위 → 아래.
 var stakes: Array = []
-## 군사 [자리, 향하는 쪽(±1), 창 각도, 늦은 몫(초), 몸을 가리는 말뚝, 번호]
+## 군사 [자리, 향하는 쪽(±1), 창 각도, 늦은 몫(초), 몸을 가리는 말뚝의 번호, 번호]
 var men: Array = []
+var _kept: Dictionary = {}  # 말뚝 번호 → [나온 몫, 그 그림]: 서 있는 동안은 다시 계산하지 않는다
 
 
 func _init(owner_show: Node2D) -> void:
@@ -30,6 +31,7 @@ func begin() -> void:
 	_size = view().size
 	stakes.clear()
 	men.clear()
+	_kept.clear()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1_419
 	var rows := sweep().strokes
@@ -47,6 +49,8 @@ func begin() -> void:
 		stakes.append_array(line)
 		_station(line, r, rng)
 	stakes.sort_custom(func(p: Array, q: Array) -> bool: return p[0].y < q[0].y)
+	for m: Array in men:
+		m[4] = stakes.find(m[4])
 	men.sort_custom(func(p: Array, q: Array) -> bool: return p[0].y < q[0].y)
 
 
@@ -78,7 +82,7 @@ func _station(line: Array, r: int, rng: RandomNumberGenerator) -> void:
 		if foe != Vector2.INF:
 			var off := foe - at - Vector2(0, -90)
 			ang = clampf(atan2(off.y, absf(off.x)), deg_to_rad(d.aim_deg.x), deg_to_rad(d.aim_deg.y))
-		men.append([at, side, ang + rng.randf_range(-0.07, 0.07), rng.randf_range(0.0, 0.02), by_x[g if side > 0.0 else g + 1], r * d.men.count + j])
+		men.append([at, side, ang + rng.randf_range(-0.07, 0.07), rng.randf_range(0.0, 0.015), by_x[g if side > 0.0 else g + 1], r * d.men.count + j])
 
 
 func _hero() -> Vector2:
@@ -143,20 +147,45 @@ func _stand(bodies: Array[Rect2], low: bool) -> void:
 		var red := reds.is_low(n)
 		if (red or near_lead(at, bodies, d.hero_clear + d.soil.size.x * k[6] * 0.5, tall)) == low:  # 흙은 말뚝보다 넓게 튄다
 			_spurt(k, at, u - k[1])
-		if (red or near_lead(at, bodies, d.hero_clear, tall)) == low:
-			_post(k, at, out_of_ground(k, u) * short)
+		if _under(n, at, bodies) == low:
+			_post(n, at, out_of_ground(k, u) * short)
 	show.stamps += _wood.flush(show._cv)
 	show.stamps += _soil.flush(show._cv)
 	if u > d.stab.x and u < d.stab.w + 0.05:
 		_stab(u, low, bodies)
 
 
+## n째 말뚝이 몸 아래 층인가 (예고에 걸쳤거나 영웅·적장 곁).
+func _under(n: int, at: Vector2, bodies: Array[Rect2]) -> bool:
+	return reds.is_low(n) or near_lead(at, bodies, d.hero_clear, d.stake.size.y * stakes[n][6])
+
+
+## 군사가 몸 아래 층인가: 발치뿐 아니라 다 뻗은 창의 자루와 촉도 본다 (영웅·적장·붉은 예고 위를 가로지르지 않게).
+func spear_under(m: Array, at: Vector2, bodies: Array[Rect2]) -> bool:
+	if reds.is_low(MEN_KEY + m[5]) or near_lead(at, bodies, d.men_clear, d.men.size.y * 0.5):
+		return true
+	var way := Vector2(m[1] * cos(m[2]), sin(m[2]))
+	var hand := at - Vector2(0, d.men.size.y * (d.men.foot.y - d.grip.y))
+	for i in 4:
+		var p := hand + way * d.spear_size.y * d.grip.z * i / 3.0
+		if near_lead(p, bodies, SetPieceReds.BODY.x) or reds.on_red(p, 0.0):
+			return true
+	return false
+
+
 ## 말뚝 하나: 땅속은 안 보인다 — 깎은 끝부터 나온 만큼만, 넘치면 통째로 뛰어오른다. 먹 테를 먼저 깔고 나무를 얹는다.
-func _post(k: Array, at: Vector2, h: float) -> void:
+func _post(n: int, at: Vector2, h: float) -> void:
 	if h <= 0.02:
 		return
+	var kept: Array = _kept.get(n, [-1.0])
+	if kept[0] == h:
+		_wood.again(kept[1])
+		return
+	var k: Array = stakes[n]
+	var from := _wood.size()
 	_trunk(k, at, h, d.edge_px, d.edge)
 	_trunk(k, at, h, 0.0, d.wood)
+	_kept[n] = [h, _wood.taken(from)]
 
 
 ## 말뚝 몸: 몸통은 그림 조각을 되비춰 이어 이음매가 없고, 밑동은 어두워지며 흙 속으로 사라진다 (네모 끝이 안 보이게).
@@ -215,10 +244,10 @@ func _stab(u: float, low: bool, bodies: Array[Rect2]) -> void:
 		var out := stab_out(m, u)
 		if out <= 0.02:
 			continue
-		var at: Vector2 = pin(MEN_KEY + m[5]) + m[0]
-		var tall := d.men.size.y * 0.5
-		reds.squat(MEN_KEY + m[5], at, tall)
-		if (reds.is_low(MEN_KEY + m[5]) or near_lead(at, bodies, d.men_clear, tall)) != low:
+		var n: int = m[4]
+		var at: Vector2 = pin(n) + m[0]  # 가리는 말뚝과 같은 땅에
+		reds.squat(MEN_KEY + m[5], at, d.men.size.y * 0.5)
+		if spear_under(m, at, bodies) != low:
 			continue
 		var side: float = m[1]
 		var way := Vector2(side * cos(m[2]), sin(m[2]))
@@ -232,9 +261,9 @@ func _stab(u: float, low: bool, bodies: Array[Rect2]) -> void:
 		_men.quad(d.men.first_cell + frame, xf, Rect2(-d.men.foot * s, s), col)
 		var hand := xf * ((Vector2(d.grip.x, d.grip.y) - d.men.foot) * s)
 		_spear(pts, uvs, cols, idx, hand + way * d.spear_size.y * d.grip.z, way, side, col)
-		var k: Array = m[4]
-		if out < 0.6 and k[5] > u - d.sink_time:  # 나오는 동안만 가린다 — 다 나오면 군사가 앞에
-			_post(k, pin(stakes.find(k)) + k[0], out_of_ground(k, u) * reds.now(stakes.find(k)))
+		var post: Vector2 = pin(n) + stakes[n][0]
+		if out < 0.6 and _under(n, post, bodies) == low:  # 나오는 동안만 가린다 — 다 나오면 군사가 앞에
+			_post(n, post, out_of_ground(stakes[n], u) * reds.now(n))
 	show.stamps += _men.flush(show._cv)
 	if not idx.is_empty():
 		RenderingServer.canvas_item_add_triangle_array(show._cv.get_canvas_item(), idx, pts, cols, uvs, PackedInt32Array(), PackedFloat32Array(), d.spear.get_rid())

@@ -66,6 +66,25 @@ func slab(xf: Transform2D, box: Rect2, part: Rect2, high: Color, low: Color, pin
 	_idx.append_array([o, o + 1, o + 2, o, o + 2, o + 3])
 
 
+func size() -> int:
+	return _pts.size()
+
+
+## from번째 점부터 모은 것을 떠 둔다 (서 있는 말뚝처럼 안 바뀌는 그림). again이 그대로 다시 잇는다.
+func taken(from: int) -> Array:
+	return [_pts.slice(from), _uvs.slice(from), _cols.slice(from)]
+
+
+func again(kept: Array) -> void:
+	var o := _pts.size()
+	_pts.append_array(kept[0])
+	_uvs.append_array(kept[1])
+	_cols.append_array(kept[2])
+	while o < _pts.size():
+		_idx.append_array([o, o + 1, o + 2, o, o + 2, o + 3])
+		o += 4
+
+
 ## 모은 것을 한 번에 그린다. 그린 낱 수.
 func flush(ci: CanvasItem) -> int:
 	if _idx.is_empty() or d.tex == null:
