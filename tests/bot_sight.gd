@@ -162,7 +162,7 @@ static func inside(inf: Dictionary, q: Vector2, now: float, plain := false) -> b
 
 ## 느낀 남은 시간 (BotDecision._dodge가 쓰는 값과 같다).
 static func felt_left(inf: Dictionary, now: float) -> float:
-	var left := (inf["a"] as EnemyAttack).windup_left()
+	var left := BotRun.left(inf["a"])
 	return BotPose.left_of(inf, left, now) if BotPose.guessing(inf, now) else BotThumb.left_of(inf, left)
 
 
@@ -170,7 +170,7 @@ static func felt_left(inf: Dictionary, now: float) -> float:
 static func sort(out: Array, now: float) -> void:
 	for inf: Dictionary in out:
 		inf["felt"] = felt_left(inf, now)
-	var first: Variant = null if out.is_empty() else out.reduce(func(x: Dictionary, y: Dictionary) -> Dictionary: return y if (y["a"] as EnemyAttack).windup_left() < (x["a"] as EnemyAttack).windup_left() else x)
+	var first: Variant = null if out.is_empty() else out.reduce(func(x: Dictionary, y: Dictionary) -> Dictionary: return y if BotRun.left(y["a"]) < BotRun.left(x["a"]) else x)
 	out.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return float(x["felt"]) < float(y["felt"]))
 	if first != null and not is_same(first, out[0]):
 		did("order")

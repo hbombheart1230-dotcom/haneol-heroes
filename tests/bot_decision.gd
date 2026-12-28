@@ -223,10 +223,10 @@ static func _dodge_seen(bot: StageSim, seen: Array, now: float) -> String:
 	var stay := false
 	for inf: Dictionary in seen:
 		var a: EnemyAttack = inf["a"]
-		var left := BotThumb.left_of(inf, a.windup_left())  # 봇 12: 남은 시간은 본 값 (손 표에 tw가 없으면 진짜 값)
+		var left := BotThumb.left_of(inf, BotRun.left(a))  # 봇 12: 남은 시간은 본 값 (손 표에 tw가 없으면 진짜 값)
 		var guess := BotPose.guessing(inf, now)
 		if guess:
-			left = BotPose.left_of(inf, a.windup_left(), now)  # 봇 15: 떨어질 때도 어림
+			left = BotPose.left_of(inf, BotRun.left(a), now)  # 봇 15: 떨어질 때도 어림
 		var mk := SimDodge._marks_of(bot, inf["e"])  # 함께 터지는 표시 (바닥에 보임 — 예고를 알아챘으면 봄)
 		var hand := ""
 		if BotWalkHand.holds(inf) and not guess:  # 걷는 손 (HH_BOT_WALKHAND): 매 틱 진짜 판정이 아니라 마지막에 본 대로

@@ -17,7 +17,7 @@ static func tick(inf: Dictionary, a: EnemyAttack, now: float) -> void:
 	if not ON:
 		return
 	var ts := TellShowData.get_default()
-	if ts.mode_for(a.tell_level) != TellShowData.Mode.LATE or a.windup_left() > ts.late_window:
+	if ts.mode_for(a.tell_level) != TellShowData.Mode.LATE or BotRun.told(a) > ts.late_window:
 		inf.erase("shown")
 	elif not inf.has("shown") or int(inf["shown"][0]) != a.windup_serial:
 		inf["shown"] = [a.windup_serial, now]

@@ -72,7 +72,7 @@ static func _why(bot: StageSim, list: Array, seen: Array, arrows: Array, now: fl
 	var me := bot.player.global_position
 	BotSight.put(seen, now)  # 본 값으로 (BotDecision._dodge와 같게)
 	var tell := seen.any(func(inf: Dictionary) -> bool:
-		return (inf["a"] as EnemyAttack).state == EnemyAttack.State.WINDUP and too_late(BotSight.felt_left(inf, now), BotThumb.dash_line(inf)) and BotEyes.believes_hit(inf, me, now))
+		return ((inf["a"] as EnemyAttack).state == EnemyAttack.State.WINDUP or BotRun.on(inf["a"])) and too_late(BotSight.felt_left(inf, now), BotThumb.dash_line(inf)) and BotEyes.believes_hit(inf, me, now))
 	BotSight.back()
 	if tell:
 		return "tell"

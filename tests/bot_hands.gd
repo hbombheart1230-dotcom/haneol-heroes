@@ -206,6 +206,7 @@ static func bind(bot: BossSim) -> bool:
 	BotAnswer.reset()
 	BotFloorSee.reset()
 	BotBothEyes.reset()
+	BotRun.reset()
 	BotFirstSight.reset()
 	BotPotion.reset()
 	BotHeal.reset()

@@ -32,8 +32,11 @@ static func name_of(e: Enemy, a: EnemyAttack) -> String:
 ## 한 틱: 새로 보인 예고를 적고, 끝난 예고는 지운다 (지우기 전에 걷기 결과를 센다). 반환 = 알아챈 예고들의 정보 (남은 예고 짧은 차례).
 static func update(sim: BossSim, list: Array, now: float) -> Array:
 	var p := sim.player.global_position
+	BotRun.begin()
 	for a: EnemyAttack in _info.keys():
 		var inf: Dictionary = _info[a]
+		if BotRun.keep(inf["e"], a, inf, p, now):
+			continue  # 달려오는 돌진: 몸이 닿을 때까지 그대로 본다 (12-28)
 		if a.state != EnemyAttack.State.WINDUP or not is_instance_valid(inf["e"]):
 			BotMetrics.telegraph_end(inf, a, p)
 			BotHitWhy.ended(inf, p, now)
@@ -46,7 +49,7 @@ static func update(sim: BossSim, list: Array, now: float) -> Array:
 	var out: Array = []
 	for e: Enemy in list:
 		var a: EnemyAttack = e.attack
-		if a == null or a.state != EnemyAttack.State.WINDUP:
+		if a == null or (a.state != EnemyAttack.State.WINDUP and not BotRun.on(a)):
 			continue
 		if not _info.has(a):
 			if not BotHands.b("dodge"):
@@ -85,7 +88,7 @@ static func update(sim: BossSim, list: Array, now: float) -> Array:
 	if BotSight.HIDE:
 		BotSight.sort(out, now)
 		return out
-	out.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return (x["a"] as EnemyAttack).windup_left() < (y["a"] as EnemyAttack).windup_left())
+	out.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return BotRun.left(x["a"]) < BotRun.left(y["a"]))
 	return out
 
 
@@ -127,7 +130,7 @@ static func _visible_tells(sim: BossSim, list: Array) -> int:
 static func believes_hit(inf: Dictionary, p: Vector2, now: float) -> bool:
 	var a: EnemyAttack = inf["a"]
 	if a.is_shoot() or floor_known(inf, now):
-		return SimDodge.sees(a, p)
+		return a.contains(p) if BotRun.on(a) else SimDodge.sees(a, p)
 	if BotPose.guessing(inf, now):
 		var guess := BotPose.covers(inf, p)
 		BotPose.tally(inf, guess, p)
@@ -153,7 +156,7 @@ static func floor_known(inf: Dictionary, now: float) -> bool:
 		TellShowData.Mode.NONE:
 			return ts.keeps_floor(a.data)
 		TellShowData.Mode.LATE:
-			return ts.keeps_floor(a.data) or ts.late_window - a.windup_left() >= float(inf["delay"]) or BotFloorShown.known(inf, a, now)
+			return ts.keeps_floor(a.data) or ts.late_window - BotRun.told(a) >= float(inf["delay"]) or BotFloorShown.known(inf, a, now)
 	return true
 
 
