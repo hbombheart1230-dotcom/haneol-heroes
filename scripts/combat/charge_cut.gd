@@ -5,7 +5,7 @@ extends RefCounted
 ## 길에 영웅이 없으면 내려치지 않고 달려 지나간다. 제 동작(live_anim)이 있는 돌진은 달리기가 없으니 길 끝에서 내려친다.
 ## 말 탄 적(달리는 말이 멎어 보인다, RiderPose·달리기가 그린다)과 대장(is_boss, 예고 끝에 맞음)은 이 길이 아니다.
 
-const CUT := &"charge_cut"  # [예고 차례, 내려치기 시작한 달린 초, 닿을 때까지의 초, 지금 칸, 닿았거나 끊긴 때의 회복 몫(-1 = 아직), 휘두름을 마저 끝내는 데 쓰는 남은 회복의 몫]
+const CUT := &"charge_cut"  # [예고 차례, 내려치기 시작한 달린 초, 지금 칸, 닿았거나 끊긴 때의 회복 몫(-1 = 아직), 달린 초 → 끊긴 뒤에는 휘두름을 마저 끝내는 회복의 몫]
 const DASHES: Array[StringName] = [&"run", &"charge"]
 
 
@@ -30,31 +30,33 @@ static func index(e: Enemy, clip: Dictionary) -> float:
 	if a.state != EnemyAttack.State.RECOVER:
 		return -1.0
 	var m: Array = e.get_meta(CUT, [])
-	var on := m.size() == 6 and int(m[0]) == a.windup_serial
+	var on := m.size() == 5 and int(m[0]) == a.windup_serial
 	var r := e.charge_run
 	if r == null:  # 쳤거나 빗나갔다: 휘두르던 것은 끝까지
 		if not on:
 			if not a.last_hit and a.data.live_anim == &"":
 				return -1.0  # 떠나기 전에 피했다: 달려 지나간다
-			m = [a.windup_serial, 0.0, 0.0, s - 1.0, -1.0, 0.1]  # 코앞이라 떠나는 틱에 맺었다
+			m = [a.windup_serial, 0.0, s - 1.0, -1.0, 0.0]  # 코앞이라 떠나는 틱에 맺었다
 			e.set_meta(CUT, m)
-		if float(m[4]) < 0.0:
-			m[4] = a.recover_ratio()
-			m[5] = clampf((a.data.charge_time - float(m[1])) / maxf(a._timer, 0.01), 0.05, 0.6)  # 피함: 남은 길을 가는 동안 마저 휘두른다 (한 자세로 미끄러지지 않게)
+		if float(m[3]) < 0.0:
+			m[3] = a.recover_ratio()
+			m[4] = clampf((a.data.charge_time - float(m[4])) / maxf(a._timer, 0.01), 0.05, 0.6)  # 피함: 남은 길을 가는 동안 마저 휘두른다 (한 자세로 미끄러지지 않게)
 			if a.last_hit:
-				m[3] = float(s)  # 닿은 그 틱에 무기가 내려와 있다
-		var q := clampf((a.recover_ratio() - float(m[4])) / maxf(1.0 - float(m[4]), 0.001), 0.0, 1.0)
-		return lerpf(float(m[3]), LiveAttackMotion.recover_index(clip["times"], s, q, BossMotion.weight(e)), clampf(q / float(m[5]), 0.0, 1.0))
+				m[2] = float(s)  # 닿은 그 틱에 무기가 내려와 있다
+		var q := clampf((a.recover_ratio() - float(m[3])) / maxf(1.0 - float(m[3]), 0.001), 0.0, 1.0)
+		return lerpf(float(m[2]), LiveAttackMotion.recover_index(clip["times"], s, q, BossMotion.weight(e)), clampf(q / float(m[4]), 0.0, 1.0))
+	var left := touch_in(e, r)
+	if left == INF:
+		if not on and a.data.live_anim == &"":
+			return -1.0
+		left = maxf(r.time - r.elapsed, 0.0)
 	if not on:
-		var left := touch_in(e, r)
-		if left == INF:
-			if a.data.live_anim == &"":
-				return -1.0
-			left = maxf(r.time - r.elapsed, 0.0)
-		m = [a.windup_serial, r.elapsed, left, s - 1.0, -1.0, 0.1]
+		m = [a.windup_serial, r.elapsed, s - 1.0, -1.0, r.elapsed]
 		e.set_meta(CUT, m)
-	m[3] = s - 1 + progress(r.elapsed - float(m[1]), float(m[2]), WindupBeatData.get_default().charge_swing)
-	return float(m[3])
+	var gone := r.elapsed - float(m[1])  # 닿을 때는 틱마다 다시 셈한다 (달아나거나 비켜서면 늦어진다: 먼저 내려온 채 미끄러지지 않게)
+	m[2] = maxf(float(m[2]), s - 1 + progress(gone, gone + left, WindupBeatData.get_default().charge_swing))
+	m[4] = r.elapsed
+	return float(m[2])
 
 
 ## 순수: 내려치기로 한 뒤 gone초, 닿기까지 lead초 → 0(젖힘)~1(닿음). 멈춘 자세로 미끄러지지 않게 떠나면서부터 움직이고,

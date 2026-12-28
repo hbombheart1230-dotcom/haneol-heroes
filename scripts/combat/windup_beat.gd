@@ -66,8 +66,8 @@ static func charge_wait(e: Enemy) -> bool:
 static func dash_rate(e: Enemy, px: float) -> float:
 	var d := e.attack.data if e.attack else null
 	var v := d.length / maxf(d.charge_time, 0.01) if d and d.kind == EnemyAttackData.Kind.CHARGE else 0.0  # 벽에 막혀 짧아져도 빠르기는 같다 (ChargeRun.launch)
-	if e.charge_run == null:
-		v *= 0.5  # 치거나 피한 뒤 남은 길: 미끄러지며 선다 (MountStride.charge_speed와 같은 몫)
+	if e.charge_run == null and not (e._charge_tw and e._charge_tw.is_valid() and d and e._charge_tw.get_total_elapsed_time() < d.charge_time):
+		v *= 0.5  # 길을 다 달린 뒤: 미끄러지며 선다 (MountStride.charge_speed와 같은 몫)
 	return maxf(v / maxf(px, 1.0), 1.0)
 
 

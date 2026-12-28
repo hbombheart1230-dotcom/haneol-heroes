@@ -216,6 +216,14 @@ func test_dash_cuts_only_when_the_hero_is_in_the_way() -> void:
 		assert_float(ChargeCut.index(e, clip)).is_equal_approx(s - 1.0, 0.01)
 		r.elapsed = left
 		assert_float(ChargeCut.index(e, clip)).is_equal_approx(float(s), 0.01)
+		e.remove_meta(ChargeCut.CUT)  # 달리는 사이 길에서 비켜섰다: 내려온 채 굳지 않고 길 끝까지 이어 휘두른다
+		r.elapsed = 0.0
+		ChargeCut.index(e, clip)
+		p.global_position.y += 400.0
+		r.elapsed = left
+		assert_float(ChargeCut.index(e, clip)).is_between(s - 1.0, s - 0.05)
+		p.global_position.y -= 400.0
+		e.remove_meta(ChargeCut.CUT)
 		r.elapsed = left * 0.5  # 그림은 닿기 전 틱까지만 봤다
 		ChargeCut.index(e, clip)
 		e.charge_run = null
