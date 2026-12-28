@@ -19,13 +19,13 @@ func _run() -> void:
 	GameSettings.tutorial_enabled = false
 	GameSettings.tutorial_done = true
 	GameSettings.heroes_all_open = true
-	GameSettings.full_unlocked = true
 	for id: String in WON:
 		State.clear_slots(id, 3, 0, false)
 	Loc.apply("ko")
 	_main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(_main)
 	await _frames(20)
+	GameSettings.full_unlocked = true  # 시작할 때 사기 확인이 비우므로 장면을 만든 뒤에
 	_main.hero_select.hide()
 	var list: StageSelect = _main.stage_select
 	list.open(_main.hero_by_id(&"yi_sun_sin"), CampaignProgress.new(_main.stages, GameSettings.hero_cleared), _main.heroes)
