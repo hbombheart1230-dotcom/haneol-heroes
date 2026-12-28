@@ -82,8 +82,7 @@ func _move(sp: EnemySpawner, p: Player, spot: Vector2, d: EnemyData, id: String,
 	var list: Array = d.patterns if not d.patterns.is_empty() else [d.attack]
 	if id == "charge":  # 이 적의 첫 돌진 (졸병은 나온 뒤에야 버릇·성질이 붙여 준다)
 		var born := sp.spawn_at(d, spot + Vector2(0, -330))
-		if not born.attack.patterns.is_empty():
-			list = born.attack.patterns.duplicate()
+		list = born.attack.patterns.duplicate() if not born.attack.patterns.is_empty() else [born.attack.data]
 		born.free()
 		id = str(list.find_custom(func(x: EnemyAttackData) -> bool: return x.kind == EnemyAttackData.Kind.CHARGE))
 	if id == "-1":
