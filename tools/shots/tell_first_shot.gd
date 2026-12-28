@@ -9,6 +9,10 @@ func _initialize() -> void:
 	_run()
 
 
+func _process(_delta: float) -> bool:  # 도구가 멎으면 스스로 끝낸다
+	return Time.get_ticks_msec() > 480000
+
+
 func _run() -> void:
 	var a := OS.get_cmdline_user_args()
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_tell_%d.cfg" % OS.get_process_id()
