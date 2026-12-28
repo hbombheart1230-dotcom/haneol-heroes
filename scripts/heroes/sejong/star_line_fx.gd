@@ -1,7 +1,7 @@
 class_name StarLineFx
 extends MeshInstance2D
-## 성좌진 별 사이의 줄 (36, 사용자 12-28 "세종 성좌진 아래 흰색 선 뭐야?"): 흰 빛 띠 대신 별에서 굵게 나서 다음 별로 가늘어지는 붓 한 획.
-## 몸은 별과 같은 금빛, 가장자리만 얇은 먹. 적을 치고 나면 가는 쪽부터 성기게 갈라지며 마른다. 줄 하나 = 그리기 한 번. 그림만.
+## 성좌진 별 사이의 줄 (36, 사용자 12-28 "세종 성좌진 아래 흰색 선 뭐야?"): 흰 빛 띠 대신 떨어지는 별의 꼬리를 옆으로 그은 듯 양 끝이 뽑히는 붓 한 획.
+## 몸은 별과 같은 연노랑, 먹은 한쪽 가장자리에만 가늘게. 적을 치고 나면 가는 쪽부터 성기게 갈라지며 마른다. 줄 하나 = 그리기 한 번. 그림만.
 
 const SEG := 8
 const GROUP := &"star_lines"
@@ -18,9 +18,11 @@ static func spawn(p_d: ConstellationLightData, a: Vector2, b: Vector2, thick: fl
 	var f := Feedback.instance
 	if f == null or f.fx == null or f.fx.get_parent() == null:
 		return null
-	for old: StarLineFx in f.get_tree().get_nodes_in_group(GROUP):  # 거듭 반짝임: 위에 또 긋지 않고 있던 획이 한 번 밝아진다 (겹치면 짚단으로 뭉쳤다)
-		if old.global_position.distance_squared_to(a) < 1.0 and old._to.distance_squared_to(b) < 1.0 and old._t < p_d.stroke_life - p_d.stroke_dry * 0.5:
+	for old: StarLineFx in f.get_tree().get_nodes_in_group(GROUP):  # 거듭 반짝임: 위에 또 긋지 않고 있던 획이 밝아지며 다시 젖는다 (겹치면 짚단으로 뭉쳤다). 영웅이 움직이면 시작점만 조금 다르다
+		if old._to.distance_squared_to(b) < 1.0 and old.global_position.distance_to(a) <= p_d.finish_clear:
 			old._flash = 0.0
+			old._t = minf(old._t, p_d.stroke_draw)
+			old._look()
 			return old
 	var fx := StarLineFx.new()
 	fx.d = p_d
@@ -59,4 +61,4 @@ func _look() -> void:
 	var m := material as ShaderMaterial
 	m.set_shader_parameter("age", _t)
 	m.set_shader_parameter("heat", maxf(1.0 - _flash / FLASH, 0.0))
-	m.set_shader_parameter("gone", clampf((_t - d.stroke_life + d.stroke_dry) / d.stroke_dry, 0.0, 1.0))
+	m.set_shader_parameter("gone", clampf((_t - d.stroke_life + d.stroke_dry) / maxf(d.stroke_dry, 0.01), 0.0, 1.0))

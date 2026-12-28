@@ -48,7 +48,7 @@ static func core_px(s: ConstellationSkill) -> float:
 	return (s.line_width + s.line_edge_px * 2.0) * s.core_share / 1.2
 
 
-## 같은 줄의 빛 띠 (ConstellationLightData) 굵기 배율 (붓 줄이면 그 반 굵기 px): 띠의 절반쯤이 흰 심이라 그 심이 같은 몫이 되게. 0장은 29 그대로.
+## 같은 줄의 빛 띠 (ConstellationLightData) 굵기 배율 (붓 줄이면 그 반 굵기 px): 띠의 절반쯤이 흰 심이라 그 심이 같은 몫이 되게.
 static func link_k(s: ConstellationSkill) -> float:
 	if s.link_light and s.link_light.stroke_life > 0.0:
 		var got := (SkillRows.wide_of(s.vfx_level) + SkillRows.many_of(s.vfx_level)) / float(maxi(SkillRows.full() * 2, 1)) if SkillRows.packed(s.vfx_level) else 0.0

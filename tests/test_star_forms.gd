@@ -92,6 +92,27 @@ func test_the_finish_drops_the_fans_and_shards() -> void:
 	assert_int(fx.spark_count()).is_greater(0)
 
 
+## 별 사이 붓 줄 (36): 줄 하나에 획 하나. 거듭 반짝이면 겹쳐 긋지 않고 있던 획이 다시 젖는다. 영웅이 조금 움직여 시작점이 달라도 같다.
+func test_a_link_is_one_stroke_that_flashes_again() -> void:
+	var was := Feedback.instance
+	var fb: Feedback = auto_free(Feedback.new())
+	fb.fx = auto_free(FxLayer.new())
+	add_child(fb.fx)
+	add_child(fb)
+	Feedback.instance = fb
+	var l := (_build(SJ, {}).hero.kit.charge as ConstellationSkill).link_light
+	var a := StarLineFx.spawn(l, Vector2.ZERO, Vector2(200, 0), 11.0)
+	assert_object(a).is_not_null()
+	a._process(l.stroke_life - 0.02)
+	assert_object(StarLineFx.spawn(l, Vector2(20, 0), Vector2(200, 0), 11.0)).is_same(a)
+	assert_float(a._t).is_equal_approx(l.stroke_draw, 0.001)
+	var b: StarLineFx = auto_free(StarLineFx.spawn(l, Vector2(200, 0), Vector2(300, 90), 11.0))
+	assert_object(b).is_not_same(a)
+	a._process(l.stroke_life)
+	assert_bool(a.is_queued_for_deletion()).is_true()
+	Feedback.instance = was
+
+
 ## 유성 완성: 곧게 솟는 금빛 줄기 없음, 돌은 그대로.
 func test_the_meteor_lands_without_straight_streaks() -> void:
 	var m := SJ.kit.dash as MeteorSkill

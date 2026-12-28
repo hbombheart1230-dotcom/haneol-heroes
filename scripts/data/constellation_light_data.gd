@@ -11,7 +11,7 @@ extends Resource
 @export var finish_link: SkillVfxData
 @export var finish_clear: float = 95.0
 @export_group("별 사이 붓 줄 (36)")
-## 0보다 크면 별 사이를 흰 빛 띠와 옅은 맞는 띠 대신 붓 한 획으로 잇는다 (StarLineFx): 이만큼 산다 (초).
+## 0보다 크면 별 사이를 흰 빛 띠·옅은 맞는 띠·별마다의 작은 흰 고리 대신 붓 한 획으로 잇는다 (StarLineFx): 이만큼 산다 (초).
 @export var stroke_life: float = 0.0
 @export var stroke_px: Vector2 = Vector2(11.0, 16.0)  ## 획의 반 굵기: 0장 → 완성 (고른 패 수만큼 그 사이)
 @export var stroke_draw: float = 0.09  ## 별에서 별까지 긋는 시간
@@ -27,7 +27,7 @@ extends Resource
 @export var flash_radius: float = 60.0
 
 
-## 별 하나를 이었다 (prev → p). thick = 맞는 폭이 굵어진 배, hero = 영웅 자리, done = 완성 (StarForms.finished). 반환: 그었는지 (시험).
+## 별 하나를 이었다 (prev → p). thick = StarForms.link_k (붓 줄이면 반 굵기 px, 아니면 배율), hero = 영웅 자리, done = 완성 (StarForms.finished). 반환: 그었는지 (시험).
 func on_link(prev: Vector2, p: Vector2, level: int, thick: float = 1.0, hero := Vector2.INF, done := false) -> bool:
 	if prev.distance_squared_to(p) < 1.0 or (link == null and stroke_life <= 0.0):
 		return false
