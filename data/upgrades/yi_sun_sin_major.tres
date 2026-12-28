@@ -157,7 +157,8 @@ line = "앞과 양옆을 함께 벤다"
 form_of = &"charge"
 side = &"sweep"
 title = "칼바람 · 번지는 바람"
-description = "물결이 세 갈래로 퍼진다"
+description = "바람이 앞과 양옆을
+함께 벤다"
 icon = ExtResource("icon_major_triple")
 color = Color(0.3, 0.6, 1, 1)
 max_stacks = 1
@@ -201,7 +202,7 @@ vfx_level_gain = 1
 id = &"major_radial"
 line = "반격이 앞으로 뻗는다"
 form_of = &"counter"
-word = "사방 검기"
+word = "앞으로 검기"
 side = &"sweep"
 title = "울돌목 · 뻗는 검"
 description = "반격 때 앞 부채로
@@ -323,7 +324,7 @@ color = Color(0.2, 0.85, 0.95, 1)
 max_stacks = 1
 weight = 0.0
 auto = true
-word = "지난 길도 벤다"
+word = "분신이 벤다"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_trail_0")])
 chosen_mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_trail_c2"), SubResource("Mod_major_trail_c0"), SubResource("Mod_major_trail_c1"), SubResource("Mod_major_trail_c3")])
 
@@ -386,7 +387,7 @@ word = "긴 칼바람"
 side = &"focus"
 title = "칼바람 · 긴 칼바람"
 description = "바람을 한 줄로 모아
-두 배 가까이 멀리 벤다"
+더 멀리 벤다"
 icon = ExtResource("icon_major_lance")
 color = Color(0.3, 0.6, 1, 1)
 max_stacks = 1

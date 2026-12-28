@@ -35,18 +35,20 @@ def _s(base, badge, zoom=1.0, focus=(0.5, 0.5), tone=None, over=(), gpt=False):
     return {"base": base, "badge": badge, "zoom": zoom, "focus": focus, "tone": tone, "over": list(over), "gpt": gpt}
 
 
+# 기술 패의 표지는 줄을 따른다 (34): 넓게 = range (초록 넓어짐), 많이 = count (+1), 셋씩 느는 패는 count3 (+3). 풀벌레 "한 마리 더"만 줄은 넓게지만 글대로 +1.
 SPEC = {
     # ── 이순신: 바다·칼날, 푸른색 ──
     ("yi_sun_sin", "haeryong_wide"): _s("icon:haeryong", "range", 1.0),
-    ("yi_sun_sin", "haeryong_deep"): _s("icon:haeryong", "damage", 1.7, (0.32, 0.6), "warm"),
+    ("yi_sun_sin", "haeryong_deep"): _s("icon:haeryong", "count", 1.55, (0.66, 0.34), "bright"),  # 용 한 마리 더: 용을 당겨 본다
     ("yi_sun_sin", "haeryong_finish"): _s("icon:haeryong", "finisher", 1.6, (0.75, 0.3), "warm"),
     ("yi_sun_sin", "pado_more"): _s("icon:pado", "count", 1.0),
-    ("yi_sun_sin", "pado_long"): _s("icon:pado", "width", 1.5, (0.4, 0.55), "bright"),
-    ("yi_sun_sin", "haeil_big"): _s("icon:haeil", "damage", 1.0),
+    ("yi_sun_sin", "pado_long"): _s("icon:pado", "range", 1.5, (0.4, 0.55), "bright"),
+    ("yi_sun_sin", "haeil_big"): _s("icon:haeil", "range", 1.0),
     ("yi_sun_sin", "haeil_fast"): _s("icon:haeil", "charge", 1.6, (0.62, 0.45), "cool"),
-    ("yi_sun_sin", "haeil_more"): _s("icon:haeil", "count", 1.35, (0.38, 0.58), "bright"),  # 칼바람 · 잔칼 (12-19)
-    ("yi_sun_sin", "counter_power"): _s("icon:counter", "damage", 1.0),
+    ("yi_sun_sin", "haeil_more"): _s("icon:haeil", "count3", 1.35, (0.38, 0.58), "bright"),  # 칼바람 · 잔칼 (12-19)
+    ("yi_sun_sin", "counter_power"): _s("icon:counter", "range", 1.0),
     ("yi_sun_sin", "counter_window"): _s("icon:counter", "window", 1.7, (0.5, 0.42), "warm"),
+    ("yi_sun_sin", "counter_more"): _s("icon:counter", "count", 1.55, (0.36, 0.42), "bright"),
     ("yi_sun_sin", "dash_breath"): _s("bg", "cooldown", over=[("dash_spray", 1.15, 0.5, 0.46, 20, 1.0),
                                                                 ("foam", 0.45, 0.72, 0.36, 0, 0.8)], gpt=True),
     ("yi_sun_sin", "vitality"): _s("hero", "hp", gpt=True),
@@ -80,15 +82,17 @@ SPEC = {
 
     # ── 광개토: 불·벼락, 주황색 ──
     ("gwanggaeto", "quake_wide"): _s("icon:quake", "range", 1.0),
-    ("gwanggaeto", "quake_heavy"): _s("icon:quake", "damage", 1.8, (0.5, 0.35), "warm"),
+    ("gwanggaeto", "quake_heavy"): _s("icon:quake", "count", 1.8, (0.5, 0.35), "warm"),
     ("gwanggaeto", "quake_daze"): _s("icon:quake", "stun", 1.6, (0.5, 0.75), "bright"),
     ("gwanggaeto", "quake_finish"): _s("icon:quake", "gather", 1.5, (0.3, 0.6), "warm"),  # 12-15 끌어모음: 가운데로 모이는 화살 표지 (그림은 GPT_DIR, 가운데로 빨려 드는 바위·먹 줄기)
-    ("gwanggaeto", "trail_power"): _s("icon:thunder_trail", "damage", 1.0),
-    ("gwanggaeto", "trail_wide"): _s("icon:thunder_trail", "width", 1.6, (0.4, 0.5), "bright"),
-    ("gwanggaeto", "bolt_more"): _s("icon:lightning", "count", 1.0),
+    ("gwanggaeto", "trail_power"): _s("icon:thunder_trail", "count", 1.0),
+    ("gwanggaeto", "trail_wide"): _s("icon:thunder_trail", "range", 1.6, (0.4, 0.5), "bright"),
+    ("gwanggaeto", "bolt_more"): _s("icon:lightning", "count3", 1.0),
+    ("gwanggaeto", "bolt_wide"): _s("icon:lightning", "range", 1.7, (0.45, 0.35), "warm"),
     ("gwanggaeto", "bolt_power"): _s("icon:lightning", "damage", 1.7, (0.45, 0.35), "warm"),
     ("gwanggaeto", "bolt_fast"): _s("icon:lightning", "charge", 1.6, (0.65, 0.65), "cool"),
-    ("gwanggaeto", "conq_power"): _s("icon:conqueror", "damage", 1.0),
+    ("gwanggaeto", "conq_power"): _s("icon:conqueror", "count", 1.6, (0.5, 0.33), "warm"),
+    ("gwanggaeto", "conq_wide"): _s("icon:conqueror", "range", 1.0),
     ("gwanggaeto", "conq_window"): _s("icon:conqueror", "window", 1.8, (0.5, 0.3), "warm"),
     ("gwanggaeto", "dash_breath"): _s("bg", "cooldown", over=[("dash_spark", 1.15, 0.5, 0.46, 20, 1.0),
                                                                 ("lightning_strip", 0.8, 0.5, 0.7, 20, 0.7)], gpt=True),
@@ -109,20 +113,22 @@ SPEC = {
                                       over=[("royal_shock", 0.95, 0.5, 0.6, 0, 1.0)]),
 
     # ── 세종: 글자·별, 붉은색·금색 ──
-    ("sejong", "jeong_dmg"): _s("icon:jeongeum", "damage", 1.0),
+    ("sejong", "jeong_dmg"): _s("icon:jeongeum", "count", 1.0),
     ("sejong", "jeong_wide"): _s("icon:jeongeum", "range", 1.5, (0.5, 0.6), "bright"),
     ("sejong", "jeong_long"): _s("icon:jeongeum", "duration", 1.7, (0.5, 0.35), "warm"),
     ("sejong", "jeong_quick"): _s("icon:jeongeum", "cooldown", 1.6, (0.3, 0.7), "cool"),
-    ("sejong", "meteor_dmg"): _s("icon:meteor", "damage", 1.0),
+    ("sejong", "meteor_dmg"): _s("icon:meteor", "count", 1.0),
     ("sejong", "meteor_wide"): _s("icon:meteor", "range", 1.6, (0.5, 0.72), "bright"),
     ("sejong", "star_more"): _s("icon:constellation", "count", 1.0),
-    ("sejong", "star_dmg"): _s("icon:constellation", "damage", 1.6, (0.55, 0.4), "warm"),
+    ("sejong", "star_dmg"): _s("icon:constellation", "range", 1.6, (0.55, 0.4), "warm"),
     ("sejong", "star_fast"): _s("icon:constellation", "charge", 1.6, (0.4, 0.65), "cool"),
-    ("sejong", "sundial_long"): _s("icon:sundial", "slow", 1.0),
+    ("sejong", "sundial_long"): _s("icon:sundial", "range", 1.0),
     ("sejong", "sundial_dmg"): _s("icon:sundial", "damage", 1.7, (0.5, 0.4), "warm"),
+    ("sejong", "sundial_again"): _s("icon:sundial", "count", 1.7, (0.5, 0.4), "warm"),
     ("sejong", "vitality"): _s("hero", "hp", gpt=True),
     ("sejong", "letters"): _s("bg", "damage", over=[("glyphs", 1.0, 0.5, 0.5, 0, 1.0),
                                                      ("dash_spark", 0.8, 0.5, 0.5, -30, 0.9)], gpt=True),
+    ("sejong", "letters_splash"): _s("bg", "count", over=[("glyphs", 1.0, 0.5, 0.5, 0, 1.0)], gpt=True),
     ("sejong", "swift"): _s("bg", "speed", tone="bright", over=[("dash_glyph", 1.0, 0.5, 0.5, 0, 1.0)], gpt=True),
     ("sejong", "major_double"): _s("icon:jeongeum", "major", 1.2, (0.5, 0.5), "dark",
                                    over=[("glyphs", 1.0, 0.5, 0.5, 0, 0.9), ("glyphs", 0.6, 0.5, 0.5, 180, 0.9)]),
@@ -139,17 +145,20 @@ SPEC = {
     # ── 신사임당: 먹·붓, 묵색·분홍 ──
     ("shin_saimdang", "critter_more"): _s("icon:critters", "count", 1.0),
     ("shin_saimdang", "critter_dmg"): _s("icon:critters", "damage", 1.8, (0.66, 0.4), "warm"),
-    ("shin_saimdang", "critter_long"): _s("icon:critters", "duration", 1.6, (0.35, 0.7), "cool"),
+    ("shin_saimdang", "critter_long"): _s("icon:critters", "count", 1.7, (0.36, 0.36), "bright"),  # 나비 하나 더: 나비를 당겨 본다
     ("shin_saimdang", "critter_quick"): _s("icon:critters", "cooldown", 1.7, (0.4, 0.3), "bright"),
-    ("shin_saimdang", "ink_long"): _s("icon:ink_bleed", "duration", 1.0),
+    ("shin_saimdang", "ink_long"): _s("icon:ink_bleed", "count", 1.0),
     ("shin_saimdang", "ink_heavy"): _s("icon:ink_bleed", "slow", 1.6, (0.4, 0.6), "gray"),
-    ("shin_saimdang", "ink_dmg"): _s("icon:ink_bleed", "damage", 1.6, (0.65, 0.35), "warm"),
+    ("shin_saimdang", "ink_dmg"): _s("icon:ink_bleed", "range", 1.6, (0.65, 0.35), "warm"),
     ("shin_saimdang", "canvas_wide"): _s("icon:canvas", "range", 1.0),
     ("shin_saimdang", "canvas_hold"): _s("icon:canvas", "duration", 1.7, (0.35, 0.5), "cool"),
-    ("shin_saimdang", "canvas_dmg"): _s("icon:canvas", "damage", 1.6, (0.68, 0.5), "warm"),
+    ("shin_saimdang", "canvas_dmg"): _s("icon:canvas", "count", 1.6, (0.68, 0.5), "warm"),
     ("shin_saimdang", "plum_heal"): _s("icon:plum", "heal", 1.0),
-    ("shin_saimdang", "plum_dmg"): _s("icon:plum", "damage", 1.7, (0.6, 0.35), "warm"),
+    ("shin_saimdang", "plum_dmg"): _s("icon:plum", "count", 1.7, (0.6, 0.35), "warm"),
+    ("shin_saimdang", "plum_wide"): _s("icon:plum", "range", 1.0),
     ("shin_saimdang", "vitality"): _s("hero", "hp", gpt=True),
+    ("shin_saimdang", "canvas_fast"): _s("icon:canvas", "charge", 1.6, (0.62, 0.42), "bright"),  # 빠른 기 모으기 (12-28): 번개 표
+    ("shin_saimdang", "swift"): _s("bg", "speed", gpt=True),  # 걸음 (12-28): 내딛는 발과 치마 (GPT_DIR, make_sa_swift.py)
     ("shin_saimdang", "brush"): _s("bg", "damage", tone="bright",
                                    over=[("brush_stroke", 1.1, 0.5, 0.5, -30, 0.9), ("proj_ink", 0.9, 0.5, 0.5, -30, 1.0)],
                                    gpt=True),

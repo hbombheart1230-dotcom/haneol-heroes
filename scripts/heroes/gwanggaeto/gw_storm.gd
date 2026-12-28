@@ -16,6 +16,7 @@ const MAIN_EVERY := 3  ## 작은 벼락 몇에 하나를 뚜렷하게
 const GROUND_K := 1.9  ## 큰 벼락의 갈라짐이 판정 끝의 몇 배까지 뻗나 (기둥 폭의 두세 배, 끝은 가늘다)
 const FILL_FROM := GwStroke.FILL_FROM  ## 벽력돌파: 이 폭부터 (넓은 벼락 한 장)
 const LIVE_BEAT := 0.35  ## 길에 밴 벼락이 다시 번쩍이는 사이 (초). 판정(ShockTrailZone)과 같다
+const OPEN := 0.03  ## 큰 벼락이 닿는 순간 땅은 이미 이만큼(초) 갈라져 있다: 바로 멈칫이 와서, 가장 센 순간에 땅이 성한 채 멈춰 있었다 (34)
 const SQUASH := 0.62  ## 땅 그림을 바닥에 눕히는 비율 (VfxGround와 같게)
 
 ## 그림 안: ga = 금빛 몸에 먹 결, na = 가운데만 뜨거운 심.
@@ -145,6 +146,13 @@ func fall(at: Vector2, left: float, big: bool, faint: bool = false, strands: int
 	_bolts.put(_at(at), _now, early, _pick(&"bolt"), 0.0, 1.0 if main else VfxRng.f() * 0.99, 0.24)
 
 
+## 큰 벼락 앞의 숨 멈춤: 하늘에 남은 작은 벼락을 걷는다 (흐린 줄이 걸린 채 멈추면 숨이 비지 않았다, 34).
+static func hush(fx: FxLayer) -> void:
+	var s := fx.get_node_or_null(NodePath(NAME)) as GwStorm if is_instance_valid(fx) else null
+	if s:
+		s._bolts.clear()
+
+
 ## 맞은 순간: 불꽃 튐 + 가는 갈라짐 (reach = 판정 끝 px).
 func land(at: Vector2, reach: float, faint: bool = false) -> void:
 	_cracks.put(Transform2D(0.0, Vector2(reach, reach * SQUASH), 0.0, at), _now, 0.0, _pick(&"crack"), 0.0, 0.55 if faint else 0.8, 0.8)
@@ -160,8 +168,8 @@ func land_big(at: Vector2, reach: float, soft: bool = false, stones: bool = true
 	_light(at, reach * 3.2, 0.3 if soft else 0.75)
 	var set_no := _pick(&"big_crack")
 	var ground := Transform2D(0.0, Vector2(reach, reach * SQUASH) * GROUND_K, 0.0, at)
-	_big_cracks.put(ground, _now, 0.0, set_no, 1.3 if soft else 1.0, 1.6, 1.6)
-	_shafts.put(ground, _now, 0.0, set_no, 4.0, 0.3 if soft else 0.62, 0.62)
+	_big_cracks.put(ground, _now, OPEN, set_no, 1.3 if soft else 1.0, 1.6, 1.6)
+	_shafts.put(ground, _now, OPEN, set_no, 4.0, 0.3 if soft else 0.62, 0.62)
 	_burst.put(Transform2D(0.0, Vector2(reach * 1.5, reach * 0.5), 0.0, at), _now, 0.0, 0, 2.0, 0.22, 0.22)
 	if stones:
 		_stones.put(_at(at), _now, 0.0, 0, 1.0, 1.15, 1.15)

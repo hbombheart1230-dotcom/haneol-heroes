@@ -104,8 +104,7 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 		r = minf(r, far)
 	if capped:
 		ring = minf(ring, maxf(cap - aim_edge_px, 40.0))
-	# 죽어서 지워지기 전인 적은 빼고 고른다 (벼락이 헛되이 쓰이지 않게, Codex f7fa7cd).
-	var targets: Array[Enemy] = []
+	var targets: Array[Enemy] = []  # 죽어서 지워지기 전인 적은 빼고 고른다 (벼락이 헛되이 쓰이지 않게, Codex f7fa7cd)
 	for en in FoeMark.within(self, ctx.enemies_in_radius(center, r), ctx):
 		if en.health.is_alive() and StrongestFoe.seen(en):  # 고르는 것은 보이는 적만 (튀는 몫은 화면 끝 밖도 맞는다)
 			targets.append(en)
@@ -135,6 +134,7 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	if has_big and buildup and buildup.pre_still > 0.0 and ctx.hit_stop_enabled:
 		rake.schedule_fx(maxf(big_at - GwStorm.FALL - 0.01, 0.0), func() -> void:  # 숨 멈춤 → 기둥이 꽂힘 → 쾅 (기둥이 내려온 뒤 멈추면 그림이 소리보다 먼저 온다)
 			if is_instance_valid(ctx.player) and ctx.player.is_inside_tree():
+				GwStorm.hush(ctx.fx)
 				GameTime.stop(ctx.player.get_tree(), buildup.pre_still, 0.05, 0.0, true, 0.0, &"gw_lightning_pre"))
 	for i in count:
 		var big := has_big and i == count - 1
