@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 4군 숲 매복 (33, 메인 12-28): 양옆 풀숲이 먼저 흔들리고 숨을 멈춘 뒤, 양쪽에서 튀어나온 군사가 저마다 한 적을 획이 닿는 때에 찌르고 반대쪽으로 사라진다.
+## 4군 숲 매복 (33, 메인 12-28): 양옆 풀숲이 먼저 흔들리고 숨을 멈춘 뒤, 양쪽에서 튀어나온 군사가 저마다 한 적을 획이 닿는 때에 베고, 겨눈 채 섰다가 나온 쪽으로 물러난다 (36).
 
 const EVENT := preload("res://data/stages/setpieces/four_garrisons_pajeo.tres")
 const SIZE := Vector2(660, 1174)
@@ -45,8 +45,8 @@ func test_whole_screen_is_swept_from_both_sides() -> void:
 func test_each_foe_gets_a_man_whose_blade_lands_when_it_falls() -> void:
 	var d := _d()
 	var men := AmbushPlan.make(d, EVENT.sweep, _foes(), SIZE)
-	assert_int(men.size()).is_between(9, 12)
-	assert_int(men.filter(func(m: AmbushPlan.Man) -> bool: return m.side > 0.0).size()).is_equal(men.size() / 2)
+	for side in [1.0, -1.0]:
+		assert_int(men.filter(func(m: AmbushPlan.Man) -> bool: return m.side == side).size()).is_between(d.least, d.crowd.count / 2)
 	for p in _foes():
 		var near := men.filter(func(m: AmbushPlan.Man) -> bool: return m.target and m.hit.distance_to(p) < d.stand_off + 10.0)
 		assert_int(near.size()).is_equal(1)
@@ -108,12 +108,36 @@ func test_men_keep_apart_even_on_a_tight_crowd() -> void:
 				assert_float(far).override_failure_message("u %.2f: %d·%d 높이 사이 %.0f" % [u, i, k, far]).is_greater(70.0)
 
 
-## 벤 군사는 다시 차고 나가 적을 지나친다.
-func test_men_run_on_after_the_cut() -> void:
+## 벤 군사는 겨눈 채 0.3초쯤 섰다가 나온 쪽으로 물러난다: 화면 가운데로 몰려 탑이 되지 않게.
+func test_men_stand_then_fall_back_to_their_own_side() -> void:
 	var d := _d()
 	for m in AmbushPlan.make(d, EVENT.sweep, _foes(), SIZE):
 		var a := AmbushPlan.foot(d, m, m.hit_u + 0.01, 1.0).x
-		assert_float((AmbushPlan.foot(d, m, m.hit_u + d.rest + 0.15, 1.0).x - a) * m.side).is_greater(90.0)
+		assert_float(AmbushPlan.foot(d, m, m.hit_u + d.rest - 0.01, 1.0).x).is_equal_approx(a, 0.5)
+		assert_float((AmbushPlan.foot(d, m, m.hit_u + d.rest + 0.15, 1.0).x - a) * m.side).is_less(-90.0)
+	assert_float(d.rest - d.cut_hold).is_greater(0.29)
+
+
+## 가운데 적 앞에서는 칼을 들고 기다렸다 벤다: 달려오다 바로 베면 멈춘 것이 안 읽힌다. 기다림은 저마다 다르다.
+func test_men_wait_with_the_blade_up() -> void:
+	var d := _d()
+	var waits: Array[float] = []
+	for m in AmbushPlan.make(d, EVENT.sweep, _foes(), SIZE):
+		if m.target and absf(m.foe.x - SIZE.x * 0.5) < 100.0:
+			waits.append(m.wait)
+			assert_int(AmbushPlan.cut_cell(d, m, AmbushPlan.stop_u(d, m) + 0.01)).is_equal(0)
+			assert_int(AmbushPlan.cut_cell(d, m, m.hit_u + d.cut_hold + 0.1)).is_equal(d.cut_frames - 1)
+	assert_float(waits.min()).is_greater(0.04)
+	assert_float(waits.max() - waits.min()).is_greater(0.05)
+
+
+## 떼가 와도 졸병 대부분이 제 군사 앞에서 쓰러진다.
+func test_most_of_a_crowd_falls_in_front_of_a_man() -> void:
+	var foes: Array[Vector2] = []
+	for k in 14:
+		foes.append(SIZE * (Vector2(0.5, 0.5) + 0.4 * Vector2(sin(k * 2.4), cos(k * 1.7 + 0.6))))
+	var men := AmbushPlan.make(_d(), EVENT.sweep, foes, SIZE).filter(func(m: AmbushPlan.Man) -> bool: return m.target)
+	assert_int(men.size()).is_greater_equal(10)
 
 
 ## 무리를 복사해 붙인 듯 보이지 않게: 치는 때·나오는 때·크기가 저마다 다르다.

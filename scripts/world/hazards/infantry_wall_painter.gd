@@ -320,15 +320,10 @@ func _blow(at: Vector2, age: float, n: int, much: float, ang: float, spear: bool
 ## 가는 붓 획 하나: 닿은 자리 at(길이의 peak 몫)에서 가장 굵고 진하며, 양끝은 가늘고 옅게 마른다. bend = 살짝 휜 몫.
 func _stroke(at: Vector2, way: Vector2, far: float, wide: float, a: float, peak: float, bend: float, tint: Color) -> void:
 	var pts := PackedVector2Array()
-	var half := PackedFloat32Array()
-	var cols := PackedColorArray()
 	for k in 7:
 		var f := k / 6.0
-		var body := smoothstep(0.0, peak, f) if f < peak else pow(1.0 - (f - peak) / (1.0 - peak), 0.8)
 		pts.append(at + way * far * (f - peak) + way.orthogonal() * far * bend * (f - peak) * (f - peak))
-		half.append(wide * (0.12 + 0.88 * body) * 0.5)
-		cols.append(Color(tint, tint.a * a * body))
-	_lines.strip(pts, half, cols)
+	_lines.brush(pts, wide, a, peak, tint)
 
 
 ## 발이 새로 닿았으면 그 자리를 적어 둔다 (땅의 먼지는 두 디딤에 한 번).

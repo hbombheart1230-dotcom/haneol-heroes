@@ -95,7 +95,7 @@ func test_every_man_keeps_his_feet_on_the_ground() -> void:
 	var d := _d()
 	var foes: Array[Vector2] = [Vector2(90, 300), Vector2(250, 420), Vector2(300, 800), Vector2(410, 350), Vector2(600, 640)]
 	for m in AmbushPlan.make(d, EVENT.sweep, foes, SIZE, [Vector2(330, 560)] as Array[Vector2]):
-		for part: Vector2 in [Vector2(m.go_u + d.crouch, m.hit_u - d.wind), Vector2(m.hit_u + d.rest, d.after)]:
+		for part: Vector2 in [Vector2(m.go_u + d.crouch, AmbushPlan.stop_u(d, m)), Vector2(m.hit_u + d.rest, d.after)]:
 			var path := PackedVector2Array()
 			var u := part.x
 			while u < part.y:
@@ -105,7 +105,7 @@ func test_every_man_keeps_his_feet_on_the_ground() -> void:
 				var go := path[k] - path[k - 1]
 				assert_float(absf(go.x) * 60.0).is_less(1250.0)
 				assert_float(absf(go.y)).is_less_equal(absf(go.x) * d.gait.slope + 0.01)
-			assert_float(_worst(RunGait.new(d.gait, m.side, 1.0), path)).is_less_equal(6.0)
+			assert_float(_worst(RunGait.new(d.gait, m.side if part.y < m.hit_u else -m.side, 1.0), path)).is_less_equal(6.0)
 
 
 ## 벨 때는 서 있다: 칼을 들며 한 발 미끄러지는 거리는 짧고, 거두는 동안은 제자리.
@@ -170,12 +170,12 @@ func _play(foe_v: Vector2, hero_at: Vector2, hero_v: Vector2) -> Array[float]:
 		p._cut.append(-1)
 	var out: Array[float] = [0.0, 0.0]
 	var planted := {}
-	var start := EVENT.sweep.strokes[0].from_u - 0.1
-	for f in 120:
+	var start := EVENT.sweep.strokes[0].from_u - 0.4
+	for f in 160:
 		show.u = start + f / 60.0
 		foe.position += foe_v / 60.0
 		hero.position += hero_v / 60.0
-		p._men_paint(show.u, start + 0.1, Vector2.ZERO, SIZE)
+		p._men_paint(show.u, start + 0.4, Vector2.ZERO, SIZE)
 		for i in p._men.size():
 			var m: AmbushPlan.Man = p._men[i]
 			var g: RunGait = p._gaits[i]
