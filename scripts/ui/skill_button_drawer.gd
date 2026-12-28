@@ -81,6 +81,8 @@ static func _draw_button(canvas: CanvasItem, controller: TouchController, sc: Sk
 		_draw_face(canvas, sc.def_of(SkillCaster.Slot.COUNTER), base, center, r * 0.86, false, 0.0)
 	else:
 		_draw_face(canvas, def, base, center, r * 0.86, can_use, sc.cooldown_ratio(slot))
+	if def and k <= 0.0:
+		SkillStepMarks.draw(canvas, [def] as Array[SkillDef], [center] as Array[Vector2], r, r * 1.1)  # 기 모으기 고리(0.95) 밖
 	if sc.input.state == SkillInput.State.CHARGING:
 		var c := sc.input.charge_ratio(Time.get_ticks_usec() / 1_000_000.0)
 		canvas.draw_arc(center, r * 0.95, -PI / 2, -PI / 2 + TAU * maxf(c, 0.02), 40, Color(1, 1, 1, 0.95), 8.0)
@@ -96,6 +98,8 @@ static func _draw_status(canvas: CanvasItem, controller: TouchController, sc: Sk
 	var hints := ["톡", "내닫아 치기", "꾹"]  # 둘째: 내닫기가 적에 닿으면 저절로 (DashAutoSkill)
 	var size := controller.viewport_size()
 	var r := STATUS_R
+	var marked: Array[SkillDef] = []
+	var marks: Array[Vector2] = []
 	for i in slots.size():
 		var slot: SkillCaster.Slot = slots[i]
 		var def := sc.def_of(slot)
@@ -113,8 +117,11 @@ static func _draw_status(canvas: CanvasItem, controller: TouchController, sc: Sk
 			_draw_face(canvas, def, def.color, c, r, false, 0.0)
 		else:
 			_draw_face(canvas, def, def.color, c, r, sc.is_ready(slot), sc.cooldown_ratio(slot))
+			marked.append(def)
+			marks.append(c)
 		canvas.draw_string(font, c + Vector2(-40, -edge - 8), Loc.t(def.display_name), HORIZONTAL_ALIGNMENT_CENTER, 80, UiStyle.fit_px(font, def.display_name, 16, 74.0), Color(1, 1, 1, 0.85))
 		canvas.draw_string(font, c + Vector2(-40, edge + 18), Loc.t(hints[i]), HORIZONTAL_ALIGNMENT_CENTER, 80, UiStyle.fit_px(font, hints[i], 14, 74.0), Color(1, 1, 1, 0.6))
+	SkillStepMarks.draw(canvas, marked, marks, r, r)
 
 
 ## 기술 얼굴: 아이콘이 있으면 아이콘(쿨타임은 위에서부터 어둡게 덮음), 없으면 색 원 + 부채꼴.
