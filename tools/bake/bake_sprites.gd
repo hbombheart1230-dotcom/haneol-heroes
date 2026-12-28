@@ -301,7 +301,8 @@ func _bake(job: Dictionary) -> void:
 		sheet.save_png(ProjectSettings.globalize_path(png))
 		_write_import(png, float(job.get("lossy_quality", 0.5 if _post else 0.75)))
 		meta.append({"key": anim["key"], "png": png, "frames": frames, "fps": float(anim["fps"]), "loop": anim["loop"],
-			"strike": BakeTip.strike_frame(anim, win, frames, anim["loop"]), "tips": tips})
+			"strike": BakeTip.strike_frame(anim, win, frames, anim["loop"]), "tips": tips,
+			"row_shift": int(anim.get("row_shift", 0))})
 		print("baked ", png)
 	_write_set(job["name"], out_dir, meta, int(job["frame"]))
 	_vp.queue_free()
@@ -354,7 +355,9 @@ func _write_set(name: String, out_dir: String, meta: Array, frame_px: int) -> vo
 	var loops: Array = []
 	var strikes: Array = []
 	var tips: Array = []
+	var shifts := PackedInt32Array()
 	for i in meta.size():
+		shifts.append(int(meta[i].get("row_shift", 0)))
 		strikes.append(str(meta[i].get("strike", -1)))
 		var pts := PackedStringArray()
 		for v in (meta[i].get("tips", PackedVector2Array()) as PackedVector2Array):
@@ -371,6 +374,8 @@ func _write_set(name: String, out_dir: String, meta: Array, frame_px: int) -> vo
 	lines.append("fps = PackedFloat32Array(%s)" % ", ".join(fps))
 	lines.append("loops = Array[bool]([%s])" % ", ".join(loops))
 	lines.append("strike_frames = PackedInt32Array(%s)" % ", ".join(strikes))
+	if shifts.count(0) < shifts.size():  # 옆으로 겨누는 활 동작 (SpriteSheetSet.row_shifts)
+		lines.append("row_shifts = PackedInt32Array(%s)" % ", ".join(Array(shifts).map(str)))
 	lines.append("tips = Array[PackedVector2Array]([%s])" % ", ".join(tips))
 	var f := FileAccess.open("%s/%s.tres" % [out_dir, name], FileAccess.WRITE)
 	f.store_string("\n".join(lines) + "\n")
