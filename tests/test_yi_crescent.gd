@@ -126,12 +126,13 @@ func test_rows_come_one_by_one_on_the_beat_and_few_stay_clear() -> void:
 				var j := seen.size() - 1
 				if j >= r:
 					continue  # 줄이 다 놓인 뒤 칼마다 다시 긋는 획 (12-28)
-				assert_float(t + l.cut.draw).override_failure_message("row %d" % j).is_less_equal(YiCrescentFx.row_time(l, j, r, total, s) + FRAME + 0.001)
-				assert_float(t + l.cut.draw).is_greater(YiCrescentFx.row_time(l, j, r, total, s) - FRAME - 0.001)
+				var due := maxf(YiCrescentFx.row_time(l, j, r, total, s), l.cut.draw)  # 첫 줄은 긋는 시간보다 일찍 닿을 수 없다
+				assert_float(t + l.cut.draw).override_failure_message("row %d" % j).is_less_equal(due + FRAME + 0.001)
+				assert_float(t + l.cut.draw).is_greater(due - FRAME - 0.001)
 			var b := c as BladeCutFx
 			b.set_process(false)
 			b._t += FRAME
-	assert_int(seen.size()).is_greater(r)  # 줄 r개 + 그 뒤 칼마다 다시 그은 획
+	assert_int(seen.size()).is_greater_equal(r)  # 줄 r개 (그 뒤 칼마다 다시 긋는 획은 없앴다, 12-28)
 
 
 ## 막타: 맞는 끝까지, 앞 부채만 (고리 아님). 넓게 패는 획도 길어지게, 완성은 작은 획이 먼저.
@@ -218,3 +219,26 @@ func test_finale_crescent_front_matches_fan_ends() -> void:
 		assert_float(f[0]).is_equal_approx(st[0], 0.01)
 		assert_float((f[2] as Vector2).y - (f[1] as Vector2).y).is_equal_approx(chord, 0.5)  # 폭 = 부채 끝 사이 (보통 약 550, 넓게 벌리면 더 넓다)
 		assert_float((f[1] as Vector2).x).is_between(90.0, st[0])  # 몸 앞, 길이 안
+
+
+## 칼끝 표 (12-28): 새 붓획 초승달은 휘두름마다 하나, 칼이 앞을 지나는 때에 다 그어지고, 방향은 동작·겨눈 쪽의 표대로. 막타 앞 당김의 칼도 막타가 떠나는 때에 앞을 지난다.
+func test_rows_follow_swings_and_blade_crossings() -> void:
+	var s := _storm(false)
+	var l := s.look.crescent
+	l.tex_stroke = true
+	var total := 1.1
+	var r := YiCrescentFx.rows(s, 18, total)
+	assert_int(r).is_equal(YiCrescentFx.swings(s, total))
+	assert_int(r).is_greater_equal(2)
+	for j in r:
+		var start := float(j) * 0.12
+		var cross := YiCrescentFx.row_time(l, j, r, total, s) - start
+		assert_float(cross).override_failure_message("swing %d" % j).is_between(0.07, 0.11)  # 표의 0도 지나는 때 0.07~0.11초
+		assert_float(cross).is_between(l.beat_end[j % 3] - 0.02, l.beat_end[j % 3] + 0.02)
+	assert_bool(YiCrescentFx.ltr(l, 0, Vector2.RIGHT)).is_false()  # 1타는 늘 오→왼
+	assert_bool(YiCrescentFx.ltr(l, 1, Vector2.RIGHT)).is_false()  # 2타 오른쪽은 오→왼, 나머지는 왼→오
+	assert_bool(YiCrescentFx.ltr(l, 1, Vector2.LEFT)).is_true()
+	assert_bool(YiCrescentFx.ltr(l, 2, Vector2.LEFT)).is_false()  # 3타 왼쪽만 오→왼
+	assert_bool(YiCrescentFx.ltr(l, 2, Vector2.UP)).is_true()
+	assert_float(YiCrescentFx.pull_at(s, total) + s.look.body_motion.pull_lead).is_equal_approx(YiCrescentFx.leave_at(s, total), 0.001)
+	assert_float(YiCrescentFx.pull_at(s, total)).is_greater_equal(float(r - 1) * 0.12 + 0.09)  # 당김은 마지막 휘두름이 지난 뒤

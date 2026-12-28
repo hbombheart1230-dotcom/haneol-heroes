@@ -14,6 +14,7 @@ bend_k = Vector2(0.17, 0.26)
 thick_by_stage = PackedFloat32Array(1, 1.04, 1.08, 1.12, 1.15)
 row_bend = Vector2(60, 100)
 tex_stroke = true
+row_draw = 0.08
 fly_time = 0.26
 row_near = 170.0
 up_extra = 70.0
