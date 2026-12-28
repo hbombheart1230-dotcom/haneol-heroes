@@ -275,3 +275,24 @@ func test_a_throw_at_the_edge_goes_inward() -> void:
 	assert_bool(WalkArea.contains(player.walk_area, player.global_position + way * 120.0)).override_failure_message(str(way)).is_true()
 	player.walk_area = PackedVector2Array()
 	_drop()
+
+
+## 34: 화살촉은 붓 획 둘. 곧지 않고(굽는다), 굵기와 길이가 서로 다르고, 끝은 예전 V와 같은 자리에서 뾰족하다.
+func test_the_head_is_two_bent_strokes() -> void:
+	var size := Vector2(DashCue.PX, DashCue.PX * 0.9)
+	assert_int(BrushHead.STROKES.size()).is_equal(2)
+	for s: Array in BrushHead.STROKES:
+		var a: Vector2 = BrushHead.at(s, 0.0, size)[0]
+		var m: Vector2 = BrushHead.at(s, 0.5, size)[0]
+		var b: Vector2 = BrushHead.at(s, 1.0, size)[0]
+		assert_float(absf((b - a).normalized().cross(m - a))).is_greater(size.y * 0.06)  # 가운데가 줄에서 벗어난다
+		assert_float(BrushHead.thick(1.0)).is_less(0.1)
+		for p: Vector2 in [a, m, b]:
+			assert_float(absf(p.x)).is_less_equal(size.x * 0.66)  # 예전 테(1.32배) 안
+			assert_float(absf(p.y)).is_less_equal(size.y * 0.66)
+	assert_float(BrushHead.STROKES[1][3]).is_greater(BrushHead.STROKES[0][3])
+	var h := BrushHead.new()
+	h.put(Vector2.ZERO, 0.0, size, Color.BLACK, Color.WHITE)
+	assert_int(h._ink.points.size()).is_equal(4 * 2 * (BrushHead.STEPS + 1))
+	assert_int(h._ink.uvs.size()).is_equal(h._ink.points.size())
+	assert_int(h._ink.indices.size()).is_equal(4 * 6 * BrushHead.STEPS)
