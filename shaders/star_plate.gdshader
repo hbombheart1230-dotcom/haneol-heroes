@@ -13,6 +13,7 @@ uniform int count = 2;
 uniform float half_px = 51.0;   // 맞는 반 폭 (적 몸까지)
 uniform float age = 0.0;
 uniform float run = 0.14;       // 영웅 쪽에서 끝 별까지 갈라지는 초
+uniform float grow = 0.06;      // 한 자리가 다 벌어지는 초
 uniform float beat = 9.0;       // 지난 고동부터의 초
 uniform float beat_k = 1.0;
 uniform float shut = 0.0;       // 0 → 1 아무는 정도
@@ -79,7 +80,7 @@ void fragment() {
 	float born = run * clamp((q.x - span.x) / max(span.y - span.x, 1.0), 0.0, 1.0);
 	float t = age - born;
 	float heal = 1.0 - smoothstep(0.0, 1.0, (shut * 1.5 - (1.0 - min(far, 1.0))) / 0.5);  // 바깥부터 안쪽으로 아문다
-	float open = t > 0.0 ? min(t / 0.06, 1.0) * heal : 0.0;
+	float open = t > 0.0 ? min(t / grow, 1.0) * heal : 0.0;
 	if (open > 0.0) {  // 아직 안 갈라졌거나 다 아문 데는 조각을 안 센다
 		// 흙 조각: 크기가 들쭉날쭉하고 (조각마다 무게) 둘레가 갈려 있다. 고른 다각형은 벌집·유리로 보였다 (메인·이미지 검사 12-25)
 		// 잡음은 잔결을 뺀 것 (textureLod)으로 휜다: 잔결째 휘면 둘레가 자글거려 번개로 보였다

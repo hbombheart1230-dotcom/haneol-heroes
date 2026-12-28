@@ -18,12 +18,14 @@ extends Resource
 @export var stroke_dry: float = 0.26  ## 끝에 가는 쪽부터 성기게 마르는 시간
 @export var stroke_bow: float = 0.06  ## 휘는 정도 (길이의 몫)
 @export var stroke_rim: float = 0.22  ## 한쪽 먹 가장자리 (반폭의 몫)
+@export var stroke_press: float = 0.45  ## 별에 닿는 순간 붓이 한 번 눌려 굵어지는 몫 (0 = 없음)
+@export var stroke_press_time: float = 0.14
 @export var stroke_core: Color = Color(1.0, 0.96, 0.72)  ## 가운데 (순백 아님)
 @export var stroke_gold: Color = Color(0.995, 0.889, 0.496)  ## 몸 = 떨어지는 별 색 (star_shower_new.color)
 @export var stroke_deep: Color = Color(1.0, 0.74, 0.24)  ## 바깥 금빛
 @export_group("")
 @export var flash: SkillVfxData
-## 번쩍 크기 (반경 px, 그림이 판정에 맞추듯).
+## 번쩍 크기 (반경 px, 그림이 판정에 맞추듯). 작은 별 조각뿐이면 쓰지 않는다.
 @export var flash_radius: float = 60.0
 
 

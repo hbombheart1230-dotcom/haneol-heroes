@@ -23,6 +23,9 @@ extends SkillDef
 ## 이 타수까지는 땅의 여진, 그 위(거듭 별 패)는 타마다 작은 별이 정말 하나씩 더 떨어진다 (같은 별 그림, again_scale 크기).
 @export var tremor_beats: int = 3
 @export var again_scale: float = 0.6
+## 작은 별(거듭 별·유성우)이 떨어지는 초와, 거듭 별이 닿을 때의 작은 터짐 반지름 (0장의 터짐 그림, px) (36).
+@export var small_fall: float = 0.25
+@export var again_burst: float = 74.0
 @export var beat_interval: float = 0.14
 @export var beat_first_weight: float = 2.0
 @export var beat_sfx: StringName = &"thud"
@@ -74,8 +77,8 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	return StarRun.new(self, ctx, at)
 
 
-## 별 하나: 맞은 적 수. beats > 1이면 본 충격 + 여진 (BeatHits, 기절은 본 충격에).
-func strike(ctx: SkillContext, at: Vector2, dmg: int, r: float) -> int:
+## 별 하나: 맞은 적 수. beats > 1이면 본 충격 + 여진 (BeatHits, 기절은 본 충격에). side = 곁 별 (그 거듭 타에는 떨어지는 별이 없어 작은 조각만).
+func strike(ctx: SkillContext, at: Vector2, dmg: int, r: float, side := false) -> int:
 	var n := 0
 	if beats > 1:
 		var targets := BeatHits.alive(ctx.enemies_in_radius(at, r))
@@ -86,7 +89,7 @@ func strike(ctx: SkillContext, at: Vector2, dmg: int, r: float) -> int:
 			if b < tremor_beats:
 				rake.schedule_fx(beat_interval * b, func() -> void: _tremor(ctx, at, r))
 			else:  # 거듭 별: 흔들림은 더하지 않는다
-				rake.schedule_fx(beat_interval * b, func() -> void: Feedback.vfx_burst(vfx_hit, again_spot(at, b, r)))
+				rake.schedule_fx(beat_interval * b, func() -> void: _again_burst(again_spot(at, b, r), side))
 		n = targets.size()
 	else:
 		for en in ctx.enemies_in_radius(at, r):
@@ -139,6 +142,14 @@ func burst_at(ctx: SkillContext, at: Vector2, r: float) -> bool:
 	ctx.skill = was
 	vfx_impact = keep
 	return drawn
+
+
+## 거듭 별 하나가 닿은 자리: 0장의 터짐을 작게 (그림만 — 소리·흔들림·무대 장치는 본 별이 한 번).
+func _again_burst(to: Vector2, side: bool) -> void:
+	Feedback.vfx_burst(vfx_hit, to)
+	var f := Feedback.instance
+	if f and f.decals and not side:  # 터짐 그림만 작게: 본 별의 튀는 조각은 크기를 안 따라 작은 별보다 멀리 퍼진다
+		f.decals.burst(SejongBrush.meteor_art(vfx_impact), to, Vector2.ZERO, 0, again_burst * MeteorFalls.size_k(to))
 
 
 ## 순수: b번째 타에 더 떨어지는 작은 별의 자리 (맞는 범위 안에서 돌아가며).
@@ -224,7 +235,7 @@ class StarRun extends SkillRun:
 			hits += skill.strike(ctx, at, skill.damage, skill.radius)
 			MeteorForms.finish(skill, ctx, at)
 		while _next_extra < extra and left <= -skill.extra_stagger * (_next_extra + 1) + 0.0001:
-			hits += skill.strike(ctx, _extra_at(_next_extra), roundi(skill.damage * 0.5), skill.radius * 0.6)
+			hits += skill.strike(ctx, _extra_at(_next_extra), roundi(skill.damage * 0.5), skill.radius * 0.6, true)
 			_next_extra += 1
 		finished = _next_extra >= extra
 		return finished
