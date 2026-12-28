@@ -227,7 +227,7 @@ func _redraw_all() -> void:
 	for e in foes:
 		if not is_instance_valid(e):
 			continue
-		if e.attack.state == EnemyAttack.State.WINDUP and e._stun_left <= 0.0:  # 소용돌이·기절 고리는 실제 시계로 돈다. 공격이 끝난 몸엔 소용돌이 조각이 남아 있다 (예전 판에도, 12-29)
+		if e.attack.state != EnemyAttack.State.RECOVER and e._stun_left <= 0.0:  # 소용돌이·기절 고리는 실제 시계로 돈다. 공격이 끝난 몸(READY)도 본다: 7a9c41bf까지는 여기에 소용돌이 조각이 남았다
 			e.queue_redraw()
 		var rim := e.get_node_or_null(^"TelegraphRim") as Node2D
 		if rim:
@@ -259,7 +259,7 @@ func _pixel(stage: String, level: int, out: String) -> void:
 		var floors := {}
 		for e in foes:
 			var f: Variant = e.get("tell_floor")
-			if f != null and e.attack.state == EnemyAttack.State.WINDUP and e._stun_left <= 0.0:
+			if f != null and e.attack.state != EnemyAttack.State.RECOVER and e._stun_left <= 0.0:
 				floors[e] = f
 				(f as Node2D).visible = false
 				e.set("tell_floor", null)
