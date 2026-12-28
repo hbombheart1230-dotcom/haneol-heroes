@@ -296,13 +296,17 @@ func _blow(at: Vector2, age: float, n: int, much: float, ang: float, spear: bool
 	var own := fposmod(n * 0.618034, 1.0)
 	var t := (age + 0.03) / d.streak.z
 	if spear and t < 1.0:
-		_stroke(at, way, d.streak.x * (0.72 + 0.56 * own) * (0.7 + 0.3 * much) * (0.55 + 0.45 * sqrt(t)), d.streak.y * (1.0 - 0.5 * t), (1.0 - t * t) * much, 0.3, (own - 0.5) * 0.1)
+		var far := d.streak.x * (0.72 + 0.56 * own) * (0.7 + 0.3 * much) * (0.55 + 0.45 * sqrt(t))
+		var wide := d.streak.y * (1.0 - 0.5 * t)
+		var a := (1.0 - t * t) * much
+		_stroke(at, way, far * 1.06, wide * 1.7, a, 0.3, (own - 0.5) * 0.1, d.streak_edge)
+		_stroke(at, way, far, wide, a, 0.3, (own - 0.5) * 0.1, d.streak_color)
 	t = age / d.fleck.z
 	if t >= 0.0 and t < 1.0:  # 짧은 흰 튐: 맞은 자리에서 앞쪽으로 흩어진다
 		for k in 4:
 			var out := way.rotated((k - 1.5) * 0.62 + 0.5 * (own - 0.5))
-			var far := d.fleck.x * (0.6 + 0.4 * fposmod(own + k * 0.37, 1.0))
-			_stroke(at + out * far * (0.35 + 0.9 * sqrt(t)), out, far * (1.0 - 0.5 * t), d.fleck.y, (1.0 - t) * much, 0.45, 0.0)
+			var long := d.fleck.x * (0.6 + 0.4 * fposmod(own + k * 0.37, 1.0))
+			_stroke(at + out * long * (0.35 + 0.9 * sqrt(t)), out, long * (1.0 - 0.5 * t), d.fleck.y, (1.0 - t * t) * much, 0.45, 0.0, d.streak_color)
 	t = age / d.hit_dust.y
 	if t >= 0.0 and t < 1.0:
 		for k in 3:
@@ -312,7 +316,7 @@ func _blow(at: Vector2, age: float, n: int, much: float, ang: float, spear: bool
 
 
 ## 가는 붓 획 하나: 닿은 자리 at(길이의 peak 몫)에서 가장 굵고 진하며, 양끝은 가늘고 옅게 마른다. bend = 살짝 휜 몫.
-func _stroke(at: Vector2, way: Vector2, far: float, wide: float, a: float, peak: float, bend: float) -> void:
+func _stroke(at: Vector2, way: Vector2, far: float, wide: float, a: float, peak: float, bend: float, tint: Color) -> void:
 	var pts := PackedVector2Array()
 	var half := PackedFloat32Array()
 	var cols := PackedColorArray()
@@ -321,7 +325,7 @@ func _stroke(at: Vector2, way: Vector2, far: float, wide: float, a: float, peak:
 		var body := smoothstep(0.0, peak, f) if f < peak else pow(1.0 - (f - peak) / (1.0 - peak), 1.4)
 		pts.append(at + way * far * (f - peak) + way.orthogonal() * far * bend * (f - peak) * (f - peak))
 		half.append(wide * (0.12 + 0.88 * body) * 0.5)
-		cols.append(Color(d.streak_color, d.streak_color.a * a * body))
+		cols.append(Color(tint, tint.a * a * body))
 	_lines.strip(pts, half, cols)
 
 
