@@ -20,6 +20,7 @@ extends Resource
 @export var head_z: int = 24
 ## 그림에서 날(갈필로 풀리는 끝)이 안 보이는 만큼 획 끝을 더 길게 (맞는 끝에 대한 배). 막타도 같은 몫. 12-27: 그림에서 끝이 맞는 끝의 7할이었다.
 ## 가로 베기 줄 쌓기: 첫 줄 거리(px), 마지막 잔 줄은 맞는 끝(반경)의 이 몫, 줄 굵기(휜 폭 px: 가까운 줄 ~ 먼 줄), 막타 뒤 남는 초와 줄마다 늦춰 사라지는 초, 마르는 초.
+@export var hit_near: float = 130.0  ## 몸 앞 이 거리 안은 칼마다 맞는다 (그리는 첫 줄 거리 row_near와 따로: 줄을 옮겨도 피해가 안 바뀌게)
 @export var row_near: float = 130.0
 @export var row_far_k: float = 0.9
 @export var row_bend: Vector2 = Vector2(40.0, 58.0)
@@ -93,3 +94,8 @@ extends Resource
 @export var line_near: float = 70.0  ## 긴 칼바람(줄 모드) 첫 줄 거리 (px, 영웅 가까이서 보이게)
 @export var line_t: Vector2 = Vector2(0.08, 0.92)  ## 긴 칼바람: 줄이 닿는 때 = 총 시간 × (첫 ~ 끝을 묶음으로 똑같이 나눔)
 @export var line_bend_k: float = 1.35  ## 긴 칼바람 줄의 띠 두께 배 (흰 물마루 굵기가 완성의 줄만큼 보이게)
+
+
+## 몸 앞에서 칼마다 맞는 거리 (긴 칼바람은 첫 줄 거리 그대로).
+func hit_dist(line: bool) -> float:
+	return line_near if line else hit_near
