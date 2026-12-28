@@ -208,13 +208,21 @@ static func last(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, cente
 	var reach := s.radius * size
 	var lead := sw.draw + l.fly_gap + l.fly_time  # 그어지기 시작부터 앞날이 닿을 때까지
 	YiCrescentFx._at(ctx, lead, hit_in, func(_parent: Node, age: float) -> void:
-		var n := YiBowStroke.spawn(ctx, s.look.final_stroke_tex, sw, center, dir, side, reach, 1.0, width)
-		if n:
-			n.arc_half = deg_to_rad(s.cone_deg) * 0.5  # 끝에서는 부채 맨 앞 호의 양끝까지
-			n.arc_r = reach - width * 0.35
-			n.fly_r0 = n.arc_r * l.fly_start_k
-			var chord := 2.0 * n.arc_r * sin(n.arc_half)  # 떠날 때도 이 폭 (좁은 반지름이면 반각을 키워 호가 감긴다)
-			n.fly_half0 = minf(asin(clampf(chord / (2.0 * n.fly_r0), 0.0, 1.0)), deg_to_rad(95.0))
-			n.fly_t0 = sw.draw + l.fly_gap
-			n.fly_t = l.fly_time
-			n._t = age)
+		_fly(ctx, s, l, s.look.final_stroke_tex, sw, center, dir, side, reach, width, 0.0, age)
+		var foam := sw.duplicate() as SwingStripData  # 앞 가장자리: 줄과 같은 은백 물결이 초승달을 따라 날아간다 ("그 초승달이 커진 것")
+		_fly(ctx, s, l, s.look.streak_tex, foam, center, dir, side, reach, width * 0.55, width * 0.45, age)
+
+
+static func _fly(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, tex: Texture2D, sw: SwingStripData, center: Vector2, dir: Vector2,
+		side: float, reach: float, width: float, out: float, age: float) -> void:
+	var n := YiBowStroke.spawn(ctx, tex, sw, center, dir, side, reach, 1.0, width)
+	if n == null:
+		return
+	n.arc_half = deg_to_rad(s.cone_deg) * 0.5  # 끝에서는 부채 맨 앞 호의 양끝까지
+	n.arc_r = reach - width * 0.35 + out
+	n.fly_r0 = n.arc_r * l.fly_start_k
+	var chord := 2.0 * n.arc_r * sin(n.arc_half)  # 떠날 때도 이 폭 (좁은 반지름이면 반각을 키워 호가 감긴다)
+	n.fly_half0 = minf(asin(clampf(chord / (2.0 * n.fly_r0), 0.0, 1.0)), deg_to_rad(95.0))
+	n.fly_t0 = sw.draw + l.fly_gap
+	n.fly_t = l.fly_time
+	n._t = age
