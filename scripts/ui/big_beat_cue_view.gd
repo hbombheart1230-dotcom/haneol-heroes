@@ -17,6 +17,7 @@ const PUSH := 1.1
 const PUSH_OK := 1.2
 ## 우두머리에 거는 지금 연출 (BossBreakCheck가 성공·실패·접기 때 찾는다). 연출이 사라지면 지운다.
 const META := &"big_beat_cue_view"
+const GROUP := &"big_beat_cue"
 
 var boss: Enemy
 ## 당긴 카메라와 그 줌 트윈: 끝날 때 아직 우리 트윈이면 되돌린다 (그사이 마무리 줌 등이 가져갔으면 손대지 않음).
@@ -122,6 +123,7 @@ static func _make(b: Enemy, seconds: float, text: String) -> BigBeatCueView:
 	v.boss = b
 	v.label = text
 	v.total = seconds
+	v.add_to_group(GROUP)
 	layer.add_child(v)
 	var host: Node = b.get_tree().current_scene if b.get_tree().current_scene else b.get_tree().root
 	host.add_child(layer)
@@ -171,6 +173,16 @@ static func fail(b: Enemy) -> void:
 static func word_up() -> bool:
 	var v := _word.get_ref() as BigBeatCueView if _word else null
 	return v != null and v.is_inside_tree() and v.stagger_word != "" and v._done > 0.0
+
+
+## 결과 화면으로 멈출 때 (Main._freeze_result): 떠 있던 필살 답 안내·외침·군기 글(BossFlagPrompt)을 모두 걷는다 (제 시간이 남은 만큼 결과 판 위에 겹쳤다, 12-28).
+static func clear_all(tree: SceneTree) -> void:
+	if tree:
+		for v in tree.get_nodes_in_group(GROUP):
+			if v is BigBeatCueView:
+				(v as BigBeatCueView)._close()
+			else:
+				v.get_parent().queue_free()
 
 
 static func dismiss(b: Enemy) -> void:

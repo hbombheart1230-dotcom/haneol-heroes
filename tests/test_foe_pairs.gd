@@ -277,3 +277,21 @@ func test_pair_damage_follows_the_foes_band_and_bosses_pair_only_in_the_hunt() -
 	assert_bool(pairs._bosses()).is_false()
 	FoeHunt._active = true
 	assert_bool(pairs._bosses()).is_true()
+
+
+## 외치는 그림이 없는 중장이 몰이여도 없는 동작을 틀라고 하지 않는다 (12-28: 0.6초 내내 오류가 기록을 채웠다). 있는 적은 외친다.
+func test_shout_pose_only_when_the_sheet_has_it() -> void:
+	var seen := {}
+	for f in ["waegun_captain", "jurchen_archer", "jurchen_elite"]:
+		var path := "res://data/enemies/%s.tres" % f
+		var e := sp.spawn_at(load(path) as EnemyData, Vector2(-500, 500))
+		e.set_physics_process(false)
+		var has: bool = e.data.sprite_sheet != null and e.data.sprite_sheet.has_anim("shout")
+		pairs.herder = e
+		pairs.waiter = a
+		FoePairLook.called(pairs, player)
+		assert_str(EnemySprite.pose_anim(e)).override_failure_message(f).is_equal("shout" if has else "")
+		seen[has] = true
+		e.free()
+	assert_bool(seen.has(true)).is_true()
+	assert_bool(seen.has(false)).override_failure_message("외치는 그림이 없는 적이 하나는 있어야 이 시험이 뜻이 있다").is_true()
