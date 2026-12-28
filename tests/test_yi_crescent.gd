@@ -126,8 +126,8 @@ func test_rows_come_one_by_one_on_the_beat_and_few_stay_clear() -> void:
 				var j := seen.size() - 1
 				if j >= r:
 					continue  # 줄이 다 놓인 뒤 칼마다 다시 긋는 획 (12-28)
-				assert_float(t + l.cut.draw).override_failure_message("row %d" % j).is_less_equal(YiCrescentFx.row_time(l, j, r, total) + FRAME + 0.001)
-				assert_float(t + l.cut.draw).is_greater(YiCrescentFx.row_time(l, j, r, total) - FRAME - 0.001)
+				assert_float(t + l.cut.draw).override_failure_message("row %d" % j).is_less_equal(YiCrescentFx.row_time(l, j, r, total, s) + FRAME + 0.001)
+				assert_float(t + l.cut.draw).is_greater(YiCrescentFx.row_time(l, j, r, total, s) - FRAME - 0.001)
 			var b := c as BladeCutFx
 			b.set_process(false)
 			b._t += FRAME
