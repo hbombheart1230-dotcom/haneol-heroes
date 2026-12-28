@@ -1848,3 +1848,7 @@ msgstr "Cracked ground erupts"
 
 msgid "정복자의 일격으로 가른 땅에\n뇌진격을 치면 판이 솟구쳐 무너진다"
 msgstr "Quake the ground the Conqueror\ncracked: slabs heave and cave in"
+
+#: data/upgrades/yi_sun_sin.tres:description
+msgid "파도격이 한 번 더 벤다\n지나간 길을 곧 한 번 더 울린다"
+msgstr "Tide Strike cuts again\nYour wake echoes once more"

@@ -140,7 +140,8 @@ word = "한 번 더"
 row = &"many"
 line = "파도격이 한 번 더 벤다"
 title = "파도격 · 연파"
-description = "파도격이 한 번 더 벤다"
+description = "파도격이 한 번 더 벤다
+지나간 길을 곧 한 번 더 울린다"
 icon = ExtResource("icon_pado_more")
 color = Color(0.2, 0.85, 0.95, 1)
 max_stacks = 3

@@ -129,7 +129,8 @@ func test_cards_draw_the_card_english() -> void:
 ## 고를 수 있는 패의 글에는 숫자가 없다: 큰 말·한 줄, 고른 뒤 떠오르는 첫 줄 (37). "+12%" 같은 셈은 화면에서 읽히지 않는다.
 func test_no_figures_on_the_cards() -> void:
 	var digits := RegEx.create_from_string("[0-9%]")
-	var pool: Array = (load("res://data/upgrades/filler_cards.tres") as FillerCards).cards.duplicate()
+	var pool: Array = []  # 채움 패의 묶음을 그대로 늘리면 영웅 패가 안 들어간다 (갈래가 정해진 배열)
+	pool.append_array((load("res://data/upgrades/filler_cards.tres") as FillerCards).cards)
 	for h: String in HEROES:
 		pool.append_array((load("res://data/heroes/%s.tres" % h) as HeroData).upgrade_pool.upgrades)
 	var n := 0
