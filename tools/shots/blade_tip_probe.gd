@@ -61,13 +61,16 @@ func _angles() -> void:
 	var m: Node3D = (load(d.model_path) as PackedScene).instantiate()
 	root.add_child(m)
 	var sk := m.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
-	var ap := m.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	var ap := AnimationPlayer.new()
+	m.add_child(ap)
 	var hb := sk.find_bone("RightHand")
 	var tip := Vector3(-30.68, 128.73, 7.69)  # data/vfx/blade_trail.tres yi_sun_sin
 	var foot := sk.get_bone_global_rest(sk.find_bone("RightToeBase")).origin - sk.get_bone_global_rest(sk.find_bone("RightFoot")).origin
 	var fwd := Vector3(foot.x, 0.0, foot.z).normalized()
 	var left := Vector3.UP.cross(fwd)
-	print("[angle] fwd=", fwd, " left=", left)
+	print("[angle] toe fwd=", fwd, " model +Z, right hand rest at ", (sk.global_transform * sk.get_bone_global_rest(hb)).origin - m.global_position)
+	fwd = Vector3(0, 0, 1)
+	left = Vector3.UP.cross(fwd)
 	for c: Dictionary in d.clips:
 		if not String(c.get("key", "")) in ["attack", "attack2", "attack3"]:
 			continue

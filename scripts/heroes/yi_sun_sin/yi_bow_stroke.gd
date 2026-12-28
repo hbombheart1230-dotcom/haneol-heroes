@@ -354,12 +354,12 @@ static func _fly(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, tex: 
 	n.cres_dry = g[8]
 	n.cres_strands = g[9]
 	n.cres_seed = g[10]
-	n.cres_chord0_k = 0.55
+	n.cres_chord0_k = 0.38
 	n.arc_half = deg_to_rad(s.cone_deg) * 0.5
 	n.arc_r = reach  # 앞날이 길이 끝(= 부채 맨 앞)에 닿는다
 	var c0 := n.cres_chord * n.cres_chord0_k  # 시작 모양의 처짐 + 70px (양끝이 순신 앞에서 시작해 감싸지 않게)
 	var r0 := crescent_rc(reach, c0)
-	n.fly_r0 = minf(r0 * (1.0 - cos(asin(minf(c0 * 0.5 / r0, 0.9)))) + 70.0, reach)
+	n.fly_r0 = minf(r0 * (1.0 - cos(asin(minf(c0 * 0.5 / r0, 0.9)))) + 95.0, reach)
 	n.fly_t0 = sw.draw + l.fly_gap
 	n.fly_t = l.fly_time
 	n._t = age
