@@ -70,13 +70,15 @@ static func answer(e: Enemy, d: EnemyAttackData) -> void:
 
 
 ## 달리던 몸이 닿았거나 다 달렸다 (ChargeRun): 땅의 답은 예고 끝이나 정해진 초가 아니라 이때, 몸이 있는 자리에서.
-## 맞아서 멈춘 몸은 못 닿았으니 답하지 않는다. 여기는 땅 울림만 — 터짐 그림(제 붓·말 탄 중장)은 그쪽이 맡고, 있으면 울리지 않는다.
-static func charge_landed(e: Enemy, d: EnemyAttackData) -> void:
+## 맞아서 멈춘 몸은 못 닿았으니 답하지 않는다. 여기는 땅 울림만 — 터짐 그림(제 붓·말 탄 중장)은 그쪽이 맡고, 있으면 울리지 않는다. 울렸으면 true.
+static func charge_landed(e: Enemy, d: EnemyAttackData) -> bool:
 	if StrikeLeadData.skips(e, d) or e._charge_tw == null or e.is_stunned() or d.damage <= 0:
-		return
+		return false
 	var r := rank(e)
 	if r > 0 and d.follow_up == null and _bare_charge(e, d):
 		_ground(e, d.width * 0.8, r)
+		return true
+	return false
 
 
 ## 제 맞는 순간(튀는 땅·붓 획·갈라진 길·기마가 버틴 자리 RiderFx)이 없는 돌진인가.

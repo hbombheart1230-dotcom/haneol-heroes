@@ -28,14 +28,14 @@ static func front(e: Enemy, r: ChargeRun, body: Vector2) -> Vector2:
 ## 닿았다: 몸 앞머리에서.
 static func hit(e: Enemy, r: ChargeRun) -> void:
 	_flash(e, r, true)
-	_burst(e, r, r.from.lerp(r.base, clampf(r.elapsed / r.time, 0.0, 1.0)))
+	_burst(e, r, r.from.lerp(r.base, clampf(r.elapsed / r.time, 0.0, 1.0)), true)
 
 
 ## 미끄러짐까지 끝나 섰다 (트윈의 끝 — 누가 끊었으면 안 온다).
 static func stood(e: Enemy, r: ChargeRun) -> void:
 	if not e.health.is_dead() and not e.is_stunned():
 		_flash(e, r, false)
-		_burst(e, r, e.global_position)
+		_burst(e, r, e.global_position, false)
 
 
 ## '맞았다' 그림(TroopHitFx: 번쩍·붓 호)은 정말 맞은 틀에만, 빗나가 선 자리에는 땅 울림(SlamBeat)과 먼지만 (36, 메인 12-29).
@@ -45,15 +45,15 @@ static func _flash(e: Enemy, r: ChargeRun, landed: bool) -> void:
 		TroopHitFx.strike(e, r.d, int(landed))
 	if not r.flashed:
 		r.flashed = true
-		SlamBeat.charge_landed(e, r.d)
+		r.rang = SlamBeat.charge_landed(e, r.d)
 
 
-static func _burst(e: Enemy, r: ChargeRun, body: Vector2) -> void:
+static func _burst(e: Enemy, r: ChargeRun, body: Vector2, landed: bool) -> void:
 	if r.burst:
 		return
 	r.burst = true
 	if Feedback.instance and Feedback.instance.fx:
-		_draw(e, r.d, front(e, r, body), (r.open - r.from).normalized())
+		_draw(e, r, front(e, r, body), (r.open - r.from).normalized(), landed)
 
 
 ## 이 돌진은 길 대신 맞는 순간만 그리나 (BossElementFx.burst가 묻는다): 떠날 때는 아무것도 안 그리고 터짐에 맡긴다.
@@ -66,7 +66,8 @@ static func _flow(d: EnemyAttackData, fx: EnemyFxSet) -> Resource:
 
 
 ## 터짐 하나: 제 붓의 답 → 기술에 걸린 맞는 순간 → 흐름 터짐 → 맞닿음 그림. 길만 있는 기술 (벤 자국·언 길)은 없음.
-static func _draw(e: Enemy, d: EnemyAttackData, at: Vector2, aim: Vector2) -> void:
+static func _draw(e: Enemy, r: ChargeRun, at: Vector2, aim: Vector2, landed: bool) -> void:
+	var d := r.d
 	var b := EliteBrush.of(e)
 	if b and b.charge and d.length > 1.0:
 		EliteBrush._answer(e, d, b.charge_hit, at, d.width * b.charge_hit_k, 0.0)
@@ -83,7 +84,10 @@ static func _draw(e: Enemy, d: EnemyAttackData, at: Vector2, aim: Vector2) -> vo
 	if fx and _flow(d, fx):
 		FlowBurstFx.play(Feedback.instance.fx, _flow(d, fx), at, aim, d.width)
 		return
-	_impact(e, d, fx, at, aim)
+	if landed:
+		_impact(e, d, fx, at, aim)
+	elif fx and not r.rang:  # 빗나가 선 자리: 밝은 맞닿음 그림 없이 바닥 먼지만
+		GroundHitFx.burst(at, d.width * 0.5, false, false, GroundHitFx.troop_kind())
 
 
 ## 맞닿음 그림 (EnemyAttackFx.strike의 끝과 같은 셈, 자리만 몸 앞머리).

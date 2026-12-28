@@ -21,6 +21,7 @@ var _rear := -INF  # 지난 틱 몸 뒤꿈치 (띠 위 거리): 그보다 뒤는
 var _fresh := true
 var burst := false  # 터짐을 이미 그렸나 (ChargeFx)
 var flashed := false  # 병종 번쩍(TroopHitFx)도
+var rang := false  # 땅이 울렸나 (SlamBeat)
 
 
 static func deferred(a: EnemyAttack) -> bool:

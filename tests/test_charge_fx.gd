@@ -191,12 +191,37 @@ func test_a_missed_run_never_says_hit() -> void:
 		assert_object(e.charge_run).override_failure_message(id).is_null()
 		assert_int(hero.health.current).is_equal(9999)
 		e.attack.last_hit = true
+		var road := _arts()
 		ChargeFx.stood(e, r)
 		assert_bool(r.burst and r.flashed).override_failure_message(id).is_true()
 		assert_int(PaintFlashLayer.shared().live_count()).override_failure_message(id).is_equal(0)
-		if id == "fg_clan_chief":
-			assert_int(GroundHitFx.shared()._live).is_greater(0)
+		assert_int(_arts()).override_failure_message(id).is_equal(road)  # 군대의 밝은 맞닿음 그림도 없다
+		if id != "fg_soldier":
+			assert_int(GroundHitFx.shared()._live).override_failure_message(id).is_greater(0)
 		e.free()
+	Feedback.instance = was
+
+
+## 군대 공용 맞닿음 그림 수 (그림 층의 조각).
+func _arts() -> int:
+	var n := 0
+	for l in StrikeLead._layers():
+		n += l._items.size() + l._strips.size()
+	return n
+
+
+## 끝 틱에 섰다가 먼저, 맞음이 뒤에 와도: 맞았다 그림은 나오고 땅의 답은 한 번뿐.
+func test_a_hit_right_after_the_stand_is_still_shown() -> void:
+	var was := Feedback.instance
+	_layer()
+	var e := _launched("fg_clan_chief", Vector2(0, 340))
+	var r := e.charge_run
+	ChargeFx.stood(e, r)
+	assert_int(PaintFlashLayer.shared().live_count()).is_equal(0)
+	var n := GroundHitFx.shared()._live
+	ChargeFx.hit(e, r)
+	assert_int(PaintFlashLayer.shared().live_count()).is_greater(0)
+	assert_int(GroundHitFx.shared()._live).is_equal(n)
 	Feedback.instance = was
 
 
