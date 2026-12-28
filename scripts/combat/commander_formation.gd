@@ -297,6 +297,8 @@ static func parting(e: Enemy) -> Vector2:
 			continue
 		if ranks:
 			out += BossRanks.push(e.global_position - ahead(o), BossRanks.body_of(e), BossRanks.body_of(o), e._seed_id() < o._seed_id())
+			if o.data.is_boss and BossRanks.landing(o) != Vector2.INF:  # 내닫는 대장: 지금 있는 데서도 비킨다
+				out += BossRanks.push(e.global_position - o.global_position, BossRanks.body_of(e), BossRanks.body_of(o), e._seed_id() < o._seed_id())
 			continue
 		out += part_push(e.global_position - ahead(o), gap_of(e, o), e._seed_id() < o._seed_id())
 	return out * CommanderSpacing.data().part_push
@@ -306,6 +308,9 @@ static func parting(e: Enemy) -> Vector2:
 static func ahead(o: Enemy) -> Vector2:
 	if not o.data.is_boss or (CommanderSpacing.data().rank_on and (o.is_stunned() or o.is_frozen())):  # 멎은 대장의 velocity는 멎기 전 값이 남아 있다 (12-29: 무너진 대장을 100px 어긋난 데서 비키던 것)
 		return o.global_position
+	var land := BossRanks.landing(o) if CommanderSpacing.data().rank_on else Vector2.INF
+	if land != Vector2.INF:
+		return land
 	return o.global_position + o.velocity * CommanderSpacing.data().boss_ahead
 
 

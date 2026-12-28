@@ -77,6 +77,14 @@ static func left_count(angles: Array) -> int:
 	return clampi(angles.filter(func(a: float) -> bool: return a < 0.0).size(), n / 2, n - n / 2)
 
 
+## 따라붙는 내닫기(예고 중이거나 내닫는 중)의 대장이 내려설 자리, 아니면 INF: 옆 적장이 미리 길을 튼다 (12-29 재기: 겹침의 절반 가까이가 대장이 내닫아 온 순간 시작됐다).
+static func landing(boss: Enemy) -> Vector2:
+	var c := MetaRef.live(boss, BossChaseDash.META) as BossChaseDash
+	if c == null or not c.busy():
+		return Vector2.INF
+	return boss.global_position + c.dir * (c._left if c.state == BossChaseDash.State.DASH else c.travel)
+
+
 static func axis_of(boss: Enemy, hero: Node2D) -> Vector2:
 	var off := CommanderFormation.ahead(boss) - hero.global_position
 	return off.normalized() if off.length() > 40.0 else CommanderFormation._front
