@@ -218,3 +218,25 @@ func test_breaking_it_earns_the_full_rest() -> void:
 	assert_int(pairs.step).is_equal(FoePairs.Step.REST)
 	assert_float(pairs.left).is_greater(FoePairs.table().boss_every(1) - 1.0)
 	assert_int(boss.attack.state).is_equal(S.READY)
+
+
+## 전장 장치의 예고가 떠 있으면 시작하지 않는다.
+func test_it_waits_for_the_stage_hazard() -> void:
+	_fight("yodong_402", 1)
+	var hz: StageHazards = auto_free(StageHazards.new())
+	add_child(hz)
+	hz.add_to_group(StageHazards.GROUP)
+	var gun: FakeHazard = auto_free(FakeHazard.new())
+	gun.clock = HazardClock.new(StageHazardData.new())
+	gun.clock.warn = 0.5
+	hz.add_child(gun)
+	assert_bool(gun.clock.warning()).is_true()
+	_run(12.0, func() -> bool: return pairs.step != FoePairs.Step.REST)
+	assert_int(pairs.step).is_equal(FoePairs.Step.REST)
+	gun.clock.warn = -1.0
+	_run(6.0, func() -> bool: return pairs.step != FoePairs.Step.REST)
+	assert_int(pairs.step).is_equal(FoePairs.Step.CALL)
+
+
+class FakeHazard extends Node2D:
+	var clock: HazardClock

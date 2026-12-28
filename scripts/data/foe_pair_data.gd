@@ -22,7 +22,7 @@ extends Resource
 ## 몰이의 공격이 영웅에게 닿는 때와 대장의 공격이 떨어지는 때 사이 최소 (초). 몰이가 쏘는 적이면 화살이 날아가는 만큼 대장의 예고를 늦춘다.
 @export var boss_gap: float = 0.4
 ## 몰이가 화면 끝에서 이만큼 (px) 안쪽일 때만 시작한다.
-@export var boss_edge: float = 60.0
+@export var boss_edge: float = 110.0
 ## 적장 사냥에서는 대장도 짝이 되고 (대장 + 중장, 대장 둘), 대장이 살아 있어도 협공한다 (필살이 없는 모드, 메인 12-24).
 @export var hunt_bosses: bool = true
 ## 짝이 된 뒤 첫 협공까지 (초).
