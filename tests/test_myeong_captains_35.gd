@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 명량 중장·정예 (12-28 사용자 "정예 왤케 쎄?"): 멀리서 떨어지던 빠른 공격 없음, 큰 한 방의 틈, 두 번 들이치기의 몫.
+## 명량 중장·정예 (12-28 사용자 "정예 왤케 쎄?"): 멀리서 떨어지던 빠른 공격 없음, 두 번 들이치기의 몫.
 
 const RAID := "res://data/enemies/my_raid_warrior.tres"
 const ADMIRAL := "res://data/enemies/my_vice_admiral.tres"
@@ -46,20 +46,12 @@ func test_raid_warrior_quick_attack_is_a_close_cut() -> void:
 		assert_float(_part(cut, lv)).is_equal_approx(_d().small_frac_by_level[lv], 0.001)
 		var big := _with(out, CommanderKit.BIG)
 		assert_int(big.size()).is_equal(1)
-		assert_bool((big[0] as EnemyAttackData).leap).is_true()  # 큰 공격은 뛰어들기 그대로
-
-
-func test_admiral_and_inferno_big_hits_leave_a_gap() -> void:
-	var cone := _with(_shape((load(ADMIRAL) as EnemyData).patterns, CommanderKit.Tier.MID, 0), CommanderKit.BIG)[0] as EnemyAttackData
-	assert_float(cone.windup).is_equal_approx(1.15, 0.001)
-	assert_float(cone.cooldown).is_equal_approx(2.4, 0.001)
-	assert_float(cone.follow_up.cooldown).is_equal_approx(2.4, 0.001)  # 피한 자리 다시 친 뒤에도
-	assert_float(cone.radius).is_equal(240.0)
-	var slam := _with(_shape((load(INFERNO) as EnemyData).patterns, CommanderKit.Tier.MID, 0), CommanderKit.BIG)[0] as EnemyAttackData
-	assert_int(int(slam.kind)).is_equal(int(EnemyAttackData.Kind.SLAM))
-	assert_float(slam.windup).is_equal_approx(1.0, 0.001)
-	assert_float(slam.cooldown).is_equal_approx(2.4, 0.001)
-	assert_float(slam.follow_up.cooldown).is_equal_approx(2.4, 0.001)
+		var leap := big[0] as EnemyAttackData
+		assert_bool(leap.leap).is_true()  # 큰 공격은 뛰어들기 그대로
+		assert_float(leap.windup).is_equal_approx(1.3, 0.001)
+		assert_object(leap.follow_up).is_null()  # '피한 자리 다시' 없음
+		assert_float(leap.recovery).is_equal_approx(2.4, 0.001)
+		assert_float(leap.cooldown).is_greater_equal(2.4)  # 회복이 끊겨도 (휘청) 쉼은 남는다
 
 
 ## 어떤 둘이 뽑혀도: 두 번 들이치기를 다 맞아도 이웃 전장(45 + 45)을 넘지 않고, 화면을 가로지르는 칼 줄 띠는 제 예고 0.9초를 지킨다.

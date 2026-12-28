@@ -89,7 +89,7 @@ static func shape(src: Array, t: Tier, d: CommanderThreatData, level: int = -1) 
 		for i in out.size():
 			var a := out[i] as EnemyAttackData
 			var mine := i == big_i or (t == Tier.MID and BigHit.is_big(a) and plain(a))
-			if mine and a.kind != EnemyAttackData.Kind.SHOOT and a.follow_up == null:
+			if mine and not a.kit_no_read and a.kind != EnemyAttackData.Kind.SHOOT and a.follow_up == null:
 				out[i] = with_read(a, d, level)
 	return out.map(retrait)
 
