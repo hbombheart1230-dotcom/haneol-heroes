@@ -10,7 +10,7 @@ static var _quiet := {}
 
 ## e의 띠를 지금 가늘게 그릴지. 프레임마다 한 번 모든 졸병 띠를 보고 정한다.
 static func quiet(e: Enemy) -> bool:
-	if not TelegraphStyleData.default().overlap_thin or not e.is_inside_tree():
+	if not TelegraphStyleData.default().overlap_thin or not e.is_inside_tree() or TellFirst.is_first(e):  # 영웅에게 먼저 닿을 띠는 늘 또렷하게
 		return false
 	var f := Engine.get_process_frames()
 	if f != _frame:
@@ -28,12 +28,15 @@ static func forget() -> void:
 ## 근접 졸병 (우두머리·중간·정예·갑옷 중장 아님)의 띠 예고인지. 중장의 큰 돌진은 늘 또렷하게.
 static func eligible(e: Enemy) -> bool:
 	var a := e.attack
-	if a == null or a.state != EnemyAttack.State.WINDUP or e.data == null or e.is_queued_for_deletion():
-		return false
-	if e.data.is_boss or e.data.is_elite or e.data.boss_feel != null or e.data.super_armor:
+	if a == null or a.state != EnemyAttack.State.WINDUP or e.is_queued_for_deletion() or not is_grunt(e):
 		return false
 	var k := a.data.kind
 	return k == EnemyAttackData.Kind.CHARGE or k == EnemyAttackData.Kind.PULL or k == EnemyAttackData.Kind.THRUST
+
+
+## 졸병 (우두머리·중간·정예·갑옷 중장 아님).
+static func is_grunt(e: Enemy) -> bool:
+	return e.data != null and not (e.data.is_boss or e.data.is_elite or e.data.boss_feel != null or e.data.super_armor)
 
 
 static func _bands(tree: SceneTree) -> Array:

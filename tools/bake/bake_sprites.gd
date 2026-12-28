@@ -268,6 +268,8 @@ func _bake(job: Dictionary) -> void:
 					ProcGallop.pose(_skel, job["gallop"], _gallop, anim["key"], f, frames)
 				if anim.has("level"):  # 겨누는 것의 끝을 앞쪽 수평으로 (총병)
 					LevelWeapon.apply(_pivot, _skel, anim["level"], Basis(Vector3.UP, _face) * Vector3(0, 0, 1))
+				if anim.has("aims"):  # 칸마다 무기 끝이 향할 쪽 (LevelWeapon.aim_dir, 없는 적은 그대로)
+					LevelWeapon.aim(_pivot, _skel, anim, d, f, _face)
 				if _shield:
 					ShieldProp.place(_shield, _skel, job["shield"], String(anim.get("shield", "hold")), float(f) / maxi(frames - 1, 1), _face)
 				await RenderingServer.frame_post_draw
