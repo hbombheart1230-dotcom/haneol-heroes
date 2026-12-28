@@ -5,9 +5,19 @@ extends RefCounted
 ## 치기 바로 앞에 빠르게 넘어가 → 맞는 순간 strike_cell. 그림 칸만 고른다: 예고 길이·판정·피해는 그대로. 값은 BossMotionData.grunt_*.
 
 
+## 지금 공격의 [가장 젖힌 칸, 맞는 순간 칸] (없으면 -1). 같은 몸짓을 쓰는 근접 공격으로 바뀌었으면(잔매처럼 여러 적이 함께 쓰는 성질)
+## 칸은 시트마다 다르므로 그 적의 원래 공격 값을 쓴다. 쏘기·던지기·돌진은 맞는 때가 따로라 그대로.
+static func cells(e: Enemy) -> Vector2i:
+	var d := e.attack.data
+	if d.strike_cell < 0 and d.peak_cell < 0 and e.data and e.data.attack and d != e.data.attack and d.anim == e.data.attack.anim and d.lob == null \
+			and d.kind in [EnemyAttackData.Kind.SLAM, EnemyAttackData.Kind.CONE, EnemyAttackData.Kind.THRUST]:
+		d = e.data.attack
+	return Vector2i(d.peak_cell, d.strike_cell)
+
+
 ## 지금 예고에 보일 칸.
-static func cell(a: EnemyAttack, strike: int) -> int:
-	return pick(a.windup_ratio(), EnemyAttackPhase.strike_left(a), maxf(a._windup_total, 0.001), mini(a.data.peak_cell, strike), strike, BossMotionData.get_default())
+static func cell(a: EnemyAttack, peak: int, strike: int) -> int:
+	return pick(a.windup_ratio(), EnemyAttackPhase.strike_left(a), maxf(a._windup_total, 0.001), mini(peak, strike), strike, BossMotionData.get_default())
 
 
 ## 순수 계산: 진행 0~1, 칠 때까지 남은 초, 예고 길이 → 칸.

@@ -4,7 +4,7 @@ extends GdUnitTestSuite
 
 const IDS: Array[String] = ["chaser", "cc_beetle", "mk_beetle", "cc2_beetle", "waegun_soldier", "tsushima_wako", "silla_wae_soldier",
 	"silla_wae_jumper", "silla_wae_veteran", "yodong_soldier", "yodong_sapper", "yodong_spear", "noryang_ashigaru", "myeong_ashigaru",
-	"noryang_assassin", "noryang_dark_ninja", "tsushima_wako_a", "cc2_insect", "fg_call_soldier",
+	"noryang_assassin", "noryang_dark_ninja", "cc2_insect", "fg_call_soldier",
 	"cc_mouse", "mk_mouse", "cc2_mouse"]
 
 
@@ -24,6 +24,7 @@ func test_only_baked_melee_grunts_and_a_real_frame() -> void:
 		assert_int(d.attack.strike_cell).is_between(d.sprite_sheet.strike_frame("attack"), d.sprite_sheet.frame_count("attack") - 1)
 		assert_int(d.attack.peak_cell).is_between(1, d.attack.strike_cell - 1)
 		assert_bool(d.attack.kind == EnemyAttackData.Kind.SHOOT).is_false()
+		assert_object(d.attack.lob).is_null()  # 던지는 적: 항아리가 손을 떠나는 때는 맞는 때가 아니다
 		assert_bool(ResourceLoader.exists("res://data/live3d/%s.tres" % id)).is_false()
 
 
@@ -95,3 +96,22 @@ func test_every_marked_enemy_is_listed() -> void:
 		var d := load("res://data/enemies/" + f) as EnemyData
 		if d and d.attack and (d.attack.strike_cell >= 0 or d.attack.peak_cell >= 0):
 			assert_array(IDS).contains([f.get_basename()])
+
+
+## 여러 적이 함께 쓰는 잔매(growth_jab)로 바뀌어도 그 적의 칸: 두 타 모두. 돌진으로 바뀌면 그대로 둔다.
+func test_shared_jab_uses_the_foes_own_cells() -> void:
+	var jab: EnemyAttackData = load("res://data/enemies/traits/growth_jab.tres")
+	for id in IDS:
+		var e: Enemy = auto_free((load("res://scenes/enemy.tscn") as PackedScene).instantiate())
+		e.data = load("res://data/enemies/%s.tres" % id)
+		e.target = _player()
+		add_child(e)
+		e.set_physics_process(false)
+		var own := Vector2i(e.data.attack.peak_cell, e.data.attack.strike_cell)
+		for d: EnemyAttackData in [jab, jab.follow_up]:
+			e.attack.data = d
+			assert_vector(GruntSwing.cells(e)).is_equal(own)
+		var run := EnemyAttackData.new()
+		run.kind = EnemyAttackData.Kind.CHARGE
+		e.attack.data = run
+		assert_vector(GruntSwing.cells(e)).is_equal(Vector2i(-1, -1))
