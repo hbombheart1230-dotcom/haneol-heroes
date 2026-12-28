@@ -25,6 +25,8 @@ static func fire(s: BladeStormSkill, ctx: SkillContext, center: Vector2, dir: Ve
 		var start := maxf(total - BREATH - FLY - (2 - j) * GAP, 0.0)
 		_later(ctx, start, func() -> void:
 			_fly(s, ctx, center, dir, SIZES[j], FLY))
+	if draw and YiFinalWave.on(s):
+		YiFinalWave.sweep(ctx, s, center, dir, total)
 	_later(ctx, total, func() -> void:
 		if draw:
 			_fly(s, ctx, center, dir, FINAL_K, FINAL_FLY)
@@ -32,7 +34,7 @@ static func fire(s: BladeStormSkill, ctx: SkillContext, center: Vector2, dir: Ve
 		_pierce(s, ctx, center, dir, dmg_hit))
 
 
-## 완성 칼바람과 같은 재료: 앞 셋은 물결 획(wave_strip), 막타는 큰 획(kalbaram_final_b). 폭은 그대로 칼끝 FROM에서 line_len까지 가속하며 날아간다.
+## 완성 칼바람과 같은 재료: 넷 다 물결 획(wave_strip), 막타는 29의 훑는 획(YiFinalWave.sweep)이 정면을 지날 때 떠난다. 폭은 그대로 칼끝 FROM에서 line_len까지 가속하며 날아간다.
 static func _fly(s: BladeStormSkill, ctx: SkillContext, center: Vector2, dir: Vector2, size: float, flight: float) -> void:
 	var l := s.look.crescent
 	var k := size / FINAL_K
@@ -42,9 +44,8 @@ static func _fly(s: BladeStormSkill, ctx: SkillContext, center: Vector2, dir: Ve
 	sw.peak_at = 1.0
 	sw.hold = flight
 	sw.dry = 0.08
-	var last := size >= FINAL_K
-	var th := l.final_px * minf(chord / 550.0, 1.0) * GrowthStep.k(l.thick_by_stage, s.vfx_level) if last else YiBowStroke.wave_px(s) * k
-	var n := YiBowStroke.crescent(ctx, s, sw, center, dir, 1.0, th, chord, s.line_len, not last)
+	var th := YiBowStroke.wave_px(s) * k
+	var n := YiBowStroke.crescent(ctx, s, sw, center, dir, 1.0, th, chord, s.line_len)
 	if n == null:
 		return
 	n.fly_r0 = FROM + 40.0
@@ -63,10 +64,11 @@ static func _pierce(s: BladeStormSkill, ctx: SkillContext, center: Vector2, dir:
 	var r0 := FROM + 40.0
 	var rc := YiBowStroke.crescent_rc(0.0, visible_width(s))
 	var splashed := [false]
+	var struck := YiFinalWave.sweep_hits(s, ctx, center, dir, dmg_hit) if YiFinalWave.on(s) else {}  # 훑는 획이 닿는 가까운 적은 그 순간
 	for en in ctx.enemies_in_radius(center, s.line_len + 40.0):
 		var rel := en.global_position - center
 		var along := rel.dot(dir)
-		if along < 0.0 or along > s.line_len:
+		if along < 0.0 or along > s.line_len or struck.has(en.get_instance_id()):
 			continue
 		var id := en.get_instance_id()  # 번호로 쥔다: 나는 동안 지워진 적을 쥔 람다는 오류 줄을 낸다
 		var y := minf(absf(rel.dot(dir.orthogonal())), rc * 0.9)
@@ -102,68 +104,3 @@ static func final_radius(s: BladeStormSkill) -> float:
 ## 막타 초승달의 보이는 폭 (px, 날아가는 방향에 수직인 현) — 맞는 폭은 이것의 WIDTH_K배.
 static func visible_width(s: BladeStormSkill) -> float:
 	return 2.0 * s.radius * FINAL_K * sin(deg_to_rad(YiCrescentFx.last_deg(s)) * 0.5)
-
-
-## 다 채움(넓게·많이 모두 가득) 새 붓획 막타: 길이 끝(radius) 너머 겨눈 쪽 화면 끝까지 날아간다 (사용자 12-28, 화면 끝까지는 상한 1100, 거기에 꼬리 길이를 더한다).
-static func exits(s: BladeStormSkill) -> bool:
-	var lv := s.vfx_level
-	return s.look != null and s.look.crescent != null and s.look.crescent.tex_stroke and not s.is_line() and SkillRows.packed(lv) \
-		and SkillRows.wide_of(lv) >= SkillRows.full() and SkillRows.many_of(lv) >= SkillRows.full()
-
-
-## 길이 끝 너머로 더 나갈 거리 (화면 끝은 지금 카메라가 보는 곳, 폴드 펼침도 그대로). 아니면 0.
-static func exit_px(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vector2) -> float:
-	if not exits(s) or ctx == null or ctx.player == null or not ctx.player.is_inside_tree():
-		return 0.0
-	var vp := ctx.player.get_viewport()
-	var r: Rect2 = vp.get_canvas_transform().affine_inverse() * vp.get_visible_rect()
-	var t := INF
-	if absf(dir.x) > 0.001:
-		t = minf(t, ((r.end.x if dir.x > 0.0 else r.position.x) - center.x) / dir.x)
-	if absf(dir.y) > 0.001:
-		t = minf(t, ((r.end.y if dir.y > 0.0 else r.position.y) - center.y) / dir.y)
-	# 앞날만이 아니라 뒤로 처진 양 끝과 굵기까지 화면 밖으로 (앞날만 나가면 몸통이 화면 끝에 걸려 멈춘다)
-	var chord := 2.0 * s.radius * sin(deg_to_rad(s.cone_deg) * 0.5)
-	var rc := YiBowStroke.crescent_rc(s.radius, chord)
-	var tail := rc - sqrt(maxf(rc * rc - chord * chord * 0.25, 0.0)) + s.look.crescent.final_px * GrowthStep.k(s.look.crescent.thick_by_stage, s.vfx_level)
-	return maxf(minf(t + 60.0, 1100.0) + tail - s.radius, 0.0)
-
-
-const EXIT_META := &"kal_exit_px"  ## 이 시전에서 그린 나가는 거리 (YiBowStroke.last): 떠난 뒤 카메라가 움직여도 그린 만큼만 맞는다
-
-
-## 길이 끝 밖 적: 막타 앞날이 그 자리를 지나는 때 한 번 (폭은 그려진 현 안쪽). struck = 막타를 이미 맞은 적(몸이 길이 끝에 걸친 적)은 뺀다.
-static func exit_hits(s: BladeStormSkill, ctx: SkillContext, center: Vector2, dir: Vector2, struck: Dictionary, dmg_hit: Callable) -> void:
-	var out := float(ctx.get_meta(EXIT_META, 0.0)) if exits(s) else 0.0
-	if out <= 0.0:
-		return
-	var chord := 2.0 * s.radius * sin(deg_to_rad(s.cone_deg) * 0.5)
-	var rc := YiBowStroke.crescent_rc(s.radius, chord)
-	for en in ctx.enemies_in_radius(center, s.radius + out):
-		var rel := en.global_position - center
-		var y := absf(rel.dot(dir.orthogonal()))
-		if struck.has(en.get_instance_id()) or rel.length() <= s.radius or rel.dot(dir) <= 0.0 or y > chord * 0.5:
-			continue
-		var z := maxf(rel.dot(dir) + rc - sqrt(maxf(rc * rc - y * y, 0.0)) - s.radius, 0.0) / YiBowStroke.EXIT_V
-		if z * YiBowStroke.EXIT_V > out:  # 그 자리의 앞날이 거기까지 못 간다 (양 끝은 가운데보다 뒤처진다)
-			continue
-		var id := en.get_instance_id()
-		TickDelay.after(ctx.player, (-1.0 + sqrt(1.0 + 12.0 * z)) / 6.0, func() -> void:
-			var who: Enemy = instance_from_id(id) if is_instance_id_valid(id) else null
-			if not ctx.stopped and who != null and is_instance_valid(ctx.player) and not ctx.player.is_dead() \
-					and absf((who.global_position - center).dot(dir.orthogonal())) <= chord * 0.5:  # 그새 옆으로 빠진 적은 안 맞는다
-				dmg_hit.call(who))
-
-
-## 막타 앞날이 닿는 순간 물보라 (초승달을 따라 다섯 곳).
-static func spray(ctx: SkillContext, center: Vector2, dir: Vector2, reach: float, chord: float, delay: float) -> void:
-	if Feedback.instance == null or Feedback.instance.kill_fx == null:
-		return
-	var rc := YiBowStroke.crescent_rc(reach, chord)
-	TickDelay.after(ctx.player, delay, func() -> void:
-		if ctx.stopped or Feedback.instance == null or Feedback.instance.kill_fx == null:
-			return
-		for k in 5:
-			var x := (float(k) / 4.0 * 2.0 - 1.0) * chord * 0.5
-			var at := center + dir * (reach - (rc - sqrt(maxf(rc * rc - x * x, 0.0)))) + dir.orthogonal() * x
-			Feedback.instance.kill_fx.drops(at, dir.rotated(x / maxf(chord, 1.0) * 0.8), 4, Color(0.78, 0.9, 1.0), 0.9, 1.0))

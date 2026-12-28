@@ -113,20 +113,13 @@ static func rows(s: BladeStormSkill, n: int, total := -1.0) -> int:
 	return clampi(5 + wide + maxi(s.extra_cuts, 0), 2, maxi(n - 2, 2))
 
 
-const FINALE_DRAW := 0.12  ## YiBowStroke.last의 첫 긋기 초 (막타 그림이 순신 앞을 떠나기까지)
 const SWING_END := 0.1  ## 휘두름이 시작한 뒤 이 초 안에 칼이 앞을 지난다 (칼끝 표 33)
 
 
-## 막타 그림이 순신 앞에서 떠나는 때 (총 시간 안): 이때 당김 동작의 칼이 앞을 지난다.
-static func leave_at(s: BladeStormSkill, total: float) -> float:
-	var l := s.look.crescent
-	return total - (FINALE_DRAW + (l.fly_gap + l.fly_time if l != null else 0.0))
-
-
-## 막타 앞 당김이 시작하는 때 (BodyMotion.blink pull_at).
+## 막타 앞 당김이 시작하는 때 (BodyMotion.blink pull_at): 막타(total, YiFinalWave.hit_total)에 칼이 앞을 지난다.
 static func pull_at(s: BladeStormSkill, total: float) -> float:
 	var m := s.look.body_motion if s.look else null
-	return leave_at(s, total) - (m.pull_lead if m != null else 0.17)
+	return total - (m.pull_lead if m != null else 0.17)
 
 
 ## 휘두름 수 (= 그리는 초승달 수): 당김이 시작하기 전에 끝까지 휘두를 수 있는 만큼.
@@ -299,9 +292,6 @@ static func last(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Ve
 static func _sweep(ctx: SkillContext, s: BladeStormSkill, d: BladeCutData, center: Vector2, dir: Vector2, hit_in: float, size: float,
 		side: float) -> void:
 	var l := s.look.crescent
-	if l.tex_stroke:
-		YiBowStroke.last(ctx, s, l, center, dir, hit_in, size, side)
-		return
 	if l.last_px > 0.0:  # 막타 띠 두께는 px (반지름이 커져도 굵어지지 않고 장마다 thick_by_stage, 작은 앞 획은 6할)
 		d = d.duplicate() as BladeCutData
 		d.depth = l.last_px * GrowthStep.k(l.thick_by_stage, s.vfx_level) * (0.6 if side < 0.0 else 1.0) / maxf(s.radius * size, 1.0)

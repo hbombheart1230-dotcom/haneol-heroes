@@ -92,14 +92,15 @@ var _swing := false
 func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	var c := clampf(charge, 0.0, 1.0)
 	var n := cut_count(c)
-	var total := cut_total(c)
+	var span := cut_total(c)
+	var total := YiFinalWave.hit_total(self, span)  # 막타 때 (흰 줄이 멀리 가는 동안도 span까지는 칼질)
 	var gap := total / float(n - 1)
 	var center := ctx.player.global_position
 	var dir := aim(ctx)
 	var dmg := charge_scaling.damage_at(min_damage, max_damage, c) if charge_scaling else roundi(lerpf(min_damage, max_damage, c))
 	var small := maxi(roundi(dmg * (1.0 - final_share) / float(maxi(n - 1 - maxi(extra_cuts, 0), 1))), 1)  # 칼 수가 늘면 한 칼 피해는 그대로 (총 피해가 칼 수만큼 늘어난다, 패 v4 '잔칼'이 정말 한 번 더 맞게)
 	var last := maxi(dmg - small * (n - 1 - maxi(extra_cuts, 0)), 1)  # 큰 칼은 원래 몫 그대로 (잔칼이 늘어도 줄지 않는다, 12-25 검토)
-	var run := YiStormRun.begin(ctx, self, center, dir, total)  # 무적·제자리, 도중에 떠나면 그림자
+	var run := YiStormRun.begin(ctx, self, center, dir, span, total)  # 무적·제자리, 도중에 떠나면 그림자
 	ctx.player.facing = dir
 	_swing = YiSwingStroke.on()  # 사임당 방식 시제품 (12-18): 정리판 그림 그대로, 칼질 박자대로 그어지며 자람
 	var flurry := look != null and look.flurry
@@ -144,7 +145,7 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 				return
 			if kk == n - 1:
 				_final(ctx, center, dir, last, c, pre)
-				run.done()
+				run.finish_in(span - total)
 			else:
 				run.hits += _cut(ctx, center, dir, kk, n, gap, small)
 				if kk <= side_cuts * 2:
@@ -266,14 +267,14 @@ func _final(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, c: float
 	if is_line():  # 막타는 날아가는 초승달 (BladeLineFly.fire가 cast에서 미리 걸어 둠)
 		SkillMultiHit.finale(ctx)
 		return
-	var struck := {}
-	for en in ctx.enemies_in_radius(center, radius):  # 막타도 그려진 끝(radius)까지 (그림이 닿으면 화면 밖이라도, 12-28)
-		if not in_cone(center, dir, en.global_position):
-			continue
-		struck[en.get_instance_id()] = true
+	var strike := func(en: Enemy) -> void:
 		ComboSteps.push_out(en, center, final_launch, final_knockback)
 		ctx.hit(en, _vs(en, maxi(dmg - int(pre.get(en.get_instance_id(), 0)), 1)), true)
-	BladeLineFly.exit_hits(self, ctx, center, dir, struck, func(en: Enemy) -> void: ctx.hit(en, _vs(en, dmg), true))  # 다 채움: 길이 끝 밖 적도 앞날이 지날 때 (BladeLineFly)
+	if YiFinalWave.on(self):  # 가까이는 훑는 획이 지날 때, 그 너머는 흰 줄이 닿을 때
+		YiFinalWave.hits(self, ctx, center, dir, strike)
+	else:
+		for en in ctx.enemies_in_radius(center, radius).filter(func(e: Enemy) -> bool: return in_cone(center, dir, e.global_position)):
+			strike.call(en)
 	SkillMultiHit.finale(ctx)
 	ctx.impact(center + dir * radius * 0.55, dir, radius * 0.6)
 	BladeStormFx.final(ctx, self, center, dir, not _swing)

@@ -81,12 +81,18 @@ extends Resource
 @export var up_extra: float = 0.0  ## 위로 쏠 때 첫 줄을 더 앞으로 (몸 그림 끝에서 90px 비움), 먼 줄로 갈수록 0
 @export var tex_stroke: bool = false  ## 33: 평평한 채움 대신 29의 붓획 재료(wave_strip 결·kalbaram_final_b)를 휜 띠(YiBowStroke 원호)에 입힌다
 @export var fly_start_k: float = 0.3  ## 막타: 영웅 앞에서 이 몫의 반지름으로 그어져
-@export var fly_gap: float = 0.06  ## 짧은 숨 (초) 뒤
 @export var fly_time: float = 0.2  ## 이 시간에 길이 끝까지 날아간다 (끝 = 맞는 순간)
 @export var row_draw: float = 0.12  ## 줄 하나 그어지는 시간 (초)
 @export var wave_px: PackedFloat32Array = PackedFloat32Array([48.0, 56.0, 64.0, 72.0, 80.0])  ## 붓획 잔 칼 물결 그림 높이 px, 넓게 장마다 (29: 20 × 2.4~4.0)
-@export var final_px: float = 168.0  ## 붓획 막타 그림 높이 px (29: 140 × 1.2), 장마다 thick_by_stage
-@export var final_lead: float = 0.38  ## 막타 그림 위쪽 빈 칸 몫: 이만큼 앞으로 당겨 보이는 앞날이 맞는 앞날에 닿게 (kalbaram_final_b를 잰 값)
+## 막타 (YiFinalWave): 29의 훑는 획 — 장마다 29의 반경(px, × final_stroke_len_k = 획 길이)·훑는 각·보이는 끝 몫
+@export var sweep_r: PackedFloat32Array = PackedFloat32Array([334.0, 379.5, 379.5, 387.0, 391.0])
+@export var sweep_deg: float = 220.0
+@export var sweep_tip_k: float = 0.9
+@export var finale_early: float = 0.44  ## 막타가 칼질 총 시간보다 앞서는 초 (그동안 흰 줄이 멀리 간다)
+@export var wave_from: float = 130.0  ## 흰 줄이 떠나는 거리 px (칼끝)
+@export var wave_round: Vector2 = Vector2(0.5556, 0.8)  ## 흰 줄의 휨 (반지름 ÷ 현) 가장 둥근·가장 곧은
+@export var wave_thin: float = 0.55  ## 길이 끝에서 남는 굵기 몫
+@export var wave_dry: float = 0.2  ## 끝에서 풀어지는 초
 @export var last_px: float = 0.0  ## > 0이면 막타 띠 두께 px (반지름과 떼어서), 장마다 thick_by_stage
 @export var brush_ink: Color = Color.WHITE
 ## 잔 칼 획 길이·휨의 기준 반지름 (px): 닿는 끝이 앞으로 넓어져도 획을 늘이지 않는다 (자리만 앞으로). 0 = 반지름 그대로.
