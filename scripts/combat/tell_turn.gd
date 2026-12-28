@@ -38,6 +38,7 @@ static func reset() -> void:
 	_tells = []
 	_key = []
 	joining = false
+	ShotTurns.reset()
 
 
 ## 새 예고를 미뤄야 하나 (EnemySetup hush_hold).
@@ -51,6 +52,10 @@ static func holds(e: Enemy) -> bool:
 	if p == null:
 		return false
 	var now := FightSense.now()
+	if ShotTurns.takes(e, d):  # 대형 밖에서 쏘는 졸병: 같은 쪽 셋까지 함께, 다음 묶음은 쉼 뒤에
+		var say := ShotTurns.ask(e, p, d, now)
+		if say != ShotTurns.Say.OPEN:
+			return say == ShotTurns.Say.HOLD
 	var id := e.get_instance_id()
 	var big := CommanderSpacing.is_big(e)
 	var ask: Array = _asks.get(id, [now, now, big])
@@ -67,6 +72,7 @@ static func holds(e: Enemy) -> bool:
 
 ## 예고가 막 떴다 (CommanderBeat.on_windup, 모든 시작 길): 방금 이 문을 지났으면 저 혼자 친 것.
 static func started(e: Enemy) -> void:
+	ShotTurns.started(e)
 	if e.has_meta(PASS_AT) and absf(FightSense.now() - float(e.get_meta(PASS_AT))) < 0.03:
 		lone(e)
 
