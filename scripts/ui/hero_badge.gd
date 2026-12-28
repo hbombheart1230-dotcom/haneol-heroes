@@ -50,9 +50,20 @@ func on_cards_used() -> void:
 	card_pulse = 0.4
 
 
+## 같은 자리에 다른 큰 글(구역 이름·우두머리 띠)이 떠 있나 (Hud가 틀마다 정한다). 그동안 "경지 오름"은 차례를 기다린다.
+var level_wait := false
+
+
+## 순수: "경지 오름"의 남은 초. 기다리는 동안은 줄지 않고 처음부터 다시 뜬다. 이미 절반 넘게 보였으면 그만 끝낸다.
+static func level_left(left: float, delta: float, wait: bool) -> float:
+	if wait:
+		return LEVEL_TIME if left > LEVEL_TIME * 0.5 else 0.0
+	return maxf(left - delta, 0.0)
+
+
 func tick(delta: float) -> void:
 	glint = maxf(glint - delta, 0.0)
-	level_t = maxf(level_t - delta, 0.0)
+	level_t = level_left(level_t, delta, level_wait)
 	card_pulse = maxf(card_pulse - delta, 0.0)
 	hurt_t = maxf(hurt_t - delta, 0.0)
 	big.tick(delta)
@@ -106,7 +117,7 @@ func draw(c: CanvasItem, kills: int) -> void:
 		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x, y - (1.0 - k) * 14.0), p[0], 22,
 			Color(UiStyle.GOLD, minf(k * 2.0, 1.0)), -1, Color(0, 0, 0, 0.7 * k), 4)
 		y += 24.0
-	if level_t > 0.0:
+	if level_t > 0.0 and not level_wait:
 		_draw_level_up(c, Vector2(x, hp_r.end.y + 130.0))
 
 
@@ -244,8 +255,6 @@ func _draw_level_up(c: CanvasItem, at: Vector2) -> void:
 	a *= TellUnderUi.alpha_for(c, Rect2(at + Vector2(0, -50), Vector2(400, 90)))  # 밑에 적 예고가 있으면 옅게 (12-07, 맞는 순간을 덮지 않게)
 	var s := 1.0 + 0.25 * maxf(1.0 - t / 0.18, 0.0)
 	SteppedText.text(c, UiStyle.TITLE_FONT, at, "경지 오름", int(48 * s), Color(UiStyle.GOLD, a), -1, Color(0, 0, 0, 0.9 * a), 7)
-	if ZoneHopView.naming():  # 구역 이름이 떠 있는 동안 둘째 줄은 비킨다 (12-28 겹침)
-		return
 	UiStyle.text(c, UiStyle.BODY_FONT, at + Vector2(4, 30), "패 +1 · 다음 숨 고르기에서 고른다", 22, Color(UiStyle.PAPER, a), -1,
 		Color(0, 0, 0, 0.8 * a), 4)
 
