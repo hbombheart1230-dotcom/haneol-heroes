@@ -121,7 +121,7 @@ func test_other_strokes_do_not_push() -> void:
 		assert_float(s.push_from).is_equal(0.0)
 
 
-## 빗나가면 정예는 아무것도, 졸병은 휘두른 호만. 피해 0인 기술은 맞든 아니든 아무것도 없다.
+## 빗나가면 정예도 졸병도 아무것도 없다. 피해 0인 기술은 맞든 아니든 아무것도 없다.
 func test_nothing_says_hit_when_nobody_was_hit() -> void:
 	var el := _el("mukpo_bees")
 	var l: PaintFlashLayer = auto_free(PaintFlashLayer.new())
@@ -129,8 +129,7 @@ func test_nothing_says_hit_when_nobody_was_hit() -> void:
 	assert_int(l.live_count()).is_equal(0)
 	var l2: PaintFlashLayer = auto_free(PaintFlashLayer.new())
 	TroopHitFx.play(l2, _enemy(false, el), false)
-	assert_int(l2.live_count()).is_equal(1)
-	assert_int(_arc(l2)).is_not_equal(-1)
+	assert_int(l2.live_count()).is_equal(0)
 	for elite in [true, false]:
 		var e := _enemy(elite, el)
 		e.attack.data.damage = 0

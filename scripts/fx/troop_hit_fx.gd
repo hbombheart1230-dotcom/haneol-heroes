@@ -68,8 +68,8 @@ static func arc_tone(d: TroopHitData, el: BossElementSet) -> Color:
 	return Color(el.hit_tone.get(el.hit_shade) as Color, d.arc_color.a) if el and el.hit_tone else d.arc_color
 
 
-## landed = 영웅이 정말 맞았다 (EnemyAttack.last_hit). 빗나갔거나 피했거나 막았으면 '맞았다' 그림(번쩍·먹 심·불똥·맞은 자국, 정예·중장의
-## 붓 호)은 없다. 남는 것: 총구, 졸병의 휘두른 호와 바닥을 때린 조각, 말발굽 먼지. 피해 0인 기술(부르기·자세·장막)은 아무것도 없다 (36).
+## landed = 영웅이 정말 맞았다 (EnemyAttack.last_hit). 빗나갔거나 피했거나 막았으면 '맞았다' 그림(번쩍·먹 심·불똥·맞은 자국·
+## 붓 호)은 없다. 남는 것: 총구, 졸병이 바닥을 때린 조각, 말발굽 먼지. 피해 0인 기술(부르기·자세·장막)은 아무것도 없다 (36).
 static func play(l: PaintFlashLayer, e: Enemy, landed: bool = true) -> void:
 	var d := TroopHitData.get_default()
 	var a := e.attack.data
@@ -97,7 +97,7 @@ static func play(l: PaintFlashLayer, e: Enemy, landed: bool = true) -> void:
 		l.put(L.ADD, d.flash_art, at, Vector2.ZERO, Vector2.ONE * r * d.flash_k, 0.0, 0.3, d.flash_time, d.flash_color)
 	if a.kind == EnemyAttackData.Kind.SLAM and not big:
 		GroundHitFx.troop(at - lift, maxf(a.radius, r), e.data.super_armor)  # 졸병 내려찍기: 그 바닥이 맞아 튄다 (정예·중장은 제 기술 그림)
-	elif a.kind != EnemyAttackData.Kind.SHOOT and (landed or not big):
+	elif a.kind != EnemyAttackData.Kind.SHOOT and landed:
 		var way := arc_way(d, r) if big else Vector2(r * 0.4, 0.0)
 		l.put(L.TOP, d.arc_art, at + aim * way.x, aim * way.y, Vector2(1.0, 0.53) * r * d.arc_k, aim.angle(), ARC_GROW,
 			d.arc_time, arc_tone(d, tone_set(e)) if big else d.arc_color)
