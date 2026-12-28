@@ -73,12 +73,13 @@ func _angles() -> void:
 		if not String(c.get("key", "")) in ["attack", "attack2", "attack3"]:
 			continue
 		var src := load(String(c["file"])) as Animation
+		print("[angle] track0=", src.track_get_path(0), " bones=", sk.get_bone_count(), " b0=", sk.get_bone_name(0), " hit=", _bone_of(sk, src.track_get_path(0)))
 		var line := ""
 		for f in 14:  # 0 ~ 0.217초 (칼바람은 0.12초까지만 쓴다)
 			var g := float(f) / 60.0
 			var st := ClipSlicer.beat_source(g, c["beats"])
 			for t in src.get_track_count():  # 뼈 자세를 직접 놓는다 (이 모델은 AnimationPlayer 경로가 맞지 않아 직접)
-				var bi := sk.find_bone(String(src.track_get_path(t).get_concatenated_subnames()))
+				var bi := _bone_of(sk, src.track_get_path(t))
 				if bi < 0:
 					continue
 				match src.track_get_type(t):
@@ -91,3 +92,17 @@ func _angles() -> void:
 			var rel := pos - m.global_position
 			line += " %d:%.0f(r%.0f)" % [roundi(g * 1000.0), rad_to_deg(atan2(rel.dot(left), rel.dot(fwd))), Vector2(rel.dot(fwd), rel.dot(left)).length()]
 		print("[angle] ", c["key"], line)
+
+
+static func _bone_of(sk: Skeleton3D, path: NodePath) -> int:
+	var n := String(path.get_concatenated_subnames())
+	if n == "":
+		n = String(path).get_slice(":", 1)
+	var bi := sk.find_bone(n)
+	if bi >= 0:
+		return bi
+	for i in sk.get_bone_count():  # 접두어(mixamorig 등)만 다른 이름
+		var bn := sk.get_bone_name(i)
+		if n.ends_with(bn) or bn.ends_with(n):
+			return i
+	return -1
