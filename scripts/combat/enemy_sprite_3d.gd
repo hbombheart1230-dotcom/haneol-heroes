@@ -293,7 +293,9 @@ static func sync(e: Enemy, anim: String, face: Vector2, frame_driven: bool) -> v
 	var a := e.attack
 	# 3D만의 공격 동작: 치켜들기·버팀 → 원본 빠르기 휘두름 (LiveAttackMotion). 돌진(시트는 되풀이 동작)도 휘두름 동작을
 	# 골랐으면 (key != anim) 같은 길: 예고 = 웅크려 치켜듦, 맞닿음 = 내닫는 순간, 회복 = 미끄러지며 휘두른 자세 (12-13)
-	if (frame_driven or key != anim) and a and clip.has("strike_i"):
+	if WindupBeat.charge_wait(e):  # 돌진 예고: 젖혀 버티다 뛰쳐나감 (36)
+		rig.play_body(key, false, maxf(WindupBeat.charge_time(e, clip) - float(clip.get("start", 0.0)), 0.0), 0.0)
+	elif (frame_driven or key != anim) and a and clip.has("strike_i"):
 		rig.play_body(key, false, maxf(LiveAttackMotion.clip_time(e, clip) - float(clip.get("start", 0.0)), 0.0), 0.0)
 	elif frame_driven and a and clip.has("times"):
 		var wr := BossMotion.ratios(e)
@@ -311,6 +313,8 @@ static func sync(e: Enemy, anim: String, face: Vector2, frame_driven: bool) -> v
 
 ## 공격 중이면 그 공격의 3D 동작 (EnemyAttackData.live_anim, 설정에 있을 때만), 아니면 시트 동작 그대로.
 static func live_key(e: Enemy, anim: String, l: Live3DHeroData) -> String:
+	if anim == WindupBeat.ATTACK and WindupBeat.charge_wait(e):
+		return String(WindupBeatData.get_default().charge_key)
 	var a := e.attack
 	if a == null or a.data == null or a.state == EnemyAttack.State.READY or a.data.live_anim == &"":
 		return anim
