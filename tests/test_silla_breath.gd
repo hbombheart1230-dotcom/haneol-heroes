@@ -28,11 +28,10 @@ func test_triple_thrust_follow_tells() -> void:
 ## 묶음 둘(방패 세우고 셋·바로 셋) 모두 끝 발의 쉼이 3.2초, 묶음 안 틈은 그대로.
 func test_archer_rests_after_three_shots() -> void:
 	assert_int(ARCHER.patterns.size()).is_equal(2)
-	for diff in 3:
-		var b := _built(ARCHER, diff)
-		for a: EnemyAttackData in DodgeBuild.commander_list(b, b.patterns, diff):
-			var d := a
-			while d.follow_up:
-				assert_float(d.follow_gap).is_less_equal(0.3)
-				d = d.follow_up
-			assert_float(d.cooldown).is_equal_approx(3.2, 0.001)
+	for a: EnemyAttackData in ARCHER.patterns:  # 본디 자료로 (판에서는 능력치 띠가 쉼을 나눈다)
+		var d := a
+		while d.follow_up:
+			assert_float(d.follow_gap).is_less_equal(0.3)
+			d = d.follow_up
+		assert_float(d.cooldown).is_equal_approx(3.2, 0.001)
+		assert_int(d.damage).is_equal(12)
