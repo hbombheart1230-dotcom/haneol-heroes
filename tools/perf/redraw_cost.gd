@@ -85,6 +85,20 @@ func _volley() -> int:
 	return k
 
 
+## 이 기계의 빠르기 (늘 같은 셈의 ms, 여러 번 가운데 가장 빠른 것): 다른 러너에서 잰 시간은 이것으로 나눠 견준다.
+func _machine() -> float:
+	var best := INF
+	for k in 7:
+		var t0 := Time.get_ticks_usec()
+		var x := Vector2.ONE
+		var d := {}
+		for i in 20000:
+			x = x.rotated(0.01) + Vector2(sin(x.x), i % 3)
+			d[i % 64] = x
+		best = minf(best, (Time.get_ticks_usec() - t0) / 1000.0)
+	return best
+
+
 func _on_draw(kind: String) -> void:
 	counts[kind] = int(counts.get(kind, 0)) + 1
 
@@ -123,7 +137,7 @@ func _cost(stage: String, level: int) -> void:
 		for c: String in names:
 			total += counts[c]
 			parts.append("%s %.1f" % [c, counts[c] / 30.0])
-		print("[redraw] COST %s 난이도%d %d판 예고시작 %d(끝에도 %d) draw/틀 %.1f | 그리기 호출 %.1f 도형 %.0f 노드 %d | %s | %s" % [stage, level, round, k, winding, total / 30.0,
+		print("[redraw] COST %s 난이도%d %d판 기계 %.2f 예고시작 %d(끝에도 %d) draw/틀 %.1f | 그리기 호출 %.1f 도형 %.0f 노드 %d | %s | %s" % [stage, level, round, _machine(), k, winding, total / 30.0,
 			calls / 30.0, prims / 30.0, int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)),
 			tick.call("line"), ", ".join(parts.slice(0, 8))])
 		await _frames(40)
@@ -213,7 +227,7 @@ func _redraw_all() -> void:
 	for e in foes:
 		if not is_instance_valid(e):
 			continue
-		if e.attack.state != EnemyAttack.State.RECOVER and e._stun_left <= 0.0:  # 소용돌이·기절 고리는 실제 시계로 돌아 멈춘 틀에서도 달라진다
+		if e.attack.state == EnemyAttack.State.WINDUP and e._stun_left <= 0.0:  # 소용돌이·기절 고리는 실제 시계로 돈다. 공격이 끝난 몸엔 소용돌이 조각이 남아 있다 (예전 판에도, 12-29)
 			e.queue_redraw()
 		var rim := e.get_node_or_null(^"TelegraphRim") as Node2D
 		if rim:
@@ -245,7 +259,7 @@ func _pixel(stage: String, level: int, out: String) -> void:
 		var floors := {}
 		for e in foes:
 			var f: Variant = e.get("tell_floor")
-			if f != null and e.attack.state != EnemyAttack.State.RECOVER and e._stun_left <= 0.0:
+			if f != null and e.attack.state == EnemyAttack.State.WINDUP and e._stun_left <= 0.0:
 				floors[e] = f
 				(f as Node2D).visible = false
 				e.set("tell_floor", null)
