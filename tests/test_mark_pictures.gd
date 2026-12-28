@@ -166,3 +166,34 @@ func test_lanes_are_thick_at_the_strike() -> void:
 	assert_float(old._age).is_equal_approx(0.03, 0.001)
 	var road := (load("res://data/vfx/hit/fire_lane.tres") as BossHitData).road
 	assert_float(StrokeReveal.progress(road.start_age(), road.draw_on)).is_greater(0.9)
+
+
+## 요동 손님 뿔피리꾼의 실제 자료가 그 이름으로 밀쳐내기 획을 찾는다.
+func test_guest_horn_finds_its_push() -> void:
+	var horn: Array = (load("res://data/enemies/gu_jurchen_horn.tres") as EnemyData).patterns.filter(
+		func(a: EnemyAttackData) -> bool: return a.kind == EnemyAttackData.Kind.SHOCKWAVE)
+	assert_int(horn.size()).is_equal(1)
+	for id in ["yodong", "manchuria"]:
+		var b := load("res://data/vfx/element/elite/%s.tres" % id) as EliteBrushData
+		assert_object(EliteBrush.led(b, horn[0])).override_failure_message(id).is_same(b.push)
+
+
+## 가려진 띠(반드시 맞는 필살)에는 불 획도 통나무도 없다.
+func test_hidden_marks_draw_nothing() -> void:
+	var host := auto_free(Node2D.new()) as Node2D
+	add_child(host)
+	var m := BossMark.new()
+	m.data = (load(DRAW + "sejong_saimdang_mid/fg_log.tres") as EnemyAttackData).marks
+	m._fire_left = 1.0
+	host.add_child(m)
+	var f := LogRollFx.attach(m)
+	f.set_process(false)
+	f._t = -0.01
+	m.struck = true
+	m._must_hidden = true
+	m.free()
+	assert_bool(f.is_queued_for_deletion()).is_true()
+	var before := get_tree().get_node_count()
+	var lane := (load(DRAW + "manchuria_mid/bow_lane.tres") as EnemyAttackData).marks
+	assert_bool(BossHitFx.marked(lane, Vector2.ZERO, Vector2.RIGHT, 0.0)).is_true()
+	assert_int(get_tree().get_node_count()).is_equal(before)

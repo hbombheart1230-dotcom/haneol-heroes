@@ -50,7 +50,7 @@ func _ready() -> void:
 
 ## 띠가 사라진다: 터졌으면 이제부터 제 시계로 마저 구르고, 끊겼으면 같이 사라진다.
 func _mark_gone() -> void:
-	if mark != null and mark.struck and _t > -JUST and not _broken(mark.source):
+	if mark != null and mark.struck and not mark._must_hidden and _t > -JUST and not _broken(mark.source):
 		_t = 0.0
 		mark = null
 	else:
