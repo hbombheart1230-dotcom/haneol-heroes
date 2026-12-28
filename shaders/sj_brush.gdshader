@@ -1,7 +1,7 @@
 shader_type canvas_item;
 render_mode blend_premul_alpha;
 // 세종 변형의 큰 붓 획 (32): 찍히는 글자(kind 0 = 획들이 날아와 한 글자로) · 흩날리는 글자의 꼬리(kind 1 = 길을 따라 지나가는 획).
-// 성좌진 별 사이 줄(kind 2 = 붓털마다 다른 길이로 빠지는 한 획, 처음이 굵다. size = 길이 px).
+// 성좌진 별 사이 줄(kind 2 = 붓털마다 다른 길이로 빠지는 한 획, 0.3 자리가 가장 굵다. size = 길이 px).
 // 결과 마른 끝은 손으로 그린 붓 획 그림(iron_stroke)에서: 밝은 몸 → 금빛, 어두운 테 → 가는 먹. 획이 몇이든 그리기 한 번. 그물은 SjBrushMesh.
 // UV.x = 옆(−1~1) + 4 × 획 번호, COLOR.rg = 옆 방향, a = 획 안의 몫.
 uniform sampler2D stroke_tex : filter_linear;
@@ -75,34 +75,34 @@ void vertex() {
 		}
 	} else {
 		if (kind == 2) {
-			w *= (0.62 + 0.38 * smoothstep(0.0, 0.1, t)) * (1.0 - 0.5 * pow(t, 1.4));
+			w *= (0.45 + 0.55 * smoothstep(0.0, 0.3, t)) * (1.0 - 0.72 * smoothstep(0.3, 1.0, t));
 		}
 		VERTEX += side * w * u;
 	}
 }
 
-// 별에서 다음 별로 그은 붓 한 획: 털 아홉이 저마다 다른 데서 시작해 다른 길이로 끝나고, 마를수록 털 사이와 털 가운데가 성기게 빈다. 그림 없이.
+// 별에서 다음 별로 그은 붓 한 획 (떨어지는 별의 꼬리를 옆으로 그은 꼴): 가운데 털이 먼저 나서 가장 멀리 가고 바깥 털은 짧다 → 양 끝이 성기게 뾰족하다.
+// 몸 안에 어두운 결은 없다: 가운데 연노랑 → 바깥 금빛, 먹은 한쪽 가장자리에만. 마르면 털마다 끝이 물러난다. 그림 없이.
 vec4 line(float across, float along, float n) {
 	float s = floor(seed);
-	float lane = clamp((across * 0.5 + 0.5) * 9.0 + 0.3 * sin(along * 4.0 + seed), 0.0, 8.999);
+	float wave = 0.6 * sin(along * 7.0 + seed * 3.0) + 0.4 * sin(along * 17.0 + seed * 5.0);
+	float lane = clamp((across * 0.5 + 0.5) * 9.0 + 0.25 * wave, 0.0, 8.999);
 	float who = floor(lane) + n * 17.0;
 	float mid = abs((floor(lane) + 0.5) / 4.5 - 1.0);
 	float h1 = hash(vec2(who, s));
 	float h2 = hash(vec2(who, s + 3.0));
 	float h3 = hash(vec2(who, s + 5.0));
-	float end = 1.0 - 0.34 * h1 * (0.4 + 0.6 * mid) - 0.1 * mid;
-	float start = 0.07 * h2 * (0.3 + mid);
-	float q = along * size / (26.0 + 26.0 * h1) + h2 * 9.0;
-	float cell = hash(vec2(who + floor(q) * 7.3, s + 11.0));
-	float dry = 0.04 + 0.42 * smoothstep(0.35, 1.0, along) + 1.35 * gone * (0.35 + 0.65 * along);
-	float wide = 0.62 - 0.34 * smoothstep(0.25, 1.0, along / end) - 0.25 * gone;
-	wide = wide * (1.0 - 1.25 * step(cell, dry) * smoothstep(0.0, 0.4, 0.5 - abs(fract(q) - 0.5))) - 0.06;
-	float tip = age < fly ? age / fly * 1.16 - 0.16 * h1 : 2.0;
-	float a = (1.0 - smoothstep(wide - 0.08, wide + 0.08, abs(fract(lane) - 0.5))) * (1.0 - smoothstep(tip - 0.03, tip, along))
-			* (1.0 - smoothstep(end - 0.05, end, along)) * smoothstep(start, start + 0.02, along) * (1.0 - smoothstep(0.85, 1.0, gone)) * faint;
-	vec3 c = mix(deep.rgb, gold.rgb, clamp(0.15 + 0.85 * h3 + 0.25 * sin(along * 9.0 + h1 * 20.0), 0.0, 1.0));
-	c = mix(c, hot.rgb, max(0.55 * step(0.72, h3) * (1.0 - along), heat * 0.6));
-	c = mix(c, ink.rgb, step(1.0 - rim + 0.1 * h2, abs(across)) * step(cell, 0.82));
+	float start = 0.2 * pow(mid, 1.3) * (0.6 + 0.8 * h2);
+	float reach = 1.0 - 0.56 * pow(mid, 0.9) * (0.55 + 0.75 * h1) - 0.06 * h3 - start;
+	float k = clamp((along - start) / max(reach * (1.0 - gone * (0.45 + 0.5 * h2)), 0.01), 0.0, 1.0);
+	float wide = 0.56 * min(smoothstep(0.0, 0.16, k), min(pow(1.0 - k, 0.55) * 1.25, 1.0)) * (1.0 - 0.35 * gone * h3);
+	float tip = age < fly ? age / fly * 1.14 - 0.14 * h1 : 2.0;
+	float a = (1.0 - smoothstep(wide - 0.07, wide + 0.05, abs(fract(lane) - 0.5))) * step(0.001, k) * step(k, 0.999)
+			* (1.0 - smoothstep(tip - 0.04, tip, along)) * (1.0 - smoothstep(0.8, 1.0, gone)) * faint;
+	float off = abs(across + 0.1);
+	vec3 c = mix(gold.rgb, deep.rgb, clamp(off * 1.1 - 0.15 + (h3 - 0.5) * 0.55, 0.0, 1.0));
+	c = mix(c, hot.rgb, max((1.0 - smoothstep(0.05, 0.45, off)) * (1.0 - 0.4 * along), heat * 0.5));
+	c = mix(c, ink.rgb, smoothstep(1.0 - rim, 1.1 - rim, across + 0.05 * wave) * (1.0 - smoothstep(0.5, 0.75, along)));
 	return vec4(c * a, a);
 }
 
