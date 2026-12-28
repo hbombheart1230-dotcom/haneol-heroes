@@ -162,3 +162,18 @@ func test_bowed_body_gets_the_wide_view() -> void:
 	v.set(&"_wide_left", 1.0)
 	v._update_sprite(DT)
 	assert_float(rig.get(&"_flip")).is_equal(0.0)
+
+## 굽혀 3D 화면이 넓은 동안에도 영웅의 겹침 사각형은 평소 크기다 (넓은 빈 가장자리가 안 겹친 큰 적을 '가린' 것으로 읽어 맞음 신호를 약하게 하지 않게).
+func test_wide_view_keeps_the_occlusion_rect_at_normal_size() -> void:
+	var was: Variant = ProjectSettings.get_setting("hh/art/live3d", true)
+	ProjectSettings.set_setting("hh/art/live3d", true)
+	var v: PlayerView = _rig(load("res://data/heroes/shin_saimdang.tres") as HeroData)[2]
+	ProjectSettings.set_setting("hh/art/live3d", was)
+	var rig: Node = v.get("rig")
+	var sp: AnimatedSprite2D = v.get("_sprite")
+	var normal := HeroOcclusion.still_rect(v, sp)
+	v.call(&"pose_body", Vector2.ZERO, Vector2.ZERO, 0.0, 0.5, 1.0)
+	assert_int(rig.viewport.size.x).is_greater(int(rig.data.frame * rig.data.render_scale))  # 정말 넓어졌고
+	var wide := HeroOcclusion.still_rect(v, sp)
+	assert_float(wide.size.x).is_equal_approx(normal.size.x, 0.5)  # 사각형은 그대로
+	assert_float(wide.get_center().x).is_equal_approx(normal.get_center().x, 0.5)

@@ -44,7 +44,7 @@ func _process(_delta: float) -> void:
 	var hero := _hero_sprite()
 	var foes := get_tree().get_nodes_in_group(Enemy.GROUP)
 	if data and data.on and hero and player.is_inside_tree() and hero.is_visible_in_tree():
-		var hr := _rect(hero)
+		var hr := still_rect(player.get_node_or_null("PlayerView"), hero)
 		var feet := player.global_position.y
 		var view := player.get_node_or_null("PlayerView") as Node2D
 		var over := view != null and (HurtCue.own_z if HurtCue.lift_z > 0 else view.z_index) > data.front_z  # 맞은 순간 올린 층은 빼고: 기술 그림 위로 그려지는 시전 동작: 영웅이 이긴다
@@ -169,6 +169,16 @@ static func _rect(s: AnimatedSprite2D) -> Rect2:
 	var sz := tex.get_size() * s.global_scale.abs()
 	var c := s.global_position + s.offset * s.global_scale
 	return Rect2(c - sz * 0.5 if s.centered else c, sz)
+
+
+## 영웅의 겹침 사각형: 굽힌 몸·누운 몸 때문에 3D 화면이 넓어진 동안에도 평소 칸 크기로 (넓은 화면의 빈 가장자리가 안 겹친 적까지 겹친 것으로 읽히지 않게).
+static func still_rect(view: Node, hero: AnimatedSprite2D) -> Rect2:
+	var hr := _rect(hero)
+	var tex := hero.sprite_frames.get_frame_texture(hero.animation, hero.frame) if hero.sprite_frames else null
+	if tex == null or view == null or tex.get_size().x <= 0.0:
+		return hr
+	var k := Live3DHeroData.still_px(view, tex) / tex.get_size().x
+	return Rect2(hr.get_center() - hr.size * k * 0.5, hr.size * k) if k < 1.0 else hr
 
 
 func _cover(e: Enemy, hero: AnimatedSprite2D) -> void:
