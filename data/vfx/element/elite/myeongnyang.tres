@@ -131,7 +131,6 @@ run_time = 0.06
 [resource]
 script = ExtResource("1_b")
 cone = SubResource("Cone")
-cone_max_deg = 200.0
 charge = SubResource("Charge")
 charge_wide = 1.3
 charge_hit = SubResource("Stop")
