@@ -3,6 +3,8 @@ extends SetPiecePainter
 ## 닿은 자리는 한 번 크게 터지고 (붓 불 부채 + 널조각) 먹 연기와 튄 그을음으로 이어진다. 때와 자리는 RocketFanPlan (판정과 같음).
 ## 몸 아래 층: 그을음·군사·통·주둥이와 길의 연기. 위 층: 주화·불·터짐의 연기와 널조각 (필살 예고 동안은 아래). 그림마다 그리기 한 번.
 
+const LATE_NEAR := 160.0  ## 화면 밖 이만큼(px) 안의 졸병도 미리 겨눈다: 쓸기 뒤에 들어오면 들어오는 때에 쓰러진다
+const LATE_FALL := 0.1  ## 그때 화살이 닿기까지 (초)
 const UNEVEN := [1.0, 0.78, 1.16, 0.88, 1.08, 0.7]
 const CELL_FULL := 8
 const CELL_EMPTY := 9
@@ -75,11 +77,14 @@ func _launch(u: float) -> void:
 		if s.pin == Vector2.INF and u >= s.land - s.fly:
 			s.pin = o
 			s.skip = (o + s.to).distance_to(hero) < d.hero_clear
+	for s: RocketFanPlan.Shot in aims.values():
+		s.skip = false
 	for pair in SetPieceReact.targets(show.ev):
 		var en := pair[0] as Enemy
 		var p := en.global_position - o
-		if pair[1] < 1.0 or not Rect2(Vector2.ZERO, _size).has_point(p):
+		if pair[1] < 1.0 or not Rect2(Vector2.ZERO, _size).grow(LATE_NEAR).has_point(p):
 			continue
+		var out := not Rect2(Vector2.ZERO, _size).has_point(p)
 		var id := en.get_instance_id()
 		var s: RocketFanPlan.Shot = aims.get(id)
 		if s == null:
@@ -94,9 +99,14 @@ func _launch(u: float) -> void:
 			_all.append(s)
 		elif u > s.land:
 			continue
+		s.skip = out  # 아직 화면 밖: 손에 들고 있다가, 들어와 쓰러지는 때에 바로 뒤따라 닿는다
+		if out and u >= 0.0:
+			s.land = -INF  # 끝내 안 들어왔다
+			s.pin = Vector2.INF
+			continue
 		s.to = p
 		s.pin = o
-		s.land = maxf(sweep().land_u(p, _size), u)
+		s.land = maxf(sweep().land_u(p, _size), u + (LATE_FALL if out else 0.0))
 		s.fly = RocketFanPlan.fly_time(d, s.from, p, _size)
 	for c in _fires.size():
 		if _shook[c] == 0 and not _fires[c].is_empty() and u >= _fires[c][0]:

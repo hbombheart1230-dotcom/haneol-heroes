@@ -221,3 +221,21 @@ func test_arrows_spare_the_archers_while_the_hero_runs() -> void:
 			stuck += 1
 			assert_bool(painter._on_mate(at - stand)).is_false()
 	assert_int(stuck).is_greater(100)
+
+
+## 쓸기가 지나간 뒤에 막 들어온 졸병에게도 한 대: 화면 밖에서는 들고 있다가 (안 그린다), 들어와 쓰러지면 곧 닿는다.
+func test_late_comer_gets_his_shot() -> void:
+	var ev := _event()
+	var v := ev.host.view_rect()
+	var foe := _soldier(v.position + v.size * Vector2(0.3, 0.1) - Vector2(v.size.x * 0.3 + 40.0, 0.0))
+	ev.begin_warn()
+	var painter: RefCounted = ev.show_node._ships
+	painter._launch(-0.12)
+	var id := foe.get_instance_id()
+	assert_bool(painter.aims[id][3]).is_true()
+	foe.global_position.x = v.position.x + 5.0
+	ev.sweep.tick(-0.1)
+	assert_bool(foe.health.is_alive()).is_false()
+	painter._launch(-0.1)
+	assert_bool(painter.aims[id][3]).is_false()
+	assert_float(painter.aims[id][1]).is_equal_approx(-0.02, 0.001)

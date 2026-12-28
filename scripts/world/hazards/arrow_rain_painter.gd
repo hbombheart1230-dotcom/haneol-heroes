@@ -3,11 +3,13 @@ extends SetPiecePainter
 ## 때는 판정 획 그대로: 화살마다 제 자리에 획이 닿는 때에 닿고, 졸병마다 굵은 화살이 하나씩 (aims) 그 졸병이 쓰러지는 때에 닿는다.
 ## 몸 아래 층: 그늘·꽂힌 화살과 그 그림자·튄 눈·궁수. 위 층: 떨어지는 화살과 꼬리 (필살 예고 동안은 아래). 떠난 화살의 자리는 땅에 박힌다.
 
+const LATE_NEAR := 160.0  ## 화면 밖 이만큼(px) 안의 졸병도 미리 겨눈다: 쓸기 뒤에 들어오면 들어오는 때에 쓰러진다
+const LATE_FALL := 0.1  ## 그때 화살이 닿기까지 (초)
 const AIM_KEY := 5000  # 붉은 예고 번호: 졸병을 맞힌 화살
 
 var d: ArrowRainSceneData
 var row: ArcherRow
-var aims: Dictionary = {}  ## 졸병 instance id → [자리, 닿는 때, 번호]
+var aims: Dictionary = {}  ## 졸병 instance id → [자리, 닿는 때, 번호, 아직 화면 밖]
 var _shots: SetPieceCrowd  # 궁수 시트 (몸과 화살)
 var _shade := SetPieceBatch.new()
 var _lines := SetPieceBatch.new()
@@ -21,6 +23,7 @@ var _off := PackedFloat32Array()
 var _due := PackedFloat32Array()  # 화살마다 닿는 때
 var _at := PackedVector2Array()  # 떠날 때 땅에 박은 자리 (INF = 아직, 또는 영웅 곁이라 안 떨어짐)
 var _seen_u := INF
+var _aimed := 0  # 겨눈 졸병 수 (번호표)
 var _gone := PackedByteArray()  # 1 = 떠났다
 var _times := PackedFloat32Array()  # 차례가 닿는 때
 var _shook := 0
@@ -46,6 +49,7 @@ func begin() -> void:
 	super()
 	_shook = 0
 	aims.clear()
+	_aimed = 0
 	_times.clear()
 	_due.clear()
 	_size = view().size
@@ -96,18 +100,23 @@ func _launch(u: float) -> void:
 			if at.distance_to(hero) >= d.hero_clear and not _on_mate(at - pin(-1)):
 				_at[i] = at
 	var s := sweep().strokes[0]
+	for one: Array in aims.values():
+		one[3] = false
 	for pair in SetPieceReact.targets(show.ev):
 		var en := pair[0] as Enemy
 		var p := en.global_position - o
-		if pair[1] < 1.0 or not Rect2(Vector2.ZERO, _size).has_point(p):
+		if pair[1] < 1.0 or not Rect2(Vector2.ZERO, _size).grow(LATE_NEAR).has_point(p):
 			continue
 		var id := en.get_instance_id()
 		if aims.has(id) and u > aims[id][1]:  # 이미 맞은 자리
 			continue
-		if u >= 0.0 and not aims.has(id):  # 큰 타 뒤에 들어온 졸병은 안 맞는다: 겨누지 않는다
+		var out := not Rect2(Vector2.ZERO, _size).has_point(p)
+		if u >= 0.0 and (out or not aims.has(id)):  # 큰 타 뒤에 들어온 졸병은 안 맞는다: 겨누지 않는다
+			aims.erase(id)
 			continue
-		var key: int = aims[id][2] if aims.has(id) else AIM_KEY + aims.size()
-		aims[id] = [en.global_position, maxf(s.land_u(p, _size), u), key]
+		var key: int = aims[id][2] if aims.has(id) else AIM_KEY + _aimed
+		_aimed += int(not aims.has(id))
+		aims[id] = [en.global_position, maxf(s.land_u(p, _size), u + (LATE_FALL if out else 0.0)), key, out]
 
 
 ## 우리 궁수 위로는 떨어지지 않는다 (at = 궁수들이 선 땅, 장면을 열 때의 화면 왼쪽 위 기준).
@@ -184,7 +193,7 @@ func _air(u: float) -> void:
 			_falling(_at[i], _len[i], _lean[i], 1.0 - left / _fall[i])
 	for one: Array in aims.values():
 		var left: float = one[1] - u
-		if left > 0.0 and left <= d.fall_time.x:
+		if left > 0.0 and left <= d.fall_time.x and not one[3]:
 			_falling(one[0], d.aim_len, deg_to_rad(d.lean_base_deg), 1.0 - left / d.fall_time.x)
 	for shot: Array in row.flying(u, pin(-1), _size):
 		_dart(shot[0], shot[1], d.arrow_len.y, 1.0, shot[2])
