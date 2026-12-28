@@ -84,6 +84,8 @@ func test_the_finish_drops_the_fans_and_shards() -> void:
 	assert_float(l.finish_link.strip_light.bleed_k).is_equal_approx(l.link.strip_light.bleed_k * 0.5, 0.01)
 	assert_bool(l.on_link(Vector2.ZERO, Vector2(80, 0), 0, 1.0, Vector2.ZERO, true)).is_false()
 	assert_bool(l.on_link(Vector2.ZERO, Vector2(200, 0), 0, 1.0, Vector2.ZERO, true)).is_true()
+	assert_float(StarForms.link_k(bare)).is_equal_approx(l.stroke_px.x, 0.01)  # 별 사이 붓 줄은 0장에서 가늘고 완성에서 가장 굵다
+	assert_float(StarForms.link_k(_finish(&"", []).s as ConstellationSkill)).is_equal_approx(l.stroke_px.y, 0.01)
 	var fx: StarRayFx = auto_free(StarRayFx.new())
 	fx.add(Vector2.ZERO, 100.0, 0.0, false)
 	assert_int(fx.ray_count()).is_equal(0)

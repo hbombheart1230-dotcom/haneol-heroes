@@ -48,10 +48,11 @@ static func core_px(s: ConstellationSkill) -> float:
 	return (s.line_width + s.line_edge_px * 2.0) * s.core_share / 1.2
 
 
-## 같은 줄의 빛 띠 (ConstellationLightData) 굵기 배율: 띠의 절반쯤이 흰 심이라 그 심이 같은 몫이 되게. 0장은 29 그대로.
+## 같은 줄의 빛 띠 (ConstellationLightData) 굵기 배율 (붓 줄이면 그 반 굵기 px): 띠의 절반쯤이 흰 심이라 그 심이 같은 몫이 되게. 0장은 29 그대로.
 static func link_k(s: ConstellationSkill) -> float:
 	if s.link_light and s.link_light.stroke_life > 0.0:
-		return minf(sqrt(s.thick()), 1.25)  # 먹 붓 줄은 맞는 폭보다 천천히 굵어진다
+		var got := (SkillRows.wide_of(s.vfx_level) + SkillRows.many_of(s.vfx_level)) / float(maxi(SkillRows.full() * 2, 1)) if SkillRows.packed(s.vfx_level) else 0.0
+		return lerpf(s.link_light.stroke_px.x, s.link_light.stroke_px.y, clampf(got, 0.0, 1.0))  # 붓 줄의 반 굵기(px): 완성이 가장 굵다
 	if s.core_share <= 0.0 or s.link_light == null or not GlyphRows.picked(s.vfx_level):
 		return s.thick()
 	return (s.line_width + s.line_edge_px * 2.0) * s.core_share * 2.0 / s.link_light.link_width

@@ -14,6 +14,8 @@ uniform float lift = 0.28;       // 찍히기 전에 떠 있는 만큼 더 크�
 uniform float tail = 0.55;       // 꼬리 길이 (길의 몫, kind 1)
 uniform bool split = false;      // 꼬리가 마른 붓처럼 세 갈래로 갈라져 끝난다 (kind 1)
 uniform float hairs = 0.0;       // 0보다 크면 붓 그림 대신 털 이만큼: 머리에서 가장 굵고 털마다 다른 길이로 가늘게 빠진다 (kind 1)
+uniform bool rooted = false;     // 길의 처음에서 가장 굵고 끝으로 가며 가늘어지는 한 획, 가는 끝부터 성기게 마른다 (kind 1: 성좌진 별 사이 줄)
+uniform float rim = 0.2;         // 그 먹 가장자리 (반폭의 몫)
 uniform float gone = 0.0;        // 0~1 결을 따라 마른다
 uniform float heat = 0.0;
 uniform float faint = 1.0;       // 통째로 옅게 (오래 켜져 있는 획)
@@ -72,6 +74,9 @@ void vertex() {
 			show *= 1.0 - smoothstep(0.7, 0.95, k);
 		}
 	} else {
+		if (rooted) {
+			w *= (1.0 - 0.8 * pow(t, 1.3)) * (0.55 + 0.45 * smoothstep(0.0, 0.1, t));
+		}
 		VERTEX += side * w * u;
 	}
 }
@@ -92,6 +97,16 @@ void fragment() {
 			discard;
 		}
 		p = vec2(mix(0.16, 0.99, back), 0.5 + 0.5 * u * flip);
+		if (rooted) {
+			float x = mix(0.18, 0.7, t);
+			p = vec2(x, straight(x, u * 0.8 * flip));
+			inner = 1.0;
+			float row = floor(u * 9.0) + n * 5.0;
+			float dash = t * 6.0 + hash(vec2(row, 2.0)) * 6.0;  // 비백: 털마다 다른 자리에서 끊긴다
+			float bare = step(hash(vec2(row, floor(seed) + floor(dash))), 1.3 * gone * (0.35 + 0.65 * t)) * smoothstep(0.0, 0.2, 0.5 - abs(fract(dash) - 0.5));
+			ends = (1.0 - smoothstep(0.88 + 0.12 * hair, 0.94 + 0.12 * hair, abs(u))) * smoothstep(hair * 0.05, hair * 0.05 + 0.02, t) * (1.0 - bare) * (1.0 - smoothstep(0.0, 0.05, t - 1.35 * (1.0 - gone) - 0.25 * hair));
+			edge = 1.0 - smoothstep(1.0 - rim - 0.08, 1.0 - rim + 0.04, abs(u));
+		}
 		if (split) {
 			float x = mix(0.16, 0.52, back);  // 그림의 뾰족한 끝은 쓰지 않는다: 갈래가 저마다 끝난다
 			p = vec2(x, mix(0.5 + 0.38 * u * flip, straight(x, u * 0.8 * flip), smoothstep(0.08, 0.3, back)));  // 뒤로 갈수록 획을 곧게 펴 갈래마다 금빛이 실린다
@@ -115,6 +130,10 @@ void fragment() {
 	}
 	vec4 b = texture(stroke_tex, p);
 	float light = dot(b.rgb, vec3(0.333));
+	if (rooted && kind == 1) {  // 몸은 끝까지 금빛, 먹은 가장자리에만
+		b.a = 1.0;
+		light = max(light, 0.3);
+	}
 	if (hairs > 0.5 && kind == 1) {  // 붓 그림은 배가 불러 짧은 획에서 잎으로 보인다
 		float back = (1.0 - (1.0 - clamp(age / fly, 0.0, 1.0)) * (1.0 - clamp(age / fly, 0.0, 1.0)) - t) / tail;
 		float lane = clamp((u * 0.5 + 0.5) * hairs, 0.0, hairs - 0.001);
@@ -128,13 +147,13 @@ void fragment() {
 		light = 0.3 + 0.22 * hash(vec2(who, floor(seed) + 3.0));  // 해시계의 짙은 금
 		edge = 1.0 - 0.8 * smoothstep(wide - 0.2, wide, off) * smoothstep(0.0, 0.2, thin);
 	}
-	float a = b.a * show * ends * faint * (1.0 - smoothstep(hair * 0.55, hair * 0.55 + 0.45, gone * 1.05 - (1.0 - t) * 0.05));
+	float a = b.a * show * ends * faint * (rooted && kind == 1 ? 1.0 : 1.0 - smoothstep(hair * 0.55, hair * 0.55 + 0.45, gone * 1.05 - (1.0 - t) * 0.05));
 	if (a < 0.01) {
 		discard;
 	}
-	float body = (hairs > 0.5 && kind == 1 ? 1.0 : smoothstep(0.16, 0.6, light)) * edge;
+	float body = ((hairs > 0.5 || rooted) && kind == 1 ? 1.0 : smoothstep(0.16, 0.6, light)) * edge;
 	vec3 c = mix(deep.rgb, gold.rgb, smoothstep(0.25, 0.62, light));
 	c = mix(c, hot.rgb, smoothstep(0.66, 0.8, light) * 0.3 + heat * 0.6 * body);
-	c = mix(c, ink.rgb, (1.0 - body) * (1.0 - inner * 0.85));
+	c = mix(c, ink.rgb, (1.0 - body) * (rooted ? 1.0 : 1.0 - inner * 0.85));
 	COLOR = vec4(c * a, a);
 }

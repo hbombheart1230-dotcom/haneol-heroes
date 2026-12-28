@@ -10,18 +10,16 @@ extends Resource
 ## 패를 고른 성좌진의 띠 (메인 12-26): 흰 붓 번짐이 별 줄 위에만, 넓이 절반. 완성은 영웅에서 finish_clear 안에는 긋지 않는다 (px). 비면 link 그대로.
 @export var finish_link: SkillVfxData
 @export var finish_clear: float = 95.0
-@export_group("먹 붓 줄 (36)")
-## 0보다 크면 별 사이를 흰 빛 띠와 옅은 맞는 띠 대신 먹 붓 한 획으로 잇는다 (StarLineFx): 이만큼 산다 (초).
+@export_group("별 사이 붓 줄 (36)")
+## 0보다 크면 별 사이를 흰 빛 띠와 옅은 맞는 띠 대신 붓 한 획으로 잇는다 (StarLineFx): 이만큼 산다 (초).
 @export var stroke_life: float = 0.0
-@export var stroke_px: float = 8.0  ## 획의 반 굵기 (맞는 폭이 넓어지면 같은 배로)
+@export var stroke_px: Vector2 = Vector2(11.0, 16.0)  ## 획의 반 굵기: 0장 → 완성 (고른 패 수만큼 그 사이)
 @export var stroke_draw: float = 0.09  ## 별에서 별까지 긋는 시간
-@export var stroke_lit: float = 0.16  ## 다 그은 뒤 금빛이 먹으로 식는 시간
-@export var stroke_dry: float = 0.28  ## 끝에 결을 따라 마르는 시간
-@export var stroke_bow: float = 0.05  ## 휘는 정도 (길이의 몫)
-@export var stroke_hot: Color = Color(1.0, 0.93, 0.66)
-@export var stroke_gold: Color = Color(1.0, 0.76, 0.24)
-@export var stroke_deep: Color = Color(0.7, 0.4, 0.08)
-@export var stroke_wet: Color = Color(0.17, 0.13, 0.11)  ## 식은 먹의 밝은 결
+@export var stroke_dry: float = 0.26  ## 끝에 가는 쪽부터 성기게 마르는 시간
+@export var stroke_bow: float = 0.06  ## 휘는 정도 (길이의 몫)
+@export var stroke_rim: float = 0.2  ## 먹 가장자리 (폭의 몫)
+@export var stroke_gold: Color = Color(1.0, 0.8, 0.32)
+@export var stroke_deep: Color = Color(0.86, 0.55, 0.14)
 @export_group("")
 @export var flash: SkillVfxData
 ## 번쩍 크기 (반경 px, 그림이 판정에 맞추듯).
