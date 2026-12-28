@@ -6,6 +6,7 @@ extends "res://tools/sim/game_autopilot.gd"
 ## 인자: <출력 폴더> <waves|boss|frenzy|cards|major> <찍을 초> [waves: 몇째 물결(1부터) · boss: 나온 뒤 몇 초 · frenzy: 대장 광폭 뒤 몇 초 · cards·major: 몇 번째 고르기]
 ## env: HH_AP_SUMMON=1 (원정: 찍는 동안 주인 영웅 부르기), HH_SHOT_BOSS_HP=0.6 (찍기 시작할 때 대장 체력을 이 몫까지 깎고 시작)
 ##      영상: HH_SHOT_EVERY=1, HH_SHOT_FPS=60 (--fixed-fps 60과 같게) → 모든 칸. HH_SHOT_FIT=1 = 창이 화면보다 크면 9:16으로 줄여 맞춤
+##      HH_SHOT_KILL=1 = 찍는 동안 대장이 쓰러지게 둠 (끝내기 장면)
 ##      HH_SHOT_NO_COMBO=1 = 연타 글씨 끔 (잘라 쓸 장면)
 ##      HH_SHOT_NO_BARS=1 = 적 체력 막대 끔 · HH_SHOT_BEST=1 = 기술이 막 나간 볼 만한 칸만 담음 (받기 가벼움)
 ##      HH_SHOT_PICK=0.8: 큰 변형 패를 0.8초 보여 준 뒤 가운데를 고르고 싸움까지 이어 찍음 (waves로 앞 물결부터 찍으면 고르기 전후가 한 줄로)
@@ -42,6 +43,7 @@ var _snd := PackedStringArray()
 var _held: Array[UpgradeDef] = []
 var _foes := maxi(int(OS.get_environment("HH_SHOT_FOES")), 1) if OS.get_environment("HH_SHOT_FOES") != "" else 5
 var _state := State.new()
+var _kill := OS.get_environment("HH_SHOT_KILL") == "1"
 var _summon := OS.get_environment("HH_AP_SUMMON") == "1"
 
 
@@ -146,7 +148,7 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 		_wait_for(m, bot)
 	else:
 		var b := _boss(m)
-		if b:  # 찍는 동안 대장이 쓰러져 장면이 끊기지 않게
+		if b and not _kill:  # 찍는 동안 대장이 쓰러져 장면이 끊기지 않게
 			b.health.current = maxi(b.health.current, int(b.health.max * 0.06))
 		if not m.is_choosing():
 			_state.tick(m, bot.caster, _in_view(m), 1.0 / 60.0)
