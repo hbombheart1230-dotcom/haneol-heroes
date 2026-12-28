@@ -153,7 +153,7 @@ void fragment() {
 				vec2 n = (b.xy - a.xy) / max(length(b.xy - a.xy), 0.01);
 				float edge = abs(dot(a.xy + b.xy, n)) * 0.5;  // 틈까지 px
 				float pair = h1((a.z + b.z) * 5.17 + (a.w + b.w) * 9.31 + seed * 3.0);
-				float w = next ? mix(9.0, 4.0, clamp((far + far_b) * 0.5, 0.0, 1.0)) * (0.4 + 0.9 * pair) * open_at * power * (1.0 + 0.5 * jolt + 0.5 * sink * exp(-max(length(px - sink_at) - 90.0, 0.0) / 70.0)) : 2.0;
+				float w = next ? mix(9.0, 4.0, clamp((far + far_b) * 0.5, 0.0, 1.0)) * (loose > 0.5 ? mix(0.15, 1.35, smoothstep(0.25, 0.8, pair)) : 0.4 + 0.9 * pair) * open_at * power * (1.0 + 0.5 * jolt + 0.5 * sink * exp(-max(length(px - sink_at) - 90.0, 0.0) / 70.0)) : 2.0;
 				w *= 1.0 + 0.7 * bare * (seal > 0.0 ? 1.0 - smoothstep(seal, seal + 70.0, max(abs(px.x), abs(px.y))) : 0.0);  // 옥새에서 막 나온 금이 가장 굵다
 				// 판마다 제 쪽으로 기울어 한쪽이 밝고 한쪽이 어둡다. 쿵에 더 기운다
 				float lean = ra * TAU;
@@ -179,7 +179,8 @@ void fragment() {
 				o.rgb += vec3(0.3, 0.2, 0.08) * 0.73 * bucked * (1.0 - face);
 				o = vec4(mix(pit.rgb, soil.rgb * 1.25, clamp(edge / max(tall, 1.0), 0.0, 1.0)) * face, face) + o * (1.0 - face);
 				o = vec4(sand.rgb * brink, brink) + o * (1.0 - brink);
-				float gap = (1.0 - smoothstep(w * 0.5 - 0.6, w * 0.5 + 0.7, edge)) * (next ? 0.92 : 0.5) * bare;
+				float gap = (1.0 - smoothstep(w * 0.5 - 0.6, w * 0.5 + 0.7, edge)) * (next ? mix(0.92, 0.45 + 0.4 * pair, loose) : 0.5) * bare;  // 이어 솟는 땅: 금마다 굵기와 짙기가 달라 벌집으로 안 보인다
+
 				o = vec4(pit.rgb * gap, gap) + o * (1.0 - gap);
 				o *= left * (1.0 - smoothstep(1.0, 1.03, r));
 			}
