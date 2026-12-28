@@ -32,7 +32,7 @@ static func fire(s: BladeStormSkill, ctx: SkillContext, center: Vector2, dir: Ve
 		_pierce(s, ctx, center, dir, dmg_hit))
 
 
-## 완성 칼바람 막타와 같은 붓획(남색 몸 + 은백 앞날 + 안쪽 마른 가닥) 초승달이, 폭은 그대로 칼끝 FROM에서 line_len까지 가속하며 날아간다.
+## 완성 칼바람과 같은 재료: 앞 셋은 물결 획(wave_strip), 막타는 큰 획(kalbaram_final_b). 폭은 그대로 칼끝 FROM에서 line_len까지 가속하며 날아간다.
 static func _fly(s: BladeStormSkill, ctx: SkillContext, center: Vector2, dir: Vector2, size: float, flight: float) -> void:
 	var l := s.look.crescent
 	var k := size / FINAL_K
@@ -42,30 +42,15 @@ static func _fly(s: BladeStormSkill, ctx: SkillContext, center: Vector2, dir: Ve
 	sw.peak_at = 1.0
 	sw.hold = flight
 	sw.dry = 0.08
-	var m := GrowthStep.k(l.thick_by_stage, s.vfx_level) * k
-	for g: Array in [[s.look.streak_tex, 36.0 * m, 0.6, 7.0, 0.02, 0.98, 1.0, 0.15, 8, 4], [s.look.final_stroke_tex, 30.0 * m, 0.8, -2.0, 0.14, 0.72, 0.98, 0.25, 8, 3], [s.look.final_stroke_tex, 20.0 * m, 0.8, -40.0, 0.2, 0.7, 0.78, 0.45, 7, 9]]:
-		var n := YiBowStroke.spawn(ctx, g[0], sw.duplicate() as SwingStripData, center, dir, 1.0, s.line_len, 1.0, g[1])
-		if n == null:
-			return
-		n.cres_th = g[1]
-		n.cres_exp = g[2]
-		n.cres_out = g[3]
-		n.cres_x0 = g[4]
-		n.cres_x1 = g[5]
-		n.cres_t0 = g[4]
-		n.cres_t1 = g[5]
-		n.cres_chord = chord * g[6]
-		n.cres_chord0_k = 1.0  # 폭은 그대로 (줄 위를 나는 칼날)
-		n.cres_dry = g[7]
-		n.cres_strands = g[8]
-		n.cres_seed = g[9]
-		n.arc_half = 0.1
-		n.arc_r = s.line_len
-		n.fly_r0 = FROM + 40.0
-		n.fly_t0 = 0.0
-		n.fly_t = flight
-		n.z_as_relative = false
-		n.z_index = 2  # 적 위, 순신 아래
+	var last := size >= FINAL_K
+	var th := l.final_px * minf(chord / 550.0, 1.0) * GrowthStep.k(l.thick_by_stage, s.vfx_level) if last else YiBowStroke.wave_px(s) * k
+	var n := YiBowStroke.crescent(ctx, s, sw, center, dir, 1.0, th, chord, s.line_len, not last)
+	if n == null:
+		return
+	n.fly_r0 = FROM + 40.0
+	n.fly_t = flight
+	n.z_as_relative = false
+	n.z_index = 2  # 적 위, 순신 아래
 
 
 static func _trace(s: BladeStormSkill, ctx: SkillContext, center: Vector2, dir: Vector2) -> void:
