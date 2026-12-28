@@ -9,10 +9,10 @@ extends Resource
 @export var kick_px: Vector2 = Vector2(44, 66)
 @export var kick_big: Vector2 = Vector2(1.4, 2.0)
 ## 발이 몸 가운데에서 앞뒤로 떨어진 px (앞발 +, 뒷발 −)와 옆으로 벌어진 px.
-@export var hoof_at: Vector2 = Vector2(34, -30)
+@export var hoof_at: Vector2 = Vector2(58, -44)
 @export var hoof_side: float = 30.0
 ## 그림에서 발이 몸 자리보다 아래인 px.
-@export var hoof_down: float = 58.0
+@export var hoof_down: float = 12.0
 ## 달리기 동작 한 바퀴의 걸음 수와, 한 걸음 안에서 앞발·뒷발이 땅을 차는 때 (0~1, 뼈대로 잰 값).
 @export var strides: int = 2
 @export var beats: Vector2 = Vector2(0.43, 0.76)
