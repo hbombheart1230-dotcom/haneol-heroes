@@ -12,9 +12,10 @@ static func cast(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: Vect
 	var head: InkDragonFx = YiDragonBraid.play(s, ctx, center, dir) if braided else YiSwingStroke.brush_node(InkDragonFx.spawn(ctx, f.clean_dragon, center, dir, r, s.fan_deg(), s.vfx_level)) as InkDragonFx  # 정리판·사임당식 같은 용 (사임당식은 부풂·머묾)
 	if head:
 		head.edge_fit = true
-		if not braided:  # 한 마리도 끝에서 머리만 0.1초 적 위로
+		if not braided:  # 한 마리도 무는 순간만 머리가 적 위로
 			var b := YiBraidData.get_default()
-			head.lift(b.over_z, f.timing().sweep_time - b.over_before, f.timing().sweep_time + b.over_after)
+			head.beat = f
+			head.lift(b.over_z, f.hit_window - b.over_before, f.hit_window + b.over_after)
 		path = func(p: float) -> Vector2: return center + head.point(p)
 	if s.element != &"":
 		ElementEvents.emit(s.element, center + dir * reach * 0.5, reach * 0.5)
@@ -22,7 +23,10 @@ static func cast(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: Vect
 	for b in (range(1, s.beats) if not s.ribs else []):
 		s.fan_again(ctx, center, dir, s.beat_interval * b, b)
 	s.recut(ctx, center, dir)
-	var delays := delays_of(s, f, center, dir, targets)
+	var braid := head as YiDragonBraid
+	var window := braid.bite_at(0) if braid else f.hit_window  # 첫 용이 무는 때
+	YiBiteSplash.after(s, ctx, center, head, window)
+	var delays := delays_of(s, f, center, dir, targets, braid)
 	if f.clean_beats:
 		FxBeatPlay.play(f.clean_beats, s.vfx_level, center, dir, r, path, FxBeatPlay.hits_of(targets, 0.0, delays))
 	var bite := ctx.finisher_bite
@@ -32,25 +36,28 @@ static func cast(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: Vect
 		ctx.finisher_bite = null  # 칼 박힘은 마지막 판정(정점)에서 한 번
 	var shared := AnswerSplit.shares(targets, center, dir)  # 답 물건은 겨눈 하나만 온 피해 (12-23)
 	return ctx.sweep_timed(center, targets, func(en: Enemy) -> bool:
+		var who: Array[int] = [en.get_instance_id()]
+		if s.still_near(who, center, dir).is_empty():
+			return false  # 그새 멀리 비켜섰다 (33: 맞는 때가 늦어진 만큼)
+		if ctx.player.is_dashing():
+			ctx.hit_stop_enabled = false  # 4타 뒤 바로 내달으면 늦은 물기가 내닫기를 멈칫하게 하지 않는다
 		if en.get_instance_id() == last_id:
 			if f.bite_at_apex and bite:
 				ctx.finisher_bite = bite
 		if not braided:  # 꽈배기는 마지막 용이 민다
 			ComboSteps.push_out(en, center, s.launch_px, s.knockback)
-		return ctx.hit(en, AnswerSplit.dmg(shared, en, s.dmg_on(en, s.damage))), f.hit_window, delays)
+		return ctx.hit(en, AnswerSplit.dmg(shared, en, s.dmg_on(en, s.damage))), window, delays)
 
 
-## 맞는 시각: 몸 앞(near_share 안)은 바로, 그 너머는 붓끝·용 머리가 그 각도를 지날 때 — 모두 hit_window 안.
-static func delays_of(s: HaeryongSkill, f: YiFinisherFrame, center: Vector2, dir: Vector2, targets: Array[Enemy]) -> PackedFloat32Array:
-	var dd := f.timing()
-	var half := deg_to_rad(s.fan_deg()) * 0.5
+## 맞는 시각: 몸 앞(near_share 안)은 바로, 그 너머는 용 머리가 그 각도를 지날 때 — 모두 무는 때 안. 꽈배기(braid)면 첫 용의 길.
+static func delays_of(s: HaeryongSkill, f: YiFinisherFrame, center: Vector2, dir: Vector2, targets: Array[Enemy], braid: YiDragonBraid = null) -> PackedFloat32Array:
 	var out := PackedFloat32Array()
 	for en in targets:
-		var dist := en.global_position.distance_to(center)
 		var t := 0.0
-		if dist > s.fan.near_share * s.fan_reach():
-			t = InkDragonFx.pass_time(dd, dir, half, dir.angle_to(en.global_position - center)) * f.hit_window / maxf(dd.sweep_time, 0.001)
-		out.append(clampf(t, 0.0, f.hit_window))
+		if en.global_position.distance_to(center) > s.fan.near_share * s.fan_reach():
+			var p := s.fan_p(center, dir, en.global_position)
+			t = braid.when_at(0, p) if braid else f.pass_at(p)
+		out.append(t)
 	return out
 
 
