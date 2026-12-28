@@ -151,8 +151,8 @@ chip_light = Color(0.56, 0.55, 0.54, 1)
 chip_shard = true
 
 [sub_resource type="Gradient" id="lane_g"]
-offsets = PackedFloat32Array(0, 0.4, 0.8, 0.95, 1)
-colors = PackedColorArray(0.05, 0.05, 0.055, 1, 0.11, 0.11, 0.113, 1, 0.2, 0.199, 0.199, 1, 0.36, 0.355, 0.35, 1, 0.52, 0.51, 0.5, 1)
+offsets = PackedFloat32Array(0, 0.4, 0.78, 0.9, 0.97)
+colors = PackedColorArray(0.05, 0.05, 0.055, 1, 0.11, 0.11, 0.113, 1, 0.2, 0.199, 0.199, 1, 0.4, 0.395, 0.39, 1, 0.6, 0.59, 0.575, 1)
 
 [sub_resource type="GradientTexture1D" id="lane_gt"]
 gradient = SubResource("lane_g")
@@ -176,9 +176,9 @@ dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
 script = ExtResource("2_s")
 tone = SubResource("lane_gt")
 body_tex = ExtResource("t_charge")
-body_color = Color(0.235, 0.233, 0.235, 1)
+body_color = Color(0.21, 0.209, 0.211, 1)
 rim_color = Color(0.05, 0.05, 0.055, 1)
-light_color = Color(0.5, 0.49, 0.48, 1)
+light_color = Color(0.86, 0.85, 0.83, 1)
 under_bodies = true
 tail_w = 0.9
 tip_w = 0.8
@@ -202,7 +202,7 @@ trail = 0.16
 from = 0.1
 life = 0.55
 shade = false
-crack = 0.7
+crack = 1.1
 crack_life = 0.36
 crack_early = 0.04
 chips = true
@@ -234,4 +234,5 @@ lane = SubResource("Lane")
 lane_wide = 1.75
 lane_px = 480.0
 lane_edge = SubResource("LaneEdge")
+lane_edge_at = Vector3(0.32, 0.34, 500)
 lane_hit = SubResource("LaneHit")
