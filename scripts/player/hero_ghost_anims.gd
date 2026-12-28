@@ -13,7 +13,7 @@ static func anims(h: HeroData) -> PackedStringArray:
 	if h.dash_look:
 		out.append(DashLookFx._anim(sheet, h.dash_look))
 	for m in motions(h):
-		for a in m.anims:
+		for a: StringName in m.anims + ([m.pull_sheet] as Array[StringName]):
 			if sheet.has_anim(String(a)) and not out.has(String(a)):
 				out.append(String(a))
 	return out

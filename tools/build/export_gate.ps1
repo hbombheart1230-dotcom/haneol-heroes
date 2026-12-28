@@ -25,6 +25,16 @@ Remove-Item -Recurse -Force .godot/exported -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force build/gate | Out-Null
 $pck = Join-Path $Proj "build/gate/gate.pck"
 Remove-Item -Force $pck -ErrorAction SilentlyContinue
+# 가져오기(--import) 기록에도 파스 오류가 없어야 한다 (메인 12-28: dash_cue.gd 형 추론 오류가 33부터 시험·관문을 지나감).
+# 새 폴더의 첫 가져오기는 클래스 목록이 없어 가짜 오류가 나므로, 나오면 한 번 더 가져와 그 기록으로 가른다.
+foreach ($try in 1, 2) {
+  $ilog = @(& $Godot --headless --path . --import 2>&1 | ForEach-Object { "$_" })
+  $ibad = @($ilog | Select-String -Pattern "SCRIPT ERROR|Parse Error")
+  if ($ibad.Count -eq 0) { break }
+}
+$ilog | Set-Content -Encoding utf8 (Join-Path $Proj "build/gate/gate_import.log")
+"gate: import log SCRIPT ERROR/Parse Error " + $ibad.Count
+if ($ibad.Count -gt 0) { $ibad | Select-Object -First 8 | ForEach-Object { "  " + $_.Line }; throw "gate: import log has parse errors" }
 & $Godot --headless --path . --export-pack "Android" $pck 2>&1 | Select-Object -Last 3
 $exportRc = $LASTEXITCODE
 if ($exportRc -ne 0) { throw "gate: pck export exit code $exportRc" }

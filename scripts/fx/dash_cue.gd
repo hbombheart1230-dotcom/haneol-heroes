@@ -196,8 +196,8 @@ func _draw() -> void:
 	var sz := Vector2(PX, PX * 0.9) * (FLING_BIG if fly else 1.0)
 	var rim := PALE if fly else INK  # 오이당의 밝은 종이 바닥에서는 흰 화살촉이 묻힌다: 먹 화살촉에 흰 테
 	var core := INK if fly else PALE
-	for line in PackedVector3Array() if walk else HintRule.DATA.dash_lines:  # 첫 화살촉 뒤에만: 영웅 몸에서 쏘아져 나간 길
-		var tail := line.y * go
+	for line: Vector3 in PackedVector3Array() if walk else HintRule.DATA.dash_lines:  # 첫 화살촉 뒤에만: 영웅 몸에서 쏘아져 나간 길
+		var tail: float = line.y * go
 		if tail < 4.0:
 			continue
 		var side := _way.orthogonal() * line.x * PX

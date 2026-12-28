@@ -16,6 +16,15 @@ extends Resource
 @export var damage: int = 6
 ## 한 번 맞힌 뒤 이 시간(초)은 다시 맞히지 않는다 (연타 평타가 잇달아 깎지 않게).
 @export var hit_cooldown: float = 2.0
+## 난이도별 (보통·어려움·지옥) 다시 맞히기까지. 비면 hit_cooldown.
+@export var hit_cooldown_by_level: PackedFloat32Array = PackedFloat32Array()
+## 1인 난이도에서는 내닫기마다가 아니라, 그림자 중간이 제 공격을 한 번(이어치기까지 하나) 친 뒤에 시작한 첫 내닫기만 되풀이한다.
+## (12-28 봇: 명량 보통 넷째 물결 피해의 46%가 사본이었다.) 비면 늘 내닫기마다.
+@export var after_strike_by_level: PackedInt32Array = PackedInt32Array()
+@export_group("칠 자리")
+## 내닫기가 끝나자마자 칠 자리에 뜨는 먹 그림자 (크기 = hit_radius, 치는 순간까지). 투명하면 없음. 빨강은 예고 전용이라 무대 원소 색 먹.
+@export var mark_color: Color = Color(0, 0, 0, 0)
+@export_group("")
 ## 사본 먹빛 (영웅 그림을 이 색으로 물들임 — 빨강은 예고 전용이라 먹만).
 @export var color: Color = Color(0.05, 0.04, 0.07, 0.62)
 @export_group("치켜듦")

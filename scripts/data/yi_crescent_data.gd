@@ -20,9 +20,14 @@ extends Resource
 @export var head_z: int = 24
 ## 그림에서 날(갈필로 풀리는 끝)이 안 보이는 만큼 획 끝을 더 길게 (맞는 끝에 대한 배). 막타도 같은 몫. 12-27: 그림에서 끝이 맞는 끝의 7할이었다.
 ## 가로 베기 줄 쌓기: 첫 줄 거리(px), 마지막 잔 줄은 맞는 끝(반경)의 이 몫, 줄 굵기(휜 폭 px: 가까운 줄 ~ 먼 줄), 막타 뒤 남는 초와 줄마다 늦춰 사라지는 초, 마르는 초.
+@export var hit_near: float = 130.0  ## 몸 앞 이 거리 안은 칼마다 맞는다 (그리는 첫 줄 거리 row_near와 따로: 줄을 옮겨도 피해가 안 바뀌게)
 @export var row_near: float = 130.0
 @export var row_far_k: float = 0.9
 @export var row_bend: Vector2 = Vector2(40.0, 58.0)
+@export var beat_sync: bool = true  ## 줄은 몸 휘두름(blink_step마다 attack·attack2·attack3)에 묶는다: 줄 = 그 휘두름에서 칼이 멈추는 때에 다 그어짐 (순신 액션에 맞춤)
+@export var beat_end := PackedFloat32Array([0.085, 0.1, 0.103])  ## 동작마다: 휘두름 시작 뒤 칼이 앞을 지나는 초 (칼끝 표 1·2·1 칸, 네 쪽 평균)
+@export var beat_ltr := PackedInt32Array([0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 1])  ## 동작(1·2·3타)마다 오른·아래·왼·위를 볼 때 몸 기준 왼→오(1) 오→왼(0) (칼끝 표)
+@export var beat_pair_gap: float = 0.03  ## 한 휘두름에 줄이 둘 이상이면 이 초 간격
 @export var row_t: Vector2 = Vector2(0.10, 0.55)  ## 줄이 닿는 때 = 총 시간 × (첫 줄 ~ 마지막 줄)
 @export var row_size: PackedFloat32Array = PackedFloat32Array([0.45, 0.52, 0.60, 0.68, 0.76])  ## 줄 크기 = 큰 파도(띠 폭 = 반경)의 몫
 @export var row_wave_k: float = 0.3  ## 위 몫에 곱 (줄 사이에 바닥이 보이게)
@@ -73,6 +78,24 @@ extends Resource
 ## 획 굵기 (잔 칼은 휜 폭의 몫, 막타는 반지름의 몫)와 붓 안쪽 물빛 (울돌목 휜 획과 같은 색).
 @export var brush_w: float = 1.35
 @export var last_w: float = 0.2
+@export var up_extra: float = 0.0  ## 위로 쏠 때 첫 줄을 더 앞으로 (몸 그림 끝에서 90px 비움), 먼 줄로 갈수록 0
+@export var tex_stroke: bool = false  ## 33: 평평한 채움 대신 29의 붓획 재료(wave_strip 결·kalbaram_final_b)를 휜 띠(YiBowStroke 원호)에 입힌다
+@export var fly_start_k: float = 0.3  ## 막타: 영웅 앞에서 이 몫의 반지름으로 그어져
+@export var fly_time: float = 0.2  ## 이 시간에 길이 끝까지 날아간다 (끝 = 맞는 순간)
+@export var row_draw: float = 0.12  ## 줄 하나 그어지는 시간 (초)
+@export var wave_px: PackedFloat32Array = PackedFloat32Array([48.0, 56.0, 64.0, 72.0, 80.0])  ## 붓획 잔 칼 물결 그림 높이 px, 넓게 장마다 (29: 20 × 2.4~4.0)
+## 막타 (YiFinalWave): 29의 훑는 획 — 장마다 29의 반경(px, × final_stroke_len_k = 획 길이)·훑는 각·보이는 끝 몫
+@export var sweep_r: PackedFloat32Array = PackedFloat32Array([334.0, 379.5, 379.5, 387.0, 391.0])
+@export var sweep_deg: float = 220.0
+@export var sweep_tip_k: float = 0.9
+@export var side_share := PackedFloat32Array([0.56, 0.57, 0.5, 0.38, 0.34, 0.5])  ## 넓게 장 수마다 막타가 부채 밖 졸병에게 주는 몫, 끝 칸 = 다 채움 (YiFinalWave.side_k). 둘러싼 떼 = 33의 1.0~1.1배 (12-28 12판 재기)
+@export var finale_early: float = 0.1  ## 막타가 칼질 총 시간보다 앞서는 초 (그동안 흰 줄이 멀리 간다)
+@export var swing_base: float = 0.51  ## 휘두름 수를 세는 시간 = 패 없는 막타 때 - 이 초 (YiCrescentFx.swings)
+@export var wave_from: float = 130.0  ## 흰 줄이 떠나는 거리 px (칼끝)
+@export var wave_round: Vector2 = Vector2(0.5556, 0.8)  ## 흰 줄의 휨 (반지름 ÷ 현) 가장 둥근·가장 곧은
+@export var wave_thin: float = 0.55  ## 길이 끝에서 남는 굵기 몫
+@export var wave_dry: float = 0.2  ## 끝에서 풀어지는 초
+@export var last_px: float = 0.0  ## > 0이면 막타 띠 두께 px (반지름과 떼어서), 장마다 thick_by_stage
 @export var brush_ink: Color = Color.WHITE
 ## 잔 칼 획 길이·휨의 기준 반지름 (px): 닿는 끝이 앞으로 넓어져도 획을 늘이지 않는다 (자리만 앞으로). 0 = 반지름 그대로.
 @export var len_radius: float = 340.0
@@ -80,3 +103,8 @@ extends Resource
 @export var line_near: float = 70.0  ## 긴 칼바람(줄 모드) 첫 줄 거리 (px, 영웅 가까이서 보이게)
 @export var line_t: Vector2 = Vector2(0.08, 0.92)  ## 긴 칼바람: 줄이 닿는 때 = 총 시간 × (첫 ~ 끝을 묶음으로 똑같이 나눔)
 @export var line_bend_k: float = 1.35  ## 긴 칼바람 줄의 띠 두께 배 (흰 물마루 굵기가 완성의 줄만큼 보이게)
+
+
+## 몸 앞에서 칼마다 맞는 거리 (긴 칼바람은 첫 줄 거리 그대로).
+func hit_dist(line: bool) -> float:
+	return line_near if line else hit_near

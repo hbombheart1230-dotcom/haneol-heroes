@@ -246,6 +246,8 @@ enum LeapStyle { JUMP, BURROW }
 ## 적장 꾸러미(CommanderKit)에서 이 공격의 몫. 빠른 공격 = 이것을 짧은 예고의 작은 공격으로 (자동으로 고르지 않음).
 ## 제 예고 = 피해는 작은 공격 몫 그대로, 예고·회복은 자료 그대로 (긴 돌진이 0.5초로 줄어 못 읽던 것, 사발로 12-28).
 @export_enum("고르는 대로", "빠른 공격", "제 예고") var kit_role: int = 0
+## 적장 꾸러미가 '피한 자리 다시'를 안 붙이고 회복도 자료 그대로 둔다: 멀리서 따라붙는 뛰어들기는 피하면 때릴 틈이 온다 (돌격 무사 12-28).
+@export var kit_no_read: bool = false
 ## true면 줄 공격(돌진·찌르기)이어도 우두머리의 빠질 길 막기(BossFeelData.lane_flanks)를 안 깐다 — 좁은 띠 그대로 (12-22 부채 몫 줄이기로 바꾼 띠).
 @export var no_lane_flanks: bool = false
 ## spawn_on_strike를 몇 개 세우나 (방패벽), 그 사이 빈틈(px): 예고 자리에서 보스→영웅 방향에 가로로 나란히.
