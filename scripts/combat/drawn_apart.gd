@@ -31,7 +31,7 @@ static func push(off: Vector2, a: Vector3, b: Vector3, tie: bool) -> Vector2:
 	var c := off + Vector2(0.0, (a.z - a.y * 0.5) - (b.z - b.y * 0.5))
 	var side := signf(c.x) if absf(c.x) > 4.0 else (1.0 if tie else -1.0)
 	var out := Vector2(side, 0.0) if gap.x - absf(c.x) <= gap.y - absf(c.y) else Vector2(0.0, 1.0 if c.y >= 0.0 else -1.0)
-	return out * minf(clampf(1.3 - k, 0.3, 1.0), (1.0 - k) * 5.0)  # 끝에서는 0부터 (밀렸다 들어왔다 떨지 않게)
+	return out * minf(clampf(1.3 - k, 0.3, 1.0), (1.0 - k) * 10.0)  # 끝에서는 0부터 (밀렸다 들어왔다 떨지 않게)
 
 
 ## 대장 그림에서 빠지는 네 쪽 가운데 가장 가까운 열린 쪽. 벽에 막힌 쪽은 버리고 화면 밖으로 나가는 쪽은 꺼린다
@@ -55,25 +55,10 @@ static func way_out(e: Enemy, off: Vector2, boss: Vector3) -> Vector2:
 	return best
 
 
-## 순수: 다른 그림을 뚫지 않고 둘러 가는 걸음. off = 내 자리 (그 몸에서), to = 갈 곳 (그 몸에서). 곧장 가면 그림에 들어가게 될 때만 그 변을 따라 갈 곳 쪽 모서리로 돈다.
-static func around(off: Vector2, to: Vector2, v: Vector2, a: Vector3, b: Vector3, look: float) -> Vector2:
-	if apart(off, a, b) < 1.0 or apart(off + v * look, a, b) >= 1.0:
-		return v
-	var foot := Vector2(0.0, (a.z - a.y * 0.5) - (b.z - b.y * 0.5))
-	var gap := box(a, b)
-	var q := (off + foot) / gap
-	var t := (to + foot) / gap
-	if absf(q.x) >= absf(q.y):  # 옆에 있다: 위아래로 돌아간다
-		return Vector2(0.0, v.length() * (signf(t.y) if absf(t.y) > 0.3 else (1.0 if q.y >= 0.0 else -1.0)))
-	return Vector2(v.length() * (signf(t.x) if absf(t.x) > 0.3 else (1.0 if q.x >= 0.0 else -1.0)), 0.0)
-
-
 ## 순수: 자리들 (영웅에서, asks 차례). boss·axis = 대장 자리·방향, body = 그려진 몸 (너비, 키, 발 자리), asks = [몸, 쪽, 시작 각(도), 거리]. 다 막히면 가장 덜 덮이는 자리, 화면 안에 하나도 없으면 INF.
-static func places(boss: Vector2, axis: Vector2, boss_body: Vector3, asks: Array, half: Vector2, d: CommanderSpacingData, open: Callable, room: float = d.rank_room, comes: Vector2 = Vector2.INF) -> Array[Vector2]:
+static func places(boss: Vector2, axis: Vector2, boss_body: Vector3, asks: Array, half: Vector2, d: CommanderSpacingData, open: Callable, room: float = d.rank_room) -> Array[Vector2]:
 	var out: Array[Vector2] = []
-	var taken: Array = [[boss, boss_body, 1.0]]
-	if comes != Vector2.INF:  # 대장이 걸어와 설 곳: 길을 비운다. 몸이 커 다 비울 수 없으면 지금 대장 자리를 덮지 않는 것이 먼저
-		taken.append([comes, boss_body, d.rank_path])
+	var taken: Array = [[boss, boss_body]]
 	for a: Array in asks:
 		var q := _find(axis, a, float(a[1]), taken, half, d, open, room)
 		if q[1] < room:
@@ -81,7 +66,7 @@ static func places(boss: Vector2, axis: Vector2, boss_body: Vector3, asks: Array
 			q = r if r[1] > q[1] else q  # 어디에도 없으면 가장 덜 덮이는 자리
 		out.append(q[0])
 		if q[0] != Vector2.INF:
-			taken.append([q[0], a[0], 1.0])
+			taken.append([q[0], a[0]])
 	return out
 
 
@@ -94,7 +79,7 @@ static func _find(axis: Vector2, a: Array, side: float, taken: Array, half: Vect
 			var q := CommanderFormation.fit(axis.rotated(deg_to_rad(deg) * side) * r, half, d.view_pad)
 			var k := room if taken.is_empty() else INF
 			for t: Array in taken:
-				k = minf(k, apart(q - (t[0] as Vector2), a[0], t[1]) * float(t[2]))
+				k = minf(k, apart(q - (t[0] as Vector2), a[0], t[1]))
 			if k > float(best[1]) and open.call(q):
 				best = [q, k]
 				if k >= room:

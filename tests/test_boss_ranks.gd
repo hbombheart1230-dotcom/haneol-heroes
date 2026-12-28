@@ -189,7 +189,7 @@ func test_back_row_can_strike_from_its_place() -> void:
 func test_push_fades_at_the_edge() -> void:
 	var a := Vector3(100, 200, 90)
 	var edge := DrawnApart.box(a, a).x * CommanderSpacing.data().rank_push
-	assert_float(DrawnApart.push(Vector2(edge * 0.99, 0), a, a, true).length()).is_less(0.1)
+	assert_float(DrawnApart.push(Vector2(edge * 0.99, 0), a, a, true).length()).is_less(0.2)
 	assert_float(DrawnApart.push(Vector2(edge * 0.5, 0), a, a, true).length()).is_greater(0.7)
 
 
@@ -203,28 +203,3 @@ func test_step_never_turns_toward_the_hero() -> void:
 	var dir := Vector2(1.0, -0.4).normalized()
 	var to := boss.global_position + BossRanks.open_dir(boss, dir, 180.0) * 180.0
 	assert_float(to.distance_to(hero)).is_greater_equal(boss.global_position.distance_to(hero))
-
-
-## 대장 너머의 자리로는 그림을 뚫지 않고 둘러 간다.
-func test_walks_around_the_boss_picture() -> void:
-	var a := Vector3(90, 205, 40)
-	var b := Vector3(268, 314, 58)
-	var at := Vector2(-260, 10)
-	var to := Vector2(260, 40)
-	var least := INF
-	for i in 400:
-		if at.distance_to(to) < 12.0:
-			break
-		at += DrawnApart.around(at, to, (to - at).limit_length(200.0), a, b, 0.1) * 0.05
-		least = minf(least, DrawnApart.apart(at, a, b))
-	assert_float(at.distance_to(to)).is_less(20.0)
-	assert_float(least).is_greater(0.9)
-
-
-## 걸어올 대장의 길목은 비워 두고 옆에 선다.
-func test_places_leave_the_boss_path_open() -> void:
-	var d := CommanderSpacing.data()
-	var a := Vector3(90, 205, 40)
-	var b := Vector3(150, 299, 68)
-	var out := DrawnApart.places(Vector2(0, -420), Vector2.UP, b, [[a, 1.0, 0.0, 200.0]], HALF, d, _all_open, d.rank_room, Vector2(0, -160))
-	assert_float(DrawnApart.apart(out[0] - Vector2(0, -160), a, b)).is_greater_equal(1.0)

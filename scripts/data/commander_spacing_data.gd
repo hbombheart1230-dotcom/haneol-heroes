@@ -55,9 +55,6 @@ extends Resource
 @export var rank_push: float = 1.12
 @export var rank_reach: float = 100.0
 @export var rank_far: float = 55.0
-## 걸어올 대장의 설 자리를 비우는 정도 (여유에 곱함: 클수록 덜 비켜도 된다) · 대장 그림을 둘러 가려고 앞을 보는 시간 (초).
-@export var rank_path: float = 1.2
-@export var rank_look: float = 0.35
 ## 대장이 큰 기술을 예고하는 동안의 여유: 옆이 이만큼 더 비켜 대장이 다 보인다.
 @export var rank_aside: float = 1.35
 ## 칼·방패: 대장 방향에서 이 각(도)부터 — 영웅이 옆으로 빠질 자리에 서서 노려본다.
