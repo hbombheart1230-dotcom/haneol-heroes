@@ -129,7 +129,7 @@ func test_every_hero_can_answer_by_walking() -> void:
 			for way: float in [1.0, -1.0]:
 				var got := _walk(speed, mode, s, 90.0, way)
 				print("[lasso-throw] mode %d %s left %.2f hits %d" % [mode, id, got[0], got[1]])
-				assert_float(got[0]).override_failure_message("%d %s" % [mode, id]).is_greater(0.3)
+				assert_float(got[0]).override_failure_message("%d %s" % [mode, id]).is_greater_equal([2.0, 1.2, 1.0][mode])
 				assert_int(got[1]).is_equal(0)
 
 

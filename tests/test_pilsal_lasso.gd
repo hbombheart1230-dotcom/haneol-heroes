@@ -122,7 +122,7 @@ func test_galohan_uses_the_lasso_not_the_bar() -> void:
 	assert_int(f.pilsal_answer.kind).is_equal(PilsalAnswerData.Kind.LASSO)
 	var d := _d()
 	assert_float(d.wrap_room_px).is_greater(d.wrap_min_px)
-	assert_array(Array(d.wrap_deg_by_mode)).is_equal([200.0, 240.0, 240.0])
+	assert_array(Array(d.wrap_deg_by_mode)).is_equal([195.0, 225.0, 190.0])
 	for mode in 3:  # 걸림 뒤 1초 만에 알아채고, 걷기만으로, 감기는 거리보다 40px 바깥(엄지로 흔들린 길)을
 		for id in ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]:
 			var h := load("res://data/heroes/%s.tres" % id) as HeroData
