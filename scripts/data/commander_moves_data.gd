@@ -54,9 +54,9 @@ extends Resource
 ## 쥔 적이 바쁜 채(예고·회복) 이만큼 더 지나면 빈 표로 본다.
 @export var stale_extra: float = 3.0
 ## 대장전 옆 적장 (12-29 "근접 정예가 못 친다"): 이 난이도부터 (0 보통 · 1 어려움 · 2 지옥, 9 = 끔) 대장과 따로 표 하나를 쓰고,
-## 표를 쥐면 side_run배로 뛰어 들어온다. 표를 쥐는 동안 뛰어 닿을 거리의 side_reach 몫 안에서만 받는다 (영웅이 움직이는 몫).
+## 표를 쥐면 side_run배로 뛰어 들어온다 (1.6까지: 넘으면 CommanderFormation.part가 내닫기로 보고 몸 간격을 안 건다). 표를 쥐는 동안 뛰어 닿을 거리의 side_reach 몫 안에서만 받는다 (영웅이 움직이는 몫).
 @export var side_from: int = 0
-@export var side_run: float = 1.8
+@export var side_run: float = 1.55
 @export var side_reach: float = 0.8
 ## 둘레 = 영웅 칼 거리 + 이만큼 (한두 걸음).
 @export var ring_margin: float = 45.0
