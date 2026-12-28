@@ -265,7 +265,7 @@ func _draw_crescent(k: float) -> void:
 
 
 ## 33 붓획 재료로 줄 하나: 같은 거리의 원호 (양 끝 부채 끝, 불룩한 쪽 앞)에 29의 흰 물결 결 띠, 번갈아 왼→오·오→왼.
-static var _recent: Array[YiBowStroke] = []  ## 방금 그은 줄들 (새 줄부터 100% · 78% · 56%, 그 앞은 마르기 시작)
+static var _recent: Array = []  ## 방금 그은 줄들 (새 줄부터 100% · 78% · 56%, 그 앞은 마르기 시작)
 
 
 static func row(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, center: Vector2, dir: Vector2, j: int, r: int, t: float, keep: float) -> void:
@@ -304,9 +304,9 @@ static func row(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, center
 		n.arc_half = 0.1
 		n.arc_r = sag
 		n._t = age
-		_recent = _recent.filter(func(o: YiBowStroke) -> bool: return is_instance_valid(o) and o.is_inside_tree())
+		_recent = _recent.filter(func(o: Variant) -> bool: return is_instance_valid(o) and (o as Node).is_inside_tree())
 		for q in _recent.size():
-			var o := _recent[_recent.size() - 1 - q]
+			var o: YiBowStroke = _recent[_recent.size() - 1 - q]
 			if q < 2:
 				o.cres_mul = [0.78, 0.56][q]
 				o.cres_dry = 0.1 * (q + 2)
