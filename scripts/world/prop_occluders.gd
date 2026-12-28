@@ -102,7 +102,7 @@ static func side_step(at: Vector2, props: Array[Rect2], lo: float = -INF, hi: fl
 		return 0.0
 	var best := INF
 	for r: Rect2 in busy:
-		for x: float in [r.position.x + r.size.x * 0.08 - TOP_PAD, r.end.x - r.size.x * 0.08 + TOP_PAD]:
+		for x: float in [r.position.x + r.size.x * 0.08 - TOP_PAD - 1.0, r.end.x - r.size.x * 0.08 + TOP_PAD + 1.0]:
 			if x >= lo and x <= hi and absf(x - at.x) < absf(best) and not busy.any(func(q: Rect2) -> bool: return on_top(Vector2(x, at.y), q)):
 				best = x - at.x
 	return best
