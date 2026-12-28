@@ -16,7 +16,7 @@ extends SetPieceSceneData
 @export var crouch: float = 0.06  ## 튀어나오기 전 몸을 낮추는 시간 (초)
 @export var top_speed: float = 950.0  ## 달려나오는 가장 빠른 걸음 (px/초): 멀리 있는 적은 그만큼 일찍 나선다
 @export var stand_off: float = 104.0  ## 치는 순간 적에게서 떨어져 선 거리 (px)
-@export var gap: Vector2 = Vector2(116, 120)  ## 군사끼리 비우는 폭·높이 (px): 몸이 위아래로 겹쳐 탑처럼 쌓이지 않게. 100이면 엇갈릴 때 셋이 겹쳤다 (35)
+@export var gap: Vector2 = Vector2(165, 120)  ## 군사끼리 비우는 폭·높이 (px): 몸이 위아래로 겹쳐 탑처럼 쌓이지 않게. 100이면 엇갈릴 때 셋이 겹쳤다 (35)
 @export var burst_wait: float = 0.3  ## 저마다 튀어나오는 때가 어긋나는 폭 (초)
 @export var hide_out: float = 74.0  ## 화면 옆 밖에서 출발하는 거리 (px)
 @export var leave_speed: float = 820.0  ## 치고 나서 반대쪽으로 빠지는 빠르기 (px/초)
@@ -49,7 +49,7 @@ extends SetPieceSceneData
 
 @export_group("발밑 먼지")
 @export var dust_tex: Texture2D
-@export var dust_color: Color = Color(1.55, 1.5, 1.42, 0.8)  ## 밝은 바닥(공사장)에서도 보이게 바닥보다 밝다
+@export var dust_color: Color = Color(1.32, 1.26, 1.16, 0.72)  ## 밝은 바닥(공사장)에서도 보이게 바닥보다 밝다
 @export var dust_size: Vector2 = Vector2(74, 30)  ## 발이 닿을 때마다 뒤로 흩어지는 붓 흙먼지 한 획
 @export var dust_time: float = 0.26
 
