@@ -149,7 +149,7 @@ func test_who_is_held() -> void:
 ## 어떻게 끝나든 (다 걷힘 · 박힌 채 죽음 · 그림이 먼저 사라짐 · 재질 갈아 끼움) 몸은 잘린 채 남지 않는다 (검토 12-26).
 func test_body_is_never_left_cut() -> void:
 	for how: String in ["다 걷힘", "죽음", "사라짐", "재질"]:
-		var c := _open([[Vector2(60, 0), BOSS]])
+		var c := _open([[Vector2(60, 0), preload("res://data/enemies/jurchen_elite.tres")]])
 		var e: Enemy = enemies[0]
 		var old := ShaderMaterial.new()
 		old.shader = preload("res://shaders/enemy_live.gdshader")
@@ -318,6 +318,28 @@ func test_only_a_spent_seal_is_cleared() -> void:
 		assert_bool(old.visible).override_failure_message(str(row)).is_equal(row[1])
 		old.free()
 		fresh.free()
+
+
+## 깊은 티 (35, 사용자 "깊은거 표만 좀 더 나게"): 쾅에 조금, 마지막에 네모째 확 꺼진다. 대장은 몸이 안 내려가고 땅만, 2D 졸병은 앞에 흙 턱이 선다.
+func test_the_square_drops_and_only_chiefs_stand() -> void:
+	assert_float(DeepSealFx.gorge(0.0, -1.0, 0.14)).is_equal(0.0)
+	assert_float(DeepSealFx.gorge(0.2, -1.0, 0.14)).is_equal(DeepSealFx.GORGE)
+	assert_float(DeepSealFx.gorge(0.9, 0.5, 0.14)).is_equal_approx(1.0, 0.01)
+	for row: Array in [[SOLDIER, true], [BOSS, false]]:
+		var c := _open([[Vector2(60, 0), row[0]]])
+		var e: Enemy = enemies[0]
+		var kids := e.get_child_count()
+		var fx := DeepSealFx.spawn(ctx, e, Vector2.ZERO, c.seal_size)
+		fx.sink(0.14, 0.6)
+		e._stun_left = 0.6
+		fx._process(0.2)
+		assert_float(fx._mat.get_shader_parameter("gorge")).is_greater(0.9)
+		assert_bool(DeepSealFx.depth(e) > 0.0).is_equal(row[1])
+		assert_int(e.get_child_count() - kids).is_equal(1 if row[1] else 0)
+		fx.free()
+		await get_tree().process_frame
+		assert_int(e.get_child_count()).is_equal(kids)
+		assert_float(DeepSealFx.depth(e)).is_equal(0.0)
 
 
 func test_depth() -> void:
