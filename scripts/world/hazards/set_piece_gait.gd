@@ -60,7 +60,6 @@ func at(cycle: float, row: int, dir: Vector2) -> void:
 		return
 	# 뜬 동안: 그림을 늘인 몫만 앞 디딤의 끝에서 다음 디딤의 처음으로 잇는다 (발끝까지 끌어당기면 그림이 크게 기운다)
 	lift = sin(PI * part)
-	var n := g.cells.size()
 	var from := _near(row, first - 1, -1.0, dir)
 	var to := _near(row, last + 1, 1.0, dir)
 	slip = (from - foot_at(row, posmod(first - 1, n)) + dir * g.sway).lerp(to - foot_at(row, posmod(last + 1, n)) - dir * g.sway, part)
