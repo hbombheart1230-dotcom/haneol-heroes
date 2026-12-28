@@ -24,6 +24,15 @@ static func mark(h: BossHitData, at: Vector2, radius: float, source: Enemy) -> v
 		n.hit(at, radius * w.again_radius)
 
 
+## 달린 길의 붓 한 획 (BossHitData.road): ax = long_axis [처음, 끝, 폭]. 발굽 흙(n)은 그대로 넘겨준다.
+static func road(h: BossHitData, ax: Array, tier: int, n: BossHitFx) -> BossHitFx:
+	var f := Feedback.instance
+	if h.road and f and f.fx:
+		var way: Vector2 = (ax[1] as Vector2) - (ax[0] as Vector2)
+		ElementStrokeFx.band(f.fx, h.road, ax[0], way, way.length(), float(ax[2]), tier)
+	return n
+
+
 ## 먼지 (한 겹): 확 밀려나며 가장 밝고, 식으며 넓게 옅어진다. 짙은 그늘을 다 깐 뒤 밝은 것 — 밝은 바닥에서도 덩이로 읽히게.
 static func draw_dust(n: BossHitFx) -> void:
 	n._strand.clear()

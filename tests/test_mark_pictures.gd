@@ -66,3 +66,31 @@ func test_log_follows_its_mark() -> void:
 
 func test_warmup_knows_the_log() -> void:
 	assert_object(FxWarmup.flow_shader(load("res://data/combat/log_roll_look.tres"))).is_same(LogRollFx.SHADER)
+
+
+## 줄 공격의 획은 맞는 틀에 이미 다 그어져 있다 (시마즈 칼·구루시마 뱃칼·묵포공 덮치기·갈로한 말 돌진).
+func test_lane_strokes_are_drawn_at_the_strike() -> void:
+	for f in ["shimazu_fire", "kurushima_typhoon", "mukpo_bees"]:
+		var s := (load("res://data/vfx/element/%s.tres" % f) as BossElementSet).own_band
+		assert_float(StrokeReveal.progress(s.start_age(), s.draw_on)).override_failure_message(f).is_greater(0.9)
+	var road := (load("res://data/vfx/hit/galohan_hoof.tres") as BossHitData).road
+	assert_float(StrokeReveal.progress(road.start_age(), road.draw_on)).is_greater(0.9)
+
+
+func test_shimazu_thrust_keeps_the_fire_at_the_tip() -> void:
+	var fx := load("res://data/vfx/enemy/shimazu_fx.tres") as EnemyFxSet
+	var d := EnemyAttackData.new()
+	d.kind = EnemyAttackData.Kind.THRUST
+	d.length = 340.0
+	d.width = 100.0
+	assert_object(BossElementFx.own_band(fx, d)).is_not_null()
+	assert_object(EnemyAttackFx.pick(d, fx, EnemyFxSet.Slot.STRIKE)).is_null()
+	assert_object(EnemyAttackFx.pick(d, fx, EnemyFxSet.Slot.IMPACT)).is_not_null()
+	d.kind = EnemyAttackData.Kind.CHARGE
+	assert_object(BossElementFx.own_band(fx, d)).is_null()  # 돌진은 제 불 띠 그대로
+
+
+func test_kurushima_tide_is_the_thick_wave() -> void:
+	for a: EnemyAttackData in load(DRAW + "kurushima_pool.tres").skills:
+		if a.draw_name == "물살 띠":
+			assert_bool(a.marks.hit != null and a.marks.hit.surge).is_true()
