@@ -63,6 +63,10 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 @export var momentum_big: bool = false
 ## 고르기(BossPatternPicker.fresh): 이 공격을 쓴 뒤 이만큼(초) 지나야 다시 고른다. 0 = 제한 없음 (12-13 와키 군기 꽂기).
 @export var reuse_after: float = 0.0
+## 난이도 단계별 reuse_after (보통·어려움·지옥). 비면 reuse_after 그대로 (BossLevels, 12-28 오시와케 칼 되풀이).
+@export var reuse_by_level: PackedFloat32Array = PackedFloat32Array()
+## 고르는 목록에 이 난이도 단계까지만 든다 (0 = 보통만, -1 = 늘). 이어치기로 붙은 것은 그대로 (BossLevels).
+@export var pick_max_level: int = -1
 ## 고르기·필살 시작에서 보는 종류 (Kind 번호, BossPatternPicker.kind_of). -1 = kind 그대로. 부채꼴을 띠·앞발 자리로 바꾼 칼질(12-24)은 3:
 ## 이어치기 끝이 내려치기면 필살 첫 수와 같은 종류로 세어 필살·절정이 계속 밀리던 것 (오이당, test_frenzy_climax_once).
 @export var pick_kind: int = -1
