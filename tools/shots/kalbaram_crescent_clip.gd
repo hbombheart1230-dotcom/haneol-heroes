@@ -72,6 +72,8 @@ func _one(out: String, spec: String) -> void:
 	var clock := [Time.get_ticks_msec() + 100.0]
 	GameTime.clock = func() -> int: return int(clock[0])
 	var skill := caster.def_of(SkillCaster.Slot.CHARGE) as BladeStormSkill
+	if p[0].length() == 2 and p[0][0] == "m" and p[0][1].is_valid_int():  # mN = 많이 N장 (잔칼 3N개, 4장까지)
+		skill.extra_cuts = 3 * int(p[0][1])
 	var charge := float(p[3]) if p.size() > 3 else 1.0
 	var total := skill.cut_total(charge)
 	print("[kal] %s radius=%.0f cone=%.0f cuts=%d total=%.3f at=%s" % [key, skill.radius, skill.cone_deg, skill.cut_count(charge), total,
