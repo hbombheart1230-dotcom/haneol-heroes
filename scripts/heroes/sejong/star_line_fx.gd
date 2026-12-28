@@ -19,7 +19,7 @@ static func spawn(p_d: ConstellationLightData, a: Vector2, b: Vector2, thick: fl
 	f.fx.get_parent().add_child(fx)
 	fx.global_position = a
 	fx.mesh = SjBrushMesh.ribbons([path(b - a, p_d.stroke_bow)])
-	fx.material = SjBrushMesh.material({"kind": 1, "thick": thick, "fly": p_d.stroke_draw, "tail": 1.0, "rooted": true, "rim": p_d.stroke_rim,
+	fx.material = SjBrushMesh.material({"kind": 2, "thick": thick, "size": a.distance_to(b), "fly": p_d.stroke_draw, "rim": p_d.stroke_rim,
 		"gold": p_d.stroke_gold, "deep": p_d.stroke_deep, "ink": Color(StarThread.INK, 1.0)})
 	SjBrushMesh.under(fx)
 	fx._look()

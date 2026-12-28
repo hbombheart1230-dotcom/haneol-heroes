@@ -1,6 +1,7 @@
 shader_type canvas_item;
 render_mode blend_premul_alpha;
 // 세종 변형의 큰 붓 획 (32): 찍히는 글자(kind 0 = 획들이 날아와 한 글자로) · 흩날리는 글자의 꼬리(kind 1 = 길을 따라 지나가는 획).
+// 성좌진 별 사이 줄(kind 2 = 붓털마다 다른 길이로 빠지는 한 획, 처음이 굵다. size = 길이 px).
 // 결과 마른 끝은 손으로 그린 붓 획 그림(iron_stroke)에서: 밝은 몸 → 금빛, 어두운 테 → 가는 먹. 획이 몇이든 그리기 한 번. 그물은 SjBrushMesh.
 // UV.x = 옆(−1~1) + 4 × 획 번호, COLOR.rg = 옆 방향, a = 획 안의 몫.
 uniform sampler2D stroke_tex : filter_linear;
@@ -14,8 +15,7 @@ uniform float lift = 0.28;       // 찍히기 전에 떠 있는 만큼 더 크�
 uniform float tail = 0.55;       // 꼬리 길이 (길의 몫, kind 1)
 uniform bool split = false;      // 꼬리가 마른 붓처럼 세 갈래로 갈라져 끝난다 (kind 1)
 uniform float hairs = 0.0;       // 0보다 크면 붓 그림 대신 털 이만큼: 머리에서 가장 굵고 털마다 다른 길이로 가늘게 빠진다 (kind 1)
-uniform bool rooted = false;     // 길의 처음에서 가장 굵고 끝으로 가며 가늘어지는 한 획, 가는 끝부터 성기게 마른다 (kind 1: 성좌진 별 사이 줄)
-uniform float rim = 0.2;         // 그 먹 가장자리 (반폭의 몫)
+uniform float rim = 0.22;        // 먹 가장자리 (반폭의 몫, kind 2)
 uniform float gone = 0.0;        // 0~1 결을 따라 마른다
 uniform float heat = 0.0;
 uniform float faint = 1.0;       // 통째로 옅게 (오래 켜져 있는 획)
@@ -74,86 +74,101 @@ void vertex() {
 			show *= 1.0 - smoothstep(0.7, 0.95, k);
 		}
 	} else {
-		if (rooted) {
-			w *= (1.0 - 0.8 * pow(t, 1.3)) * (0.55 + 0.45 * smoothstep(0.0, 0.1, t));
+		if (kind == 2) {
+			w *= (0.62 + 0.38 * smoothstep(0.0, 0.1, t)) * (1.0 - 0.5 * pow(t, 1.4));
 		}
 		VERTEX += side * w * u;
 	}
 }
 
+// 별에서 다음 별로 그은 붓 한 획: 털 아홉이 저마다 다른 데서 시작해 다른 길이로 끝나고, 마를수록 털 사이와 털 가운데가 성기게 빈다. 그림 없이.
+vec4 line(float across, float along, float n) {
+	float s = floor(seed);
+	float lane = clamp((across * 0.5 + 0.5) * 9.0 + 0.3 * sin(along * 4.0 + seed), 0.0, 8.999);
+	float who = floor(lane) + n * 17.0;
+	float mid = abs((floor(lane) + 0.5) / 4.5 - 1.0);
+	float h1 = hash(vec2(who, s));
+	float h2 = hash(vec2(who, s + 3.0));
+	float h3 = hash(vec2(who, s + 5.0));
+	float end = 1.0 - 0.34 * h1 * (0.4 + 0.6 * mid) - 0.1 * mid;
+	float start = 0.07 * h2 * (0.3 + mid);
+	float q = along * size / (26.0 + 26.0 * h1) + h2 * 9.0;
+	float cell = hash(vec2(who + floor(q) * 7.3, s + 11.0));
+	float dry = 0.04 + 0.42 * smoothstep(0.35, 1.0, along) + 1.35 * gone * (0.35 + 0.65 * along);
+	float wide = 0.62 - 0.34 * smoothstep(0.25, 1.0, along / end) - 0.25 * gone;
+	wide = wide * (1.0 - 1.25 * step(cell, dry) * smoothstep(0.0, 0.4, 0.5 - abs(fract(q) - 0.5))) - 0.06;
+	float tip = age < fly ? age / fly * 1.16 - 0.16 * h1 : 2.0;
+	float a = (1.0 - smoothstep(wide - 0.08, wide + 0.08, abs(fract(lane) - 0.5))) * (1.0 - smoothstep(tip - 0.03, tip, along))
+			* (1.0 - smoothstep(end - 0.05, end, along)) * smoothstep(start, start + 0.02, along) * (1.0 - smoothstep(0.85, 1.0, gone)) * faint;
+	vec3 c = mix(deep.rgb, gold.rgb, clamp(0.15 + 0.85 * h3 + 0.25 * sin(along * 9.0 + h1 * 20.0), 0.0, 1.0));
+	c = mix(c, hot.rgb, 0.55 * step(0.72, h3) * (1.0 - along));
+	c = mix(c, ink.rgb, step(1.0 - rim + 0.1 * h2, abs(across)) * step(cell, 0.82));
+	return vec4(c * a, a);
+}
+
 void fragment() {
-	float n = floor(idx + 0.5);  // 보간 오차로 결이 뒤집히지 않게
-	float flip = mod(n, 2.0) < 0.5 ? 1.0 : -1.0;  // 획마다 결이 다르게
-	float hair = hash(vec2(floor(u * 26.0) + n * 7.0, floor(seed)));
-	vec2 p;
-	float inner = 0.0;
-	float ends = 1.0;
-	float edge = 1.0;
-	if (kind == 1) {
-		float k = clamp(age / fly, 0.0, 1.0);
-		float head = 1.0 - (1.0 - k) * (1.0 - k);
-		float back = (head - t) / tail;  // 0 = 머리, 1 = 꼬리 끝
-		if (back < 0.0 || back > 1.0) {
+	if (kind == 2) {
+		COLOR = line(u, t, floor(idx + 0.5));
+	} else {
+		float n = floor(idx + 0.5);  // 보간 오차로 결이 뒤집히지 않게
+		float flip = mod(n, 2.0) < 0.5 ? 1.0 : -1.0;  // 획마다 결이 다르게
+		float hair = hash(vec2(floor(u * 26.0) + n * 7.0, floor(seed)));
+		vec2 p;
+		float inner = 0.0;
+		float ends = 1.0;
+		float edge = 1.0;
+		if (kind == 1) {
+			float k = clamp(age / fly, 0.0, 1.0);
+			float head = 1.0 - (1.0 - k) * (1.0 - k);
+			float back = (head - t) / tail;  // 0 = 머리, 1 = 꼬리 끝
+			if (back < 0.0 || back > 1.0) {
+				discard;
+			}
+			p = vec2(mix(0.16, 0.99, back), 0.5 + 0.5 * u * flip);
+			if (split) {
+				float x = mix(0.16, 0.52, back);  // 그림의 뾰족한 끝은 쓰지 않는다: 갈래가 저마다 끝난다
+				p = vec2(x, mix(0.5 + 0.38 * u * flip, straight(x, u * 0.8 * flip), smoothstep(0.08, 0.3, back)));  // 뒤로 갈수록 획을 곧게 펴 갈래마다 금빛이 실린다
+				float near = -1.0;
+				for (int i = 0; i < 3; i++) {
+					float far = clamp((back - 0.1) / (LANE[i].z - 0.1), 0.0, 1.0);
+					near = max(near, LANE[i].y * (1.2 - 1.12 * pow(far, 1.3)) - abs(u * flip - LANE[i].x - 0.05 * sin(back * 11.0 + LANE[i].x * 9.0)));
+				}
+				near += 1.0 - smoothstep(0.06, 0.2, back) - hair * 0.2 * smoothstep(0.1, 0.3, back);
+				float row = floor(u * 13.0) + n * 5.0;
+				float dash = back * 7.0 + hash(vec2(row, 2.0)) * 7.0;  // 털마다 끊기는 자리가 다르다
+				float dry = step(0.6, hash(vec2(row, floor(seed) + floor(dash)))) * smoothstep(0.0, 0.25, 0.5 - abs(fract(dash) - 0.5));
+				ends = smoothstep(0.0, 0.05, near) * smoothstep(hair * 0.03, hair * 0.03 + 0.02, back) * (1.0 - dry * smoothstep(0.12, 0.75, back));
+				edge = smoothstep(0.02, 0.1, near);
+			}
+		} else {
+			float x = mix(0.18, 0.8, t);
+			p = vec2(x, straight(x, u * 1.2 * flip));
+			inner = 1.0 - smoothstep(0.5, 0.75, abs(u));  // 몸 안쪽의 결은 먹빛까지 가지 않는다
+			ends = smoothstep(hair * 0.05, hair * 0.05 + 0.02, t) * (1.0 - smoothstep(0.98 - hair * 0.14, 1.0 - hair * 0.14, t));
+		}
+		vec4 b = texture(stroke_tex, p);
+		float light = dot(b.rgb, vec3(0.333));
+		if (hairs > 0.5 && kind == 1) {  // 붓 그림은 배가 불러 짧은 획에서 잎으로 보인다
+			float back = (1.0 - (1.0 - clamp(age / fly, 0.0, 1.0)) * (1.0 - clamp(age / fly, 0.0, 1.0)) - t) / tail;
+			float lane = clamp((u * 0.5 + 0.5) * hairs, 0.0, hairs - 0.001);
+			float who = floor(lane) + n * 5.0;
+			float mid = abs((floor(lane) + 0.5) / hairs * 2.0 - 1.0);
+			float thin = back / ((1.0 - 0.85 * mid) * (0.74 + 0.26 * hash(vec2(who, floor(seed)))));
+			float off = abs(fract(lane) - 0.5);
+			float wide = 0.5 * (1.0 - 0.75 * pow(clamp(thin, 0.0, 1.0), 1.5));
+			b.a = 1.0;
+			ends = (1.0 - smoothstep(0.9, 1.0, thin)) * (1.0 - smoothstep(wide - 0.06, wide + 0.08, off) * smoothstep(0.0, 0.25, thin));
+			light = 0.3 + 0.22 * hash(vec2(who, floor(seed) + 3.0));  // 해시계의 짙은 금
+			edge = 1.0 - 0.8 * smoothstep(wide - 0.2, wide, off) * smoothstep(0.0, 0.2, thin);
+		}
+		float a = b.a * show * ends * faint * (1.0 - smoothstep(hair * 0.55, hair * 0.55 + 0.45, gone * 1.05 - (1.0 - t) * 0.05));
+		if (a < 0.01) {
 			discard;
 		}
-		p = vec2(mix(0.16, 0.99, back), 0.5 + 0.5 * u * flip);
-		if (rooted) {
-			float x = mix(0.18, 0.7, t);
-			p = vec2(x, straight(x, u * 0.8 * flip));
-			inner = 1.0;
-			float row = floor(u * 9.0) + n * 5.0;
-			float dash = t * 6.0 + hash(vec2(row, 2.0)) * 6.0;  // 비백: 털마다 다른 자리에서 끊긴다
-			float bare = step(hash(vec2(row, floor(seed) + floor(dash))), 1.3 * gone * (0.35 + 0.65 * t)) * smoothstep(0.0, 0.2, 0.5 - abs(fract(dash) - 0.5));
-			ends = (1.0 - smoothstep(0.88 + 0.12 * hair, 0.94 + 0.12 * hair, abs(u))) * smoothstep(hair * 0.05, hair * 0.05 + 0.02, t) * (1.0 - bare) * (1.0 - smoothstep(0.0, 0.05, t - 1.35 * (1.0 - gone) - 0.25 * hair));
-			edge = 1.0 - smoothstep(1.0 - rim - 0.08, 1.0 - rim + 0.04, abs(u));
-		}
-		if (split) {
-			float x = mix(0.16, 0.52, back);  // 그림의 뾰족한 끝은 쓰지 않는다: 갈래가 저마다 끝난다
-			p = vec2(x, mix(0.5 + 0.38 * u * flip, straight(x, u * 0.8 * flip), smoothstep(0.08, 0.3, back)));  // 뒤로 갈수록 획을 곧게 펴 갈래마다 금빛이 실린다
-			float near = -1.0;
-			for (int i = 0; i < 3; i++) {
-				float far = clamp((back - 0.1) / (LANE[i].z - 0.1), 0.0, 1.0);
-				near = max(near, LANE[i].y * (1.2 - 1.12 * pow(far, 1.3)) - abs(u * flip - LANE[i].x - 0.05 * sin(back * 11.0 + LANE[i].x * 9.0)));
-			}
-			near += 1.0 - smoothstep(0.06, 0.2, back) - hair * 0.2 * smoothstep(0.1, 0.3, back);
-			float row = floor(u * 13.0) + n * 5.0;
-			float dash = back * 7.0 + hash(vec2(row, 2.0)) * 7.0;  // 털마다 끊기는 자리가 다르다
-			float dry = step(0.6, hash(vec2(row, floor(seed) + floor(dash)))) * smoothstep(0.0, 0.25, 0.5 - abs(fract(dash) - 0.5));
-			ends = smoothstep(0.0, 0.05, near) * smoothstep(hair * 0.03, hair * 0.03 + 0.02, back) * (1.0 - dry * smoothstep(0.12, 0.75, back));
-			edge = smoothstep(0.02, 0.1, near);
-		}
-	} else {
-		float x = mix(0.18, 0.8, t);
-		p = vec2(x, straight(x, u * 1.2 * flip));
-		inner = 1.0 - smoothstep(0.5, 0.75, abs(u));  // 몸 안쪽의 결은 먹빛까지 가지 않는다
-		ends = smoothstep(hair * 0.05, hair * 0.05 + 0.02, t) * (1.0 - smoothstep(0.98 - hair * 0.14, 1.0 - hair * 0.14, t));
+		float body = (hairs > 0.5 && kind == 1 ? 1.0 : smoothstep(0.16, 0.6, light)) * edge;
+		vec3 c = mix(deep.rgb, gold.rgb, smoothstep(0.25, 0.62, light));
+		c = mix(c, hot.rgb, smoothstep(0.66, 0.8, light) * 0.3 + heat * 0.6 * body);
+		c = mix(c, ink.rgb, (1.0 - body) * (1.0 - inner * 0.85));
+		COLOR = vec4(c * a, a);
 	}
-	vec4 b = texture(stroke_tex, p);
-	float light = dot(b.rgb, vec3(0.333));
-	if (rooted && kind == 1) {  // 몸은 끝까지 금빛, 먹은 가장자리에만
-		b.a = 1.0;
-		light = max(light, 0.3);
-	}
-	if (hairs > 0.5 && kind == 1) {  // 붓 그림은 배가 불러 짧은 획에서 잎으로 보인다
-		float back = (1.0 - (1.0 - clamp(age / fly, 0.0, 1.0)) * (1.0 - clamp(age / fly, 0.0, 1.0)) - t) / tail;
-		float lane = clamp((u * 0.5 + 0.5) * hairs, 0.0, hairs - 0.001);
-		float who = floor(lane) + n * 5.0;
-		float mid = abs((floor(lane) + 0.5) / hairs * 2.0 - 1.0);
-		float thin = back / ((1.0 - 0.85 * mid) * (0.74 + 0.26 * hash(vec2(who, floor(seed)))));
-		float off = abs(fract(lane) - 0.5);
-		float wide = 0.5 * (1.0 - 0.75 * pow(clamp(thin, 0.0, 1.0), 1.5));
-		b.a = 1.0;
-		ends = (1.0 - smoothstep(0.9, 1.0, thin)) * (1.0 - smoothstep(wide - 0.06, wide + 0.08, off) * smoothstep(0.0, 0.25, thin));
-		light = 0.3 + 0.22 * hash(vec2(who, floor(seed) + 3.0));  // 해시계의 짙은 금
-		edge = 1.0 - 0.8 * smoothstep(wide - 0.2, wide, off) * smoothstep(0.0, 0.2, thin);
-	}
-	float a = b.a * show * ends * faint * (rooted && kind == 1 ? 1.0 : 1.0 - smoothstep(hair * 0.55, hair * 0.55 + 0.45, gone * 1.05 - (1.0 - t) * 0.05));
-	if (a < 0.01) {
-		discard;
-	}
-	float body = ((hairs > 0.5 || rooted) && kind == 1 ? 1.0 : smoothstep(0.16, 0.6, light)) * edge;
-	vec3 c = mix(deep.rgb, gold.rgb, smoothstep(0.25, 0.62, light));
-	c = mix(c, hot.rgb, smoothstep(0.66, 0.8, light) * 0.3 + heat * 0.6 * body);
-	c = mix(c, ink.rgb, (1.0 - body) * (rooted ? 1.0 : 1.0 - inner * 0.85));
-	COLOR = vec4(c * a, a);
 }

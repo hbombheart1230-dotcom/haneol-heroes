@@ -17,9 +17,9 @@ extends Resource
 @export var stroke_draw: float = 0.09  ## 별에서 별까지 긋는 시간
 @export var stroke_dry: float = 0.26  ## 끝에 가는 쪽부터 성기게 마르는 시간
 @export var stroke_bow: float = 0.06  ## 휘는 정도 (길이의 몫)
-@export var stroke_rim: float = 0.2  ## 먹 가장자리 (폭의 몫)
+@export var stroke_rim: float = 0.24  ## 먹 가장자리 (반폭의 몫)
 @export var stroke_gold: Color = Color(1.0, 0.8, 0.32)
-@export var stroke_deep: Color = Color(0.86, 0.55, 0.14)
+@export var stroke_deep: Color = Color(0.8, 0.47, 0.1)
 @export_group("")
 @export var flash: SkillVfxData
 ## 번쩍 크기 (반경 px, 그림이 판정에 맞추듯).
