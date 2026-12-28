@@ -36,3 +36,20 @@ static func apply(model: Node, skel: Skeleton3D, cfg: Dictionary, forward: Vecto
 		skel.set_bone_pose_rotation(bone, local_rotation(parent_pose, pose, dir, forward))
 		return true
 	return false
+
+
+## 휘두르는 무기의 끝을 칸마다 정한 쪽으로 (12-28: 옮겨 입힌 동작은 창이 손에 거꾸로 잡혀 자루가 앞으로 나왔다).
+## 동작 설정의 "aims": [칸마다 [앞, 위, 오른쪽(없으면 0)] 또는 null(동작 그대로)], "aims_dirs": {"방향 번호": 그 방향만 쓸 aims},
+## "aim_weapon": apply의 cfg (뼈와 손잡이·끝 자리).
+static func aim(model: Node, skel: Skeleton3D, anim: Dictionary, dir: int, frame: int, face: float) -> bool:
+	var v := aim_dir(anim, dir, frame)
+	return v != Vector3.ZERO and apply(model, skel, anim["aim_weapon"], Basis(Vector3.UP, face) * v)
+
+
+## 몸이 +Z를 볼 때의 무기 쪽 (길이 1), 정하지 않은 칸은 0.
+static func aim_dir(anim: Dictionary, dir: int, frame: int) -> Vector3:
+	var list: Array = (anim.get("aims_dirs", {}) as Dictionary).get(str(dir), anim.get("aims", []))
+	if frame >= list.size() or list[frame] == null:
+		return Vector3.ZERO
+	var a: Array = list[frame]
+	return Vector3(-float(a[2]) if a.size() > 2 else 0.0, float(a[1]), float(a[0])).normalized()
