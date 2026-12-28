@@ -218,10 +218,10 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	return SkillRun.instant(0)
 
 
-## 부르는 순간의 그림 나비 수 (무는 벌레 real마리와 함께): 0장에서 보이던 수보다 적어 보이지 않게만 채운다 (12-28, 첫 장을 고르면 여섯이 셋으로 줄었다).
-## 진짜 벌레가 늘면 그만큼 빠지니 겹쳐 보이지 않는다. 변형은 제 나비가 물결과 줄로 온다.
+## 부르는 순간의 그림 나비 수 (무는 벌레 real마리와 함께): 0장이나 고른 장 수만큼 보이던 것보다 적어 보이지 않게만 채운다 (12-28, 첫 장을 고르면 여섯이 셋, 번지는 나비를 고르면 여덟이 셋으로 줄었다).
+## 진짜 벌레가 늘면 그만큼 빠지니 겹쳐 보이지 않는다. 한 놈 물기는 부르자마자 제 나비 물결이 온다.
 func swarm_count(real: int) -> int:
-	return 0 if CritterForms.on(self) or swarm_extra <= 0 else maxi(count_base + swarm_extra - real, 0)
+	return 0 if prey_ratio > 0.0 or swarm_extra <= 0 else maxi(maxi(count_base + swarm_extra, count + long_cards * LITTLES) - real, 0)
 
 
 ## 많이 패: 늘어난 입 (벌레마다 장 × long_bites)을 큰 벌레 대신 작은 나비들이 고르게 나눠 문다. 입의 합은 그대로고, 보이는 나비 = 무는 나비.

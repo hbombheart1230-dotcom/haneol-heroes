@@ -75,6 +75,16 @@ func test_more_cards_never_show_fewer_bugs() -> void:
 			before = shown
 			for x: Node in real + drawn:
 				x.free()
+		s.flutter_ratio = 1.0  # 번지는 나비: 무는 큰 벌레는 셋이어도 부르는 순간은 고르기 전만큼
+		CritterSwarm.reset()
+		s.cast(c, 0.0)
+		assert_int(s.swarm_count(CritterForms.THREADS) + CritterForms.THREADS).is_equal(before)
+		var fill := get_children().filter(func(x: Node) -> bool: return x is CritterSwarm)
+		assert_int(fill.size()).is_equal(1)
+		assert_int((fill[0] as CritterSwarm).count).is_equal(before - CritterForms.THREADS)
+		for x: Node in get_tree().get_nodes_in_group(CritterSkill.GROUP) + fill:
+			x.free()
+		s.flutter_ratio = 0.0
 
 
 func test_critter_trail_is_bounded() -> void:
