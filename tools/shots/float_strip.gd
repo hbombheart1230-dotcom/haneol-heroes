@@ -69,4 +69,8 @@ func _run() -> void:
 				if is_instance_valid(foes[i]):
 					var at := foes[i].get_global_transform_with_canvas().origin
 					print("FLOAT %d %s %.1f %.1f cell %d rate %.2f" % [(f - 50) / 2, a[i + 2], at.x, at.y, foes[i].sprite.frame, foes[i].sprite.speed_scale])
+	var times := FileAccess.open(out + "/times.txt", FileAccess.WRITE)  # frames_to_gif.py
+	for i in int(a[1]):
+		times.store_line("%d" % roundi(i * 1000.0 / 30.0))
+	times.close()
 	quit()
