@@ -77,12 +77,43 @@ static func left_count(angles: Array) -> int:
 	return clampi(angles.filter(func(a: float) -> bool: return a < 0.0).size(), n / 2, n - n / 2)
 
 
-## 따라붙는 내닫기(예고 중이거나 내닫는 중)의 대장이 내려설 자리, 아니면 INF: 옆 적장이 미리 길을 튼다 (12-29 재기: 겹침의 절반 가까이가 대장이 내닫아 온 순간 시작됐다).
+## 따라붙는 내닫기(예고 중이거나 내닫는 중)·옆걸음의 대장이 내려설 자리, 아니면 INF: 옆 적장이 미리 길을 튼다 (12-29 재기: 겹침의 절반 가까이가 대장이 내닫아 온 순간 시작됐다).
 static func landing(boss: Enemy) -> Vector2:
+	if boss.has_meta(BossFrameStep.STEP):
+		var s: Dictionary = boss.get_meta(BossFrameStep.STEP)
+		return boss.global_position + (s["dir"] as Vector2) * float(s["left"])
 	var c := MetaRef.live(boss, BossChaseDash.META) as BossChaseDash
 	if c == null or not c.busy():
 		return Vector2.INF
 	return boss.global_position + c.dir * (c._left if c.state == BossChaseDash.State.DASH else c.travel)
+
+
+## 대장의 옆걸음·물러나기: 내려설 자리에 다른 큰 몸이 있으면 rank_turn도 안에서 가장 덜 겹치는 쪽으로 튼다 (거리·빠르기 그대로, 12-29 재기: 뒤로 물러나 옆 적장 위에 서던 것).
+static func open_dir(boss: Enemy, dir: Vector2, px: float) -> Vector2:
+	var d := CommanderSpacing.data()
+	if not d.rank_on or not boss.data.is_boss or not boss.is_inside_tree() or not TellTurn.data().on:
+		return dir
+	var others := CommanderSpacing.bigs(boss.get_tree()).filter(func(o: Enemy) -> bool: return o != boss and o.global_position.distance_to(boss.global_position) < 900.0)
+	if others.is_empty():
+		return dir
+	var sp := boss.get_parent() as EnemySpawner
+	var best := dir
+	var most := -1.0
+	for i in 9:
+		var deg := d.rank_turn * ceilf(i * 0.5) / 4.0 * (1.0 if i % 2 == 0 else -1.0)
+		var u := dir.rotated(deg_to_rad(deg))
+		var at := boss.global_position + u * px
+		if i > 0 and ((sp and sp.bounded(at).distance_to(at) > 20.0) or FightSense.on_screen(sp, at, d.view_pad) == 0):
+			continue
+		var k := 1.0
+		for o: Enemy in others:
+			k = minf(k, apart(at - o.global_position, body_of(boss), body_of(o)))
+		if k > most + 0.02:
+			most = k
+			best = u
+		if k >= 1.0:
+			break
+	return best
 
 
 static func axis_of(boss: Enemy, hero: Node2D) -> Vector2:

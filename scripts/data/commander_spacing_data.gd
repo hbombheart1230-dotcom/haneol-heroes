@@ -65,6 +65,8 @@ extends Resource
 ## 대장이 예고하는 동안은 자리에서 이만큼 (px) 떨어져 있어도 서서 노려본다 · 겹친 채로는 새 예고를 이만큼 (초)까지 미룬다.
 @export var rank_stare: float = 260.0
 @export var rank_wait: float = 1.2
+## 대장의 옆걸음·물러나기가 큰 몸 위에 내려서지 않게 트는 각 (도)까지.
+@export var rank_turn: float = 55.0
 ## 쏘는·돕는 적: 대장 방향에서 이 각(도)부터, 칼 줄보다 이만큼 (px) 뒤.
 @export var rank_back_deg: float = 24.0
 @export var rank_back: float = 60.0

@@ -151,3 +151,13 @@ func test_off_keeps_the_old_rows() -> void:
 	assert_bool(CommanderFormation.has_slot(h, w[1])).is_false()
 	assert_bool(CommanderFormation.has_slot(c, w[1])).is_true()
 	assert_vector(BossRanks.go_in(c, w[1], Vector2(3, 4), 100.0)).is_equal(Vector2(3, 4))
+
+
+## 대장이 물러나는 자리에 옆 적장이 서 있으면 비낀 쪽으로 튼다. 비었으면 그대로.
+func test_boss_steps_into_the_open() -> void:
+	var w := _world()
+	var boss := _foe("waegun_commander", Vector2(0, -230), w[1], w[0])
+	assert_vector(BossRanks.open_dir(boss, Vector2.UP, 250.0)).is_equal(Vector2.UP)
+	var c := _foe("waegun_elite", Vector2(0, -480), w[1], w[0])
+	var to := boss.global_position + BossRanks.open_dir(boss, Vector2.UP, 250.0) * 250.0
+	assert_float(BossRanks.apart(to - c.global_position, BossRanks.body_of(boss), BossRanks.body_of(c))).is_greater_equal(1.0)
