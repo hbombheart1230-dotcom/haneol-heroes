@@ -4,6 +4,11 @@ extends StormShadowWorld
 ## 떠나면 시전 무적은 끝난다. 모으던 손가락·누르고 있던 스틱·탭은 떠남이 아니다. 아무것도 안 하면 예전 그대로 (test_blade_storm).
 
 
+## 앞 150px 졸병 하나가 카드 없는 칼바람 한 번에 받는 총 피해 (몰래 늘거나 줄면 걸린다).
+## 238 → 248 (12-28): 새 초승달이 첫 휘두름(0.085초)에 닿아 잔 칼을 14번이 아니라 15번 맞는다 (10 × 15 + 막타 98).
+const TAKEN_150 := 248
+
+
 # --- 1. 아무것도 안 하면 그대로 ---
 
 func test_doing_nothing_keeps_the_hero_planted_to_the_end() -> void:
@@ -14,7 +19,7 @@ func test_doing_nothing_keeps_the_hero_planted_to_the_end() -> void:
 	assert_int(_shadows().size()).is_equal(0)
 	assert_vector(player.global_position).is_equal(Vector2.ZERO)
 	_seconds(0.3, Vector2.ZERO)
-	assert_int(_taken(e)).is_equal(_full())
+	assert_int(_taken(e)).is_equal(TAKEN_150)
 
 
 # --- 2. 걷거나 내닫으면 풀려나고 칼질은 그대로 ---
@@ -46,6 +51,7 @@ func test_dash_after_the_cast_frees_the_hero_at_once() -> void:
 ## 피해·칼 시각·묶기가 서 있을 때와 똑같다 (틱마다 누적 피해와 기절을 견줌), 막타는 시전 자리에서 바깥으로 날린다.
 func test_shadow_cuts_match_the_planted_cuts() -> void:
 	var logs: Array = []
+	var totals: Array = []
 	for leave: bool in [false, true]:
 		before_test()
 		var e := _enemy_at(Vector2(60, -150))
@@ -54,9 +60,11 @@ func test_shadow_cuts_match_the_planted_cuts() -> void:
 		for i in ceili((_storm().cut_total(1.0) + 0.2) / DT):
 			_tick(Vector2.RIGHT if leave and i >= 6 else Vector2.ZERO)
 			line.append([_taken(e), e.is_stunned()])
-		assert_int(_taken(e)).is_equal(_full())
+		totals.append(_taken(e))
 		assert_float(e.knockback.normalized().dot(Vector2(60, -150).normalized())).is_greater(0.99)
 		logs.append(line)
+	assert_int(totals[1]).is_equal(totals[0])  # 그림자 = 본체
+	assert_int(totals[0]).is_equal(TAKEN_150)
 	assert_float(player.global_position.x).is_greater(200.0)
 	assert_array(logs[1]).is_equal(logs[0])
 
