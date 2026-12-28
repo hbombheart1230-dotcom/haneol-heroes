@@ -91,6 +91,7 @@ func _exit_tree() -> void:
 func _physics_process(delta: float) -> void:
 	if host == null:
 		return
+	var shown := clock.warning() or _flash > 0.0 or _linger > 0.0  # 끝난 틱에도 한 번 더 그려 옅은 번짐을 지운다
 	var free := host.running() and host.event_free(self) and host.wave_at_least(data.from_wave)
 	if set_piece:  # 역사 장면: 박자 없이 때가 오면 한 번 (예고는 시계가 세어 끝에 친다)
 		free = false
@@ -113,7 +114,7 @@ func _physics_process(delta: float) -> void:
 	if _linger > 0.0:
 		EventField.apply(data, spots, angle, host, delta)
 		_linger = maxf(_linger - delta, 0.0)
-	if clock.warning() or _flash > 0.0 or _linger > 0.0:
+	if shown or clock.warning():
 		queue_redraw()
 		rim.queue_redraw()
 

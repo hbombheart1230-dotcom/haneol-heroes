@@ -116,3 +116,32 @@ func test_linger_ratio_not_scaled_twice() -> void:
 	var s := TapCombo.scaled_def(_sk(), 2.0) as LightningSkill
 	assert_float(s.linger_hit_ratio).is_equal_approx(_sk().linger_hit_ratio, 0.0001)
 	assert_int(s.damage).is_equal(_sk().damage * 2)
+
+
+## 터질 때 이 시전의 기술이 무엇이었는지 적는 것.
+class SeenCtx extends SkillContext:
+	var seen: Array = []
+
+	func impact(_pos: Vector2, _dir: Vector2 = Vector2.ZERO, _radius: float = 0.0, _fit: float = -1.0,
+			_device_pos: Vector2 = Vector2.ZERO, _device_radius: float = -1.0) -> void:
+		seen.append(skill)
+
+
+## 여운이 터질 때 그 시전의 기술이 다른 것이어도 그림은 낙뢰 것이고, 끝나면 되돌린다 (피해 셈은 그대로).
+func test_linger_draws_its_own_picture() -> void:
+	var rig := _rig(false)
+	var sk := _sk().duplicate() as LightningSkill
+	var other := SkillDef.new()
+	var c := SeenCtx.new()
+	c.player = rig[0]
+	c.world = self
+	c.hit_stop_enabled = false
+	c.enemy_source = func() -> Array: return []
+	c.skill = other
+	assert_int(sk._linger(c, Vector2(60, 0), 0.05)).is_greater(0)
+	_step(2.0)
+	assert_int(c.seen.size()).is_equal(sk.linger_pulses)
+	for s: SkillDef in c.seen:
+		assert_object(s).is_same(sk)
+	assert_object(c.skill).is_same(other)
+	await get_tree().process_frame

@@ -249,3 +249,30 @@ func test_ally_lines_paint_no_floor_fill() -> void:
 				n += 1
 				assert_vector(d.fill_alpha).override_failure_message(file).is_equal(Vector2.ZERO)
 	assert_int(n).is_equal(1)  # 신라 기병 (33: 오죽헌 용꿈은 원 장면)
+
+
+## 친 뒤 번쩍임·남는 자리가 끝난 틱에도 한 번 더 그려 바닥 번짐·테를 지우고, 그 뒤로는 안 그린다.
+func test_the_floor_blot_is_wiped_when_it_ends() -> void:
+	for linger: float in [0.0, 0.3]:
+		var hz := _host()
+		var d := _data()
+		d.linger_time = linger
+		hz.setup([d] as Array[StageHazardData])
+		var ea := hz.get_child(0) as BattleEvent
+		ea.set_physics_process(false)
+		ea.spots = PackedVector2Array([Vector2.ZERO])
+		ea.strike()
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var n := [0, 0]
+		ea.draw.connect(func() -> void: n[0] += 1)
+		ea.rim.draw.connect(func() -> void: n[1] += 1)
+		ea._physics_process(d.flash_time + linger + 0.1)  # 이 틱에 끝난다
+		await get_tree().process_frame
+		await get_tree().process_frame
+		assert_array(n).is_equal([1, 1])
+		ea._physics_process(0.1)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		assert_array(n).is_equal([1, 1])
+		hz.free()
