@@ -5,7 +5,6 @@ extends RefCounted
 ## 졸병만. 달리는 돌진 띠와 피할 자리가 몸 밑뿐인 표시는 건드리지 않는다. 값: TelegraphStyleData.own_* (own_alpha 1.0 = 끔).
 
 const SHADER := preload("res://shaders/tell_own_body.gdshader")
-static var front_cut := false  ## 견줌 촬영용 둘째 안: 옅게 하는 대신 몸 앞 가장자리부터 그린다
 
 
 ## 이 적의 예고를 몸 자리에서 옅게 하나.
@@ -31,14 +30,11 @@ static func update(e: Enemy, rim: CanvasItem, fill: CanvasItem) -> void:
 	var box := body(e)
 	m.set_shader_parameter(&"body", box.position)
 	m.set_shader_parameter(&"body_r", box.size)
-	m.set_shader_parameter(&"own_alpha", 1.0 if front_cut else s.own_alpha)
+	m.set_shader_parameter(&"own_alpha", s.own_alpha)
 	m.set_shader_parameter(&"soft", s.own_soft)
 	m.set_shader_parameter(&"hero_keep", s.own_hero_keep)
 	var p := MetaRef.valid(e.target) as Node2D
 	m.set_shader_parameter(&"hero", p.global_position if p else Vector2(1e6, 1e6))
-	var bands := e.attack.data.kind in [EnemyAttackData.Kind.THRUST, EnemyAttackData.Kind.CONE, EnemyAttackData.Kind.CHARGE]
-	m.set_shader_parameter(&"cut_dir", e.attack.aim_dir if front_cut and bands else Vector2.ZERO)
-	m.set_shader_parameter(&"cut_from", e.global_position + e.attack.aim_dir * e.body_radius * e.size_mult)
 
 
 ## 몸 타원 [가운데(전장 좌표), 반지름]: 치켜든 무기까지. 그림 자리(sprite_offset)에 견준 몫.

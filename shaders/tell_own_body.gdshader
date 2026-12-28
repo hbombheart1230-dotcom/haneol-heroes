@@ -7,8 +7,6 @@ uniform float own_alpha = 1.0; // 몸 한가운데의 진하기 (1 = 끔)
 uniform float soft = 0.35; // 타원 가장자리에서 스며드는 몫
 uniform vec2 hero = vec2(0.0);
 uniform vec2 hero_keep = vec2(45.0, 80.0); // 이 안은 그대로 .. 이 밖부터 옅어질 수 있음
-uniform vec2 cut_dir = vec2(0.0); // 둘째 안: 이 방향으로
-uniform vec2 cut_from = vec2(0.0); // 이 자리부터 그린다 (cut_dir이 0이면 끔)
 varying vec2 at;
 
 void vertex() {
@@ -19,7 +17,4 @@ void fragment() {
 	float inside = 1.0 - smoothstep(1.0 - soft, 1.0 + soft, length((at - body) / body_r));
 	float far = smoothstep(hero_keep.x, hero_keep.y, distance(at, hero));
 	COLOR.a *= mix(1.0, own_alpha, inside * far);
-	if (dot(cut_dir, cut_dir) > 0.0) {
-		COLOR.a *= smoothstep(-4.0, 4.0, dot(at - cut_from, cut_dir));
-	}
 }

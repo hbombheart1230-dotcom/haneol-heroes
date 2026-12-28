@@ -1,6 +1,6 @@
 extends SceneTree
-## 예고가 치는 적의 몸짓을 덮나 (12-29): 같은 무대·같은 자리에서 끔(0)·옅게(1)·앞 가장자리부터(2)를 차례로 찍는다. 물결 글이 지나간 뒤에.
-## args="{OUT} <적.적> <무대> <영웅> <0.1.2> <자리 번호.번호 (0 오른쪽부터 시계 45도)> [거리 px]"
+## 예고가 치는 적의 몸짓을 덮나 (12-29): 같은 무대·같은 자리에서 끔(0)·옅게(1)를 차례로 찍는다. 물결 글이 지나간 뒤에.
+## args="{OUT} <적.적> <무대> <영웅> <0.1> <자리 번호.번호 (0 오른쪽부터 시계 45도)> [거리 px]"
 ## 결과: truth/k_<적>_<자리>_<안>_<때>.png (때: 0 시작 1 가장 든 끝 2 치는 틀 3 그 뒤), clip/ = 첫 적 첫 자리를 안마다 이어서.
 
 const SIZE := 480
@@ -40,7 +40,6 @@ func _run() -> void:
 		for spot in a[5].split("."):
 			for mode in a[4].split("."):
 				TelegraphStyleData.default().own_alpha = 1.0 if mode == "0" else keep
-				TellOwnBody.front_cut = mode == "2"
 				var clip := id == a[1].split(".")[0] and spot == a[5].split(".")[0]
 				rows.append(await _one(a[0], sp, player, id, int(spot), mode, far, times if clip else null))
 				print("[own] ", rows[-1])

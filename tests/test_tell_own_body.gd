@@ -11,7 +11,6 @@ func before_test() -> void:
 
 func after_test() -> void:
 	TelegraphStyleData.default().own_alpha = _alpha
-	TellOwnBody.front_cut = false
 
 
 func _foe(id: String, at: Vector2) -> Enemy:
