@@ -59,6 +59,8 @@ func _one(out: String, spec: String) -> void:
 	var clock := [Time.get_ticks_msec() + 100.0]
 	GameTime.clock = func() -> int: return int(clock[0])
 	var skill := caster.def_of(SkillCaster.Slot.CHARGE) as BladeStormSkill
+	if p[0].begins_with("w"):  # wN = 넓게 N장 (패 없는 많이), 33
+		skill.vfx_level = SkillRows.level_for(int(p[0].substr(1)), 0)
 	var charge := float(p[3]) if p.size() > 3 else 1.0
 	var total := skill.cut_total(charge)
 	print("[kal] %s radius=%.0f cone=%.0f cuts=%d total=%.3f at=%s" % [key, skill.radius, skill.cone_deg, skill.cut_count(charge), total,
@@ -84,6 +86,8 @@ func _one(out: String, spec: String) -> void:
 
 ## crowd = 졸병 열둘이 영웅 둘레에, 아니면 그 적(대장) 하나를 앞에.
 func _foes(sp: EnemySpawner, who: String, spot: Vector2, ang: float) -> void:
+	if who == "empty":  # 적 없는 빈 바닥 (33)
+		return
 	var one := who != "crowd"
 	for i in (1 if one else 12):
 		var d := load("res://data/enemies/%s.tres" % (who if one else "waegun_soldier")).duplicate() as EnemyData

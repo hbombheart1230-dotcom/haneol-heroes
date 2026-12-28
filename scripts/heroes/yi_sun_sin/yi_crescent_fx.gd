@@ -167,7 +167,7 @@ static func hits_at(s: BladeStormSkill, d: float, n: int, total: float) -> int:
 
 ## 반환: [시작, 끝, 휜 폭 px, 불룩한 쪽(앞)].
 static func _row(s: BladeStormSkill, l: YiCrescentData, center: Vector2, dir: Vector2, j: int, r: int) -> Array:
-	var d := row_dist(s, l, j, r)
+	var d := row_dist(s, l, j, r) + l.up_extra * maxf(-dir.y, 0.0) * (1.0 - float(j) / maxf(r - 1, 1))
 	var half := deg_to_rad(s.cone_deg) * 0.5
 	var a := center + dir.rotated(-half) * d
 	var b := center + dir.rotated(half) * d
@@ -268,6 +268,10 @@ static func last(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Ve
 
 static func _sweep(ctx: SkillContext, s: BladeStormSkill, d: BladeCutData, center: Vector2, dir: Vector2, hit_in: float, size: float,
 		side: float) -> void:
+	var l := s.look.crescent
+	if l.last_px > 0.0:  # 막타 띠 두께는 px (반지름이 커져도 굵어지지 않고 장마다 thick_by_stage, 작은 앞 획은 6할)
+		d = d.duplicate() as BladeCutData
+		d.depth = l.last_px * GrowthStep.k(l.thick_by_stage, s.vfx_level) * (0.6 if side < 0.0 else 1.0) / maxf(s.radius * size, 1.0)
 	_at(ctx, d.draw, hit_in, func(parent: Node, age: float) -> void:
 		var node := cone(ctx, parent, d, center, dir, s.radius * size, last_deg(s), side, s.look.crescent, age)
 		_aged(node, age)

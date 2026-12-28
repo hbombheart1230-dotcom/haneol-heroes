@@ -126,7 +126,7 @@ func test_rows_add_one_per_stage_with_the_same_width_and_px_thickness() -> void:
 			thick0 = row[2]
 		assert_float(chord / first).override_failure_message("끝 줄 옆 폭 단계 %d" % stage).is_between(0.95, 1.06)
 		assert_float(row[2] / thick0).override_failure_message("띠 두께 단계 %d" % stage).is_between(0.99, 1.16)
-		assert_float(row[2]).is_between(40.0, 70.0)
+		assert_float(row[2]).is_between(90.0, 110.0)  # 맨 앞 줄 95px × 장 ×1.15까지
 
 
 ## 옆 칼질은 가장 좁은 부채 (82도) 안에 든다.

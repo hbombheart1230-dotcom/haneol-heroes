@@ -73,6 +73,8 @@ extends Resource
 ## 획 굵기 (잔 칼은 휜 폭의 몫, 막타는 반지름의 몫)와 붓 안쪽 물빛 (울돌목 휜 획과 같은 색).
 @export var brush_w: float = 1.35
 @export var last_w: float = 0.2
+@export var up_extra: float = 0.0  ## 위로 쏠 때 첫 줄을 더 앞으로 (몸 그림 끝에서 90px 비움), 먼 줄로 갈수록 0
+@export var last_px: float = 0.0  ## > 0이면 막타 띠 두께 px (반지름과 떼어서), 장마다 thick_by_stage
 @export var brush_ink: Color = Color.WHITE
 ## 잔 칼 획 길이·휨의 기준 반지름 (px): 닿는 끝이 앞으로 넓어져도 획을 늘이지 않는다 (자리만 앞으로). 0 = 반지름 그대로.
 @export var len_radius: float = 340.0
