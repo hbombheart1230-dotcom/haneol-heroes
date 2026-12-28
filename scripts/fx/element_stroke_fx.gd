@@ -16,6 +16,8 @@ var side := 1.0
 ## 반지름이 길 따라 r × lerp(spiral_in, spiral_out, p) — 안에서 밖으로 휘어 나가는 바람.
 var spiral_in := 0.86
 var spiral_out := 1.06
+## 0보다 크면 길의 이 몫 안에 바깥 반지름에 닿는다 (ElementStrokeData.arc_in: 한 바퀴 획). 0 = 끝까지 고르게.
+var early := 0.0
 var width := 64.0
 ## 0보다 크면 바깥으로 터져 나가는 획, 휘는 각 rad (ElementStrokeData.lead_deg, 0 = 없음).
 var lead := 0.0
@@ -78,6 +80,7 @@ static func cone(parent: Node, d: ElementStrokeData, origin: Vector2, aim: Vecto
 			fx.radius = p_radius - fx.width * maxf(d.grow, 1.0) * 0.5
 		if d.edge_arc:
 			fx.spiral_in = d.arc_in
+			fx.early = 0.25 if d.arc_in < 1.0 else 0.0
 			fx.spiral_out = 1.0
 			if deg <= d.lead_deg:
 				fx.lead = d.lead_bend
@@ -268,7 +271,7 @@ func _arc(p: float) -> Vector2:
 	if lead > 0.0:  # 좁고 먼 부채: 몸 앞 → 바깥 끝으로 터져 나감
 		return Vector2.from_angle(dir.angle() + side * lerpf(-lead, lead, p)) * radius * lerpf(0.06, 1.0, p)
 	var a := dir.angle() + shift + moved(p) + side * lerpf(-half, half, p)
-	return Vector2.from_angle(a) * radius * lerpf(spiral_in, spiral_out, p)
+	return Vector2.from_angle(a) * radius * lerpf(spiral_in, spiral_out, p if early <= 0.0 else smoothstep(0.0, early, p))
 
 
 ## 영웅 둘레 굵기 배율: clear_r 안은 clear_k, 그 바깥 1.5배까지 부드럽게 1로 (hero_at = INF면 1).
@@ -339,7 +342,7 @@ func _build(h0: float, h: float) -> void:
 	var hero_at := to_local(hero.global_position) if is_instance_valid(hero) else Vector2.INF
 	var clears := data.clear_r > 0.0 and hero_at != Vector2.INF
 	var segs := SEGS if line_len < 700.0 or not sheet_at.is_empty() else SEGS * 3  # 긴 띠: 마디가 길면 가늘어지는 꼬리가 톱니로 꺾여 보인다
-	var arc := line_len <= 0.0 and data.straighten <= 0.0 and lead <= 0.0
+	var arc := line_len <= 0.0 and data.straighten <= 0.0 and lead <= 0.0 and early <= 0.0
 	var a0 := dir.angle() + shift + moved(0.0) - side * half
 	var a1 := moved(1.0) - moved(0.0) + side * half * 2.0
 	var r0 := radius * spiral_in

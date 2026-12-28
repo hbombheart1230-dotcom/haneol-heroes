@@ -36,6 +36,7 @@ func test_turn_covers_all_round_without_closing() -> void:
 		assert_float(fx.half * 2.0).is_greater_equal(TAU)
 		assert_float(fx.radius * (fx.spiral_out - fx.spiral_in)).is_greater(20.0)
 		assert_float(fx.radius * fx.spiral_out + fx.width * 0.5).is_less_equal(210.5)
+		assert_float(fx.point(0.5).length()).is_equal_approx(fx.point(1.0).length(), 0.1)  # 겨눈 앞쪽에서는 이미 판정 끝
 
 
 ## 부채 획의 시작 자리는 예전 그대로.
