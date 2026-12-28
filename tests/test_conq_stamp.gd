@@ -95,7 +95,8 @@ func test_the_seal_is_carved_then_fills_with_gold() -> void:
 		seal._process(ConquerorSealFx.CONTACT + 0.001)
 		assert_bool(seal.visible).is_true()
 		var slam := seal._slam
-		assert_int(slam.paths.size()).is_equal(3)
+		assert_int(slam.paths.size()).is_equal(4)  # 네 변에서 하나씩
+		assert_float(_u(seal, "round_hero")).is_equal(1.0)
 		assert_float(_u(seal, "depth")).is_equal(ConquerorSealFx.TAP)  # 닿는 칸에 벌써 읽힌다
 		assert_float(_u(seal, "fill")).is_equal(0.0)
 		for b in range(1, beats):
@@ -118,12 +119,45 @@ func _u(seal: ConquerorSealFx, key: String) -> float:
 	return seal._mat.get_shader_parameter(key)
 
 
-## 王의 윗획이 발에 안 가리게 내려 찍되, 아랫변은 땅이 갈라지는 끝을 안 넘는다.
-func test_the_seal_sits_below_the_feet() -> void:
-	for side: float in [180.0, 220.0, 250.0]:
-		assert_float(ConquerorSealFx.ahead_of(side, INF)).is_equal_approx(side * ConquerorSealFx.AHEAD, 0.01)
-		assert_float(ConquerorSealFx.ahead_of(side, 250.0) + side * 0.5).is_less_equal(250.0)
-	assert_float(ConquerorSealFx.ahead_of(182.0, 240.0)).is_greater(182.0 * 0.47 + 40.0)  # 0장은 한 획 (40px) 넘게 내려온다
+## 옥새의 한가운데 = 갈라짐의 한가운데 (사용자 12-28 "가운데 찍혀야"): 넓게 장 수마다, 완성과 번지는 땅에서도, 잇달아 써도. 네 모서리는 맞는 넓이 안이고, 금은 그 네모에서 뻗는다.
+func test_the_seal_is_stamped_on_the_middle_of_the_cracks() -> void:
+	for mode in 2:
+		SkillGrowthData.mode = mode
+		for cards: Dictionary in [{}, {&"conq_wide": 1}, {&"conq_wide": 2}, {&"conq_wide": 3 + mode}, {&"conq_power": 3 + mode, &"conq_wide": 3 + mode}, {&"conq_power": 3 + mode, &"conq_wide": 3 + mode, &"conq_spread": 1}]:
+			var c := _build(GW, cards).hero.kit.counter as ConquerorSkill
+			ctx.fx = auto_free(FxLayer.new())
+			add_child(ctx.fx)
+			var fb: Feedback = auto_free(Feedback.new())
+			fb.fx = ctx.fx
+			add_child(fb)
+			ctx.skill = c
+			for at: Vector2 in [Vector2(30, -20), Vector2(130, 45)]:  # 잇달아 두 번
+				for b in c.beats:
+					c._ground(ctx, at, float(b) / (c.beats - 1))
+					var seal := ConquerorSealFx.find(ctx, at)
+					var ground := GwQuakeGround.find(ctx.fx, at, c.radius + c.ring_edge_px)
+					assert_vector(seal.global_position).override_failure_message(str(cards)).is_equal_approx(ground.global_position, Vector2(0.01, 0.01))
+					assert_float((ground.material as ShaderMaterial).get_shader_parameter("seal")).is_equal(seal.size * 0.5)
+					assert_float(seal.size * 0.5 * sqrt(2.0)).is_less(ground.reach)
+			var lasting := ConquerorSealFx.find(ctx, Vector2(130, 45))
+			var under := GwQuakeGround.find(ctx.fx, Vector2(130, 45), c.radius + c.ring_edge_px)
+			var mat := under.material as ShaderMaterial
+			assert_float(mat.get_shader_parameter("seal_gone")).is_equal(0.0)
+			lasting._born = 1.0
+			lasting._process(ConquerorSealFx.CONTACT)
+			lasting._process(ConquerorSealFx.STAY + ConquerorSealFx.FADE * 0.5)  # 옥새가 걷히는 만큼 그 밑의 금이 드러난다: 빈 네모가 안 남는다 (검토 12-28)
+			assert_float(mat.get_shader_parameter("seal_gone")).is_equal_approx(0.5, 0.05)
+			lasting.free()
+			assert_float(mat.get_shader_parameter("seal_gone")).is_equal(1.0)
+			var first := GwQuakeGround.find(ctx.fx, Vector2(30, -20), c.radius + c.ring_edge_px)
+			assert_float((first.material as ShaderMaterial).get_shader_parameter("seal_gone")).is_equal(1.0)  # 다른 자리에 새로 쓴 때도
+			for i in 2:  # 같은 자리에 거듭 써도 새 옥새의 네모는 비어 있다
+				c._ground(ctx, Vector2.ZERO, 0.0)
+				await get_tree().process_frame
+				var again := GwQuakeGround.find(ctx.fx, Vector2.ZERO, c.radius + c.ring_edge_px)
+				assert_float((again.material as ShaderMaterial).get_shader_parameter("seal_gone")).is_equal(0.0)
+			remove_child(fb)
+	SkillGrowthData.mode = 0
 
 
 ## 잇달아 쓰면 앞 옥새는 걷힌다: 글자가 포개지지 않는다.

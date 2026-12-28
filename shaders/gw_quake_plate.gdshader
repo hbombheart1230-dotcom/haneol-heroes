@@ -18,6 +18,8 @@ uniform float spring = -1.0;               // 옥새가 박힌 뒤 흐른 시간
 uniform float core = 2.1;                  // 가운데 판의 틈은 첫 쿵부터 이만큼 (바깥은 open만큼, 쿵마다). 때리는 순간이 실금뿐이라 약했다 (12-26)
 uniform float power = 1.0;                 // 단계
 uniform float hold = 0.55;                 // 마지막 쿵 뒤 이만큼 버티고 판마다 따로 사라진다
+uniform float seal = 0.0;                  // 가운데에 찍힌 옥새의 반 변 px: 그 안에는 금이 없고, 금은 옥새 네모에서 바깥으로 뻗는다
+uniform float seal_gone = 0.0;             // 옥새가 걷힌 몫: 걷히는 만큼 그 밑의 금이 드러난다 (빈 네모가 남지 않게)
 uniform float loose = 0.0;                 // 1 = 번지는 땅의 칸 (GwQuakeCells와 같은 셈). 0장·완성·깊은 옥새는 0 = 29의 칸 그대로
 uniform float cell = 86.0;                 // 판 하나의 크기 px
 uniform vec4 pit : source_color = vec4(0.075, 0.045, 0.028, 1.0);
@@ -140,8 +142,10 @@ void fragment() {
 			bool on = far < min(0.86 + 0.1 * ra, front);  // 끝은 둥근 테가 아니라 판 모양대로 들쭉날쭉
 			bool next = far_b < min(0.86 + 0.1 * rb, front);
 			if (on) {
-				float up = swell(far);
-				float bucked = max(buck(far), kick(length(px + a.xy - sink_at)));
+				float bare = seal > 0.0 ? smoothstep(seal * 0.93, seal * 1.02, max(abs(px.x), abs(px.y)) + 9.0 * (ra - 0.5)) : 1.0;
+				bare = max(bare, seal_gone);  // 0 = 옥새 밑
+				float up = swell(far) * bare;
+				float bucked = max(buck(far), kick(length(px + a.xy - sink_at))) * bare;
 				float lift = bucked;
 				float open_at = mix(open, core, 1.0 - smoothstep(0.25, 0.75, far));  // 이 판의 틈: 가운데가 굵다
 				float jolt = heave_at(beat_age) + 1.3 * up;
@@ -150,6 +154,7 @@ void fragment() {
 				float edge = abs(dot(a.xy + b.xy, n)) * 0.5;  // 틈까지 px
 				float pair = h1((a.z + b.z) * 5.17 + (a.w + b.w) * 9.31 + seed * 3.0);
 				float w = next ? mix(9.0, 4.0, clamp((far + far_b) * 0.5, 0.0, 1.0)) * (0.4 + 0.9 * pair) * open_at * power * (1.0 + 0.5 * jolt + 0.5 * sink * exp(-max(length(px - sink_at) - 90.0, 0.0) / 70.0)) : 2.0;
+				w *= 1.0 + 0.7 * bare * (seal > 0.0 ? 1.0 - smoothstep(seal, seal + 70.0, max(abs(px.x), abs(px.y))) : 0.0);  // 옥새에서 막 나온 금이 가장 굵다
 				// 판마다 제 쪽으로 기울어 한쪽이 밝고 한쪽이 어둡다. 쿵에 더 기운다
 				float lean = ra * TAU;
 				vec2 off = px + a.xy - sink_at;
@@ -162,9 +167,9 @@ void fragment() {
 				// 판은 제 색을 칠하지 않고 바닥을 그대로 어둡게만 한다 (흙빛을 섞으면 밝은 불빛 바닥에서 누런 풀빛으로 떴다, 12-25). 밝은 쪽은 덜 어두운 것으로.
 				dark = max(dark - lit * 0.8, 0.0);
 				o = vec4(vec3(0.34, 0.13, 0.02) * dark, dark);  // 노란 불빛 바닥을 그냥 어둡게 하면 풀빛이 된다: 붉은 기를 조금 남긴다
-				float lip = (1.0 - smoothstep(w * 0.5 + 1.0, w * 0.5 + 4.0, edge)) * max(n.y * 0.8 + 0.2, 0.0) * (0.55 + 0.35 * min(up, 1.0)) * open;  // 틈 위쪽 턱이 빛을 받는다
+				float lip = (1.0 - smoothstep(w * 0.5 + 1.0, w * 0.5 + 4.0, edge)) * max(n.y * 0.8 + 0.2, 0.0) * (0.55 + 0.35 * min(up, 1.0)) * open * bare;  // 틈 위쪽 턱이 빛을 받는다
 				o = vec4(sand.rgb * lip, lip) + o * (1.0 - lip);
-				float wall = (1.0 - smoothstep(w * 0.5, w * 0.5 + 5.0, edge)) * max(-n.y, 0.0) * 0.6 * open;  // 아래 판의 그늘진 옆면
+				float wall = (1.0 - smoothstep(w * 0.5, w * 0.5 + 5.0, edge)) * max(-n.y, 0.0) * 0.6 * open * bare;  // 아래 판의 그늘진 옆면
 				o = vec4(soil.rgb * 0.7 * wall, wall) + o * (1.0 - wall);
 				// 들린 판: 이쪽(아래)을 보는 옆면이 드러나고 윗면이 밝아진다
 				float tall = 24.0 * bucked * power;
@@ -174,7 +179,7 @@ void fragment() {
 				o.rgb += vec3(0.3, 0.2, 0.08) * 0.73 * bucked * (1.0 - face);
 				o = vec4(mix(pit.rgb, soil.rgb * 1.25, clamp(edge / max(tall, 1.0), 0.0, 1.0)) * face, face) + o * (1.0 - face);
 				o = vec4(sand.rgb * brink, brink) + o * (1.0 - brink);
-				float gap = (1.0 - smoothstep(w * 0.5 - 0.6, w * 0.5 + 0.7, edge)) * (next ? 0.92 : 0.5);
+				float gap = (1.0 - smoothstep(w * 0.5 - 0.6, w * 0.5 + 0.7, edge)) * (next ? 0.92 : 0.5) * bare;
 				o = vec4(pit.rgb * gap, gap) + o * (1.0 - gap);
 				o *= left * (1.0 - smoothstep(1.0, 1.03, r));
 			}

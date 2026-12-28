@@ -80,9 +80,9 @@ func _share(en: Enemy, ground_foot: bool) -> float:
 	return seal_crowd_strike if seal_ratio > 0.0 and restamp_delay > 0.0 and StrongestFoe.rank(en) == 0 else 1.0
 
 
-## 완성과 두 변형의 쾅은 땅과 옥새가 주연이다 (33): 맞은 적 위의 호는 뭉치면 회색 꽃잎으로 보였고, 발밑 먼지는 영웅과 금을 덮었다. 0장은 그대로.
+## 쾅은 땅과 옥새가 주연이다 (33, 옥새가 가운데로 온 12-28부터 0장도): 맞은 적 위의 호는 뭉치면 회색 꽃잎으로 보였고, 발밑 먼지는 영웅과 옥새를 덮었다.
 func ground_shows() -> bool:
-	return restamp_delay > 0.0
+	return restamp_delay > 0.0 or stamp_vfx != null
 
 
 func _less_dust(en: Enemy, center: Vector2) -> void:
@@ -181,10 +181,14 @@ func _core_stop(ctx: SkillContext, center: Vector2, targets: Array[Enemy]) -> bo
 func _ground(ctx: SkillContext, center: Vector2, k: float) -> void:
 	if not is_instance_valid(ctx.fx):
 		return
+	var ground: GwQuakeGround = null
 	if quake_ground:
-		GwQuakeGround.stamp(ctx.fx, center, radius + ring_edge_px, k, SkillGrowthData.get_default().stage_of(vfx_level), wave_push > 0.0)
+		ground = GwQuakeGround.stamp(ctx.fx, center, radius + ring_edge_px, k, SkillGrowthData.get_default().stage_of(vfx_level), wave_push > 0.0)
 	if stamp_vfx and (seal_ratio <= 0.0 or restamp_delay <= 0.0) and SkillFxGate.open(self, stamp_from_stage):  # 깊은 옥새는 제 자리에 한 번만
-		ConquerorSealFx.stamp(ctx, stamp_vfx, center, k, vfx_level, radius + ring_edge_px)
+		var seal := ConquerorSealFx.stamp(ctx, stamp_vfx, center, k, vfx_level)
+		if ground and seal:
+			ground.seal(seal.size)
+			seal.ground = ground
 
 
 ## 앞 쿵: 고리 하나 + 흔들림.
