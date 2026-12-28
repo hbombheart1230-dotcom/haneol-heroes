@@ -164,3 +164,47 @@ func _draw() -> void:
 				var q := i * row + j
 				idx.append_array([q - row - 1, q - row, q - 1, q - row, q, q - 1])
 	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, pts, cols, uvs, PackedInt32Array(), PackedFloat32Array(), tex.get_rid())
+
+
+## 33 붓획 재료로 줄 하나: 같은 거리의 원호 (양 끝 부채 끝, 불룩한 쪽 앞)에 29의 흰 물결 결 띠, 번갈아 왼→오·오→왼.
+static func row(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, center: Vector2, dir: Vector2, j: int, r: int, t: float, keep: float) -> void:
+	var sw := YiFinisherFrame.get_default().swing_hit.duplicate() as SwingStripData
+	sw.draw = l.row_draw
+	sw.peak_at = 1.0
+	sw.hold = clampf(keep, 0.05, 0.4)  # 앞 세 줄만 함께 남고 그 뒤는 곧 마른다
+	sw.dry = 0.2
+	var sgn := 1.0 if j % 2 == 0 else -1.0
+	var d := YiCrescentFx.row_d(s, l, dir, j, r)
+	var bend := lerpf(l.row_bend.x, l.row_bend.y, float(j) / maxf(r - 1, 1)) * GrowthStep.k(l.thick_by_stage, s.vfx_level)
+	var at := center + dir.orthogonal() * l.row_shift * sgn
+	var half := deg_to_rad(s.cone_deg) * 0.5
+	var tilt := deg_to_rad(l.row_tilt) * sgn
+	YiCrescentFx._at(ctx, sw.peak_t(), t, func(_parent: Node, age: float) -> void:
+		var n := YiBowStroke.spawn(ctx, s.look.streak_tex, sw, at, dir, sgn, d, 1.0, bend, tilt)
+		if n:
+			n.arc_half = half
+			n.arc_r = d - bend * 0.35
+			n._t = age)
+
+
+## 33 막타: 순신 앞에서 확 그어져(row_draw 쯤) 짧은 숨 뒤 길이 끝(= 앞날)까지 날아가며 부채 폭이 같은 각으로 넓어지고, 꼬리부터 마른다.
+static func last(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, center: Vector2, dir: Vector2, hit_in: float, size: float, side: float) -> void:
+	var f := YiFinisherFrame.get_default()
+	var sw := f.swing_final.duplicate() as SwingStripData
+	sw.draw = 0.12
+	sw.peak_at = 1.0
+	sw.hold = l.fly_gap + l.fly_time + 0.06
+	sw.dry = 0.28
+	var big := side > 0.0
+	var width := l.last_px * GrowthStep.k(l.thick_by_stage, s.vfx_level) * (1.0 if big else 0.6)
+	var reach := s.radius * size
+	var lead := sw.draw + l.fly_gap + l.fly_time  # 그어지기 시작부터 앞날이 닿을 때까지
+	YiCrescentFx._at(ctx, lead, hit_in, func(_parent: Node, age: float) -> void:
+		var n := YiBowStroke.spawn(ctx, s.look.final_stroke_tex, sw, center, dir, side, reach, 1.0, width)
+		if n:
+			n.arc_half = deg_to_rad(YiCrescentFx.last_deg(s)) * 0.5
+			n.arc_r = reach - width * 0.35
+			n.fly_r0 = n.arc_r * l.fly_start_k
+			n.fly_t0 = sw.draw + l.fly_gap
+			n.fly_t = l.fly_time
+			n._t = age)
