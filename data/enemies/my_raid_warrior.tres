@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
 
 ; 순신 줄 승급 재사용 (사용자 12-08): 한산 중간 waegun_elite 사본, 명량 물결 정예 — 뱃전 뛰어들기 하나
+; 빠른 공격은 가까이서만 (35, 12-28): 뛰어들기에서 저절로 만든 작은 내려찍기가 480 밖에서 0.5초 만에 떨어지던 것 → 부채꼴 베기 (피해·예고 같음)
 
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
@@ -98,6 +99,22 @@ leap_follow_speed = 340.0
 move_tag = &"기2"
 live_anim = &"l1_attack"
 
+[sub_resource type="Resource" id="El_cut"]
+script = ExtResource("2_attack")
+kind = 3
+anim = &"attack"
+trigger_range = 200.0
+windup = 0.5
+radius = 200.0
+angle_degrees = 120.0
+damage = 15
+cooldown = 1.3
+recovery = 0.45
+bypass_cap = true
+kit_role = 1
+move_tag = &"칼2"
+live_anim = &"l1_attack"
+
 [sub_resource type="Resource" id="Phase_summon"]
 script = ExtResource("4_phase")
 hp_frac = 0.7
@@ -147,7 +164,7 @@ display_name = "왜 수군 돌격 무사 · 간 마타시로"
 max_hp = 500
 xp = 12
 is_elite = true
-patterns = Array[ExtResource("2_attack")]([SubResource("El_leap")])
+patterns = Array[ExtResource("2_attack")]([SubResource("El_leap"), SubResource("El_cut")])
 attack = SubResource("El_leap")
 hit_weight = ExtResource("hit_weight")
 move_speed = 150.0

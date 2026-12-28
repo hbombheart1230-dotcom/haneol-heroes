@@ -61,10 +61,13 @@ func test_spin_is_still_the_big_attack() -> void:
 		assert_array(Array(s.get_meta(CommanderKit.FRAC))).is_equal(Array(_d().big_frac_by_level))
 
 
-## 자료가 정하지 않은 적장은 예전 고르기 그대로: 이 칸을 쓰는 적은 사발로뿐.
-func test_only_sabalo_uses_the_role() -> void:
+## 자료가 정하지 않은 적장은 예전 고르기 그대로: 이 칸을 쓰는 적은 이 목록뿐 (저마다 제 시험이 있다: test_myeong_captains_35).
+const ROLE_USERS := ["elite_warrior.tres", "my_raid_warrior.tres"]
+
+
+func test_only_listed_captains_use_the_role() -> void:
 	for f in DirAccess.get_files_at("res://data/enemies"):
-		if not f.trim_suffix(".remap").ends_with(".tres") or f.begins_with("elite_warrior.tres"):
+		if not f.trim_suffix(".remap").ends_with(".tres") or f.trim_suffix(".remap") in ROLE_USERS:
 			continue
 		var d := load("res://data/enemies/" + f.trim_suffix(".remap")) as EnemyData
 		if d == null:

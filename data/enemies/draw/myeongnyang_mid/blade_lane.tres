@@ -22,6 +22,7 @@ damage = 18
 cooldown = 3.4
 recovery = 0.4
 bypass_cap = true
+kit_keep = true
 marks = SubResource("Lane")
 draw_name = "칼 줄 띠"
 draw_tags = PackedStringArray("lane")
