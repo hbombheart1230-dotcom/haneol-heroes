@@ -157,19 +157,21 @@ func _damage(tap: HaeryongSkill) -> int:
 
 ## 앞쪽 용 머리가 대장 몸을 COVER_MAX초 넘게 덮으면 적 아래 층으로 내린다.
 func _guard(ctx: SkillContext, front: InkDragonFx, covered: float, gen: int) -> void:
+	var who := front.get_instance_id()  # 람다가 지워진 용을 쥐면 오류 줄이 남는다: 번호로
 	TickDelay.after(ctx.player, STEP, func() -> void:
-		if not is_instance_valid(front) or not _alive(ctx, gen):
+		var f := instance_from_id(who) as InkDragonFx
+		if f == null or not _alive(ctx, gen):
 			return
-		var head := front.global_position + front.point(minf(front.head_p(), 1.0))
+		var head := f.global_position + f.point(minf(f.head_p(), 1.0))
 		var c := covered
 		for en in ctx.enemies_in_radius(head, 400.0):
 			if en.data != null and en.data.is_boss and head.distance_to(en.global_position) < en.body_radius * en.size_mult:
 				c += STEP
 				break
 		if c >= COVER_MAX:
-			front.z_index = Feedback.instance.feel.skill_art_z if Feedback.instance else 0
+			f.z_index = Feedback.instance.feel.skill_art_z if Feedback.instance else 0
 			return
-		_guard(ctx, front, c, gen))
+		_guard(ctx, f, c, gen))
 
 
 ## 용이 걷힌다: 남색·흰 물결이 그대로 옅어진다 (fade_time). 따로 그리는 덩이·획은 없다 (잿빛 모난 고리가 남던 것을 뺌, 사용자 12-26 '울돌목 회색').
