@@ -41,6 +41,7 @@ attack = SubResource("Attack_shove")
 preferred_range = 0.0
 knockback_scale = 0.2
 super_armor = true
+big_body = true
 stun_scale = 0.8
 sprite_sheet = ExtResource("3_sheet")
 sprite_scale = 1.45

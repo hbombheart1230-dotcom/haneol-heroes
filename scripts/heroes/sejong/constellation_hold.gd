@@ -40,6 +40,7 @@ func _init(p_skill: ConstellationSkill, p_ctx: SkillContext, p_pts: PackedVector
 		_art = ConstellationSeam.open(ctx.fx, pts, StarForms.seam_width(skill) + skill.line_edge_px * 2.0, 6.0 if quiet else left, StarForms.finished(skill))
 		if _art:
 			_art.position = pts[0]
+			_art.snap()
 
 
 ## 먹금을 가늘게, 다음에 걷기 (짝패 별이 된 글자): 그림만, 고동과 피해는 그대로.

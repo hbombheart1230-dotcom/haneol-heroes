@@ -1,77 +1,206 @@
 extends SetPiecePainter
-## 신라 고구려 보병 벽 (33, InfantryWallSceneData): 화면 폭 가득 선 보병이 판정 획(strokes[0])의 머리를 따라 아래 → 위로 북 세 번에 세 걸음씩 오른다.
-## 군사 한 명씩: 걷는 칸·걸음 빠르기·크기·자리가 달라 (SetPieceCrowd, 한 장 시트, 그리기 한 번). 걸음마다 딱 서서 기다렸다 확 나아가고, 북(도착)에 앞줄 창이 내질러진다.
-## 군사마다 긴 창(먹 획 + 쇠 창끝, 앞 두 줄은 비스듬히 겨눔), 깃대 든 두세 명의 깃발, 북마다 먼지와 먹 획 몇 개. 영웅 둘레는 비우고 지나간다.
+## 신라 고구려 원군 (33 → 36, InfantryWallSceneData): 창 든 보병 세 무리가 차례로 뛰어들어 적 앞에 멈춰 딛고, 판정 획이 그 졸병에 닿는 때에 창을 내지른다.
+## 걸음은 나간 거리를 따르고 디딘 발은 땅에 박혀 있다 (SetPieceGait). 멈춘 군사는 땅에 서서 화면이 움직여도 제자리.
+## 몸 아래 층: 그림자·먼지·군사 (붉은 예고와 적을 가리지 않는다). 위 층: 창끝 붓 자국과 맞은 자리의 흙먼지.
+
+const AHEAD := Vector2.UP  ## 달리는 쪽
+const NEAR := 160.0  ## 화면 밖 이만큼에서 오는 졸병까지 봐 둔다 (px)
+const MISS := 60.0  ## 창끝이 적에게서 이보다 멀면 내지르지 않는다 (px)
 
 var d: InfantryWallSceneData
+var men: Array[InfantryWallPlan.Man] = []
+var foes: Dictionary = {}  ## 졸병 instance id → [자리(몸 가운데), 쓰러지는 때, 맡은 군사 번호 (-1 = 없음), 화면에 들어왔다]
 var _crowd: SetPieceCrowd
-var _slots := PackedVector2Array()  ## 군사마다 줄 안 자리 (x = 화면 폭 몫, y = 앞줄 뒤 화면 높이 몫)
-var _row := PackedInt32Array()  ## 군사마다 줄 번호 (0 = 맨 앞)
-var _order: Array[int] = []  ## 위쪽 군사부터 (아래가 앞에 겹침)
-var _spears := SetPieceBatch.new()
-var _cloth := SetPieceBatch.new()
+var _gait: SetPieceGait
+var _order: Array[int] = []
+var _clock := INF  # 여기까지 달렸다 (u)
+var _seen_u := INF
+var _size := Vector2.ZERO
+var _shook := PackedByteArray()
+var _shadows := SetPieceBatch.new()
 var _dust := SetPieceBatch.new()
-var _splat := SetPieceBatch.new()
-var _beat := 0
+var _splash := SetPieceBatch.new()
+var _lines := SetPieceBatch.new()
+var _falls: Dictionary = {}  # 군사 번호 → 마지막에 센 디딤 번호
+var _marks: Array[Vector4] = []  # 발 디딘 자리 (x, y, 닿은 때, 젖음 0·1)
 
 
 func _init(owner_show: Node2D) -> void:
 	super(owner_show)
 	d = owner_show.data.scene as InfantryWallSceneData
 	_crowd = SetPieceCrowd.new(d.crowd, d.seed_value)
-	_make_slots()
+	_gait = SetPieceGait.new(d.crowd.gait, d.crowd.size, d.crowd.foot)
 
 
 func begin() -> void:
 	super()
-	_beat = 0
+	foes.clear()
+	_falls.clear()
+	_marks.clear()
+	_size = view().size
+	men = InfantryWallPlan.men(d, pin(-1), _size)
+	_order.assign(range(men.size()))
+	_clock = -warn()
+	_seen_u = INF
+	_shook.resize(d.rests.size())
+	_shook.fill(0)
 
 
-func _make_slots() -> void:
-	_slots.clear()
-	_row.clear()
-	var span := 1.0 + d.margin * 2.0
-	for r in d.rows:
-		for c in d.cols:
-			var x := -d.margin + (c + 0.5 + (d.stagger * (r % 2) - d.stagger * 0.5)) / d.cols * span
-			_slots.append(Vector2(x, r * d.row_gap))
-			_row.append(r)
-	_order.clear()
-	for i in mini(_slots.size(), d.crowd.count):
-		_order.append(i)
-	_order.sort_custom(func(a: int, b: int) -> bool: return _slots[a].y < _slots[b].y)
+func paint(part: int) -> void:
+	var u: float = show.u
+	if men.is_empty():
+		begin()
+	reds.look()
+	_march(u)
+	if part != AllyShow.Part.FIRE:
+		_ground(u)
+	if reds.tops(part):
+		_blows(u)
 
 
-## 걸음 곡선 (InfantryWallPlan).
-func stepped(p: float) -> float:
-	return InfantryWallPlan.stepped(d, p)
-
-
-## 북이 치는 때 u (k = 1..steps): 머리가 k/steps 만큼 간 때 = 그 걸음이 막 닿은 때.
-func beat_u(k: int) -> float:
+## u까지 달린다: 졸병을 나눠 맡고, 군사마다 멈출 자리로.
+func _march(u: float) -> void:
+	if u == _seen_u:  # 두 층이 같은 프레임에 두 번 부른다
+		return
+	_seen_u = u
+	_share(u)
+	var v := view()
 	var s := sweep().strokes[0]
-	return lerpf(s.from_u, s.to_u, float(k) / d.steps)
-
-
-func foot(i: int, u: float, v: Rect2) -> Vector2:
-	var s := sweep().strokes[0]
-	var a := s.at(0.0, v.size)
-	var b := s.at(1.0, v.size)
-	var head := a + (b - a) * stepped((u - s.from_u) / maxf(s.to_u - s.from_u, 0.001))
-	var slot := _slots[i]
-	var at := v.position + Vector2(slot.x * v.size.x + _crowd.shift[i].x, head.y + slot.y * v.size.y + _crowd.shift[i].y + (_crowd.speed[i] - 1.0) * 60.0)
-	return _around_hero(at, i)
-
-
-## 영웅 둘레(타원 hero_clear)는 비우고: 안에 든 군사는 옆으로 비켜 지나간다.
-func _around_hero(at: Vector2, i: int) -> Vector2:
+	for m in men:
+		if u < m.hit - d.back or not m.out:
+			m.hit = foes[m.foe][1] if m.foe else s.land_u(m.aim - v.position, v.size) + 0.05 * (m.own - 0.5)
 	var hero := _hero()
-	var dx := at.x - hero.x
-	var dist := Vector2(dx * 0.8, (at.y - hero.y) * 0.9).length()
-	var inside := dist < d.hero_clear
-	var side := dodge_side(i, 1.0 if (dx > 0.0 or (absf(dx) < 1.0 and i % 2 == 0)) else -1.0, inside)
-	at.x += dodge_ease(i, Vector2(side * (d.hero_clear - dist) * 1.3 if inside else 0.0, 0.0)).x
-	return at
+	while _clock < u - 0.0001:
+		var dt := minf(InfantryWallPlan.DT, u - _clock)
+		_clock += dt
+		for m in men:
+			if _clock >= InfantryWallPlan.off_u(d, m):
+				m.off = true
+			if m.off:
+				InfantryWallPlan.run(d, m, m.at + AHEAD * 400.0, _clock, dt, hero)
+				continue
+			if m.stood:
+				_give_way(m, hero)
+				continue
+			var goal := InfantryWallPlan.beside(d, InfantryWallPlan.stand(d, m), hero)
+			if not m.out:
+				m.at = InfantryWallPlan.gate(d, m, goal, v)
+				if _clock < InfantryWallPlan.leaves(d, m, m.at.y - goal.y):
+					continue
+				m.out = true
+			m.stood = InfantryWallPlan.run(d, m, goal, _clock, dt, hero)
+			if m.stood and m.kind != 2 and absf(m.at.x - InfantryWallPlan.stand(d, m).x) >= MISS:  # 영웅을 비키느라 옆으로 밀렸다: 받치기만
+				m.waits = true
+			if m.kind != 2 and not m.waits and _clock >= m.hit - 0.03 and not m.stood:
+				m.stood = m.at.distance_to(InfantryWallPlan.stand(d, m)) < MISS
+				if not m.stood:  # 못 닿았다: 헛창질 대신 마저 달려가 받친다
+					m.waits = true
+			if m.stood:
+				_give_way(m, hero)
+	for g in _shook.size():
+		if _shook[g] == 0 and u >= men[g * men.size() / _shook.size()].hit:
+			_shook[g] = 1
+			if Feedback.instance and d.shake > 0.0:
+				Feedback.instance.add_trauma(d.shake, Vector2.UP)
+
+
+## 영웅이 다가와 겹쳐 보이게 되면 서 있지 않고 먼저 비킨다 (달려 나가며 곧 옅어진다).
+func _give_way(m: InfantryWallPlan.Man, hero: Vector2) -> void:
+	if InfantryWallPlan.crowds(d, m.at, hero, 0.8):
+		m.off = true
+		m.left = _clock
+		m.waits = m.waits or _clock < m.hit
+
+
+## 졸병마다 쓰러지는 때를 재고 군사에게 나눈다. 뛰는 동안 졸병이 움직이면 따라 겨누고, 멈춰 디딘 뒤에는 그대로.
+## 영웅이 먼저 쓰러뜨렸거나 화면 밖으로 나간 졸병은 잊는다. 화면 밖에서 다가오는 졸병은 자리만 봐 둔다: 들어오자마자 쓰러져도 흙먼지는 난다.
+func _share(u: float) -> void:
+	if not show.ev is BattleEvent:
+		return
+	var v := view()
+	var fresh := false
+	var here := {}
+	for pair in SetPieceReact.targets(show.ev):
+		var en := pair[0] as Enemy
+		var p := en.global_position - v.position
+		var inside := Rect2(Vector2.ZERO, v.size).has_point(p)
+		if pair[1] < 1.0 or not Rect2(Vector2.ZERO, v.size).grow(NEAR).has_point(p) or (u >= 0.0 and not inside):
+			continue
+		var id := en.get_instance_id()
+		here[id] = true
+		var one: Array = foes.get(id, [])
+		if one.is_empty():
+			if u >= 0.0:  # 큰 타 뒤에 들어온 졸병은 안 쓰러진다
+				continue
+			one = [Vector2.ZERO, INF, -1, false]
+			foes[id] = one
+		elif inside and u > one[1]:
+			continue
+		one[0] = en.global_position - Vector2(0.0, d.target_high)
+		one[1] = maxf(sweep().land_u(p, v.size), u if inside else u + 0.001)
+		if inside and not one[3]:
+			one[3] = true
+			fresh = true
+	for id: int in foes.keys():
+		if not here.has(id) and u < foes[id][1] - 0.03:
+			_drop(id)
+	if fresh:
+		_deal(u)
+	for m in men:
+		if m.foe and not m.stood:
+			m.aim = (foes[m.foe][0] as Vector2) + m.lean
+
+
+func _drop(id: int) -> void:
+	foes.erase(id)
+	for m in men:
+		if m.foe == id:
+			m.foe = 0
+			m.waits = true
+
+
+## 새 졸병이 보였다: 뛰는 군사는 제 적을 지키고, 아직 안 뛰어든 군사에게 남은 졸병을 아래부터 다시 나눈다. 못 닿을 졸병은 흙먼지에 맡긴다.
+func _deal(u: float) -> void:
+	var taken := PackedVector2Array()
+	var idle: Array[InfantryWallPlan.Man] = []
+	var ids: Array = foes.keys().filter(func(id: int) -> bool: return foes[id][3])
+	for m in men:
+		if m.out:
+			ids.erase(m.foe)
+			taken.append(InfantryWallPlan.stand(d, m))
+		elif m.kind != 2:
+			m.foe = 0
+			idle.append(m)
+	for id: int in ids:
+		foes[id][2] = -1
+	ids.sort_custom(func(a: int, b: int) -> bool: return foes[a][0].y > foes[b][0].y)
+	var who := InfantryWallPlan.share(d, idle, ids.size())
+	var line := PackedFloat32Array()  # 무리마다 가장 아래 적
+	line.resize(d.rests.size())
+	line.fill(-INF)
+	for i in idle.size():
+		var m := idle[i]
+		if who[i] < 0:
+			continue
+		var one: Array = foes[ids[who[i]]]
+		InfantryWallPlan.place(d, m, one[0], taken, _hero())
+		if not InfantryWallPlan.in_time(d, m, one[1], u, view()):
+			continue
+		m.foe = ids[who[i]]
+		m.waits = false
+		m.lean = m.aim - one[0]
+		one[2] = men.find(m)
+		taken.append(InfantryWallPlan.stand(d, m))
+		line[m.group] = maxf(line[m.group], one[0].y)
+	var low := -INF
+	for one: Array in foes.values():
+		low = maxf(low, one[0].y)
+	for m in men:
+		if m.out or m.foe:
+			continue
+		m.waits = true
+		InfantryWallPlan.back_up(d, m, line[m.group] if line[m.group] > -INF else low, taken, view(), _hero())
+		taken.append(InfantryWallPlan.stand(d, m))
 
 
 func _hero() -> Vector2:
@@ -79,119 +208,166 @@ func _hero() -> Vector2:
 	return host.player.global_position if host and host.player else view().get_center()
 
 
-func paint(_part: int) -> void:
-	var u: float = show.u
-	var v := view()
-	var t := u + warn()
-	while _beat < d.steps and u >= beat_u(_beat + 1):  # 북마다 한 번 흔들림
-		_beat += 1
-		if Feedback.instance and d.shake > 0.0:
-			Feedback.instance.add_trauma(d.shake, Vector2.UP)
-	var s := sweep().strokes[0]
-	_paint_dust(u, v, s)
+## 지금 바닥 그림의 경로 (물 자리 찾기).
+func _floor() -> String:
+	var arena := show.ev.host.get_parent() as Arena if show.ev.host else null
+	return arena.map.texture.resource_path if arena and arena.map and arena.map.texture else ""
+
+
+func _ground(u: float) -> void:
+	var ground := _floor()
+	var v := view().grow_individual(180.0, 40.0, 180.0, 380.0)
 	_crowd.open()
-	_spears.open()
-	_cloth.open()
+	_shadows.open()
+	_order.sort_custom(func(a: int, b: int) -> bool: return men[a].at.y < men[b].at.y)
 	for i in _order:
-		var at := foot(i, u, v)
-		if at.y < v.position.y - 300.0 or at.y > v.end.y + 300.0:
+		var m := men[i]
+		var see := InfantryWallPlan.seen(d, m, u) * (0.45 if reds.big else 1.0)
+		if not m.out or see <= 0.0:
 			continue
-		var sc: float = _crowd.scale[i]
-		var bounce := Vector2(0.0, -d.hop * absf(sin(t * _crowd.d.fps * _crowd.pace[i] * 0.5 + i)))
-		if d.shadow:
-			show._cv.draw_texture_rect(d.shadow, Rect2(at - d.shadow_size * sc * 0.5 + Vector2(0, 4), d.shadow_size * sc), false, d.shadow_color)
-		var cs: Vector2 = _crowd.d.size * sc
-		_crowd.quad(_cell(i, u), Transform2D(0.0, at + bounce), Rect2(-_crowd.d.foot * cs, cs), Color.WHITE)
-		_spear(at + bounce, sc, i, u)
-		if d.banner_soldiers.has(i):
-			_banner(at + bounce, sc, t, i)
-	_crowd.flush(show._cv)
-	_spears.flush(show._cv, d.spear_tex)
-	_cloth.flush(show._cv, d.cloth_tex)
-	_paint_splats(u, v, s)
+		var runs := m.off or not m.stood
+		if runs:
+			_gait.at(turns_of(i, m.at, AHEAD, _gait.g.stride * m.size, m.own), m.kind, AHEAD)
+		if not v.has_point(m.at):
+			continue
+		var dim := 1.0 - d.shade * m.own
+		var col := Color(dim, dim, dim, see)
+		if runs:
+			_runner(i, m, u, ground, col)
+		else:
+			_stand(i, m, u, ground, col)
+	_shadows.flush(show._cv, d.shadow)
+	_paint_marks(u, false)
+	show.stamps += _crowd.flush(show._cv)
+	_paint_marks(u, true)
 
 
-## 이 군사의 지금 칸: 간 거리(걸음 곡선)를 따라 제 빠르기·시작 칸으로 걷는다 → 서면 발도 선다.
-func _cell(i: int, u: float) -> int:
-	var s := sweep().strokes[0]
-	var p := stepped((u - s.from_u) / maxf(s.to_u - s.from_u, 0.001))
-	return _crowd.d.first_cell + posmod(floori(_crowd.phase[i] + p * d.cycles * _crowd.d.frames * _crowd.pace[i]), _crowd.d.frames)
+func _runner(i: int, m: InfantryWallPlan.Man, u: float, ground: String, col: Color) -> void:
+	var sc := m.size
+	var under := _gait.under * sc
+	var hold := hold_foot(i, _gait.steps, m.at + under) if _gait.grounded else loosen_foot(i, _gait.part)
+	under += hold
+	var wet := InfantryWallPlan.wet(d, ground, m.at + under)
+	_step(i, m.at + under, u, wet)
+	if not wet:
+		var near := 1.0 - 0.2 * _gait.lift
+		_shadows.quad(m.at + under, d.shadow_size * sc * near, 0.0, Color(d.shadow_color, d.shadow_color.a * near * col.a))
+	var part := _dip(wet, sc)
+	_body(m.kind * d.crowd.cells.x + _gait.cell, m.at + _gait.bob * sc, sc, false, col, part, _gait.low(_gait.slip * sc + hold - Vector2(0.0, d.shadow_gap * _gait.lift * sc), part.size.y), wet)
 
 
-## 북 뒤 jab_time 동안 앞줄 창이 내질러지는 정도 (0~1~0).
-func _jab(u: float) -> float:
-	for k in range(1, d.steps + 1):
-		var since := u - beat_u(k)
-		if since >= 0.0 and since < d.jab_time:
-			return sin(since / d.jab_time * PI)
-	return 0.0
+## 멈춰 선 군사: 딛는 순간 발밑 먼지, 자세가 바뀔 때도 발은 그 자리.
+func _stand(i: int, m: InfantryWallPlan.Man, u: float, ground: String, col: Color) -> void:
+	var wet := InfantryWallPlan.wet(d, ground, m.at)
+	var pose := InfantryWallPlan.pose(d, m, u)
+	if _falls.get(i, -1) != 1000 + pose:
+		if pose == InfantryWallPlan.Pose.THRUST or _falls.get(i, -1) < 1000:
+			_marks.append(Vector4(m.at.x, m.at.y, u, 1.0 if wet else 0.0))
+		_falls[i] = 1000 + pose
+	if not wet:
+		_shadows.quad(m.at, d.stand_shadow * m.size, 0.0, Color(d.shadow_color, d.shadow_color.a * col.a))
+	var cell := maxi(pose, InfantryWallPlan.Pose.BACK) if m.kind != 2 else pose  # 창 든 군사는 겨눔과 당김이 한 그림
+	_body(d.fight_first + m.kind * 4 + cell, m.at, m.size, m.flip, col, _dip(wet, m.size), Vector2.ZERO, wet, 1.0 - d.crouch * InfantryWallPlan.coil(d, m, u))
 
 
-## 군사마다 긴 창: 쥔 손에서 위로 — 앞 줄은 비스듬히 겨누고 북에 내지르며, 뒷 줄은 세운다. 창끝은 밝은 쇠빛.
-func _spear(at: Vector2, sc: float, i: int, u: float) -> void:
-	if d.spear_tex == null:
-		return
-	var front := _row[i] < d.front_rows
-	var ang := deg_to_rad(d.lean_deg * (0.7 + 0.6 * fposmod(i * 0.618, 1.0))) if front else deg_to_rad(-3.0 + 6.0 * fposmod(i * 0.37, 1.0))
-	var dir := Vector2.UP.rotated(ang)
-	var base := at + d.hand * sc
-	var jab := _jab(u) * d.jab_len * sc if front else 0.0
-	var tip := base + dir * (d.spear_len * sc + jab)
-	var butt := base - dir * 40.0 * sc + dir * jab
-	_spears.quad((butt + tip) * 0.5, Vector2((tip - butt).length(), d.spear_width), (tip - butt).angle(), d.spear_color)
-	_spears.quad(tip - dir * d.head_len * 0.5 * sc, Vector2(d.head_len * sc, d.spear_width * 1.7), dir.angle(), d.head_color)
+## 물에서는 발목까지 잠긴다: 그림의 발 아래쪽을 자른다.
+func _dip(wet: bool, sc: float) -> Rect2:
+	return Rect2(0, 0, 1, d.crowd.foot.y - d.wade / (d.crowd.size.y * sc) if wet else 1.0)
 
 
-## 깃대(먹 획) 끝에 깃발(붓 획 띠, 긴 세모처럼 끝이 좁아짐)이 펄럭인다.
-func _banner(at: Vector2, sc: float, t: float, i: int) -> void:
-	if d.cloth_tex == null:
-		return
-	var base := at + Vector2(d.hand.x + 8.0, d.hand.y) * sc
-	var top := base + Vector2(0.0, -d.pole_len * sc)
-	_spears.quad((base + top) * 0.5, Vector2(d.pole_len * sc, d.spear_width * 1.2), -PI * 0.5, d.spear_color)
-	var pts := PackedVector2Array()
-	var half := PackedFloat32Array()
-	var cols := PackedColorArray()
-	for k in 8:
-		var f := k / 7.0
-		pts.append(top + Vector2(d.cloth_len * sc * f, d.cloth_width * sc * 0.5 + d.cloth_wave * sc * sin(t * 7.0 - f * 4.0 + i) * f))
-		half.append(d.cloth_width * sc * 0.5 * (1.0 - 0.7 * f))
-		cols.append(d.cloth_color)
-	_cloth.strip_soft(pts, half, cols, 0.22)  # 33 12-28: 붓 그림이 위·아래·앞뒤 끝에서 네모로 잘려 보이던 것 → 가장자리가 옅어짐
+func _body(cell: int, at: Vector2, sc: float, flip: bool, col: Color, part: Rect2, low: Vector2, wet: bool, tall: float = 1.0) -> void:
+	var cs := d.crowd.size * sc
+	var box := Rect2(-d.crowd.foot * cs, cs * Vector2(1.0, part.size.y))
+	_crowd.quad(cell, Transform2D(0.0, Vector2(-1.0 if flip else 1.0, tall), 0.0, at + Vector2(0.0, d.wade if wet else 0.0)), box, col, part, low)
 
 
-## 북마다 앞줄 폭 가득 부드럽게 일었다 걷히는 먼지.
-func _paint_dust(u: float, v: Rect2, s: SetPieceStroke) -> void:
-	if d.dust_tex == null:
-		return
+## 창끝이 지나간 붓 자국과 맞은 자리에서 앞으로 튀는 흙먼지 (맡은 군사가 없는 졸병은 흙먼지만).
+func _blows(u: float) -> void:
+	_lines.open()
 	_dust.open()
-	for k in range(1, d.steps + 1):
-		var age := u - beat_u(k)
-		if age < 0.0 or age > d.dust_life:
-			continue
-		var ph := age / d.dust_life
-		var y := v.position.y + s.at(float(k) / d.steps, v.size).y
-		var col := Color(d.dust_tint.r, d.dust_tint.g, d.dust_tint.b, d.dust_tint.a * (1.0 - ph) * minf(ph * 8.0, 1.0))
-		for c in 7:
-			var x := v.position.x + (c + 0.5) / 7.0 * v.size.x
-			_dust.quad(Vector2(x, y + 8.0 - 30.0 * ph), Vector2.ONE * d.dust_size * (0.7 + 0.9 * ph), c * 1.3, col)
+	var n := 0
+	for one: Array in foes.values():
+		n += 1
+		var by: InfantryWallPlan.Man = men[one[2]] if one[2] >= 0 else null
+		_blow(one[0], u - one[1], n, 1.0, tilt(one[2]), by != null and by.stood and not by.waits)
+	for i in men.size():
+		var m := men[i]
+		if m.stood and m.kind != 2 and m.foe == 0 and not m.waits:
+			_blow(m.aim, u - m.hit, i, 0.55, tilt(i))
 	_dust.flush(show._cv, d.dust_tex)
+	_lines.flush(show._cv, d.streak_tex)  # 획은 먼지 위에
 
 
-## 부딪힘: 북(창을 내지르는) 순간 앞줄 앞에 튀는 짧은 먹 획 몇 개.
-func _paint_splats(u: float, v: Rect2, s: SetPieceStroke) -> void:
-	if d.splat_tex == null:
+## 창이 나간 쪽 (라디안): 군사의 발에서 창끝으로. 맡은 군사가 없으면 똑바로 위.
+func tilt(i: int) -> float:
+	return InfantryWallPlan.tip(d, men[i]).angle() if i >= 0 else -PI * 0.5
+
+
+func _blow(at: Vector2, age: float, n: int, much: float, ang: float, spear: bool = true) -> void:
+	if age < -0.03:
 		return
-	_splat.open()
-	for k in range(1, d.steps + 1):
-		var age := u - beat_u(k)
-		if age < 0.0 or age > d.splat_life:
+	var way := Vector2.from_angle(ang)
+	var own := fposmod(n * 0.618034, 1.0)
+	var t := (age + 0.03) / d.streak.z
+	if spear and t < 1.0:
+		var far := d.streak.x * (0.72 + 0.56 * own) * (0.7 + 0.3 * much) * (0.8 + 0.2 * sqrt(t))
+		var wide := d.streak.y * (1.0 - 0.5 * t)
+		var a := (1.0 - t * t) * much
+		_stroke(at, way, far * 1.06, wide * 1.7, a, 0.3, (own - 0.5) * 0.1, d.streak_edge)
+		_stroke(at, way, far, wide, a, 0.3, (own - 0.5) * 0.1, d.streak_color)
+	t = age / d.fleck.z
+	if t >= 0.0 and t < 1.0:  # 짧은 흰 튐: 맞은 자리에서 앞쪽으로 흩어진다
+		for k in 4:
+			var out := way.rotated((k - 1.5) * 0.62 + 0.5 * (own - 0.5))
+			var long := d.fleck.x * (0.6 + 0.4 * fposmod(own + k * 0.37, 1.0))
+			_stroke(at + out * long * (0.35 + 0.9 * sqrt(t)), out, long * (1.0 - 0.5 * t), d.fleck.y, (1.0 - t * t) * much, 0.45, 0.0, d.streak_color)
+	t = age / d.hit_dust.y
+	if t >= 0.0 and t < 1.0:
+		for k in 3:
+			var a := ang + (k - 1) * 0.6 + 0.2 * sin(n * 2.4 + k)
+			var size := Vector2(1.0, 0.42) * d.hit_dust.x * much * (0.45 + 0.55 * sqrt(t)) * (1.0 - 0.18 * ((n + k) % 3))
+			_dust.quad(at + Vector2.from_angle(a) * size.x * 0.45, size, a, Color(d.dust_tint, (1.0 - t * t) * 0.9 * much))
+
+
+## 가는 붓 획 하나: 닿은 자리 at(길이의 peak 몫)에서 가장 굵고 진하며, 양끝은 가늘고 옅게 마른다. bend = 살짝 휜 몫.
+func _stroke(at: Vector2, way: Vector2, far: float, wide: float, a: float, peak: float, bend: float, tint: Color) -> void:
+	var pts := PackedVector2Array()
+	for k in 7:
+		var f := k / 6.0
+		pts.append(at + way * far * (f - peak) + way.orthogonal() * far * bend * (f - peak) * (f - peak))
+	_lines.brush(pts, wide, a, peak, tint)
+
+
+## 발이 새로 닿았으면 그 자리를 적어 둔다 (땅의 먼지는 두 디딤에 한 번).
+func _step(i: int, at: Vector2, u: float, wet: bool) -> void:
+	if not _gait.grounded:
+		return
+	var n := _gait.steps
+	if _falls.get(i, n) != n and (wet or _gait.cell < d.crowd.cells.x / 2):
+		_marks.append(Vector4(at.x, at.y, u, 1.0 if wet else 0.0))
+	_falls[i] = n
+
+
+## 발자국마다: 땅이면 뒤(아래)로 끌리는 마른 붓 먼지 (몸 아래), 물이면 솟는 물보라 (몸 위).
+func _paint_marks(u: float, wet: bool) -> void:
+	var b := _splash if wet else _dust
+	var life := d.splash_life if wet else d.dust_life
+	b.open()
+	for k in range(_marks.size() - 1, -1, -1):
+		var m := _marks[k]
+		var ph := (u - m.z) / life
+		if ph >= 1.0 and u - m.z > maxf(d.splash_life, d.dust_life):
+			_marks.remove_at(k)
 			continue
-		var ph := age / d.splat_life
-		var y := v.position.y + s.at(float(k) / d.steps, v.size).y - (d.spear_len * 0.55 + d.jab_len)
-		var col := Color(d.splat_color.r, d.splat_color.g, d.splat_color.b, d.splat_color.a * (1.0 - ph))
-		for j in d.splat_count:
-			var x := v.position.x + fposmod(j * 0.618 + k * 0.31, 1.0) * v.size.x
-			var sz := 34.0 + 30.0 * fposmod(j * 0.37, 1.0)
-			_splat.quad(Vector2(x, y + 22.0 * fposmod(j * 0.73, 1.0) - 24.0 * ph), Vector2(sz, sz), j * 1.1 + k, col)
-	_splat.flush(show._cv, d.splat_tex)
+		if ph >= 1.0 or ph < 0.0 or (m.w > 0.5) != wet:
+			continue
+		var fade := 1.0 - ph * ph
+		if wet:
+			var sz := d.splash_size * (0.65 + 0.45 * sqrt(ph))
+			b.quad(Vector2(m.x, m.y - sz * 0.22), Vector2(sz, sz), 0.0, Color(d.splash_tint, d.splash_tint.a * fade), int(m.x) % 2 == 0)
+			continue
+		var side := 1.0 if int(m.x) % 2 else -1.0  # 자리에서 정해 두어 틀마다 바뀌지 않게
+		var size := d.dust_size * (0.55 + 0.6 * sqrt(ph))
+		var ang := PI * 0.5 - side * (0.75 + 0.25 * fposmod(m.x * 0.37, 1.0))  # 뒤로(아래로) 비스듬히 튄다
+		b.quad(Vector2(m.x, m.y) + Vector2.from_angle(ang) * size.x * 0.4, size, ang, Color(d.dust_tint, d.dust_tint.a * fade))
+	b.flush(show._cv, d.splash_tex if wet else d.dust_tex)

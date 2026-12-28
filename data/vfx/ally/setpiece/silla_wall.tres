@@ -1,36 +1,39 @@
 [gd_resource type="Resource" script_class="InfantryWallSceneData" format=3]
 
-; 신라 400 고구려 보병 벽 (33): 구운 보병 시트(위로 걷는 뒷모습 12칸, 붉은 옷감만 쪽빛, tools/bake/jobs/ally_goguryeo_inf.json)에서
-; 군사마다 제 칸·박자·크기·자리로 찍는 벽. 깃발은 깃대 먹 획 + 깃발 붓 획 띠, 북마다 부드러운 먼지.
+; 신라 400 고구려 원군 세 무리 (33 → 36): 달리기 여덟 칸 셋(tools/art/make_goguryeo_foot.py)과 겨눔·당김·내지름·세움 넷씩(tools/art/pack_goguryeo_spear.py)의 시트에서 군사 열여덟이 저마다 뛰어들어 멈춰 딛고 내지른다.
+; 발밑은 땅이면 마른 붓 먼지, 강가 바닥 그림의 물 자리면 물보라.
 [ext_resource type="Script" path="res://scripts/data/infantry_wall_scene_data.gd" id="1_w"]
 [ext_resource type="Script" path="res://scripts/data/set_piece_crowd_data.gd" id="2_cd"]
-[ext_resource type="Texture2D" path="res://assets/sprites/ally_goguryeo_inf/run.png" id="3_run"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ally_goguryeo_foot/run.png" id="3_run"]
 [ext_resource type="Texture2D" path="res://assets/vfx/ink_wash.png" id="4_sh"]
-[ext_resource type="Texture2D" path="res://assets/vfx/brush_line.png" id="5_pole"]
-[ext_resource type="Texture2D" path="res://assets/vfx/brush_splat.png" id="7_splat"]
-[ext_resource type="Texture2D" path="res://assets/vfx/brush_stroke.png" id="6_cloth"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/element/earth_dust.png" id="5_dust"]
+[ext_resource type="Texture2D" path="res://assets/vfx/parts/spray_2.png" id="6_splash"]
+[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/gait_goguryeo_foot.tres" id="7_gait"]
+[ext_resource type="Texture2D" path="res://assets/vfx/ink_streak.png" id="8_line"]
 
 [sub_resource type="Resource" id="Crowd"]
 script = ExtResource("2_cd")
 tex = ExtResource("3_run")
-cells = Vector2i(12, 1)
+cells = Vector2i(8, 5)
 first_cell = 0
-frames = 12
-fps = 14.0
-count = 32
-size = Vector2(230, 230)
-foot = Vector2(0.5, 0.88)
-uneven_size = 0.07
+frames = 8
+gait = ExtResource("7_gait")
+count = 18
+size = Vector2(240, 320)
+foot = Vector2(0.5, 0.93)
+uneven_size = 0.12
 uneven_fps = 0.1
-uneven_speed = 0.15
-uneven_at = Vector2(14, 10)
+uneven_at = Vector2(20, 30)
 
 [resource]
 script = ExtResource("1_w")
 hold = 0.033
 crowd = SubResource("Crowd")
+tips = PackedVector2Array(0.8424, 0.2266, 0.8789, 0.1973)
+streak_tex = ExtResource("8_line")
 shadow = ExtResource("4_sh")
-spear_tex = ExtResource("5_pole")
-splat_tex = ExtResource("7_splat")
-cloth_tex = ExtResource("6_cloth")
-dust_tex = ExtResource("4_sh")
+dust_tex = ExtResource("5_dust")
+splash_tex = ExtResource("6_splash")
+water_floors = PackedStringArray("res://assets/backgrounds/silla_relief_riverside.png")
+water_areas = Array[PackedVector2Array]([PackedVector2Array(-766, 1179, -512, 1179, -247, 1278, -27, 1322, 137, 1267, 325, 1179, 523, 1101, 887, 1068, 1128, 1068, 1128, 1545, -766, 1545)])
+stones = Array[PackedVector2Array]([PackedVector2Array(-526, 1269, -465, 1208, -374, 1191, -282, 1203, -240, 1269, -293, 1294, -394, 1301, -485, 1294), PackedVector2Array(-293, 1360, -247, 1299, -140, 1284, -39, 1304, 29, 1375, -39, 1399, -140, 1403, -232, 1386), PackedVector2Array(-491, 1462, -425, 1391, -313, 1384, -211, 1401, -132, 1477, -191, 1505, -313, 1512, -414, 1502), PackedVector2Array(-102, 1274, -74, 1218, 32, 1205, 128, 1223, 171, 1284, 103, 1304, 12, 1313, -59, 1299), PackedVector2Array(60, 1193, 93, 1160, 184, 1134, 296, 1137, 345, 1188, 296, 1208, 184, 1235, 103, 1225), PackedVector2Array(245, 1112, 286, 1069, 367, 1056, 458, 1071, 487, 1122, 418, 1142, 306, 1137), PackedVector2Array(545, 1112, 610, 1000, 834, 1000, 879, 1096, 824, 1112, 722, 1140, 621, 1132), PackedVector2Array(621, 1446, 702, 1355, 824, 1338, 925, 1370, 978, 1436, 925, 1477, 824, 1485, 702, 1472), PackedVector2Array(930, 1487, 1047, 1408, 1128, 1436, 1128, 1512, 1027, 1507), PackedVector2Array(955, 1315, 1032, 1274, 1118, 1325, 1027, 1333), PackedVector2Array(1027, 1142, 1077, 1091, 1128, 1089, 1128, 1157)])

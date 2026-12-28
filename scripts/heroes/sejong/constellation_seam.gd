@@ -40,6 +40,15 @@ static func open(fx: Node, pts: PackedVector2Array, p_width: float, hold: float,
 	return s
 
 
+## 한 번에 다 갈라진다 (36): 가장 센 끝 타와 같은 틀에 끝까지 벌어져 있게. 꼴과 빛이 식는 것은 그대로.
+func snap() -> void:
+	var m := material as ShaderMaterial
+	m.set_shader_parameter("run", 0.001)
+	m.set_shader_parameter("grow", 0.001)
+	_age = maxf(_age, 0.004)
+	_look()
+
+
 ## 겹친 점은 빼고 첫 점에서의 자리로 (맨 앞 = 0). 넘치는 점은 버린다.
 static func _clean(pts: PackedVector2Array) -> PackedVector2Array:
 	var out := PackedVector2Array([Vector2.ZERO])

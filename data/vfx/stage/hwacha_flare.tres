@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="StageFlareData" format=3]
+
+; 화차 불화살이 꽂힌 자리마다 작은 불 (36): 노량 불화살(arrow_flare)과 같은 붓 불, 자리가 많아 가닥을 줄였다.
+[ext_resource type="Script" path="res://scripts/data/stage_flare_data.gd" id="1_f"]
+[ext_resource type="Script" path="res://scripts/data/flare_tongues_data.gd" id="2_l"]
+
+[sub_resource type="Resource" id="Fire"]
+script = ExtResource("2_l")
+count = 5
+tall = 1.9
+wide = 0.6
+spread = 0.62
+lean = 0.22
+loose = Vector4(0.3, 0.75, 0.42, 0.05)
+root_cut = 0.2
+leave = Vector2(0.38, 0.7)
+colors = PackedColorArray(0.95, 0.42, 0.12, 1, 1, 0.64, 0.22, 1, 0.9, 0.34, 0.1, 1)
+
+[resource]
+script = ExtResource("1_f")
+layers = Array[ExtResource("2_l")]([SubResource("Fire")])

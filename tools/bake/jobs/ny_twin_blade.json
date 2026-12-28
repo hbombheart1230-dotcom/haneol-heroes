@@ -2,6 +2,7 @@
   "name": "ny_twin_blade",
   "model": "res://assets/models/meshy/ny_twin_blade/web.glb",
   "ortho_size": 2.2,
+  "live3d_room": 1.6,
   "frame": 256,
   "style": "ink",
   "ink": {
@@ -139,14 +140,14 @@
       "path": "res://assets/live3d/props/katana_l.scn",
       "bone": "LeftHand",
       "pos": [
-        0,
-        0,
-        0
+        -0.2472,
+        -0.3442,
+        0.189
       ],
       "rot": [
         0,
-        0,
-        0
+        -90,
+        -72.9
       ]
     }
   ],
@@ -161,13 +162,15 @@
       "aim": true,
       "times": [
         1.45,
-        1.65,
-        1.8,
-        2.1,
-        2.3,
+        1.6,
+        1.68,
+        1.75,
+        2.32,
+        2.44,
         2.6
       ],
-      "strike_i": 3
+      "strike_i": 4,
+      "swing_sec": 0.14
     }
   ],
   "live3d_run_px": 75.7,

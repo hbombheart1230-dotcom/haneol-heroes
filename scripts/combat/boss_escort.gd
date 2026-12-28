@@ -126,7 +126,7 @@ static func quiet(boss: Enemy) -> bool:
 ## 순수: 대장이 쉬는 때인가 — 이어질 타가 없는 회복 중이거나, 다음 공격을 기다리는 중 (평타를 끼우려는 참은 아님).
 static func resting(a: EnemyAttack) -> bool:
 	if a.state == EnemyAttack.State.RECOVER:
-		return a.data.marks == null and a.since_strike() >= AFTER_BANDS and (a.data.follow_up == null or a._skip_follow)  # 늦게 터지는 표시·양옆 띠가 끝난 뒤
+		return a.data.marks == null and a.since_strike() >= FlankWait.after(a, AFTER_BANDS) and (a.data.follow_up == null or a._skip_follow)  # 늦게 터지는 표시·양옆 띠가 끝난 뒤
 	return a.state == EnemyAttack.State.READY and not a.is_chaining() and not (a.basic and a.basic.waiting())
 
 

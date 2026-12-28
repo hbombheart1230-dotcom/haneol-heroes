@@ -58,6 +58,10 @@ extends Resource
 ## 0보다 크면 짧게 갈라지는 가는 금 (반지름의 몫). life 안에 끝부터 아문다.
 @export var crack: float = 0.0
 @export var crack_life: float = 0.5
+## 금이 이만큼(초) 먼저 벌어져 있다: 0.04면 맞는 틀에 이미 다 갈라져 보인다 (0 = 맞은 뒤부터 벌어짐).
+@export var crack_early: float = 0.0
+## 먹 금의 색 (비면 색 벌에서). 풀·이끼 바닥은 어두운 땅빛으로 — 초록 금에 잎이 튀면 덩굴처럼 보였다 (36).
+@export var crack_color: Color = Color(0, 0, 0, 0)
 ## 켜면 굵은 금의 틈이 달아올랐다 끝부터 식는다 (낙뢰의 큰 금, 별·불). 끄면 먹 금만.
 @export var crack_hot: bool = false
 @export_group("튀는 조각 (돌·널·얼음)")
@@ -69,6 +73,8 @@ extends Resource
 @export var chip_rise: float = 0.55
 @export var chip_from: float = 0.28
 @export var chip_fly: float = 0.42
+## 조각이 떨어지는 자리 배율 (1 = 가운데가 판정 끝까지): 긴 잎은 줄여 끝이 맞는 원을 넘지 않게.
+@export var chip_reach: float = 1.0
 ## 0 = 모난 돌·널 (구르고 튄다), 1 = 젖은 진흙 (둥글고, 날 때 꼬리가 늘어지고, 떨어지면 납작하게 붙어 잠깐 남는다).
 @export_range(0.0, 1.0) var chip_soft: float = 0.0
 ## 켜면 뾰족한 파편: 앞이 날카롭고 테가 얇다. 날아가는 쪽을 보고 늘어나며 옅어진다 (정예·중장 창끝 터짐 33).
@@ -115,6 +121,8 @@ extends Resource
 @export var shot_lean: float = 0.35
 @export var shot_scatter: float = 0.12
 @export var shot_life: float = 0.95
+## 0보다 크면 맞기 0.12초 전부터 가운데(줄은 영웅 곁)부터 떨어져 맞는 틀에 꽂혀 있다 (BossHitExtra.LEAD, 36). 0 = 맞는 순간부터.
+@export_range(0.0, 1.0) var shot_lead: float = 0.0
 @export var shot_dark: Color = Color(0.3, 0.2, 0.12)
 @export var shot_light: Color = Color(0.95, 0.85, 0.65)
 @export_group("내려찍은 쪽으로 갈라지는 땅 (33)")

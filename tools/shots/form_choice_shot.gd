@@ -3,7 +3,10 @@ extends SceneTree
 ## godot --path . --rendering-driver opengl3 --resolution 1080x2400 --fixed-fps 60 -s res://tools/shots/form_choice_shot.gd -- <출력 폴더>
 ## 폴드 접은 화면 1080x2520, 편 화면 1968x2184. 새 파일의 .import와 .uid도 함께 내준다 (Godot이 지은 것).
 
-const FORMS := [["gwanggaeto", &"conq_spread"], ["gwanggaeto", &"trail_spread"], ["shin_saimdang", &"canvas_unroll"]]
+const FORMS := [["gwanggaeto", &"conq_spread"], ["gwanggaeto", &"trail_spread"], ["shin_saimdang", &"canvas_unroll"],
+	["yi_sun_sin", &"major_tide"], ["yi_sun_sin", &"major_radial"], ["yi_sun_sin", &"major_triple"], ["yi_sun_sin", &"sign_storm"],
+	["gwanggaeto", &"bolt_leap"], ["sejong", &"jeong_gale"], ["sejong", &"meteor_rain"], ["sejong", &"sundial_turn"],
+	["sejong", &"star_pop"], ["shin_saimdang", &"critter_flutter"], ["shin_saimdang", &"ink_spatter"], ["shin_saimdang", &"plum_branch"]]
 ## 가지에 아직 없는 짝패는 이 글로 채운다: [영웅, [id, 이름, 한 줄, 두 칸] 둘].
 const PAIRS := [
 	["yi_sun_sin", [&"pair_wave", "물결 탄 칼바람", "파도 끝에서 또 벤다", &"dash", &"charge"], [&"pair_dragon", "울돌목의 용", "반격하면 용이 솟는다", &"counter", &"tap"]],

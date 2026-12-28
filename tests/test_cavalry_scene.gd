@@ -23,7 +23,7 @@ func test_data_is_consistent() -> void:
 	assert_int(EVENT.sweep.strokes.size()).is_equal(1)
 	assert_float(EVENT.commander_scale).is_equal(0.5)  # 우두머리 0, 적장 절반은 그대로
 	assert_array(d.warm_textures()).is_not_empty()
-	for k: String in ["dust_per_horse", "dust_life", "dust_size", "dust_tint", "trail_puffs", "trail_life", "trail_width", "trail_tint", "lance_len", "lance_color", "shake", "hop", "horse_rows"]:
+	for k: String in ["dust_per_horse", "dust_life", "dust_size", "dust_tint", "trail_puffs", "trail_life", "trail_size", "hoof_color", "hoof_size", "trail_tint", "lance_len", "lance_color", "shake", "dodge_from", "horse_rows"]:
 		assert_bool(k in d).override_failure_message("그림이 쓰는 항목 없음: " + k).is_true()  # (그림 코드가 읽는 이름이 자료에 있어야: 없으면 장면이 열릴 때 오류)
 	assert_float(d.dust_life).is_between(0.2, 0.8)
 	assert_float(d.trail_life).is_less_equal(0.6)
@@ -122,3 +122,15 @@ func test_sweep_flings_soldier_right_and_leaves_no_blow_mark_behind() -> void:
 	assert_bool(elite.has_meta(EnemyDamage.BLOW)).is_false()
 	assert_bool(HitBlow.mine(elite)).is_true()
 	assert_bool(HitBlow.mine(soldier)).is_true()
+
+
+## 말 줄은 화면 안에 산 졸병만 보고 정한다 (정예와 화면 밖은 아님).
+func test_the_wedge_looks_only_at_grunts_on_screen() -> void:
+	var ev := _event()
+	var view := ev.host.view_rect()
+	var soldier := _enemy(view.position + view.size * Vector2(0.5, 0.7))
+	_enemy(view.position + view.size * Vector2(0.3, 0.4), true)
+	_enemy(view.position + view.size * Vector2(0.5, 1.4))
+	ev.begin_warn()
+	var painter = ev.show_node._ships
+	assert_array(Array(painter._grunts(view))).is_equal([soldier.global_position.y])

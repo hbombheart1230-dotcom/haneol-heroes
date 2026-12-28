@@ -98,7 +98,7 @@ static func _mark(e: Enemy, n: int, need: int) -> void:
 		return
 	var p := MetaRef.valid(e.target) as Node2D
 	var side := 1.6 if p and p.global_position.y < e.global_position.y else -2.2  # 영웅 반대쪽: '받아치기!' 글과 겹치지 않게
-	fb.fx.add_label(e.global_position + Vector2(0, e.body_radius * EnemySprite.look(e) * side), "%d/%d" % [mini(n, need), need], GOLD, MARK_PX, 2.0)
+	PilsalWhy.word(fb.fx, e.global_position + Vector2(0, e.body_radius * EnemySprite.look(e) * side), "%d/%d" % [mini(n, need), need], GOLD, MARK_PX, 2.0)
 	fb.add_trauma(0.25)
 
 

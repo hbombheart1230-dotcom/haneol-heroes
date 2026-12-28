@@ -67,6 +67,8 @@ uniform vec4 flash_color : source_color = vec4(1.0, 1.0, 1.0, 1.0);
 uniform vec4 flash_rim : source_color = vec4(0.0, 0.0, 0.0, 0.0);
 // 3D 화면을 몇 배 해상도로 그렸나 (Live3DHeroData.render_scale): 먹선·테두리·잡음 크기를 화면 기준으로 같게.
 uniform float texel_scale = 1.0;
+// 3D 칸을 늘 넓힌 배 (Live3DHeroData.room): 발치 빛·물듦의 높이를 몸 기준으로 되돌린다. 1 = 예전 그대로.
+uniform float cell_room = 1.0;
 // 우두머리 먹 테두리 (BossInkData, enemy_rim.gdshader와 같은 값·같은 식): 바깥 먹선 바깥 두께(구운 칸 px)·진하기·먹색. 0이면 없음.
 // 몸 채도 배율 (BossInk 대비색: 우두머리·중간 우두머리만 1보다 크다).
 uniform float body_sat = 1.0;
@@ -98,6 +100,7 @@ float a_in(vec2 p, float a) {
 
 void fragment() {
 	vec2 px = TEXTURE_PIXEL_SIZE * texel_scale;
+	float body_y = 0.5 + (UV.y - 0.5) * cell_room;  // 칸을 넓혀도 머리 0 ~ 발 1
 	vec4 src = texture(TEXTURE, UV);
 	vec2 cell = UV / px;
 	// 붓 굵기 흔들림
@@ -180,8 +183,8 @@ void fragment() {
 	float red_keep = smoothstep(0.45, 0.6, (rbody.r - max(rbody.g, rbody.b)) / max(rbody.r, 0.02));
 	rbody = mix(rbody, rbody * army_tint.rgb * 1.25, tint_mix * (1.0 - red_keep));
 	if (glow_color.a > 0.0) {
-		float low = smoothstep(glow_from, 0.95, UV.y);
-		float side_in = clamp((1.0 - rn * 0.125) * 2.2, 0.0, 1.0) * mix(0.3, 1.0, smoothstep(0.1, 0.7, UV.y));
+		float low = smoothstep(glow_from, 0.95, body_y);
+		float side_in = clamp((1.0 - rn * 0.125) * 2.2, 0.0, 1.0) * mix(0.3, 1.0, smoothstep(0.1, 0.7, body_y));
 		float lick = 0.7 + 0.5 * vnoise(vec2(cell.x * 0.09, cell.y * 0.06 + TIME * 4.0));
 		float amt = clamp((low * 0.6 + side_in * 0.9) * lick, 0.0, 1.0) * glow_color.a;
 		rbody = mix(rbody, glow_color.rgb * (0.55 + 0.9 * lum(rbody)), amt);
@@ -226,7 +229,7 @@ void fragment() {
 	rbody = mix(rbody, strike_color.rgb * (0.75 + 0.9 * lum(rbody)), strike_v * 0.85);
 	rbody = mix(rbody, hit_color.rgb, hit_spot_amount(hs_local));
 	float g = ghost_color.a;
-	float foot = smoothstep(1.0 - ghost_fade - 0.12, 1.0, UV.y) * g;
+	float foot = smoothstep(1.0 - ghost_fade - 0.12, 1.0, body_y) * g;
 	rbody = mix(rbody, ghost_color.rgb * 1.2, foot * 0.6);
 	float ra = inked.a * mix(1.0, ghost_body_alpha, g * see_mult) * (1.0 - foot * 0.5 * see_mult);  // 비침만 see_mult배 (물듦은 그대로)
 	vec4 rcol = vec4(clamp(rbody, 0.0, 1.0), ra) * v_mod;

@@ -36,6 +36,8 @@ extends Resource
 @export var wake_attack: EnemyAttackData
 @export var wake_min: int = 2
 @export var wake_gap: float = 5.0
+## 정말 깨웠을 때의 그림 (비면 없음).
+@export var wake_look: HornWakeData
 @export_group("넋 일으키기 (신라 무당)")
 ## 켜면 둘레 안에서 쓰러진 졸병 자리에 먹 소용돌이(ReviveSwirl)가 revive_time초 돌고 같은 졸병이 한 번 다시 선다.
 ## 영웅이 밟으면(revive_step_radius) 꺼진다. 동시 revive_live, 이 오라 한 판 합계 revive_cap까지 (무리 셋 판 길이 맞춤).

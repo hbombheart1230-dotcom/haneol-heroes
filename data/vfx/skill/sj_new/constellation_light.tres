@@ -13,3 +13,4 @@ link_width = 60.0
 finish_link = ExtResource("v_finish")
 flash = ExtResource("v_flash")
 flash_radius = 60.0
+stroke_life = 0.5

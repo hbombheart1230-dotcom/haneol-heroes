@@ -15,6 +15,7 @@
 
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_flagburst.png" id="t_flag"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="3_vfx"]
+[ext_resource type="Resource" path="res://data/vfx/flow/hansan_palette.tres" id="hit_tone"]
 
 [sub_resource type="GradientTexture1D" id="gt"]
 gradient = ExtResource("g")
@@ -153,6 +154,7 @@ glow_color = Color(0.325, 0.321, 0.321, 1)
 
 [resource]
 script = ExtResource("1_set")
+hit_tone = ExtResource("hit_tone")
 troop_floor = ExtResource("troop_floor")
 elite = ExtResource("elite")
 art_ramp = ExtResource("r_art")

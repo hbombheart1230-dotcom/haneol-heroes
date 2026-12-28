@@ -226,6 +226,8 @@ static func _walk(v: Variant, found: Dictionary, seen: Dictionary, depth: int) -
 static func flow_shader(r: Resource) -> Shader:
 	if r is FlowRibbonData:
 		return FlowRibbonFx.SHADER
+	if r is HornWakeData:  # 뿔나팔이 깨운 순간 (36)
+		return HornWakeFx.SHADER
 	if r is BambooReapData:
 		return BambooReapFx.SHADER
 	if r is BladeCutData:
@@ -246,6 +248,8 @@ static func flow_shader(r: Resource) -> Shader:
 		return PowderSmoke.SMOKE if (r as BossDebuffData).dash_clear_px > 0.0 else Whiteout.SHADER
 	if r is BossDebuffData and (r as BossDebuffData).kind == BossDebuffData.Kind.GRASS:
 		return VenomGrass.SHADER
+	if r is GiantDeckFloorData:  # 뱃전을 갑판으로 (36)
+		return GiantDeckFloorData.SHADER
 	if r is RiderFxData:  # 말발굽 흙 (35)
 		return SnowWake.SNOW
 	if r is BossFrenzySkillData:
