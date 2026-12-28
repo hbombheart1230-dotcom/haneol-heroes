@@ -159,7 +159,7 @@ func begin_run() -> void:
 	LookTier.refresh(heroes, player.hero if player else null)  # 기술 모습 성장 단계 (첫 깸 수)
 	if hud:
 		hud.look_line = ""
-	var summon_warm := HomeSummonRules.warm_roots(heroes, player.hero if player else null, run_stage_id())  # 불려 올 영웅 (첫 부르기 멈칫)
+	var summon_warm := HomeSummonRules.warm_roots(heroes, player.hero if player else null, FoeHunt.ally_stage(self))  # 불려 올 영웅 (첫 부르기 멈칫)
 	FxWarmup.run(self, player.hero if player else null, here, summon_warm)  # 효과 첫 사용 멈칫을 판 시작 때 미리
 	EnemySprite3D.warm_hero(summon_warm[0] if not summon_warm.is_empty() and not FxWarmup.skip.has("extra") else null)  # 3D 몸도 (warm_rigs가 리그를)
 	SheetPreload.stage(here)  # 이 전장에서 나올 적 그림만 지금 읽는다 (시트 그림은 처음 쓸 때 읽음, 끊김 12-04)
@@ -173,22 +173,7 @@ func begin_run() -> void:
 	get_tree().paused = false
 	music_cue(&"stage")  # 다시 시작하면 무대 곡으로 (같으면 이어서)
 	var hero_id: StringName = player.hero.id if player and player.hero else &""
-	if tutorial and not FoeHunt.on() and SideMode.of(self) == &"" and GameSettings.tutorial_enabled and not GameSettings.tutorial_done and not GameSettings.tutorial_seen(hero_id):
-		var shown := tutorial.for_returning(not GameSettings.tutorial_seen_heroes.is_empty() and GameSettings.tutorial_full_for != hero_id)  # 두 번째 영웅부터는 그 영웅만 다른 기술만
-		if GameSettings.tutorial_full_for == hero_id:
-			GameSettings.tutorial_full_for = &""
-		GameSettings.mark_tutorial_seen(hero_id)  # 이 영웅 안내는 뜬 것으로 친다 (도중에 나가도 다음 판에 처음부터 되풀이하지 않는다)
-		GameSettings.save_settings()
-		tutorial_director = TutorialDirector.new(self)
-		SheetPreload.preload_from(shown)  # 연습 상대 그림 (전장 자료 밖이라 판 시작 미리 읽기에 없다)
-		tutorial_director.start(shown)
-		if coach_screen and not GameSettings.coach_seen and shown == tutorial:  # 처음 한 번(전체 튜토리얼일 때만 — 두 번째 영웅부터 줄인 안내엔 안 뜬다) 조작 안내 화면 (누르면 닫히고 이어진다)
-			GameSettings.coach_seen = true
-			GameSettings.save_settings()
-			coach_screen.open()
-			if tutorial_overlay and coach_screen.is_open():  # 아래 조작 안내 띠가 밝힌 기술 단추 위로 비친다: 닫힐 때까지 감춤
-				tutorial_overlay.modulate.a = 0.0
-				coach_screen.closed.connect(func() -> void: tutorial_overlay.modulate.a = 1.0, CONNECT_ONE_SHOT)
+	RunTutorialStart.begin(self, hero_id)  # 처음이면 연습 안내 (조건·내용은 그 파일)
 	FoePairs.begin(self)  # 협공: 본편과 적장 사냥
 	LandingRead.begin(self)  # 내린 자리 이어 노리기: 어려움·지옥
 	if FoeHunt.begin(self):  # 적장 사냥: 넘겨받은 것을 입고, 덤·가르침 패 없이
@@ -332,7 +317,9 @@ func _on_ended(result: GameState.Result) -> void:
 ## 결과 화면으로 멈춘다: 번짐·확대를 걷고 나무를 멈춘다.
 func _freeze_result() -> void:
 	ImpactFx.clear_flash(Feedback.instance)  # 멈춘 결과 화면에 걷히던 번짐이 남지 않게
+	BigBeatCueView.clear_all(get_tree())  # 필살 답 안내 글도 (당긴 화면은 아래 줄이 되돌린다)
 	ZoneHopFx.clear_zoom(Feedback.instance)  # 착지·마무리 줌이 결과 화면에 남지 않게
+	HurtVignette.clear_all(get_tree())  # 덜 빠진 가장자리 물듦도
 	BossPilsalSky.clear_all(get_tree())  # 필살 먹 하늘도 (멈춤 동안 그대로 두므로 결과 화면에 얼어붙지 않게)
 	get_tree().paused = true
 

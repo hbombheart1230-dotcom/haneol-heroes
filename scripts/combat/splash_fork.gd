@@ -21,6 +21,8 @@ static func pick(tree: SceneTree, hit: Enemy, at: Vector2, radius: float, forks:
 		var d := en.global_position.distance_to(at)
 		if h == null or not h.is_alive() or d > radius or d <= min_dist:  # min_dist 안 = 둘레 번짐이 이미 맞힘
 			continue
+		if not StrongestFoe.seen(en):
+			continue  # 튈 적을 고르는 것이니 화면에 보이는 적만
 		cand.append([d, en])
 	cand.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
 	for i in mini(forks, cand.size()):
@@ -58,9 +60,12 @@ static func _strike(to_ref: WeakRef, from: Vector2, d: BasicAttackData, dmg: int
 		return
 	var to := en.global_position
 	var fb := Feedback.instance
+	var more := d.ranged_splash_fork_base > 0 and k >= d.ranged_splash_fork_base  # 패로 늘어난 갈래
 	if fb and fb.fx:
+		if more:
+			fb.fx.add_slash(from, to, d.ranged_splash_fork_width * d.ranged_splash_fork_more_width, d.ranged_splash_fork_time, d.ranged_splash_fork_ink)
 		fb.fx.add_slash(from, to, d.ranged_splash_fork_width, d.ranged_splash_fork_time, d.ranged_splash_fork_color)
 	h.damage(dmg)
-	Feedback.vfx_burst(d.ranged_splash_vfx, to, (to - from).normalized(), 0, d.ranged_splash_fork_mark)
+	Feedback.vfx_burst(d.ranged_splash_vfx, to, (to - from).normalized(), 0, d.ranged_splash_fork_mark * (d.ranged_splash_fork_more_mark if more else 1.0))
 	if fb and d.ranged_splash_fork_sfx != &"":
 		fb.play(d.ranged_splash_fork_sfx, 0.02, 1.0 + 0.12 * k)

@@ -30,6 +30,7 @@ var _refill_line := false
 var announces := 0
 var _circle_pts := PackedVector2Array()
 var _circle_uvs := PackedVector2Array()
+var _circle_of: BattleEventData  # 지금 _circle_uvs가 맞춰진 장면
 
 
 static func attach(m: Node) -> AllyCallButton:
@@ -270,7 +271,9 @@ func _draw() -> void:
 		var hs := sb as HomeSummonButton if is_instance_valid(sb) else null
 		if hs and hs.shown() and (hs._hint_left > 0.0 or hs._line_left > 0.0):  # 함께 싸우기 안내·대사와 같은 높이면 한 줄 위로
 			lift = data.font_px + 14.0
-		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(x, c.y - r - rim - 14.0 - lift), txt, data.font_px, Color(UiStyle.GOLD, a), -1, Color(0, 0, 0, 0.8 * a), 5)
+		var by := c.y - r - rim - 14.0 - lift
+		InkPlate.paint(self, InkPlate.around(x + w * 0.5, by, data.font_px, 1, w), Color(InkPlate.INK, InkPlate.INK.a * a))  # 흙빛 바탕에 금빛 글이 묻히지 않게 (12-28)
+		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(x, by), txt, data.font_px, Color(UiStyle.GOLD, a), -1, Color(0, 0, 0, 0.8 * a), 5)
 
 
 func _draw_face(c: Vector2, r: float, ok: bool, mod: Color = Color.WHITE) -> void:
@@ -279,7 +282,7 @@ func _draw_face(c: Vector2, r: float, ok: bool, mod: Color = Color.WHITE) -> voi
 	var tex: Texture2D = ev.data.call_icon if ev else null
 	draw_circle(c, r, Color(0.86, 0.82, 0.72) * tint)  # 한지 바탕
 	if tex:
-		_build_circle()
+		_build_circle(ev.data)
 		draw_set_transform(c, 0.0, Vector2.ONE * (r / 50.0))
 		draw_polygon(_circle_pts, PackedColorArray([tint]), _circle_uvs, tex)
 		draw_set_transform(Vector2.ZERO)
@@ -287,10 +290,19 @@ func _draw_face(c: Vector2, r: float, ok: bool, mod: Color = Color.WHITE) -> voi
 		draw_circle(c, r, Color(1, 0.95, 0.7, 0.6 * _flash / data.flash_time))
 
 
-func _build_circle() -> void:
-	if not _circle_pts.is_empty():
+func _build_circle(d: BattleEventData) -> void:
+	if _circle_of == d:
 		return
+	_circle_of = d
+	_circle_pts.clear()
+	_circle_uvs = icon_uvs(d)
+	for i in _circle_uvs.size():
+		_circle_pts.append(Vector2.from_angle(TAU * i / _circle_uvs.size()) * 50.0)
+
+
+## 순수: 둥근 테의 점마다 그림의 어디를 쓰나 (BattleEventData.call_icon_center·call_icon_zoom).
+static func icon_uvs(d: BattleEventData) -> PackedVector2Array:
+	var out := PackedVector2Array()
 	for i in 40:
-		var d := Vector2.from_angle(TAU * i / 40.0)
-		_circle_pts.append(d * 50.0)
-		_circle_uvs.append(Vector2(0.5, 0.5) + d * 0.5)
+		out.append(d.call_icon_center + Vector2.from_angle(TAU * i / 40.0) * 0.5 / maxf(d.call_icon_zoom, 0.1))
+	return out

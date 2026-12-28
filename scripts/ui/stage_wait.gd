@@ -11,7 +11,7 @@ const DIM := Color(0.04, 0.035, 0.03, 0.62)
 ## 가운뎃점 셋이 차례로 밝아지는 빠르기 (한 바퀴 초)와 사이 (px).
 const DOT_LOOP := 1.2
 const DOT_GAP := 34.0
-## 글과 점 뒤 먹 판: 필살 글 뒤 판과 같은 붓 번짐·같은 색 (BigBeatCueView._plate).
+## 글과 점 뒤 먹 판: 싸움 글 뒤와 같은 먹 번짐 (InkPlate), 조금 더 짙게.
 const PLATE := Color(0.02, 0.02, 0.04, 0.8)
 
 var _view: Control
@@ -60,7 +60,7 @@ func _paint() -> void:
 	var y := vp.y * 0.5
 	var px := UiStyle.fit_px(UiStyle.TITLE_FONT, Loc.t(TEXT), TEXT_PX, vp.x - 64.0, 24)
 	for i in 2:  # 두 번 겹쳐: 뒤의 전장 이름이 비치지 않게
-		InkPaint.wash_rect(_view, Rect2(vp.x * 0.12, y - px * 1.6, vp.x * 0.76, px * 3.6), PLATE)
+		InkPlate.paint(_view, InkPlate.around(vp.x * 0.5, y, px, 2, InkPlate.wide_of(Loc.t(TEXT), px), 52.0 / px), PLATE)
 	UiStyle.text(_view, UiStyle.TITLE_FONT, Vector2(0, y), TEXT, px, UiStyle.PAPER, vp.x)
 	for i in 3:  # 살아 있다는 표시: 점이 차례로 밝아진다
 		var lit := 0.5 + 0.5 * cos(TAU * (_t / DOT_LOOP - i / 3.0))

@@ -25,6 +25,9 @@ msgstr "Crane Wing Formation"
 msgid "삼족오"
 msgstr "Three-Legged Crow"
 
+msgid "기병 돌격"
+msgstr "Cavalry Charge"
+
 msgid "익은 포도"
 msgstr "Ripe Grapes"
 
@@ -106,7 +109,7 @@ msgstr "Take down the hornblower"
 msgid "제 덫에 걸렸다!"
 msgstr "Caught in his own trap!"
 
-msgid "덫 앞으로 꾀어, 뛰어들 때 내달아라"
+msgid "덫 앞으로 꾀어, 뛰어들 때 내달려라"
 msgstr "Lure him to the trap. Dash as he lunges"
 
 msgid "맞은 적 받는 피해 +%s"
@@ -312,3 +315,6 @@ msgstr "If hit from afar: raise shield"
 
 msgid "칼을 받아라!"
 msgstr "Taste my blade!"
+
+msgid "숲 매복"
+msgstr "Forest Ambush"

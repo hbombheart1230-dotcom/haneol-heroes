@@ -9,6 +9,9 @@
 ; 밖에서 몸으로 휘어 모이고 잎 가루가 흩날림. 부채꼴·띠 기술은 획 없이 지금 그림 그대로 (판정 그대로).
 ; 색 = 먹 + 마른 갈색·황토 (#3A2E1E~#A88A5A) — 사임당 초충도 풀빛·보라·빨강 없음.
 
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/jungnim/leaves/bamboo_stroke.png" id="t_shrug"]
+[ext_resource type="Script" path="res://scripts/data/outburst_data.gd" id="9_out"]
+[ext_resource type="Resource" path="res://data/vfx/band/jungnim.tres" id="stage_band"]
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
 [ext_resource type="Resource" path="res://data/vfx/ramp/element_leaves.tres" id="r_move"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
@@ -26,6 +29,7 @@
 [ext_resource type="Resource" path="res://data/vfx/flow/jungnim_reap_cut.tres" id="reap_cut"]
 [ext_resource type="Resource" path="res://data/vfx/flow/jungnim_claw_cut.tres" id="claw_cut"]
 [ext_resource type="Resource" path="res://data/vfx/flow/jungnim_scythe.tres" id="own_cut"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/jungnim_hero/slash.png" id="t_slash"]
 
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
@@ -106,6 +110,26 @@ paint_from = 0.0
 paint_out = false
 glow = 0.0
 
+[sub_resource type="Resource" id="BandBrush"]
+; 낫 (33): 전에 쓰던 낫 그림의 큰 획과 작은 획을 판정 띠에 나란히. 칼날 모양 도형을 쓰지 않는다 (사용자)
+script = ExtResource("2_stroke")
+body_tex = ExtResource("t_slash")
+sheet_lines = Array[PackedVector2Array]([PackedVector2Array(0.33, 0.71, 0.55, 0.67, 0.71, 0.6, 0.82, 0.47, 0.85, 0.37, 0.77, 0.28, 0.66, 0.255), PackedVector2Array(0.12, 0.625, 0.3, 0.6, 0.44, 0.555, 0.545, 0.47, 0.59, 0.38, 0.53, 0.3, 0.4, 0.262)])
+sheet_half = PackedFloat32Array(0.075, 0.05)
+lanes = PackedVector3Array(0.22, 0.72, 0.1, -0.27, 0.55, 0.15)
+overrun = Vector2(0.05, 0.16)
+tail_w = 1.0
+tip_w = 1.0
+tint = Color(1, 1, 1, 1)
+grow = 1.0
+under_bodies = true
+start_k = 0.68
+draw_on = 0.08
+hold = 0.105
+dry = 0.2
+dry_fade = 0.6
+echo_delay = 0.03
+
 [sub_resource type="Resource" id="OwnBand"]
 ; 12-22 (사용자 '예고와 효과가 안 맞는다'): 뛰어 덮치기 = 띠를 따라 먹 한 획 (양옆 띠는 흩날리는 잎, BandScatterFx)
 script = ExtResource("2_stroke")
@@ -121,12 +145,58 @@ draw_on = 0.18
 hold = 0.12
 dry = 0.05
 
+[sub_resource type="Resource" id="Shrug"]
+; 욕심 떨치기 (33): 푸른 댓잎이 한꺼번에 밖으로 털리고, 바탕에 옅은 붓 획 하나.
+script = ExtResource("2_stroke")
+body_tex = ExtResource("t_shrug")
+tint = Color(0.9, 0.95, 0.88, 0.5)
+width_px = 46.0
+radius_k = 0.7
+ring_span = Vector2(0.35, 1.0)
+sweep_k = 0.6
+vary = 0.3
+tail_w = 0.5
+tip_w = 0.2
+grow = 1.1
+ring_under = true
+ring_fit = true
+start_k = 0.3
+draw_on = 0.2
+hold = 0.0
+dry = 0.2
+travel = 1.1
+travel_time = 0.26
+travel_tail = 0.35
+thin_to = 0.55
+strokes_by_tier = PackedInt32Array(1, 1, 1, 1, 1)
+echo_delay = 0.05
+echo_width_k = 0.7
+dust_by_tier = PackedInt32Array(0)
+
+[sub_resource type="Resource" id="ShrugSwarm"]
+script = ExtResource("9_out")
+look = 1
+lines = 22
+per_line = 2
+lag = 0.03
+stray = 0.2
+size = Vector2(20, 38)
+width_k = 0.42
+from_k = 0.25
+reach = Vector2(0.55, 1.0)
+fly = 0.32
+fade = 0.18
+head = 0.07
+curl = 0.3
+spin = 1.5
+
 [resource]
 script = ExtResource("1_set")
 frenzy = ExtResource("frenzy_el")
 frenzy_ring = Color(0.36, 0.7, 0.38, 1)
 element = &"leaves"
 own_band = SubResource("OwnBand")
+band_brush = SubResource("BandBrush")
 own_cut = ExtResource("own_cut")
 cuts = {
 "대숲 낫질#3": ExtResource("reap_cut"),
@@ -136,6 +206,8 @@ cuts = {
 "beat_claw4": ExtResource("claw_cut")
 }
 own_band_thrust = false
+shrug = SubResource("Shrug")
+shrug_swarm = SubResource("ShrugSwarm")
 gather = SubResource("Gather")
 gather_lift = 130.0
 gather_r = Vector2(95, 16)
@@ -146,6 +218,9 @@ late = SubResource("LateStack")
 late_k = 0.95
 late_moves = PackedStringArray("대숲 낫질")
 move_ramp = ExtResource("r_move")
+tint_rest = true
+band = ExtResource("stage_band")
+snug = true
 ; 정예·중장 공용 기술 그림 시간 (12-22 효과 볼륨 3회차, &"" = 서랍 번호 없는 공격, 영웅 같은 단계 90~130% 목표 — 진하기 아닌 머무는 시간으로)
 move_time = {
 &"지2": 0.85,

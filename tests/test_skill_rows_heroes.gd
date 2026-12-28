@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 두 줄 셈 (SkillRows)을 쓰는 영웅 모두: 기술마다 넓게·많이·완성이 하나씩, 넓게는 장마다 고르게 크고 화면 끝을 안 넘고, 완성은 한 번 저절로.
+## 두 줄 셈 (SkillRows)을 쓰는 영웅 모두: 기술마다 넓게·많이·완성이 하나씩, 넓게는 장마다 고르게 크고 화면 끝을 안 넘고, 다 차도 저절로 붙는 것은 없다 (모든 칸에 변형 둘이 있다).
 
 const HEROES := ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]
 const SLOTS: Array[StringName] = [&"tap", &"dash", &"charge", &"counter"]
@@ -52,7 +52,7 @@ func test_each_skill_has_wide_many_and_one_finish() -> void:
 			assert_float(m.weight).override_failure_message(String(m.id)).is_equal(0.0)
 
 
-func test_finish_comes_once_when_both_rows_are_full() -> void:
+func test_nothing_comes_by_itself_when_both_rows_are_full() -> void:
 	for b in _builds():
 		for slot in SLOTS:
 			var sk := b.hero.kit.get(slot) as SkillDef
@@ -63,7 +63,8 @@ func test_finish_comes_once_when_both_rows_are_full() -> void:
 				b.apply(_card(b, slot, &"many"))
 			assert_bool(SkillRows.done(sk)).is_true()
 			var end: UpgradeDef = b.hero.major_pool.upgrades.filter(func(m: UpgradeDef) -> bool: return m.auto and m.form_of == slot)[0]
-			assert_int(int(b.picked.get(end.id, 0))).override_failure_message("%s %s" % [b.hero.id, end.id]).is_equal(1)
+			assert_int(int(b.picked.get(end.id, 0))).override_failure_message("%s %s" % [b.hero.id, end.id]).is_equal(0)
+			assert_bool(FormSides.sided(b.hero, slot)).override_failure_message("%s %s: 변형이 없는 칸" % [b.hero.id, slot]).is_true()
 
 
 func test_wide_grows_every_card_inside_the_screen() -> void:
@@ -83,7 +84,7 @@ func test_wide_grows_every_card_inside_the_screen() -> void:
 				last = now
 				if "radius" in c:
 					var k: float = c.call(&"reach_scale") if c.has_method(&"reach_scale") else 1.0
-					assert_float(float(c.get("radius")) * k).override_failure_message("%s %s 닿는 끝" % [b.hero.id, slot]).is_less_equal(341.0)
+					assert_float(float(c.get("radius")) * k).override_failure_message("%s %s 닿는 끝" % [b.hero.id, slot]).is_less_equal(maxf(341.0, sk.range_end + 1.0))  # 기술마다의 끝(range_end: 칼바람 450, 울돌목 377)까지 (32)
 				if "length" in c:
 					assert_float(float(c.get("length"))).is_less_equal(701.0)
 

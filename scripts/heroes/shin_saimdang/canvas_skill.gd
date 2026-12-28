@@ -2,6 +2,8 @@ class_name CanvasSkill
 extends SkillDef
 ## 사임당 · 화폭 펼치기(가칭): 충전한 만큼 큰 화폭을 펼쳐 안의 적을 그림 속에 가두고(기절), 잠시 뒤 피해.
 
+const MARK_DRY := 2.5  ## 넓게를 고르면 먹 자국의 그림은 이만큼 빨리 마른다
+
 @export var min_radius: float = 160.0
 @export var max_radius: float = 320.0
 @export var min_hold: float = 1.0
@@ -48,30 +50,21 @@ extends SkillDef
 @export var aim_edge_px: float = 20.0
 ## 피해 배율.
 @export var damage_mult: float = 1.0
+## 크기가 31과 달라진 만큼 한 번의 피해를 맞추는 몫 (넓게 0~4장, 비면 1): 장 수마다 31과 ±5% (메인 12-26).
+@export var wide_fill: PackedFloat32Array = PackedFloat32Array()
 @export_group("큰 변형 · 긴 가둠 (패 v4)")
 ## 0보다 크면 먹 테와 굳은 모습이 풀릴 때까지 남고 (CanvasHold), 마지막 타가 밖으로 튕기지 않아 적이 안에 남는다.
 @export var hold_rim: int = 0
-@export_group("큰 변형 · 겹화폭 (패 v4)")
-## 0보다 크면 옆 무리에 작은 화폭 (크기·시간·피해 twin_k배) 하나 더, twin_gap초 뒤.
-@export var twin: int = 0
-@export var twin_k: float = 0.6
-@export var twin_gap: float = 0.35
+## 두루마리의 폭은 맞는 원의 지름 그대로, 화면을 덮지 않게 이만큼(px)까지 (넓게 2장부터 이 폭).
+@export var art_max: float = 640.0
+@export_group("완성 (변형의 바탕): 새 그림 없이 같은 화폭의 조임이 세진다")
+## 완성이 화폭의 타에 더하는 몫 (화폭 피해의 몫). 변형을 고르면 그 변형의 타가 대신한다.
+@export var finish_ratio: float = 0.0
 @export_group("변형 (32, CanvasForms)")
-## 풀리는 화폭: 감긴 먹이 풀리며 바깥까지 휩쓰는 피해 (화폭 피해의 몫). 조이는 화폭: 가장 센 적을 감아 조이는 피해 모두. 둘 다 0이면 완성 그대로.
+## 풀리는 화폭: 닫힌 화폭의 먹이 풀리며 바깥까지 휩쓰는 피해 (화폭 피해의 몫). 조이는 화폭: 가장 센 적을 감아 조이는 피해 모두. 둘 다 0이면 완성 그대로.
 @export var unroll_ratio: float = 0.0
 @export var clamp_ratio: float = 0.0
-@export_group("넓게 · 먹이 안으로 감긴다 (CanvasSwirl, 32)")
-## 넓게 1·2·3·4장에서 먹이 닿는 끝 (반경의 몫). 비면 안 감긴다.
-@export var curl_land: PackedFloat32Array = PackedFloat32Array([0.89, 0.77, 0.65, 0.56])
-@export var curl_share: float = 1.2   ## 쓸린 적이 한 번 더 받는 피해 (화폭 피해의 몫: 화폭은 남는 먹의 독이 더 커서 이만해야 한 장에 6~15%)
-@export var curl_boss: float = 0.4    ## 대장·중장이 받는 몫 (끌리지 않고 스치기만)
-@export var curl_clear: float = 130.0 ## 영웅 둘레 이만큼(px) 안으로는 끌지 않는다
-@export var curl_stun: float = 0.7    ## 쓸린 뒤 비틀거리는 초
-@export var curl_secs: float = 0.34
-@export var curl_turn: float = 0.4    ## 끌려오며 비껴 도는 각 (라디안, 적마다 0.3~1배)
-@export var curl_turn_at: float = 0.3 ## 이만큼(반경의 몫) 안으로 끌릴 때 다 돈다, 덜 끌리면 덜
-@export var curl_width: float = 0.66   ## 먹 가닥의 폭 (반경의 몫)
-@export var curl_tint: Color = Color(0.7, 0.6, 0.85)  ## 가운데 먹 소용돌이만큼 짙게
+@export var form_gap: float = 0.1  ## 마지막 조임 뒤 변형이 시작하기까지 (초)
 @export_group("")
 ## 패 없을 때의 가장 큰 반경 (wide_k).
 @export var radius_base: float = 320.0
@@ -90,26 +83,40 @@ func _between(lo: float, hi: float, charge: float) -> float:
 	return charge_scaling.between(lo, hi, charge) if charge_scaling else lerpf(lo, hi, clampf(charge, 0.0, 1.0))
 
 
-const SCREEN_HALF_W := 330.0  ## 세로 폰 화면의 반 너비 (세계 px)
-
-
+## 0장보다 몇 배 넓은가 (그림의 화면 상한도 그만큼): 장마다의 크기 배율(growth_size)까지 든 반경으로 잰다.
 func wide_k() -> float:
-	return wider_than(max_radius, radius_base)
+	return maxf(max_radius / maxf(radius_base * (growth_size[0] if not growth_size.is_empty() else 1.0), 1.0), 1.0)
 
 
 func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	var c := clampf(charge, 0.0, 1.0)
-	var center := ctx.player.global_position
-	if charge_aim and ctx.aim_steered:  # 끌어서 잡은 자리가 가운데
-		center += aim(ctx) * steer_offset
-	ChargeRelease.play(ctx, self, c, center, ctx.player.facing)  # 모은 만큼 흔들림, 다 모았으면 번쩍임
-	if SkillRows.packed(vfx_level):
-		CanvasSwirl.start(ctx, self, center, radius_for(c), wide_cards())
-	if CanvasForms.on(self):  # 고른 변형이 완성의 작은 화폭을 대신한다
+	var center := center_of(ctx)
+	_with_flair(0, func() -> void: ChargeRelease.play(ctx, self, c, center, ctx.player.facing))  # 모은 만큼 흔들림, 다 모았으면 번쩍임 (장이 늘어도 0장만큼만)
+	if CanvasForms.on(self):  # 고른 변형은 화폭이 닫힌 뒤에 이어진다
 		CanvasForms.after(self, ctx, center, radius_for(c))
-	elif twin > 0:
-		_twin_after(ctx, c, center)
 	return open(ctx, c, center)
+
+
+## 펼칠 가운데: 영웅 자리, 끌어서 조준했으면 그쪽으로 steer_offset.
+func center_of(ctx: SkillContext) -> Vector2:
+	return ctx.player.global_position + (aim(ctx) * steer_offset if charge_aim and ctx.aim_steered else Vector2.ZERO)
+
+
+## 펼치고부터 화폭의 먹이 다 끝나는 초: 마지막 조임, 변형이 있으면 그 끝까지.
+func done_at() -> float:
+	if clamp_ratio > 0.0:
+		return delay + form_gap + CanvasForms.BEATS[-1]
+	return delay + form_gap + CanvasForms.SPREAD if unroll_ratio > 0.0 else delay
+
+
+## 다 모은 한 번의 피해 (변형도 여기서 몫을 뗀다).
+func power() -> float:
+	return damage * damage_mult * (wide_fill[mini(wide_cards(), wide_fill.size() - 1)] if not wide_fill.is_empty() else 1.0)
+
+
+## 화폭의 타가 한 적에게 주는 피해 모두 (완성의 덤까지).
+func total() -> int:
+	return roundi(power() * (1.0 + (0.0 if CanvasForms.on(self) else finish_ratio)))
 
 
 ## 넓게를 고른 장 수 (두 줄 셈일 때만).
@@ -126,7 +133,7 @@ func open(ctx: SkillContext, c: float, center: Vector2) -> TrapRun:
 		if en.health.is_alive():
 			en.stun(hold_for(c))
 			trapped.append(en)
-	ctx.impact(center, Vector2.ZERO, r)  # 두루마리가 가두는 동안 가운데부터 양옆으로 펼쳐진다 (판정 크기)
+	_with_flair(1, func() -> void: ctx.impact(center, Vector2.ZERO, minf(r, art_max * 0.5), -1.0, center, r))  # 무대 장치(화약통)는 맞는 반경 그대로. 두루마리가 가두는 동안 가운데부터 양옆으로 펼쳐진다 (판정 크기)
 	if ctx.fx and range_rings:
 		ctx.fx.add_ring(center, r, delay + 0.3, fx_color)
 		ctx.fx.add_ring(center, r * 0.97, delay + 0.3, Color(Ink.INK, 0.6))
@@ -142,53 +149,13 @@ func open(ctx: SkillContext, c: float, center: Vector2) -> TrapRun:
 	return run
 
 
-## 겹화폭: twin_gap초 뒤 옆 무리에 작은 화폭 하나 더 (모두 twin_k배 — 크기·시간·피해). 멈칫은 큰 화폭에만.
-func _twin_after(ctx: SkillContext, c: float, center: Vector2) -> void:
-	TickDelay.after(ctx.player, twin_gap, func() -> void:
-		if not is_instance_valid(ctx.player) or ctx.player.is_dead():
-			return
-		var t := small_one(c)
-		var spot := twin_spot(ctx, center, radius_for(c), t.max_radius)
-		if spot.distance_to(center) < radius_for(c) + t.max_radius and CanvasSwirl.land_of(self, wide_cards()) < 1.0:
-			t.final_push = 0.0  # 겹치면 막 쓸려 온 적을 도로 밀지 않는다
-		var run := t.open(ctx, c, spot)
-		TickDelay.after(ctx.player, delay, func() -> void: run.tick(delay + 1.0)))
-
-
-## 작은 화폭 (사본).
-func small_one(c: float) -> CanvasSkill:
-	var t := duplicate() as CanvasSkill
-	t.twin = 0
-	t.curl_land = PackedFloat32Array()  # 감기는 것은 큰 화폭만
-	t.max_radius = radius_for(c) * twin_k
-	t.min_radius = t.max_radius
-	t.max_hold = hold_for(c) * twin_k
-	t.min_hold = t.max_hold
-	t.damage = maxi(roundi(damage * twin_k), 1)
-	t.beat_stop = 0.0
-	t.final_stop = 0.0
-	t.beat_shake *= 0.5
-	t.final_shake *= 0.5
-	t.mark_by_stage = PackedFloat32Array()
-	return t
-
-
-## 작은 화폭 자리: 큰 화폭 밖에서 적이 가장 많이 모인 곳 (맞닿는 거리까지, 화면 끝 안). 밖에 아무도 없으면 같은 자리에 겹친다.
-func twin_spot(ctx: SkillContext, center: Vector2, r: float, small: float) -> Vector2:
-	var best := center
-	var most := 0
-	for en in ctx.enemies_in_radius(center, r + small):
-		if not en.health.is_alive() or en.global_position.distance_to(center) <= r:
-			continue
-		if absf(en.global_position.x - ctx.player.global_position.x) > SCREEN_HALF_W:
-			continue  # 화면 옆 밖의 무리에는 펼치지 않는다
-		var crowd := ctx.enemies_in_radius(en.global_position, small * 0.8)
-		if crowd.size() > most:
-			most = crowd.size()
-			best = Vector2.ZERO
-			for o in crowd:
-				best += o.global_position / float(most)  # 무리의 가운데
-	return best
+## 그리는 동안만 화려함을 top까지로 (32, 사용자 12-27 "화폭은 보이지도 않네"): 완성의 화려함(3·4)은 먹 얼룩과 메뚜기 획을, 한 줄을 다 채운 화려함(2)은 마지막 타의 짙은 먹 고리를 화면 가득 덮는다. 크기와 타 수는 그대로.
+func _with_flair(top: int, draw: Callable) -> void:
+	var was := vfx_level
+	if SkillRows.packed(was):
+		vfx_level = SkillRows.pack(mini(SkillRows.flair_of(was), top), SkillRows.wide_of(was), SkillRows.many_of(was))
+	draw.call()
+	vfx_level = was
 
 
 ## 이번 모으기의 조이는 박자 수.
@@ -226,12 +193,9 @@ func _squeeze(ctx: SkillContext, trapped: Array[Enemy], center: Vector2, r: floa
 	var beats := beat_vfx != null or final_vfx != null
 	rake.heavy_ticks = beats  # 박자마다 묵직한 한 타 충격 (톡톡 대신)
 	rake.finale = not beats  # 마무리 멈춤은 마지막 박자가 직접 (두 번 멈추지 않게)
-	var dmg := roundi(damage * damage_mult)
-	var land := CanvasSwirl.land_of(self, wide_cards())
 	for en in trapped:
+		var pl := WaveRake.plan(total(), n, squeeze_last_weight, final_push if hold_rim <= 0 else 0.0, 0.0)  # 밀침은 마지막 타에만
 		var out := en.global_position - center
-		var pushed := hold_rim <= 0 and not (CanvasSwirl.under(out, r, land) and CanvasSwirl.draggable(en))  # 곧 안으로 쓸릴 적은 밖으로 밀지 않는다
-		var pl := WaveRake.plan(dmg, n, squeeze_last_weight, final_push if pushed else 0.0, 0.0)  # 밀침은 마지막 타에만
 		rake.schedule(en, squeeze_start, pl[0], pl[1], out.normalized() if out.length_squared() > 1.0 else Vector2.RIGHT)
 	if beats:
 		var t := squeeze_start
@@ -246,7 +210,8 @@ func _squeeze(ctx: SkillContext, trapped: Array[Enemy], center: Vector2, r: floa
 ## 한 박자 (화폭 하나에 한 번): 먹 맥박·멈춤·흔들림, 마지막은 터짐·큰 멈춤·국악.
 func _beat(ctx: SkillContext, center: Vector2, r: float, last: bool) -> void:
 	FxCoverage.cap_k = wide_k()
-	Feedback.vfx_burst(final_vfx if last else beat_vfx, center, Vector2.ZERO, vfx_level, r)
+	if last or not SkillRows.packed(vfx_level):  # 패를 고르면 박자마다 커지고 잦아지는 물결 고리가 희게 이어져 두루마리를 덮는다: 조임은 적의 움찔과 멈칫으로만
+		_with_flair(1, func() -> void: Feedback.vfx_burst(final_vfx if last else beat_vfx, center, Vector2.ZERO, vfx_level, r))
 	FxCoverage.cap_k = 1.0
 	ctx.hit_stop(final_stop if last else beat_stop)
 	ctx.shake(final_shake if last else beat_shake)
@@ -266,6 +231,7 @@ class TrapRun extends SkillRun:
 	var squeezed: bool = false
 	## 끝난 자리에 남길 먹 자국 시간 (0이면 없음).
 	var mark_time: float = 0.0
+	var _gen := 0  # 펼친 구역의 번호: 넘어간 뒤 끝나면 새 구역에 먹 자국을 남기지 않는다
 
 	func _init(p_skill: CanvasSkill, p_ctx: SkillContext, p_trapped: Array[Enemy], p_center: Vector2, p_r: float) -> void:
 		skill = p_skill
@@ -274,6 +240,7 @@ class TrapRun extends SkillRun:
 		center = p_center
 		r = p_r
 		left = p_skill.delay
+		_gen = CastLife.zone_of(ctx)
 
 	func tick(delta: float) -> bool:
 		left -= delta
@@ -281,7 +248,7 @@ class TrapRun extends SkillRun:
 			for en in trapped:
 				if squeezed:
 					hits += 1
-				elif is_instance_valid(en) and ctx.hit(en, roundi(skill.damage * skill.damage_mult)):
+				elif is_instance_valid(en) and ctx.hit(en, skill.total()):
 					hits += 1
 			Feedback.impact_haptic()  # 그림은 펼칠 때 이미 나왔다 (다시 펼치지 않음)
 			_mark()
@@ -297,7 +264,7 @@ class TrapRun extends SkillRun:
 
 	## 먹 자국: 화폭 자리에 느림만 남는 웅덩이 (피해 0, DamageZone).
 	func _mark() -> void:
-		if mark_time <= 0.0 or (skill.mark_slow >= 1.0 and skill.mark_damage <= 0):
+		if CastLife.over(ctx, _gen) or mark_time <= 0.0 or (skill.mark_slow >= 1.0 and skill.mark_damage <= 0):
 			return
 		var z := DamageZone.new()
 		z.ctx = ctx
@@ -307,6 +274,8 @@ class TrapRun extends SkillRun:
 		z.damage = skill.mark_damage  # 먹 독 (0 = 느림만)
 		z.quiet_end = true  # 독 틱은 끝 멈춤 없이 (늦게 끝나는 4 피해에 멈춤·진동 X)
 		z.slow_factor = skill.mark_slow
+		z.art_share = 1.0 / pow(skill.wide_k(), 2.0)  # 넓을수록 같은 먹이 옅게 퍼진다 (화면을 덮지 않게, 판정은 그대로)
+		z.art_dry = MARK_DRY if skill.wide_cards() > 0 else 1.0
 		z.color = skill.mark_color
 		ctx.add_to_world(z, center)
 

@@ -39,7 +39,7 @@ func _run() -> void:
 	var out := args[4]
 	var scale := float(args[5]) if args.size() > 5 else 0.25
 	DirAccess.make_dir_recursive_absolute(out)
-	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings.cfg"
+	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()
 	GameSettings.title_seen = true
 	GameSettings.intro_seen = true
 	GameSettings.stage_picked = true

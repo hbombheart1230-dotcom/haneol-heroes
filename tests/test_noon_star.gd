@@ -118,7 +118,6 @@ func test_the_star_is_a_plain_one_however_grown() -> void:
 	assert_float(s.rain_ratio + s.dive_ratio).is_equal(0.0)
 	assert_int(s.beats).is_equal(1)
 	assert_float(s.radius).is_equal_approx(base.radius_base * run.eff.size, 0.5)
-	assert_float(MeteorSkill.art_r(s.radius, s.radius_base)).is_equal_approx(s.radius, 0.01)
 	assert_float(s.fall_size).is_equal_approx(base.fall_size * run.eff.size, 0.5)
 	assert_float(s.radius).is_less(EDGE)
 	assert_int(base.beats).is_equal(SynergyNoonStar.PLAIN_BEATS)
@@ -210,9 +209,26 @@ func test_the_light_hands_over_to_the_star() -> void:
 	var run := _cast([[Vector2(100, 0), BOSS]])
 	_spin(run, run.sweep * 0.5 + 0.03)
 	var fx := run.fx
-	assert_float(fx.light(fx.drop_at()).distance_to(fx.fall(fx.drop_at()))).is_less(1.0)
+	assert_float(fx.light(fx.drop_at()).distance_to(fx.fall(0, fx.drop_at()))).is_less(1.0)
 	assert_float(run.eff.bud_time).is_greater(0.0)
+	for i in run.eff.stars:  # 작은 별은 한 방보다 늦지 않고 (큰 별이 마지막), 곧게, 맞는 넓이 안에 앉는다
+		assert_float(fx.span(i).y).is_less(fx.land_at() + 0.001)
+		assert_float(fx.span(i).y - fx.span(i).x).is_greater(0.05)
+		assert_float(fx.fall(i, fx.span(i).x).x).is_equal_approx(fx.fall(i, fx.span(i).y).x, 0.01)
+		assert_float(fx.seat(i).length()).is_less(fx.star.radius)
+	assert_float(maxf(run.eff.lead_ray.x, maxf(run.eff.lead_ray.y + run.eff.lead_lift / run.eff.lead_pop, run.eff.lead_ray.z)) * run.eff.lead_pop).is_less_equal(fx.star.radius)  # 닿은 붓 별도 맞는 넓이 안
+	assert_bool(fx._brush.visible).is_false()  # 떨어지기 전에는 획이 없다
+	_spin(run, fx.drop_at() + 0.05 - fx._t)
+	assert_bool(fx._brush.visible).is_true()
+	assert_vector(fx._brush.position).is_equal(fx.aim)
+	var age: float = (fx._brush.material as ShaderMaterial).get_shader_parameter("age")
+	assert_float(run.eff.sky.y * (1.0 - age * (2.0 - age))).is_equal_approx(fx.fall(0, fx._t).y - fx.aim.y, 0.5)  # 획의 머리 = 떨어지는 별
 	assert_int(fx.z_index).is_less(Enemy.ai_data().telegraph_rim_z - 1)
+	_spin(run, fx.land_at() + 0.05 - fx._t)
+	assert_bool(fx.landed and fx._brush.visible).is_true()
+	assert_float((fx._brush.material as ShaderMaterial).get_shader_parameter("hairs")).is_greater(1.0)  # 붓 그림이 아니라 털 (잎으로 보였다)
+	_spin(run, fx.land_at() + run.eff.lead_time + 0.03 - fx._t)
+	assert_bool(fx._brush.visible).is_false()  # 빛살은 곧 걷힌다
 	run.cancel()
 
 

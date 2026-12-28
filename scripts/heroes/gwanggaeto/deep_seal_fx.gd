@@ -1,10 +1,9 @@
 class_name DeepSealFx
 extends Node2D
-## 정복자 몰아치기 '깊은 옥새'의 그림 (32): 옥새 하나가 가장 센 적의 발 앞에 좁게 찍히고(land), 그 네모 땅이 그대로 꺼지며(sink) 적이 무릎까지 박힌다.
-## 그리기 둘: 꺼진 네모(옥새 바닥 + 흙벽, 몸 아래 층) · 앞 가장자리의 바위 조각 셋 (같은 층). 몸은 아무것도 안 덮는다.
+## 정복자 몰아치기 '깊은 옥새'의 그림 (32): 내려침이 가장 센 적의 발 앞에 王을 얕게 새기고(touch), 쾅에 깊이 파며 금빛이 다 차고(land), 더 꺼지며(sink) 적이 무릎까지 박힌다. 여느 옥새(ConquerorSealFx)와 같은 새김에 더 깊다.
+## 그리기 하나 (몸 아래 층)와 닿는 순간의 먼지·금 (SealSlamFx). 몸은 아무것도 안 덮는다.
 ## 박힘 = 몸 그림을 내리고(depth, EnemySprite) 땅 아래를 안 그린다 (water_uv, 모용희 얼음과 같은 길). 그림뿐, 판정·피해는 DeepSealRun.
 
-const SHADER := preload("res://shaders/gw_deep_seal.gdshader")
 const SEAL := preload("res://assets/vfx/gw_seal.png")
 ## 땅에 박힘 갈래(soil_cut)는 따로 둔 셰이더에만 있다: enemy_live에 같이 두면 S20에서 큰 3D 적이 +10ms (shaders/enemy_live_body.gdshaderinc 머리 주석).
 const LIVE := preload("res://shaders/enemy_live.gdshader")
@@ -12,22 +11,31 @@ const LIVE_SOIL := preload("res://shaders/enemy_live_soil.gdshader")
 const META := &"deep_seal"
 const FLAT := 0.86    ## 땅에 누운 옥새: 세로를 이만큼
 const PRESS := 0.05   ## 찍히는 시간 (초)
-const DENT := 9.0     ## 찍힌 순간의 깊이 (px)
-const PIT := 36.0     ## 다 꺼진 깊이
+const DENT := 22.0     ## 찍힌 순간의 깊이 (px)
+const SHALLOW := Vector2(6.0, 16.0)  ## 첫 쿵의 깊이 → 쿵마다 고르게 깊어지는 끝 (사용자 12-27 "너무 늦게 나오고": 쾅에야 처음 보였다)
+const SAME := 45.0    ## 쾅까지 적이 이만큼(px) 안에서만 움직였으면 닿은 자리 그대로 찍힌다. 더 멀리 갔으면 그 발밑에 새로
+const COOL_AT := 0.14  ## 찍힌 뒤 식기 시작하는 때, 식는 시간
+const COOL := 0.5
+const PIT := 40.0     ## 다 꺼진 깊이
 const STAND := 0.6    ## 꺼진 채 버티는 시간
 const FADE := 0.35
 const KNEE := 0.09    ## 몸이 박히는 몫 (키의): 무릎쯤
 const KNELT := 0.35   ## 무력화로 이미 무릎 꿇은 대장은 이만큼만 (가슴까지 묻히던 것)
-const EDGE := 30.0    ## 턱이 네모 밖으로 나가는 px
-const AHEAD := 0.32   ## 옥새 가운데가 적의 발보다 앞(화면 아래)으로 나온 몫 (세로 크기의): 글자가 몸에 안 가린다
-const BRIGHT := 0.18  ## 찍힌 뒤 금빛으로 밝은 시간. 그 뒤 DIM초에 걸쳐 어두워진다
-const DIM := 0.22
+const AHEAD := 0.52   ## 옥새 가운데가 적의 발보다 앞(화면 아래)으로 나온 몫 (세로 크기의): 글자가 몸에 안 가린다
 const UP := 0.14      ## 풀려나 도로 올라서는 시간
 
 var foe: Enemy
 var size := 200.0
 var landed := false
 var _t := 0.0       # 찍힌 뒤
+var _born := 0.0    # 쓴 뒤
+var _quits := false
+var _waits := false  # 창이 땅에 닿기 전
+var _slam: SealSlamFx
+var _gold := Vector2.ZERO  # 금빛이 찬 몫 (앞의 것, 지금 것)
+var _touched := false
+var _shallow := Vector2.ZERO  # 얕은 깊이 (앞의 것, 지금 것)
+var _tap := 0.0     # 마지막으로 얕게 눌린 뒤
 var _sink_at := -1.0
 var _sink_time := 0.2
 var _mat: ShaderMaterial
@@ -98,6 +106,11 @@ func held() -> float:
 	return k * k * (1.0 - _gone()) * (1.0 - clampf((_t - _up_at) / UP, 0.0, 1.0)) * (1.0 - clampf((off - 16.0) / 30.0, 0.0, 1.0))
 
 
+## 다 꺼졌고 몸도 도로 올라섰다 (꺼지기 시작할 때도 held는 0이라 따로 본다: 그때 걷으면 옥새 없이 몸만 잘린다, 검토 12-27).
+func spent() -> bool:
+	return _sink_at >= 0.0 and _t - _sink_at > _sink_time and held() < 0.01
+
+
 ## 지금 몇 초째 묶여 있나 (안 묶였으면 음수). BossShake가 본다.
 func bound() -> float:
 	return _t - _sink_at if _hold > 0.0 and _sink_at >= 0.0 and _up_at == INF else -1.0
@@ -132,17 +145,85 @@ func _gone() -> float:
 func land() -> void:
 	if landed:
 		return
+	_gold = Vector2(_filled(), 1.0)
 	landed = true
+	var moved := false
+	if is_instance_valid(foe) and is_inside_tree():
+		var off := foe.global_position - global_position
+		if _touched and off.distance_to(_feet) <= SAME:
+			_feet = off
+		else:
+			_place()
+			moved = true
+	if _touched and not _waits:  # 쾅에 흙이 다시 튀고 금이 벌컥 벌어진다: 첫 쿵에만 나서 정작 찍히는 순간이 잠잠했다 (33). 쾅 전에 적이 다 죽었어도
+		if is_instance_valid(_slam) and not moved:
+			_slam.again()
+		else:
+			if is_instance_valid(_slam):
+				_slam.queue_free()
+			_slam = SealSlamFx.spawn(self, size)
+	_dress()
+	_show()
+
+
+## 앞의 쿵 (k 0 = 첫 쿵 → 1 = 쾅): 같은 옥새가 얕게 닿아 있고, 쾅에 그 자리에서 깊이 박힌다. 그림뿐: 누가 맞고 묶이는지는 여전히 쾅에 정한다.
+func touch(k: float) -> void:
+	if landed:
+		return
+	if not _touched:
+		_touched = true
+		_waits = true
+		visible = false
+		_shallow = Vector2.ONE * SHALLOW.x  # 닿는 칸에 벌써 패어 있다
+		_place()
+		for old in get_parent().get_children() if is_inside_tree() else []:  # 앞 옥새는 걷는다 (몸이 아직 박혀 있으면 그대로)
+			if old is DeepSealFx and old != self and old.spent():
+				old.visible = false
+	_shallow = Vector2(_early(), lerpf(SHALLOW.x, SHALLOW.y, clampf(k, 0.0, 1.0)))
+	_gold = Vector2(_filled(), clampf(k, 0.0, 1.0))
+	_tap = 0.0
+	_dress()
+	_show()
+
+
+## 구역 넘기: 닿아만 있던 옥새는 그대로 옅어진다.
+func quit() -> void:
+	if not _touched or _waits:
+		queue_free()
+		return
+	_gold = Vector2.ONE * _filled()  # 차오르던 데서 멈춘다
+	landed = true
+	_quits = true
+	_t = 0.9
+
+
+func _place() -> void:
 	if is_instance_valid(foe) and is_inside_tree():
 		_feet = Vector2(0.0, -size * FLAT * AHEAD)
 		global_position = foe.global_position - _feet
+
+
+func _early() -> float:
+	return lerpf(_shallow.x, _shallow.y, clampf(_tap / PRESS, 0.0, 1.0))
+
+
+## 지금 금빛이 찬 몫: 쿵마다 고르게, 쾅에 다.
+func _filled() -> float:
+	var k := _t / ConquerorSealFx.PRESS if landed else _tap / ConquerorSealFx.RUN
+	return lerpf(_gold.x, _gold.y, 1.0 - pow(1.0 - clampf(k, 0.0, 1.0), 2.0))
+
+
+func _dress() -> void:
+	if _mat:
+		return
 	_mat = ShaderMaterial.new()
-	_mat.shader = SHADER
+	_mat.shader = ConquerorSealFx.SHADER
 	_mat.set_shader_parameter("noise_tex", InkNoise.texture())
-	_mat.set_shader_parameter("half_px", Vector2(size, size * FLAT) * 0.5)
+	_mat.set_shader_parameter("seal_tex", SEAL)
+	_mat.set_shader_parameter("half_px", size * 0.5)
+	_mat.set_shader_parameter("flat_y", FLAT)
 	_mat.set_shader_parameter("seed", VfxRng.f())
 	material = _mat
-	_show()
 	queue_redraw()
 
 
@@ -159,8 +240,19 @@ func sink(time: float, hold: float = 0.0, mine: bool = true) -> void:
 
 
 func _process(delta: float) -> void:
+	_born += delta
+	if _waits and not landed and _born < ConquerorSealFx.CONTACT:
+		return  # 창이 아직 땅에 안 닿았다
+	if _waits:
+		_waits = false
+		visible = true
+		_slam = SealSlamFx.spawn(self, size)
+	if not _quits:
+		_tap += delta
 	if not landed:
-		if is_instance_valid(foe):
+		if _touched:
+			_show()
+		elif is_instance_valid(foe):
 			global_position = foe.global_position
 		return
 	_t += delta
@@ -179,10 +271,11 @@ func _process(delta: float) -> void:
 
 
 func _show() -> void:
-	_mat.set_shader_parameter("press", clampf(_t / PRESS, 0.0, 1.0))
-	_mat.set_shader_parameter("depth", pit(_t, _t - _sink_at if _sink_at >= 0.0 else -1.0, _sink_time))
+	_mat.set_shader_parameter("depth", maxf(pit(_t, _t - _sink_at if _sink_at >= 0.0 else -1.0, _sink_time) if landed and not _quits else 0.0, _early()))
 	_mat.set_shader_parameter("fade", _gone())
-	_mat.set_shader_parameter("glow", 1.0 - clampf((_t - BRIGHT) / DIM, 0.0, 1.0))
+	_mat.set_shader_parameter("fill", _filled())
+	_mat.set_shader_parameter("flash", 1.0 - clampf(_t / ConquerorSealFx.FLASH, 0.0, 1.0) if landed else 0.0)
+	_mat.set_shader_parameter("cool", clampf((_t - COOL_AT) / COOL, 0.0, 1.0) if landed and not _quits else 0.0)  # 그만두면 금빛째로 옅어진다
 	if is_instance_valid(foe) and EnemySprite3D.rig_of(foe) != null:  # 그림이 내려가는 몸만 구멍에 박힌다
 		_mat.set_shader_parameter("socket", Vector4(_feet.x, _feet.y + 4.0, clampf(foe.body_radius * EnemySprite.look(foe), 24.0, 70.0) * 1.15, held()))
 
@@ -223,9 +316,9 @@ func _line(uv: float) -> void:
 
 
 func _draw() -> void:
-	if not landed:
+	if _mat == null:
 		return
-	var half := (Vector2(size, size * FLAT) * 0.5 + Vector2.ONE * EDGE) * 1.35
+	var half := Vector2(size, size * FLAT) * 0.5 * 1.45
 	draw_texture_rect(SEAL, Rect2(-half, half * 2.0), false)
 
 

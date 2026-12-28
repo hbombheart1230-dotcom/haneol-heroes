@@ -43,6 +43,9 @@ extends Resource
 @export var fan: ElementStrokeData
 @export var slam: ElementStrokeData
 @export var ring: ElementStrokeData
+## 있으면 돌진(CHARGE)은 획(line) 대신 이 색으로 눈을 갈고 지나간다 (SnowWake, 갈다합 33). plough_big = 눈발 크기 배율.
+@export var plough: FlowPaletteData
+@export var plough_big: float = 1.2
 
 
 ## 고른 난이도(0 보통·1 어려움·2 지옥)의 기술.

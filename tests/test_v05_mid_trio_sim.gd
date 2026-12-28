@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## v05 중간 우두머리 무리 셋 (요동 기병·명궁·뿔나팔, 신라 창·궁수·무당): 피하는 봇이 네 영웅 모두 120초 안에 이기는지
-## (test_mid_boss_fights 무리 셋과 같은 틀, 3물결까지 성장한 사본). 무당 되살리기 상한(revive_cap)을 맞추는 기준.
+## (test_mid_boss_fights 무리 셋과 같은 틀, 중장 물결까지 성장한 사본). 무당 되살리기 상한(revive_cap)을 맞추는 기준.
 
 const STAGES := ["yodong_402", "silla_relief_400", "tsushima_1419", "four_garrisons_1443", "chochungdo2_garden", "mukpodo_garden"]
 const HERO_REACH := {"yi_sun_sin": [90.0, 170.0], "gwanggaeto": [110.0, 200.0], "sejong": [280.0, 520.0],
@@ -17,7 +17,8 @@ func after_test() -> void:
 
 func test_v05_trios_win_in_time() -> void:
 	for id in STAGES:
-		var group: Array = ((load("res://data/stages/%s.tres" % id) as StageTheme).waves.waves[2] as WaveData).elite_group
+		var ws := (load("res://data/stages/%s.tres" % id) as StageTheme).waves
+		var group: Array = ws.waves[FoeHuntPlan.mid_wave(ws)].elite_group
 		for hero in HERO_REACH:
 			var key := "%s/%s" % [id, hero]
 			if AVG_CELLS.has(key):

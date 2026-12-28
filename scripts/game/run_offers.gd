@@ -82,7 +82,7 @@ static func pick_gain(m: Node, major: bool) -> int:
 const MAJORS_LAST := &"majors_last"
 
 
-## 대기 중인 고르기를 연다: 큰 변형(정예) → 레벨업 순. 큰 변형이 없으면 (두 줄 셈 SkillRows: 둘 다 차면 저절로 붙는다) 이번 숨의
+## 대기 중인 고르기를 연다: 방금 다 찬 기술의 변형 손(FormSides.owed) → 큰 변형(정예) → 레벨업 순. 큰 변형이 없으면 (두 줄 셈 SkillRows) 이번 숨의
 ## 보통 패를 먼저 고르고 다시 본다. 그래도 안 되면 정예의 몫은 보통 패 고르기 한 번이 된다 (12-25, 몫이 사라지지 않게).
 static func offer_next(m: Node) -> void:
 	var seal: SealChoice = m.seal_choice
@@ -93,9 +93,10 @@ static func offer_next(m: Node) -> void:
 		return
 	var count: int = m.run_config.choice_count if m.run_config else 3
 	var one := one_pick(m)
-	if one and m.break_picks <= 0:
+	var owed := FormSides.owed(build) != &""  # 방금 다 찬 기술의 변형 손: 몫이 없어도 다른 고르기보다 먼저 한 번 (12-27)
+	if one and m.break_picks <= 0 and not owed:
 		return
-	if m.major_pending > 0:
+	if m.major_pending > 0 and not owed:
 		var majors := FormPick.roll(build.hero.major_pool, m.rng, progress.stacks, count, build.hero.upgrade_pool) if build.hero.major_pool else []  # 형: 한 기술의 형 둘
 		var normals_left: bool = one and m.break_picks > m.major_pending
 		if not majors.is_empty() and not (normals_left and m.has_meta(MAJORS_LAST)):
@@ -113,13 +114,13 @@ static func offer_next(m: Node) -> void:
 				m.levels.gains.append(1)
 			else:
 				progress.pending += 1
-	if progress.pending > 0 or one:  # 물결 모드: 숨 고르기 계획(break_picks)만큼
+	if progress.pending > 0 or one or owed:  # 물결 모드: 숨 고르기 계획(break_picks)만큼
 		var pool := build.hero.upgrade_pool
 		var choices: Array[UpgradeDef] = []  # 빈 배열 리터럴은 타입이 없어 삼항식에 쓰면 오류
 		if pool:
 			choices = pool.roll(m.rng, progress.stacks, count, func(u: UpgradeDef) -> bool:
 				return UpgradeEffect.useful(build, u) and not build.card_capped(u, 1))  # 상한에 닿은 헛된 패, 한 장만 더해도 난이도 맨 위 단계를 넘기는 패는 빼고
-			if CardFree.on and choices.is_empty() and build.hero.major_pool:  # 곁 모드: 일반 패를 다 익혔으면 남은 큰 변형 (모든 패 끝까지, 12-23)
+			if CardFree.on and choices.is_empty() and build.hero.major_pool and not owed:  # 곁 모드: 일반 패를 다 익혔으면 남은 큰 변형 (모든 패 끝까지, 12-23)
 				var rest := FormPick.roll(build.hero.major_pool, m.rng, progress.stacks, count, pool)
 				if not rest.is_empty():
 					if not CardAuto.take(m, rest, true):
@@ -127,15 +128,16 @@ static func offer_next(m: Node) -> void:
 					return
 			if SurvivalSpawn.on(m):  # 끝없는 싸움: 기본 보상 패(약초 꾸러미 = 회복) 없음, 다 익히면 고르기 창 없이 계속 싸움 (메인 12-22)
 				SurvivalSpawn.note_cards(m, choices.is_empty())
-			elif CardFree.on and choices.is_empty():
-				pass  # 적장 사냥: 다 익혔으면 창 없이 이어 간다 (기본 보상 패로 채우지 않음)
+			elif CardFree.on:
+				pass  # 적장 사냥: 기본 보상 패로 채우지 않는다. 남은 장수만 보이고, 다 익혔으면 창 없이 이어 간다 (메인 12-27)
 			else:
 				choices = FillerCards.top_up(choices, count, m.rng)  # 패가 모자라거나 바닥나면 기본 보상 패 (12-15 '나')
-		if not choices.is_empty():
+		if not choices.is_empty() or owed:
+			build.free_hand = owed
 			if FormSides.mix(build, choices) == &"":  # 변형 (32): 완성한 기술의 손은 [쓸어버리기, 몰아치기, 평소 패]. 겹치면 변형이 먼저
-				PairCards.mix(build, progress.stacks, choices, m.rng)  # 짝패 (32): 세 장 가운데 한 장
+				PairCards.mix(build, progress.stacks, choices, m.rng, CardFree.on and not SurvivalSpawn.on(m))  # 짝패 (32): 세 장 가운데 한 장
 			if not CardAuto.take(m, choices, false):
-				seal.open(choices, player.global_position, false, progress.stacks, pick_gain(m, false))
+				seal.open(choices, player.global_position, false, progress.stacks, 1 if owed else pick_gain(m, false))
 			return
 		progress.pending = 0
 
@@ -192,6 +194,8 @@ static func on_upgrade_chosen(m: Node, u: UpgradeDef, major: bool) -> void:
 	if not SoundSlots.play_key(SoundSlots.CARD_SEAL):
 		Feedback.ui()
 	var lock0 := BranchLock.locked(build.hero.upgrade_pool, progress.stacks) if build.hero else &""  # 잠기는 순간 (12-14)
+	var free := build.free_hand  # 다 찬 순간의 변형 손: 적립·횟수를 쓰지 않는다
+	build.free_hand = false
 	build.apply(u)
 	if u is FillerCard:
 		(u as FillerCard).use(m.player)  # 기본 보상: 판 안에서 바로 (체력·덧막기)
@@ -202,6 +206,8 @@ static func on_upgrade_chosen(m: Node, u: UpgradeDef, major: bool) -> void:
 			else:
 				m.levels.consume()
 		m.major_pending = maxi(m.major_pending - 1, 0)
+		progress.stacks[u.id] = int(progress.stacks.get(u.id, 0)) + 1
+	elif free:
 		progress.stacks[u.id] = int(progress.stacks.get(u.id, 0)) + 1
 	else:
 		var gain := pick_gain(m, false)
@@ -218,11 +224,12 @@ static func on_upgrade_chosen(m: Node, u: UpgradeDef, major: bool) -> void:
 			progress.stacks[u.id] = int(progress.stacks.get(u.id, 0)) + 1
 		m.levels.consume()
 		var rest := gain - (int(progress.stacks.get(u.id, 0)) - held)
-		if u.row != &"" and rest > 0 and one_pick(m):  # 두 줄 셈: 줄이 먼저 차서 못 켠 칸은 버리지 않고 고르기 하나로 돌려준다 (30)
-			m.levels.gains.append(rest)
+		if rest > 0 and one_pick(m):  # 합친 손에서 못 켠 몫(줄이 먼저 참·짝패·변형·채움 패)은 버리지 않고 바로 다음 손 하나로 돌려준다 (30, 12-27). 손마다 적어도 하나는 쓰니 몫만큼에서 끝난다
+			m.levels.gains.push_front(rest)
 			m.break_picks += 1
 	if build.hero:
 		BranchLockBanner.note(build.hero.upgrade_pool, lock0, BranchLock.locked(build.hero.upgrade_pool, progress.stacks))
-	m.break_picks = maxi(m.break_picks - 1, 0)
+	if not free:
+		m.break_picks = maxi(m.break_picks - 1, 0)
 	if m.state.is_playing():
 		offer_next(m)

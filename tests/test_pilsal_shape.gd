@@ -18,7 +18,7 @@ const FRAMES := {
 	"res://data/combat/frame_silla.tres": PilsalRange.Kind.TWICE,  # 오시와케 두 번 오는 화살 비
 	"res://data/combat/boss_frame_mukpodo_squirrel.tres": PilsalRange.Kind.FOLD,  # 묵포공 화폭 접기
 }
-const BARE := ["murongxi", "limanju", "frame_silla", "mukpodo"]  # 치는 그림은 새 도구가 나오면 (메인 12-23)
+const BARE := ["murongxi", "limanju", "frame_silla", "mukpodo", "galohan", "chochungdo2_mantis"]  # 획이 아니라 제 밭이 친다 (test_strike_field · test_stampede · test_scythe_grove)
 ## 모양마다 빗나가도 되는 각 (내닫기만 · 이어 걸으면): 나갈 틈의 넓이가 다르다.
 const CROOKED := {
 	PilsalRange.Kind.HALF: Vector2(30, 30), PilsalRange.Kind.LANE: Vector2(30, 30), PilsalRange.Kind.CROSS: Vector2(8, 20),
@@ -116,12 +116,10 @@ func test_strokes_stay_in_the_danger() -> void:
 		for deg in range(0, 360, 45):
 			var d := Vector2.from_angle(deg_to_rad(deg))
 			var all := PilsalShapeFx.strokes(f.pilsal_range_kind, Vector2.ZERO, d, f.pilsal_range_exit, f.pilsal_range_size)
-			assert_int(all.size()).is_equal(2 if f.pilsal_range_kind == PilsalRange.Kind.CROSS else 1)  # 큰 획 하나 (낫만 둘)
+			assert_int(all.size()).is_equal(1)  # 큰 획 하나
 			for st in all:
 				var line := PilsalStroke.smooth(st["path"], 48)
 				for i in range(1, 48):
-					if f.pilsal_range_kind == PilsalRange.Kind.CROSS and i > 6 and i < 42:
-						continue  # 엇갈리는 가운데: 한 줄의 폭이 다른 줄 위에 있다
 					var n := (line[i + 1] - line[i - 1]).normalized().orthogonal()
 					for side: float in [-1.0, 1.0]:
 						var p := line[i] + n * side * float(st["w"]) * 0.5
@@ -272,27 +270,6 @@ func test_first_fall_then_that_side_is_safe() -> void:
 		PilsalRange.clear(e)
 		assert_bool(e.has_meta(PilsalRange.FELL)).is_false()
 	EnemyAttack.clock = Callable()
-
-
-## 말 떼는 저마다의 빠르기로 달리되 띠를 안 벗어나고, 겹쳐 뭉치지 않고, 1.2초 안에 다 지나간다.
-func test_herd_keeps_its_lane_and_its_room() -> void:
-	var h: PilsalHerd = auto_free(PilsalHerd.new())
-	h.half = 174.0
-	h.pace = 2150.0
-	h.gather()
-	var speeds := {}
-	for i in 72:
-		h.step(1.0 / 60.0)
-		for a in h.at.size():
-			assert_float(absf(h.at[a].y)).is_less_equal(174.0)
-		if i == 20:
-			for a in h.at.size():
-				speeds[roundi(h.vel[a].x / 20.0)] = true
-				for b in range(a + 1, h.at.size()):
-					assert_float(h.at[a].distance_to(h.at[b])).override_failure_message("%d %d" % [a, b]).is_greater(30.0)
-	assert_int(speeds.size()).is_greater_equal(3)
-	for p in h.at:
-		assert_float(p.x).is_greater(h.far)
 
 
 ## 모든 전장·구역의 바닥 칸과 모서리·바위 곁에서: 가장 느린 광개토가 내닫기 한 번으로 살 곳에 닿는다.

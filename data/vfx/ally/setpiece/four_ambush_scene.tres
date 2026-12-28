@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="AmbushSceneData" format=3]
+
+; 4군 1443 숲 매복 (33, 메인 12-28): 양옆 풀숲 → 숨 멈춤 → 조선 군사 열여덟이 튀어나와 한 명씩 찌르고 반대쪽으로. 새 그림 없음 (있는 3D를 쪽빛으로 구움, 풀은 만주 풀포기).
+[ext_resource type="Script" path="res://scripts/data/ambush_scene_data.gd" id="1_a"]
+[ext_resource type="Script" path="res://scripts/data/set_piece_crowd_data.gd" id="2_cd"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ally_joseon_ambush/ambush.png" id="3_men"]
+[ext_resource type="Texture2D" path="res://assets/vfx/ink_wash.png" id="4_sh"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_line.png" id="5_cut"]
+[ext_resource type="Texture2D" path="res://assets/props/manchuria/grass.png" id="6_bush"]
+
+[sub_resource type="Resource" id="Crowd"]
+script = ExtResource("2_cd")
+tex = ExtResource("3_men")
+cells = Vector2i(12, 2)
+first_cell = 0
+frames = 12
+fps = 26.0
+count = 18
+size = Vector2(215, 215)
+foot = Vector2(0.5, 0.88)
+uneven_size = 0.06
+uneven_fps = 0.2
+uneven_speed = 0.22
+
+[resource]
+script = ExtResource("1_a")
+hold = 0.033
+crowd = SubResource("Crowd")
+shadow = ExtResource("4_sh")
+cut_tex = ExtResource("5_cut")
+bush_tex = ExtResource("6_bush")
+dust_tex = ExtResource("4_sh")

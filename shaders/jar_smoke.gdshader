@@ -8,6 +8,7 @@ uniform sampler2D puff_tex : repeat_enable, filter_linear;
 uniform float age = 0.0;
 uniform float life = 0.95;
 uniform float seed = 0.0;
+uniform float core = 0.0;  // 가운데 덩이부터 일찍 솟는다 (33 화약통)
 uniform float thick = 0.8;
 uniform vec4 dark : source_color = vec4(0.13, 0.12, 0.12, 1.0);
 uniform vec4 light : source_color = vec4(0.44, 0.42, 0.41, 1.0);
@@ -32,8 +33,8 @@ void fragment() {
 	vec2 g = textureLod(puff_tex, q * 0.17 + vec2(c0.r * 5.0, c0.g * 3.0) + seed + vec2(0.0, t * 0.10), 0.0).rg;
 	float r = length(q);
 	float body = 1.0 - r + (g.r - 0.55) * 0.9 - smoothstep(0.25, 1.0, t) * 0.75;
-	float a = smoothstep(0.02, 0.40, body) * (1.0 - smoothstep(0.55, 0.98, r)) * thick * smoothstep(0.12, 0.40, t) * (1.0 - smoothstep(0.42, 1.0, t));
+	float a = smoothstep(0.02, 0.40, body) * (1.0 - smoothstep(0.55, 0.98, r)) * thick * mix(smoothstep(0.12, 0.40, t), smoothstep(0.02 + 0.22 * c0.g * c0.g, 0.08 + 0.36 * c0.g * c0.g, t), core) * (1.0 - smoothstep(0.42, 1.0, t));
 	vec3 c = mix(dark.rgb, light.rgb, clamp(g.g * 0.9 - 0.05 - q.y * 0.28, 0.0, 1.0));
-	c = mix(c, fire.rgb, (1.0 - smoothstep(0.0, 0.38, t)) * smoothstep(0.35, 0.8, g.g + q.y * 0.3) * 0.7);
+	c = mix(c, fire.rgb, (1.0 - smoothstep(0.0, 0.38, t)) * smoothstep(0.35, 0.8, g.g + q.y * 0.3) * mix(0.7, 0.45, core));
 	COLOR = vec4(c * a, a);
 }

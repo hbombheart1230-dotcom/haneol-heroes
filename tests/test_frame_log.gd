@@ -120,6 +120,54 @@ func test_real_run_writes_file_with_matching_columns_on_end() -> void:
 	await get_tree().process_frame
 
 
+## 대장이 풀린 직후에도 뒤쪽 칸이 돈다 (풀린 노드를 만지지 않음).
+func test_extra_values_survive_a_freed_boss() -> void:
+	FrameLog.force = true
+	var main: Node = load("res://scenes/main.tscn").instantiate()
+	get_tree().root.add_child(main)
+	await get_tree().process_frame
+	var log := main.get_node_or_null("FrameLog") as FrameLog
+	assert_object(log).is_not_null()
+	var boss := Enemy.new()
+	log._extra._boss = boss
+	boss.free()
+	assert_int(log._extra.values(10.0).size()).is_equal(FrameLogExtra.COLUMNS.split(",").size())
+	main.queue_free()
+	await get_tree().process_frame
+
+
+## 일부러 30ms 쓰는 노드가 있는 틀: proc_ms가 25 이상 (엔진 모니터가 아니라 그 틀을 직접 잰다).
+func test_proc_ms_measures_the_slow_frame_itself() -> void:
+	FrameLog.force = true
+	var main: Node = load("res://scenes/main.tscn").instantiate()
+	get_tree().root.add_child(main)
+	await get_tree().process_frame
+	var log := main.get_node_or_null("FrameLog") as FrameLog
+	log.book.slow_ms = 25.0
+	var burner := Node.new()
+	var sc := GDScript.new()
+	sc.source_code = "extends Node\nvar on := false\nfunc _process(_d):\n\tif on:\n\t\tvar t := Time.get_ticks_usec()\n\t\twhile Time.get_ticks_usec() - t < 30000:\n\t\t\tpass\n"
+	sc.reload()
+	burner.set_script(sc)
+	main.add_child(burner)
+	for i in 5:
+		await get_tree().process_frame
+	burner.set("on", true)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	burner.set("on", false)
+	await get_tree().process_frame
+	var cols := FrameLogBook.SLOW_COLUMNS.split(",")
+	var at := cols.find("proc_ms")
+	var best := 0.0
+	for l: String in log.book.lines:
+		var f := l.split(",")
+		if f.size() == cols.size():
+			best = maxf(best, float(f[at]))
+	assert_float(best).is_greater_equal(25.0)
+	main.queue_free()
+	await get_tree().process_frame
+
 ## "기록 보내기": 새것부터 한 파일로 묶고, 안드로이드가 아니면 까닭을 돌려준다. 묶음 파일은 오래된 것 지우기에 안 걸린다.
 func test_share_bundles_newest_first_and_explains_when_it_cannot() -> void:
 	assert_str(FrameLogShare.send()).is_equal("기록 없음")

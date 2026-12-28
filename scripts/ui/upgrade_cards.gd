@@ -1,7 +1,7 @@
 class_name UpgradeCards
 extends Control
 ## 강화 고르기 카드 (화면 좌표): 가운데에 카드 셋 — 맨 위 종류 띠(우리말 한 낱말·종류 색), 그림, 기술 이름,
-## 패 이름(붓글씨), 바뀌는 값 "지금 → 고른 뒤"(UpgradeReadout, 금색 숫자), 몇 단계인지. 큰 변형은 금 띠·금 테에 설명 한 줄.
+## 패 이름(붓글씨), 바뀌는 값 "지금 → 고른 뒤"(UpgradeReadout, 금색 숫자), 몇 단계인지. 테두리와 맨 아래 이름 띠는 등급 색 (CardTier).
 ## 카드를 눌렀다 떼면 고른다 (누른 카드와 뗀 카드가 같아야). 열린 직후 잠깐은 누름을 받지 않는다 (싸우다 잘못 누름 방지).
 ## 고르는 규칙·게임 멈춤은 SealChoice가 한다. 여기는 그리기와 누름만.
 
@@ -213,12 +213,8 @@ func _draw() -> void:
 	for i in choices.size():
 		var fr := _card_box(i, k)
 		var t := tier_of(choices[i])
-		var gold := t in [CardTier.Tier.MAJOR, CardTier.Tier.PAIR] or SkillRows.completes(build, choices[i], steps_of(choices[i]))  # 금빛 테 = 다 모으는 여섯째 장
-		if gold:
-			var edge := CardTier.tint(choices[i], UiStyle.GOLD)
-			CardTier.draw_glow(self, fr, t, k, edge)
-			UpgradeCardFrame.add(frames, fr.grow(5.0), Color(UiStyle.LACQUER, 0.97 * k), Color(edge, k))
-		UpgradeCardFrame.add(frames, fr, Color(UiStyle.LACQUER, 0.97 * k), Color(CardTier.tint(choices[i], UiStyle.GOLD) if gold else UiStyle.PAPER.darkened(0.35), k))
+		CardTier.draw_glow(self, fr, t, k)  # 등급 빛 (일반은 없음)
+		UpgradeCardFrame.add(frames, fr, Color(UiStyle.LACQUER, 0.97 * k), Color(CardTierData.get_default().color_of(t), k))
 	frames.flush(self)
 	for i in choices.size():
 		_draw_card(i, k)
@@ -229,7 +225,7 @@ func head_text() -> String:
 	var sk := FormPairArt.skill_at(build, choices[0].form_of) if _has_forms() else null
 	if sk:
 		return Loc.t(FormPairUiData.get_default().head) % Loc.t(sk.display_name)
-	return "큰 변형! 하나를 고르세요" if major else "강화를 하나 고르세요"
+	return "큰 변형! 하나를 고르세요" if major else UpgradeCardLayout.title(self)
 
 
 func _has_forms() -> bool:
@@ -293,6 +289,7 @@ func _draw_card(i: int, k: float) -> void:
 		UiStyle.text(self, it["font"], it["pos"], it["text"], it["px"], Color(it["color"], k), it["width"], Color(0, 0, 0, 0.9 * k), 6)
 	if UpgradeCardLayout.has_dots(u):
 		_draw_dots(r, u, k)
+	CardTier.draw_name_band(self, r, tier_of(u), "", bottom_pad, k)  # 아래 이름 띠: 일반 · 기술 · 변형 · 짝패
 	var pair := pair_of(u)
 	if pair:
 		_draw_pair(r, pair, k)
@@ -306,7 +303,7 @@ func icon_of(u: UpgradeDef) -> Texture2D:
 
 ## 점: 기술 패는 넓게 셋 + 많이 셋 (이 패가 켤 점만 숨 쉬듯), 나머지는 셋.
 func _draw_dots(r: Rect2, u: UpgradeDef, k: float) -> void:
-	var y := r.end.y - bottom_pad - DOT_R
+	var y := r.end.y - bottom_pad - CardTierData.get_default().name_band_px - DOT_R  # 이름 띠 바로 위
 	var sk := SkillRows.skill_of(build, u)
 	if sk == null:
 		_dots(Vector2(r.get_center().x, y), int(stacks.get(u.id, 0)), steps_of(u), _top(u), k)
@@ -328,7 +325,7 @@ func _dots(mid: Vector2, have: int, add: int, n: int, k: float, dot: float = DOT
 		if j < have:
 			InkPaint.wash(self, at, dot * 1.2, Color(UiStyle.PAPER, k))
 		elif j < have + add:
-			InkPaint.wash(self, at, dot * 1.35, Color(UiStyle.GOLD, k * (0.65 + 0.35 * sin(_age * 5.0))))
+			InkPaint.wash(self, at, dot * 1.35, Color(CardTierData.get_default().next_dot, k * (0.65 + 0.35 * sin(_age * 5.0))))
 		else:
 			InkPaint.ring(self, at, dot, Color(UiStyle.PAPER, 0.5 * k))
 
@@ -372,9 +369,9 @@ func fit_px(line: String, width: float, px_max: int) -> int:
 	return px
 
 
-## 이 패를 고르면 맞는 강화 패 짝 (없으면 null). 큰 변형 고르기에는 없다.
+## 이 패를 고르면 맞는 강화 패 짝 (없으면 null). 큰 변형 고르기와 변형 패에는 없다 (미는 물살은 제 효과를 짝 자료로 켤 뿐, 짝이 아니다 12-28).
 func pair_of(u: UpgradeDef) -> SynergyDef:
-	if major or FormPairArt.is_pair(u) or build == null or build.hero == null or build.hero.upgrade_pool == null:  # 짝패는 제 패에 다 적혀 있다 (밑에 금 줄과 같은 글을 또 그리지 않는다)
+	if major or FormPairArt.is_form(u) or FormPairArt.is_pair(u) or build == null or build.hero == null or build.hero.upgrade_pool == null:  # 짝패는 제 패에 다 적혀 있다 (밑에 금 줄과 같은 글을 또 그리지 않는다)
 		return null
 	return build.hero.upgrade_pool.completes(u, stacks)
 
@@ -389,12 +386,3 @@ func values_of(u: UpgradeDef) -> Array[Dictionary]:
 ## 고르기 전 미리 보기 줄 (UpgradeCardHints).
 func hints_of(u: UpgradeDef) -> PackedStringArray:
 	return UpgradeCardHints.lines(u, build, stacks, steps_of(u), major)
-
-
-## 패 맨 아래 단계 글 (한 단계뿐인 패는 빈 글).
-func level_text(u: UpgradeDef) -> String:
-	if u.max_stacks <= 1:
-		return ""
-	var have := int(stacks.get(u.id, 0))
-	var to := mini(have + gain, _top(u))
-	return Loc.t("%d단계 → %d단계") % [have, to] if have > 0 else (Loc.t("새 강화") if to <= 1 else Loc.t("새 강화 → %d단계") % to)

@@ -56,7 +56,8 @@ func test_wide_grows_size_only_and_many_adds_strokes_only() -> void:
 		assert_int(g.stage_of(sk.vfx_level)).is_equal(2)  # 한 줄을 다 채움
 
 
-func test_both_rows_full_finish_once() -> void:
+## 다 차도 완성·변형이 저절로 붙지 않는다 (사용자 12-27).
+func test_both_rows_full_attach_nothing() -> void:
 	for mode: int in [0, 1]:
 		SkillGrowthData.mode = mode
 		for slot: StringName in WIDE:
@@ -67,18 +68,24 @@ func test_both_rows_full_finish_once() -> void:
 			assert_bool(SkillRows.done(sk)).is_false()
 			_put(b, MANY[slot], 1)
 			var end: UpgradeDef = b.hero.major_pool.upgrades.filter(func(m: UpgradeDef) -> bool: return m.auto and m.form_of == slot)[0]
-			assert_int(int(b.picked.get(end.id, 0))).is_equal(1)
+			assert_int(int(b.picked.get(end.id, 0))).is_equal(0)
+			assert_array(b.pending_forms).is_equal([slot])
 			assert_bool(b.order.has(end.id)).is_false()
 			assert_int(SkillGrowthData.get_default().stage_of(sk.vfx_level)).is_equal(3 if mode == 0 else 4)
 
 
-func test_only_the_sixth_card_is_gold() -> void:
+## 변형을 고르는 칸의 마지막 장은 금테·완성 말 없이 평소 패 그대로 (사용자 12-27). 변형이 없는 칸만 예전대로.
+func test_the_last_card_is_gold_only_without_forms() -> void:
 	var b := _build()
 	_put(b, &"haeil_big", 3)
 	_put(b, &"haeil_more", 1)
 	var more: UpgradeDef = b.hero.upgrade_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.id == &"haeil_more")[0]
 	assert_bool(SkillRows.completes(b, more, 1)).is_false()
 	b.apply(more)
+	assert_bool(SkillRows.completes(b, more, 1)).is_false()
+	b.hero.major_pool = b.hero.major_pool.duplicate(true)
+	for m in b.hero.major_pool.upgrades:
+		m.side = &""
 	assert_bool(SkillRows.completes(b, more, 1)).is_true()
 	b.apply(more)
 	assert_bool(SkillRows.completes(b, more, 1)).is_false()
@@ -95,7 +102,7 @@ func test_first_wide_card_never_shrinks() -> void:
 		for i in 3:
 			_put(b, &"haeryong_wide", 1)
 			var now := (g.scaled_def(sk) as HaeryongSkill).fan_deg()
-			assert_float(now).override_failure_message("많이 %d장, 넓게 %d장째: %.1f → %.1f" % [many, i + 1, last, now]).is_greater(last * 1.01)
+			assert_float(now).override_failure_message("많이 %d장, 넓게 %d장째: %.1f → %.1f" % [many, i + 1, last, now]).is_greater(last * 1.01)  # 각은 150 → 180도까지만, 크게 자라는 것은 두께 (32)
 			last = now
 
 
@@ -114,7 +121,7 @@ func test_rows_take_three_or_four_and_grow_evenly() -> void:
 			var now := _wide_of(g.scaled_def(sk))
 			print("[두 줄] %s 넓게 %d: %s" % [slot, i + 1, now])
 			assert_float(now.x / last.x).override_failure_message("%s 넓게 %d장: %s → %s" % [slot, i + 1, last, now]).is_between(1.05, 1.35 if slot == &"dash" else 1.25)  # 파도격은 가늘게 시작해 같은 px씩 (32)
-			assert_float(now.y).is_less_equal(700.5 if slot == &"dash" else 341.0)
+			assert_float(now.y).is_less_equal(700.5 if slot == &"dash" else maxf(341.0, sk.reach_end() + 1.0))
 			last = now
 		_put(b, MANY[slot], 3)
 		assert_bool(SkillRows.done(sk)).is_false()
@@ -124,20 +131,20 @@ func test_rows_take_three_or_four_and_grow_evenly() -> void:
 	g.row_full_by_mode = keep
 
 
-## x = 눈에 보이는 크기 (해룡참 휘감는 폭, 울돌목 닿는 거리, 파도격 굵기, 칼바람 부채 넓이), y = 닿는 끝.
+## x = 눈에 보이는 크기 (해룡참 용의 두께, 울돌목 닿는 거리, 파도격 굵기, 칼바람 부채 넓이), y = 닿는 끝.
 func _wide_of(d: SkillDef) -> Vector2:
 	if d is PadoSkill:
 		return Vector2(d.width, d.length)
 	if d is BladeStormSkill:
 		return Vector2(d.cone_deg * d.radius * d.radius / 100000.0, d.radius)
 	if d is HaeryongSkill:
-		return Vector2(d.fan_deg(), d.fan_reach())
+		return Vector2(GrowthStep.k(YiFinisherFrame.get_default().clean_dragon.size_by_stage, d.vfx_level), d.fan_reach())  # 넓게 = 용의 두께 (32)
 	var reach: float = float(d.get("radius"))
 	return Vector2(reach, reach)
 
 
 ## 규칙 (skill_rules_all_1225): 해룡참은 끝까지 골라도 29의 거리(보통 305 / 어려움 319, 이제 212까지)를 안 넘고, 파도격 굵기도 29(74 / 80, 메인 12-25 밤: 56까지는 넓게가 안 보여 끝까지)를 안 넘고,
-## 칼바람 부채는 240도까지만이고 완성의 옆 칼질은 앞으로만 나간다.
+## 칼바람 부채는 240도까지만이고 번지는 바람의 옆 칼질은 앞으로만 나간다.
 func test_rules_yi_reach_and_forward_only() -> void:
 	var g := SkillGrowthData.get_default()
 	g.row_full_by_mode = PackedInt32Array([3, 4, 4])
@@ -149,13 +156,17 @@ func test_rules_yi_reach_and_forward_only() -> void:
 			_put(b, WIDE[slot], n)
 			_put(b, MANY[slot], n)
 		var tap := g.scaled_def(b.hero.kit.tap) as HaeryongSkill
-		assert_float(tap.fan_reach()).is_less_equal(184.0 * 1.15)  # 길이는 거의 그대로, 폭이 넓어진다
-		assert_float(tap.fan_deg()).is_less_equal(240.5)
+		assert_float(tap.fan_reach()).is_less_equal(184.0 * 1.15)  # 길이는 거의 그대로, 용이 굵어진다
+		assert_float(tap.fan_deg()).is_less_equal(180.5)
 		assert_int(tap.beats).is_equal(1 + n)  # 용 한 장에 한 마리
 		assert_float(tap.beat_look_of(4)).is_less(tap.beat_look_of(1))
 		assert_float((g.scaled_def(b.hero.kit.dash) as PadoSkill).width).is_less_equal([74.1, 80.1][mode])
 		var storm := g.scaled_def(b.hero.kit.charge) as BladeStormSkill
 		assert_float(storm.cone_deg).is_less_equal(240.5)
+		assert_int(storm.side_cuts).is_equal(0)  # 고르기 전
+		for m in FormSides.cards(b.hero, &"charge")[0].mods:  # 번지는 바람의 옆 칼질 (고른 몫의 벌어진 각은 test_storm_stages)
+			b.hero.kit.charge.set(m.property, m.apply_to(b.hero.kit.charge.get(m.property)))
+		storm = g.scaled_def(b.hero.kit.charge) as BladeStormSkill
 		assert_int(storm.side_cuts).is_greater(0)
 		for k in [1, 2]:
 			assert_float(absf(rad_to_deg(Vector2.RIGHT.angle_to(storm.side_dir(Vector2.RIGHT, k)))) + storm.side_deg * 0.5).is_less_equal(90.0)

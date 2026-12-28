@@ -4,18 +4,28 @@
 [ext_resource type="Script" path="res://scripts/data/blade_cut_data.gd" id="1_c"]
 [ext_resource type="Resource" path="res://data/vfx/flow/yi_storm_palette.tres" id="pal"]
 
+[ext_resource type="Texture2D" path="res://assets/vfx/wave_band.png" id="wb"]
+
+[ext_resource type="Texture2D" path="res://assets/vfx/wave_crest_strip.png" id="wc"]
+
 [resource]
 script = ExtResource("1_c")
+brush = ExtResource("wb")
+brush_k = 1.0
+crest = ExtResource("wc")
 palette = ExtResource("pal")
 draw = 0.1
 hold = 0.04
 dry = 0.26
 start_k = 0.12
 spiral = 0.25
-depth = 0.5
+depth = 0.8
 edge_px = 5.5
-cover = 0.5
-inner_fade = 0.4
+cover = 0.55
+inner_fade = 0.3
 bristle = 2.0
 bristle_n = 1.45
 leaves = 0
+tail_split = 0.75
+hump_pow = 0.62
+crest_w = 0.32

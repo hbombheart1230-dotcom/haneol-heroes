@@ -36,6 +36,8 @@ var along: bool = false
 ## true면 적마다 맡긴 순간(schedule)의 받는 피해 배율(경직 처벌·반격·뒤치기, Enemy._damage_mult)로 모든 타를 친다:
 ## 한 번에 치던 기술을 나눠도 판정은 누른 순간 하나 (회피 직후 반격이 처벌 창을 놓치지 않게). 그 사이 무적(배율 0)이면 0.
 var keep_cast_mult: bool = false
+## 있으면 칠 때마다 can_hit.call(enemy)가 false인 적은 남은 타를 안 맞는다 (32 짝패: 쓰러진 영웅, 화면 밖).
+var can_hit: Callable
 
 var _en: Array[Enemy] = []
 var _next := PackedFloat32Array()
@@ -50,6 +52,14 @@ var _fx_at := PackedFloat32Array()
 var _fx_call: Array[Callable] = []
 var _age: float = 0.0
 var _sound_i: int = 0
+var _gen := 0  ## 태어난 구역의 번호 (CastLife)
+var _settled := 0  ## 태어난 때의 CastLife.settled
+
+
+func _ready() -> void:
+	_gen = CastLife.zone_of(ctx)
+	_settled = CastLife.settled
+	process_mode = Node.PROCESS_MODE_PAUSABLE  # 부모 Main은 ALWAYS: 패 화면·설정으로 멈춘 동안 치고 벼락을 쌓지 않게 (33)
 
 
 ## 총 피해·총 넉백을 n타로 나눈다: 앞 타들은 1, 마지막 타는 last_weight 비중. 앞 타 밀기는 push_share를 나눠, 나머지는 마지막에.
@@ -172,6 +182,9 @@ func on_caught(hb: HurtBox2D) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if CastLife.over(ctx, _gen) or (_settled != CastLife.settled and not wave_alive):  # 영웅이 쓰러졌거나 구역을 넘겼거나, 싸움이 비고 패가 열렸다: 남은 타·박자를 버린다
+		cancel()
+		return
 	_age += delta
 	for j in range(_fx_at.size() - 1, -1, -1):
 		if _fx_at[j] <= _age:
@@ -199,15 +212,12 @@ func _physics_process(delta: float) -> void:
 ## i번 적에게 다음 타. 반환: 계속할지 (죽었거나 사라졌으면 false).
 func _strike(i: int) -> bool:
 	var en := _en[i]
-	if not is_instance_valid(en) or en.is_queued_for_deletion():
+	if not is_instance_valid(en) or en.is_queued_for_deletion() or (can_hit.is_valid() and not can_hit.call(en)):
 		return false
 	var k := _done[i]
 	var dmg := _dmg[i]
 	var last := k == dmg.size() - 1
 	var dv := _tdir[i]
-	if ctx.skill and ctx.skill.only_seen() and not StrongestFoe.seen(en):  # 340보다 멀리 닿는 기술: 화면 밖인 동안의 타만 빗나간다 (돌아오면 남은 타는 맞는다)
-		_done[i] = k + 1
-		return en.health.is_alive()
 	if k == 0 and _start[i].is_valid():
 		_start[i].call()
 	FxLayer.stack_key = en.get_instance_id() if k > 0 else 0  # 첫 타는 새 숫자, 이어지는 타는 그 숫자에 쌓는다

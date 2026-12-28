@@ -131,7 +131,7 @@ func test_every_boss_answer_text_is_warmed() -> void:
 
 ## 영어 띠 글이 폰 너비에 맞춰 줄면 그 크기도 예열에 있고, 한국어는 안 준다.
 func test_shrunk_english_words_are_warmed_too() -> void:
-	var word := "두 번 내달아 떨쳐라!"
+	var word := "두 번 내달려 떨쳐라!"
 	assert_int(BigBeatCueView.fit_line(word, 84, 720.0)).is_equal(84)
 	Loc.apply(Loc.EN)
 	var px := BigBeatCueView.fit_line(Loc.t(word), 84, 720.0)

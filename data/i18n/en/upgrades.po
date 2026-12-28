@@ -285,8 +285,8 @@ msgid "문자탄 · 번지는 글자"
 msgstr "Letter Shot · Spreading Ink"
 
 #: data/upgrades/sejong.tres:description
-msgid "기본 공격 번짐 범위 +30%"
-msgstr "Basic attack splash area +30%"
+msgid "기본 공격이 옆 적 하나에게 더 튀고 번짐 범위 +5%"
+msgstr "Basic attacks jump to 1 more nearby foe, splash area +5%"
 
 #: data/upgrades/sejong_major.tres:title
 msgid "정음진 · 두 겹 고리"
@@ -375,8 +375,8 @@ msgid "더 느리게 (속도 -20%)"
 msgstr "Slows harder (speed -20%)"
 
 #: data/upgrades/shin_saimdang.tres:title
-msgid "발묵 · 넓은 먹"
-msgstr "Ink Bloom · Wide Ink"
+msgid "발묵 · 긴 먹"
+msgstr "Ink Bloom · Long Stroke"
 
 #: data/upgrades/shin_saimdang.tres:description
 msgid "번짐 폭 +25%"
@@ -459,8 +459,8 @@ msgid "꽃잎이 3초간 남아 계속 피해"
 msgstr "Petals hang for 3s and keep cutting"
 
 #: data/upgrades/yi_sun_sin.tres:title
-msgid "해룡참 · 넓은 물결"
-msgstr "Dragon Cleave · Wide Wave"
+msgid "해룡참 · 굵은 용"
+msgstr "Dragon Cleave · Thick Dragon"
 
 #: data/upgrades/yi_sun_sin.tres:description
 msgid "베기 범위 +12%"
@@ -955,8 +955,8 @@ msgid "글자 고리가 끝날 때\n스물여덟 자가 사방으로 날아간�
 msgstr "As the ring ends, all 28 letters\nof his alphabet burst outward"
 
 #: data/upgrades/shin_saimdang.tres:title
-msgid "발묵 · 먹 튀김"
-msgstr "Ink Bloom · Ink Spatter"
+msgid "발묵 · 한 획 더"
+msgstr "Ink Bloom · Second Stroke"
 
 #: data/upgrades/shin_saimdang.tres:description
 msgid "번진 먹에서 방울 넷이 튀어\n떨어진 자리마다 먹이 번진다"
@@ -987,8 +987,8 @@ msgid "작은 별이 하나 더 떨어져 다시 친다"
 msgstr "A smaller star falls right after"
 
 #: data/upgrades/sejong.tres
-msgid "떨어지는 자리가 25% 넓어진다"
-msgstr "Impact area +25%"
+msgid "떨어지는 자리가 10% 넓어진다"
+msgstr "Impact area +10%"
 
 #: data/upgrades/sejong.tres
 msgid "별빛 줄이 30% 굵어진다"
@@ -1133,8 +1133,8 @@ msgstr "Small butterflies join: 2 extra bites"
 msgid "먹이 한 번 더 번진다"
 msgstr "Ink spreads once more"
 
-msgid "먹이 더 넓게 번진다"
-msgstr "Ink spreads wider"
+msgid "먹이 더 길게 뻗는다"
+msgstr "The ink stroke runs longer"
 
 msgid "화폭이 더 넓게 펼쳐진다"
 msgstr "The scroll unfurls wider"
@@ -1151,8 +1151,8 @@ msgstr "Crushes trapped foes 3 more times"
 msgid "꽃잎이 3초 동안 남아\n계속 친다"
 msgstr "Petals hang for 3s\nand keep cutting"
 
-msgid "먹 방울 넷이 튀어\n떨어진 자리에도 번진다"
-msgstr "Four drops leap from the ink\nand bloom where they land"
+msgid "같은 붓이 비스듬히\n한 획을 더 긋는다"
+msgstr "The same brush slants off\ninto one more stroke"
 
 msgid "풀벌레 · 한 놈 물기"
 msgstr "Swarm · Single Prey"
@@ -1205,11 +1205,11 @@ msgstr "Tide Strike · Undertow"
 msgid "맞은 졸병이 미끄러져\n다른 적과 부딪힌다"
 msgstr "Grunts you hit slide\nand crash into other foes"
 
-msgid "화폭 · 겹화폭"
-msgstr "Scroll · Twin Scroll"
+msgid "화폭 · 꽉 조임"
+msgstr "Scroll · Tight Grip"
 
-msgid "작은 화폭 하나가 옆 무리에\n한 번 더 펼쳐진다"
-msgstr "A smaller canvas also opens\non the crowd beside it"
+msgid "화폭에 가둔 적을\n더 세게 조인다"
+msgstr "The scroll grips harder\non every foe inside"
 
 msgid "해룡참이 더 멀리 닿는다"
 msgstr "Dragon Cleave reaches farther"
@@ -1252,6 +1252,12 @@ msgstr "Attack faster"
 
 msgid "걸음이 더 빨라진다"
 msgstr "Move faster"
+
+msgid "글자가 옆 적에게 더 튄다"
+msgstr "Letters jump to more foes"
+
+msgid "더 번지게"
+msgstr "More spread"
 
 msgid "벤 자리가 또 벤다"
 msgstr "The cut keeps cutting"
@@ -1322,11 +1328,14 @@ msgstr "3 more cuts"
 msgid "더 넓게"
 msgstr "Wider"
 
+msgid "더 길게"
+msgstr "Longer"
+
 msgid "용 한 마리 더"
 msgstr "1 more dragon"
 
-msgid "해룡참이 더 넓게 휘감는다"
-msgstr "Dragon Cleave sweeps wider"
+msgid "용이 더 굵어진다"
+msgstr "The dragon grows thicker"
 
 msgid "용이 한 마리 더 나간다"
 msgstr "One more dragon flies out"
@@ -1475,17 +1484,20 @@ msgstr "Butterflies spread to others"
 msgid "나비가 번진다"
 msgstr "Butterflies spread"
 
+msgid "먹이 한 번 더 뻗는다"
+msgstr "One more stroke of ink"
+
 msgid "먹 방울이 튀어 번진다"
 msgstr "Ink drops splash out"
 
-msgid "먹 방울이 튄다"
-msgstr "Ink splashes out"
+msgid "한 획 더"
+msgstr "1 more stroke"
 
-msgid "작은 화폭이 하나 더"
-msgstr "A second small scroll"
+msgid "화폭이 더 세게 조인다"
+msgstr "The scroll grips harder"
 
-msgid "화폭이 하나 더"
-msgstr "1 more scroll"
+msgid "꽉 조인다"
+msgstr "Tight grip"
 
 msgid "꽃잎이 옆 적에게 튄다"
 msgstr "Petals hop to others"
@@ -1531,8 +1543,8 @@ msgstr "Lightning lingers"
 msgid "벽력돌파 · 남은 벼락"
 msgstr "Bolt Rush · Lingering Bolt"
 
-msgid "길에 남은 벼락이 번쩍이며\n가까운 적에게 뻗는다"
-msgstr "The lingering bolt flashes\nand reaches for foes"
+msgid "달려간 길에 벼락이 남아\n네 번 더 친다"
+msgstr "Lightning stays on your path\nand strikes four more times"
 
 msgid "길 끝에 벼락이 몰린다"
 msgstr "Bolts hit one spot"
@@ -1596,16 +1608,16 @@ msgstr "Spilled ink gathers under the\nstrongest foe and bursts"
 msgid "화폭 · 풀리는 화폭"
 msgstr "Scroll · Unrolling Scroll"
 
-msgid "감긴 먹이 휘몰아쳐 풀린다"
-msgstr "Coiled ink whirls loose"
+msgid "먹이 바깥까지 휩쓴다"
+msgstr "Ink sweeps to the edge"
 
-msgid "감겼던 먹이 도로 풀리며\n바깥까지 휩쓴다"
-msgstr "The coiled ink unwinds\nand sweeps to the edge"
+msgid "화폭이 닫히면 먹이 풀리며\n바깥까지 휩쓴다"
+msgstr "As the scroll shuts, its ink\nunwinds and sweeps outward"
 
 msgid "화폭 · 조이는 화폭"
 msgstr "Scroll · Closing Scroll"
 
-msgid "감긴 먹이 센 적을 조인다"
+msgid "먹이 센 적을 감아 조인다"
 msgstr "Ink coils the strongest foe"
 
 msgid "먹이 가장 센 적을 감아 돌며\n꽉 조인다"
@@ -1614,14 +1626,32 @@ msgstr "Ink winds around the strongest foe\nand squeezes tight"
 msgid "매화 · 튀는 꽃잎"
 msgstr "Plum · Leaping Petals"
 
-msgid "매화 가지가 옆 적으로 뻗어\n꽃잎이 거듭 튄다"
-msgstr "Plum branches leap foe to foe\nand bloom on each"
+msgid "둘러 핀 매화 가지에서\n꽃잎이 옆 적으로 거듭 튄다"
+msgstr "Petals leap foe to foe\nfrom the ring of plum branches"
 
 msgid "꽃잎이 가장 센 적 위로 모여\n한꺼번에 쏟아진다"
 msgstr "Petals gather over the strongest foe\nand pour down like rain"
 
 msgid "꽃잎이 센 적에게 쏟아진다"
 msgstr "Petals pour on the strongest"
+
+msgid "피어난 그림"
+msgstr "Scroll Bloom"
+
+msgid "가둔 적에 꽃이 터진다"
+msgstr "Plum bursts on captives"
+
+msgid "화폭이 닫히는 순간\n큰 매화가 피어 가둔 적을 친다"
+msgstr "When the scroll closes,\na great plum blooms\nand strikes the captives"
+
+msgid "먹에서 난 나비"
+msgstr "Ink Butterfly"
+
+msgid "먹이 나비가 되어 난다"
+msgstr "Ink takes wing"
+
+msgid "번진 먹이 걷힐 때\n큰 나비가 되어 떼를 쓸고 간다"
+msgstr "As the ink dries, it folds into\na great butterfly that sweeps the crowd"
 
 #: data/upgrades/sejong_major.tres
 msgid "유성 · 쏟아지는 별"
@@ -1784,7 +1814,7 @@ msgid "물결 탄 칼바람"
 msgstr "Riding Gale"
 
 #: data/upgrades/yi_sun_sin_major.tres
-msgid "파도 끝에서 또 벤다"
+msgid "파도 뒤에 또 벤다"
 msgstr "A gale rides the wave"
 
 #: data/upgrades/yi_sun_sin_major.tres
@@ -1808,8 +1838,8 @@ msgid "휘감은 용이 앞 가득 물마루로\n부서져 적을 밀어낸다"
 msgstr "The coiled dragon breaks into a wide wave\nthat pushes foes back"
 
 #: data/upgrades/yi_sun_sin_major.tres
-msgid "파도격이 밀려간 끝에서 칼바람이 한 번 더 나간다"
-msgstr "Where Tide Strike ends, Blade Gale strikes once more"
+msgid "파도격을 쓰면 칼바람이 한 번 더 나간다"
+msgstr "Using Tide Strike sends Blade Gale out once more"
 
 #: data/upgrades/yi_sun_sin_major.tres
 msgid "반격이 들어가면 그 자리에서 해룡참이 솟아 둘레를 휘감는다"

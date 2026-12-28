@@ -14,6 +14,13 @@ extends Resource
 @export var span: float = 2.0
 ## 맞는 칸에 이미 그어진 몫.
 @export var start_k: float = 0.35
+@export_group("붓 (32 한 붓)")
+## 순신 기술의 파도 붓 그림 (파도격과 같은 wave_band): 있으면 몸을 이 그림의 색·붓결로 칠한다 (모양은 이 자료 그대로). 세기 brush_k.
+@export var brush: Texture2D
+@export_range(0.0, 1.0) var brush_k: float = 0.0
+## 앞날 물마루 띠 그림 (울돌목 물마루의 위쪽 가장자리)과 폭 (굵기의 몫).
+@export var crest: Texture2D
+@export_range(0.05, 0.5) var crest_w: float = 0.28
 @export_group("꼴")
 ## 날이 휜 정도, 획 깊이 (띠 폭의 몫), 밝은 날 선 굵기 (px).
 @export var bow: float = 0.55
@@ -43,9 +50,15 @@ extends Resource
 @export var cover: float = 0.0
 ## 안쪽으로 갈수록 비치는 몫 (0 = 몸이 꽉 찬 초승달, 0.7 = 날 선만 또렷).
 @export var inner_fade: float = 0.7
+## 갈필 꼬리 (12-27 순신 칼바람): 뒤쪽 절반이 가는 결로 갈라져 흩어지며 사라진다. 0 = 없음 (닫힌 칼날처럼 안 끝나게).
+@export_range(0.0, 1.0) var tail_split: float = 0.0
+## 굵기가 가장 두꺼운 자리 (작을수록 뿌리 쪽에서 눌러 굵게 시작, 1.25 = 가운데 조금 뒤).
+@export_range(0.4, 1.5) var hump_pow: float = 1.25
 ## 마른 붓털: 몸이 가는 결로 갈라지는 세기 (0 = 없음)와 촘촘함.
 @export var bristle: float = 0.0
 @export var bristle_n: float = 1.0
+## 거친 붓 (33): 가장자리 톱니·끊기는 날 선·갈라지는 끝. 0 = 매끈한 날 그대로.
+@export_range(0.0, 1.0) var rough: float = 0.0
 ## 나란히 긋는 줄 수와 사이 (부채꼴만, 반지름의 몫): 쌍낫 2, 발톱 3. 줄마다 그리기 한 번.
 @export var lines: int = 1
 @export var line_gap: float = 0.2

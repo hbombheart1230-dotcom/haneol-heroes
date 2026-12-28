@@ -83,7 +83,7 @@ func test_the_escort_waits_until_it_is_well_on_screen() -> void:
 	assert_bool(BossEscort._free(e, sp, esc)).is_true()
 
 
-## 화면 끝의 북은 아무도 안 부르고 (기다리지도 않고) 울린다. 안쪽이면 부른다.
+## 화면 끝의 북은 아무도 안 부르고 치지도 않는다. 안쪽이면 부른다.
 func test_only_a_drummer_you_can_see_calls() -> void:
 	var half := _camera()
 	var sd := GruntSquadData.get_default()
@@ -98,17 +98,17 @@ func test_only_a_drummer_you_can_see_calls() -> void:
 			e.attack._cooldown = 0.0
 			men.append(e)
 		for e in men:
-			e._melee_context()
+			EnemyMeleeContext.apply(e)
 			var to := player.global_position - e.global_position
 			e.brain.steer(to.normalized(), to.length())
 		GruntTurns.enter(GruntSquads.squad_of(men[0].brain.id), false, sd, now - 5.0)
 		BeatBuff.tick(drum, aura)
 		var s: Array = drum.get_meta(BeatBuff.META)
-		assert_int(int(s[0])).is_equal(BeatBuff.Phase.CUE)
+		assert_int(int(s[0])).is_equal(BeatBuff.Phase.CUE if inside else BeatBuff.Phase.REST)
 		assert_int((s[5] as Array).size()).override_failure_message("안쪽 %s" % inside).is_equal(int(inside))
 		# 안 보이는 북은 어려움에서 다음 무리를 앞당기지도 않는다
 		GruntSquads._relay_until = -INF
-		now += d.cue_time + 0.01
+		now += d.call_time + 0.01
 		BeatBuff.tick(drum, aura)
 		assert_float(GruntSquads._relay_until).override_failure_message("안쪽 %s" % inside).is_equal((now + d.rush_time) if inside else -INF)
 		for c in sp.get_children():

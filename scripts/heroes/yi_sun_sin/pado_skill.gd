@@ -45,16 +45,24 @@ extends SkillDef
 ## 0보다 크면 지나간 길을 echo_delay초 뒤 한 번 더 벤다 (피해 = 한 번 총 피해 × 이 비율). 이름에 ratio라 성장 배율이 다시 키우지 않는다.
 @export var echo_ratio: float = 0.0
 @export var echo_delay: float = 0.5
-@export var echo_bright: float = 0.6
+## 1.0 = 같은 밝기. 붓 띠는 밝기를 낮추면 옅어지지 않고 먹빛으로 검어진다 (12-26 세로 검은 줄), 그래서 낮추지 않는다.
+@export var echo_bright: float = 1.0
 @export_group("형 · 물길 남김 (사용자 12-13 '추천' 1)")
 ## 0보다 크면 파도격이 지나간 띠에 이 초만큼 물길(YiWaterPath)을 남긴다 — 다음 파도격마다 남은 물길이 다시 친다 (물길 따라).
 @export var leave_path_time: float = 0.0
 ## 남긴 물길 그림 (비면 그림 없이 판정만 — 12-18 '칼질 우선' 되짚어 베기: 다시 벨 때 연타 띠 한 줄만).
 @export var leave_path_tex: Texture2D
+## 남긴 물길 그림의 굵기·밝기 배 (1 = 그대로). 미는 물살(내달린 길이 또렷이 남는 변형)만 패가 키운다. 판정 폭은 그대로.
+@export var leave_path_thick: float = 1.0
+@export var leave_path_bright: float = 1.0
 
 @export_group("형 · 분신 (32, 되짚어 베기)")
 ## 0보다 크면 파도격을 쓸 때마다 delay초 뒤 남색 분신이 지난 길을 그대로 내달리며 벤다 (한 타 피해 × 이 비율, 가장 센 적에게 가장 크게). 0이면 없음.
 @export var shade_ratio: float = 0.0
+## 분신이 가장 센 적에게 주는 몫 배 (0 = HeroShade.STRONG_K 그대로).
+@export var shade_strong_k: float = 0.0
+## 가장 센 적이 아닌 적이 맞는 몫 배 (1 = 같게).
+@export var shade_crowd_k: float = 1.0
 @export var shade_data: MirrorCopyData
 
 @export_group("연타 그림 (연파)")
@@ -108,7 +116,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	if shade_ratio > 0.0:  # 형 '되짚어 베기' (32): 남색 분신이 0.5초 뒤 같은 길을 벤다
 		HeroShade.spawn(ctx, a, dir, length, width, maxi(roundi(damage_per_hit * hit_count * shade_ratio), 1), shade_data, self)
 	if leave_path_time > 0.0:  # 형 '되짚어 베기': 지금 친 띠를 기억 (이번 타는 위에서 이미 쳤으니 다음 파도격부터)
-		YiWaterPath.leave(ctx, a, b, width, leave_path_time, leave_path_tex)
+		YiWaterPath.leave(ctx, a, b, width, leave_path_time, leave_path_tex, leave_path_thick, leave_path_bright)
 	return run
 
 
@@ -122,11 +130,12 @@ func _echo(ctx: SkillContext, a: Vector2, b: Vector2) -> bool:
 	var big := grand and leave_path_time > 0.0  # 완성
 	if big:
 		YiGrandFinish.wave_back(self, ctx, a, b, echo_at())
+	var gen := CastLife.zone_of(ctx)  # 시전 때의 구역: 넘긴 뒤에는 옛 자리를 치지 않는다 (아스트라 12-27)
 	TickDelay.after(ctx.player, echo_at(), func() -> void:
-		if not (is_instance_valid(ctx.player) and ctx.player.is_inside_tree()):
+		if CastLife.over(ctx, gen):
 			return
 		if tex and not big:
-			YiSwingStroke.strip(ctx, tex, a, b, w * hit_band_k, hit_band_time, 0.05, echo_bright)  # 첫 벰의 60% 밝기로 한 번 더 (물길이 다시 밝아짐)
+			YiSwingStroke.strip(ctx, tex, a, b, w * hit_band_k, hit_band_time, 0.05, echo_bright)  # 첫 벰과 같은 밝기로 한 번 더
 		var first := true
 		ctx.remove_meta(HOLD_PUSH)
 		for en in ctx.enemies_near_segment(a, b, w * 0.5):

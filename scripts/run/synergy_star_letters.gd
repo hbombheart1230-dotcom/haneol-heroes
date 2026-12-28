@@ -159,6 +159,8 @@ func sky_box() -> Rect2:
 class LettersRun extends SkillRun:
 	const PATIENCE := 1.0  ## 성좌진이 이만큼(초) 안에 안 나가면 그만둔다
 
+	const CALM := 0.15  ## 성좌진의 먹금이 옅어지는 초
+
 	var eff: SynergyStarLetters
 	var glyph: JeongeumSkill
 	var ctx := SkillContext.new()  # 성좌진의 시전 상태와 나누지 않는다
@@ -168,6 +170,7 @@ class LettersRun extends SkillRun:
 	var _t := 0.0
 	var _go := INF
 	var _called := false
+	var _own: ConstellationSkill  ## 거듭 긋기를 빼기 전의 성좌진
 
 	func _init(p_eff: SynergyStarLetters, c: SkillContext, p_glyph: JeongeumSkill) -> void:
 		eff = p_eff
@@ -178,10 +181,15 @@ class LettersRun extends SkillRun:
 		ctx.projectile_scene = c.projectile_scene
 		ctx.enemy_source = c.enemy_source
 		ctx.hit_stop_enabled = c.hit_stop_enabled
-		ctx.skill = glyph
+		ctx.skill = glyph.duplicate() as SkillDef
+		ctx.skill.soldier_fill = PackedFloat32Array()  # 졸병 채움은 좁아진 고리의 몫이다: 짝패의 글자는 좁아지지 않았다
 		ctx.set_meta(EnemyFling.META_CAST, true)  # 졸병은 반 걸음만 밀린다 (멀리 날아가지 않게)
 		_before = _chains()
 		cancelled = true  # 성좌진의 발동 알림(소리·흔들림·점수)을 또 내지 않는다
+
+	## 마지막 자모가 찍히는 때 (_go부터 초).
+	func _stamped() -> float:
+		return eff.write + eff.beat * (eff.word.length() - 1)
 
 	## 지금 긋고 있는 별자리들.
 	func _chains() -> Array:
@@ -194,6 +202,8 @@ class LettersRun extends SkillRun:
 		if not is_instance_valid(ctx.player) or ctx.player.is_dead():
 			return cancel()
 		_t += delta
+		if chain and chain.hold and _t > _go - CALM:  # 글자가 찍히는 동안 검은 금은 가늘게, 마지막 자모가 찍힌 뒤 빠르게 걷힌다 (밝은 바닥에서 글자를 덮었다)
+			chain.hold.calm(clampf((_t - _go) / CALM + 1.0, 0.0, 1.0), clampf((_t - _go - _stamped()) / CALM, 0.0, 1.0))
 		if _called:  # 별 셋의 줄이 다 이어질 때까지 쥐고 있다가 (구역을 넘으면 cancel이 지운다) 끝난다
 			finished = not is_instance_valid(fx) or fx.linked >= fx.spots.size() - 1 or _t > _go + fx.over_at() + 0.5
 			return finished
@@ -207,25 +217,41 @@ class LettersRun extends SkillRun:
 		if chain.cancelled:
 			return cancel()
 		if _go == INF and chain.next >= chain.pts.size():
+			if _own and _foe() == null:  # 칠 적이 없다: 거듭 긋기가 제때 나온다
+				return _miss()
 			_go = _t + eff.wait_after(chain.skill)
 		if _t >= _go:
 			_called = true
 			_call()
 		return finished
 
-	## 완성의 거듭 긋기를 이 시전에서만 뺀다 (기술 자료는 그대로): 별이 된 글자의 줄이 대신 긋는다.
+	## 완성의 거듭 긋기를 이 시전에서만 맡아 둔다 (기술 자료는 그대로): 별이 된 글자의 줄이 대신 긋는다. 글자가 안 나오면 돌려준다 (_miss).
 	func _take_redraw() -> void:
 		if chain.skill.redraws > 0 and not StarForms.picked(chain.skill):
+			_own = chain.skill
 			chain.skill = chain.skill.duplicate() as ConstellationSkill
 			chain.skill.redraws = 0
 
+	## 지금 글자가 칠 적 (없거나, 기다리는 사이 다른 별자리가 글자를 불렀으면 null).
+	func _foe() -> Enemy:
+		return null if float(ctx.player.get_meta(eff._key(), -INF)) > SynergyMark.now() else StrongestFoe.of(eff.around(ctx, chain.pts))
+
+	## 글자가 안 나온다: 맡아 둔 거듭 긋기를 돌려주고 끝난다 (짝패를 골라서 약해지지 않게).
+	func _miss() -> bool:
+		if _own:
+			chain.skill = _own
+			chain.wait = maxf(chain.wait, 0.0)  # 기다리는 사이 밀린 줄이 한 틱에 몰려 나오지 않게
+		if chain and chain.hold:
+			chain.hold.calm(0.0)  # 옅어지던 검은 금도 성좌진 그대로
+		finished = true
+		return true
+
 	func _call() -> void:
-		if float(ctx.player.get_meta(eff._key(), -INF)) > SynergyMark.now():  # 기다리는 사이 다른 별자리가 불렀다
+		var foe := _foe()
+		if foe == null:
+			_miss()
 			return
 		var foes := eff.around(ctx, chain.pts)
-		var foe := StrongestFoe.of(foes)
-		if foe == null:
-			return
 		ctx.player.set_meta(eff._key(), SynergyMark.now() + eff.lock)
 		if ctx.fx and eff.label != "":
 			ctx.fx.add_label(ctx.player.global_position - Vector2(0, 120), eff.label, eff.color)

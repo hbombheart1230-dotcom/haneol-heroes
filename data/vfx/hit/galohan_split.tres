@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="AxeSplitData" format=3]
+
+; 갈로한 도끼가 가른 땅 (33): 값은 AxeSplitData 기본.
+[ext_resource type="Script" path="res://scripts/data/axe_split_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")

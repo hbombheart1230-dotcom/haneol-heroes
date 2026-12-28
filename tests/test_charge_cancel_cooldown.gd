@@ -99,7 +99,7 @@ func test_cancelled_run_before_it_fires_refunds_the_cooldown() -> void:
 	var fired := Fired.new()  # 나갔지만 아직 0타
 	r.caster._cd[SkillCaster.Slot.TAP] = 3.0
 	r.caster.runs.add(SkillCaster.Slot.TAP, fired)
-	var keep := SkillRun.new()  # 그만두지 않는 기술 (기본 cancel = false)
+	var keep := Keep.new()  # 그만두지 않는 기술
 	r.caster._cd[SkillCaster.Slot.DASH] = 4.0
 	r.caster.runs.add(SkillCaster.Slot.DASH, keep)
 	r.caster.cancel_runs()
@@ -115,6 +115,12 @@ func test_quake_before_landing_counts_as_unfired() -> void:
 	assert_bool(land.cancel()).is_true()
 	assert_bool(land.unfired()).is_false()  # 그만둔 뒤엔 끝남
 	assert_bool(SkillRun.new().unfired()).is_false()  # 기본: 나간 것으로 본다
+
+
+## 구역을 넘겨도 이어지는 진행.
+class Keep extends SkillRun:
+	func cancel() -> bool:
+		return false
 
 
 ## 착지 전처럼 아직 아무 일도 안 한 진행 (그만두면 cancelled).

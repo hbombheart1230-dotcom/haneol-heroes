@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="YiBraidData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/yi_braid_data.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")

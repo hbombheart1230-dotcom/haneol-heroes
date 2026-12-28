@@ -47,14 +47,24 @@ static func tick(e: Enemy) -> void:
 	e.set_meta(MORE, more(e) - 1)
 	var from: Vector2 = e.get_meta(LAST, p.global_position)
 	var at := PilsalFarSpot.pick(e.global_position, e.global_position - from, d.min_boss_px, d.min_boss_px * 0.95, AnswerView.reach(), PilsalPushPlan.space_of(e, p), p.global_position)
+	var far := at
+	var fake := false
+	if d.fake_seal and at.is_finite():  # 지옥: 늘 솟던 맞은편에는 금 간 가짜가, 진짜는 영웅에게 더 가까운 옆에
+		var near := PilsalFakeSeal.split(far, e.global_position, p.global_position, d, func(dir: Vector2) -> Vector2:
+			return PilsalFarSpot.pick(e.global_position, dir, d.min_boss_px, d.min_boss_px * 0.95, AnswerView.reach(), PilsalPushPlan.space_of(e, p), p.global_position))
+		fake = near.is_finite()
+		at = near if fake else far
 	var w := _spawn(e, d, sp, at if at.is_finite() else from)
 	if w:
 		if d.payoff_color.a > 0.0:  # 깨진 자리 → 다음 자리로 금이 달려간다 (어디로 가야 하는지)
 			PilsalPayoff.crack(from, w.global_position, d.payoff_color)
 		var next: Array[Enemy] = [w]
 		e.set_meta(BossPilsalAnswer.TARGETS, next)
+		if fake:
+			PilsalFakeSeal.stand(e, w, far, p, d)
 
 
 static func clear(e: Enemy) -> void:
 	e.remove_meta(MORE)
 	e.remove_meta(LAST)
+	PilsalFakeSeal.clear(e)

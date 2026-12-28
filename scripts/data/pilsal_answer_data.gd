@@ -89,6 +89,8 @@ enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS, COUNTER, LOB, VINE, LURE, 
 @export var wrap_min_px: float = 200.0
 ## 돌 자리: 시작할 때 이 반지름 둘레가 전장 안에 들도록 대장이 물러선다 (끝에 붙어 있을 때).
 @export var wrap_room_px: float = 235.0
+## 걸어 둔 채 던지는 돌 (PilsalLassoThrows, 33). 비면 서 있기만.
+@export var lasso_throw: LassoThrowData
 @export_group("숨죽이기 (STILL, PilsalStillAnswer)")
 ## 갈다합 (12-22 사용자 '추천'): 창 열고 still_from초부터 손을 떼고 still_sec초 이어서 가만히 있으면 겨냥을 놓치고 활시위가 끊어짐.
 ## 움직이거나 치거나 내닫거나 기술을 쓰면 처음부터. 밀려난 것·저절로 나가는 공격은 어긴 것이 아니다 (저절로 나가는 공격은 아예 멈춘다).
@@ -131,6 +133,24 @@ enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS, COUNTER, LOB, VINE, LURE, 
 func time_for(level: int, nth: int = 1) -> float:
 	var t := time_by_level[clampi(level, 0, time_by_level.size() - 1)] if time_by_level.size() > 0 else time
 	return minf(time_again, t) if nth > 1 and time_again > 0.0 else t
+
+
+var _modes := {}
+
+
+## 이 난이도(0 보통·1 어려움·2 지옥)의 답: hard_set·hell_set을 입힌 사본 (한 번 만들어 둔다). 바꿀 것이 없으면 자신.
+func at_mode(mode: int) -> PilsalAnswerData:
+	var over := hell_set if mode >= 2 else (hard_set if mode == 1 else {})
+	if over.is_empty():
+		return self
+	if not _modes.has(mode):
+		var o := duplicate() as PilsalAnswerData
+		o.hard_set = {}
+		o.hell_set = {}
+		for k: StringName in over:
+			o.set(k, over[k])
+		_modes[mode] = o
+	return _modes[mode]
 
 
 func wrap_deg_at(mode: int) -> float:
@@ -335,6 +355,23 @@ func reflect_need(level: int) -> int:
 @export var lure_stand_art: Texture2D
 @export var lure_snag: Texture2D
 @export var lure_art_px: float = 165.0
+@export_group("어려움·지옥에서 달라지는 것 (33, 메인 12-28)")
+## 그 난이도에서만 바꿔 읽는 칸 {칸 이름: 값} (at_mode). 비면 보통과 같다. 보통은 바꾸는 칸이 없다.
+@export var hard_set: Dictionary = {}
+@export var hell_set: Dictionary = {}
+## STILL: 창이 열리고 gaze_at초에 헤매던 눈길이 gaze_time초에 걸쳐 영웅을 한 번 스쳐 지나간다 (0 = 없음). 그림과 소리만 — 셈은 그대로.
+@export var gaze_at: float = 0.35
+@export var gaze_time: float = 0.0
+## LOB: 이 차례(0부터)의 침이 날아오다 slip_px만큼 옆으로 밀린다 (-1 = 없음). 떨어지기 slip_stop초 전에 멈춘다.
+@export var slip_nth: int = -1
+@export var slip_px: float = 150.0
+@export var slip_time: float = 0.7
+@export var slip_stop: float = 1.2
+## SEALS 하나씩: 둘째부터 금 가고 빛 죽은 가짜가 함께 솟는다 (PilsalFakeSeal). 영웅에게서 진짜보다 이만큼(px) 더 먼 데만.
+@export var fake_seal: bool = false
+@export var fake_farther: float = 60.0
+## REFLECT: 이 차례들(0부터) 가운데 하나는 불이 꺼져 온다 — 되받아도 안 세고 맞아도 안 다친다.
+@export var dud_shots: PackedInt32Array = PackedInt32Array()
 @export_group("")
 ## 푸는 법 한마디 (언제 뜨는지는 HintRule).
 @export var hint: String = ""

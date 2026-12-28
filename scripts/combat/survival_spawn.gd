@@ -76,7 +76,7 @@ static func tick(sp: EnemySpawner, _delta: float) -> void:
 			_enter_round(sp, run, k)
 		elif Engine.get_physics_frames() % RECALL_EVERY == 7:  # 다음 바퀴 그림을 뒤에서 읽어 두기 (새 종류 첫 등장 멈춤 방지)
 			var nr: Dictionary = run.round_at(k + 1)
-			sp.survival_load.warm_step(Array(nr["kinds"]) + [nr["formation"], nr["elite"]])
+			sp.survival_load.warm_step(Array(nr["kinds"]) + [nr["formation"], nr["elite"], nr["element"]])
 			sp.survival_load.reap()
 			sp.survival_load.drop_step(q.back_data())
 		for ev in run.due(sp.elapsed):
@@ -126,8 +126,8 @@ static func _enter_round(sp: EnemySpawner, run: SurvivalRounds, k: int) -> void:
 	sp.survival.at_round = k
 	var cur: Dictionary = run.round_at(k)
 	var nxt: Dictionary = run.round_at(k + 1)
-	sp.survival_load.hold(Array(cur["kinds"]) + [cur["formation"], cur["elite"]])
-	sp.survival_load.prefetch(Array(nxt["kinds"]) + [nxt["formation"], nxt["elite"]])
+	sp.survival_load.hold(Array(cur["kinds"]) + [cur["formation"], cur["elite"], cur["element"]])
+	sp.survival_load.prefetch(Array(nxt["kinds"]) + [nxt["formation"], nxt["elite"], nxt["element"]])
 	var table: Array[EnemyData] = []
 	var w := PackedFloat32Array()
 	var got: Array[EnemyData] = []
@@ -151,7 +151,8 @@ static func _elites(sp: EnemySpawner, run: SurvivalRounds, k: int, view: Rect2) 
 	var e := sp.survival_load.get_res(run.round_at(k)["elite"]) as EnemyData
 	if e == null:
 		return
-	var kit := sp.survival_scale.enemy(e, k, run)
+	var el := sp.survival_load.get_res(run.round_at(k)["element"]) as BossElementSet
+	var kit := sp.survival_scale.at_home(sp.survival_scale.enemy(e, k, run), el)
 	for i in sp.survival_data.elites_at(k):
 		SpawnWaves.warn(sp, kit, spawn_point(sp, sp.survival, body_view(view, e), sp.survival_data), true, 0.4 * i)
 

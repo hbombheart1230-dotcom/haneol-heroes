@@ -39,8 +39,9 @@ static func fire(s: BladeStormSkill, ctx: SkillContext, center: Vector2, dir: Ve
 static func _fly(s: BladeStormSkill, ctx: SkillContext, d: BladeCutData, center: Vector2, dir: Vector2, size: float, flight: float) -> void:
 	if ctx.fx == null or d == null:
 		return
-	var r := s.radius * size
-	var fx := BladeCutFx.cone(ctx.fx, d, center + dir * (FROM - r), dir, r, YiCrescentFx.last_deg(s), 1.0)
+	var deg := arc_deg(s)
+	var r := final_radius(s) * size / FINAL_K  # 막타(FINAL_K)의 현 = 맞는 줄 폭, 앞 셋은 그 비율로
+	var fx := YiCrescentFx.cone(ctx, ctx.fx, d, center + dir * (FROM - r), dir, r, deg, 1.0, s.look.crescent)
 	if fx == null:
 		return
 	var tw := fx.create_tween()
@@ -62,16 +63,16 @@ static func _pierce(s: BladeStormSkill, ctx: SkillContext, center: Vector2, dir:
 		if along < 0.0 or along > s.line_len:
 			continue
 		var id := en.get_instance_id()  # 번호로 쥔다: 나는 동안 지워진 적을 쥔 람다는 오류 줄을 낸다
-		var r := s.radius * FINAL_K
+		var r := final_radius(s)  # 그림(_fly)과 같은 반경
 		var lag := r - sqrt(maxf(r * r - minf(absf(rel.dot(dir.orthogonal())), r) ** 2, 0.0))  # 초승달 호는 옆으로 갈수록 배보다 뒤: 그림이 그 자리를 지날 때 맞는다
-		TickDelay.after(ctx.player, maxf(along - FROM + lag, 0.0) / speed, func() -> void:
+		TickDelay.after(ctx.player, minf(maxf(along - FROM + lag, 0.0) / speed, FINAL_FLY), func() -> void:  # 그림이 멎는 틀(FINAL_FLY) 뒤로 넘기지 않는다
 			var who: Enemy = instance_from_id(id) if is_instance_id_valid(id) else null
 			if ctx.stopped or who == null or not is_instance_valid(ctx.player) or ctx.player.is_dead():
 				return
 			if not s.on_line(center, dir, who.global_position):
 				return  # 비켜섰다
 			dmg_hit.call(who)
-			if not splashed[0] and s.vfx_hit != null:
+			if not splashed[0] and s.vfx_hit != null and not (who.reaction != null and who.reaction.is_down()):  # 누운 몸이 첫 먹 튐을 가져가지 않는다
 				splashed[0] = true
 				Feedback.vfx_burst(s.vfx_hit, who.global_position, dir, s.vfx_level))
 
@@ -92,6 +93,17 @@ static func _data(src: BladeCutData, flight: float) -> BladeCutData:
 
 static func _later(ctx: SkillContext, delay: float, fn: Callable) -> void:
 	YiSwingStroke.later(ctx, delay, fn)
+
+
+## 날아가는 초승달의 휜 각 (도): 완성의 막타와 같은 각. 줄로 좁힌 부채각(cone_k)이 아니라 좁히기 전 부채에서 구한다 — 각을 따라 크기가 줄어 작은 조각이 되던 것 (메인 12-27).
+static func arc_deg(s: BladeStormSkill) -> float:
+	var l := s.look.crescent
+	return minf(s.cone_deg / maxf(s.cone_k, 0.01) * l.last_arc_k, l.last_max_deg)
+
+
+## 막타 초승달의 그린 반경 (_fly와 _pierce가 같이 쓴다).
+static func final_radius(s: BladeStormSkill) -> float:
+	return visible_width(s) / (2.0 * sin(deg_to_rad(arc_deg(s)) * 0.5))
 
 
 ## 막타 초승달의 보이는 폭 (px, 날아가는 방향에 수직인 현) — 맞는 폭은 이것의 WIDTH_K배.

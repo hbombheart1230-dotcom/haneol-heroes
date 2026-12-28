@@ -40,6 +40,8 @@ extends Resource
 @export var erode_from: float = 1.0
 ## 붓 셰이더를 아예 안 씀 (그리기 묶음이 더 잘 묶인다).
 @export var plain: bool = false
+## 있으면 그림 밝기로 이 띠에서 색을 찾아 다시 칠한다 (왼쪽 = 어두운 곳). 움직임·모양은 그대로.
+@export var tone: GradientTexture1D
 @export_group("흐름 섞기 (방법 3)")
 ## 칸 i → i+1 흐름 그림 (tools/vfx/flipbook_flow.py, 같은 칸 배치, RG = 칸 UV 움직임). 있으면 칸 사이를 흐름으로 밀며 섞는다
 ## (6칸이 끊기지 않고 흐름). plain이면 안 씀.
@@ -143,7 +145,7 @@ func cell_uv(i: int) -> Rect2:
 
 ## 붓 셰이더가 필요한가 (하나라도 켜짐).
 func wants_shader() -> bool:
-	return not plain and (reveal_time > 0.0 or erode_from < 1.0 or boil_px > 0.0 or glow > 0.0 or flow != null or blend > 0.0)
+	return not plain and (reveal_time > 0.0 or erode_from < 1.0 or boil_px > 0.0 or glow > 0.0 or flow != null or blend > 0.0 or tone != null)
 
 
 ## 오버슈트 크기 배율 (나이 t초): 0.85에서 1 + overshoot까지 솟았다가 pop_time에 1.

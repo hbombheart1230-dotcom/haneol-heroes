@@ -12,6 +12,7 @@ uniform float life = 0.62;
 uniform float seed = 0.0;
 uniform float disc = 0.0;  // 1 = 둥근 판 하나
 uniform float snap = 0.0;  // 이때까지는 금 없는 온전한 얼음, 그 뒤 한꺼번에 깨진다 (초)
+uniform float solid = 0.0;  // 판의 몸이 제 색으로 차는 몫
 uniform vec2 up = vec2(0.0, -1.0);
 uniform vec4 hot : source_color = vec4(1.0);
 uniform vec4 core : source_color = vec4(0.9, 0.95, 1.0, 1.0);
@@ -20,7 +21,7 @@ uniform vec4 deep : source_color = vec4(0.2, 0.5, 0.6, 1.0);
 uniform vec4 ink : source_color = vec4(0.05, 0.16, 0.22, 1.0);
 
 const vec2 PLATE = vec2(64.0, 42.0);  // 판 하나의 크기 px
-const float RAYS = 9.0;                // 퍼지는 꼴: 한 바퀴의 조각 수
+uniform float rays = 9.0;              // 퍼지는 꼴: 한 바퀴의 조각 수
 const float CORNERS = 13.0;            // 둥근 판의 꼭짓점 수
 const float SPIKES = 18.0;             // 필살의 끝(snap): 뾰족한 자락과 파인 골이 번갈아 (짝수)
 
@@ -63,7 +64,7 @@ vec2 spot(vec2 c) {
 float corner(float k) {
 	float h = h1(k * 4.17 + seed * 23.0);
 	if (snap <= 0.0) {
-		return 1.0 - 0.26 * h;
+		return 1.0 - 0.26 * h * (1.0 - 0.55 * solid);  // 짙은 얼음은 덜 파여 맞는 자리를 채운다
 	}
 	return mod(k, 2.0) < 0.5 ? 1.0 - 0.42 * h * h : 0.56 + 0.26 * h;  // 길게 뻗은 것 몇, 나머지는 짧고 얕게 (고르면 만화의 "쾅"처럼 보였다)
 }
@@ -94,6 +95,12 @@ void fragment() {
 			float wedge = TAU / corners;
 			float part = (turn - k) * wedge;
 			rim = half_px.y * r0 * r1 * sin(wedge) / max(r0 * sin(part) + r1 * sin(wedge - part), 0.01) - length(mid);
+			if (solid > 0.0) {  // 짙은 얼음의 둘레는 반듯한 다각형이 아니라 서리가 번진 끝
+				float k_px = solid * min(half_px.y / 110.0, 1.0);
+				float frost = texture(noise_tex, px.yx / 31.0 - seed).r;
+				rim += k_px * ((texture(noise_tex, px / 95.0 + seed).r - 0.5) * 34.0 + (frost - 0.5) * 14.0);
+				rim = min(rim, min(half_px.x - abs(mid.x), half_px.y - abs(mid.y)) - k_px * frost * 14.0);  // 그림 네모의 끝에서 곧게 잘리지 않게
+			}
 		} else {
 			float tooth = px.x / 27.0 + (px.y > 0.0 ? 40.0 : 0.0);
 			float bite = mix(h1(floor(tooth) * 4.17 + seed * 23.0), h1((floor(tooth) + 1.0) * 4.17 + seed * 23.0), fract(tooth));
@@ -109,8 +116,8 @@ void fragment() {
 		if (spread) {
 			vec2 q = p - vec2(half_px.x, 0.0);
 			float r = max(length(q), 1.0);
-			u = vec2(sqrt(r / length(half_px)) * 3.6, atan(q.y, q.x) / TAU * RAYS);
-			scale = max(vec2(1.1 * r / max(u.x, 0.01), r * TAU / RAYS), vec2(8.0));
+			u = vec2(sqrt(r / length(half_px)) * 3.6, atan(q.y, q.x) / TAU * rays);
+			scale = max(vec2(1.1 * r / max(u.x, 0.01), r * TAU / rays), vec2(8.0));
 		} else {
 			u = (p + vec2(0.0, 10.0 * sin(p.x / 70.0 + seed * 6.0))) / PLATE;
 			scale = PLATE;
@@ -122,7 +129,7 @@ void fragment() {
 		vec4 b = vec4(0.0);
 		for (int n = 0; n < 9 && rim > 0.0; n++) {  // 둘레 밖은 셈하지 않는다 (폰)
 			vec2 c = g + vec2(float(n % 3) - 1.0, float(n / 3) - 1.0);
-			vec2 id = spread ? vec2(c.x, c.y < -0.5 ? c.y + RAYS : c.y) : c;
+			vec2 id = spread ? vec2(c.x, c.y < -0.5 ? c.y + rays : c.y) : c;
 			vec2 v = (c + spot(id) - u) * scale;
 			float d = dot(v, v);
 			if (d < f1) {
@@ -171,8 +178,9 @@ void fragment() {
 		float pair = h1((a.z + b.z) * 5.17 + (a.w + b.w) * 9.31 + seed * 3.0);
 		float w = next ? (6.2 * (1.0 - smoothstep(0.0, disc > 0.5 ? 1.5 : 0.85, (far + far_b) * 0.5)) + 1.0) * (0.35 + 0.9 * pair) * (pair < 0.18 ? 0.25 : 1.0) : 1.0;
 		w *= broken * (disc > 0.5 ? (snap > 0.0 ? 1.45 : 2.0) : 1.0) * (1.0 + 0.9 * flash);
+		w *= mix(1.0, min(half_px.y / 190.0, 1.0), solid);  // 짙은 얼음은 작은 판일수록 금이 가늘다: 먹빛 틈이 몸을 덮지 않게
 		float light = clamp(-(a.x * 0.5 + a.y * 0.8) / 40.0, -1.0, 1.0);  // 판마다 한쪽이 밝다
-		vec4 o = vec4(mix(body.rgb, hot.rgb, 0.5), 1.0) * clamp(0.16 + 0.12 * ra + 0.08 * light + 0.42 * fresh + 0.3 * (1.0 - broken) + 0.16 * heave * (ra - 0.3), 0.0, 0.72);  // 깨지기 전의 온전한 얼음은 또렷하게
+		vec4 o = vec4(mix(mix(body.rgb, deep.rgb, solid * (0.22 + 0.3 * ra) * (1.0 - 0.5 * light)), hot.rgb, max(0.5 - solid * (0.42 - 0.2 * light), 0.0)), 1.0) * clamp(0.85 * solid + 0.16 + 0.12 * ra + 0.08 * light + 0.42 * fresh + 0.3 * (1.0 - broken) + 0.16 * heave * (ra - 0.3), 0.0, 0.72 + 0.22 * solid);  // 깨지기 전의 온전한 얼음은 또렷하게
 		float lip = (1.0 - smoothstep(w * 0.5 + 0.5, w * 0.5 + 2.4, edge)) * (light > 0.0 ? 0.9 : 0.5) * mix(0.0, 1.0, broken);
 		lip = max(lip, (1.0 - smoothstep(0.6, 2.6, rim)) * 0.7);
 		o = vec4(hot.rgb * lip, lip) + o * (1.0 - lip);

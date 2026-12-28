@@ -1,0 +1,77 @@
+class_name SetPiecePainter
+extends RefCounted
+## 화면을 쓰는 장면의 그리기 뿌리 (33): SetPieceSceneData.painter()가 가리키는 스크립트가 이어받는다.
+## AllyShow가 예고 시작에 begin(), 그릴 때마다 paint(part)를 부른다 (HULL = 적·영웅 몸 아래, FIRE = 위 — body_under일 때 둘로).
+## 판정은 하지 않는다: 때와 자리는 sweep()의 획을 읽어 그림과 판정이 같은 순간에 닿게 한다. 순환 참조를 만들지 않게 느슨한 타입.
+
+var show: Node2D
+var reds: SetPieceReds  # 붉은 예고에 비키기
+var _pins: Dictionary = {}  # 번호 → 처음 나타난 때의 화면 왼쪽 위
+var _sides: Dictionary = {}  # 번호 → 영웅 둘레에 처음 들어올 때 정한 비켜 갈 쪽 (±1)
+var _eases: Dictionary = {}  # 번호 → 지금 적용 중인 비킴 양 (Vector2, 부드럽게 따라감)
+
+
+func _init(owner_show: Node2D) -> void:
+	show = owner_show
+	reds = SetPieceReds.new(show)
+
+
+func begin() -> void:
+	_pins.clear()
+	_sides.clear()
+	_eases.clear()
+	reds.reset()
+
+
+func paint(_part: int) -> void:
+	pass
+
+
+func view() -> Rect2:
+	return show.view_now()
+
+
+func warn() -> float:
+	return show.ev.data.warn_time
+
+
+func sweep() -> SetPieceSweepData:
+	return show.ev.data.sweep
+
+
+## 영웅 둘레를 비켜 가는 쪽: 둘레에 처음 들어올 때 한 번만 정한다 (영웅이 달려 부호가 바뀌어도 한 틀에 반대쪽으로 튀지 않게). 둘레를 벗어나면 잊는다.
+func dodge_side(i: int, raw: float, inside: bool) -> float:
+	if not inside:
+		_sides.erase(i)
+		return raw
+	if not _sides.has(i):
+		_sides[i] = raw
+	return _sides[i]
+
+
+## 비킴 양이 한 틀에 확 바뀌지 않게(최대 40px) 목표를 부드럽게 따라간다 (신라·4군·만주 같은 방식).
+func dodge_ease(i: int, target: Vector2) -> Vector2:
+	var old: Vector2 = _eases.get(i, Vector2.ZERO)
+	var cur := old.move_toward(old.lerp(target, 0.5), 40.0)  # 한 틀에 40px 넘게는 안 움직임
+	if target == Vector2.ZERO and cur.length() < 0.5:
+		_eases.erase(i)
+		return Vector2.ZERO
+	_eases[i] = cur
+	return cur
+
+
+## 땅에 붙은 그림 (말뚝·불꽃·거품)의 기준점: 처음 나타난 때의 화면 왼쪽 위에 박아 둔다. 영웅이 달려 화면이 움직여도 땅 위에서 미끄러지지 않게.
+## 판정도 그 순간의 화면으로 재므로 닿는 때는 서로 맞는다.
+func pin(key: int) -> Vector2:
+	if not _pins.has(key):
+		_pins[key] = view().position
+	return _pins[key]
+
+
+## 그림이 덮으면 안 되는 몸들 · 발이 at인 그림이 그 몸을 가리는가 (SetPieceReds).
+func leads() -> Array[Rect2]:
+	return reds.leads()
+
+
+static func near_lead(at: Vector2, bodies: Array[Rect2], clear: float, tall: float = 0.0) -> bool:
+	return SetPieceReds.near_lead(at, bodies, clear, tall)

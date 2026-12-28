@@ -2,14 +2,14 @@
 
 ; 적장 사냥 (12-23): 정예 → 중장 → 대장을 차례로, 끝없이 (사용자 12-23 "적장전도 무한"). 전부 전체판 (사용자 12-25, 앞 3칸 맛보기는 없앰). 기록 = 이긴 칸 수(한도 없음) → 짧은 시간.
 ; 칸 흐름 = flow_script (FoeHunt).
-; 판 끝 값 = 흐름의 result(main): n 이긴 칸 · t 초 · difficulty 0~2 (+ 덤 locked · note). 기록은 영웅 × 난이도마다.
+; 판 끝 값 = 흐름의 result(main): n 이긴 칸 · t 초 · difficulty 0~2 (+ 덤 locked · note). 기록은 영웅마다 하나 (12-26: 늘 보통에서 시작해 어려움 → 지옥으로 이어진다. 예전 난이도별 기록은 지우지 않고 가장 큰 것을 잇는다).
 [ext_resource type="Script" path="res://scripts/data/side_mode_data.gd" id="1"]
 
 [resource]
 script = ExtResource("1")
 id = &"hunt"
 title = "적장 사냥"
-blurb = "중장과 대장만 끝없이 온다"
+blurb = "보통에서 지옥까지 이어 싸운다"
 art_path = "res://assets/ui/boss_intro/waegun_commander.png"
 art_focus = Vector2(0.6, 0.31)
 flow_script = "res://scripts/game/foe_hunt.gd"
@@ -18,7 +18,6 @@ free = false
 free_steps = 0
 order_keys = PackedStringArray("n", "t")
 order_sign = PackedInt32Array(1, -1)
-by_difficulty = true
 line = "이긴 적장 {n}   ·   {t}"
 best = "최고 적장 {n} · {t}"
 clock_keys = PackedStringArray("t")

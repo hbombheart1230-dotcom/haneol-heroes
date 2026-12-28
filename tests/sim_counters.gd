@@ -6,7 +6,7 @@ extends RefCounted
 ##   kill_gap_max    물결에서 처치와 처치 사이 가장 긴 시간 (성질이 판을 끄는지)
 ##   boss_cc_t / boss_cc_max  우두머리가 기절·그로기(무력화)로 서 있던 시간 합·최장 연속 (12-10 필살 피하기 그로기 재기)
 ##   max_melee       동시 근접 수 최대 — 게임 무리 부르기 상한 셈 (BossFrameCalls.melee_alive: 우두머리 포함, 대형 구성원 빼고)에서
-##                   목책·깃발 같은 고정물(BossSim._fixture)만 뺀다 (부하가 아니다 — max_minions와 같은 규칙, 사임당 vs 사군 씨앗 11 목책 6)
+##                   목책·깃발 같은 고정물(SimAim.fixture)만 뺀다 (부하가 아니다 — max_minions와 같은 규칙, 사임당 vs 사군 씨앗 11 목책 6)
 
 var cc_t := 0.0
 var cc_max := 0.0
@@ -78,7 +78,7 @@ static func melee_now(sp: EnemySpawner) -> int:
 	var n := BossFrameCalls.melee_alive(sp)
 	for x in sp.get_children():
 		var en := x as Enemy
-		if en and en.formation == null and not en.is_queued_for_deletion() and not en.has_meta(EnemyDeathPose.META) and BossSim._fixture(en.data):
+		if en and en.formation == null and not en.is_queued_for_deletion() and not en.has_meta(EnemyDeathPose.META) and SimAim.fixture(en.data):
 			n -= 1
 	return n
 

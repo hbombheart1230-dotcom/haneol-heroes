@@ -17,15 +17,15 @@ extends SkillDef
 @export_group("큰 변형 · 감전 지대")
 ## 0보다 크면 내리친 경로 가운데에 이 시간(초) 감전 지대가 남는다.
 @export var field_time: float = 0.0
+@export var field_reach: PackedFloat32Array = PackedFloat32Array()  ## 넓게 0~4장의 지대 반지름 (px, 비면 길 폭). 줄이려던 것은 줄기의 폭이지 지대가 아니다 (12-26)
 @export var field_damage: int = 6
 ## 0보다 크면 (변형 꽂히는 벼락) 남은 전기가 길 끝으로 몰려와 이 안(px)의 가장 센 적에게 한 번 꽂힌다: 피해 = field_damage × field_final_hits.
 @export var field_final: float = 0.0
 @export var field_final_hits: float = 19.5
-## 0보다 크면 (변형 남은 벼락) 남은 전기가 길 양옆으로 이 거리(px)까지 번져 나간다 (ShockTrailZone).
+@export var field_final_share: float = 0.5  ## 꽂힌 적 둘레와 창길의 적이 받는 몫
+## 0보다 크면 (변형 남은 벼락) 달려간 벼락이 길에 남아 길 폭의 이 배 안을 네 번 더 친다 (ShockTrailZone).
 @export var field_spread: float = 0.0
-@export var field_limbs := PackedInt32Array([2, 4, 6, 6])  ## 번쩍일 때마다 적에게 뻗는 가지 수
-@export var field_shares := PackedFloat32Array([10.0, 3.0, 2.0, 2.0])  ## 가지 한 번 = field_damage × (졸병 · 정예 · 중장 · 대장)
-@export var field_far: float = 2.1  ## 길에서 먼 졸병이 받는 가지의 배율 (정예부터는 1)
+@export var field_shares := PackedFloat32Array([5.7, 3.0, 2.0, 2.0])  ## 한 번 = field_damage × (졸병 · 정예 · 중장 · 대장)
 @export_group("끌어모으기 (사용자 2026-11-29: 내닫은 뒤 끌어당기고 단단해짐)")
 ## 0보다 크면 벽력돌파가 나가는 순간 내닫은 길에서 이 거리(px) 안 적을 길 위 가장 가까운 점으로 끈다 (천둥이 모인 적에 맞는다).
 @export var gather_radius: float = 0.0
@@ -68,6 +68,16 @@ extends SkillDef
 @export var path_bolt_wait: float = 0.34  ## 천둥이 길을 태운 뒤 첫 벼락까지 (초)
 
 
+## 감전 지대의 반지름 (길 폭과 따로, 넓게 장 수마다).
+func field_wide() -> float:
+	return width if field_reach.is_empty() else field_reach[mini(SkillGrowthData.get_default().wide_cards(vfx_level), field_reach.size() - 1)]
+
+
+## 완성 (길에 전기가 남는 넓은 벼락): 완성의 획을 쓰고, 땅의 먹 얼룩은 없다.
+func fills_road() -> bool:
+	return field_time > 0.0 and width >= GwStroke.FILL_FROM
+
+
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	var b := ctx.player.global_position
 	var a := ctx.player.dash_start_position()
@@ -92,7 +102,7 @@ func ink_line(ctx: SkillContext, a: Vector2, b: Vector2) -> bool:
 		return false
 	var storm := _storm(ctx)
 	if storm:
-		storm.path_open(a, b, width)
+		storm.path_open(a, b, width, not fills_road(), CLEAR.x if clears_road() else 1.3)
 	if dash_ink_shake > 0.0:
 		ctx.shake(dash_ink_shake)
 	if dash_ink_sfx != &"" and Feedback.instance:
@@ -150,12 +160,28 @@ func path_strike(ctx: SkillContext, a: Vector2, b: Vector2, pair: LightningSkill
 	return ThunderRoad.strike(l, ctx, a, b, ThunderRoad.BOLTS if pair else path_bolts, path_bolt_beat, beat_interval * maxi(beats - 1, 0) + path_bolt_wait) if l else 0
 
 
+## 꽂히는 벼락은 창이 떠나기 전에 길의 금을 걷는다: 내닫는 순간의 금과 쾅의 금이 남는 초 (33, 그림만).
+const CLEAR := Vector2(0.9, 0.42 + FinalBoltZone.EMBER)
+
+
+func clears_road() -> bool:
+	return field_time > 0.0 and field_final > 0.0
+
+
+## 꽂히는 벼락은 길의 벼락을 가늘게 둔다: 남은 벼락과 같은 노란 덩이라 두 변형이 닮아 보였다. 힘은 창이 꽂히는 순간에 (메인 12-28, 그림만).
+const FAINT := 0.5
+
+
+func road_k(stroke: Array, i: int) -> float:
+	return GwStroke.swell(stroke, i, beats) * (FAINT if clears_road() else 1.0)
+
+
 ## 굵은 벼락 (마지막 쾅, 또는 한 번에 칠 때).
 func thunder(ctx: SkillContext, a: Vector2, b: Vector2) -> void:
 	HeroLine.note(ctx.player, ctx.skill, a, b)
 	var storm := _storm(ctx)
 	if storm:
-		storm.path_burn(a, b, width)
+		storm.path_burn(a, b, width, not fills_road(), CLEAR.y if clears_road() else 1.5)
 	var keep := vfx_impact
 	if storm:  # 그림은 GwStorm이 맡고, 여기서는 소리·떨림·무대 장치만
 		vfx_impact = GwStorm.quiet(keep)
@@ -210,18 +236,22 @@ class TrailRun extends SkillRun:
 				return finished
 		var targets := BeatHits.alive(ctx.enemies_near_segment(a, b, skill.width * 0.5))
 		var storm := skill._storm(ctx)
+		var stroke := storm.path_stroke(a, b, skill.width, skill.fills_road()) if storm else []  # 이 돌파의 벼락 한 획
+		var boom_stroke := GwStroke.again(stroke, skill.beats - 1, skill.width) if storm and skill.beats > 2 else stroke  # 마지막 쾅의 획: 남은 벼락은 이것이 길에 남은 것
 		if skill.beats <= 1:
 			for en in targets:
 				if ctx.hit(en, skill.damage):  # 실제로 맞은 적만 센다 (죽어서 지워지기 전인 적 제외)
 					hits += 1
 			if storm:
-				storm.path_run(a, b, skill.width)
+				storm.path_run(a, b, skill.width, stroke)
 			skill.thunder(ctx, a, b)
 		else:
 			var rake := BeatHits.start(ctx, (a + b) * 0.5, targets, skill.damage, skill.beats, skill.beat_interval,
 				skill.beat_last_weight, true, skill.beat_sfx)
 			hits = targets.size()
-			if storm:
+			if storm and skill.beats > 2:
+				storm.path_beat(stroke, skill.width, skill.beat_interval, skill.road_k(stroke, 0))  # 패: 첫 타도 같은 획
+			elif storm:
 				storm.arc(a, b)  # 우르릉: 가는 번개
 			ctx.shake(0.12)
 			var s := skill
@@ -229,13 +259,13 @@ class TrailRun extends SkillRun:
 			var pa := a
 			var pb := b
 			var boom := skill.beat_interval * (skill.beats - 1)
-			for i in range(1, skill.beats - 1):  # 많은 벼락: 는 박자마다 가는 벼락 한 줄 (두 타면 예전 그대로)
-				rake.schedule_fx(skill.beat_interval * i, func() -> void:
+			for i in range(1, skill.beats - 1):  # 한 번 더: 는 타마다 다른 모양의 획이 한 번 (두 타면 예전 그대로)
+				rake.schedule_fx(maxf(skill.beat_interval * i - GwStorm.BEAT_LEAD, 0.0), func() -> void:
 					if is_instance_valid(storm):
-						storm.path_beat(pa, pb, s.width))
+						storm.path_beat(GwStroke.again(stroke, i, s.width), s.width, s.beat_interval, s.road_k(stroke, i)))
 			rake.schedule_fx(maxf(boom - GwStorm.FALL, 0.0), func() -> void:  # 쾅 앞서 달리기 시작해 치는 순간 끝에 닿는다
 				if is_instance_valid(storm):
-					storm.path_run(pa, pb, s.width))
+					storm.path_run(pa, pb, s.width, boom_stroke, s.beats > 2 and not s.clears_road(), s.road_k(boom_stroke, s.beats - 1)))
 			rake.schedule_fx(boom, func() -> void: s.thunder(c, pa, pb))  # 쾅
 		hits += skill.path_strike(ctx, a, b, road)
 		if skill.field_time > 0.0:
@@ -247,7 +277,7 @@ class TrailRun extends SkillRun:
 			else:
 				z = DamageZone.new()
 			z.ctx = ctx
-			z.radius = maxf(a.distance_to(b) * 0.5, skill.width)
+			z.radius = maxf(a.distance_to(b) * 0.5, skill.field_wide())
 			z.duration = skill.field_time
 			z.interval = 0.35
 			z.damage = skill.field_damage
@@ -258,28 +288,30 @@ class TrailRun extends SkillRun:
 				z.no_art = true
 				z.damage = roundi(skill.field_damage * skill.field_final_hits)
 				z.reach = skill.field_final
+				z.share = skill.field_final_share
 				z.wait = calm
 				z.a = a
 				z.b = b
 				z.storm = storm
 			elif z is ShockTrailZone:
 				z.no_art = true
-				z.counts = skill.field_limbs
 				z.shares = skill.field_shares
-				z.far_k = skill.field_far
 				z.wait = calm
 				z.a = a
 				z.b = b
-				z.spread = skill.field_spread
+				z.width = ShockTrailZone.wide(skill)
+				z.stroke = GwStroke.widen(boom_stroke, a.distance_to(b), skill.width, z.width)
 				z.storm = storm
 			elif storm:  # 벼락 밭: 치는 순간마다 작은 벼락 (웅덩이 그림 대신)
 				z.no_art = true
 				var r := z.radius
 				var along := (b - a).normalized() if a.distance_squared_to(b) > 1.0 else Vector2.RIGHT
 				var wide := skill.width
+				var boom_at := skill.beat_interval * maxi(skill.beats - 1, 0) + 0.15  # 쾅이 식기 시작하면 감전 지대가 몸 아래에서 이어받는다
 				z.on_tick = func(_n: int) -> void:
 					if is_instance_valid(storm):
-						storm.field_tick(at, r, along, wide)
+						storm.field_tick(at, r, along, wide, z.interval if z._age + z.interval <= z.duration else 0.0,  # 마지막 뒤에는 남지 않는다
+							boom_stroke if z._age > boom_at else [])
 			ctx.add_to_world(z, at)
 		finished = true
 		return finished

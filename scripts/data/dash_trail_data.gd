@@ -26,3 +26,5 @@ enum Style { BRUSH, WAVE, BOLT, STARS }
 @export var flavor_count: int = 3
 ## 이보다 짧은 내닫기(px)는 획을 남기지 않는다.
 @export var min_length: float = 40.0
+## 구역을 넘는 내닫기에도 획을 남기나. 번개(광개토)는 끔: 영웅이 뛰어 떠난 빈 바닥에 짧은 번개만 덩그러니 찍혀 보인다 (33 사용자).
+@export var on_hop: bool = true

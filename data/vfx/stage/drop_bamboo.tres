@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="EventDropData" format=3]
+
+; 대숲 쓰러짐 (33): 죽림공 기꺾의 대나무 붓(PilsalBambooFall.stem)으로 세 줄기.
+[ext_resource type="Script" path="res://scripts/data/event_drop_data.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+kind = 1
+fall_time = 0.6

@@ -106,7 +106,7 @@ static func lunge(p: Player, def: SkillDef, dir: Vector2) -> void:
 ## 순간이동 세 벰 (CounterSlashSkill이 벰마다 쪽을 넘긴다): 벰 k는 k × blink_step초 뒤 그 쪽 blink_px 앞에 번쩍 + anims[k],
 ## 마지막 벰 뒤 blink_return초에 제자리.
 ## live: 거짓이 되면 남은 벰을 버린다 (칼바람 도중 떠남 — stop과 같이).
-static func blink(p: Player, def: SkillDef, dirs: Array[Vector2], stops: bool = true, live := Callable()) -> void:
+static func blink(p: Player, def: SkillDef, dirs: Array[Vector2], stops: bool = true, live := Callable(), px := -1.0) -> void:
 	var m := def.body_motion if def else null
 	var view := view_of(p)
 	if m == null or m.kind != BodyMotionData.Kind.BLINK or view == null or not p.is_inside_tree() or dirs.is_empty():
@@ -116,7 +116,7 @@ static func blink(p: Player, def: SkillDef, dirs: Array[Vector2], stops: bool = 
 		_at(p, m.blink_step * k, func() -> void:
 			if is_instance_valid(view) and (not live.is_valid() or live.call()):
 				_blink_beat(view, m, k, stops)
-				move(view, d * m.blink_px, m)
+				move(view, d * (m.blink_px if px < 0.0 else px), m)
 				look(view, d, m.blink_step + 0.1)
 				_play(view, m, k, m.blink_step, def.hero_over_fx, def.cast_lead))
 	_at(p, m.blink_step * dirs.size() + m.blink_return, func() -> void:

@@ -19,15 +19,14 @@ extends SkillDef
 ## 용이 휘감는 폭(도, 맞는 부채도 같다). 0이면 fan의 각도. 넓게 패가 키운다 (30: 길이 대신 폭).
 @export var cone_deg: float = 0.0
 @export_group("겹물결 (판 안 패)")
-## 켜면 더해진 베기가 같은 자리의 메아리 대신 큰 용 곁에 살짝 벌려 따라붙는 작은 용 (YiDragonRibs).
+## 켜면 더해진 베기가 같은 자리의 메아리 대신 서로 감기며 나아가는 꽈배기 용 (YiDragonBraid).
 @export var ribs: bool = false
-## 완성의 모습: 끔 = 29에 가깝게, 켬 = 발전시킨 것 (YiGrandFinish).
-@export var grand: bool = false
 ## 베기 횟수. 2 이상이면 beat_interval초마다 같은 자리를 다시 한 바퀴 벤다 (한 번에 피해 damage 그대로, 고리도 다시).
 @export var beats: int = 1
 @export var beat_interval: float = 0.10
 ## 덧타 한 번의 피해 = damage × 이 비율 (12-23 사용자 '너무 많이 나와서 계속 나오는 느낌': 절반). 이름에 ratio라 성장 배율이 다시 키우지 않는다.
 @export var beat_ratio: float = 0.5
+@export var boss_k: float = 1.0  ## 벰과 더해진 용이 대장에게 주는 피해 배율 (거듭 베기·변형은 아님)
 ## 덧타 번호(1부터)마다 뒤따르는 용의 크기·투명도 (갈수록 작고 옅게). 번호가 넘으면 마지막 값.
 @export var beat_look: PackedFloat32Array = PackedFloat32Array([0.8, 0.65, 0.5, 0.4])
 ## 거듭 베기 자국: 용 대신 바닥에 남는 옅은 물결 자국의 짙기 (피해는 그대로).
@@ -49,9 +48,12 @@ extends SkillDef
 ## 0보다 크면 휘감은 뒤 이 거리(px) 안 가장 센 적을 용이 한 번 문다 (피해 = damage × bite_ratio).
 @export var bite_reach: float = 0.0
 @export var bite_ratio: float = 1.3
-## 0보다 크면 휘감은 끝에서 물마루가 앞 부채(200도) 가득 한 번 터진다 (닿는 끝 = fan_reach × shatter_k, 피해 = damage × shatter_ratio, 바깥으로 shatter_launch px).
+## 완성 (두 줄 가득, 0보다 크면): 용들이 함께 물고, 마지막에 무는 용이 이만큼 더 세게 문다 (damage 대비, 대장은 finish_boss_ratio). 부서짐은 없다.
+@export var finish_ratio: float = 0.0
+@export var finish_boss_ratio: float = 0.5
+## 부서지는 용을 고른 때만 (완성은 0): 문 뒤 용들이 앞 부채 가득 한 번 터진다 (닿는 끝 = fan_reach × shatter_k, 피해 = damage × shatter_ratio, 바깥으로 shatter_launch px).
 @export var shatter_k: float = 0.0
-@export var shatter_ratio: float = 0.6
+@export var shatter_ratio: float = 2.0
 @export var shatter_launch: float = 150.0
 ## 부서지는 물마루가 대장에게 줄 몫 배 (졸병은 그대로).
 @export var shatter_boss_k: float = 1.0
@@ -79,6 +81,8 @@ extends SkillDef
 ## 게임은 물리 틱 45 (예전 그대로), 결정 시계가 있는 시뮬·시험은 0.75초 (= 60틱의 45).
 const FOLLOW_GAP_FRAMES := 45
 const FOLLOW_GAP := 0.75
+const HELD_PX := 100.0
+const HELD_RAD := 1.2
 const STORM_KEY := &"yi_storm_at"
 const STORM_COUNT := &"yi_storm_n"  # 영웅 meta: 지금까지 센 해룡참 수 (검기 폭풍은 storm_every번에 한 번)
 const RECUT_GEN := &"yi_recut_gen"  # 영웅 meta: 거듭 베기 자리 번호 (새로 베면 앞 자리 예약이 사라진다)
@@ -227,12 +231,52 @@ func fan_dir(ctx: SkillContext, center: Vector2) -> Vector2:
 
 ## 부채 안 적 (닿는 끝 + 적 몸, 각도는 반각 + 0.15 여유 — 반격 부채와 같음).
 func fan_targets(ctx: SkillContext, center: Vector2, dir: Vector2) -> Array[Enemy]:
-	return fan.targets(ctx, center, dir, fan_reach(), fan_deg())
+	var out := fan.targets(ctx, center, dir, fan_reach(), fan_deg())
+	if ribs:  # 대장은 그림의 끝(ring_edge_px 밖)에 몸이 닿으면 맞는다: 용이 몸에 닿았는데 빗나가지 않게 (32, 졸병은 그대로)
+		for en in fan.targets(ctx, center, dir, fan_reach() + ring_edge_px, fan_deg()):
+			if en.data != null and en.data.is_boss and not en in out:
+				out.append(en)
+	return out
 
 
-## 곁의 작은 용 한 마리 몫: delay초 뒤 부채 안 적 (그림은 YiDragonRibs가 따로).
-func rib_hit(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float) -> void:
-	_fan_cut(ctx, center, dir, delay, maxi(roundi(damage * beat_ratio), 1), 0.0, false, -1, 0.0)
+## 용 한 마리가 en에게 주는 피해 (대장은 on_boss를 더하고 boss_k배).
+func dmg_on(en: Enemy, dmg: int, on_boss: int = 0) -> int:
+	return maxi(roundi((dmg + on_boss) * boss_k), 1) if en.data != null and en.data.is_boss else dmg
+
+
+## 더해진 용 한 마리 몫: 무는 틀(delay초 뒤)에 부채 안 적 (그림은 YiDragonBraid가 따로). 밀어내기는 마지막 용만 (첫 벰 몫까지).
+func rib_hit(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float, last: bool = false, more: float = 1.0, held: Array[int] = []) -> void:
+	var together := YiDragonBraid.together(self)
+	var extra := finish_ratio if last else 0.0
+	var on_boss := roundi(damage * (finish_boss_ratio - finish_ratio)) if extra > 0.0 else 0
+	_fan_cut(ctx, center, dir, delay, maxi(roundi(damage * (beat_ratio * more + extra)), 1), knockback if last else 0.0, last and together, -1, 0.0, launch_px if last else 0.0, on_boss, held)
+
+
+## 더해진 용 한 마리가 휘감고 지나가며 (when(p) = 그 머리가 부채 자리 p를 지나는 때) 시전 때 부채 안 적을 차례로 때리고, 무는 때(when(1))에는 그새 들어선 적도 문다. 한 마리는 한 적을 한 번만. 밀기 없음.
+func rib_pass(ctx: SkillContext, center: Vector2, dir: Vector2, when: Callable, more: float = 1.0) -> void:
+	var targets := fan_targets(ctx, center, dir)
+	var shared := AnswerSplit.shares(targets, center, dir)
+	var plain := maxi(roundi(damage * beat_ratio * more), 1)
+	var done := {}
+	var cut := func(list: Array[Enemy]) -> void:
+		for en in list:
+			if not done.has(en.get_instance_id()):
+				done[en.get_instance_id()] = true
+				ctx.hit(en, AnswerSplit.dmg(shared, en, dmg_on(en, plain)), false)
+	for en in targets:
+		var who: Array[int] = [en.get_instance_id()]
+		TickDelay.after(ctx.player, float(when.call(fan_p(center, dir, en.global_position))), func() -> void:
+			if is_instance_valid(ctx.player) and ctx.player.is_inside_tree():
+				cut.call(still_near(who, center, dir)))
+	TickDelay.after(ctx.player, float(when.call(1.0)), func() -> void:
+		if is_instance_valid(ctx.player) and ctx.player.is_inside_tree() and ctx.player.global_position.distance_to(center) <= radius * 3.0:
+			cut.call(BeatHits.alive(fan_targets(ctx, center, dir))))
+
+
+## at이 부채를 휘감는 길의 어디쯤인가 (0 = 시작하는 끝, 1 = 무는 끝).
+func fan_p(center: Vector2, dir: Vector2, at: Vector2) -> float:
+	var half := deg_to_rad(fan_deg()) * 0.5
+	return clampf((InkDragonFx.sweep_side(dir, half) * dir.angle_to(at - center) + half) / maxf(half * 2.0, 0.001), 0.0, 1.0)
 
 
 ## 겹물결 (부채): delay초 뒤 같은 자리·쪽으로 다시 한 번 (그때 부채 안 적, 작은 밀기).
@@ -271,8 +315,21 @@ func _recut_trace(ctx: SkillContext, center: Vector2, dir: Vector2) -> void:
 		trace.modulate.a = recut_trace_alpha
 
 
+## 시전 때 부채 안에 있던 적(번호)은 그새 HELD_PX·HELD_RAD만큼 비켜서도 문다 (33: 무는 때가 늦어진 만큼 떼에 약해지지 않게).
+func still_near(held: Array[int], center: Vector2, dir: Vector2) -> Array[Enemy]:
+	var out: Array[Enemy] = []
+	for id in held:
+		var en := instance_from_id(id) as Enemy
+		if en == null or en.health == null or en.health.is_dead():
+			continue
+		var off := en.global_position - center
+		if off.length() <= fan_reach() + SkillContext.edge_of(en) + HELD_PX and absf(dir.angle_to(off)) <= deg_to_rad(fan_deg()) * 0.5 + HELD_RAD:
+			out.append(en)
+	return out
+
+
 ## 부채 다시 베기 한 번 (겹물결·거듭 베기 공용): delay초 뒤 그때 부채 안 적. 그림: 정리판·사임당식은 칼끝 용 다시 (물마루 없음).
-func _fan_cut(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float, dmg: int, push: float, stop: bool, gen: int = -1, look: float = 1.0) -> void:
+func _fan_cut(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float, dmg: int, push: float, stop: bool, gen: int = -1, look: float = 1.0, launch: float = 0.0, on_boss: int = 0, held: Array[int] = []) -> void:
 	TickDelay.after(ctx.player, delay, func() -> void:
 		if not is_instance_valid(ctx.player) or not ctx.player.is_inside_tree():
 			return
@@ -281,7 +338,7 @@ func _fan_cut(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float, dm
 		if ctx.player.global_position.distance_to(center) > radius * 3.0:
 			return  # 구역 넘기 뒤에는 옛 자리에서 베지 않는다
 		if look <= 0.0:
-			pass  # 곁의 작은 용: 그림은 YiDragonRibs가 띄운다
+			pass  # 더해진 용: 그림은 YiDragonBraid가 띄운다
 		elif gen >= 0:
 			pass  # 거듭 베기: 그림 없음 — 바닥 자국은 recut()이 한 장만 깔아 둔다 (12-23)
 		elif dragon:  # 12-18 '칼질 우선': 다시 벨 때도 칼끝 용만 (물마루 뺌) — 덧타는 갈수록 작고 옅게
@@ -299,8 +356,11 @@ func _fan_cut(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float, dm
 		else:
 			HaeryongLook.get_default().shape_crest(FanWaveFx.spawn(ctx, fan, center, dir, fan_reach() + ring_edge_px, vfx_level))
 		var hits := BeatHits.alive(fan_targets(ctx, center, dir))
+		for en in still_near(held, center, dir):
+			if not en in hits:
+				hits.append(en)
 		var shared := AnswerSplit.shares(hits, center, dir)  # 덧타도 같은 규칙 (12-23)
 		for en in hits:
 			if push > 0.0:
-				ComboSteps.push_out(en, center, 0.0, push)
-			ctx.hit(en, AnswerSplit.dmg(shared, en, dmg), stop))
+				ComboSteps.push_out(en, center, launch, push)
+			ctx.hit(en, AnswerSplit.dmg(shared, en, dmg_on(en, dmg, on_boss) if look <= 0.0 else dmg), stop))

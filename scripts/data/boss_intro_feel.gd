@@ -41,6 +41,8 @@ static var _cached: BossIntroFeel
 @export var front_name_scale: float = 1.15
 ## 인물이 밀려 들어오는 거리 (화면 폭 비율).
 @export var slide: float = 0.25
+## 그림 끝에서 잘린 몸(BossIntroData.cut)이 먹 가닥으로 끊기는 깊이 (그림 폭 비율, 위아래는 InkTornEdge.TOP_K배).
+@export var torn_depth: float = 0.18
 ## 먹 띠 높이 (화면 높이 비율)와 기울기 (라디안).
 @export var band_height: float = 0.42
 @export var band_tilt: float = -0.12

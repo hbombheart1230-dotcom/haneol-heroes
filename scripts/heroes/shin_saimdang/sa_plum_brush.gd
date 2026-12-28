@@ -1,6 +1,6 @@
 class_name SaPlumBrush
 extends RefCounted
-## 매화를 그 자리에서 붓으로 그리는 조각 (32): 부드럽게 휘는 갈먹 가지 하나, 다섯 꽃잎과 금빛 수술의 꽃 하나. 튀는 꽃잎(SaPlumFormFx)과 넓게(PlumTree)가 같이 쓴다.
+## 매화를 그 자리에서 붓으로 그리는 조각 (32): 부드럽게 휘는 갈먹 가지 하나, 다섯 꽃잎과 금빛 수술의 꽃 하나. 넓게(PlumTree)의 가지와 꽃, 튀는 꽃잎(SaPlumFormFx)의 꽃.
 ## 가지는 SaBrushBatch.STREAK, 꽃은 PETAL로 flush한다 (저마다 그리기 한 번). 가지 색은 매화 그림(plum.png)의 줄기에서 뽑은 것이라 한 그루로 보인다.
 
 const PETAL := preload("res://assets/vfx/plum_petal.png")

@@ -32,7 +32,7 @@ func _storm() -> BladeStormSkill:
 
 
 func _cuts() -> Array:
-	return ctx.fx.get_children().filter(func(n: Node) -> bool: return n is BladeCutFx)
+	return ctx.fx.get_children().filter(func(n: Node) -> bool: return n is BladeCutFx and not n.has_meta(&"head"))  # 앞머리 겹그림은 따로 센다
 
 
 func test_yi_uses_the_crescent_and_warms_it() -> void:
@@ -84,12 +84,12 @@ func _check_places(s: BladeStormSkill, l: YiCrescentData, dir: Vector2) -> void:
 	var before: Array = []
 	for k in 27:
 		var p := YiCrescentFx.place(s, Vector2.ZERO, dir, k)
-		assert_float((p[3] as Vector2).dot(dir)).is_greater(0.25)
+		assert_float(((p[1] as Vector2) - (p[0] as Vector2)).dot(dir)).override_failure_message("획은 앞으로 뻗음 k=%d" % k).is_greater(s.radius * 0.25)
 		var fx := BladeCutFx.play(world, l.cut, p[0], p[1], p[2], p[3])
 		for i in 21:
 			var at := fx.to_global(fx.at(i / 20.0, 0.0))
 			far = maxf(far, at.length())
-			assert_float(at.length()).override_failure_message("k=%d" % k).is_less_equal(s.radius * 1.05)
+			assert_float(at.length()).override_failure_message("k=%d" % k).is_less_equal(s.radius * 1.05 * l.reach_over)
 			assert_float(at.dot(dir)).override_failure_message("k=%d" % k).is_greater(-s.radius * 0.1)
 		fx.free()
 		if not before.is_empty():
@@ -98,16 +98,19 @@ func _check_places(s: BladeStormSkill, l: YiCrescentData, dir: Vector2) -> void:
 	assert_float(far).is_greater(s.radius * 0.9)
 
 
-## 다 모은 칼바람: 잔 칼마다 획 하나, 판정 순간에 다 그어져 있고, 또렷한 획(긋는 중 ~ 반쯤 마른)은 한 번에 셋까지.
-func test_drawn_by_the_hit_and_few_at_once() -> void:
+## 칼바람 (12-27): 줄은 5 + 많이 장 수. 칼 번호가 아니라 정한 박자(총 시간의 몫)에 하나씩 닿고, 또렷한 줄은 한 번에 셋, 앞 줄은 걷혀 나간다.
+func test_rows_come_one_by_one_on_the_beat_and_few_stay_clear() -> void:
 	var s := _storm()
 	var l := s.look.crescent
-	var at := s.cut_times(18, 1.1)
+	var total := 1.1
+	var at := s.cut_times(18, total)
+	var r := YiCrescentFx.rows(s, 18)
+	assert_int(r).is_equal(5)
 	for k in 17:
-		BladeStormFx.cut(ctx, s, Vector2.ZERO, Vector2.RIGHT, k, 18, at[k], at[k + 1] - at[k])
+		BladeStormFx.cut(ctx, s, Vector2.ZERO, Vector2.RIGHT, k, 18, at[k], at[k + 1] - at[k], false, at[17] - at[k])
 	var t := 0.0
 	var seen := {}
-	while t < 1.1:
+	while t < total:
 		for n in player.get_children():
 			if n is TickDelay:
 				(n as TickDelay).tick(FRAME)
@@ -115,28 +118,26 @@ func test_drawn_by_the_hit_and_few_at_once() -> void:
 		for c in _cuts():
 			if not seen.has(c.get_instance_id()):
 				seen[c.get_instance_id()] = true
-				var k := seen.size() - 1
-				if k > 0:
-					assert_float(t + l.cut.draw).override_failure_message("k=%d" % k).is_less_equal(at[k] + FRAME + 0.001)
-					assert_float(t + l.cut.draw).is_greater(at[k] - FRAME - 0.001)
+				var j := seen.size() - 1
+				if j >= r:
+					continue  # 줄이 다 놓인 뒤 칼마다 다시 긋는 획 (12-28)
+				assert_float(t + l.cut.draw).override_failure_message("row %d" % j).is_less_equal(YiCrescentFx.row_time(l, j, r, total) + FRAME + 0.001)
+				assert_float(t + l.cut.draw).is_greater(YiCrescentFx.row_time(l, j, r, total) - FRAME - 0.001)
 			var b := c as BladeCutFx
 			b.set_process(false)
 			b._t += FRAME
-			if b._t >= b.data.draw + b.data.hold + b.data.dry * 0.5:
-				b.free()
-		assert_int(_cuts().size()).is_less_equal(3)
-	assert_int(seen.size()).is_equal(17)
+	assert_int(seen.size()).is_greater(r)  # 줄 r개 + 그 뒤 칼마다 다시 그은 획
 
 
 ## 막타: 맞는 끝까지, 앞 부채만 (고리 아님). 넓게 패는 획도 길어지게, 완성은 작은 획이 먼저.
 func test_last_stroke_sweeps_the_fan_once() -> void:
 	var s := _storm()
-	assert_float(YiCrescentFx.last_deg(s)).is_between(150.0, 185.0)
+	assert_float(YiCrescentFx.last_deg(s)).is_between(70.0, 185.0)
 	s.cone_deg = 240.0
 	assert_float(YiCrescentFx.last_deg(s)).is_less_equal(185.0)
 	YiCrescentFx.last(ctx, s, Vector2.ZERO, Vector2.RIGHT, 0.0)
 	var fx := _cuts()[0] as BladeCutFx
-	assert_float(fx.at(0.7, 0.0).length()).is_equal_approx(s.radius, 0.5)
+	assert_float(fx.at(0.7, 0.0).length()).is_equal_approx(s.radius * s.look.crescent.last_over, 0.5)
 	fx.free()
 	YiCrescentFx.grand_last(ctx, s, Vector2.ZERO, Vector2.RIGHT, 0.5)
 	for i in 23:  # 0.38초: 작은 획만 나와 있다
@@ -152,8 +153,8 @@ func test_last_stroke_sweeps_the_fan_once() -> void:
 	assert_int(_cuts().size()).is_equal(2)
 	var small := YiCrescentFx.place(s, Vector2.ZERO, Vector2.RIGHT, 0)
 	s.radius *= 1.2
-	var big := YiCrescentFx.place(s, Vector2.ZERO, Vector2.RIGHT, 0)
-	assert_float((big[0] as Vector2).distance_to(big[1])).is_equal_approx((small[0] as Vector2).distance_to(small[1]) * 1.2, 0.5)
+	var big := YiCrescentFx.place(s, Vector2.ZERO, Vector2.RIGHT, 0)  # 닿는 끝이 넓어지면 획도 그만큼 앞으로 길어진다
+	assert_float((big[1] as Vector2).length()).is_equal_approx((small[1] as Vector2).length() * 1.2, 1.0)
 
 
 ## 그만두면 (구역 넘기) 남은 획은 안 나온다.
@@ -166,3 +167,20 @@ func test_stopped_context_draws_no_more() -> void:
 			if n is TickDelay:
 				(n as TickDelay).tick(FRAME)
 	assert_int(_cuts().size()).is_equal(0)
+
+
+## 12-27: 획마다 앞머리만 적 위에 한 겹 더 (보이는 길이 head_span, 절대 z) — 몸은 적 아래 그대로.
+func test_each_stroke_has_a_head_over_the_enemies() -> void:
+	var s := _storm()
+	var l := s.look.crescent
+	assert_float(l.head_span).is_between(0.1, 0.4)
+	var d := YiCrescentFx.head_data(l.cut, l)
+	assert_float(d.span).is_equal(l.head_span)
+	assert_float(d.dry).is_less_equal(0.04)
+	assert_float(l.cut.span).is_equal(2.0)  # 몸 자료는 그대로
+	YiCrescentFx.cut(ctx, s, Vector2.ZERO, Vector2.UP, 0, 0.0, 0.1)
+	var heads := ctx.fx.get_children().filter(func(n: Node) -> bool: return n is BladeCutFx and n.has_meta(&"head"))
+	assert_int(heads.size()).is_equal(1)
+	assert_int((heads[0] as BladeCutFx).z_index).is_equal(l.head_z)
+	for n in ctx.fx.get_children():
+		n.free()

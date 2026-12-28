@@ -46,6 +46,9 @@ func depth(at: float) -> float:
 
 
 func _physics_process(delta: float) -> void:
+	if ctx and over():  # DamageZone와 같은 규칙
+		queue_free()
+		return
 	_age += delta
 	_wait -= delta
 	if _wait <= 0.0 and ctx:

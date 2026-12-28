@@ -89,14 +89,13 @@ func _on_purchase_changed() -> void:
 
 
 ## 판을 연다. 전장 자료를 끝내 못 읽으면 (StageShelf.full이 null) 빈 전장 대신 전장 목록으로 돌아가 까닭을 알린다.
-## 고른 전장·원정·다시 하기·적장 사냥 칸이 모두 여기를 지난다.
+## 고른 전장·원정·다시 하기·적장 사냥의 첫 전장이 모두 여기를 지난다.
 func _run_or_list() -> void:
 	var card := RunPick.card_by_id(main, main.run_stage_id())
 	if card == null or StageShelf.full(card) != null:
 		main.begin_run()
 		return
 	push_warning("[HH] 전장을 못 읽음: %s" % card.id)
-	FoeHunt.keep_won(main)  # 사냥 도중이면 이긴 칸까지는 기록에
 	GameSettings.back_to_stage_list()
 	if not wants_stage_list():  # 목록이 없는 판 (시험): 예전 그대로
 		main.begin_run()

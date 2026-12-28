@@ -27,6 +27,8 @@ static func make(e: Enemy, a: PilsalStillAnswer) -> PilsalStillView:
 	v.z_as_relative = false
 	v.z_index = 7
 	e.get_parent().add_child(v)
+	if a.rule.gaze_time > 0.0:  # 지옥: 헤매던 눈길이 한 번 스쳐 지나간다
+		PilsalGaze.make(v, e, a.rule)
 	return v
 
 

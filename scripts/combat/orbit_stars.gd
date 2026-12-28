@@ -7,10 +7,10 @@ var star_art: Texture2D
 var star_px: float = 56.0
 ## 별 뒤로 끌리는 붓 꼬리 (라디안, 0이면 없음)와 굵기(px).
 var tail: float = 0.0
-var tail_px: float = 34.0
-var tail_color := Color(1.0, 0.82, 0.4, 1.0)
-var tail_ink := Color(0.08, 0.06, 0.05, 0.6)  # 밑 먹 그림자
-const TAIL_ART := preload("res://assets/vfx/brush_line.png")  # 머리가 굵고 끝이 가늘게 빠지는 한 획 (굵기는 그림이 줄인다)
+var tail_px: float = 32.0
+var tail_from: float = 0.05  # 획의 머리는 별 그림 밑에서 시작한다 (라디안, tail은 별부터 끝까지)
+var tail_faint: float = 0.85  # 오래 켜져 있는 그림: 영웅과 적 예고를 가리지 않게 옅게
+var _tails: MeshInstance2D
 
 
 ## n개 별 고리 (glyphs는 수만 센다: 글자로 그리지 않는다).
@@ -33,38 +33,36 @@ static func make(p_ctx: SkillContext, n: int, r: float, life: float, dmg: int, i
 	return o
 
 
+func _ready() -> void:
+	super()
+	if star_art and tail > 0.0:
+		_make_tails(glyphs.length())
+
+
 func _draw() -> void:
 	if star_art == null:
 		return
 	var fade := clampf((duration - age()) / 0.4, 0.0, 1.0) * clampf(age() / 0.2, 0.0, 1.0)
 	var n := glyphs.length()
 	var s := Vector2.ONE * star_px
-	if tail > 0.0:
-		_draw_tails(n, fade)
+	if _tails:
+		_tails.rotation = _glyph_angle(0, n)
+		(_tails.material as ShaderMaterial).set_shader_parameter("faint", tail_faint * fade)
 	for i in n:
 		draw_texture_rect(star_art, Rect2(_glyph_at(i, n) - s * 0.5, s), false, Color(1, 1, 1, fade))
 
 
-## 붓 획을 도는 길을 따라 휘어 별마다 뒤에 붙인다: 별 쪽이 굵고 끝은 가늘게 빠진다. 별이 몇이든 그리기 한 번.
-func _draw_tails(n: int, fade: float) -> void:
+## 붓 획을 도는 길을 따라 휘어 별마다 뒤에 붙인다 (33: 별에서 가장 굵고 털마다 다른 길이로 빠지는 획. 붓 그림은 배가 불러 노란 잎으로 보였다). 별이 몇이든 그물 하나, 그리기 한 번. 도는 것은 그물을 돌린다.
+func _make_tails(n: int) -> void:
 	const SEG := 12
-	var pts := PackedVector2Array()
-	var cols := PackedColorArray()
-	var uvs := PackedVector2Array()
-	var idx := PackedInt32Array()
-	for q in n * 2:  # 먹 그림자를 모두, 그다음 빛
-		var ink := q < n
-		var head := _glyph_angle(q % n, n)
-		for k in SEG + 1:
-			var f := float(k) / SEG
-			var d := Vector2.from_angle(head - signf(spin_speed) * tail * f)
-			var w := tail_px * 0.5 * (1.4 if ink else 1.0)
-			var base := tail_ink if ink else tail_color
-			var c := Color(base, base.a * fade * (1.0 - f * f))
-			var at := pts.size()
-			pts.append_array([d * (radius - w), d * (radius + w)])
-			cols.append_array([c, c])
-			uvs.append_array([Vector2(f, 0), Vector2(f, 1)])
-			if k < SEG:
-				idx.append_array([at, at + 1, at + 2, at + 1, at + 3, at + 2])
-	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, pts, cols, uvs, PackedInt32Array(), PackedFloat32Array(), TAIL_ART.get_rid())
+	var ways: Array[PackedVector2Array] = []
+	for q in n:
+		var way := PackedVector2Array()
+		for k in SEG + 1:  # 꼬리 끝 → 별
+			way.append(Vector2.from_angle(TAU * q / n - signf(spin_speed) * lerpf(tail, tail_from, float(k) / SEG)) * radius)
+		ways.append(way)
+	_tails = MeshInstance2D.new()
+	_tails.mesh = SjBrushMesh.ribbons(ways)
+	_tails.material = SjBrushMesh.material({"kind": 1, "fly": 1.0, "age": 1.0, "tail": 1.0, "thick": tail_px * 0.5, "heat": 0.3, "hairs": 5.0, "faint": 0.0})
+	_tails.show_behind_parent = true  # 별이 꼬리 앞에
+	add_child(_tails)

@@ -19,12 +19,19 @@ uniform float drift_reach = 0.9;
 uniform float drift_time = 0.45;
 uniform float settled = 0.0; // 눈발이 가라앉은 몫
 uniform float cracked = 0.0; // 금이 사라진 몫
+uniform float hump_pow = 1.25;
 uniform float span = 2.0;   // 한 번에 보이는 길이 (길의 몫)
 uniform float cover = 0.0;  // 안쪽 붓결 채움
 uniform float inner_fade = 0.7; // 안쪽으로 갈수록 비치는 몫
 uniform float bristle = 0.0;    // 마른 붓털: 몸이 가는 결로 갈라지는 세기 (0 = 없음)
+uniform float tail_split = 0.0; // 갈필 꼬리: 뒤쪽이 가는 결로 갈라져 사라짐
 uniform float bristle_n = 1.0;  // 그 결의 촘촘함
 uniform float draw_t = 0.08;
+uniform float rough = 0.0;      // 거친 붓 (33, 매끈하게 닫힌 날 금지): 가장자리 톱니, 끊기는 날 선, 갈라지는 끝. 0 = 그대로
+uniform sampler2D brush_tex : source_color, repeat_disable, filter_linear;  // 순신 기술 붓 (파도격 wave_band): 모양은 그대로 두고 색·붓결만 읽는다 (길이 따라 한 번 늘림)
+uniform float brush_k = 0.0;
+uniform sampler2D crest_tex : source_color, repeat_disable, filter_linear;  // 위쪽 물마루 가장자리 띠 (wave_crest_strip)
+uniform float crest_w = 0.28;  // 앞날 띠의 폭 (초승달 굵기의 몫)
 uniform float leaf_life = 0.6;
 uniform float leaf_px = 13.0;
 uniform float leaf_fly = 110.0;
@@ -73,8 +80,8 @@ void fragment() {
 		COLOR = vec4(leaf_c, 1.0);
 	} else {
 		float s = UV.x;
-		float d = UV.y;
-		float hump = sin(PI * pow(clamp(s, 0.0, 1.0), 1.25));
+		float d = UV.y + (n(vec2(s * len * 0.045 + seed * 7.0, seed)) - 0.5) * 26.0 * rough;
+		float hump = sin(PI * pow(clamp(s, 0.0, 1.0), hump_pow));
 		float q = d / (band_w * depth * pow(max(hump, 0.0), mix(0.85, 0.3, blunt)) + 1.0);
 		float x = s * len / band_w;
 		float wob = n(vec2(x * 0.10 + seed, seed * 3.0)) - 0.5;
@@ -86,15 +93,46 @@ void fragment() {
 		float f = 0.74 + cover - q * 1.75 + (st - 0.5) * 2.3 + (fi - 0.5) * 1.5 + hair * 3.4;
 		float keep = st * 0.6 + fi * 0.4 + 0.05 - (burn * 1.7 - 0.75 * s - 0.25 * (1.0 - q));
 		float al = smoothstep(0.0, 0.16, f) * smoothstep(0.0, 0.10, keep) * tip * step(0.0, q) * (1.0 - smoothstep(0.92, 1.0, q));
-		al *= 1.0 - inner_fade * smoothstep(0.08, 0.8, q);
+		al *= 1.0 - inner_fade * (1.0 - 0.6 * brush_k) * smoothstep(0.08, 0.8, q);  // 붓 모드: 몸이 바닥에 덜 비침 (어두운 바닥에서 묻히지 않게)
+		if (tail_split > 0.0) {  // 길이로 흐르는 가는 결: 끝으로 갈수록 결 사이가 비어 흩어진다
+			float strand = n(vec2(x * 0.03 + seed * 2.0, q * 9.0 + seed * 7.0)) * 0.7 + n(vec2(x * 0.09 + seed, q * 21.0)) * 0.3;
+			float t = smoothstep(0.45, 1.0, s);
+			al *= mix(1.0, smoothstep(0.18 + 0.5 * t, 0.34 + 0.5 * t, strand), tail_split * t);
+		}
 		float tone = 0.60 - 0.85 * smoothstep(0.0, 0.45, q) + (fi - 0.5) * 0.9 + (st - 0.5) * 0.5 + hair * 1.5;
 		vec3 c = mix(deep_col.rgb, body_col.rgb, smoothstep(0.0, 0.35, tone));
 		c = mix(c, core_col.rgb, smoothstep(0.42, 0.75, tone));
+		if (brush_k > 0.0) {  // 파도격과 같은 색: wave_band의 밝고 어두움만 읽어 쪽빛 ↔ 흰색 사이로 입힌다 (잿빛·검정 없음, 불투명). 무늬는 길이 전체에 고르게
+			vec4 bt = texture(brush_tex, vec2(0.15 + 0.3 * clamp(s, 0.0, 1.0), clamp(q, 0.0, 1.0)));  // 가는 꼬리 구간을 길이 쪽으로 늘려 읽음: 길이를 따라 흐르는 결
+			float L = mix(0.3, clamp(dot(bt.rgb, vec3(0.333)) * 1.25, 0.0, 1.0), bt.a);
+			vec3 wc = mix(deep_col.rgb, body_col.rgb, smoothstep(0.05, 0.45, L));
+			wc = mix(wc, hot_col.rgb, smoothstep(0.82, 0.98, L) * 0.85);  // 흰 결은 아주 밝은 곳에만 (몸의 25% 이하)
+			float streak = smoothstep(0.62, 0.8, n(vec2(x * 0.02 + seed * 3.0, q * 4.2 + seed)));  // 길이로 흐르는 옅은 밝은 결 두세 줄
+			wc = mix(wc, min(wc * 1.35, vec3(1.0)), streak * 0.8 * smoothstep(0.1, 0.3, q));
+			if (q < crest_w) {  // 앞날: 울돌목 물마루 그림의 위쪽 가장자리 (말린 거품) 를 길이 방향으로. 바깥 모양도 그림의 알파를 따른다 (판정은 그대로)
+				float u = clamp(0.56 - 0.1 * fract(seed * 7.3) + 0.42 * clamp(s, 0.0, 1.0), 0.0, 1.0);  // 거품이 촘촘한 머리 쪽 구간: 앞날을 따라 끊김 적게
+				vec4 ct = texture(crest_tex, vec2(u, clamp(q / crest_w, 0.0, 1.0)));
+				wc = mix(wc, ct.rgb, ct.a);
+				al *= mix(1.0, smoothstep(0.2, 0.7, ct.a), 1.0 - smoothstep(0.0, 0.5, q / crest_w));
+			}
+			c = mix(c, wc, brush_k);
+			al = mix(al, al * (1.0 - 0.6 * smoothstep(0.82, 1.0, q) * (1.0 - bt.a)) + (1.0 - al) * 0.0, brush_k);  // 바닥이 비치는 곳은 꼬리 끝만
+		}
 		// 날 선: 양 끝으로 가늘어지는 밝은 줄, 바깥에 가는 먹 한 올
 		float taper = pow(max(sin(PI * clamp(s, 0.0, 1.0)), 0.0), mix(0.5, 0.18, blunt));
 		float ew = max(edge_px * taper * mix(0.7, 1.25, s) * (0.7 + 0.6 * st), 0.01);  // 꼬리는 가늘고 끝 쪽이 굵게
 		float line = (1.0 - smoothstep(ew * 0.55, ew, abs(d - ew * 0.6))) * tip * smoothstep(0.0, 0.12, keep + 0.22) * step(0.6, ew);
 		float rim = (1.0 - smoothstep(1.2, 2.6, abs(d + 1.2))) * tip * taper * (1.0 - smoothstep(0.55, 1.0, burn + (fi - 0.5) * 0.5));
+		if (rough > 0.0) {  // 날 선과 먹 테는 토막으로 끊기고, 끝 쪽은 댓잎처럼 두세 갈래로
+			float cut = smoothstep(0.42, 0.52, n(vec2(s * len * 0.022 + seed * 9.0, 0.37)));
+			line *= mix(1.0, cut, rough);
+			rim *= mix(1.0, cut, rough);
+			float fork = smoothstep(0.40, 0.50, n(vec2(x * 0.25 + seed, q * 3.6 + seed * 4.0)));
+			float tail = rough * smoothstep(0.55, 0.85, s);
+			al *= mix(1.0, fork, tail);
+			line *= mix(1.0, fork, tail);
+			rim *= mix(1.0, fork, tail);
+		}
 		vec4 o = vec4(0.0);
 		if (crack > 0.0) {  // 언 바닥의 금 다섯: 획에서 비스듬히 누워 갈라진다. 뿌리는 굵고 끝은 가늘고, 한 번 꺾이며 가지 하나
 			float px = s * len;
@@ -135,7 +173,7 @@ void fragment() {
 			float back = smoothstep(-0.02, 0.10, head - s) * (1.0 - smoothstep(0.42, 0.74, s)) * smoothstep(0.02, 0.14, s) * step(0.0, d);
 			o = over(o, mix(core_col.rgb, hot_col.rgb, gust), gust * back * drift * 0.8 * (1.0 - smoothstep(0.15, 0.8, settled)));
 		}
-		o = over(o, ink_col.rgb, rim * 0.8);
-		COLOR = over(o, hot_col.rgb, line);
+		o = over(o, ink_col.rgb, rim * mix(0.8, 0.35, brush_k));
+		COLOR = over(o, hot_col.rgb, line * (1.0 - brush_k));  // 붓 모드: 매끈한 흰 날 선 없음 (바깥 끝은 거품 그림의 알파가 끝낸다)
 	}
 }

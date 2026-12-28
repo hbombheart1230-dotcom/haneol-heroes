@@ -27,3 +27,8 @@ func on_melee(_player: Player, _en: Enemy, dmg: int) -> int:
 ## 기술이 나가기 직전 (SkillCaster.cast, ctx.skill은 정해짐). 덧붙는 진행(이어 치기·여진 등)이 있으면 돌려준다.
 func on_cast(_ctx: SkillContext, _charge: float) -> SkillRun:
 	return null
+
+
+## 기술이 나간 직후 (run.hits로 맞혔는지 안다). 맞힌 뒤에야 나가는 짝(울돌목의 용)이 쓴다.
+func after_cast(_ctx: SkillContext, _run: SkillRun) -> void:
+	pass

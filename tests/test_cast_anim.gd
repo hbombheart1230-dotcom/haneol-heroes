@@ -136,3 +136,44 @@ func _charge_case(live: bool) -> void:
 	else:
 		assert_int(v._sprite.frame).is_greater(0)
 	assert_float(v._sprite.speed_scale).is_greater(0.0)
+
+
+## 맞아서 굽힌 몸 (12-28): 내려앉은 치마가 3D 화면 아래 끝에 일자로 잘리지 않게, 굽힌 그 틀부터 화면을 넓히고 펴진 뒤 wide_hold초에 되돌린다.
+func test_bowed_body_gets_the_wide_view() -> void:
+	var was: Variant = ProjectSettings.get_setting("hh/art/live3d", true)
+	ProjectSettings.set_setting("hh/art/live3d", true)
+	var v: PlayerView = _rig(load("res://data/heroes/shin_saimdang.tres") as HeroData)[2]
+	ProjectSettings.set_setting("hh/art/live3d", was)
+	var rig: Node = v.get("rig")
+	assert_object(rig).is_not_null()
+	var base: Vector2i = rig.viewport.size
+	v.call(&"pose_body", Vector2.ZERO, Vector2.ZERO, 0.0, 0.5, 1.0)
+	assert_int(rig.viewport.size.x).is_greater(base.x)
+	v._update_sprite(DT)
+	assert_int(rig.viewport.size.x).is_greater(base.x)  # 굽힌 동안은 그대로
+	assert_float(Live3DHeroData.still_px(v, rig.texture())).is_equal(float(base.x))  # 내닫기 잔상·그림자 분신이 재는 너비는 안 커진다
+	v.call(&"pose_body", Vector2.ZERO, Vector2.ZERO, 0.0, 0.0, 0.0)
+	v._update_sprite(DT)
+	assert_int(rig.viewport.size.x).is_greater(base.x)  # 펴진 뒤에도 잠깐은 넓은 채로 (잇달아 맞을 때 크기를 덜 바꾼다)
+	v._update_sprite((v.get(&"live") as Live3DHeroData).wide_hold)
+	assert_object(rig.viewport.size).is_equal(base)
+	rig.set_flip(1.0, 0.0)  # 재주넘던 몸이 끝난 틀: 화면이 넓은 채여도 자세는 바로 풀린다
+	v.set(&"_flew", true)
+	v.set(&"_wide_left", 1.0)
+	v._update_sprite(DT)
+	assert_float(rig.get(&"_flip")).is_equal(0.0)
+
+## 굽혀 3D 화면이 넓은 동안에도 영웅의 겹침 사각형은 평소 크기다 (넓은 빈 가장자리가 안 겹친 큰 적을 '가린' 것으로 읽어 맞음 신호를 약하게 하지 않게).
+func test_wide_view_keeps_the_occlusion_rect_at_normal_size() -> void:
+	var was: Variant = ProjectSettings.get_setting("hh/art/live3d", true)
+	ProjectSettings.set_setting("hh/art/live3d", true)
+	var v: PlayerView = _rig(load("res://data/heroes/shin_saimdang.tres") as HeroData)[2]
+	ProjectSettings.set_setting("hh/art/live3d", was)
+	var rig: Node = v.get("rig")
+	var sp: AnimatedSprite2D = v.get("_sprite")
+	var normal := HeroOcclusion.still_rect(v, sp)
+	v.call(&"pose_body", Vector2.ZERO, Vector2.ZERO, 0.0, 0.5, 1.0)
+	assert_int(rig.viewport.size.x).is_greater(int(rig.data.frame * rig.data.render_scale))  # 정말 넓어졌고
+	var wide := HeroOcclusion.still_rect(v, sp)
+	assert_float(wide.size.x).is_equal_approx(normal.size.x, 0.5)  # 사각형은 그대로
+	assert_float(wide.get_center().x).is_equal_approx(normal.get_center().x, 0.5)

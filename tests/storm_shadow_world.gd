@@ -82,7 +82,8 @@ func _taken(e: Enemy) -> int:
 func _full() -> int:
 	var s := _storm()
 	var m := s.charge_scaling.damage_mult(1.0, s.vfx_level)
-	return s.charge_scaling.damage_at(roundi(s.min_damage * m), roundi(s.max_damage * m), 1.0)
+	var full := s.charge_scaling.damage_at(roundi(s.min_damage * m), roundi(s.max_damage * m), 1.0)
+	return maxi(roundi(full * GrowthStep.k(s.stage_crowd_k, s.vfx_level, 1.0)), 1)  # 세운 적은 졸병: 졸병 몫 (12-28)
 
 
 ## 게임처럼 한 틱: 터치 → 영웅 → 늦은 칼(TickDelay) → 기술. stick이 있으면 터치 대신 그 스틱.

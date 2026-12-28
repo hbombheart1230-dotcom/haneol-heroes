@@ -20,6 +20,27 @@ property = &"bite_reach"
 op = 0
 value = 340.0
 
+[sub_resource type="Resource" id="Mod_major_whirl_1"]
+script = ExtResource("3_mod")
+target = &"tap"
+property = &"damage"
+op = 1
+value = 0.8
+
+[sub_resource type="Resource" id="Mod_major_whirl_2"]
+script = ExtResource("3_mod")
+target = &"tap"
+property = &"bite_ratio"
+op = 1
+value = 1.4
+
+[sub_resource type="Resource" id="Mod_major_whirl_3"]
+script = ExtResource("3_mod")
+target = &"tap"
+property = &"finish_ratio"
+op = 0
+value = 0.45
+
 [sub_resource type="Resource" id="Up_major_whirl"]
 script = ExtResource("2_up")
 vfx_level_gain = 1
@@ -35,7 +56,7 @@ icon = ExtResource("icon_major_whirl")
 color = Color(0.2, 0.5, 0.9, 1)
 max_stacks = 1
 weight = 0.0
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_whirl_0")])
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_whirl_0"), SubResource("Mod_major_whirl_1"), SubResource("Mod_major_whirl_2"), SubResource("Mod_major_whirl_3")])
 
 [sub_resource type="Resource" id="Mod_major_burst_0"]
 script = ExtResource("3_mod")
@@ -84,7 +105,7 @@ script = ExtResource("3_mod")
 target = &"charge"
 property = &"side_at"
 op = 0
-value = 10.0
+value = 18.0
 
 [sub_resource type="Resource" id="Mod_major_triple_c2"]
 script = ExtResource("3_mod")
@@ -96,7 +117,7 @@ value = 0.2
 [sub_resource type="Resource" id="Mod_major_triple_c3"]
 script = ExtResource("3_mod")
 target = &"charge"
-property = &"cone_deg"
+property = &"cone_add"
 op = 0
 value = 80.0
 
@@ -105,14 +126,14 @@ script = ExtResource("3_mod")
 target = &"charge"
 property = &"min_damage"
 op = 1
-value = 0.77
+value = 0.87
 
 [sub_resource type="Resource" id="Mod_major_triple_c5"]
 script = ExtResource("3_mod")
 target = &"charge"
 property = &"max_damage"
 op = 1
-value = 0.77
+value = 0.87
 
 [sub_resource type="Resource" id="Mod_major_triple_c6"]
 script = ExtResource("3_mod")
@@ -126,7 +147,7 @@ script = ExtResource("3_mod")
 target = &"charge"
 property = &"boss_k"
 op = 1
-value = 0.72
+value = 0.8
 
 [sub_resource type="Resource" id="Up_major_triple"]
 script = ExtResource("2_up")
@@ -153,6 +174,27 @@ property = &"radial_blades"
 op = 0
 value = 8.0
 
+[sub_resource type="Resource" id="Mod_major_radial_1"]
+script = ExtResource("3_mod")
+target = &"counter"
+property = &"blade_damage"
+op = 1
+value = 1.4
+
+[sub_resource type="Resource" id="Mod_major_radial_2"]
+script = ExtResource("3_mod")
+target = &"counter"
+property = &"blade_fan_deg"
+op = 0
+value = 40.0
+
+[sub_resource type="Resource" id="Mod_major_radial_3"]
+script = ExtResource("3_mod")
+target = &"counter"
+property = &"crowd_k"
+op = 1
+value = 1.1
+
 [sub_resource type="Resource" id="Up_major_radial"]
 script = ExtResource("2_up")
 vfx_level_gain = 1
@@ -168,7 +210,7 @@ icon = ExtResource("icon_major_radial")
 color = Color(0.95, 0.75, 0.3, 1)
 max_stacks = 1
 weight = 0.0
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_radial_0")])
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_radial_0"), SubResource("Mod_major_radial_1"), SubResource("Mod_major_radial_2"), SubResource("Mod_major_radial_3")])
 
 [sub_resource type="Resource" id="Mod_major_follow_0"]
 script = ExtResource("3_mod")
@@ -176,6 +218,69 @@ target = &"counter"
 property = &"follow_after_ratio"
 op = 0
 value = 0.6
+
+[sub_resource type="Resource" id="Mod_major_follow_c0"]
+script = ExtResource("3_mod")
+target = &"counter"
+property = &"follow_after_ratio"
+op = 1
+value = 0.2
+
+[sub_resource type="Resource" id="Mod_major_follow_g0"]
+script = ExtResource("3_mod")
+target = &"counter"
+property = &"follow_grow"
+op = 0
+value = 1.7
+
+[sub_resource type="Resource" id="Mod_major_follow_g1"]
+script = ExtResource("3_mod")
+target = &"counter"
+property = &"follow_tilt"
+op = 0
+value = 14.0
+
+[sub_resource type="Resource" id="Mod_major_follow_c1"]
+script = ExtResource("3_mod")
+target = &"counter"
+property = &"follow_boss_k"
+op = 1
+value = 9.5
+
+[sub_resource type="Resource" id="Mod_major_trail_c3"]
+script = ExtResource("3_mod")
+target = &"dash"
+property = &"shade_crowd_k"
+op = 1
+value = 0.1
+
+[sub_resource type="Resource" id="Mod_major_trail_c2"]
+script = ExtResource("3_mod")
+target = &"dash"
+property = &"leave_path_time"
+op = 1
+value = 0.0
+
+[sub_resource type="Resource" id="Mod_major_trail_c0"]
+script = ExtResource("3_mod")
+target = &"dash"
+property = &"shade_ratio"
+op = 0
+value = 0.45
+
+[sub_resource type="Resource" id="Mod_major_trail_c1"]
+script = ExtResource("3_mod")
+target = &"dash"
+property = &"shade_strong_k"
+op = 0
+value = 3.0
+
+[sub_resource type="Resource" id="Mod_major_follow_c2"]
+script = ExtResource("3_mod")
+target = &"counter"
+property = &"damage"
+op = 1
+value = 0.92
 
 [sub_resource type="Resource" id="Up_major_follow"]
 script = ExtResource("2_up")
@@ -194,13 +299,14 @@ weight = 0.0
 auto = true
 word = "세 번 더 벤다"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_follow_0")])
+chosen_mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_follow_c0"), SubResource("Mod_major_follow_c1"), SubResource("Mod_major_follow_c2"), SubResource("Mod_major_follow_g0"), SubResource("Mod_major_follow_g1")])
 
 [sub_resource type="Resource" id="Mod_major_trail_0"]
 script = ExtResource("3_mod")
 target = &"dash"
-property = &"shade_ratio"
+property = &"leave_path_time"
 op = 0
-value = 0.9
+value = 4.0
 
 [sub_resource type="Resource" id="Up_major_trail"]
 script = ExtResource("2_up")
@@ -219,20 +325,21 @@ weight = 0.0
 auto = true
 word = "지난 길도 벤다"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_trail_0")])
+chosen_mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_trail_c2"), SubResource("Mod_major_trail_c0"), SubResource("Mod_major_trail_c1"), SubResource("Mod_major_trail_c3")])
 
 [sub_resource type="Resource" id="Mod_major_lance_0"]
 script = ExtResource("3_mod")
 target = &"charge"
-property = &"cone_deg"
+property = &"cone_k"
 op = 1
-value = 0.32
+value = 0.44  ; 12-27: 칼바람 0장부터 앞으로 길게 (각 82도 × 0.44 → 615px에서 맞는 폭 ≈ 전과 같음)
 
 [sub_resource type="Resource" id="Mod_major_lance_1"]
 script = ExtResource("3_mod")
 target = &"charge"
-property = &"radius"
+property = &"reach_add"
 op = 0
-value = 264.0
+value = 75.0
 
 [sub_resource type="Resource" id="Mod_major_lance_c0"]
 script = ExtResource("3_mod")
@@ -246,14 +353,14 @@ script = ExtResource("3_mod")
 target = &"charge"
 property = &"min_damage"
 op = 1
-value = 1.15
+value = 0.94
 
 [sub_resource type="Resource" id="Mod_major_lance_c2"]
 script = ExtResource("3_mod")
 target = &"charge"
 property = &"max_damage"
 op = 1
-value = 1.15
+value = 0.94
 
 [sub_resource type="Resource" id="Mod_major_lance_c3"]
 script = ExtResource("3_mod")
@@ -267,7 +374,7 @@ script = ExtResource("3_mod")
 target = &"charge"
 property = &"boss_k"
 op = 1
-value = 1.0
+value = 1.5
 
 [sub_resource type="Resource" id="Up_major_lance"]
 script = ExtResource("2_up")
@@ -318,9 +425,9 @@ mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_ring_0"), SubResource
 [sub_resource type="Resource" id="Mod_sign_storm_0"]
 script = ExtResource("3_mod")
 target = &"tap"
-property = &"shatter_k"
+property = &"finish_ratio"
 op = 0
-value = 1.3
+value = 0.62
 
 [sub_resource type="Resource" id="Mod_sign_storm_c0"]
 script = ExtResource("3_mod")
@@ -332,23 +439,23 @@ value = 0.8
 [sub_resource type="Resource" id="Mod_sign_storm_c1"]
 script = ExtResource("3_mod")
 target = &"tap"
-property = &"shatter_ratio"
+property = &"finish_ratio"
 op = 1
-value = 4.5
+value = 0.0
 
 [sub_resource type="Resource" id="Mod_sign_storm_c2"]
 script = ExtResource("3_mod")
 target = &"tap"
 property = &"shatter_k"
 op = 0
-value = 0.0
+value = 1.3
 
 [sub_resource type="Resource" id="Mod_sign_storm_c3"]
 script = ExtResource("3_mod")
 target = &"tap"
 property = &"shatter_boss_k"
 op = 1
-value = 0.2
+value = 0.32
 
 [sub_resource type="Resource" id="Up_sign_storm"]
 script = ExtResource("2_up")
@@ -369,6 +476,34 @@ word = "부서지는 용"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_sign_storm_0")])
 chosen_mods = Array[ExtResource("3_mod")]([SubResource("Mod_sign_storm_c0"), SubResource("Mod_sign_storm_c1"), SubResource("Mod_sign_storm_c2"), SubResource("Mod_sign_storm_c3")])
 
+[sub_resource type="Resource" id="Mod_major_tide_c0"]
+script = ExtResource("3_mod")
+target = &"dash"
+property = &"leave_path_time"
+op = 0
+value = 4.0
+
+[sub_resource type="Resource" id="Mod_major_tide_c1"]
+script = ExtResource("3_mod")
+target = &"dash"
+property = &"leave_path_thick"
+op = 0
+value = 0.8
+
+[sub_resource type="Resource" id="Mod_major_tide_c2"]
+script = ExtResource("3_mod")
+target = &"dash"
+property = &"leave_path_bright"
+op = 0
+value = 1.2
+
+[sub_resource type="Resource" id="Mod_major_tide_c3"]
+script = ExtResource("3_mod")
+target = &"dash"
+property = &"brush_w_k"
+op = 1
+value = 1.3
+
 [sub_resource type="Resource" id="Up_major_tide"]
 script = ExtResource("2_up")
 vfx_level_gain = 1
@@ -384,13 +519,14 @@ icon = ExtResource("icon_major_burst")
 color = Color(0.2, 0.5, 0.9, 1)
 max_stacks = 1
 weight = 0.0
+chosen_mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_tide_c0"), SubResource("Mod_major_tide_c1"), SubResource("Mod_major_tide_c2"), SubResource("Mod_major_tide_c3")])
 
 [sub_resource type="Resource" id="Up_pair_wave"]
 script = ExtResource("2_up")
 id = &"pair_wave"
-line = "파도 끝에서 또 벤다"
+line = "파도 뒤에 또 벤다"
 title = "물결 탄 칼바람"
-description = "파도격이 밀려간 끝에서 칼바람이 한 번 더 나간다"
+description = "파도격을 쓰면 칼바람이 한 번 더 나간다"
 pair = Array[StringName]([&"dash", &"charge"])
 icon = ExtResource("icon_major_burst")
 color = Color(0.9, 0.75, 0.3, 1)

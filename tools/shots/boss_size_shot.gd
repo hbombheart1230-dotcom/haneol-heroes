@@ -25,7 +25,7 @@ func _run() -> void:
 	var player := main.get_node("Player") as Player
 	player.grant_invulnerability(9999.0)
 	var at := player.global_position
-	var mid: EnemyData = st.waves.waves[2].elite_group[0] if not st.waves.waves[2].elite_group.is_empty() else st.elite
+	var mid: EnemyData = st.waves.waves[FoeHuntPlan.mid_wave(st.waves)].elite_group[0] if not st.waves.waves[FoeHuntPlan.mid_wave(st.waves)].elite_group.is_empty() else st.elite
 	var trash: EnemyData = st.waves.waves[0].enemies[0]
 	for m in mults:
 		for e in sp.get_children():

@@ -65,7 +65,7 @@ static func spawn(run: YiStormRun) -> YiStormShadow:
 static func _live_ratio(view: PlayerView, sh: SpriteSheetSet) -> float:
 	var sp := view._sprite
 	var tex := sp.sprite_frames.get_frame_texture(sp.animation, sp.frame) if sp and sp.sprite_frames else null
-	return tex.get_size().x / maxf(sh.frame_size, 1.0) if tex is ViewportTexture else 1.0
+	return Live3DHeroData.still_px(view, tex) / maxf(sh.frame_size, 1.0) if tex is ViewportTexture else 1.0
 
 
 static func _material(d: YiStormShadowData) -> ShaderMaterial:

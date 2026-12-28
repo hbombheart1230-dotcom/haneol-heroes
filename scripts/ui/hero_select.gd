@@ -215,16 +215,27 @@ func _draw_card(i: int) -> void:
 		draw_texture_rect(art, Rect2(at, draw_size), false, tint)
 	if chosen:
 		HeroSelectFx.draw_aura(self, r, h.select_aura, _t * 2.0, 1.0, FEEL)
-	var tag := Loc.t(h.tagline).split("\n")[0] if h.playable else "준비 중"
-	if locks.has(String(h.id)):
-		tag = String(locks[String(h.id)])
-	var tags := UpgradeCards.wrap_lines(UiStyle.BODY_FONT, tag, 20, r.size.x - 24.0, 2)  # 긴 조건 글(영어)은 두 줄
+	var tags := tag_lines(h, r.size.x - 24.0)
+	var hinted := HeroUnlock.first_hint(h) != ""  # 마지막 줄 = 처음 안내 (금빛)
 	var name_y := r.end.y - 44.0 - 22.0 * (tags.size() - 1)
 	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(r.position.x, name_y), h.display_name, 46,
 		UiStyle.GOLD if open else UiStyle.GOLD_DIM, r.size.x)
 	for k in tags.size():
-		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(r.position.x, name_y + 30 + 22 * k), tags[k], 20, Color(UiStyle.PAPER, 0.85),
+		var color := UiStyle.GOLD if hinted and k == tags.size() - 1 else Color(UiStyle.PAPER, 0.85)
+		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(r.position.x, name_y + 30 + 22 * k), tags[k], 20, color,
 			r.size.x, Color(0, 0, 0, 0.6), 4)
+
+
+## 카드 이름 아래 줄들: 소개 (잠겼으면 여는 조건) + 처음이면 순서 첫 영웅에게 안내 한 줄.
+func tag_lines(h: HeroData, width: float) -> PackedStringArray:
+	var tag := Loc.t(h.tagline).split("\n")[0] if h.playable else "준비 중"
+	if locks.has(String(h.id)):
+		tag = String(locks[String(h.id)])
+	var lines := PackedStringArray(UpgradeCards.wrap_lines(UiStyle.BODY_FONT, tag, 20, width, 2))  # 긴 조건 글(영어)은 두 줄
+	var hint := HeroUnlock.first_hint(h)
+	if hint != "":
+		lines.append(hint)
+	return lines
 
 
 ## 카드 밝기: 잠김 0, 열림 1, 열림 연출 중이면 차오름.

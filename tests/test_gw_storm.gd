@@ -144,13 +144,13 @@ func test_no_global_random() -> void:
 func test_dash_path_uses_its_own_layers_and_empties() -> void:
 	var s := _storm()
 	s.path_open(Vector2.ZERO, Vector2(200, 0), 110.0)
-	s.path_run(Vector2.ZERO, Vector2(200, 0))
+	s.path_run(Vector2.ZERO, Vector2(200, 0), 97.0)
 	s.path_burn(Vector2.ZERO, Vector2(200, 0), 110.0)
 	assert_int(s._runs.live()).is_equal(1)
 	assert_int(s._trails.live()).is_equal(2)
 	assert_int(s._big.live() + s._bolts.live()).is_equal(0)
 	assert_vector(s._along(Vector2(10, 0), Vector2(200, 40)) * Vector2.RIGHT).is_equal_approx(Vector2(200, 40), Vector2(0.1, 0.1))
-	s.field_tick(Vector2.ZERO, 200.0)
+	s.field_tick(Vector2.ZERO, 200.0, Vector2.RIGHT, 97.0)  # 0장의 폭 (넓은 벼락부터는 달려간 획이 다시 번쩍인다)
 	assert_int(s._bolts.live()).is_equal(0)  # 감전 지대: 하늘 벼락 없이 땅의 전기만 (벼락 길과 갈리게, 12-25)
 	assert_int(s._cracks.live()).is_equal(3)
 	assert_int(s._low.live()).is_equal(1)
@@ -171,26 +171,109 @@ func test_wide_field_sparks_cover_the_circle() -> void:
 			assert_float(at.length()).is_between(0.49, 0.86)
 			quarters[Vector2i(int(at.x > 0.0), int(at.y > 0.0))] = true
 	assert_int(quarters.size()).is_equal(4)
-	var sides := {}
-	for n in 5:  # 전기 줄은 길과 나란히 옆으로만 비키고 (가로지르지 않는다) 끝은 맞는 원 안
-		var lane := GwStorm.field_lane(n)
-		assert_float(lane.length()).is_equal_approx(1.0, 0.001)
-		assert_float(lane.x).is_greater(0.7)
-		sides[signf(lane.y)] = true
-	assert_int(sides.size()).is_equal(3)
 
 
-## 넓은 벼락 길: 굵은 벼락과 가는 벼락의 먼 가지가 길 양옆 맞는 끝에 다 닿는다 (한쪽만 닿았다, 31).
-func test_wide_path_reaches_both_edges() -> void:
-	var s: GwStorm = auto_free(GwStorm.new())
-	add_child(s)
-	for i in int(GwStormMesh.SETS[&"run"]):
-		var k := GwStorm.side_k(&"run", i, 200.0, 170.0)
-		var tip := Vector2(0.5, GwStormMesh.half(&"run", i) * GwStormMesh.long_side(&"run", i))
-		for side: float in [1.0, -1.0]:
-			var y := (s._along(Vector2.ZERO, Vector2(200, 0), k, side * GwStormMesh.long_side(&"run", i)) * tip).y * side
-			assert_float(absf(y)).is_between(76.0, 105.0)
-			assert_bool(y * (s._along(Vector2.ZERO, Vector2(200, 0), k, GwStormMesh.long_side(&"run", i)) * tip).y > 0.0).is_true()
+## 다 채운 벽력돌파: 타마다 다른 모양의 획이 같은 길에서만 번쩍이고, 사이에는 꺼지고, 한때 화면에 벼락은 하나 (32).
+func test_full_dash_is_one_stroke_on_its_path() -> void:
+	var s := _storm()
+	var a := Vector2.ZERO
+	var b := Vector2(200, 0)
+	var stroke := s.path_stroke(a, b, 160.0)
+	for i in 4:
+		s.path_beat(stroke, 160.0)
+		assert_int(s._runs.live()).is_equal(1)
+		assert_float(s._runs.data[i].g).is_equal(float(stroke[1] + GwStormMesh.RUNS))
+		s.field_tick(Vector2(100, 0), 212.0, Vector2.RIGHT, 212.0)  # 쾅이 식기 전 (획 없이)
+		assert_int(s._low.live()).is_equal(0)  # 타 사이에 전기 지대가 겹쳐 그리지 않는다
+		s._process(0.09)
+		assert_int(s._runs.live()).is_equal(0)  # 다음 타(0.12초) 전에 졸병이 보인다
+	s.path_run(a, b, 160.0, stroke)
+	assert_array(s._last_run).is_equal(stroke)
+	s.field_tick(Vector2(100, 0), 212.0, Vector2.RIGHT, 212.0)
+	assert_int(s._runs.live() + s._low.live()).is_equal(1)
+	s._process(0.51)
+	s.field_tick(Vector2(100, 0), 212.0, Vector2.RIGHT, 212.0, 0.0, stroke)
+	assert_int(s._runs.live() + s._low.live()).is_equal(1)
+	assert_float(s._low.data[0].g).is_equal(float(stroke[1] + GwStormMesh.RUNS))
+	var looks := {}
+	for i in 3:  # 타마다 다른 모양, 같은 자리와 길이
+		var again := GwStroke.again(stroke, i, 160.0)
+		looks[again[1]] = true
+		assert_vector((again[0] as Transform2D).x).is_equal((stroke[0] as Transform2D).x)
+		assert_vector((again[0] as Transform2D).origin).is_equal((stroke[0] as Transform2D).origin)
+	assert_int(looks.size()).is_equal(3)
+	for p: Vector2 in GwStormMesh.trunk(stroke[1]):  # 줄기는 길에서 안 벗어난다
+		assert_float(absf(((stroke[0] as Transform2D) * p).y)).is_less(50.0)
+
+
+## 완성은 타 사이에도 꺼지지 않는다: 달린 줄기가 다음 타까지 남고, 새 획이 서면 비켜 둘을 넘지 않는다 (메인 12-27: 끊겨 보였다).
+func test_the_trunk_stays_between_the_beats() -> void:
+	var s := _storm()
+	var stroke := s.path_stroke(Vector2.ZERO, Vector2(200, 0), 160.0)
+	for i in 4:
+		s.path_beat(GwStroke.again(stroke, i, 160.0), 160.0, 0.12)
+		assert_float(s._runs.data[i].a).is_between(GwStorm.HOLD, GwStorm.HOLD * 2.0 - 0.01)  # 남는 표시, 굵기는 그대로
+		assert_float(floorf(s._runs.data[i].a) - GwStorm.HOLD).is_equal(roundf(GwStroke.beat_w(160.0) * 4.0))
+		for f in 7:  # 0.12초
+			s._process(0.12 / 7.0)
+			assert_int(s._runs.live()).is_between(1, 2)
+	s._process(0.1)
+	assert_int(s._runs.live()).is_equal(0)
+
+
+## 완성은 넷째 장의 그 벼락에 굵은 가지 넷을 더한 한 벌이고, 가지 끝까지 맞는 폭 안이다. 줄기는 넷째 장보다 가늘지 않다 (메인 12-27).
+func test_the_finished_bolt_fills_the_width_and_stays_inside() -> void:
+	var s := _storm()
+	for w: float in [160.0, 190.0]:
+		for length: float in [200.0, 300.0]:
+			for i in GwStormMesh.RUNS:
+				assert_float(GwStroke.reach(GwStroke.FULL + i, length, w)).is_between(w * 0.5 - 12.0, w * 0.5 - 4.0)
+	for w: float in [110.0, 125.0, 142.0, 160.0]:  # 보통 난이도는 142에서 완성된다
+		assert_float(GwStroke.run_w(w, GwStroke.FULL)).is_greater_equal(GwStroke.run_w(w))
+	assert_float(GwStroke.beat_w(160.0, GwStroke.FULL)).is_greater(GwStroke.beat_w(160.0) * 1.2)
+	var stroke := s.path_stroke(Vector2.ZERO, Vector2(200, 0), 160.0, true)
+	assert_bool(GwStroke.is_full(stroke)).is_true()
+	assert_bool(GwStroke.is_full(GwStroke.again(stroke, 4, 160.0))).is_true()
+	assert_array(GwStormMesh.trunk(stroke[1])).is_equal(GwStormMesh.trunk(stroke[1] - GwStroke.FULL))  # 남은 벼락의 줄 = 그 줄기
+	s.path_run(Vector2.ZERO, Vector2(200, 0), 160.0, stroke, true)
+	assert_int(s._runs.live()).is_equal(1)  # 31은 셋을 겹쳐 그렸다
+	s._process(0.25)
+	for n in 3:  # 감전 지대: 다음에 칠 때까지 끊기지 않는다
+		s.field_tick(Vector2(100, 0), 212.0, Vector2.RIGHT, 160.0, 0.35, stroke)
+		assert_int(s._low.live()).is_between(1, 2)
+		s._process(0.35)
+		assert_int(s._low.live()).is_equal(1)
+
+
+## 완성도 0장의 그물을 쓴다: 가는 가지로 채우지 않는다 (멀리서 꼬불꼬불한 덩이로 보였다, 메인 12-27).
+func test_the_finished_bolt_is_the_same_mesh() -> void:
+	assert_int(int(GwStormMesh.SETS[&"run"])).is_equal(GwStormMesh.RUNS)
+	assert_int(GwStormMesh.of(&"run").surface_get_array_len(0)).is_less(1200)
+	for i in GwStormMesh.RUNS:
+		assert_float(GwStormMesh.half(&"run", GwStroke.FULL + i)).is_equal(GwStormMesh.half(&"run", i))
+
+
+## 땅의 먹 얼룩은 넓은 벼락 패에도 0장의 크기 그대로 이어지고, 완성에는 없다 (메인 12-27).
+func test_the_soot_stays_with_the_wide_cards() -> void:
+	var s := _storm()
+	s.path_burn(Vector2.ZERO, Vector2(200, 0), 97.0)
+	var bare := _soot(s)
+	assert_int(bare).is_equal(1)
+	for w: float in [110.0, 125.0, 142.0, 160.0]:
+		var t := _storm()
+		t.path_open(Vector2.ZERO, Vector2(200, 0), w)
+		t.path_burn(Vector2.ZERO, Vector2(200, 0), w)
+		assert_int(_soot(t)).is_equal(bare + 1)
+	var full := _storm()
+	full.path_open(Vector2.ZERO, Vector2(200, 0), 160.0, false)
+	full.path_burn(Vector2.ZERO, Vector2(200, 0), 160.0, false)
+	assert_int(_soot(full)).is_equal(0)
+	assert_bool(((load(GW) as HeroData).kit.dash as ThunderTrailSkill).fills_road()).is_false()
+
+
+## 그을음 (z 3)만 센다. 빛 웅덩이는 z 2.
+func _soot(s: GwStorm) -> int:
+	return Array(s._glow.data).filter(func(c: Color) -> bool: return is_equal_approx(c.b, 3.0)).size()
 
 
 ## 그림을 바꿔도 피해·폭·박자·끌기는 그대로.
@@ -201,3 +284,57 @@ func test_dash_numbers_are_unchanged() -> void:
 	assert_int(t.beats).is_equal(2)
 	assert_float(t.beat_interval).is_equal_approx(0.12, 0.0001)
 	assert_float(t.gather_radius).is_equal(200.0)
+
+
+## 남은 벼락의 네 타: 갈수록 굵고 마지막이 가장 굵다. 가장 넓은 폭에서도 굵기가 셰이더의 표시(32·64)로 넘치지 않는다.
+func test_the_four_strikes_grow() -> void:
+	var w := ShockTrailZone.WIDEST
+	var s := _storm()
+	var stroke := s.path_stroke(Vector2.ZERO, Vector2(260, 0), w, true)
+	var thick := []
+	for n in ShockTrailZone.BEATS:
+		s.path_rise(Vector2.ZERO, Vector2(260, 0), stroke, w, n, ShockTrailZone.BEATS)
+		var a: float = s._runs.data[n].a
+		assert_bool(floorf(a) >= GwStorm.BIG).is_equal(n == 3)
+		assert_bool(fmod(floorf(a), GwStorm.BIG) >= GwStorm.HOLD).is_equal(n < 3)
+		thick.append(fmod(floorf(a), GwStorm.HOLD))
+	for n in 3:
+		assert_float(thick[n]).override_failure_message(str(thick)).is_less(thick[n + 1] - 2.0)
+	assert_int(s._cracks.live()).is_equal(3)
+
+
+## 벽력돌파 완성: 앞 타들은 차츰 굵어지고 마지막 쾅이 뚜렷이 가장 굵다. 첫 타도 넷째 장의 타보다 가늘지 않고, 완성 전은 그대로다.
+func test_the_finished_dash_swells_to_the_last() -> void:
+	for w: float in [142.0, 160.0, 190.0]:
+		var s := _storm()
+		var stroke := s.path_stroke(Vector2.ZERO, Vector2(260, 0), w, true)
+		var thick := []
+		for i in 5:
+			s.path_beat(GwStroke.again(stroke, i, w), w, 0.12, GwStroke.swell(stroke, i, 6))
+			thick.append(fmod(floorf(s._runs.data[i].a), GwStorm.HOLD))
+		s.path_run(Vector2.ZERO, Vector2(260, 0), w, GwStroke.again(stroke, 5, w), true, GwStroke.swell(stroke, 5, 6))
+		thick.append(fmod(floorf(s._runs.data[5].a), GwStorm.HOLD))
+		assert_bool(s._runs.data[5].a >= GwStorm.BIG).is_true()  # 굵기가 표시를 넘지 않았다
+		for i in 5:
+			assert_float(thick[i]).override_failure_message(str(thick)).is_less_equal(thick[i + 1])
+		assert_float(thick[5]).override_failure_message(str(thick)).is_greater(thick[4] * 1.3)
+		assert_float(thick[0]).is_greater_equal(roundf(GwStroke.beat_w(w) * 4.0))
+	assert_float(GwStroke.swell([Transform2D(), 1], 5, 6)).is_equal(1.0)
+
+
+## 완성·변형의 큰 벼락에는 모난 돌이 튀지 않는다 (먹 테가 벌집처럼 보였다). 0장에서 자란 것은 그대로.
+func test_forms_throw_no_stones() -> void:
+	var s := _storm()
+	s.land_big(Vector2.ZERO, 100.0, true, false)
+	s.land_again(Vector2.ZERO, 60.0, 2.0)
+	s.path_rise(Vector2.ZERO, Vector2(200, 0), s.path_stroke(Vector2.ZERO, Vector2(200, 0), 200.0, true), 200.0, 3, 4)
+	assert_int(s._stones.live()).is_equal(0)
+	s.land_big(Vector2.ZERO, 100.0)
+	assert_int(s._stones.live()).is_equal(1)
+	var l := LightningSkill.new()
+	assert_bool(GwStorm.stony(l)).is_true()
+	l.leap_count = 3
+	assert_bool(GwStorm.stony(l)).is_false()
+	l.leap_count = 0
+	l.pillar_strikes = 8
+	assert_bool(GwStorm.stony(l)).is_false()

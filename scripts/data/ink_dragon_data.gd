@@ -8,6 +8,7 @@ extends Resource
 @export var head_tex: Texture2D
 ## 머리 그림 크기(px)·목(그림 왼쪽)에서 앞쪽 비율·그림 속 주둥이 각도(라디안, 오른쪽 0에서 아래로 +).
 @export var head_size: Vector2 = Vector2(176, 137)
+@export var head_min_w: float = 0.0  ## 머리 가로 바닥(px): 몸을 가늘게 해도 이목구비가 읽히게 (순신 해룡참 12-27)
 @export var head_neck: float = 0.3
 @export var head_angle: float = 0.25
 @export var body_tex: Texture2D

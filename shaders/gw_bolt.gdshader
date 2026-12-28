@@ -2,10 +2,11 @@ shader_type canvas_item;
 render_mode blend_premul_alpha;
 // 광개토 낙뢰의 번개 (GwStorm, 27): 갈래 그물은 한 번만 만들고, 꽂힘·깜빡임·사라짐은 여기서 나이로만 정한다.
 // 한 번에 먹 테(덮음)와 금빛 번짐(더함)을 그린다: 덮는 몫만 알파에, 빛은 색에만.
-// 그물: UV.x = 옆 (-1~1) + 4 × 갈래 벌, UV.y = 꼭대기 0 → 땅 1, COLOR.rg = 옆 방향(×2), b = 굵기 몫, a = 잔가지 0 / 줄기 1 / 큰 기둥의 곁줄기 0.30 + 0.05 × 차례.
-// INSTANCE_CUSTOM: x = 태어난 때, y = 갈래 벌, z = 종류 (0 작은 벼락 · 1 큰 기둥 · 2 땅을 기는 전기 · 3 적 사이 사슬 · 4 길을 달리는 벼락, 이때 씨앗의 정수 몫 / 4 = 굵기 배율), w = 씨앗
-// 종류 5 = 길에 밴 벼락의 줄기 (벼락 밴 길): 달려간 획이 pulse초마다 다시 번쩍인다. w = 번쩍이는 수 (마지막은 굵게).
-// 종류 6 = 그 줄기에서 적에게 뻗는 가지: w의 정수 몫 1 보통 · 2 마지막, + 4면 몸 위로 지나가는 것 (환한 동안만).
+// 그물: UV.x = 옆 (-1~1) + 4 × 갈래 벌, UV.y = 꼭대기 0 → 땅 1, COLOR.rg = 옆 방향(×2), b = 굵기 몫, a = 잔가지 0 / 줄기 1 / 벽력돌파의 더하는 가지 0.1 × 장 · 완성 0.45 / 큰 기둥의 곁줄기 0.30 + 0.05 × 차례.
+// INSTANCE_CUSTOM: x = 태어난 때, y = 갈래 벌, z = 종류 (0 작은 벼락 · 1 큰 기둥 · 2 땅을 기는 전기 · 3 적 사이 사슬 · 4 길을 달리는 벼락, 이때 씨앗의 정수 몫 / 4 = 굵기 배율, + 32 = 번쩍인 뒤 줄기만 가는 줄로 남음, + 64 = 끝의 쾅), w = 씨앗
+// 종류 5 = 길에 밴 벼락의 줄기 (벼락 밴 길): 달려간 획이 pulse초마다 다시 번쩍인다. w = 번쩍이는 수 (마지막은 굵게) + 8 × 굵기 단계 (남은 벼락: 사이의 줄도 또렷하다. 0이면 희미한 불씨).
+//   굵기 단계 0 (꽂히는 벼락의 불씨)은 끝에서부터 걷혀 뒤로 모인다.
+// 종류 6 = 적과 적을 잇는 줄 (튀는 벼락): w의 정수 몫 1 보통 · 2 마지막, + 4면 몸 위로 지나가는 것 (환한 동안만).
 // 종류 7 = 길의 그 획이 뒤에서 앞으로 달려와 적에게 창처럼 박히는 것 (꽂히는 벼락).
 // (큰 기둥은 씨앗 대신 곁줄기 수 + 굵기 배율 / 8).
 
@@ -20,6 +21,7 @@ uniform vec4 half_px = vec4(9.5, 46.0, 3.6, 5.0);  // 종류마다 줄기 반 �
 uniform float run_px = 21.0;  // 길을 달리는 벼락 (벽력돌파) 반 굵기
 uniform float fall = 0.06;  // 하늘에서 땅까지
 uniform vec2 hero = vec2(1e6);  // 영웅 자리: 큰 기둥이 영웅을 덮으면 그 둘레만 옅게
+uniform vec2 ebb = vec2(0.05, 0.11);  // 완성의 벼락 (벌 6부터): 번쩍인 뒤 이 사이(초)에 가지까지 통째로 0.7배로 가늘어진다
 uniform float gather_time = 0.24;  // 종류 7이 길 끝으로 몰려오는 초
 uniform float pulse = 0.35;  // 종류 5가 다시 번쩍이는 사이
 uniform float stand = 0.0;  // 0보다 크면 큰 기둥이 이만큼 서 있다 (StandBoltFx): stand_beat초마다 굵게 뛰고 끝에는 grow배로 굵다
@@ -57,7 +59,7 @@ float ember_at(float q, bool last) {
 vec2 live_at(float k, float t, float w) {
 	if (k > 6.5) {
 		float in_foe = t + 0.03 - gather_time;  // 박힌 뒤 지난 초
-		return vec2(in_foe < 0.0 ? 0.85 : ember_at(in_foe, true), 0.0);
+		return vec2(in_foe < 0.0 ? 0.85 : ember_at(in_foe - 0.05, true), 0.0);  // 박힌 채 0.15초 (불씨보다 한 숨 길게)
 	}
 	if (k > 5.5) {
 		if (w >= 8.0) {  // 튀는 벼락의 줄: 그물이 번쩍일 때까지 남는다
@@ -66,9 +68,17 @@ vec2 live_at(float k, float t, float w) {
 		bool top = w >= 4.0;
 		return vec2(t < 0.0 ? 1.0 : ember_at(t, true) * (top ? step(t, 0.1) : 1.0), step(2.0, mod(floor(w), 4.0)));
 	}
-	float n = clamp(floor(max(t, 0.0) / pulse), 0.0, floor(w) - 1.0);
-	bool last = n > floor(w) - 1.5;
-	return vec2(t < 0.0 ? 1.0 : ember_at(t - n * pulse, last), last ? 1.0 : 0.0);
+	float beats = mod(floor(w), 8.0);
+	float n = clamp(floor(max(t, 0.0) / pulse), 0.0, beats - 1.0);
+	bool last = n > beats - 1.5;
+	float now_lit = t < 0.0 ? 1.0 : ember_at(t - n * pulse, last);
+	return vec2(w >= 8.0 && !last ? max(now_lit, 0.42) : now_lit, last ? 1.0 : 0.0);
+}
+
+// 길을 달리는 벼락이 번쩍인 뒤 다음 타까지 가는 줄로 남은 몫 (0 번쩍임 → 1 가는 줄).
+float held(float k, float t) {
+	vec2 q = inst.y > 5.5 ? ebb : vec2(0.02, 0.05);
+	return k > 3.5 && k < 4.5 && mod(floor(inst.w), 64.0) >= 32.0 ? sm(q.x, q.y, t) : 0.0;
 }
 
 float kind_of(float z) {
@@ -86,10 +96,13 @@ float light_at(float k, float t) {
 		if (t < part.x || t >= part.y) {
 			return 0.0;
 		}
-		return t < 0.0 ? 1.0 : (0.74 + 0.26 * exp(-mod(t, stand_beat) * 16.0)) * clamp(1.0 - (t - stand) / 0.14, 0.0, 1.0);
+		return t < 0.0 ? 1.0 : (0.74 + 0.26 * exp(-mod(t, stand_beat) * 16.0)) * clamp(1.0 - (t - stand - 0.07) / 0.07, 0.0, 1.0);  // 먼저 가늘어지고(vertex의 gone) 그 다음 어두워진다
 	}
 	if (t < 0.0) {
 		return 1.0;
+	}
+	if (k > 3.5 && mod(floor(inst.w), 64.0) >= 32.0) {
+		return mix(1.0, inst.y > 5.5 ? 0.75 : 0.42, held(k, t));
 	}
 	if (k < 0.5) {
 		return t < 0.034 ? 1.0 : (t < 0.055 ? 0.22 : max(0.85 * (1.0 - (t - 0.055) / 0.085), 0.0));
@@ -109,7 +122,8 @@ void vertex() {
 	u = UV.x - set * 4.0;
 	s = UV.y;
 	trunk = COLOR.a;
-	float on = step(abs(set - inst.y), 0.5);
+	bool road = k > 3.5 && k < 4.5;  // 벽력돌파: inst.y = 그물의 벌 + 3 × (0장 0 · 넓은 벼락 패 1 · 완성 2)
+	float on = step(abs(set - (road ? mod(inst.y + 0.5, 3.0) - 0.5 : inst.y)), 0.5);
 	float lit = light_at(k, age - fall);
 	if (k > 1.5 && k < 2.5) {
 		lit = 1.0;
@@ -118,13 +132,22 @@ void vertex() {
 	if (k > 4.5) {
 		lit = live.x;
 	}
-	float base = k < 1.5 ? half_px.y : (k < 2.5 ? half_px.z : (k > 3.5 ? run_px * max(floor(inst.w), 1.0) * 0.25 : half_px.w));
+	float base = k < 1.5 ? half_px.y : (k < 2.5 ? half_px.z : (k > 3.5 ? run_px * max(mod(floor(inst.w), 32.0), 1.0) * (inst.y > 2.5 ? 0.0625 : 0.25) : half_px.w));
+	if (k > 3.5 && k < 4.5 && inst.w >= 64.0) {  // 거듭 친 끝의 쾅: 0.1초만 굵게 (한 뼘)
+		base *= mix(1.1, 1.0, sm(0.09, 0.15, age - fall));
+	}
+	if (road && trunk > 0.05 && trunk < 0.75) {  // 더하는 가지: 0장은 없고, 넓은 벼락 패는 장 수만큼, 완성은 굵은 것 넷 (0.45)
+		on *= inst.y < 2.5 ? 0.0 : (inst.y > 5.5 ? step(0.43, trunk) : step(trunk, min(fract(inst.z) + 0.05, 0.43)));
+	}
+	float thin = held(k, age - fall);
+	base = inst.y > 5.5 && k > 3.5 && k < 4.5 ? base * mix(1.0, 0.7, thin) : mix(base, min(base, run_px * 0.25), thin);
+	on *= trunk > 0.5 || inst.y > 5.5 ? 1.0 : step(thin, 0.99);  // 가지는 걷히고 가운데 줄기만 (완성은 통째로 조금 가늘어질 뿐이라 폭이 비지 않는다)
 	if (k < 0.5) {
 		base = half_px.x * (inst.w >= 1.0 ? 1.0 : 0.42);  // 씨앗 1 이상 = 뚜렷한 줄기, 아래 = 가는 줄기
 	}
 	if (k > 4.5) {
 		float come = clamp(age / gather_time, 0.0, 1.0);
-		base = k > 6.5 ? run_px * (come < 1.0 ? mix(0.7, 1.6, come) : 2.3) : run_px * (k > 5.5 ? 0.5 * mix(1.0, 1.25, live.y) * (inst.w >= 8.0 && age < 0.1 ? 1.4 : 1.0) : 0.8 * mix(1.0, 1.7, live.y));
+		base = k > 6.5 ? run_px * (come < 1.0 ? mix(0.7, 1.6, come) : mix(3.0, 2.2, sm(0.03, 0.12, age - gather_time))) : run_px * (k > 5.5 ? 0.5 * mix(1.0, 1.25, live.y) * (inst.w >= 8.0 && age < 0.1 ? 1.4 : 1.0) : (inst.w >= 8.0 ? floor(inst.w / 8.0) * 0.25 : 0.8 * mix(1.0, 1.7, live.y)));
 	}
 	float strand = trunk > 0.25 && trunk < 0.75 && k > 0.5 && k < 1.5 ? floor((trunk - 0.3) / 0.05 + 0.5) : -1.0;
 	float pull = 0.0;
@@ -136,16 +159,30 @@ void vertex() {
 			base /= max(fract(inst.w) * 8.0, 0.1);
 		}
 	}
-	body = base * COLOR.b * mix(0.45, 1.0, lit) * (age > fall && age < fall + 0.035 ? 1.3 : 1.0);
+	float share = COLOR.b;
+	// 완성·변형의 마지막 번쩍임이 꺼질 때는 가지마다 끝에서부터 가늘어지며 뿌리로 걷힌다 (가는 끝이 먼저 0이 된다). 통째로 옅어지기만 하지 않게 (메인 12-28)
+	float gone = 0.0;
+	if (road) {  // 벽력돌파 완성
+		gone = inst.y > 5.5 && mod(floor(inst.w), 64.0) < 32.0 ? sm(0.1, 0.4, age - fall) : 0.0;
+	} else if (k > 0.5 && k < 1.5) {  // 낙뢰: 선 기둥은 다 선 뒤, 튀는 벼락의 굵은 것은 0.1초만 서니 그 끝에. 0장(굵기 1)은 그대로
+		gone = stand > 0.0 ? sm(stand, stand + 0.13, age - fall) : (fract(inst.w) * 8.0 > 1.05 ? sm(0.065, 0.115, age - fall) : 0.0);
+	}
+	share = max(share - (trunk < 0.75 ? 0.75 : (road ? 0.55 : 0.85)) * gone, 0.0);
+	body = base * share * mix(0.45, 1.0, lit) * (age > fall && age < fall + 0.035 ? 1.3 : 1.0);
 	if (k > 4.5) {
 		body *= mix(0.3, 1.0, sm(0.1, 0.7, lit));  // 불씨는 가는 선
 	}
-	ext = body * 2.6 + 12.0 * (k < 1.5 && k > 0.5 ? 2.2 : 1.0) * (0.35 + 0.65 * COLOR.b);
+	ext = body * 2.6 + 12.0 * (k < 1.5 && k > 0.5 ? 2.2 : 1.0) * (0.35 + 0.65 * share);
+	ext *= mix(1.0, min(share * 12.0, 1.0), min(gone * 4.0, 1.0));
 	vec2 n = (COLOR.rg * 2.0 - 1.0) * 2.0;
 	if (k < 1.5 && trunk > 0.9) {  // 땅에 닿는 끝은 뾰족하게 모인다 (뚝 잘린 직선이 아니게)
-		float foot = sm(1.0, 0.955, s);
+		bool thick = k > 0.5 && fract(inst.w) * 8.0 > 1.05;  // 굵어진 큰 기둥은 폭만큼 위에서부터: 마지막 한 마디에서만 좁히면 그 마디가 비스듬한 직선으로 섰다 (33)
+		float foot = sm(1.0, thick ? 1.0 - clamp(ext / 1800.0, 0.045, 0.3) : 0.955, s);
 		body *= mix(0.12, 1.0, sqrt(foot));
-		ext *= mix(0.45, 1.0, foot);
+		ext *= mix(thick ? 0.2 : 0.45, 1.0, foot);
+	}
+	if (k > 6.5) {  // 창: 마디보다 폭이 훨씬 넓어 꺾이는 데마다 띠가 접히며 빛이 곧은 조각으로 갈라졌다. 모든 마디가 길에 똑바로 벌어지면 접히지 않는다 (33)
+		n = vec2(0.0, 1.0);
 	}
 	if (k > 1.5) {
 		n /= max(length(MODEL_MATRIX[0].xy), 0.001);  // 길이 1 그물을 늘려 놓는 것 (기는 전기·사슬): 굵기는 px 그대로
@@ -153,7 +190,13 @@ void vertex() {
 			n.y *= length(MODEL_MATRIX[0].xy) / max(length(MODEL_MATRIX[1].xy), 0.001);  // 옆으로 벌린 길도 굵기는 그대로
 		}
 	}
-	VERTEX.x *= 1.0 - pull;
+	if (strand >= 0.0 && fract(inst.w) * 8.0 > 1.05) {  // 굵은 기둥의 곁줄기: 제 휨을 지닌 채 자리만 기둥으로 모이며 가늘어진다. 통째로 눌러 모으면 휨까지 펴져 자로 그은 세로줄이 나란히 섰다 (메인 12-28)
+		VERTEX.x -= pull * (mod(strand, 2.0) < 0.5 ? 1.0 : -1.0) * (83.0 + 38.0 * strand) * (2.0 - s);  // GwStormMesh._big의 자리
+		body *= 1.0 - 0.6 * pull;
+		ext *= 1.0 - 0.6 * pull;
+	} else {
+		VERTEX.x *= 1.0 - pull;
+	}
 	VERTEX.y = mix(VERTEX.y, min(VERTEX.y, 0.0), pull);
 	VERTEX = on > 0.5 && lit > 0.0 ? VERTEX + n * u * ext : vec2(0.0);
 	world = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
@@ -166,7 +209,8 @@ void fragment() {
 	float lit = light_at(k, t);
 	float head = clamp(age / fall, 0.0, 1.0);
 	float show = sm(head + 0.004, head - 0.004, s);
-	if (k > 0.5 && k < 1.5) {  // 큰 기둥이 내려오는 동안 앞끝은 뾰족하게 (숨 멈춤에 선 채로 뚝 잘린 네모로 보였다, 31)
+	bool thick = k > 0.5 && k < 1.5 && fract(inst.w) * 8.0 > 1.05;  // 패로 굵어진 큰 기둥 (0장은 29 그대로)
+	if (k > 0.5 && k < 1.5 && !thick) {  // 큰 기둥이 내려오는 동안 앞끝은 뾰족하게 (숨 멈춤에 선 채로 뚝 잘린 네모로 보였다, 31)
 		show *= 1.0 - (1.0 - step(1.0, head)) * sm(head - abs(u) * 0.16 - 0.01, head - abs(u) * 0.16 + 0.01, s);
 	}
 	float tip = t < 0.0 ? exp(-abs(head - s) * 26.0) : 0.0;  // 꽂히는 앞끝이 가장 밝다
@@ -177,17 +221,27 @@ void fragment() {
 		lit = step(0.35, beat) * max(1.0 - age / 0.75, 0.0);
 		tip = 0.0;
 	}
-	float fresh = t < 0.0 ? 0.0 : exp(-t * 26.0);
+	bool filled = k > 3.5 && k < 4.5 && inst.y > 5.5;  // 벽력돌파 완성
+	float fresh = t < 0.0 ? 0.0 : exp(-t * (filled ? 12.0 : 26.0));  // 완성은 타마다 폭 전체가 확 밝아졌다 가라앉는다 (4장보다 어두웠다, 메인 12-27)
 	float cut = 0.0;  // 길에 밴 벼락: 금빛 땅에서 떨어져 보이게 먹 테를 또렷이
 	if (k > 4.5) {
 		t = age - (k > 5.5 ? 0.03 : fall);
 		lit = live_at(k, t, inst.w).x;
 		fresh = sm(0.7, 1.0, lit) * 0.5;  // 가운데만 희게, 둘레는 금빛
+		if (k > 6.5) {  // 창이 박히는 순간이 이 기술에서 가장 밝다
+			fresh = max(fresh, 0.95 * sm(0.14, 0.04, age - gather_time) * step(gather_time - 0.02, age));
+		}
 		cut = 1.0;
 		tip = 0.0;
 		if (k > 5.5 && k < 6.5) {
 			float to = clamp(age / 0.05, 0.0, 1.0);
 			show = sm(to + 0.004, to - 0.004, s);
+		}
+		if (k < 5.5 && inst.w < 8.0) {  // 꽂히는 벼락의 불씨: 길에 남지 않고 온 쪽으로 걷혀 모인다 (활을 당기듯, 다음에 창이 되어 달려온다). 길에 남는 '남은 벼락'과 갈린다 (33)
+			float back = 1.0 - 0.92 * sm(0.03, 0.2, t);
+			show = sm(back + 0.004, back - 0.05, s);
+			tip = exp(-max(back - s, 0.0) * 14.0) * step(0.03, t);
+			lit = max(lit, 0.75 * show);
 		}
 	}
 	float along = s * (k > 0.5 && k < 1.5 ? 6.0 : 4.0);
@@ -202,6 +256,7 @@ void fragment() {
 	float fill = 0.0;
 	float line = min(k > 0.5 && k < 1.5 ? 5.5 : 3.0, body * 0.28 + 0.6);  // 먹 테: 가는 가지는 가늘게
 	line += cut * min(body * 0.12 + 0.6, 2.0);
+	line *= filled ? 1.9 : 1.0;  // 완성의 벼락: 밝은 땅에서도 가지의 꼴이 먹 테로 읽히게 (노란 빛 덩이로 뭉개졌다, 33)
 	line *= stand > 0.0 ? 1.5 : 1.0;  // 선 기둥은 노란 땅에서도 도드라지게 테를 굵게 (빛은 그대로)
 	float ends = 1.0;
 	if (k > 6.5) {  // 창: 앞끝은 뾰족하고 바로 뒤가 가장 굵고, 꼬리로 갈수록 가늘다
@@ -213,9 +268,20 @@ void fragment() {
 		float q = clamp((s - tail) / max(tipp - tail, 0.001), 0.0, 1.0);
 		ends = pow(q, 0.7) * min((1.0 - q) / 0.22, 1.0);
 		b *= ends;
-		line *= ends;
+		line *= ends * 1.8;  // 밝은 땅과 적의 옷 위에서도 창의 꼴이 보이게 먹 테를 굵게 (33)
 	} else if (cut > 0.5 && trunk > 0.5) {  // 줄기의 두 끝, 가지의 뿌리와 끝은 뾰족하게 모인다 (뚝 잘린 네모가 아니게)
 		ends = sqrt(sm(0.0, 0.13, s) * sm(1.0, 0.88, s));
+		b *= ends;
+		line *= ends;
+	}
+	if (k > 3.5 && k < 4.5 && inst.y > 2.5 && trunk > 0.5) {  // 굵어진 길의 벼락: 달리는 앞끝도 다 달린 끝도 뾰족하게 (네모로 잘려 보였다)
+		ends = clamp((head - s) / 0.05, 0.0, 1.0) * mix(0.25, 1.0, clamp(s / 0.1, 0.0, 1.0));
+		b *= ends;
+		line *= ends;
+	}
+	if (thick) {  // 굵은 기둥은 앞끝도, 다 내려온 곁줄기의 끝도 몸과 빛이 함께 가늘어진다: 빛만 남아 밑동이 곧은 선으로 잘려 보였다 (33)
+		float left = min(head - s + step(1.0, head), trunk > 0.25 && trunk < 0.75 ? 1.0 - s : 1.0);  // 곁줄기만: 땅에서 터지는 갈래(0)는 s가 1에 붙어 있어 통째로 꺼졌다
+		ends = sm(0.0, 0.2, left);
 		b *= ends;
 		line *= ends;
 	}
@@ -242,6 +308,15 @@ void fragment() {
 		col = mix(col, hot.rgb, max(c, tip * 0.8));
 	}
 	float glow = exp(-max(d - b, 0.0) / (body * 0.75 + 3.0)) * (1.0 - sm(ext * 0.6, ext, d)) * ends;
+	glow *= filled ? 0.7 : 1.0;  // 가지 사이가 빛으로 메워지지 않게
+	if (filled && trunk > 0.75) {  // 번짐의 폭도 길의 두 끝으로 갈수록 좁아진다 (가운데의 바깥 빛도 조금 준다): 몸만 가늘어지고 빛은 그물 폭 그대로 서서, 마지막 쾅의 끝이 곧게 잘린 네모로 보였다 (33)
+		float wide = ext * sqrt(sm(0.0, 0.24, s) * sm(1.0, 0.76, s)) + 0.01;
+		glow *= sm(wide, wide * 0.3, d);
+	}
+	if (k > 6.5) {  // 창의 빛도 꼬리와 앞끝으로 갈수록 몸과 함께 좁아진다: 폭 그대로 서서 꼬리가 비스듬한 직선으로 잘려 보였다 (33)
+		float wide = ext * ends + 0.01;
+		glow *= sm(wide, wide * 0.3, d);
+	}
 	float cover = max(fill, rim) * show * sm(0.0, 0.3, lit);
 	vec3 paint = mix(ink.rgb, col, fill) * cover;
 	paint += mix(deep.rgb, gold.rgb, 0.45) * glow * (1.0 - fill) * show * lit * (0.55 + 0.5 * flash);

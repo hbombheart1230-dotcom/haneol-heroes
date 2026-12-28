@@ -2,7 +2,7 @@
 # 쓰는 법: build/plan/cloud_worker.md
 #   gh workflow run cloud-worker.yml -f task="..." -f base_ref=<가지|SHA> -f out_branch=<새 가지>
 # 구조 (Claude가 쓰기 토큰에 닿지 않게 job을 나눈다):
-#   gate    — 입력 검사(out_branch 금지 이름) + 장부(ops/api-ledger)의 이번 달 cloud-worker 누계 + $8 > $80 이면 거절
+#   gate    — 입력 검사(out_branch 금지 이름) + 장부(ops/api-ledger)의 이번 달 cloud-worker 누계 + $8 > $65 이면 거절
 #   work    — 읽기 토큰만. base_ref를 받고 Godot을 깔고 Claude가 일하고 커밋 → git bundle 산출물
 #   publish — 쓰기 토큰. bundle을 out_branch에만 push (강제 push 없음) + 장부에 who=cloud-worker 한 줄
 # Claude는 claude-code-action이 아니라 CLI(@anthropic-ai/claude-code, 판 고정)로 부른다 — 12-10 액션 경로 크레딧 오류.
@@ -40,7 +40,7 @@ env:
   RUN_CAP_USD: "8"        # 한 run 예약액 (달 상한 계산·비용 모를 때 장부 값)
   CLAUDE_CODE_VERSION: 2.1.337  # 12-10 탐침에서 이 키로 확인한 판
   BUDGET_FLAG_USD: "7.5"  # Claude Code --max-budget-usd (턴 사이에서 멈추므로 조금 넘을 수 있어 예약액보다 낮게)
-  MONTH_CAP_USD: "80"     # cloud-worker 달 상한
+  MONTH_CAP_USD: "65"     # cloud-worker 달 상한
   GODOT_VERSION: 4.7.2-stable
   GODOT_SHA512: 9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65
   GODOT_BIN: ${{ github.workspace }}/../godot/Godot_v4.7.2-stable_linux.x86_64

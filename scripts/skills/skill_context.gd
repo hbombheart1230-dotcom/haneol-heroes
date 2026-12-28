@@ -100,7 +100,7 @@ func enemies_near_segment(a: Vector2, b: Vector2, half_width: float) -> Array[En
 ## power = 맞은 반응 세기 (기본 4타·기술 = 가장 큰 반응, 칼바람 잔 칼처럼 잘게 많이 치는 타는 LIGHT: 넘어짐·큰 움찔 없이).
 func hit(en: Enemy, dmg: int, stop: bool = true, power: int = HitReaction.Power.BIG) -> bool:
 	var h := en.get_node_or_null("Health") as Health
-	if h == null or not h.is_alive() or (skill and skill.only_seen() and not StrongestFoe.seen(en)):  # 340보다 멀리 닿는 기술: 화면 밖은 안 맞는다
+	if h == null or not h.is_alive():
 		return false
 	HitBlow.from_skill(self, en)
 	en.hit_power = power  # 4타·기술 = 가장 큰 반응 (HitWeightData.power_flinch)
@@ -114,7 +114,9 @@ func hit(en: Enemy, dmg: int, stop: bool = true, power: int = HitReaction.Power.
 		dmg = BossFrame.summon_clamp(en, dmg)
 	var prev_from := HeroRally.from
 	HeroRally.from = player  # 되찾기: 영웅이 준 피해만 센다 (안에서 다른 피해가 나도 앞 값으로 되돌림)
+	var by_was := DealtBy.enter(player, skill.id if skill else &"")  # 놀이 기록: 어느 기술의 피해인가 (읽는 곳은 기록뿐)
 	h.damage(dmg)
+	DealtBy.leave(by_was)
 	HeroRally.from = prev_from
 	SynergyState.on_hit(self, en, dmg)  # 갈래 규칙 물살: 피해 뒤 밀기 (날림 주사위 EnemyFling.maybe보다 먼저 — 한 기술 한 날림)
 	if skill:
@@ -124,7 +126,7 @@ func hit(en: Enemy, dmg: int, stop: bool = true, power: int = HitReaction.Power.
 	BossSkillBreak.clear(en)
 	en.hit_power = HitReaction.Power.LIGHT
 	ElementEvents.emit(STRIKE, en.global_position, edge_of(en))  # 친 적 바로 옆 무대 장치도 (화약통)
-	if stop and player and not AirJuggle.flying(en):  # 센 타격에 졸병이 가끔 날아가 길의 적을 치고 벽에 박힌다 (EnemyFlingData) — 띄워진 몸은 그대로
+	if stop and player and not AirJuggle.flying(en) and not has_meta(PadoSkill.HOLD_PUSH):  # (파도격이 마지막 벰까지 미루는 동안은 날림 주사위도 쉰다) 센 타격에 졸병이 가끔 날아가 길의 적을 치고 벽에 박힌다 (EnemyFlingData) — 띄워진 몸은 그대로
 		EnemyFling.maybe(self, en, dmg, player)
 	HitBlow.clear()
 	BossCounter.on_skill_hit(en, skill, player)  # 금빛 창 안의 반격 → 무력화 크게
@@ -155,6 +157,19 @@ func hit(en: Enemy, dmg: int, stop: bool = true, power: int = HitReaction.Power.
 		if stop:  # 한 번에 끊어 치는 명중만 (계속 닿는 장판·글자는 자국·밀림 없음)
 			SkillStageFx.on_hit(skill.vfx_hit, en.global_position, dir, dmg, skill.vfx_level, skill.hit_layer_sfx, skill.shake_once > 0.0)
 	return true
+
+
+## 졸병 채움(SkillDef.soldier_fill)만 뺀 같은 시전: 채움은 가늘어지거나 좁아진 자리의 몫이라, 그렇지 않은 타(하늘 벼락, 터지는 먹의 큰 한 방)는 이것으로 친다. 시전마다 한 번만 만든다 (퍽 소리·칼 박힘을 이미 냈는지는 나누지 않는다).
+func unfilled() -> SkillContext:
+	if skill == null or skill.soldier_fill.is_empty():
+		return self
+	var c := SkillContext.new()
+	for p in get_property_list():
+		if p.usage & PROPERTY_USAGE_SCRIPT_VARIABLE:
+			c.set(p.name, get(p.name))
+	c.skill = skill.duplicate() as SkillDef
+	c.skill.soldier_fill = PackedFloat32Array()
+	return c
 
 
 ## 이 적의 맞음 그림(먹 튀김·터짐)은 이미 낸 셈으로 친다 (hit_vfx_once 기술만; 피해·숫자·반응은 그대로).
@@ -310,6 +325,8 @@ func spawn_projectile_configured(configure: Callable) -> Projectile:
 		p.set_meta(BossFrame.SUMMON, true)  # 탄도 갑옷 없이 (Projectile이 맞을 때)
 	if break_kind != 0:
 		p.set_meta(BossSkillBreak.KIND, break_kind)  # 기술 탄도 기술 무력화 (Projectile이 맞을 때 적에 붙임)
+	if DealtBy.on and skill:
+		p.set_meta(DealtBy.SHOT, skill.id)
 	if skill and skill.element != &"":
 		p.set_meta(&"element", skill.element)  # 날아가는 길에 무대 장치 반응 (물결이 불을 끈다)
 	p.action_applied.connect(func(hb: HurtBox2D) -> void: on_projectile_hit(p, hb))  # 기술 탄도 맞을 때마다 타격감

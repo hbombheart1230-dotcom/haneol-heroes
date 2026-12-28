@@ -83,29 +83,18 @@ func test_long_hold_traps_one_second_more_at_any_charge() -> void:
 		assert_float(b.hold_for(c) - a.hold_for(c)).is_equal_approx(1.0, 0.001)
 
 
-## 겹화폭: 큰 화폭 밖 옆 무리에 작은 화폭이 하나 더. 옆이 비었으면 같은 자리에 겹쳐 헛패가 아니다.
-func test_twin_canvas_opens_on_the_crowd_beside() -> void:
-	var rb := _build(SA)
-	_foe(Vector2(60, 0), SOLDIER)
-	var bare := await _use(rb, &"charge", 2.4)
-	enemies.clear()
-	rb = _build(SA, {&"major_twin": 1})
-	_foe(Vector2(60, 0), SOLDIER)
-	assert_int(await _use(rb, &"charge", 2.4)).is_greater(bare)  # 혼자뿐이면 겹친다
-	enemies.clear()
-	rb = _build(SA, {&"major_twin": 1})
-	_foe(Vector2(60, 0), SOLDIER)
-	var beside := _foe(Vector2(0, -400), SOLDIER)
-	_foe(Vector2(60, -400), SOLDIER)
-	_foe(Vector2(0, 420), SOLDIER)
-	for i in 4:
-		_foe(Vector2(440, 30 * i), SOLDIER)  # 화면 옆 밖: 더 많아도 안 고른다
-	var s := rb.hero.kit.charge as CanvasSkill
-	assert_vector(s.twin_spot(ctx, Vector2.ZERO, 300.0, 180.0)).is_equal_approx(beside.global_position + Vector2(30, 0), Vector2.ONE * 0.1)
-	assert_float(s.small_one(1.0).max_radius).is_equal_approx(s.radius_for(1.0) * 0.6, 0.01)
-	await _use(rb, &"charge", 2.4)
-	assert_int(int(beside.get_meta(&"n"))).is_greater(0)
-	assert_int(int(enemies[3].get_meta(&"n"))).is_equal(0)  # 하나만, 더 많이 모인 쪽
+## 화폭 완성: 새 화폭도 새 그림도 없이 같은 타 수로 더 세게 조인다 (사용자 12-27 "예전 스킬이 완전 깔끔해").
+func test_the_finished_canvas_only_squeezes_harder() -> void:
+	var got := []
+	for cards: Dictionary in [{}, {&"major_twin": 1}]:
+		enemies.clear()
+		var alone := _build(SA, cards)
+		var e := _foe(Vector2(60, 0))  # 밀려나 먹 자국을 벗어나지 않는 무거운 적
+		var hp := e.health.current
+		var n := await _use(alone, &"charge", 4.2)  # 먹 자국(3초)이 다 마를 때까지: 다음 판의 적을 치지 않게
+		got.append([n, hp - e.health.current])
+	assert_int(got[1][0]).is_equal(got[0][0])  # 타 수는 그대로, 한 타가 세다
+	assert_int(got[1][1]).is_greater(got[0][1])
 
 
 func test_one_target_puts_every_critter_on_one_foe() -> void:
@@ -141,27 +130,34 @@ func test_one_target_moves_on_when_it_falls() -> void:
 	assert_object(CritterPile.one_target(player, b)).is_same(b)
 
 
-## 넓은 벼락: 장마다 벼락 가지가 맞는 끝까지 더 뻗고, 맞는 폭(적 몸 끝) 밖으로는 안 나간다. 0장은 예전 그대로.
-func test_wide_dash_bolts_spread_with_the_hit_width() -> void:
+## 넓은 벼락: 길 폭 97 → 110 · 125 · 142 (넷째 장 160). 0장의 그 벼락이 장마다 굵어지고 넓어지며 옆가지가 하나씩 는다 (메인 12-27: 첫 장에서 가는 줄기로 바뀌어 약해 보였다).
+func test_wide_dash_bolts_thicken_with_the_hit_width() -> void:
 	SkillGrowthData.top_open = true
 	SkillGrowthData.mode = -1
 	var g := SkillGrowthData.get_default()
 	var bare := float(g.scaled_def(_build(GW).hero.kit.dash as SkillDef).get("width"))
-	assert_float(GwStorm.side_k(&"run", 0, 300.0, bare)).is_equal(1.0)
-	var was := 0.0
+	assert_float(GwStroke.run_w(bare)).is_equal(4.0)
+	var was := 4.0
+	var wide := [0, 1, 2].map(func(i: int) -> float: return GwStroke.reach(i, 200.0, bare))
+	assert_float(GwStroke.kind(bare, 0)).is_equal(4.0)
 	for k in [1, 2, 3]:
 		var w := float(g.scaled_def(_build(GW, {&"trail_wide": k}).hero.kit.dash as SkillDef).get("width"))
-		for kind: StringName in [&"run", &"trail"]:  # 벼락도 갈라진 땅도, 가장 짧은 길(200px)에서도
-			for i in int(GwStormMesh.SETS[kind]):
-				var reach := GwStorm.side_k(kind, i, 200.0, w) * GwStormMesh.half(kind, i) * 200.0
-				assert_float(reach).override_failure_message("%s %d 폭 %.0f 닿음 %.0f" % [kind, i, w, reach]).is_between(w * 0.45, w * 0.5 + 20.0)
-		assert_float(w).is_greater(was + 5.0)
-		was = w
+		var thick := GwStroke.run_w(w)
+		assert_float(w).is_equal_approx([110.0, 125.0, 142.0][k - 1], 0.6)
+		assert_float(thick).is_greater(was)
+		assert_float(GwStroke.beat_w(w)).is_greater(2.0)  # 0장에 거듭 치는 타의 굵기
+		assert_float(GwStroke.kind(w, 0)).is_equal_approx(4.0 + 0.1 * k, 0.001)
+		for i in GwStormMesh.RUNS:  # 내닫기 길 (200px)
+			var far := GwStroke.reach(i, 200.0, w)
+			assert_float(far).is_greater(wide[i])
+			assert_float(far - 21.0 * thick * 0.25).is_less_equal(maxf(w * 0.5 + 8.0, wide[i]) + 0.1)
+			wide[i] = far
+		was = thick
 
 
-## 정복자 완성은 땅이 이어 솟을 때 낮은 흙먼지만 낸다 (똑같은 갈색 돌이 적을 덮어 뺐다, 12-26). 0장에는 없다.
+## 정복자 완성은 땅이 이어 솟을 때 줄마다 낮은 흙먼지 하나씩만 낸다 (판이 함께 서서 줄였다, 12-28. 똑같은 갈색 돌이 적을 덮어 뺐다, 12-26). 0장에는 없다.
 func test_second_strikes_raise_low_dust() -> void:
-	for row: Array in [[{}, 0], [{&"major_restamp": 1}, GroundDust.MOST]]:
+	for row: Array in [[{}, 0], [{&"major_restamp": 1}, ConquerorSkill.DUST_RINGS.size()]]:
 		var rb := _build(GW, row[0])
 		_foe(Vector2(90, 0))
 		ctx.fx = auto_free(FxLayer.new())

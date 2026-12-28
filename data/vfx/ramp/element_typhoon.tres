@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="VfxRamp" format=3]
+
+; 원소 색 (12-27) 태풍: 구루시마 무대 — 깊은 바다 풀빛 → 물빛 → 물보라 (kurushima_palette). 먹은 얇은 테(맨 끝 0.08)만, 몸은 원소 색.
+
+[ext_resource type="Script" path="res://scripts/data/vfx_ramp.gd" id="1_ramp"]
+
+[sub_resource type="Gradient" id="g"]
+offsets = PackedFloat32Array(0, 0.08, 0.35, 0.62, 0.85, 1)
+colors = PackedColorArray(0.02, 0.08, 0.06, 1, 0.05, 0.26, 0.2, 1, 0.05, 0.26, 0.2, 1, 0.12, 0.47, 0.37, 1, 0.46, 0.76, 0.63, 1, 0.95, 0.99, 0.96, 1)
+
+[resource]
+script = ExtResource("1_ramp")
+gradient = SubResource("g")
+slot = 20

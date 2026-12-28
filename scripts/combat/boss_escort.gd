@@ -3,7 +3,7 @@ extends RefCounted
 ## 대장과 호위 (BossEscortData, 12-25): 광폭이 부른 호위 하나가 대장의 약점을 메운다. BossStaging이 매 틱 tick.
 ##   보통: 끼어들지 않는다. 대장이 큰 공격을 할 때는 광폭 중에도 비켜선다 (BossHush.keep_dist).
 ##   어려움: 대장의 빈틈 — 그로기가 끝난 직후, 큰 공격이 지나간 뒤 — 에 제 줄 공격 한 타.
-##   지옥: 정해진 겹침 하나. 대장이 치기 lead초 전에 예고를 시작한다. 대장 공격을 피하는 쪽과 호위 줄을 피하는 쪽이 같을 때만.
+##   지옥: 호위가 쓰러지면 나와 있는 다른 적장이 잇고 (BossEscortHeir), 정해진 겹침 하나. 대장이 치기 lead초 전에 예고를 시작한다. 대장 공격을 피하는 쪽과 호위 줄을 피하는 쪽이 같을 때만.
 ## 묶기·끌기·디버프·필살 동안과 뒤에는 안 하고, 다른 적장의 예고와는 적장 차례대로 (turn_free). 바닥 줄은 어느 난이도든 보인다.
 
 const STATE := &"boss_escort"
@@ -28,11 +28,11 @@ static func data_of(boss: Enemy) -> BossEscortData:
 
 ## 광폭이 부른 이 적이 살아 있는 대장의 호위인가.
 static func is_escort(e: Enemy) -> bool:
-	if e == null or e.data == null or not e.has_meta(BossFrenzyRoar.SUMMONED) or not e.is_inside_tree():
+	if e == null or e.data == null or not (e.has_meta(BossFrenzyRoar.SUMMONED) or e.has_meta(BossEscortHeir.HEIR)) or not e.is_inside_tree():
 		return false
 	for b: Enemy in e.get_tree().get_nodes_in_group(Enemy.BOSS_GROUP):
 		var d := data_of(b)
-		if d and d.id == e.data.id and b.health and not b.health.is_dead():
+		if d and (d.id == e.data.id or e.has_meta(BossEscortHeir.HEIR)) and b.health and not b.health.is_dead():
 			return true
 	return false
 
@@ -84,9 +84,11 @@ static func tick(boss: Enemy, sp: EnemySpawner) -> void:
 	if idle or broken:
 		s["big"] = false
 	s["broken"] = broken
-	if broken or quiet(boss):
+	var still := broken or quiet(boss)
+	BossEscortHeir.tick(boss, sp, d, s, now, still)
+	if still:
 		s.erase("held")
-		_ready(sp, d, s, now)  # 그로기(영웅의 보상)와 쉼 동안 호위도 가만히 있다가, 끝난 직후를 메운다
+		_ready(sp, d, s, now, boss)  # 그로기(영웅의 보상)와 쉼 동안 호위도 가만히 있다가, 끝난 직후를 메운다
 		_twins_wait(sp, d, now)
 		if now < float(s["open"]):
 			s["open"] = maxf(float(s["open"]), now + KEEP)  # 쉼 동안 빈틈이 닫히지 않게
@@ -94,7 +96,7 @@ static func tick(boss: Enemy, sp: EnemySpawner) -> void:
 	var hell := DifficultyGate.hell(boss.difficulty_mode)
 	var gap := (bool(s["big"]) or now < float(s["open"])) and now >= float(s["cover_at"])
 	if not idle and (gap or (hell and now >= float(s["over_at"]))):
-		_ready(sp, d, s, now)  # 빈틈이나 겹칠 타가 곧 온다: 제 공격을 새로 시작하지 않고 기다린다
+		_ready(sp, d, s, now, boss)  # 빈틈이나 겹칠 타가 곧 온다: 제 공격을 새로 시작하지 않고 기다린다
 	if winding:
 		if not hell or now < float(s["over_at"]) or int(s["serial"]) == a.windup_serial or not fits(a, d, now >= float(s["over_at"]) + d.any_after):
 			return
@@ -107,7 +109,9 @@ static func tick(boss: Enemy, sp: EnemySpawner) -> void:
 				_count("overlap")
 	elif idle and gap and not BossReentry.active(boss):  # 물러났다 뛰어드는 것을 쉼으로 막지 않는다
 		if _go(sp, d, s, null):
-			a.hold(cover_rest(sp, d))  # 메우는 동안 대장은 쉰다: 예고도 돌진도 하나씩 (쿨이 아니라 멈춤: 내닫기 직후 노리기 hurry가 못 깎게)
+			var rest := cover_rest(sp, d)
+			BossEscortWalk.give_way(boss, BossEscortHeir.holder(sp, d), sp.target.global_position, rest, d)
+			a.hold(rest)  # 메우는 동안 대장은 쉰다: 예고도 돌진도 하나씩 (쿨이 아니라 멈춤: 내닫기 직후 노리기 hurry가 못 깎게)
 			s["cover_at"] = now + (d.cover_every_hell if hell else d.cover_every)
 			s["open"] = -INF
 			_count("cover")
@@ -151,8 +155,8 @@ static func _yield_follow(a: EnemyAttack, d: BossEscortData, s: Dictionary) -> v
 
 
 ## 호위가 제 공격을 새로 시작하지 않고 기다리게 한다 (아직 쉬는 중일 때만). wait_max초를 기다리고도 못 끼어들었으면 풀어서 제 공격을 한 번 하게 한다.
-static func _ready(sp: EnemySpawner, d: BossEscortData, s: Dictionary, now: float) -> void:
-	var e := find(sp, d)
+static func _ready(sp: EnemySpawner, d: BossEscortData, s: Dictionary, now: float, boss: Enemy) -> void:
+	var e := BossEscortHeir.holder(sp, d)
 	if e == null or e.attack == null or e.attack.state != EnemyAttack.State.READY or e.attack.is_chaining():
 		s.erase("held")
 		return
@@ -161,6 +165,7 @@ static func _ready(sp: EnemySpawner, d: BossEscortData, s: Dictionary, now: floa
 	s["held_seen"] = now
 	if now - float(s["held"]) <= d.wait_max:
 		_wait(e, now)
+		BossEscortWalk.call_over(e, boss, now)
 
 
 static func _wait(e: Enemy, now: float) -> void:
@@ -174,7 +179,7 @@ static func waiting(e: Enemy) -> bool:
 
 ## 광폭이 같은 정예를 하나 더 부르는 전장 (만주·요동·쓰시마·4군·초충도): 메우는 것은 하나지만, 그로기와 쉼에는 그 짝도 가만히 있는다.
 static func _twins_wait(sp: EnemySpawner, d: BossEscortData, now: float) -> void:
-	var first := find(sp, d)
+	var first := BossEscortHeir.holder(sp, d)
 	for c in sp.get_children():
 		var e := c as Enemy
 		if e and e != first and e.data and e.data.id == d.id and e.has_meta(BossFrenzyRoar.SUMMONED) and e.health and not e.health.is_dead() \
@@ -184,7 +189,7 @@ static func _twins_wait(sp: EnemySpawner, d: BossEscortData, now: float) -> void
 
 ## 빈틈을 메우는 동안 대장이 쉬는 초: 호위의 예고 + 돌진.
 static func cover_rest(sp: EnemySpawner, d: BossEscortData) -> float:
-	var e := find(sp, d)
+	var e := BossEscortHeir.holder(sp, d)
 	return d.windup + 0.1 + (e.attack.data.charge_time if e and e.attack and e.attack.data.kind == EnemyAttackData.Kind.CHARGE else 0.0)
 
 
@@ -200,19 +205,19 @@ static func controls(d: EnemyAttackData) -> bool:
 
 ## 호위의 한 타를 지금 예고부터. over = 겹칠 대장의 공격 (null = 빈틈 메우기).
 static func _go(sp: EnemySpawner, d: BossEscortData, s: Dictionary, over: EnemyAttack) -> bool:
-	var e := find(sp, d)
+	var e := BossEscortHeir.holder(sp, d)
 	var p := MetaRef.valid(sp.target) as Player
 	if e == null or p == null or not _free(e, sp, d):
 		return false
-	var shot := strike_of(e, d)
-	if shot == null or e.global_position.distance_to(p.global_position) > (shot.trigger_range if shot.kind == EnemyAttackData.Kind.SHOOT else shot.length):
+	var src := source_of(e, d)  # 거리와 자리는 원본으로 보고, 사본은 정말 칠 때만 (대장이 칠 때까지 틱마다 다시 본다)
+	if src == null or e.global_position.distance_to(p.global_position) > reach_of(src):
 		return false
-	if not has_room(sp, p.global_position, e.global_position) or (over and not same_way(over, p.global_position, e.global_position)):
+	if not has_room(sp, p.global_position, e.global_position, over) or (over and not same_way(over, p.global_position, e.global_position, sp)):
 		_count("side")
 		return false
 	var a := e.attack
 	var was := a.data
-	if not AttackSwap.pair(a, shot):
+	if not AttackSwap.pair(a, cut(src, d)):
 		return false
 	# 돌진은 화면에 한 번에 하나, 다른 적장의 예고와는 적장 차례와 같은 규칙으로 (CommanderTurn)
 	if (CommanderTurn.is_rush(e) and CommanderTurn.rush_busy(e, FightSense.now())) or not turn_free(e, p, over != null):
@@ -284,9 +289,22 @@ static func turn_free(e: Enemy, p: Player, over: bool) -> bool:
 
 ## 호위의 제 공격에서 줄 한 타를 뽑은 사본 (난이도 배율은 이미 입은 것, 피해는 적장의 작은 공격 몫). 없으면 null.
 static func strike_of(e: Enemy, d: BossEscortData) -> EnemyAttackData:
+	var src := source_of(e, d)
+	return cut(src, d) if src else null
+
+
+## 끼어드는 한 타가 닿는 거리.
+static func reach_of(src: EnemyAttackData) -> float:
+	return src.trigger_range if src.kind == EnemyAttackData.Kind.SHOOT else src.length
+
+
+## 그 줄 공격의 원본 (사본을 안 만든다).
+static func source_of(e: Enemy, d: BossEscortData) -> EnemyAttackData:
+	if e.has_meta(BossEscortHeir.HEIR):
+		return BossEscortHeir.line_of(e, d)
 	for src: EnemyAttackData in e.attack.patterns:
 		if src and src.kind == d.kind and src.damage > 0 and not controls(src):
-			return cut(src, d)
+			return src
 	return null
 
 
@@ -315,17 +333,24 @@ static func cut(src: EnemyAttackData, d: BossEscortData) -> EnemyAttackData:
 
 
 ## 줄 옆으로 걸어 나갈 자리가 한쪽이라도 있나 (구석에서는 끼어들지 않는다).
-static func has_room(sp: EnemySpawner, hero: Vector2, from: Vector2) -> bool:
+## over = 겹칠 대장의 공격: 영웅이 그 밖에 있으면 열린 바로 그 자리가 대장 공격 밖이기도 해야 한다 (한쪽은 벽, 한쪽은 대장이면 못 피한다).
+static func has_room(sp: EnemySpawner, hero: Vector2, from: Vector2, over: EnemyAttack = null) -> bool:
 	var side := (hero - from).normalized().orthogonal() * 75.0
 	for q: Vector2 in [hero + side, hero - side]:
-		if sp.bounded(q).distance_to(q) <= 2.0 and not (sp.blocked_check.is_valid() and bool(sp.blocked_check.call(q, 0.0))):
+		if open_at(sp, q) and (over == null or over.contains(hero) or not over.contains(q)):
 			return true
 	return false
 
 
+## 설 수 있는 바닥인가 (전장 안, 벽·바위 아님).
+static func open_at(sp: EnemySpawner, q: Vector2) -> bool:
+	return sp.bounded(q).distance_to(q) <= 2.0 and not (sp.blocked_check.is_valid() and bool(sp.blocked_check.call(q, 0.0)))
+
+
 ## 순수: 대장 공격 a를 피하는 쪽이 from에서 hero로 오는 줄도 피하는 쪽인가. 가장 가까운 빠질 쪽들 가운데 절반이 넘게 줄을 가로지르면 참.
 ## 이미 밖에 있으면 줄의 옆 가운데 한쪽이라도 대장 공격 밖이면 참.
-static func same_way(a: EnemyAttack, hero: Vector2, from: Vector2) -> bool:
+## sp를 주면 줄을 가로지르는 가까운 쪽 가운데 하나는 바닥이 열려 있어야 한다.
+static func same_way(a: EnemyAttack, hero: Vector2, from: Vector2, sp: EnemySpawner = null) -> bool:
 	var line := (hero - from).normalized()
 	if line == Vector2.ZERO:
 		return false
@@ -343,11 +368,14 @@ static func same_way(a: EnemyAttack, hero: Vector2, from: Vector2) -> bool:
 				break
 	var all := 0
 	var good := 0
+	var open := sp == null
 	for u: Vector2 in outs:
 		if float(outs[u]) <= near + 25.0:
 			all += 1
-			good += int(absf(line.cross(u)) >= 0.7)
-	return all > 0 and good * 2 >= all
+			if absf(line.cross(u)) >= 0.7:
+				good += 1
+				open = open or open_at(sp, hero + u * float(outs[u]))
+	return open and all > 0 and good * 2 >= all
 
 
 static func _count(k: String) -> void:

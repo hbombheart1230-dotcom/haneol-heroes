@@ -4,20 +4,24 @@
 ; 올가미가 영웅에게 걸리면 밧줄을 끌고 갈로한 둘레를 (갈로한은 서 있다) 150px 밖에서 돌아 다리에 감는다. 어느 쪽이든, 되돌아가면 그만큼만 풀림.
 ; 12-24 사용자 "시간이 너무 짧고 얼라인이 잘 안맞네 · 바깥으로 돌면 되는건가": 창 5.6 → 보통 7.5 · 어려움 6.5 · 지옥 5.6초, 보통 200도 (그 위 240).
 ; 걸림 0.65 + 알아채기 1.0초 뒤 걷기만으로 (190px 둘레) 남는 시간: 보통 3.6~3.9 · 어려움 2.2~2.5 · 지옥 1.3~1.6초 (가장 느린 영웅은 광개토).
+; 12-28 사용자 "시간 좀 줄이고 너무 가만히 있어": 창 6.2 · 5.7 · 5.4초, 걸어 둔 채 돌을 던진다 (galohan_throw). 감는 각 200·240·240 → 195·225·190도.
+; 알아채기 1.0초 + 돌마다 앞에서 멈칫까지 넣고도 광개토가 걷기만으로 2.0 · 1.2 · 1.0초 남는다 (test_lasso_throws). 지옥은 돌이 넷이라 멈칫이 길어 각이 가장 작다.
 ; 감기는 거리 200 → 150: 평타 거리는 순신 155 · 광개토 175 · 사임당 230이라 거리로는 다 못 막는다. 붙어 패는 손은 돌지 않아서 안 풀린다 (봇 네 영웅 0/48).
 ; 둘레를 돌며 패는 손은 150에서 8/48 · 170에서 9/48 · 190에서 10/48로 거리와 상관없었다 → 길이 폰 세로 화면에 다 들어오는 150.
 [ext_resource type="Script" path="res://scripts/data/pilsal_answer_data.gd" id="1_pa"]
+[ext_resource type="Resource" path="res://data/combat/pilsal_parts/galohan_throw.tres" id="2_th"]
 
 [resource]
 script = ExtResource("1_pa")
 kind = 20
 count = 1
-time = 7.5
-time_by_level = PackedFloat32Array(7.5, 6.5, 5.6)
+time = 6.2
+time_by_level = PackedFloat32Array(6.2, 5.7, 5.4)
 time_by_mode = true
-wrap_deg_by_mode = PackedFloat32Array(200, 240, 240)
+wrap_deg_by_mode = PackedFloat32Array(195, 225, 190)
 wrap_min_px = 150.0
 wrap_room_px = 175.0
+lasso_throw = ExtResource("2_th")
 stand_still = true
 hint = "밖으로 크게 돌아
 다리를 묶어라"

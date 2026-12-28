@@ -55,7 +55,6 @@ func _run() -> void:
 	print("[pair] done")
 	_pd.in_hunt = true
 	FoeHunt.stop()
-	FoeHuntRun.reload = Callable()
 	if current_scene:
 		current_scene.queue_free()
 	await _wait(5)
@@ -71,17 +70,16 @@ func _game(hero_path: String, s: int, miss: float, on: bool) -> void:
 		for slot in h.campaign.slots:
 			have.append(slot.id)
 	FoeHunt.setup(hero, heroes, have, s)
-	FoeHunt.difficulty_id = StringName(plan().get("difficulty", "normal"))
 	FoeHunt.stage_index = 1  # 중장 둘 칸: 함께 나온 적장이 짝이 된다
 	FoeHunt.rung(1)
 	var two: Array[EnemyData] = [load("res://data/enemies/waegun_captain.tres"), load("res://data/enemies/waegun_gunner_captain.tres")]
-	FoeHunt.rungs[1] = {"host": &"hansan_1592", "bosses": [] as Array[StringName], "mids": two}  # 재는 짝은 늘 같게 (검객 + 조총, 한산)
+	FoeHunt.rungs[1].merge({"host": &"hansan_1592", "bosses": [] as Array[StringName], "mids": two,
+		"level": DifficultyList.get_default().level_of(StringName(plan().get("difficulty", "normal")))}, true)
+	FoeHunt._aim()  # 재는 짝은 늘 같게 (검객 + 조총, 한산)
 	SideMode.active = SideMode.HUNT
 	_pd.in_hunt = on
 	if OS.get_environment("HH_PAIR_STEADY") != "":
 		_pd.steady = OS.get_environment("HH_PAIR_STEADY") == "1"
-	FoeHuntRun.reload = func() -> void:
-		_limit = 0.0
 	_hp = -1
 	_n = {"herd": 0, "ambush": 0, "hits": 0, "dmg": 0, "cycles": 0, "broken": 0, "delayed": 0}
 	_herd_until = -1.0

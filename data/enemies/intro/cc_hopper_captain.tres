@@ -6,5 +6,6 @@
 [resource]
 script = ExtResource("1_intro")
 art = ExtResource("2_art")
+cut = PackedVector3Array(2, 0.446, 0.475, 2, 0.652, 0.675, 2, 0.849, 0.914)
 title = "풀숲 화살"
 line = "꽃밭 주인은 이제 우리다!"

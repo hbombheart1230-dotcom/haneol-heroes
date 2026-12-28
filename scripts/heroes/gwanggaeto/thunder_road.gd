@@ -23,6 +23,7 @@ static func strike(l: LightningSkill, ctx: SkillContext, a: Vector2, b: Vector2,
 	if n <= 0 or ctx == null or ctx.player == null:
 		return 0
 	a = b + (a - b).limit_length(maxf(StrongestFoe.PICK - l.splash_radius, 0.0))  # 340 밖에는 그림도 안 떨어진다
+	ctx = ctx.unfilled()  # 벽력돌파의 졸병 채움은 좁아진 길의 몫이다: 하늘 벼락은 좁아지지 않았다
 	var rake := WaveRake.standalone(ctx, a.lerp(b, 0.5), l.crackle_interval)
 	rake.sfx = SFX
 	if l.has_meta(SynergyThunderRoad.RUN):  # 구역을 넘거나 쓰러지면 함께 그만둔다
@@ -30,12 +31,12 @@ static func strike(l: LightningSkill, ctx: SkillContext, a: Vector2, b: Vector2,
 	var storm := GwStorm.of(ctx.fx) if is_instance_valid(ctx.fx) else null
 	var struck := {}
 	var near := {}
-	var shown := {}  # 떨어지기로 한 벼락: 그 자리가 화면 밖이면 그림도 피해도 없다
+	var shown := {}  # 떨어지기로 한 벼락: 그때 영웅이 쓰러졌으면 그림도 피해도 없다
 	for i in n:
 		var at := spot(a, b, i, n)
 		var k := float(i) / maxi(n - 1, 1)
 		rake.schedule_fx(maxf(start + beat * i - GwStorm.FALL, 0.0), func() -> void:
-			if not _seen(ctx, at):
+			if not _standing(ctx):
 				return
 			shown[i] = true
 			if is_instance_valid(storm):
@@ -48,12 +49,10 @@ static func strike(l: LightningSkill, ctx: SkillContext, a: Vector2, b: Vector2,
 	return near.size()
 
 
-## 지금 떨어뜨릴 자리인가: 영웅이 살아 있고 그 자리가 화면에 보인다 (340은 strike가 길 끝에서 잰다).
-static func _seen(ctx: SkillContext, at: Vector2) -> bool:
+## 지금 떨어뜨려도 되는가: 영웅이 살아 있다 (340은 strike가 길 끝에서 잰다).
+static func _standing(ctx: SkillContext) -> bool:
 	var p := ctx.player
-	if not is_instance_valid(p) or not p.is_inside_tree() or p.is_dead():
-		return false
-	return p.get_viewport().get_camera_2d() == null or CameraView.rect(p.get_viewport()).has_point(at)
+	return is_instance_valid(p) and p.is_inside_tree() and not p.is_dead()
 
 
 static func _land(l: LightningSkill, ctx: SkillContext, rake: WaveRake, storm: GwStorm, at: Vector2, from: Vector2, k: float, struck: Dictionary) -> void:
@@ -69,7 +68,7 @@ static func _land(l: LightningSkill, ctx: SkillContext, rake: WaveRake, storm: G
 	ctx.shake(lerpf(0.08, 0.25, k))
 	if Feedback.instance:
 		Feedback.instance.play_db(SFX, 4.0 * k, lerpf(1.2, 0.8, k))
-	for en in StrongestFoe.fair(ctx.enemies_in_radius(at, l.splash_radius), from):  # 길 끝(기술을 낸 자리)에서 340 안 (벽력돌파의 끝: 낙뢰의 480이 아니다), 화면 안
+	for en in StrongestFoe.within(ctx.enemies_in_radius(at, l.splash_radius), from):  # 길 끝(기술을 낸 자리)에서 340 안 (벽력돌파의 끝: 낙뢰의 480이 아니다)
 		if struck.has(en.get_instance_id()) or not FoeMark.here(en):
 			continue
 		struck[en.get_instance_id()] = true

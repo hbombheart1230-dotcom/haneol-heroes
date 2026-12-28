@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="VfxRamp" format=3]
+
+; 원소 색 (12-27) 바람: 와키자카 무대 — 푸른 잿빛 → 바람결 → 흰 바람 (waki_palette). 먹은 얇은 테(맨 끝 0.08)만, 몸은 원소 색.
+
+[ext_resource type="Script" path="res://scripts/data/vfx_ramp.gd" id="1_ramp"]
+
+[ext_resource type="Gradient" path="res://data/vfx/ramp/hansan_tone.tres" id="g"]
+
+[resource]
+script = ExtResource("1_ramp")
+gradient = ExtResource("g")
+slot = 19

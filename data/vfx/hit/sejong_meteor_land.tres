@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="BossHitData" format=3]
+
+; 세종 유성 착지 (32, 메인 12-26): 0장 터짐 그림이 그대로 커지고 여기서는 돌과 금만. 곧게 솟던 금빛 줄기는 뺐다.
+[ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
+[ext_resource type="Resource" path="res://data/vfx/flow/sejong_star_palette.tres" id="2_pal"]
+
+[resource]
+script = ExtResource("1_hit")
+palette = ExtResource("2_pal")
+peak = 0.0
+cool = 0.12
+trail = 0.12
+shade = false
+jets = false
+chips = true
+chip_size = 0.095
+chip_dark = Color(0.2, 0.17, 0.09, 1)
+chip_light = Color(1, 0.9, 0.58, 1)
+rise = 1.2
+reach = 1.07
+crack = 0.8
+crack_life = 0.6
+crack_hot = false
+thick = 0.06
+from = 0.2
+life = 0.35
+chip_from = 0.5
+chip_rise = 0.7
+fly = 0.29

@@ -1,26 +1,23 @@
 class_name FoeHunt
 extends RefCounted
-## 적장 사냥 (곁 모드 &"hunt"): 중장과 대장만, 끝없이. 쓰러질 때까지, 다시 하면 첫 칸부터 (사용자 12-23 "적장전도 무한").
-## 사용자 12-24: "적장전에는 중장·대장만. 대신 중장·대장은 다른 전장들이랑 전부 섞어. 초반엔 적게 나중엔 다수로."
-##  - 칸마다 적장 수가 는다 (FoeHuntData.ladder): 중장 하나 → 중장 둘 → 대장 하나 → 대장 + 중장 → 대장 둘 → 대장 둘 + 중장.
-##    그 뒤는 마지막 모양 그대로, 칸마다 적의 체력·공격·속도가 곱으로.
-##  - 열두 전장을 모두 섞는다 (그 영웅의 전장부터 나오는 차례 없음). 대장도 중장도 한 바구니를 다 돌 때까지 되풀이 없이.
+## 적장 사냥 (곁 모드 &"hunt"): 중장과 대장만, 한 판으로 끝없이. 쓰러질 때까지, 다시 하면 처음부터.
+## 사용자 12-26: "적장사냥 이어싸우게 보통 쭉 나오고 어려움 지옥으로 계속 이어지게" — 장면을 다시 열지 않고 같은 벌판에서 잇는다.
+##  - 차례와 난이도는 FoeHuntCourse, 이어짐은 FoeHuntRun, 앞 적장 치우기는 FoeHuntSweep, 난이도·적 자료 바꾸기는 FoeHuntLevel.
+##  - 열두 전장을 모두 섞는다. 대장도 중장도 한 바구니를 다 돌 때까지 되풀이 없이 = 난이도마다 열두 대장이 한 번씩.
 ##  - 빼는 대장 없이 그냥 무작위. 큰 대장은 줄이고 필살은 끈다 (FoeHuntBody).
-## 졸병 없음 (FoeHuntOnly), 지도는 공통 벌판 하나 (FoeHuntPlan.on_field).
-## 다음 칸으로 넘어갈 때는 '다시 하기'와 같이 장면을 새로 연다 (앞 적장의 장치·예고·정적 상태가 남지 않게).
-## 그 사이 영웅의 경지·패·체력·시간은 carry에 담아 넘긴다 (FoeHuntCarry). 켬은 저장하지 않는다.
+## 졸병 없음 (FoeHuntOnly), 지도는 공통 벌판 하나 (FoeHuntPlan.on_field). 켬은 저장하지 않는다.
 ## 들어가는 화면·기록·결과·잠금은 SideMode (data/modes/hunt.tres가 이 스크립트를 가리킨다: start · result · on).
 
 const PATH := "res://data/runs/foe_hunt.tres"
 
 static var _active := false
 static var hero_id: StringName = &""
+## 지금 싸움의 난이도 (차례가 정한다, _aim).
 static var difficulty_id: StringName = &""
-## 지나온·지나갈 칸: {"host": 주인 전장 id, "bosses": 대장을 낼 전장 id들 (첫째가 주인), "mids": 중장 자료의 경로들 (FoeHuntPlan.mids가 읽는다)}. 모자라면 지어서 덧붙인다.
+## 지나온·지나갈 싸움: FoeHuntCourse.fight의 값 + {"host": 주인 전장 id, "bosses": 대장을 낼 전장 id들 (첫째가 주인), "mids": 중장 자료의 경로들}.
 static var rungs: Array[Dictionary] = []
-## 지금 칸 (0부터).
+## 지금 싸움 (0부터) = 이긴 싸움 수.
 static var stage_index := 0
-static var carry := {}
 ## 섞을 전장 모두.
 static var _pool: Array[StringName] = []
 static var _boss_bag: Array[StringName] = []
@@ -38,15 +35,11 @@ static func on(_m: Node = null) -> bool:
 	return _active
 
 
-## 사냥 시작: 차례와 난이도를 정한다 (끝까지 그대로). 이어서 StartFlow.next(). 난이도는 전장 고르기 단추에 보이는 그대로 —
-## 전엔 첫 칸 전장에서 열린 것이라, 전장을 모두 섞은 뒤(12-24)로는 어려움을 골라도 안 이긴 전장이 첫 칸이면 말없이 보통이 됐다 (12-25).
+## 사냥 시작: 차례를 정한다. 이어서 StartFlow.next(). 난이도는 늘 보통에서 시작해 싸우면서 오른다 (12-26, 단추는 사냥 자리에서 숨긴다).
 static func start(m: Node, hero: HeroData) -> bool:
 	var have: Array = m.stages.map(func(st: StageTheme) -> StringName: return st.id if st else &"")
 	_rng.randomize()
-	if not setup(hero, m.heroes, have, _rng.randi()):
-		return false
-	difficulty_id = DifficultyUnlock.effective_id(GameSettings.difficulty_id, hero, hero, CampaignProgress.new(m.stages, GameSettings.hero_cleared))
-	return true
+	return setup(hero, m.heroes, have, _rng.randi())
 
 
 ## 바구니 채우기 (순수에 가까움, 시뮬도 부른다): have = 열 수 있는 전장 id들. 모든 영웅의 전장을 한 바구니에.
@@ -77,7 +70,6 @@ static func stop() -> void:
 	difficulty_id = &""
 	rungs = []
 	stage_index = 0
-	carry = {}
 	_pool = []
 	_boss_bag = []
 	_mid_bag = []
@@ -85,10 +77,9 @@ static func stop() -> void:
 	FoeHuntAhead.clear()
 
 
-## 다음 칸으로: 담은 것을 들고.
-static func advance(p_carry: Dictionary) -> void:
+## 다음 싸움으로.
+static func advance() -> void:
 	stage_index += 1
-	carry = p_carry
 	_aim()
 
 
@@ -96,6 +87,15 @@ static func _aim() -> void:
 	GameSettings.stage_id = stage_id()
 	GameSettings.stage_picked = true
 	GameSettings.want_stage_list = false
+	var list := DifficultyList.get_default()
+	for e in list.entries:
+		if e and e.level == int(rung(stage_index).get("level", 0)):
+			difficulty_id = e.id
+
+
+## 지금 싸움의 대장마다 추가 기술 수 (StageApply.boss_kit).
+static func draws() -> int:
+	return int(rung(stage_index).get("draws", -1))
 
 
 ## 지금 칸의 주인 전장.
@@ -105,27 +105,27 @@ static func stage_id() -> StringName:
 
 ## i번째 칸. 차례가 모자라면 지어서 덧붙인다.
 static func rung(i: int) -> Dictionary:
-	while _active and i >= rungs.size():
+	while _active and not _pool.is_empty() and i >= rungs.size():
 		rungs.append(_make(rungs.size()))
 	return rungs[i] if i >= 0 and i < rungs.size() else {}
 
 
 static func _make(step: int) -> Dictionary:
-	var d := data()
-	var sh := d.shape(step)
+	var out := FoeHuntCourse.fight(step, data())
 	var bosses: Array[StringName] = []
-	for k in sh.x:
+	for k in int(out["bosses"]):
 		var id := _draw_boss(bosses)
 		if id == &"":
 			break
 		bosses.append(id)
 	var mids: Array[String] = []
-	for k in sh.y:
+	for k in int(out["mids"]):
 		var e := _draw_mid(bosses, mids)
 		if e != "":
 			mids.append(e)
 	var host: StringName = bosses[0] if not bosses.is_empty() else StringName(_mid_home.get(mids[0], _pool[0]) if not mids.is_empty() else _pool[0])
-	return {"host": host, "bosses": bosses, "mids": mids}
+	out.merge({"host": host, "bosses": bosses, "mids": mids}, true)
+	return out
 
 
 ## 바구니에서 대장 하나 (전장 id): 그냥 무작위, 이 칸에 이미 있는 것만 건너뛴다. 없으면 빈 이름.
@@ -168,19 +168,32 @@ static func _shuffled(list: Array) -> Array:
 	return bag
 
 
+## 같이 싸울 영웅 (부르기 단추)을 고르는 전장: 차례에서 처음 나오는 '고른 영웅의 전장이 아닌' 대장의 것 — 한 판 내내 한 영웅.
+static func ally_stage(m: Node) -> StringName:
+	var here: StringName = m.run_stage_id()
+	var hero: HeroData = m.player.hero if m.player else null
+	if not on() or hero == null or hero.campaign == null:
+		return here
+	for i in _pool.size() + data().warm.size():
+		for id: StringName in rung(i).get("bosses", []):
+			if not hero.campaign.has(id):
+				return id
+	return here
+
+
 ## 이번 판 전장: 사냥이면 이 칸의 적장만 남긴 사본, 아니면 그대로.
 static func stage_for(st: StageTheme) -> StageTheme:
 	if not on():
 		return st
-	var h := FoeHuntPlan.stage(st, rung(stage_index), data(), stage_index)
+	var h := FoeHuntPlan.stage(st, rung(stage_index), data())
 	return h if h else st
 
 
-## 이번 칸의 적 배율 (늘어나는 차례 안·사냥이 아닌 판은 빈 값 = 그대로). StageApply가 능력치 배율 표(StatBands)와 같이 곱한다 —
+## 이번 싸움의 적 배율 (끝없는 구간에서 추가 기술이 다 나온 뒤부터, 그 밖엔 빈 값 = 그대로). StageApply가 능력치 배율 표(StatBands)와 같이 곱한다 —
 ## 우두머리가 쫓는 속도·필살·표시·성질 공격까지 닿게. 예고 시간·기꺾·필살 푸는 시간은 그대로.
 static func round_mult() -> Dictionary:
 	var d := data()
-	var r := d.over(stage_index) if on() else 0
+	var r := int(rung(stage_index).get("over", 0)) if on() else 0
 	if r <= 0:
 		return {}
 	return {"hp": pow(d.hp_growth, r), "damage": pow(d.damage_growth, r), "move": pow(d.speed_growth, r)}
@@ -196,7 +209,7 @@ static func commanders_left(sp: Node, except: Enemy = null) -> int:
 	return n
 
 
-## 판 시작 (Main.begin_run): 넘겨받은 것을 입히고 칸 진행을 붙인다. 사냥이 아니면 false.
+## 판 시작 (Main.begin_run): 싸움 진행을 붙인다. 사냥이 아니면 false.
 static func begin(m: Node) -> bool:
 	if not on():
 		return false
@@ -232,14 +245,3 @@ static func result(m: Node) -> Dictionary:
 	var next := step_name(n, m.stages)
 	return {"mode": SideMode.HUNT, "hero": hero_id, "difficulty": maxi(int(m.run_config.difficulty_level), 0) if m.run_config else 0,
 		"n": n, "t": snappedf(m.state.elapsed, 0.01), "locked": shut, "next": next, "note": "" if shut else Loc.t(data().fell_format) % next}
-
-
-## 다음 칸을 못 읽어 판을 열지 못할 때 (StartFlow._run_or_list): 넘어오기 전까지 이긴 칸을 기록에 남긴다 (더 좋을 때만).
-## 새 장면은 아직 넘겨받은 것을 입지 않아 (판 시각 0) 담아 온 시간(carry)으로 적는다.
-static func keep_won(m: Node) -> void:
-	if not on() or stage_index <= 0 or carry.is_empty():
-		return
-	var values := {"difficulty": maxi(int(m.run_config.difficulty_level), 0) if m.run_config else 0,
-		"n": stage_index, "t": snappedf(float(carry["elapsed"]), 0.01)}
-	if bool(SideRecords.submit(SideMode.data(SideMode.HUNT), hero_id, values)["new"]):
-		GameSettings.save_settings()

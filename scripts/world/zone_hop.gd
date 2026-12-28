@@ -157,11 +157,13 @@ func _hop() -> void:
 	if caster:
 		caster.cancel_runs()  # 남은 유성 등이 새 구역에서 늦게 치지 않게
 		caster.dash_auto.walk.reset()  # 걸음 기운·꼬리도 새 구역으로 안 가져간다
+	get_tree().call_group(AllyHero.GROUP, &"hold_for_hop", true)  # 같이 싸우는 동료의 기술도 같은 때
 	var tc := main.get_node_or_null("TouchController") as TouchController
 	if tc:  # 넘는 동안 TouchController가 꺼져 손 떼기를 못 받으니, 뛰기 전에 진행 중인 터치를 모두 잊는다:
 		# 넘는 중 손을 떼면 착지 뒤에도 손가락이 눌린 채로 남아 영웅이 혼자 걸었다 (시험판 10). 기다리던 취소 발동도 버린다 (Codex 541a9e29).
 		tc.cancel_all()
 	_freeze_input(true)
+	get_tree().call_group(PlayerGroundFx.GROUP, &"hop_off")
 	var art := p.get_node_or_null("PlayerView") as Node2D
 	var pv := art as PlayerView
 	if pv and pv.has_anim(String(feel.leap_anim)):  # 달려 멀리뛰기 (넘어가는 내내, 내려앉으면 on_land)
@@ -238,6 +240,7 @@ func _landed(p: Player, art: Node2D) -> void:
 		cam.position_smoothing_enabled = _cam_smooth
 	p.set_physics_process(true)
 	_freeze_input(false)
+	get_tree().call_group(AllyHero.GROUP, &"hold_for_hop", false)
 	var pv := art as PlayerView
 	if pv:
 		pv.on_land()

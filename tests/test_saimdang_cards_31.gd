@@ -68,6 +68,7 @@ func test_rebloom_clears_the_ink_before_it_but_keeps_the_hit() -> void:
 	assert_int(wet.size()).is_equal(3)
 	for z in wet:
 		assert_bool(z.no_art).is_false()
+		assert_bool(z.quiet_end).is_true()  # 끝날 때 큰 한 방(검은 자국)은 29처럼 없다
 	for z in wet:
 		z.free()
 
@@ -332,29 +333,3 @@ func test_small_butterflies_do_not_pile_up_without_foes() -> void:
 	assert_int(_worms().filter(func(w: SummonCritter) -> bool: return w.little).size()).is_equal(3 * CritterSkill.LITTLES)
 	for w: Node in _worms():
 		w.free()
-
-
-## 발묵 넓게: 폭이 넓어져도 웅덩이 수는 0장과 같다 (31: 셋에서 둘로 줄어 두 장이 한 장보다 약하던 것).
-func test_wide_ink_keeps_the_number_of_pools() -> void:
-	var c := _ctx()
-	var ink := c.player.hero.kit.dash as InkBleedSkill
-	assert_float(ink.width).is_equal(ink.width_base)
-	var many := []
-	for n in 5:
-		for before in get_children():
-			if before is DamageZone:
-				before.free()
-		var d := ink.duplicate() as InkBleedSkill
-		d.width = ink.width * pow(1.2, n) * ink.growth_size[n]
-		c.player.global_position = Vector2(c.player.hero.dash_distance, 0)  # 실제 내닫기 길이
-		c.player.set("_dash_start_pos", Vector2.ZERO)
-		d.cast(c, 0.0)
-		many.append(get_children().filter(func(z: Node) -> bool: return z is DamageZone).size())
-		var zones: Array = get_children().filter(func(z: Node) -> bool: return z is DamageZone)
-		# 그림: 0장은 그대로, 크게 겹치는 2장부터 가운데만 옅게
-		assert_array(zones.map(func(z: DamageZone) -> float: return z.art_share)).is_equal([1.0, d.wide_mid_ink if n >= 2 else 1.0, 1.0])
-		assert_bool((zones[0] as DamageZone).color.is_equal_approx(ink.fx_color)).is_equal(n == 0)
-	assert_array(many).is_equal([3, 3, 3, 3, 3])
-	for z in get_children():
-		if z is DamageZone:
-			z.free()

@@ -30,6 +30,10 @@ var _hits := 0
 ## 우두머리마다 필살 답 기억 (HitRecordAnswer.step).
 var _answer_st := {}
 var _heal: HitRecordHeal
+## 체력·준 피해·끝난 까닭 줄 (12-28, 화면 있는 시험판만 — 시뮬에서는 null).
+var more: HitRecordMore
+## 자리 줄 (32): 몸·보이는 몸·화면·적이 튄 때.
+var pos := HitRecordPos.new()
 
 
 static func enabled() -> bool:
@@ -49,11 +53,14 @@ static func attach(m: Node) -> HitRecordLog:
 
 
 func _ready() -> void:
+	process_physics_priority = 1000
 	process_priority = 1000  # 그 프레임 적의 움직임이 끝난 뒤에 본다
 	var p: Player = _main.player
 	p.health.damaged.connect(_on_damaged)
 	p.dash_started.connect(_on_dash)
 	_heal = HitRecordHeal.new(_main, p, _on_heal)
+	if HitRecordMore.enabled():
+		more = HitRecordMore.new(_main)
 	var caster := p.get_node_or_null("SkillCaster") as SkillCaster
 	if caster:
 		caster.skill_cast.connect(_on_skill_cast)
@@ -71,6 +78,34 @@ func _process(delta: float) -> void:
 	record.tick(_enemies(), _main.player, view_rect(), now)
 	_poll_answers()
 	_heal.poll()
+	if more:
+		_add_more(more.poll(now, _enemies()))
+	var p := MetaRef.valid(_main.player) as Player
+	if p and not _main.waiting_pick:
+		_add_pos(pos.look(p, view_rect().get_center(), delta))
+
+
+func _physics_process(_delta: float) -> void:
+	var p := MetaRef.valid(_main.player) as Player
+	if p and _main.state != null and _main.state.is_playing() and not _main.waiting_pick:  # 고르는 화면 뒤 첫 자리로 옮기는 것은 튄 것이 아니다
+		_add_pos(pos.step(_main, p, _enemies(), view_rect))
+
+
+## 자리 줄 (HitRecordPos). 구역 넘기 말고 튄 것이 있으면 맞음이 없던 판도 파일로 남긴다.
+func _add_pos(rows: Array[Dictionary]) -> void:
+	for h in rows:
+		_hits += int(h["kind"] != "hop")
+		_on_heal(h)
+
+
+## 흐름 줄 (HitRecordMore). 물결 하나를 끝낸 판은 한 번도 안 맞았어도 파일로 남긴다.
+func _add_more(rows: Array[Dictionary]) -> void:
+	for h in rows:
+		h["t"] = now
+		h["lv"] = _main.progress.level if _main.progress else 0
+		_hits += int(h["row"] == "dealt")
+		lines.append(HitRecord.line(h))
+		_dirty = true
 
 
 func _enemies() -> Array:
@@ -113,7 +148,9 @@ func _on_dash(_dir: Vector2) -> void:
 	if p == null:
 		return
 	var lv: int = _main.progress.level if _main.progress else 0
-	lines.append(HitRecord.line(HitRecordDash.row(p, now, _wave(), lv, _enemies())))
+	var h := HitRecordDash.row(p, now, _wave(), lv, _enemies())
+	h["zone"] = pos.zone(_main)
+	lines.append(HitRecord.line(h))
 	_dirty = true
 
 
@@ -164,6 +201,8 @@ func _flush() -> void:
 	for pa: Array in _pending:
 		var h := record.hit(p, pa[0], p.hit_log.final_cause, MetaRef.valid(p.hit_log.src), now, _wave(), lv, view_rect(), _enemies(), pa[1])
 		_hits += 1
+		if more:
+			more.last_hit = h
 		lines.append(HitRecord.line(h))
 		_dirty = true
 		recorded.emit(h)
@@ -175,7 +214,7 @@ func header() -> PackedStringArray:
 	var rc: RunConfig = _main.run_config
 	return PackedStringArray([
 		"# hero=%s stage=%s difficulty=%d result=%s device=%s rec=%d toggles=%s" % [hero.id if hero else &"-",
-			rc.stage.id if rc and rc.stage else &"-", rc.difficulty_level if rc else -1, result, OS.get_model_name(), HitRecord.VERSION, TestToggles.applied_summary],
+			rc.stage.id if rc and rc.stage else &"-", rc.difficulty_level if rc else -1, result, OS.get_model_name(), HitRecord.VERSION, TestToggles.applied_summary] + " " + BuildStamp.text(),
 		HitRecord.header(),
 	])
 
@@ -192,7 +231,11 @@ func write() -> void:
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	if f == null:
 		return
-	f.store_string("\n".join(header() + lines) + "\n")
+	var text := header() + lines
+	if more:
+		for h in more.tail(now):
+			text.append(HitRecord.line(h))
+	f.store_string("\n".join(text) + "\n")
 	f.close()
 	_dirty = false
 	prune()
@@ -206,10 +249,22 @@ static func prune() -> void:
 func _on_ended(r: GameState.Result) -> void:
 	result = "이김" if r == GameState.Result.VICTORY else "짐"
 	_dirty = true
+	var p := MetaRef.valid(_main.player) as Player
+	if p:
+		var h := pos.last_row(p)
+		h["t"] = now  # 물결 칸은 비운다: 끝에는 우두머리가 없어 앞 물결로 적히고, 읽는 도구가 물결 길이를 잘못 센다
+		lines.append(HitRecord.line(h))
+	if more:
+		_add_more(more.flush(now))
 	write.call_deferred()  # 마지막 맞음(_flush, 먼저 줄 섬)을 적은 뒤에
 
 
 func _notification(what: int) -> void:
 	match what:
 		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_EXIT_TREE:
+			if more and what != NOTIFICATION_APPLICATION_PAUSED:
+				if result == "중간":  # 판을 그만두고 나감: 앞서 저장한 파일도 끝 줄을 고쳐 쓴다
+					more.quit = true
+					_dirty = true
+				DealtBy.on = false
 			write()

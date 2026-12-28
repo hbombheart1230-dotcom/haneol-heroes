@@ -83,6 +83,10 @@ msgstr "The way it was meant to be played"
 msgid "{hero} {stage} 깨면 열립니다"
 msgstr "Win {stage} with {hero} to unlock"
 
+#: data/progression/hero_unlock_order.tres:first_hint scripts/data/hero_unlock_order.gd
+msgid "처음이면 순신부터"
+msgstr "New? Start with Yi Sun-sin"
+
 #: data/progression/hero_unlock_order.tres:call_format scripts/data/hero_unlock_order.gd:17
 msgid "한얼이 {hero} 불렀습니다"
 msgstr "Haneol calls {hero}"
@@ -198,6 +202,10 @@ msgstr "Counter Heal"
 #: data/ui/upgrade_readout.tres:
 msgid "길이"
 msgstr "Length"
+
+#: data/ui/upgrade_readout.tres:
+msgid "먹 길이"
+msgstr "Stroke length"
 
 #: data/ui/upgrade_readout.tres:
 msgid "소환 시간"
@@ -806,6 +814,18 @@ msgstr "Transformation! Choose one"
 msgid "강화를 하나 고르세요"
 msgstr "Choose a Talisman"
 
+#: scripts/ui/upgrade_card_layout.gd
+msgid "패 두 장 몫! 두 칸씩 찹니다"
+msgstr "Two Talismans in one! Fills two dots"
+
+#: scripts/ui/upgrade_card_layout.gd
+msgid "패 세 장 몫! 세 칸씩 찹니다"
+msgstr "Three Talismans in one! Fills three dots"
+
+#: scripts/ui/upgrade_card_layout.gd
+msgid "패 네 장 몫! 네 칸씩 찹니다"
+msgstr "Four Talismans in one! Fills four dots"
+
 #: scripts/ui/upgrade_cards.gd:254
 msgid "짝: "
 msgstr "Pair: "
@@ -887,8 +907,8 @@ msgid "지옥"
 msgstr "Hell"
 
 #: data/ui/card_tier.tres:names scripts/data/card_tier_data.gd:9
-msgid "솜씨"
-msgstr "Skill"
+msgid "일반"
+msgstr "Common"
 
 #: data/ui/card_tier.tres:names scripts/data/card_tier_data.gd:9
 msgid "짝"
@@ -1466,7 +1486,7 @@ msgstr "Farther back"
 msgid "지금 반격!"
 msgstr "Counter now!"
 
-msgid "불화살로 내달아라"
+msgid "불화살로 내달려라"
 msgstr "Dash into the fire arrow"
 
 msgid "더 멀리 돌아라"
@@ -1493,13 +1513,13 @@ msgstr "Circle wide\nand bind his legs"
 msgid "남은 도장 %d"
 msgstr "Seals left: %d"
 
-msgid "떨어지는 자리에서\n오이당 쪽으로 내달아라"
-msgstr "Stand where he'll land,\nthen dash at Lord Cucumber"
+msgid "떨어지는 자리에서\n오이당 쪽으로 내달려라"
+msgstr "Stand where the spit lands,\nthen dash at Lord Cucumber"
 
 msgid "너무 일러!"
 msgstr "Too early!"
 
-msgid "물러나 불화살로 내달아라"
+msgid "물러나 불화살로 내달려라"
 msgstr "Step back, then dash into the arrow"
 
 msgid "되받아쳐라 %d/%d"
@@ -1526,8 +1546,8 @@ msgstr "Now! Counter, or dash out"
 msgid "휘청! 필살이 끊겼다"
 msgstr "Staggered! Ultimate stopped"
 
-msgid "등 뒤로 내달려라"
-msgstr "Dash behind him"
+msgid "소다 등 뒤로 내달려라"
+msgstr "Dash behind Soda"
 
 msgid "개구리 곁으로"
 msgstr "Get close to the frog"
@@ -1538,8 +1558,8 @@ msgstr "Into the calm lane"
 msgid "금 사이로"
 msgstr "Stand between the cracks"
 
-msgid "먼저 떨어진 쪽으로"
-msgstr "Move where it already hit"
+msgid "첫 발 떨어진 쪽으로"
+msgstr "Go where the first one lands"
 
 msgid "접히지 않는 틈으로"
 msgstr "Into the gap"
@@ -1641,8 +1661,11 @@ msgstr "Endless"
 msgid "쓰러질 때까지 몰려온다"
 msgstr "They come until you fall"
 
-msgid "중장과 대장만 끝없이 온다"
-msgstr "Captains and commanders, no end"
+msgid "보통에서 지옥까지 이어 싸운다"
+msgstr "Normal to Hell, one long hunt"
+
+msgid "끝없는 싸움 난이도"
+msgstr "Endless difficulty"
 
 msgid "아직 기록 없음"
 msgstr "No record yet"
@@ -1799,3 +1822,10 @@ msgstr "Strike one foe"
 #: scripts/ui/rush_worn.gd
 msgid "변형"
 msgstr "Form"
+
+#: data/ui/card_tier.tres
+msgid "짝패"
+msgstr "Pair"
+
+msgid "화살표 쪽으로 내달려라"
+msgstr "Dash toward the arrow"

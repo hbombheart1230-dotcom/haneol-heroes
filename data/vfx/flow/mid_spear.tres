@@ -19,3 +19,4 @@ leaf_fat = 0.45
 leaf_fly = 110.0
 leaf_out = 0.7
 straight = 0.82
+rough = 1.0

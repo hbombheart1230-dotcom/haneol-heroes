@@ -18,6 +18,7 @@ var _beats := PackedFloat32Array()
 var _beat_i: int = 0
 var _beat_flash: float = 0.0
 var _flash: float = 0.0
+var _wave: LaneCurrentFx  # 예고 끝에 먼저 달려오는 물마루 (33)
 ## 예고 테두리(위아래 붓 획·화면 밖 화살표)만 기술 효과 위 층에 (색 규칙 B, #164: TelegraphRim과 같은 절대 z). 번짐은 바닥에.
 var rim := Node2D.new()
 
@@ -52,6 +53,8 @@ func _physics_process(delta: float) -> void:
 			_beat_i += 1
 			_beat_flash = 1.0
 			_play(data.beat_sfx, 1.0 + 0.06 * (_beat_i - 1))
+	if data.current and row >= 0:
+		_run_wave()
 	_beat_flash = maxf(_beat_flash - delta * 5.0, 0.0)
 	_flash = maxf(_flash - delta, 0.0)
 	if clock.warning() or _flash > 0.0 or _beat_flash > 0.0:
@@ -103,19 +106,44 @@ func _strike_fx(r: Vector3) -> void:
 	_play(data.strike_layer_sfx, 1.0)
 	if Feedback.instance:
 		Feedback.instance.add_trauma(data.shake, Vector2.UP)
+	if data.current:
+		if not is_instance_valid(_wave):
+			_wave = LaneCurrentFx.play(self, data.current, r, data.half_width, host.view_rect())
+		if _wave:
+			_wave.release()
+		_wave = null
+		return
 	Feedback.vfx_burst(data.muzzle_vfx, a, Vector2.RIGHT, 1)
 	Feedback.vfx_burst(data.muzzle_vfx, b, Vector2.LEFT, 1)
 	_sweep(r)
-	if data.splinter_vfx and data.hit_spacing > 0.0:
+	if (data.splinter_vfx or data.flare) and data.hit_spacing > 0.0:
 		var view := host.view_rect().grow(60.0)
 		var x := a.x + data.hit_spacing * 0.5
+		var fires := PackedVector2Array()
 		while x < b.x:
 			var at := Vector2(x, r.x)
 			if view.has_point(at):
-				Feedback.vfx_burst(data.splinter_vfx, at, Vector2.UP)
+				if data.flare:
+					fires.append(at)
+				else:
+					Feedback.vfx_burst(data.splinter_vfx, at, Vector2.UP)
 				if data.ground_burst > 0.0:
 					GroundHitFx.burst(at + Vector2(0.0, VfxRng.range_f(-0.4, 0.4) * data.half_width), data.ground_burst, true)
 			x += data.hit_spacing
+		StageFlareFx.play(data.flare, fires, data.half_width * data.flare_k)
+
+
+## 물마루가 예고 끝 LaneCurrentFx.RUN초 동안 화면을 가로질러 와 치는 순간 줄이 다 찬다. 예고가 접히면 걷는다. 판정·때는 그대로.
+func _run_wave() -> void:
+	if not clock.warning():
+		if is_instance_valid(_wave):
+			_wave.queue_free()
+		_wave = null
+	elif clock.warn <= LaneCurrentFx.RUN:
+		if not is_instance_valid(_wave):
+			_wave = LaneCurrentFx.play(self, data.current, data.rows[row], data.half_width, host.view_rect())
+		if _wave:
+			_wave.come(clock.warn)
 
 
 func _play(kind: StringName, pitch: float) -> void:
@@ -139,7 +167,7 @@ func _draw() -> void:
 		var fill := Color(st.fill_color(), st.ink_alpha.y) if st.look != TelegraphStyleData.NOW else Color(c, (data.fill_alpha.y + 0.1) * wm)
 		InkPaint.brush_fill(self, Rect2(rect.position, Vector2(half, rect.size.y)), fill, row + 3.0)
 		InkPaint.brush_fill(self, Rect2(Vector2(rect.end.x - half, rect.position.y), Vector2(half, rect.size.y)), fill, row + 5.0)
-	if _flash > 0.0:
+	if _flash > 0.0 and data.current == null:
 		var k := _flash / maxf(data.flash_time, 0.001)
 		InkPaint.brush_fill(self, rect.grow_individual(12, 8 - hw * (1.0 - k), 12, 8 - hw * (1.0 - k)), Color(data.flash_color, data.flash_color.a * k), row + 7.0)  # 번쩍: 붓 획 판
 

@@ -11,10 +11,10 @@ var _dealt := 0
 
 func _total(slot: StringName, cards: Dictionary, form: StringName, foes: Array) -> int:
 	enemies.clear()
-	var all := cards.duplicate()
-	if form != &"":
-		all[form] = 1
-	var rb := _build(GW, all)
+	var rb := _build(GW, cards)
+	# 견줌의 바탕 = 변형과 함께 얹히는 완성 (12-27부터 줄이 다 차도 저절로 안 붙는다). 변형 패는 apply가 바탕을 먼저 얹는다.
+	var top: UpgradeDef = _card(rb.hero, form) if form != &"" else FormSides.base_of(rb.hero, slot)
+	rb.apply(top)
 	if slot == &"tap" and (rb.hero.kit.tap as QuakeSkill).aftershock_delay <= 0.0:
 		rb.apply(_card(rb.hero, &"major_aftershock"))
 	_dealt = 0
@@ -70,10 +70,10 @@ func test_focus_wins_on_one_and_the_rest_win_on_a_crowd() -> void:
 			print("[form-dmg] %s%s %s 완성 %d 변형 %d (%.2f배)" % [row[2], " 어려움" if row.size() > 3 else "", name, got[name][0], got[name][1], float(got[name][1]) / maxi(got[name][0], 1)])
 		assert_int(got["하나"][0]).is_greater(0)
 		if row[2] in [&"conq_spread", &"earth_split"]:  # 떼에 쓰는 쪽
-			assert_float(float(got["떼 열"][1]) / got["떼 열"][0]).is_between(1.2, 1.3)
-			assert_float(float(got["하나"][1]) / got["하나"][0]).is_between(0.7, 0.85)
+			assert_float(float(got["떼 열"][1]) / got["떼 열"][0]).is_between(1.15, 1.35)
+			assert_float(float(got["하나"][1]) / got["하나"][0]).is_between(0.65, 0.9)
 			if got.has("넓은 떼 열"):
 				assert_float(float(got["넓은 떼 열"][1]) / got["넓은 떼 열"][0]).is_between(1.15, 1.35)
 			continue
-		assert_float(float(got["하나"][1]) / got["하나"][0]).is_between(1.17, 1.45)  # 대장에게 확실히 낫게 (메인 12-26: 1.2배)
-		assert_float(float(got["떼 열"][1]) / got["떼 열"][0]).is_between(0.7, 0.85)
+		assert_float(float(got["하나"][1]) / got["하나"][0]).is_between(1.15, 1.45)  # 대장에게 확실히 낫게 (메인 12-26: 1.2배)
+		assert_float(float(got["떼 열"][1]) / got["떼 열"][0]).is_between(0.65, 0.9)

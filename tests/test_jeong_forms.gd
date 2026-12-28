@@ -9,6 +9,12 @@ var _was: Feedback
 var _swapped := false
 
 
+## 앞 시험이 남긴 난이도(보통이면 석 장에 완성이 저절로 얹혀 스물여덟 자가 두 번)에 기대지 않게.
+func before_test() -> void:
+	super.before_test()
+	SkillGrowthData.mode = -1
+
+
 func _finish(form: StringName, foes: Array) -> Dictionary:
 	var cards := FULL.duplicate()
 	if form != &"":
@@ -106,23 +112,23 @@ func test_no_foe_no_stamp_and_a_dead_foe_is_not_hit() -> void:
 
 
 func test_gale_hits_everyone_once_and_pushes_grunts_out() -> void:
-	var r := _finish(&"jeong_gale", [[Vector2(60, 0), SOLDIER], [Vector2(-200, 0), SOLDIER], [Vector2(0, 300), SOLDIER], [Vector2(0, -120), BOSS], [Vector2(900, 0), SOLDIER]])
+	var r := _finish(&"jeong_gale", [[Vector2(60, 0), SOLDIER], [Vector2(-200, 0), SOLDIER], [Vector2(0, 240), SOLDIER], [Vector2(0, -120), BOSS], [Vector2(900, 0), SOLDIER]])
 	assert_int(r.fx.size()).is_equal(1)
 	assert_int(_letters()).is_equal(0)
 	_run(r.fx[0], 3.0)
 	assert_array(r.foes.map(func(e: Enemy) -> int: return int(e.get_meta(&"n")))).is_equal([1, 1, 1, 1, 0])
 	assert_int(int(r.foes[3].get_meta(&"raw"))).is_equal(roundi(r.s.damage * r.s.gale_ratio * r.fx[0].d.gale_boss))
-	assert_int(int(r.foes[0].get_meta(&"raw"))).is_equal(roundi(r.s.damage * r.s.gale_ratio))
+	assert_int(int(r.foes[0].get_meta(&"raw"))).is_equal(r.s.filled(roundi(r.s.damage * r.s.gale_ratio), r.foes[0]))  # 졸병 채움 (넓게 3장)
 	assert_bool(r.fx[0].is_queued_for_deletion()).is_true()
 
 
-## 고리가 있던 자리에서 340 밖은 글자가 스쳐도 안 맞는다. 글자가 나간 뒤 영웅이 옮겨 가도 그대로 (메인·통합 12-26).
-func test_gale_stays_within_340_of_the_hero() -> void:
-	var r := _finish(&"jeong_gale", [[Vector2(330, 0), SOLDIER], [Vector2(-350, 0), SOLDIER], [Vector2(0, 385), SOLDIER]])
+## 고리가 있던 자리에서 272(정음진 넓게 4장의 맞는 끝) 밖은 글자가 스쳐도 안 맞는다. 글자가 나간 뒤 영웅이 옮겨 가도 그대로 (메인·통합 12-26).
+func test_gale_stays_within_the_widest_ring() -> void:
+	var r := _finish(&"jeong_gale", [[Vector2(262, 0), SOLDIER], [Vector2(-310, 0), SOLDIER], [Vector2(0, 385), SOLDIER]])
 	player.global_position = Vector2(-200, 0)
 	_run(r.fx[0], 3.0)
 	assert_array(r.foes.map(func(e: Enemy) -> int: return int(e.get_meta(&"n")))).is_equal([1, 0, 0])
-	assert_float(r.fx[0].d.gale_reach + r.fx[0].d.gale_px * 0.4).is_less_equal(StrongestFoe.PICK + 1.0)
+	assert_float(r.fx[0].d.gale_reach + r.fx[0].d.gale_px * 0.4).is_equal_approx(272.0, 1.0)
 
 
 func test_finish_without_a_form_is_unchanged() -> void:
@@ -239,8 +245,8 @@ func test_cards_open_both_sides() -> void:
 ## 저마다 제 자리에서 이긴다 (메인 12-26): 떼에서는 쓸어버리기 > 완성, 대장에게는 몰아치기 > 완성 > 쓸어버리기. 표 줄 [sj-form].
 func test_each_side_wins_in_its_own_place() -> void:
 	var crowd := []
-	for i in 24:  # 가운데에서 340px까지 고르게
-		crowd.append([Vector2.from_angle(i * 2.4) * lerpf(40.0, 340.0, sqrt(i / 23.0)), SOLDIER])
+	for i in 24:  # 가운데에서 넓게 4장의 맞는 끝까지 고르게
+		crowd.append([Vector2.from_angle(i * 2.4) * lerpf(40.0, 272.0, sqrt(i / 23.0)), SOLDIER])
 	var raw := {}
 	for form: StringName in [&"", &"jeong_gale", &"jeong_stamp"]:
 		var got := []

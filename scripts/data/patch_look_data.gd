@@ -38,6 +38,9 @@ extends Resource
 @export var crack_px: float = 60.0
 @export var crack: Color = Color(1, 1, 1)
 @export_range(0.0, 1.0) var glow: float = 0.0
+## 깨진 얼음판 (33): 둘레가 모난 조각으로 끊기고 겹친 판이 한 장으로 이어짐 · 가운데가 비침 (갈라진 금이 있을 때만). 0 = 전과 같음.
+@export_range(0.0, 1.0) var shatter: float = 0.0
+@export_range(0.0, 1.0) var hollow: float = 0.0
 ## 알갱이(눈·모래) · 잎 사이로 든 볕(그늘).
 @export_range(0.0, 1.0) var specks: float = 0.0
 @export_range(0.0, 1.0) var dapple: float = 0.0
@@ -58,7 +61,7 @@ func material() -> ShaderMaterial:
 	for k: String in ["deep", "body", "light", "shine", "ink", "crack"]:
 		m.set_shader_parameter(k + "_col", get(k))
 	for k: String in ["cover", "ragged", "bleed", "line", "grain_px", "flow", "grain", "gloss", "sticky", "bubbles", "bubble_px", "foam", "ripples", "weeds",
-			"tide", "stretch", "sky", "cracks", "crack_px", "glow", "specks", "dapple"]:
+			"tide", "stretch", "sky", "cracks", "crack_px", "glow", "specks", "dapple", "shatter", "hollow"]:
 		m.set_shader_parameter(k, get(k))
 	if lite():
 		for k in LITE_OFF:

@@ -9,7 +9,7 @@
 느려진 적이 0.8초 완전히 멈춘다	Slowed foes freeze solid for 0.8s
 유성이 떨어지면 작은 별 셋이\n4초간 둘레를 돌며 적을 친다	Each meteor leaves 3 small stars\nthat circle you for 4s, striking foes
 작은 별이 하나 더 떨어져 다시 친다	A smaller star falls right after
-떨어지는 자리가 25% 넓어진다	Impact area +25%
+떨어지는 자리가 10% 넓어진다	Impact area +10%
 별빛 줄이 30% 굵어진다	Star lines +30% wider
 기 모으는 시간 -16%	Charge time -16%
 적이 0.5초 더 오래 느려진다	Foes stay slowed 0.5s longer
@@ -53,14 +53,14 @@
 벌레가 한 마리 더 나온다	+1 insect joins the swarm
 작은 나비가 따라와 두 입 더 문다	Small butterflies join: 2 extra bites
 먹이 한 번 더 번진다	Ink spreads once more
-먹이 더 넓게 번진다	Ink spreads wider
+먹이 더 길게 뻗는다	The ink stroke runs longer
 화폭이 더 넓게 펼쳐진다	The scroll unfurls wider
 매화 · 넓은 꽃	Plum · Full Bloom
 꽃이 더 넓게 핀다	The blossom opens wider
 가둔 적을 세 번 더 조인다	Crushes trapped foes 3 more times
 먹이 사라질 때\n한 번 크게 터진다	The ink explodes\nas it fades
 꽃잎이 3초 동안 남아\n계속 친다	Petals hang for 3s\nand keep cutting
-먹 방울 넷이 튀어\n떨어진 자리에도 번진다	Four drops leap from the ink\nand bloom where they land
+같은 붓이 비스듬히\n한 획을 더 긋는다	The same brush slants off\ninto one more stroke
 풀벌레 · 한 놈 물기	Swarm · Single Prey
 벌레가 모두 한 적만 물고\n두 입 더 문다	The whole swarm goes for one foe,\nwith 2 extra bites each
 화폭 · 긴 가둠	Scroll · Long Hold

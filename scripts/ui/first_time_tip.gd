@@ -72,10 +72,20 @@ func on_event(event: StringName) -> void:
 		GameSettings.mark_tip_seen(StringName(id))
 		changed = true
 	var t := TipRules.pick(list, event, GameSettings.tips_seen, GameSettings.tips_enabled)
+	if t and FoeHunt.on() and not FoeHunt.data().tips.has(String(t.id)):
+		t = null  # 적장 사냥: 배우는 안내는 안 띄운다
 	if t and not _queue.has(t) and t != current:
 		_queue.append(t)
 	if changed:
 		GameSettings.save_settings()
+
+
+## 뜬 것과 줄 선 것을 모두 걷는다 (판이 끝남, 적장 사냥에서 그 대장이 쓰러짐).
+func drop() -> void:
+	current = null
+	_left = 0.0
+	_queue.clear()
+	queue_redraw()
 
 
 func is_showing() -> bool:
@@ -91,10 +101,7 @@ func _run_over() -> bool:
 func _process(delta: float) -> void:
 	if _run_over():  # 결과 판 제목 위에 띠가 멈춘 채 남지 않게 (쓰러질 무렵 뜬 안내, 12-24)
 		if current or not _queue.is_empty():
-			current = null
-			_left = 0.0
-			_queue.clear()
-			queue_redraw()
+			drop()
 		return
 	if get_tree().paused:
 		return

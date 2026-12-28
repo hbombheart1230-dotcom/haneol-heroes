@@ -153,15 +153,22 @@ static func _recolor(model: Node, cfg: Dictionary) -> void:
 	var stops: Array = cfg.get("stops", [])
 	for mi in model.find_children("*", "MeshInstance3D", true, false):
 		var m := mi as MeshInstance3D
+		var is_horse := String(m.name).to_lower().contains("horse")
+		var ramp: Array = cfg.get("horse_stops", stops) if is_horse else stops  # 말 몸만 다른 색 (아군 기병)
+		var cloth := not is_horse and cfg.has("cloth_stops")  # 기수는 붉은 옷감만 (recolor_cloth.gdshader), 갑옷은 원래 색
+		if cloth:
+			ramp = cfg["cloth_stops"]
 		for i in m.mesh.get_surface_count():
 			var src := m.get_active_material(i) as BaseMaterial3D
 			var mat := ShaderMaterial.new()
-			mat.shader = shader
+			mat.shader = load("res://tools/bake/recolor_cloth.gdshader") as Shader if cloth else shader
 			if src and src.albedo_texture:
 				mat.set_shader_parameter("albedo_tex", src.albedo_texture)
-			for k in mini(stops.size(), 4):
-				mat.set_shader_parameter("c%d" % k, Color(stops[k]))
+			for k in mini(ramp.size(), 4):
+				mat.set_shader_parameter("c%d" % k, Color(ramp[k]))
 			mat.set_shader_parameter("mix_amount", float(cfg.get("mix", 0.85)))
+			if cloth:
+				mat.set_shader_parameter("red_min", float(cfg.get("red_min", 0.08)))  # 살갗까지 물들면 올린다
 			mat.set_shader_parameter("contrast", float(cfg.get("contrast", 1.25)))
 			mat.set_shader_parameter("gain", float(cfg.get("gain", 1.0)))
 			mat.set_shader_parameter("roughness_v", float(cfg.get("roughness", 0.55)))
@@ -222,7 +229,8 @@ func _bake(job: Dictionary) -> void:
 		if anim.get("live3d_only", false):  # 3D에서만 쓰는 동작 (예: 대장 사망 — 넘어지지 않아 그림이 나올 일이 없다)
 			continue
 		var frames: int = int(anim["frames"])
-		var sheet := Image.create(FRAME * frames, FRAME * DIRS, false, Image.FORMAT_RGBA8)
+		var nd := mini(int(job.get("dirs", DIRS)), DIRS)  # "dirs": 앞의 몇 방향만 (아군 기병은 오른쪽 한 줄)
+		var sheet := Image.create(FRAME * frames, FRAME * nd, false, Image.FORMAT_RGBA8)
 		var pose := String(anim.get("src", "")) == ""  # 동작 없는 모델: 쉬는 자세 + 통째 흔들기 (BakeWobble)
 		var src := ""
 		var length := 1.0
@@ -237,9 +245,9 @@ func _bake(job: Dictionary) -> void:
 		var win := BakeTip.window(anim, length)  # 굽기 구간 (start~end, 없으면 전체)
 		var want_tips := BakeTip.wants_tips(anim["key"]) and BakeTip.hand_bone(_skel) >= 0
 		var tips := PackedVector2Array()
-		for d in DIRS:
+		for d in nd:
 			# 방향 d: 화면 오른쪽(0)부터 시계 방향 45도씩 (화면 y는 아래)
-			var sd := Vector2.from_angle(d * TAU / DIRS)
+			var sd := Vector2.from_angle((d + int(job.get("dir_first", 0))) * TAU / DIRS)  # "dir_first": 줄 0이 바라보는 방향 (보병 벽은 위 = 6)
 			_face = atan2(sd.x, sd.y)
 			_pivot.rotation.y = _face + BakeTip.yaw_offset(anim)
 			for f in frames:
