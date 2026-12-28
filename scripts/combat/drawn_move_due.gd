@@ -10,7 +10,7 @@ const META := &"drawn_due"  ## {기술 이름: 마지막으로 예고가 나온 
 const PUT := &"drawn_put"  ## 앞세워 끼운 기술. 바로 앞 기술이 이것이면 쉰다 (칼질은 세지 않는다). 저절로 골라진 뽑힌 기술은 막지 않는다 —
 ## 모용희처럼 거의 모든 기술이 뽑힌 것이면 막힌 채 차례가 안 왔다 (12-28 셈)
 const WAS := &"drawn_was"  ## 앞세우기 전에 골라 둔 것 (예고가 시작되면 지운다)
-const HOLD := &"drawn_hold"  ## 앞세울 것이 시작 문을 기다리기 시작한 [때, 그때 골라 둔 것 (null = 그만 기다림)]
+const HOLD := &"drawn_hold"  ## 앞세울 것이 시작 문을 기다리기 시작한 [때, 그때 골라 둔 것 (null = 그만 기다림), 앞세울 것]
 const FORCED := &"drawn_forced"  ## 고르기 밖에서 끼운 공격 (AttackSwap.to·BossFlag: 군기 꽂기·광폭 밀고 당기기·버릇 읽기): 목록에 있는 기술이어도 밀어내지 않는다
 const HOLD_MAX := 0.6  ## 큰 한 방은 앞에 잠깐 숨죽인다 (BossHush 0.25초): 그동안 골라 둔 작은 기술이 먼저 나가지 않게
 const WAIT := 20.0  ## 12초는 받는 피해가 선(±10%)에 걸쳤다 (+10.0%, 12-28)
@@ -65,17 +65,22 @@ static func settle(a: EnemyAttack) -> void:
 ## 골라 둔 공격이 시작할 수 있을 때: 앞세울 것이 있고 시작 문이 열렸으면 바꿔 끼우고 true. 아니면 골라 둔 것 그대로.
 static func take(a: EnemyAttack, self_pos: Vector2, dist: float) -> bool:
 	if not a.has_meta(META) or a._chained or a.has_meta(BossBigBeat.LOCK) or not a.patterns.has(a.data) \
-			or _held(a, FORCED) == a.data:
+			or _held(a, FORCED) == a.data or BossFrenzySkill.is_move(a.data):  # 광폭 기술은 목록 안에 있어도 밀어내지 않는다 (시마즈·갈다합·묵포공, 검토 12-28)
 		return false
 	var due := pick(a, dist)
 	if due == null or due == a.data:
 		if a.has_meta(HOLD):  # 영웅이 물러났다: 그만 기다린다 (예고가 하나 나올 때까지 다시 기다리지 않는다)
-			a.set_meta(HOLD, [a.age, null])
+			a.set_meta(HOLD, [a.age, null, null])
 		return false
 	var was := a.data
+	var kept := _held(a, FORCED)
 	if not AttackSwap.due(a, due, EnemyAttackPhase.gates_open.bind(a, self_pos)):
+		if kept == null:  # 문이 앞세울 것을 다른 것으로 바꿔 끼웠다가 닫혔다 (적장 사냥): 그 표시가 남으면 헛기다린다
+			a.remove_meta(FORCED)
+		else:
+			a.set_meta(FORCED, kept)
 		if not a.has_meta(HOLD):
-			a.set_meta(HOLD, [a.age, was])
+			a.set_meta(HOLD, [a.age, was, due])
 		return false
 	a.set_meta(WAS, was)
 	a.set_meta(PUT, due)
@@ -88,6 +93,11 @@ static func waiting(a: EnemyAttack) -> bool:
 		return false
 	var h: Array = a.get_meta(HOLD)
 	return h[1] == a.data and a.age - float(h[0]) < HOLD_MAX
+
+
+## 시작 문을 기다리는 앞세울 것이 큰 한 방인가 (BossHush.big_tell: 저절로 골라진 큰 한 방처럼 주변이 먼저 숨죽인다).
+static func waiting_big(a: EnemyAttack) -> bool:
+	return waiting(a) and BigHit.is_big((a.get_meta(HOLD) as Array)[2])
 
 
 ## 지금 앞세울 뽑힌 기술 (없으면 null): 가장 오래 안 나온 것. 바로 앞이 앞세운 것이었으면 쉰다 (연달아 둘은 없음).

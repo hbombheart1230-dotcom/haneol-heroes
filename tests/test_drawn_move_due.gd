@@ -275,3 +275,51 @@ func test_the_wait_ends_when_there_is_nothing_to_wait_for() -> void:
 		else:
 			AttackSwap.to(a, shove)
 		assert_bool(DrawnMoveDue.waiting(a)).is_false()
+
+
+## 시마즈·갈다합·묵포공은 광폭 기술이 공격 목록 안에 있다: 그것도 밀어내지 않는다 (독립 검토 12-28).
+func test_a_frenzy_move_in_the_list_is_kept() -> void:
+	var due := _atk(K.SLAM, 200.0, "ㄱ")
+	var fury := _atk(K.CONE, 500.0)
+	var a := _boss([fury, due] as Array[EnemyAttackData], 2).attack
+	a.age = 30.0
+	fury.set_meta(BossFrenzySkill.MARK, true)
+	assert_bool(DrawnMoveDue.take(a, Vector2.ZERO, 150.0)).is_false()
+	assert_object(a.data).is_same(fury)
+	assert_bool(DrawnMoveDue.waiting(a)).is_false()
+	fury.remove_meta(BossFrenzySkill.MARK)
+	assert_bool(DrawnMoveDue.take(a, Vector2.ZERO, 150.0)).is_true()
+
+
+## 앞세울 큰 한 방이 기다리는 동안 주변 적이 숨죽인다 (골라 둔 것이 작은 기술이어도). 작은 것을 기다릴 때는 아니다.
+func test_others_hush_while_a_big_one_waits() -> void:
+	for dmg in [BigHit.DATA.min_damage, BigHit.DATA.min_damage - 1]:
+		var due := _atk(K.SLAM, 200.0, "ㄱ")
+		due.damage = dmg
+		var plain := _atk(K.CONE, 500.0)
+		plain.damage = 1
+		var b := _boss([plain, due] as Array[EnemyAttackData], 2)
+		assert_bool(BigHit.applies_to(b)).is_true()
+		b.attack.age = 30.0
+		b.attack.big_defer = func() -> bool: return b.attack.data == due
+		assert_bool(BossHush.big_tell(b)).is_false()
+		DrawnMoveDue.take(b.attack, Vector2.ZERO, 150.0)
+		assert_object(b.attack.data).is_same(plain)
+		assert_bool(BossHush.big_tell(b)).is_equal(dmg == BigHit.DATA.min_damage)
+		b.attack.age = 30.0 + DrawnMoveDue.HOLD_MAX + 0.01
+		assert_bool(BossHush.big_tell(b)).is_false()
+
+
+## 시작 문이 앞세울 것을 다른 것으로 바꿔 끼웠다가 닫혀도 (적장 사냥) 그 표시가 남지 않는다: 문이 열리면 바로 나간다.
+func test_a_swap_inside_the_gate_leaves_no_mark() -> void:
+	var due := _atk(K.SLAM, 200.0, "ㄱ")
+	var plain := _atk(K.CONE, 500.0)
+	var a := _boss([plain, due] as Array[EnemyAttackData], 2).attack
+	a.age = 30.0
+	a.big_defer = func() -> bool: return a.data == due and a.age < 30.1 and AttackSwap.to(a, plain)
+	assert_bool(DrawnMoveDue.take(a, Vector2.ZERO, 150.0)).is_false()
+	assert_object(a.data).is_same(plain)
+	assert_bool(a.has_meta(DrawnMoveDue.FORCED)).is_false()
+	a.age = 30.2
+	assert_bool(DrawnMoveDue.take(a, Vector2.ZERO, 150.0)).is_true()
+	assert_object(a.data).is_same(due)
