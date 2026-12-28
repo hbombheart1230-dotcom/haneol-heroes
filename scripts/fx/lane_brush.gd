@@ -67,9 +67,18 @@ static func _cast(e: Enemy, b: EliteBrushData, m: BossMarkData, pos: Vector2, di
 	var f := Feedback.instance
 	if f == null or f.fx == null:
 		return out
+	_row(out, f.fx, b, b.lane, parts(pos, dir, length, b.lane_px), dir, m.band_width * b.lane_wide, FxWeightData.tier_of(e, e.attack.data))
+	if b.lane_edge:  # 위쪽 가장자리의 밝은 결
+		var up := dir.orthogonal() if dir.orthogonal().y < 0.0 else -dir.orthogonal()
+		_row(out, f.fx, b, b.lane_edge, parts(pos + up * m.band_width * b.lane_edge_at.x, dir, length, b.lane_edge_at.z), dir, m.band_width * b.lane_edge_at.y, 0)
+	return out
+
+
+## 한 줄을 잇달아 긋는다.
+static func _row(out: Array[ElementStrokeFx], to: Node, b: EliteBrushData, d: ElementStrokeData, at: Array[Dictionary], dir: Vector2, wide: float, tier: int) -> void:
 	var i := 0
-	for p in parts(pos, dir, length, b.lane_px):
-		var fx := ElementStrokeFx.band(f.fx, b.lane, p["a"], dir, p["len"], m.band_width * b.lane_wide, FxWeightData.tier_of(e, e.attack.data), false)
+	for p in at:
+		var fx := ElementStrokeFx.band(to, d, p["a"], dir, p["len"], wide, tier, false)
 		if fx == null:
 			continue
 		fx.delay = b.lane_roll * float(p["at"])
@@ -77,7 +86,6 @@ static func _cast(e: Enemy, b: EliteBrushData, m: BossMarkData, pos: Vector2, di
 			fx.uv = Rect2(0, 1, 1, -1)
 		out.append(fx)
 		i += 1
-	return out
 
 
 ## 띠가 맞는 순간 (EnemyAttackFx.mark): 제 획을 그었으면 true — 부르는 쪽은 옛 띠를 안 긋는다.

@@ -39,6 +39,9 @@ extends Resource
 @export var lane_wide: float = 1.0
 @export var lane_px: float = 500.0
 @export var lane_roll: float = 0.06
+## 띠 위쪽 가장자리의 가는 결 (밝은 마른 붓 한 줄). 비면 없음. x = 가운데에서 떨어진 몫, y = 굵기의 몫 (띠 폭의), z = 획 하나의 길이 px.
+@export var lane_edge: ElementStrokeData
+@export var lane_edge_at := Vector3(0.3, 0.2, 750.0)
 ## 줄을 따라 땅이 답함 (BossHitFx.run).
 @export var lane_hit: BossHitData
 @export_group("다른 원소를 쓰는 기술")

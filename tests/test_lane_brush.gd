@@ -46,3 +46,18 @@ func test_last_stroke_is_done_at_the_hit() -> void:
 		var full := b.lane.draw_on + b.lane_roll
 		assert_float(full).is_less_equal(0.15)
 		assert_float(StrokeReveal.progress(EliteBrush.lead_age(full, 0.0) - b.lane_roll, b.lane.draw_on)).is_equal_approx(1.0, 0.001)
+
+
+## 한산 철포: 갑판 금은 줄 전체에서 맞는 틀에 이미 벌어져 있고, 밝은 결은 띠 안에 있다.
+func test_gun_lane_strikes_at_once() -> void:
+	var b := (load(LANES.keys()[0]) as BossElementSet).elite
+	assert_float(b.lane_hit.run_time).is_equal(0.0)
+	assert_float(b.lane_hit.crack_early).is_greater_equal(0.04)
+	assert_object(b.lane_edge).is_not_null()
+	assert_float(b.lane_edge_at.x + b.lane_edge_at.y * 0.5).is_less_equal(0.5)
+	assert_float(b.lane_edge.draw_on).is_less_equal(b.lane.draw_on)
+
+
+## 비면 금은 맞은 뒤부터 벌어진다 (다른 기술은 예전 그대로).
+func test_crack_default_waits() -> void:
+	assert_float(BossHitData.new().crack_early).is_equal(0.0)
