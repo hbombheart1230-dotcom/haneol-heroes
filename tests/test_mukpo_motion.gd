@@ -104,6 +104,7 @@ func test_band_brushes_follow_the_hit_lines() -> void:
 			var all := BossElementFx.sweep(self, b, d.strips(a.aim_origin, aim), aim)
 			assert_int(all.size()).is_equal(row[1])
 			for fx in all:
+				assert_float(float((fx.material as ShaderMaterial).get_shader_parameter("taper"))).override_failure_message("시트 획은 폭 번호를 끈다 " + row[0]).is_equal(0.0)  # 켜지면 조각으로 깨진다
 				fx._build(0.0, 1.0)
 				assert_int(fx._uvs.size()).is_equal(fx._pts.size())
 				for i in range(5, 18):  # 양 끝은 마른 붓이 조금 넘는다
