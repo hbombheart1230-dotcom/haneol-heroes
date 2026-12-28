@@ -79,6 +79,8 @@ func _around_hero(at: Vector2, i: int) -> Vector2:
 	var share := dodge_share(at.y - 60.0 - hero.y, 110.0, d.dodge_from)  # 몸 가운데쯤으로 잰다
 	var inside := share > 0.0 and absf(dx) < d.hero_clear * 1.25 * InfantryWallPlan.PART_WIDE
 	var side := dodge_side(i, 1.0 if (dx > 0.0 or (absf(dx) < 1.0 and i % 2 == 0)) else -1.0, inside)
+	if inside and side * dx < -d.hero_clear * 0.6:
+		side = turn_side(i)
 	at.x += dodge_ease(i, Vector2(InfantryWallPlan.part_push(side * dx, d.hero_clear * 1.25) * side * share if inside else 0.0, 0.0), d.dodge_step).x
 	return at
 

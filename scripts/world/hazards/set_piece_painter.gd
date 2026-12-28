@@ -53,6 +53,12 @@ func dodge_side(i: int, raw: float, inside: bool) -> float:
 	return _sides[i]
 
 
+## 영웅이 달려 저쪽으로 한참 지나갔으면 쪽을 바꾼다 (안 바꾸면 모두 영웅 옆 한 줄로 끌려간다).
+func turn_side(i: int) -> float:
+	_sides[i] = -float(_sides[i])
+	return _sides[i]
+
+
 ## 비킴 양이 한 틀에 확 바뀌지 않게(최대 most px) 목표를 부드럽게 따라간다 (신라·4군·만주 같은 방식).
 func dodge_ease(i: int, target: Vector2, most: float = 40.0) -> Vector2:
 	var old: Vector2 = _eases.get(i, Vector2.ZERO)

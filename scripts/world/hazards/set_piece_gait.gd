@@ -56,10 +56,19 @@ func at(cycle: float, row: int, dir: Vector2) -> void:
 	if grounded:
 		lift = 0.0
 		under = _planted(row, first, last, 1.0 - 2.0 * part, dir)
-	else:  # 뜬 동안 발은 앞 디딤을 뗀 자리에서 다음 디딤이 닿을 자리로 넘어간다
-		lift = sin(PI * part)
-		under = _near(row, first - 1, -1.0, dir).lerp(_near(row, last + 1, 1.0, dir), part)
-	slip = under - toe - bob
+		slip = under - toe - bob
+		return
+	# 뜬 동안: 그림을 늘인 몫만 앞 디딤의 끝에서 다음 디딤의 처음으로 잇는다 (발끝까지 끌어당기면 그림이 크게 기운다)
+	lift = sin(PI * part)
+	var n := g.cells.size()
+	var from := _near(row, first - 1, -1.0, dir)
+	var to := _near(row, last + 1, 1.0, dir)
+	slip = (from - foot_at(row, posmod(first - 1, n)) + dir * g.sway).lerp(to - foot_at(row, posmod(last + 1, n)) - dir * g.sway, part)
+	if dir.x != 0.0:  # 옆으로 달리면 발굽은 땅 줄에, 그림자는 다음 디딜 발로 이어진다
+		slip.y = -toe.y
+		under = from.lerp(to, part)
+	else:
+		under = toe + bob + slip
 
 
 ## 칸 k가 든 디딤의 끝(end -1) 또는 처음(+1) 발 자리.
