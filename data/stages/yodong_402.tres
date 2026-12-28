@@ -225,3 +225,4 @@ solid_props = PackedStringArray("ram_broken", "horse_trough", "stone_pile")
 step_fx = ExtResource("step_fx")
 smarts = ExtResource("smarts")
 element = ExtResource("stage_element")
+hurt_blink_alpha = 0.65

@@ -212,3 +212,4 @@ edge_bank = ExtResource("bank")
 solid_props = PackedStringArray("cart", "rack", "rock_sharp", "rocks_big")
 step_fx = ExtResource("step_fx")
 smarts = ExtResource("smarts")
+hurt_blink_alpha = 0.55

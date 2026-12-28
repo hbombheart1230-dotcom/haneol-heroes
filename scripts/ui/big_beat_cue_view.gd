@@ -91,6 +91,7 @@ static func dodged(b: Enemy, tip: String = "") -> void:
 		return
 	var v := _make(b, 0.0, "")
 	v.done_dodge = true
+	_word = weakref(v)
 	v.dodge_tip = tip
 	v._done = TIP_SECS if tip != "" else 0.9
 	v._cam_left = true
@@ -107,7 +108,9 @@ static func stagger(b: Enemy, text: String, secs: float, px: int, y: float = 0.6
 	_word = weakref(v)
 	v._run = BossDebuff.of(b)
 	v.stagger_px = px
-	v.stagger_y = y
+	var plate := AnswerSide.plate_of(Loc.t(text), px)
+	plate = plate.merge(AnswerSide.plate_of(Loc.t(head_word), head_size)) if head_word != "" else plate
+	v.stagger_y = AnswerSide.pick(b, y, plate, secs)  # 대장이 위 띠 자리에 있으면 빈 쪽으로 (12-29)
 	v.gold_first = head_word != ""
 	v.head = head_word
 	v.head_left = head_secs if head_word != "" else 0.0
@@ -188,7 +191,7 @@ static func fail(b: Enemy) -> void:
 ## 필살 답 글이 떠 있나 (처음 안내 띠 FirstTimeTip이 겹치지 않게 비켜 준다, 메인 12-24).
 static func word_up() -> bool:
 	var v := _word.get_ref() as BigBeatCueView if _word else null
-	return v != null and v.is_inside_tree() and v.stagger_word != "" and v._done > 0.0
+	return v != null and v.is_inside_tree() and (v.stagger_word != "" or v.head_left > 0.0 or v.done_dodge) and v._done > 0.0
 
 
 ## 결과 화면으로 멈출 때 (Main._freeze_result): 떠 있던 필살 답 안내·외침·군기 글(BossFlagPrompt)을 모두 걷는다 (제 시간이 남은 만큼 결과 판 위에 겹쳤다, 12-28).
