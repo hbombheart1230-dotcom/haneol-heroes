@@ -35,6 +35,31 @@ func test_every_card_word_has_its_own_english() -> void:
 		assert_str(Loc.t(u.word, Loc.CARD)).override_failure_message(String(u.id)).is_equal(own)
 
 
+## 넷째 장에서만 바뀌는 큰 말 (top_word): 앞 석 장은 word, 넷째 장만 top_word. 영어도 제 것이 있다.
+func test_the_fourth_card_has_its_own_word() -> void:
+	var n := 0
+	for lang: String in [Loc.KO, Loc.EN]:
+		Loc.apply(lang)
+		for row: Array in _words():
+			var u: UpgradeDef = row[1]
+			if u.top_word == "":
+				continue
+			n += 1
+			if lang == Loc.EN:
+				assert_str(String((load(CARD_PO) as Translation).get_message(u.top_word))).override_failure_message(u.top_word).is_not_empty()
+			var c: UpgradeCards = auto_free(UpgradeCards.new())
+			c.size = Vector2(720, 1600)
+			for have in SkillRows.TOP:
+				c.open([u, u, u] as Array[UpgradeDef], false, {u.id: have})
+				var big := PackedStringArray()
+				for r in UpgradeCardLayout.rows(c, u, c.card_rect(0)):
+					if r["role"] == UpgradeCardLayout.Role.NAME:
+						big.append(r["text"])
+				var want := u.top_word if have == SkillRows.TOP - 1 else u.word
+				assert_str(" ".join(big)).override_failure_message("%s %d장 가진 때" % [u.id, have]).is_equal(Loc.t(want, Loc.CARD))
+	assert_int(n).is_greater(0)
+
+
 func test_card_words_and_titles_keep_apart() -> void:
 	Loc.apply(Loc.EN)
 	assert_str(Loc.t("한 번 더", Loc.CARD)).is_equal("Once more")
