@@ -34,6 +34,8 @@ func _run() -> void:
 		await _frames(60)
 		if mode == "cost":
 			await _cost(stage, level)
+		elif mode == "micro":
+			await _micro(stage)
 		else:
 			await _pixel(stage, level, out)
 		main.queue_free()
@@ -128,6 +130,63 @@ func _cost(stage: String, level: int) -> void:
 	tick.queue_free()
 
 
+## 부름 하나의 값 (µs, 한 기계 안에서): 기계 빠르기와 상관없이 무엇이 비싼지 가른다.
+func _micro(stage: String) -> void:
+	player.process_mode = Node.PROCESS_MODE_DISABLED
+	_volley()
+	await _frames(15)
+	var es := foes.filter(func(e: Enemy) -> bool: return e.attack.state == EnemyAttack.State.WINDUP)
+	var rim := func(e: Enemy) -> TelegraphRim: return e.get_node(^"TelegraphRim") as TelegraphRim
+	var calls := {
+		"빈 부름": func(_e: Enemy) -> void: pass,
+		"rim._process": func(e: Enemy) -> void: rim.call(e)._process(0.016),
+		"rim._rank": func(e: Enemy) -> void: rim.call(e)._rank(),
+		"rim._same_rim": func(e: Enemy) -> void: if rim.call(e).has_method("_same_rim"): rim.call(e).call("_same_rim", 0),
+		"TellOwnBody.update": func(e: Enemy) -> void: TellOwnBody.update(e, rim.call(e), rim.call(e).fill_top),
+		"TellFirst.near": func(e: Enemy) -> void: TellFirst.near(e),
+		"TellFirst.alpha": func(e: Enemy) -> void: TellFirst.alpha(e),
+		"Overlap.quiet": func(e: Enemy) -> void: TelegraphOverlap.quiet(e),
+		"fill_on_top": func(e: Enemy) -> void: EnemyArt.fill_on_top(e),
+		"look": func(e: Enemy) -> void: EnemySprite.look(e),
+		"AirLook.shadow": func(e: Enemy) -> void: AirLook.shadow(e),
+	}
+	var tf: Script = load("res://scripts/combat/tell_floor.gd") if ResourceLoader.exists("res://scripts/combat/tell_floor.gd") else null
+	if tf:
+		calls["TellFloor.touch"] = func(e: Enemy) -> void: tf.call("touch", e)
+	var line := PackedStringArray()
+	for k: String in calls:
+		var f: Callable = calls[k]
+		var t0 := Time.get_ticks_usec()
+		for i in 100:
+			for e: Enemy in es:
+				f.call(e)
+		line.append("%s %.2f" % [k, float(Time.get_ticks_usec() - t0) / (100.0 * es.size())])
+	print("[redraw] MICRO %s %d명 us: %s" % [stage, es.size(), ", ".join(line)])
+	var box := {"us": 0.0}
+	var n := Node2D.new()
+	main.add_child(n)
+	var paint := {
+		"몸 전체": func(e: Enemy) -> void: EnemyArt.draw(e); EnemyNameTag.draw(e); EnemyStatusArt.draw(e, false, false),
+		"테": func(e: Enemy) -> void: EnemyArt.telegraph_part(e, n, EnemyArt.RIM),
+		"채움": func(e: Enemy) -> void: EnemyArt.telegraph_part(e, n, EnemyArt.FILL),
+	}
+	for k: String in paint:
+		var f: Callable = paint[k]
+		for e: Enemy in es:
+			var one := func() -> void:
+				var t0 := Time.get_ticks_usec()
+				for i in 20:
+					f.call(e)
+				box.us += Time.get_ticks_usec() - t0
+			var at: CanvasItem = e if k == "몸 전체" else n
+			at.draw.connect(one, CONNECT_ONE_SHOT)
+			at.queue_redraw()
+			await process_frame
+			await process_frame
+		print("[redraw] MICRO %s 그리기 %s %.2f us" % [stage, k, box.us / (20.0 * es.size())])
+		box.us = 0.0
+
+
 func _shot() -> Image:
 	await process_frame
 	await process_frame
@@ -173,6 +232,7 @@ func _pixel(stage: String, level: int, out: String) -> void:
 		if s % 3 == 0:
 			_volley()
 		await _frames(11 + s % 4)
+		await RenderingServer.frame_post_draw  # 물리·처리·그리기가 다 끝난 틀에서 멈춘다 (process_frame은 처리 앞이라 테가 한 틱 늦다)
 		paused = true
 		Engine.time_scale = 0.0
 		for e in foes:
