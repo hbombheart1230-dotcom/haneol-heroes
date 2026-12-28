@@ -254,7 +254,7 @@ func _bake(job: Dictionary) -> void:
 				if pose:
 					_model.transform = BakeWobble.transform(_model_rest, anim.get("wobble", {}), f, frames)
 				else:
-					_model.transform = _model_rest  # 흔든 동작 뒤에도 제자리 (검토 12-08)
+					_model.transform = _model_rest.translated(Vector3(0.0, float(anim.get("lift", 0.0)), 0.0))  # 흔든 동작 뒤에도 제자리 (검토 12-08). "lift": 다른 뼈대에서 옮긴 동작이 땅에서 뜬 만큼 내리기 (m, 음수 = 아래, 12-28)
 					ap.play(src)
 					var t := BakeTip.sample_time(anim, win, f, frames, anim["loop"])
 					ap.seek(minf(t, length), true)

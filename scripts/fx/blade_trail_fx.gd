@@ -22,6 +22,11 @@ var sprite: AnimatedSprite2D
 var _bone: int = -1
 var _skel: Skeleton3D
 var _tip := Vector3.ZERO
+var clip_dir := Vector2.ZERO  ## 겨눈 쪽 (칼바람: 이 ±clip_deg 안에서만 칼자국이 남는다, 순신은 온 원 금지)
+var clip_deg: float = 80.0
+var clip_until: float = 0.0
+var _clip_cut := false
+var _owner: Node2D
 ## 슬롯 이름 → 쓴 뒤 띠를 그리는 시간(초) (SkillCaster.skill_cast로 켠다).
 var _slots: Dictionary = {}
 var _left: float = 0.0
@@ -91,6 +96,7 @@ static func attach(view: Node, p_rig: Node, p_sprite: AnimatedSprite2D, hero_id:
 	var pl := MetaRef.valid(view.get("player")) as Node  # 풀린 객체 as 금지 (출시 엔진 SIGSEGV)
 	if pl:
 		pl.set_meta(META, fx)
+		fx._owner = pl as Node2D
 	var caster := pl.get_node_or_null("SkillCaster") if pl else null
 	if caster:
 		caster.skill_cast.connect(fx._on_cast)
@@ -98,6 +104,20 @@ static func attach(view: Node, p_rig: Node, p_sprite: AnimatedSprite2D, hero_id:
 	if aa and (fx._slots.has("BASIC") or fx.fresh_basic > 0.0 or fx.parry_share > 0.0) and aa.has_signal(&"melee_windup"):
 		aa.connect(&"melee_windup", fx._on_basic)
 	return fx
+
+
+## secs초 동안 칼자국을 dir 쪽 ±clip_deg 안으로만 (칼바람).
+func clip(dir: Vector2, secs: float) -> void:
+	clip_dir = dir.normalized()
+	clip_until = _clock + secs
+
+
+## 잘라내기를 푼다. 칼끝이 앞쪽 밖에 있었으면 옛 띠를 지운다 (다음 자리까지 곧게 이어지지 않게).
+func unclip() -> void:
+	clip_dir = Vector2.ZERO
+	if _clip_cut:
+		_pts.clear()
+		_clip_cut = false
 
 
 ## 이 영웅의 칼끝 띠 (없으면 null).
@@ -215,6 +235,14 @@ func _sample() -> void:
 	var hand := _skel.global_transform * _skel.get_bone_global_pose(_bone)
 	var tip := _to_world(hand * _tip)
 	var base := _to_world(hand * (_tip * (1.0 - (parry_share if _parry else share))))
+	if clip_dir != Vector2.ZERO and _clock < clip_until and is_instance_valid(_owner):
+		if absf(clip_dir.angle_to(tip - _owner.global_position)) > deg_to_rad(clip_deg):
+			_prev_tip = Vector2.INF  # 앞쪽 밖으로 나간 칼끝은 잇지 않는다
+			_clip_cut = true
+			return
+		if _clip_cut:
+			_pts.clear()
+			_clip_cut = false
 	var cut := _prev_tip != Vector2.INF and jumped(_prev_tip, tip, _clock - _prev_clock, data.max_speed)
 	_prev_tip = tip
 	_prev_clock = _clock

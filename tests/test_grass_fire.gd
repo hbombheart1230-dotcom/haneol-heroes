@@ -257,6 +257,26 @@ func test_the_burning_ground_stays_near_its_cells() -> void:
 		assert_float(m.get_string(1).to_float()).is_less_equal(pair[1])
 
 
+## 이웃 칸이 꺼질 때 불길은 제자리에서 천천히 옮는다 (한 번에 튀지 않는다), 그리고 늘 제 칸 안에 선다 (34).
+func test_flames_slide_when_a_neighbour_goes_out() -> void:
+	var f := _setup(_line_fire())
+	f.set_physics_process(false)
+	f.grid.ignite(Vector2(520, 40), 400.0)
+	var i := f.grid.cell_at(Vector2(520, 40))
+	var was: Array = []
+	f.view._grow(i, 0.0, was)
+	f.grid.state[f.grid.cell_at(Vector2(600, 40))] = FireGrid.State.ASH
+	for step in 30:
+		var now: Array = []
+		f.view._grow(i, 0.05, now)
+		if now.size() == was.size():
+			for k in now.size():
+				assert_float((now[k][0] as Vector2).distance_to(was[k][0])).is_less(8.0)
+		for t: Array in now:
+			assert_int(f.grid.cell_at(t[0])).is_equal(i)
+		was = now
+
+
 ## 예고가 덮은 칸은 불이 낮아진다.
 func test_fire_sinks_under_a_warning() -> void:
 	var circle := func(p: Vector2) -> bool: return p.distance_to(Vector2(440, 40)) < 30.0

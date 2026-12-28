@@ -94,6 +94,7 @@ func _just_finished(b: Enemy) -> EnemyAttackData:
 
 ## 필살의 마지막 타 바로 뒤에 광폭이 켜져도 같은 종류가 이어지지 않는다: 다른 공격 하나를 곧장 치고, 간판 기술은 그 뒤에 나온다.
 func test_first_attack_after_the_finisher_is_another_kind() -> void:
+	await get_tree().physics_frame  # 물리 걸음 안에서 굴린다: 밖에서는 move_and_slide가 기계의 실제 프레임 시간을 써서, 빠른 기계일수록 대장이 느리게 걸어 기다림이 달라졌다 (34)
 	var gave_way := 0
 	for d in _with_skill() + _waki_modes():
 		for mode in 3:

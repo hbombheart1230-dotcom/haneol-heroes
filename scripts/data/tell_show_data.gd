@@ -88,7 +88,7 @@ func keeps_floor(d: EnemyAttackData) -> bool:
 		return false
 	if always_floor.has(d.resource_scene_unique_id) or always_floor.has(d.resource_path):
 		return true
-	if (keep_volley and d.volley) or d.windup < keep_below_windup:
+	if (keep_volley and d.volley) or d.floor_shown or float(d.get_meta(EnemyAttackData.TELL_RAW, d.windup)) < keep_below_windup:
 		return true
 	if keep_shoot and d.kind == EnemyAttackData.Kind.SHOOT:
 		return true

@@ -8,6 +8,7 @@
 ; 색 = 먹 + 탁한 올리브 (#0E100B~#CCCEAC) — 사임당 초충도 맑은 풀빛·보라·빨강 없음.
 ; 정예·중장 (12-22): 원소 없는 사임당 장 정예·중장 벌(garden_fx·garden_mid_fx, stage_element)이 이 판 무대 원소로 이 벌을 빌린다 — 정원 아틀라스 조각(초승달·터짐·띠·착지 기운)을 이끼 초승달·이끼 터짐·이끼 띠·이끼 고리로. 대장은 이 조각을 안 쓰니 대장 그대로. 등급은 틀(정예 1·중장 2, 어려움 +1)이 낮춘다.
 
+[ext_resource type="Resource" path="res://data/vfx/element/elite/chochungdo.tres" id="elite"]
 [ext_resource type="Resource" path="res://data/vfx/band/oidang.tres" id="stage_band"]
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
 [ext_resource type="Resource" path="res://data/vfx/ramp/element_moss.tres" id="r_move"]
@@ -190,6 +191,7 @@ curl = 0.0
 
 [resource]
 script = ExtResource("1_set")
+elite = ExtResource("elite")
 frenzy = ExtResource("frenzy_el")
 frenzy_ring = Color(0.66, 0.84, 0.34, 1)
 element = &"moss"

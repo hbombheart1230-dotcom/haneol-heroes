@@ -24,6 +24,7 @@ static func to(a: EnemyAttack, d: EnemyAttackData) -> bool:
 	if a == null or d == null or blocked(a, d) or (a.has_meta(BossBigBeat.LOCK) and a.get_meta(BossBigBeat.LOCK) != d):  # 큰 박자를 끼운 동안은 덮지 않는다
 		return false
 	a.data = d
+	DrawnMoveDue.forced(a, d)
 	return true
 
 
@@ -51,6 +52,24 @@ static func basic(a: EnemyAttack, d: EnemyAttackData) -> bool:
 		return false
 	a.data = d
 	return true
+
+
+## 오래 안 나온 뽑힌 기술 (DrawnMoveDue, 33): 바탕 공격과 종류가 같아 밀려나던 것이라 같은 공격 연속 문 밖. 시작 문이 닫혀 있으면 골라 둔 것 그대로 두고 false.
+static func due(a: EnemyAttack, d: EnemyAttackData, open: Callable) -> bool:
+	if a == null or d == null or a.has_meta(BossBigBeat.LOCK):
+		return false
+	var was := a.data
+	a.data = d
+	if open.call():
+		return true
+	a.data = was
+	return false
+
+
+## 앞세웠는데 예고가 거절됐다 (첫 띠·아군 장면·사격 칸, EnemyAttackPhase.begin): 골라 둔 것으로 되돌린다.
+static func undue(a: EnemyAttack, was: EnemyAttackData) -> void:
+	if was != null and not a.has_meta(BossBigBeat.LOCK) and not a._chained:
+		a.data = was
 
 
 ## 바꿔 끼웠던(못 나간) 답 공격을 원래 d로 되돌린다. d는 보통 고르기가 이미 바로 전 종류를 피해 고른 것이라 그대로 되지만,

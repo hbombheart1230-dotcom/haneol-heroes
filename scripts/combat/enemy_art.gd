@@ -25,7 +25,7 @@ static func draw(e: Enemy) -> void:
 		if RisingRockFx.raised(e) > 0.0:
 			air.y *= 0.2  # 바위에 올라선 몸: 그림자가 받치는 바위를 시커멓게 덮었다 (33)
 		Ink.weight_shadow(e, Vector2(0, r * 0.7), rr * feel.enemy_shadow_scale * (feel.boss_shadow_scale if boss else 1.0) * air.x,
-			minf(lerpf(feel.enemy_shadow_alpha, feel.enemy_shadow_alpha_big, big) * (feel.boss_shadow_alpha if boss else 1.0), 0.9) * air.y)
+			minf(lerpf(feel.enemy_shadow_alpha, feel.enemy_shadow_alpha_big, big) * (feel.boss_shadow_alpha if boss else 1.0), 0.9) * air.y, Transform2D.IDENTITY, boss)
 	if e.sprite:
 		return  # 몸은 구워진 스프라이트가 그린다
 	var body := Color(1, 1, 1) if e.flash_left() > 0.0 else Ink.INK
@@ -113,7 +113,9 @@ static func _telegraph(e: Enemy) -> void:
 static func fill_on_top(e: Enemy) -> bool:
 	var px := Enemy.ai_data().tell_near_top_px
 	var a := e.attack
-	if px <= 0.0 or a == null or a.state != EnemyAttack.State.WINDUP:
+	if ChargeRun.running(e):  # 달리는 몸에 그리면 띠가 끌려간다 (TelegraphRim._pin)
+		return true
+	if px <= 0.0 or not telling(e):
 		return false
 	var p := MetaRef.valid(e.target) as Node2D
 	if p == null:
@@ -121,10 +123,15 @@ static func fill_on_top(e: Enemy) -> bool:
 	return p.global_position.distance_to(e.global_position) <= px or p.global_position.distance_to(a.target_point) <= px
 
 
+## 예고 그림이 떠 있나: 예고 중이거나, 돌진 몸이 아직 달리는 중 (맞을 수 있는 동안 띠가 남는다, ChargeRun).
+static func telling(e: Enemy) -> bool:
+	return e.attack != null and (e.attack.state == EnemyAttack.State.WINDUP or ChargeRun.running(e))
+
+
 ## 예고 한 부분을 c(적과 같은 좌표계)에 그린다. part = FILL·RIM 비트.
 static func telegraph_part(e: Enemy, c: CanvasItem, part: int) -> void:
 	var a := e.attack
-	if a == null or a.state != EnemyAttack.State.WINDUP or EnemyLeap.tell_hidden(e):  # 땅굴이 따라가는 동안은 자취만 (LeapFeelData)
+	if not telling(e) or EnemyLeap.tell_hidden(e):  # 땅굴이 따라가는 동안은 자취만 (LeapFeelData)
 		return
 	if PilsalThreat.hides_tell(a):  # 답 못 한 '반드시 맞는' 마지막 칼: 피할 영역 대신 어둠·정적 (PilsalThreat, 메인 12-17)
 		return
@@ -133,18 +140,19 @@ static func telegraph_part(e: Enemy, c: CanvasItem, part: int) -> void:
 		var tip := e.to_local(e.global_position + a.aim_dir * BossHell.turn_stamp_ahead(e))
 		TelegraphPaint.turn_stamp(c, tip, ts_k, (tip - e.to_local(e.global_position)).normalized(), BossHell.turn_stamp_ahead(e) * 0.6, BossHell.turn_stamp_alpha(e))
 	var ts := TellShowData.get_default()
-	if not ts.floor_visible(a, a.tell_level) and not Whiteout.keeps_tell(a) and not BossDebuff.keeps_tell(a):  # 난이도별 예고 보이기 (가·다, 기본은 늘 보임)
+	var runs := ChargeRun.running(e)
+	if not ts.floor_visible(a, a.tell_level) and not (runs and not ts.no_floor(a.tell_level)) and not Whiteout.keeps_tell(a) and not BossDebuff.keeps_tell(a):  # 난이도별 예고 보이기 (가·다, 기본은 늘 보임)
 		if part & RIM != 0 and ts.no_floor(a.tell_level) and ts.slam_mark:
 			var tracked := LockCue.lock_of(a.data) > 0.0
 			if tracked or (a.data.kind == EnemyAttackData.Kind.SLAM and a.data.radius > 0.0):  # ④ 떨어질 자리 작은 표시 (반지름 0 = 부르기, 떨어지는 것 없음). 따라오는 공격은 띠도: 굳는 순간 조여든다 (LockCue)
 				_slam_mark(c, e.to_local(LockCue.spot(a) if tracked else a.target_point), ts.slam_mark_radius * (LockCue.dot_scale(LockCue.since(e)) if tracked else 1.0), a.windup_ratio())
 		return
-	var k := a.windup_ratio()
+	var k := 1.0 if runs else a.windup_ratio()
 	# 공통 예고 규칙: 채움이 진해지고 (fill), 테두리는 처음부터 (edge), 맞기 직전엔 번쩍. 그림새는 TelegraphStyleData (TelegraphPaint).
-	var flash := a.is_flashing(Enemy.ai_data().strike_flash_time) or BossHell.turn_flashing(e) or AttackTrack.flashing(a)  # 지옥 방향 틀기: 꺾인 순간 한 번
+	var flash := not runs and a.is_flashing(Enemy.ai_data().strike_flash_time) or BossHell.turn_flashing(e) or AttackTrack.flashing(a)  # 지옥 방향 틀기: 꺾인 순간 한 번
 	var do_fill := part & FILL != 0
 	var do_rim := part & RIM != 0
-	var origin := e.to_local(a.aim_origin)
+	var origin := (c as Node2D).to_local(a.aim_origin)
 	TelegraphPaint.owner(a.data.has_meta(CommanderKit.BIG), CommanderKit.tier_of(e))  # 적장: 큰 공격 굵은 획 + 등급 색 테
 	_tell_shape(e, c, a, origin, k, flash, do_fill, do_rim)
 	TelegraphPaint.owner(false, 0)

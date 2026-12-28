@@ -10,6 +10,7 @@
 [ext_resource type="Resource" path="res://data/enemies/silla_wood_shield.tres" id="shield"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/waegun_mid_fx.tres" id="fx_waegun"]
 
+; 세 발 묶음 뒤 쉼 2.2 → 3.2 (12-28: 묶음 둘 다 이 셋째 발에서 끝난다)
 [sub_resource type="Resource" id="Shot_3"]
 script = ExtResource("2_attack")
 kind = 1
@@ -17,7 +18,7 @@ anim = &"attack"
 trigger_range = 480.0
 windup = 0.55
 damage = 12
-cooldown = 2.2
+cooldown = 3.2
 recovery = 1.2
 bypass_cap = true
 chain_repeat = true
