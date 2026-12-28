@@ -35,6 +35,8 @@ var _aimed: Enemy
 var _mids: Array[Enemy] = []
 ## 이름이 있는 정예 (중장이 아닌 것): 이름은 중장과 같은 규칙 (처음 잠깐, 그 뒤엔 겨눴을 때만).
 var _elites: Array[Enemy] = []
+## 대장: 막대는 화면 위 띠에 있고, 이름만 여기서 (몸 그림 위, 붉은 예고 테 아래).
+var _bosses: Array[Enemy] = []
 
 ## 겹(밑칠·바탕·찬 획)마다 그림 한 장이라 모아서 한 번씩: 막대마다 세 번이던 그리기 호출이 통틀어 세 번 (적이 많을 때 끊김).
 var _batch := InkBatch.new()
@@ -55,6 +57,7 @@ func bars() -> Array:
 	var out: Array = []
 	_mids.clear()
 	_elites.clear()
+	_bosses.clear()
 	if not GameSettings.enemy_hp_bars or not is_inside_tree():
 		_drop_seats()
 		return out
@@ -62,6 +65,11 @@ func bars() -> Array:
 		var e := n as Enemy
 		if e == null or not is_instance_valid(e) or e.health == null or e.health.is_dead():
 			continue
+		if e.data and e.data.is_boss and EnemyNameTag.shows_name(e) and not EnemyLeap.is_hidden(e):
+			_bosses.append(e)
+			if not e.has_meta(EnemyNameTag.OVER):
+				e.set_meta(EnemyNameTag.OVER, true)
+				e.queue_redraw()
 		if e.data and (e.data.is_boss or e.data.hide_hp_bar):  # 화면 위 띠가 있다 / 지형처럼 읽히는 것 (목책)
 			continue
 		var r := float(e.health.current) / maxf(float(e.health.max), 1.0)
@@ -211,6 +219,8 @@ static func _heavy(b: Array) -> bool:
 
 
 func _draw_names() -> void:
+	for e in _bosses:
+		EnemyNameTag.draw_name(self, e, e.global_position, e.modulate.a)
 	var hero := MetaRef.valid(_elites[0].target) as Player if not _elites.is_empty() else null
 	var struck := BossBarOwner.struck_by(hero) if hero else null
 	for e in _elites:
@@ -237,8 +247,9 @@ func _drop_seats() -> void:
 	if not is_inside_tree():
 		return
 	for n in get_tree().get_nodes_in_group(Enemy.GROUP):
-		if n is Enemy and n.has_meta(EnemyNameTag.TAG_Y):
+		if n is Enemy and (n.has_meta(EnemyNameTag.TAG_Y) or n.has_meta(EnemyNameTag.OVER)):
 			n.remove_meta(EnemyNameTag.TAG_Y)
+			n.remove_meta(EnemyNameTag.OVER)
 			(n as Enemy).queue_redraw()
 
 
