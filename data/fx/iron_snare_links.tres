@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ChainLinksData" format=3]
+
+; 정예·중장의 쇠사슬 올가미·쇠갈고리 (37): 구루시마 사슬과 같은 고리 이음, 먹빛 쇠 그대로 (물든 빛 없음).
+[ext_resource type="Script" path="res://scripts/data/chain_links_data.gd" id="1_cl"]
+[ext_resource type="Texture2D" path="res://assets/vfx/kur_link_atlas.png" id="2_at"]
+[ext_resource type="Texture2D" path="res://assets/vfx/kur_hook.png" id="3_hk"]
+
+[resource]
+script = ExtResource("1_cl")
+atlas = ExtResource("2_at")
+link_px = 38.0
+max_links = 40
+points = 12
+shadow_alpha = 0.6
+hook = ExtResource("3_hk")
+gravity = 500.0
+slack_bite = 1.01
+bite_shake_t = 0.3

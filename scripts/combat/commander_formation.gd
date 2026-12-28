@@ -218,8 +218,8 @@ static func walk_dir(me: Vector2, at: Vector2, speed: float, d: CommanderSpacing
 	return v * speed * (d.run_mult if dist > d.run_from else clampf(dist / d.slow_px, 0.0, 1.0))
 
 
-## 순수: 대장 (boss, 영웅에서)의 타원 gap을 벗어난 가장 가까운 자리. 제 쪽으로 100도까지 돌아 보고, 그래도 덮이면 조금씩 멀리.
-static func beside(at: Vector2, boss: Vector2, gap: Vector2, half: Vector2, pad: float, square: bool = false) -> Vector2:
+## 순수: 대장 (boss, 영웅에서)의 타원 gap을 벗어난 가장 가까운 자리. 제 쪽으로 deg도까지 돌아 보고, 그래도 덮이면 조금씩 멀리.
+static func beside(at: Vector2, boss: Vector2, gap: Vector2, half: Vector2, pad: float, square: bool = false, deg: float = 100.0) -> Vector2:
 	if gap.x <= 0.0 or gap.y <= 0.0 or _far((at - boss) / gap, square) >= 1.0:
 		return at
 	var turn := boss.angle_to(at)
@@ -227,7 +227,7 @@ static func beside(at: Vector2, boss: Vector2, gap: Vector2, half: Vector2, pad:
 	for far in 3:
 		var r := at.length() + far * 60.0
 		var a := absf(turn)
-		while a <= deg_to_rad(100.0):
+		while a <= deg_to_rad(deg):
 			var q := fit(boss.normalized().rotated(a * side) * r, half, pad)
 			if _far((q - boss) / gap, square) >= 1.0:
 				return q

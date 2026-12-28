@@ -55,6 +55,20 @@ static func way_out(e: Enemy, off: Vector2, boss: Vector3) -> Vector2:
 	return best
 
 
+## 순수: 다른 그림을 뚫지 않고 둘러 가는 걸음. off = 내 자리 (그 몸에서), to = 갈 곳 (그 몸에서). 곧장 가면 그림에 들어가게 될 때만 그 변을 따라 갈 곳 쪽 모서리로 돈다.
+static func around(off: Vector2, to: Vector2, v: Vector2, a: Vector3, b: Vector3, look: float) -> Vector2:
+	var room := CommanderSpacing.data().rank_push
+	if apart(off, a, b) < 1.0 or apart(off + v * look, a, b) >= room or apart(off + v * look, a, b) >= apart(off, a, b):
+		return v
+	var foot := Vector2(0.0, (a.z - a.y * 0.5) - (b.z - b.y * 0.5))
+	var gap := box(a, b)
+	var q := (off + foot) / gap
+	var t := (to + foot) / gap
+	if absf(q.x) >= absf(q.y):  # 옆에 있다: 위아래로 돌아간다
+		return Vector2(0.0, v.length() * (signf(t.y) if absf(t.y) > 0.3 else (1.0 if q.y >= 0.0 else -1.0)))
+	return Vector2(v.length() * (signf(t.x) if absf(t.x) > 0.3 else (1.0 if q.x >= 0.0 else -1.0)), 0.0)
+
+
 ## 순수: 자리들 (영웅에서, asks 차례). boss·axis = 대장 자리·방향, body = 그려진 몸 (너비, 키, 발 자리), asks = [몸, 쪽, 시작 각(도), 거리]. 다 막히면 가장 덜 덮이는 자리, 화면 안에 하나도 없으면 INF.
 static func places(boss: Vector2, axis: Vector2, boss_body: Vector3, asks: Array, half: Vector2, d: CommanderSpacingData, open: Callable, room: float = d.rank_room) -> Array[Vector2]:
 	var out: Array[Vector2] = []
@@ -70,12 +84,22 @@ static func places(boss: Vector2, axis: Vector2, boss_body: Vector3, asks: Array
 	return out
 
 
+## 순수: 지금은 떨어져 있는데 이대로 (서로의 빠르기 차 rel) look초 가면 그림이 겹치나.
+static func meets(off: Vector2, rel: Vector2, a: Vector3, b: Vector3, look: float) -> bool:
+	return apart(off, a, b) >= 1.0 and (apart(off + rel * look, a, b) < 1.0 or apart(off + rel * look * 0.5, a, b) < 1.0)
+
+
+## 순수: 대장 쪽에서 이 각 (도) 안에만 선다. 그림이 넓은 대장일수록 넓게.
+static func reach_deg(boss: Vector3, d: CommanderSpacingData) -> float:
+	return d.rank_reach + clampf((boss.x - d.big_from) * d.big_deg, 0.0, d.big_max)
+
+
 static func _find(axis: Vector2, a: Array, side: float, taken: Array, half: Vector2, d: CommanderSpacingData, open: Callable, room: float) -> Array:
 	var best := [Vector2.INF, -1.0]
 	for far in (1 if a.size() > 4 and float(a[4]) <= float(a[3]) else 3):  # 더 물러설 수 없으면 한 번만
 		var r := minf(float(a[3]) + far * d.rank_far, float(a[4]) if a.size() > 4 else INF)
 		var deg := float(a[2])
-		while deg <= d.rank_reach:
+		while deg <= reach_deg((taken[0] as Array)[1], d):
 			var q := CommanderFormation.fit(axis.rotated(deg_to_rad(deg) * side) * r, half, d.view_pad)
 			var k := room if taken.is_empty() else INF
 			for t: Array in taken:

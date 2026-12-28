@@ -131,6 +131,8 @@ func _setup(job: Dictionary) -> AnimationPlayer:
 	if job.has("rigid"):  # 무기를 손뼈에만 묶어 구겨지지 않게
 		for one: Dictionary in (job["rigid"] if job["rigid"] is Array else [job["rigid"]]):  # 두 손 무기면 목록
 			print("rigid weapon verts: ", RigidWeapon.apply(model, one))
+	if job.has("mesh_patch"):  # 칼을 뗀 자리의 구멍 (RigidWeapon 뒤)
+		print("mesh patch: ", MeshPatch.apply(model, job["mesh_patch"]))
 	_gallop = ProcGallop.setup(model, job["gallop"]) if job.has("gallop") else []  # 굳은 말 다리에 질주 뼈 (12-14)
 	_shield = null
 	if job.has("shield"):
@@ -225,6 +227,8 @@ func _bake(job: Dictionary) -> void:
 	var ap := _setup(job)
 	if _shield:  # 방패 자리는 뼈의 세계 좌표가 필요: 장면에 든 뒤부터
 		await process_frame
+	for i in 3:  # 첫 칸이 동작 대신 기본 자세로 찍히지 않게 (명량·노량 졸병 쉬기 첫 칸, 12-29)
+		await RenderingServer.frame_post_draw
 	var out_dir := "res://assets/sprites/%s" % job["name"]
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out_dir))
 	var meta: Array = []

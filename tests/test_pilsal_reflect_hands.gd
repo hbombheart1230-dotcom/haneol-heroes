@@ -66,6 +66,7 @@ func _window(id: String, hand: Callable, from_px: float = 110.0) -> Dictionary:
 	var hp := p.health.max
 	var hurt := 0
 	var out := {"hits": 0, "left": 1, "hurt": 0}
+	var late: Array = []  # 글이 바뀐 때 [LATE, 그때까지 되받은 수, 남은 안 쏜 발]
 	for i in roundi(d.time * 60.0):
 		_t += DT
 		p.health.current = hp
@@ -84,7 +85,10 @@ func _window(id: String, hand: Callable, from_px: float = 110.0) -> Dictionary:
 				(n as ArrowDeflect).step(DT)
 		if p.health.current < hp:
 			hurt += 1
-		out = {"hits": int(e.get_meta(PilsalReflectAnswer.HITS)), "left": BossPilsalAnswer.left(e), "hurt": hurt}
+		out = {"hits": int(e.get_meta(PilsalReflectAnswer.HITS)), "left": BossPilsalAnswer.left(e), "hurt": hurt, "late": late}
+		var l := int(e.get_meta(PilsalReflectAnswer.LATE, 0))
+		if l > (late[-1][0] if late else 0):
+			late.append([l, out["hits"], int(e.get_meta(BossPilsalAnswer.SHOTS_LEFT, 0))])
 		if out["left"] == 0:
 			break
 	BossPilsalAnswer.clear(e)
@@ -165,3 +169,20 @@ func test_the_place_is_outside_brawling() -> void:
 	for id: String in HEROES:
 		var hd := load("res://data/heroes/%s.tres" % id) as HeroData
 		assert_float(_d().reflect_min_px).override_failure_message(id).is_greater(46.0 * 1.25 + hd.attack.melee_range * 0.5)
+
+
+## 셀 수 없게 된 뒤에는 '되받아쳐라'를 더 시키지 않는다 (37): 서 있기만 하면 넷 가운데 셋째를 놓친 때 '내달려라', 다 지나가면 글을 거둔다.
+## 글대로 하는 손은 풀 때까지 한 번도 안 바뀐다.
+func test_the_count_goes_once_it_cannot_be_reached() -> void:
+	var stood := await _window("yi_sun_sin", func(p: Player, e: Enemy, _i: int) -> void: _back_off(p, e))
+	assert_array(stood["late"]).is_equal([[PilsalReflectAnswer.Late.SHOTS, 0, 1], [PilsalReflectAnswer.Late.NONE, 0, 0]])
+	var told := await _window("yi_sun_sin", _as_told)
+	assert_array(told["late"]).is_empty()
+	# 앞의 둘을 놓쳐도 남은 둘로 된다: 그때까지는 그대로 센다
+	var slow := await _window("yi_sun_sin", func(p: Player, e: Enemy, i: int) -> void:
+		if int(e.get_meta(BossPilsalAnswer.SHOTS_LEFT, 0)) >= 2:
+			_back_off(p, e)
+		else:
+			_as_told(p, e, i))
+	assert_array(slow["late"]).override_failure_message(str(slow)).is_empty()
+	assert_int(slow["left"]).is_equal(0)

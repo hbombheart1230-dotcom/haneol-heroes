@@ -353,7 +353,7 @@ func hurt_tint(tint: Color) -> Color:
 	var drives := HeroHitFlash.drives(_sprite)  # 3D 영웅은 셰이더가 번쩍 (HeroHitFlash): 곱셈 번쩍·번쩍 구간 깜빡임을 쉰다
 	var c := d.hero_flash_color if t < d.hero_flash_time and not drives else tint
 	if t >= d.hero_flash_time and int(t * d.blink_hz) % 2 == 1 and not (drives and HeroHitFlash.in_window(t)):
-		c.a = tint.a * d.blink_alpha
+		c.a = tint.a * HeroHitFlash.blink_alpha(d, GroundHitFx.stage)
 	return c
 
 
