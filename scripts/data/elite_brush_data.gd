@@ -1,0 +1,27 @@
+class_name EliteBrushData
+extends Resource
+## 무대 원소를 빌리는 정예·중장의 제 붓 획 한 벌 (35, EliteBrush). 빈 칸은 예전 그림. 판정·때·예고는 읽기만.
+
+@export_group("베기 (CONE)")
+## 맞기 전에 그어지기 시작해 맞는 틀에 다 그어지고 꼬리부터 마른다. 앞서는 시간 = 이 획의 draw_on (뒤따르는 획의 늦음 포함).
+@export var cone: ElementStrokeData
+@export_group("밀쳐내기 (SHOCKWAVE)")
+## 이 이름의 기술만 (move_name): 몸에서 밖으로 휘어 나가는 획 + 바닥이 답함.
+@export var push_moves: PackedStringArray = PackedStringArray()
+@export var push: ElementStrokeData
+@export var push_hit: BossHitData
+@export_group("돌진 (CHARGE)")
+## 몸이 지나간 길을 따라 끌린 붓 자국. 그림 여백만큼 판정 폭에 charge_wide를 곱해 긋는다.
+@export var charge: ElementStrokeData
+@export var charge_wide: float = 1.0
+## 멈춘 자리에서 땅이 답함 (반지름 = 판정 폭 × charge_hit_k).
+@export var charge_hit: BossHitData
+@export var charge_hit_k: float = 0.9
+@export_group("일섬 (곧은 THRUST)")
+## 몸 → 판정 끝으로 길게 그어지는 칼 획과 끝에서 갈라지는 것 (반지름 = 판정 폭 × cut_hit_k).
+@export var cut: BladeCutData
+@export var cut_hit: BossHitData
+@export var cut_hit_k: float = 1.0
+@export_group("다른 원소를 쓰는 기술")
+## {기술 이름: BossElementSet}: 이름부터 불인 기술은 무대가 바람이어도 불로 (명량 수군 대장 불길 바닥).
+@export var moves_as: Dictionary = {}
