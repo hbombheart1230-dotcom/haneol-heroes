@@ -60,6 +60,11 @@ func test_names_rest_under_big_words_with_bars_off_too() -> void:
 	bars.bars()
 	bars._mark_rests()
 	assert_bool(e.has_meta(EnemyNameTag.REST)).is_true()
+	for on: bool in [true, false]:  # 글이 떠 있는 동안 설정을 켰다 꺼도 쉰다
+		GameSettings.enemy_hp_bars = on
+		bars.bars()
+		bars._mark_rests()
+		assert_bool(e.has_meta(EnemyNameTag.REST)).is_true()
 	fb.fx._process(10.0)
 	bars.bars()
 	bars._mark_rests()

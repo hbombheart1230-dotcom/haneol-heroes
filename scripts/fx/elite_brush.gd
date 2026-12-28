@@ -173,7 +173,7 @@ static func pull_reach(from: Vector2, aim: Vector2, target: Vector2, length: flo
 ## 끝 터짐을 늦추는 초: 붓끝은 빨리 나가 끝에서 느려지니 반이면 거의 끝에 닿는다. 미리 긋는 획은 맞는 틀에 이미 다 그어져 늦추지 않고,
 ## 겨눔이 바뀌어 맞는 틀에 새로 긋는 획은 붓끝을 기다린다 (12-29).
 static func cut_wait(b: EliteBrushData) -> float:
-	return 0.0 if StrikeLead.early() else b.cut.draw_on * 0.5
+	return 0.0 if StrikeLead._early else b.cut.draw_on * 0.5
 
 
 ## 곧게 긋는 칼인가 (순수): 가로로 쓰는 띠·비스듬한 띠·미는 찌르기는 아님.
