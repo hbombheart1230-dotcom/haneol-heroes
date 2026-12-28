@@ -38,11 +38,12 @@ static func stood(e: Enemy, r: ChargeRun) -> void:
 		_burst(e, r, e.global_position)
 
 
-## 병종 번쩍·먹 호 (TroopHitFx)도 같은 때에 한 번.
+## 병종 번쩍·먹 호 (TroopHitFx)와 땅 울림 (SlamBeat)도 같은 때에 한 번: 미리 피한 돌진이 떠나자마자 울리지 않게.
 static func _flash(e: Enemy, r: ChargeRun) -> void:
 	if not r.flashed:
 		r.flashed = true
 		TroopHitFx.strike(e, r.d)
+		SlamBeat.charge_landed(e, r.d)
 
 
 static func _burst(e: Enemy, r: ChargeRun, body: Vector2) -> void:

@@ -98,13 +98,7 @@ func test_the_ground_answers_at_the_body_not_at_the_lane_end() -> void:
 	var was := Feedback.instance
 	var home := EnemyFxSet.stage_now
 	EnemyFxSet.stage_now = load("res://data/vfx/element/waki_dry_troop.tres")  # 한산
-	var stage: Node2D = auto_free(Node2D.new())
-	add_child(stage)
-	var fb := Feedback.new()
-	fb.fx = FxLayer.new()
-	stage.add_child(fb.fx)
-	stage.add_child(fb)
-	Feedback.instance = fb
+	_layer()
 	var e := _launched("waegun_elite", Vector2(0, 150))
 	var r := e.charge_run
 	var b := EliteBrush.of(e)
@@ -124,6 +118,36 @@ func test_the_ground_answers_at_the_body_not_at_the_lane_end() -> void:
 	assert_int(_count(get_tree().root, "BossHitFx")).is_equal(1)
 	Feedback.instance = was
 	EnemyFxSet.stage_now = home
+
+
+func _layer() -> void:
+	var stage: Node2D = auto_free(Node2D.new())
+	add_child(stage)
+	var fb := Feedback.new()
+	fb.fx = FxLayer.new()
+	stage.add_child(fb.fx)
+	stage.add_child(fb)
+	Feedback.instance = fb
+
+
+## 땅 울림(SlamBeat)도 몸을 따른다: 달리는 도중 피한 것으로 맺어져도 그 자리에서 안 울리고, 섰을 때 한 번.
+func test_the_ground_waits_for_the_body_after_an_early_dodge() -> void:
+	var was := Feedback.instance
+	_layer()
+	var e := _launched("fg_clan_chief", Vector2(0, 340))
+	var r := e.charge_run
+	assert_bool(StrikeLeadData.skips(e, r.d)).override_failure_message(StrikeLeadData.key(e, r.d)).is_false()
+	assert_bool(SlamBeat._bare_charge(e, r.d)).is_true()
+	e.attack._evaded = true
+	e._physics_process(DT)
+	assert_object(e.charge_run).is_null()
+	assert_int(GroundHitFx.shared()._live).is_equal(0)
+	ChargeFx.stood(e, r)
+	var n := GroundHitFx.shared()._live
+	assert_int(n).is_greater(0)
+	ChargeFx.stood(e, r)
+	assert_int(GroundHitFx.shared()._live).is_equal(n)
+	Feedback.instance = was
 
 
 func _count(n: Node, kind: String) -> int:
