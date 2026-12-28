@@ -168,7 +168,7 @@ func clears_road() -> bool:
 	return field_time > 0.0 and field_final > 0.0
 
 
-## 꽂히는 벼락은 길의 벼락을 가늘게 둔다: 남은 벼락과 같은 노란 덩이라 두 변형이 닮아 보였다. 힘은 창이 꽂히는 순간에 (메인 12-28, 그림만).
+## 꽂히는 벼락은 길의 벼락을 가늘게 둔다 (길을 끝내는 큰 타의 두세 틀은 함께 번쩍이고, 곁벼락 넷은 꼬리부터 말라 0.4초 안에 걷힌다, 37): 남은 벼락과 같은 노란 덩이라 두 변형이 닮아 보였다. 힘은 창이 꽂히는 순간에 (메인 12-28, 그림만).
 const FAINT := 0.5
 
 
@@ -265,7 +265,8 @@ class TrailRun extends SkillRun:
 						storm.path_beat(GwStroke.again(stroke, i, s.width), s.width, s.beat_interval, s.road_k(stroke, i)))
 			rake.schedule_fx(maxf(boom - GwStorm.FALL, 0.0), func() -> void:  # 쾅 앞서 달리기 시작해 치는 순간 끝에 닿는다
 				if is_instance_valid(storm):
-					storm.path_run(pa, pb, s.width, boom_stroke, s.beats > 2 and not s.clears_road(), s.road_k(boom_stroke, s.beats - 1)))
+					storm.path_run(pa, pb, s.width, boom_stroke, s.beats > 2, s.road_k(boom_stroke, s.beats - 1))
+					GwStroke.split(storm, boom_stroke, s.width, s.road_k(boom_stroke, s.beats - 1)))
 			rake.schedule_fx(boom, func() -> void: s.thunder(c, pa, pb))  # 쾅
 		hits += skill.path_strike(ctx, a, b, road)
 		if skill.field_time > 0.0:

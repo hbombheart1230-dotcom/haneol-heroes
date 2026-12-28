@@ -79,6 +79,19 @@ func slab(xf: Transform2D, box: Rect2, part: Rect2, high: Color, low: Color, pin
 	_idx.append_array([o, o + 1, o + 2, o, o + 2, o + 3])
 
 
+## 칸 n을 세로 골 여럿으로 이은 천처럼: 골마다 위·아래 점 하나씩 (pts = 위, 아래, 위, 아래 …, uvs = 같은 차례의 칸 안 자리 0~1). 골마다 따로 솟는 말뚝에 쓴다.
+func weave(n: int, xf: Transform2D, pts: PackedVector2Array, uvs: PackedVector2Array, col: Color) -> void:
+	var one := Vector2.ONE / Vector2(d.cells)
+	var home := Vector2(n % d.cells.x, n / d.cells.x)
+	var o := _pts.size()
+	for k in pts.size():
+		_pts.append(xf * pts[k])
+		_uvs.append((home + uvs[k]) * one)
+		_cols.append(col)
+		if k >= 2 and k % 2 == 0:
+			_idx.append_array([o + k - 2, o + k, o + k + 1, o + k - 2, o + k + 1, o + k - 1])
+
+
 func size() -> int:
 	return _pts.size()
 

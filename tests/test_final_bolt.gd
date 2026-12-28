@@ -148,3 +148,29 @@ func test_the_road_is_faint_and_the_spear_bursts_overhead() -> void:
 	storm.path_plant(Vector2.ZERO, 100.0, true)
 	assert_int(storm._live_top._next - before).is_equal(1)  # 줄기 하나
 	assert_int(storm._arcs._next).is_equal(GwStorm.LIMBS.size())  # 어긋난 가지
+
+
+## 길을 끝내는 큰 타(1.13초)에는 곁벼락 넷이 함께 터진다 (37: 29의 여섯 장보다 약했다). 완성 전의 획에는 없고, 가늘어진 길에서도 벼락은 굵다.
+func test_the_road_ends_with_a_split() -> void:
+	var host: Node2D = auto_free(Node2D.new())
+	add_child(host)
+	var storm := GwStorm.of(host)
+	storm.set_process(false)
+	var width := 142.0
+	GwStroke.split(storm, storm.path_stroke(Vector2.ZERO, Vector2(200, 0), width), width, 1.0)
+	assert_int(storm._runs.live()).is_equal(0)
+	GwStroke.split(storm, storm.path_stroke(Vector2.ZERO, Vector2(200, 0), width, true), width, GwStroke.SWELL.z * ThunderTrailSkill.FAINT)
+	assert_int(storm._runs.live()).is_equal(4)
+	for i in 4:
+		assert_float(floorf(storm._runs.data[i].a) / 4.0).is_greater_equal(GwStroke.run_w(width) * 0.8)
+		assert_float(storm._runs.data[i].g).is_between(3.0, 5.0)
+
+
+## 그림을 바꿔도 피해·폭·박자·끌기는 그대로.
+func test_dash_numbers_are_unchanged() -> void:
+	var t := (load("res://data/heroes/gwanggaeto.tres") as HeroData).kit.dash as ThunderTrailSkill
+	assert_int(t.damage).is_equal(35)
+	assert_float(t.width).is_equal(110.0)
+	assert_int(t.beats).is_equal(2)
+	assert_float(t.beat_interval).is_equal_approx(0.12, 0.0001)
+	assert_float(t.gather_radius).is_equal(200.0)

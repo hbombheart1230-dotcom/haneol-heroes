@@ -51,7 +51,7 @@ static func stone(p_mesh: ArrayMesh, fx: Node, at: Vector2) -> BrokenGroundFx:
 	return g
 
 
-## 솟고 떨어지는 때를 바꾼다 (up_time · fall_at · down_time · own_hold).
+## 솟고 떨어지는 때를 바꾼다 (up_time · fall_at · down_time · own_hold · own_late).
 func set_time(key: StringName, sec: float) -> void:
 	_mat.set_shader_parameter(key, sec)
 

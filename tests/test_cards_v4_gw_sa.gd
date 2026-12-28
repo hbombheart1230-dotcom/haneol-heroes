@@ -81,7 +81,7 @@ func test_three_wide_cards_grow_hit_and_picture() -> void:
 	SkillGrowthData.top_open = true
 	SkillGrowthData.mode = -1
 	var g := SkillGrowthData.get_default()
-	GwStormMesh._made.clear(); GwStormMesh._half.clear(); GwStormMesh._trunks.clear()  # 0장 벼락의 가지 끝은 그물을 지을 때의 난수: 늘 같은 것으로
+	GwStormMesh._made.clear(); GwStormMesh._half.clear(); GwStormMesh._trunks.clear(); GwStormMesh._forks.clear()  # 0장 벼락의 가지 끝은 그물을 지을 때의 난수: 늘 같은 것으로
 	VfxRng.seed_for_test(3)
 	GwStormMesh.of(&"run")
 	VfxRng.reset()

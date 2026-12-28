@@ -2,6 +2,7 @@
   "name": "cc_frog",
   "model": "res://assets/models/meshy/cc_frog/animated.glb",
   "ortho_size": 2.7,
+  "live3d_room": 1.07,
   "frame": 224,
   "live3d_render_scale": 2.0,
   "style": "ink",

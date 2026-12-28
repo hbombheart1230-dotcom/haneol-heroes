@@ -5,7 +5,7 @@
   "ortho_size": 2.6,
   "frame": 224,
   "live3d_render_scale": 2.0,
-  "live3d_room": 1.35,
+  "live3d_room": 1.4,
   "style": "ink",
   "ink": {
     "inner_line": 0.1,

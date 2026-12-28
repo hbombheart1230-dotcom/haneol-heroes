@@ -27,6 +27,13 @@ extends Resource
 ## 차례를 기다리는 졸병·큰 몸이 옆으로 도는 걸음 (제 빠르기의 몫).
 @export var wait_step: float = 0.38
 
+## 대형 밖에서 쏘는 졸병의 차례 (ShotTurns): 이 난이도부터 · 묶음 사이(초, 난이도별) · 함께 겨누는 창(초) · 한 묶음에 몇 · 같은 쪽으로 치는 각도.
+@export var shot_from: int = 1
+@export var shot_gap: PackedFloat32Array = PackedFloat32Array([0.0, 1.5, 1.2])
+@export var shot_join: float = 0.15
+@export var shot_most: int = 3
+@export var shot_side_deg: float = 50.0
+
 
 func at(a: PackedFloat32Array, mode: int) -> float:
 	return a[clampi(mode, 0, a.size() - 1)]
