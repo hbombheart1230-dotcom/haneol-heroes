@@ -303,15 +303,22 @@ static func crowd_wait(e: Enemy) -> bool:
 	return now - float(e.get_meta(CROWD)) < CommanderSpacing.data().rank_wait
 
 
-## 맞아 멎은 (EnemyHalt) 큰 몸이 대장 그림에 덮여 있으면 맞은 힘에 떠밀리듯 그 밖으로 미끄러진다. 스스로 못 비켜 겹친 채 서 있던 것 (12-29 재기: 겹침의 셋 중 하나). 띄워진 몸은 그대로.
+## 맞아 멎은 (EnemyHalt) 큰 몸이 대장이나 다른 큰 몸 그림에 덮여 있으면 맞은 힘에 떠밀리듯 그 밖으로 미끄러진다. 스스로 못 비켜 겹친 채 서 있던 것 (12-29 재기: 겹침의 셋 중 하나). 띄워진 몸은 그대로.
 static func shove(e: Enemy, delta: float) -> void:
 	if e.data == null or e.data.is_boss or e.launch.active() or not CommanderSpacing.data().rank_on or not CommanderFormation.bodies.has(e) or not on(CommanderFormation.members) or not takes(e):
 		return
 	var boss := boss_of(CommanderFormation.members)
 	var off := e.global_position - boss.global_position
-	if DrawnApart.apart(off, DrawnApart.body_of(e), DrawnApart.body_of(boss)) >= 1.0:
+	var out := Vector2.ZERO
+	if DrawnApart.apart(off, DrawnApart.body_of(e), DrawnApart.body_of(boss)) < 1.0:
+		out = DrawnApart.way_out(e, off, DrawnApart.body_of(boss))
+	else:
+		for o in CommanderFormation.bodies:  # 다른 큰 몸과 겹쳤어도 갈라진다
+			if is_instance_valid(o) and o != e and o != boss and DrawnApart.apart(e.global_position - o.global_position, DrawnApart.body_of(e), DrawnApart.body_of(o)) < 1.0:
+				out += DrawnApart.push(e.global_position - o.global_position, DrawnApart.body_of(e), DrawnApart.body_of(o), e._seed_id() < o._seed_id())
+	if out == Vector2.ZERO:
 		return
-	e.move_and_collide(DrawnApart.way_out(e, off, DrawnApart.body_of(boss)) * CommanderSpacing.data().rank_shove * delta)
+	e.move_and_collide(out.normalized() * CommanderSpacing.data().rank_shove * delta)
 	WalkArea.keep_enemy(e)
 
 

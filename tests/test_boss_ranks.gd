@@ -268,3 +268,17 @@ func test_walks_around_the_boss_picture() -> void:
 			least = minf(least, DrawnApart.apart(at, a, b))
 		assert_float(at.distance_to(to)).is_less(20.0)
 		assert_float(least).is_greater(0.9)
+
+
+## 맞아 멎은 큰 몸 둘이 겹쳐 있으면 서로 갈라진다.
+func test_frozen_pair_slides_apart() -> void:
+	var w := _world()
+	var p: Player = w[1]
+	_foe("waegun_commander", Vector2(0, -430), p, w[0])
+	var a := _foe("waegun_heavy", Vector2(-10, 60), p, w[0])
+	var b := _foe("waegun_heavy", Vector2(10, 60), p, w[0])
+	CommanderFormation.has_slot(a, p)
+	for i in 90:
+		BossRanks.shove(a, 1.0 / 60.0)
+		BossRanks.shove(b, 1.0 / 60.0)
+	assert_float(DrawnApart.apart(a.global_position - b.global_position, DrawnApart.body_of(a), DrawnApart.body_of(b))).is_greater_equal(1.0)
