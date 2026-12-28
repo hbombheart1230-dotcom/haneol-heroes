@@ -12,6 +12,8 @@ const CARD := Rect2(-24, -24, 24, 32)
 var _pics: Array[Texture2D] = []
 var _forms: Array[UpgradeDef] = []
 var _at := 0
+## 바로 앞 틀에 그린 그림 이름 (최대 셋): 느린 틀 기록(FrameLogExtra first_pics)이 읽는다. 다 그리면 비운다.
+static var drawn := PackedStringArray()
 
 
 ## 이번 판에 나올 적 그림과 영웅의 패 그림. 할 일이 없으면 만들지 않는다.
@@ -55,18 +57,24 @@ static func special_cards(hero: HeroData) -> Array[UpgradeDef]:
 func _process(_dt: float) -> void:
 	queue_redraw()
 	if _at >= _pics.size() + 2:
+		drawn = PackedStringArray()
 		get_parent().queue_free()  # 숨은 화면째 지운다
 
 
 func _draw() -> void:
+	drawn = PackedStringArray()
 	var n := 0
 	while _at < _pics.size() and n < PER_FRAME:
 		var tex := _pics[_at]
 		_at += 1
 		n += 1
+		if drawn.size() < 3:
+			drawn.append(tex.resource_path.get_file() if tex != null and tex.resource_path != "" else "tex%d" % _at)
 		if tex != null:
 			draw_texture_rect(tex, Rect2(Vector2(-40, -40) + Vector2(_at % 8, _at / 8) * 5.0, Vector2(4, 4)), false)
 	if _at >= _pics.size():
 		for u in _forms:  # 변형·짝패 제 그림: 실제 패 그림과 같은 다각형 길
+			if drawn.size() < 3:
+				drawn.append(String(u.id))
 			FormPairArt.draw(self, null, u, CARD, 0.012)
 		_at += 1
