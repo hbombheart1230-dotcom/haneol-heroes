@@ -7,6 +7,8 @@ extends RefCounted
 var show: Node2D
 var reds: SetPieceReds  # 붉은 예고에 비키기
 var _pins: Dictionary = {}  # 번호 → 처음 나타난 때의 화면 왼쪽 위
+var _sides: Dictionary = {}  # 번호 → 영웅 둘레에 처음 들어올 때 정한 비켜 갈 쪽 (±1)
+var _eases: Dictionary = {}  # 번호 → 지금 적용 중인 비킴 양 (Vector2, 부드럽게 따라감)
 
 
 func _init(owner_show: Node2D) -> void:
@@ -16,6 +18,8 @@ func _init(owner_show: Node2D) -> void:
 
 func begin() -> void:
 	_pins.clear()
+	_sides.clear()
+	_eases.clear()
 	reds.reset()
 
 
@@ -33,6 +37,27 @@ func warn() -> float:
 
 func sweep() -> SetPieceSweepData:
 	return show.ev.data.sweep
+
+
+## 영웅 둘레를 비켜 가는 쪽: 둘레에 처음 들어올 때 한 번만 정한다 (영웅이 달려 부호가 바뀌어도 한 틀에 반대쪽으로 튀지 않게). 둘레를 벗어나면 잊는다.
+func dodge_side(i: int, raw: float, inside: bool) -> float:
+	if not inside:
+		_sides.erase(i)
+		return raw
+	if not _sides.has(i):
+		_sides[i] = raw
+	return _sides[i]
+
+
+## 비킴 양이 한 틀에 확 바뀌지 않게(최대 40px) 목표를 부드럽게 따라간다 (신라·4군·만주 같은 방식).
+func dodge_ease(i: int, target: Vector2) -> Vector2:
+	var old: Vector2 = _eases.get(i, Vector2.ZERO)
+	var cur := old.move_toward(old.lerp(target, 0.5), 40.0)  # 한 틀에 40px 넘게는 안 움직임
+	if target == Vector2.ZERO and cur.length() < 0.5:
+		_eases.erase(i)
+		return Vector2.ZERO
+	_eases[i] = cur
+	return cur
 
 
 ## 땅에 붙은 그림 (말뚝·불꽃·거품)의 기준점: 처음 나타난 때의 화면 왼쪽 위에 박아 둔다. 영웅이 달려 화면이 움직여도 땅 위에서 미끄러지지 않게.

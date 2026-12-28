@@ -74,6 +74,7 @@ func paint(_part: int) -> void:
 		var at := foot(i, u, v)
 		if at.x < v.position.x - 330.0 or at.x > v.end.x + 330.0:
 			continue
+		at = _around_hero(at, i)
 		var sc: float = _crowd.scale[i]
 		var bounce := Vector2(0.0, -d.hop * absf(sin(t * _crowd.d.fps * _crowd.pace[i] * 0.55 + i)))
 		if d.shadow:
@@ -85,6 +86,30 @@ func paint(_part: int) -> void:
 			_lance(at + bounce, sc)
 	_crowd.flush(show._cv)
 	_lances.flush(show._cv, d.lance_tex)
+
+
+## 영웅 둘레(타원 hero_clear, 말이 가로로 넓어 가로는 덜 셈)는 비우고: 안에 든 말은 위·아래로 비켜 지나간다 (신라·4군과 같은 방식).
+func _around_hero(at: Vector2, i: int) -> Vector2:
+	var hero := _hero()
+	var dy := at.y - hero.y
+	var raw := 1.0 if (dy > 0.0 or (absf(dy) < 1.0 and i % 2 == 0)) else -1.0
+	var wide := (at.x - hero.x) * 0.6
+	var room := d.hero_clear * d.hero_clear - wide * wide
+	var inside := room > 0.0
+	var side := dodge_side(i, raw, inside and absf(dy) < sqrt(maxf(room, 0.0)) / (0.6 if raw > 0.0 else 1.0))
+	var k := 0.6 if side > 0.0 else 1.0  # 발이 영웅 아래인 말은 몸이 위로 솟아 영웅을 덮으니 아래쪽을 더 넓게
+	var shift := 0.0
+	if inside:
+		var edge := sqrt(room) / k  # 타원 가장자리까지의 위·아래 거리: 안에 든 말은 그 가장자리 위로 (한 줄로 갈라져 영웅을 돌아 지나감)
+		if absf(dy) < edge or _sides.has(i):
+			shift = hero.y + side * edge - at.y
+	at.y += dodge_ease(i, Vector2(0.0, shift)).y
+	return at
+
+
+func _hero() -> Vector2:
+	var host: Node = show.ev.host
+	return host.player.global_position if host and host.player else view().get_center()
 
 
 ## 말마다 튀는 흙 덩이: 발굽 자리에서 떠나 뒤(왼쪽)·위로 날다 가라앉는다. 월드에 서 있는 덩이라 말이 앞으로 가면 뒤에 남는다.

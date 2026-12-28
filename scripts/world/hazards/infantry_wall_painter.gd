@@ -68,10 +68,9 @@ func _around_hero(at: Vector2, i: int) -> Vector2:
 	var hero := _hero()
 	var dx := at.x - hero.x
 	var dist := Vector2(dx * 0.8, (at.y - hero.y) * 0.9).length()
-	if dist >= d.hero_clear:
-		return at
-	var side := 1.0 if (dx > 0.0 or (absf(dx) < 1.0 and i % 2 == 0)) else -1.0
-	at.x += side * (d.hero_clear - dist) * 1.3
+	var inside := dist < d.hero_clear
+	var side := dodge_side(i, 1.0 if (dx > 0.0 or (absf(dx) < 1.0 and i % 2 == 0)) else -1.0, inside)
+	at.x += dodge_ease(i, Vector2(side * (d.hero_clear - dist) * 1.3 if inside else 0.0, 0.0)).x
 	return at
 
 

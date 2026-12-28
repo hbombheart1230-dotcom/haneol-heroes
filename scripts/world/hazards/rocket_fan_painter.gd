@@ -27,6 +27,7 @@ func _init(owner_show: Node2D) -> void:
 func begin() -> void:
 	super()
 	_shook = 0
+	_fire.list.clear()  # 다시 부를 때 지난번 마지막 불꽃이 한 틀 비치지 않게
 
 
 func _ends(size: Vector2) -> void:
