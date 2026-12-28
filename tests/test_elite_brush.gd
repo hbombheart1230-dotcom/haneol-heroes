@@ -2,6 +2,8 @@ extends GdUnitTestSuite
 ## 한산·명량 정예·중장의 제 붓 획 (35, EliteBrush): 어느 기술에 걸리나, 맞는 틀에 다 그어지나, 다른 무대는 그대로인가.
 
 const TROOP := {"hansan": "res://data/vfx/element/waki_dry_troop.tres", "myeongnyang": "res://data/vfx/element/kurushima_typhoon_troop.tres"}
+## 사임당 전장 셋 (이끼·잎·꿀): 내려찍기까지 제 획.
+const GARDEN := {"chochungdo": "res://data/vfx/element/oidang_moss.tres", "deulkkot": "res://data/vfx/element/jungnim_leaves.tres", "mukpodo": "res://data/vfx/element/mukpo_bees.tres"}
 const K := EnemyAttackData.Kind
 
 
@@ -15,15 +17,15 @@ func _attack(kind: int, title: String = "") -> EnemyAttackData:
 
 
 func _brush(stage: String) -> EliteBrushData:
-	return (load(TROOP[stage]) as BossElementSet).elite
+	return (load(TROOP.get(stage, GARDEN.get(stage))) as BossElementSet).elite
 
 
-func test_only_the_two_stages_have_it() -> void:
+func test_only_these_stages_have_it() -> void:
 	assert_object(BossElementSet.new().elite).is_null()
 	for f in DirAccess.get_files_at("res://data/vfx/element"):
 		var s := load("res://data/vfx/element/" + f) as BossElementSet
 		if s:
-			assert_bool(s.elite != null).override_failure_message(f).is_equal(TROOP.values().has("res://data/vfx/element/" + f))
+			assert_bool(s.elite != null).override_failure_message(f).is_equal((TROOP.values() + GARDEN.values()).has("res://data/vfx/element/" + f))
 
 
 ## 앞서 긋는 획: 베기는 모두, 둘레 치기는 이름을 적은 것만.
@@ -67,3 +69,51 @@ func test_fire_move_wears_fire() -> void:
 	assert_object(EliteBrush.dressed(fx, _attack(K.SLAM, "내려찍기"))).is_same(fx)
 	fx.home = load(TROOP["hansan"])
 	assert_object(EliteBrush.dressed(fx, _attack(K.SLAM, "불길 바닥"))).is_same(fx)
+
+
+func _foe(id: String, stage: String) -> Enemy:
+	var d := (load("res://data/enemies/%s.tres" % id) as EnemyData).duplicate() as EnemyData
+	d.attack_fx = d.attack_fx.at_home(load(GARDEN[stage]) as BossElementSet)
+	var e := auto_free(Enemy.new()) as Enemy
+	e.data = d
+	return e
+
+
+## 몸·무기로 땅을 내려치는 것만: 부르기·자세, 제 그림이 있는 것, 하늘에서 떨어지는 것은 그대로.
+func test_only_body_slams_are_stomps() -> void:
+	var d := _attack(K.SLAM)
+	assert_bool(EliteBrush.stomps(d)).is_false()
+	d.radius = 120.0
+	assert_bool(EliteBrush.stomps(d)).is_true()
+	assert_bool(EliteBrush.slams(_foe("cc2_bamboo_mantis", "deulkkot"), d)).is_true()
+	d.move_name = "창 비"
+	assert_bool(EliteBrush.slams(_foe("cc_hopper_captain", "chochungdo"), d)).is_false()
+	d.drop_weight = SlamWeightData.new()
+	d.drop_weight.falls = SlamWeightData.Falls.DROP
+	assert_bool(EliteBrush.stomps(d)).is_false()
+	d.drop_weight.falls = SlamWeightData.Falls.SHADOW
+	assert_bool(EliteBrush.stomps(d)).is_true()
+	d.impact_vfx = SkillVfxData.new()
+	assert_bool(EliteBrush.stomps(d)).is_false()
+
+
+## 무기마다 제 벤 자국이 있는 중장은 그 자국, 없는 정예는 전장 획.
+func test_blades_of_their_own_stay() -> void:
+	var d := _attack(K.CONE)
+	d.radius = 200.0
+	d.angle_degrees = 120.0
+	assert_object(EliteBrush.brush(_foe("cc_mantis", "chochungdo"), d)).is_null()
+	assert_object(EliteBrush.brush(_foe("mk_mantis_chief", "mukpodo"), d)).is_null()
+	assert_object(EliteBrush.brush(_foe("cc2_bamboo_mantis", "deulkkot"), d)).is_not_null()
+
+
+## 내려찍기 획도 맞는 틀에 다 그어지고, 판정 안에서 몸 아래로, 땅이 답한다. 보라는 사임당 몫이라 안 쓴다.
+func test_garden_slams_land_on_the_hit() -> void:
+	for stage in GARDEN:
+		var b := _brush(stage)
+		assert_float(b.slam.draw_on).is_equal_approx(0.12, 0.001)
+		assert_bool(b.slam.ring_fit and b.slam.ring_under).is_true()
+		assert_object(b.slam_hit).is_not_null()
+		assert_object(b.charge_hit).is_not_null()
+		for c: Color in [b.slam_hit.palette.core, b.slam_hit.palette.body, b.slam_hit.chip_light, b.slam_hit.chip_dark]:
+			assert_float(c.b).override_failure_message(stage).is_less(c.g)

@@ -1,6 +1,6 @@
 class_name EliteBrush
 extends RefCounted
-## 무대 원소를 빌리는 정예·중장의 제 붓 획 (35, BossElementSet.elite): 베기·밀쳐내기·돌진·일섬.
+## 무대 원소를 빌리는 정예·중장의 제 붓 획 (35, BossElementSet.elite): 베기·내려찍기·밀쳐내기·돌진·일섬.
 ## 사임당·낙뢰의 법: 획이 길을 따라 그어지고, 꼬리부터 마르고, 큰 한 방은 땅이 답한다. 그림만 — 판정·때·예고는 읽기만.
 ## 제 원소를 가진 대장과 elite가 빈 무대는 예전 그대로.
 
@@ -21,7 +21,33 @@ static func led(b: EliteBrushData, d: EnemyAttackData) -> ElementStrokeData:
 		return null
 	if d.kind == K.CONE:
 		return b.cone
+	if d.kind == K.SLAM:
+		return b.slam if stomps(d) else null
 	return b.push if d.kind == K.SHOCKWAVE and b.push_moves.has(BossElementFx.move_id(d)) else null
+
+
+## 몸·무기로 땅을 내려치는가 (순수): 부르기·자세, 제 그림이 있는 것, 하늘에서 떨어지는 것(추·침·깃대), 여러 자리에 내리는 비는 아님.
+static func stomps(d: EnemyAttackData) -> bool:
+	return d.kind == K.SLAM and d.radius > 1.0 and d.strike_vfx == null and d.impact_vfx == null and d.marks == null \
+		and d.spawn_on_strike == null and (d.drop_weight == null or d.drop_weight.falls == SlamWeightData.Falls.SHADOW)
+
+
+## 이 적의 이 기술에 맞기 전부터 긋는 획: 기술이나 무기에 제 맞는 그림이 걸려 있으면 그것이 먼저 (null).
+static func brush(e: Enemy, d: EnemyAttackData) -> ElementStrokeData:
+	var b := of(e)
+	var s := led(b, d)
+	if s == null:
+		return null
+	if d.kind == K.SLAM and BossHitFx.pick(e, d, e.data.attack_fx) != null:
+		return null
+	if d.kind == K.CONE and b.keep_blades and BossHitFx.blade(e.data.attack_fx, e.data.id, d.angle_degrees) != null:
+		return null
+	return s
+
+
+## 내려찍기를 제 획으로 긋는가 (EnemyLeap·SlamWeight: 땅굴의 검은 금과 돌먼지를 겹치지 않게).
+static func slams(e: Enemy, d: EnemyAttackData) -> bool:
+	return d != null and d.kind == K.SLAM and brush(e, d) != null
 
 
 ## 앞서 긋는 획의 나이 (순수): 칠 때(left = 0) 마지막 획까지 다 그어진다. 0 아래 = 아직 안 보임.
@@ -33,7 +59,7 @@ static func lead_age(full: float, left: float) -> float:
 static func windup(e: Enemy) -> void:
 	drop(e)
 	var d := e.attack.data if e.attack else null
-	var s := led(of(e), d)
+	var s := brush(e, d)
 	if s == null:
 		return
 	var out := _cast(e, d, s)
@@ -57,7 +83,7 @@ static func _follow(e: Enemy, fx: ElementStrokeFx, d: EnemyAttackData, full: flo
 
 ## 몸이 밀리거나 겨눔이 돌면 획도 같이.
 static func _pose(e: Enemy, fx: ElementStrokeFx, d: EnemyAttackData) -> void:
-	fx.global_position = e.global_position
+	fx.global_position = e.attack.target_point if d.kind == K.SLAM else e.global_position
 	if d.kind == K.CONE and e.attack.aim_dir != Vector2.ZERO:
 		fx.dir = e.attack.aim_dir.normalized()
 
@@ -79,7 +105,7 @@ static func _cast(e: Enemy, d: EnemyAttackData, s: ElementStrokeData) -> Array[E
 	if d.kind == K.CONE:
 		return ElementStrokeFx.cone(f.fx, s, e.global_position, e.attack.aim_dir, d.radius, d.angle_degrees,
 			float(d.sweep_side) if d.sweep_side != 0 else BossElementFx.next_side(e), tier)
-	return ElementStrokeFx.ring(f.fx, s, e.global_position, e.attack.aim_dir, d.radius, d.ring_inner, tier)
+	return ElementStrokeFx.ring(f.fx, s, e.attack.target_point if d.kind == K.SLAM else e.global_position, e.attack.aim_dir, d.radius, d.ring_inner, tier)
 
 
 ## 걸어 둔 획을 맞는 틀의 모습으로 놓아 준다 (없거나 사라졌으면 지금 긋는다).
@@ -103,11 +129,13 @@ static func strike(e: Enemy, d: EnemyAttackData) -> bool:
 	var f := Feedback.instance
 	if b == null or d == null or e.attack == null or f == null or f.fx == null:
 		return false
-	var s := led(b, d)
+	var s := brush(e, d)
 	if s:
 		var ok := _land(e, d, s)
 		if d.kind == K.SHOCKWAVE:
 			_answer(e, d, b.push_hit, e.global_position, d.radius, 0.0)
+		elif d.kind == K.SLAM:
+			_answer(e, d, b.slam_hit, e.attack.target_point, d.radius, 0.0)
 		return ok
 	var from := e.attack.aim_origin if e.attack.aim_origin != Vector2.ZERO else e.global_position
 	if d.kind == K.CHARGE and b.charge and d.length > 1.0:
