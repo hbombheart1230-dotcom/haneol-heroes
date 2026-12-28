@@ -61,9 +61,9 @@ const REACH := 80.0       ## 완성의 한 입이 옆 적까지 무는 넓이의
 ## 변형 (32, CritterForms): 번지는 나비 · 한 놈 물기의 나비 한 입 = 벌레 한 입의 이만큼 배 (0 = 끔). 켜지면 완성의 갈라지는 나비(spill)는 안 나온다.
 @export var flutter_ratio: float = 0.0
 @export var prey_ratio: float = 0.0
-## 한 놈 물기의 나비 한 입이 대장급에게 주는 몫 (boss_bite_scale 위에)과, 그 한 입이 매화를 위해 남기는 힘 (입 수, CritterPile.keep).
-@export var prey_to_boss: float = 0.4
-@export var prey_hold: float = 1.2
+## 한 놈 물기의 나비 한 입이 대장급에게 주는 몫 (boss_bite_scale 위에)과, 물결 하나가 대장급에 닿으면 매화를 위해 한 번 남기는 힘 (입 수, CritterPile.keep).
+@export var prey_to_boss: float = 0.3
+@export var prey_hold: float = 5.0
 @export var flutter_troop_k: float = 2.6  ## 번지는 나비: 앉는 벌레가 셋뿐인 몫만큼 졸병을 무는 한 입이 크다 (대장에게서 떨쳐진 벌레는 빼고)
 @export var flutter_hold: float = 5.0  ## 번지는 나비: 대장급이 곁에 있으면 한 부름에 이만큼의 입이 매화에 남는다 (물지는 않는다)
 @export var prey_hold_elite: float = 1.4  ## 정예·중장병을 문 한 입이 매화에 남기는 힘

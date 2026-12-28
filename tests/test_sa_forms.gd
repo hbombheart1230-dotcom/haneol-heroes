@@ -203,7 +203,7 @@ func test_burst_hits_the_strongest_hardest() -> void:
 	assert_int(int(near.get_meta(&"raw"))).is_between(1, ceili(ink.damage * ink.burst_ratio * InkForms.BESIDE))
 
 
-## 대장은 물결도 털어 낸다: 한 방을 치면 그 뒤 입은 없고, 문 입은 모인 힘으로 남아 매화가 큰 나비로 돌려준다.
+## 대장은 물결도 털어 낸다: 한 방을 치면 그 뒤 입은 없고, 닿은 물결은 정해진 힘을 한 번 남겨 매화가 큰 나비로 돌려준다.
 func test_boss_shakes_the_wave_and_the_bites_wait_for_the_plum() -> void:
 	var rb := _build(SA, {&"critter_long": 2, &"major_focus": 1})
 	var boss := _foe(Vector2(120, 0), BOSS)
@@ -213,7 +213,7 @@ func test_boss_shakes_the_wave_and_the_bites_wait_for_the_plum() -> void:
 	for i in 120:
 		await get_tree().physics_frame
 	assert_int(int(boss.get_meta(&"n"))).is_equal(CritterForms.PREY)  # 둘째 입 전에 떨쳐 낸다
-	assert_float(CritterPile.held(player, boss)).is_equal_approx(CritterForms.PREY * tap.prey_hold, 0.01)
+	assert_float(CritterPile.held(player, boss)).is_equal(tap.prey_hold)  # 입마다가 아니라 물결에 한 번 (12-28)
 	CritterForms.start(tap, ctx)
 	for i in 10:
 		await get_tree().physics_frame
