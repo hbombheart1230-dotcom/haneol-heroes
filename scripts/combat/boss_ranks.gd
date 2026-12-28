@@ -204,13 +204,37 @@ static func parting(e: Enemy) -> Vector2:
 		if not o.data.is_boss:
 			out += v
 			continue
-		if landing(o) != Vector2.INF:  # 내닫는 대장: 지금 있는 데서도 비킨다
-			v += push(e.global_position - o.global_position, body_of(e), body_of(o), tie)
-		from_boss += v
+		var at := CommanderFormation.ahead(o)
+		if v == Vector2.ZERO and landing(o) != Vector2.INF:  # 내닫는 대장: 지금 있는 데서도 비킨다
+			at = o.global_position
+			v = push(e.global_position - at, body_of(e), body_of(o), tie)
+		if v != Vector2.ZERO:
+			from_boss += way_out(e, e.global_position - at, body_of(o)) * v.length()
 	if from_boss != Vector2.ZERO:
 		var n := from_boss.normalized()
 		out -= n * minf(out.dot(n), 0.0)
 	return from_boss + out
+
+
+## 대장 그림에서 빠지는 네 쪽 가운데 가장 가까운 열린 쪽. 벽에 막힌 쪽은 버리고 화면 밖으로 나가는 쪽은 꺼린다
+## (대장이 전장 가장자리에 서면 벽 쪽으로 밀려 끼어 있던 것, 12-29 재기).
+static func way_out(e: Enemy, off: Vector2, boss: Vector3) -> Vector2:
+	var a := body_of(e)
+	var gap := box(a, boss) * CommanderSpacing.data().rank_push
+	var c := off + Vector2(0.0, (a.z - a.y * 0.5) - (boss.z - boss.y * 0.5))
+	var sp := e.get_parent() as EnemySpawner
+	var best := Vector2(signf(c.x) if c.x != 0.0 else 1.0, 0.0)
+	var least := INF
+	for u: Vector2 in [Vector2.RIGHT, Vector2.LEFT, Vector2.DOWN, Vector2.UP]:
+		var far := maxf(gap.x - u.x * c.x if u.y == 0.0 else gap.y - u.y * c.y, 0.0)
+		var to := e.global_position + u * far
+		if sp and sp.bounded(to).distance_to(to) > 15.0:
+			continue
+		var cost := far + (150.0 if FightSense.on_screen(sp, to, 20.0) == 0 else 0.0)
+		if cost < least:
+			least = cost
+			best = u
+	return best
 
 
 ## 자리 at (영웅에서)이 대장 그림에 덮이면 제 쪽으로 돌거나 멀어진 가장 가까운 자리.

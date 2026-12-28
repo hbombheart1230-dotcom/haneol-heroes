@@ -161,3 +161,17 @@ func test_boss_steps_into_the_open() -> void:
 	var c := _foe("waegun_elite", Vector2(0, -480), w[1], w[0])
 	var to := boss.global_position + BossRanks.open_dir(boss, Vector2.UP, 250.0) * 250.0
 	assert_float(BossRanks.apart(to - c.global_position, BossRanks.body_of(boss), BossRanks.body_of(c))).is_greater_equal(1.0)
+
+
+## 벽 쪽이 가까워도 벽으로는 빠지지 않는다: 열린 쪽으로 돌아 나온다.
+func test_way_out_is_never_into_a_wall() -> void:
+	var w := _world()
+	var sp := EnemySpawner.new()
+	sp.set_physics_process(false)
+	sp.set_process(false)
+	(w[0] as Node).add_child(sp)
+	var boss := Vector3(150, 342, 88)
+	var c := _foe("waegun_elite", Vector2(100, 40), w[1], sp)
+	assert_vector(BossRanks.way_out(c, Vector2(60, 0), boss)).is_equal(Vector2.RIGHT)
+	sp.arena_rect = Rect2(-600, -600, 720, 1200)
+	assert_float(BossRanks.way_out(c, Vector2(60, 0), boss).x).is_less_equal(0.0)
