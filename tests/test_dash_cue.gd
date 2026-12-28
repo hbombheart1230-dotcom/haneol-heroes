@@ -275,3 +275,29 @@ func test_a_throw_at_the_edge_goes_inward() -> void:
 	assert_bool(WalkArea.contains(player.walk_area, player.global_position + way * 120.0)).override_failure_message(str(way)).is_true()
 	player.walk_area = PackedVector2Array()
 	_drop()
+
+
+## 35: 화살촉은 팔만 휜다. 끝은 두 팔이 한 점에서 만나 앞으로 뾰족하고(방향이 먼저 읽히게), 두 팔은 길이·굵기가 다르다.
+func test_the_head_keeps_one_sharp_tip_and_bends_its_arms() -> void:
+	var up: Array = BrushHead.ARMS[0]
+	var low: Array = BrushHead.ARMS[1]
+	assert_vector(BrushHead.bend(0.0, 0.0, up)).is_equal(Vector2(0.5, 0.0))
+	assert_vector(BrushHead.bend(0.0, 0.0, low)).is_equal(Vector2(0.5, 0.0))
+	for arm: Array in BrushHead.ARMS:
+		for d: float in [0.02, 0.05]:  # 끝 언저리는 그림 그대로
+			assert_vector(BrushHead.bend(d, 0.1, arm)).is_equal_approx(Vector2(0.5 - d, float(arm[0]) * 0.1), Vector2.ONE * 0.015)
+		var a := BrushHead.bend(0.0, 0.0, arm)
+		var m := BrushHead.bend(0.5, BrushHead.SLOPE * 0.5, arm)
+		var b := BrushHead.bend(1.0, BrushHead.SLOPE, arm)
+		assert_float(absf((b - a).normalized().cross(m - a))).is_greater(0.025)
+		assert_float(absf(m.y) / (0.5 - m.x)).is_less(BrushHead.SLOPE)  # 끝 각이 곧은 V보다 좁다
+	assert_float(BrushHead.bend(1.0, 0.4, up).x).is_less(BrushHead.bend(1.0, 0.4, low).x)
+	assert_float(BrushHead.line_thick(1.0)).is_less(0.25)  # 붓줄도 앞이 모인다
+	assert_float(BrushHead.line_thick(0.0)).is_equal(1.0)
+	var h := BrushHead.new()
+	h.put(Vector2.ZERO, 0.0, Vector2(84, 76), Color.BLACK, Color.WHITE)
+	h.line(Vector2.ZERO, Vector2(90, 0), 30.0, Color.BLACK, Color.WHITE)
+	assert_int(h._ink.uvs.size()).is_equal(h._ink.points.size())
+	assert_int(h._ink.colors.size()).is_equal(h._ink.points.size())
+	for k in h._ink.indices:
+		assert_int(k).is_less(h._ink.points.size())
