@@ -27,7 +27,7 @@ extends SetPieceSceneData
 @export var wobble: float = 0.09  ## 꽂힌 뒤 떨리는 각 (라디안, 발마다 시작 방향이 다름)
 
 @export_group("꽂힌 자리")
-@export var crack_color: Color = Color(0.74, 0.87, 0.95, 0.6)  ## 얼음 금 (한 번 꺾인 가는 획 셋, 화살과 함께 옅어진다)
+@export var crack_color: Color = Color(0.74, 0.87, 0.95, 0.6)  ## 얼음 금 (한 번 꺾인 긴 획과 짧은 획, 화살과 함께 옅어진다)
 @export var crack_len: Vector2 = Vector2(8.0, 40.0)
 @export var crack_width: float = 2.0
 @export var crack_flat: float = 0.45  ## 땅에 누운 납작함
@@ -35,7 +35,7 @@ extends SetPieceSceneData
 @export var earth_crack: Color = Color(0.2, 0.14, 0.1, 0.55)  ## 흙바닥 구역(성 밑·성 위)에서는 얼음 금 대신 흙 금
 @export var earth_clod: Color = Color(0.42, 0.32, 0.23, 0.9)  ## 눈 조각 대신 흙덩이
 @export var snow_life: float = 0.26  ## 튄 눈 조각이 떨어지기까지
-@export var snow_most: int = 4
+@export var snow_most: int = 3
 
 @export_group("화살 그늘")
 @export var shade_tex: Texture2D  ## 부드러운 번짐 (ink_wash)
