@@ -81,6 +81,8 @@ extends SkillDef
 ## 게임은 물리 틱 45 (예전 그대로), 결정 시계가 있는 시뮬·시험은 0.75초 (= 60틱의 45).
 const FOLLOW_GAP_FRAMES := 45
 const FOLLOW_GAP := 0.75
+const HELD_PX := 100.0
+const HELD_RAD := 1.2
 const STORM_KEY := &"yi_storm_at"
 const STORM_COUNT := &"yi_storm_n"  # 영웅 meta: 지금까지 센 해룡참 수 (검기 폭풍은 storm_every번에 한 번)
 const RECUT_GEN := &"yi_recut_gen"  # 영웅 meta: 거듭 베기 자리 번호 (새로 베면 앞 자리 예약이 사라진다)
@@ -243,11 +245,38 @@ func dmg_on(en: Enemy, dmg: int, on_boss: int = 0) -> int:
 
 
 ## 더해진 용 한 마리 몫: 무는 틀(delay초 뒤)에 부채 안 적 (그림은 YiDragonBraid가 따로). 밀어내기는 마지막 용만 (첫 벰 몫까지).
-func rib_hit(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float, last: bool = false, more: float = 1.0) -> void:
+func rib_hit(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float, last: bool = false, more: float = 1.0, held: Array[int] = []) -> void:
 	var together := YiDragonBraid.together(self)
 	var extra := finish_ratio if last else 0.0
 	var on_boss := roundi(damage * (finish_boss_ratio - finish_ratio)) if extra > 0.0 else 0
-	_fan_cut(ctx, center, dir, delay, maxi(roundi(damage * (beat_ratio * more + extra)), 1), knockback if last else 0.0, last and together, -1, 0.0, launch_px if last else 0.0, on_boss)
+	_fan_cut(ctx, center, dir, delay, maxi(roundi(damage * (beat_ratio * more + extra)), 1), knockback if last else 0.0, last and together, -1, 0.0, launch_px if last else 0.0, on_boss, held)
+
+
+## 더해진 용 한 마리가 휘감고 지나가며 (when(p) = 그 머리가 부채 자리 p를 지나는 때) 시전 때 부채 안 적을 차례로 때리고, 무는 때(when(1))에는 그새 들어선 적도 문다. 한 마리는 한 적을 한 번만. 밀기 없음.
+func rib_pass(ctx: SkillContext, center: Vector2, dir: Vector2, when: Callable, more: float = 1.0) -> void:
+	var targets := fan_targets(ctx, center, dir)
+	var shared := AnswerSplit.shares(targets, center, dir)
+	var plain := maxi(roundi(damage * beat_ratio * more), 1)
+	var done := {}
+	var cut := func(list: Array[Enemy]) -> void:
+		for en in list:
+			if not done.has(en.get_instance_id()):
+				done[en.get_instance_id()] = true
+				ctx.hit(en, AnswerSplit.dmg(shared, en, dmg_on(en, plain)), false)
+	for en in targets:
+		var who: Array[int] = [en.get_instance_id()]
+		TickDelay.after(ctx.player, float(when.call(fan_p(center, dir, en.global_position))), func() -> void:
+			if is_instance_valid(ctx.player) and ctx.player.is_inside_tree():
+				cut.call(still_near(who, center, dir)))
+	TickDelay.after(ctx.player, float(when.call(1.0)), func() -> void:
+		if is_instance_valid(ctx.player) and ctx.player.is_inside_tree() and ctx.player.global_position.distance_to(center) <= radius * 3.0:
+			cut.call(BeatHits.alive(fan_targets(ctx, center, dir))))
+
+
+## at이 부채를 휘감는 길의 어디쯤인가 (0 = 시작하는 끝, 1 = 무는 끝).
+func fan_p(center: Vector2, dir: Vector2, at: Vector2) -> float:
+	var half := deg_to_rad(fan_deg()) * 0.5
+	return clampf((InkDragonFx.sweep_side(dir, half) * dir.angle_to(at - center) + half) / maxf(half * 2.0, 0.001), 0.0, 1.0)
 
 
 ## 겹물결 (부채): delay초 뒤 같은 자리·쪽으로 다시 한 번 (그때 부채 안 적, 작은 밀기).
@@ -286,8 +315,21 @@ func _recut_trace(ctx: SkillContext, center: Vector2, dir: Vector2) -> void:
 		trace.modulate.a = recut_trace_alpha
 
 
+## 시전 때 부채 안에 있던 적(번호)은 그새 HELD_PX·HELD_RAD만큼 비켜서도 문다 (33: 무는 때가 늦어진 만큼 떼에 약해지지 않게).
+func still_near(held: Array[int], center: Vector2, dir: Vector2) -> Array[Enemy]:
+	var out: Array[Enemy] = []
+	for id in held:
+		var en := instance_from_id(id) as Enemy
+		if en == null or en.health == null or en.health.is_dead():
+			continue
+		var off := en.global_position - center
+		if off.length() <= fan_reach() + SkillContext.edge_of(en) + HELD_PX and absf(dir.angle_to(off)) <= deg_to_rad(fan_deg()) * 0.5 + HELD_RAD:
+			out.append(en)
+	return out
+
+
 ## 부채 다시 베기 한 번 (겹물결·거듭 베기 공용): delay초 뒤 그때 부채 안 적. 그림: 정리판·사임당식은 칼끝 용 다시 (물마루 없음).
-func _fan_cut(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float, dmg: int, push: float, stop: bool, gen: int = -1, look: float = 1.0, launch: float = 0.0, on_boss: int = 0) -> void:
+func _fan_cut(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float, dmg: int, push: float, stop: bool, gen: int = -1, look: float = 1.0, launch: float = 0.0, on_boss: int = 0, held: Array[int] = []) -> void:
 	TickDelay.after(ctx.player, delay, func() -> void:
 		if not is_instance_valid(ctx.player) or not ctx.player.is_inside_tree():
 			return
@@ -314,6 +356,9 @@ func _fan_cut(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float, dm
 		else:
 			HaeryongLook.get_default().shape_crest(FanWaveFx.spawn(ctx, fan, center, dir, fan_reach() + ring_edge_px, vfx_level))
 		var hits := BeatHits.alive(fan_targets(ctx, center, dir))
+		for en in still_near(held, center, dir):
+			if not en in hits:
+				hits.append(en)
 		var shared := AnswerSplit.shares(hits, center, dir)  # 덧타도 같은 규칙 (12-23)
 		for en in hits:
 			if push > 0.0:

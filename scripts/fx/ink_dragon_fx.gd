@@ -11,6 +11,8 @@ const SKIN_RUN := 4.2
 ## 되짚는 사이 (그림의 두 끝은 반투명해 바닥이 비쳐 잿빛 비늘이 된다: 불투명한 비늘만 되풀이).
 const SKIN_LOW := 0.2
 const SKIN_HIGH := 0.885
+const DRY_SOFT := 0.4  ## 마르는 앞머리의 길이 (몸 길이 몫)
+const DRY_NOISE := 0.8  ## 마르는 자리가 붓결로 끊기는 세기 (셰이더 dissolve)
 const SKIN_HEAD := 0.94  ## 머리에 닿는 자리 (그림 맨 끝은 흩어진 물결이라 목이 끊겨 보인다)
 
 var data: InkDragonData
@@ -33,6 +35,8 @@ var body_keep: float = 0.0
 var wave_k: float = 1.0
 ## 켜면 radius_k 대신 몸의 바깥 끝이 닿는 끝에 오게 돈다 (32: 두께가 곧 닿는 끝). 비늘·붓결도 늘리지 않고 굵기에 맞춰 되풀이한다.
 var edge_fit: bool = false
+## 있으면 이 박자로 (해룡참 33): 그어지며 나아감 → 멈칫 → 묾 → 꼬리부터 마름. 비면 예전 (짝패·반격의 용).
+var beat: YiFinisherFrame
 ## 무는 머리만 그리는 위층 (lift를 부른 용만): 머리가 적 위로 올라오는 때(초)는 over가 정한다.
 var _over: Node2D
 var _over_from: float = 0.0
@@ -82,9 +86,30 @@ func _process(delta: float) -> void:
 		(material as ShaderMaterial).set_shader_parameter("reveal", 1.0)
 	elif swell_in > 0.0 and material is ShaderMaterial:  # 사임당식: 몸이 꼬리부터 brush_draw초 동안 칠해짐 (정리판 0.08초)
 		(material as ShaderMaterial).set_shader_parameter("reveal", StrokeReveal.progress(_t, swell_in))
+	if beat:
+		brush_dry()
 	queue_redraw()
 	if _over:
 		_over.queue_redraw()
+
+
+## 마름은 꼬리부터만 (통째로 갉아지지 않게): 붓결로 끊기는 것은 정점 알파(dry_a)가 준다.
+func brush_dry() -> void:
+	var m := material as ShaderMaterial
+	if m:
+		m.set_shader_parameter("erode", 0.0)
+		m.set_shader_parameter("tail_dry", 0.0)
+		m.set_shader_parameter("dissolve", DRY_NOISE if dry_q() > 0.0 else 0.0)  # 마르기 전에는 먹 테두리까지 온전하게
+
+
+## 마름 0 ~ 1.
+func dry_q() -> float:
+	return clampf((_t - beat.hit_window - beat.bite_hold) / beat.bite_dry, 0.0, 1.0) if beat else 0.0
+
+
+## 마름 q일 때 몸 자리 v(꼬리 0 ~ 머리 1)에 남은 몫.
+static func dry_a(q: float, v: float) -> float:
+	return clampf((v + DRY_SOFT - q * (1.0 + DRY_SOFT)) / DRY_SOFT, 0.0, 1.0)
 
 
 ## from ~ to초 동안 머리를 적 위(z)로 올린다. 몸은 늘 적 아래.
@@ -105,8 +130,8 @@ func over(_i: int, t: float) -> bool:
 
 
 func life() -> float:
-	if edge_fit:  # 짙은 채로 오래 남지 않게: 끝에서 문 뒤 꼬리부터 바로 마른다 (31이 옅어져 안 보이던 때와 같게)
-		return data.sweep_time * 1.6 + 0.08 + linger
+	if beat:
+		return beat.life() + linger
 	return data.sweep_time * (1.0 + data.body_len) + data.fade_time + linger
 
 
@@ -117,6 +142,8 @@ func _size() -> float:
 
 ## 머리가 간 길 비율 (0 = 부채 한쪽 끝, 1 = 다른 끝, 1 + body_len = 꼬리까지 빠짐).
 func head_p() -> float:
+	if beat:
+		return beat.head_p(_t)
 	return _t / maxf(data.sweep_time, 0.001)
 
 
@@ -166,8 +193,8 @@ func point(p: float) -> Vector2:
 
 func _alpha() -> float:
 	var fade_in := minf(_t / 0.04, 1.0)
-	if edge_fit:  # 옅어지면 잿빛이 된다 (메인 12-26): 끝까지 짙게, 꼬리부터 마르는 것(StrokeReveal)으로만 사라진다
-		return data.tint.a * fade_in * clampf((life() - _t) / 0.05, 0.0, 1.0)
+	if edge_fit:  # 옅어지면 잿빛이 된다 (메인 12-26): 끝까지 짙게, 꼬리부터 마르는 것(dry_a)으로만 사라진다
+		return data.tint.a * fade_in
 	var end := data.sweep_time * (1.0 + data.body_len)
 	var fade_out := clampf(1.0 - (_t - end) / maxf(data.fade_time + linger, 0.001), 0.0, 1.0)  # 사임당식: 머무는 만큼 천천히 (먹이 마름, StrokeReveal)
 	var leave := 1.0 - (0.8 if linger <= 0.0 else 0.35) * smoothstep(1.0, 1.0 + data.body_len, head_p())  # 꺾여 나가는 동안 옅어짐
@@ -201,8 +228,9 @@ func _draw() -> void:
 			var su := skin_u((hb - q) * px, data.body_width * _size(), (hb - tail) * px / segs) if edge_fit else u
 			uvs.append(Vector2(su, 0.0))
 			uvs.append(Vector2(su, 1.0))
-			cols.append(col)
-			cols.append(col)
+			var c := Color(col, col.a * dry_a(dry_q(), float(i) / segs))
+			cols.append(c)
+			cols.append(c)
 			if i > 0:
 				var k := i * 2
 				idx.append_array([k - 2, k - 1, k, k - 1, k + 1, k])
@@ -214,7 +242,7 @@ func _draw() -> void:
 ## up인 머리만 (또는 아닌 머리만) on에 그린다.
 func _heads(on: Node2D, up: bool) -> void:
 	var h := minf(head_p(), 1.0 + data.body_len)
-	var col := Color(data.tint, _alpha())
+	var col := Color(data.tint, _alpha() * dry_a(dry_q(), 1.0))
 	if data.head_tex and over(0, _t) == up:
 		var at := point(h)
 		var tan := (point(h + 0.01) - point(h - 0.01)).normalized()
@@ -224,6 +252,6 @@ func _heads(on: Node2D, up: bool) -> void:
 		if data.head_rim.a > 0.0:  # 먹 테두리 먼저
 			var o := s * data.head_rim_size
 			on.draw_texture_rect(data.head_tex, Rect2(Vector2(-s.x * data.head_neck - (o.x - s.x) * 0.5, -o.y * 0.5), o), false,
-				Color(data.head_rim, data.head_rim.a * _alpha()))
+				Color(data.head_rim, data.head_rim.a * col.a))
 		on.draw_texture_rect(data.head_tex, Rect2(Vector2(-s.x * data.head_neck, -s.y * 0.5), s), false, col)
 		on.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

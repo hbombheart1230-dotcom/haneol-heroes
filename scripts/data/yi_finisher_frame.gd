@@ -6,12 +6,19 @@ extends Resource
 
 const PATH := "res://data/feel/yi_finisher_frame.tres"
 
-## 판정이 모이는 시간 (초): 휘감기 판정을 이 안에 (용·붓끝도 이 시간에 부채 끝까지).
-@export var hit_window: float = 0.15
+## 용이 무는 때 (초) = 맞는 때의 끝. 33 (사용자 12-28 "너무 빨리 지나가버리던데"): 0.15 → 휘감기(clean_dragon.sweep_time) + 멈칫 + 달려듦(bite_snap).
+@export var hit_window: float = 0.34
+## 물기 앞에 멈칫하는 자리까지 남긴 길 (길 비율)·그 길을 확 달려드는 시간(초)·멈칫하는 동안 기어가는 몫.
+@export var bite_lunge: float = 0.16
+@export var bite_snap: float = 0.04
+@export var bite_creep: float = 0.12
+## 문 채 머무는 시간, 그 뒤 꼬리부터 머리까지 마르는 시간(초). 통째로 옅어지지 않는다.
+@export var bite_hold: float = 0.1
+@export var bite_dry: float = 0.31
 ## 칼 박힘 멈춤을 마지막 판정(정점)에.
 @export var bite_at_apex: bool = true
 @export_group("용·정점")
-## 손그림 용 (휘감기 시간 = hit_window).
+## 손그림 용 (sweep_time = 멈칫하는 자리까지 휘감는 시간).
 @export var clean_dragon: InkDragonData
 ## 정점 박자만 (여러 장 터짐 + 물방울).
 @export var clean_beats: FxBeatSeq
@@ -67,8 +74,29 @@ func is_brush() -> bool:
 	return swing_cut != null
 
 
-## 판정 시각용 용 박자 (휘감기 시간만 hit_window인 빈 용).
-func timing() -> InkDragonData:
-	var d := InkDragonData.new()
-	d.sweep_time = hit_window
-	return d
+## 한 마리 용의 머리가 t초에 간 길 (0~1): 그어지며 나아감 → 멈칫 → 확 묾 → 그 자리.
+func head_p(t: float) -> float:
+	var stop := 1.0 - bite_lunge
+	var sweep := clean_dragon.sweep_time
+	if t <= sweep:
+		return stop * t / sweep
+	return stop + bite_lunge * snap_k(t, sweep, hit_window, bite_snap, bite_creep)
+
+
+## 멈칫하는 자리(0)에서 무는 자리(1)까지: from에 멈춰 creep만큼 기다가, at의 snap초 앞부터 달려든다.
+static func snap_k(t: float, from: float, at: float, snap: float, creep: float) -> float:
+	var go := maxf(at - snap, from)
+	if t < go:
+		return creep * clampf((t - from) / maxf(go - from, 0.001), 0.0, 1.0)
+	var q := clampf((t - go) / maxf(at - go, 0.001), 0.0, 1.0)
+	return lerpf(creep, 1.0, q * q)
+
+
+## 한 마리 용의 머리가 길 p(0~1)를 지나는 시각: 멈칫하는 자리 너머는 무는 때.
+func pass_at(p: float) -> float:
+	var stop := 1.0 - bite_lunge
+	return clean_dragon.sweep_time * maxf(p, 0.0) / stop if p <= stop else hit_window
+
+
+func life() -> float:
+	return hit_window + bite_hold + bite_dry
