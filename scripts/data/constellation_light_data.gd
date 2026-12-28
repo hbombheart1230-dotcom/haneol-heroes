@@ -13,10 +13,10 @@ extends Resource
 @export_group("먹 붓 줄 (36)")
 ## 0보다 크면 별 사이를 흰 빛 띠와 옅은 맞는 띠 대신 먹 붓 한 획으로 잇는다 (StarLineFx): 이만큼 산다 (초).
 @export var stroke_life: float = 0.0
-@export var stroke_px: float = 13.0  ## 획의 반 굵기 (맞는 폭이 넓어지면 같은 배로)
+@export var stroke_px: float = 8.0  ## 획의 반 굵기 (맞는 폭이 넓어지면 같은 배로)
 @export var stroke_draw: float = 0.09  ## 별에서 별까지 긋는 시간
-@export var stroke_lit: float = 0.2  ## 다 그은 뒤 금빛이 먹으로 식는 시간
-@export var stroke_dry: float = 0.25  ## 끝에 결을 따라 마르는 시간
+@export var stroke_lit: float = 0.16  ## 다 그은 뒤 금빛이 먹으로 식는 시간
+@export var stroke_dry: float = 0.28  ## 끝에 결을 따라 마르는 시간
 @export var stroke_bow: float = 0.05  ## 휘는 정도 (길이의 몫)
 @export var stroke_hot: Color = Color(1.0, 0.93, 0.66)
 @export var stroke_gold: Color = Color(1.0, 0.76, 0.24)
