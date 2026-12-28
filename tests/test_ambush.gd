@@ -71,6 +71,25 @@ func test_strong_foe_is_cut_from_both_sides_at_the_big_blow() -> void:
 	assert_float(on[0].side * on[1].side).is_equal(-1.0)
 
 
+## 큰 타를 맡은 군사도, 넓은 화면에서도 끝나기 전에 다 나간다.
+func test_men_on_strong_foes_leave_in_time_on_wide_screens() -> void:
+	var d := _d()
+	for w in [660.0, 1100.0]:
+		var at: Array[Vector2] = [Vector2(w * 0.1, 400), Vector2(w * 0.5, 600), Vector2(w * 0.9, 800)]
+		for m in AmbushPlan.make(d, EVENT.sweep, _foes(), Vector2(w, 1174), at):
+			var x := AmbushPlan.foot(d, m, d.after - 0.15, 1.0 - d.crowd.uneven_speed).x
+			assert_bool(x < 0.0 or x > w).override_failure_message("폭 %d: x %d" % [w, x]).is_true()
+
+
+## 영웅이 달려 화면이 움직이면 숨은 자리는 화면 끝을 따라가고, 적 앞자리는 땅에 남는다.
+func test_hiding_place_follows_the_screen() -> void:
+	var d := _d()
+	var m := AmbushPlan.make(d, EVENT.sweep, _foes(), SIZE)[0]
+	var lag := Vector2(200, 0)
+	assert_vector(AmbushPlan.foot(d, m, m.go_u, 1.0, lag)).is_equal_approx(m.from + lag, Vector2.ONE)
+	assert_vector(AmbushPlan.foot(d, m, m.hit_u, 1.0, lag)).is_equal_approx(m.hit, Vector2.ONE)
+
+
 ## 무리를 복사해 붙인 듯 보이지 않게: 치는 때·나오는 때·크기가 저마다 다르다.
 func test_men_differ() -> void:
 	var d := _d()

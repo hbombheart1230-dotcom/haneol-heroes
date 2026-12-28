@@ -12,6 +12,7 @@ var _cuts := SetPieceBatch.new()
 var _bush := SetPieceBatch.new()
 var _men: Array[AmbushPlan.Man] = []
 var _at := PackedVector2Array()  ## 이 틀의 발 자리 (화면 왼쪽 위 기준)
+var _who := {}  ## 적의 처음 자리 → 적
 var _shook := false
 
 
@@ -24,6 +25,7 @@ func _init(owner_show: Node2D) -> void:
 func begin() -> void:
 	super()
 	_men.clear()
+	_who.clear()
 	_shook = false
 
 
@@ -34,8 +36,9 @@ func paint(_part: int) -> void:
 		return
 	var o := pin(0)
 	var size := view().size
+	reds.look()
 	_men_paint(u, burst, o, size)
-	_bushes(u, burst, o, size)
+	_bushes(u, burst, view().position, size)  # 풀숲은 늘 지금 화면의 양 끝 (영웅이 달려도 가운데로 들어오지 않게)
 
 
 func _men_paint(u: float, burst: float, o: Vector2, size: Vector2) -> void:
@@ -51,17 +54,19 @@ func _men_paint(u: float, burst: float, o: Vector2, size: Vector2) -> void:
 		b.open()
 	_crowd.open()
 	_at.resize(_men.size())
+	var lag := view().position - o
 	var order: Array[int] = []
 	for i in _men.size():
 		var m := _men[i]
-		var at := AmbushPlan.foot(d, m, u, _crowd.speed[i])
-		at = o + at
+		if u < m.hit_u:
+			_follow(m, o)
+		var at := o + AmbushPlan.foot(d, m, u, _crowd.speed[i], lag)
 		_at[i] = _around_hero(at, i)
-		if u >= m.go_u and at.x > o.x - 170.0 and at.x < o.x + size.x + 170.0:
+		if u >= m.go_u and at.x > o.x + lag.x - 170.0 and at.x < o.x + lag.x + size.x + 170.0:
 			order.append(i)
 	order.sort_custom(func(a: int, b: int) -> bool: return _at[a].y < _at[b].y)  # 뒷줄 먼저
 	for i in order:
-		_man(i, _men[i], u, clampf((_at[i].y - o.y) / size.y, 0.0, 1.0))
+		_man(i, _men[i], u, clampf((_at[i].y - o.y - lag.y) / size.y, 0.0, 1.0))
 	_shade.flush(show._cv, d.shadow)
 	_dust.flush(show._cv, d.dust_tex)
 	_crowd.flush(show._cv)
@@ -75,7 +80,9 @@ func _man(i: int, m: AmbushPlan.Man, u: float, low: float) -> void:
 	var cut := AmbushPlan.cut_cell(d, m, u)
 	var cell := d.cut_first + cut if cut >= 0 else _crowd.cell(i, u - m.go_u)
 	_shade.quad(at + Vector2(0, 2), d.shadow_size * sc, 0.0, d.shadow_color)
-	_crowd.quad(cell, Transform2D(0.0, Vector2(m.side, 1.0), 0.0, at), Rect2(-d.crowd.foot * cs, cs), d.far_tint.lerp(d.body_tint, clampf(low * 1.6 - 0.3, 0.0, 1.0)))
+	var tone := d.far_tint.lerp(d.body_tint, clampf(low * 1.6 - 0.3, 0.0, 1.0))
+	tone.a = clampf((d.after - u) / 0.15, 0.0, 1.0)  # 화면이 따라와 아직 안에 있으면 툭 사라지지 않고 옅어진다
+	_crowd.quad(cell, Transform2D(0.0, Vector2(m.side, 1.0), 0.0, at), Rect2(-d.crowd.foot * cs, cs), tone)
 	if cut < 0:  # 달리는 발 뒤 먼지: 저마다 다른 때에 하나씩
 		var p := fposmod((u - m.go_u) * 5.0 * _crowd.pace[i] + i * 0.37, 1.0)
 		_dust.quad(at + Vector2(-m.side * (22.0 + 40.0 * p), -8.0 * p), Vector2(1.3, 0.8) * d.dust_size * sc * (0.6 + 0.8 * p), 0.0, Color(d.dust_color, d.dust_color.a * (1.0 - p)))
@@ -92,6 +99,16 @@ func _man(i: int, m: AmbushPlan.Man, u: float, low: float) -> void:
 		_cuts.quad(mid, blade, turn, Color(d.cut_pale, d.cut_pale.a * a))
 
 
+## 맡은 적이 살아 움직이면 치는 자리도 따라간다 (멈칫이 풀린 정예·중장).
+func _follow(m: AmbushPlan.Man, o: Vector2) -> void:
+	if not m.target or not is_instance_valid(_who.get(m.foe)):
+		return
+	var now: Vector2 = _who[m.foe].global_position - o
+	m.hit += now - m.foe
+	_who[now] = _who[m.foe]
+	m.foe = now
+
+
 ## 화면 안 졸병 자리 (장면이 온전히 쓰러뜨리는 몫), strong이면 정예·중장 자리.
 func _foes(o: Vector2, size: Vector2, strong: bool) -> Array[Vector2]:
 	var out: Array[Vector2] = []
@@ -99,6 +116,7 @@ func _foes(o: Vector2, size: Vector2, strong: bool) -> Array[Vector2]:
 		var p: Vector2 = pair[0].global_position - o
 		if (pair[1] < 1.0) == strong and Rect2(Vector2.ZERO, size).has_point(p):
 			out.append(p)
+			_who[p] = pair[0]
 	return out
 
 
@@ -123,6 +141,7 @@ func _bushes(u: float, burst: float, o: Vector2, size: Vector2) -> void:
 	var t := u - (burst - d.bush_lead)
 	var gone := clampf((d.after - u) / 0.25, 0.0, 1.0)
 	_bush.open()
+	var thin := 0.45 if reds.big else 1.0  # 큰 붉은 예고가 있으면 옅게
 	for k in d.bush_count * 2:
 		var side := 1.0 if k % 2 == 0 else -1.0
 		var row := k / 2
@@ -142,5 +161,5 @@ func _bushes(u: float, burst: float, o: Vector2, size: Vector2) -> void:
 			ang -= side * 0.4 * exp(-back * 6.0) * cos(back * 17.0)
 		var sz := d.bush_size * (0.82 + 0.36 * own) * Vector2(1.0, up)
 		var tone := d.bush_color.darkened(0.22 * fposmod(k * 0.37, 1.0))
-		_bush.quad(base + Vector2(0, -sz.y * 0.5).rotated(ang), sz, ang, Color(tone, minf(up * 2.0, 1.0)), own > 0.5)
+		_bush.quad(base + Vector2(0, -sz.y * 0.5).rotated(ang), sz, ang, Color(tone, minf(up * 2.0, 1.0) * thin), own > 0.5)
 	_bush.flush(show._cv, d.bush_tex)

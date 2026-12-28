@@ -10,6 +10,8 @@ class Man:
 	var from: Vector2  ## 숨은 자리 (화면 밖)
 	var hit: Vector2  ## 치는 순간 발 자리
 	var go_u: float  ## 튀어나오는 때
+	var foe: Vector2  ## 맡은 적의 처음 자리 (장면이 살아 있는 적을 따라 hit을 고친다)
+	var need: float  ## 끝나기 전에 화면을 벗어나려면 필요한 빠르기 (px/초)
 	var hit_u: float  ## 칼이 닿는 때
 	var target: bool  ## 앞에 진짜 적이 있나. 없으면 찌르지 않고 그대로 가로질러 달린다 (헛찌르기 없음)
 
@@ -36,15 +38,17 @@ static func make(d: AmbushSceneData, sweep: SetPieceSweepData, foes: Array[Vecto
 			m.side = side
 			m.target = k < first + mine.size()
 			if k >= first and m.target:  # 거드는 군사: 같은 적의 비스듬한 뒤에서 한 박 늦게
-				var foe: Vector2 = mine[k - first]
-				m.hit = foe + Vector2(-side * d.stand_off * 1.2, 46.0 if foe.y < size.y * 0.5 else -40.0)
-				m.hit_u = sweep.land_u(foe, size) + rng.randf_range(0.06, 0.12)
+				m.foe = mine[k - first]
+				m.hit = m.foe + Vector2(-side * d.stand_off * 1.2, 46.0 if m.foe.y < size.y * 0.5 else -40.0)
+				m.hit_u = sweep.land_u(m.foe, size) + rng.randf_range(0.06, 0.12)
 			elif k >= mine.size() and m.target:
-				m.hit = strong[k - mine.size()] + Vector2(-side * d.stand_off * 1.25, 6.0)
+				m.foe = strong[k - mine.size()]
+				m.hit = m.foe + Vector2(-side * d.stand_off * 1.25, 6.0)
 				m.hit_u = 0.0
 			elif m.target:
-				m.hit = mine[k] + Vector2(-side * d.stand_off, 6.0)
-				m.hit_u = sweep.land_u(mine[k], size)
+				m.foe = mine[k]
+				m.hit = m.foe + Vector2(-side * d.stand_off, 6.0)
+				m.hit_u = sweep.land_u(m.foe, size)
 			else:
 				var x := rng.randf_range(0.08, 0.5)
 				m.hit = Vector2(size.x * (x if g == 0 else 1.0 - x), size.y * _free_row(rows, d.lane, size.y))
@@ -56,6 +60,8 @@ static func make(d: AmbushSceneData, sweep: SetPieceSweepData, foes: Array[Vecto
 			m.go_u = minf(s.from_u - 0.1 + rng.randf() * d.burst_wait * (1.0 if m.target else 3.0), m.hit_u - 0.2)
 			if m.hit_u >= 0.0:  # 정예를 맡은 군사는 조금 늦게 나와 큰 타에 맞춘다
 				m.go_u = -0.62 + rng.randf() * d.burst_wait
+			var left := size.x - m.hit.x if g == 0 else m.hit.x
+			m.need = (left + 110.0) / maxf(d.after - 0.15 - m.hit_u - (_rest(d) if m.target else 0.0), 0.2)
 			out.append(m)
 	return out
 
@@ -76,16 +82,23 @@ static func _free_row(rows: Array[float], lane: Vector2, _h: float) -> float:
 
 
 ## 때 u의 발 자리: 튀어나와 (처음이 가장 빠름) 적 앞에서 치고, 치는 동안 조금 파고들고, 같은 쪽으로 빠져나간다.
-static func foot(d: AmbushSceneData, m: Man, u: float, pace: float) -> Vector2:
+## lag = 장면이 열린 뒤 화면이 움직인 거리: 숨은 자리는 지금 화면 끝에 붙어 있다 (적 앞자리는 땅에).
+static func foot(d: AmbushSceneData, m: Man, u: float, pace: float, lag: Vector2 = Vector2.ZERO) -> Vector2:
 	if u <= m.hit_u:
 		var p := clampf((u - m.go_u) / maxf(m.hit_u - m.go_u, 0.01), 0.0, 1.0)
-		return m.from.lerp(m.hit, 1.0 - pow(1.0 - p, 1.35))
+		return (m.from + lag).lerp(m.hit, 1.0 - pow(1.0 - p, 1.35))
 	var t := u - m.hit_u
+	var run := maxf(d.leave_speed * pace, m.need)
 	if not m.target:
-		return m.hit + Vector2(m.side * t * d.leave_speed * pace, 0.0)
-	var rest := d.cut_time * (1.0 - float(d.cut_strike) / d.cut_frames)
+		return m.hit + Vector2(m.side * t * run, 0.0)
+	var rest := _rest(d)
 	var lunge := minf(t / rest, 1.0) * 34.0
-	return m.hit + Vector2(m.side * (lunge + maxf(t - rest, 0.0) * d.leave_speed * pace), 0.0)
+	return m.hit + Vector2(m.side * (lunge + maxf(t - rest, 0.0) * run), 0.0)
+
+
+## 칼끝이 닿은 뒤 거두는 시간 (초).
+static func _rest(d: AmbushSceneData) -> float:
+	return d.cut_time * (1.0 - float(d.cut_strike) / d.cut_frames)
 
 
 ## 때 u에 찌르는 칸 (0부터), 치는 중이 아니면 -1.
