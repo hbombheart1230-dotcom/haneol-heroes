@@ -200,11 +200,15 @@ vec4 pool_fire(vec2 p) {
 	vec2 dir = p / max(r, 1.0);
 	vec2 q = dir * cell;  // 둘레 위의 자리: 각도로 읽으면 생기는 이음매가 없다
 	vec2 w = p + vec2(sd * 900.0, sd * 370.0);
-	float wide = big(q * 0.011 + sd * 7.0);
-	float lick = big(q * 0.034 + dir * t * -0.22 + sd * 3.0);  // 불 혀: 천천히 바뀐다
+	float wide = big(q * 0.009 + sd * 7.0);
+	float lick = big(q * 0.019 + dir * t * -0.12 + sd * 3.0);  // 불 혀: 천천히 바뀐다
 	float rim = cell - 26.0 + 36.0 * smoothstep(0.28, 0.72, lick * 0.7 + wide * 0.3);  // 맞는 원 안팎 (-26 ~ +10)
 	float bit = big(w * 0.028);
-	float hair = mix(big(w * 0.022), big(q * 0.05 + dir * r * 0.005 + sd), smoothstep(18.0, 64.0, r));  // 밖으로 뻗은 붓 결
+	vec2 bend = p + (vec2(big(w * 0.008 + 0.1), big(w * 0.008 + 0.6)) - 0.5) * 150.0;  // 결이 바퀴살처럼 고르게 서지 않게 크게 비튼다
+	float swirl = r * 0.006 + (big(w * 0.005) - 0.5) * 1.6;
+	vec2 sdir = normalize(bend + vec2(0.01));
+	sdir = vec2(sdir.x * cos(swirl) - sdir.y * sin(swirl), sdir.x * sin(swirl) + sdir.y * cos(swirl));
+	float hair = big(w * 0.016 + 0.4) * 0.55 + mix(big(w * 0.03), big(sdir * 2.1 + r * 0.003 + sd), smoothstep(24.0, 80.0, r)) * 0.45;  // 휘어 번지는 굵은 붓 자국
 	float front = rim * pool.x - (1.0 - pool.x) * 46.0 * (1.0 - hair);
 	front = mix(front, -30.0, pool.y) + (bit + hair - 1.0) * 70.0 * pool.y * (1.0 - pool.y);
 	float d = front - r;
@@ -223,7 +227,7 @@ vec4 pool_fire(vec2 p) {
 		float hot = max(vein * 0.7, coal) * cover;
 		o = over(o, mix(deep_col.rgb, body_col.rgb, clamp(hot * beat * 1.4, 0.0, 1.0)), hot * 0.8);
 		// 가장자리의 불: 안쪽 끝이 혀 모양으로 풀리고 군데군데 끊긴다. 번지는 동안은 온통 이어진다
-		float thick = 7.0 + 26.0 * smoothstep(0.35, 0.7, big(q * 0.045 + dir * (r * 0.004 - t * 0.35) + sd));
+		float thick = 7.0 + 26.0 * smoothstep(0.35, 0.7, big(q * 0.021 + dir * (r * 0.004 - t * 0.16) + sd));
 		float on = max(mix(0.25, 1.0, smoothstep(0.36, 0.52, wide)), 1.0 - smoothstep(0.7, 1.0, pool.x));
 		float fire = smoothstep(-1.0, 3.0, d) * (1.0 - smoothstep(thick * 0.45, thick, d + (bit - 0.5) * 10.0)) * on;
 		float heat = 0.26 + 0.52 * (1.0 - clamp(abs(d - thick * 0.3) / (thick * 0.5), 0.0, 1.0)) * (0.55 + 0.45 * hair);

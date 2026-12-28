@@ -9,9 +9,9 @@ const LEAD := 0.12
 const OUT_TIME := 0.5  ## 꺼지는 시간 (이미 데지 않는다)
 const FLARE := 0.3  ## 맞는 틀에 솟은 불길이 가라앉는 시간
 ## 불길 자리: 가운데에서의 거리(판정 원의 몫)·너비(px). 위쪽 불길은 키만큼 위로 서므로 위 절반은 안쪽에.
-const SEATS: Array[Vector3] = [Vector3(-0.30, -0.40, 62), Vector3(0.38, -0.28, 74), Vector3(-0.62, -0.02, 70), Vector3(0.04, 0.10, 86),
-	Vector3(0.66, 0.20, 64), Vector3(-0.38, 0.46, 78), Vector3(0.28, 0.62, 72)]
-const TALL := 0.62  ## 불밭 불길 키의 몫
+const SEATS: Array[Vector3] = [Vector3(-0.34, -0.34, 84), Vector3(0.42, -0.20, 96), Vector3(-0.60, 0.14, 88), Vector3(0.62, 0.36, 84),
+	Vector3(-0.14, 0.66, 104)]
+const TALL := 0.78  ## 불밭 불길 키의 몫
 
 var data: GroundPatchData
 var patch: GroundPatch
@@ -132,5 +132,5 @@ func _draw() -> void:
 		var s := SEATS[i]
 		var a := burn(Vector2(s.x, s.y).length(), spread, dying, _flare)
 		if a > 0.05:
-			art.flame(Vector2(s.x, s.y) * data.radius, s.z, FireArt.TALL * TALL, a, FireArt.LEFT | FireArt.RIGHT | FireArt.FULL | FireArt.SMALL, _seed + i * 0.137)
+			art.flame(Vector2(s.x, s.y) * data.radius, s.z, FireArt.TALL * TALL, a, FireArt.LEFT | FireArt.RIGHT | FireArt.FULL, _seed + i * 0.137)
 	art.flush(self)
