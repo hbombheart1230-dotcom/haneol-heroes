@@ -45,7 +45,7 @@ clips = Array[Dictionary]([{
 "start": 0.0,
 "strike_i": 4,
 "swing_sec": 0.18,
-"times": [0.0, 0.1, 0.3, 0.62, 1.05, 1.25, 1.6]
+"times": [0.0, 0.32, 0.52, 0.62, 1.05, 1.25, 1.6]
 }, {
 "end": 4.6,
 "file": "res://assets/live3d/biryeo_chieftain/anims/reapingswing.res",
