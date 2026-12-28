@@ -32,6 +32,7 @@ var arc_r := 0.0
 var fly_r0 := 0.0
 var fly_t0 := 0.0
 var fly_t := 0.0
+var from_center := false  ## 33: 가운데(0도)에서 side쪽 끝까지 그어지는 반쪽 획 (막타 초승달은 두 반쪽을 가운데서 이어 가운데가 가장 두껍다)
 var fly_half0 := 0.0  ## 날아가기 시작할 때의 반각 (좁은 반지름에서도 폭이 처음부터 넓게)
 
 
@@ -97,7 +98,7 @@ static func _tint_of(m: Material) -> Material:
 ## 기운 획(한 번 더)은 뒤로 처지는 끝만큼 통째로 앞으로 민다 (등 뒤로 안 감).
 func point(p: float) -> Vector2:
 	if arc_half > 0.0:
-		var ua := (p * 2.0 - 1.0) * side
+		var ua := (p if from_center else p * 2.0 - 1.0) * side
 		return (dir * _arc_now()).rotated(ua * _half_now() + tilt)
 	var u := (p * 2.0 - 1.0) * side
 	var ends := reach * cos(deg_to_rad(70.0 + 20.0 * bow))  # 곧은 줄이 지나던 앞 거리 → 몸 옆
@@ -208,16 +209,24 @@ static func last(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, cente
 	var reach := s.radius * size
 	var lead := sw.draw + l.fly_gap + l.fly_time  # 그어지기 시작부터 앞날이 닿을 때까지
 	YiCrescentFx._at(ctx, lead, hit_in, func(_parent: Node, age: float) -> void:
-		_fly(ctx, s, l, s.look.final_stroke_tex, sw, center, dir, side, reach, width, 0.0, age)
-		var foam := sw.duplicate() as SwingStripData  # 앞 가장자리: 줄과 같은 은백 물결이 초승달을 따라 날아간다 ("그 초승달이 커진 것")
-		_fly(ctx, s, l, s.look.streak_tex, foam, center, dir, side, reach, width * 0.55, width * 0.45, age))
+		for sgn: float in [1.0, -1.0]:  # 가운데에서 왼쪽 반·오른쪽 반 두 획 (뿌리 = 가운데, 양 끝 뾰족), 길이와 결을 조금 다르게
+			var half := sw.duplicate() as SwingStripData
+			half.taper_in = 0.0
+			half.taper_out = 0.7
+			half.tail_min = 0.05
+			_fly(ctx, s, l, s.look.final_stroke_tex, half, center, dir, sgn * side, reach - (7.0 if sgn < 0.0 else 0.0), width, 0.0, age, true)
+			var foam := sw.duplicate() as SwingStripData  # 앞 가장자리: 줄과 같은 은백 물결이 초승달을 따라 날아간다 ("그 초승달이 커진 것")
+			foam.taper_in = 0.0
+			foam.taper_out = 0.6
+			_fly(ctx, s, l, s.look.streak_tex, foam, center, dir, sgn * side, reach - (7.0 if sgn < 0.0 else 0.0), width * 0.55, width * 0.45, age, true))
 
 
 static func _fly(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, tex: Texture2D, sw: SwingStripData, center: Vector2, dir: Vector2,
-		side: float, reach: float, width: float, out: float, age: float) -> void:
+		side: float, reach: float, width: float, out: float, age: float, centered := false) -> void:
 	var n := YiBowStroke.spawn(ctx, tex, sw, center, dir, side, reach, 1.0, width)
 	if n == null:
 		return
+	n.from_center = centered
 	n.arc_half = deg_to_rad(s.cone_deg) * 0.5  # 끝에서는 부채 맨 앞 호의 양끝까지
 	n.arc_r = reach - width * 0.35 + out
 	n.fly_r0 = n.arc_r * l.fly_start_k
