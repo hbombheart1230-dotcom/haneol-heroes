@@ -1558,8 +1558,8 @@ msgstr "Dash into the calm lane"
 msgid "금 사이로 내달려라"
 msgstr "Dash between the cracks"
 
-msgid "떨어진 쪽으로 내달려라"
-msgstr "Dash to where it just fell"
+msgid "첫 발 쪽으로 내달려라"
+msgstr "Dash to where the first shot fell"
 
 msgid "트인 틈으로 내달려라"
 msgstr "Dash into the gap"

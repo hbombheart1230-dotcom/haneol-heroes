@@ -9,6 +9,10 @@ extends RefCounted
 const HITS := &"pilsal_reflect_hits"
 const COUNT_AT := &"pilsal_reflect_count_at"  # 푸는 법 글 뒤 수 글로 바꾸는 때
 const HINT_SEC := 1.8
+## 남은 발을 다 되받아도 모자란다 (Late): 안 되는 답을 더 시키지 않는다.
+const LATE := &"pilsal_reflect_late"
+enum Late { NO, SHOTS, NONE }  # 아직 됨 · 모자라지만 불화살은 더 온다 · 올 것도 없다
+const PAST_PX := 120.0  # 이만큼 지나간 불화살은 다시 못 받는다
 ## 지옥: 불이 꺼져 오는 화살 (화살 meta) · 이번 창에서 몇 번째인가 (대장 meta, 0부터).
 const DUD := &"pilsal_reflect_dud"
 const DUD_NTH := &"pilsal_reflect_dud_nth"
@@ -28,6 +32,7 @@ static func start(e: Enemy, d: PilsalAnswerData) -> void:
 	e.set_meta(BossPilsalAnswer.NEXT_SHOT, EnemyAttack.now_sec() + d.shot_first)
 	e.remove_meta(BossPilsalAnswer.REFLECTED)
 	e.set_meta(HITS, 0)
+	e.remove_meta(LATE)
 	e.remove_meta(DUD_NTH)
 	if not d.dud_shots.is_empty():
 		e.set_meta(DUD_NTH, d.dud_shots[mini(int(FightRng.f() * d.dud_shots.size()), d.dud_shots.size() - 1)])
@@ -43,6 +48,47 @@ static func tick(e: Enemy) -> void:
 	if e.has_meta(COUNT_AT) and EnemyAttack.now_sec() >= float(e.get_meta(COUNT_AT)):
 		_show(e, BossPilsalAnswer.data_of(e))
 	_shoot_due(e)
+	_drop_count(e)
+
+
+## 셀 수 없게 되면 '되받아쳐라'를 거둔다: 불화살이 더 오면 '내달려라'(내달으면 안 맞는다), 다 갔으면 글 없이 굳을 때의 글을 기다린다. 지옥처럼 푸는 법을 안 말하는 판은 수만 거둔다.
+static func _drop_count(e: Enemy) -> void:
+	var now := late(e)
+	if now <= int(e.get_meta(LATE, Late.NO)):
+		return
+	e.set_meta(LATE, now)
+	e.remove_meta(COUNT_AT)
+	var secs := float(e.get_meta(BossPilsalAnswer.UNTIL, 0.0)) - EnemyAttack.now_sec()
+	if now == Late.SHOTS and secs > 0.0 and HintRule.tells(e):
+		BigBeatCueView.stagger(e, "내달려라", secs, 76, 0.2)
+	else:
+		BigBeatCueView.dismiss(e)
+
+
+## 되받은 수 + 아직 안 쏜 발 + 날아오는 발 + 되날아가는 획이 푸는 수에 닿는가 (글만 고른다: 판정은 그대로).
+static func late(e: Enemy) -> Late:
+	var d := BossPilsalAnswer.data_of(e)
+	if d == null or not e.has_meta(HITS) or e.has_meta(BossPilsalAnswer.REFLECTED):
+		return Late.NO
+	var more := int(e.get_meta(BossPilsalAnswer.SHOTS_LEFT, 0))
+	if int(e.get_meta(DUD_NTH, -1)) >= d.count - more:
+		more -= 1  # 아직 안 쏜 꺼진 발
+	var want := d.reflect_need(e.difficulty_mode) - int(e.get_meta(HITS))
+	if more >= want or not e.is_inside_tree():
+		return Late.NO
+	var coming := more
+	var back := 0
+	for n in e.get_tree().get_nodes_in_group(BossPilsalAnswer.GROUP):
+		if n.is_queued_for_deletion():
+			continue
+		if n is EnemyArrow and n.shooter == e and not n.has_meta(DUD):
+			var off: Vector2 = n.target.global_position - n.global_position if is_instance_valid(n.target) else Vector2.ZERO
+			coming += 0 if off.dot(n.direction) < 0.0 and off.length() > PAST_PX else 1
+		elif n is ArrowDeflect and n.shooter_ref.get_ref() == e and not n.hit_done:
+			back += 1
+	if coming + back >= want:
+		return Late.NO
+	return Late.SHOTS if coming > 0 else Late.NONE
 
 
 ## 지금 이 영웅이 불화살을 되받을 자리인가: 대장에게서 px 물러나 있다 (내닫는 중이면 내닫기를 시작한 자리가). 바닥 금빛(PilsalReflectView)·불화살 높이·판정이 다 이것을 본다.
@@ -87,7 +133,8 @@ static func hit(e: Enemy) -> void:
 	e.set_meta(HITS, n)
 	if n >= d.reflect_need(e.difficulty_mode):
 		e.set_meta(BossPilsalAnswer.REFLECTED, true)
-	_show(e, d)
+	if int(e.get_meta(LATE, Late.NO)) == Late.NO:
+		_show(e, d)
 	_mark(e, n, d.reflect_need(e.difficulty_mode))
 
 
@@ -154,5 +201,5 @@ static func _shoot_due(e: Enemy) -> void:
 
 
 static func clear(e: Enemy) -> void:
-	for k in [BossPilsalAnswer.SHOTS_LEFT, BossPilsalAnswer.REFLECTED, HITS, COUNT_AT, DUD_NTH]:
+	for k in [BossPilsalAnswer.SHOTS_LEFT, BossPilsalAnswer.REFLECTED, HITS, COUNT_AT, DUD_NTH, LATE]:
 		e.remove_meta(k)
