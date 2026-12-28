@@ -90,13 +90,35 @@ func test_cuts_are_spread_out_in_a_close_fight() -> void:
 
 
 ## 쉬는 동안에는 빠졌다 다시 들어올 때(BossReentry)도 칼을 고르지 않는다: 긴 창이 남는다.
+## 물러났다 다시 들어올 때(BossReentry.enter)도 쉬는 칼을 고르지 않는다. 다 쉬었으면 고른다.
 func test_reentry_also_rests_the_cut() -> void:
-	var d := _at(0)
-	var c := _cut(d.patterns)
-	assert_bool(BossPatternPicker._ready(c, {CUT: 10.0}, 15.0)).is_false()
-	assert_bool(BossPatternPicker._ready(c, {CUT: 10.0}, 22.5)).is_true()
-	var rest: Array = d.patterns.filter(func(a: EnemyAttackData) -> bool: return a != c)
-	assert_object(BossReentry.entry_of(rest, 200.0, BossReentry.data(), 0.0)).is_not_null()
+	var cut := _cut(_at(0).patterns).duplicate() as EnemyAttackData
+	cut.leap = true  # 들어오는 기술로 뽑히게 (쉬는지만 본다)
+	cut.trigger_range = 900.0
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	add_child(p)
+	p.set_physics_process(false)
+	var sp: EnemySpawner = auto_free(EnemySpawner.new())
+	add_child(sp)
+	var e: Enemy = preload("res://scenes/enemy.tscn").instantiate()
+	e.data = load(OSHI)
+	sp.add_child(e)
+	e.set_physics_process(false)
+	e.target = p
+	p.global_position = e.global_position + Vector2(0, 200)
+	var a := e.attack
+	for late: bool in [false, true]:
+		a.data = EnemyAttackData.new()
+		a.patterns = [cut] as Array[EnemyAttackData]
+		a.state = EnemyAttack.State.READY
+		a.hold_left = 0.0
+		a.used_at = {CUT: 10.0}
+		a.age = 22.5 if late else 15.0
+		BossReentry.enter(e, BossReentry.data())
+		assert_bool(a.data == cut).override_failure_message("다 쉼 %s" % late).is_equal(late)
 
 
 func test_other_bosses_have_no_pick_rule() -> void:

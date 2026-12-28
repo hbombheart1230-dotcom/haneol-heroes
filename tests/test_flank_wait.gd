@@ -149,25 +149,54 @@ func test_the_escort_waits_for_the_band() -> void:
 	assert_bool(BossEscort.resting(e.attack)).is_true()
 
 
-## 광폭처럼 회복이 짧아도 띠가 터질 때까지 다음 공격(이어치기 포함)을 시작하지 않는다. 띠가 없으면 짧은 회복 그대로.
-func test_the_boss_recovers_until_the_band_strikes() -> void:
+## 광폭처럼 회복이 짧아도 띠가 터질 때까지 이어치기를 시작하지 않는다 (진짜 공격 시계로). 늦추지 않은 난이도는 짧은 회복 그대로.
+func test_no_link_starts_before_the_band_strikes() -> void:
 	for mode: int in [0, 1]:
 		var p := _hero("gwanggaeto")
 		var e := _boss(mode, p)
 		var m := _lay(e, p)[0]
-		BossMark.fire(e)
-		e.attack.state = EnemyAttack.State.RECOVER
+		var spear := e.attack.data.duplicate() as EnemyAttackData
+		spear.follow_up = e.attack.data.duplicate()
+		spear.follow_up.follow_up = null
+		spear.follow_gap = 0.0
+		spear.recovery = 0.12
+		e.attack.data = spear
+		p.global_position = Vector2(0, 280)
+		var result := EnemyAttack.Result.NONE
+		var n := 0
+		while e.attack.state == EnemyAttack.State.WINDUP and n < 200:  # 창이 진짜로 친다
+			result = e.attack.tick(DT, e.global_position, p)
+			n += 1
+		assert_int(e.attack.state).is_equal(EnemyAttack.State.RECOVER)
 		e.attack._timer = 0.12
 		p.global_position = Vector2(0, -400)
-		var n := 0
-		while e.attack.state == EnemyAttack.State.RECOVER and n < 90:
+		BossMark.fire(e)
+		var t := 0
+		while e.attack.state == EnemyAttack.State.RECOVER and t < 90:
 			if is_instance_valid(m) and not m.struck:
 				m._physics_process(DT)
-			e.attack._timer -= DT
-			n += 1
-			if e.attack._timer <= 0.0:
-				break
-		assert_float(n * DT).override_failure_message("난이도 %d" % mode).is_between(0.55 if mode == 1 else 0.08, 0.68 if mode == 1 else 0.2)
+			e.attack.tick(DT, e.global_position, p)
+			t += 1
+		assert_float(t * DT).override_failure_message("난이도 %d" % mode).is_between(0.55 if mode == 1 else 0.08, 0.68 if mode == 1 else 0.2)
+		if mode == 1:
+			assert_bool(m.struck).is_true()
+
+
+## 띠에서 내닫아 나왔다가 도로 들어와 서 있으면 맞는다. 밖에 있으면 안 맞는다.
+func test_coming_back_into_the_band_is_not_an_evade() -> void:
+	for back: bool in [true, false]:
+		var p := _hero("gwanggaeto")
+		var e := _boss(1, p)
+		var m := _lay(e, p)[0]
+		BossMark.fire(e)
+		m._evaded = true
+		p.global_position = m.global_position if back else Vector2(0, -400)
+		var hp := p.health.current
+		for i in 45:
+			if not m.struck:
+				m._physics_process(DT)
+		assert_bool(m.struck).is_true()
+		assert_bool(p.health.current < hp).override_failure_message("돌아옴 %s" % back).is_equal(back)
 
 
 func test_a_broken_boss_drops_the_band() -> void:
@@ -175,7 +204,9 @@ func test_a_broken_boss_drops_the_band() -> void:
 	var e := _boss(1, p)
 	var m := _lay(e, p)[0]
 	BossMark.fire(e)
-	e.set_meta(BossBreak.UNTIL, EnemyAttack.now_sec() + 3.0)
+	e.attack.state = EnemyAttack.State.RECOVER
+	BossBreak.open(e)
+	assert_bool(BossBreak.broken(e)).is_true()
 	var hp := p.health.current
 	p.global_position = m.global_position
 	m._physics_process(DT)

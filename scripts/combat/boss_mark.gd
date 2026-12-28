@@ -342,7 +342,7 @@ func _strike() -> void:
 		CritterSwat.swat(source, contains)
 	if data.patch and get_parent():  # 떨어진 자리 장판 (초충도 침 덩이). 주인 = 이 표시 (우두머리 장판 상한 cap을 서로 빼앗지 않게)
 		GroundPatch.lay(get_parent(), data.patch, global_position, player, self)
-	if _must_hidden or _evaded or player == null or not is_instance_valid(player) or player.is_dead():
+	if _must_hidden or player == null or not is_instance_valid(player) or player.is_dead() or _evaded and not FlankWait.back(self):
 		return
 	if not contains(player.global_position):
 		return

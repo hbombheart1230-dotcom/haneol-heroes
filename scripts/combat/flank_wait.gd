@@ -47,3 +47,8 @@ static func hold(m: BossMark) -> void:
 ## 늦춘 띠를 거둘 때: 대장이 쓰러졌거나 무력화됐다.
 static func gone(m: BossMark) -> bool:
 	return m.wait > 0.0 and (not is_instance_valid(m.source) or m.source.health == null or m.source.health.is_dead() or BossBreak.broken(m.source))
+
+
+## 늦춘 띠에서 내닫아 나왔다가 도로 들어와 서 있나: 앞서 피한 것으로 치지 않는다 (0.15초일 때는 돌아올 틈이 없었다).
+static func back(m: BossMark) -> bool:
+	return m.wait > 0.0 and m.contains(m.player.global_position) and not m.player.is_dashing()
