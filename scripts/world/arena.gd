@@ -241,13 +241,18 @@ class MapLayer extends Node2D:
 	var tile_px: float = 0.0  ## 0보다 크면 texture를 이 크기 칸으로 rect 전체에 되풀이 (그리기 한 번)
 	var tint: Color = Color.WHITE
 	const SPILL_DARK := Color(0.2, 0.2, 0.24)
+	const SPILL_MORE := 60.0  # 화면 흔들림은 카메라 한계 밖까지 나간다: 그 몫만큼 더 (바깥 한지색이 띠로 번쩍이지 않게)
 	var spill := Vector2.ZERO  ## 그림 끝 위(x)·아래(y)로 이만큼 거울처럼 비춰 이어 그린다 (StageTheme.map_spill, 넓힌 쪽마다 그리기 하나 = 없어진 한지 띠와 같은 수)
 
 	func spread(px: Vector2) -> void:
-		spill = px.max(Vector2.ZERO)
+		spill = Vector2(px.x + SPILL_MORE if px.x > 0.5 else 0.0, px.y + SPILL_MORE if px.y > 0.5 else 0.0)
 		if spill != Vector2.ZERO:
 			texture_repeat = CanvasItem.TEXTURE_REPEAT_MIRROR
 		queue_redraw()
+
+	## 실제로 그린 영역 (비춰 이은 땅까지): 바닥 전체를 덮는 물들임이 쓴다.
+	func drawn_rect() -> Rect2:
+		return rect.grow_individual(0.0, spill.x, 0.0, spill.y)
 
 	func grade(value: float, sat: float, look: StageLook = null) -> void:
 		StageLook.now = look  # 물건 물들임이 읽는다 (RopeStrand 등)

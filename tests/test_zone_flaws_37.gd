@@ -24,7 +24,8 @@ func test_sundial_ink_stays_in_the_corners() -> void:
 		for b in blots:
 			var at: Vector2 = b[0]
 			var reach := maxf(b[1].x, b[1].y)
-			assert_float(at.distance_to(vp * 0.5)).is_greater(reach)  # 가운데는 늘 비어 있다
+			for mid: Vector2 in [vp * 0.5, Vector2(vp.x * 0.5, 0.0), Vector2(vp.x * 0.5, vp.y), Vector2(0.0, vp.y * 0.5), Vector2(vp.x, vp.y * 0.5)]:
+				assert_float(at.distance_to(mid)).is_greater(reach * 0.8)  # 가운데와 네 변 가운데는 비어 있다 (번짐 끝 두 푼은 늘 옅다)
 
 
 func test_soda_fire_is_scattered_inside_the_circle() -> void:
@@ -43,6 +44,18 @@ func test_soda_fire_is_scattered_inside_the_circle() -> void:
 		assert_float(far).is_greater(92.0)
 
 
+## 예전처럼 긴 줄로도 쓸 수 있다 (spots 0).
+func test_rows_still_draw() -> void:
+	var d := (load("res://data/vfx/flow/soda_floor.tres") as FlowFlamesData).duplicate() as FlowFlamesData
+	d.spots = 0
+	var fx := FlowFlames.light(self, d, 100.0, 1.0)
+	auto_free(fx)
+	await await_idle_frame()
+	await await_idle_frame()
+	assert_object(fx).is_not_null()
+	assert_float(FlowFlames.ends(100.0, d.rows[0])[0].length()).is_equal_approx(100.0, 0.1)
+
+
 func test_map_is_mirrored_past_its_edge_without_paper_band() -> void:
 	var arena: Arena = auto_free(Arena.new())
 	add_child(arena)
@@ -53,8 +66,9 @@ func test_map_is_mirrored_past_its_edge_without_paper_band() -> void:
 		arena.apply_theme(st)
 		arena.clamp_camera(cam)
 		assert_bool(arena.fringe.visible).override_failure_message(id).is_false()
-		assert_float(arena.map.rect.end.y + arena.map.spill.y).override_failure_message(id).is_greater_equal(float(cam.limit_bottom))
+		assert_float(arena.map.rect.end.y + arena.map.spill.y).override_failure_message(id).is_greater_equal(float(cam.limit_bottom) + 50.0)
 		assert_float(arena.map.rect.position.y - arena.map.spill.x).override_failure_message(id).is_less_equal(float(cam.limit_top) + 1.0)
+		assert_float(arena.map.drawn_rect().end.y).is_equal_approx(arena.map.rect.end.y + arena.map.spill.y, 0.01)
 		assert_that(arena.map.rect).is_equal(st.background_rect)  # 지도 자리는 그대로
 	assert_int(arena.map.texture_repeat).is_equal(CanvasItem.TEXTURE_REPEAT_MIRROR)
 	arena.apply_theme(load("res://data/stages/chochungdo.tres") as StageTheme)

@@ -58,8 +58,10 @@ func _draw() -> void:
 	var pts := PackedVector2Array()
 	var uvs := PackedVector2Array()
 	var cols := PackedColorArray()
-	var lines: Array[Array] = scatter(_r, data.spots, _turn) if data.spots > 0 else []
-	if data.spots <= 0:
+	var lines: Array[Array] = []
+	if data.spots > 0:
+		lines = scatter(_r, data.spots, _turn)
+	else:
 		for row in data.rows:
 			var two := ends(_r, row, _turn)
 			lines.append([two[0], two[1], 1.0])

@@ -164,9 +164,9 @@ static func corner_blots(vp: Vector2, thick: float, grow: float) -> Array[Array]
 	for i in 4:
 		var side := Vector2(i % 2, i / 2)
 		var inward := Vector2(1.0 - 2.0 * side.x, 1.0 - 2.0 * side.y)
-		var big := thick * (CORNER[i] as float) * (0.7 + 0.3 * grow)
+		var big := minf(thick * CORNER[i], vp.x * 0.1 * CORNER[i]) * (0.7 + 0.3 * grow)  # 자라도 귀퉁이에만: 변 가운데는 늘 빈다
 		var at := side * vp
 		out.append([at, Vector2(big, big * 1.25), i * 1.9, grow])
-		out.append([at + Vector2(inward.x * big * 0.75, 0.0), Vector2(big * 0.7, big * 0.42), i * 0.4 - 0.6, grow * 0.7])
-		out.append([at + Vector2(0.0, inward.y * big * 1.05), Vector2(big * 0.45, big * 0.75), 0.5 - i * 0.3, grow * 0.7])
+		out.append([at + Vector2(inward.x * big * 0.5, 0.0), Vector2(big * 0.7, big * 0.42), i * 0.4 - 0.6, grow * 0.7])
+		out.append([at + Vector2(0.0, inward.y * big * 0.8), Vector2(big * 0.45, big * 0.75), 0.5 - i * 0.3, grow * 0.7])
 	return out
