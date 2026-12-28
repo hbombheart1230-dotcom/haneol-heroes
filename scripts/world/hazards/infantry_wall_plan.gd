@@ -3,6 +3,16 @@ extends RefCounted
 ## 신라 보병 벽의 나아감·자리·물 (33·35, 순수 계산 — 시험이 직접 읽는다).
 
 
+const PART_WIDE := 2.4  ## 영웅 둘레의 이만큼 배까지가 함께 갈라진다
+
+
+## 영웅에게서 비킬 쪽으로 off px 떨어진 군사가 더 비킬 px: 비킨 뒤 자리는 clear ~ clear × PART_WIDE에 차례 그대로 퍼진다.
+static func part_push(off: float, clear: float) -> float:
+	if off < 0.0:  # 영웅이 달려 반대쪽이 됐다
+		return clear - off
+	return maxf(clear * (1.0 - off / (clear * PART_WIDE)), 0.0)
+
+
 ## 이 군사가 간 몫 (0 = 획의 처음 자리, 1 = 끝 자리): march_u 동안 고른 빠르기로 쉬지 않고 달린다. late = 늦게 떼는 몫. 끝점을 지나서도 그대로 나간다.
 static func gone(d: InfantryWallSceneData, u: float, late: float = 0.0) -> float:
 	return maxf((u - d.march_u.x) / (d.march_u.y - d.march_u.x) - late, 0.0)

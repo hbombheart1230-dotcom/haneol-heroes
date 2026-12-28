@@ -112,3 +112,15 @@ func test_a_spearman_stamps_on_each_drum() -> void:
 				g.at(InfantryWallPlan.gone(d, beat, late) * way + InfantryWallPlan.stamp(d, beat, late, way, g.middle(n)), 1, Vector2.UP)
 				assert_int(g.cell).override_failure_message("북 %d에 군사 %d는 눌림 칸" % [k, i]).is_equal(n)
 				assert_bool(g.grounded).is_true()
+
+
+## 영웅 앞에서 갈라질 때 한 줄로 몰리지 않는다: 둘레는 비고, 차례와 간격(절반 넘게)은 남는다.
+func test_the_line_parts_without_piling_up() -> void:
+	var last := 0.0
+	for off in range(0, 400, 20):
+		var x := off + InfantryWallPlan.part_push(off, 150.0)
+		assert_float(x).is_greater_equal(150.0)
+		if off > 0:
+			assert_float(x - last).is_greater(10.0)
+		last = x
+	assert_float(InfantryWallPlan.part_push(-30.0, 150.0)).is_equal(180.0)

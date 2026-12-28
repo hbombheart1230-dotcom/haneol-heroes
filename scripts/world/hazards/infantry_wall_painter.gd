@@ -72,14 +72,14 @@ func foot(i: int, u: float, v: Rect2) -> Vector2:
 	return v.position + Vector2(slot.x * v.size.x, head.y + slot.y * v.size.y) + _crowd.shift[i]
 
 
-## 영웅 둘레는 비우고: 영웅 줄에 선 군사는 멀리서부터 조금씩 옆으로 비켜 지나간다.
+## 영웅 둘레는 비우고: 영웅 줄에 선 군사는 멀리서부터 조금씩 옆으로 비켜 지나간다. 가운데일수록 많이 비켜, 한 줄로 몰리지 않고 서로 간격을 둔 채 갈라진다.
 func _around_hero(at: Vector2, i: int) -> Vector2:
 	var hero := _hero()
 	var dx := at.x - hero.x
 	var share := dodge_share(at.y - 60.0 - hero.y, 110.0, d.dodge_from)  # 몸 가운데쯤으로 잰다
-	var inside := share > 0.0 and absf(dx) < d.hero_clear * 1.25
+	var inside := share > 0.0 and absf(dx) < d.hero_clear * 1.25 * InfantryWallPlan.PART_WIDE
 	var side := dodge_side(i, 1.0 if (dx > 0.0 or (absf(dx) < 1.0 and i % 2 == 0)) else -1.0, inside)
-	at.x += dodge_ease(i, Vector2(maxf(d.hero_clear * 1.25 - side * dx, 0.0) * side * share if inside else 0.0, 0.0), d.dodge_step).x
+	at.x += dodge_ease(i, Vector2(InfantryWallPlan.part_push(side * dx, d.hero_clear * 1.25) * side * share if inside else 0.0, 0.0), d.dodge_step).x
 	return at
 
 
