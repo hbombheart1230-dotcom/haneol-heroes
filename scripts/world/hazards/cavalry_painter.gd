@@ -106,7 +106,7 @@ func _around_hero(at: Vector2, i: int) -> Vector2:
 	var dy := at.y - hero.y
 	var share := dodge_share(at.x - hero.x, 150.0, d.dodge_from)
 	var side := dodge_side(i, 1.0 if (dy > 0.0 or (absf(dy) < 1.0 and i % 2 == 0)) else -1.0, share > 0.0)
-	var room := d.hero_clear / (0.6 if side > 0.0 else 1.0)
+	var room := d.hero_clear * (1.67 if side > 0.0 else 1.55)  # 위로 비킨 말은 발굽 그림자가 영웅 머리에 얹히지 않게 영웅 키만큼
 	at.y += dodge_ease(i, Vector2(0.0, maxf(room - side * dy, 0.0) * side * share), d.dodge_step).y
 	return at
 
