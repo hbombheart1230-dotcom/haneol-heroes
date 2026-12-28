@@ -28,5 +28,8 @@ art = {
 &"pair_ink": ExtResource("art_pair_ink"),
 &"canvas_unroll": ExtResource("art_canvas_unroll")
 }
+focus_centers = {
+&"major_follow": Vector2(0.4, 0.44)
+}
 name_px = 104
 name_y = 0.5
