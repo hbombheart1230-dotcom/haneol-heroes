@@ -80,10 +80,7 @@ func _march(u: float) -> void:
 				InfantryWallPlan.run(d, m, m.at + AHEAD * 400.0, _clock, dt, hero)
 				continue
 			if m.stood:
-				if InfantryWallPlan.crowds(d, m.at, hero, 0.8):  # 영웅이 다가왔다: 겹쳐 서 있지 않고 먼저 비킨다
-					m.off = true
-					m.left = _clock
-					m.waits = m.waits or _clock < m.hit
+				_give_way(m, hero)
 				continue
 			var goal := InfantryWallPlan.beside(d, InfantryWallPlan.stand(d, m), hero)
 			if not m.out:
@@ -98,11 +95,21 @@ func _march(u: float) -> void:
 				m.stood = m.at.distance_to(InfantryWallPlan.stand(d, m)) < MISS
 				if not m.stood:  # 못 닿았다: 헛창질 대신 마저 달려가 받친다
 					m.waits = true
+			if m.stood:
+				_give_way(m, hero)
 	for g in _shook.size():
 		if _shook[g] == 0 and u >= men[g * men.size() / _shook.size()].hit:
 			_shook[g] = 1
 			if Feedback.instance and d.shake > 0.0:
 				Feedback.instance.add_trauma(d.shake, Vector2.UP)
+
+
+## 영웅이 다가와 겹쳐 보이게 되면 서 있지 않고 먼저 비킨다 (달려 나가며 곧 옅어진다).
+func _give_way(m: InfantryWallPlan.Man, hero: Vector2) -> void:
+	if InfantryWallPlan.crowds(d, m.at, hero, 0.8):
+		m.off = true
+		m.left = _clock
+		m.waits = m.waits or _clock < m.hit
 
 
 ## 졸병마다 쓰러지는 때를 재고 군사에게 나눈다. 뛰는 동안 졸병이 움직이면 따라 겨누고, 멈춰 디딘 뒤에는 그대로.
