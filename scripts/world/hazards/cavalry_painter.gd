@@ -92,7 +92,7 @@ func paint(_part: int) -> void:
 func _around_hero(at: Vector2, i: int) -> Vector2:
 	var hero := _hero()
 	var dy := at.y - hero.y
-	var dist := Vector2((at.x - hero.x) * 0.6, dy).length()
+	var dist := Vector2((at.x - hero.x) * 0.6, dy * (0.6 if dy > 0.0 else 1.0)).length()  # 발이 영웅 아래인 말은 몸이 위로 솟아 영웅을 덮으니 아래쪽을 더 넓게
 	if dist >= d.hero_clear:
 		return at
 	var side := 1.0 if (dy > 0.0 or (absf(dy) < 1.0 and i % 2 == 0)) else -1.0
