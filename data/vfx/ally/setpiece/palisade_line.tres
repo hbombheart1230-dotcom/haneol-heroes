@@ -1,13 +1,12 @@
 [gd_resource type="Resource" script_class="PalisadeLineData" format=3]
 
 ; 대마도 목책 (33): 새 그림 없음 — 서 있는 목책 그림에서 깎은 말뚝 셋을 하나씩 잘라 (밧줄·가로대 뺌) 갓 깎은 나무색으로 박고,
-; 말뚝 사이로 조선 군사(4군 매복 시트의 찌르기 칸)와 만주 무대의 창이 찌르고 나온다.
+; 말뚝 사이로 조선 군사 셋(칼·창·큰 칼, 35에 새로 그린 4군 매복 시트의 베기 칸)이 제 무기로 치고 나온다. 적 몸을 물들인 옛 시트와 덧그린 창은 안 쓴다.
 [ext_resource type="Script" path="res://scripts/data/palisade_line_data.gd" id="1_p"]
 [ext_resource type="Script" path="res://scripts/data/set_piece_crowd_data.gd" id="2_c"]
 [ext_resource type="Texture2D" path="res://assets/props/gyeongbok/palisade_stand.png" id="3_t"]
 [ext_resource type="Texture2D" path="res://assets/vfx/flipbook/kur_splinters.png" id="4_s"]
-[ext_resource type="Texture2D" path="res://assets/sprites/ally_joseon_ambush/ambush.png" id="5_men"]
-[ext_resource type="Texture2D" path="res://assets/props/manchuria/spears.png" id="6_spear"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ally_joseon_ambush/raiders.png" id="5_men"]
 
 [sub_resource type="Resource" id="Stake"]
 script = ExtResource("2_c")
@@ -22,12 +21,12 @@ uneven_at = Vector2(9, 9)
 [sub_resource type="Resource" id="Men"]
 script = ExtResource("2_c")
 tex = ExtResource("5_men")
-cells = Vector2i(12, 2)
-first_cell = 14
+cells = Vector2i(12, 3)
+first_cell = 4
 frames = 4
 count = 3
-size = Vector2(310, 310)
-foot = Vector2(0.5, 0.88)
+size = Vector2(256, 200)
+foot = Vector2(0.45, 0.94)
 uneven_size = 0.05
 
 [sub_resource type="Resource" id="Soil"]
@@ -46,6 +45,4 @@ posts = Array[Rect2]([Rect2(0.4096, 0.025, 0.1727, 0.375), Rect2(0.1165, 0.204, 
 shoulder = PackedFloat32Array(0.4, 0.6, 0.66)
 trunk = Rect2(0.4096, 0.26, 0.1727, 0.14)
 men = SubResource("Men")
-spear = ExtResource("6_spear")
-spear_uv = PackedVector2Array(0.9875, 0.0045, 0.65, 0.777)
 soil = SubResource("Soil")
