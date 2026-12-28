@@ -39,6 +39,8 @@ extends Resource
 @export var body_color: Color = Color(0, 0, 0, 0)
 @export var rim_color: Color = Color(0.07, 0.08, 0.1, 1)
 @export var light_color: Color = Color(1, 1, 1, 1)
+## 있으면 그림 밝기로 이 띠에서 색을 찾아 다시 칠한다 (왼쪽 = 어두운 곳). 결·모양은 그대로.
+@export var tone: GradientTexture1D
 @export_group("시간")
 ## 그어짐 (사임당 draw_on 0.24).
 @export var draw_on: float = 0.24
@@ -48,6 +50,8 @@ extends Resource
 @export var under_bodies: bool = false
 ## 둘레 획(ring)을 몸 아래에 그린다 (오이당 배 튕기기 33). under_bodies를 켜 둔 다른 둘레 획은 예전 그대로 몸 위라 따로 둔다.
 @export var ring_under: bool = false
+## 켜면 둘레 획의 폭에 몸 배율을 곱하지 않고 바깥 가장자리가 판정 끝에서 멈춘다 (33 욕심 떨치기: 거인 몸 배율로 판정 150px 밖 222px까지 넘쳤다).
+@export var ring_fit: bool = false
 ## 켜면 부채 획의 바깥 가장자리가 판정 끝에서 멈춘다: 다 굵어진 폭의 반만큼 안으로 (구루시마 뱃칼 12-22). 폭은 반지름의 절반까지. 끄면 radius_k대로.
 @export var fit_edge: bool = false
 ## 켜면 부채 획이 나선 없이 판정 바깥 끝을 고르게 따라간다 (fit_edge와 함께, 와키 부채바람 12-22). 끄면 지금대로.
@@ -83,7 +87,7 @@ extends Resource
 @export var straighten: float = 0.0
 ## 둘레(ring) 획: 반지름이 길 따라 안쪽 몫 → 바깥 몫 (판정 고리 안쪽~바깥 사이, 나선이라 원만 있지 않게).
 @export var ring_span := Vector2(0.45, 1.0)
-## 꼬인 줄 (12-20 갈고리 당기기, ElementStrokeFx.twist): 길이 따라 감기는 바퀴 수, 흔들림 폭 = 판정 띠 폭 × twist_amp_k.
+## 꼬인 줄 (12-20 갈고리 당기기, ElementStrokePaths.twist): 길이 따라 감기는 바퀴 수, 흔들림 폭 = 판정 띠 폭 × twist_amp_k.
 ## 둘레 갈래마다 흔들림 몫 (0 = 고르게): 각 ±15°·길이 ±25%·굵기 ±30% × vary (찍어 낸 바람개비처럼 안 보이게).
 @export var vary: float = 0.0
 @export var twist_turns: float = 2.5
@@ -133,6 +137,8 @@ extends Resource
 @export var cut_size := Vector2(300, 120)
 @export var cut_at: float = 0.033
 @export var cut_life: float = 0.1
+## 붓털에 곱하는 색 (흰색 = 그대로).
+@export var cut_tint: Color = Color.WHITE
 
 
 func strokes(tier: int) -> int:

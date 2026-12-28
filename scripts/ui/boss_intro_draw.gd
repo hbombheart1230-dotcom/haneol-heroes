@@ -64,6 +64,13 @@ static func ink_band(c: CanvasItem, center: Vector2, w: float, h: float, tilt: f
 	c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
+## 판 시작 예열: 이 판 우두머리들의 잘린 끝 그물을 미리 만든다 (등장하는 순간에 만들면 멈칫한다).
+static func warm(intros: Array) -> void:
+	for d: BossIntroData in intros:
+		if d.art and not d.cut.is_empty():
+			InkTornEdge.mesh_of(d.art.resource_path, d.cut, BossIntroFeel.get_default().torn_depth)
+
+
 ## 인물 i: 옆에서 밀려 들어와 자리 잡고, 접힐 때 반대쪽으로 빠진다.
 static func _figure(c: BossIntroCard, vp: Vector2, i: int, cy: float, k: float, out: float) -> void:
 	var tex := c.entries[i].intro.art
@@ -89,7 +96,13 @@ static func _figure(c: BossIntroCard, vp: Vector2, i: int, cy: float, k: float, 
 	cx += side * (1.0 - e) * vp.x * feel.slide - side * out * vp.x * feel.slide * 1.5
 	var a := e * (1.0 - out)
 	var shade := 1.0 if front else feel.flank_shade  # 뒤에 선 것은 어둡게 (빨강 없이)
-	c.draw_texture_rect(tex, Rect2(cx - w * 0.5, fy - h * 0.5, w, h), false, Color(shade, shade, shade, a))
+	var r := Rect2(cx - w * 0.5, fy - h * 0.5, w, h)
+	var tint := Color(shade, shade, shade, a)
+	var cut := c.entries[i].intro.cut
+	if cut.is_empty():
+		c.draw_texture_rect(tex, r, false, tint)
+	else:  # 그림 끝에서 잘린 변은 붓 가닥처럼 끊는다 (12-28)
+		c.draw_mesh(InkTornEdge.mesh_of(tex.resource_path, cut, feel.torn_depth), tex, Transform2D(Vector2(w, 0), Vector2(0, h), r.position), tint)
 
 
 ## 이름은 붓글씨로 크게, 칭호는 이름 위·대사는 아래 (혼자), 무리는 칸마다 이름·칭호 + 대사 한 줄.
@@ -116,6 +129,7 @@ static func _texts(c: BossIntroCard, vp: Vector2, k: float, a: float) -> void:
 		UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(-vp.x * 0.5, 0), parts[1], px, gold, vp.x, shade, 12)
 		c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		var below := y + px * 1.05
+		InkPlate.paint(c, line_plate(e, vp, below, c.title_of(e)), Color(InkPlate.INK, InkPlate.INK.a * a * stamp))  # 땅 그림·대장 몸 위에서도 대사가 읽히게 (12-28)
 		if parts[0] != "" and c.title_of(e) != "":
 			UiStyle.text(c, UiStyle.BODY_FONT, Vector2(0, below), c.title_of(e), _sm(c.title_of(e), feel.small_px, vp.x), paper, vp.x, shade, 6)
 			below += feel.small_px * 1.3
@@ -127,7 +141,7 @@ static func _texts(c: BossIntroCard, vp: Vector2, k: float, a: float) -> void:
 	var cell := vp.x / n
 	var d := WaveBannerData.default()
 	var wash_h := d.group_name_px * 3.2 + (vp.y * feel.flank_drop if n >= 3 else 0.0) + feel.small_px * 1.6 + (_flank_extra(feel.small_px) if n >= 3 else 0.0)
-	InkPaint.wash_rect(c, Rect2(-vp.x * 0.1, y - d.group_name_px * 1.2, vp.x * 1.2, wash_h), Color(0.02, 0.02, 0.04, 0.62 * a * stamp))  # 아래 글 뒤 먹 번짐 (Codex 12-09 "보조 문구가 배경과 섞임")
+	InkVeil.band(c, Rect2(0.0, y - d.group_name_px * 1.2, vp.x, wash_h).grow_individual(0.0, wash_h * 0.25, 0.0, wash_h * 0.25), Color(0.02, 0.02, 0.04, 0.74 * a * stamp))  # 아래 글 뒤 먹 번짐 (Codex 12-09 "보조 문구가 배경과 섞임")
 	for i in n:
 		var e := c.entries[i]
 		var parts := split_name(e.display_name)
@@ -150,6 +164,19 @@ static func _texts(c: BossIntroCard, vp: Vector2, k: float, a: float) -> void:
 		var ly := y + d.group_name_px * 2.0 + (vp.y * feel.flank_drop + _flank_extra(feel.small_px) if n >= 3 else 0.0)  # 셋이면 내려간 양옆 이름 아래로
 		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(0, ly), BossIntroCard.typed_text(Loc.t(line), typed),
 			_sm(line, feel.small_px, vp.x), paper, vp.x, shade, 6)
+
+
+## 순수: 혼자 나온 대장의 별호·대사 두 줄 뒤 먹 번짐 자리 (가장 긴 줄 너비에 맞춤, below = 첫 줄 밑줄).
+static func line_plate(e: EnemyData, vp: Vector2, below: float, title: String) -> Rect2:
+	var px := BossIntroFeel.get_default().small_px
+	var lines := [Loc.t(e.intro.line)]
+	if split_name(e.display_name)[0] != "":
+		lines.push_front(Loc.t(title))
+	lines = lines.filter(func(s: String) -> bool: return s != "")
+	var wide := 0.0
+	for s: String in lines:
+		wide = maxf(wide, InkPlate.wide_of(s, _sm(s, px, vp.x), UiStyle.BODY_FONT))
+	return InkPlate.around(vp.x * 0.5, below, px, lines.size(), wide, 1.3) if not lines.is_empty() else Rect2()
 
 
 ## 큰 이름 아래 작은 줄까지의 간격: 한국어는 그대로, 영어는 이름이 줄어 작아도 작은 줄이 이름에 붙지 않게 (작은 줄 높이만큼은 띄움).

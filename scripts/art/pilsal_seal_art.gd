@@ -23,7 +23,11 @@ const GLOW := 0.3
 
 static func draw(e: Enemy, r: float) -> void:
 	var t := Time.get_ticks_msec() * 0.001
-	var lit := Color(1.6, 1.6, 1.6) if e.flash_left() > 0.0 else StageLook.light_now()
+	paint(e, r, Color(1.6, 1.6, 1.6) if e.flash_left() > 0.0 else StageLook.light_now(), 1.0 + GLOW * (0.5 + 0.5 * sin(t * 4.0 + float(e.get_instance_id() % 7))))
+
+
+## 도장 하나. pulse = 글자 밝기 (1 넘으면 살아 빛남 · 가짜는 어둡게, PilsalFakeSeal).
+static func paint(e: CanvasItem, r: float, lit: Color, pulse: float) -> void:
 	var w := r * WIDE
 	var h := r * TALL
 	var x := Vector2(cos(LEAN), sin(LEAN))
@@ -38,7 +42,6 @@ static func draw(e: Enemy, r: float) -> void:
 	var kd := deep * KNOB.z
 	block(m, foot + up * h + deep * 0.5 - kd * 0.5 - x * kw * 0.5, x * kw, up * h * KNOB.y, kd, lit)
 	var g := w * 0.86
-	var pulse := 1.0 + GLOW * (0.5 + 0.5 * sin(t * 4.0 + float(e.get_instance_id() % 7)))
 	m.quad(foot + up * (h * 0.56 + g * 0.53) - x * g * 0.5, x * g, -up * g * 1.06, GLYPH, Color(lit.r * pulse, lit.g * pulse, lit.b * pulse))
 	m.quad(foot + Vector2(-w * 0.85, -w * 0.16), Vector2(w * 1.7, 0), Vector2(0, w * 0.42), ICE_FRONT, lit)
 	m.flush(e, TEX)

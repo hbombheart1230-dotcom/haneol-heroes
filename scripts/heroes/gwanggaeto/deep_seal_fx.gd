@@ -1,6 +1,6 @@
 class_name DeepSealFx
 extends Node2D
-## 정복자 몰아치기 '깊은 옥새'의 그림 (32): 내려침이 가장 센 적의 발 앞에 王을 얕게 새기고(touch), 쾅에 깊이 파며 금빛이 다 차고(land), 더 꺼지며(sink) 적이 무릎까지 박힌다. 여느 옥새(ConquerorSealFx)와 같은 새김에 더 크고 더 깊다.
+## 정복자 몰아치기 '깊은 옥새'의 그림 (32): 내려침이 가장 센 적의 발 앞에 王을 얕게 새기고(touch), 쾅에 깊이 파며 금빛이 다 차고(land), 더 꺼지며(sink) 적이 무릎까지 박힌다. 여느 옥새(ConquerorSealFx)와 같은 새김에 더 깊다.
 ## 그리기 하나 (몸 아래 층)와 닿는 순간의 먼지·금 (SealSlamFx). 몸은 아무것도 안 덮는다.
 ## 박힘 = 몸 그림을 내리고(depth, EnemySprite) 땅 아래를 안 그린다 (water_uv, 모용희 얼음과 같은 길). 그림뿐, 판정·피해는 DeepSealRun.
 
@@ -14,6 +14,8 @@ const PRESS := 0.05   ## 찍히는 시간 (초)
 const DENT := 22.0     ## 찍힌 순간의 깊이 (px)
 const SHALLOW := Vector2(6.0, 16.0)  ## 첫 쿵의 깊이 → 쿵마다 고르게 깊어지는 끝 (사용자 12-27 "너무 늦게 나오고": 쾅에야 처음 보였다)
 const SAME := 45.0    ## 쾅까지 적이 이만큼(px) 안에서만 움직였으면 닿은 자리 그대로 찍힌다. 더 멀리 갔으면 그 발밑에 새로
+const COOL_AT := 0.14  ## 찍힌 뒤 식기 시작하는 때, 식는 시간
+const COOL := 0.5
 const PIT := 40.0     ## 다 꺼진 깊이
 const STAND := 0.6    ## 꺼진 채 버티는 시간
 const FADE := 0.35
@@ -145,16 +147,21 @@ func land() -> void:
 		return
 	_gold = Vector2(_filled(), 1.0)
 	landed = true
+	var moved := false
 	if is_instance_valid(foe) and is_inside_tree():
 		var off := foe.global_position - global_position
 		if _touched and off.distance_to(_feet) <= SAME:
 			_feet = off
 		else:
 			_place()
-			if _touched and not _waits:  # 멀리 뛴 적의 발밑에 새로 새긴다
-				if is_instance_valid(_slam):
-					_slam.queue_free()
-				_slam = SealSlamFx.spawn(self, size)
+			moved = true
+	if _touched and not _waits:  # 쾅에 흙이 다시 튀고 금이 벌컥 벌어진다: 첫 쿵에만 나서 정작 찍히는 순간이 잠잠했다 (33). 쾅 전에 적이 다 죽었어도
+		if is_instance_valid(_slam) and not moved:
+			_slam.again()
+		else:
+			if is_instance_valid(_slam):
+				_slam.queue_free()
+			_slam = SealSlamFx.spawn(self, size)
 	_dress()
 	_show()
 
@@ -268,7 +275,7 @@ func _show() -> void:
 	_mat.set_shader_parameter("fade", _gone())
 	_mat.set_shader_parameter("fill", _filled())
 	_mat.set_shader_parameter("flash", 1.0 - clampf(_t / ConquerorSealFx.FLASH, 0.0, 1.0) if landed else 0.0)
-	_mat.set_shader_parameter("cool", clampf((_t - ConquerorSealFx.COOL_AT) / ConquerorSealFx.COOL, 0.0, 1.0) if landed and not _quits else 0.0)  # 그만두면 금빛째로 옅어진다
+	_mat.set_shader_parameter("cool", clampf((_t - COOL_AT) / COOL, 0.0, 1.0) if landed and not _quits else 0.0)  # 그만두면 금빛째로 옅어진다
 	if is_instance_valid(foe) and EnemySprite3D.rig_of(foe) != null:  # 그림이 내려가는 몸만 구멍에 박힌다
 		_mat.set_shader_parameter("socket", Vector4(_feet.x, _feet.y + 4.0, clampf(foe.body_radius * EnemySprite.look(foe), 24.0, 70.0) * 1.15, held()))
 

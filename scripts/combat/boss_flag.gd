@@ -4,6 +4,8 @@ extends RefCounted
 
 ## 이 우두머리가 군기를 세운 수 (알림 크기).
 const PLANTED := &"boss_flag_planted"
+const TOLD := &"boss_flag_told"  # 알림을 띄운 횟수
+const TOLD_TICK := &"boss_flag_told_tick"
 ## 꺾은 수 (시뮬 기록).
 const BROKEN := &"boss_flag_broken"
 ## 이 적의 죽음은 영웅이 꺾은 것이 아님 (중간 우두머리 처치 연출의 부하 정리 BossStaging·적 화살 FriendlyFire): 꺾기 몫 없음.
@@ -45,12 +47,16 @@ static func on_plant(e: Enemy, w: Enemy) -> void:
 		if o and o.health and not o.health.is_dead():
 			EnemyDamage.update_mult(o))  # 남은 수로 막는 배율이 바뀐다
 	var d := data_of(e)
-	if d and not e.has_meta(BossFlagFar.REFILL):
+	var once := int(e.get_meta(TOLD_TICK, -1)) != Engine.get_physics_frames()  # 한 번에 셋을 꽂아도 알림은 하나 (셋이 겹쳐 떴다, 12-28)
+	if d and once and not e.has_meta(BossFlagFar.REFILL):
+		var told := int(e.get_meta(TOLD, 0)) + 1
+		e.set_meta(TOLD, told)
+		e.set_meta(TOLD_TICK, Engine.get_physics_frames())
 		var f := BossFrame.of(e)
 		if f.flag_powers_pilsal and f.flag_hint != "":  # 군기 = 필살의 힘 (12-17): 알림 글도 그 뜻으로
 			d = d.duplicate() as BossFlagData
 			d.prompt_text = f.flag_hint
-		BossFlagPrompt.show_for(e, d, n <= d.prompt_full_times)
+		BossFlagPrompt.show_for(e, d, told <= d.prompt_full_times)
 
 
 ## 영웅이 군기를 꺾었다: 게이지를 크게 깎는다.

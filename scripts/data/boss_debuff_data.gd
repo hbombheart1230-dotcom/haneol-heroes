@@ -32,11 +32,15 @@ enum Kind { TETHER, SWALLOW, WET, BLIND, GRASS, FLING, DRAG, CAGE, FUSE, GRAB, S
 ## 풀리기 이만큼(초) 앞서 이어지는 수의 예고를 연다 (0 = 다 풀린 뒤). 지옥 칸만 쓴다.
 @export var overlap: PackedFloat32Array = PackedFloat32Array([0.0, 0.0, 0.0])
 ## 걸린 순간 위 띠 글 (언제 뜨는지는 HintRule) · 크기.
+## 제 그림(쇠사슬·혀) 굵기 배율의 바탕 (33, FxWeightData.debuff — 등급 무게를 곱함). 0 = 그대로.
+@export var art_k: float = 0.0
 @export var word: String = ""
 ## 걸린 뒤 이만큼(초) 늦게 뜬다 (오이당: 혀가 입까지 가는 것을 글이 덮지 않게). 두드림은 걸린 순간부터 받는다.
 @export var word_delay: float = 0.0
+@export var word_lead: float = 0.0  ## 0보다 크면 치기 이만큼 앞(초), 예고 때 글을 미리 띄운다: 걸린 뒤가 짧아 읽을 틈이 없는 것 (오이당 튕기기)
 @export var word_px: int = 84
 @export var word_y: float = 0.2  ## 화면 높이의 몫
+@export var win_word: String = ""  ## 제 손으로 풀어낸 순간 그 자리에 갈아 끼우는 글 (12-28 처음 보는 눈 둘 "해냈다는 표시가 없다"). 비면 있던 글만 걷는다
 @export_group("계속 끌기 (TETHER)")
 ## 끌려가는 거리(px, 가만히 있을 때) · 걸린 동안 걷기 배율 (반대로 걸으면 그만큼 덜 끌림) · 끊었을 때 대장이 비틀거리는 시간(초).
 @export var pull_px: PackedFloat32Array = PackedFloat32Array([200.0, 340.0, 440.0])
@@ -119,7 +123,14 @@ enum Kind { TETHER, SWALLOW, WET, BLIND, GRASS, FLING, DRAG, CAGE, FUSE, GRAB, S
 ## 날아가는 거리 (px, seconds초 동안) · 몸 기울기(도)와 뜨는 높이(px, 그림만).
 @export var fling_px: PackedFloat32Array = PackedFloat32Array([420.0, 560.0, 640.0])
 @export var fling_tilt: float = 34.0
+## 날아가는 빠르기의 꺾임: 1 = 고르게 느려짐. 클수록 맞는 첫 칸에 멀리 떨어지고 끝이 길다. 거리·시간은 그대로.
+@export var fling_snap: float = 1.0
+## 배가 들이받은 자리에서 몸이 물러나는 초 (처음, 끝) · 닿은 곳에서 바깥으로 터지는 붓 획 수 (0 = 없음).
+@export var recoil: Vector2 = Vector2(0.05, 0.5)
+@export var burst_strokes: int = 0
 @export var fling_lift: float = 84.0
+## 맞자마자 떠서 눕는 정도 (그림만, HeroHinder.air_rise: 1 = 날아가는 가운데에서 가장 눕는다, 0.35 = 0.1초에).
+@export var fling_rise: float = 1.0
 ## 예고의 몸 (BossFlingView, 그림만): 누름마다 (걸리는 몫, 깊이 0~1) · 누름 사이에 되오르는 몫 · 치기 직전 꽉 눌린 채 멈추는 시간(초).
 @export var press: PackedVector2Array = PackedVector2Array([Vector2(0.44, 0.55), Vector2(0.33, 0.78), Vector2(0.23, 1.0)])
 @export var press_up: float = 0.68
@@ -160,6 +171,9 @@ enum Kind { TETHER, SWALLOW, WET, BLIND, GRASS, FLING, DRAG, CAGE, FUSE, GRAB, S
 @export var rise_time: float = 0.45
 @export var back_dot: float = 0.35
 @export var clear_ease: float = 5.0
+@export var open_ease: float = 0.0  ## 넓어질 때의 빠르기 (풀어낸 순간 확 걷히게). 0 = clear_ease. 다 걷힌 넓이는 그대로
+## 눈보라에만 (33): 바람 가는 쪽으로 걷힌 바닥 길 (px: 등지지 않았을 때의 길이, 등졌을 때). 0 = 길 없음. 몸에 쌓이는 눈(SnowCling)도 이것이 있을 때만.
+@export var lane_px: Vector2 = Vector2.ZERO
 ## 0보다 크면 바람 대신 내닫기로 헤친다 (화약 연기): 내달은 뒤 dash_clear_time초 동안 이만큼 넓어진다 (px).
 @export var dash_clear_px: float = 0.0
 @export var dash_clear_time: float = 0.9

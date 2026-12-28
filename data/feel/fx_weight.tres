@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="FxWeightData" format=3]
+
+; 적 효과의 등급 무게 (33, 메인 12-27): 1단계 1.0 · 2단계 1.12 · 3단계 1.25 · 4단계 1.4. 판정 밖 15%까지.
+[ext_resource type="Script" path="res://scripts/data/fx_weight_data.gd" id="1_w"]
+
+[resource]
+script = ExtResource("1_w")

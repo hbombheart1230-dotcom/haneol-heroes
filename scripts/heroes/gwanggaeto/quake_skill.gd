@@ -71,14 +71,14 @@ const DUST_FAR := 0.35     ## 그 밖의 먼지가 남는 몫
 ## 바위로 바꾸면 졸병이 내리치기에서 받는 몫 (떼에서 완성의 0.7배 이상).
 @export var rock_crowd_strike: float = 1.1
 @export_group("쓸어버리기 · 땅 가르기 (32)")
-## 0보다 크면 완성의 솟음이 원 끝에서 멈추지 않고, 큰 금 rift_lines개가 이 길이(px)까지 그대로 자란다 (EarthSplitRun). 자란 금 위(폭 rift_width)의 적도 한 번 맞는다.
+## 0보다 크면 완성의 솟음이 원 끝에서 멈추지 않고, 큰 금 rift_lines개가 이 길이(px)까지 그대로 자란다 (EarthSplitRun). 자란 금 위의 적도 한 번 맞는다.
 @export var rift_len: float = 0.0
 @export var rift_lines: int = 3
 @export var rift_fan: float = 78.0  ## 줄 사이 (도)
-@export var rift_width: float = 28.0  ## 보이는 금의 평균 굵기와 같다 (QuakeEarthFx.grain)
+@export var rift_width: float = 28.0  ## 먼 끝의 폭. 원 바로 밖은 보이는 금만큼 넓다 (EarthSplitRun.hit_width)
 ## 땅 가르기에서 대장이 받는 몫 (내리치기와 솟음 모두) · 졸병이 솟음에서 받는 몫.
 @export var rift_boss: float = 0.8
-@export var rift_crowd: float = 1.6
+@export var rift_crowd: float = 1.48
 @export_group("많은 진동 그림 (31)")
 ## 이 타수까지는 예전 그림 그대로. 그 위 타마다 같은 금이 벌컥 벌어졌다 앉고 금 가에서 흙먼지가 두 번씩 쓸린다 (갈수록 바깥, 모두 GroundDust.MOST까지, 땅을 또 가르지 않는다).
 @export var shown_beats: int = 2

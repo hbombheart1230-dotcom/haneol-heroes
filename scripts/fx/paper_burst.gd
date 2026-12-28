@@ -31,6 +31,24 @@ static func play(parent: Node2D, dir: Vector2, length: float, hero: float, band:
 	return n
 
 
+## 어려움 (33): 영웅 둘레의 먹을 비우고, 잠시 뒤 영웅에서 선을 따라 양쪽에서 작게 한 번씩 더 터진다.
+func ends(h: HardFxData, hero: Node2D) -> void:
+	var m := material as ShaderMaterial
+	var at := _dir * _hero
+	if hero:
+		var rel := to_local(hero.global_position + Vector2(0.0, -30.0))
+		at = _dir * rel.dot(_dir)
+		m.set_shader_parameter("clear_at", Vector2(rel.dot(_dir) - _hero, rel.dot(_dir.orthogonal())))
+		m.set_shader_parameter("clear_px", h.fold_clear)
+	var band: float = m.get_shader_parameter("reach_px")
+	TickDelay.after(self, h.fold_again, func() -> void:
+		for s in [-1.0, 1.0]:
+			var n := PaperBurst.play(self, _dir, h.fold_end_len, 0.0, band)
+			n.position = at + _dir * h.fold_end * s
+			(n.material as ShaderMaterial).set_shader_parameter("flash", 0.0)
+			(n.material as ShaderMaterial).set_shader_parameter("end_px", h.fold_end_len * 0.5))
+
+
 func _process(delta: float) -> void:
 	_t += delta
 	(material as ShaderMaterial).set_shader_parameter("age", _t)

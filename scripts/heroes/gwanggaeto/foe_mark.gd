@@ -48,9 +48,19 @@ static func form(l: LightningSkill) -> bool:
 	return l.leap_count > 0 or l.pillar_grow > 1.0
 
 
-## 변형이 고를 수 있는 적만: 기술을 낸 자리(from)에서 기술의 끝 안, 지금 화면 안. 변형이 아니면 그대로.
-static func within(l: LightningSkill, foes: Array[Enemy], from: Vector2) -> Array[Enemy]:
-	return StrongestFoe.fair(foes, from, l.reach_end()) if form(l) else foes
+## 끌어 겨눈 원의 반경 (적 몸 빼고, 넓게 장 수마다). 그리는 원 = 고르는 원.
+static func circle(l: LightningSkill) -> float:
+	return l.steer_by_wide[mini(SkillGrowthData.get_default().wide_cards(l.vfx_level), l.steer_by_wide.size() - 1)] - l.aim_edge_px
+
+
+## 이번 한 번의 끝 (영웅에서): 끌어 겨눴으면 조준 원의 맨 끝까지 (변형도 원 안의 적을 다 고르고 맞힌다).
+static func end_of(l: LightningSkill, ctx: SkillContext) -> float:
+	return maxf(l.reach_end(), l.steer_reach + circle(l) + l.aim_edge_px) if l.charge_aim and ctx.aim_steered else l.reach_end()
+
+
+## 변형이 고를 수 있는 적만: 영웅에서 이번 기술의 끝(end_of) 안, 지금 화면 안. 변형이 아니면 그대로.
+static func within(l: LightningSkill, foes: Array[Enemy], ctx: SkillContext) -> Array[Enemy]:
+	return StrongestFoe.fair(foes, ctx.player.global_position, end_of(l, ctx)) if form(l) else foes
 
 
 ## 살아서 보이는 적인가 (땅굴·뛰어오른 적은 아니다).

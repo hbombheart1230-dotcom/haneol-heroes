@@ -41,7 +41,7 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 	var w: WaveRunner = m.spawner.waves
 	if not _jumped and _kind == "wave" and w and w.phase == WaveRunner.Phase.GAP:
 		_jumped = true
-		w.index = 1  # 다음에 시작하는 물결 = 3물결
+		w.index = 2  # 다음에 시작하는 물결 = 4물결 (중장, 12-28)
 	super(m, bot, zh, tally, tap, miss, r)
 	if paused or not m.state.is_playing():
 		return

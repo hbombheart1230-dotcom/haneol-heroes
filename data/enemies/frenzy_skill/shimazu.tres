@@ -192,7 +192,9 @@ back_px = 0.0
 dash_clear_px = 190.0
 hell_follow = SubResource("Smoke_thrust")
 follow_shown = true
-word = "내달아 연기를 헤쳐라!"
+word = "연기에 앞이 막혔다! 내달려라!"
+win_word = "연기를 헤쳤다!"
+word_px = 62
 palette = ExtResource("smoke")
 burst = ExtResource("powder")
 

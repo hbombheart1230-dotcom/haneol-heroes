@@ -168,7 +168,7 @@ seconds = PackedFloat32Array(2.8, 4.0, 4.4)
 spread_time = 0.7
 hell_follow = SubResource("Honey_pounce")
 follow_shown = true
-word = "내달아 건너라!"
+word = "내달려 건너라!"
 palette = ExtResource("honey")
 
 ; 도토리 벼락 자리 (광폭만, 29): 꿀단지가 영웅 자리에 떨어져 번진다. 맞지 않아도 깔린다.

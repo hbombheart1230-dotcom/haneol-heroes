@@ -13,6 +13,7 @@ const REVEAL := 0.08
 
 static var _made := {}
 static var _strokes := {}
+static var _tinted := {}
 
 
 ## 그을 띠 그림: 벌의 band_vfx → 그 적 원소의 붓 획(부채·기운·끌기 획의 몸 그림: 낙엽·벌떼·쇠·얼음 …) → 벌의 돌진·찌르기·끌기 띠. 없으면 null.
@@ -100,8 +101,20 @@ static func fill(m: BossMarkData, fx: EnemyFxSet, source: Enemy, pos: Vector2, d
 	return true
 
 
+## 그 적의 띠 조각. 무대 원소를 빌리는 벌은 제 붓 그림에 그 원소의 세 색 (BossElementSet.band) — 어느 전장이나 같은 군대 색이던 것 (33).
 static func piece_of(fx: EnemyFxSet) -> BandPieceData:
-	return fx.band_piece if fx and fx.band_piece else BandFillRules.it().fallback
+	var own: BandPieceData = fx.band_piece if fx and fx.band_piece else BandFillRules.it().fallback
+	var el := fx.element_set() if fx and fx.element == null else null
+	if el == null or el.band == null or own == null:
+		return own
+	var key := [own, el.band]
+	if not _tinted.has(key):
+		var out := own.duplicate() as BandPieceData
+		out.body = el.band.body
+		out.rim = el.band.rim
+		out.light = el.band.light
+		_tinted[key] = out
+	return _tinted[key]
 
 
 ## 붓 획 하나: 한 줄 띠는 긴 쪽을 따라 지나가고, 네모 띠는 구석에서 구석으로 벤다 (네모에 맞춰 늘리면 획이 뭉개져 깔개·기와처럼 보였다). (12-23 사용자 '그림 붙이는 거 어색해': 낱장을 흩뿌리지 않는다). 쏜 적 쪽 끝 → 다른 끝, 폭 = 띠 폭. 그리기 호출 하나.
@@ -116,7 +129,8 @@ static func stroke(piece: BandPieceData, source: Enemy, pos: Vector2, dir: Vecto
 	var lane := r.is_lane(length, width)
 	if not lane:
 		l = slash(pos, dir, length, width, source.global_position if known else pos, r, piece.slash_width)
-	var fx := ElementStrokeFx.band(f.fx, r.lane if lane else r.square, l["a"], l["aim"], l["len"], float(l["w"]) * r.width_k(tier))
+	var fx := ElementStrokeFx.band(f.fx, r.lane if lane else r.square, l["a"], l["aim"], l["len"], float(l["w"]) * r.width_k(tier),
+		FxWeightData.tier_of(source, source.attack.data) if known and source.attack and source.attack.data else 0)
 	if not lane:  # 살짝 휜 획 (양옆 띠는 서로 거울)
 		fx.twist_amp = float(l["bend"])
 	dress(fx, piece)

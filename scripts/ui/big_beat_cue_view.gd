@@ -17,6 +17,7 @@ const PUSH := 1.1
 const PUSH_OK := 1.2
 ## 우두머리에 거는 지금 연출 (BossBreakCheck가 성공·실패·접기 때 찾는다). 연출이 사라지면 지운다.
 const META := &"big_beat_cue_view"
+const GROUP := &"big_beat_cue"
 
 var boss: Enemy
 ## 당긴 카메라와 그 줌 트윈: 끝날 때 아직 우리 트윈이면 되돌린다 (그사이 마무리 줌 등이 가져갔으면 손대지 않음).
@@ -42,7 +43,8 @@ const TIP_PX := 46
 const TIP_AT := 0.35  # "피했다"를 먼저 읽고
 const TIP_SECS := 1.7
 var stagger_px := 44
-var _fit := ["", 0.0, 0, 0]  # 띠 글을 화면 너비에 맞춘 크기 [글, 너비, 청한 px, 맞춘 px]
+var _fit := ["", 0.0, 0, 0, 0.0]  # 띠 글을 화면 너비에 맞춘 크기 [글, 너비, 청한 px, 맞춘 px, 그 글 너비]
+var _run: Object  # 글이 뜰 때 걸려 있던 디버프 (그 할 일 글이면 풀릴 때 함께 걷힌다)
 ## 머리 글 (PilsalTell '꺾어라!', 금빛 = 기꺾으로 이어지는 것): head_left초 동안 혼자 크게, 그 뒤 그 자리에 본문만 (거인 몸을 세 줄이 덮던 것, 12-24).
 var gold_first := false
 var head := ""
@@ -103,6 +105,7 @@ static func stagger(b: Enemy, text: String, secs: float, px: int, y: float = 0.6
 	var v := _make(b, 0.0, "")
 	v.stagger_word = text
 	_word = weakref(v)
+	v._run = BossDebuff.of(b)
 	v.stagger_px = px
 	v.stagger_y = y
 	v.gold_first = head_word != ""
@@ -111,6 +114,20 @@ static func stagger(b: Enemy, text: String, secs: float, px: int, y: float = 0.6
 	v.head_px = head_size
 	v._done = secs
 	v._cam_left = true  # 당김 없음
+
+
+## 이 글(text)이 아직 떠 있으면 secs초 안에 걷는다: 이미 풀었는데 "화살표로!"가 남아 있었다 (12-28).
+static func fold(b: Enemy, text: String, secs: float) -> void:
+	var v := of(b)
+	if v and text != "" and v.stagger_word == text:
+		v._done = minf(v._done, secs)
+
+
+## 풀어낸 순간: 떠 있던 안내(text) 자리에 to를 갈아 끼운다. 그 사이 다른 글(필살 외침·기세)이 떠 있으면 건드리지 않는다.
+static func answer(b: Enemy, text: String, to: String, secs: float, px: int, y: float) -> void:
+	var v := of(b)
+	if v == null or v.stagger_word == text:
+		stagger(b, to, secs, px, y)
 
 
 ## 연출 층을 만들어 우두머리에 건다 (남은 옛 연출은 먼저 걷는다).
@@ -122,6 +139,7 @@ static func _make(b: Enemy, seconds: float, text: String) -> BigBeatCueView:
 	v.boss = b
 	v.label = text
 	v.total = seconds
+	v.add_to_group(GROUP)
 	layer.add_child(v)
 	var host: Node = b.get_tree().current_scene if b.get_tree().current_scene else b.get_tree().root
 	host.add_child(layer)
@@ -171,6 +189,16 @@ static func fail(b: Enemy) -> void:
 static func word_up() -> bool:
 	var v := _word.get_ref() as BigBeatCueView if _word else null
 	return v != null and v.is_inside_tree() and v.stagger_word != "" and v._done > 0.0
+
+
+## 결과 화면으로 멈출 때 (Main._freeze_result): 떠 있던 필살 답 안내·외침·군기 글(BossFlagPrompt)을 모두 걷는다 (제 시간이 남은 만큼 결과 판 위에 겹쳤다, 12-28).
+static func clear_all(tree: SceneTree) -> void:
+	if tree:
+		for v in tree.get_nodes_in_group(GROUP):
+			if v is BigBeatCueView:
+				(v as BigBeatCueView)._close()
+			else:
+				v.get_parent().queue_free()
 
 
 static func dismiss(b: Enemy) -> void:
@@ -257,6 +285,11 @@ func _process(delta: float) -> void:
 	var real := real_step(delta, Engine.time_scale)
 	_t += real
 	head_left = maxf(head_left - real, 0.0)
+	if _run and _done > 0.25 and is_instance_valid(boss) and BossDebuff.of(boss) != _run:
+		var d := _run.get(&"d") as BossDebuffData  # 글이 먼저 뜨고 자료는 바로 뒤에 담긴다: 풀린 지금 읽는다
+		if d and d.word == stagger_word:
+			_done = 0.25  # 벗어났다: 할 일 글이 남지 않게
+		_run = null
 	if _done > 0.0:
 		_done -= real
 		if _done <= 0.0 or (stagger_word == "" and head != "" and head_left <= 0.0):
@@ -269,9 +302,9 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
-## 띠 글 뒤 먹 판 (머리 글·본문 같은 자리·같은 비율): 글 크기 px, 줄 수.
-func _plate(vp: Vector2, px: int, rows: int, a: float) -> void:
-	InkPaint.wash_rect(self, Rect2(vp.x * 0.15, vp.y * stagger_y - px * 1.25, vp.x * 0.7, px * (1.8 + 1.15 * (rows - 1))), Color(0.02, 0.02, 0.04, 0.8 * a))
+## 띠 글 뒤 먹 번짐 (InkPlate): 글 크기 px, 줄 수, 글 너비 wide.
+func _plate(vp: Vector2, px: int, rows: int, a: float, wide: float) -> void:
+	InkPlate.paint(self, InkPlate.around(vp.x * 0.5, vp.y * stagger_y, px, rows, wide), Color(InkPlate.INK, InkPlate.INK.a * a))
 
 
 ## 띠 글이 width 너비 화면에 다 들어가는 크기: 가장 긴 줄에 맞춘다 (영어만 줄고 한국어는 그대로, UiStyle.fit_px).
@@ -283,7 +316,8 @@ static func fit_line(shown: String, px: int, width: float) -> int:
 
 func _fitted(width: float) -> int:
 	if _fit[0] != stagger_word or _fit[1] != width or _fit[2] != stagger_px:
-		_fit = [stagger_word, width, stagger_px, fit_line(Loc.t(stagger_word), stagger_px, width)]
+		var px := fit_line(Loc.t(stagger_word), stagger_px, width)
+		_fit = [stagger_word, width, stagger_px, px, InkPlate.wide_of(Loc.t(stagger_word), px)]
 	return _fit[3]
 
 
@@ -293,42 +327,39 @@ func _draw() -> void:
 		var sa := clampf(_done / 0.3, 0.0, 1.0)
 		var heading := head_left > 0.0
 		if heading:  # 머리 글만 크게 (금빛)
-			_plate(vp, head_px, 1, sa)
+			_plate(vp, head_px, 1, sa, InkPlate.wide_of(Loc.t(head), head_px))
 			UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, vp.y * stagger_y), Loc.t(head), head_px, Color(UiStyle.GOLD, sa), vp.x, Color(UiStyle.INK, sa), 12)
 			return
 		if stagger_word == "":
 			return
 		var lines := Loc.t(stagger_word).split("\n")  # 긴 안내는 두 줄로 (글을 줄이지 않고 크게, 12-23)
 		var px := _fitted(vp.x)
-		_plate(vp, px, lines.size(), sa)
+		_plate(vp, px, lines.size(), sa, _fit[4])
 		for i in lines.size():
 			UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, vp.y * stagger_y + px * 1.15 * i), lines[i], px, Color(UiStyle.PAPER, sa), vp.x, Color(UiStyle.INK, sa), 12)
 		return
 	var k := clampf(_t / 0.25, 0.0, 1.0)
 	var ink := Color(EDGE_INK, EDGE_INK.a * k)
-	var ew := vp.x * 0.16
-	var eh := vp.y * 0.1
-	InkPaint.wash_rect(self, Rect2(-ew * 0.4, -eh * 0.4, vp.x + ew * 0.8, eh * 1.4), ink)
-	InkPaint.wash_rect(self, Rect2(-ew * 0.4, vp.y - eh, vp.x + ew * 0.8, eh * 1.4), ink)
-	InkPaint.wash_rect(self, Rect2(-ew * 0.5, -eh, ew * 1.2, vp.y + eh * 2.0), ink)
-	InkPaint.wash_rect(self, Rect2(vp.x - ew * 0.7, -eh, ew * 1.2, vp.y + eh * 2.0), ink)
+	InkVeil.frame(self, Rect2(Vector2.ZERO, vp), ink)  # 안쪽으로 차츰 옅게 (12-28: 번짐 그림 넷은 안쪽 끝이 곧은 줄이었다)
 	var font := UiStyle.TITLE_FONT
 	if _done > 0.0:
 		var a := clampf(_done / 0.4, 0.0, 1.0)
 		if done_dodge:  # 먹빛 글 + 짙은 한지빛 판 (금빛은 기꺾 전용). 12-17 검토: 작고 흐림 → 크게·진하게, 위 띠 (영웅 안 가림)
 			var px := int(DONE_PX * 0.95)
 			var tip := clampf((_t - TIP_AT) / 0.12, 0.0, 1.0) if dodge_tip != "" else 0.0
-			InkPaint.wash_rect(self, Rect2(vp.x * 0.18, vp.y * 0.22 - px * 1.3, vp.x * 0.64, px * 1.9 + TIP_PX * 1.4 * tip), Color(UiStyle.PAPER, 0.95 * a))
+			var shown := Loc.t(dodge_tip)
+			var tip_px := fit_line(shown, TIP_PX, vp.x * 0.8)
+			var pr := InkPlate.around(vp.x * 0.5, vp.y * 0.22, px, 1, maxf(InkPlate.wide_of(Loc.t("피했다"), px), InkPlate.wide_of(shown, tip_px)))
+			InkPlate.paint(self, pr.grow_side(SIDE_BOTTOM, TIP_PX * 1.2 * tip), Color(UiStyle.PAPER, 0.95 * a))
 			if tip > 0.0:
-				var shown := Loc.t(dodge_tip)
-				UiStyle.text(self, font, Vector2(0, vp.y * 0.22 + TIP_PX * 1.35), shown, fit_line(shown, TIP_PX, vp.x * 0.64), Color(UiStyle.INK, a * tip), vp.x, Color(UiStyle.PAPER, a * tip), 10)
+				UiStyle.text(self, font, Vector2(0, vp.y * 0.22 + TIP_PX * 1.35), shown, tip_px, Color(UiStyle.INK, a * tip), vp.x, Color(UiStyle.PAPER, a * tip), 10)
 			UiStyle.text(self, font, Vector2(0, vp.y * 0.22), Loc.t("피했다"), px, Color(UiStyle.INK, a), vp.x, Color(UiStyle.PAPER, a), 10)
 			return
-		InkPaint.wash_rect(self, Rect2(-vp.x * 0.05, vp.y * 0.62 - DONE_PX * 1.3, vp.x * 1.1, DONE_PX * 1.9), Color(0.02, 0.02, 0.04, 0.7 * a))  # 글 뒤 번짐 (Codex 12-10 "타격 연출에 묻힘")
+		InkVeil.band(self, Rect2(0.0, vp.y * 0.62 - DONE_PX * 1.85, vp.x, DONE_PX * 3.0), Color(0.02, 0.02, 0.04, 0.75 * a))  # 글 뒤 번짐 (Codex 12-10 "타격 연출에 묻힘")
 		UiStyle.text(self, font, Vector2(0, vp.y * 0.62), Loc.t("기세를 꺾었다!"), DONE_PX, Color(UiStyle.GOLD, a), vp.x, Color(UiStyle.INK, 0.95 * a), 10)
 		return
 	var s := 1.25 - 0.25 * k
-	InkPaint.wash_rect(self, Rect2(-vp.x * 0.05, vp.y * 0.6 - LINE_PX * 1.3, vp.x * 1.1, LINE_PX * 1.8 + 84 * 1.2), Color(0.02, 0.02, 0.04, 0.6 * k))  # 외침·셈 뒤 먹 번짐 (깃발 알림과 같은 값, 밝은 낮 바탕에서도 읽히게 12-14)
+	InkVeil.band(self, Rect2(0.0, vp.y * 0.6 - LINE_PX * 1.9, vp.x, LINE_PX * 3.0 + 84 * 1.2), Color(0.02, 0.02, 0.04, 0.65 * k))  # 외침·셈 뒤 먹 번짐 (깃발 알림과 같은 값, 밝은 낮 바탕에서도 읽히게 12-14)
 	draw_set_transform(Vector2(vp.x * 0.5, vp.y * 0.6), 0.0, Vector2(s, s))  # 글자는 한 크기로 그려 늘린다: 틀마다 크기를 바꾸면 틀마다 글자판을 새로 만든다 (12-23)
 	UiStyle.text(self, font, Vector2(-vp.x * 0.5, 0), Loc.t(label), LINE_PX, Color(UiStyle.PAPER, k), vp.x, Color(UiStyle.INK, 0.95 * k), 10)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

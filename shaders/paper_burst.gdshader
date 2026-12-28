@@ -13,6 +13,11 @@ uniform float near_px = 420.0;  // 가장 센 데의 반 너비 (영웅 둘레)
 uniform vec4 ink : source_color = vec4(0.05, 0.05, 0.05, 1.0);
 uniform vec4 lit : source_color = vec4(1.0, 0.98, 0.92, 1.0);
 
+uniform vec2 clear_at = vec2(0.0);  // 먹을 비울 자리 (UV.x, 선에서 옆 px)
+uniform float clear_px = 0.0;
+uniform float flash = 1.0;   // 가운데 흰 번쩍 (다시 터지는 작은 것은 0: 네모가 잿빛 판으로 보였다)
+uniform float end_px = 0.0;  // 0보다 크면 선을 따라 ±end_px에서 옅어진다
+
 const float CELL = 64.0;
 
 float rnd(float n) {
@@ -70,9 +75,15 @@ void fragment() {
 	float gone = 1.0 - sm(0.70, 1.0, age / life);
 	float along = exp(-away * away / 3.61);
 	float wide = mix(8.0, 46.0, along * along) * (0.70 + 0.5 * texture(noise_tex, vec2(p.x * 0.0016, seed)).r) * (1.0 - sm(0.03, 0.13, age));
-	float core = sm(1.0, 0.55, p.y / max(wide, 0.01)) * (1.0 - sm(0.055, 0.13, age)) * sm(0.05, 0.4, along);
+	float core = sm(1.0, 0.55, p.y / max(wide, 0.01)) * (1.0 - sm(0.055, 0.13, age)) * sm(0.05, 0.4, along) * flash;
 	float cover = max(a.x, a.y * 0.34) * gone;
 	vec3 c = mix(mix(ink.rgb * 3.4, ink.rgb, a.x), lit.rgb, core);
 	cover = max(cover, core);
+	if (clear_px > 0.0) {
+		cover *= sm(clear_px, clear_px * 1.3, length(vec2(UV.x, UV.y * half_px) - clear_at));
+	}
+	if (end_px > 0.0) {
+		cover *= sm(end_px, end_px * 0.35, abs(UV.x));
+	}
 	COLOR = vec4(c * cover, cover);
 }

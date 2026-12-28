@@ -114,7 +114,9 @@ func hit(en: Enemy, dmg: int, stop: bool = true, power: int = HitReaction.Power.
 		dmg = BossFrame.summon_clamp(en, dmg)
 	var prev_from := HeroRally.from
 	HeroRally.from = player  # 되찾기: 영웅이 준 피해만 센다 (안에서 다른 피해가 나도 앞 값으로 되돌림)
+	var by_was := DealtBy.enter(player, skill.id if skill else &"")  # 놀이 기록: 어느 기술의 피해인가 (읽는 곳은 기록뿐)
 	h.damage(dmg)
+	DealtBy.leave(by_was)
 	HeroRally.from = prev_from
 	SynergyState.on_hit(self, en, dmg)  # 갈래 규칙 물살: 피해 뒤 밀기 (날림 주사위 EnemyFling.maybe보다 먼저 — 한 기술 한 날림)
 	if skill:
@@ -323,6 +325,8 @@ func spawn_projectile_configured(configure: Callable) -> Projectile:
 		p.set_meta(BossFrame.SUMMON, true)  # 탄도 갑옷 없이 (Projectile이 맞을 때)
 	if break_kind != 0:
 		p.set_meta(BossSkillBreak.KIND, break_kind)  # 기술 탄도 기술 무력화 (Projectile이 맞을 때 적에 붙임)
+	if DealtBy.on and skill:
+		p.set_meta(DealtBy.SHOT, skill.id)
 	if skill and skill.element != &"":
 		p.set_meta(&"element", skill.element)  # 날아가는 길에 무대 장치 반응 (물결이 불을 끈다)
 	p.action_applied.connect(func(hb: HurtBox2D) -> void: on_projectile_hit(p, hb))  # 기술 탄도 맞을 때마다 타격감

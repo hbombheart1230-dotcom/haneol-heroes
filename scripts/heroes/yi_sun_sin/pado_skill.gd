@@ -52,6 +52,9 @@ extends SkillDef
 @export var leave_path_time: float = 0.0
 ## 남긴 물길 그림 (비면 그림 없이 판정만 — 12-18 '칼질 우선' 되짚어 베기: 다시 벨 때 연타 띠 한 줄만).
 @export var leave_path_tex: Texture2D
+## 남긴 물길 그림의 굵기·밝기 배 (1 = 그대로). 미는 물살(내달린 길이 또렷이 남는 변형)만 패가 키운다. 판정 폭은 그대로.
+@export var leave_path_thick: float = 1.0
+@export var leave_path_bright: float = 1.0
 
 @export_group("형 · 분신 (32, 되짚어 베기)")
 ## 0보다 크면 파도격을 쓸 때마다 delay초 뒤 남색 분신이 지난 길을 그대로 내달리며 벤다 (한 타 피해 × 이 비율, 가장 센 적에게 가장 크게). 0이면 없음.
@@ -113,7 +116,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	if shade_ratio > 0.0:  # 형 '되짚어 베기' (32): 남색 분신이 0.5초 뒤 같은 길을 벤다
 		HeroShade.spawn(ctx, a, dir, length, width, maxi(roundi(damage_per_hit * hit_count * shade_ratio), 1), shade_data, self)
 	if leave_path_time > 0.0:  # 형 '되짚어 베기': 지금 친 띠를 기억 (이번 타는 위에서 이미 쳤으니 다음 파도격부터)
-		YiWaterPath.leave(ctx, a, b, width, leave_path_time, leave_path_tex)
+		YiWaterPath.leave(ctx, a, b, width, leave_path_time, leave_path_tex, leave_path_thick, leave_path_bright)
 	return run
 
 

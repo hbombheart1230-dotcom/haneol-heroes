@@ -21,7 +21,7 @@ func _draw() -> void:
 	if not is_instance_valid(enemy) or enemy.attack == null:
 		return
 	var a := enemy.attack
-	var k := clampf(1.0 - a.windup_left() / maxf(a.data.windup, 0.01), 0.0, 1.0)  # 예고가 끝날수록 진하게
+	var k := clampf(1.0 - LateStop.left(a) / maxf(a.data.windup, 0.01), 0.0, 1.0)  # 예고가 끝날수록 진하게
 	var col := Color(attack_data.path_wall_tell, attack_data.path_wall_tell.a * (0.35 + 0.65 * k))
 	for at in BossBinds.wall_spots(a, attack_data, BossBinds.wall_reach(enemy, attack_data)):  # 벽과 같은 자리 (잘린 돌진)
 		var p := to_local(at)

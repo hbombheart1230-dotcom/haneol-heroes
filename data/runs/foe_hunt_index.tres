@@ -6,7 +6,7 @@
 script = ExtResource("1")
 stages = {
 "hansan_1592": {
-"element": "res://data/vfx/element/waki_wind_troop.tres",
+"element": "res://data/vfx/element/waki_dry_troop.tres",
 "boss": "res://data/enemies/waegun_commander.tres",
 "boss_name": "왜 수군 대장 · 와키자카 야스하루",
 "mid_names": PackedStringArray("왜군 무사 대장 · 와타나베 시치에몬", "왜군 조총 명수 · 마나베 사마노조", "왜군 북잡이 · 와키자카 사헤에"),

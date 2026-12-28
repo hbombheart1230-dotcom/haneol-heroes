@@ -24,7 +24,8 @@ static func on_control(e: Enemy, d: EnemyAttackData, p: Player) -> void:
 	if f.control_hit_stop > 0.0:
 		GameTime.stop_world(e.get_tree(), f.control_hit_stop, 0.05, 0.0, false, 0.0, &"boss_control_hit")
 	if d.kind == EnemyAttackData.Kind.PULL and f.drag_ink_width > 0.0 and p.get_parent() \
-			and RoadFx.of(e.data.attack_fx if e.data else null, d) == null:  # 길 효과가 끌린 자국을 제 원소로 그린다 (모용희 30): 먹 얼룩을 겹치지 않게
+			and not (d.debuff and d.debuff.kind == BossDebuffData.Kind.DRAG and d.debuff.palette) \
+			and RoadFx.of(e.data.attack_fx if e.data else null, d) == null:  # 길 효과가 끌린 자국을 제 원소로 그린다 (모용희 30 · 갈로한 SoilWake 33): 먹 얼룩을 겹치지 않게
 		var t := DragInk.new()
 		t.player = p
 		t.f = f

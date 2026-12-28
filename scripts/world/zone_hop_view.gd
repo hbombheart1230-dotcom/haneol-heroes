@@ -9,6 +9,7 @@ var cover: float = 0.0:
 			_screen.queue_redraw()
 ## 넘어가는 쪽 (가림 모양이 이 쪽으로 쓸고 지나간다).
 var cover_dir := Vector2.UP
+static var _now: ZoneHopView
 var _on := false
 var _at := Vector2.ZERO
 var _dir := Vector2.UP
@@ -23,6 +24,7 @@ var _pace := RedrawPace.new()
 func _ready() -> void:
 	z_index = 50
 	process_mode = Node.PROCESS_MODE_PAUSABLE
+	_now = self
 	var layer := CanvasLayer.new()
 	layer.layer = 5  # 전장 위·HUD(기본 1)보다 위: 넘어가는 동안 다 덮는다
 	add_child(layer)
@@ -43,6 +45,11 @@ func show_arrow(on: bool, at: Vector2, dir: Vector2, text: String, feel: ZoneHop
 	_text = Loc.t(text)
 	_feel = feel
 	queue_redraw()
+
+
+## 지금 판의 화면에 구역 이름이 떠 있나 (다른 글이 비킬 때).
+static func naming() -> bool:
+	return is_instance_valid(_now) and _now.title_showing()
 
 
 ## 구역 이름이 떠 있는 중인가.

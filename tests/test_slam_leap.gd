@@ -89,9 +89,9 @@ func test_targets_and_data() -> void:
 	var ai := load("res://data/enemies/enemy_ai.tres") as EnemyAIData
 	assert_bool(ai.slam_leap).is_true()
 	assert_float(ai.slam_leap_time).is_less(0.6)  # 예고(0.6초)의 끝 몫만
-	var src := FileAccess.get_file_as_string("res://scripts/combat/enemy.gd")
-	assert_bool(src.contains("attack.data.kind == EnemyAttackData.Kind.SLAM and plain_melee()")).is_true()
-	assert_bool(src.contains("not (data and (data.is_elite or data.is_boss))")).is_true()
+	var src := FileAccess.get_file_as_string("res://scripts/combat/enemy_melee_context.gd")
+	assert_bool(src.contains("e.attack.data.kind == EnemyAttackData.Kind.SLAM and e.plain_melee()")).is_true()
+	assert_bool(src.contains("not (e.data and (e.data.is_elite or e.data.is_boss))")).is_true()
 	assert_int(int((load("res://data/enemies/waegun_soldier.tres") as EnemyData).attack.kind)).is_equal(EnemyAttackData.Kind.THRUST)
 
 

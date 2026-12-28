@@ -3,6 +3,7 @@ extends CardsV4Rig
 
 const REACH := 330.0
 const TIME := 0.7
+const MANY := Vector2i(6, 26)  ## 물결 하나에 서는 판의 수
 
 
 func test_rows_stand_when_the_wave_passes_and_stay_inside() -> void:
@@ -11,14 +12,14 @@ func test_rows_stand_when_the_wave_passes_and_stay_inside() -> void:
 
 
 func _check(plates: Array[BrokenGround.Plate]) -> void:
-	assert_int(plates.size()).is_equal(5)
-	var last := -1.0
+	assert_int(plates.size()).is_between(MANY.x, MANY.y)
+	var tall := [0.0, 0.0]  # 줄마다 고른 높이: 바깥 줄이 안쪽 줄보다 높다
 	for row in 2:
 		var mine := plates.filter(func(p: BrokenGround.Plate) -> bool: return p.beat == row)
-		assert_int(mine.size()).is_equal(RollingGround.TURNS[row].size())
-		var first: float = mine.map(func(p: BrokenGround.Plate) -> float: return p.when).min()
-		assert_float(first).override_failure_message("줄 %d" % row).is_greater(last)
-		last = first
+		assert_int(mine.size()).is_greater(1)
+		for p: BrokenGround.Plate in mine:
+			tall[row] += p.high / mine.size()
+	assert_float(tall[1]).is_greater(tall[0] * 1.3)
 	for p in plates:
 		assert_float(p.when).is_between(TIME * p.at.length() / REACH - 0.07, TIME * p.at.length() / REACH)
 		assert_bool(Geometry2D.is_point_in_polygon(p.at, p.shape)).is_true()  # 부채로 나눠 그린다
@@ -27,46 +28,49 @@ func _check(plates: Array[BrokenGround.Plate]) -> void:
 
 
 func test_the_sealed_ground_does_not_lift() -> void:
-	for side: float in [182.0, 247.0]:  # 옥새의 가장 작은 것과 큰 것: 정해 둔 자리는 옥새를 비켜 있다
-		var at := Rect2(-side * 0.5, ConquerorSealFx.ahead_of(side, REACH) - side * 0.5, side, side)
+	for side: float in [182.0, 320.0]:  # 가운데에 찍힌 옥새의 둘레에 판이 줄지어 선다
+		var at := Rect2(-side * 0.5, -side * 0.5, side, side)
 		for n in 12:
-			assert_int(RollingGround.plan(REACH, TIME, at, n / 12.0).size()).is_equal(5)
-	var seal := Rect2(-100, -300, 200, 200)
-	var plates := RollingGround.plan(REACH, TIME, seal)
-	assert_int(plates.size()).is_between(1, 5)
-	for p in plates:
-		for v in p.shape:
-			assert_bool(seal.has_point(v)).is_false()
+			assert_int(RollingGround.plan(REACH, TIME, at, n / 12.0).size()).is_between(MANY.x, MANY.y)
+	var seal := Rect2(-160, -160, 320, 320)
+	for n in 12:
+		for p in RollingGround.plan(REACH, TIME, seal, n / 12.0):
+			assert_bool(seal.has_point(p.at)).is_false()
+			for v in p.shape:
+				assert_bool(seal.grow(-36.0).has_point(v)).is_false()  # 가장자리에 모서리만 걸친 칸까지 (넓이는 NICK 안)
 
 
-func test_spread_card_rolls_once_and_goes_away() -> void:
+func test_both_forms_roll_once_and_go_away() -> void:
 	SkillGrowthData.mode = 0
-	for card: StringName in [&"conq_spread", &""]:
+	for card: StringName in [&"conq_spread", &"major_restamp"]:
 		var want := {&"conq_power": 3, &"conq_wide": 3}
-		if card != &"":
-			want[card] = 1
+		want[card] = 1
 		var c := _build(GW, want).hero.kit.counter as ConquerorSkill
 		ctx.fx = auto_free(FxLayer.new())
 		add_child(ctx.fx)
 		ctx.skill = c
 		var end := c.radius + c.ring_edge_px
 		var side := ConquerorSealFx.size_at(c.stamp_vfx, c.vfx_level)
-		var seal := Rect2(-side * 0.5, ConquerorSealFx.ahead_of(side, end) - side * 0.5, side, side)
-		assert_int(RollingGround.plan(end, TIME, seal).size()).override_failure_message("끝 %.0f 옥새 %.0f" % [end, side]).is_equal(5)
+		var seal := Rect2(-side * 0.5, -side * 0.5, side, side)
+		assert_int(RollingGround.plan(end, TIME, seal).size()).override_failure_message("끝 %.0f 옥새 %.0f" % [end, side]).is_between(MANY.x, MANY.y)
 		GwQuakeGround.stamp(ctx.fx, Vector2.ZERO, c.radius + c.ring_edge_px, 1.0, 2)
 		var run := ConquerorSkill.HeaveRun.new(c, ctx, Vector2.ZERO, 0)
-		for i in 8:  # 쾅과 솟음 사이에 틀마다 하나씩 미리 셈해 둔다
+		for i in 8:  # 쾅과 솟음 사이에 틀마다 조금씩 미리 셈해 둔다
 			run.tick(1.0 / 60.0)
 		assert_float(run.left).is_greater(0.0)
-		assert_int(run._plan.plates.size() if run._plan else 0).is_equal(5 if card != &"" else 0)
+		assert_int(run._plan.plates.size() if run._plan else 0).is_greater(0)
+		while run.left > 0.07:  # 솟기 몇 틀 앞에 칸도 그물도 다 되어 있다
+			run.tick(1.0 / 30.0)
+		assert_bool(run._begun).is_false()
+		assert_array(run._plan._todo).is_empty()
+		assert_object(run._plan._mesh).is_not_null()
 		while run.left > -0.05:
 			run.tick(1.0 / 60.0)
-		if card != &"":
-			assert_object(run._wave.plates[0]).is_same(run._plan.plates[0])
+		assert_object(run._wave.plates[0]).is_same(run._plan.plates[0])
+		assert_object((run._wave.get_child(0) as MeshInstance2D).mesh).is_same(run._plan._mesh)
+		assert_bool(run._plan._big).is_equal(card == &"conq_spread")  # 완성은 같은 물결이 낮게 선다
 		var found := ctx.fx.find_children("*", "BrokenGroundFx", true, false)
-		assert_int(found.size()).is_equal(1 if card != &"" else 0)  # 완성은 판이 서지 않는다
-		if card == &"":
-			continue
+		assert_int(found.size()).is_equal(1)
 		var fx := found[0] as BrokenGroundFx
 		assert_float(fx.life).is_less(1.4)
 		RollingGround.clear(Vector2(500, 0))
@@ -98,7 +102,7 @@ func test_the_plates_are_worked_out_ahead() -> void:
 	while r.step():
 		steps += 1
 		assert_int(r.plates.size()).is_less_equal(steps)
-	assert_int(steps).is_equal(5)
+	assert_int(steps).is_greater(8)
 	var whole := RollingGround.plan(REACH, TIME, Rect2(), 0.3)
 	assert_array(r.plates.map(func(p: BrokenGround.Plate) -> Vector2: return p.at)).is_equal(whole.map(func(p: BrokenGround.Plate) -> Vector2: return p.at))
 
@@ -131,6 +135,7 @@ func test_the_cells_agree_in_shader_precision() -> void:
 
 ## 판의 둘레는 바닥에 그려진 금이다: 꼭짓점마다 가장 가까운 칸 셋(적어도 둘)에서 같은 거리고, 매끈한 호가 아니라 꺾인다. 판끼리 겹치지 않는다.
 func test_the_plates_tear_along_the_drawn_cracks() -> void:
+	var sizes := {}  # 꼭짓점 수가 저마다 다르다
 	for n in 8:
 		var cells := GwQuakeCells.new(n / 8.0)
 		var sites := cells.between(0.0, REACH * 1.4)
@@ -147,10 +152,9 @@ func test_the_plates_tear_along_the_drawn_cracks() -> void:
 					assert_float((p.shape[i] - p.at).cross(b - p.at)).is_greater(0.0)
 			for o in plates:
 				assert_bool(o != p and Geometry2D.is_point_in_polygon(o.at, p.shape)).is_false()
-		var sizes := {}
 		for p in plates:
 			sizes[p.shape.size()] = true
-		assert_int(sizes.size()).is_greater(1)
+	assert_int(sizes.size()).is_greater(1)
 
 
 ## 셰이더의 칸 셈과 같은 셈이다 (하나만 바꾸면 판이 금에서 어긋난다).
@@ -169,11 +173,11 @@ func test_crumbs_ride_in_the_same_mesh() -> void:
 	assert_int(crumbs.call(BrokenGround.plan(REACH, Vector2.ZERO))).is_equal(0)
 
 
-## 번지는 땅만 새 칸을 쓴다: 0장과 완성, 깊은 옥새의 땅은 예전 칸 그대로다. 새 칸에는 네모가 없다시피 하다.
-func test_only_the_spreading_ground_uses_the_loose_cells() -> void:
+## 판이 서는 땅(번지는 땅, 완성)만 새 칸을 쓴다: 0장과 깊은 옥새의 땅은 예전 칸 그대로다. 새 칸에는 네모가 없다시피 하다.
+func test_only_the_rolling_grounds_use_the_loose_cells() -> void:
 	SkillGrowthData.mode = 0
 	var full := {&"conq_power": 3, &"conq_wide": 3}
-	for row: Array in [[{}, 0.0], [full, 0.0], [full.merged({&"conq_seal": 1}), 0.0], [full.merged({&"conq_spread": 1}), 1.0]]:
+	for row: Array in [[{}, 0.0], [full, 0.0], [full.merged({&"major_restamp": 1}), 1.0], [full.merged({&"conq_seal": 1}), 0.0], [full.merged({&"conq_spread": 1}), 1.0]]:
 		var c := _build(GW, row[0]).hero.kit.counter as ConquerorSkill
 		ctx.fx = auto_free(FxLayer.new())
 		add_child(ctx.fx)
@@ -199,8 +203,17 @@ func test_only_the_spreading_ground_uses_the_loose_cells() -> void:
 ## 번지는 땅의 옆면은 밑으로 갈수록 안으로 파인다: 양 끝이 곧은 세로줄로 서지 않는다.
 func test_the_walls_are_eaten_away_below() -> void:
 	var plates := RollingGround.plan(REACH, TIME, Rect2(), 0.3)
-	var one: Array[BrokenGround.Plate] = [plates[0]]
-	var arr := BrokenGroundFx.mesh(one).surface_get_arrays(0)
+	var all := [0.0, 0.0]
+	for p in plates:
+		var one: Array[BrokenGround.Plate] = [p]
+		var wide := _widths(BrokenGroundFx.mesh(one), p.at.x)
+		for k in 2:
+			all[k] += wide[k]
+	assert_float(all[1]).is_between(all[0] * 0.5, all[0] * 0.9)
+
+
+func _widths(mesh: ArrayMesh, x: float) -> Array:
+	var arr := mesh.surface_get_arrays(0)
 	var pts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 	var more: PackedFloat32Array = arr[Mesh.ARRAY_CUSTOM0]
 	var cols: PackedColorArray = arr[Mesh.ARRAY_COLOR]
@@ -208,5 +221,13 @@ func test_the_walls_are_eaten_away_below() -> void:
 	for i in pts.size():
 		if absf(cols[i].b - 0.5) < 0.1 and (more[i * 2] < 0.01 or more[i * 2] > 0.99):
 			var k := 1 if more[i * 2] > 0.5 else 0
-			wide[k] = maxf(wide[k], absf(pts[i].x - one[0].at.x))
-	assert_float(wide[1]).is_between(wide[0] * 0.5, wide[0] * 0.85)
+			wide[k] = maxf(wide[k], absf(pts[i].x - x))
+	return wide
+
+
+## 완성의 판은 번지는 땅보다 낮고, 셰이더가 아는 무너지는 때는 판을 걷는 셈과 같다.
+func test_the_full_seal_lifts_lower() -> void:
+	var high := func(big: bool) -> float: return RollingGround.plan(REACH, TIME, Rect2(), 0.3, big).map(func(p: BrokenGround.Plate) -> float: return p.high).max()
+	assert_float(high.call(false)).is_between(20.0, high.call(true) * 0.6)
+	assert_float(high.call(true)).is_less(BrokenGroundFx.TOP)
+	assert_bool((load("res://shaders/gw_broken_ground.gdshader") as Shader).code.contains("TOPPLE = %.2f" % RollingGround.TOPPLE)).is_true()

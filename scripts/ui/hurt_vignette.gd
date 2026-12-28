@@ -62,6 +62,14 @@ static func tint_all(tree: SceneTree, color: Color, mult: float) -> void:
 			(v as HurtVignette)._tint = color
 
 
+## 판이 끝나 멈춘다: 바로 걷는다 (멈추면 이 시계도 서서, 덜 빠진 물듦이 결과 판 위에 그대로 남았다. 출시 눈 확인 12-28).
+static func clear_all(tree: SceneTree) -> void:
+	if tree:
+		for v in tree.get_nodes_in_group(GROUP):
+			(v as HurtVignette)._left = 0.0
+			(v as HurtVignette).queue_redraw()
+
+
 ## 지금 진하기 (0~1 × vignette_alpha).
 func strength() -> float:
 	var d := Feedback.feel_data().reaction_data()

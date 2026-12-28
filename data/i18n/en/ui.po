@@ -1486,7 +1486,7 @@ msgstr "Farther back"
 msgid "지금 반격!"
 msgstr "Counter now!"
 
-msgid "불화살로 내달아라"
+msgid "불화살로 내달려라"
 msgstr "Dash into the fire arrow"
 
 msgid "더 멀리 돌아라"
@@ -1513,13 +1513,13 @@ msgstr "Circle wide\nand bind his legs"
 msgid "남은 도장 %d"
 msgstr "Seals left: %d"
 
-msgid "떨어지는 자리에서\n오이당 쪽으로 내달아라"
-msgstr "Stand where he'll land,\nthen dash at Lord Cucumber"
+msgid "떨어지는 자리에서\n오이당 쪽으로 내달려라"
+msgstr "Stand where the spit lands,\nthen dash at Lord Cucumber"
 
 msgid "너무 일러!"
 msgstr "Too early!"
 
-msgid "물러나 불화살로 내달아라"
+msgid "물러나 불화살로 내달려라"
 msgstr "Step back, then dash into the arrow"
 
 msgid "되받아쳐라 %d/%d"
@@ -1546,8 +1546,8 @@ msgstr "Now! Counter, or dash out"
 msgid "휘청! 필살이 끊겼다"
 msgstr "Staggered! Ultimate stopped"
 
-msgid "등 뒤로 내달려라"
-msgstr "Dash behind him"
+msgid "소다 등 뒤로 내달려라"
+msgstr "Dash behind Soda"
 
 msgid "개구리 곁으로"
 msgstr "Get close to the frog"
@@ -1558,8 +1558,8 @@ msgstr "Into the calm lane"
 msgid "금 사이로"
 msgstr "Stand between the cracks"
 
-msgid "먼저 떨어진 쪽으로"
-msgstr "Move where it already hit"
+msgid "첫 발 떨어진 쪽으로"
+msgstr "Go where the first one lands"
 
 msgid "접히지 않는 틈으로"
 msgstr "Into the gap"
@@ -1826,3 +1826,6 @@ msgstr "Form"
 #: data/ui/card_tier.tres
 msgid "짝패"
 msgstr "Pair"
+
+msgid "화살표 쪽으로 내달려라"
+msgstr "Dash toward the arrow"

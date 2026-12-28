@@ -78,7 +78,9 @@ func test_walking_away_is_dragged_less() -> void:
 
 
 func test_one_dash_breaks_it_and_the_boss_reels() -> void:
+	rig.player.dash.charges = 0
 	var b := _caught(0)
+	assert_int(rig.player.dash.charges).is_equal(1)  # 글이 "내달려 끊어라"이니 걸리는 순간 한 칸은 늘 있다 (12-28)
 	for i in 12:
 		_step(b)
 	rig.player._dash_time_left = 0.1

@@ -166,6 +166,8 @@ func _aim_begin(p: Player) -> void:
 		feint_at = EnemyAttack.now_sec() + secs
 		secs += d.feint_time
 	_begin(Step.AIM, secs)
+	if tries > 0 and boss.has_meta(BossPilsalAnswer.HINT_NOW):  # '지금!'이 안내를 덮었다: 다음 기회에 다시
+		BigBeatCueView.stagger(boss, data.hint, secs, data.hint_px, 0.2)
 	leap_at = t1
 	near = -1
 	near_for = 0.0

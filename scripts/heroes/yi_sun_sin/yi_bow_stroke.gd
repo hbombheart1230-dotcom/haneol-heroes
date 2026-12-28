@@ -4,7 +4,8 @@ extends Node2D
 ## 길만 휜다. 곧은 띠(VfxDecals.swing)는 부채가 반 바퀴에 가까우면 몸을 가로지른다. 그물 하나 = 그리기 한 번. 그림만, 판정 없음.
 ## bow 0이면 곧은 줄과 같은 길, 1이면 양 끝이 몸 옆까지 내려온 초승달 (등 뒤로는 안 간다).
 
-const SEGS := 28
+const SEGS := 48  ## 마디가 많을수록 가장자리가 매끈 (28 → 48: 마른 자리가 계단으로 보이던 톱니)
+const SMOOTH := 2  ## 폭을 정할 때 이웃 마디 몫을 이만큼 양옆으로 평균 (붓결 틈은 색 알파에만 남는다)
 const ACROSS := [0.0, 0.28, 0.6, 1.0]  ## 앞날(바깥)에서 안쪽으로: 앞 둘은 흰 물빛, 뒤 둘은 남색
 const THIN := [1.0, 1.0, 0.62, 0.34]  ## 줄마다 먹의 양: 안쪽일수록 붓결 틈으로 바닥이 비친다 (통짜 푸른 칼날로 안 읽히게)
 const FOAM := Color(0.93, 0.98, 1.0)
@@ -104,6 +105,16 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
+## 이웃 마디까지 평균낸 알파 (가장자리 폭용): 마디마다 폭이 톱니처럼 뛰지 않게.
+static func _soft(a: PackedFloat32Array, i: int) -> float:
+	var sum := 0.0
+	var n := 0
+	for j in range(maxi(i - SMOOTH, 0), mini(i + SMOOTH, a.size() - 1) + 1):
+		sum += a[j]
+		n += 1
+	return sum / float(n)
+
+
 func _draw() -> void:
 	var k := sw.shown(_t)
 	if k <= 0.001 or tex == null:
@@ -116,11 +127,14 @@ func _draw() -> void:
 	var idx := PackedInt32Array()
 	var row := ACROSS.size()
 	var front := 1.0 if (point(0.51) - point(0.49)).orthogonal().dot(dir) > 0.0 else -1.0  # 앞날 쪽
+	var alphas := PackedFloat32Array()
+	for i in SEGS + 1:
+		alphas.append(sw.slice_alpha(_t, float(i) / SEGS, _seed + i / 3))
 	for i in SEGS + 1:
 		var u := float(i) / SEGS
 		var p := u * k
-		var alpha := sw.slice_alpha(_t, u, _seed + i / 2)
-		var half := w * sw.profile(p) * lerpf(0.45, 1.0, alpha) * sw.head_cap(u) * 0.5
+		var alpha := alphas[i]
+		var half := w * sw.profile(p) * lerpf(0.45, 1.0, _soft(alphas, i)) * sw.head_cap(u) * 0.5
 		var n := (point(p + 0.01) - point(p - 0.01)).normalized().orthogonal() * half
 		var at := point(p)
 		for j in row:

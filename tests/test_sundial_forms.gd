@@ -72,6 +72,12 @@ func test_turn_hits_everyone_in_reach_once() -> void:
 	assert_bool(r.fx.is_queued_for_deletion()).is_true()  # 끝에 남는 것이 없다
 
 
+## 금빛 붓 띠의 바깥 끝은 바늘의 끝을 넘지 않는다 (그림의 끝 = 맞는 끝).
+func test_the_gold_band_stays_inside_the_needle() -> void:
+	var d := SundialFormData.get_default()
+	assert_float(d.needle_reach * d.turn_brush_at.x + d.turn_brush_px).is_less_equal(d.needle_reach)
+
+
 ## 한꺼번에가 아니라 바늘이 도는 차례로 맞는다.
 func test_turn_goes_round() -> void:
 	var r := _finish(&"sundial_turn", [[Vector2(200, 5), SOLDIER], [Vector2(-200, 0), SOLDIER], [Vector2(200, -40), SOLDIER]])

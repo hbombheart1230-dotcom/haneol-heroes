@@ -9,6 +9,7 @@
 
 ; art_own_colour (misc 12-21): 새 그림(갈아 끼운 그림)만 제 색. 남기는 원래 그림 본은 그림 없이 결만 옮겨 틀 띠 색 그대로.
 
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/limanju_hero/ice/far_ice.png" id="t_plow"]
 [ext_resource type="Resource" path="res://data/vfx/flow/galdahap_axe.tres" id="sweep_flow"]
 [ext_resource type="Resource" path="res://data/vfx/motion/slam_burst.tres" id="mo_slam"]
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
@@ -238,6 +239,54 @@ layers = Array[ExtResource("3_vfx")]([SubResource("LateInk"), SubResource("LateI
 delays = PackedFloat32Array(0.12, 0.4)
 sizes = PackedFloat32Array(1.0, 0.9)
 
+[sub_resource type="Resource" id="Shrug"]
+; 욕심 떨치기 (33): 몸을 떨쳐 눈을 턴다. 바닥 자국 한 장뿐이라 몸이 밀쳐 내는데 둘레에 아무 획이 없었다. 꼴은 오이당 배 튕기기와 같다.
+script = ExtResource("2_stroke")
+body_tex = ExtResource("t_snow")
+width_px = 84.0
+radius_k = 0.7
+ring_span = Vector2(0.4, 1.0)
+sweep_k = 1.2
+vary = 0.2
+tail_w = 0.45
+tip_w = 0.3
+tint = Color(0.96, 0.96, 0.94, 0.95)
+grow = 1.15
+ring_under = true
+start_k = 0.35
+draw_on = 0.24
+hold = 0.02
+dry = 0.18
+travel = 0.8
+travel_time = 0.2
+travel_tail = 0.5
+thin_to = 0.7
+strokes_by_tier = PackedInt32Array(3, 3, 3, 4, 5)
+echo_delay = 0.1
+echo_width_k = 0.9
+dust_tex = ExtResource("t_clump")
+dust_size = Vector2(36, 36)
+dust_by_tier = PackedInt32Array(6, 6, 7, 8, 9)
+dust_tint = Color(0.95, 0.97, 1, 0.9)
+
+[sub_resource type="Resource" id="OwnBand"]
+; 먼 돌진·돌진 내려찍기 (33): 돌진 띠를 눈 쓸린 한 획이 몸 → 띠 끝으로 덮고 꼬리부터 지워진다. 띠 표시(band/galdahap)와 같은 붓과 세 색.
+script = ExtResource("2_stroke")
+body_tex = ExtResource("t_plow")
+body_color = Color(0.827, 0.886, 0.914, 1)
+rim_color = Color(0.133, 0.196, 0.227, 1)
+light_color = Color(1, 1, 1, 1)
+tint = Color(1, 1, 1, 1)
+tail_w = 0.9
+tip_w = 0.6
+tail_chase = 0.17
+grow = 1.0
+under_bodies = true
+start_k = 0.5
+draw_on = 0.18
+hold = 0.12
+dry = 0.05
+
 [resource]
 script = ExtResource("1_set")
 sweep_flow = ExtResource("sweep_flow")
@@ -250,6 +299,10 @@ pull = SubResource("Hook")
 slam = SubResource("Slam")
 cone = SubResource("Cone")
 cone_art = SubResource("V_swing_full")
+ring = SubResource("Shrug")
+ring_moves = PackedStringArray("greed_shrug")
+own_band = SubResource("OwnBand")
+own_band_thrust = false
 gather = SubResource("Gather")
 gather_r = Vector2(130, 40)
 ; 도끼 휘두르기 손질 (12-23 사용자 '갈다합은 1번이 나은데 어쩐다'): 그림의 힘은 그대로. 두 번 겹치던 같은 초승달을 한 장으로, 친 뒤 남던 회색 눈 뭉치·갈라진 바닥을 빼고,

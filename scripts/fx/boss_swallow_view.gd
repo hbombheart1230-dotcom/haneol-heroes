@@ -47,6 +47,7 @@ static func make(e: Enemy) -> BossSwallowView:
 	e.get_parent().add_child(v)
 	v.global_position = Vector2.ZERO
 	v._tongue = FrogTongue.make(v)
+	v._tongue.fat_k = FxWeightData.data().debuff(e, FrogTongue.BASE)
 	v._head = Live3DBonePoints.new(EnemySprite3D.rig_of(e), PackedStringArray(["headfront", "Head"]))
 	return v
 

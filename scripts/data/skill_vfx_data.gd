@@ -194,10 +194,14 @@ func ring_for(level: int) -> bool:
 	return g.ring_at(level) if g else level_of(level) >= ring_level
 
 
+## 화면 상한 배율 (33): 상한에 걸리는 판정 맞춤 그림을 줄이는 값 (정예 터짐 0.85).
+@export var cap_mult: float = 1.0
+
+
 ## 화면 너비 대비 상한 (성장 단계가 있으면 단계별, 없으면 base).
 func screen_cap_for(level: int, base: float) -> float:
 	var g := _growth()
-	return g.cap_at(level) if g and base > 0.0 else base
+	return (g.cap_at(level) if g and base > 0.0 else base) * cap_mult
 
 
 @export_group("연출 · 조각 등장")
@@ -313,6 +317,8 @@ enum PieceMode { RADIAL, SCROLL }
 @export var hand_art: Texture2D
 ## 바닥 자국 (금 간 바닥·물자국·불탄 자국). 비면 공용 먹 웅덩이를 ground_color로 물들여 씀.
 @export var ground_art: Texture2D
+## 바닥 그림에 곱하는 색 (흰색 = 그대로).
+@export var ground_art_tint: Color = Color.WHITE
 ## 흩어지는 조각 (물보라 덩어리·돌 조각·꽃잎…). 여러 장이면 번갈아. 비면 shape 모양 입자.
 @export var part_art: Array[Texture2D] = []
 ## 켜면 그림이 잡음에 갉히지 않고 알파로 통째 사라진다 (VfxWholeFade 층, 12-22 묵포공 벌 — 작은 생물 그림이 흙 튐 조각으로 쪼개지지 않게). 끄면 지금대로.

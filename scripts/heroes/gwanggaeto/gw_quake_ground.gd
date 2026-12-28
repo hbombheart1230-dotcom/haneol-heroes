@@ -75,13 +75,24 @@ func heave(time: float) -> void:
 	_show()
 
 
-## 둘레의 판이 at(옥새가 박힌 자리)으로 time초에 걸쳐 기운다 (깊은 옥새).
+## 옥새가 at에 박힌다 (깊은 옥새): 둘레의 판이 튀어 올랐다 앉으며 time초에 걸쳐 그쪽으로 기운다.
 func lean_to(at: Vector2, time: float) -> void:
 	_lean_at = _since
 	_lean_time = maxf(time, 0.01)
 	_stay = maxf(time + 0.35, _stay)
 	(material as ShaderMaterial).set_shader_parameter("sink_at", at - center)
 	_show()
+
+
+## 한가운데에 한 변 side의 옥새가 찍혔다: 그 안은 비우고, 금은 옥새 네모에서 바깥으로 뻗는다.
+func seal(side: float) -> void:
+	(material as ShaderMaterial).set_shader_parameter("seal", side * 0.5)
+	seal_gone(0.0)
+
+
+## 옥새가 걷힌 몫 (1 = 다 걷혔다).
+func seal_gone(k: float) -> void:
+	(material as ShaderMaterial).set_shader_parameter("seal_gone", k)
 
 
 ## 갈라진 채 sec초 더 남는다 (짝패 무너지는 땅).
@@ -116,7 +127,7 @@ static func warm(parent: Node) -> void:
 	g.beat(1.0)
 
 
-## loose = 번지는 땅의 칸 (GwQuakeCells). 다른 땅은 예전 칸 그대로.
+## loose = 판이 서는 땅(번지는 땅, 완성)의 칸 (GwQuakeCells). 다른 땅은 예전 칸 그대로.
 func _dress(stage: int, loose: bool = false) -> void:
 	var m := ShaderMaterial.new()
 	m.shader = SHADER
@@ -163,6 +174,7 @@ func _show() -> void:
 	m.set_shader_parameter("rest", _since)
 	m.set_shader_parameter("wave", wave())
 	m.set_shader_parameter("sink", clampf((_since - _lean_at) / _lean_time, 0.0, 1.0) if _lean_at >= 0.0 else 0.0)
+	m.set_shader_parameter("spring", _since - _lean_at if _lean_at >= 0.0 else -1.0)
 	m.set_shader_parameter("hold", HOLD + maxf(_stay, _keep))
 
 

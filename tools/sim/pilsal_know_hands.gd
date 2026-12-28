@@ -94,3 +94,15 @@ static func _lure(a: PilsalLureAnswer, p: Player) -> Vector2:
 			if WalkArea.contains(a.area, at):  # 옆길이 전장 밖이면 거기 걸려 서 있었다 (12-24 영상) → 반대 옆, 둘 다 밖이면 대숲을 질러 곧장
 				return at
 	return best + way * a.data.lure_behind * 0.5
+
+
+## 갈로한이 던진 돌 (33): 붉은 원 앞에서 멈칫, 이미 안이면 그대로 걸어 나간다. 멈췄으면 true.
+static func wait_stone(a: Object, p: Player, along: Vector2) -> bool:
+	var throws: Object = a.get("throws")
+	if throws == null or not bool(throws.get("up")) or not is_instance_valid(throws.get("mark")):
+		return false
+	var m := throws.get("mark") as BossMark
+	if m.contains(p.global_position) or not (m.contains(p.global_position + along * 34.0) or m.contains(p.global_position + along * 14.0)):
+		return false
+	p.set_move_input(Vector2.ZERO)
+	return true

@@ -20,7 +20,16 @@ blast_art = ExtResource("5_burst")
 time = 7.0
 lob_early = 0.6
 hint = "떨어지는 자리에서
-오이당 쪽으로 내달아라"
+오이당 쪽으로 내달려라"
 hint_px = 58
 why_text = "너무 일러!"
 lob_gulp = 0.82
+hard_set = {
+&"lob_early": 0.5,
+&"shot_every": 1.6
+}
+hell_set = {
+&"lob_early": 0.5,
+&"shot_every": 1.6,
+&"slip_nth": 1
+}

@@ -61,6 +61,7 @@ func open(p_choices: Array[UpgradeDef], _center: Vector2, p_major: bool, p_stack
 		# 멈추기 전에: 터치 취소의 기다리던 발동이 고른 뒤 늦게 나가지 않게 (독립 검토 9707a5d5).
 		# 무리 전체에 (장면 바뀜·다시 읽기로 컨트롤러가 잠깐 둘이어도 살아 있는 쪽까지, Codex 1eef197a).
 		get_tree().call_group(TouchController.GROUP, &"drop_pending_release")
+		CastLife.settle(get_tree())
 		get_tree().paused = true
 		_hide_battle_text(true)
 	if cards:

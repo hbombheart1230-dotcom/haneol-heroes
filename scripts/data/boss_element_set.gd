@@ -25,12 +25,15 @@ extends Resource
 @export var ring: ElementStrokeData
 ## 비우지 않으면 둘레 획은 이 기술에만 (무대 벌을 빌리는 정예·중장의 밀쳐내기에 덧그려지지 않게, 33).
 @export var ring_moves: PackedStringArray = PackedStringArray()
-## 당기기 (PULL, 12-20 갈고리 당기기): 판정 띠를 따라 꼬여 감기는 바람 줄 (ElementStrokeFx.twist). 갈고리 그림은 그대로.
+## 욕심 떨치기(greed_shrug)만의 둘레 획과 몸 밖으로 쏟아지는 떼 (33). 비면 ring.
+@export var shrug: ElementStrokeData
+@export var shrug_swarm: OutburstData
+## 당기기 (PULL, 12-20 갈고리 당기기): 판정 띠를 따라 꼬여 감기는 바람 줄 (ElementStrokePaths.twist). 갈고리 그림은 그대로.
 @export var pull: ElementStrokeData
 ## 내려찍기 (SLAM, 12-20 군기 꽂기): 꽂은 자리에서 쓸려 나가는 바람 (ElementStrokeFx.ring, 안 → 밖). 깃발 그림은 그대로.
 @export var slam: ElementStrokeData
 ## 돌진 (CHARGE, 12-22 효과 볼륨: 대장 돌진이 영웅 3단계보다 좁고 짧았음): 판정 띠(몸 → aim × length) 안을 몸 쪽 → 끝으로 긋는 획
-## (ElementStrokeFx.twist, 흔들림 폭 = 띠 폭 × twist_amp_k라 띠 밖으로 나가지 않음). 지금 그림 위에 더함. null = 예전대로.
+## (ElementStrokePaths.twist, 흔들림 폭 = 띠 폭 × twist_amp_k라 띠 밖으로 나가지 않음). 지금 그림 위에 더함. null = 예전대로.
 @export var charge: ElementStrokeData
 ## 대장 제 띠 공격 (돌진 칸이 빈 CHARGE·THRUST, 12-22 모양 바꾸기): 몸 → 띠 끝으로 곧게 긋고 꼬리부터 지워지는 붓 한 획 (ElementStrokeFx.band).
 ## 폭·끝 = 판정 띠. 이 원소를 빌리는 정예·중장에는 안 쓴다 (BossElementFx.own_band). null = 예전대로.
@@ -47,6 +50,10 @@ extends Resource
 @export var slam_art: SkillVfxData
 ## 대장 공격 뒤 바닥 자국 그림 (12-20 사용자: 와키 판 불씨 자국 → 회청빛 바람 먼지). null = 벌의 mark_art 그대로.
 @export var mark_art: Texture2D
+## 바닥 자국 그림에 곱하는 색 (12-28 한산). 흰색 = 그림 색 그대로.
+@export var mark_tint: Color = Color.WHITE
+## 켜면 이 무대의 중장·정예 베기는 무기 자국(매끈한 초승달) 대신 원소 획으로 (12-28 한산: 순신 칼과 닮아서).
+@export var own_cone: bool = false
 ## 끄면 부채꼴 공격 뒤엔 예고 자리 자국을 안 깐다 (와키 부채 칼바람 12-22: 바람 한 획만, 다음 예고 위에 소용돌이가 남지 않게).
 @export var mark_cone: bool = true
 ## 예고 기운 (12-20, 모든 기술의 예고 시작): 몸으로 모여드는 바람 줄 (ElementStrokeFx.ring, ring_span 밖 → 안). null = 벌의 예고 그림.
@@ -89,6 +96,8 @@ extends Resource
 @export var art_swap: Dictionary = {}
 ## 갈아 끼운 새 그림은 제 색 그대로 (12-21 적장 새 그림: 원소 색을 그림에 그려 넣음) — 원래 그림의 띠(ramp)와 벌 틀 띠(frame_ramp)로 다시 칠하지 않는다.
 @export var art_own_colour := false
+## 갈아 끼운 새 그림을 이 띠로 다시 칠한다 (12-28 한산: 휜 바람 그림은 그대로, 색만 마른 모래). 비면 예전 그대로.
+@export var art_ramp: VfxRamp
 ## 갈아 끼운 새 그림은 본의 겹 수·먹 그림자·조각 수(decal_layers·ink_shadow·ink_shadow_size·piece_count)로 (12-21 오이당 착지: 원래 decal_layers 0이라
 ## 새 그림이 먹 그림자로만 그려져 검게 보임). false = 원래 그림 값 그대로 (기존 세트 영향 없음).
 @export var art_layers := false
@@ -137,6 +146,8 @@ extends Resource
 @export var move_ramp: VfxRamp
 ## 서랍 번호가 없는 나머지 군대 그림(찌르기·돌진 끝 터짐 등)도 move_ramp로 물들임 (BorrowedMoveLook.rest). 끔 = 예전 잿빛 그대로.
 @export var tint_rest := false
+## 띠 표시(통나무·불화살 한 줄 …)의 획 색 (33): 이 무대 원소를 빌리는 정예·중장은 군대 붓 그림에 이 조각의 몸·테·결 색만 입힌다. 비면 군대 색.
+@export var band: BandPieceData
 ## 판정이 있는 치는 그림을 판정 크기로 (12-27): 세기 배율·붓 커지기·몸 아래 착지 배율을 크기에 안 쓰고 겹·빛에만 쓴다 —
 ## 다 퍼진 그림이 예고 원 밖 영웅을 덮지 않게 (BorrowedMoveLook.snug). 끔 = 예전 크기.
 @export var snug := false
@@ -234,6 +245,8 @@ func swap_art(v: SkillVfxData) -> SkillVfxData:
 			out.strip_time *= l
 		if keep:
 			out.set_meta(KEEP_SIZE, true)  # 크기도 원래대로 (붓 커지기 안 씀)
+		elif art_ramp:
+			out.ramp = art_ramp
 		elif art_own_colour:
 			out.ramp = null
 			out.set_meta(OWN_COLOUR, true)  # 틀 띠도 안 씀 (BossFxFrame.staged)

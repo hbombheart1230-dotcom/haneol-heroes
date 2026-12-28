@@ -50,3 +50,10 @@ extends Resource
 @export var any_after: float = 1.5
 ## 겹친 타가 떨어진 뒤 대장이 쉬는 초 (이어치기는 건너뛴다): 다음 예고가 아무리 짧아도(0.45초) 호위의 타 뒤에 온다.
 @export var rest: float = 0.9
+
+@export_group("지옥: 이어받기 (BossEscortHeir)")
+## 호위가 쓰러지고 이만큼(초) 뒤에 나와 있는 다른 적장이 잇는다 (음수 = 안 이음). 이어받은 뒤 이만큼(초)은 끼어들지 않는다 (누가 잇는지 볼 틈).
+@export var heir_after: float = 1.5
+@export var heir_rest: float = 1.0
+## 이어받는 순간 제자리에 서서 무기를 치켜드는 초 (외침 동작이 있는 적만, 0 = 안 함). heir_rest 안에 끝난다.
+@export var heir_show: float = 0.6

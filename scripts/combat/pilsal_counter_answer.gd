@@ -167,6 +167,8 @@ static func lock_text(e: Enemy) -> String:
 	var can := on(e) and d != null and d.hasty_sec > 0.0 and _leg(e) == Leg.REAL and not e.has_meta(SPENT) and not e.has_meta(FOOLED)
 	if on(e) and d != null and d.hasty_sec > 0.0 and e.has_meta(SPENT) and not e.has_meta(FOOLED):
 		return d.hasty_text
+	if on(e) and d != null and d.hasty_sec > 0.0 and _leg(e) != Leg.REAL:
+		return ""  # 치지 않는 가짜 다리: 여기서 내닫기를 쓰게 하지 않는다 (12-28)
 	var f := BossFrame.of(e)
 	if not can and f and f.pilsal_lock_text != "":
 		return f.pilsal_lock_text
