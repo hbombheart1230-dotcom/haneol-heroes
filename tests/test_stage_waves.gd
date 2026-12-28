@@ -60,7 +60,7 @@ func test_every_stage_has_hansan_wave_shape() -> void:
 				var n_base := theirs.count(role)
 				if role == "ranged":  # 흩어진 원거리는 한산 이하, 원거리 대형은 영웅마다 모양·수가 다르다 (아래 대형 시험)
 					assert_int(n_mine).override_failure_message("%s wave %d ranged %d" % [id, i, n_mine]).is_less_equal(maxi(n_base, RANGED_SCATTER_MAX[i] if i < RANGED_SCATTER_MAX.size() else 0))
-				elif role == "melee" and i in [2, 3]:  # 셋째·넷째는 합으로: 경복궁은 2물결이 41이라 셋째를 38로 두고 넷째가 6 (12-28)
+				elif role == "melee" and id == "gyeongbokgung_1433" and i in [2, 3]:  # 셋째·넷째는 합으로: 경복궁은 2물결이 41이라 셋째를 38로 두고 넷째가 6 (12-28)
 					var both := func(ws: WaveSetData, r: Dictionary) -> int:
 						return (ws.waves[2].enemies + ws.waves[3].enemies).filter(func(e: EnemyData) -> bool: return _role(r, e.id) == "melee").size()
 					assert_int(both.call(w, roles)).override_failure_message("%s wave 2+3 melee" % id).is_greater_equal(both.call(base, base_roles))

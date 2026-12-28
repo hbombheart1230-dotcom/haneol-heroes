@@ -36,7 +36,7 @@ func test_mid_boss_fight_length() -> void:
 		var hp := "res://data/heroes/%s.tres" % c[0]
 		var total := 0.0
 		for s in seeds:
-			var grown: Array = await GrownHeroes.take(self, c[0], s, GrownHeroes.At.MID)  # 3물결까지 성장한 영웅
+			var grown: Array = await GrownHeroes.take(self, c[0], s, GrownHeroes.At.MID)  # 중장 물결까지 성장한 영웅
 			var sim := BossSim.new(self)
 			sim.use_hero(hp, c[1], c[2])
 			sim.hero_override = grown[0]
@@ -83,7 +83,7 @@ static func _shape(a: EnemyAttackData) -> int:
 	return BossPatternPicker.shape_of(a)
 
 
-## 한산 3물결 중간 우두머리 무리 (돌격·조총 3연사·북잡이): 네 영웅 (3물결까지 성장한 사본) 모두 이기고, 셋 다 잡는 데
+## 한산 4물결 중간 우두머리 무리 (돌격·조총 3연사·북잡이): 네 영웅 (중장 물결까지 성장한 사본) 모두 이기고, 셋 다 잡는 데
 ## 포격선 없이 씨앗 평균 50~100초 (기록용) — 한산 판에서는 포격선(#114)이 무리에도 맞아 약 절반, 실제 목표 30~40초는
 ## tests/test_hansan_full_run.gd (HH_HANSAN=1)로 잰다. 보통 실행은 씨앗 하나라 한 판 15~120초만. HH_SLOW=1이면 씨앗 셋 × 피하기·서툰 사람, 피해를 로그로.
 ## 다른 무대의 무리 셋 (만주 백인장·명궁·무당 …)도 같은 틀로 이기고 한 판 15~120초인지 본다 (평균 목표는 장치와 함께 한 판 전체로).
@@ -142,7 +142,7 @@ const HERO_REACH := {"yi_sun_sin": [90.0, 170.0], "gwanggaeto": [110.0, 200.0], 
 
 
 func _trio(group: Array, hero: String, c: Array, s: int, miss: float, stage_id: String = "") -> Dictionary:
-	var grown: Array = await GrownHeroes.take(self, hero, s, GrownHeroes.At.MID, stage_id)  # 그 무대 3물결까지 성장
+	var grown: Array = await GrownHeroes.take(self, hero, s, GrownHeroes.At.MID, stage_id)  # 그 무대 중장 물결까지 성장
 	var h: HeroData = grown[0]
 	var sim := BossSim.new(self)
 	sim.use_hero("res://data/heroes/%s.tres" % hero, c[0], c[1])

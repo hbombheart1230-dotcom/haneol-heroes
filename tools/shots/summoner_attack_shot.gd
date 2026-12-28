@@ -45,7 +45,7 @@ func _stage(id: String) -> void:
 	await _wait(3.2)
 	player.grant_invulnerability(999.0)
 	var summoner: EnemyData = null
-	for e: EnemyData in (spawner.waves.data.waves[2] as WaveData).elite_group:
+	for e: EnemyData in (spawner.waves.data.waves[FoeHuntPlan.mid_wave(spawner.waves.data)] as WaveData).elite_group:
 		if e.aura and e.attack:
 			summoner = e
 	if summoner == null:

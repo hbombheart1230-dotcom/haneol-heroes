@@ -57,7 +57,7 @@ func _run() -> void:
 		sp.active = false  # 물결이 저절로 넘어가지 않게
 		var player := main.get_node("Player") as Player
 		player.grant_invulnerability(999.0)
-		var steps := [["처음", 0], ["중간", 1], ["중간우두머리", 2], ["우두머리", -1]]
+		var steps := [["처음", 0], ["중간", 1], ["중간우두머리", FoeHuntPlan.mid_wave(sp.waves.data)], ["우두머리", -1]]
 		for st in steps:
 			if st[1] >= 0:
 				sp.waves.index = st[1]
