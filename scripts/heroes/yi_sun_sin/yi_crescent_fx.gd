@@ -122,7 +122,8 @@ static func pull_at(s: BladeStormSkill, total: float) -> float:
 
 ## 휘두름 수 (= 그리는 초승달 수): 모은 만큼·패만큼 정해진 수 (0장 4, 많이 장마다 5·6·7·8). 막타를 늦춰도 수는 그대로, 간격(step)이 펴진다.
 static func swings(s: BladeStormSkill, total: float) -> int:
-	return maxi(floori((total - s.look.crescent.swing_base - SWING_END) / 0.12 + 0.001) + 1, 2)
+	var more := maxi(s.extra_cuts, 0)
+	return maxi(floori((total - more * s.extra_cut_time - s.look.crescent.swing_base - SWING_END) / 0.12 + 0.001) + 1, 2) + more / 3  # 많이 한 장 = 잔 칼 셋 = 초승달 하나
 
 
 ## 휘두름 간격 (초): 막타 앞 당김까지 빈 시간이 없게 고르게 편다 (사용자 12-28 '칼이랑 맞추고 좀 늦춰야'). 긴 칼바람은 자료 그대로.

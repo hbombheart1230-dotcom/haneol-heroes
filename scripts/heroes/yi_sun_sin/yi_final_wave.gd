@@ -114,6 +114,7 @@ static func hits(s: BladeStormSkill, ctx: SkillContext, center: Vector2, dir: Ve
 	var struck := sweep_hits(s, ctx, center, dir, dmg_hit)
 	var out := float(ctx.get_meta(EXIT_META, 0.0)) if exits(s) else 0.0
 	var g := shape(s, dir)
+	var gen := CastLife.zone_of(ctx)
 	for en in ctx.enemies_in_radius(center, s.radius + out):
 		if struck.has(en.get_instance_id()):
 			continue
@@ -124,10 +125,16 @@ static func hits(s: BladeStormSkill, ctx: SkillContext, center: Vector2, dir: Ve
 		var id := en.get_instance_id()
 		TickDelay.after(ctx.player, t, func() -> void:
 			var who: Enemy = instance_from_id(id) if is_instance_id_valid(id) else null
-			if ctx.stopped or who == null or not is_instance_valid(ctx.player) or ctx.player.is_dead():
+			if ctx.stopped or who == null or CastLife.over(ctx, gen):
 				return
-			if s.in_cone(center, dir, who.global_position) or absf((who.global_position - center).dot(dir.orthogonal())) <= float(g[1]) * 0.5:  # 그새 옆으로 빠진 적은 안 맞는다
-				dmg_hit.call(who))
+			var rel := who.global_position - center
+			if rel.dot(dir) <= 0.0:  # 그새 등 뒤로 돌아간 적은 안 맞는다
+				return
+			if s.in_cone(center, dir, who.global_position) or absf(rel.dot(dir.orthogonal())) <= float(g[1]) * 0.5:  # 그새 옆으로 빠진 적은 안 맞는다
+				var was := ctx.origin
+				ctx.origin = center  # 맞는 쪽도 시전 자리에서 바깥으로 (그새 영웅이 내달렸어도)
+				dmg_hit.call(who)
+				ctx.origin = was)
 
 
 ## 흰 줄이 rel 자리를 지나는 때 (떠난 뒤 초, 안 닿으면 -1). inside = 길이 끝 안 부채 안 (끝에서라도 꼭 닿은 것으로).

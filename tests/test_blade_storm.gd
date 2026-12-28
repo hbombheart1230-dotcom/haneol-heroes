@@ -184,7 +184,7 @@ func test_finish_small_stroke_takes_nothing_off_when_it_did_not_land() -> void:
 		e.health.modifiers[k] = HealthModifier.new(0, 0.0)
 	_run(0.05)
 	e.health.modifiers = keep
-	_run(s.look.crescent.pre_lead - 0.03 - 0.02)
+	_run(s.look.crescent.pre_lead - 0.03 - 0.05)
 	var before := _taken(e)
 	_run(0.1)
 	assert_int(_taken(e) - before).is_greater_equal(_last_of(s))

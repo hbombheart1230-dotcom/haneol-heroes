@@ -220,7 +220,6 @@ fx_beats = ExtResource("jr_kalbaram")
 counter_tags = PackedStringArray("big")
 growth = true
 top_plus_props = PackedStringArray("extra_cuts")
-extra_cut_time = 0.04
 id = &"haeil"
 display_name = "칼바람"
 air_pop_px = 35.0

@@ -56,7 +56,7 @@ static func _start(v: PlayerView, n: YiSweepStroke, r: YiStormRun, pull: float) 
 
 func _process(delta: float) -> void:
 	t += delta
-	if not is_instance_valid(rig) or run.left or run.cancelled or run.player.is_dead() or (run.finished and (view.is_moving() or run.player.is_dashing())):
+	if not is_instance_valid(rig) or run.left or run.cancelled or run.player.is_dead() or not view.rig_alias or (run.finished and (view.is_moving() or run.player.is_dashing())):
 		if run.left and is_instance_valid(stroke):
 			_to_shadow(stroke, run)
 		queue_free()

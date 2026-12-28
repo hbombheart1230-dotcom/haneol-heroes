@@ -105,7 +105,7 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	_swing = YiSwingStroke.on()  # 사임당 방식 시제품 (12-18): 정리판 그림 그대로, 칼질 박자대로 그어지며 자람
 	var flurry := look != null and look.flurry
 	var at := cut_times(n, total)
-	BladeStormFx.body(ctx, self, dir, total, func() -> bool: return not run.left)
+	BladeStormFx.body(ctx, self, dir, total, func() -> bool: return not run.left and not run.cancelled)
 	if is_line():  # 외줄기 (32): 초승달 넷이 한 줄로 날아간다 (BladeLineFly). 피해는 붓 그림이 꺼져 있어도 늘 들어가고, 그림만 _swing일 때 띄운다
 		BladeLineFly.fire(self, ctx, center, dir, total, func(en: Enemy) -> void:
 			ComboSteps.push_out(en, center, final_launch, final_knockback)

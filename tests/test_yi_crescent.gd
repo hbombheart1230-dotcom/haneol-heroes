@@ -272,5 +272,5 @@ func test_many_cards_add_one_stroke_each() -> void:
 	for k in 5:
 		s.extra_cuts = 3 * k
 		var total := s.cut_total(1.0)
-		assert_float(total).is_equal_approx(1.10 + 0.12 * k, 0.001)
+		assert_float(total).is_equal_approx(1.10 + 0.105 * k, 0.001)
 		assert_int(YiCrescentFx.rows(s, s.cut_count(1.0), YiFinalWave.hit_total(s, total))).override_failure_message("many %d" % k).is_equal(4 + k)

@@ -261,7 +261,7 @@ func test_shadow_swings_the_finale_with_the_stroke() -> void:
 		before_test()
 		player.facing = aim
 		_cast_and_walk()
-		var s := _slashing()[0] as YiStormShadow
+		var s := _slashing().back() as YiStormShadow  # 앞 바퀴의 그림자도 남아 있다
 		for k in 9:
 			var u := k / 8.0
 			var want: float = aim.angle() + lerpf(-s.sweep.x, s.sweep.x, u * u * (3.0 - 2.0 * u))

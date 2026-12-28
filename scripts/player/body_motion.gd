@@ -128,7 +128,7 @@ static func blink(p: Player, def: SkillDef, dirs: Array[Vector2], stops: bool = 
 					_play(view, m, k, m.blink_step, def.hero_over_fx, def.cast_lead))
 	_at(p, maxf(m.blink_step * dirs.size(), pull_at + m.pull_lead + 0.1 if pull else 0.0) + m.blink_return, func() -> void:
 		if is_instance_valid(view) and (not live.is_valid() or live.call()):
-			if m.blink_ghost and ghost_fx(view):
+			if m.blink_ghost and offset(view).length() > 1.0 and ghost_fx(view):
 				ghost_fx(view).leave_at(p.global_position + offset(view), String(m.anims[(m.anims.size() - 1) if pull else (dirs.size() - 1) % m.anims.size()]) if not m.anims.is_empty() else "", m.blink_ghost_color, m.blink_ghost_life)  # 당김 뒤는 끝 동작 자세
 			move(view, Vector2.ZERO, m))
 
