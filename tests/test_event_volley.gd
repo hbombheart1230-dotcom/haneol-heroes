@@ -100,3 +100,58 @@ func test_shimazu_logs_stay_in_their_circle() -> void:
 	assert_float(v.fitted_size(r * fx.boost()) * 0.5 * 0.97).is_less_equal(r * 1.1)
 	assert_bool(v.fit_exact and v.fit_uncapped).is_true()
 	assert_float(v.piece_pop + v.piece_push + v.piece_scatter).is_equal(0.0)
+
+
+## 징 돌격: 치는 틀에 첫째가 영웅 자리, 예고가 시작될 땐 모두 화면(반 높이 587) 밖, 저마다 다른 걸음·크기.
+func test_gong_runners_pass_the_hero_when_it_strikes() -> void:
+	var ev := _event("silla_gong_charge")
+	var d := ev.data.run
+	assert_int(d.men.size()).is_between(3, 5)
+	assert_vector(EventRunFx.place(d, Vector2(50, 60), Vector2.DOWN, 65.0, 0, 0.0)).is_equal(Vector2(50, 60))
+	var pace := {}
+	for i in d.men.size():
+		pace[d.men[i].z] = true
+		var at := EventRunFx.place(d, Vector2.ZERO, Vector2.DOWN, ev.data.half_width, i, 0.0)
+		assert_float(absf(at.x)).is_less(ev.data.half_width)
+		assert_float(EventRunFx.place(d, Vector2.ZERO, Vector2.DOWN, 65.0, i, -d.lead).y).is_less(-540.0)
+	assert_int(pace.size()).is_equal(d.men.size())
+	assert_float(d.speed).override_failure_message("때려 잡는 적과 헷갈리지 않게 훨씬 빨리").is_greater(d.who.move_speed * 3.0)
+
+
+## 디딘 발은 땅에 박힌다: 몸이 나간 만큼 발은 뒤로 (한 칸 안에서도).
+func test_runner_feet_stay_on_the_ground() -> void:
+	var d := (_data("silla_gong_charge")).run
+	var plant := NAN
+	for s in range(0, int(d.planted)):
+		var g := EventRunFx.gait(d, s)
+		assert_int(g[3]).is_equal(0)
+		if is_nan(plant):
+			plant = s + float(g[1])
+		assert_float(s + float(g[1])).is_equal_approx(plant, 0.01)
+	assert_float(EventRunFx.gait(d, d.planted + d.flight * 0.5)[2]).is_equal_approx(1.0, 0.01)
+	assert_int(EventRunFx.gait(d, d.planted + d.flight + 1.0)[0]).is_equal(4)
+
+
+func test_runners_are_not_enemies_and_leave() -> void:
+	var ev := _event("silla_gong_charge")
+	ev.begin_warn()
+	ev.clock.warn = 0.4
+	ev.run._process(0.016)
+	assert_bool(ev.run.visible).is_true()
+	assert_int(get_tree().get_nodes_in_group(Enemy.GROUP).size()).is_equal(0)
+	ev.clock.warn = -1.0
+	ev.strike()
+	assert_vector(ev.run._bodies[0].position - ev.run.d.who.sprite_offset * ev.run.d.who.art_scale).is_equal_approx(ev.run._mid, Vector2(1, 12))
+	for i in 200:
+		ev.run._process(0.016)
+	assert_bool(ev.run.visible).is_false()
+
+
+func test_runners_fold_with_the_event() -> void:
+	var ev := _event("silla_gong_charge")
+	ev.begin_warn()
+	ev.clock.warn = 0.4
+	ev.run._process(0.016)
+	ev.clock.warn = -1.0
+	ev.run._process(0.016)
+	assert_bool(ev.run.visible).is_false()

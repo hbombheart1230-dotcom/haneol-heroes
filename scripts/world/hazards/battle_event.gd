@@ -28,6 +28,8 @@ var art: EventArt
 var drop: EventDropFx
 ## 줄을 따라 날아와 꽂히는 화살 (data.volley가 있을 때만).
 var volley: EventVolley
+## 띠를 따라 달려 지나가는 적 (data.run이 있을 때만).
+var run: EventRunFx
 ## 판마다 한 번 역사 장면의 때 (data.trigger가 CLOCK이 아닐 때만, 12-16 안 가).
 var set_piece: SetPieceTrigger
 ## 화면을 쓰는 판정 (data.sweep이 있을 때만).
@@ -54,6 +56,9 @@ func _init(d: BattleEventData) -> void:
 	volley = EventVolley.make(self)
 	if volley:
 		add_child(volley)
+	run = EventRunFx.make(self)
+	if run:
+		add_child(run)
 	if d.show:
 		show_node = AllyShow.new(d.show, self)  # 아군 모습 (배·기병·신기전) — 읽기만 한다
 		add_child(show_node)
@@ -152,6 +157,8 @@ func begin_warn() -> void:
 		drop.begin()
 	if volley:
 		volley.begin()
+	if run:
+		run.begin()
 	_play(data.warn_sfx, 1.0)
 	queue_redraw()
 	rim.queue_redraw()
@@ -170,6 +177,8 @@ func strike() -> void:
 		drop.strike()
 	if volley:
 		volley.strike()
+	if run:
+		run.strike()
 	if sweep:
 		last_enemy_hits = sweep.strike()
 	elif data.hits_enemies():

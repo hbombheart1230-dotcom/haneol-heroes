@@ -101,6 +101,8 @@ enum Trigger { CLOCK, BOSS_ENTER, LAST_WAVE, BOSS_BREAK }
 @export var drop: EventDropData
 ## 줄 사건에서 정말 날아와 꽂히는 화살 (EventVolley, 36). flare도 있으면 꽂힌 자리마다 작은 불.
 @export var volley: BossHitData
+## 줄 사건에서 띠를 따라 정말 달려 지나가는 적 (EventRunFx, 36). 그림만.
+@export var run: EventRunData
 ## 누가 하는지 보이는 모습 (배·기병·신기전, AllyShowData). 비면 먹 번짐·테만.
 @export var show: AllyShowData
 ## 아군 장면 부르기 단추 (AllyCallButton, 12-17): 둥근 단추 그림 (붓 그림, Codex image_gen)·다 찼을 때 줄에 쓰는 이름.
