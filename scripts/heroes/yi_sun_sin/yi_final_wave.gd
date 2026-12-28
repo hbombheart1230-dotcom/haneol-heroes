@@ -18,7 +18,7 @@ static func hit_total(s: BladeStormSkill, span: float) -> float:
 		return span
 	var m := s.look.body_motion
 	var step := m.blink_step if m != null and m.blink_step > 0.0 else 0.12
-	var least := step + YiCrescentFx.SWING_END + (m.pull_lead if m != null else 0.17)
+	var least := step + YiCrescentFx.SWING_END + (m.pull_lead if m != null else 0.22)
 	return minf(maxf(span - s.look.crescent.finale_early, least), span)
 
 

@@ -18,4 +18,4 @@ blink_hold = 0.0
 blink_ghost = true
 rig_alias = true
 blink_half_deg = 77.0
-pull_lead = 0.17
+pull_lead = 0.22

@@ -119,7 +119,7 @@ const SWING_END := 0.1  ## 휘두름이 시작한 뒤 이 초 안에 칼이 앞�
 ## 막타 앞 당김이 시작하는 때 (BodyMotion.blink pull_at): 막타(total, YiFinalWave.hit_total)에 칼이 앞을 지난다.
 static func pull_at(s: BladeStormSkill, total: float) -> float:
 	var m := s.look.body_motion if s.look else null
-	return total - (m.pull_lead if m != null else 0.17)
+	return total - (m.pull_lead if m != null else 0.22)
 
 
 ## 휘두름 수 (= 그리는 초승달 수): 당김이 시작하기 전에 끝까지 휘두를 수 있는 만큼.
