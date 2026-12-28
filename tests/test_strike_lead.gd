@@ -6,10 +6,13 @@ const DT := 1.0 / 60.0
 
 var player: Player
 var _was: Feedback
+var _skip: PackedStringArray
 
 
 func before_test() -> void:
 	_was = Feedback.instance
+	_skip = StrikeLeadData.data().skip
+	StrikeLeadData.data().skip = PackedStringArray()
 	var f := auto_free(Feedback.new()) as Feedback
 	f.fx = auto_free(FxLayer.new())
 	add_child(f.fx)
@@ -27,6 +30,7 @@ func after_test() -> void:
 	EnemyAttack.active_windups = 0
 	EnemyLeap.live = 0
 	Feedback.instance = _was
+	StrikeLeadData.data().skip = _skip
 
 
 func _open(id: String, move: String) -> Enemy:
@@ -171,3 +175,31 @@ func test_picture_is_strongest_on_the_hit_frame() -> void:
 		if it.has("size") and a[0] is Array and it.has("rot"):
 			assert_float(float(it["t"]) - float(it["early"])).is_equal_approx(0.0, 0.001)
 			assert_float(float(it["life"]) - float(it["t"])).is_greater(0.1)
+
+
+## 뺀 기술은 예전 그대로: 미리 긋지 않고, 몸도 멈칫하지 않는다. 목록의 이름은 모두 지금 있는 적의 것.
+func test_skipped_move_is_untouched() -> void:
+	StrikeLeadData.data().skip = _skip
+	assert_bool(_skip.is_empty()).is_false()
+	var e := _open("waegun_commander", "군기 꽂기")
+	assert_bool(StrikeLeadData.skips(e, e.attack.data)).override_failure_message(StrikeLeadData.key(e, e.attack.data)).is_true()
+	assert_object(MetaRef.live(e, StrikeLead.META)).is_null()
+	assert_bool(SlamBeat.breathes(e)).is_false()
+
+
+## 다 그어진 획은 미리 그은 만큼 머물렀다가 마른다: 맞은 뒤 보이는 시간이 예전보다 짧지 않다.
+func test_stroke_stays_as_long_as_before() -> void:
+	var e := _open("waegun_commander", "부채바람 세 자락")
+	var lead := MetaRef.live(e, StrikeLead.META) as StrikeLead
+	_run(e)
+	var x := _strokes().back() as ElementStrokeFx
+	EnemyAttackFx.strike(e)
+	var full := x.data.draw_on + x.delay
+	var t := 0.0
+	while is_instance_valid(x) and not x.is_queued_for_deletion() and t < 3.0:
+		if is_instance_valid(lead) and not lead.is_queued_for_deletion():
+			lead._process(DT)
+		if x.is_processing():
+			x._process(DT)
+		t += DT
+	assert_float(t).is_greater_equal(full + x.data.hold + x.data.dry - 0.05 if is_instance_valid(x) else full)

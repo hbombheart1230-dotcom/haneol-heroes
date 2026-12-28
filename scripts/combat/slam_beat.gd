@@ -30,7 +30,7 @@ static func rank(e: Enemy) -> int:
 
 static func breathes(e: Enemy) -> bool:
 	var a := e.attack
-	return a != null and a.state == EnemyAttack.State.WINDUP and not LateStop.on(a) and rank(e) >= 0 and big(e, a.data)
+	return a != null and a.state == EnemyAttack.State.WINDUP and not LateStop.on(a) and rank(e) >= 0 and big(e, a.data) and not StrikeLeadData.skips(e, a.data)
 
 
 ## 몸이 보는 예고 진행 (0~1): 꼭대기(휘두름 swing초 앞)에서 BREATH초 멎고, 휘두름은 제 빠르기 그대로.
@@ -54,7 +54,7 @@ static func still(e: Enemy) -> bool:
 ## 치는 순간 (EnemyAttackFx.strike): 땅의 답. 돌진은 몸이 멈춘 자리에서. 이어치는 묶음·필살은 마지막 타만 (화면이 시끄럽지 않게).
 static func answer(e: Enemy, d: EnemyAttackData) -> void:
 	var r := rank(e)
-	if r < 0 or not big(e, d) or not (StrikeLead.fits(e, d) or _bare_charge(e, d)) or d.follow_up != null:
+	if r < 0 or not big(e, d) or StrikeLeadData.skips(e, d) or not (StrikeLead.fits(e, d) or _bare_charge(e, d)) or d.follow_up != null:
 		return
 	if d.kind == EnemyAttackData.Kind.CHARGE:
 		if r > 0:
@@ -74,14 +74,6 @@ static func _bare_charge(e: Enemy, d: EnemyAttackData) -> bool:
 	var fx := e.data.attack_fx
 	var own := EliteBrush.of(e)
 	return d.kind == EnemyAttackData.Kind.CHARGE and (own == null or own.charge == null) and RoadFx.of(fx, d) == null and not (BossHitFx.pick(e, d, fx) is BossHitData)
-
-
-## 맞닿음 그림을 언제 놓나: 돌진은 몸이 띠 끝에 거의 닿을 때 (예전엔 몸보다 먼저 끝에서 터졌다), 나머지는 바로.
-static func at_stop(e: Enemy, d: EnemyAttackData, draw: Callable) -> void:
-	if d.kind == EnemyAttackData.Kind.CHARGE and d.charge_time > 0.1 and e.is_inside_tree():
-		e.create_tween().tween_callback(draw).set_delay(d.charge_time * 0.6)
-	else:
-		draw.call()
 
 
 static func _ground(e: Enemy, reach: float, r: int, at: Vector2 = Vector2.INF) -> void:

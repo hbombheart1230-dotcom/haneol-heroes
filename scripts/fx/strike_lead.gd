@@ -25,6 +25,8 @@ var _held: Array[Node] = []  # 맞는 틀까지 감춘 노드 (먼지 등)
 var _arts: Array = []  # [목록, 조각, 다 그어지는 나이]
 var _marks: Array = []  # [목록, 조각]: 맞는 틀에 넣을 것
 var _calls: Array[Callable] = []
+var _done := false  # 넘겨준 뒤
+var _keep: Array = []  # 넘겨준 뒤 머무는 것 [획 또는 조각, 멈춘 나이, 남은 초]
 
 
 ## 맞은 뒤 흐른 초 (순수): 미리 그은 그림은 맞은 때부터 센다 — 몸·발 고리를 비키는 흐려짐(BossClearView)이 맞기 전에 오지 않게.
@@ -83,9 +85,9 @@ static func land(e: Enemy, d: EnemyAttackData) -> bool:
 	return true
 
 
-## 미리 긋는 공격인가: 획·그림으로 치는 것만. 돌진은 달리는 몸이 끄는 획이라 몸과 함께 (SlamBeat.at_stop), 맞는 순간 터지는 그래픽·디버프 제 그림·화살·이미 미리 긋는 획(before_hit)은 아니다.
+## 미리 긋는 공격인가: 획·그림으로 치는 것만. 돌진은 달리는 몸이 끄는 획이라 몸과 함께, 맞는 순간 터지는 그래픽·디버프 제 그림·화살·이미 미리 긋는 획(before_hit)은 아니다.
 static func fits(e: Enemy, d: EnemyAttackData) -> bool:
-	if d.kind == EnemyAttackData.Kind.SHOOT or d.kind == EnemyAttackData.Kind.CHARGE or BossDebuff.own_art(d) or (BossFrenzySkill.is_move(d) and d.debuff != null):
+	if d.kind == EnemyAttackData.Kind.SHOOT or d.kind == EnemyAttackData.Kind.CHARGE or BossDebuff.own_art(d) or (BossFrenzySkill.is_move(d) and d.debuff != null) or StrikeLeadData.skips(e, d):
 		return false
 	var own := EliteBrush.of(e)  # 제 붓 획을 가진 정예·중장: 스스로 맞기 전부터 긋고 땅도 답한다 (두 번 긋지 않게)
 	if own and (EliteBrush.led(own, d) or (own.cut and EliteBrush.slashes(d))):
@@ -106,7 +108,10 @@ static func fits(e: Enemy, d: EnemyAttackData) -> bool:
 	return s == null or not (s.jars.has(id) or s.spike_leaps.has(id) or s.bursts.has(id))
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if _done:
+		_stay(delta)
+		return
 	var a := enemy.attack if is_instance_valid(enemy) else null
 	if a == null or a.data != data or a.windup_serial != _serial or a.state != EnemyAttack.State.WINDUP:
 		_drop()
@@ -210,7 +215,7 @@ func _layers() -> Array[VfxDecals]:
 ## 다 그어지는 나이 (0 = 그어지는 획이 아님).
 static func _full(n: Node) -> float:
 	if n is ElementStrokeFx:
-		return (n as ElementStrokeFx).data.draw_on
+		return (n as ElementStrokeFx).data.draw_on + maxf((n as ElementStrokeFx).delay, 0.0)  # 뒤따르는 획까지 맞는 틀에 다
 	if n is BladeCutFx or n is PushStrokeFx or n is FlowRibbonFx or n is FlowLineFx:
 		return float(n.data.draw)
 	return 0.0
@@ -268,11 +273,19 @@ func _release() -> void:
 	_age(1.0)
 	_inside(false)
 	for a in _arts:
-		a[1]["life"] = float(a[1]["life"]) + float(a[2])  # 맞은 뒤에 머무는 시간은 예전만큼 (짧은 겹이 맞는 틀에 사라지지 않게)
-		a[1]["early"] = float(a[2])
+		var it: Dictionary = a[1]
+		if it.has("size") and it.has("rot") and not it.has("start"):  # 그림: 맞은 뒤에 머무는 시간은 예전만큼 (짧은 겹이 맞는 틀에 사라지지 않게)
+			it["life"] = float(it["life"]) + float(a[2])
+			it["early"] = float(a[2])
+		else:
+			it["life"] = maxf(float(it["life"]), float(a[2]) + 0.05)
+			_keep.append([it, float(a[2]), float(a[2])])
 	for s in _strokes:
 		if is_instance_valid(s[0]):
-			(s[0] as Node).set_process(true)
+			_keep.append([s[0], float(s[1]), float(s[1])])
+	_strokes.clear()
+	_arts.clear()
+	_done = true
 	for n in _held:
 		if is_instance_valid(n):
 			n.set_process(true)
@@ -281,7 +294,24 @@ func _release() -> void:
 		(m[0] as Array).append(m[1])
 	for c in _calls:
 		c.call()
-	queue_free()
+
+
+## 맞은 뒤: 다 그어진 획은 미리 그은 만큼 그대로 머물렀다가 제 시계로 마른다 (예전보다 일찍 마르지 않게).
+func _stay(delta: float) -> void:
+	for i in range(_keep.size() - 1, -1, -1):
+		var k: Array = _keep[i]
+		k[2] -= delta
+		if k[0] is Dictionary:
+			k[0]["t"] = k[1]
+		elif not is_instance_valid(k[0]):
+			_keep.remove_at(i)
+			continue
+		if k[2] <= 0.0:
+			if not (k[0] is Dictionary):
+				(k[0] as Node).set_process(true)
+			_keep.remove_at(i)
+	if _keep.is_empty():
+		queue_free()
 
 
 func _drop() -> void:
