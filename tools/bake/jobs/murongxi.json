@@ -12,6 +12,7 @@
   },
   "lossy_quality": 0.5,
   "live3d_id": "yodong_murongxi",
+  "live3d_room": 1.07,
   "live3d_render_scale": 2.0,
   "live3d_turn": 6.0,
   "live3d_run_px": 72.4,

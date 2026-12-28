@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EdgeBankData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/edge_bank_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+resource_name = "노량 갯벌 (37): 풀 없이 젖은 뻘의 짙은 그늘만"
+blades = 0
+shadow_width = 80.0
+shadow_color = Color(0.03, 0.03, 0.05, 0.26)
+seed = 43

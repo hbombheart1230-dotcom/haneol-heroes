@@ -2,6 +2,7 @@
   "name": "cc2_mantis",
   "model": "res://assets/models/meshy/cc_mantis/animated.glb",
   "ortho_size": 2.4,
+  "live3d_room": 1.07,
   "frame": 224,
   "style": "ink",
   "ink": {
