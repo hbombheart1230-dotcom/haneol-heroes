@@ -114,11 +114,12 @@ static func wash(t: float) -> float:
 ## 머리: 갈기 → 머리 → 수염. 왼쪽을 볼 때는 위아래를 뒤집은 머리로 바뀐다: 갈기는 넘어가고, 머리는 크기 그대로 짧게 겹쳐 넘긴다 (누르면 종잇장처럼 납작했다, 35).
 func _head(u: float, a: float) -> void:
 	var at := plan.spine[0] + view().position
+	var soon := plan.on(plan.head_way(u + 1.0 / d.roll_rate)).x.normalized().x  # 넘어가는 시간의 절반만큼 앞의 쪽: 곧장 아래를 볼 때 넘어가 턱이 위로 간 채 돌지 않는다
 	if _rolled_at == INF:
-		_goal = 1.0 if plan.face.x >= 0.0 else -1.0
+		_goal = 1.0 if soon >= 0.0 else -1.0
 		_roll = _goal
-	elif absf(plan.face.x) > 0.15:  # 곧장 내려오는 동안 오락가락하지 않게
-		_goal = signf(plan.face.x)
+	elif absf(soon) > 0.05:  # 곧장 내려오는 동안 오락가락하지 않게
+		_goal = signf(soon)
 	_roll = move_toward(_roll, _goal, maxf(u - _rolled_at, 0.0) * d.roll_rate) if _rolled_at != INF else _roll
 	_rolled_at = u
 	var turn := Transform2D(plan.face.angle() + 0.13 * sin(u * 8.3), at)
