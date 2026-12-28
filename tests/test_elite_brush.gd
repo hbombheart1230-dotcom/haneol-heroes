@@ -174,8 +174,8 @@ func test_real_moves_draw_strokes_on_the_strike() -> void:
 		assert_bool(seen.has(k)).override_failure_message(str(k)).is_true()
 
 
-## 한 바퀴 베기도 획은 온 고리로 닫히지 않는다.
-func test_garden_spins_stay_open() -> void:
+## 한 바퀴 베기는 획도 둘레를 다 돌되, 두 끝이 맞닿은 고리로 닫히지 않는다 (안에서 시작해 판정 끝으로).
+func test_garden_spins_go_all_round_but_stay_open() -> void:
 	var was := Feedback.instance
 	var fx := _stage()
 	var d := _attack(K.CONE)
@@ -187,7 +187,9 @@ func test_garden_spins_stay_open() -> void:
 	assert_int(_count(fx)).is_greater_equal(2)
 	for n in fx.get_children():
 		if n is ElementStrokeFx:
-			assert_float(rad_to_deg((n as ElementStrokeFx).half) * 2.0).is_less_equal(200.5)
+			var s := n as ElementStrokeFx
+			assert_float(rad_to_deg(s.half) * 2.0).is_greater_equal(360.0)
+			assert_float(s.point(1.0).length() - s.point(0.0).length()).is_greater(20.0)
 
 
 ## 획 자료에 없는 칸 이름은 조용히 버려진다 (조각 테두리가 획 쪽에 적혀 있던 것).
