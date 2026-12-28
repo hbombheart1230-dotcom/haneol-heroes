@@ -2,6 +2,7 @@
   "name": "biryeo_soldier",
   "model": "res://assets/models/meshy/biryeo_soldier/animated.glb",
   "ortho_size": 2.2,
+  "stride_m": 3.0112,
   "frame": 160,
   "style": "ink",
   "ink": {
@@ -22,8 +23,8 @@
     {
       "key": "run",
       "src": "Run 2",
-      "frames": 6,
-      "fps": 10.0,
+      "frames": 12,
+      "fps": 20.0,
       "loop": true
     },
     {
