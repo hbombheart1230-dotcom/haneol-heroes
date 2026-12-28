@@ -37,6 +37,8 @@ func _process(_delta: float) -> void:
 		if top or _top_was:
 			fill_top.queue_redraw()  # 채움은 차오르니 매 틀, 위 층에 있을 때만
 		_top_was = top
+		if on and enemy.tell_floor:
+			enemy.tell_floor.late()
 	_was = on
 	if on:
 		_rank()

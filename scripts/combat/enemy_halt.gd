@@ -18,7 +18,7 @@ static func tick_freeze(e: Enemy, delta: float) -> void:
 			if e._freeze_left <= 0.0:
 				e._bite_px = 0.0
 		EnemySprite.pose(e, px if Engine.get_physics_frames() % 2 == 0 else -px)
-	e.queue_redraw()
+	TellFloor.touch(e)
 
 
 ## 우두머리·중간 우두머리가 예고 중이고 '예고 중엔 안 멈춤'이 켜져 있나 (EnemyAIData.boss_windup_keeps_going).
@@ -74,7 +74,7 @@ static func drift(e: Enemy, delta: float) -> void:
 	if e.sprite:
 		EnemySprite.update(e, false)
 		e.sprite_lively = true  # 풀린 첫 걸음에 공격 자세로 바로 돌아가게
-	e.queue_redraw()
+	TellFloor.touch(e)
 
 
 ## 맞은 적만 seconds초 멈추고 떨린다 (Enemy.freeze, Smash식 개별 히트스톱). 더 긴 쪽 유지.

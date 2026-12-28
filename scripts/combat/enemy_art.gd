@@ -85,14 +85,15 @@ static func draw(e: Enemy) -> void:
 
 
 ## 공격 직후 경직(빈틈): 머리 위 흰 먹 소용돌이 (이때 치면 더 아프다).
-static func _opening(e: Enemy) -> void:
+static func _opening(e: Enemy, on: CanvasItem = null) -> void:
 	var a := e.attack
 	if a == null or a.state != EnemyAttack.State.RECOVER:
 		return
+	var c := on if on else e as CanvasItem
 	var top := Vector2(0, -e.body_radius * 2.4)
 	var spin := -Time.get_ticks_msec() * 0.006
-	InkPaint.arc(e, top, e.body_radius * 0.55, spin, spin + PI * 1.5, 8.0, Color(Ink.INK, 0.55), 7)  # 붓 소용돌이: 먹 밑 + 흰 획
-	InkPaint.arc(e, top, e.body_radius * 0.55, spin, spin + PI * 1.5, 5.0, Color(Ink.PAPER, 0.95), 7)
+	InkPaint.arc(c, top, e.body_radius * 0.55, spin, spin + PI * 1.5, 8.0, Color(Ink.INK, 0.55), 7)  # 붓 소용돌이: 먹 밑 + 흰 획
+	InkPaint.arc(c, top, e.body_radius * 0.55, spin, spin + PI * 1.5, 5.0, Color(Ink.PAPER, 0.95), 7)
 
 
 ## 예고 그리는 부분: 채움(바닥, 적 노드)과 테두리(기술 효과 위 층, TelegraphRim). 색 규칙 B (사용자 2026-11-24).
@@ -102,11 +103,20 @@ const RIM := 2
 
 ## 예고 영역: 인주 빛으로 차오르고 먹선 테두리. 테두리는 TelegraphRim이 있으면 그쪽(기술 효과 위)에서 그린다.
 static func _telegraph(e: Enemy) -> void:
+	if TellFloor.holds(e):
+		return  # 졸병: 몸 뒤 층이 따로 그린다
 	_opening(e)
 	if not e.has_node(^"TelegraphRim"):
 		telegraph_part(e, e, FILL | RIM)
 	elif not fill_on_top(e):  # 영웅 가까운 예고의 채움은 TelegraphRim 밑 층이 그린다
 		telegraph_part(e, e, FILL)
+
+
+## TellFloor가 그리는 몫: 빈틈 소용돌이와 바닥 채움 (_telegraph의 졸병 갈래와 같은 그림).
+static func floor_part(e: Enemy, c: Node2D) -> void:
+	_opening(e, c)
+	if not fill_on_top(e):
+		telegraph_part(e, c, FILL)
 
 
 ## 이 적의 예고 채움을 영웅·효과 위 층에 그리나: 영웅이 적 또는 예고 과녁에서 tell_near_top_px 안.

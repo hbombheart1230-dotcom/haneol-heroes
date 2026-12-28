@@ -46,6 +46,8 @@ var sprite_dir := -1
 var sprite_name: StringName = &""
 ## 구워진 스프라이트 (data.sprite_sheet가 있을 때).
 var sprite: AnimatedSprite2D
+## 예고 채움을 따로 그리는 층 (졸병만, TellFloor).
+var tell_floor: TellFloor
 ## 예고 공격 (data.attack이 있을 때만).
 var attack: EnemyAttack
 ## 넉백 속도 (매 프레임 감쇠).
@@ -168,6 +170,7 @@ func _ready() -> void:
 	rim.enemy = self
 	add_child(rim)
 	EnemySetup.apply(self)  # 데이터로 수치·체력·예고 공격·움직임 판단·그림·맞는 반응·무게 등급
+	TellFloor.attach(self)
 	add_to_group(GROUP)
 	EnemySteer.roster += 1  # 같이 쓰는 적 목록을 새로 (EnemySteer.peers)
 	health.damaged.connect(_on_damaged)
@@ -255,7 +258,7 @@ func _physics_process(delta: float) -> void:
 			charge_run.tick(self, delta)
 		busy = attack.is_busy()
 		if busy:
-			queue_redraw()
+			TellFloor.touch(self)  # 바뀐 것만 다시
 			if data and data.is_boss:
 				BossHell.windup_tick(self)  # 지옥 방향 틀기 (정해 둔 차례만)
 			if brain:
@@ -299,7 +302,7 @@ func _physics_process(delta: float) -> void:
 	unstick.tick(self, delta, want)
 	if _flash > 0.0:
 		_flash = maxf(_flash - delta, 0.0)
-		queue_redraw()
+		TellFloor.touch(self)
 
 
 func _on_damaged(_entity: Node, _type: HealthActionType.Enum, _amount: int, _inc: int, _mul: float, applied: int) -> void:
@@ -344,6 +347,7 @@ func _on_died(_entity: Node) -> void:
 
 
 func _draw() -> void:
+	TellFloor.body_drawn(self)
 	if has_meta(EnemyDeathPose.META):
 		return  # 쓰러진 몸: 이름표·막대·예고 없이 그림만
 	EnemyArt.draw(self)
