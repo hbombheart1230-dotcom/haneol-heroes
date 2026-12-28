@@ -58,5 +58,8 @@ func test_ring_riders_have_mounted_sheets_same_timing() -> void:
 		assert_str(d.sprite_sheet.resource_path).is_equal("res://assets/sprites/%s/%s.tres" % [id, id])
 		for a in old.anim_names:
 			assert_bool(d.sprite_sheet.has_anim(a)).override_failure_message("%s %s" % [id, a]).is_true()
-			assert_int(d.sprite_sheet.frame_count(a)).is_equal(old.frame_count(a))
+			if old.is_loop(a):  # 도는 동작은 한 바퀴 초 (비려 졸병 달리기 12칸·20fps, 12-28 — 고리 기마는 6칸·10fps 그대로)
+				assert_float(EnemyMotion.loop_sec(d.sprite_sheet, a)).is_equal_approx(EnemyMotion.loop_sec(old, a), 0.001)
+			else:
+				assert_int(d.sprite_sheet.frame_count(a)).is_equal(old.frame_count(a))
 		assert_int(d.sprite_sheet.frame_size).is_equal(192)

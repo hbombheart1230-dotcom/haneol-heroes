@@ -181,3 +181,41 @@ func test_aim_dir_per_cell_and_direction() -> void:
 	assert_vector(LevelWeapon.aim_dir(anim, 6, 1)).is_equal_approx(Vector3(-1, 0, 0), Vector3.ONE * 0.001)
 	assert_vector(LevelWeapon.aim_dir(anim, 0, 5)).is_equal(Vector3.ZERO)
 	assert_vector(LevelWeapon.aim_dir({}, 0, 0)).is_equal(Vector3.ZERO)
+
+
+## 12-29 "이 적들은 예비동작이 안 보여": 칼날이 골반·허벅지·덤 뼈에 묶여 팔만 올라가고 칼은 허리에 남던 넷 → 칼날·주먹이 손뼈에.
+## 하한 = 가공 때 캡슐 안 정점보다 조금 낮게. grow로 넓힌 정점은 세지 않는다.
+func test_noryang_and_ronin_swords_follow_the_hand() -> void:
+	for n: String in ["myeong_ronin", "tsushima_ronin", "noryang_ninja"]:
+		assert_int(_bound_in_packed(n, n)).override_failure_message(n).is_greater(300)
+	assert_int(_bound_in_packed("noryang_lantern", "noryang_lantern", 0)).is_greater(300)
+	assert_int(_bound_in_packed("noryang_lantern", "noryang_lantern", 1)).is_greater(3000)  # 등불은 왼손에
+
+
+## tear (12-29 등불 무사): 손에 묶은 것과 몸을 잇는 세모만 빠지고, 손·아래팔과 잇는 것과 나머지는 남는다.
+func test_tear_drops_only_triangles_between_the_held_thing_and_the_body() -> void:
+	var sel := PackedByteArray([1, 1, 1, 0, 0, 0])  # 0~2 든 것, 3 치마(뼈 1), 4 손목(뼈 2), 5 몸(뼈 1)
+	var bones := PackedInt32Array([0, 0, 0, 1, 2, 1])
+	var weights := PackedFloat32Array([1, 1, 1, 1, 1, 1])
+	var idx := PackedInt32Array([0, 1, 2, 1, 2, 3, 0, 1, 4, 3, 5, 5])
+	var left := RigidWeapon.tear(idx, sel, bones, weights, PackedByteArray([1, 0, 1]))
+	assert_array(Array(left)).is_equal([0, 1, 2, 0, 1, 4, 3, 5, 5])
+
+
+## 12-29 쌍칼 조장: 왼칼 소품이 손에서 0.6 m 떨어져 떠 있었다 → 작업의 pos·rot대로, 두 칼자루가 같은 만큼 손 가까이.
+func test_twin_blade_left_katana_sits_in_the_left_hand() -> void:
+	var model: Node = auto_free((load("res://assets/live3d/ny_twin_blade/model.scn") as PackedScene).instantiate())
+	var near := {}
+	for att: BoneAttachment3D in model.find_children("*", "BoneAttachment3D", true, false):
+		var mi := att.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+		var xf := Transform3D.IDENTITY
+		var at: Node = mi
+		while at != att:
+			xf = (at as Node3D).transform * xf
+			at = at.get_parent()
+		var best := INF
+		for v: Vector3 in mi.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			best = minf(best, (xf * v).length())
+		near[att.bone_name] = best
+	assert_float(near["RightHand"]).is_less(0.15)
+	assert_float(near["LeftHand"]).is_less(0.15)
