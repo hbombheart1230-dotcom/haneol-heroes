@@ -178,7 +178,7 @@ func test_no_shot_at_soldiers_who_come_after_the_big_hit() -> void:
 func test_late_comer_gets_his_shot() -> void:
 	var ev := _event()
 	var v := ev.host.view_rect()
-	var foe := _soldier(v.position + v.size * Vector2(0.3, 0.1) - Vector2(v.size.x * 0.3 + 40.0, 0.0))
+	var foe := _soldier(v.position + v.size * Vector2(0.3, 0.6) - Vector2(v.size.x * 0.3 + 40.0, 0.0))
 	ev.begin_warn()
 	var painter: RefCounted = ev.show_node._ships
 	painter._launch(-0.12)
