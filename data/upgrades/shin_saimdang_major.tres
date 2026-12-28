@@ -33,7 +33,7 @@ vfx_level_gain = 1
 id = &"major_butterflies"
 auto = true
 word = "나비가 번진다"
-line = "물린 적에서 나비가 난다"
+line = "문 자리에서 나비가 난다"
 title = "풀벌레 · 화접도"
 description = "벌레가 두 입 물면 나비 둘로 번져
 옆 적에게 날아간다"
