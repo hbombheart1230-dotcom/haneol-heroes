@@ -3,7 +3,7 @@ extends SceneTree
 ## 같은 순간의 적 없는 화면(<이름>_bg.png)도 같이 찍어 적과 바닥의 대비를 잴 수 있게 한다.
 ## godot --path . --resolution 720x1280 -s res://tools/shots/read_audit_shot.gd -- <출력 폴더> <전장:영웅> ...
 
-const CROWD_WAVE := 3  # 둘째 구역의 둘째 물결 (0부터)
+const CROWD_WAVE := 2  # 둘째 구역의 첫 물결 (중장은 넷째, 12-28) (0부터)
 const CROWD_ZONE := 1
 const BOSS_ZONE := 2
 const CROWD_AT := [4.0, 6.0, 8.0, 10.5]
