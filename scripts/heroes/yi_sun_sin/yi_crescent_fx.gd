@@ -84,7 +84,19 @@ static func row_time(l: YiCrescentData, j: int, r: int, total: float, s: BladeSt
 		var waves := 2 if r < 8 else 3
 		var wi := mini(j * waves / maxi(r, 1), waves - 1)
 		return total * lerpf(l.line_t.x, l.line_t.y, (float(wi) + float(w.x) / maxf(w.y, 1)) / waves)
+	if l.beat_sync and s != null:
+		return _beat_time(l, j, r, total, s)
 	return total * lerpf(l.row_t.x, l.row_t.y, float(j) / maxf(r - 1, 1))
+
+
+## 줄 j가 묶인 휘두름: 막타 앞 휘두름들에 줄을 고르게 나눈다 (줄이 많으면 한 휘두름에 이어 둘).
+static func _beat_time(l: YiCrescentData, j: int, r: int, total: float, s: BladeStormSkill) -> float:
+	var m := s.look.body_motion if s.look else null
+	var step := m.blink_step if m != null and m.blink_step > 0.0 else 0.12
+	var beats := maxi(floori(total / step) - 1, 1)
+	var b := mini(j * beats / maxi(r, 1), beats - 1)
+	var first := int(ceil(float(b * r) / beats))
+	return minf(float(b) * step + l.beat_end[b % l.beat_end.size()] + l.beat_pair_gap * (j - first), total - 0.02)
 
 
 ## 첫 줄 거리: 긴 칼바람(줄 모드)만 영웅 가까이서 시작.
