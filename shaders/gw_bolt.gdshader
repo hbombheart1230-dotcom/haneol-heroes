@@ -227,6 +227,8 @@ void fragment() {
 		lit = step(0.35, beat) * max(1.0 - age / 0.75, 0.0);
 		tip = 0.0;
 	}
+	bool side = k > 3.5 && k < 4.5 && fract(inst.z) > 0.05;  // 넓은 벼락 패의 곁벼락
+	bool wider = k > 3.5 && k < 4.5 && inst.y > 2.5 && inst.y < 5.5;  // 넓은 벼락 패
 	bool filled = k > 3.5 && k < 4.5 && inst.y > 5.5;  // 벽력돌파 완성
 	float fresh = t < 0.0 ? 0.0 : exp(-t * (filled ? 12.0 : 26.0));  // 완성은 타마다 폭 전체가 확 밝아졌다 가라앉는다 (4장보다 어두웠다, 메인 12-27)
 	float cut = 0.0;  // 길에 밴 벼락: 금빛 땅에서 떨어져 보이게 먹 테를 또렷이
@@ -263,6 +265,7 @@ void fragment() {
 	float line = min(k > 0.5 && k < 1.5 ? 5.5 : 3.0, body * 0.28 + 0.6);  // 먹 테: 가는 가지는 가늘게
 	line += cut * min(body * 0.12 + 0.6, 2.0);
 	line *= filled ? 1.9 : 1.0;  // 완성의 벼락: 밝은 땅에서도 가지의 꼴이 먹 테로 읽히게 (노란 빛 덩이로 뭉개졌다, 33)
+	line *= wider ? 1.5 : 1.0;  // 넓은 벼락: 갈래 사이가 먹 테로 갈린다
 	line *= stand > 0.0 ? 1.5 : 1.0;  // 선 기둥은 노란 땅에서도 도드라지게 테를 굵게 (빛은 그대로)
 	float ends = 1.0;
 	if (k > 6.5) {  // 창: 앞끝은 뾰족하고 바로 뒤가 가장 굵고, 꼬리로 갈수록 가늘다
@@ -280,7 +283,7 @@ void fragment() {
 		b *= ends;
 		line *= ends;
 	}
-	if (k > 3.5 && k < 4.5 && inst.y > 2.5 && trunk > 0.5) {  // 굵어진 길의 벼락: 달리는 앞끝도 다 달린 끝도 뾰족하게 (네모로 잘려 보였다)
+	if (k > 3.5 && k < 4.5 && inst.y > 2.5 && (trunk > 0.5 || side)) {  // 굵어진 길의 벼락: 달리는 앞끝도 다 달린 끝도 뾰족하게 (네모로 잘려 보였다)
 		ends = clamp((head - s) / 0.05, 0.0, 1.0) * mix(0.25, 1.0, clamp(s / 0.1, 0.0, 1.0));
 		b *= ends;
 		line *= ends;
@@ -314,6 +317,9 @@ void fragment() {
 		col = mix(col, hot.rgb, max(c, tip * 0.8));
 	}
 	float glow = exp(-max(d - b, 0.0) / (body * 0.75 + 3.0)) * (1.0 - sm(ext * 0.6, ext, d)) * ends;
+	if (wider) {  // 갈래마다 제 둘레만 환하다: 번짐이 이어지면 노란 덩어리가 된다 (37)
+		glow *= (side ? 0.4 : 0.65) * sm(ext * 0.62, ext * 0.3, d);
+	}
 	glow *= filled ? 0.7 : 1.0;  // 가지 사이가 빛으로 메워지지 않게
 	if (filled && trunk > 0.75) {  // 번짐의 폭도 길의 두 끝으로 갈수록 좁아진다 (가운데의 바깥 빛도 조금 준다): 몸만 가늘어지고 빛은 그물 폭 그대로 서서, 마지막 쾅의 끝이 곧게 잘린 네모로 보였다 (33)
 		float wide = ext * sqrt(sm(0.0, 0.24, s) * sm(1.0, 0.76, s)) + 0.01;

@@ -157,16 +157,18 @@ static func _more(b: Ribbons, main: PackedVector2Array) -> void:
 ## 넓은 벼락의 곁벼락 (37): 줄기의 한 자리에서 갈라져 옆으로 나갔다가 길을 따라 앞으로 달리며 가늘어진다. 장마다 떠나는 자리·길이·굵기가 달라 나란한 막대가 되지 않는다.
 ## 그물에서는 FORK만큼 옆 (줄기 자리에서 0), 놓을 때 맞는 폭의 끝에 맞춘다. 반환: 줄기에서 떠나는 점.
 const FORK := 0.28
-const FORKS: Array[Vector3] = [Vector3(0.14, 0.8, 0.6), Vector3(0.33, 1.0, 0.5), Vector3(0.55, 1.02, 0.55), Vector3(0.05, 0.5, 0.42)]  ## [떠나는 자리, 끝, 굵기]
+const FORKS: Array[Vector3] = [Vector3(0.06, 0.9, 0.52), Vector3(0.24, 1.0, 0.44), Vector3(0.42, 1.04, 0.46), Vector3(0.03, 0.64, 0.36)]  ## [떠나는 자리, 끝, 굵기]
 static var _forks: Dictionary = {}  # 길을 달리는 벼락 벌 → 곁벼락 넷이 떠나는 점
 
 
 static func _fork(b: Ribbons, main: PackedVector2Array, k: int) -> Vector2:
 	var root := main[clampi(int(main.size() * (FORKS[k].x + VfxRng.range_f(-0.03, 0.03))), 1, main.size() - 2)]
 	var end := FORKS[k].y
-	var bend := Vector2(root.x + VfxRng.range_f(0.1, 0.18), FORK)
-	var pts := jag(Vector2(root.x, 0.0), bend, 0.2, 2)
-	pts.append_array(jag(bend, Vector2(end, FORK * VfxRng.range_f(0.62, 0.95)), 0.14, 4).slice(1))
+	var part := Vector2(lerpf(root.x, end, VfxRng.range_f(0.2, 0.28)), FORK * VfxRng.range_f(0.42, 0.55))  # 비스듬히 갈라져 나간다 (곧장 옆으로 꺾이면 글자처럼 보인다)
+	var bend := Vector2(lerpf(root.x, end, VfxRng.range_f(0.52, 0.64)), FORK)
+	var pts := jag(Vector2(root.x, 0.0), part, 0.16, 2)
+	pts.append_array(jag(part, bend, 0.16, 3).slice(1))
+	pts.append_array(jag(bend, Vector2(end, FORK * VfxRng.range_f(0.7, 0.95)), 0.13, 3).slice(1))
 	var top := 0.001
 	for q in pts:
 		top = maxf(top, q.y)
