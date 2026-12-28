@@ -12,7 +12,7 @@ var data: RiderFxData
 var wake: SnowWake
 var _phase := 0.0
 var _still := 0.0
-var _foot := 1.0
+var _lead := 1.0  # 먼저 닿는 쪽
 
 
 static func of(e: Enemy) -> RiderFx:
@@ -85,7 +85,9 @@ func _physics_process(delta: float) -> void:
 	_still = 0.0
 	for i in 2:
 		if passed(was, _phase, data.beats[i]) and _ready_wake():
-			_kick(v.normalized(), data.hoof_at[i], i)
+			for side: float in [-1.0, 1.0]:  # 내닫는 말은 두 발을 거의 함께 디딘다
+				_kick(v.normalized(), data.hoof_at[i], side, i, 0.0 if side == _lead else 0.05)
+			_lead = -_lead
 
 
 func _rest(delta: float) -> void:
@@ -104,10 +106,9 @@ static func passed(from: float, to: float, mark: float) -> bool:
 	return mark > from and mark <= to if to >= from else mark > from or mark <= to
 
 
-func _kick(way: Vector2, along: float, which: int) -> void:
-	_foot = -_foot
+func _kick(way: Vector2, along: float, side: float, which: int, late: float) -> void:
 	var k := EnemySprite.look(enemy)
-	var at := enemy.global_position + (way * along + way.orthogonal() * _foot * data.hoof_side) * k * Vector2(1.0, 0.7)
-	wake._heading = (-way + way.orthogonal() * _foot * VfxRng.range_f(0.15, 0.5)).normalized()  # 뒤로 찬다
-	wake._side = _foot
-	wake.kick(at, wake._heading, VfxRng.range_f(data.kick_px.x, data.kick_px.y) * (1.0 if which else 0.75), VfxRng.range_f(data.kick_big.x, data.kick_big.y))
+	var at := enemy.global_position + (way * along + way.orthogonal() * side * data.hoof_side) * k * Vector2(1.0, 0.7) + Vector2(0.0, data.hoof_down * k)
+	wake._heading = (-way + way.orthogonal() * side * VfxRng.range_f(0.15, 0.5)).normalized()  # 뒤로 찬다
+	wake._side = side
+	wake.kick(at, wake._heading, VfxRng.range_f(data.kick_px.x, data.kick_px.y) * (1.0 if which else 0.75), VfxRng.range_f(data.kick_big.x, data.kick_big.y), late)
