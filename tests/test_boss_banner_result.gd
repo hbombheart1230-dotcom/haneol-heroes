@@ -50,8 +50,10 @@ func test_run_end_dismisses_defeat_banner() -> void:
 	banner._t = 0.2  # 처치 띠가 막 떴다
 	banner._len = 3.0
 	assert_bool(banner.banner_visible()).is_true()
-	var foe: Enemy = auto_free(Enemy.new())
+	var foe: Enemy = auto_free((load("res://scenes/enemy.tscn") as PackedScene).instantiate())
+	foe.data = load("res://data/enemies/waegun_captain.tres")
 	add_child(foe)
+	foe.set_physics_process(false)
 	BigBeatCueView.show_for(foe, 5.0, "떨어지는 자리에서")  # 필살 답 안내 글과 가장자리 물듦도 떠 있다 (12-28)
 	HurtVignette.spread_all(get_tree(), 1.0, 1.0)
 	var edge := get_tree().get_first_node_in_group(HurtVignette.GROUP) as HurtVignette

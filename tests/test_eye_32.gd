@@ -40,8 +40,10 @@ func test_form_cards_never_draw_the_old_pair_mark() -> void:
 
 ## 판 끝에 멈추기 전에 떠 있던 필살 답 안내 글을 걷는다 (12-28: 멈춘 채 결과 판 위에 남았다).
 func test_result_clears_the_answer_text() -> void:
-	var b: Enemy = auto_free(Enemy.new())
+	var b: Enemy = auto_free((load("res://scenes/enemy.tscn") as PackedScene).instantiate())
+	b.data = load("res://data/enemies/waegun_captain.tres")
 	add_child(b)
+	b.set_physics_process(false)
 	BigBeatCueView.stagger(b, "떨어지는 자리에서", 5.0, 60)
 	var v := BigBeatCueView.of(b)
 	assert_object(v).is_not_null()
