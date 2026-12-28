@@ -116,7 +116,7 @@ func test_no_dots_under_the_counter_face() -> void:
 ## 점·테가 그림, 이름·조작 글, 아군 단추 둘, 내닫기 네 칸과 안 겹친다.
 func test_marks_keep_clear_of_the_neighbours() -> void:
 	var r := SkillButtonDrawer.STATUS_R
-	var low := r + 4.5
+	var low := r + SkillButtonDrawer.STEP_DROP
 	for n in [3, 4]:
 		var dot := SkillStepMarks.step(r, n) * SkillStepMarks.DOT + SkillStepMarks.BACK_PX
 		assert_float(low - dot).is_greater_equal(r)  # 그림 아래

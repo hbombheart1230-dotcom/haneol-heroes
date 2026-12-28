@@ -14,6 +14,7 @@ const BACK_PX := 1.3
 const FRAME := 0.1        ## 붓 테 굵기 (단추 그림 반 폭의 몫)
 const FRAME_BACK := 0.15  ## 그 밑 먹 테
 const FRAME_AT := 1.075   ## 테 가운데 자리: 먹 테 안쪽 끝이 그림 끝에 닿는다 (그림을 가리지 않게)
+const FRAME_OVER := 0.025  ## 획 끝이 모서리를 넘는 몫 (우물 정자로 삐져나와 이름 글에 닿지 않게)
 const GOLD := Color(1.0, 0.86, 0.3)
 const COPPER := Color(0.93, 0.55, 0.27)
 
@@ -99,4 +100,4 @@ static func _dot(c: CanvasItem, p: Vector2, r: float, col: Color) -> void:
 static func _frame(c: CanvasItem, at: Vector2, half: float, col: Color, thick: float) -> void:
 	var h := half * FRAME_AT
 	for k in 4:
-		InkPaint.along(c, InkPaint.STROKE, at + Vector2(-h, -h).rotated(k * PI * 0.5), at + Vector2(h, -h).rotated(k * PI * 0.5), thick, col, 0.08)
+		InkPaint.along(c, InkPaint.STROKE, at + Vector2(-h, -h).rotated(k * PI * 0.5), at + Vector2(h, -h).rotated(k * PI * 0.5), thick, col, FRAME_OVER)

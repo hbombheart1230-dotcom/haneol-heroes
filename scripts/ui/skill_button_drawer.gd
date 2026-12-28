@@ -14,6 +14,7 @@ const STATUS_GAP := 84.0
 const STATUS_COUNT := 3
 const STATUS_SLOTS: Array[SkillCaster.Slot] = [SkillCaster.Slot.TAP, SkillCaster.Slot.DASH, SkillCaster.Slot.CHARGE]
 const HINT_DROP := 23.0  ## 그림 아래 끝 → 조작 글 바닥 줄 (사이에 패 점 한 줄, SkillStepMarks)
+const STEP_DROP := 5.5   ## 그림 아래 끝 → 패 점 줄 가운데
 
 
 ## 기술 셋 표시 줄 전체 (이름 글자 위·설명 글자 아래 포함).
@@ -43,7 +44,7 @@ static func step_spots(controller: TouchController) -> Array[Array]:
 	for i in STATUS_COUNT:
 		var def := sc.def_of(STATUS_SLOTS[i])
 		if def and not (counter and STATUS_SLOTS[i] == SkillCaster.Slot.TAP):
-			out.append([def, status_center(controller.viewport_size(), i), STATUS_R, STATUS_R + 4.5])  # 그림과 조작 글 사이
+			out.append([def, status_center(controller.viewport_size(), i), STATUS_R, STATUS_R + STEP_DROP])  # 그림과 조작 글 사이
 	return out
 
 
