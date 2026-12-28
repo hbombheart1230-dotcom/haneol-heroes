@@ -195,3 +195,15 @@ func test_the_last_strike_leaves_the_ground_to_show() -> void:
 							left.append(m[4] if m.size() > 4 else 1.0)
 					n.free()
 		assert_array(left).override_failure_message(str(row[0])).is_equal([0.0, QuakeSkill.DUST_FAR] if row[1] else [1.0, 1.0])
+
+
+## 어두운 바닥에서는 갈라진 금의 턱이 비친다 (검은 금이 묻혔다, 37). 밝은 바닥은 예전 그대로.
+func test_the_cracks_show_on_a_dark_floor() -> void:
+	var was := TelegraphStyleData.floor_luma
+	var fx: FxLayer = auto_free(FxLayer.new())
+	add_child(fx)
+	for row: Array in [[1.0, 0.0], [0.2, 1.0], [1.0, 0.0]]:  # 남은 땅이 다시 울릴 때도 지금 바닥을 따른다
+		TelegraphStyleData.floor_luma = row[0]
+		var g := GwQuakeGround.stamp(fx, Vector2.ZERO, 270.0, 1.0, 2)
+		assert_float((g.material as ShaderMaterial).get_shader_parameter("night")).is_equal(row[1])
+	TelegraphStyleData.floor_luma = was
