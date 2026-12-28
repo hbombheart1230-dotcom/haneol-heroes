@@ -21,6 +21,7 @@ const ARMS := {
 	"bot24": {"ver": "v24"},  # 봇 24: 사람보다 빠르던 손 둘을 잰 값으로 (BotPace)
 	"bot24b": {"ver": "v24", "HH_BOT_TAPSENSE": "1"},  # 제 손이 느린 줄 알고 고른다 (BotTapSense)
 	"bot25": {"ver": "v25"},  # 봇 25: 손 버릇도 사람마다, 스물네 사람 (BotPeople)
+	"both": {"ver": "v25", "HH_BOT_BOTH": "1"},  # 봇 25의 고장 하나 고침: 바닥 위험을 비키는 중에도 적의 예고를 본다 (BotBothEyes, 42절)
 	"tied": {"ver": "v25", "HH_BOT_TAPFLICK": "0"},  # 톡 뒤 튕기기 고침 앞의 봇 25 (36절·37절의 48판과 96판)
 	"quick": {"ver": "v25", "HH_BOT_REACTX": "0.5"},  # 봇 25에서 알아채는 시간만 절반 (BotReactCut, 37절)
 	"noflickgap": {"ver": "v24", "HH_BOT_FLICKGAP": "0"},  # 봇 24에서 하나씩 뺌
