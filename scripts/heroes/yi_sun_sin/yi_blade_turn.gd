@@ -26,13 +26,15 @@ static func plan(ctx: SkillContext, n: YiSweepStroke, hit_in: float, pull: float
 	var r := ctx.player.get_meta(YiStormRun.META) as YiStormRun if ctx.player.has_meta(YiStormRun.META) else null
 	if r == null or r.ctx != ctx or r.left:  # 짝패가 따로 부른 칼바람에는 영웅 몸이 따라가지 않는다
 		return
+	var id := n.get_instance_id()
 	TickDelay.after(ctx.player, maxf(hit_in - pull, 0.0), func() -> void:
-		if not is_instance_valid(n) or r.finished:
+		var m := instance_from_id(id) as YiSweepStroke if is_instance_id_valid(id) else null
+		if m == null or r.finished:
 			return
 		if r.left:
-			_to_shadow(n, r)
+			_to_shadow(m, r)
 		else:
-			_start(BodyMotion.view_of(ctx.player), n, r, pull))
+			_start(BodyMotion.view_of(ctx.player), m, r, pull))
 
 
 static func _start(v: PlayerView, n: YiSweepStroke, r: YiStormRun, pull: float) -> void:

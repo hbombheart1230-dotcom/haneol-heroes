@@ -49,11 +49,18 @@ static func spawn(ctx: SkillContext, l: BladeStormLook, s: BladeStormSkill, p_ce
 	if delay <= 0.0 or ctx.player == null or not is_instance_valid(ctx.player):
 		fx.add_child(n)
 	else:
-		TickDelay.after(ctx.player, delay, func() -> void:
-			if is_instance_valid(fx) and not ctx.stopped:
-				fx.add_child(n)
-			else:
-				n.free())
+		var id := n.get_instance_id()
+		var d := TickDelay.after(ctx.player, delay, func() -> void:
+			var m := instance_from_id(id) as YiSweepStroke if is_instance_id_valid(id) else null
+			if m != null and is_instance_valid(fx) and not ctx.stopped:
+				fx.add_child(m)
+			elif m != null:
+				m.free())
+		if d != null:
+			d.tree_exited.connect(func() -> void:  # 기다리는 동안 판이 사라지면 아직 안 놓인 획도 치운다
+				var m := instance_from_id(id) as YiSweepStroke if is_instance_id_valid(id) else null
+				if m != null and m.get_parent() == null:
+					m.free())
 	return n
 
 
