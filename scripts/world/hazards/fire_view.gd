@@ -199,7 +199,7 @@ func _grow(i: int, dt: float, out: Array) -> void:
 			s.x *= lerpf(1.0, half * 2.0 / c * lerpf(0.4, 1.0, lot(i, j + TUFTS)), ox)  # 트인 옆의 불길이 한 줄로 서지 않게 (33), 위아래도 (34)
 			s.y *= lerpf(1.0, lerpf(0.4, 1.0, lot(i, j + TUFTS * 2)), oy)
 			s = s.limit_length(lerpf(c, c * 0.38, minf(ox, oy)))  # 두 쪽이 트인 모서리는 둥근 선 안에
-			out.append([g.at[i] + s, size, _seed + k * 0.37, lerpf(0.55, 1.7, lot(i, j + TUFTS * 4)) if maxf(ox, oy) <= 0.0 else 1.0])  # 안쪽 작은 불은 혀 하나짜리부터 셋짜리까지 (36: 똑같은 두 혀가 칸마다 되풀이됐다)
+			out.append([g.at[i] + s, size, _seed + k * 0.37, lerpf(lerpf(0.55, 1.7, lot(i, j + TUFTS * 4)), 1.0, maxf(ox, oy))])  # 안쪽 작은 불은 혀 하나짜리부터 셋짜리까지 (36: 똑같은 두 혀가 칸마다 되풀이됐다)
 
 
 static func wide(size: float) -> float:
