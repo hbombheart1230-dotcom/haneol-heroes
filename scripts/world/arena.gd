@@ -109,7 +109,7 @@ func apply_theme(t: StageTheme) -> void:
 			map.texture = tex
 			map.tile_px = 0.0
 			map.tint = Color.WHITE
-			map.texture_repeat = CanvasItem.TEXTURE_REPEAT_PARENT_NODE
+			map.texture_repeat = CanvasItem.TEXTURE_REPEAT_MIRROR  # 그림 끝 너머는 거울처럼 (흔들림 여유·비춰 이은 땅)
 			map.spill = Vector2.ZERO
 			map.rect = t.background_rect if t.background_rect.has_area() else rect
 			if map.material:
@@ -241,18 +241,16 @@ class MapLayer extends Node2D:
 	var tile_px: float = 0.0  ## 0보다 크면 texture를 이 크기 칸으로 rect 전체에 되풀이 (그리기 한 번)
 	var tint: Color = Color.WHITE
 	const SPILL_DARK := Color(0.2, 0.2, 0.24)
-	const SPILL_MORE := 60.0  # 화면 흔들림은 카메라 한계 밖까지 나간다: 그 몫만큼 더 (바깥 한지색이 띠로 번쩍이지 않게)
+	const SHAKE_ROOM := 60.0  # 큰 타의 흔들림·밀림은 카메라 한계 밖까지 나간다: 네 변 모두 그림을 이만큼 더 이어 그린다 (바깥 한지색이 띠로 번쩍이지 않게)
 	var spill := Vector2.ZERO  ## 그림 끝 위(x)·아래(y)로 이만큼 거울처럼 비춰 이어 그린다 (StageTheme.map_spill, 넓힌 쪽마다 그리기 하나 = 없어진 한지 띠와 같은 수)
 
 	func spread(px: Vector2) -> void:
-		spill = Vector2(px.x + SPILL_MORE if px.x > 0.5 else 0.0, px.y + SPILL_MORE if px.y > 0.5 else 0.0)
-		if spill != Vector2.ZERO:
-			texture_repeat = CanvasItem.TEXTURE_REPEAT_MIRROR
+		spill = Vector2(px.x + SHAKE_ROOM if px.x > 0.5 else 0.0, px.y + SHAKE_ROOM if px.y > 0.5 else 0.0)
 		queue_redraw()
 
-	## 실제로 그린 영역 (비춰 이은 땅까지): 바닥 전체를 덮는 물들임이 쓴다.
+	## 실제로 그린 영역 (흔들림 여유와 비춰 이은 땅까지): 바닥 전체를 덮는 물들임이 쓴다.
 	func drawn_rect() -> Rect2:
-		return rect.grow_individual(0.0, spill.x, 0.0, spill.y)
+		return rect if tile_px > 0.0 else rect.grow_individual(SHAKE_ROOM, maxf(spill.x, SHAKE_ROOM), SHAKE_ROOM, maxf(spill.y, SHAKE_ROOM))
 
 	func grade(value: float, sat: float, look: StageLook = null) -> void:
 		StageLook.now = look  # 물건 물들임이 읽는다 (RopeStrand 등)
@@ -284,7 +282,8 @@ class MapLayer extends Node2D:
 			draw_texture_rect(texture, Rect2(Vector2.ZERO, rect.size / k), true, tint)
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		elif texture:
-			draw_texture_rect(texture, rect, false)
+			var px := texture.get_size() / rect.size
+			draw_texture_rect_region(texture, rect.grow(SHAKE_ROOM), Rect2(-px * SHAKE_ROOM, texture.get_size() + px * SHAKE_ROOM * 2.0))
 			for side: Array in [[rect.position.y, -spill.x, 0.0], [rect.end.y, spill.y, 1.0]]:
 				if side[1] != 0.0:
 					_draw_spill(side[0], side[1], side[2])
@@ -292,9 +291,12 @@ class MapLayer extends Node2D:
 	## 그림 끝 y에서 밖으로 px만큼 (위면 음수) 거울처럼 이어 그리며 먹빛으로 가라앉힌다: 뒤집힌 풀·돌이 무늬로 읽히지 않게.
 	func _draw_spill(y: float, px: float, v: float) -> void:
 		var out := v + px / rect.size.y
-		draw_polygon(PackedVector2Array([Vector2(rect.position.x, y), Vector2(rect.end.x, y), Vector2(rect.end.x, y + px), Vector2(rect.position.x, y + px)]),
+		var l := rect.position.x - SHAKE_ROOM
+		var r := rect.end.x + SHAKE_ROOM
+		var u := SHAKE_ROOM / rect.size.x
+		draw_polygon(PackedVector2Array([Vector2(l, y), Vector2(r, y), Vector2(r, y + px), Vector2(l, y + px)]),
 			PackedColorArray([Color.WHITE, Color.WHITE, SPILL_DARK, SPILL_DARK]),
-			PackedVector2Array([Vector2(0, v), Vector2(1, v), Vector2(1, out), Vector2(0, out)]), texture)
+			PackedVector2Array([Vector2(-u, v), Vector2(1.0 + u, v), Vector2(1.0 + u, out), Vector2(-u, out)]), texture)
 
 
 ## 화면 가장자리 먹 비네트: 가운데 투명 → 가장자리 먹. 그라디언트 그림 한 장을 화면에 늘린다.
