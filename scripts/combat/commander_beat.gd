@@ -10,6 +10,8 @@ extends RefCounted
 ## 큰 공격을 친 뒤 (EnemyActions.on_attack_result): 피했고 피한 자리 이어치기가 붙어 있으면, 영웅의 피하기 무적이
 ## 풀리고 read_after_invuln초 뒤에 떨어지게 이어치기 예고 시작을 미룬다 (예고는 그대로 다 보임 — 읽으면 피할 수 있다).
 static func on_result(e: Enemy, r: EnemyAttack.Result) -> void:
+	if e.attack and e.attack.data:
+		CommanderTurn.note_own(e)
 	if e.attack and e.attack.data.kit_no_read:
 		e.attack.hold(e.attack.data.recovery)  # 휘청해 회복이 끊겨도 숨 고르는 동안은 재촉받지 않는다 (hurry는 쉼만 줄인다)
 	if r == EnemyAttack.Result.HIT or e.attack == null or CommanderKit.tier_of(e) == CommanderKit.Tier.NONE:

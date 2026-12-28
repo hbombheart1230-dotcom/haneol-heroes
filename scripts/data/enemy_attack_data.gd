@@ -270,6 +270,8 @@ enum LeapStyle { JUMP, BURROW }
 @export_enum("고르는 대로", "빠른 공격", "제 예고") var kit_role: int = 0
 ## 적장 꾸러미가 '피한 자리 다시'를 안 붙이고 회복도 자료 그대로 둔다: 멀리서 따라붙는 뛰어들기는 피하면 때릴 틈이 온다 (돌격 무사 12-28).
 @export var kit_no_read: bool = false
+## 적장이 제 돌진이나 피한 자리 이어치기를 친 뒤 이만큼(초)은 이 공격의 예고를 시작하지 않는다 (0 = 끔, CommanderTurn.own_rest): 대마도 낭인 발도 (12-28).
+@export var rest_after_rush: float = 0.0
 ## true면 줄 공격(돌진·찌르기)이어도 우두머리의 빠질 길 막기(BossFeelData.lane_flanks)를 안 깐다 — 좁은 띠 그대로 (12-22 부채 몫 줄이기로 바꾼 띠).
 @export var no_lane_flanks: bool = false
 ## spawn_on_strike를 몇 개 세우나 (방패벽), 그 사이 빈틈(px): 예고 자리에서 보스→영웅 방향에 가로로 나란히.

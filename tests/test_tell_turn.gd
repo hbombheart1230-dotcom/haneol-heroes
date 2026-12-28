@@ -186,3 +186,28 @@ func test_lines_fire_left_to_right() -> void:
 		for i in range(1, d.count):
 			assert_int(FormationLayout.group_of(d, i)).is_greater_equal(FormationLayout.group_of(d, i - 1))
 			assert_float((o[i].x - o[i - 1].x) * (o[1].x - o[0].x)).is_greater(0.0)
+
+
+## 낭인 발도: 제 돌진·피한 자리 다시 치기 바로 뒤에는 쉰다 (값은 공격 자료). 다른 공격은 안 미룬다.
+func test_ronin_iai_rests_after_its_own_rush() -> void:
+	var e := _foe("tsushima_ronin", Vector2(0, -150), 2)
+	var iai: EnemyAttackData = null
+	for a: EnemyAttackData in e.data.patterns:
+		if a.rest_after_rush > 0.0:
+			iai = a
+	assert_object(iai).is_not_null()
+	var rush := EnemyAttackData.new()
+	rush.kind = EnemyAttackData.Kind.CHARGE
+	e.attack.data = rush
+	CommanderBeat.on_result(e, EnemyAttack.Result.HIT)
+	assert_bool(CommanderTurn.own_rest(e)).is_false()
+	e.attack.data = iai
+	assert_bool(CommanderSpacing.holds(e)).is_true()
+	_now += iai.rest_after_rush + 0.01
+	assert_bool(CommanderTurn.own_rest(e)).is_false()
+	var again := EnemyAttackData.new()
+	again.set_meta(CommanderKit.READ, true)
+	e.attack.data = again
+	CommanderBeat.on_result(e, EnemyAttack.Result.HIT)
+	e.attack.data = iai
+	assert_bool(CommanderTurn.own_rest(e)).is_true()

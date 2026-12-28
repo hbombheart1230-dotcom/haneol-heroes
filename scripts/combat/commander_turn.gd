@@ -61,6 +61,8 @@ static func holds(e: Enemy) -> bool:
 	var p := MetaRef.valid(e.target) as Player
 	CommanderFormation.refresh(e.get_tree(), p)
 	var d := CommanderSpacing.data()
+	if own_rest(e):
+		return _wait()
 	var long := _waited(e) > d.hold_max  # 오래 기다렸다: 때 겹침·돌진만 보고 나간다 (영영 못 치는 적장이 없게)
 	if not long and (FightSense.now() < _rest_until or _crowd_wait(e, d) or _owes(e, p)):
 		return _wait()
@@ -95,6 +97,21 @@ static func holds(e: Enemy) -> bool:
 		if after < d.beat or p == null or e.difficulty_mode < 1 or (after < (d.beat_over if e.difficulty_mode < 2 else d.beat_over_hell) and overlaps(e, p, b)):
 			return _wait()
 	return false
+
+
+const RUSHED := &"turn_own_rush_at"
+
+
+## 친 순간 (CommanderBeat.on_result): 제 돌진·피한 자리 이어치기였으면 때를 적는다.
+static func note_own(e: Enemy) -> void:
+	if e.attack.data.kind == EnemyAttackData.Kind.CHARGE or e.attack.data.has_meta(CommanderKit.READ):
+		e.set_meta(RUSHED, FightSense.now())
+
+
+## 쥔 공격이 제 돌진·이어치기 바로 뒤에는 쉬는 공격인가 (EnemyAttackData.rest_after_rush).
+static func own_rest(e: Enemy) -> bool:
+	var rest := e.attack.data.rest_after_rush if e.attack and e.attack.data else 0.0
+	return rest > 0.0 and e.has_meta(RUSHED) and FightSense.now() - float(e.get_meta(RUSHED)) < rest
 
 
 ## 적장끼리 큰 도형이 한자리에 포개지나 (12-28, 어려움·지옥도): 앞 것이 칠 때까지 chief_left초 넘게 남았고 도형이 겹친다. 대장 예고는 대장 규칙대로.
