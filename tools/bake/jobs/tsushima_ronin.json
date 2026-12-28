@@ -159,7 +159,7 @@
     }
   ],
   "live3d_max_tex": 2048,
-  "live3d_run_px": 603.0,
+  "live3d_run_px": 422.1,
   "live3d_walk_px": 175.7,
   "arm_rebind": {
     "body": "Hips",

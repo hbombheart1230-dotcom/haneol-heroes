@@ -57,7 +57,7 @@ clips = Array[Dictionary]([{
 ortho_size = 2.2
 render_scale = 2.0
 room = 1.07
-run_px_per_sec = 585.0
+run_px_per_sec = 409.5
 walk_px_per_sec = 181.1
 light = {
 "ambient": 1.1,

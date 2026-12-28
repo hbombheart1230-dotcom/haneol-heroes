@@ -60,7 +60,7 @@ ortho_size = 2.2
 frame = 160
 render_scale = 2.0
 room = 1.4
-run_px_per_sec = 501.2
+run_px_per_sec = 394.7
 walk_px_per_sec = 159.8
 ink = {
 "grain": 0.05,
