@@ -64,8 +64,11 @@ func _took() -> void:
 
 
 func _dealt(_ent: Node, _type: int, _amount: int, _inc: int, _mult: float, applied: int, e: Enemy) -> void:
-	var k := where(get_stack())
-	if k == "projectile.gd":
+	var st := get_stack()
+	var k := where(st)
+	if shared(st):
+		k = "skill:" + _skill_id()
+	elif k == "projectile.gd":
 		k = "basic_shot" if CastFreeze._basic > 0 else _shot_of(e)
 	by[k] = int(by.get(k, 0)) + absi(applied)
 	if is_instance_valid(e) and e.health.is_dead():
@@ -97,6 +100,30 @@ static func where(stack: Array) -> String:
 		if f.contains("res://scripts/") and not f.get_file() in ["skill_context.gd", "health.gd"]:
 			return f.get_file()
 	return "none" if files.is_empty() else "other"
+
+
+## 순수: 여러 기술이 함께 쓰는 파일(긁기·장판·도는 글자)에서 친 것인가 (영웅 파일이 호출 차례에 없다).
+static func shared(stack: Array) -> bool:
+	var ctx := false
+	for f: Dictionary in stack:
+		var src := String(f["source"])
+		if src.contains("scripts/heroes/"):
+			return false
+		ctx = ctx or src.get_file() == "skill_context.gd"
+	return ctx
+
+
+## 지금 치고 있는 SkillContext의 기술 이름표. 한 번에 몇 ms라 shared일 때만.
+static func _skill_id() -> String:
+	for b in Engine.capture_script_backtraces(true):
+		for i in b.get_frame_count():
+			if b.get_frame_file(i).get_file() != "skill_context.gd":
+				continue
+			for m in b.get_member_variable_count(i):
+				if b.get_member_variable_name(i, m) == &"skill":
+					var d := b.get_member_variable_value(i, m) as SkillDef
+					return String(d.id) if d else "none"
+	return "unknown"
 
 
 func line(tag: String) -> String:
