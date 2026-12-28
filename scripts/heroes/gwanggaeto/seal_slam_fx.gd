@@ -12,7 +12,7 @@ const JOINTS := 5
 const KICK := 0.2    ## 한 번 더 찍힐 때 금이 벌컥 벌어졌다 앉는 시간 (초)
 const KICK_WIDE := 1.1  ## 그때 더 굵어지는 몫
 const WAYS := [Vector2(-1.0, 0.35), Vector2(0.55, 1.0), Vector2(1.0, -0.3)]  ## 금이 떠나는 가장자리 (반 변의 몫)
-const UP := Vector2(-0.4, -1.0)  ## 가운데에 찍힌 옥새는 위로도 하나: 네 변에서 뻗는다 (꺼진 땅은 위에 적이 서 있다)
+const UP := Vector2(-0.4, -1.0)  ## 가운데에 찍힌 옥새는 위로도 하나: 네 변에서 뻗는다 (깊은 옥새는 위에 적이 서 있다)
 const PUFFS := [Vector2(-1.0, 0.1), Vector2(1.0, 0.2), Vector2(-0.45, 1.0), Vector2(0.5, 1.0)]
 
 var paths: Array[PackedVector2Array] = []

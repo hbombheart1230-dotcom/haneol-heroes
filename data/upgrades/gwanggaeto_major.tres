@@ -227,8 +227,8 @@ form_of = &"counter"
 side = &"focus"
 line = "중장까지 땅에 박는다"
 title = "정복자의 일격 · 깊은 옥새"
-description = "옥새가 한 번 더 깊이 꺼지고
-금이 센 적을 중장까지 박는다"
+description = "옥새가 좁고 깊게 찍혀
+가장 센 적을 중장까지 박는다"
 icon = ExtResource("icon_major_restamp")
 color = Color(0.85, 0.7, 0.2, 1)
 max_stacks = 1

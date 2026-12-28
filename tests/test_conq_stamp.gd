@@ -9,7 +9,7 @@ var at_once := 0  # 쓴 그 순간 벌써 찍힌 옥새 수
 var depths: Array[Vector2] = []  # (눌린 번, 그 깊이)
 
 
-## 한 번 쓴다. 반환 [옥새, 가장 센 적에게 달려가는 금].
+## 한 번 쓴다. 반환 [내리찍는 옥새, 깊이 박히는 옥새].
 func _seals(cards: Dictionary) -> Array:
 	enemies.clear()
 	var c := _build(GW, cards).hero.kit.counter as ConquerorSkill
@@ -47,18 +47,16 @@ func _seals(cards: Dictionary) -> Array:
 func test_one_seal_at_every_card_count() -> void:
 	SkillGrowthData.mode = 0
 	for row: Array in [["0장", {}, [1, 0]], ["넓게 1", {&"conq_wide": 1}, [1, 0]], ["많이 1", {&"conq_power": 1}, [1, 0]], ["넓게 3", {&"conq_wide": 3}, [1, 0]],
-			["완성", FULL, [1, 0]], ["번지는 땅", FULL.merged({&"conq_spread": 1}), [1, 0]], ["깊은 옥새", FULL.merged({&"conq_seal": 1}), [1, 1]]]:
+			["완성", FULL, [1, 0]], ["번지는 땅", FULL.merged({&"conq_spread": 1}), [1, 0]], ["깊은 옥새", FULL.merged({&"conq_seal": 1}), [0, 1]]]:
 		assert_array(await _seals(row[1])).override_failure_message(row[0]).is_equal(row[2])
 		assert_int(at_once).override_failure_message(row[0]).is_equal(row[2][0])  # 첫 쿵에 바로
 		if row[2][0] == 1:  # 하나가 쿵마다 한 번씩, 갈수록 깊이
 			var beats := (ctx.skill as ConquerorSkill).beats
-			var deeper := 1 if row[2][1] == 1 else 0  # 깊은 옥새: 쾅 뒤에 한 번 더 꺼진다
-			assert_int(depths.size()).override_failure_message(row[0]).is_equal(beats + deeper)
+			assert_int(depths.size()).override_failure_message(row[0]).is_equal(beats)
 			assert_float(depths[-1].x).is_equal(float(beats))
 			for i in range(1, depths.size()):
 				assert_float(depths[i].y).override_failure_message(row[0]).is_greater(depths[i - 1].y)
-			assert_float(depths[beats - 1].y).is_equal(ConquerorSealFx.BOOM)
-			assert_float(depths[-1].y).is_equal(ConquerorSealFx.DEEPEST if deeper else ConquerorSealFx.BOOM)
+			assert_float(depths[-1].y).is_equal(ConquerorSealFx.BOOM)
 	SkillGrowthData.mode = 1  # 어려움: 한 줄 넷이라도 첫 장부터
 	assert_array(await _seals({&"conq_wide": 1})).is_equal([1, 0])
 
@@ -125,7 +123,7 @@ func _u(seal: ConquerorSealFx, key: String) -> float:
 func test_the_seal_is_stamped_on_the_middle_of_the_cracks() -> void:
 	for mode in 2:
 		SkillGrowthData.mode = mode
-		for cards: Dictionary in [{}, {&"conq_wide": 1}, {&"conq_wide": 2}, {&"conq_wide": 3 + mode}, {&"conq_power": 3 + mode, &"conq_wide": 3 + mode}, {&"conq_power": 3 + mode, &"conq_wide": 3 + mode, &"conq_spread": 1}, {&"conq_power": 3 + mode, &"conq_wide": 3 + mode, &"conq_seal": 1}]:
+		for cards: Dictionary in [{}, {&"conq_wide": 1}, {&"conq_wide": 2}, {&"conq_wide": 3 + mode}, {&"conq_power": 3 + mode, &"conq_wide": 3 + mode}, {&"conq_power": 3 + mode, &"conq_wide": 3 + mode, &"conq_spread": 1}]:
 			var c := _build(GW, cards).hero.kit.counter as ConquerorSkill
 			ctx.fx = auto_free(FxLayer.new())
 			add_child(ctx.fx)
@@ -180,49 +178,3 @@ func test_a_new_cast_replaces_the_old_seal() -> void:
 	assert_object(ConquerorSealFx.find(ctx, Vector2(40, 0))).is_not_null()
 	assert_int(ConquerorSealFx.find(ctx, Vector2(40, 0)).presses).is_equal(1)
 	remove_child(fb)
-
-
-## 어떤 패로 어떻게 잇달아 써도 王은 늘 갈라짐의 가운데, 한 번에 하나 (사용자 12-28 "막 여기저기 구석에 찍히는데 뭐야"): 변형 셋, 짝패 무너지는 땅과 땅 가르기를 함께 들고, 자리를 옮겨 세 번.
-func test_never_two_seals_and_never_off_the_middle() -> void:
-	SkillGrowthData.mode = 0
-	var quake := {&"quake_heavy": 3, &"quake_wide": 3, &"major_aftershock": 1, &"earth_split": 1}
-	for form: Dictionary in [{}, {&"major_restamp": 1}, {&"conq_spread": 1}, {&"conq_seal": 1}]:
-		enemies.clear()
-		var kit := _build(GW, quake.merged({&"conq_power": 3, &"conq_wide": 3}).merged(form)).hero.kit
-		for at: Vector2 in [Vector2(90, 0), Vector2(-60, 70), Vector2(200, -90)]:
-			_foe(at, SOLDIER)
-		_foe(Vector2(-150, 30), MID)
-		var fb: Feedback = auto_free(Feedback.new())
-		fb.fx = auto_free(FxLayer.new())
-		add_child(fb.fx)
-		add_child(fb)
-		ctx.fx = fb.fx
-		var runs: Array[SkillRun] = []
-		var seen := 0
-		for i in 150:
-			if i in [0, 24, 60]:  # 앞 기술이 다 끝나기 전에 다른 자리에서 또
-				player.global_position = Vector2(i * 2.0, i * -1.0)
-				ctx.skill = kit.counter
-				runs.append(kit.counter.cast(ctx, 1.0))
-			if i == 40:
-				ctx.skill = kit.tap
-				runs.append(kit.tap.cast(ctx, 1.0))
-			await get_tree().physics_frame
-			for r in runs:
-				if not r.finished:
-					r.tick(DT)
-			var live := ConquerorSealFx._all(ctx)
-			assert_int(live.size()).override_failure_message("%s %d틀: 옥새 %d" % [form, i, live.size()]).is_less_equal(1)
-			for s in live:
-				seen += 1
-				var mid := get_children().filter(func(n: Node) -> bool: return n is GwQuakeGround and n.global_position.is_equal_approx(s.global_position))
-				assert_int(mid.size()).override_failure_message("%s %d틀: 옥새가 갈라짐의 가운데가 아니다" % [form, i]).is_greater(0)
-			var others := get_tree().root.find_children("*", "Node2D", true, false).filter(func(n: Node) -> bool:
-				return not n is ConquerorSealFx and not n is FxWarmupLayer and (n as CanvasItem).material is ShaderMaterial and ((n as CanvasItem).material as ShaderMaterial).shader == ConquerorSealFx.SHADER)
-			assert_int(others.size()).override_failure_message("%s: 王을 새기는 다른 그림" % form).is_equal(0)
-		assert_int(seen).is_greater(60)
-		for n in get_children():
-			if n is ConquerorSealFx or n is GwQuakeGround or n is DeepSealFx:
-				n.free()
-		remove_child(fb)
-	player.global_position = Vector2.ZERO

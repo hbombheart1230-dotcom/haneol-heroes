@@ -75,7 +75,7 @@ func heave(time: float) -> void:
 	_show()
 
 
-## at의 땅이 꺼진다 (깊은 옥새의 금이 닿은 적의 발밑): 둘레의 판이 튀어 올랐다 앉으며 time초에 걸쳐 그쪽으로 기운다.
+## 옥새가 at에 박힌다 (깊은 옥새): 둘레의 판이 튀어 올랐다 앉으며 time초에 걸쳐 그쪽으로 기운다.
 func lean_to(at: Vector2, time: float) -> void:
 	_lean_at = _since
 	_lean_time = maxf(time, 0.01)

@@ -1,18 +1,19 @@
 shader_type canvas_item;
 render_mode blend_premul_alpha;
-// 정복자의 옥새 (ConquerorSealFx, 사용자 12-27 "너무 그냥 짜잔하고 나오는거 같은 느낌"): 판이 나타나는 게 아니라 내려침이 땅에 王을 눌러 새긴다.
+// 정복자의 옥새 (ConquerorSealFx · DeepSealFx, 사용자 12-27 "너무 그냥 짜잔하고 나오는거 같은 느낌"): 판이 나타나는 게 아니라 내려침이 땅에 王을 눌러 새긴다.
 // 옥새 그림 하나의 밝기 문턱으로 획을 뽑는다: 첫 쿵 = 어두운 음각, 쿵마다 깊어지며 가운데에서 바깥으로 금빛이 차고, 쾅에 번쩍인 뒤 식어 음각으로 남는다.
 // 바닥 그림은 비쳐 보이고, 획 둘레의 그늘과 밀려난 흙조각만 얹는다. 王을 두른 네모 테두리도 같은 새김이다. VERTEX = 옥새 가운데에서의 px.
 
 uniform sampler2D noise_tex : repeat_enable, filter_linear;
 uniform sampler2D seal_tex : filter_linear;  // 옥새 그림
 uniform float half_px = 90.0;
+uniform float flat_y = 1.0;  // 땅에 누운 몫 (깊은 옥새)
+uniform vec4 socket = vec4(0.0);  // 깊은 옥새: 몸이 박힌 구멍의 자리 xy, 반 너비, 벌어진 몫
 uniform float round_hero = 0.0;  // 1 = 영웅이 가운데에 선다: 王의 위 두 획을 옆과 위로 늘려 몸 둘레로 나오게 (아랫획과 기둥은 그대로)
 uniform float seed = 0.0;
-uniform float depth = 0.0;  // 새긴 깊이 (0 ~ 24, 깊은 옥새는 40까지)
+uniform float depth = 0.0;  // 새긴 깊이 (0 ~ 24)
 uniform float fill = 0.0;   // 금빛이 찬 몫
 uniform float flash = 0.0;  // 쾅의 번쩍임
-uniform float rich = 0.0;   // 깊은 옥새: 더 진한 금이 가운데에서 다시 차오른 몫
 uniform float cool = 0.0;   // 식은 몫 (1 = 어두운 음각만)
 uniform float fade = 0.0;   // 걷힌 몫
 uniform vec4 crop = vec4(0.158, 0.135, 0.7, 0.685);  // 그림에서 옥새 네모만
@@ -25,7 +26,7 @@ uniform vec4 ember : source_color = vec4(0.42, 0.19, 0.05, 1.0);
 varying vec2 px;
 
 void vertex() {
-	px = VERTEX;
+	px = VERTEX / vec2(1.0, flat_y);
 }
 
 float noise(vec2 p) {
@@ -164,13 +165,16 @@ void fragment() {
 		}
 		vec3 gold = mix(s * 1.05, vec3(1.0, 0.9, 0.52), 0.75 * flash * smoothstep(0.2, 0.6, s.g));
 		gold += vec3(0.35, 0.25, 0.08) * exp(-max(reach - r, 0.0) * 9.0) * step(fill, 0.999);
-		float again = rich * 1.6 - r - 0.35 * (noise(p / 80.0 + 0.2) - 0.5) * step(rich, 0.999);
-		gold = mix(gold, s * vec3(1.35, 1.0, 0.5) + vec3(0.12, 0.05, 0.0), step(0.001, rich) * smoothstep(0.0, 0.1, again));
-		gold += vec3(0.4, 0.3, 0.12) * exp(-abs(again) * 9.0) * step(0.001, rich) * step(rich, 0.999);
 		float k = clamp(cool * 1.6 - 0.6 * (1.0 - clamp(r / 1.3, 0.0, 1.0)) - 0.5 * fine, 0.0, 1.0);
 		gold = mix(min(gold, vec3(1.0)), ember.rgb, smoothstep(0.0, 0.55, k));
 		over(o, gold, c0 * run * (1.0 - smoothstep(0.5, 1.0, k)) * (1.0 - smoothstep(0.8, 1.0, cool)) * (1.0 - 0.55 * (1.0 - up)));
 		over(o, vec3(1.0, 0.66, 0.18), max(close, 0.6 * rim) * (1.0 - c0) * smoothstep(0.0, 0.15, reach - r) * (0.1 + 0.4 * flash) * (1.0 - min(cool * 2.0, 1.0)));
+	}
+	if (socket.w > 0.0) {  // 박힌 몸의 구멍: 앞 테두리가 빛을 받아 발을 가린 턱으로 보인다
+		vec2 q = (p * vec2(1.0, flat_y) - socket.xy) / vec2(max(socket.z, 1.0), max(socket.z * 0.4, 1.0));
+		float hole = length(q) - socket.w * (1.0 + 0.7 * chip(atan(q.y, q.x) * 40.0, 31.4, 211.0));
+		over(o, sand.rgb, 0.85 * smoothstep(0.0, 0.05, hole) * (1.0 - smoothstep(0.1, 0.2, hole)) * smoothstep(0.1, 0.5, q.y) * socket.w);
+		over(o, pit.rgb * 0.6, 1.0 - smoothstep(0.0, 0.07, hole));
 	}
 	COLOR = o * (1.0 - smoothstep(0.35, 1.0, fade + n * 0.5 * step(0.001, fade)));
 }

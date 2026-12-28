@@ -117,7 +117,7 @@ static func materials(hero: String = "", extra: PackedStringArray = PackedString
 	var flat := CanvasItemMaterial.new()  # 반 해상도 연기 (PowderSmoke)
 	flat.blend_mode = CanvasItemMaterial.BLEND_MODE_PREMULT_ALPHA
 	var out: Array = [null, add, flat]
-	for sh in [INK_DECAL, INK_VFX, ENEMY_RIM, ENEMY_LIVE, DeepSealFx.LIVE_SOIL, ConquerorSealFx.SHADER, DeepSealFx.VEIN, INK_STROKE, SHOCKWAVE, INK_SHADOW, ScrollBloomFx.BLOOM, SaInkPathFx.GROW]:
+	for sh in [INK_DECAL, INK_VFX, ENEMY_RIM, ENEMY_LIVE, DeepSealFx.LIVE_SOIL, ConquerorSealFx.SHADER, INK_STROKE, SHOCKWAVE, INK_SHADOW, ScrollBloomFx.BLOOM, SaInkPathFx.GROW]:
 		if not _hero_uses(sh, hero) and not _any_uses(sh, extra):
 			continue
 		var m := ShaderMaterial.new()
@@ -141,7 +141,7 @@ static func _any_uses(sh: Shader, heroes: PackedStringArray) -> bool:
 static func _hero_uses(sh: Shader, hero: String) -> bool:
 	if hero == "":
 		return true
-	if sh == DeepSealFx.LIVE_SOIL or sh == ConquerorSealFx.SHADER or sh == DeepSealFx.VEIN:
+	if sh == DeepSealFx.LIVE_SOIL or sh == ConquerorSealFx.SHADER:
 		return hero == "gwanggaeto"
 	if sh == ScrollBloomFx.BLOOM or sh == SaInkPathFx.GROW:
 		return hero == "shin_saimdang"
