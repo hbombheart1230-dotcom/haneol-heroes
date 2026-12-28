@@ -6,5 +6,6 @@
 [resource]
 script = ExtResource("1_intro")
 art = ExtResource("2_art")
+cut = PackedVector3Array(1, 0.431, 0.515)
 title = "밤 그림자"
 line = "등불이 꺼지기 전에 끝내라."

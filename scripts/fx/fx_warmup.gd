@@ -39,6 +39,7 @@ static func run(parent: Node, hero: HeroData, stage: StageTheme, extra: Array = 
 	prepare(found)
 	if found["flow"].has(PowderSmoke.SMOKE) or found["flow"].has(PowderJarFx.JAR):
 		PowderSmoke.warm()  # 연기 무늬는 뒤 일꾼이 (이 틀을 안 잡는다)
+	BossIntroDraw.warm(found["intros"])
 	if not skip.has("draw"):
 		var layer := FxWarmupLayer.new()
 		layer.textures = found["textures"]
@@ -106,7 +107,7 @@ static func lazy_paths() -> PackedStringArray:
 ## 자원 그래프를 따라가며 모은다: textures (Texture2D), vfx (SkillVfxData), sheets ([시트, 칸 수(Vector2i), 장 수]),
 ## words (기술 이름 — 컷인 글씨), flow (그림 없이 그리는 효과의 셰이더 — 이 판 대장이 쓰는 것만, 12-23). 순수 계산 (그리기·만들기 없음).
 static func collect(start: Array) -> Dictionary:
-	var found := {"textures": [], "vfx": [], "sheets": [], "words": PackedStringArray(), "flow": []}
+	var found := {"textures": [], "vfx": [], "sheets": [], "words": PackedStringArray(), "flow": [], "intros": []}
 	var seen := {}
 	for r in start:
 		_walk(r, found, seen, 0)
@@ -137,6 +138,8 @@ static func _walk(v: Variant, found: Dictionary, seen: Dictionary, depth: int) -
 		return
 	if r is SpriteFrames:  # 몸 그림 (영웅·적 시트): 장면이 이미 그리므로 따라가지 않는다
 		return
+	if r is BossIntroData:  # 등장 그림의 잘린 끝 그물 (32)
+		found["intros"].append(r)
 	if r is SkillVfxData:
 		found["vfx"].append(r)
 	if r is SnowSlideData and not found["flow"].has(SnowBalls.SHADER):  # 갈다합 필살의 눈 (30)
