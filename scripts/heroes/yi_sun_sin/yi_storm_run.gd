@@ -21,7 +21,7 @@ var _stick_let_go := false
 
 
 ## 새 칼질을 연다. 앞 칼질(그림자)이 아직 베고 있으면 그것부터 끝낸다 (그림자는 하나, 쿨타임은 돌려주지 않음).
-static func begin(c: SkillContext, s: BladeStormSkill, at: Vector2, d: Vector2, sec: float) -> YiStormRun:
+static func begin(c: SkillContext, s: BladeStormSkill, at: Vector2, d: Vector2, sec: float, last_at := -1.0) -> YiStormRun:
 	var p := c.player
 	var old := p.get_meta(META) as YiStormRun if p.has_meta(META) else null  # 없는 이름표를 바로 읽으면 엔진이 오류 줄을 낸다
 	var echo := c.has_meta(SynergyEcho.META_ECHO)  # 짝패가 부른 칼바람 (32): 영웅의 칼바람을 끊지 않고, 제자리·무적·그림자 없이 시전 자리에서 따로 벤다
@@ -35,7 +35,7 @@ static func begin(c: SkillContext, s: BladeStormSkill, at: Vector2, d: Vector2, 
 	r.skill = s
 	r.center = at
 	r.dir = d
-	r.total = sec
+	r.total = sec if last_at < 0.0 else last_at  # 막타 때
 	if echo:
 		r.left = true  # 떠난 것으로 쳐서 걷기·내닫기에 그림자를 안 만든다, 판정은 시전 자리 기준
 		c.origin = at
@@ -51,6 +51,16 @@ static func begin(c: SkillContext, s: BladeStormSkill, at: Vector2, d: Vector2, 
 func done() -> void:
 	finished = true
 	_close()
+
+
+## sec초 뒤 마친다 (막타 뒤 흰 줄이 멀리 가는 동안도 떠나거나 그만둘 수 있게).
+func finish_in(sec: float) -> void:
+	if sec <= 0.0:
+		done()
+		return
+	TickDelay.after(player, sec, func() -> void:
+		if not finished:
+			done())
 
 
 ## 구역 넘기 전 (ZoneHop → SkillCaster.cancel_runs)·다시 시전: 남은 칼·마지막 칼·끝 해일을 버리고 제자리 묶임도 푼다
@@ -84,8 +94,9 @@ func leave() -> void:
 	player.walk_locked = false
 	player.stand_invuln = 0.0
 	player.look_hold = 0.0
-	shadow = YiStormShadow.spawn(self)
+	shadow = YiStormShadow.spawn(self) if elapsed < total else null  # 막타까지 벤 뒤에는 남길 그림자가 없다
 	BodyMotion.stop(BodyMotion.view_of(player))
+	_unclip()
 
 
 func _on_dash(_d: Vector2) -> void:
@@ -114,11 +125,19 @@ func _can_walk() -> bool:
 func _abort() -> void:
 	finished = true
 	ctx.stopped = true
+	_unclip()
 	if is_instance_valid(player) and not left:  # 이미 떠난 영웅의 다른 제자리는 건드리지 않는다
 		player.stand_left = 0.0
 	if is_instance_valid(shadow):
 		shadow.vanish()
 	_close()
+
+
+## 앞쪽만 남기던 칼자국 잘라내기를 푼다 (떠나거나 그만둔 뒤의 공격은 제 칼자국을 그린다).
+func _unclip() -> void:
+	var trail := BladeTrailFx.of(player) if is_instance_valid(player) and not player.has_meta(&"ally_hero") else null
+	if trail != null:
+		trail.unclip()
 
 
 func _close() -> void:
