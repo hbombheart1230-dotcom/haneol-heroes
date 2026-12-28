@@ -6,5 +6,6 @@
 [resource]
 script = ExtResource("1_intro")
 art = ExtResource("2_art")
+cut = PackedVector3Array(1, 0.462, 0.557, 1, 0.684, 0.711)
 title = "울돌목 앞장 수군 대장"
 line = "고작 배 몇 척으로 이 물목을 막겠다고?"
