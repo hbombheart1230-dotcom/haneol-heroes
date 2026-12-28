@@ -81,8 +81,8 @@ func test_forms_in_a_real_fight() -> void:
 					assert_int(int(sums[f]["벌레"])).override_failure_message(str(f)).is_less(30 * 4 * FOES[ground].size())
 			elif ground == "대장":
 				# 진짜 체력으로 (12-28): 상한이 안 걸리는 체력에서는 큰 나비가 터지는 횟수가 안 보여, 한 놈 물기가 벌레만 견주면 완성의 두 배인 것을 놓쳤다. 매화 꽃잎까지 더한 수라 벌레만 견준 배수보다 1에 가깝다.
-				# 열여덟 싸움: 한 놈 물기 1.07배 (입마다 힘을 남기던 때는 1.45배), 번지는 나비 1.25배
-				assert_float(bug.call(&"critter_flutter")).is_between(0.9, 1.4)  # 대장전에서 헛패가 되지 않게 매화로만 돌려받는다
+				# 열여덟 싸움: 한 놈 물기 1.07배 (입마다 힘을 남기던 때는 1.45배), 번지는 나비 0.96배 (힘 5이던 때는 1.25배)
+				assert_float(bug.call(&"critter_flutter")).is_between(0.8, 1.15)  # 대장전에서 헛패가 되지 않게 매화로만 돌려받는다
 				assert_float(bug.call(&"major_focus")).is_between(0.95, 1.3)
 				assert_float(float(sums[&"major_cloud"]["먹"]) / maxf(sums[&""]["먹"], 1.0)).is_between(1.15, 1.35)
 			elif ground == "떼":
