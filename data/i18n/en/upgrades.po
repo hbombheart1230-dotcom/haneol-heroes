@@ -1346,6 +1346,9 @@ msgstr "1 more dragon bite"
 msgid "용이 더 굵어진다"
 msgstr "The dragon grows thicker"
 
+msgid "용이 한 번 더 문다"
+msgstr "The dragons bite once more"
+
 msgid "용이 한 마리 더 나간다"
 msgstr "One more dragon flies out"
 

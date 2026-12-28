@@ -60,6 +60,31 @@ func test_the_fourth_card_has_its_own_word() -> void:
 	assert_int(n).is_greater(0)
 
 
+## 고른 뒤 떠오르는 글도 넷째 장만 제 글이고, 보통 난이도에서 모은 예열 글에도 그 글자들이 있다.
+func test_the_fourth_card_says_the_same_after_the_pick() -> void:
+	var hero := load("res://data/heroes/yi_sun_sin.tres") as HeroData
+	var u := hero.upgrade_pool.upgrades.filter(func(x: UpgradeDef) -> bool: return x.id == &"haeryong_deep")[0] as UpgradeDef
+	for have in SkillRows.TOP:
+		var sc: SealChoice = auto_free(SealChoice.new())
+		var fx: RewardFx = auto_free(RewardFx.new())
+		sc.reward_fx = fx
+		add_child(fx)
+		add_child(sc)
+		sc.open([u, u, u] as Array[UpgradeDef], Vector2.ZERO, false, {u.id: have})
+		sc.pick(0)
+		assert_int(fx._fx.size()).is_equal(1)
+		assert_str(String(fx._fx[0]["sub"])).override_failure_message("%d장 가진 때" % have).is_equal(u.top_description if have == SkillRows.TOP - 1 else u.description)
+	var was := SkillGrowthData.mode
+	SkillGrowthData.mode = 0
+	var warm := ""
+	for t: Array in UpgradeCardWarm.texts(hero, 720.0):
+		if t[0] == UiStyle.TITLE_FONT and int(t[3]) == 6:
+			warm += String(t[1])
+	SkillGrowthData.mode = was
+	for ch in u.top_word.replace(" ", ""):
+		assert_bool(warm.contains(ch)).override_failure_message("예열에 없는 글자 " + ch).is_true()
+
+
 func test_card_words_and_titles_keep_apart() -> void:
 	Loc.apply(Loc.EN)
 	assert_str(Loc.t("한 번 더", Loc.CARD)).is_equal("Once more")
