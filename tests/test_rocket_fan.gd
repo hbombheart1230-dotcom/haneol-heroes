@@ -102,3 +102,13 @@ func test_soot_has_its_layer_under_the_bodies() -> void:
 	assert_bool(EVENT.show.body_under).is_true()
 	assert_object(d.soot_tex).is_not_null()
 	assert_float(d.soot_life).is_greater(d.flame_life)
+
+
+## 마지막에 닿은 주화의 그을음까지 다 걷힌 뒤 장면이 끝난다 (툭 사라지지 않게), 긴 화면에서도.
+func test_soot_clears_before_the_scene_ends() -> void:
+	var d := _d()
+	var r := RocketFanPlan.rockets(d, _fan())
+	for size: Vector2 in [SIZE, Vector2(660, 1467)]:
+		for i in d.rockets + d.finale:
+			var gone: float = r["at"][i] + RocketFanPlan.end_tau(d, r, i, size) + d.soot_life
+			assert_float(gone).override_failure_message("%d번 그을음이 %.2f에 걷힘" % [i, gone]).is_less_equal(d.after)

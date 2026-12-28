@@ -2,7 +2,7 @@ class_name RocketFanSceneData
 extends SetPieceSceneData
 ## 경복궁 1433 주화 (33, 아군 지원 ㉡): 영웅 뒤 아래 가운데에서 주화(로켓 화살)가 부채꼴로 왼쪽 → 오른쪽으로 차례로 날아가고, 연기 줄이 부챗살로 남는다. 마지막엔 온 부채가 한꺼번에.
 ## 주화 한 발씩 떠나는 때·길의 흔들림·흔들리는 빠르기·연기 꼬리 길이가 다르고, 몇 발은 비뚤게 간다. 판정은 같은 부채(SetPieceFan): 주화가 지나는 자리의 졸병이 맞는 때에 쓰러진다.
-## 새 그림 없음 (먹 획 대 + 불꼬리 + 흰 연기 띠). 그리기 호출은 종류(연기·몸·불꼬리)별 한 번.
+## 그림: 먹 획 대 + 붓 불꼬리 + 붓 연기 가닥 셋 + 번진 먹 그을음. 그리기 호출은 종류(그을음·연기·몸·불꼬리)별 한 번.
 
 @export var rockets: int = 54  ## 쓸어 가는 부채의 주화 수
 @export var finale: int = 30  ## 마지막에 한꺼번에 나가는 주화 수
@@ -46,7 +46,7 @@ extends SetPieceSceneData
 @export var soot_tex: Texture2D  ## 가장자리가 번진 먹 (ink_bleed)
 @export var soot_color: Color = Color(0.06, 0.05, 0.045, 0.46)  ## 불 밑 바닥의 그을음 (먹 획, 몸 아래 층)
 @export var soot_size: Vector2 = Vector2(164.0, 58.0)
-@export var soot_life: float = 1.0  ## 터진 뒤 그을음이 걷히기까지 (초)
+@export var soot_life: float = 0.95  ## 터진 뒤 그을음이 걷히기까지 (초)
 
 @export_group("연기")
 @export var smoke_tex: Texture2D  ## 붓 연기 가닥들 (세로로 smoke_rows줄: 왼쪽 = 말려 풀린 꼬리, 오른쪽 = 가는 머리)
@@ -56,11 +56,12 @@ extends SetPieceSceneData
 @export var smoke_width: Vector2 = Vector2(34.0, 60.0)  ## 반폭 (그림이 머리 쪽으로 스스로 가늘어진다)
 @export var smoke_thin: float = 0.35  ## 한 발 걸러 하나는 이만큼만 짙고 가늘게: 굵은 가닥 사이가 비게
 @export var smoke_low: float = 0.4  ## 떠난 자리 둘레에서는 이만큼만 짙게 (밑에 하얗게 엉키지 않게)
+@export var reds_dim: float = 0.4  ## 큰 붉은 예고(필살)가 떠 있는 동안 연기는 이만큼만 짙게
 @export var smoke_points: int = 12
 @export var smoke_drift: float = 26.0  ## 연기가 뒤로 갈수록 옆으로 구불거리는 크기 (px)
 @export var shake: float = 0.2  ## 쓸기 시작과 마지막 한꺼번에에 한 번씩
 @export var seed_value: int = 1433
-@export var after: float = 0.6
+@export var after: float = 1.35  ## 마지막 그을음까지 걷힌 뒤 끝난다
 
 
 func painter() -> String:
