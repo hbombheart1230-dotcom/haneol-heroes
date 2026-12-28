@@ -104,6 +104,6 @@ crowd_wait_big = true
 pilsal_must_hit = true
 pilsal_range_kind = 11
 pilsal_range_prefer = PackedFloat32Array(90, -90)
-pilsal_lock_text = "첫 발 떨어진 쪽으로"
+pilsal_lock_text = "첫 발 쪽으로 내달려라"
 pilsal_field = ExtResource("blow_field")
 pilsal_answer = ExtResource("pa_answer")

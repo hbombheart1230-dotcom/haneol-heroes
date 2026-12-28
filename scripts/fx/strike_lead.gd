@@ -93,7 +93,7 @@ static func fits(e: Enemy, d: EnemyAttackData) -> bool:
 	if d.kind == EnemyAttackData.Kind.SHOOT or d.kind == EnemyAttackData.Kind.CHARGE or BossDebuff.own_art(d) or (BossFrenzySkill.is_move(d) and d.debuff != null) or StrikeLeadData.skips(e, d) or StrikeLeadData.snaps(e, d):
 		return false
 	var own := EliteBrush.of(e)  # 제 붓 획을 가진 정예·중장: 스스로 맞기 전부터 긋고 땅도 답한다 (두 번 긋지 않게)
-	if own and (EliteBrush.led(own, d) or (own.cut and EliteBrush.slashes(d))):
+	if own and (EliteBrush.led(own, d) or EliteBrush.chains(own, d) or (not own.cut_leads and EliteBrush.cuts(own, d))):
 		return false
 	var fx: EnemyFxSet = EliteBrush.dressed(e.data.attack_fx, d) if e.data else null
 	if fx == null or PilsalThreat.hides_tell(e.attack) or LassoSnareFx._of(e, d) != null or FirePool.of(d) != null or RoadFx.of(fx, d) != null:

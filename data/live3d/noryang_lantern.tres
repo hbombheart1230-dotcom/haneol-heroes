@@ -12,8 +12,12 @@ clips = Array[Dictionary]([{
 "loop": true,
 "start": 0.0
 }, {
-"file": "res://assets/live3d/noryang_lantern/anims/walkfightforward.res",
+"file": "res://assets/live3d/noryang_lantern/anims/run2.res",
 "key": "run",
+"loop": true
+}, {
+"file": "res://assets/live3d/noryang_lantern/anims/walking.res",
+"key": "walk",
 "loop": true
 }, {
 "end": 2.6,
@@ -56,6 +60,8 @@ ortho_size = 2.2
 frame = 160
 render_scale = 2.0
 room = 1.4
+run_px_per_sec = 394.7
+walk_px_per_sec = 159.8
 ink = {
 "grain": 0.05,
 "inner_line": 0.1,

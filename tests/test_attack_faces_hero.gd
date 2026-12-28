@@ -88,7 +88,7 @@ func test_shot_leaves_from_the_front() -> void:
 		assert_float(right).override_failure_message("%s: 오른쪽을 치는데 무기 끝이 뒤 (%.0f, 왼쪽 %.0f)" % [n, right, left]).is_greater(left + 10.0)
 
 
-## 3D 총병 중장 둘 (12-13부터 등을 보이고 쏘았다): 원본이 옆·뒤로 쏘는 동작이라 "turn"으로 돌린다. 쏘는 순간 얼굴이 앞(+Z)을 본다.
+## 3D 총병 중장 둘 (12-13부터 등을 보이고 쏘았다): 원본이 옆·뒤로 쏘는 동작이라 "yaw" 180 + "face" 0으로 돌린다. 쏘는 순간 얼굴이 앞(+Z)을 본다.
 func test_gun_captains_face_forward_in_3d() -> void:
 	for id: String in ["waegun_gunner_captain", "my_gun_leader"]:
 		var d: Live3DHeroData = load("res://data/live3d/%s.tres" % id)
@@ -108,15 +108,3 @@ func test_gun_captains_face_forward_in_3d() -> void:
 				return skel.global_transform * skel.get_bone_global_pose(skel.find_bone(bone)).origin
 			var face: Vector3 = at.call("headfront") - at.call("Head")
 			assert_float(Vector2(face.x, face.z).normalized().y).override_failure_message("%s %s: 얼굴이 뒤를 본다" % [id, key]).is_greater(0.7)
-
-
-func test_slicer_turns_only_the_root() -> void:
-	var a := Animation.new()
-	a.length = 1.0
-	for bone in ["Hips", "Head"]:
-		var t := a.add_track(Animation.TYPE_ROTATION_3D)
-		a.track_set_path(t, NodePath("S:" + bone))
-		a.rotation_track_insert_key(t, 0.0, Quaternion.IDENTITY)
-	var s := ClipSlicer.slice(a, Vector2(0.0, 1.0), 1.0, false, ^"S:Hips", Vector3.ZERO, [], [], 180.0)
-	assert_vector(s.rotation_track_interpolate(0, 0.5) * Vector3(0, 0, 1)).is_equal_approx(Vector3(0, 0, -1), Vector3.ONE * 0.001)
-	assert_vector(s.rotation_track_interpolate(1, 0.5) * Vector3(0, 0, 1)).is_equal_approx(Vector3(0, 0, 1), Vector3.ONE * 0.001)

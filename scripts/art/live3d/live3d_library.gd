@@ -3,6 +3,10 @@ extends RefCounted
 ## 같은 영웅은 한 번만 만들어 모든 인스턴스가 나눠 쓴다 (적 8마리가 같은 모델이어도 동작 메모리는 하나).
 ## 3D 클래스를 쓰므로 3D를 끈 엔진(커스텀 안드로이드 템플릿)에서는 불러오지 않는다.
 
+## 몸을 튼 동작(clip "yaw")에서 얼굴이 되돌아보는 뼈와 몫 (1 = 튼 만큼 다 되돌아본다).
+const HEAD: Array[StringName] = [&"neck", &"Head"]
+const HEAD_KEEP := 0.85
+
 static var _cache: Dictionary = {}
 ## 만드는 중인 것 (판 시작에 프레임마다 조금씩, Live3DWarmRig — 우두머리 등장 72ms 끊김 12-08): 키 → 상태.
 ## 일꾼 스레드로 만들면 끝낼 때 기다리지 않은 일 때문에 엔진이 멈춰 (클라우드 촬영 종료 abort) 주 스레드에서 나눠 만든다.
@@ -46,8 +50,11 @@ static func step(d: Live3DHeroData, model: Node, durations: Dictionary, n: int =
 		var beats: Array = c.get("beats", [])
 		if beats.size() >= 2:
 			out_len = maxf(out_len, float((beats[-1] as Array)[0]))
-		lib.add_animation(StringName(c["key"]), ClipSlicer.slice(src, win, out_len, bool(c.get("loop", false)),
-			st["root"], st["rest"], times, beats, float(c.get("turn", 0.0))))
+		var out := ClipSlicer.slice(src, win, out_len, bool(c.get("loop", false)), st["root"], st["rest"], times, beats)
+		if c.has("yaw"):
+			ClipSlicer.turn(out, st["root"], float(c["yaw"]))
+			ClipSlicer.face(out, model.find_children("*", "Skeleton3D", true, false)[0], st["root"], HEAD, -float(c["yaw"]) * float(c.get("face", HEAD_KEEP)))
+		lib.add_animation(StringName(c["key"]), out)
 	if int(st["i"]) < d.clips.size():
 		return false
 	_cache[key] = lib

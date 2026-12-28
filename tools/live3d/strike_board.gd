@@ -1,6 +1,6 @@
 extends SceneTree
 ## 3D 적 공격 방향 판 (12-29 "등을 보이고 친다" 전수): 적의 공격마다 걷기·예비·치는 순간·거두기 네 칸을 한 장으로. 영웅은 늘 화면 오른쪽.
-## 동작은 게임이 쓰는 묶음(Live3DLibrary: 구간·박자·turn) 그대로. 창 모드(GPU): -s res://tools/live3d/strike_board.gd -- <출력.png>
+## 동작은 게임이 쓰는 묶음(Live3DLibrary: 구간·박자·yaw) 그대로. 창 모드(GPU): -s res://tools/live3d/strike_board.gd -- <출력.png>
 
 const Lib := preload("res://scripts/art/live3d/live3d_library.gd")
 const PX := 150

@@ -34,4 +34,9 @@ static func warm(m: Node, rung: Dictionary) -> void:
 	var ally: HomeSummonButton = m.hud.summon_button if m.hud else null
 	EnemySprite3D.warm_hero(ally.rules.home if ally else null)  # 부를 영웅의 몸도 이어서 쥔다 (warm이 비운다)
 	EnemySprite3D.warm_rigs(m)
-	FxWarmup.more(m, foes)
+	var el := FoeHuntIndex.get_default().element(rung.get("host", &""))
+	var roots: Array = []
+	roots.append_array(foes)
+	if el and el.elite:
+		roots.append(el.elite)  # 주인 전장이 빌려주는 획·쇠사슬도 (37)
+	FxWarmup.more(m, roots)
