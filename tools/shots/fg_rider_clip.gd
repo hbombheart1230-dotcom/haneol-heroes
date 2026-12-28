@@ -1,7 +1,7 @@
 extends SceneTree
 ## 4군 기마 중장의 효과 영상 (35): 진짜 판에서 기술을 차례로 쓰게 하고 예고부터 끝까지 두 틀에 한 장. 영웅은 제자리에서 맞는다 (체력만 크게: 무적이면 적이 안 친다).
 ## godot --path . --resolution 756x840 --fixed-fps 60 -s res://tools/shots/fg_rider_clip.gd -- <out 폴더> <적 id> <기술+기술…> [난이도 0~2]
-## 기술 = patterns 차례 번호 또는 data/enemies/draw/sejong_saimdang_mid/<이름>. HH_RIDER_SIDE=1 이면 영웅 옆에서 온다 (아니면 위에서).
+## 기술 = run(달려오기만) 또는 patterns 차례 번호 또는 data/enemies/draw/sejong_saimdang_mid/<이름>. HH_RIDER_SIDE=1 이면 영웅 옆에서 온다 (아니면 위에서).
 ## f_000.jpg, 줄: RD <장> <기술> <상태> <맞기까지> draws <n>
 
 var _n := 0
@@ -41,9 +41,36 @@ func _run() -> void:
 	var d := load("res://data/enemies/%s.tres" % a[1]) as EnemyData
 	var spot := p.global_position
 	for m in a[2].split("+"):
-		await _move(sp, p, spot, d, String(m), a[0])
+		if m == "run":
+			await _ride(sp, p, spot, d, a[0])
+		else:
+			await _move(sp, p, spot, d, String(m), a[0])
 	print("RD done %d" % _n)
 	quit()
+
+
+## 기술 없이 달려오기만 (발굽이 땅과 맞나).
+func _ride(sp: EnemySpawner, p: Player, spot: Vector2, d: EnemyData, out: String) -> void:
+	var way := Vector2.LEFT if OS.get_environment("HH_RIDER_SIDE") == "1" else Vector2.UP
+	var e := sp.spawn_at(d, spot + way * 330.0)
+	e.health.max = 99999
+	e.health.current = 99999
+	for f in 190:
+		p.health.current = 99999
+		p.global_position = spot
+		e.attack.hold(1.0)
+		if f < 70:
+			e.global_position = spot + way * 330.0
+		FxLayer.numbers_hidden = true
+		await RenderingServer.frame_post_draw
+		if f >= 80 and f % 2 == 0:
+			root.get_texture().get_image().save_jpg("%s/f_%03d.jpg" % [out, _n], 0.85)
+			print("RD %d run %d draws %d at %s v %.0f" % [_n, f, int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)), e.global_position - spot, e.velocity.length()])
+			_n += 1
+	e.queue_free()
+	for i in 50:
+		p.global_position = spot
+		await process_frame
 
 
 func _move(sp: EnemySpawner, p: Player, spot: Vector2, d: EnemyData, id: String, out: String) -> void:

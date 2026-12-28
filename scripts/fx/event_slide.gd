@@ -43,8 +43,8 @@ static func make(a: EventArtData, at: Vector2, half: Vector2) -> EventSlide:
 		var n: int = g[0]
 		for i in n:
 			var r := VfxRng.range_f((g[1] as Vector2).x, (g[1] as Vector2).y)
-			var side := ((i + VfxRng.range_f(0.2, 0.8)) / n - 0.5) * 2.0 * half.x
-			v._big.append(Vector4(clampf(side, r - half.x, half.x - r), VfxRng.range_f(maxf(r, half.y * 0.75), half.y * 2.0 - r), r, VfxRng.f()))
+			var side := ((i + VfxRng.range_f(0.05, 0.95)) / n - 0.5) * 2.0 * half.x
+			v._big.append(Vector4(clampf(side, r - half.x, half.x - r), VfxRng.range_f(minf(maxf(r, half.y * 0.6), half.y * 2.0 - r), half.y * 2.0 - r), r, VfxRng.f()))
 	v._big.sort_custom(func(p: Vector4, q: Vector4) -> bool: return p.y + p.z < q.y + q.z)  # 아래 것이 앞에
 	v._landed.resize(v._big.size())
 	v.visible = false
@@ -58,7 +58,7 @@ static func fell(a: EventArtData, left: float) -> float:
 
 ## 덩이가 굴러온 px (순수): 저마다 조금씩 다른 때에 떠나 모두 칠 때 멈춘다. 갈수록 빠르다.
 static func rolled(a: EventArtData, b: Vector4, left: float) -> float:
-	var t := a.roll_time * (0.74 + 0.26 * fposmod(b.w * 7.13, 1.0))
+	var t := a.roll_time * (0.55 + 0.45 * fposmod(b.w * 7.13, 1.0))
 	return (a.run_up + b.y) * pow(clampf(1.0 - left / maxf(t, 0.01), 0.0, 1.0), 1.35)
 
 
@@ -87,12 +87,12 @@ func strike() -> void:
 	for i in _big.size():
 		var b := _big[i]
 		var at := _spot(b)
-		for k in (d.shards if b.z >= d.big_px.x else d.shards / 2):  # 깨진 조각: 굴러가던 쪽으로 더 세게
+		for k in (d.shards if b.z >= d.big_px.x else ceili(d.shards * 0.5)):  # 깨진 조각: 굴러가던 쪽으로 더 세게
 			var way := Vector2.from_angle(PI * 0.5 + VfxRng.range_f(-1.9, 1.9))
-			var c := _bit(at + way * b.z * 0.3, way * VfxRng.range_f(60.0, 250.0) * Vector2(1.0, 0.7), VfxRng.range_f(0.16, 0.44) * b.z, false)
+			var c := _bit(at + way * b.z * 0.3, way * VfxRng.range_f(90.0, 330.0) * Vector2(1.0, 0.7), VfxRng.range_f(0.16, 0.44) * b.z, false)
 			c.h = VfxRng.range_f(0.1, 0.8) * b.z
-			c.up = VfxRng.range_f(90.0, 300.0)
-		_mist(at + Vector2(0, b.z * 0.35), b.z * VfxRng.range_f(1.5, 1.9), 150.0)
+			c.up = VfxRng.range_f(150.0, 400.0)
+		_mist(at + Vector2(0, b.z * 0.2), b.z * VfxRng.range_f(1.3, 1.7), 170.0)
 
 
 func _bit(at: Vector2, vel: Vector2, r: float, mist: bool) -> Bit:

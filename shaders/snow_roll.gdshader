@@ -10,6 +10,7 @@ uniform vec4 core : source_color = vec4(0.93, 0.965, 1.0, 1.0);
 uniform vec4 body : source_color = vec4(0.72, 0.83, 0.95, 1.0);
 uniform vec4 deep : source_color = vec4(0.45, 0.58, 0.78, 1.0);
 uniform vec4 ink : source_color = vec4(0.1, 0.17, 0.3, 1.0);
+uniform vec4 soil : source_color = vec4(0.42, 0.31, 0.22, 1.0);  // 고랑 바닥에 드러난 젖은 땅
 
 varying vec4 tone;
 
@@ -43,7 +44,7 @@ void fragment() {
 		float len = max(length(p), 0.0001);
 		vec2 lim = p / len;
 		vec2 le = lumps(vec3(lim.y * cs, lim.x, lim.y * sn), s);
-		float edge = mix(0.56, 0.86, tone.b) + mix(0.42, 0.13, tone.b) * (0.75 * le.x + 0.25 * le.y);  // 둘레도 돌면서 불룩불룩 바뀐다
+		float edge = mix(0.56, 0.7, tone.b) + mix(0.42, 0.29, tone.b) * (0.75 * le.x + 0.25 * le.y);  // 둘레도 돌면서 불룩불룩 바뀐다
 		float r = len / edge;
 		float z = sqrt(max(1.0 - r * r, 0.0));
 		vec2 q = p / edge;
@@ -83,11 +84,12 @@ void fragment() {
 		float in_k = 1.0 - smoothstep(rim - 0.12, rim, av);
 		float wall = smoothstep(0.15, 0.95, -v / rim) * in_k;  // 빛(왼쪽 위)을 등진 왼벽이 그늘진다
 		float shade = in_k * (0.34 + 0.5 * wall + 0.5 * (scrape - 0.5));
-		c = mix(core.rgb, body.rgb, smoothstep(0.1, 0.35, shade));
-		c = mix(c, deep.rgb, smoothstep(0.4, 0.75, shade));
+		float left_snow = smoothstep(0.52, 0.72, scrape * 0.55 + crumb * 0.5) * (1.0 - 0.6 * wall);  // 긁히고 남은 눈
+		c = mix(soil.rgb * 1.25, soil.rgb * 0.62, smoothstep(0.3, 0.85, shade));
+		c = mix(c, body.rgb, left_snow * 0.85);
 		float bank = smoothstep(rim - 0.06, rim + 0.08, av) * (1.0 - smoothstep(0.72 + 0.24 * crumb, 0.8 + 0.26 * crumb, av));  // 밀려 올라간 둑
 		c = mix(c, v > 0.0 ? hot.rgb : mix(core.rgb, body.rgb, 0.35), bank);
-		a = max(in_k * 0.92, bank) * tone.a * (1.0 - smoothstep(0.0, 1.0, tone.r * 1.5 - 0.5 * scrape));
+		a = max(in_k * mix(0.72, 0.94, left_snow), bank) * tone.a * (1.0 - smoothstep(0.0, 1.0, tone.r * 1.5 - 0.5 * scrape));
 	} else if (kind < 3.5) {  // 눈안개: 낮고 넓게, 아래는 고르고 위는 뭉게
 		float n1 = soft(p * vec2(0.2, 0.17) + vec2(s * 7.0 - tone.r * 0.05, s * 3.0 + tone.r * 0.12));
 		float n2 = soft(p * vec2(0.5, 0.42) + vec2(s * 4.0, s * 8.0 + tone.r * 0.2));

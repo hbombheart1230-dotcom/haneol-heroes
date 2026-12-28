@@ -1,7 +1,7 @@
 class_name RiderFx
 extends Node
-## 말 탄 중장의 땅 (35, RiderFxData): 달리는 발굽이 닿는 틀마다 땅이 뒤로 튀고, 돌진은 지나간 길이 갈리고 (SoilWake), 멈춘 자리에서 땅이 답한다 (BossHitFx).
-## 적에 붙어 3D 몸의 달리기 동작 시계를 읽는다. 흙은 몸 아래, 적마다 SoilWake 하나 (그리기 둘). 판정·때는 읽기만. 시뮬에는 없음.
+## 말 탄 중장의 땅 (35, RiderFxData): 달리는 발굽이 닿는 틀마다 땅이 뒤로 튀고, 돌진은 지나간 길이 갈리고 (SnowWake), 멈춘 자리에서 땅이 답한다 (BossHitFx).
+## 적에 붙어 3D 몸의 달리기 동작 시계를 읽는다. 눈길(SnowWake)은 몸 아래, 발굽은 적마다 하나·돌진마다 하나 (그리기 둘씩). 판정·때는 읽기만. 시뮬에는 없음.
 
 const META := &"rider_fx"
 const IDLE := 0.6  ## 이만큼 서 있으면 흙을 마르게 놓아 준다
@@ -9,7 +9,7 @@ const LOOP := 1.1667  ## 달리기 동작 한 바퀴 (초)
 
 var enemy: Enemy
 var data: RiderFxData
-var wake: SoilWake
+var wake: SnowWake
 var _phase := 0.0
 var _still := 0.0
 var _foot := 1.0
@@ -31,18 +31,22 @@ static func of(e: Enemy) -> RiderFx:
 static func strike(e: Enemy) -> bool:
 	var d := e.attack.data if e.attack else null
 	var n := of(e) if d and d.kind == EnemyAttackData.Kind.CHARGE else null
-	if n == null or not n._ready_wake():
+	var road := SnowWake.lay(e.get_parent(), n.data.palette) if n else null
+	if road == null:
 		return false
 	var k := n.data
-	n.wake.follow(e, e.attack.aim_dir, d.charge_time + 0.05, d.width * k.plough_half, k.plough_big)
-	n._still = 0.0
+	road.follow(e, e.attack.aim_dir, d.charge_time + 0.05, d.width * k.plough_half, k.plough_big)
 	Feedback.shake_to(k.shake.x)
-	var to := e.global_position + e.attack.aim_dir * d.length
-	if e.data.boss_feel:
-		to = EnemyActions.charge_stop(e, to)
-	BossHitFx.play(FxWeightData.data().hit(k.stop, FxWeightData.tier_of(e, d)), to, d.width * k.stop_k, 0.0, null, d.charge_time * 0.75)
-	e.create_tween().tween_callback(Feedback.shake_to.bind(k.shake.y)).set_delay(d.charge_time)
+	e.create_tween().tween_callback(n._stand.bind(d)).set_delay(d.charge_time)
 	return true
+
+
+## 멈춘 자리: 앞발이 버티며 땅이 답한다 (벽·쓰러짐으로 일찍 멎었으면 그 자리, 죽었으면 없음).
+func _stand(d: EnemyAttackData) -> void:
+	if enemy.health.is_dead():
+		return
+	BossHitFx.play(FxWeightData.data().hit(data.stop, FxWeightData.tier_of(enemy, d)), enemy.global_position, d.width * data.stop_k)
+	Feedback.shake_to(data.shake.y)
 
 
 func _exit_tree() -> void:
@@ -57,7 +61,9 @@ func _let_go() -> void:
 
 func _ready_wake() -> bool:
 	if not is_instance_valid(wake) or wake._done >= 0.0:
-		wake = SoilWake.make(enemy.get_parent(), data.palette)
+		wake = SnowWake.lay(enemy.get_parent(), data.palette)
+		if wake:
+			wake._wide = 0.0  # 발굽 자리는 여기서 정한다
 	return wake != null
 
 
@@ -90,4 +96,6 @@ func _kick(way: Vector2, along: float, which: int) -> void:
 	_foot = -_foot
 	var k := EnemySprite.look(enemy)
 	var at := enemy.global_position + (way * along + way.orthogonal() * _foot * data.hoof_side) * k * Vector2(1.0, 0.7)
-	wake.kick(at, SoilWake.splay(way, _foot), VfxRng.range_f(data.kick_px.x, data.kick_px.y) * (1.0 if which else 0.75), VfxRng.range_f(data.kick_big.x, data.kick_big.y))
+	wake._heading = (-way + way.orthogonal() * _foot * VfxRng.range_f(0.15, 0.5)).normalized()  # 뒤로 찬다
+	wake._side = _foot
+	wake.kick(at, wake._heading, VfxRng.range_f(data.kick_px.x, data.kick_px.y) * (1.0 if which else 0.75), VfxRng.range_f(data.kick_big.x, data.kick_big.y))
