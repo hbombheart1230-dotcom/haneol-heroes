@@ -5,7 +5,7 @@ extends GdUnitTestSuite
 const IDS: Array[String] = ["chaser", "cc_beetle", "mk_beetle", "cc2_beetle", "waegun_soldier", "tsushima_wako", "silla_wae_soldier",
 	"silla_wae_jumper", "silla_wae_veteran", "yodong_soldier", "yodong_sapper", "yodong_spear", "noryang_ashigaru", "myeong_ashigaru",
 	"noryang_assassin", "noryang_dark_ninja", "cc2_insect", "fg_call_soldier",
-	"cc_mouse", "mk_mouse", "cc2_mouse"]
+	"cc_mouse", "mk_mouse", "cc2_mouse", "silla_shieldman", "yodong_shieldman", "myeong_dark_ninja", "cc2_stalker"]
 
 
 func _player() -> Player:
