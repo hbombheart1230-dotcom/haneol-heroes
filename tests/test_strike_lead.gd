@@ -6,13 +6,11 @@ const DT := 1.0 / 60.0
 
 var player: Player
 var _was: Feedback
-var _skip: PackedStringArray
 
 
 func before_test() -> void:
 	_was = Feedback.instance
-	_skip = StrikeLeadData.data().skip
-	StrikeLeadData.data().skip = PackedStringArray()
+	StrikeLeadData.data().every = true
 	var f := auto_free(Feedback.new()) as Feedback
 	f.fx = auto_free(FxLayer.new())
 	add_child(f.fx)
@@ -30,7 +28,7 @@ func after_test() -> void:
 	EnemyAttack.active_windups = 0
 	EnemyLeap.live = 0
 	Feedback.instance = _was
-	StrikeLeadData.data().skip = _skip
+	StrikeLeadData.data().every = false
 
 
 func _open(id: String, move: String) -> Enemy:
@@ -177,10 +175,9 @@ func test_picture_is_strongest_on_the_hit_frame() -> void:
 			assert_float(float(it["life"]) - float(it["t"])).is_greater(0.1)
 
 
-## 뺀 기술은 예전 그대로: 미리 긋지 않고, 몸도 멈칫하지 않는다. 목록의 이름은 모두 지금 있는 적의 것.
+## 목록에 없는 기술은 예전 그대로: 미리 긋지 않고, 몸도 멈칫하지 않는다.
 func test_skipped_move_is_untouched() -> void:
-	StrikeLeadData.data().skip = _skip
-	assert_bool(_skip.is_empty()).is_false()
+	StrikeLeadData.data().every = false
 	var e := _open("waegun_commander", "군기 꽂기")
 	assert_bool(StrikeLeadData.skips(e, e.attack.data)).override_failure_message(StrikeLeadData.key(e, e.attack.data)).is_true()
 	assert_object(MetaRef.live(e, StrikeLead.META)).is_null()
@@ -205,20 +202,22 @@ func test_stroke_stays_as_long_as_before() -> void:
 	assert_float(t).is_greater_equal(full + x.data.hold + x.data.dry - 0.05 if is_instance_valid(x) else full)
 
 
-## 빼는 목록은 판에서 복제한 대장(파일 이름 없음)에도 맞고, 적힌 이름은 모두 지금 있는 적이다.
-func test_skip_list_names_real_enemies() -> void:
-	StrikeLeadData.data().skip = _skip
+## 쓰는 목록은 판에서 복제한 대장(파일 이름 없음)에도 맞고, 적힌 이름은 모두 지금 있는 적이다.
+func test_list_names_real_enemies() -> void:
+	StrikeLeadData.data().every = false
 	var names := {}
 	for f in DirAccess.get_files_at("res://data/enemies"):
 		var d := load("res://data/enemies/" + f.trim_suffix(".remap")) as EnemyData if f.trim_suffix(".remap").ends_with(".tres") else null
 		if d:
 			names[d.display_name] = true
-	for k in _skip:
+	assert_int(StrikeLeadData.data().moves.size()).is_greater(100)
+	for k in StrikeLeadData.data().moves:
 		assert_bool(names.has(k.get_slice("/", 0))).override_failure_message(k).is_true()
-	var e := _open("waegun_commander", "군기 꽂기")
+	var e := _open("noryang_shimazu", "불판자 길")
 	e.data = e.data.duplicate() as EnemyData
 	assert_str(e.data.resource_path).is_empty()
-	assert_bool(StrikeLeadData.skips(e, e.attack.data)).is_true()
+	assert_bool(StrikeLeadData.skips(e, e.attack.data)).override_failure_message(StrikeLeadData.key(e, e.attack.data)).is_false()
+
 
 
 ## 맞기 전 그림의 크기 (순수): 띠는 폭까지, 부채꼴은 그 자리의 폭까지.
@@ -235,3 +234,20 @@ func test_room_is_the_telegraph() -> void:
 	assert_float(StrikeLead.room(d, 229.0)).is_equal(24.0)
 	d.kind = EnemyAttackData.Kind.SLAM
 	assert_float(StrikeLead.room(d, 0.0)).is_equal(460.0)
+
+
+## 맞기 전 획은 부채꼴 각 안에서만, 맞는 틀에 제 쓸기로 돌아온다.
+func test_cone_strokes_stay_in_the_fan_until_the_hit() -> void:
+	var d := EnemyAttackData.new()
+	d.kind = EnemyAttackData.Kind.CONE
+	d.radius = 230.0
+	d.angle_degrees = 100.0
+	var x: ElementStrokeFx = auto_free(ElementStrokeFx.new())
+	x.data = ElementStrokeData.new()
+	x.radius = 156.0
+	x.half = 0.9
+	x.shift = 0.3
+	StrikeLead.narrow(x, d, Vector2.RIGHT)
+	x._build(0.0, 1.0)
+	assert_float(StrikeLead.spill(x._pts, Vector2.RIGHT)).is_less_equal(deg_to_rad(50.0) + 0.001)
+	assert_float(x.half).is_between(0.2, 0.9)

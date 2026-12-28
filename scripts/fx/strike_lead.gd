@@ -19,6 +19,7 @@ var data: EnemyAttackData
 var _serial := 0
 var _aim: Array = []
 var _body := Vector2.ZERO
+var _shape: Dictionary = {}  # 획 → 제 쓸기·폭 (맞는 틀에 되돌림)
 var _on := false
 var _strokes: Array = []  # [노드, 다 그어지는 나이]
 var _held: Array[Node] = []  # 맞는 틀까지 감춘 노드 (먼지 등)
@@ -191,6 +192,15 @@ func _inside(on: bool) -> void:
 		if x and x.line_len <= 0.0 and not band:
 			var out := x.radius * maxf(x.spiral_in, x.spiral_out) + x.width * maxf(x.data.grow, 1.0) * 0.5
 			x.scale = Vector2.ONE * (minf(1.0, data.radius / maxf(out, 1.0)) if on else 1.0)
+		if x and on:
+			_shape[x.get_instance_id()] = [x.half, x.shift, x.width, x.twist_amp]
+			narrow(x, data, _aim[0])
+		elif x and _shape.has(x.get_instance_id()):
+			var was: Array = _shape[x.get_instance_id()]
+			x.half = was[0]
+			x.shift = was[1]
+			x.width = was[2]
+			x.twist_amp = was[3]
 	for a in _arts:
 		var it: Dictionary = a[1]
 		if not it.has("size"):
@@ -200,6 +210,34 @@ func _inside(on: bool) -> void:
 			it["size"] = minf(it["size"], room(data, (it["pos"] as Vector2).distance_to(_body)) / maxf(float(it["grow"]), 1.0))
 		else:
 			it["size"] = it["_lead_size"]
+
+
+## 맞기 전의 획: 부채꼴은 그 각 안에서 다 그어지게 쓸기를 좁히고, 띠는 폭 안으로 가늘게.
+static func narrow(x: ElementStrokeFx, d: EnemyAttackData, aim: Vector2) -> void:
+	if x.line_len > 0.0:
+		if d.kind == EnemyAttackData.Kind.THRUST or d.kind == EnemyAttackData.Kind.PULL:
+			x.width = minf(x.width, d.width * 0.7 / maxf(x.data.grow, 1.0))
+			x.twist_amp = minf(x.twist_amp, d.width * 0.15)
+		return
+	if d.kind != EnemyAttackData.Kind.CONE or d.angle_degrees >= 360.0:
+		return
+	var t := x._t
+	x._t = _full(x)
+	for i in 14:
+		x._build(0.0, 1.0)
+		if spill(x._pts, aim) <= deg_to_rad(d.angle_degrees * 0.5):
+			break
+		x.half *= 0.86
+		x.shift *= 0.86
+	x._t = t
+
+
+## 겨눈 쪽에서 가장 많이 벗어난 각 (순수, 몸 기준 점들).
+static func spill(pts: PackedVector2Array, aim: Vector2) -> float:
+	var most := 0.0
+	for p in pts:
+		most = maxf(most, absf(aim.angle_to(p)))
+	return most
 
 
 ## 예고 표시 안에 들어가는 그림 지름 (순수): far = 몸에서 그림 가운데까지. 띠는 폭, 부채꼴은 그 자리의 폭 (몸에서 휘두르는 그림은 부채꼴 결을 따라 그어지니 그대로).
