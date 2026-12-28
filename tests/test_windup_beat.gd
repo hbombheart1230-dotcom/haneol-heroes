@@ -238,7 +238,10 @@ func test_who_takes_the_cut() -> void:
 		e.data = load("res://data/enemies/%s.tres" % x[0])
 		add_child(auto_free(e))
 		e.set_physics_process(false)
-		var list: Array = e.attack.patterns if not e.attack.patterns.is_empty() else [e.attack.data]
-		e.attack.data = list.filter(func(y: EnemyAttackData) -> bool: return y.kind == EnemyAttackData.Kind.CHARGE)[0]
+		var d := EnemyAttackData.new()
+		d.kind = EnemyAttackData.Kind.CHARGE
+		d.anim = &"run" if x[1] == "" else &"charge"
+		d.live_anim = StringName(x[1])
+		e.attack.data = d
 		e.attack.set_meta(ChargeRun.ON, true)
 		assert_str(ChargeCut.key(e, EnemySprite3D.rig_of(e).data)).is_equal(x[1])
