@@ -170,12 +170,11 @@ func test_lanes_are_thick_at_the_strike() -> void:
 
 ## 요동 손님 뿔피리꾼의 실제 자료가 그 이름으로 밀쳐내기 획을 찾는다.
 func test_guest_horn_finds_its_push() -> void:
-	var horn: Array = (load("res://data/enemies/gu_jurchen_horn.tres") as EnemyData).patterns.filter(
-		func(a: EnemyAttackData) -> bool: return a.kind == EnemyAttackData.Kind.SHOCKWAVE)
-	assert_int(horn.size()).is_equal(1)
+	var horn := (load("res://data/enemies/gu_jurchen_horn.tres") as EnemyData).attack
+	assert_int(horn.kind).is_equal(EnemyAttackData.Kind.SHOCKWAVE)
 	for id in ["yodong", "manchuria"]:
 		var b := load("res://data/vfx/element/elite/%s.tres" % id) as EliteBrushData
-		assert_object(EliteBrush.led(b, horn[0])).override_failure_message(id).is_same(b.push)
+		assert_object(EliteBrush.led(b, horn)).override_failure_message(id).is_same(b.push)
 
 
 ## 가려진 띠(반드시 맞는 필살)에는 불 획도 통나무도 없다.
