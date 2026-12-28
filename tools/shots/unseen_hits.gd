@@ -121,11 +121,16 @@ func _foes() -> Array:
 
 
 func _view() -> Rect2:
-	return root.get_canvas_transform().affine_inverse() * Rect2(Vector2.ZERO, Vector2(root.size))
+	return root.get_canvas_transform().affine_inverse() * root.get_visible_rect()
+
+
+## 세계 → 그림 점. 캔버스 좌표(720 폭)와 그림(540 폭)이 달라 그 비율까지 넣는다 (첫 확인 그림에서 영웅이 구석에 있었다).
+func _to_img() -> Transform2D:
+	return Transform2D.IDENTITY.scaled(Vector2(root.get_texture().get_size()) / root.get_visible_rect().size) * root.get_canvas_transform()
 
 
 func _px(w: Vector2) -> Vector2:
-	return root.get_canvas_transform() * w
+	return _to_img() * w
 
 
 func _on_frame() -> void:
@@ -219,12 +224,15 @@ func _keep(a: Image, b: Image, p: Player, name: String) -> void:
 	var out := Image.create(600, 300, false, Image.FORMAT_RGB8)
 	out.blit_rect(a, Rect2i(c, Vector2i(300, 300)), Vector2i.ZERO)
 	out.blit_rect(b, Rect2i(c, Vector2i(300, 300)), Vector2i(300, 0))
+	if _pics <= 2:
+		a.save_jpg("%s/full_%s_%d.jpg" % [_out, _stage, _pics], 0.85)
+		print("[uh] img %s view %s canvas %s size %s" % [a.get_size(), root.get_visible_rect(), root.get_canvas_transform(), root.size])
 	out.save_jpg("%s/pic_%s_%02d_%s.jpg" % [_out, _stage, _pics, name], 0.9)
 
 
 ## [본 점 수(예고 영역 안), 0.1 넘게 달라진 점, 그 평균 차]. 점 수는 화면 px로.
 func _diff(a: Image, b: Image, mid: Vector2, r: int, zone: EnemyAttack) -> Array:
-	var inv := root.get_canvas_transform().affine_inverse()
+	var inv := _to_img().affine_inverse()
 	var reg := 0
 	var n := 0
 	var sum := 0.0
