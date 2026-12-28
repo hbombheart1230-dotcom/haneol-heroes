@@ -151,13 +151,19 @@ func test_stroke_stays_inside_the_band() -> void:
 		assert_bool(Rect2(0, 0, 1, 1).grow(0.001).encloses(u)).override_failure_message(p).is_true()
 
 
+## 와키의 밝은 결은 사용자가 고른 먹잿빛 띠(hansan_tone)의 가장 밝은 색 그대로 (12-28: 흰빛은 순신 물결과 헷갈려 뺐다). 몸은 와키도 같은 잣대.
 ## 몸은 원소색 (먹빛이 아님), 테만 먹. 보라·붉은 몸·순신의 맑은 쪽빛 없음 (12-23 사용자 '너무 시커멓지 않니').
 func test_body_is_the_element_colour_not_ink() -> void:
 	for p in _files("res://data/vfx/band"):
 		var d := load(p) as BandPieceData
 		assert_float(d.body.v).override_failure_message(p).is_greater(0.4)
 		assert_float(d.rim.v).override_failure_message(p).is_less(0.35)
-		assert_float(d.light.v).override_failure_message(p).is_greater(0.85)
+		if p.ends_with("/waki.tres"):
+			var top := (load("res://data/vfx/ramp/hansan_tone.tres") as Gradient).sample(1.0)
+			assert_vector(Vector3(d.light.r, d.light.g, d.light.b)).is_equal_approx(Vector3(top.r, top.g, top.b), Vector3.ONE * 0.02)
+			assert_float(d.light.v - d.body.v).is_greater(0.15)
+		else:
+			assert_float(d.light.v).override_failure_message(p).is_greater(0.85)
 		if d.body.s > 0.35:  # 색이 뚜렷할 때만 색상을 본다
 			var h := d.body.h * 360.0
 			assert_bool(h < 14.0 or h > 210.0).override_failure_message("%s 색상 %d" % [p, int(h)]).is_false()
