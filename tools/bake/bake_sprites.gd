@@ -251,11 +251,12 @@ func _bake(job: Dictionary) -> void:
 			var sd := Vector2.from_angle((d + int(job.get("dir_first", 0))) * TAU / DIRS)  # "dir_first": 줄 0이 바라보는 방향 (보병 벽은 위 = 6)
 			_face = atan2(sd.x, sd.y)
 			_pivot.rotation.y = _face + BakeTip.yaw_offset(anim)
+			var row: Array[Image] = []
 			for f in frames:
 				if pose:
 					_model.transform = BakeWobble.transform(_model_rest, anim.get("wobble", {}), f, frames)
 				else:
-					_model.transform = _model_rest.translated(Vector3(0.0, float(anim.get("lift", 0.0)) + (float(anim["lift_dirs"][d]) if anim.has("lift_dirs") else 0.0), 0.0))  # 흔든 동작 뒤에도 제자리 (검토 12-08). "lift": 다른 뼈대에서 옮긴 동작이 땅에서 뜬 만큼 내리기 (m, 음수 = 아래, 12-28), "lift_dirs": 방향마다 더
+					_model.transform = _model_rest.translated(Vector3(0.0, float(anim.get("lift", 0.0)), 0.0))  # 흔든 동작 뒤에도 제자리 (검토 12-08). "lift": 다른 뼈대에서 옮긴 동작이 땅에서 뜬 만큼 내리기 (m, 음수 = 아래, 12-28)
 					ap.play(src)
 					var t := BakeTip.sample_time(anim, win, f, frames, anim["loop"])
 					ap.seek(minf(t, length), true)
@@ -277,7 +278,15 @@ func _bake(job: Dictionary) -> void:
 				img.convert(Image.FORMAT_RGBA8)
 				if want_tips:
 					tips.append(_tip(img))
-				sheet.blit_rect(img, Rect2i(0, 0, FRAME, FRAME), Vector2i(f * FRAME, d * FRAME))
+				row.append(img)
+			if anim.has("snap"):  # 발을 땅 줄에 (BakeSnap)
+				var dy := BakeSnap.shifts(PackedInt32Array(row.map(BakeSnap.low)), anim["snap"])
+				for f in frames:
+					row[f] = BakeSnap.moved(row[f], dy[f])
+					if want_tips:
+						tips[d * frames + f] += Vector2(0, dy[f])
+			for f in frames:
+				sheet.blit_rect(row[f], Rect2i(0, 0, FRAME, FRAME), Vector2i(f * FRAME, d * FRAME))
 		var png := "%s/%s.png" % [out_dir, anim["key"]]
 		sheet.save_png(ProjectSettings.globalize_path(png))
 		_write_import(png, float(job.get("lossy_quality", 0.5 if _post else 0.75)))
