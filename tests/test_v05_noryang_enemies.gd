@@ -30,7 +30,7 @@ func test_new_enemies_start_from_hansan_numbers() -> void:
 
 func test_stage_uses_them() -> void:
 	var mids := []
-	for e: EnemyData in STAGE.waves.waves[2].elite_group:
+	for e: EnemyData in STAGE.waves.waves[3].elite_group:
 		mids.append(String(e.id))
 	assert_array(mids).is_equal(["ny_flagship_captain", "noryang_ninja", "noryang_lantern"])  # 12-08 승급: 명량 우두머리 사본 기함 대장이 무쇠 무사 자리 (무쇠 무사는 물결 정예)
 	assert_str(String(STAGE.elite.id)).is_equal("ny_flagship_captain")

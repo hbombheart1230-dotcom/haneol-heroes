@@ -4,9 +4,9 @@ extends GdUnitTestSuite
 ## 군대마다의 버릇(돌진·숨기·거리, 공격 종류·사거리, 테두리 색)은 그대로.
 
 ## 물결마다 흩어져 나오는 원거리 졸 상한 (대형 구성원은 따로).
-const RANGED_SCATTER_MAX: Array[int] = [0, 3, 0, 4]
+const RANGED_SCATTER_MAX: Array[int] = [0, 3, 4, 0]
 const STAGES := ["hansan_1592", "manchuria_395", "gyeongbokgung_1433", "chochungdo"]
-## 무대마다 역할 → 적 (한산이 기준). elite = 3물결 중간 보스 (StageTheme.elite), captain = 4물결에 섞이는 일반 정예.
+## 무대마다 역할 → 적 (한산이 기준). elite = 4물결 중간 보스 (StageTheme.elite, 12-28 셋째 → 넷째), captain = 3물결에 섞이는 일반 정예.
 const ROLES := {
 	"hansan_1592": {"melee": "waegun_soldier", "ranged": "waegun_gunner", "heavy": "waegun_heavy", "elite": "waegun_elite", "captain": "waegun_captain"},
 	"manchuria_395": {"melee": "chaser", "ranged": "archer", "heavy": "heavy", "elite": "elite_warrior", "captain": "elite_warrior_captain"},
@@ -60,6 +60,10 @@ func test_every_stage_has_hansan_wave_shape() -> void:
 				var n_base := theirs.count(role)
 				if role == "ranged":  # 흩어진 원거리는 한산 이하, 원거리 대형은 영웅마다 모양·수가 다르다 (아래 대형 시험)
 					assert_int(n_mine).override_failure_message("%s wave %d ranged %d" % [id, i, n_mine]).is_less_equal(maxi(n_base, RANGED_SCATTER_MAX[i] if i < RANGED_SCATTER_MAX.size() else 0))
+				elif role == "melee" and i in [2, 3]:  # 셋째·넷째는 합으로: 경복궁은 2물결이 41이라 셋째를 38로 두고 넷째가 6 (12-28)
+					var both := func(ws: WaveSetData, r: Dictionary) -> int:
+						return (ws.waves[2].enemies + ws.waves[3].enemies).filter(func(e: EnemyData) -> bool: return _role(r, e.id) == "melee").size()
+					assert_int(both.call(w, roles)).override_failure_message("%s wave 2+3 melee" % id).is_greater_equal(both.call(base, base_roles))
 				elif role == "melee":
 					assert_int(n_mine).override_failure_message("%s wave %d melee %d" % [id, i, n_mine]).is_greater_equal(n_base)
 				else:
@@ -68,7 +72,7 @@ func test_every_stage_has_hansan_wave_shape() -> void:
 			for f: FormationData in a.formations:  # 대형은 그 무대 군대의 원거리 졸 (사용자: 원거리 대형으로 확 쓸어버리게)
 				assert_str(_role(roles, f.member.id)).override_failure_message("%s wave %d formation" % [id, i]).is_equal("ranged")
 		assert_str(String(_st(id).elite.id)).is_equal(roles["elite"])
-		assert_object(_st(id).elite.boss_feel).override_failure_message("%s mid-boss" % id).is_not_null()  # 3물결 중간 보스
+		assert_object(_st(id).elite.boss_feel).override_failure_message("%s mid-boss" % id).is_not_null()  # 4물결 중간 보스
 
 
 ## 판 전체 처치 점수: 적마다 반올림(xp × xp_mult) (정예 자리는 무리 전부 또는 무대 정예 하나).
@@ -98,7 +102,7 @@ func _role(roles: Dictionary, enemy_id: StringName) -> String:
 	for k in roles:
 		if roles[k] == String(enemy_id):
 			return k
-	if enemy_id == &"hs_drum_signal":  # 한산 4물결 정예 자리는 북 신호수 (메인 12-22: 북잡이가 조총 줄과 같은 물결에)
+	if enemy_id == &"hs_drum_signal":  # 한산 3물결 정예 자리는 북 신호수 (메인 12-22: 북잡이가 조총 줄과 같은 물결에)
 		return "captain"
 	return "?" + String(enemy_id)
 
@@ -165,7 +169,7 @@ func test_trash_dies_fast_but_not_in_one_hit() -> void:
 		assert_float(r[1]).override_failure_message(msg).is_less_equal(TRASH_KILL_TIME + 0.001)
 
 
-## 떼는 근접 위주: 흩어진 원거리는 물결마다 적게 (0 · 3 · 0 · 4 이하), 물결 상한 8 · 10 · 8 · 14 (사용자: 5웨이브, 약 4분).
+## 떼는 근접 위주: 흩어진 원거리는 물결마다 적게 (0 · 3 · 4 · 0 이하), 물결 상한 8 · 10 · 12 · 8 (사용자: 5웨이브, 약 4분).
 ## 원거리를 늘리는 것은 흩어 내지 않고 대형 한 묶음으로 (FormationData, 같은 순간 겨눔·일제 사격).
 func test_swarm_is_melee_heavy_and_ranged_stays_few() -> void:
 	for id in STAGES:
@@ -177,7 +181,7 @@ func test_swarm_is_melee_heavy_and_ranged_stays_few() -> void:
 			caps.append(wave.max_alive)
 		for i in ranged.size():
 			assert_int(ranged[i]).override_failure_message("%s wave %d scattered ranged %s" % [id, i, ranged]).is_less_equal(RANGED_SCATTER_MAX[i] if i < RANGED_SCATTER_MAX.size() else 0)
-		assert_array(caps.slice(0, 4)).override_failure_message(id).is_equal([8, 10, 8, 14])  # 3물결은 중간 보스 물결 (잡몹 여섯 → 중간 보스)
+		assert_array(caps.slice(0, 4)).override_failure_message(id).is_equal([8, 10, 12, 8])  # 4물결은 중간 보스 물결 (12-28)
 		for c in caps.slice(4):  # 배 건너뛰기 무대의 5·6물결 (호위대 떼 · 떼+정예)
 			assert_int(c).override_failure_message(id).is_equal(14)
 

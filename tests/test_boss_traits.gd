@@ -114,7 +114,7 @@ func test_plant_respects_cap() -> void:
 
 func test_mid_group_caps_windups_and_only_last_plays_finale() -> void:
 	var stage := load("res://data/stages/hansan_1592.tres") as StageTheme
-	var group: Array = (stage.waves.waves[2] as WaveData).elite_group
+	var group: Array = (stage.waves.waves[3] as WaveData).elite_group
 	assert_int(group.size()).is_equal(3)
 	var ms: Array = []
 	for i in group.size():

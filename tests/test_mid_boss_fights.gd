@@ -90,7 +90,7 @@ static func _shape(a: EnemyAttackData) -> int:
 func test_hansan_trio_fight() -> void:
 	for id in ["hansan_1592", "manchuria_395", "gyeongbokgung_1433", "chochungdo"]:
 		var stage := load("res://data/stages/%s.tres" % id) as StageTheme
-		var group: Array = (stage.waves.waves[2] as WaveData).elite_group
+		var group: Array = (stage.waves.waves[3] as WaveData).elite_group
 		if not group.is_empty():
 			await _stage_trio(id, group)
 

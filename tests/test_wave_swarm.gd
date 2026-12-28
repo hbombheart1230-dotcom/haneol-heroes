@@ -60,12 +60,12 @@ func test_runner_queue_grows_but_elite_stays_last() -> void:
 	var on := WaveRunner.new(ws, 0.0)
 	on.tick(0.01, 0, false)
 	assert_int(on._queue.size()).is_greater(n_off)
-	for i in 2:  # 3물결 (정예가 마지막)까지
+	for i in 3:  # 4물결 (정예가 마지막)까지
 		for r: WaveRunner in [on]:
 			r._queue.clear()
 			r.tick(0.01, 0, false)
 			r.tick(10.0, 0, false)
-	assert_int(on.index).is_equal(2)
+	assert_int(on.index).is_equal(3)
 	assert_object(on._queue.back()).is_null()  # 정예(무리) 자리는 그대로 맨 끝 하나
 	assert_int(on._queue.count(null)).is_equal(1)
 

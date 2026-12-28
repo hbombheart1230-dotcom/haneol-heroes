@@ -167,8 +167,8 @@ func test_source_stage_is_untouched() -> void:
 	FoeHuntPlan.stage(st, _boss_rung(st), FoeHunt.data())
 	FoeHuntPlan.stage(st, _mid_rung(st), FoeHunt.data())
 	assert_int(st.waves.waves.size()).is_equal(6)
-	assert_int(st.waves.waves[2].elite_group.size()).is_equal(3)
-	assert_int(st.waves.waves[2].number).is_equal(0)
+	assert_int(st.waves.waves[3].elite_group.size()).is_equal(3)
+	assert_int(st.waves.waves[3].number).is_equal(0)
 	assert_int(st.zones[0].waves).is_equal(2)
 	assert_float(st.waves.wave_clear_heal).is_equal(0.1)
 
