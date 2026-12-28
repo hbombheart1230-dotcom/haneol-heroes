@@ -32,6 +32,7 @@ var arc_r := 0.0
 var fly_r0 := 0.0
 var fly_t0 := 0.0
 var fly_t := 0.0
+var fly_half0 := 0.0  ## 날아가기 시작할 때의 반각 (좁은 반지름에서도 폭이 처음부터 넓게)
 
 
 ## 이 부채 각이면 얼마나 휘나 (0 = 0장의 곧은 줄, 1 = 180도).
@@ -97,7 +98,7 @@ static func _tint_of(m: Material) -> Material:
 func point(p: float) -> Vector2:
 	if arc_half > 0.0:
 		var ua := (p * 2.0 - 1.0) * side
-		return (dir * _arc_now()).rotated(ua * arc_half + tilt)
+		return (dir * _arc_now()).rotated(ua * _half_now() + tilt)
 	var u := (p * 2.0 - 1.0) * side
 	var ends := reach * cos(deg_to_rad(70.0 + 20.0 * bow))  # 곧은 줄이 지나던 앞 거리 → 몸 옆
 	var mid := lerpf(ends, reach * 0.78, minf(bow * 1.6, 1.0))
@@ -105,6 +106,13 @@ func point(p: float) -> Vector2:
 	var across := half * sin(u * PI * 0.5 * maxf(bow, 0.01)) / sin(PI * 0.5 * maxf(bow, 0.01))
 	var back := maxf(half * sin(absf(tilt)) - ends * cos(tilt), 0.0)
 	return (dir * lerpf(mid, ends, u * u) - dir.orthogonal() * across).rotated(tilt) * fit + dir * back * fit
+
+
+func _half_now() -> float:
+	if fly_t <= 0.0 or fly_half0 <= 0.0:
+		return arc_half
+	var k := clampf((_t - fly_t0) / fly_t, 0.0, 1.0)
+	return lerpf(fly_half0, arc_half, 1.0 - (1.0 - k) * (1.0 - k))
 
 
 func _arc_now() -> float:
@@ -171,8 +179,8 @@ static func row(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, center
 	var sw := YiFinisherFrame.get_default().swing_hit.duplicate() as SwingStripData
 	sw.draw = l.row_draw
 	sw.peak_at = 1.0
-	sw.hold = clampf(keep, 0.05, 0.4)  # 앞 세 줄만 함께 남고 그 뒤는 곧 마른다
-	sw.dry = 0.2
+	sw.hold = clampf(keep * 0.5, 0.05, 0.2)  # 앞 두세 줄만 함께 남고 꼬리부터 마른다 (막타 전에 다 사라짐)
+	sw.dry = 0.18
 	var sgn := 1.0 if j % 2 == 0 else -1.0
 	var d := YiCrescentFx.row_d(s, l, dir, j, r)
 	var bend := lerpf(l.row_bend.x, l.row_bend.y, float(j) / maxf(r - 1, 1)) * GrowthStep.k(l.thick_by_stage, s.vfx_level)
@@ -202,9 +210,11 @@ static func last(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, cente
 	YiCrescentFx._at(ctx, lead, hit_in, func(_parent: Node, age: float) -> void:
 		var n := YiBowStroke.spawn(ctx, s.look.final_stroke_tex, sw, center, dir, side, reach, 1.0, width)
 		if n:
-			n.arc_half = deg_to_rad(YiCrescentFx.last_deg(s)) * 0.5
+			n.arc_half = deg_to_rad(s.cone_deg) * 0.5  # 끝에서는 부채 맨 앞 호의 양끝까지
 			n.arc_r = reach - width * 0.35
 			n.fly_r0 = n.arc_r * l.fly_start_k
+			var chord := 2.0 * n.arc_r * sin(n.arc_half)  # 떠날 때도 이 폭 (좁은 반지름이면 반각을 키워 호가 감긴다)
+			n.fly_half0 = minf(asin(clampf(chord / (2.0 * n.fly_r0), 0.0, 1.0)), deg_to_rad(95.0))
 			n.fly_t0 = sw.draw + l.fly_gap
 			n.fly_t = l.fly_time
 			n._t = age)
