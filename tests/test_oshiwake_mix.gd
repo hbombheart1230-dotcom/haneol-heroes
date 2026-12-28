@@ -89,3 +89,42 @@ func test_other_bosses_have_no_pick_rule() -> void:
 	for f: String in ["waegun_commander", "myeongnyang_kurushima", "noryang_shimazu", "boss_general", "yodong_murongxi", "jurchen_chieftain",
 			"four_garrisons_chief", "tsushima_pirate_chief", "cc_frog", "chochungdo2_mantis", "mukpodo_squirrel"]:
 		assert_bool(BossLevels._has_pick_rule(load("res://data/enemies/%s.tres" % f))).override_failure_message(f).is_false()
+
+
+## 어려움: 내닫기를 읽혀도 칼 이어치기의 예고는 0.65초 밑으로 줄지 않는다. 지옥·창·다른 대장은 틀 바닥 그대로.
+func test_hard_read_floor_is_only_for_the_cut_links() -> void:
+	for list: Array in _lists(_at(1)):
+		for head: EnemyAttackData in list:
+			var a := head.follow_up
+			while a:
+				assert_float(a.read_tell(1)).is_equal_approx(0.65 if a.move_name == CUT else 0.0, 0.001)
+				assert_float(a.read_tell(0)).is_equal(0.0)
+				assert_float(a.read_tell(2)).is_equal(0.0)
+				a = a.follow_up
+
+
+## 게임의 읽기(BossFrameRead.aim)를 그대로 부른다: 내닫은 영웅에게 둘째 칼.
+func test_read_links_on_hard_and_hell() -> void:
+	for level: int in [1, 2]:
+		var p: Player = auto_free(Player.new())
+		var h := Health.new()
+		h.name = "Health"
+		p.add_child(h)
+		add_child(p)
+		p.set_physics_process(false)
+		p.global_position = Vector2(0, 120)
+		var e: Enemy = preload("res://scenes/enemy.tscn").instantiate()
+		e.data = _at(level)
+		var sp: EnemySpawner = auto_free(EnemySpawner.new())
+		add_child(sp)
+		sp.add_child(e)
+		e.set_physics_process(false)
+		e.target = p
+		e.difficulty_mode = level
+		e.attack.data = _cut(e.data.patterns).follow_up
+		assert_bool(e.attack.begin_windup(e.global_position, p)).is_true()
+		e.attack._chain_hit = true
+		p.request_dash(Vector2.RIGHT)
+		p._dash_time_left = 0.0
+		BossFrameRead.aim(e)
+		assert_float(e.attack._windup_total).override_failure_message("난이도 %d" % level).is_equal_approx(0.65 if level == 1 else 0.45, 0.01)

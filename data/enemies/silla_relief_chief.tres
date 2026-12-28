@@ -96,6 +96,7 @@ pick_kind = 3
 counter_cue = true
 fair_link = true
 frenzy_tell_by_level = PackedFloat32Array(0.8, 0.7, 0)
+read_tell_by_level = PackedFloat32Array(0, 0.65, 0)
 
 [sub_resource type="Resource" id="W_cut2"]
 script = ExtResource("2_attack")
@@ -126,6 +127,7 @@ windup = 0.8
 pick_kind = 3
 fair_link = true
 frenzy_tell_by_level = PackedFloat32Array(0.8, 0.7, 0)
+read_tell_by_level = PackedFloat32Array(0, 0.65, 0)
 reuse_by_level = PackedFloat32Array(12, 0, 0)
 follow_min_level = 1
 solo_recovery = 1.9

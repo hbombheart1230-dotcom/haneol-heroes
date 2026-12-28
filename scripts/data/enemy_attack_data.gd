@@ -117,6 +117,14 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 @export var frenzy_tell_by_level: PackedFloat32Array = PackedFloat32Array()
 
 
+## 내닫기 읽기(BossFrameRead)가 줄이는 예고의 바닥 (초, 난이도별, 12-28 오시와케 칼 이어치기 어려움 0.65). 본디 예고보다 늘이지 않는다. 빈 칸·0이면 틀 바닥만.
+@export var read_tell_by_level: PackedFloat32Array = PackedFloat32Array()
+
+
+func read_tell(level: int) -> float:
+	return read_tell_by_level[level] if level >= 0 and level < read_tell_by_level.size() else 0.0
+
+
 ## 이 난이도의 광폭 뒤 예고 바닥 (정하지 않았으면 0).
 func frenzy_tell(level: int) -> float:
 	return frenzy_tell_by_level[level] if level >= 0 and level < frenzy_tell_by_level.size() else 0.0
