@@ -39,6 +39,7 @@ var _dust := DUST
 var _bank := 0.0  # 먼지 띠가 시작하는 자리 (고랑 반 너비의 몫)
 var _rise := 0.34  # 먼지가 솟는 몫
 var _far := 1.0  # 먼지 띠 너비 배율
+var _thick := Vector2.ZERO  # 놓은 뒤 이 초까지 꽉 찬 획으로 이어졌다가, 이 초에 걸쳐 가라앉는다 (0 = 처음부터 가라앉은 채)
 var _went := 0.0  # 몸이 마지막으로 달린 때
 
 
@@ -51,10 +52,20 @@ static func _place(w: SoilWake, parent: Node, palette: FlowPaletteData) -> SoilW
 		w.free()
 		return null
 	w._build(palette)
+	var at := slot(parent, SoilWake)
 	parent.add_child(w)
-	parent.move_child(w, 0)  # 몸 아래
+	parent.move_child(w, at)
 	w.global_position = Vector2.ZERO
 	return w
+
+
+## 몸 아래, 먼저 놓인 같은 것 바로 위 (순수). 늘 맨 밑이면 되돌아 달린 새 획이 가라앉은 옛 길에 덮인다.
+static func slot(parent: Node, kind: Script) -> int:
+	var at := 0
+	for i in parent.get_child_count():
+		if is_instance_of(parent.get_child(i), kind):
+			at = i + 1
+	return at
 
 
 ## 예열: 고랑·먼지 띠는 MultiMesh가 아닌 길로 그려 따로 데워야 한다 (걸리는 틀에 멈칫하지 않게).
@@ -201,7 +212,14 @@ static func spread(age: float, far: float, phase: float) -> float:
 	return SPREAD * uneven * sqrt(clampf(far / 48.0, 0.0, 1.0)) * (1.0 - exp(-age * 5.0))  # 시작은 둥글게
 
 
-## 고랑 띠 하나 + 먼지 띠 둘 (한 번에). 색 = (삭은 몫, 빛 받는 몫, 0 고랑 · 1 먼지, 고랑은 발밑 끝 흐림 · 먼지는 시작에서 자란 몫), UV = (걸어온 길이, 가로).
+## 아직 꽉 찬 몫 1 → 0: 몸이 가는 동안은 처음부터 끝까지 1.
+func fresh() -> float:
+	if _thick.y <= 0.0:
+		return 0.0
+	return 1.0 if _done < 0.0 else 1.0 - clampf((_t - _done - _thick.x) / _thick.y, 0.0, 1.0)
+
+
+## 고랑 띠 하나 + 먼지 띠 둘 (한 번에). 색 = (삭은 몫, 빛 받는 몫, 0 고랑 · 1 먼지에서 꽉 찬 몫의 반만큼 안쪽, 고랑은 발밑 끝 흐림 · 먼지는 시작에서 자란 몫), UV = (걸어온 길이, 가로).
 func _draw() -> void:
 	var n := _path.size()
 	if n < 2:
@@ -210,6 +228,7 @@ func _draw() -> void:
 	var uvs := PackedVector2Array()
 	var cols := PackedColorArray()
 	var idx := PackedInt32Array()
+	var full := fresh() * 0.49
 	for band: int in [1, 2, 0]:  # 고랑이 먼지 위에
 		for i in n:
 			var p := _path[i]
@@ -221,7 +240,7 @@ func _draw() -> void:
 				var tip := side * _wide * (1.0 + 0.14 * sin(far * 0.027 + _phase))
 				pts.append_array([at - tip, at + tip])
 				uvs.append_array([Vector2(far, -1.0), Vector2(far, 1.0)])
-				var col := Color(clampf((age - _hold) / _dry, 0.0, 1.0), 0.5 + 0.5 * side.dot(RopeStrand.LIGHT), 0.0, clampf((n - 1 - i) / 2.0, 0.0, 1.0))
+				var col := Color(clampf((age - _hold) / _dry, 0.0, 1.0), 0.5 + 0.5 * side.dot(RopeStrand.LIGHT), full, clampf((n - 1 - i) / 2.0, 0.0, 1.0))
 				cols.append_array([col, col])
 			else:
 				side *= 1.0 if band == 1 else -1.0
@@ -229,7 +248,7 @@ func _draw() -> void:
 				at += side * _wide * _bank
 				pts.append_array([at, at + side * wide + Vector2(0.0, -_rise * wide)])
 				uvs.append_array([Vector2(far + band * 700.0, 0.0), Vector2(far + band * 700.0, 1.0)])
-				var col := Color(clampf((age - _dust.x) / (_dust.y - _dust.x), 0.0, 1.0), 0.5 + 0.5 * side.dot(RopeStrand.LIGHT), 1.0, clampf(far / 120.0, 0.0, 1.0))
+				var col := Color(clampf((age - _dust.x) / (_dust.y - _dust.x), 0.0, 1.0), 0.5 + 0.5 * side.dot(RopeStrand.LIGHT), 1.0 - full, clampf(far / 120.0, 0.0, 1.0))
 				cols.append_array([col, col])
 			if i > 0:
 				var k := pts.size() - 2

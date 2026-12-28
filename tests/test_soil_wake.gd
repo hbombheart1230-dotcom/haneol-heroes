@@ -99,7 +99,13 @@ func test_a_broken_charge_ends_quietly() -> void:
 	assert_float(lost._done).is_greater_equal(0.0)
 
 
-## 진짜 길: plough를 건 광폭 돌진을 치는 순간 눈 자국 하나가 놓여 몸을 따라간다. 갈다합 자료는 아직 예전 획이라 (치는 순간이 약해 보류, 12-28) 시험이 잠깐 건다.
+func test_galdahap_ploughs_the_snow() -> void:
+	var s := load("res://data/enemies/frenzy_skill/galdahap.tres") as BossFrenzySkillData
+	assert_object(s.plough).is_not_null()
+	assert_object(s.stroke_for(EnemyAttackData.Kind.CHARGE)).is_not_null()
+
+
+## 진짜 길: 갈다합의 광폭 돌진을 치는 순간 눈 자국 하나가 놓여 몸을 따라간다.
 func test_the_real_charge_lays_the_snow() -> void:
 	var was := Feedback.instance
 	var world: Node2D = auto_free(Node2D.new())
@@ -124,10 +130,7 @@ func test_the_real_charge_lays_the_snow() -> void:
 	var d := load("res://data/enemies/jurchen_chieftain.tres") as EnemyData
 	var e := sp.spawn_at(d, Vector2.ZERO)
 	e.set_physics_process(false)
-	var skill := d.boss_feel.frenzy_skill
-	var had := skill.plough
-	skill.plough = FlowPaletteData.new()
-	var a := skill.attack.duplicate() as EnemyAttackData
+	var a := d.boss_feel.frenzy_skill.attack.duplicate() as EnemyAttackData
 	a.set_meta(BossFrenzySkill.MARK, 0)
 	e.attack.data = a
 	e.attack.aim_dir = Vector2.DOWN
@@ -136,7 +139,6 @@ func test_the_real_charge_lays_the_snow() -> void:
 	assert_int(laid.size()).is_equal(1)
 	assert_object((laid[0] as SnowWake)._body).is_same(e)
 	assert_float((laid[0] as SnowWake)._wide).is_equal_approx(a.width * 0.5, 0.001)
-	skill.plough = had
 	Feedback.instance = was
 
 
@@ -149,7 +151,7 @@ func test_snow_is_not_recoloured_soil() -> void:
 	assert_float(s._rise).is_less(0.2)
 	assert_float(s._hold + s._dry).is_greater(SoilWake.HOLD + SoilWake.DRY)
 	SnowWake.warm(host)
-	assert_int((host.get_child(0) as SnowWake)._path.size()).is_greater(1)
+	assert_int((host.get_child(1) as SnowWake)._path.size()).is_greater(1)
 
 
 func test_no_palette_or_sim_means_no_picture() -> void:
@@ -167,3 +169,33 @@ func test_the_warm_up_has_a_track_to_draw() -> void:
 	add_child(host)
 	SoilWake.warm(host)
 	assert_int((host.get_child(0) as SoilWake)._path.size()).is_greater(1)
+
+
+## 치는 힘 (12-28): 몸이 가는 동안과 직후에는 꽉 찬 획 (길 전체), 그 뒤 가라앉아 눈길. 흙은 처음부터 가라앉은 채.
+func test_the_snow_stays_a_full_stroke_until_just_after_the_charge() -> void:
+	var host: Node2D = auto_free(Node2D.new())
+	add_child(host)
+	var s := SnowWake.lay(host, FlowPaletteData.new())
+	assert_float(s.fresh()).is_equal(1.0)
+	s._t = 1.0
+	assert_float(s.fresh()).is_equal(1.0)
+	s.done()
+	s._t = 1.1
+	assert_float(s.fresh()).is_equal_approx(1.0, 0.001)
+	s._t = 1.3
+	assert_float(s.fresh()).is_between(0.2, 0.8)
+	s._t = 1.6
+	assert_float(s.fresh()).is_equal(0.0)
+	assert_float(SoilWake.make(host, FlowPaletteData.new()).fresh()).is_equal(0.0)
+
+
+## 되돌아 달린 새 획은 가라앉은 옛 길 위에, 몸보다는 아래에.
+func test_a_new_track_lies_over_the_old_one() -> void:
+	var host: Node2D = auto_free(Node2D.new())
+	add_child(host)
+	var foe := Node2D.new()
+	host.add_child(foe)
+	var old := SnowWake.lay(host, FlowPaletteData.new())
+	var new := SnowWake.lay(host, FlowPaletteData.new())
+	assert_int(old.get_index()).is_less(new.get_index())
+	assert_int(new.get_index()).is_less(foe.get_index())
