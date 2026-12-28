@@ -15,6 +15,10 @@ extends Resource
 @export var small_px: float = 31.0
 @export var small_thick: float = 1.15
 @export_range(0.0, 1.0) var small_show: float = 0.95
+## 칠 때 (37): 맞은 적 쪽의 글자가 이만큼 커지고 밝아졌다가 hit_time초에 제 크기로. hit_arc = 그쪽으로 보는 반 너비 (라디안).
+@export var hit_big: float = 0.4
+@export var hit_time: float = 0.18
+@export var hit_arc: float = 0.6
 ## 줄이 써지는 데 걸리는 시간의 몫 (1 = 예전): 치는 첫 순간부터 글자가 보이게 빨리 쓰고, 나머지 시간은 그대로 머문다.
 @export_range(0.1, 1.0) var band_quick: float = 0.35
 ## 판 시작에 미리 만들 글자 묶음 (줄마다 하나: JeongeumSkill.glyphs, 4단계에 더하는 글자까지, echo_glyphs).

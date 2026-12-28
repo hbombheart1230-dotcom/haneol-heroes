@@ -19,6 +19,7 @@ extends Resource
 @export var stroke_bow: float = 0.06  ## 휘는 정도 (길이의 몫)
 @export var stroke_rim: float = 0.22  ## 한쪽 먹 가장자리 (반폭의 몫)
 @export var stroke_press: float = 0.45  ## 별에 닿는 순간 붓이 한 번 눌려 굵어지는 몫 (0 = 없음)
+@export var stroke_again: float = 1.6  ## 거듭 반짝임이 칠 때 눌림의 배
 @export var stroke_press_time: float = 0.14
 @export var stroke_core: Color = Color(1.0, 0.96, 0.72)  ## 가운데 (순백 아님)
 @export var stroke_gold: Color = Color(0.995, 0.889, 0.496)  ## 몸 = 떨어지는 별 색 (star_shower_new.color)
@@ -37,7 +38,9 @@ func on_link(prev: Vector2, p: Vector2, level: int, thick: float = 1.0, hero := 
 		var clear := maxf(finish_clear * (1.0 if done else 0.45) - prev.distance_to(hero), 0.0)  # 영웅 몸 위에는 긋지 않는다
 		if clear >= prev.distance_to(p) - 20.0:
 			return false
-		StarLineFx.spawn(self, prev.move_toward(p, clear), p, thick)
+		var line := StarLineFx.spawn(self, prev.move_toward(p, clear), p, thick)
+		if line and line.again and flash:  # 거듭 반짝임: 그 별도 작게 다시 반짝 (37)
+			Feedback.vfx_burst(flash, p, Vector2.ZERO, level)
 		return true
 	if done and finish_link:
 		var in_body := finish_clear - prev.distance_to(hero)

@@ -5,12 +5,13 @@ extends MeshInstance2D
 
 const SEG := 8
 const GROUP := &"star_lines"
-const FLASH := 0.12  ## 같은 줄이 거듭 칠 때 밝아졌다 식는 초
+const FLASH := 0.18  ## 같은 줄이 거듭 칠 때 밝아졌다 식는 초
 
 var d: ConstellationLightData
 var _t := 0.0
 var _to := Vector2.ZERO
 var _flash := FLASH
+var again := false  ## 거듭 반짝임으로 다시 켜진 획
 var _thick := 16.0  ## 획의 반 굵기 (px)
 
 
@@ -22,6 +23,7 @@ static func spawn(p_d: ConstellationLightData, a: Vector2, b: Vector2, thick: fl
 	for old: StarLineFx in f.get_tree().get_nodes_in_group(GROUP):  # 거듭 반짝임: 위에 또 긋지 않고 있던 획이 밝아지며 다시 젖는다 (겹치면 짚단으로 뭉쳤다). 영웅이 움직이면 시작점만 조금 다르다
 		if old._to.distance_squared_to(b) < 1.0 and old.global_position.distance_to(a) <= p_d.finish_clear + 1.0:
 			old._flash = 0.0
+			old.again = true
 			old._t = minf(old._t, p_d.stroke_draw)
 			old._look()
 			return old
@@ -63,6 +65,8 @@ func _process(delta: float) -> void:
 func _look() -> void:
 	var m := material as ShaderMaterial
 	m.set_shader_parameter("age", _t)
-	m.set_shader_parameter("thick", _thick * (1.0 + d.stroke_press * sin(PI * clampf((_t - d.stroke_draw) / maxf(d.stroke_press_time, 0.01), 0.0, 1.0))))
-	m.set_shader_parameter("heat", maxf(1.0 - _flash / FLASH, 0.0))
+	var heat := maxf(1.0 - _flash / FLASH, 0.0)
+	var press := sin(PI * clampf((_t - d.stroke_draw) / maxf(d.stroke_press_time, 0.01), 0.0, 1.0)) if not again else heat * d.stroke_again  # 거듭 칠 때는 치는 틀에 가장 굵다
+	m.set_shader_parameter("thick", _thick * (1.0 + d.stroke_press * press))
+	m.set_shader_parameter("heat", heat)
 	m.set_shader_parameter("gone", clampf((_t - d.stroke_life + d.stroke_dry) / maxf(d.stroke_dry, 0.01), 0.0, 1.0))

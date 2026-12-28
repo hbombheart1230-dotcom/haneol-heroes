@@ -15,12 +15,18 @@ const CHEST := Vector2(0, -44)
 var data: SjLetterData
 var _px := 24.0
 var _letters := ""
+var _kick := PackedFloat32Array()  ## 글자마다 1 = 지금 쳤다 → 0
+var _pts := PackedVector2Array()
+var _age := 0.0
+var _pace := Vector2.ZERO  ## 글자 사이 쓰기 시작하는 초, 한 글자를 쓰는 초
 
 
 static func make(parent: Node2D, d: SjLetterData, chars: String, px: float, stagger: float, write: float, strength: float, use := "") -> SjBand:
 	var b := SjBand.new()
 	b.data = d
 	b._px = px
+	b._pace = Vector2(stagger, write)
+	b._kick.resize(chars.length())
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_2D
 	mm.use_custom_data = true
@@ -41,6 +47,8 @@ static func make(parent: Node2D, d: SjLetterData, chars: String, px: float, stag
 	m.set_shader_parameter("strength", maxf(strength, d.small_show * small))
 	b.material = m
 	parent.add_child(b)
+	if parent is OrbitGlyphs and (parent as OrbitGlyphs).hits > 0:  # 첫 타는 글자가 써지기 전이다: 써지는 차례로 커진다
+		b.kick(0.0, PI)
 	return b
 
 
@@ -49,12 +57,38 @@ func show_at(points: PackedVector2Array, angles: PackedFloat32Array, age: float,
 	var hero := _hero()
 	var chest := to_local(hero.global_position + CHEST) if hero else Vector2.ZERO
 	for i in points.size():
-		var px := _px * (clear_k(points[i].distance_to(chest), _px) if hero else 1.0)
+		var px := _px * (clear_k(points[i].distance_to(chest), _px) if hero else 1.0) * (1.0 + data.hit_big * _kick[i])
 		multimesh.set_instance_transform_2d(i, Transform2D(angles[i] if i < angles.size() else 0.0, Vector2.ONE * px, 0.0, points[i]))
+		if _kick[i] > 0.0:
+			var c := multimesh.get_instance_custom_data(i)
+			multimesh.set_instance_custom_data(i, Color(c.r, c.g, c.b, _kick[i]))
+			if age >= _pace.x * i + _pace.y:  # 아직 안 써진 글자는 기다렸다가 다 써지는 때 커진다 (첫 타)
+				_kick[i] = maxf(_kick[i] - maxf(age - _age, 0.0) / maxf(data.hit_time, 0.01), 0.0)
+				if _kick[i] <= 0.0:
+					multimesh.set_instance_custom_data(i, Color(c.r, c.g, c.b, 0.0))
+	_pts = points
+	_age = age
 	var m := material as ShaderMaterial
 	m.set_shader_parameter("age", age)
 	m.set_shader_parameter("heat", exp(-since_beat * data.band_cool) if since_beat >= 0.0 else 0.0)
 	m.set_shader_parameter("dry", 1.0 - clampf(left / maxf(data.band_dry, 0.01), 0.0, 1.0))
+
+
+## 고리 o가 en을 쳤다: 그쪽 글자들이, 한가운데(씌운 적)면 고리의 모든 글자가 밝고 커진다. 퍼지는 물결 줄은 스스로 뛰므로 그대로. 그림만.
+static func struck(o: OrbitGlyphs, en: Enemy) -> void:
+	if o.band_look == null or not is_instance_valid(en):
+		return
+	var to := en.global_position - o.global_position
+	var all := en == o.follow or to.length() < o.radius * 0.4
+	for row: OrbitGlyphs in [o] + o.echoes.filter(func(e: Variant) -> bool: return is_instance_valid(e)):
+		if row.wave_r <= 0.0 and row._band:
+			row._band.kick(to.angle(), PI if all else o.band_look.hit_arc)
+
+
+func kick(way: float, half: float) -> void:
+	for i in _kick.size():
+		if half >= PI or i < _pts.size() and absf(angle_difference(_pts[i].angle(), way)) <= half:
+			_kick[i] = 1.0
 
 
 ## 비켜 갈 영웅 (표를 단 줄만).
