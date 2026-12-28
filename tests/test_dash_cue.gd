@@ -286,7 +286,7 @@ func test_the_head_is_two_bent_strokes() -> void:
 		var m: Vector2 = BrushHead.at(s, 0.5, size)[0]
 		var b: Vector2 = BrushHead.at(s, 1.0, size)[0]
 		assert_float(absf((b - a).normalized().cross(m - a))).is_greater(size.y * 0.06)  # 가운데가 줄에서 벗어난다
-		assert_float(BrushHead.thick(1.0)).is_less(0.1)
+		assert_float(BrushHead.thick(1.0)).is_between(0.15, 0.3)  # 모이되 흰 살이 끝까지
 		for p: Vector2 in [a, m, b]:
 			assert_float(absf(p.x)).is_less_equal(size.x * 0.66)  # 예전 테(1.32배) 안
 			assert_float(absf(p.y)).is_less_equal(size.y * 0.66)

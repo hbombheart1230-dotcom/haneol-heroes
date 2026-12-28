@@ -7,16 +7,16 @@ const STEPS := 10  ## 획 하나의 마디
 const HALF_UV := 0.10  ## 그림에서 획 가운데부터 가장자리까지
 ## 획마다 [꼬리, 굽는 점, 끝 (크기 1, 오른쪽이 앞), 굵기, 그림 속 꼬리, 그림 속 끝]
 const STROKES := [
-	[Vector2(-0.54, 0.56), Vector2(0.13, 0.39), Vector2(0.40, 0.045), 0.23, Vector2(0.06, 1.0), Vector2(0.90, 0.555)],
-	[Vector2(-0.58, -0.54), Vector2(0.12, -0.34), Vector2(0.56, 0.03), 0.30, Vector2(0.13, 0.02), Vector2(0.93, 0.475)]]
+	[Vector2(-0.54, 0.56), Vector2(0.15, 0.40), Vector2(0.50, 0.05), 0.26, Vector2(0.06, 1.0), Vector2(0.90, 0.555)],
+	[Vector2(-0.58, -0.54), Vector2(0.14, -0.36), Vector2(0.58, 0.02), 0.32, Vector2(0.13, 0.02), Vector2(0.93, 0.475)]]
 const RIM := 0.065  ## 테가 획 밖으로 나온 폭 (크기의 몫)
 
 var _ink := InkBatch.new()
 
 
-## 순수: 획의 굵기 몫 (u = 0 꼬리 → 1 끝). 앞 4할에서 모인다.
+## 순수: 획의 굵기 몫 (u = 0 꼬리 → 1 끝). 앞 4할에서 모인다 (다 모으면 끝의 흰 살이 사라져 잎 두 장으로 읽혔다).
 static func thick(u: float) -> float:
-	return 1.1 * (1.0 - pow(maxf(0.0, (u - 0.6) / 0.4), 1.5) * 0.97)
+	return 1.1 * (1.0 - pow(maxf(0.0, (u - 0.6) / 0.4), 1.7) * 0.78)
 
 
 ## 순수: 획 s의 가운데 줄에서 u 자리 [점, 앞 방향] (크기 size).
@@ -46,8 +46,8 @@ func _stroke(xf: Transform2D, s: Array, size: Vector2, grow: float, col: Color) 
 		var u := float(i) / STEPS
 		var p := at(s, u, size)
 		var t: Vector2 = p[1]
-		var mid: Vector2 = p[0] + t * grow * (2.9 * u - 1.0)
-		var n := t.orthogonal() * -(float(s[3]) * size.y * thick(u) * 0.5 + grow * (1.15 - 0.95 * maxf(0.0, (u - 0.75) / 0.25)))
+		var mid: Vector2 = p[0] + t * grow * (2.3 * u - 1.0)
+		var n := t.orthogonal() * -(float(s[3]) * size.y * thick(u) * 0.5 + grow * (1.15 - 0.75 * maxf(0.0, (u - 0.75) / 0.25)))
 		var j := _ink.points.size()
 		_ink.points.append(xf * (mid - n))
 		_ink.points.append(xf * (mid + n))
