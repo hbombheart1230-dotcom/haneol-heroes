@@ -178,8 +178,7 @@ func _draw() -> void:
 	for p in _puffs:
 		var q := (_u - p.z) / d.dust_time
 		if q < 1.0:
-			var r := d.dust_size * p.w * (0.5 + 0.7 * q)
-			_dust.quad(Vector2(p.x, p.y) - _way * r * 0.35 * q - Vector2(0.0, r * 0.18 * (1.0 + q)), Vector2(r, r * 0.72), 0.0,
-				Color(d.dust_color, d.dust_color.a * (1.0 - q * q)), int(p.x) % 2 == 0)
+			var r := Vector2(d.dust_size * (0.8 + 0.6 * q), d.dust_size * (0.45 + 0.2 * q)) * p.w  # 그림의 머리가 발, 꼬리가 달려온 쪽
+			_dust.quad(Vector2(p.x, p.y - r.y * 0.25) - _way * r.x * (0.3 + 0.2 * q), r, (-_way).angle(), Color(d.dust_color, d.dust_color.a * (1.0 - q * q)))
 	_shade.flush(self, d.shadow)
 	_dust.flush(self, d.dust)

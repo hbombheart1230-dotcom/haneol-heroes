@@ -3,7 +3,7 @@ extends Node
 ## 줄 전장 사건에서 정말 날아와 꽂히는 화살 (BattleEventData.volley, 36): 맞기 BossHitExtra.LEAD초 전부터 영웅 곁이 먼저 떨어져, 치는 틀에 띠 전체에 꽂혀 있다.
 ## 사건 자료에 flare가 있으면 꽂힌 자리마다 작은 불. 자리·때·판정은 사건 것을 읽기만 한다. 시뮬에는 없음. 그리기: 화살 한 번 + 불 한 번.
 
-const FLARE := 0.6  ## 꽂힌 자리 불의 반지름 ÷ 줄 반폭
+const FLARE := 0.9  ## 꽂힌 자리 불의 반지름 ÷ 줄 반폭
 
 var ev: BattleEvent
 var _at := PackedVector2Array()

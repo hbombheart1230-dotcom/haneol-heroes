@@ -102,7 +102,7 @@ func test_shimazu_logs_stay_in_their_circle() -> void:
 	assert_float(v.piece_pop + v.piece_push + v.piece_scatter).is_equal(0.0)
 
 
-## 징 돌격: 치는 틀에 첫째가 영웅 자리, 예고가 시작될 땐 모두 화면(반 높이 587) 밖, 저마다 다른 걸음·크기.
+## 징 돌격: 치는 틀에 첫째가 영웅 자리, 예고가 시작될 땐 모두 화면(반 높이 587, 비스듬하면 648) 밖, 저마다 다른 걸음·크기.
 func test_gong_runners_pass_the_hero_when_it_strikes() -> void:
 	var ev := _event("silla_gong_charge")
 	var d := ev.data.run
@@ -113,7 +113,7 @@ func test_gong_runners_pass_the_hero_when_it_strikes() -> void:
 		pace[d.men[i].z] = true
 		var at := EventRunFx.place(d, Vector2.ZERO, Vector2.DOWN, ev.data.half_width, i, 0.0)
 		assert_float(absf(at.x)).is_less(ev.data.half_width)
-		assert_float(EventRunFx.place(d, Vector2.ZERO, Vector2.DOWN, 65.0, i, -d.lead).y).is_less(-540.0)
+		assert_float(EventRunFx.place(d, Vector2.ZERO, Vector2.DOWN, 65.0, i, -d.lead).y).is_less(-640.0)
 	assert_int(pace.size()).is_equal(d.men.size())
 	assert_float(d.speed).override_failure_message("때려 잡는 적과 헷갈리지 않게 훨씬 빨리").is_greater(d.who.move_speed * 3.0)
 
