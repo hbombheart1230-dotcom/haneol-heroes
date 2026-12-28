@@ -183,24 +183,32 @@ func _start() -> void:
 
 ## 맞기 전에는 예고 원 안에서만 긋고 (붉은 표시를 넘지 않게), 맞는 틀에 제 크기로 터진다.
 func _inside(on: bool) -> void:
-	if data.radius <= 1.0 or data.kind == EnemyAttackData.Kind.THRUST or data.kind == EnemyAttackData.Kind.PULL:
+	var band := data.kind == EnemyAttackData.Kind.THRUST or data.kind == EnemyAttackData.Kind.PULL
+	if data.radius <= 1.0 and not band:
 		return
 	for s in _strokes:
 		var x := s[0] as ElementStrokeFx if is_instance_valid(s[0]) else null
-		if x and x.line_len <= 0.0:
+		if x and x.line_len <= 0.0 and not band:
 			var out := x.radius * maxf(x.spiral_in, x.spiral_out) + x.width * maxf(x.data.grow, 1.0) * 0.5
 			x.scale = Vector2.ONE * (minf(1.0, data.radius / maxf(out, 1.0)) if on else 1.0)
-	if data.kind == EnemyAttackData.Kind.CONE and data.angle_degrees < 360.0:
-		return
 	for a in _arts:
 		var it: Dictionary = a[1]
 		if not it.has("size"):
 			continue
 		if on:
 			it["_lead_size"] = it["size"]
-			it["size"] = minf(it["size"], data.radius * 2.0 / maxf(float(it["grow"]), 1.0))
+			it["size"] = minf(it["size"], room(data, (it["pos"] as Vector2).distance_to(_body)) / maxf(float(it["grow"]), 1.0))
 		else:
 			it["size"] = it["_lead_size"]
+
+
+## 예고 표시 안에 들어가는 그림 지름 (순수): far = 몸에서 그림 가운데까지. 띠는 폭, 부채꼴은 그 자리의 폭 (몸에서 휘두르는 그림은 부채꼴 결을 따라 그어지니 그대로).
+static func room(d: EnemyAttackData, far: float) -> float:
+	if d.kind == EnemyAttackData.Kind.THRUST or d.kind == EnemyAttackData.Kind.PULL:
+		return maxf(d.width, 1.0)
+	if d.kind == EnemyAttackData.Kind.CONE and d.angle_degrees < 360.0 and far > d.radius * 0.25:
+		return maxf(2.0 * minf(d.radius - far, far * sin(deg_to_rad(minf(d.angle_degrees * 0.5, 90.0)))), 24.0)
+	return d.radius * 2.0
 
 
 ## 적 그림이 놓이는 층들 (손질 층 ArtTrim 포함).

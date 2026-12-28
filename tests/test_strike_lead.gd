@@ -219,3 +219,19 @@ func test_skip_list_names_real_enemies() -> void:
 	e.data = e.data.duplicate() as EnemyData
 	assert_str(e.data.resource_path).is_empty()
 	assert_bool(StrikeLeadData.skips(e, e.attack.data)).is_true()
+
+
+## 맞기 전 그림의 크기 (순수): 띠는 폭까지, 부채꼴은 그 자리의 폭까지.
+func test_room_is_the_telegraph() -> void:
+	var d := EnemyAttackData.new()
+	d.kind = EnemyAttackData.Kind.THRUST
+	d.width = 80.0
+	assert_float(StrikeLead.room(d, 200.0)).is_equal(80.0)
+	d.kind = EnemyAttackData.Kind.CONE
+	d.radius = 230.0
+	d.angle_degrees = 90.0
+	assert_float(StrikeLead.room(d, 0.0)).is_equal(460.0)
+	assert_float(StrikeLead.room(d, 150.0)).is_equal_approx(160.0, 0.1)
+	assert_float(StrikeLead.room(d, 229.0)).is_equal(24.0)
+	d.kind = EnemyAttackData.Kind.SLAM
+	assert_float(StrikeLead.room(d, 0.0)).is_equal(460.0)
