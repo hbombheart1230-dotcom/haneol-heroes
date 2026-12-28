@@ -143,5 +143,5 @@ func test_the_road_is_faint_and_the_spear_bursts_overhead() -> void:
 	add_child(storm)
 	var before := storm._live_top._next
 	storm.path_plant(Vector2.ZERO, 100.0)
-	assert_int(storm._live_top._next - before).is_equal(GwStorm.BURST.size())
-	assert_float(GwStorm.BURST.map(func(v: Vector2) -> float: return v.y).min()).is_less(-150.0)
+	assert_int(storm._live_top._next - before).is_equal(1)  # 줄기 하나
+	assert_int(storm._arcs._next).is_equal(GwStorm.LIMBS.size())  # 어긋난 가지
