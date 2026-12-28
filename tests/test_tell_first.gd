@@ -71,6 +71,7 @@ func test_last_quarter_second_is_strongest_only_where_it_hits() -> void:
 	assert_int(TellFirst.near(b)).is_equal(0)
 	assert_float(TellFirst.alpha(b)).is_equal(1.0)
 	assert_int(TellFirst.near(far)).is_equal(0)
+	assert_float(TellFirst.alpha(far)).is_equal(1.0)  # 밖이어도 곧 떨어지면 또렷이 (걸어 들어가면 맞는다)
 	b.attack._timer = 0.1
 	TellFirst.forget()
 	assert_int(TellFirst.near(a)).is_equal(2)
