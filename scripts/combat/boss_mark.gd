@@ -95,6 +95,8 @@ static func spawn(e: Enemy) -> Array[BossMark]:
 			m.paper = FoldPaper.attach(m)
 		if d.fall:
 			m.acorns = AcornFall.attach(m)
+		if d.roll:
+			LogRollFx.attach(m)
 		if d.jaws:
 			var ref: WeakRef = weakref(m)
 			m.jaws = TrapSnapFx.lay(parent, p, d.radius, func() -> bool: return ref.get_ref() != null and not (ref.get_ref() as BossMark).struck)

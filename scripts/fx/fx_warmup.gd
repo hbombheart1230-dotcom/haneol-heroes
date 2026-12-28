@@ -267,6 +267,8 @@ static func flow_shader(r: Resource) -> Shader:
 		return IceSheet.SHADER if (r as BossDebuffData).round_floor else WetDeck.SHADER
 	if r is AcornFallData:
 		return AcornFall.SHADER
+	if r is LogRollData:  # 구르는 통나무 (37)
+		return LogRollFx.SHADER
 	if r is BeeStreamData:
 		return BeeStream.SHADER
 	if r is OutburstData:

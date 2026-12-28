@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="BossHitData" format=3]
+
+; 묵포공 포도알이 터짐 (37): 먹포도 알이 으깨져 먹물이 둥글게 튀고 무른 알갱이가 흩어진다 (보랏빛 아님, 먹빛). 예전엔 표시 자리에 그림이 없었다.
+
+[ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
+[ext_resource type="Resource" path="res://data/vfx/flow/mukpo_ink_palette.tres" id="2_pal"]
+
+[resource]
+script = ExtResource("1_hit")
+palette = ExtResource("2_pal")
+life = 0.75
+from = 0.1
+rise = 0.5
+thick = 0.26
+trail = 0.14
+fly = 0.36
+sticky = 0.4
+crown = true
+crown_to = 0.8
+fingers = 8.0
+chips = true
+chip_soft = 1.0
+chip_size = 0.24
+chip_long = 1.0
+chip_rise = 0.75
+chip_from = 0.2
+chip_dark = Color(0.08, 0.09, 0.13, 1)
+chip_light = Color(0.52, 0.57, 0.66, 1)
+cool = 0.1

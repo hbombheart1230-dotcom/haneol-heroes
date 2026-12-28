@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="BossHitData" format=3]
+
+; 던진 돌이 땅에서 깨짐 (37, 정예·중장 돌 던지기): 모난 잿빛 돌 조각과 마른 흙이 표시 자리에서 튄다. 예전엔 표시 자리에 그림이 없었다.
+
+[ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
+[ext_resource type="Resource" path="res://data/vfx/flow/dug_soil_palette.tres" id="2_pal"]
+
+[resource]
+script = ExtResource("1_hit")
+palette = ExtResource("2_pal")
+life = 0.7
+from = 0.08
+rise = 0.55
+thick = 0.24
+trail = 0.13
+fly = 0.34
+squash = 0.85
+crack = 0.7
+crack_life = 0.5
+chips = true
+chip_shard = true
+chip_edge = Color(0.93, 0.91, 0.84, 1)
+chip_size = 0.34
+chip_long = 1.1
+chip_rise = 0.7
+chip_from = 0.16
+chip_fly = 0.34
+chip_life = 0.45
+chip_dark = Color(0.25, 0.24, 0.23, 1)
+chip_light = Color(0.74, 0.72, 0.67, 1)
+cool = 0.05
+peak = 0.8
+dust = 6
+dust_size = 0.45
+dust_time = 0.35
+dust_alpha = 0.75
