@@ -914,8 +914,8 @@ msgid "약초 꾸러미"
 msgstr "Herb Pouch"
 
 #: data/upgrades/filler_cards.tres:description
-msgid "체력을 최대의 30%만큼 채운다\n이 판에서 한 번 쓰고 끝"
-msgstr "Restores 30% of max HP\nOnce per run"
+msgid "고르면 바로 체력을 회복한다\n최대 체력의 30%"
+msgstr "Heals you at once when picked\n30% of max HP"
 
 #: data/upgrades/filler_cards.tres:title
 msgid "덧막기"
@@ -1667,7 +1667,7 @@ msgstr "Small stars pour outward from the impact\nand sweep grunts away"
 
 #: data/upgrades/sejong_major.tres
 msgid "유성 · 꽂히는 별"
-msgstr "Meteor · Homing Stars"
+msgstr "Meteor · Pinning Stars"
 
 #: data/upgrades/sejong_major.tres
 msgid "별 셋이 큰 유성이 된다"
@@ -1675,7 +1675,7 @@ msgstr "Three stars become one"
 
 #: data/upgrades/sejong_major.tres
 msgid "돌던 별이 하나로 뭉쳐\n가장 센 적에게 떨어진다"
-msgstr "Circling stars merge into one meteor\nand crash on the strongest foe"
+msgstr "Circling stars merge into one meteor\nand drives into the strongest foe"
 
 #: data/upgrades/sejong_major.tres
 msgid "성좌진 · 터지는 별"
