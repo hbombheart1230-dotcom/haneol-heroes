@@ -216,8 +216,8 @@ def parse_log(text: str) -> dict:
                 d["slow"].append({k: float(x) for k, x in zip(COLS, v)})
         elif line.startswith("sum,"):
             v = line.split(",")[1:]
-            if len(v) == 5:
-                d["sum"].append(dict(zip(("t_s", "avg_ms", "max_ms", "frames", "slow"), map(float, v))))
+            if len(v) >= 5:  # 12-28부터 끝에 kill_fx 평균 한 칸이 더 붙는다
+                d["sum"].append(dict(zip(("t_s", "avg_ms", "max_ms", "frames", "slow"), map(float, v[:5]))))
     return d
 
 
