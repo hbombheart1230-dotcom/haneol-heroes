@@ -58,6 +58,8 @@ extends Resource
 ## 0보다 크면 짧게 갈라지는 가는 금 (반지름의 몫). life 안에 끝부터 아문다.
 @export var crack: float = 0.0
 @export var crack_life: float = 0.5
+## 금이 이만큼(초) 먼저 벌어져 있다: 0.04면 맞는 틀에 이미 다 갈라져 보인다 (0 = 맞은 뒤부터 벌어짐).
+@export var crack_early: float = 0.0
 ## 켜면 굵은 금의 틈이 달아올랐다 끝부터 식는다 (낙뢰의 큰 금, 별·불). 끄면 먹 금만.
 @export var crack_hot: bool = false
 @export_group("튀는 조각 (돌·널·얼음)")
