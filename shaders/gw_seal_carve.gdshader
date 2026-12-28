@@ -110,7 +110,7 @@ void over(inout vec4 o, vec3 c, float a) {
 void fragment() {
 	vec2 p = px - vec2(0.0, 12.0 * gorge);  // 네모째 내려앉는다
 	float far = max(abs(p.x), abs(p.y));
-	if (far > half_px * 1.21 + 33.0 + 16.0 * gorge) {  // 흙조각도 안 닿는 빈 데는 재지 않는다
+	if (far > half_px * 1.21 + 33.0 + 26.0 * gorge) {  // 흙조각도 안 닿는 빈 데는 재지 않는다
 		discard;
 	}
 	vec4 o = vec4(0.0);
@@ -150,7 +150,7 @@ void fragment() {
 
 	if (gorge > 0.0) {  // 네모가 한 층 꺼졌다: 뒤(위)와 옆에 무너진 흙벽이 층지고, 안쪽 뒤와 왼쪽에 그늘이 진다
 		float brink = half_px * 0.93;
-		float tall = gorge * max(30.0 + 16.0 * chip(p.x, half_px * 0.3, 401.0) + 6.0 * chip(p.x, 13.0, 433.0), 0.0);
+		float tall = gorge * max(46.0 + 20.0 * chip(p.x, half_px * 0.3, 401.0) + 6.0 * chip(p.x, 13.0, 433.0), 0.0);
 		float back = -brink - p.y;  // 뒤 벽에서 위로 간 px
 		float side = abs(p.x) - brink;
 		float thick = gorge * max(13.0 + 12.0 * chip(p.y, half_px * 0.34, p.x < 0.0 ? 457.0 : 479.0) + 4.0 * chip(p.y, 11.0, 503.0), 0.0);
@@ -168,7 +168,8 @@ void fragment() {
 		over(o, sand.rgb, 0.7 * flank * smoothstep(thick - 3.0, thick - 1.0, side));
 		if (far < brink) {
 			float shade = max(1.0 - (p.y + brink) / (0.42 * half_px), 0.7 * (1.0 - (p.x + brink) / (0.3 * half_px)));
-			over(o, pit.rgb, 0.62 * gorge * clamp(shade + 0.4 * n, 0.0, 1.0));
+			over(o, soil.rgb * (0.85 + 0.7 * n + 0.7 * fine), 0.82 * gorge);  // 꺼진 바닥은 갈라진 판보다 한 층 밑의 흙: 판의 금이 이어지지 않는다
+			over(o, pit.rgb, 0.85 * gorge * clamp(shade + 0.4 * n, 0.0, 1.0));
 		}
 	}
 
@@ -180,8 +181,8 @@ void fragment() {
 		over(o, sand.rgb * 0.8, 0.8 * c0 * (1.0 - walls(p, vec2(0.36, 0.68) * e)) * (1.0 - 0.45 * gorge));
 		over(o, pit.rgb * 0.35, 0.95 * c0 * (1.0 - up));
 		if (gorge > 0.0) {  // 높아진 벽은 두 층: 위는 흙이 보이고 밑은 어둠
-			float mid = walls(p, -vec2(0.2, 0.36) * e);
-			over(o, soil.rgb * (0.75 + fine), gorge * c0 * (1.0 - mid));
+			float mid = walls(p, -vec2(0.12, 0.2) * e);
+			over(o, soil.rgb * (0.9 + fine), 0.9 * gorge * c0 * (1.0 - mid));
 		}
 	}
 
@@ -207,7 +208,7 @@ void fragment() {
 		over(o, vec3(1.0, 0.66, 0.18), max(close, 0.6 * rim) * (1.0 - c0) * smoothstep(0.0, 0.15, reach - r) * (0.1 + 0.4 * flash) * (1.0 - min(cool * 2.0, 1.0)));
 	}
 	if (gorge > 0.0 && far < half_px) {  // 가장자리에서 무너져 들어온 흙: 테두리 군데군데를 덮는다
-		float slump = smoothstep(0.7, 0.8, far / half_px + 0.25 * n) * smoothstep(0.57, 0.6, noise(p / 150.0 + 0.9) + 0.18 * fine);
+		float slump = smoothstep(0.7, 0.8, far / half_px + 0.25 * n) * smoothstep(0.62, 0.65, noise(p / 330.0 + 0.9) + 0.07 * fine);
 		over(o, mix(soil.rgb * 0.8, sand.rgb * 0.9, clamp(0.5 + 3.0 * (noise((p + 3.0) / 47.0) - noise((p - 3.0) / 47.0)) + fine, 0.0, 1.0)), slump * smoothstep(0.4, 1.0, gorge));
 	}
 	if (socket.w > 0.0) {  // 박힌 몸의 구멍: 앞 테두리가 빛을 받아 발을 가린 턱으로 보인다
