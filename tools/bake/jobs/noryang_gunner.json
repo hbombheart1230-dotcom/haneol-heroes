@@ -2,6 +2,7 @@
   "name": "noryang_gunner",
   "model": "res://assets/models/meshy/noryang_gunner/web.glb",
   "ortho_size": 2.2,
+  "stride_m": 1.0725,
   "frame": 160,
   "style": "ink",
   "ink": {
