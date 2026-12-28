@@ -54,6 +54,9 @@ extends Resource
 @export var rank_room: float = 1.2
 @export var rank_push: float = 1.12
 @export var rank_reach: float = 100.0
+## 겹친 그림에서 빠져나오는 걸음의 가장 큰 빠르기 (제 빠르기의 배) · 맞아 멎은 큰 몸이 대장 그림 밖으로 밀려나는 빠르기 (px/초).
+@export var rank_run: float = 2.4
+@export var rank_shove: float = 130.0
 @export var rank_far: float = 55.0
 ## 대장이 큰 기술을 예고하는 동안의 여유: 옆이 이만큼 더 비켜 대장이 다 보인다.
 @export var rank_aside: float = 1.35

@@ -267,7 +267,7 @@ static func part(e: Enemy, v: Vector2, p: Player, speed: float) -> Vector2:
 	var n := push.normalized()
 	v -= n * minf(v.dot(n), 0.0)
 	var d := CommanderSpacing.data()
-	var run := d.part_run_boss if members.any(func(o: Enemy) -> bool: return is_instance_valid(o) and o.data.is_boss) else d.part_run
+	var run := d.rank_run if BossRanks.on(members) else d.part_run_boss if members.any(func(o: Enemy) -> bool: return is_instance_valid(o) and o.data.is_boss) else d.part_run
 	return (v + push * speed).limit_length(maxf(speed * run, v.length()))
 
 

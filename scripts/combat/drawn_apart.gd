@@ -31,7 +31,7 @@ static func push(off: Vector2, a: Vector3, b: Vector3, tie: bool) -> Vector2:
 	var c := off + Vector2(0.0, (a.z - a.y * 0.5) - (b.z - b.y * 0.5))
 	var side := signf(c.x) if absf(c.x) > 4.0 else (1.0 if tie else -1.0)
 	var out := Vector2(side, 0.0) if gap.x - absf(c.x) <= gap.y - absf(c.y) else Vector2(0.0, 1.0 if c.y >= 0.0 else -1.0)
-	return out * minf(clampf(1.3 - k, 0.3, 1.0), (1.0 - k) * 10.0)  # 끝에서는 0부터 (밀렸다 들어왔다 떨지 않게)
+	return out * minf(clampf(1.6 - k, 0.3, 1.0), (1.0 - k) * 10.0)  # 끝에서는 0부터 (밀렸다 들어왔다 떨지 않게)
 
 
 ## 대장 그림에서 빠지는 네 쪽 가운데 가장 가까운 열린 쪽. 벽에 막힌 쪽은 버리고 화면 밖으로 나가는 쪽은 꺼린다

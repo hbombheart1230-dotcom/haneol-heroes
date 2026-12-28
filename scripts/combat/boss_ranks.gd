@@ -294,6 +294,18 @@ static func crowd_wait(e: Enemy) -> bool:
 	return now - float(e.get_meta(CROWD)) < CommanderSpacing.data().rank_wait
 
 
+## 맞아 멎은 (EnemyHalt) 큰 몸이 대장 그림에 덮여 있으면 맞은 힘에 떠밀리듯 그 밖으로 미끄러진다. 스스로 못 비켜 겹친 채 서 있던 것 (12-29 재기: 겹침의 셋 중 하나). 띄워진 몸은 그대로.
+static func shove(e: Enemy, delta: float) -> void:
+	if e.data == null or e.data.is_boss or e.launch.active() or not CommanderSpacing.data().rank_on or not CommanderFormation.bodies.has(e) or not on(CommanderFormation.members) or not takes(e):
+		return
+	var boss := boss_of(CommanderFormation.members)
+	var off := e.global_position - boss.global_position
+	if DrawnApart.apart(off, DrawnApart.body_of(e), DrawnApart.body_of(boss)) >= 1.0:
+		return
+	e.move_and_collide(DrawnApart.way_out(e, off, DrawnApart.body_of(boss)) * CommanderSpacing.data().rank_shove * delta)
+	WalkArea.keep_enemy(e)
+
+
 ## 떠돌이 졸병: 대장전에서 큰 몸이 곧 칠 때 (clear_lead초 안) 그 그림 앞에 서 있으면 옆으로 비켜 선다. 수·공격은 그대로.
 static func make_way(e: Enemy, v: Vector2, speed: float) -> Vector2:
 	if not on(CommanderFormation.members):

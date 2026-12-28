@@ -224,3 +224,18 @@ func test_back_row_follows_when_the_hero_backs_off() -> void:
 	e.attack.hold_left = 0.0
 	CommanderFormation.has_slot(e, p)
 	assert_float(CommanderFormation.walk(e, p, 130.0).length()).is_greater(50.0)
+
+
+## 대장 그림에 덮인 채 맞아 멎은 큰 몸은 밖으로 밀려나고, 덮이지 않았거나 끄면 그대로 멎는다.
+func test_frozen_body_slides_off_the_boss() -> void:
+	var w := _world()
+	var p: Player = w[1]
+	var boss := _foe("waegun_commander", Vector2(0, -230), p, w[0])
+	var e := _foe("waegun_heavy", Vector2(20, -220), p, w[0])
+	CommanderFormation.has_slot(e, p)
+	for i in 90:
+		BossRanks.shove(e, 1.0 / 60.0)
+	assert_float(DrawnApart.apart(e.global_position - boss.global_position, DrawnApart.body_of(e), DrawnApart.body_of(boss))).is_greater_equal(1.0)
+	var at := e.global_position
+	BossRanks.shove(e, 1.0 / 60.0)
+	assert_vector(e.global_position).is_equal(at)
