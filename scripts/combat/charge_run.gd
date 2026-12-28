@@ -14,6 +14,7 @@ var d: EnemyAttackData
 var from := Vector2.ZERO
 var base := Vector2.ZERO  # 달리는 끝 (띠 끝, 벽이면 그 앞)
 var stop := Vector2.ZERO  # 빗나갔을 때 미끄러짐까지의 끝 (벽이면 그 앞)
+var full := 0.0  # 막히지 않았을 때 달리는 거리
 var time := 0.15
 var elapsed := 0.0
 var _rear := -INF  # 지난 틱 몸 뒤꿈치 (띠 위 거리): 그보다 뒤는 이미 지나간 자리
@@ -22,6 +23,17 @@ var _fresh := true
 
 static func deferred(a: EnemyAttack) -> bool:
 	return a.data.kind == EnemyAttackData.Kind.CHARGE and a.has_meta(ON)
+
+
+## 몸이 맞힐 수 있게 달리는 중 (띠를 남기는 동안). 죽거나 기절·띄워져 멈춘 몸은 아니다.
+static func running(e: Enemy) -> bool:
+	return e.charge_run != null and e._charge_tw != null and e.attack.state == EnemyAttack.State.RECOVER \
+		and not e.is_stunned() and not e.health.is_dead()
+
+
+## 달리는 몸을 방금 내닫기로 피했다 (LandingRead: 예고 중에 피한 것과 같이 센다).
+static func just_evaded(e: Enemy) -> bool:
+	return e.attack.state == EnemyAttack.State.RECOVER and e.attack._evaded and e.is_charging() and deferred(e.attack)
 
 
 ## 예고가 끝났다: 소리·길 그림을 내고 몸이 달리기 시작한다 (아직 안 쳤다).
@@ -33,9 +45,9 @@ static func launch(e: Enemy) -> void:
 	EnemyAttackFx.strike(e)
 	r.from = e.global_position
 	r.base = a.charge_end()
+	r.full = r.from.distance_to(r.base)
 	var end := r.base + a.aim_dir * (r.d.miss_overshoot + r.d.slide_px)
 	r.stop = EnemyActions.charge_stop(e, end) if e.data and e.data.boss_feel else end
-	a.last_charge_clipped = r.stop.distance_to(end) > 1.0
 	if r.from.distance_to(r.stop) < r.from.distance_to(r.base):
 		r.base = r.stop
 	r.time = maxf(r.d.charge_time * clampf(r.from.distance_to(r.base) / maxf(r.d.length, 1.0), 0.1, 1.0), 0.01)
@@ -68,6 +80,9 @@ func hold(e: Enemy) -> void:
 func tick(e: Enemy, delta: float) -> void:
 	var a := e.attack
 	if a == null or a.state != EnemyAttack.State.RECOVER:  # 기절 등으로 공격이 끊겼다
+		e.charge_run = null
+		return
+	if a.data != d:  # 달리는 사이 공격이 바뀌었다: 다른 꼴로 치지 않는다
 		e.charge_run = null
 		return
 	if e._charge_tw == null:  # 맞아서 멈춘 몸: 못 닿았다
@@ -108,6 +123,8 @@ func _meet(e: Enemy, a: EnemyAttack, p: Player) -> EnemyAttack.Result:
 
 func _finish(e: Enemy, r: EnemyAttack.Result) -> void:
 	e.charge_run = null
+	var want := full + d.slide_px + (0.0 if r == EnemyAttack.Result.HIT else d.miss_overshoot)
+	e.attack.last_charge_clipped = from.distance_to(stop) + 1.0 < want  # 벽에 막혔으면 이어 달리는 돌진은 꺾인다
 	EnemyAttackPhase.settle_run(e.attack, r)
 	if r == EnemyAttack.Result.HIT and d.miss_overshoot > 0.0 and e._charge_tw and e._charge_tw.is_valid():  # 맞았으면 덜 미끄러진다 (예전과 같은 끝)
 		_go(e, base + (stop - base).limit_length(d.slide_px))
