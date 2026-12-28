@@ -37,7 +37,9 @@ static func lay(parent: Node, d: GroundPatchData, at: Vector2, p: Player, src: O
 	parent.move_child(g, 0)  # 몸 아래: 같은 z에서 먼저 그린다 (z -1이면 전장 바닥 Arena 밑에 깔려 안 보인다)
 	g.global_position = at
 	g.add_to_group(GROUP)
-	if d.flame:
+	if d.pool:
+		FirePool.join(g)
+	elif d.flame:
 		FlowFlames.light(g, d.flame, d.radius, d.duration)
 	elif d.look:
 		g.floor_art = PatchFloor.join(parent, g, d.look, d.radius)
@@ -59,12 +61,12 @@ func _physics_process(delta: float) -> void:
 			PlayerHurt.light(player, maxi(roundi(player.health.max * data.hurt_frac), 1), &"poison")  # 풀불 화상처럼 무적·밀쳐내기 없이 알림만 (16.1)
 	if floor_art:
 		PatchFloor.tick(floor_art, global_position, _age, data.duration - _age, data.fade, MetaRef.valid(player) as Player)  # 지워진 영웅은 null로 (형 검사에서 오류)
-	else:
+	elif data.pool == null:
 		queue_redraw()
 
 
 func _draw() -> void:
-	if data.flame or data.look:
+	if data.flame or data.look or data.pool:
 		return
 	var k := clampf((data.duration - _age) / maxf(data.fade, 0.001), 0.0, 1.0)
 	var st := InkUiStyle.default()

@@ -62,7 +62,8 @@ func _process(_delta: float) -> void:
 	var physics := Engine.get_physics_frames()
 	if _last_usec > 0:  # 판이 끝난 그 프레임(마무리 연출·기록 저장)도 한 번은 적는다
 		_last_ms = (now - _last_usec) / 1000.0
-		book.add(_last_ms, _info.bind(physics - _last_physics))
+		var fb := Feedback.instance
+		book.add(_last_ms, _info.bind(physics - _last_physics), fb.kill_fx.record_count() if fb and fb.kill_fx else 0)
 		_dirty = true
 	# 판 밖 시간은 다음 프레임 길이에 넣지 않는다
 	_last_usec = now if not _main.waiting_pick and _main.state.is_playing() else 0

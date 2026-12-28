@@ -7,6 +7,8 @@ var player: Player
 ## 무대 장치 무리 (FrenzyRing 등이 찾아 붙는다).
 const GROUP := &"stage_hazards"
 var spawner: EnemySpawner
+## 지금 구역 번호 (ZoneHop이 장치를 새로 깔기 전에 넣는다): 바닥에 맞는 그림을 고르는 장면(4군 매복)이 읽는다.
+var zone: int = 0
 ## 박자가 흐를 수 있는 판 상태인가 (Main이 넣는다: 판 진행 중, 강화 고르기·길잡이 아님). 비면 늘 참 (도구·시험).
 var running_check: Callable
 ## 막히는 원들 (Arena.obstacles, 시뮬은 자기 것). 엄폐처럼 걸음을 막는 장치가 원을 더하고 뺀다. 비면 걸음은 안 막는다.

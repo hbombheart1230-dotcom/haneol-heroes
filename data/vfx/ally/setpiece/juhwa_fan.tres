@@ -10,6 +10,7 @@
 [resource]
 script = ExtResource("1_s")
 kind = 0
+body_under = true
 atlas = ExtResource("2_a")
 scene = ExtResource("3_scene")
 act = ExtResource("4_beats")

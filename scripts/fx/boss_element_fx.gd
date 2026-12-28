@@ -18,6 +18,8 @@ static func windup(e: Enemy) -> void:
 	HardFx.windup(e)
 	LassoSnareFx.stand(e)
 	lead_brush(e)
+	EliteBrush.windup(e)
+	FirePool.windup(e)
 	if e.attack and e.attack.data and e.attack.data.leap:
 		e.set_meta(LEAP_FROM, e.global_position)
 

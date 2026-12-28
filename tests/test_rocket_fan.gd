@@ -20,7 +20,7 @@ func test_data_is_consistent() -> void:
 	assert_float(EVENT.warn_time + d.finale_u - d.finale_spread).is_greater(0.0)
 	assert_float(d.finale_u).override_failure_message("한꺼번에는 쓸기 뒤").is_greater(_fan().to_u)
 	assert_array(d.warm_textures()).is_not_empty()
-	for k: String in ["rockets", "finale", "finale_u", "finale_spread", "origin", "fan_from_deg", "fan_to_deg", "speed", "reach_w", "wobble", "wobble_hz", "crooked_share", "crooked_deg", "jitter_deg", "rocket_len", "rocket_width", "rocket_tex", "shaft_color", "tube_color", "flame_tex", "flame_color", "flame_size", "smoke_tex", "smoke_color", "smoke_life", "smoke_width", "smoke_points", "smoke_drift", "origin_spread", "aim_r", "finale_from_deg", "finale_to_deg", "burst_y", "finale_burst_y", "burst_life", "burst_size", "burst_smoke_size", "flame_life", "burst_edge", "fire_radius", "fire_colors", "shake", "seed_value"]:
+	for k: String in ["rockets", "finale", "finale_u", "finale_spread", "origin", "fan_from_deg", "fan_to_deg", "speed", "reach_w", "wobble", "wobble_hz", "crooked_share", "crooked_deg", "jitter_deg", "rocket_len", "rocket_width", "rocket_tex", "shaft_color", "tube_color", "flame_tex", "flame_color", "flame_size", "soot_tex", "soot_color", "soot_size", "soot_life", "tip_color", "burst_smoke_color", "smoke_rows", "smoke_thin", "smoke_low", "smoke_tex", "smoke_color", "smoke_life", "smoke_width", "smoke_points", "smoke_drift", "origin_spread", "aim_r", "finale_from_deg", "finale_to_deg", "burst_y", "finale_burst_y", "burst_life", "burst_size", "burst_smoke_size", "flame_life", "burst_edge", "fire_radius", "fire_colors", "shake", "seed_value"]:
 		assert_bool(k in d).override_failure_message("그림이 쓰는 항목 없음: " + k).is_true()
 
 
@@ -94,3 +94,21 @@ func test_rockets_burst_at_the_enemy_height_and_the_finale_in_a_row() -> void:
 	assert_float(ys[ys.size() / 2]).override_failure_message("마지막 서른 발은 위쪽 한 줄에서 터짐").is_between(d.finale_burst_y - 0.1, d.finale_burst_y + 0.3)
 	for i in 5:
 		assert_float(RocketFanPlan.end_tau(d, r, i, SIZE)).is_less_equal(d.reach_w / d.speed + 0.001)
+
+
+## 불 밑 그을음은 적 몸 아래 층에 그린다: 그 층이 켜져 있고 그림이 있어야 보인다. 그을음은 불꽃보다 오래 남는다.
+func test_soot_has_its_layer_under_the_bodies() -> void:
+	var d := _d()
+	assert_bool(EVENT.show.body_under).is_true()
+	assert_object(d.soot_tex).is_not_null()
+	assert_float(d.soot_life).is_greater(d.flame_life)
+
+
+## 마지막에 닿은 주화의 그을음까지 다 걷힌 뒤 장면이 끝난다 (툭 사라지지 않게), 긴 화면에서도.
+func test_soot_clears_before_the_scene_ends() -> void:
+	var d := _d()
+	var r := RocketFanPlan.rockets(d, _fan())
+	for size: Vector2 in [SIZE, Vector2(660, 1467)]:
+		for i in d.rockets + d.finale:
+			var gone: float = r["at"][i] + RocketFanPlan.end_tau(d, r, i, size) + d.soot_life
+			assert_float(gone).override_failure_message("%d번 그을음이 %.2f에 걷힘" % [i, gone]).is_less_equal(d.after)

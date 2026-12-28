@@ -25,6 +25,7 @@ var _heave_at := -1.0  # 이어 솟기 시작한 때 (_since), 아직이면 음�
 var _heave_time := 0.0
 var _lean_at := -1.0  # 판이 한 곳(옥새)으로 기울기 시작한 때
 var _lean_time := 0.0
+var _lean_hard := 1.0
 var _keep := 0.0  # 짝패 무너지는 땅: 뇌진격을 기다리며 남는 시간 (다시 울려도 그대로)
 var _stay := 0.0  # 솟는 동안 더 버티는 시간 (그만둬도 남아서 천천히 걷힌다)
 
@@ -75,8 +76,9 @@ func heave(time: float) -> void:
 	_show()
 
 
-## 옥새가 at에 박힌다 (깊은 옥새): 둘레의 판이 튀어 올랐다 앉으며 time초에 걸쳐 그쪽으로 기운다.
-func lean_to(at: Vector2, time: float) -> void:
+## 옥새가 at에 박힌다 (깊은 옥새): 둘레의 판이 튀어 올랐다 앉으며 time초에 걸쳐 그쪽으로 기운다 (hard = 기우는 세기).
+func lean_to(at: Vector2, time: float, hard: float = 1.0) -> void:
+	_lean_hard = hard
 	_lean_at = _since
 	_lean_time = maxf(time, 0.01)
 	_stay = maxf(time + 0.35, _stay)
@@ -173,7 +175,7 @@ func _show() -> void:
 	m.set_shader_parameter("beat_age", _ages)
 	m.set_shader_parameter("rest", _since)
 	m.set_shader_parameter("wave", wave())
-	m.set_shader_parameter("sink", clampf((_since - _lean_at) / _lean_time, 0.0, 1.0) if _lean_at >= 0.0 else 0.0)
+	m.set_shader_parameter("sink", _lean_hard * clampf((_since - _lean_at) / _lean_time, 0.0, 1.0) if _lean_at >= 0.0 else 0.0)
 	m.set_shader_parameter("spring", _since - _lean_at if _lean_at >= 0.0 else -1.0)
 	m.set_shader_parameter("hold", HOLD + maxf(_stay, _keep))
 
