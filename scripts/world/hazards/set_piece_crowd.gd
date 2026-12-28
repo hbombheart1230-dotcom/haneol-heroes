@@ -56,6 +56,35 @@ func quad(n: int, xf: Transform2D, box: Rect2, col: Color, part: Rect2 = Rect2(0
 	_idx.append_array([o, o + 1, o + 2, o, o + 2, o + 3])
 
 
+## 그림의 한 조각을 위·아래 색을 달리해 (밑동이 어두운 말뚝처럼). part = 그림 안 자리 (0~1), 키가 음수면 되비춘다. pinch = 위·아래 폭 몫 (깎은 끝).
+func slab(xf: Transform2D, box: Rect2, part: Rect2, high: Color, low: Color, pinch: Vector2 = Vector2.ONE) -> void:
+	var o := _pts.size()
+	for c: Vector2 in [Vector2(0.5 - pinch.x * 0.5, 0), Vector2(0.5 + pinch.x * 0.5, 0), Vector2(0.5 + pinch.y * 0.5, 1), Vector2(0.5 - pinch.y * 0.5, 1)]:
+		_pts.append(xf * (box.position + box.size * c))
+		_uvs.append(part.position + part.size * c)
+	_cols.append_array([high, high, low, low])
+	_idx.append_array([o, o + 1, o + 2, o, o + 2, o + 3])
+
+
+func size() -> int:
+	return _pts.size()
+
+
+## from번째 점부터 모은 것을 떠 둔다 (서 있는 말뚝처럼 안 바뀌는 그림). again이 그대로 다시 잇는다.
+func taken(from: int) -> Array:
+	return [_pts.slice(from), _uvs.slice(from), _cols.slice(from)]
+
+
+func again(kept: Array) -> void:
+	var o := _pts.size()
+	_pts.append_array(kept[0])
+	_uvs.append_array(kept[1])
+	_cols.append_array(kept[2])
+	while o < _pts.size():
+		_idx.append_array([o, o + 1, o + 2, o, o + 2, o + 3])
+		o += 4
+
+
 ## 모은 것을 한 번에 그린다. 그린 낱 수.
 func flush(ci: CanvasItem) -> int:
 	if _idx.is_empty() or d.tex == null:
