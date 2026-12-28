@@ -238,11 +238,11 @@ static func flanks_for(feel: BossFeelData, d: EnemyAttackData) -> BossMarkData:
 	return feel.lane_flanks if d.kind == EnemyAttackData.Kind.CHARGE or d.kind == EnemyAttackData.Kind.THRUST else null
 
 
-## 터지기까지 남은 시간 (초, 떨어지는 것 그림 — AcornFall). 예고가 끊겼으면 INF.
+## 터지기까지 남은 시간 (초, 늦게 치는 한 박자 포함, 떨어지고 구르는 것의 그림 — AcornFall·LogRollFx). 예고가 끊겼으면 INF.
 func time_left() -> float:
 	if _fire_left >= 0.0:
 		return _fire_left
-	return source.attack.windup_left() + maxf(data.strike_delay, wait) if owner_ok() else INF
+	return source.attack.strike_left() + maxf(data.strike_delay, wait) if owner_ok() else INF
 
 
 func band_len() -> float:

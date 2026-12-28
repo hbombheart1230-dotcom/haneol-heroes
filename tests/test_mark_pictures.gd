@@ -66,3 +66,40 @@ func test_log_follows_its_mark() -> void:
 
 func test_warmup_knows_the_log() -> void:
 	assert_object(FxWarmup.flow_shader(load("res://data/combat/log_roll_look.tres"))).is_same(LogRollFx.SHADER)
+
+
+func _owner(left: float, late: float) -> Enemy:
+	var e: Enemy = auto_free((load("res://scenes/enemy.tscn") as PackedScene).instantiate())
+	e.data = load("res://data/enemies/waegun_soldier.tres") as EnemyData
+	add_child(e)
+	e.set_physics_process(false)
+	e.attack.data = load(DRAW + "sejong_saimdang_mid/fg_log.tres")
+	e.attack.state = EnemyAttack.State.WINDUP
+	e.attack.late_hold = late
+	e.attack._holding = false
+	e.attack._chain_hit = false
+	e.attack._timer = left
+	return e
+
+
+## 늦게 치는 한 박자도 센다: 고리가 찬 뒤 시계가 되감겨 통나무·도토리가 뒤로 튀지 않는다 (검토 12-29).
+func test_mark_clock_counts_the_late_beat() -> void:
+	var e := _owner(0.01, 0.25)
+	var m := auto_free(BossMark.new()) as BossMark
+	m.data = e.attack.data.marks
+	m.source = e
+	assert_float(m.time_left()).is_equal_approx(0.26, 0.001)
+	e.attack._holding = true
+	e.attack._timer = 0.25
+	assert_float(m.time_left()).is_equal_approx(0.25, 0.001)
+
+
+## 맞기 직전에 끊긴 띠의 통나무는 헛구르지 않는다.
+func test_log_stops_when_broken_at_the_last_moment() -> void:
+	var e := _owner(0.02, 0.0)
+	assert_bool(LogRollFx._broken(e)).is_false()
+	e.attack.state = EnemyAttack.State.RECOVER
+	assert_bool(LogRollFx._broken(e)).is_false()
+	e.attack.state = EnemyAttack.State.READY
+	assert_bool(LogRollFx._broken(e)).is_true()
+	assert_bool(LogRollFx._broken(null)).is_false()  # 주인 없이 떨어지는 표시
