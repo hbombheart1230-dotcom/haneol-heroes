@@ -221,6 +221,12 @@ func test_cracks_are_open_and_earthy() -> void:
 		assert_float(h.crack_early).override_failure_message(id).is_greater(0.04)
 		assert_float(h.crack_color.a).override_failure_message(id).is_equal(1.0)
 		assert_float(h.crack_color.g).override_failure_message(id).is_less(h.crack_color.r)
+		var n := BossHitFx.make(h)  # 자료가 정말 그림까지 간다
+		_world().add_child(n)
+		n.hit(Vector2.ZERO, 80.0)
+		assert_float(n._cracks.data[0].r).override_failure_message(id).is_equal_approx(fposmod(n._now - h.crack_early, GwStormLayer.WRAP), 0.001)
+		assert_that((n._cracks.material as ShaderMaterial).get_shader_parameter("gold")).override_failure_message(id).is_equal(h.crack_color)
+		n.get_parent().free()
 
 
 ## 전장마다 제 비: 초충도는 이끼, 들꽃은 댓잎. 지옥의 줄도 꽂히는 것으로 채운다.
