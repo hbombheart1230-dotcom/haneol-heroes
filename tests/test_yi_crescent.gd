@@ -140,7 +140,7 @@ func test_last_stroke_sweeps_the_fan_once() -> void:
 	assert_float(fx.at(0.7, 0.0).length()).is_equal_approx(s.radius * s.look.crescent.last_over, 0.5)
 	fx.free()
 	YiCrescentFx.grand_last(ctx, s, Vector2.ZERO, Vector2.RIGHT, 0.5)
-	for i in 23:  # 0.38초: 작은 획만 나와 있다
+	for i in 20:  # 0.33초 (막타 획 긋기가 0.12초라 0.38초엔 이미 시작): 작은 획만 나와 있다
 		for n in player.get_children():
 			if n is TickDelay:
 				(n as TickDelay).tick(FRAME)
