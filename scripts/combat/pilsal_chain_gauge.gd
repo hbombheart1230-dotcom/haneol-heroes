@@ -98,7 +98,7 @@ static func ting(w: Enemy) -> void:
 	if now - float(w.get_meta(TING_AT, -INF)) >= 0.8:
 		w.set_meta(TING_AT, now)
 		if Feedback.instance and Feedback.instance.fx and HintRule.tells_by(w):
-			Feedback.instance.fx.add_label(c + Vector2(0, -40), "가까이서", Color(0.92, 0.9, 0.84))
+			PilsalWhy.word(Feedback.instance.fx, c + Vector2(0, -40), "가까이서", Color(0.92, 0.9, 0.84))
 
 
 ## 순수: 한 대 뒤 (남은 정도, 통에 남은 몫).
