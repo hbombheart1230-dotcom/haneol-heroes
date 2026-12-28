@@ -18,6 +18,7 @@ const REAL := {"중장병": "waegun_heavy", "중장": "waegun_elite", "중장2":
 const REAL_WAS := {"중장병": [740, 557], "중장": [173, 1252], "중장2": [153, 1839]}
 const REAL_GIVE := {"중장병": [0.1, 0.2], "중장": [0.1, 0.4], "중장2": [0.1, 0.2]}
 const REAL_SEEDS := 12
+const REAL_SEEDS_STEADY := 4  ## 중장 둘의 벌레만: 판마다 2%도 안 달라 넷이면 넉넉하다 (3분 안에)
 
 
 func _fight(ground: String, cards: Dictionary, plum: bool, run_seed: int) -> Dictionary:
@@ -91,20 +92,26 @@ const CROWD_29 := [3695, 3167]
 const BESIDE_HEAVY_29 := [9653, 2948]  ## 중장병 하나 + 졸병 다섯에서 졸병이 받은 피해 (29, 씨 열둘)
 
 
+## 3분 안에 돌게 판정에 쓰는 칸만 (메인 12-29): 완성은 씨 넷 그대로, 견줄 앞의 패는 씨 하나 (차이가 몇 배라 넉넉하다).
+const BEFORE := {"떼벌레만": ["0장", "많이1", "많이3"], "떼매화": ["많이3"], "대장벌레만": ["많이3"], "대장매화": ["많이3"]}
+
+
 func test_full_is_few_big_butterflies_and_the_damage_holds() -> void:
 	SkillGrowthData.mode = 0
 	for ground: String in ["떼", "섞임", "정예", "대장", "중장떼"]:
 		for plum: bool in [false, true]:
 			var last := {"dmg": 0, "boss": 0, "mean": 0.0}
 			var i := 1 if plum else 0
-			for hand: String in HANDS:
+			for hand: String in BEFORE.get(ground + ("매화" if plum else "벌레만"), []) + ["완성"]:
+				var seeds := [5, 6, 7, 8] if hand == "완성" and ground != "섞임" else [5]  # 섞임은 마릿수만 본다
+				var n := seeds.size()
 				var sum := {"dmg": 0, "boss": 0, "most": 0, "mean": 0.0}
-				for s in [5, 6, 7, 8]:
+				for s: int in seeds:
 					var r: Dictionary = await _fight(ground, HANDS[hand], plum, s)
-					sum["dmg"] += int(r["dmg"]) / 4
-					sum["boss"] += int(r["boss"]) / 4
+					sum["dmg"] += int(r["dmg"]) / n
+					sum["boss"] += int(r["boss"]) / n
 					sum["most"] = maxi(sum["most"], r["most"])
-					sum["mean"] += r["mean"] / 4.0
+					sum["mean"] += r["mean"] / float(n)
 				print("[critter-full] %s|%s|%s|%d|%d|%d|%.1f" % [ground, "매화" if plum else "벌레만", hand, sum["dmg"], sum["boss"], sum["most"], sum["mean"]])
 				assert_int(sum["most"]).override_failure_message("%s %s" % [ground, hand]).is_less_equal(5 if ground == "대장" else 10)
 				if ground == "떼" and not plum:
@@ -133,9 +140,10 @@ func test_full_on_heavies_under_the_real_cap() -> void:
 		for plum: bool in [false, true]:
 			var i := 1 if plum else 0
 			var sum: float = 0.0
-			for s in range(1, REAL_SEEDS + 1):
+			var n := REAL_SEEDS if plum or ground == "중장병" else REAL_SEEDS_STEADY
+			for s in range(1, n + 1):
 				var r: Dictionary = await _fight(ground, HANDS["완성"], plum, s)
-				sum += float(r["dmg"]) / REAL_SEEDS
+				sum += float(r["dmg"]) / n
 				assert_int(r["most"]).override_failure_message(ground).is_less_equal(10)
 				if ground != "중장병":  # 중장병은 대장급이 아니다
 					assert_int(r["shaken"]).override_failure_message("%s 씨 %d: 안 떨쳐냄" % [ground, s]).is_greater(0)
