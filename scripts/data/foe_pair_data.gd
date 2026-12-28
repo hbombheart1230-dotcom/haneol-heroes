@@ -17,8 +17,8 @@ extends Resource
 ## 대장이 쉬는 때에만 시작하고, 필살·큰 예고·광폭 시작·무력화 중에는 안 한다.
 @export var boss_from: int = 1
 ## 대장전 협공 사이 쉼 (초) [보통, 어려움, 지옥]과 짝이 선 뒤 첫 협공까지. 문이 닫혀 있으면 더 늦어진다 (분당 2~3번이 목표).
-@export var boss_every_by_mode: PackedFloat32Array = PackedFloat32Array([16.0, 14.0, 12.0])
-@export var boss_first_wait: float = 5.0
+@export var boss_every_by_mode: PackedFloat32Array = PackedFloat32Array([16.0, 8.0, 7.0])
+@export var boss_first_wait: float = 3.0
 ## 몰이의 공격이 영웅에게 닿는 때와 대장의 공격이 떨어지는 때 사이 최소 (초). 몰이가 쏘는 적이면 화살이 날아가는 만큼 대장의 예고를 늦춘다.
 @export var boss_gap: float = 0.4
 ## 몰이가 화면 끝에서 이만큼 (px) 안쪽일 때만 시작한다.

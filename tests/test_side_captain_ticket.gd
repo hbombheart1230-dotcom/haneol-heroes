@@ -76,8 +76,9 @@ func test_a_captain_runs_in_while_the_commander_holds_the_ticket() -> void:
 
 func test_no_ticket_from_too_far() -> void:
 	a.global_position = Vector2(1500, 0)
-	_steer(a)
+	var v := _steer(a)
 	assert_bool(CommanderEngage.holds(a)).is_false()
+	assert_float(v.length()).override_failure_message("표 없이 먼저 뛰어온다").is_equal_approx(CommanderMovesActs.own_speed(a) * CommanderMoves.data().side_run, 1.0)
 
 
 func test_the_commanders_big_tell_keeps_captains_out() -> void:

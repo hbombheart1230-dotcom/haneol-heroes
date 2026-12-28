@@ -147,18 +147,26 @@ static func _side_go(e: Enemy, p: Player, d: CommanderMovesData, chase: Vector2,
 	var pairs := FoePairs.of(e.get_parent())
 	var tell := BossHush.big_tell(lord) or BossFairGate.resting(lord) or BossDebuff.quiet(lord) or (pairs != null and pairs.live())  # 어차피 못 치는 때: 묶기·끌기 뒤 쉼, 다른 둘의 협공
 	if int(_side[0]) != me:
-		if tell or a.state != EnemyAttack.State.READY or a.cooldown_left() > d.engage_lead or now < float(e.get_meta(REST, -INF)) or not _side_free(now, d) or not near_enough(e, p, d):
+		if not near_enough(e, p, d):  # 아직 멀다 (화면 밖에서 막 나옴 등): 표 없이 먼저 뛰어온다 — 대장전 정예가 시간의 1/3을 화면 밖에서 보냈다
+			return _run_in(e, p, d, chase)
+		if tell or a.state != EnemyAttack.State.READY or a.cooldown_left() > d.engage_lead or now < float(e.get_meta(REST, -INF)) or not _side_free(now, d):
 			return Vector2.INF
 		_side = [me, now, a.windup_serial]
 		_count("grant")
 	if tell:
 		_side[0] = 0  # 대장의 큰 예고: 쉼 없이 놓고 물러나 기다린다
 		return Vector2.INF
+	return _run_in(e, p, d, chase)
+
+
+## 뛰어 들어가는 걸음: 닿는 데까지 side_run배, 닿으면 제 걸음. 제 자리의 각으로 (대장 그림과 겹치지 않게, 36 대형).
+static func _run_in(e: Enemy, p: Player, d: CommanderMovesData, chase: Vector2) -> Vector2:
+	var a := e.attack
 	var to := p.global_position - e.global_position
 	if to.length() <= a.data.trigger_range * 0.9:
 		return BossRanks.go_in(e, p, chase, CommanderMovesActs.own_speed(e))
 	var speed := CommanderMovesActs.own_speed(e) * d.side_run
-	return BossRanks.go_in(e, p, to.normalized() * speed, speed)  # 제 자리의 각으로 (대장 그림과 겹치지 않게, 36 대형)
+	return BossRanks.go_in(e, p, to.normalized() * speed, speed)
 
 
 static func _side_end(e: Enemy, now: float, d: CommanderMovesData, why: String) -> Vector2:
