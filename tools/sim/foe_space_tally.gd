@@ -16,6 +16,7 @@ const EVERY := 2
 var _tree: SceneTree
 var _p: Player
 var _step: Callable
+var _how: GruntHow
 var _n := 0
 var sits := {}
 var _serial := {}
@@ -32,6 +33,7 @@ static func begin(tree: SceneTree, p: Player) -> FoeSpaceTally:
 	t._p = p
 	t._step = t._tick
 	p.health.damaged.connect(t._on_damaged)
+	t._how = GruntHow.begin(p)
 	tree.physics_frame.connect(t._step)
 	return t
 
@@ -239,6 +241,7 @@ func _half() -> Vector2:
 func finish(label: String, miss: float, sd: int) -> void:
 	if _tree.physics_frame.is_connected(_step):
 		_tree.physics_frame.disconnect(_step)
+	_how.finish(label, miss, sd)
 	print("[foe-w3] %s seed %d %s" % [label, sd, JSON.stringify(w3)])
 	for k: String in sits:
 		var s: Dictionary = sits[k]
