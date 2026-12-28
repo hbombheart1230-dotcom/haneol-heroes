@@ -94,3 +94,50 @@ func test_every_lone_shooter_takes_turns() -> void:
 		_root.add_child(x)
 		x.set_physics_process(false)
 		assert_bool(ShotTurns.takes(x, TellTurn.data())).override_failure_message(id).is_true()
+
+
+## 세 방향에 하나씩, 또는 한쪽에 일곱: 아무도 영영 못 쏘지 않는다 (독립 검토 12-29).
+func test_nobody_waits_forever() -> void:
+	for mode in [1, 2]:
+		for many: Array in [[Vector2(200, 0), Vector2(-100, 173), Vector2(-100, -173)], range(7).map(func(i: int) -> Vector2: return Vector2(200, i * 12 - 36))]:
+			CommanderMoves.reset()
+			EnemyAttack.active_windups = 0
+			_now += 10.0
+			var all: Array[Enemy] = []
+			var shots := {}
+			var ready_at := {}
+			for at: Vector2 in many:
+				all.append(_ninja(at, mode))
+			var t := 0.0
+			while t < 12.0:
+				for i in all.size():
+					var e := all[i]
+					if e.attack.state == EnemyAttack.State.WINDUP and _now >= float(ready_at[i]) - 1.8:
+						e.attack.cancel()
+					if e.attack.state == EnemyAttack.State.READY and _now >= float(ready_at.get(i, 0.0)) and not TellTurn.holds(e):
+						e.attack._cooldown = 0.0
+						if e.attack.begin_windup(e.global_position, _hero):
+							TellTurn.started(e)
+							shots[i] = int(shots.get(i, 0)) + 1
+							ready_at[i] = _now + 2.4
+				_now += 0.05
+				t += 0.05
+			assert_int(shots.size()).override_failure_message("난이도 %d, %d마리: %s" % [mode, many.size(), shots]).is_equal(many.size())
+			for e in all:
+				e.free()
+
+
+## 차례 밖에서 시작한 쏘기는 묶음의 열쇠도 쉼도 건드리지 않는다.
+func test_a_forced_shot_does_not_touch_the_group() -> void:
+	var a := _ninja(Vector2(200, 0), 1)
+	var b := _ninja(Vector2(190, 60), 1)
+	var far := _ninja(Vector2(-200, 0), 1)
+	_shoot(a)
+	_shoot(b)
+	_now += 0.3
+	var at := ShotTurns._at
+	assert_bool(far.attack.begin_windup(far.global_position, _hero)).is_true()
+	TellTurn.started(far)
+	assert_float(ShotTurns._at).is_equal(at)
+	assert_str(VolleyBeat.key_for(a)).is_not_empty()
+	assert_str(ShotTurns.deflect_key(VolleyBeat.key_for(a))).is_empty()
