@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 지옥 대장: 12초 넘게 안 나온 뽑힌 기술을 먼저 고른다 (DrawnMoveDue, 메인 12-28). 보통·어려움은 고르기가 전과 똑같다.
+## 지옥 대장: 20초 넘게 안 나온 뽑힌 기술을 먼저 고른다 (DrawnMoveDue, 메인 12-28). 보통·어려움은 고르기가 전과 똑같다.
 
 const K := EnemyAttackData.Kind
 
@@ -79,14 +79,14 @@ func _hero() -> Player:
 	return p
 
 
-func test_after_twelve_seconds_in_reach_it_comes_first_even_if_the_kind_repeats() -> void:
+func test_after_the_wait_in_reach_it_comes_first_even_if_the_kind_repeats() -> void:
 	var due := _atk(K.SLAM, 200.0, "ㄱ")
 	var list: Array[EnemyAttackData] = [_atk(K.CONE, 500.0), due]
 	var a := _boss(list, 2).attack
 	a.last_kind = K.SLAM
-	a.age = 12.0
+	a.age = DrawnMoveDue.WAIT
 	assert_object(DrawnMoveDue.pick(a, 150.0)).is_null()
-	a.age = 12.1
+	a.age = DrawnMoveDue.WAIT + 0.1
 	assert_bool(DrawnMoveDue.take(a, Vector2.ZERO, 150.0)).is_true()
 	assert_object(a.data).is_same(due)
 
@@ -96,7 +96,7 @@ func test_leaves_the_chosen_move_alone() -> void:
 	var plain := _atk(K.CONE, 500.0)
 	var list: Array[EnemyAttackData] = [plain, _atk(K.SLAM, 200.0, "ㄱ")]
 	var a := _boss(list, 2).attack
-	a.age = 20.0
+	a.age = 30.0
 	assert_bool(DrawnMoveDue.take(a, Vector2.ZERO, 260.0)).is_false()
 	a._chained = true
 	assert_bool(DrawnMoveDue.take(a, Vector2.ZERO, 150.0)).is_false()
@@ -134,15 +134,15 @@ func test_reach() -> void:
 	var step := _atk(K.THRUST, 200.0, "ㄱ", _atk(K.CHARGE, 300.0))
 	for c in [[still, 199.0, true], [still, 201.0, false], [step, 259.0, true], [step, 261.0, false]]:
 		var a := _boss([_atk(K.CONE, 500.0), c[0]] as Array[EnemyAttackData], 2).attack
-		a.age = 20.0
+		a.age = 30.0
 		assert_bool(DrawnMoveDue.pick(a, c[1]) != null).override_failure_message(str(c)).is_equal(c[2])
 	step.min_range = 150.0
 	var b := _boss([_atk(K.CONE, 500.0), step] as Array[EnemyAttackData], 2).attack
-	b.age = 20.0
+	b.age = 30.0
 	assert_object(DrawnMoveDue.pick(b, 100.0)).is_null()
 
 
-## 둘이 함께 밀렸으면 더 오래 안 나온 것부터, 연달아 둘은 없다. 예고가 나오면 다시 12초.
+## 둘이 함께 밀렸으면 더 오래 안 나온 것부터, 연달아 둘은 없다. 예고가 나오면 다시 20초.
 func test_oldest_first_and_never_two_in_a_row() -> void:
 	var one := _atk(K.SLAM, 300.0, "ㄱ")
 	var two := _atk(K.CHARGE, 300.0, "ㄴ")
@@ -180,19 +180,19 @@ func test_it_waits_out_the_short_hush_before_a_big_blow() -> void:
 	var due := _atk(K.SLAM, 200.0, "ㄱ")
 	var plain := _atk(K.CONE, 500.0)
 	var a := _boss([plain, due] as Array[EnemyAttackData], 2).attack
-	a.age = 20.0
-	a.big_defer = func() -> bool: return a.data == due and a.age < 20.25
+	a.age = 30.0
+	a.big_defer = func() -> bool: return a.data == due and a.age < 30.25
 	assert_bool(DrawnMoveDue.take(a, Vector2.ZERO, 150.0)).is_false()
 	assert_object(a.data).is_same(plain)
 	assert_bool(DrawnMoveDue.waiting(a)).is_true()
-	a.age = 20.3
+	a.age = 30.3
 	assert_bool(DrawnMoveDue.take(a, Vector2.ZERO, 150.0)).is_true()
 	assert_object(a.data).is_same(due)
 	var b := _boss([plain, due] as Array[EnemyAttackData], 2).attack
-	b.age = 20.0
+	b.age = 30.0
 	b.big_defer = func() -> bool: return b.data == due
 	DrawnMoveDue.take(b, Vector2.ZERO, 150.0)
-	b.age = 20.0 + DrawnMoveDue.HOLD_MAX + 0.01
+	b.age = 30.0 + DrawnMoveDue.HOLD_MAX + 0.01
 	assert_bool(DrawnMoveDue.take(b, Vector2.ZERO, 150.0)).is_false()
 	assert_bool(DrawnMoveDue.waiting(b)).is_false()
 
@@ -202,7 +202,7 @@ func test_a_refused_start_gives_the_chosen_move_back() -> void:
 	var due := _atk(K.SLAM, 200.0, "ㄱ")
 	var plain := _atk(K.CONE, 500.0)
 	var a := _boss([plain, due] as Array[EnemyAttackData], 2).attack
-	a.age = 20.0
+	a.age = 30.0
 	assert_bool(DrawnMoveDue.take(a, Vector2.ZERO, 150.0)).is_true()
 	DrawnMoveDue.settle(a)
 	assert_bool(DrawnMoveDue.take(a, Vector2.ZERO, 400.0)).is_false()
@@ -215,7 +215,7 @@ func test_it_never_adds_an_attack_while_the_chosen_one_is_walking_in() -> void:
 	var due := _atk(K.SLAM, 300.0, "ㄱ")
 	var plain := _atk(K.CONE, 150.0)
 	var a := _boss([plain, due] as Array[EnemyAttackData], 2).attack
-	a.age = 20.0
+	a.age = 30.0
 	a._cooldown = 0.0
 	a.hold_left = 0.0
 	var p := _hero()
@@ -234,7 +234,7 @@ func test_a_phase_or_a_shove_after_a_refusal_is_not_undone() -> void:
 	var shove := _atk(K.CHARGE, 400.0)
 	for swapped in [false, true]:
 		var a := _boss([plain, due] as Array[EnemyAttackData], 2).attack
-		a.age = 20.0
+		a.age = 30.0
 		assert_bool(DrawnMoveDue.take(a, Vector2.ZERO, 150.0)).is_true()
 		if swapped:
 			assert_bool(AttackSwap.to(a, shove)).is_true()
@@ -251,7 +251,7 @@ func test_a_forced_move_from_the_list_is_kept() -> void:
 	var due := _atk(K.SLAM, 200.0, "ㄱ")
 	var flag := _atk(K.CONE, 500.0)
 	var a := _boss([_atk(K.CHARGE, 500.0), due, flag] as Array[EnemyAttackData], 2).attack
-	a.age = 20.0
+	a.age = 30.0
 	assert_bool(AttackSwap.to(a, flag)).is_true()
 	assert_bool(DrawnMoveDue.take(a, Vector2.ZERO, 150.0)).is_false()
 	assert_object(a.data).is_same(flag)
@@ -266,7 +266,7 @@ func test_the_wait_ends_when_there_is_nothing_to_wait_for() -> void:
 	var shove := _atk(K.CHARGE, 400.0)
 	for far in [false, true]:
 		var a := _boss([_atk(K.CONE, 500.0), due] as Array[EnemyAttackData], 2).attack
-		a.age = 20.0
+		a.age = 30.0
 		a.big_defer = func() -> bool: return a.data == due
 		DrawnMoveDue.take(a, Vector2.ZERO, 150.0)
 		assert_bool(DrawnMoveDue.waiting(a)).is_true()
