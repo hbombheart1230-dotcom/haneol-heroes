@@ -66,11 +66,11 @@ func foot(i: int, u: float, v: Rect2) -> Vector2:
 	return at
 
 
-## 화면 밖 말의 줄을 졸병이 모인 높이로 옮길 px: 영웅이 lead_time 동안 달릴 거리까지만 (서 있으면 0, 쐐기 그대로).
-## 말이 화면을 지나는 동안 영웅이 달려 줄이 졸병에게서 멀어지기 때문이다. 쫓기며 달아날 때는 뒤쪽 졸병에게로.
+## 화면 밖 말의 줄을 영웅이 달려가는 쪽 졸병이 모인 높이로 앞세울 px: 영웅이 lead_time 동안 달릴 거리까지만 (서 있으면 0, 쐐기 그대로).
+## 졸병이 뒤에서 쫓아오면 0: 말은 땅에 붙어 저절로 뒤에 남고, 더 뒤로 보내면 화면 밖으로 빠진다.
 static func lead_of(run: float, off: float, time: float, most: float) -> float:
 	var far := minf(absf(run) * time, most)
-	return clampf(off, -far, far)
+	return clampf(off, -far, far) if off * run > 0.0 else 0.0
 
 
 func _aim(u: float, v: Rect2) -> void:

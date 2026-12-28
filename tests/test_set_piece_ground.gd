@@ -89,7 +89,7 @@ func _riders() -> Riders:
 	return p
 
 
-## 영웅이 위아래로 달려도 들어오는 말 줄은 졸병이 모인 높이를 지난다 (앞에 있든, 뒤에서 쫓아오든). 들어온 뒤에는 땅에 붙는다.
+## 영웅이 위아래로 달려도 들어오는 말 줄은 앞쪽 졸병이 모인 높이를 지난다. 들어온 뒤에는 땅에 붙는다. 뒤에서 쫓아오면 앞세우지 않는다.
 func test_the_wedge_comes_in_where_the_grunts_are() -> void:
 	for run: float in [342.0, -342.0]:
 		for foe: float in [1200.0, 300.0]:
@@ -108,6 +108,9 @@ func test_the_wedge_comes_in_where_the_grunts_are() -> void:
 			var near := INF
 			for y in p._lanes:
 				near = minf(near, absf(y - at))
+			if (foe - 734.0) * run < 0.0:
+				assert_float(p._lead).is_equal(0.0)
+				continue
 			assert_float(near).override_failure_message("달림 %d 졸병 %d: 가장 가까운 줄 %.0fpx" % [run, foe, near]).is_less(160.0)
 			assert_float(slip).is_less(10.0)
 
