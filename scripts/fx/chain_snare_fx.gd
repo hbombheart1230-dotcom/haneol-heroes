@@ -1,12 +1,11 @@
 class_name ChainSnareFx
 extends Node2D
-## 정예·중장의 쇠사슬 올가미·갈고리 끌기 (37, EliteBrushData.chain): 옛 사슬 그림은 띠에 눌려 불빛 번개로 보였다.
+## 정예·중장의 올가미·갈고리 끌기 (37): 쇠 = 전장의 쇠사슬 (EliteBrushData.chain), 밧줄·덩굴 = 기술의 bind_look.
+## 옛 사슬 그림은 띠에 눌려 불빛 번개로 보였다.
 ## 맞기 OUT초 전에 손에서 던져 맞는 틀에 닿는다 → 걸리면 묶인 동안 영웅까지 팽팽 → 풀리면 늘어짐, 내닫기로 풀면 튕겨 끊김, 빗나가면 거둔다.
 ## 고리·그늘은 구루시마 사슬과 같은 ChainLinks (고리 크기 그대로, 길면 고리 수가 는다). 판정·묶기는 읽기만.
 
 const META := &"chain_snare"
-const HOOK := preload("res://assets/vfx/kur_hook.png")
-const HOOK_PX := 46.0
 const SHADOW := Color(0.0, 0.0, 0.02)
 const HAND := 72.0  ## 손 높이 (ChainLashFx와 같음)
 const BITE := Vector2(20.0, 38.0)  ## 갈고리가 무는 자리 (발에서 옆·위): 적 쪽 어깨 옆 — 사슬이 얼굴 한가운데를 안 지나게
@@ -23,6 +22,7 @@ var _d: EnemyAttackData
 var _serial := 0
 var _t := 0.0
 var _links: ChainLinks
+var _look: ChainLinksData
 var _from := Vector2.ZERO
 var _tip := Vector2.ZERO
 var _end := Vector2.ZERO
@@ -44,7 +44,8 @@ static func arm(e: Enemy) -> ChainSnareFx:
 	e.get_parent().add_child(v)
 	e.get_parent().move_child(v, 0)  # 그늘은 몸 뒤 바닥에
 	v.global_position = Vector2.ZERO
-	v._links = ChainLinks.make(v, b.chain, Color(SHADOW, b.chain.shadow_alpha), Vector2(0, HAND * 0.6), true)
+	v._look = d.bind_look if d.bind_look else b.chain
+	v._links = ChainLinks.make(v, v._look, Color(SHADOW, v._look.shadow_alpha), Vector2(0, HAND * 0.6), true)
 	e.set_meta(META, v)
 	return v
 
@@ -147,6 +148,7 @@ func _process(delta: float) -> void:
 			if _alpha <= 0.0:
 				queue_free()
 				return
+	_links.loop_at = _tip + (Vector2(-BITE.x * _side, 8.0) if phase == Phase.HOLD else Vector2.ZERO)  # 걸리면 허리에 감긴다
 	_links.tick(delta, _from, _tip, _alpha)
 	queue_redraw()
 
@@ -164,8 +166,9 @@ func _let_go(broken: bool) -> void:
 
 ## 사슬 끝의 갈고리 (마지막 고리 방향).
 func _draw() -> void:
-	if phase == Phase.WAIT:
+	if phase == Phase.WAIT or _look.hook == null:
 		return
+	var px := _look.hook_px
 	var way := _tip - _from
 	draw_set_transform(_tip, way.angle() - PI * 0.5, Vector2.ONE)
-	draw_texture_rect(HOOK, Rect2(-HOOK_PX * 0.5, -HOOK_PX * 0.3, HOOK_PX, HOOK_PX), false, Color(1, 1, 1, _alpha))
+	draw_texture_rect(_look.hook, Rect2(-px * 0.5, -px * 0.3, px, px), false, Color(1, 1, 1, _alpha))

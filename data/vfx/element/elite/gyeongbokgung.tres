@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_s"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_stroke.png" id="t"]
 [ext_resource type="Resource" path="res://data/vfx/hit/tip_snow.tres" id="tip"]
+[ext_resource type="Resource" path="res://data/fx/iron_snare_links.tres" id="chain"]
 
 [sub_resource type="Resource" id="Cut"]
 script = ExtResource("2_s")
@@ -35,3 +36,4 @@ cut_hit = ExtResource("tip")
 cut_hit_k = 1.6
 cut_leads = true
 cut_skips = PackedStringArray("창2")
+chain = ExtResource("chain")

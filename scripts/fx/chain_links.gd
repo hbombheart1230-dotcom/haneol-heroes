@@ -20,6 +20,11 @@ var _mm := MultiMesh.new()
 var _centres := PackedVector2Array()
 var _hit_at := Vector2.ZERO
 var _hit_left := 0.0
+var loop_at := Vector2.ZERO  # 줄 끝 고리의 가운데 (밧줄)
+var _alpha := 1.0
+var _rope: RopeStrand  # 밧줄로 그릴 때 (ChainLinksData.strand_px)
+var _cast: RopeStrand
+var _ground: Node2D
 var _kinds := PackedByteArray()  # 고리마다 아틀라스 칸 번호 (셰이더 INSTANCE_CUSTOM.x와 같음, v6 = 0 납작·1 옆면)
 
 
@@ -28,6 +33,10 @@ static func make(parent: Node2D, data: ChainLinksData, shadow: Color, drop: Vect
 	var c := ChainLinks.new()
 	c.d = data
 	c.show_behind_parent = true
+	if data.strand_px > 0.0:
+		c._as_rope(shadow.a, drop.y, ground)
+		parent.add_child(c)
+		return c
 	c._mm.transform_format = MultiMesh.TRANSFORM_2D
 	c._mm.use_colors = true
 	c._mm.use_custom_data = true
@@ -71,6 +80,47 @@ static func _quad() -> ArrayMesh:
 	var m := ArrayMesh.new()
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	return m
+
+
+## 고리 대신 꼰 줄: 그리기 2회 (바닥 그림자 + 줄).
+func _as_rope(dark: float, high: float, ground: bool) -> void:
+	material = RopeStrand.material()
+	_rope = RopeStrand.new()
+	_cast = RopeStrand.new()
+	_ground = Node2D.new()
+	_ground.material = material
+	_ground.show_behind_parent = true
+	if ground:
+		_ground.z_as_relative = false
+	add_child(_ground)
+	_ground.draw.connect(func() -> void:
+		_cast.clear()
+		for r in ropes():
+			var floors := PackedFloat32Array()
+			for p in r.points:
+				floors.append(p.y + high)
+			_cast.cast(r.points, floors, d.strand_px, dark * _alpha)
+		_cast.flush(_ground))
+
+
+## 지금 그릴 줄 (끊겼으면 둘).
+func ropes() -> Array[VerletRope]:
+	return [a, b] if b else [a]
+
+
+func _draw() -> void:
+	if _rope == null or a.points.size() < 2:
+		return
+	var tint := Color(d.strand, d.strand.a * _alpha)
+	_rope.clear()
+	for r in ropes():
+		_rope.line(r.points, d.strand_px, tint)
+	if d.loop != Vector2.ZERO and mode != Mode.SNAP:
+		var ring := PackedVector2Array()
+		for i in 25:
+			ring.append(loop_at + Vector2.from_angle(TAU * i / 24.0) * d.loop)
+		_rope.line(ring, d.strand_px * 0.9, tint)
+	_rope.flush(self)
 
 
 func _setup(r: VerletRope) -> void:
@@ -146,6 +196,11 @@ func tick(delta: float, from: Vector2, tip: Vector2, alpha: float) -> void:
 	a.step(delta, from, tip if mode != Mode.LEFT else _aim)
 	if b:
 		b.step(delta, _aim, _aim)
+	if _rope:
+		_alpha = alpha
+		queue_redraw()
+		_ground.queue_redraw()
+		return
 	_fill(alpha)
 
 

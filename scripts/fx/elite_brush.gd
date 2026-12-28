@@ -180,7 +180,7 @@ static func cuts(b: EliteBrushData, d: EnemyAttackData) -> bool:
 	return b != null and b.cut != null and slashes(d) and not b.cut_skips.has(String(d.move_tag))
 
 
-## 이 벌이 이 기술을 고리 이은 쇠사슬로 던지나 (순수, 37): 묶는 올가미·끄는 갈고리.
+## 이 벌이 이 기술을 쇠사슬·밧줄로 던지나 (순수, 37): 묶는 올가미·끄는 갈고리.
 static func chains(b: EliteBrushData, d: EnemyAttackData) -> bool:
 	return b != null and b.chain != null and d != null and d.move_tag == &"창2" and d.length > 1.0 and d.kind in [K.THRUST, K.PULL]
 

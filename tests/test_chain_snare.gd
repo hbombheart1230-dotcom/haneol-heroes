@@ -57,11 +57,11 @@ func _wind(e: Enemy, v: ChainSnareFx) -> void:
 		v._process(DT)
 
 
-func test_only_the_noryang_chain_moves_use_links() -> void:
+func test_only_binding_moves_use_links() -> void:
 	var b := (load("res://data/stages/noryang_1598.tres") as StageTheme).element.elite
 	assert_bool(EliteBrush.chains(b, _snare())).is_true()
 	assert_bool(EliteBrush.chains(b, load("res://data/enemies/draw/noryang_mid/hook_pull.tres"))).is_true()
-	assert_bool(EliteBrush.chains((load("res://data/stages/silla_relief_400.tres") as StageTheme).element.elite, _snare())).is_false()
+	assert_bool(EliteBrush.chains((load("res://data/stages/mukpodo_garden.tres") as StageTheme).element.elite, _snare())).is_false()  # 풀벌레 전장은 제 끄는 획
 	var stab := _snare().duplicate() as EnemyAttackData
 	stab.move_tag = &"창1"
 	assert_bool(EliteBrush.chains(b, stab)).is_false()
@@ -147,11 +147,41 @@ func test_pull_holds_for_the_drag_and_a_dash_snaps_it() -> void:
 ## 처음 던질 때 멈칫하지 않게: 노량 판만 고리 그리는 길을 데운다.
 func test_noryang_warms_the_links() -> void:
 	assert_array(FxWarmup.collect([load("res://data/stages/noryang_1598.tres")])["flow"]).contains([ChainLinks.SHADER])
-	assert_array(FxWarmup.collect([load("res://data/stages/silla_relief_400.tres")])["flow"]).not_contains([ChainLinks.SHADER])
+	assert_array(FxWarmup.collect([load("res://data/stages/chochungdo.tres")])["flow"]).not_contains([ChainLinks.SHADER])
+	assert_array(FxWarmup.collect([load("res://data/enemies/draw/sejong_saimdang_mid/fg_lasso.tres")])["flow"]).contains([RopeStrand.SHADER])
 	var host: Node2D = auto_free(Node2D.new())
 	add_child(host)
 	ChainLinks.warm(host)
 	assert_int((host.get_child(0) as ChainLinks).centres().size()).is_greater(1)
+
+
+## 옛 사슬 그림(창2)은 정예·중장이 나오는 어느 전장에서도 안 쓴다: 쇠사슬·밧줄이거나 제 원소의 획.
+func test_no_stage_falls_back_to_the_old_picture() -> void:
+	var pull := (load("res://data/enemies/draw/noryang_mid/hook_pull.tres") as EnemyAttackData)
+	for id: String in ["myeongnyang_1597", "noryang_1598", "silla_relief_400", "tsushima_1419", "manchuria_395", "yodong_402",
+			"four_garrisons_1443", "gyeongbokgung_1433", "chochungdo", "chochungdo2_garden", "mukpodo_garden"]:
+		var b := (load("res://data/stages/%s.tres" % id) as StageTheme).element.elite
+		for d: EnemyAttackData in [_snare(), pull]:
+			assert_bool(EliteBrush.chains(b, d) or EliteBrush.cuts(b, d) or (d.kind == EnemyAttackData.Kind.PULL and b.pull != null)).override_failure_message(id).is_true()
+
+
+## 밧줄·덩굴 기술은 쇠 고리가 아니라 꼰 줄로 (갈고리 없이 끝 고리), 고리 셈은 비어 있다.
+func test_rope_moves_draw_a_strand() -> void:
+	for f: String in ["sejong_saimdang_mid/fg_lasso", "manchuria_mid/bow_snare", "gwanggaeto_mid/vine_snare"]:
+		var d: EnemyAttackData = load("res://data/enemies/draw/%s.tres" % f)
+		assert_object(d.bind_look).override_failure_message(f).is_not_null()
+		var v := ChainSnareFx.arm(_open(d))
+		assert_object(v._look).is_same(d.bind_look)
+		v.set_process(false)
+		v._see(MetaRef.valid(v._boss.get_ref()) as Enemy)
+		v._throw()
+		for i in 5:
+			v._links.tick(DT, v._from, v._end, 1.0)
+		assert_object(v._links._rope).is_not_null()
+		assert_int(v._links.centres().size()).is_equal(0)
+		assert_int(v._links.ropes().size()).is_equal(1)
+	for f: String in ["sejong_saimdang_mid/ts_chain", "gwanggaeto_mid/iron_hook", "manchuria_mid/warrior_hook"]:
+		assert_object((load("res://data/enemies/draw/%s.tres" % f) as EnemyAttackData).bind_look).is_null()
 
 
 ## 던지는 자리는 판정 띠 안.
@@ -160,9 +190,9 @@ func test_reach_stays_in_the_band() -> void:
 	assert_vector(ChainSnareFx.reach(Vector2.ZERO, Vector2.DOWN, Vector2(0, 900), 460.0)).is_equal(Vector2(0, 460))
 
 
-## 가장자리 불빛은 노량 사슬만. 구루시마·이만주 사슬은 그대로.
-func test_only_noryang_links_have_a_lit_rim() -> void:
-	for f: String in ["kur_chain_links", "trap_chain_links"]:
+## 가장자리 빛은 노량(불)·요동(서리)만. 구루시마·이만주 사슬은 그대로.
+func test_only_two_stages_have_a_lit_rim() -> void:
+	for f: String in ["kur_chain_links", "trap_chain_links", "iron_snare_links"]:
 		assert_float((load("res://data/fx/%s.tres" % f) as ChainLinksData).rim.a).is_equal(0.0)
 	assert_float((load("res://data/fx/noryang_snare_links.tres") as ChainLinksData).rim.a).is_greater(0.0)
 

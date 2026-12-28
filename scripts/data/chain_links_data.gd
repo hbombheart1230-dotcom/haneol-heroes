@@ -19,6 +19,15 @@ extends Resource
 @export var hit_deg: float = 22.0
 @export var hit_push: float = 9.0
 @export var hit_t: float = 0.3
+@export_group("밧줄 (37)")
+## 0보다 크면 고리 대신 꼰 줄로 그린다 (RopeStrand, 이 굵기 px). 색 = 삼줄 색에 곱함 (덩굴 = 풀빛).
+@export var strand_px: float = 0.0
+@export var strand: Color = Color.WHITE
+## 줄 끝의 고리 반지름 (걸린 허리에 감긴다). 0 = 없음.
+@export var loop: Vector2 = Vector2.ZERO
+## 줄 끝의 쇠갈고리 그림과 크기 (ChainSnareFx). 비면 없음.
+@export var hook: Texture2D
+@export var hook_px: float = 46.0
 @export_group("가장자리 빛 (37)")
 ## 고리 한쪽 가장자리에만 얇게 비치는 빛 (노량의 불빛). a = 0 끔 = 쇠 그대로. rim_w = 두께 (고리 그림 칸의 몫).
 @export var rim: Color = Color(0, 0, 0, 0)
