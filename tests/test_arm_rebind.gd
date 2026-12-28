@@ -68,7 +68,7 @@ func test_no_triangle_stretches_from_an_arm_to_the_hips_or_legs() -> void:
 
 
 func test_applying_twice_changes_nothing() -> void:
-	var model: Node = auto_free((load(MODEL) as PackedScene).instantiate())
+	var model: Node = auto_free((load("res://assets/live3d/myeong_shadow/model.scn") as PackedScene).instantiate())
 	var mi := model.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
 	var before := mi.mesh
 	assert_int(int(ArmRebind.apply(model, {"arms": []})["arm"])).is_equal(0)
