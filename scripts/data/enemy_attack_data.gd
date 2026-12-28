@@ -118,6 +118,20 @@ func frenzy_tell(level: int) -> float:
 	return frenzy_tell_by_level[level] if level >= 0 and level < frenzy_tell_by_level.size() else 0.0
 
 
+## 켜면 바닥 예고를 어느 난이도든 처음부터 보인다 (TellShowData.keeps_floor): 짧아서 늘 보이던 이어치기의 예고를 늘려도 표시가 사라지지 않게 (12-28).
+@export var floor_shown: bool = false
+## 광폭 뒤 예고 바닥이 붙들기 전의 예고 (초, 사본의 표시): 짧아서 바닥 예고가 늘 보이던 타는 늘어난 뒤에도 보인다.
+const TELL_RAW := &"tell_raw"
+
+
+## 이 사본의 예고를 광폭 뒤 바닥까지 되돌린다 (본디 예고 from보다 늘이지 않음).
+func hold_tell(from: float, level: int) -> void:
+	var held := maxf(windup, minf(from, frenzy_tell(level)))
+	if held > windup:
+		set_meta(TELL_RAW, windup)
+		windup = held
+
+
 ## 배율을 안 받는 빈틈인가 (공정한 사슬의 끝).
 func keeps_opening() -> bool:
 	return fair_link and follow_up == null

@@ -25,6 +25,17 @@ func test_triple_thrust_follow_tells() -> void:
 		assert_int(n).is_greater_equal(2)
 
 
+## 0.45초라 늘 보이던 바닥 예고가 0.65초가 되어도 어려움·지옥에서 그대로 보인다 (독립 검토 12-28).
+func test_thrust_floor_tell_stays_visible() -> void:
+	var ts := TellShowData.get_default()
+	for diff in 3:
+		var b := _built(SPEAR, diff)
+		for a: EnemyAttackData in DodgeBuild.commander_list(b, b.patterns, diff):
+			if a.move_name == "3단 찌르기":
+				assert_bool(ts.keeps_floor(a.follow_up)).is_true()
+				assert_bool(ts.keeps_floor(a.follow_up.follow_up)).is_true()
+
+
 ## 묶음 둘(방패 세우고 셋·바로 셋) 모두 끝 발의 쉼이 3.2초, 묶음 안 틈은 그대로.
 func test_archer_rests_after_three_shots() -> void:
 	assert_int(ARCHER.patterns.size()).is_equal(2)
