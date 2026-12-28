@@ -36,7 +36,7 @@ func _run() -> void:
 	for c in sp.get_children():
 		if c is Enemy:
 			c.free()
-	var ids := a[1].split(",")  # "가,나": 여덟 자리에 번갈아
+	var ids := a[1].split(".")  # "가.나": 여덟 자리에 번갈아
 	var foes: Array[Enemy] = []
 	for i in 8:
 		var d := load("res://data/enemies/%s.tres" % ids[i % ids.size()]) as EnemyData
