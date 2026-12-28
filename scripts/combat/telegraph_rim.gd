@@ -6,6 +6,7 @@ extends Node2D
 
 var enemy: Enemy
 var _was: bool = false
+var _serial := -1  # 진하기를 맞춘 예고 (EnemyAttack.windup_serial)
 ## 영웅 가까운 예고의 채움 (테 바로 밑 z, 옅게): EnemyArt.fill_on_top일 때만 그린다.
 var fill_top: Node2D
 
@@ -29,6 +30,25 @@ func _process(_delta: float) -> void:
 		queue_redraw()  # 예고 중엔 매 프레임, 끝난 그 프레임에 한 번 더 (지우기)
 		fill_top.queue_redraw()
 	_was = on
+	if on:
+		_rank()
+
+
+## 곧 맞을 것은 또렷하게, 나머지 졸병 예고는 옅게 (TellFirst). 새 예고는 바로, 뜬 뒤에는 짧게 스며 바뀐다.
+func _rank() -> void:
+	var s := TelegraphStyleData.default()
+	var a := TellFirst.alpha(enemy)
+	var fill := s.first_fill if TellFirst.near(enemy) > 0 else Enemy.ai_data().tell_near_fill_alpha
+	if _serial != enemy.attack.windup_serial:
+		_serial = enemy.attack.windup_serial
+	else:
+		var step := get_process_delta_time() / maxf(s.first_blend, 0.001)
+		a = move_toward(modulate.a, a, step)
+		fill = move_toward(fill_top.modulate.a, fill, step)
+	if modulate.a != a:
+		modulate.a = a
+	if fill_top.modulate.a != fill:
+		fill_top.modulate.a = fill
 
 
 ## 돌진 몸이 달리는 동안 띠를 땅에 박아 둔다: 띠를 그린 뒤 트윈이 몸을 옮기므로, 적의 자식으로 그리면 띠가 한 틀씩 몸 따라 앞으로 끌려간다 (12-28).
@@ -46,4 +66,6 @@ func _draw_fill_top() -> void:
 
 func _draw() -> void:
 	if enemy:
+		TelegraphPaint.near = TellFirst.near(enemy)
 		EnemyArt.telegraph_part(enemy, self, EnemyArt.RIM)
+		TelegraphPaint.near = 0
