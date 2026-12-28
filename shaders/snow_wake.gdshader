@@ -76,7 +76,8 @@ void fragment() {
 		float wob = soft(vec2(u * 0.0052, 0.17 + step(0.0, v) * 0.5));
 		float edge = 0.98 - 0.42 * wob;
 		float wall = v * (COLOR.g * 2.0 - 1.0);  // 푸른 그늘은 빛을 등진 벽과 패인 데만 고인다 (고르게 푸르면 물길로 읽힌다)
-		float shade = 0.3 + 0.75 * max(wall, 0.0) + 0.65 * (0.5 - scrape) + 0.3 * (0.5 - grit);
+		float shade = 0.3 + 0.75 * max(wall, 0.0) + (0.65 * (0.5 - scrape) + 0.3 * (0.5 - grit)) * mix(0.42, 1.0, smoothstep(0.25, 0.75, abs(v)));  // 다져진 가운데는 덜 얼룩진다
+		shade += 0.42 * smoothstep(0.34, 0.6, abs(v)) * (1.0 - smoothstep(0.62, 0.82, abs(v)));  // 두둑 밑의 그늘 두 줄
 		o = mix(core.rgb, body.rgb, smoothstep(0.05, 0.3, shade));
 		o = mix(o, deep.rgb, smoothstep(0.34, 0.66, shade));
 		o = mix(o, ink.rgb, smoothstep(0.72, 1.05, shade) * 0.6);
@@ -87,7 +88,7 @@ void fragment() {
 		float fine = soft(vec2(u * 0.0062, v * 0.55 + 0.7));
 		float lim = 0.42 + 0.58 * soft(vec2(u * 0.0027 + 0.6, 0.35));
 		float ridge = smoothstep(0.0, 0.22, v) * (1.0 - smoothstep(0.22, 0.75, v));
-		float lit = 0.16 + 0.62 * ridge + 0.6 * (h - 0.5) + (COLOR.g - 0.5) * 0.35;
+		float lit = 0.2 + 0.8 * ridge + 0.4 * (h - 0.5) + (COLOR.g - 0.5) * 0.35;
 		o = mix(deep.rgb, body.rgb, smoothstep(0.1, 0.4, lit));
 		o = mix(o, core.rgb, smoothstep(0.38, 0.62, lit));
 		o = mix(o, hot.rgb, smoothstep(0.62, 0.85, lit));

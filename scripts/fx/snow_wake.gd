@@ -15,7 +15,7 @@ func _init() -> void:
 	_hold = 1.0
 	_dry = 1.0
 	_dust = Vector2(0.7, 1.9)
-	_bank = 0.5
+	_bank = 0.62
 	_rise = 0.08
 	_far = 1.05
 

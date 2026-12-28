@@ -49,8 +49,7 @@ void fragment() {
 	float age = max(t - p.x / len * sweep, 0.0);
 	float roll_s = p.x + (p.y > 0.0 ? 137.0 : 0.0);
 	float puff = clamp(0.56 + 0.34 * sin(roll_s * 0.0262 + 1.3 * sin(roll_s * 0.0071 + s6)) + 0.2 * sin(roll_s * 0.0117 + s6 * 1.7), 0.0, 1.0);  // 옆으로 쏟아지는 물도 혀처럼 들쭉날쭉 나간다 (고른 관이 안 되게)
-	float laid = smoothstep(0.0, 1.0, clamp(age / spread, 0.0, 1.0));  // 얇은 물과 마른 자리는 판정과 같은 때, 들쭉날쭉한 옆물만 조금 늦다
-	float open = smoothstep(0.0, 1.0, clamp((age - 0.05 * (1.0 - puff)) / spread, 0.0, 1.0));
+	float laid = smoothstep(0.0, 1.0, clamp(age / spread, 0.0, 1.0));  // 얇은 물·마른 자리·쏟아지는 옆물 모두 판정과 같은 때
 	// 물이 닿은 곳: 양수면 안쪽. 마를 때는 안으로 오그라들며 옅어진다
 	float side = mix(band, wide, laid) - abs(p.y) + wob(p.x + p.y * 0.3) * laid - 12.0;  // 미끄러운 자리(WetDeck.half_at)와 같은 때
 	float d = min(side, min(front - p.x, min(p.x + 30.0, len - p.x - 40.0) + wob(p.y)));
@@ -80,7 +79,7 @@ void fragment() {
 	o = over(o, ink_col.rgb, smoothstep(-7.0, -1.0, w) * (1.0 - smoothstep(-1.0, 4.0, w)) * left_k * near * 0.3);
 	float fw = 1.5 + 12.0 * smoothstep(0.42, 0.72, m1) * smoothstep(0.25, 0.6, m2);
 	float foam = smoothstep(-1.0, 2.5, w) * (1.0 - smoothstep(fw, fw * 1.5 + 4.0, w + (hair - 0.5) * 9.0)) * smoothstep(0.30, 0.44, m1 * 0.6 + m2 * 0.4);
-	o = over(o, hot_col.rgb, foam * left_k * near * 0.9);
+	o = over(o, hot_col.rgb, foam * left_k * near * (t < sweep + spread + 0.1 ? smoothstep(0.55, 1.0, laid) : 1.0) * 0.9);  // 물이 쏟아지는 동안은 옆물의 거품이 가장자리다
 	// 마른 자리: 널빤지가 조금 환하게
 	o = over(o, ash_light.rgb, (1.0 - smoothstep(-24.0, -6.0, spots)) * laid * step(0.0, d) * (1.0 - dry_k) * 0.15);
 
@@ -89,10 +88,11 @@ void fragment() {
 		float lobe = abs(sin(p.y * 0.021 + 0.6 * sin(p.y * 0.009 + s6)));
 		float tip = (len + 260.0) * clamp(t / sweep, 0.0, 1.0) - yk * yk * 120.0 - (1.0 - lobe * (2.0 - lobe)) * 26.0;
 		float ahead = tip - p.x;
-		float beside = mix(band, wide, open) - abs(p.y) + wob(p.x) * 0.7 * (0.4 + open) - (1.0 - puff) * 12.0;
+		float beside = mix(band, wide, laid) - abs(p.y) + wob(p.x + p.y * 0.3) * laid - 4.0 - (1.0 - puff) * (12.0 + 150.0 * laid * (1.0 - laid))
+				- (1.0 - laid) * (16.0 + 11.0 * sin(p.x * 0.0195 - t * 11.0 + s6 + (p.y > 0.0 ? 2.1 : 0.0)) + 5.0 * sin(p.x * 0.047 - t * 17.0 + (p.y > 0.0 ? 4.0 : 0.0)));  // 달리는 동안 옆선이 일렁인다 (안으로만: 맞는 폭을 넘지 않게)
 		bool lead = ahead < beside;
-		float live = lead ? 1.0 - smoothstep(sweep, sweep + 0.12, t) : (1.0 - smoothstep(0.35, 1.0, open)) * step(0.0, ahead);
-		float high = lead ? 92.0 : mix(22.0, 90.0 + 50.0 * puff, smoothstep(0.0, 0.3, open));  // 말린 마루의 폭 px
+		float live = lead ? 1.0 - smoothstep(sweep, sweep + 0.12, t) : (1.0 - smoothstep(0.35, 1.0, laid)) * step(0.0, ahead);
+		float high = lead ? 92.0 : mix(22.0, 90.0 + 50.0 * puff, smoothstep(0.0, 0.3, laid));  // 말린 마루의 폭 px
 		float e = min(ahead, beside);
 		float clear = smoothstep(-6.0, 6.0, spots) * smoothstep(0.0, 70.0, len - p.x - 40.0 + wob(p.y));  // 마른 자리는 덮지 않는다 · 바닥 끝에서 곧게 잘리지 않는다
 		float deep_k = smoothstep(-2.0, 6.0, e) * (1.0 - smoothstep(180.0, 520.0, ahead + (hair - 0.5) * 220.0)) * smoothstep(-30.0, 40.0, p.x) * (1.0 - smoothstep(sweep, sweep + 0.4, t));  // 지나가면 얇은 물만 남는다
