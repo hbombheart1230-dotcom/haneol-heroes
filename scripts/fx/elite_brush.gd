@@ -39,7 +39,7 @@ static func windup(e: Enemy) -> void:
 	var out := _cast(e, d, s)
 	if out.is_empty():
 		return
-	var full := s.draw_on + out.back().delay
+	var full: float = s.draw_on + (out.back() as ElementStrokeFx).delay
 	var who: WeakRef = weakref(e)
 	for fx: ElementStrokeFx in out:
 		var me: WeakRef = weakref(fx)
