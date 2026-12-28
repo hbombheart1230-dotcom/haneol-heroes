@@ -19,8 +19,8 @@ varying flat vec4 open;
 varying vec2 wp;
 
 const float TONGUE = 32.0;  // 불 혀 하나의 너비 (px)
-const float PUSH = 11.0;  // 불난 자리를 바깥으로 이만큼 넓혀 깎인 모서리의 몫을 갚는다 (px)
-const float WAVE = 20.0;  // 가장자리의 큰 굽이 (px, 물결 하나 190px쯤): 곧은 변의 가운데도 안팎으로 휜다. 안쪽으로는 절반만
+const float PUSH = 10.0;  // 불난 자리를 바깥으로 이만큼 넓혀 깎인 모서리의 몫을 갚는다 (px)
+const float WAVE = 30.0;  // 가장자리의 큰 굽이 (px, 물결 하나 190px쯤): 곧은 변의 가운데가 안팎으로 휜다. 안으로는 얕게, 모서리에서는 없다
 const float BITE = 20.0;  // 맞는 칸 안으로 파이는 끝 (px): 볼록한 모서리에서만 여기까지 간다
 const float OUT = 28.0;  // 맞는 칸을 넘는 끝 (px): 오목한 모서리를 메우는 몫
 
@@ -50,6 +50,7 @@ vec4 ground() {
 	vec2 e = p / cell - 0.5;  // 칸 가운데에서 -0.5~0.5: 이웃 칸과 둥근 언덕(이차 곡선)으로 섞어 계단이 매끈한 굽이가 된다 (37)
 	vec2 lo = 0.5 * (0.5 - e) * (0.5 - e);
 	vec2 hi = 0.5 * (0.5 + e) * (0.5 + e);
+	vec2 slope = vec2(0.0);  // 타는 정도가 바뀌는 쪽: 곧은 변에서는 가로나 세로, 모서리에서는 비스듬하다
 	ivec2 at = ivec2(k - map_from + vec2(0.5));
 	ivec2 size = textureSize(state_map, 0);
 	float own = 0.0;
@@ -70,6 +71,7 @@ vec4 ground() {
 			live += v.r * wx * wy;
 			v.r = step(0.4, v.r);
 			sum += v * wx * wy;
+			slope += v.r * vec2((x < 0 ? e.x - 0.5 : (x > 0 ? e.x + 0.5 : -2.0 * e.x)) * wy, wx * (y < 0 ? e.y - 0.5 : (y > 0 ? e.y + 0.5 : -2.0 * e.y)));
 			has += vec2(step(0.001, v.g), step(0.001, v.b)) * wx * wy;
 			if (x == 0 && y == 0) {
 				own = v.r;
@@ -86,9 +88,12 @@ vec4 ground() {
 	if (sum.r + has.x + has.y < 0.001) {
 		return vec4(0.0);
 	}
-	float rag = WAVE * sin(dot(wp, vec2(0.027, 0.019)) + 2.0 * sin(dot(wp, vec2(-0.013, 0.023)))) + 9.0 * tanh((big(wp * 0.017 + 0.4) - 0.5) * 6.0) + (big(vec2(wp.x * 0.075, wp.y * 0.016)) - 0.5) * 12.0;  // 큰 굽이 + 잔 굽이 + 탄 풀 끝
-	rag *= rag > 0.0 ? 1.0 : 0.45;  // 안으로는 얕게: 데는 자리에 불이 비지 않게
-	float d = (sum.r - 0.5) * cell + PUSH + rag;
+	float rag = WAVE * sin(dot(wp, vec2(0.023, 0.016)) + 1.6 * sin(dot(wp, vec2(-0.012, 0.021)))) + 8.0 * tanh((big(wp * 0.017 + 0.4) - 0.5) * 6.0) + (big(vec2(wp.x * 0.075, wp.y * 0.016)) - 0.5) * 12.0;  // 큰 굽이 + 잔 굽이 + 탄 풀 끝
+	slope = abs(slope);
+	float turn = smoothstep(0.1, 0.7, min(slope.x, slope.y) / (max(slope.x, slope.y) + 0.0001));  // 모서리인가 0~1
+	rag *= rag > 0.0 ? 1.0 - turn : 0.4;  // 모서리는 물결이 메우지 않아 깎인 채로, 안으로는 얕게: 데는 자리에 불이 비지 않게
+	float d = (sum.r - 0.5) * cell;
+	d = (d < 0.0 ? d * 1.6 : d) + PUSH + rag;
 	d = own > 0.5 ? max(d, to_off - BITE) : min(d, OUT - to_on);
 	vec2 sw = wp + (vec2(big(wp * 0.004 + 0.1), big(wp * 0.004 + 0.6)) - 0.5) * 120.0;  // 결이 곧은 가로줄로 서지 않게 비틀어 읽는다 (33)
 	float hair = big(vec2(sw.x * 0.007 + sw.y * 0.004, sw.y * 0.020 - sw.x * 0.007));  // 비스듬히 휘는 붓 결
