@@ -215,6 +215,7 @@ func _draw_crescent(k: float) -> void:
 	var c0 := dir * (front - rc)  # 원호 중심: 앞날 가운데가 front에 닿는다
 	var ortho := dir.orthogonal()
 	var rows := END_FADE.size()
+	var dry_k := clampf((_t - sw.draw - sw.hold) / maxf(sw.dry, 0.001), 0.0, 1.0)
 	var pts := PackedVector2Array()
 	var uvs := PackedVector2Array()
 	var cols := PackedColorArray()
@@ -224,7 +225,6 @@ func _draw_crescent(k: float) -> void:
 	for i in SEGS + 1:
 		var u := float(i) / SEGS
 		var p := u * k
-		var a := sw.slice_alpha(_t, u, _seed + i / 3)
 		var th := maxf(cres_th * sw.volume(_t) * pow(maxf(sin(PI * u), 0.0), cres_exp), 1.0)
 		var ang := (u * 2.0 - 1.0) * phi * side
 		var radial := dir * cos(ang) + ortho * sin(ang)
@@ -233,6 +233,8 @@ func _draw_crescent(k: float) -> void:
 		var edge := minf(u, 1.0 - u)
 		for j in rows:
 			var across := float(j) / (rows - 1)
+			var thr := 0.08 + 0.92 * (u * 0.8 + fposmod(sin(float(_seed + j * 7) * 12.9898) * 43758.5453, 1.0) * 0.2)  # 꼬리에서 결마다 다른 길이로 밀려오며 마른다
+			var a := 1.0 if dry_k <= 0.0 else clampf((thr - dry_k) / 0.25, 0.0, 1.0)
 			var r := rc + cres_out - th * across
 			pts.append(c0 + radial * r)
 			uvs.append(Vector2(tx, lerpf(bd.x, bd.y, across)))
@@ -280,9 +282,10 @@ static func last(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, cente
 	var lead := sw.draw + l.fly_gap + l.fly_time  # 그어지기 시작부터 앞날이 닿을 때까지
 	YiCrescentFx._at(ctx, lead, hit_in, func(_parent: Node, age: float) -> void:
 		var chord := 2.0 * reach * sin(deg_to_rad(s.cone_deg) * 0.5)
+		var foam := sw.duplicate() as SwingStripData  # 앞날: 줄과 같은 은백 물결 한 획, 앞날에서 바깥으로 9px만 (먼저 만들어야 몸 위에 그려진다: 나중 것이 아래로 들어간다)
+		_fly(ctx, s, l, s.look.streak_tex, foam, center, dir, side, reach, width * 0.44, 9.0, age, chord, 0.45, 0.02, 0.98, [1.0])
 		_fly(ctx, s, l, s.look.final_stroke_tex, sw, center, dir, side, reach, width, 0.0, age, chord, 0.75, 0.14, 0.72, [1.0, 0.95, 0.9, 0.85])
-		var foam := sw.duplicate() as SwingStripData  # 앞날: 줄과 같은 은백 물결 한 획, 앞날에서 바깥으로 9px만
-		_fly(ctx, s, l, s.look.streak_tex, foam, center, dir, side, reach, width * 0.44, 9.0, age, chord, 0.45, 0.02, 0.98, [1.0]))
+		spray(ctx, center, dir, reach, chord, maxf(sw.draw + l.fly_gap + l.fly_time - age, 0.0)))
 
 
 static func _fly(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, tex: Texture2D, sw: SwingStripData, center: Vector2, dir: Vector2,
@@ -304,3 +307,34 @@ static func _fly(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, tex: 
 	n.fly_t0 = sw.draw + l.fly_gap
 	n.fly_t = l.fly_time
 	n._t = age
+	var fly_left := maxf(n.fly_t0 + n.fly_t - age, 0.0)
+	var z := n.z_index
+	var rel := n.z_as_relative
+	n.z_as_relative = false
+	n.z_index = l.head_z  # 날아가는 동안 적 위 (순신보다는 아래), 끝에 닿으면 원래 층
+	n.get_tree().create_timer(fly_left, false).timeout.connect(func() -> void:
+		if is_instance_valid(n):
+			n.z_index = z
+			n.z_as_relative = rel)
+
+
+## 막타 초승달 앞날의 좌표 (영웅 기준, dir 쪽이 +x): [가운데 앞 거리, 왼끝, 오른끝]. 반지름 min(길이, 360) 원호, 현 chord.
+static func crescent_front(reach: float, chord: float) -> Array:
+	var rc := minf(reach, 360.0)
+	var x := chord * 0.5
+	var back := rc - sqrt(maxf(rc * rc - x * x, 0.0))
+	return [reach, Vector2(reach - back, -x), Vector2(reach - back, x)]
+
+
+## 끝에서 터지는 물방울: 초승달 앞날을 따라 몇 군데 (29의 먹물 방울 그대로, 물빛).
+static func spray(ctx: SkillContext, center: Vector2, dir: Vector2, reach: float, chord: float, delay: float) -> void:
+	if Feedback.instance == null or Feedback.instance.kill_fx == null:
+		return
+	var rc := minf(reach, 360.0)
+	TickDelay.after(ctx.player, delay, func() -> void:
+		if Feedback.instance == null or Feedback.instance.kill_fx == null:
+			return
+		for k in 5:
+			var x := (float(k) / 4.0 * 2.0 - 1.0) * chord * 0.5
+			var at := center + dir * (reach - (rc - sqrt(maxf(rc * rc - x * x, 0.0)))) + dir.orthogonal() * x
+			Feedback.instance.kill_fx.drops(at, dir.rotated(x / maxf(chord, 1.0) * 0.8), 4, Color(0.78, 0.9, 1.0), 0.9, 1.0))
