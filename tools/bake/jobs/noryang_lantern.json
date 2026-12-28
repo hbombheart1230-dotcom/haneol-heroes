@@ -2,6 +2,7 @@
   "name": "noryang_lantern",
   "model": "res://assets/models/meshy/noryang_lantern/web.glb",
   "ortho_size": 2.2,
+  "live3d_room": 1.4,
   "frame": 160,
   "style": "ink",
   "ink": {

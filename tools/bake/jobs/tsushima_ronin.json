@@ -2,6 +2,7 @@
   "name": "tsushima_ronin",
   "model": "res://assets/models/meshy/tsushima_ronin/web.glb",
   "ortho_size": 2.4,
+  "live3d_room": 1.25,
   "frame": 256,
   "style": "ink",
   "ink": {

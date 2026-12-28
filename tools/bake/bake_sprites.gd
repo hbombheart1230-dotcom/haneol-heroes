@@ -126,6 +126,8 @@ func _setup(job: Dictionary) -> AnimationPlayer:
 		print("tighten verts: ", SkinTighten.apply(model, job["tighten"]))
 	if job.has("arm_rebind"):  # 팔과 옷이 뒤바뀌어 묶인 모델 (pack_model과 같게)
 		print("arm rebind: ", ArmRebind.apply(model, job["arm_rebind"]))
+	if job.has("blade_twin"):  # 한 손 칼을 다른 손에도 (ArmRebind 뒤)
+		print("blade twin: ", BladeTwin.apply(model, job["blade_twin"]))
 	if job.has("rigid"):  # 무기를 손뼈에만 묶어 구겨지지 않게
 		for one: Dictionary in (job["rigid"] if job["rigid"] is Array else [job["rigid"]]):  # 두 손 무기면 목록
 			print("rigid weapon verts: ", RigidWeapon.apply(model, one))

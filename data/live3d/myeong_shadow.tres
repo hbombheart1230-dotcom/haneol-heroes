@@ -59,7 +59,7 @@ clips = Array[Dictionary]([{
 }])
 ortho_size = 2.2
 render_scale = 2.0
-room = 1.5
+room = 1.65
 light = {
 "ambient": 1.1,
 "key": 1.7

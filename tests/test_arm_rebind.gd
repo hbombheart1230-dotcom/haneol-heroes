@@ -73,17 +73,47 @@ func test_applying_twice_changes_nothing() -> void:
 	assert_object(mi.mesh).is_same(before)
 
 
-## 치켜든 칼이 칸 위에서 잘리지 않게 칸만 1.5배 (화면에 그리는 크기 = 칸 px / 카메라 폭은 그대로).
+## 치켜든 칼이 칸 위에서 잘리지 않게 칸만 넓게 (화면에 그리는 크기 = 칸 px / 카메라 폭은 그대로).
 func test_wider_cell_keeps_the_drawn_size() -> void:
 	var d := load("res://data/live3d/myeong_shadow.tres") as Live3DHeroData
-	assert_float(d.room).is_equal(1.5)
+	assert_float(d.room).is_greater(1.5)
 	var rig: Node = auto_free(load("res://scripts/art/live3d/live3d_rig.gd").new())
 	add_child(rig)
 	rig.setup(d, {})
 	var per_m := d.frame * d.render_scale / d.ortho_size
 	assert_float(rig.viewport.size.x / rig._cam.size).is_equal_approx(per_m, 0.5)
-	assert_int(rig.viewport.size.x).is_equal(roundi(d.frame * d.render_scale * 1.5))
+	assert_int(rig.viewport.size.x).is_equal(roundi(d.frame * d.render_scale * d.room))
 	rig.widen(1.0)  # 다시 쓸 때도 늘 넓은 칸
-	assert_int(rig.viewport.size.x).is_equal(roundi(d.frame * d.render_scale * 1.5))
-	rig.widen(1.6)
-	assert_int(rig.viewport.size.x).is_equal(roundi(d.frame * d.render_scale * 1.6))
+	assert_int(rig.viewport.size.x).is_equal(roundi(d.frame * d.render_scale * d.room))
+	rig.widen(2.0)
+	assert_int(rig.viewport.size.x).is_equal(roundi(d.frame * d.render_scale * 2.0))
+
+
+## 36에서 칼을 손에 쥐인 적들: 공격 때 칼끝·등불이 칸에서 잘리던 만큼만 넓힌다 (진짜 3D 리그로 그려 잰 값 + 테두리 여유).
+func test_raised_blades_fit_the_cell() -> void:
+	for pair: Array in [["my_ronin_elite", 1.8], ["tsushima_ronin", 1.22], ["noryang_ninja", 1.44], ["noryang_lantern", 1.33], ["ny_twin_blade", 1.55], ["myeong_shadow", 1.6]]:
+		var d := load("res://data/live3d/%s.tres" % pair[0]) as Live3DHeroData
+		assert_float(d.room).override_failure_message(pair[0]).is_between(pair[1], float(pair[1]) + 0.1)
+
+
+## 쌍칼 (12-29): 오른칼을 그대로 복사해 왼손뼈에. 같은 그물·같은 재질, 뺀 것은 빈 자루와 허리에 찬 칼.
+func test_twin_blade_holds_a_sword_in_each_hand() -> void:
+	var job: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tools/bake/jobs/myeong_shadow.json"))
+	var cfg: Dictionary = job["blade_twin"]
+	var mi := _mesh()
+	assert_int(mi.mesh.get_surface_count()).is_equal(1)
+	var v: PackedVector3Array = mi.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var kinds := _kinds(mi)
+	var move := BladeTwin.frame(cfg["dst"]) * BladeTwin.frame(cfg["src"]).affine_inverse()
+	var spots := {}
+	for i in v.size():
+		if kinds[i] == Check.LEFT:
+			spots[v[i].snappedf(0.001)] = true
+	var blade := 0
+	var twin := 0
+	for i in v.size():
+		if kinds[i] == Check.RIGHT and RigidWeapon.inside(v[i], cfg["blade"]):
+			blade += 1
+			twin += 1 if spots.has((move * v[i]).snappedf(0.001)) else 0
+	assert_int(blade).is_greater(200)
+	assert_float(float(twin) / blade).is_greater(0.9)
