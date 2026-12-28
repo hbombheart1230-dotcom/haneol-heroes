@@ -113,6 +113,8 @@ static func _telegraph(e: Enemy) -> void:
 static func fill_on_top(e: Enemy) -> bool:
 	var px := Enemy.ai_data().tell_near_top_px
 	var a := e.attack
+	if ChargeRun.running(e):  # 달리는 몸에 그리면 띠가 끌려간다 (TelegraphRim._pin)
+		return true
 	if px <= 0.0 or not telling(e):
 		return false
 	var p := MetaRef.valid(e.target) as Node2D
@@ -150,7 +152,7 @@ static func telegraph_part(e: Enemy, c: CanvasItem, part: int) -> void:
 	var flash := not runs and a.is_flashing(Enemy.ai_data().strike_flash_time) or BossHell.turn_flashing(e) or AttackTrack.flashing(a)  # 지옥 방향 틀기: 꺾인 순간 한 번
 	var do_fill := part & FILL != 0
 	var do_rim := part & RIM != 0
-	var origin := e.to_local(a.aim_origin)
+	var origin := (c as Node2D).to_local(a.aim_origin)
 	TelegraphPaint.owner(a.data.has_meta(CommanderKit.BIG), CommanderKit.tier_of(e))  # 적장: 큰 공격 굵은 획 + 등급 색 테
 	_tell_shape(e, c, a, origin, k, flash, do_fill, do_rim)
 	TelegraphPaint.owner(false, 0)

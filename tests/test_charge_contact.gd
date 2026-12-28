@@ -112,6 +112,23 @@ func test_dashing_out_before_contact_is_an_evade() -> void:
 	assert_int(got[0]).is_equal(1)
 
 
+## 띠 안에서 내닫던 중에 몸이 닿아도 피한 것이고, 후속 읽기가 그 적을 안다.
+func test_dashing_through_the_body_counts_for_the_landing_read() -> void:
+	var e := _ready_to_strike(GRUNT, EnemyAttackData.Kind.CHARGE, Vector2(0, 200))
+	var full := _hp()
+	var seen := [0, false]
+	hero.evaded.connect(func() -> void:
+		seen[0] += 1
+		seen[1] = ChargeRun.just_evaded(e, hero.dash_start_position()))
+	e._physics_process(DT)
+	hero.request_dash(Vector2.UP)
+	for i in 30:
+		e._physics_process(DT)
+	assert_int(_hp()).is_equal(full)
+	assert_int(seen[0]).is_equal(1)
+	assert_bool(seen[1]).is_true()
+
+
 ## 몸이 지나간 뒤 띠에 들어와도 안 맞는다.
 func test_entering_behind_the_body_is_safe() -> void:
 	var e := _ready_to_strike(GRUNT, EnemyAttackData.Kind.CHARGE, Vector2(200, 60))
@@ -236,3 +253,20 @@ func test_a_swapped_attack_never_lands_as_another_shape() -> void:
 	e._physics_process(DT)
 	assert_int(_hp()).is_equal(full)
 	assert_object(e.charge_run).is_null()
+
+
+## 달리는 동안 띠는 땅에 박혀 있다 (몸을 따라가지 않는다). 끝나면 적의 자식으로 돌아온다.
+func test_the_band_stays_on_the_ground_while_the_body_runs() -> void:
+	var e := _ready_to_strike(GRUNT, EnemyAttackData.Kind.CHARGE, Vector2(0, 260))
+	var rim := e.get_node(^"TelegraphRim") as TelegraphRim
+	e._physics_process(DT)
+	rim._process(DT)
+	e.global_position = Vector2(0, 100)
+	assert_bool(EnemyArt.fill_on_top(e)).is_true()
+	assert_vector(rim.global_position).is_equal(Vector2.ZERO)
+	assert_vector(rim.fill_top.to_local(e.attack.aim_origin)).is_equal(e.attack.aim_origin)
+	for i in 60:
+		e._physics_process(DT)
+	rim._process(DT)
+	assert_bool(rim.top_level).is_false()
+	assert_vector(rim.position).is_equal(Vector2.ZERO)
