@@ -80,6 +80,9 @@ func test_keys_are_real_moves() -> void:
 		for key: Variant in _fx(id).hits:
 			if key is String and (key as String).contains("@"):  # "기술 이름@적": 그 적의 자료에 (cone = 이름 없는 부채꼴)
 				var own := FileAccess.get_file_as_string("res://data/enemies/%s.tres" % (key as String).get_slice("@", 1))
+				var pool := "res://data/enemies/draw/%s_pool.tres" % (key as String).get_slice("@", 1)
+				for dep in (ResourceLoader.get_dependencies(pool) if ResourceLoader.exists(pool) else PackedStringArray()):  # 뽑기로 나오는 기술 (다라치 35)
+					own += FileAccess.get_file_as_string(dep.get_slice("::", dep.get_slice_count("::") - 1))
 				var move := (key as String).get_slice("@", 0)
 				assert_str(own).contains("kind = 3" if move == "cone" else "\"%s\"" % move)
 				continue
