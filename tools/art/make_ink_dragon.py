@@ -35,6 +35,9 @@ def ink(name, pad, keep_light, spine):
         a = a * smooth(w * .08, w * .34, np.arange(w))[None, :]
     # 어두운 먹 + 비늘 사이 옅은 먹 (흰색은 남길 곳만)
     tone = .09 + .74 * np.power(np.minimum(g, .62), .85)
+    if spine:  # 짙은 먹 골과 옅은 먹 비늘 테: 좁은 잿빛 하나로 눌리면 고무관 같다 (35). 배 쪽은 옅게, 등 쪽은 짙게
+        g = np.maximum(g, cv2.GaussianBlur(g, (0, 0), 1.2))
+        tone = .08 + .66 * np.power(np.clip((g - .06) / .58, 0, 1), 1.1) * (.72 + .4 * np.linspace(0, 1, h)[:, None])
     tone = tone * (1 - (.3 + .3 * noise(h, w, 30, 12)) * foam * (1 - light)) * (1 - light) + np.clip(g, 0, 1) * light
     # 먹 번짐 테두리: 몸 바깥으로 고르지 않게 스며 나간 옅은 먹 + 등 쪽으로 삐친 붓 결
     hard = (a > .4).astype(np.float32)

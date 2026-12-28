@@ -133,3 +133,52 @@ func test_numbers_and_own_art() -> void:
 	assert_str(d.head_tex.resource_path).is_equal("res://assets/vfx/ally/ink_dragon_head.png")
 	assert_int(d.lash_u.size()).is_equal(d.lash_at.size())
 	assert_array(d.warm_textures()).has_size(4)
+
+
+## 굽은 곳이 각지지 않게 마디 사이를 나눠도 마디는 그대로 지나고, 꺾임이 확 준다 (35).
+func test_bends_are_drawn_round() -> void:
+	const PAINTER := preload("res://scripts/world/hazards/dream_dragon_painter.gd")
+	var p := _plan()
+	for u: float in [-0.9, -0.5, 0.0]:
+		p.pose(u, FAR)
+		var way: PackedVector2Array = PAINTER.smooth(p.spine, 3)
+		assert_int(way.size()).is_equal((p.spine.size() - 1) * 3 + 1)
+		assert_vector(way[30]).is_equal_approx(p.spine[10], Vector2.ONE * 0.01)
+		assert_float(_sharpest(way)).override_failure_message("때 %.1f" % u).is_less(_sharpest(p.spine) * 0.75)
+
+
+func _sharpest(way: PackedVector2Array) -> float:
+	var most := 0.0
+	for j in range(2, way.size()):
+		most = maxf(most, absf((way[j - 1] - way[j - 2]).angle_to(way[j] - way[j - 1])))
+	return most
+
+
+## 머리가 돌 때 납작해지지도 둘로 보이지도 않는다: 넘어가는 내내 크기 그대로, 가운데에서 한 번에 뒤집힌다 (35).
+func test_head_turns_at_full_size() -> void:
+	const PAINTER := preload("res://scripts/world/hazards/dream_dragon_painter.gd")
+	for k in 21:
+		var roll := -1.0 + k * 0.1
+		var xf: Transform2D = PAINTER.upright(roll)
+		assert_float(xf.y.length()).override_failure_message("넘어감 %.1f" % roll).is_equal(1.0)
+		if absf(roll) > 0.05:
+			assert_float(xf.y.y).is_equal(signf(roll))
+
+
+## 돈 뒤 머리가 거꾸로(턱이 위로) 남지 않고, 굽이마다 한 번만 바뀐다 (35).
+func test_head_is_upright_after_each_turn() -> void:
+	const PAINTER := preload("res://scripts/world/hazards/dream_dragon_painter.gd")
+	for view in VIEWS:
+		var p := _plan()
+		p.size = view
+		var now: Vector2 = PAINTER.tilt(p, -1.35, -1.0, 0.0, 1.0)
+		var flips := 0
+		for k in range(1, 78):
+			var was := now.x
+			var u := -1.35 + k * TICK
+			now = PAINTER.tilt(p, u, TICK, now.x, now.y)
+			flips += 1 if (was >= 0.0) != (now.x >= 0.0) else 0
+			p.pose(u, FAR)
+			if absf(p.face.x) > 0.35:
+				assert_bool(PAINTER.upright(now.x).y.y == signf(p.face.x)).override_failure_message("화면 %s 때 %.2f 거꾸로" % [view, u]).is_true()
+		assert_int(flips).override_failure_message("화면 %s" % view).is_equal(3)

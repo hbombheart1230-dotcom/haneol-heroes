@@ -5,7 +5,7 @@ extends Node2D
 ## 이 넷은 어느 쪽으로 내달아도 풀린다: 손가락이 미는 쪽을 가리키고, 가만히 있으면 대장 반대쪽.
 ## 튕김(오이당)만 늘 대장 쪽 (33, _want): 12-24에는 글 없이 그렇게 가리켜 "돌아가라는 건가" 하고 헷갈렸고, 이제 글("되돌아 내달아라")이 같은 말을 한다.
 ## 갈로한·오시와케는 제 그림이 화살촉을 그린다. 두드리기·베기·등지기로 푸는 것에는 붙이지 않는다.
-## 뒤에 빠른 붓줄이 따라붙어 쏘아져 나간다 (33, HintRuleData.dash_lines): 걷기가 아니라 내닫기. 그리기 두 번 (붓줄·화살촉, 그림 한 장씩).
+## 뒤에 빠른 붓줄이 따라붙어 쏘아져 나간다 (33, HintRuleData.dash_lines): 걷기가 아니라 내닫기. 그리기 한 번 (BrushHead, 그림 한 장).
 ## 눈보라(모용희 33)는 걸어서 등지면 넓어진다: 붓줄 없이 천천히 나아가는 화살촉 하나, 늘 바람 가는 쪽. 등지면 거둔다.
 
 const INK := Color(0.07, 0.045, 0.035, 0.9)
@@ -35,6 +35,7 @@ var fly := false  # 날아가는 몸 (오이당): 걸린 것이 풀려 사라져
 var hint: HintRule
 var _held := 0.0  # 걸린 뒤 흐른 초
 var _t := 0.0
+var _head := BrushHead.new()  # 휜 붓 화살촉 (35)
 var _n := 0
 var _way := Vector2.DOWN
 var _gone := -1.0
@@ -175,9 +176,8 @@ func _draw_win() -> void:
 		_trail.draw(self, PALE, global_position)
 	if walk:  # 걸어서 푸는 눈보라: 길을 찾았는데 화살촉이 남으면 더 가라는 말로 읽혔다 (12-28)
 		return
-	for pass_i in 2:
-		var col := INK if pass_i == 0 else PALE
-		InkPaint.stamp(self, InkPaint.ARROW_HEAD, to_local(_spot) + _way * (90.0 + w.win_px * ease(k, 0.3)), _way.angle(), Vector2(PX, PX * 0.9) * 1.3 * (1.32 if pass_i == 0 else 1.0), Color(col, col.a * a))
+	_head.put(to_local(_spot) + _way * (90.0 + w.win_px * ease(k, 0.3)), _way.angle(), Vector2(PX, PX * 0.9) * 1.3, Color(INK, INK.a * a), Color(PALE, PALE.a * a))
+	_head.flush(self)
 
 
 func _draw() -> void:
@@ -201,10 +201,9 @@ func _draw() -> void:
 		if tail < 4.0:
 			continue
 		var side := _way.orthogonal() * line.x * PX
-		var mid := from + _way * (far - PX * LINE_GAP - tail * 0.5) + side
-		InkPaint.stamp(self, InkPaint.STROKE, mid, _way.angle() + PI, Vector2(tail + 8.0, line.z + 8.0), Color(rim, rim.a * a))
-		InkPaint.stamp(self, InkPaint.STROKE, mid, _way.angle() + PI, Vector2(tail, line.z), Color(core, core.a * a))
+		var front := from + _way * (far - PX * LINE_GAP) + side
+		_head.line(front - _way * tail, front, line.z, Color(rim, rim.a * a), Color(core, core.a * a))
 	for i in _n * (WALK_STEPS if walk else 1):
 		var at := from + _way * (far + NEXT * i)
-		InkPaint.stamp(self, InkPaint.ARROW_HEAD, at, _way.angle(), sz * 1.32, Color(rim, rim.a * a))
-		InkPaint.stamp(self, InkPaint.ARROW_HEAD, at, _way.angle(), sz, Color(core, core.a * a))
+		_head.put(at, _way.angle(), sz, Color(rim, rim.a * a), Color(core, core.a * a))
+	_head.flush(self)
