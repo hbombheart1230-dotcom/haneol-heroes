@@ -94,54 +94,70 @@ func test_no_card_letters_keep_their_plain_stroke() -> void:
 		assert_bool(plain).is_equal(level == 0)
 
 
-## 37: 치는 틱에 맞은 적 쪽의 글자만 가장 크고 밝고, hit_time초 뒤에는 제 크기로. 한가운데 적이면 고리의 모든 글자. 맞는 점은 그대로.
-func test_letters_swell_where_they_hit() -> void:
+func _ring() -> OrbitGlyphs:
 	var o: OrbitGlyphs = auto_free(OrbitGlyphs.new())
 	o.band_look = _data()
 	o.glyphs = "ㄱㄴㄷㅁㅅㅇ"
 	o.radius = 110.0
 	add_child(o)
 	o.set_physics_process(false)
+	return o
+
+
+func _swells(o: OrbitGlyphs) -> Array:
+	return range(6).map(func(i: int) -> float: return snappedf(o._band.swell(i), 0.01))
+
+
+func _later(o: OrbitGlyphs, sec: float) -> void:
+	for i in ceili(sec * 60.0) + 1:
+		o._age += 1.0 / 60.0
+		o._show_band()
+
+
+## 37: 치는 틱에 맞은 적 쪽의 글자만 커지고, 식은 뒤 hit_rest초는 또 맞아도 안 켜진다 (떼). 한가운데 적이면 모든 글자.
+## 화면 없는 시험은 MultiMesh 값을 되읽지 못해 크기 셈(swell)을 본다.
+func test_letters_swell_where_they_hit() -> void:
+	var o := _ring()
+	var d := o.band_look
 	o._age = 1.0
 	o._show_band()
-	var spots := o.glyph_positions()
-	var band := o._band
-	var size := func(i: int) -> float: return band.multimesh.get_instance_transform_2d(i).get_scale().x
-	var base: float = size.call(0)
 	var foe: Enemy = auto_free((load("res://scenes/enemy.tscn") as PackedScene).instantiate())
 	foe.data = load("res://data/enemies/waegun_soldier.tres")
 	add_child(foe)
 	foe.set_physics_process(false)
-	foe.global_position = spots[2]
+	foe.global_position = o.glyph_positions()[2]
+	assert_array(_swells(o)).is_equal([1.0, 1.0, 1.0, 1.0, 1.0, 1.0])
 	SjBand.struck(o, foe)
-	o._show_band()
-	for i in 6:
-		assert_float(size.call(i)).is_equal_approx(base * (1.0 + o.band_look.hit_big if i == 2 else 1.0), 0.01)
-	assert_float(band.multimesh.get_instance_custom_data(2).a).is_equal_approx(1.0, 0.01)
-	for i in ceili(o.band_look.hit_time * 60.0) + 2:
-		o._age += 1.0 / 60.0
-		o._show_band()
-	assert_float(size.call(2)).is_equal_approx(base, 0.01)
-	assert_float(band.multimesh.get_instance_custom_data(2).a).is_equal_approx(0.0, 0.01)
+	assert_array(_swells(o)).is_equal([1.0, 1.0, snappedf(1.0 + d.hit_big, 0.01), 1.0, 1.0, 1.0])
+	_later(o, d.hit_time)
+	assert_array(_swells(o)).is_equal([1.0, 1.0, 1.0, 1.0, 1.0, 1.0])
 	foe.global_position = o.global_position
+	SjBand.struck(o, foe)  # 가운데: 방금 식은 글자만 쉰다
+	var big := snappedf(1.0 + d.hit_big, 0.01)
+	assert_array(_swells(o)).is_equal([big, big, 1.0, big, big, big])
+	_later(o, d.hit_time + d.hit_rest)
 	SjBand.struck(o, foe)
-	o._show_band()
-	for i in 6:
-		assert_float(size.call(i)).is_greater(base * 1.3)
-	assert_array(Array(o.glyph_positions()).map(func(v: Vector2) -> float: return snappedf(v.length(), 0.1))).is_equal([110.0, 110.0, 110.0, 110.0, 110.0, 110.0])
+	assert_array(_swells(o)).is_equal([big, big, big, big, big, big])
 
 
-## 글자가 써지기 전의 첫 타: 기다렸다가 다 써지는 때 커진다.
+## 글자가 써지기 전의 첫 타: 안쪽 줄도 겹 줄도 기다렸다가 다 써지는 때 커진다.
 func test_the_first_hit_waits_for_the_letters() -> void:
-	var o: OrbitGlyphs = auto_free(OrbitGlyphs.new())
-	o.band_look = _data()
-	o.hits = 1
-	add_child(o)
-	o.set_physics_process(false)
-	o._age = 0.02
-	o._show_band()
-	var last := o.glyphs.length() - 1
-	assert_float(o._band._kick[last]).is_equal(1.0)
-	o._age = o._band._pace.x * last + o._band._pace.y
-	o._show_band()
-	assert_float(o._band.multimesh.get_instance_custom_data(last).a).is_equal_approx(1.0, 0.01)
+	var o := _ring()
+	var outer := _ring()
+	o.echoes.append(outer)
+	var foe: Enemy = auto_free((load("res://scenes/enemy.tscn") as PackedScene).instantiate())
+	foe.data = load("res://data/enemies/waegun_soldier.tres")
+	add_child(foe)
+	foe.set_physics_process(false)
+	SjBand.struck(o, foe)
+	for r: OrbitGlyphs in [o, outer]:
+		r._age = 0.0
+		r._show_band()
+		var last := 5
+		var ready := r._band._pace.x * last + r._band._pace.y
+		while r._age + 1.0 / 60.0 < ready:
+			r._age += 1.0 / 60.0
+			r._show_band()
+			assert_float(r._band.swell(last)).is_equal_approx(1.0 + r.band_look.hit_big, 0.001)
+		_later(r, r.band_look.hit_time + 0.05)
+		assert_float(r._band.swell(last)).is_equal_approx(1.0, 0.001)

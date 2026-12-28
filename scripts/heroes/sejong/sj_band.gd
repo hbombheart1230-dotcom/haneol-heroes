@@ -9,13 +9,15 @@ const SHADER := preload("res://shaders/sj_band.gdshader")
 const CLEAR := &"clear_hero"
 ## 이 표를 단 줄(패를 하나라도 고른 고리, GlyphRows)만 작은 글자의 획을 굵고 진하게. 0장은 표가 없다 = 29 그대로 (메인 12-27).
 const BOLD := &"bold_small"
+## 첫 타가 이 줄을 그리기 전에 났다: 그려지면 써지는 차례로 커진다.
+const FIRST := &"first_hit"
 const CLEAR_R := 62.0  ## 영웅 가슴께에서 이만큼 (글자 반 크기는 더한다)
 const CHEST := Vector2(0, -44)
 
 var data: SjLetterData
 var _px := 24.0
 var _letters := ""
-var _kick := PackedFloat32Array()  ## 글자마다 1 = 지금 쳤다 → 0
+var _kick := PackedFloat32Array()  ## 글자마다 1 = 지금 쳤다 → 0 식음 → 쉼 끝(rest_end)
 var _pts := PackedVector2Array()
 var _age := 0.0
 var _pace := Vector2.ZERO  ## 글자 사이 쓰기 시작하는 초, 한 글자를 쓰는 초
@@ -27,6 +29,7 @@ static func make(parent: Node2D, d: SjLetterData, chars: String, px: float, stag
 	b._px = px
 	b._pace = Vector2(stagger, write)
 	b._kick.resize(chars.length())
+	b._kick.fill(b.rest_end())
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_2D
 	mm.use_custom_data = true
@@ -47,7 +50,7 @@ static func make(parent: Node2D, d: SjLetterData, chars: String, px: float, stag
 	m.set_shader_parameter("strength", maxf(strength, d.small_show * small))
 	b.material = m
 	parent.add_child(b)
-	if parent is OrbitGlyphs and (parent as OrbitGlyphs).hits > 0:  # 첫 타는 글자가 써지기 전이다: 써지는 차례로 커진다
+	if parent is OrbitGlyphs and parent.has_meta(FIRST):  # 첫 타는 글자가 써지기 전이다: 써지는 차례로 커진다
 		b.kick(0.0, PI)
 	return b
 
@@ -57,15 +60,13 @@ func show_at(points: PackedVector2Array, angles: PackedFloat32Array, age: float,
 	var hero := _hero()
 	var chest := to_local(hero.global_position + CHEST) if hero else Vector2.ZERO
 	for i in points.size():
-		var px := _px * (clear_k(points[i].distance_to(chest), _px) if hero else 1.0) * (1.0 + data.hit_big * _kick[i])
+		var px := _px * (clear_k(points[i].distance_to(chest), _px) if hero else 1.0) * swell(i)
 		multimesh.set_instance_transform_2d(i, Transform2D(angles[i] if i < angles.size() else 0.0, Vector2.ONE * px, 0.0, points[i]))
-		if _kick[i] > 0.0:
+		if _kick[i] > rest_end() + 0.001:
 			var c := multimesh.get_instance_custom_data(i)
-			multimesh.set_instance_custom_data(i, Color(c.r, c.g, c.b, _kick[i]))
+			multimesh.set_instance_custom_data(i, Color(c.r, c.g, c.b, maxf(_kick[i], 0.0)))
 			if age >= _pace.x * i + _pace.y:  # 아직 안 써진 글자는 기다렸다가 다 써지는 때 커진다 (첫 타)
-				_kick[i] = maxf(_kick[i] - maxf(age - _age, 0.0) / maxf(data.hit_time, 0.01), 0.0)
-				if _kick[i] <= 0.0:
-					multimesh.set_instance_custom_data(i, Color(c.r, c.g, c.b, 0.0))
+				_kick[i] = maxf(_kick[i] - maxf(age - _age, 0.0) / maxf(data.hit_time, 0.01), rest_end())
 	_pts = points
 	_age = age
 	var m := material as ShaderMaterial
@@ -81,14 +82,28 @@ static func struck(o: OrbitGlyphs, en: Enemy) -> void:
 	var to := en.global_position - o.global_position
 	var all := en == o.follow or to.length() < o.radius * 0.4
 	for row: OrbitGlyphs in [o] + o.echoes.filter(func(e: Variant) -> bool: return is_instance_valid(e)):
-		if row.wave_r <= 0.0 and row._band:
+		if row.wave_r > 0.0:
+			continue
+		if row._band:
 			row._band.kick(to.angle(), PI if all else o.band_look.hit_arc)
+		else:
+			row.set_meta(FIRST, true)
 
 
 func kick(way: float, half: float) -> void:
 	for i in _kick.size():
-		if half >= PI or i < _pts.size() and absf(angle_difference(_pts[i].angle(), way)) <= half:
+		if _kick[i] <= rest_end() + 0.001 and (half >= PI or i < _pts.size() and absf(angle_difference(_pts[i].angle(), way)) <= half):
 			_kick[i] = 1.0
+
+
+## 글자 i의 지금 크기 배율.
+func swell(i: int) -> float:
+	return 1.0 + data.hit_big * maxf(_kick[i], 0.0)
+
+
+## 다시 켜질 수 있는 값 (0 아래로 hit_rest초만큼).
+func rest_end() -> float:
+	return -data.hit_rest / maxf(data.hit_time, 0.01)
 
 
 ## 비켜 갈 영웅 (표를 단 줄만).
