@@ -78,6 +78,16 @@ func test_dark_ninja_thrust_has_its_own_cells() -> void:
 	assert_int(d.attack.follow_up.peak_cell).is_equal(2)
 
 
+## 무기 끝(탄·번쩍임이 나가는 자리)은 몸 가운데보다 겨눈 쪽: 공격 줄을 돌리며 뒤로 찾은 값을 그대로 두면 등 뒤에서 번쩍인다.
+func test_shot_leaves_from_the_front() -> void:
+	for n: String in ["tsushima_wako_a", "tsushima_wako_c", "myeong_skull_ninja", "cc2_frog", "silla_wae_shield", "silla_wae_soldier", "silla_wae_heavy", "yodong_shield",
+			"myeong_dark_ninja", "noryang_assassin", "cc2_insect"]:
+		var s := load("res://assets/sprites/%s/%s.tres" % [n, n]) as SpriteSheetSet
+		var left := s.tip("attack", 4, 4).x
+		var right := s.tip("attack", 0, 4).x
+		assert_float(right).override_failure_message("%s: 오른쪽을 치는데 무기 끝이 뒤 (%.0f, 왼쪽 %.0f)" % [n, right, left]).is_greater(left + 10.0)
+
+
 ## 3D 총병 중장 둘 (12-13부터 등을 보이고 쏘았다): 원본이 옆·뒤로 쏘는 동작이라 "turn"으로 돌린다. 쏘는 순간 얼굴이 앞(+Z)을 본다.
 func test_gun_captains_face_forward_in_3d() -> void:
 	for id: String in ["waegun_gunner_captain", "my_gun_leader"]:
