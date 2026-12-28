@@ -1178,7 +1178,7 @@ msgstr "Sundial · Lingering Shade"
 msgid "바늘이 쓸고 간 그늘이 2.5초 남아\n들어온 적도 느려진다"
 msgstr "Its shadow lingers for 2.5s,\nslowing foes who step in"
 
-msgid "파도격 · 굵은 물길"
+msgid "파도격 · 넓은 물길"
 msgstr "Tide Strike · Broad Wake"
 
 msgid "물길이 더 굵어진다"
@@ -1217,7 +1217,7 @@ msgstr "Dragon Cleave reaches farther"
 msgid "해룡참이 한 번 더 벤다"
 msgstr "Dragon Cleave cuts again"
 
-msgid "파도격이 더 굵어진다"
+msgid "파도격이 더 넓어진다"
 msgstr "Tide Strike grows wider"
 
 msgid "파도격이 한 번 더 벤다"
@@ -1481,8 +1481,12 @@ msgstr "Plum blooms wider"
 msgid "매화가 한 번 더 친다"
 msgstr "Petals strike again"
 
-msgid "나비가 옆 적에게 번진다"
-msgstr "Butterflies spread to others"
+msgid "물린 적에서 나비가 난다"
+msgstr "Bites hatch butterflies"
+
+#: data/upgrades/shin_saimdang_major.tres
+msgid "나비가 떼를 줄로 꿴다"
+msgstr "Butterflies link foes"
 
 msgid "나비가 번진다"
 msgstr "Butterflies spread"
@@ -1504,6 +1508,10 @@ msgstr "Tight grip"
 
 msgid "꽃잎이 옆 적에게 튄다"
 msgstr "Petals hop to others"
+
+#: data/upgrades/shin_saimdang_major.tres
+msgid "꽃잎이 거듭 튀어 다닌다"
+msgstr "Petals bounce foe to foe"
 
 msgid "꽃잎이 튄다"
 msgstr "Petals hop"
@@ -1620,8 +1628,8 @@ msgstr "As the scroll shuts, its ink\nunwinds and sweeps outward"
 msgid "화폭 · 조이는 화폭"
 msgstr "Scroll · Closing Scroll"
 
-msgid "먹이 센 적을 감아 조인다"
-msgstr "Ink coils the strongest foe"
+msgid "먹이 센 적을 휘감는다"
+msgstr "Ink winds round one foe"
 
 msgid "먹이 가장 센 적을 감아 돌며\n꽉 조인다"
 msgstr "Ink winds around the strongest foe\nand squeezes tight"
