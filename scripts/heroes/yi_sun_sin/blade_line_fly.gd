@@ -109,3 +109,44 @@ static func final_radius(s: BladeStormSkill) -> float:
 ## 막타 초승달의 보이는 폭 (px, 날아가는 방향에 수직인 현) — 맞는 폭은 이것의 WIDTH_K배.
 static func visible_width(s: BladeStormSkill) -> float:
 	return 2.0 * s.radius * FINAL_K * sin(deg_to_rad(YiCrescentFx.last_deg(s)) * 0.5)
+
+
+## 다 채움(넓게·많이 모두 가득) 새 붓획 막타: 길이 끝(radius) 너머 겨눈 쪽 화면 끝까지 날아간다 (사용자 12-28, 상한 1100).
+static func exits(s: BladeStormSkill) -> bool:
+	var lv := s.vfx_level
+	return s.look != null and s.look.crescent != null and s.look.crescent.tex_stroke and not s.is_line() and SkillRows.packed(lv) \
+		and SkillRows.wide_of(lv) >= SkillRows.full() and SkillRows.many_of(lv) >= SkillRows.full()
+
+
+## 길이 끝 너머로 더 나갈 거리 (화면 끝은 지금 카메라가 보는 곳, 폴드 펼침도 그대로). 아니면 0.
+static func exit_px(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vector2) -> float:
+	if not exits(s) or ctx == null or ctx.player == null or not ctx.player.is_inside_tree():
+		return 0.0
+	var vp := ctx.player.get_viewport()
+	var r: Rect2 = vp.get_canvas_transform().affine_inverse() * vp.get_visible_rect()
+	var t := INF
+	if absf(dir.x) > 0.001:
+		t = minf(t, ((r.end.x if dir.x > 0.0 else r.position.x) - center.x) / dir.x)
+	if absf(dir.y) > 0.001:
+		t = minf(t, ((r.end.y if dir.y > 0.0 else r.position.y) - center.y) / dir.y)
+	return maxf(minf(t + 60.0, 1100.0) - s.radius, 0.0)
+
+
+## 길이 끝 밖 적: 막타 앞날이 그 자리를 지나는 때 한 번 (한 적은 한 번, 폭은 그려진 현 안쪽).
+static func exit_hits(s: BladeStormSkill, ctx: SkillContext, center: Vector2, dir: Vector2, dmg_hit: Callable) -> void:
+	var out := exit_px(ctx, s, center, dir)
+	if out <= 0.0:
+		return
+	var chord := 2.0 * s.radius * sin(deg_to_rad(s.cone_deg) * 0.5)
+	var rc := YiBowStroke.crescent_rc(s.radius, chord)
+	for en in ctx.enemies_in_radius(center, s.radius + out):
+		var rel := en.global_position - center
+		var y := absf(rel.dot(dir.orthogonal()))
+		if rel.length() <= s.radius or rel.dot(dir) <= 0.0 or y > chord * 0.5:
+			continue
+		var z := maxf(rel.dot(dir) + rc - sqrt(maxf(rc * rc - y * y, 0.0)) - s.radius, 0.0) / YiBowStroke.EXIT_V
+		var id := en.get_instance_id()
+		TickDelay.after(ctx.player, (-1.0 + sqrt(1.0 + 12.0 * z)) / 6.0, func() -> void:
+			var who: Enemy = instance_from_id(id) if is_instance_id_valid(id) else null
+			if not ctx.stopped and who != null and is_instance_valid(ctx.player) and not ctx.player.is_dead():
+				dmg_hit.call(who))

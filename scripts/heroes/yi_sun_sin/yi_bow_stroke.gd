@@ -1,8 +1,6 @@
 class_name YiBowStroke
 extends Node2D
 ## 휜 칼 획 (울돌목 넓게, 32): 벌어진 부채를 따라 앞으로 휜 붓 획 하나. 굵기·그어짐·마름은 순신 칼 띠 값(SwingStripData) 그대로이고
-## 길만 휜다. 곧은 띠(VfxDecals.swing)는 부채가 반 바퀴에 가까우면 몸을 가로지른다. 그물 하나 = 그리기 한 번. 그림만, 판정 없음.
-## bow 0이면 곧은 줄과 같은 길, 1이면 양 끝이 몸 옆까지 내려온 초승달 (등 뒤로는 안 간다).
 
 const SEGS := 48  ## 마디가 많을수록 가장자리가 매끈 (28 → 48: 마른 자리가 계단으로 보이던 톱니)
 const SMOOTH := 2  ## 폭을 정할 때 이웃 마디 몫을 이만큼 양옆으로 평균 (붓결 틈은 색 알파에만 남는다)
@@ -26,7 +24,6 @@ var ink := Color.WHITE  ## 획 안쪽 물빛 (흰색 = 예전 회색 붓)
 var _t := 0.0
 var _seed := 0
 ## 33 칼바람 초승달: arc_half > 0이면 영웅 둘레 반지름 arc_r 원호 (양 끝이 부채 끝, 불룩한 쪽이 앞). fly_t > 0이면 fly_t0초부터 fly_t초 동안
-## 반지름이 fly_r0 → arc_r로 앞으로 날아간다 (막타). 부채 폭에 맞춰 호가 같이 넓어진다.
 var arc_half := 0.0
 var arc_r := 0.0
 var fly_r0 := 0.0
@@ -49,7 +46,6 @@ var cres_chord := 550.0
 var cres_chord0_k := 0.7  ## 날아가기 시작할 때 현 길이 몫
 
 
-## 이 부채 각이면 얼마나 휘나 (0 = 0장의 곧은 줄, 1 = 180도).
 static func bow_of(cone_deg: float, straight_deg: float) -> float:
 	return clampf((cone_deg - straight_deg) / maxf(180.0 - straight_deg, 1.0), 0.0, 1.0)
 
@@ -83,7 +79,6 @@ static func spawn(ctx: SkillContext, p_tex: Texture2D, p_sw: SwingStripData, cen
 	return n
 
 
-## 획의 바깥 가장자리(가장 굵을 때)가 몸에서 edge px를 안 넘게 길을 줄인다 (그림 = 맞는 크기). 굵기는 그대로.
 func fit_to(edge: float) -> void:
 	fit = 1.0
 	var k := 1.0
@@ -108,7 +103,6 @@ static func _tint_of(m: Material) -> Material:
 
 
 ## 길 위 p(0 = 긋기 시작 → 1 = 끝)의 자리 (몸 기준). 양 끝은 부채 끝, 가운데가 앞으로 나간다. 긋는 쪽은 곧은 칼자국·날림(blow_side)과 같다.
-## 기운 획(한 번 더)은 뒤로 처지는 끝만큼 통째로 앞으로 민다 (등 뒤로 안 감).
 func point(p: float) -> Vector2:
 	if arc_half > 0.0:
 		return (dir * _arc_now()).rotated((p * 2.0 - 1.0) * side * _half_now() + tilt)
@@ -125,9 +119,16 @@ func _half_now() -> float:
 	return arc_half
 
 
+const EXIT_V := 2000.0  ## 다 채움 막타가 길이 끝을 지난 뒤 화면 밖으로 나가는 빠르기 (px/초, 점점 빨라진다)
+var exit_px := 0.0  ## 길이 끝(arc_r) 너머로 더 나갈 거리
+
+
 func _arc_now() -> float:
 	if fly_t <= 0.0:
 		return arc_r
+	if exit_px > 0.0 and _t > fly_t0 + fly_t:
+		var x := _t - fly_t0 - fly_t
+		return arc_r + minf(EXIT_V * x * (1.0 + 3.0 * x), exit_px)
 	var k := clampf((_t - fly_t0) / fly_t, 0.0, 1.0)
 	return lerpf(fly_r0, arc_r, pow(k, 1.6))  # 처음 천천히 뜨고 끝에서 가장 빠르게 (닿는 틀 = 맞는 틀)
 
@@ -140,7 +141,6 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
-## 이웃 마디까지 평균낸 알파 (가장자리 폭용): 마디마다 폭이 톱니처럼 뛰지 않게.
 static func _soft(a: PackedFloat32Array, i: int) -> float:
 	var sum := 0.0
 	var n := 0
@@ -194,7 +194,6 @@ const FOAM_TOP := [0.76, 0.75, 0.72, 0.69, 0.7, 0.71, 0.71, 0.68, 0.67, 0.65, 0.
 const FOAM_BOT := [0.81, 0.81, 0.81, 0.8, 0.82, 0.85, 0.87, 0.86, 0.87, 0.89, 0.93, 0.95, 0.94, 0.91, 0.9, 0.91, 0.95, 0.96, 0.94, 0.92, 0.88, 0.82, 0.76, 0.73]
 
 
-## 칠해진 띠의 위끝·아래끝 (열 24개 표, 사이는 이어서)
 static func band(top: Array, bot: Array, x: float) -> Vector2:
 	var f := clampf(x, 0.0, 1.0) * (top.size() - 1)
 	var a := int(f)
@@ -202,7 +201,6 @@ static func band(top: Array, bot: Array, x: float) -> Vector2:
 	return Vector2(lerpf(top[a], top[b], f - a), lerpf(bot[a], bot[b], f - a))
 
 
-## 값 잡음 (마른 붓 결)
 static func _vn(v: float, p: float, nv: int, np_: int, seed: int) -> float:
 	var a := clampf(v, 0.0, 1.0) * nv
 	var b := clampf(p, 0.0, 1.0) * np_
@@ -324,9 +322,10 @@ static func last(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, cente
 	var sw := f.swing_final.duplicate() as SwingStripData
 	sw.draw = 0.12
 	sw.peak_at = 1.0
-	sw.hold = l.fly_gap + l.fly_time + 0.06
-	sw.dry = 0.28
 	var big := side > 0.0
+	var out := BladeLineFly.exit_px(ctx, s, center, dir) if big else 0.0  # 다 채움: 길이 끝 너머 화면 밖까지
+	sw.hold = l.fly_gap + l.fly_time + 0.06 + (0.4 if out > 0.0 else 0.0)
+	sw.dry = 0.28
 	var width := l.last_px * GrowthStep.k(l.thick_by_stage, s.vfx_level) * (1.0 if big else 0.6)
 	var reach := s.radius * size
 	var lead := sw.draw + l.fly_gap + l.fly_time  # 그어지기 시작부터 앞날이 닿을 때까지
@@ -334,14 +333,14 @@ static func last(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, cente
 		var chord := 2.0 * reach * sin(deg_to_rad(s.cone_deg) * 0.5)
 		var m := GrowthStep.k(l.thick_by_stage, s.vfx_level) * (1.0 if big else 0.6)
 		# 막타 3번: 얇은 세 가닥 (위에서부터 은백 물결, 쪽빛, 안쪽 마른 쪽빛). 나중에 만든 것이 아래로 들어간다.
-		_fly(ctx, s, l, s.look.streak_tex, sw, center, dir, side, reach, age, chord, [36.0 * m, 0.6, 7.0, 0.02, 0.98, 0.02, 0.98, 1.0, 0.15, 8, 4])
-		_fly(ctx, s, l, s.look.final_stroke_tex, sw, center, dir, side, reach, age, chord, [30.0 * m, 0.8, -2.0, 0.14, 0.72, 0.14, 0.72, 0.98, 0.25, 8, 3])
-		_fly(ctx, s, l, s.look.final_stroke_tex, sw, center, dir, side, reach, age, chord, [20.0 * m, 0.8, -40.0, 0.2, 0.7, 0.14, 0.72, 0.78, 0.45, 7, 9])
+		_fly(ctx, s, l, s.look.streak_tex, sw, center, dir, side, reach, age, chord, [36.0 * m, 0.6, 7.0, 0.02, 0.98, 0.02, 0.98, 1.0, 0.15, 8, 4], out)
+		_fly(ctx, s, l, s.look.final_stroke_tex, sw, center, dir, side, reach, age, chord, [30.0 * m, 0.8, -2.0, 0.14, 0.72, 0.14, 0.72, 0.98, 0.25, 8, 3], out)
+		_fly(ctx, s, l, s.look.final_stroke_tex, sw, center, dir, side, reach, age, chord, [20.0 * m, 0.8, -40.0, 0.2, 0.7, 0.14, 0.72, 0.78, 0.45, 7, 9], out)
 		spray(ctx, center, dir, reach, chord, maxf(sw.draw + l.fly_gap + l.fly_time - age, 0.0)))
 
 
 static func _fly(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, tex: Texture2D, sw: SwingStripData, center: Vector2, dir: Vector2,
-		side: float, reach: float, age: float, chord: float, g: Array) -> void:
+		side: float, reach: float, age: float, chord: float, g: Array, out := 0.0) -> void:
 	var n := YiBowStroke.spawn(ctx, tex, sw.duplicate() as SwingStripData, center, dir, side, reach, 1.0, g[0])
 	if n == null:
 		return
@@ -364,8 +363,9 @@ static func _fly(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, tex: 
 	n.fly_r0 = minf(r0 * (1.0 - cos(asin(minf(c0 * 0.5 / r0, 0.9)))) + 95.0 + 70.0 * maxf(-dir.y, 0.0), reach)  # 위를 볼 때는 몸 키만큼 더 앞
 	n.fly_t0 = 0.0  # 멈춘 틀 없이 처음 보이는 틀부터 움직인다
 	n.fly_t = sw.draw + l.fly_gap + l.fly_time
+	n.exit_px = out
 	n._t = age
-	var fly_left := maxf(n.fly_t - age, 0.0)
+	var fly_left := maxf(n.fly_t - age, 0.0) + (0.4 if out > 0.0 else 0.0)
 	var z := n.z_index
 	var rel := n.z_as_relative
 	n.z_as_relative = false

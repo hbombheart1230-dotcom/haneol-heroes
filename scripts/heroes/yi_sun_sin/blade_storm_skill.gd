@@ -271,6 +271,7 @@ func _final(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, c: float
 			continue
 		ComboSteps.push_out(en, center, final_launch, final_knockback)
 		ctx.hit(en, _vs(en, maxi(dmg - int(pre.get(en.get_instance_id(), 0)), 1)), true)
+	BladeLineFly.exit_hits(self, ctx, center, dir, func(en: Enemy) -> void: ctx.hit(en, _vs(en, dmg), true))  # 다 채움: 길이 끝 밖 적도 앞날이 지날 때 (BladeLineFly)
 	SkillMultiHit.finale(ctx)
 	ctx.impact(center + dir * radius * 0.55, dir, radius * 0.6)
 	BladeStormFx.final(ctx, self, center, dir, not _swing)
