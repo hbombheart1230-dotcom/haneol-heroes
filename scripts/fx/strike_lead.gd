@@ -190,7 +190,7 @@ func _inside(on: bool) -> void:
 	if data.radius <= 1.0 and not band:
 		return
 	for s in _strokes:
-		var x := s[0] as ElementStrokeFx if is_instance_valid(s[0]) else null
+		var x := MetaRef.valid(s[0]) as ElementStrokeFx
 		if x and x.line_len <= 0.0 and not band:
 			var out := x.radius * maxf(x.spiral_in, x.spiral_out) + x.width * maxf(x.data.grow, 1.0) * 0.5
 			x.scale = Vector2.ONE * (minf(1.0, data.radius / maxf(out, 1.0)) if on else 1.0)
@@ -305,7 +305,7 @@ func _follow() -> void:
 	_body = enemy.global_position
 	for s in _strokes:
 		if is_instance_valid(s[0]):
-			(s[0] as Node2D).global_position += by
+			(MetaRef.valid(s[0]) as Node2D).global_position += by
 	for a in _arts:
 		for k in ["pos", "a", "b"]:
 			if (a[1] as Dictionary).has(k):
@@ -364,7 +364,7 @@ func _stay(delta: float) -> void:
 			continue
 		if k[2] <= 0.0:
 			if not (k[0] is Dictionary):
-				(k[0] as Node).set_process(true)
+				(MetaRef.valid(k[0]) as Node).set_process(true)
 			_keep.remove_at(i)
 	if _keep.is_empty():
 		queue_free()
@@ -381,7 +381,7 @@ func _drop() -> void:
 	_give_back()
 	for s in _strokes:
 		if is_instance_valid(s[0]):
-			(s[0] as Node).queue_free()
+			(MetaRef.valid(s[0]) as Node).queue_free()
 	for n in _held:
 		if is_instance_valid(n):
 			n.queue_free()

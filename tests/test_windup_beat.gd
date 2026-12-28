@@ -141,11 +141,115 @@ func test_live_elite_winds_up_then_runs_in_the_dash() -> void:
 	assert_float(rig.body_speed()).is_greater_equal(1.0)  # 느린 재생이면 섞기도 늘어진다
 
 
-## 굽기 작업의 시각도 같다 (다시 맞출 때 되돌아가지 않게).
+## 굽기 작업의 시각도 같다 (다시 맞출 때 되돌아가지 않게): swing_sec을 적은 동작 가운데 굽기 작업이 있는 것 모두.
 func test_bake_jobs_carry_the_same_times() -> void:
-	for pair: Array in [["silla_spear", "silla_wae_spear_cpt"], ["fg_rider", "fg_rider"]]:
-		var live := (load("res://data/live3d/%s.tres" % pair[0]) as Live3DHeroData).clip("l1_attack")
-		var job: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tools/bake/jobs/%s.json" % pair[1]))
+	var found := 0
+	for f in DirAccess.get_files_at("res://tools/bake/jobs"):
+		if not f.ends_with(".json"):
+			continue
+		var job: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://tools/bake/jobs/" + f))
+		if not job is Dictionary:
+			continue
+		var path := "res://data/live3d/%s.tres" % String((job as Dictionary).get("live3d_id", f.get_basename()))
+		if not ResourceLoader.exists(path):
+			continue
+		var live := (load(path) as Live3DHeroData).clip("l1_attack")
+		if not live.has("swing_sec"):
+			continue
 		var fresh := Live3DHeroData.from_job(job).clip("l1_attack")
+		if fresh.is_empty():
+			continue  # 구운 시트만 만드는 작업 (cc_mantis): 3D 동작은 손으로 둔다
+		found += 1
 		for k in ["times", "strike_i", "swing_sec", "start", "end"]:
-			assert_str(str(fresh.get(k))).override_failure_message("%s %s" % [pair[0], k]).is_equal(str(live.get(k)))
+			assert_str(str(fresh.get(k))).override_failure_message("%s %s" % [f, k]).is_equal(str(live.get(k)))
+	assert_int(found).is_greater(25)
+
+
+## 내려침은 떠나면서부터 움직이고 (젖힌 채 미끄러지지 않게), 닿는 때에 딱 끝난다.
+func test_the_cut_lands_when_the_body_arrives() -> void:
+	assert_float(ChargeCut.progress(0.0, 0.3, 0.14)).is_equal(0.0)
+	assert_float(ChargeCut.progress(0.3, 0.3, 0.14)).is_equal(1.0)
+	assert_float(ChargeCut.progress(0.1, 0.3, 0.14)).is_between(0.05, 0.3)
+	assert_float(ChargeCut.progress(0.05, 0.1, 0.14)).is_equal_approx(0.5, 0.001)
+	assert_float(ChargeCut.progress(0.0, 0.0, 0.14)).is_equal(1.0)
+
+
+## 진짜 달리기: 영웅이 길에 있으면 내려치고 맞는 칸에서 맞으며, 없으면 달려 지나간다.
+func test_dash_cuts_only_when_the_hero_is_in_the_way() -> void:
+	for ahead: float in [120.0, -400.0]:
+		var e: Enemy = ENEMY_SCENE.instantiate()
+		e.data = load("res://data/enemies/waegun_elite.tres")
+		add_child(auto_free(e))
+		e.set_physics_process(false)
+		var p: Player = auto_free(Player.new())
+		var h := Health.new()
+		h.name = "Health"
+		p.add_child(h)
+		add_child(p)
+		p.set_physics_process(false)
+		p.global_position = e.global_position + Vector2(ahead, 0)
+		e.target = p
+		var a := e.attack
+		var list: Array = a.patterns if not a.patterns.is_empty() else [a.data]
+		a.data = list.filter(func(x: EnemyAttackData) -> bool: return x.kind == EnemyAttackData.Kind.CHARGE)[0]
+		a.set_meta(ChargeRun.ON, true)
+		a.aim_origin = e.global_position
+		a.aim_dir = Vector2.RIGHT
+		a.state = EnemyAttack.State.RECOVER
+		a._recover_total = 1.0
+		a._timer = 1.0
+		var r := ChargeRun.new()
+		r.d = a.data
+		r.from = e.global_position
+		r.base = r.from + Vector2(300, 0)
+		r.time = 0.2
+		e.charge_run = r
+		var l := EnemySprite3D.rig_of(e).data as Live3DHeroData
+		assert_str(ChargeCut.key(e, l)).is_equal("l1_attack")
+		var clip := l.clip("l1_attack")
+		var s := int(clip["strike_i"])
+		if ahead < 0.0:
+			assert_float(ChargeCut.index(e, clip)).is_equal(-1.0)
+			continue
+		var left := ChargeCut.touch_in(e, r)
+		assert_float(left).is_between(0.0, 0.2)
+		assert_float(ChargeCut.index(e, clip)).is_equal_approx(s - 1.0, 0.01)
+		r.elapsed = left
+		assert_float(ChargeCut.index(e, clip)).is_equal_approx(float(s), 0.01)
+		e.remove_meta(ChargeCut.CUT)  # 달리는 사이 길에서 비켜섰다: 내려온 채 굳지 않고 길 끝까지 이어 휘두른다
+		r.elapsed = 0.0
+		ChargeCut.index(e, clip)
+		p.global_position.y += 400.0
+		r.elapsed = left
+		assert_float(ChargeCut.index(e, clip)).is_between(s - 1.0, s - 0.05)
+		p.global_position.y -= 400.0
+		e.remove_meta(ChargeCut.CUT)
+		r.elapsed = left * 0.5  # 그림은 닿기 전 틱까지만 봤다
+		ChargeCut.index(e, clip)
+		e.charge_run = null
+		a.last_hit = true  # 맞은 틱에는 무기가 내려와 있다
+		assert_float(ChargeCut.index(e, clip)).is_equal_approx(float(s), 0.01)
+		a._timer = 0.02
+		assert_float(ChargeCut.index(e, clip)).is_greater(s + 0.5)
+		e.remove_meta(ChargeCut.CUT)  # 코앞: 떠나는 틱에 맞아 달리기를 못 봤다 → 그래도 내려온 자세
+		a._timer = 1.0
+		assert_float(ChargeCut.index(e, clip)).is_equal_approx(float(s), 0.01)
+		e.remove_meta(ChargeCut.CUT)
+		a.last_hit = false  # 떠나기 전에 피했다: 달려 지나간다
+		assert_float(ChargeCut.index(e, clip)).is_equal(-1.0)
+
+
+## 말은 달린다 (내려치는 동작에 멎지 않는다), 도도 다카토라의 돌진은 제 동작으로 이 길을 탄다.
+func test_who_takes_the_cut() -> void:
+	for x: Array in [["yodong_rider", ""], ["my_vice_admiral", "l1_attack2"]]:
+		var e: Enemy = ENEMY_SCENE.instantiate()
+		e.data = load("res://data/enemies/%s.tres" % x[0])
+		add_child(auto_free(e))
+		e.set_physics_process(false)
+		var d := EnemyAttackData.new()
+		d.kind = EnemyAttackData.Kind.CHARGE
+		d.anim = &"run" if x[1] == "" else &"charge"
+		d.live_anim = StringName(x[1])
+		e.attack.data = d
+		e.attack.set_meta(ChargeRun.ON, true)
+		assert_str(ChargeCut.key(e, EnemySprite3D.rig_of(e).data)).is_equal(x[1])

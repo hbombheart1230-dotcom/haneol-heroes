@@ -118,14 +118,15 @@
       "loop": false,
       "times": [
         0.0,
-        0.1,
-        0.2,
-        0.33,
-        0.57,
+        0.15,
+        0.3,
+        0.42,
+        0.62,
         0.93,
         1.27
       ],
       "strike_i": 4,
+      "swing_sec": 0.12,
       "from": "res://assets/models/meshy/waegun_elite/animated_extra1.glb"
     }
   ]
