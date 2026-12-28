@@ -102,7 +102,7 @@ func test_shimazu_logs_stay_in_their_circle() -> void:
 	assert_float(v.piece_pop + v.piece_push + v.piece_scatter).is_equal(0.0)
 
 
-## 징 돌격: 치는 틀에 첫째가 영웅 자리, 예고가 시작될 땐 모두 화면(반 높이 587, 비스듬하면 648) 밖, 저마다 다른 걸음·크기.
+## 징 돌격: 치는 틀에 첫째가 영웅 자리, 예고가 시작될 땐 저마다 다른 걸음·크기.
 func test_gong_runners_pass_the_hero_when_it_strikes() -> void:
 	var ev := _event("silla_gong_charge")
 	var d := ev.data.run
@@ -113,7 +113,6 @@ func test_gong_runners_pass_the_hero_when_it_strikes() -> void:
 		pace[d.men[i].z] = true
 		var at := EventRunFx.place(d, Vector2.ZERO, Vector2.DOWN, ev.data.half_width, i, 0.0)
 		assert_float(absf(at.x)).is_less(ev.data.half_width)
-		assert_float(EventRunFx.place(d, Vector2.ZERO, Vector2.DOWN, 65.0, i, -d.lead).y).is_less(-640.0)
 	assert_int(pace.size()).is_equal(d.men.size())
 	assert_float(d.speed).override_failure_message("때려 잡는 적과 헷갈리지 않게 훨씬 빨리").is_greater(d.who.move_speed * 3.0)
 
@@ -155,3 +154,27 @@ func test_runners_fold_with_the_event() -> void:
 	ev.clock.warn = -1.0
 	ev.run._process(0.016)
 	assert_bool(ev.run.visible).is_false()
+
+
+## 허공에서 나타나지 않는다: 16:9, 긴 20:9, 영웅이 화면 아래쪽(지도 끝)에 서도 모두 화면 밖에서 시작.
+func test_runners_start_outside_any_screen() -> void:
+	var d := _data("silla_gong_charge").run
+	for view: Rect2 in [Rect2(-330, -587, 660, 1174), Rect2(-330, -734, 660, 1468), Rect2(-330, -1084, 660, 1468)]:
+		for deg: float in [65.0, 90.0, 115.0]:
+			var way := Vector2.from_angle(deg_to_rad(deg))
+			for i in d.men.size():
+				var k := EventRunFx.hurry(d, Vector2.ZERO, way, 65.0, i, view)
+				assert_float(k).is_between(1.0, 2.0)
+				assert_bool(view.has_point(EventRunFx.place(d, Vector2.ZERO, way, 65.0, i, -d.lead, k))).override_failure_message("%s %d도 %d째" % [view, deg, i]).is_false()
+
+
+func test_arrows_are_taken_back_when_the_event_is_removed() -> void:
+	var ev := _event("four_hwacha")
+	var n := _arrows(ev)
+	ev.begin_warn()
+	ev.clock.warn = 0.05
+	ev.volley._process(0.0)
+	assert_int(n._fallen.size()).is_greater(0)
+	ev.host.remove_child(ev)
+	assert_int(n._fallen.size()).is_equal(0)
+	ev.free()

@@ -49,6 +49,10 @@ func _process(_delta: float) -> void:
 		_drops.append([n, n.drop_early(_at[i], ev.data.half_width, BossHitExtra.LEAD - left - _late[i])])
 
 
+func _exit_tree() -> void:  # 구역을 옮기며 사건이 치워지면 떨어지던 화살도 거둔다
+	drop_back()
+
+
 func strike() -> void:
 	for i in _at.size():
 		BossHitFx.play(ev.data.volley, _at[i], ev.data.half_width, 0.0, null, _late[i])

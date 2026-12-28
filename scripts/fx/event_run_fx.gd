@@ -5,6 +5,7 @@ extends Node2D
 ## 때려 잡는 적이 아니다: 적 무리에 들지 않고, 적·영웅 몸 아래로 지난다. 시뮬에는 없음. 그리기: 그림자 1 + 먼지 1 + 군사마다 1.
 
 const EDGE := 130.0  ## 화면 밖으로 이만큼 나가야 사라진다
+const OUT := 60.0  ## 나타날 때 화면 끝에서 이만큼 더 밖
 const FOOT := 0.905  ## 칸 안 발 높이 (0~1)
 const PUFFS := 40
 
@@ -17,6 +18,7 @@ var _u := 0.0  ## 치는 때 = 0
 var _way := Vector2.DOWN
 var _mid := Vector2.ZERO  ## 첫째가 치는 틀에 있을 자리
 var _bodies: Array[Body] = []
+var _hurry := PackedFloat32Array()  ## 저마다 화면 밖에서 나오도록 빨라지는 배율
 var _puffs: Array[Vector4] = []  # (x, y, 나온 때, 크기)
 var _dust := SetPieceBatch.new()
 var _shade := SetPieceBatch.new()
@@ -86,9 +88,19 @@ static func gait(data: EventRunData, s: float) -> Array:
 
 
 ## 군사 i가 때 u에 있을 자리 (순수). 치는 때(0)에 첫째가 mid.
-static func place(data: EventRunData, mid: Vector2, way: Vector2, half: float, i: int, u: float) -> Vector2:
+static func place(data: EventRunData, mid: Vector2, way: Vector2, half: float, i: int, u: float, rush: float = 1.0) -> Vector2:
 	var m := data.men[i]
-	return mid + way * (m.y + data.speed * m.z * u) + way.orthogonal() * half * 0.8 * m.x
+	return mid + way * (m.y + data.speed * m.z * rush * u) + way.orthogonal() * half * 0.8 * m.x
+
+
+## 군사 i가 나타나는 때(-lead)에 화면 view 밖에 있도록 빨라질 배율 (순수). 화면이 길거나 영웅이 아래쪽에 서도 허공에서 나타나지 않게.
+static func hurry(data: EventRunData, mid: Vector2, way: Vector2, half: float, i: int, view: Rect2) -> float:
+	var goal := place(data, mid, way, half, i, 0.0)
+	var far := INF  # 치는 자리에서 달려온 쪽으로 화면을 벗어나기까지
+	for a in 2:
+		if absf(way[a]) > 0.001:
+			far = minf(far, (goal[a] - (view.position[a] if way[a] > 0.0 else view.end[a])) / way[a])
+	return maxf((far + OUT) / (data.speed * data.men[i].z * data.lead), 1.0)
 
 
 func _process(delta: float) -> void:
@@ -104,19 +116,26 @@ func _process(delta: float) -> void:
 	if _u < -d.lead:
 		return
 	if not _go:
-		_go = true
-		visible = true
+		_set_off()
 	if _u < 0.0:
 		_chase(delta)
 	_men()
 	queue_redraw()
 
 
+func _set_off() -> void:
+	_go = true
+	visible = true
+	_hurry.clear()
+	for i in _bodies.size():
+		_hurry.append(hurry(d, _mid, _way, ev.data.half_width, i, ev.host.view_rect()) if ev.host else 1.0)
+
+
 func strike() -> void:
 	_struck = true
 	_u = 0.0
-	_go = true
-	visible = true
+	if not _go:
+		_set_off()
 	_men()
 	queue_redraw()
 
@@ -147,7 +166,7 @@ func _men() -> void:
 	_shade.open()
 	for i in _bodies.size():
 		var b := _bodies[i]
-		var at := place(d, _mid, _way, ev.data.half_width, i, _u)
+		var at := place(d, _mid, _way, ev.data.half_width, i, _u, _hurry[i])
 		b.visible = view.has_point(at)
 		left = left or b.visible or (at - view.get_center()).dot(_way) < 0.0
 		if not b.visible:
