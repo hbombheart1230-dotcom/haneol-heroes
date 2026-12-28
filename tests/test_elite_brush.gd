@@ -158,7 +158,8 @@ func test_real_moves_draw_strokes_on_the_strike() -> void:
 	var seen := {}
 	for row: Array in [["cc2_toad", "deulkkot"], ["cc2_old_frog", "deulkkot"], ["cc_beetle_drummer", "chochungdo"], ["cc_mantis", "chochungdo"], ["mk_beast", "mukpodo"]]:
 		var e := _live(row[0], row[1])
-		for p: EnemyAttackData in e.data.patterns:
+		var drawn := 0
+		for p: EnemyAttackData in (e.data.patterns if not e.data.patterns.is_empty() else [e.data.attack]):
 			for d: EnemyAttackData in [p, p.follow_up]:
 				if d == null or (EliteBrush.brush(e, d) == null and not d.kind in [K.PULL, K.CHARGE]):
 					continue
@@ -166,6 +167,8 @@ func test_real_moves_draw_strokes_on_the_strike() -> void:
 				assert_bool(EliteBrush.strike(e, d)).override_failure_message("%s %s" % [row[0], d.move_name]).is_true()
 				assert_int(_count(fx) - before).override_failure_message("%s %s" % [row[0], d.move_name]).is_greater(0)
 				seen[d.kind] = true
+				drawn += 1
+		assert_int(drawn).override_failure_message(row[0]).is_greater(0)
 	Feedback.instance = was
 	for k in [K.SLAM, K.SHOCKWAVE, K.PULL, K.CONE, K.CHARGE]:
 		assert_bool(seen.has(k)).override_failure_message(str(k)).is_true()
@@ -173,8 +176,18 @@ func test_real_moves_draw_strokes_on_the_strike() -> void:
 
 ## 한 바퀴 베기도 획은 온 고리로 닫히지 않는다.
 func test_garden_spins_stay_open() -> void:
-	for stage in GARDEN:
-		assert_float(_brush(stage).cone_max_deg * _brush(stage).cone.sweep_k).override_failure_message(stage).is_less_equal(200.0)
+	var was := Feedback.instance
+	var fx := _stage()
+	var d := _attack(K.CONE)
+	d.radius = 200.0
+	d.angle_degrees = 360.0
+	assert_bool(EliteBrush.strike(_live("mk_beast", "mukpodo"), d)).is_true()
+	assert_bool(EliteBrush.strike(_live("cc_mantis", "chochungdo"), d)).is_true()
+	Feedback.instance = was
+	assert_int(_count(fx)).is_greater_equal(2)
+	for n in fx.get_children():
+		if n is ElementStrokeFx:
+			assert_float(rad_to_deg((n as ElementStrokeFx).half) * 2.0).is_less_equal(200.5)
 
 
 ## 획 자료에 없는 칸 이름은 조용히 버려진다 (조각 테두리가 획 쪽에 적혀 있던 것).

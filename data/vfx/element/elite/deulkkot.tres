@@ -80,48 +80,6 @@ crack_life = 0.4
 chip_rise = 0.6
 chip_from = 0.3
 
-[sub_resource type="Resource" id="Push"]
-script = ExtResource("2_s")
-body_tex = ExtResource("t")
-width_px = 84.0
-radius_k = 0.8
-ring_span = Vector2(0.2, 1.0)
-ring_fit = true
-ring_under = true
-sweep_k = 1.25
-vary = 0.3
-tail_w = 0.3
-tip_w = 0.45
-grow = 1.0
-start_k = 0.0
-draw_on = 0.12
-hold = 0.04
-dry = 0.3
-travel = 0.22
-travel_time = 0.2
-travel_tail = 0.6
-thin_to = 0.8
-echo_delay = 0.0
-echo_width_k = 0.8
-strokes_by_tier = PackedInt32Array(4, 4, 4, 4, 5)
-dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
-
-[sub_resource type="Resource" id="PushHit"]
-script = ExtResource("3_h")
-palette = ExtResource("pal")
-jets = true
-shade = false
-sticky = 0.0
-chips = false
-thick = 0.1
-rise = 0.12
-fly = 0.34
-trail = 0.2
-from = 0.3
-life = 0.6
-crack = 0.45
-crack_life = 0.35
-
 [sub_resource type="Resource" id="Charge"]
 script = ExtResource("2_s")
 body_tex = ExtResource("t")
@@ -195,9 +153,6 @@ cone = SubResource("Cone")
 cone_max_deg = 200.0
 slam = SubResource("Slam")
 slam_hit = SubResource("SlamHit")
-push_moves = PackedStringArray("몸 밀치기")
-push = SubResource("Push")
-push_hit = SubResource("PushHit")
 pull = SubResource("Pull")
 pull_wide = 0.45
 charge = SubResource("Charge")
