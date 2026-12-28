@@ -5,10 +5,9 @@ const PairRun := preload("res://tools/sim/ap/pair_run.gd")
 
 
 func _tell(damage: int) -> Dictionary:
-	var a := EnemyAttack.new()
-	a.data = EnemyAttackData.new()
-	a.data.damage = damage
-	return {"a": a}
+	var d := EnemyAttackData.new()
+	d.damage = damage
+	return {"a": EnemyAttack.new(d)}
 
 
 func test_off_unless_asked() -> void:
