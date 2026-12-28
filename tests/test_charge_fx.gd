@@ -205,8 +205,11 @@ func test_a_missed_run_never_says_hit() -> void:
 ## 군대 공용 맞닿음 그림 수 (그림 층의 조각).
 func _arts() -> int:
 	var n := 0
-	for l in StrikeLead._layers():
-		n += l._items.size() + l._strips.size()
+	var all: Array = Feedback.instance.fx.get_children()
+	all.append(EnemyAttackFx.floor_layer())
+	for l: Variant in all:
+		if l is VfxDecals:
+			n += (l as VfxDecals)._items.size() + (l as VfxDecals)._strips.size()
 	return n
 
 
