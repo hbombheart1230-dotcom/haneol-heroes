@@ -289,9 +289,16 @@ static func sync(e: Enemy, anim: String, face: Vector2, frame_driven: bool) -> v
 		rig.set_facing(face, e.get_physics_process_delta_time())
 		rig.play_body(BreakSlump.KEY, false, slump, 0.0)
 		return
+	rig.set_facing(face, e.get_physics_process_delta_time())
+	var cut := ChargeCut.key(e, l) if frame_driven or anim == "run" else ""  # 돌진: 닿는 때에 내려침 (36)
+	if cut != "":
+		var c := l.clip(cut)
+		var at := ChargeCut.index(e, c)
+		if at >= 0.0:
+			rig.play_body(cut, false, maxf(LiveAttackMotion.time_at(c["times"], at) - float(c.get("start", 0.0)), 0.0), 0.0)
+			return
 	var key := live_key(e, anim, l)
 	var clip := l.clip(key)
-	rig.set_facing(face, e.get_physics_process_delta_time())
 	var a := e.attack
 	# 3D만의 공격 동작: 치켜들기·버팀 → 원본 빠르기 휘두름 (LiveAttackMotion). 돌진(시트는 되풀이 동작)도 휘두름 동작을
 	# 골랐으면 (key != anim) 같은 길: 예고 = 웅크려 치켜듦, 맞닿음 = 내닫는 순간, 회복 = 미끄러지며 휘두른 자세 (12-13)

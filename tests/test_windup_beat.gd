@@ -163,3 +163,60 @@ func test_bake_jobs_carry_the_same_times() -> void:
 		for k in ["times", "strike_i", "swing_sec", "start", "end"]:
 			assert_str(str(fresh.get(k))).override_failure_message("%s %s" % [f, k]).is_equal(str(live.get(k)))
 	assert_int(found).is_greater(25)
+
+
+## 내려침은 떠나면서부터 움직이고 (젖힌 채 미끄러지지 않게), 닿는 때에 딱 끝난다.
+func test_the_cut_lands_when_the_body_arrives() -> void:
+	assert_float(ChargeCut.progress(0.0, 0.3, 0.14)).is_equal(0.0)
+	assert_float(ChargeCut.progress(0.3, 0.3, 0.14)).is_equal(1.0)
+	assert_float(ChargeCut.progress(0.1, 0.3, 0.14)).is_between(0.05, 0.3)
+	assert_float(ChargeCut.progress(0.05, 0.1, 0.14)).is_equal_approx(0.5, 0.001)
+	assert_float(ChargeCut.progress(0.0, 0.0, 0.14)).is_equal(1.0)
+
+
+## 진짜 달리기: 영웅이 길에 있으면 내려치고 맞는 칸에서 맞으며, 없으면 달려 지나간다.
+func test_dash_cuts_only_when_the_hero_is_in_the_way() -> void:
+	for ahead: float in [120.0, -400.0]:
+		var e: Enemy = ENEMY_SCENE.instantiate()
+		e.data = load("res://data/enemies/waegun_elite.tres")
+		add_child(auto_free(e))
+		e.set_physics_process(false)
+		var p: Player = auto_free(Player.new())
+		var h := Health.new()
+		h.name = "Health"
+		p.add_child(h)
+		add_child(p)
+		p.set_physics_process(false)
+		p.global_position = e.global_position + Vector2(ahead, 0)
+		e.target = p
+		var a := e.attack
+		var list: Array = a.patterns if not a.patterns.is_empty() else [a.data]
+		a.data = list.filter(func(x: EnemyAttackData) -> bool: return x.kind == EnemyAttackData.Kind.CHARGE)[0]
+		a.set_meta(ChargeRun.ON, true)
+		a.aim_origin = e.global_position
+		a.aim_dir = Vector2.RIGHT
+		a.state = EnemyAttack.State.RECOVER
+		a._recover_total = 1.0
+		a._timer = 1.0
+		var r := ChargeRun.new()
+		r.d = a.data
+		r.from = e.global_position
+		r.base = r.from + Vector2(300, 0)
+		r.time = 0.2
+		e.charge_run = r
+		var l := EnemySprite3D.rig_of(e).data as Live3DHeroData
+		assert_str(ChargeCut.key(e, l)).is_equal("l1_attack")
+		var clip := l.clip("l1_attack")
+		var s := int(clip["strike_i"])
+		if ahead < 0.0:
+			assert_float(ChargeCut.index(e, clip)).is_equal(-1.0)
+			continue
+		var left := ChargeCut.touch_in(e, r)
+		assert_float(left).is_between(0.0, 0.2)
+		assert_float(ChargeCut.index(e, clip)).is_equal_approx(s - 1.0, 0.01)
+		r.elapsed = left
+		assert_float(ChargeCut.index(e, clip)).is_equal_approx(float(s), 0.01)
+		e.charge_run = null  # 맞았다: 내려온 자세에서 이어진다 (튀지 않는다)
+		assert_float(ChargeCut.index(e, clip)).is_equal_approx(float(s), 0.01)
+		a._timer = 0.02
+		assert_float(ChargeCut.index(e, clip)).is_greater(s + 0.5)
