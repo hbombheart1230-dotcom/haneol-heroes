@@ -315,6 +315,7 @@ func test_paw_strike_draws_three_lines_from_the_hand_side() -> void:
 		assert_bool(BossHitFx.strike(e, a, e.data.attack_fx)).is_true()
 		var lines := UnderBody.of(e).get_children().filter(func(c: Node) -> bool: return c is ElementStrokeFx)
 		assert_int(lines.size()).is_equal(3)
+		assert_bool(lines.all(func(c: Node2D) -> bool: return c.z_as_relative and c.z_index == 0)).is_true()  # 그늘 위
 		sides.append((lines[0] as ElementStrokeFx).side)
 		assert_float(sides[-1]).is_equal(signf(a.track.side_px))
 	assert_float(sides[0] * sides[1]).is_equal(-1.0)

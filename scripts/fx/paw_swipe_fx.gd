@@ -32,6 +32,8 @@ static func strike(e: Enemy, d: EnemyAttackData, look: ElementStrokeData, splash
 		var from := e.attack.target_point - aim * d.radius * back(n)
 		for s in ElementStrokeFx.cone(UnderBody.of(e), look, from, aim, d.radius * OUT, DEGS[i], side, 0, (W[i] if n == i else MORE.y) * w.line_k(tier)):
 			s.delay = LATE[i]
+			s.z_as_relative = true  # 대장 그늘(몸과 같은 층) 위, 몸 그림 아래: 바닥 층(절대 0)에 두면 그늘에 덮여 안쪽 줄이 묻혔다 (37)
+			s.z_index = 0
 	if splash:  # 손 앞머리가 멈출 때
 		var tip := head(e.attack.target_point, aim, d.radius, side)
 		var who: WeakRef = weakref(e)
