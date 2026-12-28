@@ -1,8 +1,8 @@
 extends GdUnitTestSuite
 ## B6 준비 (build/plan/b6_plan.md 2절 2번): 어려움·지옥 뽑기 기술 16개마다 시뮬 피하는 봇(SimDodge)이 예고를 "보는지".
-## 봇은 적의 EnemyAttack만 본다: 쏘기면 겨눈 줄 위인지, 아니면 attack.contains(영웅 자리). 함께 터지는 표시(BossMark)·
-## 세운 벽·장판은 보지 않는다. 안 보이는 기술은 봇이 억울하게 맞으므로, 측정 전에 봇을 고칠 목록이다.
-## [bot-sees] 줄로 보고하고, 어느 거리에서도 못 보는 기술이 있으면 실패 (봇을 고칠 목록). 덤 표시(BossMark)·벽·장판은 보지 않는다는 한계는 줄에 남긴다.
+## 봇은 적의 EnemyAttack만 본다: 쏘기면 겨눈 줄 위인지, 아니면 attack.contains(영웅 자리). 함께 터지는 표시(BossMark)도
+## 본다 (SimDodge, 37부터 여기서도). 세운 벽·장판은 보지 않는다. 안 보이는 기술은 봇이 억울하게 맞으므로, 측정 전에 봇을 고칠 목록이다.
+## [bot-sees] 줄로 보고하고, 어느 거리에서도 못 보는 기술이 있으면 실패 (봇을 고칠 목록). 벽·장판은 보지 않는다는 한계는 줄에 남긴다.
 
 const POOLS := {
 	"hansan": ["res://data/enemies/waegun_commander.tres", ["bamboo_wall", "chain_snare", "fire_ship", "powder_jars"]],

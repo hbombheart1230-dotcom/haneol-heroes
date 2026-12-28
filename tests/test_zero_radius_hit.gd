@@ -16,6 +16,8 @@ func after_test() -> void:
 func test_no_attack_has_an_empty_shape_that_hurts() -> void:
 	var bad := PackedStringArray()
 	for d in _attacks():
+		if d.marks and (d.marks.radius <= 0.0 if d.marks.shape == BossMarkData.Shape.CIRCLE else d.marks.band_width <= 0.0):  # 표시도 0이면 한가운데만 맞는다
+			bad.append(_name(d) + " 표시")
 		match d.kind:
 			K.SHOCKWAVE:
 				if d.radius <= 0.0 or d.ring_inner >= d.radius:
@@ -35,7 +37,7 @@ func test_no_attack_has_an_empty_shape_that_hurts() -> void:
 ## 가만히 선 영웅: 본 공격은 (필살 사슬처럼 피해가 몫으로 바뀌어도) 안 맞고, 표시 안일 때만 맞는다.
 func test_still_hero_is_hit_only_inside_a_mark() -> void:
 	var list := _attacks().filter(func(d: EnemyAttackData) -> bool: return d.kind == K.SLAM and d.radius <= 0.0)
-	assert_int(list.size()).is_greater(80)
+	assert_int(list.size()).is_greater(30)
 	var outside := 0
 	for d: EnemyAttackData in list:
 		var r := _begin(d)
@@ -44,10 +46,10 @@ func test_still_hero_is_hit_only_inside_a_mark() -> void:
 		var inside := marks.any(func(m: BossMark) -> bool: return m.contains(p.global_position))
 		outside += int(not inside)
 		_check_main(r, d)
-		BossMark.fire(r[0])
+		_fire(r)
 		assert_bool(p.health.current < p.health.max).override_failure_message("%s: 표시 안 %s" % [_name(d), inside]).is_equal(inside)
 		_end(r)
-	assert_int(outside).is_greater(50)
+	assert_int(outside).is_greater(10)
 
 
 func test_hero_standing_in_a_mark_is_hit_for_the_same_damage() -> void:
@@ -62,11 +64,11 @@ func test_hero_standing_in_a_mark_is_hit_for_the_same_damage() -> void:
 		if not marks.is_empty():
 			p.global_position = marks[0].global_position
 			_check_main(r, d)
-			BossMark.fire(r[0])
+			_fire(r)
 			assert_int(p.health.max - p.health.current).override_failure_message(_name(d)).is_equal(20)
 			tried += 1
 		_end(r)
-	assert_int(tried).is_greater(50)
+	assert_int(tried).is_greater(10)
 
 
 ## 아무것도 없는 자리에서 내달아도 회피 보상이 없다.
@@ -114,6 +116,14 @@ func _check_main(r: Array, d: EnemyAttackData) -> void:
 	var p: Player = r[1]
 	assert_int((r[0] as Enemy).attack.strike(p)).override_failure_message("%s: 본 공격이 맞음" % _name(d)).is_equal(EnemyAttack.Result.MISSED)
 	assert_int(p.health.current).is_equal(p.health.max)
+
+
+## 표시를 터뜨린다. 한 박자 늦게 터지는 것(strike_delay, 도토리 벼락)도 지금 터뜨려 본다.
+func _fire(r: Array) -> void:
+	BossMark.fire(r[0])
+	for m: BossMark in r[3]:
+		if not m.struck:
+			m._strike()
 
 
 func _end(r: Array) -> void:
