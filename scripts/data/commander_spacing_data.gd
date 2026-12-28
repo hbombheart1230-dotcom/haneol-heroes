@@ -51,11 +51,16 @@ extends Resource
 @export var rank_room: float = 1.08
 @export var rank_reach: float = 100.0
 @export var rank_far: float = 55.0
+## 대장이 큰 기술을 예고하는 동안의 여유: 옆이 이만큼 더 비켜 대장이 다 보인다.
+@export var rank_aside: float = 1.35
 ## 쏘는·돕는 적: 대장 방향에서 이 각(도)부터, 칼 줄보다 이만큼 (px) 뒤.
 @export var rank_back_deg: float = 24.0
 @export var rank_back: float = 60.0
 ## 칠 때는 공격이 닿는 거리의 이 몫까지만 제 각으로 다가선다.
 @export var rank_in: float = 0.8
+## 떠돌이 졸병: 큰 몸이 이만큼 (초) 안에 치면 그려진 몸 타원의 clear_k배 밖으로 비킨다.
+@export var clear_lead: float = 0.6
+@export var clear_k: float = 0.8
 
 @export_group("공격 차례 (12-25, CommanderTurn)")
 ## 앞 적장이 친 뒤 이만큼(초)은 지나 치는 수만 함께 예고 · 이어치기 사이를 기다리는 한도 (초) · 한 바퀴 뒤 새 예고 없는 틈 (초).

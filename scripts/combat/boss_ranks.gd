@@ -109,7 +109,7 @@ static func _measure(hero: Node2D) -> void:
 		if not e.health.is_dead():
 			who.append(e)
 			asks.append([body_of(e), o[1], o[2], o[3]])
-	var out := places(CommanderFormation.ahead(boss) - at, axis_of(boss, hero), body_of(boss), asks, CommanderFormation._half, d, open)
+	var out := places(CommanderFormation.ahead(boss) - at, axis_of(boss, hero), body_of(boss), asks, CommanderFormation._half, d, open, d.rank_aside if BossHush.big_tell(boss) else d.rank_room)
 	for i in who.size():
 		if out[i] != Vector2.INF:
 			_places[who[i].get_instance_id()] = out[i]
@@ -121,17 +121,17 @@ static func body_of(e: Enemy) -> Vector2:
 
 
 ## 순수: 자리들 (영웅에서, asks 차례). boss·axis = 대장 자리·방향, body = 그려진 몸 (너비, 키), asks = [몸, 쪽, 시작 각(도), 거리]. 설 곳이 없으면 INF.
-static func places(boss: Vector2, axis: Vector2, boss_body: Vector2, asks: Array, half: Vector2, d: CommanderSpacingData, open: Callable) -> Array[Vector2]:
+static func places(boss: Vector2, axis: Vector2, boss_body: Vector2, asks: Array, half: Vector2, d: CommanderSpacingData, open: Callable, room: float = d.rank_room) -> Array[Vector2]:
 	var out: Array[Vector2] = []
 	var taken: Array = [[boss, boss_body, d.gap_y_boss]]
 	for a: Array in asks:
-		var q := _find(axis, a, float(a[1]), taken, half, d, open)
+		var q := _find(axis, a, float(a[1]), taken, half, d, open, room)
 		if q == Vector2.INF:
-			q = _find(axis, a, -float(a[1]), taken, half, d, open)  # 이쪽에는 설 곳이 없다: 반대쪽
+			q = _find(axis, a, -float(a[1]), taken, half, d, open, room)  # 이쪽에는 설 곳이 없다: 반대쪽
 		if q == Vector2.INF:  # 옆이 모두 모자란다: 대장 위나 아래 (영웅에게서 먼 쪽)
-			var y := (boss_body.y + (a[0] as Vector2).y) * 0.5 * d.gap_y_boss * d.rank_room
+			var y := (boss_body.y + (a[0] as Vector2).y) * 0.5 * d.gap_y_boss * room
 			var far := boss + Vector2(0.0, y if boss.y >= 0.0 else -y)
-			if clear(far, a[0], taken, d) and open.call(far) and CommanderFormation.fit(far, half, d.view_pad).distance_to(far) < 1.0:
+			if clear(far, a[0], taken, d, room) and open.call(far) and CommanderFormation.fit(far, half, d.view_pad).distance_to(far) < 1.0:
 				q = far
 		out.append(q)
 		if q != Vector2.INF:
@@ -139,23 +139,23 @@ static func places(boss: Vector2, axis: Vector2, boss_body: Vector2, asks: Array
 	return out
 
 
-static func _find(axis: Vector2, a: Array, side: float, taken: Array, half: Vector2, d: CommanderSpacingData, open: Callable) -> Vector2:
+static func _find(axis: Vector2, a: Array, side: float, taken: Array, half: Vector2, d: CommanderSpacingData, open: Callable, room: float) -> Vector2:
 	for far in 3:
 		var r := float(a[3]) + far * d.rank_far
 		var deg := float(a[2])
 		while deg <= d.rank_reach:
 			var q := CommanderFormation.fit(axis.rotated(deg_to_rad(deg) * side) * r, half, d.view_pad)
-			if clear(q, a[0], taken, d) and open.call(q):
+			if clear(q, a[0], taken, d, room) and open.call(q):
 				return q
 			deg += 6.0
 	return Vector2.INF
 
 
-## 순수: 자리 q의 몸이 taken [자리, 몸, 세로 몫]의 어느 몸과도 그려진 몸 타원 × rank_room 밖인가.
-static func clear(q: Vector2, body: Vector2, taken: Array, d: CommanderSpacingData) -> bool:
+## 순수: 자리 q의 몸이 taken [자리, 몸, 세로 몫]의 어느 몸과도 그려진 몸 타원 × room 밖인가.
+static func clear(q: Vector2, body: Vector2, taken: Array, d: CommanderSpacingData, room: float) -> bool:
 	for t: Array in taken:
 		var o: Vector2 = t[1]
-		var gap := Vector2((body.x + o.x) * 0.5 * d.gap_x, (body.y + o.y) * 0.5 * float(t[2])) * d.rank_room
+		var gap := Vector2((body.x + o.x) * 0.5 * d.gap_x, (body.y + o.y) * 0.5 * float(t[2])) * room
 		if ((q - (t[0] as Vector2)) / gap).length() < 1.0:
 			return false
 	return true
@@ -189,3 +189,16 @@ static func step(e: Enemy, p: Player, chase: Vector2, speed: float) -> Vector2:
 	var a := e.attack
 	var ready := a.state == EnemyAttack.State.READY and a.cooldown_left() <= CommanderMoves.data().engage_lead and not TellTurn.waiting(e) and not (e.brain and e.brain.on_ring)
 	return go_in(e, p, chase, speed) if ready else CommanderFormation.walk(e, p, speed)
+
+
+## 떠돌이 졸병: 대장전에서 큰 몸이 곧 칠 때 (clear_lead초 안) 그 그림 앞에 서 있으면 옆으로 비켜 선다. 수·공격은 그대로.
+static func make_way(e: Enemy, v: Vector2, speed: float) -> Vector2:
+	if not on(CommanderFormation.members):
+		return v
+	var d := CommanderSpacing.data()
+	var out := v
+	for o in CommanderFormation.bodies:
+		if not is_instance_valid(o) or o.attack == null or o.attack.state != EnemyAttack.State.WINDUP or CommanderSpacing.strike_in(o.attack) > d.clear_lead:
+			continue
+		out += CommanderFormation.part_push(e.global_position - o.global_position, CommanderFormation.gap_of(e, o) * d.clear_k, e._seed_id() < o._seed_id()) * d.part_push * speed
+	return out.limit_length(maxf(speed * d.part_run, v.length())) if out != v else v

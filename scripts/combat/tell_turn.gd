@@ -151,7 +151,7 @@ static func step(e: Enemy, chase: Vector2) -> Vector2:
 	var v := BossRanks.step(e, p, chase, speed) if CommanderSpacing.is_big(e) and not _guarding(e) else chase
 	if v == chase and waiting(e) and chase.length() < speed * 0.5 and not _guarding(e):
 		v += side_of(e, p) * speed * d.wait_step
-	return CommanderFormation.part(e, v, p, speed) if CommanderSpacing.is_big(e) else v
+	return CommanderFormation.part(e, v, p, speed) if CommanderSpacing.is_big(e) else BossRanks.make_way(e, v, speed)
 
 
 ## 겨누는 아군 앞에 방패로 서 있나 (SHIELD_FRONT): 그 자리를 비우지 않는다.
