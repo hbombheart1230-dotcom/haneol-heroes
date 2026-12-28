@@ -154,13 +154,12 @@ func _sharpest(way: PackedVector2Array) -> float:
 	return most
 
 
-## 머리가 돌 때 납작해지지 않는다: 넘어가는 내내 크기 그대로의 머리가 짙게 보이고, 끝나면 하나만 (35).
+## 머리가 돌 때 납작해지지도 둘로 보이지도 않는다: 넘어가는 내내 크기 그대로, 가운데에서 한 번에 뒤집힌다 (35).
 func test_head_turns_at_full_size() -> void:
 	const PAINTER := preload("res://scripts/world/hazards/dream_dragon_painter.gd")
 	for k in 21:
 		var roll := -1.0 + k * 0.1
-		var a: float = PAINTER.head_seen(roll, 1.0)
-		var b: float = PAINTER.head_seen(roll, -1.0)
-		assert_float(1.0 - (1.0 - a) * (1.0 - b)).override_failure_message("넘어감 %.1f" % roll).is_greater(0.9)
-	assert_float(PAINTER.head_seen(1.0, -1.0)).is_equal(0.0)
-	assert_float(PAINTER.head_seen(1.0, 1.0)).is_equal(1.0)
+		var xf: Transform2D = PAINTER.upright(roll)
+		assert_float(xf.y.length()).override_failure_message("넘어감 %.1f" % roll).is_equal(1.0)
+		if absf(roll) > 0.05:
+			assert_float(xf.y.y).is_equal(signf(roll))

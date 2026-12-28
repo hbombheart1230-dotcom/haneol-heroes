@@ -6,6 +6,7 @@ extends SetPiecePainter
 const BODY_CLEAR := 120.0
 const HAIR_STEPS := 10
 const STALK_STEPS := 8
+const FINE := 3  # 마디 사이를 몇 조각으로 그리나
 const STALK_KEY := 1000  # 붉은 예고 번호: 오죽 (몸은 마디 번호)
 
 var d: DreamDragonSceneData
@@ -18,6 +19,13 @@ var _ink := InkStrips.new()
 var _roll := 0.0  # 머리의 위아래 뒤집힘 (-1..1)
 var _goal := 1.0
 var _rolled_at := INF
+# 몸 띠: 줄마다 그림 자리·반폭·먹 농담은 늘 같아 한 번만 셈하고, 휜 자리는 때마다 한 번 셈해 그림자와 두 층이 나눠 쓴다 (35)
+var _skin := PackedVector2Array()
+var _half := PackedFloat32Array()
+var _wash := PackedFloat32Array()
+var _whole := PackedInt32Array()
+var _pts := PackedVector2Array()
+var _cols := PackedColorArray()
 var _size := Vector2.ZERO  # 처음 화면 크기: 오죽 뿌리는 땅에 (줌이 바뀌어도 안 미끄러지게)
 
 
@@ -25,6 +33,7 @@ func _init(owner_show: Node2D) -> void:
 	super(owner_show)
 	d = owner_show.data.scene as DreamDragonSceneData
 	plan = DreamDragonPlan.new(d, sweep().strokes[0])
+	_weave()
 
 
 func begin() -> void:
@@ -43,7 +52,7 @@ func paint(part: int) -> void:
 	reds.look()
 	_place(u)
 	if part != AllyShow.Part.FIRE:
-		_body(a, d.shadow_color, Vector2(0, d.shadow_drop), -1, 2)
+		_body(a, d.shadow_color, Vector2(0, d.shadow_drop), -1)
 		_bamboo(u, true)
 		_body(a, Color.WHITE, Vector2.ZERO, 1)
 		if _head_under:
@@ -73,26 +82,58 @@ func _place(u: float) -> void:
 		_pale[k] = reds.squat(k, at, 0.0)
 		_under[k] = 1 if reds.is_low(k) or near_lead(at, bodies, BODY_CLEAR) else 0
 	_head_under = _under[0] == 1
+	var way := smooth(plan.spine, FINE)
+	var last := way.size() - 1
+	for i in last + 1:
+		var side := (way[maxi(i - FINE, 0)] - way[mini(i + FINE, last)]).normalized().orthogonal() * _half[i]
+		_pts[i * 2] = way[i] + side
+		_pts[i * 2 + 1] = way[i] - side
+
+
+## 때와 상관없는 몸 띠의 몫. 비늘은 머리에서 잰 거리로 이어 늘어나지 않는다.
+func _weave() -> void:
+	var last := (d.joints - 1) * FINE
+	var step := d.body_len / last
+	_pts.resize((last + 1) * 2)
+	_cols.resize((last + 1) * 2)
+	for i in last + 1:
+		var t := float(i) / last
+		var u := InkDragonFx.skin_u(i * step, d.skin_px / InkDragonFx.SKIN_RUN, step)
+		_skin.append_array([Vector2(u, 0), Vector2(u, 1)])
+		_half.append(plan.half(t))
+		_wash.append(wash(t))
+		if i > 0:
+			_whole.append_array(_row(i))
+
+
+func _row(i: int) -> PackedInt32Array:
+	var o := i * 2
+	return PackedInt32Array([o - 2, o - 1, o + 1, o - 2, o + 1, o])
 
 
 ## 등뼈를 따라 휜 몸. layer: -1 = 통째(그림자), 0 = 위 층 마디, 1 = 아래 층 마디.
-## 마디 사이를 부드러운 곡선으로 fine 조각 나눠 굽은 데가 각지지 않고, 비늘은 머리에서 잰 거리로 이어 늘어나지 않는다 (35).
-func _body(a: float, col: Color, shift: Vector2, layer: int, fine: int = 3) -> void:
-	if layer >= 0 and _under.find(layer) < 0:
-		return
-	_ink.open()
-	var way := smooth(plan.spine, fine)
-	var n := way.size()
-	var o := view().position + shift
-	var step := d.body_len / (n - 1)
-	for i in n:
-		var t := float(i) / (n - 1)
-		var k := i / fine
-		var side := (way[maxi(i - fine, 0)] - way[mini(i + fine, n - 1)]).normalized().orthogonal() * plan.half(t)
-		var pale := lerpf(_pale[k], _pale[mini(k + 1, _pale.size() - 1)], float(i % fine) / fine)
-		var c := Color(col * wash(t), col.a * a * pale)
-		_ink.edge(way[i] + o + side, way[i] + o - side, InkDragonFx.skin_u(i * step, d.skin_px / InkDragonFx.SKIN_RUN, step), c, i > 0 and (layer < 0 or _under[(i - 1) / fine] == layer))
-	show.stamps += _ink.flush(show._cv, d.body_tex)
+func _body(a: float, col: Color, shift: Vector2, layer: int) -> void:
+	var idx := _whole
+	if layer >= 0 and _under.has(1 - layer):  # 층이 갈릴 때만 제 줄을 고른다
+		if not _under.has(layer):
+			return
+		idx = PackedInt32Array()
+		for i in range(1, _half.size()):
+			if _under[(i - 1) / FINE] == layer:
+				idx.append_array(_row(i))
+		if idx.is_empty():
+			return
+	var most := _pale.size() - 1
+	for i in _half.size():
+		var k := i / FINE
+		var c := col * _wash[i]
+		c.a = col.a * a * lerpf(_pale[k], _pale[mini(k + 1, most)], float(i % FINE) / FINE)
+		_cols[i * 2] = c
+		_cols[i * 2 + 1] = c
+	show._cv.draw_set_transform(view().position + shift)
+	RenderingServer.canvas_item_add_triangle_array(show._cv.get_canvas_item(), idx, _pts, _cols, _skin, PackedInt32Array(), PackedFloat32Array(), d.body_tex.get_rid())
+	show._cv.draw_set_transform(Vector2.ZERO)
+	show.stamps += 1
 
 
 ## 순수: 마디 사이마다 fine 조각 (마디는 그대로 지난다).
@@ -111,7 +152,7 @@ static func wash(t: float) -> float:
 	return 0.8 + 0.2 * sin(t * 17.0 + 1.6 * sin(t * 7.0) + 1.2)
 
 
-## 머리: 갈기 → 머리 → 수염. 왼쪽을 볼 때는 위아래를 뒤집은 머리로 바뀐다: 갈기는 넘어가고, 머리는 크기 그대로 짧게 겹쳐 넘긴다 (누르면 종잇장처럼 납작했다, 35).
+## 머리: 갈기 → 머리 → 수염. 왼쪽을 볼 때는 위아래를 뒤집은 머리로 바뀐다: 갈기는 넘어가고, 머리는 곧장 아래를 보는 틀에 크기 그대로 바뀐다 (누르면 종잇장처럼 납작했다, 35).
 func _head(u: float, a: float) -> void:
 	var at := plan.spine[0] + view().position
 	var soon := plan.on(plan.head_way(u + 1.0 / d.roll_rate)).x.normalized().x  # 넘어가는 시간의 절반만큼 앞의 쪽: 곧장 아래를 볼 때 넘어가 턱이 위로 간 채 돌지 않는다
@@ -132,13 +173,9 @@ func _head(u: float, a: float) -> void:
 	var w := d.head_width
 	var h := w * d.head_tex.get_height() / d.head_tex.get_width()
 	_ink.open()
-	for up: float in [-_goal, _goal]:
-		var seen := head_seen(_roll, up)
-		if seen <= 0.0:
-			continue
-		var head := (turn * Transform2D(Vector2(1, 0), Vector2(0, up), Vector2.ZERO)).translated(plan.face * 40.0 * k)
-		_ink.edge(head * Vector2(-0.62 * w, -0.52 * h), head * Vector2(-0.62 * w, 0.48 * h), 0.0, Color(1, 1, 1, a * seen), false)
-		_ink.edge(head * Vector2(0.38 * w, -0.52 * h), head * Vector2(0.38 * w, 0.48 * h), 1.0, Color(1, 1, 1, a * seen), true)
+	var head := (turn * upright(_roll)).translated(plan.face * 40.0 * k)
+	_ink.edge(head * Vector2(-0.62 * w, -0.52 * h), head * Vector2(-0.62 * w, 0.48 * h), 0.0, Color(1, 1, 1, a), false)
+	_ink.edge(head * Vector2(0.38 * w, -0.52 * h), head * Vector2(0.38 * w, 0.48 * h), 1.0, Color(1, 1, 1, a), true)
 	show.stamps += _ink.flush(show._cv, d.head_tex)
 	_ink.open()
 	for j in 2:
@@ -146,10 +183,9 @@ func _head(u: float, a: float) -> void:
 	show.stamps += _ink.flush(show._cv, d.hair_tex)
 
 
-## 순수: 넘어가는 정도 roll(-1..1)일 때 up쪽(±1) 머리가 보이는 몫. 가운데에서 짧게 겹치고, 비치지 않게 둘 다 짙다.
-static func head_seen(roll: float, up: float) -> float:
-	var p := smoothstep(0.25, 0.75, (1.0 + roll * up) * 0.5)
-	return 1.0 - (1.0 - p) * (1.0 - p)
+## 순수: 넘어가는 정도 roll(-1..1)일 때 머리의 위아래. 누르지 않고 가운데에서 한 번에 바뀐다.
+static func upright(roll: float) -> Transform2D:
+	return Transform2D(Vector2(1, 0), Vector2(0, 1.0 if roll >= 0.0 else -1.0), Vector2.ZERO)
 
 
 ## 갈기·수염 한 가닥: 뿌리는 머리에, 나머지는 머리가 지나온 길을 따라 늦게 흐른다.
