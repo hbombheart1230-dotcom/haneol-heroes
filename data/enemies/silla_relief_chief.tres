@@ -226,6 +226,7 @@ recovery = 0.8
 bypass_cap = true
 track = SubResource("Track_spear")
 pick_max_level = 0
+no_lane_flanks = true
 resource_name = "long_spear"
 
 [sub_resource type="Resource" id="W_wall"]

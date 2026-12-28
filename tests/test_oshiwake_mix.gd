@@ -37,6 +37,13 @@ func test_normal_links_two_cuts_and_rests_them() -> void:
 		assert_int(list.size()).is_equal(4)
 
 
+## 보통에서만 따로 쓰는 긴 창은 양옆 띠가 없다 (내닫기 한 번으로 옆으로 피할 수 있게).
+func test_solo_spear_has_no_side_bands() -> void:
+	var d := _at(0)
+	var s: EnemyAttackData = d.patterns.filter(func(a: EnemyAttackData) -> bool: return a.pick_max_level == 0)[0]
+	assert_object(BossMark.flanks_for(d.boss_feel, s)).is_null()
+
+
 func test_hard_and_hell_stay() -> void:
 	for level: int in [1, 2]:
 		for list: Array in _lists(_at(level)):
