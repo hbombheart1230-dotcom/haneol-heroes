@@ -85,7 +85,7 @@ static func sense(e: Enemy) -> void:
 		if GruntSquads.quiet_for(EnemyAttack.now_sec()) > 0.5 and (TellUnderUi.banner_holding() or SetPieceHush.holding() or BossHush.holds(e)):  # 조용할 때만 묻는다 (싸게)
 			GruntSquads.hush(EnemyAttack.now_sec())
 		GruntSquads.report(b.id, b.squads, EnemyAttack.now_sec(), t.global_position, t.walk_area,
-			b.me, b.ready_in if b.on_ring or b.hit_age >= b.squads.hit_stay else b.squads.beaten, e.attack.windup_serial, sp.formations if sp else [], e.difficulty_mode, e.attack)
+			b.me, b.ready_in if b.on_ring or b.hit_age >= b.squads.hit_stay else b.squads.beaten, e.attack.windup_serial, sp.formations if sp else [], e.difficulty_mode, e.attack, CommanderSpacing.is_big(e))
 	else:
 		if b.grunt and b.melee and e.attack and e.attack.state == EnemyAttack.State.WINDUP:  # 무리 밖의 졸병이 치는 것도 조용하지 않은 것
 			GruntSquads.hush(EnemyAttack.now_sec())

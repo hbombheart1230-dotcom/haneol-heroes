@@ -82,17 +82,27 @@ static func holds(e: Enemy) -> bool:
 		if not telling:
 			continue
 		if long:
-			if CommanderSpacing.clashes(mine, CommanderSpacing.strike_in(b), d.strike_gap):
+			if CommanderSpacing.clashes(mine, CommanderSpacing.strike_in(b), d.strike_gap) or stacks(e, p, o, true):
 				return _wait()
 			continue
 		if o.data.is_boss and e.difficulty_mode >= 1:  # 어려움·지옥의 대장 예고 중: 치는 때만 어긋나게 (중장이 다 멈춰 대장 싸움이 느슨해지지 않게)
 			if CommanderSpacing.clashes(mine, CommanderSpacing.strike_in(b), d.strike_gap):
 				return _wait()
 			continue
+		if stacks(e, p, o, false):
+			return _wait()
 		var after := mine - CommanderSpacing.strike_in(b)
 		if after < d.beat or p == null or e.difficulty_mode < 1 or (after < (d.beat_over if e.difficulty_mode < 2 else d.beat_over_hell) and overlaps(e, p, b)):
 			return _wait()
 	return false
+
+
+## 적장끼리 큰 도형이 한자리에 포개지나 (12-28, 어려움·지옥도): 앞 것이 칠 때까지 chief_left초 넘게 남았고 도형이 겹친다. 대장 예고는 대장 규칙대로.
+static func stacks(e: Enemy, p: Player, o: Enemy, long: bool) -> bool:
+	var t := TellTurn.data()
+	if not t.on or p == null or o.data.is_boss:
+		return false
+	return CommanderSpacing.strike_in(o.attack) > (t.chief_left_long if long else t.at(t.chief_left, e.difficulty_mode)) and overlaps(e, p, o.attack)
 
 
 ## 치는 때가 겹친 두 예고: 비켜 주는 쪽 (대장 아님) 가운데 나중에 칠 것의 예고 시계를 늦춘다. 그림·동작도 같은 시계라 함께 느려진다.

@@ -27,18 +27,37 @@ static func spaces(e: Enemy) -> bool:
 	return e != null and e.data != null and (e.data.is_boss or e.data.is_elite or e.data.boss_feel != null)
 
 
+## 큰 몸: 적장 + 무사·중장·방패병 (EnemyData.big_body). 이름이 아니라 몸으로 간격·차례를 받는다 (12-28).
+static func is_big(e: Enemy) -> bool:
+	return spaces(e) or (e != null and e.data != null and e.data.big_body and TellTurn.data().on)
+
+
 ## 밀리고 기다리는 쪽: 우두머리 아닌 적장.
 static func yields(e: Enemy) -> bool:
 	return spaces(e) and not e.data.is_boss
 
 
+## 겹치면 비키는 쪽: 우두머리 아닌 큰 몸.
+static func gives_way(e: Enemy) -> bool:
+	return is_big(e) and not e.data.is_boss
+
+
 ## 살아 있는 적장 목록. 틀마다 담아 두지 않는다: 같은 틀 안에서 풀린 적·시험의 손 틱(틀 번호 그대로)에 낡은 목록이 남던 것 (12-10).
 ## 적장만 부르므로 (몇 마리) 무리 한 바퀴는 싸다.
 static func commanders(tree: SceneTree) -> Array[Enemy]:
+	return _alive(tree, spaces)
+
+
+## 살아 있는 큰 몸 (적장 포함).
+static func bigs(tree: SceneTree) -> Array[Enemy]:
+	return _alive(tree, is_big)
+
+
+static func _alive(tree: SceneTree, fits: Callable) -> Array[Enemy]:
 	var out: Array[Enemy] = []
 	for n in tree.get_nodes_in_group(Enemy.GROUP):
 		var o := n as Enemy
-		if o and is_instance_valid(o) and spaces(o) and o.health and not o.health.is_dead():
+		if o and is_instance_valid(o) and fits.call(o) and o.health and not o.health.is_dead():
 			out.append(o)
 	return out
 

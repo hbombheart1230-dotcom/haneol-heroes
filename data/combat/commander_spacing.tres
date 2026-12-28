@@ -95,5 +95,15 @@ bodies = {
 &"yodong_elite_captain": Vector4(57, 174, 36, 1.00),
 &"yodong_horn": Vector4(80, 199, 37, 1.30),
 &"yodong_murongxi": Vector4(150, 279, 66, 1.60),
+&"waegun_heavy": Vector4(75, 165, 27, 1.00),
+&"tsushima_wako_heavy": Vector4(74, 163, 27, 1.00),
+&"heavy": Vector4(88, 165, 27, 1.00),
+&"yodong_heavy": Vector4(103, 160, 26, 1.00),
+&"fg_heavy": Vector4(101, 175, 42, 1.00),
+&"jurchen_heavy": Vector4(99, 174, 39, 1.00),
+&"silla_wae_heavy": Vector4(46, 115, 9, 1.00),
+&"silla_shieldman": Vector4(99, 168, 27, 1.00),
+&"fg_shieldman": Vector4(92, 171, 29, 1.00),
+&"yodong_shieldman": Vector4(83, 183, 31, 1.00),
 &"yodong_rider": Vector4(154, 271, 72, 1.30)
 }

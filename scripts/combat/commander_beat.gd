@@ -66,7 +66,9 @@ static func join(e: Enemy, d: CommanderThreatData) -> void:
 	if p == null or not e.is_inside_tree():
 		return
 	var left := e.attack.windup_left() + e.attack.late_hold
+	TellTurn.joining = true  # 일부러 함께 치는 협공: 졸병 차례(TellTurn)는 묻지 않는다
 	var picks := pick(EnemySteer.peers(e.get_tree()), p.global_position, d)
+	TellTurn.joining = false
 	for o: Enemy in picks:
 		if EnemyAttack.active_windups + WindupReserve.slots() >= EnemyAttack.max_concurrent:
 			break  # 동시 예고 4 상한은 함께 치기도 지킨다 (한산 셋 싸움 세종 5, 12-13)
