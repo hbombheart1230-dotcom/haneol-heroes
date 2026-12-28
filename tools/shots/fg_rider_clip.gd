@@ -2,7 +2,7 @@ extends SceneTree
 ## 4군 기마 중장의 효과 영상 (35): 진짜 판에서 기술을 차례로 쓰게 하고 예고부터 끝까지 두 틀에 한 장. 영웅은 제자리에서 맞는다 (무적).
 ## godot --path . --resolution 756x840 --fixed-fps 60 -s res://tools/shots/fg_rider_clip.gd -- <out 폴더> <적 id> <기술+기술…> [난이도 0~2]
 ## 기술 = patterns 차례 번호 또는 data/enemies/draw/sejong_saimdang_mid/<이름>. HH_RIDER_SIDE=1 이면 영웅 옆에서 온다 (아니면 위에서).
-## f_000.png, 줄: RD <장> <기술> <상태> <맞기까지> draws <n>
+## f_000.jpg, 줄: RD <장> <기술> <상태> <맞기까지> draws <n>
 
 var _n := 0
 
@@ -84,7 +84,7 @@ func _move(sp: EnemySpawner, p: Player, spot: Vector2, d: EnemyData, id: String,
 		FxLayer.numbers_hidden = true
 		await RenderingServer.frame_post_draw
 		if f % 2 == 0:
-			root.get_texture().get_image().save_png("%s/f_%03d.png" % [out, _n])
+			root.get_texture().get_image().save_jpg("%s/f_%03d.jpg" % [out, _n], 0.92)
 			print("RD %d %s %s %.3f draws %d at %s" % [_n, id, "warn" if after == 0 else "hit+%d" % after, e.attack.strike_left(),
 				int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)), e.global_position - spot])
 			_n += 1
