@@ -1,0 +1,105 @@
+extends GdUnitTestSuite
+## 정예·중장 예비동작 박자 (36, WindupBeat·WindupBeatData): 빨리 젖히고, 가장 젖힌 칸에서 머물다, 짧게 내려치고, 맞는 순간 내려온 칸.
+
+
+func _d() -> WindupBeatData:
+	return WindupBeatData.get_default()
+
+
+func test_windup_raises_fast_holds_then_snaps() -> void:
+	var d := _d()
+	var total := 1.0
+	var held := 0
+	var last := -1
+	for i in 61:
+		var f := WindupBeat.windup_frame(total - i / 60.0, total, 3, 5, d)
+		assert_int(f).is_greater_equal(last)  # 되돌아가지 않는다
+		assert_int(f).is_less(5)  # 내려온 칸은 맞는 순간부터
+		last = f
+		held += 1 if f == 3 else 0
+	assert_int(WindupBeat.windup_frame(total * (1.0 - d.raise_share), total, 3, 5, d)).is_equal(3)
+	assert_int(WindupBeat.windup_frame(0.01, total, 3, 5, d)).is_equal(4)
+	assert_float(held / 60.0).is_greater(0.6)  # 예고의 6할 넘게 젖힌 자세
+
+
+func test_short_windup_still_reaches_the_raised_frame() -> void:
+	var seen := {}
+	for i in 27:
+		seen[WindupBeat.windup_frame(0.45 - i / 60.0, 0.45, 2, 5, _d())] = true
+	assert_array(seen.keys()).contains([0, 2, 3, 4])
+
+
+func test_hit_shows_the_landed_frame() -> void:
+	assert_int(WindupBeat.recover_frame(0.0, 5, 6)).is_equal(5)
+	assert_int(WindupBeat.recover_frame(1.0, 4, 6)).is_equal(5)
+
+
+func test_written_frames_exist_in_their_sheets() -> void:
+	for name: String in _d().sheets:
+		var s := load("res://assets/sprites/%s/%s.tres" % [name, name]) as SpriteSheetSet
+		assert_object(s).override_failure_message(name).is_not_null()
+		var b := WindupBeat.beat(s, "attack")
+		assert_int(b.size()).override_failure_message(name).is_equal(2)
+		assert_int(b[0]).override_failure_message(name).is_less(b[1])
+		assert_int(b[1]).override_failure_message(name).is_less(s.frame_count("attack"))
+		assert_int(WindupBeat.beat(s, "run").size()).is_equal(0)
+
+
+## 3D: 내려치는 초를 적은 동작은 맞는 순간 맞닿는 시각, 그 swing_sec 앞까지는 젖힌 자세를 지나지 않는다.
+func test_swing_sec_keeps_the_hit_on_time() -> void:
+	var found := 0
+	for f in DirAccess.get_files_at("res://data/live3d"):
+		var l := load("res://data/live3d/" + f.trim_suffix(".remap")) as Live3DHeroData
+		if l == null:
+			continue
+		for c: Dictionary in l.clips:
+			if not c.has("swing_sec"):
+				continue
+			found += 1
+			var t: Array = c["times"]
+			var s := int(c["strike_i"])
+			for i in range(1, t.size()):
+				assert_float(t[i]).override_failure_message(f).is_greater(t[i - 1])
+			assert_float(t[0]).override_failure_message(f).is_greater_equal(float(c["start"]))
+			assert_float(t[-1]).override_failure_message(f).is_less_equal(float(c["end"]))
+			var mult := (float(t[s]) - float(t[s - 1])) / float(c["swing_sec"])
+			assert_float(LiveAttackMotion.time_at(t, LiveAttackMotion.windup_index(t, s, 1.0, 0.85, 0.7, mult))).override_failure_message(f).is_equal_approx(t[s], 0.001)
+			var before := 1.0 - (float(c["swing_sec"]) + 0.01) / 0.85
+			assert_float(LiveAttackMotion.time_at(t, LiveAttackMotion.windup_index(t, s, before, 0.85, 0.7, mult))).override_failure_message(f).is_less_equal(t[s - 1])
+			assert_float(LiveAttackMotion.time_at(t, LiveAttackMotion.windup_index(t, s, 0.5, 0.85, 0.7, mult))).override_failure_message(f).is_greater(t[s - 1] - 0.12)
+	assert_int(found).is_greater(0)
+
+
+func _charger(boss: bool = false) -> Enemy:
+	var e: Enemy = auto_free(Enemy.new())
+	e.data = (load("res://data/enemies/waegun_heavy.tres") as EnemyData).duplicate() as EnemyData
+	e.data.is_boss = boss
+	var a := EnemyAttackData.new()
+	a.kind = EnemyAttackData.Kind.CHARGE
+	a.anim = &"run"
+	a.windup = 0.8
+	e.attack = EnemyAttack.new(a)
+	e.attack.state = EnemyAttack.State.WINDUP
+	e.attack._windup_total = 0.8
+	e.attack._timer = 0.4
+	return e
+
+
+func test_charge_windup_holds_the_raised_pose_until_the_dash() -> void:
+	var e := _charger()
+	assert_bool(WindupBeat.charge_wait(e)).is_true()
+	assert_int(WindupBeat.frame(e, "attack")).is_equal(_d().sheets["waegun_heavy"][0])
+	e.attack._timer = 0.01  # 뛰쳐나가기 바로 앞에도 내려치지 않는다
+	assert_int(WindupBeat.frame(e, "attack")).is_equal(_d().sheets["waegun_heavy"][0])
+	e.attack.state = EnemyAttack.State.RECOVER
+	assert_bool(WindupBeat.charge_wait(e)).is_false()
+
+
+func test_walking_or_own_motion_or_boss_keeps_the_old_path() -> void:
+	var e := _charger()
+	e.velocity = Vector2(80, 0)
+	assert_bool(WindupBeat.charge_wait(e)).is_false()
+	e.velocity = Vector2.ZERO
+	e.attack.data.live_anim = &"l1_attack2"
+	assert_bool(WindupBeat.charge_wait(e)).is_false()
+	assert_bool(WindupBeat.charge_wait(_charger(true))).is_false()
