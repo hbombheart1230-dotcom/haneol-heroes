@@ -122,12 +122,19 @@ static func exit_px(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir:
 		t = minf(t, ((r.end.x if dir.x > 0.0 else r.position.x) - center.x) / dir.x)
 	if absf(dir.y) > 0.001:
 		t = minf(t, ((r.end.y if dir.y > 0.0 else r.position.y) - center.y) / dir.y)
-	return maxf(minf(t + 60.0, 1100.0) - s.radius, 0.0)
+	# 앞날만이 아니라 뒤로 처진 양 끝과 굵기까지 화면 밖으로 (앞날만 나가면 몸통이 화면 끝에 걸려 멈춘다)
+	var chord := 2.0 * s.radius * sin(deg_to_rad(s.cone_deg) * 0.5)
+	var rc := YiBowStroke.crescent_rc(s.radius, chord)
+	var tail := rc - sqrt(maxf(rc * rc - chord * chord * 0.25, 0.0)) + s.look.crescent.final_px * GrowthStep.k(s.look.crescent.thick_by_stage, s.vfx_level)
+	return maxf(minf(t + 60.0, 1100.0) + tail - s.radius, 0.0)
 
 
-## 길이 끝 밖 적: 막타 앞날이 그 자리를 지나는 때 한 번 (한 적은 한 번, 폭은 그려진 현 안쪽).
-static func exit_hits(s: BladeStormSkill, ctx: SkillContext, center: Vector2, dir: Vector2, dmg_hit: Callable) -> void:
-	var out := exit_px(ctx, s, center, dir)
+const EXIT_META := &"kal_exit_px"  ## 이 시전에서 그린 나가는 거리 (YiBowStroke.last): 떠난 뒤 카메라가 움직여도 그린 만큼만 맞는다
+
+
+## 길이 끝 밖 적: 막타 앞날이 그 자리를 지나는 때 한 번 (폭은 그려진 현 안쪽). struck = 막타를 이미 맞은 적(몸이 길이 끝에 걸친 적)은 뺀다.
+static func exit_hits(s: BladeStormSkill, ctx: SkillContext, center: Vector2, dir: Vector2, struck: Dictionary, dmg_hit: Callable) -> void:
+	var out := float(ctx.get_meta(EXIT_META, 0.0)) if exits(s) else 0.0
 	if out <= 0.0:
 		return
 	var chord := 2.0 * s.radius * sin(deg_to_rad(s.cone_deg) * 0.5)
@@ -135,11 +142,26 @@ static func exit_hits(s: BladeStormSkill, ctx: SkillContext, center: Vector2, di
 	for en in ctx.enemies_in_radius(center, s.radius + out):
 		var rel := en.global_position - center
 		var y := absf(rel.dot(dir.orthogonal()))
-		if rel.length() <= s.radius or rel.dot(dir) <= 0.0 or y > chord * 0.5:
+		if struck.has(en.get_instance_id()) or rel.length() <= s.radius or rel.dot(dir) <= 0.0 or y > chord * 0.5:
 			continue
 		var z := maxf(rel.dot(dir) + rc - sqrt(maxf(rc * rc - y * y, 0.0)) - s.radius, 0.0) / YiBowStroke.EXIT_V
 		var id := en.get_instance_id()
 		TickDelay.after(ctx.player, (-1.0 + sqrt(1.0 + 12.0 * z)) / 6.0, func() -> void:
 			var who: Enemy = instance_from_id(id) if is_instance_id_valid(id) else null
-			if not ctx.stopped and who != null and is_instance_valid(ctx.player) and not ctx.player.is_dead():
+			if not ctx.stopped and who != null and is_instance_valid(ctx.player) and not ctx.player.is_dead() \
+					and absf((who.global_position - center).dot(dir.orthogonal())) <= chord * 0.5:  # 그새 옆으로 빠진 적은 안 맞는다
 				dmg_hit.call(who))
+
+
+## 막타 앞날이 닿는 순간 물보라 (초승달을 따라 다섯 곳).
+static func spray(ctx: SkillContext, center: Vector2, dir: Vector2, reach: float, chord: float, delay: float) -> void:
+	if Feedback.instance == null or Feedback.instance.kill_fx == null:
+		return
+	var rc := YiBowStroke.crescent_rc(reach, chord)
+	TickDelay.after(ctx.player, delay, func() -> void:
+		if ctx.stopped or Feedback.instance == null or Feedback.instance.kill_fx == null:
+			return
+		for k in 5:
+			var x := (float(k) / 4.0 * 2.0 - 1.0) * chord * 0.5
+			var at := center + dir * (reach - (rc - sqrt(maxf(rc * rc - x * x, 0.0)))) + dir.orthogonal() * x
+			Feedback.instance.kill_fx.drops(at, dir.rotated(x / maxf(chord, 1.0) * 0.8), 4, Color(0.78, 0.9, 1.0), 0.9, 1.0))

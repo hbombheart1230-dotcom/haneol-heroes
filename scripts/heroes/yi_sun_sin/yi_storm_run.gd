@@ -86,6 +86,7 @@ func leave() -> void:
 	player.look_hold = 0.0
 	shadow = YiStormShadow.spawn(self)
 	BodyMotion.stop(BodyMotion.view_of(player))
+	_unclip()
 
 
 func _on_dash(_d: Vector2) -> void:
@@ -114,11 +115,19 @@ func _can_walk() -> bool:
 func _abort() -> void:
 	finished = true
 	ctx.stopped = true
+	_unclip()
 	if is_instance_valid(player) and not left:  # 이미 떠난 영웅의 다른 제자리는 건드리지 않는다
 		player.stand_left = 0.0
 	if is_instance_valid(shadow):
 		shadow.vanish()
 	_close()
+
+
+## 앞쪽만 남기던 칼자국 잘라내기를 푼다 (떠나거나 그만둔 뒤의 공격은 제 칼자국을 그린다).
+func _unclip() -> void:
+	var trail := BladeTrailFx.of(player) if is_instance_valid(player) and not player.has_meta(&"ally_hero") else null
+	if trail != null:
+		trail.clip(Vector2.ZERO, 0.0)
 
 
 func _close() -> void:

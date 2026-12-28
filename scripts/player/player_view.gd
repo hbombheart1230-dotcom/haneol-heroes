@@ -11,8 +11,7 @@ var _trail: PackedVector2Array = PackedVector2Array()
 var _t: float = 0.0
 var _sprite: AnimatedSprite2D
 var _sheet: SpriteSheetSet
-## 일회성 동작(공격·피격)이 끝날 때까지 남은 시간.
-var _oneshot: String = ""
+var _oneshot: String = ""  ## 일회성 동작(공격·피격)이 끝날 때까지 남은 시간은 _oneshot_left.
 var rig_alias := false  ## 3D 몸이 attack·attack2·attack3 대신 storm1·2·3 (BodyMotion, 칼바람)
 var _oneshot_left: float = 0.0
 ## 지금 보여 주는 방향 번호 (-1 = 아직 없음). 경계에서 떨리지 않게 붙잡아 둔다.

@@ -41,6 +41,9 @@ var cres_seed := 3
 var cres_mul := 1.0  ## 묵은 줄일수록 옅게 (잔 칼 줄: 새 줄 100% → 78% → 56%)
 var cres_ratio := 0.528  ## 반지름 / 현 (막타 3번: 285 / 540). 넓게 벌려도 휨의 비율은 그대로
 var cres_chord := 550.0
+var cres_lead := 0.0  ## 그림 위쪽 빈 칸만큼 앞으로 (굵기의 몫): 보이는 앞날이 맞는 앞날에 닿게
+var _ctx: SkillContext
+var _cut := 0.0  ## 그만둔 뒤 지난 초
 var cres_chord0_k := 0.7  ## 날아가기 시작할 때 현 길이 몫
 
 
@@ -132,8 +135,12 @@ func _arc_now() -> float:
 
 
 func _process(delta: float) -> void:
-	_t += delta
-	if _t >= sw.life():
+	if _cut > 0.0 or (_ctx != null and _ctx.stopped):  # 그만둔 기술(쓰러짐·구역 넘기): 피해가 없으니 그 자리에서 곧 마른다
+		_cut += delta
+		cres_mul *= maxf(1.0 - _cut / 0.15, 0.0)
+	else:
+		_t += delta
+	if _t >= sw.life() or _cut >= 0.15:
 		queue_free()
 		return
 	queue_redraw()
@@ -188,6 +195,16 @@ func _draw() -> void:
 
 
 const ROWS := 12  ## 굵기 방향 마디
+static var _idx := PackedInt32Array()  ## 초승달 그물 순서 (늘 같아 한 번만 만든다)
+
+
+static func _grid() -> PackedInt32Array:
+	if _idx.is_empty():
+		for i in range(1, SEGS + 1):
+			for j in range(1, ROWS):
+				var o := i * ROWS + j
+				_idx.append_array([o - ROWS - 1, o - ROWS, o - 1, o - ROWS, o, o - 1])
+	return _idx
 
 
 static func _vn(v: float, p: float, nv: int, np_: int, seed: int) -> float:
@@ -227,14 +244,13 @@ func _draw_crescent(k: float, shade: bool, on: CanvasItem) -> void:
 	var chord := cres_chord * sc
 	var rc := maxf(chord * cres_ratio, chord * 0.5 / 0.9)
 	var phi := asin(minf(chord * 0.5 / rc, 0.9))
-	var c0 := dir * (_arc_now() - rc)  # 원호 중심: 앞날 가운데가 앞 끝에 닿는다
+	var c0 := dir * (_arc_now() - rc + cres_lead * cres_th * sc)  # 원호 중심: 앞날 가운데가 앞 끝에 닿는다
 	var ortho := dir.orthogonal()
 	var dry_k := clampf((_t - sw.draw - sw.hold) / maxf(sw.dry, 0.001), 0.0, 1.0)
 	var th := minf(cres_th * sc * sw.volume(_t), rc * 0.8)
 	var pts := PackedVector2Array()
 	var uvs := PackedVector2Array()
 	var cols := PackedColorArray()
-	var idx := PackedInt32Array()
 	var dim := cres_shade.a * SHADE_K * (1.0 - clampf(_t / sw.life(), 0.0, 1.0))
 	var w := th * (cres_shade_k if shade else 1.0)
 	var top := rc + (w - th) * 0.5  # 그림자는 획 둘레로 고르게 (29와 같게)
@@ -249,14 +265,11 @@ func _draw_crescent(k: float, shade: bool, on: CanvasItem) -> void:
 			var thr := 0.08 + 0.92 * (u * 0.8 + fposmod(sin(float(_seed + j * 7) * 12.9898) * 43758.5453, 1.0) * 0.2)  # 꼬리부터 결마다 다른 길이로 마른다
 			var a := 1.0 if dry_k <= 0.0 else clampf((thr - dry_k) / 0.25, 0.0, 1.0)
 			var need := cres_dry * (0.25 + 0.75 * v) + 0.6 * (1.0 - q)
-			a *= cres_mul * clampf((_vn(v, p, cres_strands, 5, cres_seed) - need + 0.18) / 0.18, 0.0, 1.0)
+			a *= cres_mul * (1.0 if need <= 0.0 else clampf((_vn(v, p, cres_strands, 5, cres_seed) - need + 0.18) / 0.18, 0.0, 1.0))
 			pts.append(c0 + radial * (top - w * lerpf(0.6, v, lerpf(0.15, 1.0, q))))
 			uvs.append(Vector2(1.0 - k + p if cres_ride else p, v))
 			cols.append(Color(cres_shade, dim * a) if shade else Color(br, br, br, a))
-			if i > 0 and j > 0:
-				var o := i * ROWS + j
-				idx.append_array([o - ROWS - 1, o - ROWS, o - 1, o - ROWS, o, o - 1])
-	RenderingServer.canvas_item_add_triangle_array(on.get_canvas_item(), idx, pts, cols, uvs, PackedInt32Array(), PackedFloat32Array(), tex.get_rid())
+	RenderingServer.canvas_item_add_triangle_array(on.get_canvas_item(), _grid(), pts, cols, uvs, PackedInt32Array(), PackedFloat32Array(), tex.get_rid())
 
 
 ## 잔 칼 물결 한 획의 높이 px: 29의 값(20 × 2.4~4.0)을 장마다.
@@ -274,7 +287,9 @@ static func crescent(ctx: SkillContext, s: BladeStormSkill, sw: SwingStripData, 
 	if n == null:
 		return null
 	n.cres_th = th
+	n._ctx = ctx
 	n.cres_ride = wave
+	n.cres_lead = 0.0 if wave else s.look.crescent.final_lead
 	n.cres_head = 0.0 if wave else 0.28
 	n.cres_shade = s.look.streak_shadow if wave else Color(0, 0, 0, 0)
 	n.cres_shade_k = s.look.streak_shadow_size
@@ -334,6 +349,8 @@ static func last(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, cente
 	sw.peak_at = 1.0
 	var big := side > 0.0
 	var out := BladeLineFly.exit_px(ctx, s, center, dir) if big else 0.0  # 다 채움: 길이 끝 너머 화면 밖까지
+	if big:
+		ctx.set_meta(BladeLineFly.EXIT_META, out)
 	sw.hold = l.fly_gap + l.fly_time + 0.06 + (0.4 if out > 0.0 else 0.0)
 	sw.dry = 0.28
 	var reach := s.radius * size
@@ -342,7 +359,7 @@ static func last(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, cente
 		var chord := 2.0 * reach * sin(deg_to_rad(s.cone_deg) * 0.5)
 		var th := l.final_px * GrowthStep.k(l.thick_by_stage, s.vfx_level) * (1.0 if big else 0.6)
 		_fly(ctx, s, l, sw, center, dir, side, reach, age, chord, th, out)
-		spray(ctx, center, dir, reach, chord, maxf(sw.draw + l.fly_gap + l.fly_time - age, 0.0)))
+		BladeLineFly.spray(ctx, center, dir, reach, chord, maxf(sw.draw + l.fly_gap + l.fly_time - age, 0.0)))
 
 
 static func _fly(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, sw: SwingStripData, center: Vector2, dir: Vector2,
@@ -379,16 +396,3 @@ static func crescent_front(reach: float, chord: float) -> Array:
 	var x := chord * 0.5
 	var back := rc - sqrt(maxf(rc * rc - x * x, 0.0))
 	return [reach, Vector2(reach - back, -x), Vector2(reach - back, x)]
-
-
-static func spray(ctx: SkillContext, center: Vector2, dir: Vector2, reach: float, chord: float, delay: float) -> void:
-	if Feedback.instance == null or Feedback.instance.kill_fx == null:
-		return
-	var rc := crescent_rc(reach, chord)
-	TickDelay.after(ctx.player, delay, func() -> void:
-		if ctx.stopped or Feedback.instance == null or Feedback.instance.kill_fx == null:
-			return
-		for k in 5:
-			var x := (float(k) / 4.0 * 2.0 - 1.0) * chord * 0.5
-			var at := center + dir * (reach - (rc - sqrt(maxf(rc * rc - x * x, 0.0)))) + dir.orthogonal() * x
-			Feedback.instance.kill_fx.drops(at, dir.rotated(x / maxf(chord, 1.0) * 0.8), 4, Color(0.78, 0.9, 1.0), 0.9, 1.0))

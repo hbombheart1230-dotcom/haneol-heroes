@@ -86,6 +86,7 @@ extends Resource
 @export var row_draw: float = 0.12  ## 줄 하나 그어지는 시간 (초)
 @export var wave_px: PackedFloat32Array = PackedFloat32Array([48.0, 56.0, 64.0, 72.0, 80.0])  ## 붓획 잔 칼 물결 그림 높이 px, 넓게 장마다 (29: 20 × 2.4~4.0)
 @export var final_px: float = 168.0  ## 붓획 막타 그림 높이 px (29: 140 × 1.2), 장마다 thick_by_stage
+@export var final_lead: float = 0.38  ## 막타 그림 위쪽 빈 칸 몫: 이만큼 앞으로 당겨 보이는 앞날이 맞는 앞날에 닿게 (kalbaram_final_b를 잰 값)
 @export var last_px: float = 0.0  ## > 0이면 막타 띠 두께 px (반지름과 떼어서), 장마다 thick_by_stage
 @export var brush_ink: Color = Color.WHITE
 ## 잔 칼 획 길이·휨의 기준 반지름 (px): 닿는 끝이 앞으로 넓어져도 획을 늘이지 않는다 (자리만 앞으로). 0 = 반지름 그대로.

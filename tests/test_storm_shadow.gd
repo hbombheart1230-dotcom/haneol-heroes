@@ -230,3 +230,33 @@ func test_summoned_ally_stays_planted() -> void:
 	_ticks(10, Vector2.RIGHT)
 	assert_bool(_planted()).is_true()
 	assert_int(_shadows().size()).is_equal(0)
+
+
+## 다 채움 막타가 화면 밖으로 나갈 때: 막타를 이미 맞은 적(길이 끝에 몸이 걸친 적)은 또 안 맞고, 그새 옆으로 빠진 적도 안 맞는다 (독립 검토 12-28).
+func test_exit_front_hits_each_far_enemy_once() -> void:
+	var s := _storm()
+	s.vfx_level = SkillRows.pack(1, SkillRows.full(), SkillRows.full())
+	assert_bool(BladeLineFly.exits(s)).is_true()
+	var ctx := SkillContext.new()
+	ctx.player = player
+	ctx.enemy_source = func() -> Array: return enemies
+	ctx.set_meta(BladeLineFly.EXIT_META, 400.0)
+	var edge := _enemy_at(Vector2(0, -s.radius - 10.0))
+	var far := _enemy_at(Vector2(0, -s.radius - 200.0))
+	var stepped := _enemy_at(Vector2(40, -s.radius - 200.0))
+	var got: Array = []
+	BladeLineFly.exit_hits(s, ctx, Vector2.ZERO, Vector2.UP, {edge.get_instance_id(): true}, func(e: Enemy) -> void: got.append(e))
+	stepped.global_position.x = 900.0
+	_seconds(0.5, Vector2.ZERO)
+	assert_array(got).is_equal([far])
+
+
+## 떠난 뒤 다른 쪽 공격은 제 칼자국을 그린다: 앞쪽만 남기던 잘라내기가 풀린다 (독립 검토 12-28).
+func test_leaving_releases_the_trail_clip() -> void:
+	var trail: BladeTrailFx = auto_free(BladeTrailFx.new())
+	player.set_meta(BladeTrailFx.META, trail)
+	_cast()
+	trail.clip(Vector2.UP, 5.0)
+	_ticks(6, Vector2.ZERO)
+	_ticks(3, Vector2.RIGHT)
+	assert_vector(trail.clip_dir).is_equal(Vector2.ZERO)
