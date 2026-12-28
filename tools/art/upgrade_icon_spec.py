@@ -150,6 +150,8 @@ SPEC = {
     ("shin_saimdang", "plum_heal"): _s("icon:plum", "heal", 1.0),
     ("shin_saimdang", "plum_dmg"): _s("icon:plum", "damage", 1.7, (0.6, 0.35), "warm"),
     ("shin_saimdang", "vitality"): _s("hero", "hp", gpt=True),
+    ("shin_saimdang", "canvas_fast"): _s("icon:canvas", "charge", 1.6, (0.62, 0.42), "bright"),  # 빠른 기 모으기 (12-28): 번개 표
+    ("shin_saimdang", "swift"): _s("bg", "speed", gpt=True),  # 걸음 (12-28): 내딛는 발과 치마 (GPT_DIR, make_sa_swift.py)
     ("shin_saimdang", "brush"): _s("bg", "damage", tone="bright",
                                    over=[("brush_stroke", 1.1, 0.5, 0.5, -30, 0.9), ("proj_ink", 0.9, 0.5, 0.5, -30, 1.0)],
                                    gpt=True),

@@ -14,6 +14,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/shin_saimdang/canvas_hold.png" id="icon_canvas_hold"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/shin_saimdang/canvas_dmg.png" id="icon_canvas_dmg"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/shin_saimdang/plum_heal.png" id="icon_plum_heal"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/shin_saimdang/canvas_fast.png" id="icon_canvas_fast"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/shin_saimdang/plum_dmg.png" id="icon_plum_dmg"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/shin_saimdang/guard.png" id="icon_vitality"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/shin_saimdang/brush.png" id="icon_brush"]
@@ -28,7 +29,7 @@
 [ext_resource type="Resource" path="res://data/upgrades/branch_rules/shin_saimdang_pool.tres" id="rule_pool"]
 [ext_resource type="Script" path="res://scripts/run/branch_def.gd" id="5_branch"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/shin_saimdang/plum_wide.png" id="icon_plum_wide"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/sejong/swift.png" id="icon_swift"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/shin_saimdang/swift.png" id="icon_swift"]
 [sub_resource type="Resource" id="Mod_critter_more_0"]
 script = ExtResource("3_mod")
 target = &"tap"
@@ -107,11 +108,11 @@ value = 1.0
 [sub_resource type="Resource" id="Up_critter_long"]
 script = ExtResource("2_up")
 id = &"critter_long"
-word = "두 입 더"
+word = "나비 하나 더"
 row = &"many"
-line = "작은 나비가 따라와 두 입 더 문다"
-title = "풀벌레 · 두 입 더"
-description = "작은 나비가 따라와 두 입 더 문다"
+line = "작은 나비가 하나 더 따라가 문다"
+title = "풀벌레 · 나비 하나 더"
+description = "작은 나비가 하나 더 따라가 문다"
 icon = ExtResource("icon_critter_long")
 color = Color(0.85, 0.4, 0.55, 1)
 max_stacks = 3
@@ -383,7 +384,7 @@ who = "모으기"
 line = "기를 더 빨리 모은다"
 title = "빠른 기 모으기"
 description = "기를 더 빨리 모은다"
-icon = ExtResource("icon_canvas_hold")
+icon = ExtResource("icon_canvas_fast")
 color = Color(0.55, 0.3, 0.62, 1)
 max_stacks = 3
 weight = 1.0
