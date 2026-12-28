@@ -7,6 +7,9 @@ extends RefCounted
 ##   bm_front 대장이 앞 (아래쪽)에서 덮음 · bm_back 큰 몸이 대장을 덮음
 ##   bm 때 큰 몸이: b_tell 예고·침 · b_rec 회복 · b_wait 서거나 걷는 중
 ##   bm 때 자리: room 같은 쪽 반에 안 덮일 자리가 있음 · other 반대쪽 반에만 있음 (퇴로 규칙을 깨야 함) · none 어디에도 없음 (바닥값) — 지금 거리 그대로 영웅 둘레 24쪽
+##   bm 때 큰 몸의 처지 (하나만): m_hit 맞아 멎음 · m_beside 호위가 곁으로 (BossEscortWalk) · m_ticket 붙기 표를 쥐고 들어가는 중 · m_slot 제자리로 걷는 중 · m_free 자리가 없는 몸 (무사·중장·방패)
+##   slot_bad m_slot 때 그 제자리 자체가 대장 그림에 덮이는 자리 · b_into 대장이 큰 몸 쪽으로 걸어 들어오는 중 (60px/초 넘게)
+##   scene 가르기: s_charge 돌진 · s_enter 등장·뛰기 · s_beat 필살 · s_tell 큰 공격 예고 · s_roar 외침
 ##   rule_ok bm 때 그려진 몸 간격 규칙 (타원)은 지키고 있음 · t1 대장이 화면에 있는 초 · grunt 졸병 하나가 큰 몸을 25% 넘게 덮은 초
 
 const EVERY := 3
@@ -16,7 +19,9 @@ var _tree: SceneTree
 var _p: Player
 var _n := 0
 var _s := {"t": 0.0, "t1": 0.0, "pile": 0.0, "scene": 0.0, "bm": 0.0, "mm": 0.0, "bm_front": 0.0, "bm_back": 0.0, "b_tell": 0.0, "b_rec": 0.0, "b_wait": 0.0,
-	"room": 0.0, "other": 0.0, "none": 0.0, "rule_ok": 0.0, "grunt": 0.0}
+	"room": 0.0, "other": 0.0, "none": 0.0, "rule_ok": 0.0, "grunt": 0.0,
+	"m_hit": 0.0, "m_beside": 0.0, "m_ticket": 0.0, "m_slot": 0.0, "m_free": 0.0, "slot_bad": 0.0, "b_into": 0.0,
+	"s_charge": 0.0, "s_enter": 0.0, "s_beat": 0.0, "s_tell": 0.0, "s_roar": 0.0}
 var _who := {}
 
 
@@ -28,8 +33,17 @@ static func begin(tree: SceneTree, p: Player) -> BossCoverTally:
 	return t
 
 
-static func _on_purpose(e: Enemy) -> bool:
-	return SpawnEntry.rising(e) or EnemyLeap.is_hidden(e) or e.is_charging() or BossFrenzyRoar.roaring(e) or BossBigBeat.active(e) or BossHush.big_tell(e)
+## 일부러인 때의 이름, 아니면 "".
+static func _on_purpose(e: Enemy) -> String:
+	if e.is_charging():
+		return "s_charge"
+	if SpawnEntry.rising(e) or EnemyLeap.is_hidden(e):
+		return "s_enter"
+	if BossBigBeat.active(e):
+		return "s_beat"
+	if BossFrenzyRoar.roaring(e):
+		return "s_roar"
+	return "s_tell" if e.data.is_boss and BossHush.big_tell(e) else ""
 
 
 static func _cover(a: Rect2, b: Rect2) -> float:
@@ -72,14 +86,19 @@ func _tick() -> void:
 		return
 	_s["t"] += dt
 	var plain := false
+	var why := ""
+	var scene := ""
 	var any := false
 	var with_boss: Enemy = null
 	for i in bigs.size():
 		for j in range(i + 1, bigs.size()):
 			if _cover(rects[bigs[i]], rects[bigs[j]]) <= OVER:
 				continue
+			why = _on_purpose(bigs[i])
+			why = _on_purpose(bigs[j]) if why == "" else why
 			any = true
-			if _on_purpose(bigs[i]) or _on_purpose(bigs[j]):
+			if why != "":
+				scene = why
 				continue
 			plain = true
 			if bigs[i] == boss or bigs[j] == boss:
@@ -89,6 +108,7 @@ func _tick() -> void:
 	_s["pile"] += dt
 	if not plain:
 		_s["scene"] += dt
+		_s[scene] += dt
 	elif with_boss == null:
 		_s["mm"] += dt
 	else:
@@ -102,6 +122,24 @@ func _note(boss: Enemy, m: Enemy, half: Vector2, rects: Dictionary, dt: float) -
 	_s["b_tell" if st == EnemyAttack.State.WINDUP else ("b_rec" if st == EnemyAttack.State.RECOVER else "b_wait")] += dt
 	if ((m.global_position - boss.global_position) / CommanderFormation.gap_of(m, boss)).length() >= 1.0:
 		_s["rule_ok"] += dt
+	if boss.velocity.length() > 60.0 and boss.velocity.dot(m.global_position - boss.global_position) > 0.0:
+		_s["b_into"] += dt
+	var me := m.get_instance_id()
+	var how := "m_free"
+	if m.is_stunned() or m.is_frozen():
+		how = "m_hit"
+	elif m.has_meta(BossEscortWalk.BESIDE) and EnemyAttack.now_sec() < float((m.get_meta(BossEscortWalk.BESIDE) as Array)[2]):
+		how = "m_beside"
+	elif CommanderEngage.holder() == me:
+		how = "m_ticket"
+	elif CommanderFormation._slots.has(me):
+		how = "m_slot"
+		var s: Array = CommanderFormation._slots[me]
+		var at := CommanderFormation.fit(CommanderFormation._front.rotated(float(s[0])) * float(s[1]), half, 60.0)
+		at = CommanderFormation.beside(at, boss.global_position - _p.global_position, CommanderFormation.gap_of(m, boss), half, 60.0)
+		if _cover(Rect2((rects[m] as Rect2).position + _p.global_position + at - m.global_position, (rects[m] as Rect2).size), rects[boss]) > OVER:
+			_s["slot_bad"] += dt
+	_s[how] += dt
 	var id := String(m.data.id)
 	_who[id] = float(_who.get(id, 0.0)) + dt
 	var hero := _p.global_position
