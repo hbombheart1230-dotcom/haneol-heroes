@@ -29,7 +29,7 @@ static func play(horn: Enemy, woken: Array[Enemy], d: HornWakeData) -> HornWakeF
 		var e := woken[i]
 		var side := 1.0 if i % 2 == 0 else -1.0  # 한 도장처럼 보이지 않게 번갈아 긋는다
 		var to := Vector2(side, -0.12) * e.body_radius * d.foot_len
-		fx.strokes.add(d.strokes, e.global_position + Vector2(0, d.foot_down) - to * 0.45, to, 0.12, d.foot_k)
+		fx.strokes.add(d.strokes, e.global_position + Vector2(0, e.body_radius * d.foot_down) - to * 0.45, to, 0.12, d.foot_k)
 		fx.strokes.items[-1]["age"] = -d.foot_delay
 	horn.get_parent().add_child(fx)
 	return fx

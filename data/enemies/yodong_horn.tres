@@ -16,7 +16,7 @@
 [ext_resource type="Resource" path="res://data/enemies/draw/gwanggaeto_mid/frozen_stones.tres" id="stones"]
 [ext_resource type="Script" path="res://scripts/data/aura_stroke_set.gd" id="stroke_set"]
 [ext_resource type="Script" path="res://scripts/data/horn_wake_data.gd" id="wake_look"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/murongxi/ice/aura_blizzard.png" id="wind_brush"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/murongxi_hero/blizzard/hook_blizzard_band.png" id="wind_brush"]
 
 [sub_resource type="Resource" id="Horn_call"]
 script = ExtResource("2_attack")
@@ -38,17 +38,17 @@ live_anim = &"l1_attack"
 script = ExtResource("stroke_set")
 painted = ExtResource("wind_brush")
 max_count = 13
-life = 0.75
+life = 0.85
 draw_on = 0.16
 dry_frac = 0.35
-width = 46.0
+width = 54.0
 drift = 0.12
 opacity = 0.95
 ink = Color(0.0941, 0.1608, 0.2118, 1)
-mid = Color(0.3765, 0.6157, 0.7412, 1)
-light = Color(0.8314, 0.9294, 0.949, 1)
+mid = Color(0.62, 0.81, 0.9, 1)
+light = Color(0.96, 0.985, 1, 1)
 mid_from = 0.05
-mid_to = 0.35
+mid_to = 0.4
 
 [sub_resource type="Resource" id="WakeLook"]
 script = ExtResource("wake_look")

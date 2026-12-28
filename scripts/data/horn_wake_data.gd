@@ -17,9 +17,9 @@ extends Resource
 @export var sound_bend: float = 0.18
 @export_group("발밑 자국")
 @export var foot_max: int = 10
-## 자국 길이 (몸 반지름의 몫)와 굵기 배율, 발에서 내려온 자리(px).
-@export var foot_len: float = 3.2
+## 자국 길이 (몸 반지름의 몫)와 굵기 배율, 발 자리 (몸 반지름의 몫, 아래로: 그림자가 0.7).
+@export var foot_len: float = 4.2
 @export var foot_k: float = 0.8
-@export var foot_down: float = 8.0
+@export var foot_down: float = 0.9
 ## 소리가 닿은 뒤에 찍힌다 (초).
 @export var foot_delay: float = 0.1
