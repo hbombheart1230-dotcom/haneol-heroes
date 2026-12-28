@@ -208,7 +208,7 @@ def download_all(state: dict, out_dir: str) -> None:
 
 ## 굽기 구간·맞닿는 순간 (초, 동작 원본 기준), 칸마다 시각 times, 몸 더 돌리기 yaw(도).
 ## 설정의 동작에 있으면 굽기 작업으로 그대로 넘긴다 (bake_sprites.gd·bake_tip.gd).
-TRIM_KEYS = ("start", "end", "strike", "times", "yaw", "live_yaw", "live_face", "live3d_only")  # live3d_only: 3D 동작만 (그림으로 굽지 않음)
+TRIM_KEYS = ("start", "end", "strike", "times", "yaw", "live_yaw", "live_face", "live_level", "live3d_only")  # live3d_only: 3D 동작만 (그림으로 굽지 않음)
 
 
 def write_bake_job(cfg: dict, state: dict) -> str:
@@ -245,6 +245,9 @@ def write_bake_job(cfg: dict, state: dict) -> str:
     }
     path = rel(f"tools/bake/jobs/{cfg['name']}.json")
     os.makedirs(os.path.dirname(path), exist_ok=True)
+    if os.path.exists(path):  # 일감에서 손으로 더한 것(live_clips·무기 묶기·소품)은 다시 만들어도 남긴다 (12-29)
+        with open(path, encoding="utf-8") as f:
+            job = {**json.load(f), **job}
     with open(path, "w", encoding="utf-8") as f:
         json.dump(job, f, ensure_ascii=False, indent=2)
     return path

@@ -81,10 +81,11 @@ func test_dark_ninja_thrust_has_its_own_cells() -> void:
 ## 무기 끝(탄·번쩍임이 나가는 자리)은 몸 가운데보다 겨눈 쪽: 공격 줄을 돌리며 뒤로 찾은 값을 그대로 두면 등 뒤에서 번쩍인다.
 func test_shot_leaves_from_the_front() -> void:
 	for n: String in ["tsushima_wako_a", "tsushima_wako_c", "myeong_skull_ninja", "cc2_frog", "silla_wae_shield", "silla_wae_soldier", "silla_wae_heavy", "yodong_shield",
-			"myeong_dark_ninja", "noryang_assassin", "cc2_insect"]:
+			"myeong_dark_ninja", "noryang_assassin", "cc2_insect", "cc2_stalker"]:
 		var s := load("res://assets/sprites/%s/%s.tres" % [n, n]) as SpriteSheetSet
-		var left := s.tip("attack", 4, 4).x
-		var right := s.tip("attack", 0, 4).x
+		var cell := s.strike_frame("attack")  # 게임이 보는 칸 (EnemySprite.weapon_tip)
+		var left := s.tip("attack", 4, cell).x
+		var right := s.tip("attack", 0, cell).x
 		assert_float(right).override_failure_message("%s: 오른쪽을 치는데 무기 끝이 뒤 (%.0f, 왼쪽 %.0f)" % [n, right, left]).is_greater(left + 10.0)
 
 
@@ -114,7 +115,7 @@ func test_gun_captains_face_forward_in_3d() -> void:
 func test_dark_ninja_idle_first_cell() -> void:
 	var s := load("res://assets/sprites/myeong_dark_ninja/myeong_dark_ninja.tres") as SpriteSheetSet
 	var r := s.packed_regions[0]
-	assert_float(float(r[2]) / r[8]).is_between(0.85, 1.15)
+	assert_float(float(r[2]) / r[8]).is_between(0.95, 1.05)
 
 
 ## 총병 중장 둘의 조총: 쏘는 순간 총구가 손보다 영웅 쪽에 멀리 나오고 옆·위로 서지 않는다 (12-29 총신이 갓 위로 휘었다).
