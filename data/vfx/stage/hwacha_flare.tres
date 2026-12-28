@@ -8,10 +8,10 @@
 script = ExtResource("2_l")
 count = 5
 tall = 1.9
-wide = 0.48
+wide = 0.6
 spread = 0.62
 lean = 0.3
-loose = Vector4(0.3, 0.75, 0.42, 0.09)
+loose = Vector4(0.3, 0.75, 0.42, 0.05)
 root_cut = 0.2
 leave = Vector2(0.38, 0.7)
 colors = PackedColorArray(0.95, 0.42, 0.12, 1, 1, 0.64, 0.22, 1, 0.9, 0.34, 0.1, 1)

@@ -188,7 +188,7 @@ func _grow(i: int, dt: float, out: Array) -> void:
 		_open[i * 4 + q] = float(side[q]) if heat[i * TUFTS] < 0.0 else move_toward(_open[i * 4 + q], float(side[q]), dt * 3.0)
 	for j in TUFTS:
 		var s := _spot[i * TUFTS + j]
-		var want := tuft_size(s / c, side, lot(i, j), j == _first[i]) * lerpf(1.0, 0.3, quiet[i])
+		var want := tuft_size(s / c, side, lot(i, j), j == _first[i], lot(i, j + TUFTS * 3)) * lerpf(1.0, 0.3, quiet[i])
 		var k := i * TUFTS + j
 		heat[k] = want if heat[k] < 0.0 else move_toward(heat[k], want, dt * 1.6)
 		if heat[k] > 0.08:
@@ -199,21 +199,21 @@ func _grow(i: int, dt: float, out: Array) -> void:
 			s.x *= lerpf(1.0, half * 2.0 / c * lerpf(0.4, 1.0, lot(i, j + TUFTS)), ox)  # 트인 옆의 불길이 한 줄로 서지 않게 (33), 위아래도 (34)
 			s.y *= lerpf(1.0, lerpf(0.4, 1.0, lot(i, j + TUFTS * 2)), oy)
 			s = s.limit_length(lerpf(c, c * 0.38, minf(ox, oy)))  # 두 쪽이 트인 모서리는 둥근 선 안에
-			out.append([g.at[i] + s, size, _seed + k * 0.37])
+			out.append([g.at[i] + s, size, _seed + k * 0.37, lerpf(0.55, 1.7, lot(i, j + TUFTS * 4)) if maxf(ox, oy) <= 0.0 else 1.0])  # 안쪽 작은 불은 혀 하나짜리부터 셋짜리까지 (36: 똑같은 두 혀가 칸마다 되풀이됐다)
 
 
 static func wide(size: float) -> float:
 	return lerpf(26.0, 66.0, size)
 
 
-## 불길 하나의 크기 (순수): u = 칸 안 자리 (-0.5~0.5), side = 왼·오른·위·아래 가장자리 (FireGrid.edge), luck = lot, first = 안쪽에도 꼭 하나는 서는 불.
-static func tuft_size(u: Vector2, side: Array, luck: float, first: bool = false) -> float:
+## 불길 하나의 크기 (순수): u = 칸 안 자리 (-0.5~0.5), side = 왼·오른·위·아래 가장자리 (FireGrid.edge), luck = lot, first = 안쪽에도 꼭 하나는 서는 불, inner = 안쪽 불의 크기 제비 (lot은 꼭 서는 불이면 늘 커서 다 같은 크기였다, 36).
+static func tuft_size(u: Vector2, side: Array, luck: float, first: bool = false, inner: float = 0.5) -> float:
 	var near := 0.0
 	near = maxf(near, float(side[0]) * smoothstep(0.05, -0.2, u.x))
 	near = maxf(near, float(side[1]) * smoothstep(-0.05, 0.2, u.x))
 	near = maxf(near, float(side[2]) * smoothstep(0.1, -0.15, u.y))
 	near = maxf(near, float(side[3]) * smoothstep(-0.05, 0.2, u.y))
-	return maxf(near * (0.6 + 0.7 * luck), INNER * (0.4 + 0.75 * luck) if luck > 0.8 or first else 0.0)
+	return maxf(near * (0.6 + 0.7 * luck), INNER * lerpf(0.6, 1.45, inner * inner) if luck > 0.8 or first else 0.0)
 
 
 ## 불길과 연기는 땅 다음에, 위쪽부터 (앞 불길이 뒤 불길을 덮게).
@@ -222,7 +222,7 @@ func _raise(tufts: Array, next: PackedInt32Array) -> void:
 	for f: Array in tufts:
 		var k: float = f[1]
 		var small := FireArt.SMALL if k < 0.6 else 0
-		art.flame(f[0], wide(k), FireArt.TALL * lerpf(0.12, 1.0, k), 1.0, FireArt.LEFT | FireArt.RIGHT | FireArt.FULL | small, f[2])
+		art.flame(f[0], wide(k) * (float(f[3]) if small else 1.0), FireArt.TALL * lerpf(0.12, 1.0, k), 1.0, FireArt.LEFT | FireArt.RIGHT | FireArt.FULL | small, f[2])
 	for i in next:
 		art.wisp(fire.grid.at[i] + _spot[i * TUFTS + 2] * 0.4 + Vector2(0.0, fire.data.cell * 0.12), fire.grid.smoke_part(i), i * 0.37)
 	if fire.ember >= 0:  # 떨어지는 불씨: 꼬리를 끄는 불덩이
