@@ -77,8 +77,10 @@ static func spot(s: PilsalPushPlan.Space, center: Vector2, hero: Vector2, going:
 		return hero
 	var along := off.orthogonal() / r  # 각이 주는 쪽
 	var run := clampf(going.dot(-along) * t.tell * t.lead, -t.lead_max, t.lead_max)
+	var out := maxf(r, rule.wrap_min_px + t.out_px) / r  # 안쪽으로 붙어 돌면 바깥 길 위로 (대장 몸에 겹치지 않게)
 	for i in 6:
-		var at := center + off.rotated(run * (1.0 - i / 6.0) / r)
+		var k := 1.0 - i / 6.0
+		var at := center + off.rotated(run * k / r) * lerpf(1.0, out, k * clampf(absf(run) / 120.0, 0.0, 1.0))
 		if PilsalLassoAnswer._free(s, at):
 			return at
 	return hero

@@ -15,12 +15,14 @@ extends Resource
 ## 영웅이 예고 동안 갈 길의 몫 (1 = 멈추지 않으면 꼭 맞는다) · 가장 멀리 내다보는 px.
 @export var lead: float = 0.95
 @export var lead_max: float = 300.0
+## 떨어지는 자리는 감기는 거리(wrap_min_px)보다 이만큼은 밖.
+@export var out_px: float = 40.0
 @export_group("몸짓 (BossHeldPose)")
 @export var pose: String = "l1_attack"
 ## 동작의 초: 들기 시작 · 치켜든 때 · 휘두르고 난 때.
 @export var pose_from: float = 0.0
-@export var pose_up: float = 0.6
-@export var pose_out: float = 1.1
+@export var pose_up: float = 0.33
+@export var pose_out: float = 0.95
 @export var swing: float = 0.16
 ## 밧줄을 확 당기는 몸짓: 동작 · 뻗은 때 → 당긴 때 · 당기는 초 · 버티는 초.
 @export var yank_pose: String = "l1_attack2"
