@@ -5,7 +5,6 @@ extends Node
 
 const META := &"rider_fx"
 const IDLE := 0.6  ## 이만큼 서 있으면 흙을 마르게 놓아 준다
-const LOOP := 1.1667  ## 달리기 동작 한 바퀴 (초)
 
 var enemy: Enemy
 var data: RiderFxData
@@ -45,9 +44,9 @@ static func strike(e: Enemy) -> bool:
 	return true
 
 
-## 멈춘 자리: 앞발이 버티며 땅이 답한다 (벽·쓰러짐으로 일찍 멎었으면 그 자리, 죽었으면 없음).
+## 멈춘 자리: 앞발이 버티며 땅이 답한다 (벽에 일찍 멎었으면 그 자리). 돌진이 끊겼거나 죽었으면 없음.
 func _stand(d: EnemyAttackData) -> void:
-	if enemy.health.is_dead():
+	if enemy.health.is_dead() or enemy.attack.state != EnemyAttack.State.RECOVER or enemy.attack.data != d:
 		return
 	BossHitFx.play(FxWeightData.data().hit(data.stop, FxWeightData.tier_of(enemy, d)), enemy.global_position + enemy.attack.aim_dir * data.stop_px, d.width * data.stop_k)
 	Feedback.shake_to(data.shake.y)
@@ -80,7 +79,7 @@ func _physics_process(delta: float) -> void:
 		_rest(delta)
 		return
 	var was := _phase
-	_phase = fposmod(_phase + delta * float(rig.body_speed()) * data.strides / LOOP, 1.0)
+	_phase = fposmod(_phase + delta * float(rig.body_speed()) * data.strides / RiderPose.loop(enemy.data), 1.0)
 	var v := enemy.velocity
 	if v.length() < 40.0 or enemy.is_charging():
 		_rest(delta)
@@ -99,9 +98,9 @@ func _rest(delta: float) -> void:
 		_let_go()
 
 
-## 돌진 몸짓(RiderPose)이 달리기 동작을 제 시각(초)으로 틀었다: 이어 달릴 때 발굽이 그 자리부터 맞게.
-func pin(seconds: float) -> void:
-	_phase = fposmod(seconds * data.strides / LOOP, 1.0)
+## 돌진 몸짓(RiderPose)이 달리기 동작을 제 자리(한 바퀴의 몫)로 틀었다: 이어 달릴 때 발굽이 그 자리부터 맞게.
+func pin(k: float) -> void:
+	_phase = fposmod(k * data.strides, 1.0)
 
 
 ## 걸음 시계가 from → to로 가며 mark를 지났나 (순수, 한 바퀴 넘어감 포함).

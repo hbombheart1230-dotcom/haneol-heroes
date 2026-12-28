@@ -3,7 +3,7 @@
 ; 나그네 기마(구연)의 말 (35): 여러 전장에 나오므로 마른 흙.
 [ext_resource type="Script" path="res://scripts/data/rider_fx_data.gd" id="1_r"]
 [ext_resource type="Resource" path="res://data/vfx/flow/soil_palette.tres" id="2_pal"]
-[ext_resource type="Resource" path="res://data/vfx/hit/rider_stop.tres" id="3_stop"]
+[ext_resource type="Resource" path="res://data/vfx/hit/rider_stop_soil.tres" id="3_stop"]
 
 [resource]
 script = ExtResource("1_r")

@@ -28,7 +28,7 @@ extends Resource
 ## 그 자리는 몸에서 가던 쪽으로 이만큼 앞 (버틴 앞발).
 @export var stop_px: float = 66.0
 @export var shake: Vector2 = Vector2(0.1, 0.2)
-## 달리기 동작의 시각 (초): 몸을 모은 자세 · 박차는 발 · 앞발이 닿음 · 버티고 선 자세.
-@export var pose: Vector4 = Vector4(0.27, 0.48, 0.79, 0.9)
+## 달리기 동작 한 바퀴의 몫 (0~1, 구운 시트 길이로 늘려도 같은 자세): 몸을 모은 자세 · 박차는 발 · 앞발이 닿음 · 버티고 선 자세.
+@export var pose: Vector4 = Vector4(0.231, 0.411, 0.677, 0.771)
 ## 멈춘 뒤 버티는 초.
 @export var brake: float = 0.34

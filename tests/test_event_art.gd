@@ -163,7 +163,7 @@ func test_smashed_snow_stays_inside_the_band() -> void:
 	s.set_process(false)
 	s.strike()
 	assert_int(s.bits.size()).is_greater(20)
-	for i in 80:
+	for i in 100:
 		s._process(1.0 / 60.0)
 		for b in s.bits:
 			if not b.mist:
