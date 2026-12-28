@@ -27,22 +27,24 @@ static func front(e: Enemy, r: ChargeRun, body: Vector2) -> Vector2:
 
 ## 닿았다: 몸 앞머리에서.
 static func hit(e: Enemy, r: ChargeRun) -> void:
-	_flash(e, r)
+	_flash(e, r, true)
 	_burst(e, r, r.from.lerp(r.base, clampf(r.elapsed / r.time, 0.0, 1.0)))
 
 
 ## 미끄러짐까지 끝나 섰다 (트윈의 끝 — 누가 끊었으면 안 온다).
 static func stood(e: Enemy, r: ChargeRun) -> void:
 	if not e.health.is_dead() and not e.is_stunned():
-		_flash(e, r)
+		_flash(e, r, false)
 		_burst(e, r, e.global_position)
 
 
-## 병종 번쩍·먹 호 (TroopHitFx)와 땅 울림 (SlamBeat)도 같은 때에 한 번: 미리 피한 돌진이 떠나자마자 울리지 않게.
-static func _flash(e: Enemy, r: ChargeRun) -> void:
+## '맞았다' 그림(TroopHitFx: 번쩍·붓 호)은 정말 맞은 틀에만, 빗나가 선 자리에는 땅 울림(SlamBeat)과 먼지만 (36, 메인 12-29).
+## 끝 틱에는 섰다가 먼저 오고 맞음이 뒤따를 수 있어, 맞음은 늘 그린다. 땅 울림은 한 번.
+static func _flash(e: Enemy, r: ChargeRun, landed: bool) -> void:
+	if landed or not r.flashed:
+		TroopHitFx.strike(e, r.d, int(landed))
 	if not r.flashed:
 		r.flashed = true
-		TroopHitFx.strike(e, r.d)
 		SlamBeat.charge_landed(e, r.d)
 
 

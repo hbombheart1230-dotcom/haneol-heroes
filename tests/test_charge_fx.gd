@@ -33,7 +33,7 @@ func after_test() -> void:
 	GameTime.reset_all()
 
 
-func _launched(id: String, at: Vector2, edit: Callable = Callable()) -> Enemy:
+func _launched(id: String, at: Vector2, edit: Callable = Callable(), stale := false) -> Enemy:
 	hero.global_position = at
 	var e: Enemy = sp.spawn_at(load("res://data/enemies/%s.tres" % id) as EnemyData, Vector2.ZERO)
 	e.set_physics_process(false)
@@ -47,6 +47,7 @@ func _launched(id: String, at: Vector2, edit: Callable = Callable()) -> Enemy:
 	a.hold_left = 0.0
 	assert_bool(a.begin_windup(Vector2.ZERO, hero)).is_true()
 	a._timer = DT * 0.5
+	a.last_hit = stale  # 앞 공격의 옛 값
 	e._physics_process(DT)
 	assert_object(e.charge_run).override_failure_message(id).is_not_null()
 	return e
@@ -147,6 +148,55 @@ func test_the_ground_waits_for_the_body_after_an_early_dodge() -> void:
 	assert_int(n).is_greater(0)
 	ChargeFx.stood(e, r)
 	assert_int(GroundHitFx.shared()._live).is_equal(n)
+	Feedback.instance = was
+
+
+## '맞았다' 그림은 이번 돌진이 맞은 그 틀에만: 앞 공격이 맞았던 옛 값(last_hit)이 남아 있어도 달리는 동안엔 없다.
+func test_a_grunt_flash_belongs_to_this_run() -> void:
+	_flashes("fg_soldier")
+
+
+func test_an_elite_flash_belongs_to_this_run() -> void:
+	_flashes("waegun_elite")
+
+
+func _flashes(id: String) -> void:
+	var was := Feedback.instance
+	_layer()
+	var e := _launched(id, Vector2(0, 200), Callable(), true)
+	var l := PaintFlashLayer.shared()
+	assert_bool(e.attack.last_hit).is_false()
+	assert_int(l.live_count()).is_equal(0)
+	var r := e.charge_run
+	for i in 60:
+		e._physics_process(DT)
+		assert_bool(l.live_count() > 0).is_equal(hero.health.current < 9999)
+		if r.burst:
+			break
+	assert_int(l.live_count()).is_greater(0)
+	Feedback.instance = was
+
+
+## 빗나가 선 자리: 흰 번쩍·붓 호는 없고 (그새 last_hit이 다른 값이 되어도) 땅 울림과 먼지만.
+func test_a_missed_run_never_says_hit() -> void:
+	var was := Feedback.instance
+	for id: String in ["fg_soldier", "waegun_elite", "fg_clan_chief"]:
+		_layer()
+		hero.health.current = 9999
+		var e := _launched(id, Vector2(0, 260), Callable(), true)
+		var r := e.charge_run
+		hero.global_position = Vector2(900, 260)
+		for i in 40:
+			e._physics_process(DT)
+		assert_object(e.charge_run).override_failure_message(id).is_null()
+		assert_int(hero.health.current).is_equal(9999)
+		e.attack.last_hit = true
+		ChargeFx.stood(e, r)
+		assert_bool(r.burst and r.flashed).override_failure_message(id).is_true()
+		assert_int(PaintFlashLayer.shared().live_count()).override_failure_message(id).is_equal(0)
+		if id == "fg_clan_chief":
+			assert_int(GroundHitFx.shared()._live).is_greater(0)
+		e.free()
 	Feedback.instance = was
 
 

@@ -119,3 +119,45 @@ func test_other_strokes_do_not_push() -> void:
 	var b := _el("waki_dry_troop").elite
 	for s: ElementStrokeData in [b.cone, b.push, b.charge, b.cut]:
 		assert_float(s.push_from).is_equal(0.0)
+
+
+## 빗나가면 정예도 졸병도 아무것도 없다. 피해 0인 기술은 맞든 아니든 아무것도 없다.
+func test_nothing_says_hit_when_nobody_was_hit() -> void:
+	var el := _el("mukpo_bees")
+	var l: PaintFlashLayer = auto_free(PaintFlashLayer.new())
+	TroopHitFx.play(l, _enemy(true, el), false)
+	assert_int(l.live_count()).is_equal(0)
+	var l2: PaintFlashLayer = auto_free(PaintFlashLayer.new())
+	TroopHitFx.play(l2, _enemy(false, el), false)
+	assert_int(l2.live_count()).is_equal(0)
+	for elite in [true, false]:
+		var e := _enemy(elite, el)
+		e.attack.data.damage = 0
+		var l3: PaintFlashLayer = auto_free(PaintFlashLayer.new())
+		TroopHitFx.play(l3, e)
+		assert_int(l3.live_count()).is_equal(0)
+
+
+## 총구·손끝 번쩍은 쏜 것이지 맞은 것이 아니라 그대로.
+func test_muzzle_does_not_need_a_hit() -> void:
+	var e := _enemy(false, null)
+	e.attack.data.kind = K.SHOOT
+	e.attack.data.shot_look = ShotLookData.new()
+	var l: PaintFlashLayer = auto_free(PaintFlashLayer.new())
+	TroopHitFx.play(l, e, false)
+	assert_int(l.live_count()).is_equal(3)
+
+
+## 실제 '먹비 장막': 피해가 없고 제 그림(장막)이 있다.
+func test_ink_rain_curtain_is_no_hit() -> void:
+	var found := false
+	for a: EnemyAttackData in _curtains():
+		found = true
+		assert_int(a.damage).is_equal(0)
+		assert_float(a.curtain_radius).is_greater(0.0)
+	assert_bool(found).is_true()
+
+
+func _curtains() -> Array:
+	var d := load("res://data/enemies/mk_frog.tres") as EnemyData
+	return d.patterns.filter(func(a: EnemyAttackData) -> bool: return a.curtain_px > 0.0)
