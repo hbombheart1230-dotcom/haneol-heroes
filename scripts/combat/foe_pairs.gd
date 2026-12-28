@@ -90,7 +90,7 @@ func tick(delta: float) -> void:
 	if hero == null:
 		return
 	free_for = 0.0 if HeroBound.now(hero as Player) else free_for + delta
-	if step != Step.REST and free_for <= 0.0 and _landed():  # 협공이 맞아서 날아간 것: 여기서 끝난 협공이다 (쉼을 다 쉰다 — 미룸으로 치면 2초 만에 또 온다)
+	if step != Step.REST and (free_for <= 0.0 or (with_boss and _shaken(waiter))) and _landed():  # 협공이 맞아서 날아간 것: 여기서 끝난 협공이다 (쉼을 다 쉰다 — 미룸으로 치면 2초 만에 또 온다)
 		_drop()
 		done += int(step == Step.AMBUSH)
 		_rest(_every())

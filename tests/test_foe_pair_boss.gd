@@ -220,6 +220,20 @@ func test_breaking_it_earns_the_full_rest() -> void:
 	assert_int(boss.attack.state).is_equal(S.READY)
 
 
+## 대장의 찌르기가 떨어지자마자 무력화되면: 끝난 협공이다 (2초 뒤 또 오지 않는다).
+func test_a_break_right_after_the_thrust_still_rests() -> void:
+	_fight("yodong_402", 1)
+	_run(12.0, func() -> bool: return pairs.step == FoePairs.Step.AMBUSH)
+	assert_int(pairs.step).is_equal(FoePairs.Step.AMBUSH)
+	boss.attack.cancel()
+	boss.attack.strikes += 1
+	boss._stun_left = 2.0
+	_run(DT * 1.5)
+	assert_int(pairs.step).is_equal(FoePairs.Step.REST)
+	assert_int(pairs.done).is_equal(1)
+	assert_float(pairs.left).is_greater(FoePairs.table().boss_every(1) - 1.0)
+
+
 ## 전장 장치의 예고가 떠 있으면 시작하지 않는다.
 func test_it_waits_for_the_stage_hazard() -> void:
 	_fight("yodong_402", 1)
