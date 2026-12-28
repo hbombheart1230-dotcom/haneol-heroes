@@ -15,9 +15,6 @@ const FINAL_K := 1.2  ## 막타 크기 (셋째 0.9와 차이를 크게)
 const WIDTH_K := 0.9  ## 맞는 폭 = 막타 초승달 보이는 폭(현) × 이 값 + 적 몸 어림 ON_LINE_PAD×2 (보이는 폭의 90~105%)
 const ON_LINE_PAD := 8.0
 
-static var _cache: Dictionary = {}
-
-
 ## total초 뒤 막타 판정 순간 (cast 시작 기준). 앞 셋은 막타 날아감이 시작되기 BREATH 전부터 0.1초 간격으로 출발.
 static func fire(s: BladeStormSkill, ctx: SkillContext, center: Vector2, dir: Vector2, total: float, dmg_hit: Callable, draw := true) -> void:
 	if ctx == null:
@@ -27,25 +24,48 @@ static func fire(s: BladeStormSkill, ctx: SkillContext, center: Vector2, dir: Ve
 	for j in (3 if draw else 0):
 		var start := maxf(total - BREATH - FLY - (2 - j) * GAP, 0.0)
 		_later(ctx, start, func() -> void:
-			_fly(s, ctx, _data(l.last, FLY), center, dir, SIZES[j], FLY))
+			_fly(s, ctx, center, dir, SIZES[j], FLY))
 	_later(ctx, total, func() -> void:
 		if draw:
-			_fly(s, ctx, _data(l.last, FINAL_FLY), center, dir, FINAL_K, FINAL_FLY)
+			_fly(s, ctx, center, dir, FINAL_K, FINAL_FLY)
 			_trace(s, ctx, center, dir)
 		_pierce(s, ctx, center, dir, dmg_hit))
 
 
-## 서 있던 큰 푸른 초승달(YiCrescentFx.last)과 같은 그림·같은 각, 크기만 size배. 배(바깥 날)가 칼끝 FROM에서 line_len까지 나아간다.
-static func _fly(s: BladeStormSkill, ctx: SkillContext, d: BladeCutData, center: Vector2, dir: Vector2, size: float, flight: float) -> void:
-	if ctx.fx == null or d == null:
-		return
-	var deg := arc_deg(s)
-	var r := final_radius(s) * size / FINAL_K  # 막타(FINAL_K)의 현 = 맞는 줄 폭, 앞 셋은 그 비율로
-	var fx := YiCrescentFx.cone(ctx, ctx.fx, d, center + dir * (FROM - r), dir, r, deg, 1.0, s.look.crescent)
-	if fx == null:
-		return
-	var tw := fx.create_tween()
-	tw.tween_property(fx, "global_position", fx.global_position + dir * (s.line_len - FROM), flight)
+## 완성 칼바람 막타와 같은 붓획(남색 몸 + 은백 앞날 + 안쪽 마른 가닥) 초승달이, 폭은 그대로 칼끝 FROM에서 line_len까지 가속하며 날아간다.
+static func _fly(s: BladeStormSkill, ctx: SkillContext, center: Vector2, dir: Vector2, size: float, flight: float) -> void:
+	var l := s.look.crescent
+	var k := size / FINAL_K
+	var chord := visible_width(s) * k
+	var sw := YiFinisherFrame.get_default().swing_final.duplicate() as SwingStripData
+	sw.draw = 0.04
+	sw.peak_at = 1.0
+	sw.hold = flight
+	sw.dry = 0.08
+	var m := GrowthStep.k(l.thick_by_stage, s.vfx_level) * k
+	for g: Array in [[l.streak_tex, 36.0 * m, 0.6, 7.0, 0.02, 0.98, 1.0, 0.15, 8, 4], [l.final_stroke_tex, 30.0 * m, 0.8, -2.0, 0.14, 0.72, 0.98, 0.25, 8, 3], [l.final_stroke_tex, 20.0 * m, 0.8, -40.0, 0.2, 0.7, 0.78, 0.45, 7, 9]]:
+		var n := YiBowStroke.spawn(ctx, g[0], sw.duplicate() as SwingStripData, center, dir, 1.0, s.line_len, 1.0, g[1])
+		if n == null:
+			return
+		n.cres_th = g[1]
+		n.cres_exp = g[2]
+		n.cres_out = g[3]
+		n.cres_x0 = g[4]
+		n.cres_x1 = g[5]
+		n.cres_t0 = g[4]
+		n.cres_t1 = g[5]
+		n.cres_chord = chord * g[6]
+		n.cres_chord0_k = 1.0  # 폭은 그대로 (줄 위를 나는 칼날)
+		n.cres_dry = g[7]
+		n.cres_strands = g[8]
+		n.cres_seed = g[9]
+		n.arc_half = 0.1
+		n.arc_r = s.line_len
+		n.fly_r0 = FROM + 40.0
+		n.fly_t0 = 0.0
+		n.fly_t = flight
+		n.z_as_relative = false
+		n.z_index = 2  # 적 위, 순신 아래
 
 
 static func _trace(s: BladeStormSkill, ctx: SkillContext, center: Vector2, dir: Vector2) -> void:
@@ -55,7 +75,8 @@ static func _trace(s: BladeStormSkill, ctx: SkillContext, center: Vector2, dir: 
 
 ## 줄 위 적: 초승달이 지나는 순간(거리/속도 뒤) 아직 줄 안이면 맞는다. 처음 맞은 적 자리에 먹 튐 한 번.
 static func _pierce(s: BladeStormSkill, ctx: SkillContext, center: Vector2, dir: Vector2, dmg_hit: Callable) -> void:
-	var speed := (s.line_len - FROM) / FINAL_FLY
+	var r0 := FROM + 40.0
+	var rc := YiBowStroke.crescent_rc(0.0, visible_width(s))
 	var splashed := [false]
 	for en in ctx.enemies_in_radius(center, s.line_len + 40.0):
 		var rel := en.global_position - center
@@ -63,9 +84,10 @@ static func _pierce(s: BladeStormSkill, ctx: SkillContext, center: Vector2, dir:
 		if along < 0.0 or along > s.line_len:
 			continue
 		var id := en.get_instance_id()  # 번호로 쥔다: 나는 동안 지워진 적을 쥔 람다는 오류 줄을 낸다
-		var r := final_radius(s)  # 그림(_fly)과 같은 반경
-		var lag := r - sqrt(maxf(r * r - minf(absf(rel.dot(dir.orthogonal())), r) ** 2, 0.0))  # 초승달 호는 옆으로 갈수록 배보다 뒤: 그림이 그 자리를 지날 때 맞는다
-		TickDelay.after(ctx.player, minf(maxf(along - FROM + lag, 0.0) / speed, FINAL_FLY), func() -> void:  # 그림이 멎는 틀(FINAL_FLY) 뒤로 넘기지 않는다
+		var y := minf(absf(rel.dot(dir.orthogonal())), rc * 0.9)
+		var lag := rc - sqrt(rc * rc - y * y)  # 초승달 호는 옆으로 갈수록 앞날보다 뒤: 그림이 그 자리를 지날 때 맞는다
+		var kk := clampf((along + lag - r0) / maxf(s.line_len - r0, 1.0), 0.0, 1.0)  # 앞날 = r0 + (끝-r0)·k^1.6 (YiBowStroke 가속)
+		TickDelay.after(ctx.player, pow(kk, 1.0 / 1.6) * FINAL_FLY, func() -> void:
 			var who: Enemy = instance_from_id(id) if is_instance_id_valid(id) else null
 			if ctx.stopped or who == null or not is_instance_valid(ctx.player) or ctx.player.is_dead():
 				return
@@ -75,20 +97,6 @@ static func _pierce(s: BladeStormSkill, ctx: SkillContext, center: Vector2, dir:
 			if not splashed[0] and s.vfx_hit != null and not (who.reaction != null and who.reaction.is_down()):  # 누운 몸이 첫 먹 튐을 가져가지 않는다
 				splashed[0] = true
 				Feedback.vfx_burst(s.vfx_hit, who.global_position, dir, s.vfx_level))
-
-
-## 날아가는 초승달 자료: 그어지는 0.04초, 나는 동안 머물고, 끝에서 0.08초에 사라진다.
-static func _data(src: BladeCutData, flight: float) -> BladeCutData:
-	var key := "%d:%d" % [src.get_instance_id(), roundi(flight * 1000.0)]
-	if not _cache.has(key):
-		var d := src.duplicate() as BladeCutData
-		d.draw = 0.04
-		d.hold = flight
-		d.dry = 0.08
-		d.span = 2.0
-		d.start_k = 0.6
-		_cache[key] = d
-	return _cache[key]
 
 
 static func _later(ctx: SkillContext, delay: float, fn: Callable) -> void:
