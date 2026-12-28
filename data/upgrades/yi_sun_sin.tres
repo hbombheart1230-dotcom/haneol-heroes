@@ -88,11 +88,11 @@ value = 1.0
 [sub_resource type="Resource" id="Up_haeryong_deep"]
 script = ExtResource("2_up")
 id = &"haeryong_deep"
-word = "용 한 마리 더"
+word = "용이 한 번 더"
 row = &"many"
-line = "용이 한 마리 더 나간다"
+line = "용이 한 번 더 문다"
 title = "해룡참 · 여러 용"
-description = "용이 한 마리 더 나간다"
+description = "용이 한 번 더 문다"
 icon = ExtResource("icon_haeryong_deep")
 color = Color(0.2, 0.5, 0.9, 1)
 max_stacks = 3
