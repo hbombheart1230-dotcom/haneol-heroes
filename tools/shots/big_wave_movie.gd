@@ -39,7 +39,7 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 	if not _jumped and want > 2 and w and w.phase == WaveRunner.Phase.GAP:
 		_jumped = true
 		w.index = want - 2  # 다음에 시작하는 물결 = want
-	var stand := _a.size() > 4 and w and w.number() == want and w.phase != WaveRunner.Phase.GAP and m.state.is_playing()
+	var stand: bool = _a.size() > 4 and w and w.number() == want and w.phase != WaveRunner.Phase.GAP and m.state.is_playing()
 	if stand:
 		bot.player.set_move_input(Vector2.ZERO)  # 줄 영상: 영웅이 서 있어야 어디서부터 쏘는지 보인다 (봇은 줄 안으로 파고든다)
 	else:
