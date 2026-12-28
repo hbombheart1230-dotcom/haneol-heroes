@@ -26,6 +26,7 @@ extends Resource
 ## 동작마다 무기 끝 위치 (칸 가운데 기준 px, [방향 × 프레임 수 + 프레임]). 공격·던지기만, 나머지는 빈 배열.
 @export var tips: Array[PackedVector2Array] = []
 ## 동작마다 몇 방향 옆 줄의 그림을 쓰는지 (없으면 0). 몸을 옆으로 틀고 겨누는 활 동작에서 활이 과녁을 보게 (12-29, 3D의 clip "yaw"와 같은 일).
+## 그림만 옮긴다: tips는 겨누는 쪽으로 걸어 잰 자리라 원래 방향 줄을 쓴다 (화살이 나가는 자리·지나는 길은 그대로).
 @export var row_shifts: PackedInt32Array = PackedInt32Array()
 
 
@@ -124,7 +125,7 @@ func tip(anim: String, dir: int, frame: int) -> Vector2:
 	var i := anim_names.find(anim)
 	if i < 0 or i >= tips.size() or tips[i].is_empty():
 		return Vector2.INF
-	var k := row(i, dir) * frame_counts[i] + clampi(frame, 0, frame_counts[i] - 1)
+	var k := dir * frame_counts[i] + clampi(frame, 0, frame_counts[i] - 1)
 	return tips[i][k] if k >= 0 and k < tips[i].size() else Vector2.INF
 
 

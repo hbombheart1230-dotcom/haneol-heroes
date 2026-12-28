@@ -71,7 +71,8 @@ func test_sheets_sharing_a_packed_texture_share_its_regions() -> void:
 			assert_that(regions).override_failure_message("%s %s: regions differ for %s" % [p, s.anim_names[i], key]).is_equal(seen[key])
 
 
-## 활잡이 (12-29): 쏘는 동작은 두 방향 옆 줄을 쓴다 (활이 과녁 쪽). 다른 동작은 그대로, 활 끝 자리도 같은 줄.
+## 활잡이 (12-29): 쏘는 동작은 두 방향 옆 줄을 쓴다 (활이 과녁 쪽). 다른 동작은 그대로.
+## 화살이 나가는 자리(tip)는 옮기지 않는다: 옮기면 화살이 옆으로 비켜 나가 맞는 사람이 달라진다 (독립 검토).
 func test_bow_attack_uses_the_row_two_directions_on() -> void:
 	for id: String in ["biryeo_archer", "jurchen_archer", "silla_wae_archer", "tsushima_archer", "yodong_archer"]:
 		var s := load("res://assets/sprites/%s/%s.tres" % [id, id]) as SpriteSheetSet
@@ -81,4 +82,4 @@ func test_bow_attack_uses_the_row_two_directions_on() -> void:
 			assert_that(s.frame_texture("attack", d, 5).region).override_failure_message(id) \
 				.is_equal(plain.frame_texture("attack", (d + 2) % 8, 5).region)
 			assert_that(s.frame_texture("run", d, 0).region).override_failure_message(id).is_equal(plain.frame_texture("run", d, 0).region)
-			assert_vector(s.tip("attack", d, 5)).is_equal(plain.tip("attack", (d + 2) % 8, 5))
+			assert_vector(s.tip("attack", d, 5)).is_equal(plain.tip("attack", d, 5))
