@@ -125,6 +125,10 @@ func choose(a: AutoAttack, nodes: Array, far: float) -> Node2D:
 			cos(deg_to_rad(AimKeepData.get_default().dash_deg)))
 		if ahead:
 			return ahead
+	if h and d.aim_reach > 0.0 and not on_screen(h, view_of(a.player, d)):  # 살짝 나간 적: 코앞의 보이는 적이 먼저, 못 치는 틈이면 놓는다
+		var close := _best(nodes, from, AimKeepData.get_default().close_px, Vector2.ZERO, 0.0, view_of(a.player, d), -2.0)
+		if close or not AimView.fights(h):
+			h = null
 	if h and (d.use_ranged or h.global_position.distance_to(from) <= d.melee_range):
 		return h
 	var n: Enemy = null
@@ -138,7 +142,8 @@ func choose(a: AutoAttack, nodes: Array, far: float) -> Node2D:
 	if n == null and far > d.ranged_range:
 		n = first(a, nodes, far, false)  # 사거리 밖은 가장 가까운 적 (사용자 12-23)
 	n = _same(a, n)
-	if n == null and d.aim_reach > 0.0:
+	var big_seen := _left_sec > 0.0 and is_instance_valid(_left_big) and seen(_left_big, from, view_of(a.player, d))
+	if n == null and d.aim_reach > 0.0 and not big_seen:  # 막 떠난 큰 적이라도 보이면 화면 밖은 안 친다
 		n = unseen(from, nodes, d.aim_reach)
 	return n if n or old is Enemy else old  # Enemy가 아닌 것(시험용 마디)은 예전 규칙
 

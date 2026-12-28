@@ -202,7 +202,12 @@ func test_unseen_foe_that_is_not_coming_is_left_alone() -> void:
 	safe.phase_invuln = 1.0
 	var gathering := _foe(at, func(d: EnemyData) -> void: d.is_boss = true)
 	gathering.set_meta(BossBreakCheck.UNTIL, EnemyAttack.now_sec() + 5.0)
-	for e in [fixed, rising, safe, gathering]:
+	var ring := _foe(at)  # 이미 자리를 잡은 제자리 대형
+	var hold := FormationData.new()
+	hold.move = FormationData.Move.HOLD
+	ring.formation = FormationBrain.new(hold, null, at, Vector2.LEFT)
+	ring.formation._held = true
+	for e in [fixed, rising, safe, gathering, ring]:
 		assert_object(RangedAim.target(a, [e])).is_null()
 	assert_object(RangedAim.target(a, [_foe(at, func(d: EnemyData) -> void: d.is_boss = true)])).is_not_null()  # 다가오는 대장은 친다
 
@@ -218,6 +223,18 @@ func test_foe_on_the_edge_keeps_the_aim() -> void:
 	for x in [-5.0, 15.0, -5.0, 25.0]:
 		edge.global_position.x = v.end.x + x
 		assert_object(RangedAim.target(a, [edge, other])).is_same(edge)
+
+
+## 큰 적이 화면 밖으로 살짝 나갔을 때는 코앞의 보이는 적이 먼저.
+func test_close_foe_before_big_one_past_the_edge() -> void:
+	var rig: Array = await _seen_rig()
+	var a: AutoAttack = rig[0]
+	var v: Rect2 = rig[1]
+	var boss := _foe(Vector2(v.end.x + 15.0, 0), func(d: EnemyData) -> void: d.is_boss = true)
+	a.keep.commit(a.player, a.data, boss)
+	assert_object(RangedAim.target(a, [boss, _foe(Vector2(0, -300))])).is_same(boss)
+	var close := _foe(Vector2(0, 90))
+	assert_object(RangedAim.target(a, [boss, close])).is_same(close)
 
 
 ## 기술의 겨누기는 그대로: 화면 밖 적은 고르지 않는다.
