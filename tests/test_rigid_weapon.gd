@@ -171,3 +171,13 @@ func test_shaman_staff_is_bound_to_the_hand() -> void:
 
 func test_chieftain_mace_is_bound_to_the_hand() -> void:
 	assert_int(_bound_in_packed("jurchen_chieftain", "jurchen_chieftain")).is_greater(950)
+
+
+## 칸마다 무기 끝 쪽 (12-28): 정한 방향이 먼저, 안 정한 칸·설정 없는 동작은 그대로(0), 오른쪽 = 몸이 +Z를 볼 때 -X.
+func test_aim_dir_per_cell_and_direction() -> void:
+	var anim := {"aims": [null, [1, 0]], "aims_dirs": {"6": [null, [0, 0, 1]]}}
+	assert_vector(LevelWeapon.aim_dir(anim, 0, 0)).is_equal(Vector3.ZERO)
+	assert_vector(LevelWeapon.aim_dir(anim, 0, 1)).is_equal_approx(Vector3(0, 0, 1), Vector3.ONE * 0.001)
+	assert_vector(LevelWeapon.aim_dir(anim, 6, 1)).is_equal_approx(Vector3(-1, 0, 0), Vector3.ONE * 0.001)
+	assert_vector(LevelWeapon.aim_dir(anim, 0, 5)).is_equal(Vector3.ZERO)
+	assert_vector(LevelWeapon.aim_dir({}, 0, 0)).is_equal(Vector3.ZERO)

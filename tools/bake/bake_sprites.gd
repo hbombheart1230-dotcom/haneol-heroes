@@ -221,7 +221,6 @@ func _bake(job: Dictionary) -> void:
 	var ap := _setup(job)
 	if _shield:  # 방패 자리는 뼈의 세계 좌표가 필요: 장면에 든 뒤부터
 		await process_frame
-	var FRAME: int = int(job["frame"])
 	var out_dir := "res://assets/sprites/%s" % job["name"]
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out_dir))
 	var meta: Array = []
@@ -229,6 +228,8 @@ func _bake(job: Dictionary) -> void:
 		if anim.get("live3d_only", false):  # 3D에서만 쓰는 동작 (예: 대장 사망 — 넘어지지 않아 그림이 나올 일이 없다)
 			continue
 		var frames: int = int(anim["frames"])
+		var FRAME := int(anim.get("frame", job["frame"]))  # "frame": 이 동작만 큰 칸 (그림 밀도 같음, 치켜든 팔이 잘리지 않게)
+		_set_cell(job, FRAME)
 		var nd := mini(int(job.get("dirs", DIRS)), DIRS)  # "dirs": 앞의 몇 방향만 (아군 기병은 오른쪽 한 줄)
 		var sheet := Image.create(FRAME * frames, FRAME * nd, false, Image.FORMAT_RGBA8)
 		var pose := String(anim.get("src", "")) == ""  # 동작 없는 모델: 쉬는 자세 + 통째 흔들기 (BakeWobble)
@@ -250,6 +251,7 @@ func _bake(job: Dictionary) -> void:
 			var sd := Vector2.from_angle((d + int(job.get("dir_first", 0))) * TAU / DIRS)  # "dir_first": 줄 0이 바라보는 방향 (보병 벽은 위 = 6)
 			_face = atan2(sd.x, sd.y)
 			_pivot.rotation.y = _face + BakeTip.yaw_offset(anim)
+			var row: Array[Image] = []
 			for f in frames:
 				if pose:
 					_model.transform = BakeWobble.transform(_model_rest, anim.get("wobble", {}), f, frames)
@@ -266,6 +268,8 @@ func _bake(job: Dictionary) -> void:
 					ProcGallop.pose(_skel, job["gallop"], _gallop, anim["key"], f, frames)
 				if anim.has("level"):  # 겨누는 것의 끝을 앞쪽 수평으로 (총병)
 					LevelWeapon.apply(_pivot, _skel, anim["level"], Basis(Vector3.UP, _face) * Vector3(0, 0, 1))
+				if anim.has("aims"):  # 칸마다 무기 끝이 향할 쪽 (LevelWeapon.aim_dir, 없는 적은 그대로)
+					LevelWeapon.aim(_pivot, _skel, anim, d, f, _face)
 				if _shield:
 					ShieldProp.place(_shield, _skel, job["shield"], String(anim.get("shield", "hold")), float(f) / maxi(frames - 1, 1), _face)
 				await RenderingServer.frame_post_draw
@@ -276,17 +280,34 @@ func _bake(job: Dictionary) -> void:
 				img.convert(Image.FORMAT_RGBA8)
 				if want_tips:
 					tips.append(_tip(img))
-				sheet.blit_rect(img, Rect2i(0, 0, FRAME, FRAME), Vector2i(f * FRAME, d * FRAME))
+				row.append(img)
+			if anim.has("snap"):  # 발을 땅 줄에 (BakeSnap)
+				var dy := BakeSnap.shifts(PackedInt32Array(row.map(BakeSnap.low)), anim["snap"])
+				for f in frames:
+					row[f] = BakeSnap.moved(row[f], dy[f])
+					if want_tips:
+						tips[d * frames + f] += Vector2(0, dy[f])
+			for f in frames:
+				sheet.blit_rect(row[f], Rect2i(0, 0, FRAME, FRAME), Vector2i(f * FRAME, d * FRAME))
 		var png := "%s/%s.png" % [out_dir, anim["key"]]
 		sheet.save_png(ProjectSettings.globalize_path(png))
 		_write_import(png, float(job.get("lossy_quality", 0.5 if _post else 0.75)))
 		meta.append({"key": anim["key"], "png": png, "frames": frames, "fps": float(anim["fps"]), "loop": anim["loop"],
 			"strike": BakeTip.strike_frame(anim, win, frames, anim["loop"]), "tips": tips})
 		print("baked ", png)
-	_write_set(job["name"], out_dir, meta, FRAME)
+	_write_set(job["name"], out_dir, meta, int(job["frame"]))
 	_vp.queue_free()
 	if _post:
 		_post.queue_free()
+
+
+## 칸 크기를 바꾼다: 화면이 보는 넓이도 같은 비로 (그림 밀도·칸 가운데 그대로).
+func _set_cell(job: Dictionary, px: int) -> void:
+	_vp.size = Vector2i(px, px)
+	_cam.size = float(job["ortho_size"]) * px / float(job["frame"])
+	if _post:
+		_post.size = _vp.size
+		(_post.get_child(0) as TextureRect).size = Vector2(_vp.size)
 
 
 ## 무기 끝 (칸 가운데 기준 px): 오른손에서 모델 앞쪽(+Z)으로 걸어 마지막 불투명 픽셀.
