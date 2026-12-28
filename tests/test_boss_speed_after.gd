@@ -72,6 +72,18 @@ static func _want(d: EnemyData, level: String) -> EnemyData:
 	return BossSpeed.with_speed(BossSpeed.with_speed(d, BossSpeed.tune_of(d), {}, false, true), _level(level), {}, true)
 
 
+## 광폭 뒤 예고 바닥 (frenzy_tell_by_level, 12-28): 기대에도 같은 바닥 — 광폭 전 예고보다 늘지는 않는다. 바닥이 없으면 그대로.
+static func _floored(post: Array, pre: Array) -> Array:
+	for i in post.size():
+		var a := post[i] as EnemyAttackData
+		var b := pre[i] as EnemyAttackData
+		while a and b:
+			a.windup = maxf(a.windup, minf(b.windup, a.frenzy_tell(0)))
+			a = a.follow_up
+			b = b.follow_up
+	return post
+
+
 func _spawn(d: EnemyData) -> Enemy:
 	sp.boss_data = BossSpeed.apply(d)
 	sp.boss_spawned_once = false  # 조합마다 새 대장 (게임 길 그대로 spawn_boss)
@@ -97,7 +109,7 @@ func test_nine_combos_follow_post_level_only() -> void:
 				assert_bool(BossFrenzy.check(e, 0.01)).override_failure_message(tag + " check").is_true()
 				assert_bool(e.has_meta(BossFrenzy.PENDING)).is_false()
 				var after := _beat(e.attack.patterns)
-				var want := _beat(BossFrenzySkill.swapped(GiantForm.reach_list(e, _want(d, post).patterns), e.data, 0))  # 거인 변신 (모용희: 예고 덧붙임·밟기)·바꿔 넣은 새 기술 (시마즈 십자 베기 12-23)은 빠르기가 아닌 광폭 변화라 기대에도 같이
+				var want := _beat(BossFrenzySkill.swapped(GiantForm.reach_list(e, _floored(_want(d, post).patterns, _want(d, pre).patterns)), e.data, 0))  # 거인 변신 (모용희: 예고 덧붙임·밟기)·바꿔 넣은 새 기술 (시마즈 십자 베기 12-23)은 빠르기가 아닌 광폭 변화라 기대에도 같이
 				print("[speed-after] %-22s pre %-6s post %-6s beat %.2f -> %.2f (want %.2f)" % [d.id, pre, post, before, after, want])
 				assert_float(after).override_failure_message("%s after %.2f want %.2f" % [tag, after, want]).is_equal_approx(want, want * TOL)
 				if pre == post:

@@ -42,4 +42,4 @@ static func plain_after(e: Enemy, d: EnemyAttackData) -> EnemyAttackData:
 		return d
 	var fr: BossFrameData = e.data.boss_feel.frame if e.data and e.data.boss_feel else null
 	var lo := Vector2(fr.read_min_windup, fr.chain_min_tell) if fr else Vector2(post.read_floor, post.chain_floor)
-	return BossSpeed.attack_at(d, post, lo)
+	return BossSpeed.attack_at(d, post, lo, e.difficulty_mode)

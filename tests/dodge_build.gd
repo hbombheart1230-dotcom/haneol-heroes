@@ -159,7 +159,7 @@ static func frenzy_list(e: EnemyData, list: Array, diff: int) -> Array:
 		return list
 	var after := BossSpeedAfter.active()
 	if after:
-		list = BossSpeedAfter.list_for(list)
+		list = BossSpeedAfter.list_for(list, diff)
 	if feel.frame:
 		var m := 1.0 if after else feel.frame.frenzy_cooldown_mult
 		if m != 1.0:

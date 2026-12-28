@@ -13,6 +13,8 @@ var size := Vector2(720, 1280)
 var arms: Array[SetPieceStroke] = []
 var nodes: Array[Dictionary] = []  ## {arm, at, tip(줄기가 닿는 때), t(줄기 위 몫), leaf, bunch, burst, r}
 var big := Vector2.ZERO  ## 큰 송이가 달린 자리
+var starts := PackedFloat32Array()  ## 줄기마다 돋기 시작하는 때: 갈래는 붙은 줄기가 갈래목까지 자란 뒤 (공중에서 먼저 돋지 않게)
+var dry := PackedVector2Array()  ## 줄기마다 걷히는 [시작, 끝]: 끝에서부터. 갈래는 붙은 줄기의 끝이 갈래목을 지나기 전에 다 걷힌다
 var _hero := Vector2(-9999, -9999)
 
 
@@ -26,6 +28,7 @@ func aim(base: Array[SetPieceStroke], foes: PackedVector2Array, hero: Vector2, g
 	arms.clear()
 	for s in base:
 		arms.append(_bent(s, foes, hero))
+	_order()
 	_place(grip)
 
 
@@ -61,6 +64,54 @@ func _bent(s: SetPieceStroke, foes: PackedVector2Array, hero: Vector2) -> SetPie
 		if score >= d.hero_room + 1.0:
 			break
 	return best
+
+
+## 돋는 차례와 걷히는 차례 (그림만, 판정은 획의 때 그대로).
+func _order() -> void:
+	starts.clear()
+	dry.clear()
+	var on: Array[Vector2] = []  # (붙은 줄기 번호, 그 줄기 위 몫)
+	var kids := PackedInt32Array()  # 제게서 난 갈래의 깊이
+	for i in arms.size():
+		var root := arms[i].at(0.0, size)
+		var best := INF
+		var where := Vector2(-1, 0)
+		for j in i:
+			var c := arms[j].curve(size)
+			var off := c.get_closest_offset(root)
+			var far := c.sample_baked(off, true).distance_to(root)
+			if far < best:
+				best = far
+				where = Vector2(j, off / maxf(c.get_baked_length(), 0.001))
+		on.append(where)
+		kids.append(0)
+		starts.append(arms[i].from_u if where.x < 0.0 else maxf(arms[i].from_u, reach_u(int(where.x), where.y)))
+	for i in range(arms.size() - 1, 0, -1):
+		var p := int(on[i].x)
+		kids[p] = maxi(kids[p], kids[i] + 1)
+	for i in arms.size():
+		var from := d.fade.x + d.dry_step * kids[i]
+		var to := d.fade.y - 0.05
+		if on[i].x >= 0.0:
+			var up := dry[int(on[i].x)]
+			to = lerpf(up.x, up.y, 1.0 - on[i].y)
+		dry.append(Vector2(from, to))
+
+
+## 줄기 a의 그려지는 머리가 몫 t에 닿는 때.
+func reach_u(a: int, t: float) -> float:
+	return lerpf(starts[a], arms[a].to_u, t)
+
+
+## 줄기 a가 지금 보이는 몫 (0~1, 뿌리에서): 돋을 때 늘고, 걷힐 때 끝에서부터 준다.
+func shown(a: int, u: float) -> float:
+	return clampf((u - starts[a]) / maxf(arms[a].to_u - starts[a], 0.001), 0.0, 1.0) * (1.0 - clampf((u - dry[a].x) / maxf(dry[a].y - dry[a].x, 0.001), 0.0, 1.0))
+
+
+## 적에게 뻗는 잔가지: 줄기 몫 t에서 돋아 [돋기 시작, 발에 닿는 때]. 줄기가 거기까지 자란 뒤에만.
+func twig(a: int, t: float, touch: float, run: float) -> Vector2:
+	var from := maxf(touch - run, reach_u(a, t) + d.twig_wait)
+	return Vector2(from, maxf(touch, from + d.twig_least))
 
 
 ## 첫머리가 앞 줄기에서 떨어진 거리 (첫 줄기 = 0).
@@ -146,8 +197,9 @@ func _place(grip: float) -> void:
 			var r := PackedFloat32Array()
 			for k in 8:
 				r.append(rng.randf())
+			var gone := lerpf(dry[a].x, dry[a].y, 1.0 - t)  # 줄기의 끝이 이 마디를 지나는 때
 			var hang := lerpf(d.bunch.x, d.bunch.y, r[7])
-			nodes.append({"arm": a, "at": s.at(t, size), "tip": tip, "t": t, "r": r,
+			nodes.append({"arm": a, "at": s.at(t, size), "tip": reach_u(a, t), "t": t, "gone": gone, "r": r,
 				"leaf": d.leaf.x + (d.leaf.y - d.leaf.x) * pow(r[2], 1.5),
 				"bunch": hang if n % 2 == 1 and room_for(s.at(t, size), hang) else 0.0, "burst": minf(tip + grip, 0.0)})
 			way += rng.randf_range(d.gap.x, d.gap.y)
@@ -167,9 +219,10 @@ func room_for(p: Vector2, wide: float) -> bool:
 	return near.distance_to(_hero) >= d.hero_room
 
 
-## 잎이 지는 몫 (0 = 달려 있음, 1 = 다 짐). 줄기 뿌리 쪽부터 차례로.
+## 잎이 지는 몫 (0 = 달려 있음, 1 = 다 짐). 줄기 끝 쪽부터 차례로, 줄기가 걷히기 전에 떨어진다.
 func fallen(node: Dictionary, u: float) -> float:
-	return clampf((u - d.fall_from - 0.28 * node.t - 0.1 * node.r[0]) / d.fall_time, 0.0, 1.0)
+	var from: float = minf(d.fall_from + 0.28 * (1.0 - node.t) + 0.1 * node.r[0], node.gone)
+	return clampf((u - from) / d.fall_time, 0.0, 1.0)
 
 
 ## 먹 튐 하나의 모양: 돌림, 가로세로 배, 크기 배 (자리마다 다르다).

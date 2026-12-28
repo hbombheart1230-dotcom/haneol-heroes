@@ -119,7 +119,7 @@ static func tuned_for(e: Enemy, list: Array) -> Array:
 	var f := BossFrame.of(e)
 	var after := BossSpeedAfter.active()
 	if after:
-		list = BossSpeedAfter.list_for(list)
+		list = BossSpeedAfter.list_for(list, e.difficulty_mode)
 	if f:
 		var m := 1.0 if after else f.frenzy_cooldown_mult
 		return BossFrenzySkill.swapped(GiantForm.reach_list(e, AttackWaits.list(list, m, m) if m != 1.0 else list), e.data, e.difficulty_mode)

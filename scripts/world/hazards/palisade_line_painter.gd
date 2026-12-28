@@ -1,6 +1,6 @@
 extends SetPiecePainter
 ## 솟는 목책 (33, PalisadeLineData): 깎은 말뚝 하나하나가 적 쪽으로 비스듬히 솟아 튀었다 멈춘다 — 솟는 때(판정의 획과 같음)·빠르기·키·기울기·스러지는 때가 모두 다르다.
-## 큰 타에 말뚝 사이로 조선 군사의 창이 한꺼번에 찌르고 나온다 (나온 쪽 말뚝이 몸을 가린다). 영웅·적장 둘레의 말뚝은 몸 아래, 나머지는 적 위.
+## 큰 타에 말뚝 사이로 조선 군사 셋이 저마다 제 무기로 한꺼번에 치고 나온다 (나온 쪽 말뚝이 몸을 가린다). 영웅·적장 둘레의 말뚝은 몸 아래, 나머지는 적 위.
 
 const TIP := 0.3  ## 깎은 끝의 맨 위 폭 몫 (그림 둘레 번짐이 네모로 잘려 보이지 않게)
 const FADE := 22.0  ## 밑동이 흙 속으로 옅어지는 높이 (px)
@@ -13,7 +13,7 @@ var _men: SetPieceCrowd
 var _size := Vector2.ZERO
 ## 말뚝 [자리(px, 화면 왼쪽 위 기준), 솟는 때, 번호, 솟는 시간, 기울기, 스러지는 때, 크기 배율, 큰 타에 다시 솟는 몫, 줄], 위 → 아래.
 var stakes: Array = []
-## 군사 [자리, 향하는 쪽(±1), 창 각도, 늦은 몫(초), 몸을 가리는 말뚝의 번호, 번호]
+## 군사 [자리, 향하는 쪽(±1), 무기 각도, 늦은 몫(초), 몸을 가리는 말뚝의 번호, 번호]
 var men: Array = []
 var _kept: Dictionary = {}  # 말뚝 번호 → [나온 몫, 그 그림]: 서 있는 동안은 다시 계산하지 않는다
 
@@ -112,7 +112,7 @@ func out_of_ground(k: Array, u: float) -> float:
 	return up * (1.0 - smoothstep(k[5], k[5] + d.sink_time, u))
 
 
-## 창이 뻗은 몫 (0 = 말뚝 뒤, 1 = 다 뻗음). 뻗을 때는 확, 거둘 때는 천천히.
+## 무기가 뻗은 몫 (0 = 말뚝 뒤, 1 = 다 뻗음). 뻗을 때는 확, 거둘 때는 천천히.
 func stab_out(m: Array, u: float) -> float:
 	var t: float = u - m[3]
 	if t <= d.stab.x or t >= d.stab.w:
@@ -161,14 +161,14 @@ func _under(n: int, at: Vector2, bodies: Array[Rect2]) -> bool:
 	return reds.is_low(n) or near_lead(at, bodies, d.hero_clear, d.stake.size.y * stakes[n][6])
 
 
-## 군사가 몸 아래 층인가: 발치뿐 아니라 다 뻗은 창의 자루와 촉도 본다 (영웅·적장·붉은 예고 위를 가로지르지 않게).
+## 군사가 몸 아래 층인가: 발치뿐 아니라 다 뻗은 무기 끝까지 본다 (영웅·적장·붉은 예고 위를 가로지르지 않게).
 func spear_under(m: Array, at: Vector2, bodies: Array[Rect2]) -> bool:
 	if reds.is_low(MEN_KEY + m[5]) or near_lead(at, bodies, d.men_clear, d.men.size.y * 0.5):
 		return true
 	var way := Vector2(m[1] * cos(m[2]), sin(m[2]))
-	var hand := at - Vector2(0, d.men.size.y * (d.men.foot.y - d.grip.y))
+	var hand := at - Vector2(0, d.men.size.y * (d.men.foot.y - d.hand))
 	for i in 4:
-		var p := hand + way * d.spear_size.y * d.grip.z * i / 3.0
+		var p := hand + way * d.reach * i / 3.0
 		if near_lead(p, bodies, SetPieceReds.BODY.x) or reds.on_red(p, 0.0):
 			return true
 	return false
@@ -233,14 +233,11 @@ func _shade(col: Color, up: float) -> Color:
 	return Color(col.r * lerpf(1.0, 0.4, k), col.g * lerpf(1.0, 0.36, k), col.b * lerpf(1.0, 0.34, k), col.a * smoothstep(0.0, FADE, up))
 
 
-## 말뚝 사이로 찌르고 나온 군사와 창, 나오고 들어가는 동안은 그 위로 등 쪽 말뚝을 다시 덮는다.
+## 말뚝 사이로 치고 나온 군사 (이웃과 줄마다 다른 군사), 나오고 들어가는 동안은 그 위로 등 쪽 말뚝을 다시 덮는다.
 func _stab(u: float, low: bool, bodies: Array[Rect2]) -> void:
 	_men.open()
 	_wood.open()
-	var pts := PackedVector2Array()
-	var uvs := PackedVector2Array()
-	var cols := PackedColorArray()
-	var idx := PackedInt32Array()
+	var kinds := d.men.cells.y
 	for m: Array in men:
 		var out := stab_out(m, u)
 		if out <= 0.02:
@@ -254,37 +251,18 @@ func _stab(u: float, low: bool, bodies: Array[Rect2]) -> void:
 		var way := Vector2(side * cos(m[2]), sin(m[2]))
 		var feet := at - way * d.stab_back * (1.0 - out)
 		var col := Color(1, 1, 1, smoothstep(0.0, 0.3, out) if u > d.stab.z else 1.0)
-		var frame := 0 if out < 0.45 else (1 if u < 0.1 else 2)
+		var frame := 0 if out < 0.3 else (1 if out < 0.85 and u < 0.0 else 2)
 		if u > d.stab.z and out < 0.7:
 			frame = 3
 		var s := d.men.size * _men.scale[m[5] % d.men.count]
 		var xf := Transform2D(m[2] * 0.6 * side, Vector2(side, 1.0), 0.0, feet)
-		_men.quad(d.men.first_cell + frame, xf, Rect2(-d.men.foot * s, s), col)
-		var hand := xf * ((Vector2(d.grip.x, d.grip.y) - d.men.foot) * s)
-		_spear(pts, uvs, cols, idx, hand + way * d.spear_size.y * d.grip.z, way, side, col)
+		var kind: int = (m[5] + m[5] / d.men.count) % kinds
+		_men.quad(d.men.first_cell + kind * d.men.cells.x + frame, xf, Rect2(-d.men.foot * s, s), col)
 		var post: Vector2 = pin(n) + stakes[n][0]
 		if out < 0.6 and _under(n, post, bodies) == low:  # 나오는 동안만 가린다 — 다 나오면 군사가 앞에
 			_post(n, post, out_of_ground(stakes[n], u) * reds.now(n))
 	show.stamps += _men.flush(show._cv)
-	if not idx.is_empty():
-		RenderingServer.canvas_item_add_triangle_array(show._cv.get_canvas_item(), idx, pts, cols, uvs, PackedInt32Array(), PackedFloat32Array(), d.spear.get_rid())
 	show.stamps += _wood.flush(show._cv)
-
-
-## 창 한 자루: 그림 속 비스듬한 창을 그 결대로 잘라 (촉 끝 → 자루 끝) way 쪽으로 눕힌다. 술은 아래로.
-func _spear(pts: PackedVector2Array, uvs: PackedVector2Array, cols: PackedColorArray, idx: PackedInt32Array, tip: Vector2, way: Vector2, side: float, col: Color) -> void:
-	var tex := d.spear.get_size()
-	var a := d.spear_uv[0] * tex
-	var b := d.spear_uv[1] * tex
-	var nn := (b - a).normalized().rotated(-PI * 0.5)
-	var wide := d.spear_size.x / (d.spear_side.x + d.spear_side.y)
-	var down := way.rotated(PI * 0.5 * side)  # 화면 아래쪽
-	var butt := tip - way * d.spear_size.y
-	var o := pts.size()
-	pts.append_array([tip - down * d.spear_side.x * wide, tip + down * d.spear_side.y * wide, butt + down * d.spear_side.y * wide, butt - down * d.spear_side.x * wide])
-	uvs.append_array([(a - nn * d.spear_side.x) / tex, (a + nn * d.spear_side.y) / tex, (b + nn * d.spear_side.y) / tex, (b - nn * d.spear_side.x) / tex])
-	cols.append_array([col, col, col, col])
-	idx.append_array([o, o + 1, o + 2, o, o + 2, o + 3])
 
 
 ## 말뚝이 뚫고 나온 자리에서 흙덩이가 위로 튀었다 떨어진다 (말뚝마다 크기·기울기가 다르게).

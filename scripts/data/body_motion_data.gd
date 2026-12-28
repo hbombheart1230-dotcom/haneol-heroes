@@ -37,6 +37,19 @@ enum Kind {
 @export var blink_hold_scale: float = 0.05
 ## 몸이 떠나는 자리마다 잔상 하나 (DashLookFx.leave_at, 내닫기 잔상과 같은 색·수명). 끄면 붓 자국만.
 @export var blink_ghost: bool = false
+## 동작마다 시작 칸 (칼이 앞을 지나는 때에 맞춤, 칸 하나 = 시트 한 칸). 비면/ -1 = cast_lead로 (칼끝 표 33).
+@export var anim_from := PackedInt32Array()
+## 3D 몸은 attack·attack2·attack3 대신 storm1·2·3 동작으로 (칼바람 전용, 29의 동작; 평타는 그대로). 2D 시트는 원래 이름.
+@export var rig_alias: bool = false
+## 몸이 번쩍 옮겨 다니며 도는 반각(도). 0 = 부채 각 × 0.35 (옛 방식). 29는 77.
+@export var blink_half_deg: float = 0.0
+## 끝 동작(당김)이 앞을 지나기까지 초: 마지막 벰은 anims 끝 동작을 0번 칸부터 (칼바람 막타 앞 당김). 0 = 안 씀.
+@export var pull_lead: float = 0.0
+## 당김의 3D 동작 (Live3DHeroData clip 이름, 비면 끝 동작 그대로)과 그때 몸이 옮겨 설 거리 px (< 0 = blink_px).
+@export var pull_rig: StringName = &""
+@export var pull_sheet: StringName = &""  ## 당김의 구운 동작 (그림자가 쓴다, 비면 끝 동작)
+@export var pull_px: float = -1.0
+@export var pull_tail: float = 0.05  ## 앞을 지난 뒤 그 자세로 더 있는 초
 ## 순간이동 잔상 색·처음 진하기 (먹빛: 물빛 바닥에서도 읽히게; a < 0이면 내닫기 잔상 색).
 @export var blink_ghost_color: Color = Color(0.08, 0.07, 0.12, 0.7)
 @export var blink_ghost_life: float = 0.4

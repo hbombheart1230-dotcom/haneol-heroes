@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/set_piece_moment_data.gd" id="1_m"]
 [ext_resource type="Texture2D" path="res://assets/vfx/brush_stroke.png" id="2_light"]
 
-; 명량 안위의 배 (33): 갈라진 물이 큰 획이라 물결 줄·붓 고리·자리 튐은 없음. 가장자리 어둠만.
+; 명량 안위의 배 (33): 포격이 큰 획이라 물결 줄·붓 고리·자리 튐은 없음. 가장자리 어둠만.
 [resource]
 script = ExtResource("1_m")
 vignette_color = Color(0.03, 0.04, 0.08, 0.32)

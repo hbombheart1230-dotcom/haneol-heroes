@@ -7,6 +7,8 @@ extends RefCounted
 
 ## 이번 타가 미는 방향 (Vector2 meta): 때리는 쪽이 피해 직전에 붙이고 바로 뗀다 (SetPieceSweep).
 const BLOW := &"blow_dir"
+## 이번 타는 영웅의 속성(순신의 물 등)으로 쓰러지지 않는다: 군대별 예전 모습 (배의 포격, SetPieceSweepData.fell_plain).
+const PLAIN := &"fell_plain"
 
 
 static func on_damaged(e: Enemy, applied: int) -> void:

@@ -24,7 +24,7 @@ static func cell(p: Player, list: Array) -> String:
 		if PilsalRange.active(e) and PilsalRange.shown(e):
 			found.append([d, one(e.data.id, "pilsal", d, flag(in_pilsal(e, from)), flag(in_pilsal(e, land)))])
 		var a := e.attack
-		if a == null or a.data == null or a.state != EnemyAttack.State.WINDUP or PilsalThreat.hides_tell(a):
+		if a == null or a.data == null or not EnemyArt.telling(e) or PilsalThreat.hides_tell(a):
 			continue
 		var kind := String(EnemyAttackData.Kind.find_key(a.data.kind)).to_lower()
 		found.append([d, one(e.data.id, kind, d, "-", "-") if a.is_shoot() else one(e.data.id, kind, d, flag(a.contains(from)), flag(a.contains(land)))])

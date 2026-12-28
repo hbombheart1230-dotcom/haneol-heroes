@@ -71,7 +71,7 @@ func tick(delta: float) -> bool:
 		spot = foe.global_position if foe else center
 		var ground := GwQuakeGround.find(ctx.fx, center, skill.radius + skill.ring_edge_px) if is_instance_valid(ctx.fx) else null
 		if ground:
-			ground.lean_to(fx.global_position, skill.restamp_delay + time)
+			ground.lean_to(fx.global_position, skill.restamp_delay + time, DeepSealFx.LEAN)
 	return super(delta)
 
 

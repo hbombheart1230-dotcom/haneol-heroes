@@ -153,7 +153,7 @@ static func update(e: Enemy, busy: bool) -> void:
 		e.sprite.speed_scale = 0.0
 		var wr := BossMotion.ratios(e)  # 우두머리급: 빨리 치켜들고 버팀, 친 자세 버팀 (BossMotion, 그림만)
 		e.sprite.frame = AttackTiming.enemy_frame(a.state == EnemyAttack.State.RECOVER, wr.x,
-			wr.y, sheet.strike_frame(anim), sheet.frame_count(anim))
+			wr.y, a.data.strike_cell if a.data.strike_cell >= 0 else sheet.strike_frame(anim), sheet.frame_count(anim))
 	EnemySprite3D.sync(e, anim, face, busy and a != null and anim != "hit" and not sheet.is_loop(anim) and not down)
 	pose(e, EnemyHalt.shake_px(e))  # 우두머리 예고 중 맞음: 멈춤 없이 떨림만
 

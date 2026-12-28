@@ -171,3 +171,29 @@ func test_flames_catch_when_fire_arrives_and_scene_rests() -> void:
 		show._physics_process(0.1)
 	assert_bool(show.active()).is_false()
 	assert_int(painter._high.fires().size()).is_equal(0)
+
+
+## 사용자 12-28: 노량 뱃머리만 가장자리에서 크게. 배 뒤는 늘 화면 밖, 가운데는 비고, 오른쪽 아래 단추 위에 서고, 쏘기 전에 멈춰 있다. 물은 없다.
+func test_bows_only_push_in_from_the_edge() -> void:
+	var d := EVENT.show.scene as FireSpreadData
+	var b := d.bows
+	assert_that(b.side).is_equal(PackedInt32Array([1, 1, 1]))
+	assert_bool(EVENT.sweep.fell_plain).is_true()
+	for view: Vector2 in [VIEW, Vector2(660, 733)]:
+		for i in b.count():
+			var size := AllyBows.size_of(b, i, view)
+			assert_float(size.y / view.y).is_between(0.25, 0.35)
+			assert_float(b.at[i].y + size.y / view.y * 0.5).is_less(0.38)
+			for f in int((EVENT.warn_time + b.leave.y) * 60.0):
+				var u := f / 60.0 - EVENT.warn_time
+				var tip := AllyBows.tip_at(b, i, u, EVENT.warn_time, view)
+				assert_float(tip.x * b.side[i] + size.x).override_failure_message("배 %d u %.2f: 배 뒤가 화면 안" % [i, u]).is_greater(view.x * 0.5 + b.recoil.x)
+				assert_float(tip.x * b.side[i]).override_failure_message("배 %d u %.2f: 가운데를 덮음" % [i, u]).is_greater(0.0)
+	var ev := _event()
+	ev.begin_warn()
+	var bows := ev.show_node._ships.bows as AllyBows
+	assert_int(bows.shots.size()).is_greater(5)
+	for f: Array in ev.show_node._ships._flames:
+		assert_bool(bows.covers(bows.view.position + f[0])).override_failure_message("우리 배 위의 불").is_false()
+	for s: Array in bows.shots:
+		assert_float(s[2]).is_greater_equal(b.late[s[0]] + b.push_time - EVENT.warn_time - 0.001)

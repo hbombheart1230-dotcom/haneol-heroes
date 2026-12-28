@@ -162,6 +162,12 @@ static func busy(e: Enemy) -> Vector2:
 const LEAP_FROM := &"slam_leap_from"
 
 
+static func shift_leap(e: Enemy, step: Vector2) -> void:  # 예고가 밀린 몸을 따라 옮겨 감 (TellDrift): 뛴 거리 셈은 이어진다
+	var from: Array = e.get_meta(LEAP_FROM, [])
+	if from.size() == 2:
+		e.set_meta(LEAP_FROM, [from[0] + step, from[1] + step])
+
+
 static func slam_leap(e: Enemy, a: EnemyAttack) -> Vector2:
 	var ai := Enemy.AI
 	var to := a.target_point - e.global_position

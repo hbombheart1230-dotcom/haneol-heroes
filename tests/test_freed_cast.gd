@@ -21,6 +21,7 @@ const CHECKED := [
 	["scripts/fx/frenzy_freeze.gd", "(p[0] as Node)", 1],
 	["scripts/heroes/shin_saimdang/critter_skill.gd", "(mine[i] as SummonCritter)", 1],
 	["scripts/heroes/shin_saimdang/petal_hop.gd", "(live[i] as Enemy)", 1],  # throw: 같은 함수에서 is_instance_valid로 방금 모은 목록
+	["scripts/heroes/yi_sun_sin/yi_blade_turn.gd", "(rig.get(\"pivot\") as Node3D)", 1],  # pivot은 rig의 자식: 부르는 _process가 is_instance_valid(rig)를 먼저 본다
 ]
 
 
