@@ -83,7 +83,7 @@ static func charge_landed(e: Enemy, d: EnemyAttackData) -> void:
 static func _bare_charge(e: Enemy, d: EnemyAttackData) -> bool:
 	var fx := e.data.attack_fx
 	var own := EliteBrush.of(e)
-	return d.kind == EnemyAttackData.Kind.CHARGE and RiderFx.of(e) == null and (own == null or own.charge == null) and RoadFx.of(fx, d) == null and not (BossHitFx.pick(e, d, fx) is BossHitData)
+	return d.kind == EnemyAttackData.Kind.CHARGE and e.data.rider == null and (own == null or own.charge == null) and RoadFx.of(fx, d) == null and not (BossHitFx.pick(e, d, fx) is BossHitData)
 
 
 static func _ground(e: Enemy, reach: float, r: int, at: Vector2 = Vector2.INF) -> void:
