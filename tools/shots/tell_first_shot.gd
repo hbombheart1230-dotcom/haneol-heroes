@@ -1,7 +1,7 @@
 extends SceneTree
 ## 곧 맞을 예고 전후 (TellFirst): 진짜 무대에 같은 순간을 멈춰 두고 first_width 1.0(끔)과 지금 값(켬)으로 찍는다.
 ## 영웅이 밟은 예고 둘(먼저·나중)과 안 닿는 예고 하나. 먼저 칠 적은 칸마다 정한다 (원·부채꼴·긴 띠).
-## capture.yml: script=res://tools/shots/tell_first_shot.gd args="{OUT} <무대:먼저 칠 적:졸병> ..." resolution=540x960
+## capture.yml: script=res://tools/shots/tell_first_shot.gd args="{OUT} <무대:먼저 칠 적:졸병[:공격 종류 수]> ..." resolution=540x960
 ## 결과: <OUT>/<번호>_<무대>_<적>_{off,on}_{300,120}.png (남은 ms), 줄 "[tell-first] … draws=… near=…"
 
 
@@ -34,6 +34,11 @@ func _scene(out: String, no: int, w: PackedStringArray) -> void:
 		var e := sp.spawn_at(load("res://data/enemies/%s.tres" % s[0]) as EnemyData, at + s[1])
 		e.process_mode = Node.PROCESS_MODE_DISABLED
 		e.attack.hold_left = 0.0
+		if list.is_empty() and w.size() > 3:  # 먼저 칠 적이 가진 공격 가운데 그 종류
+			for q: EnemyAttackData in [e.attack.data] + Array(e.attack.patterns):
+				if q and q.kind == int(w[3]):
+					e.attack.data = q
+					break
 		e.attack.state = EnemyAttack.State.READY
 		if not EnemyAttackPhase.begin(e.attack, e.global_position, p):
 			print("[tell-first] 시작 못함 ", s[0])
