@@ -245,7 +245,7 @@ func impact(pos: Vector2, dir: Vector2 = Vector2.ZERO, radius: float = 0.0, fit_
 	SkillStageFx.play(SkillFxGate.impact_sound(skill), 0.06)
 
 
-## 늦게 닿는 여운: 그사이 이 시전의 기술(skill)이 다른 것이어도 s의 그림·소리로 (그림만, 피해는 부르는 쪽이 그대로).
+## 늦게 닿는 여운: 그사이 이 시전의 기술(skill)이 다른 것이어도 s의 그림·소리·무대 장치 성질로 (피해는 부르는 쪽이 그대로).
 func impact_as(s: SkillDef, pos: Vector2, radius: float, fit_radius: float) -> void:
 	var was := skill
 	skill = s
