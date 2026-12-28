@@ -209,9 +209,9 @@ func _draw_crescent(k: float) -> void:
 		e = clampf((_t - fly_t0) / fly_t, 0.0, 1.0)
 		e = 1.0 - (1.0 - e) * (1.0 - e)
 	var front := _arc_now()
-	var rc := minf(arc_r, 360.0)
+	var rc := crescent_rc(arc_r, cres_chord)
 	var chord := cres_chord * lerpf(cres_chord0_k, 1.0, e)
-	var phi := asin(minf(chord * 0.5 / rc, 0.98))
+	var phi := asin(minf(chord * 0.5 / rc, 0.9))
 	var c0 := dir * (front - rc)  # 원호 중심: 앞날 가운데가 front에 닿는다
 	var ortho := dir.orthogonal()
 	var rows := END_FADE.size()
@@ -226,8 +226,8 @@ func _draw_crescent(k: float) -> void:
 		var u := float(i) / SEGS
 		var p := u * k
 		var th := maxf(cres_th * sw.volume(_t) * pow(maxf(sin(PI * u), 0.0), cres_exp), 1.0)
-		var ang := (u * 2.0 - 1.0) * phi * side
-		var radial := dir * cos(ang) + ortho * sin(ang)
+		var ang := (p * 2.0 - 1.0) * phi * side  # 그어지는 만큼만 (왼 → 오)
+		var radial := dir * cos(ang) - ortho * sin(ang)
 		var tx := lerpf(cres_x0, cres_x1, p) if side > 0.0 else lerpf(cres_x1, cres_x0, p)
 		var bd := band(top, bot, (tx - cres_x0) / (cres_x1 - cres_x0))
 		var edge := minf(u, 1.0 - u)
@@ -259,6 +259,9 @@ static func row(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, center
 	var bend := lerpf(l.row_bend.x, l.row_bend.y, float(j) / maxf(r - 1, 1)) * GrowthStep.k(l.thick_by_stage, s.vfx_level)
 	var at := center + dir.orthogonal() * l.row_shift * sgn
 	var half := deg_to_rad(s.cone_deg) * 0.5
+	if s.is_line():  # 긴 칼바람: 맞는 폭(가까운 줄도 line_min_w)과 띠 두께 배를 그림도 따른다
+		half = maxf(half, asin(minf(l.line_min_w * 0.5 / maxf(d, 1.0), 1.0)))
+		bend *= l.line_bend_k
 	var tilt := deg_to_rad(l.row_tilt) * sgn
 	YiCrescentFx._at(ctx, sw.peak_t(), t, func(_parent: Node, age: float) -> void:
 		var n := YiBowStroke.spawn(ctx, s.look.streak_tex, sw, at, dir, sgn, d, 1.0, bend, tilt)
@@ -302,7 +305,7 @@ static func _fly(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, tex: 
 	n.cres_chord = chord
 	n.arc_half = deg_to_rad(s.cone_deg) * 0.5
 	n.arc_r = reach  # 앞날이 길이 끝(= 부채 맨 앞)에 닿는다
-	n.fly_r0 = maxf(reach * l.fly_start_k, 130.0)  # 순신 몸 둘레 90px 안에서는 시작하지 않는다
+	n.fly_r0 = minf(maxf(reach * l.fly_start_k, 90.0 + th), reach)  # 안쪽 가장자리가 순신 몸 둘레 90px 밖에서 시작
 	n.fly_half0 = n.arc_half
 	n.fly_t0 = sw.draw + l.fly_gap
 	n.fly_t = l.fly_time
@@ -311,16 +314,21 @@ static func _fly(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, tex: 
 	var z := n.z_index
 	var rel := n.z_as_relative
 	n.z_as_relative = false
-	n.z_index = l.head_z  # 날아가는 동안 적 위 (순신보다는 아래), 끝에 닿으면 원래 층
+	n.z_index = 2  # 날아가는 동안 적(0) 위, 순신(시전 6)보다는 아래. 끝에 닿으면 원래 층
 	n.get_tree().create_timer(fly_left, false).timeout.connect(func() -> void:
 		if is_instance_valid(n):
 			n.z_index = z
 			n.z_as_relative = rel)
 
 
+## 앞날 원호 반지름: 보통 min(길이, 360). 넓게 벌린 부채(현이 크면)는 양끝이 그림 밖으로 안 나가게 반지름을 키운다 (현/2 ≤ 0.9 r).
+static func crescent_rc(reach: float, chord: float) -> float:
+	return maxf(minf(reach, 360.0), chord * 0.5 / 0.9)
+
+
 ## 막타 초승달 앞날의 좌표 (영웅 기준, dir 쪽이 +x): [가운데 앞 거리, 왼끝, 오른끝]. 반지름 min(길이, 360) 원호, 현 chord.
 static func crescent_front(reach: float, chord: float) -> Array:
-	var rc := minf(reach, 360.0)
+	var rc := crescent_rc(reach, chord)
 	var x := chord * 0.5
 	var back := rc - sqrt(maxf(rc * rc - x * x, 0.0))
 	return [reach, Vector2(reach - back, -x), Vector2(reach - back, x)]
@@ -330,9 +338,9 @@ static func crescent_front(reach: float, chord: float) -> Array:
 static func spray(ctx: SkillContext, center: Vector2, dir: Vector2, reach: float, chord: float, delay: float) -> void:
 	if Feedback.instance == null or Feedback.instance.kill_fx == null:
 		return
-	var rc := minf(reach, 360.0)
+	var rc := crescent_rc(reach, chord)
 	TickDelay.after(ctx.player, delay, func() -> void:
-		if Feedback.instance == null or Feedback.instance.kill_fx == null:
+		if ctx.stopped or Feedback.instance == null or Feedback.instance.kill_fx == null:
 			return
 		for k in 5:
 			var x := (float(k) / 4.0 * 2.0 - 1.0) * chord * 0.5

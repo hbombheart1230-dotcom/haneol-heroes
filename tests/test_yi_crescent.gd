@@ -212,10 +212,9 @@ func test_brush_strokes_are_arcs_and_the_last_flies_to_the_end() -> void:
 
 ## 33 막타 초승달 좌표: 앞날 가운데가 길이 끝, 양끝은 부채 끝의 옆 폭 (현 = 2·길이·sin(반각)), 뒤로 처지되 몸 앞.
 func test_finale_crescent_front_matches_fan_ends() -> void:
-	for st in [[360.0, 100.0], [400.0, 87.0], [445.0, 77.0], [490.0, 68.0], [540.0, 61.0]]:
+	for st in [[360.0, 100.0], [400.0, 87.0], [445.0, 77.0], [490.0, 68.0], [540.0, 61.0], [540.0, 141.0]]:
 		var chord: float = 2.0 * st[0] * sin(deg_to_rad(st[1]) * 0.5)
 		var f := YiBowStroke.crescent_front(st[0], chord)
 		assert_float(f[0]).is_equal_approx(st[0], 0.01)
-		assert_float(absf((f[1] as Vector2).y)).is_between(270.0, 280.0)  # 폭 약 550
-		assert_float((f[2] as Vector2).y + absf((f[1] as Vector2).y)).is_between(540.0, 560.0)
+		assert_float((f[2] as Vector2).y - (f[1] as Vector2).y).is_equal_approx(chord, 0.5)  # 폭 = 부채 끝 사이 (보통 약 550, 넓게 벌리면 더 넓다)
 		assert_float((f[1] as Vector2).x).is_between(90.0, st[0])  # 몸 앞, 길이 안
