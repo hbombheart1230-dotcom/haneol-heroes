@@ -8,7 +8,8 @@ const SLOW_MS := 50.0
 const WINDOW_S := 10.0
 ## 파일이 끝없이 커지지 않게. 넘는 느린 줄은 버리고 수만 센다.
 const MAX_SLOW := 3000
-const SLOW_COLUMNS := "slow,t_s,ms,wave,boss,alive,spawned,died,draws,fx,impacts,kill_fx,node_add,node_del,physics_steps,time_scale,choosing,paused"
+## 앞 칸 차례는 그대로, 뒤에 FrameLogExtra.COLUMNS (12-28).
+const SLOW_COLUMNS := "slow,t_s,ms,wave,boss,alive,spawned,died,draws,fx,impacts,kill_fx,node_add,node_del,physics_steps,time_scale,choosing,paused," + FrameLogExtra.COLUMNS
 const SUM_COLUMNS := "sum,t_s,avg_ms,max_ms,frames,slow"
 
 var slow_ms: float = SLOW_MS

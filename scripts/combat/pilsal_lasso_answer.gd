@@ -14,6 +14,7 @@ var start_angle := 0.0  # 감기기 시작한 각: 늘 지금 각 − 감긴 각
 var need := TAU * 2.0 / 3.0  # 다 감는 각 (라디안, 난이도마다)
 var open_side := 1.0  # 달릴 길을 그어 보일 쪽 (더 멀리 돌 수 있는 쪽, 답은 어느 쪽이든)
 var _last := 0.0
+var throws: PilsalLassoThrows  # 걸어 둔 채 던지는 돌 (33)
 var _view: PilsalLassoView
 var _wasted := 0.0  # 붙어서 헛돈 각
 
@@ -122,6 +123,7 @@ func tick(e: Enemy) -> void:
 			latched = true
 			_last = off.angle()
 			start_angle = _last
+			throws = PilsalLassoThrows.start(e, rule, EnemyAttack.now_sec())
 			if Feedback.instance:
 				Feedback.instance.play(&"mat_blade", 0.0, 0.6)
 				Feedback.instance.add_trauma(0.25, off.normalized())
@@ -136,6 +138,8 @@ func tick(e: Enemy) -> void:
 	var b := PilsalLassoBody.of(e)
 	if b and b.wrap(layers(share()), off.x) and is_instance_valid(_view):
 		_view.tug(b.tugs)
+	if throws and not done():
+		throws.tick(e, p, _view, EnemyAttack.now_sec())
 
 
 ## 붙어서 돌면 안 감긴다: 그 까닭을 바로 (메인 12-24).
@@ -162,6 +166,8 @@ static func clear(e: Enemy) -> void:
 		b.fall()
 	else:
 		e.remove_meta(PilsalLassoBody.META)
+	if a and a.throws:
+		a.throws.clear(e)
 	if a and is_instance_valid(a._view):
 		a._view.release(a.done())
 	e.remove_meta(META)

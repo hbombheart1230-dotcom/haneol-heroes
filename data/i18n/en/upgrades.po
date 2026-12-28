@@ -30,8 +30,8 @@ msgstr "The heave runs on, splitting\nlong cracks ahead and aside"
 msgid "정복자의 일격 · 번지는 땅"
 msgstr "Conqueror's Blow · Rolling Earth"
 
-msgid "솟는 땅이 멀리 번진다"
-msgstr "Earth erupts far out"
+msgid "솟는 땅이 졸병을 민다"
+msgstr "Earth sweeps grunts back"
 
 msgid "깨진 땅이 물결처럼 번지며\n졸병을 바깥으로 밀어낸다"
 msgstr "Broken ground rolls outward,\nsweeping soldiers away"
@@ -39,15 +39,15 @@ msgstr "Broken ground rolls outward,\nsweeping soldiers away"
 msgid "정복자의 일격 · 깊은 옥새"
 msgstr "Conqueror's Blow · Deep Seal"
 
-msgid "센 적을 땅에 박는다"
-msgstr "Pins the strongest foe"
+msgid "중장까지 땅에 박는다"
+msgstr "Pins foes up to Captains"
 
-msgid "옥새가 좁고 깊게 찍혀\n가장 센 적이 땅에 박힌다"
-msgstr "The seal strikes narrow and deep,\npinning the strongest foe"
+msgid "옥새가 좁고 깊게 찍혀\n가장 센 적을 중장까지 박는다"
+msgstr "The seal strikes narrow and deep,\npinning one foe, up to Captains"
 
 #: data/upgrades/gwanggaeto.tres:title
-msgid "뇌진격 · 솟는 돌"
-msgstr "Thunderquake · Bursting Rocks"
+msgid "뇌진격 · 거듭 진동"
+msgstr "Thunderquake · Repeat Quake"
 
 #: data/upgrades/gwanggaeto.tres:description
 msgid "충격이 한 번 더 울린다"
@@ -343,8 +343,8 @@ msgid "풀벌레가 두 입 더 물고, 마지막에 톡 터진다\n(마지막 �
 msgstr "+2 bites, and the last one bursts in ink\n(insects stay 1.5s longer)"
 
 #: data/upgrades/shin_saimdang.tres:title
-msgid "풀벌레 · 두 입 더"
-msgstr "Swarm · Two More Bites"
+msgid "풀벌레 · 나비 하나 더"
+msgstr "Swarm · One More Butterfly"
 
 #: data/upgrades/shin_saimdang.tres:description
 msgid "무는 횟수 +1"
@@ -467,8 +467,8 @@ msgid "베기 범위 +12%"
 msgstr "Slash area +12%"
 
 #: data/upgrades/yi_sun_sin.tres:title
-msgid "해룡참 · 겹물결"
-msgstr "Dragon Cleave · Twin Wave"
+msgid "해룡참 · 여러 용"
+msgstr "Dragon Cleave · More Dragons"
 
 #: data/upgrades/yi_sun_sin.tres:description
 msgid "뒤따르는 물결이 한 번 더 벤다\n(피해 절반)"
@@ -551,8 +551,8 @@ msgid "칼바람 · 세 갈래"
 msgstr "Blade Gale · Trident"
 
 #: data/upgrades/yi_sun_sin_major.tres:description
-msgid "물결이 세 갈래로 퍼진다"
-msgstr "The gale splits three ways"
+msgid "바람이 앞과 양옆을\n함께 벤다"
+msgstr "The gale cuts ahead\nand to both sides"
 
 #: data/upgrades/yi_sun_sin_major.tres:title
 msgid "울돌목 · 사방 검기"
@@ -709,8 +709,8 @@ msgid "칼바람 · 긴 칼바람"
 msgstr "Blade Gale · Long Gale"
 
 #: data/upgrades/yi_sun_sin_major.tres:description
-msgid "바람을 한 줄로 모아\n두 배 가까이 멀리 벤다"
-msgstr "Narrows the gale to one line\nthat reaches nearly twice as far"
+msgid "바람을 한 줄로 모아\n더 멀리 벤다"
+msgstr "Narrows the gale to one line\nthat reaches farther"
 
 #: data/upgrades/yi_sun_sin_major.tres:title
 msgid "울돌목 · 여섯 칼"
@@ -914,8 +914,8 @@ msgid "약초 꾸러미"
 msgstr "Herb Pouch"
 
 #: data/upgrades/filler_cards.tres:description
-msgid "체력을 최대의 30%만큼 채운다\n이 판에서 한 번 쓰고 끝"
-msgstr "Restores 30% of max HP\nOnce per run"
+msgid "고르면 바로 체력을 회복한다\n최대 체력의 30%"
+msgstr "Heals you at once when picked\n30% of max HP"
 
 #: data/upgrades/filler_cards.tres:title
 msgid "덧막기"
@@ -1065,7 +1065,7 @@ msgid "땅이 더 넓게 울린다"
 msgstr "The quake spreads wider"
 
 msgid "벼락이 한 번 더 친다"
-msgstr "Lightning strikes twice"
+msgstr "Lightning strikes once more"
 
 msgid "벼락 길이 더 넓어진다"
 msgstr "A wider lightning path"
@@ -1127,8 +1127,8 @@ msgstr "The broken ground heaves\noutward (70% damage)"
 msgid "벌레가 한 마리 더 나온다"
 msgstr "+1 insect joins the swarm"
 
-msgid "작은 나비가 따라와 두 입 더 문다"
-msgstr "Small butterflies join: 2 extra bites"
+msgid "작은 나비가 하나 더 따라가 문다"
+msgstr "One more small butterfly joins and bites"
 
 msgid "먹이 한 번 더 번진다"
 msgstr "Ink spreads once more"
@@ -1190,8 +1190,8 @@ msgstr "Blade Gale reaches farther ahead"
 msgid "충전 시간 -16%"
 msgstr "Charge time -16%"
 
-msgid "반격이 더 넓게 벤다\n검기가 10% 더 멀리"
-msgstr "Counter cuts wider\nSword waves fly 10% farther"
+msgid "반격이 더 넓게 벤다"
+msgstr "Counters cut wider"
 
 msgid "울돌목 · 거듭 칼"
 msgstr "Roaring Strait · Second Blade"
@@ -1322,8 +1322,8 @@ msgstr "Attack"
 msgid "검기가 쏟아진다"
 msgstr "Sword waves pour out"
 
-msgid "지난 길도 벤다"
-msgstr "Cuts your last path"
+msgid "분신이 벤다"
+msgstr "A shade slashes"
 
 msgid "양옆도 벤다"
 msgstr "Cuts both sides"
@@ -1347,19 +1347,16 @@ msgid "용이 한 마리 더 나간다"
 msgstr "One more dragon flies out"
 
 msgid "뇌진격이 더 넓어진다"
-msgstr "Quake Strike grows wider"
+msgstr "Thunderquake grows wider"
 
-msgid "금을 따라 돌이 더 솟는다"
-msgstr "More rocks burst along the cracks"
-
-msgid "돌이 더 솟는다"
-msgstr "More rocks burst up"
+msgid "뇌진격이 한 번 더 친다"
+msgstr "Thunderquake strikes once more"
 
 msgid "벽력돌파가 더 넓어진다"
-msgstr "Thunder Rush grows wider"
+msgstr "Bolt Rush grows wider"
 
 msgid "벽력돌파가 한 번 더 친다"
-msgstr "Thunder Rush strikes once more"
+msgstr "Bolt Rush strikes once more"
 
 msgid "벼락 셋 더"
 msgstr "3 more bolts"
@@ -1377,7 +1374,7 @@ msgid "낙뢰가 더 넓게 터진다"
 msgstr "Bolts burst wider"
 
 msgid "낙뢰 · 넓은 벼락"
-msgstr "Lightning · Wide Bolts"
+msgstr "Thunderfall · Wide Bolts"
 
 msgid "갈라진 땅이 끝까지 솟는다"
 msgstr "The cracked ground heaves outward"
@@ -1389,7 +1386,7 @@ msgid "길에 전기가 남는다"
 msgstr "Leaves a shock trail"
 
 msgid "벽력돌파 길에 전기가 남는다"
-msgstr "Thunder Rush leaves a shock trail"
+msgstr "Bolt Rush leaves a shock trail"
 
 msgid "한 기둥이 내리꽂힌다"
 msgstr "One great pillar"
@@ -1469,8 +1466,8 @@ msgstr "The shade lingers"
 msgid "한 마리 더"
 msgstr "1 more critter"
 
-msgid "두 입 더"
-msgstr "2 more bites"
+msgid "나비 하나 더"
+msgstr "1 more butterfly"
 
 msgid "화폭이 더 넓어진다"
 msgstr "Scroll grows wider"
@@ -1576,16 +1573,16 @@ msgstr "Bolts hammer one foe"
 msgid "낙뢰 · 벼락 기둥"
 msgstr "Thunderfall · Thunder Pillar"
 
-msgid "기둥이 한 적 위에 서서\n점점 굵어지다 땅을 가른다"
-msgstr "A pillar stands on one foe,\nswells, and splits the ground"
+msgid "기둥이 한 적 위에 서서\n거듭 치다 땅을 가른다"
+msgstr "A pillar stands on one foe,\nstrikes on, and splits the ground"
 msgid "거듭 베기"
 msgstr "Recut"
 
 msgid "긴 칼바람"
 msgstr "Long Gale"
 
-msgid "사방 검기"
-msgstr "Blade Ring"
+msgid "앞으로 검기"
+msgstr "Blades ahead"
 
 msgid "모두 한 적만 문다"
 msgstr "All bite the same foe"
@@ -1673,7 +1670,7 @@ msgstr "Small stars pour outward from the impact\nand sweep grunts away"
 
 #: data/upgrades/sejong_major.tres
 msgid "유성 · 꽂히는 별"
-msgstr "Meteor · Homing Stars"
+msgstr "Meteor · Pinning Stars"
 
 #: data/upgrades/sejong_major.tres
 msgid "별 셋이 큰 유성이 된다"
@@ -1681,7 +1678,7 @@ msgstr "Three stars become one"
 
 #: data/upgrades/sejong_major.tres
 msgid "돌던 별이 하나로 뭉쳐\n가장 센 적에게 떨어진다"
-msgstr "Circling stars merge into one meteor\nand crash on the strongest foe"
+msgstr "Circling stars merge into one meteor\nthat drives into the strongest foe"
 
 #: data/upgrades/sejong_major.tres
 msgid "성좌진 · 터지는 별"
@@ -1801,7 +1798,7 @@ msgstr "Cuts front and sides"
 
 #: data/upgrades/yi_sun_sin_major.tres
 msgid "바람을 모아 멀리 벤다"
-msgstr "One line, much farther"
+msgstr "One line, farther"
 
 #: data/upgrades/yi_sun_sin_major.tres
 msgid "울돌목 · 뻗는 검"

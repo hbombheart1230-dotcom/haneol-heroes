@@ -54,7 +54,7 @@ func test_waves_swap_scattered_ranged_for_the_formation() -> void:
 	for row in [["manchuria_395", ARC], ["gyeongbokgung_1433", RING], ["chochungdo", SWARM]]:
 		var st := load("res://data/stages/%s.tres" % row[0]) as StageTheme
 		var f: FormationData = row[1]
-		for i in [1, 3]:  # 2·4물결: 흩어진 원거리는 없고 대형으로만 (1물결은 원래 원거리 없음)
+		for i in [1, 2]:  # 2·3물결: 흩어진 원거리는 없고 대형으로만 (1물결은 원래 원거리 없음)
 			var w: WaveData = st.waves.waves[i]
 			assert_array(w.formations).contains([f])
 			var scattered := w.enemies.filter(func(e: EnemyData) -> bool: return e.id == f.member.id).size()

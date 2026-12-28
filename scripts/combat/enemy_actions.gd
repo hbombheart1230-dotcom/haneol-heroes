@@ -90,6 +90,8 @@ static func on_windup(e: Enemy) -> void:
 		BossHell.on_windup(e)  # 지옥 반 박자 늦춤·방향 틀기 차례 (지옥만; 예고를 여는 모든 길이 여기를 지난다 — 통합 검토)
 		BossFrameRead.late(e)  # 보스 틀: 큰 수 늦게 치기 (데이터 late_hold)
 	CommanderBeat.on_windup(e)  # 적장 큰 공격: 늦게 치기 차례 + 둘레 졸병 같은 박자 (CommanderThreatData)
+	if e.data and e.data.is_boss:
+		LateStop.settle(e)  # 지옥 늦춤이 보이게 (예고·몸이 멎음), 잇달아 늦추지 않게
 	if e.data and e.data.voice:  # 우두머리 기합: 공격 예고 (4초 간격이라 큰 공격 위주로 들림, VoiceData.gaps)
 		e.data.voice.say(e, &"windup")
 

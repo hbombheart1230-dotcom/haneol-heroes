@@ -383,8 +383,7 @@ func _circle(e: Enemy, p: Player, f: int) -> bool:
 	if not _seen.has(id):
 		_seen[id] = f
 		_side = 1.0
-	if f - int(_seen[id]) < 27:
-		return false
+	if f - int(_seen[id]) < 27: return false
 	var off := p.global_position - e.global_position
 	_spot = "dist %d turned %.0f" % [off.length(), rad_to_deg(float(a.get("turned")))]
 	var out := off.normalized()
@@ -395,6 +394,7 @@ func _circle(e: Enemy, p: Player, f: int) -> bool:
 		_side = -_side
 		along = -along
 	p.set_move_input((along + out * clampf((ring - off.length()) / 30.0, -1.0, 1.0)).normalized())
+	if KnowHands.wait_stone(a, p, along): return true
 	if off.length() > ring - 15.0 and _went != id and not p.is_dashing() and p.request_dash(along):
 		_went = id
 	return true

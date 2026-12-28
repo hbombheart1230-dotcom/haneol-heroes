@@ -222,7 +222,7 @@ func _tick_lean(delta: float) -> void:
 	if v == null:
 		return
 	var u := clampf(_t / maxf(_time, 0.001), 0.0, 1.0)
-	var k := sin(PI * (pow(u, 0.55) if _style != HeroBlow.Style.PLAIN else u))  # 적장 타는 휙 나갔다 천천히 돌아온다
+	var k := sin(PI * (pow(u, 0.55) if _style != HeroBlow.Style.PLAIN else pow(u, player.hinder.air_rise) if _flung else u))  # 적장 타는 휙 나갔다 천천히 돌아온다
 	var held := player.hinder.wriggle if player.hinder and player.hinder.active() else 0.0
 	if held > 0.0:  # 손에 매달림: 0.12초에 다 들려 그대로, 몸은 버둥거린다
 		k = smoothstep(0.0, 0.12, _t)

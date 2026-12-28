@@ -100,6 +100,12 @@ func drop(rec: Dictionary) -> void:
 			_fx.remove_at(i)
 
 
+## 놓인 기록을 모두 거둔다 (구역 넘기가 된 내닫기의 흔적, PlayerGroundFx.hop_off).
+func clear() -> void:
+	_fx.clear()
+	queue_redraw()
+
+
 ## 피해 숫자 (B6): 위로 떠오르며 사라진다. style 0 = 보통 먹색, 1 = 큰 피해 인장색, 2 = 3타째 강타 금빛·가장 크게.
 ## scale·alpha: 크기·옅기 배율 (대장 칠 때 단계, BossHitTier — 갑옷은 작고 옅게, 휘청·기꺾은 크게).
 ## 받는 피해가 늘어난 적을 칠 때의 숫자 (금빛, 크게).

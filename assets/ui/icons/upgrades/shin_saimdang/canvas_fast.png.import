@@ -2,22 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://3vkcx3p8joh3"
-path="res://.godot/imported/run.png-532821950a108c4771666858168fa643.ctex"
+uid="uid://haq3tayu3fqw"
+path="res://.godot/imported/canvas_fast.png-1bebcc45c7275bcee77f93bab9ecb20a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/ally_joseon_run/run.png"
-dest_files=["res://.godot/imported/run.png-532821950a108c4771666858168fa643.ctex"]
+source_file="res://assets/ui/icons/upgrades/shin_saimdang/canvas_fast.png"
+dest_files=["res://.godot/imported/canvas_fast.png-1bebcc45c7275bcee77f93bab9ecb20a.ctex"]
 
 [params]
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.5
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

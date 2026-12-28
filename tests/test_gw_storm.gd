@@ -338,3 +338,32 @@ func test_forms_throw_no_stones() -> void:
 	l.leap_count = 0
 	l.pillar_strikes = 8
 	assert_bool(GwStorm.stony(l)).is_false()
+
+
+## 숨 멈춤 (34): 하늘에 남은 작은 벼락만 걷히고 큰 벼락은 그대로다. 그 뒤에 놓은 것은 다시 산다.
+func test_hush_clears_the_small_bolts_only() -> void:
+	var fx: FxLayer = auto_free(FxLayer.new())
+	add_child(fx)
+	var s := GwStorm.of(fx)
+	s.set_process(false)
+	s.fall(Vector2.ZERO, GwStorm.FALL, false)
+	s.fall(Vector2(40, 0), GwStorm.FALL, false)
+	s.fall(Vector2.ZERO, GwStorm.FALL, true)
+	GwStorm.hush(fx)
+	assert_int(s._bolts.live()).is_equal(0)
+	assert_bool(s._bolts.visible).is_false()
+	assert_int(s._big.live()).is_equal(1)
+	s.fall(Vector2.ZERO, GwStorm.FALL, false)
+	assert_int(s._bolts.live()).is_equal(1)
+	s._bolts.tick(1.0)
+	assert_int(s._bolts.live()).is_equal(0)
+
+
+## 큰 벼락이 닿는 순간 땅은 이미 갈라지기 시작했다 (바로 멈칫이 온다). 빛과 돌은 그 순간부터.
+func test_the_ground_is_already_open_when_the_big_bolt_lands() -> void:
+	var s := _storm()
+	s._now = 1.0
+	s.land_big(Vector2.ZERO, 100.0)
+	assert_float(s._big_cracks.data[0].r).is_equal_approx(1.0 - GwStorm.OPEN, 0.0001)
+	assert_float(s._shafts.data[0].r).is_equal_approx(1.0 - GwStorm.OPEN, 0.0001)
+	assert_float(s._stones.data[0].r).is_equal_approx(1.0, 0.0001)

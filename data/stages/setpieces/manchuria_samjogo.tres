@@ -50,4 +50,6 @@ rim_alpha = 0.0
 sweep = SubResource("Sweep")
 show = ExtResource("3_show")
 call_icon = ExtResource("call_icon")
+call_icon_center = Vector2(0.55, 0.51)
+call_icon_zoom = 1.04
 call_name = "기병 돌격"

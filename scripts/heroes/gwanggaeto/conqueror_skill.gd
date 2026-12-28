@@ -70,7 +70,7 @@ extends SkillDef
 @export var seal_rest: float = 3.0
 @export var seal_shake: float = 0.35
 
-const DUST_RINGS := [0.5, 0.68, 0.85]  ## 솟는 앞이 여기(닿는 끝의 몫)를 지날 때 양쪽에서 흙먼지 한 번씩
+const DUST_RINGS := [0.5, 0.68, 0.85]  ## 솟는 앞이 여기(닿는 끝의 몫)를 지날 때 흙먼지 한 번씩
 
 
 ## 변형마다 내리찍기에서 이 적이 받는 몫 (1 = 완성 그대로).
@@ -80,9 +80,9 @@ func _share(en: Enemy, ground_foot: bool) -> float:
 	return seal_crowd_strike if seal_ratio > 0.0 and restamp_delay > 0.0 and StrongestFoe.rank(en) == 0 else 1.0
 
 
-## 완성과 두 변형의 쾅은 땅과 옥새가 주연이다 (33): 맞은 적 위의 호는 뭉치면 회색 꽃잎으로 보였고, 발밑 먼지는 영웅과 금을 덮었다. 0장은 그대로.
+## 쾅은 땅과 옥새가 주연이다 (33, 옥새가 가운데로 온 12-28부터 0장도): 맞은 적 위의 호는 뭉치면 회색 꽃잎으로 보였고, 발밑 먼지는 영웅과 옥새를 덮었다.
 func ground_shows() -> bool:
-	return restamp_delay > 0.0
+	return restamp_delay > 0.0 or stamp_vfx != null
 
 
 func _less_dust(en: Enemy, center: Vector2) -> void:
@@ -181,10 +181,14 @@ func _core_stop(ctx: SkillContext, center: Vector2, targets: Array[Enemy]) -> bo
 func _ground(ctx: SkillContext, center: Vector2, k: float) -> void:
 	if not is_instance_valid(ctx.fx):
 		return
+	var ground: GwQuakeGround = null
 	if quake_ground:
-		GwQuakeGround.stamp(ctx.fx, center, radius + ring_edge_px, k, SkillGrowthData.get_default().stage_of(vfx_level), wave_push > 0.0)
+		ground = GwQuakeGround.stamp(ctx.fx, center, radius + ring_edge_px, k, SkillGrowthData.get_default().stage_of(vfx_level), restamp_delay > 0.0 and seal_ratio <= 0.0)
 	if stamp_vfx and (seal_ratio <= 0.0 or restamp_delay <= 0.0) and SkillFxGate.open(self, stamp_from_stage):  # 깊은 옥새는 제 자리에 한 번만
-		ConquerorSealFx.stamp(ctx, stamp_vfx, center, k, vfx_level, radius + ring_edge_px)
+		var seal := ConquerorSealFx.stamp(ctx, stamp_vfx, center, k, vfx_level)
+		if ground and seal:
+			ground.seal(seal.size)
+			seal.ground = ground
 
 
 ## 앞 쿵: 고리 하나 + 흔들림.
@@ -215,8 +219,9 @@ class HeaveRun extends GroundHeaveRun:
 	var skill: ConquerorSkill
 	var ground: GwQuakeGround
 	var _dust: GroundDust
-	var _wave: BrokenGroundFx  # 번지는 땅: 일어섰다 넘어가는 판들
-	var _plan: RollingGround  # 그 판들을 기다리는 동안 틀마다 하나씩 미리 셈한다
+	var _wave: BrokenGroundFx  # 솟았다 무너지는 판들 (번지는 땅은 크게, 완성은 낮게)
+	const PLAN_STEPS := 5  # 틀마다 보는 칸 수: 첫 쿵부터 솟을 때까지 (0.46초) 30틀에서도 다 본다
+	var _plan: RollingGround  # 그 판들을 기다리는 동안 틀마다 조금씩 미리 셈한다
 	var _thrown := 0
 
 	func _init(p_skill: ConquerorSkill, p_ctx: SkillContext, p_center: Vector2, first: int) -> void:
@@ -227,12 +232,15 @@ class HeaveRun extends GroundHeaveRun:
 			roundi(p_skill.damage * p_skill.restamp_ratio), p_skill.stun_time, p_skill.boss_stun_mult, p_skill.heave_sfx)
 
 	func tick(delta: float) -> bool:
-		if skill.wave_push > 0.0 and not _begun and not finished and is_instance_valid(ctx.fx):
+		if not _begun and not finished and is_instance_valid(ctx.fx):
 			if _plan:
-				_plan.step()
+				for i in PLAN_STEPS:
+					if not _plan.step():
+						_plan.bake()
+						break
 			else:
 				var under := GwQuakeGround.find(ctx.fx, center, skill.radius + skill.ring_edge_px)
-				_plan = RollingGround.ready_for(ctx, under, time) if under else null
+				_plan = RollingGround.ready_for(ctx, under, time, skill.wave_push > 0.0) if under else null
 		return super(delta)
 
 	func _targets() -> Array[Enemy]:
@@ -256,20 +264,17 @@ class HeaveRun extends GroundHeaveRun:
 		ground = GwQuakeGround.find(ctx.fx, center, skill.radius + skill.ring_edge_px) if is_instance_valid(ctx.fx) else null
 		if ground:
 			ground.heave(time)
-			if skill.wave_push > 0.0:
-				_wave = RollingGround.roll(ctx, ground, time, _plan)
-			else:
-				_dust = GroundDust.new()
-				ground.add_child(_dust)
+			_wave = RollingGround.roll(ctx, ground, time, _plan, skill.wave_push > 0.0)
+			_dust = GroundDust.new()
+			ground.add_child(_dust)
 
 	## 솟는 앞이 지나는 자리마다 낮은 흙먼지 (돌은 뺐다: 똑같은 갈색 돌이 적을 덮었다, 12-26).
 	func _passed(k: float) -> void:
 		if not is_instance_valid(_dust):
 			return
 		while _thrown < DUST_RINGS.size() and k >= DUST_RINGS[_thrown]:
-			for i in 2:
-				var out := Vector2.from_angle(PI * i + 1.15 * _thrown + 0.5)
-				_dust.pop(out * Vector2(1.0, 0.85) * skill.radius * DUST_RINGS[_thrown], out, 40.0 + 10.0 * _thrown)
+			var out := Vector2.from_angle((PI + 1.15) * _thrown + 0.5)
+			_dust.pop(out * Vector2(1.0, 0.85) * skill.radius * DUST_RINGS[_thrown], out, 40.0 + 10.0 * _thrown)
 			_thrown += 1
 
 	func _calm() -> void:

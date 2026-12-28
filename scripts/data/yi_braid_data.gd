@@ -47,31 +47,29 @@ static var _d: YiBraidData
 @export var fan_deg: float = 28.0  ## (구) 마리 수별 값은 bite_fan
 ## 마리 수(2부터)마다 무는 순간 머리가 부채꼴로 벌어지는 각(도, 바깥 머리 기준): 2마리 ±14, 3마리 -20/0/20, 4마리 -27/-9/9/27 (사용자 12-27)
 @export var bite_fan: PackedFloat32Array = PackedFloat32Array([14.0, 20.0, 27.0])
-## 마리끼리 무는 모습의 간격(초). 마지막 마리가 때리는 시각과 같고 앞선 마리는 이만큼씩 먼저 (그림만).
-@export var bite_step: float = 0.06
 @export var head_x: PackedFloat32Array = PackedFloat32Array([1.05, 0.95, 1.0, 0.94])
 @export var head_y: PackedFloat32Array = PackedFloat32Array([1.0, 1.08, 0.93, 1.02])
 @export var lunge: float = 0.16  ## 멈칫했다가 달려들어 무는 길
-@export var lunge_k: float = 0.45  ## 그 가운데 멈칫하는 동안 나아가는 몫
 @export_group("박자")
 @export var late: float = 0.02  ## 뒤 용이 뒤따르는 시각(초)
-@export var bite: PackedFloat32Array = PackedFloat32Array([0.14, 0.165, 0.19, 0.215])  ## 마리마다 무는 시각(초)
-@export var bite_show: PackedFloat32Array = PackedFloat32Array([0.11, 0.15, 0.185, 0.215])  ## 그림만: 마리마다 무는 모습의 시각 (간격 약 0.037초, "하나 둘 셋"). 때리는 시각은 bite 그대로
-@export var bite_all: float = 0.21  ## 넷째 장·완성: 머리들이 한꺼번에 무는 시각 (마지막 머리)
+@export var bite: PackedFloat32Array = PackedFloat32Array([0.28, 0.34, 0.4, 0.46])  ## 마리마다 무는 시각(초) = 때리는 때. 하나 둘 셋 넷이 읽히게 0.06초 간격 (33: 0.14~0.215에서 늦춤)
+@export var bite_all: float = 0.36  ## 넷째 장·완성: 머리들이 한꺼번에 무는 시각 (마지막 머리)
 @export var bite_early: PackedFloat32Array = PackedFloat32Array([0.02, 0.0, 0.03, 0.01])  ## 한꺼번에 물 때 마리마다 먼저 무는 초
 @export var shake_all: float = 6.0
 @export var all_damage: float = 1.0  ## 한꺼번에 물 때 덧용 피해 배율
-@export var gone: float = 0.26  ## 마지막으로 문 뒤 다 사라지기까지(초)
-@export var split: float = 0.09  ## 그 끝에서 머리와 목이 같이 갈라지며 사라지는 시간(초). 그 앞은 꼬리부터 걷힌다
-@export var neck_k: float = 1.05  ## 걷혀도 머리 뒤에 남는 몸 길이 (머리 길이 대비, 갈기가 절반 가까이 덮는다)
-## 머리는 무는 순간 앞뒤 이만큼(초)만 적 위로 올라온다 (합 0.1초: 적과 예고를 더 오래 덮지 않게). 몸은 늘 적 아래.
+@export var snap: float = 0.045  ## 멈칫한 자리에서 무는 자리까지 달려드는 시간(초)
+@export var creep: float = 0.12  ## 멈칫하는 동안 기어가는 몫
+@export var hold: float = 0.1  ## 문 채 머무는 시간(초)
+@export var dry: float = 0.3  ## 그 뒤 꼬리부터 머리까지 마르는 시간(초)
+## 머리는 무는 순간 앞뒤 이만큼(초)만 적 위로 올라온다 (합 0.16초: 적과 예고를 더 오래 덮지 않게). 몸은 늘 적 아래.
 @export var over_before: float = 0.06
 @export var over_after: float = 0.1
 @export var over_z: int = 24  ## 적마다 솟는 맞은 줄기(HitImpactLayer z 20) 위: 용 머리가 줄기에 가리지 않게 (12-27)
 
 @export_group("부서지는 용 (변형): 문 뒤 몸째 앞으로 터져 나가며 물보라로 갈라진다")
-@export var burst_time: float = 0.17  ## 터져 나가 다 사라지기까지(초)
-@export var burst_hold: float = 0.0  ## 온전한 몸으로 튀는 시간(초). 그 뒤 갈라진다
+@export var burst_time: float = 0.17  ## 터져 나가는 시간(초, 맞는 때도 이것으로)
+@export var burst_hold: float = 0.08  ## 온전한 몸으로 튀는 시간(초). 그 뒤 꼬리부터 붓결로 갈라진다
+@export var burst_dry: float = 0.22  ## 다 튀어 나간 자리에서 더 마르는 시간(초, 그림만)
 @export var burst_near: float = 0.75  ## 물보라의 들쭉날쭉: 덜 나가는 자리의 몫 (더 나가는 자리 = 1)
 @export var burst_keep: float = 0.35  ## 끝에 남는 몸 길이 (길 몫). 꼬리는 앞으로 딸려 간다
 @export var burst_wave: float = 11.0  ## 몸 하나에 들고 나는 굽이(라디안)
@@ -84,12 +82,11 @@ static var _d: YiBraidData
 @export var bite_bend: float = 60.0  ## 몸이 휘는 각(도)
 @export var bite_body: float = 85.0  ## 모인 용의 굵기(px)
 @export var bite_head: float = 1.6  ## 모인 용의 머리 (head_size 배, 무는 순간 큰 적 앞에서 읽히게 1.08 → 1.6, 몸 굵기 bite_body는 그대로)
-@export var behind_s: float = 0.14  ## 나온 뒤 이 초까지는 영웅 뒤 층
 @export var start_out: float = 0.0  ## 용이 나오는 자리 = 영웅 중심에서 이만큼 밖 (영웅 몸을 덮지 않게)
 @export var start_sway: float = 0.0  ## 나오는 순간부터 벌어지는 정도 (마리 수에 따라 맞은편)
 @export var bite_weave: float = 1.3  ## 모이는 동안 남는 꼬임(바퀴)
-@export var bite_wait: float = 0.05  ## 문 뒤 모이라는 말이 올 때까지 꼬리를 안 걷는 시간(초). 물 적이 없으면 그 뒤에 걷힌다
-@export var bite_stay: float = 0.12  ## 문 채 머무는 시간(초, 그림만). 그 뒤 split초에 갈라진다 (0.05 → 0.12: 머리가 마르기 전에 읽힘)
+@export var bite_stay: float = 0.12  ## 문 채 머무는 시간(초, 그림만). 그 뒤 bite_dry초에 꼬리부터 마른다
+@export var bite_dry: float = 0.26
 @export var bite_over: Vector2 = Vector2(0.06, 0.16)  ## 무는 용: 무는 순간 앞뒤로 머리가 적 위에 있는 초 (그림만, 때리는 때는 그대로)
 
 

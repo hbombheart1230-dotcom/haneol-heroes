@@ -224,7 +224,9 @@ func path_hits(enemies: Array) -> int:
 			continue
 		_hit[id] = true
 		o.hit_power = HitReaction.Power.HEAVY
+		var by_was := DealtBy.enter(null, DealtBy.FLING)
 		o.health.damage(maxi(roundi(hurt * data.path_commander_k), 1) if data.path_commander_k != 1.0 and (BranchRule.boss(o) or BranchRule.commander(o)) else hurt)
+		DealtBy.leave(by_was)
 		o.hit_power = HitReaction.Power.LIGHT
 		var side := _dir.orthogonal()
 		if off.dot(side) < 0.0:

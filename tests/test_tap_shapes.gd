@@ -104,13 +104,14 @@ func test_yi_fan_wave_reaches_near_first() -> void:
 ## 그림: 부채 파도 노드가 생겼다가 사라지고, 몸은 적 쪽으로 내딛는다 (평타 내딛기 곡선).
 func test_yi_fan_draws_wave_and_lunges_toward_target() -> void:
 	var s := YI.kit.tap as HaeryongSkill
-	_enemy(Vector2(0, 120))
+	var foe: Enemy = _enemy(Vector2(0, 120))
 	s.cast(ctx, 0.0)
 	if s.dragon:  # 먹 용 (12-08): 부채 파도 마루 대신 용 하나
 		var dr: Array = get_children().filter(func(c: Node) -> bool: return c is InkDragonFx)
 		assert_int(dr.size()).is_equal(1)
 		assert_int(get_children().filter(func(c: Node) -> bool: return c is FanWaveFx).size()).is_equal(0)
-		assert_vector((dr[0] as InkDragonFx).dir).is_equal_approx(Vector2.DOWN, Vector2(0.01, 0.01))
+		var tooth := (dr[0] as InkDragonFx).tooth(0.0)  # 33: 과녁이 하나면 길을 돌려 이빨이 그 적에게 닿는다
+		assert_float(tooth.distance_to((dr[0] as InkDragonFx).prey_at(foe))).is_less(foe.body_radius * foe.size_mult)
 		(dr[0] as InkDragonFx)._process((dr[0] as InkDragonFx).life() + 0.01)
 		assert_bool((dr[0] as InkDragonFx).is_queued_for_deletion()).is_true()
 		assert_vector(view._lunge).is_equal_approx(Vector2.DOWN * s.body_motion.lunge_px, Vector2(0.01, 0.01))

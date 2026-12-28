@@ -2,7 +2,7 @@ class_name YiDragonBraid
 extends InkDragonFx
 ## 해룡참 많이 (32): 용 둘~넷이 큰 용의 길을 가운데 줄로 서로 감기며 나아가, 꼬인 채 앞에 모여 엇갈려 문다. 마리 수 = 머리 수.
 ## 그림은 큰 용의 머리·몸 그대로. 몸은 모두 삼각형 묶음 하나에 깊이 차례로 담아 앞뒤로 번갈아 지나간다 (그리기 1), 머리는 그 위에.
-## 0장(한 마리)은 InkDragonFx 그대로. 때는 무는 틀에 맞추고, 밀어내기는 마지막 용이 한다 (먼저 밀면 뒤 용이 헛문다).
+## 0장(한 마리)은 InkDragonFx 그대로. 맞는 때는 머리가 지나거나 무는 때이고, 밀어내기는 마지막 용이 한다 (먼저 밀면 뒤 용이 헛문다).
 
 const BODY_SEGS := 24
 
@@ -14,7 +14,6 @@ var burst_px: float = 0.0  ## 0보다 크면 부서지는 용: 문 뒤 몸째 �
 var line := PackedVector2Array()  ## 무는 용: 모인 용이 과녁을 무는 길 (꼬리·굽이·목, center 기준). 비면 안 문다
 var gather_from: float = 0.0
 var hit_at: float = 0.0
-var tail_wait: float = 0.0  ## 무는 용: 모이기 전 꼬리를 걷지 않고 기다리는 시간(초)
 
 
 ## 용 묶음과 그 피해. s.beats가 둘 이상일 때만.
@@ -25,13 +24,18 @@ static func play(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: Vect
 	fx.n = clampi(s.beats, 2, b.most)
 	fx.wide_k = GrowthStep.k(b.body_k, s.vfx_level)
 	fx.all_at_once = together(s)
+	fx.data = YiFinisherFrame.get_default().clean_dragon.live()
 	if s.shatter_k > 0.0:
 		fx.burst_px = s.fan_reach() * (s.shatter_k - 1.0)
-	if s.bite_reach > 0.0:
-		fx.tail_wait = b.bite_wait
 	var pusher := fx.last_biter(s.beats)
+	var held: Array[int] = []
+	for en in s.fan_targets(ctx, center, dir):
+		held.append(en.get_instance_id())
 	for i in range(1, s.beats):
-		s.rib_hit(ctx, center, dir, fx.bite_at(i), i == pusher, b.all_damage if fx.all_at_once else 1.0)
+		if fx.all_at_once and i != pusher:  # 한꺼번에 무는 넷째 장·완성: 그 머리가 지나는 적부터 차례로, 마지막 용만 무는 때 한꺼번에
+			s.rib_pass(ctx, center, dir, func(p: float) -> float: return fx.when_at(i, p if held.size() > 1 else 1.0), b.all_damage)  # 과녁이 하나면 무는 때에
+		else:
+			s.rib_hit(ctx, center, dir, fx.bite_at(i), i == pusher, b.all_damage if fx.all_at_once else 1.0, held)
 	if InkDragonFx.spawn(ctx, YiFinisherFrame.get_default().clean_dragon, center, dir, s.fan_reach() + s.ring_edge_px, s.fan_deg(), s.vfx_level, fx) == null:
 		fx.free()
 		return null
@@ -98,18 +102,17 @@ func gather_q() -> float:
 
 ## 모인 용의 머리가 무는 길에서 있는 자리: 물러나 있다가 달려든다.
 func lunge_u(q: float) -> float:
-	return lerpf(braid.bite_back, 1.0, pow(smoothstep(braid.merge_at, 1.0, q), 1.5))
+	return lerpf(braid.bite_back, 1.0, pow(smoothstep(braid.merge_at, 1.0, q), 3.0))
 
 
 ## 꼬인 몸 way를 무는 길로 옮긴다 (마디마다, 모이는 동안은 아직 감겨 있다).
 func _gathered(i: int, way: PackedVector2Array) -> PackedVector2Array:
 	var q := gather_q()
 	var m := smoothstep(0.0, braid.merge_at, q)
-	var from := 0.45 * clampf((_t - hit_at) / maxf(braid.bite_stay + braid.split, 0.001), 0.0, 1.0)
 	var loose := swing() * (1.0 - smoothstep(0.45, 0.95, q))
 	for k in way.size():
 		var v := float(k) / (way.size() - 1)
-		var u := lerpf(from, lunge_u(q), v)
+		var u := lunge_u(q) * v
 		var off := line_way(u).orthogonal() * -loose * sin(weave(i, v)) * smoothstep(0.0, 0.2, v) * smoothstep(0.0, 0.25, 1.0 - v)
 		way[k] = way[k].lerp(line_at(u) + off, m)
 	return way
@@ -119,31 +122,24 @@ func weave(i: int, v: float) -> float:
 	return TAU * (braid.bite_weave * (1.0 - v) + float(i) / n)
 
 
-## t초의 절대 z: 도는 첫 동안은 skill_art_z(바닥 위·적과 영웅 밑). 예전엔 -1이라 바닥 그림 밑으로 몸이 묻혔다.
-func layer_z(t: float) -> int:
-	if t < braid.behind_s:
-		return Feedback.instance.feel.skill_art_z if Feedback.instance else 0
-	return 5
-
-
 func _process(delta: float) -> void:
 	super(delta)
-	z_index = layer_z(_t)  # 12-28: 영웅 둘레를 도는 첫 동안은 바닥 위·사람 밑 (몸을 덮지 않게), 앞으로 빠져나가면 기술 층
-	if material is ShaderMaterial:  # 비늘을 되짚어 놓아 그림 가로 자리로는 꼬리를 모른다: 마름 대신 꼬리를 실제로 걷는다
-		var split := braid.burst_time - braid.burst_hold if burst_px > 0.0 else braid.split
-		(material as ShaderMaterial).set_shader_parameter("erode", clampf((_t - life() + split) / maxf(split, 0.001), 0.0, 1.0))  # 끝은 머리와 목이 같이 갈라진다
-		(material as ShaderMaterial).set_shader_parameter("tail_dry", 0.0)
+	brush_dry()
+
+
+## 마름 0 ~ 1: 문 채 머문 뒤 꼬리부터 (부서지는 용은 튀어 나가면서부터).
+func dry_q() -> float:
+	var from := last_bite() + (braid.burst_hold if burst_px > 0.0 else braid.hold)
+	if not line.is_empty():
+		from = hit_at + braid.bite_stay
+	return clampf((_t - from) / maxf(life() - from, 0.001), 0.0, 1.0)
 
 
 ## i째 머리가 지금 적 위에 있는가 (무는 순간 앞뒤만).
 func over(i: int, t: float) -> bool:
 	if not line.is_empty():
 		return t >= hit_at - braid.bite_over.x and t < hit_at + braid.bite_over.y
-	return t >= show_at(i) - braid.over_before and t < show_at(i) + braid.over_after
-
-
-func _col() -> Color:
-	return data.tint
+	return t >= bite_at(i) - braid.over_before and t < bite_at(i) + braid.over_after
 
 
 ## 마리마다 색표를 셰이더에 (가닥 1~3; 첫째는 그림 그대로). 재질을 못 얻으면 (붓 그림 끔) 색은 그대로.
@@ -158,16 +154,14 @@ func paint_palette() -> void:
 		m.set_shader_parameter("pal_c%d" % (k + 1), braid.pal_cut[k])
 
 
-## i째 용이 무는 모습이 그려지는 시각 (그림만 — 때리는 시각 bite_at은 그대로). 한꺼번에 물 때는 같다.
-func show_at(i: int) -> float:
-	if all_at_once:
-		return bite_at(i)
-	return bite_at(n - 1) - braid.bite_step * (n - 1 - i)
-
-
 ## i째 용이 무는 시각(초).
 func bite_at(i: int) -> float:
 	return braid.bite_all - braid.bite_early[i % 4] if all_at_once else braid.bite[mini(i, braid.bite.size() - 1)]
+
+
+## i째 머리가 부채 자리 p(0~1)를 지나는 시각(초): 멈칫하는 자리 너머는 무는 때 (strand_p를 거꾸로).
+func when_at(i: int, p: float) -> float:
+	return braid.late * i + maxf(p, 0.0) * data.sweep_time if p <= end_of(i) - braid.lunge else bite_at(i)
 
 
 ## 덧용(1 ~ beats-1) 가운데 가장 늦게 무는 용: 밀어내기는 이 용이 한다 (한꺼번에 물 때는 번호 차례가 아니다).
@@ -181,12 +175,24 @@ func last_biter(beats: int) -> int:
 
 func life() -> float:
 	if not line.is_empty():
-		return hit_at + braid.bite_stay + braid.split
-	return last_bite() + (braid.burst_time if burst_px > 0.0 else braid.gone) + tail_wait
+		return hit_at + braid.bite_stay + braid.bite_dry
+	return last_bite() + (braid.burst_time + braid.burst_dry if burst_px > 0.0 else braid.hold + braid.dry)
 
 
 func last_bite() -> float:
 	return braid.bite_all if all_at_once else bite_at(n - 1)
+
+
+func bite_time() -> float:
+	return last_bite()
+
+
+## 머리들이 문 자리의 가운데에서 이빨까지.
+func tooth(pad: float) -> Vector2:
+	var at := Vector2.ZERO
+	for i in n:
+		at += strand_at(i, end_of(i)) / n
+	return at + Vector2.from_angle(dir.angle() + side * (half + PI * 0.5)) * (head_px().x * (1.0 - data.head_neck) + pad)
 
 
 ## 한 마리의 몸 굵기(px).
@@ -218,23 +224,15 @@ func strand_p(i: int, t: float) -> float:
 	var p := (t - from) / maxf(data.sweep_time, 0.001)
 	if p <= e:
 		return p
-	var te := from + e * data.sweep_time
-	var q := clampf((t - te) / maxf(show_at(i) - te, 0.001), 0.0, 1.0)
-	return e + braid.lunge * lerpf(q * q * q, q, braid.lunge_k)
+	return e + braid.lunge * YiFinisherFrame.snap_k(t, from + e * data.sweep_time, bite_at(i), braid.snap, braid.creep)
 
 
-## 꼬리의 때: 모인 뒤에는 더 안 걷히고, 무는 용은 모이라는 말이 올 때까지(tail_wait) 걷기를 미룬다 (한 틀 당겨졌다 되돌아오지 않게).
-func tail_t() -> float:
-	return minf(_t, last_bite() if not line.is_empty() else maxf(last_bite(), _t - tail_wait))
-
-
-## t초에 i째 꼬리가 있는 길 (머리 h). 꼬리는 모두 한 자리에서 같이 따라오고, 문 뒤 빨리 걷히되 목은 남는다.
+## t초에 i째 꼬리가 있는 길 (머리 h). 꼬리는 모두 한 자리에서 같이 따라오고, 문 뒤에는 그 자리에서 마른다 (dry_q).
 func tail_p(i: int, h: float, t: float) -> float:
 	var tail := clampf((t - braid.late * (n - 1)) / data.sweep_time - braid.body_len, 0.0, maxf(h - braid.keep_len, 0.0))
 	if burst_px > 0.0:  # 꼬리가 앞으로 딸려 가며 몸째 터진다
 		return lerpf(tail, maxf(tail, h - braid.burst_keep), clampf((t - last_bite()) / maxf(braid.burst_time, 0.001), 0.0, 1.0))
-	var neck := maxf(h - head_px().x * braid.neck_k / run_px(), 0.0)
-	return lerpf(tail, maxf(tail, neck), clampf((t - last_bite()) / maxf(braid.gone - braid.split, 0.001), 0.0, 1.0))
+	return tail
 
 
 ## 부서지는 용: i째 용의 몸 자리 v(꼬리 0 ~ 머리 1)가 문 뒤 바깥으로 나간 거리(px). 빨리 튀고 끝에서 느려진다.
@@ -277,7 +275,7 @@ func _path(i: int, from: float, to: float, segs: int, h: float) -> PackedVector2
 		if join > 0.0:
 			near *= smoothstep(0.0, 1.0, (p - from) / join)
 		var rad := lerpf(lerpf(low, r, up) + amp * sway * near * sin(wind(i, p)), out, smoothstep(0.0, 1.0, (p - from_part) / part))
-		at.append(Vector2.from_angle(dir.angle() + side * lerpf(-half, half, p)) * rad)
+		at.append(Vector2.from_angle(dir.angle() + side * lerpf(-half, half, p)) * rad + pulled(p))
 	return at
 
 
@@ -292,7 +290,7 @@ func point(p: float) -> Vector2:
 
 
 func _draw() -> void:
-	var col := _col()
+	var col := data.tint
 	var pts := PackedVector2Array()
 	var uvs := PackedVector2Array()
 	var cols := PackedColorArray()
@@ -306,7 +304,7 @@ func _draw() -> void:
 		var h := strand_p(i, _t)
 		if h <= 0.0:
 			continue
-		var tail := tail_p(i, h, tail_t())
+		var tail := tail_p(i, h, _t)
 		var way := _path(i, tail, h, BODY_SEGS, h)  # 자리는 마디마다 한 번만 계산하고, 방향은 이웃 마디로 잰다
 		if burst_px > 0.0 and _t > last_bite():
 			for k in way.size():
@@ -331,7 +329,7 @@ func _draw() -> void:
 			uvs.append(Vector2(u, float(i) + 0.99))
 			var front := lerpf(cos(wind(i, p)), cos(weave(i, v)), m) * 0.5 + 0.5
 			var c := col * lerpf(lerpf(braid.shade, 1.0, front), 1.0, smoothstep(0.5, 0.95, q))
-			c.a = col.a
+			c.a = col.a * dry_a(dry_q(), v)
 			cols.append(c)
 			cols.append(c)
 			if k > 0:  # 깊이(위) + 꼭짓점 번호(아래)를 한 수에 담아 정렬
@@ -353,7 +351,7 @@ func _heads(on: Node2D, up: bool) -> void:
 	for k in n:
 		var i := k if line.is_empty() else n - 1 - k  # 모일 때는 앞장선 머리 하나가 맨 위에 남는다
 		if over(i, _t) == up:
-			_head(on, i, _col())
+			_head(on, i, Color(data.tint, data.tint.a * dry_a(dry_q(), 1.0)))
 
 
 ## i째 머리가 보는 쪽(라디안): 가는 동안은 길의 방향, 물 때는 모두의 앞에서 부채처럼 벌어진 쪽 (바깥 머리는 바깥, 안쪽은 안쪽).

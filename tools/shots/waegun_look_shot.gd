@@ -25,7 +25,7 @@ func _run() -> void:
 	for e in sp.get_children():
 		if e is Enemy:
 			e.free()
-	var list: Array = [sp.spawn_at(st.boss, at + Vector2(0, -330)), sp.spawn_at(st.waves.waves[2].elite_group[0], at + Vector2(-220, -80))]
+	var list: Array = [sp.spawn_at(st.boss, at + Vector2(0, -330)), sp.spawn_at(st.waves.waves[FoeHuntPlan.mid_wave(st.waves)].elite_group[0], at + Vector2(-220, -80))]
 	for k in IDS.size():
 		list.append(sp.spawn_at(load("res://data/enemies/%s.tres" % IDS[k]) as EnemyData, at + Vector2(-150 + k * 150, 170)))
 	for e in list:

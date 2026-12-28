@@ -167,12 +167,14 @@ func test_prey_goes_for_the_strongest_and_survives_its_loss() -> void:
 	var rb := _build(SA, {&"major_focus": 1})
 	_foe(Vector2(50, 0), SOLDIER)
 	var boss := _foe(Vector2(200, 0), UnframedBoss.of(BOSS))
+	boss.set_meta(BossBreak.UNTIL, INF)  # 무너진 대장은 못 떨쳐 내 물결의 열여섯 입을 다 맞는다
 	var tap := rb.hero.kit.tap as CritterSkill
 	ctx.skill = tap
 	CritterForms.start(tap, ctx)
-	for i in 60:
-		await get_tree().physics_frame
-	assert_int(int(boss.get_meta(&"n"))).is_greater_equal(CritterForms.PREY)
+	for i in 100: await get_tree().physics_frame
+	assert_int(int(boss.get_meta(&"n"))).is_greater(CritterForms.PREY * 3 / 2)
+	assert_float(CritterPile.held(player, boss)).is_equal(tap.prey_hold)  # 몇 입을 물든 물결에 한 번: 예전에는 여기서 문턱 (열두 입)을 넘었다
+	assert_int(CritterPile.slam(ctx)).is_equal(0)  # 물결 하나만으로는 문턱에 못 닿는다
 	assert_int(int(enemies[0].get_meta(&"n"))).is_equal(0)
 	CritterForms.start(tap, ctx)
 	enemies.erase(boss)
@@ -203,7 +205,7 @@ func test_burst_hits_the_strongest_hardest() -> void:
 	assert_int(int(near.get_meta(&"raw"))).is_between(1, ceili(ink.damage * ink.burst_ratio * InkForms.BESIDE))
 
 
-## 대장은 물결도 털어 낸다: 한 방을 치면 그 뒤 입은 없고, 문 입은 모인 힘으로 남아 매화가 큰 나비로 돌려준다.
+## 대장은 물결도 털어 낸다: 한 방을 치면 그 뒤 입은 없고, 닿은 물결은 정해진 힘을 한 번 남겨 매화가 큰 나비로 돌려준다.
 func test_boss_shakes_the_wave_and_the_bites_wait_for_the_plum() -> void:
 	var rb := _build(SA, {&"critter_long": 2, &"major_focus": 1})
 	var boss := _foe(Vector2(120, 0), BOSS)
@@ -213,7 +215,7 @@ func test_boss_shakes_the_wave_and_the_bites_wait_for_the_plum() -> void:
 	for i in 120:
 		await get_tree().physics_frame
 	assert_int(int(boss.get_meta(&"n"))).is_equal(CritterForms.PREY)  # 둘째 입 전에 떨쳐 낸다
-	assert_float(CritterPile.held(player, boss)).is_equal_approx(CritterForms.PREY * tap.prey_hold, 0.01)
+	assert_float(CritterPile.held(player, boss)).is_equal(tap.prey_hold)  # 입마다가 아니라 물결에 한 번 (12-28)
 	CritterForms.start(tap, ctx)
 	for i in 10:
 		await get_tree().physics_frame

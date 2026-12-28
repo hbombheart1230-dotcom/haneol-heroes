@@ -23,6 +23,8 @@ var _spawned: int = 0
 var _died: int = 0
 var _added: int = 0
 var _removed: int = 0
+var _extra: FrameLogExtra  # 뒤쪽 칸 (스크립트·그리기·동작 첫 사용 따위)
+var _last_ms := 0.0
 var _dirty := false
 var _ended := false  # 판이 끝났다: 끝난 프레임까지 적은 다음 쓴다
 
@@ -45,6 +47,8 @@ static func attach(m: Node) -> FrameLog:
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	process_priority = 1000  # 그 프레임의 다른 일이 끝난 뒤에 잰다
+	_extra = FrameLogExtra.new(_main)
+	_extra.start()
 	get_tree().node_added.connect(_on_node_added)
 	get_tree().node_removed.connect(_on_node_removed)
 	_main.state.ended.connect(_on_ended)
@@ -53,10 +57,12 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+	_extra.tick()
 	var now := Time.get_ticks_usec()
 	var physics := Engine.get_physics_frames()
 	if _last_usec > 0:  # 판이 끝난 그 프레임(마무리 연출·기록 저장)도 한 번은 적는다
-		book.add((now - _last_usec) / 1000.0, _info.bind(physics - _last_physics))
+		_last_ms = (now - _last_usec) / 1000.0
+		book.add(_last_ms, _info.bind(physics - _last_physics))
 		_dirty = true
 	# 판 밖 시간은 다음 프레임 길이에 넣지 않는다
 	_last_usec = now if not _main.waiting_pick and _main.state.is_playing() else 0
@@ -64,6 +70,7 @@ func _process(_delta: float) -> void:
 		_ended = false
 		write()
 	_last_physics = physics
+	_extra.reset()
 	_spawned = 0
 	_died = 0
 	_added = 0
@@ -87,7 +94,7 @@ func _info(physics_steps: int) -> Array:
 		"%.2f" % Engine.time_scale,
 		int(_main.is_choosing()),
 		int(get_tree().paused),
-	]
+	] + _extra.values(_last_ms)
 
 
 func header() -> PackedStringArray:
@@ -97,6 +104,7 @@ func header() -> PackedStringArray:
 	return PackedStringArray([
 		"hero=%s stage=%s difficulty=%d result=%s" % [hero.id if hero else &"-",
 			rc.stage.id if rc and rc.stage else &"-", rc.difficulty_level if rc else -1, result],
+		BuildStamp.text(),
 		"device=%s os=%s refresh=%.0f window=%dx%d slow_ms=%.0f" % [OS.get_model_name(), OS.get_name(),
 			DisplayServer.screen_get_refresh_rate(), view.x, view.y, book.slow_ms],
 		"framecap=%s events=%s" % ["on" if FrameCap.is_on() else "off", ", ".join(FrameCap.events) if not FrameCap.events.is_empty() else "-"],  # 상한 걸림·풀림과 그때 화면 (접었다 폈을 때 확인, 12-22)

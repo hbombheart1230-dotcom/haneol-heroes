@@ -5,7 +5,7 @@ extends GdUnitTestSuite
 func test_file_values() -> void:
 	var f := load(YiFinisherFrame.PATH) as YiFinisherFrame
 	assert_bool(f.is_brush()).is_true()  # 12-18 사용자 '사임당식으로 전부'
-	assert_float(f.hit_window).is_less_equal(0.15)
+	assert_float(f.hit_window).is_less_equal(0.35)  # 33: 0.15 → 0.34 (휘감기 0.22 + 멈칫 0.08 + 달려듦 0.04, 사용자 12-28 "너무 빨리 지나가버리던데")
 
 
 func test_brush_same_dragon_and_window() -> void:  # 12-18 '같은 그림으로 방식만'
@@ -14,8 +14,12 @@ func test_brush_same_dragon_and_window() -> void:  # 12-18 '같은 그림으로 
 	assert_int(r["InkDragonFx"]).is_equal(1)
 	assert_int(r["FanWaveFx"]).is_equal(0)
 	assert_int(r["FlipbookFx"]).is_equal(0)
-	assert_float(r["max_delay"]).is_less_equal(0.15)
+	assert_float(r["max_delay"]).is_less_equal(f_window())
 	assert_bool(r["bite_deferred"]).is_true()
+
+
+func f_window() -> float:
+	return YiFinisherFrame.get_default().hit_window + 0.001
 
 
 func test_last_target_is_latest() -> void:

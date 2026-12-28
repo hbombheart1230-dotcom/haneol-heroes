@@ -67,6 +67,7 @@ func _ready() -> void:
 	for i in layers.size():
 		layers[i].phase = float(i) / layers.size()
 		add_child(layers[i])
+	layers[1].add_child(SkillStepMarks.make(self))  # 단추 위 패 점: 바뀔 때만 그린다
 
 
 func _process(delta: float) -> void:

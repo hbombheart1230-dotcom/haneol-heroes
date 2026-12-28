@@ -173,7 +173,7 @@ func test_aim_shape_uses_grown_values() -> void:
 		var k := g.size_for(d, d.vfx_level)
 		var s := ChargeView.scaled(d)
 		if d is LightningSkill:
-			assert_float((s as LightningSkill).steer_radius).is_equal_approx((d as LightningSkill).steer_radius * k, 0.01)
+			assert_float(FoeMark.circle(s as LightningSkill) + 20.0).is_equal_approx((d as LightningSkill).steer_by_wide[g.wide_cards(6)], 0.01)  # 제 배열 (steer_by_wide), 벼락 크기 배율은 안 곱함
 		elif d is ConstellationSkill:
 			assert_float((s as ConstellationSkill).line_width).is_equal_approx((d as ConstellationSkill).line_width * k, 0.01)
 		elif d is CanvasSkill:

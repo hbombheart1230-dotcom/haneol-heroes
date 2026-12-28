@@ -18,7 +18,7 @@ script = ExtResource("2_r")
 enemy = ExtResource("e1")
 slot = 0
 chance = PackedFloat32Array(0.0, 0.35, 0.5)
-wave = 4
+wave = 5
 intro = "색칠 그림에서 뛰어 들어온 방아깨비 활 대장"
 
 [resource]

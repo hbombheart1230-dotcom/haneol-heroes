@@ -84,6 +84,17 @@ func lean_to(at: Vector2, time: float) -> void:
 	_show()
 
 
+## 한가운데에 한 변 side의 옥새가 찍혔다: 그 안은 비우고, 금은 옥새 네모에서 바깥으로 뻗는다.
+func seal(side: float) -> void:
+	(material as ShaderMaterial).set_shader_parameter("seal", side * 0.5)
+	seal_gone(0.0)
+
+
+## 옥새가 걷힌 몫 (1 = 다 걷혔다).
+func seal_gone(k: float) -> void:
+	(material as ShaderMaterial).set_shader_parameter("seal_gone", k)
+
+
 ## 갈라진 채 sec초 더 남는다 (짝패 무너지는 땅).
 func keep(sec: float) -> void:
 	_keep = _since + maxf(sec, 0.0)
@@ -116,7 +127,7 @@ static func warm(parent: Node) -> void:
 	g.beat(1.0)
 
 
-## loose = 번지는 땅의 칸 (GwQuakeCells). 다른 땅은 예전 칸 그대로.
+## loose = 판이 서는 땅(번지는 땅, 완성)의 칸 (GwQuakeCells). 다른 땅은 예전 칸 그대로.
 func _dress(stage: int, loose: bool = false) -> void:
 	var m := ShaderMaterial.new()
 	m.shader = SHADER

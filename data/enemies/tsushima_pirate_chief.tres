@@ -348,11 +348,12 @@ habit_far_attack = SubResource("T_snare")
 
 [sub_resource type="Resource" id="Hell_feint"]
 script = ExtResource("rd_trait")
-id = &"boss_feint_turn"
-kind = 23
+id = &"boss_feint_late"
+kind = 22
 min_mode = 2
-turn_every = 1
-turn_kinds = PackedInt32Array(4)
+feint_every = 2
+feint_kinds = PackedInt32Array(4, 6)
+feint_skip_root = true
 
 [sub_resource type="Resource" id="Hell_pin"]
 script = ExtResource("rd_trait")

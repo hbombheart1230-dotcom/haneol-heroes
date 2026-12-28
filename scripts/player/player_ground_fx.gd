@@ -5,6 +5,8 @@ extends Node2D
 ## 그리는 칸은 Feedback과 같은 것(FxLayer 획·VfxDecals 그림·SkillVfx 조각)을 이 노드 아래에 따로 둔다:
 ## 공용 이펙트 칸(FxLayer, z 5)은 영웅 위에 그려지므로, 발밑 것은 영웅 바로 앞 칸(z 0)의 제 층에 그려 몸 아래에 깐다.
 
+const GROUP := &"player_ground_fx"
+
 var player: Player
 var step: StepFxData
 var _phase := 0.0
@@ -28,6 +30,7 @@ static func attach(parent: Node, p: Player, st: StepFxData) -> PlayerGroundFx:
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	var feel := Feedback.feel_data()
 	_decals = VfxDecals.new(feel)
 	add_child(_decals)
@@ -82,6 +85,13 @@ func _on_dash_ended() -> void:
 		for i in t.flavor_count:  # 길을 따라 고르게
 			var p := _dash_from.lerp(to, (i + 0.5) / maxf(t.flavor_count, 1))
 			_burst(t.flavor_vfx, p, dir)
+
+
+## 방금 내닫기가 구역 넘기가 되었다 (ZoneHop._hop, 내닫기가 끝난 그 틀): 흔적이 on_hop이 아니면 그려지기 전에 거둔다. 먼지·결 조각은 그대로.
+func hop_off() -> void:
+	var t := _trail()
+	if t and not t.on_hop and _ink:
+		_ink.clear()
 
 
 func _dust(v: SkillVfxData, at: Vector2, dir: Vector2) -> void:

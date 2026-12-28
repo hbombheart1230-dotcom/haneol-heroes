@@ -38,4 +38,5 @@ strike_pitch = 0.55
 sweep = SubResource("Sweep")
 show = ExtResource("3_show")
 call_icon = ExtResource("call_icon")
+call_icon_center = Vector2(0.5, 0.48)
 call_name = "학익진"

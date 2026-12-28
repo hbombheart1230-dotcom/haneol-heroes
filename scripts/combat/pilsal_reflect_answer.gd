@@ -35,7 +35,8 @@ static func start(e: Enemy, d: PilsalAnswerData) -> void:
 	if e.has_meta(BossPilsalAnswer.HINT_NOW):
 		e.set_meta(COUNT_AT, EnemyAttack.now_sec() + HINT_SEC)
 	else:
-		_show(e, d)
+		_show(e, d)  # '꺾어라!' 머리 글이 곧바로 덮으므로 그 뒤에 한 번 더 (지옥 둘째부터 수가 안 보였다, 12-28)
+		e.set_meta(COUNT_AT, EnemyAttack.now_sec() + PilsalTell.DATA.head_secs)
 
 
 static func tick(e: Enemy) -> void:

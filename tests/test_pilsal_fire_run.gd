@@ -1,12 +1,11 @@
 extends PilsalWindowRig
-## 소다 기꺾 당위성 (사용자 12-23): 화약통이 터지면 불이 0.5초 넘게 바닥을 달려 소다의 통까지 터뜨린 뒤에 기꺾. 판정·보상은 그대로.
+## 소다 기꺾 당위성 (사용자 12-23): 화약통이 터지면 불이 0.5초 넘게 바닥을 달려 소다에게 닿은 뒤에 기꺾. 판정·보상은 그대로.
+## 12-28: 몸 둘레를 돌던 통은 뺐다 — 불은 소다 몸에서 터진다.
 
 
-## 도화선 폭발은 소다 광폭에서 빠졌다 (광폭 새 기술, 12-23): 통과 도화선이 같이 도는 코드는 시험 자료로 본다.
+## 도화선 폭발·도는 통은 소다 광폭에서 빠졌다 (광폭 새 기술, 12-23): 통과 도화선이 같이 도는 코드는 시험 자료로 본다.
 func _fuse(b: Enemy) -> FuseBlast:
 	var f := BossFrame.of(b)
-	if _own == null:
-		_own = f.frenzy_fuse  # 소다 제 것 (그림만 도는 통, 12-23): 끝나면 돌려놓는다
 	var old := FuseBlast.of(b)
 	if old:
 		b.remove_meta(FuseBlast.META)
@@ -15,12 +14,8 @@ func _fuse(b: Enemy) -> FuseBlast:
 	return FuseBlast.start(b)
 
 
-var _own: FuseBlastData
-
-
 func after_test() -> void:
-	if _own:
-		(load("res://data/combat/boss_frame_soda.tres") as BossFrameData).frenzy_fuse = _own
+	(load("res://data/combat/boss_frame_soda.tres") as BossFrameData).frenzy_fuse = null  # 소다 제 자료에는 없다 (12-28)
 	super.after_test()
 
 
@@ -46,6 +41,7 @@ func test_fire_runs_before_he_breaks() -> void:
 	assert_bool(b.has_meta(BossFrame.GROGGY)).is_true()
 	assert_bool(b.has_meta(PilsalFireRun.AT)).is_false()
 	assert_int(int(b.get_meta(BossPilsalAnswer.OK, 0))).is_equal(1)
+	assert_object(FuseBlast.of(b)).is_null()  # 도는 통 없이도 기꺾 (12-28)
 	_drop()
 
 
@@ -63,7 +59,7 @@ func test_blowing_it_at_the_last_moment_still_counts() -> void:
 	_drop()
 
 
-## 도는 화약통이 먼저 터진 것으로: 불이 닿을 때 피해 없이 다시 채우기로 넘어가고, 그 뒤 도화선이 돌아도 밀린 폭발이 나오지 않는다.
+## (시험 자료) 도화선 통이 있는 대장이면 — 그 통이 먼저 터진 것으로: 불이 닿을 때 피해 없이 다시 채우기로 넘어가고, 그 뒤 도화선이 돌아도 밀린 폭발이 나오지 않는다.
 func test_the_carried_keg_starts_over() -> void:
 	var b := _soda()
 	var f := _fuse(b)

@@ -5,7 +5,7 @@ extends RefCounted
 ##  비킨 적은 빗나간다. 센 적이 없으면 가장 가까운 적.
 ## 부서지는 용 (shatter_k > 0, 고른 때만 — 완성은 안 부서진다): 용들이 함께 문 뒤 그 몸이 조각나 앞 부채로 튀어 나가 (닿는 끝 = shatter_k배) 졸병을 바깥으로 민다. 그림은 YiDragonBraid의 조각.
 
-const BITE_AT := 0.19  ## 다 휘감은 뒤 이빨이 닿기까지(초)
+const BITE_AT := 0.22  ## 다 휘감은 뒤 이빨이 닿기까지(초)
 const BURST_HIT := 0.7  ## 부서지는 용: 맨 끝의 적이 맞는 때 (터져 나가는 시간 대비. 이때 그림은 10분의 9까지 나갔다)
 
 
@@ -31,6 +31,12 @@ static func _biter(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: Ve
 		if d is YiDragonBraid:
 			return d as YiDragonBraid
 		d.queue_free()
+		if s.beats < 2:
+			var lone := YiDragonBraid.lone(s, ctx, center, dir)
+			if lone:  # 휘감던 용이 과녁을 따라 굽힌 길 그대로
+				lone.dir = d.dir
+				lone.pull = d.pull
+			return lone
 	return YiDragonBraid.lone(s, ctx, center, dir) if s.beats < 2 else null
 
 
@@ -53,7 +59,7 @@ static func pick(ctx: SkillContext, center: Vector2, reach: float) -> Enemy:
 static func _bite(s: HaeryongSkill, ctx: SkillContext, from: Vector2, dir: Vector2, gen: int) -> void:
 	if ctx.stopped or CastLife.over(ctx, gen):
 		return
-	var center := ctx.player.global_position
+	var center := from  # 시전 자리: 순신이 그새 떠나도 용은 제자리에서 문다 (33)
 	var en := pick(ctx, center, s.bite_reach)
 	if en == null:
 		return
@@ -76,7 +82,8 @@ static func _bite(s: HaeryongSkill, ctx: SkillContext, from: Vector2, dir: Vecto
 		Feedback.shake(6.0)
 		if s.fan != null:
 			var foot := t.global_position + waist  # 무는 자리 (허리께)
-			Feedback.vfx_burst(s.fan.burst_vfx, foot, bite_dir, s.vfx_level, 180.0))
+			Feedback.vfx_burst(s.fan.burst_vfx, foot, bite_dir, s.vfx_level, 180.0)
+			YiBiteSplash.spawn(ctx, t.global_position, bite_dir, 1.15))
 
 
 static func _shatter(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: Vector2, gen: int) -> void:
