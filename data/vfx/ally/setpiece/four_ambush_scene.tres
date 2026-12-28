@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="AmbushSceneData" format=3]
 
-; 4군 1443 매복 (33 → 35, 메인 12-28): 양옆 숨는 곳 → 숨 멈춤 → 조선 군사 열둘이 튀어나와 한 명씩 베고 칼을 메고 반대쪽으로.
+; 4군 1443 매복 (33 → 35, 메인 12-28): 양옆 숨는 곳 → 숨 멈춤 → 조선 군사 열이 튀어나와 한 명씩 베고 칼을 메고 반대쪽으로.
 ; 군사는 새 그림 셋(칼·창·큰 칼, Codex image_gen) — 적 몸을 물들인 옛 시트는 안 쓴다. 숨는 곳은 구역 바닥에 맞게 있던 소품으로: 자작나무 숲 = 풀, 진성 공사장 = 목책·재목, 여진 마을 = 가죽 틀·재목.
 [ext_resource type="Script" path="res://scripts/data/ambush_scene_data.gd" id="1_a"]
 [ext_resource type="Script" path="res://scripts/data/set_piece_crowd_data.gd" id="2_cd"]
@@ -21,7 +21,7 @@ cells = Vector2i(12, 3)
 first_cell = 0
 frames = 4
 fps = 13.0
-count = 12
+count = 10
 size = Vector2(212, 166)
 foot = Vector2(0.45, 0.93)
 uneven_size = 0.06
@@ -32,7 +32,7 @@ uneven_speed = 0.22
 script = ExtResource("7_cv")
 pics = Array[Texture2D]([ExtResource("6_grass")])
 tall = PackedFloat32Array(118)
-sink = PackedFloat32Array(0.05)
+sink = PackedFloat32Array(0.09)
 tint = Color(0.66, 0.7, 0.46, 1)
 grows = true
 sway = 0.13

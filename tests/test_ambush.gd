@@ -45,7 +45,7 @@ func test_whole_screen_is_swept_from_both_sides() -> void:
 func test_each_foe_gets_a_man_whose_blade_lands_when_it_falls() -> void:
 	var d := _d()
 	var men := AmbushPlan.make(d, EVENT.sweep, _foes(), SIZE)
-	assert_int(men.size()).is_between(10, 14)
+	assert_int(men.size()).is_between(9, 12)
 	assert_int(men.filter(func(m: AmbushPlan.Man) -> bool: return m.side > 0.0).size()).is_equal(men.size() / 2)
 	for p in _foes():
 		var near := men.filter(func(m: AmbushPlan.Man) -> bool: return m.target and m.hit.distance_to(p) < d.stand_off + 10.0)
@@ -126,8 +126,8 @@ func test_men_differ() -> void:
 	for m in AmbushPlan.make(d, EVENT.sweep, _foes(), SIZE):
 		hits[snappedf(m.hit_u, 0.01)] = true
 		goes[snappedf(m.go_u, 0.005)] = true
-	assert_int(hits.size()).is_greater(6)
-	assert_int(goes.size()).is_greater(6)
+	assert_int(hits.size()).is_greater(5)
+	assert_int(goes.size()).is_greater(5)
 
 
 ## 위아래로 이웃한 군사는 늘 다른 사람이다 (칼·창·큰 칼).

@@ -13,17 +13,17 @@ extends SetPieceSceneData
 @export var cut_time: float = 0.42  ## 찌르기 한 번 (초)
 @export var stand_off: float = 104.0  ## 치는 순간 적에게서 떨어져 선 거리 (px)
 @export var through: float = 118.0  ## 찌른 뒤 거두는 동안 적을 지나쳐 나아가는 거리 (px): 서지 않고 달리며 찌른다
-@export var gap: Vector2 = Vector2(104, 92)  ## 군사끼리 비우는 폭·높이 (px): 몸이 위아래로 겹쳐 탑처럼 쌓이지 않게 (35)
+@export var gap: Vector2 = Vector2(116, 100)  ## 군사끼리 비우는 폭·높이 (px): 몸이 위아래로 겹쳐 탑처럼 쌓이지 않게 (35)
 @export var burst_wait: float = 0.3  ## 저마다 튀어나오는 때가 어긋나는 폭 (초)
 @export var hide_out: float = 110.0  ## 화면 옆 밖에서 출발하는 거리 (px)
 @export var leave_speed: float = 820.0  ## 치고 나서 반대쪽으로 빠지는 빠르기 (px/초)
 @export var lane: Vector2 = Vector2(0.16, 0.9)  ## 군사가 서는 높이의 위·아래 끝 (화면 높이 몫)
 @export var hero_clear: float = 138.0  ## 영웅 둘레 이만큼(px)은 비움 (위아래로 비켜 지나감)
-@export var body_tint: Color = Color(1.12, 1.12, 1.12, 1.0)  ## 어두운 갑옷이 바닥에서 뜨게 조금 밝힘
+@export var body_tint: Color = Color(1.2, 1.2, 1.2, 1.0)  ## 어두운 갑옷이 바닥에서 뜨게 조금 밝힘
 @export var far_tint: Color = Color(0.94, 0.95, 0.98, 1.0)  ## 뒷줄(위쪽)은 조금 어둡게: 앞뒤가 갈려 보이게
 @export var shadow: Texture2D
 @export var shadow_color: Color = Color(0.06, 0.07, 0.1, 0.34)
-@export var shadow_size: Vector2 = Vector2(96, 34)
+@export var shadow_size: Vector2 = Vector2(82, 24)
 @export var seed_value: int = 1443
 @export var after: float = 1.15
 @export var shake: float = 0.22
@@ -34,13 +34,13 @@ extends SetPieceSceneData
 @export var cut_ink: Color = Color(0.07, 0.08, 0.12, 0.9)
 @export var cut_hair: float = 0.3  ## 곁가지·흰 결의 굵기 (몸통의 몫)
 @export var cut_pale: Color = Color(0.97, 0.95, 0.88, 0.92)
-@export var cut_stay: float = 0.17
+@export var cut_stay: float = 0.11
 
 @export_group("숨는 곳")
 @export var covers: Array[AmbushCoverData] = []  ## 구역마다 하나 (넘으면 마지막 것): 숲 = 풀, 공사장 = 목책·재목, 마을 = 가죽 틀
 @export var cover_count: int = 4  ## 한쪽에 놓는 수
 @export var cover_lead: float = 0.85  ## 튀어나오기 이만큼(초) 전에 들어온다
-@export var cover_clear: float = 96.0  ## 적 몸에서 이만큼(px)은 비킨 높이에 놓는다 (숨는 곳이 적을 덮지 않게)
+@export var cover_clear: float = 124.0  ## 적 몸에서 이만큼(px)은 비킨 높이에 놓는다 (숨는 곳이 적을 덮지 않게)
 @export var ground_color: Color = Color(0.05, 0.045, 0.04, 0.5)  ## 밑동 아래 흙 그늘
 
 @export_group("발밑 먼지")
