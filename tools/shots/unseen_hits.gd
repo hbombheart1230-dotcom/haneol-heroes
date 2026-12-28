@@ -45,7 +45,7 @@ func _initialize() -> void:
 	_hits = FileAccess.open("%s/%s_hits.csv" % [_out, kid], FileAccess.WRITE)
 	_tells = FileAccess.open("%s/%s_tells.csv" % [_out, kid], FileAccess.WRITE)
 	_runs = FileAccess.open("%s/%s_runs.csv" % [_out, kid], FileAccess.WRITE)
-	_hits.store_line("seed,foe_id,serial,in_sec,since,reg3,vis3,con3,body3,reg1,vis1,con1,body1,rim_a,others,arrow_px," + HitRecord.header())
+	_hits.store_line("seed,foe_id,serial,in_sec,since,reg3,vis3,con3,body3,reg1,vis1,con1,body1,rim_a,others,arrow_px,atk,arad,aim_d,zero," + HitRecord.header())
 	_tells.store_line("seed,t,foe,rank,id,serial,at,reg,vis,con,body,rim_a,others,kind,dist")
 	_runs.store_line("seed,end_t,wave,boss,wall")
 	process_frame.connect(_on_frame)
@@ -267,6 +267,11 @@ func _on_hurt(amount: int) -> void:
 	var m1: Array = d.get(0.1, none)
 	var last := m1 if d.has(0.1) else m3
 	var since := now - float((_hr.rec[e] as Dictionary)["t0"]) if e and _hr.rec.has(e) else -1.0
-	_hits.store_line("%d,%d,%d,%.2f,%.2f,%d,%d,%.3f,%d,%d,%d,%.3f,%d,%.2f,%d,%d,%s" % [_game_seed, id, serial, float(i[1]) / 60.0 if int(i[0]) == serial else 0.0, since,
-		m3[0], m3[1], m3[2], m3[3], m1[0], m1[1], m1[2], m1[3], last[4], last[5], _last_arrow.get(id, -1), HitRecord.line(h)])
+	var ad: EnemyAttackData = e.attack.data if e and e.attack else null
+	# 본 공격 반지름 0인 내려찍기 (바닥 표시만 까는 기술): 예고 시작 자리에 그대로 서 있으면 표시 밖에서도 맞는다 (enemy_attack_hit contains의 <=)
+	var zero := ad != null and h["cause"] == "attack" and ad.kind == EnemyAttackData.Kind.SLAM and ad.radius <= 0.0
+	var how := "%s,%d,%.1f,%d" % [(ad.resource_path.get_file() if ad.resource_path != "" else ad.resource_name).replace(",", "_") if ad else "-", ad.radius if ad else -1.0,
+		p.global_position.distance_to(e.attack.target_point) if ad else -1.0, int(zero)]
+	_hits.store_line("%d,%d,%d,%.2f,%.2f,%d,%d,%.3f,%d,%d,%d,%.3f,%d,%.2f,%d,%d,%s,%s" % [_game_seed, id, serial, float(i[1]) / 60.0 if int(i[0]) == serial else 0.0, since,
+		m3[0], m3[1], m3[2], m3[3], m1[0], m1[1], m1[2], m1[3], last[4], last[5], _last_arrow.get(id, -1), how, HitRecord.line(h)])
 	_hits.flush()
