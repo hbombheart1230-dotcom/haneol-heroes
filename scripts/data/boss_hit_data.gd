@@ -15,6 +15,8 @@ extends Resource
 @export var z: int = 0
 ## 켜면 띠 표시에서 물 면 하나가 띠를 가로질러 밀고 간다 (TideBandFx). 다른 겹은 그리지 않는다.
 @export var surge: bool = false
+## 물이 맞는 틀에 이미 들어와 있는 만큼(초, TideBandFx 시계). 크면 처음부터 굵다.
+@export var surge_from: float = 0.03
 ## 세우는 기술(깃발·방패, EnemyAttackData.spawn_toward_px)이 터지는 자리. 세운 것이 맞는 원 밖에 서면 (모용희 방패 성벽: 반지름 70, 90 비껴 섬)
 ## 꼭 "맞는 원"으로 — 아니면 그림 없는 곳에서 맞는다. 세우지 않는 기술은 늘 맞는 원.
 @export_enum("꽂힌 점", "맞는 원") var at: int = 0

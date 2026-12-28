@@ -33,6 +33,24 @@ static func road(h: BossHitData, ax: Array, tier: int, n: BossHitFx) -> BossHitF
 	return n
 
 
+const LANE_PX := 420.0  ## 줄을 긋는 획 하나의 길이쯤 (한 장을 길게 늘이면 널판처럼 보인다, LaneBrush)
+
+
+## 띠 표시를 붓 획으로 채운다 (BossHitData.road): 획 몇이 맞는 틀부터 줄에 다 그어져 있다. 자리들(spots)은 그대로 넘겨준다.
+static func lane(m: BossMarkData, at: Vector2, dir: Vector2, length: float, source: Enemy, spots: PackedVector2Array) -> PackedVector2Array:
+	var f := Feedback.instance
+	if m.hit.road == null or f == null or f.fx == null:
+		return spots
+	var tier := FxWeightData.tier_of(source, source.attack.data) if is_instance_valid(source) and source.attack and source.attack.data else 0
+	var flip := false
+	for p in LaneBrush.parts(at, dir.normalized(), length, LANE_PX):
+		var s := ElementStrokeFx.band(f.fx, m.hit.road, p["a"], dir.normalized(), p["len"], m.band_width, tier)
+		if s and flip:
+			s.uv = Rect2(0, 1, 1, -1)
+		flip = not flip
+	return spots
+
+
 ## 먼지 (한 겹): 확 밀려나며 가장 밝고, 식으며 넓게 옅어진다. 짙은 그늘을 다 깐 뒤 밝은 것 — 밝은 바닥에서도 덩이로 읽히게.
 static func draw_dust(n: BossHitFx) -> void:
 	n._strand.clear()

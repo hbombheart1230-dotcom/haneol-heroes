@@ -8,7 +8,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_stroke.png" id="t"]
 [ext_resource type="Resource" path="res://data/vfx/hit/tip_earth.tres" id="tip"]
 [ext_resource type="Resource" path="res://data/fx/iron_snare_links.tres" id="chain"]
-[ext_resource type="Resource" path="res://data/vfx/hit/shove_earth.tres" id="push_hit"]
+[ext_resource type="Resource" path="res://data/vfx/hit/shove_soil.tres" id="push_hit"]
 
 [sub_resource type="Resource" id="Cut"]
 script = ExtResource("2_s")
@@ -35,7 +35,7 @@ body_tex = ExtResource("t")
 body_color = Color(0.42, 0.227, 0.157, 1)
 rim_color = Color(0.102, 0.055, 0.035, 1)
 light_color = Color(0.902, 0.839, 0.776, 1)
-width_px = 92.0
+width_px = 112.0
 radius_k = 0.8
 ring_span = Vector2(0.24, 1.0)
 ring_fit = true
@@ -47,7 +47,7 @@ tip_w = 0.75
 grow = 1.0
 start_k = 0.0
 draw_on = 0.12
-hold = 0.07
+hold = 0.12
 dry = 0.28
 tail_chase = 0.12
 thin_to = 0.8

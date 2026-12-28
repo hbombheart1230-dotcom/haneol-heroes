@@ -6,7 +6,7 @@
 [ext_resource type="Resource" path="res://data/vfx/stage/sea_splash.tres" id="4_splash"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/kurushima_cannon.tres" id="5_cannon_fx"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/kurushima_hero_cannon.tres" id="6_hero_cannon"]
-[ext_resource type="Resource" path="res://data/vfx/hit/tide.tres" id="h_tide"]
+[ext_resource type="Resource" path="res://data/vfx/hit/tide_full.tres" id="h_tide"]
 
 [sub_resource type="Resource" id="Tide"]
 script = ExtResource("3_mark")

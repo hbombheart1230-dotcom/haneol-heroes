@@ -144,10 +144,10 @@ dust_tint = Color(1, 1, 1, 0.9)
 [sub_resource type="Resource" id="OwnBand"]
 ; 십자 베기 첫 칼·연기 속 찌르기 (37): 줄 끝에만 불이 나고 영웅 자리에는 칼 획이 없었다 → 몸에서 줄 끝까지 불붙은 칼 한 획, 맞는 틀에 다 그어져 있다
 script = ExtResource("2_stroke")
-body_tex = ExtResource("t_fire")
+body_tex = ExtResource("t_band")
 tint = Color(1, 1, 1, 1)
-tail_w = 0.8
-tip_w = 0.5
+tail_w = 0.95
+tip_w = 0.7
 tail_chase = 0.26
 grow = 1.0
 under_bodies = true

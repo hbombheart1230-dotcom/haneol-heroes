@@ -74,6 +74,7 @@ func strike(p: Player, way: Vector2, _px: float) -> void:
 	_hero = weakref(p)
 	_aim = way
 	_met = _legs.waist(p) - way * 18.0
+	queue_redraw()  # 맞는 틀부터 (다음 틀을 기다리면 멈칫하는 동안 비어 있다, 37)
 	if Feedback.instance:
 		Feedback.instance.add_trauma(0.5, way)
 

@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 
 const DRAW := "res://data/enemies/draw/"
 const HITS := {
-	"manchuria_mid/bow_lane": "rain_flare", "gwanggaeto_mid/fire_arrow_lane": "rain_flare", "sejong_saimdang_mid/ts_fire_lane": "rain_flare",
+	"manchuria_mid/bow_lane": "fire_lane", "gwanggaeto_mid/fire_arrow_lane": "fire_lane", "sejong_saimdang_mid/ts_fire_lane": "fire_lane",
 	"gwanggaeto_mid/one_stone": "stone_burst", "manchuria_mid/shaman_stone": "stone_burst", "sejong_saimdang_mid/fg_log": "log_crush",
 }
 
@@ -156,3 +156,13 @@ func test_log_stops_when_broken_at_the_last_moment() -> void:
 	e.attack.state = EnemyAttack.State.READY
 	assert_bool(LogRollFx._broken(e)).is_true()
 	assert_bool(LogRollFx._broken(null)).is_false()  # 주인 없이 떨어지는 표시
+
+
+## 물살은 맞는 틀에 벌써 굵고, 불화살 줄에는 불 획이 깔린다.
+func test_lanes_are_thick_at_the_strike() -> void:
+	var t := auto_free(TideBandFx.make(load("res://data/vfx/hit/tide_full.tres"), 900.0, 120.0)) as TideBandFx
+	assert_float(t._age).is_greater(0.15)
+	var old := auto_free(TideBandFx.make(load("res://data/vfx/hit/tide.tres"), 900.0, 120.0)) as TideBandFx
+	assert_float(old._age).is_equal_approx(0.03, 0.001)
+	var road := (load("res://data/vfx/hit/fire_lane.tres") as BossHitData).road
+	assert_float(StrokeReveal.progress(road.start_age(), road.draw_on)).is_greater(0.9)

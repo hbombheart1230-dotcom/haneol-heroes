@@ -73,7 +73,7 @@ static func marked(m: BossMarkData, at: Vector2, dir: Vector2, band_len: float, 
 	if m.hit.surge:
 		TideBandFx.play(m.hit, at, dir, band_len, m.band_width, source.global_position if is_instance_valid(source) else at + Vector2.UP)
 		return true
-	var spots := along(at, dir, band_len, m.band_width)
+	var spots := BossHitExtra.lane(m, at, dir, band_len, source, along(at, dir, band_len, m.band_width))
 	var late := BossHitExtra.waits(spots, BossHitExtra.near(source, at)) if m.hit.shot_lead > 0.0 else PackedFloat32Array()
 	for i in spots.size():
 		play(m.hit, spots[i], m.band_width * (BAND_R if late.is_empty() else BossHitExtra.LEAD_R), 0.0, null, BAND_ROLL * i / spots.size() if late.is_empty() else late[i])
