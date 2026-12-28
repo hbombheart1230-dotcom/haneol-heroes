@@ -20,11 +20,12 @@ var _tree: SceneTree
 var _p: Player
 var _n := 0
 var _s := {"t": 0.0, "t1": 0.0, "pile": 0.0, "scene": 0.0, "bm": 0.0, "mm": 0.0, "bm_front": 0.0, "bm_back": 0.0, "b_tell": 0.0, "b_rec": 0.0, "b_wait": 0.0,
-	"room": 0.0, "other": 0.0, "none": 0.0, "rule_ok": 0.0, "grunt": 0.0,
+	"swing": 0.0, "side_t": 0.0, "room": 0.0, "other": 0.0, "none": 0.0, "rule_ok": 0.0, "grunt": 0.0,
 	"d_all": 0.0, "d_off": 0.0, "d_tell": 0.0, "d_rec": 0.0, "d_hit": 0.0, "d_walk": 0.0, "d_stand": 0.0, "d_brk": 0.0, "d_brk_walk": 0.0,
 	"m_hit": 0.0, "m_beside": 0.0, "m_ticket": 0.0, "m_slot": 0.0, "m_free": 0.0, "slot_bad": 0.0, "b_into": 0.0,
 	"s_charge": 0.0, "s_enter": 0.0, "s_beat": 0.0, "s_tell": 0.0, "s_roar": 0.0}
 var _who := {}
+var _was := {}  # 큰 몸 번호 → 지난 공격 상태 (swing = 대장 아닌 큰 몸이 휘두른 수, side_t = 그 몸들이 화면에 있던 마리초)
 var _pairs := {}  # 겹친 짝: "대장 하던 일 + 큰 몸 하던 일" → 초 (bm·mm 한 틱에 하나씩이라 더하면 bm·mm)
 
 
@@ -86,6 +87,11 @@ func _tick() -> void:
 	_s["d_all"] += away.size() * dt
 	_s["d_off"] += away.size() * dt
 	for e in bigs:
+		if e != boss:
+			var st := int(e.attack.state)
+			_s["side_t"] += dt
+			_s["swing"] += float(st == EnemyAttack.State.RECOVER and int(_was.get(e.get_instance_id(), st)) == EnemyAttack.State.WINDUP)
+			_was[e.get_instance_id()] = st
 		if CommanderSpacing.yields(e):
 			_does(e, boss, dt)
 	var rects := {}
@@ -198,7 +204,7 @@ func _note(boss: Enemy, m: Enemy, half: Vector2, rects: Dictionary, dt: float) -
 		print("[trace] ", JSON.stringify({"t": snappedf(EnemyAttack.now_sec(), 0.01), "m": String(m.data.id) + str(me % 1000), "how": how, "st": st, "off": _v(m.global_position - boss.global_position),
 			"gap": _v(CommanderFormation.gap_of(m, boss)), "hero": _v(_p.global_position - boss.global_position), "v": _v(m.velocity), "bv": _v(boss.velocity), "place": _v(pl - m.global_position + _p.global_position) if pl != Vector2.INF else "x",
 			"kb": _v(m.knockback), "stag": m.reaction != null and m.reaction.is_staggered(), "down": m.reaction != null and m.reaction.is_down(), "air": m.launch.active(), "bst": boss.attack.state, "sp": roundi(CommanderMovesActs.own_speed(m)),
-			"hush": BossHush.why(m), "hold": m.has_meta(BossRanks.HOLD), "cd": snappedf(m.attack.cooldown_left(), 0.1), "sum": m.has_meta(BossFrenzyRoar.SUMMONED)}))
+			"hush": BossHush.why(m), "hold": m.has_meta(BossRanks.HOLD), "press": snappedf(FightSense.now() - float(m.get_meta(BossRanks.PRESS, -99.0)), 0.01), "n": rects.keys().filter(func(o: Enemy) -> bool: return o != boss and _cover(rects[o], rects[boss]) > OVER).size(), "land": BossRanks.landing(boss) != Vector2.INF, "cd": snappedf(m.attack.cooldown_left(), 0.1), "sum": m.has_meta(BossFrenzyRoar.SUMMONED)}))
 	var id := String(m.data.id)
 	_who[id] = float(_who.get(id, 0.0)) + dt
 	var hero := _p.global_position

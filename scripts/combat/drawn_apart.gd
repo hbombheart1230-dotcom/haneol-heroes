@@ -35,11 +35,13 @@ static func push(off: Vector2, a: Vector3, b: Vector3, tie: bool) -> Vector2:
 
 
 ## 대장 그림에서 빠지는 네 쪽 가운데 가장 가까운 열린 쪽. 벽에 막힌 쪽은 버리고 화면 밖으로 나가는 쪽은 꺼린다
+## shun = 영웅 자리: 그를 지나가는 쪽도 꺼린다
 ## (대장이 전장 가장자리에 서면 벽 쪽으로 밀려 끼어 있던 것, 12-29 재기).
-static func way_out(e: Enemy, off: Vector2, boss: Vector3) -> Vector2:
+static func way_out(e: Enemy, off: Vector2, boss: Vector3, shun: Vector2 = Vector2.INF) -> Vector2:
 	var a := body_of(e)
 	var gap := box(a, boss) * CommanderSpacing.data().rank_push
 	var c := off + Vector2(0.0, (a.z - a.y * 0.5) - (boss.z - boss.y * 0.5))
+	var kept := GiantSide.kept_way(e)
 	var sp := e.get_parent() as EnemySpawner
 	var best := Vector2(signf(c.x) if c.x != 0.0 else 1.0, 0.0)
 	var least := INF
@@ -48,11 +50,21 @@ static func way_out(e: Enemy, off: Vector2, boss: Vector3) -> Vector2:
 		var to := e.global_position + u * far
 		if sp and sp.bounded(to).distance_to(to) > 15.0:
 			continue
-		var cost := far + (150.0 if FightSense.on_screen(sp, to, 20.0) == 0 else 0.0)
+		var cost := far + (150.0 if FightSense.on_screen(sp, to, 20.0) == 0 else 0.0) - (GiantSide.KEEP_PX if u == kept else 0.0)
+		if shun != Vector2.INF and Geometry2D.get_closest_point_to_segment(shun, e.global_position, to).distance_to(shun) < 70.0:
+			cost += 1000.0
 		if cost < least:
 			least = cost
 			best = u
+	GiantSide.keep_way(e, best)
 	return best
+
+
+## 순수: way 쪽으로 이만큼 (px) 가면 그림 밖이다.
+static func far_out(off: Vector2, a: Vector3, b: Vector3, way: Vector2) -> float:
+	var gap := box(a, b) * CommanderSpacing.data().rank_push
+	var c := off + Vector2(0.0, (a.z - a.y * 0.5) - (b.z - b.y * 0.5))
+	return maxf(gap.x - way.x * c.x if way.y == 0.0 else gap.y - way.y * c.y, 0.0)
 
 
 ## 순수: 다른 그림을 뚫지 않고 둘러 가는 걸음. off = 내 자리 (그 몸에서), to = 갈 곳 (그 몸에서). 곧장 가면 그림에 들어가게 될 때만 그 변을 따라 갈 곳 쪽 모서리로 돈다.

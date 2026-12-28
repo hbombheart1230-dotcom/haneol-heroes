@@ -21,6 +21,7 @@ static func reset() -> void:
 	_order = []
 	_at = -INF
 	_press_id = 0
+	GiantSide.reset()
 
 
 ## 대장전 대형을 쓸 때인가: 켜져 있고 대장이 있다.

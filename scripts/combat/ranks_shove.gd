@@ -16,12 +16,14 @@ static func tick(e: Enemy, delta: float) -> void:
 	var now := FightSense.now()
 	var m: Array = e.get_meta(AT, [])
 	if m.is_empty() or now - float(m[0]) > d.shove_rest or now < float(m[0]):
-		var dir := turned(e.last_hit_dir(), out_of(e))
+		var big := GiantSide.now_giant() != null
+		var to_hero := (e.target.global_position - e.global_position) if is_instance_valid(e.target) else Vector2.ZERO
+		var dir := GiantSide.mixed(e.last_hit_dir(), out_of(e), to_hero) if big else turned(e.last_hit_dir(), out_of(e))
 		if dir == Vector2.ZERO:
 			return
-		m = [now, dir]
+		m = [now, dir, d.giant_shove if big else 1.0]
 		e.set_meta(AT, m)
-	var px := speed_at(now - float(m[0]), d)
+	var px := speed_at(now - float(m[0]), d) * float(m[2])
 	if px > 0.0:
 		e.move_and_collide((m[1] as Vector2) * px * delta)
 		WalkArea.keep_enemy(e)

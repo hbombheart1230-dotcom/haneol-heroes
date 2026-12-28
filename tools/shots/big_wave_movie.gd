@@ -54,8 +54,9 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 	for e: Enemy in bot.enemies():
 		if e.data == null:
 			continue
-		if _on and e.has_meta(RanksShove.AT) and FightSense.now() - float((e.get_meta(RanksShove.AT) as Array)[0]) < 0.5:  # 밀림 (RanksShove): 몇 번째 그림에서 어디 있었나
-			print("[shove] f %d %s#%d t %.3f at %s cam %s frozen %s v %s" % [_n, e.data.id, e.get_instance_id() % 1000, FightSense.now() - float((e.get_meta(RanksShove.AT) as Array)[0]), Vector2i(e.global_position), Vector2i(root.get_camera_2d().get_screen_center_position()), e.is_frozen() or e.is_stunned(), Vector2i(e.velocity)])
+		var shoved := maxf(float((e.get_meta(RanksShove.AT, [-INF]) as Array)[0]), float((e.get_meta(GiantSide.PUSHED, [-INF]) as Array)[0]))
+		if _on and FightSense.now() - shoved < 0.5:  # 밀림 (RanksShove·GiantSide): 몇 번째 그림에서 어디 있었나
+			print("[shove] f %d %s#%d t %.3f at %s cam %s frozen %s v %s" % [_n, e.data.id, e.get_instance_id() % 1000, FightSense.now() - shoved, Vector2i(e.global_position), Vector2i(root.get_camera_2d().get_screen_center_position()), e.is_frozen() or e.is_stunned(), Vector2i(e.velocity)])
 		if _a.size() > 4 and e.formation != null:
 			e.health.current = e.health.max  # 줄이 쏘기 전에 베이지 않게
 		if BigCrowdTally.is_big(e):

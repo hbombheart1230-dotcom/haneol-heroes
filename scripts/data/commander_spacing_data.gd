@@ -88,6 +88,13 @@ extends Resource
 @export var rank_back: float = 60.0
 ## 칠 때는 공격이 닿는 거리의 이 몫까지만 제 각으로 다가선다.
 @export var rank_in: float = 0.8
+## 거대한 대장 곁 (12-29, GiantSide): 그림이 커서 곁의 큰 몸이 덮이는 대장.
+@export var giants: Array[StringName] = [&"cc_frog", &"tsushima_pirate_chief", &"yodong_murongxi", &"four_garrisons_chief"]
+## 내려앉는 대장에게 밀려나는 거리 (px까지)·시간 (초)·다시 밀릴 때까지 (초) · 덮인 채 맞은 몸의 밀림 (rank_shove의 배).
+@export var push_px: float = 150.0
+@export var push_time: float = 0.22
+@export var push_rest: float = 0.8
+@export var giant_shove: float = 1.6
 ## 떠돌이 졸병: 큰 몸이 이만큼 (초) 안에 치면 그려진 몸 타원의 clear_k배 밖으로 비킨다.
 @export var clear_lead: float = 0.6
 @export var clear_k: float = 0.8
