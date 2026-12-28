@@ -76,3 +76,32 @@ func test_paper_drops_stay_on_the_floor_side() -> void:
 
 func after_test() -> void:
 	VfxRng.reset()  # 고정한 연출 난수를 다음 묶음에 넘기지 않는다
+
+
+## 34: 졸병 내려찍기 조각은 전장 원소 색. 바닥 종류 색이 맞는 곳(만주 흙 등)은 비워 둔다. 누런 조각이 원소와 어긋나는 전장에 없다.
+func test_troop_floor_follows_the_stage_element() -> void:
+	var own := ["hansan_1592", "myeongnyang_1597", "four_garrisons_1443", "gyeongbokgung_1433", "yodong_402", "silla_relief_400"]
+	for id: String in STAGES:
+		GroundHitFx.stage = load("res://data/stages/%s.tres" % id) as StageTheme
+		var k := GroundHitFx.troop_kind()
+		assert_bool(k != null).override_failure_message(id).is_equal(id in own)
+		if k == null:
+			continue
+		for c: Color in [k.piece_light, k.piece_shade, k.dust_color, k.heavy.chip_light, k.heavy.chip_dark]:
+			assert_float(c.r - c.b).override_failure_message("%s %s 누렇다" % [id, c]).is_less(0.05)
+		var floor_hit := GroundHitData.get_default().kind(&"earth").heavy
+		assert_float(k.heavy.peak).is_less(floor_hit.peak)  # 정예보다 작고 옅게
+		assert_float(k.heavy.chip_size).is_less(floor_hit.chip_size)
+		assert_float(k.heavy.reach).is_less_equal(1.0)
+	GroundHitFx.stage = null
+
+
+func test_troop_pieces_clear_in_time() -> void:
+	for f in ["hansan", "myeongnyang", "four_garrisons", "gyeongbok", "yodong", "silla"]:
+		var fx := _fx()
+		var k := load("res://data/vfx/hit/troop/%s.tres" % f) as GroundHitKind
+		fx.hit(&"wood", Vector2.ZERO, 80.0, false, k)
+		assert_int(fx.live_count()).override_failure_message(f).is_equal(k.pieces.x + k.dust.x)
+		for i in 22:
+			fx.step(1.0 / 60.0)
+		assert_int(fx.live_count()).is_equal(0)

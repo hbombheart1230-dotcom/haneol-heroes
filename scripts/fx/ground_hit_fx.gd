@@ -76,15 +76,24 @@ static func shared() -> GroundHitFx:
 
 
 ## 전투 화면에서 한 번: at = 맞은 자리, reach = 맞은 넓이 반지름(px), big = 포격·낙석, heavy = 중갑 졸병의 무기 (바닥이 눌리는 무게, 30).
-static func burst(at: Vector2, reach: float, big: bool = false, heavy: bool = false) -> void:
-	var k := GroundHitData.get_default().kind(floor_kind())
+static func burst(at: Vector2, reach: float, big: bool = false, heavy: bool = false, own: GroundHitKind = null) -> void:
+	var k := own if own else GroundHitData.get_default().kind(floor_kind())
 	if k and k.heavy and (heavy or (big and k.heavy_only)):
 		BossHitFx.play(k.heavy, at, reach)
 		if k.heavy_only:
 			return
 	var l := shared()
 	if l:
-		l.hit(floor_kind(), at, reach, big)
+		l.hit(floor_kind(), at, reach, big, own)
+
+
+## 졸병의 내려찍기 (34): 전장 원소에 졸병 것(BossElementSet.troop_floor)이 있으면 바닥 종류 대신 그것. 포격·낙석은 burst 그대로.
+static func troop(at: Vector2, reach: float, heavy: bool = false) -> void:
+	burst(at, reach, false, heavy, troop_kind())
+
+
+static func troop_kind() -> GroundHitKind:
+	return stage.element.troop_floor if stage and stage.element else null
 
 
 static func floor_kind() -> StringName:
@@ -95,8 +104,8 @@ func live_count() -> int:
 	return _live
 
 
-func hit(kind_id: StringName, at: Vector2, reach: float, big: bool = false) -> void:
-	var k := _d.kind(kind_id)
+func hit(kind_id: StringName, at: Vector2, reach: float, big: bool = false, own: GroundHitKind = null) -> void:
+	var k := own if own else _d.kind(kind_id)
 	if k == null:
 		return
 	var look: Resource = stage.look if stage else null
