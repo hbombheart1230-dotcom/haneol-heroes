@@ -7,7 +7,7 @@ extends RefCounted
 const LOOSE := -(1 << 40)  ## dodge_ease의 step: 발이 떠 있다 (디딤 번호는 바퀴가 음수면 음수도 된다)
 const HOLD := 40.0  ## 디딘 발을 닿은 자리로 되돌릴 수 있는 px (더 당기면 다리가 늘어나 보인다)
 
-const FADE := 0.15  ## 옅어지거나 돌아오는 데 걸리는 초
+const VEIL_TIME := 0.15  ## 옅어지거나 돌아오는 데 걸리는 초
 
 var show: Node2D
 var reds: SetPieceReds  # 붉은 예고에 비키기
@@ -112,13 +112,13 @@ static func veil(at: Vector2, hero: Vector2, room: Vector3, least: float) -> flo
 	return lerpf(least, 1.0, smoothstep(0.7, 1.0, far))
 
 
-## 진하기를 want로, 다 바뀌는 데 FADE초에 걸쳐 (몇 틀 만에 바뀌면 깜박여 보인다).
+## 진하기를 want로, 다 바뀌는 데 VEIL_TIME초에 걸쳐 (몇 틀 만에 바뀌면 깜박여 보인다).
 func fade(i: int, want: float, least: float) -> float:
 	var p: Array = _veils.get(i, [])
 	if p.is_empty():
 		_veils[i] = [want, show.u]
 		return want
-	p[0] = move_toward(p[0], want, (1.0 - least) / FADE * maxf(show.u - p[1], 0.0))
+	p[0] = move_toward(p[0], want, (1.0 - least) / VEIL_TIME * maxf(show.u - p[1], 0.0))
 	p[1] = show.u
 	return p[0]
 

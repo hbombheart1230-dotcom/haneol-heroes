@@ -10,6 +10,7 @@ var _slots := PackedVector2Array()  ## 말마다 쐐기 안 자리 (x = 앞머�
 var _order: Array[int] = []  ## 위쪽 말부터 (아래 말이 앞에 겹침)
 var _lanes := PackedFloat32Array()  ## 말마다 화면에 들어올 때 땅에 정한 높이 (월드 y, NAN = 아직 화면 밖)
 var _lead := 0.0  ## 아직 화면 밖인 말의 줄을 졸병 쪽으로 옮긴 px (아래 +)
+var _off := 0.0  ## 졸병이 모인 높이가 화면 가운데에서 떨어진 px (마지막으로 본 값)
 var _run := 0.0  ## 화면이 위아래로 움직이는 빠르기 (px/초, 부드럽게 잰 값)
 var _seen := Vector2.INF  ## 지난 틀의 (때 u, 화면 가운데 y)
 var _dust := SetPieceBatch.new()
@@ -32,6 +33,7 @@ func begin() -> void:
 	_shook = false
 	_lead = 0.0
 	_run = 0.0
+	_off = 0.0
 	_seen = Vector2.INF
 	_lanes.resize(_slots.size())
 	_lanes.fill(NAN)
@@ -77,11 +79,12 @@ func _aim(u: float, v: Rect2) -> void:
 	if dt > 0.0:
 		_run = lerpf(_run, clampf((mid - _seen.y) / dt, -500.0, 500.0), 1.0 - exp(-dt / 0.2))
 		if _waiting():
-			var off := 0.0
 			var ys := _grunts(v)
-			for y in ys:
-				off += (y - mid) / ys.size()
-			_lead = lerpf(_lead, lead_of(_run, off, d.lead_time, d.lead_most * v.size.y), 1.0 - exp(-dt / 0.12))
+			if not ys.is_empty():  # 다 쓰러졌으면 마지막으로 본 자리 그대로
+				_off = 0.0
+				for y in ys:
+					_off += (y - mid) / ys.size()
+			_lead = lerpf(_lead, lead_of(_run, _off, d.lead_time, d.lead_most * v.size.y), 1.0 - exp(-dt / 0.12))
 	_seen = Vector2(u, mid)
 
 

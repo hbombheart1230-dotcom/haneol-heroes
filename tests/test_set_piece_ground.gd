@@ -94,18 +94,20 @@ func test_the_wedge_comes_in_where_the_grunts_are() -> void:
 	for run: float in [342.0, -342.0]:
 		for foe: float in [1200.0, 300.0]:
 			var p := _riders()
-			p.foes = PackedFloat32Array([foe - 60.0, foe, foe + 60.0])
+			var at: float = foe
 			var slip := 0.0
 			for k in 130:
 				p.show.u = -2.2 + k / 60.0
 				p.show.at.position.y += run / 60.0
+				at += signf(p.show.at.get_center().y - at) * 150.0 / 60.0  # 졸병은 영웅에게 다가온다
+				p.foes = PackedFloat32Array([at - 60.0, at, at + 60.0])
 				p.paint(0)
 				for i in p._plants:
 					if p.show.at.grow(60.0).has_point(p._plants[i][1]):
 						slip = maxf(slip, p._plants[i][3])
 			var near := INF
 			for y in p._lanes:
-				near = minf(near, absf(y - foe))
+				near = minf(near, absf(y - at))
 			assert_float(near).override_failure_message("달림 %d 졸병 %d: 가장 가까운 줄 %.0fpx" % [run, foe, near]).is_less(160.0)
 			assert_float(slip).is_less(10.0)
 
