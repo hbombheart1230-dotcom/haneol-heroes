@@ -46,8 +46,8 @@ func _stroke(xf: Transform2D, s: Array, size: Vector2, grow: float, col: Color) 
 		var u := float(i) / STEPS
 		var p := at(s, u, size)
 		var t: Vector2 = p[1]
-		var mid: Vector2 = p[0] + t * grow * (2.3 * u - 1.0)
-		var n := t.orthogonal() * -(float(s[3]) * size.y * thick(u) * 0.5 + grow * (1.15 - 0.75 * maxf(0.0, (u - 0.75) / 0.25)))
+		var mid: Vector2 = p[0] + t * grow * (2.0 * u - 1.0) + Vector2(0.7 * u, signf(s[0].y) * (1.15 - 0.75 * u)) * grow  # 테는 바깥쪽으로 비켜 (안쪽에만 보이면 흰 물거품에 묻힌다)
+		var n := t.orthogonal() * -(float(s[3]) * size.y * thick(u) * 0.5 + grow * (1.0 - 0.7 * maxf(0.0, (u - 0.8) / 0.2)))
 		var j := _ink.points.size()
 		_ink.points.append(xf * (mid - n))
 		_ink.points.append(xf * (mid + n))
