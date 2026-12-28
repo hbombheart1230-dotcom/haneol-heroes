@@ -19,6 +19,10 @@ extends Resource
 @export var hit_deg: float = 22.0
 @export var hit_push: float = 9.0
 @export var hit_t: float = 0.3
+@export_group("가장자리 빛 (37)")
+## 고리 한쪽 가장자리에만 얇게 비치는 빛 (노량의 불빛). a = 0 끔 = 쇠 그대로. rim_w = 두께 (고리 그림 칸의 몫).
+@export var rim: Color = Color(0, 0, 0, 0)
+@export var rim_w: float = 0.05
 @export_group("줄")
 @export var points: int = 14
 @export var gravity: float = 900.0  # 화면 아래로 처짐 (px/s²)

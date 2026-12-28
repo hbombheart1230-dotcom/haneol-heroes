@@ -64,6 +64,7 @@ static func lead_age(full: float, left: float) -> float:
 ## 예고 시작 (BossElementFx.windup): 치기 직전에 그어질 획을 걸어 둔다. 늦춘 예고도 따라가고, 끊기면 사라진다.
 static func windup(e: Enemy) -> void:
 	drop(e)
+	ChainSnareFx.arm(e)
 	var d := e.attack.data if e.attack else null
 	var s := brush(e, d)
 	if s == null:
@@ -145,6 +146,8 @@ static func strike(e: Enemy, d: EnemyAttackData) -> bool:
 		elif d.kind == K.SLAM:
 			_answer(e, d, b.slam_hit, e.attack.target_point, d.radius, 0.0)
 		return ok
+	if ChainSnareFx.strike(e, d):
+		return true
 	var from := e.attack.aim_origin if e.attack.aim_origin != Vector2.ZERO else e.global_position
 	if d.kind == K.CHARGE and b.charge and d.length > 1.0:
 		return _charge(e, d, b, from)
@@ -175,6 +178,11 @@ static func slashes(d: EnemyAttackData) -> bool:
 ## 이 벌이 이 기술을 제 칼 획으로 긋나 (순수).
 static func cuts(b: EliteBrushData, d: EnemyAttackData) -> bool:
 	return b != null and b.cut != null and slashes(d) and not b.cut_skips.has(String(d.move_tag))
+
+
+## 이 벌이 이 기술을 고리 이은 쇠사슬로 던지나 (순수, 37): 묶는 올가미·끄는 갈고리.
+static func chains(b: EliteBrushData, d: EnemyAttackData) -> bool:
+	return b != null and b.chain != null and d != null and d.move_tag == &"창2" and d.length > 1.0 and d.kind in [K.THRUST, K.PULL]
 
 
 ## 돌진: 몸이 가는 동안 길을 따라 끌리고, 멈추는 틀에 땅이 답한다. 벽에 막히면 막힌 데까지만.

@@ -36,6 +36,9 @@ static func make(parent: Node2D, data: ChainLinksData, shadow: Color, drop: Vect
 	c._mm.visible_instance_count = 0
 	var mat := ShaderMaterial.new()
 	mat.shader = SHADER
+	if data.rim.a > 0.0:
+		mat.set_shader_parameter("rim", data.rim)
+		mat.set_shader_parameter("rim_w", data.rim_w)
 	for i in 2:  # 그림자 먼저 (뒤), 그다음 고리
 		var mi := MultiMeshInstance2D.new()
 		mi.multimesh = c._mm

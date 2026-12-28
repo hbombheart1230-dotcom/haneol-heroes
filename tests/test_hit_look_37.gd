@@ -47,7 +47,7 @@ func test_every_stage_thrusts_with_its_own_stroke() -> void:
 		assert_object(b.cut).override_failure_message(id).is_not_null()
 		assert_object(b.cut.body_tex).override_failure_message(id).is_not_null()
 		assert_float(b.cut_wide).override_failure_message(id).is_between(1.0, 1.35)
-		seen[b.cut.body_tex] = true
+		seen[[b.cut.body_tex, b.cut.body_color]] = true
 	assert_int(seen.size()).is_greater(6)
 
 

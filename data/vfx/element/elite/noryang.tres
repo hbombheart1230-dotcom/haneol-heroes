@@ -9,6 +9,8 @@
 [ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="3_h"]
 [ext_resource type="Resource" path="res://data/vfx/flow/shimazu_palette.tres" id="pal"]
 
+[ext_resource type="Resource" path="res://data/fx/noryang_snare_links.tres" id="chain"]
+
 [sub_resource type="Resource" id="CutTip"]
 script = ExtResource("3_h")
 palette = ExtResource("pal")
@@ -46,3 +48,4 @@ cut_hit = SubResource("CutTip")
 cut_hit_k = 1.1
 cut_leads = true
 cut_skips = PackedStringArray("창2")
+chain = ExtResource("chain")
