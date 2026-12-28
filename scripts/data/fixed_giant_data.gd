@@ -39,6 +39,8 @@ extends Resource
 ## 뱃전 그림 배율·자리 (우두머리 발 기준, px).
 @export var deck_scale: float = 0.6
 @export var deck_offset: Vector2 = Vector2(0, 30)
+## 난간 앞을 갑판 널로 바꿔 전장 바닥에 잇는 값 (비면 그림 그대로).
+@export var deck_floor: GiantDeckFloorData
 ## 포격(open_after 공격) 예고 동안 뱃전 구멍에서 나오는 포 그림과 자리 (뱃전 그림 기준 px, 배율 전).
 @export var cannon: Texture2D
 @export var cannon_scale: float = 0.3
