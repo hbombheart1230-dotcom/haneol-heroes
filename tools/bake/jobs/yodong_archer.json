@@ -2,6 +2,7 @@
   "name": "yodong_archer",
   "model": "res://assets/models/meshy/yodong_archer/web.glb",
   "ortho_size": 2.2,
+  "stride_m": 1.0863,
   "frame": 160,
   "style": "ink",
   "ink": {
