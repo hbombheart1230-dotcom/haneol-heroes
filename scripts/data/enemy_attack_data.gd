@@ -108,6 +108,28 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 ## 공정한 이어치기 타 (12-24): 보통에서 내닫기 읽기(BossFrameRead)가 예고를 줄이지 않는다 — 첫 타에 내닫아도 둘째부터 걸어서 나간다 (0.45초로 줄던 것).
 ## 사슬의 끝이면 적힌 회복이 그대로 빈틈이다 (틈·빠르기 배율을 안 받음). 광폭 몰아치기는 예전대로 줄인다.
 @export var fair_link: bool = false
+## 광폭 뒤 예고 바닥 (초, 난이도별 보통·어려움·지옥, 12-28): 광폭 빠르기(BossSpeedData.windup_mult)와 내닫기 읽기가 이 밑으로는 못 줄인다.
+## 본디 예고보다 늘이지는 않는다. 빈 칸·0이면 틀 바닥(read_min_windup·chain_min_tell)만. 어느 대장이든 쓸 수 있다.
+@export var frenzy_tell_by_level: PackedFloat32Array = PackedFloat32Array()
+
+
+## 이 난이도의 광폭 뒤 예고 바닥 (정하지 않았으면 0).
+func frenzy_tell(level: int) -> float:
+	return frenzy_tell_by_level[level] if level >= 0 and level < frenzy_tell_by_level.size() else 0.0
+
+
+## 켜면 바닥 예고를 어느 난이도든 처음부터 보인다 (TellShowData.keeps_floor): 짧아서 늘 보이던 이어치기의 예고를 늘려도 표시가 사라지지 않게 (12-28).
+@export var floor_shown: bool = false
+## 광폭 뒤 예고 바닥이 붙들기 전의 예고 (초, 사본의 표시): 짧아서 바닥 예고가 늘 보이던 타는 늘어난 뒤에도 보인다.
+const TELL_RAW := &"tell_raw"
+
+
+## 이 사본의 예고를 광폭 뒤 바닥까지 되돌린다 (본디 예고 from보다 늘이지 않음).
+func hold_tell(from: float, level: int) -> void:
+	var held := maxf(windup, minf(from, frenzy_tell(level)))
+	if held > windup:
+		set_meta(TELL_RAW, windup)
+		windup = held
 
 
 ## 배율을 안 받는 빈틈인가 (공정한 사슬의 끝).

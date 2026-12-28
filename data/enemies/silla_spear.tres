@@ -59,11 +59,13 @@ draw_tags = PackedStringArray("heavy")
 move_tag = &"칼1"
 live_anim = &"l1_attack"
 
+; 3단 찌르기 둘째·셋째 예고 .45 → .65 (12-28: 보통 한 판 17 피해, 대장전에 깎인 채 들어감)
 [sub_resource type="Resource" id="El_thrust3"]
 script = ExtResource("2_attack")
 kind = 6
 anim = &"attack"
-windup = 0.45
+windup = 0.65
+floor_shown = true
 length = 380.0
 width = 60.0
 damage = 20
@@ -77,7 +79,8 @@ live_anim = &"l1_attack"
 script = ExtResource("2_attack")
 kind = 6
 anim = &"attack"
-windup = 0.45
+windup = 0.65
+floor_shown = true
 length = 300.0
 width = 60.0
 damage = 20
