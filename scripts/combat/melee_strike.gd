@@ -25,7 +25,10 @@ static func strike(a: AutoAttack, from: Vector2, enemy_list: Array) -> void:
 		if h:
 			var prev_from := HeroRally.from
 			HeroRally.from = a.player  # 되찾기: 영웅이 준 피해만 센다 (안에서 다른 피해가 나도 앞 값으로 되돌림)
-			h.damage(SynergyState.on_melee(a.player, en, dmg) if en else dmg)  # 갈래 규칙 칼자국 (칼로 벤 수)
+			var out := SynergyState.on_melee(a.player, en, dmg) if en else dmg  # 갈래 규칙 칼자국 (칼로 벤 수)
+			var by_was := DealtBy.enter(a.player, DealtBy.BASIC)
+			h.damage(out)
+			DealtBy.leave(by_was)
 			HeroRally.from = prev_from
 		if en:
 			en.heavy_pending = false

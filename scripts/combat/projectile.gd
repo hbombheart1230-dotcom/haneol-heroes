@@ -160,7 +160,9 @@ func _on_area_entered(area: Area2D) -> void:
 	if by:
 		HeroRally.from = by  # 되찾기: 영웅이 준 피해만 (맞음·번짐 모두 super 안에서 일어남)
 		HitBlow.set_flight(direction, Vector2.INF, area.get_parent())  # 글자·탄: 날아온 쪽으로 몸이 밀린다
+	var by_was := DealtBy.enter(by, DealtBy.BASIC if basic else StringName(get_meta(DealtBy.SHOT, &"")))
 	super(area)
+	DealtBy.leave(by_was)
 	HitBlow.clear()
 	HeroRally.from = prev_from
 	if basic:
