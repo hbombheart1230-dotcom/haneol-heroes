@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="BattleEventData" format=3]
 
-; 명량 1597 역사 장면 (12-16 안 가): 초요기를 올리자 안위의 배가 적진으로 뛰어듦 (난중일기). 우두머리 첫 무력화 틈에 한 번, 우두머리 0. 33: 배가 가로지르고 갈라진 물살이 화면 안 졸병 모두를 (sweep).
+; 명량 1597 역사 장면 (12-16 안 가): 초요기를 올리자 안위의 배가 적진으로 뛰어듦 (난중일기). 우두머리 첫 무력화 틈에 한 번, 우두머리 0. 35: 뱃머리 하나가 왼쪽에서 밀고 들어와 비스듬히 쏘아 화면 안 졸병 모두를 (sweep).
 [ext_resource type="Script" path="res://scripts/data/battle_event_data.gd" id="1_ev"]
 [ext_resource type="Script" path="res://scripts/data/set_piece_sweep_data.gd" id="4_sw"]
 [ext_resource type="Script" path="res://scripts/data/set_piece_stroke.gd" id="5_st"]
@@ -16,6 +16,7 @@ spread = 0.45
 
 [sub_resource type="Resource" id="Sweep"]
 script = ExtResource("4_sw")
+fell_plain = true
 fell_out = true
 strokes = Array[ExtResource("5_st")]([SubResource("Path")])
 

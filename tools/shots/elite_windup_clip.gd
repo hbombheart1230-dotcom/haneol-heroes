@@ -56,6 +56,7 @@ func _run() -> void:
 	var most := int(a[5]) if a.size() > 5 else 3
 	for side: float in [1.0, -0.35]:  # 옆에서 치는 것, 위에서 내려오며 치는 것
 		var e := sp.spawn_at(d, home + Vector2(190.0 * side, -60), Callable(), true)
+		e.ai_seed = 2  # 늦게 치기 추첨이 실행마다 같게 (전후 견줌)
 		e.health.max = 999999
 		e.health.current = 999999
 		list = e.attack.patterns.duplicate() if e.attack.patterns.size() > 0 else [e.attack.data]

@@ -179,6 +179,10 @@ extends Resource
 @export var rush_screen_inset: float = 16.0
 ## 쏘는 선이 막는 원 반지름의 이 비율 안을 지나면 가림 (스치는 정도는 쏜다). 가린 채 제자리 unstick_secs초면 영웅 둘레로 (사수만, 대형 빼고).
 @export var shot_cover_frac: float = 0.8
+## 예고 중 몸이 제 걸음에서 이만큼(px) 넘게 밀려나면 그 넘는 만큼 예고·판정이 몸을 따라간다 (TellDrift, 12-28). 아주 크게 두면 끔.
+@export var tell_drift_px: float = 40.0
+## 옮긴 예고가 영웅 발밑으로 새로 들어오려면 남아 있어야 하는 예고(초). 모자라면 옮기지 않는다.
+@export var tell_drift_read: float = 0.35
 
 ## 이 난이도 단계에서 켜졌는지 (gate -1 = 끔).
 static func on(gate: int, level: int) -> bool:

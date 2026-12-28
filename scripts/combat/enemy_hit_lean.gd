@@ -62,6 +62,8 @@ static func on_hit(e: Enemy, applied: int, away: Vector2) -> void:
 	var giant := GiantFrame.is_giant(e, GiantFrameData.get_default())
 	var k := (d.giant_deg if giant else 1.0) * (d.heavy_mult if e.heavy_pending else 1.0)
 	e.reaction.lean.hit(dir, r, e.hit_power == HitReaction.Power.BIG, k, mine and HitBlow.down(), d, d.giant_time if giant else 1.0)
+	if MountSteady.on(e):  # 말은 네 발로 버티고 기수의 윗몸과 말 목만, 작은 타엔 반걸음도 없다 (35)
+		e.reaction.lean.plant(e.hit_power == HitReaction.Power.BIG)
 
 
 ## 뼈로 기울일 3D 몸이 있나.

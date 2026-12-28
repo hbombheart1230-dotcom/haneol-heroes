@@ -4,6 +4,8 @@ extends SkeletonModifier3D
 
 const SPINE: Array[StringName] = [&"Spine02", &"Spine01", &"Spine"]
 const HEAD: Array[StringName] = [&"neck", &"Head"]
+const HORSE_NECK: Array[StringName] = [&"Horse_Neck1", &"Horse_Neck2", &"Horse_Neck3", &"Horse_Head"]
+const HORSE_SHARE := 0.8  ## 말 목이 기우는 몫
 const LEGS := [[&"LeftUpLeg", &"LeftLeg", &"LeftFoot"], [&"RightUpLeg", &"RightLeg", &"RightFoot"]]
 
 ## 활짝 펴기: [뼈, 그 자식, 몸 기준 쪽 (왼쪽 +x, 머리 쪽 +y)]. 뿌리에서 끝 차례.
@@ -135,6 +137,21 @@ func _sway(sk: Skeleton3D) -> void:
 		var i := sk.find_bone(b)
 		_turn(sk, i, axis, a * _head / HEAD.size())
 		_turn(sk, i, _x, _dip * _head / HEAD.size())
+	_horse_nod(sk, axis, a)
+
+
+## 말 탄 몸: 말의 목과 머리도 같은 쪽으로 움찔한다. 목뼈가 저마다 뿌리라 첫 목뼈를 축으로 함께 돌린다.
+func _horse_nod(sk: Skeleton3D, axis: Vector3, a: float) -> void:
+	var root := sk.find_bone(HORSE_NECK[0])
+	if root < 0:
+		return
+	var pivot := sk.get_bone_global_pose(root).origin
+	var turn := Basis(axis, a * HORSE_SHARE) * Basis(_x, _dip * HORSE_SHARE)
+	for b in HORSE_NECK:
+		var i := sk.find_bone(b)
+		if i >= 0:
+			var g := sk.get_bone_global_pose(i)
+			sk.set_bone_global_pose(i, Transform3D(turn * g.basis, pivot + turn * (g.origin - pivot)))
 
 
 ## 별 모양: 지금 몸통(골반 → 목, 오른 골반 → 왼 골반)을 기준으로 팔다리를 그 평면에 곧게 편다 (어떤 자세로 떠 있어도 같게).
