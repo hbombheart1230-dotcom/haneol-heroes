@@ -152,8 +152,11 @@ static func update(e: Enemy, busy: bool) -> void:
 	elif busy and a and anim != "hit" and not sheet.is_loop(anim):  # 무기와 피해 시점 맞추기 (W2): 예고·회복에 맞춰 칸을 직접 고른다 (돌진처럼 되풀이 동작은 그냥 돈다)
 		e.sprite.speed_scale = 0.0
 		var wr := BossMotion.ratios(e)  # 우두머리급: 빨리 치켜들고 버팀, 친 자세 버팀 (BossMotion, 그림만)
-		e.sprite.frame = AttackTiming.enemy_frame(a.state == EnemyAttack.State.RECOVER, wr.x,
-			wr.y, a.data.strike_cell if a.data.strike_cell >= 0 else sheet.strike_frame(anim), sheet.frame_count(anim))
+		var hit_at := a.data.strike_cell if a.data.strike_cell >= 0 else sheet.strike_frame(anim)
+		if a.data.peak_cell >= 0 and a.state == EnemyAttack.State.WINDUP:
+			e.sprite.frame = GruntSwing.cell(a, mini(hit_at, sheet.frame_count(anim) - 1))
+		else:
+			e.sprite.frame = AttackTiming.enemy_frame(a.state == EnemyAttack.State.RECOVER, wr.x, wr.y, hit_at, sheet.frame_count(anim))
 	EnemySprite3D.sync(e, anim, face, busy and a != null and anim != "hit" and not sheet.is_loop(anim) and not down)
 	pose(e, EnemyHalt.shake_px(e))  # 우두머리 예고 중 맞음: 멈춤 없이 떨림만
 

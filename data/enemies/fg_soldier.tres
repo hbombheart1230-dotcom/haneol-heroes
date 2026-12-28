@@ -17,6 +17,8 @@ radius = 80.0
 damage = 15
 cooldown = 1.8
 recovery = 0.3
+strike_cell = 5
+peak_cell = 4
 
 [resource]
 script = ExtResource("1_enemy")

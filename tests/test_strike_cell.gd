@@ -2,7 +2,10 @@ extends GdUnitTestSuite
 ## 치는 순간에 보일 칸 (EnemyAttackData.strike_cell, 12-28 "잡몹들한테 왜 맞는지 모르게 맞는"): 무기가 앞으로 나온 칸을 피해가 나는 때에 맞춘다.
 ## 그림 칸만 바뀌고 예고·피해·경직·탄 자리는 그대로.
 
-const IDS: Array[String] = ["chaser", "cc_beetle", "mk_beetle", "cc2_beetle"]
+const IDS: Array[String] = ["chaser", "cc_beetle", "mk_beetle", "cc2_beetle", "waegun_soldier", "tsushima_wako", "silla_wae_soldier",
+	"silla_wae_jumper", "silla_wae_veteran", "yodong_soldier", "yodong_sapper", "yodong_spear", "noryang_ashigaru", "myeong_ashigaru",
+	"noryang_assassin", "noryang_dark_ninja", "tsushima_wako_a", "cc2_insect", "fg_soldier", "jurchen_soldier", "fg_call_soldier",
+	"cc_mouse", "mk_mouse", "cc2_mouse"]
 
 
 func _player() -> Player:
@@ -18,13 +21,14 @@ func _player() -> Player:
 func test_only_baked_melee_grunts_and_a_real_frame() -> void:
 	for id in IDS:
 		var d: EnemyData = load("res://data/enemies/%s.tres" % id)
-		assert_int(d.attack.strike_cell).is_between(d.sprite_sheet.strike_frame("attack") + 1, d.sprite_sheet.frame_count("attack") - 1)
-		assert_int(d.attack.kind).is_equal(EnemyAttackData.Kind.SLAM)
+		assert_int(d.attack.strike_cell).is_between(d.sprite_sheet.strike_frame("attack"), d.sprite_sheet.frame_count("attack") - 1)
+		assert_int(d.attack.peak_cell).is_between(1, d.attack.strike_cell - 1)
+		assert_bool(d.attack.kind == EnemyAttackData.Kind.SHOOT).is_false()
 		assert_bool(ResourceLoader.exists("res://data/live3d/%s.tres" % id)).is_false()
 
 
-## 실제 적의 그림: 예고 동안은 그 앞 칸까지, 친 순간 정한 칸.
-func test_sprite_shows_the_cell_when_it_strikes() -> void:
+## 실제 적의 그림: 빨리 젖히고, 머물고, 치기 바로 앞에 넘어가, 맞는 순간 치는 칸.
+func test_sprite_rises_holds_and_lands_on_the_hit() -> void:
 	for id in IDS:
 		var p := _player()
 		var e: Enemy = auto_free((load("res://scenes/enemy.tscn") as PackedScene).instantiate())
@@ -32,16 +36,26 @@ func test_sprite_shows_the_cell_when_it_strikes() -> void:
 		e.position = Vector2(60, 0)
 		e.target = p
 		add_child(e)
+		e.set_physics_process(false)
 		var a := e.attack
 		a.state = EnemyAttack.State.READY
 		assert_bool(EnemyAttackPhase.begin(a, e.global_position, p)).is_true()
-		a._timer = 0.001
-		EnemySprite.update(e, true)
-		assert_int(e.sprite.frame).is_equal(e.data.attack.strike_cell - 1)
-		a.tick(0.01, e.global_position, p)
+		var peak := a.data.peak_cell
+		var strike := a.data.strike_cell
+		var held := 0
+		var steps := 0
+		var last := 0
+		while a.state == EnemyAttack.State.WINDUP and steps < 400:
+			EnemySprite.update(e, true)
+			assert_int(e.sprite.frame).is_between(last, strike - 1)  # 거꾸로 가지 않고, 치는 칸이 먼저 나오지 않는다
+			last = e.sprite.frame
+			held += int(last == peak)
+			steps += 1
+			a.tick(1.0 / 60.0, e.global_position, p)
+		assert_float(held / float(steps)).is_greater(0.6)
 		assert_int(a.state).is_equal(EnemyAttack.State.RECOVER)
 		EnemySprite.update(e, true)
-		assert_int(e.sprite.frame).is_equal(e.data.attack.strike_cell)
+		assert_int(e.sprite.frame).is_equal(strike)
 
 
 func test_timing_and_damage_stay() -> void:
@@ -49,6 +63,7 @@ func test_timing_and_damage_stay() -> void:
 		var d: EnemyAttackData = (load("res://data/enemies/%s.tres" % id) as EnemyData).attack
 		var plain := d.duplicate() as EnemyAttackData
 		plain.strike_cell = -1
+		plain.peak_cell = -1
 		assert_array(_play(d)).is_equal(_play(plain))
 
 

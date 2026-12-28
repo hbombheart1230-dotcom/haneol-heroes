@@ -24,6 +24,8 @@ cooldown = 3.6
 recovery = 0.7
 lob = ExtResource("jar_lob")
 patch = ExtResource("fire_patch")
+strike_cell = 5
+peak_cell = 3
 
 [resource]
 script = ExtResource("1_enemy")

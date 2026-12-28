@@ -17,6 +17,8 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 ## 치는 순간에 보일 칸 (구운 그림만, -1 = 시트의 맞닿는 칸). 무기·앞발이 앞으로 나온 칸이 여섯 방향 넘게 같은 근접 졸병만 적는다.
 ## 시트 값은 탄이 나가는 자리·3D 몸이 함께 써서 두었다. 그림만 — 예고·판정 시간 그대로.
 @export var strike_cell: int = -1
+## 가장 크게 젖힌 칸 (구운 그림만, -1 = 칸을 고르게 나눔): 예고 동안 여기까지 빨리 가서 머물다, 치기 바로 앞에 strike_cell로 빠르게 넘어간다 (GruntSwing).
+@export var peak_cell: int = -1
 ## 실시간 3D 적이면 이 동작 (data/live3d/<적>.tres의 clips 키). 비거나 없으면 anim. 그림만 (판정·시간은 anim·시트 그대로).
 @export var live_anim: StringName = &""
 
