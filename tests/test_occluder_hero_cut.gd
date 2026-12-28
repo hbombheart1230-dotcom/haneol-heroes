@@ -11,35 +11,44 @@ func test_hero_rect_sits_on_the_feet() -> void:
 	assert_float(r.get_center().x).is_equal_approx(100.0, 0.01)
 
 
-func test_cover_fades_to_nothing_before_the_rect_ends() -> void:
-	var d := PropOccluderData.new()
-	var foot := Vector2(300, 250)
-	var box := Rect2(0, 0, 600, 400)
-	var r := PropOccluders.hero_rect(foot, d)
-	assert_float(PropOccluders.cover(r.get_center(), foot, box, d)).is_equal(1.0)
+func test_blot_fades_to_nothing_before_the_rect_ends() -> void:
+	assert_float(PropOccluders.blot(Vector2.ZERO)).is_equal(1.0)
 	for i in 41:  # 네 변 어디에도 남은 짙기가 없다 = 네모 테두리가 없다
-		var k := i / 40.0
-		for p: Vector2 in [Vector2(lerpf(r.position.x, r.end.x, k), r.position.y), Vector2(lerpf(r.position.x, r.end.x, k), r.end.y),
-				Vector2(r.position.x, lerpf(r.position.y, r.end.y, k)), Vector2(r.end.x, lerpf(r.position.y, r.end.y, k))]:
-			assert_float(PropOccluders.cover(p, foot, box, d)).is_equal(0.0)
+		var k := i / 20.0 - 1.0
+		for q: Vector2 in [Vector2(k, -1), Vector2(k, 1), Vector2(-1, k), Vector2(1, k)]:
+			assert_float(PropOccluders.blot(q)).is_equal(0.0)
 
 
-func test_cover_fades_at_the_prop_box_edge() -> void:
+func test_prop_edge_fades_inside_and_map_edge_outside() -> void:
+	var box := Rect2(0, 0, 200, 200)
+	assert_float(PropOccluders.edge(Vector2(0, 100), box, 12.0, false)).is_equal(0.0)
+	assert_float(PropOccluders.edge(Vector2(12, 100), box, 12.0, false)).is_equal(1.0)
+	assert_float(PropOccluders.edge(Vector2(0, 100), box, 12.0, true)).is_equal(1.0)  # 붙은 지도 칸 사이가 비지 않는다
+	assert_float(PropOccluders.edge(Vector2(-12, 100), box, 12.0, true)).is_equal(0.0)
+
+
+func test_face_and_neighbours_stay_clear() -> void:
 	var d := PropOccluderData.new()
 	var foot := Vector2(300, 250)
-	assert_float(PropOccluders.cover(Vector2(300, 225), foot, Rect2(300, 0, 300, 400), d)).is_equal(0.0)
-	assert_float(PropOccluders.cover(Vector2(306, 225), foot, Rect2(300, 0, 300, 400), d)).is_between(0.2, 0.8)
+	var r := PropOccluders.hero_rect(foot, d)
+	var at := func(p: Vector2) -> float: return PropOccluders.blot((p - r.get_center()) / (r.size * 0.5)) if r.has_point(p) else 0.0
+	assert_float(at.call(foot - Vector2(0, 20))).is_greater(0.9)  # 다리
+	assert_float(at.call(foot - Vector2(0, d.hero_height * 0.5))).is_less(0.1)  # 가슴부터는 또렷
+	assert_float(at.call(foot + Vector2(55, -20))).is_less(0.1)  # 바로 옆 적
 
 
-func test_upper_body_stays_clear() -> void:
-	var d := PropOccluderData.new()
-	var foot := Vector2(300, 250)
-	for y: float in [d.hero_height, d.hero_height * 0.8, d.hero_height * 0.62]:
-		assert_float(PropOccluders.cover(foot - Vector2(0, y), foot, Rect2(0, 0, 600, 400), d)).is_equal(0.0)
-
-
-func test_enemy_beside_the_hero_is_not_covered() -> void:
-	# 소품 칸 왼쪽 끝에 영웅, 오른쪽 끝에 우두머리
-	var d := PropOccluderData.new()
-	assert_float(PropOccluders.cover(Vector2(480, 250), Vector2(80, 280), Rect2(0, 0, 600, 300), d)).is_equal(0.0)
-	assert_float(PropOccluders.cover(Vector2(80, 254), Vector2(80, 280), Rect2(0, 0, 600, 300), d)).is_greater(0.8)
+func test_mesh_is_whole() -> void:
+	PropOccluders.CutLayer._tris.clear()
+	PropOccluders.CutLayer._at.clear()
+	PropOccluders.CutLayer._ink.clear()
+	PropOccluders.CutLayer._mesh()
+	var n := PropOccluders.CutLayer.GRID
+	assert_int(PropOccluders.CutLayer._at.size()).is_equal((n + 1) * (n + 1))
+	assert_int(PropOccluders.CutLayer._tris.size()).is_equal(n * n * 6)
+	var area := 0.0
+	for t in range(0, PropOccluders.CutLayer._tris.size(), 3):
+		var a := PropOccluders.CutLayer._at[PropOccluders.CutLayer._tris[t]]
+		var b := PropOccluders.CutLayer._at[PropOccluders.CutLayer._tris[t + 1]]
+		var c := PropOccluders.CutLayer._at[PropOccluders.CutLayer._tris[t + 2]]
+		area += absf((b - a).cross(c - a)) * 0.5
+	assert_float(area).is_equal_approx(1.0, 0.0001)  # 빈 칸도 겹친 칸도 없다

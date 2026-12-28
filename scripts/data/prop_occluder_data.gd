@@ -19,11 +19,11 @@ extends Resource
 ## 영웅 그림 키 — 발이 칸 위쪽보다 이만큼 위여도 머리가 칸에 걸친다.
 @export var hero_height: float = 120.0
 ## 다시 그리는 곳은 소품 칸 가운데 영웅 둘레 칸만 (12-08 메인: 소품 칸 전체를 덧그리면 그 자리 적·우두머리 다리까지
-## 반투명 소품에 덮여 물결처럼 흐려졌다). 영웅 그림 폭 절반(px), 덮는 키(px), 발밑 여유(px).
+## 반투명 소품에 덮여 물결처럼 흐려졌다). 가운데에서 양옆(px), 발에서 위(px), 발밑(px).
 ## 37: 네모로 잘라 그리면 그 밑의 불·그을음 위에 소품이 네모 칸으로 떠 보였다 → 발치에서 붓처럼 번져 사라지는 둥근 자리로.
-## 다리만 소품에 묻히고 윗몸·얼굴은 덮지 않는다 (영웅은 언제나 또렷하게).
-@export var hero_half_width: float = 74.0
-@export var cover_height: float = 74.0  ## 발에서 위로 여기까지 (px, 여기서 0이 된다)
+## 다리가 소품에 묻히고 가슴·얼굴은 덮지 않는다 (영웅은 언제나 또렷하게).
+@export var hero_half_width: float = 58.0
+@export var cover_height: float = 66.0  ## 발에서 위로 여기까지 (px, 여기서 0이 된다)
 @export var foot_pad: float = 22.0
 @export var edge_soft: float = 12.0  ## 소품 칸 끝에서 옅어지는 폭 (px)
 ## 그리는 층 (영웅·적 0 위, 적 체력띠 5 아래).
