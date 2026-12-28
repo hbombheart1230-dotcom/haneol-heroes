@@ -243,6 +243,9 @@ enum LeapStyle { JUMP, BURROW }
 @export var marks: BossMarkData
 ## 적장 꾸러미(CommanderKit)가 큰·작은 공격으로 바꾸지 않는다: 예고·피해를 자료 그대로 (4군 궁수 화살 비 — 안 그러면 최대 체력의 40·55·80%).
 @export var kit_keep: bool = false
+## 적장 꾸러미(CommanderKit)에서 이 공격의 몫. 빠른 공격 = 이것을 짧은 예고의 작은 공격으로 (자동으로 고르지 않음).
+## 제 예고 = 피해는 작은 공격 몫 그대로, 예고·회복은 자료 그대로 (긴 돌진이 0.5초로 줄어 못 읽던 것, 사발로 12-28).
+@export_enum("고르는 대로", "빠른 공격", "제 예고") var kit_role: int = 0
 ## true면 줄 공격(돌진·찌르기)이어도 우두머리의 빠질 길 막기(BossFeelData.lane_flanks)를 안 깐다 — 좁은 띠 그대로 (12-22 부채 몫 줄이기로 바꾼 띠).
 @export var no_lane_flanks: bool = false
 ## spawn_on_strike를 몇 개 세우나 (방패벽), 그 사이 빈틈(px): 예고 자리에서 보스→영웅 방향에 가로로 나란히.
