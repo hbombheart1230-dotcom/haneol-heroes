@@ -87,7 +87,7 @@ static func landing(boss: Enemy) -> Vector2:
 
 static func axis_of(boss: Enemy, hero: Node2D) -> Vector2:
 	var off := CommanderFormation.ahead(boss) - hero.global_position
-	return off.normalized() if off.length() > 40.0 else CommanderFormation._front
+	return off.normalized() if off.length() > 160.0 or CommanderFormation._front == Vector2.ZERO else CommanderFormation._front  # 영웅이 대장에게 붙어 돌면 방향이 휙휙 바뀐다: 천천히 도는 앞 방향으로
 
 
 ## 이 큰 몸의 지금 자리 (영웅에서), 없으면 INF.
@@ -159,6 +159,27 @@ static func push(off: Vector2, a: Vector3, b: Vector3, tie: bool) -> Vector2:
 	var side := signf(c.x) if absf(c.x) > 4.0 else (1.0 if tie else -1.0)
 	var out := Vector2(side, 0.0) if gap.x - absf(c.x) <= gap.y - absf(c.y) else Vector2(0.0, 1.0 if c.y >= 0.0 else -1.0)
 	return out * clampf(1.3 - k, 0.3, 1.0)
+
+
+## 벌어지는 쪽: 대장에게서 벗어나는 것이 먼저 — 다른 적장에게 밀려 대장 쪽으로 되돌아가지 않게 (둘 사이에 끼어 서 있던 것, 12-29 재기).
+static func parting(e: Enemy) -> Vector2:
+	var from_boss := Vector2.ZERO
+	var out := Vector2.ZERO
+	for o in CommanderFormation.bodies:
+		if o == e or not is_instance_valid(o) or not o.is_inside_tree():
+			continue
+		var tie := e._seed_id() < o._seed_id()
+		var v := push(e.global_position - CommanderFormation.ahead(o), body_of(e), body_of(o), tie)
+		if not o.data.is_boss:
+			out += v
+			continue
+		if landing(o) != Vector2.INF:  # 내닫는 대장: 지금 있는 데서도 비킨다
+			v += push(e.global_position - o.global_position, body_of(e), body_of(o), tie)
+		from_boss += v
+	if from_boss != Vector2.ZERO:
+		var n := from_boss.normalized()
+		out -= n * minf(out.dot(n), 0.0)
+	return from_boss + out
 
 
 ## 자리 at (영웅에서)이 대장 그림에 덮이면 제 쪽으로 돌거나 멀어진 가장 가까운 자리.

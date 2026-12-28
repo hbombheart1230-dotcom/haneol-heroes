@@ -291,14 +291,10 @@ static func settle(e: Enemy) -> Vector2:
 ## 다른 적장에게서 벌어지는 쪽 (겹칠수록 셈, 겹치지 않으면 ZERO).
 static func parting(e: Enemy) -> Vector2:
 	var out := Vector2.ZERO
-	var ranks := BossRanks.on(members)
+	if BossRanks.on(members):
+		return BossRanks.parting(e) * CommanderSpacing.data().part_push
 	for o in bodies:
 		if o == e or not is_instance_valid(o) or not o.is_inside_tree():
-			continue
-		if ranks:
-			out += BossRanks.push(e.global_position - ahead(o), BossRanks.body_of(e), BossRanks.body_of(o), e._seed_id() < o._seed_id())
-			if o.data.is_boss and BossRanks.landing(o) != Vector2.INF:  # 내닫는 대장: 지금 있는 데서도 비킨다
-				out += BossRanks.push(e.global_position - o.global_position, BossRanks.body_of(e), BossRanks.body_of(o), e._seed_id() < o._seed_id())
 			continue
 		out += part_push(e.global_position - ahead(o), gap_of(e, o), e._seed_id() < o._seed_id())
 	return out * CommanderSpacing.data().part_push
