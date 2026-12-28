@@ -1,8 +1,6 @@
 extends GdUnitTestSuite
 ## 빗나간 쇠사슬은 예고 띠 안에만 놓인다 (37): 맞지 않은 영웅 위를 지나가 맞은 것처럼 보이던 것.
 
-const HALF := 45.0
-
 
 func _off(at: Vector2, from: Vector2, dir: Vector2) -> float:
 	return absf((at - from).dot(dir.orthogonal()))
@@ -18,23 +16,35 @@ func test_only_the_stray_points_move() -> void:
 	assert_vector(out[4]).is_equal(pts[4])
 
 
-## 손 높이에서 나온 사슬이 처지고 떨어지는 동안에도 손 앞 4분의 1을 지나면 늘 띠 안. 어느 쪽으로 던져도.
+## 진짜 빗나가는 길(BossChainView.miss)로: 와키 두 쇠사슬 다, 손 앞 4분의 1을 지나면 늘 띠 안. 놓은 뒤에는 손 쪽 끝도 띠로 내려온다.
 func test_a_missed_chain_stays_inside_the_band() -> void:
-	for deg in [0.0, 60.0, 90.0, 180.0, 240.0]:
-		var dir := Vector2.from_angle(deg_to_rad(deg))
-		var host := auto_free(Node2D.new()) as Node2D
-		add_child(host)
-		var links := ChainLinks.make(host, BossChainView.LINKS, Color.BLACK, Vector2(0, 77), true)
-		var hand := Vector2(0, -60)
-		links.begin_fly(hand + Vector2(90, 0), hand)
-		links.keep_in(Vector2.ZERO, dir, HALF)
-		for i in 40:
-			if i == 6:
-				links.begin_left()
-			links.tick(1.0 / 60.0, hand, dir * 480.0 * minf(i / 5.0, 1.0), 1.0)
-			var pts := links.a.points
-			for k in range(ceili(pts.size() * 0.25), pts.size()):
-				assert_float(_off(pts[k], Vector2.ZERO, dir)).override_failure_message("%s° %d틀 %d점" % [deg, i, k]).is_less_equal(HALF)
+	var d := load("res://data/enemies/waegun_commander.tres") as EnemyData
+	var hooks: Array[EnemyAttackData] = []
+	for a: EnemyAttackData in d.patterns + d.phases[0].patterns:
+		if a and a.debuff and a.kind == EnemyAttackData.Kind.PULL and not hooks.has(a):
+			hooks.append(a)
+	assert_int(hooks.size()).is_greater(0)
+	for hook in hooks:
+		for deg in [0.0, 60.0, 90.0, 180.0, 240.0]:
+			var e := auto_free((load("res://scenes/enemy.tscn") as PackedScene).instantiate()) as Enemy
+			e.data = d
+			add_child(e)
+			e.set_physics_process(false)
+			var dir := Vector2.from_angle(deg_to_rad(deg))
+			e.attack.data = hook
+			e.attack.aim_origin = e.global_position
+			e.attack.aim_dir = dir
+			var v := BossChainView.make(e)
+			v.set_process(false)
+			v.miss(e.attack.charge_end())
+			var half := hook.width * 0.5
+			for i in 30:
+				v._process(1.0 / 60.0)
+				var pts := v._links.a.points
+				var free := ceili(pts.size() * 0.25) if i < 15 else 0
+				for k in range(free, pts.size()):
+					assert_float(_off(pts[k], e.global_position, dir)).override_failure_message("%s %s° %d틀 %d점" % [hook.resource_name, deg, i, k]).is_less_equal(half)
+			v.free()
 
 
 ## 맞은 사슬과 다른 사슬은 예전 그대로 (막는 띠 없음).

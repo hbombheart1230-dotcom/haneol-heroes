@@ -239,6 +239,10 @@ func test_oidang_paw_is_three_mud_lines() -> void:
 			var way := Vector2.from_angle(deg_to_rad(lerpf(-0.5, 0.5, i / 20.0) * PawSwipeFx.DEGS[n]))
 			for out: float in [r * PawSwipeFx.OUT - (w - thin) * 0.5, r * PawSwipeFx.OUT - (w + thin) * 0.5]:
 				assert_float((way * out).distance_to(mid)).is_less_equal(r * 1.08)
+	for deg in [-PawSwipeFx.DEGS[2] * 0.5, 0.0, PawSwipeFx.DEGS[2] * 0.5]:  # 4단계 덧줄도 원 안
+		var thick := look.width_px * PawSwipeFx.MORE.y * FxWeightData.data().line_k(4)
+		var ink := Vector2.from_angle(deg_to_rad(deg)) * (r * PawSwipeFx.OUT - thick * (0.5 - PawSwipeFx.FILL * 0.5))
+		assert_float((ink - Vector2.RIGHT * r * PawSwipeFx.back(3)).length()).is_less_equal(r * 1.08)
 	assert_float(_paw_cover(look, r)).is_between(0.65, 0.85)  # 보이는 줄이 원의 4분의 3쯤 (37)
 	assert_float(PawSwipeFx.OUT - PawSwipeFx.BACK - PawSwipeFx.GAP - look.width_px * 0.5 / r).is_between(-0.1, 0.1)  # 가운데 줄 = 원 한가운데
 	assert_float(PawSwipeFx.head(Vector2.ZERO, Vector2.DOWN, r, 1.0).length()).is_less(r * 0.7)

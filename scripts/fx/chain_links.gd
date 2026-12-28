@@ -8,6 +8,7 @@ extends Node2D
 enum Mode { FLY, BITE, SNAP, LEFT }
 
 const SHADER := preload("res://shaders/link_atlas.gdshader")
+const HAND_DOWN := 0.12
 
 var d: ChainLinksData
 var mode := Mode.FLY
@@ -31,6 +32,7 @@ var _shade: Node2D  # 고리의 바닥 그림자
 var band_at := Vector2.ZERO
 var band_dir := Vector2.RIGHT
 var band_half := 0.0
+var _hand := 0.0  # 던진 손이 띠 가운데 줄에서 떨어진 만큼 (놓은 뒤 HAND_DOWN초에 띠로 내려온다)
 var _kinds := PackedByteArray()  # 고리마다 아틀라스 칸 번호 (셰이더 INSTANCE_CUSTOM.x와 같음, v6 = 0 납작·1 옆면)
 
 
@@ -205,7 +207,7 @@ func tick(delta: float, from: Vector2, tip: Vector2, alpha: float) -> void:
 	var straight := from.distance_to(tip)
 	match mode:
 		Mode.FLY:
-			a.set_length(straight * d.slack_fly)
+			a.set_length(straight * (d.slack_fly if band_half <= 0.0 else 1.0))
 		Mode.BITE:
 			a.set_length(straight * (0.99 if _t < d.bite_taut_t else d.slack_bite))
 		Mode.SNAP:
@@ -214,7 +216,8 @@ func tick(delta: float, from: Vector2, tip: Vector2, alpha: float) -> void:
 	if b:
 		b.step(delta, _aim, _aim)
 	if band_half > 0.0:
-		a.points = kept(a.points, band_at, band_dir, band_half - d.link_px * 0.3)
+		var up := _hand * (1.0 - clampf(_t / HAND_DOWN, 0.0, 1.0)) if mode == Mode.LEFT else _hand
+		a.points = kept(a.points, band_at, band_dir, band_half - d.link_px * 0.3, up)
 	if _rope:
 		_alpha = alpha
 		_soft.clear()
@@ -227,20 +230,21 @@ func tick(delta: float, from: Vector2, tip: Vector2, alpha: float) -> void:
 
 
 ## 빗나간 사슬은 예고 띠 안에만 (맞지 않은 영웅 위를 지나가 맞은 것처럼 보이던 것, 37). 그림자는 고리 바로 밑으로.
-func keep_in(at: Vector2, dir: Vector2, half: float) -> void:
+func keep_in(at: Vector2, dir: Vector2, half: float, hand: Vector2) -> void:
 	band_at = at
 	band_dir = dir.normalized()
 	band_half = half
+	_hand = absf((hand - at).dot(band_dir.orthogonal()))
+	a.gravity = Vector2.ZERO  # 땅에 놓인 사슬: 처져서 옆으로 접히지 않게
 	if _shade:
 		_shade.position = Vector2(0, d.shadow_drop * 0.5)
 
 
 ## 줄의 점을 띠 안으로 (순수): 띠 옆으로 벗어난 몫만 줄인다. 손에서 나온 첫 마디들은 손 높이에서 띠로 고르게 내려온다.
-static func kept(pts: PackedVector2Array, at: Vector2, dir: Vector2, half: float) -> PackedVector2Array:
+static func kept(pts: PackedVector2Array, at: Vector2, dir: Vector2, half: float, hand: float = 0.0) -> PackedVector2Array:
 	var out := pts.duplicate()
 	var side := dir.orthogonal()
 	var room := maxf(half, 0.0)
-	var hand := absf((pts[0] - at).dot(side)) if not pts.is_empty() else 0.0
 	for i in pts.size():
 		var off := (pts[i] - at).dot(side)
 		var lim := maxf(room, hand * (1.0 - float(i) / maxf(pts.size() * 0.25, 1.0)))
