@@ -132,7 +132,7 @@ func test_full_on_heavies_under_the_real_cap() -> void:
 	for ground: String in REAL:
 		for plum: bool in [false, true]:
 			var i := 1 if plum else 0
-			var sum := 0.0
+			var sum: float = 0.0
 			for s in range(1, REAL_SEEDS + 1):
 				var r: Dictionary = await _fight(ground, HANDS["완성"], plum, s)
 				sum += float(r["dmg"]) / REAL_SEEDS
@@ -141,7 +141,7 @@ func test_full_on_heavies_under_the_real_cap() -> void:
 					assert_int(r["shaken"]).override_failure_message("%s 씨 %d: 안 떨쳐냄" % [ground, s]).is_greater(0)
 					assert_int(r["firm"][0]).is_greater(0)
 					assert_int(r["firm"][1]).override_failure_message("%s 씨 %d: 벌레에 움찔" % [ground, s]).is_equal(0)
-			var k := sum / REAL_WAS[ground][i]
+			var k: float = sum / REAL_WAS[ground][i]
 			print("[critter-real] %s|%s|%.0f|%.2f" % [ground, "매화" if plum else "벌레만", sum, k])
 			assert_float(k).override_failure_message("%s %s: %.0f" % [ground, "매화" if plum else "벌레만", sum]).is_between(1.0 - REAL_GIVE[ground][i], 1.0 + REAL_GIVE[ground][i])
 	SkillGrowthData.mode = -1
