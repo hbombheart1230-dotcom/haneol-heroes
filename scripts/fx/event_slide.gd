@@ -1,7 +1,7 @@
 class_name EventSlide
 extends Node2D
 ## 4군 전장 눈사태의 구르는 눈덩이 (31, 35 새로): 덩이가 위에서 튀어 들어와 → 눈을 묻혀 커지며 구르고 (돈 만큼 = 간 만큼), 앞에서 눈이 두 갈래로 갈라지고,
-## 지나간 데는 덩이만큼 넓어지는 고랑이 파인다 → 칠 때 저마다의 자리에서 깨져 조각이 튀었다 떨어져 놓이고, 낮은 눈안개가 깔렸다 가라앉는다 → 위(꼬리)부터 걷힌다.
+## 지나간 데는 덩이만큼 넓어지는 고랑이 파인다 → 칠 때 저마다의 자리에서 깨져 조각이 튀었다 떨어져 놓이고, 낮은 눈안개가 깔렸다 가라앉는다 → 고랑을 따라 아래부터 녹는다.
 ## 덩이·조각은 맞는 띠의 옆과 아래를 넘지 않는다 (위에서 들어오는 동안만 띠 위에 떠 있다). 판정은 BattleEvent. 그리기 하나 (SnowRollMesh). 난수는 VfxRng.
 
 const STEP := 14.0  ## 고랑 점 사이 px
@@ -44,7 +44,7 @@ static func make(a: EventArtData, at: Vector2, half: Vector2) -> EventSlide:
 		for i in n:
 			var r := VfxRng.range_f((g[1] as Vector2).x, (g[1] as Vector2).y)
 			var side := ((i + VfxRng.range_f(0.05, 0.95)) / n - 0.5) * 2.0 * half.x
-			v._big.append(Vector4(clampf(side, r - half.x, half.x - r), VfxRng.range_f(minf(maxf(r, half.y * 0.6), half.y * 2.0 - r), half.y * 2.0 - r), r, VfxRng.f()))
+			v._big.append(Vector4(clampf(side, r - half.x, half.x - r), VfxRng.range_f(minf(maxf(r, half.y * 0.45), half.y * 2.0 - r), half.y * 2.0 - r), r, VfxRng.f()))
 	v._big.sort_custom(func(p: Vector4, q: Vector4) -> bool: return p.y + p.z < q.y + q.z)  # 아래 것이 앞에
 	v._landed.resize(v._big.size())
 	v.visible = false
@@ -124,7 +124,8 @@ func _process(delta: float) -> void:
 			if not _landed[i] and px >= d.run_up:  # 땅에 처음 닿음: 눈이 푹 튄다
 				_landed[i] = true
 				var at := Vector2(_big[i].x, -_half.y + 4.0)
-				_mist(at, _big[i].z * 1.1, 60.0)
+				_mist(at + Vector2(0.0, VfxRng.range_f(0.0, 34.0)), _big[i].z * VfxRng.range_f(0.5, 0.9), 60.0)
+				bits[-1].life = 0.3
 				for k in 3:
 					var c := _bit(at, Vector2(VfxRng.range_f(-120.0, 120.0), VfxRng.range_f(10.0, 90.0)), VfxRng.range_f(4.0, 9.0), false)
 					c.up = VfxRng.range_f(120.0, 230.0)
@@ -157,23 +158,23 @@ func _spot(b: Vector4) -> Vector2:
 	return Vector2(b.x, rolled(d, b, _left) - d.run_up - _half.y)
 
 
-## 걷히는 줄이 위 끝에서 내려온 px (순수): 덮여 있다가 위부터. 덩이는 이 줄이 지나면 작아져 없어진다.
+## 녹는 줄이 아래 끝에서 올라온 px (순수): 덮여 있다가 아래부터. 덩이는 이 줄이 지나면 작아져 없어진다.
 static func tail_px(a: EventArtData, full: float, t: float) -> float:
 	return full * 1.2 * smoothstep(0.0, a.clear_time, t - a.stay_time) if t >= 0.0 else 0.0
 
 
-## 걷히는 줄이 땅의 y를 지난 뒤 남은 몫.
+## 녹는 줄이 땅의 y를 지난 뒤 남은 몫.
 func _kept(y: float, gone: float) -> float:
-	return 1.0 - smoothstep(y + _half.y - 24.0, y + _half.y + 30.0, gone)
+	var up := _half.y - y
+	return 1.0 - smoothstep(up - 24.0, up + 46.0, gone)
 
 
 func _draw() -> void:
 	var gone := tail_px(d, _half.y * 2.0, after)
-	var dry := clampf(gone / (_half.y * 2.4), 0.0, 1.0) if after >= 0.0 else 0.0
 	for b in _big:
 		var px := rolled(d, b, _left)
 		if px > d.run_up:
-			_mesh.furrow(_path(b, px), b.w, dry, 1.0)
+			_mesh.furrow(_path(b, px), b.w, _half.y - gone, 1.0)
 	for b in bits:
 		if not b.mist:
 			_mesh.quad(SnowRollMesh.Kind.SHADE, b.at + Vector2(2.0, b.r * 0.5), Vector2(b.r * 1.15, b.r * 0.6), Color(0.0, b.seed, 0.0, 0.8 * _kept(b.at.y, gone)))

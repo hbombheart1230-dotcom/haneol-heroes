@@ -35,6 +35,9 @@ static func strike(e: Enemy) -> bool:
 	if road == null:
 		return false
 	var k := n.data
+	road._thick = Vector2.ZERO  # 꽉 찬 흰 획 없이 처음부터 갈린 길로 눕는다
+	road._far = k.bank
+	road._mats[0].set_shader_parameter("bare", k.palette.ink.lerp(k.palette.deep, 0.35))
 	road._path.append({"at": e.global_position, "born": 0.0, "far": 0.0})  # 첫 틀에 백 px 가까이 가므로 떠난 자리부터 잇는다
 	road.follow(e, e.attack.aim_dir, d.charge_time + 0.05, d.width * k.plough_half, k.plough_big)
 	Feedback.shake_to(k.shake.x)

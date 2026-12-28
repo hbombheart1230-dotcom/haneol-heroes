@@ -1,41 +1,31 @@
 [gd_resource type="Resource" script_class="BossHitData" format=3]
 
-; 다라치 말발굽 밟기 (35): 두 앞발이 함께 떨어져 언 땅이 갈라지고 흙과 눈이 둘러 솟는다.
+; 다라치 말발굽 밟기 (35): 두 앞발이 함께 떨어져 언 땅이 맞는 자리 끝까지 갈라지고 흙·눈가루가 둘러 솟는다.
 [ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
 [ext_resource type="Resource" path="res://data/vfx/flow/frost_soil_palette.tres" id="2_pal"]
 
 [resource]
 script = ExtResource("1_hit")
 palette = ExtResource("2_pal")
-jets = true
-chips = true
-chip_dark = Color(0.66, 0.58, 0.5, 1)
-chip_light = Color(1, 1, 0.99, 1)
-chip_edge = Color(0.36, 0.28, 0.22, 1)
-crown = false
-crown_to = 0.8
-fingers = 13.0
-crumble = 0.75
-life = 0.85
-cool = 0.0
 own_floor = true
+shade = false
+press = true
+press_run = 0.12
+press_fleck = 0.7
+cool = 0.0
+life = 0.9
+press_wide = 0.075
+press_cracks = 1.0
 peak = 0.6
 fill = 0.3
-rise = 0.75
+rise = 0.55
 fly = 0.42
 trail = 0.16
-thick = 0.3
-from = 0.14
-reach = 1.0
-shade_life = 0.5
-crack = 0.92
-crack_life = 0.62
-chip_size = 0.2
-chip_long = 1.2
-chip_rise = 0.6
-dust = 6
-dust_size = 0.62
+thick = 0.2
+from = 0.2
+dust = 9
+dust_size = 0.42
 dust_time = 0.7
-dust_rise = 0.12
+dust_rise = 0.14
 dust_alpha = 0.95
-dust_rim = 0.35
+dust_rim = 0.3

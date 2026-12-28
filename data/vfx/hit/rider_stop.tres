@@ -1,30 +1,31 @@
 [gd_resource type="Resource" script_class="BossHitData" format=3]
 
-; 다라치 돌진이 멈춘 자리 (35): 앞발로 버틴 언 땅이 앞으로 튄다.
+; 다라치 돌진이 멈춘 자리 (35): 앞발이 버틴 언 땅이 폭 가득 한 번 크게 갈라져 터진다.
 [ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
 [ext_resource type="Resource" path="res://data/vfx/flow/frost_soil_palette.tres" id="2_pal"]
 
 [resource]
 script = ExtResource("1_hit")
 palette = ExtResource("2_pal")
-jets = true
-chips = true
-chip_dark = Color(0.66, 0.58, 0.5, 1)
-chip_edge = Color(0.36, 0.28, 0.22, 1)
-dust = 5
-dust_size = 0.7
-dust_time = 0.6
-dust_alpha = 0.95
-chip_light = Color(0.95, 0.93, 0.88, 1)
-life = 0.65
-cool = 0.0
-rise = 0.6
-fly = 0.34
-thick = 0.36
-from = 0.2
+own_floor = true
 shade = false
-crack = 0.7
-crack_life = 0.45
-chip_size = 0.2
-chip_long = 1.2
-chip_rise = 0.4
+press = true
+press_run = 0.12
+press_fleck = 0.7
+cool = 0.0
+life = 0.75
+press_wide = 0.1
+press_cracks = 1.0
+peak = 0.8
+fill = 0.3
+rise = 0.95
+fly = 0.4
+trail = 0.15
+thick = 0.3
+from = 0.15
+dust = 8
+dust_size = 0.62
+dust_time = 0.6
+dust_rise = 0.2
+dust_alpha = 1.0
+dust_rim = 0.3

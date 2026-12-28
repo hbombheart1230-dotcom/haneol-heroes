@@ -18,11 +18,13 @@ extends Resource
 @export var beats: Vector2 = Vector2(0.43, 0.76)
 @export_group("돌진")
 ## 갈린 길의 반 너비 (판정 폭의 몫)와 흙의 크기 배율.
-@export var plough_half: float = 0.42
-@export var plough_big: float = 0.9
+@export var plough_half: float = 0.5
+@export var plough_big: float = 0.55
+## 양옆으로 밀린 낮은 눈의 너비 배율.
+@export var bank: float = 0.45
 ## 멈춘 자리에서 땅이 답함 (반지름 = 판정 폭 × stop_k).
 @export var stop: BossHitData
-@export var stop_k: float = 1.2
+@export var stop_k: float = 1.35
 ## 그 자리는 몸에서 가던 쪽으로 이만큼 앞 (버틴 앞발).
 @export var stop_px: float = 58.0
 @export var shake: Vector2 = Vector2(0.1, 0.2)

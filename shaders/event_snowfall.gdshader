@@ -1,5 +1,5 @@
 shader_type canvas_item;
-// 4군 눈사태의 바닥과 눈 더미 (EventArt, 31): 덮쳐 오는 눈의 그늘이 짙어지고 성긴 눈가루가 떨어진다 → 성긴 눈의 앞머리가 위 끝에서 쓸려 내려와 칠 때 아래 끝에 닿는다 → 위(꼬리)부터 녹아 걷힌다.
+// 4군 눈사태의 바닥과 눈 더미 (EventArt, 31): 덮쳐 오는 눈의 그늘이 짙어지고 성긴 눈가루가 떨어진다 → 성긴 눈의 앞머리가 위 끝에서 쓸려 내려와 칠 때 아래 끝에 닿는다 → 아래부터 녹아 걷힌다.
 // UV = 가운데에서 px. 그리기 한 번.
 #include "res://shaders/flow_common.gdshaderinc"
 
@@ -45,7 +45,7 @@ void fragment() {
 	float e = (p.y + tall) / (2.0 * tall);  // 0 = 위 끝
 	float lag = (at_px(vec2(p.x, seed * 700.0), 46.0) - 0.5) * 0.9;
 	float cover = smoothstep(-2.0, 5.0, d);
-	float left = smoothstep(0.0, 0.12, e + lag * 0.6 + 0.3 - gone * 1.7);
+	float left = smoothstep(0.0, 0.12, 1.0 - e + lag * 0.6 + 0.3 - gone * 1.7);
 	float hair = at_px(vec2(p.x * 0.35, p.y), 13.0);  // 붓 결
 	float dark = cover * left * mix(smoothstep(0.0, 0.25, grow) * (0.28 + 0.30 * grow), 0.2, hit) * (0.72 + 0.5 * hair);
 	dark *= smoothstep(-4.0, 26.0, d + (hair - 0.5) * 50.0);
@@ -71,7 +71,9 @@ void fragment() {
 		vec2 q = vec2(p.x + (at_px(p + seed * 200.0, 90.0) - 0.5) * 40.0, p.y * 0.55);  // 내려온 쪽으로 긴 결
 		float streak = at_px(q + seed * 600.0, 26.0) * 0.55 + at_px(q + seed * 100.0, 64.0) * 0.45;
 		float fine = at_px(p, 9.0);
-		float bare = 0.5 + 0.2 * (1.0 - smoothstep(0.0, 62.0, d)) + 0.55 * smoothstep(0.0, 1.0, gone * 1.7 - e * 0.7);  // 둘레로 갈수록 성기고, 걷힐 때는 위부터 녹아 성겨진다
+		float bare = 0.5 + 0.2 * (1.0 - smoothstep(0.0, 62.0, d)) + 0.55 * smoothstep(0.0, 1.0, gone * 1.7 - (1.0 - e) * 0.7);  // 둘레로 갈수록 성기고, 걷힐 때는 아래부터 녹아 성겨진다
+		float bite = 130.0 * at_px(vec2(p.x, seed * 250.0), 74.0) + 40.0 * at_px(vec2(p.x, seed * 750.0), 21.0) - 30.0;  // 윗변은 줄이 아니라 깊이가 제각각인 틈
+		bare += 0.6 * (1.0 - smoothstep(bite - 24.0, bite + 24.0, p.y + half_px.y));
 		float thick = streak + (fine - 0.5) * 0.16 - bare;
 		float lay = smoothstep(0.0, 0.07, thick) * front * smoothstep(-4.0, 14.0, d);
 		float slope = streak - (at_px(q + vec2(-7.0, -4.0) + seed * 600.0, 26.0) * 0.55 + at_px(q + vec2(-7.0, -4.0) + seed * 100.0, 64.0) * 0.45);

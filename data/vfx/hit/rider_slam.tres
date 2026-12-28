@@ -1,41 +1,31 @@
 [gd_resource type="Resource" script_class="BossHitData" format=3]
 
-; 다라치 말 위 내려찍기 (35): 한 번의 내리침에 언 땅이 깊게 갈라지고 높이 솟는다.
+; 다라치 말 위 내려찍기 (35): 한 번의 내리침에 언 땅이 맞는 자리 끝까지 깊게 갈라지고 높이 솟는다.
 [ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
 [ext_resource type="Resource" path="res://data/vfx/flow/frost_soil_palette.tres" id="2_pal"]
 
 [resource]
 script = ExtResource("1_hit")
 palette = ExtResource("2_pal")
-jets = true
-chips = true
-chip_dark = Color(0.66, 0.58, 0.5, 1)
-chip_light = Color(1, 1, 0.99, 1)
-chip_edge = Color(0.36, 0.28, 0.22, 1)
-crown = false
-crown_to = 0.8
-fingers = 13.0
-crumble = 0.75
-life = 0.9
-cool = 0.0
 own_floor = true
+shade = false
+press = true
+press_run = 0.12
+press_fleck = 0.7
+cool = 0.0
+life = 0.95
+press_wide = 0.1
+press_cracks = 1.0
 peak = 0.75
 fill = 0.32
-rise = 1.15
+rise = 0.95
 fly = 0.46
 trail = 0.18
-thick = 0.34
-from = 0.08
-reach = 1.0
-shade_life = 0.55
-crack = 1.0
-crack_life = 0.7
-chip_size = 0.2
-chip_long = 1.35
-chip_rise = 0.75
-dust = 5
-dust_size = 0.6
+thick = 0.22
+from = 0.12
+dust = 8
+dust_size = 0.42
 dust_time = 0.7
-dust_rise = 0.14
+dust_rise = 0.16
 dust_alpha = 0.95
-dust_rim = 0.35
+dust_rim = 0.3

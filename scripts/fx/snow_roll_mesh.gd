@@ -54,8 +54,8 @@ func plume(foot: Vector2, r: float, run: float, seed: float, hard: float) -> voi
 				_idx.append_array([k - 2, k - 1, k + 1, k - 2, k + 1, k])
 
 
-## 점점 넓어지는 고랑: 점마다 (x, y, 반너비). 색 = (삭은 몫, 씨, 0, 진하기).
-func furrow(path: PackedVector3Array, seed: float, dry: float, strength: float) -> void:
+## 점점 넓어지는 고랑: 점마다 (x, y, 반너비). melt = 이 y 아래는 녹았다 (아래부터 차츰). 색 = (삭은 몫, 씨, 0, 진하기).
+func furrow(path: PackedVector3Array, seed: float, melt: float, strength: float) -> void:
 	if path.size() < 2 or strength <= 0.0:
 		return
 	var n := _pts.size()
@@ -67,7 +67,7 @@ func furrow(path: PackedVector3Array, seed: float, dry: float, strength: float) 
 		var w := Vector2(path[i].z / 0.74, 0.0)  # 그림의 두둑까지가 셰이더에서 0.7쯤
 		_pts.append_array([at - w, at + w])
 		_uvs.append_array([Vector2(2.0 * Kind.FURROW, far * 0.01), Vector2(2.0 * Kind.FURROW + 1.0, far * 0.01)])
-		var c := Color(dry, seed, 0.0, strength * smoothstep(0.0, 1.5, float(i)))
+		var c := Color(clampf((at.y - melt) / 70.0, 0.0, 1.0), seed, 0.0, strength * smoothstep(0.0, 1.5, float(i)))
 		_cols.append_array([c, c])
 		if i > 0:
 			var k := n + i * 2
