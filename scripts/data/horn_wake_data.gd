@@ -14,6 +14,8 @@ extends Resource
 ## 부는 동안 자라는 몫. 남은 몫은 깨우는 순간 arrive초에 뻗어 닿는다.
 @export var grown: float = 0.7
 @export var arrive: float = 0.08
+## 부는 시간의 이 몫이 지나서야 기절한 적이 생기면 결은 없다 (자라다 만 채 튀어나오지 않게).
+@export var start_by: float = 0.3
 ## 불다 끊기면 이만큼(초)에 옅어진다.
 @export var cut: float = 0.15
 ## 깨어난 적까지 거리의 이 몫까지 (몸 아래층이라 발밑으로 들어간다).

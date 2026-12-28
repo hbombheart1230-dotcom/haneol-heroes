@@ -4,10 +4,11 @@ extends GdUnitTestSuite
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 
 var sp: EnemySpawner
+var player: Player
 
 
 func before_test() -> void:
-	var player: Player = auto_free(Player.new())
+	player = auto_free(Player.new())
 	var h := Health.new()
 	h.name = "Health"
 	player.add_child(h)
@@ -65,7 +66,9 @@ func test_marks_only_the_woken() -> void:
 	var b := _spawn("yodong_soldier", Vector2(-100, 0), 2.0)
 	var awake := _spawn("yodong_soldier", Vector2(0, 100))
 	var far := _spawn("yodong_soldier", Vector2(0, 600), 2.0)
+	horn.data.aura.wake_look.foot.len_jitter = 0.0
 	_strike(horn)
+	horn.data.aura.wake_look.foot.len_jitter = 0.18
 	assert_float(a._stun_left).is_equal_approx(1.0, 0.001)
 	assert_float(b._stun_left).is_equal_approx(1.0, 0.001)
 	assert_float(far._stun_left).is_equal_approx(2.0, 0.001)
@@ -109,6 +112,51 @@ func test_sound_grows_and_lands_with_the_wake() -> void:
 	assert_float(_drawn(fx[1], 1)).is_equal_approx(1.0, 0.01)
 	fx[0]._process(1.0)
 	assert_bool(fx[0].is_queued_for_deletion()).is_true()
+
+
+## 진짜 차례대로 (겨눔 → 침 → 깨움): 치는 틱에 기절이 절반, 결은 닿고 발밑 자국이 찍힌다.
+func test_real_blow_lands_on_the_strike() -> void:
+	var horn := _spawn("yodong_horn", Vector2.ZERO)
+	player.global_position = Vector2(0, 600)
+	var a := _spawn("yodong_soldier", Vector2(120, 0), 9.0)
+	var b := _spawn("yodong_soldier", Vector2(-120, 0), 9.0)
+	horn.attack.data = horn.data.aura.wake_attack
+	horn.attack.state = EnemyAttack.State.READY
+	assert_bool(horn.attack.begin_windup(horn.global_position, player)).is_true()
+	var t := 0
+	while a._stun_left > 8.0 and t < 90:
+		horn._physics_process(1.0 / 60.0)
+		for fx in _shown(horn):
+			fx._process(1.0 / 60.0)
+		t += 1
+	assert_int(t).is_between(50, 58)  # 0.9초
+	assert_float(a._stun_left).is_equal_approx(4.5, 0.001)
+	assert_float(b._stun_left).is_equal_approx(4.5, 0.001)
+	var fx := _shown(horn)
+	assert_int(fx.size()).is_equal(3)  # 말린 결, 곧은 결, 발밑
+	for i in 6:
+		for f in fx:
+			f._process(1.0 / 60.0)
+	assert_float(_drawn(fx[0])).is_equal_approx(1.0, 0.02)
+
+
+## 부는 사이 밀려난 적은 따라가고, 스스로 깬 적에게 가던 결은 옅어진다.
+func test_sound_follows_and_forgets() -> void:
+	var horn := _spawn("yodong_horn", Vector2.ZERO)
+	var a := _spawn("yodong_soldier", Vector2(150, 0), 2.0)
+	var b := _spawn("yodong_soldier", Vector2(-150, 0), 2.0)
+	_blow(horn, 0.1)
+	var fx := _shown(horn)
+	var who := (fx[1] as HornWakeFx)._to[0].get_ref() as Enemy
+	who.global_position += Vector2(0, 60)
+	_blow(horn, 0.8)
+	var it: Dictionary = (fx[1] as HornWakeFx).strokes.items[0]
+	assert_float(((it["o"] as Vector2) + (it["to"] as Vector2)).distance_to(who.global_position)).is_less(who.body_radius + 15.0)
+	who._stun_left = 0.0
+	_strike(horn)
+	fx[1]._process(horn.data.aura.wake_look.arrive)
+	assert_float(float(it["a"])).is_equal(0.0)
+	assert_float((b if who == a else a)._stun_left).is_equal_approx(1.0, 0.001)
 
 
 ## 불다 끊기면 결은 자라지 않고 사라진다.

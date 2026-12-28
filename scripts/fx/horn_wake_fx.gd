@@ -11,7 +11,12 @@ var strokes := AuraStrokes.new()
 var _tex: Texture2D
 var _batch := BrushStrip.new()
 var _look: HornWakeData
-var _starts := PackedFloat32Array()  ## 가닥마다 자라기 시작하는 때
+## 가닥마다: 자라기 시작하는 때, 입에서 떨어진 거리, 갈 적, 그 적을 놓쳤나.
+var _starts := PackedFloat32Array()
+var _from := PackedFloat32Array()
+var _to: Array[WeakRef] = []
+var _lost := PackedByteArray()
+var _mouth := Vector2.ZERO
 var _state := State.LEAVE
 var _alpha := 1.0
 var _horn: WeakRef = null
@@ -19,14 +24,15 @@ var _k := 0.0  ## 부는 시간의 몫 (GROW), 닿는 몫 (ARRIVE)
 
 
 ## 부는 동안 매 틱: 처음이면 결을 놓고, 부는 만큼 자라게 한다. 갈 곳(기절한 적)이 없으면 없다.
-static func blow(horn: Enemy, asleep: Array[Enemy], d: HornWakeData, k: float) -> void:
+static func blow(horn: Enemy, d: HornWakeData, k: float) -> void:
 	if d == null:
 		return
 	var live := _growing(horn)
-	if live.is_empty() and not asleep.is_empty():
-		live = _sound(horn, asleep, d)
+	if live.is_empty() and k <= d.start_by:
+		live = _sound(horn, EnemyAura.sleepers(horn), d)
 	for fx in live:
 		fx._k = k
+		fx._aim()
 
 
 ## 깨우는 순간: 자라던 결이 닿고 (불다 끊긴 뒤가 아니라면), 깨어난 적마다 발밑 자국.
@@ -39,6 +45,8 @@ static func wake(horn: Enemy, woken: Array[Enemy], d: HornWakeData) -> void:
 	for fx in live:
 		fx._state = State.CUT if woken.is_empty() else State.ARRIVE
 		fx._k = 0.0
+		for i in fx._to.size():  # 부는 사이 스스로 깨거나 쓰러지거나 둘레를 벗어난 적에게는 닿지 않는다
+			fx._lost[i] = 0 if woken.has(fx._to[i].get_ref()) else 1
 	if woken.is_empty() or horn.get_parent() == null:
 		return
 	var foot := _layer(horn, d.foot, d)
@@ -67,12 +75,14 @@ static func _sound(horn: Enemy, asleep: Array[Enemy], d: HornWakeData) -> Array[
 			out.append(_layer(horn, d.curl if i == 0 else d.plain, d))
 		var fx := out[-1]
 		var w := d.ways[i]
-		var way := to[i].global_position + Vector2(0, to[i].body_radius) - mouth
-		var n := way.normalized()
-		fx.strokes.add(d.curl if i == 0 else d.plain, mouth + n * w.x, n * maxf(way.length() * d.reach - w.x, w.x), w.y, w.z)
+		fx.strokes.add(d.curl if i == 0 else d.plain, mouth, Vector2.DOWN, w.y, w.z)
+		fx._to.append(weakref(to[i]))
+		fx._from.append(w.x)
+		fx._lost.append(0)
 		fx._starts.append(w.w)
 		fx._state = State.GROW
 		fx._horn = weakref(horn)
+		fx._mouth = mouth
 	horn.set_meta(META, out)
 	return out
 
@@ -99,6 +109,18 @@ static func spread(from: Vector2, foes: Array[Enemy], n: int) -> Array[Enemy]:
 	return out
 
 
+## 결이 갈 적의 지금 자리로 (밀려나면 따라간다).
+func _aim() -> void:
+	for i in _to.size():
+		var e := _to[i].get_ref() as Enemy
+		if e == null or e.health.is_dead():
+			continue
+		var way := e.global_position + Vector2(0, e.body_radius) - _mouth
+		var n := way.normalized()
+		strokes.items[i]["o"] = _mouth + n * _from[i]
+		strokes.items[i]["to"] = n * maxf(way.length() * _look.reach - _from[i], _from[i])
+
+
 ## 아직 불고 있나 (맞아 끊기거나 쓰러지면 아니다).
 func _blowing() -> bool:
 	var e := _horn.get_ref() as Enemy if _horn else null
@@ -122,7 +144,11 @@ func _process(delta: float) -> void:
 			_alpha -= delta / maxf(_look.cut, 0.001)
 		_:
 			_k += delta / maxf(_look.arrive, 0.001) if _state == State.ARRIVE else 0.0
-			for i in strokes.items.size():  # AuraStrokes.drawn(1-(1-k)²)의 거꾸로: 그어진 몫이 length_of가 되는 나이
+			for i in strokes.items.size():
+				if _lost[i]:  # 놓친 가닥은 자라던 데서 옅어진다
+					strokes.items[i]["a"] = maxf(float(strokes.items[i]["a"]) - delta / maxf(_look.arrive, 0.001), 0.0)
+					continue
+				# AuraStrokes.drawn(1-(1-k)²)의 거꾸로: 그어진 몫이 length_of가 되는 나이
 				strokes.items[i]["age"] = float(strokes.items[i]["on"]) * (1.0 - sqrt(1.0 - length_of(i)))
 			if _state == State.ARRIVE and _k >= 1.0:
 				_state = State.LEAVE  # 닿았다: 이제부터 머물다 마른다

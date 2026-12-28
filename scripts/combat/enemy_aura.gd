@@ -37,7 +37,7 @@ static func _tick_wake(e: Enemy, a: EnemyAuraData) -> void:
 	MidAnswers._restore_if_dropped(e, null, now)
 	if blowing(e):
 		if MoveTier.allies(e):  # 정말 깨우는 난이도에서만 그림이 있다 (보통·어려움은 부는 동작과 소리뿐, 36)
-			HornWakeFx.blow(e, _asleep(e, a.radius), a.wake_look, e.attack.windup_ratio())
+			HornWakeFx.blow(e, a.wake_look, e.attack.windup_ratio())
 		return
 	if e.attack == null or e.is_stunned() or e.is_frozen() or now < float(e.get_meta(&"wake_next", 0.0)) or not MidAnswers.ready(e.attack):
 		return
@@ -56,18 +56,25 @@ static func blowing(e: Enemy) -> bool:
 		and e.attack.data == e.data.aura.wake_attack
 
 
-## 둘레 안 기절한 아군 (자신 빼고).
-static func _asleep(e: Enemy, radius: float) -> Array[Enemy]:
-	var out: Array[Enemy] = []
+## 둘레 안 기절한 아군 수 (자신 빼고).
+static func stunned_allies(e: Enemy, radius: float) -> int:
+	var n := 0
 	for o in e.get_tree().get_nodes_in_group(Enemy.GROUP):
 		var en := o as Enemy
 		if en and en != e and not en.health.is_dead() and en.is_stunned() and en.global_position.distance_to(e.global_position) <= radius:
+			n += 1
+	return n
+
+
+## 지금 깨우면 정말 일어날 아군 (그림용): 얼어 있거나 쓰러진 적은 그대로 멈춰 있으니 뺀다.
+static func sleepers(e: Enemy) -> Array[Enemy]:
+	var out: Array[Enemy] = []
+	for o in e.get_tree().get_nodes_in_group(Enemy.GROUP):
+		var en := o as Enemy
+		if en and en != e and en._stun_left > 0.0 and not en.is_frozen() and not en.health.is_dead() \
+				and en.global_position.distance_to(e.global_position) <= e.data.aura.radius:
 			out.append(en)
 	return out
-
-
-static func stunned_allies(e: Enemy, radius: float) -> int:
-	return _asleep(e, radius).size()
 
 
 ## 깨우기 외침이 칠 때: 둘레 안 아군의 남은 기절을 mult배로 (얼어붙음·넘어짐은 그대로).
@@ -75,14 +82,11 @@ static func wake(e: Enemy, mult: float) -> void:
 	var a := e.data.aura if e.data else null
 	if a == null or not MoveTier.allies(e):  # 깨우기 = 아군과 합 (지옥부터)
 		return
-	var woken: Array[Enemy] = []
+	HornWakeFx.wake(e, sleepers(e), a.wake_look)
 	for o in e.get_tree().get_nodes_in_group(Enemy.GROUP):
 		var en := o as Enemy
 		if en and en != e and en._stun_left > 0.0 and en.global_position.distance_to(e.global_position) <= a.radius:
 			en._stun_left *= mult
-			if not en.is_frozen() and not en.health.is_dead():  # 얼어 있거나 쓰러진 적은 그대로 멈춰 있으니 표시하지 않는다
-				woken.append(en)
-	HornWakeFx.wake(e, woken, a.wake_look)
 
 
 ## 등불 말리기: 둘레 안 적(자신 포함)의 짝패 표식(SynergyMark "syn_*")·느려짐을 지금 말린다. 기절·얼어붙음은 그대로.
