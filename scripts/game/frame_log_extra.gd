@@ -65,11 +65,10 @@ func tick() -> void:
 		_boss = null
 		if Engine.get_process_frames() % 30 != 0:
 			return
-		var list := _main.get_tree().get_nodes_in_group(Enemy.BOSS_GROUP)
-		if list.is_empty():
+		_boss = _main.get_tree().get_first_node_in_group(Enemy.BOSS_GROUP) as Enemy
+		if _boss == null:
 			_anim = &""
 			return
-		_boss = list[0] as Enemy
 	var a := _boss.sprite.animation if _boss.sprite else &""
 	if a == _anim:
 		return
