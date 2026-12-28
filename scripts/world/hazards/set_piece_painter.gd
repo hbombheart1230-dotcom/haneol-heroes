@@ -8,7 +8,7 @@ var show: Node2D
 var reds: SetPieceReds  # 붉은 예고에 비키기
 var _pins: Dictionary = {}  # 번호 → 처음 나타난 때의 화면 왼쪽 위
 var _sides: Dictionary = {}  # 번호 → 영웅 둘레에 처음 들어올 때 정한 비켜 갈 쪽 (±1)
-var _plants: Dictionary = {}  # 번호 → [디딤 번호, 그 발이 닿은 월드 자리, 되돌린 px]
+var _plants: Dictionary = {}  # 번호 → [디딤 번호, 그 발이 닿은 월드 자리, 되돌린 px, 못 되돌려 끌린 px]
 var _ways: Dictionary = {}  # 번호 → [지난 틀의 월드 자리, 걸은 바퀴]
 var _eases: Dictionary = {}  # 번호 → 지금 적용 중인 비킴 양 (Vector2, 부드럽게 따라감)
 
@@ -79,9 +79,10 @@ static func dodge_share(ahead: float, near: float, far: float) -> float:
 func hold_foot(i: int, step: int, at: Vector2, most: float = 40.0) -> Vector2:
 	var p: Array = _plants.get(i, [])
 	if p.is_empty() or p[0] != step:
-		_plants[i] = [step, at, Vector2.ZERO]
+		_plants[i] = [step, at, Vector2.ZERO, 0.0]
 		return Vector2.ZERO
 	p[2] = ((p[1] as Vector2) - at).limit_length(most)
+	p[3] = ((p[1] as Vector2) - at - p[2]).length()
 	return p[2]
 
 
