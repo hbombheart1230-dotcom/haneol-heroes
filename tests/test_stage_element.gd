@@ -198,6 +198,24 @@ func test_snug_art_ends_at_the_hit_edge() -> void:
 	assert_dict(p).is_equal({"strip": false, "fit": 170.0})
 
 
+## 띠는 세기로 굵어지지 않는다 (12-27: 중장 몸통이 판정의 1.3배였다). 제 원소를 가진 대장은 그대로 굵어진다.
+func test_strip_width_ignores_the_boost() -> void:
+	var fx := load("res://data/vfx/enemy/north_mid_fx.tres") as EnemyFxSet
+	for on: bool in [true, false]:  # snug를 안 켠 전장(북방·사임당)도
+		var el := BossElementSet.new()
+		el.snug = on
+		EnemyFxSet.stage_now = el
+		var d := EnemyAttackData.new()
+		d.kind = EnemyAttackData.Kind.THRUST
+		d.width = 80.0
+		d.length = 300.0
+		var p := EnemyAttackFx.plan(EnemyFxSet.Slot.STRIKE, d, Vector2.ZERO, Vector2(900, 0), Vector2.RIGHT)
+		var v := SkillVfxData.new()
+		assert_object(BorrowedMoveLook.snug(fx, d, EnemyFxSet.Slot.STRIKE, v, p)).is_same(v)
+		assert_float(BorrowedMoveLook.strip_w(p, 1.3)).is_equal_approx(80.0 * EnemyAttackFx.STRIP_WIDTH_K, 0.001)
+	assert_float(BorrowedMoveLook.strip_w({"strip": true, "w": 100.0}, 1.3)).is_equal_approx(130.0, 0.001)
+
+
 ## 대장·정예 원소 붓은 첫 칸부터 몸통이 보인다 (12-27). 붓이 아닌 그림(영웅 등)은 예전처럼 0부터.
 func test_boss_brush_leads_with_a_body() -> void:
 	var v := SkillVfxData.new()

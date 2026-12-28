@@ -112,8 +112,9 @@ static func play(v: SkillVfxData, p: Dictionary, scale: float, on_floor: bool = 
 		return
 	var k := maxf(boost, 1.0)
 	if bool(p["strip"]):
-		if not BossBrush.swing(dec, boosted(v, k), p["a"], p["b"], float(p["w"]) * k):  # 대장 원소 붓: 사임당 칼질 띠
-			dec.strip_for(boosted(v, k), p["a"], p["b"], 0, float(p["w"]) * k)
+		var w := BorrowedMoveLook.strip_w(p, k)
+		if not BossBrush.swing(dec, boosted(v, k), p["a"], p["b"], w):  # 대장 원소 붓: 사임당 칼질 띠
+			dec.strip_for(boosted(v, k), p["a"], p["b"], 0, w)
 		return
 	var fit := float(p["fit"])
 	if fit <= 0.0 and v.fit_to_hit:

@@ -2,7 +2,7 @@ extends SceneTree
 ## 한산: 순신 기술과 적 바람이 한 화면에 겹친 순간 (12-27 사용자 "순신이랑 적 스킬 색이나 모양이 좀 많이 비슷하던데… 특히 한산").
 ## 같은 장면을 색 벌마다: now = 지금 게임 (먹잿빛, 12-28 고름) / old = 12-28까지의 옥빛 (now 다음에). 와키와 정예의 치는 순간을 맞추고 그 직전에 순신이 기술을 쓴다.
 ## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/hero_foe_mix.gd -- <out> [벌 …]   → <벌>_<장면>_<칸>.jpg
-## 벌 대신 전장:영웅 (예 noryang_1598:yi_sun_sin) 하나 = 그 전장 대장·중장과 그 영웅 (색 벌 없음, 헷갈리는 짝 훑기).
+## 벌 대신 전장:영웅[:중장·정예 공격 꼴 번호들, 예 46 = 돌진·찌르기] (예 noryang_1598:yi_sun_sin) 하나 = 그 전장 대장·중장과 그 영웅 (색 벌 없음, 헷갈리는 짝 훑기).
 
 const SAVE := [3, 5, 7, 9, 12, 15, 18, 22, 26]
 const LEAD := 0.12  ## 치는 순간 영웅 옆에 뜨는 희끄무레한 초승달은 영웅의 막기 획(GuardStroke)
@@ -44,7 +44,7 @@ func _run() -> void:
 	var spot := ShotStage.dark_spot(main, 600.0)
 	if a.size() > 1 and a[1].contains(":"):
 		var home := load("res://data/stages/%s.tres" % pair[0]) as StageTheme
-		var all := _scenes_of(home)
+		var all := _scenes_of(home, pair[2] if pair.size() > 2 else "")
 		for k in all.size():
 			await _scene(main, sp, hero, spot, all[k], "%s/%s_%s_%d" % [a[0], pair[0], pair[1], k])
 		print("MIX done")
@@ -165,14 +165,14 @@ func _scene(main: Node, sp: EnemySpawner, hero: Player, spot: Vector2, s: Dictio
 
 
 ## 그 전장 대장의 기술 셋 (꼴이 다른 것부터) + 중장·정예의 베기나 내려찍기.
-static func _scenes_of(home: StageTheme) -> Array:
+static func _scenes_of(home: StageTheme, kinds := "") -> Array:
 	var foes: Array = []  # [적, 꼴]
 	for w in (home.waves.waves if home.waves else []):
 		for e: EnemyData in w.enemies + w.elite_group:
 			if e == null or e.attack_fx == null or not e.attack_fx.stage_element or foes.any(func(x: Array) -> bool: return x[0] == e):
 				continue
 			for y: EnemyAttackData in _all(e):
-				if y.kind != EnemyAttackData.Kind.SHOOT and not y.leap and y.radius + y.length > 60.0:
+				if (kinds == "" or kinds.contains(str(y.kind))) and y.kind != EnemyAttackData.Kind.SHOOT and not y.leap and y.radius + y.length > 60.0:
 					foes.append([e, y.kind])
 					break
 	var picks: Array = []
