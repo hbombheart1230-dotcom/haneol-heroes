@@ -22,6 +22,7 @@ damage = 18
 cooldown = 3.2
 recovery = 0.4
 bypass_cap = true
+kit_role = 2
 marks = SubResource("Embers")
 draw_name = "불씨 흩기"
 draw_tags = PackedStringArray("multi")

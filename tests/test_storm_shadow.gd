@@ -4,6 +4,11 @@ extends StormShadowWorld
 ## 떠나면 시전 무적은 끝난다. 모으던 손가락·누르고 있던 스틱·탭은 떠남이 아니다. 아무것도 안 하면 예전 그대로 (test_blade_storm).
 
 
+## 앞 150px 졸병 하나가 카드 없는 칼바람 한 번에 받는 총 피해 (몰래 늘거나 줄면 걸린다).
+## 238 → 248 (12-28): 새 초승달이 첫 휘두름(0.085초)에 닿아 잔 칼을 14번이 아니라 15번 맞는다 (10 × 15 + 막타 98).
+const TAKEN_150 := 248
+
+
 # --- 1. 아무것도 안 하면 그대로 ---
 
 func test_doing_nothing_keeps_the_hero_planted_to_the_end() -> void:
@@ -14,7 +19,7 @@ func test_doing_nothing_keeps_the_hero_planted_to_the_end() -> void:
 	assert_int(_shadows().size()).is_equal(0)
 	assert_vector(player.global_position).is_equal(Vector2.ZERO)
 	_seconds(0.3, Vector2.ZERO)
-	assert_int(_taken(e)).is_equal(_full())
+	assert_int(_taken(e)).is_equal(TAKEN_150)
 
 
 # --- 2. 걷거나 내닫으면 풀려나고 칼질은 그대로 ---
@@ -46,6 +51,7 @@ func test_dash_after_the_cast_frees_the_hero_at_once() -> void:
 ## 피해·칼 시각·묶기가 서 있을 때와 똑같다 (틱마다 누적 피해와 기절을 견줌), 막타는 시전 자리에서 바깥으로 날린다.
 func test_shadow_cuts_match_the_planted_cuts() -> void:
 	var logs: Array = []
+	var totals: Array = []
 	for leave: bool in [false, true]:
 		before_test()
 		var e := _enemy_at(Vector2(60, -150))
@@ -54,9 +60,11 @@ func test_shadow_cuts_match_the_planted_cuts() -> void:
 		for i in ceili((_storm().cut_total(1.0) + 0.2) / DT):
 			_tick(Vector2.RIGHT if leave and i >= 6 else Vector2.ZERO)
 			line.append([_taken(e), e.is_stunned()])
-		assert_int(_taken(e)).is_equal(_full())
+		totals.append(_taken(e))
 		assert_float(e.knockback.normalized().dot(Vector2(60, -150).normalized())).is_greater(0.99)
 		logs.append(line)
+	assert_int(totals[1]).is_equal(totals[0])  # 그림자 = 본체
+	assert_int(totals[0]).is_equal(TAKEN_150)
 	assert_float(player.global_position.x).is_greater(200.0)
 	assert_array(logs[1]).is_equal(logs[0])
 
@@ -222,3 +230,73 @@ func test_summoned_ally_stays_planted() -> void:
 	_ticks(10, Vector2.RIGHT)
 	assert_bool(_planted()).is_true()
 	assert_int(_shadows().size()).is_equal(0)
+
+
+## 다 채움 막타: 훑는 획에 맞은 적은 흰 줄에 또 안 맞고, 화면 밖으로 나가는 줄은 먼 적도 맞히며, 그새 옆으로 빠진 적은 안 맞는다.
+func test_exit_front_hits_each_far_enemy_once() -> void:
+	var s := _storm()
+	s.vfx_level = SkillRows.pack(1, SkillRows.full(), SkillRows.full())
+	assert_bool(YiFinalWave.exits(s)).is_true()
+	var ctx := SkillContext.new()
+	ctx.player = player
+	ctx.enemy_source = func() -> Array: return enemies
+	ctx.set_meta(YiFinalWave.EXIT_META, 400.0)
+	var near := _enemy_at(Vector2(0, -150.0))
+	var side := _enemy_at(Vector2(200.0, 0))
+	var back := _enemy_at(Vector2(0, 150.0))
+	var far := _enemy_at(Vector2(0, -s.radius - 200.0))
+	var stepped := _enemy_at(Vector2(40, -s.radius - 200.0))
+	var got: Array = []
+	YiFinalWave.hits(s, ctx, Vector2.ZERO, Vector2.UP, func(e: Enemy) -> void: got.append(e))
+	assert_array(got).contains_exactly_in_any_order([near, side])  # 획이 지난 데는 바로 (옆까지, 등 뒤는 아니다)
+	stepped.global_position.x = 900.0
+	_seconds(0.6, Vector2.ZERO)
+	assert_array(got).contains_exactly_in_any_order([near, side, far])
+	assert_int(_taken(back)).is_equal(0)
+
+
+## 그림자의 막타도 몸과 같은 가로 베기: 어느 쪽을 겨눠도 획의 각과 칼의 각이 가까운 칸을 고른다 (사용자 12-28).
+func test_shadow_swings_the_finale_with_the_stroke() -> void:
+	for aim in [Vector2.RIGHT, Vector2.UP, Vector2.LEFT, Vector2.DOWN]:
+		before_test()
+		player.facing = aim
+		_cast_and_walk()
+		var s := _slashing().back() as YiStormShadow  # 앞 바퀴의 그림자도 남아 있다
+		for k in 9:
+			var u := k / 8.0
+			var want: float = aim.angle() + lerpf(-s.sweep.x, s.sweep.x, u * u * (3.0 - 2.0 * u))
+			var p := s.pose_at(s.total + (u - 0.5) * s.sweep.y)
+			assert_str(p[1]).is_equal("cast_dash")
+			var deg := s.data.swing_deg[s.sheet.dir_index(p[3]) * 6 + int(p[2])]
+			assert_float(absf(rad_to_deg(angle_difference(deg_to_rad(deg), want)))).override_failure_message("%s %d" % [aim, k]).is_less(35.0)
+
+
+## 떠난 뒤 다른 쪽 공격은 제 칼자국을 그린다: 앞쪽만 남기던 잘라내기가 풀린다 (독립 검토 12-28).
+func test_leaving_releases_the_trail_clip() -> void:
+	var trail: BladeTrailFx = auto_free(BladeTrailFx.new())
+	player.set_meta(BladeTrailFx.META, trail)
+	_cast()
+	trail.clip(Vector2.UP, 5.0)
+	_ticks(6, Vector2.ZERO)
+	_ticks(3, Vector2.RIGHT)
+	assert_vector(trail.clip_dir).is_equal(Vector2.ZERO)
+
+
+## 다 채움 실제 시전: 길이 끝에 몸이 걸친 적도, 그 너머 화면 안 적도 막타(큰 피해)는 딱 한 번 (전에는 걸친 적이 두 번 맞았다).
+func test_full_finale_strikes_edge_and_far_enemy_once() -> void:
+	var s := _storm()
+	s.vfx_level = SkillRows.pack(1, SkillRows.full(), SkillRows.full())
+	player.facing = Vector2.RIGHT
+	caster.enemy_source = func() -> Array: return enemies
+	var foes := [_enemy_at(Vector2(s.radius + 12.0, 0)), _enemy_at(Vector2(s.radius + 60.0, 0))]
+	var last := [0, 0]
+	var big := [0, 0]
+	_cast()
+	for i in ceili((s.cut_total(1.0) + 0.9) / DT):
+		_tick(Vector2.ZERO)
+		for k in 2:
+			var now_taken := _taken(foes[k])
+			if now_taken - int(last[k]) >= 60:  # 잔 칼은 10 남짓
+				big[k] += 1
+			last[k] = now_taken
+	assert_array(big).override_failure_message("big=%s taken=%s vp=%s" % [big, last, get_viewport().get_visible_rect()]).is_equal([1, 1])

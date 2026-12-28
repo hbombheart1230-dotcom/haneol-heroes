@@ -18,7 +18,7 @@ var plan: VinePlan
 var _built_at := INF
 var _dim := 1.0
 var _o := Vector2.ZERO  # 넝쿨이 뿌리박은 화면 왼쪽 위
-var _foes: Array[Dictionary] = []  # {id, at, wide, touch, root, run(줄기에서 뻗는 시간), gone(쓰러진 때)}
+var _foes: Array[Dictionary] = []  # {id, at, wide, root, twig(돋는 때, 발에 닿는 때), gone(쓰러진 때)}
 var _stem := InkStrips.new()
 var _leaf := InkStrips.new()
 var _splat := InkStrips.new()
@@ -58,19 +58,20 @@ func begin() -> void:
 		var p := e.global_position - _o
 		var touch := w.touch_u(p, v.size)
 		if touch < INF and v.has_point(e.global_position) and _foes.size() < d.coil_most:
-			var root := _root(p)
-			_foes.append({"id": e.get_instance_id(), "at": e.global_position, "wide": e.body_radius * e.size_mult, "touch": touch, "root": root,
-				"run": maxf(root.distance_to(p) / v.size.x * w.strokes[0].spread, 0.03), "gone": INF})
+			var on := _root(p)
+			var root := plan.arms[on[0]].at(on[1], plan.size)
+			_foes.append({"id": e.get_instance_id(), "at": e.global_position, "wide": e.body_radius * e.size_mult, "root": root,
+				"twig": plan.twig(on[0], on[1], touch, maxf(root.distance_to(p) / v.size.x * w.strokes[0].spread, 0.03)), "gone": INF})
 
 
-## 넝쿨에서 p에 가장 먼저 닿는 줄기의 자리.
-func _root(p: Vector2) -> Vector2:
-	var best := plan.arms[0]
-	for s in plan.arms:
-		if s.land_u(p, plan.size) < best.land_u(p, plan.size):
-			best = s
-	var c := best.curve(plan.size)
-	return c.sample_baked(c.get_closest_offset(p), true)
+## 넝쿨에서 p에 가장 먼저 닿는 [줄기 번호, 그 위 몫].
+func _root(p: Vector2) -> Array:
+	var best := 0
+	for a in plan.arms.size():
+		if plan.arms[a].land_u(p, plan.size) < plan.arms[best].land_u(p, plan.size):
+			best = a
+	var c := plan.arms[best].curve(plan.size)
+	return [best, c.get_closest_offset(p) / maxf(c.get_baked_length(), 0.001)]
 
 
 func paint(part: int) -> void:
@@ -103,13 +104,12 @@ func _build() -> void:
 		_foe(_foes[k], k, u)
 
 
-## 자라는 줄기 하나: 끝으로 갈수록 가늘고, 마르면 뿌리부터 걷힌다.
+## 자라는 줄기 하나: 끝으로 갈수록 가늘고, 걷힐 때는 끝에서부터 말려 든다 (VinePlan.shown).
 func _arm(a: int, u: float) -> void:
 	var s := plan.arms[a]
 	var full := s.curve(plan.size).get_baked_length()
-	var head := s.ratio(u) * full
-	var dry := clampf((u - d.fade.x - 0.06 * a) / (d.fade.y - d.fade.x - 0.12), 0.0, 1.0)
-	if head < 8.0 or dry >= 1.0:
+	var head := plan.shown(a, u) * full
+	if head < 8.0:
 		return
 	var c := s.curve(plan.size)
 	for k in STEM_STEPS + 1:
@@ -119,8 +119,7 @@ func _arm(a: int, u: float) -> void:
 		var side := on.x.normalized().orthogonal()
 		var w := lerpf(d.stem_width.x, d.stem_width.y, way / full) * (1.0 + 0.22 * sin(way / 17.0 + a) + 0.16 * sin(way / 41.0)) * clampf((head - way) / 90.0, 0.12, 1.0)
 		var p := _o + on.origin + side * (sin(way / 33.0 + a * 2.0) * 5.0 + sin(way / 88.0) * 7.0)
-		var alpha := clampf((way - dry * 1.15 * full) / 80.0 + 1.0, 0.0, 1.0) if dry > 0.0 else 1.0
-		_stem.edge(p + side * w * 0.5, p - side * w * 0.5, lerpf(0.08, 0.98, q), Color(d.ink_color, d.ink_color.a * alpha * _dim), k > 0)
+		_stem.edge(p + side * w * 0.5, p - side * w * 0.5, lerpf(0.08, 0.98, q), Color(d.ink_color, d.ink_color.a * _dim), k > 0)
 
 
 ## 마디 하나: 늦게 펴지는 잎(끝에 떨어짐)·덩굴손·송이.
@@ -211,7 +210,7 @@ func _foe(f: Dictionary, k: int, u: float) -> void:
 	if f.gone < INF:
 		_mark(f.at, u - f.gone, 100 + k, 0.7)
 		return
-	var x := clampf((u - f.touch + f.run) / f.run, 0.0, 1.0)
+	var x := clampf((u - f.twig.x) / (f.twig.y - f.twig.x), 0.0, 1.0)
 	var a := 1.0 - smoothstep(0.05, 0.3, u)
 	if x <= 0.0 or a <= 0.0:
 		return
@@ -226,7 +225,7 @@ func _foe(f: Dictionary, k: int, u: float) -> void:
 		var side := ((p - last).normalized() if j > 0 else (to - from).normalized()).orthogonal() * lerpf(6.0, 3.5, q)
 		_stem.edge(p + side, p - side, lerpf(0.1, 0.9, j / 10.0), col, j > 0)
 		last = p
-	var wrap := clampf((u - f.touch) / d.coil_time, 0.0, 1.0)
+	var wrap := clampf((u - f.twig.y) / d.coil_time, 0.0, 1.0)
 	if wrap <= 0.0:
 		return
 	var wide: float = f.wide * d.coil_wide
