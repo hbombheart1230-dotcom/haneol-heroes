@@ -1,7 +1,8 @@
 extends SceneTree
 ## 칼이 손을 따라가나 (12-29): 적 하나를 영웅의 왼·오른·위·아래 네 자리에 세워 걷기 → 공격 → 맞음 → 쓰러짐을 진짜 전장에서 찍는다.
 ## 고치기 전·뒤 커밋에서 같은 인자로 돌려 나란히 붙인다. 틀 이름 = <적>_<장면>_<번호>.jpg.
-## godot --path . --resolution 756x840 --fixed-fps 60 -s res://tools/shots/blade_hand_shot.gd -- <출력 폴더> <전장> <적 id> ...
+## godot --path . --resolution 756x840 --fixed-fps 60 -s res://tools/shots/blade_hand_shot.gd -- <출력 폴더> <전장> <적 id>[:<공격 차례>] ...
+## 공격 차례를 주면 넷 다 그 공격만 친다 (전후를 같은 공격으로).
 
 const SIDES: Array[Vector2] = [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1)]
 const FAR := 190.0
@@ -37,7 +38,9 @@ func _run() -> void:
 	quit()
 
 
-func _one(id: String) -> void:
+func _one(spec: String) -> void:
+	var id := spec.get_slice(":", 0)
+	var pick := int(spec.get_slice(":", 1)) if spec.contains(":") else -1
 	for e in _sp.get_children():
 		if e is Enemy:
 			e.queue_free()
@@ -59,8 +62,12 @@ func _one(id: String) -> void:
 	for e in foes:
 		e.attack.hold_left = 0.0
 		e.attack.state = EnemyAttack.State.READY
+		if pick >= 0 and pick < e.attack.patterns.size():
+			e.attack.data = e.attack.patterns[pick]
 		e.attack.begin_windup(e.global_position, _p)
 		EnemyActions.on_windup(e)
+	print("[blade] %s 공격 %s" % [spec, foes[0].attack.data.move_name])
+	id = spec.replace(":", "-")
 	var after := 0
 	for f in 150:
 		await _step(foes, false, true)
