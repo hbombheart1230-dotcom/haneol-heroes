@@ -5,6 +5,7 @@ extends SceneTree
 ## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/perf/redraw_cost.gd -- <OUT> <cost|pixel> <무대> [난이도 0~2] [n]
 
 const Tick := preload("res://tools/perf/redraw_cost_tick.gd")
+const OWNER := {"yodong_402": &"gwanggaeto", "manchuria_395": &"gwanggaeto", "chochungdo": &"shin_saimdang", "myeongnyang_1597": &"yi_sun_sin"}
 var main: Node
 var player: Player
 var foes: Array[Enemy] = []
@@ -23,13 +24,21 @@ func _run() -> void:
 	var stages := args[2].split("+")
 	var level := int(args[3]) if args.size() > 3 else 0
 	var n := int(args[4]) if args.size() > 4 else 30
-	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()
 	for stage in stages:
 		seed(7)
-		main = await ShotStage.open(self, StringName(stage), &"yi_sun_sin")
+		# 전장마다 새 빈 설정 파일 (장면을 열 때 저장된 stage_id가 고른 전장을 덮는다)
+		GameSettings.settings_path = OS.get_user_data_dir() + "/redraw_%s_%d.cfg" % [stage, OS.get_process_id()]
+		DirAccess.remove_absolute(GameSettings.settings_path)
+		main = await ShotStage.open(self, StringName(stage), OWNER.get(stage, &"yi_sun_sin"))
 		player = main.get_node("Player") as Player
 		player.grant_invulnerability(9999.0)
 		await _frames(230)
+		var here := String((main.get_node("Arena") as Arena).theme.id)
+		print("[redraw] 깔린 전장 %s (부른 것 %s, run_stage_id %s, 설정 %s, 고름 %s, 영웅 %s)" % [here, stage, main.call("run_stage_id"), GameSettings.stage_id, GameSettings.stage_picked, player.hero.id])
+		if here != stage:
+			push_error("다른 전장이 깔렸다: %s" % here)
+			quit(1)
+			return
 		_spawn(stage, n, level, mode == "pixel")
 		await _frames(60)
 		if mode == "cost":
