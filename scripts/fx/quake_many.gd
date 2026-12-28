@@ -8,6 +8,10 @@ const FAT := 0.55      ## 끝 타에서 이만큼 더 굵다
 const GROW := 0.03    ## 타마다 자라는 시간 (초)
 const KICKS := Vector2(0.55, 0.85)  ## 앞 타마다 벌컥 벌어지는 만큼 (둘째 타 → 끝 바로 앞 타)
 const LAST := 1.7      ## 끝 타: 땅이 통째로 튄다
+## 어두운 바닥에서는 검은 금이 묻힌다: 한쪽 가장자리에 흙빛이 얇게 비치고, 치는 순간 옅은 금빛으로 밝아진다 (색은 정복자 땅의 흙과 빛, gw_broken_ground). 밝은 바닥은 그대로.
+const LIP := Vector2(7.0, 12.0)  ## 그 가장자리의 두께 (금 그림 px, 첫 타 → 끝 타)
+const SOIL := Color(0.66, 0.45, 0.24)
+const SPARK := Color(1.0, 0.93, 0.68)
 const LAST_SLAM := 0.2  ## 끝 타에서 가운데 자국이 더 큰 몫
 
 var beats: int
@@ -31,6 +35,14 @@ func grown(t: float) -> float:
 	var last := maxi(beats - 1, 1)
 	var k := clampf((t - _at) / GROW, 0.0, 1.0) if beat > 0 else 1.0
 	return (maxi(beat - 1, 0) + (1.0 - pow(1.0 - k, 2.0)) * mini(beat, 1)) / last
+
+
+## 금의 가장자리 빛을 재질에 싣는다. jolt = 지금 벌컥 벌어진 몫.
+func light(m: ShaderMaterial, t: float, jolt: float) -> void:
+	if m == null or TelegraphStyleData.floor_luma >= TelegraphStyleData.default().dark_below:
+		return
+	m.set_shader_parameter("lip_px", lerpf(LIP.x, LIP.y, grown(t)))
+	m.set_shader_parameter("lip_col", SOIL.lerp(SPARK, clampf(0.25 + 0.75 * jolt / LAST, 0.0, 1.0)))
 
 
 func length(t: float) -> float:

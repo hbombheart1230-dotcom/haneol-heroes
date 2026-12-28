@@ -233,3 +233,22 @@ func test_heave_still_chips_the_boss_gauge() -> void:
 		assert_bool(b.is_stunned()).is_false()
 		left.append(BossBreak.ratio(b))
 	assert_float(left[1]).override_failure_message("남은 게이지 %s" % [left]).is_less(left[0])
+
+
+## 많은 진동의 금 (37): 어두운 바닥에서만 한쪽 가장자리가 비치고, 끝 타에 가장 밝다. 밝은 바닥은 그대로.
+func test_many_cracks_show_on_a_dark_floor() -> void:
+	var was := TelegraphStyleData.floor_luma
+	var many := QuakeMany.new(5)
+	var m := ShaderMaterial.new()
+	m.shader = StrokeReveal.SHADER
+	TelegraphStyleData.floor_luma = 1.0
+	many.light(m, 0.0, 1.0)
+	assert_that(m.get_shader_parameter("lip_px")).is_null()
+	TelegraphStyleData.floor_luma = 0.3
+	many.light(m, 0.0, many.hit(1, 0.1))
+	var first := (m.get_shader_parameter("lip_col") as Color).get_luminance()
+	var thin := float(m.get_shader_parameter("lip_px"))
+	many.light(m, 0.6, many.hit(4, 0.5))
+	assert_float((m.get_shader_parameter("lip_col") as Color).get_luminance()).is_greater(first)
+	assert_float(float(m.get_shader_parameter("lip_px"))).is_greater(thin)
+	TelegraphStyleData.floor_luma = was

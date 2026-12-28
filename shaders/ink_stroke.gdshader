@@ -54,6 +54,10 @@ uniform vec4 pal_d3; uniform vec4 pal_l3; uniform vec2 pal_c3;
 // 다른 쪽을 봐 가장자리가 톱니로 꺾인다 → 폭을 무게로 싣고 픽셀에서 나눠 곧게 편다 (점·그리기 수 그대로). 0 = 끔. ---
 uniform float taper = 0.0;
 
+// --- 어두운 바닥의 금 (12-29 뇌진격 많은 진동): 금의 한쪽 가장자리만 이 색으로 얇게 비춘다 (그림 px, 붓처럼 끊긴다). 0 = 끔. ---
+uniform float lip_px = 0.0;
+uniform vec4 lip_col : source_color = vec4(1.0);
+
 varying vec4 vcol;
 varying vec3 wuv;
 
@@ -121,6 +125,10 @@ void fragment() {
 			min(texture(TEXTURE, uv + vec2(0.0, px.y)).a, texture(TEXTURE, uv - vec2(0.0, px.y)).a));
 		float edge = (1.0 - smoothstep(0.15, 0.6, inner)) * smoothstep(0.38, 0.58, texture(noise_tex, uv * vec2(0.9, 0.5) + 0.37).r);  // 길게 끊긴 먹 (잦게 끊으면 바느질 자국처럼 보였다)
 		c.rgb = mix(col, rim_col.rgb, edge * rim_col.a);
+	}
+	if (lip_px > 0.0) {
+		float over = texture(TEXTURE, uv - vec2(0.0, TEXTURE_PIXEL_SIZE.y * lip_px)).a;
+		c.rgb = mix(c.rgb, lip_col.rgb, (1.0 - smoothstep(0.15, 0.6, over)) * smoothstep(0.3, 0.46, texture(noise_tex, uv * vec2(0.9, 0.5) + 0.37).r) * lip_col.a);
 	}
 	float n = texture(noise_tex, uv * noise_uv).r;
 	float u = clamp(dot(at - vec2(0.5), normalize(axis)) + 0.5, 0.0, 1.0);

@@ -238,6 +238,8 @@ func _process(delta: float) -> void:
 	StrokeReveal.dry(self, 0.0 if _shuts else _t - data.draw - _hold, data.dry)
 	if shut() > 0.0 and material is ShaderMaterial:  # 옅어지는 동안 밑동부터 알갱이가 되살아나지 않게
 		(material as ShaderMaterial).set_shader_parameter("tail_dry", 0.0)
+	if _many:
+		_many.light(material as ShaderMaterial, _t, jolt())
 	if _t >= life():
 		queue_free()
 	queue_redraw()
