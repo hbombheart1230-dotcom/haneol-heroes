@@ -4,6 +4,7 @@ extends RefCounted
 ## 물결 → 급 (elite 정예 · mid 중장 · boss 대장 · big 무사·중장병·방패처럼 안 밀리는 졸병) → 칸:
 ##   s 화면 안에 산 채로 있은 초 (적마다 더함) · n 친 수 · win 시작한 예고 수 · out 화면 밖 초
 ##   idle 노는 초: 화면 안에서 쉬는 때(READY)이고 따로 하는 일(기절·내닫기 등)이 없음 · cool 그 가운데 제 쉼이 아직 남은 초 (나머지는 쉼이 끝났는데 안 치는 초)
+##   쉼이 끝났는데 안 치는 초는 둘로: far 고른 공격이 안 닿는 거리 · gate 닿는데 차례·협공·동시 수 따위에 막힘 (어느 문인지는 문을 물으면 게임이 바뀌어 안 본다)
 ## 물결 → all: on 정예·중장이 하나라도 화면 안인 초 · quiet 그 가운데 아무 정예·중장도 예고 중이 아닌 초
 
 const EVERY := 2
@@ -35,7 +36,7 @@ static func tier(e: Enemy) -> String:
 
 
 static func blank() -> Dictionary:
-	return {"s": 0.0, "n": 0, "win": 0, "out": 0.0, "idle": 0.0, "cool": 0.0}
+	return {"s": 0.0, "n": 0, "win": 0, "out": 0.0, "idle": 0.0, "cool": 0.0, "far": 0.0, "gate": 0.0}
 
 
 func _wave() -> String:
@@ -79,7 +80,12 @@ func _tick() -> void:
 			telling = telling or a.state == EnemyAttack.State.WINDUP
 		if a.state == EnemyAttack.State.READY and CommanderMovesTally.state_of(e) == "":
 			c["idle"] += dt
-			c["cool"] += dt if a.cooldown_left() > 0.0 else 0.0
+			if a.cooldown_left() > 0.0:
+				c["cool"] += dt
+			elif not a._chained and e.global_position.distance_to(_p.global_position) > a.data.trigger_range + a._walkup():
+				c["far"] += dt
+			else:
+				c["gate"] += dt
 	if chiefs > 0:
 		w["all"]["on"] += dt
 		w["all"]["quiet"] += 0.0 if telling else dt
