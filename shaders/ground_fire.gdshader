@@ -19,9 +19,9 @@ varying flat vec4 open;
 varying vec2 wp;
 
 const float TONGUE = 32.0;  // 불 혀 하나의 너비 (px)
-const float PUSH = 8.0;  // 불난 자리를 바깥으로 이만큼 넓혀 깎인 모서리의 몫을 갚는다 (px)
-const float WAVE = 16.0;  // 가장자리의 큰 굽이 (px)
-const float BITE = 36.0;  // 맞는 칸 안으로 파이는 끝 (px): 볼록한 모서리에서만 여기까지 간다
+const float PUSH = 11.0;  // 불난 자리를 바깥으로 이만큼 넓혀 깎인 모서리의 몫을 갚는다 (px)
+const float WAVE = 14.0;  // 가장자리의 큰 굽이 (px)
+const float BITE = 24.0;  // 맞는 칸 안으로 파이는 끝 (px): 볼록한 모서리에서만 여기까지 간다
 const float OUT = 28.0;  // 맞는 칸을 넘는 끝 (px): 오목한 모서리를 메우는 몫
 
 // 공용 잡음은 결이 잘다 (약 14px): 칸을 넘는 큰 무늬는 네 배로 펴서 읽는다.
@@ -96,8 +96,8 @@ vec4 ground() {
 	// 재: 붓 결만 남아 옅어진다
 	if (has.y > 0.001) {
 		float left = sum.b / has.y;
-		float fresh = smoothstep(0.7, 1.0, left);  // 막 꺼진 자리는 숯이 짙게 남아 둘레의 불이 테두리로 떠 보이지 않는다 (37)
-		float thin = mix(0.72, 0.34, left) - 0.22 * fresh;
+		float fresh = smoothstep(0.4, 1.0, left);  // 막 꺼진 자리는 숯이 짙게 남아 둘레의 불이 테두리로 떠 보이지 않는다 (37)
+		float thin = mix(0.60, 0.22, left);  // 붓 결 사이로 바닥이 비치고, 옅은 데부터 군데군데 사라진다
 		float ad = (sum.r + has.y - 0.5) * cell + rag * 0.8 - 8.0;  // 재에는 판정이 없다: 칸 안쪽에서 풀어진다
 		float strand = hair * 0.55 + big(wp * 0.011 + 0.3) * 0.25 + big(wp * 0.04) * 0.20;
 		float a = smoothstep(thin, thin + 0.16, strand) * smoothstep(-10.0, 30.0, ad) * smoothstep(0.0, 0.35, left) * smoothstep(0.0, 0.4, has.y);
@@ -121,7 +121,7 @@ vec4 ground() {
 	float cover = smoothstep(-3.0 - 7.0 * bit, 3.0 + 6.0 * bit, d);  // 번지는 폭만 넓히고 가운데는 전과 같은 자리: 데는 자리에서 불이 안 보이지 않게
 	if (cover > 0.0) {
 		float calm = 1.0 - 0.75 * clamp(sum.a / max(sum.r, 0.2), 0.0, 1.0);
-		calm *= clamp(live / max(sum.r, 0.05), 0.5, 1.0);  // 꺼져 가는 칸은 숯불이 어둡다 (끝까지 반은 남아 데는 자리로 읽힌다)
+		calm *= clamp(live / max(sum.r, 0.05) * 1.3 - 0.3, 0.35, 1.0);  // 꺼져 가는 칸은 숯불이 어둡다 (끝까지 조금은 남아 데는 자리로 읽힌다)
 		vec3 c = mix(ink_col.rgb * 0.55, ink_col.rgb * 1.5, smoothstep(0.35, 0.75, hair));
 		float slow = big(wp * 0.006);
 		float beat = 0.55 + 0.45 * sin(t * 2.6 + slow * 30.0);
