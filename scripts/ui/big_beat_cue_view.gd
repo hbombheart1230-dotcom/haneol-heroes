@@ -43,7 +43,10 @@ const TIP_PX := 46
 const TIP_AT := 0.35  # "피했다"를 먼저 읽고
 const TIP_SECS := 1.7
 var stagger_px := 44
-var _fit := ["", 0.0, 0, 0]  # 띠 글을 화면 너비에 맞춘 크기 [글, 너비, 청한 px, 맞춘 px]
+var _fit := ["", 0.0, 0, 0, 0.0]  # 띠 글을 화면 너비에 맞춘 크기 [글, 너비, 청한 px, 맞춘 px, 그 글 너비]
+var _run: Object  # 글이 뜰 때 걸려 있던 디버프 (그 할 일 글이면 풀릴 때 함께 걷힌다)
+const GLYPH_MID := 0.305  # 글자 몸의 가운데는 밑줄에서 글자 크기 × 이만큼 위 (덕온공주체)
+const PLATE_SIDE := 0.9  # 글 양옆으로 나가는 먹 판 (글자 크기의 몫)
 ## 머리 글 (PilsalTell '꺾어라!', 금빛 = 기꺾으로 이어지는 것): head_left초 동안 혼자 크게, 그 뒤 그 자리에 본문만 (거인 몸을 세 줄이 덮던 것, 12-24).
 var gold_first := false
 var head := ""
@@ -104,6 +107,7 @@ static func stagger(b: Enemy, text: String, secs: float, px: int, y: float = 0.6
 	var v := _make(b, 0.0, "")
 	v.stagger_word = text
 	_word = weakref(v)
+	v._run = BossDebuff.of(b)
 	v.stagger_px = px
 	v.stagger_y = y
 	v.gold_first = head_word != ""
@@ -269,6 +273,11 @@ func _process(delta: float) -> void:
 	var real := real_step(delta, Engine.time_scale)
 	_t += real
 	head_left = maxf(head_left - real, 0.0)
+	if _run and _done > 0.25 and is_instance_valid(boss) and BossDebuff.of(boss) != _run:
+		var d := _run.get(&"d") as BossDebuffData  # 글이 먼저 뜨고 자료는 바로 뒤에 담긴다: 풀린 지금 읽는다
+		if d and d.word == stagger_word:
+			_done = 0.25  # 벗어났다: 할 일 글이 남지 않게
+		_run = null
 	if _done > 0.0:
 		_done -= real
 		if _done <= 0.0 or (stagger_word == "" and head != "" and head_left <= 0.0):
@@ -281,9 +290,22 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
-## 띠 글 뒤 먹 판 (머리 글·본문 같은 자리·같은 비율): 글 크기 px, 줄 수.
-func _plate(vp: Vector2, px: int, rows: int, a: float) -> void:
-	InkPaint.wash_rect(self, Rect2(vp.x * 0.15, vp.y * stagger_y - px * 1.25, vp.x * 0.7, px * (1.8 + 1.15 * (rows - 1))), Color(0.02, 0.02, 0.04, 0.8 * a))
+## 띠 글 뒤 먹 판: 글 너비에 맞추고 (긴 글이 판 밖으로 나가던 것, 12-28) 글자 몸 가운데에 놓는다. 글 크기 px, 줄 수, 글 너비 wide.
+func _plate(vp: Vector2, px: int, rows: int, a: float, wide: float) -> void:
+	InkPaint.wash_rect(self, plate_rect(vp, vp.y * stagger_y, px, rows, wide), Color(0.02, 0.02, 0.04, 0.8 * a))
+
+
+## 순수: 첫 줄 밑줄이 base인 글의 먹 판 자리.
+static func plate_rect(vp: Vector2, base: float, px: int, rows: int, wide: float) -> Rect2:
+	var s := Vector2(wide + px * PLATE_SIDE * 2.0, px * (1.8 + 1.15 * (rows - 1)))
+	return Rect2(Vector2(vp.x * 0.5, base + px * (1.15 * (rows - 1) * 0.5 - GLYPH_MID)) - s * 0.5, s)
+
+
+static func wide_of(shown: String, px: int) -> float:
+	var w := 0.0
+	for line in shown.split("\n"):
+		w = maxf(w, UiStyle.TITLE_FONT.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x)
+	return w
 
 
 ## 띠 글이 width 너비 화면에 다 들어가는 크기: 가장 긴 줄에 맞춘다 (영어만 줄고 한국어는 그대로, UiStyle.fit_px).
@@ -295,7 +317,8 @@ static func fit_line(shown: String, px: int, width: float) -> int:
 
 func _fitted(width: float) -> int:
 	if _fit[0] != stagger_word or _fit[1] != width or _fit[2] != stagger_px:
-		_fit = [stagger_word, width, stagger_px, fit_line(Loc.t(stagger_word), stagger_px, width)]
+		var px := fit_line(Loc.t(stagger_word), stagger_px, width)
+		_fit = [stagger_word, width, stagger_px, px, wide_of(Loc.t(stagger_word), px)]
 	return _fit[3]
 
 
@@ -305,14 +328,14 @@ func _draw() -> void:
 		var sa := clampf(_done / 0.3, 0.0, 1.0)
 		var heading := head_left > 0.0
 		if heading:  # 머리 글만 크게 (금빛)
-			_plate(vp, head_px, 1, sa)
+			_plate(vp, head_px, 1, sa, wide_of(Loc.t(head), head_px))
 			UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, vp.y * stagger_y), Loc.t(head), head_px, Color(UiStyle.GOLD, sa), vp.x, Color(UiStyle.INK, sa), 12)
 			return
 		if stagger_word == "":
 			return
 		var lines := Loc.t(stagger_word).split("\n")  # 긴 안내는 두 줄로 (글을 줄이지 않고 크게, 12-23)
 		var px := _fitted(vp.x)
-		_plate(vp, px, lines.size(), sa)
+		_plate(vp, px, lines.size(), sa, _fit[4])
 		for i in lines.size():
 			UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, vp.y * stagger_y + px * 1.15 * i), lines[i], px, Color(UiStyle.PAPER, sa), vp.x, Color(UiStyle.INK, sa), 12)
 		return

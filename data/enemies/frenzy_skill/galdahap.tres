@@ -193,7 +193,7 @@ overlap = PackedFloat32Array(0, 0, 0.4)
 break_reel = 1.0
 hell_follow = SubResource("Grab_chop")
 follow_shown = true
-word = "내달아 빠져나와라!"
+word = "내달려 빠져나와라!"
 
 ; 사냥 고리 자리 (광폭만, 29 — 갈고리 창은 목록이 아니라 밀고 당기기로 따로 나온다): 앞으로 손을 뻗어 움켜쥔다. 옆으로 비키면 빗나가고 빈틈이 크다.
 [sub_resource type="Resource" id="Grab_reach"]

@@ -20,7 +20,7 @@ func test_frame_uses_the_trap() -> void:
 	assert_bool(f.pilsal_must_hit).is_true()
 	assert_float(f.check_time).is_equal(0.0)
 	assert_float(f.pilsal_answer.slump_gap).is_equal(0.0)  # 덫 자리에서 바로 무너진다 (끌려오지 않음)
-	assert_str(f.pilsal_answer.hint).is_equal("덫 앞으로 꾀어, 뛰어들 때 내달아라")
+	assert_str(f.pilsal_answer.hint).is_equal("덫 앞으로 꾀어, 뛰어들 때 내달려라")
 
 
 ## 어디서 시작해도: 덫 둘 이상, 하나는 가깝고, 이만주를 쫓아가는 길에는 없다.

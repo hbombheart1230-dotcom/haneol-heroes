@@ -1593,8 +1593,8 @@ msgid "올가미 끌고 달리기"
 msgstr "Lasso Drag Run"
 
 #: data/enemies/frenzy_skill/galohan.tres
-msgid "반대로 내달아라!"
-msgstr "Dash the other way!"
+msgid "갈로한 반대로 내달려라!"
+msgstr "Dash away from Galohan!"
 
 #: data/enemies/frenzy_skill/oshiwake.tres
 msgid "방패 우리"
@@ -1609,7 +1609,7 @@ msgid "심지 붙이기"
 msgstr "Burning Fuse"
 
 #: data/enemies/frenzy_skill/soda.tres
-msgid "두 번 내달아 떨쳐라!"
+msgid "두 번 내달려 떨쳐라!"
 msgstr "Dash twice to shake it off!"
 
 #: data/enemies/frenzy_skill/galdahap.tres
@@ -1617,7 +1617,7 @@ msgid "붙잡아 던지기"
 msgstr "Grab and Hurl"
 
 #: data/enemies/frenzy_skill/galdahap.tres
-msgid "내달아 빠져나와라!"
+msgid "내달려 빠져나와라!"
 msgstr "Dash to break free!"
 
 #: data/enemies/frenzy_skill/mukpo.tres
@@ -1625,7 +1625,7 @@ msgid "꿀 벼락"
 msgstr "Honey Drop"
 
 #: data/enemies/frenzy_skill/mukpo.tres
-msgid "내달아 건너라!"
+msgid "내달려 건너라!"
 msgstr "Dash across it!"
 
 #: data/enemies/frenzy_skill/shimazu.tres
@@ -1633,7 +1633,7 @@ msgid "화약 연기"
 msgstr "Powder Smoke"
 
 #: data/enemies/frenzy_skill/shimazu.tres
-msgid "내달아 연기를 헤쳐라!"
+msgid "내달려 연기를 헤쳐라!"
 msgstr "Dash to clear the smoke!"
 
 #: data/enemies/frenzy_skill/murongxi.tres
@@ -1657,8 +1657,8 @@ msgid "배 튕기기"
 msgstr "Belly Bounce"
 
 #: data/enemies/frenzy_skill/oidang.tres
-msgid "날아갈 때 내달아라!"
-msgstr "Dash while he's in the air!"
+msgid "날아갈 때 내달려라!"
+msgstr "Dash while you're in the air!"
 
 #: data/combat/pilsal_mix_kurushima.tres:label
 msgid "태풍 물살"

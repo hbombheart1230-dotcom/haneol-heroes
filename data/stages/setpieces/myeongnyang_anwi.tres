@@ -49,4 +49,6 @@ strike_pitch = 0.6
 sweep = SubResource("Sweep")
 show = ExtResource("3_show")
 call_icon = ExtResource("call_icon")
+call_icon_center = Vector2(0.49, 0.5)
+call_icon_zoom = 0.94
 call_name = "안위의 배"
