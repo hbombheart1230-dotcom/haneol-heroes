@@ -6,6 +6,6 @@
 [resource]
 script = ExtResource("1_intro")
 art = ExtResource("2_art")
-cut = 7
+cut = PackedVector3Array(1, 0.347, 0.720, 2, 0.565, 0.646, 4, 0.740, 0.799)
 title = "도끼 앞장"
 line = "뿔나팔 소리 들리느냐, 추장이 오신다."

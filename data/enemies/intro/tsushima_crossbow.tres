@@ -6,6 +6,6 @@
 [resource]
 script = ExtResource("1_intro")
 art = ExtResource("2_art")
-cut = 2
+cut = PackedVector3Array(2, 0.629, 0.731)
 title = "불화살 신호"
 line = "포구의 불길을 잊지 않았다."

@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1_intro")
 art = ExtResource("2_art")
-cut = 2
+cut = PackedVector3Array(2, 0.429, 0.654)
 title = "연못의 늙은 장군"
 line = "개골, 이 연못은 내 것이다."
 lead = 1

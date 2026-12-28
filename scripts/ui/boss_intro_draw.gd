@@ -64,6 +64,13 @@ static func ink_band(c: CanvasItem, center: Vector2, w: float, h: float, tilt: f
 	c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
+## 판 시작 예열: 이 판 우두머리들의 잘린 끝 그물을 미리 만든다 (등장하는 순간에 만들면 멈칫한다).
+static func warm(bosses: Array[EnemyData]) -> void:
+	for d in bosses:
+		if d.intro and d.intro.art and not d.intro.cut.is_empty():
+			InkTornEdge.mesh_of(d.intro.art.resource_path, d.intro.cut, BossIntroFeel.get_default().torn_depth)
+
+
 ## 인물 i: 옆에서 밀려 들어와 자리 잡고, 접힐 때 반대쪽으로 빠진다.
 static func _figure(c: BossIntroCard, vp: Vector2, i: int, cy: float, k: float, out: float) -> void:
 	var tex := c.entries[i].intro.art
@@ -92,10 +99,10 @@ static func _figure(c: BossIntroCard, vp: Vector2, i: int, cy: float, k: float, 
 	var r := Rect2(cx - w * 0.5, fy - h * 0.5, w, h)
 	var tint := Color(shade, shade, shade, a)
 	var cut := c.entries[i].intro.cut
-	if cut == 0:
+	if cut.is_empty():
 		c.draw_texture_rect(tex, r, false, tint)
 	else:  # 그림 끝에서 잘린 변은 붓 가닥처럼 끊는다 (12-28)
-		c.draw_mesh(InkTornEdge.mesh_of(cut, feel.torn_depth, tex.resource_path.length()), tex, Transform2D(Vector2(w, 0), Vector2(0, h), r.position), tint)
+		c.draw_mesh(InkTornEdge.mesh_of(tex.resource_path, cut, feel.torn_depth), tex, Transform2D(Vector2(w, 0), Vector2(0, h), r.position), tint)
 
 
 ## 이름은 붓글씨로 크게, 칭호는 이름 위·대사는 아래 (혼자), 무리는 칸마다 이름·칭호 + 대사 한 줄.
