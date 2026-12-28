@@ -251,3 +251,20 @@ func test_presses_in_only_from_close_by() -> void:
 	CommanderFormation.has_slot(e, p)
 	BossRanks.go_in(e, p, Vector2.DOWN * 130.0, 130.0)
 	assert_bool(e.has_meta(BossRanks.PRESS)).is_false()
+
+
+## 대장 너머의 자리로는 그림을 뚫지 않고 둘러 간다 (네 방향 어디서든 끝내 닿는다).
+func test_walks_around_the_boss_picture() -> void:
+	var a := Vector3(90, 205, 40)
+	var b := Vector3(268, 314, 58)
+	for turn in 4:
+		var at := Vector2(-330, 10).rotated(turn * PI * 0.5)
+		var to := Vector2(330, 40).rotated(turn * PI * 0.5)
+		var least := INF
+		for i in 600:
+			if at.distance_to(to) < 12.0:
+				break
+			at += DrawnApart.around(at, to, (to - at).limit_length(200.0), a, b, 0.1) * 0.05
+			least = minf(least, DrawnApart.apart(at, a, b))
+		assert_float(at.distance_to(to)).is_less(20.0)
+		assert_float(least).is_greater(0.9)

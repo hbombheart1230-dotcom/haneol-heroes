@@ -231,8 +231,17 @@ static func walk(e: Enemy, p: Player, at: Vector2, speed: float) -> Vector2:
 		return Vector2.ZERO
 	if held:
 		e.remove_meta(HOLD)
-	var v := CommanderFormation.walk_dir(me, at, speed, d)
+	var v := _way(e, p, at, speed)
 	return v * 0.3 if CommanderFormation.crowded(e, 0.9) else v  # 겹쳤으면 가장 짧게 빠지는 것이 먼저 (CommanderFormation.part)
+
+
+## 자리 at (영웅에서)으로 가는 걸음: 영웅도 (CommanderFormation.walk_dir) 대장 그림도 뚫지 않고 둘러 간다.
+static func _way(e: Enemy, p: Player, at: Vector2, speed: float) -> Vector2:
+	var d := CommanderSpacing.data()
+	var boss := boss_of(CommanderFormation.members)
+	var from := CommanderFormation.ahead(boss) - p.global_position
+	var me := e.global_position - p.global_position
+	return DrawnApart.around(me - from, at - from, CommanderFormation.walk_dir(me, at, speed, d), DrawnApart.body_of(e), DrawnApart.body_of(boss), d.rank_look)
 
 
 ## 치러 들어가는 걸음: 영웅에게 곧장이 아니라 제 자리의 각으로 닿는 데까지. 대장이 큰 기술을 예고하면 제자리. 대장전이 아니면 chase 그대로.
@@ -253,7 +262,7 @@ static func go_in(e: Enemy, p: Player, chase: Vector2, speed: float) -> Vector2:
 		if at.length() > e.attack.data.trigger_range * 0.97 and me.distance_to(at) <= d.rank_press:  # 그 자리까지는 대장 그림을 피해 걷고, 거기서부터만 파고든다 (멀리서부터 뚫고 오던 것, 12-29 자취)
 			e.set_meta(PRESS, FightSense.now() + 0.3)
 			return chase  # 대장이 가까워 비킨 자리에서는 안 닿는다: 예전대로 (못 치고 구경하지 않게)
-	var v := CommanderFormation.walk_dir(me, at, speed, d)
+	var v := _way(e, p, at, speed)
 	return v if v.length() > speed * 0.3 or me.length() <= e.attack.data.trigger_range else chase
 
 

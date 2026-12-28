@@ -59,6 +59,8 @@ extends Resource
 @export var rank_shove: float = 130.0
 ## 대장에게 붙은 영웅을 치러 갈 때, 닿을 만한 자리에서 이만큼 (px) 안에 온 뒤에야 대장 그림 안으로 파고든다.
 @export var rank_press: float = 60.0
+## 대장 그림을 둘러 가려고 앞을 보는 시간 (초).
+@export var rank_look: float = 0.35
 @export var rank_far: float = 55.0
 ## 대장이 큰 기술을 예고하는 동안의 여유: 옆이 이만큼 더 비켜 대장이 다 보인다.
 @export var rank_aside: float = 1.35
