@@ -47,7 +47,6 @@ static func _tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dicti
 	BotHitWhy.watch(p, list, DT)
 	BotShadow.watch(p, list, now)
 	var seen := BotEyes.update(bot, list, now)
-	BotLateBand.watch(p, list, now)  # 줄이 친 뒤 남은 띠 (HH_BOT_LATEBAND=1)
 	BotWindow.tick(p, now)
 	BotTapSense.watch(bot, list, now)
 	BotTapAir.watch(bot, list)
@@ -94,9 +93,6 @@ static func _tick(bot: StageSim, list: Array, wave: String, tap: Array, r: Dicti
 			BotFloorSee.moving = false
 	else:
 		BotHitWhy.skip(seen, p, "필살" if act != "" else ("바닥" if hz else "내닫음"), DT)
-	if act in ["", "hold"] and not hz and BotLateBand.ON and BotHands.b("dodge") and not p.is_dashing():
-		var late := BotLateBand.tick(bot, list, seen, now)
-		act = late if late != "" else act
 	if act == "" and not hz and BotArrow.ON and BotHands.b("dodge") and not p.is_dashing():  # 봇 22: 날아오는 화살을 보고 비킨다
 		act = BotArrow.tick(bot, arrows, seen, now)
 	if act == "" and not hz and BotHints.on() and BotFloorOut.tick(boss, p, now):  # 봇 14: 밟고 선 대장 바닥 디버프에서 나온다 (알게 된 뒤)
