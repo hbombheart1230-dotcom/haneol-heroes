@@ -45,7 +45,7 @@ func test_yi_uses_the_crescent_and_warms_it() -> void:
 ## 긋기 0.05~0.07초, 처음이 빠르고 끝에서 눌러앉음. 마르기 0.14초 안. 막타도 짧게.
 func test_strokes_are_fast_and_ease_out() -> void:
 	var l := _storm().look.crescent
-	assert_float(l.cut.draw).is_between(0.05, 0.07)
+	assert_float(l.cut.draw).is_between(0.09, 0.12)  # 33: 그어지는 것이 보이게 (예전 0.055는 통째로 뜨는 것과 같았다)
 	assert_float(l.last.draw).is_less_equal(0.12)
 	assert_float(l.dry.y).is_less_equal(0.14)
 	var half := BladeCutFx.at_time(l.cut, l.cut.draw * 0.5).x

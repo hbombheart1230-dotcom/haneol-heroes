@@ -32,22 +32,10 @@ static func _rows_draw(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData,
 		var cd := held(l.cut, keep, l.stack_dry if j + l.keep_rows >= r else l.fold_s).duplicate() as BladeCutData
 		cd.bristle += 0.18 * (j % 3)  # 줄마다 붓결을 조금 달리 (같은 그림이 되풀이돼 보이지 않게)
 		cd.bristle_n *= 1.0 - 0.07 * (j % 2)
-		var step := total * (l.line_t.y - l.line_t.x) / maxf(r, 1) if s.is_line() else total * (l.row_t.y - l.row_t.x) / maxf(r - 1, 1)
 		_at(ctx, l.cut.draw, t, func(parent: Node, age: float) -> void:
 			var node := BladeCutFx.play(parent, cd, p[0], p[1], p[2], p[3])
 			_aged(node, age)
-			lift_then_drop(node, l, j < l.behind_rows)
-			if node and j + l.keep_rows < r:  # 동시에 또렷한 줄은 셋: 넷째 줄이 그어지는 순간 첫 줄은 옅어지며 앞으로 밀려 새 줄에 먹히듯 걷힘
-				var gone := node.create_tween()
-				gone.tween_interval(keep)
-				gone.tween_property(node, "position", node.position + dir * l.fold_push, l.fold_s)  # 병렬로 켜면 interval과 함께 돌아 그리자마자 옅어졌다
-				gone.parallel().tween_property(node, "modulate:a", 0.0, l.fold_s)
-			if node:  # 앞 줄: 다음 줄이 그어질 때 85%, 그다음 65%로 옅어지며 남는다
-				var tw := node.create_tween()
-				tw.tween_interval(step)
-				tw.tween_property(node, "modulate:a", 0.85, 0.04)
-				tw.tween_interval(step)
-				tw.tween_property(node, "modulate:a", 0.65, 0.04))
+			lift_then_drop(node, l, j < l.behind_rows))  # 걷힘 = 획 자신이 꼬리부터 마르는 것 (held의 hold·dry). 통째 투명도로 옅어지지 않는다 (33)
 	_redraw_between(ctx, s, l, center, dir, n, total, r)
 
 
@@ -68,9 +56,7 @@ static func _redraw_between(ctx: SkillContext, s: BladeStormSkill, l: YiCrescent
 		_at(ctx, cd.draw, ct[k], func(parent: Node, age: float) -> void:
 			var node := BladeCutFx.play(parent, cd, p[1] if flip else p[0], p[0] if flip else p[1], p[2], p[3])
 			_aged(node, age)
-			lift_then_drop(node, l, true)  # 몸통은 적 밑, 막 그어질 때만 잠깐 위 (12-28)
-			if node:
-				node.modulate.a = 0.8)
+			lift_then_drop(node, l, true))  # 새로 긋는 줄도 몸 위로 올리지 않는다 (33)
 
 
 ## 막 그어질 때만 적 위로 (lift_s초), 그 뒤엔 적 밑으로 내린다.
