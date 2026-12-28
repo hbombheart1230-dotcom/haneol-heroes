@@ -20,7 +20,7 @@ uniform float power = 1.0;                 // 단계
 uniform float hold = 0.55;                 // 마지막 쿵 뒤 이만큼 버티고 판마다 따로 사라진다
 uniform float seal = 0.0;                  // 가운데에 찍힌 옥새의 반 변 px: 그 안에는 금이 없고, 금은 옥새 네모에서 바깥으로 뻗는다
 uniform float seal_gone = 0.0;             // 옥새가 걷힌 몫: 걷히는 만큼 그 밑의 금이 드러난다 (빈 네모가 남지 않게)
-uniform float loose = 0.0;                 // 1 = 번지는 땅의 칸 (GwQuakeCells와 같은 셈). 0장·완성·깊은 옥새는 0 = 29의 칸 그대로
+uniform float loose = 0.0;                 // 1 = 판이 서는 땅(번지는 땅, 완성)의 칸 (GwQuakeCells와 같은 셈). 0장·깊은 옥새는 0 = 29의 칸 그대로
 uniform float cell = 86.0;                 // 판 하나의 크기 px
 uniform vec4 pit : source_color = vec4(0.075, 0.045, 0.028, 1.0);
 uniform vec4 soil : source_color = vec4(0.25, 0.14, 0.075, 1.0);

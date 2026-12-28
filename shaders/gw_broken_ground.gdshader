@@ -46,7 +46,7 @@ uniform vec4 spark : source_color = vec4(1.0, 0.93, 0.68, 1.0);  // 두 기술�
 uniform vec4 chestnut : source_color = vec4(0.23, 0.125, 0.06, 1.0);
 
 const float TOP = 240.0;
-const float TOPPLE = 0.12;  // RollingGround.TOPPLE: 가장 높이 들린 끝이 이만큼 늦게 내려앉는다
+const float TOPPLE = 0.07;  // RollingGround.TOPPLE: 가장 높이 들린 끝이 이만큼 늦게 내려앉는다
 const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
 
 varying flat float kind;

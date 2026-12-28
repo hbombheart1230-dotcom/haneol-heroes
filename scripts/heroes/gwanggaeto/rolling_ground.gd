@@ -15,7 +15,7 @@ const CRUMBS := 2    ## 판마다 옆면에서 떨어지는 부스러기
 const RISE := 0.07
 const HOLD := 0.14   ## 솟기 시작해서 무너지기 시작할 때까지 (초)
 const DROP := 0.11   ## 한 자리가 내려앉는 동안. 바깥 끝부터 차례로 (셰이더의 TOPPLE)
-const TOPPLE := 0.12
+const TOPPLE := 0.07
 const NICK := 300.0  ## 이보다 작게 (px²) 옥새에 걸친 칸은 들어도 된다: 옥새가 위에 그려진다
 static var _last: WeakRef  # 마지막으로 세운 판들
 

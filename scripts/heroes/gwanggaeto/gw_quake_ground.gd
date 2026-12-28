@@ -127,7 +127,7 @@ static func warm(parent: Node) -> void:
 	g.beat(1.0)
 
 
-## loose = 번지는 땅의 칸 (GwQuakeCells). 다른 땅은 예전 칸 그대로.
+## loose = 판이 서는 땅(번지는 땅, 완성)의 칸 (GwQuakeCells). 다른 땅은 예전 칸 그대로.
 func _dress(stage: int, loose: bool = false) -> void:
 	var m := ShaderMaterial.new()
 	m.shader = SHADER

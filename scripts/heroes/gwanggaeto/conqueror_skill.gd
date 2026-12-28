@@ -220,7 +220,8 @@ class HeaveRun extends GroundHeaveRun:
 	var ground: GwQuakeGround
 	var _dust: GroundDust
 	var _wave: BrokenGroundFx  # 솟았다 무너지는 판들 (번지는 땅은 크게, 완성은 낮게)
-	var _plan: RollingGround  # 그 판들을 기다리는 동안 틀마다 하나씩 미리 셈한다
+	const PLAN_STEPS := 3  # 틀마다 보는 칸 수: 쾅과 솟음 사이에 다 본다
+	var _plan: RollingGround  # 그 판들을 기다리는 동안 틀마다 조금씩 미리 셈한다
 	var _thrown := 0
 
 	func _init(p_skill: ConquerorSkill, p_ctx: SkillContext, p_center: Vector2, first: int) -> void:
@@ -233,7 +234,8 @@ class HeaveRun extends GroundHeaveRun:
 	func tick(delta: float) -> bool:
 		if not _begun and not finished and is_instance_valid(ctx.fx):
 			if _plan:
-				_plan.step()
+				for i in PLAN_STEPS:
+					_plan.step()
 			else:
 				var under := GwQuakeGround.find(ctx.fx, center, skill.radius + skill.ring_edge_px)
 				_plan = RollingGround.ready_for(ctx, under, time, skill.wave_push > 0.0) if under else null
