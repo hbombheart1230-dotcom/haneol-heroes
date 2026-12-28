@@ -284,7 +284,7 @@ static func row(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, center
 		fwd = -fwd
 	var rc := crescent_rc(0.0, chord)
 	var sag := rc * (1.0 - cos(asin(minf(chord * 0.5 / rc, 0.9))))
-	var th := lerpf(18.0, 30.0, float(j) / maxf(r - 1, 1))
+	var th := minf(lerpf(18.0, 30.0, float(j) / maxf(r - 1, 1)), maxf((YiCrescentFx.row_dist(s, l, r - 1, r) - YiCrescentFx.row_dist(s, l, 0, r)) / maxf(r - 1, 1) * 0.5, 8.0))  # 줄 사이로 바닥이 보이게: 간격의 절반 이하
 	var sgn := 1.0 if (a - mid).dot(fwd.orthogonal()) > 0.0 else -1.0
 	YiCrescentFx._at(ctx, sw.peak_t(), t, func(_parent: Node, age: float) -> void:
 		var n := YiBowStroke.spawn(ctx, s.look.streak_tex, sw, mid, fwd, sgn, sag, 1.0, th)
