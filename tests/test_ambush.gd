@@ -156,3 +156,37 @@ func test_covers_fit_the_zone_and_leave_foes_open() -> void:
 		for p in foes:
 			if (p.x if s.x > 0.0 else SIZE.x - p.x) < 170.0:
 				assert_float(absf(p.y - s.y)).is_greater_equal(d.cover_clear)
+
+
+## 바닥 소품(목책 따위) 위에는 놓지 않고 비켜 놓는다.
+func test_covers_do_not_stand_on_floor_props() -> void:
+	var d := _d()
+	var none: Array[Vector2] = []
+	var open := AmbushCovers.place(d, SIZE, none)
+	var first := open[0]
+	var box := Rect2(0, first.y - 60, 120, 60)
+	var props: Array[Rect2] = [box]
+	var left := AmbushCovers.place(d, SIZE, none, props).filter(func(s: Vector3) -> bool: return s.x > 0.0)
+	assert_int(left.size()).is_greater_equal(2)
+	for s: Vector3 in left:
+		assert_bool(s.y <= box.position.y or s.y - AmbushCovers.ROOM.y >= box.end.y).is_true()
+
+
+## 엇갈려 지나갈 때도 셋이 한 덩어리로 겹치지 않는다 (겹쳐도 둘까지).
+func test_never_three_bodies_in_one_heap() -> void:
+	var d := _d()
+	var men := AmbushPlan.make(d, EVENT.sweep, _foes(), SIZE)
+	for f in 80:
+		var u := -1.6 + f * 0.03
+		var at := PackedVector2Array()
+		for m in men:
+			at.append(AmbushPlan.foot(d, m, u, 1.0))
+		var push := AmbushPlan.apart(at, d.gap)
+		for i in at.size():
+			if at[i].x < 0.0 or at[i].x > SIZE.x or u < men[i].go_u:
+				continue
+			var near := 0
+			for k in at.size():
+				if k != i and u >= men[k].go_u and absf(at[k].x - at[i].x) < 62.0 and absf(at[k].y + push[k] - at[i].y - push[i]) < 96.0:
+					near += 1
+			assert_int(near).override_failure_message("u %.2f 군사 %d에 %d명 겹침" % [u, i, near]).is_less_equal(1)

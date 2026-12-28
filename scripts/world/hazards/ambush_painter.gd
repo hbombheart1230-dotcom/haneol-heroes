@@ -46,7 +46,7 @@ func paint(_part: int) -> void:
 		var all := _foes(o, size, false)
 		all.append_array(_foes(o, size, true))
 		_who.clear()
-		_covers.begin(show.ev.host.zone if show.ev.host else 0, size, all)
+		_covers.begin(show.ev.host.zone if show.ev.host else 0, size, all, _props(o))
 	_shade.open()
 	_covers.paint(_shade, u, burst, view().position, size, 0.45 if reds.big else 1.0)  # 늘 지금 화면의 양 끝. 큰 붉은 예고가 있으면 옅게
 	_men_paint(u, burst, o, size)
@@ -154,6 +154,19 @@ func _foes(o: Vector2, size: Vector2, strong: bool) -> Array[Vector2]:
 		if (pair[1] < 1.0) == strong and Rect2(Vector2.ZERO, size).has_point(p):
 			out.append(p)
 			_who[p] = pair[0]
+	return out
+
+
+## 바닥 소품 그림(목책·깃발)의 네모 (화면 왼쪽 위 기준): 숨는 곳이 그 위에 겹치지 않게.
+func _props(o: Vector2) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var arena := show.ev.host.get_parent() as Arena if show.ev.host else null
+	if arena == null or arena.props == null:
+		return out
+	for it in arena.props.items:
+		if it[1] == 2:
+			var box := StageProps.picture_rect(arena.props.to_global(it[0]) - o, arena.props.theme.prop_textures[it[3]].get_size() * it[2])
+			out.append(box.grow(-box.size.x * 0.1))  # 그림 가장자리는 비어 있다
 	return out
 
 

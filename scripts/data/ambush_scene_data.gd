@@ -13,11 +13,11 @@ extends SetPieceSceneData
 @export var cut_time: float = 0.42  ## 찌르기 한 번 (초)
 @export var stand_off: float = 104.0  ## 치는 순간 적에게서 떨어져 선 거리 (px)
 @export var through: float = 118.0  ## 찌른 뒤 거두는 동안 적을 지나쳐 나아가는 거리 (px): 서지 않고 달리며 찌른다
-@export var gap: Vector2 = Vector2(116, 100)  ## 군사끼리 비우는 폭·높이 (px): 몸이 위아래로 겹쳐 탑처럼 쌓이지 않게 (35)
+@export var gap: Vector2 = Vector2(116, 120)  ## 군사끼리 비우는 폭·높이 (px): 몸이 위아래로 겹쳐 탑처럼 쌓이지 않게. 100이면 엇갈릴 때 셋이 겹쳤다 (35)
 @export var burst_wait: float = 0.3  ## 저마다 튀어나오는 때가 어긋나는 폭 (초)
 @export var hide_out: float = 110.0  ## 화면 옆 밖에서 출발하는 거리 (px)
 @export var leave_speed: float = 820.0  ## 치고 나서 반대쪽으로 빠지는 빠르기 (px/초)
-@export var lane: Vector2 = Vector2(0.16, 0.9)  ## 군사가 서는 높이의 위·아래 끝 (화면 높이 몫)
+@export var lane: Vector2 = Vector2(0.1, 0.96)  ## 군사가 서는 높이의 위·아래 끝 (화면 높이 몫)
 @export var hero_clear: float = 138.0  ## 영웅 둘레 이만큼(px)은 비움 (위아래로 비켜 지나감)
 @export var body_tint: Color = Color(1.2, 1.2, 1.2, 1.0)  ## 어두운 갑옷이 바닥에서 뜨게 조금 밝힘
 @export var far_tint: Color = Color(0.94, 0.95, 0.98, 1.0)  ## 뒷줄(위쪽)은 조금 어둡게: 앞뒤가 갈려 보이게

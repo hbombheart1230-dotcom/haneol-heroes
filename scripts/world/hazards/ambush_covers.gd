@@ -4,6 +4,7 @@ extends RefCounted
 ## 밑동마다 흙 그늘을 깔아 바닥에 붙인다. 그늘 한 번 + 그림마다 한 번.
 
 const RISE := 0.42  ## 다 자라거나 다 밀고 들어오는 데 (초)
+const ROOM := Vector2(150, 120)  ## 하나가 화면 끝에서 차지하는 폭·높이 (px)
 
 var d: AmbushSceneData
 var _look: AmbushCoverData
@@ -21,7 +22,8 @@ static func pick(data: AmbushSceneData, zone: int) -> AmbushCoverData:
 
 
 ## 한쪽에 cover_count개, 고른 높이에서 시작해 제 쪽 가장자리 적과 cover_clear 넘게 떨어진 가까운 높이로 옮긴다. 자리가 없으면 안 놓는다.
-static func place(data: AmbushSceneData, size: Vector2, foes: Array[Vector2]) -> Array[Vector3]:
+## props = 바닥 소품 그림들의 네모 (화면 왼쪽 위 기준): 소품 위에 겹쳐 놓지 않는다.
+static func place(data: AmbushSceneData, size: Vector2, foes: Array[Vector2], props: Array[Rect2] = []) -> Array[Vector3]:
 	var out: Array[Vector3] = []
 	for g in 2:
 		var side := 1.0 if g == 0 else -1.0
@@ -34,15 +36,18 @@ static func place(data: AmbushSceneData, size: Vector2, foes: Array[Vector2]) ->
 				var y := want + (22.0 * ((step + 1) / 2)) * (1.0 if step % 2 == 0 else -1.0)
 				if near.any(func(p: Vector2) -> bool: return absf(p.y - y) < data.cover_clear) or taken.any(func(t: float) -> bool: return absf(t - y) < 110.0):
 					continue
+				var box := Rect2(0.0 if g == 0 else size.x - ROOM.x, y - ROOM.y, ROOM.x, ROOM.y + 8.0)
+				if props.any(func(r: Rect2) -> bool: return r.intersects(box)):
+					continue
 				taken.append(y)
 				out.append(Vector3(side, y, own))
 				break
 	return out
 
 
-func begin(zone: int, size: Vector2, foes: Array[Vector2]) -> void:
+func begin(zone: int, size: Vector2, foes: Array[Vector2], props: Array[Rect2] = []) -> void:
 	_look = pick(d, zone)
-	_slots = place(d, size, foes)
+	_slots = place(d, size, foes, props)
 	_slots.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.y < b.y)
 	_batches.clear()
 	for p in _look.pics if _look else []:
