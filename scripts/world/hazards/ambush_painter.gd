@@ -76,13 +76,15 @@ func _men_paint(u: float, burst: float, o: Vector2, size: Vector2) -> void:
 	_at.resize(_men.size())
 	var lag := view().position - o
 	var order: Array[int] = []
+	var stands: Array[bool] = []
 	for i in _men.size():
+		stands.append(_cut[i] >= 0)
 		var m := _men[i]
-		if u < m.hit_u and (m.wait == 0.0 or u < AmbushPlan.stop_u(d, m)):  # 멈춰 디딘 뒤엔 발을 안 옮긴다
-			_follow(m, o)
+		if m.target and u < m.hit_u:
+			_mind(i, m, u, o, size)
 		var at := o + AmbushPlan.foot(d, m, u, _crowd.speed[i], lag)
 		_at[i] = _around_hero(at, i)
-	var push := AmbushPlan.apart(_at, d.gap)
+	var push := AmbushPlan.apart(_at, d.gap, stands)
 	for i in _men.size():
 		_at[i] = _around_hero(_at[i] + dodge_ease(100 + i, Vector2(0.0, push[i])), 200 + i)  # 벌리다 영웅 위로 밀려나지 않게 한 번 더
 		_step(i, u)
@@ -164,6 +166,33 @@ func _slash(i: int, m: AmbushPlan.Man, at: Vector2, body: Vector2, t: float, sc:
 		var out := Vector2(m.side, -0.15).rotated((k - 1) * 0.7 + 0.5 * (own - 0.5)).normalized()
 		var from := body + out * d.fleck.x * (0.3 + 0.9 * sqrt(t))
 		_cuts.brush(PackedVector2Array([from, from + out * d.fleck.x * 0.4, from + out * d.fleck.x * (0.75 + 0.25 * own)]), d.fleck.y, a, 0.5, d.cut_pale)
+
+
+## 칼이 닿기 전까지 맡은 적을 지켜본다: 쓰러질 때가 바뀌면 맞추고, 헛칼질이 될 군사는 베지 않고 받치기만 한다.
+func _mind(i: int, m: AmbushPlan.Man, u: float, o: Vector2, size: Vector2) -> void:
+	if not _who.has(m.foe):
+		return
+	var stop := AmbushPlan.stop_u(d, m)
+	var e: Variant = _who[m.foe]
+	if not is_instance_valid(e) or (e is Enemy and (e.health == null or not e.health.is_alive())):
+		if u >= stop + d.wind:  # 칼을 들고 섰을 때 쓰러졌다: 바로 벤다
+			m.wait -= m.hit_u - u
+			m.hit_u = u
+		else:
+			m.target = false
+		return
+	if m.strong or u < stop:  # 멈춰 디딘 뒤엔 발을 안 옮긴다
+		_follow(m, o)
+	else:
+		var now: Vector2 = e.global_position - o
+		_who[now] = e
+		m.foe = now
+	if not m.strong:
+		AmbushPlan.retime(d, m, sweep().land_u(e.global_position - view().position, size), size.x)
+	if u >= stop:
+		var off := m.foe - (_at[i] - o)
+		if absf(off.y) > 74.0 or not is_equal_approx(clampf(off.x * m.side, 50.0, 230.0), off.x * m.side):  # 영웅을 비키느라 밀렸거나 적이 밀려났다
+			m.target = false
 
 
 ## 맡은 적이 살아 움직이면 치는 자리도 따라간다 (멈칫이 풀린 정예·중장).

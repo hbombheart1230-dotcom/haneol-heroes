@@ -4,6 +4,8 @@ extends RefCounted
 ## 자리는 화면 왼쪽 위 기준 px, 때는 u (큰 타 = 0).
 
 
+const EDGE := 40.0  ## 화면 끝에서 이보다 가까운 적은 앞에 설 자리가 없다 (판정은 획이 맡는다)
+
 ## 군사 하나.
 class Man:
 	var side: float  ## 1 = 왼쪽에서 오른쪽으로, -1 = 오른쪽에서 왼쪽으로
@@ -16,6 +18,7 @@ class Man:
 	var hit_u: float  ## 칼이 닿는 때
 	var body: int  ## 시트의 줄: 어느 군사인가 (칼 · 창 · 큰 칼). 위아래로 이웃한 둘은 늘 다르다
 	var target: bool  ## 앞에 진짜 적이 있나. 없으면 가장자리에서 칼을 들고 받치다 물러난다 (헛찌르기 없음)
+	var strong: bool  ## 정예·중장을 맡았다: 큰 타(u = 0)에 친다
 	var wait: float  ## 멈춘 뒤 칼을 들고 기다리는 시간
 
 
@@ -30,7 +33,7 @@ static func make(d: AmbushSceneData, sweep: SetPieceSweepData, foes: Array[Vecto
 	for g in 2:
 		var side := 1.0 if g == 0 else -1.0
 		var s := sweep.strokes[g]
-		var mine: Array[Vector2] = foes.filter(func(p: Vector2) -> bool: return (p.x < size.x * 0.5) == (g == 0))
+		var mine: Array[Vector2] = foes.filter(func(p: Vector2) -> bool: return (p.x < size.x * 0.5) == (g == 0) and minf(p.x, size.x - p.x) > EDGE)
 		mine = spaced(mine, d.gap, leads)
 		var strong := leads.slice(0, 3)
 		while mine.size() + strong.size() > per:  # 너무 많으면 고르게 솎는다 (나머지도 판정은 획이 맡는다)
@@ -41,13 +44,13 @@ static func make(d: AmbushSceneData, sweep: SetPieceSweepData, foes: Array[Vecto
 			m.side = side
 			m.target = k < first
 			if k >= mine.size() and m.target:
+				m.strong = true
 				m.foe = strong[k - mine.size()]
 				m.hit = m.foe + Vector2(-side * d.stand_off * 1.25, 6.0)
 				m.hit_u = 0.0
 			elif m.target:
 				m.foe = mine[k]
 				m.hit = m.foe + Vector2(-side * d.stand_off, 6.0)
-				m.hit.x = maxf(m.hit.x, 24.0) if g == 0 else minf(m.hit.x, size.x - 24.0)  # 가장자리 적은 바싹 붙어: 몸이 화면 안에
 				m.hit_u = sweep.land_u(m.foe, size)
 			else:
 				var x := rng.randf_range(0.08, 0.2)
@@ -60,11 +63,19 @@ static func make(d: AmbushSceneData, sweep: SetPieceSweepData, foes: Array[Vecto
 			var soon := s.from_u - 0.34 + rng.randf() * 0.12  # 숨 멈춤 뒤에야 나선다
 			m.wait = 0.0 if m.target and k >= mine.size() else clampf(m.hit_u - early - soon, 0.0, lerpf(d.wait.x, d.wait.y, rng.randf()))  # 정예는 움직이니 기다리지 않고 바로
 			m.go_u = m.hit_u - early - m.wait
-			var left := (m.hit.x if g == 0 else size.x - m.hit.x) + (d.step_in if m.target else 0.0)
-			m.need = (left + 110.0) / maxf(d.after - 0.15 - m.hit_u - d.rest, 0.2)
+			retime(d, m, m.hit_u, size.x)
 			out.append(m)
 	_fan(d, out, size)
 	return out
+
+
+## 적이 쓰러질 때가 바뀌면(영웅이 달려 화면이 움직임) 칼 닿는 때도 맞춘다. 멈추는 때는 그대로라 달리던 발이 튀지 않고, 기다리는 시간만 바뀐다.
+static func retime(d: AmbushSceneData, m: Man, hit_u: float, width: float) -> void:
+	var stop := stop_u(d, m)
+	m.hit_u = maxf(hit_u, stop + d.wind)
+	m.wait = m.hit_u - d.wind - stop
+	var left := (m.hit.x if m.side > 0.0 else width - m.hit.x) + (d.step_in if m.target else 0.0)
+	m.need = (left + 110.0) / maxf(d.after - 0.15 - m.hit_u - d.rest, 0.2)
 
 
 ## 누가 누구인지는 위아래 차례로 (이웃은 늘 다른 사람). 물러나는 길은 쪽마다 높이 차례대로 고르게 벌린다.
@@ -91,8 +102,8 @@ static func spaced(foes: Array[Vector2], gap: Vector2, leads: Array[Vector2] = [
 	return out
 
 
-## 폭 gap.x 안에 든 둘은 높이가 gap.y 가까이 떨어지게 위아래로 벌릴 양 (낱마다, 타원). 앞뒤 차례는 그대로.
-static func apart(at: PackedVector2Array, gap: Vector2) -> PackedFloat32Array:
+## 폭 gap.x 안에 든 둘은 높이가 gap.y 가까이 떨어지게 위아래로 벌릴 양 (낱마다, 타원). 앞뒤 차례는 그대로. fixed = 멈춰 디딘 군사: 안 비키고, 달리는 쪽이 다 비킨다.
+static func apart(at: PackedVector2Array, gap: Vector2, fixed: Array[bool] = []) -> PackedFloat32Array:
 	var push := PackedFloat32Array()
 	push.resize(at.size())
 	for pass_i in 20:
@@ -109,8 +120,13 @@ static func apart(at: PackedVector2Array, gap: Vector2) -> PackedFloat32Array:
 				var way := 1.0 if at[k].y >= at[i].y else -1.0
 				if dy * way < 0.0:
 					short += absf(dy) * 2.0
-				push[k] += way * short * 0.5
-				push[i] -= way * short * 0.5
+				var share := 0.5
+				if not fixed.is_empty() and (fixed[i] or fixed[k]):
+					if fixed[i] and fixed[k]:
+						continue
+					share = 1.0 if fixed[i] else 0.0
+				push[k] += way * short * share
+				push[i] -= way * short * (1.0 - share)
 				moved = true
 		if not moved:
 			break
