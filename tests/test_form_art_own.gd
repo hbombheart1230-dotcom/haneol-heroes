@@ -24,7 +24,7 @@ func _shown(h: HeroData, u: UpgradeDef) -> Texture2D:
 
 
 func _small(t: Texture2D) -> Image:
-	var i := t.get_image()
+	var i := t.get_image().duplicate() as Image  # 창 없는 실행에서는 그림이 함께 쓰는 것이라, 베끼지 않으면 뒤 시험의 그림까지 줄어든다
 	if i.is_compressed():
 		i.decompress()
 	i.convert(Image.FORMAT_RGB8)
