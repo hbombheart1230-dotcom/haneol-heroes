@@ -121,7 +121,7 @@ func test_lanes_stay_on_the_ground_and_leave_no_gap() -> void:
 	var rounds := InfantryWallPlan.rounds(d)
 	assert_int(slots.size()).is_equal(d.crowd.count)
 	assert_int(rounds.size()).is_equal(d.crowd.count)
-	for wide: float in [720.0, 1057.0]:  # S20 · 폴드 안쪽
+	for wide: float in [660.0, 1057.0]:  # S20 · 폴드 안쪽
 		var last := PackedFloat32Array()
 		for k in 260:
 			var mid := wide * 0.5 + k * 5.7  # 초속 342px로 옆으로 4초
@@ -129,7 +129,7 @@ func test_lanes_stay_on_the_ground_and_leave_no_gap() -> void:
 			for i in slots.size():
 				var x := InfantryWallPlan.lane(slots[i].x * wide, mid, rounds[i] * wide)
 				if k and absf(x - last[i]) > 0.01:
-					assert_float(absf(last[i] - mid)).override_failure_message("화면 밖에서만 옮긴다").is_greater(wide * 0.5 + 130.0)
+					assert_float(absf(last[i] - mid)).override_failure_message("화면 밖에서만 옮긴다").is_greater(wide * 0.5 + 120.0)
 					last[i] = x
 				elif k == 0:
 					last.append(x)

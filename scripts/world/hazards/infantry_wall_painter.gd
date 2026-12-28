@@ -12,6 +12,7 @@ var _gait: SetPieceGait
 var _slots := PackedVector2Array()
 var _rounds := PackedFloat32Array()  ## 군사마다 제 줄이 한 바퀴 도는 폭
 var _lanes := PackedFloat32Array()  ## 군사마다 지난 틀의 옆자리 (월드 x)
+var _wide := 0.0  ## 장면을 시작할 때의 화면 폭 (도중에 카메라가 당겨도 줄이 오그라들지 않게)
 var _order: Array[int] = []  ## 위쪽 군사부터 (아래가 앞에 겹침)
 var _shadows := SetPieceBatch.new()
 var _dust := SetPieceBatch.new()
@@ -41,6 +42,7 @@ func begin() -> void:
 	_falls.clear()
 	_marks.clear()
 	_lanes.clear()
+	_wide = view().size.x
 	_set_drums()
 
 
@@ -74,7 +76,7 @@ func foot(i: int, u: float, v: Rect2) -> Vector2:
 	var b := s.at(1.0, v.size)
 	var head := a + (b - a) * _gone(i, u)
 	var slot := _slots[i]
-	var x := InfantryWallPlan.lane(pin(0).x + slot.x * v.size.x + _crowd.shift[i].x, v.get_center().x, _rounds[i] * v.size.x)
+	var x := InfantryWallPlan.lane(pin(0).x + slot.x * _wide + _crowd.shift[i].x, v.get_center().x, _rounds[i] * _wide)
 	return Vector2(x, v.position.y + head.y + slot.y * v.size.y + _crowd.shift[i].y)
 
 
@@ -87,7 +89,7 @@ func _around_hero(at: Vector2, i: int) -> Vector2:
 	var side := dodge_side(i, 1.0 if (dx > 0.0 or (absf(dx) < 1.0 and i % 2 == 0)) else -1.0, inside)
 	if inside and side * dx < -d.hero_clear * 0.6:
 		side = turn_side(i)
-	at.x += dodge_ease(i, Vector2(InfantryWallPlan.part_push(side * dx, d.hero_clear * 1.25) * side * share if inside else 0.0, 0.0), d.dodge_step, _gait.steps if _gait.grounded else -1).x
+	at.x += dodge_ease(i, Vector2(InfantryWallPlan.part_push(side * dx, d.hero_clear * 1.25) * side * share if inside else 0.0, 0.0), d.dodge_step, _gait.steps if _gait.grounded else LOOSE).x
 	return at
 
 
@@ -119,7 +121,7 @@ func paint(_part: int) -> void:
 			_lanes.append(foot(i, u, v).x)
 	for i in _order:
 		var at := foot(i, u, v)
-		if absf(at.x - _lanes[i]) > v.size.x * 0.5:  # 반대쪽 밖으로 옮겨 섰다
+		if absf(at.x - _lanes[i]) > _wide * 0.5:  # 반대쪽 밖으로 옮겨 섰다
 			forget(i)
 		_lanes[i] = at.x
 		_gait.at(turns_of(i, at, AHEAD, _stride(i), _cycle(i, u, v.size)), d.poses[i % d.poses.size()], AHEAD)
@@ -134,16 +136,16 @@ func paint(_part: int) -> void:
 		_step(i, at + under, u, wet)
 		if drum and _drums[i] == drum and _gait.grounded:
 			_marks.append(Vector4(at.x + under.x, at.y + under.y, u, 1.0 if wet else 0.0))
+		var see := veil(at, _hero(), Vector3(120.0, 60.0, 300.0), d.hero_fade)
 		if not wet:
 			var near := 1.0 - 0.2 * _gait.lift
-			_shadows.quad(at + under, d.shadow_size * sc * near, 0.0, Color(d.shadow_color, d.shadow_color.a * near))
+			_shadows.quad(at + under, d.shadow_size * sc * near, 0.0, Color(d.shadow_color, d.shadow_color.a * near * see))
 		var cs: Vector2 = d.crowd.size * sc
 		var box := Rect2(-d.crowd.foot * cs, cs)
 		var part := Rect2(0, 0, 1, 1)
 		if wet:  # 발목까지 잠긴다: 그림의 발 아래쪽을 자른다
 			part.size.y = d.crowd.foot.y - d.wade / cs.y
 			box.size.y *= part.size.y
-		var see := veil(at, _hero(), Vector3(120.0, 60.0, 300.0), d.hero_fade)
 		var dim := 1.0 - d.shade * fposmod(i * 0.755, 1.0)
 		var body := at + _gait.bob * sc + Vector2(0.0, (d.wade if wet else 0.0))
 		_crowd.quad(d.poses[i % d.poses.size()] * d.crowd.cells.x + _gait.cell, Transform2D(0.0, body), box, Color(dim, dim, dim, see), part, _gait.low(_gait.slip * sc + hold - Vector2(0.0, d.shadow_gap * _gait.lift * sc), part.size.y))

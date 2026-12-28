@@ -86,7 +86,7 @@ func paint(_part: int) -> void:
 		var at := foot(i, u, v)
 		if is_nan(_lanes[i]) and at.x > v.position.x - 260.0:
 			_lanes[i] = at.y
-		row_y[i] = at.y
+		row_y[i] = snappedf(at.y - _crowd.shift[i].y, 4.0) + row_y.size() * 0.01  # 같은 높이면 늘 같은 차례
 	var order := _order.duplicate()
 	order.sort_custom(func(a: int, b: int) -> bool: return row_y[a] < row_y[b])
 	for i: int in order:
@@ -101,15 +101,16 @@ func paint(_part: int) -> void:
 		at = _around_hero(at, i)
 		var under := _gait.under * sc
 		var hold := hold_foot(i, _gait.steps, at + under) if _gait.grounded else loosen_foot(i, _gait.part)
+		var see := veil(at, _hero(), Vector3(190.0, 140.0, 150.0), d.hero_fade)
 		var near := 1.0 - 0.2 * _gait.lift
 		var pull := _gait.slip * sc + hold - Vector2(0.0, d.hoof_gap * _gait.lift * sc)  # 뜬 칸에서도 발굽은 땅 줄 바로 위
-		_shadows.quad(at, d.shadow_size * sc * near, 0.0, Color(d.shadow_color, d.shadow_color.a * near))
-		_shadows.quad(at + under + hold, d.hoof_size * sc * near, 0.0, Color(d.hoof_color, d.hoof_color.a * near))  # 발굽 바로 밑
+		_shadows.quad(at, d.shadow_size * sc * near, 0.0, Color(d.shadow_color, d.shadow_color.a * near * see))
+		_shadows.quad(at + under + hold, d.hoof_size * sc * near, 0.0, Color(d.hoof_color, d.hoof_color.a * near * see))  # 발굽 바로 밑
 		var n: int = row * _crowd.d.cells.x + _gait.cell
 		var cs: Vector2 = _crowd.d.size * sc
-		_crowd.quad(n, Transform2D(0.0, at), Rect2(-_crowd.d.foot * cs, cs), Color(1.0, 1.0, 1.0, veil(at, _hero(), Vector3(190.0, 140.0, 150.0), d.hero_fade)), Rect2(0, 0, 1, 1), _gait.low(pull))
+		_crowd.quad(n, Transform2D(0.0, at), Rect2(-_crowd.d.foot * cs, cs), Color(1.0, 1.0, 1.0, see), Rect2(0, 0, 1, 1), _gait.low(pull))
 		if i < 3:
-			_lance(at, sc)
+			_lance(at, sc, see)
 	_shadows.flush(show._cv, d.shadow)
 	_crowd.flush(show._cv)
 	_lances.flush(show._cv, d.lance_tex)
@@ -121,8 +122,10 @@ func _around_hero(at: Vector2, i: int) -> Vector2:
 	var dy := at.y - hero.y
 	var share := dodge_share(at.x - hero.x, 150.0, d.dodge_from)
 	var side := dodge_side(i, 1.0 if (dy > 0.0 or (absf(dy) < 1.0 and i % 2 == 0)) else -1.0, share > 0.0)
+	if share > 0.0 and side * dy < -d.hero_clear * 0.6:  # 영웅이 달려 줄을 가로질렀다
+		side = turn_side(i)
 	var room := d.hero_clear * (1.67 if side > 0.0 else 1.55)  # 위로 비킨 말은 발굽 그림자가 영웅 머리에 얹히지 않게 영웅 키만큼
-	at.y += dodge_ease(i, Vector2(0.0, maxf(room - side * dy, 0.0) * side * share), d.dodge_step, _gait.steps if _gait.grounded else -1).y
+	at.y += dodge_ease(i, Vector2(0.0, maxf(room - side * dy, 0.0) * side * share), d.dodge_step, _gait.steps if _gait.grounded else LOOSE).y
 	return at
 
 
@@ -170,8 +173,8 @@ func _paint_trails(u: float, v: Rect2) -> void:
 
 
 ## 앞으로 겨눈 창끝: 손 앞으로 뻗은 짧은 먹 획.
-func _lance(at: Vector2, sc: float) -> void:
+func _lance(at: Vector2, sc: float, see: float) -> void:
 	if d.lance_tex == null:
 		return
 	var c := at + Vector2(62.0 + d.lance_len * 0.5, -170.0) * sc
-	_lances.quad(c, Vector2(d.lance_len, d.lance_len * 0.13) * sc, 0.12, d.lance_color)
+	_lances.quad(c, Vector2(d.lance_len, d.lance_len * 0.13) * sc, 0.12, Color(d.lance_color, d.lance_color.a * see))

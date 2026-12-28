@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="InfantryWallSceneData" format=3]
 
-; 신라 400 고구려 보병 벽 (33 → 35): 자세 셋(방패·창·깃발)의 달리기 여덟 칸 시트(tools/art/make_goguryeo_foot.py)에서 군사 열여섯이 저마다 다른 때에 발을 떼며 밀고 오른다.
+; 신라 400 고구려 보병 벽 (33 → 35): 자세 셋(방패·창·깃발)의 달리기 여덟 칸 시트(tools/art/make_goguryeo_foot.py)에서 군사 열여섯(과 화면 옆 밖의 여섯)이 저마다 다른 때에 발을 떼며 밀고 오른다.
 ; 발밑은 땅이면 마른 붓 먼지, 강가 바닥 그림의 물 자리면 물보라.
 [ext_resource type="Script" path="res://scripts/data/infantry_wall_scene_data.gd" id="1_w"]
 [ext_resource type="Script" path="res://scripts/data/set_piece_crowd_data.gd" id="2_cd"]

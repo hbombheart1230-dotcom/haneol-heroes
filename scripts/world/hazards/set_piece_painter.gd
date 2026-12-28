@@ -4,6 +4,7 @@ extends RefCounted
 ## AllyShow가 예고 시작에 begin(), 그릴 때마다 paint(part)를 부른다 (HULL = 적·영웅 몸 아래, FIRE = 위 — body_under일 때 둘로).
 ## 판정은 하지 않는다: 때와 자리는 sweep()의 획을 읽어 그림과 판정이 같은 순간에 닿게 한다. 순환 참조를 만들지 않게 느슨한 타입.
 
+const LOOSE := -(1 << 40)  ## dodge_ease의 step: 발이 떠 있다 (디딤 번호는 바퀴가 음수면 음수도 된다)
 const HOLD := 40.0  ## 디딘 발을 닿은 자리로 되돌릴 수 있는 px (더 당기면 다리가 늘어나 보인다)
 
 var show: Node2D
@@ -62,12 +63,12 @@ func turn_side(i: int) -> float:
 
 
 ## 비킴 양이 한 틀에 확 바뀌지 않게(최대 most px) 목표를 부드럽게 따라간다 (신라·4군·만주 같은 방식).
-## step = 지금 디딘 디딤 번호 (안 디뎠으면 -1): 디딘 동안은 발을 그 자리에 붙들 수 있는 만큼만 비키고, 나머지는 다음 걸음에 비킨다.
-func dodge_ease(i: int, target: Vector2, most: float = 40.0, step: int = -1) -> Vector2:
+## step = 지금 디딘 디딤 번호 (안 디뎠으면 LOOSE): 디딘 동안은 발을 그 자리에 붙들 수 있는 만큼만 비키고, 나머지는 다음 걸음에 비킨다.
+func dodge_ease(i: int, target: Vector2, most: float = 40.0, step: int = LOOSE) -> Vector2:
 	var old: Vector2 = _eases.get(i, Vector2.ZERO)
 	var cur := old.move_toward(old.lerp(target, 0.5), most)
 	var p: Array = _plants.get(i, [])
-	if step >= 0 and not p.is_empty() and p[0] == step:
+	if step != LOOSE and not p.is_empty() and p[0] == step:
 		cur = (p[4] as Vector2) + (cur - (p[4] as Vector2)).limit_length(HOLD - 4.0)
 	if target == Vector2.ZERO and cur.length() < 0.5:
 		_eases.erase(i)

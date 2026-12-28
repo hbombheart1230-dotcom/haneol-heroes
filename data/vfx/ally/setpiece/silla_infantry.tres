@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="AllyShowData" format=3]
 
-; 신라 400 고구려 보병 벽의 모습 (33): 군사 열여섯(35, 전에는 서른둘)이 화면 폭 가득 아래 → 위로 북 세 번에 세 걸음 (silla_wall.tres, InfantryWallPainter). atlas는 AllyShow가 비면 안 그려서 그대로 둔다.
+; 신라 400 고구려 보병 벽의 모습 (33): 군사 열여섯(35, 전에는 서른둘. 화면 옆 밖에 여섯 더)이 화면 폭 가득 아래 → 위로 북 세 번에 세 걸음 (silla_wall.tres, InfantryWallPainter). atlas는 AllyShow가 비면 안 그려서 그대로 둔다.
 [ext_resource type="Script" path="res://scripts/data/ally_show_data.gd" id="1_s"]
 [ext_resource type="Texture2D" path="res://assets/vfx/ally/ally_fx.png" id="2_a"]
 [ext_resource type="Resource" path="res://data/vfx/ally/setpiece/silla_wall.tres" id="3_scene"]
