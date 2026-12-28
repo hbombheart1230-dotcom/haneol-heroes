@@ -50,8 +50,13 @@ func test_marks_only_the_woken() -> void:
 	assert_float(far._stun_left).is_equal_approx(2.0, 0.001)
 	assert_float(awake._stun_left).is_equal(0.0)
 	var fx := _shown(horn)
-	assert_int(fx.size()).is_equal(1)
-	assert_int((fx[0] as HornWakeFx).strokes.items.size()).is_equal(4)  # 소리 결 둘 + 발밑 둘
+	assert_int(fx.size()).is_equal(2)  # 소리 결, 발밑 자국
+	assert_int((fx[0] as HornWakeFx).strokes.items.size()).is_equal(2)
+	var foot := (fx[1] as HornWakeFx).strokes.items
+	assert_int(foot.size()).is_equal(2)
+	for i in 2:
+		var mid: Vector2 = (foot[i]["o"] as Vector2) + (foot[i]["to"] as Vector2) * 0.5
+		assert_float(mid.distance_to([a, b][i].global_position)).is_less(a.body_radius * 1.6)
 
 
 func test_nothing_without_a_wake() -> void:
@@ -74,13 +79,15 @@ func test_crowd_is_capped_and_fades() -> void:
 		_spawn("yodong_soldier", Vector2.from_angle(TAU * i / 14.0) * 150.0, 2.0)
 	EnemyAura.wake(horn, 0.5)
 	var d := horn.data.aura.wake_look
-	var fx := _shown(horn)[0] as HornWakeFx
-	assert_int(d.sound_max + d.foot_max).is_less_equal(d.strokes.max_count)
-	assert_int(fx.strokes.items.size()).is_equal(d.sound_max + d.foot_max)
-	fx._process(0.4)
-	assert_bool(fx.is_queued_for_deletion()).is_false()
-	fx._process(1.0)
-	assert_bool(fx.is_queued_for_deletion()).is_true()
+	var want := [d.sound_max, d.foot_max]
+	for i in 2:
+		var fx := _shown(horn)[i] as HornWakeFx
+		assert_int(want[i]).is_less_equal([d.sound, d.foot][i].max_count)
+		assert_int(fx.strokes.items.size()).is_equal(want[i])
+		fx._process(0.4)
+		assert_bool(fx.is_queued_for_deletion()).is_false()
+		fx._process(1.0)
+		assert_bool(fx.is_queued_for_deletion()).is_true()
 
 
 func test_shader_is_warmed() -> void:

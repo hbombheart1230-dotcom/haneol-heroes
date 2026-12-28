@@ -17,6 +17,7 @@
 [ext_resource type="Script" path="res://scripts/data/aura_stroke_set.gd" id="stroke_set"]
 [ext_resource type="Script" path="res://scripts/data/horn_wake_data.gd" id="wake_look"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/murongxi_hero/blizzard/hook_blizzard_band.png" id="wind_brush"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_stroke_c.png" id="foot_brush"]
 
 [sub_resource type="Resource" id="Horn_call"]
 script = ExtResource("2_attack")
@@ -37,7 +38,7 @@ live_anim = &"l1_attack"
 [sub_resource type="Resource" id="WakeStroke"]
 script = ExtResource("stroke_set")
 painted = ExtResource("wind_brush")
-max_count = 13
+max_count = 3
 life = 0.85
 draw_on = 0.16
 dry_frac = 0.35
@@ -50,9 +51,27 @@ light = Color(0.96, 0.985, 1, 1)
 mid_from = 0.05
 mid_to = 0.4
 
+[sub_resource type="Resource" id="WakeFoot"]
+script = ExtResource("stroke_set")
+painted = ExtResource("foot_brush")
+max_count = 10
+life = 0.8
+draw_on = 0.14
+dry_frac = 0.4
+width = 24.0
+drift = 0.0
+wobble = 0.0
+opacity = 0.95
+ink = Color(0.0941, 0.1608, 0.2118, 1)
+mid = Color(0.62, 0.81, 0.9, 1)
+light = Color(0.96, 0.985, 1, 1)
+mid_from = 0.05
+mid_to = 0.4
+
 [sub_resource type="Resource" id="WakeLook"]
 script = ExtResource("wake_look")
-strokes = SubResource("WakeStroke")
+sound = SubResource("WakeStroke")
+foot = SubResource("WakeFoot")
 
 [sub_resource type="Resource" id="Aura"]
 script = ExtResource("2_aura")
