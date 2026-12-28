@@ -54,6 +54,4 @@ strike_pitch = 0.9
 sweep = SubResource("Sweep")
 show = ExtResource("3_show")
 call_icon = ExtResource("call_icon")
-call_icon_center = Vector2(0.5, 0.5)
-call_icon_zoom = 1.0
 call_name = "숲 매복"
