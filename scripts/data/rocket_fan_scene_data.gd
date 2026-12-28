@@ -26,10 +26,11 @@ extends SetPieceSceneData
 @export var rocket_width: float = 8.5
 @export var rocket_tex: Texture2D  ## 대 (brush_line)
 @export var shaft_color: Color = Color(0.82, 0.7, 0.5, 1.0)
-@export var tube_color: Color = Color(0.7, 0.2, 0.12, 1.0)  ## 화약통 (대의 앞쪽 3분의 1)
+@export var tube_color: Color = Color(0.4, 0.31, 0.23, 1.0)  ## 화약통 (종이를 만 통: 흙빛. 빨강은 적 예고만 쓴다)
+@export var tip_color: Color = Color(0.74, 0.78, 0.84, 1.0)  ## 쇠 촉
 @export var flame_tex: Texture2D  ## 불꼬리 (brush_splat)
 @export var flame_color: Color = Color(1.0, 0.62, 0.2, 0.95)
-@export var flame_size: float = 60.0
+@export var flame_size: Vector2 = Vector2(74.0, 34.0)  ## 뒤로 길게 뿜는 불꼬리
 
 @export_group("터짐 (닿은 자리)")
 @export var burst_y: Vector2 = Vector2(0.1, 0.4)  ## 쓸어 가는 주화가 터지는 높이 (화면 높이 몫, 발마다)
@@ -41,15 +42,18 @@ extends SetPieceSceneData
 @export var burst_edge: float = 0.12  ## 화면 양옆 이만큼(폭 몫)은 터뜨리지 않음
 @export var fire_radius: Vector2 = Vector2(24.0, 52.0)  ## 불꽃 반지름 (노량 불과 같음)
 @export var fire_colors: Array[Color] = [Color(1.0, 0.52, 0.12), Color(1.0, 0.66, 0.24), Color(0.95, 0.42, 0.1)]  ## 속 밝은 노랑~주황, 끝 짙은 주황 (색마다 점 색을 기억하니 투명도는 바꾸지 않음)
-@export var burst_sparks: int = 7  ## (안 씀)
+@export var soot_color: Color = Color(0.06, 0.05, 0.045, 0.62)  ## 불 밑 바닥의 그을음 (먹 획, 몸 아래 층)
+@export var soot_size: Vector2 = Vector2(190.0, 74.0)
+@export var soot_life: float = 1.0  ## 터진 뒤 그을음이 걷히기까지 (초)
 
 @export_group("연기")
-@export var smoke_tex: Texture2D  ## 흰 연기 띠 (ink_wash)
-@export var smoke_color: Color = Color(0.95, 0.94, 0.9, 0.55)
+@export var smoke_tex: Texture2D  ## 붓 연기 가닥들 (세로로 smoke_rows줄: 왼쪽 = 말려 풀린 꼬리, 오른쪽 = 가는 머리)
+@export var smoke_rows: int = 3
+@export var smoke_color: Color = Color(0.95, 0.94, 0.9, 0.6)
 @export var smoke_life: Vector2 = Vector2(0.5, 0.9)  ## 연기 꼬리가 남는 시간 (초, 발마다)
-@export var smoke_width: Vector2 = Vector2(5.0, 11.0)  ## 반폭
-@export var smoke_points: int = 10
-@export var smoke_drift: float = 55.0  ## 연기가 뒤로 갈수록 옆으로 구불거리는 크기 (px)
+@export var smoke_width: Vector2 = Vector2(34.0, 60.0)  ## 반폭 (그림이 머리 쪽으로 스스로 가늘어진다)
+@export var smoke_points: int = 12
+@export var smoke_drift: float = 26.0  ## 연기가 뒤로 갈수록 옆으로 구불거리는 크기 (px)
 @export var shake: float = 0.2  ## 쓸기 시작과 마지막 한꺼번에에 한 번씩
 @export var seed_value: int = 1433
 @export var after: float = 0.6

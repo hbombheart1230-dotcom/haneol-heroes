@@ -49,8 +49,8 @@ func quad(c: Vector2, size: Vector2, ang: float, col: Color, flip_x: bool = fals
 	_idx[k + 5] = o + 3
 
 
-## 점 줄을 따라 이어진 띠: 점마다 반폭 half[i]와 색 cols[i], 그림 가로가 처음 → 끝으로.
-func strip(points: PackedVector2Array, half: PackedFloat32Array, cols: PackedColorArray) -> void:
+## 점 줄을 따라 이어진 띠: 점마다 반폭 half[i]와 색 cols[i], 그림 가로가 처음 → 끝으로. v0~v1 = 그림에서 쓰는 줄 (뒤집으면 위아래 뒤집힘).
+func strip(points: PackedVector2Array, half: PackedFloat32Array, cols: PackedColorArray, v0: float = 0.0, v1: float = 1.0) -> void:
 	var n := points.size()
 	if n < 2:
 		return
@@ -61,7 +61,7 @@ func strip(points: PackedVector2Array, half: PackedFloat32Array, cols: PackedCol
 		var nrm := (b - a).orthogonal().normalized() * half[k]
 		var ux := float(k) / float(n - 1)
 		_pts.append_array([points[k] - nrm, points[k] + nrm])
-		_uvs.append_array([Vector2(ux, 0), Vector2(ux, 1)])
+		_uvs.append_array([Vector2(ux, v0), Vector2(ux, v1)])
 		_cols.append_array([cols[k], cols[k]])
 		if k > 0:
 			var i := o + k * 2

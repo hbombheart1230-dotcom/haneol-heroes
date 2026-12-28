@@ -39,5 +39,6 @@ extra_spots = 8
 extra_spread = Vector2(440, 280)
 moment = ExtResource("9_moment")
 launch_gap = 90.0
+body_under = true
 act = ExtResource("9_beats")
 sound = ExtResource("9_sound")
