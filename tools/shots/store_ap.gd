@@ -356,7 +356,7 @@ func _finish() -> void:
 func _encode() -> void:
 	var out: Array = []
 	var rc := OS.execute("ffmpeg", ["-v", "error", "-y", "-framerate", "%d" % int(_fps / _every), "-i", _out + "/big/s_%04d.jpg",
-		"-vf", "scale=out_range=tv,format=yuv420p", "-c:v", "libx264", "-crf", "14", "-preset", "medium", _out + "/clip.mp4"], out, true)
+		"-vf", "scale=out_range=tv,format=yuv420p", "-c:v", "libx264", "-crf", OS.get_environment("HH_SHOT_CRF") if OS.get_environment("HH_SHOT_CRF") != "" else "14", "-preset", "medium", _out + "/clip.mp4"], out, true)
 	print("[store] ffmpeg rc %d %s" % [rc, "".join(out).left(300)])
 	if rc == 0 and FileAccess.file_exists(_out + "/clip.mp4"):
 		for n in DirAccess.get_files_at(_out + "/big"):
