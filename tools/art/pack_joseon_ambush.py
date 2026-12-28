@@ -1,5 +1,5 @@
 """4군 매복 조선 군사 시트 (35): Codex image_gen 원본을 한 장으로 묶는다.
-가로 12칸 = 달리기 8(오른발 닿음·눌림·차고 오름·뜸, 왼발 같은 넷) · 벰 4, 세로 3줄 = 군사 셋(칼 · 창 · 큰 칼).
+가로 12칸 = 오른발 달리기 4(닿음·눌림·차고 오름·뜸) · 벰 4 · 왼발 달리기 4 (벰 칸은 대마도 목책도 쓰니 자리를 옮기지 않는다), 세로 3줄 = 군사 셋(칼 · 창 · 큰 칼).
 벰은 첫 원본(4 x 3칸)의 둘째 줄, 달리기는 run 원본(4 x 2칸). 달리기는 닿은 발끝을 TOES에 맞춘다 — RunGaitData.toes와 같은 값(212/256배)이라 게임에서 발이 땅에 박힌다.
 쓰는 법: python tools/art/pack_joseon_ambush.py <원본 셋> <달리기 셋> <낼 곳.png>
 """
@@ -85,7 +85,7 @@ def main():
     for row in range(n):
         old = keyed(src[row])
         for i, im in enumerate(runs(tone(keyed(src[n + row]), old))):
-            sheet.paste(im, (i * CELL[0], row * CELL[1]))
+            sheet.paste(im, ((i if i < 4 else i + 4) * CELL[0], row * CELL[1]))
         body = [im for im, _ in cells(old)]
         k = TALL / body[0].height
         for i, im in enumerate(body[4:8]):
@@ -98,7 +98,7 @@ def main():
             if min(at) < 0 or at[0] + im.width > CELL[0]:
                 print("칸을 넘침", row, i, at, im.size)
             part.paste(im, at)
-            sheet.paste(part, ((8 + i) * CELL[0], row * CELL[1]))
+            sheet.paste(part, ((4 + i) * CELL[0], row * CELL[1]))
     sheet.save(out, optimize=True)
 
 

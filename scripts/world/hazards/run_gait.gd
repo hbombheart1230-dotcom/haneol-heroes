@@ -30,6 +30,11 @@ func _init(data: RunGaitData, side_: float, scale_: float) -> void:
 	_s = _edge(1)  # 출발은 눌린 몸에서 차고 오른다
 
 
+## 지금 자세가 시트 줄에서 몇 째 칸인가.
+func column() -> int:
+	return d.first + cell if cell < 4 else d.second + cell - 4
+
+
 ## 한 걸음(발 하나)에 나가는 거리. 한 바퀴는 두 걸음.
 func step_length() -> float:
 	return d.lead + d.toes.x - d.toes.z + d.push + d.flight

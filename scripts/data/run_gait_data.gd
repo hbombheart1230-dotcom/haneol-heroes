@@ -3,7 +3,8 @@ extends Resource
 ## 여덟 자세 달리기 (35 사용자 12-28 "이동할때 떠보이는거 다 바꿔"): 오른발 닿음·눌림·차고 오름·뜸, 왼발 닿음·눌림·차고 오름·뜸.
 ## 거리는 모두 크기 1로 그릴 때의 화면 px. 닿은 칸마다 발끝이 몸(칸의 foot)에서 앞으로 얼마나 있는지를 알면 땅에 박힌 발에서 몸이 얼마나 나갔는지 나온다.
 
-@export var first: int = 0  ## 시트 줄 안에서 닿음 첫 칸
+@export var first: int = 0  ## 시트 줄 안에서 오른발 네 칸의 첫 칸
+@export var second: int = 8  ## 왼발 네 칸의 첫 칸 (사이의 넷은 벰)
 @export var toes: Vector3 = Vector3(36.4, 1.7, -26.9)  ## 닿음·눌림·차고 오름 칸의 발끝 (몸에서 앞으로 px)
 @export var lead: float = 12.0  ## 발이 땅에 닿고 닿음 그림이 딱 맞을 때까지 나가는 거리
 @export var push: float = 10.0  ## 차고 오름 그림이 딱 맞은 뒤 발이 떨어질 때까지

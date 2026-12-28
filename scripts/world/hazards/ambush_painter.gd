@@ -131,7 +131,7 @@ func _man(i: int, m: AmbushPlan.Man, u: float, o: Vector2, low: float) -> void:
 		_crowd.stride(row + d.cut_first + _cut[i], at, m.side, sc, tone, Vector2.ZERO, d.gait.hip)
 	else:
 		var tall := 0.94 if u < m.go_u + d.crouch else 1.0
-		_crowd.stride(row + d.gait.first + g.cell, at - Vector2(0, g.up), m.side, sc, tone, g.lean, d.gait.hip, tall)
+		_crowd.stride(row + g.column(), at - Vector2(0, g.up), m.side, sc, tone, g.lean, d.gait.hip, tall)
 	for p in g.puffs:
 		var q := (u - p.z) / (d.dust_time * maxf(p.w, 0.8))
 		if q < 1.0:

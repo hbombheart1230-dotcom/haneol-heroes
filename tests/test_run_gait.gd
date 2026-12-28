@@ -118,7 +118,14 @@ func test_men_stop_to_cut() -> void:
 	assert_float(x.call(0.001)).is_equal_approx(x.call(d.rest - 0.001), 0.5)
 	assert_int(AmbushPlan.cut_cell(d, m, m.hit_u - d.wind + 0.001)).is_equal(0)
 	assert_int(AmbushPlan.cut_cell(d, m, m.hit_u + d.rest + 0.001)).is_equal(-1)
-	assert_int(d.crowd.cells.x).is_equal(d.cut_first + d.cut_frames)
+	var used := {}  # 달리기 여덟 칸과 벰 네 칸이 겹치지 않고 한 줄을 채운다
+	for k in d.cut_frames:
+		used[d.cut_first + k] = true
+	var g := RunGait.new(d.gait, 1.0, 1.0)
+	for k in 8:
+		g.cell = k
+		used[g.column()] = true
+	assert_int(used.size()).is_equal(d.crowd.cells.x)
 
 
 class Host:

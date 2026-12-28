@@ -4,9 +4,9 @@ extends SetPieceSceneData
 ## 저마다 한 적을 골라 한 발 미끄러지며 멈춰 베고 → 다시 차고 나가 반대쪽으로 사라진다. 달리기는 땅에 붙은 여덟 자세 (RunGaitData). 군사 한 명씩 나오는 때·빠르기·크기·치는 때가 다르다.
 ## 판정은 양옆에서 가운데로 가는 획 둘(strokes[0] 왼쪽, [1] 오른쪽): 졸병은 그 자리의 획이 닿는 때에 쓰러지고, 군사의 칼끝도 그때 닿는다.
 
-@export var crowd: SetPieceCrowdData  ## 옆모습(오른쪽) 시트: 한 줄 = 군사 하나 (칼·창·큰 칼), 칸 = 달리기 8 → 벰 4. 왼쪽을 볼 때는 뒤집는다
+@export var crowd: SetPieceCrowdData  ## 옆모습(오른쪽) 시트: 한 줄 = 군사 하나 (칼·창·큰 칼), 칸 = 오른발 달리기 4 · 벰 4 · 왼발 달리기 4. 왼쪽을 볼 때는 뒤집는다
 @export var gait: RunGaitData
-@export var cut_first: int = 8  ## 벰 첫 칸 (줄 안에서)
+@export var cut_first: int = 4  ## 벰 첫 칸 (줄 안에서)
 @export var cut_frames: int = 4
 @export var cut_strike: int = 2  ## 칼이 닿는 칸 (첫 칸 = 0)
 @export var wind: float = 0.1  ## 칼이 닿기 전 멈춰 서며 칼을 드는 시간 (초)
