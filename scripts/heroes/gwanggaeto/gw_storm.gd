@@ -319,7 +319,7 @@ func _overhead(from: Vector2) -> void:
 	for limb in LIMBS:
 		side = -side
 		var at := from + up * limb.x
-		_arcs.put(_along(at, at + up.normalized().rotated(side * VfxRng.range_f(0.55, 1.1)) * limb.y * VfxRng.range_f(0.8, 1.2)), _now, FALL * 0.3, _pick(&"arc"), 3.0, VfxRng.f(), 0.16)  # 줄기와 함께 꺼진다
+		_arcs.put(_along(at, at + up.normalized().rotated(side * VfxRng.range_f(0.55, 1.1)) * limb.y * VfxRng.range_f(0.8, 1.2)), _now, -0.03, _pick(&"arc"), 3.0, VfxRng.f(), 0.12)  # 줄기가 뻗은 뒤에 갈라지고 함께 꺼진다
 
 
 ## 튀는 벼락 (낙뢰 변형) 1: 적에게서 옆 적으로 번갯줄 하나가 발밑으로 달려가고, 가는 불씨로 남는다. 반환: 그림 벌 (번쩍일 때 같은 획).
