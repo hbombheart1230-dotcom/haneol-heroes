@@ -234,7 +234,7 @@ func test_defeat_line_replaces_a_fresh_line_at_once() -> void:
 
 ## 대사는 모든 가장자리 물듦(우두머리 띠·맞음·부르기) 위, 설정 화면 아래에 그린다 (12-28 끝 글자가 묻힘).
 func test_line_is_drawn_above_every_screen_edge() -> void:
-	var v := _run(&"yi_sun_sin")
+	var v := await _run(&"yi_sun_sin")
 	var hud := v.main.get_node("HUD")
 	CallEdge.flash(v.main.spawner, Vector2.RIGHT)  # 싸움 중에 처음 만들어진다
 	assert_object(v.get_parent()).is_same(hud)
