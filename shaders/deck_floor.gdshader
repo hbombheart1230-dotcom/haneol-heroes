@@ -41,6 +41,6 @@ void fragment() {
 	edge = mix(edge, -0.1, leave);
 	float a = 1.0 - smoothstep(edge - fade_px * 0.6, edge + fade_px * 0.4, d);
 	float in_x = min(UV.x, 1.0 - UV.x) - side * smoothstep(0.23, 0.36, d) + 0.03 * (1.0 - smoothstep(0.0, 0.1, d)) + 0.04 * plank * smoothstep(0.02, 0.1, d);
-	a *= smoothstep(0.0, 0.04, in_x) * wood_show;
+	a *= smoothstep(0.0, 0.04, in_x) * wood_show * (1.0 - smoothstep(0.45, 0.8, leave));  // 물러나며 먹이 묽어진다 (끝에 널 한 줄이 계단 위에 떠 남지 않게)
 	COLOR = mix(rail, vec4(wood, a), smoothstep(-0.004, 0.004, r));
 }
