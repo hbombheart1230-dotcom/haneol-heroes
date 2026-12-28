@@ -134,7 +134,7 @@ func show_fire(seen: Rect2) -> void:
 			quiet[i] = 0.0
 		var px := _cell[i] * 4
 		if on:
-			data[px] = 255
+			data[px] = int(lerpf(128.0, 255.0, ebb(g.age[i], fire.data.burn_time, lot(i, 41))))  # 반 넘으면 타는 칸, 나머지는 아직 잘 타는 정도
 			quiet[i] = move_toward(quiet[i], float(hush[i]), dt * 5.0)
 			data[px + 3] = int(quiet[i] * 255.0)
 		elif g.state[i] == FireGrid.State.ASH:
@@ -182,8 +182,9 @@ func _grow(i: int, dt: float, out: Array) -> void:
 	var g := fire.grid
 	var c := fire.data.cell
 	var side := [g.edge(i, Vector2i.LEFT), g.edge(i, Vector2i.RIGHT), g.edge(i, Vector2i.UP), g.edge(i, Vector2i.DOWN)]
-	var left := fire.data.burn_time - g.age[i]
-	var on := clampf(0.6 + g.age[i] * 2.0, 0.0, 1.0) * lerpf(0.55, 1.0, clampf(left / 0.8, 0.0, 1.0))  # 데는 동안은 끝까지 불이 보인다
+	var on := clampf(0.6 + g.age[i] * 2.0, 0.0, 1.0) * lerpf(0.45, 1.0, ebb(g.age[i], fire.data.burn_time, lot(i, 41)))  # 데는 동안은 끝까지 불이 보인다
+	var back := lot(i, 43) * c * 0.3  # 가장자리 칸마다 불길이 물러선 정도: 칸 줄을 따라 한 줄로 서지 않게 (37)
+	var grand := lerpf(0.55, 1.15, lot(i, 47))  # 가장자리 칸마다 불의 키: 낮은 데와 솟는 데
 	for q in 4:
 		_open[i * 4 + q] = float(side[q]) if heat[i * TUFTS] < 0.0 else move_toward(_open[i * 4 + q], float(side[q]), dt * 3.0)
 	for j in TUFTS:
@@ -192,14 +193,20 @@ func _grow(i: int, dt: float, out: Array) -> void:
 		var k := i * TUFTS + j
 		heat[k] = want if heat[k] < 0.0 else move_toward(heat[k], want, dt * 1.6)
 		if heat[k] > 0.08:
-			var size := heat[k] * on
+			var size := heat[k] * on * lerpf(1.0, grand, clampf((heat[k] - INNER) / 0.3, 0.0, 1.0))
 			var half := c * 0.5 - wide(size) * 0.42  # 트인 옆으로는 맞는 칸을 넘지 않게
 			var ox := minf(_open[i * 4 + int(s.x > 0.0)] / 0.55, 1.0)
 			var oy := minf(_open[i * 4 + 2 + int(s.y > 0.0)] / 0.55, 1.0)
 			s.x *= lerpf(1.0, half * 2.0 / c * lerpf(0.4, 1.0, lot(i, j + TUFTS)), ox)  # 트인 옆의 불길이 한 줄로 서지 않게 (33), 위아래도 (34)
 			s.y *= lerpf(1.0, lerpf(0.4, 1.0, lot(i, j + TUFTS * 2)), oy)
+			s -= s.sign() * Vector2(minf(back * ox, absf(s.x)), minf(back * oy, absf(s.y)))
 			s = s.limit_length(lerpf(c, c * 0.38, minf(ox, oy)))  # 두 쪽이 트인 모서리는 둥근 선 안에
 			out.append([g.at[i] + s, size, _seed + k * 0.37])
+
+
+## 꺼져 갈 때 아직 잘 타는 정도 1 → 0 (순수): 칸마다 다른 때(꺼지기 0.5~3초 앞)부터 낮아져 군데군데 먼저 사그라든다 (37). 꺼지는 때와 데는 때는 그대로.
+static func ebb(age: float, burn_time: float, luck: float) -> float:
+	return clampf((burn_time - age) / lerpf(0.5, 3.0, luck), 0.0, 1.0)
 
 
 static func wide(size: float) -> float:
