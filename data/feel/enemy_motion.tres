@@ -3,6 +3,9 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_motion_data.gd" id="1_em"]
 [ext_resource type="Resource" path="res://data/feel/enemy_gait.tres" id="2_gait"]
 
+[ext_resource type="Resource" path="res://data/vfx/hit/mount_brace.tres" id="mount_brace"]
+
 [resource]
 script = ExtResource("1_em")
 gait = ExtResource("2_gait")
+mount_brace = ExtResource("mount_brace")

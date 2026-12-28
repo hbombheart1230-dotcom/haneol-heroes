@@ -25,6 +25,7 @@ static func on_damaged(e: Enemy, applied: int) -> void:
 		if not e.soft_hit:
 			e.freeze(feel.freeze_for(applied) * BossHitTier.shake_mult(e, applied))  # 대장: 단계마다 멈칫(떨림) 길이 (맞은 대장만)
 			EnemyHitLean.on_hit(e, applied, away)  # 적장: 칼 가는 쪽으로 몸이 넘어간다 (그림만, 12-23)
+			MountSteady.on_hit(e)  # 말: 큰 타를 네 발로 버티며 흙 (그림만, 35)
 			BossHitTier.flinch(e, applied)  # 대장: 단계마다 움찔 크기 (갑옷 작게, 휘청·기꺾 크게) — on_hit 앞에서 이 타의 배율만
 			if e.reaction and e.reaction.on_hit(applied, e.health.max, e._last_hit_dir, e.hit_crowd, e.hit_power) and e.sprite:
 				EnemySprite.start_hit(e)  # 멈춤 동안 첫 프레임, 멈춤 뒤 나머지 (R1)
