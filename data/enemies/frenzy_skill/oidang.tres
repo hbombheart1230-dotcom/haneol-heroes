@@ -34,11 +34,17 @@ script = ExtResource("3_debuff")
 kind = 5
 seconds = PackedFloat32Array(0.65, 0.75, 0.8)
 fling_px = PackedFloat32Array(420, 560, 640)
+fling_tilt = 78.0
+fling_rise = 0.4
+recoil = Vector2(0, 0.22)
+burst_strokes = 4
 hell_follow = SubResource("Leap")
 break_reel = 0.8
-word = "날아갈 때 내달려라!"
+word = "튕기면 되돌아 내달려라!"
+win_word = "되돌아왔다!"
+word_lead = 0.8
 word_px = 72
-word_y = 0.74
+word_y = 0.2
 palette = ExtResource("moss")
 
 [sub_resource type="Resource" id="Belly"]

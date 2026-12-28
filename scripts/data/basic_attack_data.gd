@@ -100,6 +100,11 @@ extends Resource
 @export var manual_aim_far: float = 0.0
 ## 화면 안 적만 겨눔 (AimView): 보이는 화면 + 이 여백(px) 밖 적은 평타가 고르지 않는다. -1 = 끔 (세종 12-16).
 @export var aim_on_screen_margin: float = -1.0
+## 끝까지 붙잡는 던지는 영웅(aim_keep 2)의 먼 평타 (세종 33, 사용자 12-28 "세로 끝까지", "안보여도 쳐 그냥 감으로"). 0 = 끔.
+## 차례: ① ranged_range 안의 보이는 적 (앞쪽 먼저, 예전 그대로) → ② aim_reach_seen 안의 보이는 적 가운데 가까운 것 →
+## ③ 화면 밖이라도 aim_reach 안의 가까운 적 (AimView.fights: 싸우러 오는 적만). 넷째 기술·동료·대장 창은 ranged_range를 그대로 쓴다.
+@export var aim_reach: float = 0.0
+@export var aim_reach_seen: float = 0.0
 ## 앞쪽 우선 겨누기 (시험판 6 세종 "뒤로 쏘기", 사용자 안 2): 거리에 각도 벌점을 곱해 가장 낮은 적을 겨눈다.
 ## 점수 = 거리 × (1 + 이 값 × (1 − cos θ) / 2), θ = 걷는 쪽(서 있으면 몸 방향)과 적 사이 각. 바로 뒤 적은 거리 × (1 + 이 값).
 ## 0이면 끔 = 예전처럼 가장 가까운 적 (다른 영웅 그대로). 사거리 판정은 실제 거리.
