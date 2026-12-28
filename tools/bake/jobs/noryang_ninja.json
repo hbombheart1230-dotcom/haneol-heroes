@@ -2,6 +2,7 @@
   "name": "noryang_ninja",
   "model": "res://assets/models/meshy/noryang_ninja/web.glb",
   "ortho_size": 2.2,
+  "live3d_room": 1.5,
   "frame": 160,
   "style": "ink",
   "ink": {
