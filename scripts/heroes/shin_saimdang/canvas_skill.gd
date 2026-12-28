@@ -2,6 +2,7 @@ class_name CanvasSkill
 extends SkillDef
 ## 사임당 · 화폭 펼치기(가칭): 충전한 만큼 큰 화폭을 펼쳐 안의 적을 그림 속에 가두고(기절), 잠시 뒤 피해.
 
+const RING_OVER := 0.3  ## 끝을 두른 먹 고리가 조임이 끝난 뒤 남는 초
 const MARK_DRY := 2.5  ## 넓게를 고르면 먹 자국의 그림은 이만큼 빨리 마른다
 
 @export var min_radius: float = 160.0
@@ -135,8 +136,8 @@ func open(ctx: SkillContext, c: float, center: Vector2) -> TrapRun:
 			trapped.append(en)
 	_with_flair(1, func() -> void: ctx.impact(center, Vector2.ZERO, minf(r, art_max * 0.5), -1.0, center, r))  # 무대 장치(화약통)는 맞는 반경 그대로. 두루마리가 가두는 동안 가운데부터 양옆으로 펼쳐진다 (판정 크기)
 	if ctx.fx and range_rings:
-		ctx.fx.add_ring(center, r, delay + 0.3, fx_color)
-		ctx.fx.add_ring(center, r * 0.97, delay + 0.3, Color(Ink.INK, 0.6))
+		ctx.fx.add_ring(center, r, delay + RING_OVER, fx_color)
+		ctx.fx.add_ring(center, r * 0.97, delay + RING_OVER, Color(Ink.INK, 0.6))
 	if hold_rim > 0:
 		CanvasHold.start(ctx, center, r, trapped, hold_for(c), fx_color)
 	var n := hits_for(c)
@@ -213,7 +214,7 @@ func _beat(ctx: SkillContext, center: Vector2, r: float, last: bool) -> void:
 	if last or not SkillRows.packed(vfx_level):  # 패를 고르면 박자마다 커지고 잦아지는 물결 고리가 희게 이어져 두루마리를 덮는다
 		_with_flair(1, func() -> void: Feedback.vfx_burst(final_vfx if last else beat_vfx, center, Vector2.ZERO, vfx_level, r))
 	elif ctx.fx:
-		ctx.fx.pinch_rings(center)  # 대신 끝을 두른 먹 고리가 조임마다 안으로 조인다 (12-28)
+		ctx.fx.pinch_rings(center, delay + RING_OVER)  # 대신 끝을 두른 먹 고리가 조임마다 안으로 조인다 (12-28)
 	FxCoverage.cap_k = 1.0
 	ctx.hit_stop(final_stop if last else beat_stop)
 	ctx.shake(final_shake if last else beat_shake)

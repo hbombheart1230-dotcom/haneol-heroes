@@ -31,10 +31,10 @@ func add_ring(pos: Vector2, radius: float, duration: float, color: Color, countd
 		"countdown": countdown, "edge": edge, "tex": tex, "size": size})
 
 
-## pos에 그려 둔 고리를 한 번 안으로 조인다: 새 고리 없이 같은 먹 고리가 PINCH_TIME초 동안 짙어지며 오므라들었다 돌아온다 (화폭의 조임, 12-28).
-func pinch_rings(pos: Vector2) -> void:
+## pos에 duration초로 그려 둔 고리(같은 자리의 다른 고리는 빼고)를 한 번 안으로 조인다: 새 고리 없이 같은 먹 고리가 PINCH_TIME초 동안 짙어지며 오므라들었다 돌아온다 (화폭의 조임, 12-28).
+func pinch_rings(pos: Vector2, duration: float) -> void:
 	for f in _fx:
-		if f["kind"] == "ring" and f["pos"] == pos:
+		if f["kind"] == "ring" and f["pos"] == pos and is_equal_approx(f["dur"], duration):
 			f["pinch"] = f["t"]
 
 

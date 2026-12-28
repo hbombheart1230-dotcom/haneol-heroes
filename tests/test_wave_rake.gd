@@ -217,6 +217,25 @@ func test_counter_blades_rake() -> void:
 	assert_int(n).is_equal(4)
 
 
+## 화폭 패를 고르면 조임마다 끝의 먹 고리만 조인다 (12-28): 새 고리를 더하지 않고, 같은 자리의 다른 고리와 마지막 박자는 건드리지 않는다.
+func test_canvas_cards_pinch_the_rim_on_every_beat() -> void:
+	var ctx := _ctx()
+	ctx.fx = auto_free(FxLayer.new())
+	add_child(ctx.fx)
+	var s := ((load("res://data/heroes/shin_saimdang.tres") as HeroData).kit.charge as CanvasSkill).duplicate() as CanvasSkill
+	ctx.fx.add_ring(Vector2.ZERO, 200.0, s.delay + CanvasSkill.RING_OVER, s.fx_color)
+	ctx.fx.add_ring(Vector2.ZERO, 200.0, 0.35, Color.WHITE)
+	s._beat(ctx, Vector2.ZERO, 200.0, false)  # 0장: 예전 물결 그대로
+	assert_bool(ctx.fx._fx[0].has("pinch")).is_false()
+	s.vfx_level = SkillRows.pack(1, 0, 1)
+	s._beat(ctx, Vector2.ZERO, 200.0, true)
+	assert_bool(ctx.fx._fx[0].has("pinch")).is_false()
+	s._beat(ctx, Vector2.ZERO, 200.0, false)
+	assert_bool(ctx.fx._fx[0].has("pinch")).is_true()
+	assert_bool(ctx.fx._fx[1].has("pinch")).is_false()
+	assert_int(ctx.fx.count()).is_equal(2)
+
+
 ## 화폭 가두고 연타 (2026-12-04 B): 박자는 화폭 하나에 squeeze_hits번, 마지막 타만 바깥으로 밀침, 마무리 멈춤은 박자가 직접.
 func test_canvas_beats_pound_then_fling_out() -> void:
 	var ctx := _ctx()
