@@ -113,6 +113,7 @@
   },
   "live3d_id": "fg_driver_elite",
   "live3d_render_scale": 2.0,
+  "live3d_room": 1.4,
   "live3d_max_tex": 2048,
   "live_clips": [
     {
