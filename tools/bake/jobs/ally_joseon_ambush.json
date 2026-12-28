@@ -1,6 +1,6 @@
 {
   "name": "ally_joseon_ambush",
-  "model": "res://assets/live3d/biryeo_soldier/model.scn",
+  "model": "res://assets/live3d/yodong_rider/model.scn",
   "ortho_size": 2.4,
   "frame": 192,
   "style": "ink",
@@ -12,33 +12,41 @@
   },
   "lossy_quality": 0.5,
   "dirs": 1,
-  "dir_first": 0,
+  "dir_first": 1,
   "anims": [
     {
       "key": "run",
+      "frames": 12,
+      "fps": 20.0,
+      "loop": true,
+      "src": "walk",
+      "from": "res://assets/live3d/yodong_rider/anims/walkfightforward.res"
+    },
+    {
+      "key": "thrust",
       "frames": 12,
       "fps": 16.0,
       "loop": true,
       "src": "run2",
       "from": "res://assets/live3d/biryeo_soldier/anims/run2.res"
-    },
-    {
-      "key": "cut",
-      "frames": 6,
-      "fps": 16.0,
-      "loop": false,
-      "src": "righthandswordslash",
-      "from": "res://assets/live3d/biryeo_soldier/anims/righthandswordslash.res",
-      "times": [0.1, 0.25, 0.4, 0.55, 0.8, 1.1]
     }
   ],
   "recolor": {
-    "cloth_stops": ["#0b1530", "#1d3f7a", "#4f7fc4", "#d6e6f7"],
-    "stops": ["#0b1530", "#1d3f7a", "#4f7fc4", "#d6e6f7"],
+    "cloth_stops": [
+      "#0b1530",
+      "#1d3f7a",
+      "#4f7fc4",
+      "#d6e6f7"
+    ],
+    "stops": [
+      "#0b1530",
+      "#1d3f7a",
+      "#4f7fc4",
+      "#d6e6f7"
+    ],
     "mix": 0.9,
     "gain": 1.15,
-    "contrast": 1.15,
-    "red_min": 0.24
+    "contrast": 1.15
   },
-  "_note": "33 4군 숲 매복: 비려 병사 몸의 제 달리기와 칼질을 오른쪽 옆모습으로, 주황 옷감만 쪽빛 (살갗·갈색 갑옷은 그대로). 두 줄을 ambush.png 한 장(12 x 2)으로 묶어 쓴다."
+  "_note": "33 4군 숲 매복 (메인 12-28): 아군 갑옷 몸 비스듬한 옆모습(오른쪽 아래) 두 줄 — 칼을 앞에 든 돌진(걷기를 빨리), 찌르기(run2에서 칼 든 팔이 뒤에서 앞으로 뻗는 2~8칸만 쓴다). Thrust_Slash와 옆모습 0방향은 치마가 부채처럼 퍼져 안 씀. 두 줄을 ambush.png 한 장(12 x 2)으로 묶는다."
 }

@@ -1,15 +1,15 @@
 class_name AmbushSceneData
 extends SetPieceSceneData
 ## 4군 1443 숲 매복 (33, 메인 12-28): 화면 양옆 풀숲이 먼저 흔들리고 → 숨 멈춤 → 양쪽에서 조선 군사가 한꺼번에 튀어나와
-## 저마다 한 적을 골라 칼로 내려치고 → 반대쪽 풀숲으로 사라진다. 군사 한 명씩 나오는 때·빠르기·크기·치는 때가 다르다.
-## 판정은 양옆에서 가운데로 가는 획 둘(strokes[0] 왼쪽, [1] 오른쪽): 졸병은 그 자리의 획이 닿는 때에 쓰러지고, 군사의 칼도 그때 떨어진다.
+## 저마다 한 적을 골라 찌르고 → 반대쪽 풀숲으로 사라진다. 군사 한 명씩 나오는 때·빠르기·크기·치는 때가 다르다.
+## 판정은 양옆에서 가운데로 가는 획 둘(strokes[0] 왼쪽, [1] 오른쪽): 졸병은 그 자리의 획이 닿는 때에 쓰러지고, 군사의 칼끝도 그때 닿는다.
 
-@export var crowd: SetPieceCrowdData  ## 옆모습(오른쪽) 시트: 첫 줄 달리기, 둘째 줄 내려치기. 왼쪽을 볼 때는 뒤집는다
-@export var cut_first: int = 12  ## 내려치기 첫 칸
-@export var cut_frames: int = 6
+@export var crowd: SetPieceCrowdData  ## 옆모습(오른쪽) 시트: 첫 줄 돌진, 둘째 줄 찌르기 (당김 → 찌름 → 거둠). 왼쪽을 볼 때는 뒤집는다
+@export var cut_first: int = 12  ## 찌르기 첫 칸
+@export var cut_frames: int = 8
 @export var cut_strike: int = 3  ## 칼이 닿는 칸 (첫 칸 = 0)
-@export var cut_time: float = 0.36  ## 내려치기 한 번 (초)
-@export var stand_off: float = 58.0  ## 치는 순간 적에게서 떨어져 선 거리 (px)
+@export var cut_time: float = 0.42  ## 찌르기 한 번 (초)
+@export var stand_off: float = 74.0  ## 치는 순간 적에게서 떨어져 선 거리 (px)
 @export var burst_wait: float = 0.12  ## 저마다 튀어나오는 때가 어긋나는 폭 (초)
 @export var hide_out: float = 110.0  ## 화면 옆 밖에서 출발하는 거리 (px)
 @export var leave_speed: float = 720.0  ## 치고 나서 반대쪽으로 빠지는 빠르기 (px/초)
@@ -24,7 +24,7 @@ extends SetPieceSceneData
 @export var after: float = 0.95
 @export var shake: float = 0.22
 
-@export_group("칼 붓획")
+@export_group("찌르는 붓획")
 @export var cut_tex: Texture2D
 @export var cut_size: Vector2 = Vector2(150, 26)
 @export var cut_ink: Color = Color(0.07, 0.08, 0.12, 0.9)

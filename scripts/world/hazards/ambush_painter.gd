@@ -1,5 +1,5 @@
 extends SetPiecePainter
-## 4군 숲 매복 (33, AmbushSceneData): 양옆 풀숲이 흔들림 → 숨 멈춤 → 군사들이 튀어나와 저마다 한 적을 내려침 → 반대쪽 풀숲으로.
+## 4군 숲 매복 (33, AmbushSceneData): 양옆 풀숲이 흔들림 → 숨 멈춤 → 군사들이 튀어나와 저마다 한 적을 찌름 → 반대쪽 풀숲으로.
 ## 군사·덤불은 땅에 붙어 있다 (처음 화면 자리에 박음). 그리기: 먼지·군사·칼 붓획·풀숲 각각 한 번 + 그림자.
 
 const FAR := 1.0e9
@@ -80,16 +80,16 @@ func _man(i: int, m: AmbushPlan.Man, u: float, low: float) -> void:
 		var p := fposmod((u - m.go_u) * 5.0 * _crowd.pace[i] + i * 0.37, 1.0)
 		_dust.quad(at + Vector2(-m.side * (22.0 + 40.0 * p), -8.0 * p), Vector2(1.3, 0.8) * d.dust_size * sc * (0.6 + 0.8 * p), 0.0, Color(d.dust_color, d.dust_color.a * (1.0 - p)))
 	var t := (u - m.hit_u) / d.cut_stay
-	if m.target and t >= 0.0 and t < 1.0:  # 칼이 닿는 순간의 붓획: 위에서 앞 아래로 한 번에 긋고 끝부터 마른다
-		var ang := (0.72 + 0.28 * sin(i * 2.4)) * m.side
+	if m.target and t >= 0.0 and t < 1.0:  # 칼끝이 닿는 순간의 붓획: 칼끝에서 적을 꿰뚫고 앞으로 곧게 뻗은 뒤 마른다 (군사마다 조금씩 기운다)
+		var ang := 0.16 * sin(i * 2.4)
 		var grow := minf(t / 0.3, 1.0)
 		var dir := Vector2.from_angle(ang) * m.side
-		var mid := at + Vector2(m.side * d.stand_off * 0.9, -58.0 * sc) - dir * d.cut_size.x * 0.5 * (1.0 - grow)
 		var a := 1.0 - maxf(t - 0.4, 0.0) / 0.6
-		var len := Vector2(d.cut_size.x * (0.35 + 0.65 * grow), d.cut_size.y * (1.0 - 0.6 * t)) * sc
+		var blade := Vector2(d.cut_size.x * (0.35 + 0.65 * grow), d.cut_size.y * (1.0 - 0.6 * t)) * sc
 		var turn := dir.angle()
-		_cuts.quad(mid, len * Vector2(1.12, 1.7), turn, Color(d.cut_ink, d.cut_ink.a * a))
-		_cuts.quad(mid, len, turn, Color(d.cut_pale, d.cut_pale.a * a))
+		var mid := at + Vector2(m.side * 44.0, -84.0) * sc + dir * blade.x * 0.5  # 칼 쥔 손 앞에서부터
+		_cuts.quad(mid, blade * Vector2(1.12, 1.7), turn, Color(d.cut_ink, d.cut_ink.a * a))
+		_cuts.quad(mid, blade, turn, Color(d.cut_pale, d.cut_pale.a * a))
 
 
 ## 화면 안 졸병 자리 (장면이 온전히 쓰러뜨리는 몫), strong이면 정예·중장 자리.

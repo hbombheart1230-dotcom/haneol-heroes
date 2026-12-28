@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 4군 숲 매복 (33, 메인 12-28): 양옆 풀숲이 먼저 흔들리고 숨을 멈춘 뒤, 양쪽에서 튀어나온 군사가 저마다 한 적을 획이 닿는 때에 내려치고 반대쪽으로 사라진다.
+## 4군 숲 매복 (33, 메인 12-28): 양옆 풀숲이 먼저 흔들리고 숨을 멈춘 뒤, 양쪽에서 튀어나온 군사가 저마다 한 적을 획이 닿는 때에 찌르고 반대쪽으로 사라진다.
 
 const EVENT := preload("res://data/stages/setpieces/four_garrisons_pajeo.tres")
 const SIZE := Vector2(660, 1174)
