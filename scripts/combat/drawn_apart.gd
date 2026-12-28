@@ -31,7 +31,7 @@ static func push(off: Vector2, a: Vector3, b: Vector3, tie: bool) -> Vector2:
 	var c := off + Vector2(0.0, (a.z - a.y * 0.5) - (b.z - b.y * 0.5))
 	var side := signf(c.x) if absf(c.x) > 4.0 else (1.0 if tie else -1.0)
 	var out := Vector2(side, 0.0) if gap.x - absf(c.x) <= gap.y - absf(c.y) else Vector2(0.0, 1.0 if c.y >= 0.0 else -1.0)
-	return out * minf(clampf(1.3 - k, 0.3, 1.0), (1.0 - k) * 5.0)  # 끝에서는 0부터 (밀렸다 들어왔다 떨지 않게)
+	return out * minf(clampf(1.3 - k, 0.3, 1.0), (1.0 - k) * 10.0)  # 끝에서는 0부터 (밀렸다 들어왔다 떨지 않게)
 
 
 ## 대장 그림에서 빠지는 네 쪽 가운데 가장 가까운 열린 쪽. 벽에 막힌 쪽은 버리고 화면 밖으로 나가는 쪽은 꺼린다
@@ -72,7 +72,7 @@ static func places(boss: Vector2, axis: Vector2, boss_body: Vector3, asks: Array
 
 static func _find(axis: Vector2, a: Array, side: float, taken: Array, half: Vector2, d: CommanderSpacingData, open: Callable, room: float) -> Array:
 	var best := [Vector2.INF, -1.0]
-	for far in 3:
+	for far in (1 if a.size() > 4 and float(a[4]) <= float(a[3]) else 3):  # 더 물러설 수 없으면 한 번만
 		var r := minf(float(a[3]) + far * d.rank_far, float(a[4]) if a.size() > 4 else INF)
 		var deg := float(a[2])
 		while deg <= d.rank_reach:

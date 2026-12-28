@@ -189,7 +189,7 @@ func test_back_row_can_strike_from_its_place() -> void:
 func test_push_fades_at_the_edge() -> void:
 	var a := Vector3(100, 200, 90)
 	var edge := DrawnApart.box(a, a).x * CommanderSpacing.data().rank_push
-	assert_float(DrawnApart.push(Vector2(edge * 0.99, 0), a, a, true).length()).is_less(0.1)
+	assert_float(DrawnApart.push(Vector2(edge * 0.99, 0), a, a, true).length()).is_less(0.2)
 	assert_float(DrawnApart.push(Vector2(edge * 0.5, 0), a, a, true).length()).is_greater(0.7)
 
 
@@ -203,3 +203,24 @@ func test_step_never_turns_toward_the_hero() -> void:
 	var dir := Vector2(1.0, -0.4).normalized()
 	var to := boss.global_position + BossRanks.open_dir(boss, dir, 180.0) * 180.0
 	assert_float(to.distance_to(hero)).is_greater_equal(boss.global_position.distance_to(hero))
+
+
+## 자리에 멈춘 북잡이도 영웅이 조금 물러나 안 닿으면, 칠 때가 됐으니 따라가 닿는 데 선다.
+func test_back_row_follows_when_the_hero_backs_off() -> void:
+	var w := _world()
+	var p: Player = w[1]
+	_foe("waegun_commander", Vector2(0, -230), p, w[0])
+	var e := _foe("waegun_drummer", Vector2(150, -120), p, w[0])
+	for i in 300:
+		_now += 1.0 / 60.0
+		CommanderFormation.has_slot(e, p)
+		e.global_position += CommanderFormation.part(e, CommanderFormation.walk(e, p, 130.0), p, 130.0) / 60.0
+	var reach := e.attack.data.trigger_range
+	assert_float(e.global_position.distance_to(p.global_position)).is_less_equal(reach)
+	assert_vector(CommanderFormation.walk(e, p, 130.0)).is_equal(Vector2.ZERO)  # 멈춰 섰다
+	p.global_position = e.global_position + (p.global_position - e.global_position).normalized() * (reach + 25.0)
+	_now += 0.2
+	e.attack._cooldown = 0.0
+	e.attack.hold_left = 0.0
+	CommanderFormation.has_slot(e, p)
+	assert_float(CommanderFormation.walk(e, p, 130.0).length()).is_greater(50.0)

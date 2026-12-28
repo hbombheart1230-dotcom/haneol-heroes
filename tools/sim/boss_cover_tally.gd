@@ -25,6 +25,7 @@ var _s := {"t": 0.0, "t1": 0.0, "pile": 0.0, "scene": 0.0, "bm": 0.0, "mm": 0.0,
 	"m_hit": 0.0, "m_beside": 0.0, "m_ticket": 0.0, "m_slot": 0.0, "m_free": 0.0, "slot_bad": 0.0, "b_into": 0.0,
 	"s_charge": 0.0, "s_enter": 0.0, "s_beat": 0.0, "s_tell": 0.0, "s_roar": 0.0}
 var _who := {}
+var _pairs := {}  # 겹친 짝: "대장 하던 일 + 큰 몸 하던 일" → 초 (bm·mm 한 틱에 하나씩이라 더하면 bm·mm)
 
 
 static func begin(tree: SceneTree, p: Player) -> BossCoverTally:
@@ -100,6 +101,7 @@ func _tick() -> void:
 	var scene := ""
 	var any := false
 	var with_boss: Enemy = null
+	var two: Array[Enemy] = []
 	for i in bigs.size():
 		for j in range(i + 1, bigs.size()):
 			if _cover(rects[bigs[i]], rects[bigs[j]]) <= OVER:
@@ -113,6 +115,8 @@ func _tick() -> void:
 			plain = true
 			if bigs[i] == boss or bigs[j] == boss:
 				with_boss = bigs[j] if bigs[i] == boss else bigs[i]
+			else:
+				two = [bigs[i], bigs[j]]
 	if not any:
 		return
 	_s["pile"] += dt
@@ -121,9 +125,34 @@ func _tick() -> void:
 		_s[scene] += dt
 	elif with_boss == null:
 		_s["mm"] += dt
+		var names := [_act(two[0]), _act(two[1])]
+		names.sort()
+		_add_pair("mm|" + "|".join(names), dt)
 	else:
 		_s["bm"] += dt
+		_add_pair("bm|%s|%s" % [_act(boss), _act(with_boss)], dt)
 		_note(boss, with_boss, half, rects, dt)
+
+
+func _add_pair(k: String, dt: float) -> void:
+	_pairs[k] = float(_pairs.get(k, 0.0)) + dt
+
+
+## 이름:지금 하는 일 (멎음·뜸·예고/침/회복과 기술 이름·내닫기·비켜서기·걷기·섬).
+static func _act(e: Enemy) -> String:
+	var st := e.attack.state
+	var does := "walk" if e.velocity.length() > 30.0 else "stand"
+	if e.is_stunned() or e.is_frozen():
+		does = "frozen"
+	elif e.launch.active() or (e.reaction and e.reaction.is_down()):
+		does = "down"
+	elif st != EnemyAttack.State.READY and e.attack.data:
+		does = "%s=%s" % ["tell" if st == EnemyAttack.State.WINDUP else ("rec" if st == EnemyAttack.State.RECOVER else "hit"), e.attack.data.resource_path.get_file().get_basename() if e.attack.data.resource_path != "" else e.attack.data.resource_name]
+	elif e.has_meta(BossFrameStep.STEP):
+		does = "step"
+	elif BossChaseDash.velocity_of(e) != Vector2.INF:
+		does = "dash"
+	return String(e.data.id) + ":" + does
 
 
 func _does(e: Enemy, boss: Enemy, dt: float) -> void:
@@ -201,6 +230,8 @@ func finish(label: String, sd: int) -> void:
 		out[k] = snappedf(_s[k], 0.01)
 	for k: String in _who:
 		out["who:" + k] = snappedf(_who[k], 0.01)
+	for k: String in _pairs:
+		out["pair:" + k] = snappedf(_pairs[k], 0.01)
 	print("[boss-cover] %s seed %d %s" % [label, sd, JSON.stringify(out)])
 
 

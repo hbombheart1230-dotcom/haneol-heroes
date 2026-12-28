@@ -11,6 +11,7 @@ var d: ConstellationLightData
 var _t := 0.0
 var _to := Vector2.ZERO
 var _flash := FLASH
+var _thick := 16.0  ## 획의 반 굵기 (px)
 
 
 ## a → b로 한 획. thick = 획의 반 굵기 (px). 화면(Feedback)이 없으면 null.
@@ -27,7 +28,9 @@ static func spawn(p_d: ConstellationLightData, a: Vector2, b: Vector2, thick: fl
 	var fx := StarLineFx.new()
 	fx.d = p_d
 	fx._to = b
+	fx._thick = thick
 	fx.add_to_group(GROUP)
+	fx.process_mode = Node.PROCESS_MODE_PAUSABLE  # 판(ALWAYS) 바로 아래: 패를 고르는 동안 함께 멈춘다 (SkillContext.add_to_world와 같게)
 	f.fx.get_parent().add_child(fx)
 	fx.global_position = a
 	fx.mesh = SjBrushMesh.ribbons([path(b - a, p_d.stroke_bow)])
@@ -60,5 +63,6 @@ func _process(delta: float) -> void:
 func _look() -> void:
 	var m := material as ShaderMaterial
 	m.set_shader_parameter("age", _t)
+	m.set_shader_parameter("thick", _thick * (1.0 + d.stroke_press * sin(PI * clampf((_t - d.stroke_draw) / maxf(d.stroke_press_time, 0.01), 0.0, 1.0))))
 	m.set_shader_parameter("heat", maxf(1.0 - _flash / FLASH, 0.0))
 	m.set_shader_parameter("gone", clampf((_t - d.stroke_life + d.stroke_dry) / maxf(d.stroke_dry, 0.01), 0.0, 1.0))

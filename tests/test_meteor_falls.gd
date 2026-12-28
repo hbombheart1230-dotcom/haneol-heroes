@@ -62,7 +62,7 @@ func test_small_stars_fall_as_fast_and_land_when_they_did() -> void:
 				continue
 			seen.append(r)
 			assert_float(_speed(r)).is_greater_equal(main_speed * 0.9)
-			assert_float(float(r["dur"])).is_between(0.1, 0.17)
+			assert_float(float(r["dur"])).is_between(0.2, 0.3)  # 하늘에서 보일 만큼, 떠내려오지는 않게 (36)
 			assert_float((r["color"] as Color).get_luminance()).is_less((r["base_color"] as Color).get_luminance())  # 스며 나오기도 출발 때부터
 			lands.append(falls._t + float(r["dur"]))
 		if falls.is_queued_for_deletion():
@@ -97,3 +97,16 @@ func test_a_fallen_hero_drops_the_stars_not_yet_falling() -> void:
 	falls._physics_process(DT)
 	assert_array(falls.waiting).is_empty()
 	assert_int(_drops().size()).is_equal(1)
+
+
+## 36: 복사처럼 안 보이게 크기와 떨어지는 초가 저마다 다르고, 닿은 자리의 작은 터짐이 떨어진 별과 같은 크기 몫이다. 본 별의 터짐보다 작다.
+func test_small_stars_differ_and_match_their_burst() -> void:
+	var s := _cast()
+	var sizes := {}
+	var falls := _falls()
+	for w: Vector4 in falls.waiting:
+		var to := Vector2(w.x, w.y)
+		assert_float(MeteorFalls.size_k(to)).is_between(0.8, 1.21)
+		sizes[snappedf(MeteorFalls.size_k(to), 0.01)] = true
+		assert_float(s.again_burst * MeteorFalls.size_k(to)).is_less(s.radius_base * 0.75)
+	assert_int(sizes.size()).is_greater(1)
