@@ -194,3 +194,46 @@ func test_real_ticks_leave_the_body_alone() -> void:
 	assert_int(e.attack.state).is_equal(EnemyAttack.State.WINDUP)
 	assert_int(_n.get("층", 0)).is_greater(3)
 	assert_int(_n.get("몸", 0)).is_equal(0)
+
+
+## 빈틈이 끝난 틀에 소용돌이를 지운다: 남으면 '지금 치면 더 아프다'는 틀린 신호 (12-29). 졸병은 층만, 정예는 몸을 한 번.
+func test_opening_swirl_goes_when_the_opening_ends() -> void:
+	for elite: bool in [false, true]:
+		var p := _player()
+		var e := _foe("waegun_soldier", Vector2(0, -900), p)
+		if elite:
+			e.affix = EliteAffixData.new()
+		var a := e.attack
+		a.state = EnemyAttack.State.RECOVER
+		a._timer = 0.05
+		await _settled(e)
+		e.set_physics_process(true)
+		while a.state == EnemyAttack.State.RECOVER:
+			_n = {}
+			await get_tree().physics_frame
+		a.hold(5.0)  # 곧바로 새 예고를 하지 않게
+		await get_tree().physics_frame
+		await get_tree().process_frame
+		assert_int(_n.get("몸" if elite else "층", 0)).is_greater(0)
+		if not elite:
+			assert_bool(e.tell_floor._painted).is_false()
+		_n = {}
+		for i in 4:
+			await get_tree().physics_frame
+		assert_dict(_n).is_empty()  # 한 번만
+		e.set_physics_process(false)
+
+
+## 같은 공격을 곧바로 다시: 앞 예고와 값이 모두 같아도 새 예고의 테·채움을 그린다. 예고가 취소돼도 지운다.
+func test_same_attack_again_and_cancel() -> void:
+	var p := _player()
+	var e := _foe("waegun_soldier", Vector2(0, -900), p)
+	await _settled(e)
+	e.attack.cancel()
+	var n := await _step(e)
+	assert_int(n.get("테", 0)).is_equal(1)
+	assert_int(n.get("층", 0)).is_equal(1)
+	e.attack.state = EnemyAttack.State.WINDUP
+	n = await _step(e)
+	assert_int(n.get("테", 0)).is_equal(1)
+	assert_int(n.get("층", 0)).is_equal(1)

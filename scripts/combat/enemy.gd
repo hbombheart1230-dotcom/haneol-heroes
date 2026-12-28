@@ -48,6 +48,7 @@ var sprite_name: StringName = &""
 var sprite: AnimatedSprite2D
 ## 예고 채움을 따로 그리는 층 (졸병만, TellFloor).
 var tell_floor: TellFloor
+var _tell_shown := false  # 지난 틱에 예고·빈틈 그림이 있었나 (끝난 틀에 한 번 지운다)
 ## 예고 공격 (data.attack이 있을 때만).
 var attack: EnemyAttack
 ## 넉백 속도 (매 프레임 감쇠).
@@ -257,8 +258,10 @@ func _physics_process(delta: float) -> void:
 		if charge_run:
 			charge_run.tick(self, delta)
 		busy = attack.is_busy()
+		if busy or _tell_shown:
+			TellFloor.touch(self)  # 바뀐 것만 다시. 끝난 틀에 한 번 더: 빈틈 소용돌이가 다음에 맞을 때까지 남았다 (12-29)
+		_tell_shown = busy
 		if busy:
-			TellFloor.touch(self)  # 바뀐 것만 다시
 			if data and data.is_boss:
 				BossHell.windup_tick(self)  # 지옥 방향 틀기 (정해 둔 차례만)
 			if brain:
