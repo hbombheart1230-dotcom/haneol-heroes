@@ -91,7 +91,6 @@ func test_every_commander_follows_its_captain_from_hard_on() -> void:
 		for mode in [1, 2]:
 			_fight(id, mode)
 			var note := "%s 난이도 %d" % [id, mode]
-			var was := boss.attack.data
 			var hits := [-1.0, -1.0, false]
 			mate.global_position = Vector2(-440, 200)  # 화살이 가장 오래 나는 자리
 			var second := boss.attack.strikes
@@ -99,7 +98,7 @@ func test_every_commander_follows_its_captain_from_hard_on() -> void:
 				hits[2] = hits[2] or (boss.attack.state == S.WINDUP and mate.attack.state == S.WINDUP)
 				if hits[0] < 0.0 and mate.attack.state == S.RECOVER:
 					var d := mate.attack.data
-					hits[0] = now + (440.0 / d.projectile_speed if d.kind == EnemyAttackData.Kind.SHOOT else 0.0)
+					hits[0] = now + (440.0 / (d.projectile_speed - player.move_speed) if d.kind == EnemyAttackData.Kind.SHOOT else 0.0)
 				if hits[1] < 0.0 and boss.attack.strikes > second:
 					hits[1] = now
 				return pairs.done > 0)
@@ -108,7 +107,13 @@ func test_every_commander_follows_its_captain_from_hard_on() -> void:
 			assert_bool(hits[2]).override_failure_message(note + ": 예고 둘이 함께 뜨지 않는다").is_false()
 			assert_float(hits[1] - hits[0]).override_failure_message(note + ": 떨어지는 때 사이").is_greater(0.35)
 			assert_float(hits[0]).override_failure_message(note).is_greater(0.0)
-			assert_object(boss.attack.data).override_failure_message(note + ": 대장은 제 공격으로").is_same(was)
+			assert_bool(boss.attack.data.has_meta(FoePairs.MINE) or mate.attack.data.has_meta(FoePairs.MINE)).override_failure_message(note + ": 둘 다 제 공격으로").is_false()
+			for x: Enemy in [boss, mate]:  # 되돌린 공격의 이어치기부터 나가지 않는다
+				for i in 400:
+					x.attack.hold(0.1)
+					x.attack.tick(DT, x.global_position, player)
+					now += DT
+				assert_bool(x.attack.is_chaining()).override_failure_message("%s: %s 안 친 공격의 이어치기" % [note, x.data.id]).is_false()
 			assert_float(pairs.left).is_greater(8.0)
 			_clear()
 
@@ -168,3 +173,48 @@ func test_no_captain_no_pincer_and_quiet_when_the_commander_falls() -> void:
 	assert_bool(pairs.with_boss).is_false()
 	assert_int(pairs.broken).override_failure_message("대장이 쓰러지면 글이 없다").is_equal(0)
 	assert_int(mate.attack.state).is_equal(S.READY)
+
+
+func test_the_thrust_is_one_narrow_band() -> void:
+	_fight("yodong_402", 2)
+	_run(12.0, func() -> bool: return pairs.step == FoePairs.Step.AMBUSH)
+	assert_int(pairs.step).is_equal(FoePairs.Step.AMBUSH)
+	assert_bool(boss.attack.data.no_lane_flanks).is_true()
+	assert_float(boss.attack.data.width).is_equal_approx(FoePairs.table().ambush.width, 0.01)
+	assert_bool(FoePairs.table().ambush.no_lane_flanks).override_failure_message("적장 사냥의 자료는 그대로").is_false()
+
+
+## 둘째 협공에서 몰이가 바뀌고 외치는 중에 거두면: 새 몰이도 대장도 남의 공격을 받지 않는다.
+func test_a_changed_captain_keeps_its_own_attack() -> void:
+	_fight("yodong_402", 1)
+	_run(12.0, func() -> bool: return pairs.done > 0)
+	assert_int(pairs.done).is_equal(1)
+	mate.health.current = 0
+	mate = sp.spawn_at(load("res://data/enemies/waegun_captain.tres"), Vector2(150, 60))
+	mate.set_physics_process(false)
+	mate.target = player
+	mate.attack.cancel()
+	var own := mate.attack.data
+	var lord: EnemyAttackData = null
+	boss.attack.cancel()
+	_run(30.0, func() -> bool: return pairs.step == FoePairs.Step.CALL)
+	assert_int(pairs.step).is_equal(FoePairs.Step.CALL)
+	lord = boss.attack.data
+	pairs._delay()
+	assert_object(mate.attack.data).is_same(own)
+	assert_object(boss.attack.data).is_same(lord)
+
+
+## 협공 중에 몰이를 쓰러뜨리면 다른 옆 적장이 있어도 쉼을 다 쉰다.
+func test_breaking_it_earns_the_full_rest() -> void:
+	_fight("yodong_402", 1)
+	var other := sp.spawn_at(load("res://data/enemies/waegun_captain.tres"), Vector2(-200, 60))
+	other.set_physics_process(false)
+	other.target = player
+	_run(12.0, func() -> bool: return pairs.step == FoePairs.Step.HERD)
+	assert_int(pairs.step).is_equal(FoePairs.Step.HERD)
+	pairs.herder.health.current = 0
+	_run(0.05)
+	assert_int(pairs.step).is_equal(FoePairs.Step.REST)
+	assert_float(pairs.left).is_greater(FoePairs.table().boss_every(1) - 1.0)
+	assert_int(boss.attack.state).is_equal(S.READY)

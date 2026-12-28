@@ -124,7 +124,7 @@ static func steer(e: Enemy, p: Player, d: CommanderMovesData, chase: Vector2, no
 
 ## 옆 적장 e가 따로 표를 쓰는 대장전이면 그 대장, 아니면 null.
 static func lord_of(e: Enemy, d: CommanderMovesData) -> Enemy:
-	if e.data.is_boss or e.difficulty_mode < d.side_from or not e.is_inside_tree():
+	if FoeHunt.on() or e.data.is_boss or e.difficulty_mode < d.side_from or not e.is_inside_tree():
 		return null
 	for n in e.get_tree().get_nodes_in_group(Enemy.BOSS_GROUP):
 		var b := n as Enemy
@@ -144,7 +144,8 @@ static func _side_go(e: Enemy, p: Player, d: CommanderMovesData, chase: Vector2,
 			return _side_end(e, now, d, "strike")
 		if now - float(_side[1]) > d.engage_max:
 			return _side_end(e, now, d, "timeout")
-	var tell := BossHush.big_tell(lord)
+	var pairs := FoePairs.of(e.get_parent())
+	var tell := BossHush.big_tell(lord) or BossFairGate.resting(lord) or BossDebuff.quiet(lord) or (pairs != null and pairs.live())  # 어차피 못 치는 때: 묶기·끌기 뒤 쉼, 다른 둘의 협공
 	if int(_side[0]) != me:
 		if tell or a.state != EnemyAttack.State.READY or a.cooldown_left() > d.engage_lead or now < float(e.get_meta(REST, -INF)) or not _side_free(now, d) or not near_enough(e, p, d):
 			return Vector2.INF

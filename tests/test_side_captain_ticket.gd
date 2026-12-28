@@ -33,6 +33,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	FoeHunt.stop()
 	BossSim.reset_globals()
 	CommanderMoves.reset()
 	EnemyAttack.clock = Callable()
@@ -98,6 +99,13 @@ func test_the_commanders_big_tell_keeps_captains_out() -> void:
 	now += 5.0
 	_steer(a)
 	assert_bool(CommanderEngage.holds(a)).override_failure_message("쉼 없이 다시").is_true()
+
+
+func test_the_hunt_keeps_the_old_ticket() -> void:
+	FoeHunt._active = true
+	assert_object(CommanderEngage.lord_of(a, CommanderMoves.data())).is_null()
+	FoeHunt.stop()
+	assert_object(CommanderEngage.lord_of(a, CommanderMoves.data())).is_same(boss)
 
 
 func test_without_a_commander_nothing_changes() -> void:
