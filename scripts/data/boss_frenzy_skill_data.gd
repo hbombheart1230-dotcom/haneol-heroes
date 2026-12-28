@@ -46,6 +46,10 @@ extends Resource
 ## 있으면 돌진(CHARGE)은 획(line) 대신 이 색으로 눈을 갈고 지나간다 (SnowWake, 갈다합 33). plough_big = 눈발 크기 배율.
 @export var plough: FlowPaletteData
 @export var plough_big: float = 1.2
+## 있으면 찌르기·부채는 획 대신 이 색의 불칼 자국 (FireScar, 시마즈 33). scar_tall = 불 혀의 키 px, scar_stay = 그을린 금이 남는 초 (다음 타까지).
+@export var scar: FlowPaletteData
+@export var scar_tall: float = 128.0
+@export var scar_stay: float = 1.5
 
 
 ## 고른 난이도(0 보통·1 어려움·2 지옥)의 기술.

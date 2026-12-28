@@ -142,8 +142,8 @@ static func strike(e: Enemy, d: EnemyAttackData) -> bool:
 		return _charge(e, d, b, from)
 	if b.cut and slashes(d):
 		var to := from + e.attack.aim_dir * d.length
-		_answer(e, d, b.cut_hit, to, d.width * b.cut_hit_k, b.cut.draw)
-		return BladeCutFx.play(f.fx, b.cut, from, to, d.width, e.attack.aim_dir, FxWeightData.tier_of(e, d)) != null
+		_answer(e, d, b.cut_hit, to, d.width * b.cut_hit_k, b.cut.draw_on * 0.5)
+		return ElementStrokeFx.band(f.fx, b.cut, from, to - from, d.length, d.width * b.cut_wide, FxWeightData.tier_of(e, d), false) != null
 	return false
 
 

@@ -164,7 +164,7 @@ static func spot(e: Enemy, a: EnemyAttackData, h: BossHitData) -> Vector2:
 static func brace(e: Enemy) -> void:
 	var a := e.attack.data if e.attack else null
 	var fx := e.data.attack_fx if e.data else null
-	if a == null or fx == null or a.leap or a.radius <= 1.0:
+	if a == null or fx == null or a.leap or a.radius <= 1.0 or EliteBrush.brush(e, a) != null:  # 제 붓 획을 긋는 정예·중장: 옛 그늘(누런 널 색)도 없음
 		return
 	var h := pick(e, a, fx) as BossHitData
 	h = FxWeightData.data().hit(h, FxWeightData.tier_of(e, a)) if h else null

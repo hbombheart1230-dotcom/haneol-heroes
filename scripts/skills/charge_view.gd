@@ -118,4 +118,5 @@ static func _dimmed(md: ChargeMarkerData) -> ChargeMarkerData:
 		_dim = md.duplicate() as ChargeMarkerData
 		_dim.aim_fill.a *= md.wait_dim
 		_dim.aim_ink.a *= md.wait_dim
+		_dim.aim_rim.a *= md.wait_dim
 	return _dim
