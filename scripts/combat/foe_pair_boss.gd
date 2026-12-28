@@ -73,22 +73,31 @@ static func reach_of(p: FoePairs, e: Enemy) -> float:
 
 ## 지금 시작해도 되나: 대장이 쉬고, 둘 다 닿고, 다른 적장의 예고가 떠 있지 않다.
 static func may_start(p: FoePairs) -> bool:
+	return block(p) == ""
+
+
+## 지금 못 시작하는 까닭 (없으면 ""). 묻기만 한다 (재는 도구도 쓴다).
+static func block(p: FoePairs) -> String:
 	var boss := p.waiter
 	var hero := MetaRef.valid(p.sp.target) as Node2D
-	if hero == null or shut(boss) or BossHush.big_tell(boss) or not BossEscort.resting(boss.attack):
-		return false
+	if hero == null or shut(boss):
+		return "shut"
+	if BossHush.big_tell(boss) or not BossEscort.resting(boss.attack):
+		return "busy"
+	if boss.global_position.distance_to(hero.global_position) > p.data.ambush.length * 0.85:
+		return "boss_far"
+	if p.herder.global_position.distance_to(hero.global_position) > reach_of(p, p.herder):
+		return "mate_far"
 	if FightSense.on_screen(p.sp, p.herder.global_position, p.data.boss_edge) == 0:  # 화면 끝에 걸친 몰이가 안 보이는 데서 쏘지 않게
-		return false
+		return "edge"
 	if PilsalQuiet.place_danger(p.sp.get_tree()):  # 함포 같은 전장 장치의 예고 위에 얹지 않는다
-		return false
+		return "place"
 	if BossFarWind.blowing(boss) or BossChaseDash.velocity_of(boss) != Vector2.INF:  # 끄는 바람·쫓아 내닫는 중
-		return false
-	if boss.global_position.distance_to(hero.global_position) > p.data.ambush.length * 0.85 or p.herder.global_position.distance_to(hero.global_position) > reach_of(p, p.herder):
-		return false
+		return "wind"
 	for o in CommanderSpacing.commanders(p.sp.get_tree()):
 		if o != p.herder and o != boss and o.attack and (o.attack.state == EnemyAttack.State.WINDUP or o.attack.is_chaining()):
-			return false
-	return true
+			return "other"
+	return ""
 
 
 ## 대장이 협공을 할 수 없는 때: 무력화·필살·광폭 시작과 외침·디버프 뒤 쉼·물러남·뛰어듦.

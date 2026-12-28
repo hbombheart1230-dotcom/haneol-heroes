@@ -156,8 +156,9 @@ static func _side_go(e: Enemy, p: Player, d: CommanderMovesData, chase: Vector2,
 		return Vector2.INF
 	var to := p.global_position - e.global_position
 	if to.length() <= a.data.trigger_range * 0.9:
-		return chase
-	return to.normalized() * CommanderMovesActs.own_speed(e) * d.side_run
+		return BossRanks.go_in(e, p, chase, CommanderMovesActs.own_speed(e))
+	var speed := CommanderMovesActs.own_speed(e) * d.side_run
+	return BossRanks.go_in(e, p, to.normalized() * speed, speed)  # 제 자리의 각으로 (대장 그림과 겹치지 않게, 36 대형)
 
 
 static func _side_end(e: Enemy, now: float, d: CommanderMovesData, why: String) -> Vector2:
