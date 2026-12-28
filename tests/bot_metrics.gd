@@ -309,6 +309,8 @@ static func line(label: String, game_seed: int, start: String, build: String) ->
 		d["shown"] = BotFloorShown.held
 	if BotRun.ON:
 		d["ran"] = BotRun.c
+	if BotLateBand.ON:
+		d["late_band"] = BotLateBand.c
 	d["lift"] = BotLift.report(_bot)
 	if BotFinger.ON:
 		d["finger"] = BotFinger.report()
