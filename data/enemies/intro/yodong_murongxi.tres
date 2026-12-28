@@ -6,5 +6,6 @@
 [resource]
 script = ExtResource("1_intro")
 art = ExtResource("2_art")
+cut = 6
 title = "후연의 임금"
 line = "요동성은 끝내 내 것이 되리라."

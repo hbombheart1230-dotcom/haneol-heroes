@@ -6,5 +6,6 @@
 [resource]
 script = ExtResource("1_intro")
 art = ExtResource("2_art")
+cut = 5
 title = "앞장 돌격"
 line = "부족장께 가려면 우리를 먼저 넘어라."

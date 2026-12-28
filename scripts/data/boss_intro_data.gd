@@ -5,6 +5,8 @@ extends Resource
 ## 원화는 시트를 구운 같은 3D 모델의 상반신 (tools/art/portrait_render.gd → tools/art/portrait_frame.py 한지·먹 틀).
 
 @export var art: Texture2D
+## 몸이 그림 끝에 곧게 잘린 변 (1 왼·2 위·4 오른·8 아래, 더함). 이 변만 붓 가닥처럼 끊긴다 (InkTornEdge). 그림과 맞는지는 test_ink_torn_edge가 본다.
+@export_flags("왼", "위", "오른", "아래") var cut: int = 0
 ## 이름 위 작은 글 (예: "한산 바다 왜 수군 대장").
 @export var title: String = ""
 ## 한 줄 대사 (목소리 없이 글만). 중간 우두머리 무리는 먼저 대사가 있는 하나의 것을 쓴다.

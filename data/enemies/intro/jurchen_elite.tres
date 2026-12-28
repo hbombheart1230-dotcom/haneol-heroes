@@ -6,5 +6,6 @@
 [resource]
 script = ExtResource("1_intro")
 art = ExtResource("2_art")
+cut = 7
 title = "도끼 앞장"
 line = "뿔나팔 소리 들리느냐, 추장이 오신다."

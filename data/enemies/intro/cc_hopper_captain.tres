@@ -6,5 +6,6 @@
 [resource]
 script = ExtResource("1_intro")
 art = ExtResource("2_art")
+cut = 2
 title = "풀숲 화살"
 line = "꽃밭 주인은 이제 우리다!"

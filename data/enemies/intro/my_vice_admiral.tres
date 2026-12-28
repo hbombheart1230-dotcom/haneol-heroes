@@ -6,5 +6,6 @@
 [resource]
 script = ExtResource("1_intro")
 art = ExtResource("2_art")
+cut = 6
 title = "구루시마의 부장"
 line = "부장의 칼이 먼저 닿으리라."

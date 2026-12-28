@@ -6,5 +6,6 @@
 [resource]
 script = ExtResource("1_intro")
 art = ExtResource("2_art")
+cut = 1
 title = "서군의 명장"
 line = "물러설 바다는 없다."

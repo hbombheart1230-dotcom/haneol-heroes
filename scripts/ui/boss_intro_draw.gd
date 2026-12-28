@@ -89,7 +89,13 @@ static func _figure(c: BossIntroCard, vp: Vector2, i: int, cy: float, k: float, 
 	cx += side * (1.0 - e) * vp.x * feel.slide - side * out * vp.x * feel.slide * 1.5
 	var a := e * (1.0 - out)
 	var shade := 1.0 if front else feel.flank_shade  # 뒤에 선 것은 어둡게 (빨강 없이)
-	c.draw_texture_rect(tex, Rect2(cx - w * 0.5, fy - h * 0.5, w, h), false, Color(shade, shade, shade, a))
+	var r := Rect2(cx - w * 0.5, fy - h * 0.5, w, h)
+	var tint := Color(shade, shade, shade, a)
+	var cut := c.entries[i].intro.cut
+	if cut == 0:
+		c.draw_texture_rect(tex, r, false, tint)
+	else:  # 그림 끝에서 잘린 변은 붓 가닥처럼 끊는다 (12-28)
+		c.draw_mesh(InkTornEdge.mesh_of(cut, feel.torn_depth, tex.resource_path.length()), tex, Transform2D(Vector2(w, 0), Vector2(0, h), r.position), tint)
 
 
 ## 이름은 붓글씨로 크게, 칭호는 이름 위·대사는 아래 (혼자), 무리는 칸마다 이름·칭호 + 대사 한 줄.

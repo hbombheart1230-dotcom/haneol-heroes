@@ -6,5 +6,6 @@
 [resource]
 script = ExtResource("1_intro")
 art = ExtResource("2_art")
+cut = 6
 title = "바다 건너온 왜의 대수장"
 line = "신라 성은 이미 내 발밑이다."

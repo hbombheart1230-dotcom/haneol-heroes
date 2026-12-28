@@ -6,5 +6,6 @@
 [resource]
 script = ExtResource("1_intro")
 art = ExtResource("2_art")
+cut = 2
 title = "앞장 칼잡이"
 line = "북이 울리면 물러설 자는 없다."
