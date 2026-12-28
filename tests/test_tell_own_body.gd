@@ -72,6 +72,7 @@ func test_switch_off_and_big_foes_and_running_charge_stay_as_before() -> void:
 func test_round_tell_keeps_its_rim() -> void:
 	for id: String in ["jurchen_soldier", "cc_mouse", "waegun_soldier"]:
 		var e := _foe(id, Vector2(-80, 80))
+		e.attack.data = e.data.attack  # 여진 전사는 버릇으로 돌진을 고르기도 한다: 여기서는 제 원 공격
 		var rim := _rim(e)
 		rim._process(0.016)
 		var m := rim.material as ShaderMaterial
