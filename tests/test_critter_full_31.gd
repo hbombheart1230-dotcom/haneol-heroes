@@ -12,6 +12,15 @@ const HANDS := {
 }
 
 
+## 큰 나비의 한 방 상한이 진짜 체력대로 걸리는 칸 (메인 12-29): 허수아비 체력 천만에는 상한이 없어, 한 방 1,600이 그대로 세어졌다 (진짜 중장병은 42, 중장은 450~540).
+## WAS = 35에서 자리를 흔든 씨 서른여섯의 평균 [벌레만, 매화], GIVE = 씨 열둘 평균의 95% 폭을 넉넉히 (매화 쪽은 큰 나비가 나오는 수가 판마다 달라 넓다).
+const REAL := {"중장병": "waegun_heavy", "중장": "waegun_elite", "중장2": "elite_warrior"}
+const REAL_WAS := {"중장병": [740, 557], "중장": [173, 1252], "중장2": [153, 1839]}
+const REAL_GIVE := {"중장병": [0.1, 0.2], "중장": [0.1, 0.4], "중장2": [0.1, 0.2]}
+const REAL_SEEDS := 12
+const REAL_SEEDS_STEADY := 4  ## 중장 둘의 벌레만: 판마다 2%도 안 달라 넷이면 넉넉하다 (3분 안에)
+
+
 func _fight(ground: String, cards: Dictionary, plum: bool, run_seed: int) -> Dictionary:
 	await get_tree().physics_frame
 	var rig := Rig.new(self)
@@ -26,8 +35,20 @@ func _fight(ground: String, cards: Dictionary, plum: bool, run_seed: int) -> Dic
 			b.apply(u)
 	if ground == "정예":
 		rig.list.append(rig.enemy(_tough("elite_warrior_captain"), Vector2(0, -120)))
-	if ground == "중장병":
-		rig.list.append(rig.enemy(_tough("waegun_heavy"), Vector2(0, -120)))
+	var pile: CritterPileData = (rig.p.hero.kit.tap as CritterSkill).pile
+	var cap := pile.cap_mid
+	var mid: Enemy = null
+	var firm := [0, 0]  # 대장급이 맞은 벌레의 입 [모두, 움찔한 것]
+	if REAL.has(ground):  # 몸은 안 쓰러지고 상한만 진짜 체력대로. 영웅이 가만히 서 있어 한 자리면 씨마다 거의 같은 판이 된다: 시작 자리를 흔든다
+		pile.cap_mid = cap * (load("res://data/enemies/%s.tres" % REAL[ground]) as EnemyData).max_hp / 10000000.0
+		var rng := RandomNumberGenerator.new()
+		rng.seed = run_seed * 7919
+		mid = rig.enemy(_tough(REAL[ground]), Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(90.0, 220.0))
+		rig.list.append(mid)
+		mid.health.damaged.connect(func(_a: Node, _b: int, _c: int, _d: int, _e: float, _applied: int) -> void:
+			if rig.src.begins_with("1번"):
+				firm[0] += 1
+				firm[1] += 0 if mid.soft_hit else 1)
 	if ground in ["떼", "섞임", "중장떼"]:
 		for i in 10 if ground == "떼" else 5:
 			rig.list.append(rig.enemy(_tough("waegun_soldier"), Vector2.from_angle(TAU * i / 5.0 + 0.3) * (120.0 + 70.0 * (i / 5))))
@@ -42,6 +63,8 @@ func _fight(ground: String, cards: Dictionary, plum: bool, run_seed: int) -> Dic
 	rig.run(SECS, func() -> void:
 		if boss:
 			BossShake.tick(boss)
+		elif mid and CritterSwat.is_boss_tier(mid):
+			BossShake.tick(mid)
 		var n := get_tree().get_nodes_in_group(CritterSkill.GROUP).filter(func(c: Node) -> bool: return not c.is_queued_for_deletion()).size()
 		got["most"] = maxi(got["most"], n)
 		got["sum"] += n
@@ -49,8 +72,10 @@ func _fight(ground: String, cards: Dictionary, plum: bool, run_seed: int) -> Dic
 	var dmg := 0
 	for k: String in rig.tally:
 		dmg += int(rig.tally[k]) if k.begins_with("1번") or k.begins_with("3번") else 0
+	var shaken := int(mid.get_meta(BossShake.COUNT, 0)) if mid else 0
+	pile.cap_mid = cap
 	rig.teardown()
-	return {"dmg": dmg - big[0], "boss": big[0], "most": got["most"], "mean": float(got["sum"]) / got["n"]}
+	return {"firm": firm, "shaken": shaken, "dmg": dmg - big[0], "boss": big[0], "most": got["most"], "mean": float(got["sum"]) / got["n"]}
 
 
 func _tough(id: String) -> EnemyData:
@@ -63,25 +88,30 @@ func _tough(id: String) -> EnemyData:
 const BOSS_WAS := [188, 1888]
 const BOSS_PLUM_29 := 594
 const ELITE_WAS := [2692, 9247]
-const HEAVY_WAS := [8201, 5990]
 const CROWD_29 := [3695, 3167]
 const BESIDE_HEAVY_29 := [9653, 2948]  ## 중장병 하나 + 졸병 다섯에서 졸병이 받은 피해 (29, 씨 열둘)
 
 
+## 3분 안에 돌게 판정에 쓰는 칸만 (메인 12-29): 완성은 씨 넷 그대로, 견줄 앞의 패는 씨 하나 (차이가 몇 배라 넉넉하다).
+const BEFORE := {"떼벌레만": ["0장", "많이1", "많이3"], "떼매화": ["많이3"], "대장벌레만": ["많이3"], "대장매화": ["많이3"]}
+
+
 func test_full_is_few_big_butterflies_and_the_damage_holds() -> void:
 	SkillGrowthData.mode = 0
-	for ground: String in ["떼", "섞임", "정예", "중장병", "대장", "중장떼"]:
+	for ground: String in ["떼", "섞임", "정예", "대장", "중장떼"]:
 		for plum: bool in [false, true]:
 			var last := {"dmg": 0, "boss": 0, "mean": 0.0}
 			var i := 1 if plum else 0
-			for hand: String in HANDS:
+			for hand: String in BEFORE.get(ground + ("매화" if plum else "벌레만"), []) + ["완성"]:
+				var seeds := [5, 6, 7, 8] if hand == "완성" and ground != "섞임" else [5]  # 섞임은 마릿수만 본다
+				var n := seeds.size()
 				var sum := {"dmg": 0, "boss": 0, "most": 0, "mean": 0.0}
-				for s in [5, 6, 7, 8]:
+				for s: int in seeds:
 					var r: Dictionary = await _fight(ground, HANDS[hand], plum, s)
-					sum["dmg"] += int(r["dmg"]) / 4
-					sum["boss"] += int(r["boss"]) / 4
+					sum["dmg"] += int(r["dmg"]) / n
+					sum["boss"] += int(r["boss"]) / n
 					sum["most"] = maxi(sum["most"], r["most"])
-					sum["mean"] += r["mean"] / 4.0
+					sum["mean"] += r["mean"] / float(n)
 				print("[critter-full] %s|%s|%s|%d|%d|%d|%.1f" % [ground, "매화" if plum else "벌레만", hand, sum["dmg"], sum["boss"], sum["most"], sum["mean"]])
 				assert_int(sum["most"]).override_failure_message("%s %s" % [ground, hand]).is_less_equal(5 if ground == "대장" else 10)
 				if ground == "떼" and not plum:
@@ -94,15 +124,34 @@ func test_full_is_few_big_butterflies_and_the_damage_holds() -> void:
 					assert_float(float(sum["dmg"]) / BESIDE_HEAVY_29[i]).is_between([0.85, 1.0][i], [1.2, 1.75][i])
 				if hand == "완성" and ground == "정예":
 					assert_float(float(sum["dmg"]) / ELITE_WAS[i]).is_between(0.9, 1.2)
-				if hand == "완성" and ground == "중장병":
-					# 매화 위쪽 1.1 → 1.2 (12-28 메인): 35에서 1.155 (34는 0.98). 대장·정예는 34와 숫자까지 같고 중장병만 다름 — 벌레 피해 수치는 그대로라 중장병 움직임이 바뀐 결과로 봄 (커밋은 짐작). 씨 넷, 35에서 열둘로 다시 잴 것
-					assert_float(float(sum["dmg"]) / HEAVY_WAS[i]).is_between(0.85, [1.1, 1.2][i])
 				if hand == "완성" and ground == "대장":  # 많이 3장보다 약하지 않고, 고치기 전보다 세지 않다
 					assert_int(sum["boss"]).is_greater_equal(last["boss"] + i)
 					assert_int(sum["boss"]).is_less_equal(BOSS_WAS[i])
 					if plum:
 						assert_int(sum["boss"]).is_greater(BOSS_PLUM_29)
 				last = sum
+	SkillGrowthData.mode = -1
+
+
+## 중장병·중장: 진짜 체력의 상한 안에서 완성이 받던 만큼 그대로다. 중장은 떨쳐내고, 벌레의 입에 움찔하지 않는다 (풀벌레 규칙).
+func test_full_on_heavies_under_the_real_cap() -> void:
+	SkillGrowthData.mode = 0
+	for ground: String in REAL:
+		for plum: bool in [false, true]:
+			var i := 1 if plum else 0
+			var sum: float = 0.0
+			var n := REAL_SEEDS if plum or ground == "중장병" else REAL_SEEDS_STEADY
+			for s in range(1, n + 1):
+				var r: Dictionary = await _fight(ground, HANDS["완성"], plum, s)
+				sum += float(r["dmg"]) / n
+				assert_int(r["most"]).override_failure_message(ground).is_less_equal(10)
+				if ground != "중장병":  # 중장병은 대장급이 아니다
+					assert_int(r["shaken"]).override_failure_message("%s 씨 %d: 안 떨쳐냄" % [ground, s]).is_greater(0)
+					assert_int(r["firm"][0]).is_greater(0)
+					assert_int(r["firm"][1]).override_failure_message("%s 씨 %d: 벌레에 움찔" % [ground, s]).is_equal(0)
+			var k: float = sum / REAL_WAS[ground][i]
+			print("[critter-real] %s|%s|%.0f|%.2f" % [ground, "매화" if plum else "벌레만", sum, k])
+			assert_float(k).override_failure_message("%s %s: %.0f" % [ground, "매화" if plum else "벌레만", sum]).is_between(1.0 - REAL_GIVE[ground][i], 1.0 + REAL_GIVE[ground][i])
 	SkillGrowthData.mode = -1
 
 
