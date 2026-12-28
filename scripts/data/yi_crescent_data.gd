@@ -84,7 +84,7 @@ extends Resource
 @export var fly_gap: float = 0.06  ## 짧은 숨 (초) 뒤
 @export var fly_time: float = 0.2  ## 이 시간에 길이 끝까지 날아간다 (끝 = 맞는 순간)
 @export var row_draw: float = 0.12  ## 줄 하나 그어지는 시간 (초)
-@export var wave_px: PackedFloat32Array = PackedFloat32Array(48, 56, 64, 72, 80)  ## 붓획 잔 칼 물결 그림 높이 px, 넓게 장마다 (29: 20 × 2.4~4.0)
+@export var wave_px: PackedFloat32Array = PackedFloat32Array([48.0, 56.0, 64.0, 72.0, 80.0])  ## 붓획 잔 칼 물결 그림 높이 px, 넓게 장마다 (29: 20 × 2.4~4.0)
 @export var final_px: float = 168.0  ## 붓획 막타 그림 높이 px (29: 140 × 1.2), 장마다 thick_by_stage
 @export var last_px: float = 0.0  ## > 0이면 막타 띠 두께 px (반지름과 떼어서), 장마다 thick_by_stage
 @export var brush_ink: Color = Color.WHITE
