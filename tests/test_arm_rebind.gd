@@ -71,3 +71,19 @@ func test_applying_twice_changes_nothing() -> void:
 	var before := mi.mesh
 	assert_int(int(ArmRebind.apply(model, {"arms": []})["arm"])).is_equal(0)
 	assert_object(mi.mesh).is_same(before)
+
+
+## 치켜든 칼이 칸 위에서 잘리지 않게 칸만 1.5배 (화면에 그리는 크기 = 칸 px / 카메라 폭은 그대로).
+func test_wider_cell_keeps_the_drawn_size() -> void:
+	var d := load("res://data/live3d/myeong_shadow.tres") as Live3DHeroData
+	assert_float(d.room).is_equal(1.5)
+	var rig: Node = auto_free(load("res://scripts/art/live3d/live3d_rig.gd").new())
+	add_child(rig)
+	rig.setup(d, {})
+	var per_m := d.frame * d.render_scale / d.ortho_size
+	assert_float(rig.viewport.size.x / rig._cam.size).is_equal_approx(per_m, 0.5)
+	assert_int(rig.viewport.size.x).is_equal(roundi(d.frame * d.render_scale * 1.5))
+	rig.widen(1.0)  # 다시 쓸 때도 늘 넓은 칸
+	assert_int(rig.viewport.size.x).is_equal(roundi(d.frame * d.render_scale * 1.5))
+	rig.widen(1.6)
+	assert_int(rig.viewport.size.x).is_equal(roundi(d.frame * d.render_scale * 1.6))

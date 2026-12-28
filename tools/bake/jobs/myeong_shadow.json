@@ -2,6 +2,7 @@
   "name": "myeong_shadow",
   "model": "res://assets/models/meshy/myeong_shadow/web.glb",
   "ortho_size": 2.2,
+  "live3d_room": 1.5,
   "frame": 256,
   "style": "ink",
   "ink": {
