@@ -94,6 +94,7 @@ static func plant_for_pilsal(e: Enemy) -> bool:
 		if not AttackSwap.to(a, plant):
 			return false
 		e.set_meta(PLANTS_FOR, int(e.get_meta(PLANTS_FOR, 0)) + 1)
+	DrawnMoveDue.forced(a, plant)  # 저절로 골라진 꽂기도 필살 앞이면 밀려나지 않게 (지옥)
 	e.set_meta(PLANT_FOR, EnemyAttack.now_sec() + BossFrame.of(e).pilsal_plant_hold)  # 매 틱 다시 불려 이어진다 (안 불리면 저절로 풀림)
 	return true
 

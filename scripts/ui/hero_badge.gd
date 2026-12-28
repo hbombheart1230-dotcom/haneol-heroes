@@ -50,9 +50,20 @@ func on_cards_used() -> void:
 	card_pulse = 0.4
 
 
+## 같은 자리에 다른 큰 글(구역 이름·우두머리 띠)이 떠 있나 (Hud가 틀마다 정한다). 그동안 "경지 오름"은 차례를 기다린다.
+var level_wait := false
+
+
+## 순수: "경지 오름"의 남은 초. 기다리는 동안은 줄지 않고 처음부터 다시 뜬다. 이미 절반 넘게 보였으면 그만 끝낸다.
+static func level_left(left: float, delta: float, wait: bool) -> float:
+	if wait:
+		return LEVEL_TIME if left > LEVEL_TIME * 0.5 else 0.0
+	return maxf(left - delta, 0.0)
+
+
 func tick(delta: float) -> void:
 	glint = maxf(glint - delta, 0.0)
-	level_t = maxf(level_t - delta, 0.0)
+	level_t = level_left(level_t, delta, level_wait)
 	card_pulse = maxf(card_pulse - delta, 0.0)
 	hurt_t = maxf(hurt_t - delta, 0.0)
 	big.tick(delta)
@@ -106,7 +117,7 @@ func draw(c: CanvasItem, kills: int) -> void:
 		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x, y - (1.0 - k) * 14.0), p[0], 22,
 			Color(UiStyle.GOLD, minf(k * 2.0, 1.0)), -1, Color(0, 0, 0, 0.7 * k), 4)
 		y += 24.0
-	if level_t > 0.0:
+	if level_t > 0.0 and not level_wait:
 		_draw_level_up(c, Vector2(x, hp_r.end.y + 130.0))
 
 
@@ -129,13 +140,14 @@ func _draw_portrait(c: CanvasItem, ctr: Vector2) -> void:
 		c.draw_circle(ctr, R, hero.body_color if hero else Color(0.3, 0.3, 0.3))
 	if hurt_t > 0.0:
 		c.draw_circle(ctr, R, Color(UiStyle.SEAL_INK, 0.6 * hurt_t / 0.45))  # 맞음: 먹빛 번쩍
-	if level_t > LEVEL_TIME - 0.45:
-		var f := (level_t - (LEVEL_TIME - 0.45)) / 0.45  # 경지 오름: 얼굴은 가리지 않고 테두리만 금빛으로 번쩍
+	var show_t := 0.0 if level_wait else level_t  # 글이 기다리면 번쩍도 도장도 함께 기다린다
+	if show_t > LEVEL_TIME - 0.45:
+		var f := (show_t - (LEVEL_TIME - 0.45)) / 0.45  # 경지 오름: 얼굴은 가리지 않고 테두리만 금빛으로 번쩍
 		c.draw_arc(ctr, R + 6.0, 0.0, TAU, 48, Color(1, 0.95, 0.7, f), 6.0 + 10.0 * f)
 		c.draw_circle(ctr, R, Color(1, 0.95, 0.7, 0.25 * f))
 	c.draw_arc(ctr, R + 9.0, 0.0, TAU, 48, UiStyle.GOLD, 2.5)
 	if progress:  # 경지 도장 (초상 오른쪽 아래)
-		var pop := 1.0 + 0.35 * clampf((level_t - (LEVEL_TIME - 0.35)) / 0.35, 0.0, 1.0)
+		var pop := 1.0 + 0.35 * clampf((show_t - (LEVEL_TIME - 0.35)) / 0.35, 0.0, 1.0)
 		var s := ctr + Vector2(R * 0.72, R * 0.72)
 		var rr := 19.0 * pop
 		c.draw_circle(s, rr + 2.5, UiStyle.GOLD)
@@ -244,8 +256,6 @@ func _draw_level_up(c: CanvasItem, at: Vector2) -> void:
 	a *= TellUnderUi.alpha_for(c, Rect2(at + Vector2(0, -50), Vector2(400, 90)))  # 밑에 적 예고가 있으면 옅게 (12-07, 맞는 순간을 덮지 않게)
 	var s := 1.0 + 0.25 * maxf(1.0 - t / 0.18, 0.0)
 	SteppedText.text(c, UiStyle.TITLE_FONT, at, "경지 오름", int(48 * s), Color(UiStyle.GOLD, a), -1, Color(0, 0, 0, 0.9 * a), 7)
-	if ZoneHopView.naming():  # 구역 이름이 떠 있는 동안 둘째 줄은 비킨다 (12-28 겹침)
-		return
 	UiStyle.text(c, UiStyle.BODY_FONT, at + Vector2(4, 30), "패 +1 · 다음 숨 고르기에서 고른다", 22, Color(UiStyle.PAPER, a), -1,
 		Color(0, 0, 0, 0.8 * a), 4)
 

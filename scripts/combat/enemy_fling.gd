@@ -209,6 +209,7 @@ func _finish() -> void:
 
 
 ## 날아가는 적 둘레에 닿은 다른 적을 한 번씩 친다 (영웅 공격). 반환: 이번에 친 수.
+## 화면 밖 적도 맞는다: 영웅의 공격은 화면 밖에도 닿게 사용자가 정했다 (빠뜨린 것이 아님).
 func path_hits(enemies: Array) -> int:
 	var n := 0
 	var hurt := maxi(roundi(dmg * data.path_damage_mult), 1)

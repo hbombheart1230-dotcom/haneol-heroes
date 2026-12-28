@@ -27,6 +27,7 @@ static func play(host: Node, player: Player, finished: Callable) -> HeroVictory:
 	v.done = finished
 	v._until_ms = GameTime.now_ms() + int(t * 1000.0)
 	v._input = host.get_node_or_null("TouchController")
+	TickDelay.hold(v, host)  # 승리 동작 중에 설정을 열면 결과는 설정을 닫은 뒤에 (먼저 오면 설정이 결과 화면의 멈춤을 풀었다, 12-28)
 	host.add_child(v)
 	v._lock(player, t)
 	return v

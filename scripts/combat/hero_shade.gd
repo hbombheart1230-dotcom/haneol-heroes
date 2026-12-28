@@ -85,6 +85,7 @@ static func spawn(c: SkillContext, a: Vector2, dir: Vector2, length: float, w: f
 	s._foe = p[1]
 	s._pos = a
 	s.z_index = 3
+	TickDelay.hold(s, c.player.get_parent())
 	c.player.get_parent().add_child(s)
 	return s
 
