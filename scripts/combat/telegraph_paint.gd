@@ -156,10 +156,12 @@ static func _fill(c: CanvasItem, kind: Rim, a: float, b: float, at: Vector2, ang
 		var step := TelegraphStyleData.default().seg_px
 		var pts := _cone_pts(a, b, step) if kind == Rim.CONE else _band_pts(a, b, step)
 		pts.remove_at(pts.size() - 1)  # 닫는 점은 첫 점과 같다 (채움 삼각분할용)
-		e = [pts, _grain_uvs(pts)]
+		e = [pts, _grain_uvs(pts), Geometry2D.triangulate_polygon(pts)]  # 삼각 나누기도 한 번만 (draw_polygon은 그릴 때마다 나눈다)
 		_cache[key] = e
 	c.draw_set_transform(at, angle, scale)
-	c.draw_polygon(e[0], PackedColorArray([col]), e[1], InkPaint.WASH_RECT)
+	if not (e[2] as PackedInt32Array).is_empty():
+		RenderingServer.canvas_item_add_triangle_array(c.get_canvas_item(), e[2], e[0], PackedColorArray([col]), e[1], PackedInt32Array(),
+			PackedFloat32Array(), InkPaint.WASH_RECT.get_rid())
 	c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
