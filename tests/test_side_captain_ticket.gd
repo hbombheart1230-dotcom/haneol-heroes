@@ -25,6 +25,7 @@ func before_test() -> void:
 	sp.enemy_scene = load("res://scenes/enemy.tscn")
 	sp.target = player
 	sp.horde_enabled = false
+	sp.difficulty_mode = 1
 	add_child(sp)
 	sp.set_physics_process(false)
 	boss = _calm(sp.spawn_at(BossModePick.apply((load("res://data/stages/manchuria_395.tres") as StageTheme).boss), Vector2(0, -150)))
@@ -106,6 +107,11 @@ func test_the_hunt_keeps_the_old_ticket() -> void:
 	assert_object(CommanderEngage.lord_of(a, CommanderMoves.data())).is_null()
 	FoeHunt.stop()
 	assert_object(CommanderEngage.lord_of(a, CommanderMoves.data())).is_same(boss)
+
+
+func test_normal_keeps_the_old_ticket() -> void:
+	a.difficulty_mode = 0
+	assert_object(CommanderEngage.lord_of(a, CommanderMoves.data())).override_failure_message("보통은 어려움부터의 표를 안 쓴다").is_null()
 
 
 func test_without_a_commander_nothing_changes() -> void:
