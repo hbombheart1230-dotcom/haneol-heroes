@@ -99,13 +99,7 @@ func test_a_broken_charge_ends_quietly() -> void:
 	assert_float(lost._done).is_greater_equal(0.0)
 
 
-func test_galdahap_ploughs_the_snow() -> void:
-	var s := load("res://data/enemies/frenzy_skill/galdahap.tres") as BossFrenzySkillData
-	assert_object(s.plough).is_not_null()
-	assert_object(s.stroke_for(EnemyAttackData.Kind.CHARGE)).is_not_null()
-
-
-## 진짜 길: 갈다합의 광폭 돌진을 치는 순간 눈 자국 하나가 놓여 몸을 따라간다.
+## 진짜 길: plough를 건 광폭 돌진을 치는 순간 눈 자국 하나가 놓여 몸을 따라간다. 갈다합 자료는 아직 예전 획이라 (치는 순간이 약해 보류, 12-28) 시험이 잠깐 건다.
 func test_the_real_charge_lays_the_snow() -> void:
 	var was := Feedback.instance
 	var world: Node2D = auto_free(Node2D.new())
@@ -130,7 +124,10 @@ func test_the_real_charge_lays_the_snow() -> void:
 	var d := load("res://data/enemies/jurchen_chieftain.tres") as EnemyData
 	var e := sp.spawn_at(d, Vector2.ZERO)
 	e.set_physics_process(false)
-	var a := d.boss_feel.frenzy_skill.attack.duplicate() as EnemyAttackData
+	var skill := d.boss_feel.frenzy_skill
+	var had := skill.plough
+	skill.plough = FlowPaletteData.new()
+	var a := skill.attack.duplicate() as EnemyAttackData
 	a.set_meta(BossFrenzySkill.MARK, 0)
 	e.attack.data = a
 	e.attack.aim_dir = Vector2.DOWN
@@ -139,6 +136,7 @@ func test_the_real_charge_lays_the_snow() -> void:
 	assert_int(laid.size()).is_equal(1)
 	assert_object((laid[0] as SnowWake)._body).is_same(e)
 	assert_float((laid[0] as SnowWake)._wide).is_equal_approx(a.width * 0.5, 0.001)
+	skill.plough = had
 	Feedback.instance = was
 
 
