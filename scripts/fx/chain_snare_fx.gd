@@ -9,7 +9,7 @@ const HOOK := preload("res://assets/vfx/kur_hook.png")
 const HOOK_PX := 46.0
 const SHADOW := Color(0.0, 0.0, 0.02)
 const HAND := 72.0  ## 손 높이 (ChainLashFx와 같음)
-const WAIST := 34.0  ## 갈고리가 무는 높이 (BossChainView와 같음). 사슬은 몸 아래 층이라 얼굴을 안 덮고, 갈고리만 몸 위
+const BITE := Vector2(20.0, 38.0)  ## 갈고리가 무는 자리 (발에서 옆·위): 적 쪽 어깨 옆 — 사슬이 얼굴 한가운데를 안 지나게
 const OUT := 0.1
 const BACK := 0.18
 const DROP := 0.32
@@ -27,6 +27,7 @@ var _from := Vector2.ZERO
 var _tip := Vector2.ZERO
 var _end := Vector2.ZERO
 var _alpha := 1.0
+var _side := 1.0  # 무는 쪽 (걸린 틀에 정하고 안 바꾼다)
 
 
 ## 예고 시작 (EliteBrush.windup): 이 기술이 쇠사슬이면 걸어 둔다 (던질 때까지 안 보인다).
@@ -39,15 +40,11 @@ static func arm(e: Enemy) -> ChainSnareFx:
 	v._boss = weakref(e)
 	v._d = d
 	v._serial = e.attack.windup_serial
-	v.z_index = 7  # 갈고리: 몸 위 (BossChainView와 같은 층)
+	v.z_index = 7  # 몸 위 (BossChainView와 같은 층)
 	e.get_parent().add_child(v)
 	e.get_parent().move_child(v, 0)  # 그늘은 몸 뒤 바닥에
 	v.global_position = Vector2.ZERO
 	v._links = ChainLinks.make(v, b.chain, Color(SHADOW, b.chain.shadow_alpha), Vector2(0, HAND * 0.6), true)
-	var under := Feedback.instance.feel.skill_art_z if Feedback.instance else 0
-	for n: CanvasItem in [v._links, v._links.get_child(0)]:  # 고리와 그늘 (그늘이 먼저)
-		n.z_as_relative = false
-		n.z_index = under
 	e.set_meta(META, v)
 	return v
 
@@ -89,13 +86,15 @@ func _land(e: Enemy, p: Player) -> void:
 	_hero = weakref(p) if p else null
 	_t = 0.0
 	phase = Phase.HOLD if p else Phase.BACK_IN
-	_tip = _waist(p) if p else _end
+	_side = -1.0 if p and _from.x < p.global_position.x else 1.0
+	_tip = bite(p.global_position, _side) if p else _end
 	if p:
 		_links.begin_bite(_tip)
 
 
-static func _waist(p: Player) -> Vector2:
-	return p.global_position - Vector2(0, WAIST)
+## 갈고리가 무는 자리 (순수).
+static func bite(hero: Vector2, side: float) -> Vector2:
+	return hero + Vector2(BITE.x * side, -BITE.y)
 
 
 ## 아직 이 사슬에 잡혀 있는 영웅 (없으면 null). 묶기 = CcGuard가 이 적의 묶기를 들고 있는 동안, 끌기 = 끄는 시간.
@@ -133,7 +132,7 @@ func _process(delta: float) -> void:
 		Phase.HOLD:
 			var p := held()
 			if p:
-				_tip = _waist(p)
+				_tip = bite(p.global_position, _side)
 			else:
 				var was := MetaRef.valid(_hero.get_ref()) as Player
 				_let_go(was != null and was.is_dashing())
