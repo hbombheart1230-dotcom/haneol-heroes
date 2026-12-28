@@ -53,11 +53,21 @@ static func charge_wait(e: Enemy) -> bool:
 		return false
 	if a.state != EnemyAttack.State.WINDUP or a.data.kind != EnemyAttackData.Kind.CHARGE or a.data.anim != &"run" or a.data.live_anim != &"":
 		return false
-	if e.velocity.length() > EnemyMotionData.get_default().idle_below:
-		return false  # 걸으며 예고: 다리는 달린다
+	if e.data.rider != null:
+		return false  # 말 탄 중장의 제 돌진 몸짓이 있으면 그쪽 (RiderPose)
+	if (e.velocity - e.knockback).length() > EnemyMotionData.get_default().idle_below:
+		return false  # 걸으며 예고: 다리는 달린다 (맞아서 밀린 것은 걸음이 아니다)
 	if EnemySprite3D.rig_of(e) != null:
 		return _live_clip(e).has("strike_i")
 	return beat(e.data.sprite_sheet, ATTACK).size() >= 2
+
+
+## 3D 달리기 재생 배율: 돌진은 트윈이 몸을 옮겨 velocity가 0 → 실제 달리는 빠르기로, 적어도 1배 (느리면 젖힌 자세에서 달리기로 섞는 시간까지 늘어져 젖힌 채 미끄러진다).
+static func dash_rate(e: Enemy, px: float) -> float:
+	var v := 0.0
+	if e.charge_run:
+		v = e.charge_run.from.distance_to(e.charge_run.base) / maxf(e.charge_run.time, 0.01)
+	return maxf(v / maxf(px, 1.0), 1.0)
 
 
 static func _live_clip(e: Enemy) -> Dictionary:

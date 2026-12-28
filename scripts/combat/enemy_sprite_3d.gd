@@ -295,7 +295,7 @@ static func sync(e: Enemy, anim: String, face: Vector2, frame_driven: bool) -> v
 	var a := e.attack
 	# 3D만의 공격 동작: 치켜들기·버팀 → 원본 빠르기 휘두름 (LiveAttackMotion). 돌진(시트는 되풀이 동작)도 휘두름 동작을
 	# 골랐으면 (key != anim) 같은 길: 예고 = 웅크려 치켜듦, 맞닿음 = 내닫는 순간, 회복 = 미끄러지며 휘두른 자세 (12-13)
-	if WindupBeat.charge_wait(e):  # 돌진 예고: 젖혀 버티다 뛰쳐나감 (36)
+	if anim == WindupBeat.ATTACK and WindupBeat.charge_wait(e):  # 돌진 예고: 젖혀 버티다 뛰쳐나감 (36)
 		rig.play_body(key, false, maxf(WindupBeat.charge_time(e, clip) - float(clip.get("start", 0.0)), 0.0), 0.0)
 	elif (frame_driven or key != anim) and a and clip.has("strike_i"):
 		rig.play_body(key, false, maxf(LiveAttackMotion.clip_time(e, clip) - float(clip.get("start", 0.0)), 0.0), 0.0)
@@ -341,6 +341,8 @@ const RUN_RATE_MAX := 6.0
 static func move_clip(e: Enemy, l: Live3DHeroData) -> String:
 	if l.walk_px_per_sec <= 0.0 or l.run_px_per_sec <= 0.0 or l.clip("walk").is_empty():
 		return "run"
+	if e.is_charging() and not e.data.is_boss:
+		return "run"
 	return "walk" if e.velocity.length() < sqrt(l.walk_px_per_sec * l.run_px_per_sec) * EnemySprite.look(e) else "run"
 
 
@@ -352,6 +354,8 @@ static func run_rate(e: Enemy, l: Live3DHeroData, px := -1.0) -> float:
 		return e.sprite.speed_scale  # 기마 (갈로한 말 돌진): 3D run은 시트 길이로 맞춰 구운 동작이라 시트 배율이 그대로 맞다 (durations, 12-14)
 	if l.run_px_per_sec <= 0.0:
 		return minf(e.sprite.speed_scale, 2.6)  # 구운 시트 보폭 배율을 3D 동작에 그대로 쓰지 않게 상한 (클립 길이가 다를 수 있음, 독립 검토 12-13)
+	if e.is_charging() and not e.data.is_boss:
+		return minf(WindupBeat.dash_rate(e, l.run_px_per_sec * EnemySprite.look(e)), RUN_RATE_MAX)
 	return clampf(e.velocity.length() / (l.run_px_per_sec * EnemySprite.look(e)), RUN_RATE_MIN, RUN_RATE_MAX)  # 보폭은 그려진 크기 따라 (크기 기준표 12-13, 발 미끄러짐 없게)
 
 

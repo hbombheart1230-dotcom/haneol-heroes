@@ -103,3 +103,49 @@ func test_walking_or_own_motion_or_boss_keeps_the_old_path() -> void:
 	e.attack.data.live_anim = &"l1_attack2"
 	assert_bool(WindupBeat.charge_wait(e)).is_false()
 	assert_bool(WindupBeat.charge_wait(_charger(true))).is_false()
+
+
+const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
+
+
+## 진짜 3D 정예의 돌진: 예고 = 젖힌 자세, 다른 동작이 앞서면 (띄워짐) 예전 길, 뛰쳐나가면 곧바로 달리기로 바뀐다.
+func test_live_elite_winds_up_then_runs_in_the_dash() -> void:
+	var e: Enemy = ENEMY_SCENE.instantiate()
+	e.data = load("res://data/enemies/waegun_elite.tres")
+	add_child(auto_free(e))
+	e.set_physics_process(false)
+	var rig := EnemySprite3D.rig_of(e)
+	assert_object(rig).is_not_null()
+	var list: Array = e.attack.patterns if not e.attack.patterns.is_empty() else [e.attack.data]
+	e.attack.data = list.filter(func(x: EnemyAttackData) -> bool: return x.kind == EnemyAttackData.Kind.CHARGE)[0]
+	e.attack.state = EnemyAttack.State.WINDUP
+	e.attack._windup_total = 0.8
+	e.attack._timer = 0.2
+	e.velocity = Vector2.ZERO
+	assert_bool(WindupBeat.charge_wait(e)).is_true()
+	EnemySprite.update(e, true)
+	assert_str(rig.body_anim()).is_equal("l1_attack")
+	e.knockback = Vector2(30, 0)
+	e.velocity = e.knockback  # 맞아 밀림: 자세가 깜빡이지 않는다
+	assert_bool(WindupBeat.charge_wait(e)).is_true()
+	EnemySprite3D.sync(e, "fly", Vector2.DOWN, false)  # 띄워짐이 앞선다: 젖힌 점을 묻지 않는다
+	assert_str(rig.body_anim()).is_not_equal("l1_attack")
+	e.knockback = Vector2.ZERO
+	e.velocity = Vector2.ZERO
+	EnemySprite.update(e, true)
+	e.attack.state = EnemyAttack.State.RECOVER
+	e._charge_tw = e.create_tween()
+	e._charge_tw.tween_property(e, "global_position", Vector2(200, 0), 0.2)
+	EnemySprite.update(e, true)
+	assert_str(rig.body_anim()).is_equal("run")
+	assert_float(rig.body_speed()).is_greater_equal(1.0)  # 느린 재생이면 섞기도 늘어진다
+
+
+## 굽기 작업의 시각도 같다 (다시 맞출 때 되돌아가지 않게).
+func test_bake_jobs_carry_the_same_times() -> void:
+	for pair: Array in [["silla_spear", "silla_wae_spear_cpt"], ["fg_rider", "fg_rider"]]:
+		var live := (load("res://data/live3d/%s.tres" % pair[0]) as Live3DHeroData).clip("l1_attack")
+		var job: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tools/bake/jobs/%s.json" % pair[1]))
+		var fresh := Live3DHeroData.from_job(job).clip("l1_attack")
+		for k in ["times", "strike_i", "swing_sec", "start", "end"]:
+			assert_str(str(fresh.get(k))).override_failure_message("%s %s" % [pair[0], k]).is_equal(str(live.get(k)))
