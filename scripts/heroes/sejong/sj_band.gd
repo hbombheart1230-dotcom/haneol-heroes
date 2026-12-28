@@ -75,6 +75,7 @@ func show_at(points: PackedVector2Array, angles: PackedFloat32Array, age: float,
 	m.set_shader_parameter("dry", 1.0 - clampf(left / maxf(data.band_dry, 0.01), 0.0, 1.0))
 
 
+## 패를 하나라도 고른 고리(BOLD)만, 0장은 29 그대로 (메인 12-29).
 ## 고리 o가 en을 쳤다: 그쪽 글자들이, 한가운데(씌운 적)면 고리의 모든 글자가 밝고 커진다. 퍼지는 물결 줄은 스스로 뛰므로 그대로. 그림만.
 static func struck(o: OrbitGlyphs, en: Enemy) -> void:
 	if o.band_look == null or not is_instance_valid(en):
@@ -82,7 +83,7 @@ static func struck(o: OrbitGlyphs, en: Enemy) -> void:
 	var to := en.global_position - o.global_position
 	var all := en == o.follow or to.length() < o.radius * 0.4
 	for row: OrbitGlyphs in [o] + o.echoes.filter(func(e: Variant) -> bool: return is_instance_valid(e)):
-		if row.wave_r > 0.0:
+		if row.wave_r > 0.0 or not row.has_meta(BOLD):
 			continue
 		if row._band:
 			row._band.kick(to.angle(), PI if all else o.band_look.hit_arc)

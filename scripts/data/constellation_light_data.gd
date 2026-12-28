@@ -20,6 +20,7 @@ extends Resource
 @export var stroke_rim: float = 0.22  ## 한쪽 먹 가장자리 (반폭의 몫)
 @export var stroke_press: float = 0.45  ## 별에 닿는 순간 붓이 한 번 눌려 굵어지는 몫 (0 = 없음)
 @export var stroke_again: float = 1.6  ## 거듭 반짝임이 칠 때 눌림의 배
+@export var stroke_again_heat: float = 0.5  ## 거듭 칠 때 밝아지는 몫: 굵기와 별이 맡고, 줄은 가장 밝은 틀에도 금빛 (흰 줄로 보였다)
 @export var stroke_press_time: float = 0.14
 @export var stroke_core: Color = Color(1.0, 0.96, 0.72)  ## 가운데 (순백 아님)
 @export var stroke_gold: Color = Color(0.995, 0.889, 0.496)  ## 몸 = 떨어지는 별 색 (star_shower_new.color)

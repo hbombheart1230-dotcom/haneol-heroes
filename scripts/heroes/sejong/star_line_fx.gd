@@ -68,5 +68,5 @@ func _look() -> void:
 	var heat := maxf(1.0 - _flash / FLASH, 0.0)
 	var press := sin(PI * clampf((_t - d.stroke_draw) / maxf(d.stroke_press_time, 0.01), 0.0, 1.0)) if not again else heat * d.stroke_again  # 거듭 칠 때는 치는 틀에 가장 굵다
 	m.set_shader_parameter("thick", _thick * (1.0 + d.stroke_press * press))
-	m.set_shader_parameter("heat", heat)
+	m.set_shader_parameter("heat", heat * (d.stroke_again_heat if again else 1.0))
 	m.set_shader_parameter("gone", clampf((_t - d.stroke_life + d.stroke_dry) / maxf(d.stroke_dry, 0.01), 0.0, 1.0))

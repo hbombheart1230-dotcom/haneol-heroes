@@ -94,11 +94,13 @@ func test_no_card_letters_keep_their_plain_stroke() -> void:
 		assert_bool(plain).is_equal(level == 0)
 
 
-func _ring() -> OrbitGlyphs:
+func _ring(level := SkillRows.level_for(1, 0)) -> OrbitGlyphs:
 	var o: OrbitGlyphs = auto_free(OrbitGlyphs.new())
 	o.band_look = _data()
 	o.glyphs = "ㄱㄴㄷㅁㅅㅇ"
 	o.radius = 110.0
+	GlyphRows.spread_inner(o, level)
+	o.draw_offset = 0.0
 	add_child(o)
 	o.set_physics_process(false)
 	return o
@@ -138,6 +140,21 @@ func test_letters_swell_where_they_hit() -> void:
 	_later(o, d.hit_time + d.hit_rest)
 	SjBand.struck(o, foe)
 	assert_array(_swells(o)).is_equal([big, big, big, big, big, big])
+
+
+## 0장 = 29: 쳐도 글자가 안 커지고 첫 타 표도 안 남는다.
+func test_no_card_ring_never_swells() -> void:
+	var o := _ring(0)
+	var foe: Enemy = auto_free((load("res://scenes/enemy.tscn") as PackedScene).instantiate())
+	foe.data = load("res://data/enemies/waegun_soldier.tres")
+	add_child(foe)
+	foe.set_physics_process(false)
+	foe.global_position = o.global_position
+	SjBand.struck(o, foe)
+	o._age = 1.0
+	o._show_band()
+	SjBand.struck(o, foe)
+	assert_array(_swells(o)).is_equal([1.0, 1.0, 1.0, 1.0, 1.0, 1.0])
 
 
 ## 글자가 써지기 전의 첫 타: 안쪽 줄도 겹 줄도 기다렸다가 다 써지는 때 커진다.

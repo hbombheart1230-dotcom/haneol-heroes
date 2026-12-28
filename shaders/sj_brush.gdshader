@@ -101,7 +101,7 @@ vec4 line(float across, float along, float n) {
 			* (1.0 - smoothstep(tip - 0.04, tip, along)) * (1.0 - smoothstep(0.8, 1.0, gone)) * faint;
 	float off = abs(across + 0.1);
 	vec3 c = mix(gold.rgb, deep.rgb, clamp(off * 1.1 - 0.15 + (h3 - 0.5) * 0.55, 0.0, 1.0));
-	c = mix(c, hot.rgb, max((1.0 - smoothstep(0.0, 0.3, off)) * (0.8 - 0.4 * along), heat * 0.85));
+	c = mix(c, hot.rgb, max((1.0 - smoothstep(0.0, 0.3, off)) * (0.8 - 0.4 * along), heat * 0.4));
 	c = mix(c, ink.rgb, smoothstep(1.0 - rim, 1.1 - rim, across + 0.05 * wave) * (1.0 - smoothstep(0.5, 0.75, along)));
 	return vec4(c * a, a);
 }
