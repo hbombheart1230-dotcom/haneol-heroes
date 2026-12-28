@@ -216,7 +216,29 @@ func test_dash_cuts_only_when_the_hero_is_in_the_way() -> void:
 		assert_float(ChargeCut.index(e, clip)).is_equal_approx(s - 1.0, 0.01)
 		r.elapsed = left
 		assert_float(ChargeCut.index(e, clip)).is_equal_approx(float(s), 0.01)
-		e.charge_run = null  # 맞았다: 내려온 자세에서 이어진다 (튀지 않는다)
+		r.elapsed = left * 0.5  # 그림은 닿기 전 틱까지만 봤다
+		ChargeCut.index(e, clip)
+		e.charge_run = null
+		a.last_hit = true  # 맞은 틱에는 무기가 내려와 있다
 		assert_float(ChargeCut.index(e, clip)).is_equal_approx(float(s), 0.01)
 		a._timer = 0.02
 		assert_float(ChargeCut.index(e, clip)).is_greater(s + 0.5)
+		e.remove_meta(ChargeCut.CUT)  # 코앞: 떠나는 틱에 맞아 달리기를 못 봤다 → 그래도 내려온 자세
+		a._timer = 1.0
+		assert_float(ChargeCut.index(e, clip)).is_equal_approx(float(s), 0.01)
+		e.remove_meta(ChargeCut.CUT)
+		a.last_hit = false  # 떠나기 전에 피했다: 달려 지나간다
+		assert_float(ChargeCut.index(e, clip)).is_equal(-1.0)
+
+
+## 말은 달린다 (내려치는 동작에 멎지 않는다), 도도 다카토라의 돌진은 제 동작으로 이 길을 탄다.
+func test_who_takes_the_cut() -> void:
+	for x: Array in [["yodong_rider", ""], ["my_vice_admiral", "l1_attack2"]]:
+		var e: Enemy = ENEMY_SCENE.instantiate()
+		e.data = load("res://data/enemies/%s.tres" % x[0])
+		add_child(auto_free(e))
+		e.set_physics_process(false)
+		var list: Array = e.attack.patterns if not e.attack.patterns.is_empty() else [e.attack.data]
+		e.attack.data = list.filter(func(y: EnemyAttackData) -> bool: return y.kind == EnemyAttackData.Kind.CHARGE)[0]
+		e.attack.set_meta(ChargeRun.ON, true)
+		assert_str(ChargeCut.key(e, EnemySprite3D.rig_of(e).data)).is_equal(x[1])

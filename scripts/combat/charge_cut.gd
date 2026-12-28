@@ -3,17 +3,16 @@ extends RefCounted
 ## 졸병 아닌 돌진의 내려침 (36, 그림만): 돌진은 몸이 닿을 때 맞으므로 (ChargeRun) 젖힌 무기도 그때에 맞춰 내려온다.
 ##   예고 끝까지 젖힌 채 → 달리기 시작하면 닿을 때까지 남은 시간에 내려침 → 닿는 순간 무기가 내려온 점 → 회복.
 ## 길에 영웅이 없으면 내려치지 않고 달려 지나간다. 제 동작(live_anim)이 있는 돌진은 달리기가 없으니 길 끝에서 내려친다.
-## 말 탄 중장의 제 몸짓(RiderPose)이 있는 적과 대장(is_boss, 예고 끝에 맞음)은 이 길이 아니다.
+## 말 탄 적(달리는 말이 멎어 보인다, RiderPose·달리기가 그린다)과 대장(is_boss, 예고 끝에 맞음)은 이 길이 아니다.
 
-const CUT := &"charge_cut"  # [예고 차례, 내려치기 시작한 달린 초, 닿을 때까지의 초, 지금 칸, 닿았거나 끊긴 때의 회복 몫(-1 = 아직)]
-const EASE := 0.12  # 내려치다 끊기면 (피함) 남은 회복의 이 몫 안에 휘두름을 마저 끝낸다
+const CUT := &"charge_cut"  # [예고 차례, 내려치기 시작한 달린 초, 닿을 때까지의 초, 지금 칸, 닿았거나 끊긴 때의 회복 몫(-1 = 아직), 휘두름을 마저 끝내는 데 쓰는 남은 회복의 몫]
 const DASHES: Array[StringName] = [&"run", &"charge"]
 
 
 ## 이 돌진이 쓸 3D 동작 (맞닿는 점이 있는 것만), 없으면 "".
 static func key(e: Enemy, l: Live3DHeroData) -> String:
 	var a := e.attack
-	if not WindupBeatData.get_default().enabled or a == null or a.data == null or e.data.is_boss or e.data.rider != null:
+	if not WindupBeatData.get_default().enabled or a == null or a.data == null or e.data.is_boss or e.data.rider != null or MountStride.is_mount(e):  # 말은 달린다
 		return ""
 	if not ChargeRun.deferred(a) or a.data.anim not in DASHES:
 		return ""
@@ -31,22 +30,28 @@ static func index(e: Enemy, clip: Dictionary) -> float:
 	if a.state != EnemyAttack.State.RECOVER:
 		return -1.0
 	var m: Array = e.get_meta(CUT, [])
-	var on := m.size() == 5 and int(m[0]) == a.windup_serial
+	var on := m.size() == 6 and int(m[0]) == a.windup_serial
 	var r := e.charge_run
 	if r == null:  # 쳤거나 빗나갔다: 휘두르던 것은 끝까지
 		if not on:
-			return -1.0
+			if not a.last_hit and a.data.live_anim == &"":
+				return -1.0  # 떠나기 전에 피했다: 달려 지나간다
+			m = [a.windup_serial, 0.0, 0.0, s - 1.0, -1.0, 0.1]  # 코앞이라 떠나는 틱에 맺었다
+			e.set_meta(CUT, m)
 		if float(m[4]) < 0.0:
 			m[4] = a.recover_ratio()
+			m[5] = clampf((a.data.charge_time - float(m[1])) / maxf(a._timer, 0.01), 0.05, 0.6)  # 피함: 남은 길을 가는 동안 마저 휘두른다 (한 자세로 미끄러지지 않게)
+			if a.last_hit:
+				m[3] = float(s)  # 닿은 그 틱에 무기가 내려와 있다
 		var q := clampf((a.recover_ratio() - float(m[4])) / maxf(1.0 - float(m[4]), 0.001), 0.0, 1.0)
-		return lerpf(float(m[3]), LiveAttackMotion.recover_index(clip["times"], s, q, BossMotion.weight(e)), clampf(q / EASE, 0.0, 1.0))
+		return lerpf(float(m[3]), LiveAttackMotion.recover_index(clip["times"], s, q, BossMotion.weight(e)), clampf(q / float(m[5]), 0.0, 1.0))
 	if not on:
 		var left := touch_in(e, r)
 		if left == INF:
 			if a.data.live_anim == &"":
 				return -1.0
 			left = maxf(r.time - r.elapsed, 0.0)
-		m = [a.windup_serial, r.elapsed, left, s - 1.0, -1.0]
+		m = [a.windup_serial, r.elapsed, left, s - 1.0, -1.0, 0.1]
 		e.set_meta(CUT, m)
 	m[3] = s - 1 + progress(r.elapsed - float(m[1]), float(m[2]), WindupBeatData.get_default().charge_swing)
 	return float(m[3])

@@ -290,7 +290,7 @@ static func sync(e: Enemy, anim: String, face: Vector2, frame_driven: bool) -> v
 		rig.play_body(BreakSlump.KEY, false, slump, 0.0)
 		return
 	rig.set_facing(face, e.get_physics_process_delta_time())
-	var cut := ChargeCut.key(e, l) if frame_driven or anim == "run" else ""  # 돌진: 닿는 때에 내려침 (36)
+	var cut := ChargeCut.key(e, l) if frame_driven or anim in ChargeCut.DASHES else ""  # 돌진: 닿는 때에 내려침 (36)
 	if cut != "":
 		var c := l.clip(cut)
 		var at := ChargeCut.index(e, c)

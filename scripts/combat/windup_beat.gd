@@ -5,7 +5,6 @@ extends RefCounted
 ##   돌진 예고: 제자리에 선 정예·중장은 달리던 자세 대신 치는 동작의 젖힌 자세로 버틴다. 뛰쳐나가면 다시 달린다.
 
 const ATTACK := "attack"
-const DASH := &"dash_px"  # 이번 돌진이 달리는 빠르기 (그림만)
 
 
 ## 이 시트의 [젖힌 칸, 내려온 칸], 없으면 빈 배열.
@@ -65,10 +64,10 @@ static func charge_wait(e: Enemy) -> bool:
 
 ## 3D 달리기 재생 배율: 돌진은 트윈이 몸을 옮겨 velocity가 0 → 실제 달리는 빠르기로, 적어도 1배 (느리면 젖힌 자세에서 달리기로 섞는 시간까지 늘어져 젖힌 채 미끄러진다).
 static func dash_rate(e: Enemy, px: float) -> float:
-	var v := float(e.get_meta(DASH, 0.0)) * 0.5  # 치거나 피한 뒤 남은 길: 미끄러지며 선다 (MountStride.charge_speed와 같은 몫)
-	if e.charge_run:
-		v = e.charge_run.from.distance_to(e.charge_run.base) / maxf(e.charge_run.time, 0.01)
-		e.set_meta(DASH, v)
+	var d := e.attack.data if e.attack else null
+	var v := d.length / maxf(d.charge_time, 0.01) if d and d.kind == EnemyAttackData.Kind.CHARGE else 0.0  # 벽에 막혀 짧아져도 빠르기는 같다 (ChargeRun.launch)
+	if e.charge_run == null:
+		v *= 0.5  # 치거나 피한 뒤 남은 길: 미끄러지며 선다 (MountStride.charge_speed와 같은 몫)
 	return maxf(v / maxf(px, 1.0), 1.0)
 
 
