@@ -2,12 +2,13 @@ class_name BigCrowdTally
 extends RefCounted
 ## 큰 몸(적장 + 무사·중장·방패)의 뭉침과 모든 예고의 겹침 재기 (사용자 12-28 세 번째 "아직도 중장들 너무 뭉치고 공격이 겹쳐"). 게임은 읽기만.
 ## 큰 몸 = 대장·정예·중간 우두머리 또는 super_armor (규칙이 누구를 받는지와 상관없이 늘 같은 잣대). FoeSpaceTally는 적장만 보아 무사가 빠졌다.
-## 한 판에 때(wave 대장 없음 · boss 대장 있음)마다 [big-crowd] 한 줄 (JSON):
+## 한 판에 때(w1~w5 물결 · boss 대장 있음)마다 [big-crowd] 한 줄 (JSON):
 ##   t 초 · big 화면 안 큰 몸 평균 · bigmax · t2 큰 몸 둘 이상인 초 · cover t2 동안 그림 네모 겹친 넓이 ÷ 큰 몸 넓이 합 · pile t2 가운데 한 쌍이라도 작은 쪽의 25% 넘게 겹친 몫
 ##   tells 화면 안 예고 수 평균 (대형 일제는 하나로) · bt2/bt3 큰 몸 예고가 둘·셋 이상인 초의 몫
 ##   in1 예고 안에 영웅이 있던 초 · in2/in3 그 가운데 둘·셋 이상 겹친 몫 (사격은 겨눔 줄 안)
 ##   d1 예고 안에서 내닫은 수 · d2/d3 그 가운데 둘·셋 이상 (폰 기록 insides 칸과 같은 셈) · dx2 대형·표시를 뺀 둘 이상
 ##   hit 친 수 (분당) · bhit 큰 몸 · ghit 떠돌이 졸병 · near6 다른 적이 친 지 0.6초 안에 이어 친 몫 · bb6 큰 몸끼리 0.6초 안 · gg3 졸병끼리 0.3초 안 · clash 0.12초 안 (한순간)
+##   dmg 영웅이 받은 피해 · died 여기서 졌나
 ##   lull 가까운(420) 적이 셋 이상인데 1초 넘게 예고도 침도 없던 초 · lulls 번 수
 
 const EVERY := 3
@@ -20,6 +21,8 @@ var sits := {}
 var _strikes := {}
 var _last := []  # [시각, 적 번호, 큰 몸, 졸병]
 var _quiet := 0.0
+var _wave := 0
+var _hurt := Callable()
 var _dash := Callable()
 
 
@@ -30,6 +33,9 @@ static func begin(tree: SceneTree, p: Player) -> BigCrowdTally:
 	tree.physics_frame.connect(t._tick)
 	t._dash = func(_a: Variant = null, _b: Variant = null) -> void: t._on_dash()
 	p.dash_started.connect(t._dash)
+	t._hurt = func(n: int) -> void: t._sit()["dmg"] += n
+	p.hurt.connect(t._hurt)
+	p.light_hurt.connect(t._hurt)
 	return t
 
 
@@ -39,7 +45,7 @@ static func is_big(e: Enemy) -> bool:
 
 static func _blank() -> Dictionary:
 	return {"t": 0.0, "big": 0.0, "bigmax": 0, "t2": 0.0, "cover": 0.0, "pile": 0.0, "tells": 0.0, "bt2": 0.0, "bt3": 0.0, "in1": 0.0, "in2": 0.0, "in3": 0.0,
-		"d1": 0, "d2": 0, "d3": 0, "dx2": 0, "hit": 0, "bhit": 0, "ghit": 0, "near6": 0, "bb": 0, "bb6": 0, "gg3": 0, "clash": 0, "lull": 0.0, "lulls": 0}
+		"d1": 0, "d2": 0, "d3": 0, "dx2": 0, "hit": 0, "bhit": 0, "ghit": 0, "near6": 0, "bb": 0, "bb6": 0, "gg3": 0, "clash": 0, "lull": 0.0, "lulls": 0, "dmg": 0, "died": 0}
 
 
 func _sit() -> Dictionary:
@@ -47,7 +53,9 @@ func _sit() -> Dictionary:
 	for x in EnemySteer.peers(_tree):
 		if is_instance_valid(x) and x is Enemy and (x as Enemy).data and (x as Enemy).data.is_boss:
 			boss = true
-	var k := "boss" if boss else "wave"
+		elif is_instance_valid(x) and x is Enemy:
+			_wave = maxi(_wave, (x as Enemy).wave_number)
+	var k := "boss" if boss else "w%d" % _wave
 	if not sits.has(k):
 		sits[k] = _blank()
 	return sits[k]
@@ -206,6 +214,8 @@ func _half() -> Vector2:
 func finish(label: String, sd: int) -> void:
 	if _tree.physics_frame.is_connected(_tick):
 		_tree.physics_frame.disconnect(_tick)
+	if label.ends_with("LOSE") and not sits.is_empty():
+		(sits.values()[-1] if not sits.has("boss") else sits["boss"])["died"] += 1
 	for k: String in sits:
 		var s: Dictionary = sits[k]
 		s.erase("bb")

@@ -5,8 +5,7 @@ import pathlib
 import re
 import sys
 
-LINE = re.compile(r"\[big-crowd\] (\S+)/(\S+)/(\S+) (\S+) (wave|boss) seed (\d+) (\{.*\})")
-DET = re.compile(r"\[vs-game\] (\S+)")
+LINE = re.compile(r"\[big-crowd\] (\S+)/(\S+)/(\S+) (\S+) (wave|boss|w\d+) seed (\d+) (\{.*\})")
 
 
 def read(folder):
@@ -18,20 +17,22 @@ def read(folder):
                 continue
             seen.add(m.group(0))
             stage, _hero, diff, _res, sit, _seed, js = m.groups()
-            for key in ((stage, diff, sit), ("모두", diff, sit)):
+            sits = ("wave", sit) if sit == "w4" else ("boss",) if sit == "boss" else ("wave",)
+            for key in ((s, diff, x) for s in (stage, "모두") for x in sits):
                 c = out[key]
                 d = json.loads(js)
                 top = max(c["bigmax"], d.pop("bigmax"))
-                c.update(d)
+                c.update({k: v for k, v in d.items()})
                 c["bigmax"] = top
-                c["runs"] += 1
+                c["seeds"] = c["seeds"] or set()
+                c["seeds"] = c["seeds"] | {(stage, _seed)}
     return out
 
 
 def row(c):
     m = max(c["t"] / 60, 1e-6)
     pct = lambda a, b: 100 * a / b if b else 0.0
-    return [("판", c["runs"], "%d"), ("큰몸", c["big"] / max(c["t"], 1e-6), "%.2f"), ("최대", c["bigmax"], "%d"),
+    return [("판", len(c["seeds"] or ()), "%d"), ("짐", c["died"], "%d"), ("피해/분", c["dmg"] / m, "%.0f"), ("큰몸", c["big"] / max(c["t"], 1e-6), "%.2f"), ("최대", c["bigmax"], "%d"),
             ("겹친넓이%", pct(c["cover"], c["t2"]), "%.1f"), ("25%덮임%", pct(c["pile"], c["t2"]), "%.0f"),
             ("큰예고2+%", pct(c["bt2"], c["t"]), "%.1f"), ("큰예고3+%", pct(c["bt3"], c["t"]), "%.1f"),
             ("안2+%", pct(c["in2"], c["in1"]), "%.0f"), ("안3+%", pct(c["in3"], c["in1"]), "%.0f"),
