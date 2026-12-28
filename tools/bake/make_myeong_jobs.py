@@ -48,7 +48,7 @@ def fly():
     return clip("fly", "Dead", DEAD, 6, 12.0, yaw=180, start=1.5, end=2.0)
 
 
-THRUST = clip("attack", "Thrust_Slash", SOLDIER[1], 6, 10.0, strike=2.1, times=[1.45, 1.65, 1.8, 2.1, 2.3, 2.6], yaw=180)
+THRUST = clip("attack", "Thrust_Slash", SOLDIER[1], 6, 10.0, strike=2.1, times=[1.45, 1.65, 1.8, 2.1, 2.3, 2.6])  # yaw 없음: 옮긴 몸은 이미 앞을 본다 (180이면 등을 보이고 친다, 12-29)
 
 
 def trash():
