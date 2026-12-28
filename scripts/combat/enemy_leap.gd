@@ -98,7 +98,7 @@ static func lift(e: Enemy) -> float:
 	if s == null or s.style != EnemyAttackData.LeapStyle.JUMP or a == null or a.state != EnemyAttack.State.WINDUP:
 		return 0.0
 	var f := LeapFeelData.default()
-	var left := a.windup_left()
+	var left := LateStop.left(a)  # 지옥 늦춤: 꼭대기에서 멎었다 떨어짐
 	var lock := maxf(a.data.leap_lock, 0.01)
 	if left <= lock:
 		return f.jump_height * pow(left / lock, 2.0)  # 떨어짐 (끝에 빨라짐)
