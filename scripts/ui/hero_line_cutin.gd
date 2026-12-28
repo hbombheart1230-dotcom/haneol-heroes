@@ -16,11 +16,9 @@ static func draw(c: CanvasItem, vp: Vector2, hero: HeroData, text: String, look:
 	if tex:
 		var u := clampf((k - look.cutin_in * 0.4) / 0.3, 0.0, 1.0)
 		var e := 1.0 - pow(1.0 - u, 3.0)
-		var w := vp.x * look.cutin_art_w
-		var ts := tex.get_size()
-		var ah := w * ts.y / ts.x
+		var size := art_size(vp, tex.get_size(), look.cutin_art_w)
 		var x := vp.x * 0.02 - (1.0 - e) * vp.x * look.cutin_slide - out * vp.x * look.cutin_slide
-		c.draw_texture_rect(tex, Rect2(x, cy - ah * 0.62, w, ah), false, Color(1, 1, 1, e * (1.0 - out)))
+		c.draw_texture_rect(tex, Rect2(Vector2(x, cy - size.y * 0.62), size), false, Color(1, 1, 1, e * (1.0 - out)))
 	var stamp := clampf((k - look.cutin_in) / 0.2, 0.0, 1.0)
 	if stamp <= 0.0 or text == "":
 		return
@@ -35,6 +33,12 @@ static func draw(c: CanvasItem, vp: Vector2, hero: HeroData, text: String, look:
 	c.draw_multiline_string_outline(font, top, s, HORIZONTAL_ALIGNMENT_CENTER, tw, px, 2, look.outline_px,
 		Color(UiStyle.INK, 0.9 * a))
 	c.draw_multiline_string(font, top, s, HORIZONTAL_ALIGNMENT_CENTER, tw, px, 2, Color(UiStyle.PAPER, a))
+
+
+## 순수: 영웅 그림 크기. 9:16보다 네모난 화면(폴드 안쪽)에서는 9:16 폰만큼만: 너비를 따라 커져 초상·체력·대장 막대를 덮었다 (12-29).
+static func art_size(vp: Vector2, tex: Vector2, part: float) -> Vector2:
+	var w := minf(vp.x, vp.y * 9.0 / 16.0) * part
+	return Vector2(w, w * tex.y / tex.x)
 
 
 ## 순수: 대사(옮긴 글, 두 줄까지) 뒤 먹 번짐 자리. base = 첫 줄 밑줄.

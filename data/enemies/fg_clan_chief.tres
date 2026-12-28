@@ -25,6 +25,7 @@
 [ext_resource type="Resource" path="res://data/enemies/feel/fg_driver_feel.tres" id="pr_feel"]
 [ext_resource type="Resource" path="res://data/enemies/intro/fg_clan_chief.tres" id="intro_card"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/north_mid_fx.tres" id="fx_north"]
+[ext_resource type="Resource" path="res://data/fx/rope_snare.tres" id="bind_look"]
 
 [sub_resource type="Resource" id="Ju_slam_follow"]
 script = ExtResource("2_attack")
@@ -296,6 +297,7 @@ follow_gap = 0.3
 pull_distance = 240.0
 pull_time = 0.3
 move_tag = &"창2"
+bind_look = ExtResource("bind_look")
 
 [sub_resource type="Resource" id="Ju_hook"]
 script = ExtResource("2_attack")
@@ -315,6 +317,7 @@ min_range = 300.0
 pull_distance = 240.0
 pull_time = 0.3
 move_tag = &"창2"
+bind_look = ExtResource("bind_look")
 
 [sub_resource type="Resource" id="Ju_lunge"]
 script = ExtResource("2_attack")
@@ -381,6 +384,7 @@ bypass_cap = true
 pull_distance = 240.0
 pull_time = 0.3
 move_tag = &"창2"
+bind_look = ExtResource("bind_look")
 
 [sub_resource type="Resource" id="Ju_kite_shot2"]
 script = ExtResource("2_attack")

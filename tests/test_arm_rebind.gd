@@ -172,9 +172,9 @@ func test_ironclad_arm_bones_match_the_visible_arm() -> void:
 		assert_float(skel.get_bone_pose_position(i).length()).is_equal_approx(pair[1], 0.005)
 
 
-## 대장이 가장 크게 치켜든 틀도 칸 안에 (37, tools/live3d/room_probe.gd로 잰 값 + 테두리 여유. 1.4가 윗값: 갈로한의 맞는 틀·둘째 치기만 끝이 조금 나간다).
+## 대장이 가장 크게 치켜든 틀도 칸 안에 (37, tools/live3d/room_probe.gd로 잰 값 + 테두리 여유. 1.4가 윗값: 갈로한·갈다합의 맞는 틀·둘째 치기만 끝이 조금 나간다).
 func test_raised_boss_weapons_fit_the_cell() -> void:
-	for pair: Array in [["yodong_murongxi", 1.03], ["silla_relief_chief", 1.34], ["waegun_commander", 1.36], ["myeongnyang_kurushima", 1.27], ["mukpodo_squirrel", 1.29], ["boss_general", 1.36], ["gu_khitan_chief", 1.36], ["jurchen_chieftain", 1.24], ["chochungdo2_mantis", 1.03], ["cc_frog", 1.03], ["noryang_shimazu", 1.15]]:
+	for pair: Array in [["yodong_murongxi", 1.03], ["silla_relief_chief", 1.34], ["waegun_commander", 1.36], ["myeongnyang_kurushima", 1.27], ["mukpodo_squirrel", 1.29], ["boss_general", 1.36], ["gu_khitan_chief", 1.36], ["jurchen_chieftain", 1.36], ["chochungdo2_mantis", 1.03], ["cc_frog", 1.03], ["noryang_shimazu", 1.15]]:
 		var d := load("res://data/live3d/%s.tres" % pair[0]) as Live3DHeroData
 		assert_float(d.room).override_failure_message(pair[0]).is_between(pair[1], minf(float(pair[1]) + 0.06, 1.4))
 

@@ -7,6 +7,7 @@ const START := 0.03  # 맞는 칸에 이미 달리기 시작
 const SHARD_MAX := 28
 const FOOT := 0.13  # 솟는 조각의 밑동이 뾰족해지는 몫 (조각 높이 대비)
 const FLAKE := 1000.0  # 눈송이 꼭짓점의 표시 (UV.x = -(이 값 + 귀)): 네모의 px 자리와 절대 안 겹치게 멀리 (road_pull.gdshader와 같은 값)
+const WINDS := 4  # 당김의 바람결 줄기 (보통)
 const HAND := Vector2(120, 130)  # 손이 길 가운데 줄에서 벗어나는 한도 px (길 쪽, 옆). 당김의 네모는 이만큼 넓다
 
 var data: RoadFxData
@@ -14,6 +15,8 @@ var length := 0.0
 var width := 0.0
 var hook := Vector2.ZERO  # 당김: x = 걸린 자리 (길 위 px, 헛치면 길 끝), y = 끄는 거리 px (헛치면 길이만큼 되감김)
 var caught := false
+var bold := 1.0  # 당김: 줄·갈고리·바람결 굵기 배율
+var winds := WINDS
 var owner_ref: WeakRef  # 당김: 줄을 쥔 대장 (손을 따라간다)
 var _t := START
 
@@ -39,8 +42,18 @@ static func strike(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet) -> bool:
 	var n := play(r, from, to, d.width * w.art_k(tier), g, e.attack.last_hit)
 	if n:
 		n.owner_ref = weakref(e)
+		n.heavier(tier)
 		n._show()
 	return n != null
+
+
+## 당김의 등급 (37): 그림 폭은 이미 판정 끝이라, 보통(3단계)보다 높으면 줄·갈고리·바람결이 굵어지고 바람결이 한 줄기 더.
+func heavier(tier: int) -> void:
+	var w := FxWeightData.data()
+	bold = maxf(w.width(tier) / w.width(BossFxFrame.BASE_TIER), 1.0)
+	winds = WINDS + w.again(tier)
+	(material as ShaderMaterial).set_shader_parameter("bold", bold)
+	(material as ShaderMaterial).set_shader_parameter("winds", winds)
 
 
 ## 당김의 (걸린 자리, 끄는 거리) px. 판정은 이미 났다 (EnemyAttackPhase.land의 last_hit) — 막음·무적으로 빗나갔으면 갈고리는 길 끝까지 갔다 되감긴다.

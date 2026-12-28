@@ -196,8 +196,8 @@ func _play(kind: StringName) -> void:
 var _batch := InkBatch.new()
 ## 마른 풀 바탕은 먹 번짐 그림 한 장으로 모아 그린다 (단색 다각형 덩어리 대신: 사용자 20.16 '전장 효과 얼룩', 12-20).
 var _wash := InkBatch.new()
-## 먹 번짐 그림은 가장자리가 옅게 빠져서, 예전 덩어리와 같은 크기로 보이게 반지름에 곱한다.
-const WASH_K := 1.3
+## 테 없는 번짐(InkSoftBlot)은 끝이 넓게 옅어져서, 예전 덩어리와 같은 크기로 보이게 반지름에 곱한다.
+const WASH_K := 1.9
 
 
 ## 그리고 살피는 곳: 화면과 그 둘레 한 칸 남짓.
@@ -210,22 +210,24 @@ func _draw() -> void:
 	var c := data.cell
 	if _jit.size() != grid.size():
 		_cache_cells(c)
+	var wide := seen.grow(c)  # 바탕 얼룩은 한 칸 넘게 퍼진다: 화면 끝에서 툭 나타나지 않게
 	for i in grid.size():
-		if grid.state[i] == FireGrid.State.DRY and seen.has_point(grid.at[i]):
+		if grid.state[i] == FireGrid.State.DRY and wide.has_point(grid.at[i]):
 			var p := grid.at[i] + _jit[i]  # 칸마다 조금씩 비틀어 줄 맞춘 격자로 안 보이게 (미리 계산해 둔 값)
 			var odd := _jitter(i + 991, 1.0)  # 바탕 얼룩은 크기와 자리를 더 흩는다: 같은 타원이 줄 서 보이지 않게 (33)
-			_stain(p + odd * c * 0.3, c * (0.68 + 0.3 * odd.x), Color(data.dry_color, 0.13 + 0.04 * odd.y), 0.55 + 0.2 * odd.y)
-			_draw_dry(p, c, i, maxf(grid.smoke_part(i), 0.0) if grid.burning > 0 else 0.0)
-	_wash.flush(self, InkPaint.WASH)  # 바탕 먼저 (그림 한 장, 그리기 1회)
+			_stain(p + odd * c * 0.3, c * (0.68 + 0.3 * odd.x), Color(data.dry_color, 0.2 + 0.05 * odd.y), 0.55 + 0.2 * odd.y, odd.x * PI)
+			if seen.has_point(grid.at[i]):
+				_draw_dry(p, c, i, maxf(grid.smoke_part(i), 0.0) if grid.burning > 0 else 0.0)
+	_wash.flush(self, InkSoftBlot.tex())  # 바탕 먼저 (그림 한 장, 그리기 1회)
 	_batch.flush(self)
 	if view:
 		view.show_fire(seen)
 
 
-## 칸 바탕 한 자리: 납작한 먹 번짐 (가운데 p, 반지름 r, 세로 squash).
-func _stain(p: Vector2, r: float, col: Color, squash: float) -> void:
-	var h := Vector2(r, r * squash) * WASH_K
-	_wash.stamp(Transform2D.IDENTITY, Rect2(p - h, h * 2.0), col)
+## 칸 바탕 한 자리: 납작한 먹 번짐 (가운데 p, 반지름 r, 세로 squash). 얼룩은 칸마다 turn만큼 돌려 같은 무늬가 줄 서지 않게.
+func _stain(p: Vector2, r: float, col: Color, squash: float, turn: float) -> void:
+	var h := Vector2.ONE * r * WASH_K
+	_wash.stamp(Transform2D(0.0, Vector2(1.0, squash), 0.0, p) * Transform2D(turn, Vector2.ZERO), Rect2(-h, h * 2.0), col)
 
 
 ## 재 자국 진하기: 재가 된 뒤 fade초 동안 1 → 0 (끝은 부드럽게). 0이면 그리지 않는다.

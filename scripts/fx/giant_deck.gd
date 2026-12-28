@@ -10,6 +10,7 @@ extends Node2D
 var giant: FixedGiant
 var _high: Sprite2D
 var _low: Sprite2D
+var _low_a: float = 0.0
 var _hook: Sprite2D
 var _cannons: Array[Sprite2D] = []
 ## 무대 바닥 층에 깔렸나 (자리를 우두머리 전장 좌표에서 따라감).
@@ -26,7 +27,10 @@ static func attach(g: FixedGiant) -> GiantDeck:
 	n.position = d.deck_offset
 	n._high = n._sprite(d.deck, d.deck_scale)
 	n._low = n._sprite(d.deck_low if d.deck_low else d.deck, d.deck_scale)
-	n._low.modulate.a = 0.0
+	if d.deck_floor and d.deck:  # 난간 앞 = 갑판 (영웅이 서는 자리, 36)
+		n._high.material = d.deck_floor.material(d.deck, false)
+		n._low.material = d.deck_floor.material(d.deck, true)
+	n._show(n._low, 0.0)
 	if d.deck_low_front:  # 움직이는 거인 진흙 (오이당 12-14): 몸 앞, 땅 자리에 그대로 — 몸만 내려앉아 발·배가 진흙에 묻혀 보인다
 		n.remove_child(n._low)
 		g.boss.add_child(n._low)
@@ -73,15 +77,34 @@ func _sprite(t: Texture2D, s: float) -> Sprite2D:
 	return sp
 
 
+## 뱃전 한 장의 짙기. 갑판으로 잇는 뱃전은 난간만 바뀐다: 높은 난간이 갑판 뒤로 가라앉으며 옅어지고 낮은 난간이 위에 나타난다
+## (널은 그동안 비쳐 보이지 않는다).
+func _show(sp: Sprite2D, a: float) -> void:
+	var m := sp.material as ShaderMaterial
+	if m == null:
+		sp.modulate.a = a
+		return
+	sp.visible = a > 0.0
+	m.set_shader_parameter("show", a)
+	if sp == _low:
+		m.set_shader_parameter("wood_show", a)
+	else:
+		m.set_shader_parameter("drop", giant.data.deck_floor.drop * (1.0 - a))
+
+
 func _process(_delta: float) -> void:
 	if giant == null or not is_instance_valid(giant.boss):
 		return
 	var k := giant.sink_k
 	var low_a := clampf(k, 0.0, 1.0)
-	if not is_equal_approx(_low.modulate.a, low_a):
-		_low.modulate.a = low_a
-		_high.modulate.a = 1.0 - low_a
-	var at := giant.data.deck_offset + Vector2(0.0, giant.data.sink_px * k)
+	if not is_equal_approx(_low_a, low_a):
+		_low_a = low_a
+		_show(_low, low_a)
+		_show(_high, 1.0 - low_a)
+	if giant.data.deck_floor:
+		_leave(BossFall.on(giant.boss))
+	var floats := giant.data.deck_floor == null  # 갑판으로 이은 뱃전은 난간만 내려간다: 영웅이 선 널은 그대로
+	var at := giant.data.deck_offset + Vector2(0.0, giant.data.sink_px * k if floats else 0.0)
 	if on_floor:  # 무대 좌표 (무대 노드는 원점이지만 혹시 옮겨도)
 		at += giant.boss.global_position - (get_parent() as Node2D).global_position
 	if not position.is_equal_approx(at):
@@ -95,6 +118,17 @@ func _process(_delta: float) -> void:
 		for c in _cannons:
 			if c.visible != fire:
 				c.visible = fire
+
+
+## 대장이 쓰러져 몸이 사라질 때 뱃전도 물러나 기함 계단이 드러난다 (전에는 몸 노드가 지워지는 순간 한 번에 사라졌다).
+func _leave(f: BossFall) -> void:
+	var k := f.after_rest(giant.data.deck_floor.leave_time) if f else 0.0
+	if k <= 0.0:
+		return
+	for sp: Sprite2D in [_high, _low]:
+		var m := sp.material as ShaderMaterial
+		if m and sp.visible:
+			giant.data.deck_floor.leave(m, sp == _low, k, giant.data.deck_floor.drop * _low_a if sp == _high else 0.0)
 
 
 ## 갈고리 공격: 예고 동안은 우두머리 손에서 겨눈 쪽으로 흔들고, 친 뒤 회복 동안은 줄 끝에 박혔다 사라진다.

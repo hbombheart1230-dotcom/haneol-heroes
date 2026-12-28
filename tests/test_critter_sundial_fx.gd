@@ -104,7 +104,7 @@ func test_sundial_numbers_unchanged_and_twelve_glyphs() -> void:
 	assert_float(s.slow_factor).is_equal_approx(0.3, 0.001)
 	assert_int(s.zodiac.length()).is_equal(s.vfx_impact.tick_count)  # 눈금마다 한 글자
 	assert_object(s.mark_art).is_not_null()
-	assert_object(s.edge_art).is_not_null()
+	assert_float(s.edge_thick).is_greater(0.0)
 	assert_float(s.edge_time).is_less_equal(1.0)
 	assert_float(s.mark_color.r - maxf(s.mark_color.g, s.mark_color.b)).is_less(0.3)  # 금빛 (빨강 아님)
 

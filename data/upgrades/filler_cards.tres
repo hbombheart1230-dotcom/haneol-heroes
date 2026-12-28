@@ -11,8 +11,7 @@ kind = &"recover"
 heal_ratio = 0.3
 id = &"filler_heal"
 title = "약초 꾸러미"
-description = "고르면 바로 체력을 회복한다
-최대 체력의 30%"
+description = "고르면 바로 체력을 회복한다"
 icon = ExtResource("icon_filler_heal")
 color = Color(0.22, 0.42, 0.3, 1)
 max_stacks = 1
@@ -25,7 +24,7 @@ kind = &"block"
 guard_extra = 2
 id = &"filler_guard"
 title = "덧막기"
-description = "붓 방패를 2개 더 세운다
+description = "붓 방패를 둘 더 세운다
 다음 숨 고르기까지"
 icon = ExtResource("icon_filler_guard")
 color = Color(0.2, 0.24, 0.34, 1)

@@ -19,9 +19,8 @@ func test_floor_is_live_flames() -> void:
 	assert_float(d.radius).is_equal(105.0)
 	assert_float(d.hurt_frac).is_equal(0.015)
 	assert_float(d.duration).is_equal(5.0)
-	for row in d.flame.rows:
-		for p in FlowFlames.ends(d.radius, row, 5.0):
-			assert_float(p.length()).is_equal_approx(d.radius, 0.1)  # 두 끝 = 판정 끝
+	for e in FlowFlames.scatter(d.radius, d.flame.spots, 5.0):  # 짧은 불마다 판정 원 안 (바깥 것은 끝에 닿는지: test_zone_flaws_37)
+		assert_float((e[0] as Vector2).length()).is_less_equal(d.radius + 0.1)
 	for f in DirAccess.get_files_at("res://data/enemies/patch"):
 		var o := load("res://data/enemies/patch/" + f.trim_suffix(".remap")) as GroundPatchData
 		if o and o != d:

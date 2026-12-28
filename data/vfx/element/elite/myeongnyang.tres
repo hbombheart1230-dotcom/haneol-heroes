@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/typhoon/sea_stroke.png" id="t_cone"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/typhoon/typhoon_hookband.png" id="t_charge"]
 [ext_resource type="Resource" path="res://data/vfx/element/shimazu_fire.tres" id="fire"]
+[ext_resource type="Resource" path="res://data/fx/iron_snare_links.tres" id="chain"]
 
 [sub_resource type="Resource" id="Cone"]
 script = ExtResource("2_s")
@@ -146,3 +147,4 @@ lane_hit = SubResource("LaneHit")
 moves_as = {
 "불길 바닥": ExtResource("fire")
 }
+chain = ExtResource("chain")

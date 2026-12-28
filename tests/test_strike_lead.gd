@@ -251,3 +251,35 @@ func test_cone_strokes_stay_in_the_fan_until_the_hit() -> void:
 	x._build(0.0, 1.0)
 	assert_float(StrikeLead.spill(x._pts, Vector2.RIGHT)).is_less_equal(deg_to_rad(50.0) + 0.001)
 	assert_float(x.half).is_between(0.2, 0.9)
+
+
+## 원소를 빌린 정예의 찌르기 (37): 획은 미리 긋되 끝 터짐은 맞는 틀에 한 번. 끊기면 터지지 않는다. 터짐은 실제 판처럼 EnemySpawner 밑에.
+func test_borrowed_thrust_bursts_only_on_the_hit() -> void:
+	var was := EnemyFxSet.stage_now
+	EnemyFxSet.stage_now = load("res://data/vfx/element/galohan_earth.tres") as BossElementSet
+	for cut: bool in [false, true]:
+		var host := Node2D.new()
+		host.name = "EnemySpawner"
+		add_child(host)
+		var tips := func() -> int: return host.get_children().filter(func(n: Node) -> bool: return n is BossHitFx).size()
+		var had := _strokes().size()
+		var e := _open("elite_warrior", "창 찌르기")
+		if cut:
+			var lead := MetaRef.live(e, StrikeLead.META) as StrikeLead
+			lead.set_process(false)
+			while e.attack.strike_left() > 0.04:
+				e.attack.tick(DT, e.global_position, null)
+				lead._process(DT)
+			assert_int(_strokes().size()).is_greater(had)
+			e.attack.cancel()
+			lead._process(DT)
+			assert_int(tips.call()).is_equal(0)
+		else:
+			_run(e)
+			assert_int(_strokes().size()).is_greater(had)
+			assert_int(tips.call()).is_equal(0)
+			EnemyAttackFx.strike(e)
+			assert_int(tips.call()).is_equal(1)
+		remove_child(host)
+		host.free()
+	EnemyFxSet.stage_now = was
