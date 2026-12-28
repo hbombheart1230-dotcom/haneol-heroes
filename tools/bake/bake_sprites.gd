@@ -131,6 +131,8 @@ func _setup(job: Dictionary) -> AnimationPlayer:
 	if job.has("rigid"):  # 무기를 손뼈에만 묶어 구겨지지 않게
 		for one: Dictionary in (job["rigid"] if job["rigid"] is Array else [job["rigid"]]):  # 두 손 무기면 목록
 			print("rigid weapon verts: ", RigidWeapon.apply(model, one))
+	if job.has("mesh_patch"):  # 칼을 뗀 자리의 구멍 (RigidWeapon 뒤)
+		print("mesh patch: ", MeshPatch.apply(model, job["mesh_patch"]))
 	_gallop = ProcGallop.setup(model, job["gallop"]) if job.has("gallop") else []  # 굳은 말 다리에 질주 뼈 (12-14)
 	_shield = null
 	if job.has("shield"):

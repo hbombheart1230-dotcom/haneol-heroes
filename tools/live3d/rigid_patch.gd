@@ -26,6 +26,8 @@ func _initialize() -> void:
 			count += int(BladeTwin.apply(model, job["blade_twin"])["copied"])
 		for cfg: Dictionary in list:
 			count += RigidWeapon.apply(model, cfg)
+		if job.has("mesh_patch"):
+			count += MeshPatch.apply(model, job["mesh_patch"])
 		count += place_props(model, props if props is Array else [props])
 		for node in model.find_children("*", "", true, false):
 			if node.owner != null and node.owner != model and not node.owner.scene_file_path.is_empty():
