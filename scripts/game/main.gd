@@ -317,6 +317,7 @@ func _on_ended(result: GameState.Result) -> void:
 ## 결과 화면으로 멈춘다: 번짐·확대를 걷고 나무를 멈춘다.
 func _freeze_result() -> void:
 	ImpactFx.clear_flash(Feedback.instance)  # 멈춘 결과 화면에 걷히던 번짐이 남지 않게
+	BigBeatCueView.clear_all(get_tree())  # 필살 답 안내 글도 (당긴 화면은 아래 줄이 되돌린다)
 	ZoneHopFx.clear_zoom(Feedback.instance)  # 착지·마무리 줌이 결과 화면에 남지 않게
 	HurtVignette.clear_all(get_tree())  # 덜 빠진 가장자리 물듦도
 	BossPilsalSky.clear_all(get_tree())  # 필살 먹 하늘도 (멈춤 동안 그대로 두므로 결과 화면에 얼어붙지 않게)
