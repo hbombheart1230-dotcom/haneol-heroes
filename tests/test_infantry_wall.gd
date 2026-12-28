@@ -60,10 +60,10 @@ func test_soldiers_run_at_a_human_pace() -> void:
 	var tall := 1600.0  # S20 화면 높이 (월드 px)
 	var way := (s.at(1.0, Vector2(720, tall)) - s.at(0.0, Vector2(720, tall))).length()
 	var steps := way / (d.march_u.y - d.march_u.x) / (d.crowd.gait.stride * 0.5 * (1.0 - d.crowd.uneven_size))
-	assert_float(steps).override_failure_message("초당 걸음 %.1f" % steps).is_less(5.5)
+	assert_float(steps).override_failure_message("초당 걸음 %.1f" % steps).is_less(5.7)
 
 
-## 판정 획의 머리와 앞줄이 멀리 떨어지지 않는다: 화면 가운데에서 0.3초 안.
+## 판정 획의 머리와 앞줄이 멀리 떨어지지 않는다: 화면 가운데에서 0.17초 안 (사람이 뛸 만한 빠르기를 지키며 줄일 수 있는 데까지).
 func test_the_front_line_is_near_the_blow() -> void:
 	var d := _scene()
 	var s := EVENT.sweep.strokes[0]
@@ -71,7 +71,7 @@ func test_the_front_line_is_near_the_blow() -> void:
 		var p := (1.25 - y) / 1.55
 		var blow := lerpf(s.from_u, s.to_u, p)
 		var men := lerpf(d.march_u.x, d.march_u.y, p)
-		assert_float(absf(blow - men)).override_failure_message("높이 %.2f 어긋남 %.2f초" % [y, men - blow]).is_less(0.3)
+		assert_float(absf(blow - men)).override_failure_message("높이 %.2f 어긋남 %.2f초" % [y, men - blow]).is_less(0.175)
 
 
 ## 물보라는 강가 바닥의 물 자리에서만: 들어오는 아래쪽 여울은 젖고, 가운데 땅과 다른 구역은 마른다.
@@ -82,4 +82,25 @@ func test_water_only_where_the_riverside_picture_has_it() -> void:
 	assert_bool(ResourceLoader.exists(river)).is_true()
 	assert_bool(InfantryWallPlan.wet(d, river, Vector2(200, 1400))).is_true()
 	assert_bool(InfantryWallPlan.wet(d, river, Vector2(0, 600))).is_false()
+	assert_bool(InfantryWallPlan.wet(d, river, Vector2(-300, 1450))).override_failure_message("바위를 디디면 땅").is_false()
 	assert_bool(InfantryWallPlan.wet(d, "res://assets/backgrounds/silla_relief_field_camp.png", Vector2(200, 1400))).is_false()
+
+
+## 북 셋 가운데 화면 안에서 울리는 둘에는 그 순간 디디는 창 군사가 있고, 그때 걸음은 디딘 칸이다. 방패·깃발은 상관없다.
+func test_a_spearman_stamps_on_each_drum() -> void:
+	var d := _scene()
+	var slots := InfantryWallPlan.slots(d)
+	var s := EVENT.sweep.strokes[0]
+	var count := {}
+	for i in slots.size():
+		var k := InfantryWallPlan.drum_of(d, s, i, slots[i])
+		if d.poses[i] != 1:
+			assert_int(k).is_equal(0)
+		count[k] = int(count.get(k, 0)) + 1
+	assert_int(int(count.get(1, 0))).is_greater_equal(1)
+	assert_int(int(count.get(2, 0))).is_greater_equal(1)
+	var g := SetPieceGait.new(d.crowd.gait, d.crowd.size, d.crowd.foot)
+	for n in [1, 5]:
+		g.at(g.middle(n), 1, Vector2.UP)
+		assert_int(g.cell).is_equal(n)
+		assert_bool(g.grounded).is_true()

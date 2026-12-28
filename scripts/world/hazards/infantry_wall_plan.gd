@@ -24,7 +24,28 @@ static func late(d: InfantryWallSceneData, i: int) -> float:
 	return fposmod(i * 0.618034, 1.0) * d.lag
 
 
+## 북에 맞춰 디딜 군사(찌르는 창)마다 제 북 번호 (1~, 없으면 0): 그 북에 판정 머리와 가장 가까이 있는 북. 화면 밖이면 안 센다.
+static func drum_of(d: InfantryWallSceneData, s: SetPieceStroke, i: int, slot: Vector2) -> int:
+	if d.poses[i % d.poses.size()] != 1:
+		return 0
+	var best := 0
+	var near := INF
+	for k in range(1, d.steps + 1):
+		var p := float(k) / d.steps
+		var head := lerpf(s.points[0].y, s.points[-1].y, p)
+		var y := lerpf(s.points[0].y, s.points[-1].y, gone(d, lerpf(s.from_u, s.to_u, p), late(d, i))) + slot.y
+		if y > 0.0 and y < 1.0 and absf(y - head) < near:
+			near = absf(y - head)
+			best = k
+	return best
+
+
 ## 이 바닥 그림(경로)에서 at이 물 위인가.
 static func wet(d: InfantryWallSceneData, floor_path: String, at: Vector2) -> bool:
 	var i := d.water_floors.find(floor_path)
-	return i >= 0 and i < d.water_areas.size() and Geometry2D.is_point_in_polygon(at, d.water_areas[i])
+	if i < 0 or i >= d.water_areas.size() or not Geometry2D.is_point_in_polygon(at, d.water_areas[i]):
+		return false
+	for s in d.stones:  # 바위를 디디면 땅
+		if Geometry2D.is_point_in_polygon(at, s):
+			return false
+	return true

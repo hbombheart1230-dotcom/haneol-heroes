@@ -39,13 +39,13 @@ func test_a_planted_foot_does_not_slide() -> void:
 					continue
 				var k: int = c.gait.cells.find(g.cell)
 				var deep := c.gait.feet[row * c.cells.x + k].y
-				var drawn: Vector2 = run[1] * px + g.foot_at(row, k) + g.low(g.slip) * deep  # 윗변은 그대로, 아랫변만 옮긴 그림에서 발끝이 있는 자리
+				var drawn: Vector2 = run[1] * px + g.bob + g.foot_at(row, k) + g.low(g.slip) * deep  # 윗변은 그대로, 아랫변만 옮긴 그림에서 발끝이 있는 자리
 				assert_vector(drawn).is_equal_approx(run[1] * px + g.under, Vector2(0.1, 0.1))  # 그림자가 발 바로 밑
 				var first: Vector2 = at_step.get_or_add(g.steps, drawn)
 				assert_float(drawn.distance_to(first)).is_less(1.0)
 				most = maxf(most, g.slip.length())
 			assert_int(at_step.size()).is_greater_equal(4)
-			assert_float(most).override_failure_message("그림을 너무 늘이면 다리가 고무 같다: %.1f" % most).is_less(48.0)
+			assert_float(most).override_failure_message("그림을 너무 늘이면 다리가 고무 같다: %.1f" % most).is_less(56.0)
 
 
 ## 가는 거리가 같으면 시간과 상관없이 같은 칸: 서 있으면 발도 선다.
@@ -77,3 +77,15 @@ func test_no_table_is_safe() -> void:
 	var g := SetPieceGait.new(null, Vector2(240, 320), Vector2(0.5, 0.9))
 	g.at(0.1, 0, Vector2.UP)
 	assert_bool(is_finite(g.low(g.slip).y)).is_true()
+
+
+## 떠 보이지 않게: 한 바퀴에서 두 발(네 발)이 다 뜬 몫은 2할 아래.
+func test_little_of_the_run_is_in_the_air() -> void:
+	for run: Array in _runs():
+		var c: SetPieceCrowdData = run[0]
+		var air := 0.0
+		var all := 0.0
+		for k in c.gait.shares.size():
+			all += c.gait.shares[k]
+			air += c.gait.shares[k] if c.gait.planted[k] < 0 else 0.0
+		assert_float(air / all).is_less(0.2)

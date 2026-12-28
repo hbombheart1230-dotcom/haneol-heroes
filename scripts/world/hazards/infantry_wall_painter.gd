@@ -1,6 +1,6 @@
 extends SetPiecePainter
 ## 신라 고구려 보병 벽 (33 → 35, InfantryWallSceneData): 들쭉날쭉한 세 줄 보병이 판정 획(strokes[0])의 머리를 따라 아래 → 위로 쉬지 않고 달려 오른다.
-## 걸음은 나간 거리를 따르고 디딘 발은 땅 한 자리에 박혀 있다 (SetPieceGait): 그림자도 그 발 밑에, 뜬 칸에서만 작고 옅게.
+## 걸음은 나간 거리를 따르고 디딘 발은 땅 한 자리에 박혀 있다 (SetPieceGait): 그림자도 그 발 밑에, 뜬 칸에서도 발끝 바로 밑에.
 ## 군사 한 명씩: 자세(방패·창·깃발)·발 떼는 때·걸음 칸·키가 다르다. 영웅 둘레는 비우고 지나간다.
 ## 발이 닿을 때마다 땅이면 마른 붓 먼지, 물이면 물보라가 그 자리에 남는다 (월드에 서 있어 군사가 지나가면 뒤에 남음).
 
@@ -15,6 +15,8 @@ var _shadows := SetPieceBatch.new()
 var _dust := SetPieceBatch.new()
 var _splash := SetPieceBatch.new()
 var _beat := 0
+var _drums := PackedInt32Array()  ## 군사마다 디디는 북 번호 (0 = 북과 상관없이)
+var _phase := PackedFloat32Array()  ## 군사마다 걸음의 어긋남 (바퀴)
 var _falls: Dictionary = {}  ## 군사 번호 → 마지막에 센 디딤 번호 (SetPieceGait.steps)
 var _marks: Array[Vector4] = []  ## 발 디딘 자리 (x, y, 닿은 때, 젖음 0·1)
 
@@ -35,6 +37,20 @@ func begin() -> void:
 	_beat = 0
 	_falls.clear()
 	_marks.clear()
+	_set_drums()
+
+
+## 북이 울리는 순간 판정 머리에 가장 가까운 창 군사가 눌림 칸(크게 디딘 칸)에 오도록 어긋남을 맞춘다.
+func _set_drums() -> void:
+	_drums.clear()
+	_phase.clear()
+	var s := sweep().strokes[0]
+	for i in _slots.size():
+		_drums.append(InfantryWallPlan.drum_of(d, s, i, _slots[i]))
+		_phase.append(_crowd.phase[i] / d.crowd.frames)
+		if _drums[i] > 0:
+			var now := _cycle(i, beat_u(_drums[i]), view().size)
+			_phase[i] += _gait.middle(1 if i % 2 else 1 + d.crowd.cells.x / 2) - fposmod(now, 1.0)
 
 
 ## 북이 치는 때 u (k = 1..steps): 머리가 k/steps 만큼 간 때 .
@@ -82,10 +98,10 @@ func _floor() -> String:
 func paint(_part: int) -> void:
 	var u: float = show.u
 	var v := view()
-	var drum := false
-	while _beat < d.steps and u >= beat_u(_beat + 1):  # 북마다 한 번 흔들리고, 디딘 발마다 먼지가 한꺼번에 인다
+	var drum := 0
+	while _beat < d.steps and u >= beat_u(_beat + 1):  # 북마다 한 번 흔들리고, 그 북에 맞춰 디딘 창 군사 발밑에서만 먼지가 인다
 		_beat += 1
-		drum = true
+		drum = _beat
 		if Feedback.instance and d.shake > 0.0:
 			Feedback.instance.add_trauma(d.shake, Vector2.UP)
 	var ground := _floor()
@@ -96,17 +112,18 @@ func paint(_part: int) -> void:
 		if at.y < v.position.y - 300.0 or at.y > v.end.y + 380.0:
 			continue
 		var sc: float = _crowd.scale[i]
-		var wet := InfantryWallPlan.wet(d, ground, at)
 		_gait.at(_cycle(i, u, v.size), d.poses[i % d.poses.size()], AHEAD)
 		var under := _gait.under * sc
 		var hold := hold_foot(i, _gait.steps, at + under) if _gait.grounded else Vector2.ZERO
 		under += hold
+		var wet := InfantryWallPlan.wet(d, ground, at + under)
 		_step(i, at + under, u, wet)
-		if drum and _gait.grounded:
+		if drum and _drums[i] == drum and _gait.grounded:
 			_marks.append(Vector4(at.x + under.x, at.y + under.y, u, 1.0 if wet else 0.0))
 		if not wet:
-			var near := 1.0 - 0.45 * _gait.lift  # 뜨면 작고 옅게
-			_shadows.quad(at + under - Vector2(0.0, d.shadow_near * _gait.lift * sc), d.shadow_size * sc * near, 0.0, Color(d.shadow_color, d.shadow_color.a * near))
+			var near := 1.0 - 0.2 * _gait.lift
+			var below := under if _gait.grounded else (_gait.toe + _gait.bob) * sc + Vector2(0.0, (d.shadow_gap - d.hop) * _gait.lift * sc)  # 뜬 칸에서도 발끝 바로 밑
+			_shadows.quad(at + below, d.shadow_size * sc * near, 0.0, Color(d.shadow_color, d.shadow_color.a * near))
 		var cs: Vector2 = d.crowd.size * sc
 		var box := Rect2(-d.crowd.foot * cs, cs)
 		var part := Rect2(0, 0, 1, 1)
@@ -114,7 +131,7 @@ func paint(_part: int) -> void:
 			part.size.y = d.crowd.foot.y - d.wade / cs.y
 			box.size.y *= part.size.y
 		var dim := 1.0 - d.shade * fposmod(i * 0.755, 1.0)
-		var body := at + Vector2(0.0, (d.wade if wet else 0.0) - d.hop * _gait.lift * sc)
+		var body := at + _gait.bob * sc + Vector2(0.0, (d.wade if wet else 0.0) - d.hop * _gait.lift * sc)
 		_crowd.quad(d.poses[i % d.poses.size()] * d.crowd.cells.x + _gait.cell, Transform2D(0.0, body), box, Color(dim, dim, dim), part, _gait.low(_gait.slip * sc + hold, part.size.y))
 	_shadows.flush(show._cv, d.shadow)
 	_paint_marks(u, false)
@@ -126,7 +143,7 @@ func paint(_part: int) -> void:
 func _cycle(i: int, u: float, size: Vector2) -> float:
 	var s := sweep().strokes[0]
 	var way := (s.at(1.0, size) - s.at(0.0, size)).length()
-	return _gone(i, u) * way / (_gait.g.stride * _crowd.scale[i]) + _crowd.phase[i] / d.crowd.frames
+	return _gone(i, u) * way / (_gait.g.stride * _crowd.scale[i]) + _phase[i]
 
 
 ## 발이 새로 닿았으면 그 자리를 적어 둔다 (땅의 먼지는 두 디딤에 한 번).

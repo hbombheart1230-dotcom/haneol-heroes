@@ -9,9 +9,11 @@ var cell := 0  ## 시트의 가로 칸
 var grounded := false  ## 디딘 발이 있는가
 var slip := Vector2.ZERO  ## 그려진 발끝을 옮길 px (아랫변에는 low()로)
 var under := Vector2.ZERO  ## 몸 아래 땅에서 디딘 발까지 (그림자·먼지 자리). 뜨면 0
+var bob := Vector2.ZERO  ## 몸(그림)을 옮길 px (sway). 땅의 자리(under)는 이것과 상관없다
+var toe := Vector2.ZERO  ## 이 칸의 발끝 (몸 아래 땅에서 px): 뜬 칸의 그림자는 이 밑에
 var lift := 0.0  ## 뜬 정도 (0 디딤 ~ 1 가장 높이)
 var steps := 0  ## 여태 디딘 수 (바뀌면 발이 막 닿은 것)
-var _depth := 1.0  ## 디딘 발끝의 칸 안 높이
+var _depth := 1.0  ## 발끝의 칸 안 높이
 var _starts := PackedFloat32Array()
 var _size: Vector2
 var _foot: Vector2
@@ -45,11 +47,15 @@ func at(cycle: float, row: int, dir: Vector2) -> void:
 		last += 1
 	cell = g.cells[k]
 	grounded = g.planted[k] >= 0
+	toe = foot_at(row, k)
+	_depth = _feet(row, k).y
 	steps = floori(cycle) * n + first
+	var part := inverse_lerp(_starts[first], _starts[last + 1], f)
+	bob = dir * g.sway * (1.0 - 2.0 * part if grounded else -cos(PI * part))
 	if not grounded:
 		slip = Vector2.ZERO
 		under = Vector2.ZERO
-		lift = sin(PI * (f - _starts[first]) / (_starts[last + 1] - _starts[first]))
+		lift = sin(PI * part)
 		return
 	lift = 0.0
 	var middle := (_starts[first] + _starts[last + 1]) * 0.5
@@ -59,13 +65,18 @@ func at(cycle: float, row: int, dir: Vector2) -> void:
 	if dir.x != 0.0:
 		mean.y = 0.0  # 옆으로 달리면 발은 늘 땅 줄에
 	under = mean - dir * (f - middle) * g.stride
-	slip = under - foot_at(row, k)
-	_depth = _feet(row, k).y
+	slip = under - toe - bob
 
 
 ## 발끝이 px만큼 움직이도록 그림(위에서 cut 몫까지만 그림)의 아랫변을 옮길 px: 윗변은 그대로라 발은 아랫변보다 덜 움직인다.
 func low(px: Vector2, cut: float = 1.0) -> Vector2:
-	return px * cut / _depth if grounded else Vector2.ZERO
+	return px * cut / _depth
+
+
+## 시트의 가로 칸 at_cell이 한가운데인 바퀴 안 자리 (0~1): 정한 때에 정한 칸이 오게 어긋남을 맞출 때.
+func middle(at_cell: int) -> float:
+	var k := g.cells.find(at_cell)
+	return (_starts[k] + _starts[k + 1]) * 0.5
 
 
 ## 걸음 차례 k칸의 디딘 발끝 (몸 아래 땅에서 px, 크기 1).

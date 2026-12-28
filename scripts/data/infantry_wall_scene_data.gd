@@ -12,14 +12,14 @@ extends SetPieceSceneData
 @export var margin: float = 0.02  ## 화면 양옆 밖으로 넘치는 폭 (화면 폭 몫)
 @export var hop: float = 5.0  ## 두 발이 다 뜬 칸에서 몸이 뜨는 px
 @export var steps: int = 3  ## 북 박자 수 (북마다 흔들림)
-@export var march_u: Vector2 = Vector2(-2.34, 0.52)  ## 앞줄이 판정 획의 처음·끝 자리에 있는 때 (초). 획(1.4초)보다 길어 사람이 뛸 만한 빠르기(초당 다섯 걸음 안)가 되고, 화면 위에서 셋째쯤에서 판정과 만난다. 피해·때는 획 그대로
+@export var march_u: Vector2 = Vector2(-2.3, 0.6)  ## 앞줄이 판정 획의 처음·끝 자리에 있는 때 (초). 획(1.4초)보다 길어 사람이 뛸 만한 빠르기(초당 다섯 걸음)가 되고, 화면 위에서 넷째쯤에서 판정과 만난다 (0.25~0.6 높이에서 0.17초 안: 더 줄이면 초당 다섯 걸음을 넘는다). 피해·때는 획 그대로
 @export_range(0.0, 0.2) var lag: float = 0.05  ## 군사마다 늦게 떼는 몫 (온 길 대비, 0~이만큼)
 @export var dodge_from: float = 520.0  ## 영웅에게 이만큼(px) 다가왔을 때부터 조금씩 옆으로 비킨다
 @export var shade: float = 0.16  ## 군사마다 밝기가 어두워지는 폭 (0~이만큼)
 @export var shadow: Texture2D
 @export var shadow_color: Color = Color(0.06, 0.05, 0.04, 0.5)
-@export var shadow_size: Vector2 = Vector2(96, 30)  ## 디딘 발 바로 밑 (뜨면 작고 옅게)
-@export var shadow_near: float = 15.0  ## 뜬 칸의 그림자가 발 쪽(위)으로 다가오는 px (멀면 떠다니는 듯 보인다)
+@export var shadow_size: Vector2 = Vector2(96, 30)  ## 디딘 발 바로 밑 (뜨면 8할 크기)
+@export var shadow_gap: float = 4.0  ## 뜬 칸에서 발끝과 그림자 사이 px (멀면 떠다니는 듯 보인다)
 @export var seed_value: int = 400
 @export var after: float = 0.8
 @export var shake: float = 0.25  ## 북마다 한 번
@@ -39,6 +39,7 @@ extends SetPieceSceneData
 @export var wade: float = 14.0  ## 물에서는 이만큼 잠긴다 (px, 발목)
 @export var water_floors: PackedStringArray = PackedStringArray()  ## 물이 그려진 바닥 그림 경로
 @export var water_areas: Array[PackedVector2Array] = []  ## 바닥 그림마다 물 자리 (월드 px, water_floors와 같은 차례)
+@export var stones: Array[PackedVector2Array] = []  ## 물 자리 안의 바위 (월드 px, 여기는 땅처럼)
 
 
 func painter() -> String:

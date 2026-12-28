@@ -20,6 +20,7 @@ extends SetPieceSceneData
 @export var shadow_size: Vector2 = Vector2(220, 62)
 @export var hoof_color: Color = Color(0.04, 0.03, 0.03, 0.62)  ## 디딘 발굽 바로 밑의 짙은 그림자 (땅에 닿아 보이게)
 @export var hoof_size: Vector2 = Vector2(84, 24)
+@export var hoof_gap: float = 4.0  ## 네 발이 다 뜬 칸에서 발굽과 땅 사이 px (멀면 떠다니는 듯 보인다)
 @export var seed_value: int = 395
 @export var after: float = 1.5  ## 맨 뒤 바깥 말까지 화면을 나갈 때까지
 

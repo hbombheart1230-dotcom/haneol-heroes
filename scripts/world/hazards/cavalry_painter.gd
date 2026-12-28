@@ -84,13 +84,16 @@ func paint(_part: int) -> void:
 		at = _around_hero(at, i)
 		var under := _gait.under * sc
 		var hold := hold_foot(i, _gait.steps, at + under) if _gait.grounded else Vector2.ZERO
-		var near := 1.0 - 0.4 * _gait.lift  # 뜨면 옅고 작게
+		var near := 1.0 - 0.2 * _gait.lift
+		var pull := _gait.slip * sc + hold
+		if not _gait.grounded:  # 뜬 칸에서도 발굽은 땅 줄 바로 위 (그림 안에서는 27px까지 떠 있다)
+			under = Vector2(_gait.toe.x * sc, 0.0)
+			pull = Vector2(0.0, -(_gait.toe.y + d.hoof_gap * _gait.lift) * sc)
 		_shadows.quad(at, d.shadow_size * sc * near, 0.0, Color(d.shadow_color, d.shadow_color.a * near))
-		if _gait.grounded:  # 디딘 발굽 바로 밑
-			_shadows.quad(at + under + hold, d.hoof_size * sc, 0.0, d.hoof_color)
+		_shadows.quad(at + under + hold, d.hoof_size * sc * near, 0.0, Color(d.hoof_color, d.hoof_color.a * near))  # 발굽 바로 밑
 		var n: int = row * _crowd.d.cells.x + _gait.cell
 		var cs: Vector2 = _crowd.d.size * sc
-		_crowd.quad(n, Transform2D(0.0, at), Rect2(-_crowd.d.foot * cs, cs), Color.WHITE, Rect2(0, 0, 1, 1), _gait.low(_gait.slip * sc + hold))
+		_crowd.quad(n, Transform2D(0.0, at), Rect2(-_crowd.d.foot * cs, cs), Color.WHITE, Rect2(0, 0, 1, 1), _gait.low(pull))
 		if i < 3:
 			_lance(at, sc)
 	_shadows.flush(show._cv, d.shadow)
