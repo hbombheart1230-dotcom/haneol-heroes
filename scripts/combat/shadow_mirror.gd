@@ -51,6 +51,7 @@ static func attach(e: Enemy, d: MirrorCopyData) -> ShadowMirror:
 func _physics_process(delta: float) -> void:
 	if not is_instance_valid(enemy) or enemy.health == null or enemy.health.is_dead():
 		_shown = []
+		_events.clear()  # 칠 자리 그림자도 함께 사라진다 (이제 아무것도 안 친다)
 		queue_redraw()
 		set_physics_process(false)
 		return
@@ -131,7 +132,7 @@ func _on_dash_started(_dir: Vector2) -> void:
 	_dash_from = _struck
 
 
-## 그림자 중간이 새로 겨눈 것과 친 것을 센다.
+## 그림자 중간이 새로 겨눈 것과 다 친 것을 센다 (이어칠 타가 남았으면 아직 다 친 것이 아니다: 둘째 타를 피한 내닫기까지 되풀이하면 안 된다).
 func _count_turns() -> void:
 	var a := enemy.attack
 	if a == null:
@@ -141,7 +142,8 @@ func _count_turns() -> void:
 		if not a.is_chain_hit():
 			_turn += 1
 	if a.strikes != _strikes:
-		if _strikes >= 0:
+		var more := a.last_struck != null and a.last_struck.follow_up != null and not a._skip_follow
+		if _strikes >= 0 and not more:
 			_struck = _turn
 		_strikes = a.strikes
 
@@ -155,9 +157,9 @@ func hit_wait() -> float:
 	return data.hit_cooldown if data.hit_cooldown_by_level.is_empty() else CommanderThreatData.frac_at(data.hit_cooldown_by_level, enemy.difficulty_mode)
 
 
-## 이 내닫기 뒤를 치나: at 근처에서 끝난 내닫기가 되풀이를 기다리는가 (봇 BotShadow).
+## 이 내닫기 뒤를 치나: at 근처에 칠 자리 그림자가 떠 있는가 (봇 BotShadow).
 func will_repeat(at: Vector2) -> bool:
-	return _events.any(func(ev: Array) -> bool: return int(ev[1]) == Ev.DASH and (ev[2] as Vector2).distance_to(at) < data.hit_radius)
+	return marks().any(func(spot: Vector2) -> bool: return spot.distance_to(at) < data.hit_radius)
 
 
 func _on_dash_ended() -> void:

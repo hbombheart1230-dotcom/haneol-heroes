@@ -81,6 +81,37 @@ func test_normal_repeats_only_the_first_dash_after_his_attack() -> void:
 	assert_int(_wait(p, m, 1.0)).is_equal(SHADOW.mirror_copy.damage)
 
 
+## 이어칠 타가 남은 동안의 내닫기는 되풀이하지 않고, 마지막 타 뒤의 첫 내닫기를 되풀이한다.
+func test_normal_waits_for_the_last_hit_of_a_chain() -> void:
+	var w := _world(0)
+	var p: Player = w[0]
+	var e: Enemy = w[1]
+	var m: ShadowMirror = w[2]
+	var first := EnemyAttackData.new()
+	first.follow_up = EnemyAttackData.new()
+	e.attack.last_struck = first
+	_strike(e, m)
+	_dash(p)
+	assert_array(m.marks()).is_empty()
+	assert_int(_wait(p, m, 1.0)).is_equal(0)
+	e.attack.last_struck = first.follow_up
+	_strike(e, m, true)
+	_dash(p)
+	assert_int(_wait(p, m, 1.0)).is_equal(SHADOW.mirror_copy.damage)
+
+
+## 그가 쓰러지면 칠 자리 그림자도 바로 사라지고 아무것도 안 친다.
+func test_the_mark_goes_with_him() -> void:
+	var w := _world(2)
+	var p: Player = w[0]
+	var m: ShadowMirror = w[2]
+	_dash(p)
+	assert_int(m.marks().size()).is_equal(1)
+	(w[1] as Enemy).health.current = 0
+	assert_int(_wait(p, m, 1.0)).is_equal(0)
+	assert_array(m.marks()).is_empty()
+
+
 ## 그의 공격을 피하려고 (치기 전에) 시작한 내닫기는 되풀이하지 않는다.
 func test_normal_spares_the_dash_that_dodged_him() -> void:
 	var w := _world(0)
