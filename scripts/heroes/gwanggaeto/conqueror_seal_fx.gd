@@ -10,6 +10,8 @@ const PRESS := 0.05   ## 한 번 눌리는 시간 (초)
 const TAP := 5.0      ## 첫 쿵 뒤의 깊이 (px). 뒤의 쿵들은 여기서 DEEP까지를 고르게 나눈다 (많이를 모으면 쿵이 여섯)
 const DEEP := 17.0
 const BOOM := 24.0    ## 마지막 쾅은 한 번에 여기까지
+const DEEPEST := 40.0  ## 깊은 옥새: 쾅 뒤에 한 번 더 꺼진 깊이
+const RICH := 0.16     ## 그때 더 진한 금이 가운데에서 다시 차는 시간
 const RUN := 0.11     ## 쿵마다 금빛이 제 몫까지 번지는 시간 (쾅은 PRESS)
 const FLASH := 0.16   ## 쾅의 번쩍임이 꺼지는 시간
 const COOL_AT := 0.34 ## 마지막으로 눌린 뒤 식기 시작하는 때: 둘레의 적이 떠올라 비킨 뒤에도 금빛이다
@@ -28,6 +30,8 @@ var _to := 0.0
 var _gold := 0.0   # 금빛이 찬 몫 (앞 쿵까지)
 var _gold_to := 0.0
 var _last := false  # 쾅이 왔다
+var _press := PRESS
+var _rich := false  # 깊은 옥새: 더 진한 금
 var _t := 0.0      # 마지막으로 눌린 뒤
 var _born := 0.0   # 쓴 뒤
 var ground: GwQuakeGround  # 이 옥새가 찍힌 땅: 옥새가 걷히면 그 밑의 금이 드러난다
@@ -96,6 +100,23 @@ func press(k: float) -> void:
 	_show()
 
 
+## 깊은 옥새 (변형): 쾅 뒤에 그 자리에서 time초에 걸쳐 한 번 더 깊이 꺼지고, 더 진한 금이 다시 찬다. 자리는 늘 가운데 그대로다.
+func deepen(time: float) -> void:
+	if _rich or _mat == null:
+		return
+	_rich = true
+	_from = _depth
+	_to = DEEPEST
+	_press = maxf(time, 0.01)
+	_gold = gold()
+	_gold_to = 1.0
+	_last = true
+	_t = 0.0
+	if is_instance_valid(_slam):
+		_slam.again()
+	_show()
+
+
 ## 지금 금빛이 찬 몫.
 func gold() -> float:
 	return lerpf(_gold, _gold_to, 1.0 - pow(1.0 - clampf(_t / (PRESS if _last else RUN), 0.0, 1.0), 2.0))
@@ -130,11 +151,14 @@ func _process(delta: float) -> void:
 
 
 func _show() -> void:
-	var k := clampf(_t / PRESS, 0.0, 1.0)
-	_depth = lerpf(_from, _to, k) if presses > 1 else _to  # 첫 쿵은 닿는 칸에 벌써 패어 있다
+	var k := clampf(_t / _press, 0.0, 1.0)
+	if _rich:
+		k *= k  # 버티다 확 꺼진다
+	_depth = lerpf(_from, _to, k) if presses > 1 or _rich else _to  # 첫 쿵은 닿는 칸에 벌써 패어 있다
 	_mat.set_shader_parameter("depth", _depth)
 	_mat.set_shader_parameter("fill", gold())
 	_mat.set_shader_parameter("flash", (1.0 - clampf(_t / FLASH, 0.0, 1.0)) if _last else 0.0)
+	_mat.set_shader_parameter("rich", clampf(_t / RICH, 0.0, 1.0) if _rich else 0.0)
 	_mat.set_shader_parameter("cool", clampf((_t - COOL_AT) / COOL, 0.0, 1.0))
 	var gone := clampf((_t - STAY) / FADE, 0.0, 1.0)
 	_mat.set_shader_parameter("fade", gone)

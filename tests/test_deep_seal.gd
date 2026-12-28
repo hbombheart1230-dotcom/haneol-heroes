@@ -1,5 +1,5 @@
 extends CardsV4Rig
-## 정복자 몰아치기 '깊은 옥새' (32): 옥새는 가장 센 적의 발밑에 한 번. 그 적만 한 번 더 맞고, 바깥으로 솟는 땅과 가운데 도장은 같이 나오지 않는다.
+## 정복자 몰아치기 '깊은 옥새' (32): 王은 가운데 하나뿐이고 (35), 금 하나가 가장 센 적에게 달려가 박는다. 그 적만 한 번 더 맞고, 바깥으로 솟는 땅은 같이 나오지 않는다.
 
 const DT := 1.0 / 60.0
 const CARDS := {&"conq_power": 3, &"conq_wide": 3, &"conq_seal": 1}
@@ -21,7 +21,7 @@ func _seals() -> Array:
 	return get_children().filter(func(c: Node) -> bool: return c is DeepSealFx and not c.is_queued_for_deletion())
 
 
-func test_cast_uses_one_seal_under_the_strongest() -> void:
+func test_cast_sends_one_crack_to_the_strongest() -> void:
 	var c := _open([[Vector2(60, 0), SOLDIER], [Vector2(-120, 20), BOSS]])
 	var run := c.cast(ctx, 1.0)
 	assert_object(run).is_instanceof(DeepSealRun)
@@ -44,14 +44,14 @@ func test_only_the_strongest_is_hit_once_more() -> void:
 	assert_float(landed).is_equal_approx(c.beat_interval * (c.beats - 1) + DeepSealRun.AFTER, 0.03)  # 마지막 쾅 바로 뒤에
 	assert_array(enemies.map(func(e: Enemy) -> int: return int(e.get_meta(&"n")))).is_equal([0, 1, 0])
 	assert_int(int(enemies[1].get_meta(&"raw"))).is_equal(roundi(c.damage * c.seal_ratio))
-	assert_vector(run.fx.global_position - enemies[1].global_position).is_equal_approx(Vector2(0, c.seal_size * DeepSealFx.FLAT * DeepSealFx.AHEAD), Vector2(0.5, 0.5))  # 발보다 앞
+	assert_vector(run.fx.global_position).is_equal_approx(enemies[1].global_position, Vector2(0.5, 0.5))  # 그 적의 발밑이 꺼진다
 	assert_bool(enemies[1].has_meta(DeepSealFx.META)).is_true()
 	run.fx.free()
 	assert_bool(enemies[1].has_meta(DeepSealFx.META)).is_false()  # 그림이 사라지면 몸은 땅 위로
 
 
 ## 고른 적이 먼저 쓰러지면 (찍히기 전 · 찍힌 뒤) 다시 고른다. 새로 고른 적도 마지막 쾅에 안 날아가게 바꿔 적는다 (검토 12-26).
-func test_target_dying_first_moves_the_seal() -> void:
+func test_target_dying_first_moves_the_crack() -> void:
 	for late in [false, true]:
 		var c := _open([[Vector2(-90, 0), UnframedBoss.of(BOSS)], [Vector2(-60, 40), MID], [Vector2(170, 0), SOLDIER]])
 		var pin := {}
@@ -154,7 +154,7 @@ func test_body_is_never_left_cut() -> void:
 		var old := ShaderMaterial.new()
 		old.shader = preload("res://shaders/enemy_live.gdshader")
 		e.sprite.material = old
-		var fx := DeepSealFx.spawn(ctx, e, Vector2.ZERO, c.seal_size)
+		var fx := DeepSealFx.spawn(ctx, e, Vector2.ZERO)
 		fx.sink(0.1, 0.6)
 		e._stun_left = 0.6
 		for i in 14:
@@ -185,9 +185,9 @@ func test_body_is_never_left_cut() -> void:
 ## 같은 적에게 두 번 찍히면 새 옥새가 몸을 맡고, 앞의 것이 사라져도 그대로다.
 func test_second_seal_takes_over() -> void:
 	var c := _open([[Vector2(60, 0), BOSS]])
-	var a := DeepSealFx.spawn(ctx, enemies[0], Vector2.ZERO, c.seal_size)
+	var a := DeepSealFx.spawn(ctx, enemies[0], Vector2.ZERO)
 	a.sink(0.1)
-	var b := DeepSealFx.spawn(ctx, enemies[0], Vector2.ZERO, c.seal_size)
+	var b := DeepSealFx.spawn(ctx, enemies[0], Vector2.ZERO)
 	b.sink(0.1)
 	a.free()
 	assert_object(enemies[0].get_meta(DeepSealFx.META)).is_same(b)
@@ -212,118 +212,77 @@ func test_nobody_and_cancel() -> void:
 	for i in 90:
 		run.tick(DT)
 	assert_bool(run.finished).is_true()
-	assert_bool(run.fx.landed).is_true()  # 아무도 없으면 가운데
+	assert_bool(run.fx.landed).is_true()
+	assert_bool(run.fx.path.is_empty()).is_true()  # 아무도 없으면 금도 꺼진 땅도 없다 (가운데 옥새만 꺼진다)
 	run.fx.free()
 	c = _open([[Vector2(60, 0), BOSS]])
 	run = DeepSealRun.new(c, ctx, Vector2.ZERO, enemies[0], 0)
 	run.tick(DT)
 	run.cancel()
-	assert_bool(run.fx.is_queued_for_deletion()).is_true()  # 창이 닿기 전에 그만두면 아무것도 안 남긴다
-	run = DeepSealRun.new(c, ctx, Vector2.ZERO, enemies[0], 0)
-	for i in 60:  # 둘째 쿵이 막 눌린 때: 아직 깊어지고 차오르는 중이다
-		run.tick(DT)
-		run.fx._process(DT)
-		if run.taps == 2:
-			break
-	assert_int(run.taps).is_equal(2)
-	assert_bool(run.fx.visible).is_true()
-	var deep: float = run.fx._mat.get_shader_parameter("depth")
-	var gold: float = run.fx._mat.get_shader_parameter("fill")
-	assert_float(gold).is_between(0.001, 0.49)
-	run.cancel()
-	run.fx._process(DT)  # 새겨진 옥새는 더 깊어지지도 식지도 않고 그대로 옅어진다
-	assert_float(run.fx._mat.get_shader_parameter("depth")).is_equal_approx(deep, 0.01)
-	assert_float(run.fx._mat.get_shader_parameter("fill")).is_equal_approx(gold, 0.001)
-	assert_float(run.fx._mat.get_shader_parameter("cool")).is_equal(0.0)
-	assert_bool(run.fx.is_queued_for_deletion()).is_false()
-	run.fx._process(DeepSealFx.FADE)
-	assert_bool(run.fx.is_queued_for_deletion()).is_true()
+	assert_bool(run.fx.is_queued_for_deletion()).is_true()  # 금이 떠나기 전에 그만두면 아무것도 안 남긴다
 	assert_int(int(enemies[0].get_meta(&"n"))).is_equal(0)
 
 
-## 첫 쿵에 바로 그 적의 발밑에 얕게 닿고, 둘째 쿵에 조금 더, 쾅에 그 자리에서 깊이 박힌다. 찍히는 때와 맞는 때는 그대로 (위 시험).
-func test_the_seal_shows_from_the_first_beat() -> void:
-	var c := _open([[Vector2(60, 0), UnframedBoss.of(BOSS)]])
-	var run := DeepSealRun.new(c, ctx, Vector2.ZERO, enemies[0], 0)
-	assert_object(run.fx.material).is_not_null()
-	assert_bool(run.fx.landed).is_false()
-	assert_bool(enemies[0].has_meta(DeepSealFx.META)).is_false()  # 아직 아무도 안 박혔다
-	assert_bool(run.fx.visible).is_false()  # 창이 닿기 전엔 아무것도 없다
-	var at := run.fx.global_position
-	var seen: Array[float] = []
-	var gold: Array[float] = []
-	while not run.finished:
-		run.tick(DT)
-		run.fx._process(DT)
-		seen.append(run.fx._mat.get_shader_parameter("depth"))
-		gold.append(run.fx._mat.get_shader_parameter("fill"))
-	for i in range(1, seen.size()):
-		assert_float(seen[i]).is_greater_equal(seen[i - 1] - 0.01)  # 도로 떠오르지 않는다
-		assert_float(gold[i]).is_greater_equal(gold[i - 1] - 0.001)  # 금빛은 차오르기만 한다
-	assert_bool(run.fx.visible).is_true()
-	assert_object(run.fx._slam).is_not_null()
-	assert_float(gold[6]).is_equal(0.0)
-	assert_float(gold[-1]).is_equal_approx(1.0, 0.001)
-	assert_float(seen[6]).is_equal_approx(DeepSealFx.SHALLOW.x, 0.01)
-	assert_int(run.taps).is_equal(c.beats - 1)
-	assert_vector(run.fx.global_position).is_equal(at)
-	run.fx.free()
+## 가운데 옥새 하나를 놓는다.
+func _middle(at: Vector2 = Vector2.ZERO) -> ConquerorSealFx:
+	var seal: ConquerorSealFx = auto_free(ConquerorSealFx.new())
+	seal.size = 290.0
+	seal.center = at
+	seal._tex = preload("res://assets/vfx/gw_seal.png")
+	add_child(seal)
+	seal.global_position = at
+	seal.press(1.0)
+	return seal
 
 
-## 쾅 전에 멀리 뛰어 나간 적은 그 발밑에 찍힌다. 조금 밀린 적은 닿은 자리 그대로.
-func test_the_seal_lands_where_the_foe_is() -> void:
-	for row: Array in [[Vector2(20, 0), true], [Vector2(90, 0), false]]:
-		var c := _open([[Vector2(60, 0), BOSS]])
-		var fx := DeepSealFx.spawn(ctx, enemies[0], Vector2.ZERO, c.seal_size)
-		fx.touch(0.0)
-		var at := fx.global_position
-		fx._process(1.0)  # 창이 닿았다
-		var first := fx._slam
-		enemies[0].global_position += row[0]
-		fx.land()
-		assert_bool(fx.global_position.is_equal_approx(at)).is_equal(row[1])
-		assert_bool(fx._slam == first).is_equal(row[1])  # 그 자리면 난 금 그대로 벌컥, 옮겨 찍히면 새 금
-		if row[1]:
-			assert_float(first.jolt()).is_equal_approx(1.0, 0.001)
-			assert_int(first.get_child_count()).is_equal(2)  # 흙이 다시 튄다
-			first._process(SealSlamFx.KICK)
-			assert_float(first.jolt()).is_equal_approx(0.0, 0.001)
-		assert_vector(fx.global_position + fx._feet).is_equal_approx(enemies[0].global_position, Vector2(0.1, 0.1))
+## 금은 가운데 옥새의 테두리에서 떠나 적의 발에서 끝난다. 적이 옥새 위에 서 있으면 가장 가까운 모서리에서.
+func test_the_crack_runs_from_the_seal_to_the_foe() -> void:
+	for at: Vector2 in [Vector2(260, 40), Vector2(-90, -240), Vector2(70, 30), Vector2(-20, 90)]:
+		var c := _open([[at, SOLDIER]])
+		assert_object(c).is_not_null()
+		var seal := _middle()
+		var fx := DeepSealFx.spawn(ctx, enemies[0], Vector2.ZERO)
+		assert_bool(fx.path.is_empty()).is_true()  # 마지막 쾅까지는 적에게 아무것도 안 그린다
+		fx.land(seal, 0.16)
+		assert_vector(fx.global_position).is_equal_approx(enemies[0].global_position, Vector2(0.1, 0.1))
+		assert_vector(fx.path[-1]).is_equal(Vector2.ZERO)
+		var from := fx.global_position + fx.path[0]
+		assert_float(maxf(absf(from.x), absf(from.y))).override_failure_message(str(at)).is_equal_approx(seal.size * 0.5 * 0.95, 0.5)
+		assert_float(from.dot(at)).is_greater(0.0)  # 적 쪽에서
+		fx._process(0.16)
+		assert_float(fx._mat.get_shader_parameter("run")).is_greater_equal(1.0)
+		assert_float(fx._mat.get_shader_parameter("sunk")).is_equal(0.0)  # 금이 닿은 뒤에 꺼진다
+		assert_object(fx._slam).is_null()
+		fx.sink(0.14, 0.6)
+		enemies[0]._stun_left = 0.6
+		fx._process(0.15)
+		assert_float(fx._mat.get_shader_parameter("sunk")).is_equal(1.0)
+		assert_object(fx._slam).is_not_null()  # 꺼지는 순간의 흙
 		fx.free()
+		seal.free()
 
 
-## 쾅 전에 적이 다 죽어도 찍히는 순간의 흙과 금은 난다.
-func test_the_soil_bursts_even_with_no_foe_left() -> void:
-	var c := _open([[Vector2(60, 0), BOSS]])
-	var fx := DeepSealFx.spawn(ctx, enemies[0], Vector2.ZERO, c.seal_size)
-	fx.touch(0.0)
-	fx._process(1.0)
-	assert_float(fx._slam.jolt()).is_equal(0.0)
-	fx.foe = null
-	fx.land()
-	assert_float(fx._slam.jolt()).is_equal_approx(1.0, 0.001)
-	fx.free()
-
-
-## 새 옥새가 닿으면 다 쓴 앞 옥새만 걷는다: 꺼지는 가운데나 몸이 박혀 있으면 그대로.
-func test_only_a_spent_seal_is_cleared() -> void:
-	for row: Array in [[0.0, true], [0.05, true], [0.3, true], [1.0, false]]:
-		var c := _open([[Vector2(60, 0), SOLDIER]])
-		var old := DeepSealFx.spawn(ctx, enemies[0], Vector2.ZERO, c.seal_size)
-		old.sink(0.14, 0.6)
-		old._up_at = 0.6
-		old._t = row[0]
-		var fresh := DeepSealFx.spawn(ctx, enemies[0], Vector2.ZERO, c.seal_size)
-		fresh.touch(0.0)
-		assert_bool(old.visible).override_failure_message(str(row)).is_equal(row[1])
-		old.free()
-		fresh.free()
-
-
-func test_depth() -> void:
-	assert_float(DeepSealFx.pit(0.0, -1.0, 0.14)).is_equal(0.0)
-	assert_float(DeepSealFx.pit(0.3, -1.0, 0.14)).is_equal(DeepSealFx.DENT)
-	assert_float(DeepSealFx.pit(0.9, 0.5, 0.14)).is_equal_approx(DeepSealFx.PIT, 0.01)
+## 변형의 표: 가운데 옥새가 쾅보다 더 깊이 꺼지고 더 진한 금이 다시 찬다. 한 번만, 자리는 그대로.
+func test_the_middle_seal_sinks_once_more() -> void:
+	var seal := _middle(Vector2(30, 10))
+	seal._process(ConquerorSealFx.CONTACT + 0.001)
+	seal._process(0.2)
+	assert_float(seal._mat.get_shader_parameter("depth")).is_equal(ConquerorSealFx.BOOM)
+	assert_float(seal._mat.get_shader_parameter("rich")).is_equal(0.0)
+	var deep := ConquerorSealFx.BOOM
+	seal.deepen(0.14)
+	for i in 12:
+		seal._process(DT)
+		var now: float = seal._mat.get_shader_parameter("depth")
+		assert_float(now).is_greater_equal(deep - 0.01)
+		deep = now
+	assert_float(deep).is_equal(ConquerorSealFx.DEEPEST)
+	assert_float(seal._mat.get_shader_parameter("rich")).is_equal(1.0)
+	assert_int(seal.presses).is_equal(1)
+	var t := seal._t
+	seal.deepen(0.14)
+	assert_float(seal._t).is_equal(t)
+	assert_vector(seal.global_position).is_equal(Vector2(30, 10))
 
 
 ## 옥새가 박히는 때에만 둘레의 판이 튄다. 다른 정복자의 땅과 새로 치는 쿵은 그대로다 (spring < 0).

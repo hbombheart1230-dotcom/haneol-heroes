@@ -42,8 +42,8 @@ msgstr "Conqueror's Blow · Deep Seal"
 msgid "중장까지 땅에 박는다"
 msgstr "Pins foes up to Captains"
 
-msgid "옥새가 좁고 깊게 찍혀\n가장 센 적을 중장까지 박는다"
-msgstr "The seal strikes narrow and deep,\npinning one foe, up to Captains"
+msgid "옥새가 한 번 더 깊이 꺼지고\n금이 센 적을 중장까지 박는다"
+msgstr "The seal sinks once more; its crack\npins one foe, up to Captains"
 
 #: data/upgrades/gwanggaeto.tres:title
 msgid "뇌진격 · 거듭 진동"

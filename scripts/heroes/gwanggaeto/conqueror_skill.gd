@@ -57,11 +57,10 @@ extends SkillDef
 ## 번지는 땅에서 대장이 내리찍기에서 받는 몫: 대장은 마지막 물결만 줄여서는 완성의 0.86배 밑으로 안 내려간다 (12-26 실측).
 @export var wave_boss_strike: float = 0.8
 @export_group("몰아치기 · 깊은 옥새 (32)")
-## 0보다 크면 완성의 바깥으로 솟는 땅 대신, 옥새가 가장 센 적의 발밑에 좁고 깊게 찍힌다 (DeepSealRun). 그 적에게만 damage × 이 비율.
+## 0보다 크면 완성의 바깥으로 솟는 땅 대신, 가운데 옥새가 한 번 더 꺼지고 금빛 금이 가장 센 적에게 달려가 박는다 (DeepSealRun). 그 적에게만 damage × 이 비율.
 @export var seal_ratio: float = 0.0
 ## 옥새로 바꾸면 졸병이 내리찍기에서 받는 몫 (떼에서 완성의 0.7배 이상).
 @export var seal_crowd_strike: float = 1.1
-@export var seal_size: float = 260.0
 @export var seal_time: float = 0.14
 ## 졸병·정예가 박혀 못 움직이는 시간 (초).
 @export var seal_hold: float = 0.8
@@ -184,7 +183,7 @@ func _ground(ctx: SkillContext, center: Vector2, k: float) -> void:
 	var ground: GwQuakeGround = null
 	if quake_ground:
 		ground = GwQuakeGround.stamp(ctx.fx, center, radius + ring_edge_px, k, SkillGrowthData.get_default().stage_of(vfx_level), restamp_delay > 0.0 and seal_ratio <= 0.0)
-	if stamp_vfx and (seal_ratio <= 0.0 or restamp_delay <= 0.0) and SkillFxGate.open(self, stamp_from_stage):  # 깊은 옥새는 제 자리에 한 번만
+	if stamp_vfx and SkillFxGate.open(self, stamp_from_stage):  # 어느 변형이든 王은 갈라짐의 가운데 하나뿐 (사용자 12-28 "여기저기 구석에 찍히는데 뭐야")
 		var seal := ConquerorSealFx.stamp(ctx, stamp_vfx, center, k, vfx_level)
 		if ground and seal:
 			ground.seal(seal.size)
