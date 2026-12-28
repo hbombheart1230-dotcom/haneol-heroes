@@ -280,8 +280,8 @@ func _blows(u: float) -> void:
 		var m := men[i]
 		if m.stood and m.kind != 2 and m.foe == 0 and not m.waits:
 			_blow(m.aim, u - m.hit, i, 0.55, tilt(i))
-	_lines.flush(show._cv, d.streak_tex)
 	_dust.flush(show._cv, d.dust_tex)
+	_lines.flush(show._cv, d.streak_tex)  # 획은 먼지 위에
 
 
 ## 창이 나간 쪽 (라디안): 군사의 발에서 창끝으로. 맡은 군사가 없으면 똑바로 위.
@@ -296,7 +296,7 @@ func _blow(at: Vector2, age: float, n: int, much: float, ang: float, spear: bool
 	var own := fposmod(n * 0.618034, 1.0)
 	var t := (age + 0.03) / d.streak.z
 	if spear and t < 1.0:
-		var far := d.streak.x * (0.72 + 0.56 * own) * (0.7 + 0.3 * much) * (0.55 + 0.45 * sqrt(t))
+		var far := d.streak.x * (0.72 + 0.56 * own) * (0.7 + 0.3 * much) * (0.8 + 0.2 * sqrt(t))
 		var wide := d.streak.y * (1.0 - 0.5 * t)
 		var a := (1.0 - t * t) * much
 		_stroke(at, way, far * 1.06, wide * 1.7, a, 0.3, (own - 0.5) * 0.1, d.streak_edge)
@@ -322,7 +322,7 @@ func _stroke(at: Vector2, way: Vector2, far: float, wide: float, a: float, peak:
 	var cols := PackedColorArray()
 	for k in 7:
 		var f := k / 6.0
-		var body := smoothstep(0.0, peak, f) if f < peak else pow(1.0 - (f - peak) / (1.0 - peak), 1.4)
+		var body := smoothstep(0.0, peak, f) if f < peak else pow(1.0 - (f - peak) / (1.0 - peak), 0.8)
 		pts.append(at + way * far * (f - peak) + way.orthogonal() * far * bend * (f - peak) * (f - peak))
 		half.append(wide * (0.12 + 0.88 * body) * 0.5)
 		cols.append(Color(tint, tint.a * a * body))

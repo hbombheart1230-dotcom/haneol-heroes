@@ -28,7 +28,7 @@ extends SetPieceSceneData
 @export var leave_u: float = 0.32  ## 위로 달려 나가기 시작하는 때 (아무리 일러도), 무리마다 0.08초씩 늦게
 @export var fade: Vector2 = Vector2(0.18, 0.4)  ## 달려 나가며 옅어지기 시작·끝 (초)
 @export var streak_tex: Texture2D  ## 창끝에서 뻗는 붓 획 (ink_streak)
-@export var streak: Vector3 = Vector3(122.0, 13.0, 0.2)  ## 길이·가장 굵은 폭(px)·시간(초)
+@export var streak: Vector3 = Vector3(140.0, 14.0, 0.2)  ## 길이·가장 굵은 폭(px)·시간(초)
 @export var streak_color: Color = Color(0.96, 0.96, 0.94, 0.95)
 @export var streak_edge: Color = Color(0.1, 0.09, 0.1, 0.6)  ## 밝은 바닥에서도 보이게 획 밑에 번진 먹 (폭 1.7배)
 @export var fleck: Vector3 = Vector3(38.0, 8.0, 0.16)  ## 맞은 자리의 짧은 흰 튐: 길이·폭(px)·시간(초)
