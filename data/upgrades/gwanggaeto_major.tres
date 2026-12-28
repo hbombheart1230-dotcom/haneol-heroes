@@ -349,7 +349,7 @@ script = ExtResource("2_up")
 id = &"bolt_pillar"
 form_of = &"charge"
 side = &"focus"
-line = "한 적에게 거듭 꽂힌다"
+line = "기둥이 점점 굵어진다"
 title = "낙뢰 · 벼락 기둥"
 description = "기둥이 한 적 위에 서서
 거듭 치다 땅을 가른다"

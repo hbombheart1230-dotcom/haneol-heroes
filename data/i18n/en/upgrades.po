@@ -1575,8 +1575,8 @@ msgstr "Thunderfall · Leaping Bolts"
 msgid "벼락이 꽂힌 적에게서\n옆 적으로 이어 튄다"
 msgstr "The bolt leaps from the struck\nfoe to those nearby"
 
-msgid "한 적에게 거듭 꽂힌다"
-msgstr "Bolts hammer one foe"
+msgid "기둥이 점점 굵어진다"
+msgstr "The pillar grows thicker"
 
 msgid "낙뢰 · 벼락 기둥"
 msgstr "Thunderfall · Thunder Pillar"
