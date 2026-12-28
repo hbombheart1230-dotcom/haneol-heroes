@@ -166,6 +166,8 @@ extends Resource
 @export var move_time: Dictionary = {}
 ## 이 전장 졸병의 내려찍기가 튀기는 것 (34, GroundHitFx.troop): 바닥 종류(누런 흙·널) 색이 전장 원소와 어긋나는 곳만. 비면 바닥 종류 그대로.
 @export var troop_floor: GroundHitKind
+## 이 무대 정예·중장의 제 붓 획 (35, EliteBrush): 베기·밀쳐내기·돌진·일섬. 비면 예전 그림.
+@export var elite: EliteBrushData
 
 
 func move_time_k(tag: StringName) -> float:
