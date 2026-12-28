@@ -63,6 +63,8 @@ func test_forms_in_a_real_fight() -> void:
 		for plum: bool in [false, true]:
 			var sums := {}
 			for form: StringName in [&"", &"critter_flutter", &"major_focus", &"major_cloud", &"ink_spatter"]:
+				if ground == "대장" and plum and form == &"ink_spatter":
+					continue  # 견주지 않는 칸: 진짜 체력의 대장전 일흔두 판을 아낀다
 				var sum := {"벌레": 0, "먹": 0, "졸병": 0}
 				for foe: String in FOES[ground]:
 					var beats := ground == "대장" and plum
