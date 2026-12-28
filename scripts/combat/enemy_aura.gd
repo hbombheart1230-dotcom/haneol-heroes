@@ -64,10 +64,14 @@ static func wake(e: Enemy, mult: float) -> void:
 	var a := e.data.aura if e.data else null
 	if a == null or not MoveTier.allies(e):  # 깨우기 = 아군과 합 (지옥부터)
 		return
+	var woken: Array[Enemy] = []
 	for o in e.get_tree().get_nodes_in_group(Enemy.GROUP):
 		var en := o as Enemy
 		if en and en != e and en._stun_left > 0.0 and en.global_position.distance_to(e.global_position) <= a.radius:
 			en._stun_left *= mult
+			if not en.is_frozen() and not en.health.is_dead():  # 얼어 있거나 쓰러진 적은 그대로 멈춰 있으니 표시하지 않는다
+				woken.append(en)
+	HornWakeFx.play(e, woken, a.wake_look)
 
 
 ## 등불 말리기: 둘레 안 적(자신 포함)의 짝패 표식(SynergyMark "syn_*")·느려짐을 지금 말린다. 기절·얼어붙음은 그대로.
