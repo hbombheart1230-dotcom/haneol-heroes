@@ -65,6 +65,12 @@ func _run() -> void:
 		for blow: int in [2, 3]:
 			(player.get_node("AutoAttack") as AutoAttack).manual_strike(blow, false)
 			await _film(a[0], "lift%d_%d" % [side, blow], foes, 48)
+	for turn in 4:  # 위 기술에 뜨는 동작이 안 나온 적도: 정복자의 일격이 부르는 "크게 날리기"를 네 쪽으로 그대로 건다
+		for i in 60:
+			await process_frame
+		for e in foes:
+			ComboSteps.launch(e, Vector2.RIGHT.rotated(turn * TAU / 4.0), 120.0)
+		await _film(a[0], "fly%d" % turn, foes, 30)
 	var f := FileAccess.open(a[0] + "/truth/edge.csv", FileAccess.WRITE)
 	f.store_string("\n".join(_rows) + "\n")
 	f.close()
