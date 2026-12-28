@@ -94,3 +94,28 @@ func test_kurushima_tide_is_the_thick_wave() -> void:
 	for a: EnemyAttackData in load(DRAW + "kurushima_pool.tres").skills:
 		if a.draw_name == "물살 띠":
 			assert_bool(a.marks.hit != null and a.marks.hit.surge).is_true()
+
+
+## 밀쳐내기는 밖으로 밀려 나가는 획, 한 바퀴 베기는 예전 소용돌이 그대로 (서로 갈리게).
+func test_pushes_go_outward() -> void:
+	for row: Array in [["gyeongbokgung", "나팔 밀쳐내기"], ["manchuria", "방울 밀쳐내기"], ["manchuria", "guest_horn"], ["yodong", "guest_horn"]]:
+		var b := load("res://data/vfx/element/elite/%s.tres" % row[0]) as EliteBrushData
+		var d := EnemyAttackData.new()
+		d.kind = EnemyAttackData.Kind.SHOCKWAVE
+		d.radius = 190.0
+		d.move_name = row[1]
+		var s := EliteBrush.led(b, d)
+		assert_object(s).override_failure_message(row[0]).is_same(b.push)
+		assert_float(s.ring_span.y - s.ring_span.x).is_greater(0.6)  # 안에서 밖으로
+		assert_float(360.0 / s.strokes(2) * s.sweep_k).is_less(60.0)  # 돌지 않는다
+		assert_object(b.push_hit).is_not_null()
+		d.kind = EnemyAttackData.Kind.CONE
+		d.angle_degrees = 360.0
+		assert_object(EliteBrush.led(b, d)).is_null()
+
+
+func test_floor_moves_answer_with_their_own_ground() -> void:
+	var hits := (load("res://data/vfx/enemy/waegun_mid_fx.tres") as EnemyFxSet).hits
+	for id in ["여울 진흙", "모래 장판", "북 박자@noryang_lantern"]:
+		assert_object(hits.get(id) as BossHitData).override_failure_message(id).is_not_null()
+	assert_bool((hits["모래 장판"] as BossHitData).chips).is_false()  # 모래에는 돌이 없다

@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="BossHitData" format=3]
+
+; 가무나기 여울 진흙 (37): 젖은 흙이 둥글게 밀려 솟고 무른 덩이가 튄다. 남는 자리는 진흙 장판 (빌린 잿빛 돌 금 대신).
+[ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
+[ext_resource type="Resource" path="res://data/vfx/flow/oidang_mud_palette.tres" id="2_pal"]
+
+[resource]
+script = ExtResource("1_hit")
+palette = ExtResource("2_pal")
+life = 0.8
+crown = true
+crown_to = 0.95
+fingers = 10.0
+jets = true
+sticky = 0.45
+rise = 0.4
+thick = 0.24
+trail = 0.15
+fly = 0.38
+from = 0.2
+chips = true
+chip_soft = 1.0
+chip_size = 0.17
+chip_long = 1.2
+chip_rise = 0.6
+chip_from = 0.35
+chip_dark = Color(0.4, 0.28, 0.15, 1)
+chip_light = Color(0.8, 0.64, 0.4, 1)
+cool = 0.1

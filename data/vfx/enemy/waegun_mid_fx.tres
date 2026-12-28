@@ -13,6 +13,9 @@
 [ext_resource type="Resource" path="res://data/vfx/hit/rain_flare.tres" id="h_rain_flare"]
 [ext_resource type="Resource" path="res://data/vfx/hit/shove_wood.tres" id="h_shove_wood"]
 [ext_resource type="Resource" path="res://data/vfx/hit/push_sand.tres" id="h_push_sand"]
+[ext_resource type="Resource" path="res://data/vfx/hit/mud_splash.tres" id="h_mud_splash"]
+[ext_resource type="Resource" path="res://data/vfx/hit/sand_splash.tres" id="h_sand_splash"]
+[ext_resource type="Resource" path="res://data/vfx/hit/drum_wood.tres" id="h_drum_wood"]
 [ext_resource type="Resource" path="res://data/vfx/flow/mid_katana.tres" id="c_katana"]
 [ext_resource type="Resource" path="res://data/vfx/flow/mid_spear.tres" id="c_spear"]
 [ext_resource type="Resource" path="res://data/vfx/flow/mid_lantern.tres" id="c_lantern"]
@@ -120,7 +123,9 @@ hits = {
 "cone@noryang_lantern": ExtResource("c_lantern"),
 "cone@tsushima_ronin": ExtResource("c_rust"),
 "북 박자@tsushima_sand": ExtResource("h_push_sand"),
-"북 박자@noryang_lantern": ExtResource("h_shove_wood"),
+"북 박자@noryang_lantern": ExtResource("h_drum_wood"),
+"여울 진흙": ExtResource("h_mud_splash"),
+"모래 장판": ExtResource("h_sand_splash"),
 "철환 비": ExtResource("h_rain_ball"),
 "조명 화살": ExtResource("h_rain_flare"),
 "북채 밀쳐내기": ExtResource("h_shove_wood")
