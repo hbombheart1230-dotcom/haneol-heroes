@@ -135,3 +135,12 @@ func test_share_follows_the_real_place() -> void:
 	var d := RIDER.rider
 	assert_float(RiderPose.at(d, 1.0, 0.4, 0.0001)).is_equal_approx(RiderPose.at(d, 1.0, 0.4, 0.0), 0.002)  # 끊긴 자세에서 튀지 않는다
 	assert_float(RiderPose.at(d, 1.0, 0.4, d.brake)).is_equal_approx(d.pose.w, 0.001)
+
+
+## 협공 몰이는 띠가 넓어도 (200) 말이 내는 길과 터짐은 제 돌진만 하다.
+func test_a_wide_herding_lane_does_not_blow_up_the_burst() -> void:
+	var fx := RiderFx.of(_launched(Vector2(0, 340)))
+	var herd := (load("res://data/pairs/herd_ambush.tres") as FoePairData).herd
+	assert_float(herd.width).is_greater(fx.data.wide_max)
+	assert_float(fx.wide(fx.move)).is_equal(fx.move.width)
+	assert_float(fx.wide(herd)).is_less_equal(fx.move.width * 1.2)

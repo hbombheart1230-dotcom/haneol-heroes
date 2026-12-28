@@ -53,7 +53,7 @@ func _start(r: ChargeRun) -> bool:
 	road._far = data.bank
 	road._mats[0].set_shader_parameter("bare", data.palette.ink.lerp(data.palette.deep, 0.35))
 	road._path.append({"at": r.from, "born": 0.0, "far": 0.0})  # 첫 틀에 멀리 가므로 떠난 자리부터 잇는다
-	road.follow(enemy, enemy.attack.aim_dir, LONG, r.d.width * data.plough_half, data.plough_big)
+	road.follow(enemy, enemy.attack.aim_dir, LONG, wide(r.d) * data.plough_half, data.plough_big)
 	move = r.d
 	_from = r.from
 	_base = r.base
@@ -63,6 +63,11 @@ func _start(r: ChargeRun) -> bool:
 	run = Run.GOING
 	Feedback.shake_to(data.shake.x)
 	return true
+
+
+## 그림의 폭: 판정 폭이되 말이 낼 만한 데까지.
+func wide(d: EnemyAttackData) -> float:
+	return minf(d.width, data.wide_max)
 
 
 ## 몸이 실제로 간 만큼 (순수): 떠난 자리 0 → 달리는 끝 1. 끝을 지나 미끄러지는 동안도 1.
@@ -107,7 +112,7 @@ func _watch(delta: float) -> void:
 
 ## 선 자리: 앞발이 버티며 땅이 답한다 (벽에 일찍 섰으면 그 자리).
 func _stand() -> void:
-	BossHitFx.play(FxWeightData.data().hit(data.stop, FxWeightData.tier_of(enemy, move)), enemy.global_position + _way * data.stop_px, move.width * data.stop_k)
+	BossHitFx.play(FxWeightData.data().hit(data.stop, FxWeightData.tier_of(enemy, move)), enemy.global_position + _way * data.stop_px, wide(move) * data.stop_k)
 	Feedback.shake_to(data.shake.y)
 
 
