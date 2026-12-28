@@ -43,6 +43,36 @@ func test_level_up_waits_for_the_frenzy_word() -> void:
 	Feedback.instance = old
 
 
+## "경지 오름"이 이름 자리에 떠 있는 동안 그 이름표만 쉰다 (대마도 중장).
+func test_names_rest_under_the_level_up_word() -> void:
+	var e: Enemy = auto_free((load("res://scenes/enemy.tscn") as PackedScene).instantiate())
+	e.data = load("res://data/enemies/myeongnyang_kurushima.tres")
+	add_child(e)
+	e.set_physics_process(false)
+	var badge := HeroBadge.new()
+	assert_bool(HeroBadge.level_box().has_area()).is_false()
+	badge.on_level_up(2)
+	var to_world := e.get_viewport().get_canvas_transform().affine_inverse()
+	var mid := HeroBadge.level_box().get_center()
+	e.global_position = to_world * mid
+	e.global_position += to_world * mid - EnemyNameTag.rect(e).get_center()
+	assert_bool(EnemyBars.name_rests(e)).is_true()
+	var bars: EnemyBars = auto_free(EnemyBars.new())
+	bars._bosses = [e] as Array[Enemy]
+	bars._mark_rests()
+	assert_bool(e.has_meta(EnemyNameTag.REST)).is_true()  # 성질·변종 글도 함께
+	badge.level_wait = true
+	bars._mark_rests()
+	assert_bool(e.has_meta(EnemyNameTag.REST)).is_false()
+	assert_bool(EnemyBars.name_rests(e)).is_false()  # 글이 차례를 기다리는 동안은 이름이 보인다
+	badge.level_wait = false
+	e.global_position.y += 400.0
+	assert_bool(EnemyBars.name_rests(e)).is_false()  # 다른 자리의 이름은 그대로
+	e.global_position.y -= 400.0
+	badge.level_t = 0.0
+	assert_bool(EnemyBars.name_rests(e)).is_false()
+
+
 ## 폴드 비율에서는 그림이 위 체력 띠에 닿고, 카드가 걷히면 띠가 돌아온다.
 func test_the_top_bar_steps_aside_only_while_the_picture_covers_it() -> void:
 	var list: Array[EnemyData] = [load("res://data/enemies/myeongnyang_kurushima.tres")]

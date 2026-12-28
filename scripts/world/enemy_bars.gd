@@ -218,27 +218,44 @@ static func _heavy(b: Array) -> bool:
 	return b[2] or b[3]
 
 
-## '광폭 · 무적' 글이 대장 몸 위에 떠 있는 동안 이름은 쉰다 (위 띠에 있다, 12-29).
+## 이름표가 쉬는 때 (12-29): '광폭 · 무적' 글이 대장 몸 위에 떠 있는 동안, "경지 오름" 글이 이름 자리에 떠 있는 동안.
 static func name_rests(e: Enemy) -> bool:
-	return BossFrenzyRoar.roaring(e) and BossFrenzyMark.word_up()
+	if BossFrenzyRoar.roaring(e) and BossFrenzyMark.word_up():
+		return true
+	var box := HeroBadge.level_box()
+	return box.has_area() and e.is_inside_tree() and box.intersects(e.get_viewport().get_canvas_transform() * EnemyNameTag.rect(e))
+
+
+## 쉬는 이름 위의 성질·변종 글(EnemyNameTag.draw가 적에 그린다)도 함께 쉬게 표를 단다.
+func _mark_rests() -> void:
+	for e: Enemy in _bosses + _elites + _mids:
+		var on := name_rests(e)
+		if on == e.has_meta(EnemyNameTag.REST):
+			continue
+		if on:
+			e.set_meta(EnemyNameTag.REST, true)
+		else:
+			e.remove_meta(EnemyNameTag.REST)
+		e.queue_redraw()
 
 
 func _draw_names() -> void:
+	_mark_rests()
 	for e in _bosses:
-		if not name_rests(e):
+		if not e.has_meta(EnemyNameTag.REST):
 			EnemyNameTag.draw_name(self, e, e.global_position, e.modulate.a)
 	var hero := MetaRef.valid(_elites[0].target) as Player if not _elites.is_empty() else null
 	var struck := BossBarOwner.struck_by(hero) if hero else null
 	for e in _elites:
 		var a := name_alpha(e, is_same(e, struck))
-		if a > 0.0:
+		if a > 0.0 and not e.has_meta(EnemyNameTag.REST):
 			EnemyNameTag.draw_name(self, e, e.global_position, a * _hero_name_alpha(e))
 	for e in _mids:  # 중장 이름은 여기서 (적 몸 그림 위로): 겨눈 것만 또렷, 나머지는 처음 나올 때 잠깐
 		if e != _aimed:
 			var a := name_alpha(e, false)
-			if a > 0.0:
+			if a > 0.0 and not e.has_meta(EnemyNameTag.REST):
 				EnemyNameTag.draw_name(self, e, e.global_position, a * _hero_name_alpha(e))
-	if _aimed and _mids.has(_aimed):
+	if _aimed and _mids.has(_aimed) and not _aimed.has_meta(EnemyNameTag.REST):
 		EnemyNameTag.draw_name(self, _aimed, _aimed.global_position, _hero_name_alpha(_aimed))
 
 
@@ -256,6 +273,7 @@ func _drop_seats() -> void:
 		if n is Enemy and (n.has_meta(EnemyNameTag.TAG_Y) or n.has_meta(EnemyNameTag.OVER)):
 			n.remove_meta(EnemyNameTag.TAG_Y)
 			n.remove_meta(EnemyNameTag.OVER)
+			n.remove_meta(EnemyNameTag.REST)
 			(n as Enemy).queue_redraw()
 
 
