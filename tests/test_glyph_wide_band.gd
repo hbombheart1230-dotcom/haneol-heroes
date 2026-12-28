@@ -2,8 +2,17 @@ extends GdUnitTestSuite
 ## 정음진 넓게 바깥 띠 (31, 메인 12-25): 고리는 안 옮기고 띠만 두꺼워진다 — 순수 셈만.
 
 
+var _mode := -1
+
+
+func before_test() -> void:
+	_mode = SkillGrowthData.mode
+	SkillGrowthData.mode = -1  # 앞 시험이 보통(한 줄 셋)을 남기면 넓게 4장이 3장으로 셈해진다
+
+
 func after_test() -> void:
 	CardFree.cap_all = false
+	SkillGrowthData.mode = _mode
 
 
 func test_band_sits_just_outside_the_inner_ring() -> void:
