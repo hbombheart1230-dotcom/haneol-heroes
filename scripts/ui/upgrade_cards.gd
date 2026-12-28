@@ -369,9 +369,9 @@ func fit_px(line: String, width: float, px_max: int) -> int:
 	return px
 
 
-## 이 패를 고르면 맞는 강화 패 짝 (없으면 null). 큰 변형 고르기에는 없다.
+## 이 패를 고르면 맞는 강화 패 짝 (없으면 null). 큰 변형 고르기와 변형 패에는 없다 (미는 물살은 제 효과를 짝 자료로 켤 뿐, 짝이 아니다 12-28).
 func pair_of(u: UpgradeDef) -> SynergyDef:
-	if major or FormPairArt.is_pair(u) or build == null or build.hero == null or build.hero.upgrade_pool == null:  # 짝패는 제 패에 다 적혀 있다 (밑에 금 줄과 같은 글을 또 그리지 않는다)
+	if major or FormPairArt.is_form(u) or FormPairArt.is_pair(u) or build == null or build.hero == null or build.hero.upgrade_pool == null:  # 짝패는 제 패에 다 적혀 있다 (밑에 금 줄과 같은 글을 또 그리지 않는다)
 		return null
 	return build.hero.upgrade_pool.completes(u, stacks)
 
