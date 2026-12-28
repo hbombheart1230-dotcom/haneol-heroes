@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## 한 판 전체 (보고용, HH_HANSAN=1일 때만, 무대는 HH_STAGE (기본 한산), 영웅은 HH_HEROES (쉼표, 기본 넷), 근접 잡몹 수 배율 HH_SWARM): 네 영웅이 한산을 성장(tests/run_growth.gd)과 포격선(#114)과 함께 —
-## 물결 → 3물결 중간 우두머리 무리 → 대장. 피하기·서툰 사람 × 씨앗 셋. 판 길이, 무리·대장 싸움 시간, 물결별 받은 피해, 포격 횟수.
+## 물결 → 4물결 중간 우두머리 무리 → 대장. 피하기·서툰 사람 × 씨앗 셋. 판 길이, 무리·대장 싸움 시간, 물결별 받은 피해, 포격 횟수.
 
 const HINTS := {"yi_sun_sin": "순신", "gwanggaeto": "광개토", "sejong": "세종", "shin_saimdang": "사임당"}
 
