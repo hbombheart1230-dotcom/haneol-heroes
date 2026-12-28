@@ -5,6 +5,8 @@ extends RefCounted
 
 enum Step { CONTACT, DOWN, PUSH, FLIGHT }
 const PUFFS := 4
+const FLY := -1
+const START := -2
 
 var d: RunGaitData
 var side := 1.0
@@ -13,12 +15,12 @@ var cell := 1  ## 여덟 자세 가운데 (0~7)
 var lean := Vector2.ZERO  ## 닿은 발이 그림의 발 자리에서 옮겨질 양 (화면 px)
 var up := 0.0  ## 몸이 떠오른 높이 (px)
 var air := 0.0  ## 0 = 땅에 닿음, 1 = 가장 높이 뜸 (그림자가 작고 옅어진다)
-var foot := Vector2.ZERO  ## 닿은 발 (뜬 동안엔 몸 바로 아래)
+var foot := Vector2.ZERO  ## 닿은 발 (뜬 동안엔 지난 발에서 다음 발로): 그림자 자리
 var puffs: Array[Vector4] = []  ## 흙먼지: (x, y, 나온 때, 크기)
 var _at := Vector2.INF
 var _s := 0.0  ## 한 바퀴 안에서 나간 거리 (크기 1 px)
 var _plant := Vector2.ZERO
-var _leg := -1  ## 딛고 있는 걸음 (0·1), 뜨면 -1
+var _leg := START  ## 딛고 있는 걸음 (0·1), 뜨면 FLY, 서 있다가 나서면 START
 
 
 func _init(data: RunGaitData, side_: float, scale_: float) -> void:
@@ -54,15 +56,15 @@ func _edge(c: int) -> float:
 func start(at: Vector2, u: float) -> void:
 	_at = at
 	_s = _edge(1)
-	_leg = -1
+	_leg = START
 	puff(at + Vector2(-side * 20.0 * scale, 0.0), u, 1.4)
 
 
 ## 옆모습이 갈 수 있는 자리: 위아래로는 옆으로 간 만큼의 slope까지만 (넘으면 비스듬한 길로 늦게 따라간다).
-func path(want: Vector2, room: float = 0.0) -> Vector2:
+func path(want: Vector2) -> Vector2:
 	if _at == Vector2.INF:
 		return want
-	return Vector2(want.x, move_toward(_at.y, want.y, absf(want.x - _at.x) * d.slope + room))
+	return Vector2(want.x, move_toward(_at.y, want.y, absf(want.x - _at.x) * d.slope))
 
 
 ## 달린다: at = 이 틀의 몸 자리. 나간 거리만큼 칸이 넘어간다.
@@ -83,14 +85,17 @@ func run(at: Vector2, u: float) -> void:
 		air = sin(PI * p)
 		up = d.lift * scale * air
 		lean = Vector2.ZERO
-		foot = at
-		_leg = -1
+		var ahead := d.toes.x + d.lead + (1.0 - p) * d.flight  # 다음에 디딜 자리: 그림자는 지난 발에서 그리로 이어서 간다
+		foot = (_plant if _leg != START else at).lerp(at + Vector2(side * ahead * scale, 0.0), p)
+		if _leg >= 0:
+			_leg = FLY
 		return
 	var toe := at + Vector2(side * d.toes[c] * scale, 0.0)
 	if _leg != leg or (_plant - toe).length() > d.reach * scale:
-		var fresh := _leg != leg and c == Step.CONTACT
+		var fresh := _leg != leg and _leg != START
 		_leg = leg
-		_plant = toe + (go.normalized() if go != Vector2.ZERO else Vector2(side, 0.0)) * (_mark(c) - s) * scale  # 가는 길 앞쪽: 비스듬히 달려도 다리가 앞뒤로 고르게 벌어진다
+		var way := go.normalized() * signf(go.x * side) if not is_zero_approx(go.x) else Vector2(side, 0.0)
+		_plant = toe + Vector2(way.x * (_mark(c) - s), way.y * (_edge(2) * 0.5 - s)) * scale  # 비스듬한 길: 딛는 동안 오르내릴 높이의 가운데에 디뎌 다리가 위아래로 고르게 펴진다
 		if fresh:
 			puff(_plant + Vector2(-side * 16.0 * scale, 0.0), u, 1.0)
 	air = 0.0
@@ -102,7 +107,7 @@ func run(at: Vector2, u: float) -> void:
 ## 서서 하는 동작 (벰·숨 고름): 칸은 장면이 고른다.
 func stand(at: Vector2) -> void:
 	_at = at
-	_leg = -1
+	_leg = START
 	lean = Vector2.ZERO
 	up = 0.0
 	air = 0.0

@@ -11,4 +11,4 @@ extends Resource
 @export var lift: float = 3.0  ## 뜬 가운데에서 그림보다 더 오르는 높이
 @export var hip: float = 0.58  ## 칸 안에서 다리가 시작하는 높이 (0~1): 아래만 비스듬히 펴서 발을 땅에 박는다
 @export var reach: float = 26.0  ## 다리를 비스듬히 펴는 한계 (px). 넘으면 발을 다시 딛는다
-@export var slope: float = 0.45  ## 옆모습이 위아래로 갈 수 있는 기울기 (옆으로 1px에 이만큼까지)
+@export var slope: float = 0.4  ## 옆모습이 위아래로 갈 수 있는 기울기 (옆으로 1px에 이만큼까지)

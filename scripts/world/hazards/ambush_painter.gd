@@ -84,8 +84,6 @@ func _men_paint(u: float, burst: float, o: Vector2, size: Vector2) -> void:
 		_at[i] = _around_hero(at, i)
 	var push := AmbushPlan.apart(_at, d.gap)
 	for i in _men.size():
-		if u < _men[i].go_u:
-			continue
 		_at[i] = _around_hero(_at[i] + dodge_ease(100 + i, Vector2(0.0, push[i])), 200 + i)  # 벌리다 영웅 위로 밀려나지 않게 한 번 더
 		_step(i, u)
 		if u >= _men[i].go_u and _at[i].x > o.x + lag.x - 170.0 and _at[i].x < o.x + lag.x + size.x + 170.0:
@@ -100,6 +98,9 @@ func _step(i: int, u: float) -> void:
 	var m := _men[i]
 	var g := _gaits[i]
 	var cut := AmbushPlan.cut_cell(d, m, u)
+	if u < m.go_u + d.crouch:  # 아직 화면 밖: 높이를 미리 맞춰 둔다 (나선 뒤엔 비스듬한 길로만)
+		g.stand(_at[i])
+		return
 	var at := g.path(_at[i])
 	_at[i] = at
 	if cut >= 0:
@@ -107,8 +108,6 @@ func _step(i: int, u: float) -> void:
 			g.puff(at + Vector2(m.side * 30.0, 0.0), u, 1.5)
 		elif cut == d.cut_strike and _cut[i] < cut:
 			g.puff(at + Vector2(m.side * 34.0, 0.0), u, 1.2)
-		g.stand(at)
-	elif u < m.go_u + d.crouch:
 		g.stand(at)
 	else:
 		if _cut[i] >= 0:
@@ -126,6 +125,8 @@ func _man(i: int, m: AmbushPlan.Man, u: float, o: Vector2, low: float) -> void:
 	_shade.quad(g.foot + Vector2(0, 1), d.shadow_size * sc * (1.0 - 0.3 * g.air), 0.0, ground)
 	var tone := d.far_tint.lerp(d.body_tint, clampf(low * 1.6 - 0.3, 0.0, 1.0))
 	tone.a = clampf((d.after - u) / 0.15, 0.0, 1.0)  # 화면이 따라와 아직 안에 있으면 툭 사라지지 않고 옅어진다
+	var near := (at - _hero() - Vector2(0, 16)).abs() / Vector2(70.0, d.hero_clear * 0.8)  # 영웅이 달려들어 못 비키면 옅게: 영웅을 덮지 않는다
+	tone.a *= lerpf(d.hero_fade, 1.0, smoothstep(0.7, 1.0, maxf(near.x, near.y)))
 	if _cut[i] >= 0:
 		_crowd.stride(row + d.cut_first + _cut[i], at, m.side, sc, tone, Vector2.ZERO, d.gait.hip)
 	else:
@@ -171,6 +172,8 @@ func _follow(m: AmbushPlan.Man, o: Vector2) -> void:
 		return
 	var now: Vector2 = _who[m.foe].global_position - o
 	m.hit += now - m.foe
+	if show.u < m.go_u + d.crouch:  # 나서기 전엔 나올 높이도 함께
+		m.from.y += now.y - m.foe.y
 	_who[now] = _who[m.foe]
 	m.foe = now
 
@@ -198,7 +201,7 @@ func _bodies(o: Vector2) -> Array[Vector2]:
 func _around_hero(at: Vector2, i: int) -> Vector2:
 	var hero := _hero() + Vector2(0, 16)  # 발 자리끼리 재니 조금 아래로: 아래쪽 군사의 머리가 영웅 몸을 안 덮게
 	var off := at - hero
-	var wide := clampf(absf(off.x) / (d.hero_clear * 2.4), 0.0, 1.0)  # 멀리서부터 완만하게 비켜 오른다: 옆모습이 위아래로 미끄러지지 않게
+	var wide := clampf(absf(off.x) / (d.hero_clear * 2.8), 0.0, 1.0)  # 멀리서부터 완만하게 비켜 오른다: 옆모습이 위아래로 미끄러지지 않게
 	var room := d.hero_clear * (1.0 - smoothstep(0.25, 1.0, wide))
 	var inside := absf(off.y) < room
 	var side := dodge_side(i, 1.0 if off.y > 0.0 or (is_zero_approx(off.y) and i % 2 == 0) else -1.0, inside)

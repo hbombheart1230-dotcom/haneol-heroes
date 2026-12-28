@@ -22,6 +22,7 @@ extends SetPieceSceneData
 @export var leave_speed: float = 820.0  ## 치고 나서 반대쪽으로 빠지는 빠르기 (px/초)
 @export var lane: Vector2 = Vector2(0.1, 0.96)  ## 군사가 서는 높이의 위·아래 끝 (화면 높이 몫)
 @export var hero_clear: float = 138.0  ## 영웅 둘레 이만큼(px)은 비움 (위아래로 비켜 지나감)
+@export var hero_fade: float = 0.35  ## 그래도 영웅과 겹친 군사의 짙기
 @export var body_tint: Color = Color(1.2, 1.2, 1.2, 1.0)  ## 어두운 갑옷이 바닥에서 뜨게 조금 밝힘
 @export var far_tint: Color = Color(0.94, 0.95, 0.98, 1.0)  ## 뒷줄(위쪽)은 조금 어둡게: 앞뒤가 갈려 보이게
 @export var shadow: Texture2D

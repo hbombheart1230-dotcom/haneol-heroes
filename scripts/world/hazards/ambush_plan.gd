@@ -73,7 +73,7 @@ static func _fan(d: AmbushSceneData, men: Array[Man], size: Vector2) -> void:
 	for k in row.size():
 		var y := lerpf(d.lane.x, d.lane.y, (k + 0.5) / row.size()) * size.y
 		row[k].body = k % 3
-		row[k].drift = clampf((y - row[k].hit.y) / 0.45, -300.0, 300.0)  # 옆으로 1에 위아래 0.4쯤까지 (RunGaitData.slope 안)
+		row[k].drift = clampf((y - row[k].hit.y) / 0.45, -220.0, 220.0)  # 완만하게: 비스듬할수록 다리가 짧아 보인다
 
 
 ## 위에서부터 높이가 step 넘게 떨어진 적만 고른다: 군사가 위아래로 포개 서지 않게.

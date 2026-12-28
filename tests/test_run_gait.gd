@@ -34,7 +34,7 @@ func _worst(g: RunGait, path: PackedVector2Array) -> float:
 func test_planted_foot_does_not_slide() -> void:
 	for side: float in [1.0, -1.0]:
 		for v: float in [300.0, 620.0, 820.0, 1100.0]:
-			for slope: float in [0.0, 0.45]:
+			for slope: float in [0.0, 0.25, 0.4]:
 				var path := PackedVector2Array()
 				for k in 90:
 					path.append(Vector2(side * v, v * slope) * k / 60.0)
@@ -63,12 +63,13 @@ func test_cells_follow_the_distance_not_the_time() -> void:
 func test_shadow_and_dust_follow_the_feet() -> void:
 	var g := RunGait.new(_d().gait, 1.0, 1.0)
 	var born := {}
+	var was := Vector2.ZERO
 	for k in 60:
 		var at := Vector2(k * 13.0, 0)
 		g.run(at, k / 60.0)
-		if g.cell % 4 == RunGait.Step.FLIGHT:
-			assert_vector(g.foot).is_equal(at)
-		else:
+		assert_float(g.foot.distance_to(was)).override_failure_message("그림자가 튐 %d" % k).is_less(45.0)
+		was = g.foot
+		if g.cell % 4 != RunGait.Step.FLIGHT:
 			assert_float(g.air).is_equal(0.0)
 			assert_float(g.up).is_equal(0.0)
 		for p in g.puffs:
@@ -118,3 +119,78 @@ func test_men_stop_to_cut() -> void:
 	assert_int(AmbushPlan.cut_cell(d, m, m.hit_u - d.wind + 0.001)).is_equal(0)
 	assert_int(AmbushPlan.cut_cell(d, m, m.hit_u + d.rest + 0.001)).is_equal(-1)
 	assert_int(d.crowd.cells.x).is_equal(d.cut_first + d.cut_frames)
+
+
+class Host:
+	var player: Node2D
+
+
+class Ev:
+	var host := Host.new()
+	var data: BattleEventData = EVENT
+
+
+class Show:
+	extends Node2D
+	var data: AllyShowData = EVENT.show
+	var ev := Ev.new()
+	var u := 0.0
+	var at := Vector2.ZERO
+
+	func view_now() -> Rect2:
+		return Rect2(at, SIZE)
+
+
+## 진짜 그리기 코드로 한 판: 적장은 foe_v로, 영웅은 hero_v로 움직인다. 돌려줌 = [큰 타 때 적장과 군사 높이 차, 한 걸음 동안 닿은 발이 가장 밀린 거리].
+func _play(foe_v: Vector2, hero_at: Vector2, hero_v: Vector2) -> Array[float]:
+	var show := auto_free(Show.new()) as Show
+	var hero := auto_free(Node2D.new()) as Node2D
+	var foe := auto_free(Node2D.new()) as Node2D
+	for n: Node2D in [show, hero, foe]:
+		add_child(n)
+	show.ev.host.player = hero
+	hero.position = hero_at
+	foe.position = Vector2(330, 500)
+	var p: Variant = load("res://scripts/world/hazards/ambush_painter.gd").new(show)
+	p.begin()
+	var d := _d()
+	p._men = AmbushPlan.make(d, EVENT.sweep, [Vector2(90, 300), Vector2(250, 900)] as Array[Vector2], SIZE, [foe.position] as Array[Vector2])
+	p._who[foe.position] = foe
+	for i in p._men.size():
+		p._gaits.append(RunGait.new(d.gait, p._men[i].side, 1.0))
+		p._cut.append(-1)
+	var out: Array[float] = [0.0, 0.0]
+	var planted := {}
+	var start := EVENT.sweep.strokes[0].from_u - 0.1
+	for f in 120:
+		show.u = start + f / 60.0
+		foe.position += foe_v / 60.0
+		hero.position += hero_v / 60.0
+		p._men_paint(show.u, start + 0.1, Vector2.ZERO, SIZE)
+		for i in p._men.size():
+			var m: AmbushPlan.Man = p._men[i]
+			var g: RunGait = p._gaits[i]
+			if m.hit_u == 0.0 and absf(show.u) < 0.009:
+				out[0] = maxf(out[0], absf(p._at[i].y - foe.position.y))
+			if show.u < m.go_u + d.crouch or p._cut[i] >= 0 or g.cell % 4 == RunGait.Step.FLIGHT:
+				planted.erase(i)
+				continue
+			var key := g.cell / 4
+			if not planted.has(i) or planted[i][0] != key:
+				planted[i] = [key, _toe(g, p._at[i])]
+			out[1] = maxf(out[1], _toe(g, p._at[i]).distance_to(planted[i][1]))
+	return out
+
+
+## 그려지는 자리로: 적장이 걸어도 같은 높이에서 베고, 비켜 달려도 닿은 발은 안 밀린다.
+func test_drawn_men_meet_a_walking_leader_and_keep_their_feet() -> void:
+	for v: Vector2 in [Vector2.ZERO, Vector2(0, 100), Vector2(0, -100), Vector2(60, 60)]:
+		var got := _play(v, Vector2(330, 1000), Vector2.ZERO)
+		assert_float(got[0]).override_failure_message("적장 %s: 높이 차 %.0f" % [v, got[0]]).is_less(70.0)
+		assert_float(got[1]).override_failure_message("적장 %s: 발 밀림 %.1f" % [v, got[1]]).is_less_equal(6.0)
+
+
+## 영웅이 위아래로 달려도 닿은 발은 땅에 있다.
+func test_feet_stay_planted_while_the_hero_runs() -> void:
+	for v: Vector2 in [Vector2(0, 340), Vector2(0, -340), Vector2(200, 200)]:
+		assert_float(_play(Vector2.ZERO, Vector2(330, 600), v)[1]).override_failure_message("영웅 %s" % v).is_less_equal(6.0)
