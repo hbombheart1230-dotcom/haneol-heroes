@@ -105,6 +105,7 @@ static func _measure(hero: Node2D) -> void:
 	var open := func(q: Vector2) -> bool: return absf(q.x - mid.x) <= lim.x and absf(q.y - mid.y) <= lim.y and (sp == null or sp.bounded(at + q).distance_to(at + q) < 20.0)
 	var show := BossBreak.broken(boss)  # 무너진 대장: 물러서 대장을 앞으로 내보인다
 	var who: Array[Enemy] = []
+	var rows: Array[Array] = []
 	var asks: Array = []
 	for o: Array in _order:
 		if not is_instance_valid(o[0]):
@@ -112,10 +113,12 @@ static func _measure(hero: Node2D) -> void:
 		var e: Enemy = o[0]
 		if not e.health.is_dead():
 			who.append(e)
+			rows.append(o)
 			asks.append([body_of(e), o[1], o[2], float(o[3]) + (d.rank_far if show else 0.0)])
 	var out := places(CommanderFormation.ahead(boss) - at, axis_of(boss, hero), body_of(boss), asks, CommanderFormation._half, d, open, d.rank_aside if show or BossHush.big_tell(boss) else d.rank_room)
 	for i in who.size():
 		if out[i] != Vector2.INF:
+			rows[i][1] = 1.0 if axis_of(boss, hero).cross(out[i]) >= 0.0 else -1.0  # 건너간 쪽을 지킨다 (좌우로 오가지 않게)
 			_places[who[i].get_instance_id()] = out[i]
 
 
@@ -215,7 +218,8 @@ static func walk(e: Enemy, p: Player, at: Vector2, speed: float) -> Vector2:
 		return Vector2.ZERO
 	if held:
 		e.remove_meta(HOLD)
-	return CommanderFormation.walk_dir(me, at, speed, d)
+	var v := CommanderFormation.walk_dir(me, at, speed, d)
+	return v * 0.3 if CommanderFormation.crowded(e, 0.9) else v  # 겹쳤으면 가장 짧게 빠지는 것이 먼저 (CommanderFormation.part)
 
 
 ## 치러 들어가는 걸음: 영웅에게 곧장이 아니라 제 자리의 각으로 닿는 데까지. 대장이 큰 기술을 예고하면 제자리. 대장전이 아니면 chase 그대로.

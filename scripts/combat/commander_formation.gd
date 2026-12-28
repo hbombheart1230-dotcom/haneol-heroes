@@ -304,7 +304,9 @@ static func parting(e: Enemy) -> Vector2:
 
 ## 비켜야 할 자리: 대장은 boss_ahead초 뒤에 올 곳 (걸어오는 대장을 미리 비킴), 그 밖엔 지금 자리.
 static func ahead(o: Enemy) -> Vector2:
-	return o.global_position + (o.velocity * CommanderSpacing.data().boss_ahead if o.data.is_boss else Vector2.ZERO)
+	if not o.data.is_boss or (CommanderSpacing.data().rank_on and (o.is_stunned() or o.is_frozen())):  # 멎은 대장의 velocity는 멎기 전 값이 남아 있다 (12-29: 무너진 대장을 100px 어긋난 데서 비키던 것)
+		return o.global_position
+	return o.global_position + o.velocity * CommanderSpacing.data().boss_ahead
 
 
 ## 지금 다른 적장과 많이 겹쳐 있나 (타원 k배 안).
