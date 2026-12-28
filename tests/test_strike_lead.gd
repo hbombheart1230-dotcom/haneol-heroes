@@ -122,3 +122,52 @@ func test_breath_holds_at_the_top_only() -> void:
 		assert_float(x).is_less_equal(was)
 		was = x
 	assert_float(SlamBeat.shown_left(0.45, 0.5, stop)).is_equal(0.45)  # 짧은 예고는 나누지 않는다
+
+
+## 제 붓 획(EliteBrush)을 가진 정예·중장과 돌진은 여기서 또 긋지 않는다: 어느 기술도 두 길이 함께 걸리지 않는다.
+func test_never_two_leads_for_one_move() -> void:
+	var led := 0
+	for id in ["waegun_elite", "waegun_gunner_captain", "waegun_captain", "myeong_shadow", "my_raid_warrior"]:
+		var e: Enemy = ENEMY_SCENE.instantiate()
+		e.data = load("res://data/enemies/%s.tres" % id)
+		add_child(auto_free(e))
+		e.set_physics_process(false)
+		var own := EliteBrush.of(e)
+		for d: EnemyAttackData in e.data.patterns + [e.data.attack]:
+			if d == null:
+				continue
+			if EliteBrush.led(own, d) or d.kind == EnemyAttackData.Kind.CHARGE:
+				led += 1
+				assert_bool(StrikeLead.fits(e, d)).override_failure_message("%s %s" % [id, d.resource_path]).is_false()
+	assert_int(led).is_greater(0)
+
+
+## 맞기 전의 획은 예고 원을 넘지 않고, 맞는 틀에 제 크기가 된다.
+func test_stays_inside_the_telegraph_until_the_hit() -> void:
+	var e := _open("waegun_commander", "군기 꽂기")
+	var lead := MetaRef.live(e, StrikeLead.META) as StrikeLead
+	_run(e)
+	assert_bool(lead._strokes.is_empty()).is_false()
+	var kept: Array = lead._strokes.map(func(s: Array) -> Variant: return s[0])
+	for x: Variant in kept:
+		if x is ElementStrokeFx and x.line_len <= 0.0:
+			assert_float(x.radius * maxf(x.spiral_in, x.spiral_out) * x.scale.x).is_less_equal(e.attack.data.radius + 0.5)
+	assert_bool(StrikeLead.land(e, e.attack.data)).is_true()
+	for x: Variant in kept:
+		if x is ElementStrokeFx:
+			assert_float(x.scale.x).is_equal(1.0)
+
+
+## 미리 그은 그림도 맞는 틀에 가장 진하다 (몸을 덮는 오래된 그림으로 여겨 흐려지지 않게).
+func test_picture_is_strongest_on_the_hit_frame() -> void:
+	var e := _open("waegun_commander", "군기 꽂기")
+	var lead := MetaRef.live(e, StrikeLead.META) as StrikeLead
+	_run(e)
+	var arts: Array = lead._arts.duplicate()
+	assert_bool(arts.is_empty()).is_false()
+	StrikeLead.land(e, e.attack.data)
+	for a: Array in arts:
+		var it: Dictionary = a[1]
+		if it.has("size") and a[0] is Array and it.has("rot"):
+			assert_float(float(it["t"]) - float(it["early"])).is_equal_approx(0.0, 0.001)
+			assert_float(float(it["life"]) - float(it["t"])).is_greater(0.1)

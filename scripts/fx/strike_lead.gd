@@ -27,6 +27,17 @@ var _marks: Array = []  # [목록, 조각]: 맞는 틀에 넣을 것
 var _calls: Array[Callable] = []
 
 
+## 맞은 뒤 흐른 초 (순수): 미리 그은 그림은 맞은 때부터 센다 — 몸·발 고리를 비키는 흐려짐(BossClearView)이 맞기 전에 오지 않게.
+static func since(it: Dictionary) -> float:
+	return float(it["t"]) - float(it.get("early", 0.0))
+
+
+## 남은 진하기 1~0 (순수): 맞는 틀이 가장 진하다. k = 이 그림의 0~1 나이.
+static func left(it: Dictionary, k: float) -> float:
+	var early := float(it.get("early", 0.0))
+	return 1.0 - k if early <= 0.0 else clampf(1.0 - since(it) / maxf(float(it["life"]) - early, 0.001), 0.0, 1.0)
+
+
 ## 맞는 틀에 할 일 (흔들림·바닥 자국): 미리 긋는 중이면 붙잡아 두고, 아니면 바로. now = 붙잡지 않는 것 (층째 움직이는 그림의 겹).
 static func at_hit(f: Callable, now: bool = false) -> void:
 	if _early and not now:
@@ -258,6 +269,7 @@ func _release() -> void:
 	_inside(false)
 	for a in _arts:
 		a[1]["life"] = float(a[1]["life"]) + float(a[2])  # 맞은 뒤에 머무는 시간은 예전만큼 (짧은 겹이 맞는 틀에 사라지지 않게)
+		a[1]["early"] = float(a[2])
 	for s in _strokes:
 		if is_instance_valid(s[0]):
 			(s[0] as Node).set_process(true)
