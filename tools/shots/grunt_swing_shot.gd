@@ -5,10 +5,18 @@ extends SceneTree
 
 const SIZE := 480
 const FRAMES := 150
+const LIMIT_MSEC := 480000  # 도구가 멎으면 이때 끝낸다
 
 
 func _initialize() -> void:
 	_run()
+
+
+func _process(_delta: float) -> bool:
+	if Time.get_ticks_msec() > LIMIT_MSEC:
+		print("[swing] 시간 넘김")
+		return true
+	return false
 
 
 func _run() -> void:
@@ -21,6 +29,10 @@ func _run() -> void:
 	var player := main.get_node("Player") as Player
 	player.grant_invulnerability(9999.0)
 	player.set_physics_process(false)
+	for n in ["AutoAttack", "SkillCaster"]:  # 영웅이 졸병을 먼저 치지 않게
+		var c := player.get_node_or_null(n)
+		if c:
+			c.process_mode = Node.PROCESS_MODE_DISABLED
 	for c in sp.get_children():
 		if c is Enemy:
 			c.free()
@@ -29,6 +41,8 @@ func _run() -> void:
 	for i in 8:
 		var e := sp.spawn_at(d, player.global_position + Vector2.from_angle(i * TAU / 8.0) * far)
 		e.move_speed = 0.0
+		e.health.max = 999999
+		e.health.current = 999999
 		e.attack.hold(9999.0)
 		foes.append(e)
 	for k in 600:
