@@ -58,6 +58,15 @@ extends Resource
 @export var aim_ink: Color = Color(0.09, 0.09, 0.11, 0.85)
 @export var aim_alpha_min: float = 0.55
 @export var aim_alpha_max: float = 1.0
+## 어두운 바닥에서도 보이게 (35, 사용자 노량 '조준 선이 아예 안 보여'): 먹 획 옆에 한지색 획을 나란히 겹쳐 두 빛깔 한 획으로.
+## 먹을 가운데 얹으면 어두운 바닥에서 두 줄로 보여서 서로 반대쪽으로 비켜 놓는다. 알파 0 = 예전처럼 먹 획만.
+@export var aim_rim: Color = Color(0.95, 0.91, 0.82, 0.95)
+## 굵기 (예전 먹 획 = 1): 한지색 획, 먹 획. 두 획 가운데 사이의 거리 (예전 굵기 비율).
+@export var aim_rim_k: float = 1.15
+@export var aim_core_k: float = 0.7
+@export var aim_split: float = 0.42
+## 원 조준: 한지색 고리(바깥)와 먹 고리(안)의 반지름 차 (반지름 비율).
+@export var aim_ring_split: float = 0.035
 
 @export_group("쿨타임 중 모으기")
 ## 모으기 기술이 아직 쿨타임일 때 꾹 누르면 (떼도 나가지 않음): 고리·마디·조준 길을 이 배율로 흐리게,
