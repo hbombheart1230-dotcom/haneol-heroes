@@ -285,9 +285,9 @@ func test_dodged_word_twice_and_never_on_hell() -> void:
 	e.difficulty_mode = 2
 	assert_str(PilsalCounterAnswer.dodged_word(e)).is_equal("")
 	e.difficulty_mode = 1
-	assert_str(PilsalCounterAnswer.dodged_word(e)).is_equal("반격이면 기꺾")
+	assert_str(PilsalCounterAnswer.dodged_word(e)).is_equal("반격하면 기세가 꺾인다")
 	e.difficulty_mode = 0
-	assert_str(PilsalCounterAnswer.dodged_word(e)).is_equal("반격이면 기꺾")
+	assert_str(PilsalCounterAnswer.dodged_word(e)).is_equal("반격하면 기세가 꺾인다")
 	assert_str(PilsalCounterAnswer.dodged_word(e)).is_equal("")
 	e.remove_meta(PilsalCounterAnswer.TOLD)
 	e.remove_meta(PilsalCounterAnswer.ON)
