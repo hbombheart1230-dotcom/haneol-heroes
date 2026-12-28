@@ -1,7 +1,44 @@
 extends GdUnitTestSuite
-## 신라 고구려 보병 벽 (33): 자료가 앞뒤 맞음(군사 수·시트 줄·판정 획·북 때), 군사마다 다른 걸음·크기, 앞으로만 감.
+## 신라 고구려 원군 (33 → 36): 자료가 앞뒤 맞음, 세 무리가 다른 때에 뛰어들어 제 적 앞에 멈춰 딛고, 획이 닿는 때에 내지른다.
 
 const EVENT := preload("res://data/stages/setpieces/silla_relief_host.tres")
+const Plan := preload("res://scripts/world/hazards/infantry_wall_plan.gd")
+const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
+const HERO := preload("res://data/heroes/gwanggaeto.tres")
+const SOLDIER := preload("res://data/enemies/waegun_soldier.tres")
+const VIEWS: Array[Rect2] = [Rect2(100, 50, 660, 1468), Rect2(0, 0, 1057, 1170)]  # S20 · 폴드 안쪽
+
+
+func after_test() -> void:
+	for n in get_children():
+		if n is StageHazards:
+			n.free()
+
+
+func _event() -> BattleEvent:
+	var hz := StageHazards.new()
+	add_child(hz)
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	add_child(p)
+	p.hero = HERO
+	p.set_physics_process(false)
+	hz.player = p
+	hz.setup([EVENT] as Array[StageHazardData])
+	var ev := hz.get_child(0) as BattleEvent
+	ev.set_piece = null
+	return ev
+
+
+func _soldier(at: Vector2) -> Enemy:
+	var e: Enemy = ENEMY_SCENE.instantiate()
+	e.data = SOLDIER
+	add_child(auto_free(e))
+	e.set_physics_process(false)
+	e.global_position = at
+	return e
 
 
 func _scene() -> InfantryWallSceneData:
@@ -11,67 +48,99 @@ func _scene() -> InfantryWallSceneData:
 func test_data_is_consistent() -> void:
 	assert_float(EVENT.fill_alpha.y).is_equal(0.0)  # 옛 바닥 번짐(옅은 원) 없음
 	assert_object(EVENT.strike_vfx).is_null()  # 옛 흰 불똥 없음
+	assert_bool(EVENT.show.body_under).override_failure_message("군사는 적 몸 아래 층").is_true()
 	var d := _scene()
-	var n := 0
-	for r in d.line_counts:
-		n += r
-	assert_int(n + d.line_counts.size() * d.spare).override_failure_message("줄마다 군사 수의 합 = 시트 낱 수").is_equal(d.crowd.count)
-	assert_int(d.poses.size()).is_equal(d.crowd.count)
+	assert_int(d.kinds.size()).is_equal(d.crowd.count)
+	assert_int(d.kinds.size() % d.rests.size()).is_equal(0)
+	assert_int(d.early.size()).is_equal(d.rests.size())
+	assert_bool(EVENT.sweep.fell_plain).override_failure_message("영웅의 벼락 튐 없이").is_true()
 	var kinds := {}
-	for p in d.poses:
-		assert_int(p).is_between(0, d.crowd.cells.y - 1)
-		kinds[p] = true
-	assert_int(kinds.size()).override_failure_message("자세 셋을 섞는다").is_equal(3)
-	assert_int(d.crowd.cells.x).is_equal(d.crowd.frames)
-	assert_object(EVENT.sweep).is_not_null()
+	for k in d.kinds:
+		kinds[k] = true
+	assert_int(kinds.size()).override_failure_message("군사 셋을 섞는다").is_equal(3)
+	assert_int(d.fight_first + 12).is_less_equal(d.crowd.cells.x * d.crowd.cells.y)
+	assert_int(d.tips.size()).is_equal(2)
+	for t in d.tips:
+		assert_float(t.y).override_failure_message("내지른 창끝은 머리보다 위").is_less(0.4)
 	assert_int(EVENT.sweep.strokes.size()).is_equal(1)
 	assert_vector(EVENT.sweep.fell_dir).is_equal(Vector2(0, -1))
 	assert_float(EVENT.commander_scale).is_equal(0.5)
-	assert_int(d.warm_textures().size()).is_equal(4)
+	assert_int(d.warm_textures().size()).is_equal(5)
 
 
-func test_each_soldier_walks_his_own_way() -> void:
-	var c := SetPieceCrowd.new(_scene().crowd, _scene().seed_value)
-	var cells := {}
-	var scales := {}
-	for i in c.d.count:
-		cells[_scene().poses[i] * 10 + c.cell(i, 0.4)] = true
-		scales[snappedf(c.scale[i], 0.001)] = true
-	assert_int(cells.size()).override_failure_message("같은 순간 걸음 칸이 달라야").is_greater_equal(8)
-	assert_int(scales.size()).is_greater_equal(12)
-
-
-## 군사마다 떼는 때가 다르고 쉬지 않고 앞으로만 간다. 사람이 뛸 만한 빠르기: 초당 다섯 걸음 안 (전에는 서른셋).
-func test_soldiers_run_at_a_human_pace() -> void:
+## 앞 무리가 아래 적, 다음 무리가 그 너머를 맡고, 한 적에 한 사람. 무리가 이미 뛰어든 뒤에도 남은 군사끼리 빠짐없이 나눈다.
+func test_groups_take_the_nearer_enemies_first() -> void:
 	var d := _scene()
-	var lates := {}
-	for i in d.crowd.count:
-		var late := InfantryWallPlan.late(d, i)
-		assert_float(late).is_between(0.0, d.lag)
-		lates[snappedf(late, 0.001)] = true
-		var last := 0.0
-		for k in 121:
-			var v := InfantryWallPlan.gone(d, lerpf(-2.2, d.after, k / 120.0), late)
-			assert_float(v).is_greater_equal(last)
-			last = v
-		assert_float(last).override_failure_message("끝날 때는 화면 밖").is_greater(0.95)
-	assert_int(lates.size()).is_greater_equal(12)
-	var s := EVENT.sweep.strokes[0]
-	var tall := 1600.0  # S20 화면 높이 (월드 px)
-	var way := (s.at(1.0, Vector2(720, tall)) - s.at(0.0, Vector2(720, tall))).length()
-	var steps := way / (d.march_u.y - d.march_u.x) / (d.crowd.gait.stride * 0.5 * (1.0 - d.crowd.uneven_size))
-	assert_float(steps).override_failure_message("초당 걸음 %.1f" % steps).is_less(5.7)
+	for skip in 3:
+		var idle: Array[InfantryWallPlan.Man] = []
+		for m in Plan.men(d, Vector2.ZERO, VIEWS[0].size):
+			if m.kind != 2 and m.group >= skip:
+				idle.append(m)
+		for n: int in [0, 1, 2, 5, 9, 15, 40]:
+			var who := Plan.share(d, idle, n)
+			var held := {}
+			var last := -1
+			for i in who.size():
+				if who[i] < 0:
+					continue
+				assert_int(who[i]).is_between(last + 1, n - 1)  # 아래부터 차례로, 겹치지 않게
+				last = who[i]
+				held[who[i]] = true
+			assert_int(held.size()).override_failure_message("적 %d" % n).is_equal(mini(n, idle.size()))
 
 
-## 판정 획의 머리와 앞줄이 멀리 떨어지지 않는다: 화면 가운데에서 0.17초 안 (사람이 뛸 만한 빠르기를 지키며 줄일 수 있는 데까지).
-func test_the_front_line_is_near_the_blow() -> void:
+## 세 무리는 다른 때에 뛰어들어, 사람이 뛸 만한 빠르기로 달려, 창을 내지르기 전에 멈춰 딛는다. 멈춘 뒤 창끝은 겨눈 자리에 있다.
+func test_they_arrive_plant_and_then_thrust() -> void:
 	var d := _scene()
 	var s := EVENT.sweep.strokes[0]
-	for y: float in [0.25, 0.35, 0.5, 0.6]:
-		var p := (1.25 - y) / 1.55
-		var blow := lerpf(s.from_u, s.to_u, p)
-		var men := lerpf(d.march_u.x, d.march_u.y, p)
-		assert_float(absf(blow - men)).override_failure_message("높이 %.2f 어긋남 %.2f초" % [y, men - blow]).is_less(0.175)
+	for v in VIEWS:
+		var firsts := PackedFloat32Array()
+		firsts.resize(d.rests.size())
+		firsts.fill(INF)
+		for m in Plan.men(d, v.position, v.size):
+			if m.kind == 2:
+				continue
+			m.hit = s.land_u(m.aim - v.position, v.size)
+			var goal := Plan.stand(d, m)
+			assert_float(goal.y).override_failure_message("적보다 아래에 선다: 적이 창끝 쪽에 보인다").is_greater(m.aim.y + 60.0)
+			m.at = Plan.gate(d, m, goal, v)
+			assert_float(m.at.y).is_greater(v.end.y)
+			var u := Plan.leaves(d, m, m.at.y - goal.y)
+			assert_float(u).override_failure_message("예고 안에 뛰어든다").is_greater(-EVENT.warn_time - 0.05)
+			var was := m.at
+			while not Plan.run(d, m, goal, u, Plan.DT, Vector2(-9999, 0)):
+				assert_float((was - m.at).length()).is_less(d.speed.y * 1.1 * Plan.DT + 5.0)
+				was = m.at
+				u += Plan.DT
+				if u > 0.0:
+					break
+			assert_float(u).override_failure_message("무리 %d: 내지르기(%.2f) 전에 멈춘다" % [m.group, m.hit]).is_less(m.hit - d.back * 0.5)
+			firsts[m.group] = minf(firsts[m.group], m.hit - u)
+			m.stood = true
+			assert_vector(m.at + Plan.tip(d, m)).is_equal_approx(m.aim, Vector2(8, 2))
+			assert_int(Plan.pose(d, m, m.hit - d.back * 0.5)).is_equal(Plan.Pose.BACK)
+			assert_int(Plan.pose(d, m, m.hit)).is_equal(Plan.Pose.THRUST)
+			var off := Plan.off_u(d, m)
+			assert_float(off - m.hit).override_failure_message("내지르고 잠깐만 섰다가 나간다").is_between(0.3, 0.45)
+			assert_int(Plan.pose(d, m, off - 0.05)).is_equal(Plan.Pose.GUARD)
+			assert_float(Plan.seen(d, m, off)).is_equal(1.0)
+			assert_float(Plan.seen(d, m, d.after)).override_failure_message("장면이 끝나기 전에 다 나간다").is_equal(0.0)
+		for g in range(1, firsts.size()):
+			assert_float(firsts[g - 1] - firsts[g]).override_failure_message("앞 무리가 더 일찍 와서 웅크린다").is_greater(0.1)
+
+
+## 한 적에 둘이 붙거나 영웅이 곁에 있어도 서로 포개 서지 않는다.
+func test_men_do_not_stand_in_each_other() -> void:
+	var d := _scene()
+	var men := Plan.men(d, Vector2.ZERO, VIEWS[0].size)
+	var aim := Vector2(330, 500)
+	var taken := PackedVector2Array()
+	for i in 2:
+		Plan.place(d, men[i], aim, taken, Vector2(-999, 0))
+		var at := Plan.stand(d, men[i])
+		for t in taken:
+			assert_float(absf(t.x - at.x)).is_greater(45.0)
+		taken.append(at)
 
 
 ## 물보라는 강가 바닥의 물 자리에서만: 들어오는 아래쪽 여울은 젖고, 가운데 땅과 다른 구역은 마른다.
@@ -80,75 +149,120 @@ func test_water_only_where_the_riverside_picture_has_it() -> void:
 	assert_int(d.water_floors.size()).is_equal(d.water_areas.size())
 	var river := d.water_floors[0]
 	assert_bool(ResourceLoader.exists(river)).is_true()
-	assert_bool(InfantryWallPlan.wet(d, river, Vector2(200, 1400))).is_true()
-	assert_bool(InfantryWallPlan.wet(d, river, Vector2(0, 600))).is_false()
-	assert_bool(InfantryWallPlan.wet(d, river, Vector2(-300, 1450))).override_failure_message("바위를 디디면 땅").is_false()
-	assert_bool(InfantryWallPlan.wet(d, "res://assets/backgrounds/silla_relief_field_camp.png", Vector2(200, 1400))).is_false()
+	assert_bool(Plan.wet(d, river, Vector2(200, 1400))).is_true()
+	assert_bool(Plan.wet(d, river, Vector2(0, 600))).is_false()
+	assert_bool(Plan.wet(d, river, Vector2(-300, 1450))).override_failure_message("바위를 디디면 땅").is_false()
+	assert_bool(Plan.wet(d, "res://assets/backgrounds/silla_relief_field_camp.png", Vector2(200, 1400))).is_false()
 
 
-## 북 셋 가운데 화면 안에서 울리는 둘에는 그 순간 디디는 창 군사가 있고, 그때 걸음은 디딘 칸이다. 방패·깃발은 상관없다.
-func test_a_spearman_stamps_on_each_drum() -> void:
+## 적마다 맡은 군사 (없으면 null).
+func _man(painter: RefCounted, foe: Enemy) -> InfantryWallPlan.Man:
+	var got: InfantryWallPlan.Man = null
+	for m: InfantryWallPlan.Man in painter.men:
+		if m.foe == foe.get_instance_id():
+			assert_object(got).override_failure_message("한 적에 한 사람").is_null()
+			got = m
+	return got
+
+
+## 도중에 들어온 졸병도 한 사람이 맡아, 그 졸병이 쓰러지는 틱에 창을 내지르고 있다. 먼저 맡은 군사는 바뀌지 않는다.
+func test_each_grunt_falls_to_his_own_thrust() -> void:
+	var ev := _event()
+	var v := ev.host.view_rect()
+	var foes: Array[Enemy] = []
+	for x: float in [0.2, 0.5, 0.8]:
+		foes.append(_soldier(v.position + v.size * Vector2(x, 0.45)))
+	ev.begin_warn()
+	var painter: RefCounted = ev.show_node._ships
+	painter._march(-2.19)
+	painter._march(-2.05)
+	var running := {}
+	for m: InfantryWallPlan.Man in painter.men:
+		if m.out and m.foe:
+			running[m] = m.foe
+	assert_int(running.size()).is_greater(0)
+	foes.append(_soldier(v.position + v.size * Vector2(0.35, 0.3)))
+	var fell := 0
+	for k in range(-122, 0):
+		var u := k / 60.0
+		ev.sweep.tick(u)
+		painter._march(u)
+		for foe in foes:
+			if foe.has_meta("fell") or foe.health.is_alive():
+				continue
+			foe.set_meta("fell", true)
+			fell += 1
+			var m := _man(painter, foe)
+			assert_object(m).override_failure_message("맡은 군사가 있다").is_not_null()
+			assert_bool(m.waits).is_false()
+			assert_bool(m.stood).is_true()
+			assert_int(Plan.pose(_scene(), m, u)).is_equal(Plan.Pose.THRUST)
+	assert_int(fell).is_equal(4)
+	for m: InfantryWallPlan.Man in running:
+		assert_int(m.foe).is_equal(running[m])
+
+
+## 설 자리가 영웅과 겹치면 옆으로 비켜 받치거나 제자리에서 찌른다: 창끝이 빗나간 채 내지르는 군사는 없다.
+func test_a_man_pushed_aside_by_the_hero_does_not_stab_beside() -> void:
+	for x: float in [-120.0, -80.0, -40.0, 0.0, 40.0, 80.0, 120.0]:
+		for y: float in [-460.0, -360.0, -260.0]:
+			var ev := _event()
+			_soldier(ev.host.player.global_position + Vector2(x, y))
+			ev.begin_warn()
+			var painter: RefCounted = ev.show_node._ships
+			for k in range(-131, 0):
+				painter._march(k / 60.0)
+				for m: InfantryWallPlan.Man in painter.men:
+					if m.foe and not m.waits and Plan.pose(_scene(), m, k / 60.0) == Plan.Pose.THRUST:
+						assert_float((m.at + Plan.tip(_scene(), m)).distance_to(m.aim)).is_less(painter.MISS + 1.0)
+			ev.host.free()
+			for e in get_tree().get_nodes_in_group(Enemy.GROUP):
+				e.free()
+
+
+## 영웅과 겹쳐 서 있는 군사는 없다 (12-29 메인: 영웅이 깃발 군사 어깨에 올라탄 것처럼 보였다). 영웅이 어느 쪽으로 달려도 곧 비킨다.
+func test_no_man_stands_on_the_hero() -> void:
 	var d := _scene()
-	var slots := InfantryWallPlan.slots(d)
-	var s := EVENT.sweep.strokes[0]
-	var count := {}
-	for i in slots.size():
-		var k := InfantryWallPlan.drum_of(d, s, i, slots[i])
-		if d.poses[i] != 1:
-			assert_int(k).is_equal(0)
-		count[k] = int(count.get(k, 0)) + 1
-	assert_int(int(count.get(1, 0))).is_greater_equal(1)
-	assert_int(int(count.get(2, 0))).is_greater_equal(1)
-	var g := SetPieceGait.new(d.crowd.gait, d.crowd.size, d.crowd.foot)
-	for i in slots.size():
-		var k := InfantryWallPlan.drum_of(d, s, i, slots[i])
-		if k == 0:
-			continue
-		for tall: float in [1200.0, 1600.0]:  # 폴드·S20
-			for n in [1, 5]:
-				var beat := lerpf(s.from_u, s.to_u, float(k) / d.steps)
-				var way := 1.55 * tall / d.crowd.gait.stride
-				var late := InfantryWallPlan.late(d, i)
-				g.at(InfantryWallPlan.gone(d, beat, late) * way + InfantryWallPlan.stamp(d, beat, late, way, g.middle(n)), 1, Vector2.UP)
-				assert_int(g.cell).override_failure_message("북 %d에 군사 %d는 눌림 칸" % [k, i]).is_equal(n)
-				assert_bool(g.grounded).is_true()
+	for go: Vector2 in [Vector2.ZERO, Vector2(340, 0), Vector2(-340, 0), Vector2(0, 340), Vector2(0, -340), Vector2(240, 240)]:
+		var ev := _event()
+		var hero := ev.host.player as Node2D
+		var v := ev.host.view_rect()
+		for k in 14:
+			_soldier(v.position + v.size * (Vector2(0.5, 0.5) + 0.4 * Vector2(sin(k * 2.4), cos(k * 1.7 + 0.6))))
+		ev.begin_warn()
+		var painter: RefCounted = ev.show_node._ships
+		var stood := 0
+		for k in range(-131, 72):
+			var u := k / 60.0
+			hero.global_position += go / 60.0
+			painter._march(u)
+			for m: InfantryWallPlan.Man in painter.men:
+				if not m.stood or m.off or Plan.seen(d, m, u) <= 0.0:
+					continue
+				stood += 1
+				var off := m.at - hero.global_position
+				assert_bool(absf(off.x) < 80.0 and off.y > -70.0 and off.y < 125.0).override_failure_message("영웅 %s u %.2f: 군사가 %s에 겹쳐 섬" % [go, u, off]).is_false()
+		assert_int(stood).is_greater(100)
+		ev.host.free()
+		for e in get_tree().get_nodes_in_group(Enemy.GROUP):
+			e.free()
 
 
-## 화면이 옆으로 움직여도 군사는 땅에 붙어 있고, 줄에 빈 데가 없으며, 자리를 옮기는 군사는 늘 화면 밖에 있다.
-func test_lanes_stay_on_the_ground_and_leave_no_gap() -> void:
-	var d := _scene()
-	var slots := InfantryWallPlan.slots(d)
-	var rounds := InfantryWallPlan.rounds(d)
-	assert_int(slots.size()).is_equal(d.crowd.count)
-	assert_int(rounds.size()).is_equal(d.crowd.count)
-	for wide: float in [660.0, 1057.0]:  # S20 · 폴드 안쪽
-		var last := PackedFloat32Array()
-		for k in 260:
-			var mid := wide * 0.5 + k * 5.7  # 초속 342px로 옆으로 4초
-			var front := []
-			for i in slots.size():
-				var x := InfantryWallPlan.lane(slots[i].x * wide, mid, rounds[i] * wide)
-				if k and absf(x - last[i]) > 0.01:
-					assert_float(absf(last[i] - mid)).override_failure_message("화면 밖에서만 옮긴다").is_greater(wide * 0.5 + 120.0)
-					last[i] = x
-				elif k == 0:
-					last.append(x)
-				if slots[i].y == 0.0:
-					front.append(x)
-			front.sort()
-			for j in range(1, front.size()):
-				assert_float(front[j] - front[j - 1]).override_failure_message("앞줄에 빈 데").is_less(wide * 0.2)
-			assert_float(front[0]).is_less(mid - wide * 0.5)
-			assert_float(front[-1]).is_greater(mid + wide * 0.5)
-
-
-## 영웅 앞에서 갈라질 때 한 줄로 몰리지 않는다: 둘레는 비고, 차례와 간격(절반 넘게)은 남는다.
-func test_the_line_parts_without_piling_up() -> void:
-	var last := 0.0
-	for off in range(0, 400, 20):
-		var x := off + InfantryWallPlan.part_push(off, 150.0)
-		assert_float(x).is_greater_equal(150.0)
-		if off > 0:
-			assert_float(x - last).is_greater(10.0)
-		last = x
-	assert_float(InfantryWallPlan.part_push(-30.0, 150.0)).is_equal(180.0)
+## 영웅이 먼저 쓰러뜨린 졸병 자리에는 헛창질하지 않는다. 너무 늦게 들어와 못 닿을 졸병도 (흙먼지만).
+func test_no_thrust_at_empty_ground() -> void:
+	var ev := _event()
+	var v := ev.host.view_rect()
+	var foe := _soldier(v.position + v.size * Vector2(0.5, 0.35))
+	ev.begin_warn()
+	var painter: RefCounted = ev.show_node._ships
+	painter._march(-2.1)
+	var m := _man(painter, foe)
+	assert_object(m).is_not_null()
+	foe.free()
+	painter._march(-1.9)
+	assert_int(painter.foes.size()).is_equal(0)
+	assert_bool(m.waits).is_true()
+	var late := _soldier(v.position + v.size * Vector2(0.4, 0.8))
+	painter._march(-1.12)
+	assert_object(_man(painter, late)).is_null()
+	assert_int(painter.foes[late.get_instance_id()][2]).is_equal(-1)

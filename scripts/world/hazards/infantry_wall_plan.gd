@@ -1,74 +1,199 @@
 class_name InfantryWallPlan
 extends RefCounted
-## 신라 보병 벽의 나아감·자리·물 (33·35, 순수 계산 — 시험이 직접 읽는다).
+## 신라 고구려 원군 세 무리의 셈 (33 → 36, 순수 계산 — 시험이 직접 읽는다): 군사마다 어디서 떠나 누구 앞에 멈춰 언제 내지르나.
+
+enum Pose { LEVEL, BACK, THRUST, GUARD, RUN }
+
+const DT := 1.0 / 60.0
 
 
-const PART_WIDE := 2.4  ## 영웅 둘레의 이만큼 배까지가 함께 갈라진다
+class Man:
+	var kind: int  ## 0 방패 · 1 긴 창 · 2 깃발
+	var group: int
+	var own: float  ## 0~1, 저마다 다른 값
+	var size := 1.0
+	var flip := false
+	var aim: Vector2  ## 창끝이 닿을 자리 (월드)
+	var foe := 0  ## 맡은 졸병 (instance id, 0 = 없음)
+	var lean := Vector2.ZERO  ## 졸병 한가운데서 비켜 찌르는 px
+	var at: Vector2  ## 발 자리 (월드)
+	var hit: float  ## 내지르는 때 (u)
+	var waits := false  ## 맡을 졸병이 없어 뒤를 받친다 (찌르지 않는다)
+	var out := false  ## 뛰어들었다
+	var stood := false  ## 멈춰 디뎠다
+	var off := false  ## 달려 나가는 중
+	var left := INF  ## 영웅이 다가와 먼저 비킨 때 (u)
 
 
-## 영웅에게서 비킬 쪽으로 off px 떨어진 군사가 더 비킬 px: 비킨 뒤 자리는 clear ~ clear × PART_WIDE에 차례 그대로 퍼진다.
-static func part_push(off: float, clear: float) -> float:
-	if off < 0.0:  # 영웅이 달려 반대쪽이 됐다
-		return clear - off
-	return maxf(clear * (1.0 - off / (clear * PART_WIDE)), 0.0)
-
-
-## 이 군사가 간 몫 (0 = 획의 처음 자리, 1 = 끝 자리): march_u 동안 고른 빠르기로 쉬지 않고 달린다. late = 늦게 떼는 몫. 끝점을 지나서도 그대로 나간다.
-static func gone(d: InfantryWallSceneData, u: float, late: float = 0.0) -> float:
-	return maxf((u - d.march_u.x) / (d.march_u.y - d.march_u.x) - late, 0.0)
-
-
-## 군사마다 줄 안 자리 (x = 화면 폭 몫, y = 앞줄 뒤 화면 높이 몫). 줄마다 수가 달라 칸이 엇갈린다.
-## 뒤쪽 번호(줄마다 spare명)는 처음에 화면 옆 밖에 선 군사: 화면이 옆으로 움직이면 들어온다 (lane).
-static func slots(d: InfantryWallSceneData) -> PackedVector2Array:
-	var out := PackedVector2Array()
-	for spare in 2:
-		for r in d.line_counts.size():
-			var n := d.line_counts[r]
-			for c in d.spare if spare else n:
-				out.append(Vector2(-d.margin + (c + spare * n + 0.5 + d.stagger * 0.5 * (1.0 if r % 2 else -1.0) * (0.5 if r else 0.0)) / n * (1.0 + d.margin * 2.0), r * d.row_gap))
+## 군사 하나씩: 무리·종류·옆 자리. o = 화면 왼쪽 위 (월드).
+static func men(d: InfantryWallSceneData, o: Vector2, size: Vector2) -> Array[Man]:
+	var out: Array[Man] = []
+	var each := d.kinds.size() / d.rests.size()
+	for i in d.kinds.size():
+		var m := Man.new()
+		m.kind = d.kinds[i]
+		m.group = i / each
+		m.own = fposmod(i * 0.618034 + 0.2, 1.0)
+		m.size = 0.92 + 0.18 * fposmod(i * 0.754878, 1.0)
+		m.flip = i % 2 == 1
+		var k := i % each
+		var x := fposmod(0.2 + m.group * 0.6, 1.0) if m.kind == 2 else (k + 0.5 + 0.35 * (m.group % 2) - 0.17 + 0.3 * (m.own - 0.5)) / float(each - 1)
+		m.aim = o + Vector2(x, d.rests[m.group] + 0.07 * (m.own - 0.5)) * size
+		out.append(m)
 	return out
 
 
-## 군사마다 제 줄이 한 바퀴 도는 폭 (화면 폭 몫, slots와 같은 차례).
-static func rounds(d: InfantryWallSceneData) -> PackedFloat32Array:
-	var out := PackedFloat32Array()
-	for spare in 2:
-		for n in d.line_counts:
-			for c in d.spare if spare else n:
-				out.append((1.0 + d.margin * 2.0) * (n + d.spare) / n)
+## 창끝이 aim에 닿을 때의 발 자리. 깃발은 줄 뒤에 선다.
+static func stand(d: InfantryWallSceneData, m: Man) -> Vector2:
+	if m.kind == 2:
+		return m.aim + Vector2(0.0, d.crowd.size.y * 0.95)
+	return m.aim - tip(d, m)
+
+
+## 발에서 내지른 창끝까지 (px).
+static func tip(d: InfantryWallSceneData, m: Man) -> Vector2:
+	var t := (d.tips[m.kind] - d.crowd.foot) * d.crowd.size * m.size
+	return Vector2(-t.x if m.flip else t.x, t.y)
+
+
+## 졸병 n명(아래 = 획이 먼저 닿는 쪽부터)을 창 든 군사(idle, 무리 차례)에게 나눈다: 앞 무리가 아래 적, 다음 무리가 그 너머. 한 졸병에 한 사람.
+## 돌려줌 = idle마다 졸병 차례 (-1 = 맡을 졸병이 없다: 뒤를 받친다).
+static func share(d: InfantryWallSceneData, idle: Array[Man], n: int) -> PackedInt32Array:
+	var seats := PackedInt32Array()
+	seats.resize(d.rests.size())
+	var give := seats.duplicate()
+	for m in idle:
+		seats[m.group] += 1
+	var left := mini(n, idle.size())
+	var g := 0
+	while left > 0:  # 먼저 온 무리부터 하나씩 돌아가며
+		if give[g] < seats[g]:
+			give[g] += 1
+			left -= 1
+		g = (g + 1) % seats.size()
+	var from := PackedInt32Array()
+	var next := 0
+	var after := mini(n, idle.size())
+	for k in seats.size():  # 졸병이 더 많으면 무리마다 높이를 벌려 맡는다
+		from.append(clampi(n * k / seats.size(), next, n - after))
+		next = from[k] + give[k]
+		after -= give[k]
+	var out := PackedInt32Array()
+	var seat := PackedInt32Array()
+	seat.resize(seats.size())
+	for m in idle:
+		out.append(from[m.group] + seat[m.group] if seat[m.group] < give[m.group] else -1)
+		seat[m.group] += 1
 	return out
 
 
-## 땅에 붙은 옆자리 x: 화면(가운데 mid)이 움직여도 그대로고, 화면 옆 밖으로 다 나간 군사만 반대쪽 밖에서 이어 들어온다 (줄에 빈 데가 없게).
-static func lane(x: float, mid: float, around: float) -> float:
-	return mid + wrapf(x - mid, -around * 0.5, around * 0.5)
+## 아직 안 뛰어든 군사가 내지르는 때(hit)까지 그 앞에 가서 설 수 있는가.
+static func in_time(d: InfantryWallSceneData, m: Man, hit: float, u: float, v: Rect2) -> bool:
+	var goal := stand(d, m)
+	return u + (gate(d, m, goal, v).y - goal.y) / (d.speed.y * 0.94) + d.ready * 0.5 <= hit
 
 
-## 군사마다 발을 늦게 떼는 몫 (0~lag): 이웃끼리 고르게 어긋남.
-static func late(d: InfantryWallSceneData, i: int) -> float:
-	return fposmod(i * 0.618034, 1.0) * d.lag
+## 창끝을 aim에 두고, 이미 정한 자리(taken)와 영웅에게서 더 먼 쪽 손으로 선다. 그래도 붙으면 apart만큼 옆으로 비켜 비스듬히 찌른다.
+static func place(d: InfantryWallSceneData, m: Man, aim: Vector2, taken: PackedVector2Array, hero: Vector2) -> void:
+	var best := -INF
+	var base := aim
+	var side := false
+	for k in 6:
+		m.flip = k % 2 == 1
+		m.aim = base + Vector2([0.0, -0.5, 0.5][k / 2] * d.apart, 0.0)
+		var at := stand(d, m)
+		var room := absf(at.x - hero.x) - 1000.0 if crowds(d, at, hero) else INF
+		for t in taken:
+			if absf(t.y - at.y) < 130.0:
+				room = minf(room, absf(t.x - at.x))
+		room = minf(room, d.apart) - k / 2 * 12.0
+		if room > best:
+			best = room
+			aim = m.aim
+			side = m.flip
+	m.aim = aim
+	m.flip = side
 
 
-## 북에 맞춰 디딜 군사(찌르는 창)마다 제 북 번호 (1~, 없으면 0): 그 북에 판정 머리와 가장 가까이 있는 북. 화면 밖이면 안 센다.
-static func drum_of(d: InfantryWallSceneData, s: SetPieceStroke, i: int, slot: Vector2) -> int:
-	if d.poses[i % d.poses.size()] != 1:
-		return 0
-	var best := 0
-	var near := INF
-	for k in range(1, d.steps + 1):
-		var p := float(k) / d.steps
-		var head := lerpf(s.points[0].y, s.points[-1].y, p)
-		var y := lerpf(s.points[0].y, s.points[-1].y, gone(d, lerpf(s.from_u, s.to_u, p), late(d, i))) + slot.y
-		if y > 0.0 and y < 1.0 and absf(y - head) < near:
-			near = absf(y - head)
-			best = k
-	return best
+## at에 서면 영웅과 겹쳐 보이는가. part = 자리의 몫 (멈춘 뒤에는 조금 좁게 봐, 서자마자 비키지 않는다).
+static func crowds(d: InfantryWallSceneData, at: Vector2, hero: Vector2, part: float = 1.0) -> bool:
+	var off := at - hero
+	return absf(off.x) < d.hero_room.x * part and off.y > -d.hero_room.y * part and off.y < d.hero_room.z * part
 
 
-## 북 때(beat_u)에 걸음이 바퀴 안 자리 middle에 오게 하는 어긋남 (바퀴). way = 획의 길이 / 제 한 바퀴 거리.
-static func stamp(d: InfantryWallSceneData, beat_u: float, late_by: float, way: float, middle: float) -> float:
-	return middle - fposmod(gone(d, beat_u, late_by) * way, 1.0)
+## 멈출 자리: 달리는 사이 영웅이 그리로 오면 옆으로 비켜 잡는다 (제 자리에서 가까운 쪽).
+static func beside(d: InfantryWallSceneData, goal: Vector2, hero: Vector2) -> Vector2:
+	if not crowds(d, goal, hero):
+		return goal
+	return Vector2(hero.x + d.hero_room.x * (1.0 if goal.x >= hero.x else -1.0), goal.y)
+
+
+## 아직 뛰어들지 않은 군사가 나올 자리: 멈출 자리 바로 아래, 화면 밖.
+static func gate(d: InfantryWallSceneData, m: Man, goal: Vector2, v: Rect2) -> Vector2:
+	return Vector2(goal.x + 60.0 * (m.own - 0.5), maxf(v.end.y + d.crowd.size.y * m.size + 40.0 * m.own, goal.y + 60.0))
+
+
+## 맡을 적이 없는 군사와 깃발: 앞줄(line = 무리의 가장 아래 적) 뒤, 화면 폭에서 가장 빈 자리에 선다.
+static func back_up(d: InfantryWallSceneData, m: Man, line: float, taken: PackedVector2Array, v: Rect2, hero: Vector2) -> void:
+	var best := -INF
+	var aim := m.aim
+	for k in 9:
+		m.aim = Vector2(v.position.x + v.size.x * (0.07 + 0.105 * k + 0.02 * m.own) + (tip(d, m).x if m.kind != 2 else 0.0), line + lerpf(d.behind.x, d.behind.y, m.own))
+		var at := stand(d, m)
+		var room := 260.0
+		for t in taken:
+			room = minf(room, Vector2(t.x - at.x, (t.y - at.y) * 0.6).length())
+		if crowds(d, at, hero):
+			room -= 1000.0
+		if room > best:
+			best = room
+			aim = m.aim
+	m.aim = aim
+
+
+## 뛰어드는 때: 제 무리가 멈출 때(early)에 닿도록.
+static func leaves(d: InfantryWallSceneData, m: Man, way: float) -> float:
+	return maxf(d.first_u + d.start_late * m.own, m.hit - d.early[m.group] - way / lerpf(d.speed.x, d.speed.y, 0.5) - d.start_late * m.own)
+
+
+## 한 걸음(dt): 멈출 자리로 달린다. 늦었으면 빨라지고, 영웅 둘레는 비켜 간다. 멈췄으면 true.
+static func run(d: InfantryWallSceneData, m: Man, goal: Vector2, u: float, dt: float, hero: Vector2) -> bool:
+	var left := goal - m.at
+	var fast := clampf(absf(left.y) / maxf(m.hit - d.early[m.group] - u, 0.01), d.speed.x * (0.94 + 0.12 * m.own), d.speed.y)
+	var side := left.x / maxf(absf(left.y) / fast, dt)
+	var off := m.at.x - hero.x
+	if absf(off) < d.hero_clear and m.at.y - hero.y > -40.0 and m.at.y - hero.y < 420.0 and goal.y < hero.y + 60.0:
+		side = d.side_speed * (1.0 if off > 0.0 or (off == 0.0 and m.flip) else -1.0)
+	m.at += Vector2(clampf(side, -d.side_speed, d.side_speed) * dt, clampf(left.y, -fast * dt, fast * dt))
+	return absf(goal.y - m.at.y) < 1.0
+
+
+static func pose(d: InfantryWallSceneData, m: Man, u: float) -> Pose:
+	if not m.stood or m.off:
+		return Pose.RUN
+	if m.waits and m.kind != 2:  # 뒤를 받치는 군사: 겨눈 채
+		return Pose.LEVEL if u < m.hit + d.hold_out else Pose.GUARD
+	if m.kind == 2:  # 깃발: 세움 → 내지르는 때에 좌우로 흔듦
+		return Pose.LEVEL if u < m.hit - d.back else (Pose.BACK if u < m.hit else (Pose.THRUST if u < m.hit + d.hold_out else Pose.GUARD))
+	if u >= m.hit - 0.03:
+		return Pose.THRUST if u < m.hit + d.hold_out else Pose.GUARD
+	return Pose.BACK if u >= m.hit - d.back else Pose.LEVEL
+
+
+## 몸을 낮춘 정도 (0~1): 멈춰 디딜 때와 창을 당길 때 웅크렸다가 내지르며 편다.
+static func coil(d: InfantryWallSceneData, m: Man, u: float) -> float:
+	var t := (u - m.hit + d.back) / d.back
+	return clampf(t, 0.0, 1.0) if u < m.hit - 0.03 and m.kind != 2 and not m.waits else 0.0
+
+
+## 내지르고 잠깐 섰다가 위로 달려 나가기 시작하는 때: 제가 찌른 때부터 세어 저마다 다르다 (다 같이 굳어 있지 않게).
+static func off_u(d: InfantryWallSceneData, m: Man) -> float:
+	return minf(m.hit, 0.0) + d.hold_out + lerpf(d.stay.x, d.stay.y, m.own)
+
+
+## 보이는 몫 (0~1): 달려 나가며 옅어진다.
+static func seen(d: InfantryWallSceneData, m: Man, u: float) -> float:
+	return minf(1.0 - smoothstep(d.fade.x, d.fade.y, u - off_u(d, m)), 1.0 - smoothstep(0.0, 0.15, u - m.left))
 
 
 ## 이 바닥 그림(경로)에서 at이 물 위인가.

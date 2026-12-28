@@ -1,38 +1,54 @@
 class_name InfantryWallSceneData
 extends SetPieceSceneData
-## 신라 400 고구려 보병 벽 (33 → 35 "통째 한 판이 미끄러진다"): 화면 폭에 들쭉날쭉 늘어선 보병이 아래 → 위로 북 세 번 사이 쉬지 않고 달려 올라간다.
-## 자세 셋(방패·찌르는 창·깃발 든 이, 창과 깃대는 그림 안에서 손에 쥐고 있다)을 섞고, 군사마다 발 떼는 때·걸음 칸·키가 다르다.
-## 판정은 판정 획 하나(strokes[0]) 그대로: 수를 줄여도 쓸리는 자리·때·피해는 같다. 먼지·물보라는 있던 붓 그림.
+## 신라 400 고구려 원군 (33 → 36 "통으로 훑고 지나간다"): 창 든 보병 세 무리가 차례로 아래에서 뛰어들어, 첫 무리는 가까운 적 앞에, 다음 무리는 그 사이를 지나 더 앞에 멈춰 딛고 창을 내지른다.
+## 판정 획(아래 → 위)이 졸병에 닿는 때가 곧 그 앞에 선 군사가 내지르는 때 (InfantryWallPlan). 피해·범위·때는 획 그대로.
+## 시트 8 x 5: 위 세 줄은 달리기 (방패·긴 창·깃발, SetPieceGait), 아래 두 줄은 자세 넷씩 (방패 · 긴 창 / 깃발).
 
-@export var crowd: SetPieceCrowdData  ## 시트: 세로 줄 = 자세, 가로 = 걸음 칸
-@export var line_counts: PackedInt32Array = PackedInt32Array([6, 5, 5])  ## 앞줄부터 줄마다 선 군사 수 (합 + 줄마다 spare = crowd.count)
-@export var spare: int = 2  ## 줄마다 화면 옆 밖에 더 선 군사: 영웅이 옆으로 달리면 들어온다 (군사는 땅에 붙어 있다)
-@export var poses: PackedInt32Array = PackedInt32Array([0, 2, 1, 0, 2, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0])  ## 군사마다 시트의 줄 (0 방패 · 1 창 · 2 깃발). 깃발은 앞줄에: 뒤에 서면 앞사람에 묻힌다. 화면 옆 밖에 바로 선 군사는 방패: 창과 깃발은 끝이 화면에 들어온다
-@export var row_gap: float = 0.105  ## 줄 간격 (화면 높이 몫, 뒤쪽 = 아래)
-@export var stagger: float = 0.5  ## 홀수 줄이 비켜 선 몫 (칸 폭 대비)
-@export var margin: float = 0.02  ## 화면 양옆 밖으로 넘치는 폭 (화면 폭 몫)
-@export var steps: int = 3  ## 북 박자 수 (북마다 흔들림)
-@export var march_u: Vector2 = Vector2(-2.3, 0.6)  ## 앞줄이 판정 획의 처음·끝 자리에 있는 때 (초). 획(1.4초)보다 길어 사람이 뛸 만한 빠르기(초당 다섯 걸음)가 되고, 화면 위에서 넷째쯤에서 판정과 만난다 (0.25~0.6 높이에서 0.17초 안: 더 줄이면 초당 다섯 걸음을 넘는다). 피해·때는 획 그대로
-@export_range(0.0, 0.2) var lag: float = 0.05  ## 군사마다 늦게 떼는 몫 (온 길 대비, 0~이만큼)
-@export var dodge_from: float = 900.0  ## 영웅에게 이만큼(px) 다가왔을 때부터 조금씩 옆으로 비킨다 (여러 걸음에 나눠)
-@export var dodge_step: float = 12.0  ## 한 틀에 비키는 한도 (px)
+@export var crowd: SetPieceCrowdData
+@export_group("세 무리")
+@export var kinds: PackedInt32Array = PackedInt32Array([1, 0, 1, 0, 1, 2, 0, 1, 1, 0, 1, 2, 1, 0, 1, 1, 0, 2])  ## 군사마다 0 방패 · 1 긴 창 · 2 깃발 (무리마다 여섯, 깃발은 끝)
+@export var rests: PackedFloat32Array = PackedFloat32Array([0.74, 0.48, 0.22])  ## 화면에 졸병이 없을 때 무리마다 겨누는 높이 (화면 몫)
+@export var first_u: float = -2.2  ## 가장 이르게 뛰어드는 때
+@export var start_late: float = 0.12  ## 무리 안에서 서로 어긋나는 폭 (초)
+@export var early: PackedFloat32Array = PackedFloat32Array([0.48, 0.3, 0.13])  ## 무리마다 내지르기 이만큼 앞서 멈춰 웅크린다 (들어온 차례가 보이게)
+@export var speed: Vector2 = Vector2(840.0, 1080.0)  ## 달리는 빠르기, 늦었을 때의 한도 (px/초: 초당 다섯 걸음)
+@export var side_speed: float = 240.0  ## 옆으로 비키는 한도 (px/초: 디딘 발이 안 끌리는 만큼)
+@export var hero_room: Vector3 = Vector3(105.0, 90.0, 160.0)  ## 영웅 곁 멈춰 서지 않는 자리: 옆 · 위 · 아래 (px, 발 자리끼리). 아래쪽에 서면 영웅이 그 어깨에 올라선 것처럼 보인다
+@export var hero_clear: float = 105.0  ## 영웅 둘레 이만큼은 비운다 (px)
+@export var apart: float = 95.0  ## 나란히 선 군사 사이 (px)
+@export var behind: Vector2 = Vector2(70.0, 190.0)  ## 맡을 적이 없는 군사와 깃발이 앞줄보다 물러서는 px (가장 적게·많이)
+@export_group("내지르기")
+@export var fight_first: int = 24  ## 자세의 첫 칸 (군사 종류 x 4 + 겨눔·당김·내지름·세움)
+@export var tips: PackedVector2Array = PackedVector2Array()  ## 내지른 창끝의 칸 안 자리 (방패·긴 창, pack_goguryeo_spear.py가 잰다)
+@export var target_high: float = 52.0  ## 적의 발에서 창끝이 닿는 몸 높이 (px)
+@export var ready: float = 0.16  ## 적어도 이만큼 앞서 멈춰 딛는다 (초)
+@export var back: float = 0.13  ## 내지르기 앞서 창을 당기는 시간
+@export var crouch: float = 0.07  ## 창을 당길 때 몸을 낮추는 몫
+@export var hold_out: float = 0.2  ## 내지른 채 있는 시간
+@export var stay: Vector2 = Vector2(0.12, 0.24)  ## 그 뒤 창을 세우고 서 있는 시간 (군사마다 이 사이)
+@export var fade: Vector2 = Vector2(0.18, 0.4)  ## 달려 나가며 옅어지기 시작·끝 (초)
+@export var streak_tex: Texture2D  ## 창끝에서 뻗는 붓 획 (ink_streak)
+@export var streak: Vector3 = Vector3(140.0, 14.0, 0.2)  ## 길이·가장 굵은 폭(px)·시간(초)
+@export var streak_color: Color = Color(0.96, 0.96, 0.94, 0.95)
+@export var streak_edge: Color = Color(0.1, 0.09, 0.1, 0.6)  ## 밝은 바닥에서도 보이게 획 밑에 번진 먹 (폭 1.7배)
+@export var fleck: Vector3 = Vector3(38.0, 8.0, 0.16)  ## 맞은 자리의 짧은 흰 튐: 길이·폭(px)·시간(초)
+@export var hit_dust: Vector2 = Vector2(150.0, 0.32)  ## 맞은 자리에서 앞으로 튀는 흙먼지 (길이 px, 초)
+@export_group("그 밖")
 @export var shade: float = 0.16  ## 군사마다 밝기가 어두워지는 폭 (0~이만큼)
 @export var shadow: Texture2D
 @export var shadow_color: Color = Color(0.06, 0.05, 0.04, 0.5)
-@export var shadow_size: Vector2 = Vector2(96, 30)  ## 디딘 발 바로 밑 (뜨면 8할 크기)
+@export var shadow_size: Vector2 = Vector2(96, 30)  ## 디딘 발 바로 밑
+@export var stand_shadow: Vector2 = Vector2(150, 44)  ## 멈춰 선 군사 밑
 @export var shadow_gap: float = 4.0  ## 뜬 칸에서 발끝과 그림자 사이 px (멀면 떠다니는 듯 보인다)
 @export var seed_value: int = 400
-@export var after: float = 0.8
-@export var shake: float = 0.25  ## 북마다 한 번
-@export var hero_clear: float = 120.0  ## 영웅 둘레 이만큼은 비우고 지나감 (px)
-
-@export_range(0.0, 1.0) var hero_fade: float = 0.4  ## 영웅이 달려들어 못 비킨 군사는 이만큼 옅게
+@export var after: float = 1.2
+@export var shake: float = 0.25  ## 무리마다 한 번
 
 @export_group("발밑 붓 먼지 (땅)")
 @export var dust_tex: Texture2D  ## 마른 붓 흙먼지 (가로 그림, 왼쪽이 뭉침)
 @export var dust_tint: Color = Color(1.0, 0.95, 0.85, 0.6)
 @export var dust_life: float = 0.55
-@export var dust_size: Vector2 = Vector2(190, 84)  ## 두 디딤에 한 번, 크고 옅게 (작고 잦으면 부스러기로 보인다)
+@export var dust_size: Vector2 = Vector2(190, 84)
 
 @export_group("발밑 물보라 (물 위에서만)")
 @export var splash_tex: Texture2D
@@ -55,7 +71,7 @@ func after_time() -> float:
 
 func warm_textures() -> Array[Texture2D]:
 	var out: Array[Texture2D] = []
-	for t in [crowd.tex if crowd else null, dust_tex, splash_tex, shadow]:
+	for t in [crowd.tex if crowd else null, dust_tex, splash_tex, shadow, streak_tex]:
 		if t:
 			out.append(t)
 	return out
