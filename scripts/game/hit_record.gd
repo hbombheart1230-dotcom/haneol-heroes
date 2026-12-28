@@ -133,7 +133,7 @@ func hit(p: Player, amount: int, cause: StringName, src: Object, now: float, wav
 			continue
 		if en.global_position.distance_to(pp) <= NEAR_R:
 			near += 1
-		if en.attack and en.attack.state == EnemyAttack.State.WINDUP and en.global_position.distance_to(pp) <= TELL_R:
+		if en.attack and EnemyArt.telling(en) and en.global_position.distance_to(pp) <= TELL_R:
 			tells += 1
 	var rank := HitRecordDash.rank_of(e)
 	var ctr := String(r.get("ctr", "-"))

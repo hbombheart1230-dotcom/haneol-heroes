@@ -130,9 +130,9 @@ func _dodged() -> Enemy:
 	var from := _hero.dash_start_position()
 	for c in sp.get_children():
 		var e := c as Enemy
-		if e and _alive(e) and CommanderSpacing.yields(e) and e.attack and e.attack.state == EnemyAttack.State.WINDUP \
+		if e and _alive(e) and CommanderSpacing.yields(e) and e.attack and (e.attack.state == EnemyAttack.State.WINDUP or ChargeRun.just_evaded(e, from)) \
 				and not e.attack.is_shoot() and not e.attack.is_chain_hit() \
-				and (e.attack._evaded or (e.attack.windup_left() <= 0.0 and e.attack.contains(from))):  # 이어 친 타를 피한 것은 안 센다 (셋이 됨)
+				and (e.attack._evaded or e.charge_run != null or (e.attack.windup_left() <= 0.0 and e.attack.contains(from))):  # 이어 친 타를 피한 것은 안 센다 (셋이 됨)
 			return e
 	return null
 
@@ -317,7 +317,7 @@ func _tell() -> void:
 		rest = data.every
 		step = Step.AFTER
 		left = data.hush_after if a.last_hit else data.hush_missed
-	elif a.state != EnemyAttack.State.WINDUP:  # 끊겼다 (기절 등)
+	elif a.state != EnemyAttack.State.WINDUP and not (a.state == EnemyAttack.State.RECOVER and reader.charge_run != null):  # 달리는 돌진은 아직 (ChargeRun). 끊겼다 (기절 등)
 		drop()
 
 

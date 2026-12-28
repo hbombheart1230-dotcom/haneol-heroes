@@ -66,8 +66,10 @@ static func drift(e: Enemy, delta: float) -> void:
 	e._update_damage_mult()
 	e.velocity = AirJuggle.air_velocity(e, e.knockback, e.launch.tick(delta))  # 띄워 묶인 몸은 바깥으로 안 감 (12-17, AirJuggleData.air_drift)
 	e.knockback = e.knockback.move_toward(Vector2.ZERO, e.knockback.length() * e.knockback_damping * delta + 1.0)
+	var was := e.global_position
 	e.move_and_slide()
 	WalkArea.keep_enemy(e)  # 밀려나도 걸을 수 있는 곳 안
+	TellDrift.note(e, e.global_position - was)
 	e._flash = maxf(e._flash - delta, 0.0)
 	if e.sprite:
 		EnemySprite.update(e, false)

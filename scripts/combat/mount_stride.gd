@@ -74,18 +74,21 @@ static func moved_speed(e: Enemy) -> float:
 
 
 ## 돌진 트윈의 시작 [출발, 끝, 초] (EnemyActions가 _charge_to 직전에). 맞추는 적(tracks)만 적는다.
-static func note_charge(e: Enemy, end: Vector2, seconds: float) -> void:
+## steady > 0이면 그 빠르기로 고르게 달리는 돌진 (ChargeRun).
+static func note_charge(e: Enemy, end: Vector2, seconds: float, steady: float = 0.0) -> void:
 	if tracks(e):
-		e.set_meta(CHARGE, [e.global_position, end, maxf(seconds, 0.01)])
+		e.set_meta(CHARGE, [e.global_position, end, maxf(seconds, 0.01), steady])
 
 
 ## 돌진 중 이번 화면 갱신 동안의 빠르기 (px/s, 트윈 곡선 그대로: 빠르게 나가 줄어듦 QUAD·EASE_OUT). 돌진 중이 아니면 -1.
 ## 트윈은 물리 걸음 뒤에 몸을 옮기므로 지난 거리로 재면 한 갱신 늦다 (첫 칸 = 가장 빠른 칸을 놓침) → 곡선에서 바로 읽는다.
 static func charge_speed(e: Enemy) -> float:
 	var c: Array = e.get_meta(CHARGE, [])
-	if c.size() != 3 or not e.is_charging():
+	if c.size() != 4 or not e.is_charging():
 		return -1.0
 	var t := float(c[2])
+	if float(c[3]) > 0.0:  # 고르게 달리고 끝에서 미끄러짐
+		return float(c[3]) * (1.0 if e.charge_run != null else 0.5)
 	var u := clampf((e._charge_tw.get_total_elapsed_time() + e.get_physics_process_delta_time() * 0.5) / t, 0.0, 1.0)
 	return ease_out_speed(Vector2(c[0]).distance_to(c[1]), t, u)
 
