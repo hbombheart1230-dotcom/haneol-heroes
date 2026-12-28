@@ -27,9 +27,9 @@ var _marks: Array = []  # [목록, 조각]: 맞는 틀에 넣을 것
 var _calls: Array[Callable] = []
 
 
-## 맞는 틀에 할 일 (흔들림·바닥 자국): 미리 긋는 중이면 붙잡아 두고, 아니면 바로.
-static func at_hit(f: Callable) -> void:
-	if _early:
+## 맞는 틀에 할 일 (흔들림·바닥 자국): 미리 긋는 중이면 붙잡아 두고, 아니면 바로. now = 붙잡지 않는 것 (층째 움직이는 그림의 겹).
+static func at_hit(f: Callable, now: bool = false) -> void:
+	if _early and not now:
 		_later.append(f)
 	else:
 		f.call()
@@ -89,9 +89,6 @@ static func fits(e: Enemy, d: EnemyAttackData) -> bool:
 		return false
 	var s := fx.element_set()
 	var id := BossElementFx.move_id(d)
-	var trim := ArtTrim.trims(fx, d)
-	if trim and trim.motions.has(id):  # 층째 튀어나가는 그림 (ArtMotionData): 맞는 틀부터 움직인다
-		return false
 	return s == null or not (s.jars.has(id) or s.spike_leaps.has(id) or s.bursts.has(id))
 
 
@@ -183,6 +180,9 @@ static func _full(n: Node) -> float:
 
 
 func _take(l: VfxDecals, had: Array) -> void:
+	if l.has_meta(ArtTrim.TWEEN):  # 층째 튀어나가는 그림 (밀어내기·도끼 내려찍기): 다 벌어지는 때가 맞는 틀이 되게 함께 앞당겼으니 온전히 뜨지 않고 그어지게
+		for i in range(mini(had[0], l._items.size()), l._items.size()):
+			StrokeReveal.adopt(l._items[i]["data"], BossBrush.KEY)
 	_sort(l._items, mini(had[0], l._items.size()), func(it: Dictionary) -> float: return StrokeReveal.draw_on_of(it["data"]) if StrokeReveal.owns(it["data"]) else 0.0)
 	_sort(l._strips, mini(had[1], l._strips.size()), func(it: Dictionary) -> float: return (it["swing"] as SwingStripData).draw if it.has("swing") and it["swing"] else 0.0)
 	_sort(l.pieces._sets, mini(had[2], l.pieces._sets.size()), func(it: Dictionary) -> float: return StrokeReveal.pieces_on(it["data"]))
