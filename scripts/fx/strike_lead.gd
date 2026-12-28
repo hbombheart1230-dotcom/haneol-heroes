@@ -253,7 +253,10 @@ static func room(d: EnemyAttackData, far: float) -> float:
 
 ## 적 그림이 놓이는 층들 (손질 층 ArtTrim 포함).
 static func layers() -> Array[VfxDecals]:
-	var out: Array[VfxDecals] = [EnemyAttackFx.floor_layer()]
+	var out: Array[VfxDecals] = []
+	if Feedback.instance == null or Feedback.instance.fx == null:  # 화면 없는 판 (시뮬)
+		return out
+	out.append(EnemyAttackFx.floor_layer())
 	for c in Feedback.instance.fx.get_children():
 		if c is VfxDecals and not out.has(c):
 			out.append(c)

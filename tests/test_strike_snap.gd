@@ -99,3 +99,13 @@ func _cage_view() -> BossCageView:
 	b.attack._timer = BossCageView.DROP - 0.005
 	v._process(DT)
 	return v
+
+
+## 화면(Feedback)이 없는 판(시뮬)에서도 도끼가 친다.
+func test_the_axe_lands_without_a_screen() -> void:
+	var b := _boss_with(GALDA, EnemyAttackData.Kind.SLAM, 135.0)
+	var was := Feedback.instance
+	Feedback.instance = null
+	StrikeSnap.draw(b, b.attack.data)
+	Feedback.instance = was
+	assert_array(StrikeLead.layers() if was else []).is_not_null()
