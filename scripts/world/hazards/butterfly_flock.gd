@@ -32,7 +32,8 @@ func _init(data: ButterflySceneData) -> void:
 		width.append(rng.randf_range(w.x, w.y))
 		hz.append(d.flap_hz * pow(80.0 / width[i], 0.45) * rng.randf_range(0.85, 1.15))
 		turn.append(-1.0 if rng.randf() < 0.5 else 1.0)
-		kind.append(_pick(rng.randf()))
+		rng.randf()  # 나머지 값의 차례를 지킨다
+		kind.append(_pick(fposmod(i * 0.569840, 1.0)))  # 빛깔 몫이 씨에 따라 쏠리지 않고 고르게 섞인다
 		light.append(1.0 - rng.randf() * d.uneven_light)
 		_lane.append(rng.randf_range(-1.0, 1.0))
 		_phase.append(rng.randf())
@@ -77,6 +78,24 @@ static func around(p: Vector2, c: Vector2, room: float) -> Vector2:
 	return c + dir * lerpf(room, edge, far / edge)
 
 
+## 나비 i가 적을 비켜 가나 (몇은 그대로 적 위로 지나간다).
+func dodges(i: int) -> bool:
+	return fposmod(i * 0.754878, 1.0) >= d.over_foes
+
+
+## p가 적의 몸들(foes) 위면 밖으로 밀리는 거리 (가까운 몸일수록 세게, most까지).
+static func aside(p: Vector2, foes: PackedVector2Array, room: float, most: float) -> Vector2:
+	var out := Vector2.ZERO
+	var edge := room * 1.8
+	for f in foes:
+		var v := p - f
+		var far2 := v.length_squared()
+		if far2 < edge * edge and far2 > 0.01:
+			var far := sqrt(far2)
+			out += v / far * (edge - far) * (room / edge)
+	return out.limit_length(most)
+
+
 ## 나비 i의 자리(화면 왼쪽 위 기준)와 머리가 향한 쪽 (Transform2D, 위 = 머리).
 func pose(i: int, u: float, s: SetPieceStroke, size: Vector2) -> Transform2D:
 	var c := s.curve(size)
@@ -99,9 +118,9 @@ func pose(i: int, u: float, s: SetPieceStroke, size: Vector2) -> Transform2D:
 	return Transform2D(face.angle() + PI * 0.5 + 0.25 * sin(u * 7.0 + o), at)
 
 
-## 날개 폭 몫 (x = 왼쪽, y = 오른쪽): 빨리 내려치고 천천히 편다. 두 쪽이 조금씩 다르다.
+## 날개 폭 몫 (x = 왼쪽, y = 오른쪽): 편 채로 오래, 접는 것은 짧게. 두 쪽이 조금씩 다르다.
 func wings(i: int, u: float) -> Vector2:
 	var x := fposmod(u * hz[i] + _phase[i], 1.0)
-	var f := lerpf(d.fold, 1.0, 0.5 + 0.5 * cos(TAU * pow(x, 0.8)))
+	var f := lerpf(d.fold, 1.0, pow(0.5 + 0.5 * cos(TAU * pow(x, 0.8)), d.open_long))
 	var tilt := 0.18 * sin(u * 4.0 + _off[i])
 	return Vector2(minf(f * (1.0 + tilt), 1.0), minf(f * (1.0 - tilt), 1.0))

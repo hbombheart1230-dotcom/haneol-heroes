@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="ArrowRainSceneData" format=3]
 
-; 요동 402 숙군성 화살 비 (33): 화살 그늘 → 세 차례(55·70·95발) 위 → 아래로 쏟아져 꽂힘. 화살은 먹 획 대 + 쇠 촉, 그늘·먼지는 ink_wash. 새 그림 없음.
+; 요동 402 숙군성 화살 비 (33): 화살 그늘 → 세 차례(55·70·95발) 위 → 아래로 쏟아져 꽂힘. 화살은 먹 획 대 + 쇠 촉, 꽂힌 자리는 같은 획으로 금·튐, 그늘은 ink_wash. 새 그림 없음.
 [ext_resource type="Script" path="res://scripts/data/arrow_rain_scene_data.gd" id="1_r"]
 [ext_resource type="Texture2D" path="res://assets/vfx/brush_line.png" id="2_line"]
 [ext_resource type="Texture2D" path="res://assets/vfx/ink_wash.png" id="3_wash"]

@@ -145,7 +145,7 @@ SPEC = {
     # ── 신사임당: 먹·붓, 묵색·분홍 ──
     ("shin_saimdang", "critter_more"): _s("icon:critters", "count", 1.0),
     ("shin_saimdang", "critter_dmg"): _s("icon:critters", "damage", 1.8, (0.66, 0.4), "warm"),
-    ("shin_saimdang", "critter_long"): _s("icon:critters", "count", 1.7, (0.36, 0.36), "bright"),  # 나비 하나 더: 나비를 당겨 본다
+    ("shin_saimdang", "critter_long"): _s("icon:critters", "bite", 1.7, (0.36, 0.36), "bright"),  # 더 물기: 이빨 자국 표 (+1 둘이 같은 패로 읽혔다, 12-28)
     ("shin_saimdang", "critter_quick"): _s("icon:critters", "cooldown", 1.7, (0.4, 0.3), "bright"),
     ("shin_saimdang", "ink_long"): _s("icon:ink_bleed", "count", 1.0),
     ("shin_saimdang", "ink_heavy"): _s("icon:ink_bleed", "slow", 1.6, (0.4, 0.6), "gray"),
