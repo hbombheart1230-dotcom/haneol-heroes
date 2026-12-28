@@ -141,11 +141,23 @@ func test_live_elite_winds_up_then_runs_in_the_dash() -> void:
 	assert_float(rig.body_speed()).is_greater_equal(1.0)  # 느린 재생이면 섞기도 늘어진다
 
 
-## 굽기 작업의 시각도 같다 (다시 맞출 때 되돌아가지 않게).
+## 굽기 작업의 시각도 같다 (다시 맞출 때 되돌아가지 않게): swing_sec을 적은 동작 가운데 굽기 작업이 있는 것 모두.
 func test_bake_jobs_carry_the_same_times() -> void:
-	for pair: Array in [["silla_spear", "silla_wae_spear_cpt"], ["fg_rider", "fg_rider"]]:
-		var live := (load("res://data/live3d/%s.tres" % pair[0]) as Live3DHeroData).clip("l1_attack")
-		var job: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tools/bake/jobs/%s.json" % pair[1]))
+	var found := 0
+	for f in DirAccess.get_files_at("res://tools/bake/jobs"):
+		if not f.ends_with(".json"):
+			continue
+		var job: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://tools/bake/jobs/" + f))
+		if not job is Dictionary:
+			continue
+		var path := "res://data/live3d/%s.tres" % String((job as Dictionary).get("live3d_id", f.get_basename()))
+		if not ResourceLoader.exists(path):
+			continue
+		var live := (load(path) as Live3DHeroData).clip("l1_attack")
+		if not live.has("swing_sec"):
+			continue
+		found += 1
 		var fresh := Live3DHeroData.from_job(job).clip("l1_attack")
 		for k in ["times", "strike_i", "swing_sec", "start", "end"]:
-			assert_str(str(fresh.get(k))).override_failure_message("%s %s" % [pair[0], k]).is_equal(str(live.get(k)))
+			assert_str(str(fresh.get(k))).override_failure_message("%s %s" % [f, k]).is_equal(str(live.get(k)))
+	assert_int(found).is_greater(25)
