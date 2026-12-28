@@ -36,9 +36,10 @@ func _run() -> void:
 	for c in sp.get_children():
 		if c is Enemy:
 			c.free()
-	var d := load("res://data/enemies/%s.tres" % a[1]) as EnemyData
+	var ids := a[1].split(".")  # "가.나": 여덟 자리에 번갈아
 	var foes: Array[Enemy] = []
 	for i in 8:
+		var d := load("res://data/enemies/%s.tres" % ids[i % ids.size()]) as EnemyData
 		var e := sp.spawn_at(d, player.global_position + Vector2.from_angle(i * TAU / 8.0) * far)
 		e.move_speed = 0.0
 		e.health.max = 999999
