@@ -160,3 +160,15 @@ func test_scene_draws_to_the_end_and_rests() -> void:
 	for i in 30:
 		show._physics_process(0.1)
 	assert_bool(show.active()).is_false()
+
+
+## 큰 타가 지난 뒤 들어온 졸병은 안 쓰러지니 겨누지 않는다.
+func test_no_shot_at_soldiers_who_come_after_the_big_hit() -> void:
+	var ev := _event()
+	ev.begin_warn()
+	var painter: RefCounted = ev.show_node._ships
+	painter._launch(-0.5)
+	var v := ev.host.view_rect()
+	_soldier(v.position + v.size * Vector2(0.5, 0.4))
+	painter._launch(0.4)
+	assert_int(painter.aims.size()).is_equal(0)

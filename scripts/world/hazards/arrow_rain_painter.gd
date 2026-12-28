@@ -20,6 +20,7 @@ var _wob := PackedFloat32Array()
 var _off := PackedFloat32Array()
 var _due := PackedFloat32Array()  # 화살마다 닿는 때
 var _at := PackedVector2Array()  # 떠날 때 땅에 박은 자리 (INF = 아직, 또는 영웅 곁이라 안 떨어짐)
+var _seen_u := INF
 var _gone := PackedByteArray()  # 1 = 떠났다
 var _times := PackedFloat32Array()  # 차례가 닿는 때
 var _shook := 0
@@ -60,6 +61,7 @@ func begin() -> void:
 	_at.fill(Vector2.INF)
 	_gone.resize(_land.size())
 	_gone.fill(0)
+	_seen_u = INF
 	row = ArcherRow.new(d.archers, _times)
 
 
@@ -81,13 +83,16 @@ func paint(part: int) -> void:
 
 ## 떠나는 화살의 자리를 땅에 박는다. 졸병을 겨눈 화살은 닿을 때까지 그 졸병을 따라간다.
 func _launch(u: float) -> void:
+	if u == _seen_u:  # 두 층이 같은 프레임에 두 번 부른다
+		return
+	_seen_u = u
 	var o := view().position
 	var hero := _hero()
 	for i in _due.size():
 		if _gone[i] == 0 and u >= _due[i] - _fall[i]:
 			_gone[i] = 1
 			var at := o + _land[i] * _size
-			if at.distance_to(hero) >= d.hero_clear and not _on_mate(at - o):
+			if at.distance_to(hero) >= d.hero_clear and not _on_mate(at - pin(-1)):
 				_at[i] = at
 	var s := sweep().strokes[0]
 	for pair in SetPieceReact.targets(show.ev):
@@ -98,11 +103,13 @@ func _launch(u: float) -> void:
 		var id := en.get_instance_id()
 		if aims.has(id) and u > aims[id][1]:  # 이미 맞은 자리
 			continue
+		if u >= 0.0 and not aims.has(id):  # 큰 타 뒤에 들어온 졸병은 안 맞는다: 겨누지 않는다
+			continue
 		var key: int = aims[id][2] if aims.has(id) else AIM_KEY + aims.size()
 		aims[id] = [en.global_position, maxf(s.land_u(p, _size), u), key]
 
 
-## 우리 궁수 위로는 떨어지지 않는다 (at = 화면 왼쪽 위 기준).
+## 우리 궁수 위로는 떨어지지 않는다 (at = 궁수들이 선 땅, 장면을 열 때의 화면 왼쪽 위 기준).
 func _on_mate(at: Vector2) -> bool:
 	for s in d.archers.spots:
 		var off := (at - s * _size).abs()

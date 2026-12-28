@@ -16,6 +16,8 @@ var _fires: Array[PackedFloat32Array] = []  # 통마다 떠나는 때 (차례 �
 var _sheet: SetPieceCrowd
 var _q := QuadBatch.new()
 var _size := Vector2.ZERO
+var _all: Array[RocketFanPlan.Shot] = []  # 주화 모두 (졸병 몫까지)
+var _seen_u := INF
 var _shook := PackedByteArray()
 
 
@@ -30,6 +32,8 @@ func begin() -> void:
 	aims.clear()
 	_size = view().size
 	shots = RocketFanPlan.shots(d, sweep(), _size)
+	_all = shots.duplicate()
+	_seen_u = INF
 	_fires.clear()
 	for c in d.cases.size():
 		var line: Array = []
@@ -61,6 +65,9 @@ func paint(part: int) -> void:
 
 ## 떠나는 주화의 과녁을 땅에 박는다. 졸병 몫은 닿을 때까지 그 졸병을 따라간다.
 func _launch(u: float) -> void:
+	if u == _seen_u:  # 두 층이 같은 프레임에 두 번 부른다
+		return
+	_seen_u = u
 	var o := view().position
 	var hero := _hero()
 	for s in shots:
@@ -75,12 +82,15 @@ func _launch(u: float) -> void:
 		var id := en.get_instance_id()
 		var s: RocketFanPlan.Shot = aims.get(id)
 		if s == null:
+			if u >= 0.0:  # 큰 타 뒤에 들어온 졸병은 안 맞는다: 겨누지 않는다
+				continue
 			s = RocketFanPlan.Shot.new()
 			s.big = true
 			s.own = fposmod(aims.size() * 0.618034 + 0.3, 1.0)
 			s.from = RocketFanPlan.nearest(d, p, _size)
 			s.land = maxf(sweep().land_u(p, _size), u)
 			aims[id] = s
+			_all.append(s)
 		elif u > s.land:
 			continue
 		s.to = p
@@ -98,10 +108,6 @@ func _shake(n: int, much: float) -> void:
 	_shook[n] = 1
 	if Feedback.instance and much > 0.0:
 		Feedback.instance.add_trauma(much, Vector2.UP)
-
-
-func _every() -> Array:
-	return shots + aims.values()
 
 
 ## 길 위의 자리: 통은 처음 화면의 땅에, 과녁은 떠날 때 화면의 땅에.
@@ -164,7 +170,7 @@ func _smoke(u: float) -> void:
 			for at: Vector2 in [d.cases[c] * _size, d.cases[c] * _size + d.man_at]:
 				_puff(show.data.puff_region, o + at, 0.0, d.ground_shadow, Color(0.03, 0.02, 0.02, 0.4))
 	var n := 0
-	for s: RocketFanPlan.Shot in _every():
+	for s: RocketFanPlan.Shot in _all:
 		n += 1
 		if s.pin == Vector2.INF or s.skip:
 			continue
@@ -207,7 +213,7 @@ func _puff(region: Rect2, at: Vector2, ang: float, s: Vector2, c: Color, t: floa
 ## 닿은 주화마다 부른다: f(자리, 닿은 뒤 초, 크기, 번호).
 func _landed(u: float, life: float, f: Callable) -> void:
 	var n := 0
-	for s: RocketFanPlan.Shot in _every():
+	for s: RocketFanPlan.Shot in _all:
 		n += 1
 		var age := u - s.land
 		if s.pin == Vector2.INF or s.skip or age < 0.0 or age >= life:
@@ -247,7 +253,7 @@ func _flames(u: float) -> void:
 			var ang := deg_to_rad(d.fire_fan[k] + (q - 0.93) * 45.0)
 			var far := big * 0.72 * q * (0.45 + 0.55 * sqrt(t))
 			_flame(at + Vector2(0, -8), ang, Vector2(far, big * 0.34 * q * (1.0 - 0.55 * t * t)), 1.0 - t * t * t, k % 2 == 0))
-	for s: RocketFanPlan.Shot in _every():
+	for s: RocketFanPlan.Shot in _all:
 		var f := _flown(s, u)
 		if f < 0.0:
 			continue
@@ -276,7 +282,7 @@ func _way(s: RocketFanPlan.Shot, f: float) -> Vector2:
 
 func _rockets(u: float) -> void:
 	_sheet.open()
-	for s: RocketFanPlan.Shot in _every():
+	for s: RocketFanPlan.Shot in _all:
 		var f := _flown(s, u)
 		if f < 0.0:
 			continue

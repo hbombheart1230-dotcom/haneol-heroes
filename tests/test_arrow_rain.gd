@@ -192,3 +192,32 @@ func test_scene_draws_to_the_end_and_rests() -> void:
 	for i in 30:
 		show._physics_process(0.1)
 	assert_bool(show.active()).is_false()
+
+
+## 큰 타가 지난 뒤 들어온 졸병은 안 쓰러지니 겨누지 않는다.
+func test_no_shot_at_soldiers_who_come_after_the_big_hit() -> void:
+	var ev := _event()
+	ev.begin_warn()
+	var painter: RefCounted = ev.show_node._ships
+	painter._launch(-0.5)
+	var v := ev.host.view_rect()
+	_soldier(v.position + v.size * Vector2(0.5, 0.4))
+	painter._launch(0.4)
+	assert_int(painter.aims.size()).is_equal(0)
+
+
+## 영웅이 달린 뒤에 떨어지는 화살도 우리 궁수(땅에 서 있다) 위로는 안 온다.
+func test_arrows_spare_the_archers_while_the_hero_runs() -> void:
+	var ev := _event()
+	ev.begin_warn()
+	var painter: RefCounted = ev.show_node._ships
+	painter._launch(-EVENT.warn_time)
+	var stand := ev.host.view_rect().position
+	ev.host.player.global_position += Vector2(-90, -160)
+	painter._launch(0.3)
+	var stuck := 0
+	for at: Vector2 in painter._at:
+		if at != Vector2.INF:
+			stuck += 1
+			assert_bool(painter._on_mate(at - stand)).is_false()
+	assert_int(stuck).is_greater(100)
