@@ -1,5 +1,5 @@
 extends SceneTree
-## 4군 기마 중장의 효과 영상 (35): 진짜 판에서 기술을 차례로 쓰게 하고 예고부터 끝까지 두 틀에 한 장. 영웅은 제자리에서 맞는다 (무적).
+## 4군 기마 중장의 효과 영상 (35): 진짜 판에서 기술을 차례로 쓰게 하고 예고부터 끝까지 두 틀에 한 장. 영웅은 제자리에서 맞는다 (체력만 크게: 무적이면 적이 안 친다).
 ## godot --path . --resolution 756x840 --fixed-fps 60 -s res://tools/shots/fg_rider_clip.gd -- <out 폴더> <적 id> <기술+기술…> [난이도 0~2]
 ## 기술 = patterns 차례 번호 또는 data/enemies/draw/sejong_saimdang_mid/<이름>. HH_RIDER_SIDE=1 이면 영웅 옆에서 온다 (아니면 위에서).
 ## f_000.jpg, 줄: RD <장> <기술> <상태> <맞기까지> draws <n>
@@ -37,6 +37,7 @@ func _run() -> void:
 	for e in sp.get_children():
 		if e is Enemy:
 			e.queue_free()
+	p.health.max = 99999
 	var d := load("res://data/enemies/%s.tres" % a[1]) as EnemyData
 	var spot := p.global_position
 	for m in a[2].split("+"):
@@ -50,6 +51,9 @@ func _move(sp: EnemySpawner, p: Player, spot: Vector2, d: EnemyData, id: String,
 	var atk := (list[int(id)] if id.is_valid_int() else load("res://data/enemies/draw/sejong_saimdang_mid/%s.tres" % id)) as EnemyAttackData
 	atk = atk.duplicate() as EnemyAttackData
 	atk.follow_up = null
+	atk.hero_knock = 1
+	if atk.kind == EnemyAttackData.Kind.PULL:
+		atk.pull_distance = 0.0
 	var far := clampf(maxf(atk.length, atk.radius * 1.3) * 0.72, 110.0, 300.0)
 	var way := Vector2.LEFT if OS.get_environment("HH_RIDER_SIDE") == "1" else Vector2.UP
 	var e := sp.spawn_at(d, spot + way * far)
@@ -67,7 +71,7 @@ func _move(sp: EnemySpawner, p: Player, spot: Vector2, d: EnemyData, id: String,
 	var told := false
 	var after := 0
 	for f in 420:
-		p.grant_invulnerability(9999.0)
+		p.health.current = 99999
 		p.global_position = spot
 		if e.attack.state == EnemyAttack.State.WINDUP:
 			told = true
@@ -83,8 +87,8 @@ func _move(sp: EnemySpawner, p: Player, spot: Vector2, d: EnemyData, id: String,
 			continue
 		FxLayer.numbers_hidden = true
 		await RenderingServer.frame_post_draw
-		if f % 2 == 0:
-			root.get_texture().get_image().save_jpg("%s/f_%03d.jpg" % [out, _n], 0.92)
+		if f % 2 == 0 and (after > 0 or e.attack.strike_left() < 0.5) and after < 74:
+			root.get_texture().get_image().save_jpg("%s/f_%03d.jpg" % [out, _n], 0.85)
 			print("RD %d %s %s %.3f draws %d at %s" % [_n, id, "warn" if after == 0 else "hit+%d" % after, e.attack.strike_left(),
 				int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)), e.global_position - spot])
 			_n += 1
