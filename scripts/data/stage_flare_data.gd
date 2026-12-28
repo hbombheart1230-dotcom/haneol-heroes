@@ -10,5 +10,5 @@ extends Resource
 func life() -> float:
 	var t := 0.0
 	for l in layers:
-		t = maxf(t, l.late + l.leave.y)
+		t = maxf(t, l.late + l.leave.y + l.loose.w)
 	return t

@@ -11,7 +11,7 @@ const SEG := 5
 var d: StageFlareData
 var _r := 100.0
 var _age := HEAD
-var _all: Array = []  # 가닥 [뿌리(몫), 키, 반폭, 눕기, 솟는 때, 다 꺼지는 때, 색, 제비, 뒤집기, 자리 px]
+var _all: Array = []  # 가닥 [뿌리(몫), 키, 반폭, 눕기, 솟는 때, 다 꺼지는 때, 색, 제비, 뒤집기, 자리 px, 그림 시작]
 
 
 ## spots = 함께 터지는 자리들 (전장 좌표): 몇 곳이든 불길 한 번·조각 한 번으로 그린다.
@@ -50,10 +50,23 @@ static func make(look: StageFlareData, radius: float, spots: PackedVector2Array 
 			var root := Vector2(u * l.spread, VfxRng.range_f(-0.22, 0.2) * (1.0 - 0.5 * absf(u)))
 			some.append([root, l.tall * (1.0 - 0.45 * absf(u)) * VfxRng.range_f(0.65, 1.0), l.wide * VfxRng.range_f(0.75, 1.1),
 				u * l.lean + VfxRng.range_f(-0.12, 0.12), l.late + absf(u) * 0.04 + VfxRng.range_f(0.0, 0.03), l.late + VfxRng.range_f(l.leave.x, l.leave.y),
-				l.colors[i % l.colors.size()], VfxRng.f() * TAU, i % 2 == 1, spots[k / l.count]])
+				l.colors[i % l.colors.size()], VfxRng.f() * TAU, i % 2 == 1, spots[k / l.count], l.root_cut])
+			if l.loose != Vector4.ZERO:
+				scatter(some[-1], l)
 		some.sort_custom(func(a: Array, b: Array) -> bool: return a[0].y * radius + a[9].y < b[0].y * radius + b[9].y)
 		n._all.append_array(some)
 	return n
+
+
+## 가닥을 더 흩는다 (FlareTonguesData.loose): 옆 자리의 가닥과 줄 서지 않게.
+static func scatter(f: Array, l: FlareTonguesData) -> void:
+	f[0] += Vector2(VfxRng.range_f(-l.loose.x, l.loose.x), VfxRng.range_f(-l.loose.y, l.loose.y))
+	var k := 1.0 + VfxRng.range_f(-l.loose.z, l.loose.z)
+	f[1] *= k
+	f[2] *= lerpf(k, 1.0, 0.4)
+	var wait := VfxRng.range_f(0.0, l.loose.w)
+	f[4] += wait
+	f[5] += wait
 
 
 ## 가닥 하나의 등뼈 (순수, 반지름 1): [뿌리 → 끝 자리들, 남은 굵기 몫]. 아직이면 빈 배열.
@@ -92,7 +105,7 @@ func _draw() -> void:
 		for j in at.size():
 			var side := (at[mini(j + 1, SEG)] - at[maxi(j - 1, 0)]).normalized().orthogonal() * float(f[2]) * float(bone[1]) * (1.0 - 0.25 * j / SEG)
 			pts.append_array([(at[j] - side) * _r + f[9], (at[j] + side) * _r + f[9]])
-			var x := lerpf(0.02, 0.8, float(j) / SEG)
+			var x := lerpf(float(f[10]), 0.8, float(j) / SEG)
 			uvs.append_array([Vector2(x, 0.5 if f[8] else 0.0), Vector2(x, 0.0 if f[8] else 0.5)])
 			cols.append_array([f[6], f[6]])
 			if j < SEG:
