@@ -290,3 +290,19 @@ func test_wide_boss_uses_wider_sides() -> void:
 	assert_float(DrawnApart.reach_deg(Vector3(130, 300, 78), d)).is_equal(d.rank_reach)
 	assert_float(DrawnApart.reach_deg(Vector3(398, 696, 121), d)).is_equal(d.rank_reach + d.big_max)
 	assert_float(d.rank_reach + d.big_max).is_less_equal(135.0)
+
+
+## 마주 걸어오는 두 큰 몸은 한쪽만 기다린다 (둘 다 서거나 둘 다 뚫지 않게).
+func test_one_of_two_walkers_waits() -> void:
+	var w := _world()
+	var p: Player = w[1]
+	_foe("waegun_commander", Vector2(0, -500), p, w[0])
+	var a := _foe("waegun_heavy", Vector2(-60, 250), p, w[0])
+	var b := _foe("waegun_heavy", Vector2(60, 250), p, w[0])
+	CommanderFormation.has_slot(a, p)
+	a.velocity = Vector2(150, 0)
+	b.velocity = Vector2(-150, 0)
+	var va := BossRanks._way(a, p, Vector2(250, 250), 150.0).length()
+	var vb := BossRanks._way(b, p, Vector2(-250, 250), 150.0).length()
+	assert_float(minf(va, vb)).is_less(40.0)
+	assert_float(maxf(va, vb)).is_greater(100.0)

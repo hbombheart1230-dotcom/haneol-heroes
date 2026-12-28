@@ -84,6 +84,11 @@ static func places(boss: Vector2, axis: Vector2, boss_body: Vector3, asks: Array
 	return out
 
 
+## 순수: 지금은 떨어져 있는데 이대로 (서로의 빠르기 차 rel) look초 가면 그림이 겹치나.
+static func meets(off: Vector2, rel: Vector2, a: Vector3, b: Vector3, look: float) -> bool:
+	return apart(off, a, b) >= 1.0 and (apart(off + rel * look, a, b) < 1.0 or apart(off + rel * look * 0.5, a, b) < 1.0)
+
+
 ## 순수: 대장 쪽에서 이 각 (도) 안에만 선다. 그림이 넓은 대장일수록 넓게.
 static func reach_deg(boss: Vector3, d: CommanderSpacingData) -> float:
 	return d.rank_reach + clampf((boss.x - d.big_from) * d.big_deg, 0.0, d.big_max)

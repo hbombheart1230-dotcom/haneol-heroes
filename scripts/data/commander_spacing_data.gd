@@ -68,6 +68,8 @@ extends Resource
 @export var rank_press: float = 60.0
 ## 대장 그림을 둘러 가려고 앞을 보는 시간 (초).
 @export var rank_look: float = 0.35
+## 걸어오는 다른 큰 몸을 먼저 보내며 늦추는 빠르기 (배).
+@export var rank_yield: float = 0.15
 @export var rank_far: float = 55.0
 ## 대장이 큰 기술을 예고하는 동안의 여유: 옆이 이만큼 더 비켜 대장이 다 보인다.
 @export var rank_aside: float = 1.35

@@ -252,7 +252,17 @@ static func _way(e: Enemy, p: Player, at: Vector2, speed: float) -> Vector2:
 	var boss := boss_of(CommanderFormation.members)
 	var from := CommanderFormation.ahead(boss) - p.global_position
 	var me := e.global_position - p.global_position
-	return DrawnApart.around(me - from, at - from, CommanderFormation.walk_dir(me, at, speed, d), DrawnApart.body_of(e), DrawnApart.body_of(boss), d.rank_look)
+	var mine := DrawnApart.body_of(e)
+	var v := DrawnApart.around(me - from, at - from, CommanderFormation.walk_dir(me, at, speed, d), mine, DrawnApart.body_of(boss), d.rank_look)
+	for o in CommanderFormation.bodies:  # 다른 큰 몸: 서 있으면 둘러 가고, 걸어오면 한쪽(씨앗이 작은 쪽)이 먼저 지나가게 늦춘다
+		if o == e or o == boss or not is_instance_valid(o):
+			continue
+		var off := e.global_position - o.global_position
+		if o.velocity.length() < 30.0:
+			v = DrawnApart.around(off, p.global_position + at - o.global_position, v, mine, DrawnApart.body_of(o), d.rank_look)
+		elif e._seed_id() > o._seed_id() and DrawnApart.meets(off, v - o.velocity, mine, DrawnApart.body_of(o), d.rank_look):
+			return v * d.rank_yield
+	return v
 
 
 ## 치러 들어가는 걸음: 영웅에게 곧장이 아니라 제 자리의 각으로 닿는 데까지. 대장이 큰 기술을 예고하면 제자리. 대장전이 아니면 chase 그대로.
