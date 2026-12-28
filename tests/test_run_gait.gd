@@ -126,6 +126,7 @@ func test_men_stop_to_cut() -> void:
 		g.cell = k
 		used[g.column()] = true
 	assert_int(used.size()).is_equal(d.crowd.cells.x)
+	assert_int(d.cut_scale.size()).is_equal(d.crowd.cells.y)
 
 
 class Host:
