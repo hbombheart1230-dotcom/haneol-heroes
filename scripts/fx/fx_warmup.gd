@@ -40,6 +40,7 @@ static func run(parent: Node, hero: HeroData, stage: StageTheme, extra: Array = 
 	if found["flow"].has(PowderSmoke.SMOKE) or found["flow"].has(PowderJarFx.JAR):
 		PowderSmoke.warm()  # 연기 무늬는 뒤 일꾼이 (이 틀을 안 잡는다)
 	BossIntroDraw.warm(found["intros"])
+	InkVeil.warm()
 	if not skip.has("draw"):
 		var layer := FxWarmupLayer.new()
 		layer.textures = found["textures"]

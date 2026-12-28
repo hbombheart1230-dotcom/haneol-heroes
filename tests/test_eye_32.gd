@@ -36,3 +36,15 @@ func test_form_cards_never_draw_the_old_pair_mark() -> void:
 				tide += 1
 				assert_str(String(u.id)).is_equal("major_tide")
 	assert_int(tide).is_equal(1)
+
+
+## 판 끝에 멈추기 전에 떠 있던 필살 답 안내 글을 걷는다 (12-28: 멈춘 채 결과 판 위에 남았다).
+func test_result_clears_the_answer_text() -> void:
+	var b: Enemy = auto_free(Enemy.new())
+	add_child(b)
+	BigBeatCueView.stagger(b, "떨어지는 자리에서", 5.0, 60)
+	var v := BigBeatCueView.of(b)
+	assert_object(v).is_not_null()
+	BigBeatCueView.clear_all(get_tree())
+	assert_object(BigBeatCueView.of(b)).is_null()
+	assert_bool(v.get_parent().is_queued_for_deletion()).is_true()

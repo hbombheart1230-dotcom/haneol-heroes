@@ -27,7 +27,7 @@ static func above(e: Enemy, lift: float) -> Vector2:
 
 
 static func called(p: FoePairs, _hero: Node2D) -> void:
-	p.herder.set_meta(&"pose", ["shout", EnemyAttack.now_sec() + p.data.call_time])  # 몸짓은 시뮬에서도 같게 (그림만)
+	EnemySprite.show_pose(p.herder, &"shout", p.data.call_time)  # 몸짓은 시뮬에서도 같게 (그림만). 외치는 그림이 없는 중장은 하던 동작 그대로
 	var fx := _fx()
 	if fx == null:
 		return

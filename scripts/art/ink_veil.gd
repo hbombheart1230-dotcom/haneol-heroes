@@ -13,17 +13,22 @@ static var _frame: ArrayMesh
 static var _band: ArrayMesh
 
 
-## rect의 네 가장자리만 어둡게. 모서리는 두 변이 겹쳐도 더 짙어지지 않는다.
-static func frame(c: CanvasItem, rect: Rect2, color: Color) -> void:
+## 그물 둘을 미리 만든다 (판 시작 FxWarmup): 필살을 꺾는 바로 그 순간에 만들면 멈칫한다.
+static func warm() -> void:
 	if _frame == null:
 		_frame = _mesh(N, frame_alpha)
+		_band = _mesh(1, band_alpha)
+
+
+## rect의 네 가장자리만 어둡게. 모서리는 두 변이 겹쳐도 더 짙어지지 않는다.
+static func frame(c: CanvasItem, rect: Rect2, color: Color) -> void:
+	warm()
 	_draw(c, _frame, rect, color)
 
 
 ## 가로로 긴 글 띠: 가운데가 짙고 위아래로 옅어진다.
 static func band(c: CanvasItem, rect: Rect2, color: Color) -> void:
-	if _band == null:
-		_band = _mesh(1, band_alpha)
+	warm()
 	_draw(c, _band, rect, color)
 
 
