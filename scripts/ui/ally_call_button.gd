@@ -271,7 +271,10 @@ func _draw() -> void:
 		var hs := sb as HomeSummonButton if is_instance_valid(sb) else null
 		if hs and hs.shown() and (hs._hint_left > 0.0 or hs._line_left > 0.0):  # 함께 싸우기 안내·대사와 같은 높이면 한 줄 위로
 			lift = data.font_px + 14.0
-		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(x, c.y - r - rim - 14.0 - lift), txt, data.font_px, Color(UiStyle.GOLD, a), -1, Color(0, 0, 0, 0.8 * a), 5)
+		var by := c.y - r - rim - 14.0 - lift
+		var fp := float(data.font_px)
+		InkPaint.wash_rect(self, Rect2(x - fp, by - fp * 1.15, w + fp * 2.0, fp * 1.65), Color(0.02, 0.02, 0.04, 0.7 * a))  # 흙빛 바탕에 금빛 글이 묻히지 않게 (12-28)
+		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(x, by), txt, data.font_px, Color(UiStyle.GOLD, a), -1, Color(0, 0, 0, 0.8 * a), 5)
 
 
 func _draw_face(c: Vector2, r: float, ok: bool, mod: Color = Color.WHITE) -> void:
