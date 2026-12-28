@@ -57,7 +57,10 @@
       "start": 0.9,
       "end": 2.7,
       "strike": 2.4,
-      "yaw": 180
+      "yaw": 180,
+      "live_yaw": 180,
+      "live_face": 0,
+      "live_level": {"bone": "LeftHand", "from": [0.24, 0.68, 0.05], "to": [0.575, 1.63, 0.135]}
     },
     {
       "key": "hit",

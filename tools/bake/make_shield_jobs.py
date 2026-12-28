@@ -7,6 +7,7 @@
 """
 import io
 import json
+import make_myeong_jobs as MJ
 import bright_look as BL
 
 import make_myeong_jobs as base
@@ -73,9 +74,8 @@ def main():
 
 
 def save(job):
-    io.open("tools/bake/jobs/%s.json" % job["name"], "w", encoding="utf-8", newline="\n").write(
-        json.dumps(job, ensure_ascii=False, indent=2) + "\n")
-    print(job["name"], [a["key"] for a in job["anims"]])
+    if MJ.write(job):  # 이미 있는 일감은 덮어쓰지 않는다 (--force=이름)
+        print(job["name"], [a["key"] for a in job["anims"]])
 
 
 if __name__ == "__main__":
