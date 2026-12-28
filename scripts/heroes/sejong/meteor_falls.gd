@@ -51,7 +51,7 @@ func _physics_process(delta: float) -> void:
 		var to := Vector2(w.x, w.y)
 		if _t >= w.z - fall_time(skill, to) - 0.0001:
 			waiting.remove_at(i)
-			SejongBrush.fall_in(ctx.fx, ctx.fx.add_fall(skill.fall_art, to + skill.fall_from * ((w.z - _t) / skill.delay), to, w.z - _t, skill.fall_size * w.w * size_k(to), skill.fall_angle_deg), IN)
+			SejongBrush.fall_in(ctx.fx, ctx.fx.add_fall(skill.fall_art, to + skill.fall_from * ((w.z - _t) / maxf(skill.delay, 0.01)), to, w.z - _t, skill.fall_size * w.w * size_k(to), skill.fall_angle_deg), IN)
 	if waiting.is_empty():
 		queue_free()
 

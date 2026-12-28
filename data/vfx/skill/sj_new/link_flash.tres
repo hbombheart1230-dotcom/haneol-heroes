@@ -20,4 +20,6 @@ spin = 4.0
 color = Color(0.999, 0.909, 0.512, 1)
 color_end = Color(1, 0.82, 0.4, 0)
 glow = 0.0
+level_count = 0.0
+level_size = 0.0
 gold_ring = false

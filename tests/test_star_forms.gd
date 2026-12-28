@@ -307,4 +307,5 @@ func test_the_joining_sparkle_stays_small() -> void:
 	assert_object(v.decal).is_null()
 	assert_float(v.glow).is_equal(0.0)
 	assert_float(v.count * v.size.y * v.size.y * (s.max_stars + 1)).is_less(720.0 * 1280.0 * 0.03)
+	assert_array([v.level_count, v.level_size]).is_equal([0.0, 0.0])  # 완성에서도 그대로
 	assert_float(v.color.b).is_less(0.7)  # 순백이 아니라 연노랑
