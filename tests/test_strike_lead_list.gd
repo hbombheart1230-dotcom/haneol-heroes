@@ -147,3 +147,35 @@ func test_a_stopped_charge_has_no_answer() -> void:
 		e._physics_process(DT)
 	assert_object(e.charge_run).is_null()
 	assert_int(_dust()).is_equal(0)
+
+
+## 땅의 답도 어려움에서 한 단계 크다 (33 등급 규칙). 졸병의 내려찍기는 난이도와 상관없이 그대로.
+func test_ground_answer_grows_on_hard() -> void:
+	var was := SkillGrowthData.mode
+	var got := {}
+	for mode in 2:
+		SkillGrowthData.mode = mode
+		for who: String in ["적장", "대장", "졸병"]:
+			var f := auto_free(Feedback.new()) as Feedback
+			f.fx = auto_free(FxLayer.new())
+			add_child(f.fx)
+			add_child(f)
+			Feedback.instance = f
+			VfxRng.seed_for_test(7)
+			if who == "졸병":
+				GroundHitFx.troop(Vector2.ZERO, 100.0, true)
+			else:
+				GroundHitFx.burst(Vector2.ZERO, 100.0, false, who == "대장", GroundHitFx.troop_kind())
+			var sum := 0.0
+			for x in GroundHitFx.shared()._size:
+				sum += x.x
+			for n in f.fx.get_children():
+				if n is BossHitFx:
+					for l in (n as BossHitFx).layers():
+						sum += l.live() * 100.0
+			got["%s%d" % [who, mode]] = sum
+	SkillGrowthData.mode = was
+	VfxRng.reset()
+	for who: String in ["적장", "대장"]:
+		assert_float(got[who + "1"]).override_failure_message(str(got)).is_greater(got[who + "0"] * 1.05)
+	assert_float(got["졸병1"]).is_equal_approx(got["졸병0"], 0.01)
