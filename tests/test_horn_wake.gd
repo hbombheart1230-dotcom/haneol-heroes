@@ -93,7 +93,7 @@ func test_sound_grows_and_lands_with_the_wake() -> void:
 	for i in 5:
 		_spawn("yodong_soldier", Vector2.from_angle(TAU * i / 5.0) * 150.0, 2.0)
 	var d := horn.data.aura.wake_look
-	_blow(horn, 0.3)
+	_blow(horn, 0.1)
 	var fx := _shown(horn)
 	assert_int(fx.size()).is_equal(2)
 	assert_int((fx[0] as HornWakeFx).strokes.items.size()).is_equal(1)
@@ -164,6 +164,7 @@ func test_cut_horn_drops_the_sound() -> void:
 	var horn := _spawn("yodong_horn", Vector2.ZERO)
 	for i in 2:
 		_spawn("yodong_soldier", Vector2(100 - 200 * i, 0), 2.0)
+	_blow(horn, 0.1)
 	_blow(horn, 0.5)
 	var fx := _shown(horn)[0] as HornWakeFx
 	var was := _drawn(fx)
@@ -174,6 +175,18 @@ func test_cut_horn_drops_the_sound() -> void:
 	assert_bool(fx.is_queued_for_deletion()).is_true()
 
 
+## 다 불어 갈 때 기절한 적에게는 결이 자라다 만 채 튀어나오지 않는다 (깨우면 발밑 자국은 찍힌다).
+func test_late_sleeper_gets_no_sound() -> void:
+	var horn := _spawn("yodong_horn", Vector2.ZERO)
+	var s := _spawn("yodong_soldier", Vector2(100, 0))
+	_blow(horn, 0.1)
+	s._stun_left = 2.0
+	_blow(horn, 0.6)
+	assert_int(_shown(horn).size()).is_equal(0)
+	_strike(horn)
+	assert_int(_shown(horn).size()).is_equal(1)
+
+
 ## 보통·어려움: 부는 시간은 그대로, 그림은 없다. 기절도 그대로.
 func test_nothing_where_it_does_not_wake() -> void:
 	for mode in 2:
@@ -181,6 +194,7 @@ func test_nothing_where_it_does_not_wake() -> void:
 		var horn := _spawn("yodong_horn", Vector2(900 * mode, 0))
 		var s := _spawn("yodong_soldier", Vector2(900 * mode + 100, 0), 2.0)
 		assert_float(horn.data.aura.wake_attack.windup).is_equal_approx(0.9, 0.001)
+		_blow(horn, 0.1)
 		_blow(horn, 0.6)
 		_strike(horn)
 		assert_float(s._stun_left).is_equal(2.0)
