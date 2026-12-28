@@ -137,6 +137,8 @@ func _process(delta: float) -> void:
 		queue_free()
 		return
 	queue_redraw()
+	for c in get_children():  # 밑 그림자 층
+		(c as CanvasItem).queue_redraw()
 
 
 static func _soft(a: PackedFloat32Array, i: int) -> float:
@@ -153,7 +155,7 @@ func _draw() -> void:
 	if k <= 0.001 or tex == null:
 		return
 	if cres_th > 0.0:
-		_draw_crescent(k)
+		_draw_crescent(k, false, self)
 		return
 	var w := width * sw.volume(_t) * sw.width_k
 	var br := sw.ink(_t) * sw.bright_k
@@ -204,7 +206,21 @@ static func _h(i: int, j: int, seed: int) -> float:
 	return fposmod(sin(float(i) * 127.1 + float(j) * 311.7 + float(seed) * 74.7) * 43758.5453, 1.0)
 
 
-func _draw_crescent(k: float) -> void:
+## 밑 먹 그림자: 붓 재질은 알파를 옅기가 아니라 번져 사라짐으로 읽어 새까맣게 나온다 → 재질 없는 아이 층(획 뒤)에 29처럼 옅게.
+const SHADE_K := 0.4  ## 29는 맞기 0.27초 전부터 옅어지기 시작해, 획이 다 그어졌을 때 처음 진하기의 0.3~0.4배만 남아 보였다
+
+
+func _add_shade() -> void:
+	var c := Node2D.new()
+	c.show_behind_parent = true
+	add_child(c)
+	c.draw.connect(func() -> void:
+		var k := sw.shown(_t)
+		if k > 0.001:
+			_draw_crescent(k, true, c))
+
+
+func _draw_crescent(k: float, shade: bool, on: CanvasItem) -> void:
 	var br := sw.ink(_t) * sw.bright_k
 	var e := pow(clampf((_t - fly_t0) / fly_t, 0.0, 1.0), 1.6) if fly_t > 0.0 else 1.0
 	var sc := lerpf(cres_chord0_k, 1.0, e)  # 날아가며 모양이 그대로 커진다 (반지름·현·굵기 같은 비율)
@@ -219,29 +235,28 @@ func _draw_crescent(k: float) -> void:
 	var uvs := PackedVector2Array()
 	var cols := PackedColorArray()
 	var idx := PackedInt32Array()
-	for shade: bool in ([true, false] if cres_shade.a > 0.0 else [false]):  # 그림자 먼저, 한 번에 그린다
-		var base := pts.size()
-		var w := th * (cres_shade_k if shade else 1.0)
-		var top := rc + (w - th) * 0.5  # 그림자는 획 둘레로 고르게 (29와 같게)
-		for i in SEGS + 1:
-			var u := float(i) / SEGS
-			var p := u * k
-			var ang := (p * 2.0 - 1.0) * phi * side
-			var radial := dir * cos(ang) - ortho * sin(ang)
-			var q := smoothstep(0.0, 1.0, clampf(p / cres_head, 0.0, 1.0)) if cres_head > 0.0 else 1.0
-			for j in ROWS:
-				var v := float(j) / (ROWS - 1)
-				var thr := 0.08 + 0.92 * (u * 0.8 + fposmod(sin(float(_seed + j * 7) * 12.9898) * 43758.5453, 1.0) * 0.2)  # 꼬리부터 결마다 다른 길이로 마른다
-				var a := 1.0 if dry_k <= 0.0 else clampf((thr - dry_k) / 0.25, 0.0, 1.0)
-				var need := cres_dry * (0.25 + 0.75 * v) + 0.6 * (1.0 - q)
-				a *= cres_mul * clampf((_vn(v, p, cres_strands, 5, cres_seed) - need + 0.18) / 0.18, 0.0, 1.0)
-				pts.append(c0 + radial * (top - w * lerpf(0.6, v, lerpf(0.15, 1.0, q))))
-				uvs.append(Vector2(1.0 - k + p if cres_ride else p, v))
-				cols.append(Color(cres_shade, cres_shade.a * a) if shade else Color(br, br, br, a))
-				if i > 0 and j > 0:
-					var o := base + i * ROWS + j
-					idx.append_array([o - ROWS - 1, o - ROWS, o - 1, o - ROWS, o, o - 1])
-	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, pts, cols, uvs, PackedInt32Array(), PackedFloat32Array(), tex.get_rid())
+	var dim := cres_shade.a * SHADE_K * (1.0 - clampf(_t / sw.life(), 0.0, 1.0))
+	var w := th * (cres_shade_k if shade else 1.0)
+	var top := rc + (w - th) * 0.5  # 그림자는 획 둘레로 고르게 (29와 같게)
+	for i in SEGS + 1:
+		var u := float(i) / SEGS
+		var p := u * k
+		var ang := (p * 2.0 - 1.0) * phi * side
+		var radial := dir * cos(ang) - ortho * sin(ang)
+		var q := smoothstep(0.0, 1.0, clampf(p / cres_head, 0.0, 1.0)) if cres_head > 0.0 else 1.0
+		for j in ROWS:
+			var v := float(j) / (ROWS - 1)
+			var thr := 0.08 + 0.92 * (u * 0.8 + fposmod(sin(float(_seed + j * 7) * 12.9898) * 43758.5453, 1.0) * 0.2)  # 꼬리부터 결마다 다른 길이로 마른다
+			var a := 1.0 if dry_k <= 0.0 else clampf((thr - dry_k) / 0.25, 0.0, 1.0)
+			var need := cres_dry * (0.25 + 0.75 * v) + 0.6 * (1.0 - q)
+			a *= cres_mul * clampf((_vn(v, p, cres_strands, 5, cres_seed) - need + 0.18) / 0.18, 0.0, 1.0)
+			pts.append(c0 + radial * (top - w * lerpf(0.6, v, lerpf(0.15, 1.0, q))))
+			uvs.append(Vector2(1.0 - k + p if cres_ride else p, v))
+			cols.append(Color(cres_shade, dim * a) if shade else Color(br, br, br, a))
+			if i > 0 and j > 0:
+				var o := i * ROWS + j
+				idx.append_array([o - ROWS - 1, o - ROWS, o - 1, o - ROWS, o, o - 1])
+	RenderingServer.canvas_item_add_triangle_array(on.get_canvas_item(), idx, pts, cols, uvs, PackedInt32Array(), PackedFloat32Array(), tex.get_rid())
 
 
 ## 잔 칼 물결 한 획의 높이 px: 29의 값(20 × 2.4~4.0)을 장마다.
@@ -263,6 +278,8 @@ static func crescent(ctx: SkillContext, s: BladeStormSkill, sw: SwingStripData, 
 	n.cres_head = 0.0 if wave else 0.28
 	n.cres_shade = s.look.streak_shadow if wave else Color(0, 0, 0, 0)
 	n.cres_shade_k = s.look.streak_shadow_size
+	if n.cres_shade.a > 0.0:
+		n._add_shade()
 	n.cres_chord = chord
 	n.cres_dry = 0.0
 	n.cres_chord0_k = 1.0
