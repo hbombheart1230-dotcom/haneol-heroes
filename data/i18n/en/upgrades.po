@@ -343,8 +343,8 @@ msgid "풀벌레가 두 입 더 물고, 마지막에 톡 터진다\n(마지막 �
 msgstr "+2 bites, and the last one bursts in ink\n(insects stay 1.5s longer)"
 
 #: data/upgrades/shin_saimdang.tres:title
-msgid "풀벌레 · 나비 하나 더"
-msgstr "Swarm · One More Butterfly"
+msgid "풀벌레 · 더 물기"
+msgstr "Swarm · More Bites"
 
 #: data/upgrades/shin_saimdang.tres:description
 msgid "무는 횟수 +1"
@@ -495,8 +495,8 @@ msgid "길이 +10%, 폭 +15%\n지나간 길을 곧 한 번 더 약하게 벤다"
 msgstr "Length +10%, width +15%\nYour wake cuts again, lightly"
 
 #: data/upgrades/yi_sun_sin.tres:title
-msgid "칼바람 · 넓은 바람"
-msgstr "Blade Gale · Wide Gale"
+msgid "칼바람 · 먼 바람"
+msgstr "Blade Gale · Far Gale"
 
 #: data/upgrades/yi_sun_sin.tres:description
 msgid "칼바람 범위 +15%"
@@ -1127,8 +1127,8 @@ msgstr "The broken ground heaves\noutward (70% damage)"
 msgid "벌레가 한 마리 더 나온다"
 msgstr "+1 insect joins the swarm"
 
-msgid "작은 나비가 하나 더 따라가 문다"
-msgstr "One more small butterfly joins and bites"
+msgid "작은 나비가 따라와 더 문다"
+msgstr "A small butterfly follows and keeps biting"
 
 msgid "먹이 한 번 더 번진다"
 msgstr "Ink spreads once more"
@@ -1184,8 +1184,8 @@ msgstr "Tide Strike · Broad Wake"
 msgid "물길이 더 굵어진다"
 msgstr "The wake grows thicker"
 
-msgid "칼바람 베는 폭 +10%"
-msgstr "Blade Gale width +10%"
+msgid "칼바람이 앞으로 더 멀리 나간다"
+msgstr "Blade Gale reaches farther ahead"
 
 msgid "충전 시간 -16%"
 msgstr "Charge time -16%"
@@ -1223,11 +1223,11 @@ msgstr "Tide Strike grows wider"
 msgid "파도격이 한 번 더 벤다"
 msgstr "Tide Strike cuts again"
 
-msgid "칼바람이 더 커진다"
-msgstr "Blade Gale grows bigger"
+msgid "칼바람이 더 멀리 나간다"
+msgstr "Blade Gale reaches farther"
 
-msgid "칼바람이 세 번 더 벤다"
-msgstr "Blade Gale: 3 more cuts"
+msgid "칼바람이 한 획 더 벤다"
+msgstr "Blade Gale cuts one more stroke"
 
 msgid "기를 더 빨리 모은다"
 msgstr "Charge faster"
@@ -1298,8 +1298,14 @@ msgstr "Thicker"
 msgid "더 크게"
 msgstr "Bigger"
 
+msgid "더 멀리"
+msgstr "Farther"
+
 msgid "세 번 더"
 msgstr "3 more"
+
+msgid "한 획 더"
+msgstr "One more stroke"
 
 msgid "더 빨리"
 msgstr "Faster"
@@ -1460,8 +1466,8 @@ msgstr "The shade lingers"
 msgid "한 마리 더"
 msgstr "1 more critter"
 
-msgid "나비 하나 더"
-msgstr "1 more butterfly"
+msgid "더 물기"
+msgstr "More Bites"
 
 msgid "화폭이 더 넓어진다"
 msgstr "Scroll grows wider"
@@ -1655,8 +1661,8 @@ msgid "유성 · 쏟아지는 별"
 msgstr "Meteor · Star Shower"
 
 #: data/upgrades/sejong_major.tres
-msgid "작은 별이 더 떨어진다"
-msgstr "More small stars fall"
+msgid "작은 별이 사방에 쏟아진다"
+msgstr "Small stars pour out all around"
 
 #: data/upgrades/sejong_major.tres
 msgid "유성이 떨어진 자리에서 바깥으로\n작은 별이 쏟아져 졸병을 쓸어 낸다"

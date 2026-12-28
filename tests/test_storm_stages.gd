@@ -92,19 +92,41 @@ func test_side_cuts_stop_at_340_even_when_the_fan_reaches_further() -> void:
 	assert_float(d._side_look().radius).is_equal_approx(340.0 * d.side_out, 0.01)
 
 
-## 영웅 자료: 0장부터 앞으로 길게 (12-27 사용자 '칼바람 앞으로 늘리기'): 0장 360/100도 → 4장 540/82도 (사용자 12-27 ㉡), 부채 넓이(반경² × 각)는 전 표의 0.9~0.96배, 모자란 몫은 칼 피해 배율이 채운다.
-func test_hero_table_is_long_from_stage_zero_with_the_same_area() -> void:
+## 영웅 자료 (사용자 12-28 "각도 좁아지고 앞으로 길어지기, 옆으로 넓어지는 게 아니다"): 앞 길이 360 → 540, 각 100 → 61. 끝 줄의 옆 폭(현)은 다섯 단계 모두 같다 (5% 안).
+func test_hero_table_gets_longer_not_wider() -> void:
 	var d := (load("res://data/heroes/yi_sun_sin.tres") as HeroData).kit.charge as BladeStormSkill
 	assert_array(Array(d.stage_reach)).is_equal([360.0, 400.0, 445.0, 490.0, 540.0])
-	assert_array(Array(d.stage_deg)).is_equal([100.0, 95.0, 90.0, 86.0, 82.0])
+	assert_array(Array(d.stage_deg)).is_equal([100.0, 87.0, 77.0, 68.0, 61.0])
 	assert_float(d.range_end).is_equal(540.0)
-	var old_reach := [261.0, 300.0, 345.0, 395.0, 450.0]
-	var old_deg := [200.0, 180.0, 160.0, 145.0, 130.0]
+	var w0 := 2.0 * d.stage_reach[0] * sin(deg_to_rad(d.stage_deg[0]) * 0.5)
 	for i in 5:
-		var area: float = d.stage_reach[i] * d.stage_reach[i] * d.stage_deg[i]
-		var was: float = old_reach[i] * old_reach[i] * old_deg[i]
-		assert_float(area / was).override_failure_message("넓이 단계 %d" % i).is_between(0.9, 0.96)
-		assert_float(area / was * d.stage_dmg_k[i] / [1.0, 1.1, 1.2, 1.25, 1.3][i]).override_failure_message("피해 채움 %d" % i).is_between(0.97, 1.10)  # 12-27: 앞 떼 견줌(32의 1.0)에 맞춰 +5% (대장 상한 1.15 안)
+		var w := 2.0 * d.stage_reach[i] * sin(deg_to_rad(d.stage_deg[i]) * 0.5)  # 끝의 옆 폭
+		assert_float(w / w0).override_failure_message("옆 폭 단계 %d" % i).is_between(0.95, 1.05)
+		if i > 0:
+			assert_float(d.stage_reach[i]).is_greater(d.stage_reach[i - 1])  # 앞 길이는 매 장 커진다
+			assert_float(d.stage_deg[i]).is_less(d.stage_deg[i - 1])
+
+
+## 줄은 넓게 한 장마다 하나 더 (5 → 9), 줄의 옆 폭은 장 수와 상관없이 같고 띠 두께는 px (닿는 끝을 안 따라가 ×1.15 안).
+func test_rows_add_one_per_stage_with_the_same_width_and_px_thickness() -> void:
+	var base := (load("res://data/heroes/yi_sun_sin.tres") as HeroData).kit.charge as BladeStormSkill
+	var first := 0.0
+	var thick0 := 0.0
+	for stage in 5:
+		var d := base.duplicate() as BladeStormSkill
+		d.vfx_level = SkillRows.level_for(stage, 0)
+		var c := BladeStormStages.apply(d)
+		var l := c.look.crescent
+		var r := YiCrescentFx.rows(c, 18)
+		assert_int(r).is_equal(5 + mini(stage, SkillRows.full()) if stage < SkillRows.full() else r)  # 완성 칸은 다 찬 줄 수
+		var row := YiCrescentFx._row(c, l, Vector2.ZERO, Vector2.RIGHT, r - 1, r)
+		var chord: float = (row[0] - row[1]).length()
+		if stage == 0:
+			first = chord
+			thick0 = row[2]
+		assert_float(chord / first).override_failure_message("끝 줄 옆 폭 단계 %d" % stage).is_between(0.95, 1.06)
+		assert_float(row[2] / thick0).override_failure_message("띠 두께 단계 %d" % stage).is_between(0.99, 1.16)
+		assert_float(row[2]).is_between(95.0, 120.0)  # 맨 앞 줄 100px × 장 ×1.15까지
 
 
 ## 옆 칼질은 가장 좁은 부채 (82도) 안에 든다.

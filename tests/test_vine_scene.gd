@@ -171,3 +171,44 @@ func test_numbers() -> void:
 	assert_float(EVENT.enemy_damage * EVENT.commander_scale).is_equal(45.0)
 	assert_float(d.big_bunch).is_greater_equal(330.0)
 	assert_array(d.warm_textures()).has_size(4)
+
+
+## 가지가 토막 나지 않는다: 갈래와 잔가지는 붙은 줄기가 거기까지 자란 뒤에만 돋고, 걷힐 때는 갈래가 먼저 다 걷힌 뒤 어미 줄기의 끝이 갈래목을 지난다.
+func test_branches_never_float() -> void:
+	for view in VIEWS:
+		for hero: Vector2 in [FAR, Vector2(0.5, 0.5) * view, Vector2(0.83, 0.55) * view]:
+			var p := _plan(_crowd(Vector2(0.55, 0.4) * view), hero, view)
+			var tell := "화면 %s 영웅 %s" % [view, hero]
+			for a in range(1, p.arms.size()):
+				var root := p.arms[a].at(0.0, view)
+				var best := INF
+				var on := 0
+				var t := 0.0
+				for j in a:
+					var c := p.arms[j].curve(view)
+					var off := c.get_closest_offset(root)
+					var far := c.sample_baked(off, true).distance_to(root)
+					if far < best:
+						best = far
+						on = j
+						t = off / c.get_baked_length()
+				for k in 140:
+					var u := -1.5 + k * 0.02
+					if p.shown(a, u) > 0.001:
+						assert_float(p.shown(on, u)).override_failure_message("%s 갈래 %d u %.2f" % [tell, a, u]).is_greater_equal(t - 0.01)
+				assert_float(p.shown(a, p.arms[a].to_u)).is_equal(1.0)
+				assert_float(p.dry[a].y).is_greater(p.dry[a].x)
+			for a in p.arms.size():
+				assert_float(p.shown(a, p.d.after_time())).is_equal(0.0)
+			for t2: float in [0.2, 0.6, 0.9]:
+				var w := p.twig(1, t2, -9.0, 0.05)
+				assert_float(p.shown(1, w.x)).is_greater(t2)
+				assert_float(w.y).is_greater(w.x)
+
+
+## 마디(잎·송이)도 줄기가 닿은 뒤에 돋고, 줄기가 걷히기 전에 떨어지기 시작한다.
+func test_leaves_hang_on_a_stem_that_is_there() -> void:
+	var p := _plan(_crowd(Vector2(400, 480)))
+	for n in p.nodes:
+		assert_float(p.shown(n.arm, n.tip + 0.001)).is_greater_equal(n.t - 0.01)
+		assert_float(p.fallen(n, n.gone + 0.02)).is_greater(0.0)

@@ -1,6 +1,6 @@
 class_name PalisadeLineData
 extends SetPieceSceneData
-## 대마도 (33): 목책 세 줄이 화면 아래부터 위로 솟는다. 줄마다 깎은 말뚝이 적 쪽으로 비스듬히 하나씩 박히고, 큰 타에 말뚝 사이로 조선 군사의 창이 한꺼번에 찌르고 나온 뒤 아랫줄부터 가라앉는다.
+## 대마도 (33): 목책 세 줄이 화면 아래부터 위로 솟는다. 줄마다 깎은 말뚝이 적 쪽으로 비스듬히 하나씩 박히고, 큰 타에 말뚝 사이로 조선 군사의 무기이 한꺼번에 찌르고 나온 뒤 아랫줄부터 가라앉는다.
 ## 줄의 자리와 때는 판정과 같은 획 (BattleEventData.sweep.strokes, 획 하나 = 줄 하나). 때 u는 AllyShow와 같다 (큰 타 = 0).
 
 @export var stake: SetPieceCrowdData  ## 말뚝 그림과 크기. count = 줄마다 수.
@@ -20,14 +20,11 @@ extends SetPieceSceneData
 @export var sink_time: float = 0.16
 @export var hero_clear: float = 120.0  ## 영웅·적장 옆 이만큼(px) 안에서 몸을 가리는 말뚝은 몸 아래로
 
-@export_group("말뚝 사이의 창")
-@export var men: SetPieceCrowdData  ## 찌르는 군사 (첫 칸부터: 당김 · 뻗음 · 뻗음 · 거둠). count = 줄마다 수.
-@export var spear: Texture2D
-@export var spear_uv: PackedVector2Array = PackedVector2Array()  ## 창 그림 안의 촉 끝, 자루 끝 (0~1)
-@export var spear_side: Vector2 = Vector2(12, 12)  ## 창 그림에서 자루의 왼쪽·오른쪽 폭 (그림 px)
-@export var spear_size: Vector2 = Vector2(38, 270)  ## 화면의 폭, 길이 (px)
-@export var grip: Vector3 = Vector3(0.7, 0.505, 0.68)  ## 칸 안의 앞손 자리(0~1), 그 앞으로 나온 창의 몫
-@export var aim_deg: Vector2 = Vector2(-26.0, 14.0)  ## 창이 향하는 각도의 한계 (위, 아래)
+@export_group("말뚝 사이의 군사")
+@export var men: SetPieceCrowdData  ## 치고 나오는 군사 (첫 칸부터: 겨눔 · 나아감 · 뻗음 · 거둠, 시트의 줄 = 다른 군사). count = 줄마다 수.
+@export var hand: float = 0.55  ## 칸 안에서 무기를 쥔 높이 (0~1)
+@export var reach: float = 140.0  ## 발에서 무기 끝까지 (px): 이만큼은 몸과 붉은 예고를 가로지르지 않는다
+@export var aim_deg: Vector2 = Vector2(-26.0, 14.0)  ## 무기가 향하는 각도의 한계 (위, 아래)
 @export var stab: Vector4 = Vector4(-0.1, -0.016, 0.22, 0.36)  ## 나오기 시작 · 다 뻗음 · 거두기 시작 · 다 들어감
 @export var stab_back: float = 70.0  ## 말뚝 뒤에서 뻗어 나오는 거리 (px)
 @export var men_clear: float = 95.0  ## 영웅 옆 이만큼(px) 안에는 서지 않는다
@@ -52,4 +49,4 @@ func after_time() -> float:
 
 
 func warm_textures() -> Array[Texture2D]:
-	return [stake.tex, soil.tex, men.tex, spear]
+	return [stake.tex, soil.tex, men.tex]

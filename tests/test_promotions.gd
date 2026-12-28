@@ -59,7 +59,7 @@ func test_rows() -> void:
 		if r[2] == "elite":
 			assert_object(d.boss_feel).override_failure_message(r[0]).is_null()
 			assert_int(d.max_hp).is_between(350, 550)
-			assert_int(d.patterns.size()).is_less_equal(1)
+			assert_int(d.patterns.filter(func(a: EnemyAttackData) -> bool: return a.kit_role != CommanderKit.Role.QUICK).size()).is_less_equal(1)  # 재주 하나 (자료가 고른 빠른 공격은 안 셈, 12-28)
 		else:
 			assert_object(d.boss_feel).override_failure_message(r[0]).is_not_null()
 			assert_int(d.max_hp).is_between(1000, 1300)

@@ -153,7 +153,7 @@ func test_volley_front_group_gone_next_goes_now() -> void:
 func test_shadow_has_a_mirror_copy_and_same_hp() -> void:
 	assert_object(SHADOW.mirror_copy).is_not_null()
 	assert_int(SHADOW.max_hp).is_equal(1000)
-	assert_float(SHADOW.mirror_copy.delay).is_equal_approx(0.5, 0.001)
+	assert_float(SHADOW.mirror_copy.delay).is_equal_approx(0.7, 0.001)
 	assert_float(SHADOW.mirror_copy.color.r).is_less(0.3)  # 먹빛 (빨강은 예고 전용)
 
 

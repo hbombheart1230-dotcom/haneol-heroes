@@ -40,6 +40,8 @@ func _run() -> void:
 	GameSettings.enemy_hp_bars = false
 	GameSettings.save_settings()
 	SkillGrowthData.top_open = true  # 9 = 4단계 (판에서는 많이 깬 영웅만 열림)
+	if args[2].contains("w"):  # wN 칸이 있으면
+		SkillGrowthData.mode = -1  # 가장 어려운 쪽: 넓게 4장까지 (wN)
 	main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	for i in 200:
@@ -71,10 +73,11 @@ func _run() -> void:
 		_ring(8)
 		for i in 20:
 			await physics_frame
-		def.vfx_level = int(lv)
-		player.facing = Vector2.UP
+		def.vfx_level = SkillRows.level_for(int(lv.substr(1)), 0) if lv.begins_with("w") else int(lv)  # wN = 넓게 N장 (패 없는 많이), 숫자 = 모습 값 그대로
+		var aim_dir := Vector2.RIGHT if args.size() > 5 and args[5] == "side" else Vector2.UP  # 6번째 인자 side: 옆으로 쏜다 (칼바람 옆 폭 확인)
+		player.facing = aim_dir
 		caster.aim.active = true
-		caster.aim.dir = Vector2.UP
+		caster.aim.dir = aim_dir
 		caster.reset_cooldown(slot)
 		var t0 := Time.get_ticks_msec() / 1000.0
 		caster.cast(slot, 1.0)

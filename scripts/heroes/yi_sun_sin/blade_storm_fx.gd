@@ -14,13 +14,26 @@ static func body(ctx: SkillContext, s: BladeStormSkill, dir: Vector2, total: flo
 		StageLookFx.play_growth(s.look.accents, s.vfx_level, ctx.player.global_position, dir, s.radius)
 	var keep := s.body_motion
 	s.body_motion = m
-	BodyMotion.blink(ctx.player, s, body_dirs(s, m, dir, total), false, live)
+	var dirs := body_dirs(s, m, dir, total)
+	var trail := BladeTrailFx.of(ctx.player)
+	if trail != null and s.look.crescent != null and s.look.crescent.tex_stroke and not s.is_line():
+		if not live.is_valid() or live.call():
+			trail.clip(dir, total + 0.3)  # 떠난 뒤(그림자)에는 걸지 않는다
+	if not s.is_line() and s.look.crescent != null and s.look.crescent.tex_stroke and m.pull_lead > 0.0:
+		dirs = dirs.slice(0, YiCrescentFx.swings(s, total))  # 휘두름은 줄 수만, 마지막은 당김 (칼이 앞을 지날 때 막타가 떠난다)
+		dirs.append(dir)
+		s.body_motion = YiFinalWave.motion(s, total)
+		var step := s.body_motion.blink_step
+		var pull := maxf(YiCrescentFx.pull_at(s, total), float(dirs.size() - 2) * step + YiCrescentFx.SWING_END)  # 짧은 모음에서도 당김은 마지막 휘두름이 끝난 뒤
+		BodyMotion.blink(ctx.player, s, dirs, false, live, -1.0, Vector2.ZERO, pull)  # 몸은 옮겨 가는 쪽을 본다 (29처럼)
+	else:
+		BodyMotion.blink(ctx.player, s, dirs, false, live)
 	s.body_motion = keep
 
 
 ## 칼질 동안 몸이 번쩍일 쪽들 (blink_step초마다 하나, 영웅·그림자 공통).
 static func body_dirs(s: BladeStormSkill, m: BodyMotionData, dir: Vector2, total: float) -> Array[Vector2]:
-	var half := deg_to_rad(s.cone_deg) * 0.35
+	var half := deg_to_rad(m.blink_half_deg) if m.blink_half_deg > 0.0 else deg_to_rad(s.cone_deg) * 0.35
 	var dirs: Array[Vector2] = []
 	for k in maxi(floori(total / m.blink_step), 1):
 		dirs.append(dir if (s.look and s.look.flurry) or s.is_line() else dir.rotated([-half, half, 0.0][k % 3]))  # 환영검무식: 앞만 보고 제자리
@@ -148,6 +161,9 @@ static func _flurry_cut(ctx: SkillContext, s: BladeStormSkill, l: BladeStormLook
 ## 사임당식 + final_stroke: 대신 영웅 → 앞으로 뻗는 큰 파도 모양 검기 한 획 (hit_in초 뒤 막타 판정 순간이 정점, 회색 그을음 먼저).
 static func flurry_final(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vector2, hit_in := 0.0) -> void:
 	var l := s.look
+	if YiFinalWave.on(s):
+		YiFinalWave.finale(ctx, s, center, dir, hit_in)
+		return
 	if l and l.crescent:
 		YiCrescentFx.last(ctx, s, center, dir, hit_in)
 		return

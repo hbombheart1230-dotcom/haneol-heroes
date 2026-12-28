@@ -67,8 +67,9 @@ static func watch(p: Player, list: Array, now: float) -> void:
 	var ended := _was and (not p.is_dashing() or p._since_dash_start < _dash_t)
 	if _mirror:
 		c["alive_s"] += BotDecision.DT
-		if ended:
-			_note(p.global_position if not p.is_dashing() else _last, now)
+		var at := p.global_position if not p.is_dashing() else _last
+		if ended and _mirror.will_repeat(at):  # 보통은 그의 공격 뒤 첫 내닫기만 되풀이된다 (칠 자리 그림자가 뜬 것만 본다)
+			_note(at, now)
 		while not _spots.is_empty() and _mirror._t > float(_spots[0][1]) + _mirror.data.delay + 0.05:
 			_spots.pop_front()
 	_was = p.is_dashing()

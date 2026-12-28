@@ -33,6 +33,17 @@ extends Resource
 @export var cut_wide: float = 1.0
 @export var cut_hit: BossHitData
 @export var cut_hit_k: float = 1.0
+@export_group("한 줄 띠 (36, 표시 BAND·ACROSS)")
+## 화면을 가로지르는 띠를 lane_px쯤 되는 획 여럿으로 잇달아 긋는다 (LaneBrush). lane_roll초에 걸쳐 끝에서 끝으로.
+@export var lane: ElementStrokeData
+@export var lane_wide: float = 1.0
+@export var lane_px: float = 500.0
+@export var lane_roll: float = 0.06
+## 띠 위쪽 가장자리의 가는 결 (밝은 마른 붓 한 줄). 비면 없음. x = 가운데에서 떨어진 몫, y = 굵기의 몫 (띠 폭의), z = 획 하나의 길이 px.
+@export var lane_edge: ElementStrokeData
+@export var lane_edge_at := Vector3(0.3, 0.2, 750.0)
+## 줄을 따라 땅이 답함 (BossHitFx.run).
+@export var lane_hit: BossHitData
 @export_group("다른 원소를 쓰는 기술")
 ## {기술 이름: BossElementSet}: 이름부터 불인 기술은 무대가 바람이어도 불로 (명량 수군 대장 불길 바닥).
 @export var moves_as: Dictionary = {}
