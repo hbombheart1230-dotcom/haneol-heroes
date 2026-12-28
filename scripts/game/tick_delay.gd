@@ -6,6 +6,7 @@ extends Node
 ## 부모가 사라지면 함께 사라진다 (부르기도 없음).
 
 const GROUP := &"tick_delay"
+const HELD := &"held_fight"  # hold가 멈추게 한 것의 표
 
 var time := 0.0
 var done: Callable
@@ -31,6 +32,17 @@ static func after(parent: Node, time_sec: float, fn: Callable) -> TickDelay:
 static func hold(n: Node, parent: Node) -> void:
 	if n.process_mode == Node.PROCESS_MODE_INHERIT and parent.process_mode == Node.PROCESS_MODE_ALWAYS:
 		n.process_mode = Node.PROCESS_MODE_PAUSABLE
+		n.set_meta(HELD, true)
+
+
+## 결과 화면으로 멈춘 순간: 다시 이어질 일이 없는 기술 그림(놓인 것 + 효과 층)만 sec초에 옅어진다. 싸움은 멈춘 그대로라 치지 않는다. 동료 몸은 그대로.
+static func fade_held(main: Node, sec: float = 0.25) -> void:
+	var tw: Tween = null
+	for n in main.get_children():
+		if n is Node2D and not n is Player and (n is FxLayer or n.has_meta(HELD)):
+			if tw == null:
+				tw = main.create_tween().set_parallel().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).set_ignore_time_scale()
+			tw.tween_property(n, "modulate:a", 0.0, sec)
 
 
 func _physics_process(delta: float) -> void:

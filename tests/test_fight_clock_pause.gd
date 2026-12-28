@@ -238,3 +238,21 @@ func test_ally_holds_while_paused() -> void:
 	assert_float(ally._left).is_less(left)
 	assert_bool(ally.attack.can_process()).is_true()
 	main.free()
+
+
+## 결과 화면: 놓인 기술 그림과 효과 층은 멈춘 채 옅어져 사라지고, 그동안 치지 않는다. 영웅 몸은 그대로 보인다.
+func test_result_screen_fades_what_was_left() -> void:
+	var main := _main(&"sejong")
+	await _wait(3)
+	var hero := main.get_node("Player") as Player
+	var z := DamageZone.new()
+	(hero.get_node("SkillCaster") as SkillCaster).context().add_to_world(z, hero.global_position)
+	main._freeze_result()
+	assert_bool(get_tree().paused).is_true()
+	assert_bool(z.can_process()).is_false()
+	await get_tree().create_timer(0.5, true, false, true).timeout
+	assert_float(z.modulate.a).is_equal_approx(0.0, 0.01)
+	assert_float((main.get_node("FxLayer") as CanvasItem).modulate.a).is_equal_approx(0.0, 0.01)
+	assert_float(hero.modulate.a).is_equal(1.0)
+	get_tree().paused = false
+	main.free()
