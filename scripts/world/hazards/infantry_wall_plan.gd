@@ -19,14 +19,30 @@ static func gone(d: InfantryWallSceneData, u: float, late: float = 0.0) -> float
 
 
 ## 군사마다 줄 안 자리 (x = 화면 폭 몫, y = 앞줄 뒤 화면 높이 몫). 줄마다 수가 달라 칸이 엇갈린다.
+## 뒤쪽 번호(줄마다 spare명)는 처음에 화면 옆 밖에 선 군사: 화면이 옆으로 움직이면 들어온다 (lane).
 static func slots(d: InfantryWallSceneData) -> PackedVector2Array:
 	var out := PackedVector2Array()
-	var span := 1.0 + d.margin * 2.0
-	for r in d.line_counts.size():
-		var n := d.line_counts[r]
-		for c in n:
-			out.append(Vector2(-d.margin + (c + 0.5 + d.stagger * 0.5 * (1.0 if r % 2 else -1.0) * (0.5 if r else 0.0)) / n * span, r * d.row_gap))
+	for spare in 2:
+		for r in d.line_counts.size():
+			var n := d.line_counts[r]
+			for c in d.spare if spare else n:
+				out.append(Vector2(-d.margin + (c + spare * n + 0.5 + d.stagger * 0.5 * (1.0 if r % 2 else -1.0) * (0.5 if r else 0.0)) / n * (1.0 + d.margin * 2.0), r * d.row_gap))
 	return out
+
+
+## 군사마다 제 줄이 한 바퀴 도는 폭 (화면 폭 몫, slots와 같은 차례).
+static func rounds(d: InfantryWallSceneData) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	for spare in 2:
+		for n in d.line_counts:
+			for c in d.spare if spare else n:
+				out.append((1.0 + d.margin * 2.0) * (n + d.spare) / n)
+	return out
+
+
+## 땅에 붙은 옆자리 x: 화면(가운데 mid)이 움직여도 그대로고, 화면 옆 밖으로 다 나간 군사만 반대쪽 밖에서 이어 들어온다 (줄에 빈 데가 없게).
+static func lane(x: float, mid: float, around: float) -> float:
+	return mid + wrapf(x - mid, -around * 0.5, around * 0.5)
 
 
 ## 군사마다 발을 늦게 떼는 몫 (0~lag): 이웃끼리 고르게 어긋남.

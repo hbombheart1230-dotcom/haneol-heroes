@@ -4,11 +4,13 @@ extends RefCounted
 ## AllyShow가 예고 시작에 begin(), 그릴 때마다 paint(part)를 부른다 (HULL = 적·영웅 몸 아래, FIRE = 위 — body_under일 때 둘로).
 ## 판정은 하지 않는다: 때와 자리는 sweep()의 획을 읽어 그림과 판정이 같은 순간에 닿게 한다. 순환 참조를 만들지 않게 느슨한 타입.
 
+const HOLD := 40.0  ## 디딘 발을 닿은 자리로 되돌릴 수 있는 px (더 당기면 다리가 늘어나 보인다)
+
 var show: Node2D
 var reds: SetPieceReds  # 붉은 예고에 비키기
 var _pins: Dictionary = {}  # 번호 → 처음 나타난 때의 화면 왼쪽 위
 var _sides: Dictionary = {}  # 번호 → 영웅 둘레에 처음 들어올 때 정한 비켜 갈 쪽 (±1)
-var _plants: Dictionary = {}  # 번호 → [디딤 번호, 그 발이 닿은 월드 자리, 되돌린 px, 못 되돌려 끌린 px]
+var _plants: Dictionary = {}  # 번호 → [디딤 번호, 그 발이 닿은 월드 자리, 되돌린 px, 못 되돌려 끌린 px, 그때의 비킴 양]
 var _ways: Dictionary = {}  # 번호 → [지난 틀의 월드 자리, 걸은 바퀴]
 var _eases: Dictionary = {}  # 번호 → 지금 적용 중인 비킴 양 (Vector2, 부드럽게 따라감)
 
@@ -60,9 +62,13 @@ func turn_side(i: int) -> float:
 
 
 ## 비킴 양이 한 틀에 확 바뀌지 않게(최대 most px) 목표를 부드럽게 따라간다 (신라·4군·만주 같은 방식).
-func dodge_ease(i: int, target: Vector2, most: float = 40.0) -> Vector2:
+## step = 지금 디딘 디딤 번호 (안 디뎠으면 -1): 디딘 동안은 발을 그 자리에 붙들 수 있는 만큼만 비키고, 나머지는 다음 걸음에 비킨다.
+func dodge_ease(i: int, target: Vector2, most: float = 40.0, step: int = -1) -> Vector2:
 	var old: Vector2 = _eases.get(i, Vector2.ZERO)
 	var cur := old.move_toward(old.lerp(target, 0.5), most)
+	var p: Array = _plants.get(i, [])
+	if step >= 0 and not p.is_empty() and p[0] == step:
+		cur = (p[4] as Vector2) + (cur - (p[4] as Vector2)).limit_length(HOLD - 4.0)
 	if target == Vector2.ZERO and cur.length() < 0.5:
 		_eases.erase(i)
 		return Vector2.ZERO
@@ -76,14 +82,28 @@ static func dodge_share(ahead: float, near: float, far: float) -> float:
 
 
 ## 디딘 발은 닿은 자리에 남는다: 비키거나 화면이 움직여 발이 지금 at에 그려질 때, 닿은 자리로 되돌릴 px (most 너머는 따라온다).
-func hold_foot(i: int, step: int, at: Vector2, most: float = 40.0) -> Vector2:
+func hold_foot(i: int, step: int, at: Vector2, most: float = HOLD) -> Vector2:
 	var p: Array = _plants.get(i, [])
 	if p.is_empty() or p[0] != step:
-		_plants[i] = [step, at, Vector2.ZERO, 0.0]
+		_plants[i] = [step, at, Vector2.ZERO, 0.0, _eases.get(i, Vector2.ZERO)]
 		return Vector2.ZERO
 	p[2] = ((p[1] as Vector2) - at).limit_length(most)
 	p[3] = ((p[1] as Vector2) - at - p[2]).length()
 	return p[2]
+
+
+## 화면 밖에서 자리를 옮긴 군사: 비킴과 디딤을 새로 시작한다.
+func forget(i: int) -> void:
+	_eases.erase(i)
+	_sides.erase(i)
+	_plants.erase(i)
+
+
+## 영웅이 달려들어 못 비킨 그림은 옅게 (least ~ 1): 발이 at인 그림이 영웅을 덮는 만큼. room = 옆, 위, 아래로 안 덮는 거리 px.
+static func veil(at: Vector2, hero: Vector2, room: Vector3, least: float) -> float:
+	var off := at - hero
+	var far := maxf(absf(off.x) / room.x, off.y / room.z if off.y > 0.0 else -off.y / room.y)
+	return lerpf(least, 1.0, smoothstep(0.7, 1.0, far))
 
 
 ## 발이 뜬 동안(part 0 → 1) 되돌린 몫을 서서히 푼다: 뜨는 순간 툭 튀지 않게.

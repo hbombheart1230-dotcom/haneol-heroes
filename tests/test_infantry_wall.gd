@@ -15,7 +15,7 @@ func test_data_is_consistent() -> void:
 	var n := 0
 	for r in d.line_counts:
 		n += r
-	assert_int(n).override_failure_message("줄마다 군사 수의 합 = 시트 낱 수").is_equal(d.crowd.count)
+	assert_int(n + d.line_counts.size() * d.spare).override_failure_message("줄마다 군사 수의 합 = 시트 낱 수").is_equal(d.crowd.count)
 	assert_int(d.poses.size()).is_equal(d.crowd.count)
 	var kinds := {}
 	for p in d.poses:
@@ -112,6 +112,34 @@ func test_a_spearman_stamps_on_each_drum() -> void:
 				g.at(InfantryWallPlan.gone(d, beat, late) * way + InfantryWallPlan.stamp(d, beat, late, way, g.middle(n)), 1, Vector2.UP)
 				assert_int(g.cell).override_failure_message("북 %d에 군사 %d는 눌림 칸" % [k, i]).is_equal(n)
 				assert_bool(g.grounded).is_true()
+
+
+## 화면이 옆으로 움직여도 군사는 땅에 붙어 있고, 줄에 빈 데가 없으며, 자리를 옮기는 군사는 늘 화면 밖에 있다.
+func test_lanes_stay_on_the_ground_and_leave_no_gap() -> void:
+	var d := _scene()
+	var slots := InfantryWallPlan.slots(d)
+	var rounds := InfantryWallPlan.rounds(d)
+	assert_int(slots.size()).is_equal(d.crowd.count)
+	assert_int(rounds.size()).is_equal(d.crowd.count)
+	for wide: float in [720.0, 1057.0]:  # S20 · 폴드 안쪽
+		var last := PackedFloat32Array()
+		for k in 260:
+			var mid := wide * 0.5 + k * 5.7  # 초속 342px로 옆으로 4초
+			var front := []
+			for i in slots.size():
+				var x := InfantryWallPlan.lane(slots[i].x * wide, mid, rounds[i] * wide)
+				if k and absf(x - last[i]) > 0.01:
+					assert_float(absf(last[i] - mid)).override_failure_message("화면 밖에서만 옮긴다").is_greater(wide * 0.5 + 130.0)
+					last[i] = x
+				elif k == 0:
+					last.append(x)
+				if slots[i].y == 0.0:
+					front.append(x)
+			front.sort()
+			for j in range(1, front.size()):
+				assert_float(front[j] - front[j - 1]).override_failure_message("앞줄에 빈 데").is_less(wide * 0.2)
+			assert_float(front[0]).is_less(mid - wide * 0.5)
+			assert_float(front[-1]).is_greater(mid + wide * 0.5)
 
 
 ## 영웅 앞에서 갈라질 때 한 줄로 몰리지 않는다: 둘레는 비고, 차례와 간격(절반 넘게)은 남는다.

@@ -8,6 +8,7 @@ var _crowd: SetPieceCrowd
 var _gait: SetPieceGait
 var _slots := PackedVector2Array()  ## 말마다 쐐기 안 자리 (x = 앞머리 뒤로 화면 폭 몫 음수, y = 높이 몫)
 var _order: Array[int] = []  ## 위쪽 말부터 (아래 말이 앞에 겹침)
+var _lanes := PackedFloat32Array()  ## 말마다 화면에 들어올 때 땅에 정한 높이 (월드 y, NAN = 아직 화면 밖)
 var _dust := SetPieceBatch.new()
 var _trail := SetPieceBatch.new()
 var _lances := SetPieceBatch.new()
@@ -26,6 +27,8 @@ func _init(owner_show: Node2D) -> void:
 func begin() -> void:
 	super()
 	_shook = false
+	_lanes.resize(_slots.size())
+	_lanes.fill(NAN)
 
 
 func _make_slots() -> void:
@@ -44,12 +47,16 @@ func _make_slots() -> void:
 
 
 ## 이 말이 u 때에 발을 딛는 자리 (월드). 앞머리 = 판정 획의 머리를 달리는 쪽으로 그대로 이어 간 자리.
+## 위아래는 화면에 들어올 때의 땅에 붙는다: 영웅이 위아래로 달려도 발이 끌리지 않고, 아직 밖에 있는 말만 지금 화면을 따른다.
 func foot(i: int, u: float, v: Rect2) -> Vector2:
 	var s := sweep().strokes[0]
 	var head := _head(s, u, v.size)
 	var slot := _slots[i]
 	var fwd := (head.x - s.at(0.0, v.size).x) / v.size.x  # 지금까지 나아간 화면 폭 몫
-	return v.position + head - Vector2(d.nose_back, 0.0) + Vector2(slot.x + (_crowd.speed[i] - 1.0) * fwd * d.drift * 4.0 + _crowd.shift[i].x / v.size.x, slot.y + _crowd.shift[i].y / v.size.y) * v.size
+	var at := v.position + head - Vector2(d.nose_back, 0.0) + Vector2(slot.x + (_crowd.speed[i] - 1.0) * fwd * d.drift * 4.0 + _crowd.shift[i].x / v.size.x, slot.y + _crowd.shift[i].y / v.size.y) * v.size
+	if i < _lanes.size() and not is_nan(_lanes[i]):
+		at.y = _lanes[i]
+	return at
 
 
 ## 획의 머리: 끝점 안은 판정과 같고, 끝점을 지난 뒤는 같은 빠르기로 그대로 나간다 (꼬리가 다 빠질 때까지).
@@ -74,7 +81,15 @@ func paint(_part: int) -> void:
 	_crowd.open()
 	_lances.open()
 	_shadows.open()
+	var row_y := {}
 	for i in _order:
+		var at := foot(i, u, v)
+		if is_nan(_lanes[i]) and at.x > v.position.x - 260.0:
+			_lanes[i] = at.y
+		row_y[i] = at.y
+	var order := _order.duplicate()
+	order.sort_custom(func(a: int, b: int) -> bool: return row_y[a] < row_y[b])
+	for i: int in order:
 		var at := foot(i, u, v)
 		var sc: float = _crowd.scale[i]
 		var stride := _gait.g.stride * sc
@@ -92,7 +107,7 @@ func paint(_part: int) -> void:
 		_shadows.quad(at + under + hold, d.hoof_size * sc * near, 0.0, Color(d.hoof_color, d.hoof_color.a * near))  # 발굽 바로 밑
 		var n: int = row * _crowd.d.cells.x + _gait.cell
 		var cs: Vector2 = _crowd.d.size * sc
-		_crowd.quad(n, Transform2D(0.0, at), Rect2(-_crowd.d.foot * cs, cs), Color.WHITE, Rect2(0, 0, 1, 1), _gait.low(pull))
+		_crowd.quad(n, Transform2D(0.0, at), Rect2(-_crowd.d.foot * cs, cs), Color(1.0, 1.0, 1.0, veil(at, _hero(), Vector3(190.0, 140.0, 150.0), d.hero_fade)), Rect2(0, 0, 1, 1), _gait.low(pull))
 		if i < 3:
 			_lance(at, sc)
 	_shadows.flush(show._cv, d.shadow)
@@ -107,7 +122,7 @@ func _around_hero(at: Vector2, i: int) -> Vector2:
 	var share := dodge_share(at.x - hero.x, 150.0, d.dodge_from)
 	var side := dodge_side(i, 1.0 if (dy > 0.0 or (absf(dy) < 1.0 and i % 2 == 0)) else -1.0, share > 0.0)
 	var room := d.hero_clear * (1.67 if side > 0.0 else 1.55)  # 위로 비킨 말은 발굽 그림자가 영웅 머리에 얹히지 않게 영웅 키만큼
-	at.y += dodge_ease(i, Vector2(0.0, maxf(room - side * dy, 0.0) * side * share), d.dodge_step).y
+	at.y += dodge_ease(i, Vector2(0.0, maxf(room - side * dy, 0.0) * side * share), d.dodge_step, _gait.steps if _gait.grounded else -1).y
 	return at
 
 

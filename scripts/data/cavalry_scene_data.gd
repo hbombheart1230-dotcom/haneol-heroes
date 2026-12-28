@@ -14,6 +14,7 @@ extends SetPieceSceneData
 @export var nose_back: float = 100.0  ## 그림을 판정 머리보다 이만큼(px) 뒤로 물림 → 말 코·창끝이 닿을 때 졸병이 쓰러짐
 @export var drift: float = 0.05  ## 나아간 거리가 말마다 다른 폭 (화면 폭 몫)
 @export var hero_clear: float = 100.0  ## 영웅 둘레 이만큼(px)은 비우고: 안에 든 말은 위·아래로 비켜 지나간다 (그림만, 쐐기·판정·때 그대로)
+@export_range(0.0, 1.0) var hero_fade: float = 0.4  ## 영웅이 달려들어 못 비킨 말은 이만큼 옅게
 @export var dodge_from: float = 1100.0  ## 영웅에게 이만큼(px) 다가왔을 때부터 조금씩 위·아래로 비킨다 (여러 걸음에 나눠)
 @export var dodge_step: float = 12.0  ## 한 틀에 비키는 한도 (px)
 @export var shadow: Texture2D  ## 발밑 먹 번짐 (말마다 제 크기)

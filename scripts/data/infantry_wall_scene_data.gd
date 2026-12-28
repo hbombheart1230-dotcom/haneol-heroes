@@ -5,8 +5,9 @@ extends SetPieceSceneData
 ## 판정은 판정 획 하나(strokes[0]) 그대로: 수를 줄여도 쓸리는 자리·때·피해는 같다. 먼지·물보라는 있던 붓 그림.
 
 @export var crowd: SetPieceCrowdData  ## 시트: 세로 줄 = 자세, 가로 = 걸음 칸
-@export var line_counts: PackedInt32Array = PackedInt32Array([6, 5, 5])  ## 앞줄부터 줄마다 선 군사 수 (합 = crowd.count)
-@export var poses: PackedInt32Array = PackedInt32Array([0, 2, 1, 0, 2, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0])  ## 군사마다 시트의 줄 (0 방패 · 1 창 · 2 깃발). 깃발은 앞줄에: 뒤에 서면 앞사람에 묻힌다
+@export var line_counts: PackedInt32Array = PackedInt32Array([6, 5, 5])  ## 앞줄부터 줄마다 선 군사 수 (합 + 줄마다 spare = crowd.count)
+@export var spare: int = 2  ## 줄마다 화면 옆 밖에 더 선 군사: 영웅이 옆으로 달리면 들어온다 (군사는 땅에 붙어 있다)
+@export var poses: PackedInt32Array = PackedInt32Array([0, 2, 1, 0, 2, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 1, 2, 0, 1, 1, 0])  ## 군사마다 시트의 줄 (0 방패 · 1 창 · 2 깃발). 깃발은 앞줄에: 뒤에 서면 앞사람에 묻힌다
 @export var row_gap: float = 0.105  ## 줄 간격 (화면 높이 몫, 뒤쪽 = 아래)
 @export var stagger: float = 0.5  ## 홀수 줄이 비켜 선 몫 (칸 폭 대비)
 @export var margin: float = 0.02  ## 화면 양옆 밖으로 넘치는 폭 (화면 폭 몫)
@@ -24,6 +25,8 @@ extends SetPieceSceneData
 @export var after: float = 0.8
 @export var shake: float = 0.25  ## 북마다 한 번
 @export var hero_clear: float = 120.0  ## 영웅 둘레 이만큼은 비우고 지나감 (px)
+
+@export_range(0.0, 1.0) var hero_fade: float = 0.4  ## 영웅이 달려들어 못 비킨 군사는 이만큼 옅게
 
 @export_group("발밑 붓 먼지 (땅)")
 @export var dust_tex: Texture2D  ## 마른 붓 흙먼지 (가로 그림, 왼쪽이 뭉침)
