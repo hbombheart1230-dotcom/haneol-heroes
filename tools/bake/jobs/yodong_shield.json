@@ -2,6 +2,7 @@
   "name": "yodong_shield",
   "model": "res://assets/models/meshy/yodong_shieldman_new/web.glb",
   "ortho_size": 2.2,
+  "stride_m": 1.32,
   "frame": 160,
   "style": "ink",
   "ink": {
