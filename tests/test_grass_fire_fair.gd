@@ -108,3 +108,13 @@ func test_a_real_floor_warning_spares_the_hero_until_it_is_gone() -> void:
 	_f._physics_process(DT)
 	assert_int(_f.view.hush.count(1)).is_equal(0)
 	assert_float(Array(_f.grid.calm).max() as float).is_equal(0.0)
+
+
+## 작은 불의 너비는 크기가 바뀌는 동안 이어진다 (36 검토: 0.6에서 툭 바뀌었다).
+func test_flame_breadth_never_jumps() -> void:
+	for luck: float in [0.0, 0.5, 1.0]:
+		assert_float(FireView.breadth(0.6, luck, 0.0)).is_equal_approx(1.0, 0.001)
+		for i in 100:
+			var a := FireView.wide(i * 0.01) * FireView.breadth(i * 0.01, luck, 0.0)
+			assert_float(absf(FireView.wide(i * 0.01 + 0.01) * FireView.breadth(i * 0.01 + 0.01, luck, 0.0) - a)).is_less(1.6)
+	assert_float(FireView.breadth(0.25, 1.0, 0.0)).is_greater(FireView.breadth(0.25, 0.0, 0.0) * 2.0)

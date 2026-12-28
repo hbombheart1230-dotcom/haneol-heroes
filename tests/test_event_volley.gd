@@ -191,6 +191,15 @@ func test_hwacha_fire_is_scattered_inside_the_lane() -> void:
 		high[snappedf(f[1], 0.01)] = true
 		assert_float(f[10]).is_greater(0.1)
 	assert_int(high.size()).is_greater(n._all.size() / 3)
+	var l0 := d.flare.layers[0] as FlareTonguesData
+	var spots := {}
+	for i in 12:  # 같은 가닥 하나를 거듭 흩으면 자리·키·때가 다 달라진다
+		var f: Array = [Vector2.ZERO, 1.0, 1.0, 0.0, 0.0, 0.5]
+		StageFlareFx.scatter(f, l0)
+		assert_float(f[4]).is_between(0.0, l0.loose.w)
+		assert_float(f[5] - f[4]).is_equal_approx(0.5, 0.001)
+		spots[[f[0], f[1], f[4]]] = true
+	assert_int(spots.size()).is_greater(10)
 	for p in ["arrow_flare", "shell_flare", "shell_flare_deck", "shell_flare_row"]:
 		for l: FlareTonguesData in (load("res://data/vfx/stage/%s.tres" % p) as StageFlareData).layers:
 			assert_that(l.loose).is_equal(Vector4.ZERO)

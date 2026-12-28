@@ -199,11 +199,16 @@ func _grow(i: int, dt: float, out: Array) -> void:
 			s.x *= lerpf(1.0, half * 2.0 / c * lerpf(0.4, 1.0, lot(i, j + TUFTS)), ox)  # 트인 옆의 불길이 한 줄로 서지 않게 (33), 위아래도 (34)
 			s.y *= lerpf(1.0, lerpf(0.4, 1.0, lot(i, j + TUFTS * 2)), oy)
 			s = s.limit_length(lerpf(c, c * 0.38, minf(ox, oy)))  # 두 쪽이 트인 모서리는 둥근 선 안에
-			out.append([g.at[i] + s, size, _seed + k * 0.37, lerpf(lerpf(0.55, 1.7, lot(i, j + TUFTS * 4)), 1.0, maxf(ox, oy))])  # 안쪽 작은 불은 혀 하나짜리부터 셋짜리까지 (36: 똑같은 두 혀가 칸마다 되풀이됐다)
+			out.append([g.at[i] + s, size, _seed + k * 0.37, breadth(size, lot(i, j + TUFTS * 4), maxf(ox, oy))])  # 안쪽 작은 불은 혀 하나짜리부터 셋짜리까지 (36: 똑같은 두 혀가 칸마다 되풀이됐다)
 
 
 static func wide(size: float) -> float:
 	return lerpf(26.0, 66.0, size)
+
+
+## 작은 불의 너비를 흩는 몫 (순수): 트인 가장자리(open 1)와 큰 불(0.6부터)은 1. 그 사이는 이어져 이웃이 붙을 때 툭 바뀌지 않는다.
+static func breadth(size: float, luck: float, open: float) -> float:
+	return lerpf(lerpf(0.55, 1.7, luck), 1.0, maxf(open, clampf((size - 0.3) / 0.3, 0.0, 1.0)))
 
 
 ## 불길 하나의 크기 (순수): u = 칸 안 자리 (-0.5~0.5), side = 왼·오른·위·아래 가장자리 (FireGrid.edge), luck = lot, first = 안쪽에도 꼭 하나는 서는 불, inner = 안쪽 불의 크기 제비 (lot은 꼭 서는 불이면 늘 커서 다 같은 크기였다, 36).
@@ -222,7 +227,7 @@ func _raise(tufts: Array, next: PackedInt32Array) -> void:
 	for f: Array in tufts:
 		var k: float = f[1]
 		var small := FireArt.SMALL if k < 0.6 else 0
-		art.flame(f[0], wide(k) * (float(f[3]) if small else 1.0), FireArt.TALL * lerpf(0.12, 1.0, k), 1.0, FireArt.LEFT | FireArt.RIGHT | FireArt.FULL | small, f[2])
+		art.flame(f[0], wide(k) * float(f[3]), FireArt.TALL * lerpf(0.12, 1.0, k), 1.0, FireArt.LEFT | FireArt.RIGHT | FireArt.FULL | small, f[2])
 	for i in next:
 		art.wisp(fire.grid.at[i] + _spot[i * TUFTS + 2] * 0.4 + Vector2(0.0, fire.data.cell * 0.12), fire.grid.smoke_part(i), i * 0.37)
 	if fire.ember >= 0:  # 떨어지는 불씨: 꼬리를 끄는 불덩이

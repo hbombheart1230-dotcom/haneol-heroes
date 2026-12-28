@@ -64,7 +64,8 @@ static func scatter(f: Array, l: FlareTonguesData) -> void:
 	var k := 1.0 + VfxRng.range_f(-l.loose.z, l.loose.z)
 	f[1] *= k
 	f[2] *= lerpf(k, 1.0, 0.4)
-	var wait := VfxRng.range_f(0.0, l.loose.w)
+	var late := VfxRng.f()
+	var wait := l.loose.w * late * late  # 많은 가닥은 맞는 틀에 바로, 몇은 늦게
 	f[4] += wait
 	f[5] += wait
 
