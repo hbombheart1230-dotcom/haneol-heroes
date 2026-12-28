@@ -102,14 +102,14 @@ vec4 ground() {
 	// 재: 붓 결만 남아 옅어진다
 	if (has.y > 0.001) {
 		float left = sum.b / has.y;
-		float fresh = smoothstep(0.4, 1.0, left);  // 막 꺼진 자리는 숯이 짙게 남아 둘레의 불이 테두리로 떠 보이지 않는다 (37)
-		float heart = 1.0 - smoothstep(0.0, 0.32, sum.r);  // 불에서 먼 한가운데부터 비어 바깥으로 번진다 (둘레의 불에 네모 구멍이 안 남게)
-		float thin = mix(0.60, 0.24, left) + 0.16 * heart * (1.0 - fresh * fresh);  // 붓 결 사이로 바닥이 비치고, 옅은 데부터 군데군데 사라진다
+		float thin = mix(0.72, 0.34, left);
 		float ad = (sum.r + has.y - 0.5) * cell + rag * 0.8 - 8.0;  // 재에는 판정이 없다: 칸 안쪽에서 풀어진다
 		float strand = hair * 0.55 + big(wp * 0.011 + 0.3) * 0.25 + big(wp * 0.04) * 0.20;
 		float a = smoothstep(thin, thin + 0.16, strand) * smoothstep(-10.0, 30.0, ad) * smoothstep(0.0, 0.35, left) * smoothstep(0.0, 0.4, has.y);
-		a *= 1.0 + 0.45 * fresh;
-		o = over(o, mix(ink_col.rgb, ash_dark.rgb, (0.25 + 0.3 * strand) * (1.0 - 0.7 * fresh)), a * 0.55);
+		o = over(o, mix(ink_col.rgb, ash_dark.rgb, 0.25 + 0.3 * strand), a * 0.55);
+		// 막 꺼진 자리의 숯: 불에서 먼 한가운데부터 둥글게 비어 바깥으로 번진다 (37: 한꺼번에 비면 네모 구멍과 불 액자가 남았다). 불빛은 없다
+		float gone = smoothstep(-0.12, 0.22, (1.0 - left) * 3.4 - sum.r * 3.0 - 0.2 + (big(wp * 0.009 + 0.2) - 0.5) * 1.2 + (bit - 0.5) * 0.5);
+		o = over(o, ink_col.rgb * 0.9, (1.0 - gone) * (0.78 + 0.14 * hair) * smoothstep(-14.0, 6.0, ad) * smoothstep(0.0, 0.3, has.y));
 	}
 	// 곧 붙을 칸: 풀이 짙게 그을리고 바깥 가장자리에 불씨가 띄엄띄엄
 	if (has.x > 0.001) {
