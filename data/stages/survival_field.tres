@@ -64,3 +64,4 @@ prop_textures = Array[Texture2D]([ExtResource("p_flags"), ExtResource("p_spears"
 picture_props_per_mpx = 3.2
 clear_radius = 300.0
 seed = 4800
+hurt_blink_alpha = 0.7

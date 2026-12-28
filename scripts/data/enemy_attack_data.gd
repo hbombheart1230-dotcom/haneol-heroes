@@ -278,6 +278,8 @@ enum LeapStyle { JUMP, BURROW }
 @export_group("묶기·여러 자리·세우기 (우두머리 뽑기 기술)")
 ## 맞은 영웅을 이만큼(초) 묶는다: 걷기만 멈추고 내닫기로 풀린다 (CcGuard 버팀: 버팀 중엔 누구의 묶기도 안 걸림). 0이면 없음.
 @export var root_time: float = 0.0
+## 묶고 끄는 줄이 쇠가 아니면 그 모습 (37, ChainSnareFx): 밧줄·덩굴. 비면 전장의 쇠사슬 (EliteBrushData.chain). 그림만.
+@export var bind_look: ChainLinksData
 ## 예고와 같은 시각에 다른 자리에서도 터지는 표시 (화약 단지·불배, BossMark). 비면 없음.
 @export var marks: BossMarkData
 ## 적장 꾸러미(CommanderKit)가 큰·작은 공격으로 바꾸지 않는다: 예고·피해를 자료 그대로 (4군 궁수 화살 비 — 안 그러면 최대 체력의 40·55·80%).

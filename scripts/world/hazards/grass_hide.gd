@@ -15,6 +15,7 @@ var ambushes: int = 0
 var ambush_damage: int = 0
 
 var _decoy: Node2D
+var _dimmed := false  # 지금 영웅 몸을 비치게 해 둠
 var _fooled: Array[Enemy] = []
 var _hooked := {}
 var _dealing: bool = false
@@ -51,6 +52,9 @@ func _exit_tree() -> void:
 		if is_instance_valid(en) and en.target == _decoy:
 			en.target = p if is_instance_valid(p) else null
 	_fooled.clear()
+	var view := (p as Player).get_node_or_null("PlayerView") as CanvasItem if is_instance_valid(p) else null
+	if view and _dimmed:  # 숨은 채 다음 구역으로 가면 풀숲이 없는 곳에서도 비친 몸이 남았다 (37)
+		view.modulate.a = 1.0
 
 
 func report() -> Dictionary:
@@ -85,7 +89,8 @@ func _physics_process(delta: float) -> void:
 	var view := p.get_node_or_null("PlayerView") as CanvasItem
 	if view:
 		var flown := p.hinder != null and p.hinder.lift() > 0.0  # 튕겨 떠 있는 몸은 풀 위라 또렷하게 (숨음 셈은 그대로, 33)
-		view.modulate.a = data.hidden_alpha if state.hidden() and not flown else 1.0
+		_dimmed = state.hidden() and not flown
+		view.modulate.a = data.hidden_alpha if _dimmed else 1.0
 	# 풀잎은 영웅이 곁에 있는 덩이만 흔들린다 (초당 20번, 2026-12-03 사용자 '끊김 부르는 배경 움직임은 최소로').
 	# 곁에 없는 덩이는 멈춘 그림이라 한 번 그린 그대로 둔다 (덩이마다 노드라 화면이 옮겨 가도 다시 그리지 않는다, 끊김 12-07).
 	var stir := stirring(p.global_position)

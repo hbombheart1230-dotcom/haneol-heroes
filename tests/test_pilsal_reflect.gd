@@ -197,3 +197,70 @@ func test_text_always_goes_away() -> void:
 			left -= BigBeatCueView.real_step(scale / 60.0, scale)
 			frames += 1
 		assert_int(frames).override_failure_message("배율 %s: %d틀" % [scale, frames]).is_less(130)
+
+
+## 날아가는 불화살 하나를 세운다 (영웅에게서 dy 아래 = 이미 지나감, 위 = 오는 중).
+func _shot(r: Array, dy: float) -> EnemyArrow:
+	var a := EnemyArrow.new()
+	a.direction = Vector2.DOWN
+	a.setup(r[0], (r[0] as Player).global_position + Vector2(0, dy), _d().shot)
+	a.shooter = r[2]
+	a.set_meta(BossPilsalAnswer.SHOT, true)
+	a.add_to_group(BossPilsalAnswer.GROUP)
+	r[1].add_child(a)
+	a.set_physics_process(false)
+	return a
+
+
+## 셀 수 없게 되면 '되받아쳐라'가 화면에서 걷힌다 (37): 불화살이 더 오면 '내달려라', 다 지나갔으면 글 없음, 뒤쫓아 되받아 다시 되면 수가 돌아온다.
+## 지옥(푸는 법을 안 말하는 판)은 '내달려라' 없이 수만 걷고, 아직 안 쏜 꺼진 발은 셀 수 있는 발로 치지 않는다.
+func test_the_words_change_when_the_count_is_out_of_reach() -> void:
+	for level: int in [0, 2]:
+		var r := _boss_with_hero()
+		var e: Enemy = r[2]
+		e.difficulty_mode = level
+		e.set_meta(BossPilsalAnswer.UNTIL, EnemyAttack.now_sec() + 6.0)
+		PilsalReflectAnswer.start(e, _d())
+		e.set_meta(BossPilsalAnswer.NEXT_SHOT, INF)
+		e.remove_meta(PilsalReflectAnswer.DUD_NTH)
+		e.remove_meta(PilsalReflectAnswer.COUNT_AT)
+		var need := _d().reflect_need(level)
+		var count := ("되받아쳐라 0/%d" if level == 0 else "0/%d") % need
+		e.set_meta(BossPilsalAnswer.SHOTS_LEFT, need - 1)
+		var a := _shot(r, -100.0)
+		PilsalReflectAnswer.tick(e)
+		assert_str(BigBeatCueView.of(e).stagger_word).is_equal(count)  # 오는 것까지 받으면 된다
+		a.global_position.y += 300.0  # 지나갔다
+		PilsalReflectAnswer.tick(e)
+		if level == 0:
+			assert_str(BigBeatCueView.of(e).stagger_word).is_equal("내달려라")
+		else:
+			assert_object(BigBeatCueView.of(e)).is_null()
+		a.global_position.y -= 300.0
+		PilsalReflectAnswer.tick(e)
+		assert_str(BigBeatCueView.of(e).stagger_word).is_equal(count)  # 다시 된다
+		a.free()
+		e.set_meta(BossPilsalAnswer.SHOTS_LEFT, 0)
+		PilsalReflectAnswer.tick(e)
+		assert_object(BigBeatCueView.of(e)).is_null()  # 올 것이 없다
+		var all := BossPilsalAnswer.data_of(e).count
+		e.set_meta(BossPilsalAnswer.SHOTS_LEFT, need)
+		assert_int(PilsalReflectAnswer.late(e)).is_equal(PilsalReflectAnswer.Late.NO)
+		e.set_meta(PilsalReflectAnswer.DUD_NTH, all - 1)
+		assert_int(PilsalReflectAnswer.late(e)).is_equal(PilsalReflectAnswer.Late.SHOTS)
+		BossPilsalAnswer.clear(e)
+		assert_bool(e.has_meta(PilsalReflectAnswer.LATE)).is_false()
+
+
+func test_the_late_word_is_warmed() -> void:
+	var stage: StageTheme = null
+	for file in DirAccess.get_files_at("res://data/stages"):
+		var s := load("res://data/stages/" + file.trim_suffix(".remap")) as StageTheme if file.trim_suffix(".remap").ends_with(".tres") else null
+		if s and s.boss and s.boss.id == &"silla_relief_chief":
+			stage = s
+	assert_object(stage).is_not_null()
+	var px := 0
+	for t: Array in BossTextWarm.texts(TextWarm.bosses(stage)):
+		if int(t[2]) == PilsalReflectAnswer.LATE_PX and "내" in String(t[1]) and "달" in String(t[1]) and "려" in String(t[1]):
+			px = int(t[2])
+	assert_int(px).is_equal(PilsalReflectAnswer.LATE_PX)

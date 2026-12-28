@@ -187,6 +187,11 @@ func add_label(pos: Vector2, text: String, color: Color, size: int = -1, dur_mul
 		"dur": d.number_time * 1.3 * dur_mult, "color": color, "w": w, "rim": outline if outline > 0 else d.number_outline, "tag": tag})
 
 
+## 이 이름표를 단 글이 떠 있나.
+func has_tag(tag: StringName) -> bool:
+	return _fx.any(func(f: Dictionary) -> bool: return f.get("tag", &"") == tag)
+
+
 ## 이 이름표를 단 글을 바로 거둔다 (필살 답 글 PilsalWhy: 늘 하나만 떠 있다).
 func _drop_tag(tag: StringName) -> void:
 	for i in range(_fx.size() - 1, -1, -1):

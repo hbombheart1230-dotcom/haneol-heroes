@@ -343,7 +343,7 @@ func _draw_strip(s: Dictionary) -> void:
 	var seed := int(absf(a.x) * 7.0 + absf(a.y) * 13.0)  # 칼질 띠: 띠마다 다르게 갉아짐
 	var shown := d.length() * k
 	var tw := float(tex.get_width())
-	draw_set_transform(a, d.angle(), Vector2.ONE)
+	draw_set_transform(a, d.angle(), Vector2(1.0, float(s.get("flip", 1.0))))  # -1 = 흔들림을 거꾸로 (StripWeight)
 	if sw and sw.joined:
 		BossBrush.ribbon(get_canvas_item(), tex, d.length(), k, w, sw, t, seed, data.ink_color(br, 1.0) if data else Color(br, 0.0, 0.0))
 		return

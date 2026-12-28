@@ -169,6 +169,10 @@ extends Resource
 ## 이 원소를 입은 정예·중장이 친 순간의 붓 호 색 (36, TroopHitFx): 이미 쓰는 색표와 그 칸 이름 (core·body·deep). 비면 예전 크림빛.
 @export var hit_tone: FlowPaletteData
 @export var hit_shade: StringName = &"body"
+## 그 호의 앞날(나아가는 끝)만 이 칸 색으로 (37, 만주: 바닥과 같은 갈색이라 그림자로 읽혔다). 비면 한 톤.
+@export var hit_edge: StringName = &""
+## 그 호의 진하기 (37, 만주: 비치면 노란 바닥이 배어 올리브색 그림자가 됐다). 0 = 공용 (TroopHitData.arc_color 알파).
+@export var hit_alpha: float = 0.0
 ## 이 무대 정예·중장의 제 붓 획 (35, EliteBrush): 베기·밀쳐내기·돌진·일섬. 비면 예전 그림.
 @export var elite: EliteBrushData
 

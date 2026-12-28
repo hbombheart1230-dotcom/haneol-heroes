@@ -18,8 +18,8 @@ width = 44.0
 damage = 19
 cooldown = 2.0
 recovery = 0.6
-strike_cell = 5
-peak_cell = 3
+strike_cell = 4
+peak_cell = 2
 
 [resource]
 script = ExtResource("1_enemy")

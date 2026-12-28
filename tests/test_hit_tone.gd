@@ -47,7 +47,7 @@ func test_every_stage_has_a_tone_not_red_or_purple() -> void:
 		var c := TroopHitFx.arc_tone(d, _el(id))
 		assert_object(_el(id).hit_tone).override_failure_message(id).is_not_null()
 		assert_bool(c.is_equal_approx(d.arc_color)).override_failure_message(id).is_false()
-		assert_float(c.a).is_equal_approx(d.arc_color.a, 0.001)
+		assert_float(c.a).is_equal_approx(TroopHitFx.arc_alpha(d, _el(id)), 0.001)
 		if c.s > 0.25:
 			assert_float(_hue_far(c.h, 0.0)).override_failure_message(id + " 빨강").is_greater(0.04)
 			assert_float(_hue_far(c.h, 0.79)).override_failure_message(id + " 보라").is_greater(0.1)

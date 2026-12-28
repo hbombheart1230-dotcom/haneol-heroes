@@ -241,3 +241,4 @@ edge_bank = ExtResource("bank")
 solid_props = PackedStringArray("ojuk_clump_a", "giwa_wall", "toenmaru", "onggi_jars", "rock_a", "rock_b", "inkstone")
 step_fx = ExtResource("step_fx")
 element = ExtResource("stage_element")
+hurt_blink_alpha = 0.7

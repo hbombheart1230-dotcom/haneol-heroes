@@ -9,7 +9,7 @@ static func draw(e: Enemy) -> void:
 		_telegraph(e)
 		return
 	EnemyAura.draw(e)  # 먹물 장판은 맨 아래
-	BossInk.draw_ring(e, Vector2(0, e.body_radius * 0.7), e.body_radius * EnemySprite.look(e) * Feedback.feel_data().enemy_shadow_scale)  # 우두머리 먹 고리: 예고 채움 아래
+	BossInk.draw_ring(e, Vector2(0, e.body_radius * 0.7 + FixedGiant.sink(e)), e.body_radius * EnemySprite.look(e) * Feedback.feel_data().enemy_shadow_scale)  # 우두머리 먹 고리: 예고 채움 아래
 	_telegraph(e)
 	var r := e.body_radius
 	var id: StringName = e.data.id if e.data else &"chaser"
@@ -24,7 +24,7 @@ static func draw(e: Enemy) -> void:
 		var air := AirLook.shadow(e)  # 띄워진 몸: 그림자는 땅에 남아 작고 옅게
 		if RisingRockFx.raised(e) > 0.0:
 			air.y *= 0.2  # 바위에 올라선 몸: 그림자가 받치는 바위를 시커멓게 덮었다 (33)
-		Ink.weight_shadow(e, Vector2(0, r * 0.7), rr * feel.enemy_shadow_scale * (feel.boss_shadow_scale if boss else 1.0) * air.x,
+		Ink.weight_shadow(e, Vector2(0, r * 0.7 + FixedGiant.sink(e)), rr * feel.enemy_shadow_scale * (feel.boss_shadow_scale if boss else 1.0) * air.x,
 			minf(lerpf(feel.enemy_shadow_alpha, feel.enemy_shadow_alpha_big, big) * (feel.boss_shadow_alpha if boss else 1.0), 0.9) * air.y, Transform2D.IDENTITY, boss)
 	if e.sprite:
 		return  # 몸은 구워진 스프라이트가 그린다

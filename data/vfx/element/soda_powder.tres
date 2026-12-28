@@ -6,6 +6,7 @@
 ; 기술 그림만 — 몸 분위기(옷자락 불·그을린 바닥)는 거인 세션 몫이라 건드리지 않음. 판정·박자·수치·예고 모양 그대로.
 
 ; 12-23 (사용자 "추가 효과 그림들 너무 다 덩어리들이잖아"): 해적칼 쓸기 = 초승달 그림·긁힌 자국 없이 엔진이 그리는 불의 띠 하나 (cone_flow, FlowRibbonFx).
+[ext_resource type="Resource" path="res://data/vfx/element/elite/tsushima.tres" id="elite"]
 [ext_resource type="Resource" path="res://data/vfx/band/troop_powder.tres" id="stage_band"]
 [ext_resource type="Resource" path="res://data/vfx/ramp/element_powder.tres" id="r_move"]
 [ext_resource type="Resource" path="res://data/vfx/flow/soda_land.tres" id="flow_land"]
@@ -213,6 +214,7 @@ paint_from = -0.43
 
 [resource]
 script = ExtResource("1_set")
+elite = ExtResource("elite")
 hit_tone = ExtResource("hit_tone")
 hit_shade = &"deep"
 frenzy = ExtResource("frenzy_el")

@@ -105,6 +105,6 @@ pilsal_must_hit = true
 pilsal_range_kind = 10
 pilsal_range_exit = 160.0
 pilsal_range_prefer = PackedFloat32Array(90)
-pilsal_lock_text = "금 사이로"
+pilsal_lock_text = "금 사이로 내달려라"
 pilsal_answer = ExtResource("pa_answer")
 pilsal_field = ExtResource("blow_field")

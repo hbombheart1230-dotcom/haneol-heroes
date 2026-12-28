@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ChainLinksData" format=3]
+
+; 밧줄 올가미 (37: 여진 올가미·올가미 화살): 갈로한 올가미와 같은 꼰 줄 그리기, 끝 고리가 허리에 감긴다.
+[ext_resource type="Script" path="res://scripts/data/chain_links_data.gd" id="1_cl"]
+
+[resource]
+script = ExtResource("1_cl")
+strand_px = 14.0
+strand = Color(1, 1, 1, 1)
+loop = Vector2(25, 9)
+points = 14
+shadow_alpha = 0.5
+gravity = 500.0
+slack_bite = 1.01
+bite_shake_t = 0.3

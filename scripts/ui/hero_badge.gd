@@ -11,6 +11,7 @@ const HP_W := 230.0
 const HP_H := 18.0
 const POP_TIME := 0.7
 const LEVEL_TIME := 1.3
+const LEVEL_DROP := 130.0  # 체력 띠에서 "경지 오름" 밑줄까지
 const LABELS := {&"combo": "연타", &"evade": "회피", &"counter": "반격", &"charge": "충전"}
 
 var progress: RunProgress
@@ -38,7 +39,20 @@ func on_scored(kind: StringName, amount: int) -> void:
 			pops.pop_front()
 
 
+## 경지가 오른 묶음 (EnemyBars가 글 자리를 본다).
+static var _risen: WeakRef
+
+
+## "경지 오름" 두 줄이 지금 차지하는 화면 자리 (안 떠 있으면 빈 자리). 그 자리에 든 적 이름표는 쉰다 (대마도 중장, 12-29).
+static func level_box() -> Rect2:
+	var b := _risen.get_ref() as HeroBadge if _risen else null
+	if b == null or b.level_t <= 0.0 or b.level_wait or FoePairLook.loud():
+		return Rect2()
+	return Rect2(20.0, ORIGIN.y + R + 18.0 + HP_H + LEVEL_DROP - 50.0, 360.0, 90.0)
+
+
 func on_level_up(_level: int) -> void:
+	_risen = weakref(self)
 	level_t = LEVEL_TIME
 	card_pulse = 0.6
 
@@ -118,7 +132,7 @@ func draw(c: CanvasItem, kills: int) -> void:
 			Color(UiStyle.GOLD, minf(k * 2.0, 1.0)), -1, Color(0, 0, 0, 0.7 * k), 4)
 		y += 24.0
 	if level_t > 0.0 and not level_wait:
-		_draw_level_up(c, Vector2(x, hp_r.end.y + 130.0))
+		_draw_level_up(c, Vector2(x, hp_r.end.y + LEVEL_DROP))
 
 
 func _draw_portrait(c: CanvasItem, ctr: Vector2) -> void:

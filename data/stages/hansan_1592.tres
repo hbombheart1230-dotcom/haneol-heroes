@@ -205,3 +205,4 @@ occluder = ExtResource("occ")
 edge_bank = ExtResource("bank")
 solid_props = PackedStringArray("brazier", "cannon", "mast_sail", "crates_arrows", "shields")
 step_fx = ExtResource("step_fx")
+hurt_blink_alpha = 0.65

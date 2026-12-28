@@ -1,5 +1,5 @@
 extends SetPiecePainter
-## 4군 숲 매복 (33, AmbushSceneData): 양옆 숨는 곳(구역마다 다름, AmbushCovers)이 흔들림 → 숨 멈춤 → 군사들이 튀어나와 저마다 한 적 앞에 멈춰 벰 → 다시 차고 나가 반대쪽으로.
+## 4군 숲 매복 (33, AmbushSceneData): 양옆 숨는 곳(구역마다 다름, AmbushCovers)이 흔들림 → 숨 멈춤 → 군사들이 튀어나와 저마다 한 적 앞에 멈춰 칼을 들고 기다렸다 벰 → 겨눈 채 섰다가 나온 쪽으로 물러남.
 ## 군사는 땅에 붙어 있다 (처음 화면 자리에 박음). 달리기는 RunGait: 나간 거리로 칸을 넘기고 닿은 발은 땅에 박는다. 군사는 셋(칼·창·큰 칼). 그리기: 그림자·먼지·군사·칼 붓획 각각 한 번 + 숨는 곳 그림마다 한 번.
 
 const FAR := 1.0e9
@@ -62,7 +62,7 @@ func _men_paint(u: float, burst: float, o: Vector2, size: Vector2) -> void:
 	for b in [_dust, _cuts]:
 		b.open()
 	_crowd.open()
-	if u < burst - 0.12:
+	if u < burst - 0.4:
 		return
 	if _men.is_empty():
 		_men = AmbushPlan.make(d, sweep(), _foes(o, size, false), size, _foes(o, size, true))
@@ -76,13 +76,15 @@ func _men_paint(u: float, burst: float, o: Vector2, size: Vector2) -> void:
 	_at.resize(_men.size())
 	var lag := view().position - o
 	var order: Array[int] = []
+	var stands: Array[bool] = []
 	for i in _men.size():
+		stands.append(_cut[i] >= 0)
 		var m := _men[i]
-		if u < m.hit_u:
-			_follow(m, o)
+		if m.target and u < m.hit_u:
+			_mind(i, m, u, o, size)
 		var at := o + AmbushPlan.foot(d, m, u, _crowd.speed[i], lag)
 		_at[i] = _around_hero(at, i)
-	var push := AmbushPlan.apart(_at, d.gap)
+	var push := AmbushPlan.apart(_at, d.gap, stands)
 	for i in _men.size():
 		_at[i] = _around_hero(_at[i] + dodge_ease(100 + i, Vector2(0.0, push[i])), 200 + i)  # 벌리다 영웅 위로 밀려나지 않게 한 번 더
 		_step(i, u)
@@ -110,7 +112,8 @@ func _step(i: int, u: float) -> void:
 			g.puff(at + Vector2(m.side * 34.0, 0.0), u, 1.2)
 		g.stand(at)
 	else:
-		if _cut[i] >= 0:
+		if _cut[i] >= 0:  # 돌아서서 물러난다
+			g.side = -m.side
 			g.start(at, u)
 		g.run(at, u)
 	_cut[i] = cut
@@ -131,39 +134,65 @@ func _man(i: int, m: AmbushPlan.Man, u: float, o: Vector2, low: float) -> void:
 		_crowd.stride(row + d.cut_first + _cut[i], at, m.side, sc * d.cut_scale[m.body], tone, Vector2.ZERO, d.gait.hip)
 	else:
 		var tall := 0.94 if u < m.go_u + d.crouch else 1.0
-		_crowd.stride(row + g.column(), at - Vector2(0, g.up), m.side, sc, tone, g.lean, d.gait.hip, tall)
+		_crowd.stride(row + g.column(), at - Vector2(0, g.up), g.side, sc, tone, g.lean, d.gait.hip, tall)
 	for p in g.puffs:
 		var q := (u - p.z) / (d.dust_time * maxf(p.w, 0.8))
 		if q < 1.0:
 			var puff := d.dust_size * p.w * Vector2(0.45 + 0.75 * q, 0.6 + 0.6 * q)
-			_dust.quad(Vector2(p.x - m.side * puff.x * 0.25 * q, p.y + 3.0 - puff.y * 0.5), puff, 0.0, Color(d.dust_color, d.dust_color.a * (1.0 - q * q)), m.side > 0.0)
+			_dust.quad(Vector2(p.x - g.side * puff.x * 0.25 * q, p.y + 3.0 - puff.y * 0.5), puff, 0.0, Color(d.dust_color, d.dust_color.a * (1.0 - q * q)), g.side > 0.0)
 	var t := (u - m.hit_u) / d.cut_stay
 	if m.target and t >= 0.0 and t < 1.0:
-		_thrust(i, m, at + Vector2(m.side * 58.0, -88.0) * sc, o + m.foe + Vector2(0, -58), t, sc)
+		_slash(i, m, at, o + m.foe + Vector2(0, -52), t, sc)
 
 
-## 칼끝에서 짧게 뻗는 붓획: 칼 쪽은 뾰족하고 가운데가 도톰하며, 길이가 다른 가는 털 둘이 더 나가 끝이 마른 붓결로 풀린다. 먹에 흰 결.
-## 방향은 칼끝에서 그 적의 몸으로 (군사마다 조금씩 더 기운다).
-func _thrust(i: int, m: AmbushPlan.Man, tip: Vector2, body: Vector2, t: float, sc: float) -> void:
-	var slope := clampf(atan2(body.y - tip.y, maxf(absf(body.x - tip.x), 40.0)), -0.45, 0.45) + 0.28 * sin(i * 2.4)
-	var dir := Vector2(m.side * cos(slope), sin(slope))
-	var across := dir.orthogonal()
-	var grow := minf(t / 0.3, 1.0)
-	var wet := 1.0 - maxf(t - 0.35, 0.0) / 0.65
-	var sz := Vector2(d.cut_size.x * (0.4 + 0.6 * grow), d.cut_size.y * (0.55 + 0.45 * wet)) * sc
-	var ink := Color(d.cut_ink, d.cut_ink.a * wet)
-	var pale := Color(d.cut_pale, d.cut_pale.a * wet)
-	var hair := sz.y * d.cut_hair
-	_hair(tip, dir, sz, ink)
-	_hair(tip + dir * sz.x * 0.3 + across * sz.y * 0.22, dir.rotated(0.05), Vector2(sz.x * 0.92, hair), ink)
-	_hair(tip + dir * sz.x * 0.36 - across * sz.y * 0.2, dir.rotated(-0.07), Vector2(sz.x * 0.76, hair), ink)
-	_hair(tip + dir * sz.x * 0.2 - across * sz.y * 0.07, dir, Vector2(sz.x * 0.66, hair * 1.15), pale)
-	_hair(tip + dir * sz.x * 0.42 + across * sz.y * 0.14, dir.rotated(0.03), Vector2(sz.x * 0.5, hair * 0.7), pale)
+## 벤 자국 한 줄 (칼 = 위에서 앞으로 내려온 호, 창 = 곧은 획): 적 몸에 닿는 끝이 가장 진하고 지나온 쪽은 가늘게 마른다. 맞은 자리에는 짧은 흰 튐 셋.
+func _slash(i: int, m: AmbushPlan.Man, at: Vector2, body: Vector2, t: float, sc: float) -> void:
+	var own := fposmod(i * 0.618034, 1.0)
+	var pts := PackedVector2Array()
+	for k in 13:
+		var f := k / 12.0
+		if m.body == 1:
+			var way := (body - at - Vector2(m.side * 30.0, -72.0) * sc).normalized().rotated((own - 0.5) * 0.12)
+			pts.append(body + way * d.cut_size.x * sc * (0.8 + 0.4 * own) * (0.35 - f) * (1.0 - 0.3 * t))
+		else:
+			var to := deg_to_rad(d.cut_arc.z + (own - 0.5) * 16.0)
+			var ang := lerpf(to, deg_to_rad(d.cut_arc.y), f * lerpf(1.0, d.cut_arc.w, t) * (0.85 + 0.3 * own))
+			pts.append(at + Vector2(m.side * (14.0 + cos(ang) * d.cut_arc.x), -74.0 + sin(ang) * d.cut_arc.x * 0.62) * sc)
+	var a := 1.0 - t * t
+	var wide := d.cut_size.y * sc * (1.0 - 0.45 * t)
+	_cuts.brush(pts, wide * 1.7, a, 0.3, d.cut_edge)
+	_cuts.brush(pts, wide, a, 0.3, d.cut_pale)
+	for k in 3:
+		var out := Vector2(m.side, -0.15).rotated((k - 1) * 0.7 + 0.5 * (own - 0.5)).normalized()
+		var from := body + out * d.fleck.x * (0.3 + 0.9 * sqrt(t))
+		_cuts.brush(PackedVector2Array([from, from + out * d.fleck.x * 0.4, from + out * d.fleck.x * (0.75 + 0.25 * own)]), d.fleck.y, a, 0.5, d.cut_pale)
 
 
-## 붓 한 가닥: 뾰족한 끝이 from, 갈라진 털이 dir 쪽 (그림은 털이 왼쪽이라 반대로 돌려 놓는다).
-func _hair(from: Vector2, dir: Vector2, sz: Vector2, col: Color) -> void:
-	_cuts.quad(from + dir * sz.x * 0.5, sz, dir.angle() + PI, col)
+## 칼이 닿기 전까지 맡은 적을 지켜본다: 쓰러질 때가 바뀌면 맞추고, 헛칼질이 될 군사는 베지 않고 받치기만 한다.
+func _mind(i: int, m: AmbushPlan.Man, u: float, o: Vector2, size: Vector2) -> void:
+	if not _who.has(m.foe):
+		return
+	var stop := AmbushPlan.stop_u(d, m)
+	var e: Variant = _who[m.foe]
+	if not is_instance_valid(e) or (e is Enemy and (e.health == null or not e.health.is_alive())):
+		if u >= stop + d.wind:  # 칼을 들고 섰을 때 쓰러졌다: 바로 벤다
+			m.wait -= m.hit_u - u
+			m.hit_u = u
+		else:
+			m.target = false
+		return
+	if m.strong or u < stop:  # 멈춰 디딘 뒤엔 발을 안 옮긴다
+		_follow(m, o)
+	else:
+		var now: Vector2 = e.global_position - o
+		_who[now] = e
+		m.foe = now
+	if not m.strong:
+		AmbushPlan.retime(d, m, sweep().land_u(e.global_position - view().position, size), size.x)
+	if u >= stop:
+		var off := m.foe - (_at[i] - o)
+		if absf(off.y) > 74.0 or not is_equal_approx(clampf(off.x * m.side, 50.0, 230.0), off.x * m.side):  # 영웅을 비키느라 밀렸거나 적이 밀려났다
+			m.target = false
 
 
 ## 맡은 적이 살아 움직이면 치는 자리도 따라간다 (멈칫이 풀린 정예·중장).

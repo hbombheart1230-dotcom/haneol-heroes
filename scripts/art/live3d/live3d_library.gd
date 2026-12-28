@@ -53,7 +53,7 @@ static func step(d: Live3DHeroData, model: Node, durations: Dictionary, n: int =
 		var out := ClipSlicer.slice(src, win, out_len, bool(c.get("loop", false)), st["root"], st["rest"], times, beats)
 		if c.has("yaw"):
 			ClipSlicer.turn(out, st["root"], float(c["yaw"]))
-			ClipSlicer.face(out, model.find_children("*", "Skeleton3D", true, false)[0], st["root"], HEAD, -float(c["yaw"]) * HEAD_KEEP)
+			ClipSlicer.face(out, model.find_children("*", "Skeleton3D", true, false)[0], st["root"], HEAD, -float(c["yaw"]) * float(c.get("face", HEAD_KEEP)))
 		lib.add_animation(StringName(c["key"]), out)
 	if int(st["i"]) < d.clips.size():
 		return false
