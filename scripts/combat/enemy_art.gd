@@ -25,7 +25,7 @@ static func draw(e: Enemy) -> void:
 		if RisingRockFx.raised(e) > 0.0:
 			air.y *= 0.2  # 바위에 올라선 몸: 그림자가 받치는 바위를 시커멓게 덮었다 (33)
 		Ink.weight_shadow(e, Vector2(0, r * 0.7), rr * feel.enemy_shadow_scale * (feel.boss_shadow_scale if boss else 1.0) * air.x,
-			minf(lerpf(feel.enemy_shadow_alpha, feel.enemy_shadow_alpha_big, big) * (feel.boss_shadow_alpha if boss else 1.0), 0.9) * air.y)
+			minf(lerpf(feel.enemy_shadow_alpha, feel.enemy_shadow_alpha_big, big) * (feel.boss_shadow_alpha if boss else 1.0), 0.9) * air.y, Transform2D.IDENTITY, boss)
 	if e.sprite:
 		return  # 몸은 구워진 스프라이트가 그린다
 	var body := Color(1, 1, 1) if e.flash_left() > 0.0 else Ink.INK
