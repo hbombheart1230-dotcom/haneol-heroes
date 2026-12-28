@@ -306,12 +306,7 @@ func _draw() -> void:
 		return
 	var k := clampf(_t / 0.25, 0.0, 1.0)
 	var ink := Color(EDGE_INK, EDGE_INK.a * k)
-	var ew := vp.x * 0.16
-	var eh := vp.y * 0.1
-	InkPaint.wash_rect(self, Rect2(-ew * 0.4, -eh * 0.4, vp.x + ew * 0.8, eh * 1.4), ink)
-	InkPaint.wash_rect(self, Rect2(-ew * 0.4, vp.y - eh, vp.x + ew * 0.8, eh * 1.4), ink)
-	InkPaint.wash_rect(self, Rect2(-ew * 0.5, -eh, ew * 1.2, vp.y + eh * 2.0), ink)
-	InkPaint.wash_rect(self, Rect2(vp.x - ew * 0.7, -eh, ew * 1.2, vp.y + eh * 2.0), ink)
+	InkVeil.frame(self, Rect2(Vector2.ZERO, vp), ink)  # 안쪽으로 차츰 옅게 (12-28: 번짐 그림 넷은 안쪽 끝이 곧은 줄이었다)
 	var font := UiStyle.TITLE_FONT
 	if _done > 0.0:
 		var a := clampf(_done / 0.4, 0.0, 1.0)
@@ -324,11 +319,11 @@ func _draw() -> void:
 				UiStyle.text(self, font, Vector2(0, vp.y * 0.22 + TIP_PX * 1.35), shown, fit_line(shown, TIP_PX, vp.x * 0.64), Color(UiStyle.INK, a * tip), vp.x, Color(UiStyle.PAPER, a * tip), 10)
 			UiStyle.text(self, font, Vector2(0, vp.y * 0.22), Loc.t("피했다"), px, Color(UiStyle.INK, a), vp.x, Color(UiStyle.PAPER, a), 10)
 			return
-		InkPaint.wash_rect(self, Rect2(-vp.x * 0.05, vp.y * 0.62 - DONE_PX * 1.3, vp.x * 1.1, DONE_PX * 1.9), Color(0.02, 0.02, 0.04, 0.7 * a))  # 글 뒤 번짐 (Codex 12-10 "타격 연출에 묻힘")
+		InkVeil.band(self, Rect2(0.0, vp.y * 0.62 - DONE_PX * 1.85, vp.x, DONE_PX * 3.0), Color(0.02, 0.02, 0.04, 0.75 * a))  # 글 뒤 번짐 (Codex 12-10 "타격 연출에 묻힘")
 		UiStyle.text(self, font, Vector2(0, vp.y * 0.62), Loc.t("기세를 꺾었다!"), DONE_PX, Color(UiStyle.GOLD, a), vp.x, Color(UiStyle.INK, 0.95 * a), 10)
 		return
 	var s := 1.25 - 0.25 * k
-	InkPaint.wash_rect(self, Rect2(-vp.x * 0.05, vp.y * 0.6 - LINE_PX * 1.3, vp.x * 1.1, LINE_PX * 1.8 + 84 * 1.2), Color(0.02, 0.02, 0.04, 0.6 * k))  # 외침·셈 뒤 먹 번짐 (깃발 알림과 같은 값, 밝은 낮 바탕에서도 읽히게 12-14)
+	InkVeil.band(self, Rect2(0.0, vp.y * 0.6 - LINE_PX * 1.9, vp.x, LINE_PX * 3.0 + 84 * 1.2), Color(0.02, 0.02, 0.04, 0.65 * k))  # 외침·셈 뒤 먹 번짐 (깃발 알림과 같은 값, 밝은 낮 바탕에서도 읽히게 12-14)
 	draw_set_transform(Vector2(vp.x * 0.5, vp.y * 0.6), 0.0, Vector2(s, s))  # 글자는 한 크기로 그려 늘린다: 틀마다 크기를 바꾸면 틀마다 글자판을 새로 만든다 (12-23)
 	UiStyle.text(self, font, Vector2(-vp.x * 0.5, 0), Loc.t(label), LINE_PX, Color(UiStyle.PAPER, k), vp.x, Color(UiStyle.INK, 0.95 * k), 10)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
