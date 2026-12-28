@@ -119,16 +119,75 @@ func test_heads_part_only_in_the_last_quarter() -> void:
 				assert_float(absf(fx.strand_at(i, p).length() - fx.strand_at(k, p).length())).is_less(fx.head_px().y * 4.0)  # 12-27: 날아가는 동안도 머리가 엇갈려 벌어진다 (tight 2.4)
 
 
-## 머리가 적 위로 올라오는 것은 0.16초까지 (12-27: 0.1 → 0.16, 맞은 줄기 위로). 마지막으로 문 뒤 0.26초에 다 사라지고 (0.5초에는 없다: 12-27 갈라진 머리 모습을 0.18초 더 남김), 그때까지 목이 붙어 있다.
-func test_short_and_gone_after_the_bite() -> void:
+## 33 (사용자 12-28 "너무 빨리 지나가버리던데"): 휘감고 → 멈칫 → 묾 → 문 채 0.1초 → 꼬리부터 마름, 다 합쳐 0.7~0.87초. 머리가 적 위에 있는 것은 0.16초까지.
+func test_beats_are_slow_enough_to_read() -> void:
 	for beats in [2, 3, 4, 5]:
 		var fx := _fx(beats)
 		assert_float(fx.braid.over_before + fx.braid.over_after).is_less_equal(0.1601)
-		assert_float(fx.life()).is_less(0.5)
-		assert_float(fx.life() - fx.last_bite()).is_less_equal(0.2601)
+		assert_float(fx.life()).override_failure_message("%d마리 %.2f" % [beats, fx.life()]).is_between(0.65, 0.87)
+		fx._t = fx.last_bite() + 0.09
+		assert_float(fx.dry_q()).is_equal(0.0)  # 문 채 머문다
+		fx._t = fx.last_bite() + fx.braid.hold + fx.braid.dry * 0.5
+		assert_float(InkDragonFx.dry_a(fx.dry_q(), 0.0)).is_equal(0.0)  # 꼬리는 다 말랐고
+		assert_float(InkDragonFx.dry_a(fx.dry_q(), 1.0)).is_equal(1.0)  # 머리는 아직 온전하다
 		var h := fx.end_of(0)
-		var neck := (h - fx.tail_p(0, h, fx.life())) * fx.run_px()  # 잘린 머리만 뜨지 않게: 갈기(그림의 45%) 뒤로 머리 절반 길이의 목
+		var neck := (h - fx.tail_p(0, h, fx.life())) * fx.run_px()  # 잘린 머리만 뜨지 않게
 		assert_float(neck - fx.head_px().x * fx.data.head_neck).is_greater_equal(fx.head_px().x * 0.5)
+
+
+## 머리마다 무는 자리 앞에서 멈칫했다가 무는 때에 닿는다 (한 마리도).
+func test_heads_pause_then_snap() -> void:
+	for beats in [2, 3, 4, 5]:
+		var fx := _fx(beats)
+		for i in fx.n:
+			var go := fx.bite_at(i) - fx.braid.snap
+			assert_float(fx.end_of(i) - fx.strand_p(i, go)).override_failure_message("%d마리 %d" % [beats, i]).is_greater(fx.braid.lunge * 0.8)
+			assert_float(fx.strand_p(i, fx.bite_at(i))).is_equal_approx(fx.end_of(i), 0.001)
+			assert_float(go - fx.braid.late * i - (fx.end_of(i) - fx.braid.lunge) * fx.data.sweep_time).override_failure_message("%d마리 %d 멈칫" % [beats, i]).is_greater(0.03)
+			for p in [0.1, 0.5, 0.7]:  # 맞는 때 = 그 머리가 그 자리를 지나는 때
+				assert_float(fx.strand_p(i, fx.when_at(i, p))).is_equal_approx(p, 0.001)
+			assert_float(fx.when_at(i, 1.0)).is_equal(fx.bite_at(i))
+	var f := YiFinisherFrame.get_default()
+	assert_float(f.life()).is_between(0.75, 0.85)
+	assert_float(f.hit_window - f.bite_snap - f.clean_dragon.sweep_time).is_between(0.07, 0.09)
+	assert_float(f.head_p(f.hit_window - f.bite_snap)).is_less(0.87)
+	assert_float(f.head_p(f.hit_window)).is_equal_approx(1.0, 0.001)
+	for p in [0.1, 0.5, 0.8]:  # 맞는 때 = 머리가 그 자리를 지나는 때
+		assert_float(f.head_p(f.pass_at(p))).is_equal_approx(p, 0.001)
+	assert_float(f.pass_at(0.95)).is_equal(f.hit_window)
+
+
+## 땅의 물은 한 줄을 다 채운 때·완성·부서지는 용에만 (무는 용은 큰 물기에서 따로), 0장·한 장엔 없다.
+func test_ground_splash_only_when_full() -> void:
+	var s := (YI.kit.tap as HaeryongSkill).duplicate() as HaeryongSkill
+	assert_bool(YiBiteSplash.wanted(s)).is_false()
+	s.beats = 3
+	assert_bool(YiBiteSplash.wanted(s)).is_false()
+	s.beats = YiBraidData.get_default().most + 1
+	assert_bool(YiBiteSplash.wanted(s)).is_true()
+	s.bite_reach = 300.0
+	assert_bool(YiBiteSplash.wanted(s)).is_false()
+	s.bite_reach = 0.0
+	s.beats = 1
+	for wide in SkillRows.full() + 1:
+		s.vfx_level = SkillRows.level_for(wide, 0)
+		assert_bool(YiBiteSplash.wanted(s)).override_failure_message("넓게 %d" % wide).is_equal(wide == SkillRows.full())
+
+
+## 늦게 무는 만큼 살짝 비켜선 적은 그대로 물고, 멀리 간 적은 놓친다.
+func test_held_targets_have_a_short_leash() -> void:
+	var s := YI.kit.tap as HaeryongSkill
+	var e: Enemy = (load("res://scenes/enemy.tscn") as PackedScene).instantiate()
+	e.data = load("res://data/enemies/heavy.tres")
+	add_child(e)
+	e.set_physics_process(false)
+	var ids: Array[int] = [e.get_instance_id()]
+	var edge := s.fan_reach() + SkillContext.edge_of(e)
+	for case in [[Vector2(edge + 90.0, 0.0), 1], [Vector2(edge + 130.0, 0.0), 0], [Vector2(-100.0, 0.0), 0]]:
+		e.global_position = case[0]
+		assert_int(s.still_near(ids, Vector2.ZERO, Vector2.RIGHT).size()).is_equal(case[1])
+	e.free()
+	assert_int(s.still_near(ids, Vector2.ZERO, Vector2.RIGHT).size()).is_equal(0)
 
 
 ## 대장은 몸이 그림 끝에 닿으면 맞고, 그 밖은 안 맞는다. 졸병의 닿는 끝은 그대로.
@@ -222,12 +281,12 @@ func test_skin_repeats_only_the_solid_part() -> void:
 			assert_float(u).is_less_equal(InkDragonFx.SKIN_HIGH + 0.001)
 
 
-## 부서지는 용: 문 뒤 몸도 머리도 바깥으로만, 넓힌 만큼까지 터져 나가고 burst_time에 끝난다. 물기 전에는 꽈배기 그대로.
+## 부서지는 용: 문 뒤 몸도 머리도 바깥으로만, 넓힌 만큼까지 burst_time에 터져 나가고, 그 자리에서 마른다. 물기 전에는 꽈배기 그대로.
 func test_burst_goes_out_with_heads_on() -> void:
 	var fx := _fx(4)
 	fx.all_at_once = true
 	fx.burst_px = 50.0
-	assert_float(fx.life() - fx.last_bite()).is_equal_approx(fx.braid.burst_time, 0.001)
+	assert_float(fx.life() - fx.last_bite()).is_equal_approx(fx.braid.burst_time + fx.braid.burst_dry, 0.001)
 	fx._t = fx.last_bite()
 	assert_float(fx.burst_at(0, 1.0)).is_equal(0.0)
 	fx._t = fx.life()
@@ -299,15 +358,13 @@ func _cast(beats: int, finish := 0.0, boss := false) -> Dictionary:
 	return out
 
 
-## 12-27 사용자 '용 늘어나는 게 티가 안 남': 마리마다 무는 모습이 하나·둘·셋으로 읽히게 (그림 간격 0.03초 이상, 때리는 시각은 그대로),
+## 12-27 사용자 '용 늘어나는 게 티가 안 남': 마리마다 무는 모습이 하나·둘·셋으로 읽히게 (0.06초 간격),
 ## 두 마리째부터 전체 폭이 한 마리보다 분명히 넓다.
 func test_each_dragon_bite_reads_one_by_one_and_the_braid_widens() -> void:
 	for beats in [2, 3, 4]:
 		var fx := _fx(beats)
 		for i in range(1, beats):
-			assert_float(fx.show_at(i) - fx.show_at(i - 1)).override_failure_message("%d마리 %d" % [beats, i]).is_between(0.059, 0.061)  # 0.06초 간격으로 차례로
-			assert_float(fx.show_at(i) - fx.bite_at(i)).is_less_equal(0.0)  # 그림은 때리는 때와 같거나 앞
-		assert_float(fx.show_at(beats - 1)).is_equal_approx(fx.bite_at(beats - 1), 0.001)  # 마지막 용은 때리는 때와 같다 (판정·피해는 그대로)
+			assert_float(fx.bite_at(i) - fx.bite_at(i - 1)).override_failure_message("%d마리 %d" % [beats, i]).is_between(0.059, 0.061)  # 0.06초 간격으로 차례로 (33: 때리는 때도 그림과 같다)
 	var one := _fx(2).swing() * 2.0 + _fx(2).body_px()
 	for beats in [3, 4]:
 		var f := _fx(beats)
@@ -335,12 +392,9 @@ func test_head_quad_is_not_transformed_twice() -> void:
 	assert_array(Array(q)).is_equal([Vector2(-12, -8), Vector2(28, -8), Vector2(28, 8), Vector2(-12, 8)])
 
 
-## 12-28: 도는 첫 동안 몸의 z는 바닥(0) 아래로 내려가지 않는다 (-1이면 몸이 바닥 그림 밑에 묻혔다). 그 뒤는 기술 층 5.
-func test_body_is_not_buried_under_the_floor_while_circling() -> void:
-	var f := YiDragonBraid.new()
-	f.braid = YiBraidData.new()
-	assert_bool(f.layer_z(0.05) >= 0).is_true()
-	assert_bool(f.layer_z(0.05) < 5).is_true()
-	assert_int(f.layer_z(f.braid.behind_s + 0.01)).is_equal(5)
-	f.free()
-
+## 33: 몸은 늘 바닥 위·적과 순신 밑 (SkillArtLayer가 놓은 층 그대로): 문 채 머무는 동안 적을 덮지 않는다.
+func test_body_stays_where_the_art_layer_put_it() -> void:
+	var f := _fx(4)
+	f.z_index = 0
+	f._process(0.3)
+	assert_int(f.z_index).is_equal(0)
