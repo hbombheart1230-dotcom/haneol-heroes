@@ -72,13 +72,17 @@ func test_new_cuts_leave_the_chain_alone() -> void:
 	assert_bool(EliteBrush.cuts(null, stab)).is_false()
 
 
-## 묵포도만 맞은 뒤 깜빡임이 덜 옅고, 넝쿨 그늘에서도 몸이 보인다. 다른 무대는 공용 값.
-func test_hero_stays_visible_on_white_paper() -> void:
+## 맞은 뒤 가장 옅은 틀에서도 영웅이 바닥에 안 묻힌다: 붉은 옷이 또렷한 세종 무대 셋만 공용 값, 나머지는 더 진하게. 깜빡임은 어디서나 남는다.
+## 묵포도는 넝쿨 그늘에서도 몸이 보인다.
+func test_hero_stays_visible_while_blinking() -> void:
 	var d := HitReactionData.new()
 	assert_float(HeroHitFlash.blink_alpha(d, null)).is_equal(d.blink_alpha)
-	for id: String in STAGES:
+	for id: String in STAGES + ["survival_field"]:
 		var a := HeroHitFlash.blink_alpha(d, _stage(id))
-		assert_float(a).override_failure_message(id).is_equal_approx(0.7 if id == "mukpodo_garden" else d.blink_alpha, 0.001)
+		if id in ["tsushima_1419", "four_garrisons_1443", "gyeongbokgung_1433"]:
+			assert_float(a).override_failure_message(id).is_equal(d.blink_alpha)
+		else:
+			assert_float(a).override_failure_message(id).is_between(0.55, 0.7)
 	for i in [1, 2, 3]:
 		var g := load("res://data/stages/hazards/mukpodo_vine_%d.tres" % i) as GrassData
 		assert_float(g.hidden_alpha).is_between(0.75, 0.95)
