@@ -1,7 +1,7 @@
 shader_type canvas_item;
 // 바닥에 번지는 불 (FireArt·FireView, 30): 불난 자리·붓 불길·연기 가닥을 한 그물에 모아 그리기 한 번으로. 그림 파일 없음, 화면 읽기 없음.
 // COLOR.r = 종류 (0 땅 · 0.5 둥근 불 · 0.75 불길 · 1 연기 가닥), COLOR.g = 정도 0~1, COLOR.b = 불길 표시 (트인 왼 1 · 오른 2 · 늘 잘 탐 4 · 작은 불 8, ÷15), COLOR.a = 씨앗.
-// 땅: 칸 상태 표(state_map, 칸 하나 = 점 하나: r 타는 칸 · g 곧 붙을 정도 · b 재의 진하기 · a 예고에 비켜 줌)를 둘레 여덟 칸까지 섞어 읽어 한 덩어리의 불난 자리로 그린다 — 칸의 네모가 안 보인다.
+// 땅: 칸 상태 표(state_map, 칸 하나 = 점 하나: r 타는 칸(0.5~1, 꺼져 갈수록 낮다)이나 막 꺼진 칸(0.35 → 0) · g 곧 붙을 정도 · b 재의 진하기 · a 예고에 비켜 줌)를 둘레 여덟 칸까지 섞어 읽어 한 덩어리의 불난 자리로 그린다 — 칸의 네모가 안 보인다.
 // 불길·연기: UV.x = 가로 0~1, UV.y = 1 밑동 → 0 끝. 무늬는 전장 자리로 읽는다.
 #include "res://shaders/flow_common.gdshaderinc"
 
@@ -19,10 +19,10 @@ varying flat vec4 open;
 varying vec2 wp;
 
 const float TONGUE = 32.0;  // 불 혀 하나의 너비 (px)
-const float SOFT = 38.0;  // 이웃 칸과 섞는 너비의 절반 (px): 모서리가 이만큼 둥글어진다
-const float OUT = 12.0;  // 불난 자리가 맞는 칸을 넘는 끝 (px, 오목한 모서리의 안쪽만 18쯤)
-const float ROUND = 40.0;  // 모서리를 도는 반지름 (px, 칸의 절반까지): 볼록한 모서리는 깎고 오목한 모서리는 메워 계단이 비스듬한 선이 된다 (34)
-const float BITE = 20.0;  // 맞는 칸 안으로 파이는 끝 (px)
+const float PUSH = 10.0;  // 불난 자리를 바깥으로 이만큼 넓혀 깎인 모서리의 몫을 갚는다 (px)
+const float WAVE = 30.0;  // 가장자리의 큰 굽이 (px, 물결 하나 220px쯤): 곧은 변의 가운데가 안팎으로 휜다. 안으로는 얕게, 모서리에서는 없다
+const float BITE = 20.0;  // 맞는 칸 안으로 파이는 끝 (px): 볼록한 모서리에서만 여기까지 간다
+const float OUT = 28.0;  // 맞는 칸을 넘는 끝 (px): 오목한 모서리를 메우는 몫
 
 // 공용 잡음은 결이 잘다 (약 14px): 칸을 넘는 큰 무늬는 네 배로 펴서 읽는다.
 float big(vec2 p) {
@@ -47,15 +47,18 @@ vec4 ground() {
 	vec2 g = wp / cell;
 	vec2 k = floor(g);
 	vec2 p = (g - k) * cell;
-	vec2 lo = clamp(vec2(0.5) - p / (2.0 * SOFT), 0.0, 0.5);
-	vec2 hi = clamp(vec2(0.5) - (vec2(cell) - p) / (2.0 * SOFT), 0.0, 0.5);
+	vec2 e = p / cell - 0.5;  // 칸 가운데에서 -0.5~0.5: 이웃 칸과 둥근 언덕(이차 곡선)으로 섞어 계단이 매끈한 굽이가 된다 (37)
+	vec2 lo = 0.5 * (0.5 - e) * (0.5 - e);
+	vec2 hi = 0.5 * (0.5 + e) * (0.5 + e);
+	vec2 slope = vec2(0.0);  // 타는 정도가 바뀌는 쪽: 곧은 변에서는 가로나 세로, 모서리에서는 비스듬하다
 	ivec2 at = ivec2(k - map_from + vec2(0.5));
 	ivec2 size = textureSize(state_map, 0);
 	float own = 0.0;
 	float to_on = 99.0;
 	float to_off = 99.0;
 	vec4 sum = vec4(0.0);  // 타는 · 곧 붙을(정도) · 재(진하기) · 비켜 줌
-	vec2 side = vec2(0.0);  // 가까운 옆 칸·위아래 칸이 타는가 (모서리 돌리기)
+	float live = 0.0;  // 아직 잘 타는 정도 (꺼져 가는 칸은 낮다)
+	float warm = 0.0;  // 타는 칸 + 막 꺼진 칸 (1초 남짓 줄어든다): 옆 칸이 꺼질 때 숯이 툭 사라지지 않게
 	vec2 has = vec2(0.0);  // 곧 붙을 칸 · 재 칸
 	for (int y = -1; y <= 1; y++) {
 		for (int x = -1; x <= 1; x++) {
@@ -66,18 +69,17 @@ vec4 ground() {
 			}
 			float wx = x < 0 ? lo.x : (x > 0 ? hi.x : 1.0 - lo.x - hi.x);
 			float wy = y < 0 ? lo.y : (y > 0 ? hi.y : 1.0 - lo.y - hi.y);
+			float on = step(0.4, v.r);
+			live += v.r * on * wx * wy;
+			warm += (on > 0.5 ? 1.0 : v.r / 0.35) * wx * wy;
+			v.r = on;
 			sum += v * wx * wy;
+			slope += v.r * vec2((x < 0 ? e.x - 0.5 : (x > 0 ? e.x + 0.5 : -2.0 * e.x)) * wy, wx * (y < 0 ? e.y - 0.5 : (y > 0 ? e.y + 0.5 : -2.0 * e.y)));
 			has += vec2(step(0.001, v.g), step(0.001, v.b)) * wx * wy;
 			if (x == 0 && y == 0) {
-				own = step(0.5, v.r);
+				own = v.r;
 			} else {
 				vec2 far = vec2(x < 0 ? p.x : (x > 0 ? cell - p.x : 0.0), y < 0 ? p.y : (y > 0 ? cell - p.y : 0.0));
-				if (y == 0 && (x < 0) == (p.x < cell * 0.5)) {
-					side.x = step(0.5, v.r);
-				}
-				if (x == 0 && (y < 0) == (p.y < cell * 0.5)) {
-					side.y = step(0.5, v.r);
-				}
 				if (v.r > 0.5) {
 					to_on = min(to_on, length(far));
 				} else {
@@ -89,14 +91,12 @@ vec4 ground() {
 	if (sum.r + has.x + has.y < 0.001) {
 		return vec4(0.0);
 	}
-	float rag = (big(wp * 0.0052) - 0.5) * 84.0 + (big(wp * 0.017 + 0.4) - 0.5) * 78.0 + (big(vec2(wp.x * 0.075, wp.y * 0.016)) - 0.5) * 20.0;  // 큰 굽이 + 잔 굽이 + 탄 풀 끝 (굽이가 크면 두 끝에 붙어 칸 줄을 따라 곧게 섰다, 34)
-	rag = rag > 0.0 ? OUT * tanh(rag / OUT) : BITE * tanh(rag / BITE);  // 두 끝 안으로 부드럽게 눌러 칸 줄에서 꺾이지 않게
-	float d = (sum.r - 0.5) * 2.0 * SOFT + rag;
-	if (side.x == side.y && side.x != own) {  // 볼록한 모서리(탐, 두 옆이 안 탐)와 오목한 모서리(안 탐, 두 옆이 탐): 둥근 선까지의 거리로
-		float turn = ROUND - length(max(vec2(ROUND) - min(p, vec2(cell) - p), vec2(0.0)));
-		to_off = min(to_off, turn);
-		to_on = min(to_on, max(turn, 0.0));
-	}
+	float rag = WAVE * sin(dot(wp, vec2(0.023, 0.016)) + 1.6 * sin(dot(wp, vec2(-0.012, 0.021)))) + 8.0 * tanh((big(wp * 0.017 + 0.4) - 0.5) * 6.0) + (big(vec2(wp.x * 0.075, wp.y * 0.016)) - 0.5) * 12.0;  // 큰 굽이 + 잔 굽이 + 탄 풀 끝
+	slope = abs(slope);
+	float turn = smoothstep(0.1, 0.7, min(slope.x, slope.y) / (max(slope.x, slope.y) + 0.0001));  // 모서리인가 0~1
+	rag *= rag > 0.0 ? 1.0 - turn : 0.4;  // 모서리는 물결이 메우지 않아 깎인 채로, 안으로는 얕게: 데는 자리에 불이 비지 않게
+	float d = (sum.r - 0.5) * cell;
+	d = (d < 0.0 ? d * 1.6 : d) + PUSH + rag;
 	d = own > 0.5 ? max(d, to_off - BITE) : min(d, OUT - to_on);
 	vec2 sw = wp + (vec2(big(wp * 0.004 + 0.1), big(wp * 0.004 + 0.6)) - 0.5) * 120.0;  // 결이 곧은 가로줄로 서지 않게 비틀어 읽는다 (33)
 	float hair = big(vec2(sw.x * 0.007 + sw.y * 0.004, sw.y * 0.020 - sw.x * 0.007));  // 비스듬히 휘는 붓 결
@@ -106,15 +106,18 @@ vec4 ground() {
 	if (has.y > 0.001) {
 		float left = sum.b / has.y;
 		float thin = mix(0.72, 0.34, left);
-		float ad = (sum.r + has.y - 0.5) * 2.0 * SOFT + rag * 0.8 - 8.0;  // 재에는 판정이 없다: 칸 안쪽에서 풀어진다
+		float ad = (sum.r + has.y - 0.5) * cell + rag * 0.8 - 8.0;  // 재에는 판정이 없다: 칸 안쪽에서 풀어진다
 		float strand = hair * 0.55 + big(wp * 0.011 + 0.3) * 0.25 + big(wp * 0.04) * 0.20;
 		float a = smoothstep(thin, thin + 0.16, strand) * smoothstep(-10.0, 30.0, ad) * smoothstep(0.0, 0.35, left) * smoothstep(0.0, 0.4, has.y);
 		o = over(o, mix(ink_col.rgb, ash_dark.rgb, 0.25 + 0.3 * strand), a * 0.55);
+		// 막 꺼진 자리의 숯: 불에서 먼 한가운데부터 둥글게 비어 바깥으로 번진다 (37: 한꺼번에 비면 네모 구멍과 불 액자가 남았다). 불빛은 없다
+		float gone = smoothstep(-0.12, 0.22, (1.0 - left) * 3.4 - warm * 3.0 - 0.2 + (big(wp * 0.009 + 0.2) - 0.5) * 1.2 + (bit - 0.5) * 0.5);
+		o = over(o, ink_col.rgb * 0.9, (1.0 - gone) * (0.78 + 0.14 * hair) * smoothstep(-14.0, 6.0, ad) * smoothstep(0.0, 0.3, has.y));
 	}
 	// 곧 붙을 칸: 풀이 짙게 그을리고 바깥 가장자리에 불씨가 띄엄띄엄
 	if (has.x > 0.001) {
 		float grow = smoothstep(0.0, 1.0, sum.g / has.x);
-		float cd = (sum.r + has.x - 0.5) * 2.0 * SOFT + rag * 1.2;
+		float cd = (sum.r + has.x - 0.5) * cell + PUSH + rag;
 		float near = smoothstep(0.0, 0.35, has.x);
 		float burnt = smoothstep(-6.0, 30.0, cd - 8.0) * smoothstep(0.72 - 0.5 * grow, 0.92 - 0.5 * grow, hair * 0.7 + big(wp * 0.008) * 0.3 + 0.15) * near;
 		o = over(o, ink_col.rgb, burnt * 0.62);
@@ -126,8 +129,11 @@ vec4 ground() {
 	float soot = smoothstep(-26.0, 6.0, d + (bit - 0.5) * 22.0) * smoothstep(0.34, 0.66, hair * 0.65 + bit * 0.35) * smoothstep(0.0, 0.12, sum.r);
 	o = over(o, ink_col.rgb, soot * 0.5);
 	float cover = smoothstep(-3.0 - 7.0 * bit, 3.0 + 6.0 * bit, d);  // 번지는 폭만 넓히고 가운데는 전과 같은 자리: 데는 자리에서 불이 안 보이지 않게
+	cover *= own > 0.5 ? 1.0 : 1.0 - 0.012 * min(to_on, OUT);  // 데지 않는 바깥 테는 멀어질수록 옅은 그을음
 	if (cover > 0.0) {
 		float calm = 1.0 - 0.75 * clamp(sum.a / max(sum.r, 0.2), 0.0, 1.0);
+		calm *= own * smoothstep(0.0, 10.0, to_off - 6.0 * smoothstep(0.35, 0.65, big(wp * 0.012 + 0.5)));  // 불빛은 데는 칸 안에만: 바깥 테는 그을음뿐이다. 칸 끝에서 들쭉날쭉 0이 된다 (37)
+		calm *= clamp((live + 0.5 * sum.b) / max(sum.r + sum.b, 0.05) * 1.3 - 0.3, 0.35, 1.0);  // 꺼져 가는 칸은 숯불이 어둡다 (끝까지 조금은 남아 데는 자리로 읽힌다)
 		vec3 c = mix(ink_col.rgb * 0.55, ink_col.rgb * 1.5, smoothstep(0.35, 0.75, hair));
 		float slow = big(wp * 0.006);
 		float beat = 0.55 + 0.45 * sin(t * 2.6 + slow * 30.0);
