@@ -84,4 +84,5 @@ static func contains(a: EnemyAttack, pos: Vector2) -> bool:
 				off -= a.aim_dir * data.band_ahead
 				return absf(off.dot(way)) <= data.length * 0.5 and data.on_line(off.dot(way.orthogonal()))
 			return along >= -data.back_px() and along <= data.length and side <= data.width * 0.5
-	return pos.distance_to(a.target_point) <= data.radius
+	# 반지름 0 = 본 공격은 아무도 안 친다 (바닥 표시 BossMark만·부르기): 0 <= 0으로 가만히 선 영웅이 예고 밖에서 맞던 것 (37)
+	return data.radius > 0.0 and pos.distance_to(a.target_point) <= data.radius
