@@ -119,3 +119,10 @@ func test_garden_slams_land_on_the_hit() -> void:
 		assert_object(b.pull).is_not_null()
 		for c: Color in [b.slam_hit.palette.core, b.slam_hit.palette.body, b.slam_hit.chip_light, b.slam_hit.chip_dark]:
 			assert_float(c.b).override_failure_message(stage).is_less(c.g)
+
+
+## 당기기 획은 겨눈 자리에서 몸까지, 판정 띠 밖으로 안 나간다.
+func test_pull_reaches_only_to_the_target() -> void:
+	assert_float(EliteBrush.pull_reach(Vector2.ZERO, Vector2.DOWN, Vector2(10, 200), 500.0)).is_equal_approx(200.0, 0.01)
+	assert_float(EliteBrush.pull_reach(Vector2.ZERO, Vector2.DOWN, Vector2(0, 900), 500.0)).is_equal_approx(500.0, 0.01)
+	assert_float(EliteBrush.pull_reach(Vector2.ZERO, Vector2.DOWN, Vector2(0, -50), 500.0)).is_equal_approx(125.0, 0.01)

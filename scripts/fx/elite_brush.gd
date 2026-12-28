@@ -139,13 +139,18 @@ static func strike(e: Enemy, d: EnemyAttackData) -> bool:
 	if d.kind == K.CHARGE and b.charge and d.length > 1.0:
 		return _charge(e, d, b, from)
 	if d.kind == K.PULL and b.pull and d.length > 1.0:
-		var way := e.attack.aim_dir * d.length
-		return ElementStrokeFx.band(f.fx, b.pull, from + way, -way, d.length, d.width, FxWeightData.tier_of(e, d), false) != null
+		var way := e.attack.aim_dir * pull_reach(from, e.attack.aim_dir, e.attack.target_point, d.length)
+		return ElementStrokeFx.band(f.fx, b.pull, from + way, -way, way.length(), d.width, FxWeightData.tier_of(e, d), false) != null
 	if b.cut and slashes(d):
 		var to := from + e.attack.aim_dir * d.length
 		_answer(e, d, b.cut_hit, to, d.width * b.cut_hit_k, b.cut.draw_on * 0.5)
 		return ElementStrokeFx.band(f.fx, b.cut, from, to - from, d.length, d.width * b.cut_wide, FxWeightData.tier_of(e, d), false) != null
 	return false
+
+
+## 끌려오는 획의 길이 (순수): 겨눈 자리에서 몸까지 (영웅을 덮지 않게), 판정 띠 안에서.
+static func pull_reach(from: Vector2, aim: Vector2, target: Vector2, length: float) -> float:
+	return clampf((target - from).dot(aim), length * 0.25, length)
 
 
 ## 곧게 긋는 칼인가 (순수): 가로로 쓰는 띠·비스듬한 띠·미는 찌르기는 아님.
