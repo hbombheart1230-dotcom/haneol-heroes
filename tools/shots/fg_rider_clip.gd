@@ -2,7 +2,7 @@ extends SceneTree
 ## 4군 기마 중장의 효과 영상 (35): 진짜 판에서 기술을 차례로 쓰게 하고 예고부터 끝까지 두 틀에 한 장. 영웅은 제자리에서 맞는다 (체력만 크게: 무적이면 적이 안 친다).
 ## godot --path . --resolution 756x840 --fixed-fps 60 -s res://tools/shots/fg_rider_clip.gd -- <out 폴더> <적 id> <기술+기술…> [난이도 0~2]
 ## 기술 = run(달려오기만) 또는 patterns 차례 번호 또는 data/enemies/draw/sejong_saimdang_mid/<이름>. HH_RIDER_SIDE=1 이면 영웅 옆에서 온다 (아니면 위에서).
-## 기술 뒤에 :miss = 달리는 동안 영웅이 비킴, :cut = 달리다 멈춰짐.
+## 기술 charge = 이 적의 첫 돌진 (적 id는 +로 여럿, 차례로). 기술 뒤에 :miss = 달리는 동안 영웅이 비킴, :cut = 달리다 멈춰짐.
 ## f_000.jpg, 줄: RD <장> <기술> <상태> <맞기까지> draws <n>
 
 var _n := 0
@@ -39,13 +39,14 @@ func _run() -> void:
 		if e is Enemy:
 			e.queue_free()
 	p.health.max = 99999
-	var d := load("res://data/enemies/%s.tres" % a[1]) as EnemyData
 	var spot := p.global_position
-	for m in a[2].split("+"):
-		if m == "run":
-			await _ride(sp, p, spot, d, a[0])
-		else:
-			await _move(sp, p, spot, d, String(m), a[0])
+	for who in a[1].split("+"):
+		var d := load("res://data/enemies/%s.tres" % who) as EnemyData
+		for m in a[2].split("+"):
+			if m == "run":
+				await _ride(sp, p, spot, d, a[0])
+			else:
+				await _move(sp, p, spot, d, String(m), a[0])
 	print("RD done %d" % _n)
 	quit()
 
@@ -78,6 +79,8 @@ func _move(sp: EnemySpawner, p: Player, spot: Vector2, d: EnemyData, id: String,
 	var how := id.get_slice(":", 1) if id.contains(":") else ""
 	id = id.get_slice(":", 0)
 	var list: Array = d.patterns if not d.patterns.is_empty() else [d.attack]
+	if id == "charge":  # 이 적의 첫 돌진
+		id = str(list.find_custom(func(x: EnemyAttackData) -> bool: return x.kind == EnemyAttackData.Kind.CHARGE))
 	var atk := (list[int(id)] if id.is_valid_int() else load("res://data/enemies/draw/sejong_saimdang_mid/%s.tres" % id)) as EnemyAttackData
 	atk = atk.duplicate() as EnemyAttackData
 	atk.follow_up = null

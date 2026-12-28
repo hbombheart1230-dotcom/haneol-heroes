@@ -20,6 +20,7 @@ var elapsed := 0.0
 var _rear := -INF  # 지난 틱 몸 뒤꿈치 (띠 위 거리): 그보다 뒤는 이미 지나간 자리
 var _fresh := true
 var burst := false  # 터짐을 이미 그렸나 (ChargeFx)
+var flashed := false  # 병종 번쩍(TroopHitFx)도
 
 
 static func deferred(a: EnemyAttack) -> bool:
@@ -143,9 +144,8 @@ func _finish(e: Enemy, r: EnemyAttack.Result) -> void:
 	EnemyAttackPhase.settle_run(e.attack, r)
 	if r == EnemyAttack.Result.HIT and d.miss_overshoot > 0.0 and e._charge_tw and e._charge_tw.is_valid():  # 맞았으면 덜 미끄러진다 (예전과 같은 끝)
 		_go(e, base + (stop - base).limit_length(d.slide_px))
-	TroopHitFx.strike(e)
 	if r == EnemyAttack.Result.HIT:
-		ChargeFx.hit(e, self)
+		ChargeFx.hit(e, self)  # 빗나갔으면 섰을 때 (ChargeFx.stood)
 	if r != EnemyAttack.Result.HIT:
 		MidCues.on_charge_missed(e)
 	EnemyActions.settle(e, r)
