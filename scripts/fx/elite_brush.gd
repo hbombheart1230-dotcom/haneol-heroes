@@ -153,7 +153,7 @@ static func strike(e: Enemy, d: EnemyAttackData) -> bool:
 		return ElementStrokeFx.band(f.fx, b.pull, from + way, -way, way.length(), d.width * b.pull_wide, FxWeightData.tier_of(e, d), false) != null
 	if cuts(b, d):
 		var to := from + e.attack.aim_dir * d.length
-		_answer(e, d, b.cut_hit, to, d.width * b.cut_hit_k, 0.0 if b.cut_leads else b.cut.draw_on * 0.5)
+		StrikeLead.at_hit(_answer.bind(e, d, b.cut_hit, to, d.width * b.cut_hit_k, 0.0 if b.cut_leads else b.cut.draw_on * 0.5))  # 끝 터짐은 맞는 틀에 (미리 긋는 중이면 붙잡아 둠)
 		return ElementStrokeFx.band(f.fx, b.cut, from, to - from, d.length, d.width * b.cut_wide, FxWeightData.tier_of(e, d), false) != null
 	return false
 
