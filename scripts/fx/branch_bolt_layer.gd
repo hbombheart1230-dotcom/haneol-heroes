@@ -20,6 +20,7 @@ static func ensure(fx: Node) -> BranchBoltLayer:
 		l = BranchBoltLayer.new()
 		l.name = NAME
 		l.z_index = 5
+		TickDelay.hold(l, fx.get_parent())  # 튀는 번개의 피해를 넣는다
 		fx.get_parent().add_child(l)
 	instance = l
 	return l

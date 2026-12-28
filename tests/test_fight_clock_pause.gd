@@ -126,7 +126,8 @@ func _split(main: Node, before: Array) -> Array:
 
 
 ## 네 영웅의 네 기술(0장 · 쓸어버리기 · 몰아치기)과 평타: 멈추면 놓인 것이 모두 함께 멈추고 그동안 아무도 맞지 않는다.
-func _hero_holds(hero: StringName) -> void:
+## must = 꼭 한 번은 놓여야 하는 것 (기술이 안 나가 헛되이 통과하지 않게).
+func _hero_holds(hero: StringName, must: Array) -> void:
 	var seen := {}
 	for side: StringName in [&"", FormSides.SWEEP, FormSides.FOCUS]:
 		var main := _main(hero)
@@ -148,7 +149,7 @@ func _hero_holds(hero: StringName) -> void:
 		var before := main.get_children()
 		var sc := main.player.get_node("SkillCaster") as SkillCaster
 		for slot: StringName in SLOTS:
-			sc.cast(SLOTS[slot], 1.0)
+			assert_object(sc.cast(SLOTS[slot], 1.0)).override_failure_message("%s %s %s: 기술이 안 나감" % [hero, side, slot]).is_not_null()
 			for gap in [4, 14, 24]:
 				await _wait(gap)
 				get_tree().paused = true
@@ -164,23 +165,23 @@ func _hero_holds(hero: StringName) -> void:
 	var names := seen.keys()
 	names.sort()
 	print("[far] 멈춤 %s: %s" % [hero, " ".join(names)])
-	assert_int(names.size()).is_greater(1)
+	assert_array(names).contains(must)
 
 
 func test_yi_things_hold_while_paused() -> void:
-	await _hero_holds(&"yi_sun_sin")
+	await _hero_holds(&"yi_sun_sin", [&"Projectile", &"WaveRake"])
 
 
 func test_gwanggaeto_things_hold_while_paused() -> void:
-	await _hero_holds(&"gwanggaeto")
+	await _hero_holds(&"gwanggaeto", [&"DamageZone"])
 
 
 func test_sejong_things_hold_while_paused() -> void:
-	await _hero_holds(&"sejong")
+	await _hero_holds(&"sejong", [&"OrbitGlyphs"])
 
 
 func test_saimdang_things_hold_while_paused() -> void:
-	await _hero_holds(&"shin_saimdang")
+	await _hero_holds(&"shin_saimdang", [&"DamageZone", &"SummonCritter"])
 
 
 ## 풀리면 이어진다: 장판의 나이·늦은 타의 남은 시간이 멈춘 만큼 줄지 않는다. 스스로 늘 돌기로 한 연출은 멈춤에도 돈다.
@@ -213,4 +214,27 @@ func test_zone_and_delay_go_on_after_the_pause() -> void:
 	assert_int(z.ticks).is_greater(ticks)
 	await _wait(40)
 	assert_bool(done[0]).is_true()
+	main.free()
+
+
+## 함께 싸우는 동료도 멈춘다: 남은 시간이 줄지 않고 그 자리에 서 있다가, 풀리면 다시 싸운다.
+func test_ally_holds_while_paused() -> void:
+	var main := _main(&"sejong")
+	await _wait(3)
+	var heroes: Array = ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"].map(func(x: String) -> HeroData: return load("res://data/heroes/%s.tres" % x))
+	var rules := HomeSummonRules.new()
+	assert_bool(rules.begin(heroes, heroes[2], &"chochungdo")).is_true()
+	var ally := AllyHero.spawn(main, rules)
+	await _wait(10)
+	get_tree().paused = true
+	var left := ally._left
+	var at := ally.body.global_position
+	assert_bool(ally.can_process() or ally.body.can_process() or ally.attack.can_process() or ally.caster.can_process()).is_false()
+	await _wait(30)
+	assert_float(ally._left).is_equal(left)
+	assert_vector(ally.body.global_position).is_equal(at)
+	get_tree().paused = false
+	await _wait(10)
+	assert_float(ally._left).is_less(left)
+	assert_bool(ally.attack.can_process()).is_true()
 	main.free()
