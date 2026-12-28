@@ -73,8 +73,8 @@ static func make(d: AmbushSceneData, sweep: SetPieceSweepData, foes: Array[Vecto
 ## 큰 소품 꼭대기에 설 군사는 옆으로 비켜 선다. 맡은 적에게 칼이 닿는 거리 안에 설 곳이 없으면 false: 치지 않고 받치기만 한다.
 static func clear_top(m: Man, props: Array[Rect2], width: float) -> bool:
 	if m.target:
-		var a := m.foe.x - m.side * 56.0
-		var b := m.foe.x - m.side * 200.0
+		var a := m.foe.x - m.side * 85.0
+		var b := m.foe.x - m.side * 150.0  # 칼이 닿는 거리
 		var dx := PropOccluders.side_step(m.hit, props, maxf(minf(a, b), EDGE), minf(maxf(a, b), width - EDGE))
 		if dx != INF:
 			m.hit.x += dx

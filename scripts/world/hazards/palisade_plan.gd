@@ -191,6 +191,8 @@ static func men(d: PalisadeLineData, sweep: SetPieceSweepData, foes: Array[Vecto
 			break
 		var m := _man(g, 1.0 if best.at.x < size.x * 0.5 else -1.0, best.at - Vector2(0.0, d.behind), size)
 		AmbushPlan.clear_top(m, props, size.x)
+		if m.hit.x != best.at.x and out.any(func(o: Array) -> bool: return (o[0].hit - m.hit).length() < g.gap.x):
+			continue
 		m.hit_u = 0.2 + 0.08 * out.size()
 		m.go_u = maxf(best.up_u - 0.1, -warn + 0.05)
 		m.wait = maxf(m.hit_u - g.wind - g.crouch - absf(m.hit.x - m.from.x) / g.top_speed - m.go_u, 0.0)

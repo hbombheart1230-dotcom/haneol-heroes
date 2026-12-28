@@ -102,12 +102,14 @@ static func place(d: InfantryWallSceneData, m: Man, aim: Vector2, taken: PackedV
 		m.flip = k % 2 == 1
 		m.aim = base + Vector2([0.0, -0.5, 0.5][k / 2] * d.apart, 0.0)
 		var at := stand(d, m)
+		var dodge := PropOccluders.side_step(at, props)  # 소품 위면 실제로 설 자리로 잰다
+		at.x += dodge if dodge != INF else 0.0
 		var room := absf(at.x - hero.x) - 1000.0 if crowds(d, at, hero) else INF
 		for t in taken:
 			if absf(t.y - at.y) < 130.0:
 				room = minf(room, absf(t.x - at.x))
 		room = minf(room, d.apart) - k / 2 * 12.0
-		if PropOccluders.side_step(at, props) != 0.0:
+		if dodge != 0.0:
 			room -= 500.0
 		if room > best:
 			best = room
@@ -131,7 +133,11 @@ static func beside(d: InfantryWallSceneData, goal: Vector2, hero: Vector2, props
 		goal.x += dx
 	if not crowds(d, goal, hero):
 		return goal
-	return Vector2(hero.x + d.hero_room.x * (1.0 if goal.x >= hero.x else -1.0), goal.y)
+	var side := 1.0 if goal.x >= hero.x else -1.0
+	var spot := Vector2(hero.x + d.hero_room.x * side, goal.y)
+	if props.any(func(r: Rect2) -> bool: return PropOccluders.on_top(spot, r)):  # 비킨 자리가 소품 위면 영웅의 다른 쪽으로
+		spot.x = hero.x - d.hero_room.x * side
+	return spot
 
 
 ## 아직 뛰어들지 않은 군사가 나올 자리: 멈출 자리 바로 아래, 화면 밖.
@@ -146,12 +152,14 @@ static func back_up(d: InfantryWallSceneData, m: Man, line: float, taken: Packed
 	for k in 9:
 		m.aim = Vector2(v.position.x + v.size.x * (0.07 + 0.105 * k + 0.02 * m.own) + (tip(d, m).x if m.kind != 2 else 0.0), line + lerpf(d.behind.x, d.behind.y, m.own))
 		var at := stand(d, m)
+		var dodge := PropOccluders.side_step(at, props)
+		at.x += dodge if dodge != INF else 0.0
 		var room := 260.0
 		for t in taken:
 			room = minf(room, Vector2(t.x - at.x, (t.y - at.y) * 0.6).length())
 		if crowds(d, at, hero):
 			room -= 1000.0
-		if PropOccluders.side_step(at, props) != 0.0:
+		if dodge != 0.0:
 			room -= 500.0
 		if room > best:
 			best = room

@@ -285,24 +285,33 @@ func test_runners_ease_apart_and_planted_men_stay() -> void:
 		assert_float(absf(men[pair[0]].at.x - men[pair[1]].at.x)).is_greater(45.0)
 
 
-## 군사가 멈춰 서는 자리는 큰 소품 꼭대기가 아니다.
+## 군사가 멈춰 서는 자리는 큰 소품 꼭대기가 아니다: 영웅이 소품 곁을 달려도. 비켜 선 군사끼리도 포개지지 않는다.
 func test_no_man_plants_himself_on_a_prop_top() -> void:
 	var d := _scene()
-	var ev := _event()
-	var v := ev.host.view_rect()
-	for k in 12:
-		_soldier(v.position + v.size * (Vector2(0.5, 0.5) + 0.38 * Vector2(sin(k * 2.4), cos(k * 1.7 + 0.6))))
-	ev.begin_warn()
-	var painter: RefCounted = ev.show_node._ships
-	painter.begin()
-	painter._solid = [Rect2(v.position + v.size * Vector2(0.05, 0.55), Vector2(280, 300)), Rect2(v.position + v.size * Vector2(0.62, 0.35), Vector2(160, 160))] as Array[Rect2]
-	var stood := 0
-	for k in range(-131, 20):
-		painter._march(k / 60.0)
-		for m: InfantryWallPlan.Man in painter.men:
-			if m.stood and not m.off:
-				stood += 1
+	for go: Vector2 in [Vector2.ZERO, Vector2(200, 0), Vector2(-200, 0), Vector2(0, 200)]:
+		var ev := _event()
+		var hero := ev.host.player as Node2D
+		var v := ev.host.view_rect()
+		for k in 12:
+			_soldier(v.position + v.size * (Vector2(0.5, 0.5) + 0.38 * Vector2(sin(k * 2.4), cos(k * 1.7 + 0.6))))
+		ev.begin_warn()
+		var painter: RefCounted = ev.show_node._ships
+		painter.begin()
+		painter._solid = [Rect2(v.position + v.size * Vector2(0.05, 0.55), Vector2(280, 300)), Rect2(hero.global_position + Vector2(60, 40), Vector2(160, 160))] as Array[Rect2]
+		var stood := 0
+		for k in range(-131, 20):
+			hero.global_position += go / 60.0
+			painter._march(k / 60.0)
+			var here := painter.men.filter(func(m: InfantryWallPlan.Man) -> bool: return m.stood and not m.off) as Array
+			stood += here.size()
+			for i in here.size():
 				for r: Rect2 in painter._solid:
-					assert_bool(PropOccluders.on_top(m.at, r.grow_individual(-8, -8, -8, -8))).override_failure_message("u %.2f 소품 위 %s" % [k / 60.0, m.at - v.position]).is_false()
-	assert_int(stood).is_greater(100)
-	assert_int(painter.men.filter(func(m: InfantryWallPlan.Man) -> bool: return m.kind != 2 and not m.waits).size()).is_greater(2)
+					assert_bool(PropOccluders.on_top(here[i].at, r)).override_failure_message("%s u %.2f 소품 위 %s" % [go, k / 60.0, here[i].at - v.position]).is_false()
+				for j in i:
+					assert_float((here[i].at - here[j].at).length()).override_failure_message("%s u %.2f 포개짐" % [go, k / 60.0]).is_greater(20.0)
+		assert_int(stood).is_greater(100)
+		if go == Vector2.ZERO:
+			assert_int(painter.men.filter(func(m: InfantryWallPlan.Man) -> bool: return m.kind != 2 and not m.waits).size()).is_greater(2)
+		ev.host.free()
+		for e in get_tree().get_nodes_in_group(Enemy.GROUP):
+			e.free()

@@ -101,6 +101,10 @@ func _march(u: float) -> void:
 					m.waits = true
 			if m.stood:
 				_give_way(m, hero)
+				if not m.off and PropOccluders.side_step(m.at, _solid) != 0.0:  # 영웅을 비키다 소품 꼭대기에 섰다: 서지 않고 그대로 나간다
+					m.off = true
+					m.left = _clock
+					m.waits = true
 		InfantryWallPlan.ease_apart(d, men, dt)
 	for g in _shook.size():
 		if _shook[g] == 0 and u >= men[g * men.size() / _shook.size()].hit:
@@ -172,7 +176,7 @@ func _deal(u: float) -> void:
 	for m in men:
 		if m.out:
 			ids.erase(m.foe)
-			taken.append(InfantryWallPlan.stand(d, m))
+			taken.append(InfantryWallPlan.beside(d, InfantryWallPlan.stand(d, m), _hero(), _solid))
 		elif m.kind != 2:
 			m.foe = 0
 			idle.append(m)
@@ -195,7 +199,7 @@ func _deal(u: float) -> void:
 		m.waits = false
 		m.lean = m.aim - one[0]
 		one[2] = men.find(m)
-		taken.append(InfantryWallPlan.stand(d, m))
+		taken.append(InfantryWallPlan.beside(d, InfantryWallPlan.stand(d, m), _hero(), _solid))
 		line[m.group] = maxf(line[m.group], one[0].y)
 	var low := -INF
 	for one: Array in foes.values():
@@ -205,7 +209,7 @@ func _deal(u: float) -> void:
 			continue
 		m.waits = true
 		InfantryWallPlan.back_up(d, m, line[m.group] if line[m.group] > -INF else low, taken, view(), _hero(), _solid)
-		taken.append(InfantryWallPlan.stand(d, m))
+		taken.append(InfantryWallPlan.beside(d, InfantryWallPlan.stand(d, m), _hero(), _solid))
 
 
 func _hero() -> Vector2:
