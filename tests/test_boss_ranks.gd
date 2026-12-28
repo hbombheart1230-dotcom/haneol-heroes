@@ -53,7 +53,7 @@ func test_places_never_cover_each_other() -> void:
 				var asks: Array = []
 				for k in n:
 					asks.append([Vector3(90, 205, 40), -1.0 if k % 2 == 0 else 1.0, 0.0, 200.0])
-				var out := BossRanks.places(boss, boss.normalized(), body, asks, HALF, d, _all_open)
+				var out := DrawnApart.places(boss, boss.normalized(), body, asks, HALF, d, _all_open)
 				var at: Array[Rect2] = [_box(boss, body)]
 				for q in out:
 					if q == Vector2.INF:
@@ -70,8 +70,8 @@ func test_places_never_cover_each_other() -> void:
 func test_bigger_boss_opens_the_sides() -> void:
 	var d := CommanderSpacing.data()
 	var ask := [[Vector3(90, 205, 40), 1.0, 0.0, 200.0]]
-	var small := BossRanks.places(Vector2(0, -210), Vector2.UP, Vector3(120, 280, 60), ask, HALF, d, _all_open)[0]
-	var big := BossRanks.places(Vector2(0, -210), Vector2.UP, Vector3(268, 314, 58), ask, HALF, d, _all_open)[0]
+	var small := DrawnApart.places(Vector2(0, -210), Vector2.UP, Vector3(120, 280, 60), ask, HALF, d, _all_open)[0]
+	var big := DrawnApart.places(Vector2(0, -210), Vector2.UP, Vector3(268, 314, 58), ask, HALF, d, _all_open)[0]
 	assert_float(big.x).is_greater(small.x + 30.0)
 
 
@@ -86,7 +86,7 @@ func test_sides_are_balanced() -> void:
 
 ## 막힌 쪽(벽)에는 자리를 잡지 않는다.
 func test_walls_send_them_to_the_other_side() -> void:
-	var out := BossRanks.places(Vector2(0, -210), Vector2.UP, Vector3(126, 299, 68), [[Vector3(90, 205, 40), 1.0, 0.0, 200.0]], HALF, CommanderSpacing.data(),
+	var out := DrawnApart.places(Vector2(0, -210), Vector2.UP, Vector3(126, 299, 68), [[Vector3(90, 205, 40), 1.0, 0.0, 200.0]], HALF, CommanderSpacing.data(),
 		func(q: Vector2) -> bool: return q.x < 40.0)
 	assert_float(out[0].x).is_less(0.0)
 
@@ -132,11 +132,11 @@ func test_apart_sees_the_drawn_picture() -> void:
 		assert_float(r.intersection(_box(Vector2.ZERO, boss)).get_area() / r.get_area()).is_greater(0.0)
 	for i in 400:  # 고른 격자
 		var off := Vector2(-400 + (i % 20) * 42, -900 + (i / 20) * 72)
-		if BossRanks.apart(off, me, boss) >= 1.0:
+		if DrawnApart.apart(off, me, boss) >= 1.0:
 			var r := _box(off, me)
 			assert_float(r.intersection(_box(Vector2.ZERO, boss)).get_area() / r.get_area()).is_less_equal(0.19)
-	assert_float(BossRanks.apart(Vector2(-156, -394), me, boss)).is_less(1.0)
-	assert_vector(BossRanks.push(Vector2(-156, -394), me, boss, true)).is_not_equal(Vector2.ZERO)
+	assert_float(DrawnApart.apart(Vector2(-156, -394), me, boss)).is_less(1.0)
+	assert_vector(DrawnApart.push(Vector2(-156, -394), me, boss, true)).is_not_equal(Vector2.ZERO)
 
 
 ## 끄면 무사·중장은 자리가 없다 (전후 짝).
@@ -160,7 +160,7 @@ func test_boss_steps_into_the_open() -> void:
 	assert_vector(BossRanks.open_dir(boss, Vector2.UP, 250.0)).is_equal(Vector2.UP)
 	var c := _foe("waegun_elite", Vector2(0, -480), w[1], w[0])
 	var to := boss.global_position + BossRanks.open_dir(boss, Vector2.UP, 250.0) * 250.0
-	assert_float(BossRanks.apart(to - c.global_position, BossRanks.body_of(boss), BossRanks.body_of(c))).is_greater_equal(1.0)
+	assert_float(DrawnApart.apart(to - c.global_position, DrawnApart.body_of(boss), DrawnApart.body_of(c))).is_greater_equal(1.0)
 
 
 ## 벽 쪽이 가까워도 벽으로는 빠지지 않는다: 열린 쪽으로 돌아 나온다.
@@ -172,6 +172,6 @@ func test_way_out_is_never_into_a_wall() -> void:
 	(w[0] as Node).add_child(sp)
 	var boss := Vector3(150, 342, 88)
 	var c := _foe("waegun_elite", Vector2(100, 40), w[1], sp)
-	assert_vector(BossRanks.way_out(c, Vector2(60, 0), boss)).is_equal(Vector2.RIGHT)
+	assert_vector(DrawnApart.way_out(c, Vector2(60, 0), boss)).is_equal(Vector2.RIGHT)
 	sp.arena_rect = Rect2(-600, -600, 720, 1200)
-	assert_float(BossRanks.way_out(c, Vector2(60, 0), boss).x).is_less_equal(0.0)
+	assert_float(DrawnApart.way_out(c, Vector2(60, 0), boss).x).is_less_equal(0.0)

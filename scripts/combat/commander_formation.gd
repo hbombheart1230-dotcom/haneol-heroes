@@ -313,7 +313,7 @@ static func ahead(o: Enemy) -> Vector2:
 ## 지금 다른 적장과 많이 겹쳐 있나 (타원 k배 안).
 static func crowded(e: Enemy, k: float) -> bool:
 	if BossRanks.on(members):
-		return bodies.any(func(o: Variant) -> bool: return is_instance_valid(o) and o != e and BossRanks.apart(e.global_position - o.global_position, BossRanks.body_of(e), BossRanks.body_of(o)) < k)
+		return bodies.any(func(o: Variant) -> bool: return is_instance_valid(o) and o != e and DrawnApart.apart(e.global_position - o.global_position, DrawnApart.body_of(e), DrawnApart.body_of(o)) < k)
 	for o in bodies:
 		if o != e and is_instance_valid(o) and o.is_inside_tree() and ((e.global_position - o.global_position) / gap_of(e, o)).length() < k:
 			return true

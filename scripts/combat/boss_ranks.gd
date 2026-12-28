@@ -107,7 +107,7 @@ static func open_dir(boss: Enemy, dir: Vector2, px: float) -> Vector2:
 			continue
 		var k := 1.0
 		for o: Enemy in others:
-			k = minf(k, apart(at - o.global_position, body_of(boss), body_of(o)))
+			k = minf(k, DrawnApart.apart(at - o.global_position, DrawnApart.body_of(boss), DrawnApart.body_of(o)))
 		if k > most + 0.02:
 			most = k
 			best = u
@@ -153,43 +153,12 @@ static func _measure(hero: Node2D) -> void:
 		if not e.health.is_dead():
 			who.append(e)
 			rows.append(o)
-			asks.append([body_of(e), o[1], o[2], float(o[3]) + (d.rank_far if show else 0.0)])
-	var out := places(CommanderFormation.ahead(boss) - at, axis_of(boss, hero), body_of(boss), asks, CommanderFormation._half, d, open, d.rank_aside if show or BossHush.big_tell(boss) else d.rank_room)
+			asks.append([DrawnApart.body_of(e), o[1], o[2], float(o[3]) + (d.rank_far if show else 0.0)])
+	var out := DrawnApart.places(CommanderFormation.ahead(boss) - at, axis_of(boss, hero), DrawnApart.body_of(boss), asks, CommanderFormation._half, d, open, d.rank_aside if show or BossHush.big_tell(boss) else d.rank_room)
 	for i in who.size():
 		if out[i] != Vector2.INF:
 			rows[i][1] = 1.0 if axis_of(boss, hero).cross(out[i]) >= 0.0 else -1.0  # 건너간 쪽을 지킨다 (좌우로 오가지 않게)
 			_places[who[i].get_instance_id()] = out[i]
-
-
-## 그려진 몸 (너비, 키, 발 자리).
-static func body_of(e: Enemy) -> Vector3:
-	return CommanderSpacing.drawn(e)
-
-
-## 순수: 두 그림이 떨어진 정도 (1 이상 = 작은 쪽이 거의 안 덮임). 그림의 가운데끼리, 네모로 잰다:
-## 발 자리 타원으로는 큰 대장 (쓰시마 해적 두목 398×696)의 머리 뒤나 비스듬한 옆에 선 작은 몸이 통째로 가려지는데도 떨어진 것으로 셌다 (12-29 재기).
-static func apart(off: Vector2, a: Vector3, b: Vector3) -> float:
-	var q := (off + Vector2(0.0, (a.z - a.y * 0.5) - (b.z - b.y * 0.5))) / box(a, b)
-	return maxf(absf(q.x), absf(q.y))
-
-
-## 가운데끼리 이만큼 떨어지면 된다: 반 너비·반 키 합에서 작은 몸의 조금 (over_x·over_y)은 겹쳐도 봐준다.
-static func box(a: Vector3, b: Vector3) -> Vector2:
-	var d := CommanderSpacing.data()
-	return Vector2((a.x + b.x) * 0.5 - minf(a.x, b.x) * d.over_x, (a.y + b.y) * 0.5 - minf(a.y, b.y) * d.over_y)
-
-
-## 순수: 겹쳤으면 가장 짧게 빠지는 쪽 (0~1), 아니면 ZERO.
-static func push(off: Vector2, a: Vector3, b: Vector3, tie: bool) -> Vector2:
-	var room := CommanderSpacing.data().rank_push
-	var k := apart(off, a, b) / room
-	if k >= 1.0:
-		return Vector2.ZERO
-	var gap := box(a, b) * room
-	var c := off + Vector2(0.0, (a.z - a.y * 0.5) - (b.z - b.y * 0.5))
-	var side := signf(c.x) if absf(c.x) > 4.0 else (1.0 if tie else -1.0)
-	var out := Vector2(side, 0.0) if gap.x - absf(c.x) <= gap.y - absf(c.y) else Vector2(0.0, 1.0 if c.y >= 0.0 else -1.0)
-	return out * clampf(1.3 - k, 0.3, 1.0)
 
 
 ## 벌어지는 쪽: 대장에게서 벗어나는 것이 먼저 — 다른 적장에게 밀려 대장 쪽으로 되돌아가지 않게 (둘 사이에 끼어 서 있던 것, 12-29 재기).
@@ -200,82 +169,28 @@ static func parting(e: Enemy) -> Vector2:
 		if o == e or not is_instance_valid(o) or not o.is_inside_tree():
 			continue
 		var tie := e._seed_id() < o._seed_id()
-		var v := push(e.global_position - CommanderFormation.ahead(o), body_of(e), body_of(o), tie)
+		var v := DrawnApart.push(e.global_position - CommanderFormation.ahead(o), DrawnApart.body_of(e), DrawnApart.body_of(o), tie)
 		if not o.data.is_boss:
 			out += v
 			continue
 		var at := CommanderFormation.ahead(o)
 		if v == Vector2.ZERO and landing(o) != Vector2.INF:  # 내닫는 대장: 지금 있는 데서도 비킨다
 			at = o.global_position
-			v = push(e.global_position - at, body_of(e), body_of(o), tie)
+			v = DrawnApart.push(e.global_position - at, DrawnApart.body_of(e), DrawnApart.body_of(o), tie)
 		if v != Vector2.ZERO:
-			from_boss += way_out(e, e.global_position - at, body_of(o)) * v.length()
+			from_boss += DrawnApart.way_out(e, e.global_position - at, DrawnApart.body_of(o)) * v.length()
 	if from_boss != Vector2.ZERO:
 		var n := from_boss.normalized()
 		out -= n * minf(out.dot(n), 0.0)
 	return from_boss + out
 
 
-## 대장 그림에서 빠지는 네 쪽 가운데 가장 가까운 열린 쪽. 벽에 막힌 쪽은 버리고 화면 밖으로 나가는 쪽은 꺼린다
-## (대장이 전장 가장자리에 서면 벽 쪽으로 밀려 끼어 있던 것, 12-29 재기).
-static func way_out(e: Enemy, off: Vector2, boss: Vector3) -> Vector2:
-	var a := body_of(e)
-	var gap := box(a, boss) * CommanderSpacing.data().rank_push
-	var c := off + Vector2(0.0, (a.z - a.y * 0.5) - (boss.z - boss.y * 0.5))
-	var sp := e.get_parent() as EnemySpawner
-	var best := Vector2(signf(c.x) if c.x != 0.0 else 1.0, 0.0)
-	var least := INF
-	for u: Vector2 in [Vector2.RIGHT, Vector2.LEFT, Vector2.DOWN, Vector2.UP]:
-		var far := maxf(gap.x - u.x * c.x if u.y == 0.0 else gap.y - u.y * c.y, 0.0)
-		var to := e.global_position + u * far
-		if sp and sp.bounded(to).distance_to(to) > 15.0:
-			continue
-		var cost := far + (150.0 if FightSense.on_screen(sp, to, 20.0) == 0 else 0.0)
-		if cost < least:
-			least = cost
-			best = u
-	return best
-
-
 ## 자리 at (영웅에서)이 대장 그림에 덮이면 제 쪽으로 돌거나 멀어진 가장 가까운 자리.
 static func beside(e: Enemy, boss: Enemy, at: Vector2, p: Node2D, room: float) -> Vector2:
-	var a := body_of(e)
-	var b := body_of(boss)
+	var a := DrawnApart.body_of(e)
+	var b := DrawnApart.body_of(boss)
 	var shift := Vector2(0.0, (a.z - a.y * 0.5) - (b.z - b.y * 0.5))
-	return CommanderFormation.beside(at, CommanderFormation.ahead(boss) - p.global_position - shift, box(a, b) * (1.03 + room), CommanderFormation._half, CommanderSpacing.data().view_pad, true)
-
-
-## 순수: 자리들 (영웅에서, asks 차례). boss·axis = 대장 자리·방향, body = 그려진 몸 (너비, 키, 발 자리), asks = [몸, 쪽, 시작 각(도), 거리]. 다 막히면 가장 덜 덮이는 자리, 화면 안에 하나도 없으면 INF.
-static func places(boss: Vector2, axis: Vector2, boss_body: Vector3, asks: Array, half: Vector2, d: CommanderSpacingData, open: Callable, room: float = d.rank_room) -> Array[Vector2]:
-	var out: Array[Vector2] = []
-	var taken: Array = [[boss, boss_body]]
-	for a: Array in asks:
-		var q := _find(axis, a, float(a[1]), taken, half, d, open, room)
-		if q[1] < room:
-			var r := _find(axis, a, -float(a[1]), taken, half, d, open, room)  # 이쪽에는 설 곳이 없다: 반대쪽
-			q = r if r[1] > q[1] else q  # 어디에도 없으면 가장 덜 덮이는 자리
-		out.append(q[0])
-		if q[0] != Vector2.INF:
-			taken.append([q[0], a[0]])
-	return out
-
-
-static func _find(axis: Vector2, a: Array, side: float, taken: Array, half: Vector2, d: CommanderSpacingData, open: Callable, room: float) -> Array:
-	var best := [Vector2.INF, -1.0]
-	for far in 3:
-		var r := float(a[3]) + far * d.rank_far
-		var deg := float(a[2])
-		while deg <= d.rank_reach:
-			var q := CommanderFormation.fit(axis.rotated(deg_to_rad(deg) * side) * r, half, d.view_pad)
-			var k := room if taken.is_empty() else INF
-			for t: Array in taken:
-				k = minf(k, apart(q - (t[0] as Vector2), a[0], t[1]))
-			if k > float(best[1]) and open.call(q):
-				best = [q, k]
-				if k >= room:
-					return best
-			deg += 6.0
-	return best
+	return CommanderFormation.beside(at, CommanderFormation.ahead(boss) - p.global_position - shift, DrawnApart.box(a, b) * (1.03 + room), CommanderFormation._half, CommanderSpacing.data().view_pad, true)
 
 
 const CROWD := &"rank_crowd_at"
@@ -343,7 +258,7 @@ static func skirt(boss: Enemy, v: Vector2, speed: float) -> Vector2:
 	var out := Vector2.ZERO
 	for o in CommanderFormation.bodies:
 		if is_instance_valid(o) and o != boss:
-			out += push(boss.global_position - o.global_position, body_of(boss), body_of(o), boss._seed_id() < o._seed_id())
+			out += DrawnApart.push(boss.global_position - o.global_position, DrawnApart.body_of(boss), DrawnApart.body_of(o), boss._seed_id() < o._seed_id())
 	return (v + out * speed).limit_length(maxf(speed, v.length())) if out != Vector2.ZERO else v
 
 
