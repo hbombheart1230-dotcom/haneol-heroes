@@ -1,5 +1,5 @@
 [gd_resource type="Resource" script_class="AllyShowData" format=3]
-; 명량 역사 장면 (12-16): 초요기를 올리자 안위의 판옥선 한 척이 뛰어들어 일제 사격 — 한산 판옥선 모습에서 배 한 척. 33: 포를 쏘지 않고 적진을 가로질러 물살을 가른다 (anwi_break.tres).
+; 명량 역사 장면 (12-16): 초요기를 올리자 안위의 판옥선 한 척이 뛰어들어 일제 사격 — 한산 판옥선 모습에서 배 한 척. 35: 뱃머리 하나가 왼쪽에서 밀고 들어와 적진을 비스듬히 포격한다 (anwi_break.tres).
 
 [ext_resource type="Script" path="res://scripts/data/ally_show_data.gd" id="1_s"]
 [ext_resource type="Texture2D" path="res://assets/vfx/ally/ally_fx.png" id="2_a"]
