@@ -4,17 +4,17 @@ extends Resource
 ## 수·피해·예고 길이는 그대로: 언제 새 예고를 시작하는지만. 배열은 난이도 [보통, 어려움, 지옥].
 
 @export var on: bool = true
-## 졸병이 치는 순간은 앞뒤 다른 침과 이만큼(초) 벌어진다 (탁, 탁, 탁).
-@export var grunt_beat: PackedFloat32Array = PackedFloat32Array([0.45, 0.36, 0.3])
-## 둘 가운데 하나라도 큰 몸이면 이만큼(초).
+## 졸병이 치는 순간은 앞뒤 다른 침 (큰 몸 것도)과 이만큼(초) 벌어진다 (탁, 탁, 탁). 0.45에서는 졸병 침이 분당 8.8 → 5.1로 너무 줄었다 (12-29 재기).
+@export var grunt_beat: PackedFloat32Array = PackedFloat32Array([0.35, 0.3, 0.25])
+## 큰 몸끼리는 이만큼(초).
 @export var big_beat: PackedFloat32Array = PackedFloat32Array([0.65, 0.5, 0.42])
 ## 새 도형이 이미 뜬 도형과 겹치면, 앞 것이 칠 때까지 이만큼(초) 넘게 남은 동안은 시작하지 않는다.
 @export var place_left: PackedFloat32Array = PackedFloat32Array([0.2, 0.3, 0.35])
 ## 동시에 뜨는 큰 몸 예고 수 · 저 혼자 치는 졸병 예고 수.
 @export var big_cap: PackedInt32Array = PackedInt32Array([2, 3, 4])
-@export var grunt_cap: PackedInt32Array = PackedInt32Array([2, 2, 3])
+@export var grunt_cap: PackedInt32Array = PackedInt32Array([2, 3, 3])
 ## 이만큼(초) 기다렸으면 풀어 준다: 침이 clash초 안에 겹치는 것만 피한다 (영영 못 치는 적이 없게).
-@export var grunt_wait: PackedFloat32Array = PackedFloat32Array([2.2, 1.8, 1.5])
+@export var grunt_wait: PackedFloat32Array = PackedFloat32Array([1.6, 1.4, 1.2])
 @export var big_wait: PackedFloat32Array = PackedFloat32Array([2.4, 2.0, 1.8])
 @export var clash: float = 0.15
 ## 나보다 이만큼(초) 넘게 먼저 기다린 같은 급이 있으면 그가 먼저.
