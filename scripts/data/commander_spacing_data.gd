@@ -47,12 +47,20 @@ extends Resource
 @export_group("대장전 대형 (12-29, BossRanks)")
 ## 대장이 있는 동안 큰 몸 모두 (무사·중장·방패 포함)가 그려진 몸 크기로 정한 자리에 선다. 끄면 앞줄·뒷줄 고정 각 그대로.
 @export var rank_on: bool = true
-## 자리끼리의 여유 (그려진 몸 타원의 배) · 대장 쪽에서 이 각(도) 안에만 선다 (등 뒤는 물러날 길) · 옆이 모자랄 때 한 번에 멀어지는 거리 (px, 두 번까지).
+## 두 그림이 겹쳐도 봐주는 몫 (작은 몸의 너비·키).
+@export var over_x: float = 0.12
+@export var over_y: float = 0.18
+## 자리끼리의 여유 (겹치지 않는 거리의 배) · 대장 쪽에서 이 각(도) 안에만 선다 (등 뒤는 물러날 길) · 옆이 모자랄 때 한 번에 멀어지는 거리 (px, 두 번까지).
 @export var rank_room: float = 1.08
 @export var rank_reach: float = 100.0
 @export var rank_far: float = 55.0
 ## 대장이 큰 기술을 예고하는 동안의 여유: 옆이 이만큼 더 비켜 대장이 다 보인다.
 @export var rank_aside: float = 1.35
+## 칼·방패: 대장 방향에서 이 각(도)부터 — 영웅이 옆으로 빠질 자리에 서서 노려본다.
+@export var rank_side_deg: float = 50.0
+## 자리에 이만큼 (px) 다가서면 멈춰 서고, 자리가 이만큼 달아나면 다시 걷는다.
+@export var rank_near: float = 22.0
+@export var rank_keep: float = 80.0
 ## 쏘는·돕는 적: 대장 방향에서 이 각(도)부터, 칼 줄보다 이만큼 (px) 뒤.
 @export var rank_back_deg: float = 24.0
 @export var rank_back: float = 60.0

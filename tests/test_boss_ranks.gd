@@ -46,21 +46,21 @@ func _world() -> Array:
 ## 어느 대장 크기·어느 쪽에서도 넷까지 서로도 대장과도 그려진 몸이 25% 넘게 덮이지 않고, 등 뒤는 빈다.
 func test_places_never_cover_each_other() -> void:
 	var d := CommanderSpacing.data()
-	for body: Vector2 in [Vector2(126, 299), Vector2(150, 342), Vector2(268, 314)]:
+	for body: Vector3 in [Vector3(126, 299, 68), Vector3(150, 342, 88), Vector3(268, 314, 58)]:
 		for i in 8:
 			var boss := Vector2.from_angle(TAU * i / 8.0) * 210.0
 			for n in range(1, 5):
 				var asks: Array = []
 				for k in n:
-					asks.append([Vector2(90, 205), -1.0 if k % 2 == 0 else 1.0, 0.0, 200.0])
+					asks.append([Vector3(90, 205, 40), -1.0 if k % 2 == 0 else 1.0, 0.0, 200.0])
 				var out := BossRanks.places(boss, boss.normalized(), body, asks, HALF, d, _all_open)
-				var at: Array[Rect2] = [Rect2(boss - body * 0.5, body)]
+				var at: Array[Rect2] = [_box(boss, body)]
 				for q in out:
 					if q == Vector2.INF:
 						assert_int(n).override_failure_message("%s %d번째 쪽, %d마리에서 자리 없음" % [body, i, n]).is_greater(2)
 						continue
 					assert_float(absf(q.x)).is_less_equal(270.01)
-					var r := Rect2(q - Vector2(45, 102), Vector2(90, 205))
+					var r := _box(q, Vector3(90, 205, 40))
 					for o in at:
 						assert_float(r.intersection(o).get_area() / minf(r.get_area(), o.get_area())).override_failure_message("%s %d %d" % [body, i, n]).is_less_equal(0.25)
 					at.append(r)
@@ -69,9 +69,9 @@ func test_places_never_cover_each_other() -> void:
 ## 큰 대장일수록 옆이 더 벌어진다.
 func test_bigger_boss_opens_the_sides() -> void:
 	var d := CommanderSpacing.data()
-	var ask := [[Vector2(90, 205), 1.0, 0.0, 200.0]]
-	var small := BossRanks.places(Vector2(0, -210), Vector2.UP, Vector2(120, 280), ask, HALF, d, _all_open)[0]
-	var big := BossRanks.places(Vector2(0, -210), Vector2.UP, Vector2(268, 314), ask, HALF, d, _all_open)[0]
+	var ask := [[Vector3(90, 205, 40), 1.0, 0.0, 200.0]]
+	var small := BossRanks.places(Vector2(0, -210), Vector2.UP, Vector3(120, 280, 60), ask, HALF, d, _all_open)[0]
+	var big := BossRanks.places(Vector2(0, -210), Vector2.UP, Vector3(268, 314, 58), ask, HALF, d, _all_open)[0]
 	assert_float(big.x).is_greater(small.x + 30.0)
 
 
@@ -86,7 +86,7 @@ func test_sides_are_balanced() -> void:
 
 ## 막힌 쪽(벽)에는 자리를 잡지 않는다.
 func test_walls_send_them_to_the_other_side() -> void:
-	var out := BossRanks.places(Vector2(0, -210), Vector2.UP, Vector2(126, 299), [[Vector2(90, 205), 1.0, 0.0, 200.0]], HALF, CommanderSpacing.data(),
+	var out := BossRanks.places(Vector2(0, -210), Vector2.UP, Vector3(126, 299, 68), [[Vector3(90, 205, 40), 1.0, 0.0, 200.0]], HALF, CommanderSpacing.data(),
 		func(q: Vector2) -> bool: return q.x < 40.0)
 	assert_float(out[0].x).is_less(0.0)
 
@@ -116,8 +116,27 @@ func test_boss_fight_gives_everyone_a_place() -> void:
 
 
 func _rect(e: Enemy) -> Rect2:
-	var b := CommanderSpacing.drawn(e)
-	return Rect2(e.global_position + Vector2(-b.x * 0.5, b.z - b.y), Vector2(b.x, b.y))
+	return _box(e.global_position, CommanderSpacing.drawn(e))
+
+
+func _box(at: Vector2, b: Vector3) -> Rect2:
+	return Rect2(at + Vector2(-b.x * 0.5, b.z - b.y), Vector2(b.x, b.y))
+
+
+## 큰 대장의 머리 뒤·비스듬한 옆에서 통째로 가려지던 자리는 떨어진 것으로 세지 않는다 (쓰시마 해적 두목, 12-29 재기).
+func test_apart_sees_the_drawn_picture() -> void:
+	var boss := Vector3(398, 696, 180)
+	var me := Vector3(74, 163, 27)
+	for off: Vector2 in [Vector2(-156, -394), Vector2(173, 222), Vector2(119, 197)]:
+		var r := _box(off, me)
+		assert_float(r.intersection(_box(Vector2.ZERO, boss)).get_area() / r.get_area()).is_greater(0.0)
+	for i in 400:  # 고른 격자
+		var off := Vector2(-400 + (i % 20) * 42, -900 + (i / 20) * 72)
+		if BossRanks.apart(off, me, boss) >= 1.0:
+			var r := _box(off, me)
+			assert_float(r.intersection(_box(Vector2.ZERO, boss)).get_area() / r.get_area()).is_less_equal(0.19)
+	assert_float(BossRanks.apart(Vector2(-156, -394), me, boss)).is_less(1.0)
+	assert_vector(BossRanks.push(Vector2(-156, -394), me, boss, true)).is_not_equal(Vector2.ZERO)
 
 
 ## 끄면 무사·중장은 자리가 없다 (전후 짝).

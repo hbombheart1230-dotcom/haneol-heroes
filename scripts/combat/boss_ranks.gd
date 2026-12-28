@@ -3,7 +3,7 @@ extends RefCounted
 ## 대장전 대형 (사용자 12-29 "적전술로 해결하란거 였자나", 12-28 "아직도 중장들 너무 뭉치고"): 대장이 나와 있으면 큰 몸 모두가 자리와 역할을 받는다. 값은 CommanderSpacingData "대장전 대형".
 ## 까닭 (BossCoverTally 12-29): 대장전에서 덮인 때의 대부분은 걷는 중이고 몸 간격 규칙(타원)이 깨져 있었다. 안 덮일 자리는 거의 늘 있는데
 ##   무사·중장·방패는 자리가 아예 없었고, 치러 들어가는 적장은 영웅에게 곧장 와서 앞에 선 대장과 겹쳤다.
-##   자리: 대장 방향이 한가운데. 양옆으로 그려진 몸끼리 안 겹치는 첫 각을 찾는다 — 큰 대장일수록 옆이 저절로 더 벌어진다. 옆이 모자라면 멀리, 그래도 없으면 대장 위아래로.
+##   자리: 대장 방향이 한가운데. 양옆으로 그려진 몸끼리 안 겹치는 첫 각을 찾는다 — 큰 대장일수록 옆이 저절로 더 벌어진다. 옆이 모자라면 멀리.
 ##   역할: 방패 = 대장 바로 옆, 칼 = 그 바깥, 쏘는·돕는 적 = 더 먼 옆 뒤 (대장 바로 뒤에는 안 선다).
 ##   차례: 쉬는 동안·대장이 큰 기술을 예고하는 동안은 제자리에서 자세를 잡고, 칠 때는 제 각 그대로 다가선다 (go_in).
 ## 물러날 길: 자리는 대장 쪽에서 rank_reach도 안 — 등 뒤는 늘 빈다. 대장은 비키지 않고 졸병은 그대로.
@@ -66,7 +66,7 @@ static func deal(bodies: Array[Enemy], hero: Player) -> void:
 		var e: Enemy = list[i]
 		var r := role(e)
 		var near := absf(i - (left - 0.5))  # 대장에게서 몇 번째
-		_order.append([e, -1.0 if i < left else 1.0, d.rank_back_deg if r == 2 else 0.0, maxf(CommanderFormation.back_dist(e, ring), ring + d.rank_back) if r == 2 else ring, r * 100.0 + near])
+		_order.append([e, -1.0 if i < left else 1.0, d.rank_back_deg if r == 2 else d.rank_side_deg, maxf(CommanderFormation.back_dist(e, ring), ring + d.rank_back) if r == 2 else ring, r * 100.0 + near])
 	_order.sort_custom(func(a: Array, b: Array) -> bool: return a[4] < b[4])
 
 
@@ -99,7 +99,11 @@ static func _measure(hero: Node2D) -> void:
 	var d := CommanderSpacing.data()
 	var sp := boss.get_parent() as EnemySpawner
 	var at := hero.global_position
-	var open := func(q: Vector2) -> bool: return sp == null or sp.bounded(at + q).distance_to(at + q) < 20.0
+	var cam := hero.get_viewport().get_camera_2d()
+	var mid := cam.get_screen_center_position() - at if cam else Vector2.ZERO  # 화면 한가운데 (영웅에서): 전장 끝에서는 영웅이 가운데가 아니다
+	var lim := CommanderFormation._half - Vector2.ONE * d.view_pad * 0.7
+	var open := func(q: Vector2) -> bool: return absf(q.x - mid.x) <= lim.x and absf(q.y - mid.y) <= lim.y and (sp == null or sp.bounded(at + q).distance_to(at + q) < 20.0)
+	var show := BossBreak.broken(boss)  # 무너진 대장: 물러서 대장을 앞으로 내보인다
 	var who: Array[Enemy] = []
 	var asks: Array = []
 	for o: Array in _order:
@@ -108,57 +112,100 @@ static func _measure(hero: Node2D) -> void:
 		var e: Enemy = o[0]
 		if not e.health.is_dead():
 			who.append(e)
-			asks.append([body_of(e), o[1], o[2], o[3]])
-	var out := places(CommanderFormation.ahead(boss) - at, axis_of(boss, hero), body_of(boss), asks, CommanderFormation._half, d, open, d.rank_aside if BossHush.big_tell(boss) else d.rank_room)
+			asks.append([body_of(e), o[1], o[2], float(o[3]) + (d.rank_far if show else 0.0)])
+	var out := places(CommanderFormation.ahead(boss) - at, axis_of(boss, hero), body_of(boss), asks, CommanderFormation._half, d, open, d.rank_aside if show or BossHush.big_tell(boss) else d.rank_room)
 	for i in who.size():
 		if out[i] != Vector2.INF:
 			_places[who[i].get_instance_id()] = out[i]
 
 
-static func body_of(e: Enemy) -> Vector2:
-	var b := CommanderSpacing.drawn(e)
-	return Vector2(b.x, b.y)
+## 그려진 몸 (너비, 키, 발 자리).
+static func body_of(e: Enemy) -> Vector3:
+	return CommanderSpacing.drawn(e)
 
 
-## 순수: 자리들 (영웅에서, asks 차례). boss·axis = 대장 자리·방향, body = 그려진 몸 (너비, 키), asks = [몸, 쪽, 시작 각(도), 거리]. 설 곳이 없으면 INF.
-static func places(boss: Vector2, axis: Vector2, boss_body: Vector2, asks: Array, half: Vector2, d: CommanderSpacingData, open: Callable, room: float = d.rank_room) -> Array[Vector2]:
+## 순수: 두 그림이 떨어진 정도 (1 이상 = 작은 쪽이 거의 안 덮임). 그림의 가운데끼리, 네모로 잰다:
+## 발 자리 타원으로는 큰 대장 (쓰시마 해적 두목 398×696)의 머리 뒤나 비스듬한 옆에 선 작은 몸이 통째로 가려지는데도 떨어진 것으로 셌다 (12-29 재기).
+static func apart(off: Vector2, a: Vector3, b: Vector3) -> float:
+	var q := (off + Vector2(0.0, (a.z - a.y * 0.5) - (b.z - b.y * 0.5))) / box(a, b)
+	return maxf(absf(q.x), absf(q.y))
+
+
+## 가운데끼리 이만큼 떨어지면 된다: 반 너비·반 키 합에서 작은 몸의 조금 (over_x·over_y)은 겹쳐도 봐준다.
+static func box(a: Vector3, b: Vector3) -> Vector2:
+	var d := CommanderSpacing.data()
+	return Vector2((a.x + b.x) * 0.5 - minf(a.x, b.x) * d.over_x, (a.y + b.y) * 0.5 - minf(a.y, b.y) * d.over_y)
+
+
+## 순수: 겹쳤으면 가장 짧게 빠지는 쪽 (0~1), 아니면 ZERO.
+static func push(off: Vector2, a: Vector3, b: Vector3, tie: bool) -> Vector2:
+	var k := apart(off, a, b)
+	if k >= 1.0:
+		return Vector2.ZERO
+	var gap := box(a, b)
+	var c := off + Vector2(0.0, (a.z - a.y * 0.5) - (b.z - b.y * 0.5))
+	var side := signf(c.x) if absf(c.x) > 4.0 else (1.0 if tie else -1.0)
+	var out := Vector2(side, 0.0) if gap.x - absf(c.x) <= gap.y - absf(c.y) else Vector2(0.0, 1.0 if c.y >= 0.0 else -1.0)
+	return out * clampf(1.4 - k, 0.45, 1.0)
+
+
+## 자리 at (영웅에서)이 대장 그림에 덮이면 제 쪽으로 돌거나 멀어진 가장 가까운 자리.
+static func beside(e: Enemy, boss: Enemy, at: Vector2, p: Node2D, room: float) -> Vector2:
+	var a := body_of(e)
+	var b := body_of(boss)
+	var shift := Vector2(0.0, (a.z - a.y * 0.5) - (b.z - b.y * 0.5))
+	return CommanderFormation.beside(at, CommanderFormation.ahead(boss) - p.global_position - shift, box(a, b) * (1.03 + room), CommanderFormation._half, CommanderSpacing.data().view_pad, true)
+
+
+## 순수: 자리들 (영웅에서, asks 차례). boss·axis = 대장 자리·방향, body = 그려진 몸 (너비, 키, 발 자리), asks = [몸, 쪽, 시작 각(도), 거리]. 다 막히면 가장 덜 덮이는 자리, 화면 안에 하나도 없으면 INF.
+static func places(boss: Vector2, axis: Vector2, boss_body: Vector3, asks: Array, half: Vector2, d: CommanderSpacingData, open: Callable, room: float = d.rank_room) -> Array[Vector2]:
 	var out: Array[Vector2] = []
-	var taken: Array = [[boss, boss_body, d.gap_y_boss]]
+	var taken: Array = [[boss, boss_body]]
 	for a: Array in asks:
 		var q := _find(axis, a, float(a[1]), taken, half, d, open, room)
-		if q == Vector2.INF:
-			q = _find(axis, a, -float(a[1]), taken, half, d, open, room)  # 이쪽에는 설 곳이 없다: 반대쪽
-		if q == Vector2.INF:  # 옆이 모두 모자란다: 대장 위나 아래 (영웅에게서 먼 쪽)
-			var y := (boss_body.y + (a[0] as Vector2).y) * 0.5 * d.gap_y_boss * room
-			var far := boss + Vector2(0.0, y if boss.y >= 0.0 else -y)
-			if clear(far, a[0], taken, d, room) and open.call(far) and CommanderFormation.fit(far, half, d.view_pad).distance_to(far) < 1.0:
-				q = far
-		out.append(q)
-		if q != Vector2.INF:
-			taken.append([q, a[0], d.gap_y])
+		if q[1] < room:
+			var r := _find(axis, a, -float(a[1]), taken, half, d, open, room)  # 이쪽에는 설 곳이 없다: 반대쪽
+			q = r if r[1] > q[1] else q  # 어디에도 없으면 가장 덜 덮이는 자리
+		out.append(q[0])
+		if q[0] != Vector2.INF:
+			taken.append([q[0], a[0]])
 	return out
 
 
-static func _find(axis: Vector2, a: Array, side: float, taken: Array, half: Vector2, d: CommanderSpacingData, open: Callable, room: float) -> Vector2:
+static func _find(axis: Vector2, a: Array, side: float, taken: Array, half: Vector2, d: CommanderSpacingData, open: Callable, room: float) -> Array:
+	var best := [Vector2.INF, -1.0]
 	for far in 3:
 		var r := float(a[3]) + far * d.rank_far
 		var deg := float(a[2])
 		while deg <= d.rank_reach:
 			var q := CommanderFormation.fit(axis.rotated(deg_to_rad(deg) * side) * r, half, d.view_pad)
-			if clear(q, a[0], taken, d, room) and open.call(q):
-				return q
+			var k := room if taken.is_empty() else INF
+			for t: Array in taken:
+				k = minf(k, apart(q - (t[0] as Vector2), a[0], t[1]))
+			if k > float(best[1]) and open.call(q):
+				best = [q, k]
+				if k >= room:
+					return best
 			deg += 6.0
-	return Vector2.INF
+	return best
 
 
-## 순수: 자리 q의 몸이 taken [자리, 몸, 세로 몫]의 어느 몸과도 그려진 몸 타원 × room 밖인가.
-static func clear(q: Vector2, body: Vector2, taken: Array, d: CommanderSpacingData, room: float) -> bool:
-	for t: Array in taken:
-		var o: Vector2 = t[1]
-		var gap := Vector2((body.x + o.x) * 0.5 * d.gap_x, (body.y + o.y) * 0.5 * float(t[2])) * room
-		if ((q - (t[0] as Vector2)) / gap).length() < 1.0:
-			return false
-	return true
+const HOLD := &"rank_hold"
+
+
+## 제자리 걸음: 닿으면 멈춰 서서 영웅을 본다 (계속 걸으면 대형으로 안 읽힌다, 12-29 재기). 자리가 rank_keep px 넘게 달아나거나 대장·옆과 겹치게 되면 다시 걷는다.
+static func walk(e: Enemy, p: Player, at: Vector2, speed: float) -> Vector2:
+	var d := CommanderSpacing.data()
+	var me := e.global_position - p.global_position
+	var left := me.distance_to(at)
+	var held := e.has_meta(HOLD)
+	if left < (d.rank_keep if held else d.rank_near) and not CommanderFormation.crowded(e, 1.0):
+		if not held:
+			e.set_meta(HOLD, true)
+		return Vector2.ZERO
+	if held:
+		e.remove_meta(HOLD)
+	return CommanderFormation.walk_dir(me, at, speed, d)
 
 
 ## 치러 들어가는 걸음: 영웅에게 곧장이 아니라 제 자리의 각으로 닿는 데까지. 대장이 큰 기술을 예고하면 제자리. 대장전이 아니면 chase 그대로.
@@ -169,11 +216,11 @@ static func go_in(e: Enemy, p: Player, chase: Vector2, speed: float) -> Vector2:
 	var d := CommanderSpacing.data()
 	var me := e.global_position - p.global_position
 	if BossHush.keep_dist(e) > 0.0:
-		return CommanderFormation.walk_dir(me, at, speed, d)
+		return walk(e, p, at, speed)
 	var reach := e.attack.data.trigger_range * d.rank_in
 	if at.length() > reach:
 		var boss := boss_of(CommanderFormation.members)
-		at = CommanderFormation.beside(at.normalized() * reach, CommanderFormation.ahead(boss) - p.global_position, CommanderFormation.gap_of(e, boss), CommanderFormation._half, d.view_pad)
+		at = beside(e, boss, at.normalized() * reach, p, 0.0)
 		if at.length() > e.attack.data.trigger_range * 0.97:
 			return chase  # 대장이 가까워 비킨 자리에서는 안 닿는다: 예전대로 (못 치고 구경하지 않게)
 	var v := CommanderFormation.walk_dir(me, at, speed, d)
