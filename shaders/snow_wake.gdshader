@@ -1,6 +1,6 @@
 shader_type canvas_item;
 // 갈아엎인 눈 (SnowWake, 33 갈다합 왕복 돌진). 흙(stampede.gdshader)과 달리 말려 솟지 않는다: 낮게 깔린 눈발이 길게 뒤로 풀리고, 가루가 떠서 늦게 가라앉고, 갈린 길은 푸른 그늘로 남는다.
-// lane: 삼각형 묶음 — COLOR = (삭은 몫, 빛 받는 몫, 0 갈린 길 · 1 밀린 둑, 길은 발밑 끝 흐림 · 둑은 시작에서 자란 몫), UV = (길이 px, 가로: 길 -1..1 · 둑 안 0..밖 1).
+// lane: 삼각형 묶음 — COLOR = (삭은 몫, 빛 받는 몫, 0 갈린 길 · 1 밀린 둑에서 꽉 찬 몫의 반만큼 안쪽, 길은 발밑 끝 흐림 · 둑은 시작에서 자란 몫), UV = (길이 px, 가로: 길 -1..1 · 둑 안 0..밖 1).
 // 아니면 MultiMesh: 꼭짓점 x = 가로 -1..1 + 4 × 부분 (1 눈발 · 3~5 가루), y = 0 몸 쪽 → 1 꼬리. INSTANCE_CUSTOM = (난 때, 길이 px, 크기, 씨) · COLOR = (가는 쪽 각/한 바퀴, 씨 (0.5 아래 = 왼쪽), 씨, 1).
 
 uniform sampler2D noise_tex : repeat_enable, filter_linear;
@@ -82,17 +82,31 @@ void fragment() {
 		o = mix(o, deep.rgb, smoothstep(0.34, 0.66, shade));
 		o = mix(o, ink.rgb, smoothstep(0.72, 1.05, shade) * 0.6);
 		a = (1.0 - smoothstep(edge - 0.3, edge, abs(v) + 0.12 * (grit - 0.5))) * 0.9;
-		a *= smoothstep(0.0, 60.0, u) * COLOR.a * (1.0 - smoothstep(0.0, 1.0, COLOR.r * 1.45 - 0.45 * scrape));
+		a *= smoothstep(0.0, 60.0, u) * (1.0 - smoothstep(0.0, 1.0, COLOR.r * 1.45 - 0.45 * scrape));
+		// 갓 밀린 눈: 희고 꽉 찬 굵은 획. 결은 길고 성글며, 시작은 붓이 닿은 듯 갈라진다. 가라앉을 때 패인 데부터 눈길이 드러난다.
+		float hair = soft(vec2(u * 0.0011 + 0.2, v * 0.55 + 0.1));
+		float thin = soft(vec2(u * 0.0023 + 0.6, v * 1.3 + 0.3));
+		float thick = 0.6 + 0.6 * (hair - 0.42) + 0.3 * (thin - 0.5);
+		vec3 fo = mix(deep.rgb, body.rgb, smoothstep(0.08, 0.28, thick));
+		fo = mix(fo, core.rgb, smoothstep(0.26, 0.42, thick));
+		fo = mix(fo, hot.rgb, smoothstep(0.46, 0.64, thick));
+		float rim = 0.99 - 0.17 * thin * hair - 0.1 * wob;
+		fo = mix(fo, ink.rgb, smoothstep(rim - 0.09, rim - 0.02, abs(v)) * 0.4);  // 가는 먹 테
+		float fa = (1.0 - smoothstep(rim - 0.05, rim, abs(v))) * smoothstep(0.0, 16.0, u - 46.0 * hair * (0.35 + 0.65 * thin)) * 0.98;
+		float on = smoothstep(0.0, 0.3, COLOR.b / 0.49 * 1.3 - 0.95 * (1.0 - 0.6 * scrape - 0.4 * hair));
+		o = mix(o, fo, on);
+		a = mix(a, fa, on) * COLOR.a;
 	} else if (groove) {  // 옆으로 밀린 둑: 안쪽이 도톰하게 희고 밖으로 길게 풀린다
 		float h = soft(vec2(u * 0.0021 - v * 0.05, v * 0.2 + 0.4));
 		float fine = soft(vec2(u * 0.0062, v * 0.55 + 0.7));
 		float lim = 0.42 + 0.58 * soft(vec2(u * 0.0027 + 0.6, 0.35));
 		float ridge = smoothstep(0.0, 0.22, v) * (1.0 - smoothstep(0.22, 0.75, v));
-		float lit = 0.2 + 0.8 * ridge + 0.4 * (h - 0.5) + (COLOR.g - 0.5) * 0.35;
+		float on = (1.0 - COLOR.b) / 0.49;  // 갓 밀린 둑은 더 희고 덜 성기다
+		float lit = 0.2 + 0.32 * on + 0.8 * ridge + 0.4 * (h - 0.5) + (COLOR.g - 0.5) * 0.35;
 		o = mix(deep.rgb, body.rgb, smoothstep(0.1, 0.4, lit));
 		o = mix(o, core.rgb, smoothstep(0.38, 0.62, lit));
 		o = mix(o, hot.rgb, smoothstep(0.62, 0.85, lit));
-		a = smoothstep(0.0, 0.14, v - 0.3 * soft(vec2(u * 0.0058 + 0.1, 0.8))) * (1.0 - smoothstep(lim - 0.4, lim, v * 1.12 + 0.2 * (fine - 0.5))) * 0.88;
+		a = smoothstep(0.0, 0.14, v - 0.3 * soft(vec2(u * 0.0058 + 0.1, 0.8))) * (1.0 - smoothstep(lim - 0.4, lim, v * 1.12 + 0.2 * (fine - 0.5))) * mix(0.88, 0.98, on);
 		float dry = COLOR.r * 1.35;
 		a *= smoothstep(dry - 0.25, dry + 0.06, h * 0.45 + fine * 0.35 + 0.2) * smoothstep(0.05, 0.95, COLOR.a - 0.4 * (h - 0.5));
 	} else if (k.x < 2.5) {  // 눈발: 꼬리 쪽으로 풀리는 긴 결
@@ -100,13 +114,14 @@ void fragment() {
 		float grain = soft(vec2(v * 0.44 + k.y * 3.0, u * 1.1 + k.y * 5.0 + k.z * 0.3));
 		float lim = 1.0 - 0.55 * strand * (0.35 + 0.9 * u);
 		a = 1.0 - smoothstep(lim - 0.5, lim, abs(v));
-		float lit = 0.42 + 0.6 * (strand - 0.45) - 0.22 * u - 0.28 * v + 0.18 * (grain - 0.5);
+		float young = 1.0 - smoothstep(0.14, 0.42, k.z);  // 갓 튄 눈은 희고 촘촘하다
+		float lit = 0.42 + 0.34 * young + 0.6 * (strand - 0.45) - 0.22 * u - 0.28 * v + 0.18 * (grain - 0.5);
 		o = mix(deep.rgb, body.rgb, smoothstep(0.12, 0.36, lit));
 		o = mix(o, core.rgb, smoothstep(0.36, 0.56, lit));
 		o = mix(o, hot.rgb, smoothstep(0.6, 0.82, lit));
 		float dry = k.w * 1.2 + 0.55 * u * (0.3 + k.w);  // 꼬리부터 가루로 흩어진다
-		a *= smoothstep(dry - 0.3, dry + 0.02, strand * 0.5 + grain * 0.4 + 0.22);
-		a *= 0.78 * smoothstep(0.0, 0.22, u);
+		a *= smoothstep(dry - 0.3, dry + 0.02, strand * 0.5 + grain * 0.4 + 0.22 + 0.2 * young);
+		a *= mix(0.78, 0.96, young) * smoothstep(0.0, 0.22, u);
 	} else {
 		a = (1.0 - smoothstep(0.45, 1.0, length(vec2(v, u * 2.0 - 1.0)))) * (1.0 - smoothstep(0.6, 1.0, k.w));
 		o = hot.rgb;
