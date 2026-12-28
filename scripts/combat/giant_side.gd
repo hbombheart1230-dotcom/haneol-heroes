@@ -4,6 +4,7 @@ extends RefCounted
 ## 까닭 (12-29 자취): 겹침의 94%는 큰 몸 하나였다 — 여럿이 드는 것이 아니라, 대장이 곁의 적장 위로 내려앉고 적장이 못 나왔다.
 ##   1. 대장이 내려앉거나 (뛰어내리기) 몸으로 밀고 온 (내닫기·옆걸음) 자리의 큰 몸은 그림 밖으로 밀려난다: push_time초 한 번, 맞은 자세, 피해 없음. 예고 중인 몸은 그대로.
 ##   2. 걷는 길이 대장 그림을 지나면 둘러 간다. 나가던 쪽은 나갈 때까지 지킨다.
+##      치고 쉬는 몸도 덮였으면 giant_from 뒤부터 걸어 나간다 (이어치기 사이는 그대로).
 ##   3. 덮인 채 맞아 멎으면 때린 쪽과 바깥쪽을 섞어 밀린다 (RanksShove). 영웅 쪽으로는 안 보낸다.
 
 const WAY := &"giant_way"
@@ -41,28 +42,31 @@ static func watch(hero: Node2D, gap: float) -> void:
 	var a := boss.attack
 	var leaping := a != null and a.data != null and a.data.leap and a.state == EnemyAttack.State.WINDUP
 	var moving := boss.has_meta(BossFrameStep.STEP) or BossChaseDash.velocity_of(boss) != Vector2.INF
-	var here := (_leaping and not leaping) or moving or _moving  # 내려앉은 틱, 몸으로 밀고 오는 동안과 멈춘 틱
+	var landed := (_leaping and not leaping) or (_moving and not moving)  # 내려앉은 틱: 오는 동안 이미 밀린 몸도 다시
+	var d := CommanderSpacing.data()
 	_leaping = leaping
 	_moving = moving
 	for e in CommanderFormation.bodies:
 		if e == boss or not is_instance_valid(e) or not e.is_inside_tree() or e.health.is_dead():
 			continue
-		if here:
-			_start(e, boss, hero)
+		if landed or moving:
+			_start(e, boss, hero, d.push_time + 0.05 if landed else d.push_rest)
 		_slide(e, clampf(gap, 0.0, STEP_MAX))
 
 
-static func _start(e: Enemy, boss: Enemy, hero: Node2D) -> void:
+static func _start(e: Enemy, boss: Enemy, hero: Node2D, rest: float) -> void:
 	var d := CommanderSpacing.data()
 	var m: Array = e.get_meta(PUSHED, [])
-	if not BossRanks.takes(e) or e.launch.active() or e.attack.state == EnemyAttack.State.WINDUP or (not m.is_empty() and absf(FightSense.now() - float(m[0])) < d.push_rest):
+	if not BossRanks.takes(e) or e.launch.active() or e.attack.state == EnemyAttack.State.WINDUP or (not m.is_empty() and absf(FightSense.now() - float(m[0])) < rest):
 		return
 	var off := e.global_position - boss.global_position
 	var body := DrawnApart.body_of(boss)
 	if DrawnApart.apart(off, DrawnApart.body_of(e), body) >= 1.0:
 		return
 	var way := DrawnApart.way_out(e, off, body, hero.global_position)
-	var px := minf(DrawnApart.far_out(off, DrawnApart.body_of(e), body, way), d.push_px)
+	var px := DrawnApart.far_out(off, DrawnApart.body_of(e), body, way)
+	if px > d.push_px:
+		return  # 한 번에 못 나간다 (벽 곁이라 대장 너머로 가야 함): 그림을 가로질러 밀리느니 걸어서
 	e.set_meta(PUSHED, [FightSense.now(), way, px * 2.0 / d.push_time])
 	EnemySprite.show_pose(e, &"hit", d.push_time + 0.05)
 
@@ -96,6 +100,18 @@ static func round_way(e: Enemy, v: Vector2) -> Vector2:
 		return v
 	var off := e.global_position - boss.global_position
 	return DrawnApart.around(off, off + v, v, DrawnApart.body_of(e), DrawnApart.body_of(boss), CommanderSpacing.data().rank_look)
+
+
+## 치고 쉬는 동안 그림에서 걸어 나가는 걸음 (CommanderFormation.settle), 안 덮였거나 아직이면 ZERO.
+static func leave(e: Enemy) -> Vector2:
+	var boss := now_giant()
+	if boss == null or boss == e or e.attack.is_chaining() or e.attack.recover_ratio() < CommanderSpacing.data().giant_from:
+		return Vector2.ZERO
+	var off := e.global_position - boss.global_position
+	var body := DrawnApart.body_of(boss)
+	if DrawnApart.apart(off, DrawnApart.body_of(e), body) >= 1.0:
+		return Vector2.ZERO
+	return DrawnApart.way_out(e, off, body, e.target.global_position if is_instance_valid(e.target) else Vector2.INF) * CommanderSpacing.data().giant_leave
 
 
 ## 나가던 쪽: 큰 그림 밖으로 나가는 데 1초쯤 걸려, 그새 가까운 쪽이 바뀌면 그림 안에서 좌우로 오가기만 했다 (12-29 자취). 없으면 ZERO.

@@ -277,17 +277,20 @@ static func part(e: Enemy, v: Vector2, p: Player, speed: float) -> Vector2:
 static func settle(e: Enemy) -> Vector2:
 	var d := CommanderSpacing.data()
 	var a := e.attack
-	if not d.form_on or a == null or a.state != EnemyAttack.State.RECOVER or a.recover_ratio() < d.settle_from or a.is_chaining() \
+	if not d.form_on or a == null or a.state != EnemyAttack.State.RECOVER or a.is_chaining() \
 			or e.is_charging() or e.formation != null or not CommanderSpacing.gives_way(e) or not e.is_inside_tree() or GallopRun.data_of(e) != null:
 		return Vector2.ZERO
 	refresh(e.get_tree(), MetaRef.valid(e.target) as Node2D)
-	var push := parting(e)
-	if push.length() < 0.3:
-		return Vector2.ZERO
+	var out := GiantSide.leave(e) if BossRanks.on(members) else Vector2.ZERO  # 거대한 대장에 덮였으면 더 일찍, 더 빨리
+	if out == Vector2.ZERO:
+		var push := parting(e) if a.recover_ratio() >= d.settle_from else Vector2.ZERO
+		if push.length() < 0.3:
+			return Vector2.ZERO
+		out = push.normalized() * d.settle_speed
 	var old: Array = e.get_meta(&"pose", [])
 	if old.is_empty() or old[0] == "run":
 		e.set_meta(&"pose", ["run", EnemyAttack.now_sec() + 0.1])  # EnemySprite.pose_anim: 공격 자세 대신 걸음
-	return push.normalized() * d.settle_speed * e.speed_scale()
+	return out * e.speed_scale()
 
 
 ## 다른 적장에게서 벌어지는 쪽 (겹칠수록 셈, 겹치지 않으면 ZERO).

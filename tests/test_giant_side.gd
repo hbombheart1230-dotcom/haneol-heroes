@@ -119,3 +119,18 @@ func test_keeps_the_way_out() -> void:
 func test_giants_exist() -> void:
 	for id in CommanderSpacing.data().giants:
 		assert_bool(ResourceLoader.exists("res://data/enemies/%s.tres" % id)).is_true()
+
+
+## 덮인 채 치고 쉬는 몸은 일찍부터 걸어 나가 그림 밖에 선다. 친 자세는 잠깐 보인다.
+func test_leaves_after_a_strike() -> void:
+	var w := _fight("cc_frog", Vector2(120, -210))
+	var e: Enemy = w[1]
+	e.attack.state = EnemyAttack.State.RECOVER
+	e.attack._recover_total = 1.0
+	e.attack._timer = 0.95
+	assert_vector(CommanderFormation.settle(e)).is_equal(Vector2.ZERO)
+	e.attack._timer = 0.75
+	for i in 90:
+		_now += 1.0 / 60.0
+		e.global_position += CommanderFormation.settle(e) / 60.0
+	assert_float(DrawnApart.apart(e.global_position - (w[0] as Enemy).global_position, DrawnApart.body_of(e), DrawnApart.body_of(w[0]))).is_greater_equal(1.0)
