@@ -140,8 +140,8 @@ func _lunge(i: int, u: float) -> float:
 ## 발이 새로 닿았으면 그 자리를 적어 둔다.
 func _step(i: int, walk: float, at: Vector2, u: float, wet: bool) -> void:
 	var n := floori(walk)
-	if _falls.get(i, n) != n:
-		_marks.append(Vector4(at.x + (13.0 if n % 2 else -13.0), at.y, u, 1.0 if wet else 0.0))
+	if _falls.get(i, n) != n and (wet or n % 2 == 0):
+		_marks.append(Vector4(at.x + (13.0 if (n / 2 if not wet else n) % 2 else -13.0), at.y, u, 1.0 if wet else 0.0))
 	_falls[i] = n
 
 

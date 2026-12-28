@@ -6,7 +6,7 @@ extends SetPieceSceneData
 
 @export var crowd: SetPieceCrowdData  ## 시트: 세로 줄 = 자세, 가로 = 걸음 칸
 @export var line_counts: PackedInt32Array = PackedInt32Array([6, 5, 5])  ## 앞줄부터 줄마다 선 군사 수 (합 = crowd.count)
-@export var poses: PackedInt32Array = PackedInt32Array([0, 1, 0, 0, 1, 0, 1, 2, 0, 1, 0, 0, 1, 0, 2, 1])  ## 군사마다 시트의 줄 (0 방패 · 1 창 · 2 깃발)
+@export var poses: PackedInt32Array = PackedInt32Array([0, 2, 1, 0, 2, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0])  ## 군사마다 시트의 줄 (0 방패 · 1 창 · 2 깃발). 깃발은 앞줄에: 뒤에 서면 앞사람에 묻힌다
 @export var row_gap: float = 0.105  ## 줄 간격 (화면 높이 몫, 뒤쪽 = 아래)
 @export var stagger: float = 0.5  ## 홀수 줄이 비켜 선 몫 (칸 폭 대비)
 @export var margin: float = 0.02  ## 화면 양옆 밖으로 넘치는 폭 (화면 폭 몫)
@@ -30,9 +30,9 @@ extends SetPieceSceneData
 
 @export_group("발밑 붓 먼지 (땅)")
 @export var dust_tex: Texture2D  ## 마른 붓 흙먼지 (가로 그림, 왼쪽이 뭉침)
-@export var dust_tint: Color = Color(1.0, 0.95, 0.85, 0.85)
-@export var dust_life: float = 0.36
-@export var dust_size: Vector2 = Vector2(120, 40)
+@export var dust_tint: Color = Color(1.0, 0.95, 0.85, 0.6)
+@export var dust_life: float = 0.55
+@export var dust_size: Vector2 = Vector2(190, 84)  ## 두 디딤에 한 번, 크고 옅게 (작고 잦으면 부스러기로 보인다)
 
 @export_group("발밑 물보라 (물 위에서만)")
 @export var splash_tex: Texture2D
