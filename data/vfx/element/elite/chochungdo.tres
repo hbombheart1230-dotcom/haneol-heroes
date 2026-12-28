@@ -191,12 +191,12 @@ dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
 [resource]
 script = ExtResource("1_b")
 cone = SubResource("Cone")
-keep_blades = true
 slam = SubResource("Slam")
 slam_hit = SubResource("SlamHit")
 push_moves = PackedStringArray("몸 밀치기")
 push = SubResource("Push")
 push_hit = SubResource("PushHit")
+pull = SubResource("Cut")
 charge = SubResource("Charge")
 charge_wide = 1.3
 charge_hit = SubResource("Stop")

@@ -97,13 +97,13 @@ func test_only_body_slams_are_stomps() -> void:
 	assert_bool(EliteBrush.stomps(d)).is_false()
 
 
-## 무기마다 제 벤 자국이 있는 중장은 그 자국, 없는 정예는 전장 획.
-func test_blades_of_their_own_stay() -> void:
+## 베기는 중장·정예 모두 전장 획 (쌍낫·철갑동·묵암의 벤 자국이 점과 빗살로 깨져 보이던 것).
+func test_every_cut_wears_the_stage_brush() -> void:
 	var d := _attack(K.CONE)
 	d.radius = 200.0
 	d.angle_degrees = 120.0
-	assert_object(EliteBrush.brush(_foe("cc_mantis", "chochungdo"), d)).is_null()
-	assert_object(EliteBrush.brush(_foe("mk_mantis_chief", "mukpodo"), d)).is_null()
+	assert_object(EliteBrush.brush(_foe("cc_mantis", "chochungdo"), d)).is_not_null()
+	assert_object(EliteBrush.brush(_foe("mk_mantis_chief", "mukpodo"), d)).is_not_null()
 	assert_object(EliteBrush.brush(_foe("cc2_bamboo_mantis", "deulkkot"), d)).is_not_null()
 
 
@@ -115,5 +115,6 @@ func test_garden_slams_land_on_the_hit() -> void:
 		assert_bool(b.slam.ring_fit and b.slam.ring_under).is_true()
 		assert_object(b.slam_hit).is_not_null()
 		assert_object(b.charge_hit).is_not_null()
+		assert_object(b.pull).is_not_null()
 		for c: Color in [b.slam_hit.palette.core, b.slam_hit.palette.body, b.slam_hit.chip_light, b.slam_hit.chip_dark]:
 			assert_float(c.b).override_failure_message(stage).is_less(c.g)

@@ -1,6 +1,6 @@
 class_name EliteBrush
 extends RefCounted
-## 무대 원소를 빌리는 정예·중장의 제 붓 획 (35, BossElementSet.elite): 베기·내려찍기·밀쳐내기·돌진·일섬.
+## 무대 원소를 빌리는 정예·중장의 제 붓 획 (35, BossElementSet.elite): 베기·내려찍기·밀쳐내기·당기기·돌진·일섬.
 ## 사임당·낙뢰의 법: 획이 길을 따라 그어지고, 꼬리부터 마르고, 큰 한 방은 땅이 답한다. 그림만 — 판정·때·예고는 읽기만.
 ## 제 원소를 가진 대장과 elite가 빈 무대는 예전 그대로.
 
@@ -32,15 +32,13 @@ static func stomps(d: EnemyAttackData) -> bool:
 		and d.spawn_on_strike == null and (d.drop_weight == null or d.drop_weight.falls == SlamWeightData.Falls.SHADOW)
 
 
-## 이 적의 이 기술에 맞기 전부터 긋는 획: 기술이나 무기에 제 맞는 그림이 걸려 있으면 그것이 먼저 (null).
+## 이 적의 이 기술에 맞기 전부터 긋는 획: 내려찍기에 제 맞는 그림이 걸려 있으면 그것이 먼저 (null).
 static func brush(e: Enemy, d: EnemyAttackData) -> ElementStrokeData:
 	var b := of(e)
 	var s := led(b, d)
 	if s == null:
 		return null
 	if d.kind == K.SLAM and BossHitFx.pick(e, d, e.data.attack_fx) != null:
-		return null
-	if d.kind == K.CONE and b.keep_blades and BossHitFx.blade(e.data.attack_fx, e.data.id, d.angle_degrees) != null:
 		return null
 	return s
 
@@ -140,6 +138,9 @@ static func strike(e: Enemy, d: EnemyAttackData) -> bool:
 	var from := e.attack.aim_origin if e.attack.aim_origin != Vector2.ZERO else e.global_position
 	if d.kind == K.CHARGE and b.charge and d.length > 1.0:
 		return _charge(e, d, b, from)
+	if d.kind == K.PULL and b.pull and d.length > 1.0:
+		var way := e.attack.aim_dir * d.length
+		return ElementStrokeFx.band(f.fx, b.pull, from + way, -way, d.length, d.width, FxWeightData.tier_of(e, d), false) != null
 	if b.cut and slashes(d):
 		var to := from + e.attack.aim_dir * d.length
 		_answer(e, d, b.cut_hit, to, d.width * b.cut_hit_k, b.cut.draw_on * 0.5)
