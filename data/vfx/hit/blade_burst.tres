@@ -14,7 +14,6 @@ rise = 0.4
 thick = 0.12
 trail = 0.12
 fly = 0.24
-squash = 0.9
 crack = 0.6
 crack_life = 0.35
 chips = true

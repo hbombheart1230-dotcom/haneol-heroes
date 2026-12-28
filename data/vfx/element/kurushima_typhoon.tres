@@ -193,9 +193,9 @@ tail_chase = 0.24
 grow = 1.0
 under_bodies = true
 start_k = 0.92
-draw_on = 0.18
+draw_on = 0.1
 hold = 0.12
-dry = 0.14
+dry = 0.13
 
 [resource]
 script = ExtResource("1_set")

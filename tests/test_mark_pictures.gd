@@ -68,6 +68,7 @@ func test_warmup_knows_the_log() -> void:
 	assert_object(FxWarmup.flow_shader(load("res://data/combat/log_roll_look.tres"))).is_same(LogRollFx.SHADER)
 
 
+<<<<<<< HEAD
 ## 줄 공격의 획은 맞는 틀에 이미 다 그어져 있다 (시마즈 칼·구루시마 뱃칼·묵포공 덮치기·갈로한 말 돌진).
 func test_lane_strokes_are_drawn_at_the_strike() -> void:
 	for f in ["shimazu_fire", "kurushima_typhoon", "mukpo_bees"]:
@@ -94,3 +95,40 @@ func test_kurushima_tide_is_the_thick_wave() -> void:
 	for a: EnemyAttackData in load(DRAW + "kurushima_pool.tres").skills:
 		if a.draw_name == "물살 띠":
 			assert_bool(a.marks.hit != null and a.marks.hit.surge).is_true()
+=======
+func _owner(left: float, late: float) -> Enemy:
+	var e: Enemy = auto_free((load("res://scenes/enemy.tscn") as PackedScene).instantiate())
+	e.data = load("res://data/enemies/waegun_soldier.tres") as EnemyData
+	add_child(e)
+	e.set_physics_process(false)
+	e.attack.data = load(DRAW + "sejong_saimdang_mid/fg_log.tres")
+	e.attack.state = EnemyAttack.State.WINDUP
+	e.attack.late_hold = late
+	e.attack._holding = false
+	e.attack._chain_hit = false
+	e.attack._timer = left
+	return e
+
+
+## 늦게 치는 한 박자도 센다: 고리가 찬 뒤 시계가 되감겨 통나무·도토리가 뒤로 튀지 않는다 (검토 12-29).
+func test_mark_clock_counts_the_late_beat() -> void:
+	var e := _owner(0.01, 0.25)
+	var m := auto_free(BossMark.new()) as BossMark
+	m.data = e.attack.data.marks
+	m.source = e
+	assert_float(m.time_left()).is_equal_approx(0.26, 0.001)
+	e.attack._holding = true
+	e.attack._timer = 0.25
+	assert_float(m.time_left()).is_equal_approx(0.25, 0.001)
+
+
+## 맞기 직전에 끊긴 띠의 통나무는 헛구르지 않는다.
+func test_log_stops_when_broken_at_the_last_moment() -> void:
+	var e := _owner(0.02, 0.0)
+	assert_bool(LogRollFx._broken(e)).is_false()
+	e.attack.state = EnemyAttack.State.RECOVER
+	assert_bool(LogRollFx._broken(e)).is_false()
+	e.attack.state = EnemyAttack.State.READY
+	assert_bool(LogRollFx._broken(e)).is_true()
+	assert_bool(LogRollFx._broken(null)).is_false()  # 주인 없이 떨어지는 표시
+>>>>>>> fix/mark-pictures-37

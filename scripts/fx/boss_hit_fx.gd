@@ -244,7 +244,7 @@ static func warm(parent: Node) -> void:
 	all.shots = 1
 	all.peak = 1.0
 	all.press = true
-	var n := make(all)
+	BossHitMesh.shards(); var n := make(all)
 	parent.add_child(n)
 	var wet := BossHitData.new()  # 다른 그물을 쓰는 것: 젖은 진흙, 뜨거운 금
 	wet.palette = all.palette
