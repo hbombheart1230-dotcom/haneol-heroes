@@ -58,11 +58,12 @@ func stride(n: int, at: Vector2, side: float, sc: float, col: Color, lean: Vecto
 
 
 ## 칸 하나를 아무 변환으로 (날개 접기처럼 한 몸을 여러 조각으로 그릴 때).
-func quad(n: int, xf: Transform2D, box: Rect2, col: Color, part: Rect2 = Rect2(0, 0, 1, 1)) -> void:
+func quad(n: int, xf: Transform2D, box: Rect2, col: Color, part: Rect2 = Rect2(0, 0, 1, 1), low: Vector2 = Vector2.ZERO) -> void:
+	# low = 아랫변만 옮길 px (디딘 발을 땅에 박을 때, SetPieceGait)
 	var one := Vector2.ONE / Vector2(d.cells)
 	var uv := Rect2((Vector2(n % d.cells.x, n / d.cells.x) + part.position) * one, part.size * one)
 	var o := _pts.size()
-	_pts.append_array([xf * box.position, xf * Vector2(box.end.x, box.position.y), xf * box.end, xf * Vector2(box.position.x, box.end.y)])
+	_pts.append_array([xf * box.position, xf * Vector2(box.end.x, box.position.y), xf * box.end + low, xf * Vector2(box.position.x, box.end.y) + low])
 	_uvs.append_array([uv.position, Vector2(uv.end.x, uv.position.y), uv.end, Vector2(uv.position.x, uv.end.y)])
 	_cols.append_array([col, col, col, col])
 	_idx.append_array([o, o + 1, o + 2, o, o + 2, o + 3])
