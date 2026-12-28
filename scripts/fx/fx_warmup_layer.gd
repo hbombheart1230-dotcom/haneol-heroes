@@ -89,6 +89,9 @@ func _ready() -> void:
 		if sh == PowderJarFx.JAR:
 			PowderJarFx.warm(self)
 			continue
+		if sh == SnowWake.SNOW:
+			SnowWake.warm(self)
+			continue
 		if sh == SoilWake.SHADER:
 			SoilWake.warm(self)  # 말발굽 먼지와 셰이더는 같고 그리는 길이 다르다: 아래 것과 함께
 		if StrikeField.warm_shader(self, sh) or VenomTuftArt.warm(self, sh):

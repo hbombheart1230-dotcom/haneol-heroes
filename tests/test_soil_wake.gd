@@ -59,6 +59,99 @@ func test_dust_rolls_sideways_when_pulled_up() -> void:
 	assert_float(SoilWake.splay(Vector2.UP, 1.0).x * SoilWake.splay(Vector2.UP, -1.0).x).is_less(0.0)
 
 
+## 내닫는 몸을 스스로 따라가다 멈추면 마른다. 빠르게 가도 자국이 잇따른다 (갈다합 왕복 돌진).
+func test_it_follows_a_charging_body_and_then_dries() -> void:
+	var w := _make()
+	var body: Node2D = auto_free(Node2D.new())
+	add_child(body)
+	w.follow(body, Vector2.RIGHT, 0.28, 50.0, 1.2)
+	for i in 17:
+		body.global_position.x += 27.0
+		w._process(1.0 / 60.0)
+	assert_float(w._done).is_greater_equal(0.0)
+	assert_int(w._path.size()).is_greater(12)
+	assert_int(w._next).is_between(14, 30)
+
+
+## 가다가 멎으면 끝에서 늦은 눈발을 터뜨리지 않고, 몸이 사라지면 그 자리에서 마른다.
+func test_a_broken_charge_ends_quietly() -> void:
+	var w := _make()
+	var body: Node2D = auto_free(Node2D.new())
+	add_child(body)
+	w.follow(body, Vector2.RIGHT, 0.4, 50.0, 1.2)
+	for i in 8:
+		body.global_position.x += 27.0
+		w._process(1.0 / 60.0)
+	var thrown := w._next
+	for i in 20:
+		w._process(1.0 / 60.0)
+	assert_float(w._done).is_greater_equal(0.0)
+	assert_int(w._next).is_equal(thrown)
+	var lost := _make()
+	var gone := Node2D.new()
+	add_child(gone)
+	lost.follow(gone, Vector2.RIGHT, 0.4, 50.0, 1.2)
+	gone.global_position.x += 27.0
+	lost._process(1.0 / 60.0)
+	assert_float(lost._done).is_less(0.0)
+	gone.free()
+	lost._process(1.0 / 60.0)
+	assert_float(lost._done).is_greater_equal(0.0)
+
+
+## 진짜 길: plough를 건 광폭 돌진을 치는 순간 눈 자국 하나가 놓여 몸을 따라간다. 갈다합 자료는 아직 예전 획이라 (치는 순간이 약해 보류, 12-28) 시험이 잠깐 건다.
+func test_the_real_charge_lays_the_snow() -> void:
+	var was := Feedback.instance
+	var world: Node2D = auto_free(Node2D.new())
+	add_child(world)
+	var fb := Feedback.new()
+	fb.fx = FxLayer.new()
+	world.add_child(fb.fx)
+	world.add_child(fb)
+	var sp := EnemySpawner.new()
+	sp.enemy_scene = load("res://scenes/enemy.tscn")
+	sp.horde_enabled = false
+	var p := Player.new()
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	world.add_child(p)
+	p.set_physics_process(false)
+	p.global_position = Vector2(0, 200)
+	sp.target = p
+	world.add_child(sp)
+	sp.set_physics_process(false)
+	var d := load("res://data/enemies/jurchen_chieftain.tres") as EnemyData
+	var e := sp.spawn_at(d, Vector2.ZERO)
+	e.set_physics_process(false)
+	var skill := d.boss_feel.frenzy_skill
+	var had := skill.plough
+	skill.plough = FlowPaletteData.new()
+	var a := skill.attack.duplicate() as EnemyAttackData
+	a.set_meta(BossFrenzySkill.MARK, 0)
+	e.attack.data = a
+	e.attack.aim_dir = Vector2.DOWN
+	assert_bool(BossFrenzySkillFx.strike(e)).is_true()
+	var laid := world.find_children("*", "", true, false).filter(func(n: Node) -> bool: return n is SnowWake)
+	assert_int(laid.size()).is_equal(1)
+	assert_object((laid[0] as SnowWake)._body).is_same(e)
+	assert_float((laid[0] as SnowWake)._wide).is_equal_approx(a.width * 0.5, 0.001)
+	skill.plough = had
+	Feedback.instance = was
+
+
+## 눈은 흙과 다른 셰이더·다른 움직임: 옆으로 꺾지 않고, 솟지 않고, 더 오래 남는다.
+func test_snow_is_not_recoloured_soil() -> void:
+	var host: Node2D = auto_free(Node2D.new())
+	add_child(host)
+	var s := SnowWake.lay(host, FlowPaletteData.new())
+	assert_object((s.material as ShaderMaterial).shader).is_not_same(SoilWake.SHADER)
+	assert_float(s._rise).is_less(0.2)
+	assert_float(s._hold + s._dry).is_greater(SoilWake.HOLD + SoilWake.DRY)
+	SnowWake.warm(host)
+	assert_int((host.get_child(0) as SnowWake)._path.size()).is_greater(1)
+
+
 func test_no_palette_or_sim_means_no_picture() -> void:
 	assert_object(SoilWake.make(self, null)).is_null()
 	var was := GameTime.clock

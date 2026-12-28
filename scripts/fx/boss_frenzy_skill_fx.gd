@@ -43,6 +43,11 @@ static func strike(e: Enemy) -> bool:
 	var a := e.attack
 	var side := 1.0 if int(d.get_meta(BossFrenzySkill.MARK, 0)) % 2 == 0 else -1.0
 	var origin := a.aim_origin if a.aim_origin != Vector2.ZERO else e.global_position
+	if data.plough and int(d.kind) == EnemyAttackData.Kind.CHARGE:  # 내닫는 몸이 눈을 갈아엎는다
+		var w := SnowWake.lay(e.get_parent(), data.plough)
+		if w:
+			w.follow(e, a.aim_dir, d.charge_time + 0.05, d.width * 0.5, data.plough_big)
+		return true
 	match int(d.kind):
 		EnemyAttackData.Kind.CHARGE, EnemyAttackData.Kind.THRUST:
 			lane(f.fx, data, s, origin, a.aim_dir, d.length, d.width, side, tier)
