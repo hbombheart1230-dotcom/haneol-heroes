@@ -71,6 +71,7 @@ void fragment() {
 		float lip = smoothstep(0.0, 0.18, uv.x) * (1.0 - smoothstep(0.5 + 0.4 * strand, 0.72 + 0.4 * strand, uv.x));
 		float dry = u * 1.05 + (1.0 - tone.a) * 0.6;
 		a = lip * smoothstep(dry - 0.3, dry + 0.05, 0.25 + strand * 0.55 + grain * 0.35) * min(tone.a * 2.0, 1.0);
+		a *= smoothstep(0.3, 0.55, strand * 0.55 + grain * 0.5) * smoothstep(0.0, 0.16, u);  // 이어진 고리가 아니라 끊긴 혀
 		float lit = 0.75 + 0.5 * (strand - 0.5) - 0.45 * uv.x * u + 0.2 * (grain - 0.5);
 		c = mix(body.rgb, core.rgb, smoothstep(0.2, 0.5, lit));
 		c = mix(c, hot.rgb, smoothstep(0.55, 0.75, lit));

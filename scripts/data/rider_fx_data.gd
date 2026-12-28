@@ -6,8 +6,8 @@ extends Resource
 @export var palette: FlowPaletteData
 @export_group("발굽")
 ## 튀는 흙의 길이 px, 크기 배율.
-@export var kick_px: Vector2 = Vector2(54, 84)
-@export var kick_big: Vector2 = Vector2(0.6, 0.95)
+@export var kick_px: Vector2 = Vector2(74, 112)
+@export var kick_big: Vector2 = Vector2(0.9, 1.35)
 ## 발이 몸 가운데에서 앞뒤로 떨어진 px (앞발 +, 뒷발 −)와 옆으로 벌어진 px.
 @export var hoof_at: Vector2 = Vector2(26, -30)
 @export var hoof_side: float = 13.0
@@ -20,7 +20,9 @@ extends Resource
 @export var plough_big: float = 0.9
 ## 멈춘 자리에서 땅이 답함 (반지름 = 판정 폭 × stop_k).
 @export var stop: BossHitData
-@export var stop_k: float = 0.8
+@export var stop_k: float = 0.95
+## 그 자리는 몸에서 가던 쪽으로 이만큼 앞 (버틴 앞발).
+@export var stop_px: float = 38.0
 @export var shake: Vector2 = Vector2(0.1, 0.2)
 ## 달리기 동작의 시각 (초): 몸을 모은 자세 · 박차는 발 · 앞발이 닿음 · 버티고 선 자세.
 @export var pose: Vector4 = Vector4(0.27, 0.48, 0.79, 0.9)

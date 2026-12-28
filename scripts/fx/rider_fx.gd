@@ -35,6 +35,7 @@ static func strike(e: Enemy) -> bool:
 	if road == null:
 		return false
 	var k := n.data
+	road._path.append({"at": e.global_position, "born": 0.0, "far": 0.0})  # 첫 틀에 백 px 가까이 가므로 떠난 자리부터 잇는다
 	road.follow(e, e.attack.aim_dir, d.charge_time + 0.05, d.width * k.plough_half, k.plough_big)
 	Feedback.shake_to(k.shake.x)
 	e.create_tween().tween_callback(n._stand.bind(d)).set_delay(d.charge_time)
@@ -45,7 +46,7 @@ static func strike(e: Enemy) -> bool:
 func _stand(d: EnemyAttackData) -> void:
 	if enemy.health.is_dead():
 		return
-	BossHitFx.play(FxWeightData.data().hit(data.stop, FxWeightData.tier_of(enemy, d)), enemy.global_position, d.width * data.stop_k)
+	BossHitFx.play(FxWeightData.data().hit(data.stop, FxWeightData.tier_of(enemy, d)), enemy.global_position + enemy.attack.aim_dir * data.stop_px, d.width * data.stop_k)
 	Feedback.shake_to(data.shake.y)
 
 

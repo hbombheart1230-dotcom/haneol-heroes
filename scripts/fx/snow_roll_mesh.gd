@@ -40,10 +40,10 @@ func plume(foot: Vector2, r: float, run: float, seed: float, hard: float) -> voi
 		var n := _pts.size()
 		for i in PLUME_SEGS + 1:
 			var u := float(i) / PLUME_SEGS
-			var a := lerpf(0.12, 2.35, u)  # 앞(아래)에서 옆을 돌아 뒤로
+			var a := lerpf(0.5, 1.95, u)  # 앞(아래)에서 옆을 돌아 뒤로
 			var way := Vector2(side * sin(a), cos(a))
 			var at := foot + Vector2(way.x * r * (0.72 + 0.5 * u), way.y * r * (0.42 + 0.45 * u) - r * 0.2 * u)
-			var wide := r * (0.16 + 0.62 * u) * (0.75 + 0.25 * hard)
+			var wide := r * (0.34 + 0.5 * u) * (0.75 + 0.25 * hard)
 			var out := (way + Vector2(0.0, -0.35 * u)).normalized()
 			_pts.append_array([at, at + out * wide])
 			_uvs.append_array([Vector2(2.0 * Kind.PLUME, u), Vector2(2.0 * Kind.PLUME + 1.0, u)])

@@ -68,7 +68,7 @@ void fragment() {
 	float f = -tall + fall * (2.0 * tall + 10.0) - p.y - lobe * (1.0 - fall * fall);
 	float front = smoothstep(0.0, 26.0, f) * step(0.001, fall);
 	if (front > 0.0) {
-		vec2 q = vec2(p.x + (at_px(p + seed * 200.0, 90.0) - 0.5) * 40.0, p.y * 0.3);  // 내려온 쪽으로 긴 결
+		vec2 q = vec2(p.x + (at_px(p + seed * 200.0, 90.0) - 0.5) * 40.0, p.y * 0.55);  // 내려온 쪽으로 긴 결
 		float streak = at_px(q + seed * 600.0, 26.0) * 0.55 + at_px(q + seed * 100.0, 64.0) * 0.45;
 		float fine = at_px(p, 9.0);
 		float bare = 0.5 + 0.2 * (1.0 - smoothstep(0.0, 62.0, d)) + 0.55 * smoothstep(0.0, 1.0, gone * 1.7 - e * 0.7);  // 둘레로 갈수록 성기고, 걷힐 때는 위부터 녹아 성겨진다

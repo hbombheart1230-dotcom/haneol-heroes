@@ -23,7 +23,7 @@ enum Kind { BLIZZARD, AVALANCHE, WHIRL, POOL }
 @export var mid_px: Vector2 = Vector2(20, 40)
 @export var roll_time: float = 0.95
 @export var run_up: float = 110.0
-@export var drop_px: float = 70.0
+@export var drop_px: float = 48.0
 ## 떠날 때의 크기 (다 자란 것의 몫)와 큰 덩이가 깨지는 조각 수.
 @export var grow_from: float = 0.42
 @export var shards: int = 10
