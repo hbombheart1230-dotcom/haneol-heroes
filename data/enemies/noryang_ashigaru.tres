@@ -19,8 +19,8 @@ recovery = 0.35
 kind = 6
 length = 170.0
 width = 50.0
-strike_cell = 4
-peak_cell = 2
+strike_cell = 5
+peak_cell = 3
 
 [resource]
 script = ExtResource("1_enemy")
