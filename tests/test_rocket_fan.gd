@@ -94,3 +94,11 @@ func test_rockets_burst_at_the_enemy_height_and_the_finale_in_a_row() -> void:
 	assert_float(ys[ys.size() / 2]).override_failure_message("마지막 서른 발은 위쪽 한 줄에서 터짐").is_between(d.finale_burst_y - 0.1, d.finale_burst_y + 0.3)
 	for i in 5:
 		assert_float(RocketFanPlan.end_tau(d, r, i, SIZE)).is_less_equal(d.reach_w / d.speed + 0.001)
+
+
+## 불 밑 그을음은 적 몸 아래 층에 그린다: 그 층이 켜져 있고 그림이 있어야 보인다. 그을음은 불꽃보다 오래 남는다.
+func test_soot_has_its_layer_under_the_bodies() -> void:
+	var d := _d()
+	assert_bool(EVENT.show.body_under).is_true()
+	assert_object(d.soot_tex).is_not_null()
+	assert_float(d.soot_life).is_greater(d.flame_life)

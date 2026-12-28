@@ -38,7 +38,7 @@ extends SetPieceSceneData
 @export var burst_life: float = 0.55
 @export var burst_size: float = 90.0  ## 불꽃이 바깥으로 번지는 거리 (px, 터짐마다 ×0.8~1.2)
 @export var burst_smoke_size: float = 130.0  ## 불에서 피어오르는 먹빛 연기 가닥의 길이
-@export var burst_smoke_color: Color = Color(0.13, 0.12, 0.11, 0.7)
+@export var burst_smoke_color: Color = Color(0.13, 0.12, 0.11, 0.85)
 @export var flame_life: float = 0.25  ## 불꽃이 타는 시간 (그 뒤 먹빛 연기만)
 @export var burst_edge: float = 0.12  ## 화면 양옆 이만큼(폭 몫)은 터뜨리지 않음
 @export var fire_radius: Vector2 = Vector2(24.0, 52.0)  ## 불꽃 반지름 (노량 불과 같음)
