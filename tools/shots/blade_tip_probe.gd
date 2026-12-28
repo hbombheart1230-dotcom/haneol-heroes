@@ -61,8 +61,6 @@ func _angles() -> void:
 	var m: Node3D = (load(d.model_path) as PackedScene).instantiate()
 	root.add_child(m)
 	var sk := m.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
-	var ap := AnimationPlayer.new()
-	m.add_child(ap)
 	var hb := sk.find_bone("RightHand")
 	var tip := Vector3(-30.68, 128.73, 7.69)  # data/vfx/blade_trail.tres yi_sun_sin
 	var foot := sk.get_bone_global_rest(sk.find_bone("RightToeBase")).origin - sk.get_bone_global_rest(sk.find_bone("RightFoot")).origin
@@ -75,17 +73,21 @@ func _angles() -> void:
 		if not String(c.get("key", "")) in ["attack", "attack2", "attack3"]:
 			continue
 		var src := load(String(c["file"])) as Animation
-		var lib := AnimationLibrary.new()
-		lib.add_animation(&"c", src)
-		ap.add_animation_library(&"p", lib)
-		ap.play("p/c")
 		var line := ""
-		for f in 9:  # 0 ~ 0.133초
+		for f in 14:  # 0 ~ 0.217초 (칼바람은 0.12초까지만 쓴다)
 			var g := float(f) / 60.0
-			ap.seek(ClipSlicer.beat_source(g, c["beats"]), true)
-			ap.advance(0.0)
+			var st := ClipSlicer.beat_source(g, c["beats"])
+			for t in src.get_track_count():  # 뼈 자세를 직접 놓는다 (이 모델은 AnimationPlayer 경로가 맞지 않아 직접)
+				var bi := sk.find_bone(String(src.track_get_path(t).get_concatenated_subnames()))
+				if bi < 0:
+					continue
+				match src.track_get_type(t):
+					Animation.TYPE_ROTATION_3D:
+						sk.set_bone_pose_rotation(bi, src.rotation_track_interpolate(t, st))
+					Animation.TYPE_POSITION_3D:
+						if bi != 0:
+							sk.set_bone_pose_position(bi, src.position_track_interpolate(t, st))
 			var pos := (sk.global_transform * sk.get_bone_global_pose(hb)) * tip
 			var rel := pos - m.global_position
 			line += " %d:%.0f(r%.0f)" % [roundi(g * 1000.0), rad_to_deg(atan2(rel.dot(left), rel.dot(fwd))), Vector2(rel.dot(fwd), rel.dot(left)).length()]
 		print("[angle] ", c["key"], line)
-		ap.remove_animation_library(&"p")
