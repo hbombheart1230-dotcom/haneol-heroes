@@ -8,8 +8,9 @@ extends Node2D
 enum Layer { FLOOR, TOP, ADD }
 const META := &"paint_flash_layer"
 const CAP := 48
-## 앞날 색을 따로 준 조각: 그림 너비의 x까지 뒤 색, y부터 앞날 색, 사이는 번짐 (붓 초승달의 굵은 배가 0.72부터).
-const EDGE := Vector2(0.72, 0.9)
+## 앞날 색을 따로 준 조각: 그림 너비의 x까지 뒤 색, y부터 앞날 색, 사이는 번짐. 초승달의 굵은 배(0.74부터)는 거의 뒤 색이고
+## 맨 앞 입술만 앞날 색 — 밝은 바닥에서 앞이 통째로 묻히지 않게.
+const EDGE := Vector2(0.87, 0.95)
 
 var _layer := PackedInt32Array()
 var _tex := PackedInt32Array()

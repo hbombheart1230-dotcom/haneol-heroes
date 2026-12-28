@@ -5,12 +5,15 @@
 
 [ext_resource type="Script" path="res://scripts/data/elite_brush_data.gd" id="1_b"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_s"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/element/earth_stroke.png" id="t"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_stroke.png" id="t"]
 [ext_resource type="Resource" path="res://data/vfx/hit/tip_earth.tres" id="tip"]
 
 [sub_resource type="Resource" id="Cut"]
 script = ExtResource("2_s")
 body_tex = ExtResource("t")
+body_color = Color(0.42, 0.227, 0.157, 1)
+rim_color = Color(0.102, 0.055, 0.035, 1)
+light_color = Color(0.902, 0.839, 0.776, 1)
 under_bodies = true
 tail_w = 0.5
 tip_w = 0.3
