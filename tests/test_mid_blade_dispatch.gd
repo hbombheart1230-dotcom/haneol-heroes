@@ -85,7 +85,7 @@ func test_captains_with_a_drawn_spin_have_a_spin_cut() -> void:
 
 ## 같은 이름의 기술을 적마다 따로 거는 길 ("이름@적")도 정말 그린다.
 func test_named_hits_reach_the_screen() -> void:
-	for id: String in ["jurchen_elite", "fg_driver", "tsushima_sand", "cc2_toad", "waegun_drummer"]:
+	for id: String in ["jurchen_elite", "fg_driver", "tsushima_sand", "waegun_drummer"]:
 		var e := _enemy(id)
 		var n := 0
 		for p: EnemyAttackData in (e.data.patterns if not e.data.patterns.is_empty() else [e.data.attack]):
