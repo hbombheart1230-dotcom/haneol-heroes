@@ -136,7 +136,7 @@ func paint(_part: int) -> void:
 		_step(i, at + under, u, wet)
 		if drum and _drums[i] == drum and _gait.grounded:
 			_marks.append(Vector4(at.x + under.x, at.y + under.y, u, 1.0 if wet else 0.0))
-		var see := veil(at, _hero(), Vector3(120.0, 60.0, 300.0), d.hero_fade)
+		var see := fade(i, veil(at, _hero(), Vector3(120.0, 60.0, 300.0), d.hero_fade), d.hero_fade)
 		if not wet:
 			var near := 1.0 - 0.2 * _gait.lift
 			_shadows.quad(at + under, d.shadow_size * sc * near, 0.0, Color(d.shadow_color, d.shadow_color.a * near * see))

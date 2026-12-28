@@ -122,3 +122,15 @@ func test_sweep_flings_soldier_right_and_leaves_no_blow_mark_behind() -> void:
 	assert_bool(elite.has_meta(EnemyDamage.BLOW)).is_false()
 	assert_bool(HitBlow.mine(elite)).is_true()
 	assert_bool(HitBlow.mine(soldier)).is_true()
+
+
+## 말 줄은 화면 안에 산 졸병만 보고 정한다 (정예와 화면 밖은 아님).
+func test_the_wedge_looks_only_at_grunts_on_screen() -> void:
+	var ev := _event()
+	var view := ev.host.view_rect()
+	var soldier := _enemy(view.position + view.size * Vector2(0.5, 0.7))
+	_enemy(view.position + view.size * Vector2(0.3, 0.4), true)
+	_enemy(view.position + view.size * Vector2(0.5, 1.4))
+	ev.begin_warn()
+	var painter = ev.show_node._ships
+	assert_array(Array(painter._grunts(view))).is_equal([soldier.global_position.y])

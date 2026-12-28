@@ -9,6 +9,10 @@ var _gait: SetPieceGait
 var _slots := PackedVector2Array()  ## 말마다 쐐기 안 자리 (x = 앞머리 뒤로 화면 폭 몫 음수, y = 높이 몫)
 var _order: Array[int] = []  ## 위쪽 말부터 (아래 말이 앞에 겹침)
 var _lanes := PackedFloat32Array()  ## 말마다 화면에 들어올 때 땅에 정한 높이 (월드 y, NAN = 아직 화면 밖)
+var _lead := 0.0  ## 아직 화면 밖인 말의 줄을 졸병 쪽으로 옮긴 px (아래 +)
+var _off := 0.0  ## 졸병이 모인 높이가 화면 가운데에서 떨어진 px (마지막으로 본 값)
+var _run := 0.0  ## 화면이 위아래로 움직이는 빠르기 (px/초, 부드럽게 잰 값)
+var _seen := Vector2.INF  ## 지난 틀의 (때 u, 화면 가운데 y)
 var _dust := SetPieceBatch.new()
 var _trail := SetPieceBatch.new()
 var _lances := SetPieceBatch.new()
@@ -27,6 +31,10 @@ func _init(owner_show: Node2D) -> void:
 func begin() -> void:
 	super()
 	_shook = false
+	_lead = 0.0
+	_run = 0.0
+	_off = 0.0
+	_seen = Vector2.INF
 	_lanes.resize(_slots.size())
 	_lanes.fill(NAN)
 
@@ -54,9 +62,50 @@ func foot(i: int, u: float, v: Rect2) -> Vector2:
 	var slot := _slots[i]
 	var fwd := (head.x - s.at(0.0, v.size).x) / v.size.x  # 지금까지 나아간 화면 폭 몫
 	var at := v.position + head - Vector2(d.nose_back, 0.0) + Vector2(slot.x + (_crowd.speed[i] - 1.0) * fwd * d.drift * 4.0 + _crowd.shift[i].x / v.size.x, slot.y + _crowd.shift[i].y / v.size.y) * v.size
-	if i < _lanes.size() and not is_nan(_lanes[i]):
-		at.y = _lanes[i]
+	at.y = _lanes[i] if i < _lanes.size() and not is_nan(_lanes[i]) else at.y + _lead
 	return at
+
+
+## 화면 밖 말의 줄을 영웅이 달려가는 쪽 졸병이 모인 높이로 앞세울 px: 영웅이 lead_time 동안 달릴 거리까지만 (서 있으면 0, 쐐기 그대로).
+## 졸병이 뒤에서 쫓아오면 0: 말은 땅에 붙어 저절로 뒤에 남고, 더 뒤로 보내면 화면 밖으로 빠진다.
+static func lead_of(run: float, off: float, time: float, most: float) -> float:
+	var far := minf(absf(run) * time, most)
+	return clampf(off, -far, far) if off * run > 0.0 else 0.0
+
+
+func _aim(u: float, v: Rect2) -> void:
+	var mid := v.get_center().y
+	var dt := u - _seen.x if _seen != Vector2.INF else 0.0
+	if dt > 0.0:
+		_run = lerpf(_run, clampf((mid - _seen.y) / dt, -500.0, 500.0), 1.0 - exp(-dt / 0.2))
+		if _waiting():
+			var ys := _grunts(v)
+			if not ys.is_empty():  # 다 쓰러졌으면 마지막으로 본 자리 그대로
+				_off = 0.0
+				for y in ys:
+					_off += (y - mid) / ys.size()
+			_lead = lerpf(_lead, lead_of(_run, _off, d.lead_time, d.lead_most * v.size.y), 1.0 - exp(-dt / 0.12))
+	_seen = Vector2(u, mid)
+
+
+## 아직 화면 밖에서 들어올 말이 있는가.
+func _waiting() -> bool:
+	for y in _lanes:
+		if is_nan(y):
+			return true
+	return false
+
+
+## 화면 안에 산 졸병들의 높이 (월드 y).
+func _grunts(v: Rect2) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	if show.ev.host == null:
+		return out
+	for pair: Array in SetPieceReact.targets(show.ev):
+		var at: Vector2 = pair[0].global_position
+		if pair[1] >= 1.0 and v.has_point(at):
+			out.append(at.y)
+	return out
 
 
 ## 획의 머리: 끝점 안은 판정과 같고, 끝점을 지난 뒤는 같은 빠르기로 그대로 나간다 (꼬리가 다 빠질 때까지).
@@ -76,6 +125,7 @@ func paint(_part: int) -> void:
 		_shook = true
 		if Feedback.instance and d.shake > 0.0:
 			Feedback.instance.add_trauma(d.shake, Vector2.RIGHT)
+	_aim(u, v)
 	_paint_trails(u, v)
 	_paint_dust(u, v, t)
 	_crowd.open()
@@ -101,7 +151,7 @@ func paint(_part: int) -> void:
 		at = _around_hero(at, i)
 		var under := _gait.under * sc
 		var hold := hold_foot(i, _gait.steps, at + under) if _gait.grounded else loosen_foot(i, _gait.part)
-		var see := veil(at, _hero(), Vector3(190.0, 140.0, 150.0), d.hero_fade)
+		var see := fade(i, veil(at, _hero(), Vector3(190.0, 140.0, 150.0), d.hero_fade), d.hero_fade)
 		var near := 1.0 - 0.2 * _gait.lift
 		var pull := _gait.slip * sc + hold - Vector2(0.0, d.hoof_gap * _gait.lift * sc)  # 뜬 칸에서도 발굽은 땅 줄 바로 위
 		_shadows.quad(at, d.shadow_size * sc * near, 0.0, Color(d.shadow_color, d.shadow_color.a * near * see))
