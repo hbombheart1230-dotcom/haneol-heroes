@@ -49,19 +49,23 @@ FILM_SHOTS = {
 # 59초 판 v4 (12-28): 원정·함께 싸우기·땅에서 싸우는 아군 지원·다른 대장 둘. 배가 나오는 전장은 아군 지원에 쓰지 않는다
 SOLO8 = "HH_SHOT_FOES=8,HH_SHOT_SOLO=1,HH_SHOT_CAST_AT=0.6,"
 FILM_SHOTS.update({
-    "E1": ("원정: 순신이 신라 구원에서 파도격", ("yi_sun_sin", "silla_relief_400"), "waves 7 3", SOLO8 + "HH_SHOT_BUILD=dash.3.3.sweep,HH_SHOT_CAST=dash,HH_SHOT_CAST_EVERY=2.5"),
+    "E1": ("원정: 순신이 신라 구원에서 파도격", ("yi_sun_sin", "silla_relief_400"), "waves 5 2", SOLO8 + "HH_SHOT_BUILD=dash.3.3.sweep,HH_SHOT_CAST=dash,HH_SHOT_CAST_EVERY=2.5"),
     "E2": ("원정: 광개토가 초충도에서 정복자의 일격", ("gwanggaeto", "chochungdo"), "waves 7 5", SOLO8 + "HH_SHOT_BUILD=counter.3.3.sweep,HH_SHOT_CAST=counter,HH_SHOT_CAST_EVERY=3"),
     "E3": ("원정: 세종이 만주에서 성좌진", ("sejong", "manchuria_395"), "waves 7 2", SOLO8 + "HH_SHOT_BUILD=charge.3.3.sweep,HH_SHOT_CAST=charge"),
-    "E4": ("원정: 사임당이 4군에서 매화 만개", ("shin_saimdang", "four_garrisons_1443"), "waves 7 3", SOLO8 + "HH_SHOT_BUILD=counter.3.3.sweep,HH_SHOT_CAST=counter,HH_SHOT_CAST_EVERY=3"),
-    "H1": ("함께 싸우기: 신라 구원의 순신이 광개토를 부름", ("yi_sun_sin", "silla_relief_400"), "waves 8 3", "HH_SHOT_FOES=10,HH_SHOT_SOLO=1,HH_SHOT_SUMMON=0.6"),
-    "H2": ("함께 싸우기: 초충도의 세종이 사임당을 부름", ("sejong", "chochungdo"), "waves 8 3", "HH_SHOT_FOES=10,HH_SHOT_SOLO=1,HH_SHOT_SUMMON=0.6"),
-    "A1": ("아군 지원: 만주 고구려 기병", GW, "waves 6 1", "HH_SHOT_FOES=7,HH_SHOT_ALLY=0.4,HH_SHOT_SOLO=1"),
+    "E4": ("원정: 사임당이 4군에서 매화 만개", ("shin_saimdang", "four_garrisons_1443"), "waves 5 3", SOLO8 + "HH_SHOT_BUILD=counter.3.3.sweep,HH_SHOT_CAST=counter,HH_SHOT_CAST_EVERY=3"),
+    "H1": ("함께 싸우기: 신라 구원의 순신이 광개토를 부름", ("yi_sun_sin", "silla_relief_400"), "waves 5 3", "HH_SHOT_FOES=10,HH_SHOT_SOLO=1,HH_SHOT_SUMMON=0.6"),
+    "H2": ("함께 싸우기: 초충도의 세종이 사임당을 부름", ("sejong", "chochungdo"), "waves 5 3", "HH_SHOT_FOES=10,HH_SHOT_SOLO=1,HH_SHOT_SUMMON=0.6"),
+    "H3": ("함께 싸우기: 신라 구원의 사임당이 광개토를 부름", ("shin_saimdang", "silla_relief_400"), "waves 5 2", "HH_SHOT_FOES=9,HH_SHOT_SOLO=1,HH_SHOT_SUMMON=0.6"),
+    "E5": ("원정: 순신이 초충도에서 파도격 (33 SHA로)", ("yi_sun_sin", "chochungdo"), "waves 5 3", SOLO8 + "HH_SHOT_BUILD=dash.3.3.sweep,HH_SHOT_CAST=dash,HH_SHOT_CAST_EVERY=2"),
+    "A1": ("아군 지원: 만주 고구려 기병", GW, "waves 5 2", "HH_SHOT_FOES=12,HH_SHOT_ALLY=0.4,HH_SHOT_SOLO=1"),
     "A2": ("아군 지원: 요동 화살 비", ("gwanggaeto", "yodong_402"), "waves 6 2", "HH_SHOT_FOES=8,HH_SHOT_ALLY=0.4,HH_SHOT_SOLO=1"),
-    "B1": ("시마즈 싸움", ("yi_sun_sin", "noryang_1598"), "boss 16 6", "HH_SHOT_BUILD=dash.3.3.sweep-counter.3.3.sweep,HH_SHOT_SOLO=1,HH_SHOT_CAST=counter,HH_SHOT_CAST_AT=1,HH_SHOT_CAST_EVERY=3"),
-    "B2": ("모용희 싸움", ("gwanggaeto", "yodong_402"), "boss 16 6", "HH_SHOT_BUILD=tap.3.3.sweep-counter.3.3.sweep"),
+    "B1": ("시마즈 싸움", ("yi_sun_sin", "noryang_1598"), "boss 12 6", "HH_SHOT_BUILD=dash.3.3.sweep-counter.3.3.sweep,HH_SHOT_SOLO=1,HH_SHOT_CAST=counter,HH_SHOT_CAST_AT=1,HH_SHOT_CAST_EVERY=3"),
+    "B2": ("모용희 싸움", ("gwanggaeto", "yodong_402"), "boss 12 6", "HH_SHOT_BUILD=tap.3.3.sweep-counter.3.3.sweep"),
+    "B3": ("4군 6진 대장 싸움 (노량은 바닥이 어두움)", ("sejong", "four_garrisons_1443"), "boss 9 6", "HH_SHOT_BUILD=tap.3.3.sweep-counter.3.3.sweep,HH_SHOT_CAST=tap,HH_SHOT_CAST_AT=1,HH_SHOT_CAST_EVERY=2.5"),
+    "B4": ("초충도 대장 싸움", ("shin_saimdang", "chochungdo"), "boss 9 6", "HH_SHOT_BUILD=charge.3.3.sweep-counter.3.3.sweep,HH_SHOT_CAST=charge,HH_SHOT_CAST_AT=1,HH_SHOT_CAST_EVERY=2.5"),
     "P1": ("패 고르기 화면", GW2, "cards 5 3", "HH_SHOT_PICK=1.8"),
     "Y1": ("해룡참, 배 없는 땅에서 (34는 느려서 33 SHA로 찍음)", ("yi_sun_sin", "silla_relief_400"), "waves 6 2", SOLO8 + "HH_SHOT_BUILD=tap.3.3.sweep,HH_SHOT_CAST=tap,HH_SHOT_CAST_EVERY=2.2"),
-    "D1": ("패 없이 내닫기로 피하고 베기", ("yi_sun_sin", "four_garrisons_1443"), "waves 10 2", "HH_SHOT_FOES=6,HH_SHOT_SOLO=1"),
+    "D1": ("패 없이 내닫기로 피하고 베기", ("yi_sun_sin", "four_garrisons_1443"), "waves 7 2", "HH_SHOT_FOES=6,HH_SHOT_SOLO=1"),
 })
 CAST3 = "HH_SHOT_CAST_AT=0.8,HH_SHOT_CAST_EVERY=3,HH_SHOT_SOLO=1"
 STILL_SHOTS = {
