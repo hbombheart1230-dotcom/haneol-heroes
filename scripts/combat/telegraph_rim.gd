@@ -32,6 +32,7 @@ func _process(_delta: float) -> void:
 	_was = on
 	if on:
 		_rank()
+		TellOwnBody.update(enemy, self, fill_top)  # 치는 적의 몸짓을 띠가 덮지 않게
 
 
 ## 곧 맞을 것은 또렷하게, 나머지 졸병 예고는 옅게 (TellFirst). 새 예고는 바로, 뜬 뒤에는 짧게 스며 바뀐다.
