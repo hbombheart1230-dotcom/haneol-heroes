@@ -1655,8 +1655,8 @@ msgid "유성 · 쏟아지는 별"
 msgstr "Meteor · Star Shower"
 
 #: data/upgrades/sejong_major.tres
-msgid "작은 별이 더 떨어진다"
-msgstr "More small stars fall"
+msgid "작은 별이 사방에 쏟아진다"
+msgstr "Small stars pour out all around"
 
 #: data/upgrades/sejong_major.tres
 msgid "유성이 떨어진 자리에서 바깥으로\n작은 별이 쏟아져 졸병을 쓸어 낸다"
