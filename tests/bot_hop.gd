@@ -6,6 +6,7 @@ extends RefCounted
 
 const STALL := 1.0
 const CELL := 40.0
+const LATE := 15.0  ## 이만큼(초) 못 넘었으면 내닫을 칸을 기다리는 동안에도 난간 쪽으로 걷는다 [짐작] (그 전에 넘는 판은 예전과 같다)
 const AHEAD := 100.0  ## 길 위에서 이만큼 앞의 자리를 향한다
 static var turns := 0  ## 길을 찾아 간 틱 수
 static var _best := INF
@@ -108,7 +109,8 @@ static func next_spot(g: AStarGrid2D, from: Vector2, to: Vector2) -> Vector2:
 	var path := g.get_point_path(a, b)
 	if path.size() < 2:
 		return Vector2.INF
-	var out := path[0] if from.distance_to(path[0]) > 8.0 else path[1]
+	# 첫 두 칸 사이에 이미 서 있으면 다음 칸으로 (12-26: 첫 칸으로 되돌아갔다가 다시 나오기를 되풀이해 대마도 포구 (-417, 200)에서 600초를 섰다)
+	var out := path[1] if from.distance_to(Geometry2D.get_closest_point_to_segment(from, path[0], path[1])) <= 8.0 else path[0]
 	for q in path.slice(1):  # 곧장 가도 땅을 안 벗어나는 만큼만 앞을 본다 (모서리를 가로지르지 않게)
 		if q.distance_to(from) > AHEAD * 1.6 or not _clear(g, from, q):
 			break
