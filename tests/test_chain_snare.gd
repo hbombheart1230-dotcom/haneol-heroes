@@ -82,7 +82,7 @@ func test_chain_reaches_on_the_hit_and_holds_while_rooted() -> void:
 	e.attack.last_hit = true
 	assert_bool(EliteBrush.strike(e, d)).is_true()
 	assert_int(v.phase).is_equal(ChainSnareFx.Phase.HOLD)
-	assert_vector(v._tip).is_equal_approx(player.global_position - Vector2(0, ChainSnareFx.FEET), Vector2.ONE)
+	assert_vector(v._tip).is_equal_approx(player.global_position - Vector2(0, ChainSnareFx.WAIST), Vector2.ONE)
 	assert_bool(player.cc_guard.root(e, d.root_time, 0.5)).is_true()
 	for i in 20:
 		v._process(DT)
