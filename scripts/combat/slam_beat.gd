@@ -70,11 +70,10 @@ static func answer(e: Enemy, d: EnemyAttackData) -> void:
 
 
 ## 달리던 몸이 닿았거나 다 달렸다 (ChargeRun): 땅의 답은 예고 끝이나 정해진 초가 아니라 이때, 몸이 있는 자리에서.
-## 맞아서 멈춘 몸은 못 닿았으니 답하지 않는다.
+## 맞아서 멈춘 몸은 못 닿았으니 답하지 않는다. 여기는 땅 울림만 — 터짐 그림(제 붓·말 탄 중장)은 그쪽이 맡고, 있으면 울리지 않는다.
 static func charge_landed(e: Enemy, d: EnemyAttackData) -> void:
-	if StrikeLeadData.skips(e, d) or e._charge_tw == null or d.damage <= 0:
+	if StrikeLeadData.skips(e, d) or e._charge_tw == null or e.is_stunned() or d.damage <= 0:
 		return
-	EliteBrush.charge_landed(e, d)
 	var r := rank(e)
 	if r > 0 and d.follow_up == null and _bare_charge(e, d):
 		_ground(e, d.width * 0.8, r)
@@ -84,7 +83,7 @@ static func charge_landed(e: Enemy, d: EnemyAttackData) -> void:
 static func _bare_charge(e: Enemy, d: EnemyAttackData) -> bool:
 	var fx := e.data.attack_fx
 	var own := EliteBrush.of(e)
-	return d.kind == EnemyAttackData.Kind.CHARGE and (own == null or own.charge == null) and RoadFx.of(fx, d) == null and not (BossHitFx.pick(e, d, fx) is BossHitData)
+	return d.kind == EnemyAttackData.Kind.CHARGE and RiderFx.of(e) == null and (own == null or own.charge == null) and RoadFx.of(fx, d) == null and not (BossHitFx.pick(e, d, fx) is BossHitData)
 
 
 static func _ground(e: Enemy, reach: float, r: int, at: Vector2 = Vector2.INF) -> void:

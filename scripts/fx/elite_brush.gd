@@ -171,17 +171,9 @@ static func _charge(e: Enemy, d: EnemyAttackData, b: EliteBrushData, from: Vecto
 	var way := stop - from
 	if way.length() <= 1.0:
 		return true
-	if not ChargeRun.deferred(e.attack) or StrikeLeadData.skips(e, d):  # 공통 박자를 쓰는 돌진은 몸이 닿을 때 (charge_landed)
-		_answer(e, d, b.charge_hit, stop, d.width * b.charge_hit_k, d.charge_time)
+	_answer(e, d, b.charge_hit, stop, d.width * b.charge_hit_k, d.charge_time)
 	return ElementStrokeFx.band(Feedback.instance.fx, b.charge, from, way, way.length(), d.width * b.charge_wide,
 		FxWeightData.tier_of(e, d), false) != null
-
-
-## 몸이 닿았거나 다 달렸다 (SlamBeat.charge_landed): 땅의 답을 그 자리에서.
-static func charge_landed(e: Enemy, d: EnemyAttackData) -> void:
-	var b := of(e)
-	if b and b.charge and d.length > 1.0 and Feedback.instance and Feedback.instance.fx:
-		_answer(e, d, b.charge_hit, e.global_position, d.width * b.charge_hit_k, 0.0)
 
 
 static func _answer(e: Enemy, d: EnemyAttackData, h: BossHitData, at: Vector2, r: float, wait: float) -> void:
