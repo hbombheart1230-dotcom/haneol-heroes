@@ -10,11 +10,11 @@ extends SetPieceSceneData
 @export var row_gap: float = 0.105  ## 줄 간격 (화면 높이 몫, 뒤쪽 = 아래)
 @export var stagger: float = 0.5  ## 홀수 줄이 비켜 선 몫 (칸 폭 대비)
 @export var margin: float = 0.02  ## 화면 양옆 밖으로 넘치는 폭 (화면 폭 몫)
-@export var hop: float = 5.0  ## 두 발이 다 뜬 칸에서 몸이 뜨는 px
 @export var steps: int = 3  ## 북 박자 수 (북마다 흔들림)
 @export var march_u: Vector2 = Vector2(-2.3, 0.6)  ## 앞줄이 판정 획의 처음·끝 자리에 있는 때 (초). 획(1.4초)보다 길어 사람이 뛸 만한 빠르기(초당 다섯 걸음)가 되고, 화면 위에서 넷째쯤에서 판정과 만난다 (0.25~0.6 높이에서 0.17초 안: 더 줄이면 초당 다섯 걸음을 넘는다). 피해·때는 획 그대로
 @export_range(0.0, 0.2) var lag: float = 0.05  ## 군사마다 늦게 떼는 몫 (온 길 대비, 0~이만큼)
-@export var dodge_from: float = 520.0  ## 영웅에게 이만큼(px) 다가왔을 때부터 조금씩 옆으로 비킨다
+@export var dodge_from: float = 900.0  ## 영웅에게 이만큼(px) 다가왔을 때부터 조금씩 옆으로 비킨다 (여러 걸음에 나눠)
+@export var dodge_step: float = 12.0  ## 한 틀에 비키는 한도 (px)
 @export var shade: float = 0.16  ## 군사마다 밝기가 어두워지는 폭 (0~이만큼)
 @export var shadow: Texture2D
 @export var shadow_color: Color = Color(0.06, 0.05, 0.04, 0.5)

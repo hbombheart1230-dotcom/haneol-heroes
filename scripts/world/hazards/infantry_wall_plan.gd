@@ -40,6 +40,11 @@ static func drum_of(d: InfantryWallSceneData, s: SetPieceStroke, i: int, slot: V
 	return best
 
 
+## 북 때(beat_u)에 걸음이 바퀴 안 자리 middle에 오게 하는 어긋남 (바퀴). way = 획의 길이 / 제 한 바퀴 거리.
+static func stamp(d: InfantryWallSceneData, beat_u: float, late_by: float, way: float, middle: float) -> float:
+	return middle - fposmod(gone(d, beat_u, late_by) * way, 1.0)
+
+
 ## 이 바닥 그림(경로)에서 at이 물 위인가.
 static func wet(d: InfantryWallSceneData, floor_path: String, at: Vector2) -> bool:
 	var i := d.water_floors.find(floor_path)

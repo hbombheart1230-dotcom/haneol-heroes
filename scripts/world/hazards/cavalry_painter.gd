@@ -76,19 +76,18 @@ func paint(_part: int) -> void:
 	_shadows.open()
 	for i in _order:
 		var at := foot(i, u, v)
+		var sc: float = _crowd.scale[i]
+		var stride := _gait.g.stride * sc
+		var turns := turns_of(i, at, Vector2.RIGHT, stride, (at.x - v.position.x) / stride + _crowd.phase[i] / d.crowd.frames)  # 칸은 땅에서 나간 거리로 (35)
 		if at.x < v.position.x - 330.0 or at.x > v.end.x + 330.0:
 			continue
-		var sc: float = _crowd.scale[i]
 		var row: int = d.horse_rows[i % d.horse_rows.size()]
-		_gait.at((at.x - v.position.x) / (_gait.g.stride * sc) + _crowd.phase[i] / d.crowd.frames, row, Vector2.RIGHT)  # 칸은 나간 거리로 (35)
+		_gait.at(turns, row, Vector2.RIGHT)
 		at = _around_hero(at, i)
 		var under := _gait.under * sc
-		var hold := hold_foot(i, _gait.steps, at + under) if _gait.grounded else Vector2.ZERO
+		var hold := hold_foot(i, _gait.steps, at + under) if _gait.grounded else loosen_foot(i, _gait.part)
 		var near := 1.0 - 0.2 * _gait.lift
-		var pull := _gait.slip * sc + hold
-		if not _gait.grounded:  # 뜬 칸에서도 발굽은 땅 줄 바로 위 (그림 안에서는 27px까지 떠 있다)
-			under = Vector2(_gait.toe.x * sc, 0.0)
-			pull = Vector2(0.0, -(_gait.toe.y + d.hoof_gap * _gait.lift) * sc)
+		var pull := _gait.slip * sc + hold - Vector2(0.0, d.hoof_gap * _gait.lift * sc)  # 뜬 칸에서도 발굽은 땅 줄 바로 위
 		_shadows.quad(at, d.shadow_size * sc * near, 0.0, Color(d.shadow_color, d.shadow_color.a * near))
 		_shadows.quad(at + under + hold, d.hoof_size * sc * near, 0.0, Color(d.hoof_color, d.hoof_color.a * near))  # 발굽 바로 밑
 		var n: int = row * _crowd.d.cells.x + _gait.cell
@@ -108,7 +107,7 @@ func _around_hero(at: Vector2, i: int) -> Vector2:
 	var share := dodge_share(at.x - hero.x, 150.0, d.dodge_from)
 	var side := dodge_side(i, 1.0 if (dy > 0.0 or (absf(dy) < 1.0 and i % 2 == 0)) else -1.0, share > 0.0)
 	var room := d.hero_clear / (0.6 if side > 0.0 else 1.0)
-	at.y += dodge_ease(i, Vector2(0.0, maxf(room - side * dy, 0.0) * side * share)).y
+	at.y += dodge_ease(i, Vector2(0.0, maxf(room - side * dy, 0.0) * side * share), d.dodge_step).y
 	return at
 
 

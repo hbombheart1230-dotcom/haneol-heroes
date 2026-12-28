@@ -100,7 +100,15 @@ func test_a_spearman_stamps_on_each_drum() -> void:
 	assert_int(int(count.get(1, 0))).is_greater_equal(1)
 	assert_int(int(count.get(2, 0))).is_greater_equal(1)
 	var g := SetPieceGait.new(d.crowd.gait, d.crowd.size, d.crowd.foot)
-	for n in [1, 5]:
-		g.at(g.middle(n), 1, Vector2.UP)
-		assert_int(g.cell).is_equal(n)
-		assert_bool(g.grounded).is_true()
+	for i in slots.size():
+		var k := InfantryWallPlan.drum_of(d, s, i, slots[i])
+		if k == 0:
+			continue
+		for tall: float in [1200.0, 1600.0]:  # 폴드·S20
+			for n in [1, 5]:
+				var beat := lerpf(s.from_u, s.to_u, float(k) / d.steps)
+				var way := 1.55 * tall / d.crowd.gait.stride
+				var late := InfantryWallPlan.late(d, i)
+				g.at(InfantryWallPlan.gone(d, beat, late) * way + InfantryWallPlan.stamp(d, beat, late, way, g.middle(n)), 1, Vector2.UP)
+				assert_int(g.cell).override_failure_message("북 %d에 군사 %d는 눌림 칸" % [k, i]).is_equal(n)
+				assert_bool(g.grounded).is_true()

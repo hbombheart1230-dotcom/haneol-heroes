@@ -8,9 +8,10 @@ var g: SetPieceGaitData
 var cell := 0  ## 시트의 가로 칸
 var grounded := false  ## 디딘 발이 있는가
 var slip := Vector2.ZERO  ## 그려진 발끝을 옮길 px (아랫변에는 low()로)
-var under := Vector2.ZERO  ## 몸 아래 땅에서 디딘 발까지 (그림자·먼지 자리). 뜨면 0
+var under := Vector2.ZERO  ## 몸 아래 땅에서 디딘 발까지 (그림자·먼지 자리). 뜨면 다음 디딜 자리로 넘어가는 중
 var bob := Vector2.ZERO  ## 몸(그림)을 옮길 px (sway). 땅의 자리(under)는 이것과 상관없다
-var toe := Vector2.ZERO  ## 이 칸의 발끝 (몸 아래 땅에서 px): 뜬 칸의 그림자는 이 밑에
+var toe := Vector2.ZERO  ## 이 칸의 그림 속 발끝 (몸 아래 땅에서 px)
+var part := 0.0  ## 이 디딤(뜸)이 지난 몫 (0~1)
 var lift := 0.0  ## 뜬 정도 (0 디딤 ~ 1 가장 높이)
 var steps := 0  ## 여태 디딘 수 (바뀌면 발이 막 닿은 것)
 var _depth := 1.0  ## 발끝의 칸 안 높이
@@ -50,22 +51,38 @@ func at(cycle: float, row: int, dir: Vector2) -> void:
 	toe = foot_at(row, k)
 	_depth = _feet(row, k).y
 	steps = floori(cycle) * n + first
-	var part := inverse_lerp(_starts[first], _starts[last + 1], f)
+	part = inverse_lerp(_starts[first], _starts[last + 1], f)
 	bob = dir * g.sway * (1.0 - 2.0 * part if grounded else -cos(PI * part))
-	if not grounded:
-		slip = Vector2.ZERO
-		under = Vector2.ZERO
+	if grounded:
+		lift = 0.0
+		under = _planted(row, first, last, 1.0 - 2.0 * part, dir)
+	else:  # 뜬 동안 발은 앞 디딤을 뗀 자리에서 다음 디딤이 닿을 자리로 넘어간다
 		lift = sin(PI * part)
-		return
-	lift = 0.0
-	var middle := (_starts[first] + _starts[last + 1]) * 0.5
+		under = _near(row, first - 1, -1.0, dir).lerp(_near(row, last + 1, 1.0, dir), part)
+	slip = under - toe - bob
+
+
+## 칸 k가 든 디딤의 끝(end -1) 또는 처음(+1) 발 자리.
+func _near(row: int, k: int, end: float, dir: Vector2) -> Vector2:
+	var n := g.cells.size()
+	k = posmod(k, n)
+	var first := k
+	while first > 0 and g.planted[first - 1] == g.planted[k]:
+		first -= 1
+	var last := k
+	while last < n - 1 and g.planted[last + 1] == g.planted[k]:
+		last += 1
+	return _planted(row, first, last, end, dir)
+
+
+## first~last 칸의 디딤에서 발 자리 (몸 아래 땅에서 px): 디딘 동안 몸 앞(+1)에서 뒤(-1)로.
+func _planted(row: int, first: int, last: int, ahead: float, dir: Vector2) -> Vector2:
 	var mean := Vector2.ZERO
 	for i in range(first, last + 1):
 		mean += foot_at(row, i) / (last - first + 1)
 	if dir.x != 0.0:
 		mean.y = 0.0  # 옆으로 달리면 발은 늘 땅 줄에
-	under = mean - dir * (f - middle) * g.stride
-	slip = under - toe - bob
+	return mean + dir * ahead * (_starts[last + 1] - _starts[first]) * 0.5 * g.stride
 
 
 ## 발끝이 px만큼 움직이도록 그림(위에서 cut 몫까지만 그림)의 아랫변을 옮길 px: 윗변은 그대로라 발은 아랫변보다 덜 움직인다.

@@ -8,7 +8,8 @@ var show: Node2D
 var reds: SetPieceReds  # 붉은 예고에 비키기
 var _pins: Dictionary = {}  # 번호 → 처음 나타난 때의 화면 왼쪽 위
 var _sides: Dictionary = {}  # 번호 → 영웅 둘레에 처음 들어올 때 정한 비켜 갈 쪽 (±1)
-var _plants: Dictionary = {}  # 번호 → [디딤 번호, 그 발이 닿은 월드 자리]
+var _plants: Dictionary = {}  # 번호 → [디딤 번호, 그 발이 닿은 월드 자리, 되돌린 px]
+var _ways: Dictionary = {}  # 번호 → [지난 틀의 월드 자리, 걸은 바퀴]
 var _eases: Dictionary = {}  # 번호 → 지금 적용 중인 비킴 양 (Vector2, 부드럽게 따라감)
 
 
@@ -22,6 +23,7 @@ func begin() -> void:
 	_sides.clear()
 	_eases.clear()
 	_plants.clear()
+	_ways.clear()
 	reds.reset()
 
 
@@ -52,7 +54,7 @@ func dodge_side(i: int, raw: float, inside: bool) -> float:
 
 
 ## 비킴 양이 한 틀에 확 바뀌지 않게(최대 most px) 목표를 부드럽게 따라간다 (신라·4군·만주 같은 방식).
-func dodge_ease(i: int, target: Vector2, most: float = 12.0) -> Vector2:
+func dodge_ease(i: int, target: Vector2, most: float = 40.0) -> Vector2:
 	var old: Vector2 = _eases.get(i, Vector2.ZERO)
 	var cur := old.move_toward(old.lerp(target, 0.5), most)
 	if target == Vector2.ZERO and cur.length() < 0.5:
@@ -71,9 +73,26 @@ static func dodge_share(ahead: float, near: float, far: float) -> float:
 func hold_foot(i: int, step: int, at: Vector2, most: float = 40.0) -> Vector2:
 	var p: Array = _plants.get(i, [])
 	if p.is_empty() or p[0] != step:
-		_plants[i] = [step, at]
+		_plants[i] = [step, at, Vector2.ZERO]
 		return Vector2.ZERO
-	return ((p[1] as Vector2) - at).limit_length(most)
+	p[2] = ((p[1] as Vector2) - at).limit_length(most)
+	return p[2]
+
+
+## 발이 뜬 동안(part 0 → 1) 되돌린 몫을 서서히 푼다: 뜨는 순간 툭 튀지 않게.
+func loosen_foot(i: int, part: float) -> Vector2:
+	return (_plants[i][2] as Vector2) * (1.0 - part) if _plants.has(i) else Vector2.ZERO
+
+
+## 걸은 바퀴 수: 땅(월드)에서 가는 쪽 dir로 실제 나간 거리로 센다 (화면이 영웅을 따라 움직이면 그만큼 더·덜 걷는다). first = 처음 그릴 때의 바퀴.
+func turns_of(i: int, at: Vector2, dir: Vector2, stride: float, first: float) -> float:
+	var w: Array = _ways.get(i, [])
+	if w.is_empty():
+		_ways[i] = [at, first]
+		return first
+	w[1] += (at - (w[0] as Vector2)).dot(dir) / stride
+	w[0] = at
+	return w[1]
 
 
 ## 땅에 붙은 그림 (말뚝·불꽃·거품)의 기준점: 처음 나타난 때의 화면 왼쪽 위에 박아 둔다. 영웅이 달려 화면이 움직여도 땅 위에서 미끄러지지 않게.

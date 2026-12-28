@@ -32,8 +32,12 @@ func test_a_planted_foot_does_not_slide() -> void:
 		for row in c.cells.y:
 			var at_step := {}
 			var most := 0.0
+			var last := Vector2.ZERO
 			for px in range(0, int(c.gait.stride * 2.0), 3):
 				g.at(px / c.gait.stride, row, run[1])
+				if px > 0:
+					assert_float((run[1] * px + g.under).distance_to(last)).override_failure_message("그림자가 튀면 떨려 보인다 (칸 %d)" % g.cell).is_less(30.0)
+				last = run[1] * px + g.under
 				if not g.grounded:
 					assert_float(g.lift).is_between(0.0, 1.0)
 					continue
@@ -64,12 +68,16 @@ func test_a_planted_foot_stays_when_the_screen_moves() -> void:
 	var p := SetPiecePainter.new(auto_free(Node2D.new()))
 	assert_vector(p.hold_foot(0, 5, Vector2(100, 50))).is_equal(Vector2.ZERO)
 	assert_vector(p.hold_foot(0, 5, Vector2(112, 44))).is_equal(Vector2(-12, 6))
+	assert_vector(p.hold_foot(0, 5, Vector2(200, 50))).is_equal(Vector2(-40, 0))
+	assert_vector(p.loosen_foot(0, 0.5)).is_equal(Vector2(-20, 0))
 	assert_vector(p.hold_foot(0, 6, Vector2(130, 40))).is_equal(Vector2.ZERO)
+	assert_float(p.turns_of(0, Vector2(0, 500), Vector2.UP, 100.0, 2.0)).is_equal(2.0)
+	assert_float(p.turns_of(0, Vector2(30, 450), Vector2.UP, 100.0, 9.0)).is_equal_approx(2.5, 0.001)
 	assert_float(SetPiecePainter.dodge_share(600.0, 110.0, 520.0)).is_equal(0.0)
 	assert_float(SetPiecePainter.dodge_share(-60.0, 110.0, 520.0)).is_equal(1.0)
 	for i in 30:
 		var was: Vector2 = p._eases.get(3, Vector2.ZERO)
-		assert_float(p.dodge_ease(3, Vector2(150, 0)).distance_to(was)).is_less_equal(12.01)
+		assert_float(p.dodge_ease(3, Vector2(150, 0), 12.0).distance_to(was)).is_less_equal(12.01)
 
 
 ## 걸음 자료가 비어도 장면이 열린다.
