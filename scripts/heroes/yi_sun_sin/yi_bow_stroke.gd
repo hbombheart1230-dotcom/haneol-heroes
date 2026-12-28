@@ -32,23 +32,21 @@ var arc_r := 0.0
 var fly_r0 := 0.0
 var fly_t0 := 0.0
 var fly_t := 0.0
-## 33 막타 초승달 (cres_th > 0): 앞날(바깥 가장자리)을 반지름 cres_rc 원호에 고정하고 안쪽으로만 th × sin(πp)^exp 두껍다.
-## 그림은 가운데 부분(cres_x0~x1)을 접지 않고 왼→오 한 번, 세로는 열마다 칠해진 위끝~아래끝(cres_tab)으로 편다.
+## 33 초승달 (cres_th > 0): 앞날을 원호에 고정하고 안쪽으로만 th·sin(πp)^exp 두껍다. 그림 x는 접지 않고 왼→오 한 번, 세로는 칠한 띠로 편다.
 var cres_th := 0.0
 var cres_exp := 0.75
 var cres_out := 0.0  ## 앞날에서 바깥으로 나가는 px (은백 물결)
 var cres_x0 := 0.14
 var cres_x1 := 0.72
-var cres_tab := PackedFloat32Array()  ## 열 24개: 위끝 24개 뒤에 아래끝 24개
 var cres_t0 := 0.14  ## 칠한 띠 표가 덮는 그림 x 범위
 var cres_t1 := 0.72
 var cres_dry := 0.25  ## 안쪽·끝으로 갈수록 결이 끊기는 정도
 var cres_strands := 8  ## 결 가닥 수
 var cres_seed := 3
+var cres_mul := 1.0  ## 묵은 줄일수록 옅게 (잔 칼 줄: 새 줄 100% → 78% → 56%)
 var cres_ratio := 0.528  ## 반지름 / 현 (막타 3번: 285 / 540). 넓게 벌려도 휨의 비율은 그대로
 var cres_chord := 550.0
 var cres_chord0_k := 0.7  ## 날아가기 시작할 때 현 길이 몫
-var fly_half0 := 0.0  ## 날아가기 시작할 때의 반각 (좁은 반지름에서도 폭이 처음부터 넓게)
 
 
 ## 이 부채 각이면 얼마나 휘나 (0 = 0장의 곧은 줄, 1 = 180도).
@@ -124,10 +122,7 @@ func point(p: float) -> Vector2:
 
 
 func _half_now() -> float:
-	if fly_t <= 0.0 or fly_half0 <= 0.0:
-		return arc_half
-	var k := clampf((_t - fly_t0) / fly_t, 0.0, 1.0)
-	return lerpf(fly_half0, arc_half, 1.0 - (1.0 - k) * (1.0 - k))
+	return arc_half
 
 
 func _arc_now() -> float:
@@ -192,7 +187,7 @@ func _draw() -> void:
 	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, pts, cols, uvs, PackedInt32Array(), PackedFloat32Array(), tex.get_rid())
 
 
-const ROWS := 24  ## 굵기 방향 마디 (결 가닥이 보이도록 촘촘히)
+const ROWS := 24  ## 굵기 방향 마디
 const BODY_TOP := [0.25, 0.28, 0.34, 0.33, 0.31, 0.29, 0.31, 0.34, 0.38, 0.39, 0.4, 0.4, 0.38, 0.41, 0.44, 0.5, 0.5, 0.5, 0.49, 0.51, 0.53, 0.57, 0.57, 0.57]
 const BODY_BOT := [0.8, 0.79, 0.78, 0.78, 0.78, 0.78, 0.78, 0.78, 0.78, 0.79, 0.79, 0.8, 0.8, 0.81, 0.81, 0.8, 0.79, 0.79, 0.78, 0.78, 0.77, 0.76, 0.75, 0.74]
 const FOAM_TOP := [0.76, 0.75, 0.72, 0.69, 0.7, 0.71, 0.71, 0.68, 0.67, 0.65, 0.62, 0.6, 0.56, 0.51, 0.49, 0.38, 0.3, 0.13, 0.13, 0.09, 0.1, 0.1, 0.19, 0.24]
@@ -207,7 +202,7 @@ static func band(top: Array, bot: Array, x: float) -> Vector2:
 	return Vector2(lerpf(top[a], top[b], f - a), lerpf(bot[a], bot[b], f - a))
 
 
-## 값 잡음 (결마다 갈라지는 마른 붓): v·p는 0~1, 칸 수 nv × np_
+## 값 잡음 (마른 붓 결)
 static func _vn(v: float, p: float, nv: int, np_: int, seed: int) -> float:
 	var a := clampf(v, 0.0, 1.0) * nv
 	var b := clampf(p, 0.0, 1.0) * np_
@@ -256,10 +251,10 @@ func _draw_crescent(k: float) -> void:
 		var end := absf(2.0 * p - 1.0)
 		for j in rows:
 			var across := float(j) / (rows - 1)
-			var thr := 0.08 + 0.92 * (u * 0.8 + fposmod(sin(float(_seed + j * 7) * 12.9898) * 43758.5453, 1.0) * 0.2)  # 꼬리에서 결마다 다른 길이로 밀려오며 마른다
+			var thr := 0.08 + 0.92 * (u * 0.8 + fposmod(sin(float(_seed + j * 7) * 12.9898) * 43758.5453, 1.0) * 0.2)  # 꼬리부터 결마다 다른 길이로 마른다
 			var a := 1.0 if dry_k <= 0.0 else clampf((thr - dry_k) / 0.25, 0.0, 1.0)
 			var need := cres_dry * (0.25 + 0.75 * across) + 0.55 * clampf((end - 0.62) / 0.38, 0.0, 1.0)  # 안쪽·양끝으로 갈수록 결이 끊겨 바닥이 비친다
-			a *= clampf((_vn(across, p, cres_strands, 5, cres_seed) - need + 0.18) / 0.18, 0.0, 1.0)
+			a *= cres_mul * clampf((_vn(across, p, cres_strands, 5, cres_seed) - need + 0.18) / 0.18, 0.0, 1.0)
 			pts.append(c0 + radial * (rc + cres_out * sc - th * across))
 			uvs.append(Vector2(tx, lerpf(bd.x, bd.y, across)))
 			cols.append(Color(br, br, br, a))
@@ -270,27 +265,54 @@ func _draw_crescent(k: float) -> void:
 
 
 ## 33 붓획 재료로 줄 하나: 같은 거리의 원호 (양 끝 부채 끝, 불룩한 쪽 앞)에 29의 흰 물결 결 띠, 번갈아 왼→오·오→왼.
+static var _recent: Array[YiBowStroke] = []  ## 방금 그은 줄들 (새 줄부터 100% · 78% · 56%, 그 앞은 마르기 시작)
+
+
 static func row(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, center: Vector2, dir: Vector2, j: int, r: int, t: float, keep: float) -> void:
 	var sw := YiFinisherFrame.get_default().swing_hit.duplicate() as SwingStripData
 	sw.draw = l.row_draw
 	sw.peak_at = 1.0
 	sw.hold = clampf(keep * 0.5, 0.05, 0.2)  # 앞 두세 줄만 함께 남고 꼬리부터 마른다 (막타 전에 다 사라짐)
 	sw.dry = 0.18
-	var sgn := 1.0 if j % 2 == 0 else -1.0
-	var d := YiCrescentFx.row_d(s, l, dir, j, r)
-	var bend := lerpf(l.row_bend.x, l.row_bend.y, float(j) / maxf(r - 1, 1)) * GrowthStep.k(l.thick_by_stage, s.vfx_level)
-	var at := center + dir.orthogonal() * l.row_shift * sgn
-	var half := deg_to_rad(s.cone_deg) * 0.5
-	if s.is_line():  # 긴 칼바람: 맞는 폭(가까운 줄도 line_min_w)과 띠 두께 배를 그림도 따른다
-		half = maxf(half, asin(minf(l.line_min_w * 0.5 / maxf(d, 1.0), 1.0)))
-		bend *= l.line_bend_k
-	var tilt := deg_to_rad(l.row_tilt) * sgn
+	var g := YiCrescentFx._row(s, l, center, dir, j, r)  # 맞는 자리 그대로: [시작, 끝, ..]. 그림은 그 두 끝을 잇는 얇은 초승달
+	var a: Vector2 = g[0]
+	var b: Vector2 = g[1]
+	var mid := (a + b) * 0.5
+	var chord := a.distance_to(b)
+	var fwd := (b - a).orthogonal().normalized()
+	if fwd.dot(dir) < 0.0:
+		fwd = -fwd
+	var rc := crescent_rc(0.0, chord)
+	var sag := rc * (1.0 - cos(asin(minf(chord * 0.5 / rc, 0.9))))
+	var th := lerpf(18.0, 30.0, float(j) / maxf(r - 1, 1))
+	var sgn := 1.0 if (a - mid).dot(fwd.orthogonal()) > 0.0 else -1.0
 	YiCrescentFx._at(ctx, sw.peak_t(), t, func(_parent: Node, age: float) -> void:
-		var n := YiBowStroke.spawn(ctx, s.look.streak_tex, sw, at, dir, sgn, d, 1.0, bend, tilt)
-		if n:
-			n.arc_half = half
-			n.arc_r = d - bend * 0.35
-			n._t = age)
+		var n := YiBowStroke.spawn(ctx, s.look.streak_tex, sw, mid, fwd, sgn, sag, 1.0, th)
+		if n == null:
+			return
+		n.cres_th = th
+		n.cres_exp = 0.6
+		n.cres_chord = chord
+		n.cres_t0 = 0.02
+		n.cres_t1 = 0.98
+		n.cres_x0 = 0.02
+		n.cres_x1 = 0.98
+		n.cres_dry = 0.1
+		n.cres_strands = 8
+		n.cres_seed = 10 + j
+		n.cres_chord0_k = 1.0
+		n.arc_half = 0.1
+		n.arc_r = sag
+		n._t = age
+		_recent = _recent.filter(func(o: YiBowStroke) -> bool: return is_instance_valid(o) and o.is_inside_tree())
+		for q in _recent.size():
+			var o := _recent[_recent.size() - 1 - q]
+			if q < 2:
+				o.cres_mul = [0.78, 0.56][q]
+				o.cres_dry = 0.1 * (q + 2)
+			else:
+				o._t = maxf(o._t, o.sw.draw + o.sw.hold)  # 그 앞 줄은 지금부터 결대로 마른다
+		_recent.append(n))
 
 
 ## 33 막타: 순신 앞에서 확 그어져(row_draw 쯤) 짧은 숨 뒤 길이 끝(= 앞날)까지 날아가며 부채 폭이 같은 각으로 넓어지고, 꼬리부터 마른다.
@@ -338,7 +360,6 @@ static func _fly(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, tex: 
 	var c0 := n.cres_chord * n.cres_chord0_k  # 시작 모양의 처짐 + 70px (양끝이 순신 앞에서 시작해 감싸지 않게)
 	var r0 := crescent_rc(reach, c0)
 	n.fly_r0 = minf(r0 * (1.0 - cos(asin(minf(c0 * 0.5 / r0, 0.9)))) + 70.0, reach)
-	n.fly_half0 = n.arc_half
 	n.fly_t0 = sw.draw + l.fly_gap
 	n.fly_t = l.fly_time
 	n._t = age
@@ -358,7 +379,6 @@ static func crescent_rc(_reach: float, chord: float) -> float:
 	return maxf(chord * 0.528, chord * 0.5 / 0.9)
 
 
-## 막타 초승달 앞날의 좌표 (영웅 기준, dir 쪽이 +x): [가운데 앞 거리, 왼끝, 오른끝].
 static func crescent_front(reach: float, chord: float) -> Array:
 	var rc := crescent_rc(reach, chord)
 	var x := chord * 0.5
