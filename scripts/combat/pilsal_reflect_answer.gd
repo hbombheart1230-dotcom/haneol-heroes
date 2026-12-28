@@ -12,7 +12,8 @@ const HINT_SEC := 1.8
 ## 남은 발을 다 되받아도 모자란다 (Late): 안 되는 답을 더 시키지 않는다.
 const LATE := &"pilsal_reflect_late"
 enum Late { NO, SHOTS, NONE }  # 아직 됨 · 모자라지만 불화살은 더 온다 · 올 것도 없다
-const PAST_PX := 120.0  # 이만큼 지나간 불화살은 다시 못 받는다
+const PAST_PX := 120.0  # 이만큼 지나간 불화살은 놓친 것으로 본다 (뒤쫓아 내달아 되받으면 수 글이 돌아온다)
+const LATE_PX := 76
 ## 지옥: 불이 꺼져 오는 화살 (화살 meta) · 이번 창에서 몇 번째인가 (대장 meta, 0부터).
 const DUD := &"pilsal_reflect_dud"
 const DUD_NTH := &"pilsal_reflect_dud_nth"
@@ -54,13 +55,16 @@ static func tick(e: Enemy) -> void:
 ## 셀 수 없게 되면 '되받아쳐라'를 거둔다: 불화살이 더 오면 '내달려라'(내달으면 안 맞는다), 다 갔으면 글 없이 굳을 때의 글을 기다린다. 지옥처럼 푸는 법을 안 말하는 판은 수만 거둔다.
 static func _drop_count(e: Enemy) -> void:
 	var now := late(e)
-	if now <= int(e.get_meta(LATE, Late.NO)):
+	if now == int(e.get_meta(LATE, Late.NO)):
 		return
 	e.set_meta(LATE, now)
+	if now == Late.NO:
+		_show(e, BossPilsalAnswer.data_of(e))
+		return
 	e.remove_meta(COUNT_AT)
 	var secs := float(e.get_meta(BossPilsalAnswer.UNTIL, 0.0)) - EnemyAttack.now_sec()
 	if now == Late.SHOTS and secs > 0.0 and HintRule.tells(e):
-		BigBeatCueView.stagger(e, "내달려라", secs, 76, 0.2)
+		BigBeatCueView.stagger(e, "내달려라", secs, LATE_PX, 0.2)
 	else:
 		BigBeatCueView.dismiss(e)
 
