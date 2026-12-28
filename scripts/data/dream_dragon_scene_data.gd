@@ -9,7 +9,7 @@ extends SetPieceSceneData
 @export var hair_tex: Texture2D  ## 갈기·수염 (붓 획)
 @export var body_len: float = 1750.0
 @export var body_width: float = 205.0
-@export var body_uv: Vector2 = Vector2(0.12, 0.88)  ## 몸 그림에서 쓸 가로 몫 (꼬리, 목)
+@export var skin_px: float = 1200.0  ## 몸 그림 한 장이 덮는 길이: 몸이 더 길면 되짚어 이어 비늘이 늘어나지 않는다
 @export var head_width: float = 400.0
 @export var roll_rate: float = 12.0  ## 왼쪽·오른쪽을 볼 때 머리가 뒤집히는 빠르기 (1초에 이만큼, -1 ↔ 1)
 @export var joints: int = 44

@@ -300,6 +300,7 @@ func _apply(z: ZoneData, clear_shots: bool) -> void:
 	# 무대 장치를 이 구역 것으로 새로 (ZoneData.hazards, 비면 무대 것): 예고 중이던 포격선이 새 구역에서 터지지 않게,
 	# 첫 구역도 — ZoneLook이 막는 것을 다시 지어 엄폐 기둥이 더한 원이 지워지므로 장치를 다시 세워 원을 되살린다.
 	if arena and arena.hazards and _stage:
+		arena.hazards.zone = plan.current
 		arena.hazards.setup(z.hazards_in(_stage))
 
 

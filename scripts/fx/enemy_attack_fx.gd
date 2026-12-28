@@ -190,7 +190,7 @@ static func windup(e: Enemy) -> void:
 	BossElementFx.windup(e)  # 대장 원소 칼끝 붓 띠 (스위치 새로)
 	if is_pilsal(e, d):
 		BossPilsalSky.rise(e)  # 외침 없이 시작한 필살도 하늘 (12-16)
-	var fx := _fx_of(e)
+	var fx := EliteBrush.dressed(_fx_of(e), d)
 	var v := null if CommanderBasic.is_basic(d) or BossElementFx.calm(e, fx, d) else pick(d, fx, EnemyFxSet.Slot.WINDUP)  # 평타·광폭 전: 몸 젖히는 동작이 예고 (몸 둘레 고리 없음)
 	if v and PilsalThreat.hides_tell(e.attack): v = null  # 답 못 한 '반드시 맞는' 칼: 예고 꾸밈 고리도 감춤 — 어둠이 대신 (boss-rush-match 12-17 규칙 ①, 종류 가리지 않음)
 	var sc := _scale(e, fx)
@@ -210,8 +210,8 @@ static func _tier_of(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet) -> int:
 static func strike(e: Enemy) -> void:
 	var d := e.attack.data
 	PilsalCam.boss_strike(e, d); HardFx.strike(e, d)  # 필살 마지막 칼 당김 (PilsalCamData), 어려움의 하나 더
-	if BossFrenzySkillFx.strike(e) or PushStrokeFx.strike(e, d) or BossElementFx.brush_band(e, d) or BladeCutFx.strike(e, d): return  # 광폭 새 기술: 제 붓 획만 (12-23)
-	var fx := _fx_of(e)
+	if BossFrenzySkillFx.strike(e) or PushStrokeFx.strike(e, d) or BossElementFx.brush_band(e, d) or BladeCutFx.strike(e, d) or EliteBrush.strike(e, d): return  # 광폭 새 기술: 제 붓 획만 (12-23)
+	var fx := EliteBrush.dressed(_fx_of(e), d)
 	var s := pick(d, fx, EnemyFxSet.Slot.STRIKE)
 	var i := BossElementFx.donut_fit(pick(d, fx, EnemyFxSet.Slot.IMPACT), d, fx.boost() if fx else 1.0)
 	if CommanderBasicFx.strike(e, d) and d.swept(): return  # 평타 = 엔진이 그리는 가는 한 획, 가까운 베기 = 입힘(skill_moves, 지금 꺼 둠) (12-23)
