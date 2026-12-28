@@ -141,7 +141,7 @@ static func telegraph_part(e: Enemy, c: CanvasItem, part: int) -> void:
 		TelegraphPaint.turn_stamp(c, tip, ts_k, (tip - e.to_local(e.global_position)).normalized(), BossHell.turn_stamp_ahead(e) * 0.6, BossHell.turn_stamp_alpha(e))
 	var ts := TellShowData.get_default()
 	var runs := ChargeRun.running(e)
-	if not ts.floor_visible(a, a.tell_level) and not (runs and not ts.no_floor(a.tell_level)) and not Whiteout.keeps_tell(a) and not BossDebuff.keeps_tell(a):  # 난이도별 예고 보이기 (가·다, 기본은 늘 보임)
+	if not floor_shown(a, runs):  # 난이도별 예고 보이기 (가·다, 기본은 늘 보임)
 		if part & RIM != 0 and ts.no_floor(a.tell_level) and ts.slam_mark:
 			var tracked := LockCue.lock_of(a.data) > 0.0
 			if tracked or (a.data.kind == EnemyAttackData.Kind.SLAM and a.data.radius > 0.0):  # ④ 떨어질 자리 작은 표시 (반지름 0 = 부르기, 떨어지는 것 없음). 따라오는 공격은 띠도: 굳는 순간 조여든다 (LockCue)
@@ -149,13 +149,23 @@ static func telegraph_part(e: Enemy, c: CanvasItem, part: int) -> void:
 		return
 	var k := 1.0 if runs else a.windup_ratio()
 	# 공통 예고 규칙: 채움이 진해지고 (fill), 테두리는 처음부터 (edge), 맞기 직전엔 번쩍. 그림새는 TelegraphStyleData (TelegraphPaint).
-	var flash := not runs and a.is_flashing(Enemy.ai_data().strike_flash_time) or BossHell.turn_flashing(e) or AttackTrack.flashing(a)  # 지옥 방향 틀기: 꺾인 순간 한 번
+	var flash := flashing(e, runs)  # 지옥 방향 틀기: 꺾인 순간 한 번
 	var do_fill := part & FILL != 0
 	var do_rim := part & RIM != 0
 	var origin := (c as Node2D).to_local(a.aim_origin)
 	TelegraphPaint.owner(a.data.has_meta(CommanderKit.BIG), CommanderKit.tier_of(e))  # 적장: 큰 공격 굵은 획 + 등급 색 테
 	_tell_shape(e, c, a, origin, k, flash, do_fill, do_rim)
 	TelegraphPaint.owner(false, 0)
+
+
+## 바닥 예고가 보이는 판·공격인가 (난이도별 예고 보이기).
+static func floor_shown(a: EnemyAttack, runs: bool) -> bool:
+	var ts := TellShowData.get_default()
+	return ts.floor_visible(a, a.tell_level) or (runs and not ts.no_floor(a.tell_level)) or Whiteout.keeps_tell(a) or BossDebuff.keeps_tell(a)
+
+
+static func flashing(e: Enemy, runs: bool) -> bool:
+	return not runs and e.attack.is_flashing(Enemy.ai_data().strike_flash_time) or BossHell.turn_flashing(e) or AttackTrack.flashing(e.attack)
 
 
 static func _tell_shape(e: Enemy, c: CanvasItem, a: EnemyAttack, origin: Vector2, k: float, flash: bool, do_fill: bool, do_rim: bool) -> void:
