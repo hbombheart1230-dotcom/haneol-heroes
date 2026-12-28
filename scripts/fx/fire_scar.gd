@@ -6,13 +6,12 @@ extends Node2D
 
 const SHADER := preload("res://shaders/fire_scar.gdshader")
 const STEP := 12.0  ## 금의 점 사이 px
-const DRAW := Vector2(0.07, 0.14)  ## 칼이 다 지나가는 초: 띠 · 부채
+const DRAW := Vector2(0.06, 0.14)  ## 칼이 다 지나가는 초: 띠 · 부채
 const RIM := 40.0  ## 부채: 금의 반 너비 px (바깥 끝 = 판정 끝)
-const FLAME := 0.6  ## 가장 늦은 불 혀가 꺼지는 초
-const LEAN := 0.16  ## 불 혀가 옆으로 넘칠 수 있는 몫 (키의)
+const FLAME := 0.5  ## 가장 늦은 불 혀가 꺼지는 초
 const LIT_Z := 17  ## 영웅이 맞아 화면이 어두워진 동안 (HurtCue) 막 위·영웅 아래: 벤 칼금은 어둠 속에서 하얗게 달아 있다
 
-var _t := 0.045  # 맞는 틀에 이미 칼금이 길 끝 가까이 (맞는 순간 화면이 멎어, 늦으면 빈 바닥이 보인다)
+var _t := 0.055  # 맞는 틀에 이미 칼금이 길 끝까지 (맞는 순간 화면이 멎어, 늦으면 빈 바닥이 보인다)
 var _stay := 1.5
 var _cool := 0.6
 var _mats: Array[ShaderMaterial] = []
@@ -33,15 +32,14 @@ static func thrust(parent: Node, k: BossFrenzySkillData, from: Vector2, aim: Vec
 		fx._pts.append(from + way * length * i / n)
 		fx._side.append(way.orthogonal() * width * 0.5)
 		fx._full.append(point(float(i) / n))
-	var tall := absf(way.y)  # 세로로 찌르면 혀가 한 줄로 포개진다: 적게, 길게 (촘촘하면 솔방울로 읽혔다)
-	var many := roundi(length / lerpf(8.0, 15.0, tall))
+	var nor := way.orthogonal()
+	var many := roundi(length / 10.0)
 	for i in many:
-		var s := (i + VfxRng.f()) / many
-		s = minf(s, 0.95)
-		var off := VfxRng.range_f(-1.0, 1.0)
-		var px := k.scar_tall * lerpf(1.0, 0.62, absf(off)) * VfxRng.range_f(0.6, 1.2) * lerpf(0.4, 1.0, point(s)) * lerpf(1.0, 1.4, tall)
-		var room := maxf(width * 0.5 - px * LEAN, 0.0) * point(s) * lerpf(0.9, 0.7, tall)
-		fx._rows.append({"at": from + way * length * s + way.orthogonal() * off * room, "delay": when(s, DRAW.x) + 0.05 + VfxRng.f() * 0.06, "px": px, "way": way, "lean": off * way.orthogonal().x * 0.5})  # 불은 늘 위로: 세로로 찌르면 칼금에서 바깥위로 갈라져 솟는다
+		var s := minf((i + VfxRng.f()) / many, 0.93)
+		var off := (1.0 if i % 2 == 0 else -1.0) * VfxRng.range_f(0.1, 0.5) * width * 0.5 * point(s)  # 칼금 양옆에서 번갈아
+		var px := k.scar_tall * VfxRng.range_f(0.6, 1.15) * lerpf(0.45, 1.0, point(s))
+		fx._rows.append({"at": from + way * length * s + nor * off, "delay": when(s, DRAW.x) + 0.03 + VfxRng.f() * 0.05, "px": px, "way": way, "off": off,
+			"lean": signf(off) * nor.x * lerpf(0.22, 0.5, point(s))})  # 불은 늘 화면 위로: 세로로 찌르면 칼금에서 바깥위로 갈라져 솟는다
 	return fx._light(parent, k)
 
 
@@ -65,13 +63,13 @@ static func cone(parent: Node, k: BossFrenzySkillData, origin: Vector2, aim: Vec
 			var out := Vector2.from_angle(mid + side * lerpf(-half, half, clampf(s, 0.03, 0.97)))
 			var px := k.scar_tall * ring.z * VfxRng.range_f(0.55, 1.15)
 			fx._rows.append({"at": origin + out * radius * (ring.x + VfxRng.range_f(-0.08, 0.08)), "delay": when(s, DRAW.y) + (0.9 - ring.x) * 0.12 + VfxRng.f() * 0.06,
-				"px": px, "way": out.orthogonal() * -side, "lean": out.x * 0.12})
+				"px": px, "way": out.orthogonal() * -side, "off": 0.0, "lean": out.x * 0.2})
 	return fx._light(parent, k)
 
 
-## 순수: 찌른 띠의 너비 몫. 몸 쪽에서 금세 굵어졌다가 끝에서 한 점으로 모인다.
+## 순수: 찌른 띠의 너비 몫. 몸 쪽 한 점에서 금세 굵어졌다가 곧게 가늘어져 끝에서 한 점으로 모인다 (창끝).
 static func point(s: float) -> float:
-	return minf(0.45 + s * 3.0, 1.0) * pow(1.0 - clampf((s - 0.4) / 0.6, 0.0, 1.0), 0.75)
+	return sqrt(clampf(s / 0.22, 0.0, 1.0)) * pow(1.0 - clampf((s - 0.35) / 0.65, 0.0, 1.0), 0.95)
 
 
 ## 순수: 길의 s 몫에 칼끝이 닿는 때 (빠르게 나가 끝에서 느려진다).
@@ -92,6 +90,7 @@ func _light(parent: Node, k: BossFrenzySkillData) -> FireScar:
 		for c: String in ["hot", "core", "body", "deep", "ink"]:
 			m.set_shader_parameter(c, k.scar.get(c))
 		m.set_shader_parameter("ground", ground)
+		m.set_shader_parameter("wide", _side[0].length())
 		m.set_shader_parameter("stay", Vector2(_stay, _cool))
 		m.set_shader_parameter("seed", VfxRng.f())
 		_mats.append(m)
@@ -106,7 +105,7 @@ func _light(parent: Node, k: BossFrenzySkillData) -> FireScar:
 	for i in _rows.size():
 		var r := _rows[i]
 		mm.set_instance_transform_2d(i, Transform2D(0.0, r["at"]))
-		mm.set_instance_custom_data(i, Color(r["delay"], r["px"], VfxRng.f(), VfxRng.f()))
+		mm.set_instance_custom_data(i, Color(r["delay"], r["px"], VfxRng.f(), r["off"]))
 		mm.set_instance_color(i, Color(fposmod((r["way"] as Vector2).angle() / TAU, 1.0) * 0.99, VfxRng.f(), VfxRng.f(), 0.5 + clampf(r["lean"], -0.5, 0.5)))
 	var n := MultiMeshInstance2D.new()
 	n.multimesh = mm

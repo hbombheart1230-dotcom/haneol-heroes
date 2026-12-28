@@ -35,7 +35,8 @@ static func strike(e: Enemy) -> bool:
 	var s := data.stroke_for(int(d.kind)) if data else null
 	var f := Feedback.instance
 	var burnt := data != null and data.scar != null and int(d.kind) in [EnemyAttackData.Kind.THRUST, EnemyAttackData.Kind.CONE]
-	if (s == null and not burnt) or f == null or f.fx == null:
+	var gust := data != null and data.gale != null and int(d.kind) == EnemyAttackData.Kind.CHARGE
+	if (s == null and not burnt and not gust) or f == null or f.fx == null:
 		return false
 	var fr := EnemyAttackFx.frame_of(e.data, e.data.attack_fx)
 	var tier := fr.tier(SkillGrowthData.mode) if fr else 0
@@ -48,6 +49,9 @@ static func strike(e: Enemy) -> bool:
 		var w := SnowWake.lay(e.get_parent(), data.plough)
 		if w:
 			w.follow(e, a.aim_dir, d.charge_time + 0.05, d.width * 0.5, data.plough_big)
+		return true
+	if gust:
+		GaleThrust.loose(e.get_parent(), data, origin, a.aim_dir, d.length, d.width)
 		return true
 	if burnt:  # 불칼이 벤 자리
 		if int(d.kind) == EnemyAttackData.Kind.CONE:

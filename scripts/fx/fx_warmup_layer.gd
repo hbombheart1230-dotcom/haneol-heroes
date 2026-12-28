@@ -89,6 +89,9 @@ func _ready() -> void:
 		if sh == PowderJarFx.JAR:
 			PowderJarFx.warm(self)
 			continue
+		if sh == GaleThrust.SHADER:
+			GaleThrust.warm(self)
+			continue
 		if sh == FireScar.SHADER:
 			FireScar.warm(self)
 			continue

@@ -50,6 +50,10 @@ extends Resource
 @export var scar: FlowPaletteData
 @export var scar_tall: float = 128.0
 @export var scar_stay: float = 1.5
+## 있으면 돌진(CHARGE)은 획 대신 이 색 띠의 바람 (GaleThrust, 와키자카 34): 치기 gale_lead초 전부터 gale_reach px 안의 바람이 몸 뒤로 당겨졌다가 한 번에 꿰뚫는다.
+@export var gale: GradientTexture1D
+@export var gale_lead: float = 0.55
+@export var gale_reach: float = 230.0
 
 
 ## 고른 난이도(0 보통·1 어려움·2 지옥)의 기술.

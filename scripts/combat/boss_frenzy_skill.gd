@@ -30,6 +30,7 @@ var _first_head: EnemyAttackData
 var _now: EnemyAttackData  # 지금 끼운 머리
 var _serial := 0
 var _strikes := 0
+var _pulled := -1  # 바람을 당긴 예고 (windup_serial)
 var _gave := -1.0  # 필살 뒤 평소 공격에 자리를 비켜 준 때 (_waited 값, 음수 = 아직)
 var _waited := 0.0  # 포효가 끝난 뒤 (첫 번째) / 끼운 뒤 (그 다음)
 
@@ -132,6 +133,9 @@ func _tick(delta: float) -> void:
 			elif first:
 				a.hurry(0.0)
 		State.RUN:
+			if data.gale and a.data.kind == EnemyAttackData.Kind.CHARGE and _pulled != a.windup_serial and a.strike_left() <= data.gale_lead:
+				_pulled = a.windup_serial
+				GaleThrust.draw_in(boss, data)
 			if a.state == EnemyAttack.State.READY and not a.is_chaining():
 				_done(a)
 
