@@ -199,3 +199,18 @@ func test_share_button_sits_inside_panel_without_overlap() -> void:
 	assert_bool(s.is_open()).is_true()
 	assert_str(s._share_text).is_equal("기록 없음")
 	s.close()
+
+
+func test_sum_line_ends_with_the_kill_fx_average() -> void:
+	var book := FrameLogBook.new()
+	var info := func() -> Array: return []
+	for i in 1001:
+		book.add(10.0, info, 40 if i % 2 == 0 else 20)
+	assert_str(book.lines[0]).ends_with(",30.0")
+	assert_str(FrameLogBook.SUM_COLUMNS).ends_with(",kill_fx_avg")
+
+
+func test_new_slow_columns_come_last_in_this_order() -> void:
+	assert_str(FrameLogExtra.COLUMNS).ends_with(",hand,hand_ids,first_pics")
+	assert_str(FrameLogBook.SLOW_COLUMNS).ends_with(FrameLogExtra.COLUMNS)
+

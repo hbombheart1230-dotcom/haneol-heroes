@@ -72,3 +72,14 @@ static func collect(root: Resource, skip_3d: bool = false) -> Array[SpriteSheetS
 			if p["usage"] & PROPERTY_USAGE_STORAGE and (p["type"] == TYPE_OBJECT or p["type"] == TYPE_ARRAY or p["type"] == TYPE_DICTIONARY):
 				todo.append((v as Object).get(p["name"]))
 	return out
+
+
+## 지금 쥐고 있는 시트들의 그림 (처음 그리는 틀에 GPU가 멈칫하지 않게 PickFirstDraw가 한 번씩 그린다).
+static func live_textures() -> Array[Texture2D]:
+	var out: Array[Texture2D] = []
+	for s: SpriteSheetSet in _live:
+		for i in s.texture_count():
+			var t := s.texture(i)
+			if t != null and not out.has(t):
+				out.append(t)
+	return out
