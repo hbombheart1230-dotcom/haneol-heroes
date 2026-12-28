@@ -108,3 +108,39 @@ func test_gun_captains_face_forward_in_3d() -> void:
 				return skel.global_transform * skel.get_bone_global_pose(skel.find_bone(bone)).origin
 			var face: Vector3 = at.call("headfront") - at.call("Head")
 			assert_float(Vector2(face.x, face.z).normalized().y).override_failure_message("%s %s: 얼굴이 뒤를 본다" % [id, key]).is_greater(0.7)
+
+
+## 검은 자객 쉬기: 오른쪽 방향 첫 칸이 자세를 잡기 전에 찍힌 홀쭉한 몸이었다 (12-29). 폭이 옆 칸과 비슷하다.
+func test_dark_ninja_idle_first_cell() -> void:
+	var s := load("res://assets/sprites/myeong_dark_ninja/myeong_dark_ninja.tres") as SpriteSheetSet
+	var r := s.packed_regions[0]
+	assert_float(float(r[2]) / r[8]).is_between(0.85, 1.15)
+
+
+## 총병 중장 둘의 조총: 쏘는 순간 총구가 손보다 영웅 쪽에 멀리 나오고 옆·위로 서지 않는다 (12-29 총신이 갓 위로 휘었다).
+func test_gun_captains_barrel_points_at_the_hero() -> void:
+	for id: String in ["waegun_gunner_captain", "my_gun_leader"]:
+		var d: Live3DHeroData = load("res://data/live3d/%s.tres" % id)
+		var model: Node3D = auto_free((load(d.model_path) as PackedScene).instantiate())
+		add_child(model)
+		var lib := Lib.get_or_build(d, model, {})
+		var ap := AnimationPlayer.new()
+		model.add_child(ap)
+		ap.root_node = ap.get_path_to(model)
+		ap.add_animation_library(&"", lib)
+		var skel := model.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+		var hand := skel.find_bone("LeftHand")
+		var job: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tools/bake/jobs/%s.json" % ("waegun_gunner" if id == "waegun_gunner_captain" else id)))
+		var skin := (model.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).skin
+		var bind := skin.get_bind_pose(RigidWeapon.bind_index(skin, skel, "LeftHand"))
+		for a: Dictionary in job["anims"] + job.get("live_clips", []):
+			if not a.has("live_level"):
+				continue
+			var f: Array = a["live_level"]["from"]
+			var t: Array = a["live_level"]["to"]
+			ap.play(a["key"])
+			for u: float in [0.2, 0.4, 0.6, 0.8]:
+				ap.seek(lib.get_animation(a["key"]).length * u, true)
+				var pose := skel.global_transform * skel.get_bone_global_pose(hand) * bind
+				var aim := (pose * Vector3(t[0], t[1], t[2]) - pose * Vector3(f[0], f[1], f[2])).normalized()
+				assert_float(aim.z).override_failure_message("%s %s %.1f: 총구가 딴 데를 본다 %s" % [id, a["key"], u, aim]).is_greater(0.98)
