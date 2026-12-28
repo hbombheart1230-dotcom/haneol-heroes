@@ -81,6 +81,8 @@ static func _wait(e: Enemy, p: Player, big: bool, waited: float, d: TellTurnData
 	var chief := CommanderSpacing.spaces(e)
 	if chief:
 		waited = maxf(waited, CommanderTurn._waited(e))  # 적장 차례에서 기다린 몫도 함께 (두 번 이어 기다리지 않게)
+	if big and not chief and BossRanks.crowd_wait(e):
+		return true
 	var long := waited > d.at(d.big_wait if big else d.grunt_wait, mode)
 	var mine := CommanderSpacing.strike_in_new(e.attack)
 	var same := 0
