@@ -121,8 +121,8 @@ func _burst(at: Vector2, f: float, i: int) -> void:
 		var lean := Vector2((own - 0.5) * 60.0, -tall)
 		var side := 1.0 if (i + k) % 2 == 0 else -1.0
 		var pts := PackedVector2Array([foot + lean, foot + lean * 0.5 + Vector2(side * 9.0, 0), foot])
-		var half := tall * 0.2
-		var col := Color(d.burst_smoke_color, d.burst_smoke_color.a * (1.0 - sf) * minf(sf * 5.0, 1.0))
+		var half := tall * 0.3
+		var col := Color(d.burst_smoke_color, d.burst_smoke_color.a * (1.0 - sf * sf) * minf(sf * 5.0, 1.0))
 		_wisp(pts, PackedFloat32Array([half, half, half]), PackedColorArray([col, col, col]), i + k)
 
 
