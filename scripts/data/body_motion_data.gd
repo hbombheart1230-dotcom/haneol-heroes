@@ -45,6 +45,9 @@ enum Kind {
 @export var blink_half_deg: float = 0.0
 ## 끝 동작(당김)이 앞을 지나기까지 초: 마지막 벰은 anims 끝 동작을 0번 칸부터 (칼바람 막타 앞 당김). 0 = 안 씀.
 @export var pull_lead: float = 0.0
+## 당김의 3D 동작 (Live3DHeroData clip 이름, 비면 끝 동작 그대로)과 그때 몸이 옮겨 설 거리 px (< 0 = blink_px).
+@export var pull_rig: StringName = &""
+@export var pull_px: float = -1.0
 ## 순간이동 잔상 색·처음 진하기 (먹빛: 물빛 바닥에서도 읽히게; a < 0이면 내닫기 잔상 색).
 @export var blink_ghost_color: Color = Color(0.08, 0.07, 0.12, 0.7)
 @export var blink_ghost_life: float = 0.4

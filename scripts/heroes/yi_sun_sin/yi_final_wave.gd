@@ -17,9 +17,15 @@ static func hit_total(s: BladeStormSkill, span: float) -> float:
 	if not on(s) or s.is_line():
 		return span
 	var m := s.look.body_motion
-	var step := m.blink_step if m != null and m.blink_step > 0.0 else 0.12
-	var least := step + YiCrescentFx.SWING_END + (m.pull_lead if m != null else 0.22)
+	var least := 0.08 + YiCrescentFx.SWING_END + (m.pull_lead if m != null else 0.3)
 	return minf(maxf(span - s.look.crescent.finale_early, least), span)
+
+
+## 이 시전의 몸 동작 자료: 휘두름 간격만 step으로 (영웅·그림자 공통).
+static func motion(s: BladeStormSkill, total: float) -> BodyMotionData:
+	var m := s.look.body_motion.duplicate() as BodyMotionData
+	m.blink_step = YiCrescentFx.step(s, total)
+	return m
 
 
 ## 29의 막타 한 획. pre = 완성의 먼저 스치는 가는 획도 (30, YiGrandFinish.storm).
@@ -31,7 +37,9 @@ static func finale(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: 
 			small.w *= 0.5
 			small.r1 *= 0.85
 			small.trail_a *= 0.5
-	sweep(ctx, s, center, dir, hit_in)
+	var big := sweep(ctx, s, center, dir, hit_in)
+	if s.look.body_motion != null and not s.is_line():
+		YiBladeTurn.plan(ctx, big, hit_in, s.look.body_motion.pull_lead)
 	_wave(ctx, s, center, dir, hit_in)
 
 

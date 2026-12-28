@@ -44,7 +44,7 @@ static func spawn(run: YiStormRun) -> YiStormShadow:
 	s.data = look.shadow
 	s.player_view = view
 	s.sheet = h.sprite_sheet
-	s.motion = look.body_motion
+	s.motion = YiFinalWave.motion(run.skill, run.total)
 	s.dir = run.dir.normalized()
 	s.total = run.total
 	s.lead = run.skill.cast_lead
@@ -54,7 +54,7 @@ static func spawn(run: YiStormRun) -> YiStormShadow:
 	if new_beat:  # 영웅 몸과 같은 박자: 줄 수만큼 휘두르고 마지막은 당김
 		s.dirs = s.dirs.slice(0, YiCrescentFx.swings(run.skill, run.total))
 		s.dirs.append(run.dir)
-		s.pull_at = maxf(YiCrescentFx.pull_at(run.skill, run.total), float(s.dirs.size() - 2) * look.body_motion.blink_step + YiCrescentFx.SWING_END)
+		s.pull_at = maxf(YiCrescentFx.pull_at(run.skill, run.total), float(s.dirs.size() - 2) * s.motion.blink_step + YiCrescentFx.SWING_END)
 	s.t = run.elapsed
 	s._scale = Vector2.ONE * h.sprite_scale * _live_ratio(view, h.sprite_sheet)
 	s._offset = h.sprite_offset

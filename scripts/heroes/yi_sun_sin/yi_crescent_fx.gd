@@ -68,9 +68,7 @@ static func row_time(l: YiCrescentData, j: int, r: int, total: float, s: BladeSt
 
 ## 줄 j가 묶인 휘두름: 막타 앞 휘두름들에 줄을 고르게 나눈다 (줄이 많으면 한 휘두름에 이어 둘).
 static func _beat_time(l: YiCrescentData, j: int, _r: int, total: float, s: BladeStormSkill) -> float:
-	var m := s.look.body_motion if s.look else null
-	var step := m.blink_step if m != null and m.blink_step > 0.0 else 0.12
-	return minf(float(j) * step + l.beat_end[j % l.beat_end.size()], total - 0.02)
+	return minf(float(j) * step(s, total) + l.beat_end[j % l.beat_end.size()], total - 0.02)
 
 
 ## 첫 줄 거리: 긴 칼바람(줄 모드)만 영웅 가까이서 시작.
@@ -119,14 +117,21 @@ const SWING_END := 0.1  ## 휘두름이 시작한 뒤 이 초 안에 칼이 앞�
 ## 막타 앞 당김이 시작하는 때 (BodyMotion.blink pull_at): 막타(total, YiFinalWave.hit_total)에 칼이 앞을 지난다.
 static func pull_at(s: BladeStormSkill, total: float) -> float:
 	var m := s.look.body_motion if s.look else null
-	return total - (m.pull_lead if m != null else 0.22)
+	return total - (m.pull_lead if m != null else 0.3)
 
 
-## 휘두름 수 (= 그리는 초승달 수): 당김이 시작하기 전에 끝까지 휘두를 수 있는 만큼.
+## 휘두름 수 (= 그리는 초승달 수): 모은 만큼·패만큼 정해진 수 (0장 4, 많이 장마다 5·6·7·8). 막타를 늦춰도 수는 그대로, 간격(step)이 펴진다.
 static func swings(s: BladeStormSkill, total: float) -> int:
+	return maxi(floori((total - s.look.crescent.swing_base - SWING_END) / 0.12 + 0.001) + 1, 2)
+
+
+## 휘두름 간격 (초): 막타 앞 당김까지 빈 시간이 없게 고르게 편다 (사용자 12-28 '칼이랑 맞추고 좀 늦춰야'). 긴 칼바람은 자료 그대로.
+static func step(s: BladeStormSkill, total: float) -> float:
 	var m := s.look.body_motion if s.look else null
-	var step := m.blink_step if m != null and m.blink_step > 0.0 else 0.12
-	return maxi(floori((pull_at(s, total) - SWING_END) / step + 0.001) + 1, 2)
+	var was := m.blink_step if m != null and m.blink_step > 0.0 else 0.12
+	if s.is_line() or not YiFinalWave.on(s):
+		return was
+	return maxf((pull_at(s, total) - SWING_END) / (swings(s, total) - 1), 0.08)
 
 
 ## 줄 j를 긋는 쪽: 몸 기준 왼→오인가 (칼끝 표의 방향, 동작·겨눈 쪽마다. beat_ltr = 동작 3 × 쪽 4(오른·아래·왼·위)).

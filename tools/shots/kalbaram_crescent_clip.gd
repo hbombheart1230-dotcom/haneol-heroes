@@ -96,6 +96,7 @@ func _one(out: String, spec: String) -> void:
 		most = maxi(most, draws)
 		sum += draws
 		print("[kal-f] %s %d draws=%d live=%s" % [key, f - 4, draws, _live(main, skill)])
+		_angle(key, f - 4, player)
 		root.get_texture().get_image().save_jpg("%s/%s/k_%03d.jpg" % [out, key, f], 0.8)
 	print("[kal-d] %s draws_max=%d draws_mean=%.1f" % [key, most, float(sum) / frames])
 	GameTime.clock = Callable()
@@ -117,6 +118,21 @@ func _foes(sp: EnemySpawner, who: String, spot: Vector2, ang: float) -> void:
 		e.attack = null
 		e.health.max = 9999999
 		e.health.current = 9999999
+
+
+## 막타 획이 보이는 틀마다: 화면 속 손 → 칼끝 각, 획의 각, 그 차(도), 손과 획 뿌리의 거리(px).
+func _angle(key: String, f: int, player: Player) -> void:
+	var trail := BladeTrailFx.of(player)
+	if trail == null or not trail._boned():
+		return
+	var h := trail._skel.global_transform * trail._skel.get_bone_global_pose(trail._bone)
+	var hand := trail._to_world(h.origin)
+	var blade := (trail._to_world(h * trail._tip) - hand).angle()
+	for n in root.find_children("*", "Node2D", true, false):
+		if n is YiSweepStroke and n.side > 0.0:
+			var a: float = n.dir.angle() + float(n.pose(n.t)["ang"])
+			print("[kal-ang] %s %d t=%.3f blade=%.0f stroke=%.0f diff=%.0f root=%.0f" % [key, f, n.t, rad_to_deg(blade), rad_to_deg(wrapf(a, -PI, PI)),
+				rad_to_deg(angle_difference(a, blade)), hand.distance_to(n.center + Vector2.from_angle(a) * n.r0)])
 
 
 ## 지금 살아 있는 칼줄마다 나온 뒤 ms.

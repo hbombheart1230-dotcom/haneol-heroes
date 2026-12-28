@@ -88,7 +88,8 @@ extends Resource
 @export var sweep_r: PackedFloat32Array = PackedFloat32Array([334.0, 379.5, 379.5, 387.0, 391.0])
 @export var sweep_deg: float = 220.0
 @export var sweep_tip_k: float = 0.9
-@export var finale_early: float = 0.39  ## 막타가 칼질 총 시간보다 앞서는 초 (그동안 흰 줄이 멀리 간다)
+@export var finale_early: float = 0.1  ## 막타가 칼질 총 시간보다 앞서는 초 (그동안 흰 줄이 멀리 간다)
+@export var swing_base: float = 0.51  ## 휘두름 수를 세는 시간 = 막타 때 - 이 초 (YiCrescentFx.swings)
 @export var wave_from: float = 130.0  ## 흰 줄이 떠나는 거리 px (칼끝)
 @export var wave_round: Vector2 = Vector2(0.5556, 0.8)  ## 흰 줄의 휨 (반지름 ÷ 현) 가장 둥근·가장 곧은
 @export var wave_thin: float = 0.55  ## 길이 끝에서 남는 굵기 몫
