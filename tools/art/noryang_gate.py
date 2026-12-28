@@ -24,7 +24,8 @@ g0=np.stack([np.interp(gx,xs,np.convolve(np.pad((near/cop)[:,c],3,'edge'),np.one
 t=np.clip((gy-top(gx))/(bot(gx)-top(gx)),0,1)[...,None]; dim=1-t*(1-far/near.mean(0))*.6
 F=F*g0*dim
 soft=poly([(700,top(700)-9),(1200,top(1200)-9),(1200,2700),(700,2700)],2.2)
-m=np.minimum(hard2,np.where(gy<top(gx)+6,soft,1))
+hard=poly([(765,top(765)-14),(1100,top(1100)-14),(1072,2557),(1037,2550),(1037,bot(1037)),(804,bot(804)),(804,2498),(770,2490)])
+m=np.minimum(hard,np.where(gy<top(gx)+6,soft,1))
 def contact(cx,cy,rx,ry,k): return 1-k*np.exp(-(np.abs((gx-cx)/rx)**2.2+np.abs((gy-cy-.208*(gx-cx))/ry)**2.2))
 F=F*(contact(786,2488,30,13,.55)*contact(1060,2540,30,13,.55)*contact(800,2440,24,60,.22)*contact(1066,2500,24,60,.22))[...,None]
 P=P*(1-m[...,None])+F*m[...,None]
