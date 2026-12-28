@@ -6,6 +6,7 @@ extends RefCounted
 
 const K := EnemyAttackData.Kind
 const LEAD := &"elite_brush"
+const FULL_TURN := 359.0  ## 판정이 이만큼(도)부터 한 바퀴
 
 
 ## 이 적이 쓰는 벌 (없으면 null).
@@ -20,7 +21,7 @@ static func led(b: EliteBrushData, d: EnemyAttackData) -> ElementStrokeData:
 	if b == null or d == null:
 		return null
 	if d.kind == K.CONE:
-		return b.cone
+		return b.turn if b.turn and d.angle_degrees >= FULL_TURN else b.cone
 	if d.kind == K.SLAM:
 		return b.slam if stomps(d) else null
 	return b.push if d.kind == K.SHOCKWAVE and b.push_moves.has(BossElementFx.move_id(d)) else null
@@ -101,7 +102,7 @@ static func _cast(e: Enemy, d: EnemyAttackData, s: ElementStrokeData) -> Array[E
 		return none
 	var tier := FxWeightData.tier_of(e, d)
 	if d.kind == K.CONE:
-		return ElementStrokeFx.cone(f.fx, s, e.global_position, e.attack.aim_dir, d.radius, minf(d.angle_degrees, of(e).cone_max_deg),
+		return ElementStrokeFx.cone(f.fx, s, e.global_position, e.attack.aim_dir, d.radius, d.angle_degrees,
 			float(d.sweep_side) if d.sweep_side != 0 else BossElementFx.next_side(e), tier)
 	return ElementStrokeFx.ring(f.fx, s, e.attack.target_point if d.kind == K.SLAM else e.global_position, e.attack.aim_dir, d.radius, d.ring_inner, tier)
 

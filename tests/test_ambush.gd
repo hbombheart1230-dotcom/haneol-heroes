@@ -86,7 +86,7 @@ func test_hiding_place_follows_the_screen() -> void:
 	var m := AmbushPlan.make(d, EVENT.sweep, _foes(), SIZE)[0]
 	var lag := Vector2(200, 0)
 	assert_vector(AmbushPlan.foot(d, m, m.go_u, 1.0, lag)).is_equal_approx(m.from + lag, Vector2.ONE)
-	assert_vector(AmbushPlan.foot(d, m, m.hit_u, 1.0, lag)).is_equal_approx(m.hit, Vector2.ONE)
+	assert_vector(AmbushPlan.foot(d, m, m.hit_u - 0.001, 1.0, lag)).is_equal_approx(m.hit, Vector2.ONE)
 
 
 ## 적이 한곳에 몰려도 몸이 위아래로 포개지지 않는다 (35 메인: "탑처럼 쌓이는 것이 제일 나쁩니다"): 같은 세로줄이면 높이가 한 몸 가까이 떨어진다.
@@ -108,12 +108,12 @@ func test_men_keep_apart_even_on_a_tight_crowd() -> void:
 				assert_float(far).override_failure_message("u %.2f: %d·%d 높이 사이 %.0f" % [u, i, k, far]).is_greater(70.0)
 
 
-## 찌른 군사는 서지 않고 적을 지나쳐 달린다.
-func test_men_run_through_after_the_thrust() -> void:
+## 벤 군사는 다시 차고 나가 적을 지나친다.
+func test_men_run_on_after_the_cut() -> void:
 	var d := _d()
 	for m in AmbushPlan.make(d, EVENT.sweep, _foes(), SIZE):
 		var a := AmbushPlan.foot(d, m, m.hit_u + 0.01, 1.0).x
-		assert_float((AmbushPlan.foot(d, m, m.hit_u + 0.11, 1.0).x - a) * m.side).is_greater(35.0)
+		assert_float((AmbushPlan.foot(d, m, m.hit_u + d.rest + 0.15, 1.0).x - a) * m.side).is_greater(90.0)
 
 
 ## 무리를 복사해 붙인 듯 보이지 않게: 치는 때·나오는 때·크기가 저마다 다르다.

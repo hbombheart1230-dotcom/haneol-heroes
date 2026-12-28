@@ -60,7 +60,7 @@ func test_only_bows_push_in_from_the_edges() -> void:
 				var u := f / 60.0 - warn
 				var tip := AllyBows.tip_at(b, i, u, warn, view)
 				assert_float(tip.x * side + size.x).override_failure_message("배 %d u %.2f: 배 뒤가 화면 안" % [i, u]).is_greater(view.x * 0.5 + b.recoil.x)
-				assert_float(tip.x * side).override_failure_message("배 %d u %.2f: 가운데를 덮음" % [i, u]).is_greater(view.x * 0.08)
+				assert_float(tip.x * side).override_failure_message("배 %d u %.2f: 가운데를 덮음" % [i, u]).is_greater(view.x * 0.12)
 			assert_float(AllyBows.tip_at(b, i, -warn, warn, view).x * side).is_greater_equal(view.x * 0.5)
 			assert_float(AllyBows.tip_at(b, i, b.leave.y, warn, view).x * side).is_greater(view.x * 0.5)
 	# 날개: 위의 배가 더 바깥. 아래 배도 오른쪽 아래 단추 위에 선다

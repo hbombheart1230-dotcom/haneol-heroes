@@ -226,7 +226,10 @@ static func pose(e: Enemy, shake_px: float) -> void:
 	var rp := EnemyMotion.recover_pose(e)  # 밀린 뒤 다시 서기
 	var gt := EnemyGait.pose(e)  # 달리기 몸무게 — 밀림(gt[2])은 영웅 키 기준 세계 px라 그려진 크기(look)만 곱한다 (TEX_RATIO는 배율만 바꾸고 자리는 세계 px, 3D 대장도 같음)
 	sq *= (rp[0] as Vector2) * (gt[0] as Vector2)
-	size *= (rp[0] as Vector2) * (gt[0] as Vector2)
+	var four := MountSteady.on(e)  # 네 발 몸: 그림째 기울기·눌림에 상한 (35)
+	if four:
+		sq = MountSteady.squash(sq, EnemyMotionData.get_default())
+	size = Vector2.ONE * base_scale(e) * sq
 	var turn: float = (r.tilt() if r else 0.0) + EnemyHitLean.apply(e) + float(bm[2]) + gp.y + float(rp[1]) + float(gt[1])
 	if r and ((e.launch and e.launch.active()) or AirJuggle.flying(e)) and not e.data.sprite_sheet.has_anim("fly"):  # 날아가는 동작이 없으면 그림을 돌린다 (launch_spin_deg)
 		turn += r.launch_spin(_fly_progress(e), e.launch.dir().x if e.launch.active() else e.last_hit_dir().x)
@@ -249,10 +252,12 @@ static func pose(e: Enemy, shake_px: float) -> void:
 	var tied := PilsalLassoBody.pose(e)  # 갈로한: 올가미에 휘청·넘어짐 (12-23)
 	turn += tied.x
 	size.x *= tied.y
+	if four and not (r and r.is_down() and not e.data.sprite_sheet.has_anim("down")):  # 눕히는 그림만 빼고
+		turn = MountSteady.turn(turn, EnemyMotionData.get_default())
 	var off := e.data.sprite_offset * look(e) * presence
 	off.y *= sq.y * float(roar[1])  # 발(원점)은 제자리에 두고 몸만 눌린다 (커질 때도 발은 그대로)
 	var lift := (e.brain.hop_lift() if e.brain else 0.0) + (r.down_lift() if r else 0.0) + (e.launch.lift() if e.launch else 0.0) + AirLook.height(e) + EnemyLeap.lift(e) - FixedGiant.sink(e) - PilsalIceSink.depth(e) - DeepSealFx.depth(e) + RisingRockFx.raised(e) + gp.x
-	var at := off + (r.lean_offset() if r else Vector2.ZERO) + (bm[1] as Vector2) + (gt[2] as Vector2) * look(e) + Vector2(shake_px + windup_shake(e) + float(roar[2]), -lift)
+	var at := off + (r.lean_offset() if r and not (four and r.lean == null) else Vector2.ZERO) + (bm[1] as Vector2) + (gt[2] as Vector2) * (0.0 if four else look(e)) + Vector2(shake_px + windup_shake(e) + float(roar[2]), -lift)
 	at += off.rotated(float(roar[0]) + tied.x) - off + PilsalLassoBody.foot_shift(e, absf(off.y))  # 젖힘은 발을 축으로 (몸 가운데를 축으로 돌리면 발이 미끄러진다)
 	var col := flash_color(e)
 	if CanvasHold.stiff(e):  # 화폭 긴 가둠: 동작이 멎고 먹빛이 든다

@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="1_atk"]
 
 [resource]
+resource_name = "말발굽 밟기"
 script = ExtResource("1_atk")
 kind = 0
 anim = &"attack"

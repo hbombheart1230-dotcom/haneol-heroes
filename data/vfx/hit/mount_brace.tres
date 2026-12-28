@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="BossHitData" format=3]
+
+; 말이 큰 타를 네 발로 버틴 자리 (35, MountSteady): 발굽 밑에서 낮은 흙이 양옆으로.
+[ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
+[ext_resource type="Resource" path="res://data/vfx/flow/soil_palette.tres" id="2_pal"]
+
+[resource]
+script = ExtResource("1_hit")
+palette = ExtResource("2_pal")
+life = 0.45
+shade = false
+rise = 0.28
+fly = 0.28
+trail = 0.1
+thick = 0.16
+from = 0.45
+cool = 0.0
+dust = 6
+dust_size = 0.4
+dust_time = 0.45
+dust_rise = 0.08
+dust_alpha = 0.8
