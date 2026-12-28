@@ -10,7 +10,7 @@ var _look := 0.0  # 그때 그림자가 본 값: 그림 크기·공중·바위·
 var _air := Vector2.ONE
 var _up := false
 var _stun := false
-var _painted := false  # 지금 이 층에 그림이 있을 수 있나
+var painted := false  # 지금 이 층에 그림이 있을 수 있나
 
 
 ## 적이 다 차려진 뒤 한 번 (Enemy._ready).
@@ -51,7 +51,7 @@ static func body_drawn(e: Enemy) -> void:
 	f._air = AirLook.shadow(e)
 	f._up = RisingRockFx.raised(e) > 0.0
 	f._stun = e._stun_left > 0.0
-	f._painted = f._paints()
+	f.painted = f._paints()
 	f.queue_redraw()
 
 
@@ -63,15 +63,15 @@ static func holds(e: Enemy) -> bool:
 ## 그릴 것이 있거나 지울 것이 있을 때만.
 func refresh() -> void:
 	var now := _paints()
-	if now or _painted:
+	if now or painted:
 		queue_redraw()
-	_painted = now
+	painted = now
 
 
 ## 그리기 프레임마다 (TelegraphRim._process): 적이 틱을 돈 뒤 영웅이 멀어져 채움이 바닥으로 돌아온 틀을 놓치지 않게.
 func late() -> void:
-	if held and not _painted and _paints():
-		_painted = true
+	if held and not painted and _paints():
+		painted = true
 		queue_redraw()
 
 
@@ -93,4 +93,5 @@ func _paints() -> bool:
 func _draw() -> void:
 	if enemy == null or not held or enemy.has_meta(EnemyDeathPose.META):
 		return
+	painted = _paints()  # 정말 그린 때의 값으로 (부른 뒤 그리기 전에 새 예고가 시작될 수 있다)
 	EnemyArt.floor_part(enemy, self)

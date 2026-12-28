@@ -258,7 +258,7 @@ func _physics_process(delta: float) -> void:
 		if charge_run:
 			charge_run.tick(self, delta)
 		busy = attack.is_busy()
-		if busy or _tell_shown:
+		if busy or _tell_shown or (tell_floor and tell_floor.painted):
 			TellFloor.touch(self)  # 바뀐 것만 다시. 끝난 틀에 한 번 더: 빈틈 소용돌이가 다음에 맞을 때까지 남았다 (12-29)
 		_tell_shown = busy
 		if busy:

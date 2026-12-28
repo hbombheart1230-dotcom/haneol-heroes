@@ -6,6 +6,14 @@ const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 var _n := {}
 
 
+func before_test() -> void:
+	EnemyAttack.active_windups = 0
+
+
+func after_test() -> void:
+	EnemyAttack.active_windups = 0  # 상태를 손으로 바꾸니 예고 자리 셈이 다음 시험에 새지 않게
+
+
 func _player(at := Vector2.ZERO) -> Player:
 	var p: Player = auto_free(Player.new())
 	var h := Health.new()
@@ -216,7 +224,7 @@ func test_opening_swirl_goes_when_the_opening_ends() -> void:
 		await get_tree().process_frame
 		assert_int(_n.get("몸" if elite else "층", 0)).is_greater(0)
 		if not elite:
-			assert_bool(e.tell_floor._painted).is_false()
+			assert_bool(e.tell_floor.painted).is_false()
 		_n = {}
 		for i in 4:
 			await get_tree().physics_frame
@@ -237,3 +245,21 @@ func test_same_attack_again_and_cancel() -> void:
 	n = await _step(e)
 	assert_int(n.get("테", 0)).is_equal(1)
 	assert_int(n.get("층", 0)).is_equal(1)
+
+
+## 얼어 있는 동안 시작된 예고가 다시 그리기 없이 사라져도 다음 틱에 지운다 (검토 12-29).
+func test_fill_left_by_a_frozen_foe_is_cleared() -> void:
+	var p := _player()
+	var e := _foe("waegun_soldier", Vector2(0, -900), p)
+	await _settled(e)
+	assert_bool(e.tell_floor.painted).is_true()
+	e.attack.state = EnemyAttack.State.READY
+	e.attack.hold(5.0)
+	e._tell_shown = false
+	_n = {}
+	e.set_physics_process(true)
+	for i in 3:
+		await get_tree().physics_frame
+	await get_tree().process_frame
+	assert_int(_n.get("층", 0)).is_equal(1)
+	assert_bool(e.tell_floor.painted).is_false()
