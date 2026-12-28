@@ -1,0 +1,134 @@
+extends GdUnitTestSuite
+## 대장전 대형 (사용자 12-29): BossRanks — 그려진 몸 크기로 정한 자리, 역할, 물러날 길.
+
+const ENEMY := preload("res://scenes/enemy.tscn")
+const HALF := Vector2(330, 587)
+
+var _now := 0.0
+
+
+func before_test() -> void:
+	_now = 100.0
+	EnemyAttack.clock = func() -> float: return _now
+	CommanderMoves.reset()
+
+
+func after_test() -> void:
+	EnemyAttack.clock = Callable()
+	CommanderSpacing.override = null
+	CommanderMoves.reset()
+
+
+func _all_open(_q: Vector2) -> bool:
+	return true
+
+
+func _foe(id: String, at: Vector2, hero: Node2D, root: Node2D) -> Enemy:
+	var e := ENEMY.instantiate() as Enemy
+	e.data = load("res://data/enemies/%s.tres" % id) as EnemyData
+	e.target = hero
+	e.ai_seed = root.get_child_count()
+	e.position = at
+	root.add_child(e)
+	e.set_physics_process(false)
+	return e
+
+
+func _world() -> Array:
+	var root: Node2D = auto_free(Node2D.new())
+	add_child(root)
+	var p := Player.new()
+	root.add_child(p)
+	p.set_physics_process(false)
+	return [root, p]
+
+
+## 어느 대장 크기·어느 쪽에서도 넷까지 서로도 대장과도 그려진 몸이 25% 넘게 덮이지 않고, 등 뒤는 빈다.
+func test_places_never_cover_each_other() -> void:
+	var d := CommanderSpacing.data()
+	for body: Vector2 in [Vector2(126, 299), Vector2(150, 342), Vector2(268, 314)]:
+		for i in 8:
+			var boss := Vector2.from_angle(TAU * i / 8.0) * 210.0
+			for n in range(1, 5):
+				var asks: Array = []
+				for k in n:
+					asks.append([Vector2(90, 205), -1.0 if k % 2 == 0 else 1.0, 0.0, 200.0])
+				var out := BossRanks.places(boss, boss.normalized(), body, asks, HALF, d, _all_open)
+				var at: Array[Rect2] = [Rect2(boss - body * 0.5, body)]
+				for q in out:
+					if q == Vector2.INF:
+						assert_int(n).override_failure_message("%s %d번째 쪽, %d마리에서 자리 없음" % [body, i, n]).is_greater(2)
+						continue
+					assert_float(absf(q.x)).is_less_equal(270.01)
+					var r := Rect2(q - Vector2(45, 102), Vector2(90, 205))
+					for o in at:
+						assert_float(r.intersection(o).get_area() / minf(r.get_area(), o.get_area())).override_failure_message("%s %d %d" % [body, i, n]).is_less_equal(0.25)
+					at.append(r)
+
+
+## 큰 대장일수록 옆이 더 벌어진다.
+func test_bigger_boss_opens_the_sides() -> void:
+	var d := CommanderSpacing.data()
+	var ask := [[Vector2(90, 205), 1.0, 0.0, 200.0]]
+	var small := BossRanks.places(Vector2(0, -210), Vector2.UP, Vector2(120, 280), ask, HALF, d, _all_open)[0]
+	var big := BossRanks.places(Vector2(0, -210), Vector2.UP, Vector2(268, 314), ask, HALF, d, _all_open)[0]
+	assert_float(big.x).is_greater(small.x + 30.0)
+
+
+## 양옆 수는 하나까지만 다르다.
+func test_sides_are_balanced() -> void:
+	assert_int(BossRanks.left_count([0.1, 0.2, 0.3, 0.4])).is_equal(2)
+	assert_int(BossRanks.left_count([-0.4, -0.2, 0.3])).is_equal(2)
+	assert_int(BossRanks.left_count([0.3])).is_equal(0)
+	assert_int(BossRanks.left_count([-0.3])).is_equal(1)
+	assert_int(BossRanks.left_count([])).is_equal(0)
+
+
+## 막힌 쪽(벽)에는 자리를 잡지 않는다.
+func test_walls_send_them_to_the_other_side() -> void:
+	var out := BossRanks.places(Vector2(0, -210), Vector2.UP, Vector2(126, 299), [[Vector2(90, 205), 1.0, 0.0, 200.0]], HALF, CommanderSpacing.data(),
+		func(q: Vector2) -> bool: return q.x < 40.0)
+	assert_float(out[0].x).is_less(0.0)
+
+
+## 진짜 적: 대장·정예·중장·활잡이가 한데 뭉쳐 있어도 걸어서 갈라 선다. 무사·중장도 자리를 받는다. 대장이 없거나 끄면 예전 그대로.
+func test_boss_fight_gives_everyone_a_place() -> void:
+	var w := _world()
+	var p: Player = w[1]
+	var boss := _foe("waegun_commander", Vector2(0, -230), p, w[0])
+	var foes: Array[Enemy] = [_foe("waegun_elite", Vector2(10, -220), p, w[0]), _foe("waegun_heavy", Vector2(-10, -225), p, w[0]), _foe("waegun_gunner_captain", Vector2(5, -240), p, w[0])]
+	for i in 420:
+		_now += 1.0 / 60.0
+		for e in foes:
+			assert_bool(CommanderFormation.has_slot(e, p)).is_true()
+			var v := CommanderFormation.part(e, CommanderFormation.walk(e, p, 130.0), p, 130.0)
+			e.global_position += v / 60.0
+	var all: Array[Enemy] = [boss]
+	all.append_array(foes)
+	for i in all.size():
+		for j in range(i + 1, all.size()):
+			var a := _rect(all[i])
+			var b := _rect(all[j])
+			assert_float(a.intersection(b).get_area() / minf(a.get_area(), b.get_area())).override_failure_message("%s·%s" % [all[i].data.id, all[j].data.id]).is_less_equal(0.25)
+	boss.health.kill()
+	CommanderFormation.reset()
+	assert_bool(CommanderFormation.has_slot(foes[1], p)).is_false()
+
+
+func _rect(e: Enemy) -> Rect2:
+	var b := CommanderSpacing.drawn(e)
+	return Rect2(e.global_position + Vector2(-b.x * 0.5, b.z - b.y), Vector2(b.x, b.y))
+
+
+## 끄면 무사·중장은 자리가 없다 (전후 짝).
+func test_off_keeps_the_old_rows() -> void:
+	var w := _world()
+	var off := CommanderSpacing.data().duplicate() as CommanderSpacingData
+	off.rank_on = false
+	CommanderSpacing.override = off
+	_foe("waegun_commander", Vector2(0, -230), w[1], w[0])
+	var h := _foe("waegun_heavy", Vector2(-10, -225), w[1], w[0])
+	var c := _foe("waegun_elite", Vector2(10, -225), w[1], w[0])
+	assert_bool(CommanderFormation.has_slot(h, w[1])).is_false()
+	assert_bool(CommanderFormation.has_slot(c, w[1])).is_true()
+	assert_vector(BossRanks.go_in(c, w[1], Vector2(3, 4), 100.0)).is_equal(Vector2(3, 4))

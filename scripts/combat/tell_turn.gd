@@ -148,8 +148,8 @@ static func step(e: Enemy, chase: Vector2) -> Vector2:
 	if not d.on or p == null or e.formation != null or e.move_speed <= 1.0:
 		return chase
 	var speed := e.move_speed * e.speed_scale()
-	var v := chase
-	if waiting(e) and chase.length() < speed * 0.5 and not _guarding(e):
+	var v := BossRanks.step(e, p, chase, speed) if CommanderSpacing.is_big(e) and not _guarding(e) else chase
+	if v == chase and waiting(e) and chase.length() < speed * 0.5 and not _guarding(e):
 		v += side_of(e, p) * speed * d.wait_step
 	return CommanderFormation.part(e, v, p, speed) if CommanderSpacing.is_big(e) else v
 

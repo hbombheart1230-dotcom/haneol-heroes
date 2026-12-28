@@ -44,6 +44,19 @@ extends Resource
 @export var part_run_boss: float = 1.9
 @export var boss_ahead: float = 0.3
 
+@export_group("대장전 대형 (12-29, BossRanks)")
+## 대장이 있는 동안 큰 몸 모두 (무사·중장·방패 포함)가 그려진 몸 크기로 정한 자리에 선다. 끄면 앞줄·뒷줄 고정 각 그대로.
+@export var rank_on: bool = true
+## 자리끼리의 여유 (그려진 몸 타원의 배) · 대장 쪽에서 이 각(도) 안에만 선다 (등 뒤는 물러날 길) · 옆이 모자랄 때 한 번에 멀어지는 거리 (px, 두 번까지).
+@export var rank_room: float = 1.08
+@export var rank_reach: float = 100.0
+@export var rank_far: float = 55.0
+## 쏘는·돕는 적: 대장 방향에서 이 각(도)부터, 칼 줄보다 이만큼 (px) 뒤.
+@export var rank_back_deg: float = 24.0
+@export var rank_back: float = 60.0
+## 칠 때는 공격이 닿는 거리의 이 몫까지만 제 각으로 다가선다.
+@export var rank_in: float = 0.8
+
 @export_group("공격 차례 (12-25, CommanderTurn)")
 ## 앞 적장이 친 뒤 이만큼(초)은 지나 치는 수만 함께 예고 · 이어치기 사이를 기다리는 한도 (초) · 한 바퀴 뒤 새 예고 없는 틈 (초).
 @export var beat: float = 0.55

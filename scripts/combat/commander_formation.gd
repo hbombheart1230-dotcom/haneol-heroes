@@ -34,6 +34,7 @@ static func reset() -> void:
 	_dealt = -INF
 	_dealt_ids = []
 	CommanderTurn.reset()
+	BossRanks.reset()
 
 
 ## 적장마다 틱마다 (대장·예고 중도): 모두 예고 중일 때도 차례·돌진·늦추기 셈이 멎지 않게 (EnemySteer.busy·CommanderMoves.tick, 독립 검토 12-25).
@@ -57,7 +58,9 @@ static func refresh(tree: SceneTree, hero: Node2D) -> void:
 	members = []
 	members.assign(bodies.filter(CommanderSpacing.spaces))
 	CommanderTurn.watch(members, now, fresh, gap)
-	if hero == null or members.size() < 2:
+	var ranks := BossRanks.on(members)  # 대장전: 무사·중장·방패까지 자리를 받는다 (12-29)
+	var placed := bodies if ranks else members
+	if hero == null or placed.size() < 2:
 		_slots = {}
 		_front = Vector2.ZERO
 		_dealt_ids = []
@@ -71,9 +74,13 @@ static func refresh(tree: SceneTree, hero: Node2D) -> void:
 	else:
 		var lim := deg_to_rad(d.turn_deg) * gap
 		_front = _front.rotated(clampf(_front.angle_to(want), -lim, lim))
-	var ids := members.map(func(e: Enemy) -> int: return e.get_instance_id())
+	var ids := placed.map(func(e: Enemy) -> int: return e.get_instance_id())
 	if ids != _dealt_ids or now - _dealt > SLOT_KEEP:
 		_deal(hero, d)
+		BossRanks.deal(bodies if ranks else members, hero as Player)
+		if ranks:
+			for e in bodies.filter(BossRanks.takes):
+				_slots[e.get_instance_id()] = _slots.get(e.get_instance_id(), [0.0, 200.0])
 		_dealt = now
 		_dealt_ids = ids
 
@@ -175,7 +182,7 @@ static func keeps_range(e: Enemy) -> bool:
 
 ## 켜져 있고 이 적장의 자리가 있나.
 static func has_slot(e: Enemy, p: Player) -> bool:
-	if not CommanderSpacing.data().form_on or not CommanderSpacing.yields(e) or not e.is_inside_tree():
+	if not CommanderSpacing.data().form_on or not CommanderSpacing.gives_way(e) or not e.is_inside_tree():
 		return false
 	refresh(e.get_tree(), p)
 	return _slots.has(e.get_instance_id())
@@ -184,6 +191,9 @@ static func has_slot(e: Enemy, p: Player) -> bool:
 ## 제자리로 가는 걸음 (has_slot 뒤). speed = 제 걷는 빠르기.
 static func walk(e: Enemy, p: Player, speed: float) -> Vector2:
 	var d := CommanderSpacing.data()
+	var rank := BossRanks.place_of(e, p) if BossRanks.on(members) else Vector2.INF
+	if rank != Vector2.INF:
+		return walk_dir(e.global_position - p.global_position, rank.rotated(deg_to_rad(d.sway_deg) * 0.3 * sin(FightSense.now() * d.sway_speed + float(e._seed_id() % 7))), speed, d)
 	var s: Array = _slots[e.get_instance_id()]
 	var ph := FightSense.now() * d.sway_speed + float(e._seed_id() % 7)
 	var dir := _front.rotated(float(s[0]) + deg_to_rad(d.sway_deg) * sin(ph))
