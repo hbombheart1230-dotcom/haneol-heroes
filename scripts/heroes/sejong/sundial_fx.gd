@@ -56,6 +56,8 @@ static func start(ctx: SkillContext, s: SundialSkill, center: Vector2, targets: 
 func _process(delta: float) -> void:
 	_age += delta
 	var left := false
+	var turning := false  # 아직 느려진 적의 바늘이 하나라도 도나
+	var freed := false
 	for i in _marks.size():
 		var e := _hand_of(i)
 		if e == null:
@@ -64,11 +66,12 @@ func _process(delta: float) -> void:
 			_dry[i] += delta
 		elif not is_slowed(e, i):
 			_dry[i] = 0.0
-			_tick_tock()
+			freed = true
 		left = left or _dry[i] < skill.mark_dry
+		turning = turning or _dry[i] < 0.0
 		if not (skill.freeze_time > 0.0 and e.is_stunned()):
 			_turn[i] += skill.mark_spin * delta
-	if not left and _age >= skill.mark_time and skill.mark_time > 0.0:
+	if (freed and not turning) or (_marks.is_empty() and _age >= skill.mark_time and skill.mark_time > 0.0):  # 마지막 적이 풀릴 때 한 번
 		_tick_tock()
 	if _age >= _life and not left:
 		queue_free()
@@ -84,11 +87,11 @@ func _hand_of(i: int) -> Enemy:
 	return e if int(e.get_meta(OWNER, 0)) == get_instance_id() else null
 
 
-## 아직 바늘이 돌 때인가: 이 해시계가 건 느려짐이 남았나 (다른 느려짐이 이어져도 이 해시계의 시간까지만).
+## 아직 바늘이 돌 때인가: 느려짐이 남았나 (남는 그늘이 이어 늦추면 바늘도 그때까지). 느려지지 않는 적은 mark_time까지.
 func is_slowed(e: Enemy, i: int) -> bool:
 	if not _slowed[i]:
 		return _age < skill.mark_time
-	return e._slow_left > 0.0 and _age < skill.slow_time + 1.0  # 1초 = 맞아 멈칫한 동안 느려짐도 서는 몫
+	return e._slow_left > 0.0
 
 
 func _tick_tock() -> void:

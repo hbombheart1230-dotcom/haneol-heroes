@@ -281,6 +281,28 @@ func test_hand_stays_until_the_slow_ends() -> void:
 		assert_bool(fx.is_queued_for_deletion()).is_true()
 
 
+## 먼저 풀린 적이 있어도 '째깍'은 마지막 적이 풀릴 때 한 번.
+func test_the_tick_waits_for_the_last_hand() -> void:
+	var a := _foe(Vector2(100, 0))
+	var b := _foe(Vector2(-100, 0))
+	var ctx := _ctx([a, b])
+	var s := (load("res://data/heroes/sejong.tres") as HeroData).kit.counter as SundialSkill
+	ctx.skill = s
+	for e: Enemy in [a, b]:
+		e.set_physics_process(false)
+		e.slow(s.slow_factor, s.slow_time)
+	var fx := SundialFx.start(ctx, s, Vector2.ZERO, [a, b] as Array[Enemy], null)
+	fx.set_process(false)
+	a._slow_left = 0.0
+	for i in 60:
+		fx._process(0.05)
+	assert_bool(fx._ticked).is_false()
+	assert_float(fx._dry[1]).is_equal(-1.0)
+	b._slow_left = 0.0
+	fx._process(0.05)
+	assert_bool(fx._ticked).is_true()
+
+
 ## 다시 걸면 새 바늘이 이어받는다 (한 적 위에 바늘 둘이 겹치지 않는다).
 func test_a_new_sundial_takes_over_the_hand() -> void:
 	var e := _foe(Vector2(100, 0))
