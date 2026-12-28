@@ -248,7 +248,7 @@ func test_flames_are_tall_at_the_edge_and_scattered() -> void:
 	assert_int(rows.size()).is_greater(8)
 
 
-## 타는 땅의 그림은 데는 칸에서 조금만 벗어난다: 넘침 28px, 파임 20px까지 (셰이더 끝값). 칸 계단을 둥글게 메우고 깎는 몫 (37, 전에는 넘침 12), 칸 밖은 그을음뿐. 안 보이는데 데는 몫은 낱장으로 잰다 (fire_reach).
+## 타는 땅의 그림은 데는 칸에서 조금만 벗어난다: 넘침 28px, 파임 20px까지 (셰이더 끝값). 칸 계단을 둥글게 메우고 깎는 몫 (37, 전에는 넘침 12), 칸 밖은 그을음뿐. fire_reach는 그을음도 세므로, 데는 자리에 불이 보이는지는 낱장의 불빛 색으로 본다.
 func test_the_burning_ground_stays_near_its_cells() -> void:
 	var code := FileAccess.get_file_as_string("res://shaders/ground_fire.gdshader")
 	for pair: Array in [["OUT", 28.0], ["BITE", 20.0]]:

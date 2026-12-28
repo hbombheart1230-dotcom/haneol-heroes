@@ -1,7 +1,7 @@
 shader_type canvas_item;
 // 바닥에 번지는 불 (FireArt·FireView, 30): 불난 자리·붓 불길·연기 가닥을 한 그물에 모아 그리기 한 번으로. 그림 파일 없음, 화면 읽기 없음.
 // COLOR.r = 종류 (0 땅 · 0.5 둥근 불 · 0.75 불길 · 1 연기 가닥), COLOR.g = 정도 0~1, COLOR.b = 불길 표시 (트인 왼 1 · 오른 2 · 늘 잘 탐 4 · 작은 불 8, ÷15), COLOR.a = 씨앗.
-// 땅: 칸 상태 표(state_map, 칸 하나 = 점 하나: r 타는 칸 · g 곧 붙을 정도 · b 재의 진하기 · a 예고에 비켜 줌)를 둘레 여덟 칸까지 섞어 읽어 한 덩어리의 불난 자리로 그린다 — 칸의 네모가 안 보인다.
+// 땅: 칸 상태 표(state_map, 칸 하나 = 점 하나: r 타는 칸(0.5~1, 꺼져 갈수록 낮다)이나 막 꺼진 칸(0.35 → 0) · g 곧 붙을 정도 · b 재의 진하기 · a 예고에 비켜 줌)를 둘레 여덟 칸까지 섞어 읽어 한 덩어리의 불난 자리로 그린다 — 칸의 네모가 안 보인다.
 // 불길·연기: UV.x = 가로 0~1, UV.y = 1 밑동 → 0 끝. 무늬는 전장 자리로 읽는다.
 #include "res://shaders/flow_common.gdshaderinc"
 
@@ -20,7 +20,7 @@ varying vec2 wp;
 
 const float TONGUE = 32.0;  // 불 혀 하나의 너비 (px)
 const float PUSH = 10.0;  // 불난 자리를 바깥으로 이만큼 넓혀 깎인 모서리의 몫을 갚는다 (px)
-const float WAVE = 30.0;  // 가장자리의 큰 굽이 (px, 물결 하나 190px쯤): 곧은 변의 가운데가 안팎으로 휜다. 안으로는 얕게, 모서리에서는 없다
+const float WAVE = 30.0;  // 가장자리의 큰 굽이 (px, 물결 하나 220px쯤): 곧은 변의 가운데가 안팎으로 휜다. 안으로는 얕게, 모서리에서는 없다
 const float BITE = 20.0;  // 맞는 칸 안으로 파이는 끝 (px): 볼록한 모서리에서만 여기까지 간다
 const float OUT = 28.0;  // 맞는 칸을 넘는 끝 (px): 오목한 모서리를 메우는 몫
 
@@ -58,6 +58,7 @@ vec4 ground() {
 	float to_off = 99.0;
 	vec4 sum = vec4(0.0);  // 타는 · 곧 붙을(정도) · 재(진하기) · 비켜 줌
 	float live = 0.0;  // 아직 잘 타는 정도 (꺼져 가는 칸은 낮다)
+	float warm = 0.0;  // 타는 칸 + 막 꺼진 칸 (1초 남짓 줄어든다): 옆 칸이 꺼질 때 숯이 툭 사라지지 않게
 	vec2 has = vec2(0.0);  // 곧 붙을 칸 · 재 칸
 	for (int y = -1; y <= 1; y++) {
 		for (int x = -1; x <= 1; x++) {
@@ -68,8 +69,10 @@ vec4 ground() {
 			}
 			float wx = x < 0 ? lo.x : (x > 0 ? hi.x : 1.0 - lo.x - hi.x);
 			float wy = y < 0 ? lo.y : (y > 0 ? hi.y : 1.0 - lo.y - hi.y);
-			live += v.r * wx * wy;
-			v.r = step(0.4, v.r);
+			float on = step(0.4, v.r);
+			live += v.r * on * wx * wy;
+			warm += (on > 0.5 ? 1.0 : v.r / 0.35) * wx * wy;
+			v.r = on;
 			sum += v * wx * wy;
 			slope += v.r * vec2((x < 0 ? e.x - 0.5 : (x > 0 ? e.x + 0.5 : -2.0 * e.x)) * wy, wx * (y < 0 ? e.y - 0.5 : (y > 0 ? e.y + 0.5 : -2.0 * e.y)));
 			has += vec2(step(0.001, v.g), step(0.001, v.b)) * wx * wy;
@@ -108,7 +111,7 @@ vec4 ground() {
 		float a = smoothstep(thin, thin + 0.16, strand) * smoothstep(-10.0, 30.0, ad) * smoothstep(0.0, 0.35, left) * smoothstep(0.0, 0.4, has.y);
 		o = over(o, mix(ink_col.rgb, ash_dark.rgb, 0.25 + 0.3 * strand), a * 0.55);
 		// 막 꺼진 자리의 숯: 불에서 먼 한가운데부터 둥글게 비어 바깥으로 번진다 (37: 한꺼번에 비면 네모 구멍과 불 액자가 남았다). 불빛은 없다
-		float gone = smoothstep(-0.12, 0.22, (1.0 - left) * 3.4 - sum.r * 3.0 - 0.2 + (big(wp * 0.009 + 0.2) - 0.5) * 1.2 + (bit - 0.5) * 0.5);
+		float gone = smoothstep(-0.12, 0.22, (1.0 - left) * 3.4 - warm * 3.0 - 0.2 + (big(wp * 0.009 + 0.2) - 0.5) * 1.2 + (bit - 0.5) * 0.5);
 		o = over(o, ink_col.rgb * 0.9, (1.0 - gone) * (0.78 + 0.14 * hair) * smoothstep(-14.0, 6.0, ad) * smoothstep(0.0, 0.3, has.y));
 	}
 	// 곧 붙을 칸: 풀이 짙게 그을리고 바깥 가장자리에 불씨가 띄엄띄엄
@@ -130,7 +133,7 @@ vec4 ground() {
 	if (cover > 0.0) {
 		float calm = 1.0 - 0.75 * clamp(sum.a / max(sum.r, 0.2), 0.0, 1.0);
 		calm *= own * smoothstep(0.0, 10.0, to_off - 6.0 * smoothstep(0.35, 0.65, big(wp * 0.012 + 0.5)));  // 불빛은 데는 칸 안에만: 바깥 테는 그을음뿐이다. 칸 끝에서 들쭉날쭉 0이 된다 (37)
-		calm *= clamp((live + 0.5 * has.y) / max(sum.r + has.y, 0.05) * 1.3 - 0.3, 0.35, 1.0);  // 꺼져 가는 칸은 숯불이 어둡다 (끝까지 조금은 남아 데는 자리로 읽힌다)
+		calm *= clamp((live + 0.5 * sum.b) / max(sum.r + sum.b, 0.05) * 1.3 - 0.3, 0.35, 1.0);  // 꺼져 가는 칸은 숯불이 어둡다 (끝까지 조금은 남아 데는 자리로 읽힌다)
 		vec3 c = mix(ink_col.rgb * 0.55, ink_col.rgb * 1.5, smoothstep(0.35, 0.75, hair));
 		float slow = big(wp * 0.006);
 		float beat = 0.55 + 0.45 * sin(t * 2.6 + slow * 30.0);

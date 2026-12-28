@@ -5,6 +5,7 @@ extends Node2D
 
 const TUFTS := 5  ## 칸마다 불길 자리 수
 const INNER := 0.40  ## 안쪽 낮은 불의 크기 (가장자리 = 1)
+const COOL := 1.2  ## 꺼진 칸이 둘레의 숯을 붙들고 있는 초 (그림만)
 const FRONT_WIDE := 92.0
 const FRONT_TALL := 27.0
 const LOOK := 0.15  ## 예고를 다시 살피는 간격 (초)
@@ -142,6 +143,7 @@ func show_fire(seen: Rect2) -> void:
 			if k <= 0.0:
 				continue
 			data[px + 2] = maxi(int(k * 255.0), 1)
+			data[px] = int(89.0 * clampf(1.0 - g.age[i] / COOL, 0.0, 1.0))  # 막 꺼진 칸 (셰이더의 0.35 → 0)
 		else:
 			var part := g.smoke_part(i) if g.burning > 0 else -1.0
 			if part < 0.0:

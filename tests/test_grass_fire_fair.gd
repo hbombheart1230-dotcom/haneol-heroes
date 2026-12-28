@@ -128,8 +128,17 @@ func test_dying_cells_sink_at_their_own_time_but_stay_fire() -> void:
 	for i in f.grid.size():
 		var k := Vector2i((f.grid.at[i] / d.cell).floor()) - f.view._from
 		assert_float(f.view._img.get_pixelv(k).r).is_between(0.5, 0.6)
+		assert_bool(f.grid.burning_at(f.grid.at[i])).is_true()
 		var stand: Array = []
 		f.view._grow(i, 0.0, stand)
 		assert_int(stand.size()).is_greater(0)
 		for t: Array in stand:
 			assert_float(t[1]).is_greater(0.05)
+	f.grid.step(0.02)
+	f._draw()
+	for i in f.grid.size():  # 꺼진 틀: 타는 칸이 아니고 (0.4 아래), 숯을 붙드는 값만 남았다가 사라진다
+		var k := Vector2i((f.grid.at[i] / d.cell).floor()) - f.view._from
+		assert_float(f.view._img.get_pixelv(k).r).is_between(0.3, 0.36)
+	f.grid.step(FireView.COOL)
+	f._draw()
+	assert_float(f.view._img.get_pixelv(Vector2i((f.grid.at[0] / d.cell).floor()) - f.view._from).r).is_equal(0.0)
