@@ -53,7 +53,7 @@ static func make(d: AmbushSceneData, sweep: SetPieceSweepData, foes: Array[Vecto
 				m.hit_u = s.land_u(m.hit, size) + rng.randf_range(0.0, 0.3)
 			rows.append(m.hit.y / size.y)
 			m.from = Vector2(-d.hide_out if g == 0 else size.x + d.hide_out, m.hit.y)  # 옆모습이라 곧게 나온다
-			m.from.y += rng.randf_range(-0.14, 0.14) * absf(m.hit.x - m.from.x) if m.target else 0.0
+			m.from.y += rng.randf_range(-0.14, 0.14) * maxf(absf(m.hit.x - m.from.x) - d.skid, 0.0) if m.target else 0.0
 			m.go_u = s.from_u - 0.1 + rng.randf() * d.burst_wait * (1.0 if m.target else 2.0)
 			if m.hit_u >= 0.0:  # 정예를 맡은 군사는 조금 늦게 나와 큰 타에 맞춘다
 				m.go_u = -0.62 + rng.randf() * d.burst_wait
