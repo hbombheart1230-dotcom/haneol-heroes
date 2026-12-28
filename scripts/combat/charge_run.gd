@@ -44,7 +44,6 @@ static func launch(e: Enemy) -> void:
 	var r := ChargeRun.new()
 	r.d = a.data
 	TellSound.strike(e, r.d)
-	EnemyAttackFx.strike(e)
 	r.from = e.global_position
 	r.base = a.charge_end()
 	r.open = r.base
@@ -55,6 +54,8 @@ static func launch(e: Enemy) -> void:
 	r.time = maxf(r.d.charge_time * clampf(r.from.distance_to(r.base) / maxf(r.d.length, 1.0), 0.1, 1.0), 0.01)
 	e.charge_run = r
 	r._go(e, r.stop)
+	if not RiderFx.launch(e, r):  # 말 탄 중장: 갈린 길과 버틴 자리 (36)
+		EnemyAttackFx.strike(e)
 	BossBinds.raise_walls(e, r.d)
 
 

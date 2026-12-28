@@ -9,6 +9,17 @@ const IDLE := 0.6  ## 이만큼 서 있으면 흙을 마르게 놓아 준다
 var enemy: Enemy
 var data: RiderFxData
 var wake: SnowWake
+## 지금 돌진 (RiderPose가 읽는다): 달리는 중 · 끝까지 가서 섬 · 도중에 끊김.
+enum Run { NONE, GOING, STOOD, CUT }
+const LONG := 5.0  ## 길은 몸이 설 때 놓는다 (이 초는 넘지 않게)
+var run := Run.NONE
+var road: SnowWake
+var move: EnemyAttackData
+var gone := 0.0
+var after := 0.0  ## 달리는 끝을 지났거나 끊긴 뒤 초
+var _from := Vector2.ZERO
+var _base := Vector2.ZERO
+var _way := Vector2.DOWN
 var _phase := 0.0
 var _still := 0.0
 var _lead := 1.0  # 먼저 닿는 쪽
@@ -26,34 +37,78 @@ static func of(e: Enemy) -> RiderFx:
 	return n
 
 
-## 치는 순간 (EnemyActions.on_attack_result): 돌진이면 길을 갈고 true — 부르는 쪽은 군대 공용 띠·터짐을 안 그린다.
-static func strike(e: Enemy) -> bool:
-	var d := e.attack.data if e.attack else null
-	var n := of(e) if d and d.kind == EnemyAttackData.Kind.CHARGE else null
-	var road := SnowWake.lay(e.get_parent(), n.data.palette) if n else null
+## 달리기 시작 (ChargeRun.launch): 길을 갈고 true — 부르는 쪽은 군대 공용 띠·터짐을 안 그린다.
+static func launch(e: Enemy, r: ChargeRun) -> bool:
+	var n := of(e)
+	return n != null and n._start(r)
+
+
+func _start(r: ChargeRun) -> bool:
+	if is_instance_valid(road):
+		road.done()
+	road = SnowWake.lay(enemy.get_parent(), data.palette)
 	if road == null:
 		return false
-	var k := n.data
 	road._thick = Vector2.ZERO  # 꽉 찬 흰 획 없이 처음부터 갈린 길로 눕는다
-	road._far = k.bank
-	road._mats[0].set_shader_parameter("bare", k.palette.ink.lerp(k.palette.deep, 0.35))
-	road._path.append({"at": e.global_position, "born": 0.0, "far": 0.0})  # 첫 틀에 백 px 가까이 가므로 떠난 자리부터 잇는다
-	road.follow(e, e.attack.aim_dir, d.charge_time + 0.05, d.width * k.plough_half, k.plough_big)
-	Feedback.shake_to(k.shake.x)
-	e.create_tween().tween_callback(n._stand.bind(d)).set_delay(d.charge_time)
+	road._far = data.bank
+	road._mats[0].set_shader_parameter("bare", data.palette.ink.lerp(data.palette.deep, 0.35))
+	road._path.append({"at": r.from, "born": 0.0, "far": 0.0})  # 첫 틀에 멀리 가므로 떠난 자리부터 잇는다
+	road.follow(enemy, enemy.attack.aim_dir, LONG, r.d.width * data.plough_half, data.plough_big)
+	move = r.d
+	_from = r.from
+	_base = r.base
+	_way = enemy.attack.aim_dir
+	gone = 0.0
+	after = 0.0
+	run = Run.GOING
+	Feedback.shake_to(data.shake.x)
 	return true
 
 
-## 멈춘 자리: 앞발이 버티며 땅이 답한다 (벽에 일찍 멎었으면 그 자리). 돌진이 끊겼거나 기절·죽음이면 없음.
-func _stand(d: EnemyAttackData) -> void:
-	if enemy.health.is_dead() or enemy.is_stunned() or enemy.attack.state != EnemyAttack.State.RECOVER or enemy.attack.data != d:
+## 몸이 실제로 간 만큼 (순수): 떠난 자리 0 → 달리는 끝 1. 끝을 지나 미끄러지는 동안도 1.
+static func share(from: Vector2, base: Vector2, at: Vector2) -> float:
+	var way := base - from
+	return clampf((at - from).dot(way) / maxf(way.length_squared(), 1.0), 0.0, 1.0)
+
+
+## 지금 자리로 간 몫을 다시 잰다 (몸짓이 한 틱 늦지 않게 RiderPose도 부른다).
+func measure() -> void:
+	if run == Run.GOING:
+		gone = maxf(gone, share(_from, _base, enemy.global_position))
+
+
+## 달리는 몸을 지켜본다: 트윈이 제 끝까지 가면 선 것, 누가 끊었으면 (맞아 멈춤·기절·죽음·다른 공격) 끊긴 것.
+func _watch(delta: float) -> void:
+	if run == Run.NONE:
 		return
-	BossHitFx.play(FxWeightData.data().hit(data.stop, FxWeightData.tier_of(enemy, d)), enemy.global_position + enemy.attack.aim_dir * data.stop_px, d.width * data.stop_k)
+	if run != Run.GOING:
+		after += delta
+		return
+	measure()
+	if gone >= 1.0:
+		after += delta  # 미끄러지는 동안 이미 앞발로 버틴다
+	var tw := enemy._charge_tw
+	if enemy.health.is_dead() or enemy.is_stunned() or tw == null or enemy.attack.data != move or enemy.attack.state != EnemyAttack.State.RECOVER:
+		run = Run.CUT
+		if is_instance_valid(road):
+			road.done()
+	elif not tw.is_valid():
+		run = Run.STOOD
+		if is_instance_valid(road):
+			road._left = 0.001  # 다음 틀에 마지막 눈을 밀고 놓는다
+		_stand()
+
+
+## 선 자리: 앞발이 버티며 땅이 답한다 (벽에 일찍 섰으면 그 자리).
+func _stand() -> void:
+	BossHitFx.play(FxWeightData.data().hit(data.stop, FxWeightData.tier_of(enemy, move)), enemy.global_position + _way * data.stop_px, move.width * data.stop_k)
 	Feedback.shake_to(data.shake.y)
 
 
 func _exit_tree() -> void:
 	_let_go()
+	if is_instance_valid(road):
+		road.done()
 
 
 func _let_go() -> void:
@@ -71,6 +126,7 @@ func _ready_wake() -> bool:
 
 
 func _physics_process(delta: float) -> void:
+	_watch(delta)
 	var rig := EnemySprite3D.rig_of(enemy)
 	if rig == null or not is_instance_valid(rig):
 		return
