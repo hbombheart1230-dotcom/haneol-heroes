@@ -140,7 +140,10 @@ static func update(e: Enemy, busy: bool) -> void:
 		e.sprite.speed_scale = EnemyMotion.run_rate(e, MountStride.moved_speed(e) if MountStride.tracks(e) else e.velocity.length())
 	elif anim == "run" and MountStride.tracks(e):  # 기마·잰 적 돌진·예고 달림: 트윈이 옮긴 몸도 실제 간 빠르기로 매 갱신, 서 있으면 달리던 자세로 멈춤 (제자리 뜀 없게)
 		MountStride.busy_apply(e)
-	EnemyGait.tick(e, EnemyGait.elapsed(e), anim == "run" and not busy and not down)  # 출발 숙임·멈춤 젖힘·디딤 (영웅과 같은 셈)
+	var gait_dt := EnemyGait.elapsed(e)
+	var hopping := e.brain != null and e.brain.is_hopping()
+	StepHop.tick(e, gait_dt, anim == "run" and not busy and not hopping, down or (e.launch != null and e.launch.active()))  # 메뚜기: 걷는 동안 그림만 통통
+	EnemyGait.tick(e, gait_dt, anim == "run" and not busy and not down)  # 출발 숙임·멈춤 젖힘·디딤 (영웅과 같은 셈)
 	if anim == "fly":  # 날아간 만큼 칸을 고른다
 		var nf := sheet.frame_count(anim)
 		e.sprite.speed_scale = 0.0
@@ -251,7 +254,7 @@ static func pose(e: Enemy, shake_px: float) -> void:
 	size.x *= tied.y
 	var off := e.data.sprite_offset * look(e) * presence
 	off.y *= sq.y * float(roar[1])  # 발(원점)은 제자리에 두고 몸만 눌린다 (커질 때도 발은 그대로)
-	var lift := (e.brain.hop_lift() if e.brain else 0.0) + (r.down_lift() if r else 0.0) + (e.launch.lift() if e.launch else 0.0) + AirLook.height(e) + EnemyLeap.lift(e) - FixedGiant.sink(e) - PilsalIceSink.depth(e) - DeepSealFx.depth(e) + RisingRockFx.raised(e) + gp.x
+	var lift := (e.brain.hop_lift() if e.brain else 0.0) + (r.down_lift() if r else 0.0) + (e.launch.lift() if e.launch else 0.0) + AirLook.height(e) + EnemyLeap.lift(e) - FixedGiant.sink(e) - PilsalIceSink.depth(e) - DeepSealFx.depth(e) + RisingRockFx.raised(e) + gp.x + StepHop.lift(e)
 	var at := off + (r.lean_offset() if r else Vector2.ZERO) + (bm[1] as Vector2) + (gt[2] as Vector2) * look(e) + Vector2(shake_px + windup_shake(e) + float(roar[2]), -lift)
 	at += off.rotated(float(roar[0]) + tied.x) - off + PilsalLassoBody.foot_shift(e, absf(off.y))  # 젖힘은 발을 축으로 (몸 가운데를 축으로 돌리면 발이 미끄러진다)
 	var col := flash_color(e)

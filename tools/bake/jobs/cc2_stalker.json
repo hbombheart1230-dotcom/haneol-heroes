@@ -2,6 +2,7 @@
   "name": "cc2_stalker",
   "model": "res://assets/models/meshy/cc2_stalker/web.glb",
   "ortho_size": 3.0,
+  "stride_m": 4.275,
   "frame": 160,
   "style": "ink",
   "ink": {
@@ -27,10 +28,10 @@
     {
       "key": "run",
       "lift": -1.3,
-      "src": "Walk_Fight_Forward",
-      "from": "res://assets/models/meshy/waegun_heavy/animated.glb",
-      "frames": 8,
-      "fps": 8.0,
+      "src": "Run 2",
+      "from": "res://assets/models/meshy/waegun_soldier/animated.glb",
+      "frames": 12,
+      "fps": 17.0,
       "loop": true,
       "aim": true
     },
