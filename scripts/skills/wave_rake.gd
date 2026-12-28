@@ -53,10 +53,13 @@ var _fx_call: Array[Callable] = []
 var _age: float = 0.0
 var _sound_i: int = 0
 var _gen := 0  ## 태어난 구역의 번호 (CastLife)
+var _settled := 0  ## 태어난 때의 CastLife.settled
 
 
 func _ready() -> void:
 	_gen = CastLife.zone_of(ctx)
+	_settled = CastLife.settled
+	process_mode = Node.PROCESS_MODE_PAUSABLE  # 부모 Main은 ALWAYS: 패 화면·설정으로 멈춘 동안 치고 벼락을 쌓지 않게 (33)
 
 
 ## 총 피해·총 넉백을 n타로 나눈다: 앞 타들은 1, 마지막 타는 last_weight 비중. 앞 타 밀기는 push_share를 나눠, 나머지는 마지막에.
@@ -179,7 +182,7 @@ func on_caught(hb: HurtBox2D) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if CastLife.over(ctx, _gen):  # 영웅이 쓰러졌거나 구역을 넘겼다: 남은 타·박자를 버린다
+	if CastLife.over(ctx, _gen) or (_settled != CastLife.settled and not wave_alive):  # 영웅이 쓰러졌거나 구역을 넘겼거나, 싸움이 비고 패가 열렸다: 남은 타·박자를 버린다
 		cancel()
 		return
 	_age += delta

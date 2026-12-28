@@ -31,6 +31,12 @@ var links: Array = []  # {from: 이어 준 적 | null, to: 적, a, b: 마지막�
 func _ready() -> void:
 	super()
 	_next = wait
+	add_to_group(CastLife.RUN_OUT)
+
+
+## 싸움이 비고 패가 열렸다 (CastLife.settle): 이을 적이 없다.
+func run_out() -> void:
+	queue_free()
 
 
 func _physics_process(delta: float) -> void:
