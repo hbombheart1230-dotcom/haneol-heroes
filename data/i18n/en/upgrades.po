@@ -343,8 +343,8 @@ msgid "풀벌레가 두 입 더 물고, 마지막에 톡 터진다\n(마지막 �
 msgstr "+2 bites, and the last one bursts in ink\n(insects stay 1.5s longer)"
 
 #: data/upgrades/shin_saimdang.tres:title
-msgid "풀벌레 · 나비 하나 더"
-msgstr "Swarm · One More Butterfly"
+msgid "풀벌레 · 더 물기"
+msgstr "Swarm · More Bites"
 
 #: data/upgrades/shin_saimdang.tres:description
 msgid "무는 횟수 +1"
@@ -1127,8 +1127,8 @@ msgstr "The broken ground heaves\noutward (70% damage)"
 msgid "벌레가 한 마리 더 나온다"
 msgstr "+1 insect joins the swarm"
 
-msgid "작은 나비가 하나 더 따라가 문다"
-msgstr "One more small butterfly joins and bites"
+msgid "작은 나비가 따라와 더 문다"
+msgstr "A small butterfly follows and keeps biting"
 
 msgid "먹이 한 번 더 번진다"
 msgstr "Ink spreads once more"
@@ -1460,8 +1460,8 @@ msgstr "The shade lingers"
 msgid "한 마리 더"
 msgstr "1 more critter"
 
-msgid "나비 하나 더"
-msgstr "1 more butterfly"
+msgid "더 물기"
+msgstr "More Bites"
 
 msgid "화폭이 더 넓어진다"
 msgstr "Scroll grows wider"
