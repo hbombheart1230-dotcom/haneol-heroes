@@ -295,10 +295,12 @@ func _draw_card(i: int, k: float) -> void:
 		_draw_pair(r, pair, k)
 
 
-## 기술 패는 기술 단추와 같은 그림, 나머지는 제 그림.
+## 패마다 제 그림 (34, 29판까지처럼: 넓게와 많이가 다른 그림). 없으면 기술 단추 그림.
 func icon_of(u: UpgradeDef) -> Texture2D:
+	if u.icon:
+		return u.icon
 	var sk := SkillRows.skill_of(build, u)
-	return sk.icon if sk and sk.icon else u.icon
+	return sk.icon if sk else null
 
 
 ## 점: 기술 패는 넓게 셋 + 많이 셋 (이 패가 켤 점만 숨 쉬듯), 나머지는 셋.
