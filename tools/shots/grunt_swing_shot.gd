@@ -64,7 +64,7 @@ func _run() -> void:
 		await process_frame
 		await RenderingServer.frame_post_draw
 		var img := root.get_texture().get_image()
-		var c := Vector2i(root.get_canvas_transform() * player.global_position) if root.get_canvas_transform() != Transform2D.IDENTITY else img.get_size() / 2
+		var c := Vector2i(player.get_global_transform_with_canvas().origin * Vector2(img.get_size()) / root.get_visible_rect().size)
 		c = c.clamp(Vector2i(SIZE, SIZE) / 2, img.get_size() - Vector2i(SIZE, SIZE) / 2)
 		img.get_region(Rect2i(c - Vector2i(SIZE, SIZE) / 2, Vector2i(SIZE, SIZE))).save_png("%s/clip/f_%03d.png" % [a[0], n])
 		times.append(str(roundi(n * 1000.0 / 60.0)))

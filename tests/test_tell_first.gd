@@ -84,6 +84,7 @@ func test_outside_everything_and_big_foes_stay_as_before() -> void:
 	_foe(p, "chaser", Vector2(0, 0), 0.4)
 	var big := _foe(p, "waegun_heavy", Vector2(200, 5), 0.6)
 	assert_bool(TelegraphOverlap.is_grunt(big)).is_false()
+	assert_float(TellFirst.fill(big)).is_equal(Enemy.ai_data().tell_near_fill_alpha)
 	assert_float(TellFirst.alpha(big)).is_equal(1.0)
 
 

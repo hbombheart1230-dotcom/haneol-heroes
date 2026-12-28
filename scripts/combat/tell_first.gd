@@ -24,6 +24,11 @@ static func near(e: Enemy) -> int:
 	return 2 if _soon(e) else 1
 
 
+## 영웅 가까운 채움의 진하기 목표: 먼저 칠 졸병 예고만 짙게. 넓은 중장·대장 예고까지 짙게 하면 영웅과 적의 몸짓이 붉게 덮인다.
+static func fill(e: Enemy) -> float:
+	return TelegraphStyleData.default().first_fill if TelegraphOverlap.is_grunt(e) and near(e) > 0 else Enemy.ai_data().tell_near_fill_alpha
+
+
 static func is_on() -> bool:
 	return TelegraphStyleData.default().first_width > 1.0
 
@@ -91,4 +96,4 @@ static func grow(pts: PackedVector2Array, want: float) -> float:
 	var box := Rect2(pts[0], Vector2.ZERO)
 	for p in pts:
 		box = box.expand(p)
-	return clampf(want, 0.0, minf(box.size.x, box.size.y) * 0.2)
+	return clampf(want, 0.0, minf(box.size.x, box.size.y) * TelegraphStyleData.default().first_grow_cap)

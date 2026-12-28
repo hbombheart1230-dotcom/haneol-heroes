@@ -10,15 +10,23 @@ func _initialize() -> void:
 
 
 func _process(_delta: float) -> bool:  # 도구가 멎으면 스스로 끝낸다
-	return Time.get_ticks_msec() > 480000
+	return Time.get_ticks_msec() > 900000
 
 
 func _run() -> void:
 	var a := OS.get_cmdline_user_args()
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_tell_%d.cfg" % OS.get_process_id()
 	DirAccess.make_dir_recursive_absolute(a[0])
-	for i in range(1, a.size()):
-		await _scene(a[0], i, a[i].split(":"))
+	if a.size() > 2 and not a[1].is_valid_int():  # 무대마다 새로 띄운다 (한 실행에서 무대를 바꾸면 앞 무대 바닥이 남는다)
+		for i in range(1, a.size()):
+			var said := []
+			OS.execute(OS.get_executable_path(), ["--path", ProjectSettings.globalize_path("res://"), "--resolution", "%dx%d" % [root.size.x, root.size.y],
+				"-s", "res://tools/shots/tell_first_shot.gd", "--", a[0], str(i), a[i]], said, true)
+			for line: String in "".join(said).split("\n"):
+				if line.contains("[tell-first]") or line.contains("ERROR"):
+					print(line)
+	else:
+		await _scene(a[0], int(a[1]), a[2].split(":"))
 	quit()
 
 

@@ -38,7 +38,7 @@ func _process(_delta: float) -> void:
 func _rank() -> void:
 	var s := TelegraphStyleData.default()
 	var a := TellFirst.alpha(enemy)
-	var fill := s.first_fill if TellFirst.near(enemy) > 0 else Enemy.ai_data().tell_near_fill_alpha
+	var fill := TellFirst.fill(enemy)
 	if _serial != enemy.attack.windup_serial:
 		_serial = enemy.attack.windup_serial
 	else:
