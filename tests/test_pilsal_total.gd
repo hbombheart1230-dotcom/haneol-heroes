@@ -1,8 +1,9 @@
 extends GdUnitTestSuite
-## 대장 필살 '다 맞으면' 합 (사용자 12-14 "대장 필살기는 50%로 하자, 어려움·지옥에 높일 거를 남겨 둬야지"):
-## 가득 찬 체력에서 큰 박자 사슬의 모든 고리를 맞으면 주인 영웅 최대 체력의 약 50%가 빠진다 (보통; 어려움 65·지옥 80, pilsal_level_mult).
+## 대장 필살 '다 맞으면' 합 = 표시 안에서 다 맞았을 때의 합 (사용자 12-14 "대장 필살기는 50%로 하자, 어려움·지옥에 높일 거를 남겨 둬야지"):
+## 가득 찬 체력에서 큰 박자 사슬의 모든 고리를 그 예고(본 공격 자리나 함께 깔린 표시) 안에서 맞으면 주인 영웅 최대 체력의 약 50%가 빠진다 (보통; 어려움 65·지옥 80, pilsal_level_mult).
 ## 사슬 한 타 = roundi(최대 체력 × BossFrame.chain_frac) — 데이터 피해로 올리지 않는다 (BossFrame.hit_damage).
-## 피해 없는 고리(부르기·자세 잡기)도 영웅이 영역 안이면 같은 몫으로 맞는다 → 고리 수 전체로 나눈다.
+## 반지름 0인 고리는 본 공격이 아무도 안 치고 표시만 친다 (37): 표시 밖에 서 있던 영웅은 이 합보다 덜 깎이는 것이 맞다.
+## 칠 자리가 없는 고리(반지름 0에 표시도 없음)는 합에 안 들고, 사슬에 있으면 실패한다.
 ## 와키자카(피하기 시험 틀): 잡기가 맞으면 곧장 마지막 칼 (잡기 + 칼), 잡기를 피하면 빠른 두 타 + 칼 — 큰 쪽이 50%.
 ## [pilsal-total] 줄 (보고용): 고리마다 몫과 합.
 
@@ -36,10 +37,17 @@ static func links(bb: BigBeatData) -> Array[EnemyAttackData]:
 	return out
 
 
-## 고리들을 다 맞은 합 (최대 체력 hp 대비 몫).
+## 이 고리의 예고 안에서 맞을 수 있나: 본 공격에 넓이가 있거나, 함께 깔린 표시가 있다.
+static func lands(d: EnemyAttackData) -> bool:
+	return d.kind != EnemyAttackData.Kind.SLAM or d.radius > 0.0 or d.marks != null
+
+
+## 고리마다 그 예고 안에서 맞은 합 (최대 체력 hp 대비 몫). 표시의 피해는 그 공격의 몫과 같다 (BossMark.spawn → damage_for).
 static func total(f: BossFrameData, ls: Array, hp: int, mode: int = 0) -> float:
 	var sum := 0
 	for d: EnemyAttackData in ls:
+		if not lands(d):
+			continue
 		sum += roundi(hp * BossFrame.chain_frac(f, d) * BossFrame.level_mult(f, mode))
 	return float(sum) / hp
 
@@ -67,6 +75,8 @@ func test_every_commander_pilsal_takes_half_on_normal() -> void:
 
 
 func _check(name: String, f: BossFrameData, ls: Array[EnemyAttackData], hero: String) -> void:
+	for d in ls:
+		assert_bool(lands(d)).override_failure_message("%s: 예고 없는 고리" % name).is_true()
 	var hp := _hp(hero)
 	var paths := {"all": ls}
 	if f.pilsal_dodge:  # 잡기가 맞으면 곧장 칼 / 잡기를 피하면 나머지

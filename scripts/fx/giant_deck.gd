@@ -101,6 +101,8 @@ func _process(_delta: float) -> void:
 		_low_a = low_a
 		_show(_low, low_a)
 		_show(_high, 1.0 - low_a)
+	if giant.data.deck_floor:
+		_leave(BossFall.on(giant.boss))
 	var floats := giant.data.deck_floor == null  # 갑판으로 이은 뱃전은 난간만 내려간다: 영웅이 선 널은 그대로
 	var at := giant.data.deck_offset + Vector2(0.0, giant.data.sink_px * k if floats else 0.0)
 	if on_floor:  # 무대 좌표 (무대 노드는 원점이지만 혹시 옮겨도)
@@ -116,6 +118,17 @@ func _process(_delta: float) -> void:
 		for c in _cannons:
 			if c.visible != fire:
 				c.visible = fire
+
+
+## 대장이 쓰러져 몸이 사라질 때 뱃전도 물러나 기함 계단이 드러난다 (전에는 몸 노드가 지워지는 순간 한 번에 사라졌다).
+func _leave(f: BossFall) -> void:
+	var k := f.after_rest(giant.data.deck_floor.leave_time) if f else 0.0
+	if k <= 0.0:
+		return
+	for sp: Sprite2D in [_high, _low]:
+		var m := sp.material as ShaderMaterial
+		if m and sp.visible:
+			giant.data.deck_floor.leave(m, sp == _low, k, giant.data.deck_floor.drop * _low_a if sp == _high else 0.0)
 
 
 ## 갈고리 공격: 예고 동안은 우두머리 손에서 겨눈 쪽으로 흔들고, 친 뒤 회복 동안은 줄 끝에 박혔다 사라진다.
