@@ -109,6 +109,30 @@ func test_the_answer_only_for_the_hand() -> void:
 		_drop()
 
 
+## 풀어낸 순간 안내 글 자리에 "해냈다" 글이 갈아 끼워진다. 그 사이 다른 글이 떠 있으면 안 건드리고, 안내를 거둔 난이도에서는 안 뜬다.
+func test_the_win_word_takes_the_place_of_the_order() -> void:
+	for n: String in ["oidang", "murongxi", "shimazu", "galdahap"]:
+		var text := FileAccess.get_file_as_string("res://data/enemies/frenzy_skill/%s.tres" % n)
+		assert_str(text).override_failure_message(n).contains("win_word = \"")
+	for how: String in ["order", "other", "quiet"]:
+		var b := _open(load(WAKI), false, false)
+		var look := BossDebuffData.new()
+		look.word = "내달아라!"
+		look.win_word = "빠져나왔다!"
+		var c: DashCue = auto_free(DashCue.new())
+		c.hint = HintRule.new(2 if how == "quiet" else 0, how != "quiet")
+		c.look = look
+		c.legs = LassoLegs.new(b)
+		BigBeatCueView.stagger(b, "다른 글" if how == "other" else look.word, 2.0, 60, 0.2)
+		c._won(b, player)
+		var v := BigBeatCueView.of(b)
+		assert_str(v.stagger_word).override_failure_message(how).is_equal({"order": "빠져나왔다!", "other": "다른 글", "quiet": "내달아라!"}[how])
+		if how == "quiet":
+			assert_float(v._done).is_less_equal(0.25)
+		BigBeatCueView.dismiss(b)
+		_drop()
+
+
 ## 사슬은 멀 때만: 가까우면 다른 수로 바꾸고, 제 거리면 그대로, 어떤 경우에도 멈춰 서지 않는다.
 func test_no_chain_in_the_face() -> void:
 	for last in [-1, 0, 5, 6]:

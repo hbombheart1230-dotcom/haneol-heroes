@@ -1620,6 +1620,10 @@ msgstr "Grab and Hurl"
 msgid "내달아 빠져나와라!"
 msgstr "Dash to break free!"
 
+#: data/enemies/frenzy_skill/galdahap.tres
+msgid "빠져나왔다!"
+msgstr "Broke free!"
+
 #: data/enemies/frenzy_skill/mukpo.tres
 msgid "꿀 벼락"
 msgstr "Honey Drop"
@@ -1636,6 +1640,10 @@ msgstr "Powder Smoke"
 msgid "연기에 앞이 막혔다! 내달아라!"
 msgstr "Blinded by smoke! Dash through!"
 
+#: data/enemies/frenzy_skill/shimazu.tres
+msgid "연기를 헤쳤다!"
+msgstr "Through the smoke!"
+
 #: data/enemies/frenzy_skill/murongxi.tres
 msgid "눈보라 장막"
 msgstr "Blizzard Veil"
@@ -1643,6 +1651,10 @@ msgstr "Blizzard Veil"
 #: data/enemies/frenzy_skill/murongxi.tres
 msgid "눈에 앞이 막혔다! 화살표로!"
 msgstr "Blinded by snow! Follow the arrows!"
+
+#: data/enemies/frenzy_skill/murongxi.tres
+msgid "앞이 트였다!"
+msgstr "The way is clear!"
 
 #: data/enemies/frenzy_skill/jungnim.tres
 msgid "독풀 돋우기"
@@ -1657,8 +1669,12 @@ msgid "배 튕기기"
 msgstr "Belly Bounce"
 
 #: data/enemies/frenzy_skill/oidang.tres
-msgid "튕겨 나가면 내달아라!"
-msgstr "Knocked away? Dash!"
+msgid "튕기면 내달아 멈춰라!"
+msgstr "Bounced? Dash to stop!"
+
+#: data/enemies/frenzy_skill/oidang.tres
+msgid "멈춰 섰다!"
+msgstr "Stopped!"
 
 #: data/combat/pilsal_mix_kurushima.tres:label
 msgid "태풍 물살"

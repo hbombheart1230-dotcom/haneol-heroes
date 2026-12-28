@@ -38,6 +38,7 @@ enum Kind { TETHER, SWALLOW, WET, BLIND, GRASS, FLING, DRAG, CAGE, FUSE, GRAB, S
 @export var word_lead: float = 0.0  ## 0보다 크면 치기 이만큼 앞(초), 예고 때 글을 미리 띄운다: 걸린 뒤가 짧아 읽을 틈이 없는 것 (오이당 튕기기)
 @export var word_px: int = 84
 @export var word_y: float = 0.2  ## 화면 높이의 몫
+@export var win_word: String = ""  ## 제 손으로 풀어낸 순간 그 자리에 갈아 끼우는 글 (12-28 처음 보는 눈 둘 "해냈다는 표시가 없다"). 비면 있던 글만 걷는다
 @export_group("계속 끌기 (TETHER)")
 ## 끌려가는 거리(px, 가만히 있을 때) · 걸린 동안 걷기 배율 (반대로 걸으면 그만큼 덜 끌림) · 끊었을 때 대장이 비틀거리는 시간(초).
 @export var pull_px: PackedFloat32Array = PackedFloat32Array([200.0, 340.0, 440.0])

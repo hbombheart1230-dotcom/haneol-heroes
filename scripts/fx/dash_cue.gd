@@ -157,7 +157,10 @@ func _won(e: Enemy, p: Player) -> void:
 	_spot = legs.waist(p)
 	_trail.follow(_spot)
 	if e and look:
-		BigBeatCueView.fold(e, look.word, 0.25)
+		if look.win_word != "" and hint.word():
+			BigBeatCueView.answer(e, look.word, look.win_word, HintRule.DATA.win_word_time, look.word_px, look.word_y)
+		else:
+			BigBeatCueView.fold(e, look.word, 0.25)
 
 
 ## 풀어낸 답: 화살촉 하나가 앞으로 쏘아져 나가고, 떠난 자리에서 영웅까지 던져진 몸과 같은 붓결(FlingWind)이 따라붙었다 마른다.

@@ -71,6 +71,7 @@ static func _of(v: Resource, out: Array) -> void:
 			_put(out, d.dodged_text, BigBeatCueView.TIP_PX, 10)
 	elif v is BossDebuffData:
 		_put(out, (v as BossDebuffData).word, (v as BossDebuffData).word_px)
+		_put(out, (v as BossDebuffData).win_word, (v as BossDebuffData).word_px)
 	elif v is BossFlagData:
 		_flag(out, v as BossFlagData, (v as BossFlagData).prompt_text)
 	elif v is BossFrameData:

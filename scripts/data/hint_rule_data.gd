@@ -29,3 +29,5 @@ extends Resource
 @export var win_time: float = 0.36
 ## 화살촉이 쏘아져 나가는 px.
 @export var win_px: float = 230.0
+## 풀어냈다는 글(BossDebuffData.win_word)이 떠 있는 시간(초).
+@export var win_word_time: float = 0.9
