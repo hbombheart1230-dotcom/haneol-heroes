@@ -37,6 +37,46 @@ func test_swarm_capped_and_frees() -> void:
 	assert_int(CritterSwarm.alive()).is_equal(0)
 
 
+## 패를 고르면 부르는 순간 보이는 나비가 줄지 않는다 (12-28: 0장 여섯이 첫 장에서 셋이 됐다). 무는 벌레가 여섯이면 그림 나비는 없다.
+func test_more_cards_never_show_fewer_bugs() -> void:
+	var p := Player.new()
+	p.hero = (load(SA) as HeroData).duplicate_deep(Resource.DEEP_DUPLICATE_INTERNAL)
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	add_child(auto_free(p))
+	var c := SkillContext.new()
+	c.player = p
+	c.world = self
+	c.hit_stop_enabled = false
+	c.enemy_source = func() -> Array: return []
+	var s := p.hero.kit.tap as CritterSkill
+	for order: Array in [["wide", "wide", "wide", "many", "many", "many"], ["many", "many", "many", "wide", "wide", "wide"], ["many", "wide", "many", "wide", "many", "wide"]]:
+		s.count = s.count_base
+		s.max_alive = 20
+		s.long_cards = 0
+		s.bites = s.bites_base
+		var before := 0
+		for n in order.size() + 1:
+			if n > 0 and order[n - 1] == "wide":
+				s.count += 1
+			elif n > 0:
+				s.long_cards += 1
+				s.bites += s.long_bites
+			CritterSwarm.reset()
+			s.cast(c, 0.0)
+			var real := get_tree().get_nodes_in_group(CritterSkill.GROUP)
+			var drawn := get_children().filter(func(x: Node) -> bool: return x is CritterSwarm)
+			var shown: int = real.size() + drawn.reduce(func(k: int, w: CritterSwarm) -> int: return k + w.count, 0)
+			assert_int(real.size()).is_equal(s.count + s.long_cards)  # 무는 벌레 수는 그대로
+			assert_int(shown).override_failure_message("%s %d장" % [order, n]).is_greater_equal(maxi(before, s.count_base + s.swarm_extra))
+			if real.size() >= s.count_base + s.swarm_extra:
+				assert_array(drawn).is_empty()
+			before = shown
+			for x: Node in real + drawn:
+				x.free()
+
+
 func test_critter_trail_is_bounded() -> void:
 	var c := SummonCritter.new()
 	c.trail_points = 5
