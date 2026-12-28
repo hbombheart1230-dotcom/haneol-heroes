@@ -39,7 +39,7 @@ static func strike(e: Enemy) -> bool:
 	var fr := EnemyAttackFx.frame_of(e.data, e.data.attack_fx)
 	var tier := fr.tier(SkillGrowthData.mode) if fr else 0
 	if fr:
-		Feedback.shake(float(fr.ratio(tier)["shake"]))
+		StrikeLead.at_hit(func() -> void: Feedback.shake(float(fr.ratio(tier)["shake"])))
 	var a := e.attack
 	var side := 1.0 if int(d.get_meta(BossFrenzySkill.MARK, 0)) % 2 == 0 else -1.0
 	var origin := a.aim_origin if a.aim_origin != Vector2.ZERO else e.global_position

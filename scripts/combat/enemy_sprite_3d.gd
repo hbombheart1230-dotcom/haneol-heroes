@@ -301,7 +301,7 @@ static func sync(e: Enemy, anim: String, face: Vector2, frame_driven: bool) -> v
 			a.state == EnemyAttack.State.RECOVER, wr.x, wr.y)
 		rig.play_body(key, false, maxf(t - float(clip.get("start", 0.0)), 0.0), 0.0)
 	elif key != anim and bool(clip.get("loop", false)):  # 3D만의 되풀이 동작 (덮치기 달리기 등): 시트 칸이 멈춰 있어도 돈다
-		rig.play_body(key, false, -1.0, 0.0 if a and LateStop.stopped(a) else 1.0)  # 지옥 늦춤: 달리던 다리도 멎는다
+		rig.play_body(key, false, -1.0, 0.0 if a and (LateStop.stopped(a) or SlamBeat.still(e)) else 1.0)  # 지옥 늦춤·튀어나가기 직전의 숨: 달리던 다리도 멎는다
 	elif key == "run":
 		var k := move_clip(e, l)
 		rig.play_body(k, false, -1.0, run_rate(e, l, l.walk_px_per_sec if k == "walk" else -1.0))

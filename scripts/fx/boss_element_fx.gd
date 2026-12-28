@@ -48,7 +48,7 @@ static func gather(e: Enemy, fx: EnemyFxSet, tier: int, size_k: float) -> bool:
 static func spread(lines: Array[ElementStrokeFx], a: EnemyAttack) -> void:
 	if lines.size() < 2 or a == null:
 		return
-	var span := maxf(a.windup_left() - lines[0].data.life(), 0.0)
+	var span := maxf(a.windup_left() - lines[0].data.life() - (StrikeLead.LEAD if a.data.radius >= SlamBeat.MIN_R else 0.0), 0.0)  # 큰 한 방: 마지막 숨 동안은 기운도 멎는다
 	for i in lines.size():
 		lines[i].delay = span * i / (lines.size() - 1)
 		lines[i].wait_for = weakref(a)
