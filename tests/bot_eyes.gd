@@ -35,7 +35,7 @@ static func update(sim: BossSim, list: Array, now: float) -> Array:
 	BotRun.begin()
 	for a: EnemyAttack in _info.keys():
 		var inf: Dictionary = _info[a]
-		if BotRun.keep(inf["e"], a, inf, p, now):
+		if BotRun.keep(inf["e"], a, inf, sim.player, now):
 			continue  # 달려오는 돌진: 몸이 닿을 때까지 그대로 본다 (12-28)
 		if a.state != EnemyAttack.State.WINDUP or not is_instance_valid(inf["e"]):
 			BotMetrics.telegraph_end(inf, a, p)
