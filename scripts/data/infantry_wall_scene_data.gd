@@ -10,9 +10,10 @@ extends SetPieceSceneData
 @export var rests: PackedFloat32Array = PackedFloat32Array([0.74, 0.48, 0.22])  ## 화면에 졸병이 없을 때 무리마다 겨누는 높이 (화면 몫)
 @export var first_u: float = -2.2  ## 가장 이르게 뛰어드는 때
 @export var start_late: float = 0.12  ## 무리 안에서 서로 어긋나는 폭 (초)
-@export var early: PackedFloat32Array = PackedFloat32Array([0.6, 0.34, 0.13])  ## 무리마다 내지르기 이만큼 앞서 멈춰 웅크린다 (들어온 차례가 보이게)
+@export var early: PackedFloat32Array = PackedFloat32Array([0.48, 0.3, 0.13])  ## 무리마다 내지르기 이만큼 앞서 멈춰 웅크린다 (들어온 차례가 보이게)
 @export var speed: Vector2 = Vector2(840.0, 1080.0)  ## 달리는 빠르기, 늦었을 때의 한도 (px/초: 초당 다섯 걸음)
 @export var side_speed: float = 240.0  ## 옆으로 비키는 한도 (px/초: 디딘 발이 안 끌리는 만큼)
+@export var hero_room: Vector3 = Vector3(105.0, 90.0, 160.0)  ## 영웅 곁 멈춰 서지 않는 자리: 옆 · 위 · 아래 (px, 발 자리끼리). 아래쪽에 서면 영웅이 그 어깨에 올라선 것처럼 보인다
 @export var hero_clear: float = 105.0  ## 영웅 둘레 이만큼은 비운다 (px)
 @export var apart: float = 95.0  ## 나란히 선 군사 사이 (px)
 @export var behind: Vector2 = Vector2(70.0, 190.0)  ## 맡을 적이 없는 군사와 깃발이 앞줄보다 물러서는 px (가장 적게·많이)
@@ -23,9 +24,8 @@ extends SetPieceSceneData
 @export var ready: float = 0.16  ## 적어도 이만큼 앞서 멈춰 딛는다 (초)
 @export var back: float = 0.13  ## 내지르기 앞서 창을 당기는 시간
 @export var crouch: float = 0.07  ## 창을 당길 때 몸을 낮추는 몫
-@export var hold_out: float = 0.22  ## 내지른 채 있는 시간
-@export var stay: float = 0.3  ## 그 뒤 창을 세우고 서 있는 시간 (적어도)
-@export var leave_u: float = 0.32  ## 위로 달려 나가기 시작하는 때 (아무리 일러도), 무리마다 0.08초씩 늦게
+@export var hold_out: float = 0.2  ## 내지른 채 있는 시간
+@export var stay: Vector2 = Vector2(0.12, 0.24)  ## 그 뒤 창을 세우고 서 있는 시간 (군사마다 이 사이)
 @export var fade: Vector2 = Vector2(0.18, 0.4)  ## 달려 나가며 옅어지기 시작·끝 (초)
 @export var streak_tex: Texture2D  ## 창끝에서 뻗는 붓 획 (ink_streak)
 @export var streak: Vector3 = Vector3(140.0, 14.0, 0.2)  ## 길이·가장 굵은 폭(px)·시간(초)

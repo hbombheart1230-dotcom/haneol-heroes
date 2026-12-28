@@ -121,7 +121,7 @@ func test_they_arrive_plant_and_then_thrust() -> void:
 			assert_int(Plan.pose(d, m, m.hit - d.back * 0.5)).is_equal(Plan.Pose.BACK)
 			assert_int(Plan.pose(d, m, m.hit)).is_equal(Plan.Pose.THRUST)
 			var off := Plan.off_u(d, m)
-			assert_float(off - m.hit - d.hold_out).override_failure_message("세우고 서 있다가 나간다").is_greater(0.29)
+			assert_float(off - m.hit).override_failure_message("내지르고 잠깐만 섰다가 나간다").is_between(0.3, 0.45)
 			assert_int(Plan.pose(d, m, off - 0.05)).is_equal(Plan.Pose.GUARD)
 			assert_float(Plan.seen(d, m, off)).is_equal(1.0)
 			assert_float(Plan.seen(d, m, d.after)).override_failure_message("장면이 끝나기 전에 다 나간다").is_equal(0.0)
@@ -218,6 +218,34 @@ func test_a_man_pushed_aside_by_the_hero_does_not_stab_beside() -> void:
 			ev.host.free()
 			for e in get_tree().get_nodes_in_group(Enemy.GROUP):
 				e.free()
+
+
+## 영웅과 겹쳐 서 있는 군사는 없다 (12-29 메인: 영웅이 깃발 군사 어깨에 올라탄 것처럼 보였다). 영웅이 어느 쪽으로 달려도 곧 비킨다.
+func test_no_man_stands_on_the_hero() -> void:
+	var d := _scene()
+	for go: Vector2 in [Vector2.ZERO, Vector2(340, 0), Vector2(-340, 0), Vector2(0, 340), Vector2(0, -340), Vector2(240, 240)]:
+		var ev := _event()
+		var hero := ev.host.player as Node2D
+		var v := ev.host.view_rect()
+		for k in 14:
+			_soldier(v.position + v.size * (Vector2(0.5, 0.5) + 0.4 * Vector2(sin(k * 2.4), cos(k * 1.7 + 0.6))))
+		ev.begin_warn()
+		var painter: RefCounted = ev.show_node._ships
+		var stood := 0
+		for k in range(-131, 72):
+			var u := k / 60.0
+			hero.global_position += go / 60.0
+			painter._march(u)
+			for m: InfantryWallPlan.Man in painter.men:
+				if not m.stood or m.off or Plan.seen(d, m, u) <= 0.0:
+					continue
+				stood += 1
+				var off := m.at - hero.global_position
+				assert_bool(absf(off.x) < 80.0 and off.y > -70.0 and off.y < 125.0).override_failure_message("영웅 %s u %.2f: 군사가 %s에 겹쳐 섬" % [go, u, off]).is_false()
+		assert_int(stood).is_greater(100)
+		ev.host.free()
+		for e in get_tree().get_nodes_in_group(Enemy.GROUP):
+			e.free()
 
 
 ## 영웅이 먼저 쓰러뜨린 졸병 자리에는 헛창질하지 않는다. 너무 늦게 들어와 못 닿을 졸병도 (흙먼지만).

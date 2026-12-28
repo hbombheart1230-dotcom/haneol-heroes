@@ -76,21 +76,26 @@ func _march(u: float) -> void:
 		for m in men:
 			if _clock >= InfantryWallPlan.off_u(d, m):
 				m.off = true
+			if m.off:
 				InfantryWallPlan.run(d, m, m.at + AHEAD * 400.0, _clock, dt, hero)
 				continue
 			if m.stood:
+				if InfantryWallPlan.crowds(d, m.at, hero, 0.8):  # 영웅이 다가왔다: 겹쳐 서 있지 않고 먼저 비킨다
+					m.off = true
+					m.left = _clock
+					m.waits = m.waits or _clock < m.hit
 				continue
-			var goal := InfantryWallPlan.stand(d, m)
+			var goal := InfantryWallPlan.beside(d, InfantryWallPlan.stand(d, m), hero)
 			if not m.out:
 				m.at = InfantryWallPlan.gate(d, m, goal, v)
 				if _clock < InfantryWallPlan.leaves(d, m, m.at.y - goal.y):
 					continue
 				m.out = true
 			m.stood = InfantryWallPlan.run(d, m, goal, _clock, dt, hero)
-			if m.stood and m.kind != 2 and absf(m.at.x - goal.x) >= MISS:  # 영웅을 비키느라 옆으로 밀렸다: 받치기만
+			if m.stood and m.kind != 2 and absf(m.at.x - InfantryWallPlan.stand(d, m).x) >= MISS:  # 영웅을 비키느라 옆으로 밀렸다: 받치기만
 				m.waits = true
 			if m.kind != 2 and not m.waits and _clock >= m.hit - 0.03 and not m.stood:
-				m.stood = m.at.distance_to(goal) < MISS
+				m.stood = m.at.distance_to(InfantryWallPlan.stand(d, m)) < MISS
 				if not m.stood:  # 못 닿았다: 헛창질 대신 마저 달려가 받친다
 					m.waits = true
 	for g in _shook.size():
@@ -187,7 +192,7 @@ func _deal(u: float) -> void:
 		if m.out or m.foe:
 			continue
 		m.waits = true
-		InfantryWallPlan.back_up(d, m, line[m.group] if line[m.group] > -INF else low, taken, view())
+		InfantryWallPlan.back_up(d, m, line[m.group] if line[m.group] > -INF else low, taken, view(), _hero())
 		taken.append(InfantryWallPlan.stand(d, m))
 
 

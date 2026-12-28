@@ -22,6 +22,7 @@ class Man:
 	var out := false  ## 뛰어들었다
 	var stood := false  ## 멈춰 디뎠다
 	var off := false  ## 달려 나가는 중
+	var left := INF  ## 영웅이 다가와 먼저 비킨 때 (u)
 
 
 ## 군사 하나씩: 무리·종류·옆 자리. o = 화면 왼쪽 위 (월드).
@@ -101,7 +102,7 @@ static func place(d: InfantryWallSceneData, m: Man, aim: Vector2, taken: PackedV
 		m.flip = k % 2 == 1
 		m.aim = base + Vector2([0.0, -0.5, 0.5][k / 2] * d.apart, 0.0)
 		var at := stand(d, m)
-		var room := absf(at.x - hero.x) - 10.0 if absf(at.y - hero.y) < 90.0 else INF
+		var room := absf(at.x - hero.x) - 1000.0 if crowds(d, at, hero) else INF
 		for t in taken:
 			if absf(t.y - at.y) < 130.0:
 				room = minf(room, absf(t.x - at.x))
@@ -114,13 +115,26 @@ static func place(d: InfantryWallSceneData, m: Man, aim: Vector2, taken: PackedV
 	m.flip = side
 
 
+## at에 서면 영웅과 겹쳐 보이는가. part = 자리의 몫 (멈춘 뒤에는 조금 좁게 봐, 서자마자 비키지 않는다).
+static func crowds(d: InfantryWallSceneData, at: Vector2, hero: Vector2, part: float = 1.0) -> bool:
+	var off := at - hero
+	return absf(off.x) < d.hero_room.x * part and off.y > -d.hero_room.y * part and off.y < d.hero_room.z * part
+
+
+## 멈출 자리: 달리는 사이 영웅이 그리로 오면 옆으로 비켜 잡는다 (제 자리에서 가까운 쪽).
+static func beside(d: InfantryWallSceneData, goal: Vector2, hero: Vector2) -> Vector2:
+	if not crowds(d, goal, hero):
+		return goal
+	return Vector2(hero.x + d.hero_room.x * (1.0 if goal.x >= hero.x else -1.0), goal.y)
+
+
 ## 아직 뛰어들지 않은 군사가 나올 자리: 멈출 자리 바로 아래, 화면 밖.
 static func gate(d: InfantryWallSceneData, m: Man, goal: Vector2, v: Rect2) -> Vector2:
 	return Vector2(goal.x + 60.0 * (m.own - 0.5), maxf(v.end.y + d.crowd.size.y * m.size + 40.0 * m.own, goal.y + 60.0))
 
 
 ## 맡을 적이 없는 군사와 깃발: 앞줄(line = 무리의 가장 아래 적) 뒤, 화면 폭에서 가장 빈 자리에 선다.
-static func back_up(d: InfantryWallSceneData, m: Man, line: float, taken: PackedVector2Array, v: Rect2) -> void:
+static func back_up(d: InfantryWallSceneData, m: Man, line: float, taken: PackedVector2Array, v: Rect2, hero: Vector2) -> void:
 	var best := -INF
 	var aim := m.aim
 	for k in 9:
@@ -129,6 +143,8 @@ static func back_up(d: InfantryWallSceneData, m: Man, line: float, taken: Packed
 		var room := 260.0
 		for t in taken:
 			room = minf(room, Vector2(t.x - at.x, (t.y - at.y) * 0.6).length())
+		if crowds(d, at, hero):
+			room -= 1000.0
 		if room > best:
 			best = room
 			aim = m.aim
@@ -170,14 +186,14 @@ static func coil(d: InfantryWallSceneData, m: Man, u: float) -> float:
 	return clampf(t, 0.0, 1.0) if u < m.hit - 0.03 and m.kind != 2 and not m.waits else 0.0
 
 
-## 다 싸우고 위로 달려 나가기 시작하는 때.
+## 내지르고 잠깐 섰다가 위로 달려 나가기 시작하는 때: 제가 찌른 때부터 세어 저마다 다르다 (다 같이 굳어 있지 않게).
 static func off_u(d: InfantryWallSceneData, m: Man) -> float:
-	return maxf(minf(m.hit, 0.0) + d.hold_out + d.stay, d.leave_u + 0.08 * m.group) + 0.1 * m.own
+	return minf(m.hit, 0.0) + d.hold_out + lerpf(d.stay.x, d.stay.y, m.own)
 
 
 ## 보이는 몫 (0~1): 달려 나가며 옅어진다.
 static func seen(d: InfantryWallSceneData, m: Man, u: float) -> float:
-	return 1.0 - smoothstep(d.fade.x, d.fade.y, u - off_u(d, m))
+	return minf(1.0 - smoothstep(d.fade.x, d.fade.y, u - off_u(d, m)), 1.0 - smoothstep(0.0, 0.15, u - m.left))
 
 
 ## 이 바닥 그림(경로)에서 at이 물 위인가.
