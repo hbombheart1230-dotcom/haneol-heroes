@@ -112,9 +112,14 @@ func test_big_goes_before_grunts() -> void:
 func test_lone_grunts_rest_during_a_joint_attack() -> void:
 	var a := _foe("waegun_soldier", Vector2(80, 0))
 	var b := _foe("waegun_soldier", Vector2(0, 400))
-	_tell(a, 0.05, false)
+	_tell(a, 0.8, false)
 	assert_bool(TellTurn.together(a)).is_true()
 	assert_bool(TellTurn.holds(b)).is_true()
+	a.attack._timer = 0.05
+	_now += 0.05
+	assert_bool(TellTurn.holds(b)).is_false()  # 협공이 막 떨어질 때면 그 뒤에 칠 것은 예고해도 된다
+	a.attack._timer = 0.8
+	_now += 0.05
 	TellTurn.joining = true
 	assert_bool(TellTurn.holds(b)).is_false()
 	TellTurn.joining = false

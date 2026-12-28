@@ -10,6 +10,8 @@ extends Resource
 @export var big_beat: PackedFloat32Array = PackedFloat32Array([0.65, 0.5, 0.42])
 ## 새 도형이 이미 뜬 도형과 겹치면, 앞 것이 칠 때까지 이만큼(초) 넘게 남은 동안은 시작하지 않는다.
 @export var place_left: PackedFloat32Array = PackedFloat32Array([0.2, 0.3, 0.35])
+## 협공이 떠 있으면 졸병은 그것이 떨어지고 이만큼(초) 넘게 지나 칠 예고만 시작한다 (다 쉬면 줄이 많은 한산·노량에서 졸병이 절반만 쳤다, 12-29 재기).
+@export var joint_gap: PackedFloat32Array = PackedFloat32Array([0.3, 0.25, 0.2])
 ## 동시에 뜨는 큰 몸 예고 수 · 저 혼자 치는 졸병 예고 수.
 @export var big_cap: PackedInt32Array = PackedInt32Array([2, 3, 4])
 @export var grunt_cap: PackedInt32Array = PackedInt32Array([2, 3, 3])

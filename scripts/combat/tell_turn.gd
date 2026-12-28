@@ -95,8 +95,8 @@ static func _wait(e: Enemy, p: Player, big: bool, waited: float, d: TellTurnData
 			if CommanderSpacing.clashes(mine, theirs, d.clash):
 				return true
 			continue
-		if not big and together(o):
-			return true  # 협공이 떠 있는 동안 저 혼자 치는 졸병은 쉰다
+		if not big and together(o) and mine - theirs < d.at(d.joint_gap, mode):
+			return true  # 협공이 떠 있는 동안 저 혼자 치는 졸병은 쉰다: 협공이 떨어진 뒤에 칠 것만 미리 예고한다
 		if CommanderSpacing.clashes(mine, theirs, d.at(d.big_beat if big and o_big else d.grunt_beat, mode)):
 			return true
 		if theirs > d.at(d.place_left, mode) and not e.attack.is_shoot() and not o.attack.is_shoot() and CommanderTurn.overlaps(e, p, o.attack):
