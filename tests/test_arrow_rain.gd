@@ -179,7 +179,6 @@ func test_scene_draws_to_the_end_and_rests() -> void:
 	var ev := _event()
 	ev.begin_warn()
 	var show := ev.show_node
-	show.set_physics_process(false)  # 제 틱이 그린 뒤에 끼어들면 센 수(stamps)가 0으로 돌아간다: 틱은 시험이 직접 부른다
 	for u: float in [-2.2, -1.5, -0.6]:
 		ev.clock.warn = -u
 		show._physics_process(0.0)
