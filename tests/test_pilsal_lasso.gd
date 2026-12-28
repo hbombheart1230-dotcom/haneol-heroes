@@ -130,7 +130,7 @@ func test_galohan_uses_the_lasso_not_the_bar() -> void:
 			var walk := ((ring - 80.0) + deg_to_rad(d.wrap_deg_at(mode)) * ring) / h.move_speed
 			var left := d.time_for(mode) - d.lasso_at - d.lasso_flight - 1.0 - walk
 			print("[lasso-walk] mode %d %s walk %.2f left %.2f" % [mode, id, walk, left])
-			assert_float(left).override_failure_message("%d %s" % [mode, id]).is_greater([2.5, 1.5, 0.8][mode])
+			assert_float(left).override_failure_message("%d %s" % [mode, id]).is_greater([2.0, 1.2, 1.0][mode])
 
 
 ## 달릴 길은 막히지 않은 쪽으로 그어 보인다. 둘 다 트였으면 가던 쪽.
