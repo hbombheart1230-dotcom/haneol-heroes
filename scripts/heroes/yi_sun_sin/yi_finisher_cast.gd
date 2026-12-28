@@ -47,7 +47,7 @@ static func cast(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: Vect
 		if en.get_instance_id() == last_id:
 			if f.bite_at_apex and bite:
 				ctx.finisher_bite = bite
-		if not braided:  # 꽈배기는 마지막 용이 민다
+		if not braided and not (s.bite_reach > 0.0 and targets.size() == 1):  # 꽈배기는 마지막 용이 민다. 무는 용이 곧 물 하나뿐인 적은 밀지 않는다 (밀면 큰 물기가 헛문다, 미는 것은 큰 물기가)
 			ComboSteps.push_out(en, center, s.launch_px, s.knockback)
 		return ctx.hit(en, AnswerSplit.dmg(shared, en, s.dmg_on(en, s.damage))), window, delays)
 
