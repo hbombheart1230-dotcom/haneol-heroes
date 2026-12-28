@@ -73,12 +73,13 @@ static func forks(width: float, n: int) -> int:
 
 
 ## k번째 곁벼락의 자리: 줄기의 한 점에서 갈라져, 가장 먼 데가 맞는 폭의 끝(길 반 폭) 안이다. 좌우 번갈아, 셋째·넷째는 조금 안쪽.
+## 벽에 막혀 짧게 달린 길에서는 길이만큼만 벌어진다 (폭만 남으면 영웅을 두르는 네모로 보였다).
 const FORK_OUT: Array[float] = [0.92, -0.92, 0.72, -0.7]
 static func fork(stroke: Array, width: float, k: int) -> Transform2D:
 	var xf: Transform2D = stroke[0]
 	var side := xf.y.normalized()
 	var root := GwStormMesh.fork_root(stroke[1], k).y * xf.y.length()
-	return Transform2D(xf.x, side * (FORK_OUT[k] * width * 0.5 - root) / GwStormMesh.FORK, xf.origin + side * root)
+	return Transform2D(xf.x, side * (FORK_OUT[k] * minf(width * 0.5, xf.x.length() * 0.6) - root) / GwStormMesh.FORK, xf.origin + side * root)
 
 
 ## 셰이더에 주는 굵기: 넓은 벼락 패의 벌은 4분의 1 단위의 정수.

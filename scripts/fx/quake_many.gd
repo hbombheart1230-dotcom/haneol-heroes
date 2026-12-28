@@ -5,7 +5,7 @@ extends RefCounted
 
 const FROM := 0.7      ## 첫 타의 금 길이 (끝 타 = 1, 0장의 길이)
 const FAT := 0.55      ## 끝 타에서 이만큼 더 굵다
-const GROW := 0.045    ## 타마다 자라는 시간 (초)
+const GROW := 0.03    ## 타마다 자라는 시간 (초)
 const KICKS := Vector2(0.55, 0.85)  ## 앞 타마다 벌컥 벌어지는 만큼 (둘째 타 → 끝 바로 앞 타)
 const LAST := 1.7      ## 끝 타: 땅이 통째로 튄다
 const LAST_SLAM := 0.2  ## 끝 타에서 가운데 자국이 더 큰 몫

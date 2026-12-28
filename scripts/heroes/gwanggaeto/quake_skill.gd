@@ -196,7 +196,7 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int, dir: Vector2 = Vector2
 
 
 ## 맞은 적 움직이기: pull_px가 있으면 끌어당기기, 없으면 바깥으로 밀기·날리기.
-## 완성과 두 변형은 띄울 때 발밑 흙먼지를 줄인다: 모인 적마다 한 장씩 겹쳐 영웅과 금을 회색으로 덮었다 (33). 0장은 그대로.
+## 많은 진동과 완성, 두 변형은 띄울 때 발밑 흙먼지를 줄인다: 모인 적마다 한 장씩 겹쳐 영웅과 금을 회색으로 덮었다 (33). 0장은 그대로.
 func _move(en: Enemy, center: Vector2) -> void:
 	if pull_px > 0.0:
 		if not (pull_skip_bosses and CritterSwat.is_boss_tier(en)):
@@ -204,7 +204,7 @@ func _move(en: Enemy, center: Vector2) -> void:
 	else:
 		ComboSteps.push_out(en, center, launch_px, knockback)
 	AirJuggle.launch(en, air_px())  # 띄워서 패기: 끌려 모인 잡몹이 땅 충격에 곧장 위로 (기절 대신 공중, 끌림은 멈춤)
-	if aftershock_delay > 0.0:
+	if aftershock_delay > 0.0 or beats > shown_beats:
 		AirSlamFx.thin(en.get_parent(), en.global_position, 1.0, 0.0 if en.global_position.distance_to(center) < DUST_CLEAR else DUST_FAR)
 
 

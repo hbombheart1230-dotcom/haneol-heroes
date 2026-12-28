@@ -157,7 +157,7 @@ static func _more(b: Ribbons, main: PackedVector2Array) -> void:
 ## 넓은 벼락의 곁벼락 (37): 줄기의 한 자리에서 갈라져 옆으로 나갔다가 길을 따라 앞으로 달리며 가늘어진다. 장마다 떠나는 자리·길이·굵기가 달라 나란한 막대가 되지 않는다.
 ## 그물에서는 FORK만큼 옆 (줄기 자리에서 0), 놓을 때 맞는 폭의 끝에 맞춘다. 반환: 줄기에서 떠나는 점.
 const FORK := 0.28
-const FORKS: Array[Vector3] = [Vector3(0.06, 0.9, 0.52), Vector3(0.24, 1.0, 0.44), Vector3(0.42, 1.04, 0.46), Vector3(0.03, 0.64, 0.36)]  ## [떠나는 자리, 끝, 굵기]
+const FORKS: Array[Vector3] = [Vector3(0.06, 0.9, 0.6), Vector3(0.24, 1.0, 0.5), Vector3(0.42, 1.04, 0.53), Vector3(0.03, 0.64, 0.42)]  ## [떠나는 자리, 끝, 굵기]
 static var _forks: Dictionary = {}  # 길을 달리는 벼락 벌 → 곁벼락 넷이 떠나는 점
 
 
