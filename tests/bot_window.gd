@@ -86,4 +86,4 @@ static func on_hit(p: Player, wave: String, inf: Dictionary, why: String, foe: b
 	var got := not w.is_empty()
 	(c["hits"] as Array).append([snappedf(EnemyAttack.now_sec(), 0.01), wave, String(inf.get("name", "-")), why, kind(w["free"], w["act"]) if got else "-",
 		snappedf(at - float(inf["seen"]), 0.01) if got else -1.0, snappedf(w["first"], 0.01) if got else -1.0,
-		snappedf(w["free"], 0.01) if got else -1.0, snappedf(w["act"], 0.01) if got else -1.0, p.dash.charges, p.dash.max_charges, amount])
+		snappedf(w["free"], 0.01) if got else -1.0, snappedf(w["act"], 0.01) if got else -1.0, p.dash.charges, p.dash.max_charges, amount, inf.get("skip", {})])

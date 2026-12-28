@@ -63,6 +63,15 @@ static func calm(inside: bool, dash: float, moved: float) -> String:
 	return "calm_dash" if dash < 0.4 else ("calm_walk" if moved > 30.0 else "calm_still")
 
 
+## 셈만 (12-28, calm_in이 봇의 눈 탓인가): 알아챘고 맞을 자리 안인데 아직 아무 일도 안 정한 예고마다, 이 틱에 피하기 판단을 했나 (봄) 무엇에 밀려 걸렀나.
+static func skip(seen: Array, p: Player, what: String, dt: float) -> void:
+	for inf: Dictionary in seen:
+		var a: EnemyAttack = inf["a"]
+		if a.state == EnemyAttack.State.WINDUP and not a.is_shoot() and String(inf["plan"]) in ["", "calm"] and a.contains(p.global_position):
+			var s: Dictionary = inf.get_or_add("skip", {})
+			s[what] = snappedf(float(s.get(what, 0.0)) + dt, 0.001)
+
+
 static func on_hit(p: Player, src: Variant, cause: String, amount: int, now: float) -> void:
 	var inf := {}
 	var at := now
