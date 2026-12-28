@@ -19,6 +19,7 @@ var waiter: Enemy
 var step := Step.REST
 ## 짝을 세우지 않는 판 (시험이 켠다. 끝없는 싸움은 생성기를 보고 안다).
 var side := false
+var with_boss := false  # 지금 짝이 옆 적장 + 본편의 대장인가 (FoePairBoss)
 var calm := false  # 이 판은 협공을 쉰다 (첫 전장의 보통, FoePairData.calm)
 static var sim_off := false  # 봇 전후 재기용 (HH_AP_NO_PAIR): 협공 끔
 var left := 0.0
@@ -79,6 +80,7 @@ func tick(delta: float) -> void:
 			if _alive(_dazed):
 				_dazed.remove_meta(BossPilsalAnswer.STAND)
 			_dazed = null
+	FoePairBoss.arrange(self, delta)
 	if not _both():
 		_lost()
 		_find()
@@ -90,9 +92,12 @@ func tick(delta: float) -> void:
 	if step != Step.REST and free_for <= 0.0 and _landed():  # 협공이 맞아서 날아간 것: 여기서 끝난 협공이다 (쉼을 다 쉰다 — 미룸으로 치면 2초 만에 또 온다)
 		_drop()
 		done += int(step == Step.AMBUSH)
-		_rest(data.every(sp.difficulty_mode))
+		_rest(_every())
 		return
 	if step != Step.REST and (free_for <= 0.0 or _shaken(herder) or _shaken(waiter)):  # 협공 중에 하나나 영웅이 묶임: 조용히 미뤄지고 풀린 뒤 다시 온다
+		_delay()
+		return
+	if with_boss and step in [Step.CALL, Step.HERD] and FoePairBoss.shut(waiter):  # 필살·광폭·무력화가 끼어들었다: 거둔다
 		_delay()
 		return
 	left -= delta
@@ -111,30 +116,30 @@ func tick(delta: float) -> void:
 			herder.attack.hold(0.1)
 			if left <= 0.0:
 				_was_herd = herder.attack.data
-				if _start(herder, _sized(data.herd, herder), hero):
+				if _start(herder, FoePairBoss.herd_for(self), hero):
 					_strikes = herder.attack.strikes
 					step = Step.HERD
 				elif left <= -data.give_up:
-					_rest(data.every(sp.difficulty_mode) * 0.5)
+					_rest(_every() * 0.5)
 		Step.HERD:
 			waiter.attack.hold(0.3)
 			if _struck(herder):  # 몰이의 공격이 떨어졌다 → 짝의 차례 (예고는 이제부터: 둘이 겹치지 않는다)
 				_restore(herder, _was_herd)
 				var hit := ambush_for(waiter)
 				_was_wait = waiter.attack.data if hit == data.ambush else null  # 제 쏘기는 제 공격 차례 그대로 (되돌릴 것 없음)
-				waiter.remove_meta(BossPilsalAnswer.STAND)
+				_unstand(waiter)
 				if _start(waiter, _sized(hit, waiter) if hit == data.ambush else hit, hero):
 					_strikes = waiter.attack.strikes
 					step = Step.AMBUSH
 				else:
-					_rest(data.every(sp.difficulty_mode))
+					_rest(_every())
 			elif herder.attack.state == EnemyAttack.State.READY:  # 예고가 끊겼다 (받아치기 등): 조용히 미룸
 				_delay()
 		Step.AMBUSH:
 			if _struck(waiter):  # 쳤다·쐈다
 				_restore(waiter, _was_wait)
 				done += 1
-				_rest(data.every(sp.difficulty_mode))
+				_rest(_every())
 			elif waiter.attack.state == EnemyAttack.State.READY:  # 짝의 예고가 끊겼다
 				_delay()
 
@@ -162,14 +167,14 @@ static func shot_of(e: Enemy) -> EnemyAttackData:
 
 ## 기다리던 짝 e가 칠 공격: 쏘는 적이면 제 쏘기, 아니면 협공의 찌르기.
 func ambush_for(e: Enemy) -> EnemyAttackData:
-	var shot := shot_of(e)
+	var shot := shot_of(e) if not with_boss else null
 	return shot if shot else data.ambush
 
 
 ## 협공 외침부터 짝의 공격까지 이 적이 묶이지 않는가 (맞기는 함 — FoePairData.steady, EnemyStatus.stun·갑옷 깨짐이 묻는다).
 static func steady(e: Enemy) -> bool:
 	var p := of(e.get_parent()) if e else null
-	return p != null and p.data.steady and p.step != Step.REST and (e == p.herder or e == p.waiter)
+	return p != null and p.data.steady and p.step != Step.REST and (e == p.herder or (e == p.waiter and not p.with_boss))  # 본편 대장의 무력화는 막지 않는다
 
 
 ## 순수: 짝이 될 수 있는 적장 — 정예·중장 (대장 아님), 혼자 싸울 줄 아는 쪽 (북·깃발로 돕는 정예는 아님).
@@ -201,6 +206,10 @@ func open() -> bool:
 	return data.in_story and not side and not calm and not sim_off and sp.survival == null
 
 
+func _every() -> float:
+	return data.boss_every(sp.difficulty_mode) if with_boss else data.every(sp.difficulty_mode)
+
+
 ## 대장도 짝이 되나 (적장 사냥에서만).
 func _bosses() -> bool:
 	return FoeHunt.on() and data.hunt_bosses
@@ -208,7 +217,7 @@ func _bosses() -> bool:
 
 ## 대장이 살아 있어도 협공을 시작하나: 사냥은 됨 (필살이 없다), 본편은 with_boss.
 func _boss_ok() -> bool:
-	return data.with_boss or _bosses() or BossTurns.others(herder).is_empty()
+	return data.with_boss or _bosses() or BossTurns.others(herder).is_empty() or (with_boss and FoePairBoss.may_start(self))
 
 
 ## 협공 공격을 그 적의 피해 배율로 (난이도·사냥 칸: StatBands가 그 적의 공격에 적어 둔 배율 — 다른 공격과 같은 길).
@@ -245,7 +254,7 @@ static func _ready_for(e: Enemy) -> bool:
 
 ## 짝 찾기: 짝이 서는 판 (open)에서, 짝 없는 적장 둘 (먼저 나온 차례대로). 영웅에게 가까운 쪽이 몰이.
 func _find() -> void:
-	if not open():
+	if not open() or with_boss:  # 본편 대장전의 짝은 FoePairBoss가 정한다
 		return
 	var free: Array[Enemy] = []
 	for c in sp.get_children():
@@ -298,8 +307,8 @@ func _drop() -> void:
 	for one in [herder, waiter]:
 		if _alive(one):
 			var e: Enemy = one
-			e.remove_meta(BossPilsalAnswer.STAND)
-			if e.attack and e.attack.state == EnemyAttack.State.WINDUP and step != Step.REST and (e.attack.data.has_meta(MINE) or e == waiter):
+			_unstand(e)
+			if e.attack and e.attack.state == EnemyAttack.State.WINDUP and step != Step.REST and (e.attack.data.has_meta(MINE) or (e == waiter and not with_boss)):
 				e.attack.cancel()
 			_restore(e, _was_herd if e == herder else _was_wait)
 	_was_herd = null
@@ -311,23 +320,25 @@ func _break(who: Enemy, apart: bool = false) -> void:
 	_drop()
 	if _alive(who):
 		who.attack.hold(data.hesitate)
-		who.set_meta(BossPilsalAnswer.STAND, true)
-		_dazed = who
-		_daze_left = data.hesitate
+		if not with_boss:
+			who.set_meta(BossPilsalAnswer.STAND, true)
+			_dazed = who
+			_daze_left = data.hesitate
 	var wave := sp.waves.index if sp.waves else -1
 	if _called and wave != _text_wave:  # 글은 한 칸에 한 번만
 		_text_wave = wave
 		broken += 1
 		FoePairLook.broke(self, MetaRef.valid(sp.target) as Node2D)
 	if not apart:
-		_rest(data.every(sp.difficulty_mode))
+		_rest(_every())
 
 
 func _call(hero: Node2D) -> void:
 	step = Step.CALL
 	left = data.call_time
 	_called = true
-	waiter.set_meta(BossPilsalAnswer.STAND, true)  # 기다리는 쪽은 제자리에서 겨눈다
+	if not with_boss:  # 대장은 제 걸음 (STAND는 필살 답도 써서 서로 지울 수 있다)
+		waiter.set_meta(BossPilsalAnswer.STAND, true)  # 기다리는 쪽은 제자리에서 겨눈다
 	FoePairLook.called(self, hero)
 
 
@@ -335,7 +346,12 @@ func _rest(secs: float) -> void:
 	step = Step.REST
 	left = secs
 	if _alive(waiter) and waiter != _dazed:
-		waiter.remove_meta(BossPilsalAnswer.STAND)
+		_unstand(waiter)
+
+
+func _unstand(e: Enemy) -> void:
+	if not (with_boss and e == waiter):
+		e.remove_meta(BossPilsalAnswer.STAND)
 
 
 ## 협공 공격 d를 지금 예고부터 시작한다 (GroupCharge와 같은 길). 못 하면 원래 공격으로 되돌리고 false.
