@@ -142,6 +142,9 @@ func test_the_road_is_faint_and_the_spear_bursts_overhead() -> void:
 	var storm: GwStorm = auto_free(GwStorm.new())
 	add_child(storm)
 	var before := storm._live_top._next
-	storm.path_plant(Vector2.ZERO, 100.0)
+	storm.path_plant(Vector2.ZERO)  # 짝 벼락 길의 끝 벼락: 예전 그대로
+	assert_int(storm._live_top._next).is_equal(before)
+	assert_int(storm._arcs._next).is_equal(0)
+	storm.path_plant(Vector2.ZERO, 100.0, true)
 	assert_int(storm._live_top._next - before).is_equal(1)  # 줄기 하나
 	assert_int(storm._arcs._next).is_equal(GwStorm.LIMBS.size())  # 어긋난 가지

@@ -75,7 +75,7 @@ static func warm(parent: Node) -> void:
 	s.path_live(s.path_stroke(Vector2.ZERO, Vector2(40, 0)), 2)
 	s.path_ember(Vector2.ZERO, Vector2(40, 0), 0.1)
 	s.path_lance(Vector2.ZERO, Vector2(40, 0))
-	s.path_plant(Vector2.ZERO)
+	s.path_plant(Vector2.ZERO, 80.0, true)
 	s.web_flash(Vector2.ZERO, Vector2(40, 0), s.web_link(Vector2.ZERO, Vector2(40, 0)))
 	GwQuakeGround.warm(parent)  # 정복자의 땅도 같이
 	DeepSealFx.warm(parent)
@@ -299,10 +299,11 @@ func path_lance(a: Vector2, to: Vector2) -> void:
 	_live_top.put(_along(from, to + way * 80.0), _now, 0.0, _last_run[1] % GwStormMesh.RUNS if _last_run else 0, 7.0, 0.0, GATHER + 0.26)
 
 
-## 3: 박히는 순간 벼락이 몸을 꿰고 머리 위로 터져 나가고 (0.1초), 그 발밑이 크게 갈라지며 전기가 땅을 기며 흩어진다.
-func path_plant(to: Vector2, r: float = 80.0) -> void:
+## 3: 박히는 순간 그 발밑이 크게 갈라지며 전기가 땅을 기며 흩어진다. over = 벼락이 몸을 꿰고 머리 위로 터져 나간다 (꽂히는 벼락만: 짝 '벼락 길'은 그대로).
+func path_plant(to: Vector2, r: float = 80.0, over: bool = false) -> void:
 	_light(to, 260.0, 0.3)
-	_overhead(to + Vector2(0, -40))
+	if over:
+		_overhead(to + Vector2(0, -40))
 	_big_cracks.put(Transform2D(0.0, Vector2(r, r * SQUASH) * GROUND_K, 0.0, to), _now, 0.0, _pick(&"big_crack"), 1.0, 1.1, 1.1)
 	_sparks.put(_at(to), _now, 0.0, _pick(&"spark"), 0.8, 0.26, 0.26)  # 작게: 크면 노란 덩이가 적의 다리와 배를 덮는다
 	for i in 3:
@@ -318,7 +319,7 @@ func _overhead(from: Vector2) -> void:
 	for limb in LIMBS:
 		side = -side
 		var at := from + up * limb.x
-		_arcs.put(_along(at, at + up.normalized().rotated(side * VfxRng.range_f(0.55, 1.1)) * limb.y * VfxRng.range_f(0.8, 1.2)), _now, FALL * 0.3, _pick(&"arc"), 3.0, VfxRng.f(), 0.24)
+		_arcs.put(_along(at, at + up.normalized().rotated(side * VfxRng.range_f(0.55, 1.1)) * limb.y * VfxRng.range_f(0.8, 1.2)), _now, FALL * 0.3, _pick(&"arc"), 3.0, VfxRng.f(), 0.16)  # 줄기와 함께 꺼진다
 
 
 ## 튀는 벼락 (낙뢰 변형) 1: 적에게서 옆 적으로 번갯줄 하나가 발밑으로 달려가고, 가는 불씨로 남는다. 반환: 그림 벌 (번쩍일 때 같은 획).
