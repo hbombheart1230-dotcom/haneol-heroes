@@ -110,6 +110,8 @@ func _stage2(job: Dictionary, out: String, n: String) -> void:
 	var rig: Variant = job.get("rigid", {})  # 무기를 손뼈에만 묶어 저장 (게임은 다시 하지 않는다: tools/는 APK에 없다)
 	for one: Dictionary in (rig as Array if rig is Array else ([rig] if not (rig as Dictionary).is_empty() else [])):  # 두 손 무기면 목록
 		print("rigid weapon verts: ", RigidWeapon.apply(model, one))
+	if job.has("mesh_patch"):  # 칼을 뗀 자리의 구멍 (RigidWeapon 뒤)
+		print("mesh patch: ", MeshPatch.apply(model, job["mesh_patch"]))
 	d.rigid = {}
 	var mat := load(out + "/material.tres") as Material
 	for node in model.find_children("*", "MeshInstance3D", true, false):
