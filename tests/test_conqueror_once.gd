@@ -202,8 +202,11 @@ func test_the_cracks_show_on_a_dark_floor() -> void:
 	var was := TelegraphStyleData.floor_luma
 	var fx: FxLayer = auto_free(FxLayer.new())
 	add_child(fx)
+	var first: GwQuakeGround = null
 	for row: Array in [[1.0, 0.0], [0.2, 1.0], [1.0, 0.0]]:  # 남은 땅이 다시 울릴 때도 지금 바닥을 따른다
 		TelegraphStyleData.floor_luma = row[0]
 		var g := GwQuakeGround.stamp(fx, Vector2.ZERO, 270.0, 1.0, 2)
+		first = g if first == null else first
+		assert_object(g).is_same(first)
 		assert_float((g.material as ShaderMaterial).get_shader_parameter("night")).is_equal(row[1])
 	TelegraphStyleData.floor_luma = was

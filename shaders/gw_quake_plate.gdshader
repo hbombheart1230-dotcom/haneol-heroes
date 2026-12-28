@@ -175,9 +175,11 @@ void fragment() {
 				// 판은 제 색을 칠하지 않고 바닥을 그대로 어둡게만 한다 (흙빛을 섞으면 밝은 불빛 바닥에서 누런 풀빛으로 떴다, 12-25). 밝은 쪽은 덜 어두운 것으로.
 				dark = max(dark - lit * 0.8, 0.0);
 				o = vec4(vec3(0.34, 0.13, 0.02) * dark, dark);  // 노란 불빛 바닥을 그냥 어둡게 하면 풀빛이 된다: 붉은 기를 조금 남긴다
-				float hot = flare(beat_age) * (next ? 1.0 : 0.35);  // 바깥 테두리는 덜: 고리로 읽히지 않게
-				o.rgb += vec3(0.3, 0.2, 0.08) * 0.5 * hot * hot * bare * (0.7 + grain);  // 쾅에는 땅이 통째로 한 번 환하다
-				float lip = (1.0 - smoothstep(w * 0.5 + 1.0, w * 0.5 + 4.0 + night * 1.5 + 3.0 * hot, edge)) * max(n.y * 0.8 + 0.2, 0.0) * min(0.55 + 0.35 * min(up, 1.0) + night * (next ? 0.2 : 0.0) + 0.3 * hot, 1.0) * open * bare;  // 틈 위쪽 턱이 빛을 받는다
+				float hot = flare(beat_age);
+				o.rgb += vec3(0.3, 0.2, 0.08) * 0.5 * hot * hot * bare * (0.7 + grain) * (1.0 - smoothstep(0.6, 0.98, r));  // 쾅에는 땅이 통째로 한 번 환하다. 바깥으로 갈수록 스러진다
+				float dusk = next ? night : 0.0;  // 바깥 테두리는 덜: 고리로 읽히지 않게
+				hot *= next ? 1.0 : 0.35;
+				float lip = (1.0 - smoothstep(w * 0.5 + 1.0, w * 0.5 + 4.0 + 1.5 * dusk + 3.0 * hot, edge)) * max(n.y * 0.8 + 0.2, 0.0) * min(0.55 + 0.35 * min(up, 1.0) + 0.2 * dusk + 0.3 * hot, 1.0) * open * bare;  // 틈 위쪽 턱이 빛을 받는다
 				o = vec4(mix(sand.rgb, spark.rgb, hot) * lip, lip) + o * (1.0 - lip);
 				float wall = (1.0 - smoothstep(w * 0.5, w * 0.5 + 5.0, edge)) * max(-n.y, 0.0) * 0.6 * open * bare;  // 아래 판의 그늘진 옆면
 				o = vec4(soil.rgb * 0.7 * wall, wall) + o * (1.0 - wall);
