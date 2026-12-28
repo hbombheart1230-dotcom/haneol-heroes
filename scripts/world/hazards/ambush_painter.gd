@@ -17,6 +17,7 @@ var _cut := PackedInt32Array()  ## 앞 틀에 베던 칸 (-1 = 달림)
 var _at := PackedVector2Array()  ## 이 틀의 발 자리 (화면 왼쪽 위 기준)
 var _who := {}  ## 적의 처음 자리 → 적
 var _shook := false
+var _high := {}  ## 소품 꼭대기에 멈춘 군사
 
 
 ## data = 다른 장면이 이 군사를 빌려 쓸 때 (대마도 목책, palisade_guard.gd). 비면 제 장면.
@@ -33,6 +34,7 @@ func begin() -> void:
 	_gaits.clear()
 	_cut.clear()
 	_who.clear()
+	_high.clear()
 	_shook = false
 	_hidden = false
 	_covers.clear()
@@ -66,7 +68,7 @@ func _men_paint(u: float, burst: float, o: Vector2, size: Vector2) -> void:
 	if u < burst - 0.4:
 		return
 	if _men.is_empty():
-		_men = AmbushPlan.make(d, sweep(), _foes(o, size, false), size, _foes(o, size, true))
+		_men = AmbushPlan.make(d, sweep(), _foes(o, size, false), size, _foes(o, size, true), props(o))
 		for i in _men.size():
 			_gaits.append(RunGait.new(d.gait, _men[i].side, _crowd.scale[i]))
 			_cut.append(-1)
@@ -109,6 +111,7 @@ func _step(i: int, u: float) -> void:
 	if cut >= 0:
 		if _cut[i] < 0:
 			g.puff(at + Vector2(m.side * 30.0, 0.0), u, 1.5)
+			_high[i] = PropOccluders.side_step(at, props()) != 0.0  # 영웅·이웃을 비키다 소품 꼭대기에 멈췄다: 옅게
 		elif cut == d.cut_strike and _cut[i] < cut:
 			g.puff(at + Vector2(m.side * 34.0, 0.0), u, 1.2)
 		g.stand(at)
@@ -131,6 +134,7 @@ func _man(i: int, m: AmbushPlan.Man, u: float, o: Vector2, low: float) -> void:
 	tone.a = clampf((d.after - u) / 0.15, 0.0, 1.0)  # 화면이 따라와 아직 안에 있으면 툭 사라지지 않고 옅어진다
 	var near := (at - _hero() - Vector2(0, 16)).abs() / Vector2(70.0, d.hero_clear * 0.8)  # 영웅이 달려들어 못 비키면 옅게: 영웅을 덮지 않는다
 	tone.a *= lerpf(d.hero_fade, 1.0, smoothstep(0.7, 1.0, maxf(near.x, near.y)))
+	tone.a *= fade(300 + i, d.hero_fade if _high.get(i, false) else 1.0, d.hero_fade)
 	if _cut[i] >= 0:
 		_crowd.stride(row + d.cut_first + _cut[i], at, m.side, sc * d.cut_scale[m.body], tone, Vector2.ZERO, d.gait.hip)
 	else:
