@@ -23,13 +23,14 @@ static func update(e: Enemy, rim: TelegraphRim, fill: CanvasItem) -> void:
 	var p := MetaRef.valid(e.target) as Node2D
 	var hero := p.global_position if p else Vector2(1e6, 1e6)
 	var m := rim.material as ShaderMaterial
-	if m != null and rim.own_data == e.attack.data and rim.own_at == e.global_position:  # 선 자리·공격이 그대로면 영웅 자리만
+	if m != null and rim.own_data == e.attack.data and rim.own_at == e.global_position and rim.own_look == EnemySprite.look(e):  # 선 자리·공격이 그대로면 영웅 자리만
 		if rim.own_hero != hero:
 			rim.own_hero = hero
 			m.set_shader_parameter(&"hero", hero)
 		return
 	rim.own_data = e.attack.data
 	rim.own_at = e.global_position
+	rim.own_look = EnemySprite.look(e)
 	rim.own_hero = hero
 	if m == null:
 		m = ShaderMaterial.new()

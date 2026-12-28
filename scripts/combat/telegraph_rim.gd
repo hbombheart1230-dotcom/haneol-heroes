@@ -21,6 +21,7 @@ var _look := 0
 var own_data: EnemyAttackData
 var own_at := Vector2.INF
 var own_hero := Vector2.INF
+var own_look := 0.0
 
 
 func _ready() -> void:
@@ -49,6 +50,8 @@ func _process(_delta: float) -> void:
 		_kept = false
 		return
 	_was = true
+	if runs:
+		_kept = false  # 달리는 동안의 띠는 견주지 않는다: 앞 예고의 값도 버린다
 	var near := TellFirst.near(enemy)
 	if runs or not _same_rim(near):
 		queue_redraw()

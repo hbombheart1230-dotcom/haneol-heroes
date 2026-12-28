@@ -157,3 +157,40 @@ func test_named_foes_keep_the_old_way() -> void:
 	big.target = p
 	add_child(big)
 	assert_object(big.tell_floor).is_null()
+
+
+## 영웅이 밟아 '곧 맞을 것'이 되면 굵은 테로 (TellFirst.near), 몸 크기가 바뀌면 재질의 몸 자리도 (TellOwnBody).
+func test_first_to_hit_and_own_body_follow() -> void:
+	var p := _player()
+	var e := _foe("waegun_soldier", Vector2(0, -900), p)
+	await _settled(e)
+	assert_int(TellFirst.near(e)).is_equal(0)
+	p.global_position = e.attack.aim_origin + e.attack.aim_dir * 40.0
+	if e.attack.data.kind == EnemyAttackData.Kind.SLAM:
+		p.global_position = e.attack.target_point
+	assert_int((await _step(e)).get("테", 0)).is_equal(1)
+	assert_int(TellFirst.near(e)).is_greater(0)
+	assert_int((await _step(e)).get("테", 0)).is_equal(0)
+	var m := (e.get_node(^"TelegraphRim") as TelegraphRim).material as ShaderMaterial
+	assert_vector(m.get_shader_parameter(&"hero")).is_equal(p.global_position)
+	e.size_mult *= 1.3
+	await _step(e)
+	assert_vector(m.get_shader_parameter(&"body_r")).is_equal(TellOwnBody.body(e).size)
+
+
+## 진짜 틱으로: 예고 동안 적이 스스로 채움 층만 부르고 몸은 쉰다 (enemy.gd의 부름).
+func test_real_ticks_leave_the_body_alone() -> void:
+	var p := _player()
+	var e := _foe("waegun_soldier", Vector2(0, -900), p)
+	e.attack._timer = 5.0
+	e.attack._windup_total = 5.0
+	await _settled(e)
+	e.set_physics_process(true)
+	for i in 3:
+		await get_tree().physics_frame
+	_n = {}
+	for i in 8:
+		await get_tree().physics_frame
+	assert_int(e.attack.state).is_equal(EnemyAttack.State.WINDUP)
+	assert_int(_n.get("층", 0)).is_greater(3)
+	assert_int(_n.get("몸", 0)).is_equal(0)
