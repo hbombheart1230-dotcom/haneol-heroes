@@ -72,6 +72,8 @@ func _one(out: String, spec: String) -> void:
 	var total := skill.cut_total(charge)
 	print("[kal] %s radius=%.0f cone=%.0f cuts=%d total=%.3f at=%s" % [key, skill.radius, skill.cone_deg, skill.cut_count(charge), total,
 		skill.cut_times(skill.cut_count(charge), total)])
+	var ct_ := root.get_canvas_transform()
+	print("[kal-view] %s hero_screen=%s scale=%.3f world_reach=%.0f" % [key, ct_ * player.global_position, ct_.get_scale().x, skill.radius])
 	var sum := 0
 	var most := 0
 	var frames := ceili((total + AFTER) * 60.0) + 4
