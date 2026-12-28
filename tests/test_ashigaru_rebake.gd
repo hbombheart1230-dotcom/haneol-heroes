@@ -49,8 +49,8 @@ func test_back_sides_without_a_bone_cover_every_bone() -> void:
 func test_both_grunts_strike_on_the_fifth_cell_of_a_wide_sheet() -> void:
 	for id: String in GRUNTS:
 		var e := load("res://data/enemies/%s.tres" % id) as EnemyData
-		assert_int(e.strike_cell).is_equal(4)
-		assert_int(e.peak_cell).is_equal(2)
+		assert_int(e.attack.strike_cell).is_equal(4)
+		assert_int(e.attack.peak_cell).is_equal(2)
 		var s := e.sprite_sheet as SpriteSheetSet
 		var i := s.anim_names.find("attack")
 		assert_int(s.cell_sizes[i]).is_equal(GRUNTS[id])
