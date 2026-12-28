@@ -151,7 +151,7 @@ func test_snow_is_not_recoloured_soil() -> void:
 	assert_float(s._rise).is_less(0.2)
 	assert_float(s._hold + s._dry).is_greater(SoilWake.HOLD + SoilWake.DRY)
 	SnowWake.warm(host)
-	assert_int((host.get_child(0) as SnowWake)._path.size()).is_greater(1)
+	assert_int((host.get_child(1) as SnowWake)._path.size()).is_greater(1)
 
 
 func test_no_palette_or_sim_means_no_picture() -> void:
@@ -180,9 +180,9 @@ func test_the_snow_stays_a_full_stroke_until_just_after_the_charge() -> void:
 	s._t = 1.0
 	assert_float(s.fresh()).is_equal(1.0)
 	s.done()
-	s._t = 1.15
+	s._t = 1.1
 	assert_float(s.fresh()).is_equal_approx(1.0, 0.001)
-	s._t = 1.35
+	s._t = 1.3
 	assert_float(s.fresh()).is_between(0.2, 0.8)
 	s._t = 1.6
 	assert_float(s.fresh()).is_equal(0.0)

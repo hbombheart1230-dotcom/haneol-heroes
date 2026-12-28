@@ -19,7 +19,7 @@ func _init() -> void:
 	_bank = 0.62
 	_rise = 0.08
 	_far = 1.05
-	_thick = Vector2(0.15, 0.4)
+	_thick = Vector2(0.1, 0.4)  # 따라가기는 돌진보다 0.05초 길다: 돌진 뒤 0.15초
 
 
 ## 떠나거나 설 때: 낮은 눈더미 여럿이 앞으로 밀려 나간다.
@@ -32,9 +32,9 @@ func burst(at: Vector2, way: Vector2) -> void:
 
 ## 눈발은 옆으로 꺾지 않고 몸이 간 쪽으로 밀린다. 좌우는 씨의 반쪽으로 (셰이더).
 func kick(at: Vector2, _way: Vector2, px: float, big: float, late: float = 0.0) -> void:
-	var slot := _next
+	var mine := _next
 	super(at + _heading.orthogonal() * _side * _wide * 0.95, _heading, px, big, late)
-	_many.set_instance_color(slot, Color(fposmod(_heading.angle() / TAU, 1.0) * 0.99, VfxRng.f() * 0.49 + (0.5 if _side > 0.0 else 0.0), VfxRng.f(), 1.0))
+	_many.set_instance_color(mine, Color(fposmod(_heading.angle() / TAU, 1.0) * 0.99, VfxRng.f() * 0.49 + (0.5 if _side > 0.0 else 0.0), VfxRng.f(), 1.0))
 
 
 static func warm(parent: Node) -> void:
