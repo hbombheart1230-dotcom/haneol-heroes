@@ -139,14 +139,14 @@
       "path": "res://assets/live3d/props/katana_l.scn",
       "bone": "LeftHand",
       "pos": [
-        0,
-        0,
-        0
+        -0.2472,
+        -0.3442,
+        0.189
       ],
       "rot": [
         0,
-        0,
-        0
+        -90,
+        -72.9
       ]
     }
   ],

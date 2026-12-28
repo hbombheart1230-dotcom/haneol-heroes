@@ -171,3 +171,29 @@ func test_shaman_staff_is_bound_to_the_hand() -> void:
 
 func test_chieftain_mace_is_bound_to_the_hand() -> void:
 	assert_int(_bound_in_packed("jurchen_chieftain", "jurchen_chieftain")).is_greater(950)
+
+
+## 12-29 "이 적들은 예비동작이 안 보여": 칼날이 골반·허벅지·덤 뼈에 묶여 팔만 올라가고 칼은 허리에 남던 넷 → 칼날·주먹이 손뼈에.
+## 하한 = 가공 때 캡슐 안 정점보다 조금 낮게. grow로 넓힌 정점은 세지 않는다.
+func test_noryang_and_ronin_swords_follow_the_hand() -> void:
+	for n: String in ["myeong_ronin", "tsushima_ronin", "noryang_ninja", "noryang_lantern"]:
+		assert_int(_bound_in_packed(n, n)).override_failure_message(n).is_greater(300)
+
+
+## 12-29 쌍칼 조장: 왼칼 소품이 손에서 0.6 m 떨어져 떠 있었다 → 작업의 pos·rot대로, 두 칼자루가 같은 만큼 손 가까이.
+func test_twin_blade_left_katana_sits_in_the_left_hand() -> void:
+	var model: Node = auto_free((load("res://assets/live3d/ny_twin_blade/model.scn") as PackedScene).instantiate())
+	var near := {}
+	for att: BoneAttachment3D in model.find_children("*", "BoneAttachment3D", true, false):
+		var mi := att.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+		var xf := Transform3D.IDENTITY
+		var at: Node = mi
+		while at != att:
+			xf = (at as Node3D).transform * xf
+			at = at.get_parent()
+		var best := INF
+		for v: Vector3 in mi.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			best = minf(best, (xf * v).length())
+		near[att.bone_name] = best
+	assert_float(near["RightHand"]).is_less(0.15)
+	assert_float(near["LeftHand"]).is_less(0.15)

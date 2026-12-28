@@ -101,6 +101,14 @@
     "arm": 0.14,
     "leg": 0.18
   },
+  "rigid": {
+    "bone": "RightHand",
+    "grow": 0.02,
+    "boxes": [
+      [-0.19, 0.8, -0.22, -0.21, 0.68, -0.15, 0.065],
+      [-0.22, 0.67, -0.14, -0.44, 0.31, 0.23, 0.05]
+    ]
+  },
   "live3d_id": "noryang_lantern",
   "live3d_render_scale": 2.0,
   "live_clips": [
