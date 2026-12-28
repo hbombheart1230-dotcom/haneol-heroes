@@ -87,7 +87,8 @@ func _station(line: Array, r: int, rng: RandomNumberGenerator) -> void:
 
 func _hero() -> Vector2:
 	var h: Node = show.ev.host
-	return (h.player as Node2D).global_position - view().position if h and h.player else Vector2.INF
+	var p: Variant = h.player if h else null
+	return (p as Node2D).global_position - view().position if is_instance_valid(p) else Vector2.INF
 
 
 func _foe() -> Vector2:

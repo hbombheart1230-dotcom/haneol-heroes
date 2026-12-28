@@ -5,7 +5,7 @@ extends SetPieceSceneData
 
 @export var stake: SetPieceCrowdData  ## 말뚝 그림과 크기. count = 줄마다 수.
 @export var posts: Array[Rect2] = []  ## 그림 안 말뚝 하나씩 (0~1): 깎은 끝 → 밧줄 바로 위
-@export var shoulder: PackedFloat32Array = []  ## posts마다 깎은 끝이 제 굵기가 되는 높이 (조각 안 0~1)
+@export var shoulder: PackedFloat32Array = PackedFloat32Array()  ## posts마다 깎은 끝이 제 굵기가 되는 높이 (조각 안 0~1)
 @export var trunk: Rect2  ## 그림 안 몸통 조각 (posts와 아래 끝이 같음): 되비춰 가며 아래로 잇는다
 @export var wood: Color = Color(1.16, 1.1, 0.96)  ## 갓 깎은 나무색
 @export var edge: Color = Color(0.13, 0.09, 0.07, 0.95)  ## 말뚝 둘레의 먹 테
@@ -23,7 +23,7 @@ extends SetPieceSceneData
 @export_group("말뚝 사이의 창")
 @export var men: SetPieceCrowdData  ## 찌르는 군사 (첫 칸부터: 당김 · 뻗음 · 뻗음 · 거둠). count = 줄마다 수.
 @export var spear: Texture2D
-@export var spear_uv: PackedVector2Array = []  ## 창 그림 안의 촉 끝, 자루 끝 (0~1)
+@export var spear_uv: PackedVector2Array = PackedVector2Array()  ## 창 그림 안의 촉 끝, 자루 끝 (0~1)
 @export var spear_side: Vector2 = Vector2(12, 12)  ## 창 그림에서 자루의 왼쪽·오른쪽 폭 (그림 px)
 @export var spear_size: Vector2 = Vector2(38, 270)  ## 화면의 폭, 길이 (px)
 @export var grip: Vector3 = Vector3(0.7, 0.505, 0.68)  ## 칸 안의 앞손 자리(0~1), 그 앞으로 나온 창의 몫
