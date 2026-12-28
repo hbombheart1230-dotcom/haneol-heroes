@@ -34,24 +34,22 @@
     },
     {
       "key": "attack",
-      "src": "Heavy_Hammer_Swing",
+      "src": "Thrust_Slash",
+      "from": "res://assets/models/meshy/waegun_soldier/animated_extra1.glb",
       "frames": 6,
       "fps": 10.0,
       "loop": false,
-      "from": "res://assets/models/meshy/waegun_heavy/animated.glb",
-      "strike": 1.51,
+      "strike": 2.1,
       "times": [
-        0.5,
-        0.88,
-        1.12,
-        1.36,
-        1.51,
-        1.62
+        1.45,
+        1.65,
+        1.8,
+        2.1,
+        2.3,
+        2.6
       ],
-      "frame": 288,
-      "aim": true,
-      "lift": -0.03,
-      "_note": "공격 시트는 tighten의 to_legs 없이 구워져 있다 (12-29 견줌: 빼야 예전 그림과 같음)"
+      "yaw": 180,
+      "aim": true
     },
     {
       "key": "hit",

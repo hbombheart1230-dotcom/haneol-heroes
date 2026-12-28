@@ -115,21 +115,3 @@ func test_shared_jab_uses_the_foes_own_cells() -> void:
 		run.kind = EnemyAttackData.Kind.CHARGE
 		e.attack.data = run
 		assert_vector(GruntSwing.cells(e)).is_equal(Vector2i(-1, -1))
-
-
-## 명량 검은 자객: 등 뒤로 뛰는 첫 동작은 그대로, 이어지는 찌르기(실제로 때리는 것)만 새 몸짓의 칸.
-func test_follow_up_thrust_of_the_leaping_ninja() -> void:
-	var d: EnemyData = load("res://data/enemies/myeong_dark_ninja.tres")
-	assert_int(d.attack.strike_cell).is_equal(-1)
-	var hit := d.attack.follow_up
-	assert_int(hit.damage).is_greater(0)
-	assert_int(hit.strike_cell).is_equal(d.sprite_sheet.strike_frame("attack"))
-	assert_int(hit.peak_cell).is_between(1, hit.strike_cell - 1)
-	var e: Enemy = auto_free((load("res://scenes/enemy.tscn") as PackedScene).instantiate())
-	e.data = d
-	e.target = _player()
-	add_child(e)
-	e.set_physics_process(false)
-	assert_vector(GruntSwing.cells(e)).is_equal(Vector2i(-1, -1))
-	e.attack.data = hit
-	assert_vector(GruntSwing.cells(e)).is_equal(Vector2i(hit.peak_cell, hit.strike_cell))

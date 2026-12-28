@@ -20,8 +20,6 @@ recovery = 0.35
 kind = 6
 length = 170.0
 width = 50.0
-strike_cell = 4
-peak_cell = 2
 chain_restart = true
 
 [sub_resource type="Resource" id="Attack_step"]
