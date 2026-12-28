@@ -395,12 +395,8 @@ func _circle(e: Enemy, p: Player, f: int) -> bool:
 		_side = -_side
 		along = -along
 	p.set_move_input((along + out * clampf((ring - off.length()) / 30.0, -1.0, 1.0)).normalized())
-	var throws: Object = a.get("throws")  # 던진 돌 (33): 붉은 원 앞에서 멈칫, 안에 있으면 그대로 걸어 나간다
-	if throws and bool(throws.get("up")) and is_instance_valid(throws.get("mark")):
-		var m := throws.get("mark") as BossMark
-		if not m.contains(p.global_position) and (m.contains(p.global_position + along * 34.0) or m.contains(p.global_position + along * 14.0)):
-			p.set_move_input(Vector2.ZERO)
-			return true
+	if KnowHands.wait_stone(a, p, along):
+		return true
 	if off.length() > ring - 15.0 and _went != id and not p.is_dashing() and p.request_dash(along):
 		_went = id
 	return true
