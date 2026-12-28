@@ -41,7 +41,16 @@ func swell() -> float:
 	return lerpf(1.0, grow, clampf((_t - wait) / maxf(stand, 0.01), 0.0, 1.0))
 
 
+## 싸움이 비고 패가 열렸다 (CastLife.settle): 아직 안 꽂혔으면 버리고, 서 있으면 멈춘 동안 마저 꺼진다.
+func run_out() -> void:
+	if _drawn:
+		process_mode = Node.PROCESS_MODE_ALWAYS
+	else:
+		queue_free()
+
+
 func _ready() -> void:
+	add_to_group(CastLife.RUN_OUT)
 	z_as_relative = false
 	var f := Feedback.instance
 	for front: bool in [false, true]:
