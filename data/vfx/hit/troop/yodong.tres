@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="GroundHitKind" format=3]
+
+; 요동 눈보라: 이 전장 졸병이 내려찍은 자리에서 튀는 것 (34, BossElementSet.troop_floor). 바닥 종류 색(누런 흙·널) 대신 전장 원소 색.
+; 정예보다 작고 옅게: 봉우리·줄기·조각·금을 바닥 종류 것보다 줄였다. 무거운 내려찍기는 heavy만.
+[ext_resource type="Script" path="res://scripts/data/ground_hit_kind.gd" id="1_k"]
+[ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="2_h"]
+[ext_resource type="Resource" path="res://data/vfx/flow/blizzard_palette.tres" id="3_p"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_dot.png" id="t_dot"]
+[ext_resource type="Texture2D" path="res://assets/vfx/ink_wash.png" id="t_wash"]
+
+[sub_resource type="Resource" id="Heavy"]
+script = ExtResource("2_h")
+palette = ExtResource("3_p")
+life = 0.6
+peak = 0.6
+fill = 0.3
+peak_time = 0.14
+rise = 0.42
+fly = 0.36
+trail = 0.12
+thick = 0.2
+from = 0.08
+reach = 0.9
+shade_life = 0.4
+crack = 0.6
+crack_life = 0.4
+chips = true
+chip_size = 0.14
+chip_long = 1.3
+chip_rise = 0.42
+chip_dark = Color(0.36, 0.58, 0.71, 1)
+chip_light = Color(0.9, 0.965, 0.99, 1)
+
+[resource]
+script = ExtResource("1_k")
+heavy = SubResource("Heavy")
+heavy_only = true
+piece_art = ExtResource("t_dot")
+pieces = Vector2i(4, 5)
+piece_size = Vector2(9, 16)
+piece_ratio = 0.6
+piece_light = Color(0.92, 0.97, 1, 1)
+piece_shade = Color(0.52, 0.72, 0.84, 1)
+out_speed = Vector2(70, 180)
+up_speed = Vector2(220, 330)
+spin = 7.0
+dust_art = ExtResource("t_wash")
+dust = Vector2i(2, 3)
+dust_size = Vector2(56, 88)
+dust_speed = 110.0
+dust_color = Color(0.82, 0.92, 0.97, 0.34)

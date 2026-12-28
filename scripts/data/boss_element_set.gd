@@ -164,6 +164,8 @@ extends Resource
 ## 기술 그림 시간 배율: 서랍 번호(move_tag) → 배율 (없는 번호는 1). 넘치는 기술을 줄인다 — 틀이 세운 본 그림·잔향·바닥 먹의 시간·시차,
 ## 크기·판정·예고 그대로 (BorrowedMoveLook.timed).
 @export var move_time: Dictionary = {}
+## 이 전장 졸병의 내려찍기가 튀기는 것 (34, GroundHitFx.troop): 바닥 종류(누런 흙·널) 색이 전장 원소와 어긋나는 곳만. 비면 바닥 종류 그대로.
+@export var troop_floor: GroundHitKind
 
 
 func move_time_k(tag: StringName) -> float:

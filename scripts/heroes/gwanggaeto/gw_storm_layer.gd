@@ -62,5 +62,14 @@ func tick(now: float) -> void:
 	(material as ShaderMaterial).set_shader_parameter("now", fposmod(now, WRAP))
 
 
+## 놓인 것을 모두 비운다.
+func clear() -> void:
+	for i in _end.size():
+		_end[i] = -1.0
+		multimesh.set_instance_transform_2d(i, NONE)
+	_live = 0
+	visible = false
+
+
 func live() -> int:
 	return _live
