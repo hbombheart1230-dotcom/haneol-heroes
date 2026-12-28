@@ -160,3 +160,47 @@ func test_soldiers_fall_row_by_row_and_scene_rests() -> void:
 	for i in 30:
 		show._physics_process(0.1)
 	assert_bool(show.active()).is_false()
+
+
+## 한 줄 안에서 하나씩 차례로 (0.02~0.03초 차이) 적 쪽으로 기울어 솟고, 마지막 줄 앞에 숨, 가라앉기는 아랫줄부터.
+func test_stakes_rise_one_by_one_and_sink_bottom_row_first() -> void:
+	var ev := _event()
+	ev.begin_warn()
+	var painter: RefCounted = ev.show_node._ships
+	var d: PalisadeLineData = EVENT.show.scene
+	var rows: Array = [[], [], []]
+	for k: Array in painter.stakes:
+		rows[k[8]].append(k)
+	var ends: Array[Vector2] = []  # 줄마다 솟는 때 (처음, 끝)
+	var sinks: Array[Vector2] = []
+	for row: Array in rows:
+		row.sort_custom(func(p: Array, q: Array) -> bool: return p[1] < q[1])
+		for i in row.size() - 1:
+			assert_float(row[i + 1][1] - row[i][1]).is_between(0.015, 0.033)
+		for k: Array in row:
+			assert_float(signf(k[4]) if absf(k[4]) > deg_to_rad(d.lean.y) else painter.facing(k[0])).is_equal(painter.facing(k[0]))
+		ends.append(Vector2(row[0][1], row[-1][1]))
+		sinks.append(Vector2(row.map(func(k: Array) -> float: return k[5]).min(), row.map(func(k: Array) -> float: return k[5]).max()))
+	assert_float(ends[2].x - ends[1].y).is_greater(0.15)
+	for r in 2:
+		assert_float(sinks[r].x).is_less(sinks[r + 1].x)
+		assert_float(sinks[r].y).is_less(sinks[r + 1].y)
+	assert_float(sinks[0].x).is_greater_equal(d.stab.z)  # 창이 다 뻗은 뒤에 가라앉는다
+	assert_float(sinks[2].y + d.sink_time).is_less_equal(d.after_time() + 0.001)
+
+
+## 큰 타(u = 0)에 창이 모두 다 뻗어 있고, 줄마다 군사가 화면 안에 서며, 영웅 몸 위에는 서지 않는다.
+func test_spears_strike_together_on_the_big_hit() -> void:
+	var ev := _event()
+	ev.begin_warn()
+	var painter: RefCounted = ev.show_node._ships
+	var d: PalisadeLineData = EVENT.show.scene
+	var size := ev.host.view_rect().size
+	var hero := SetPieceReds.body(painter._hero(), 0.0)
+	assert_int(painter.men.size()).is_greater_equal(d.men.count * 2)
+	for m: Array in painter.men:
+		assert_float(painter.stab_out(m, d.stab.x - 0.01)).is_equal(0.0)
+		assert_float(painter.stab_out(m, 0.06)).is_equal_approx(1.0, 0.001)
+		assert_float(painter.stab_out(m, d.stab.w + 0.03)).is_equal(0.0)
+		assert_float(m[0].x).is_between(0.0, size.x)
+		assert_bool(SetPieceReds.near_lead(m[0], [hero], d.men_clear, d.men.size.y * 0.5)).is_false()
