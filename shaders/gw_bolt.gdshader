@@ -2,7 +2,7 @@ shader_type canvas_item;
 render_mode blend_premul_alpha;
 // 광개토 낙뢰의 번개 (GwStorm, 27): 갈래 그물은 한 번만 만들고, 꽂힘·깜빡임·사라짐은 여기서 나이로만 정한다.
 // 한 번에 먹 테(덮음)와 금빛 번짐(더함)을 그린다: 덮는 몫만 알파에, 빛은 색에만.
-// 그물: UV.x = 옆 (-1~1) + 4 × 갈래 벌, UV.y = 꼭대기 0 → 땅 1, COLOR.rg = 옆 방향(×2), b = 굵기 몫, a = 잔가지 0 / 줄기 1 / 벽력돌파의 더하는 가지 0.1 × 장 · 완성 0.45 / 큰 기둥의 곁줄기 0.30 + 0.05 × 차례.
+// 그물: UV.x = 옆 (-1~1) + 4 × 갈래 벌, UV.y = 꼭대기 0 → 땅 1, COLOR.rg = 옆 방향(×2), b = 굵기 몫, a = 잔가지 0 / 줄기 1 / 벽력돌파의 곁벼락 0.1 × 몇째 장 (종류 4의 소수 자리가 같은 것만 그린다) · 완성의 가지 0.45 / 큰 기둥의 곁줄기 0.30 + 0.05 × 차례.
 // INSTANCE_CUSTOM: x = 태어난 때, y = 갈래 벌, z = 종류 (0 작은 벼락 · 1 큰 기둥 · 2 땅을 기는 전기 · 3 적 사이 사슬 · 4 길을 달리는 벼락, 이때 씨앗의 정수 몫 / 4 = 굵기 배율, + 32 = 번쩍인 뒤 줄기만 가는 줄로 남음, + 64 = 끝의 쾅), w = 씨앗
 // 종류 5 = 길에 밴 벼락의 줄기 (벼락 밴 길): 달려간 획이 pulse초마다 다시 번쩍인다. w = 번쩍이는 수 (마지막은 굵게) + 8 × 굵기 단계 (남은 벼락: 사이의 줄도 또렷하다. 0이면 희미한 불씨).
 //   굵기 단계 0 (꽂히는 벼락의 불씨)은 끝에서부터 걷혀 뒤로 모인다.
@@ -136,8 +136,11 @@ void vertex() {
 	if (k > 3.5 && k < 4.5 && inst.w >= 64.0) {  // 거듭 친 끝의 쾅: 0.1초만 굵게 (한 뼘)
 		base *= mix(1.1, 1.0, sm(0.09, 0.15, age - fall));
 	}
-	if (road && trunk > 0.05 && trunk < 0.75) {  // 더하는 가지: 0장은 없고, 넓은 벼락 패는 장 수만큼, 완성은 굵은 것 넷 (0.45)
-		on *= inst.y < 2.5 ? 0.0 : (inst.y > 5.5 ? step(0.43, trunk) : step(trunk, min(fract(inst.z) + 0.05, 0.43)));
+	bool fork = road && fract(inst.z) > 0.05;  // 넓은 벼락 패의 곁벼락 하나 (GwStroke.fork)
+	if (fork) {
+		on *= step(abs(trunk - fract(inst.z)), 0.04);
+	} else if (road && trunk > 0.05 && trunk < 0.75) {  // 완성은 굵은 가지 넷 (0.45), 그 밖에는 줄기의 벌만
+		on *= inst.y > 5.5 ? step(0.43, trunk) : 0.0;
 	}
 	float thin = held(k, age - fall);
 	base = inst.y > 5.5 && k > 3.5 && k < 4.5 ? base * mix(1.0, 0.7, thin) : mix(base, min(base, run_px * 0.25), thin);
@@ -167,7 +170,10 @@ void vertex() {
 	} else if (k > 0.5 && k < 1.5) {  // 낙뢰: 선 기둥은 다 선 뒤, 튀는 벼락의 굵은 것은 0.1초만 서니 그 끝에. 0장(굵기 1)은 그대로
 		gone = stand > 0.0 ? sm(stand, stand + 0.13, age - fall) : (fract(inst.w) * 8.0 > 1.05 ? sm(0.065, 0.115, age - fall) : 0.0);
 	}
+	float dry = road && inst.y > 2.5 && inst.y < 5.5 && mod(floor(inst.w), 64.0) < 32.0 ? sm(0.0, 0.4, clamp((age - fall - 0.1) / 0.28, 0.0, 1.0) * 1.4 - s) : 0.0;  // 넓은 벼락 패: 꼬리부터 앞으로 말라 걷힌다 (37)
+	share *= 1.0 - dry;
 	share = max(share - (trunk < 0.75 ? 0.75 : (road ? 0.55 : 0.85)) * gone, 0.0);
+	gone = max(gone, dry);
 	body = base * share * mix(0.45, 1.0, lit) * (age > fall && age < fall + 0.035 ? 1.3 : 1.0);
 	if (k > 4.5) {
 		body *= mix(0.3, 1.0, sm(0.1, 0.7, lit));  // 불씨는 가는 선

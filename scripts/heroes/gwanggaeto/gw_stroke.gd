@@ -1,7 +1,7 @@
 class_name GwStroke
 extends RefCounted
 ## 벽력돌파의 벼락 한 획 [자리, 벌]의 셈 (GwStorm이 그린다): 벌 고르기 · 폭에 맞춰 펴기 · 굵기.
-## 벌 0~2 = 0장의 벼락 (29). 패는 그 벼락이 폭과 함께 넓어지고 굵어지며 옆가지가 하나씩 는다. FULL + 0~2 = 완성: 넷째 장의 그 벼락에 굵은 가지 넷이 폭 끝까지. (메인 12-27)
+## 벌 0~2 = 0장의 벼락 (29). 패는 그 벼락이 폭과 함께 굵어지고, 장마다 곁벼락이 하나씩 갈라져 폭의 끝까지 벌어진다 (fork, 37). FULL + 0~2 = 완성: 넷째 장의 그 벼락에 굵은 가지 넷이 폭 끝까지. (메인 12-27)
 
 const FILL_FROM := 105.0  ## 이 폭부터 넓은 벼락 패의 획
 const FULL := GwStormMesh.RUNS * 2
@@ -67,9 +67,18 @@ static func swell(stroke: Array, i: int, beats: int) -> float:
 	return SWELL.z if i >= beats - 1 else lerpf(SWELL.x, SWELL.y, float(i) / maxf(beats - 2, 1.0))
 
 
-## 셰이더에 주는 종류: 4 = 길을 달리는 벼락, 소수 자리 = 넓은 벼락 장 수 × 0.1 (옆가지 수).
-static func kind(width: float, n: int) -> float:
-	return 4.0 if width < FILL_FROM or n >= FULL else 4.0 + 0.1 * clampf(roundf((run_w(width) - 4.0) * 4.0), 0.0, 4.0)
+## 곁벼락의 수 = 넓은 벼락 장 수 (0장 0, 완성은 제 가지가 있어 0).
+static func forks(width: float, n: int) -> int:
+	return 0 if width < FILL_FROM or n >= FULL else clampi(roundi((run_w(width) - 4.0) * 4.0), 0, 4)
+
+
+## k번째 곁벼락의 자리: 줄기의 한 점에서 갈라져, 가장 먼 데가 맞는 폭의 끝(길 반 폭) 안이다. 좌우 번갈아, 셋째·넷째는 조금 안쪽.
+const FORK_OUT: Array[float] = [0.92, -0.92, 0.72, -0.7]
+static func fork(stroke: Array, width: float, k: int) -> Transform2D:
+	var xf: Transform2D = stroke[0]
+	var side := xf.y.normalized()
+	var root := GwStormMesh.fork_root(stroke[1], k).y * xf.y.length()
+	return Transform2D(xf.x, side * (FORK_OUT[k] * width * 0.5 - root) / GwStormMesh.FORK, xf.origin + side * root)
 
 
 ## 셰이더에 주는 굵기: 넓은 벼락 패의 벌은 4분의 1 단위의 정수.

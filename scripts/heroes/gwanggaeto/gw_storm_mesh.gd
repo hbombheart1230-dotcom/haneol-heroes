@@ -137,21 +137,57 @@ static func _run(b: Ribbons, amp: float, n: int, limb: float, limb_w: float) -> 
 
 
 ## 0장의 벼락 위에 더하는 가지 (메인 12-27 "0장의 그 벼락이 자란다"). 0장은 안 그린다. COLOR.a로 셰이더가 고른다:
-## 0.1 × 몇째 장 = 넓은 벼락 패의 옆가지 넷 (장 수만큼) · FULL_LIMB = 완성의 굵은 가지 넷 (옆가지 대신). 완성의 것은 폭 끝까지, 마지막은 앞끝을 찢는다.
+## 0.1 × 몇째 장 = 넓은 벼락 패의 곁벼락 넷 (장마다 하나, GwStroke.fork가 놓는다) · FULL_LIMB = 완성의 굵은 가지 넷. 완성의 것은 폭 끝까지, 마지막은 앞끝을 찢는다.
 ## 가는 가지로 폭을 채우면 멀리서 꼬불꼬불한 덩이로 보였다 (메인 12-27).
 const FULL_LIMB := 0.45
 
 
 static func _more(b: Ribbons, main: PackedVector2Array) -> void:
 	var far := absf(b.half_of(b.set_no))
-	for k in 8:
-		var full := k >= 4
-		var at := int(main.size() * [0.3, 0.55, 0.14, 0.7, 0.2, 0.42, 0.64, 0.84][k])
+	_forks[b.set_no] = range(4).map(func(k: int) -> Vector2: return _fork(b, main, k))
+	for k in range(4, 8):
+		var at := int(main.size() * [0.2, 0.42, 0.64, 0.84][k - 4])
 		var way := 1.0 if k % 2 == 0 else -1.0
 		var dir := Vector2.RIGHT.rotated(way * deg_to_rad(VfxRng.range_f(40.0, 60.0) + (16.0 if k == 7 else 0.0)))  # 앞끝의 것은 세워서 길 끝을 많이 넘지 않게
-		var rise := maxf(far * (1.0 if full else VfxRng.range_f(0.85, 1.0)) - way * main[at].y, far * 0.4)
+		var rise := maxf(far - way * main[at].y, far * 0.4)
 		var s0 := float(at) / (main.size() - 1)
-		b.ribbon(_limb(main[at], dir, rise), 0.7 if full else 0.42, 0.0, s0, minf(s0 + rise, 1.0), FULL_LIMB if full else 0.1 * (k + 1))
+		b.ribbon(_limb(main[at], dir, rise), 0.7, 0.0, s0, minf(s0 + rise, 1.0), FULL_LIMB)
+
+
+## 넓은 벼락의 곁벼락 (37): 줄기의 한 자리에서 갈라져 옆으로 나갔다가 길을 따라 앞으로 달리며 가늘어진다. 장마다 떠나는 자리·길이·굵기가 달라 나란한 막대가 되지 않는다.
+## 그물에서는 FORK만큼 옆 (줄기 자리에서 0), 놓을 때 맞는 폭의 끝에 맞춘다. 반환: 줄기에서 떠나는 점.
+const FORK := 0.28
+const FORKS: Array[Vector3] = [Vector3(0.14, 0.8, 0.6), Vector3(0.33, 1.0, 0.5), Vector3(0.55, 1.02, 0.55), Vector3(0.05, 0.5, 0.42)]  ## [떠나는 자리, 끝, 굵기]
+static var _forks: Dictionary = {}  # 길을 달리는 벼락 벌 → 곁벼락 넷이 떠나는 점
+
+
+static func _fork(b: Ribbons, main: PackedVector2Array, k: int) -> Vector2:
+	var root := main[clampi(int(main.size() * (FORKS[k].x + VfxRng.range_f(-0.03, 0.03))), 1, main.size() - 2)]
+	var end := FORKS[k].y
+	var bend := Vector2(root.x + VfxRng.range_f(0.1, 0.18), FORK)
+	var pts := jag(Vector2(root.x, 0.0), bend, 0.2, 2)
+	pts.append_array(jag(bend, Vector2(end, FORK * VfxRng.range_f(0.62, 0.95)), 0.14, 4).slice(1))
+	var top := 0.001
+	for q in pts:
+		top = maxf(top, q.y)
+	for i in pts.size():
+		pts[i].y *= FORK / top
+	var code := 0.1 * (k + 1)
+	var mid := int(pts.size() * 0.6)
+	var s_mid := lerpf(root.x, minf(end, 1.0), 0.6)
+	b.ribbon(pts.slice(0, mid + 1), FORKS[k].z, FORKS[k].z * 0.8, root.x, s_mid, code)
+	b.ribbon(pts.slice(mid), FORKS[k].z * 0.8, 0.0, s_mid, minf(end, 1.0), code)
+	for t: float in [0.45, 0.72]:  # 안쪽으로 뻗는 잔가지 (폭 밖으로 나가지 않는다)
+		var at := int(pts.size() * t)
+		var way := Vector2.RIGHT.rotated(-deg_to_rad(VfxRng.range_f(24.0, 48.0)))
+		b.ribbon(jag(pts[at], pts[at] + way * VfxRng.range_f(0.09, 0.16), 0.18, 3), FORKS[k].z * 0.45, 0.0, pts[at].x, minf(pts[at].x + 0.12, 1.0), code)
+	return root
+
+
+## 그 벌의 k번째 곁벼락이 줄기를 떠나는 점 (길이 1).
+static func fork_root(set_no: int, k: int) -> Vector2:
+	of(&"run")
+	return _forks[set_no % RUNS][k]
 
 
 ## from에서 dir 쪽으로 들쭉날쭉 뻗는 가지. 옆으로 가장 먼 꺾임이 꼭 rise만큼 (넘어서 폭 밖으로 나가지 않게).
@@ -250,11 +286,11 @@ class Ribbons:
 	var _c := PackedColorArray()
 	var _i := PackedInt32Array()
 
-	## 벌 n의 옆 끝 (|y| 최대).
+	## 벌 n의 옆 끝 (|y| 최대). 따로 놓는 곁벼락은 빼고.
 	func half_of(n: int) -> float:
 		var far := 0.0
 		for i in _p.size():
-			if floorf((_u[i].x + 2.0) / 4.0) == n:
+			if floorf((_u[i].x + 2.0) / 4.0) == n and not (_c[i].a > 0.05 and _c[i].a < 0.43):
 				far = _p[i].y if absf(_p[i].y) > absf(far) else far
 		return far
 
