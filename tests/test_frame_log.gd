@@ -214,3 +214,32 @@ func test_new_slow_columns_come_last_in_this_order() -> void:
 	assert_str(FrameLogExtra.COLUMNS).ends_with(",hand,hand_ids,first_pics")
 	assert_str(FrameLogBook.SLOW_COLUMNS).ends_with(FrameLogExtra.COLUMNS)
 
+
+## 영웅 상태 시간 (12-29): "평타 중 맞은 몫 ÷ 평타 시간 몫"의 아래쪽. 상태가 겹치면 둘 다 센다.
+func test_state_lines_split_own_swing_from_enemy_slow_and_bind() -> void:
+	var book := FrameLogBook.new()
+	var info := func() -> Array: return []
+	for i in 1100:
+		book.add(10.0, info)
+		book.note_state(0.01, FrameLogBook.HeroState.SWING if i < 500 else (FrameLogBook.HeroState.SLOWED | FrameLogBook.HeroState.BOUND if i < 600 else 0))
+	assert_int(book.states.size()).is_equal(1)
+	assert_str(book.states[0]).starts_with("state,").ends_with(",5.00,1.00,1.00")
+	assert_str(book.text(PackedStringArray())).contains("# hero_state game=11.0s swing=45.5% slowed=9.1% bound=9.1%")
+
+
+func test_hero_state_knows_who_slowed_the_hero() -> void:
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	p.hero = preload("res://data/heroes/yi_sun_sin.tres")
+	add_child(p)
+	assert_int(FrameLog.hero_state(p)).is_equal(0)
+	p.slow_for(0.2, 0.35, true)
+	assert_int(FrameLog.hero_state(p)).is_equal(FrameLogBook.HeroState.SWING)
+	assert_str(HitRecord.state_of(p)).contains("swing")
+	p.slow_for(0.2, 0.6)
+	assert_int(FrameLog.hero_state(p)).is_equal(FrameLogBook.HeroState.SLOWED)
+	assert_str(HitRecord.state_of(p)).not_contains("swing")
+	p.cc_guard.root(self, 0.5, 0.1)
+	assert_int(FrameLog.hero_state(p)).is_equal(FrameLogBook.HeroState.SLOWED | FrameLogBook.HeroState.BOUND)

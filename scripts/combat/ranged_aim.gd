@@ -92,7 +92,7 @@ static func on_throw(p: Player, dir: Vector2, d: BasicAttackData) -> void:
 		return
 	ThrowHold.face(p, dir, d.throw_face_time)
 	if d.throw_move_mult < 1.0 and not p.slowed_below(d.throw_move_mult):  # 더 센 느려짐(묶는 화살)이 걸려 있으면 그대로
-		p.slow_for(d.throw_face_time, d.throw_move_mult)
+		p.slow_for(d.throw_face_time, d.throw_move_mult, true)
 
 
 ## 손을 떠나는 순간 한 걸음 물러서기 (BasicAttackData.throw_backstep, 0 = 끔). to_target = 영웅 → 겨눈 적.
