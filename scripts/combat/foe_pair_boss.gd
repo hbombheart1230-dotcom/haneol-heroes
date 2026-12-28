@@ -77,6 +77,8 @@ static func may_start(p: FoePairs) -> bool:
 	var hero := MetaRef.valid(p.sp.target) as Node2D
 	if hero == null or shut(boss) or BossHush.big_tell(boss) or not BossEscort.resting(boss.attack):
 		return false
+	if BossFarWind.blowing(boss) or BossChaseDash.velocity_of(boss) != Vector2.INF:  # 끄는 바람·쫓아 내닫는 중
+		return false
 	if boss.global_position.distance_to(hero.global_position) > p.data.ambush.length * 0.85 or p.herder.global_position.distance_to(hero.global_position) > reach_of(p, p.herder):
 		return false
 	for o in CommanderSpacing.commanders(p.sp.get_tree()):
@@ -103,10 +105,18 @@ static func herd_for(p: FoePairs) -> EnemyAttackData:
 	return c
 
 
-## 몰이가 친 뒤 대장이 예고를 그리기까지 (초): 화살이 닿고 boss_gap 뒤에 대장의 공격이 떨어지게. 칼이면 0 (예고가 그보다 길다).
+## 대장의 찌르기: 협공의 찌르기 띠 하나뿐 (대장 줄 공격에 붙는 양옆 띠 없음 — 앞의 쓸기를 내닫기로 피한 뒤 걸어서도 비킬 수 있게).
+static func thrust_for(p: FoePairs) -> EnemyAttackData:
+	var c := p._sized(p.data.ambush, p.waiter).duplicate() as EnemyAttackData
+	c.no_lane_flanks = true
+	c.set_meta(FoePairs.MINE, true)
+	return c
+
+
+## 몰이가 친 뒤 대장이 예고를 그리기까지 (초): 화살이 닿고 boss_gap 뒤에 대장의 공격이 떨어지게 (화살을 등지고 걸어 달아나는 영웅까지). 칼이면 0 (예고가 그보다 길다).
 static func flight(p: FoePairs) -> float:
 	var a := p.herder.attack.data
 	var hero := MetaRef.valid(p.sp.target) as Node2D
 	if not p.with_boss or hero == null or a.kind != EnemyAttackData.Kind.SHOOT:
 		return 0.0
-	return maxf(p.herder.global_position.distance_to(hero.global_position) / maxf(a.projectile_speed, 1.0) + p.data.boss_gap - p.data.ambush.windup, 0.0)
+	return maxf(p.herder.global_position.distance_to(hero.global_position) / maxf(a.projectile_speed - ((hero as Player).move_speed if hero is Player else 0.0), 200.0) + p.data.boss_gap - p.data.ambush.windup, 0.0)

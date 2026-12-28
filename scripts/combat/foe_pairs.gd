@@ -130,8 +130,8 @@ func tick(delta: float) -> void:
 				_fly = maxf(_fly - delta, 0.0)
 			if _fly == 0.0:  # 몰이의 공격이 떨어졌다 → 짝의 차례 (예고는 이제부터: 둘이 겹치지 않는다)
 				_restore(herder, _was_herd)
-				var hit := ambush_for(waiter)
-				_was_wait = waiter.attack.data if hit == data.ambush else null  # 제 쏘기는 제 공격 차례 그대로 (되돌릴 것 없음)
+				var hit := FoePairBoss.thrust_for(self) if with_boss else ambush_for(waiter)
+				_was_wait = waiter.attack.data if hit == data.ambush or with_boss else null  # 제 쏘기는 제 공격 차례 그대로 (되돌릴 것 없음)
 				_unstand(waiter)
 				if _start(waiter, _sized(hit, waiter) if hit == data.ambush else hit, hero):
 					_strikes = waiter.attack.strikes
@@ -172,7 +172,7 @@ static func shot_of(e: Enemy) -> EnemyAttackData:
 
 ## 기다리던 짝 e가 칠 공격: 쏘는 적이면 제 쏘기, 아니면 협공의 찌르기.
 func ambush_for(e: Enemy) -> EnemyAttackData:
-	var shot := shot_of(e) if not with_boss else null
+	var shot := shot_of(e)
 	return shot if shot else data.ambush
 
 
@@ -295,6 +295,8 @@ func _lost() -> void:
 	var alone: Enemy = herder if _alive(herder) else waiter if _alive(waiter) else null
 	if alone:
 		_break(alone, true)
+	if with_boss:
+		_rest(_every())  # 깨뜨린 값: 다음 옆 적장과 곧바로 다시 하지 않는다
 	herder = null
 	waiter = null
 	step = Step.REST
@@ -341,6 +343,8 @@ func _break(who: Enemy, apart: bool = false) -> void:
 func _call(hero: Node2D) -> void:
 	step = Step.CALL
 	_fly = -1.0
+	_was_herd = null  # 앞 협공 (다른 짝일 수 있다)의 공격을 이 짝에게 되돌리지 않게
+	_was_wait = null
 	left = data.call_time
 	_called = true
 	if not with_boss:  # 대장은 제 걸음 (STAND는 필살 답도 써서 서로 지울 수 있다)
@@ -375,9 +379,11 @@ func _start(e: Enemy, d: EnemyAttackData, hero: Node2D) -> bool:
 	return false
 
 
-static func _restore(e, was: EnemyAttackData) -> void:
+func _restore(e, was: EnemyAttackData) -> void:
 	if was and _alive(e) and e.attack and e.attack.state != EnemyAttack.State.WINDUP:
 		AttackSwap.restore(e.attack, was)
+		if with_boss and e.attack.state == EnemyAttack.State.RECOVER:
+			e.attack._skip_follow = true  # 되돌린 공격은 아직 안 쳤다: 그 이어치기부터 나가지 않게 (LandingRead와 같음)
 
 
 ## 처음 쓸 때 읽는다 (preload면 자료 → 그 스크립트 → … → 여기로 도는 읽기 고리: 편집기 가져오기 오류 133줄, 12-24. tools/ci/preload_cycles.py)
