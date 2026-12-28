@@ -210,7 +210,7 @@ static func last(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, cente
 	YiCrescentFx._at(ctx, lead, hit_in, func(_parent: Node, age: float) -> void:
 		_fly(ctx, s, l, s.look.final_stroke_tex, sw, center, dir, side, reach, width, 0.0, age)
 		var foam := sw.duplicate() as SwingStripData  # 앞 가장자리: 줄과 같은 은백 물결이 초승달을 따라 날아간다 ("그 초승달이 커진 것")
-		_fly(ctx, s, l, s.look.streak_tex, foam, center, dir, side, reach, width * 0.55, width * 0.45, age)
+		_fly(ctx, s, l, s.look.streak_tex, foam, center, dir, side, reach, width * 0.55, width * 0.45, age))
 
 
 static func _fly(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, tex: Texture2D, sw: SwingStripData, center: Vector2, dir: Vector2,
