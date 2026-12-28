@@ -75,7 +75,7 @@ static func tick(boss: Enemy, p: Player, now: float) -> void:
 		var outer := maxf(BotRingLeave.ring_r(boss), float(c["ring"]["r"]))  # 그려진 고리의 반지름 (빌드마다 식이 달라도 같게)
 		c["ring"]["r"] = snappedf(outer, 1.0)
 		c["ring"]["roar_s"] += 1.0 / 60.0
-		if outer > 0.0 and p.global_position.distance_to(boss.global_position) <= outer:
+		if outer > 0.0 and p.global_position.distance_to(boss.global_position) <= outer:  # 참자리: 셈만
 			c["ring"]["in_s"] += 1.0 / 60.0
 	# 빌드 25: 대장 디버프 (걸린 수·빠져나온 수 — BossDebuff.LANDED·BROKEN), 붙들려 있던 초, 광폭 새 기술을 끝까지 친 수 (BossFrenzySkill.COUNT). 셈만.
 	c["debuff"] = [int(boss.get_meta(&"boss_debuff_landed", 0)), int(boss.get_meta(&"boss_debuff_broken", 0))]
