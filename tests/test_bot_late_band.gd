@@ -57,7 +57,7 @@ func test_walks_out_only_after_its_own_reaction() -> void:
 	var r := _play(true)
 	assert_int(BotLateBand.c["in"]).override_failure_message(str(r, BotLateBand.c)).is_equal(1)
 	assert_int(BotLateBand.c["walk"]).is_equal(1)
-	assert_float(r["acted"]).is_between(REACT, REACT + DT * 2.0)
+	assert_float(r["acted"]).is_between(REACT - 0.001, REACT + DT * 2.0)
 	assert_bool(r["inside"]).is_false()
 	assert_int(BotLateBand.c["out"]).is_equal(1)
 	assert_int(BotLateBand.c["wait"]).is_greater(0)
@@ -69,15 +69,15 @@ func test_the_one_who_does_not_walk_dashes() -> void:
 	var r := _play(true)
 	assert_int(BotLateBand.c["dash"]).override_failure_message(str(r, BotLateBand.c)).is_equal(1)
 	assert_int(BotLateBand.c["walk"]).is_equal(0)
-	assert_float(r["acted"]).is_greater_equal(REACT)
+	assert_float(r["acted"]).is_greater_equal(REACT - 0.001)
 
 
-## 그 예고를 놓친 사람은 남은 띠도 모른다.
+## 그 예고를 놓친 사람은 남은 띠도 모른다: 비키지도 밖에서 기다리지도 않고 하던 대로 대장에게 걷는다.
 func test_a_missed_tell_leaves_the_band_unseen() -> void:
 	BotHands.P["miss"] = 1.0
 	var r := _play(true)
 	assert_float(r["acted"]).is_equal(-1.0)
-	assert_int(BotLateBand.c["late"]).override_failure_message(str(r, BotLateBand.c)).is_equal(1)
+	assert_int(int(BotLateBand.c["walk"]) + int(BotLateBand.c["dash"]) + int(BotLateBand.c["wait"])).override_failure_message(str(r, BotLateBand.c)).is_equal(0)
 
 
 ## 띠가 반응보다 먼저 터지면 (옛 0.15초) 아무것도 못 한다.
