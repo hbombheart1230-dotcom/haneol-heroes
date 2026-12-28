@@ -1,5 +1,5 @@
 extends SceneTree
-## 지도 위·아래 끝 정지 그림 (37): 구역마다 걸을 수 있는 가장 위·가장 아래에 영웅을 세워 가만히 한 장, 화면을 가장 세게 민 틀 한 장.
+## 지도 위·아래 끝 정지 그림 (37): 구역마다 걸을 수 있는 가장 위·가장 아래에 영웅을 세워 가만히 한 장, 큰 타로 민 틀(_s), 광폭 멈춤처럼 끝 너머로 옮긴 틀(_f).
 ## 구역은 게임과 같은 길(ZoneHop)로 입힌다 (물들임·문·가장자리까지). HH_SPILL=1이면 그 전장의 map_spill을 켜고 찍는다.
 ## godot --path . --resolution 540x960 -s res://tools/shots/map_edge_shot.gd -- <출력 폴더> <전장>...
 ## 줄: MEDGE <전장> z<n> top|bot <자리> draws <n> 밖 <지도 밖으로 보이는 px>
@@ -68,6 +68,12 @@ func _edge(main: Node, path: String, poly: PackedVector2Array, top: bool) -> voi
 	cam.offset = Vector2(8.0, (fb.max_shake + fb.feel.finisher_kick_px) * (-1.0 if top else 1.0))
 	await process_frame
 	await _save(path + "_s.jpg")
+	var zoom := cam.zoom  # 광폭 멈춤: 끝에 선 우두머리를 가운데로 옮기고 다가간 틀 (가장 멀리 나가는 때)
+	cam.zoom = zoom * 1.35
+	cam.offset = Vector2(0.0, 250.0 * (-1.0 if top else 1.0))
+	await process_frame
+	await _save(path + "_f.jpg")
+	cam.zoom = zoom
 	cam.offset = Vector2.ZERO
 	fb.set_process(true)
 

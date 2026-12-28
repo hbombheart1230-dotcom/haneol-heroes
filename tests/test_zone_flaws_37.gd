@@ -73,13 +73,13 @@ func test_map_is_mirrored_past_its_edge_without_paper_band() -> void:
 	assert_that(arena.map.spill).is_equal(Vector2.ZERO)
 
 
-## 그림 지도가 있는 전장은 모두: 카메라가 끝에 붙은 채 큰 타로 흔들려도 그림 밖(한지색 줄)이 안 보인다. 한지 띠가 남은 전장도 없다.
-func test_shake_at_the_edge_never_shows_bare_paper() -> void:
+## 그림 지도가 있는 전장은 모두: 카메라가 끝에 붙은 채 흔들리거나 광폭 멈춤으로 옮겨 가도 그림 밖(한지색 줄)이 안 보인다. 한지 띠가 남은 전장도 없다.
+func test_pushed_camera_at_the_edge_never_shows_bare_paper() -> void:
 	var arena: Arena = auto_free(Arena.new())
 	add_child(arena)
 	var cam: Camera2D = auto_free(Camera2D.new())
 	add_child(cam)
-	var far: float = 18.0 + maxf(Feedback.feel_data().finisher_kick_px, HeroKnockData.get_default().edge_kick_px)  # 흔들림 끝 + 가장 센 밀림
+	var far := 255.0  # 가장 멀리 나가는 때: 광폭 멈춤이 걷는 땅 끝에 선 우두머리를 가운데로 (독립 검토 12-29에서 셈). 흔들림·밀림·덫 기울임은 그 안
 	var seen := 0
 	for f in DirAccess.get_files_at("res://data/stages"):
 		var st := load("res://data/stages/" + f.trim_suffix(".remap")) as StageTheme
