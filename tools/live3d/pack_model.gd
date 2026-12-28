@@ -27,6 +27,7 @@ const UPPER := ["Spine02", "Spine01", "Spine", "neck", "Head", "head_end", "head
 
 
 func _initialize() -> void:
+	await process_frame  # 씬트리에 들어간 뒤라야 동작 자세를 잴 수 있다 (LevelClip)
 	var args := {}
 	var names: Array = []
 	for a in OS.get_cmdline_user_args():
@@ -130,6 +131,7 @@ func _stage2(job: Dictionary, out: String, n: String) -> void:
 	print("scene ", ResourceSaver.save(ps, out + "/model.scn", ResourceSaver.FLAG_COMPRESS))
 	model.free()
 	d.model_path = out + "/model.scn"
+	LevelClip.patch(root, d.model_path, d, job)  # 손에 든 총을 겨눈 쪽으로 (동작의 "live_level")
 	var why := frozen_refusal(data_path(job, n))
 	if not why.is_empty():  # 모델·동작 파일은 새로, 3D 설정(동작 구간)은 손대지 않는다
 		push_error(why)

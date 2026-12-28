@@ -56,7 +56,20 @@
       "end": 2.7,
       "strike": 2.4,
       "yaw": 180,
-      "aim": true
+      "aim": true,
+      "live_level": {
+        "bone": "LeftHand",
+        "from": [
+          0.5,
+          0.83,
+          0.1
+        ],
+        "to": [
+          0.75,
+          1.6,
+          0.3
+        ]
+      }
     },
     {
       "key": "hit",
@@ -132,9 +145,68 @@
         2.55,
         2.7
       ],
-      "strike_i": 4
+      "strike_i": 4,
+      "live_level": {
+        "bone": "LeftHand",
+        "from": [
+          0.5,
+          0.83,
+          0.1
+        ],
+        "to": [
+          0.75,
+          1.6,
+          0.3
+        ]
+      }
     }
   ],
   "live3d_run_px": 78.1,
-  "live3d_max_tex": 2048
+  "live3d_max_tex": 2048,
+  "rigid": {
+    "bone": "LeftHand",
+    "hide": true,
+    "hide_bone": "Spine01",
+    "hide_point": [
+      0.0,
+      1.15,
+      -0.05
+    ],
+    "boxes": [
+      [
+        0.14,
+        0.6,
+        -0.21,
+        -0.12,
+        1.36,
+        -0.19,
+        0.06
+      ],
+      [
+        -0.12,
+        1.36,
+        -0.19,
+        -0.25,
+        1.75,
+        -0.175,
+        0.07
+      ]
+    ]
+  },
+  "prop": {
+    "shape": "glb",
+    "path": "res://assets/live3d/props/matchlock.scn",
+    "bone": "LeftHand",
+    "scale": 1.15,
+    "pos": [
+      0.0023,
+      0.1158,
+      0.0049
+    ],
+    "rot": [
+      -30.3,
+      36.8,
+      128.9
+    ]
+  }
 }
