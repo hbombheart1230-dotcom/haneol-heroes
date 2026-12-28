@@ -39,7 +39,7 @@ const PATH := "res://data/feel/skill_growth.tres"
 ## 판정 크기 속성 이름 (있는 것만, 숫자면 size배). 기술 vfx_impact.growth가 켜진 기술에만.
 @export var hit_props: PackedStringArray = PackedStringArray(["radius", "outer_radius", "end_burst_radius",
 	"star_burst_radius", "min_radius", "max_radius", "width", "length", "line_width", "splash_radius", "fall_size",
-	"critter_size", "min_scale", "max_scale", "steer_radius", "bite_radius", "glyph_hit_radius", "touch_radius", "trail_slow_radius", "gather_radius"])
+	"critter_size", "min_scale", "max_scale", "bite_radius", "glyph_hit_radius", "touch_radius", "trail_slow_radius", "gather_radius"])
 
 ## 두 줄 셈 (SkillRows): 난이도(보통·어려움·지옥)마다 한 줄의 장 수. 셋이나 넷.
 @export var row_full_by_mode: PackedInt32Array = PackedInt32Array([3, 3, 3])

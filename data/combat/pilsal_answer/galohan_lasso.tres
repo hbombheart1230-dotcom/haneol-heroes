@@ -9,7 +9,7 @@
 ; 감기는 거리 200 → 150: 평타 거리는 순신 155 · 광개토 175 · 사임당 230이라 거리로는 다 못 막는다. 붙어 패는 손은 돌지 않아서 안 풀린다 (봇 네 영웅 0/48).
 ; 둘레를 돌며 패는 손은 150에서 8/48 · 170에서 9/48 · 190에서 10/48로 거리와 상관없었다 → 길이 폰 세로 화면에 다 들어오는 150.
 [ext_resource type="Script" path="res://scripts/data/pilsal_answer_data.gd" id="1_pa"]
-[ext_resource type="Resource" path="res://data/combat/pilsal_answer/galohan_throw.tres" id="2_th"]
+[ext_resource type="Resource" path="res://data/combat/pilsal_parts/galohan_throw.tres" id="2_th"]
 
 [resource]
 script = ExtResource("1_pa")

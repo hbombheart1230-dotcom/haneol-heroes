@@ -8,6 +8,7 @@ extends Resource
 ## 쓰러지는 졸병이 날아가는 쪽 (0 = 영웅 반대쪽, 예전 그대로). fell_out이면 가장 먼저 닿은 획에서 바깥으로 (명량: 갈라진 물에 양옆으로).
 @export var fell_dir: Vector2 = Vector2.ZERO
 @export var fell_out: bool = false
+@export var fell_along: bool = false  ## 가장 먼저 닿은 획이 가는 쪽으로 (4군: 군사가 달려온 쪽에서 밀려)
 @export var fell_toss: Vector2 = Vector2.ZERO  ## 쓰러진 몸이 위로 튕겼다 떨어지는 높이(px)·시간(초). 0 = 안 뜸 (대마도: 솟는 말뚝에 걸려)
 
 @export_group("양옆 먼저 (strokes가 비었을 때)")
@@ -28,13 +29,13 @@ func land_u(p: Vector2, size: Vector2) -> float:
 
 ## 화면 자리 p의 졸병이 날아가는 쪽 (0 = 정하지 않음).
 func blow(p: Vector2, size: Vector2) -> Vector2:
-	if not fell_out or strokes.is_empty():
+	if not (fell_out or fell_along) or strokes.is_empty():
 		return fell_dir.normalized()
 	var best := strokes[0]
 	for s in strokes:
 		if s.land_u(p, size) < best.land_u(p, size):
 			best = s
-	return best.away(p, size)
+	return best.away(p, size) if fell_out else (best.at(1.0, size) - best.at(0.0, size)).normalized()
 
 
 func _sides(x: float) -> float:

@@ -7,42 +7,24 @@
 [ext_resource type="Script" path="res://scripts/data/set_piece_stroke.gd" id="5_st"]
 [ext_resource type="Texture2D" path="res://assets/ui/ally_call/four_garrisons_pajeo.png" id="call_icon"]
 
-[sub_resource type="Resource" id="A"]
+[sub_resource type="Resource" id="L"]
 script = ExtResource("5_st")
-points = PackedVector2Array(0.12, 1.2, 0.2, -0.12)
-smooth = false
-from_u = -1.5
-to_u = -0.5
-reach = 0.4
-
-[sub_resource type="Resource" id="B1"]
-script = ExtResource("5_st")
-points = PackedVector2Array(0.5, 1.2, 0.28, -0.12)
+points = PackedVector2Array(0, 0.5, 0.5, 0.5)
 smooth = false
 from_u = -1.4
-to_u = -0.42
-reach = 0.4
+to_u = -0.7
 
-[sub_resource type="Resource" id="B2"]
+[sub_resource type="Resource" id="R"]
 script = ExtResource("5_st")
-points = PackedVector2Array(0.5, 1.2, 0.72, -0.12)
+points = PackedVector2Array(1, 0.5, 0.5, 0.5)
 smooth = false
 from_u = -1.4
-to_u = -0.42
-reach = 0.4
-
-[sub_resource type="Resource" id="C"]
-script = ExtResource("5_st")
-points = PackedVector2Array(0.88, 1.2, 0.8, -0.12)
-smooth = false
-from_u = -1.38
-to_u = -0.38
-reach = 0.4
+to_u = -0.7
 
 [sub_resource type="Resource" id="Sweep"]
 script = ExtResource("4_sw")
-strokes = Array[ExtResource("5_st")]([SubResource("A"), SubResource("B1"), SubResource("B2"), SubResource("C")])
-fell_dir = Vector2(0, -1)
+strokes = Array[ExtResource("5_st")]([SubResource("L"), SubResource("R")])
+fell_along = true
 
 [resource]
 script = ExtResource("1_ev")
