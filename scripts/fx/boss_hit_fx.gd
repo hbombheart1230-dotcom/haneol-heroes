@@ -340,17 +340,17 @@ func hit(at: Vector2, radius: float, inner: float = 0.0, wait: float = 0.0, by: 
 func drop_early(at: Vector2, radius: float, age: float) -> Array:
 	_steady()
 	set_process(true)
-	var f: Array = [at, _shots._next, false]  # 자리, 칸, 맞았나
-	_fallen.append(f)
+	var i := _shots._next
 	_shots.put(Transform2D(0.0, Vector2(radius, radius), 0.0, at), _now, age, VfxRng.range_i(0, BossHitMesh.SETS - 1), 0.0, d.shot_life, d.shot_life)
-	return f
+	_fallen.append([at, i, false, _shots.data[i]])  # 자리, 칸, 맞았나, 칸의 표시
+	return _fallen[-1]
 
 
 ## 여기 이미 떨어져 있나 (맞는 순간 또 떨어뜨리지 않게).
 func _took(at: Vector2) -> bool:
 	var got := false
 	for f: Array in _fallen:
-		if (f[0] as Vector2).distance_to(at) <= BossHitExtra.SLIP:
+		if (f[0] as Vector2).distance_to(at) <= BossHitExtra.SLIP and _shots.holds(f[1], f[3]):
 			f[2] = true
 			got = true
 	return got

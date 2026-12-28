@@ -329,6 +329,36 @@ func test_shots_fall_before_the_strike_once() -> void:
 	Feedback.instance = was
 
 
+## 먹비 장막도 같은 길: 치기 전에 떨어지고, 장막이 설 때 또 떨어지지 않는다. 덮어쓴 칸은 남의 것이라 거두지 않는다.
+func test_curtain_drops_fall_before_it_stands() -> void:
+	var was := Feedback.instance
+	var fx := _stage()
+	var e := _live("mk_frog", "mukpodo")
+	var d := (e.data.patterns.filter(func(p: EnemyAttackData) -> bool: return p.curtain_px > 0.0)[0]) as EnemyAttackData
+	_windup(e, d, 0.1)
+	BossHitFx.brace(e)
+	var lead := _lead(fx)
+	lead._process(0.0)
+	assert_int(lead._drops.size()).is_equal(1)
+	var n := lead._drops[0][0] as BossHitFx
+	e.attack.state = EnemyAttack.State.RECOVER
+	RainCurtain.spawn(auto_free(_world()), RainCurtain.spot_of(e), d.curtain_radius, d.curtain_life)
+	assert_int(n._shots.live()).is_equal(1)
+	lead._process(0.0)
+	assert_int(n._shots.live()).is_equal(1)
+	_windup(e, d, 0.1)  # 이번에는 끊기는데, 그 사이 다른 적이 칸을 모두 덮었다
+	BossHitFx.brace(e)
+	lead = _lead(fx)
+	lead._process(0.0)
+	for i in n.d.slots:
+		n._shots.put(Transform2D.IDENTITY, n._now, 0.05, 0, 0.0, 0.8, 0.8)
+	assert_bool(n._took(RainCurtain.spot_of(e))).is_false()
+	e.attack.state = EnemyAttack.State.READY
+	lead._process(0.0)
+	assert_int(n._shots.live()).is_equal(n.d.slots)
+	Feedback.instance = was
+
+
 func _world() -> Node2D:
 	var n := Node2D.new()
 	add_child(n)

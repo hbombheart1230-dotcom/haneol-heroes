@@ -148,7 +148,7 @@ class Lead extends Node:
 			var n := MetaRef.valid(k[0]) as BossHitFx
 			if n == null:
 				continue
-			if not k[1][2]:
+			if not k[1][2] and n._shots.holds(k[1][1], k[1][3]):
 				n._shots.drop(k[1][1])
 			for i in range(n._fallen.size() - 1, -1, -1):
 				if is_same(n._fallen[i], k[1]):
