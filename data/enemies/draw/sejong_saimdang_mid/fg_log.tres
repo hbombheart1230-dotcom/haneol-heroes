@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="1_atk"]
 [ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="2_mark"]
+[ext_resource type="Resource" path="res://data/vfx/hit/log_crush.tres" id="hit"]
+[ext_resource type="Resource" path="res://data/combat/log_roll_look.tres" id="roll"]
 
 [sub_resource type="Resource" id="M"]
 script = ExtResource("2_mark")
@@ -10,6 +12,8 @@ place = 1
 count = 1
 band_length = 1500.0
 band_width = 100.0
+hit = ExtResource("hit")
+roll = ExtResource("roll")
 
 [resource]
 script = ExtResource("1_atk")

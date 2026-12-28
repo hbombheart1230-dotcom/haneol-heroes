@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="BossHitData" format=3]
+
+; 소 요시토시 북 박자 (37, 노량): 북소리에 갑판이 예고 넓이만큼 울린다 — 나무 가루와 널 조각이 판정 끝까지 튄다. 밀쳐내기(shove_wood)는 이보다 낮다.
+[ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
+[ext_resource type="Resource" path="res://data/vfx/flow/deck_palette.tres" id="2_pal"]
+
+[resource]
+script = ExtResource("1_hit")
+palette = ExtResource("2_pal")
+life = 0.8
+jets = true
+thick = 0.26
+rise = 0.42
+trail = 0.16
+fly = 0.38
+from = 0.18
+reach = 1.05
+crack = 0.8
+crack_life = 0.5
+chips = true
+chip_size = 0.17
+chip_long = 3.2
+chip_rise = 0.5
+chip_from = 0.3
+chip_dark = Color(0.36, 0.24, 0.14, 1)
+chip_light = Color(0.95, 0.78, 0.52, 1)
+peak = 1.1
+fill = 0.55
+peak_time = 0.2
+cool = 0.15

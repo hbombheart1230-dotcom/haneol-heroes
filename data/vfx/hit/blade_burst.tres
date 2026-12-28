@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="BossHitData" format=3]
+
+; 꽂힌 칼이 터짐 (37, 명량 그림자 자객·노량 쌍칼 조장): 긴 쇠 조각이 표시 자리에서 사방으로 튄다. 예전엔 표시 자리에 그림이 없었다.
+
+[ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
+[ext_resource type="Resource" path="res://data/vfx/flow/blade_steel_palette.tres" id="2_pal"]
+
+[resource]
+script = ExtResource("1_hit")
+palette = ExtResource("2_pal")
+life = 0.55
+from = 0.12
+rise = 0.4
+thick = 0.12
+trail = 0.12
+fly = 0.24
+crack = 0.6
+crack_life = 0.35
+chips = true
+chip_shard = true
+chip_edge = Color(1, 0.99, 0.94, 1)
+chip_size = 0.27
+chip_long = 3.0
+chip_rise = 0.4
+chip_from = 0.24
+chip_fly = 0.28
+chip_life = 0.36
+chip_dark = Color(0.2, 0.21, 0.24, 1)
+chip_light = Color(0.9, 0.9, 0.87, 1)
+cool = 0.0
+peak = 0.8

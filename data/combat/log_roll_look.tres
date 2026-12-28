@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="LogRollData" format=3]
+
+; 4군 족장 통나무 굴리기 (37): 띠를 가로로 막은 껍질 통나무 하나.
+[ext_resource type="Script" path="res://scripts/data/log_roll_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
