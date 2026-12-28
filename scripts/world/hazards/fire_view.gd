@@ -5,6 +5,7 @@ extends Node2D
 
 const TUFTS := 5  ## 칸마다 불길 자리 수
 const INNER := 0.40  ## 안쪽 낮은 불의 크기 (가장자리 = 1)
+const COOL := 1.2  ## 꺼진 칸이 둘레의 숯을 붙들고 있는 초 (그림만)
 const FRONT_WIDE := 92.0
 const FRONT_TALL := 27.0
 const LOOK := 0.15  ## 예고를 다시 살피는 간격 (초)
@@ -46,6 +47,7 @@ func _init(f: GrassFire) -> void:
 func _ready() -> void:
 	material = FireArt.material(fire.data.cell)
 	_warn = Node2D.new()  # 불씨 예고 고리는 불길 위에 (타는 칸에 걸쳐도 보이게)
+	_warn.z_as_relative = false
 	_warn.draw.connect(_draw_ember)  # 그리기는 제 draw 때만 된다 (밖에서 부르면 엔진이 막아 고리가 안 보였다)
 	add_child(_warn)
 	_front = Node2D.new()
@@ -106,8 +108,20 @@ func _process(delta: float) -> void:
 	if fire.grid.burning <= 0 and not _front_on and fire.ember < 0:
 		return
 	_clock += delta
+	_warn.z_index = Enemy.ai_data().telegraph_rim_z - 1 if fire.ember >= 0 and ally_over() else 0
 	(material as ShaderMaterial).set_shader_parameter("t", _clock)
 	_lick_feet()
+
+
+## 아군 장면(기병·보병 …)이 지나가는 중인가: 그동안만 불씨 예고 고리를 그 그림 위로 올린다 (35: 말이 고리를 덮던 것). 평소에는 몸 아래 바닥.
+func ally_over() -> bool:
+	if fire.host == null:
+		return false
+	for c in fire.host.get_children():
+		var ev := c as BattleEvent
+		if ev and is_instance_valid(ev.show_node) and ev.show_node.active():
+			return true
+	return false
 
 
 ## GrassFire가 다시 그릴 때 (seen = 보이는 곳): 표를 새로 쓰고 땅·불길·연기를 다시 모은다.
@@ -134,7 +148,7 @@ func show_fire(seen: Rect2) -> void:
 			quiet[i] = 0.0
 		var px := _cell[i] * 4
 		if on:
-			data[px] = 255
+			data[px] = int(lerpf(128.0, 255.0, ebb(g.age[i], fire.data.burn_time, lot(i, 41))))  # 반 넘으면 타는 칸, 나머지는 아직 잘 타는 정도
 			quiet[i] = move_toward(quiet[i], float(hush[i]), dt * 5.0)
 			data[px + 3] = int(quiet[i] * 255.0)
 		elif g.state[i] == FireGrid.State.ASH:
@@ -142,6 +156,7 @@ func show_fire(seen: Rect2) -> void:
 			if k <= 0.0:
 				continue
 			data[px + 2] = maxi(int(k * 255.0), 1)
+			data[px] = int(89.0 * clampf(1.0 - g.age[i] / COOL, 0.0, 1.0))  # 막 꺼진 칸 (셰이더의 0.35 → 0)
 		else:
 			var part := g.smoke_part(i) if g.burning > 0 else -1.0
 			if part < 0.0:
@@ -182,24 +197,33 @@ func _grow(i: int, dt: float, out: Array) -> void:
 	var g := fire.grid
 	var c := fire.data.cell
 	var side := [g.edge(i, Vector2i.LEFT), g.edge(i, Vector2i.RIGHT), g.edge(i, Vector2i.UP), g.edge(i, Vector2i.DOWN)]
-	var left := fire.data.burn_time - g.age[i]
-	var on := clampf(0.6 + g.age[i] * 2.0, 0.0, 1.0) * lerpf(0.55, 1.0, clampf(left / 0.8, 0.0, 1.0))  # 데는 동안은 끝까지 불이 보인다
+	var on := clampf(0.6 + g.age[i] * 2.0, 0.0, 1.0) * lerpf(0.35, 1.0, ebb(g.age[i], fire.data.burn_time, lot(i, 41)))  # 데는 동안은 끝까지 불이 보인다
+	var back := lot(i, 43)  # 가장자리 칸마다 불길이 함께 나아가고 물러선 정도
+	var grand := lerpf(0.4, 1.2, lot(i, 47))  # 가장자리 칸마다 불의 키: 낮은 데와 솟는 데
 	for q in 4:
-		_open[i * 4 + q] = float(side[q]) if heat[i * TUFTS] < 0.0 else move_toward(_open[i * 4 + q], float(side[q]), dt * 3.0)
+		_open[i * 4 + q] = float(side[q]) if heat[i * TUFTS] < 0.0 else move_toward(_open[i * 4 + q], float(side[q]), dt * 0.9)
+		if side[q] < 1.0:  # 이미 탄 쪽에는 큰 불이 서지 않는다: 속이 꺼진 뒤 불이 두 겹 테로 남지 않게 (37)
+			side[q] = side[q] * 0.45
 	for j in TUFTS:
 		var s := _spot[i * TUFTS + j]
 		var want := tuft_size(s / c, side, lot(i, j), j == _first[i]) * lerpf(1.0, 0.3, quiet[i])
 		var k := i * TUFTS + j
 		heat[k] = want if heat[k] < 0.0 else move_toward(heat[k], want, dt * 1.6)
 		if heat[k] > 0.08:
-			var size := heat[k] * on
+			var size := heat[k] * on * lerpf(1.0, grand, clampf((heat[k] - INNER) / 0.3, 0.0, 1.0))
 			var half := c * 0.5 - wide(size) * 0.42  # 트인 옆으로는 맞는 칸을 넘지 않게
 			var ox := minf(_open[i * 4 + int(s.x > 0.0)] / 0.55, 1.0)
 			var oy := minf(_open[i * 4 + 2 + int(s.y > 0.0)] / 0.55, 1.0)
-			s.x *= lerpf(1.0, half * 2.0 / c * lerpf(0.4, 1.0, lot(i, j + TUFTS)), ox)  # 트인 옆의 불길이 한 줄로 서지 않게 (33), 위아래도 (34)
-			s.y *= lerpf(1.0, lerpf(0.4, 1.0, lot(i, j + TUFTS * 2)), oy)
+			# 트인 쪽의 불길은 칸 너비를 다 쓰며 앞뒤로 흩어진다 (칸마다 함께 + 불길마다): 칸 줄을 따라 한 줄로 서지 않게 (33·34·37)
+			s.x = lerpf(s.x, signf(s.x) * half * lerpf(-1.0, 1.0, back * 0.4 + lot(i, j + TUFTS) * 0.6), ox)
+			s.y = lerpf(s.y, signf(s.y) * c * 0.42 * lerpf(-1.0, 1.0, back * 0.4 + lot(i, j + TUFTS * 2) * 0.6), oy)
 			s = s.limit_length(lerpf(c, c * 0.38, minf(ox, oy)))  # 두 쪽이 트인 모서리는 둥근 선 안에
 			out.append([g.at[i] + s, size, _seed + k * 0.37])
+
+
+## 꺼져 갈 때 아직 잘 타는 정도 1 → 0 (순수): 칸마다 다른 때(꺼지기 0.5~4.5초 앞)부터 낮아져 군데군데 먼저 사그라든다 (37). 꺼지는 때와 데는 때는 그대로.
+static func ebb(age: float, burn_time: float, luck: float) -> float:
+	return clampf((burn_time - age) / lerpf(0.5, 4.5, luck), 0.0, 1.0)
 
 
 static func wide(size: float) -> float:

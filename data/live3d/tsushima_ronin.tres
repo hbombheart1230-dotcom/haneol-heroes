@@ -12,8 +12,12 @@ clips = Array[Dictionary]([{
 "loop": true,
 "start": 0.0
 }, {
-"file": "res://assets/live3d/tsushima_ronin/anims/walkfightforward.res",
+"file": "res://assets/live3d/tsushima_ronin/anims/run2.res",
 "key": "run",
+"loop": true
+}, {
+"file": "res://assets/live3d/tsushima_ronin/anims/walking.res",
+"key": "walk",
 "loop": true
 }, {
 "end": 2.6,
@@ -52,11 +56,15 @@ clips = Array[Dictionary]([{
 "key": "l1_attack",
 "loop": false,
 "start": 1.45,
-"strike_i": 3,
-"times": [1.45, 1.65, 1.8, 2.1, 2.3, 2.6]
+"strike_i": 4,
+"swing_sec": 0.14,
+"times": [1.45, 1.75, 1.95, 2.1, 2.4, 2.5, 2.6]
 }])
 ortho_size = 2.4
 render_scale = 2.0
+room = 1.25
+run_px_per_sec = 422.1
+walk_px_per_sec = 175.7
 light = {
 "ambient": 1.1,
 "key": 1.7

@@ -3,6 +3,7 @@
 ; 4군 여진 중장·정예 얼음 (12-21, 이만주와 같은 원소, 사용자 12-18 '중장 정예도 같은 원소'): 예고 서릿발 모임 · 내려찍기 얼음 송곳.
 ; 부채꼴(cone)·둘레(ring)는 비움 — 정예 그림을 그대로 두고 붓으로 그어지게만 (그림 그대로 규칙). 그림 갈아 끼우기 없음.
 
+[ext_resource type="Resource" path="res://data/vfx/element/elite/four_garrisons.tres" id="elite"]
 [ext_resource type="Resource" path="res://data/vfx/hit/troop/four_garrisons.tres" id="troop_floor"]
 [ext_resource type="Resource" path="res://data/vfx/band/limanju.tres" id="stage_band"]
 [ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="s_hit"]
@@ -12,6 +13,7 @@
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/limanju_hero/ice/ice_flurry_c.png" id="t_ice"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/limanju_hero/ice/ice_shard.png" id="t_shard"]
+[ext_resource type="Resource" path="res://data/vfx/flow/ice_palette.tres" id="hit_tone"]
 
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
@@ -65,6 +67,8 @@ dust_tint = Color(0.9, 0.95, 1, 0.9)
 
 [resource]
 script = ExtResource("1_set")
+elite = ExtResource("elite")
+hit_tone = ExtResource("hit_tone")
 troop_floor = ExtResource("troop_floor")
 element = &"ice"
 move_ramp = ExtResource("r_move")

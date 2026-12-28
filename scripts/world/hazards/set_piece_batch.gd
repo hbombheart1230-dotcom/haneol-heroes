@@ -94,6 +94,18 @@ func strip_soft(points: PackedVector2Array, half: PackedFloat32Array, cols: Pack
 				_idx.append_array([i - 4 + j, i - 3 + j, i + 1 + j, i - 4 + j, i + 1 + j, i + j])
 
 
+## 붓 획 한 줄: points의 peak 몫에서 가장 굵고(wide px) 진하며, 양끝은 가늘고 옅게 마른다.
+func brush(points: PackedVector2Array, wide: float, a: float, peak: float, tint: Color) -> void:
+	var half := PackedFloat32Array()
+	var cols := PackedColorArray()
+	for k in points.size():
+		var f := k / float(points.size() - 1)
+		var body := smoothstep(0.0, peak, f) if f < peak else pow(1.0 - (f - peak) / (1.0 - peak), 0.8)
+		half.append(wide * (0.12 + 0.88 * body) * 0.5)
+		cols.append(Color(tint, tint.a * a * body))
+	strip(points, half, cols)
+
+
 func flush(ci: CanvasItem, tex: Texture2D) -> int:
 	if _idx.is_empty() or tex == null:
 		return 0

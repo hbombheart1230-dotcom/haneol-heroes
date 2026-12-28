@@ -56,6 +56,11 @@ extends Resource
 @export var fit_edge: bool = false
 ## 켜면 부채 획이 나선 없이 판정 바깥 끝을 고르게 따라간다 (fit_edge와 함께, 와키 부채바람 12-22). 끄면 지금대로.
 @export var edge_arc: bool = false
+## edge_arc 획이 시작하는 자리 (반지름의 몫): 1 = 처음부터 판정 끝. 작으면 안에서 시작해 끝으로 나간다 (한 바퀴 획의 두 끝이 안 맞닿게).
+@export var arc_in: float = 1.0
+## 0보다 크면 부채 획이 이 몫의 반지름에서 시작해 그어지는 동안 제 반지름까지 밀려 나가고, 한쪽 끝이 아니라 겨눈 쪽 가운데에서
+## 양옆으로 번진다 (밀쳐내기 36). 0 = 안 함.
+@export var push_from: float = 0.0
 ## 0보다 크면 부채 획 폭 × (판정 반지름 ÷ 이 값)^width_ref_pow: 큰 타일수록 굵게 (와키 부채바람 세 자락: 작게 → 중간 → 크게). 0 = 늘 같은 폭.
 @export var width_ref_r: float = 0.0
 @export var width_ref_pow: float = 1.2

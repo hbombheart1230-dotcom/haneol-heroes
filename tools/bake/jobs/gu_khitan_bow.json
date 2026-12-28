@@ -44,6 +44,7 @@
       "aim": true
     },
     {
+      "live_yaw": -79.0,
       "key": "attack",
       "src": "Archery Shot 1",
       "frames": 6,
@@ -99,6 +100,7 @@
       "aim": true
     },
     {
+      "live_yaw": -79.0,
       "key": "l1_attack",
       "src": "Archery Shot 1",
       "loop": false,

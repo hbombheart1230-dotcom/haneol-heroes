@@ -84,10 +84,40 @@ func test_the_finish_drops_the_fans_and_shards() -> void:
 	assert_float(l.finish_link.strip_light.bleed_k).is_equal_approx(l.link.strip_light.bleed_k * 0.5, 0.01)
 	assert_bool(l.on_link(Vector2.ZERO, Vector2(80, 0), 0, 1.0, Vector2.ZERO, true)).is_false()
 	assert_bool(l.on_link(Vector2.ZERO, Vector2(200, 0), 0, 1.0, Vector2.ZERO, true)).is_true()
+	assert_float(StarForms.link_k(bare)).is_equal_approx(l.stroke_px.x, 0.01)  # 별 사이 붓 줄은 0장에서 가늘고 완성에서 가장 굵다
+	assert_float(StarForms.link_k(_finish(&"", []).s as ConstellationSkill)).is_equal_approx(l.stroke_px.y, 0.01)
 	var fx: StarRayFx = auto_free(StarRayFx.new())
 	fx.add(Vector2.ZERO, 100.0, 0.0, false)
 	assert_int(fx.ray_count()).is_equal(0)
 	assert_int(fx.spark_count()).is_greater(0)
+
+
+## 별 사이 붓 줄 (36): 줄 하나에 획 하나. 거듭 반짝이면 겹쳐 긋지 않고 있던 획이 다시 젖는다. 영웅이 조금 움직여 시작점이 달라도 같다.
+func test_a_link_is_one_stroke_that_flashes_again() -> void:
+	var was := Feedback.instance
+	var fb: Feedback = auto_free(Feedback.new())
+	fb.fx = auto_free(FxLayer.new())
+	add_child(fb.fx)
+	add_child(fb)
+	Feedback.instance = fb
+	var l := (_build(SJ, {}).hero.kit.charge as ConstellationSkill).link_light
+	var a := StarLineFx.spawn(l, Vector2.ZERO, Vector2(200, 0), 11.0)
+	assert_object(a).is_not_null()
+	a._process(l.stroke_life - 0.02)
+	assert_object(StarLineFx.spawn(l, Vector2(l.finish_clear, 0), Vector2(200, 0), 11.0)).is_same(a)
+	assert_float(a._t).is_equal_approx(l.stroke_draw, 0.001)
+	var look := func(k: String) -> float: return float((a.material as ShaderMaterial).get_shader_parameter(k))
+	assert_float(look.call("heat")).is_equal_approx(l.stroke_again_heat, 0.001)  # 거듭 치는 틀에 가장 굵되 처음 그을 때보다 희지 않다 (37)
+	assert_float(l.stroke_again_heat).is_less(1.0)
+	var fat: float = look.call("thick")
+	assert_float(fat).is_greater(11.0 * 1.4)
+	a._process(StarLineFx.FLASH)
+	assert_float(look.call("thick")).is_equal_approx(11.0, 0.01)
+	var b: StarLineFx = auto_free(StarLineFx.spawn(l, Vector2(200, 0), Vector2(300, 90), 11.0))
+	assert_object(b).is_not_same(a)
+	a._process(l.stroke_life)
+	assert_bool(a.is_queued_for_deletion()).is_true()
+	Feedback.instance = was
 
 
 ## 유성 완성: 곧게 솟는 금빛 줄기 없음, 돌은 그대로.
@@ -243,3 +273,46 @@ func test_the_gathered_line_ends_on_the_foe() -> void:
 	_run(fx, fx.strike_at() - fx.d.wait - DT * 0.5)
 	for i in fx.pts.size():
 		assert_float(fx.spot(i).distance_to(fx.heart())).is_less(far * 0.35 + 1.0)
+
+
+## 36: 가장 센 끝 타가 치는 바로 그 틱에 갈라진 땅이 영웅 쪽부터 끝 별까지 다 벌어져 있다 (예전에는 0.1초 뒤에야).
+func test_the_ground_is_fully_cracked_when_the_last_star_hits() -> void:
+	SkillGrowthData.mode = 0
+	for cards: Dictionary in [{}, FULL]:
+		ctx = null
+		var s := _build(SJ, cards).hero.kit.charge as ConstellationSkill
+		ctx.fx = auto_free(FxLayer.new())
+		add_child(ctx.fx)
+		enemies.clear()
+		_foe(Vector2(120, 0), BOSS)
+		ctx.skill = s
+		var run := s.cast(ctx, 1.0) as ConstellationSkill.StarChainRun
+		var t := 0.0
+		while t < 8.0 and not run.shower.has_core():
+			run.tick(DT)
+			t += DT
+		assert_object(run.hold).is_null()
+		while t < 8.0 and run.shower.has_core():
+			run.tick(DT)
+			t += DT
+		if s.redraws == 0:  # 거듭 긋는 완성은 다시 긋기가 끝난 뒤 갈라진다
+			assert_object(run.hold).is_not_null()
+		while t < 8.0 and run.hold == null:
+			run.tick(DT)
+			t += DT
+		var m := run.hold._art.material as ShaderMaterial
+		var age: float = m.get_shader_parameter("age")
+		assert_float(age - float(m.get_shader_parameter("run"))).is_greater(float(m.get_shader_parameter("grow")))
+		run.cancel()
+		await get_tree().process_frame
+
+
+## 36: 별자리가 다 이어질 때의 반짝임은 작다 (예전에는 별마다 큰 가산 빛이 겹쳐 땅이 순백이었다). 밝은 넓이 = 별 조각의 네모 합, 화면의 3%보다 작다.
+func test_the_joining_sparkle_stays_small() -> void:
+	var s := _build(SJ, {}).hero.kit.charge as ConstellationSkill
+	var v := s.link_light.flash
+	assert_object(v.decal).is_null()
+	assert_float(v.glow).is_equal(0.0)
+	assert_float(v.count * v.size.y * v.size.y * (s.max_stars + 1)).is_less(720.0 * 1280.0 * 0.03)
+	assert_array([v.level_count, v.level_size]).is_equal([0.0, 0.0])  # 완성에서도 그대로
+	assert_float(v.color.b).is_less(0.7)  # 순백이 아니라 연노랑

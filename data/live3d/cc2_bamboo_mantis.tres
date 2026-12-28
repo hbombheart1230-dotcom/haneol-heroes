@@ -38,7 +38,8 @@ clips = Array[Dictionary]([{
 "loop": false,
 "start": 0.0,
 "strike_i": 4,
-"times": [0.0, 0.2, 0.35, 0.5, 0.75, 1.0, 1.3]
+"swing_sec": 0.14,
+"times": [0.0, 0.2, 0.35, 0.5, 0.85, 1.0, 1.3]
 }])
 ortho_size = 2.4
 frame = 160

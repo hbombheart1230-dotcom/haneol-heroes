@@ -236,7 +236,8 @@ func test_flow_shaders_are_warmed_only_where_used() -> void:
 	assert_array(FxWarmup.collect([_stage("hansan_1592")])["flow"]).contains_exactly_in_any_order([FlowFlames.SHADER, BossHitFx.JET, BladeCutFx.SHADER])  # 필살에 맞은 영웅을 휩싸는 것 (모든 대장), 중장의 맞는 순간과 벤 자국 (30)
 	assert_array(FxWarmup.collect([load("res://data/vfx/flow/galdahap_axe_mix.tres")])["flow"]).contains([FlowRibbonFx.SHADER, FlowPieceFx.SHADER])
 	var layer := FxWarmupLayer.new()
-	soda = soda.filter(func(s: Shader) -> bool: return s != BossHitFx.JET)  # 맞는 순간 부품은 그물째 데운다 (BossHitFx.warm)
+	assert_array(soda).contains([ChainLinks.SHADER])  # 쇠사슬 올가미 (37)
+	soda = soda.filter(func(s: Shader) -> bool: return s not in [BossHitFx.JET, ChainLinks.SHADER])  # 이 둘은 그물째 데운다 (BossHitFx.warm, ChainLinks.warm)
 	layer.flow = soda
 	var before := FxWarmupLayer.materials(String(layer.hero_id)).size()
 	add_child(layer)
@@ -275,6 +276,8 @@ func test_hero_only_materials_and_waves() -> void:
 	assert_array(shaders.call("gwanggaeto")).not_contains([SaInkPathFx.GROW])
 	assert_array(shaders.call("shin_saimdang")).contains([ScrollBloomFx.BLOOM, SaInkPathFx.GROW])
 	assert_array(shaders.call("shin_saimdang")).not_contains([DeepSealFx.LIVE_SOIL, ConquerorSealFx.SHADER])
+	for h in ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]:  # 첫 적 등장에 처음 쓰이는 예고 셰이더 (12-29)
+		assert_array(shaders.call(h)).contains([TellOwnBody.SHADER])
 	var layer := FxWarmupLayer.new()
 	layer.hero_id = "shin_saimdang"
 	add_child(layer)

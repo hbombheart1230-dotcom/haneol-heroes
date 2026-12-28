@@ -326,6 +326,11 @@ static func crowd_wait(e: Enemy) -> bool:
 	return now - float(e.get_meta(CROWD)) < CommanderSpacing.data().rank_wait
 
 
+## 덮인 채 맞아 멎은 큰 몸의 짧은 밀림 (EnemyHalt → RanksShove).
+static func shove(e: Enemy, delta: float) -> void:
+	RanksShove.tick(e, delta)
+
+
 ## 떠돌이 졸병: 대장전에서 큰 몸이 곧 칠 때 (clear_lead초 안) 그 그림 앞에 서 있으면 옆으로 비켜 선다. 수·공격은 그대로.
 static func make_way(e: Enemy, v: Vector2, speed: float) -> Vector2:
 	if not on(CommanderFormation.members):

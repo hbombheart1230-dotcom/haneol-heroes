@@ -133,10 +133,6 @@ msgstr "Counter window +0.35s"
 msgid "돌격 · 숨 고르기"
 msgstr "Rush · Breather"
 
-#: data/upgrades/gwanggaeto.tres:description data/upgrades/yi_sun_sin.tres:description
-msgid "내닫기 충전 시간 -20%"
-msgstr "Dash recharge time -20%"
-
 #: data/upgrades/gwanggaeto.tres:description data/upgrades/sejong.tres:description
 msgid "붓 방패가 공격을 한 번 막아 준다\n숨 고르기마다 다시 찬다"
 msgstr "A brush shield blocks one hit\nRestored at every Breather"
@@ -186,8 +182,8 @@ msgid "정음진 · 잦은 획"
 msgstr "True Sounds · Swift Strokes"
 
 #: data/upgrades/sejong.tres:description
-msgid "글자가 25% 더 자주 친다"
-msgstr "Letters strike 25% faster"
+msgid "글자가 더 자주 친다"
+msgstr "Letters strike faster"
 
 #: data/upgrades/sejong.tres:title
 msgid "정음진 · 넓은 고리"
@@ -276,17 +272,9 @@ msgstr "Letter Shot · Quick Letters"
 msgid "걸음"
 msgstr "Stride"
 
-#: data/upgrades/sejong.tres:description data/upgrades/yi_sun_sin.tres:description
-msgid "이동 속도 +10%"
-msgstr "Move speed +10%"
-
 #: data/upgrades/sejong.tres:title
 msgid "문자탄 · 번지는 글자"
 msgstr "Letter Shot · Spreading Ink"
-
-#: data/upgrades/sejong.tres:description
-msgid "기본 공격이 옆 적 하나에게 더 튀고 번짐 범위 +5%"
-msgstr "Basic attacks jump to 1 more nearby foe, splash area +5%"
 
 #: data/upgrades/sejong_major.tres:title
 msgid "정음진 · 두 겹 고리"
@@ -481,10 +469,6 @@ msgstr "Dragon Cleave · Blast Away"
 #: data/upgrades/yi_sun_sin.tres:title
 msgid "파도격 · 연파"
 msgstr "Tide Strike · Rolling Waves"
-
-#: data/upgrades/yi_sun_sin.tres:description
-msgid "연타 +1회\n지나간 길을 곧 한 번 더 울린다"
-msgstr "Combo +1 hit\nYour wake echoes once more"
 
 #: data/upgrades/yi_sun_sin.tres:title
 msgid "파도격 · 긴 물길"
@@ -914,15 +898,15 @@ msgid "약초 꾸러미"
 msgstr "Herb Pouch"
 
 #: data/upgrades/filler_cards.tres:description
-msgid "고르면 바로 체력을 회복한다\n최대 체력의 30%"
-msgstr "Heals you at once when picked\n30% of max HP"
+msgid "고르면 바로 체력을 회복한다"
+msgstr "Heals you at once when picked"
 
 #: data/upgrades/filler_cards.tres:title
 msgid "덧막기"
 msgstr "Extra Block"
 
 #: data/upgrades/filler_cards.tres:description
-msgid "붓 방패를 2개 더 세운다\n다음 숨 고르기까지"
+msgid "붓 방패를 둘 더 세운다\n다음 숨 고르기까지"
 msgstr "Raises 2 more brush shields\nuntil the next Breather"
 
 #: data/upgrades/gwanggaeto.tres:title
@@ -987,16 +971,8 @@ msgid "작은 별이 하나 더 떨어져 다시 친다"
 msgstr "A smaller star falls right after"
 
 #: data/upgrades/sejong.tres
-msgid "떨어지는 자리가 10% 넓어진다"
-msgstr "Impact area +10%"
-
-#: data/upgrades/sejong.tres
 msgid "별빛 줄이 30% 굵어진다"
 msgstr "Star lines +30% wider"
-
-#: data/upgrades/sejong.tres
-msgid "기 모으는 시간 -16%"
-msgstr "Charge time -16%"
 
 #: data/upgrades/sejong.tres
 msgid "적이 0.5초 더 오래 느려진다"
@@ -1005,10 +981,6 @@ msgstr "Foes stay slowed 0.5s longer"
 #: data/upgrades/sejong.tres
 msgid "느려진 적이 0.25초 완전히 멈춘다"
 msgstr "Slowed foes freeze for 0.25s"
-
-#: data/upgrades/sejong.tres
-msgid "기본 공격 속도 +12%"
-msgstr "Basic attack speed +12%"
 
 #: data/upgrades/sejong.tres
 msgid "정음진 · 되울림"
@@ -1178,17 +1150,14 @@ msgstr "Sundial · Lingering Shade"
 msgid "바늘이 쓸고 간 그늘이 2.5초 남아\n들어온 적도 느려진다"
 msgstr "Its shadow lingers for 2.5s,\nslowing foes who step in"
 
-msgid "파도격 · 굵은 물길"
+msgid "파도격 · 넓은 물길"
 msgstr "Tide Strike · Broad Wake"
 
-msgid "물길이 더 굵어진다"
-msgstr "The wake grows thicker"
+msgid "물길이 더 넓어진다"
+msgstr "The wake grows wider"
 
 msgid "칼바람이 앞으로 더 멀리 나간다"
 msgstr "Blade Gale reaches farther ahead"
-
-msgid "충전 시간 -16%"
-msgstr "Charge time -16%"
 
 msgid "반격이 더 넓게 벤다"
 msgstr "Counters cut wider"
@@ -1217,7 +1186,7 @@ msgstr "Dragon Cleave reaches farther"
 msgid "해룡참이 한 번 더 벤다"
 msgstr "Dragon Cleave cuts again"
 
-msgid "파도격이 더 굵어진다"
+msgid "파도격이 더 넓어진다"
 msgstr "Tide Strike grows wider"
 
 msgid "파도격이 한 번 더 벤다"
@@ -1340,8 +1309,14 @@ msgstr "Longer"
 msgid "용 한 마리 더"
 msgstr "1 more dragon"
 
+msgid "용이 한 번 더"
+msgstr "1 more bite"
+
 msgid "용이 더 굵어진다"
 msgstr "The dragon grows thicker"
+
+msgid "용이 한 번 더 문다"
+msgstr "The dragons bite once more"
 
 msgid "용이 한 마리 더 나간다"
 msgstr "One more dragon flies out"
@@ -1481,8 +1456,12 @@ msgstr "Plum blooms wider"
 msgid "매화가 한 번 더 친다"
 msgstr "Petals strike again"
 
-msgid "나비가 옆 적에게 번진다"
-msgstr "Butterflies spread to others"
+msgid "문 자리에서 나비가 난다"
+msgstr "Bites hatch butterflies"
+
+#: data/upgrades/shin_saimdang_major.tres
+msgid "나비가 떼를 줄로 꿴다"
+msgstr "Butterflies link foes"
 
 msgid "나비가 번진다"
 msgstr "Butterflies spread"
@@ -1504,6 +1483,10 @@ msgstr "Tight grip"
 
 msgid "꽃잎이 옆 적에게 튄다"
 msgstr "Petals hop to others"
+
+#: data/upgrades/shin_saimdang_major.tres
+msgid "꽃잎이 거듭 튀어 다닌다"
+msgstr "Petals bounce foe to foe"
 
 msgid "꽃잎이 튄다"
 msgstr "Petals hop"
@@ -1567,8 +1550,8 @@ msgstr "Thunderfall · Leaping Bolts"
 msgid "벼락이 꽂힌 적에게서\n옆 적으로 이어 튄다"
 msgstr "The bolt leaps from the struck\nfoe to those nearby"
 
-msgid "한 적에게 거듭 꽂힌다"
-msgstr "Bolts hammer one foe"
+msgid "기둥이 점점 굵어진다"
+msgstr "The pillar grows thicker"
 
 msgid "낙뢰 · 벼락 기둥"
 msgstr "Thunderfall · Thunder Pillar"
@@ -1620,8 +1603,8 @@ msgstr "As the scroll shuts, its ink\nunwinds and sweeps outward"
 msgid "화폭 · 조이는 화폭"
 msgstr "Scroll · Closing Scroll"
 
-msgid "먹이 센 적을 감아 조인다"
-msgstr "Ink coils the strongest foe"
+msgid "먹이 센 적을 휘감는다"
+msgstr "Ink wraps the strongest"
 
 msgid "먹이 가장 센 적을 감아 돌며\n꽉 조인다"
 msgstr "Ink winds around the strongest foe\nand squeezes tight"
@@ -1865,3 +1848,7 @@ msgstr "Cracked ground erupts"
 
 msgid "정복자의 일격으로 가른 땅에\n뇌진격을 치면 판이 솟구쳐 무너진다"
 msgstr "Quake the ground the Conqueror\ncracked: slabs heave and cave in"
+
+#: data/upgrades/yi_sun_sin.tres:description
+msgid "파도격이 한 번 더 벤다\n지나간 길을 곧 한 번 더 울린다"
+msgstr "Tide Strike cuts again\nYour wake echoes once more"

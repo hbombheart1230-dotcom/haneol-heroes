@@ -224,6 +224,7 @@ sizes = PackedFloat32Array(1.0, 0.9)
 
 [sub_resource type="Resource" id="PushWhirl"]
 script = ExtResource("3_vfx")
+paint_sweep = 1.0
 count = 0
 gold_ring = false
 decal = ExtResource("n_storm")

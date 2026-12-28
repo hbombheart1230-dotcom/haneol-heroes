@@ -12,6 +12,8 @@ extends Resource
 @export var size: Vector2 = Vector2(120, 120)  ## 한 칸을 그리는 크기 (px)
 @export var foot: Vector2 = Vector2(0.5, 0.92)  ## 칸 안에서 발이 닿는 자리 (0~1)
 
+@export var gait: SetPieceGaitData  ## 있으면 칸을 시간이 아니라 나간 거리로 넘기고 디딘 발을 땅에 박는다 (SetPieceGait)
+
 @export_group("저마다 다르게 (± 몫)")
 @export_range(0.0, 0.5) var uneven_size: float = 0.12
 @export_range(0.0, 0.5) var uneven_fps: float = 0.15

@@ -61,9 +61,11 @@ func test_elite_is_a_step_above_the_stage_grunt() -> void:
 	var grunt := _e("noryang_ashigaru")
 	var elite := _e("ny_twin_blade")
 	var h := func(d: EnemyData) -> float:
-		var img := d.sprite_sheet.frame_texture("idle", 0, 0).get_image()
-		var r := img.get_used_rect()
-		return float(maxi(r.size.x, r.size.y)) * d.sprite_scale
+		var sum := 0.0  # 쉬기 온 방향 평균: 한 칸만 보면 긴 무기가 어느 쪽을 가리키느냐에 흔들린다 (12-29)
+		for dir in d.sprite_sheet.directions:
+			var r := d.sprite_sheet.frame_texture("idle", dir, 0).get_image().get_used_rect()
+			sum += float(maxi(r.size.x, r.size.y))
+		return sum / d.sprite_sheet.directions * d.sprite_scale
 	var ratio: float = h.call(elite) / h.call(grunt)
 	assert_float(ratio).is_between(1.05, 1.25)
 

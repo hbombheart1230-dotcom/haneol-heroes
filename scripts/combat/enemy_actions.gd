@@ -4,6 +4,9 @@ extends RefCounted
 
 
 static func on_attack_result(e: Enemy, r: EnemyAttack.Result) -> void:
+	if r == EnemyAttack.Result.LAUNCHED:  # 졸병·정예·중장 돌진: 몸이 달려가 닿을 때 친다
+		ChargeRun.launch(e)
+		return
 	var d := e.attack.data
 	EnemyLeap.land(e)  # 솟기·뛰기: 그림자 자리에 몸이 나타나며 내려친다
 	SlamWeight.land(e)  # 떨어지던 추가 닿는다: 쿵 (땅 갈라짐·돌먼지·흔들림)
@@ -30,11 +33,17 @@ static func on_attack_result(e: Enemy, r: EnemyAttack.Result) -> void:
 			MidCues.on_charge_missed(e)  # 4군 6진 기마: 되돌아 달리기
 	else:
 		BossCommit.lunge(e)  # 대장 결정타: 칠 때 몸이 영웅 쪽으로 내딛는다 (부채꼴·찌르기만)
+	settle(e, r)
+
+
+## 친 결과가 정해진 뒤 (돌진은 몸이 닿은 때, ChargeRun): 제어·장판·표시·이어치기 박자.
+static func settle(e: Enemy, r: EnemyAttack.Result) -> void:
+	var d := e.attack.data
 	BossDebuff.on_result(e, r == EnemyAttack.Result.HIT)  # 디버프 기술: 젖은 바닥 깔기·헛나간 그림
 	if d.spawn_on_strike:
 		plant(e, d)
 	if d.curtain_px > 0.0:  # 묵포도도 비 개구리: 먹비 장막
-		RainCurtain.spawn(e.get_parent(), e.global_position + e.attack.aim_dir * d.curtain_px, d.curtain_radius, d.curtain_life)
+		RainCurtain.spawn(e.get_parent(), RainCurtain.spot_of(e), d.curtain_radius, d.curtain_life)
 	if d.wake_stun_mult < 1.0:  # 요동 뿔나팔수: 오라 안 아군 기절을 줄인다
 		EnemyAura.wake(e, d.wake_stun_mult)
 	if r != EnemyAttack.Result.FIRED:  # 우두머리급이 친 범위의 풀벌레 (한 방 최대 수, CritterSwat)

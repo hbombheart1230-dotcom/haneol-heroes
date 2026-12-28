@@ -1,32 +1,36 @@
 [gd_resource type="Resource" script_class="AmbushSceneData" format=3]
 
-; 4군 1443 매복 (33 → 35, 메인 12-28): 양옆 숨는 곳 → 숨 멈춤 → 조선 군사 열이 튀어나와 한 명씩 베고 칼을 메고 반대쪽으로.
+; 4군 1443 매복 (33 → 35, 메인 12-28): 양옆 숨는 곳 → 숨 멈춤 → 조선 군사 열이 튀어나와 한 명씩 멈춰 베고 다시 차고 나가 반대쪽으로. 달리기 = 여덟 자세(RunGait).
 ; 군사는 새 그림 셋(칼·창·큰 칼, Codex image_gen) — 적 몸을 물들인 옛 시트는 안 쓴다. 숨는 곳은 구역 바닥에 맞게 있던 소품으로: 자작나무 숲 = 풀, 진성 공사장 = 목책·재목, 여진 마을 = 가죽 틀·재목.
 [ext_resource type="Script" path="res://scripts/data/ambush_scene_data.gd" id="1_a"]
 [ext_resource type="Script" path="res://scripts/data/set_piece_crowd_data.gd" id="2_cd"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ally_joseon_ambush/raiders.png" id="3_men"]
 [ext_resource type="Texture2D" path="res://assets/vfx/ink_wash.png" id="4_sh"]
-[ext_resource type="Texture2D" path="res://assets/vfx/brush_line.png" id="5_cut"]
+[ext_resource type="Texture2D" path="res://assets/vfx/ink_streak.png" id="5_cut"]
 [ext_resource type="Texture2D" path="res://assets/props/manchuria/grass.png" id="6_grass"]
 [ext_resource type="Script" path="res://scripts/data/ambush_cover_data.gd" id="7_cv"]
 [ext_resource type="Texture2D" path="res://assets/props/gyeongbok/palisade_stand.png" id="8_pal"]
 [ext_resource type="Texture2D" path="res://assets/props/four_garrisons/timber_pile.png" id="9_tim"]
 [ext_resource type="Texture2D" path="res://assets/props/four_garrisons/hide_rack.png" id="10_hide"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/element/earth_dust.png" id="11_dust"]
+[ext_resource type="Script" path="res://scripts/data/run_gait_data.gd" id="12_gait"]
 
 [sub_resource type="Resource" id="Crowd"]
 script = ExtResource("2_cd")
 tex = ExtResource("3_men")
 cells = Vector2i(12, 3)
 first_cell = 0
-frames = 4
-fps = 13.0
-count = 10
+frames = 8
+fps = 24.0
+count = 18
 size = Vector2(212, 166)
 foot = Vector2(0.45, 0.93)
 uneven_size = 0.06
 uneven_fps = 0.2
 uneven_speed = 0.22
+
+[sub_resource type="Resource" id="Gait"]
+script = ExtResource("12_gait")
 
 [sub_resource type="Resource" id="Grass"]
 script = ExtResource("7_cv")
@@ -59,6 +63,7 @@ inset = 44.0
 script = ExtResource("1_a")
 hold = 0.033
 crowd = SubResource("Crowd")
+gait = SubResource("Gait")
 shadow = ExtResource("4_sh")
 cut_tex = ExtResource("5_cut")
 covers = Array[ExtResource("7_cv")]([SubResource("Grass"), SubResource("Fort"), SubResource("Village")])

@@ -179,6 +179,10 @@ static func _walk(v: Variant, found: Dictionary, seen: Dictionary, depth: int) -
 		found["flow"].append(BossHitFx.JET)
 	if r is PowderJarData and not found["flow"].has(PowderJarFx.JAR):  # 던지는 옹기 (30): 표시만 — 그물째 PowderJarFx.warm이 데운다
 		found["flow"].append(PowderJarFx.JAR)
+	if r is EventArtData and (r as EventArtData).kind == EventArtData.Kind.AVALANCHE and not found["flow"].has(SnowRollMesh.SHADER):  # 4군 눈사태의 구르는 덩이 (35)
+		found["flow"].append(SnowRollMesh.SHADER)
+	if r is EnemyData and EnemyMotionData.get_default().mount_ids.has(String((r as EnemyData).id)):  # 말이 버틴 발굽 흙 (35)
+		_walk(load(MountSteady.BRACE), found, seen, depth + 1)
 	var sh := flow_shader(r)
 	if sh and not found["flow"].has(sh):
 		found["flow"].append(sh)
@@ -196,7 +200,9 @@ static func _walk(v: Variant, found: Dictionary, seen: Dictionary, depth: int) -
 		found["flow"].append(HoneyStrands.SHADER)
 	if r is PilsalAnswerData and (r as PilsalAnswerData).kind == PilsalAnswerData.Kind.LOB and not found["flow"].has(PilsalFallThud.DUST):  # 넘어지는 몸의 먼지·꺼진 땅 (27)
 		found["flow"].append_array([PilsalFallThud.DUST, PilsalFallThud.CRACK])
-	var ropes := r is LassoSnareData or (r is PilsalAnswerData and (r as PilsalAnswerData).kind == PilsalAnswerData.Kind.LASSO) or (r is BossDebuffData and (r as BossDebuffData).kind in [BossDebuffData.Kind.DRAG, BossDebuffData.Kind.FUSE, BossDebuffData.Kind.GRAB, BossDebuffData.Kind.FLING])
+	if r is EliteBrushData and (r as EliteBrushData).chain and not found["flow"].has(ChainLinks.SHADER):  # 정예·중장의 쇠사슬 (37)
+		found["flow"].append(ChainLinks.SHADER)
+	var ropes := r is LassoSnareData or (r is ChainLinksData and (r as ChainLinksData).strand_px > 0.0) or (r is PilsalAnswerData and (r as PilsalAnswerData).kind == PilsalAnswerData.Kind.LASSO) or (r is BossDebuffData and (r as BossDebuffData).kind in [BossDebuffData.Kind.DRAG, BossDebuffData.Kind.FUSE, BossDebuffData.Kind.GRAB, BossDebuffData.Kind.FLING])
 	if ropes and not found["flow"].has(RopeStrand.SHADER):  # 밧줄 (12-23)
 		found["flow"].append(RopeStrand.SHADER)
 	if r is LightningSkill and not found["flow"].has(GwStorm.BOLT):  # 광개토 낙뢰 (27): 표시만 — 그물째 GwStorm.warm이 데운다
@@ -222,6 +228,8 @@ static func _walk(v: Variant, found: Dictionary, seen: Dictionary, depth: int) -
 static func flow_shader(r: Resource) -> Shader:
 	if r is FlowRibbonData:
 		return FlowRibbonFx.SHADER
+	if r is HornWakeData:  # 뿔나팔이 깨운 순간 (36)
+		return HornWakeFx.SHADER
 	if r is BambooReapData:
 		return BambooReapFx.SHADER
 	if r is BladeCutData:
@@ -242,6 +250,10 @@ static func flow_shader(r: Resource) -> Shader:
 		return PowderSmoke.SMOKE if (r as BossDebuffData).dash_clear_px > 0.0 else Whiteout.SHADER
 	if r is BossDebuffData and (r as BossDebuffData).kind == BossDebuffData.Kind.GRASS:
 		return VenomGrass.SHADER
+	if r is GiantDeckFloorData:  # 뱃전을 갑판으로 (36)
+		return GiantDeckFloorData.SHADER
+	if r is RiderFxData:  # 말발굽 흙 (35)
+		return SnowWake.SNOW
 	if r is BossFrenzySkillData:
 		var z := r as BossFrenzySkillData
 		return SnowWake.SNOW if z.plough else (FireScar.SHADER if z.scar else null)

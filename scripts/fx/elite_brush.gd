@@ -6,6 +6,7 @@ extends RefCounted
 
 const K := EnemyAttackData.Kind
 const LEAD := &"elite_brush"
+const FULL_TURN := 359.0  ## 판정이 이만큼(도)부터 한 바퀴
 
 
 ## 이 적이 쓰는 벌 (없으면 null).
@@ -20,10 +21,17 @@ static func led(b: EliteBrushData, d: EnemyAttackData) -> ElementStrokeData:
 	if b == null or d == null:
 		return null
 	if d.kind == K.CONE:
-		return b.cone
+		return b.turn if b.turn and d.angle_degrees >= FULL_TURN else b.cone
 	if d.kind == K.SLAM:
 		return b.slam if stomps(d) else null
+	if shoves(b, d):
+		return b.shove
 	return b.push if d.kind == K.SHOCKWAVE and b.push_moves.has(BossElementFx.move_id(d)) else null
+
+
+## 한쪽으로 미는 밀쳐내기인가 (순수, 36). 뽑는 기술은 이름이 draw_name에만 있다.
+static func shoves(b: EliteBrushData, d: EnemyAttackData) -> bool:
+	return d.kind == K.SHOCKWAVE and b.shove != null and (b.shove_moves.has(BossElementFx.move_id(d)) or b.shove_moves.has(d.draw_name))
 
 
 ## 몸·무기로 땅을 내려치는가 (순수): 부르기·자세, 제 그림이 있는 것, 하늘에서 떨어지는 것(추·침·깃대), 여러 자리에 내리는 비는 아님.
@@ -56,6 +64,7 @@ static func lead_age(full: float, left: float) -> float:
 ## 예고 시작 (BossElementFx.windup): 치기 직전에 그어질 획을 걸어 둔다. 늦춘 예고도 따라가고, 끊기면 사라진다.
 static func windup(e: Enemy) -> void:
 	drop(e)
+	ChainSnareFx.arm(e)
 	var d := e.attack.data if e.attack else null
 	var s := brush(e, d)
 	if s == null:
@@ -82,7 +91,7 @@ static func _follow(e: Enemy, fx: ElementStrokeFx, d: EnemyAttackData, full: flo
 ## 몸이 밀리거나 겨눔이 돌면 획도 같이.
 static func _pose(e: Enemy, fx: ElementStrokeFx, d: EnemyAttackData) -> void:
 	fx.global_position = e.attack.target_point if d.kind == K.SLAM else e.global_position
-	if d.kind == K.CONE and e.attack.aim_dir != Vector2.ZERO:
+	if (d.kind == K.CONE or fx.data.push_from > 0.0) and e.attack.aim_dir != Vector2.ZERO:
 		fx.dir = e.attack.aim_dir.normalized()
 
 
@@ -101,8 +110,10 @@ static func _cast(e: Enemy, d: EnemyAttackData, s: ElementStrokeData) -> Array[E
 		return none
 	var tier := FxWeightData.tier_of(e, d)
 	if d.kind == K.CONE:
-		return ElementStrokeFx.cone(f.fx, s, e.global_position, e.attack.aim_dir, d.radius, minf(d.angle_degrees, of(e).cone_max_deg),
+		return ElementStrokeFx.cone(f.fx, s, e.global_position, e.attack.aim_dir, d.radius, d.angle_degrees,
 			float(d.sweep_side) if d.sweep_side != 0 else BossElementFx.next_side(e), tier)
+	if s.push_from > 0.0:
+		return ElementStrokeFx.cone(f.fx, s, e.global_position, e.attack.aim_dir, d.radius, 360.0, 1.0, tier)
 	return ElementStrokeFx.ring(f.fx, s, e.attack.target_point if d.kind == K.SLAM else e.global_position, e.attack.aim_dir, d.radius, d.ring_inner, tier)
 
 
@@ -131,19 +142,21 @@ static func strike(e: Enemy, d: EnemyAttackData) -> bool:
 	if s:
 		var ok := _land(e, d, s)
 		if d.kind == K.SHOCKWAVE:
-			_answer(e, d, b.push_hit, e.global_position, d.radius, 0.0)
+			_answer(e, d, null if shoves(b, d) else b.push_hit, e.global_position, d.radius, 0.0)
 		elif d.kind == K.SLAM:
 			_answer(e, d, b.slam_hit, e.attack.target_point, d.radius, 0.0)
 		return ok
+	if ChainSnareFx.strike(e, d):
+		return true
 	var from := e.attack.aim_origin if e.attack.aim_origin != Vector2.ZERO else e.global_position
 	if d.kind == K.CHARGE and b.charge and d.length > 1.0:
 		return _charge(e, d, b, from)
 	if d.kind == K.PULL and b.pull and d.length > 1.0:
 		var way := e.attack.aim_dir * pull_reach(from, e.attack.aim_dir, e.attack.target_point, d.length)
 		return ElementStrokeFx.band(f.fx, b.pull, from + way, -way, way.length(), d.width * b.pull_wide, FxWeightData.tier_of(e, d), false) != null
-	if b.cut and slashes(d):
+	if cuts(b, d):
 		var to := from + e.attack.aim_dir * d.length
-		_answer(e, d, b.cut_hit, to, d.width * b.cut_hit_k, b.cut.draw_on * 0.5)
+		StrikeLead.at_hit(_answer.bind(e, d, b.cut_hit, to, d.width * b.cut_hit_k, 0.0 if b.cut_leads else b.cut.draw_on * 0.5))  # 끝 터짐은 맞는 틀에 (미리 긋는 중이면 붙잡아 둠)
 		return ElementStrokeFx.band(f.fx, b.cut, from, to - from, d.length, d.width * b.cut_wide, FxWeightData.tier_of(e, d), false) != null
 	return false
 
@@ -162,6 +175,16 @@ static func slashes(d: EnemyAttackData) -> bool:
 	return d.kind == K.THRUST and d.length > 1.0 and not d.swept() and d.band_tilt_deg == 0.0 and d.push_distance <= 0.0
 
 
+## 이 벌이 이 기술을 제 칼 획으로 긋나 (순수).
+static func cuts(b: EliteBrushData, d: EnemyAttackData) -> bool:
+	return b != null and b.cut != null and slashes(d) and not b.cut_skips.has(String(d.move_tag))
+
+
+## 이 벌이 이 기술을 쇠사슬·밧줄로 던지나 (순수, 37): 묶는 올가미·끄는 갈고리.
+static func chains(b: EliteBrushData, d: EnemyAttackData) -> bool:
+	return b != null and b.chain != null and d != null and d.move_tag == &"창2" and d.length > 1.0 and d.kind in [K.THRUST, K.PULL]
+
+
 ## 돌진: 몸이 가는 동안 길을 따라 끌리고, 멈추는 틀에 땅이 답한다. 벽에 막히면 막힌 데까지만.
 static func _charge(e: Enemy, d: EnemyAttackData, b: EliteBrushData, from: Vector2) -> bool:
 	var stop := from + e.attack.aim_dir * d.length
@@ -170,7 +193,8 @@ static func _charge(e: Enemy, d: EnemyAttackData, b: EliteBrushData, from: Vecto
 	var way := stop - from
 	if way.length() <= 1.0:
 		return true
-	_answer(e, d, b.charge_hit, stop, d.width * b.charge_hit_k, d.charge_time)
+	if not ChargeFx.road_only:  # 달리는 돌진은 몸이 닿거나 설 때 (ChargeFx)
+		_answer(e, d, b.charge_hit, stop, d.width * b.charge_hit_k, d.charge_time)
 	return ElementStrokeFx.band(Feedback.instance.fx, b.charge, from, way, way.length(), d.width * b.charge_wide,
 		FxWeightData.tier_of(e, d), false) != null
 

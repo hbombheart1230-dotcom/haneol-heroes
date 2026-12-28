@@ -18,6 +18,7 @@ static func connect_run(m: Node) -> void:
 	PhysicsCatchup.apply()  # 밀린 물리 따라잡기 걸음 수 (파일 값 4)
 	FrameCap.apply()  # 120Hz 화면이면 그리기를 60으로 고르게 (12-22)
 	FrameCapWatch.attach(m)  # 화면 주사율이 판 도중 바뀌어도 (폴드 접고 펴기) 다시 맞춘다
+	FoldCamera.attach(m)  # 멈춘 채 폴드를 접고 펴도 카메라가 새 화면 가운데에 (12-29)
 	ScreenAwake.attach(m)  # 화면 꺼짐 막기는 싸우는 동안만 (12-24)
 	EarphoneWatch.attach(m)  # 이어폰이 빠지면 소리를 끄고 멈춘다 (안드로이드만, 12-24)
 	FocusWatch.attach(m)  # 알림창·화면 나누기로 초점을 잃으면 멈춘다 (안드로이드만, 12-25)
@@ -35,7 +36,10 @@ static func connect_run(m: Node) -> void:
 		SynergyBanner.attach(hud)  # 강화 패 짝이 맞은 순간 위쪽 띠
 		BranchLockBanner.attach(hud)  # 갈래가 잠기는 순간 큰 붓글씨 띠 (12-14)
 		m.coach_screen = CoachScreen.attach(hud, m.get_node_or_null("TouchController") as TouchController)  # 조작 안내 화면 (처음 한 번)
-		FirstTimeTip.attach(hud, func() -> bool: return m.tutorial_director != null and m.tutorial_director.running())  # 처음 한 번 뜨는 안내 띠
+		var tip := FirstTimeTip.attach(hud, func() -> bool: return m.tutorial_director != null and m.tutorial_director.running())  # 처음 한 번 뜨는 안내 띠
+		var banner := m.get_node_or_null(^"HUD/BossBanner") as BossBanner
+		if banner:
+			tip.covered = func() -> bool: return banner.scene_up(m.hero_lines) or hud.stage_title_alpha() > 0.0 or hud.wave_banner_showing()  # 전장 제목·물결 띠도 먼저
 		_connect_tips(m)
 	if player and player.health:
 		player.health.died.connect(func(_e: Node) -> void: DeathBeat.start(m, m.state, player))  # 쓰러지는 순간 한 박자 뒤 결과창 (16.1)

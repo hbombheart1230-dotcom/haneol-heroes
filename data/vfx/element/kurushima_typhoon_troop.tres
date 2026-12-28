@@ -11,6 +11,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/typhoon/typhoon_rainband_c.png" id="t_band"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/typhoon/sea_stroke.png" id="t_cone"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_hero/typhoon/typhoon_spray.png" id="t_dust"]
+[ext_resource type="Resource" path="res://data/vfx/flow/kurushima_palette.tres" id="hit_tone"]
 
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
@@ -132,6 +133,7 @@ dust_by_tier = PackedInt32Array(3, 3, 4, 4, 6)
 
 [resource]
 script = ExtResource("1_set")
+hit_tone = ExtResource("hit_tone")
 troop_floor = ExtResource("troop_floor")
 elite = ExtResource("elite")
 element = &"typhoon"

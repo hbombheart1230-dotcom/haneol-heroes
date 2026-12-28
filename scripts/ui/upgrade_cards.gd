@@ -47,6 +47,7 @@ var build: RunBuild
 var headline: String = ""
 var _age: float = 0.0
 var _height: float = 0.0
+var _height_of := Vector2.ZERO  # 그 높이를 잰 패 폭·화면 높이 (폴드를 접고 펴면 다시 잰다)
 var _press_index := -1
 var _press_card := -1
 
@@ -97,7 +98,8 @@ func card_rect(i: int) -> Rect2:
 
 ## 패 높이: 기본 card_size.y, 글이 더 필요한 패가 있으면 셋 다 그만큼 (한 번 재고 기억).
 func card_height(w: float, vp: Vector2) -> float:
-	if _height <= 0.0:
+	if _height <= 0.0 or _height_of != Vector2(w, vp.y):
+		_height_of = Vector2(w, vp.y)
 		_height = 0.0
 		for u in choices:
 			_height = maxf(_height, ceilf(UpgradeCardLayout.needed_height(self, u, w)))

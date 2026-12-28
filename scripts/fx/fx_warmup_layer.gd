@@ -80,6 +80,9 @@ func _ready() -> void:
 		if sh == GwStorm.BOLT:  # 여러 개를 한 번에 그리는 길(MultiMesh)이라 네모로는 안 데워진다
 			GwStorm.warm(self)
 			continue
+		if sh == ChainLinks.SHADER:
+			ChainLinks.warm(self)
+			continue
 		if sh == BossHitFx.JET:
 			BossHitFx.warm(self)
 			continue
@@ -120,7 +123,7 @@ static func materials(hero: String = "", extra: PackedStringArray = PackedString
 	var flat := CanvasItemMaterial.new()  # 반 해상도 연기 (PowderSmoke)
 	flat.blend_mode = CanvasItemMaterial.BLEND_MODE_PREMULT_ALPHA
 	var out: Array = [null, add, flat]
-	for sh in [INK_DECAL, INK_VFX, ENEMY_RIM, ENEMY_LIVE, DeepSealFx.LIVE_SOIL, ConquerorSealFx.SHADER, INK_STROKE, SHOCKWAVE, INK_SHADOW, ScrollBloomFx.BLOOM, SaInkPathFx.GROW]:
+	for sh in [INK_DECAL, INK_VFX, ENEMY_RIM, ENEMY_LIVE, DeepSealFx.LIVE_SOIL, ConquerorSealFx.SHADER, INK_STROKE, SHOCKWAVE, INK_SHADOW, TellOwnBody.SHADER, ScrollBloomFx.BLOOM, SaInkPathFx.GROW]:
 		if not _hero_uses(sh, hero) and not _any_uses(sh, extra):
 			continue
 		var m := ShaderMaterial.new()

@@ -2,6 +2,7 @@
   "name": "cc2_stalker",
   "model": "res://assets/models/meshy/cc2_stalker/web.glb",
   "ortho_size": 3.0,
+  "stride_m": 4.275,
   "frame": 160,
   "style": "ink",
   "ink": {
@@ -14,6 +15,9 @@
   "anims": [
     {
       "key": "idle",
+      "lift": -1.3,
+      "frame": 192,
+      "snap": {"row": 65},
       "src": "Idle",
       "from": "res://assets/models/meshy/waegun_soldier/animated.glb",
       "frames": 4,
@@ -25,15 +29,21 @@
     },
     {
       "key": "run",
-      "src": "Walk_Fight_Forward",
-      "from": "res://assets/models/meshy/waegun_heavy/animated.glb",
-      "frames": 8,
-      "fps": 8.0,
+      "lift": -1.3,
+      "frame": 192,
+      "snap": {"row": 65, "band": 4},
+      "src": "Run 2",
+      "from": "res://assets/models/meshy/waegun_soldier/animated.glb",
+      "frames": 12,
+      "fps": 17.0,
       "loop": true,
       "aim": true
     },
     {
       "key": "attack",
+      "lift": -1.3,
+      "frame": 224,
+      "snap": {"row": 65},
       "src": "Thrust_Slash",
       "from": "res://assets/models/meshy/waegun_soldier/animated_extra1.glb",
       "frames": 6,
@@ -53,6 +63,9 @@
     },
     {
       "key": "hit",
+      "lift": -1.3,
+      "frame": 224,
+      "snap": {"row": 65},
       "src": "Hit_Reaction",
       "from": "res://assets/models/meshy/waegun_soldier/animated.glb",
       "frames": 3,

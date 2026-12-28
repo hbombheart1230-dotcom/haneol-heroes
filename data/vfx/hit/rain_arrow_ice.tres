@@ -21,3 +21,7 @@ chip_light = Color(0.95, 0.98, 1, 1)
 chip_from = 0.2
 shot_light = Color(1, 0.95, 0.85, 1)
 shot_dark = Color(0.36, 0.26, 0.18, 1)
+shot_lead = 1.0
+shot_scatter = 0.08
+shot_life = 0.8
+crack_early = 0.06

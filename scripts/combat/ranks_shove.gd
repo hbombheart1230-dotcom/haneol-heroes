@@ -10,6 +10,8 @@ const AT := &"rank_shove"
 static func tick(e: Enemy, delta: float) -> void:
 	if e.data == null or e.data.is_boss or e.launch.active() or not CommanderSpacing.data().rank_on or not CommanderFormation.bodies.has(e) or not BossRanks.on(CommanderFormation.members) or not BossRanks.takes(e):
 		return
+	if e.attack.state == EnemyAttack.State.WINDUP:
+		return  # 예고 중인 몸은 안 민다 (예고 자리와 몸이 어긋나지 않게)
 	var d := CommanderSpacing.data()
 	var now := FightSense.now()
 	var m: Array = e.get_meta(AT, [])

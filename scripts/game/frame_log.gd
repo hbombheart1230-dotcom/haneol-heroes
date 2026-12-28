@@ -64,6 +64,7 @@ func _process(_delta: float) -> void:
 		_last_ms = (now - _last_usec) / 1000.0
 		var fb := Feedback.instance
 		book.add(_last_ms, _info.bind(physics - _last_physics), fb.kill_fx.record_count() if fb and fb.kill_fx else 0)
+		book.note_state(0.0 if get_tree().paused else _delta, hero_state(_main.player))
 		_dirty = true
 	# 판 밖 시간은 다음 프레임 길이에 넣지 않는다
 	_last_usec = now if not _main.waiting_pick and _main.state.is_playing() else 0
@@ -76,6 +77,18 @@ func _process(_delta: float) -> void:
 	_died = 0
 	_added = 0
 	_removed = 0
+
+
+## 영웅이 지금: 제 평타로 느림 · 적이 느리게 함 · 묶이거나 끌림 (맞은 기록 HitRecord.state_of와 같은 잣대, 읽기만).
+static func hero_state(p: Player) -> int:
+	if p == null:
+		return 0
+	var f := 0
+	if p._swing_left > 0.0 and p._swing_mult < 0.95:
+		f |= FrameLogBook.HeroState.SWING if p.slow_own else FrameLogBook.HeroState.SLOWED
+	if p.cc_guard and (p.cc_guard.rooted() or p.cc_guard.pulling() or p.cc_guard.pushing()):
+		f |= FrameLogBook.HeroState.BOUND
+	return f
 
 
 ## slow 줄의 ms 뒤 칸 (FrameLogBook.SLOW_COLUMNS 차례).

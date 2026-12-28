@@ -250,7 +250,7 @@ func _shape(it: Dictionary) -> Vector3:
 	var owned := StrokeReveal.owns(d)
 	var appear := 1.0 if owned else minf(float(it["t"]) / maxf(d.decal_fade_in, 0.001), 1.0)  # 그어짐: 커지며 나타나지 않고 칠해진다
 	var shown := StrokeReveal.painted(d, float(it["t"]), StrokeReveal.draw_on_of(d)) if owned else appear  # 빛 번짐은 칠한 만큼 (첫 틀에 가득 뜨지 않게, 사임당 12-16)
-	return Vector3(k, s * lerpf(0.6, 1.0, appear), (1.0 - k) * shown)
+	return Vector3(k, s * lerpf(0.6, 1.0, appear), StrikeLead.left(it, k) * shown)
 
 
 func _draw() -> void:
@@ -268,8 +268,8 @@ func draw_item(to: CanvasItem, it: Dictionary, feet: Array) -> void:
 	var d: SkillVfxData = it["data"]
 	var sh := _shape(it)
 	if not feet.is_empty():
-		sh.z *= minf(BossClearView.decal_alpha(it["pos"], BossClearView.cover_size(d, sh.y), float(it["t"]), feet, BossInk.data(), d.band_inner_uv),
-			BossClearView.body_alpha(it["pos"], BossClearView.cover_size(d, sh.y), float(it["t"]), BossClearView.bodies(self), BossInk.data(), d.band_inner_uv))
+		sh.z *= minf(BossClearView.decal_alpha(it["pos"], BossClearView.cover_size(d, sh.y), StrikeLead.since(it), feet, BossInk.data(), d.band_inner_uv),
+			BossClearView.body_alpha(it["pos"], BossClearView.cover_size(d, sh.y), StrikeLead.since(it), BossClearView.bodies(self), BossInk.data(), d.band_inner_uv))
 	if StrokeReveal.wants(d, float(it["t"])):
 		return  # 칠함 층에서 (_draw_stroke)
 	var tex := d.decal_at(float(it["t"]))
@@ -343,7 +343,7 @@ func _draw_strip(s: Dictionary) -> void:
 	var seed := int(absf(a.x) * 7.0 + absf(a.y) * 13.0)  # 칼질 띠: 띠마다 다르게 갉아짐
 	var shown := d.length() * k
 	var tw := float(tex.get_width())
-	draw_set_transform(a, d.angle(), Vector2.ONE)
+	draw_set_transform(a, d.angle(), Vector2(1.0, float(s.get("flip", 1.0))))  # -1 = 흔들림을 거꾸로 (StripWeight)
 	if sw and sw.joined:
 		BossBrush.ribbon(get_canvas_item(), tex, d.length(), k, w, sw, t, seed, data.ink_color(br, 1.0) if data else Color(br, 0.0, 0.0))
 		return

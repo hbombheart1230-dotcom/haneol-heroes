@@ -3,6 +3,7 @@
 ; 요동 후연 중장·정예 눈보라 (12-21, 모용희와 같은 원소, 사용자 12-18 '중장 정예도 같은 원소'): 예고 휘감김 모임 · 내려찍기 휘감김 한 획 · 당기기 휘감김.
 ; 부채꼴·둘레는 비움 — 정예 그림 그대로. 그림 갈아 끼우기 없음.
 
+[ext_resource type="Resource" path="res://data/vfx/element/elite/yodong.tres" id="elite"]
 [ext_resource type="Resource" path="res://data/vfx/hit/troop/yodong.tres" id="troop_floor"]
 [ext_resource type="Resource" path="res://data/vfx/band/murongxi.tres" id="stage_band"]
 [ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="s_hit"]
@@ -12,6 +13,7 @@
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/murongxi_hero/blizzard/hook_blizzard_band.png" id="t_bliz"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galdahap_hero/snow/snow_clump.png" id="t_clump"]
+[ext_resource type="Resource" path="res://data/vfx/flow/blizzard_palette.tres" id="hit_tone"]
 
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
@@ -89,6 +91,8 @@ dust_tint = Color(0.95, 0.97, 1, 0.9)
 
 [resource]
 script = ExtResource("1_set")
+elite = ExtResource("elite")
+hit_tone = ExtResource("hit_tone")
 troop_floor = ExtResource("troop_floor")
 element = &"blizzard"
 move_ramp = ExtResource("r_move")

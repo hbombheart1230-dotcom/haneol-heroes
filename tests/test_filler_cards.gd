@@ -33,7 +33,8 @@ func test_data_two_or_three_in_run_cards_without_stat_growth() -> void:
 		assert_object(c.icon).is_not_null()  # 붓 그림 아이콘
 		assert_str(c.title).is_not_empty()
 		assert_bool(c.heal_ratio > 0.0 or c.guard_extra > 0).is_true()
-		assert_str(c.description).contains(str(c.amount()))  # 설명 글 숫자 = 데이터 값
+		assert_int(c.amount()).is_greater(0)
+		assert_object(RegEx.create_from_string("[0-9%]").search(c.description)).is_null()  # 화면 글에 숫자를 쓰지 않는다 (37)
 	for hero in [preload("res://data/heroes/yi_sun_sin.tres"), preload("res://data/heroes/gwanggaeto.tres"),
 			preload("res://data/heroes/sejong.tres"), preload("res://data/heroes/shin_saimdang.tres")]:
 		for u in hero.upgrade_pool.upgrades + (hero.major_pool.upgrades if hero.major_pool else []):

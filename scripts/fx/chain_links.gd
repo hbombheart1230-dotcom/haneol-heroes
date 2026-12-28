@@ -20,6 +20,12 @@ var _mm := MultiMesh.new()
 var _centres := PackedVector2Array()
 var _hit_at := Vector2.ZERO
 var _hit_left := 0.0
+var loop_at := Vector2.ZERO  # 줄 끝 고리의 가운데 (밧줄)
+var _alpha := 1.0
+var _soft: Array[PackedVector2Array] = []  # 이번 틀의 고른 밧줄 (그림자와 줄이 같이 쓴다)
+var _rope: RopeStrand  # 밧줄로 그릴 때 (ChainLinksData.strand_px)
+var _cast: RopeStrand
+var _ground: Node2D
 var _kinds := PackedByteArray()  # 고리마다 아틀라스 칸 번호 (셰이더 INSTANCE_CUSTOM.x와 같음, v6 = 0 납작·1 옆면)
 
 
@@ -28,6 +34,10 @@ static func make(parent: Node2D, data: ChainLinksData, shadow: Color, drop: Vect
 	var c := ChainLinks.new()
 	c.d = data
 	c.show_behind_parent = true
+	if data.strand_px > 0.0:
+		c._as_rope(shadow.a, drop.y, ground)
+		parent.add_child(c)
+		return c
 	c._mm.transform_format = MultiMesh.TRANSFORM_2D
 	c._mm.use_colors = true
 	c._mm.use_custom_data = true
@@ -36,6 +46,9 @@ static func make(parent: Node2D, data: ChainLinksData, shadow: Color, drop: Vect
 	c._mm.visible_instance_count = 0
 	var mat := ShaderMaterial.new()
 	mat.shader = SHADER
+	if data.rim.a > 0.0:
+		mat.set_shader_parameter("rim", data.rim)
+		mat.set_shader_parameter("rim_w", data.rim_w)
 	for i in 2:  # 그림자 먼저 (뒤), 그다음 고리
 		var mi := MultiMeshInstance2D.new()
 		mi.multimesh = c._mm
@@ -52,6 +65,13 @@ static func make(parent: Node2D, data: ChainLinksData, shadow: Color, drop: Vect
 	return c
 
 
+## 데우기 (FxWarmupLayer): 여러 고리를 한 번에 그리는 길(MultiMesh)이라 네모로는 안 데워진다.
+static func warm(parent: Node2D) -> void:
+	var c := make(parent, load("res://data/fx/noryang_snare_links.tres") as ChainLinksData, Color.BLACK, Vector2.ZERO)
+	c.begin_fly(Vector2.ZERO, Vector2(80, 0))
+	c.tick(0.016, Vector2.ZERO, Vector2(80, 0), 1.0)
+
+
 static func _quad() -> ArrayMesh:
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
@@ -61,6 +81,57 @@ static func _quad() -> ArrayMesh:
 	var m := ArrayMesh.new()
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	return m
+
+
+## 고리 대신 꼰 줄: 그리기 2회 (바닥 그림자 + 줄).
+func _as_rope(dark: float, high: float, ground: bool) -> void:
+	material = RopeStrand.material()
+	_rope = RopeStrand.new()
+	_cast = RopeStrand.new()
+	_ground = Node2D.new()
+	_ground.material = material
+	_ground.show_behind_parent = true
+	if ground:
+		_ground.z_as_relative = false
+	add_child(_ground)
+	_ground.draw.connect(func() -> void:
+		_cast.clear()
+		for at in _soft:
+			var floors := PackedFloat32Array()
+			for p in at:
+				floors.append(p.y + high)
+			_cast.cast(at, floors, d.strand_px, dark * _alpha)
+		_cast.flush(_ground))
+
+
+## 지금 그릴 줄 (끊겼으면 둘).
+func ropes() -> Array[VerletRope]:
+	return [a, b] if b else [a]
+
+
+## 밧줄은 손 앞에 남은 줄이 각지게 꺾이지 않게 이웃 점과 고른다 (순수, 양 끝은 그대로).
+static func eased(at: PackedVector2Array) -> PackedVector2Array:
+	var out := at.duplicate()
+	for k in 8:
+		var was := out.duplicate()
+		for i in range(1, out.size() - 1):
+			out[i] = (was[i - 1] + was[i] * 2.0 + was[i + 1]) * 0.25
+	return out
+
+
+func _draw() -> void:
+	if _rope == null or _soft.is_empty():
+		return
+	var tint := Color(d.strand, d.strand.a * _alpha)
+	_rope.clear()
+	for at in _soft:
+		_rope.line(at, d.strand_px, tint)
+	if d.loop != Vector2.ZERO and mode != Mode.SNAP:
+		var ring := PackedVector2Array()
+		for i in 25:
+			ring.append(loop_at + Vector2.from_angle(TAU * i / 24.0) * d.loop)
+		_rope.line(ring, d.strand_px * 0.9, tint)
+	_rope.flush(self)
 
 
 func _setup(r: VerletRope) -> void:
@@ -136,6 +207,14 @@ func tick(delta: float, from: Vector2, tip: Vector2, alpha: float) -> void:
 	a.step(delta, from, tip if mode != Mode.LEFT else _aim)
 	if b:
 		b.step(delta, _aim, _aim)
+	if _rope:
+		_alpha = alpha
+		_soft.clear()
+		for r in ropes():
+			_soft.append(eased(r.points))
+		queue_redraw()
+		_ground.queue_redraw()
+		return
 	_fill(alpha)
 
 

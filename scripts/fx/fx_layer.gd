@@ -175,14 +175,28 @@ static func tag_last_number(key: int, pos: Vector2) -> void:
 
 
 ## 반격·뒤치기 글자: 숫자보다 조금 위에서 떠오른다. size > 0이면 그 크기, dur_mult로 머무는 시간 배율.
-func add_label(pos: Vector2, text: String, color: Color, size: int = -1, dur_mult: float = 1.0, outline: int = -1) -> void:
+func add_label(pos: Vector2, text: String, color: Color, size: int = -1, dur_mult: float = 1.0, outline: int = -1, tag: StringName = &"") -> void:
+	if tag != &"":
+		_drop_tag(tag)
 	var d := Feedback.feel_data().impact_data()
 	_make_room()
 	text = Loc.t(text)
 	var fs := size if size > 0 else d.label_size
 	var w := maxf(160.0, UiStyle.TITLE_FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 12.0)  # 긴 글이 160칸에서 잘리던 것 ('튕겨내기' → '튕겨내')
 	_fx.append({"kind": "number", "pos": pos + Vector2(0, -34), "text": text, "size": fs, "t": 0.0,
-		"dur": d.number_time * 1.3 * dur_mult, "color": color, "w": w, "rim": outline if outline > 0 else d.number_outline})
+		"dur": d.number_time * 1.3 * dur_mult, "color": color, "w": w, "rim": outline if outline > 0 else d.number_outline, "tag": tag})
+
+
+## 이 이름표를 단 글이 떠 있나.
+func has_tag(tag: StringName) -> bool:
+	return _fx.any(func(f: Dictionary) -> bool: return f.get("tag", &"") == tag)
+
+
+## 이 이름표를 단 글을 바로 거둔다 (필살 답 글 PilsalWhy: 늘 하나만 떠 있다).
+func _drop_tag(tag: StringName) -> void:
+	for i in range(_fx.size() - 1, -1, -1):
+		if _fx[i].get("tag", &"") == tag:
+			_fx.remove_at(i)
 
 
 ## 붓 그림 하나를 가운데 맞춰 돌려 그린다. 그림이 없으면 false (코드 그림으로 대신).

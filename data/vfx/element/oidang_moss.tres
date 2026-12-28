@@ -25,6 +25,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/oidang/moss/moss_spray.png" id="t_dust"]
 
 [ext_resource type="Resource" path="res://data/vfx/element/frenzy/oidang.tres" id="frenzy_el"]
+[ext_resource type="Resource" path="res://data/vfx/flow/elite_moss_palette.tres" id="hit_tone"]
 
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
@@ -191,6 +192,7 @@ curl = 0.0
 
 [resource]
 script = ExtResource("1_set")
+hit_tone = ExtResource("hit_tone")
 elite = ExtResource("elite")
 frenzy = ExtResource("frenzy_el")
 frenzy_ring = Color(0.66, 0.84, 0.34, 1)

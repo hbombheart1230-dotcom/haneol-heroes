@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="EliteBrushData" format=3]
+
+; 대마도 정예·중장의 곧은 찌르기 (37): 전장 원소의 붓 한 획. 그전엔 모든 전장이 함께 쓰는 옛 창 그림(moves.png '창1')이라 흰 심이 번개 줄로 보였다.
+; 찌르기만 — 베기·내려찍기·돌진은 예전 그림 그대로. 새 그림 없음.
+
+[ext_resource type="Script" path="res://scripts/data/elite_brush_data.gd" id="1_b"]
+[ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_s"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/element/powder_stroke.png" id="t"]
+[ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="3_h"]
+[ext_resource type="Resource" path="res://data/vfx/flow/soda_palette.tres" id="pal"]
+[ext_resource type="Resource" path="res://data/fx/iron_snare_links.tres" id="chain"]
+
+[sub_resource type="Resource" id="CutTip"]
+script = ExtResource("3_h")
+palette = ExtResource("pal")
+jets = true
+thick = 0.2
+rise = 0.3
+fly = 0.24
+trail = 0.12
+from = 0.1
+life = 0.4
+shade = false
+crack = 0.7
+crack_life = 0.3
+
+[sub_resource type="Resource" id="Cut"]
+script = ExtResource("2_s")
+body_tex = ExtResource("t")
+under_bodies = true
+tail_w = 0.85
+tip_w = 0.6
+tex_end = 0.97
+grow = 1.0
+start_k = 0.35
+draw_on = 0.1
+hold = 0.06
+dry = 0.28
+thin_to = 0.6
+dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
+
+[resource]
+script = ExtResource("1_b")
+cut = SubResource("Cut")
+cut_wide = 1.12
+cut_hit = SubResource("CutTip")
+cut_hit_k = 1.1
+cut_leads = true
+cut_skips = PackedStringArray("창2")
+chain = ExtResource("chain")

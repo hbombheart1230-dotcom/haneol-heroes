@@ -105,7 +105,7 @@ static func tip_scatter(fx: EnemyFxSet, d: EnemyAttackData, p: Dictionary) -> vo
 	if el == null or not el.snug or p.is_empty() or not d.kind in [EnemyAttackData.Kind.CHARGE, EnemyAttackData.Kind.THRUST]:
 		return
 	for i in el.tip_hits.size():
-		BossHitFx.play(el.tip_hits[i], p["pos"], float(p["fit"]) * (el.tip_hit_k[i] if i < el.tip_hit_k.size() else 1.0))
+		StrikeLead.at_hit(BossHitFx.play.bind(el.tip_hits[i], p["pos"], float(p["fit"]) * (el.tip_hit_k[i] if i < el.tip_hit_k.size() else 1.0)))  # 맞는 틀에 (37)
 
 
 ## 띠 폭: 세기만큼 굵게, 판정에 묶은 띠(snug)는 그대로 (겹·빛만).

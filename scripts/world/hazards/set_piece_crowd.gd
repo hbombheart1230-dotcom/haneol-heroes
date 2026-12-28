@@ -45,12 +45,25 @@ func put(i: int, at: Vector2, t: float, col: Color = Color.WHITE, ang: float = 0
 	quad(cell(i, t), Transform2D(ang, Vector2(-1.0 if flip else 1.0, 1.0), 0.0, at), Rect2(-d.foot * s, s), col)
 
 
+## 칸 n을 발이 at에 닿게, 다리(칸의 hip 아래)만 비스듬히 펴서 발이 lean만큼 옮겨진 곳에 닿는다 (땅에 박힌 발, RunGait). tall = 키 배율 (몸 낮춤).
+func stride(n: int, at: Vector2, side: float, sc: float, col: Color, lean: Vector2, hip: float, tall: float = 1.0) -> void:
+	var s := d.size * sc * Vector2(1.0, tall)
+	var top := -d.foot.y * s.y
+	var mid := top + hip * s.y
+	var end := lean * (1.0 - hip) / (d.foot.y - hip)  # 그림 맨 아랫줄은 발보다 조금 더 밑
+	quad(n, Transform2D(0.0, Vector2(side, 1.0), 0.0, at), Rect2(-d.foot.x * s.x, top, s.x, hip * s.y), col, Rect2(0, 0, 1, hip))
+	var low := (1.0 - hip) * s.y
+	var xf := Transform2D(Vector2(side, 0.0), Vector2(end.x, low + end.y) / low, at + Vector2(0.0, mid))
+	quad(n, xf, Rect2(-d.foot.x * s.x, 0.0, s.x, low), col, Rect2(0, hip, 1, 1.0 - hip))
+
+
 ## 칸 하나를 아무 변환으로 (날개 접기처럼 한 몸을 여러 조각으로 그릴 때).
-func quad(n: int, xf: Transform2D, box: Rect2, col: Color, part: Rect2 = Rect2(0, 0, 1, 1)) -> void:
+func quad(n: int, xf: Transform2D, box: Rect2, col: Color, part: Rect2 = Rect2(0, 0, 1, 1), low: Vector2 = Vector2.ZERO) -> void:
+	# low = 아랫변만 옮길 px (디딘 발을 땅에 박을 때, SetPieceGait)
 	var one := Vector2.ONE / Vector2(d.cells)
 	var uv := Rect2((Vector2(n % d.cells.x, n / d.cells.x) + part.position) * one, part.size * one)
 	var o := _pts.size()
-	_pts.append_array([xf * box.position, xf * Vector2(box.end.x, box.position.y), xf * box.end, xf * Vector2(box.position.x, box.end.y)])
+	_pts.append_array([xf * box.position, xf * Vector2(box.end.x, box.position.y), xf * box.end + low, xf * Vector2(box.position.x, box.end.y) + low])
 	_uvs.append_array([uv.position, Vector2(uv.end.x, uv.position.y), uv.end, Vector2(uv.position.x, uv.end.y)])
 	_cols.append_array([col, col, col, col])
 	_idx.append_array([o, o + 1, o + 2, o, o + 2, o + 3])

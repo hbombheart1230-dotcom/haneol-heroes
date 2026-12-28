@@ -16,14 +16,14 @@ static func apply(e: EnemyData, level: int) -> EnemyData:
 	e = BossCommit.apply(e, level)  # 대장 결정타 먼저: 둘째 타가 붙은 사슬엔 읽기 이어치기가 붙지 않는다 (BossCommit)
 	var rl := read_level(e, level)
 	var gm := gap_mult(e)
-	if e == null or not ((rl > 0 and _has_level_up(e)) or _has_gate_above(e, level) or gm != 1.0):
+	if e == null or not ((rl > 0 and _has_level_up(e)) or _has_gate_above(e, level) or _has_pick_rule(e) or gm != 1.0):
 		return e
 	var c := e.duplicate() as EnemyData
 	var done := {}
 	if e.attack:
 		c.attack = _attack(e.attack, level, done, rl, gm)
 	var pats: Array[EnemyAttackData] = []
-	for p in e.patterns:
+	for p in _allowed(e.patterns, level):
 		pats.append(_attack(p, level, done, rl, gm))
 	c.patterns = pats
 	var phases: Array[BossPhaseData] = []
@@ -33,7 +33,7 @@ static func apply(e: EnemyData, level: int) -> EnemyData:
 			continue
 		var pc := ph.duplicate() as BossPhaseData
 		var pp: Array[EnemyAttackData] = []
-		for p in ph.patterns:
+		for p in _allowed(ph.patterns, level):
 			pp.append(_attack(p, level, done, rl, gm))
 		pc.patterns = pp
 		phases.append(pc)
@@ -60,6 +60,17 @@ static func _has_level_up(e: EnemyData) -> bool:
 ## 이 단계에서 떼어야 할 이어치기 (follow_min_level > level)가 있는지.
 static func _has_gate_above(e: EnemyData, level: int) -> bool:
 	return _any(e, func(x: EnemyAttackData) -> bool: return x.follow_up != null and x.follow_min_level > level)
+
+
+## 난이도별 고르기 칸(reuse_by_level·pick_max_level)이 있는지.
+static func _has_pick_rule(e: EnemyData) -> bool:
+	return _any(e, func(x: EnemyAttackData) -> bool: return x.pick_max_level >= 0 or not x.reuse_by_level.is_empty())
+
+
+## 이 단계에서 고를 수 있는 공격만 (pick_max_level). 다 빠지면 그대로.
+static func _allowed(list: Array[EnemyAttackData], level: int) -> Array[EnemyAttackData]:
+	var ok := list.filter(func(a: EnemyAttackData) -> bool: return a == null or a.pick_max_level < 0 or level <= a.pick_max_level)
+	return ok if not ok.is_empty() else list
 
 
 static func _any(e: EnemyData, f: Callable) -> bool:
@@ -112,10 +123,15 @@ static func _attack(a: EnemyAttackData, level: int, done: Dictionary, rl: int = 
 			c.marks = u.marks_by_level[level]
 		if not u.shots_add_by_level.is_empty():
 			c.shot_count = a.shot_count + u.shots_add_by_level[mini(level, u.shots_add_by_level.size() - 1)]
+	if not a.reuse_by_level.is_empty():
+		c.reuse_after = a.reuse_by_level[mini(level, a.reuse_by_level.size() - 1)]
 	c.follow_up = _attack(a.follow_up, level, done, rl, gm)
 	if a.follow_up and level < a.follow_min_level:  # 이 단계에선 홑공격: 이어치기 떼고 때릴 틈
 		c.follow_up = null
 		c.recovery = maxf(c.recovery, a.solo_recovery)
+		if c.miss_recovery > 0.0:  # 피했을 때도 때릴 틈 (사슬 안의 짧은 틈이 남지 않게, 12-28)
+			c.miss_recovery = maxf(c.miss_recovery, a.solo_recovery)
+		c.counter_cue = c.counter_cue or a.follow_up.counter_cue  # 뗀 끝 타의 반격 신호는 새 끝 타가 받는다
 	if u and a.follow_up == null and not u.repeat_by_level.is_empty() and u.repeat_by_level[mini(level, u.repeat_by_level.size() - 1)] > 0:
 		var again := c.duplicate() as EnemyAttackData  # 같은 공격 한 번 더 (다시 겨눔, BossFrenzy 이어 붙이기와 같은 식)
 		again.follow_up = null

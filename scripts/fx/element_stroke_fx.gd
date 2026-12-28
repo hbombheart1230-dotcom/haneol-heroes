@@ -16,6 +16,8 @@ var side := 1.0
 ## 반지름이 길 따라 r × lerp(spiral_in, spiral_out, p) — 안에서 밖으로 휘어 나가는 바람.
 var spiral_in := 0.86
 var spiral_out := 1.06
+## 0보다 크면 길의 이 몫 안에 바깥 반지름에 닿는다 (ElementStrokeData.arc_in: 한 바퀴 획). 0 = 끝까지 고르게.
+var early := 0.0
 var width := 64.0
 ## 0보다 크면 바깥으로 터져 나가는 획, 휘는 각 rad (ElementStrokeData.lead_deg, 0 = 없음).
 var lead := 0.0
@@ -77,7 +79,8 @@ static func cone(parent: Node, d: ElementStrokeData, origin: Vector2, aim: Vecto
 			fx.width = minf(fx.width, p_radius * 0.5 / maxf(d.grow, 1.0))
 			fx.radius = p_radius - fx.width * maxf(d.grow, 1.0) * 0.5
 		if d.edge_arc:
-			fx.spiral_in = 1.0
+			fx.spiral_in = d.arc_in
+			fx.early = 0.25 if d.arc_in < 1.0 else 0.0
 			fx.spiral_out = 1.0
 			if deg <= d.lead_deg:
 				fx.lead = d.lead_bend
@@ -134,7 +137,7 @@ static func ring(parent: Node, d: ElementStrokeData, origin: Vector2, aim: Vecto
 		fx.global_position = origin
 		fx._attach()
 		if heavy:  # 예고 기운(gather)은 그대로
-			fx.weigh(tier, fx.radius * fx.spiral_out, r_out, i == n - 1)
+			fx.weigh(tier, 0.0 if d.ring_fit and SkillGrowthData.mode > 0 else fx.radius * fx.spiral_out, r_out, i == n - 1)  # 어려움·지옥의 ring_fit: 바로 아래에서 안쪽으로 당겨 넘지 않으니 등급 폭을 다 준다. 보통은 전 그대로 (37)
 		if d.ring_fit:  # 바깥 = 판정 끝: 등급으로 굵어진 뒤의 폭만큼 안쪽으로
 			fx.spiral_out = minf(fx.spiral_out, (r_out - fx.width * maxf(d.grow, 1.0) * 0.5) / r)
 			fx.spiral_in = minf(fx.spiral_in, fx.spiral_out)
@@ -231,6 +234,11 @@ func tip() -> float:
 	return StrokeReveal.progress(age(), data.draw_on)
 
 
+## 밀려 나간 몫 (반지름 배율): push_from → 1, 그어지는 동안. 안 미는 획은 늘 1.
+func pushed() -> float:
+	return lerpf(data.push_from, 1.0, tip()) if data and data.push_from > 0.0 else 1.0
+
+
 ## 꼬리가 간 몫 (tail_chase만큼 늦게 앞끝을 뒤쫓음, 0이면 제자리).
 func tail() -> float:
 	return StrokeReveal.progress(age() - data.tail_chase, data.draw_on) if data.tail_chase > 0.0 else 0.0
@@ -268,7 +276,7 @@ func _arc(p: float) -> Vector2:
 	if lead > 0.0:  # 좁고 먼 부채: 몸 앞 → 바깥 끝으로 터져 나감
 		return Vector2.from_angle(dir.angle() + side * lerpf(-lead, lead, p)) * radius * lerpf(0.06, 1.0, p)
 	var a := dir.angle() + shift + moved(p) + side * lerpf(-half, half, p)
-	return Vector2.from_angle(a) * radius * lerpf(spiral_in, spiral_out, p)
+	return Vector2.from_angle(a) * radius * pushed() * lerpf(spiral_in, spiral_out, p if early <= 0.0 else smoothstep(0.0, early, p))
 
 
 ## 영웅 둘레 굵기 배율: clear_r 안은 clear_k, 그 바깥 1.5배까지 부드럽게 1로 (hero_at = INF면 1).
@@ -339,11 +347,11 @@ func _build(h0: float, h: float) -> void:
 	var hero_at := to_local(hero.global_position) if is_instance_valid(hero) else Vector2.INF
 	var clears := data.clear_r > 0.0 and hero_at != Vector2.INF
 	var segs := SEGS if line_len < 700.0 or not sheet_at.is_empty() else SEGS * 3  # 긴 띠: 마디가 길면 가늘어지는 꼬리가 톱니로 꺾여 보인다
-	var arc := line_len <= 0.0 and data.straighten <= 0.0 and lead <= 0.0
+	var arc := line_len <= 0.0 and data.straighten <= 0.0 and lead <= 0.0 and early <= 0.0
 	var a0 := dir.angle() + shift + moved(0.0) - side * half
 	var a1 := moved(1.0) - moved(0.0) + side * half * 2.0
-	var r0 := radius * spiral_in
-	var r1 := radius * (spiral_out - spiral_in)
+	var r0 := radius * pushed() * spiral_in
+	var r1 := radius * pushed() * (spiral_out - spiral_in)
 	var tag := Color(data.tint, 1.0) if _solid else data.tint
 	if _cols.size() != (segs + 1) * 2 or _cols[0] != tag:
 		_cols.resize((segs + 1) * 2)
@@ -357,7 +365,7 @@ func _build(h0: float, h: float) -> void:
 	_uvs.clear()
 	for i in segs + 1:
 		var u := float(i) / segs
-		var q := lerpf(h0, h, u)
+		var q := lerpf(h0, h, u) if data.push_from <= 0.0 else 0.5 + (u - 0.5) * h
 		var at: Vector2
 		var tan: Vector2
 		if arc:

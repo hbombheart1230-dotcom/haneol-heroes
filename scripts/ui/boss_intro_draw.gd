@@ -105,6 +105,22 @@ static func _figure(c: BossIntroCard, vp: Vector2, i: int, cy: float, k: float, 
 		c.draw_mesh(InkTornEdge.mesh_of(tex.resource_path, cut, feel.torn_depth), tex, Transform2D(Vector2(w, 0), Vector2(0, h), r.position), tint)
 
 
+## 순수: 다 들어온 인물 그림들의 위 끝 y (폴드처럼 넓은 화면에서는 그림이 커서 위 체력 띠까지 올라간다).
+static func top_y(entries: Array[EnemyData], feel: BossIntroFeel, vp: Vector2) -> float:
+	var top := vp.y
+	var n := entries.size()
+	for i in n:
+		var tex := entries[i].intro.art if entries[i].intro else null
+		if tex == null:
+			continue
+		var front := n == 1 or absf(i - (n - 1) * 0.5) < 0.6
+		var w := vp.x * (feel.solo_width if n == 1 else feel.group_width)
+		w *= 1.0 if n == 1 else (feel.front_scale if front and n >= 3 else (1.0 if front else feel.flank_scale))
+		var cy := vp.y * ((feel.solo_y if n == 1 else feel.group_y) + (feel.flank_drop if not front and n >= 3 else 0.0))
+		top = minf(top, cy - w * tex.get_height() / tex.get_width() * 0.5)
+	return top
+
+
 ## 이름은 붓글씨로 크게, 칭호는 이름 위·대사는 아래 (혼자), 무리는 칸마다 이름·칭호 + 대사 한 줄.
 static func _texts(c: BossIntroCard, vp: Vector2, k: float, a: float) -> void:
 	var feel := c.feel

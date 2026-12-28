@@ -95,11 +95,15 @@ func test_loop_live_clip_on_frame_driven_attack_keeps_playing() -> void:
 	assert_bool(e.data.sprite_sheet.is_loop(String(pounce.anim))).is_false()  # 시트 쪽은 칸을 직접 고름 (속도 0)
 	e.attack.data = pounce
 	e.attack.state = EnemyAttack.State.WINDUP
+	e.attack._timer = 1.0  # 남은 시간이 넉넉하면 다리가 돈다
 	e.sprite.speed_scale = 0.0
 	EnemySprite3D.sync(e, String(pounce.anim), Vector2.DOWN, true)
 	var rig := EnemySprite3D.rig_of(e)
 	assert_str(rig.body_anim()).is_equal("l_pounce")
 	assert_float(rig.body_speed()).is_equal(1.0)
+	e.attack._timer = SlamBeat.BREATH * 0.5  # 튀어나가기 직전의 숨: 다리가 멎는다 (SlamBeat.still)
+	EnemySprite3D.sync(e, String(pounce.anim), Vector2.DOWN, true)
+	assert_float(rig.body_speed()).is_equal(0.0)
 
 
 ## 예고 끝(= 피해 순간)은 3D 동작의 맞닿는 칸 시각, 예고 0은 첫 칸.

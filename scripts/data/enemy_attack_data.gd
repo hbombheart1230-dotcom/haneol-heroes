@@ -14,6 +14,11 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 @export var kind: Kind = Kind.SLAM
 ## 예고·공격 중 보여 줄 스프라이트 동작 (시트에 없으면 "attack"). 보스 패턴마다 다르게.
 @export var anim: StringName = &"attack"
+## 치는 순간에 보일 칸 (구운 그림만, -1 = 시트의 맞닿는 칸). 무기·앞발이 앞으로 나온 칸이 여섯 방향 넘게 같은 근접 졸병만 적는다.
+## 시트 값은 탄이 나가는 자리·3D 몸이 함께 써서 두었다. 그림만 — 예고·판정 시간 그대로.
+@export var strike_cell: int = -1
+## 가장 크게 젖힌 칸 (구운 그림만, -1 = 칸을 고르게 나눔): 예고 동안 여기까지 빨리 가서 머물다, 치기 바로 앞에 strike_cell로 빠르게 넘어간다 (GruntSwing).
+@export var peak_cell: int = -1
 ## 실시간 3D 적이면 이 동작 (data/live3d/<적>.tres의 clips 키). 비거나 없으면 anim. 그림만 (판정·시간은 anim·시트 그대로).
 @export var live_anim: StringName = &""
 
@@ -63,6 +68,10 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 @export var momentum_big: bool = false
 ## 고르기(BossPatternPicker.fresh): 이 공격을 쓴 뒤 이만큼(초) 지나야 다시 고른다. 0 = 제한 없음 (12-13 와키 군기 꽂기).
 @export var reuse_after: float = 0.0
+## 난이도 단계별 reuse_after (보통·어려움·지옥). 비면 reuse_after 그대로 (BossLevels, 12-28 오시와케 칼 되풀이).
+@export var reuse_by_level: PackedFloat32Array = PackedFloat32Array()
+## 고르는 목록에 이 난이도 단계까지만 든다 (0 = 보통만, -1 = 늘). 이어치기로 붙은 것은 그대로 (BossLevels).
+@export var pick_max_level: int = -1
 ## 고르기·필살 시작에서 보는 종류 (Kind 번호, BossPatternPicker.kind_of). -1 = kind 그대로. 부채꼴을 띠·앞발 자리로 바꾼 칼질(12-24)은 3:
 ## 이어치기 끝이 내려치기면 필살 첫 수와 같은 종류로 세어 필살·절정이 계속 밀리던 것 (오이당, test_frenzy_climax_once).
 @export var pick_kind: int = -1
@@ -111,6 +120,14 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 ## 광폭 뒤 예고 바닥 (초, 난이도별 보통·어려움·지옥, 12-28): 광폭 빠르기(BossSpeedData.windup_mult)와 내닫기 읽기가 이 밑으로는 못 줄인다.
 ## 본디 예고보다 늘이지는 않는다. 빈 칸·0이면 틀 바닥(read_min_windup·chain_min_tell)만. 어느 대장이든 쓸 수 있다.
 @export var frenzy_tell_by_level: PackedFloat32Array = PackedFloat32Array()
+
+
+## 내닫기 읽기(BossFrameRead)가 줄이는 예고의 바닥 (초, 난이도별, 12-28 오시와케 칼 이어치기 어려움 0.65). 본디 예고보다 늘이지 않는다. 빈 칸·0이면 틀 바닥만.
+@export var read_tell_by_level: PackedFloat32Array = PackedFloat32Array()
+
+
+func read_tell(level: int) -> float:
+	return read_tell_by_level[level] if level >= 0 and level < read_tell_by_level.size() else 0.0
 
 
 ## 이 난이도의 광폭 뒤 예고 바닥 (정하지 않았으면 0).
@@ -261,6 +278,8 @@ enum LeapStyle { JUMP, BURROW }
 @export_group("묶기·여러 자리·세우기 (우두머리 뽑기 기술)")
 ## 맞은 영웅을 이만큼(초) 묶는다: 걷기만 멈추고 내닫기로 풀린다 (CcGuard 버팀: 버팀 중엔 누구의 묶기도 안 걸림). 0이면 없음.
 @export var root_time: float = 0.0
+## 묶고 끄는 줄이 쇠가 아니면 그 모습 (37, ChainSnareFx): 밧줄·덩굴. 비면 전장의 쇠사슬 (EliteBrushData.chain). 그림만.
+@export var bind_look: ChainLinksData
 ## 예고와 같은 시각에 다른 자리에서도 터지는 표시 (화약 단지·불배, BossMark). 비면 없음.
 @export var marks: BossMarkData
 ## 적장 꾸러미(CommanderKit)가 큰·작은 공격으로 바꾸지 않는다: 예고·피해를 자료 그대로 (4군 궁수 화살 비 — 안 그러면 최대 체력의 40·55·80%).

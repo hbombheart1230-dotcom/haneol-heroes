@@ -43,7 +43,9 @@ func strike() -> int:
 			if not _fell(en):
 				_owed.append(en.get_instance_id())
 		elif ev.data.enemy_damage > 0:
+			_mark_plain(en, true)  # 이 몫에 쓰러지는 정예도 같은 모습
 			en.health.damage(maxi(roundi(ev.data.enemy_damage * pair[1]), 1))
+			_mark_plain(en, false)
 			ev.enemy_hits_total += 1
 	return n
 
@@ -82,6 +84,16 @@ func _air_z(own: int) -> int:
 	return ev.show_node.z_index + 1 if is_instance_valid(ev.show_node) and not ev.show_node.reds_big() else own
 
 
+## 이번 타 동안만 붙는 표시: 쓰러져도 영웅의 속성 모습(물)을 내지 않는다 (fell_plain).
+func _mark_plain(en: Variant, on: bool) -> void:
+	if not d.fell_plain or not is_instance_valid(en):
+		return
+	if on:
+		(en as Enemy).set_meta(EnemyDamage.PLAIN, true)
+	elif (en as Enemy).has_meta(EnemyDamage.PLAIN):
+		(en as Enemy).remove_meta(EnemyDamage.PLAIN)
+
+
 ## 졸병 하나를 쓰러뜨린다. 뛰어올라 숨은 몸은 건너뛰고 (내려오면 다음 틱에 다시), 방패·일어나는 중의 배율은 거치지 않는다.
 func _fell(en: Enemy) -> bool:
 	if not en.health.damageable or not en.health.killable or en.phase_invuln > 0.0:
@@ -90,12 +102,14 @@ func _fell(en: Enemy) -> bool:
 	var blow := d.blow(en.global_position - view.position, view.size)
 	if blow != Vector2.ZERO:
 		en.set_meta(EnemyDamage.BLOW, blow)
+	_mark_plain(en, true)
 	if en.damage_mult() > 0.0:  # 맞는 소리·숫자는 한 번
 		en.health.damage(en.health.current)
 	if en.health.is_alive():
 		en.health.kill()
 	if is_instance_valid(en) and en.has_meta(EnemyDamage.BLOW):
 		en.remove_meta(EnemyDamage.BLOW)
+	_mark_plain(en, false)
 	if d.fell_toss.x > 0.0 and is_instance_valid(en) and en.has_meta(EnemyDeathPose.META):
 		_air.append([en.get_instance_id(), 0.0, d.fell_toss.x * (0.2 if felled % 2 == 0 else -0.2), en.z_index])
 		if ev.show_node:  # 뜬 몸이 솟은 그림에 묻히지 않게 (붉은 예고 테보다는 아래)
