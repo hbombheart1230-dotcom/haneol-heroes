@@ -7,12 +7,14 @@ extends Node2D
 const SHADER := preload("res://shaders/gale_thrust.gdshader")
 const LIFE := 0.55  ## 친 뒤 다 풀리는 초
 const LET_GO := 0.14  ## 당긴 바람이 치는 순간 몸 양옆을 스쳐 앞으로 빨려 나가는 초
-const PULLED := 10  ## 당겨지는 바람 줄
+const PULLED := 7  ## 당겨지는 바람 줄
 const STRANDS := 9  ## 창을 이루는 바람 줄
 
 var _t := 0.0
 var _boss: WeakRef  # 당기는 동안 따라다닐 몸 (없으면 이미 친 것)
 var _serial := 0
+var _strikes := 0
+var _fade := 0.0  # 예고가 끊긴 뒤 옅어진 몫
 var _mat: ShaderMaterial
 
 
@@ -23,6 +25,8 @@ static func draw_in(e: Enemy, k: BossFrenzySkillData) -> GaleThrust:
 		return null
 	fx._boss = weakref(e)
 	fx._serial = e.attack.windup_serial
+	fx._strikes = e.attack.strikes
+	fx._mat.set_shader_parameter("size", Vector2(e.attack.data.length, e.attack.data.width * 0.5))
 	fx._mat.set_shader_parameter("lead", maxf(e.attack.strike_left(), 0.05))
 	fx._mat.set_shader_parameter("reach", k.gale_reach)
 	fx._fill(PULLED, [24])
@@ -95,11 +99,11 @@ func _process(delta: float) -> void:
 	else:
 		_t += delta
 	_mat.set_shader_parameter("t", _t)
-	if _t >= (LET_GO if _boss else LIFE):
+	if _t >= (LET_GO if _boss else LIFE) or _fade >= 1.0:
 		queue_free()
 
 
-## 당기는 동안: 몸을 따라다니며 치기까지 남은 초를 센다. 예고가 끊기면 그대로 풀린다.
+## 당기는 동안: 몸을 따라다니며 치기까지 남은 초를 센다. 치면 앞으로 놓이고, 예고가 끊기면 놓이지 않고 그 자리에서 옅어진다.
 func _follow(delta: float) -> void:
 	var e := _boss.get_ref() as Enemy
 	var a := e.attack if e else null
@@ -107,5 +111,8 @@ func _follow(delta: float) -> void:
 		_t = minf(-a.strike_left(), 0.0)
 		global_position = e.global_position
 		rotation = a.aim_dir.angle()
-	else:
+	elif _t > 0.0 or (a and a.strikes != _strikes):
 		_t = maxf(_t, 0.0) + delta
+	else:
+		_fade += delta / LET_GO
+		_mat.set_shader_parameter("fade", clampf(_fade, 0.0, 1.0))

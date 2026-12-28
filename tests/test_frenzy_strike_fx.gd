@@ -22,7 +22,7 @@ func _boss(path: String) -> Enemy:
 	add_child(world)
 	_was = Feedback.instance
 	var fb := Feedback.new()
-	fb.fx = Node2D.new()
+	fb.fx = FxLayer.new()
 	world.add_child(fb.fx)
 	world.add_child(fb)
 	var sp := EnemySpawner.new()
@@ -112,7 +112,7 @@ func test_waki_draws_the_wind_once_then_looses_it() -> void:
 	assert_vector(spear._mat.get_shader_parameter("size")).is_equal_approx(Vector2(a.data.length, a.data.width * 0.5), Vector2(0.01, 0.01))
 
 
-## 예고가 끊기면 당긴 바람은 곧 사라진다.
+## 예고가 끊기면 당긴 바람은 놓이지 않고 그 자리에서 곧 사라진다.
 func test_a_broken_wind_up_lets_the_wind_go() -> void:
 	var e := _boss(WAKI)
 	e.attack.state = EnemyAttack.State.WINDUP
@@ -121,9 +121,11 @@ func test_a_broken_wind_up_lets_the_wind_go() -> void:
 	pull.set_process(false)
 	pull._process(0.01)
 	assert_bool(pull.is_queued_for_deletion()).is_false()
+	var was := pull._t
 	e.attack.state = EnemyAttack.State.READY
 	for i in roundi(GaleThrust.LET_GO * 60.0) + 2:
 		pull._process(1.0 / 60.0)
+	assert_float(pull._t).is_equal_approx(was, 0.0001)  # 친 것처럼 앞으로 놓이지 않는다
 	assert_bool(pull.is_queued_for_deletion()).is_true()
 
 

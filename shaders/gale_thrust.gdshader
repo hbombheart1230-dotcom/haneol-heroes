@@ -8,6 +8,7 @@ uniform bool pull = false;
 uniform float t = 0.0;  // 친 뒤 초 (당기는 동안은 음수)
 uniform float lead = 0.4;
 uniform float reach = 230.0;
+uniform float fade = 0.0;  // 예고가 끊겨 제자리에서 옅어진 몫
 uniform vec2 size = vec2(460.0, 55.0);  // 띠 길이, 반 너비
 
 varying flat vec4 k;  // 부분, 씨, 벗어난 몫, 마른 몫
@@ -16,17 +17,17 @@ varying float push;  // 뭉친 몫 (밝은 결)
 
 // 당겨지는 길: 앞 옆에서 (띠 밖) 돌아 몸 뒤로, 갈수록 빨리
 vec2 drawn(float p, vec4 c) {
-	float e = pow(clamp(p, 0.0, 1.0), 1.5);
-	float ang = mix(0.75 + 0.45 * c.z, 2.95 - 0.35 * c.y, e);
-	float r = reach * mix(0.6 + 0.5 * abs(c.x), 0.33 + 0.3 * abs(c.x), e);  // 안팎 차례를 지켜 나란히 감긴다 (한 점에서 벌어지면 날개로 읽힌다)
+	float e = p < 0.0 ? 0.35 * p : p * (0.35 + 0.65 * min(p, 1.0));  // 0에서 꺾이지 않게 (꺾이면 ㄱ자 조각으로 보였다)
+	float ang = mix(0.8 + 0.7 * c.z, 3.0 - 0.7 * c.y, e);
+	float r = reach * mix(0.6 + 0.5 * abs(c.x), 0.33 + 0.3 * abs(c.x), e) + reach * 0.6 * min(p, 0.0) * min(p, 0.0);  // 아직 안 들어온 꼬리는 밖에서 휘어 온다. 안팎 차례를 지켜 나란히 감긴다 (한 점에서 벌어지면 날개로 읽힌다)
 	return vec2(cos(ang), sin(ang) * (c.x < 0.0 ? -1.0 : 1.0)) * r;
 }
 
 // 꿰뚫는 길: 몸 뒤에서 띠 끝 한 점으로
 vec2 loosed(float p, vec4 c) {
 	float env = sqrt(clamp(0.2 + p / 0.25, 0.0, 1.0)) * pow(1.0 - clamp((p - 0.55) / 0.45, 0.0, 1.0), 0.8);
-	float y = c.x * 0.8 * env + 0.2 * sin(p * 9.0 - t * 20.0 + c.z * 25.0) * (1.0 - p);
-	y += c.x * abs(c.x) * 0.55 * smoothstep(0.1, 0.45, t) * (1.0 - p);  // 지나간 뒤 바깥 줄이 벌어지며 풀린다
+	float y = c.x * 0.64 * env + 0.12 * sin(p * 9.0 - t * 20.0 + c.z * 25.0) * (1.0 - p);
+	y += c.x * abs(c.x) * 0.2 * smoothstep(0.1, 0.45, t) * (1.0 - p);  // 지나간 뒤 바깥 줄이 벌어지며 풀린다
 	return vec2(mix(-70.0, size.x, p), y * size.y);
 }
 
@@ -46,22 +47,22 @@ void vertex() {
 		vec2 a = drawn(p, c);
 		vec2 way = drawn(p - 0.02, c) - drawn(p + 0.02, c);
 		vec2 n = normalize(vec2(-way.y, way.x) + vec2(0.0001, 0.0));
-		float body = pow(1.0 - u, 0.8) * smoothstep(0.0, 0.4, u) * smoothstep(0.0, 0.35, p);
+		float body = pow(1.0 - u, 0.8) * smoothstep(0.0, 0.4, u) * smoothstep(0.0, 0.3, run - late * 0.6);
 		push = clamp(p, 0.0, 1.0);
 		gone = clamp(t / 0.14, 0.0, 1.0);
 		float fly = 1.0 - pow(1.0 - gone, 2.0);
-		a = vec2(a.x + reach * 1.5 * fly * (1.0 - 0.75 * u), mix(a.y, clamp(a.y, -50.0, 50.0), fly));  // 활시위가 놓이듯
+		a = vec2(a.x + reach * 1.5 * fly * (1.0 - 0.75 * u), mix(a.y, clamp(a.y, -size.y, size.y), fly));  // 활시위가 놓이듯
 		n = normalize(mix(n, vec2(0.0, 1.0), fly) + vec2(0.0, 0.0001));
-		pos = a + n * v * mix(6.0, 24.0 + 8.0 * c.w, smoothstep(0.2, 0.9, sin(3.14159 * abs(c.x)))) * (0.75 + 0.7 * push * push) * body * (1.0 - gone);
+		pos = a + n * v * mix(8.0, 30.0 + 10.0 * c.w, smoothstep(0.2, 0.9, sin(3.14159 * abs(c.x)))) * (0.75 + 0.7 * push * push) * body * (1.0 - gone);
 	} else if (part < 0.5) {
 		float head = 1.0 - pow(1.0 - clamp((t - 0.02 * c.y * abs(c.x)) / 0.12, 0.0, 1.0), 3.0);
-		float tail = pow(clamp((t - 0.1 - 0.06 * c.y) / 0.36, 0.0, 1.0), 1.3) * 0.96;
+		float tail = pow(clamp((t - 0.08 - 0.17 * c.y) / 0.36, 0.0, 1.0), 1.3) * 0.96;
 		float p = mix(tail, head, u);
 		vec2 way = loosed(p + 0.01, c) - loosed(p - 0.01, c);
 		vec2 at = loosed(p, c) * vec2(1.0, 1.0 - 0.85 * u * u * u);  // 뻗는 동안에도 앞끝은 한 점
 		vec2 n = normalize(vec2(-way.y, way.x) + vec2(0.0001, 0.0));
 		float wide = mix(0.8, 0.24, sqrt(abs(c.x))) * (0.8 + 0.4 * c.w) * size.y;
-		float body = pow(1.0 - u, 0.55) * sqrt(clamp(u / 0.2, 0.0, 1.0));
+		float body = pow(1.0 - u, 0.55) * smoothstep(0.0, 0.5, u);  // 꼬리는 줄마다 엇갈려 가늘게 빠진다
 		push = 1.0 - smoothstep(0.08, 0.35, t);
 		gone = smoothstep(0.18, 0.5, t);
 		pos = at + n * v * wide * body * (1.0 - 0.5 * gone);
@@ -70,7 +71,7 @@ void vertex() {
 		float r2 = fract(c.y * 31.7 + part * 0.61);
 		float slow = 1.0 - exp(-max(t, 0.0) * (6.0 + 5.0 * r));
 		gone = clamp(t / (0.25 + 0.25 * r2), 0.0, 1.0);
-		vec2 at = vec2(size.x * (0.15 + 0.95 * r) * slow, (r2 * 2.0 - 1.0) * size.y * (0.4 + 0.9 * slow));
+		vec2 at = vec2(size.x * (0.15 + 0.95 * r) * slow, (r2 * 2.0 - 1.0) * size.y * (0.3 + 0.65 * slow));
 		pos = at + vec2((u - 0.5) * (16.0 + 26.0 * r2), v * (1.4 + 2.0 * r)) * (1.0 - gone);
 		push = 0.8;
 	}
@@ -97,5 +98,5 @@ void fragment() {
 		g = 0.9;
 	}
 	a *= smoothstep(k.w * 1.15 - 0.25, k.w * 1.15 + 0.02, hair * 0.55 + fine * 0.4 + 0.1);
-	COLOR = vec4(texture(tone_tex, vec2(clamp(g, 0.01, 0.99), 0.5)).rgb, a * 0.96);
+	COLOR = vec4(texture(tone_tex, vec2(clamp(g, 0.01, 0.99), 0.5)).rgb, a * 0.96 * (1.0 - fade));
 }

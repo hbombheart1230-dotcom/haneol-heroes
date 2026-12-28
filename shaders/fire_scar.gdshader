@@ -44,6 +44,7 @@ void vertex() {
 			float out_k = COLOR.a * 2.0 - 1.0;
 			pos = vec2(v * px * 0.17 * fat, (0.06 - pow(u, 1.2)) * px * up);
 			pos += lay * u * up;
+			pos.x += go.x * px * 0.5 * u * up;  // 옆으로 찌르면 칼이 간 쪽으로 쓸린다 (곧게 서면 들불로 읽힌다)
 			pos.x += px * 0.34 * up * out_k * (1.0 - (1.0 - u) * (1.0 - u));  // 바깥으로 났다가 위로 휘어 선다
 			pos.x += px * 0.13 * u * sin(u * 4.6 - age * 13.0 + s * 40.0);
 		} else {  // 불티: 튀어 오르며 흔들리다 사그라든다

@@ -2,13 +2,14 @@ class_name FireScar
 extends Node2D
 ## 불칼이 벤 자리 (33, 시마즈 광폭 "십자 베기"): 칼 길이 하얗게 타 들어가고, 그 길을 따라 불이 차례로 옮겨붙어 날름거리다, 잉걸이 도는 그을린 금으로 가라앉는다.
 ## 금이 다음 타까지 남아 둘째 베기가 첫 금을 가로지르면 십자가 된다. 모두 셰이더가 나이로 셈한다. 그리기 둘 (금 · 불 혀와 불티), 둘 다 몸 아래.
-## 크기는 판정 꼴 안에만. 판정·때는 건드리지 않는다. 시뮬(GameTime.clock)에는 없음. 난수는 VfxRng.
+## 벤 금은 판정 꼴 안에만, 불 혀는 거기서 화면 위로 넘쳐 오른다 (옆으로 찌르거나 위로 벤 데서는 낮게). 판정·때는 건드리지 않는다. 시뮬(GameTime.clock)에는 없음. 난수는 VfxRng.
 
 const SHADER := preload("res://shaders/fire_scar.gdshader")
 const STEP := 12.0  ## 금의 점 사이 px
 const DRAW := Vector2(0.06, 0.14)  ## 칼이 다 지나가는 초: 띠 · 부채
 const RIM := 40.0  ## 부채: 금의 반 너비 px (바깥 끝 = 판정 끝)
 const FLAME := 0.5  ## 가장 늦은 불 혀가 꺼지는 초
+const LIT_TIME := 0.3  ## 벤 뒤 이 초까지만 올린다
 const LIT_Z := 17  ## 영웅이 맞아 화면이 어두워진 동안 (HurtCue) 막 위·영웅 아래: 벤 칼금은 어둠 속에서 하얗게 달아 있다
 
 var _t := 0.055  # 맞는 틀에 이미 칼금이 길 끝까지 (맞는 순간 화면이 멎어, 늦으면 빈 바닥이 보인다)
@@ -37,7 +38,7 @@ static func thrust(parent: Node, k: BossFrenzySkillData, from: Vector2, aim: Vec
 	for i in many:
 		var s := minf((i + VfxRng.f()) / many, 0.93)
 		var off := (1.0 if i % 2 == 0 else -1.0) * VfxRng.range_f(0.1, 0.5) * width * 0.5 * point(s)  # 칼금 양옆에서 번갈아
-		var px := k.scar_tall * VfxRng.range_f(0.6, 1.15) * lerpf(0.45, 1.0, point(s))
+		var px := k.scar_tall * VfxRng.range_f(0.6, 1.15) * lerpf(0.45, 1.0, point(s)) * lerpf(0.62, 1.0, absf(way.y))
 		fx._rows.append({"at": from + way * length * s + nor * off, "delay": when(s, DRAW.x) + 0.03 + VfxRng.f() * 0.05, "px": px, "way": way, "off": off,
 			"lean": signf(off) * nor.x * lerpf(0.22, 0.5, point(s))})  # 불은 늘 화면 위로: 세로로 찌르면 칼금에서 바깥위로 갈라져 솟는다
 	return fx._light(parent, k)
@@ -61,7 +62,7 @@ static func cone(parent: Node, k: BossFrenzySkillData, origin: Vector2, aim: Vec
 		for i in many:
 			var s := (i + VfxRng.f()) / many
 			var out := Vector2.from_angle(mid + side * lerpf(-half, half, clampf(s, 0.03, 0.97)))
-			var px := k.scar_tall * ring.z * VfxRng.range_f(0.55, 1.15)
+			var px := k.scar_tall * ring.z * VfxRng.range_f(0.55, 1.15) * lerpf(0.55, 1.0, clampf(out.y * 0.5 + 0.7, 0.0, 1.0))
 			fx._rows.append({"at": origin + out * radius * (ring.x + VfxRng.range_f(-0.08, 0.08)), "delay": when(s, DRAW.y) + (0.9 - ring.x) * 0.12 + VfxRng.f() * 0.06,
 				"px": px, "way": out.orthogonal() * -side, "off": 0.0, "lean": out.x * 0.2})
 	return fx._light(parent, k)
@@ -83,13 +84,14 @@ static func _new(parent: Node, k: BossFrenzySkillData) -> FireScar:
 
 func _light(parent: Node, k: BossFrenzySkillData) -> FireScar:
 	_stay = k.scar_stay
-	for ground: bool in [true, false]:
+	for ground: bool in [true, false]:  # 금 · 불
 		var m := ShaderMaterial.new()
 		m.shader = SHADER
 		m.set_shader_parameter("noise_tex", InkNoise.texture())
 		for c: String in ["hot", "core", "body", "deep", "ink"]:
 			m.set_shader_parameter(c, k.scar.get(c))
 		m.set_shader_parameter("ground", ground)
+		m.set_shader_parameter("t", _t)
 		m.set_shader_parameter("wide", _side[0].length())
 		m.set_shader_parameter("stay", Vector2(_stay, _cool))
 		m.set_shader_parameter("seed", VfxRng.f())
@@ -135,7 +137,7 @@ func _process(delta: float) -> void:
 	if _t >= maxf(_stay + _cool, FLAME) + DRAW.y:
 		queue_free()
 		return
-	z_index = LIT_Z if HurtCue.lift_z > 0 else 0
+	z_index = LIT_Z if _t < LIT_TIME and HurtCue.lift_z > 0 and not HeroOcclusion.hero_covered else 0  # 갓 벤 것만: 식은 금이 다른 맞음에 몸 위로 튀지 않게, 가려진 영웅을 덮지 않게
 	for m in _mats:
 		m.set_shader_parameter("t", _t)
 
