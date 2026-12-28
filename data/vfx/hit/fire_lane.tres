@@ -10,6 +10,9 @@
 script = ExtResource("3_st")
 body_tex = ExtResource("t_road")
 tint = Color(1, 1, 1, 1)
+body_color = Color(1, 0.5, 0.13, 1)
+rim_color = Color(0.24, 0.08, 0.02, 1)
+light_color = Color(1, 0.88, 0.5, 1)
 tail_w = 0.9
 tip_w = 0.85
 grow = 1.0
