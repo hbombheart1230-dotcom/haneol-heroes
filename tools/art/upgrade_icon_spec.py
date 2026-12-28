@@ -114,7 +114,7 @@ SPEC = {
 
     # ── 세종: 글자·별, 붉은색·금색 ──
     ("sejong", "jeong_dmg"): _s("icon:jeongeum", "count", 1.0),
-    ("sejong", "jeong_wide"): _s("icon:jeongeum", "range", 1.3, (0.5, 0.36), "bright"),
+    ("sejong", "jeong_wide"): _s("icon:jeongeum", "range", 1.5, (0.5, 0.6), "bright"),
     ("sejong", "jeong_long"): _s("icon:jeongeum", "duration", 1.7, (0.5, 0.35), "warm"),
     ("sejong", "jeong_quick"): _s("icon:jeongeum", "cooldown", 1.6, (0.3, 0.7), "cool"),
     ("sejong", "meteor_dmg"): _s("icon:meteor", "count", 1.0),
