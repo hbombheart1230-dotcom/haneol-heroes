@@ -61,9 +61,9 @@ func _aim(foes: PackedVector2Array, x: float, half: float) -> Vector2:
 
 func paint(part: int) -> void:
 	reds.look()
+	_view = show.view_now()
+	bows.view = _view
 	if part != AllyShow.Part.FIRE:
-		_view = show.view_now()
-		bows.view = _view
 		bows.ships()
 		bows.ground()
 		bows.hits()
