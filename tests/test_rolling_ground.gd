@@ -127,6 +127,7 @@ func test_the_cells_agree_in_shader_precision() -> void:
 
 ## 판의 둘레는 바닥에 그려진 금이다: 꼭짓점마다 가장 가까운 칸 셋(적어도 둘)에서 같은 거리고, 매끈한 호가 아니라 꺾인다. 판끼리 겹치지 않는다.
 func test_the_plates_tear_along_the_drawn_cracks() -> void:
+	var sizes := {}  # 꼭짓점 수가 저마다 다르다
 	for n in 8:
 		var cells := GwQuakeCells.new(n / 8.0)
 		var sites := cells.between(0.0, REACH * 1.4)
@@ -143,10 +144,9 @@ func test_the_plates_tear_along_the_drawn_cracks() -> void:
 					assert_float((p.shape[i] - p.at).cross(b - p.at)).is_greater(0.0)
 			for o in plates:
 				assert_bool(o != p and Geometry2D.is_point_in_polygon(o.at, p.shape)).is_false()
-		var sizes := {}
 		for p in plates:
 			sizes[p.shape.size()] = true
-		assert_int(sizes.size()).is_greater(1)
+	assert_int(sizes.size()).is_greater(1)
 
 
 ## 셰이더의 칸 셈과 같은 셈이다 (하나만 바꾸면 판이 금에서 어긋난다).
