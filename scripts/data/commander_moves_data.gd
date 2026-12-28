@@ -57,6 +57,8 @@ extends Resource
 ## 표를 쥐면 side_run배로 뛰어 들어온다 (1.6까지: 넘으면 CommanderFormation.part가 내닫기로 보고 몸 간격을 안 건다). 표를 쥐는 동안 뛰어 닿을 거리의 side_reach 몫 안에서만 받는다 (영웅이 움직이는 몫).
 @export var side_from: int = 1
 @export var side_run: float = 1.55
+## 화면 밖에서 따라붙는 배수 (12-29: 정예 초당 125px가 영웅 340~390을 못 따라 대장전 시간의 33%를 화면 밖에서 보냈다). 보이면 바로 side_run.
+@export var side_run_off: float = 2.6
 @export var side_reach: float = 0.8
 ## 둘레 = 영웅 칼 거리 + 이만큼 (한두 걸음).
 @export var ring_margin: float = 45.0

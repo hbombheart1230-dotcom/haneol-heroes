@@ -165,8 +165,13 @@ static func _run_in(e: Enemy, p: Player, d: CommanderMovesData, chase: Vector2) 
 	var to := p.global_position - e.global_position
 	if to.length() <= a.data.trigger_range * 0.9:
 		return BossRanks.go_in(e, p, chase, CommanderMovesActs.own_speed(e))
-	var speed := CommanderMovesActs.own_speed(e) * d.side_run
+	var speed := CommanderMovesActs.own_speed(e) * run_mult(e, d)
 	return BossRanks.go_in(e, p, to.normalized() * speed, speed)
+
+
+## 뛰는 배수: 화면 밖이면 side_run_off (영웅이 더 빨라 못 따라오던 몫), 보이는 데서는 side_run.
+static func run_mult(e: Enemy, d: CommanderMovesData) -> float:
+	return d.side_run_off if FightSense.on_screen(e.get_parent(), e.global_position, -40.0) == 0 else d.side_run
 
 
 static func _side_end(e: Enemy, now: float, d: CommanderMovesData, why: String) -> Vector2:
