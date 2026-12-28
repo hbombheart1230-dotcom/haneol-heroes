@@ -229,9 +229,9 @@ static func _fly(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, tex: 
 	n.from_center = centered
 	n.arc_half = deg_to_rad(s.cone_deg) * 0.5  # 끝에서는 부채 맨 앞 호의 양끝까지
 	n.arc_r = reach - width * 0.35 + out
-	n.fly_r0 = n.arc_r * l.fly_start_k
+	n.fly_r0 = maxf(n.arc_r * l.fly_start_k, 90.0)  # 순신 몸 둘레 90px 안에서는 시작하지 않는다
 	var chord := 2.0 * n.arc_r * sin(n.arc_half)  # 떠날 때도 이 폭 (좁은 반지름이면 반각을 키워 호가 감긴다)
-	n.fly_half0 = minf(asin(clampf(chord / (2.0 * n.fly_r0), 0.0, 1.0)), deg_to_rad(95.0))
+	n.fly_half0 = minf(asin(clampf(chord / (2.0 * n.fly_r0), 0.0, 1.0)), deg_to_rad(75.0))  # 뒤로 감기지 않게 반각 상한 75도
 	n.fly_t0 = sw.draw + l.fly_gap
 	n.fly_t = l.fly_time
 	n._t = age
