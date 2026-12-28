@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="GiantDeckFloorData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/giant_deck_floor_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+front_gain = Vector3(2.1, 1.72, 1.56)
+plank_mean = Vector3(0.5, 0.45, 0.41)
