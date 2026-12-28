@@ -52,14 +52,15 @@ static func make(d: AmbushSceneData, sweep: SetPieceSweepData, foes: Array[Vecto
 				m.hit = Vector2(size.x * (x if g == 0 else 1.0 - x), size.y * _free_row(rows, d.lane, size.y))
 				m.hit_u = s.land_u(m.hit, size) + rng.randf_range(0.0, 0.3)
 			rows.append(m.hit.y / size.y)
-			m.from = Vector2(-d.hide_out if g == 0 else size.x + d.hide_out, m.hit.y + rng.randf_range(-46.0, 46.0))
-			if not m.target:
-				m.from.y = m.hit.y
-			m.go_u = minf(s.from_u - 0.1 + rng.randf() * d.burst_wait * (1.0 if m.target else 2.0), m.hit_u - 0.2)
+			m.from = Vector2(-d.hide_out if g == 0 else size.x + d.hide_out, m.hit.y)  # 옆모습이라 곧게 나온다
+			m.from.y += rng.randf_range(-0.14, 0.14) * absf(m.hit.x - m.from.x) if m.target else 0.0
+			m.go_u = s.from_u - 0.1 + rng.randf() * d.burst_wait * (1.0 if m.target else 2.0)
 			if m.hit_u >= 0.0:  # 정예를 맡은 군사는 조금 늦게 나와 큰 타에 맞춘다
 				m.go_u = -0.62 + rng.randf() * d.burst_wait
+			var early := (d.wind if m.target else 0.0) + d.crouch + absf(m.hit.x - m.from.x) / d.top_speed  # 다리가 따라갈 빠르기로 닿게
+			m.go_u = minf(m.go_u, m.hit_u - early)
 			var left := size.x - m.hit.x if g == 0 else m.hit.x
-			m.need = (left + 110.0) / maxf(d.after - 0.15 - m.hit_u - (_rest(d) if m.target else 0.0), 0.2)
+			m.need = (left + 110.0) / maxf(d.after - 0.15 - m.hit_u - (d.rest if m.target else 0.0), 0.2)
 			out.append(m)
 	_fan(d, out, size)
 	return out
@@ -72,7 +73,7 @@ static func _fan(d: AmbushSceneData, men: Array[Man], size: Vector2) -> void:
 	for k in row.size():
 		var y := lerpf(d.lane.x, d.lane.y, (k + 0.5) / row.size()) * size.y
 		row[k].body = k % 3
-		row[k].drift = clampf((y - row[k].hit.y) / 0.45, -300.0, 300.0)
+		row[k].drift = clampf((y - row[k].hit.y) / 0.45, -300.0, 300.0)  # 옆으로 1에 위아래 0.4쯤까지 (RunGaitData.slope 안)
 
 
 ## 위에서부터 높이가 step 넘게 떨어진 적만 고른다: 군사가 위아래로 포개 서지 않게.
@@ -127,30 +128,33 @@ static func _free_row(rows: Array[float], lane: Vector2, _h: float) -> float:
 	return best
 
 
-## 때 u의 발 자리: 튀어나와 (처음이 가장 빠름) 적 앞에서 치고, 치는 동안 조금 파고들고, 같은 쪽으로 빠져나간다.
-## lag = 장면이 열린 뒤 화면이 움직인 거리: 숨은 자리는 지금 화면 끝에 붙어 있다 (적 앞자리는 땅에).
+## 때 u의 발 자리: 몸을 낮췄다가(crouch) 튀어나와 적 앞에서 한 발 미끄러지며 서고(wind·skid), 한 발 내디디며 베고(step_in), 다시 차고 같은 쪽으로 나간다.
+## lag = 장면이 열린 뒤 화면이 움직인 거리: 숨은 자리는 지금 화면 옆 끝에 붙어 있다 (적 앞자리는 땅에). 위아래로는 땅에 남는다 (안 그러면 달리며 미끄러진다).
 static func foot(d: AmbushSceneData, m: Man, u: float, pace: float, lag: Vector2 = Vector2.ZERO) -> Vector2:
-	if u <= m.hit_u:
-		var p := clampf((u - m.go_u) / maxf(m.hit_u - m.go_u, 0.01), 0.0, 1.0)
-		return (m.from + lag).lerp(m.hit, 1.0 - pow(1.0 - p, 1.12))
-	var t := u - m.hit_u
 	var run := maxf(d.leave_speed * pace, m.need)
 	if not m.target:
-		return m.hit + Vector2(m.side * t * run, 0.0)
-	var rest := _rest(d)
-	var lunge := minf(t / rest, 1.0) * d.through
-	return m.hit + Vector2(m.side * (lunge + maxf(t - rest, 0.0) * run), minf(t, 0.45) * m.drift)
+		return _run_in(d, m, u, m.hit, m.hit_u, lag) if u <= m.hit_u else m.hit + Vector2(m.side * (u - m.hit_u) * run, 0.0)
+	var stop := m.hit_u - d.wind
+	var brake := m.hit - Vector2(m.side * d.skid, 0.0)
+	if u <= stop:
+		return _run_in(d, m, u, brake, stop, lag)
+	if u < m.hit_u:
+		var left := 1.0 - (u - stop) / d.wind
+		return m.hit - Vector2(m.side * d.skid * left * left, 0.0)
+	var t := maxf(u - m.hit_u - d.rest, 0.0)
+	return m.hit + Vector2(m.side * (d.step_in + t * run), minf(t, 0.45) * m.drift)
 
 
-## 칼끝이 닿은 뒤 거두는 시간 (초).
-static func _rest(d: AmbushSceneData) -> float:
-	return d.cut_time * (1.0 - float(d.cut_strike) / d.cut_frames)
+static func _run_in(d: AmbushSceneData, m: Man, u: float, to: Vector2, till: float, lag: Vector2) -> Vector2:
+	var p := clampf((u - m.go_u - d.crouch) / maxf(till - m.go_u - d.crouch, 0.01), 0.0, 1.0)
+	return (m.from + Vector2(lag.x, 0.0)).lerp(to, 1.0 - pow(1.0 - p, 1.12))
 
 
-## 때 u에 찌르는 칸 (0부터), 치는 중이 아니면 -1.
+## 때 u에 베는 칸 (0부터), 달리는 중이면 -1.
 static func cut_cell(d: AmbushSceneData, m: Man, u: float) -> int:
-	if not m.target:
+	var t := u - m.hit_u
+	if not m.target or t < -d.wind or t >= d.rest:
 		return -1
-	var one := d.cut_time / d.cut_frames
-	var k := floori((u - m.hit_u) / one) + d.cut_strike
-	return k if k >= 0 and k < d.cut_frames else -1
+	if t < 0.0:
+		return mini(floori((t + d.wind) / d.wind * d.cut_strike), d.cut_strike - 1)
+	return d.cut_strike + mini(floori(t / d.rest * (d.cut_frames - d.cut_strike)), d.cut_frames - d.cut_strike - 1)
