@@ -43,7 +43,7 @@ static func _fly(s: BladeStormSkill, ctx: SkillContext, center: Vector2, dir: Ve
 	sw.hold = flight
 	sw.dry = 0.08
 	var m := GrowthStep.k(l.thick_by_stage, s.vfx_level) * k
-	for g: Array in [[l.streak_tex, 36.0 * m, 0.6, 7.0, 0.02, 0.98, 1.0, 0.15, 8, 4], [l.final_stroke_tex, 30.0 * m, 0.8, -2.0, 0.14, 0.72, 0.98, 0.25, 8, 3], [l.final_stroke_tex, 20.0 * m, 0.8, -40.0, 0.2, 0.7, 0.78, 0.45, 7, 9]]:
+	for g: Array in [[s.look.streak_tex, 36.0 * m, 0.6, 7.0, 0.02, 0.98, 1.0, 0.15, 8, 4], [s.look.final_stroke_tex, 30.0 * m, 0.8, -2.0, 0.14, 0.72, 0.98, 0.25, 8, 3], [s.look.final_stroke_tex, 20.0 * m, 0.8, -40.0, 0.2, 0.7, 0.78, 0.45, 7, 9]]:
 		var n := YiBowStroke.spawn(ctx, g[0], sw.duplicate() as SwingStripData, center, dir, 1.0, s.line_len, 1.0, g[1])
 		if n == null:
 			return
