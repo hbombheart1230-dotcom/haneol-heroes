@@ -247,7 +247,7 @@ func test_the_finished_bolt_fills_the_width_and_stays_inside() -> void:
 ## 완성도 0장의 그물을 쓴다: 가는 가지로 채우지 않는다 (멀리서 꼬불꼬불한 덩이로 보였다, 메인 12-27).
 func test_the_finished_bolt_is_the_same_mesh() -> void:
 	assert_int(int(GwStormMesh.SETS[&"run"])).is_equal(GwStormMesh.RUNS)
-	assert_int(GwStormMesh.of(&"run").surface_get_array_len(0)).is_less(1200)
+	assert_int(GwStormMesh.of(&"run").surface_get_array_len(0)).is_less(2200)  # 곁벼락 넷까지 (37)
 	for i in GwStormMesh.RUNS:
 		assert_float(GwStormMesh.half(&"run", GwStroke.FULL + i)).is_equal(GwStormMesh.half(&"run", i))
 
