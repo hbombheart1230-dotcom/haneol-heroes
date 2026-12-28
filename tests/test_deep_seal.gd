@@ -277,11 +277,32 @@ func test_the_seal_lands_where_the_foe_is() -> void:
 		var fx := DeepSealFx.spawn(ctx, enemies[0], Vector2.ZERO, c.seal_size)
 		fx.touch(0.0)
 		var at := fx.global_position
+		fx._process(1.0)  # 창이 닿았다
+		var first := fx._slam
 		enemies[0].global_position += row[0]
 		fx.land()
 		assert_bool(fx.global_position.is_equal_approx(at)).is_equal(row[1])
+		assert_bool(fx._slam == first).is_equal(row[1])  # 그 자리면 난 금 그대로 벌컥, 옮겨 찍히면 새 금
+		if row[1]:
+			assert_float(first.jolt()).is_equal_approx(1.0, 0.001)
+			assert_int(first.get_child_count()).is_equal(2)  # 흙이 다시 튄다
+			first._process(SealSlamFx.KICK)
+			assert_float(first.jolt()).is_equal_approx(0.0, 0.001)
 		assert_vector(fx.global_position + fx._feet).is_equal_approx(enemies[0].global_position, Vector2(0.1, 0.1))
 		fx.free()
+
+
+## 쾅 전에 적이 다 죽어도 찍히는 순간의 흙과 금은 난다.
+func test_the_soil_bursts_even_with_no_foe_left() -> void:
+	var c := _open([[Vector2(60, 0), BOSS]])
+	var fx := DeepSealFx.spawn(ctx, enemies[0], Vector2.ZERO, c.seal_size)
+	fx.touch(0.0)
+	fx._process(1.0)
+	assert_float(fx._slam.jolt()).is_equal(0.0)
+	fx.foe = null
+	fx.land()
+	assert_float(fx._slam.jolt()).is_equal_approx(1.0, 0.001)
+	fx.free()
 
 
 ## 새 옥새가 닿으면 다 쓴 앞 옥새만 걷는다: 꺼지는 가운데나 몸이 박혀 있으면 그대로.
@@ -303,3 +324,19 @@ func test_depth() -> void:
 	assert_float(DeepSealFx.pit(0.0, -1.0, 0.14)).is_equal(0.0)
 	assert_float(DeepSealFx.pit(0.3, -1.0, 0.14)).is_equal(DeepSealFx.DENT)
 	assert_float(DeepSealFx.pit(0.9, 0.5, 0.14)).is_equal_approx(DeepSealFx.PIT, 0.01)
+
+
+## 옥새가 박히는 때에만 둘레의 판이 튄다. 다른 정복자의 땅과 새로 치는 쿵은 그대로다 (spring < 0).
+func test_the_ground_springs_only_when_the_seal_lands() -> void:
+	var fx: Node2D = auto_free(FxLayer.new())
+	add_child(fx)
+	var g := GwQuakeGround.stamp(fx, Vector2.ZERO, 270.0, 1.0, 2)
+	var spring := func() -> float: return float((g.material as ShaderMaterial).get_shader_parameter("spring"))
+	g._process(0.05)
+	assert_float(spring.call()).is_less(0.0)
+	g.lean_to(Vector2(0, 90), 0.2)
+	g._process(0.1)
+	assert_float(spring.call()).is_equal_approx(0.1, 0.001)
+	g.beat(0.0)
+	assert_float(spring.call()).is_less(0.0)
+	g.free()

@@ -96,6 +96,12 @@ func test_the_same_cracks_grow() -> void:
 	assert_int(seen.filter(func(v: float) -> bool: return v > 0.05 and v < 0.95).size()).is_greater_equal(5)  # 여러 틀에 걸쳐 자란다
 	assert_float(seen[-1]).is_equal_approx(1.0, 0.01)
 	assert_int(fx._paths.size()).is_equal(count)
+	assert_bool(run.finished).is_true()
+	assert_float(fx._kick_at).is_equal_approx(run.skill.aftershock_delay + run.time, 0.04)  # 다 갈라진 순간에 한 번 벌컥
+	fx._t = fx._kick_at
+	assert_float(fx.jolt()).is_equal_approx(EarthSplitRun.SPLIT, 0.001)
+	fx._t += QuakeEarthFx.KICK
+	assert_float(fx.jolt()).is_equal_approx(0.0, 0.001)
 	var grown := fx._paths.filter(func(p: Dictionary) -> bool: return p.has("from"))
 	assert_int(grown.size()).is_equal(3)
 	for w in run.ways:
@@ -153,6 +159,47 @@ func test_calm_keeps_what_has_grown() -> void:
 	fx._t += 0.1
 	assert_float(fx._share(p)).is_equal_approx(before, 0.001)
 	fx.free()
+
+
+## 벌컥 벌어지는 순간에도 원 밖의 금은 (그림의 짙은 데 평균) 맞는 폭보다 15% 넘게 넓지 않다. 원 안은 다 맞으니 상관없다 (메인 12-28).
+func test_the_split_stays_near_the_hit_width() -> void:
+	for hard: bool in [false, true]:
+		var q := _q(hard)
+		var ink := q.earth.crack_tex.get_image()
+		if ink.is_compressed():
+			ink.decompress()
+		var fx := QuakeEarthFx.spawn(ctx, q.earth, Vector2.ZERO, q.reach() + q.ring_edge_px, 4, q.wide_k())
+		var run := EarthSplitRun.new(q, ctx, Vector2.ZERO, Vector2.ZERO, fx)
+		_watch(run, fx)
+		var calm := _outside(fx, q, ink)
+		fx._t = fx._kick_at
+		assert_float(fx.jolt()).is_greater(0.5)
+		var most := _outside(fx, q, ink)
+		assert_float(most).override_failure_message("어려움 %s: 잔잔할 때 %.1f, 벌컥 %.1f, 맞는 폭 %.1f" % [hard, calm, most, q.rift_width]).is_less(q.rift_width * 1.15)
+		assert_float(fx._lift(0.6, 1.0)).is_greater(0.7)  # 원 안은 확 벌어진다
+		fx.free()
+
+
+## 자란 금 셋의 원 밖에서 보이는 평균 굵기 (px).
+func _outside(fx: QuakeEarthFx, q: QuakeSkill, ink: Image) -> float:
+	var sum := 0.0
+	var n := 0
+	for p: Dictionary in fx._paths:
+		if not p.has("from"):
+			continue
+		var pts: PackedVector2Array = p["pts"]
+		for k in 200:
+			var s := (k + 0.5) / 200.0
+			var r := QuakeEarthFx._at(pts, s * (pts.size() - 1)).length()
+			if r < q.reach():
+				continue
+			var x := mini(int(QuakeEarthFx.grain(s, 1.0) * ink.get_width()), ink.get_width() - 1)
+			var solid := 0
+			for y in ink.get_height():
+				solid += int(ink.get_pixel(x, y).a > 0.5)
+			sum += float(p["w"]) * QuakeEarthFx.girth(s, 1.0, fx._lift(r / fx.reach, 1.0)) * solid / ink.get_height()
+			n += 1
+	return sum / maxi(n, 1)
 
 
 func test_grain_keeps_ends() -> void:

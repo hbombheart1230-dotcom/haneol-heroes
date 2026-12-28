@@ -145,16 +145,21 @@ func land() -> void:
 		return
 	_gold = Vector2(_filled(), 1.0)
 	landed = true
+	var moved := false
 	if is_instance_valid(foe) and is_inside_tree():
 		var off := foe.global_position - global_position
 		if _touched and off.distance_to(_feet) <= SAME:
 			_feet = off
 		else:
 			_place()
-			if _touched and not _waits:  # 멀리 뛴 적의 발밑에 새로 새긴다
-				if is_instance_valid(_slam):
-					_slam.queue_free()
-				_slam = SealSlamFx.spawn(self, size)
+			moved = true
+	if _touched and not _waits:  # 쾅에 흙이 다시 튀고 금이 벌컥 벌어진다: 첫 쿵에만 나서 정작 찍히는 순간이 잠잠했다 (33). 쾅 전에 적이 다 죽었어도
+		if is_instance_valid(_slam) and not moved:
+			_slam.again()
+		else:
+			if is_instance_valid(_slam):
+				_slam.queue_free()
+			_slam = SealSlamFx.spawn(self, size)
 	_dress()
 	_show()
 
