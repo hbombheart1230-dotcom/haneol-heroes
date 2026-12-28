@@ -10,4 +10,4 @@ script = ExtResource("1_a")
 kind = 1
 palette = ExtResource("2_p")
 slide = ExtResource("3_s")
-clear_time = 0.5
+clear_time = 0.85
