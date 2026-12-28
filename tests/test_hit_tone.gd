@@ -73,7 +73,8 @@ func test_arc_comes_from_the_hitter() -> void:
 	var r := 60.0
 	var w := TroopHitFx.arc_way(d, r)
 	var half := r * d.arc_k * 0.5
-	assert_float(w.y).is_greater(0.0)
+	assert_float(d.arc_to).is_greater(d.arc_from)  # 앞머리가 영웅 쪽으로 (그림이 커지는 몫까지 셈해서)
+	assert_float(d.arc_to).is_less(0.0)  # 영웅 몸 앞에서 멈춤
 	assert_float(w.x + half).is_equal_approx(r * d.arc_from, 0.01)
 	assert_float(w.x + w.y * d.arc_time + half * (1.0 + TroopHitFx.ARC_GROW)).is_equal_approx(r * d.arc_to, 0.01)
 
