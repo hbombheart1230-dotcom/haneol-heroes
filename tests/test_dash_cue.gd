@@ -109,6 +109,21 @@ func test_the_answer_only_for_the_hand() -> void:
 		_drop()
 
 
+## 튕겨 날아갈 때는 거슬러 (대장 쪽), 손가락이 어느 쪽을 밀든. 붙잡혔을 때는 던질 쪽 그대로.
+func test_a_flung_hero_is_told_to_dash_back() -> void:
+	var b := _open(load(WAKI), false, false)
+	player.global_position = b.global_position + Vector2(0, 260)
+	var c: DashCue = auto_free(DashCue.new())
+	for push: Vector2 in [Vector2.ZERO, Vector2.DOWN, Vector2.LEFT]:
+		player.set_move_input(push)
+		assert_vector(c._want(b, player, BossFling.new())).is_equal_approx(Vector2.UP, Vector2(0.01, 0.01))
+	player.set_move_input(Vector2.ZERO)
+	var g := BossGrab.new()
+	g.aim = Vector2.LEFT
+	assert_vector(c._want(b, player, g)).is_equal(Vector2.LEFT)
+	_drop()
+
+
 ## 풀어낸 순간 안내 글 자리에 "해냈다" 글이 갈아 끼워진다. 그 사이 다른 글이 떠 있으면 안 건드리고, 안내를 거둔 난이도에서는 안 뜬다.
 func test_the_win_word_takes_the_place_of_the_order() -> void:
 	for n: String in ["oidang", "murongxi", "shimazu", "galdahap"]:

@@ -1649,12 +1649,12 @@ msgid "눈보라 장막"
 msgstr "Blizzard Veil"
 
 #: data/enemies/frenzy_skill/murongxi.tres
-msgid "눈에 앞이 막혔다! 화살표로!"
-msgstr "Blinded by snow! Follow the arrows!"
+msgid "눈보라다! 화살표로 달려라!"
+msgstr "Blizzard! Run with the arrows!"
 
 #: data/enemies/frenzy_skill/murongxi.tres
-msgid "앞이 트였다!"
-msgstr "The way is clear!"
+msgid "길을 찾았다!"
+msgstr "Found the way!"
 
 #: data/enemies/frenzy_skill/jungnim.tres
 msgid "독풀 돋우기"
@@ -1669,12 +1669,12 @@ msgid "배 튕기기"
 msgstr "Belly Bounce"
 
 #: data/enemies/frenzy_skill/oidang.tres
-msgid "튕기면 내달아 멈춰라!"
-msgstr "Bounced? Dash to stop!"
+msgid "튕기면 되돌아 내달아라!"
+msgstr "Bounced? Dash back in!"
 
 #: data/enemies/frenzy_skill/oidang.tres
-msgid "멈춰 섰다!"
-msgstr "Stopped!"
+msgid "버텨 냈다!"
+msgstr "Held your ground!"
 
 #: data/combat/pilsal_mix_kurushima.tres:label
 msgid "태풍 물살"

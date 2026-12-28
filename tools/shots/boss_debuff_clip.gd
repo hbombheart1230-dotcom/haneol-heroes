@@ -195,7 +195,7 @@ func _show(main: Node, e: Enemy, p: Player, d: EnemyAttackData, hand: String) ->
 			_held += 1
 			if _held > 21 and not p.is_dashing():
 				if _held == 22 or (_held > 40 and run is BossFuse and (run as BossFuse).loops == 1):
-					p.request_dash((run as BossCage).way_out() if run is BossCage else away)
+					p.request_dash((run as BossCage).way_out() if run is BossCage else (run as BossGrab).aim if run is BossGrab else -away if run is BossFling else away)  # 화살표가 가리키는 쪽으로
 				elif _held % 6 == 0:
 					c.combo_tap()
 		else:

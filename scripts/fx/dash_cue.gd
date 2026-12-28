@@ -89,6 +89,8 @@ func _want(e: Enemy, p: Player, r: Object) -> Vector2:
 		return (r as Whiteout).dir
 	if r is PowderSmoke and _held > 0.0 and p.move_input.length_squared() <= 0.04:
 		return _way  # 연기는 어느 쪽으로든 헤친다: 대장이 걷는 대로 기울면 겨누는 것처럼 보였다 (12-28)
+	if r is BossFling and not r is BossGrab:  # 튕겨 날아갈 때: 날아가는 쪽을 가리키면 "멈춰라"와 어긋나 읽혔다 (12-28 처음 보는 눈 넷). 거슬러, 비틀거리는 대장에게로. 어느 쪽으로 내달아도 풀리는 것은 그대로
+		return -way(e.global_position, p.global_position, Vector2.ZERO)
 	return (r as BossGrab).aim if r is BossGrab else way(e.global_position, p.global_position, p.move_input)
 
 
