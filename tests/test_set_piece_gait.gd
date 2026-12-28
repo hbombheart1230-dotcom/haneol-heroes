@@ -9,6 +9,11 @@ func _runs() -> Array:
 	return [[FOOT.crowd, Vector2.UP], [CAV.crowd, Vector2.RIGHT]]
 
 
+## 시트에서 달리는 줄 수.
+func _rows(c: SetPieceCrowdData) -> int:
+	return c.gait.feet.size() / c.cells.x
+
+
 func test_tables_fit_the_sheet() -> void:
 	for run: Array in _runs():
 		var c: SetPieceCrowdData = run[0]
@@ -16,7 +21,8 @@ func test_tables_fit_the_sheet() -> void:
 		assert_int(g.cells.size()).is_equal(c.cells.x)
 		assert_int(g.shares.size()).is_equal(c.cells.x)
 		assert_int(g.planted.size()).is_equal(c.cells.x)
-		assert_int(g.feet.size()).is_equal(c.cells.x * c.cells.y)
+		assert_int(g.feet.size() % c.cells.x).is_equal(0)
+		assert_int(_rows(c)).is_between(2, c.cells.y)  # 시트의 나머지 줄은 달리기가 아니다 (신라: 싸우는 자세)
 		var seen := {}
 		for n in g.cells:
 			seen[n] = true
@@ -29,7 +35,7 @@ func test_a_planted_foot_does_not_slide() -> void:
 	for run: Array in _runs():
 		var c: SetPieceCrowdData = run[0]
 		var g := SetPieceGait.new(c.gait, c.size, c.foot)
-		for row in c.cells.y:
+		for row in _rows(c):
 			var at_step := {}
 			var most := 0.0
 			var last := Vector2.ZERO

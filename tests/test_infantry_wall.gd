@@ -3,7 +3,42 @@ extends GdUnitTestSuite
 
 const EVENT := preload("res://data/stages/setpieces/silla_relief_host.tres")
 const Plan := preload("res://scripts/world/hazards/infantry_wall_plan.gd")
+const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
+const HERO := preload("res://data/heroes/gwanggaeto.tres")
+const SOLDIER := preload("res://data/enemies/waegun_soldier.tres")
 const VIEWS: Array[Rect2] = [Rect2(100, 50, 660, 1468), Rect2(0, 0, 1057, 1170)]  # S20 · 폴드 안쪽
+
+
+func after_test() -> void:
+	for n in get_children():
+		if n is StageHazards:
+			n.free()
+
+
+func _event() -> BattleEvent:
+	var hz := StageHazards.new()
+	add_child(hz)
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	add_child(p)
+	p.hero = HERO
+	p.set_physics_process(false)
+	hz.player = p
+	hz.setup([EVENT] as Array[StageHazardData])
+	var ev := hz.get_child(0) as BattleEvent
+	ev.set_piece = null
+	return ev
+
+
+func _soldier(at: Vector2) -> Enemy:
+	var e: Enemy = ENEMY_SCENE.instantiate()
+	e.data = SOLDIER
+	add_child(auto_free(e))
+	e.set_physics_process(false)
+	e.global_position = at
+	return e
 
 
 func _scene() -> InfantryWallSceneData:
@@ -32,26 +67,25 @@ func test_data_is_consistent() -> void:
 	assert_int(d.warm_textures().size()).is_equal(5)
 
 
-## 앞 무리가 아래 적, 다음 무리가 그 너머를 맡고, 한 적에 한 사람. 적이 없으면 아무도 안 맡는다.
+## 앞 무리가 아래 적, 다음 무리가 그 너머를 맡고, 한 적에 한 사람. 무리가 이미 뛰어든 뒤에도 남은 군사끼리 빠짐없이 나눈다.
 func test_groups_take_the_nearer_enemies_first() -> void:
 	var d := _scene()
-	var men := Plan.men(d, Vector2.ZERO, VIEWS[0].size)
-	for n: int in [1, 2, 5, 9, 15, 40]:
-		var who := Plan.share(d, men, n)
-		var last := 0
-		var held := {}
-		for g in d.rests.size():
-			var top := last
-			for i in men.size():
-				if men[i].group == g:
-					assert_int(who[i]).is_between(-1, n - 1)
-					top = maxi(top, who[i] + 1)
-					assert_bool(who[i] >= 0 and (who[i] < last or held.has(who[i]))).is_false()
-					held[who[i]] = true
-			last = top
-		held.erase(-1)
-		assert_int(held.size()).override_failure_message("적 %d" % n).is_equal(mini(n, 15))
-	assert_int(Plan.share(d, men, 0).count(-1)).is_equal(men.size())
+	for skip in 3:
+		var idle: Array[InfantryWallPlan.Man] = []
+		for m in Plan.men(d, Vector2.ZERO, VIEWS[0].size):
+			if m.kind != 2 and m.group >= skip:
+				idle.append(m)
+		for n: int in [0, 1, 2, 5, 9, 15, 40]:
+			var who := Plan.share(d, idle, n)
+			var held := {}
+			var last := -1
+			for i in who.size():
+				if who[i] < 0:
+					continue
+				assert_int(who[i]).is_between(last + 1, n - 1)  # 아래부터 차례로, 겹치지 않게
+				last = who[i]
+				held[who[i]] = true
+			assert_int(held.size()).override_failure_message("적 %d" % n).is_equal(mini(n, idle.size()))
 
 
 ## 세 무리는 다른 때에 뛰어들어, 사람이 뛸 만한 빠르기로 달려, 창을 내지르기 전에 멈춰 딛는다. 멈춘 뒤 창끝은 겨눈 자리에 있다.
@@ -71,7 +105,6 @@ func test_they_arrive_plant_and_then_thrust() -> void:
 			m.at = Plan.gate(d, m, goal, v)
 			assert_float(m.at.y).is_greater(v.end.y)
 			var u := Plan.leaves(d, m, m.at.y - goal.y)
-			firsts[m.group] = minf(firsts[m.group], u)
 			assert_float(u).override_failure_message("예고 안에 뛰어든다").is_greater(-EVENT.warn_time - 0.05)
 			var was := m.at
 			while not Plan.run(d, m, goal, u, Plan.DT, Vector2(-9999, 0)):
@@ -81,13 +114,14 @@ func test_they_arrive_plant_and_then_thrust() -> void:
 				if u > 0.0:
 					break
 			assert_float(u).override_failure_message("무리 %d: 내지르기(%.2f) 전에 멈춘다" % [m.group, m.hit]).is_less(m.hit - d.back * 0.5)
+			firsts[m.group] = minf(firsts[m.group], u)
 			m.stood = true
 			assert_vector(m.at + Plan.tip(d, m)).is_equal_approx(m.aim, Vector2(8, 2))
 			assert_int(Plan.pose(d, m, m.hit - d.back * 0.5)).is_equal(Plan.Pose.BACK)
 			assert_int(Plan.pose(d, m, m.hit)).is_equal(Plan.Pose.THRUST)
 			assert_int(Plan.pose(d, m, m.hit + 1.0)).is_equal(Plan.Pose.GUARD)
 		for g in range(1, firsts.size()):
-			assert_float(firsts[g] - firsts[g - 1]).override_failure_message("무리마다 다른 때에").is_greater(0.08)
+			assert_float(firsts[g] - firsts[g - 1]).override_failure_message("무리마다 다른 때에 닿는다").is_greater(0.12)
 
 
 ## 한 적에 둘이 붙거나 영웅이 곁에 있어도 서로 포개 서지 않는다.
@@ -114,3 +148,66 @@ func test_water_only_where_the_riverside_picture_has_it() -> void:
 	assert_bool(Plan.wet(d, river, Vector2(0, 600))).is_false()
 	assert_bool(Plan.wet(d, river, Vector2(-300, 1450))).override_failure_message("바위를 디디면 땅").is_false()
 	assert_bool(Plan.wet(d, "res://assets/backgrounds/silla_relief_field_camp.png", Vector2(200, 1400))).is_false()
+
+
+## 적마다 맡은 군사 (없으면 null).
+func _man(painter: RefCounted, foe: Enemy) -> InfantryWallPlan.Man:
+	var got: InfantryWallPlan.Man = null
+	for m: InfantryWallPlan.Man in painter.men:
+		if m.foe == foe.get_instance_id():
+			assert_object(got).override_failure_message("한 적에 한 사람").is_null()
+			got = m
+	return got
+
+
+## 도중에 들어온 졸병도 한 사람이 맡아, 그 졸병이 쓰러지는 틱에 창을 내지르고 있다. 먼저 맡은 군사는 바뀌지 않는다.
+func test_each_grunt_falls_to_his_own_thrust() -> void:
+	var ev := _event()
+	var v := ev.host.view_rect()
+	var foes: Array[Enemy] = []
+	for x: float in [0.2, 0.5, 0.8]:
+		foes.append(_soldier(v.position + v.size * Vector2(x, 0.45)))
+	ev.begin_warn()
+	var painter: RefCounted = ev.show_node._ships
+	painter._march(-2.19)
+	painter._march(-2.05)
+	var first := _man(painter, foes[2])
+	assert_object(first).is_not_null()
+	foes.append(_soldier(v.position + v.size * Vector2(0.35, 0.3)))
+	var fell := 0
+	for k in range(-122, 0):
+		var u := k / 60.0
+		ev.sweep.tick(u)
+		painter._march(u)
+		for foe in foes:
+			if foe.has_meta("fell") or foe.health.is_alive():
+				continue
+			foe.set_meta("fell", true)
+			fell += 1
+			var m := _man(painter, foe)
+			assert_object(m).override_failure_message("맡은 군사가 있다").is_not_null()
+			assert_bool(m.waits).is_false()
+			assert_bool(m.stood).is_true()
+			assert_int(Plan.pose(_scene(), m, u)).is_equal(Plan.Pose.THRUST)
+	assert_int(fell).is_equal(4)
+	assert_object(_man(painter, foes[2])).is_same(first)
+
+
+## 영웅이 먼저 쓰러뜨린 졸병 자리에는 헛창질하지 않는다. 너무 늦게 들어와 못 닿을 졸병도 (흙먼지만).
+func test_no_thrust_at_empty_ground() -> void:
+	var ev := _event()
+	var v := ev.host.view_rect()
+	var foe := _soldier(v.position + v.size * Vector2(0.5, 0.35))
+	ev.begin_warn()
+	var painter: RefCounted = ev.show_node._ships
+	painter._march(-2.1)
+	var m := _man(painter, foe)
+	assert_object(m).is_not_null()
+	foe.free()
+	painter._march(-1.9)
+	assert_int(painter.foes.size()).is_equal(0)
+	assert_bool(m.waits).is_true()
+	var late := _soldier(v.position + v.size * Vector2(0.4, 0.8))
+	painter._march(-1.12)
+	assert_object(_man(painter, late)).is_null()
+	assert_int(painter.foes[late.get_instance_id()][2]).is_equal(-1)

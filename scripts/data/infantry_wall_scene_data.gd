@@ -8,7 +8,7 @@ extends SetPieceSceneData
 @export_group("세 무리")
 @export var kinds: PackedInt32Array = PackedInt32Array([1, 0, 1, 0, 1, 2, 0, 1, 1, 0, 1, 2, 1, 0, 1, 1, 0, 2])  ## 군사마다 0 방패 · 1 긴 창 · 2 깃발 (무리마다 여섯, 깃발은 끝)
 @export var rests: PackedFloat32Array = PackedFloat32Array([0.74, 0.48, 0.22])  ## 화면에 졸병이 없을 때 무리마다 겨누는 높이 (화면 몫)
-@export var start_u: PackedFloat32Array = PackedFloat32Array([-2.2, -1.85, -1.55])  ## 무리마다 뛰어드는 때 (멀어 늦겠으면 더 일찍)
+@export var start_u: PackedFloat32Array = PackedFloat32Array([-2.2, -1.95, -1.7])  ## 무리마다 뛰어드는 때 (멀어 늦겠으면 더 일찍)
 @export var start_late: float = 0.12  ## 무리 안에서 서로 늦는 폭 (초)
 @export var speed: Vector2 = Vector2(840.0, 1080.0)  ## 달리는 빠르기, 늦었을 때의 한도 (px/초: 초당 다섯 걸음)
 @export var side_speed: float = 240.0  ## 옆으로 비키는 한도 (px/초: 디딘 발이 안 끌리는 만큼)

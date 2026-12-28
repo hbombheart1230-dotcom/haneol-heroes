@@ -4,10 +4,12 @@ extends SetPiecePainter
 ## 몸 아래 층: 그림자·먼지·군사 (붉은 예고와 적을 가리지 않는다). 위 층: 창끝 붓 자국과 맞은 자리의 흙먼지.
 
 const AHEAD := Vector2.UP  ## 달리는 쪽
+const NEAR := 160.0  ## 화면 밖 이만큼에서 오는 졸병까지 봐 둔다 (px)
+const MISS := 60.0  ## 창끝이 적에게서 이보다 멀면 내지르지 않는다 (px)
 
 var d: InfantryWallSceneData
 var men: Array[InfantryWallPlan.Man] = []
-var foes: Dictionary = {}  ## 졸병 instance id → [자리(몸 가운데), 쓰러지는 때, 맡은 군사 번호 (-1 = 없음)]
+var foes: Dictionary = {}  ## 졸병 instance id → [자리(몸 가운데), 쓰러지는 때, 맡은 군사 번호 (-1 = 없음), 화면에 들어왔다]
 var _crowd: SetPieceCrowd
 var _gait: SetPieceGait
 var _order: Array[int] = []
@@ -80,7 +82,11 @@ func _march(u: float) -> void:
 				if _clock < InfantryWallPlan.leaves(d, m, m.at.y - goal.y):
 					continue
 				m.out = true
-			m.stood = InfantryWallPlan.run(d, m, goal, _clock, dt, hero) or (m.kind != 2 and _clock >= m.hit - 0.03)
+			m.stood = InfantryWallPlan.run(d, m, goal, _clock, dt, hero)
+			if m.kind != 2 and not m.waits and _clock >= m.hit - 0.03 and not m.stood:
+				m.stood = m.at.distance_to(goal) < MISS
+				if not m.stood:  # 못 닿았다: 헛창질 대신 마저 달려가 받친다
+					m.waits = true
 	for g in _shook.size():
 		if _shook[g] == 0 and u >= men[g * men.size() / _shook.size()].hit:
 			_shook[g] = 1
@@ -89,64 +95,93 @@ func _march(u: float) -> void:
 
 
 ## 졸병마다 쓰러지는 때를 재고 군사에게 나눈다. 뛰는 동안 졸병이 움직이면 따라 겨누고, 멈춰 디딘 뒤에는 그대로.
+## 영웅이 먼저 쓰러뜨렸거나 화면 밖으로 나간 졸병은 잊는다. 화면 밖에서 다가오는 졸병은 자리만 봐 둔다: 들어오자마자 쓰러져도 흙먼지는 난다.
 func _share(u: float) -> void:
 	if not show.ev is BattleEvent:
 		return
 	var v := view()
 	var fresh := false
+	var here := {}
 	for pair in SetPieceReact.targets(show.ev):
 		var en := pair[0] as Enemy
 		var p := en.global_position - v.position
-		if pair[1] < 1.0 or not Rect2(Vector2.ZERO, v.size).has_point(p):
+		var inside := Rect2(Vector2.ZERO, v.size).has_point(p)
+		if pair[1] < 1.0 or not Rect2(Vector2.ZERO, v.size).grow(NEAR).has_point(p) or (u >= 0.0 and not inside):
 			continue
 		var id := en.get_instance_id()
+		here[id] = true
 		var one: Array = foes.get(id, [])
 		if one.is_empty():
 			if u >= 0.0:  # 큰 타 뒤에 들어온 졸병은 안 쓰러진다
 				continue
-			one = [Vector2.ZERO, 0.0, -1]
+			one = [Vector2.ZERO, INF, -1, false]
 			foes[id] = one
-			fresh = true
-		elif u > one[1]:
+		elif inside and u > one[1]:
 			continue
 		one[0] = en.global_position - Vector2(0.0, d.target_high)
-		one[1] = maxf(sweep().land_u(p, v.size), u)
+		one[1] = maxf(sweep().land_u(p, v.size), u if inside else u + 0.001)
+		if inside and not one[3]:
+			one[3] = true
+			fresh = true
+	for id: int in foes.keys():
+		if not here.has(id) and u < foes[id][1] - 0.03:
+			_drop(id)
 	if fresh:
-		_deal()
+		_deal(u)
 	for m in men:
 		if m.foe and not m.stood:
 			m.aim = (foes[m.foe][0] as Vector2) + m.lean
 
 
-## 새 졸병이 보였다: 아직 안 뛰어든 군사에게 온 졸병을 아래부터 다시 나눈다 (이미 뛰는 군사는 제 적을 지킨다).
-func _deal() -> void:
-	var ids := foes.keys()
-	ids.sort_custom(func(a: int, b: int) -> bool: return foes[a][0].y > foes[b][0].y)
-	var who := InfantryWallPlan.share(d, men, ids.size())
-	var taken := PackedVector2Array()
+func _drop(id: int) -> void:
+	foes.erase(id)
 	for m in men:
-		if m.out and m.kind != 2:
+		if m.foe == id:
+			m.foe = 0
+			m.waits = true
+
+
+## 새 졸병이 보였다: 뛰는 군사는 제 적을 지키고, 아직 안 뛰어든 군사에게 남은 졸병을 아래부터 다시 나눈다. 못 닿을 졸병은 흙먼지에 맡긴다.
+func _deal(u: float) -> void:
+	var taken := PackedVector2Array()
+	var idle: Array[InfantryWallPlan.Man] = []
+	var ids: Array = foes.keys().filter(func(id: int) -> bool: return foes[id][3])
+	for m in men:
+		if m.out:
+			ids.erase(m.foe)
 			taken.append(InfantryWallPlan.stand(d, m))
-	var deep := PackedFloat32Array()
-	deep.resize(d.rests.size())
-	deep.fill(-INF)
-	for i in men.size():
-		var m := men[i]
-		if m.out or who[i] < 0:
+		elif m.kind != 2:
+			m.foe = 0
+			idle.append(m)
+	for id: int in ids:
+		foes[id][2] = -1
+	ids.sort_custom(func(a: int, b: int) -> bool: return foes[a][0].y > foes[b][0].y)
+	var who := InfantryWallPlan.share(d, idle, ids.size())
+	var line := PackedFloat32Array()  # 무리마다 가장 아래 적
+	line.resize(d.rests.size())
+	line.fill(-INF)
+	for i in idle.size():
+		var m := idle[i]
+		if who[i] < 0:
+			continue
+		var one: Array = foes[ids[who[i]]]
+		InfantryWallPlan.place(d, m, one[0], taken, _hero())
+		if not InfantryWallPlan.in_time(d, m, one[1], u, view()):
 			continue
 		m.foe = ids[who[i]]
-		var one: Array = foes[m.foe]
-		InfantryWallPlan.place(d, m, one[0], taken, _hero())
+		m.waits = false
 		m.lean = m.aim - one[0]
-		one[2] = i
+		one[2] = men.find(m)
 		taken.append(InfantryWallPlan.stand(d, m))
-		deep[m.group] = maxf(deep[m.group], one[0].y)
-	for i in men.size():
-		var m := men[i]
-		if m.out or who[i] >= 0 or m.foe:
+		line[m.group] = maxf(line[m.group], one[0].y)
+	var low := -INF
+	for one: Array in foes.values():
+		low = maxf(low, one[0].y)
+	for m in men:
+		if m.out or m.foe:
 			continue
 		m.waits = true
-		InfantryWallPlan.back_up(d, m, deep[m.group] if deep[m.group] > -INF else (foes[ids[0]][0] as Vector2).y, taken, view())
+		InfantryWallPlan.back_up(d, m, line[m.group] if line[m.group] > -INF else low, taken, view())
 		taken.append(InfantryWallPlan.stand(d, m))
 
 
@@ -234,7 +269,8 @@ func _blows(u: float) -> void:
 	var n := 0
 	for one: Array in foes.values():
 		n += 1
-		_blow(one[0], u - one[1], n, 1.0, tilt(one[2]), one[2] >= 0)
+		var by: InfantryWallPlan.Man = men[one[2]] if one[2] >= 0 else null
+		_blow(one[0], u - one[1], n, 1.0, tilt(one[2]), by != null and by.stood and not by.waits)
 	for i in men.size():
 		var m := men[i]
 		if m.stood and m.kind != 2 and m.foe == 0 and not m.waits:

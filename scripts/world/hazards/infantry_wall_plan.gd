@@ -54,26 +54,41 @@ static func tip(d: InfantryWallSceneData, m: Man) -> Vector2:
 	return Vector2(-t.x if m.flip else t.x, t.y)
 
 
-## 졸병 자리들(아래 = 획이 먼저 닿는 쪽부터)을 창 든 군사에게 나눈다: 앞 무리가 아래 적, 다음 무리가 그 너머. 한 졸병에 한 사람.
-## 돌려줌 = 군사마다 졸병 차례 (-1 = 깃발이거나 맡을 졸병이 없다: 뒤를 받친다).
-static func share(d: InfantryWallSceneData, all: Array[Man], n: int) -> PackedInt32Array:
+## 졸병 n명(아래 = 획이 먼저 닿는 쪽부터)을 창 든 군사(idle, 무리 차례)에게 나눈다: 앞 무리가 아래 적, 다음 무리가 그 너머. 한 졸병에 한 사람.
+## 돌려줌 = idle마다 졸병 차례 (-1 = 맡을 졸병이 없다: 뒤를 받친다).
+static func share(d: InfantryWallSceneData, idle: Array[Man], n: int) -> PackedInt32Array:
+	var seats := PackedInt32Array()
+	seats.resize(d.rests.size())
+	var give := seats.duplicate()
+	for m in idle:
+		seats[m.group] += 1
+	var left := mini(n, idle.size())
+	var g := 0
+	while left > 0:  # 먼저 온 무리부터 하나씩 돌아가며
+		if give[g] < seats[g]:
+			give[g] += 1
+			left -= 1
+		g = (g + 1) % seats.size()
+	var from := PackedInt32Array()
+	var next := 0
+	var after := mini(n, idle.size())
+	for k in seats.size():  # 졸병이 더 많으면 무리마다 높이를 벌려 맡는다
+		from.append(clampi(n * k / seats.size(), next, n - after))
+		next = from[k] + give[k]
+		after -= give[k]
 	var out := PackedInt32Array()
-	out.resize(all.size())
-	out.fill(-1)
-	if n <= 0:
-		return out
-	var groups := d.rests.size()
 	var seat := PackedInt32Array()
-	seat.resize(groups)
-	for i in all.size():
-		var g := all[i].group
-		if all[i].kind == 2:
-			continue
-		var from := n * g / groups
-		if seat[g] < n * (g + 1) / groups - from:
-			out[i] = from + seat[g]
-		seat[g] += 1
+	seat.resize(seats.size())
+	for m in idle:
+		out.append(from[m.group] + seat[m.group] if seat[m.group] < give[m.group] else -1)
+		seat[m.group] += 1
 	return out
+
+
+## 아직 안 뛰어든 군사가 내지르는 때(hit)까지 그 앞에 가서 설 수 있는가.
+static func in_time(d: InfantryWallSceneData, m: Man, hit: float, u: float, v: Rect2) -> bool:
+	var goal := stand(d, m)
+	return u + (gate(d, m, goal, v).y - goal.y) / (d.speed.y * 0.94) + d.ready * 0.5 <= hit
 
 
 ## 창끝을 aim에 두고, 이미 정한 자리(taken)와 영웅에게서 더 먼 쪽 손으로 선다. 그래도 붙으면 apart만큼 옆으로 비켜 비스듬히 찌른다.
