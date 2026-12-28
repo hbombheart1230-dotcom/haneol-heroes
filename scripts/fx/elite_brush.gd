@@ -151,9 +151,9 @@ static func strike(e: Enemy, d: EnemyAttackData) -> bool:
 	if d.kind == K.PULL and b.pull and d.length > 1.0:
 		var way := e.attack.aim_dir * pull_reach(from, e.attack.aim_dir, e.attack.target_point, d.length)
 		return ElementStrokeFx.band(f.fx, b.pull, from + way, -way, way.length(), d.width * b.pull_wide, FxWeightData.tier_of(e, d), false) != null
-	if b.cut and slashes(d):
+	if cuts(b, d):
 		var to := from + e.attack.aim_dir * d.length
-		_answer(e, d, b.cut_hit, to, d.width * b.cut_hit_k, b.cut.draw_on * 0.5)
+		_answer(e, d, b.cut_hit, to, d.width * b.cut_hit_k, 0.0 if b.cut_leads else b.cut.draw_on * 0.5)
 		return ElementStrokeFx.band(f.fx, b.cut, from, to - from, d.length, d.width * b.cut_wide, FxWeightData.tier_of(e, d), false) != null
 	return false
 
@@ -170,6 +170,11 @@ static func pull_reach(from: Vector2, aim: Vector2, target: Vector2, length: flo
 ## 곧게 긋는 칼인가 (순수): 가로로 쓰는 띠·비스듬한 띠·미는 찌르기는 아님.
 static func slashes(d: EnemyAttackData) -> bool:
 	return d.kind == K.THRUST and d.length > 1.0 and not d.swept() and d.band_tilt_deg == 0.0 and d.push_distance <= 0.0
+
+
+## 이 벌이 이 기술을 제 칼 획으로 긋나 (순수).
+static func cuts(b: EliteBrushData, d: EnemyAttackData) -> bool:
+	return b != null and b.cut != null and slashes(d) and not b.cut_skips.has(String(d.move_tag))
 
 
 ## 돌진: 몸이 가는 동안 길을 따라 끌리고, 멈추는 틀에 땅이 답한다. 벽에 막히면 막힌 데까지만.

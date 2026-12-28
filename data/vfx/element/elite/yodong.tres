@@ -32,3 +32,5 @@ cut = SubResource("Cut")
 cut_wide = 1.05
 cut_hit = ExtResource("tip")
 cut_hit_k = 1.6
+cut_leads = true
+cut_skips = PackedStringArray("창2")

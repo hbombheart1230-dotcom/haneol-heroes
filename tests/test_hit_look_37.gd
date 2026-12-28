@@ -50,6 +50,27 @@ func test_every_stage_thrusts_with_its_own_stroke() -> void:
 	assert_int(seen.size()).is_greater(6)
 
 
+## 37에 새로 단 일곱 전장: 묶는 올가미(창2)는 사슬 그림 그대로, 맞기 전부터 긋고, 끝에서 터진다. 먼저 있던 다섯은 그대로.
+func test_new_cuts_leave_the_chain_alone() -> void:
+	var stab := EnemyAttackData.new()
+	stab.kind = EnemyAttackData.Kind.THRUST
+	stab.length = 280.0
+	stab.width = 70.0
+	stab.move_tag = &"창1"
+	var chain := stab.duplicate() as EnemyAttackData
+	chain.move_tag = &"창2"
+	var fresh := 0
+	for id: String in STAGES:
+		var b := _stage(id).element.elite
+		assert_bool(EliteBrush.cuts(b, stab)).override_failure_message(id).is_true()
+		assert_bool(EliteBrush.cuts(b, chain)).override_failure_message(id).is_equal(not b.cut_leads)
+		if b.cut_leads:
+			fresh += 1
+			assert_object(b.cut_hit).override_failure_message(id).is_not_null()
+	assert_int(fresh).is_equal(7)
+	assert_bool(EliteBrush.cuts(null, stab)).is_false()
+
+
 ## 묵포도만 맞은 뒤 깜빡임이 덜 옅고, 넝쿨 그늘에서도 몸이 보인다. 다른 무대는 공용 값.
 func test_hero_stays_visible_on_white_paper() -> void:
 	var d := HitReactionData.new()
