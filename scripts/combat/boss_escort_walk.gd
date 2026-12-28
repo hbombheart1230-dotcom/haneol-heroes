@@ -76,6 +76,9 @@ static func place(sp: EnemySpawner, boss: Enemy, e: Enemy, hero: Vector2, side: 
 	var far := room(boss, e, d)
 	if gap.x > 0.0 and gap.y > 0.0:
 		far = maxf(far, 1.03 / maxf((want / gap).length(), 0.001))
+	if CommanderSpacing.data().rank_on:  # 대장전은 그려진 그림으로 잰다 (DrawnApart.apart)
+		while far < 500.0 and DrawnApart.apart(want * far, DrawnApart.body_of(e), DrawnApart.body_of(boss)) < CommanderSpacing.data().rank_push:
+			far += 12.0
 	var at := boss.global_position + want * far
 	var src := BossEscort.source_of(e, d)
 	if src == null:

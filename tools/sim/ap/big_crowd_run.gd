@@ -7,6 +7,7 @@ extends "res://tools/sim/game_autopilot.gd"
 const STAGES := ["hansan_1592", "noryang_1598", "manchuria_395", "myeongnyang_1597", "tsushima_1419"]
 
 var _big: BigCrowdTally
+var _cover: BossCoverTally  # 대장이 있는 동안 덮인 까닭
 var _diff := "normal"
 
 
@@ -41,7 +42,10 @@ func _names(env: String, fallback: Array) -> Array:
 
 func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 	_big = null
+	_cover = null
 	var r: Dictionary = await super(st, hero_path, s, miss)
+	if _cover:
+		_cover.finish("%s/%s/%s %s" % [_stage, hero_path.get_file().get_basename(), plan().get("difficulty", "normal"), r["result"]], s)
 	if _big:
 		_big.finish("%s/%s/%s %s" % [_stage, hero_path.get_file().get_basename(), plan().get("difficulty", "normal"), r["result"]], s)
 	return r
@@ -50,4 +54,5 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss: float, r: Dictionary) -> void:
 	if _big == null:
 		_big = BigCrowdTally.begin(self, bot.player)
+		_cover = BossCoverTally.begin(self, bot.player)
 	super(m, bot, zh, tally, tap, miss, r)
