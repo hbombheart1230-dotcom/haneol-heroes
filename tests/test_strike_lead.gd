@@ -203,3 +203,19 @@ func test_stroke_stays_as_long_as_before() -> void:
 			x._process(DT)
 		t += DT
 	assert_float(t).is_greater_equal(full + x.data.hold + x.data.dry - 0.05 if is_instance_valid(x) else full)
+
+
+## 빼는 목록은 판에서 복제한 대장(파일 이름 없음)에도 맞고, 적힌 이름은 모두 지금 있는 적이다.
+func test_skip_list_names_real_enemies() -> void:
+	StrikeLeadData.data().skip = _skip
+	var names := {}
+	for f in DirAccess.get_files_at("res://data/enemies"):
+		var d := load("res://data/enemies/" + f.trim_suffix(".remap")) as EnemyData if f.trim_suffix(".remap").ends_with(".tres") else null
+		if d:
+			names[d.display_name] = true
+	for k in _skip:
+		assert_bool(names.has(k.get_slice("/", 0))).override_failure_message(k).is_true()
+	var e := _open("waegun_commander", "군기 꽂기")
+	e.data = e.data.duplicate() as EnemyData
+	assert_str(e.data.resource_path).is_empty()
+	assert_bool(StrikeLeadData.skips(e, e.attack.data)).is_true()

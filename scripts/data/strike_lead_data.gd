@@ -7,7 +7,7 @@ const PATH := "res://data/vfx/strike_lead.tres"
 
 static var _made: StrikeLeadData
 
-## 뺄 기술: "적 자료 이름(없으면 그림 벌 이름)/기술 이름/종류/반지름/길이" (key).
+## 뺄 기술: "적 이름/기술 이름", 이름 없는 기술은 "적 이름/종류/반지름/길이" (key).
 @export var skip: PackedStringArray = PackedStringArray()
 
 
@@ -17,11 +17,10 @@ static func data() -> StrikeLeadData:
 	return _made
 
 
+## 판에서 난이도에 맞춰 복제한 적은 파일 이름이 없으므로 화면 이름으로 적는다.
 static func key(e: Enemy, d: EnemyAttackData) -> String:
-	var who := e.data.resource_path.get_file().get_basename()
-	if who == "" and e.data.attack_fx:  # 판에서 지은 대장 (사임당 전장): 그림 벌 이름으로
-		who = e.data.attack_fx.resource_path.get_file().get_basename()
-	return "%s/%s/%d/%d/%d" % [who, BossElementFx.move_id(d), d.kind, int(d.radius), int(d.length)]
+	var id := BossElementFx.move_id(d)
+	return "%s/%s" % [e.data.display_name, id] if id != "" else "%s/%d/%d/%d" % [e.data.display_name, d.kind, int(d.radius), int(d.length)]
 
 
 ## 이 기술은 예전 그대로인가.
