@@ -16,6 +16,7 @@ cool = 0.0
 life = 0.95
 press_wide = 0.1
 press_cracks = 1.0
+press_reach = 1.22
 peak = 0.75
 fill = 0.32
 rise = 0.95
