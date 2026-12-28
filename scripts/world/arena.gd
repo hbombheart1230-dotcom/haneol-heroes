@@ -110,6 +110,7 @@ func apply_theme(t: StageTheme) -> void:
 			map.tile_px = 0.0
 			map.tint = Color.WHITE
 			map.texture_repeat = CanvasItem.TEXTURE_REPEAT_PARENT_NODE
+			map.spill = Vector2.ZERO
 			map.rect = t.background_rect if t.background_rect.has_area() else rect
 			if map.material:
 				(map.material as ShaderMaterial).set_shader_parameter("map_px", map.rect.size)
@@ -207,7 +208,9 @@ func clamp_camera(cam: Camera2D) -> void:
 	if has_map():  # 전장 끝에 선 영웅이 HUD 밑에 깔리지 않게 위·아래만 넓힘 → 넓힌 쪽은 그림 끝이 한지로 번져 나감
 		r = CameraBounds.limits(r, theme, cam.zoom.y, Feedback.feel_data())
 		var paper := fringe_paper(theme)
-		fringe.setup(map.rect, r.position.y < map.rect.position.y - 0.5, r.end.y > map.rect.end.y + 0.5, paper,
+		var spill := theme != null and theme.map_spill and map.tile_px <= 0.0  # 그림을 비춰 이은 전장은 한지 띠가 없다
+		map.spread(Vector2(map.rect.position.y - r.position.y, r.end.y - map.rect.end.y) if spill else Vector2.ZERO)
+		fringe.setup(map.rect, not spill and r.position.y < map.rect.position.y - 0.5, not spill and r.end.y > map.rect.end.y + 0.5, paper,
 			theme.floor_stain if theme else Ink.INK, Feedback.feel_data().map_fringe_px)
 	elif fringe:
 		fringe.setup(Rect2(), false, false, Ink.PAPER, Ink.INK)
@@ -237,6 +240,13 @@ class MapLayer extends Node2D:
 	var rect: Rect2
 	var tile_px: float = 0.0  ## 0보다 크면 texture를 이 크기 칸으로 rect 전체에 되풀이 (그리기 한 번)
 	var tint: Color = Color.WHITE
+	var spill := Vector2.ZERO  ## 그림 끝 위(x)·아래(y)로 이만큼 거울처럼 비춰 이어 그린다 (StageTheme.map_spill, 그리기는 그대로 한 번)
+
+	func spread(px: Vector2) -> void:
+		spill = px.max(Vector2.ZERO)
+		if spill != Vector2.ZERO:
+			texture_repeat = CanvasItem.TEXTURE_REPEAT_MIRROR
+		queue_redraw()
 
 	func grade(value: float, sat: float, look: StageLook = null) -> void:
 		StageLook.now = look  # 물건 물들임이 읽는다 (RopeStrand 등)
@@ -267,6 +277,10 @@ class MapLayer extends Node2D:
 			draw_set_transform(rect.position, 0.0, Vector2(k, k))
 			draw_texture_rect(texture, Rect2(Vector2.ZERO, rect.size / k), true, tint)
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		elif texture and spill != Vector2.ZERO:
+			var per := texture.get_height() / rect.size.y
+			draw_texture_rect_region(texture, Rect2(rect.position.x, rect.position.y - spill.x, rect.size.x, rect.size.y + spill.x + spill.y),
+				Rect2(0.0, -spill.x * per, texture.get_width(), texture.get_height() + (spill.x + spill.y) * per), Color.WHITE, false, false)
 		elif texture:
 			draw_texture_rect(texture, rect, false)
 
