@@ -80,7 +80,8 @@ func test_every_mount_stands_while_being_beaten() -> void:
 		assert_vector(now[4]).override_failure_message("%s 밀림" % id).is_equal(old[4])
 		assert_float(now[5]).override_failure_message(id).is_less_equal(1.016)
 		assert_float(now[6]).override_failure_message("%s: 온몸(3D)도 안 기운다" % id).is_equal(0.0)
-		assert_float(old[6]).override_failure_message("%s: 끄면 온몸이 기운다" % id).is_greater(0.5)
+		if (load("res://data/enemies/%s.tres" % id) as EnemyData).is_elite:  # 고리 기마는 잡몹 줄이라 온몸 몫이 없다 (그림째 각만)
+			assert_float(old[6]).override_failure_message("%s: 끄면 온몸이 기운다" % id).is_greater(0.5)
 		assert_int(now[7]).override_failure_message("%s 공격 상태" % id).is_equal(old[7])
 		assert_int(now[3]).override_failure_message("%s 체력" % id).is_equal(old[3])
 

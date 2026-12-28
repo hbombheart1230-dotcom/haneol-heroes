@@ -45,9 +45,8 @@ func _run() -> void:
 	for i in 80:
 		p.global_position = spot
 		await _step(e, p, a[0], "run")
-	spot = e.global_position + Vector2(84, 6)
 	for i in 190:
-		p.global_position = spot  # 영웅은 제자리: 말이 서서 맞는다
+		p.global_position = e.global_position + Vector2(78, 6)  # 말이 비켜 달려도 붙어서 친다
 		await _step(e, p, a[0], "hit")
 	spot = e.global_position + Vector2(-60, 330)
 	for i in 110:
