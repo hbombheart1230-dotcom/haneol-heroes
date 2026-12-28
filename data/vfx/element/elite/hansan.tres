@@ -153,6 +153,7 @@ chip_shard = true
 [resource]
 script = ExtResource("1_b")
 cone = SubResource("Cone")
+cone_max_deg = 200.0
 push_moves = PackedStringArray("북채 밀쳐내기")
 push = SubResource("Push")
 push_hit = SubResource("PushHit")
