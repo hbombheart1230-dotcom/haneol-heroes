@@ -19,7 +19,7 @@ static func spawn(p_d: ConstellationLightData, a: Vector2, b: Vector2, thick: fl
 	if f == null or f.fx == null or f.fx.get_parent() == null:
 		return null
 	for old: StarLineFx in f.get_tree().get_nodes_in_group(GROUP):  # 거듭 반짝임: 위에 또 긋지 않고 있던 획이 밝아지며 다시 젖는다 (겹치면 짚단으로 뭉쳤다). 영웅이 움직이면 시작점만 조금 다르다
-		if old._to.distance_squared_to(b) < 1.0 and old.global_position.distance_to(a) <= p_d.finish_clear:
+		if old._to.distance_squared_to(b) < 1.0 and old.global_position.distance_to(a) <= p_d.finish_clear + 1.0:
 			old._flash = 0.0
 			old._t = minf(old._t, p_d.stroke_draw)
 			old._look()

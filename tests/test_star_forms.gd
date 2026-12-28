@@ -104,7 +104,7 @@ func test_a_link_is_one_stroke_that_flashes_again() -> void:
 	var a := StarLineFx.spawn(l, Vector2.ZERO, Vector2(200, 0), 11.0)
 	assert_object(a).is_not_null()
 	a._process(l.stroke_life - 0.02)
-	assert_object(StarLineFx.spawn(l, Vector2(20, 0), Vector2(200, 0), 11.0)).is_same(a)
+	assert_object(StarLineFx.spawn(l, Vector2(l.finish_clear, 0), Vector2(200, 0), 11.0)).is_same(a)
 	assert_float(a._t).is_equal_approx(l.stroke_draw, 0.001)
 	var b: StarLineFx = auto_free(StarLineFx.spawn(l, Vector2(200, 0), Vector2(300, 90), 11.0))
 	assert_object(b).is_not_same(a)
