@@ -155,6 +155,7 @@ void fragment() {
 				float pair = h1((a.z + b.z) * 5.17 + (a.w + b.w) * 9.31 + seed * 3.0);
 				float w = next ? mix(9.0, 4.0, clamp((far + far_b) * 0.5, 0.0, 1.0)) * (loose > 0.5 ? mix(0.15, 1.35, smoothstep(0.25, 0.8, pair)) : 0.4 + 0.9 * pair) * open_at * power * (1.0 + 0.5 * jolt + 0.5 * sink * exp(-max(length(px - sink_at) - 90.0, 0.0) / 70.0)) : 2.0;
 				w *= 1.0 + 0.7 * bare * (seal > 0.0 ? 1.0 - smoothstep(seal, seal + 70.0, max(abs(px.x), abs(px.y))) : 0.0);  // 옥새에서 막 나온 금이 가장 굵다
+				w = loose > 0.5 ? min(w, 8.0) : w;
 				// 판마다 제 쪽으로 기울어 한쪽이 밝고 한쪽이 어둡다. 쿵에 더 기운다
 				float lean = ra * TAU;
 				vec2 off = px + a.xy - sink_at;

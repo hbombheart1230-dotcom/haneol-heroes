@@ -34,6 +34,7 @@ uniform float fall_at = 0.42;
 uniform float down_time = 0.09;
 uniform float own_hold = 0.0;  // 0보다 크면 함께 꽂히지 않고 판마다 제가 선 지 이만큼 뒤에 눕는다 (번지는 땅)
 uniform float rolling = 0.0;  // 1 = 정복자의 이어 솟는 땅: 옆면이 그 자리 바닥의 재질이고, 바깥 끝부터 기울어 무너진다
+uniform vec4 timber : source_color = vec4(0.46, 0.31, 0.2, 1.0);
 uniform float wood = 0.0;  // 그 바닥이 나무 갑판 (GroundHitFx.floor_kind): 옆면이 흙 대신 쪼개진 나뭇결
 uniform vec4 pit : source_color = vec4(0.075, 0.045, 0.028, 1.0);
 uniform float stone = 0.0;  // 솟는 바위: 윗면을 옆면의 돌빛으로 (바닥 그림은 등불 빛을 안 받아, 밝은 데서 솟은 판만 퍼렇게 떴다), 떨어지며 함께 걷힌다
@@ -144,7 +145,7 @@ void vertex() {
 
 // 들린 자리: 구멍은 벌집 금이 아니라 판 밑의 그늘 하나
 vec4 hollow(float n) {
-	float a = 0.72 * smoothstep(0.0, 0.5, rise) * smoothstep(0.0, 0.16, inner + 0.12 * (n - 0.5));
+	float a = 0.5 * smoothstep(0.0, 0.5, rise) * smoothstep(0.0, 0.16, inner + 0.12 * (n - 0.5));
 	return vec4(pit.rgb * a, a);
 }
 
@@ -153,23 +154,26 @@ vec4 torn(float n, vec3 here) {
 	float deep = inner * wall;
 	vec3 near = (here + ground(px + vec2(37.0, 21.0)) + ground(px - vec2(29.0, 43.0)) + ground(px + vec2(-51.0, 34.0))) * 0.25;
 	near = mix(vec3(dot(near, LUMA)), near, 1.15);
+	near = mix(near, timber.rgb * (dot(near, LUMA) / dot(timber.rgb, LUMA)), 0.55 * wood);  // 쪼개진 속은 물들지 않은 나무
 	float bright = dot(near, LUMA);
+	near *= max(1.0, 0.17 / max(bright, 0.03));  // 밤 무대에서도 뜯긴 결이 보일 만큼
+	bright = max(bright, 0.17);
 	float along = px.x + 0.7 * px.y;
 	float load = texture(noise_tex, vec2(along, deep * 1.4) / 80.0 + seed).r;
 	float hair = texture(noise_tex, vec2(along / 190.0, deep / 9.0) + seed * 2.0).r;  // 나뭇결: 옆으로 길다
-	float clod = texture(noise_tex, vec2(along, deep * 1.3) / 27.0 - seed).r;
+	float clod = texture(noise_tex, vec2(along, deep * 1.3) / 74.0 - seed).r;
 	float grain = mix(0.55 + 0.9 * (clod - 0.2) * (0.6 + 0.8 * load), 0.45 + 1.1 * smoothstep(0.3, 0.7, hair) * (0.7 + 0.6 * load), wood);
 	vec3 c = near * mix(1.0, 0.42, smoothstep(0.0, 0.85, inner)) * grain * mix(1.35, 0.72, smoothstep(0.06, 0.35, bright)) * (0.9 + 0.22 * mark);
-	c = mix(c, near * 1.5, (1.0 - wood) * 0.7 * smoothstep(0.66, 0.74, texture(noise_tex, vec2(along, deep) / 15.0 + seed * 5.0).r));  // 잔돌
-	c = mix(c, near * mix(2.0, 1.25, smoothstep(0.06, 0.35, bright)), 0.8 * (1.0 - smoothstep(1.0 + 3.0 * n, 3.0 + 5.0 * n, deep)));  // 깨진 윗변이 빛을 받는다
+	c = mix(c, near * 1.5, (1.0 - wood) * 0.7 * smoothstep(0.66, 0.74, texture(noise_tex, vec2(along, deep) / 43.0 + seed * 5.0).r));  // 잔돌
+	c = mix(c, near * mix(2.0, 1.25, smoothstep(0.06, 0.35, bright)), 0.8 * smoothstep(8.0, 24.0, wall) * (1.0 - smoothstep(1.0 + 3.0 * n, 3.0 + 5.0 * n, deep)));  // 깨진 윗변이 빛을 받는다
 	c = mix(c, pit.rgb, 0.8 * smoothstep(0.6, 1.0, inner + (n - 0.5) * 0.4));
 	// 밑동: 흙은 알갱이로 부스러지고, 나무는 세로 가시로 뜯긴다
-	float bit = texture(noise_tex, vec2(along, deep) / 33.0 + seed * 3.0).r;
-	float splint = texture(noise_tex, vec2(along / 21.0, deep / 260.0) - seed).r;
-	float a = step(2.0, wall) * (1.0 - smoothstep(0.72, 0.8, inner + (mix(bit, splint, wood) - 0.5) * mix(0.55, 0.9, wood) * smoothstep(0.2, 0.7, inner)));
+	float bit = texture(noise_tex, vec2(along, deep) / 66.0 + seed * 3.0).r;
+	float splint = texture(noise_tex, vec2(along / 46.0, deep / 400.0) - seed).r;
+	float a = smoothstep(3.0, 12.0, wall) * (1.0 - smoothstep(0.72, 0.8, inner + (mix(bit, splint, wood) - 0.5) * mix(0.55, 0.9, wood) * smoothstep(0.2, 0.7, inner)));
 	// 틈에서 새는 금빛: 확 솟는 순간만, 밑에서
 	float leak = smoothstep(0.45, 0.95, inner) * smoothstep(0.0, 0.03, own) * exp(-max(own - 0.07, 0.0) * 14.0) * smoothstep(0.3, 0.6, load);
-	c = mix(c, spark.rgb, 0.75 * leak);
+	c = mix(c, spark.rgb, 0.9 * leak);
 	return vec4(c * a, a);
 }
 
