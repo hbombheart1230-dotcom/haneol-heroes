@@ -228,6 +228,9 @@ void fragment() {
 		t = age - (k > 5.5 ? 0.03 : fall);
 		lit = live_at(k, t, inst.w).x;
 		fresh = sm(0.7, 1.0, lit) * 0.5;  // 가운데만 희게, 둘레는 금빛
+		if (k > 6.5) {  // 창이 박히는 순간이 이 기술에서 가장 밝다
+			fresh = max(fresh, 0.95 * sm(0.14, 0.04, age - gather_time) * step(gather_time - 0.02, age));
+		}
 		cut = 1.0;
 		tip = 0.0;
 		if (k > 5.5 && k < 6.5) {
