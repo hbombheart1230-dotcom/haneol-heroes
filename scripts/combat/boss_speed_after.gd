@@ -69,7 +69,7 @@ static func shift(a: EnemyAttackData, memo: Dictionary = {}, level: int = -1) ->
 	b.remove_meta(PRE)
 	b.remove_meta(POST)
 	b.windup = maxf(a.windup + float(p["w"]) - float(q["w"]), 0.05)
-	b.windup = maxf(b.windup, minf(a.windup, a.frenzy_tell(level)))
+	b.hold_tell(a.windup, level)
 	b.set_meta(TELL_CUT, a.windup / b.windup)
 	b.recovery = a.recovery * _ratio(p["r"], q["r"])
 	b.miss_recovery = a.miss_recovery * _ratio(p["m"], q["m"])

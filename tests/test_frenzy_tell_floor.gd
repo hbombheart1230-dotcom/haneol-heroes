@@ -40,6 +40,7 @@ func test_oshiwake_follow_cuts_keep_their_tell() -> void:
 				var d := a.follow_up
 				while d:
 					assert_float(d.windup).override_failure_message("난이도 %d 이어 베기 %.3f" % [diff, d.windup]).is_equal_approx(want[diff], 0.01)
+					assert_bool(TellShowData.get_default().keeps_floor(d)).is_true()  # 0.58초라 늘 보이던 바닥 예고가 늘어난 뒤에도 보인다
 					n += 1
 					d = d.follow_up
 		assert_int(n).is_greater_equal(2)
@@ -53,6 +54,7 @@ func test_before_frenzy_is_unchanged() -> void:
 				assert_float(a.windup).is_equal_approx(0.85, 0.001)
 				assert_float(a.follow_up.windup).is_equal_approx(0.8, 0.001)
 				assert_float(a.follow_up.follow_up.windup).is_equal_approx(0.8, 0.001)
+				assert_bool(TellShowData.get_default().keeps_floor(a.follow_up)).is_false()  # 광폭 앞은 난이도 규칙 그대로
 
 
 ## 이번에 값을 넣은 것은 오시와케 이어 베기 둘뿐: 다른 대장의 광폭 뒤 예고는 난이도를 넘겨도 안 넘긴 것과 같다.
