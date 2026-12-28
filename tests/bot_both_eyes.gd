@@ -57,7 +57,7 @@ static func floor_pain(bot: StageSim, boss: Enemy) -> float:
 		return most
 	for n in p.get_tree().get_nodes_in_group(GroundPatch.GROUP):
 		var g := n as GroundPatch
-		if g and g.data and at.distance_to(g.global_position) <= g.data.radius:
+		if g and g.data and at.distance_to(g.global_position) <= g.data.radius:  # 참자리: 보이는 바닥 장판 (안 움직인다)
 			most = maxf(most, g.data.hurt_frac * p.health.max)
 	for n in p.get_tree().get_nodes_in_group(FuseBlast.GROUP):
 		if n.call(&"flee_dir", at, p.body_radius) != Vector2.ZERO:
