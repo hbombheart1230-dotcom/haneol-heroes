@@ -13,7 +13,7 @@ import ink_icons  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 SRC, OUT, SIZE, PAD = "assets/concept/upgrade_icons/forms", "assets/ui/icons/forms", 256, 32
-HERO = {"pair_wave": "yi_sun_sin", "pair_dragon": "yi_sun_sin", "pair_ground": "gwanggaeto", "conq_spread": "gwanggaeto",
+HERO = {"pair_wave": "yi_sun_sin", "pair_dragon": "yi_sun_sin", "pair_ground": "gwanggaeto", "conq_spread": "gwanggaeto", "earth_split": "gwanggaeto",
         "trail_spread": "gwanggaeto", "pair_noon": "sejong", "pair_letters": "sejong", "pair_bloom": "shin_saimdang",
         "pair_ink": "shin_saimdang", "canvas_unroll": "shin_saimdang"}
 
