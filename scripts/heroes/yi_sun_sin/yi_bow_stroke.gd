@@ -222,6 +222,7 @@ func _draw_crescent(k: float) -> void:
 	for shade: bool in ([true, false] if cres_shade.a > 0.0 else [false]):  # 그림자 먼저, 한 번에 그린다
 		var base := pts.size()
 		var w := th * (cres_shade_k if shade else 1.0)
+		var top := rc + (w - th) * 0.5  # 그림자는 획 둘레로 고르게 (29와 같게)
 		for i in SEGS + 1:
 			var u := float(i) / SEGS
 			var p := u * k
@@ -234,7 +235,7 @@ func _draw_crescent(k: float) -> void:
 				var a := 1.0 if dry_k <= 0.0 else clampf((thr - dry_k) / 0.25, 0.0, 1.0)
 				var need := cres_dry * (0.25 + 0.75 * v) + 0.6 * (1.0 - q)
 				a *= cres_mul * clampf((_vn(v, p, cres_strands, 5, cres_seed) - need + 0.18) / 0.18, 0.0, 1.0)
-				pts.append(c0 + radial * (rc - w * lerpf(0.6, v, lerpf(0.15, 1.0, q))))
+				pts.append(c0 + radial * (top - w * lerpf(0.6, v, lerpf(0.15, 1.0, q))))
 				uvs.append(Vector2(1.0 - k + p if cres_ride else p, v))
 				cols.append(Color(cres_shade, cres_shade.a * a) if shade else Color(br, br, br, a))
 				if i > 0 and j > 0:
