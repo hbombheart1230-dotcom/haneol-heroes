@@ -225,6 +225,22 @@ func test_white_line_reaches_far_enemies_later() -> void:
 	assert_float(YiFinalWave.arrive(s, g, Vector2(-100.0, 0.0), Vector2.RIGHT, 0.0, false)).is_equal(-1.0)  # 뒤로는 안 간다
 
 
+## 막타가 옆 졸병에게는 제 몫만 (잔 칼이 안 닿던 자리), 정면 졸병과 대장은 온몫 (12-28).
+func test_finale_side_share_only_for_side_troops() -> void:
+	var s := _storm(false)
+	var e: Enemy = auto_free(preload("res://scenes/enemy.tscn").instantiate())
+	e.data = preload("res://data/enemies/heavy.tres").duplicate()
+	e.data.is_boss = false
+	world.add_child(e)
+	e.set_physics_process(false)
+	e.global_position = Vector2(100.0, 0.0)
+	assert_float(YiFinalWave.side_k(s, e, Vector2.ZERO, Vector2.RIGHT)).is_equal(1.0)
+	if StrongestFoe.rank(e) < 2:
+		assert_float(YiFinalWave.side_k(s, e, Vector2.ZERO, Vector2.UP)).is_between(0.3, 0.6)
+	e.data.is_boss = true
+	assert_float(YiFinalWave.side_k(s, e, Vector2.ZERO, Vector2.UP)).is_equal(1.0)
+
+
 ## 막타 때 (사용자 12-28 "칼이랑 맞추고 좀 늦춰야"): 쓴 뒤 1.0초, 다 채움도 그보다 0.45초 넘게 늦지 않다. 휘두름은 막타 앞까지 고르게.
 func test_finale_lands_on_the_last_big_swing() -> void:
 	var s := _storm(false)

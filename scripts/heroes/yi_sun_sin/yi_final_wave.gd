@@ -73,7 +73,8 @@ static func sweep_hits(s: BladeStormSkill, ctx: SkillContext, center: Vector2, d
 static func side_k(s: BladeStormSkill, en: Enemy, center: Vector2, dir: Vector2) -> float:
 	if not on(s) or s.in_cone(center, dir, en.global_position) or StrongestFoe.rank(en) >= 2:
 		return 1.0
-	return GrowthStep.k(s.look.crescent.side_share, s.vfx_level, 1.0)
+	var arr := s.look.crescent.side_share
+	return arr[arr.size() - 1] if exits(s) and not arr.is_empty() else GrowthStep.k(arr, s.vfx_level, 1.0)
 
 
 ## 훑는 획이 이 적에 닿는가 (그림의 보이는 끝까지).

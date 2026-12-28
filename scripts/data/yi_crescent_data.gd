@@ -88,7 +88,7 @@ extends Resource
 @export var sweep_r: PackedFloat32Array = PackedFloat32Array([334.0, 379.5, 379.5, 387.0, 391.0])
 @export var sweep_deg: float = 220.0
 @export var sweep_tip_k: float = 0.9
-@export var side_share := PackedFloat32Array()  ## 넓게 장 수마다 막타가 부채 밖 졸병에게 주는 몫 (비면 온몫, YiFinalWave.side_k)
+@export var side_share := PackedFloat32Array([0.56, 0.57, 0.5, 0.38, 0.34, 0.5])  ## 넓게 장 수마다 막타가 부채 밖 졸병에게 주는 몫, 끝 칸 = 다 채움 (YiFinalWave.side_k). 둘러싼 떼 = 33의 1.0~1.1배 (12-28 12판 재기)
 @export var finale_early: float = 0.1  ## 막타가 칼질 총 시간보다 앞서는 초 (그동안 흰 줄이 멀리 간다)
 @export var swing_base: float = 0.51  ## 휘두름 수를 세는 시간 = 패 없는 막타 때 - 이 초 (YiCrescentFx.swings)
 @export var wave_from: float = 130.0  ## 흰 줄이 떠나는 거리 px (칼끝)
