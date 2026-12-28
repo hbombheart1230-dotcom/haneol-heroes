@@ -17,6 +17,16 @@ static func draw(e: Enemy, d: EnemyAttackData) -> void:
 	for l in StrikeLead.layers():
 		for i in range(mini(int(had.get(l, 0)), l._items.size()), l._items.size()):
 			full(l._items[i], StrikeLeadData.linger_of(e, d))
+	_ground(e, d)
+
+
+## 땅이 받는다: 그림과 같은 재료(눈·얼음)의 조각이 튀고 화면이 한 번 눌린다. 바닥 흙 터짐(SlamBeat)은 흰 갈라짐을 덮어서 안 쓴다.
+static func _ground(e: Enemy, d: EnemyAttackData) -> void:
+	var g := GroundHitFx.shared()
+	if g == null or d.follow_up != null:
+		return
+	g.hit(StrikeLeadData.data().snap_floor, e.attack.target_point, minf(d.radius, 170.0), true, null, FxWeightData.data().width(2) if SkillGrowthData.mode > 0 else 1.0)
+	Feedback.shake_to(SlamBeat.SHAKE[clampi(SlamBeat.rank(e), 0, 2)])
 
 
 ## 나타나는 동안을 건너뛰고 맞는 틀부터 온전히. 맞은 뒤에 머무는 시간은 그대로 + rest초.

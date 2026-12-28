@@ -11,6 +11,8 @@ static var _made: StrikeLeadData
 @export var moves: PackedStringArray = PackedStringArray()
 ## 그 가운데 미리 긋지 않고 맞는 틀에 한 번에 터지는 큰 내려찍기 (낙뢰식, StrikeSnap).
 @export var snap: PackedStringArray = PackedStringArray()
+## 그 땅의 답: 튀는 조각의 종류 (GroundHitData.kinds).
+@export var snap_floor: StringName = &"ice"
 ## 맞은 뒤 마르기 시작을 늦추는 초 (열쇠 → 초).
 @export var linger: Dictionary = {}
 

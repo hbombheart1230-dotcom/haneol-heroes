@@ -25,6 +25,7 @@ func test_the_axe_is_whole_on_the_hit_frame() -> void:
 	assert_bool(StrikeLead.fits(b, d)).is_false()  # 미리 긋지 않는다
 	b.attack.state = EnemyAttack.State.WINDUP
 	assert_bool(SlamBeat.breathes(b)).is_true()  # 숨은 쉰다
+	assert_bool(GroundHitData.get_default().kinds.has(StrikeLeadData.data().snap_floor)).is_true()
 
 
 func test_full_art_starts_solid_and_keeps_its_time() -> void:
@@ -42,7 +43,7 @@ func test_full_art_starts_solid_and_keeps_its_time() -> void:
 
 func test_only_the_second_gong_wave_lingers() -> void:
 	var b := _boss_with(OSHI, EnemyAttackData.Kind.SHOCKWAVE, 545.0)
-	assert_float(StrikeLeadData.linger_of(b, b.attack.data)).is_equal_approx(0.067, 0.001)
+	assert_float(StrikeLeadData.linger_of(b, b.attack.data)).is_equal_approx(0.11, 0.001)
 	assert_int(StrikeLeadData.data().linger.size()).is_equal(2)
 
 
