@@ -106,9 +106,9 @@ void fragment() {
 		o = mix(o, body.rgb, smoothstep(0.12, 0.4, heat));
 		o = mix(o, core.rgb, smoothstep(0.45, 0.8, heat));
 		a = max(a, smoothstep(0.05, 0.3, heat) * 0.95);
-		// 불의 바닥: 혀들이 한 덩이 불에서 솟게. 금세 삭는다
+		// 불의 바닥: 혀들이 한 덩이 불에서 솟게. 금세 삭는다. 가장자리는 칼이 간 쪽 결로 뜯긴다 (위로 흐르는 결로 뜯으면 옆으로 찌를 때 네모 톱니가 된다)
 		vec4 f = fire(abs(line), 0.0, world);
-		float bed = (1.0 - smoothstep(0.84, 0.93, abs(line) / max(body_k, 0.01) + 0.34 * (f.a - 0.5))) * smoothstep(0.02, 0.05, age) * (1.0 - smoothstep(0.0, 0.12, age - 0.2 - 0.18 * f.a));
+		float bed = (1.0 - smoothstep(0.8, 0.95, abs(line) / max(body_k, 0.01) + 0.3 * (soft(vec2(x * 0.0055 + seed * 2.0, v * 0.55 + x * 0.004)) - 0.5) + 0.12 * (grain - 0.5))) * smoothstep(0.02, 0.05, age) * (1.0 - smoothstep(0.0, 0.12, age - 0.2 - 0.18 * f.a));
 		o = mix(o, f.rgb, bed);
 		a = max(a, bed * 0.92);
 		// 칼이 지나가는 순간: 하얗게 단 날 한 줄
