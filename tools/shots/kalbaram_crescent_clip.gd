@@ -86,8 +86,9 @@ func _one(out: String, spec: String) -> void:
 		if f == 4:
 			caster.cast(SkillCaster.Slot.CHARGE, charge, 1.0, 0.0)
 		if p.size() > 4 and f == 4 + roundi(float(p[4]) * 60.0):  # 5째 값 = 이 초에 순신이 내달아 떠난다 (그림자가 이어 벤다)
-			player.global_position -= Vector2.from_angle(ang) * 260.0
-			player.dash_started.emit(-Vector2.from_angle(ang))
+			var away := Vector2.from_angle(ang).orthogonal()  # 겨눈 쪽 옆으로 떠난다 (그림자 앞이 화면에 남게)
+			player.global_position += away * 260.0
+			player.dash_started.emit(away)
 		await RenderingServer.frame_post_draw
 		var draws := int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
 		most = maxi(most, draws)
