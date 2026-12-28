@@ -309,6 +309,7 @@ func shake(amount: float) -> void:
 ## 기술이 남기는 노드(소용돌이 등)를 월드에 붙인다.
 func add_to_world(node: Node2D, at: Vector2) -> void:
 	var parent := world if world else player.get_parent()
+	TickDelay.hold(node, parent)
 	parent.add_child(node)
 	node.global_position = at
 	SkillArtLayer.place(node, fx)  # 바닥 웅덩이는 적 아래 층
@@ -332,6 +333,7 @@ func spawn_projectile_configured(configure: Callable) -> Projectile:
 	p.action_applied.connect(func(hb: HurtBox2D) -> void: on_projectile_hit(p, hb))  # 기술 탄도 맞을 때마다 타격감
 	p.global_position = from_pos()
 	var parent := world if world else player.get_parent()
+	TickDelay.hold(p, parent)
 	parent.add_child(p)
 	SkillArtLayer.place(p, fx)  # 그림 탄(해일검기 물결 등)은 적 아래 층
 	return p

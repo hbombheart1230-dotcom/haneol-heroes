@@ -54,6 +54,7 @@ static func spawn(run: YiStormRun) -> YiStormShadow:
 	s.z_index = view.z_index  # 기술 그림 위로 올라와 베던 영웅과 같은 층
 	s.add_to_group(GROUP)
 	var parent := run.player.get_parent()
+	TickDelay.hold(s, parent)
 	parent.add_child(s)
 	parent.move_child(s, run.player.get_index())  # 적 위, 영웅 아래
 	s.global_position = run.center

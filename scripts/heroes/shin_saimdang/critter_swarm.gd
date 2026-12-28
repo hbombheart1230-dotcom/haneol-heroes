@@ -29,6 +29,7 @@ static func spawn(parent: Node, at: Vector2, p_art: Texture2D, p_count: int, p_t
 	s.size = p_size
 	s.petal_vfx = p_petal
 	s._seed = VfxRng.f() * TAU
+	TickDelay.hold(s, parent)
 	parent.add_child(s)
 	s.global_position = at
 	return s
