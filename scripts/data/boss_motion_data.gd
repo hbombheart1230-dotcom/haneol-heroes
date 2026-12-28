@@ -35,7 +35,7 @@ static var _cache: BossMotionData
 @export var grunt_mult: float = 0.4
 @export_group("졸병 예고 칸 (GruntSwing, 12-28)")
 ## 예고의 이 비율 안에 가장 크게 젖힌 칸에 닿고, 길어도 이 초를 넘지 않는다.
-@export_range(0.05, 1.0) var grunt_rise: float = 0.25
+@export_range(0.05, 1.0) var grunt_rise: float = 0.2
 @export var grunt_rise_max: float = 0.2
 ## 치기 이만큼 앞부터 내려치는 칸으로 넘어간다 (게임 초).
 @export var grunt_snap: float = 0.05
