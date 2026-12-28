@@ -78,6 +78,7 @@ var reaction: HitReaction
 var poise: EnemyPoise
 ## 돌진 이동 (맞아 경직·기절하면 멈춘다).
 var _charge_tw: Tween
+var charge_run: ChargeRun  ## 달리는 돌진 (졸병·정예·중장, 닿을 때 친다)
 ## 마지막으로 맞은 방향과 피해 (처치 날림용).
 var _last_hit_dir: Vector2 = Vector2.ZERO
 var _last_damage: int = 0
@@ -212,6 +213,8 @@ func _physics_process(delta: float) -> void:
 	EnemyLeap.tick(self, delta); LockCue.tick(self)  # 따라오던 공격이 굳는 순간의 딱 · 솟기·뛰기: 숨은 몸(그림자)이 영웅을 따라감, 예고가 끝나면 원래대로
 	if _freeze_left > 0.0:
 		EnemyHalt.tick_freeze(self, delta)  # 멈춤 떨림
+		if charge_run:
+			charge_run.hold(self)
 		return
 	var busy := false
 	_shake_left = maxf(_shake_left - delta, 0.0)
@@ -246,6 +249,8 @@ func _physics_process(delta: float) -> void:
 			EnemyActions.on_windup(self)  # 예고 소리 (E1) + 함께 터질 표시 (BossMark) + 지옥 늦춤·틀기 차례
 		if r != EnemyAttack.Result.NONE:
 			EnemyActions.on_attack_result(self, r)
+		if charge_run:
+			charge_run.tick(self, delta)
 		busy = attack.is_busy()
 		if busy:
 			queue_redraw()
@@ -255,6 +260,8 @@ func _physics_process(delta: float) -> void:
 				brain.revealed = true  # 숨은 채로 치지 않는다 (예고는 늘 보이게, Codex de7556d)
 	EnemyMeleeContext.apply(self)  # 근접 똑똑하게 (난이도·쿨다운·영웅 속도를 두뇌·공격에)
 	var chase := EnemySteer.busy(self) if busy else compute_velocity(EnemySteer.peers(get_tree()))
+	var plan := chase  # 제 걸음 (TellDrift: 여기서 벗어난 만큼이 밀린 것)
+	var was := global_position
 	if brain:
 		brain.tick_sweep(delta)
 		var hop_to := Vector2.ZERO  # 뛰는 꼴만 방향을 셈 (대형 자리 셈이 무거움, tick_hop은 다른 꼴이면 보지 않음)
@@ -284,6 +291,8 @@ func _physics_process(delta: float) -> void:
 	knockback = knockback.move_toward(Vector2.ZERO, knockback.length() * knockback_damping * (react.knock_damping_mult if react else 1.0) * IceSlide.knock_damping(ice) * delta + 1.0)
 	move_and_slide()
 	WalkArea.keep_enemy(self)  # 밀려나도 걸을 수 있는 곳 안
+	if busy:
+		TellDrift.note(self, global_position - was - plan * delta)
 	EnemySteer.note_obstacle(self)
 	unstick.tick(self, delta, want)
 	if _flash > 0.0:

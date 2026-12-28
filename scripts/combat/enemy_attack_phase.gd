@@ -142,7 +142,7 @@ static func strike_left(a: EnemyAttack) -> float:
 
 ## 예고가 다 찼다: 치고(사격은 FIRED) 경직으로. 반환 = 이번 타 결과.
 static func land(a: EnemyAttack, player: Player) -> EnemyAttack.Result:
-	var r := EnemyAttack.Result.FIRED if a.is_shoot() else a.strike(player)
+	var r := EnemyAttack.Result.FIRED if a.is_shoot() else (EnemyAttack.Result.LAUNCHED if ChargeRun.deferred(a) else a.strike(player))
 	a.last_hit = r == EnemyAttack.Result.HIT
 	a._end_windup()
 	a.state = EnemyAttack.State.RECOVER
@@ -164,9 +164,26 @@ static func land(a: EnemyAttack, player: Player) -> EnemyAttack.Result:
 	a._since_strike = 0.0
 	if a.basic:
 		a.basic.on_strike(a.age)
+	if a.data.reuse_after > 0.0:  # 다시 쓰기 기다림 (열쇠는 기술 이름 — 이름 하나에 기다림 하나, 기다림이 있는 수가 칠 때만 적는다)
+		a.used_at[BossPatternPicker.key_of(a.data)] = a.age
+	if r != EnemyAttack.Result.LAUNCHED:
+		_struck(a)
+	return r
+
+
+## 달리던 돌진이 닿았거나 끝났다 (ChargeRun): 빗나간 셈으로 잡아 둔 회복·이어치기를 결과에 맞춘다. 시계는 예고 끝부터.
+static func settle_run(a: EnemyAttack, r: EnemyAttack.Result) -> void:
+	if r == EnemyAttack.Result.HIT:
+		a.last_hit = true
+		a._recover_total = a.data.recovery
+		a._timer = maxf(a.data.recovery - a._since_strike, 0.02)
+		if a.data.follow_if_evaded:
+			a._skip_follow = true
+			a._cooldown = maxf(a.data.cooldown - a._since_strike, 0.0)
+	_struck(a)
+
+
+static func _struck(a: EnemyAttack) -> void:
 	a.strikes += 1  # 친 횟수는 BossFrame 쉼이 본다
 	a.last_kind = BossPatternPicker.shape_of(a.data)
 	a.last_struck = a.data
-	if a.data.reuse_after > 0.0:  # 다시 쓰기 기다림 (열쇠는 기술 이름 — 이름 하나에 기다림 하나, 기다림이 있는 수가 칠 때만 적는다)
-		a.used_at[BossPatternPicker.key_of(a.data)] = a.age
-	return r

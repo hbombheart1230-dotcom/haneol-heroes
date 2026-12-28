@@ -1,0 +1,179 @@
+extends GdUnitTestSuite
+## 졸병 돌진은 몸이 닿을 때 맞는다 (ChargeRun), 밀린 적의 빈 자리에서는 안 난다 (TellDrift) — 12-28 사용자 "왜 맞는지 모르게 맞는".
+
+const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
+const GRUNT := preload("res://data/enemies/fg_soldier.tres")
+const SPEAR := preload("res://data/enemies/waegun_soldier.tres")
+const DT := 1.0 / 60.0
+
+var hero: Player
+var sp: EnemySpawner
+
+
+func before_test() -> void:
+	hero = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	hero.add_child(h)
+	add_child(hero)
+	hero.set_physics_process(false)
+	sp = auto_free(EnemySpawner.new())
+	sp.enemy_scene = ENEMY_SCENE
+	sp.target = hero
+	sp.horde_enabled = false
+	add_child(sp)
+	sp.set_physics_process(false)
+
+
+func after_test() -> void:
+	EnemyAttack.active_windups = 0
+
+
+## at에 선 영웅에게 kind 공격의 예고를 막 다 채운 적 (다음 틱에 끝난다).
+func _ready_to_strike(d: EnemyData, kind: int, at: Vector2) -> Enemy:
+	hero.global_position = at
+	var e: Enemy = sp.spawn_at(d, Vector2.ZERO)
+	e.set_physics_process(false)
+	e.global_position = Vector2.ZERO
+	var a := e.attack
+	var list: Array = a.patterns if not a.patterns.is_empty() else [a.data]
+	a.data = list.filter(func(x: EnemyAttackData) -> bool: return x.kind == kind)[0]
+	a.shot_gate = Callable()
+	a.hold_left = 0.0
+	assert_bool(a.begin_windup(Vector2.ZERO, hero)).is_true()
+	a._timer = DT * 0.5
+	return e
+
+
+func _hp() -> int:
+	return hero.health.current
+
+
+## 서 있으면: 예고가 끝난 틱에는 안 맞고, 몸 앞머리가 닿는 틱에 맞는다. 그때 몸은 닿을 만큼 가깝다.
+func test_standing_hero_is_hit_when_the_body_arrives() -> void:
+	var e := _ready_to_strike(GRUNT, EnemyAttackData.Kind.CHARGE, Vector2(0, 260))
+	var full := _hp()
+	e._physics_process(DT)
+	assert_object(e.charge_run).is_not_null()
+	assert_int(_hp()).is_equal(full)
+	var n := 0
+	while e.charge_run and n < 60:
+		var run := e.charge_run
+		e._physics_process(DT)
+		n += 1
+		if _hp() < full:
+			var body := run.from.lerp(run.base, run.elapsed / run.time)
+			assert_float(body.distance_to(hero.global_position)).is_less_equal(e.body_radius * e.size_mult + hero.body_radius + 1.0)
+			assert_float(body.distance_to(hero.global_position)).is_greater(0.0)
+	assert_int(_hp()).is_equal(full - e.attack.data.damage)
+	assert_bool(e.attack.last_hit).is_true()
+	assert_int(n).is_between(3, 14)  # 260px를 달려오는 틀 수
+	assert_int(e.attack.strikes).is_equal(1)
+
+
+## 화면에서도 몸이 온다: 맞은 때 실제 자리가 영웅 곁 (트윈까지 진짜 틀로).
+func test_real_body_is_next_to_the_hero_when_it_hits() -> void:
+	var e := _ready_to_strike(GRUNT, EnemyAttackData.Kind.CHARGE, Vector2(0, 260))
+	var full := _hp()
+	e.set_physics_process(true)
+	for i in 90:
+		await get_tree().physics_frame
+		if _hp() < full:
+			break
+	assert_int(_hp()).is_less(full)
+	assert_float(e.global_position.distance_to(hero.global_position)).is_less(130.0)
+
+
+## 닿기 전에 걸어서 옆으로 나가면 안 맞는다.
+func test_stepping_out_before_contact_is_a_miss() -> void:
+	var e := _ready_to_strike(GRUNT, EnemyAttackData.Kind.CHARGE, Vector2(0, 260))
+	var full := _hp()
+	e._physics_process(DT)
+	hero.global_position = Vector2(70, 260)
+	for i in 60:
+		e._physics_process(DT)
+	assert_int(_hp()).is_equal(full)
+	assert_object(e.charge_run).is_null()
+	assert_bool(e.attack.last_hit).is_false()
+
+
+## 닿기 전에 내닫기로 나가면 피한 것 (회피 보상도).
+func test_dashing_out_before_contact_is_an_evade() -> void:
+	var e := _ready_to_strike(GRUNT, EnemyAttackData.Kind.CHARGE, Vector2(0, 260))
+	var full := _hp()
+	var got := [0]
+	hero.evaded.connect(func(_a: Variant = null, _b: Variant = null) -> void: got[0] += 1)
+	e._physics_process(DT)
+	hero.request_dash(Vector2.RIGHT)
+	hero.global_position = Vector2(90, 260)
+	for i in 60:
+		e._physics_process(DT)
+	assert_int(_hp()).is_equal(full)
+	assert_int(got[0]).is_equal(1)
+
+
+## 몸이 지나간 뒤 띠에 들어와도 안 맞는다.
+func test_entering_behind_the_body_is_safe() -> void:
+	var e := _ready_to_strike(GRUNT, EnemyAttackData.Kind.CHARGE, Vector2(200, 60))
+	var a := e.attack
+	a.aim_dir = Vector2.DOWN
+	a._was_inside = false
+	var full := _hp()
+	e._physics_process(DT)
+	while e.charge_run and e.charge_run.elapsed < e.charge_run.time * 0.8:
+		e._physics_process(DT)
+	hero.global_position = Vector2(0, 20)
+	for i in 60:
+		e._physics_process(DT)
+	assert_int(_hp()).is_equal(full)
+
+
+## 달리다 맞아 멈춘 몸은 거기서 끝: 멀리 선 영웅은 안 맞는다.
+func test_a_stopped_body_does_not_hit() -> void:
+	var e := _ready_to_strike(GRUNT, EnemyAttackData.Kind.CHARGE, Vector2(0, 300))
+	var full := _hp()
+	e._physics_process(DT)
+	e._physics_process(DT)
+	e._stop_charge()
+	for i in 60:
+		e._physics_process(DT)
+	assert_int(_hp()).is_equal(full)
+	assert_object(e.charge_run).is_null()
+
+
+## 대장 돌진은 이번에 그대로 (예고 끝에 친다).
+func test_bosses_keep_the_old_way() -> void:
+	var b: Enemy = sp.spawn_at(load("res://data/enemies/noryang_shimazu.tres"), Vector2.ZERO)
+	b.set_physics_process(false)
+	assert_bool(b.attack.has_meta(ChargeRun.ON)).is_false()
+
+
+## 예고 중 크게 밀린 창병: 옛 자리에서 안 난다 (밀린 만큼 예고가 몸을 따라감). 작은 움찔에는 안 움직인다.
+func test_a_pushed_spear_takes_its_tell_along() -> void:
+	for push: float in [30.0, 160.0]:
+		var e := _ready_to_strike(SPEAR, EnemyAttackData.Kind.THRUST, Vector2(0, 120))
+		var a := e.attack
+		var full := _hp()
+		var was := a.aim_origin
+		e.global_position = Vector2(0, -push)
+		TellDrift.note(e, Vector2(0, -push))
+		assert_float(a.aim_origin.distance_to(was)).is_equal_approx(maxf(push - Enemy.AI.tell_drift_px, 0.0), 0.5)
+		assert_bool(a.contains(hero.global_position)).is_equal(push < 40.0)
+		e._physics_process(DT)
+		if push > 40.0:
+			assert_int(_hp()).is_equal(full)
+		e.free()
+
+
+## 진짜 넉백으로도: 예고 중 밀린 몸과 예고 자리가 tell_drift_px 넘게 벌어지지 않는다.
+func test_knockback_never_leaves_the_tell_behind() -> void:
+	var e := _ready_to_strike(SPEAR, EnemyAttackData.Kind.THRUST, Vector2(0, 120))
+	var a := e.attack
+	a._timer = 0.6
+	a.walkup_px = 0.0
+	a.aim_origin = Vector2.ZERO
+	e.knockback = Vector2(0, -900)
+	for i in 30:
+		e._physics_process(DT)
+	assert_float(e.global_position.length()).is_greater(60.0)
+	assert_float(e.global_position.distance_to(a.aim_origin)).is_less_equal(Enemy.AI.tell_drift_px + 15.0)

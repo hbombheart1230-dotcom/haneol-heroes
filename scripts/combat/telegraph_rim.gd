@@ -23,7 +23,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	var on := enemy != null and enemy.attack != null and enemy.attack.state == EnemyAttack.State.WINDUP
+	var on := enemy != null and EnemyArt.telling(enemy)
 	if on or _was:
 		queue_redraw()  # 예고 중엔 매 프레임, 끝난 그 프레임에 한 번 더 (지우기)
 		fill_top.queue_redraw()
