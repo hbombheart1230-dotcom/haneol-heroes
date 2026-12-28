@@ -175,6 +175,10 @@ extends Resource
 @export var pocket_hero_r: float = 22.0
 @export var pocket_secs: float = 1.5
 @export var shot_screen_margin: float = 24.0
+## 쏘는 졸병(대형 밖)은 몸 가운데가 화면 가장자리에서 몸 반지름 × 이만큼 안쪽에 든 뒤에만 준비를 시작한다 (PocketGuard.feet_rect, 12-29). 음수 = 끔.
+@export var shot_body_inset: float = 1.0
+## 걸어 들어올 때 그 문턱보다 이만큼(px) 더 안쪽까지 (문턱에서 떨지 않게).
+@export var shot_walk_in_extra: float = 12.0
 ## 적장의 돌진·찌르기는 발이 화면 가장자리에서 이만큼(px) 안으로 들어온 뒤에만 예고를 시작한다 (12-25: 24px 밖에서 시작해 끝까지 안 보인 채 62). 전장 벽 안쪽 여백(18px)보다 작아야 벽에 붙은 적장도 친다.
 @export var rush_screen_inset: float = 16.0
 ## 쏘는 선이 막는 원 반지름의 이 비율 안을 지나면 가림 (스치는 정도는 쏜다). 가린 채 제자리 unstick_secs초면 영웅 둘레로 (사수만, 대형 빼고).

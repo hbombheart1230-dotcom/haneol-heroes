@@ -167,7 +167,62 @@ static func shot_ok(p: Vector2, e: Enemy) -> bool:
 		return true
 	if not e.attack.is_shoot():
 		return free_offscreen(e) or sp.pockets.on_view(p, Enemy.ai_data().rush_screen_inset if rushes(e) else 0.0)
-	return CritterSwat.is_boss_tier(e) or sp.pockets.can_shoot(p)
+	if CritterSwat.is_boss_tier(e):
+		return true
+	return sp.pockets.can_shoot(p) and (e.attack.is_chaining() or not body_in_view(e) or _in(feet_rect(e), p))
+
+## 쏘는 졸병(대형 밖): 발이 화면 안이고 몸 가운데가 가장자리에서 몸 반지름 안쪽에 든 뒤에만 준비를 시작한다 (12-29 "왜 맞는지 모르게 맞는다":
+## 예전엔 가장자리 24px 밖에서도 시작했다). 시작한 뒤 화면 밖이 된 것은 그대로 쏘고, 이어 쏘는 다음 발도 예전 여유대로.
+## 대형은 대형 단위 (FormationWalkIn.wants), 정예·중장·대장과 화면 밖 동작이 의도된 적은 예전 그대로.
+static func body_in_view(e: Enemy) -> bool:
+	return e.data != null and e.attack != null and e.formation == null and not e.data.is_boss and not e.data.is_elite and e.data.boss_feel == null \
+			and not e.data.offscreen_exempt and Enemy.ai_data().shot_body_inset >= 0.0 and e.attack.is_shoot() and e.is_inside_tree()
+
+
+## 이 졸병의 발이 서면 몸이 화면 안인 네모 (CameraView.rect: 세로 폰·폴드 안쪽 모두 지금 보이는 크기). 카메라가 없으면 빈 Rect2.
+## 지도 끝에 닿은 쪽은 벽 안쪽 여백만 (rush_screen_inset): 벽에 붙은 졸병도 쏠 수 있게.
+static func feet_rect(e: Enemy) -> Rect2:
+	var r := CameraView.rect(e.get_viewport())
+	if not r.has_area():
+		return Rect2()
+	var ai := Enemy.ai_data()
+	var half := e.body_radius * e.size_mult * ai.shot_body_inset
+	var wall := minf(half, ai.rush_screen_inset)
+	var mid := e.data.sprite_offset * EnemySprite.look(e)  # 발 → 몸 가운데
+	var cam := e.get_viewport().get_camera_2d()
+	var left := wall if r.position.x <= cam.limit_left + 1.0 else maxf(half - mid.x, 0.0)
+	var right := wall if r.end.x >= cam.limit_right - 1.0 else maxf(half + mid.x, 0.0)
+	var top := wall if r.position.y <= cam.limit_top + 1.0 else maxf(half - mid.y, 0.0)
+	return r.grow_individual(-left, -top, -right, -maxf(half + mid.y, 0.0))
+
+
+static func _in(r: Rect2, p: Vector2) -> bool:
+	return not r.has_area() or (p.x >= r.position.x and p.x <= r.end.x and p.y >= r.position.y and p.y <= r.end.y)
+
+
+## 화면 밖이라 걸어 들어와야 하는 쏘는 졸병인가. 솟는 중·숨은 매복·휩쓸기 중 등 제 길이 있는 적은 뺀다.
+static func must_come(e: Enemy) -> bool:
+	return body_in_view(e) and not _in(feet_rect(e), e.global_position) and OffscreenCatchup.eligible(e)
+
+
+## 쏘는 졸병이 이번 틱 걸을 방향 (EnemySteer.chase): 밖이면 서지 않고 가장 가까운 화면 안 자리로 (걸을 수 없는 자리면 영웅 쪽으로).
+## 안이면 dir 그대로, 다만 물러나는 걸음이 화면 밖으로 이어지면 선다 (들어왔다 나갔다 떨지 않게).
+static func way_in(e: Enemy, dir: Vector2) -> Vector2:
+	if not body_in_view(e) or not OffscreenCatchup.eligible(e):
+		return dir
+	var r := feet_rect(e)
+	if not r.has_area():
+		return dir
+	var at := e.global_position
+	var hero := e.target.global_position
+	var extra := Enemy.ai_data().shot_walk_in_extra
+	if _in(r, at):
+		return Vector2.ZERO if dir.dot(hero - at) < 0.0 and not _in(r, at + dir.normalized() * extra) else dir
+	var goal := at.clamp(r.position + Vector2(extra, extra), r.end - Vector2(extra, extra))
+	var sp := e.get_parent() as EnemySpawner
+	if sp:
+		goal = sp.pockets.out(sp.bounded(goal))
+	return at.direction_to(goal if _in(r, goal) else hero)
 
 
 ## 적장(중장·정예)·기마의 돌진·찌르기인가: 멀리서 한 번에 닿으므로 몸이 보인 뒤에 시작한다.

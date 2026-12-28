@@ -22,11 +22,15 @@ func new_cycle() -> void:
 
 ## 이번 틱 걸어 들어오는지. 모이기·겨눔 중, 한 번 선 제자리 대형, 막혀 그만둔 주기는 아님.
 func active(b: FormationBrain, player: Node2D) -> bool:
+	return b.cycle.phase != FormationCycle.Phase.FORM and b.cycle.phase != FormationCycle.Phase.AIM and wants(b, player)
+
+
+## 단계와 상관없이 걸어 들어와야 하는 자리인지. 겨누기 바로 앞에서도 묻는다 (FormationAim: 절반 넘게 화면 안이어야 일제 사격 시작, 12-29).
+func wants(b: FormationBrain, player: Node2D) -> bool:
 	var cu := OffscreenCatchup.get_default()
 	if cu == null or not cu.enabled or not cu.formation_walk_in or b.spawner == null or not b.spawner.is_inside_tree():
 		return false
-	var c := b.cycle
-	if c.phase == FormationCycle.Phase.FORM or c.phase == FormationCycle.Phase.AIM or (b.data.move == FormationData.Move.HOLD and b._held) \
+	if (b.data.move == FormationData.Move.HOLD and b._held) \
 			or stall >= cu.walk_in_stall or walked >= cu.walk_in_max:  # 막힘·너무 오래: 예전처럼 주기대로 (멈춤에 갇혀 안 쏘지 않게, 검토 12-13)
 		return false
 	var vp := b.spawner.get_viewport()

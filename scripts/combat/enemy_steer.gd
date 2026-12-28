@@ -52,6 +52,7 @@ static func chase(e: Enemy, neighbors: Array) -> Vector2:
 		if g != Vector2.INF:  # 덩치로 막아서기 (묵포도도 괴물): 영웅과 지킬 아군 사이로
 			var to_g := g - e.global_position
 			dir = to_g.normalized() if to_g.length() > 24.0 else Vector2.ZERO
+	dir = PocketGuard.way_in(e, dir)  # 쏘는 졸병: 화면 밖이면 걸어 들어온다 (12-29)
 	var push := Vector2.ZERO
 	var me := e.global_position  # 적마다 둘레 적 모두를 돈다 (무리²): 내 자리·반경은 한 번만 읽고, 먼 적은 제곱 거리로 먼저 거른다
 	var r := maxf(e.separation_radius, e.brain.squads.body_gap) if e.brain and e.brain.in_squad() else e.separation_radius  # 떠돌이 졸병끼리 몸 하나 넘게 벌린다 (12-25)

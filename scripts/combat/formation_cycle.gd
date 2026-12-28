@@ -54,6 +54,12 @@ func aim_done() -> void:
 		_go(Phase.RELOAD, data.reload_time)
 
 
+## 겨눔을 시작하지 못하고 멈춤으로 돌아간다 (절반 넘게 화면 밖, FormationAim).
+func halt_again() -> void:
+	if phase == Phase.AIM:
+		_go(Phase.HALT, data.halt_time)
+
+
 func is_moving() -> bool:
 	return phase == Phase.MOVE or phase == Phase.FORM
 
