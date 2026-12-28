@@ -100,6 +100,10 @@ func test_spread_rises_holds_and_fades() -> void:
 	assert_float(v.strength()).is_less(full)  # 끝에 빠진다
 	v.step(0.1)
 	assert_float(v.strength()).is_equal(0.0)
+	v.spread(1.0, 1.0)  # 차오른 채 판이 끝나 멈추면 결과 판 위에 남았다 (12-28): 바로 걷는다
+	v.step(0.5)
+	HurtVignette.clear_all(get_tree())
+	assert_float(v.strength()).is_equal(0.0)
 
 
 func test_wave_clear_title_and_values() -> void:
