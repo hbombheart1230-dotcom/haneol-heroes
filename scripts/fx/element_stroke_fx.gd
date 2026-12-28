@@ -77,7 +77,7 @@ static func cone(parent: Node, d: ElementStrokeData, origin: Vector2, aim: Vecto
 			fx.width = minf(fx.width, p_radius * 0.5 / maxf(d.grow, 1.0))
 			fx.radius = p_radius - fx.width * maxf(d.grow, 1.0) * 0.5
 		if d.edge_arc:
-			fx.spiral_in = 1.0
+			fx.spiral_in = d.arc_in
 			fx.spiral_out = 1.0
 			if deg <= d.lead_deg:
 				fx.lead = d.lead_bend
