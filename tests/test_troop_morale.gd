@@ -149,7 +149,8 @@ func test_flinch_spreads_nearest_first() -> void:
 	assert_float(s3.attack.hold_left).is_equal(0.0)  # 먼 것은 아직 (0.06초 뒤)
 	for s in [s1, s2, s3]:
 		assert_bool(s.has_meta(TroopFlinch.UNTIL)).is_true()  # 잠금은 모두 바로
-	await await_millis(300)
+	for i in ceili(0.3 * Engine.physics_ticks_per_second):  # 번지는 때는 물리 틱으로 센다: 화면 시간 타이머는 앞 프레임이 길면 틱보다 먼저 끝난다
+		await get_tree().physics_frame
 	assert_float(s3.attack.hold_left).is_greater(0.0)
 
 
