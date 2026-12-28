@@ -1675,7 +1675,7 @@ msgstr "Three stars become one"
 
 #: data/upgrades/sejong_major.tres
 msgid "돌던 별이 하나로 뭉쳐\n가장 센 적에게 떨어진다"
-msgstr "Circling stars merge into one meteor\nand drives into the strongest foe"
+msgstr "Circling stars merge into one meteor\nthat drives into the strongest foe"
 
 #: data/upgrades/sejong_major.tres
 msgid "성좌진 · 터지는 별"
