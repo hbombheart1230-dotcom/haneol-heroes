@@ -152,6 +152,43 @@ func test_stones_tell_the_cards_apart() -> void:
 			assert_int(most["완성"]).is_less_equal(GroundDust.MOST)
 
 
+## 많은 진동 (37): 금은 그대로 두고 타마다 길고 굵게 자란다. 곁가지는 제 타에야 나오고, 끝 타가 가장 크게 튀고, 닿는 끝을 넘지 않는다.
+func test_the_same_cracks_grow_to_the_last_beat() -> void:
+	var d := load("res://data/vfx/skill/gw_earth/quake_earth.tres") as EarthCrackData
+	for beats in [3, 4, 5, 6]:
+		var fx: QuakeEarthFx = auto_free(QuakeEarthFx.new())
+		fx.data = d
+		fx.reach = 200.0
+		fx._paths = QuakeEarthFx.plan(d, 2, 200.0, 5)
+		var was := fx._paths.duplicate(true)
+		fx.many(beats)
+		assert_array(fx._paths.slice(0, was.size())).is_equal(was)  # 새로 찍지 않는다
+		var far := 0.0
+		var seen := {}
+		for p: Dictionary in fx._paths.slice(was.size()):
+			seen[p["beat"]] = true
+			assert_float(fx._many.sprout(p["beat"], 0.0)).is_equal(0.0)
+			for v: Vector2 in p["pts"]:
+				far = maxf(far, v.length())
+		assert_int(seen.size()).is_equal(beats - 1)
+		assert_float(far).is_less_equal(200.0)
+		var long := fx._many.length(0.0)
+		var fat := fx._many.fat(0.0)
+		var jolt := 0.0
+		for b in range(1, beats):
+			fx._t = 0.12 * b
+			fx.strike(b)
+			assert_float(fx.jolt()).is_greater(jolt)
+			jolt = fx.jolt()
+			fx._t += QuakeMany.GROW
+			assert_float(fx._many.length(fx._t)).is_greater(long)
+			assert_float(fx._many.fat(fx._t)).is_greater(fat)
+			long = fx._many.length(fx._t)
+			fat = fx._many.fat(fx._t)
+		assert_float(long).is_equal_approx(1.0, 0.001)  # 넓이는 0장 그대로
+		assert_float(jolt).is_equal_approx(QuakeMany.LAST, 0.001)
+
+
 ## 이 패로 한 번 낸 뇌진격에서 쓸린 흙먼지 수.
 func _stones(cards: Dictionary, seed: int) -> int:
 	for q in get_children().filter(func(c: Node) -> bool: return c is QuakeEarthFx):
