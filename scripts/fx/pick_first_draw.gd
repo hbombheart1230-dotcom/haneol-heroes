@@ -1,0 +1,72 @@
+class_name PickFirstDraw
+extends Node2D
+## 처음 그리는 틀의 멈칫을 판 시작 때 미리 (34 폰 기록, 끊김 12-28): 적 몸 그림(시트)과 패 고르기 그림(변형·짝패 제 그림, 패 그림)은
+## FxWarmup이 따라가지 않아(몸 그림은 "장면이 이미 그린다") 처음 화면에 나오는 틀에 rest 200~450ms가 났다 — 요동 1.8초·2.5초(적 첫 등장),
+## 패 고르기가 처음 뜰 때(변형 손). 숨은 작은 화면(FxWarmup.hide_in_view)에 한 틀 몇 장씩만 4×4px로 그려 그 첫 사용을 치른다.
+## 그림의 질·크기는 그대로, 판 시작 때 그리기만 늘어난다.
+
+## 한 틀에 처음 그리는 그림 수 (한 틀에 몰리지 않게).
+const PER_FRAME := 3
+const CARD := Rect2(-24, -24, 24, 32)
+
+var _pics: Array[Texture2D] = []
+var _forms: Array[UpgradeDef] = []
+var _at := 0
+
+
+## 이번 판에 나올 적 그림과 영웅의 패 그림. 할 일이 없으면 만들지 않는다.
+static func run(parent: Node, hero: HeroData) -> void:
+	if not FxWarmup.enabled or parent == null or FxWarmup.skip.has("draw"):
+		return
+	var n := PickFirstDraw.new()
+	n._pics = SheetPreload.live_textures()
+	n._pics.append_array(card_pictures(hero))
+	n._forms = special_cards(hero)
+	if n._pics.is_empty() and n._forms.is_empty():
+		n.free()
+		return
+	FxWarmup.hide_in_view(parent, n)
+
+
+## 영웅 패 풀의 그림 (일반 패 그림).
+static func card_pictures(hero: HeroData) -> Array[Texture2D]:
+	var out: Array[Texture2D] = []
+	if hero == null:
+		return out
+	for pool: UpgradePool in [hero.upgrade_pool, hero.major_pool]:
+		for u in pool.upgrades if pool else ([] as Array[UpgradeDef]):
+			if u.icon != null and not out.has(u.icon):
+				out.append(u.icon)
+	return out
+
+
+## 변형·짝패 (FormPairArt.draw가 다각형으로 그리는 패).
+static func special_cards(hero: HeroData) -> Array[UpgradeDef]:
+	var out: Array[UpgradeDef] = []
+	if hero == null:
+		return out
+	for pool: UpgradePool in [hero.upgrade_pool, hero.major_pool]:
+		for u in pool.upgrades if pool else ([] as Array[UpgradeDef]):
+			if FormPairArt.special(u):
+				out.append(u)
+	return out
+
+
+func _process(_dt: float) -> void:
+	queue_redraw()
+	if _at >= _pics.size() + 2:
+		get_parent().queue_free()  # 숨은 화면째 지운다
+
+
+func _draw() -> void:
+	var n := 0
+	while _at < _pics.size() and n < PER_FRAME:
+		var tex := _pics[_at]
+		_at += 1
+		n += 1
+		if tex != null:
+			draw_texture_rect(tex, Rect2(Vector2(-40, -40) + Vector2(_at % 8, _at / 8) * 5.0, Vector2(4, 4)), false)
+	if _at >= _pics.size():
+		for u in _forms:  # 변형·짝패 제 그림: 실제 패 그림과 같은 다각형 길
+			FormPairArt.draw(self, null, u, CARD, 0.012)
+		_at += 1

@@ -163,6 +163,7 @@ func begin_run() -> void:
 	FxWarmup.run(self, player.hero if player else null, here, summon_warm)  # 효과 첫 사용 멈칫을 판 시작 때 미리
 	EnemySprite3D.warm_hero(summon_warm[0] if not summon_warm.is_empty() and not FxWarmup.skip.has("extra") else null)  # 3D 몸도 (warm_rigs가 리그를)
 	SheetPreload.stage(here)  # 이 전장에서 나올 적 그림만 지금 읽는다 (시트 그림은 처음 쓸 때 읽음, 끊김 12-04)
+	PickFirstDraw.run(self, player.hero if player else null)  # 읽은 적 그림·패 그림을 숨은 화면에 한 번씩 (첫 그리기 멈칫, 34 기록 12-28)
 	DashLookFx.warm(player.hero if player else null)  # 고른 영웅의 내닫기 잔상 그림 (3D 영웅은 구운 그림을 이것만 쓴다)
 	ShadowMirror.warm(player.hero if player else null, here)  # 영웅 그림자 사본 (명량 그림자 중간) 구운 동작
 	EnemySprite3D.warm_rigs(self)  # 3D 우두머리 첫 그리기를 판 시작에 (등장 끊김 12-08)
