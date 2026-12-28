@@ -35,7 +35,7 @@ static func hold(n: Node, parent: Node) -> void:
 		n.set_meta(HELD, true)
 
 
-## 결과 화면으로 멈춘 순간: 다시 이어질 일이 없는 기술 그림(놓인 것 + 효과 층)만 sec초에 옅어진다. 싸움은 멈춘 그대로라 치지 않는다. 동료 몸은 그대로.
+## 결과 화면으로 멈춘 순간: 다시 이어질 일이 없는 기술 그림(놓인 것 + 효과 층)만 sec초에 옅어진다. 싸움은 멈춘 그대로라 치지 않는다. 영웅 몸(고른 영웅·동료)은 그대로.
 static func fade_held(main: Node, sec: float = 0.25) -> void:
 	var tw: Tween = null
 	for n in main.get_children():

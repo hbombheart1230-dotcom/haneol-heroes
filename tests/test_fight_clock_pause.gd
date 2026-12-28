@@ -250,7 +250,9 @@ func test_result_screen_fades_what_was_left() -> void:
 	main._freeze_result()
 	assert_bool(get_tree().paused).is_true()
 	assert_bool(z.can_process()).is_false()
-	await get_tree().create_timer(0.5, true, false, true).timeout
+	var until := Time.get_ticks_msec() + 5000  # 틀마다 본다: 첫 틀이 길면 0.5초 시계는 트윈이 한 걸음도 가기 전에 끝난다
+	while z.modulate.a > 0.0 and Time.get_ticks_msec() < until:
+		await get_tree().process_frame
 	assert_float(z.modulate.a).is_equal_approx(0.0, 0.01)
 	assert_float((main.get_node("FxLayer") as CanvasItem).modulate.a).is_equal_approx(0.0, 0.01)
 	assert_float(hero.modulate.a).is_equal(1.0)
