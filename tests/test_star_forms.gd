@@ -266,3 +266,45 @@ func test_the_gathered_line_ends_on_the_foe() -> void:
 	_run(fx, fx.strike_at() - fx.d.wait - DT * 0.5)
 	for i in fx.pts.size():
 		assert_float(fx.spot(i).distance_to(fx.heart())).is_less(far * 0.35 + 1.0)
+
+
+## 36: 가장 센 끝 타가 치는 바로 그 틱에 갈라진 땅이 영웅 쪽부터 끝 별까지 다 벌어져 있다 (예전에는 0.1초 뒤에야).
+func test_the_ground_is_fully_cracked_when_the_last_star_hits() -> void:
+	SkillGrowthData.mode = 0
+	for cards: Dictionary in [{}, FULL]:
+		ctx = null
+		var s := _build(SJ, cards).hero.kit.charge as ConstellationSkill
+		ctx.fx = auto_free(FxLayer.new())
+		add_child(ctx.fx)
+		enemies.clear()
+		_foe(Vector2(120, 0), BOSS)
+		ctx.skill = s
+		var run := s.cast(ctx, 1.0) as ConstellationSkill.StarChainRun
+		var t := 0.0
+		while t < 8.0 and not run.shower.has_core():
+			run.tick(DT)
+			t += DT
+		assert_object(run.hold).is_null()
+		while t < 8.0 and run.shower.has_core():
+			run.tick(DT)
+			t += DT
+		if s.redraws == 0:  # 거듭 긋는 완성은 다시 긋기가 끝난 뒤 갈라진다
+			assert_object(run.hold).is_not_null()
+		while t < 8.0 and run.hold == null:
+			run.tick(DT)
+			t += DT
+		var m := run.hold._art.material as ShaderMaterial
+		var age: float = m.get_shader_parameter("age")
+		assert_float(age - float(m.get_shader_parameter("run"))).is_greater(float(m.get_shader_parameter("grow")))
+		run.cancel()
+		await get_tree().process_frame
+
+
+## 36: 별자리가 다 이어질 때의 반짝임은 작다 (예전에는 별마다 큰 가산 빛이 겹쳐 땅이 순백이었다). 밝은 넓이 = 별 조각의 네모 합, 화면의 3%보다 작다.
+func test_the_joining_sparkle_stays_small() -> void:
+	var s := _build(SJ, {}).hero.kit.charge as ConstellationSkill
+	var v := s.link_light.flash
+	assert_object(v.decal).is_null()
+	assert_float(v.glow).is_equal(0.0)
+	assert_float(v.count * v.size.y * v.size.y * (s.max_stars + 1)).is_less(720.0 * 1280.0 * 0.03)
+	assert_float(v.color.b).is_less(0.7)  # 순백이 아니라 연노랑

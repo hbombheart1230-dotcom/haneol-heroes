@@ -23,6 +23,9 @@ extends SkillDef
 ## 이 타수까지는 땅의 여진, 그 위(거듭 별 패)는 타마다 작은 별이 정말 하나씩 더 떨어진다 (같은 별 그림, again_scale 크기).
 @export var tremor_beats: int = 3
 @export var again_scale: float = 0.6
+## 작은 별(거듭 별·유성우)이 떨어지는 초와, 거듭 별이 닿을 때의 작은 터짐 반지름 (0장의 터짐 그림, px) (36).
+@export var small_fall: float = 0.25
+@export var again_burst: float = 74.0
 @export var beat_interval: float = 0.14
 @export var beat_first_weight: float = 2.0
 @export var beat_sfx: StringName = &"thud"
@@ -86,7 +89,7 @@ func strike(ctx: SkillContext, at: Vector2, dmg: int, r: float) -> int:
 			if b < tremor_beats:
 				rake.schedule_fx(beat_interval * b, func() -> void: _tremor(ctx, at, r))
 			else:  # 거듭 별: 흔들림은 더하지 않는다
-				rake.schedule_fx(beat_interval * b, func() -> void: Feedback.vfx_burst(vfx_hit, again_spot(at, b, r)))
+				rake.schedule_fx(beat_interval * b, func() -> void: _again_burst(again_spot(at, b, r)))
 		n = targets.size()
 	else:
 		for en in ctx.enemies_in_radius(at, r):
@@ -139,6 +142,11 @@ func burst_at(ctx: SkillContext, at: Vector2, r: float) -> bool:
 	ctx.skill = was
 	vfx_impact = keep
 	return drawn
+
+
+## 거듭 별 하나가 닿은 자리: 0장의 터짐을 작게 (그림만 — 소리·흔들림·무대 장치는 본 별이 한 번).
+func _again_burst(to: Vector2) -> void:
+	Feedback.vfx_burst(SejongBrush.meteor_art(vfx_impact), to, Vector2.ZERO, 0, again_burst * MeteorFalls.size_k(to))
 
 
 ## 순수: b번째 타에 더 떨어지는 작은 별의 자리 (맞는 범위 안에서 돌아가며).
