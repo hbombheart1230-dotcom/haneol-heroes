@@ -6,6 +6,9 @@ const YI := preload("res://data/heroes/yi_sun_sin.tres")
 
 func _lance() -> BladeStormSkill:
 	var s := (YI.kit.charge as BladeStormSkill).duplicate() as BladeStormSkill
+	s.look = s.look.duplicate() as BladeStormLook  # 줄 시험은 평평한 채움 판 (33 새 붓획은 test_yi_crescent)
+	s.look.crescent = s.look.crescent.duplicate() as YiCrescentData
+	s.look.crescent.tex_stroke = false
 	s.line_k = 1
 	s.cone_deg *= 0.44
 	s.radius += 75.0

@@ -24,6 +24,18 @@ extends Resource
 @export var final_anim: StringName = &"attack3"
 @export var final_lead: float = 0.16
 @export var final_px: float = 46.0
+## 막타 가로 베기 (BodyMotionData.pull_sheet = cast_dash)의 칸마다 그림 속 손 → 칼끝 각 (도, 오른쪽 0·아래 90): 쪽 8 × 칸 6.
+## 획과 같은 각의 칸을 골라 그림자도 칼과 획이 함께 돈다 (12-28). 0·1칸은 앞 동작이라 안 쓴다.
+@export var swing_deg := PackedFloat32Array([
+	-115, 22, -167, 180, -78, -17,
+	-125, 82, -119, -143, -43, 11,
+	-114, 155, -45, -90, -18, 84,
+	-103, -177, 0, -39, 0, 168,
+	-76, -146, 27, -3, 174, -165,
+	-60, -97, 67, 27, -165, -139,
+	-53, -39, 131, 86, -144, -93,
+	-77, -7, 173, 153, -119, -45])
+@export var hand_px: float = 42.0  ## 그림자 손의 높이: 막타 획의 뿌리를 발밑에서 이만큼 위로
 @export_group("사라짐")
 ## 막타 뒤 머무는 시간, 붓결로 흩어지는 시간, 그만둘 때(다시 시전·쓰러짐·구역 넘기) 흩어지는 시간 (초), 흩어지며 흐르는 거리(px).
 @export var hold: float = 0.1
