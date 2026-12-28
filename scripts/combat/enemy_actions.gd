@@ -45,7 +45,7 @@ static func settle(e: Enemy, r: EnemyAttack.Result) -> void:
 	if d.spawn_on_strike:
 		plant(e, d)
 	if d.curtain_px > 0.0:  # 묵포도도 비 개구리: 먹비 장막
-		RainCurtain.spawn(e.get_parent(), e.global_position + e.attack.aim_dir * d.curtain_px, d.curtain_radius, d.curtain_life)
+		RainCurtain.spawn(e.get_parent(), RainCurtain.spot_of(e), d.curtain_radius, d.curtain_life)
 	if d.wake_stun_mult < 1.0:  # 요동 뿔나팔수: 오라 안 아군 기절을 줄인다
 		EnemyAura.wake(e, d.wake_stun_mult)
 	if r != EnemyAttack.Result.FIRED:  # 우두머리급이 친 범위의 풀벌레 (한 방 최대 수, CritterSwat)

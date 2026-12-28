@@ -6,6 +6,7 @@ extends Node2D
 
 const RAIN := preload("res://shaders/ink_rain.gdshader")
 const SPLASH := preload("res://data/vfx/hit/ink_splash.tres")
+const SPREAD := 0.28  ## 젖은 바닥이 가운데에서 끝까지 번지는 초 (그림만, 탄은 처음부터 지운다)
 
 var radius: float = 140.0
 var life: float = 4.0
@@ -15,6 +16,11 @@ var _shots: Array = []
 var _look: Polygon2D
 ## 처음 본 순간 장막 안이던 탄 (안에서 쏜 것은 지우지 않는다: 장막 곁 원거리 영웅이 아무것도 못 맞히던 것 — 독립 검토).
 var _born_inside := {}
+
+
+## 이 적이 지금 치면 장막이 설 자리.
+static func spot_of(e: Enemy) -> Vector2:
+	return e.global_position + e.attack.aim_dir * e.attack.data.curtain_px
 
 
 static func spawn(parent: Node, at: Vector2, p_radius: float, p_life: float) -> RainCurtain:
@@ -86,5 +92,7 @@ func _dress() -> void:
 
 func _show() -> void:
 	var mat := _look.material as ShaderMaterial
-	mat.set_shader_parameter("age", _age)
-	mat.set_shader_parameter("fade", clampf(minf(_age / 0.15, (life - _age) / 0.4), 0.0, 1.0))
+	var seen := _age + BossHitExtra.LEAD  # 첫 빗줄기는 치기 전부터 떨어졌다: 치는 틀에 이미 젖어 있게
+	mat.set_shader_parameter("age", seen)
+	mat.set_shader_parameter("spread", ease(clampf(seen / SPREAD, 0.0, 1.0), 0.4))
+	mat.set_shader_parameter("fade", clampf(minf(seen / 0.15, (life - _age) / 0.4), 0.0, 1.0))

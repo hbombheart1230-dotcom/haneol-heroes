@@ -15,6 +15,7 @@ uniform float wide = 0.05;
 uniform float lean = 0.35;
 uniform float squash = 0.8;
 uniform float scatter = 0.12;  // 첫 발과 끝 발의 틈 (초)
+uniform float order = 0.0;  // 1 = 가운데부터 차례로 (미리 떨어지는 것)
 
 varying flat float life;
 varying flat float t;
@@ -27,7 +28,7 @@ const float FALL = 0.06;
 void vertex() {
 	float age = mod(now - INSTANCE_CUSTOM.x + 8.0, 4.0);
 	life = INSTANCE_CUSTOM.w;
-	t = age - COLOR.b * scatter;
+	t = age - mix(COLOR.b, COLOR.g, order) * scatter;
 	k = age / max(life, 0.01);
 	side = VERTEX.x;
 	s = VERTEX.y;
