@@ -181,7 +181,7 @@ func test_wood_rises_under_each_grunt_when_it_falls() -> void:
 					assert_float(p.up_u).is_equal_approx(EVENT.sweep.land_u(foes[p.foe], size), 0.001)
 					assert_float(absf(p.at.x - foes[p.foe].x)).is_less(d.wood.size.x * 0.5)
 			for i in foes.size():
-				assert_bool(wall.any(func(p: PalisadePlan.Piece) -> bool: return absf(p.at.x - foes[i].x) < d.wood.size.x and absf(p.at.y - foes[i].y) < 76.0)).override_failure_message("졸병 %d/%d 밑에 토막이 없다" % [i, n]).is_true()
+				assert_bool(wall.any(func(p: PalisadePlan.Piece) -> bool: return absf(p.at.x - foes[i].x) < d.wood.size.x and absf(p.at.y - foes[i].y) < 86.0)).override_failure_message("졸병 %d/%d 밑에 토막이 없다" % [i, n]).is_true()
 
 
 func test_out_of_ground_and_neighbours_differ() -> void:
@@ -198,7 +198,6 @@ func test_out_of_ground_and_neighbours_differ() -> void:
 	assert_float(Plan.out_of_ground(d, p, d.after_time())).is_equal(0.0)
 
 
-## 군사 네다섯: 맡은 졸병이 튕겨 떨어지는 때에 치고, 서로 안 겹치고, 영웅 곁에 서지 않는다. 적이 없으면 목책 뒤에서 받친다.
 ## 말뚝은 저마다 어긋나 솟되 첫 말뚝은 제때고, 스러지면 하나도 안 남는다. 같은 그림은 나란히 서지 않는다.
 func test_stakes_rise_one_by_one_and_neighbours_look_different() -> void:
 	var d := _d()
@@ -231,6 +230,7 @@ func test_stakes_rise_one_by_one_and_neighbours_look_different() -> void:
 					assert_bool(a.cell == b.cell and absf(a.at.x - b.at.x) < d.step * 1.1 and absf(a.at.y - b.at.y) < 40.0).override_failure_message("같은 토막 %s %s" % [a.at, b.at]).is_false()
 
 
+## 군사 네다섯: 맡은 졸병이 튕겨 떨어지는 때에 치고, 서로 안 겹치고, 영웅 곁에 서지 않는다. 적이 없으면 목책 뒤에서 받친다.
 func test_men_strike_the_falling_grunts_one_by_one() -> void:
 	var d := _d()
 	assert_float(d.late).is_between(EVENT.sweep.fell_toss.y * 0.8, EVENT.sweep.fell_toss.y)
@@ -349,7 +349,7 @@ func test_every_tossed_body_has_wood_under_it_while_the_hero_runs() -> void:
 				if Plan.near(_d(), at + Vector2(0, 10), painter._hero() - painter.pin(0)):
 					continue
 				fell += 1
-				assert_bool(painter.wall.any(func(q: PalisadePlan.Piece) -> bool: return absf(q.at.x - at.x) < _d().wood.size.x and absf(q.at.y - at.y) < 76.0 and q.up_u <= u + 0.12)).override_failure_message("달림 %s u %.2f: 튕긴 몸 %s 밑에 목책이 없다" % [run, u, at]).is_true()
+				assert_bool(painter.wall.any(func(q: PalisadePlan.Piece) -> bool: return absf(q.at.x - at.x) < _d().wood.size.x and absf(q.at.y - at.y) < 86.0 and q.up_u <= u + 0.12)).override_failure_message("달림 %s u %.2f: 튕긴 몸 %s 밑에 목책이 없다" % [run, u, at]).is_true()
 			for q: PalisadePlan.Piece in painter.wall:
 				assert_bool(ids.get(q.id, q) == q).is_true()
 				ids[q.id] = q
@@ -361,3 +361,29 @@ func test_every_tossed_body_has_wood_under_it_while_the_hero_runs() -> void:
 		ev.host.free()
 		for e in get_tree().get_nodes_in_group(Enemy.GROUP):
 			e.free()
+
+
+## 부서진 배처럼 큰 소품 그림은 목책이 가로지르지 않는다 (밑동보다 앞에만 선다). 거기 선 졸병은 군사가 맡고, 토막 크기는 하나로 고르다.
+func test_fence_leaves_the_wreck_clear_and_pieces_match() -> void:
+	var d := _d()
+	var size := Vector2(720, 1280)
+	var boat := Rect2(80, 560, 300, 350)
+	var foes := _foes(20, size)
+	foes.append(Vector2(230, 800))
+	var none := Vector2(-999, -999)
+	var props: Array[Rect2] = [boat]
+	var wall := Plan.pieces(d, EVENT.sweep, foes, size, none, _out, props)
+	assert_int(wall.size()).is_greater(10)
+	assert_int(wall.size()).is_less(Plan.pieces(d, EVENT.sweep, foes, size, none, _out).size())
+	for p in wall:
+		assert_float(p.size).is_between(0.95, 1.05)
+		if absf(p.at.x - 230.0) < 150.0:
+			assert_bool(p.at.y >= boat.end.y or p.at.y < boat.position.y + 40.0 or absf(p.at.x - 230.0) > 125.0).override_failure_message("배를 가로지름 %s" % p.at).is_true()
+	assert_bool(wall.any(func(p: PalisadePlan.Piece) -> bool: return p.at.x > 440.0 and p.at.y > 600.0 and p.at.y < 900.0)).is_true()
+	var men := Plan.men(d, EVENT.sweep, foes, size, none, 1.5, wall, props)
+	assert_bool(men.any(func(o: Array) -> bool: return o[1] >= 0 and Plan.blocked(d, foes[o[1]] + Vector2(0, 10), props))).is_true()
+	var arena: Arena = auto_free(preload("res://scripts/world/arena.gd").new())
+	add_child(arena)
+	arena.apply_theme(load("res://data/stages/tsushima_1419.tres"))
+	assert_bool(arena.occluders.pictures().any(func(r: Rect2) -> bool: return r.has_point(Vector2(-235, 250)) and is_equal_approx(r.end.y, 350.0))).is_true()
+	assert_object(arena.hazards.obstacles.get_parent()).is_same(arena)

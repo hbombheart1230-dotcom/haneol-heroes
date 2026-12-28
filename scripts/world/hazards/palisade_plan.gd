@@ -33,8 +33,8 @@ static func row_of(sweep: SetPieceSweepData, p: Vector2, size: Vector2) -> int:
 	return best
 
 
-## 토막 모두. foes = 화면 안 졸병, face = 자리마다 적 쪽(±1)을 주는 셈.
-static func pieces(d: PalisadeLineData, sweep: SetPieceSweepData, foes: Array[Vector2], size: Vector2, hero: Vector2, face: Callable) -> Array[Piece]:
+## 토막 모두. props = 큰 소품 그림 칸 (아래 = 밑동), foes = 화면 안 졸병, face = 자리마다 적 쪽(±1)을 주는 셈.
+static func pieces(d: PalisadeLineData, sweep: SetPieceSweepData, foes: Array[Vector2], size: Vector2, hero: Vector2, face: Callable, props: Array[Rect2] = []) -> Array[Piece]:
 	var out: Array[Piece] = []
 	var cols := maxi(ceili(size.x / d.step), 3)
 	var wide := size.x / cols
@@ -68,31 +68,31 @@ static func pieces(d: PalisadeLineData, sweep: SetPieceSweepData, foes: Array[Ve
 				p.at = Vector2(x + wide * 0.08 * sin(c * 2.4 + r), _between(own, foes, c, line + 10.0) + 7.0 * sin(c * 1.7 + r * 2.0))
 				p.up_u = _spread(d, s, sweep, own, foes, c, wide, size)
 			p.cell = (c + r * 2) % (d.wood.cells.x * d.wood.cells.y)
-			p.size = 0.94 + 0.12 * fposmod(c * 0.618 + r * 0.37, 1.0)
+			p.size = 0.97 + 0.06 * fposmod(c * 0.618 + r * 0.37, 1.0)
 			p.sink_u = d.sink.x + d.sink.y * r + d.sink.z * (c + 0.5) / cols
 			out.append(p)
-	for i in foes.size():  # 같은 칸에 더 선 졸병: 발밑에 낮은 토막 하나
+	var clear := func(p: Piece) -> bool: return not near(d, p.at, hero) and not blocked(d, p.at, props)
+	out = out.filter(clear)
+	for i in foes.size():  # 같은 칸에 더 선 졸병: 발밑에 토막 하나
 		if not used.has(i) and out.size() < d.most:
 			var p := stray(d, sweep, foes[i], size, i)
 			p.foe = i
-			if not out.any(func(q: Piece) -> bool: return absf(q.at.x - p.at.x) < wide and absf(q.at.y - p.at.y) < 64.0):
+			if clear.call(p) and not out.any(func(q: Piece) -> bool: return absf(q.at.x - p.at.x) < wide and absf(q.at.y - p.at.y) < 74.0):
 				out.append(p)
-	out = out.filter(func(p: Piece) -> bool: return not near(d, p.at, hero))
 	for i in out.size():
 		out[i].id = i
 		out[i].side = face.call(out[i].at)
 	return out
 
 
-## 줄에서 떨어진 졸병 밑의 낮은 토막 (n번째마다 다른 그림: 낮은 것과 작게 줄인 것을 번갈아).
+## 줄에서 떨어진 졸병 밑에 홀로 서는 온전한 한 토막 (말뚝 셋짜리와 넷짜리를 번갈아, 크기는 줄과 같다).
 static func stray(d: PalisadeLineData, sweep: SetPieceSweepData, foe: Vector2, size: Vector2, n: int) -> Piece:
 	var p := Piece.new()
 	p.row = row_of(sweep, foe, size)
 	p.lean = Vector2(0.0, 10.0)
 	p.at = foe + p.lean
 	p.up_u = sweep.land_u(foe, size)
-	p.cell = d.low_cell if n % 3 == 0 else (n * 5) % (d.wood.cells.x * d.wood.cells.y)
-	p.size = 0.94 if p.cell == d.low_cell else 0.7 + 0.08 * (n % 2)
+	p.cell = d.low_cell if n % 2 == 0 else 2
 	p.sink_u = d.sink.x + d.sink.y * p.row + d.sink.z * foe.x / size.x
 	return p
 
@@ -101,6 +101,13 @@ static func stray(d: PalisadeLineData, sweep: SetPieceSweepData, foe: Vector2, s
 static func near(d: PalisadeLineData, at: Vector2, hero: Vector2) -> bool:
 	var off := at - hero
 	return absf(off.x) < d.hero_room.x and off.y > -d.hero_room.y and off.y < d.hero_room.z
+
+
+## 큰 소품 그림을 가로지르는 자리인가 (소품 밑동보다 앞이면 아니다). 그림 칸 가장자리는 비어 있어 조금 좁게 본다.
+static func blocked(d: PalisadeLineData, at: Vector2, props: Array[Rect2]) -> bool:
+	var mine := Rect2(at - d.prop_room, Vector2(d.prop_room.x * 2.0, d.prop_room.y))
+	return props.any(func(r: Rect2) -> bool:
+		return at.y < r.end.y + 6.0 and mine.intersects(r.grow_individual(-r.size.x * 0.08, -r.size.y * 0.08, -r.size.x * 0.08, 0.0)))
 
 
 ## 줄의 높이: 그 줄 졸병이 가장 많이 걸리는 높이 (졸병이 없으면 획의 높이). 화면 위아래 끝에 너무 붙지 않게.
@@ -139,7 +146,7 @@ static func _spread(d: PalisadeLineData, s: SetPieceStroke, sweep: SetPieceSweep
 
 ## 틈의 군사: 먼저 튕기는 졸병부터 고르게 골라 한 사람씩 (몸이 안 겹치게, 제때 닿을 수 있는 적만). 튕긴 몸이 떨어지는 때(late)에 친다.
 ## 남는 군사는 목책 뒤에서 받친다. 돌려줌 = 군사 차례대로 [군사, 맡은 졸병 번호 (-1 = 받침), 앞에 선 토막 (받침만)].
-static func men(d: PalisadeLineData, sweep: SetPieceSweepData, foes: Array[Vector2], size: Vector2, hero: Vector2, warn: float, wall: Array[Piece]) -> Array:
+static func men(d: PalisadeLineData, sweep: SetPieceSweepData, foes: Array[Vector2], size: Vector2, hero: Vector2, warn: float, wall: Array[Piece], props: Array[Rect2] = []) -> Array:
 	var g := d.guard
 	var free: Array[Array] = []
 	for i in foes.size():
@@ -158,9 +165,12 @@ static func men(d: PalisadeLineData, sweep: SetPieceSweepData, foes: Array[Vecto
 			break
 	free.sort_custom(func(a: Array, b: Array) -> bool: return a[0].hit_u < b[0].hit_u)
 	var out: Array = []
-	for k in d.blades:  # 때를 넷으로 나눠, 조각마다 이미 고른 이와 떨어진 첫 사람
+	for one in free:  # 소품 앞이라 목책이 못 서는 자리의 졸병은 군사가 먼저 맡는다
+		if out.size() < d.blades / 2 and blocked(d, foes[one[1]] + Vector2(0.0, 10.0), props) and _room(g, out, one[0]):
+			out.append(one)
+	for k in range(out.size(), d.blades):  # 때를 넷으로 나눠, 조각마다 이미 고른 이와 떨어진 첫 사람
 		for i in range(free.size() * k / d.blades, free.size()):
-			if out.all(func(o: Array) -> bool: return ((o[0].hit - free[i][0].hit) / g.gap).length() > 1.0 and absf(o[0].hit_u - free[i][0].hit_u) > 0.03):
+			if _room(g, out, free[i][0]):
 				out.append(free[i])
 				break
 	var line := wall.filter(func(p: Piece) -> bool: return p.foe < 0 and p.at.x > 60.0 and p.at.x < size.x - 60.0)
@@ -193,6 +203,11 @@ static func men(d: PalisadeLineData, sweep: SetPieceSweepData, foes: Array[Vecto
 static func shoved(g: AmbushSceneData, at: Vector2, hero: Vector2) -> float:
 	var off := (at - hero - Vector2(0.0, 16.0)).abs()
 	return g.hero_clear * (1.0 - smoothstep(0.25, 1.0, clampf(off.x / (g.hero_clear * 2.8), 0.0, 1.0))) - off.y
+
+
+## 이미 고른 군사들과 몸도 때도 안 겹치나.
+static func _room(g: AmbushSceneData, out: Array, m: AmbushPlan.Man) -> bool:
+	return out.all(func(o: Array) -> bool: return ((o[0].hit - m.hit) / g.gap).length() > 1.0 and absf(o[0].hit_u - m.hit_u) > 0.03)
 
 
 static func _man(g: AmbushSceneData, side: float, hit: Vector2, size: Vector2) -> AmbushPlan.Man:

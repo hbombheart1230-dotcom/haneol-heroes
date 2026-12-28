@@ -77,6 +77,14 @@ func _add(box: Rect2, base: float, tex: Texture2D) -> void:
 	_texs.append(tex)
 
 
+## 큰 소품마다 그림 칸 (아래 = 바닥에 닿는 밑동): 아군 장면이 소품 그림을 비켜 설 때 읽는다.
+func pictures() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for i in _boxes.size():
+		out.append(Rect2(_boxes[i].position, Vector2(_boxes[i].size.x, _bases[i] - _boxes[i].position.y)))
+	return out
+
+
 ## 순수 계산 (시험용): 발 위치 foot이 칸 box(밑동 base) 뒤에서 그 그림에 걸치나.
 static func behind(foot: Vector2, box: Rect2, base: float, d: PropOccluderData) -> bool:
 	return foot.y < base and foot.y > box.position.y - d.hero_height * 0.5 \

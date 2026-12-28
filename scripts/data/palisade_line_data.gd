@@ -10,7 +10,9 @@ extends SetPieceSceneData
 @export var stagger: float = 0.035  ## 말뚝마다 어긋나 솟는 시간
 @export var crack: float = 0.09  ## 땅이 먼저 갈라져 부푸는 시간
 @export var shade: Vector3 = Vector3(1.12, 0.34, 0.6)  ## 밑동 그림자: 폭·높이 (토막의 몫), 진하기
-@export var low_cell: int = 4  ## 낮은 토막 (뒤에서 받치는 군사 앞, 줄에서 떨어진 졸병 밑)
+@export var low_cell: int = 4  ## 말뚝 셋짜리 낮은 토막 (뒤에서 받치는 군사 앞, 줄에서 떨어진 졸병 밑)
+@export var low_size: float = 1.25  ## 낮은 토막을 이만큼 키워 다른 토막과 말뚝 굵기·키를 맞춘다
+@export var prop_room: Vector2 = Vector2(58, 96)  ## 큰 소품(부서진 배 등) 그림에 걸치면 안 세운다: 토막의 반폭과 키 (px). 소품 밑동보다 앞이면 선다
 @export_range(0.0, 1.0) var ground: float = 0.87  ## 칸에서 통나무가 땅에 박히는 높이: 위 = 솟는 나무, 아래 = 갈라진 흙과 돌
 @export_range(0.0, 1.0) var mound: float = 0.8  ## 흙무더기 조각이 시작하는 높이
 @export var step: float = 112.0  ## 한 줄에서 토막 사이 (px)
