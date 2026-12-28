@@ -93,7 +93,9 @@ func test_flag_plant_counts_and_break_cuts_gauge() -> void:
 	w.set_physics_process(false)
 	BossFlag.on_plant(b, w)
 	assert_int(int(b.get_meta(BossFlag.PLANTED, 0))).is_equal(1)
-	BossFlag.on_plant(b, w)  # 같은 틀에 또 꽂혀도 알림은 하나
+	var w2: Enemy = sp.spawn_at(FLAG, Vector2(-100, 0))
+	w2.set_physics_process(false)
+	BossFlag.on_plant(b, w2)  # 같은 틀에 둘이 꽂혀도 알림은 하나
 	assert_int(int(b.get_meta(BossFlag.TOLD, 0))).is_equal(1)
 	var r0 := BossBreak.ratio(b)
 	w.health.damage(w.health.max * 10)
