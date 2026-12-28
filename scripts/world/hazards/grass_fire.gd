@@ -107,10 +107,7 @@ func _physics_process(delta: float) -> void:
 					embers += 1
 					_ignite(grid.at[ember], data.ember_radius)
 				ember = -1
-	var was := grid.version
 	var spread := grid.step(delta)
-	if grid.version != was:  # 옮겨붙고 꺼지는 걸음은 바로 그린다 (36: 많아야 0.05초 늦던 것)
-		queue_redraw()
 	ignited += spread.size()
 	_tick_wet()
 	_rest(delta)
