@@ -14,12 +14,14 @@ func _initialize() -> void:
 		var rig: Variant = job.get("rigid", [])
 		var list: Array = rig if rig is Array else [rig]  # 두 손 무기면 목록 (pack_model과 같게)
 		var props: Variant = job.get("prop", [])
-		if list.is_empty() and props.is_empty():
-			print("RIGID %s: 작업에 rigid·prop 없음" % n)
+		if list.is_empty() and props.is_empty() and not job.has("arm_rebind"):
+			print("RIGID %s: 작업에 rigid·prop·arm_rebind 없음" % n)
 			continue
 		var d := load(Pack.data_path(job, n)) as Live3DHeroData
 		var model: Node = (load(d.model_path) as PackedScene).instantiate()
 		var count := 0
+		if job.has("arm_rebind"):  # 이미 한 모델이면 건너뛴다 (ArmRebind.DONE)
+			count += int(ArmRebind.apply(model, job["arm_rebind"])["arm"])
 		for cfg: Dictionary in list:
 			count += RigidWeapon.apply(model, cfg)
 		count += place_props(model, props if props is Array else [props])
