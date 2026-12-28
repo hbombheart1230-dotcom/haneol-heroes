@@ -5,6 +5,7 @@ const TROOP := {"hansan": "res://data/vfx/element/waki_dry_troop.tres", "myeongn
 ## 사임당 전장 셋 (이끼·잎·꿀): 내려찍기까지 제 획.
 const GARDEN := {"chochungdo": "res://data/vfx/element/oidang_moss.tres", "deulkkot": "res://data/vfx/element/jungnim_leaves.tres", "mukpodo": "res://data/vfx/element/mukpo_bees.tres"}
 const K := EnemyAttackData.Kind
+const HIT := "res://data/vfx/hit/%s.tres"
 
 
 func _attack(kind: int, title: String = "") -> EnemyAttackData:
@@ -195,3 +196,59 @@ func test_chip_edges_sit_on_the_hits() -> void:
 	for stage in GARDEN:
 		for h: BossHitData in [_brush(stage).slam_hit, _brush(stage).charge_hit]:
 			assert_float(h.chip_edge.a).override_failure_message(stage).is_greater(0.9)
+
+
+## 사임당 전장의 비·침·줄 (36): 땅은 갈색 흙이 아니라 제 원소, 줄은 널판이 아니라 꽂히는 것, 장막은 별 터짐 없이.
+func _hit(id: String) -> BossHitData:
+	return load(HIT % id) as BossHitData
+
+
+## 땅에서 튀는 것은 풀빛이고 (초록이 붉은빛보다 셈), 보라는 사임당 몫이라 안 쓴다.
+func test_ground_wears_the_stage() -> void:
+	for id in ["rain_spear", "rain_spear_leaf", "spit_land"]:
+		var h := _hit(id)
+		assert_bool(h.shade).override_failure_message(id).is_false()
+		assert_bool(h.jets).override_failure_message(id).is_false()  # 솟는 줄기는 풀포기·풀대로 읽혔다
+		for c: Color in [h.palette.core, h.palette.body, h.chip_dark, h.chip_light]:
+			assert_float(c.g).override_failure_message(id).is_greater_equal(c.r)
+			assert_float(c.g).override_failure_message(id).is_greater(c.b)
+
+
+## 금은 맞는 틀에 이미 벌어져 있고 풀빛이 아니다 (초록 금에 잎이 튀면 덩굴처럼 보였다).
+func test_cracks_are_open_and_earthy() -> void:
+	for id in ["rain_spear", "rain_spear_leaf"]:
+		var h := _hit(id)
+		assert_float(h.crack_early).override_failure_message(id).is_greater(0.04)
+		assert_float(h.crack_color.a).override_failure_message(id).is_equal(1.0)
+		assert_float(h.crack_color.g).override_failure_message(id).is_less(h.crack_color.r)
+
+
+## 전장마다 제 비: 초충도는 이끼, 들꽃은 댓잎. 지옥의 줄도 꽂히는 것으로 채운다.
+func test_each_attack_points_at_its_hit() -> void:
+	var draw := "res://data/enemies/draw/"
+	for row: Array in [["chochung_mid/hopper_lane", "rain_spear"], ["sejong_saimdang_mid/c2_spear_rain", "rain_spear_leaf"], ["sejong_saimdang_mid/mk_ink_lane", "rain_ink"]]:
+		var a := load(draw + row[0] + ".tres") as EnemyAttackData
+		assert_object(a.marks.hit).override_failure_message(row[0]).is_same(_hit(row[1]))
+		assert_int(a.marks.hit.shots).override_failure_message(row[0]).is_greater(0)
+	var fx := load("res://data/vfx/enemy/garden_mid_fx.tres") as EnemyFxSet
+	assert_object(fx.hits["침 장판"]).is_same(_hit("spit_land"))
+
+
+## 먹비 장막은 한 번에 뜨는 별 터짐 없이, 젖은 바닥이 번져 나간다. 탄은 처음부터 지운다.
+func test_curtain_spreads_instead_of_bursting() -> void:
+	assert_float(_hit("ink_splash").peak).is_equal(0.0)
+	var c := RainCurtain.spawn(auto_free(_world()), Vector2.ZERO, 140.0, 3.0)
+	var mat := c._look.material as ShaderMaterial
+	c._age = 0.02
+	c._show()
+	var early: float = mat.get_shader_parameter("spread")
+	c._age = RainCurtain.SPREAD
+	c._show()
+	assert_float(early).is_less(0.5)
+	assert_float(mat.get_shader_parameter("spread")).is_equal_approx(1.0, 0.001)
+
+
+func _world() -> Node2D:
+	var n := Node2D.new()
+	add_child(n)
+	return n
