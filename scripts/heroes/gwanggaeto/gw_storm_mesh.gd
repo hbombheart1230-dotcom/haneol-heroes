@@ -154,29 +154,29 @@ static func _more(b: Ribbons, main: PackedVector2Array) -> void:
 		b.ribbon(_limb(main[at], dir, rise), 0.7, 0.0, s0, minf(s0 + rise, 1.0), FULL_LIMB)
 
 
-## 넓은 벼락의 곁벼락 (37): 줄기의 한 자리에서 갈라져 옆으로 나갔다가 길을 따라 앞으로 달리며 가늘어진다. 장마다 떠나는 자리·길이·굵기가 달라 나란한 막대가 되지 않는다.
+## 넓은 벼락의 곁벼락 (37): 줄기의 한 자리에서 갈라져 옆으로 나갔다가 길을 따라 앞으로 갈수록 벌어지고, 끝은 모이지 않고 저마다 다른 데서 뾰족하게 끊긴다 (다시 모이면 속이 빈 잎사귀로 보였다). 장마다 떠나는 자리·길이·굵기가 달라 나란한 막대가 되지 않는다.
 ## 그물에서는 FORK만큼 옆 (줄기 자리에서 0), 놓을 때 맞는 폭의 끝에 맞춘다. 반환: 줄기에서 떠나는 점.
 const FORK := 0.28
-const FORKS: Array[Vector3] = [Vector3(0.06, 0.9, 0.6), Vector3(0.24, 1.0, 0.5), Vector3(0.42, 1.04, 0.53), Vector3(0.03, 0.64, 0.42)]  ## [떠나는 자리, 끝, 굵기]
+const FORKS: Array[Vector3] = [Vector3(0.05, 0.88, 0.54), Vector3(0.2, 1.03, 0.46), Vector3(0.42, 1.06, 0.48), Vector3(0.02, 0.68, 0.4)]  ## [떠나는 자리, 끝, 굵기]
 static var _forks: Dictionary = {}  # 길을 달리는 벼락 벌 → 곁벼락 넷이 떠나는 점
 
 
 static func _fork(b: Ribbons, main: PackedVector2Array, k: int) -> Vector2:
 	var root := main[clampi(int(main.size() * (FORKS[k].x + VfxRng.range_f(-0.03, 0.03))), 1, main.size() - 2)]
 	var end := FORKS[k].y
-	var part := Vector2(lerpf(root.x, end, VfxRng.range_f(0.2, 0.28)), FORK * VfxRng.range_f(0.42, 0.55))  # 비스듬히 갈라져 나간다 (곧장 옆으로 꺾이면 글자처럼 보인다)
-	var bend := Vector2(lerpf(root.x, end, VfxRng.range_f(0.52, 0.64)), FORK)
+	var part := Vector2(lerpf(root.x, end, VfxRng.range_f(0.2, 0.28)), FORK * VfxRng.range_f(0.26, 0.38))  # 비스듬히 갈라져 나간다 (곧장 옆으로 꺾이면 글자처럼 보인다)
+	var bend := Vector2(lerpf(root.x, end, VfxRng.range_f(0.55, 0.66)), FORK * VfxRng.range_f(0.7, 0.8))
 	var pts := jag(Vector2(root.x, 0.0), part, 0.16, 2)
 	pts.append_array(jag(part, bend, 0.16, 3).slice(1))
-	pts.append_array(jag(bend, Vector2(end, FORK * VfxRng.range_f(0.7, 0.95)), 0.13, 3).slice(1))
+	pts.append_array(jag(bend, Vector2(end, FORK), 0.13, 3).slice(1))
 	var top := 0.001
 	for q in pts:
 		top = maxf(top, q.y)
 	for i in pts.size():
 		pts[i].y *= FORK / top
 	var code := 0.1 * (k + 1)
-	var mid := int(pts.size() * 0.6)
-	var s_mid := lerpf(root.x, minf(end, 1.0), 0.6)
+	var mid := int(pts.size() * 0.75)
+	var s_mid := lerpf(root.x, minf(end, 1.0), 0.75)
 	b.ribbon(pts.slice(0, mid + 1), FORKS[k].z, FORKS[k].z * 0.8, root.x, s_mid, code)
 	b.ribbon(pts.slice(mid), FORKS[k].z * 0.8, 0.0, s_mid, minf(end, 1.0), code)
 	for t: float in [0.45, 0.72]:  # 안쪽으로 뻗는 잔가지 (폭 밖으로 나가지 않는다)

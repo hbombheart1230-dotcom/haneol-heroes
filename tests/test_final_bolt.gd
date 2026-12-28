@@ -164,3 +164,13 @@ func test_the_road_ends_with_a_split() -> void:
 	for i in 4:
 		assert_float(floorf(storm._runs.data[i].a) / 4.0).is_greater_equal(GwStroke.run_w(width) * 0.8)
 		assert_float(storm._runs.data[i].g).is_between(3.0, 5.0)
+
+
+## 그림을 바꿔도 피해·폭·박자·끌기는 그대로.
+func test_dash_numbers_are_unchanged() -> void:
+	var t := (load("res://data/heroes/gwanggaeto.tres") as HeroData).kit.dash as ThunderTrailSkill
+	assert_int(t.damage).is_equal(35)
+	assert_float(t.width).is_equal(110.0)
+	assert_int(t.beats).is_equal(2)
+	assert_float(t.beat_interval).is_equal_approx(0.12, 0.0001)
+	assert_float(t.gather_radius).is_equal(200.0)

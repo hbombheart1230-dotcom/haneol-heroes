@@ -43,11 +43,11 @@ static func widen(stroke: Array, length: float, from: float, to: float) -> Array
 	return [xf, stroke[1]]
 
 
-## 길을 달리는 벼락의 굵기 (4 = 29의 0장 = 42px). 패 한 장마다 4분의 1씩 (폭 160에서 5), 완성은 폭을 따라 더 (보통은 142에서 완성: 앞 장보다 가늘지 않게).
+## 길을 달리는 벼락의 굵기 (4 = 29의 0장 = 42px). 패 한 장마다 반씩: 넷째 장(폭 160)은 0장의 1.5배로 한 방이 커진다 (37). 완성은 앞 장보다 가늘지 않다.
 static func run_w(width: float, n: int = 0) -> float:
 	if width < FILL_FROM:
 		return clampf(roundf(width / 110.0 * 4.0), 3.0, 4.0)
-	var grown := 4.0 + (width - BASE) / 63.0
+	var grown := minf(roundf(8.0 + (width - BASE) / 15.75) * 0.5, 6.0)
 	return roundf((maxf(grown, width / 32.0) if n >= FULL else grown) * 4.0) / 4.0
 
 
@@ -69,7 +69,7 @@ static func swell(stroke: Array, i: int, beats: int) -> float:
 
 ## 곁벼락의 수 = 넓은 벼락 장 수 (0장 0, 완성은 제 가지가 있어 0).
 static func forks(width: float, n: int) -> int:
-	return 0 if width < FILL_FROM or n >= FULL else clampi(roundi((run_w(width) - 4.0) * 4.0), 0, 4)
+	return 0 if width < FILL_FROM or n >= FULL else clampi(roundi((run_w(width) - 4.0) * 2.0), 0, 4)
 
 
 ## k번째 곁벼락의 자리: 줄기의 한 점에서 갈라져, 가장 먼 데가 맞는 폭의 끝(길 반 폭)쯤이다 (굵기까지). 좌우 번갈아, 셋째·넷째는 조금 안쪽.

@@ -229,6 +229,7 @@ func test_the_finished_bolt_fills_the_width_and_stays_inside() -> void:
 				assert_float(GwStroke.reach(GwStroke.FULL + i, length, w)).is_between(w * 0.5 - 12.0, w * 0.5 - 4.0)
 	for w: float in [110.0, 125.0, 142.0, 160.0]:  # 보통 난이도는 142에서 완성된다
 		assert_float(GwStroke.run_w(w, GwStroke.FULL)).is_greater_equal(GwStroke.run_w(w))
+	assert_float(GwStroke.run_w(160.0) / GwStroke.run_w(97.0)).is_equal_approx(1.5, 0.01)  # 넷째 장은 한 방이 1.5배 (37)
 	assert_float(GwStroke.beat_w(160.0, GwStroke.FULL)).is_greater(GwStroke.beat_w(160.0) * 1.2)
 	var stroke := s.path_stroke(Vector2.ZERO, Vector2(200, 0), 160.0, true)
 	assert_bool(GwStroke.is_full(stroke)).is_true()
@@ -268,12 +269,15 @@ func test_side_bolts_split_off_the_trunk_and_fill_the_width() -> void:
 				var root := GwStormMesh.fork_root(stroke[1], k)
 				assert_vector(xf * Vector2(root.x, 0.0)).is_equal_approx((stroke[0] as Transform2D) * root, Vector2.ONE * 0.05)
 				var ends := Vector2(INF, -INF)
+				var top := Vector2.ZERO
 				for i in arr[0].size():
 					if absf(arr[Mesh.ARRAY_COLOR][i].a - 0.1 * (k + 1)) > 0.03 or int(floorf((arr[Mesh.ARRAY_TEX_UV][i].x + 2.0) / 4.0)) != int(stroke[1]) % GwStormMesh.RUNS:
 						continue
 					var at: Vector2 = xf * (arr[0][i] as Vector2)
 					far = maxf(far, absf(at.y))
+					top = at if absf(at.y) > absf(top.y) else top
 					ends = Vector2(minf(ends.x, at.x), maxf(ends.y, at.x))
+				assert_float(top.x).is_greater(ends.x + (ends.y - ends.x) * 0.65)  # 앞으로 갈수록 벌어진다 (다시 모이지 않는다)
 				spans[Vector2i(ends / 10.0)] = true
 			assert_int(spans.size()).is_equal(cards)
 			if cards > 0:
@@ -306,16 +310,6 @@ func test_the_soot_stays_with_the_wide_cards() -> void:
 ## 그을음 (z 3)만 센다. 빛 웅덩이는 z 2.
 func _soot(s: GwStorm) -> int:
 	return Array(s._glow.data).filter(func(c: Color) -> bool: return is_equal_approx(c.b, 3.0)).size()
-
-
-## 그림을 바꿔도 피해·폭·박자·끌기는 그대로.
-func test_dash_numbers_are_unchanged() -> void:
-	var t := (load(GW) as HeroData).kit.dash as ThunderTrailSkill
-	assert_int(t.damage).is_equal(35)
-	assert_float(t.width).is_equal(110.0)
-	assert_int(t.beats).is_equal(2)
-	assert_float(t.beat_interval).is_equal_approx(0.12, 0.0001)
-	assert_float(t.gather_radius).is_equal(200.0)
 
 
 ## 남은 벼락의 네 타: 갈수록 굵고 마지막이 가장 굵다. 가장 넓은 폭에서도 굵기가 셰이더의 표시(32·64)로 넘치지 않는다.
