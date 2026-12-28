@@ -18,7 +18,11 @@ func _enemy() -> Enemy:
 
 
 func _player() -> Player:
-	var p: Player = auto_free(load("res://scenes/player.tscn").instantiate())
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	p.hero = load("res://data/heroes/sejong.tres")
 	add_child(p)
 	p.set_physics_process(false)
 	return p
