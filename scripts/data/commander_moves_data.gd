@@ -58,7 +58,7 @@ extends Resource
 @export var side_from: int = 1
 @export var side_run: float = 1.55
 ## 화면 밖에서 따라붙는 배수 (12-29: 정예 초당 125px가 영웅 340~390을 못 따라 대장전 시간의 33%를 화면 밖에서 보냈다). 보이면 바로 side_run.
-@export var side_run_off: float = 2.6
+@export var side_run_off: float = 3.2
 @export var side_reach: float = 0.8
 ## 둘레 = 영웅 칼 거리 + 이만큼 (한두 걸음).
 @export var ring_margin: float = 45.0

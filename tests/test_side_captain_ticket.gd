@@ -74,6 +74,19 @@ func test_a_captain_runs_in_while_the_commander_holds_the_ticket() -> void:
 	assert_bool(CommanderEngage.holds(b)).override_failure_message("다음은 둘째").is_true()
 
 
+## 진짜 대장전처럼 대형 자리가 있을 때도 배수가 두 번 곱해지지 않는다 (독립 검토 2d253078: 1.55 × 1.5 = 2.3배).
+func test_the_run_is_not_multiplied_twice_in_formation() -> void:
+	CommanderFormation.refresh(get_tree(), player)
+	assert_bool(BossRanks.on(CommanderFormation.members)).is_true()
+	assert_bool(CommanderFormation.has_slot(a, player)).is_true()
+	var own := CommanderMovesActs.own_speed(a)
+	for x: float in [350.0, 500.0, 700.0, 1500.0]:
+		a.global_position = Vector2(x, 0)
+		CommanderEngage.reset()
+		var v := _steer(a)
+		assert_float(v.length()).override_failure_message("%d px: %.0f" % [x, v.length()]).is_less_equal(own * CommanderEngage.run_mult(a, CommanderMoves.data()) + 1.0)
+
+
 func test_no_ticket_from_too_far() -> void:
 	a.global_position = Vector2(1500, 0)
 	var v := _steer(a)

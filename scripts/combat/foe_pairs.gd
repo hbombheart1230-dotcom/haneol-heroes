@@ -100,6 +100,7 @@ func tick(delta: float) -> void:
 		return
 	if with_boss and step in [Step.CALL, Step.HERD] and FoePairBoss.shut(waiter):  # 필살·광폭·무력화가 끼어들었다: 거둔다
 		_delay()
+		left = _every() if _fly >= 0.0 else left  # 몰이는 이미 쳤다: 쉼을 다 쉰다
 		return
 	left -= delta
 	if step != Step.REST:  # 외침부터 짝의 공격까지 다른 적은 새 공격을 시작하지 않는다 (큰 예고는 한 번에 하나, 차례로 — 진짜 싸움 촬영에서 협공이 다른 예고에 묻혔다)

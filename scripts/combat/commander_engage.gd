@@ -166,7 +166,7 @@ static func _run_in(e: Enemy, p: Player, d: CommanderMovesData, chase: Vector2) 
 	if to.length() <= a.data.trigger_range * 0.9:
 		return BossRanks.go_in(e, p, chase, CommanderMovesActs.own_speed(e))
 	var speed := CommanderMovesActs.own_speed(e) * run_mult(e, d)
-	return BossRanks.go_in(e, p, to.normalized() * speed, speed)
+	return BossRanks.go_in(e, p, to.normalized() * speed, speed).limit_length(speed)  # 제자리 걸음의 run_mult(1.5)가 또 곱해지지 않게 (2.3배면 몸 간격도 건너뛴다)
 
 
 ## 뛰는 배수: 화면 밖이면 side_run_off (영웅이 더 빨라 못 따라오던 몫), 보이는 데서는 side_run.

@@ -30,6 +30,9 @@ static func arrange(p: FoePairs, delta: float) -> void:
 	if not p.with_boss:
 		p._rest(p.data.boss_first_wait)
 		p.with_boss = true
+	if p.herder != mate:  # 앞 적장의 공격을 새 짝에게 되돌리지 않는다
+		p._was_herd = null
+		p._was_wait = null
 	p.herder = mate
 	p.waiter = boss
 
@@ -84,6 +87,8 @@ static func block(p: FoePairs) -> String:
 		return "shut"
 	if BossHush.big_tell(boss) or not BossEscort.resting(boss.attack):
 		return "busy"
+	if p.herder.attack.is_chaining():  # 제 이어치기 사이
+		return "mate_busy"
 	if boss.global_position.distance_to(hero.global_position) > p.data.ambush.length * 0.85:
 		return "boss_far"
 	if p.herder.global_position.distance_to(hero.global_position) > reach_of(p, p.herder):
