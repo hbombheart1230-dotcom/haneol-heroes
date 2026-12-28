@@ -30,6 +30,7 @@
 [ext_resource type="Resource" path="res://data/vfx/flow/oshiwake_blade.tres" id="blade"]
 [ext_resource type="Resource" path="res://data/vfx/flow/oshiwake_push.tres" id="push"]
 [ext_resource type="Resource" path="res://data/vfx/hit/oshiwake_plant.tres" id="plant"]
+[ext_resource type="Resource" path="res://data/vfx/flow/oshiwake_palette.tres" id="hit_tone"]
 
 [sub_resource type="Resource" id="Cone"]
 script = ExtResource("2_stroke")
@@ -136,6 +137,8 @@ motions = {
 
 [resource]
 script = ExtResource("1_set")
+hit_tone = ExtResource("hit_tone")
+hit_shade = &"deep"
 troop_floor = ExtResource("troop_floor")
 frenzy = ExtResource("frenzy_el")
 frenzy_ring = Color(0.8, 0.83, 0.87, 1)

@@ -166,6 +166,9 @@ extends Resource
 @export var move_time: Dictionary = {}
 ## 이 전장 졸병의 내려찍기가 튀기는 것 (34, GroundHitFx.troop): 바닥 종류(누런 흙·널) 색이 전장 원소와 어긋나는 곳만. 비면 바닥 종류 그대로.
 @export var troop_floor: GroundHitKind
+## 이 원소를 입은 정예·중장이 친 순간의 붓 호 색 (36, TroopHitFx): 이미 쓰는 색표와 그 칸 이름 (core·body·deep). 비면 예전 크림빛.
+@export var hit_tone: FlowPaletteData
+@export var hit_shade: StringName = &"body"
 ## 이 무대 정예·중장의 제 붓 획 (35, EliteBrush): 베기·밀쳐내기·돌진·일섬. 비면 예전 그림.
 @export var elite: EliteBrushData
 
