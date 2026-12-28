@@ -171,8 +171,11 @@ func test_each_grunt_falls_to_his_own_thrust() -> void:
 	var painter: RefCounted = ev.show_node._ships
 	painter._march(-2.19)
 	painter._march(-2.05)
-	var first := _man(painter, foes[2])
-	assert_object(first).is_not_null()
+	var running := {}
+	for m: InfantryWallPlan.Man in painter.men:
+		if m.out and m.foe:
+			running[m] = m.foe
+	assert_int(running.size()).is_greater(0)
 	foes.append(_soldier(v.position + v.size * Vector2(0.35, 0.3)))
 	var fell := 0
 	for k in range(-122, 0):
@@ -190,7 +193,8 @@ func test_each_grunt_falls_to_his_own_thrust() -> void:
 			assert_bool(m.stood).is_true()
 			assert_int(Plan.pose(_scene(), m, u)).is_equal(Plan.Pose.THRUST)
 	assert_int(fell).is_equal(4)
-	assert_object(_man(painter, foes[2])).is_same(first)
+	for m: InfantryWallPlan.Man in running:
+		assert_int(m.foe).is_equal(running[m])
 
 
 ## 영웅이 먼저 쓰러뜨린 졸병 자리에는 헛창질하지 않는다. 너무 늦게 들어와 못 닿을 졸병도 (흙먼지만).
