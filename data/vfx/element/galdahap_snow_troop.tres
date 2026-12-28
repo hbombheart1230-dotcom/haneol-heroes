@@ -3,7 +3,6 @@
 ; 여진 중장·정예 눈 (12-21, 갈다합과 같은 원소, 사용자 12-18 '중장 정예도 같은 원소'): 예고 눈발 모임 · 내려찍기 눈발 · 당기기 눈 꼬임.
 ; 부채꼴(cone)은 비움 — 정예 초승달 그림을 그대로 두고 붓으로 그어지게만 (그림 그대로 규칙). 그림 갈아 끼우기 없음.
 
-[ext_resource type="Resource" path="res://data/vfx/hit/troop/gyeongbok.tres" id="troop_floor"]
 [ext_resource type="Resource" path="res://data/vfx/band/galdahap.tres" id="stage_band"]
 [ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="s_hit"]
 [ext_resource type="Resource" path="res://data/vfx/hit/tip_snow.tres" id="tip_snow"]
@@ -89,7 +88,6 @@ dust_tint = Color(0.95, 0.97, 1, 0.9)
 
 [resource]
 script = ExtResource("1_set")
-troop_floor = ExtResource("troop_floor")
 element = &"snow"
 move_ramp = ExtResource("r_move")
 tint_rest = true

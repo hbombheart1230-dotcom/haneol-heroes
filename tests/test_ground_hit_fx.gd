@@ -78,9 +78,9 @@ func after_test() -> void:
 	VfxRng.reset()  # 고정한 연출 난수를 다음 묶음에 넘기지 않는다
 
 
-## 34: 졸병 내려찍기 조각은 전장 원소 색. 바닥 종류 색이 맞는 곳(만주 흙 등)은 비워 둔다. 누런 조각이 원소와 어긋나는 전장에 없다.
+## 34: 졸병 내려찍기 조각은 전장 원소 색. 색이 맞는 곳(만주 흙 등)과 내려찍는 졸병이 없는 곳(경복궁: 모두 돌진)은 비워 둔다.
 func test_troop_floor_follows_the_stage_element() -> void:
-	var own := ["hansan_1592", "myeongnyang_1597", "four_garrisons_1443", "gyeongbokgung_1433", "yodong_402", "silla_relief_400"]
+	var own := ["hansan_1592", "myeongnyang_1597", "four_garrisons_1443", "yodong_402", "silla_relief_400"]
 	for id: String in STAGES:
 		GroundHitFx.stage = load("res://data/stages/%s.tres" % id) as StageTheme
 		var k := GroundHitFx.troop_kind()
@@ -97,7 +97,7 @@ func test_troop_floor_follows_the_stage_element() -> void:
 
 
 func test_troop_pieces_clear_in_time() -> void:
-	for f in ["hansan", "myeongnyang", "four_garrisons", "gyeongbok", "yodong", "silla"]:
+	for f in ["hansan", "myeongnyang", "four_garrisons", "yodong", "silla"]:
 		var fx := _fx()
 		var k := load("res://data/vfx/hit/troop/%s.tres" % f) as GroundHitKind
 		fx.hit(&"wood", Vector2.ZERO, 80.0, false, k)
