@@ -24,7 +24,11 @@ func _run() -> void:
 	VfxRng.seed_for_test(7)
 	if a.size() > 3:
 		SkillGrowthData.mode = int(a[3])
-		GameSettings.difficulty_id = [&"normal", &"hard", &"hell"][int(a[3])]  # 판이 설 때 이것으로 정해진다 (StageApply)
+	var scene := load("res://scenes/main.tscn") as PackedScene  # 쥐고 있는 동안 판 설정(RunConfig)은 한 벌
+	if a.size() > 3:  # 판이 서기 전에: 아직 안 열린 난이도도, 적 능력·성질·물결까지 그 단계로
+		var first := scene.instantiate()
+		first.run_config.difficulty_level = int(a[3])
+		first.free()
 	var main: Node = await ShotStage.open(self, StringName(OS.get_environment("HH_STAGE") if OS.has_environment("HH_STAGE") else "four_garrisons_1443"), &"sejong")
 	var p := main.get_node("Player") as Player
 	var sp := main.get_node("EnemySpawner") as EnemySpawner
@@ -37,6 +41,7 @@ func _run() -> void:
 	if main.call("is_choosing"):
 		(main.get("seal_choice") as SealChoice).pick(0)
 	paused = false
+	print("RD level %d mode %d" % [BossDraw.level_of(main), SkillGrowthData.mode])
 	sp.active = false
 	for e in sp.get_children():
 		if e is Enemy:
