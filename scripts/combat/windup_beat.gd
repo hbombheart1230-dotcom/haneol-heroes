@@ -37,8 +37,12 @@ static func frame(e: Enemy, anim: String) -> int:
 	var a := e.attack
 	if a.state == EnemyAttack.State.RECOVER:
 		return recover_frame(BossMotion.ratios(e).y, b[1], e.data.sprite_sheet.frame_count(anim))
-	var left := INF if charge_wait(e) else a.strike_left()
-	return b[0] if left == INF and a.windup_ratio() > 0.3 else windup_frame(minf(left, a._windup_total), LiveAttackMotion.strike_total(a), b[0], b[1], WindupBeatData.get_default())
+	var d := WindupBeatData.get_default()
+	var total := LiveAttackMotion.strike_total(a)  # 늦게 치기 한 박자 포함
+	var left := a.strike_left()
+	if charge_wait(e):
+		left = maxf(left, d.snap_sec + 0.001)  # 돌진: 뛰쳐나갈 때까지 젖힌 채 (제자리서 내려치지 않는다)
+	return windup_frame(left, total, b[0], b[1], d)
 
 
 ## 돌진 예고로 제자리에 서 있는 정예·중장인가 (대장은 제 동작이 따로 있다).
