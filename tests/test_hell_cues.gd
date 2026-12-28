@@ -199,7 +199,7 @@ func test_edge_mark_for_melee_only_when_it_reaches_the_hero() -> void:
 ## 그림자 사본: 치기 0.35초 전부터 치켜들고, 예고 소리는 내닫기 하나에 한 번. 피해·시각은 그대로.
 func test_shadow_copy_raises_and_sounds_before_it_strikes() -> void:
 	var p := _player()
-	var e := _enemy(SHADOW, 0)
+	var e := _enemy(SHADOW, 2)
 	e.target = p
 	var m := ShadowMirror.attach(e, SHADOW.mirror_copy)
 	m.set_physics_process(false)
@@ -207,14 +207,14 @@ func test_shadow_copy_raises_and_sounds_before_it_strikes() -> void:
 	var hp := p.health.current
 	m._on_dash_ended()
 	var seen: Array = []
-	for i in 60:
+	for i in 80:
 		m._physics_process(0.01)
 		seen.append(m._cue)
 	assert_int(m.cues).is_equal(1)
-	assert_float(seen[10]).is_equal(0.0)  # 아직 0.39초 남음
-	assert_float(seen[20]).is_greater(0.0)
-	assert_float(seen[45]).is_greater(seen[20])
-	assert_float(seen[59]).is_equal(0.0)  # 친 뒤
+	assert_float(seen[30]).is_equal(0.0)  # 아직 0.39초 남음
+	assert_float(seen[40]).is_greater(0.0)
+	assert_float(seen[65]).is_greater(seen[40])
+	assert_float(seen[79]).is_equal(0.0)  # 친 뒤
 	assert_int(hp - p.health.current).is_equal(SHADOW.mirror_copy.damage)
 
 
@@ -222,13 +222,13 @@ func test_shadow_copy_raises_and_sounds_before_it_strikes() -> void:
 func test_shadow_copy_cues_every_dash_in_time() -> void:
 	for gap: int in [12, 25]:
 		var p := _player()
-		var e := _enemy(SHADOW, 0)
+		var e := _enemy(SHADOW, 2)
 		e.target = p
 		var m := ShadowMirror.attach(e, SHADOW.mirror_copy)
 		m.set_physics_process(false)
 		m._physics_process(0.01)
 		var at: Array = []
-		for i in 80:
+		for i in 100:
 			if i == 0 or i == gap:
 				m._on_dash_ended()
 			var was := m.cues
@@ -236,20 +236,20 @@ func test_shadow_copy_cues_every_dash_in_time() -> void:
 			if m.cues > was:
 				at.append(i)
 		assert_int(at.size()).override_failure_message(str(at)).is_equal(2)  # 둘 다 첫 것이 치기 전이라 소리도 둘
-		assert_int(at[0]).is_between(14, 17)
+		assert_int(at[0]).is_between(34, 37)
 		assert_int(at[1] - at[0]).is_between(gap - 1, gap + 1)
 
 
 func test_shadow_copy_is_quiet_when_the_hero_is_far_or_just_hit() -> void:
 	var p := _player()
-	var e := _enemy(SHADOW, 0)
+	var e := _enemy(SHADOW, 2)
 	e.target = p
 	var m := ShadowMirror.attach(e, SHADOW.mirror_copy)
 	m.set_physics_process(false)
 	m._physics_process(0.01)
 	m._on_dash_ended()
 	p.global_position += Vector2(400, 0)
-	for i in 30:
+	for i in 50:
 		m._physics_process(0.01)
 	assert_int(m.cues).is_equal(0)
 	assert_float(m._cue).is_greater(0.0)  # 몸짓은 보인다
