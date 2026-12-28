@@ -34,22 +34,23 @@
     },
     {
       "key": "attack",
-      "src": "Thrust_Slash",
-      "from": "res://assets/models/meshy/waegun_soldier/animated_extra1.glb",
+      "src": "Heavy_Hammer_Swing",
       "frames": 6,
       "fps": 10.0,
       "loop": false,
-      "strike": 2.1,
+      "from": "res://assets/models/meshy/waegun_heavy/animated.glb",
+      "strike": 1.51,
       "times": [
-        1.45,
-        1.65,
-        1.8,
-        2.1,
-        2.3,
-        2.6
+        0.5,
+        0.88,
+        1.12,
+        1.36,
+        1.51,
+        1.62
       ],
-      "yaw": 180,
-      "aim": true
+      "frame": 288,
+      "aim": true,
+      "lift": -0.02
     },
     {
       "key": "hit",
