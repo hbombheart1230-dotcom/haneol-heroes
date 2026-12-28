@@ -39,8 +39,9 @@ static func blank() -> Dictionary:
 
 
 func _wave() -> String:
-	if not _p.get_tree().get_nodes_in_group(Enemy.BOSS_GROUP).is_empty():
-		return "boss"
+	for o: Node in _p.get_tree().get_nodes_in_group(Enemy.BOSS_GROUP):  # 중장도 이 무리에 드니 진짜 대장만 (넷째 물결이 대장전으로 적히던 것)
+		if (o as Enemy) != null and (o as Enemy).data != null and (o as Enemy).data.is_boss:
+			return "boss"
 	var sp := _p.get_parent().get_node_or_null("EnemySpawner") as EnemySpawner
 	return "w%d" % (sp.waves.index + 1) if sp and sp.waves else "-"
 
