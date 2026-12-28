@@ -1,0 +1,44 @@
+{
+  "name": "ally_joseon_run",
+  "model": "res://assets/live3d/yodong_rider/model.scn",
+  "ortho_size": 2.4,
+  "frame": 192,
+  "style": "ink",
+  "ink": {
+    "inner_line": 0.1,
+    "line_px": 1.6,
+    "wash_amount": 0.5,
+    "grain": 0.05
+  },
+  "lossy_quality": 0.5,
+  "dirs": 1,
+  "dir_first": 6,
+  "anims": [
+    {
+      "key": "run",
+      "frames": 12,
+      "fps": 16.0,
+      "loop": true,
+      "src": "run2",
+      "from": "res://assets/live3d/biryeo_soldier/anims/run2.res"
+    }
+  ],
+  "recolor": {
+    "cloth_stops": [
+      "#1a0d0a",
+      "#4a2218",
+      "#8a4a34",
+      "#d9b9a0"
+    ],
+    "stops": [
+      "#1a0d0a",
+      "#4a2218",
+      "#8a4a34",
+      "#d9b9a0"
+    ],
+    "mix": 0.9,
+    "gain": 1.15,
+    "contrast": 1.15
+  },
+  "_note": "33 4군 숲 매복: 요동 기수 몸 + 비려 병사 run2, 뒷모습(위) 달리기 12칸 한 줄, 짙은 붉은 갈색 옷감 (조선 두정갑 느낌). 옆모습 줄은 치마가 띠처럼 퍼져 안 씀."
+}

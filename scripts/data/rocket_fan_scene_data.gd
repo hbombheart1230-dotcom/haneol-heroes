@@ -1,0 +1,54 @@
+class_name RocketFanSceneData
+extends SetPieceSceneData
+## 경복궁 1433 주화 (33, 아군 지원 ㉡): 영웅 뒤 아래 가운데에서 주화(로켓 화살)가 부채꼴로 왼쪽 → 오른쪽으로 차례로 날아가고, 연기 줄이 부챗살로 남는다. 마지막엔 온 부채가 한꺼번에.
+## 주화 한 발씩 떠나는 때·길의 흔들림·흔들리는 빠르기·연기 꼬리 길이가 다르고, 몇 발은 비뚤게 간다. 판정은 같은 부채(SetPieceFan): 주화가 지나는 자리의 졸병이 맞는 때에 쓰러진다.
+## 새 그림 없음 (먹 획 대 + 불꼬리 + 흰 연기 띠). 그리기 호출은 종류(연기·몸·불꼬리)별 한 번.
+
+@export var rockets: int = 54  ## 쓸어 가는 부채의 주화 수
+@export var finale: int = 30  ## 마지막에 한꺼번에 나가는 주화 수
+@export var finale_u: float = -0.5  ## 한꺼번에 나가는 때
+@export var finale_spread: float = 0.1  ## 한꺼번에여도 발마다 흩어지는 때 (초, ±)
+@export var origin: Vector2 = Vector2(0.5, 1.06)  ## 떠나는 자리 (화면 몫)
+@export var fan_from_deg: float = -168.0
+@export var fan_to_deg: float = -12.0
+@export var speed: float = 2.3  ## 날아가는 빠르기 (화면 폭 / 초)
+@export var reach_w: float = 1.7  ## 이만큼(화면 폭) 가면 사라진다
+@export var wobble: float = 26.0  ## 길이 좌우로 흔들리는 크기 (px, 발마다 달라짐)
+@export var wobble_hz: Vector2 = Vector2(5.0, 11.0)
+@export var crooked_share: float = 0.18  ## 비뚤게 가는 주화 몫
+@export var crooked_deg: float = 11.0
+@export var jitter_deg: float = 3.0  ## 발마다 방향이 흩어지는 폭 (±)
+@export var rocket_len: Vector2 = Vector2(84.0, 112.0)
+@export var rocket_width: float = 6.5
+@export var rocket_tex: Texture2D  ## 대 (brush_line)
+@export var shaft_color: Color = Color(0.82, 0.7, 0.5, 1.0)
+@export var tube_color: Color = Color(0.7, 0.2, 0.12, 1.0)  ## 화약통 (대의 앞쪽 3분의 1)
+@export var flame_tex: Texture2D  ## 불꼬리 (brush_splat)
+@export var flame_color: Color = Color(1.0, 0.62, 0.2, 0.95)
+@export var flame_size: float = 46.0
+
+@export_group("연기")
+@export var smoke_tex: Texture2D  ## 흰 연기 띠 (ink_wash)
+@export var smoke_color: Color = Color(0.95, 0.94, 0.9, 0.55)
+@export var smoke_life: Vector2 = Vector2(0.5, 0.9)  ## 연기 꼬리가 남는 시간 (초, 발마다)
+@export var smoke_width: Vector2 = Vector2(5.0, 11.0)  ## 반폭
+@export var smoke_points: int = 10
+@export var shake: float = 0.2  ## 쓸기 시작과 마지막 한꺼번에에 한 번씩
+@export var seed_value: int = 1433
+@export var after: float = 0.6
+
+
+func painter() -> String:
+	return "res://scripts/world/hazards/rocket_fan_painter.gd"
+
+
+func after_time() -> float:
+	return after
+
+
+func warm_textures() -> Array[Texture2D]:
+	var out: Array[Texture2D] = []
+	for t in [rocket_tex, flame_tex, smoke_tex]:
+		if t:
+			out.append(t)
+	return out

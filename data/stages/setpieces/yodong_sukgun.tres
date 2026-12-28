@@ -2,9 +2,22 @@
 
 ; 요동 402 역사 장면 (12-16 안 가): 숙군성 — 고구려군이 치자 후연 평주자사 모용귀가 성을 버리고 달아남. 우두머리 첫 무력화 틈에 성벽 궁수 화살 비, 우두머리 0.
 [ext_resource type="Script" path="res://scripts/data/battle_event_data.gd" id="1_ev"]
-[ext_resource type="Resource" path="res://data/vfx/ally/ally_spark.tres" id="2_hit"]
-[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/yodong_wall_archers.tres" id="3_show"]
+[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/yodong_arrow_rain.tres" id="3_show"]
+[ext_resource type="Script" path="res://scripts/data/set_piece_sweep_data.gd" id="4_sw"]
+[ext_resource type="Script" path="res://scripts/data/set_piece_stroke.gd" id="5_st"]
 [ext_resource type="Texture2D" path="res://assets/ui/ally_call/yodong_sukgun.png" id="call_icon"]
+
+[sub_resource type="Resource" id="Rain"]
+script = ExtResource("5_st")
+points = PackedVector2Array(0.5, -0.1, 0.5, 1.1)
+smooth = false
+from_u = -1.7
+to_u = -0.2
+
+[sub_resource type="Resource" id="Sweep"]
+script = ExtResource("4_sw")
+strokes = Array[ExtResource("5_st")]([SubResource("Rain")])
+fell_dir = Vector2(0, 1)
 
 [resource]
 script = ExtResource("1_ev")
@@ -21,7 +34,7 @@ aim = 1
 from_wave = -1
 rest_after = 4.0
 warn_sfx = &""
-fill_alpha = Vector2(0.06, 0.2)
+fill_alpha = Vector2(0, 0)
 warn_color = Color(0.3, 0.46, 0.78, 1)
 rim_alpha = 0.0
 enemy_damage = 60
@@ -32,7 +45,7 @@ enemy_push = 0.0
 boss_clear = 130.0
 strike_sfx = &"e_bow"
 strike_pitch = 0.9
-strike_vfx = ExtResource("2_hit")
+sweep = SubResource("Sweep")
 show = ExtResource("3_show")
 call_icon = ExtResource("call_icon")
 call_name = "숙군성 화살 비"
