@@ -26,3 +26,13 @@ func test_run_adds_a_hidden_view_and_frees_it() -> void:
 	assert_int(host.get_child_count()).is_equal(1)
 	assert_bool(host.get_child(0) is SubViewport).is_true()
 	host.free()
+
+
+func test_grid_and_card_stay_inside_the_hidden_view() -> void:
+	var half := float(FxWarmup.SIZE_PX) * 0.5
+	var last := PickFirstDraw.GRID_FROM + Vector2(PickFirstDraw.GRID_COLS - 1, PickFirstDraw.GRID_COLS - 1) * PickFirstDraw.GRID_STEP + Vector2(4, 4)
+	assert_float(absf(PickFirstDraw.GRID_FROM.x)).is_less_equal(half)
+	assert_float(last.x).is_less_equal(half)
+	assert_float(last.y).is_less_equal(half)
+	assert_float(PickFirstDraw.CARD.position.x).is_greater_equal(-half)
+	assert_float(PickFirstDraw.CARD.end.x).is_less_equal(half)

@@ -7,10 +7,15 @@ extends Node2D
 
 ## 한 틀에 처음 그리는 그림 수 (한 틀에 몰리지 않게).
 const PER_FRAME := 3
-const CARD := Rect2(-24, -24, 24, 32)
+## 숨은 화면(256px) 가운데가 원점 (_process): 화면 밖은 그리기에서 빠지므로 모두 안쪽에.
+const CARD := Rect2(-12, -16, 24, 32)
+const GRID_FROM := Vector2(-120, -120)
+const GRID_COLS := 40
+const GRID_STEP := 6.0
 
 var _pics: Array[Texture2D] = []
 var _forms: Array[UpgradeDef] = []
+var _build: RunBuild  # 기술 그림을 쓰는 변형·짝패도 같은 길로 (제 그림 없는 패)
 var _at := 0
 ## 바로 앞 틀에 그린 그림 이름 (최대 셋): 느린 틀 기록(FrameLogExtra first_pics)이 읽는다. 다 그리면 비운다.
 static var drawn := PackedStringArray()
@@ -24,6 +29,8 @@ static func run(parent: Node, hero: HeroData) -> void:
 	n._pics = SheetPreload.live_textures()
 	n._pics.append_array(card_pictures(hero))
 	n._forms = special_cards(hero)
+	n._build = RunBuild.new()
+	n._build.hero = hero
 	if n._pics.is_empty() and n._forms.is_empty():
 		n.free()
 		return
@@ -55,10 +62,18 @@ static func special_cards(hero: HeroData) -> Array[UpgradeDef]:
 
 
 func _process(_dt: float) -> void:
-	queue_redraw()
+	var vp := get_viewport()
+	if vp is SubViewport:  # FxWarmupLayer와 같이 가운데에 둔다 (화면 밖은 그리기에서 빠진다)
+		position = Vector2(vp.size) * 0.5
 	if _at >= _pics.size() + 2:
 		drawn = PackedStringArray()
 		get_parent().queue_free()  # 숨은 화면째 지운다
+		return
+	queue_redraw()
+
+
+func _exit_tree() -> void:
+	drawn = PackedStringArray()
 
 
 func _draw() -> void:
@@ -71,10 +86,10 @@ func _draw() -> void:
 		if drawn.size() < 3:
 			drawn.append(tex.resource_path.get_file() if tex != null and tex.resource_path != "" else "tex%d" % _at)
 		if tex != null:
-			draw_texture_rect(tex, Rect2(Vector2(-40, -40) + Vector2(_at % 8, _at / 8) * 5.0, Vector2(4, 4)), false)
+			draw_texture_rect(tex, Rect2(GRID_FROM + Vector2(_at % GRID_COLS, (_at / GRID_COLS) % GRID_COLS) * GRID_STEP, Vector2(4, 4)), false)
 	if _at >= _pics.size():
 		for u in _forms:  # 변형·짝패 제 그림: 실제 패 그림과 같은 다각형 길
 			if drawn.size() < 3:
 				drawn.append(String(u.id))
-			FormPairArt.draw(self, null, u, CARD, 0.012)
+			FormPairArt.draw(self, _build, u, CARD, 0.012)
 		_at += 1
