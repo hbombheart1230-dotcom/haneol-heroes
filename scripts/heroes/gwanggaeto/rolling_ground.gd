@@ -1,22 +1,22 @@
 class_name RollingGround
 extends RefCounted
-## 정복자 쓸어버리기 '번지는 땅'의 그림 (33): 갈라진 땅의 큰 판이 안쪽 둘, 바깥 셋 차례로 크게 들렸다 떨어진다. 갈수록 크고 높다. 들린 면은 밝은 흙빛.
+## 정복자 쓸어버리기 '번지는 땅'의 그림 (33): 갈라진 땅의 큰 판이 옥새 양옆 둘, 그 바깥 위쪽 둘 차례로 크게 들렸다 떨어진다. 갈수록 크고 높다. 들린 면은 밝은 흙빛.
 ## 줄이 서는 때 = 물결의 피해가 그 줄을 지나는 때 (ConquerorSkill.HeaveRun과 같은 속도). 그물·셰이더는 짝패 무너지는 땅의 것 (BrokenGroundFx), 그리기 하나.
 ## 그림뿐, 난수 없는 셈 (시험).
 
-const BANDS: Array[Vector2] = [Vector2(0.2, 0.52), Vector2(0.5, 0.9)]  ## 줄마다 판을 이루는 칸의 가운데가 놓이는 데 (맞는 끝의 몫)
-const MIDS: Array[float] = [0.36, 0.7]
-## 줄마다 큰 판의 가운데 쪽(도, -90 = 화면 위)과 바닥의 칸 몇을 한 덩어리로 드는가: 옥새가 누른 아래쪽은 비워 둔다.
-const TURNS: Array[Array] = [[-148.0, -36.0], [-168.0, -104.0, -22.0]]
-const MANY: Array[Array] = [[2, 3], [4, 5, 3]]
+const BAND := Vector2(0.5, 0.97)  ## 판을 이루는 칸의 가운데가 놓이는 데 (맞는 끝의 몫): 그 안은 가운데에 찍힌 옥새의 땅
+const MIDS: Array[float] = [0.7, 0.8]
+## 줄마다 큰 판의 가운데 쪽(도, -90 = 화면 위)과 바닥의 칸 몇을 한 덩어리로 드는가. 아래쪽은 비운다: 거기 선 판은 옥새의 아랫변을 가린다.
+const TURNS: Array[Array] = [[170.0, 10.0], [-125.0, -55.0]]
+const MANY: Array[Array] = [[3, 3], [4, 4]]
 const TRY := 10      ## 판 하나에 견주어 보는 칸
 const INSIDE := 8.0  ## 판의 축이 변에서 떨어지는 거리 (px)
-const HIGH: Array[float] = [56.0, 98.0]  ## 줄마다 서는 높이 (px): 바깥 줄이 주연. 더 높으면 (150) 나무 그루터기로 보였다
+const HIGH: Array[float] = [80.0, 98.0]  ## 줄마다 서는 높이 (px): 위쪽이 주연. 더 높으면 (150) 나무 그루터기로 보였다
 const CRUMBS := 3    ## 판마다 옆면에서 떨어지는 흙덩이
 const RISE := 0.07
 const HOLD := 0.2    ## 서기 시작해서 넘어가기까지 (초): 바깥 줄이 설 때 안쪽 줄은 눕는다
 const DROP := 0.1
-const CLEAR := 6.0   ## 옥새 둘레의 빈틈 (px)
+const NICK := 60.0   ## 이보다 작게 (px²) 옥새에 걸친 칸은 들어도 티가 안 난다
 const GLINT := 0.6   ## 서는 순간 깨진 가장자리를 스치는 빛 (짝패가 1)
 static var _last: WeakRef  # 마지막으로 세운 판들
 
@@ -44,7 +44,7 @@ static func _start(reach: float, time: float, seal: Rect2, mark: float) -> Rolli
 	r._cells = GwQuakeCells.new(mark)
 	r._reach = reach
 	r._time = time
-	r._hole = seal.grow(CLEAR) if seal.has_area() else Rect2()
+	r._hole = seal
 	return r
 
 
@@ -59,10 +59,10 @@ static func ready_for(ctx: SkillContext, ground: GwQuakeGround, time: float) -> 
 
 ## 판 하나를 셈한다. 더 할 것이 없으면 false.
 func step() -> bool:
-	if _row >= BANDS.size():
+	if _row >= MIDS.size():
 		return false
 	if _i == 0:
-		_all = _cells.between(BANDS[_row].x * _reach, BANDS[_row].y * _reach)
+		_all = _cells.between(BAND.x * _reach, BAND.y * _reach)
 	var p := _plate(_cells, _all, _used, _hole, _row, _i, _reach)
 	if p:
 		p.when = maxf(_time * p.at.length() / _reach - RISE * 0.6 + 0.02 * _odd(_row + 1, _i), 0.0)  # 피해가 그 판을 지나는 때에 거의 다 서 있다
@@ -110,12 +110,21 @@ static func _plate(cells: GwQuakeCells, all: Array[Vector2i], used: Dictionary, 
 
 ## 이 칸을 들어도 되나: 맞는 끝 안이고 옥새가 누른 네모에 안 걸린다.
 static func _free(poly: Array, hole: Rect2, reach: float) -> bool:
-	var box := Rect2(poly[0][0], Vector2.ZERO)
+	var shape := PackedVector2Array()
 	for v: Array in poly:
 		if (v[0] as Vector2).length() > reach * 0.985:
 			return false
-		box = box.expand(v[0])
-	return not hole.has_area() or not box.intersects(hole)
+		shape.append(v[0])
+	if not hole.has_area():
+		return true
+	for side: Array in [[hole.position, Vector2.LEFT], [hole.position, Vector2.UP], [hole.end, Vector2.RIGHT], [hole.end, Vector2.DOWN]]:
+		shape = BrokenGround._cut(shape, side[0], side[1])
+		if shape.size() < 3:
+			return true
+	var area := 0.0
+	for i in shape.size():
+		area += shape[i].cross(shape[(i + 1) % shape.size()]) * 0.5
+	return absf(area) < NICK
 
 
 ## -1~1의 고른 어긋남 (난수 아님).

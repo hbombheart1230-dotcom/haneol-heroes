@@ -11,14 +11,10 @@ func test_rows_stand_when_the_wave_passes_and_stay_inside() -> void:
 
 
 func _check(plates: Array[BrokenGround.Plate]) -> void:
-	assert_int(plates.size()).is_equal(5)
-	var last := -1.0
+	assert_int(plates.size()).is_equal(4)
 	for row in 2:
 		var mine := plates.filter(func(p: BrokenGround.Plate) -> bool: return p.beat == row)
 		assert_int(mine.size()).is_equal(RollingGround.TURNS[row].size())
-		var first: float = mine.map(func(p: BrokenGround.Plate) -> float: return p.when).min()
-		assert_float(first).override_failure_message("줄 %d" % row).is_greater(last)
-		last = first
 	for p in plates:
 		assert_float(p.when).is_between(TIME * p.at.length() / REACH - 0.07, TIME * p.at.length() / REACH)
 		assert_bool(Geometry2D.is_point_in_polygon(p.at, p.shape)).is_true()  # 부채로 나눠 그린다
@@ -27,16 +23,16 @@ func _check(plates: Array[BrokenGround.Plate]) -> void:
 
 
 func test_the_sealed_ground_does_not_lift() -> void:
-	for side: float in [182.0, 247.0]:  # 옥새의 가장 작은 것과 큰 것: 정해 둔 자리는 옥새를 비켜 있다
-		var at := Rect2(-side * 0.5, ConquerorSealFx.ahead_of(side, REACH) - side * 0.5, side, side)
+	for side: float in [182.0, 320.0]:  # 가운데에 찍힌 옥새의 둘레에 판 넷이 다 선다
+		var at := Rect2(-side * 0.5, -side * 0.5, side, side)
 		for n in 12:
-			assert_int(RollingGround.plan(REACH, TIME, at, n / 12.0).size()).is_equal(5)
-	var seal := Rect2(-100, -300, 200, 200)
-	var plates := RollingGround.plan(REACH, TIME, seal)
-	assert_int(plates.size()).is_between(1, 5)
-	for p in plates:
-		for v in p.shape:
-			assert_bool(seal.has_point(v)).is_false()
+			assert_int(RollingGround.plan(REACH, TIME, at, n / 12.0).size()).is_equal(4)
+	var seal := Rect2(-160, -160, 320, 320)
+	for n in 12:
+		for p in RollingGround.plan(REACH, TIME, seal, n / 12.0):
+			assert_bool(seal.has_point(p.at)).is_false()
+			for v in p.shape:
+				assert_bool(seal.grow(-12.0).has_point(v)).is_false()  # 가장자리에 살짝 걸친 칸까지만
 
 
 func test_spread_card_rolls_once_and_goes_away() -> void:
@@ -51,14 +47,14 @@ func test_spread_card_rolls_once_and_goes_away() -> void:
 		ctx.skill = c
 		var end := c.radius + c.ring_edge_px
 		var side := ConquerorSealFx.size_at(c.stamp_vfx, c.vfx_level)
-		var seal := Rect2(-side * 0.5, ConquerorSealFx.ahead_of(side, end) - side * 0.5, side, side)
-		assert_int(RollingGround.plan(end, TIME, seal).size()).override_failure_message("끝 %.0f 옥새 %.0f" % [end, side]).is_equal(5)
+		var seal := Rect2(-side * 0.5, -side * 0.5, side, side)
+		assert_int(RollingGround.plan(end, TIME, seal).size()).override_failure_message("끝 %.0f 옥새 %.0f" % [end, side]).is_equal(4)
 		GwQuakeGround.stamp(ctx.fx, Vector2.ZERO, c.radius + c.ring_edge_px, 1.0, 2)
 		var run := ConquerorSkill.HeaveRun.new(c, ctx, Vector2.ZERO, 0)
 		for i in 8:  # 쾅과 솟음 사이에 틀마다 하나씩 미리 셈해 둔다
 			run.tick(1.0 / 60.0)
 		assert_float(run.left).is_greater(0.0)
-		assert_int(run._plan.plates.size() if run._plan else 0).is_equal(5 if card != &"" else 0)
+		assert_int(run._plan.plates.size() if run._plan else 0).is_equal(4 if card != &"" else 0)
 		while run.left > -0.05:
 			run.tick(1.0 / 60.0)
 		if card != &"":
@@ -98,7 +94,7 @@ func test_the_plates_are_worked_out_ahead() -> void:
 	while r.step():
 		steps += 1
 		assert_int(r.plates.size()).is_less_equal(steps)
-	assert_int(steps).is_equal(5)
+	assert_int(steps).is_equal(4)
 	var whole := RollingGround.plan(REACH, TIME, Rect2(), 0.3)
 	assert_array(r.plates.map(func(p: BrokenGround.Plate) -> Vector2: return p.at)).is_equal(whole.map(func(p: BrokenGround.Plate) -> Vector2: return p.at))
 

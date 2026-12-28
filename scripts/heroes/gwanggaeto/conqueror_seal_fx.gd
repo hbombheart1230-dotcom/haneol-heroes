@@ -17,8 +17,7 @@ const COOL := 0.5     ## 식는 시간: 밝은 판이 그대로 남지 않는다
 const STAY := 0.75    ## 마지막으로 눌린 뒤 자국이 버티는 시간
 const FADE := 0.35
 const SQUARE := 0.7   ## 그림에서 옥새 네모의 몫 (둘레 번개 금은 뺀다)
-const SIZE := [1.0, 1.12, 1.24, 1.36, 1.4]  ## 넓게 장 수마다 (32의 크기 그대로, 하나와 둘이 같던 것만 고름)
-const AHEAD := 0.72   ## 가운데가 영웅의 발보다 화면 아래로 나온 몫: 0.47도 王의 윗획이 발과 맞음 획에 가려 土로 읽혔다. 맞는 넓이를 넘으면 그만큼 덜 (ahead_of)
+const SIZE := [1.48, 1.57, 1.66, 1.75, 1.83]  ## 넓게 장 수마다. 가운데에 선 영웅 둘레로 네모와 가로획 셋의 양 끝이 다 나오는 크기 (사용자 12-28 "가운데 찍혀야")
 
 var center := Vector2.ZERO  # 내리찍은 자리
 var size := 180.0
@@ -37,7 +36,7 @@ var _mat: ShaderMaterial
 
 
 ## k 0 = 첫 쿵 → 1 = 쾅. 첫 쿵은 새로 찍고 (앞 옥새는 걷는다), 뒤의 쿵은 그 옥새를 더 누른다.
-static func stamp(ctx: SkillContext, d: SkillVfxData, center: Vector2, k: float, level: int, reach: float = INF) -> ConquerorSealFx:
+static func stamp(ctx: SkillContext, d: SkillVfxData, center: Vector2, k: float, level: int) -> ConquerorSealFx:
 	if d == null or d.decal == null or ctx.fx == null or ctx.player == null or not ctx.player.is_inside_tree() or Feedback.instance == null:
 		return null
 	var live := find(ctx, center)
@@ -51,7 +50,7 @@ static func stamp(ctx: SkillContext, d: SkillVfxData, center: Vector2, k: float,
 		live.center = center
 		live.size = size_at(d, level)
 		live._tex = d.decal
-		ctx.add_to_world(live, center + Vector2(0.0, ahead_of(live.size, reach)))
+		ctx.add_to_world(live, center)  # 갈라짐의 한가운데 그대로)
 	live.press(k)
 	return live
 
@@ -59,11 +58,6 @@ static func stamp(ctx: SkillContext, d: SkillVfxData, center: Vector2, k: float,
 ## 네모 한 변 (px, 순수): 넓게 장마다 커진다, 0장이 가장 작다.
 static func size_at(d: SkillVfxData, level: int) -> float:
 	return d.decal_size * SQUARE * SIZE[mini(SkillGrowthData.get_default().wide_cards(level), SIZE.size() - 1)]
-
-
-## 가운데를 발에서 내릴 px (순수): 아랫변이 땅이 갈라지는 끝(reach) 밖으로 나가지 않는 데까지.
-static func ahead_of(side: float, reach: float) -> float:
-	return minf(side * AHEAD, reach - side * 0.5)
 
 
 static func _all(ctx: SkillContext) -> Array[ConquerorSealFx]:
@@ -123,7 +117,7 @@ func _process(delta: float) -> void:
 		if _born < CONTACT:
 			return
 		visible = true
-		_slam = SealSlamFx.spawn(self, size)
+		_slam = SealSlamFx.spawn(self, size, true)
 	else:
 		_t += delta
 	if _t >= STAY + FADE:
