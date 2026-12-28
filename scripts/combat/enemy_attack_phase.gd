@@ -166,8 +166,10 @@ static func land(a: EnemyAttack, player: Player) -> EnemyAttack.Result:
 		a.basic.on_strike(a.age)
 	if a.data.reuse_after > 0.0:  # 다시 쓰기 기다림 (열쇠는 기술 이름 — 이름 하나에 기다림 하나, 기다림이 있는 수가 칠 때만 적는다)
 		a.used_at[BossPatternPicker.key_of(a.data)] = a.age
+	a.last_kind = BossPatternPicker.shape_of(a.data)
+	a.last_struck = a.data
 	if r != EnemyAttack.Result.LAUNCHED:
-		_struck(a)
+		a.strikes += 1  # 친 횟수는 BossFrame 쉼이 본다 (달리는 돌진은 닿거나 끝날 때, settle_run)
 	return r
 
 
@@ -180,10 +182,4 @@ static func settle_run(a: EnemyAttack, r: EnemyAttack.Result) -> void:
 		if a.data.follow_if_evaded:
 			a._skip_follow = true
 			a._cooldown = maxf(a.data.cooldown - a._since_strike, 0.0)
-	_struck(a)
-
-
-static func _struck(a: EnemyAttack) -> void:
-	a.strikes += 1  # 친 횟수는 BossFrame 쉼이 본다
-	a.last_kind = BossPatternPicker.shape_of(a.data)
-	a.last_struck = a.data
+	a.strikes += 1
