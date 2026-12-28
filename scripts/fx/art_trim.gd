@@ -46,6 +46,12 @@ static func strokeless(s: BossElementSet, d: EnemyAttackData) -> bool:
 	return listed(s, d) and not s.trim.strokes
 
 
+## 층째 움직이는 기술인가 (밀어내기·도끼 내려찍기).
+static func moving(fx: EnemyFxSet, d: EnemyAttackData) -> bool:
+	var t := trims(fx, d)
+	return t != null and t.motions.has(BossElementFx.move_id(d))
+
+
 ## 층 전체를 공격 자리(at)를 가운데로 움직인다 (ArtMotionData). null이면 제자리.
 static func _move(dec: VfxDecals, at: Vector2, m: ArtMotionData) -> void:
 	if dec == null:

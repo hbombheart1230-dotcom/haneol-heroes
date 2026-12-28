@@ -118,6 +118,10 @@ func test_the_ground_answers_at_the_body_not_at_the_lane_end() -> void:
 		if r.burst:
 			break
 	assert_int(_count(get_tree().root, "BossHitFx")).is_equal(1)
+	for i in 60:  # 다 미끄러질 때까지 두 번째는 없다 (공통 박자 SlamBeat와 겹치지 않게)
+		e._physics_process(DT)
+	ChargeFx.stood(e, r)
+	assert_int(_count(get_tree().root, "BossHitFx")).is_equal(1)
 	Feedback.instance = was
 	EnemyFxSet.stage_now = home
 
@@ -131,7 +135,9 @@ func _count(n: Node, kind: String) -> int:
 
 ## 기마는 제 그림(RiderFx)이 있으니 공용 터짐은 없다.
 func test_riders_use_their_own() -> void:
-	assert_bool(_launched("fg_rider", Vector2(0, 260)).charge_run.burst).is_true()
+	var e := _launched("fg_rider", Vector2(0, 260))
+	assert_bool(e.charge_run.burst).is_true()
+	assert_bool(SlamBeat._bare_charge(e, e.attack.data)).is_false()  # 공통 땅 울림도 두 번 안 난다
 
 
 ## 달리다 기절: 터짐 없이, 기절이 풀리기를 기다리지 않고 다음 틱에 한 번만 빗나감으로 맺는다.

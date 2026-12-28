@@ -8,6 +8,7 @@ static func on_died(e: Enemy) -> void:
 		e.data.voice.say(e, &"death")
 	if e.attack:
 		e.attack.cancel()
+	e._stop_charge()  # 달리다 죽은 몸은 그 자리에 선다 (돌진 트윈이 시체를 띠 끝까지 끌고 가던 것) — 쓰러짐·날려감 전에
 	if e.brain:
 		e.brain.forget()
 	e.remove_from_group(Enemy.GROUP)

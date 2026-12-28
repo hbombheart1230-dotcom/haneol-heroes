@@ -54,6 +54,14 @@ static func adopt(d: SkillVfxData, key: String) -> void:
 	_adopted.append(d.get_instance_id())
 
 
+## 들인 그림 하나를 다시 내보낸다 (잠깐 들인 것, StrikeLead).
+static func release(d: SkillVfxData) -> void:
+	var i := _adopted.find(d.get_instance_id()) if d else -1
+	if i >= 0:
+		_adopted.remove_at(i)
+		_vfx.erase(d.get_instance_id())
+
+
 ## 이미 놓인 그림 조각의 번호를 버린다 (적장 사냥: 한 판에 대장이 수십 번 바뀌어 목록이 계속 길어졌다). 살아 있는 것은 그대로.
 static func prune() -> void:
 	for i in range(_adopted.size() - 1, -1, -1):

@@ -26,6 +26,7 @@ stretch = 2.0
 color = Color(0.62, 0.78, 1, 1)
 color_end = Color(0.06, 0.06, 0.08, 0)
 decal = ExtResource("t_spin")
+paint_sweep = 1.0
 decal_size = 500
 decal_grow = 1.1
 decal_time = 0.85

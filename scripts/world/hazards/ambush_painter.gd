@@ -1,6 +1,6 @@
 extends SetPiecePainter
-## 4군 숲 매복 (33, AmbushSceneData): 양옆 숨는 곳(구역마다 다름, AmbushCovers)이 흔들림 → 숨 멈춤 → 군사들이 튀어나와 저마다 한 적을 벰 → 칼을 메고 반대쪽으로.
-## 군사는 땅에 붙어 있다 (처음 화면 자리에 박음). 군사는 셋(칼·창·큰 칼), 자세도 셋(달려나옴·벰·돌아감). 그리기: 그림자·먼지·군사·칼 붓획 각각 한 번 + 숨는 곳 그림마다 한 번.
+## 4군 숲 매복 (33, AmbushSceneData): 양옆 숨는 곳(구역마다 다름, AmbushCovers)이 흔들림 → 숨 멈춤 → 군사들이 튀어나와 저마다 한 적 앞에 멈춰 벰 → 다시 차고 나가 반대쪽으로.
+## 군사는 땅에 붙어 있다 (처음 화면 자리에 박음). 달리기는 RunGait: 나간 거리로 칸을 넘기고 닿은 발은 땅에 박는다. 군사는 셋(칼·창·큰 칼). 그리기: 그림자·먼지·군사·칼 붓획 각각 한 번 + 숨는 곳 그림마다 한 번.
 
 const FAR := 1.0e9
 
@@ -12,6 +12,8 @@ var _cuts := SetPieceBatch.new()
 var _covers: AmbushCovers
 var _hidden := false  ## 숨는 곳 자리를 잡았나
 var _men: Array[AmbushPlan.Man] = []
+var _gaits: Array[RunGait] = []
+var _cut := PackedInt32Array()  ## 앞 틀에 베던 칸 (-1 = 달림)
 var _at := PackedVector2Array()  ## 이 틀의 발 자리 (화면 왼쪽 위 기준)
 var _who := {}  ## 적의 처음 자리 → 적
 var _shook := false
@@ -27,6 +29,8 @@ func _init(owner_show: Node2D) -> void:
 func begin() -> void:
 	super()
 	_men.clear()
+	_gaits.clear()
+	_cut.clear()
 	_who.clear()
 	_shook = false
 	_hidden = false
@@ -62,6 +66,9 @@ func _men_paint(u: float, burst: float, o: Vector2, size: Vector2) -> void:
 		return
 	if _men.is_empty():
 		_men = AmbushPlan.make(d, sweep(), _foes(o, size, false), size, _foes(o, size, true))
+		for i in _men.size():
+			_gaits.append(RunGait.new(d.gait, _men[i].side, _crowd.scale[i]))
+			_cut.append(-1)
 	if not _shook and u >= burst:
 		_shook = true
 		if Feedback.instance and d.shake > 0.0:
@@ -78,6 +85,7 @@ func _men_paint(u: float, burst: float, o: Vector2, size: Vector2) -> void:
 	var push := AmbushPlan.apart(_at, d.gap)
 	for i in _men.size():
 		_at[i] = _around_hero(_at[i] + dodge_ease(100 + i, Vector2(0.0, push[i])), 200 + i)  # 벌리다 영웅 위로 밀려나지 않게 한 번 더
+		_step(i, u)
 		if u >= _men[i].go_u and _at[i].x > o.x + lag.x - 170.0 and _at[i].x < o.x + lag.x + size.x + 170.0:
 			order.append(i)
 	order.sort_custom(func(a: int, b: int) -> bool: return _at[a].y < _at[b].y)  # 뒷줄 먼저
@@ -85,25 +93,50 @@ func _men_paint(u: float, burst: float, o: Vector2, size: Vector2) -> void:
 		_man(i, _men[i], u, o, clampf((_at[i].y - o.y - lag.y) / size.y, 0.0, 1.0))
 
 
+## 이 틀의 걸음: 옆모습이라 위아래는 비스듬한 길로만. 멈추고 다시 나설 때 흙이 밀린다.
+func _step(i: int, u: float) -> void:
+	var m := _men[i]
+	var g := _gaits[i]
+	var cut := AmbushPlan.cut_cell(d, m, u)
+	if u < m.go_u + d.crouch:  # 아직 화면 밖: 높이를 미리 맞춰 둔다 (나선 뒤엔 비스듬한 길로만)
+		g.stand(_at[i])
+		return
+	var at := g.path(_at[i])
+	_at[i] = at
+	if cut >= 0:
+		if _cut[i] < 0:
+			g.puff(at + Vector2(m.side * 30.0, 0.0), u, 1.5)
+		elif cut == d.cut_strike and _cut[i] < cut:
+			g.puff(at + Vector2(m.side * 34.0, 0.0), u, 1.2)
+		g.stand(at)
+	else:
+		if _cut[i] >= 0:
+			g.start(at, u)
+		g.run(at, u)
+	_cut[i] = cut
+
+
 func _man(i: int, m: AmbushPlan.Man, u: float, o: Vector2, low: float) -> void:
 	var at := _at[i]
-	var sc: float = _crowd.scale[i]
-	var cs: Vector2 = d.crowd.size * sc
-	var cut := AmbushPlan.cut_cell(d, m, u)
-	var cell := d.cut_first + cut
-	if cut < 0:
-		cell = _crowd.cell(i, u - m.go_u)
-		if m.target and u > m.hit_u:  # 베고 나면 칼을 메고 뒤를 보며 돌아간다
-			cell = d.back_first + posmod(cell, d.back_frames)
-	cell += m.body * d.crowd.cells.x
-	_shade.quad(at + Vector2(0, 2), d.shadow_size * sc, 0.0, d.shadow_color)
+	var g := _gaits[i]
+	var sc := g.scale
+	var row := m.body * d.crowd.cells.x
+	var ground := Color(d.shadow_color, d.shadow_color.a * (1.0 - 0.5 * g.air))
+	_shade.quad(g.foot + Vector2(0, 1), d.shadow_size * sc * (1.0 - 0.3 * g.air), 0.0, ground)
 	var tone := d.far_tint.lerp(d.body_tint, clampf(low * 1.6 - 0.3, 0.0, 1.0))
 	tone.a = clampf((d.after - u) / 0.15, 0.0, 1.0)  # 화면이 따라와 아직 안에 있으면 툭 사라지지 않고 옅어진다
-	_crowd.quad(cell, Transform2D(0.0, Vector2(m.side, 1.0), 0.0, at), Rect2(-d.crowd.foot * cs, cs), tone)
-	if cut < 0:  # 달리는 발 뒤 먼지: 저마다 다른 때에 하나씩
-		var p := fposmod((u - m.go_u) * 5.0 * _crowd.pace[i] + i * 0.37, 1.0)
-		var puff := d.dust_size * sc * Vector2(0.5 + 0.7 * p, 0.8 + 0.4 * p)
-		_dust.quad(at + Vector2(-m.side * (20.0 + puff.x * 0.5), -5.0 - 7.0 * p), puff, 0.0, Color(d.dust_color, d.dust_color.a * (1.0 - p)), m.side > 0.0)  # 발꿈치 쪽이 짙고 뒤로 흩어진다
+	var near := (at - _hero() - Vector2(0, 16)).abs() / Vector2(70.0, d.hero_clear * 0.8)  # 영웅이 달려들어 못 비키면 옅게: 영웅을 덮지 않는다
+	tone.a *= lerpf(d.hero_fade, 1.0, smoothstep(0.7, 1.0, maxf(near.x, near.y)))
+	if _cut[i] >= 0:
+		_crowd.stride(row + d.cut_first + _cut[i], at, m.side, sc, tone, Vector2.ZERO, d.gait.hip)
+	else:
+		var tall := 0.94 if u < m.go_u + d.crouch else 1.0
+		_crowd.stride(row + g.column(), at - Vector2(0, g.up), m.side, sc, tone, g.lean, d.gait.hip, tall)
+	for p in g.puffs:
+		var q := (u - p.z) / (d.dust_time * maxf(p.w, 0.8))
+		if q < 1.0:
+			var puff := d.dust_size * p.w * Vector2(0.45 + 0.75 * q, 0.6 + 0.6 * q)
+			_dust.quad(Vector2(p.x - m.side * puff.x * 0.25 * q, p.y + 3.0 - puff.y * 0.5), puff, 0.0, Color(d.dust_color, d.dust_color.a * (1.0 - q * q)), m.side > 0.0)
 	var t := (u - m.hit_u) / d.cut_stay
 	if m.target and t >= 0.0 and t < 1.0:
 		_thrust(i, m, at + Vector2(m.side * 58.0, -88.0) * sc, o + m.foe + Vector2(0, -58), t, sc)
@@ -139,6 +172,8 @@ func _follow(m: AmbushPlan.Man, o: Vector2) -> void:
 		return
 	var now: Vector2 = _who[m.foe].global_position - o
 	m.hit += now - m.foe
+	if show.u < m.go_u + d.crouch:  # 나서기 전엔 나올 높이도 함께
+		m.from.y += now.y - m.foe.y
 	_who[now] = _who[m.foe]
 	m.foe = now
 
@@ -166,8 +201,8 @@ func _bodies(o: Vector2) -> Array[Vector2]:
 func _around_hero(at: Vector2, i: int) -> Vector2:
 	var hero := _hero() + Vector2(0, 16)  # 발 자리끼리 재니 조금 아래로: 아래쪽 군사의 머리가 영웅 몸을 안 덮게
 	var off := at - hero
-	var wide := off.x / (d.hero_clear * 1.5)  # 옆으로 넓은 타원: 다가오며 미리 비킨다
-	var room := d.hero_clear * sqrt(maxf(1.0 - wide * wide, 0.0))
+	var wide := clampf(absf(off.x) / (d.hero_clear * 2.8), 0.0, 1.0)  # 멀리서부터 완만하게 비켜 오른다: 옆모습이 위아래로 미끄러지지 않게
+	var room := d.hero_clear * (1.0 - smoothstep(0.25, 1.0, wide))
 	var inside := absf(off.y) < room
 	var side := dodge_side(i, 1.0 if off.y > 0.0 or (is_zero_approx(off.y) and i % 2 == 0) else -1.0, inside)
 	at.y += dodge_ease(i, Vector2(0.0, side * room - off.y if inside else 0.0)).y
