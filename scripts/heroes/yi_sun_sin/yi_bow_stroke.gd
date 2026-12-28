@@ -335,8 +335,9 @@ static func _fly(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, tex: 
 	n.cres_chord0_k = 0.55
 	n.arc_half = deg_to_rad(s.cone_deg) * 0.5
 	n.arc_r = reach  # 앞날이 길이 끝(= 부채 맨 앞)에 닿는다
-	var sag0 := 0.55 * n.cres_chord * 0.5 / 0.5 * 0.0 + 0.55 * chord * 0.5 * 0.7  # 시작 모양의 처짐 (몸 앞에서 시작해 감싸지 않게)
-	n.fly_r0 = minf(maxf(sag0 + 70.0, 130.0), reach)
+	var c0 := n.cres_chord * n.cres_chord0_k  # 시작 모양의 처짐 + 70px (양끝이 순신 앞에서 시작해 감싸지 않게)
+	var r0 := crescent_rc(reach, c0)
+	n.fly_r0 = minf(r0 * (1.0 - cos(asin(minf(c0 * 0.5 / r0, 0.9)))) + 70.0, reach)
 	n.fly_half0 = n.arc_half
 	n.fly_t0 = sw.draw + l.fly_gap
 	n.fly_t = l.fly_time
@@ -350,6 +351,19 @@ static func _fly(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, tex: 
 		if is_instance_valid(n):
 			n.z_index = z
 			n.z_as_relative = rel)
+
+
+## 앞날 원호 반지름 = 현 × 0.528 (막타 3번: 285 / 540). 넓게 벌려도 휨의 비율이 같아 같은 모양이 커진다.
+static func crescent_rc(_reach: float, chord: float) -> float:
+	return maxf(chord * 0.528, chord * 0.5 / 0.9)
+
+
+## 막타 초승달 앞날의 좌표 (영웅 기준, dir 쪽이 +x): [가운데 앞 거리, 왼끝, 오른끝].
+static func crescent_front(reach: float, chord: float) -> Array:
+	var rc := crescent_rc(reach, chord)
+	var x := chord * 0.5
+	var back := rc - sqrt(maxf(rc * rc - x * x, 0.0))
+	return [reach, Vector2(reach - back, -x), Vector2(reach - back, x)]
 
 
 ## 끝에서 터지는 물방울: 초승달 앞날을 따라 몇 군데 (29의 먹물 방울 그대로, 물빛).
