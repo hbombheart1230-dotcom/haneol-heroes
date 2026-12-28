@@ -5,6 +5,8 @@ extends Node
 
 const GROUP := &"meteor_falls"
 
+const IN := 0.06  ## 하늘에서 스며 나오는 초
+
 var ctx: SkillContext
 var skill: MeteorSkill
 ## 아직 출발 안 한 별 (닿을 자리 x, y, 닿는 때 초, 크기 몫).
@@ -24,9 +26,19 @@ static func start(p_ctx: SkillContext, p_skill: MeteorSkill, stars: Array[Vector
 	return f
 
 
-## 순수: 크기 몫 scale인 별이 떨어지는 초. 떨어지는 길이도 같은 몫이라 본 별과 빠르기가 같다.
-static func fall_time(s: MeteorSkill, scale: float) -> float:
-	return s.delay * scale
+## 순수: 자리마다 정해진 0~1 (별마다 크기와 때가 조금씩 다르게, 닿는 때 그림과 떨어지는 그림이 같은 값을 읽는다).
+static func odd(to: Vector2, k: float) -> float:
+	return fposmod(sin(to.x * 12.9898 + to.y * 78.233 + k * 37.719) * 43758.5453, 1.0)
+
+
+## 순수: to에 닿을 별이 떨어지는 초 (small_fall 앞뒤로 조금). 길이도 같은 몫이라 본 별과 빠르기가 같고, 짧은 만큼 낮은 데서가 아니라 하늘에서 보인다 (36).
+static func fall_time(s: MeteorSkill, to: Vector2) -> float:
+	return s.small_fall * lerpf(0.88, 1.12, odd(to, 1.0))
+
+
+## 순수: to에 닿을 별의 크기 배.
+static func size_k(to: Vector2) -> float:
+	return lerpf(0.82, 1.2, odd(to, 2.0))
 
 
 func _physics_process(delta: float) -> void:
@@ -36,10 +48,10 @@ func _physics_process(delta: float) -> void:
 	_t += delta
 	for i in range(waiting.size() - 1, -1, -1):
 		var w := waiting[i]
-		if _t >= w.z - fall_time(skill, w.w) - 0.0001:
+		var to := Vector2(w.x, w.y)
+		if _t >= w.z - fall_time(skill, to) - 0.0001:
 			waiting.remove_at(i)
-			var to := Vector2(w.x, w.y)
-			SejongBrush.fall_in(ctx.fx, ctx.fx.add_fall(skill.fall_art, to + skill.fall_from * w.w, to, w.z - _t, skill.fall_size * w.w, skill.fall_angle_deg))
+			SejongBrush.fall_in(ctx.fx, ctx.fx.add_fall(skill.fall_art, to + skill.fall_from * ((w.z - _t) / maxf(skill.delay, 0.01)), to, w.z - _t, skill.fall_size * w.w * size_k(to), skill.fall_angle_deg), IN)
 	if waiting.is_empty():
 		queue_free()
 

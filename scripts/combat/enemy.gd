@@ -232,6 +232,8 @@ func _physics_process(delta: float) -> void:
 		EnemyAura.tick(self)  # 깃발·북잡이: 둘레 아군 빠르게, 먹물 장판
 	if AirJuggle.tick(self, delta) or _stun_left > 0.0 or (reaction and reaction.is_down()):  # 띄워진 공중(AirJuggle, 먼저 굴림)·기절·넘어짐 (B8)
 		_stun_left = maxf(_stun_left - delta, 0.0)
+		if charge_run:
+			charge_run.halted(self)
 		EnemyHalt.drift(self, delta)
 		_ice_chase = Vector2.ZERO  # 깨어나면 멈춘 데서 (얼음)
 		return

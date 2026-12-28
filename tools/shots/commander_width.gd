@@ -1,7 +1,7 @@
 extends SceneTree
 ## 적장 (정예·중장·대장)의 화면에 그려진 몸 크기 재기 (30 "너무 뭉쳐서 싸워"): 진짜 판에 하나씩 세우고 네 쪽을 보게 해 그림의 알파를 읽는다.
 ## 줄: [cmd-width] <id> 등급 몸반지름 | 너비 가운데값·높이 가운데값·발 자리. 너비 = 몸통 너비 (세로로 높이의 CORE 몫 넘게 찬 칸의 폭 — 창끝·깃발은 뺌), 높이 = 그림 전체.
-## godot --path . --resolution 330x587 -s res://tools/shots/commander_width.gd -- {OUT} [시작 번호] [끝 번호]
+## godot --path . --resolution 330x587 -s res://tools/shots/commander_width.gd -- {OUT} [시작 번호] [끝 번호] [적 id들, 쉼표]
 
 const CORE := 0.22
 const DIR := "res://data/enemies/"
@@ -22,7 +22,7 @@ func _run() -> void:
 	var list: Array[EnemyData] = []
 	for f in DirAccess.get_files_at(DIR):
 		var d := load(DIR + f.trim_suffix(".remap")) as EnemyData if f.contains(".tres") else null
-		if d and (d.is_boss or d.is_elite or d.boss_feel) and d.sprite_sheet:
+		if d and (d.is_boss or d.is_elite or d.boss_feel or d.super_armor) and d.sprite_sheet and (a.size() < 4 or String(d.id) in a[3].split(",")):
 			list.append(d)
 	var from := int(a[1]) if a.size() > 1 else 0
 	var to := mini(int(a[2]) if a.size() > 2 else list.size(), list.size())

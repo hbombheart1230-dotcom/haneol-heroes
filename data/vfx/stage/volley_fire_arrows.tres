@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="BossHitData" format=3]
+
+; 화차의 불화살 (36, EventVolley): 세로 띠를 따라 날아와 꽂힌다. 깃이 불빛, 꽂힌 자리의 불은 hwacha_flare.
+[ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
+[ext_resource type="Resource" path="res://data/vfx/flow/flare_amber_palette.tres" id="2_pal"]
+
+[resource]
+script = ExtResource("1_hit")
+palette = ExtResource("2_pal")
+jets = false
+shade = false
+shots = 1
+shot_light = Color(1, 0.8, 0.5, 1)
+shot_dark = Color(0.4, 0.2, 0.1, 1)
+shot_tall = 1.15
+shot_wide = 0.1
+shot_lean = 0.2
+shot_lead = 1.0
+shot_scatter = 0.08
+shot_life = 0.9

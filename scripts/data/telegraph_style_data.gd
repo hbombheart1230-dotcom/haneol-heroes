@@ -108,6 +108,33 @@ static var stage_line_mult: float = 1.0
 @export_range(0.0, 0.3) var ring_wobble: float = 0.16
 @export var ring_feather: float = 30.0
 
+@export_group("곧 맞을 예고 (TellFirst, 12-28)")
+## 켜고 끄는 숫자 하나: 겹친 예고 가운데 영웅이 밟고 있고 가장 먼저 칠 것의 붓 획 굵기 배율 (안쪽으로만 굵어진다). 1.0 = 모두 끔 (예전 그대로).
+@export var first_width: float = 1.7
+## 먼저 칠 졸병 예고의, 영웅 가까운 채움 진하기 (평소 EnemyAIData.tell_near_fill_alpha), 가장 세게 그리는 마지막 시간(초).
+@export_range(0.0, 1.0) var first_fill: float = 0.6
+@export var first_soon: float = 0.25
+## 굵어지는 몫의 상한 (모양 짧은 쪽의 몫): 좁은 띠의 속이 메워지지 않게.
+@export_range(0.0, 0.5) var first_grow_cap: float = 0.1
+## 다른 졸병 예고의 진하기: 영웅이 안에 들었지만 나중에 칠 것 / 영웅에게 안 닿을 것 (뛰어들면 맞으니 사라지지 않게).
+@export_range(0.0, 1.0) var first_later: float = 0.5
+@export_range(0.0, 1.0) var first_outside: float = 0.45
+## 진하기가 바뀌는 시간 (게임 초).
+@export var first_blend: float = 0.08
+
+@export_group("치는 적의 몸 자리 (TellOwnBody, 12-29)")
+## 예고가 그 적 자신의 몸 위에 겹치는 곳의 진하기 (1.0 = 끔, 졸병만), 스며드는 몫.
+@export_range(0.0, 1.0) var own_alpha: float = 0.2
+## 원·고리 예고는 테가 피할 자리의 전부라 이 아래로 옅어지지 않고, 어깨(own_shoulder: 그림 자리의 몫)보다 위에서만 옅어진다.
+@export_range(0.0, 1.0) var own_circle_alpha: float = 0.6
+@export var own_shoulder: float = 1.5
+@export_range(0.05, 1.0) var own_soft: float = 0.35
+## 몸 타원의 가운데 높이·반지름 (그림 자리 sprite_offset.y의 몫, 치켜든 무기까지).
+@export var own_center: float = 0.8
+@export var own_radius: Vector2 = Vector2(0.65, 1.25)
+## 영웅에게서 이 거리(px) 안은 그대로, 뒤 값부터 온전히 옅어진다.
+@export var own_hero_keep: Vector2 = Vector2(45.0, 80.0)
+
 @export_group("치기 직전 (먹 선 짙어짐)")
 ## 붓 획 굵기 배율, 진하기.
 @export var flash_width_mult: float = 1.5

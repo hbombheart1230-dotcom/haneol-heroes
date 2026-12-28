@@ -5,6 +5,7 @@ const TROOP := {"hansan": "res://data/vfx/element/waki_dry_troop.tres", "myeongn
 ## 사임당 전장 셋 (이끼·잎·꿀): 내려찍기까지 제 획.
 const GARDEN := {"chochungdo": "res://data/vfx/element/oidang_moss.tres", "deulkkot": "res://data/vfx/element/jungnim_leaves.tres", "mukpodo": "res://data/vfx/element/mukpo_bees.tres"}
 const K := EnemyAttackData.Kind
+const HIT := "res://data/vfx/hit/%s.tres"
 
 
 func _attack(kind: int, title: String = "") -> EnemyAttackData:
@@ -197,3 +198,168 @@ func test_chip_edges_sit_on_the_hits() -> void:
 	for stage in GARDEN:
 		for h: BossHitData in [_brush(stage).slam_hit, _brush(stage).charge_hit]:
 			assert_float(h.chip_edge.a).override_failure_message(stage).is_greater(0.9)
+
+
+## 사임당 전장의 비·침·줄 (36): 땅은 갈색 흙이 아니라 제 원소, 줄은 널판이 아니라 꽂히는 것, 장막은 별 터짐 없이.
+func _hit(id: String) -> BossHitData:
+	return load(HIT % id) as BossHitData
+
+
+## 땅에서 튀는 것은 풀빛이고 (초록이 붉은빛보다 셈), 보라는 사임당 몫이라 안 쓴다.
+func test_ground_wears_the_stage() -> void:
+	for id in ["rain_spear", "rain_spear_leaf", "spit_land"]:
+		var h := _hit(id)
+		assert_bool(h.shade).override_failure_message(id).is_false()
+		assert_bool(h.jets).override_failure_message(id).is_false()  # 솟는 줄기는 풀포기·풀대로 읽혔다
+		for c: Color in [h.palette.core, h.palette.body, h.chip_dark, h.chip_light]:
+			assert_float(c.g).override_failure_message(id).is_greater_equal(c.r)
+			assert_float(c.g).override_failure_message(id).is_greater(c.b)
+
+
+## 금은 맞는 틀에 이미 벌어져 있고 풀빛이 아니다 (초록 금에 잎이 튀면 덩굴처럼 보였다).
+func test_cracks_are_open_and_earthy() -> void:
+	for id in ["rain_spear", "rain_spear_leaf"]:
+		var h := _hit(id)
+		assert_float(h.crack_early).override_failure_message(id).is_greater(0.04)
+		assert_float(h.crack_color.a).override_failure_message(id).is_equal(1.0)
+		assert_float(h.crack_color.g).override_failure_message(id).is_less(h.crack_color.r)
+		var n := BossHitFx.make(h)  # 자료가 정말 그림까지 간다
+		_world().add_child(n)
+		n.hit(Vector2.ZERO, 80.0)
+		assert_float(n._cracks.data[0].r).override_failure_message(id).is_equal_approx(fposmod(n._now - h.crack_early, GwStormLayer.WRAP), 0.001)
+		assert_that((n._cracks.material as ShaderMaterial).get_shader_parameter("gold")).override_failure_message(id).is_equal(h.crack_color)
+		n.get_parent().free()
+
+
+## 전장마다 제 비: 초충도는 이끼, 들꽃은 댓잎. 지옥의 줄도 꽂히는 것으로 채운다.
+func test_each_attack_points_at_its_hit() -> void:
+	var draw := "res://data/enemies/draw/"
+	for row: Array in [["chochung_mid/hopper_lane", "rain_spear"], ["sejong_saimdang_mid/c2_spear_rain", "rain_spear_leaf"], ["sejong_saimdang_mid/mk_ink_lane", "rain_ink"]]:
+		var a := load(draw + row[0] + ".tres") as EnemyAttackData
+		assert_object(a.marks.hit).override_failure_message(row[0]).is_same(_hit(row[1]))
+		assert_int(a.marks.hit.shots).override_failure_message(row[0]).is_greater(0)
+	var fx := load("res://data/vfx/enemy/garden_mid_fx.tres") as EnemyFxSet
+	assert_object(fx.hits["침 장판"]).is_same(_hit("spit_land"))
+
+
+## 먹비 장막은 한 번에 뜨는 별 터짐 없이 젖은 바닥이 번진다: 치는 틀에 이미 젖어 있고, 곧 끝까지. 탄은 처음부터 지운다.
+func test_curtain_spreads_instead_of_bursting() -> void:
+	assert_float(_hit("ink_splash").peak).is_equal(0.0)
+	var c := RainCurtain.spawn(auto_free(_world()), Vector2.ZERO, 140.0, 3.0)
+	var mat := c._look.material as ShaderMaterial
+	c._age = 0.0
+	c._show()
+	assert_float(mat.get_shader_parameter("spread")).is_between(0.5, 0.95)
+	assert_float(mat.get_shader_parameter("fade")).is_greater(0.7)
+	c._age = RainCurtain.SPREAD
+	c._show()
+	assert_float(mat.get_shader_parameter("spread")).is_equal_approx(1.0, 0.001)
+
+
+## 맞는 틀에 절반 넘게 이미 꽂혀 있고 (가운데부터), 나머지는 0.1초 안, 다 꽂힌 것은 0.4초쯤 뒤 옅어진다 (메인 12-28).
+func test_falling_things_land_by_the_strike() -> void:
+	assert_str(FileAccess.get_file_as_string("res://shaders/boss_hit_shot.gdshader")).contains("mix(COLOR.b, COLOR.g, order) * scatter")
+	const FALL := 0.06  # boss_hit_shot.gdshader
+	for id in ["rain_spear", "rain_spear_leaf", "rain_ink", "rain_spit", "spit_land", "ink_splash", "rain_arrow", "rain_arrow_ice", "rain_ball", "rain_flare"]:
+		var h := _hit(id)
+		assert_float(h.shot_lead).override_failure_message(id).is_greater(0.0)
+		var down := 0
+		for i in BossHitMesh.SHOTS:
+			var land := FALL + (i + 0.5) / BossHitMesh.SHOTS * h.shot_scatter - BossHitExtra.LEAD
+			down += int(land <= 0.0)
+			assert_float(land + BossHitExtra.LEAD_ROLL).override_failure_message(id).is_less(0.1)
+		assert_int(down * 2).override_failure_message(id).is_greater(BossHitMesh.SHOTS)
+		assert_float(h.shot_life * 0.62 - BossHitExtra.LEAD).override_failure_message(id).is_between(0.3, 0.45)
+
+
+func _windup(e: Enemy, d: EnemyAttackData, left: float) -> void:
+	e.attack.data = d
+	e.attack.state = EnemyAttack.State.WINDUP
+	e.attack.windup_serial += 1
+	e.attack._timer = left
+	e.attack.late_hold = 0.0
+
+
+func _lead(fx: FxLayer) -> BossHitExtra.Lead:
+	for n in fx.get_children():
+		if n is BossHitExtra.Lead and not n.is_queued_for_deletion():
+			return n as BossHitExtra.Lead
+	return null
+
+
+## 진짜 길로: 0.12초 앞에 떨어지고, 맞는 순간 또 떨어지지 않으며, 끊기면 거둔다. 원·줄·장막 모두.
+func test_shots_fall_before_the_strike_once() -> void:
+	var was := Feedback.instance
+	var fx := _stage()
+	var draw := "res://data/enemies/draw/"
+	for row: Array in [["cc2_frog", "deulkkot", "sejong_saimdang_mid/c2_spear_rain", 4], ["cc_hopper_captain", "chochungdo", "chochung_mid/hopper_lane", 15], ["mk_frog", "mukpodo", "sejong_saimdang_mid/mk_ink_lane", 15], ["cc2_toad", "deulkkot", "sejong_saimdang_mid/c2_spit", 1]]:
+		for cut: bool in [false, true]:
+			var name: String = "%s %s" % [row[2], cut]
+			var e := _live(row[0], row[1])
+			var field: Node2D = auto_free(_world())  # 표시는 Node2D 부모에만 놓인다
+			e.reparent(field)
+			var d := load(draw + row[2] + ".tres") as EnemyAttackData
+			_windup(e, d, 0.5)
+			if d.marks:
+				BossMark.spawn(e)
+			BossHitFx.brace(e)
+			var lead := _lead(fx)
+			assert_object(lead).override_failure_message(name).is_not_null()
+			lead._process(0.0)
+			assert_int(lead._drops.size()).override_failure_message(name).is_equal(0)  # 아직 이르다
+			e.attack._timer = 0.1
+			lead._process(0.0)
+			assert_int(lead._drops.size()).override_failure_message(name).is_equal(row[3])
+			var n := lead._drops[0][0] as BossHitFx
+			assert_int(n._shots.live()).override_failure_message(name).is_equal(row[3])
+			var at: Vector2 = lead._drops[0][1][0]
+			if cut:
+				e.attack.state = EnemyAttack.State.READY
+			else:
+				e.attack.state = EnemyAttack.State.RECOVER
+				if d.radius > 1.0:
+					assert_bool(BossHitFx.strike(e, d, e.data.attack_fx)).override_failure_message(name).is_true()
+				if d.marks:
+					BossMark.fire(e)
+				assert_bool(n._took(at)).override_failure_message(name).is_true()
+			lead._process(0.0)
+			assert_int(n._shots.live()).override_failure_message(name).is_equal(0 if cut else row[3])
+			assert_int(n._fallen.size()).override_failure_message(name).is_equal(0)
+			n._shots.clear()
+	Feedback.instance = was
+
+
+## 먹비 장막도 같은 길: 치기 전에 떨어지고, 장막이 설 때 또 떨어지지 않는다. 덮어쓴 칸은 남의 것이라 거두지 않는다.
+func test_curtain_drops_fall_before_it_stands() -> void:
+	var was := Feedback.instance
+	var fx := _stage()
+	var e := _live("mk_frog", "mukpodo")
+	var d := (e.data.patterns.filter(func(p: EnemyAttackData) -> bool: return p.curtain_px > 0.0)[0]) as EnemyAttackData
+	_windup(e, d, 0.1)
+	BossHitFx.brace(e)
+	var lead := _lead(fx)
+	lead._process(0.0)
+	assert_int(lead._drops.size()).is_equal(1)
+	var n := lead._drops[0][0] as BossHitFx
+	e.attack.state = EnemyAttack.State.RECOVER
+	RainCurtain.spawn(auto_free(_world()), RainCurtain.spot_of(e), d.curtain_radius, d.curtain_life)
+	assert_int(n._shots.live()).is_equal(1)
+	lead._process(0.0)
+	assert_int(n._shots.live()).is_equal(1)
+	_windup(e, d, 0.1)  # 이번에는 끊기는데, 그 사이 다른 적이 칸을 모두 덮었다
+	BossHitFx.brace(e)
+	lead = _lead(fx)
+	lead._process(0.0)
+	for i in n.d.slots:
+		n._shots.put(Transform2D.IDENTITY, n._now, 0.05, 0, 0.0, 0.8, 0.8)
+	assert_bool(n._took(RainCurtain.spot_of(e))).is_false()
+	e.attack.state = EnemyAttack.State.READY
+	lead._process(0.0)
+	assert_int(n._shots.live()).is_equal(n.d.slots)
+	Feedback.instance = was
+
+
+func _world() -> Node2D:
+	var n := Node2D.new()
+	add_child(n)
+	return n

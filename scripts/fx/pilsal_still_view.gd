@@ -39,7 +39,7 @@ func spotted() -> void:
 	_said = _t
 	var p := MetaRef.valid(boss.target) as Player if is_instance_valid(boss) else null
 	if p and Feedback.instance and Feedback.instance.fx:
-		Feedback.instance.fx.add_label(p.global_position + Vector2(0, -90), "들켰다", Color(0.95, 0.9, 0.82))
+		PilsalWhy.word(Feedback.instance.fx, p.global_position + Vector2(0, -90), "들켰다", Color(0.95, 0.9, 0.82))
 
 
 func release(cut: bool) -> void:

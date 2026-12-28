@@ -126,6 +126,13 @@ func banner_visible() -> bool:
 	return (_t >= 0.0 and _t < _len) or (card != null and card.showing())  # 소개 카드 동안도 (영웅 대사 컷인이 겹치지 않게)
 
 
+## 등장 그림(소개 카드)이나 영웅 대사 그림이 떠 있나, 또는 그 둘 사이의 짧은 틈인가: 처음 안내 띠(FirstTimeTip)가 이 동안 기다린다.
+func scene_up(lines: HeroLineView) -> bool:
+	if card != null and card.showing():
+		return true
+	return lines != null and (lines.cut_up() or (_card_on and lines.boss_due()))
+
+
 ## 판이 끝났다 (Main._on_ended): 띠·붉음을 바로 지운다. 판 끝엔 나무가 멈춰(paused) 이 노드의 시계가 안 흘러
 ## '적장 격파' 띠가 결과 판 위에 그대로 남았다 (폴드 7 확인, 모든 폰).
 func dismiss() -> void:

@@ -43,6 +43,7 @@ static func warm_texts(hero: HeroData) -> Array:
 				if u:
 					titles.append(Loc.t(u.title))
 					subs.append(Loc.t(u.description).split("\n")[0])
+					subs.append(Loc.t(u.top_description).split("\n")[0] if u.top_description != "" else "")
 	return [[UiStyle.TITLE_FONT, " ".join(titles), px, 8], [UiStyle.BODY_FONT, " ".join(subs), int(px * 0.55), 6]]
 
 

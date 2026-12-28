@@ -33,6 +33,12 @@ static var _cache: BossMotionData
 ## 정예(적장)는 이만큼, 졸병은 grunt_mult (12-09 사용자: 적장은 더 크게, 졸병도 줄이지 않음). 0이면 안 씀.
 @export var elite_mult: float = 0.7
 @export var grunt_mult: float = 0.4
+@export_group("졸병 예고 칸 (GruntSwing, 12-28)")
+## 예고의 이 비율 안에 가장 크게 젖힌 칸에 닿고, 길어도 이 초를 넘지 않는다.
+@export_range(0.05, 1.0) var grunt_rise: float = 0.2
+@export var grunt_rise_max: float = 0.2
+## 치기 이만큼 앞부터 내려치는 칸으로 넘어간다 (게임 초).
+@export var grunt_snap: float = 0.05
 
 
 static func get_default() -> BossMotionData:

@@ -7,12 +7,15 @@ extends RefCounted
 const LOOSE := -(1 << 40)  ## dodge_ease의 step: 발이 떠 있다 (디딤 번호는 바퀴가 음수면 음수도 된다)
 const HOLD := 40.0  ## 디딘 발을 닿은 자리로 되돌릴 수 있는 px (더 당기면 다리가 늘어나 보인다)
 
+const VEIL_TIME := 0.15  ## 옅어지거나 돌아오는 데 걸리는 초
+
 var show: Node2D
 var reds: SetPieceReds  # 붉은 예고에 비키기
 var _pins: Dictionary = {}  # 번호 → 처음 나타난 때의 화면 왼쪽 위
 var _sides: Dictionary = {}  # 번호 → 영웅 둘레에 처음 들어올 때 정한 비켜 갈 쪽 (±1)
 var _plants: Dictionary = {}  # 번호 → [디딤 번호, 그 발이 닿은 월드 자리, 되돌린 px, 못 되돌려 끌린 px, 그때의 비킴 양]
 var _ways: Dictionary = {}  # 번호 → [지난 틀의 월드 자리, 걸은 바퀴]
+var _veils: Dictionary = {}  # 번호 → [지금 진하기, 잰 때 u]
 var _eases: Dictionary = {}  # 번호 → 지금 적용 중인 비킴 양 (Vector2, 부드럽게 따라감)
 
 
@@ -26,6 +29,7 @@ func begin() -> void:
 	_sides.clear()
 	_eases.clear()
 	_plants.clear()
+	_veils.clear()
 	_ways.clear()
 	reds.reset()
 
@@ -98,6 +102,7 @@ func forget(i: int) -> void:
 	_eases.erase(i)
 	_sides.erase(i)
 	_plants.erase(i)
+	_veils.erase(i)
 
 
 ## 영웅이 달려들어 못 비킨 그림은 옅게 (least ~ 1): 발이 at인 그림이 영웅을 덮는 만큼. room = 옆, 위, 아래로 안 덮는 거리 px.
@@ -105,6 +110,17 @@ static func veil(at: Vector2, hero: Vector2, room: Vector3, least: float) -> flo
 	var off := at - hero
 	var far := maxf(absf(off.x) / room.x, off.y / room.z if off.y > 0.0 else -off.y / room.y)
 	return lerpf(least, 1.0, smoothstep(0.7, 1.0, far))
+
+
+## 진하기를 want로, 다 바뀌는 데 VEIL_TIME초에 걸쳐 (몇 틀 만에 바뀌면 깜박여 보인다).
+func fade(i: int, want: float, least: float) -> float:
+	var p: Array = _veils.get(i, [])
+	if p.is_empty():
+		_veils[i] = [want, show.u]
+		return want
+	p[0] = move_toward(p[0], want, (1.0 - least) / VEIL_TIME * maxf(show.u - p[1], 0.0))
+	p[1] = show.u
+	return p[0]
 
 
 ## 발이 뜬 동안(part 0 → 1) 되돌린 몫을 서서히 푼다: 뜨는 순간 툭 튀지 않게.

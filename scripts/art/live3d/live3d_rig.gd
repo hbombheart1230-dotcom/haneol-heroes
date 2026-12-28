@@ -51,7 +51,7 @@ static func load_model(path: String) -> Node3D:
 func setup(d: Live3DHeroData, durations: Dictionary, model: Node3D = null) -> void:
 	data = d
 	viewport = SubViewport.new()
-	viewport.size = Vector2i(roundi(d.frame * d.render_scale), roundi(d.frame * d.render_scale))
+	viewport.size = Vector2i.ONE * roundi(d.frame * d.render_scale * d.room)
 	viewport.transparent_bg = true
 	viewport.own_world_3d = true  # 인스턴스마다 자기 세계 (다른 영웅·적 모델이 비치지 않게)
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
@@ -83,7 +83,9 @@ func setup(d: Live3DHeroData, durations: Dictionary, model: Node3D = null) -> vo
 
 
 ## 화면 칸과 카메라 폭을 같은 배율로 넓힌다: 그림 크기·가운데는 그대로, 칸 밖으로 나가던 몸(누운 몸)이 보인다.
+## 늘 넓은 칸(data.room)보다 좁아지지 않는다.
 func widen(k: float) -> void:
+	k = maxf(k, data.room)
 	viewport.size = Vector2i(roundi(data.frame * data.render_scale * k), roundi(data.frame * data.render_scale * k))
 	_cam.size = data.ortho_size * k
 
@@ -100,7 +102,7 @@ func screen_px(p: Vector3) -> Vector2:
 func _add_camera(world: Node3D, d: Live3DHeroData) -> void:
 	var cam := Camera3D.new()
 	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
-	cam.size = d.ortho_size
+	cam.size = d.ortho_size * d.room
 	cam.transform = Transform3D(Basis.looking_at(d.cam_target - d.cam_pos, Vector3.UP), d.cam_pos)
 	world.add_child(cam)
 	cam.current = true
@@ -254,7 +256,7 @@ func unpark() -> void:
 ## 쓰러진 적의 리그를 다시 쓰려고 숨긴다 (Live3DWarmRig.give_back, S20 12-15 같은 정예 거듭 등장 멈칫):
 ## 쓰러진 몸을 넓힌 화면·윗몸 겹치기를 처음대로 돌리고 park. 자세·방향은 꺼낼 때 unpark가 처음으로.
 func reset_for_reuse() -> void:
-	if not is_equal_approx(_cam.size, data.ortho_size):
+	if not is_equal_approx(_cam.size, data.ortho_size * data.room):
 		widen(1.0)
 	_upper = ""
 	_upper_w = 0.0

@@ -14,6 +14,8 @@
   "anims": [
     {
       "key": "idle",
+      "frame": 224,
+      "snap": {"row": 56},
       "src": "Idle",
       "from": "res://assets/models/meshy/waegun_soldier/animated.glb",
       "frames": 4,
@@ -25,6 +27,8 @@
     },
     {
       "key": "run",
+      "frame": 224,
+      "snap": {"row": 56, "band": 4},
       "src": "Walk_Fight_Forward",
       "from": "res://assets/models/meshy/waegun_heavy/animated.glb",
       "frames": 8,
@@ -43,6 +47,8 @@
     },
     {
       "key": "hit",
+      "frame": 224,
+      "snap": {"row": 56},
       "src": "Hit_Reaction",
       "from": "res://assets/models/meshy/waegun_soldier/animated.glb",
       "frames": 3,

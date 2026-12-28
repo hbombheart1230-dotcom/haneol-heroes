@@ -58,4 +58,4 @@
 - 판옥선처럼 그대로 두는 우리말은 한 화면에 하나까지.
 
 ## 역사 부름
-학익진 Crane Wing Formation · 주화 Rocket Arrow Volley · 조명 합공 Joseon-Ming Barrage · 기해동정 The 1419 Fleet · 삼족오 Three-Legged Crow · 숙군성 화살 비 Sukgun Fortress Arrow Rain
+학익진 Crane Wing Formation · 주화 Rocket Arrow Volley · 조명 합공 Joseon-Ming Barrage · 기해동정 The 1419 Fleet · 숙군성 화살 비 Sukgun Fortress Arrow Rain

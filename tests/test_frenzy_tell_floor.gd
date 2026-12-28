@@ -53,7 +53,10 @@ func test_before_frenzy_is_unchanged() -> void:
 			if a.move_name == CUT:
 				assert_float(a.windup).is_equal_approx(0.85, 0.001)
 				assert_float(a.follow_up.windup).is_equal_approx(0.8, 0.001)
-				assert_float(a.follow_up.follow_up.windup).is_equal_approx(0.8, 0.001)
+				if diff == 0:  # 보통은 둘까지만 잇는다 (12-28, test_oshiwake_mix)
+					assert_object(a.follow_up.follow_up).is_null()
+				else:
+					assert_float(a.follow_up.follow_up.windup).is_equal_approx(0.8, 0.001)
 				assert_bool(TellShowData.get_default().keeps_floor(a.follow_up)).is_false()  # 광폭 앞은 난이도 규칙 그대로
 
 

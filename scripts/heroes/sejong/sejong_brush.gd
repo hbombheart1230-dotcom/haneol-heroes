@@ -26,14 +26,15 @@ static func meteor_art(d: SkillVfxData) -> SkillVfxData:
 
 ## 하늘에서 떨어지는 별 그림 (FxLayer.add_fall 기록): 0.24초 동안 칠함 곡선으로 먹빛 → 제 색, 0.6 → 1 크기로 스며 나온다
 ## (공용 FxLayer는 그대로, 기록의 색·크기만 tween). fx = 그 FxLayer (tween 주인). 반환: rec 그대로.
-static func fall_in(fx: Node, rec: Dictionary) -> Dictionary:
+## draw = 스며 나오는 초 (작은 별은 짧게: 짧은 낙하 내내 먹빛이면 안 보인다, 36).
+static func fall_in(fx: Node, rec: Dictionary, draw := DRAW) -> Dictionary:
 	if fx == null or rec.is_empty() or not fx.is_inside_tree():
 		return rec
 	var base: Color = rec.get("color", Color.WHITE)
 	var size := float(rec.get("size", 0.0))
 	rec["base_color"] = base  # 다 스민 뒤 색·크기 (시험·읽는 쪽)
 	rec["base_size"] = size
-	var dur := minf(DRAW, float(rec.get("dur", DRAW)))
+	var dur := minf(draw, float(rec.get("dur", draw)))
 	var paint := func(k: float) -> void:
 		var e := StrokeReveal.ease_out(k)
 		rec["color"] = INK.lerp(base, e) if k < 1.0 else base  # 먹 → 색 (빛은 닿는 순간 터짐 그림이 맡음)

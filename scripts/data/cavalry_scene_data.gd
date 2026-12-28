@@ -17,6 +17,8 @@ extends SetPieceSceneData
 @export_range(0.0, 1.0) var hero_fade: float = 0.4  ## 영웅이 달려들어 못 비킨 말은 이만큼 옅게
 @export var dodge_from: float = 1100.0  ## 영웅에게 이만큼(px) 다가왔을 때부터 조금씩 위·아래로 비킨다 (여러 걸음에 나눠)
 @export var dodge_step: float = 12.0  ## 한 틀에 비키는 한도 (px)
+@export var lead_time: float = 1.1  ## 영웅이 위아래로 달리면, 화면 밖 말은 이 시간에 달릴 거리까지 졸병이 모인 높이로 줄을 옮겨 들어온다 (초)
+@export_range(0.0, 0.5) var lead_most: float = 0.35  ## 그 한도 (화면 높이 몫)
 @export var shadow: Texture2D  ## 발밑 먹 번짐 (말마다 제 크기)
 @export var shadow_color: Color = Color(0.06, 0.05, 0.04, 0.34)
 @export var shadow_size: Vector2 = Vector2(220, 62)

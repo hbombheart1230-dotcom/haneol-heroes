@@ -66,7 +66,7 @@ enum Trigger { CLOCK, BOSS_ENTER, LAST_WAVE, BOSS_BREAK }
 @export var hero_push_time: float = 0.3
 @export var shake: float = 0.35
 @export var strike_vfx: SkillVfxData
-## 떨어진 자리에서 솟는 불길 (StageFlareFx, 33). 있으면 strike_vfx 대신. 둥근 자리 사건만.
+## 떨어진 자리에서 솟는 불길 (StageFlareFx, 33). 있으면 strike_vfx 대신. 둥근 자리 사건, 또는 volley가 있는 줄 사건.
 @export var flare: StageFlareData
 ## 떨어진 자리마다 땅이 받는 그 바닥이 튐 (GroundHitFx, 크게, 반지름 몫; 0 = 없음). 둥근 자리 사건만 (12-24 troops-29).
 @export_range(0.0, 1.5) var ground_burst: float = 0.0
@@ -99,6 +99,10 @@ enum Trigger { CLOCK, BOSS_ENTER, LAST_WAVE, BOSS_BREAK }
 @export var art: EventArtData
 ## 정말 떨어지는 것 (EventDropFx, 33): 바위·대나무. 예고 끝에 와서 칠 때 닿는다.
 @export var drop: EventDropData
+## 줄 사건에서 정말 날아와 꽂히는 화살 (EventVolley, 36). flare도 있으면 꽂힌 자리마다 작은 불.
+@export var volley: BossHitData
+## 줄 사건에서 띠를 따라 정말 달려 지나가는 적 (EventRunFx, 36). 그림만.
+@export var run: EventRunData
 ## 누가 하는지 보이는 모습 (배·기병·신기전, AllyShowData). 비면 먹 번짐·테만.
 @export var show: AllyShowData
 ## 아군 장면 부르기 단추 (AllyCallButton, 12-17): 둥근 단추 그림 (붓 그림, Codex image_gen)·다 찼을 때 줄에 쓰는 이름.

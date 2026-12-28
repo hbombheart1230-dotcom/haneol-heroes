@@ -76,20 +76,23 @@ static func shared() -> GroundHitFx:
 
 
 ## 전투 화면에서 한 번: at = 맞은 자리, reach = 맞은 넓이 반지름(px), big = 포격·낙석, heavy = 중갑 졸병의 무기 (바닥이 눌리는 무게, 30).
-static func burst(at: Vector2, reach: float, big: bool = false, heavy: bool = false, own: GroundHitKind = null) -> void:
+static func burst(at: Vector2, reach: float, big: bool = false, heavy: bool = false, own: GroundHitKind = null, plain: bool = false) -> void:
 	var k := own if own else GroundHitData.get_default().kind(floor_kind())
+	var more := not big and not plain and SkillGrowthData.mode > 0  # 적장의 땅의 답(SlamBeat)은 어려움·지옥에서 한 단계 크게 (33 등급 규칙)
 	if k and k.heavy and (heavy or (big and k.heavy_only)):
-		BossHitFx.play(k.heavy, at, reach)
+		var n := BossHitFx.play(k.heavy, at, reach)
+		if n and more:
+			n.hit(at, reach * FxWeightData.data().again_radius)  # 대장 4단계와 같게 한 겹 더
 		if k.heavy_only:
 			return
 	var l := shared()
 	if l:
-		l.hit(floor_kind(), at, reach, big, own)
+		l.hit(floor_kind(), at, reach, big, own, FxWeightData.data().width(2) if more else 1.0)
 
 
 ## 졸병의 내려찍기 (34): 전장 원소에 졸병 것(BossElementSet.troop_floor)이 있으면 바닥 종류 대신 그것. 포격·낙석은 burst 그대로.
 static func troop(at: Vector2, reach: float, heavy: bool = false) -> void:
-	burst(at, reach, false, heavy, troop_kind())
+	burst(at, reach, false, heavy, troop_kind(), true)
 
 
 static func troop_kind() -> GroundHitKind:
@@ -104,7 +107,7 @@ func live_count() -> int:
 	return _live
 
 
-func hit(kind_id: StringName, at: Vector2, reach: float, big: bool = false, own: GroundHitKind = null) -> void:
+func hit(kind_id: StringName, at: Vector2, reach: float, big: bool = false, own: GroundHitKind = null, grow: float = 1.0) -> void:
 	var k := own if own else _d.kind(kind_id)
 	if k == null:
 		return
@@ -113,7 +116,7 @@ func hit(kind_id: StringName, at: Vector2, reach: float, big: bool = false, own:
 	var shd: Variant = look.get(&"object_shade") if look else null
 	var light: Color = lit if lit is Color else Color.WHITE
 	var shade: Color = shd if shd is Color else SHADE
-	var sz := _d.big_size if big else 1.0
+	var sz := (_d.big_size if big else 1.0) * grow
 	var sp := _d.big_speed if big else 1.0
 	var sq := TelegraphStyleData.default().circle_squash
 	if k.piece_art:

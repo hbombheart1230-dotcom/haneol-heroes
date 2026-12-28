@@ -7,6 +7,7 @@ extends SetPieceSceneData
 @export var crowd: SetPieceCrowdData  ## 옆모습(오른쪽) 시트: 한 줄 = 군사 하나 (칼·창·큰 칼), 칸 = 오른발 달리기 4 · 벰 4 · 왼발 달리기 4. 왼쪽을 볼 때는 뒤집는다
 @export var gait: RunGaitData
 @export var cut_first: int = 4  ## 벰 첫 칸 (줄 안에서)
+@export var cut_scale: PackedFloat32Array = PackedFloat32Array([0.84, 0.97, 0.955])  ## 군사(시트 줄)마다 벰 칸의 크기: 달리는 칸과 머리 크기가 같게 (멈추는 순간 커지지 않게)
 @export var cut_frames: int = 4
 @export var cut_strike: int = 2  ## 칼이 닿는 칸 (첫 칸 = 0)
 @export var wind: float = 0.12  ## 멈춰 서며 한 발 미끄러지는 시간 (초)

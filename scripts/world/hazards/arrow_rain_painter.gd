@@ -103,7 +103,7 @@ func _launch(u: float) -> void:
 	for one: Array in aims.values():
 		one[3] = false
 	for pair in SetPieceReact.targets(show.ev):
-		var en := pair[0] as Enemy
+		var en := MetaRef.valid(pair[0]) as Enemy
 		var p := en.global_position - o
 		if pair[1] < 1.0 or not Rect2(Vector2.ZERO, _size).grow(LATE_NEAR).has_point(p):
 			continue

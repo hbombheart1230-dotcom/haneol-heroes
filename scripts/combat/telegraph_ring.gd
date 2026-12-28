@@ -74,7 +74,7 @@ static func _annulus(pts: PackedVector2Array, cols: PackedColorArray, uvs: Packe
 ## 테 한 묶음: 바깥·안쪽 붓 테 (TelegraphPaint 붓 테와 같은 획·겹). 안쪽 테는 맞는 자리가 바깥이라 테 모양 그대로 (속심 = 판정 경계).
 static func _rim(c: CanvasItem, center: Vector2, inner: float, outer: float, s: TelegraphStyleData, flash: bool, seed: float) -> void:
 	var dark := s.dark_floor()
-	var key := [roundi(inner), roundi(outer), int(flash), int(dark), roundi(seed), roundi(s.rim_tint * 1000.0), TelegraphPaint._owner, int(TelegraphPaint._big), roundi(s.circle_squash * 100.0)]
+	var key := [roundi(inner), roundi(outer), int(flash), int(dark), roundi(seed), roundi(s.rim_tint * 1000.0), TelegraphPaint._owner, int(TelegraphPaint._big), TelegraphPaint.near, roundi(s.circle_squash * 100.0)]
 	var e: Array = _cache.get(key, [])
 	if e.is_empty():
 		if _cache.size() >= CACHE_MAX:
@@ -82,7 +82,7 @@ static func _rim(c: CanvasItem, center: Vector2, inner: float, outer: float, s: 
 		var a: Array = TelegraphPaint._brush(TelegraphPaint._rim_pts(TelegraphPaint.Rim.CIRCLE, outer, 0.0, s), s, flash, dark, seed,
 			true, TelegraphPaint._big, TelegraphPaint._owner)
 		var b: Array = TelegraphPaint._brush(TelegraphPaint._rim_pts(TelegraphPaint.Rim.CIRCLE, inner, 0.0, s), s, flash, dark, seed + 2.0,
-			true, TelegraphPaint._big, TelegraphPaint._owner)
+			true, TelegraphPaint._big, TelegraphPaint._owner, true)
 		e = _join(a, b)
 		_cache[key] = e
 	c.draw_set_transform(center, 0.0, Vector2.ONE)

@@ -2,6 +2,7 @@
 
 ; 요동 적 성벽 궁수 일제 사격 (전장 사건 12-08, 적 쪽 위협): 영웅이 선 가로 띠에 화살 비 — 빨강 예고, 띠 안의 적도 맞는다 (적끼리 맞기).
 [ext_resource type="Script" path="res://scripts/data/battle_event_data.gd" id="1_ev"]
+[ext_resource type="Resource" path="res://data/vfx/stage/volley_arrows.tres" id="v_volley"]
 
 [resource]
 script = ExtResource("1_ev")
@@ -31,3 +32,4 @@ shake = 0.25
 warn_sfx = &"e_windup"
 strike_sfx = &"e_bow"
 strike_pitch = 0.8
+volley = ExtResource("v_volley")
