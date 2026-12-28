@@ -9,6 +9,7 @@ uniform sampler2D seal_tex : filter_linear;  // 옥새 그림
 uniform float half_px = 90.0;
 uniform float flat_y = 1.0;  // 땅에 누운 몫 (깊은 옥새)
 uniform vec4 socket = vec4(0.0);  // 깊은 옥새: 몸이 박힌 구멍의 자리 xy, 반 너비, 벌어진 몫
+uniform float gorge = 0.0;  // 깊은 옥새: 네모째 한 층 꺼진 몫 (0 = 기본 옥새 그대로). 획의 벽이 높아지고 금빛은 바닥에만 고인다
 uniform float round_hero = 0.0;  // 1 = 영웅이 가운데에 선다: 王의 위 두 획을 옆과 위로 늘려 몸 둘레로 나오게 (아랫획과 기둥은 그대로)
 uniform float seed = 0.0;
 uniform float depth = 0.0;  // 새긴 깊이 (0 ~ 24)
@@ -96,15 +97,20 @@ float carved(vec2 p) {
 	return max(stroke(p), frame(p));
 }
 
+// 획을 벽만큼 민 것: 테두리는 가늘어 벽도 낮다
+float walls(vec2 p, vec2 off) {
+	return max(stroke(p + off), frame(p + off * mix(1.0, 0.55, gorge)));
+}
+
 void over(inout vec4 o, vec3 c, float a) {
 	a = clamp(a, 0.0, 1.0);
 	o = o * (1.0 - a) + vec4(c * a, a);
 }
 
 void fragment() {
-	vec2 p = px;
+	vec2 p = px - vec2(0.0, 12.0 * gorge);  // 네모째 내려앉는다
 	float far = max(abs(p.x), abs(p.y));
-	if (far > half_px * 1.21 + 33.0) {  // 흙조각도 안 닿는 빈 데는 재지 않는다
+	if (far > half_px * 1.21 + 33.0 + 16.0 * gorge) {  // 흙조각도 안 닿는 빈 데는 재지 않는다
 		discard;
 	}
 	vec4 o = vec4(0.0);
@@ -114,7 +120,7 @@ void fragment() {
 	vec2 id = vec2(p.x < 0.0 ? 11.0 : 53.0, p.y < 0.0 ? 97.0 : 151.0);
 	vec2 away = abs(p) - half_px - half_px * 0.14 * (vec2(chip(p.y, half_px * 0.62, id.x), chip(p.x, half_px * 0.7, id.y)) + 0.5);
 	float d = max(away.x, away.y);
-	float e = 2.5 + depth * 0.22;  // 획의 벽이 보이는 너비
+	float e = (2.5 + depth * 0.22) * (1.0 + 0.8 * gorge);  // 획의 벽이 보이는 너비
 	float c0 = carved(p);
 	float edge = smoothstep(0.78, 0.81, far / half_px);  // 1 = 테두리
 	float r = mix(length(p) / half_px, min(abs(p.x), abs(p.y)) / half_px * 1.15, edge);  // 금빛이 닿는 차례: 王은 가운데에서, 테두리는 네 변의 가운데에서 모서리로 함께
@@ -142,13 +148,41 @@ void fragment() {
 		over(o, pit.rgb, a * 0.85 * smoothstep(w - 3.5, w - 1.0, d));
 	}
 
+	if (gorge > 0.0) {  // 네모가 한 층 꺼졌다: 뒤(위)와 옆에 무너진 흙벽이 층지고, 안쪽 뒤와 왼쪽에 그늘이 진다
+		float brink = half_px * 0.93;
+		float tall = gorge * max(30.0 + 16.0 * chip(p.x, half_px * 0.3, 401.0) + 6.0 * chip(p.x, 13.0, 433.0), 0.0);
+		float back = -brink - p.y;  // 뒤 벽에서 위로 간 px
+		float side = abs(p.x) - brink;
+		float thick = gorge * max(13.0 + 12.0 * chip(p.y, half_px * 0.34, p.x < 0.0 ? 457.0 : 479.0) + 4.0 * chip(p.y, 11.0, 503.0), 0.0);
+		float strata = noise(vec2(p.x / 150.0, p.y / 22.0) + 0.4) - 0.5;
+		float grit = noise(p / 30.0) - 0.5;
+		float in_side = smoothstep(-1.5, 1.0, thick * clamp(back / max(tall, 1.0), 0.0, 1.0) - side);
+		float wall = smoothstep(-1.0, 1.0, back) * (1.0 - smoothstep(tall - 1.0, tall + 1.0, back)) * in_side;
+		float k = clamp(back / max(tall, 1.0), 0.0, 1.0);
+		float step_at = 0.48 + 0.3 * chip(p.x, 29.0, 521.0);
+		over(o, mix(pit.rgb * 0.8, soil.rgb, clamp(k + 0.9 * strata + 0.5 * grit, 0.0, 1.0) * mix(0.55, 1.0, step(step_at, k))), wall);
+		over(o, sand.rgb * 0.75, 0.8 * wall * (1.0 - smoothstep(0.0, 2.5, abs(back - tall * step_at))) * smoothstep(-0.12, 0.05, grit));
+		over(o, sand.rgb * 1.1, 0.9 * wall * smoothstep(tall - 3.5, tall - 1.5, back) * smoothstep(-0.2, 0.0, grit));
+		float flank = smoothstep(-1.0, 1.0, side) * (1.0 - smoothstep(thick - 1.0, thick + 1.0, side)) * step(back, 0.0) * step(p.y, brink);
+		over(o, p.x < 0.0 ? mix(pit.rgb, soil.rgb * 0.6, clamp(0.4 + strata, 0.0, 1.0)) : soil.rgb * (1.0 + strata), flank);
+		over(o, sand.rgb, 0.7 * flank * smoothstep(thick - 3.0, thick - 1.0, side));
+		if (far < brink) {
+			float shade = max(1.0 - (p.y + brink) / (0.42 * half_px), 0.7 * (1.0 - (p.x + brink) / (0.3 * half_px)));
+			over(o, pit.rgb, 0.62 * gorge * clamp(shade + 0.4 * n, 0.0, 1.0));
+		}
+	}
+
 	// 음각: 왼쪽 위 벽은 그늘, 오른쪽 아래 벽과 턱은 빛을 받는다
 	over(o, sand.rgb * 1.2, 0.8 * clamp(carved(p - vec2(1.4, 2.4)) - c0, 0.0, 1.0));
-	float up = carved(p - vec2(0.45, 0.85) * e);
+	float up = walls(p, -vec2(0.45, 0.85) * e);
 	if (c0 > 0.0) {
 		over(o, mix(pit.rgb * 0.7, soil.rgb * 0.55, smoothstep(0.4, 0.7, noise(p / vec2(60.0, 14.0)))), c0 * 0.94);
-		over(o, sand.rgb * 0.8, 0.8 * c0 * (1.0 - carved(p + vec2(0.36, 0.68) * e)));
+		over(o, sand.rgb * 0.8, 0.8 * c0 * (1.0 - walls(p, vec2(0.36, 0.68) * e)) * (1.0 - 0.45 * gorge));
 		over(o, pit.rgb * 0.35, 0.95 * c0 * (1.0 - up));
+		if (gorge > 0.0) {  // 높아진 벽은 두 층: 위는 흙이 보이고 밑은 어둠
+			float mid = walls(p, -vec2(0.2, 0.36) * e);
+			over(o, soil.rgb * (0.75 + fine), gorge * c0 * (1.0 - mid));
+		}
 	}
 
 	// 금빛: 가운데에서 바깥으로 차오르고, 바깥부터 얼룩지며 식는다
@@ -164,14 +198,20 @@ void fragment() {
 			s = mix(s, textureLod(seal_tex, vec2(x, 266.0 - 0.09 * x + 70.0 * clamp(a.y - 0.89, -0.1, 0.1)) / 384.0, 0.0).rgb, edge);
 		}
 		vec3 gold = mix(s * 1.05, vec3(1.0, 0.9, 0.52), 0.75 * flash * smoothstep(0.2, 0.6, s.g));
+		gold *= 1.0 + 0.3 * gorge;
 		gold += vec3(0.35, 0.25, 0.08) * exp(-max(reach - r, 0.0) * 9.0) * step(fill, 0.999);
 		float k = clamp(cool * 1.6 - 0.6 * (1.0 - clamp(r / 1.3, 0.0, 1.0)) - 0.5 * fine, 0.0, 1.0);
 		gold = mix(min(gold, vec3(1.0)), ember.rgb, smoothstep(0.0, 0.55, k));
-		over(o, gold, c0 * run * (1.0 - smoothstep(0.5, 1.0, k)) * (1.0 - smoothstep(0.8, 1.0, cool)) * (1.0 - 0.55 * (1.0 - up)));
+		over(o, gold, c0 * run * (1.0 - smoothstep(0.5, 1.0, k)) * (1.0 - smoothstep(0.8, 1.0, cool)) * mix(1.0 - 0.55 * (1.0 - up), up, gorge));
+		over(o, vec3(0.8, 0.36, 0.06), 0.5 * gorge * c0 * (1.0 - up) * walls(p, -vec2(0.3, 0.55) * e) * run * (1.0 - smoothstep(0.0, 0.6, k)));  // 바닥에 고인 금빛이 벽 밑을 비춘다
 		over(o, vec3(1.0, 0.66, 0.18), max(close, 0.6 * rim) * (1.0 - c0) * smoothstep(0.0, 0.15, reach - r) * (0.1 + 0.4 * flash) * (1.0 - min(cool * 2.0, 1.0)));
 	}
+	if (gorge > 0.0 && far < half_px) {  // 가장자리에서 무너져 들어온 흙: 테두리 군데군데를 덮는다
+		float slump = smoothstep(0.7, 0.8, far / half_px + 0.25 * n) * smoothstep(0.57, 0.6, noise(p / 150.0 + 0.9) + 0.18 * fine);
+		over(o, mix(soil.rgb * 0.8, sand.rgb * 0.9, clamp(0.5 + 3.0 * (noise((p + 3.0) / 47.0) - noise((p - 3.0) / 47.0)) + fine, 0.0, 1.0)), slump * smoothstep(0.4, 1.0, gorge));
+	}
 	if (socket.w > 0.0) {  // 박힌 몸의 구멍: 앞 테두리가 빛을 받아 발을 가린 턱으로 보인다
-		vec2 q = (p * vec2(1.0, flat_y) - socket.xy) / vec2(max(socket.z, 1.0), max(socket.z * 0.4, 1.0));
+		vec2 q = (px * vec2(1.0, flat_y) - socket.xy) / vec2(max(socket.z, 1.0), max(socket.z * 0.4, 1.0));
 		float hole = length(q) - socket.w * (1.0 + 0.7 * chip(atan(q.y, q.x) * 40.0, 31.4, 211.0));
 		over(o, sand.rgb, 0.85 * smoothstep(0.0, 0.05, hole) * (1.0 - smoothstep(0.1, 0.2, hole)) * smoothstep(0.1, 0.5, q.y) * socket.w);
 		over(o, pit.rgb * 0.6, 1.0 - smoothstep(0.0, 0.07, hole));
