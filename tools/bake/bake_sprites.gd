@@ -227,6 +227,8 @@ func _bake(job: Dictionary) -> void:
 	var ap := _setup(job)
 	if _shield:  # 방패 자리는 뼈의 세계 좌표가 필요: 장면에 든 뒤부터
 		await process_frame
+	for i in 3:  # 첫 칸이 동작 대신 기본 자세로 찍히지 않게 (명량·노량 졸병 쉬기 첫 칸, 12-29)
+		await RenderingServer.frame_post_draw
 	var out_dir := "res://assets/sprites/%s" % job["name"]
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out_dir))
 	var meta: Array = []

@@ -13,6 +13,8 @@ extends RefCounted
 ## 5) 다리도 같은 식 (철갑병 왼 정강이 뒤쪽이 허리뼈에 묶임): "bones": ["LeftUpLeg", "LeftLeg", "LeftFoot"], fore = 정강이, hand = 발.
 ##    옷 대신 허벅지뼈로 가고, 발은 toe(보이는 발목 → 발볼 쪽)를 발목뼈 → 발끝뼈 쪽에 맞춘다.
 ## 6) "keep": true = 팔은 이미 제 뼈에 잘 묶인 모델 (이만주): 캡슐 안에서 이 팔뼈에만 묶인 꼭짓점은 무게를 그대로 두어 팔꿈치가 부드럽다.
+## 7) "head": {"at": [x, y, z], "pitch": 도} — 목뼈가 뒤로 누운 채 심긴 모델은 동작을 옮기면 머리가 그만큼 앞으로 꺾인다
+##    (명량 창병: 투구가 가슴에 묻힘). 머리(딸린 덤 뼈까지)를 보이는 목 at 둘레로 pitch만큼 뒤로 세운다.
 ## 두 번 하면 두 번 돌아가므로, 한 모델에는 표시(meta)를 남겨 한 번만 한다.
 
 const DONE := &"arm_rebound"
@@ -111,6 +113,8 @@ static func apply(model: Node, cfg: Dictionary) -> Dictionary:
 				mi.skin.set_bind_pose(hand, mi.skin.get_bind_pose(hand) * Transform3D(spin, foot - spin * ankle))
 			for b in [fore] if leg else [fore, hand]:
 				mi.skin.set_bind_pose(b, mi.skin.get_bind_pose(b) * Transform3D(turn, at - turn * c))
+		if cfg.has("head"):
+			_lift_head(skel, mi.skin, cfg["head"])
 		# 잇는 세모: 빼고, 갈래마다 복사 세모
 		var keep := PackedInt32Array()
 		var extra := []  # [원래 꼭짓점, 갈래의 뼈 배열을 빌릴 꼭짓점]
@@ -151,6 +155,19 @@ static func apply(model: Node, cfg: Dictionary) -> Dictionary:
 		m.surface_set_material(0, mi.mesh.surface_get_material(0))
 		mi.mesh = m
 	return out
+
+
+## 머리뼈와 그 아래 덤 뼈의 묶는 자세를 목 둘레로 돌린다 (+ = 얼굴이 위로).
+static func _lift_head(skel: Skeleton3D, skin: Skin, head: Dictionary) -> void:
+	var o: Array = head["at"]
+	var at := Vector3(o[0], o[1], o[2])
+	var turn := Basis(Vector3.RIGHT, -deg_to_rad(float(head["pitch"])))
+	for i in skin.get_bind_count():
+		var b := skel.find_bone(String(skin.get_bind_name(i)))
+		while b >= 0 and skel.get_bone_name(b) != "Head":
+			b = skel.get_bone_parent(b)
+		if b >= 0:
+			skin.set_bind_pose(i, skin.get_bind_pose(i) * Transform3D(turn, at - turn * at))
 
 
 ## 아래팔·손뼈를 어깨 쪽으로 당겨 뼈 길이를 보이는 팔에 맞춘다. at = [위팔, 아래팔, 손] 묶음, 길이는 메시 자리(m).

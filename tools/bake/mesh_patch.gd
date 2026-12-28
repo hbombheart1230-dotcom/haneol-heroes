@@ -1,9 +1,9 @@
 class_name MeshPatch
 extends RefCounted
 ## 칼과 갑옷이 한 그물로 붙은 모델에서 칼을 떼면 갑옷에 구멍이 나고 칼 뒷면이 빈다 (이만주, 12-29). 이미 있는 세모를 복사해 메운다.
-## 굽기 작업의 "mesh_patch": [{"boxes": [캡슐·상자…], "bone": 이 뼈에 가장 많이 묶인 꼭짓점만, "mirror": x, "inset": m}, …] (RigidWeapon 꼴, 메시 좌표 m)
+## 굽기 작업의 "mesh_patch": [{"boxes": [캡슐·상자…], "bone": 이 뼈에 가장 많이 묶인 꼭짓점만 (없으면 모두), "mirror": x, "inset": m}, …] (RigidWeapon 꼴, 메시 좌표 m)
 ##   mirror 있음 = 성한 쪽을 x 거울로 뒤집어 반대쪽에 (뼈도 Left ↔ Right). inset만큼 몸 안쪽에 두어 성한 자리에서는 가려진다.
-##   mirror 없음 = 뒷면: 같은 자리에 거꾸로 감은 세모 (칼 뒤쪽).
+##   mirror 없음 = 뒷면: 같은 자리에 거꾸로 감은 세모 (칼 뒤쪽, 밑창 없는 신발 속).
 ## 새 그림·재질·메시 노드를 만들지 않는다. 팔을 다시 묶고(ArmRebind) 칼을 묶은 뒤, 한 모델에 한 번만.
 
 const RW := preload("res://tools/bake/rigid_weapon.gd")
@@ -41,14 +41,14 @@ static func _copy(a: Array, idx: PackedInt32Array, per: int, c: Dictionary, skin
 	var bones: PackedInt32Array = a[Mesh.ARRAY_BONES]
 	var w: PackedFloat32Array = a[Mesh.ARRAY_WEIGHTS]
 	var total := v.size()  # 아래에서 v도 함께 길어진다
-	var want := RW.bind_index(skin, skel, String(c["bone"]))
+	var want := RW.bind_index(skin, skel, String(c.get("bone", "")))
 	var ok := PackedByteArray()
 	ok.resize(v.size())
 	for i in v.size():
 		var best := i * per
 		for j in range(i * per, i * per + per):
 			best = j if w[j] > w[best] else best
-		ok[i] = 1 if bones[best] == want and RW.inside(v[i], c["boxes"]) else 0
+		ok[i] = 1 if (bones[best] == want or not c.has("bone")) and RW.inside(v[i], c["boxes"]) else 0
 	var src := PackedInt32Array()
 	var made := {}
 	var more := PackedInt32Array()
