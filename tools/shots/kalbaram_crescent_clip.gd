@@ -53,6 +53,10 @@ func _one(out: String, spec: String) -> void:
 			if u.id == &"haeil_more":
 				for i in maxi(cards - 3, 0):
 					build.apply(u)
+	if p[0] == "lance":  # 옛 변형 외줄기 (12-13~29), 33 확정 모양 참고용
+		for u: UpgradeDef in build.hero.major_pool.upgrades:
+			if u.id == &"major_lance":
+				build.apply(u)
 	for u: UpgradeDef in build.hero.upgrade_pool.upgrades:
 		if (u.id == &"haeil_big" and p[0] in ["wide", "full"]) or (u.id == &"haeil_more" and p[0] in ["many", "full"]):
 			for i in 3:
