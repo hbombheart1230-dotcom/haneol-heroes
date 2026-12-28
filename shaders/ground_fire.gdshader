@@ -19,7 +19,8 @@ varying vec2 wp;
 
 const float TONGUE = 32.0;  // 불 혀 하나의 너비 (px)
 const float SOFT = 38.0;  // 이웃 칸과 섞는 너비의 절반 (px): 모서리가 이만큼 둥글어진다
-const float OUT = 12.0;  // 불난 자리가 맞는 칸을 넘는 끝 (px)
+const float OUT = 12.0;  // 불난 자리가 맞는 칸을 넘는 끝 (px, 오목한 모서리의 안쪽만 18쯤)
+const float ROUND = 40.0;  // 모서리를 도는 반지름 (px, 칸의 절반까지): 볼록한 모서리는 깎고 오목한 모서리는 메워 계단이 비스듬한 선이 된다 (34)
 const float BITE = 20.0;  // 맞는 칸 안으로 파이는 끝 (px)
 
 // 공용 잡음은 결이 잘다 (약 14px): 칸을 넘는 큰 무늬는 네 배로 펴서 읽는다.
@@ -53,6 +54,7 @@ vec4 ground() {
 	float to_on = 99.0;
 	float to_off = 99.0;
 	vec4 sum = vec4(0.0);  // 타는 · 곧 붙을(정도) · 재(진하기) · 비켜 줌
+	vec2 side = vec2(0.0);  // 가까운 옆 칸·위아래 칸이 타는가 (모서리 돌리기)
 	vec2 has = vec2(0.0);  // 곧 붙을 칸 · 재 칸
 	for (int y = -1; y <= 1; y++) {
 		for (int x = -1; x <= 1; x++) {
@@ -69,6 +71,12 @@ vec4 ground() {
 				own = step(0.5, v.r);
 			} else {
 				vec2 far = vec2(x < 0 ? p.x : (x > 0 ? cell - p.x : 0.0), y < 0 ? p.y : (y > 0 ? cell - p.y : 0.0));
+				if (y == 0 && (x < 0) == (p.x < cell * 0.5)) {
+					side.x = step(0.5, v.r);
+				}
+				if (x == 0 && (y < 0) == (p.y < cell * 0.5)) {
+					side.y = step(0.5, v.r);
+				}
 				if (v.r > 0.5) {
 					to_on = min(to_on, length(far));
 				} else {
@@ -80,9 +88,14 @@ vec4 ground() {
 	if (sum.r + has.x + has.y < 0.001) {
 		return vec4(0.0);
 	}
-	float rag = (big(wp * 0.0052) - 0.5) * 130.0 + (big(wp * 0.017 + 0.4) - 0.5) * 46.0 + (big(vec2(wp.x * 0.075, wp.y * 0.016)) - 0.5) * 11.0;  // 큰 굽이 + 잔 굽이 + 탄 풀 끝
+	float rag = (big(wp * 0.0052) - 0.5) * 84.0 + (big(wp * 0.017 + 0.4) - 0.5) * 78.0 + (big(vec2(wp.x * 0.075, wp.y * 0.016)) - 0.5) * 20.0;  // 큰 굽이 + 잔 굽이 + 탄 풀 끝 (굽이가 크면 두 끝에 붙어 칸 줄을 따라 곧게 섰다, 34)
 	rag = rag > 0.0 ? OUT * tanh(rag / OUT) : BITE * tanh(rag / BITE);  // 두 끝 안으로 부드럽게 눌러 칸 줄에서 꺾이지 않게
 	float d = (sum.r - 0.5) * 2.0 * SOFT + rag;
+	if (side.x == side.y && side.x != own) {  // 볼록한 모서리(탐, 두 옆이 안 탐)와 오목한 모서리(안 탐, 두 옆이 탐): 둥근 선까지의 거리로
+		float turn = ROUND - length(max(vec2(ROUND) - min(p, vec2(cell) - p), vec2(0.0)));
+		to_off = min(to_off, turn);
+		to_on = min(to_on, max(turn, 0.0));
+	}
 	d = own > 0.5 ? max(d, to_off - BITE) : min(d, OUT - to_on);
 	vec2 sw = wp + (vec2(big(wp * 0.004 + 0.1), big(wp * 0.004 + 0.6)) - 0.5) * 120.0;  // 결이 곧은 가로줄로 서지 않게 비틀어 읽는다 (33)
 	float hair = big(vec2(sw.x * 0.007 + sw.y * 0.004, sw.y * 0.020 - sw.x * 0.007));  // 비스듬히 휘는 붓 결
@@ -108,16 +121,20 @@ vec4 ground() {
 		o = over(o, mix(body_col.rgb, core_col.rgb, (0.55 + 0.45 * sin(t * 8.0 + bit * 40.0)) * smoothstep(0.70 - 0.14 * grow, 0.80 - 0.14 * grow, bit)), spark);
 	}
 	// 타는 칸: 탄 땅, 속에서 타는 숯불, 바깥 선을 따라 타들어 가는 불
-	float cover = smoothstep(-2.0, 3.0, d);
+	// 바깥은 그을음이 마른 붓으로 번지다 풀어진다 (34: 칸의 네모 윤곽이 보였다). 불이 아니라 옅은 먹이라 데는 자리로 읽히지 않는다
+	float soot = smoothstep(-26.0, 6.0, d + (bit - 0.5) * 22.0) * smoothstep(0.34, 0.66, hair * 0.65 + bit * 0.35) * smoothstep(0.0, 0.12, sum.r);
+	o = over(o, ink_col.rgb, soot * 0.5);
+	float cover = smoothstep(-3.0 - 7.0 * bit, 3.0 + 6.0 * bit, d);  // 번지는 폭만 넓히고 가운데는 전과 같은 자리: 데는 자리에서 불이 안 보이지 않게
 	if (cover > 0.0) {
 		float calm = 1.0 - 0.75 * clamp(sum.a / max(sum.r, 0.2), 0.0, 1.0);
 		vec3 c = mix(ink_col.rgb * 0.55, ink_col.rgb * 1.5, smoothstep(0.35, 0.75, hair));
-		float beat = 0.55 + 0.45 * sin(t * 2.6 + big(wp * 0.006) * 30.0);
+		float slow = big(wp * 0.006);
+		float beat = 0.55 + 0.45 * sin(t * 2.6 + slow * 30.0);
 		float vein = smoothstep(0.30, 1.0, 1.0 - abs(big(wp * 0.013 + 0.3) - 0.5) * 11.0);
 		float coal = smoothstep(0.56, 0.72, big(wp * 0.015 + 0.7)) * (0.35 + 0.65 * bit) * (0.45 + 0.55 * beat);
 		c = mix(c, deep_col.rgb, max(vein * 0.55, coal) * 0.85 * calm);
 		c = mix(c, body_col.rgb, max(vein * 0.3, smoothstep(0.30, 0.75, coal)) * beat * calm);
-		float rim = smoothstep(-1.0, 3.0, d) * (1.0 - smoothstep(4.0, 12.0, d + (bit - 0.5) * 14.0));
+		float rim = smoothstep(-1.0, 3.0, d) * (1.0 - smoothstep(4.0, 12.0, d + (bit - 0.5) * 14.0)) * mix(0.15, 1.0, smoothstep(0.40, 0.58, slow));  // 타는 선은 군데군데 끊긴다: 이어진 테는 윤곽선으로 읽혔다 (34)
 		c = mix(c, mix(body_col.rgb, core_col.rgb, smoothstep(0.4, 0.7, big(vec2(wp.x, wp.y - t * 60.0) * 0.012))), rim * calm);
 		o = over(o, c, cover * (0.78 + 0.14 * hair));
 	}

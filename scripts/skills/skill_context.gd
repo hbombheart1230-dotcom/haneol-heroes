@@ -245,6 +245,14 @@ func impact(pos: Vector2, dir: Vector2 = Vector2.ZERO, radius: float = 0.0, fit_
 	SkillStageFx.play(SkillFxGate.impact_sound(skill), 0.06)
 
 
+## 늦게 닿는 여운: 그사이 이 시전의 기술(skill)이 다른 것이어도 s의 그림·소리·무대 장치 성질로 (피해는 부르는 쪽이 그대로).
+func impact_as(s: SkillDef, pos: Vector2, radius: float, fit_radius: float) -> void:
+	var was := skill
+	skill = s
+	impact(pos, Vector2.ZERO, radius, fit_radius)
+	skill = was
+
+
 ## 지연 기술의 예고 (vfx_impact.gather_*): 떨어질·펼쳐질 자리로 기운이 모인다.
 func foretell(pos: Vector2) -> void:
 	if skill and skill.vfx_impact:
@@ -309,6 +317,7 @@ func shake(amount: float) -> void:
 ## 기술이 남기는 노드(소용돌이 등)를 월드에 붙인다.
 func add_to_world(node: Node2D, at: Vector2) -> void:
 	var parent := world if world else player.get_parent()
+	TickDelay.hold(node, parent)
 	parent.add_child(node)
 	node.global_position = at
 	SkillArtLayer.place(node, fx)  # 바닥 웅덩이는 적 아래 층
@@ -332,6 +341,7 @@ func spawn_projectile_configured(configure: Callable) -> Projectile:
 	p.action_applied.connect(func(hb: HurtBox2D) -> void: on_projectile_hit(p, hb))  # 기술 탄도 맞을 때마다 타격감
 	p.global_position = from_pos()
 	var parent := world if world else player.get_parent()
+	TickDelay.hold(p, parent)
 	parent.add_child(p)
 	SkillArtLayer.place(p, fx)  # 그림 탄(해일검기 물결 등)은 적 아래 층
 	return p

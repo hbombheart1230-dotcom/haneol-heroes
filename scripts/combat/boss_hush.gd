@@ -136,6 +136,8 @@ static func big_tell(b: Enemy, data: BossHushData = DATA) -> bool:
 	var a := b.attack
 	if a == null or a.data == null or not BigHit.applies_to(b):
 		return false
+	if DrawnMoveDue.waiting_big(a):
+		return true  # 지옥 대장: 앞세울 큰 한 방이 기다리는 중 (골라 둔 것은 작은 기술일 수 있다)
 	if not BigHit.is_big(a.data):
 		# 연속기 사슬 뒤에 큰 한 방이 있으면 첫 단계부터 끝까지 (단계 사이 쉼 포함) 멈춘다: 이어치기는 미루기·pre_hush를 건너뛰어
 		# 앞 단계 동안 시작한 주변 예고가 큰 한 방과 겹치던 것 (광폭 뒤 겹침 20건 중 14건, 메인 2026-12-02 경우 기록)

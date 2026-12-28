@@ -14,6 +14,9 @@ const STACK_GROW := 0.07
 const STACK_GROW_MAX := 1.6
 ## 붓 획·글자 기록 상한 (한꺼번에 많이 나와도 배열이 끝없이 크지 않게; 넘으면 가장 오래된 것을 빼고 새 것을 그린다).
 const MAX_FX := 256
+const PINCH_TIME := 0.17  ## 고리를 조이는 한 박자 (pinch_rings): 돌아오는 초와 안으로 드는 몫
+const PINCH_K := 0.12
+const PINCH_WET := 0.5  ## 그때 0.8까지 진해지는 몫. 옅게 둔 고리(먹)는 훨씬 덜 진해져 제 색 고리가 앞선다 — 오므라드는 것이 주인공
 
 
 func _ready() -> void:
@@ -27,6 +30,15 @@ func add_ring(pos: Vector2, radius: float, duration: float, color: Color, countd
 		tex: Texture2D = null, size: float = 0.0) -> void:
 	_fx.append({"kind": "ring", "pos": pos, "r": radius, "t": 0.0, "dur": duration, "color": color, "seed": VfxRng.f() * TAU,
 		"countdown": countdown, "edge": edge, "tex": tex, "size": size})
+
+
+## pos에 duration초로 그려 둔 고리(같은 자리의 다른 고리는 빼고)를 한 번 안으로 조인다: 새 고리 없이 같은 먹 고리가 PINCH_TIME초 동안 조금 짙어지며 오므라들었다 돌아온다 (화폭의 조임, 12-28).
+func pinch_rings(pos: Vector2, duration: float) -> void:
+	for f in _fx:
+		if f["kind"] == "ring" and f["pos"] == pos and is_equal_approx(f["dur"], duration):
+			# 박자는 갈수록 잦아진다: 다음 조임 전에 다 돌아오게 앞 간격보다 짧게 (조임이 많아도 하나하나 보인다)
+			f["pinch_over"] = minf(PINCH_TIME, (float(f["t"]) - float(f["pinch"])) * 0.75) if f.has("pinch") else PINCH_TIME
+			f["pinch"] = f["t"]
 
 
 func add_slash(from: Vector2, to: Vector2, width: float, duration: float, color: Color) -> void:
@@ -297,13 +309,15 @@ func _draw_record(f: Dictionary) -> void:
 	match f["kind"]:
 		"ring":  # 범위·예고: 붓으로 그린 고리 그림을 기술 색으로 (그림이 없으면 먹선)
 			var gk := k if feel.fx_ring_grow <= 0.0 or f.get("countdown", false) else 1.0 - pow(1.0 - clampf(float(f["t"]) / feel.fx_ring_grow, 0.0, 1.0), 2.0)
-			var r := float(f["r"]) * (0.35 + 0.65 * gk)  # 처음 fx_ring_grow초에 다 퍼지고 그 자리에서 옅어짐
+			var wet := clampf(1.0 - (float(f["t"]) - float(f["pinch"])) / maxf(float(f["pinch_over"]), 0.01), 0.0, 1.0) if f.has("pinch") else 0.0
+			var a := maxf(1.0 - k, lerpf(1.0 - k, 0.8, PINCH_WET * wet * pow((f["color"] as Color).a, 3.0)))
+			var r := float(f["r"]) * (0.35 + 0.65 * gk) * (1.0 - PINCH_K * wet)  # 처음 fx_ring_grow초에 다 퍼지고 그 자리에서 옅어짐
 			var art: Texture2D = f["tex"] if f.get("tex") else (feel.fx_ring_art if feel.fx_ring_art else feel.ring_art)
 			var edge: bool = f.get("edge", false)
 			var size := float(f.get("size", 0.0))
-			if not _tex_draw(art, f["pos"], r * (size if size > 0.0 else feel.fx_ring_size), float(f.get("seed", 0.0)) + k, Color(c, (c.a if edge else 1.0) * (1.0 - k)),
+			if not _tex_draw(art, f["pos"], r * (size if size > 0.0 else feel.fx_ring_size), float(f.get("seed", 0.0)) + k, Color(c, (c.a if edge else 1.0) * a),
 					feel.fx_ring_outline_scale if feel.fx_ring_art else -1.0, not edge):
-				Ink.ring(self, f["pos"], r, 16.0 * (1.0 - k) + 3.0, Color(c.darkened(0.35), (1.0 - k) * 0.85))
+				Ink.ring(self, f["pos"], r, 16.0 * (1.0 - k) + 3.0, Color(c.darkened(0.35), a * 0.85))
 		"slash":  # 붓 획 검기
 			var a2: Vector2 = f["a"]
 			var d2: Vector2 = (f["b"] as Vector2) - a2

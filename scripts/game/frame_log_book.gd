@@ -10,7 +10,7 @@ const WINDOW_S := 10.0
 const MAX_SLOW := 3000
 ## 앞 칸 차례는 그대로, 뒤에 FrameLogExtra.COLUMNS (12-28).
 const SLOW_COLUMNS := "slow,t_s,ms,wave,boss,alive,spawned,died,draws,fx,impacts,kill_fx,node_add,node_del,physics_steps,time_scale,choosing,paused," + FrameLogExtra.COLUMNS
-const SUM_COLUMNS := "sum,t_s,avg_ms,max_ms,frames,slow"
+const SUM_COLUMNS := "sum,t_s,avg_ms,max_ms,frames,slow,kill_fx_avg"
 
 var slow_ms: float = SLOW_MS
 ## 기록한 시간 (실제 초, 느린 장면 배율과 무관).
@@ -23,13 +23,15 @@ var _sum: float = 0.0
 var _max: float = 0.0
 var _slow_in: int = 0
 var _window: float = 0.0
+var _kfx_sum: int = 0
 
 
 ## 프레임 하나. info는 느린 프레임일 때만 불러 slow 줄의 ms 뒤 칸들을 받는다 (평소 프레임엔 세는 비용 없음).
-func add(ms: float, info: Callable) -> void:
+func add(ms: float, info: Callable, kill_fx: int = 0) -> void:
 	t += ms / 1000.0
 	_window += ms / 1000.0
 	_frames += 1
+	_kfx_sum += kill_fx
 	_sum += ms
 	_max = maxf(_max, ms)
 	if ms > slow_ms:
@@ -65,7 +67,7 @@ func text(header: PackedStringArray) -> String:
 
 
 func _sum_line() -> String:
-	return "sum,%.2f,%.1f,%.1f,%d,%d" % [t, _sum / maxi(_frames, 1), _max, _frames, _slow_in]
+	return "sum,%.2f,%.1f,%.1f,%d,%d,%.1f" % [t, _sum / maxi(_frames, 1), _max, _frames, _slow_in, float(_kfx_sum) / maxi(_frames, 1)]
 
 
 func _close_window() -> void:
@@ -74,4 +76,5 @@ func _close_window() -> void:
 	_sum = 0.0
 	_max = 0.0
 	_slow_in = 0
+	_kfx_sum = 0
 	_window = 0.0

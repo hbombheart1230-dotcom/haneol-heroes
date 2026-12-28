@@ -34,11 +34,16 @@ var _clear := 0.0
 var _unblocked := 0.0
 
 
-## Main에 붙인다 (HUD 위, 판 상태가 만들어진 뒤).
+## Main에 붙인다 (판 상태가 만들어진 뒤). 화면 가장자리 물듦(등장 붉은 둘레·맞음·부르기) 바로 위, 패·설정 화면 아래:
+## HudView 안에 두면 물듦이 대사의 끝 글자를 덮었다 (12-28).
 static func attach(m: Node) -> HeroLineView:
 	var v := HeroLineView.new()
 	v.main = m
-	m.hud.add_child(v)
+	var edge: Node = m.hud.get_node_or_null(^"../HurtVignette")
+	if edge:
+		edge.add_sibling(v)
+	else:
+		m.hud.add_child(v)
 	return v
 
 

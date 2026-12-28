@@ -25,6 +25,9 @@ static func flash(sp: EnemySpawner, dir: Vector2) -> void:
 		e.name = "CallEdge"
 		e.set_anchors_preset(Control.PRESET_FULL_RECT)
 		hud.add_child(e)
+		var under := hud.get_node_or_null("HurtVignette")
+		if under:  # 다른 가장자리 물듦과 같은 자리 = 글 아래: 싸움 중에 처음 만들어 맨 위에 붙으면 영웅 대사의 끝 글자를 덮었다 (12-28)
+			hud.move_child(e, under.get_index() + 1)
 	e.show_side(side_of(dir))
 
 
