@@ -66,8 +66,14 @@ static func deal(bodies: Array[Enemy], hero: Player) -> void:
 		var e: Enemy = list[i]
 		var r := role(e)
 		var near := absf(i - (left - 0.5))  # 대장에게서 몇 번째
-		_order.append([e, -1.0 if i < left else 1.0, d.rank_back_deg if r == 2 else d.rank_side_deg, maxf(CommanderFormation.back_dist(e, ring), ring + d.rank_back) if r == 2 else ring, r * 100.0 + near])
+		_order.append([e, -1.0 if i < left else 1.0, d.rank_back_deg if r == 2 else d.rank_side_deg, back_row(e, ring) if r == 2 else ring, r * 100.0 + near])
 	_order.sort_custom(func(a: Array, b: Array) -> bool: return a[4] < b[4])
+
+
+## 뒷줄 거리: 앞줄보다 rank_back 뒤, 다만 쥔 공격이 닿는 데까지만 (멀면 자리에 서서 못 친다: 북잡이 사거리 210).
+static func back_row(e: Enemy, ring: float) -> float:
+	var d := CommanderSpacing.data()
+	return maxf(CommanderFormation.back_dist(e, ring), minf(ring + d.rank_back, e.attack.data.trigger_range - d.sway_px - 10.0))
 
 
 ## 순수: 왼쪽(음의 각)에 설 수. 각은 작은 것부터. 양쪽 차이는 하나까지.
@@ -97,6 +103,7 @@ static func open_dir(boss: Enemy, dir: Vector2, px: float) -> Vector2:
 	if others.is_empty():
 		return dir
 	var sp := boss.get_parent() as EnemySpawner
+	var hero := MetaRef.valid(boss.target) as Node2D
 	var best := dir
 	var most := -1.0
 	for i in 9:
@@ -105,6 +112,8 @@ static func open_dir(boss: Enemy, dir: Vector2, px: float) -> Vector2:
 		var at := boss.global_position + u * px
 		if i > 0 and ((sp and sp.bounded(at).distance_to(at) > 20.0) or FightSense.on_screen(sp, at, d.view_pad) == 0):
 			continue
+		if i > 0 and hero and dir.dot(boss.global_position - hero.global_position) > 0.0 and at.distance_to(hero.global_position) < boss.global_position.distance_to(hero.global_position):
+			continue  # 물러나는 걸음이 영웅 쪽으로 꺾이지 않게
 		var k := 1.0
 		for o: Enemy in others:
 			k = minf(k, DrawnApart.apart(at - o.global_position, DrawnApart.body_of(boss), DrawnApart.body_of(o)))
@@ -153,7 +162,7 @@ static func _measure(hero: Node2D) -> void:
 		if not e.health.is_dead():
 			who.append(e)
 			rows.append(o)
-			asks.append([DrawnApart.body_of(e), o[1], o[2], float(o[3]) + (d.rank_far if show else 0.0)])
+			asks.append([DrawnApart.body_of(e), o[1], o[2], float(o[3]) + (d.rank_far if show else 0.0), INF if show or role(e) != 2 else float(o[3])])
 	var out := DrawnApart.places(CommanderFormation.ahead(boss) - at, axis_of(boss, hero), DrawnApart.body_of(boss), asks, CommanderFormation._half, d, open, d.rank_aside if show or BossHush.big_tell(boss) else d.rank_room)
 	for i in who.size():
 		if out[i] != Vector2.INF:
@@ -172,6 +181,9 @@ static func parting(e: Enemy) -> Vector2:
 		var v := DrawnApart.push(e.global_position - CommanderFormation.ahead(o), DrawnApart.body_of(e), DrawnApart.body_of(o), tie)
 		if not o.data.is_boss:
 			out += v
+			continue
+		if FightSense.now() < float(e.get_meta(PRESS, 0.0)):  # 큰 대장 곁의 영웅에게 닿으려면 파고들어야 한다: 예전 사이 (발 자리 타원)만
+			from_boss += CommanderFormation.part_push(e.global_position - CommanderFormation.ahead(o), CommanderFormation.gap_of(e, o), tie)
 			continue
 		var at := CommanderFormation.ahead(o)
 		if v == Vector2.ZERO and landing(o) != Vector2.INF:  # 내닫는 대장: 지금 있는 데서도 비킨다
@@ -195,6 +207,7 @@ static func beside(e: Enemy, boss: Enemy, at: Vector2, p: Node2D, room: float) -
 
 const CROWD := &"rank_crowd_at"
 const HOLD := &"rank_hold"
+const PRESS := &"rank_press"
 
 
 ## 제자리 걸음: 닿으면 멈춰 서서 영웅을 본다 (계속 걸으면 대형으로 안 읽힌다, 12-29 재기). 자리가 rank_keep px 넘게 달아나거나 대장·옆과 겹치게 되면 다시 걷는다.
@@ -223,8 +236,10 @@ static func walk(e: Enemy, p: Player, at: Vector2, speed: float) -> Vector2:
 
 ## 치러 들어가는 걸음: 영웅에게 곧장이 아니라 제 자리의 각으로 닿는 데까지. 대장이 큰 기술을 예고하면 제자리. 대장전이 아니면 chase 그대로.
 static func go_in(e: Enemy, p: Player, chase: Vector2, speed: float) -> Vector2:
-	var at := place_of(e, p) if CommanderFormation.has_slot(e, p) else Vector2.INF
-	if at == Vector2.INF or e.attack == null or on(CommanderFormation.members) == false:
+	if e.attack == null or not on(CommanderFormation.members) or not CommanderFormation.has_slot(e, p):
+		return chase
+	var at := place_of(e, p)
+	if at == Vector2.INF:
 		return chase
 	var d := CommanderSpacing.data()
 	var me := e.global_position - p.global_position
@@ -235,6 +250,7 @@ static func go_in(e: Enemy, p: Player, chase: Vector2, speed: float) -> Vector2:
 		var boss := boss_of(CommanderFormation.members)
 		at = beside(e, boss, at.normalized() * reach, p, 0.0)
 		if at.length() > e.attack.data.trigger_range * 0.97:
+			e.set_meta(PRESS, FightSense.now() + 0.3)
 			return chase  # 대장이 가까워 비킨 자리에서는 안 닿는다: 예전대로 (못 치고 구경하지 않게)
 	var v := CommanderFormation.walk_dir(me, at, speed, d)
 	return v if v.length() > speed * 0.3 or me.length() <= e.attack.data.trigger_range else chase
@@ -259,7 +275,11 @@ static func skirt(boss: Enemy, v: Vector2, speed: float) -> Vector2:
 	for o in CommanderFormation.bodies:
 		if is_instance_valid(o) and o != boss:
 			out += DrawnApart.push(boss.global_position - o.global_position, DrawnApart.body_of(boss), DrawnApart.body_of(o), boss._seed_id() < o._seed_id())
-	return (v + out * speed).limit_length(maxf(speed, v.length())) if out != Vector2.ZERO else v
+	if out == Vector2.ZERO:
+		return v
+	var to := (v + out * speed).limit_length(maxf(speed, v.length()))
+	var n := v.normalized()
+	return to + n * maxf(v.length() * 0.3 - to.dot(n), 0.0)  # 앞을 막아도 서 버리지는 않는다
 
 
 ## 다른 큰 몸과 겹친 채로는 새 예고를 시작하지 않는다 (먼저 벌어진다, 길어야 rank_wait초). 적장은 CommanderTurn, 무사·중장·방패는 TellTurn이 묻는다.

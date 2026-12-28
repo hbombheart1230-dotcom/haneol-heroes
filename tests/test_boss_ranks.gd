@@ -175,3 +175,31 @@ func test_way_out_is_never_into_a_wall() -> void:
 	assert_vector(DrawnApart.way_out(c, Vector2(60, 0), boss)).is_equal(Vector2.RIGHT)
 	sp.arena_rect = Rect2(-600, -600, 720, 1200)
 	assert_float(DrawnApart.way_out(c, Vector2(60, 0), boss).x).is_less_equal(0.0)
+
+
+## 뒷줄 자리는 네 영웅의 칼 거리 어디서나 제 공격이 닿는 데다 (북잡이 사거리 210이 앞줄 + 60 밖에 서서 못 치던 것).
+func test_back_row_can_strike_from_its_place() -> void:
+	var w := _world()
+	var e := _foe("waegun_drummer", Vector2(0, -200), w[1], w[0])
+	for ring: float in [135.0, 200.0, 220.0, 275.0]:
+		assert_float(BossRanks.back_row(e, ring)).is_less_equal(maxf(e.attack.data.trigger_range, e.data.preferred_range))
+
+
+## 밀기는 끝에서 0부터: 경계에서 튕기며 떨지 않는다.
+func test_push_fades_at_the_edge() -> void:
+	var a := Vector3(100, 200, 90)
+	var edge := DrawnApart.box(a, a).x * CommanderSpacing.data().rank_push
+	assert_float(DrawnApart.push(Vector2(edge * 0.99, 0), a, a, true).length()).is_less(0.1)
+	assert_float(DrawnApart.push(Vector2(edge * 0.5, 0), a, a, true).length()).is_greater(0.7)
+
+
+## 옆걸음이 막혀 꺾여도, 물러나던 걸음이 영웅에게 다가서는 걸음이 되지는 않는다.
+func test_step_never_turns_toward_the_hero() -> void:
+	var w := _world()
+	var boss := _foe("waegun_commander", Vector2(0, -230), w[1], w[0])
+	boss.target = w[1]
+	_foe("waegun_elite", Vector2(180, -300), w[1], w[0])
+	var hero := (w[1] as Node2D).global_position
+	var dir := Vector2(1.0, -0.4).normalized()
+	var to := boss.global_position + BossRanks.open_dir(boss, dir, 180.0) * 180.0
+	assert_float(to.distance_to(hero)).is_greater_equal(boss.global_position.distance_to(hero))
