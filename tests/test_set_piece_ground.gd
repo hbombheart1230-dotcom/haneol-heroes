@@ -30,7 +30,7 @@ func _worst(event: BattleEventData, wide: float, run: Vector2) -> float:
 	p.begin()
 	var worst := 0.0
 	var steps := {}
-	for k in 160:
+	for k in int((2.1 + event.show.scene.after_time()) * 60.0):
 		s.u = -2.1 + k / 60.0
 		s.at.position += run / 60.0
 		p.paint(0)
@@ -47,7 +47,7 @@ func test_feet_stay_put_while_the_hero_runs() -> void:
 		for wide: float in [660.0, 1057.0]:  # S20 · 폴드 안쪽
 			for run: Vector2 in [Vector2.ZERO, Vector2(342, 0), Vector2(-342, 0), Vector2(0, 342), Vector2(0, -342)]:
 				var px := _worst(event, wide, run)
-				assert_float(px).override_failure_message("%s 폭 %d 달림 %s: %.1fpx 끌림" % [event.call_name, wide, run, px]).is_less(10.0)
+				assert_float(px).override_failure_message("%s 폭 %d 달림 %s: %.1fpx 끌림" % [event.call_name, wide, run, px]).is_less(6.0 if event == SILLA else 10.0)
 
 
 ## 디딘 동안은 발을 붙들 수 있는 만큼만 비킨다 (바퀴가 음수인 화면 밖 말도).

@@ -8,8 +8,9 @@ extends SetPieceSceneData
 @export_group("세 무리")
 @export var kinds: PackedInt32Array = PackedInt32Array([1, 0, 1, 0, 1, 2, 0, 1, 1, 0, 1, 2, 1, 0, 1, 1, 0, 2])  ## 군사마다 0 방패 · 1 긴 창 · 2 깃발 (무리마다 여섯, 깃발은 끝)
 @export var rests: PackedFloat32Array = PackedFloat32Array([0.74, 0.48, 0.22])  ## 화면에 졸병이 없을 때 무리마다 겨누는 높이 (화면 몫)
-@export var start_u: PackedFloat32Array = PackedFloat32Array([-2.2, -1.95, -1.7])  ## 무리마다 뛰어드는 때 (멀어 늦겠으면 더 일찍)
-@export var start_late: float = 0.12  ## 무리 안에서 서로 늦는 폭 (초)
+@export var first_u: float = -2.2  ## 가장 이르게 뛰어드는 때
+@export var start_late: float = 0.12  ## 무리 안에서 서로 어긋나는 폭 (초)
+@export var early: PackedFloat32Array = PackedFloat32Array([0.6, 0.34, 0.13])  ## 무리마다 내지르기 이만큼 앞서 멈춰 웅크린다 (들어온 차례가 보이게)
 @export var speed: Vector2 = Vector2(840.0, 1080.0)  ## 달리는 빠르기, 늦었을 때의 한도 (px/초: 초당 다섯 걸음)
 @export var side_speed: float = 240.0  ## 옆으로 비키는 한도 (px/초: 디딘 발이 안 끌리는 만큼)
 @export var hero_clear: float = 105.0  ## 영웅 둘레 이만큼은 비운다 (px)
@@ -22,12 +23,14 @@ extends SetPieceSceneData
 @export var ready: float = 0.16  ## 적어도 이만큼 앞서 멈춰 딛는다 (초)
 @export var back: float = 0.13  ## 내지르기 앞서 창을 당기는 시간
 @export var crouch: float = 0.07  ## 창을 당길 때 몸을 낮추는 몫
-@export var hold_out: float = 0.3  ## 내지른 채 있는 시간
-@export var leave_u: float = 0.5  ## 물러나기(옅어지기) 시작하는 때, 무리마다 0.1초씩 늦게
-@export var fade: float = 0.3
-@export var streak_tex: Texture2D  ## 창끝이 지나간 붓 자국 (brush_line)
-@export var streak: Vector3 = Vector3(170.0, 20.0, 0.14)  ## 길이·폭(px)·시간(초)
-@export var streak_color: Color = Color(0.93, 0.95, 1.0, 0.95)
+@export var hold_out: float = 0.22  ## 내지른 채 있는 시간
+@export var stay: float = 0.3  ## 그 뒤 창을 세우고 서 있는 시간 (적어도)
+@export var leave_u: float = 0.32  ## 위로 달려 나가기 시작하는 때 (아무리 일러도), 무리마다 0.08초씩 늦게
+@export var fade: Vector2 = Vector2(0.18, 0.4)  ## 달려 나가며 옅어지기 시작·끝 (초)
+@export var streak_tex: Texture2D  ## 창끝에서 뻗는 붓 획 (ink_streak)
+@export var streak: Vector3 = Vector3(118.0, 7.0, 0.16)  ## 길이·가장 굵은 폭(px)·시간(초)
+@export var streak_color: Color = Color(0.96, 0.96, 0.94, 0.95)
+@export var fleck: Vector3 = Vector3(34.0, 5.0, 0.13)  ## 맞은 자리의 짧은 흰 튐: 길이·폭(px)·시간(초)
 @export var hit_dust: Vector2 = Vector2(150.0, 0.32)  ## 맞은 자리에서 앞으로 튀는 흙먼지 (길이 px, 초)
 @export_group("그 밖")
 @export var shade: float = 0.16  ## 군사마다 밝기가 어두워지는 폭 (0~이만큼)
@@ -37,7 +40,7 @@ extends SetPieceSceneData
 @export var stand_shadow: Vector2 = Vector2(150, 44)  ## 멈춰 선 군사 밑
 @export var shadow_gap: float = 4.0  ## 뜬 칸에서 발끝과 그림자 사이 px (멀면 떠다니는 듯 보인다)
 @export var seed_value: int = 400
-@export var after: float = 1.05
+@export var after: float = 1.2
 @export var shake: float = 0.25  ## 무리마다 한 번
 
 @export_group("발밑 붓 먼지 (땅)")

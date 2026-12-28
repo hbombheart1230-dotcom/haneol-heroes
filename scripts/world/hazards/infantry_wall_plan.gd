@@ -21,6 +21,7 @@ class Man:
 	var waits := false  ## 맡을 졸병이 없어 뒤를 받친다 (찌르지 않는다)
 	var out := false  ## 뛰어들었다
 	var stood := false  ## 멈춰 디뎠다
+	var off := false  ## 달려 나가는 중
 
 
 ## 군사 하나씩: 무리·종류·옆 자리. o = 화면 왼쪽 위 (월드).
@@ -134,14 +135,15 @@ static func back_up(d: InfantryWallSceneData, m: Man, line: float, taken: Packed
 	m.aim = aim
 
 
+## 뛰어드는 때: 제 무리가 멈출 때(early)에 닿도록.
 static func leaves(d: InfantryWallSceneData, m: Man, way: float) -> float:
-	return minf(d.start_u[m.group] + d.start_late * m.own, m.hit - d.ready - way / (d.speed.y * 0.94))
+	return maxf(d.first_u + d.start_late * m.own, m.hit - d.early[m.group] - way / lerpf(d.speed.x, d.speed.y, 0.5) - d.start_late * m.own)
 
 
 ## 한 걸음(dt): 멈출 자리로 달린다. 늦었으면 빨라지고, 영웅 둘레는 비켜 간다. 멈췄으면 true.
 static func run(d: InfantryWallSceneData, m: Man, goal: Vector2, u: float, dt: float, hero: Vector2) -> bool:
 	var left := goal - m.at
-	var fast := clampf(absf(left.y) / maxf(m.hit - d.ready - u, 0.01), d.speed.x * (0.94 + 0.12 * m.own), d.speed.y)
+	var fast := clampf(absf(left.y) / maxf(m.hit - d.early[m.group] - u, 0.01), d.speed.x * (0.94 + 0.12 * m.own), d.speed.y)
 	var side := left.x / maxf(absf(left.y) / fast, dt)
 	var off := m.at.x - hero.x
 	if absf(off) < d.hero_clear and m.at.y - hero.y > -40.0 and m.at.y - hero.y < 420.0 and goal.y < hero.y + 60.0:
@@ -151,7 +153,7 @@ static func run(d: InfantryWallSceneData, m: Man, goal: Vector2, u: float, dt: f
 
 
 static func pose(d: InfantryWallSceneData, m: Man, u: float) -> Pose:
-	if not m.stood:
+	if not m.stood or m.off:
 		return Pose.RUN
 	if m.waits and m.kind != 2:  # 뒤를 받치는 군사: 겨눈 채
 		return Pose.LEVEL if u < m.hit + d.hold_out else Pose.GUARD
@@ -168,9 +170,14 @@ static func coil(d: InfantryWallSceneData, m: Man, u: float) -> float:
 	return clampf(t, 0.0, 1.0) if u < m.hit - 0.03 and m.kind != 2 and not m.waits else 0.0
 
 
-## 보이는 몫 (0~1): 다 싸운 뒤 무리마다 차례로 옅어진다.
+## 다 싸우고 위로 달려 나가기 시작하는 때.
+static func off_u(d: InfantryWallSceneData, m: Man) -> float:
+	return maxf(minf(m.hit, 0.0) + d.hold_out + d.stay, d.leave_u + 0.08 * m.group) + 0.1 * m.own
+
+
+## 보이는 몫 (0~1): 달려 나가며 옅어진다.
 static func seen(d: InfantryWallSceneData, m: Man, u: float) -> float:
-	return 1.0 - clampf((u - d.leave_u - 0.08 * m.group) / d.fade, 0.0, 1.0)
+	return 1.0 - smoothstep(d.fade.x, d.fade.y, u - off_u(d, m))
 
 
 ## 이 바닥 그림(경로)에서 at이 물 위인가.

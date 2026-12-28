@@ -52,7 +52,8 @@ func test_data_is_consistent() -> void:
 	var d := _scene()
 	assert_int(d.kinds.size()).is_equal(d.crowd.count)
 	assert_int(d.kinds.size() % d.rests.size()).is_equal(0)
-	assert_int(d.start_u.size()).is_equal(d.rests.size())
+	assert_int(d.early.size()).is_equal(d.rests.size())
+	assert_bool(EVENT.sweep.fell_plain).override_failure_message("영웅의 벼락 튐 없이").is_true()
 	var kinds := {}
 	for k in d.kinds:
 		kinds[k] = true
@@ -114,14 +115,18 @@ func test_they_arrive_plant_and_then_thrust() -> void:
 				if u > 0.0:
 					break
 			assert_float(u).override_failure_message("무리 %d: 내지르기(%.2f) 전에 멈춘다" % [m.group, m.hit]).is_less(m.hit - d.back * 0.5)
-			firsts[m.group] = minf(firsts[m.group], u)
+			firsts[m.group] = minf(firsts[m.group], m.hit - u)
 			m.stood = true
 			assert_vector(m.at + Plan.tip(d, m)).is_equal_approx(m.aim, Vector2(8, 2))
 			assert_int(Plan.pose(d, m, m.hit - d.back * 0.5)).is_equal(Plan.Pose.BACK)
 			assert_int(Plan.pose(d, m, m.hit)).is_equal(Plan.Pose.THRUST)
-			assert_int(Plan.pose(d, m, m.hit + 1.0)).is_equal(Plan.Pose.GUARD)
+			var off := Plan.off_u(d, m)
+			assert_float(off - m.hit - d.hold_out).override_failure_message("세우고 서 있다가 나간다").is_greater(0.29)
+			assert_int(Plan.pose(d, m, off - 0.05)).is_equal(Plan.Pose.GUARD)
+			assert_float(Plan.seen(d, m, off)).is_equal(1.0)
+			assert_float(Plan.seen(d, m, d.after)).override_failure_message("장면이 끝나기 전에 다 나간다").is_equal(0.0)
 		for g in range(1, firsts.size()):
-			assert_float(firsts[g] - firsts[g - 1]).override_failure_message("무리마다 다른 때에 닿는다").is_greater(0.12)
+			assert_float(firsts[g - 1] - firsts[g]).override_failure_message("앞 무리가 더 일찍 와서 웅크린다").is_greater(0.1)
 
 
 ## 한 적에 둘이 붙거나 영웅이 곁에 있어도 서로 포개 서지 않는다.

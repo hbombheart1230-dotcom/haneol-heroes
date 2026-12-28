@@ -74,6 +74,10 @@ func _march(u: float) -> void:
 		var dt := minf(InfantryWallPlan.DT, u - _clock)
 		_clock += dt
 		for m in men:
+			if _clock >= InfantryWallPlan.off_u(d, m):
+				m.off = true
+				InfantryWallPlan.run(d, m, m.at + AHEAD * 400.0, _clock, dt, hero)
+				continue
 			if m.stood:
 				continue
 			var goal := InfantryWallPlan.stand(d, m)
@@ -207,16 +211,17 @@ func _ground(u: float) -> void:
 		var see := InfantryWallPlan.seen(d, m, u) * (0.45 if reds.big else 1.0)
 		if not m.out or see <= 0.0:
 			continue
-		if not m.stood:
+		var runs := m.off or not m.stood
+		if runs:
 			_gait.at(turns_of(i, m.at, AHEAD, _gait.g.stride * m.size, m.own), m.kind, AHEAD)
 		if not v.has_point(m.at):
 			continue
 		var dim := 1.0 - d.shade * m.own
 		var col := Color(dim, dim, dim, see)
-		if m.stood:
-			_stand(i, m, u, ground, col)
-		else:
+		if runs:
 			_runner(i, m, u, ground, col)
+		else:
+			_stand(i, m, u, ground, col)
 	_shadows.flush(show._cv, d.shadow)
 	_paint_marks(u, false)
 	show.stamps += _crowd.flush(show._cv)
@@ -288,16 +293,36 @@ func _blow(at: Vector2, age: float, n: int, much: float, ang: float, spear: bool
 	if age < -0.03:
 		return
 	var way := Vector2.from_angle(ang)
+	var own := fposmod(n * 0.618034, 1.0)
 	var t := (age + 0.03) / d.streak.z
 	if spear and t < 1.0:
-		var size := Vector2(d.streak.x * (0.5 + 0.5 * sqrt(t)), d.streak.y * (1.0 - 0.7 * t)) * (0.6 + 0.4 * much)
-		_lines.quad(at + way * (size.x * 0.12), size, ang, Color(d.streak_color, d.streak_color.a * (1.0 - t * t) * much))
+		_stroke(at, way, d.streak.x * (0.72 + 0.56 * own) * (0.7 + 0.3 * much) * (0.55 + 0.45 * sqrt(t)), d.streak.y * (1.0 - 0.5 * t), (1.0 - t * t) * much, 0.3, (own - 0.5) * 0.1)
+	t = age / d.fleck.z
+	if t >= 0.0 and t < 1.0:  # 짧은 흰 튐: 맞은 자리에서 앞쪽으로 흩어진다
+		for k in 4:
+			var out := way.rotated((k - 1.5) * 0.62 + 0.5 * (own - 0.5))
+			var far := d.fleck.x * (0.6 + 0.4 * fposmod(own + k * 0.37, 1.0))
+			_stroke(at + out * far * (0.35 + 0.9 * sqrt(t)), out, far * (1.0 - 0.5 * t), d.fleck.y, (1.0 - t) * much, 0.45, 0.0)
 	t = age / d.hit_dust.y
 	if t >= 0.0 and t < 1.0:
 		for k in 3:
 			var a := ang + (k - 1) * 0.6 + 0.2 * sin(n * 2.4 + k)
 			var size := Vector2(1.0, 0.42) * d.hit_dust.x * much * (0.45 + 0.55 * sqrt(t)) * (1.0 - 0.18 * ((n + k) % 3))
 			_dust.quad(at + Vector2.from_angle(a) * size.x * 0.45, size, a, Color(d.dust_tint, (1.0 - t * t) * 0.9 * much))
+
+
+## 가는 붓 획 하나: 닿은 자리 at(길이의 peak 몫)에서 가장 굵고 진하며, 양끝은 가늘고 옅게 마른다. bend = 살짝 휜 몫.
+func _stroke(at: Vector2, way: Vector2, far: float, wide: float, a: float, peak: float, bend: float) -> void:
+	var pts := PackedVector2Array()
+	var half := PackedFloat32Array()
+	var cols := PackedColorArray()
+	for k in 7:
+		var f := k / 6.0
+		var body := smoothstep(0.0, peak, f) if f < peak else pow(1.0 - (f - peak) / (1.0 - peak), 1.4)
+		pts.append(at + way * far * (f - peak) + way.orthogonal() * far * bend * (f - peak) * (f - peak))
+		half.append(wide * (0.12 + 0.88 * body) * 0.5)
+		cols.append(Color(d.streak_color, d.streak_color.a * a * body))
+	_lines.strip(pts, half, cols)
 
 
 ## 발이 새로 닿았으면 그 자리를 적어 둔다 (땅의 먼지는 두 디딤에 한 번).

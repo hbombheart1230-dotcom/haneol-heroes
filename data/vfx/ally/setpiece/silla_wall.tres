@@ -9,7 +9,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/element/earth_dust.png" id="5_dust"]
 [ext_resource type="Texture2D" path="res://assets/vfx/parts/spray_2.png" id="6_splash"]
 [ext_resource type="Resource" path="res://data/vfx/ally/setpiece/gait_goguryeo_foot.tres" id="7_gait"]
-[ext_resource type="Texture2D" path="res://assets/vfx/brush_line.png" id="8_line"]
+[ext_resource type="Texture2D" path="res://assets/vfx/ink_streak.png" id="8_line"]
 
 [sub_resource type="Resource" id="Crowd"]
 script = ExtResource("2_cd")
