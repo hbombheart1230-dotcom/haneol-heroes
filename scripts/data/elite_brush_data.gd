@@ -17,6 +17,10 @@ extends Resource
 @export var push_moves: PackedStringArray = PackedStringArray()
 @export var push: ElementStrokeData
 @export var push_hit: BossHitData
+## 이 이름의 기술만 (36, push보다 먼저): 겨눈 쪽이 가장 굵고 등 뒤로 갈수록 가늘어지는 한 획이 몸에서 판정 끝까지 밀려 나간다.
+## 판정은 둘레 전부라 뒤에도 가늘게 닿는다. 사방으로 터지는 갈래가 아님 (순신이 맞힌 적의 갈래와 헷갈리지 않게).
+@export var shove_moves: PackedStringArray = PackedStringArray()
+@export var shove: ElementStrokeData
 @export_group("당기기 (PULL)")
 ## 판정 띠의 먼 끝에서 몸 쪽으로 끌려오는 팽팽한 한 획.
 @export var pull: ElementStrokeData
