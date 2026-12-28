@@ -118,6 +118,20 @@ static func arm(e: Enemy) -> void:
 			f.fx.add_child(Lead.new(e))
 
 
+## 미리 떨어뜨린 것 [노드, 표]들의 끝: 맞지 않은 것은 거두고, 맞은 것은 표만 지운다.
+static func take_back(drops: Array) -> void:
+	for k: Array in drops:
+		var n := MetaRef.valid(k[0]) as BossHitFx
+		if n == null:
+			continue
+		if not k[1][2] and n._shots.holds(k[1][1], k[1][3]):
+			n._shots.drop(k[1][1])
+		for i in range(n._fallen.size() - 1, -1, -1):
+			if is_same(n._fallen[i], k[1]):
+				n._fallen.remove_at(i)
+	drops.clear()
+
+
 ## 한 번의 예고를 지켜본다: LEAD초 남으면 떨어뜨리고, 예고가 끝나면 맞지 않은 것(끊김·겨눔이 옮겨 감)을 거두고 사라진다.
 class Lead extends Node:
 	var _who: WeakRef
@@ -144,15 +158,6 @@ class Lead extends Node:
 				_drops.append([n, n.drop_early(f[1], f[2], LEAD - left - float(f[3]))])
 
 	func _end() -> void:
-		for k: Array in _drops:
-			var n := MetaRef.valid(k[0]) as BossHitFx
-			if n == null:
-				continue
-			if not k[1][2] and n._shots.holds(k[1][1], k[1][3]):
-				n._shots.drop(k[1][1])
-			for i in range(n._fallen.size() - 1, -1, -1):
-				if is_same(n._fallen[i], k[1]):
-					n._fallen.remove_at(i)
-		_drops.clear()
+		BossHitExtra.take_back(_drops)
 		set_process(false)
 		queue_free()

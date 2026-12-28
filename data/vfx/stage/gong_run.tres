@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EventRunData" format=3]
+
+; 징 돌격의 왜군 졸병 다섯 (36, EventRunFx): 지금 게임의 졸병 그림 그대로 띠를 따라 달려 지나간다. 그림만, 맞지도 막지도 않는다.
+[ext_resource type="Script" path="res://scripts/data/event_run_data.gd" id="1_run"]
+[ext_resource type="Resource" path="res://data/enemies/silla_wae_soldier.tres" id="2_who"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/element/earth_dust.png" id="3_dust"]
+[ext_resource type="Texture2D" path="res://assets/vfx/ink_wash.png" id="4_sh"]
+
+[resource]
+script = ExtResource("1_run")
+who = ExtResource("2_who")
+dust = ExtResource("3_dust")
+shadow = ExtResource("4_sh")
