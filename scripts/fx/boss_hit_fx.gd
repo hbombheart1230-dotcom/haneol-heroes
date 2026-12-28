@@ -264,8 +264,10 @@ func _ready() -> void:
 	if d.shade:
 		_shade = GwStormLayer.make(self, GwStormMesh.of(&"glow"), GwStorm.CRACK, d.slots, {"ink": p.core if d.shade_lit else p.deep.lerp(p.ink, 0.3)})
 	if d.crack > 0.0:
+		var own := d.crack_color.a > 0.0
 		_cracks = GwStormLayer.make(self, GwStormMesh.of(&"big_crack" if d.crack_hot else &"crack"), GwStorm.CRACK, d.slots,
-			{"gold": p.core, "deep": p.body, "hot": p.hot, "ink": p.ink, "core": 1.0} if d.crack_hot else {"gold": p.deep, "deep": p.deep, "hot": p.body, "ink": p.ink})
+			{"gold": p.core, "deep": p.body, "hot": p.hot, "ink": p.ink, "core": 1.0} if d.crack_hot else {"gold": d.crack_color if own else p.deep, "deep": d.crack_color if own else p.deep,
+				"hot": d.crack_color if own else p.body, "ink": d.crack_color.darkened(0.45) if own else p.ink})
 	if d.waves > 0:
 		_waves = GwStormLayer.make(self, BossHitMesh.wave(), WAVE, d.slots, cols.merged({"thick": d.wave_thick, "run": d.wave_time}))
 	if d.dust > 0:
