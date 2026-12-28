@@ -148,7 +148,7 @@ func _process(delta: float) -> void:
 			if _alpha <= 0.0:
 				queue_free()
 				return
-	_links.loop_at = _tip + (Vector2(-BITE.x * _side, 8.0) if phase == Phase.HOLD else Vector2.ZERO)  # 걸리면 허리에 감긴다
+	_links.loop_at = _tip + (Vector2(-BITE.x * _side, -8.0) if phase == Phase.HOLD else Vector2.ZERO)  # 걸리면 허리에 감긴다
 	_links.tick(delta, _from, _tip, _alpha)
 	queue_redraw()
 

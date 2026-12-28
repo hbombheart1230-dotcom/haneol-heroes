@@ -180,6 +180,11 @@ func test_rope_moves_draw_a_strand() -> void:
 		assert_object(v._links._rope).is_not_null()
 		assert_int(v._links.centres().size()).is_equal(0)
 		assert_int(v._links.ropes().size()).is_equal(1)
+	var bent := PackedVector2Array([Vector2.ZERO, Vector2(30, 10), Vector2(0, 20), Vector2(0, 60), Vector2(0, 100)])
+	var soft := ChainLinks.eased(bent)
+	assert_vector(soft[0]).is_equal(bent[0])
+	assert_vector(soft[4]).is_equal(bent[4])
+	assert_float(absf(soft[1].x - soft[2].x)).is_less(8.0)
 	for f: String in ["sejong_saimdang_mid/ts_chain", "gwanggaeto_mid/iron_hook", "manchuria_mid/warrior_hook"]:
 		assert_object((load("res://data/enemies/draw/%s.tres" % f) as EnemyAttackData).bind_look).is_null()
 

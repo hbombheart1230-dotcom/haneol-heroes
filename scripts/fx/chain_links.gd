@@ -97,9 +97,10 @@ func _as_rope(dark: float, high: float, ground: bool) -> void:
 		_cast.clear()
 		for r in ropes():
 			var floors := PackedFloat32Array()
-			for p in r.points:
+			var at := eased(r.points)
+			for p in at:
 				floors.append(p.y + high)
-			_cast.cast(r.points, floors, d.strand_px, dark * _alpha)
+			_cast.cast(at, floors, d.strand_px, dark * _alpha)
 		_cast.flush(_ground))
 
 
@@ -108,13 +109,23 @@ func ropes() -> Array[VerletRope]:
 	return [a, b] if b else [a]
 
 
+## 밧줄은 손 앞에 남은 줄이 각지게 꺾이지 않게 이웃 점과 고른다 (순수, 양 끝은 그대로).
+static func eased(at: PackedVector2Array) -> PackedVector2Array:
+	var out := at.duplicate()
+	for k in 8:
+		var was := out.duplicate()
+		for i in range(1, out.size() - 1):
+			out[i] = (was[i - 1] + was[i] * 2.0 + was[i + 1]) * 0.25
+	return out
+
+
 func _draw() -> void:
 	if _rope == null or a.points.size() < 2:
 		return
 	var tint := Color(d.strand, d.strand.a * _alpha)
 	_rope.clear()
 	for r in ropes():
-		_rope.line(r.points, d.strand_px, tint)
+		_rope.line(eased(r.points), d.strand_px, tint)
 	if d.loop != Vector2.ZERO and mode != Mode.SNAP:
 		var ring := PackedVector2Array()
 		for i in 25:
