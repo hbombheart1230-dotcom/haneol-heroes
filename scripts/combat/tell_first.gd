@@ -36,8 +36,8 @@ static func is_on() -> bool:
 ## 이 적 예고의 진하기 목표 (1 = 그대로).
 static func alpha(e: Enemy) -> float:
 	var s := TelegraphStyleData.default()
-	if not is_on() or not TelegraphOverlap.is_grunt(e) or is_first(e):
-		return 1.0
+	if not is_on() or not TelegraphOverlap.is_grunt(e) or is_first(e) or ChargeRun.running(e) or not _floor(e):
+		return 1.0  # 달려오는 몸의 띠, 지옥의 떨어질 자리 표시(바닥 예고 대신 하나뿐인 신호)는 옅게 하지 않는다
 	var p := MetaRef.valid(e.target)
 	if p == null or not _first.has(p.get_instance_id()):
 		return 1.0
@@ -67,7 +67,7 @@ static func _refresh(e: Enemy) -> void:
 		if o == null or not _tells(o) or not _inside(o):
 			continue
 		var id := MetaRef.valid(o.target).get_instance_id()
-		var left := EnemyAttackPhase.strike_left(o.attack)
+		var left := _left(o)
 		all.append([id, left, o.get_instance_id()])
 		best[id] = minf(best.get(id, INF), left)
 	for t: Array in all:
@@ -76,7 +76,12 @@ static func _refresh(e: Enemy) -> void:
 
 
 static func _soon(e: Enemy) -> bool:
-	return EnemyAttackPhase.strike_left(e.attack) <= TelegraphStyleData.default().first_soon
+	return _left(e) <= TelegraphStyleData.default().first_soon
+
+
+## 칠 때까지 남은 초. 달리는 돌진은 닿는 때가 곧이다.
+static func _left(e: Enemy) -> float:
+	return 0.0 if ChargeRun.running(e) else EnemyAttackPhase.strike_left(e.attack)
 
 
 static func _inside(e: Enemy) -> bool:
@@ -84,11 +89,24 @@ static func _inside(e: Enemy) -> bool:
 	return p != null and e.attack.contains(p.global_position)
 
 
-## 바닥에 근접 예고가 보이는 적인가.
+## 아직 영웅을 칠 수 있고 바닥에 근접 예고가 보이는 적인가 (이미 내닫기로 피한 것, 몸이 지나간 돌진은 아니다).
 static func _tells(e: Enemy) -> bool:
 	var a := e.attack
-	return a != null and a.state == EnemyAttack.State.WINDUP and not a.is_shoot() and not e.is_queued_for_deletion() \
-			and a.data.damage > 0 and not EnemyLeap.tell_hidden(e) and TellShowData.get_default().floor_visible(a, a.tell_level)
+	if a == null or a.is_shoot() or a.data.damage <= 0 or a._evaded or e.is_queued_for_deletion():
+		return false
+	if ChargeRun.running(e):
+		return not _passed(e)
+	return a.state == EnemyAttack.State.WINDUP and not EnemyLeap.tell_hidden(e) and not PilsalThreat.hides_tell(a) and _floor(e)
+
+
+static func _floor(e: Enemy) -> bool:
+	return e.attack != null and TellShowData.get_default().floor_visible(e.attack, e.attack.tell_level)
+
+
+static func _passed(e: Enemy) -> bool:
+	var a := e.attack
+	var p := MetaRef.valid(e.target) as Player
+	return p == null or (p.global_position - e.global_position).dot(a.aim_dir) < -(e.body_radius * e.size_mult + p.body_radius)
 
 
 ## 굵어질 몫의 상한: 좁은 띠에서 두 변이 가운데를 메우지 않게 짧은 쪽의 이 몫까지.

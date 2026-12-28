@@ -20,7 +20,7 @@ func _run() -> void:
 	if a.size() > 2 and not a[1].is_valid_int():  # 무대마다 새로 띄운다 (한 실행에서 무대를 바꾸면 앞 무대 바닥이 남는다)
 		for i in range(1, a.size()):
 			var said := []
-			OS.execute(OS.get_executable_path(), ["--path", ProjectSettings.globalize_path("res://"), "--resolution", "%dx%d" % [root.size.x, root.size.y],
+			OS.execute(OS.get_executable_path(), ["--path", ProjectSettings.globalize_path("res://"), "--resolution", "540x960",
 				"-s", "res://tools/shots/tell_first_shot.gd", "--", a[0], str(i), a[i]], said, true)
 			for line: String in "".join(said).split("\n"):
 				if line.contains("[tell-first]") or line.contains("ERROR"):

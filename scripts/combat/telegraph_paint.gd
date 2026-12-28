@@ -240,9 +240,9 @@ static func _cone_pts(radius: float, half: float, step: float) -> PackedVector2A
 static func _brush(pts: PackedVector2Array, s: TelegraphStyleData, flash: bool, dark: bool, seed: float, harm: bool = true,
 		big := false, tier := 0, hole := false) -> Array:
 	var first := 0 if big else near
+	var w0 := s.brush_width * (s.big_width_mult if big else 1.0) * (s.flash_width_mult if flash else 1.0)  # 예전 굵기 = 바깥 가장자리가 따르는 굵기
+	var w := w0 if first == 0 else w0 + TellFirst.grow(pts, w0 * (s.first_width * (s.flash_width_mult if first == 2 and not flash else 1.0) - 1.0))
 	flash = flash or first == 2
-	var w0 := s.brush_width * (s.big_width_mult if big else 1.0) * (s.flash_width_mult if flash and first == 0 else 1.0)  # 바깥 가장자리가 따르는 굵기
-	var w := w0 if first == 0 else w0 + TellFirst.grow(pts, w0 * (s.first_width * (s.flash_width_mult if flash else 1.0) - 1.0))
 	var ins := _inward(pts) * (-1.0 if hole else 1.0) * (w - w0) * BAND_HALF_MAX  # 굵어진 몫은 모두 맞는 자리 쪽으로 (hole = 고리의 안 테: 바깥이 맞는 자리)
 	var col := Color(s.ink_color.lerp(s.seal_dull, s.rim_tint), s.flash_alpha if flash else s.brush_alpha)
 	# 어두운 바닥: 한지색 밑획·속심을 키워 먹 선을 띄운다

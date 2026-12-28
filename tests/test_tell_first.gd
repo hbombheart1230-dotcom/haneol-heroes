@@ -130,9 +130,9 @@ func test_thicker_rim_only_grows_into_the_hit_area() -> void:
 
 
 ## 먹 획 띠가 경계에서 [안쪽, 바깥쪽]으로 나간 가장 먼 거리.
-func _reach(pts: PackedVector2Array, s: TelegraphStyleData, n: int, hole: bool) -> Vector2:
+func _reach(pts: PackedVector2Array, s: TelegraphStyleData, n: int, hole: bool, flash := false) -> Vector2:
 	TelegraphPaint.near = n
-	var bp: PackedVector2Array = TelegraphPaint._brush(pts, s, false, false, 1.0, false, false, 0, hole)[1]
+	var bp: PackedVector2Array = TelegraphPaint._brush(pts, s, flash, false, 1.0, false, false, 0, hole)[1]
 	TelegraphPaint.near = 0
 	var out := Vector2.ZERO
 	for q in bp:
@@ -161,3 +161,46 @@ func test_rim_cache_keeps_strengths_apart() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	assert_int(TelegraphPaint._cache.size()).is_equal(3)
+
+
+## 치기 직전 획(flash)에서도 예전보다 가늘어지지 않는다 (좁은 창 띠 포함).
+func test_never_thinner_than_before_at_the_strike() -> void:
+	var s := TelegraphStyleData.default()
+	for half: float in [25.0, 45.0]:
+		var pts := TelegraphPaint._rim_pts(TelegraphPaint.Rim.BAND, 170.0, half, s)
+		var was := _reach(pts, s, 0, false, true)
+		var now := _reach(pts, s, 2, false, true)
+		assert_float(now.x).is_greater(was.x)
+		assert_float(now.y).is_equal_approx(was.y, 0.6)
+
+
+## 달려오는 돌진: 닿을 때까지 먼저 칠 것이고, 지나가면 다음 것에 넘긴다. 이미 피한 예고는 먼저 칠 것이 아니다.
+func test_running_charge_stays_first_and_evaded_does_not() -> void:
+	var p := _player()
+	var other := _foe(p, "chaser", Vector2(5, 0), 0.4)
+	var run := _foe(p, "chaser", Vector2(0, 0), 0.5)
+	var d := EnemyAttackData.new()
+	d.kind = EnemyAttackData.Kind.CHARGE
+	d.length = 300.0
+	d.width = 90.0
+	d.damage = 10
+	run.global_position = Vector2(150, 0)
+	run.attack.data = d
+	run.attack.aim_origin = run.global_position
+	run.attack.aim_dir = Vector2.LEFT
+	run.attack.state = EnemyAttack.State.RECOVER
+	run.charge_run = ChargeRun.new()
+	run._charge_tw = run.create_tween()
+	run._charge_tw.tween_interval(5.0)
+	assert_bool(ChargeRun.running(run)).is_true()
+	TellFirst.forget()
+	assert_int(TellFirst.near(run)).is_equal(2)
+	assert_float(TellFirst.alpha(run)).is_equal(1.0)
+	assert_int(TellFirst.near(other)).is_equal(0)
+	run.global_position = Vector2(-140, 0)  # 지나갔다
+	TellFirst.forget()
+	assert_int(TellFirst.near(run)).is_equal(0)
+	assert_int(TellFirst.near(other)).is_greater(0)
+	other.attack._evaded = true
+	TellFirst.forget()
+	assert_int(TellFirst.near(other)).is_equal(0)
