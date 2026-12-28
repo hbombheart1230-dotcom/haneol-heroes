@@ -31,8 +31,8 @@ func split(d: FormationData, able: Array) -> Array:
 static func right_to_left(d: FormationData, able: Array) -> bool:
 	if d.shape != FormationData.Shape.LINE or d.rows > 1 or able.size() < 2:
 		return false
-	var a := able[0] as Enemy
-	var b := able[0] as Enemy
+	var a: Enemy = able[0]  # able은 부르기 바로 앞에 산 것만 모은 목록
+	var b: Enemy = able[0]
 	for e: Enemy in able:
 		a = e if e.formation_slot < a.formation_slot else a
 		b = e if e.formation_slot > b.formation_slot else b
