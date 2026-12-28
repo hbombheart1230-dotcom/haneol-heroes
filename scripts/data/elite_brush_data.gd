@@ -5,6 +5,8 @@ extends Resource
 @export_group("베기 (CONE)")
 ## 맞기 전에 그어지기 시작해 맞는 틀에 다 그어지고 꼬리부터 마른다. 앞서는 시간 = 이 획의 draw_on (뒤따르는 획의 늦음 포함).
 @export var cone: ElementStrokeData
+## 부채 획의 가장 넓은 각도: 한 바퀴 도는 베기가 온 고리로 닫혀 보이지 않게 (사임당 전장 200). 판정·예고는 그대로.
+@export var cone_max_deg: float = 360.0
 @export_group("내려찍기 (SLAM)")
 ## 맞은 자리에서 밖으로 휘어 나가는 획(맞는 틀에 다 그어짐)과 땅이 답하는 것. 제 그림이 있는 것(부르기·비·침)은 그대로.
 @export var slam: ElementStrokeData
@@ -17,6 +19,7 @@ extends Resource
 @export_group("당기기 (PULL)")
 ## 판정 띠의 먼 끝에서 몸 쪽으로 끌려오는 팽팽한 한 획.
 @export var pull: ElementStrokeData
+@export var pull_wide: float = 1.0
 @export_group("돌진 (CHARGE)")
 ## 몸이 지나간 길을 따라 끌린 붓 자국. 그림 여백만큼 판정 폭에 charge_wide를 곱해 긋는다.
 @export var charge: ElementStrokeData

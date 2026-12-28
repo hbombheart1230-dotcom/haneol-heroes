@@ -101,7 +101,7 @@ static func _cast(e: Enemy, d: EnemyAttackData, s: ElementStrokeData) -> Array[E
 		return none
 	var tier := FxWeightData.tier_of(e, d)
 	if d.kind == K.CONE:
-		return ElementStrokeFx.cone(f.fx, s, e.global_position, e.attack.aim_dir, d.radius, d.angle_degrees,
+		return ElementStrokeFx.cone(f.fx, s, e.global_position, e.attack.aim_dir, d.radius, minf(d.angle_degrees, of(e).cone_max_deg),
 			float(d.sweep_side) if d.sweep_side != 0 else BossElementFx.next_side(e), tier)
 	return ElementStrokeFx.ring(f.fx, s, e.attack.target_point if d.kind == K.SLAM else e.global_position, e.attack.aim_dir, d.radius, d.ring_inner, tier)
 
@@ -140,7 +140,7 @@ static func strike(e: Enemy, d: EnemyAttackData) -> bool:
 		return _charge(e, d, b, from)
 	if d.kind == K.PULL and b.pull and d.length > 1.0:
 		var way := e.attack.aim_dir * pull_reach(from, e.attack.aim_dir, e.attack.target_point, d.length)
-		return ElementStrokeFx.band(f.fx, b.pull, from + way, -way, way.length(), d.width, FxWeightData.tier_of(e, d), false) != null
+		return ElementStrokeFx.band(f.fx, b.pull, from + way, -way, way.length(), d.width * b.pull_wide, FxWeightData.tier_of(e, d), false) != null
 	if b.cut and slashes(d):
 		var to := from + e.attack.aim_dir * d.length
 		_answer(e, d, b.cut_hit, to, d.width * b.cut_hit_k, b.cut.draw_on * 0.5)
@@ -148,9 +148,13 @@ static func strike(e: Enemy, d: EnemyAttackData) -> bool:
 	return false
 
 
-## 끌려오는 획의 길이 (순수): 겨눈 자리에서 몸까지 (영웅을 덮지 않게), 판정 띠 안에서.
+## 끌려오는 획이 겨눈 자리 앞에서 멈추는 거리: 영웅 몸을 덮지 않게.
+const PULL_GAP := 45.0
+
+
+## 끌려오는 획의 길이 (순수): 겨눈 자리 바로 앞에서 몸까지, 판정 띠 안에서.
 static func pull_reach(from: Vector2, aim: Vector2, target: Vector2, length: float) -> float:
-	return clampf((target - from).dot(aim), length * 0.25, length)
+	return clampf((target - from).dot(aim) - PULL_GAP, length * 0.25, length)
 
 
 ## 곧게 긋는 칼인가 (순수): 가로로 쓰는 띠·비스듬한 띠·미는 찌르기는 아님.

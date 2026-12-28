@@ -33,6 +33,7 @@
 [ext_resource type="Resource" path="res://data/vfx/enemy/garden_mid_fx.tres" id="fx_garden"]
 
 [sub_resource type="Resource" id="Fr_shock_follow"]
+resource_name = "몸 밀치기"
 script = ExtResource("2_attack")
 kind = 2
 anim = &"attack"

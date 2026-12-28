@@ -123,6 +123,62 @@ func test_garden_slams_land_on_the_hit() -> void:
 
 ## 당기기 획은 겨눈 자리에서 몸까지, 판정 띠 밖으로 안 나간다.
 func test_pull_reaches_only_to_the_target() -> void:
-	assert_float(EliteBrush.pull_reach(Vector2.ZERO, Vector2.DOWN, Vector2(10, 200), 500.0)).is_equal_approx(200.0, 0.01)
+	assert_float(EliteBrush.pull_reach(Vector2.ZERO, Vector2.DOWN, Vector2(10, 200), 500.0)).is_equal_approx(200.0 - EliteBrush.PULL_GAP, 0.01)
 	assert_float(EliteBrush.pull_reach(Vector2.ZERO, Vector2.DOWN, Vector2(0, 900), 500.0)).is_equal_approx(500.0, 0.01)
 	assert_float(EliteBrush.pull_reach(Vector2.ZERO, Vector2.DOWN, Vector2(0, -50), 500.0)).is_equal_approx(125.0, 0.01)
+
+
+func _stage() -> FxLayer:
+	var fb := auto_free(Feedback.new()) as Feedback
+	fb.fx = auto_free(FxLayer.new())
+	add_child(fb.fx)
+	add_child(fb)
+	Feedback.instance = fb
+	return fb.fx
+
+
+func _live(id: String, stage: String) -> Enemy:
+	var e := (load("res://scenes/enemy.tscn") as PackedScene).instantiate() as Enemy
+	e.data = _foe(id, stage).data
+	add_child(auto_free(e))
+	e.set_physics_process(false)
+	e.attack.aim_dir = Vector2.DOWN
+	e.attack.target_point = e.global_position + Vector2(0, 200)
+	return e
+
+
+func _count(fx: FxLayer) -> int:
+	return fx.get_children().filter(func(n: Node) -> bool: return n is ElementStrokeFx and not n.is_queued_for_deletion()).size()
+
+
+## 치는 순간 정말 획이 화면에 놓인다: 중장·정예의 제 기술 자료로 (내려찍기·이름 붙은 밀치기·당기기·베기·돌진).
+func test_real_moves_draw_strokes_on_the_strike() -> void:
+	var was := Feedback.instance
+	var fx := _stage()
+	var seen := {}
+	for row: Array in [["cc2_toad", "deulkkot"], ["cc2_old_frog", "deulkkot"], ["cc_beetle_drummer", "chochungdo"], ["cc_mantis", "chochungdo"], ["mk_beast", "mukpodo"]]:
+		var e := _live(row[0], row[1])
+		for p: EnemyAttackData in e.data.patterns:
+			for d: EnemyAttackData in [p, p.follow_up]:
+				if d == null or (EliteBrush.brush(e, d) == null and not d.kind in [K.PULL, K.CHARGE]):
+					continue
+				var before := _count(fx)
+				assert_bool(EliteBrush.strike(e, d)).override_failure_message("%s %s" % [row[0], d.move_name]).is_true()
+				assert_int(_count(fx) - before).override_failure_message("%s %s" % [row[0], d.move_name]).is_greater(0)
+				seen[d.kind] = true
+	Feedback.instance = was
+	for k in [K.SLAM, K.SHOCKWAVE, K.PULL, K.CONE, K.CHARGE]:
+		assert_bool(seen.has(k)).override_failure_message(str(k)).is_true()
+
+
+## 한 바퀴 베기도 획은 온 고리로 닫히지 않는다.
+func test_garden_spins_stay_open() -> void:
+	for stage in GARDEN:
+		assert_float(_brush(stage).cone_max_deg * _brush(stage).cone.sweep_k).override_failure_message(stage).is_less_equal(200.0)
+
+
+## 획 자료에 없는 칸 이름은 조용히 버려진다 (조각 테두리가 획 쪽에 적혀 있던 것).
+func test_chip_edges_sit_on_the_hits() -> void:
+	for stage in GARDEN:
+		for h: BossHitData in [_brush(stage).slam_hit, _brush(stage).charge_hit]:
+			assert_float(h.chip_edge.a).override_failure_message(stage).is_greater(0.9)
