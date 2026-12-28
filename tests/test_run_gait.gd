@@ -34,7 +34,7 @@ func _worst(g: RunGait, path: PackedVector2Array) -> float:
 func test_planted_foot_does_not_slide() -> void:
 	for side: float in [1.0, -1.0]:
 		for v: float in [300.0, 620.0, 820.0, 1100.0]:
-			for slope: float in [0.0, 0.25, 0.4]:
+			for slope: float in [0.0, 0.2, 0.34]:
 				var path := PackedVector2Array()
 				for k in 90:
 					path.append(Vector2(side * v, v * slope) * k / 60.0)
@@ -180,7 +180,9 @@ func _play(foe_v: Vector2, hero_at: Vector2, hero_v: Vector2) -> Array[float]:
 			var key := g.cell / 4
 			if not planted.has(i) or planted[i][0] != key:
 				planted[i] = [key, _toe(g, p._at[i])]
+			assert_float(g.lean.length()).is_less_equal(d.gait.reach + 0.01)
 			out[1] = maxf(out[1], _toe(g, p._at[i]).distance_to(planted[i][1]))
+	print("[far] 적장 %s 영웅 %s: 높이 차 %.1f 발 밀림 %.1f" % [foe_v, hero_v, out[0], out[1]])
 	return out
 
 

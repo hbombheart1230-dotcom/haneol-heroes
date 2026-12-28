@@ -91,13 +91,15 @@ func run(at: Vector2, u: float) -> void:
 			_leg = FLY
 		return
 	var toe := at + Vector2(side * d.toes[c] * scale, 0.0)
-	if _leg != leg or (_plant - toe).length() > d.reach * scale:
+	if _leg != leg:
 		var fresh := _leg != leg and _leg != START
 		_leg = leg
 		var way := go.normalized() * signf(go.x * side) if not is_zero_approx(go.x) else Vector2(side, 0.0)
 		_plant = toe + Vector2(way.x * (_mark(c) - s), way.y * (_edge(2) * 0.5 - s)) * scale  # 비스듬한 길: 딛는 동안 오르내릴 높이의 가운데에 디뎌 다리가 위아래로 고르게 펴진다
 		if fresh:
 			puff(_plant + Vector2(-side * 16.0 * scale, 0.0), u, 1.0)
+	else:  # 길이 갑자기 꺾여 다리가 다 펴지면 넘친 만큼만 끌린다
+		_plant = toe + (_plant - toe).limit_length(d.reach * scale)
 	air = 0.0
 	up = 0.0
 	lean = _plant - toe
