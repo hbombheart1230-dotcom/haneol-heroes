@@ -62,6 +62,15 @@ func tick(now: float) -> void:
 	(material as ShaderMaterial).set_shader_parameter("now", fposmod(now, WRAP))
 
 
+## 한 칸만 비운다 (놓기 전의 _next).
+func drop(i: int) -> void:
+	if _end[i] >= 0.0:
+		_end[i] = -1.0
+		multimesh.set_instance_transform_2d(i, NONE)
+		_live -= 1
+		visible = _live > 0
+
+
 ## 놓인 것을 모두 비운다.
 func clear() -> void:
 	for i in _end.size():

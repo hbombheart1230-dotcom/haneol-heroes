@@ -73,6 +73,8 @@ extends Resource
 @export var chip_rise: float = 0.55
 @export var chip_from: float = 0.28
 @export var chip_fly: float = 0.42
+## 조각이 떨어지는 자리 배율 (1 = 가운데가 판정 끝까지): 긴 잎은 줄여 끝이 맞는 원을 넘지 않게.
+@export var chip_reach: float = 1.0
 ## 0 = 모난 돌·널 (구르고 튄다), 1 = 젖은 진흙 (둥글고, 날 때 꼬리가 늘어지고, 떨어지면 납작하게 붙어 잠깐 남는다).
 @export_range(0.0, 1.0) var chip_soft: float = 0.0
 ## 켜면 뾰족한 파편: 앞이 날카롭고 테가 얇다. 날아가는 쪽을 보고 늘어나며 옅어진다 (정예·중장 창끝 터짐 33).
@@ -117,6 +119,8 @@ extends Resource
 @export var shot_lean: float = 0.35
 @export var shot_scatter: float = 0.12
 @export var shot_life: float = 0.95
+## 0보다 크면 맞기 0.12초 전부터 가운데(줄은 영웅 곁)부터 떨어져 맞는 틀에 꽂혀 있다 (BossHitExtra.LEAD, 36). 0 = 맞는 순간부터.
+@export_range(0.0, 1.0) var shot_lead: float = 0.0
 @export var shot_dark: Color = Color(0.3, 0.2, 0.12)
 @export var shot_light: Color = Color(0.95, 0.85, 0.65)
 @export_group("내려찍은 쪽으로 갈라지는 땅 (33)")

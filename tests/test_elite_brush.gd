@@ -240,18 +240,93 @@ func test_each_attack_points_at_its_hit() -> void:
 	assert_object(fx.hits["침 장판"]).is_same(_hit("spit_land"))
 
 
-## 먹비 장막은 한 번에 뜨는 별 터짐 없이, 젖은 바닥이 번져 나간다. 탄은 처음부터 지운다.
+## 먹비 장막은 한 번에 뜨는 별 터짐 없이 젖은 바닥이 번진다: 치는 틀에 이미 젖어 있고, 곧 끝까지. 탄은 처음부터 지운다.
 func test_curtain_spreads_instead_of_bursting() -> void:
 	assert_float(_hit("ink_splash").peak).is_equal(0.0)
 	var c := RainCurtain.spawn(auto_free(_world()), Vector2.ZERO, 140.0, 3.0)
 	var mat := c._look.material as ShaderMaterial
-	c._age = 0.02
+	c._age = 0.0
 	c._show()
-	var early: float = mat.get_shader_parameter("spread")
+	assert_float(mat.get_shader_parameter("spread")).is_between(0.5, 0.95)
+	assert_float(mat.get_shader_parameter("fade")).is_greater(0.7)
 	c._age = RainCurtain.SPREAD
 	c._show()
-	assert_float(early).is_less(0.5)
 	assert_float(mat.get_shader_parameter("spread")).is_equal_approx(1.0, 0.001)
+
+
+## 맞는 틀에 절반 넘게 이미 꽂혀 있고 (가운데부터), 나머지는 0.1초 안, 다 꽂힌 것은 0.4초쯤 뒤 옅어진다 (메인 12-28).
+func test_falling_things_land_by_the_strike() -> void:
+	assert_str(FileAccess.get_file_as_string("res://shaders/boss_hit_shot.gdshader")).contains("mix(COLOR.b, COLOR.g, order) * scatter")
+	const FALL := 0.06  # boss_hit_shot.gdshader
+	for id in ["rain_spear", "rain_spear_leaf", "rain_ink", "spit_land", "ink_splash"]:
+		var h := _hit(id)
+		assert_float(h.shot_lead).override_failure_message(id).is_greater(0.0)
+		var down := 0
+		for i in BossHitMesh.SHOTS:
+			var land := FALL + (i + 0.5) / BossHitMesh.SHOTS * h.shot_scatter - BossHitExtra.LEAD
+			down += int(land <= 0.0)
+			assert_float(land + BossHitExtra.LEAD_ROLL).override_failure_message(id).is_less(0.1)
+		assert_int(down * 2).override_failure_message(id).is_greater(BossHitMesh.SHOTS)
+		assert_float(h.shot_life * 0.62 - BossHitExtra.LEAD).override_failure_message(id).is_between(0.3, 0.45)
+	for id in ["rain_arrow", "rain_arrow_ice", "rain_ball", "rain_flare", "rain_spit"]:  # 다른 무대의 비는 아직 그대로
+		assert_float(_hit(id).shot_lead).override_failure_message(id).is_equal(0.0)
+
+
+func _windup(e: Enemy, d: EnemyAttackData, left: float) -> void:
+	e.attack.data = d
+	e.attack.state = EnemyAttack.State.WINDUP
+	e.attack.windup_serial += 1
+	e.attack._timer = left
+	e.attack.late_hold = 0.0
+
+
+func _lead(fx: FxLayer) -> BossHitExtra.Lead:
+	for n in fx.get_children():
+		if n is BossHitExtra.Lead and not n.is_queued_for_deletion():
+			return n as BossHitExtra.Lead
+	return null
+
+
+## 진짜 길로: 0.12초 앞에 떨어지고, 맞는 순간 또 떨어지지 않으며, 끊기면 거둔다. 원·줄·장막 모두.
+func test_shots_fall_before_the_strike_once() -> void:
+	var was := Feedback.instance
+	var fx := _stage()
+	var draw := "res://data/enemies/draw/"
+	for row: Array in [["cc2_frog", "deulkkot", "sejong_saimdang_mid/c2_spear_rain", 4], ["cc_hopper_captain", "chochungdo", "chochung_mid/hopper_lane", 15], ["mk_frog", "mukpodo", "sejong_saimdang_mid/mk_ink_lane", 15], ["cc2_toad", "deulkkot", "sejong_saimdang_mid/c2_spit", 1]]:
+		for cut: bool in [false, true]:
+			var name: String = "%s %s" % [row[2], cut]
+			var e := _live(row[0], row[1])
+			var field: Node2D = auto_free(_world())  # 표시는 Node2D 부모에만 놓인다
+			e.reparent(field)
+			var d := load(draw + row[2] + ".tres") as EnemyAttackData
+			_windup(e, d, 0.5)
+			if d.marks:
+				BossMark.spawn(e)
+			BossHitFx.brace(e)
+			var lead := _lead(fx)
+			assert_object(lead).override_failure_message(name).is_not_null()
+			lead._process(0.0)
+			assert_int(lead._drops.size()).override_failure_message(name).is_equal(0)  # 아직 이르다
+			e.attack._timer = 0.1
+			lead._process(0.0)
+			assert_int(lead._drops.size()).override_failure_message(name).is_equal(row[3])
+			var n := lead._drops[0][0] as BossHitFx
+			assert_int(n._shots.live()).override_failure_message(name).is_equal(row[3])
+			var at: Vector2 = lead._drops[0][1][0]
+			if cut:
+				e.attack.state = EnemyAttack.State.READY
+			else:
+				e.attack.state = EnemyAttack.State.RECOVER
+				if d.radius > 1.0:
+					assert_bool(BossHitFx.strike(e, d, e.data.attack_fx)).override_failure_message(name).is_true()
+				if d.marks:
+					BossMark.fire(e)
+				assert_bool(n._took(at)).override_failure_message(name).is_true()
+			lead._process(0.0)
+			assert_int(n._shots.live()).override_failure_message(name).is_equal(0 if cut else row[3])
+			assert_int(n._fallen.size()).override_failure_message(name).is_equal(0)
+			n._shots.clear()
+	Feedback.instance = was
 
 
 func _world() -> Node2D:
