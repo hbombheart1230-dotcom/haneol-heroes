@@ -59,7 +59,7 @@ func test_mid_boss_trio_calls_up_to_mid_calls_while_others_remain() -> void:
 	var st := load("res://data/stages/hansan_1592.tres") as StageTheme
 	var sp := _spawner("hansan_1592")
 	var trio: Array = []
-	for d: EnemyData in st.waves.waves[3].elite_group:
+	for d: EnemyData in st.waves.waves[FoeHuntPlan.mid_wave(st.waves)].elite_group:
 		trio.append(_enemy(sp, d))
 	for i in trio.size():
 		(trio[i] as Enemy).health.current = 0
@@ -132,7 +132,7 @@ func test_mid_call_ignores_cap_and_needs_a_survivor() -> void:
 	var st := load("res://data/stages/hansan_1592.tres") as StageTheme
 	var sp := _spawner("hansan_1592")
 	var trio: Array = []
-	for d: EnemyData in st.waves.waves[3].elite_group:
+	for d: EnemyData in st.waves.waves[FoeHuntPlan.mid_wave(st.waves)].elite_group:
 		trio.append(_enemy(sp, d))
 	sp.max_alive = 0  # 자리 없음
 	sp.waves.data.alive_cap_add = 0

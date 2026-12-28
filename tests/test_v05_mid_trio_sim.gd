@@ -17,7 +17,8 @@ func after_test() -> void:
 
 func test_v05_trios_win_in_time() -> void:
 	for id in STAGES:
-		var group: Array = ((load("res://data/stages/%s.tres" % id) as StageTheme).waves.waves[3] as WaveData).elite_group
+		var ws := (load("res://data/stages/%s.tres" % id) as StageTheme).waves
+		var group: Array = ws.waves[FoeHuntPlan.mid_wave(ws)].elite_group
 		for hero in HERO_REACH:
 			var key := "%s/%s" % [id, hero]
 			if AVG_CELLS.has(key):
