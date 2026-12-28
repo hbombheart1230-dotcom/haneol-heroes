@@ -95,6 +95,7 @@ func tick(e: Enemy) -> void:
 	_shout(e)
 	if settled():
 		fall_at = now + rule.still_fall
+		BigBeatCueView.dismiss(e)  # 다 참았다: 할 일 글은 끝
 		if rule.still_fall > 0.0:
 			e.set_meta(BossPilsalAnswer.UNTIL, fall_at + 1.0)
 			BossPilsalAnswer.hold_back(e, rule.still_fall + 0.3)

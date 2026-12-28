@@ -18,6 +18,7 @@ var gulp_at := INF
 var gulped := false
 var last := -1.0  # 지난 틱 시각
 var won := false
+var over := false  # 침이 다 떨어졌다 (안내 글을 걷음)
 
 
 static func of(e: Enemy) -> PilsalLobAnswer:
@@ -105,6 +106,9 @@ func tick() -> void:
 			if p.global_position.distance_to(g["spot"]) <= data.lob_radius:
 				p.apply_hit(data.lob_damage, &"pilsal_lob")
 	last = now
+	if not over and fired >= data.count and globs.all(func(g: Dictionary) -> bool: return g["done"]):
+		over = true
+		BigBeatCueView.dismiss(boss)  # 받을 침이 더 없다: 할 일 글은 끝
 
 
 ## 순수: 떨어지기 left초 전의 자리 — slip_stop초 전에 다 밀려 멈춘다.

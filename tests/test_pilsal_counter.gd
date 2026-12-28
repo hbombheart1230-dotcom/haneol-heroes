@@ -259,6 +259,9 @@ func test_lock_text_matches_the_answer() -> void:
 	assert_str(PilsalCounterAnswer.lock_text(e)).is_equal("내달려라")
 	e.set_meta(PilsalCounterAnswer.ON, true)
 	assert_str(PilsalCounterAnswer.lock_text(e)).is_equal("")
+	e.set_meta(PilsalCounterAnswer.LEGS, PackedInt32Array([PilsalCounterAnswer.Leg.FEINT, PilsalCounterAnswer.Leg.REAL]))
+	assert_str(PilsalCounterAnswer.lock_text(e)).is_equal("")  # 치지 않는 가짜 다리에 내닫기를 쓰게 하지 않는다 (12-28)
+	e.remove_meta(PilsalCounterAnswer.LEGS)
 	e.set_meta(PilsalCounterAnswer.SPENT, true)
 	assert_str(PilsalCounterAnswer.lock_text(e)).is_equal("서둘렀다 — 내달려라")
 

@@ -109,7 +109,7 @@ msgstr "Take down the hornblower"
 msgid "제 덫에 걸렸다!"
 msgstr "Caught in his own trap!"
 
-msgid "덫 앞으로 꾀어, 뛰어들 때 내달아라"
+msgid "덫 앞으로 꾀어, 뛰어들 때 내달려라"
 msgstr "Lure him to the trap. Dash as he lunges"
 
 msgid "맞은 적 받는 피해 +%s"
