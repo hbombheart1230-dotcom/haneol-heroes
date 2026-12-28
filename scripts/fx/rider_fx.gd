@@ -72,20 +72,31 @@ func _physics_process(delta: float) -> void:
 	var rig := EnemySprite3D.rig_of(enemy)
 	if rig == null or not is_instance_valid(rig):
 		return
-	var v := enemy.velocity
-	var going: bool = rig.body_anim() == "run" and v.length() > 40.0 and not enemy.is_charging()
-	if not going:
-		_still += delta
-		if _still > IDLE:
-			_let_go()
-			_phase = 0.0
+	if rig.body_anim() != "run":
+		_phase = 0.0  # 달리기는 늘 처음부터 다시 돈다 (Live3DRig.play_body)
+		_rest(delta)
 		return
-	_still = 0.0
 	var was := _phase
 	_phase = fposmod(_phase + delta * float(rig.body_speed()) * data.strides / LOOP, 1.0)
+	var v := enemy.velocity
+	if v.length() < 40.0 or enemy.is_charging():
+		_rest(delta)
+		return
+	_still = 0.0
 	for i in 2:
 		if passed(was, _phase, data.beats[i]) and _ready_wake():
 			_kick(v.normalized(), data.hoof_at[i], i)
+
+
+func _rest(delta: float) -> void:
+	_still += delta
+	if _still > IDLE:
+		_let_go()
+
+
+## 돌진 몸짓(RiderPose)이 달리기 동작을 제 시각(초)으로 틀었다: 이어 달릴 때 발굽이 그 자리부터 맞게.
+func pin(seconds: float) -> void:
+	_phase = fposmod(seconds * data.strides / LOOP, 1.0)
 
 
 ## 걸음 시계가 from → to로 가며 mark를 지났나 (순수, 한 바퀴 넘어감 포함).

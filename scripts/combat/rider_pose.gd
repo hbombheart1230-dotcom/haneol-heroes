@@ -28,6 +28,7 @@ static func drive(e: Enemy, rig: Node, anim: String, face: Vector2) -> bool:
 	var d := e.data.rider if e.data else null
 	if d == null:
 		return false
+	var fx := RiderFx.of(e)  # 달리는 발굽의 땅
 	var a := e.attack
 	if a == null or a.data == null or a.data.kind != EnemyAttackData.Kind.CHARGE or a.state == EnemyAttack.State.READY or anim != "run":
 		return false
@@ -38,6 +39,8 @@ static func drive(e: Enemy, rig: Node, anim: String, face: Vector2) -> bool:
 		return true
 	var gone := covered(e, a.data.charge_time)
 	var after := a.recover_ratio() * a._recover_total - a.data.charge_time
+	if fx:
+		fx.pin(d.pose.w)
 	if gone < 0.0 and after > d.brake:  # 버틴 뒤에는 선 자세로 숨을 고른다 (제자리 달리기 없게)
 		rig.play_body("idle", false, -1.0, 1.0)
 	else:

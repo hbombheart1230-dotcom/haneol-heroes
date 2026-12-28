@@ -20,9 +20,9 @@ extends Resource
 @export var plough_big: float = 0.9
 ## 멈춘 자리에서 땅이 답함 (반지름 = 판정 폭 × stop_k).
 @export var stop: BossHitData
-@export var stop_k: float = 0.95
+@export var stop_k: float = 1.2
 ## 그 자리는 몸에서 가던 쪽으로 이만큼 앞 (버틴 앞발).
-@export var stop_px: float = 38.0
+@export var stop_px: float = 58.0
 @export var shake: Vector2 = Vector2(0.1, 0.2)
 ## 달리기 동작의 시각 (초): 몸을 모은 자세 · 박차는 발 · 앞발이 닿음 · 버티고 선 자세.
 @export var pose: Vector4 = Vector4(0.27, 0.48, 0.79, 0.9)
