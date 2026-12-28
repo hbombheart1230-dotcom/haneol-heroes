@@ -10,6 +10,7 @@ var _order: Array[int] = []  ## 위쪽 말부터 (아래 말이 앞에 겹침)
 var _dust := SetPieceBatch.new()
 var _trail := SetPieceBatch.new()
 var _lances := SetPieceBatch.new()
+var _shadows := SetPieceBatch.new()
 var _shook := false
 
 
@@ -70,6 +71,7 @@ func paint(_part: int) -> void:
 	_paint_dust(u, v, t)
 	_crowd.open()
 	_lances.open()
+	_shadows.open()
 	for i in _order:
 		var at := foot(i, u, v)
 		if at.x < v.position.x - 330.0 or at.x > v.end.x + 330.0:
@@ -77,13 +79,16 @@ func paint(_part: int) -> void:
 		at = _around_hero(at, i)
 		var sc: float = _crowd.scale[i]
 		var bounce := Vector2(0.0, -d.hop * absf(sin(t * _crowd.d.fps * _crowd.pace[i] * 0.55 + i)))
-		if d.shadow:
-			show._cv.draw_texture_rect(d.shadow, Rect2(at - d.shadow_size * sc * 0.5 + Vector2(0, 6), d.shadow_size * sc), false, d.shadow_color)
+		_shadows.quad(at + Vector2(0, 6), d.shadow_size * sc, 0.0, d.shadow_color)
+		var near := 1.0 + bounce.y / maxf(d.hop, 0.01) * 0.35  # 뜨면 옅고 작게
+		for side: float in [-1.0, 1.0]:
+			_shadows.quad(at + Vector2(d.hoof_at.x * side, d.hoof_at.y) * sc, d.hoof_size * sc * near, 0.0, Color(d.hoof_color, d.hoof_color.a * near))
 		var n: int = d.horse_rows[i % d.horse_rows.size()] * _crowd.d.cells.x + _crowd.cell(i, t)
 		var cs: Vector2 = _crowd.d.size * sc
 		_crowd.quad(n, Transform2D(0.0, at + bounce), Rect2(-_crowd.d.foot * cs, cs), Color.WHITE)
 		if i < 3:
 			_lance(at + bounce, sc)
+	_shadows.flush(show._cv, d.shadow)
 	_crowd.flush(show._cv)
 	_lances.flush(show._cv, d.lance_tex)
 
@@ -124,14 +129,14 @@ func _paint_dust(u: float, v: Rect2, t: float) -> void:
 			var at := foot(i, u - ph * d.dust_life, v)
 			if at.x < v.position.x - 200.0 or at.x > v.end.x + 200.0:
 				continue
-			var lift := Vector2(-26.0 * ph, -70.0 * ph * (1.2 - ph))
-			var sz: float = d.dust_size * (0.55 + 0.7 * ph) * _crowd.scale[i]
+			var lift := Vector2(-30.0 * ph - 40.0, -26.0 * ph)
+			var size := d.dust_size * (0.5 + 0.6 * sqrt(ph)) * _crowd.scale[i]
 			var col := Color(d.dust_tint.r, d.dust_tint.g, d.dust_tint.b, d.dust_tint.a * (1.0 - ph) * minf(ph * 8.0, 1.0))
-			_dust.quad(at + lift + Vector2(0.0, -8.0), Vector2(sz, sz * 1.03), -0.35 + j * 0.9, col, j % 2 == 1)
+			_dust.quad(at + lift, size, 0.12 + 0.16 * j, col, true)  # 뭉친 머리가 발굽 쪽, 갈라진 꼬리가 뒤·위로
 	_dust.flush(show._cv, d.dust_tex)
 
 
-## 뒤로 남는 두 줄 마른 먼지: 쐐기 맨 위·맨 아래 바깥 말 뒤에서 덩어리로 부풀었다 trail_life초 안에 걷힌다. 말 뒤쪽에만 (월드에 서 있는 덩이).
+## 뒤로 끌리는 두 줄 마른 붓 먼지: 쐐기 맨 위·맨 아래 바깥 말 뒤에서 길게 갈라졌다 trail_life초 안에 걷힌다. 말 뒤쪽에만 (월드에 서 있는 덩이).
 func _paint_trails(u: float, v: Rect2) -> void:
 	if d.trail_tex == null:
 		return
@@ -144,9 +149,9 @@ func _paint_trails(u: float, v: Rect2) -> void:
 			var at := foot(i, u - ph * d.trail_life, v)
 			if at.x < v.position.x - 200.0 or at.x > v.end.x + 200.0:
 				continue
-			var sz: float = d.trail_width * (0.5 + 1.5 * sqrt(ph))
+			var size := d.trail_size * (0.5 + 0.7 * sqrt(ph))
 			var col := Color(d.trail_tint.r, d.trail_tint.g, d.trail_tint.b, d.trail_tint.a * (1.0 - ph) * minf(ph * 10.0, 1.0))
-			_trail.quad(at + Vector2(-34.0 * ph - 40.0, -20.0 - 28.0 * ph), Vector2(sz, sz * 0.8), j * 1.7, col)
+			_trail.quad(at + Vector2(-50.0 * ph - 110.0, -6.0 - 16.0 * ph), size, 0.05 + 0.05 * (j % 3), col, true)
 	_trail.flush(show._cv, d.trail_tex)
 
 
