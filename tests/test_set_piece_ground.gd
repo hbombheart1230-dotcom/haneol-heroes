@@ -68,3 +68,73 @@ func test_a_picture_over_the_hero_turns_faint() -> void:
 	var room := Vector3(120, 60, 300)
 	assert_float(SetPiecePainter.veil(Vector2(0, 40), Vector2.ZERO, room, 0.4)).is_equal_approx(0.4, 0.01)
 	assert_float(SetPiecePainter.veil(Vector2(150, 40), Vector2.ZERO, room, 0.4)).is_equal_approx(1.0, 0.01)
+
+
+## 졸병 자리를 시험이 정하는 기병.
+class Riders extends "res://scripts/world/hazards/cavalry_painter.gd":
+	var foes := PackedFloat32Array()
+
+	func _grunts(_v: Rect2) -> PackedFloat32Array:
+		return foes
+
+
+func _riders() -> Riders:
+	var s: Show = auto_free(Show.new())
+	s._cv = s
+	s.data = MANCHU.show
+	s.ev = {"data": MANCHU, "host": null}
+	add_child(s)
+	var p := Riders.new(s)
+	p.begin()
+	return p
+
+
+## 영웅이 위아래로 달려도 들어오는 말 줄은 졸병이 모인 높이를 지난다 (앞에 있든, 뒤에서 쫓아오든). 들어온 뒤에는 땅에 붙는다.
+func test_the_wedge_comes_in_where_the_grunts_are() -> void:
+	for run: float in [342.0, -342.0]:
+		for foe: float in [1200.0, 300.0]:
+			var p := _riders()
+			p.foes = PackedFloat32Array([foe - 60.0, foe, foe + 60.0])
+			var slip := 0.0
+			for k in 130:
+				p.show.u = -2.2 + k / 60.0
+				p.show.at.position.y += run / 60.0
+				p.paint(0)
+				for i in p._plants:
+					if p.show.at.grow(60.0).has_point(p._plants[i][1]):
+						slip = maxf(slip, p._plants[i][3])
+			var near := INF
+			for y in p._lanes:
+				near = minf(near, absf(y - foe))
+			assert_float(near).override_failure_message("달림 %d 졸병 %d: 가장 가까운 줄 %.0fpx" % [run, foe, near]).is_less(160.0)
+			assert_float(slip).is_less(10.0)
+
+
+## 서 있으면 쐐기 그대로. 방향을 휙 바꿔도 줄이 튀지 않는다.
+func test_the_lead_is_zero_standing_and_smooth_when_turning() -> void:
+	var p := _riders()
+	p.foes = PackedFloat32Array([1200.0])
+	for k in 60:
+		p.show.u = -2.2 + k / 60.0
+		p.paint(0)
+	assert_float(p._lead).is_equal(0.0)
+	p = _riders()
+	var last := 0.0
+	for k in 70:
+		p.show.u = -2.2 + k / 60.0
+		p.show.at.position.y += 342.0 / 60.0 * (1.0 if (k / 20) % 2 == 0 else -1.0)
+		p.foes = PackedFloat32Array([p.show.at.position.y + 1300.0])
+		p.paint(0)
+		assert_float(absf(p._lead - last)).is_less(30.0)
+		last = p._lead
+
+
+## 옅어지는 데 0.15초가 걸린다.
+func test_fading_takes_its_time() -> void:
+	var p := _riders()
+	p.show.u = -1.0
+	assert_float(p.fade(0, 1.0, 0.4)).is_equal(1.0)
+	p.show.u = -0.925
+	assert_float(p.fade(0, 0.4, 0.4)).is_equal_approx(0.7, 0.01)
+	p.show.u = -0.84
+	assert_float(p.fade(0, 0.4, 0.4)).is_equal_approx(0.4, 0.01)
