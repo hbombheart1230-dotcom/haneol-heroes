@@ -82,6 +82,7 @@ func _foe(id: String, stage: String) -> Enemy:
 ## 몸·무기로 땅을 내려치는 것만: 부르기·자세, 제 그림이 있는 것, 하늘에서 떨어지는 것은 그대로.
 func test_only_body_slams_are_stomps() -> void:
 	var d := _attack(K.SLAM)
+	d.radius = 0.0
 	assert_bool(EliteBrush.stomps(d)).is_false()
 	d.radius = 120.0
 	assert_bool(EliteBrush.stomps(d)).is_true()
