@@ -118,7 +118,7 @@ static func apply(model: Node, cfg: Dictionary) -> Dictionary:
 			for q: int in tri:
 				if not parts.has(part[q]):
 					parts[part[q]] = q
-			if parts.size() == 1 or not _far(tri, part, bones, w, per, mi.skin):
+			if parts.size() == 1 or not _far(tri, part, bones, w, per, mi.skin, cfg["arms"]):
 				keep.append_array(tri)
 				continue
 			out["torn"] += 1
@@ -167,8 +167,11 @@ static func _shorten(skel: Skeleton3D, skin: Skin, at: Array, want: Array) -> vo
 		skel.set_bone_pose_position(i, rest.origin)
 
 
-## 위팔에 이어진 세모(팔꿈치)는 남긴다: 몸 쪽 꼭짓점이 모두 위팔·어깨 뼈면 false.
-static func _far(tri: Array, part: PackedByteArray, bones: PackedInt32Array, w: PackedFloat32Array, per: int, skin: Skin) -> bool:
+## 위팔에 이어진 세모(팔꿈치)는 남긴다: 몸 쪽 꼭짓점이 모두 위팔·어깨 뼈(다리는 허벅지 뼈)면 false.
+static func _far(tri: Array, part: PackedByteArray, bones: PackedInt32Array, w: PackedFloat32Array, per: int, skin: Skin, arms: Array) -> bool:
+	var leg := false
+	for q: int in tri:
+		leg = leg or (part[q] > 0 and (arms[part[q] - 1] as Dictionary).has("bones"))
 	for q: int in tri:
 		if part[q] != 0:
 			continue
@@ -177,7 +180,7 @@ static func _far(tri: Array, part: PackedByteArray, bones: PackedInt32Array, w: 
 			if w[j] > w[best]:
 				best = j
 		var n := String(skin.get_bind_name(bones[best]))
-		if not n.ends_with("LeftArm") and not n.ends_with("RightArm") and not n.ends_with("Shoulder") and not n.ends_with("UpLeg"):
+		if not (n.ends_with("UpLeg") if leg else n.ends_with("LeftArm") or n.ends_with("RightArm") or n.ends_with("Shoulder")):
 			return true
 	return false
 
