@@ -92,11 +92,16 @@ func paint(_part: int) -> void:
 func _around_hero(at: Vector2, i: int) -> Vector2:
 	var hero := _hero()
 	var dy := at.y - hero.y
-	var dist := Vector2((at.x - hero.x) * 0.6, dy * (0.6 if dy > 0.0 else 1.0)).length()  # 발이 영웅 아래인 말은 몸이 위로 솟아 영웅을 덮으니 아래쪽을 더 넓게
-	if dist >= d.hero_clear:
-		return at
 	var side := 1.0 if (dy > 0.0 or (absf(dy) < 1.0 and i % 2 == 0)) else -1.0
-	at.y += side * (d.hero_clear - dist) * 1.3
+	var k := 0.6 if side > 0.0 else 1.0  # 발이 영웅 아래인 말은 몸이 위로 솟아 영웅을 덮으니 아래쪽을 더 넓게
+	var wide := (at.x - hero.x) * 0.6
+	var room := d.hero_clear * d.hero_clear - wide * wide
+	if room <= 0.0:
+		return at
+	var edge := sqrt(room) / k  # 타원 가장자리까지의 위·아래 거리: 안에 든 말은 그 가장자리 위로 (한 줄로 갈라져 영웅을 돌아 지나감)
+	if absf(dy) >= edge:
+		return at
+	at.y = hero.y + side * edge
 	return at
 
 
