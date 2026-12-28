@@ -48,3 +48,13 @@ func test_seats_turn_by_cell() -> void:
 		assert_int(seen.size()).is_equal(8)
 		assert_array(seen.values()).contains_exactly([3, 3, 3, 3, 3, 3, 3, 3])
 	assert_int(turns.size()).is_greater(2)
+
+
+## 끝없는 싸움의 기술별 피해 (surv_dmg.gd): 호출 차례에서 가장 안쪽 영웅 기술 파일이 임자다.
+func test_survival_damage_belongs_to_the_innermost_hero_file() -> void:
+	var w: Callable = load("res://tools/sim/surv_dmg.gd").where
+	var f := func(names: Array) -> Array: return names.map(func(n: String) -> Dictionary: return {"source": "res://scripts/" + n})
+	assert_str(w.call(f.call(["skills/skill_context.gd", "heroes/sejong/star_rain_fx.gd", "heroes/sejong/constellation_skill.gd"]))).is_equal("star_rain_fx.gd")
+	assert_str(w.call(f.call(["combat/projectile.gd", "combat/x.gd"]))).is_equal("projectile.gd")
+	assert_str(w.call(f.call(["combat/friendly_fire.gd"]))).is_equal("friendly_fire.gd")
+	assert_str(w.call([])).is_equal("none")
