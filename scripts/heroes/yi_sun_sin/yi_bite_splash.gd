@@ -36,20 +36,26 @@ static func wanted(s: HaeryongSkill) -> bool:
 static func after(s: HaeryongSkill, ctx: SkillContext, center: Vector2, head: InkDragonFx, bite_t: float) -> void:
 	if head == null or not wanted(s):
 		return
+	var br := head as YiDragonBraid
+	var t := br.last_bite() if br else bite_t
+	var who := head.get_instance_id()
+	var gen := CastLife.zone_of(ctx)
+	TickDelay.after(ctx.player, t, func() -> void:
+		var now := instance_from_id(who) as InkDragonFx  # 무는 때의 이빨 (과녁을 따라 옮겨 갔을 수 있다)
+		if now and not ctx.stopped and not CastLife.over(ctx, gen):
+			_at_tooth(ctx, center, now))
+
+
+static func _at_tooth(ctx: SkillContext, center: Vector2, head: InkDragonFx) -> void:
 	var at := head.point(1.0)
 	var way := (at - head.point(0.97)).normalized()
-	var t := bite_t
 	var br := head as YiDragonBraid
 	if br:
-		t = br.last_bite()
 		at = Vector2.ZERO
 		for i in br.n:
 			at += br.strand_at(i, br.end_of(i)) / br.n
 	var reach := head.data.head_min_w * (0.7 if br else 0.45)  # 목에서 이빨까지 (꽈배기는 머리가 겹겹이라 그 앞으로)
-	var gen := CastLife.zone_of(ctx)
-	TickDelay.after(ctx.player, t, func() -> void:
-		if not ctx.stopped and not CastLife.over(ctx, gen):
-			spawn(ctx, center + at + way * reach, way, 1.0))
+	spawn(ctx, center + at + way * reach, way, 1.0)
 
 
 static func spawn(ctx: SkillContext, at: Vector2, way: Vector2, k: float) -> YiBiteSplash:

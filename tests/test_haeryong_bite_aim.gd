@@ -76,3 +76,62 @@ func test_dragon_stays_until_the_bite() -> void:
 			for i in fx.BODY_SEGS:
 				long += way[i].distance_to(way[i + 1])
 			assert_float(long).override_failure_message("%d마리 %d째 몸 길이 %d" % [n, k, long]).is_greater(120.0)
+
+
+## 과녁이 하나뿐이면 (33, 대장전) 이빨이 그 적에게 가서 닿는다: 어느 쪽·거리든, 무는 때까지 움직여도, 끈을 벗어나면 그만 따라간다.
+func test_lone_target_is_bitten_where_it_stands() -> void:
+	var e: Enemy = (load("res://scenes/enemy.tscn") as PackedScene).instantiate()
+	e.data = load("res://data/enemies/heavy.tres")
+	add_child(auto_free(e))
+	e.set_physics_process(false)
+	var body := e.body_radius * e.size_mult
+	for n in [1, 2, 3, 4]:
+		for dir in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2(1, -1).normalized()]:
+			for far in [70.0, 150.0, 240.0]:
+				var fx: InkDragonFx = _braid(n, dir) if n > 1 else auto_free(InkDragonFx.new())
+				if n == 1:
+					fx.data = YiFinisherFrame.get_default().clean_dragon
+					fx.beat = YiFinisherFrame.get_default()
+					fx.edge_fit = true
+					fx.dir = dir
+					fx.reach = 188.0
+					fx.half = deg_to_rad(75.0)
+				add_child(fx)
+				e.global_position = dir * far
+				var near := [true]
+				fx.hunt(e, func() -> bool: return near[0])
+				var tag := "%d마리 %s %d" % [n, dir, far]
+				assert_float(fx.tooth(0.0).distance_to(fx.prey_at(e))).override_failure_message(tag).is_less(body)
+				assert_float(fx.pull.length()).override_failure_message(tag + " 굽힘").is_less(170.0)
+				e.global_position += dir.orthogonal() * 60.0
+				fx._t = fx.bite_time() - 0.01
+				fx.track()
+				assert_float(fx.tooth(0.0).distance_to(fx.prey_at(e))).override_failure_message(tag + " 움직인 뒤").is_less(body)
+				var was := fx.pull
+				e.global_position += dir * 40.0
+				near[0] = false
+				fx.track()
+				assert_vector(fx.pull).is_equal(was)
+				near[0] = true
+				fx._t = fx.bite_time() + 0.05
+				fx.track()
+				assert_vector(fx.pull).is_equal(was)  # 문 뒤에는 그 자리
+				remove_child(fx)
+
+
+## 맞는 때도 하나면 무는 때, 둘이면 예전대로 지나는 때 (몸 앞은 바로).
+func test_lone_target_is_hit_at_the_bite() -> void:
+	var s := (load("res://data/heroes/yi_sun_sin.tres") as HeroData).kit.tap as HaeryongSkill
+	var f := YiFinisherFrame.get_default()
+	var es: Array[Enemy] = []
+	for x: float in [40.0, 150.0]:
+		var e: Enemy = (load("res://scenes/enemy.tscn") as PackedScene).instantiate()
+		e.data = load("res://data/enemies/heavy.tres")
+		add_child(auto_free(e))
+		e.set_physics_process(false)
+		e.global_position = Vector2(x, 0.0)
+		es.append(e)
+	for e in es:
+		assert_float(YiFinisherCast.delays_of(s, f, Vector2.ZERO, Vector2.RIGHT, [e] as Array[Enemy])[0]).is_equal_approx(f.hit_window, 0.001)
+	assert_float(YiFinisherCast.delays_of(s, f, Vector2.ZERO, Vector2.RIGHT, es)[0]).is_equal(0.0)
+	assert_float(YiFinisherCast.delays_of(s, f, Vector2.ZERO, Vector2.RIGHT, es)[1]).is_less(f.hit_window)

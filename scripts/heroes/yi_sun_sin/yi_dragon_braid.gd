@@ -33,7 +33,7 @@ static func play(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: Vect
 		held.append(en.get_instance_id())
 	for i in range(1, s.beats):
 		if fx.all_at_once and i != pusher:  # 한꺼번에 무는 넷째 장·완성: 그 머리가 지나는 적부터 차례로, 마지막 용만 무는 때 한꺼번에
-			s.rib_pass(ctx, center, dir, func(p: float) -> float: return fx.when_at(i, p), b.all_damage)
+			s.rib_pass(ctx, center, dir, func(p: float) -> float: return fx.when_at(i, p if held.size() > 1 else 1.0), b.all_damage)  # 과녁이 하나면 무는 때에
 		else:
 			s.rib_hit(ctx, center, dir, fx.bite_at(i), i == pusher, b.all_damage if fx.all_at_once else 1.0, held)
 	if InkDragonFx.spawn(ctx, YiFinisherFrame.get_default().clean_dragon, center, dir, s.fan_reach() + s.ring_edge_px, s.fan_deg(), s.vfx_level, fx) == null:
@@ -142,10 +142,6 @@ func over(i: int, t: float) -> bool:
 	return t >= bite_at(i) - braid.over_before and t < bite_at(i) + braid.over_after
 
 
-func _col() -> Color:
-	return data.tint
-
-
 ## 마리마다 색표를 셰이더에 (가닥 1~3; 첫째는 그림 그대로). 재질을 못 얻으면 (붓 그림 끔) 색은 그대로.
 func paint_palette() -> void:
 	var m := material as ShaderMaterial
@@ -185,6 +181,18 @@ func life() -> float:
 
 func last_bite() -> float:
 	return braid.bite_all if all_at_once else bite_at(n - 1)
+
+
+func bite_time() -> float:
+	return last_bite()
+
+
+## 머리들이 문 자리의 가운데에서 이빨까지.
+func tooth(pad: float) -> Vector2:
+	var at := Vector2.ZERO
+	for i in n:
+		at += strand_at(i, end_of(i)) / n
+	return at + Vector2.from_angle(dir.angle() + side * (half + PI * 0.5)) * (head_px().x * (1.0 - data.head_neck) + pad)
 
 
 ## 한 마리의 몸 굵기(px).
@@ -267,7 +275,7 @@ func _path(i: int, from: float, to: float, segs: int, h: float) -> PackedVector2
 		if join > 0.0:
 			near *= smoothstep(0.0, 1.0, (p - from) / join)
 		var rad := lerpf(lerpf(low, r, up) + amp * sway * near * sin(wind(i, p)), out, smoothstep(0.0, 1.0, (p - from_part) / part))
-		at.append(Vector2.from_angle(dir.angle() + side * lerpf(-half, half, p)) * rad)
+		at.append(Vector2.from_angle(dir.angle() + side * lerpf(-half, half, p)) * rad + pulled(p))
 	return at
 
 
@@ -282,7 +290,7 @@ func point(p: float) -> Vector2:
 
 
 func _draw() -> void:
-	var col := _col()
+	var col := data.tint
 	var pts := PackedVector2Array()
 	var uvs := PackedVector2Array()
 	var cols := PackedColorArray()
@@ -343,7 +351,7 @@ func _heads(on: Node2D, up: bool) -> void:
 	for k in n:
 		var i := k if line.is_empty() else n - 1 - k  # 모일 때는 앞장선 머리 하나가 맨 위에 남는다
 		if over(i, _t) == up:
-			_head(on, i, Color(_col(), _col().a * dry_a(dry_q(), 1.0)))
+			_head(on, i, Color(data.tint, data.tint.a * dry_a(dry_q(), 1.0)))
 
 
 ## i째 머리가 보는 쪽(라디안): 가는 동안은 길의 방향, 물 때는 모두의 앞에서 부채처럼 벌어진 쪽 (바깥 머리는 바깥, 안쪽은 안쪽).

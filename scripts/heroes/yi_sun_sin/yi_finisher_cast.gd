@@ -16,6 +16,9 @@ static func cast(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: Vect
 			var b := YiBraidData.get_default()
 			head.beat = f
 			head.lift(b.over_z, f.hit_window - b.over_before, f.hit_window + b.over_after)
+		if targets.size() == 1:  # 과녁이 하나 (대장전): 부채 끝이 아니라 그 적 앞에서 멈칫했다가 문다
+			var one: Array[int] = [targets[0].get_instance_id()]
+			head.hunt(targets[0], func() -> bool: return not s.still_near(one, center, dir).is_empty())
 		path = func(p: float) -> Vector2: return center + head.point(p)
 	if s.element != &"":
 		ElementEvents.emit(s.element, center + dir * reach * 0.5, reach * 0.5)
@@ -44,16 +47,19 @@ static func cast(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: Vect
 		if en.get_instance_id() == last_id:
 			if f.bite_at_apex and bite:
 				ctx.finisher_bite = bite
-		if not braided:  # 꽈배기는 마지막 용이 민다
+		if not braided and not (s.bite_reach > 0.0 and targets.size() == 1):  # 꽈배기는 마지막 용이 민다. 무는 용이 곧 물 하나뿐인 적은 밀지 않는다 (밀면 큰 물기가 헛문다, 미는 것은 큰 물기가)
 			ComboSteps.push_out(en, center, s.launch_px, s.knockback)
 		return ctx.hit(en, AnswerSplit.dmg(shared, en, s.dmg_on(en, s.damage))), window, delays)
 
 
-## 맞는 시각: 몸 앞(near_share 안)은 바로, 그 너머는 용 머리가 그 각도를 지날 때 — 모두 무는 때 안. 꽈배기(braid)면 첫 용의 길.
+## 맞는 시각: 몸 앞(near_share 안)은 바로, 그 너머는 용 머리가 그 각도를 지날 때, 과녁이 하나뿐이면 무는 때 — 모두 무는 때 안. 꽈배기(braid)면 첫 용의 길.
 static func delays_of(s: HaeryongSkill, f: YiFinisherFrame, center: Vector2, dir: Vector2, targets: Array[Enemy], braid: YiDragonBraid = null) -> PackedFloat32Array:
 	var out := PackedFloat32Array()
 	for en in targets:
 		var t := 0.0
+		if targets.size() == 1:  # 하나뿐이면 무는 때에
+			out.append(braid.bite_at(0) if braid else f.hit_window)
+			continue
 		if en.global_position.distance_to(center) > s.fan.near_share * s.fan_reach():
 			var p := s.fan_p(center, dir, en.global_position)
 			t = braid.when_at(0, p) if braid else f.pass_at(p)
