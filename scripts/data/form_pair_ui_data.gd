@@ -32,6 +32,8 @@ const FOCUS := &"focus"
 @export var focus_shade: float = 0.88
 @export var focus_zoom: float = 1.5
 @export var focus_center: Vector2 = Vector2(0.58, 0.42)
+## 얼굴이 그 자리 밖에 있는 그림만 따로 (패 id → 가운데).
+@export var focus_centers: Dictionary = {}
 @export var focus_from: Vector2 = Vector2(1.08, 0.47)
 @export var focus_to: Vector2 = Vector2(-0.04, 0.98)
 @export var focus_width: float = 0.135

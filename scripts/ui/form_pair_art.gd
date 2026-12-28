@@ -56,7 +56,7 @@ static func draw(c: CanvasItem, b: RunBuild, u: UpgradeDef, r: Rect2, a: float) 
 		var sk := skill_at(b, u.form_of)
 		if sk == null or sk.icon == null:
 			return false
-		_form(c, sk.icon, u.side, r, a, FormPairUiData.get_default().tint(b.hero))
+		_form(c, sk.icon, u, r, a, FormPairUiData.get_default().tint(b.hero))
 	elif is_pair(u):
 		var one := skill_at(b, u.pair[0])
 		var two := skill_at(b, u.pair[1])
@@ -68,18 +68,18 @@ static func draw(c: CanvasItem, b: RunBuild, u: UpgradeDef, r: Rect2, a: float) 
 	return true
 
 
-static func _form(c: CanvasItem, icon: Texture2D, side: StringName, r: Rect2, a: float, tint: Color) -> void:
+static func _form(c: CanvasItem, icon: Texture2D, u: UpgradeDef, r: Rect2, a: float, tint: Color) -> void:
 	var d := FormPairUiData.get_default()
 	var clip := rounded(r)
 	var inner := Rect2(Vector2.ONE * d.icon_trim, Vector2.ONE * (1.0 - d.icon_trim * 2.0))
 	var full := Transform2D(Vector2(r.size.x, 0), Vector2(0, r.size.y), r.position)
-	if side == FormPairUiData.SWEEP:
+	if u.side == FormPairUiData.SWEEP:
 		_piece(c, icon, full, clip, _shade(d.sweep_shade, a), _uv(inner))
 		for s in d.sweep_strokes:
 			_piece(c, InkPaint.CRESCENT, _placed(r, Vector2(0.5, s.x), Vector2(s.y * 0.42, s.y), 90.0), clip, Color(tint, s.z * a))
 	else:
 		var size := inner.size / d.focus_zoom
-		var at := (d.focus_center - size * 0.5).clamp(inner.position, inner.end - size)
+		var at := ((d.focus_centers.get(u.id, d.focus_center) as Vector2) - size * 0.5).clamp(inner.position, inner.end - size)
 		_piece(c, icon, full, clip, _shade(d.focus_shade, a), _uv(Rect2(at, size)))
 		var tex := InkPaint.ARROW_HEAD
 		_piece(c, tex, _strip(r.position + r.size * d.focus_from, r.position + r.size * d.focus_to, d.focus_width * r.size.x), clip,
