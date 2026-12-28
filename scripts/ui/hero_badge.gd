@@ -140,13 +140,14 @@ func _draw_portrait(c: CanvasItem, ctr: Vector2) -> void:
 		c.draw_circle(ctr, R, hero.body_color if hero else Color(0.3, 0.3, 0.3))
 	if hurt_t > 0.0:
 		c.draw_circle(ctr, R, Color(UiStyle.SEAL_INK, 0.6 * hurt_t / 0.45))  # 맞음: 먹빛 번쩍
-	if level_t > LEVEL_TIME - 0.45:
-		var f := (level_t - (LEVEL_TIME - 0.45)) / 0.45  # 경지 오름: 얼굴은 가리지 않고 테두리만 금빛으로 번쩍
+	var show_t := 0.0 if level_wait else level_t  # 글이 기다리면 번쩍도 도장도 함께 기다린다
+	if show_t > LEVEL_TIME - 0.45:
+		var f := (show_t - (LEVEL_TIME - 0.45)) / 0.45  # 경지 오름: 얼굴은 가리지 않고 테두리만 금빛으로 번쩍
 		c.draw_arc(ctr, R + 6.0, 0.0, TAU, 48, Color(1, 0.95, 0.7, f), 6.0 + 10.0 * f)
 		c.draw_circle(ctr, R, Color(1, 0.95, 0.7, 0.25 * f))
 	c.draw_arc(ctr, R + 9.0, 0.0, TAU, 48, UiStyle.GOLD, 2.5)
 	if progress:  # 경지 도장 (초상 오른쪽 아래)
-		var pop := 1.0 + 0.35 * clampf((level_t - (LEVEL_TIME - 0.35)) / 0.35, 0.0, 1.0)
+		var pop := 1.0 + 0.35 * clampf((show_t - (LEVEL_TIME - 0.35)) / 0.35, 0.0, 1.0)
 		var s := ctr + Vector2(R * 0.72, R * 0.72)
 		var rr := 19.0 * pop
 		c.draw_circle(s, rr + 2.5, UiStyle.GOLD)
