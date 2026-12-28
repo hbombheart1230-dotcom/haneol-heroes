@@ -23,6 +23,7 @@ var _spawned: int = 0
 var _died: int = 0
 var _added: int = 0
 var _removed: int = 0
+var _extra: FrameLogExtra  # 뒤쪽 칸 (스크립트·그리기·동작 첫 사용 따위)
 var _dirty := false
 var _ended := false  # 판이 끝났다: 끝난 프레임까지 적은 다음 쓴다
 
@@ -45,6 +46,8 @@ static func attach(m: Node) -> FrameLog:
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	process_priority = 1000  # 그 프레임의 다른 일이 끝난 뒤에 잰다
+	_extra = FrameLogExtra.new(_main)
+	_extra.start()
 	get_tree().node_added.connect(_on_node_added)
 	get_tree().node_removed.connect(_on_node_removed)
 	_main.state.ended.connect(_on_ended)
@@ -53,6 +56,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+	_extra.tick()
 	var now := Time.get_ticks_usec()
 	var physics := Engine.get_physics_frames()
 	if _last_usec > 0:  # 판이 끝난 그 프레임(마무리 연출·기록 저장)도 한 번은 적는다
@@ -87,7 +91,7 @@ func _info(physics_steps: int) -> Array:
 		"%.2f" % Engine.time_scale,
 		int(_main.is_choosing()),
 		int(get_tree().paused),
-	]
+	] + _extra.values()
 
 
 func header() -> PackedStringArray:
