@@ -125,6 +125,9 @@ static var stage_line_mult: float = 1.0
 @export_group("치는 적의 몸 자리 (TellOwnBody, 12-29)")
 ## 예고가 그 적 자신의 몸 위에 겹치는 곳의 진하기 (1.0 = 끔, 졸병만), 스며드는 몫.
 @export_range(0.0, 1.0) var own_alpha: float = 0.2
+## 원·고리 예고는 테가 피할 자리의 전부라 이 아래로 옅어지지 않고, 어깨(own_shoulder: 그림 자리의 몫)보다 위에서만 옅어진다.
+@export_range(0.0, 1.0) var own_circle_alpha: float = 0.6
+@export var own_shoulder: float = 1.5
 @export_range(0.05, 1.0) var own_soft: float = 0.35
 ## 몸 타원의 가운데 높이·반지름 (그림 자리 sprite_offset.y의 몫, 치켜든 무기까지).
 @export var own_center: float = 0.8

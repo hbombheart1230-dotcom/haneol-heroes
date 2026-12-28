@@ -30,11 +30,18 @@ static func update(e: Enemy, rim: CanvasItem, fill: CanvasItem) -> void:
 	var box := body(e)
 	m.set_shader_parameter(&"body", box.position)
 	m.set_shader_parameter(&"body_r", box.size)
-	m.set_shader_parameter(&"own_alpha", s.own_alpha)
+	var round_tell := is_round(e)
+	m.set_shader_parameter(&"own_alpha", maxf(s.own_alpha, s.own_circle_alpha) if round_tell else s.own_alpha)
+	m.set_shader_parameter(&"above_y", e.global_position.y - absf(e.data.sprite_offset.y) * EnemySprite.look(e) * s.own_shoulder if round_tell else 1e6)
 	m.set_shader_parameter(&"soft", s.own_soft)
 	m.set_shader_parameter(&"hero_keep", s.own_hero_keep)
 	var p := MetaRef.valid(e.target) as Node2D
 	m.set_shader_parameter(&"hero", p.global_position if p else Vector2(1e6, 1e6))
+
+
+## 원·고리 예고인가: 테 자체가 피할 자리를 알리는 전부라, 어깨 위에서만 조금 옅게 (메인 12-29).
+static func is_round(e: Enemy) -> bool:
+	return e.attack.data.kind in [EnemyAttackData.Kind.SLAM, EnemyAttackData.Kind.SHOCKWAVE]
 
 
 ## 몸 타원 [가운데(전장 좌표), 반지름]: 치켜든 무기까지. 그림 자리(sprite_offset)에 견준 몫.

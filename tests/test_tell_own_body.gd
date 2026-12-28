@@ -68,6 +68,23 @@ func test_switch_off_and_big_foes_and_running_charge_stay_as_before() -> void:
 	assert_bool(TellOwnBody.applies(e)).is_false()
 
 
+## 원은 테가 피할 자리의 전부: 0.6 아래로 안 내려가고, 어깨 아래에서는 그대로. 띠·부채꼴은 온 몸에서 own_alpha.
+func test_round_tell_keeps_its_rim() -> void:
+	for id: String in ["jurchen_soldier", "cc_mouse", "waegun_soldier"]:
+		var e := _foe(id, Vector2(-80, 80))
+		var rim := _rim(e)
+		rim._process(0.016)
+		var m := rim.material as ShaderMaterial
+		var is_round := id != "waegun_soldier"
+		assert_bool(TellOwnBody.is_round(e)).is_equal(is_round)
+		if is_round:
+			assert_float(m.get_shader_parameter(&"own_alpha")).is_greater_equal(0.6)
+			assert_float(m.get_shader_parameter(&"above_y")).is_between(e.global_position.y - 120.0, e.global_position.y - 70.0)
+		else:
+			assert_float(m.get_shader_parameter(&"own_alpha")).is_less(0.3)
+			assert_float(m.get_shader_parameter(&"above_y")).is_greater(e.global_position.y + 1000.0)
+
+
 ## 옅어지는 몫을 셰이더와 같은 식으로: 영웅 45px 안은 하나도 안 옅고, 몸 밖도 그대로.
 func test_hero_feet_are_never_dimmed() -> void:
 	var src := (load("res://shaders/tell_own_body.gdshader") as Shader).code
