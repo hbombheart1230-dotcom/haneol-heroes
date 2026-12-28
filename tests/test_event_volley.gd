@@ -14,9 +14,9 @@ func _data(id: String) -> BattleEventData:
 
 func _event(id: String) -> BattleEvent:
 	var f := Feedback.new()
-	f.fx = Node2D.new()
-	add_child(auto_free(f))
+	f.fx = FxLayer.new()
 	f.add_child(f.fx)
+	add_child(auto_free(f))
 	Feedback.instance = f
 	var hz := auto_free(StageHazards.new()) as StageHazards
 	add_child(hz)
