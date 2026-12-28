@@ -96,6 +96,38 @@ shade = false
 crack = 0.7
 crack_life = 0.36
 
+[sub_resource type="Resource" id="Lane"]
+script = ExtResource("2_s")
+body_tex = ExtResource("t_cone")
+under_bodies = true
+tail_w = 0.55
+tip_w = 0.45
+tex_end = 0.92
+grow = 1.0
+start_k = 0.35
+draw_on = 0.07
+hold = 0.05
+dry = 0.3
+thin_to = 0.7
+dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="LaneHit"]
+script = ExtResource("3_h")
+palette = ExtResource("pal")
+jets = true
+thick = 0.2
+rise = 0.6
+fly = 0.32
+trail = 0.16
+from = 0.1
+life = 0.55
+shade = false
+crack = 0.7
+crack_life = 0.36
+step_px = 190.0
+step_r = 30.0
+run_time = 0.06
+
 [resource]
 script = ExtResource("1_b")
 cone = SubResource("Cone")
@@ -108,6 +140,10 @@ cut = SubResource("Cut")
 cut_wide = 1.35
 cut_hit = SubResource("CutTip")
 cut_hit_k = 1.1
+lane = SubResource("Lane")
+lane_wide = 1.25
+lane_px = 520.0
+lane_hit = SubResource("LaneHit")
 moves_as = {
 "불길 바닥": ExtResource("fire")
 }
