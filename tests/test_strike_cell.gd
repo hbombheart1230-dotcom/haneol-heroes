@@ -4,7 +4,7 @@ extends GdUnitTestSuite
 
 const IDS: Array[String] = ["chaser", "cc_beetle", "mk_beetle", "cc2_beetle", "waegun_soldier", "tsushima_wako", "silla_wae_soldier",
 	"silla_wae_jumper", "silla_wae_veteran", "yodong_soldier", "yodong_sapper", "yodong_spear", "noryang_ashigaru", "myeong_ashigaru",
-	"noryang_assassin", "noryang_dark_ninja", "tsushima_wako_a", "cc2_insect", "fg_soldier", "jurchen_soldier", "fg_call_soldier",
+	"noryang_assassin", "noryang_dark_ninja", "tsushima_wako_a", "cc2_insect", "fg_call_soldier",
 	"cc_mouse", "mk_mouse", "cc2_mouse"]
 
 
@@ -38,6 +38,7 @@ func test_sprite_rises_holds_and_lands_on_the_hit() -> void:
 		add_child(e)
 		e.set_physics_process(false)
 		var a := e.attack
+		assert_object(a.data).override_failure_message(id + ": 칸을 적은 공격을 실제로는 쓰지 않는다").is_same(e.data.attack)
 		a.state = EnemyAttack.State.READY
 		assert_bool(EnemyAttackPhase.begin(a, e.global_position, p)).is_true()
 		var peak := a.data.peak_cell
@@ -84,3 +85,13 @@ func _play(d: EnemyAttackData) -> Array:
 			break
 	assert_int(struck).is_greater(0)
 	return [struck, hp - p.health.current, ready_at]
+
+
+## 칸을 적은 자료는 모두 위에서 실제로 돌려 본다: 무리 동작이 공격을 덮어쓰는 적(돌진하는 여진·4군 6진 졸병)에 적으면 헛값.
+func test_every_marked_enemy_is_listed() -> void:
+	for f in ResourceLoader.list_directory("res://data/enemies"):
+		if not f.ends_with(".tres"):
+			continue
+		var d := load("res://data/enemies/" + f) as EnemyData
+		if d and d.attack and (d.attack.strike_cell >= 0 or d.attack.peak_cell >= 0):
+			assert_array(IDS).contains([f.get_basename()])
