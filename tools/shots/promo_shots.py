@@ -10,7 +10,7 @@ import sys
 
 AP = "res://tools/shots/store_ap.gd"
 MENU = "res://tools/shots/store_menu.gd"
-FILM = "HH_SHOT_EVERY=1,HH_SHOT_FPS=60,HH_SHOT_MP4=1,HH_SHOT_NO_COMBO=1"
+FILM = "HH_SHOT_EVERY=1,HH_SHOT_FPS=60,HH_SHOT_MP4=1,HH_SHOT_NO_COMBO=1,HH_SHOT_NO_BARS=1"
 STILL = "HH_SHOT_EVERY=1,HH_SHOT_FPS=60,HH_SHOT_NO_COMBO=1,HH_SHOT_NO_BARS=1"  # 기술을 쓰는 장면은 + HH_SHOT_BEST=1
 YI = ("yi_sun_sin", "hansan_1592")
 YI2 = ("yi_sun_sin", "myeongnyang_1597")
@@ -41,9 +41,9 @@ FILM_SHOTS = {
              "HH_AP_MISS=1,HH_SHOT_BUILD=charge.3.3.sweep-counter.3.3.sweep"),
     "C13B": ("구루시마 싸움: 피하고 반격", YI2, "boss 20 6",
              "HH_SHOT_BUILD=charge.3.3.sweep-counter.3.3.sweep"),
-    "C14": ("끝내기: 울돌목(뻗는 검)", YI2, "frenzy 8 6",
+    "C14": ("끝내기: 울돌목(뻗는 검)", YI2, "frenzy 8 1",
             "HH_SHOT_KILL=1,HH_SHOT_SOLO=1,HH_SHOT_BUILD=counter.3.3.sweep-charge.3.3.sweep,"
-            "HH_SHOT_CAST=counter,HH_SHOT_CAST_AT=1.0"),
+            "HH_SHOT_CAST=counter,HH_SHOT_CAST_AT=1.0,HH_SHOT_CAST_EVERY=1.5"),
 }
 CAST3 = "HH_SHOT_CAST_AT=0.8,HH_SHOT_CAST_EVERY=3,HH_SHOT_SOLO=1"
 STILL_SHOTS = {

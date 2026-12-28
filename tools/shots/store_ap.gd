@@ -156,7 +156,7 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 		_wait_for(m, bot)
 	else:
 		var b := _boss(m)
-		if b and _kill and _state.fired:  # 정한 기술이 나가면 그 한 방에 쓰러진다 (광폭 뒤에만 쓰러질 수 있어 모드는 frenzy)
+		if b and _kill and _state.fired and not _guarded(b):  # 정한 기술이 나가면 그 한 방에 쓰러진다 (광폭 뒤에만 쓰러질 수 있어 모드는 frenzy)
 			b.health.current = 1
 		elif b:  # 찍는 동안 대장이 쓰러져 장면이 끊기지 않게
 			b.health.current = maxi(b.health.current, int(b.health.max * 0.06))
@@ -188,13 +188,24 @@ func _wait_for(m: Node, bot: StageSim) -> void:
 			if f == null:
 				return
 			if BossFrenzy.on(f):
-				_boss_t += 1.0 / 60.0
+				if not _kill or not _guarded(f):
+					_boss_t += 1.0 / 60.0
 				if _kill:  # 기다리는 동안 먼저 쓰러지지 않게
 					f.health.current = maxi(f.health.current, int(f.health.max * 0.2))
 			else:  # 광폭이 켜질 때까지 체력을 낮춰 둔다 (쓰러지지는 않게)
 				f.health.current = clampi(f.health.current, 1, int(f.health.max * 0.09))
-			if _boss_t >= _at:
+			if _boss_t >= _at and (not _kill or _in_reach(m, f)):
 				_start(m)
+
+
+## 광폭 외침·단계 바뀜의 '무적': 끝내기는 이것이 풀린 뒤에만 된다.
+func _guarded(b: Enemy) -> bool:
+	return b.phase_invuln > 0.0 or BossFrenzyRoar.roaring(b)
+
+
+## 끝내기를 찍을 만한 자리: 대장이 화면 안쪽에 있고 영웅이 곁에.
+func _in_reach(m: Node, b: Enemy) -> bool:
+	return Rect2(0.15, 0.18, 0.7, 0.5).has_point(StoreMarks._at(b, root)) and b.global_position.distance_to(m.player.global_position) < 240.0
 
 
 ## 패 고르기: 봇은 다음 틱에 첫 장을 집으므로, 화면은 연 채 '고르는 중' 표시만 비워 봇이 못 집게 하고 펼쳐지는 모습부터 담는다 (판은 멈춘 그대로).
