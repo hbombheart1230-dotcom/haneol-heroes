@@ -136,6 +136,11 @@ def cmp(a, b, games, errs):
             say("탈의 선: 새 %s의 진 몫 − 지금 중장 물결의 진 몫 %%p" % w, diff(lambda k: (lost(A[k], old[k[0]]), lost(B[k], w))))
         for w in WAVES:
             say("%s 피해 %%p" % w, diff(lambda k: (get(A[k], w, "dmg"), get(B[k], w, "dmg"))))
+        say("다섯째: 새 w5의 진 몫 − 지금 w5의 진 몫 %p", diff(lambda k: (lost(A[k], "w5"), lost(B[k], "w5"))))
+        for name, gs in (("지금", A), ("새 쪽", B)):  # 물결 모양: 여섯 물결을 다 깬 판끼리만 (진 판이 빠지는 치우침을 줄인다)
+            full = [gs[k] for k in ks if all("boss" in x[k]["w"] for x in (A, B))]
+            if full:
+                print("  %s 물결마다 피해 %% (둘 다 대장까지 간 판 %d):" % (name, len(full)), " · ".join("%s %.0f" % (w, mean(g["w"][w]["dmg"] for g in full)) for w in WAVES))
         say("중장이 나온 때부터 다 쓰러질 때까지 초", diff(lambda k: (get(A[k], old[k[0]], "mid_t"), get(B[k], new[k[0]], "mid_t"))))
         say("중장이 나올 때 패", diff(lambda k: (get(A[k], old[k[0]], "mid_cards"), get(B[k], new[k[0]], "mid_cards"))))
 
