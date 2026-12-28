@@ -6,6 +6,7 @@ extends Node2D
 
 const RAIN := preload("res://shaders/ink_rain.gdshader")
 const SPLASH := preload("res://data/vfx/hit/ink_splash.tres")
+const SPREAD := 0.28  ## 젖은 바닥이 가운데에서 끝까지 번지는 초 (그림만, 탄은 처음부터 지운다)
 
 var radius: float = 140.0
 var life: float = 4.0
@@ -87,4 +88,5 @@ func _dress() -> void:
 func _show() -> void:
 	var mat := _look.material as ShaderMaterial
 	mat.set_shader_parameter("age", _age)
+	mat.set_shader_parameter("spread", ease(clampf(_age / SPREAD, 0.0, 1.0), 0.4))
 	mat.set_shader_parameter("fade", clampf(minf(_age / 0.15, (life - _age) / 0.4), 0.0, 1.0))
