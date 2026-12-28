@@ -26,8 +26,8 @@
     },
     {
       "key": "run",
-      "src": "Walk_Fight_Forward",
-      "from": "res://assets/models/meshy/waegun_heavy/animated.glb",
+      "src": "Run 2",
+      "from": "res://assets/models/meshy/jurchen_elite/animated.glb",
       "frames": 8,
       "fps": 9.0,
       "loop": true,
@@ -107,6 +107,13 @@
   "live3d_render_scale": 2.0,
   "live_clips": [
     {
+      "key": "walk",
+      "src": "Walking",
+      "from": "res://assets/models/meshy/yodong_elite_captain/web.glb",
+      "loop": true,
+      "aim": true
+    },
+    {
       "key": "l1_attack",
       "src": "Thrust_Slash",
       "loop": false,
@@ -126,6 +133,8 @@
     }
   ],
   "live3d_max_tex": 2048,
+  "live3d_run_px": 501.2,
+  "live3d_walk_px": 159.8,
   "arm_rebind": {
     "body": "Hips",
     "crumb": 30,
