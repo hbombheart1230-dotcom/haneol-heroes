@@ -324,11 +324,11 @@ void fragment() {
 		}
 		col = mix(col, hot.rgb, max(c, tip * 0.8));
 	}
-	float glow = exp(-max(d - b, 0.0) / ((body * 0.75 + 3.0) * (1.0 + (filled ? 0.15 : 0.8) * burst))) * (1.0 - sm(ext * 0.6, ext, d)) * ends;
+	float glow = exp(-max(d - b, 0.0) / ((body * 0.75 + 3.0) * (1.0 + (filled ? 0.45 : 0.8) * burst))) * (1.0 - sm(ext * 0.6, ext, d)) * ends;
 	if (wider) {  // 갈래마다 제 둘레만 환하다: 번짐이 이어지면 노란 덩어리가 된다 (37)
 		glow *= mix((side ? 0.5 : 0.7) * sm(ext * 0.62, ext * 0.3, d), (side ? 0.7 : 1.1) * sm(ext * 0.9, ext * 0.3, d), burst);  // 치는 순간도 제 둘레까지만 (더 밝히면 폭을 넘는 노란 네모가 되었다)
 	}
-	glow *= filled ? mix(0.7, 0.8, burst) : 1.0;  // 가지 사이가 빛으로 메워지지 않게
+	glow *= filled ? mix(0.7, 0.95, burst) : 1.0;  // 가지 사이가 빛으로 메워지지 않게
 	if ((filled || wider) && trunk > 0.75) {  // 번짐의 폭도 길의 두 끝으로 갈수록 좁아진다 (가운데의 바깥 빛도 조금 준다): 몸만 가늘어지고 빛은 그물 폭 그대로 서서, 마지막 쾅의 끝이 곧게 잘린 네모로 보였다 (33)
 		float wide = ext * sqrt(sm(0.0, 0.24, s) * sm(1.0, 0.76, s)) + 0.01;
 		glow *= mix(1.0, sm(wide, wide * 0.3, d), filled ? 1.0 : burst);  // 넓은 벼락 패는 치는 순간만 (툭 바뀌지 않게 함께 옅어진다)

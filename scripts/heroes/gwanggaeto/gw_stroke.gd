@@ -88,7 +88,7 @@ static func split(storm: GwStorm, stroke: Array, width: float, k: float) -> void
 		return
 	var n := look(int(stroke[1]) - FULL, width)
 	for i in 4:
-		storm._runs.put(fork(stroke, width, i), storm._now, 0.0, n, 4.0 + 0.1 * (i + 1), thick(run_w(width) * clampf(k, 0.85, 1.1), width), 0.5)
+		storm._runs.put(fork(stroke, width, i), storm._now, 0.0, n, 4.0 + 0.1 * (i + 1), thick(run_w(width) * clampf(k, 1.05, 1.1), width), 0.5)
 
 
 ## 셰이더에 주는 굵기: 넓은 벼락 패의 벌은 4분의 1 단위의 정수.
