@@ -15,7 +15,7 @@ STILL = "HH_SHOT_EVERY=1,HH_SHOT_FPS=60,HH_SHOT_NO_COMBO=1,HH_SHOT_NO_BARS=1"  #
 YI = ("yi_sun_sin", "hansan_1592")
 YI2 = ("yi_sun_sin", "myeongnyang_1597")
 GW = ("gwanggaeto", "manchuria_395")
-SE = ("sejong", "gyeongbokgung_1433")
+SE = ("sejong", "tsushima_1419")  # 경복궁은 어두워 금빛 글자와 영웅이 묻힘 (12-28 시험)
 SA = ("shin_saimdang", "chochungdo")
 
 # id: (무엇, (영웅, 전장), 모드·초·때, 상태 env)
@@ -29,7 +29,7 @@ FILM_SHOTS = {
     "C05": ("사임당 화폭(풀리는 화폭)", SA, "waves 7 5",
             "HH_SHOT_FOES=8,HH_SHOT_BUILD=charge.3.3.sweep,HH_SHOT_CAST=charge,HH_SHOT_CAST_AT=0.6,HH_SHOT_SOLO=1"),
     "C07": ("세종 정음진(흩날리는 글자)", SE, "waves 7 5",
-            "HH_SHOT_FOES=8,HH_SHOT_BUILD=tap.3.3.sweep,HH_SHOT_CAST=tap,HH_SHOT_CAST_AT=0.8,HH_SHOT_SOLO=1"),
+            "HH_SHOT_FOES=8,HH_SHOT_BUILD=tap.3.3.sweep,HH_SHOT_CAST=tap,HH_SHOT_CAST_AT=0.8,HH_SHOT_CAST_EVERY=2.4,HH_SHOT_SOLO=1"),
     "C09": ("광개토 낙뢰(벼락 기둥)", GW, "waves 5 5",
             "HH_SHOT_FOES=8,HH_SHOT_BUILD=charge.3.3.focus,HH_SHOT_CAST=charge,HH_SHOT_CAST_AT=0.8,HH_SHOT_SOLO=1"),
     "C10": ("광개토 정복자의 일격(번지는 땅)", GW, "waves 6 6",
