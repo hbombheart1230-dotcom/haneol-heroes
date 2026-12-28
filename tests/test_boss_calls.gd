@@ -270,3 +270,21 @@ func test_call_flashes_edge_on_hud() -> void:
 		if edge._left[i] > 0.0:
 			lit += 1
 	assert_int(lit).is_equal(1)
+
+
+## 부르는 쪽 가장자리 물듦은 싸움 중에 처음 만들어져도 글(영웅 대사) 아래에 놓인다 (12-28 끝 글자가 묻힘).
+func test_call_edge_is_drawn_under_hud_texts() -> void:
+	var world: Node = auto_free(Node.new())
+	var hud := CanvasLayer.new()
+	hud.name = "HUD"
+	world.add_child(hud)
+	for n: String in ["HurtVignette", "HeroLine"]:
+		var c := Control.new()
+		c.name = n
+		hud.add_child(c)
+	var sp := EnemySpawner.new()
+	world.add_child(sp)
+	CallEdge.flash(sp, Vector2.RIGHT)
+	var e := hud.get_node("CallEdge")
+	assert_int(e.get_index()).is_greater(hud.get_node("HurtVignette").get_index())
+	assert_int(e.get_index()).is_less(hud.get_node("HeroLine").get_index())

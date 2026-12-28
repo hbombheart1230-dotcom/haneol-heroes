@@ -84,3 +84,29 @@ func test_time_is_capped() -> void:
 	var hero: HeroData = (load("res://data/heroes/gwanggaeto.tres") as HeroData).duplicate()
 	hero.victory_time = 4.0
 	assert_float(HeroVictory.time_for(_player(hero, true))).is_equal(HeroVictory.MAX_TIME)
+
+
+## 승리 동작 중에 설정을 열고 오래 두어도, 결과(done)는 설정을 닫은 뒤에 온다: 결과 화면의 멈춤을 설정이 풀지 않게.
+func test_settings_opened_during_the_victory_does_not_undo_the_result_pause() -> void:
+	var host := _host()
+	host.process_mode = Node.PROCESS_MODE_ALWAYS  # Main과 같게
+	var settings: SettingsScreen = auto_free(SettingsScreen.new())
+	settings.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(settings)
+	var p := _player(load("res://data/heroes/yi_sun_sin.tres"), true)
+	var won := [false]
+	HeroVictory.play(host, p, func() -> void:
+		won[0] = true
+		get_tree().paused = true)
+	settings.open()
+	now_ms += 5000
+	for i in 5:
+		await get_tree().process_frame
+	assert_bool(won[0]).is_false()
+	settings.close()
+	for i in 5:
+		await get_tree().process_frame
+	var held := get_tree().paused
+	get_tree().paused = false
+	assert_bool(won[0]).is_true()
+	assert_bool(held).is_true()

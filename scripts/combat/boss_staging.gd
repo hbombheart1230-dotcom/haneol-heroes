@@ -102,6 +102,7 @@ func _setup_attack() -> void:
 	for d: EnemyAttackData in BossDraw.picks_of(boss.data):  # 이 판에 뽑힌 기술: 처음 쓸 때 외침 + 예고 더 길게
 		a.first_use[d.draw_name] = feel.draw_pool.first_windup_extra if feel.draw_pool else 0.3
 	a.on_first_use = BossDraw.announce.bind(boss)
+	DrawnMoveDue.setup(boss)
 	a.hold(feel.intro_hold)
 
 

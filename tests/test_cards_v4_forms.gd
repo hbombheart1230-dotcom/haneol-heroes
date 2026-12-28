@@ -52,6 +52,24 @@ func test_long_hold_keeps_rim_and_foes_until_release() -> void:
 	assert_bool(CanvasHold.stiff(e)).is_false()
 
 
+## 긴 가둠의 테도 조임과 같이 오므라들었다 돌아온다 (35). 가두는 끝(r)은 그대로.
+func test_long_hold_rim_squeezes_with_the_canvas() -> void:
+	var s := _build(SA, {&"major_long_hold": 1}).hero.kit.charge as CanvasSkill
+	ctx.fx = auto_free(FxLayer.new())
+	add_child(ctx.fx)
+	s.open(ctx, 1.0, Vector2.ZERO)
+	var rim := get_children().filter(func(n: Node) -> bool: return n is CanvasHold and not n.is_queued_for_deletion()).back() as CanvasHold
+	var edge := rim.r
+	assert_float(rim.squeeze()).is_equal(1.0)
+	s.vfx_level = SkillRows.pack(1, 0, 1)
+	s._beat(ctx, Vector2.ZERO, edge, false)
+	assert_float(rim.squeeze()).is_equal_approx(1.0 - FxLayer.PINCH_K, 0.001)
+	ctx.fx._process(FxLayer.PINCH_TIME + 0.01)
+	assert_float(rim.squeeze()).is_equal(1.0)
+	assert_float(rim.r).is_equal(edge)
+	rim.free()
+
+
 func test_petals_bounce_to_neighbours_and_back_on_a_lone_foe() -> void:
 	var rb := _build(SA)
 	_foe(Vector2(90, 0))

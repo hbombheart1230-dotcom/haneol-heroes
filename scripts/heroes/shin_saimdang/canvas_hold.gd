@@ -13,6 +13,7 @@ var r := 300.0
 var secs := 2.0
 var tint := Color(0.55, 0.3, 0.62)
 var _held: Array[Enemy] = []
+var _ring := {}  ## 화폭이 펼칠 때 같은 끝에 두른 고리의 기록 (FxLayer): 그 고리가 조이면 테도 같이 조인다
 var _t := 0.0
 
 
@@ -23,6 +24,9 @@ static func start(ctx: SkillContext, center: Vector2, p_r: float, trapped: Array
 	n.r = p_r
 	n.secs = p_secs
 	n.tint = p_tint
+	for f: Dictionary in ctx.fx._fx:
+		if f["kind"] == "ring" and f["pos"] == center:
+			n._ring = f
 	for e in trapped:
 		e.set_meta(HELD, n.get_instance_id())  # 겹친 화폭이면 나중 것이 맡는다
 		n._held.append(e)
@@ -59,9 +63,16 @@ func alpha() -> float:
 	return clampf(_t / COME, 0.0, 1.0) * clampf((secs + DRY - _t) / DRY, 0.0, 1.0)
 
 
+## 조이는 박자에 테가 오므라든 크기 (1 = 가두는 끝): 가만히 있으면 밑에서 조이는 고리를 덮어 조임이 안 보인다 (35). 가두는 범위는 그대로.
+func squeeze() -> float:
+	if not _ring.has("pinch"):
+		return 1.0
+	return 1.0 - FxLayer.PINCH_K * clampf(1.0 - (float(_ring["t"]) - float(_ring["pinch"])) / maxf(float(_ring["pinch_over"]), 0.01), 0.0, 1.0)
+
+
 func _draw() -> void:
 	var a := alpha()
-	var s := Vector2.ONE * r * 2.0 / FILL
+	var s := Vector2.ONE * r * squeeze() * 2.0 / FILL
 	for k in 2:  # 보랏빛 위에 먹 (같은 그림이라 한 묶음)
 		draw_set_transform(Vector2.ZERO, 2.4 if k == 0 else 0.0, Vector2.ONE)
 		draw_texture_rect(InkPaint.RING, Rect2(-s * 0.5, s), false, Color(tint, 0.9 * a) if k == 0 else Color(Ink.INK, 0.95 * a))

@@ -54,6 +54,7 @@ static func spawn_into(world: Node, me: Player, p_rules: HomeSummonRules, p_manu
 	a._left = a.data.ally_time
 	a.z_index = 30  # 이름 띠: 기술 그림 위
 	a.add_to_group(GROUP)  # 원정 동료가 판에 있음 (요동 성벽 명궁, HeroCues.ally_present)
+	TickDelay.hold(a, world)
 	world.add_child(a)
 	a._build(world, me)
 	if not p_manual:
@@ -104,6 +105,7 @@ func _build(main: Node, me: Player) -> void:
 	body.add_child(caster)
 	body.hero = hero  # 능력치·기술 묶음·그림 그대로 (Player가 AutoAttack·SkillCaster에 나눠 준다, 판 사본은 아래 build.begin)
 	body.global_position = me.global_position + data.ally_offset
+	TickDelay.hold(body, main)
 	main.add_child(body)
 	build.begin(body, caster, attack, false)  # 고른 영웅과 같은 사본 길 (Main._begin_build)
 	if not manual:  # 시뮬은 성장 0 기준 그대로 (GrowthApply 머리말, 검토 12-10)
