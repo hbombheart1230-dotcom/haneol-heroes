@@ -1,36 +1,34 @@
 [gd_resource type="Resource" script_class="InfantryWallSceneData" format=3]
 
-; 신라 400 고구려 보병 벽 (33): 구운 보병 시트(위로 걷는 뒷모습 12칸, 붉은 옷감만 쪽빛, tools/bake/jobs/ally_goguryeo_inf.json)에서
-; 군사마다 제 칸·박자·크기·자리로 찍는 벽. 깃발은 깃대 먹 획 + 깃발 붓 획 띠, 북마다 부드러운 먼지.
+; 신라 400 고구려 보병 벽 (33 → 35): 자세 셋(방패·창·깃발)의 걸음 넷 시트(tools/art/make_goguryeo_foot.py)에서 군사 열여섯이 저마다 다른 때에 발을 떼며 밀고 오른다.
+; 발밑은 땅이면 마른 붓 먼지, 강가 바닥 그림의 물 자리면 물보라.
 [ext_resource type="Script" path="res://scripts/data/infantry_wall_scene_data.gd" id="1_w"]
 [ext_resource type="Script" path="res://scripts/data/set_piece_crowd_data.gd" id="2_cd"]
-[ext_resource type="Texture2D" path="res://assets/sprites/ally_goguryeo_inf/run.png" id="3_run"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ally_goguryeo_foot/run.png" id="3_run"]
 [ext_resource type="Texture2D" path="res://assets/vfx/ink_wash.png" id="4_sh"]
-[ext_resource type="Texture2D" path="res://assets/vfx/brush_line.png" id="5_pole"]
-[ext_resource type="Texture2D" path="res://assets/vfx/brush_splat.png" id="7_splat"]
-[ext_resource type="Texture2D" path="res://assets/vfx/brush_stroke.png" id="6_cloth"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/element/earth_dust.png" id="5_dust"]
+[ext_resource type="Texture2D" path="res://assets/vfx/parts/spray_2.png" id="6_splash"]
 
 [sub_resource type="Resource" id="Crowd"]
 script = ExtResource("2_cd")
 tex = ExtResource("3_run")
-cells = Vector2i(12, 1)
+cells = Vector2i(4, 3)
 first_cell = 0
-frames = 12
-fps = 14.0
-count = 32
-size = Vector2(230, 230)
-foot = Vector2(0.5, 0.88)
-uneven_size = 0.07
+frames = 4
+count = 16
+size = Vector2(240, 320)
+foot = Vector2(0.5, 0.93)
+uneven_size = 0.12
 uneven_fps = 0.1
-uneven_speed = 0.15
-uneven_at = Vector2(14, 10)
+uneven_at = Vector2(20, 30)
 
 [resource]
 script = ExtResource("1_w")
 hold = 0.033
 crowd = SubResource("Crowd")
+line_counts = PackedInt32Array(6, 5, 5)
 shadow = ExtResource("4_sh")
-spear_tex = ExtResource("5_pole")
-splat_tex = ExtResource("7_splat")
-cloth_tex = ExtResource("6_cloth")
-dust_tex = ExtResource("4_sh")
+dust_tex = ExtResource("5_dust")
+splash_tex = ExtResource("6_splash")
+water_floors = PackedStringArray("res://assets/backgrounds/silla_relief_riverside.png")
+water_areas = Array[PackedVector2Array]([PackedVector2Array(-766, 1179, -512, 1179, -247, 1278, -27, 1322, 137, 1267, 325, 1179, 523, 1101, 887, 1068, 1128, 1068, 1128, 1545, -766, 1545)])
