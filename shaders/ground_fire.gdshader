@@ -1,6 +1,6 @@
 shader_type canvas_item;
 // 바닥에 번지는 불 (FireArt·FireView, 30): 불난 자리·붓 불길·연기 가닥을 한 그물에 모아 그리기 한 번으로. 그림 파일 없음, 화면 읽기 없음.
-// COLOR.r = 종류 (0 땅 · 0.75 불길 · 1 연기 가닥), COLOR.g = 정도 0~1, COLOR.b = 불길 표시 (트인 왼 1 · 오른 2 · 늘 잘 탐 4 · 작은 불 8, ÷15), COLOR.a = 씨앗.
+// COLOR.r = 종류 (0 땅 · 0.5 둥근 불 · 0.75 불길 · 1 연기 가닥), COLOR.g = 정도 0~1, COLOR.b = 불길 표시 (트인 왼 1 · 오른 2 · 늘 잘 탐 4 · 작은 불 8, ÷15), COLOR.a = 씨앗.
 // 땅: 칸 상태 표(state_map, 칸 하나 = 점 하나: r 타는 칸 · g 곧 붙을 정도 · b 재의 진하기 · a 예고에 비켜 줌)를 둘레 여덟 칸까지 섞어 읽어 한 덩어리의 불난 자리로 그린다 — 칸의 네모가 안 보인다.
 // 불길·연기: UV.x = 가로 0~1, UV.y = 1 밑동 → 0 끝. 무늬는 전장 자리로 읽는다.
 #include "res://shaders/flow_common.gdshaderinc"
@@ -9,6 +9,7 @@ uniform float t = 0.0;
 uniform float cell = 80.0;
 uniform sampler2D state_map : hint_default_black, filter_nearest, repeat_disable;
 uniform vec2 map_from = vec2(0.0);  // 표의 첫 점이 뜻하는 칸
+uniform vec2 pool = vec2(1.0, 0.0);  // 둥근 불 (FirePool): 번진 정도 0~1 · 꺼진 정도 0~1, 반지름은 cell
 uniform float wind = 0.55;  // 눕는 정도 (오른쪽)
 
 varying flat float kind;
@@ -190,11 +191,54 @@ vec4 wisp(vec2 uv) {  // 가늘게 오르는 먹 연기 한 가닥
 	return vec4(mix(ink_col.rgb * 1.1, ash_dark.rgb, w * 0.6), a * 0.95);
 }
 
+// 둥근 불난 자리 (35): 붓이 가운데에서 바깥으로 번진다. 속은 마른 붓 결 사이로 바닥이 비치고, 가장자리는 혀처럼 갈라지고, 꺼질 때 가장자리부터.
+vec4 pool_fire(vec2 p) {
+	float r = length(p);
+	if (r > cell + 12.0) {
+		return vec4(0.0);
+	}
+	vec2 dir = p / max(r, 1.0);
+	vec2 q = dir * cell;  // 둘레 위의 자리: 각도로 읽으면 생기는 이음매가 없다
+	vec2 w = p + vec2(sd * 900.0, sd * 370.0);
+	float wide = big(q * 0.011 + sd * 7.0);
+	float lick = big(q * 0.034 + dir * t * -0.22 + sd * 3.0);  // 불 혀: 천천히 바뀐다
+	float rim = cell - 26.0 + 36.0 * smoothstep(0.28, 0.72, lick * 0.7 + wide * 0.3);  // 맞는 원 안팎 (-26 ~ +10)
+	float bit = big(w * 0.028);
+	float hair = mix(big(w * 0.022), big(q * 0.05 + dir * r * 0.005 + sd), smoothstep(18.0, 64.0, r));  // 밖으로 뻗은 붓 결
+	float front = rim * pool.x - (1.0 - pool.x) * 46.0 * (1.0 - hair);
+	front = mix(front, -30.0, pool.y) + (bit + hair - 1.0) * 70.0 * pool.y * (1.0 - pool.y);
+	float d = front - r;
+	float left = 1.0 - pool.y;
+	vec4 o = vec4(0.0);
+	// 그을음: 결 사이로 바닥이 보인다. 꺼진 자리에는 이것만 남아 풀어진다
+	float was = smoothstep(-2.0, 8.0, rim * pool.x - r);
+	float dry = smoothstep(0.40, 0.62, hair * 0.7 + bit * 0.3);
+	o = over(o, ink_col.rgb, was * (0.10 + 0.46 * dry) * left);
+	float cover = smoothstep(-1.0, 5.0, d);
+	if (cover > 0.0) {
+		float slow = big(w * 0.006);
+		float beat = 0.55 + 0.45 * sin(t * 2.6 + slow * 30.0);
+		float vein = smoothstep(0.35, 1.0, 1.0 - abs(big(w * 0.013 + 0.3) - 0.5) * 11.0);
+		float coal = smoothstep(0.54, 0.70, big(w * 0.015 + 0.7)) * (0.35 + 0.65 * bit);
+		float hot = max(vein * 0.7, coal) * cover;
+		o = over(o, mix(deep_col.rgb, body_col.rgb, clamp(hot * beat * 1.4, 0.0, 1.0)), hot * 0.8);
+		// 가장자리의 불: 안쪽 끝이 혀 모양으로 풀리고 군데군데 끊긴다. 번지는 동안은 온통 이어진다
+		float thick = 7.0 + 26.0 * smoothstep(0.35, 0.7, big(q * 0.045 + dir * (r * 0.004 - t * 0.35) + sd));
+		float on = max(mix(0.25, 1.0, smoothstep(0.36, 0.52, wide)), 1.0 - smoothstep(0.7, 1.0, pool.x));
+		float fire = smoothstep(-1.0, 3.0, d) * (1.0 - smoothstep(thick * 0.45, thick, d + (bit - 0.5) * 10.0)) * on;
+		float heat = 0.26 + 0.52 * (1.0 - clamp(abs(d - thick * 0.3) / (thick * 0.5), 0.0, 1.0)) * (0.55 + 0.45 * hair);
+		o = over(o, heat_col(heat), fire * 0.95);
+	}
+	return o;
+}
+
 void fragment() {
 	if (kind > 0.87) {
 		COLOR = wisp(UV);
 	} else if (kind > 0.62) {
 		COLOR = flames(UV);
+	} else if (kind > 0.30) {
+		COLOR = pool_fire(UV);
 	} else {
 		COLOR = ground();
 	}
