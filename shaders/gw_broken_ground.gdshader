@@ -156,6 +156,9 @@ vec4 torn(float n, vec3 here) {
 	near = mix(vec3(dot(near, LUMA)), near, 1.15);
 	near = mix(near, timber.rgb * (dot(near, LUMA) / dot(timber.rgb, LUMA)), 0.55 * wood);  // 쪼개진 속은 물들지 않은 나무
 	float bright = dot(near, LUMA);
+	float night = wood * (1.0 - smoothstep(0.06, 0.16, bright));  // 밤의 배: 바닥이 거의 검어 솟은 판이 묻힌다
+	near = mix(near, timber.rgb * 0.8, 0.55 * night);
+	bright = dot(near, LUMA);
 	near *= max(1.0, 0.17 / max(bright, 0.03));  // 밤 무대에서도 뜯긴 결이 보일 만큼
 	bright = max(bright, 0.17);
 	float along = px.x + 0.7 * px.y;
@@ -167,7 +170,7 @@ vec4 torn(float n, vec3 here) {
 	c = mix(c, near * 1.5, (1.0 - wood) * 0.4 * smoothstep(0.62, 0.78, texture(noise_tex, vec2(along, deep) / 120.0 + seed * 5.0).r));  // 잔돌
 	// 앞 가장자리의 밝은 결 한 줄: 붓의 눌림대로 굵어졌다 가늘어진다. 이 줄과 짙은 옆면이 판을 둘레와 가른다 (메인 12-28)
 	float brim = min(2.0 + 7.0 * smoothstep(0.25, 0.75, load), wall * 0.16);  // 내려앉는 판에서는 함께 가늘어진다
-	c = mix(c, mix(near * 2.0, spark.rgb * 0.95, 0.6 * smoothstep(0.08, 0.36, bright)), 0.92 * smoothstep(8.0, 24.0, wall) * (1.0 - smoothstep(brim * 0.55, brim, deep)));
+	c = mix(c, mix(near * 2.0, spark.rgb * 0.95, max(0.6 * smoothstep(0.08, 0.36, bright), 0.5 * night)), 0.92 * smoothstep(8.0, 24.0, wall) * (1.0 - smoothstep(brim * 0.55, brim, deep)));
 	c = mix(c, pit.rgb, 0.6 * smoothstep(0.65, 1.0, inner + (n - 0.5) * 0.4));
 	// 밑동: 흙은 알갱이로 부스러지고, 나무는 세로 가시로 뜯긴다
 	float bit = texture(noise_tex, vec2(along, deep) / 66.0 + seed * 3.0).r;
@@ -195,6 +198,7 @@ void fragment() {
 		} else {  // 윗면: 그 자리 바닥 그림 그대로. 높이 들린 안쪽 끝은 빛을, 바깥으로 기운 끝은 그늘을 받는다
 			float y = dot(here, LUMA);
 			vec3 c = here * mix(1.0, mix(1.45, 1.12, smoothstep(0.06, 0.4, y)) * mix(0.72, 1.2, smoothstep(0.42, 0.95, high)), rise);
+			c += timber.rgb * 0.3 * (0.5 + n) * wood * rise * (1.0 - smoothstep(0.04, 0.16, y)) * smoothstep(0.3, 0.9, high);  // 밤의 배: 들린 판이 빛을 받는다
 			float chip = texture(noise_tex, px / 34.0 + seed * 2.0).r;
 			c = mix(c, here * 0.35, 0.8 * rise * (1.0 - smoothstep(0.02, 0.05, inner)) * smoothstep(0.4, 0.55, chip));  // 이 빠진 가장자리
 			float a = smoothstep(0.0, 0.2, max(rise, step(0.0, fallen(own)))) * (1.0 - smoothstep(0.02, 0.12, after));
