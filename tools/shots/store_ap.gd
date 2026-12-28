@@ -164,6 +164,9 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 			_state.tick(m, bot.caster, _in_view(m), 1.0 / 60.0)
 	if _rec and _summon and m.hud and m.hud.summon_button:
 		m.hud.summon_button.summon()
+	if _rec and _state.stay_left > 0.0:
+		m.player.set_move_input(Vector2.ZERO)
+		return
 	super(m, bot, zh, tally, tap, miss, r)
 
 

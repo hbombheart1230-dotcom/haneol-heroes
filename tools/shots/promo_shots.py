@@ -65,8 +65,8 @@ FILM_SHOTS.update({
     "B4": ("초충도 대장 싸움", ("shin_saimdang", "chochungdo"), "boss 9 6", "HH_SHOT_BUILD=charge.3.3.sweep-counter.3.3.sweep,HH_SHOT_CAST=charge,HH_SHOT_CAST_AT=1,HH_SHOT_CAST_EVERY=2.5"),
     "P1": ("패 고르기 화면", GW2, "cards 5 3", "HH_SHOT_PICK=1.8"),
     "Y1": ("해룡참, 배 없는 땅에서 (34만 느림, 35에서 33 빠르기로 돌아옴)", ("yi_sun_sin", "silla_relief_400"), "waves 6 2", SOLO8 + "HH_SHOT_BUILD=tap.3.3.sweep,HH_SHOT_CAST=tap,HH_SHOT_CAST_EVERY=2.2"),
-    "K1": ("칼바람(번지는 바람), 신라 구원 (35)", ("yi_sun_sin", "silla_relief_400"), "waves 8 2", SOLO8 + "HH_SHOT_BUILD=charge.3.3.sweep,HH_SHOT_CAST=charge,HH_SHOT_CAST_EVERY=2.6"),
-    "K2": ("칼바람(번지는 바람), 초충도 (35)", ("yi_sun_sin", "chochungdo"), "waves 8 3", SOLO8 + "HH_SHOT_BUILD=charge.3.3.sweep,HH_SHOT_CAST=charge,HH_SHOT_CAST_EVERY=2.6"),
+    "K1": ("칼바람(번지는 바람), 신라 구원 (35)", ("yi_sun_sin", "silla_relief_400"), "waves 8 2", SOLO8 + "HH_SHOT_BUILD=charge.3.3.sweep,HH_SHOT_CAST=charge,HH_SHOT_CAST_EVERY=2.6,HH_SHOT_STAY=1.8"),
+    "K2": ("칼바람(번지는 바람), 초충도 (35)", ("yi_sun_sin", "chochungdo"), "waves 8 3", SOLO8 + "HH_SHOT_BUILD=charge.3.3.sweep,HH_SHOT_CAST=charge,HH_SHOT_CAST_EVERY=2.6,HH_SHOT_STAY=1.8"),
     "Y3": ("해룡참, 초충도 (35)", ("yi_sun_sin", "chochungdo"), "waves 8 3", SOLO8 + "HH_SHOT_BUILD=tap.3.3.sweep,HH_SHOT_CAST=tap,HH_SHOT_CAST_EVERY=2.2"),
     "D1": ("패 없이 내닫기로 피하고 베기", ("yi_sun_sin", "four_garrisons_1443"), "waves 7 2", "HH_SHOT_FOES=6,HH_SHOT_SOLO=1"),
 })

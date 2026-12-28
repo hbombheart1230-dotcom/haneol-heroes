@@ -4,6 +4,7 @@ extends RefCounted
 ## env (capture.yml은 글자·숫자·. _ - 만 받는다):
 ##   HH_SHOT_BUILD=charge.3.3.sweep-tap.3.3.focus-pair_wave   기술.넓게.많이[.sweep|focus] 를 - 로 잇고, 한 낱말이면 짝패 id
 ##   HH_SHOT_CAST=charge   찍는 동안 이 기술을 저절로 (tap|dash|charge|counter), HH_SHOT_CAST_AT=0.6 (첫 때, 초), HH_SHOT_CAST_EVERY=0 (0 = 한 번)
+##   HH_SHOT_STAY=1.8      CAST가 나간 뒤 이 초 동안 봇이 손을 뗀다 (제자리에서 끝까지 휘두르는 기술: 칼바람은 떠나면 막타를 그림자가 침)
 ##   HH_SHOT_SOLO=1        CAST에 적은 기술만 나가게 (나머지는 식는 중으로 둠): 두 기술이 겹쳐 영웅을 가리지 않게
 ##   HH_SHOT_ALLY=0.5      찍기 시작하고 이 초에 아군 단추를 누른다
 ##   HH_SHOT_SUMMON=0.5    이 초에 함께 싸우기 단추를 누른다 (원정: 다른 영웅의 전장에서만 있다)
@@ -16,6 +17,8 @@ var _every := _num("HH_SHOT_CAST_EVERY", 0.0)
 var _ally := _num("HH_SHOT_ALLY", -1.0)
 var _help := _num("HH_SHOT_SUMMON", -1.0)
 var _solo := OS.get_environment("HH_SHOT_SOLO") == "1"
+var _stay := _num("HH_SHOT_STAY", 0.0)
+var stay_left := 0.0  ## 봇이 손을 떼고 있을 남은 초
 var fired := false  # CAST가 한 번이라도 나갔나
 var _aim_left := 0.0
 var _t := 0.0
@@ -75,6 +78,7 @@ func _pair(b: RunBuild, id: StringName) -> void:
 ## 찍는 동안 물리 틱마다.
 func tick(m: Node, caster: SkillCaster, foes: Array, dt: float) -> void:
 	_t += dt
+	stay_left -= dt
 	if _aim_left > 0.0:
 		_aim_left -= dt
 		if _aim_left <= 0.0:
@@ -102,6 +106,7 @@ func tick(m: Node, caster: SkillCaster, foes: Array, dt: float) -> void:
 		caster.open_counter(1.0)  # 피한 뒤 열리는 틈과 같은 길
 	caster.cast(slot, 1.0 if slot == SkillCaster.Slot.CHARGE else 0.0)
 	fired = true
+	stay_left = _stay
 	print("[promo] cast %s at %.2f" % [_cast, _t])
 	_next = _t + _every if _every > 0.0 else INF
 
