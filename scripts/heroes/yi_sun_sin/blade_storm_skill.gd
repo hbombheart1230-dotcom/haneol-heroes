@@ -269,7 +269,7 @@ func _final(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, c: float
 		return
 	var strike := func(en: Enemy) -> void:
 		ComboSteps.push_out(en, center, final_launch, final_knockback)
-		ctx.hit(en, _vs(en, maxi(dmg - int(pre.get(en.get_instance_id(), 0)), 1)), true)
+		ctx.hit(en, maxi(roundi(_vs(en, maxi(dmg - int(pre.get(en.get_instance_id(), 0)), 1)) * YiFinalWave.side_k(self, en, center, dir)), 1), true)
 	if YiFinalWave.on(self):  # 가까이는 훑는 획이 지날 때, 그 너머는 흰 줄이 닿을 때
 		YiFinalWave.hits(self, ctx, center, dir, strike)
 	else:

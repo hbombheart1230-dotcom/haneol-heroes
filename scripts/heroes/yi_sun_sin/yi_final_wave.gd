@@ -69,6 +69,13 @@ static func sweep_hits(s: BladeStormSkill, ctx: SkillContext, center: Vector2, d
 	return struck
 
 
+## 막타가 부채 밖(옆·등 뒤) 졸병에게 주는 몫: 잔 칼이 안 닿던 데까지 훑으니 떼에게 갑자기 세지지 않게 (12-28). 정면과 대장·중장은 온몫.
+static func side_k(s: BladeStormSkill, en: Enemy, center: Vector2, dir: Vector2) -> float:
+	if not on(s) or s.in_cone(center, dir, en.global_position) or StrongestFoe.rank(en) >= 2:
+		return 1.0
+	return GrowthStep.k(s.look.crescent.side_share, s.vfx_level, 1.0)
+
+
 ## 훑는 획이 이 적에 닿는가 (그림의 보이는 끝까지).
 static func sweep_touches(s: BladeStormSkill, center: Vector2, dir: Vector2, en: Enemy) -> bool:
 	var off := en.global_position - center
