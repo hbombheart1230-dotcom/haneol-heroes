@@ -32,6 +32,7 @@
     {
       "key": "attack",
       "src": "Side Shot",
+      "turn": 180,
       "frames": 6,
       "fps": 10.0,
       "loop": false,
@@ -100,6 +101,7 @@
     {
       "key": "l1_attack",
       "src": "Side Shot",
+      "turn": 180,
       "loop": false,
       "times": [
         1.5,

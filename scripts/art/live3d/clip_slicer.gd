@@ -9,15 +9,17 @@ const STEP := 1.0 / 60.0
 
 
 ## win = (start, end) 초. loop면 반복 동작 (끝 → 처음이 이어진다).
+## turn = 뿌리 뼈를 위쪽 축으로 더 돌리는 각(도): 옆·뒤로 겨누는 원본 동작을 앞으로 (굽기 작업의 "yaw"와 같은 뜻).
 ## times(칸마다 원본 시각, 굽기 작업의 "times")가 있으면 고르게 나눈 결과 시각에 그 원본 시각을 놓고 사이를 잇는다
 ## (준비에 칸을 많이, 베는 순간에 적게 = 준비는 천천히, 베기는 빠르게. 구운 칸과 같은 박자).
 static func slice(src: Animation, win: Vector2, out_len: float, loop: bool, root_track: NodePath = NodePath(""),
-		root_rest: Vector3 = Vector3.ZERO, times: Array = [], beats: Array = []) -> Animation:
+		root_rest: Vector3 = Vector3.ZERO, times: Array = [], beats: Array = [], turn := 0.0) -> Animation:
 	var a := Animation.new()
 	a.length = maxf(out_len, STEP)
 	a.loop_mode = Animation.LOOP_LINEAR if loop else Animation.LOOP_NONE
 	var n := maxi(ceili(a.length / STEP), 1)
 	var last := n - 1 if loop else n  # 반복이면 끝 키 = 처음 키라 빼고, 아니면 끝까지
+	var spin := Quaternion(Vector3.UP, deg_to_rad(turn))
 	for t in src.get_track_count():
 		var type := src.track_get_type(t)
 		if type not in [Animation.TYPE_POSITION_3D, Animation.TYPE_ROTATION_3D, Animation.TYPE_SCALE_3D]:
@@ -38,7 +40,8 @@ static func slice(src: Animation, win: Vector2, out_len: float, loop: bool, root
 						p = Vector3(root_rest.x, p.y, root_rest.z)
 					a.position_track_insert_key(i, ot, p)
 				Animation.TYPE_ROTATION_3D:
-					a.rotation_track_insert_key(i, ot, src.rotation_track_interpolate(t, st))
+					var q := src.rotation_track_interpolate(t, st)
+					a.rotation_track_insert_key(i, ot, spin * q if turn != 0.0 and path == root_track else q)
 				Animation.TYPE_SCALE_3D:
 					a.scale_track_insert_key(i, ot, src.scale_track_interpolate(t, st))
 	return a

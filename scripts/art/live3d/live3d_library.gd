@@ -47,7 +47,7 @@ static func step(d: Live3DHeroData, model: Node, durations: Dictionary, n: int =
 		if beats.size() >= 2:
 			out_len = maxf(out_len, float((beats[-1] as Array)[0]))
 		lib.add_animation(StringName(c["key"]), ClipSlicer.slice(src, win, out_len, bool(c.get("loop", false)),
-			st["root"], st["rest"], times, beats))
+			st["root"], st["rest"], times, beats, float(c.get("turn", 0.0))))
 	if int(st["i"]) < d.clips.size():
 		return false
 	_cache[key] = lib
