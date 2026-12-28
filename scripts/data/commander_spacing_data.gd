@@ -54,9 +54,16 @@ extends Resource
 @export var rank_room: float = 1.2
 @export var rank_push: float = 1.12
 @export var rank_reach: float = 100.0
-## 겹친 그림에서 빠져나오는 걸음의 가장 큰 빠르기 (제 빠르기의 배) · 맞아 멎은 큰 몸이 대장 그림 밖으로 밀려나는 빠르기 (px/초).
+## 그림 너비가 big_from (px)을 넘는 대장은 옆을 더 넓게 쓴다: 넘친 px마다 big_deg 도, 많아야 big_max 도 더 (등 뒤 한쪽은 그대로 빈다).
+@export var big_from: float = 160.0
+@export var big_deg: float = 0.2
+@export var big_max: float = 30.0
+## 겹친 그림에서 빠져나오는 걸음의 가장 큰 빠르기 (제 빠르기의 배).
 @export var rank_run: float = 2.4
-@export var rank_shove: float = 130.0
+## 겹친 채 맞은 큰 몸이 때린 쪽으로 밀리는 첫 빠르기 (px/초, 끝에서 0) · 밀리는 시간 (초) · 다시 밀릴 때까지 (초). 많아야 rank_shove × shove_time ÷ 2 px (RanksShove).
+@export var rank_shove: float = 360.0
+@export var shove_time: float = 0.18
+@export var shove_rest: float = 0.6
 ## 대장에게 붙은 영웅을 치러 갈 때, 닿을 만한 자리에서 이만큼 (px) 안에 온 뒤에야 대장 그림 안으로 파고든다.
 @export var rank_press: float = 60.0
 ## 대장 그림을 둘러 가려고 앞을 보는 시간 (초).

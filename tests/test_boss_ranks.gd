@@ -226,21 +226,6 @@ func test_back_row_follows_when_the_hero_backs_off() -> void:
 	assert_float(CommanderFormation.walk(e, p, 130.0).length()).is_greater(50.0)
 
 
-## 대장 그림에 덮인 채 맞아 멎은 큰 몸은 밖으로 밀려나고, 덮이지 않았거나 끄면 그대로 멎는다.
-func test_frozen_body_slides_off_the_boss() -> void:
-	var w := _world()
-	var p: Player = w[1]
-	var boss := _foe("waegun_commander", Vector2(0, -230), p, w[0])
-	var e := _foe("waegun_heavy", Vector2(20, -220), p, w[0])
-	CommanderFormation.has_slot(e, p)
-	for i in 90:
-		BossRanks.shove(e, 1.0 / 60.0)
-	assert_float(DrawnApart.apart(e.global_position - boss.global_position, DrawnApart.body_of(e), DrawnApart.body_of(boss))).is_greater_equal(1.0)
-	var at := e.global_position
-	BossRanks.shove(e, 1.0 / 60.0)
-	assert_vector(e.global_position).is_equal(at)
-
-
 ## 대장에게 붙은 영웅을 치러 갈 때: 멀리서는 대장 그림을 뚫고 오지 않고, 닿을 만한 자리 곁에 와서야 파고든다.
 func test_presses_in_only_from_close_by() -> void:
 	var w := _world()
@@ -270,15 +255,38 @@ func test_walks_around_the_boss_picture() -> void:
 		assert_float(least).is_greater(0.9)
 
 
-## 맞아 멎은 큰 몸 둘이 겹쳐 있으면 서로 갈라진다.
-func test_frozen_pair_slides_apart() -> void:
+## 덮인 채 맞으면 때린 쪽으로 짧게 한 번 밀리고 (0.2초 안, 40px 안) 그친다. 반대쪽으로 맞았거나 안 겹쳤으면 그대로.
+func test_shove_is_one_short_knock() -> void:
 	var w := _world()
 	var p: Player = w[1]
-	_foe("waegun_commander", Vector2(0, -430), p, w[0])
-	var a := _foe("waegun_heavy", Vector2(-10, 60), p, w[0])
-	var b := _foe("waegun_heavy", Vector2(10, 60), p, w[0])
-	CommanderFormation.has_slot(a, p)
-	for i in 90:
-		BossRanks.shove(a, 1.0 / 60.0)
-		BossRanks.shove(b, 1.0 / 60.0)
-	assert_float(DrawnApart.apart(a.global_position - b.global_position, DrawnApart.body_of(a), DrawnApart.body_of(b))).is_greater_equal(1.0)
+	_foe("waegun_commander", Vector2(0, -230), p, w[0])
+	var e := _foe("waegun_heavy", Vector2(20, -220), p, w[0])
+	CommanderFormation.has_slot(e, p)
+	var from := e.global_position
+	e._last_hit_dir = -RanksShove.out_of(e)
+	RanksShove.tick(e, 1.0 / 60.0)
+	assert_vector(e.global_position).is_equal(from)
+	e._last_hit_dir = RanksShove.out_of(e).rotated(0.5)
+	var last := 0
+	for i in 30:  # 0.5초 (shove_rest 안)
+		var was := e.global_position
+		RanksShove.tick(e, 1.0 / 60.0)
+		last = i if e.global_position != was else last
+		_now += 1.0 / 60.0
+	assert_int(last).is_less_equal(12)
+	assert_float(from.distance_to(e.global_position)).is_between(15.0, 40.0)
+
+
+## 때린 쪽을 45도까지만 튼다.
+func test_shove_follows_the_hit() -> void:
+	assert_vector(RanksShove.turned(Vector2.RIGHT, Vector2.LEFT)).is_equal(Vector2.ZERO)
+	assert_vector(RanksShove.turned(Vector2.RIGHT, Vector2.ZERO)).is_equal(Vector2.ZERO)
+	assert_float(absf(RanksShove.turned(Vector2.RIGHT, Vector2(0.1, 1.0)).angle())).is_equal_approx(PI * 0.25, 0.01)
+
+
+## 그림이 넓은 대장일수록 옆을 넓게 쓰되 등 뒤는 비운다.
+func test_wide_boss_uses_wider_sides() -> void:
+	var d := CommanderSpacing.data()
+	assert_float(DrawnApart.reach_deg(Vector3(130, 300, 78), d)).is_equal(d.rank_reach)
+	assert_float(DrawnApart.reach_deg(Vector3(398, 696, 121), d)).is_equal(d.rank_reach + d.big_max)
+	assert_float(d.rank_reach + d.big_max).is_less_equal(135.0)

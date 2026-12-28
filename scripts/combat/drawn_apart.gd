@@ -84,12 +84,17 @@ static func places(boss: Vector2, axis: Vector2, boss_body: Vector3, asks: Array
 	return out
 
 
+## 순수: 대장 쪽에서 이 각 (도) 안에만 선다. 그림이 넓은 대장일수록 넓게.
+static func reach_deg(boss: Vector3, d: CommanderSpacingData) -> float:
+	return d.rank_reach + clampf((boss.x - d.big_from) * d.big_deg, 0.0, d.big_max)
+
+
 static func _find(axis: Vector2, a: Array, side: float, taken: Array, half: Vector2, d: CommanderSpacingData, open: Callable, room: float) -> Array:
 	var best := [Vector2.INF, -1.0]
 	for far in (1 if a.size() > 4 and float(a[4]) <= float(a[3]) else 3):  # 더 물러설 수 없으면 한 번만
 		var r := minf(float(a[3]) + far * d.rank_far, float(a[4]) if a.size() > 4 else INF)
 		var deg := float(a[2])
-		while deg <= d.rank_reach:
+		while deg <= reach_deg((taken[0] as Array)[1], d):
 			var q := CommanderFormation.fit(axis.rotated(deg_to_rad(deg) * side) * r, half, d.view_pad)
 			var k := room if taken.is_empty() else INF
 			for t: Array in taken:

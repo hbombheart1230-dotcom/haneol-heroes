@@ -20,6 +20,7 @@ static func reset() -> void:
 	_places = {}
 	_order = []
 	_at = -INF
+	_press_id = 0
 
 
 ## 대장전 대형을 쓸 때인가: 켜져 있고 대장이 있다.
@@ -202,12 +203,13 @@ static func beside(e: Enemy, boss: Enemy, at: Vector2, p: Node2D, room: float) -
 	var a := DrawnApart.body_of(e)
 	var b := DrawnApart.body_of(boss)
 	var shift := Vector2(0.0, (a.z - a.y * 0.5) - (b.z - b.y * 0.5))
-	return CommanderFormation.beside(at, CommanderFormation.ahead(boss) - p.global_position - shift, DrawnApart.box(a, b) * (1.03 + room), CommanderFormation._half, CommanderSpacing.data().view_pad, true)
+	return CommanderFormation.beside(at, CommanderFormation.ahead(boss) - p.global_position - shift, DrawnApart.box(a, b) * (1.03 + room), CommanderFormation._half, CommanderSpacing.data().view_pad, true, DrawnApart.reach_deg(b, CommanderSpacing.data()))
 
 
 const CROWD := &"rank_crowd_at"
 const HOLD := &"rank_hold"
 const PRESS := &"rank_press"
+static var _press_id := 0
 
 
 ## 제자리 걸음: 닿으면 멈춰 서서 영웅을 본다 (계속 걸으면 대형으로 안 읽힌다, 12-29 재기). 자리가 rank_keep px 넘게 달아나거나 대장·옆과 겹치게 되면 다시 걷는다.
@@ -235,6 +237,15 @@ static func walk(e: Enemy, p: Player, at: Vector2, speed: float) -> Vector2:
 	return v * 0.3 if CommanderFormation.crowded(e, 0.9) else v  # 겹쳤으면 가장 짧게 빠지는 것이 먼저 (CommanderFormation.part)
 
 
+## 대장 그림 안으로 파고드는 것은 한 번에 하나 (나머지는 그 앞에서 기다린다): 큰 대장 곁에 여럿이 겹쳐 치던 것 (초충도 개구리, 12-29 재기).
+static func _my_press(e: Enemy) -> bool:
+	var o := instance_from_id(_press_id) as Enemy if is_instance_id_valid(_press_id) else null
+	if o and o != e and not o.health.is_dead() and (FightSense.now() < float(o.get_meta(PRESS, 0.0)) or o.attack.state != EnemyAttack.State.READY):
+		return false
+	_press_id = e.get_instance_id()
+	return true
+
+
 ## 자리 at (영웅에서)으로 가는 걸음: 영웅도 (CommanderFormation.walk_dir) 대장 그림도 뚫지 않고 둘러 간다.
 static func _way(e: Enemy, p: Player, at: Vector2, speed: float) -> Vector2:
 	var d := CommanderSpacing.data()
@@ -260,6 +271,8 @@ static func go_in(e: Enemy, p: Player, chase: Vector2, speed: float) -> Vector2:
 		var boss := boss_of(CommanderFormation.members)
 		at = beside(e, boss, at.normalized() * reach, p, 0.0)
 		if at.length() > e.attack.data.trigger_range * 0.97 and me.distance_to(at) <= d.rank_press:  # 그 자리까지는 대장 그림을 피해 걷고, 거기서부터만 파고든다 (멀리서부터 뚫고 오던 것, 12-29 자취)
+			if not _my_press(e):
+				return _way(e, p, at, speed)  # 앞선 하나가 치고 나올 때까지 그 앞에서
 			e.set_meta(PRESS, FightSense.now() + 0.3)
 			return chase  # 대장이 가까워 비킨 자리에서는 안 닿는다: 예전대로 (못 치고 구경하지 않게)
 	var v := _way(e, p, at, speed)
@@ -301,25 +314,6 @@ static func crowd_wait(e: Enemy) -> bool:
 	if not e.has_meta(CROWD):
 		e.set_meta(CROWD, now)
 	return now - float(e.get_meta(CROWD)) < CommanderSpacing.data().rank_wait
-
-
-## 맞아 멎은 (EnemyHalt) 큰 몸이 대장이나 다른 큰 몸 그림에 덮여 있으면 맞은 힘에 떠밀리듯 그 밖으로 미끄러진다. 스스로 못 비켜 겹친 채 서 있던 것 (12-29 재기: 겹침의 셋 중 하나). 띄워진 몸은 그대로.
-static func shove(e: Enemy, delta: float) -> void:
-	if e.data == null or e.data.is_boss or e.launch.active() or not CommanderSpacing.data().rank_on or not CommanderFormation.bodies.has(e) or not on(CommanderFormation.members) or not takes(e):
-		return
-	var boss := boss_of(CommanderFormation.members)
-	var off := e.global_position - boss.global_position
-	var out := Vector2.ZERO
-	if DrawnApart.apart(off, DrawnApart.body_of(e), DrawnApart.body_of(boss)) < 1.0:
-		out = DrawnApart.way_out(e, off, DrawnApart.body_of(boss))
-	else:
-		for o in CommanderFormation.bodies:  # 다른 큰 몸과 겹쳤어도 갈라진다
-			if is_instance_valid(o) and o != e and o != boss and DrawnApart.apart(e.global_position - o.global_position, DrawnApart.body_of(e), DrawnApart.body_of(o)) < 1.0:
-				out += DrawnApart.push(e.global_position - o.global_position, DrawnApart.body_of(e), DrawnApart.body_of(o), e._seed_id() < o._seed_id())
-	if out == Vector2.ZERO:
-		return
-	e.move_and_collide(out.normalized() * CommanderSpacing.data().rank_shove * delta)
-	WalkArea.keep_enemy(e)
 
 
 ## 떠돌이 졸병: 대장전에서 큰 몸이 곧 칠 때 (clear_lead초 안) 그 그림 앞에 서 있으면 옆으로 비켜 선다. 수·공격은 그대로.
