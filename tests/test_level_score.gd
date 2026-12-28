@@ -125,3 +125,18 @@ func test_badge_portrait_circle_is_built_once() -> void:
 	assert_int(b._circle_uvs.size()).is_equal(40)
 	assert_bool(b._circle_pts == first).is_true()
 	assert_float(b._circle_pts[0].length()).is_equal_approx(HeroBadge.R, 0.01)  # 가운데 0 기준
+
+
+## 구역 이름·우두머리 띠가 떠 있는 동안 "경지 오름"은 기다렸다가 그 뒤에 처음부터 뜬다. 거의 다 보인 것은 다시 띄우지 않는다 (12-28 겹침).
+func test_level_up_text_waits_for_other_big_text() -> void:
+	var b := HeroBadge.new()
+	b.on_level_up(2)
+	b.level_wait = true
+	for i in 100:
+		b.tick(0.016)
+	assert_float(b.level_t).is_equal(HeroBadge.LEVEL_TIME)
+	b.level_wait = false
+	b.tick(0.1)
+	assert_float(b.level_t).is_equal_approx(HeroBadge.LEVEL_TIME - 0.1, 0.001)
+	assert_float(HeroBadge.level_left(HeroBadge.LEVEL_TIME * 0.4, 0.016, true)).is_equal(0.0)
+	assert_float(HeroBadge.level_left(0.0, 0.016, true)).is_equal(0.0)
