@@ -30,6 +30,7 @@ static func spawn(p_d: ConstellationLightData, a: Vector2, b: Vector2, thick: fl
 	fx._to = b
 	fx._thick = thick
 	fx.add_to_group(GROUP)
+	fx.process_mode = Node.PROCESS_MODE_PAUSABLE  # 판(ALWAYS) 바로 아래: 패를 고르는 동안 함께 멈춘다 (SkillContext.add_to_world와 같게)
 	f.fx.get_parent().add_child(fx)
 	fx.global_position = a
 	fx.mesh = SjBrushMesh.ribbons([path(b - a, p_d.stroke_bow)])
