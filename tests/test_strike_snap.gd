@@ -43,7 +43,7 @@ func test_full_art_starts_solid_and_keeps_its_time() -> void:
 
 func test_only_the_second_gong_wave_lingers() -> void:
 	var b := _boss_with(OSHI, EnemyAttackData.Kind.SHOCKWAVE, 545.0)
-	assert_float(StrikeLeadData.linger_of(b, b.attack.data)).is_equal_approx(0.11, 0.001)
+	assert_float(StrikeLeadData.linger_of(b, b.attack.data)).is_equal_approx(0.15, 0.001)
 	assert_int(StrikeLeadData.data().linger.size()).is_equal(2)
 
 

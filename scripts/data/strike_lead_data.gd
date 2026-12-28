@@ -13,7 +13,7 @@ static var _made: StrikeLeadData
 @export var snap: PackedStringArray = PackedStringArray()
 ## 그 땅의 답: 튀는 조각의 종류 (GroundHitData.kinds).
 @export var snap_floor: StringName = &"ice"
-## 맞은 뒤 마르기 시작을 늦추는 초 (열쇠 → 초).
+## 맞은 뒤 마르기 시작을 늦추는 초 (열쇠 → 초). 징 둘째 물결 0.15 = 예전처럼 맞은 뒤 12틀까지 꽉 차 있는 값 (0.067·0.11은 12틀에 이미 조각).
 @export var linger: Dictionary = {}
 
 var every := false  ## 시험용: 목록과 상관없이 모두
