@@ -40,9 +40,10 @@ func test_colours_are_mixed_and_only_the_front_is_big() -> void:
 			big += 1
 			assert_float(f.lag[i]).override_failure_message("큰 나비는 앞쪽만").is_less_equal(0.31)
 	assert_int(seen.size()).is_equal(3)
-	assert_bool(seen[0] > seen[1] and seen[1] > seen[2]).override_failure_message("옥빛이 가장 많게").is_true()
+	assert_bool(seen[0] < seen[1] and seen[0] < seen[2]).override_failure_message("흰 나비·호랑나비가 옥빛보다 많게 (잎으로 보이지 않게)").is_true()
 	assert_int(big).is_between(3, 10)
 	assert_int(f.d.crowd.cells.x).is_equal(f.d.kinds.size())
+	assert_int(f.d.tones.size()).is_equal(f.d.kinds.size())
 
 
 func test_big_ones_keep_a_body_apart_and_flap_in_turn() -> void:
@@ -120,3 +121,36 @@ func test_grunts_on_the_path_fall_in_order_and_commander_takes_45() -> void:
 	assert_bool(low < mid and mid < high and high <= 0.0).is_true()
 	assert_float(EVENT.enemy_damage * EVENT.commander_scale).is_equal(45.0)
 	assert_float(EVENT.show.scene.after_time()).is_less_equal(1.0)
+
+
+## 산 적 위에서는 성기다: 비키는 나비는 몸 하나 위에 머물지 않고, 몇은 그대로 지나간다. 밀린 거리는 끝이 있고 멀면 그대로.
+func test_thin_over_living_foes() -> void:
+	var f := _flock()
+	var over := 0
+	for i in f.width.size():
+		over += 0 if f.dodges(i) else 1
+	assert_float(over / float(f.width.size())).is_between(0.1, 0.4)
+	var foe := PackedVector2Array([Vector2(300, 700)])
+	for k in 40:
+		var p := foe[0] + Vector2.from_angle(k * 0.7) * (4.0 + k * 1.4)
+		var q := p + ButterflyFlock.aside(p, foe, f.d.foe_room, f.d.foe_push)
+		assert_float(q.distance_to(foe[0])).is_greater_equal(f.d.foe_room - 0.1)
+	var packed := PackedVector2Array()
+	for k in 12:
+		packed.append(Vector2(300 + k * 6, 700))
+	assert_float(ButterflyFlock.aside(Vector2(290, 700), packed, f.d.foe_room, f.d.foe_push).length()).is_less_equal(f.d.foe_push + 0.01)
+	assert_vector(ButterflyFlock.aside(Vector2(600, 700), foe, f.d.foe_room, f.d.foe_push)).is_equal(Vector2.ZERO)
+
+
+## 날개는 거의 다 접혔다가 활짝 펴진다.
+func test_wings_close_and_open() -> void:
+	var f := _flock()
+	for i in f.width.size():
+		var lo := 1.0
+		var hi := 0.0
+		for k in 60:
+			var w := f.wings(i, -1.0 + k * 0.016)
+			lo = minf(lo, minf(w.x, w.y))
+			hi = maxf(hi, maxf(w.x, w.y))
+		assert_float(lo).is_less(0.35)
+		assert_float(hi).is_greater(0.9)

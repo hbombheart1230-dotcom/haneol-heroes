@@ -3,6 +3,8 @@ extends SetPiecePainter
 ## 그림자·먹 번짐과 영웅·중장·대장 둘레, 붉은 예고 위의 나비는 몸 아래 층, 나머지는 위 층. 예고 위에서는 작아진다 (SetPieceReds). 쓰러진 벌레 자리에 먹이 번졌다 걷힌다.
 
 const BODY_CLEAR := 95.0
+const LOOK_TURNS := 4  # 적을 비킬 거리는 나비마다 네 번에 한 번 다시 잰다 (S20)
+const MID := Vector2(0, -45)  # 발에서 졸병 몸 가운데까지
 
 var d: ButterflySceneData
 var flock: ButterflyFlock
@@ -10,6 +12,9 @@ var _crowd: SetPieceCrowd
 var _pose: Array[Transform2D] = []
 var _under := PackedByteArray()
 var _small := PackedFloat32Array()  # 붉은 예고 위에서 줄어드는 몫
+var _push := PackedVector2Array()  # 적을 비켜 난 거리
+var _want := PackedVector2Array()
+var _look := 0
 var _posed_at := INF
 var _foes: Dictionary = {}  # 졸병 instance id → 마지막 자리
 var _ink: Array[Vector3] = []  # (x, y, 번지기 시작한 때)
@@ -23,11 +28,15 @@ func _init(owner_show: Node2D) -> void:
 	_pose.resize(d.crowd.count)
 	_under.resize(d.crowd.count)
 	_small.resize(d.crowd.count)
+	_push.resize(d.crowd.count)
+	_want.resize(d.crowd.count)
 
 
 func begin() -> void:
 	super()
 	_posed_at = INF
+	_push.fill(Vector2.ZERO)
+	_want.fill(Vector2.ZERO)
 	_foes.clear()
 	_ink.clear()
 
@@ -50,20 +59,30 @@ func _place() -> void:
 	var u: float = show.u
 	if _posed_at == u:
 		return
+	var ease := 1.0 - exp(-clampf(u - _posed_at, 0.0, 0.1) * 12.0) if _posed_at != INF else 0.0
 	_posed_at = u
+	_look += 1
 	var v := view()
+	_watch(u, v)
+	var mids := PackedVector2Array()
+	for id: int in _foes:
+		mids.append(_foes[id] + MID)
 	var bodies := leads()
 	var s := sweep().strokes[0]
 	var hero: Node2D = show.ev.host.player if show.ev.host else null
 	for i in d.crowd.count:
 		var p := flock.pose(i, u, s, v.size)
 		p.origin = p.origin + v.position
+		if flock.dodges(i):
+			if (i + _look) % LOOK_TURNS == 0:
+				_want[i] = ButterflyFlock.aside(p.origin, mids, d.foe_room, d.foe_push)
+			_push[i] = _push[i].lerp(_want[i], ease)
+			p.origin += _push[i]
 		if hero:  # 날개 끝까지 비도록 제 폭의 절반을 더한다
 			p.origin = ButterflyFlock.around(p.origin, hero.global_position, d.hero_room + flock.width[i] * 0.5)
 		_pose[i] = p
 		_small[i] = reds.squat(i, p.origin, flock.width[i] * 0.5)
 		_under[i] = 1 if reds.is_low(i) or near_lead(p.origin, bodies, BODY_CLEAR) else 0
-	_watch(u, v)
 
 
 ## 화면 안 졸병이 쓰러지면 그 자리에 먹 한 점.
@@ -101,7 +120,8 @@ func _flush(shadow: bool, under: bool) -> void:
 	if a <= 0.0:
 		return
 	var box := view().grow(d.big.y)
-	var col := Color(d.shadow_color, d.shadow_color.a * a) if shadow else Color(1, 1, 1, a)
+	var col := Color(d.shadow_color, d.shadow_color.a * a)
+	var mid := d.body_part
 	_crowd.open()
 	for i in flock.order:
 		var p := _pose[i]
@@ -109,13 +129,16 @@ func _flush(shadow: bool, under: bool) -> void:
 			continue
 		if shadow:
 			p.origin.y += d.shadow_drop
-		var tone := col if shadow else Color(flock.light[i], flock.light[i], flock.light[i], a)
 		var wing := flock.wings(i, u)
 		var w: float = flock.width[i] * _small[i]
 		var h: float = w * d.crowd.size.y / d.crowd.size.x
 		var top := -h * d.crowd.foot.y
+		var hue := d.tones[flock.kind[i]]
 		for side: float in [-1.0, 1.0]:  # 몸 축에서 접히는 날개 한 쪽씩
 			var f := wing.x if side < 0.0 else wing.y
 			var fold := p * Transform2D(Vector2(f, d.lift * (1.0 - f) * side), Vector2(0, 1), Vector2.ZERO)
-			_crowd.quad(flock.kind[i], fold, Rect2(-w * 0.5 if side < 0.0 else 0.0, top, w * 0.5, h), tone, Rect2(0.0 if side < 0.0 else 0.5, 0, 0.5, 1))
+			var lit: float = flock.light[i] * (1.0 - d.fold_shade * (1.0 - f))
+			_crowd.quad(flock.kind[i], fold, Rect2(-w * 0.5 if side < 0.0 else 0.0, top, w * 0.5, h), col if shadow else Color(hue.r * lit, hue.g * lit, hue.b * lit, a), Rect2(0.0 if side < 0.0 else 0.5, 0, 0.5, 1))
+		if not shadow:  # 몸통은 접히지 않는다
+			_crowd.quad(flock.kind[i], p, Rect2(-w * mid * 0.5, top, w * mid, h), Color(hue, a), Rect2(0.5 - mid * 0.5, 0, mid, 1))
 	show.stamps += _crowd.flush(show._cv)
