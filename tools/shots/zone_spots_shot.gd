@@ -1,6 +1,6 @@
 extends SceneTree
 ## 구역 걷는 끝 정지 그림 (37): 전장의 구역 겉모습에서 영웅을 가장 꺾인 두 모서리 안쪽(또는 준 자리)에 세워 한 장씩, 그리기 호출도 센다. 전·후 가지에서 같은 자리.
-## godot --path . --resolution 540x960 -s res://tools/shots/zone_spots_shot.gd -- <출력 폴더> <무대:구역[:x,y]>...   (구역 0부터)
+## godot --path . --resolution 540x960 -s res://tools/shots/zone_spots_shot.gd -- <출력 폴더> <무대:구역[:x:y]>...   (구역 0부터)
 ## 줄: ZSPOT <무대> z<n> <자리> draws <n>
 
 const IN := 150.0  # 모서리에서 전장 안쪽으로
@@ -31,8 +31,8 @@ func _run() -> void:
 		var z: ZoneData = st.zones[int(w[1])]
 		ZoneLook.apply(main.get_node("Arena") as Arena, z, st)
 		var spots: Array[Vector2] = []
-		if w.size() > 2:
-			spots.append(Vector2(float(w[2].get_slice(",", 0)), float(w[2].get_slice(",", 1))))
+		if w.size() > 3:
+			spots.append(Vector2(float(w[2]), float(w[3])))
 		else:
 			spots = corners(z.walk_area if z.walk_area.size() >= 3 else st.walk_area)
 		for n in spots.size():
