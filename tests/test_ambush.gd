@@ -90,6 +90,30 @@ func test_hiding_place_follows_the_screen() -> void:
 	assert_vector(AmbushPlan.foot(d, m, m.hit_u, 1.0, lag)).is_equal_approx(m.hit, Vector2.ONE)
 
 
+## 적이 한곳에 몰려도 군사는 서로 34px 넘게 떨어진다 (메인 12-28).
+func test_men_keep_apart_even_on_a_tight_crowd() -> void:
+	var d := _d()
+	var foes: Array[Vector2] = [Vector2(170, 180), Vector2(230, 240), Vector2(120, 260), Vector2(480, 200), Vector2(520, 250), Vector2(560, 300)]
+	var men := AmbushPlan.make(d, EVENT.sweep, foes, SIZE)
+	for u in [-1.1, -0.9, -0.75, -0.6, -0.45, -0.3]:
+		var at := PackedVector2Array()
+		for m in men:
+			at.append(AmbushPlan.foot(d, m, u, 1.0))
+		var push := AmbushPlan.apart(at, d.gap)
+		for i in at.size():
+			for k in range(i + 1, at.size()):
+				var far := (at[i] + Vector2(0, push[i])).distance_to(at[k] + Vector2(0, push[k]))
+				assert_float(far).override_failure_message("u %.2f: %d·%d 사이 %.0f" % [u, i, k, far]).is_greater(34.0)
+
+
+## 찌른 군사는 서지 않고 적을 지나쳐 달린다.
+func test_men_run_through_after_the_thrust() -> void:
+	var d := _d()
+	for m in AmbushPlan.make(d, EVENT.sweep, _foes(), SIZE):
+		var a := AmbushPlan.foot(d, m, m.hit_u + 0.01, 1.0).x
+		assert_float((AmbushPlan.foot(d, m, m.hit_u + 0.11, 1.0).x - a) * m.side).is_greater(35.0)
+
+
 ## 무리를 복사해 붙인 듯 보이지 않게: 치는 때·나오는 때·크기가 저마다 다르다.
 func test_men_differ() -> void:
 	var d := _d()

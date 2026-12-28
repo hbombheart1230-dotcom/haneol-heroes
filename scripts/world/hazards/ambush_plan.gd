@@ -61,11 +61,46 @@ static func make(d: AmbushSceneData, sweep: SetPieceSweepData, foes: Array[Vecto
 			m.go_u = minf(s.from_u - 0.1 + rng.randf() * d.burst_wait * (1.0 if m.target else 3.0), m.hit_u - 0.2)
 			if m.hit_u >= 0.0:  # 정예를 맡은 군사는 조금 늦게 나와 큰 타에 맞춘다
 				m.go_u = -0.62 + rng.randf() * d.burst_wait
-			m.drift = rng.randf_range(-150.0, 150.0)
 			var left := size.x - m.hit.x if g == 0 else m.hit.x
 			m.need = (left + 110.0) / maxf(d.after - 0.15 - m.hit_u - (_rest(d) if m.target else 0.0), 0.2)
 			out.append(m)
+	_fan(d, out, size)
 	return out
+
+
+## 나가는 길: 치는 자리의 높이 차례대로 화면 높이에 고르게 벌린다 (양쪽이 섞여 서로 사이로 지나간다).
+static func _fan(d: AmbushSceneData, men: Array[Man], size: Vector2) -> void:
+	var row := men.duplicate()
+	row.sort_custom(func(a: Man, b: Man) -> bool: return a.hit.y < b.hit.y)
+	for k in row.size():
+		var y := lerpf(d.lane.x, d.lane.y, (k + 0.5) / row.size()) * size.y
+		row[k].drift = clampf((y - row[k].hit.y) / 0.45, -300.0, 300.0)
+
+
+## 발끼리 gap(px)보다 가까우면 위아래로 벌릴 양 (낱마다). 앞뒤 차례는 그대로.
+static func apart(at: PackedVector2Array, gap: float) -> PackedFloat32Array:
+	var push := PackedFloat32Array()
+	push.resize(at.size())
+	for pass_i in 12:
+		var moved := false
+		for i in at.size():
+			for k in range(i + 1, at.size()):
+				var dx := at[k].x - at[i].x
+				if absf(dx) >= gap:
+					continue
+				var dy := (at[k].y + push[k]) - (at[i].y + push[i])
+				var short := sqrt(gap * gap - dx * dx) - absf(dy)
+				if short <= 0.01:
+					continue
+				var way := 1.0 if at[k].y >= at[i].y else -1.0
+				if dy * way < 0.0:
+					short += absf(dy) * 2.0
+				push[k] += way * short * 0.5
+				push[i] -= way * short * 0.5
+				moved = true
+		if not moved:
+			break
+	return push
 
 
 ## 이미 선 높이들에서 가장 먼 높이 (화면 높이 몫).
@@ -88,14 +123,14 @@ static func _free_row(rows: Array[float], lane: Vector2, _h: float) -> float:
 static func foot(d: AmbushSceneData, m: Man, u: float, pace: float, lag: Vector2 = Vector2.ZERO) -> Vector2:
 	if u <= m.hit_u:
 		var p := clampf((u - m.go_u) / maxf(m.hit_u - m.go_u, 0.01), 0.0, 1.0)
-		return (m.from + lag).lerp(m.hit, 1.0 - pow(1.0 - p, 1.35))
+		return (m.from + lag).lerp(m.hit, 1.0 - pow(1.0 - p, 1.12))
 	var t := u - m.hit_u
 	var run := maxf(d.leave_speed * pace, m.need)
 	if not m.target:
 		return m.hit + Vector2(m.side * t * run, 0.0)
 	var rest := _rest(d)
-	var lunge := minf(t / rest, 1.0) * 34.0
-	return m.hit + Vector2(m.side * (lunge + maxf(t - rest, 0.0) * run), maxf(t - rest, 0.0) * m.drift)
+	var lunge := minf(t / rest, 1.0) * d.through
+	return m.hit + Vector2(m.side * (lunge + maxf(t - rest, 0.0) * run), minf(t, 0.45) * m.drift)
 
 
 ## 칼끝이 닿은 뒤 거두는 시간 (초).

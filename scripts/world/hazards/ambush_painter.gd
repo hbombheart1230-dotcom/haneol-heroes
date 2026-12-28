@@ -62,18 +62,21 @@ func _men_paint(u: float, burst: float, o: Vector2, size: Vector2) -> void:
 			_follow(m, o)
 		var at := o + AmbushPlan.foot(d, m, u, _crowd.speed[i], lag)
 		_at[i] = _around_hero(at, i)
-		if u >= m.go_u and at.x > o.x + lag.x - 170.0 and at.x < o.x + lag.x + size.x + 170.0:
+	var push := AmbushPlan.apart(_at, d.gap)
+	for i in _men.size():
+		_at[i] += dodge_ease(100 + i, Vector2(0.0, push[i]))
+		if u >= _men[i].go_u and _at[i].x > o.x + lag.x - 170.0 and _at[i].x < o.x + lag.x + size.x + 170.0:
 			order.append(i)
 	order.sort_custom(func(a: int, b: int) -> bool: return _at[a].y < _at[b].y)  # 뒷줄 먼저
 	for i in order:
-		_man(i, _men[i], u, clampf((_at[i].y - o.y - lag.y) / size.y, 0.0, 1.0))
+		_man(i, _men[i], u, o, clampf((_at[i].y - o.y - lag.y) / size.y, 0.0, 1.0))
 	_shade.flush(show._cv, d.shadow)
 	_dust.flush(show._cv, d.dust_tex)
 	_crowd.flush(show._cv)
 	_cuts.flush(show._cv, d.cut_tex)
 
 
-func _man(i: int, m: AmbushPlan.Man, u: float, low: float) -> void:
+func _man(i: int, m: AmbushPlan.Man, u: float, o: Vector2, low: float) -> void:
 	var at := _at[i]
 	var sc: float = _crowd.scale[i]
 	var cs: Vector2 = d.crowd.size * sc
@@ -87,16 +90,32 @@ func _man(i: int, m: AmbushPlan.Man, u: float, low: float) -> void:
 		var p := fposmod((u - m.go_u) * 5.0 * _crowd.pace[i] + i * 0.37, 1.0)
 		_dust.quad(at + Vector2(-m.side * (22.0 + 40.0 * p), -8.0 * p), Vector2(1.3, 0.8) * d.dust_size * sc * (0.6 + 0.8 * p), 0.0, Color(d.dust_color, d.dust_color.a * (1.0 - p)))
 	var t := (u - m.hit_u) / d.cut_stay
-	if m.target and t >= 0.0 and t < 1.0:  # 칼끝이 닿는 순간의 붓획: 칼끝에서 적을 꿰뚫고 앞으로 곧게 뻗은 뒤 마른다 (군사마다 조금씩 기운다)
-		var ang := 0.16 * sin(i * 2.4)
-		var grow := minf(t / 0.3, 1.0)
-		var dir := Vector2.from_angle(ang) * m.side
-		var a := 1.0 - maxf(t - 0.4, 0.0) / 0.6
-		var blade := Vector2(d.cut_size.x * (0.35 + 0.65 * grow), d.cut_size.y * (1.0 - 0.6 * t)) * sc
-		var turn := dir.angle() + PI  # 그림의 갈라진 털이 앞으로: 뾰족하게 대어 마른 붓으로 끝난다 (칼날처럼 안 보이게)
-		var mid := at + Vector2(m.side * 44.0, -84.0) * sc + dir * blade.x * 0.5  # 칼 쥔 손 앞에서부터
-		_cuts.quad(mid, blade * Vector2(1.1, 2.1), turn, Color(d.cut_ink, d.cut_ink.a * a))
-		_cuts.quad(mid, blade, turn, Color(d.cut_pale, d.cut_pale.a * a))
+	if m.target and t >= 0.0 and t < 1.0:
+		_thrust(i, m, at + Vector2(m.side * 46.0, -84.0) * sc, o + m.foe + Vector2(0, -58), t, sc)
+
+
+## 칼끝에서 짧게 뻗는 붓획: 칼 쪽은 뾰족하고 가운데가 도톰하며, 길이가 다른 가는 털 둘이 더 나가 끝이 마른 붓결로 풀린다. 먹에 흰 결.
+## 방향은 칼끝에서 그 적의 몸으로 (군사마다 조금씩 더 기운다).
+func _thrust(i: int, m: AmbushPlan.Man, tip: Vector2, body: Vector2, t: float, sc: float) -> void:
+	var slope := clampf(atan2(body.y - tip.y, maxf(absf(body.x - tip.x), 40.0)), -0.45, 0.45) + 0.28 * sin(i * 2.4)
+	var dir := Vector2(m.side * cos(slope), sin(slope))
+	var across := dir.orthogonal()
+	var grow := minf(t / 0.3, 1.0)
+	var wet := 1.0 - maxf(t - 0.35, 0.0) / 0.65
+	var sz := Vector2(d.cut_size.x * (0.4 + 0.6 * grow), d.cut_size.y * (0.55 + 0.45 * wet)) * sc
+	var ink := Color(d.cut_ink, d.cut_ink.a * wet)
+	var pale := Color(d.cut_pale, d.cut_pale.a * wet)
+	var hair := sz.y * d.cut_hair
+	_hair(tip, dir, sz, ink)
+	_hair(tip + dir * sz.x * 0.3 + across * sz.y * 0.22, dir.rotated(0.05), Vector2(sz.x * 0.92, hair), ink)
+	_hair(tip + dir * sz.x * 0.36 - across * sz.y * 0.2, dir.rotated(-0.07), Vector2(sz.x * 0.76, hair), ink)
+	_hair(tip + dir * sz.x * 0.2 - across * sz.y * 0.07, dir, Vector2(sz.x * 0.66, hair * 1.15), pale)
+	_hair(tip + dir * sz.x * 0.42 + across * sz.y * 0.14, dir.rotated(0.03), Vector2(sz.x * 0.5, hair * 0.7), pale)
+
+
+## 붓 한 가닥: 뾰족한 끝이 from, 갈라진 털이 dir 쪽 (그림은 털이 왼쪽이라 반대로 돌려 놓는다).
+func _hair(from: Vector2, dir: Vector2, sz: Vector2, col: Color) -> void:
+	_cuts.quad(from + dir * sz.x * 0.5, sz, dir.angle() + PI, col)
 
 
 ## 맡은 적이 살아 움직이면 치는 자리도 따라간다 (멈칫이 풀린 정예·중장).

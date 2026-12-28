@@ -10,6 +10,8 @@ extends SetPieceSceneData
 @export var cut_strike: int = 3  ## 칼이 닿는 칸 (첫 칸 = 0)
 @export var cut_time: float = 0.42  ## 찌르기 한 번 (초)
 @export var stand_off: float = 74.0  ## 치는 순간 적에게서 떨어져 선 거리 (px)
+@export var through: float = 118.0  ## 찌른 뒤 거두는 동안 적을 지나쳐 나아가는 거리 (px): 서지 않고 달리며 찌른다
+@export var gap: float = 38.0  ## 군사 발끼리 이만큼(px)은 떨어진다
 @export var burst_wait: float = 0.12  ## 저마다 튀어나오는 때가 어긋나는 폭 (초)
 @export var hide_out: float = 110.0  ## 화면 옆 밖에서 출발하는 거리 (px)
 @export var leave_speed: float = 820.0  ## 치고 나서 반대쪽으로 빠지는 빠르기 (px/초)
@@ -26,8 +28,9 @@ extends SetPieceSceneData
 
 @export_group("찌르는 붓획")
 @export var cut_tex: Texture2D
-@export var cut_size: Vector2 = Vector2(168, 15)
+@export var cut_size: Vector2 = Vector2(84, 20)
 @export var cut_ink: Color = Color(0.07, 0.08, 0.12, 0.9)
+@export var cut_hair: float = 0.3  ## 곁가지·흰 결의 굵기 (몸통의 몫)
 @export var cut_pale: Color = Color(0.97, 0.95, 0.88, 0.92)
 @export var cut_stay: float = 0.17
 
