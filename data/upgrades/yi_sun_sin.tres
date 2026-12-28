@@ -13,6 +13,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/yi_sun_sin/haeryong_wide.png" id="icon_haeryong_wide"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/yi_sun_sin/haeryong_deep.png" id="icon_haeryong_deep"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/yi_sun_sin/haeryong_finish.png" id="icon_haeryong_finish"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/yi_sun_sin/counter_more.png" id="icon_counter_more"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/yi_sun_sin/pado_more.png" id="icon_pado_more"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/yi_sun_sin/pado_long.png" id="icon_pado_long"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/yi_sun_sin/haeil_big.png" id="icon_haeil_big"]
@@ -468,7 +469,7 @@ row = &"many"
 line = "울돌목이 한 번 더 벤다"
 title = "울돌목 · 거듭 칼"
 description = "반격이 한 번 더 벤다"
-icon = ExtResource("icon_haeryong_finish")
+icon = ExtResource("icon_counter_more")
 color = Color(0.95, 0.75, 0.3, 1)
 max_stacks = 3
 weight = 1.0
