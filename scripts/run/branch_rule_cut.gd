@@ -147,7 +147,9 @@ func _spread(fx: Node, en: Enemy, sum: int) -> void:
 		return
 	var extra := add(fx, best, maxi(sum / maxi(need_of(best), 1), 1) * k, k, true)
 	if extra > 0 and best.health and best.health.is_alive():  # 옮겨붙어 다 차면 그 터짐 피해도 여기서 (부른 쪽은 처음 적 몫만 넣는다)
+		var by_was := DealtBy.enter(null, DealtBy.CARD)
 		best.health.damage(extra)
+		DealtBy.leave(by_was)
 
 
 ## 옮겨붙은 칼자국을 그리기 시작할 때 (터짐 60% 지점).

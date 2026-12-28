@@ -94,7 +94,9 @@ static func tick(p: Player, list: Array, delta: float) -> void:
 		striking = true
 		var prev_from := HeroRally.from
 		HeroRally.from = p  # 되찾기: 영웅이 준 피해만 센다
+		var by_was := DealtBy.enter(p, DealtBy.DASH)
 		en.health.damage(dmg)
+		DealtBy.leave(by_was)
 		HeroRally.from = prev_from
 		striking = false
 		hit = true
