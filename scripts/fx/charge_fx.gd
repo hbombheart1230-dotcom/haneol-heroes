@@ -42,7 +42,7 @@ static func stood(e: Enemy, r: ChargeRun) -> void:
 static func _flash(e: Enemy, r: ChargeRun) -> void:
 	if not r.flashed:
 		r.flashed = true
-		TroopHitFx.strike(e)
+		TroopHitFx.strike(e, r.d)
 
 
 static func _burst(e: Enemy, r: ChargeRun, body: Vector2) -> void:

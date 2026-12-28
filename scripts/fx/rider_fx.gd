@@ -77,7 +77,13 @@ func measure() -> void:
 		gone = maxf(gone, share(_from, _base, enemy.global_position))
 
 
+## 돌진 몸짓을 아직 이 그림이 맡나: 달리는 동안과 버티는 동안은 공격 칸이 바뀌어도.
+func riding(a: EnemyAttack) -> bool:
+	return run != Run.NONE and a.state == EnemyAttack.State.RECOVER and (run == Run.GOING or after <= data.brake or move == a.data)
+
+
 ## 달리는 몸을 지켜본다: 트윈이 제 끝까지 가면 선 것, 누가 끊었으면 (맞아 멈춤·기절·죽음·다른 공격) 끊긴 것.
+## 공격 칸(attack.data)은 안 본다: 협공(FoePairs)은 맞은 틱에 원래 공격으로 되돌리지만 몸은 아직 미끄러진다.
 func _watch(delta: float) -> void:
 	if run == Run.NONE:
 		return
@@ -88,7 +94,7 @@ func _watch(delta: float) -> void:
 	if gone >= 1.0:
 		after += delta  # 미끄러지는 동안 이미 앞발로 버틴다
 	var tw := enemy._charge_tw
-	if enemy.health.is_dead() or enemy.is_stunned() or tw == null or enemy.attack.data != move or enemy.attack.state != EnemyAttack.State.RECOVER:
+	if enemy.health.is_dead() or enemy.is_stunned() or tw == null or enemy.attack.state == EnemyAttack.State.WINDUP:
 		run = Run.CUT
 		if is_instance_valid(road):
 			road.done()

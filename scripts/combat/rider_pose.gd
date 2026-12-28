@@ -3,6 +3,9 @@ extends RefCounted
 ## 말 탄 중장의 돌진 몸짓 (35, RiderFxData.pose): 예고 동안 뒷발을 몸 밑에 모아 낮추고 → 간 거리만큼 한 걸음을 크게 뻗고 → 앞발로 버티며 선다.
 ## 예전에는 트윈이 몸을 옮기는 동안 velocity가 0이라 달리기 재생이 0.15배로 떨어져 선 말이 그대로 미끄러졌다. 그림만.
 
+## 맞아 움찔·넘어짐·날아감은 제 동작이 먼저.
+const LYING := ["hit", "down", "fly"]
+
 
 ## 달리기 동작 한 바퀴의 몫 (순수). ready = 예고 진행 0~1, gone = 돌진에서 실제 간 거리의 몫 0~1 (아직이면 0 아래),
 ## after = 끝을 지나 버티기 시작한 뒤 초 (도중에 끊기면 그 자세에서 버틴다).
@@ -29,15 +32,15 @@ static func drive(e: Enemy, rig: Node, anim: String, face: Vector2) -> bool:
 		return false
 	var fx := RiderFx.of(e)  # 달리는 발굽의 땅
 	var a := e.attack
-	if a == null or a.data == null or a.data.kind != EnemyAttackData.Kind.CHARGE or a.state == EnemyAttack.State.READY or anim != "run":
+	if a == null or a.data == null or anim in LYING:
 		return false
-	var delta := e.get_physics_process_delta_time()
-	rig.set_facing(face, delta)
-	if a.state == EnemyAttack.State.WINDUP:
+	var going := fx != null and fx.riding(a)
+	if not going and (a.state != EnemyAttack.State.WINDUP or a.data.kind != EnemyAttackData.Kind.CHARGE or anim != "run"):
+		return false
+	rig.set_facing(face, e.get_physics_process_delta_time())
+	if not going:
 		rig.play_body("run", false, at(d, a.windup_ratio(), -1.0, 0.0) * loop(e.data), 1.0)
 		return true
-	if fx == null or fx.run == RiderFx.Run.NONE or fx.move != a.data:
-		return false
 	fx.pin(d.pose.w)
 	fx.measure()
 	if fx.run != RiderFx.Run.GOING and fx.after > d.brake:  # 버틴 뒤에는 선 자세로 숨을 고른다 (제자리 달리기 없게)

@@ -10,19 +10,20 @@ static var strike_count := 0
 
 
 ## 공격이 나가는 순간. 꺼졌거나 시뮬·대장·궁수면 아무것도 안 한다.
-static func strike(e: Enemy) -> void:
+## a = 그릴 공격 (비면 지금 공격): 달리는 돌진은 설 때 이미 다음 공격으로 바뀌어 있을 수 있다 (ChargeFx).
+static func strike(e: Enemy, a: EnemyAttackData = null) -> void:
 	strike_count += 1
-	if not TroopHitData.enabled() or GameTime.clock.is_valid() or not eligible(e):
+	if not TroopHitData.enabled() or GameTime.clock.is_valid() or not eligible(e, a):
 		return
 	var l := PaintFlashLayer.shared()
 	if l:
-		play(l, e)
+		play(l, e, a)
 
 
-static func eligible(e: Enemy) -> bool:
+static func eligible(e: Enemy, a: EnemyAttackData = null) -> bool:
 	if e == null or e.data == null or e.data.is_boss or e.attack == null or e.attack.data == null:
 		return false
-	return not is_archer(e.attack.data)
+	return not is_archer(a if a else e.attack.data)
 
 
 static func is_archer(d: EnemyAttackData) -> bool:
@@ -45,9 +46,9 @@ static func contact(kind: int, origin: Vector2, target: Vector2, aim: Vector2, r
 	return origin + aim * along
 
 
-static func play(l: PaintFlashLayer, e: Enemy) -> void:
+static func play(l: PaintFlashLayer, e: Enemy, atk: EnemyAttackData = null) -> void:
 	var d := TroopHitData.get_default()
-	var a := e.attack.data
+	var a := atk if atk else e.attack.data
 	var aim := e.attack.aim_dir if e.attack.aim_dir.length_squared() > 0.0001 else Vector2.DOWN
 	var r := maxf(e.body_radius * EnemySprite.look(e), d.min_radius) * (d.commander_k if is_commander(e) else 1.0)
 	var origin := e.global_position

@@ -74,7 +74,7 @@ func test_a_miss_bursts_only_after_the_body_stops() -> void:
 ## 서 있는 영웅: 맞은 그 틱에, 몸 앞머리에서.
 func test_a_hit_bursts_at_contact() -> void:
 	for id: String in ["fg_soldier", "waegun_elite"]:
-		var e := _launched(id, Vector2(0, 200))
+		var e := _launched(id, Vector2(0, 150))
 		var r := e.charge_run
 		hero.health.current = 9999
 		for i in 60:
@@ -82,10 +82,43 @@ func test_a_hit_bursts_at_contact() -> void:
 			assert_bool(r.burst).override_failure_message(id).is_equal(hero.health.current < 9999)
 			if r.burst:
 				break
-		assert_bool(r.burst).is_true()
+		assert_bool(r.burst).override_failure_message("%s 안 맞음" % id).is_true()
 		var at := ChargeFx.front(e, r, r.from.lerp(r.base, clampf(r.elapsed / r.time, 0.0, 1.0)))
 		assert_float(at.distance_to(hero.global_position)).override_failure_message(id).is_less(hero.body_radius + 60.0)
 		e.free()
+
+
+## 진짜 그림 층에서: 떠날 때는 길 획만 놓이고, 닿는 틱에 땅의 답(BossHitFx)이 몸 앞머리에 하나 놓인다. 대장이 쓰는 옛 길은 둘을 한꺼번에.
+func test_the_ground_answers_at_the_body_not_at_the_lane_end() -> void:
+	var was := Feedback.instance
+	var stage: Node2D = auto_free(Node2D.new())
+	add_child(stage)
+	var fb := Feedback.new()
+	fb.fx = FxLayer.new()
+	stage.add_child(fb.fx)
+	stage.add_child(fb)
+	Feedback.instance = fb
+	var e := _launched("waegun_elite", Vector2(0, 150))
+	var r := e.charge_run
+	var b := EliteBrush.of(e)
+	assert_object(b).is_not_null()
+	assert_object(b.charge_hit).is_not_null()
+	assert_bool(ChargeFx.road_only).is_false()
+	assert_int(_count(get_tree().root, "ElementStrokeFx")).is_greater(0)
+	assert_int(_count(get_tree().root, "BossHitFx")).is_equal(0)
+	for i in 60:
+		e._physics_process(DT)
+		if r.burst:
+			break
+	assert_int(_count(get_tree().root, "BossHitFx")).is_equal(1)
+	Feedback.instance = was
+
+
+func _count(n: Node, kind: String) -> int:
+	var c := int(n.get_script() != null and (n.get_script() as Script).get_global_name() == kind)
+	for k in n.get_children():
+		c += _count(k, kind)
+	return c
 
 
 ## 기마는 제 그림(RiderFx)이 있으니 공용 터짐은 없다.

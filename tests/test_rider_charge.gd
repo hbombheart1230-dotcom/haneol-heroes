@@ -102,6 +102,20 @@ func test_a_landed_charge_stands_after_the_short_slide() -> void:
 	assert_float(e.global_position.distance_to(stop)).is_greater(20.0)
 
 
+## 협공(FoePairs)처럼 맞은 틱에 공격 칸이 원래 것으로 돌아가도, 몸이 설 때까지 길과 몸짓이 이어진다.
+func test_a_swapped_attack_does_not_cut_the_run() -> void:
+	var e := _launched(Vector2(0, 340))
+	var other: EnemyAttackData = e.attack.patterns.filter(func(x: EnemyAttackData) -> bool: return x.kind != EnemyAttackData.Kind.CHARGE)[0]
+	await _ride(e, func(i: int) -> void:
+		if i == 2:
+			e.charge_run = null
+			e.attack.data = other)
+	var fx := RiderFx.of(e)
+	assert_int(fx.run).is_equal(RiderFx.Run.STOOD)
+	assert_float(fx.gone).is_equal(1.0)
+	assert_bool(fx.riding(e.attack)).is_true()  # 버티는 동안도
+
+
 ## 달리다 멈춰지면: 길을 놓고, 그 자세에서 버티고, 땅의 답은 없다.
 func test_a_cut_charge_lets_go_and_does_not_burst() -> void:
 	var e := _launched(Vector2(0, 340))
