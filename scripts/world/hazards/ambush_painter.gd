@@ -35,7 +35,7 @@ func paint(_part: int) -> void:
 		if u < s.from_u - 0.05:
 			continue
 		_shake_once(AmbushPlan.group_of(d, i), u)
-		var at := _foot(i, s, u, v)
+		var at := _around_hero(_foot(i, s, u, v), i)
 		if at.y < v.position.y - 280.0 or at.y > v.end.y + 260.0 or at.x < v.position.x - 200.0 or at.x > v.end.x + 200.0:
 			continue
 		var sc: float = _crowd.scale[i]
@@ -57,7 +57,7 @@ func _foot(i: int, s: SetPieceStroke, u: float, v: Rect2) -> Vector2:
 	var side := dir.orthogonal()
 	var back := slot.y + (_crowd.speed[i] - 1.0) * d.strag * 0.0
 	var at := v.position + h + side * slot.x * v.size.x - dir * back * v.size.y + _crowd.shift[i]
-	return _around_hero(at, i)
+	return at
 
 
 ## 영웅 둘레는 비우고: 안에 든 군사는 옆으로 비켜 지나간다 (신라 보병 벽과 같은 방법).
@@ -65,10 +65,9 @@ func _around_hero(at: Vector2, i: int) -> Vector2:
 	var hero := _hero()
 	var dx := at.x - hero.x
 	var dist := Vector2(dx * 0.8, (at.y - hero.y) * 0.9).length()
-	if dist >= d.hero_clear:
-		return at
-	var side := 1.0 if (dx > 0.0 or (absf(dx) < 1.0 and i % 2 == 0)) else -1.0
-	at.x += side * (d.hero_clear - dist) * 1.3
+	var inside := dist < d.hero_clear
+	var side := dodge_side(i, 1.0 if (dx > 0.0 or (absf(dx) < 1.0 and i % 2 == 0)) else -1.0, inside)
+	at.x += dodge_ease(i, Vector2(side * (d.hero_clear - dist) * 1.3 if inside else 0.0, 0.0)).x
 	return at
 
 
