@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## 12-29 명량 쌍칼 검객: 보이는 주먹·칼자루가 허리뼈에 100%, 허리 천이 손뼈에 묶여 팔을 들면 갑옷이 부채꼴로 늘어나던 것 (ArmRebind).
 
-const MODELS := ["myeong_shadow", "noryang_shimazu", "noryang_ironclad", "yodong_horn"]
+const MODELS := ["myeong_shadow", "noryang_shimazu", "noryang_ironclad", "yodong_horn", "noryang_ninja"]
 const Check := preload("res://tools/live3d/arm_bind_check.gd")
 
 
