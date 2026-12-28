@@ -21,18 +21,9 @@ var _view: BossCageView
 
 
 func start(e: Enemy, data: BossDebuffData, p: Player, secs: float) -> void:
-	d = data
 	_p = p
 	until = EnemyAttack.now_sec() + secs
-	center = e.attack.target_point if e.attack.target_point.distance_to(p.global_position) < d.cage_px else p.global_position
-	var mode := e.difficulty_mode
-	var n := maxi(int(BossDebuffData.at(d.shields, mode)), 1)
-	var hole := deg_to_rad(BossDebuffData.at(d.gap_deg, mode))
-	step = (TAU - hole) / n
-	gap = _pick_gap(e, p)
-	for i in n:
-		angles.append(gap + hole * 0.5 + step * (i + 0.5))
-		hp.append(maxi(int(BossDebuffData.at(d.shield_hits, mode)), 1))
+	plan(e, data, p, int(e.get_meta(BossDebuff.SERIAL, 0)))
 	_last = p.global_position
 	_listen(true)
 	_view = MetaRef.live(e, BossDebuff.VIEW) as BossCageView
@@ -40,10 +31,24 @@ func start(e: Enemy, data: BossDebuffData, p: Player, secs: float) -> void:
 		_view.shut(self, p)
 
 
+## 방패가 설 자리 (serial = 몇 번째 디버프: 틈이 좌우로 번갈아). 그림이 치기 직전에 미리 떨구려고도 부른다 (BossCageView).
+func plan(e: Enemy, data: BossDebuffData, p: Player, serial: int) -> void:
+	d = data
+	center = e.attack.target_point if e.attack.target_point.distance_to(p.global_position) < d.cage_px else p.global_position
+	var mode := e.difficulty_mode
+	var n := maxi(int(BossDebuffData.at(d.shields, mode)), 1)
+	var hole := deg_to_rad(BossDebuffData.at(d.gap_deg, mode))
+	step = (TAU - hole) / n
+	gap = _pick_gap(e, p, serial)
+	for i in n:
+		angles.append(gap + hole * 0.5 + step * (i + 0.5))
+		hp.append(maxi(int(BossDebuffData.at(d.shield_hits, mode)), 1))
+
+
 ## 틈: 대장 반대쪽에서 옆으로 비낀 두 쪽 가운데 나갈 땅이 있는 쪽 (번갈아). 없으면 곧은 반대쪽, 그것도 없으면 대장 쪽.
-func _pick_gap(e: Enemy, p: Player) -> float:
+func _pick_gap(e: Enemy, p: Player, serial: int) -> float:
 	var away := (center - e.global_position).angle() if center.distance_to(e.global_position) > 1.0 else PI * 0.5
-	var side := 1.0 if int(e.get_meta(BossDebuff.SERIAL, 0)) % 2 == 0 else -1.0
+	var side := 1.0 if serial % 2 == 0 else -1.0
 	var s := PilsalPushPlan.space_of(e, p)  # 걸을 곳 + 바위·소품
 	s.boss_r = 0.0
 	s.boss = Vector2.INF

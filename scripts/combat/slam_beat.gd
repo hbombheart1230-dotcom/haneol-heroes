@@ -54,7 +54,7 @@ static func still(e: Enemy) -> bool:
 ## 치는 순간 (EnemyAttackFx.strike): 땅의 답. 돌진은 몸이 멈춘 자리에서. 이어치는 묶음·필살은 마지막 타만 (화면이 시끄럽지 않게).
 static func answer(e: Enemy, d: EnemyAttackData) -> void:
 	var r := rank(e)
-	if r < 0 or not big(e, d) or StrikeLeadData.skips(e, d) or not (StrikeLead.fits(e, d) or _bare_charge(e, d)) or d.follow_up != null:
+	if r < 0 or not big(e, d) or StrikeLeadData.skips(e, d) or not (StrikeLead.fits(e, d) or StrikeLeadData.snaps(e, d) or _bare_charge(e, d)) or d.follow_up != null:
 		return
 	if d.kind == EnemyAttackData.Kind.CHARGE:
 		if r > 0 and not ChargeRun.deferred(e.attack):  # 정예·중장은 몸이 닿을 때 (charge_landed)
