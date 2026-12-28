@@ -8,6 +8,7 @@ const ROCK := preload("res://assets/vfx/gw/quake_slam_center.png")
 const LIFE := BrokenGround.DOWN_AT + 0.3  ## 다 걷히는 때 (초)
 const STEP := 20.0      ## 부서진 가장자리의 이빨 사이 (px)
 const JAG := 6.5       ## 이빨 깊이
+const CAST := Vector2(10.0, 24.0)  ## 이어 솟는 땅의 그늘이 판 앞으로 밀려 떨어지는 거리 (px)
 const ROUGH := Vector2(13.0, 9.5)  ## 이어 솟는 땅은 더 잘게, 더 깊이 부서진다 (이빨 사이, 깊이): 칸이 작아 곧은 변이 상자로 보였다
 const CLOSE := 3.0     ## 세로로 맞닿은 변을 이만큼 붙인다 (px)
 const BEND := 15.0     ## 두 판이 세로로 길게 맞닿은 변(seams)이 좌우로 꺾이는 가장 큰 폭 (px): 자로 그은 세로줄로 서지 않게
@@ -166,11 +167,12 @@ static func bend(y: float, s: Vector3, phase: float) -> float:
 	return s.x * (0.62 * sin(y * 0.062 + phase) + 0.38 * sin(y * 0.1 + phase * 2.3)) * smoothstep(0.0, 30.0, minf(y - s.y, s.z - y))
 
 
-## 이어 솟는 땅: 판이 들린 자리의 그늘 (땅에 붙어 있고, 판과 함께 걷힌다).
+## 이어 솟는 땅: 판이 들린 자리와 그 앞에 떨어지는 그늘 (땅에 붙어 있고, 판과 함께 걷힌다). 모든 판보다 먼저 그린다.
 static func _shade(p: BrokenGround.Plate, shape: PackedVector2Array, high: float, pts: PackedVector3Array, uvs: PackedVector2Array, more: PackedFloat32Array, cols: PackedColorArray, idx: PackedInt32Array) -> void:
 	var hub := pts.size()
 	for i in shape.size() + 1:
 		var v := shape[i - 1] if i > 0 else p.at
+		v = p.at + (v - p.at) * 1.16 + CAST * minf(p.high / 150.0, 1.0)
 		pts.append(Vector3(v.x, v.y, 0.0))
 		uvs.append(v)
 		more.append_array([0.0 if i > 0 else 1.0, -1.0])
@@ -223,6 +225,9 @@ static func mesh(p_plates: Array[BrokenGround.Plate]) -> ArrayMesh:
 	var order := p_plates.duplicate()
 	order.sort_custom(func(x: BrokenGround.Plate, y: BrokenGround.Plate) -> bool: return x.at.y < y.at.y)  # 먼 판부터 그린다
 	for p: BrokenGround.Plate in order:
+		if p.crumbs > 0 and p.shape.size() > 2:
+			_shade(p, p.shape, p.high / TOP, pts, uvs, more, cols, idx)
+	for p: BrokenGround.Plate in order:
 		if p.shape.size() < 3:
 			continue
 		var high := p.high / TOP
@@ -236,8 +241,6 @@ static func mesh(p_plates: Array[BrokenGround.Plate]) -> ArrayMesh:
 			for k in UNDER:
 				eaten.append(Vector2((p.at.x - v.x) * k + rng.randf_range(-EAT, EAT), (p.at.y - v.y) * k * 0.3))
 		var tone := func(kind: float, lift: float) -> Color: return Color(p.when, high, kind, lift)
-		if p.crumbs > 0:
-			_shade(p, shape, high, pts, uvs, more, cols, idx)
 		for kind: float in [0.5, 1.0]:
 			if kind == 0.5:
 				for i in shape.size():
