@@ -8,6 +8,7 @@
 
 [sub_resource type="Resource" id="Sweep"]
 script = ExtResource("4_sw")
+fell_plain = true
 
 [resource]
 script = ExtResource("1_ev")

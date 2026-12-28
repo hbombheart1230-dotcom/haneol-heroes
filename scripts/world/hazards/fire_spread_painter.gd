@@ -1,17 +1,16 @@
 extends SetPiecePainter
-## 번지는 불 (33, FireSpreadData): 배마다 불화살을 쏘고, 불꽃이 갈래의 획이 닿는 때에 하나씩 붙어 큰 타에 한꺼번에 솟았다 저마다 꺼진다.
+## 번지는 불 (33 → 35, FireSpreadData): 오른쪽에서 뱃머리 셋이 밀고 들어와 (AllyBows) 배마다 불화살을 쏘고, 불꽃이 갈래의 획이 닿는 때에 하나씩 붙어 큰 타에 한꺼번에 솟았다 저마다 꺼진다.
 ## 배·탄 자국은 몸 아래, 불화살은 위. 불꽃은 AllyBlaze 두 겹 (영웅·적장 둘레는 몸 아래, 나머지는 적 위).
 
 var d: FireSpreadData
-var _ship: AllyShipMesh
-var _wake: AllyWake
+var bows: AllyBows
 var _low: AllyBlaze
 var _high: AllyBlaze
 var _size := Vector2.ZERO
 var _o := Vector2.ZERO
 ## 불꽃 [자리(화면 몫 px, 왼쪽 위 기준), 붙는 때, 반지름, 색, 위상, 꺼지는 때].
 var _flames: Array = []
-## 불화살 [배, 닿는 자리(px), 닿는 때, 나는 시간, 과녁이 박히는 번호(pin)].
+## 불화살 [쏜 포 (AllyBows.shots), 닿는 자리(px), 닿는 때, 나는 시간, 과녁이 박히는 번호(pin)].
 var _arrows: Array = []
 ## 그을음 [가운데(px), 길이 벡터, 폭, 생기는 때].
 var _soot: Array = []
@@ -23,8 +22,7 @@ var _was_u := 0.0
 func _init(owner_show: Node2D) -> void:
 	super(owner_show)
 	d = show.data.scene as FireSpreadData
-	_ship = AllyShipMesh.new(show.data)
-	_wake = AllyWake.new(d.wake)
+	bows = AllyBows.new(show, d.bows, reds)
 	_low = AllyBlaze.new(show, 0)
 	_high = AllyBlaze.new(show, show.z_index)
 	for b: AllyBlaze in [_low, _high]:
@@ -34,7 +32,7 @@ func _init(owner_show: Node2D) -> void:
 
 func begin() -> void:
 	super()
-	_wake.reset()
+	bows.reset(view(), warn())
 	_size = view().size
 	_flames.clear()
 	_arrows.clear()
@@ -50,8 +48,11 @@ func begin() -> void:
 			var side := rng.randf_range(-1.0, 1.0)
 			var at := s.at(t, _size) + way.orthogonal() * side * d.flame_side * _size.x * (0.35 + 0.65 * t)
 			var big := lerpf(d.flame_size.y, d.flame_size.x, absf(side) * 0.6 + rng.randf() * 0.4)
-			_flames.append([at, sweep().land_u(at, _size), big, d.flame_colors[(i + b) % d.flame_colors.size()], rng.randf() * TAU * 5.0,
-				rng.randf_range(d.flame_leave.x, d.flame_leave.y)])
+			var leave := rng.randf_range(d.flame_leave.x, d.flame_leave.y)
+			var phase := rng.randf() * TAU * 5.0
+			if bows.covers(view().position + at):
+				continue
+			_flames.append([at, sweep().land_u(at, _size), big, d.flame_colors[(i + b) % d.flame_colors.size()], phase, leave])
 		for i in d.char_bits:
 			var t := (i + rng.randf_range(0.15, 0.85)) / d.char_bits
 			var way := (s.at(minf(t + 0.03, 1.0), _size) - s.at(maxf(t - 0.03, 0.0), _size)).normalized().rotated(rng.randf_range(-0.5, 0.5))
@@ -60,7 +61,11 @@ func begin() -> void:
 		for i in d.arrows:
 			var t := float(i) / d.arrows
 			var at := s.at(t, _size) + Vector2(rng.randf_range(-0.03, 0.03), rng.randf_range(-0.02, 0.02)) * _size.x
-			_arrows.append([(b + i) % d.ship_at.size(), at, lerpf(s.from_u, s.to_u, t) - (0.0 if i == 0 else 0.06), rng.randf_range(d.arrow_flight.x, d.arrow_flight.y), 10_000 + _arrows.size()])
+			var ship := (b + i) % d.bows.count()
+			var land := lerpf(s.from_u, s.to_u, t) - (0.0 if i == 0 else 0.06)
+			var launch := maxf(land - rng.randf_range(d.arrow_flight.x, d.arrow_flight.y), d.bows.late[ship] + d.bows.push_time - warn())  # 배가 서기 전에는 쏘지 않는다
+			bows.shots.append([ship, i, launch, view().position + at, d.shot_scale])
+			_arrows.append([bows.shots.back(), at, land, land - launch, 10_000 + _arrows.size()])
 	_flames.sort_custom(func(p: Array, q: Array) -> bool: return p[0].y < q[0].y)  # 아래쪽 불이 앞에
 	_low_k.resize(_flames.size())
 	_low_k.fill(1.0)
@@ -71,11 +76,17 @@ func paint(part: int) -> void:
 	var v := view()
 	_o = v.position
 	_size = v.size
+	bows.view = v
 	reds.look()
 	if part != AllyShow.Part.FIRE:
 		_char()
-		_ships()
+		bows.ships()
+		bows.ground()
+		bows.smokes()
+		bows.guns(true)
 		_burn()
+	if part != AllyShow.Part.HULL:
+		bows.guns(false)
 	if reds.tops(part):
 		_shots()
 
@@ -108,7 +119,8 @@ func _burn() -> void:
 			continue
 		var at: Vector2 = pin(n) + f[0]
 		var by := near_lead(at, bodies, d.hero_clear, f[2] * 2.0)
-		_low_k[n] = move_toward(_low_k[n], d.by_lead if by else 1.0, step)
+		var on_ship := u < d.bows.leave.x and bows.covers(at)  # 영웅이 달려 화면이 움직이면 우리 배에 닿은 불은 사그라든다
+		_low_k[n] = move_toward(_low_k[n], 0.0 if on_ship else (d.by_lead if by else 1.0), step)
 		var red := reds.squat(n, at, f[2] * 2.0)
 		var under := by or reds.is_low(n)
 		var to := _low if under else _high
@@ -151,44 +163,13 @@ func _char() -> void:
 	show.stamps += 1
 
 
-## 배 i의 자리 (px, 화면 왼쪽 위 기준): 오른쪽 밖에서 들어와 서고, 큰 타 뒤 오른쪽으로 물러난다.
-func ship_pos(i: int, u: float) -> Vector2:
-	var t := clampf((u + warn() - d.ship_late[i]) / d.ship_time[i], 0.0, 1.0)
-	var back := pow(1.0 - t, 2.2) * 0.8 + 0.9 * pow(maxf(u - d.ship_leave.x, 0.0), 1.5)
-	return (d.ship_at[i] + Vector2(back, 0.0)) * _size
-
-
-func _ships() -> void:
-	var u: float = show.u
-	var a: AllyShowData = show.data
-	var alpha := 1.0 - smoothstep(lerpf(d.ship_leave.x, d.ship_leave.y, 0.4), d.ship_leave.y, u)
-	if alpha <= 0.0:
-		return
-	_wake.open(_size.x)
-	for i in d.ship_at.size():
-		var foot := _o + Vector2(0, d.ship_width[i] * _size.x * 0.2)
-		var from := d.ship_late[i] - warn()
-		_wake.track(func(t: float) -> Vector2: return foot + ship_pos(i, t), from, from + d.ship_time[i] + 0.3, u, i + 1.0, d.ship_width[i] / AllyWake.REF, alpha)
-	show.stamps += _wake.flush(show._cv)
-	_ship.open()
-	for i in d.ship_at.size():
-		var width := d.ship_width[i] * _size.x
-		var size := Vector2(width, width * a.body_region.size.y / a.body_region.size.x)
-		var wave := (u * (1.2 - i * 0.13) + i * 0.41) * TAU * a.bob.y
-		var at := _o + ship_pos(i, u) + Vector2(0, sin(wave) * a.bob.x)
-		var ang := deg_to_rad(d.ship_lean[i]) + cos(wave) * deg_to_rad(a.rock_tilt)
-		show._stamp(a.body_region, at + Vector2(0, size.y * 0.5), PI, size * Vector2(0.95, 0.42), Color(0.03, 0.06, 0.12, 0.42 * alpha), false)
-		_ship.add(at, ang, size, 1.0, u, i + 0.4, d.sail_sway, d.row_hz * (1.15 - 0.1 * i), alpha)
-	show.stamps += _ship.flush(show._cv)
-
-
 ## 불화살 s의 촉이 나는 몫 p에 있는 자리.
 func _tip(s: Array, p: float) -> Vector2:
 	return AllyShowPlan.arc_point(_from(s), pin(s[4]) + s[1], p, d.arrow_arc)
 
 
 func _from(s: Array) -> Vector2:
-	return _o + ship_pos(s[0], s[2] - s[3]) + Vector2(-0.12, -0.05) * _size.x
+	return bows.muzzle(s[0], s[0][2])
 
 
 func _shots() -> void:

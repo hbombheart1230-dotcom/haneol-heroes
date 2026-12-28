@@ -3,6 +3,7 @@
 ; 한산도 중장·정예 바람 (12-27, 대장과 같은 원소, 사용자 12-18 '중장 정예도 같은 원소'): 12-21에 이 무대만 빠져 옛 그림이 나오던 것.
 ; 대장 벌에서 폭·갈래·머무는 시간만 줄임: 예고 모임 · 베기 한 획(판정 끝에서 멈춤) · 둘레(고리 판정만) · 내려찍기 · 돌진 길 한 획. 둘레·내려찍기는 꽉 찬 원이라 가운데에서 밖으로 뻗는다(고리로 안 보이게). 당기기 획은 없음 — 갈고리 그림 옆에 실 한 올로 보였다. 새 그림 없음.
 
+[ext_resource type="Resource" path="res://data/vfx/element/elite/hansan.tres" id="elite"]
 [ext_resource type="Resource" path="res://data/vfx/hit/troop/hansan.tres" id="troop_floor"]
 [ext_resource type="Gradient" path="res://data/vfx/ramp/hansan_tone.tres" id="g"]
 [ext_resource type="Resource" path="res://data/vfx/ramp/element_wind.tres" id="r_art"]
@@ -153,6 +154,7 @@ glow_color = Color(0.325, 0.321, 0.321, 1)
 [resource]
 script = ExtResource("1_set")
 troop_floor = ExtResource("troop_floor")
+elite = ExtResource("elite")
 art_ramp = ExtResource("r_art")
 mark_tint = Color(0.83, 0.72, 0.717, 1)
 own_cone = true

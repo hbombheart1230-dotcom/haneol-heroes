@@ -6,7 +6,7 @@ extends SceneTree
 
 const SIZE := 720
 const STEP := 2
-const SEEN := 0.3  ## 이보다 진하면 보이는 불
+const SEEN := 0.55  ## 이보다 진하면 보이는 불 (바깥으로 번지는 그을음은 0.5까지라 세지 않는다)
 
 var vp: SubViewport
 var fire: GrassFire

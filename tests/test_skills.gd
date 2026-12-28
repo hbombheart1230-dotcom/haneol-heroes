@@ -81,7 +81,7 @@ func test_tap_casts_haeryong_damage_and_knockback_in_radius() -> void:
 	var far := _enemy_at(Vector2(400, 0))
 	caster.on_press(0, 0.0)
 	assert_int(caster.on_release(0, 0.1)).is_equal(SkillCaster.Slot.TAP)
-	caster.tick(0.36, 0.4)  # 해룡 붓이 한 바퀴 휘감는 동안 차례로 베인다 (SweepRun)
+	caster.tick(0.3, 0.4)  # 해룡 붓이 한 바퀴 휘감는 동안 차례로 베인다 (SweepRun)
 	assert_int(near.health.current).is_equal(near.health.max - caster.kit.tap.damage)
 	assert_float(near.knockback.x + (near.launch._dir.x if near.launch.active() else 0.0)).is_greater(0.0)  # 바깥으로 (크게 날리기)
 	assert_int(far.health.current).is_equal(far.health.max)
@@ -98,7 +98,7 @@ func test_haeryong_cooldown_4s() -> void:
 	caster.tick(caster.kit.tap.cooldown, 4.5)
 	caster.on_press(0, 4.5)
 	assert_int(caster.on_release(0, 4.55)).is_equal(SkillCaster.Slot.TAP)
-	caster.tick(0.36, 4.9)
+	caster.tick(0.3, 4.9)
 	assert_int(e.health.current).is_equal(1000 - 2 * caster.kit.tap.damage)
 
 
@@ -213,7 +213,7 @@ func _blade_storm_full(commander: bool) -> void:
 	var dm := ch.charge_scaling.damage_mult(1.0, ch.vfx_level)
 	var want := ch.charge_scaling.damage_at(maxi(roundi(ch.get("min_damage") * dm), 1), maxi(roundi(ch.get("max_damage") * dm), 1), 1.0)
 	if not commander:  # 0장의 졸병 몫 (12-28 메인 승인): 맞는 수가 준 만큼 졸병에게 세다
-		want = maxi(roundi(want * GrowthStep.k(ch.get("stage_crowd_k"), ch.vfx_level, 1.0)), 1)
+		want = maxi(roundi(want * GrowthStep.k(ch.get("stage_crowd_k"), ch.vfx_level, 1.0)), 1) + 10  # 초승달이 첫 휘두름에 닿아 잔 칼 한 번 더 (test_storm_shadow의 TAKEN_150)
 	var got := e.health.max - e.health.current
 	if commander:  # 타마다 반올림 (8×14 + 82 = 194, 12-28)
 		assert_float(float(got)).is_between(want * 0.97, want * 1.03)

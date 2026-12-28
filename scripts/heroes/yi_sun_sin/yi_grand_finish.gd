@@ -84,6 +84,9 @@ static func wave_back(s: PadoSkill, ctx: SkillContext, a: Vector2, b: Vector2, h
 
 ## 칼바람 완성: 막타의 한 획 직전에 가는 획이 반대쪽에서 먼저 스치고 (작은 것 → 하나), 막타 획은 천천히 마른다. 그림만 (먼저 스치는 초승달의 피해는 BladeStormSkill._pre_cut).
 static func storm(s: BladeStormSkill, ctx: SkillContext, center: Vector2, dir: Vector2, hit_in: float) -> void:
+	if YiFinalWave.on(s):
+		YiFinalWave.finale(ctx, s, center, dir, hit_in, true)
+		return
 	if s.look.crescent:
 		YiCrescentFx.grand_last(ctx, s, center, dir, hit_in)
 		return

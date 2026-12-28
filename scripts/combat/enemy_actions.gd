@@ -4,12 +4,17 @@ extends RefCounted
 
 
 static func on_attack_result(e: Enemy, r: EnemyAttack.Result) -> void:
+	if r == EnemyAttack.Result.LAUNCHED:  # 졸병·정예·중장 돌진: 몸이 달려가 닿을 때 친다
+		ChargeRun.launch(e)
+		return
 	var d := e.attack.data
 	EnemyLeap.land(e)  # 솟기·뛰기: 그림자 자리에 몸이 나타나며 내려친다
 	SlamWeight.land(e)  # 떨어지던 추가 닿는다: 쿵 (땅 갈라짐·돌먼지·흔들림)
 	TellSound.strike(e, d)  # 휘두름·내려침·발사 소리 (E1)
 	if PilsalShapeFx.took(e):  # 필살의 새 모양은 치는 그림이 따로 (옛 획이 덮지 않게). 마지막 칼의 당김·흔들림·멈춤은 대장마다 같다
 		PilsalCam.boss_strike(e, d)
+	elif RiderFx.strike(e):  # 말 탄 중장의 돌진: 갈린 길과 땅의 답 (35)
+		pass
 	elif not BossDebuff.own_art(d):  # 사슬·혀는 제 그림이 있다
 		EnemyAttackFx.strike(e)  # 지휘관 휘두름 자취·맞닿음 터짐 (겉모습만, 돌진 전 자리에서)
 	TroopHitFx.strike(e)  # 졸개·정예·중장 친 순간 번쩍·먹 호·병종 그림 (겉모습만, 12-17)
@@ -30,6 +35,12 @@ static func on_attack_result(e: Enemy, r: EnemyAttack.Result) -> void:
 			MidCues.on_charge_missed(e)  # 4군 6진 기마: 되돌아 달리기
 	else:
 		BossCommit.lunge(e)  # 대장 결정타: 칠 때 몸이 영웅 쪽으로 내딛는다 (부채꼴·찌르기만)
+	settle(e, r)
+
+
+## 친 결과가 정해진 뒤 (돌진은 몸이 닿은 때, ChargeRun): 제어·장판·표시·이어치기 박자.
+static func settle(e: Enemy, r: EnemyAttack.Result) -> void:
+	var d := e.attack.data
 	BossDebuff.on_result(e, r == EnemyAttack.Result.HIT)  # 디버프 기술: 젖은 바닥 깔기·헛나간 그림
 	if d.spawn_on_strike:
 		plant(e, d)

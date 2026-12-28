@@ -164,7 +164,7 @@ static func spot(e: Enemy, a: EnemyAttackData, h: BossHitData) -> Vector2:
 static func brace(e: Enemy) -> void:
 	var a := e.attack.data if e.attack else null
 	var fx := e.data.attack_fx if e.data else null
-	if a == null or fx == null or a.leap or a.radius <= 1.0:
+	if a == null or fx == null or a.leap or a.radius <= 1.0 or EliteBrush.brush(e, a) != null:  # 제 붓 획을 긋는 정예·중장: 옛 그늘(누런 널 색)도 없음
 		return
 	var h := pick(e, a, fx) as BossHitData
 	h = FxWeightData.data().hit(h, FxWeightData.tier_of(e, a)) if h else null
@@ -304,7 +304,7 @@ func hit(at: Vector2, radius: float, inner: float = 0.0, wait: float = 0.0, by: 
 	if by:
 		_braces.erase(by.get_instance_id())
 	if _press:
-		_press.put(xf, _now, EARLY - wait, 0, VfxRng.f(), d.life, d.life)
+		_press.put(Transform2D(0.0, Vector2(radius, radius) * d.press_reach, 0.0, at), _now, EARLY - wait, 0, VfxRng.f(), d.life, d.life)
 	if _shade and not (was.get("dark", false) and int(was["serial"]) == by.attack.windup_serial):
 		_shade.put(Transform2D(0.0, Vector2(radius, radius * d.squash), 0.0, at), _now, DARK - wait if d.peak > 0.0 else -wait, 0, 3.0, d.shade_life, d.shade_life)
 	if _peak:

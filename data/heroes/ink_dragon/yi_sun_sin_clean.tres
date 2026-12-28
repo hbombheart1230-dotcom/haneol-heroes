@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="InkDragonData" format=3]
 
-; 순신 4타 틀 '정리판 A' (12-18): 손그림 해룡 하나 (새로 그림 그대로) — 휘감기 0.22초 (33), 쌍둥이·물마루·터짐 없음.
+; 순신 4타 틀 '정리판 A' (12-18): 손그림 해룡 하나 (새로 그림 그대로) — 휘감기를 판정 모음 시간(0.15초)에, 쌍둥이·물마루·터짐 없음.
 [ext_resource type="Script" path="res://scripts/data/ink_dragon_data.gd" id="1_dr"]
 [ext_resource type="Texture2D" path="res://assets/vfx/yi/haeryong_head_ink.png" id="2_head"]
 [ext_resource type="Texture2D" path="res://assets/vfx/yi/haeryong_body_ink.png" id="3_body"]
@@ -22,5 +22,5 @@ body_len = 1.0
 tint = Color(1, 1, 1, 0.97)
 head_rim = Color(0.03, 0.05, 0.12, 0.55)
 head_rim_size = 1.08
-sweep_time = 0.22  ; 33: 0.15 → 0.22 (붓이 그어지며 나아가는 것이 보이게, 그 뒤 멈칫·묾은 yi_finisher_frame)
+sweep_time = 0.15
 fade_time = 0.15

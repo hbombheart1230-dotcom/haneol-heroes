@@ -80,6 +80,8 @@ func _run() -> void:
 		if at:
 			if at.has(str(f)):
 				root.get_texture().get_image().save_png("%s/f_%03d.png" % [a[0], f])
+		elif f % 2 == 0 and OS.get_environment("HH_JPG") == "1":  # 받기 가볍게
+			root.get_texture().get_image().save_jpg("%s/f_%03d.jpg" % [a[0], f / 2], 0.92)
 		elif f % 2 == 0:
 			root.get_texture().get_image().save_png("%s/f_%03d.png" % [a[0], f / 2])
 	quit()

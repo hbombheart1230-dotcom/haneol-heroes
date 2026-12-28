@@ -162,3 +162,13 @@ func test_boss_gone_before_its_flag_breaks() -> void:
 	b.free()
 	w.health.damage(w.health.max * 10)
 	assert_int(log_.n).is_equal(0)
+
+
+func test_dragon_gone_before_its_cover_check() -> void:  # 짝패 울돌목의 용: 앞쪽 용이 먼저 지워져도
+	var c := _ctx([])
+	var front := InkDragonFx.new()
+	sp.add_child(front)
+	SynergyDragonCoil.new()._guard(c, front, 0.0, CastLife.zone_of(c))
+	front.free()
+	assert_int(_ring()).is_greater(0)
+	assert_int(log_.n).is_equal(0)
