@@ -45,8 +45,9 @@ func put(i: int, at: Vector2, t: float, col: Color = Color.WHITE, ang: float = 0
 	quad(cell(i, t), Transform2D(ang, Vector2(-1.0 if flip else 1.0, 1.0), 0.0, at), Rect2(-d.foot * s, s), col)
 
 
-## 칸 하나를 아무 변환으로 (날개 접기처럼 한 몸을 여러 조각으로 그릴 때). low = 아랫변만 옮길 px (디딘 발을 땅에 박을 때).
+## 칸 하나를 아무 변환으로 (날개 접기처럼 한 몸을 여러 조각으로 그릴 때).
 func quad(n: int, xf: Transform2D, box: Rect2, col: Color, part: Rect2 = Rect2(0, 0, 1, 1), low: Vector2 = Vector2.ZERO) -> void:
+	# low = 아랫변만 옮길 px (디딘 발을 땅에 박을 때, SetPieceGait)
 	var one := Vector2.ONE / Vector2(d.cells)
 	var uv := Rect2((Vector2(n % d.cells.x, n / d.cells.x) + part.position) * one, part.size * one)
 	var o := _pts.size()
