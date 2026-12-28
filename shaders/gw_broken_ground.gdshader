@@ -169,14 +169,14 @@ vec4 torn(float n, vec3 here) {
 	vec3 c = near * mix(1.0, 0.42, smoothstep(0.0, 0.85, inner)) * grain * mix(1.35, 0.56, smoothstep(0.08, 0.36, bright)) * (0.9 + 0.22 * mark);
 	c = mix(c, near * 1.5, (1.0 - wood) * 0.4 * smoothstep(0.62, 0.78, texture(noise_tex, vec2(along, deep) / 120.0 + seed * 5.0).r));  // 잔돌
 	// 앞 가장자리의 밝은 결 한 줄: 붓의 눌림대로 굵어졌다 가늘어진다. 이 줄과 짙은 옆면이 판을 둘레와 가른다 (메인 12-28)
-	float brim = min(2.0 + 7.0 * smoothstep(0.25, 0.75, load), wall * 0.16);  // 내려앉는 판에서는 함께 가늘어진다
+	float brim = min(2.0 + 7.0 * smoothstep(0.25, 0.75, load), wall * 0.16) + 0.01;  // 내려앉는 판에서는 함께 가늘어진다
 	c = mix(c, mix(near * 2.0, spark.rgb * 0.95, max(0.6 * smoothstep(0.08, 0.36, bright), 0.5 * night)), 0.92 * smoothstep(8.0, 24.0, wall) * (1.0 - smoothstep(brim * 0.55, brim, deep)));
 	c = mix(c, pit.rgb, 0.6 * smoothstep(0.65, 1.0, inner + (n - 0.5) * 0.4));
 	// 밑동: 흙은 알갱이로 부스러지고, 나무는 세로 가시로 뜯긴다
 	float bit = texture(noise_tex, vec2(along, deep) / 66.0 + seed * 3.0).r;
 	float splint = texture(noise_tex, vec2(along / 46.0, deep / 400.0) - seed).r;
 	float lobe = texture(noise_tex, vec2(along / 210.0, 0.37) + seed * 4.0).r;  // 두께가 자리마다 달라 상자가 아니라 뜯겨 나온 판이다
-	float a = smoothstep(3.0, mix(12.0, 34.0, step(0.0, fallen(own))), wall) * (1.0 - smoothstep(0.72, 0.8, inner + 0.6 * (lobe - 0.35) * smoothstep(0.1, 0.5, inner) + (mix(bit, splint, wood) - 0.5) * mix(0.55, 0.9, wood) * smoothstep(0.2, 0.7, inner)));
+	float a = smoothstep(3.0, mix(12.0, 34.0, clamp(fallen(own) / 0.05, 0.0, 1.0)), wall) * (1.0 - smoothstep(0.72, 0.8, inner + 0.6 * (lobe - 0.35) * smoothstep(0.1, 0.5, inner) + (mix(bit, splint, wood) - 0.5) * mix(0.55, 0.9, wood) * smoothstep(0.2, 0.7, inner)));
 	// 틈에서 새는 금빛: 확 솟는 순간만, 밑에서
 	float leak = smoothstep(0.45, 0.95, inner) * smoothstep(0.0, 0.03, own) * exp(-max(own - 0.07, 0.0) * 14.0) * smoothstep(0.3, 0.6, load);
 	c = mix(c, spark.rgb, 0.65 * leak);

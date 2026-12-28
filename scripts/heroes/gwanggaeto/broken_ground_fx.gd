@@ -9,7 +9,7 @@ const LIFE := BrokenGround.DOWN_AT + 0.3  ## 다 걷히는 때 (초)
 const STEP := 20.0      ## 부서진 가장자리의 이빨 사이 (px)
 const JAG := 6.5       ## 이빨 깊이
 const CAST := Vector2(10.0, 24.0)  ## 이어 솟는 땅의 그늘이 판 앞으로 밀려 떨어지는 거리 (px)
-const ROUGH := Vector2(13.0, 9.5)  ## 이어 솟는 땅은 더 잘게, 더 깊이 부서진다 (이빨 사이, 깊이): 칸이 작아 곧은 변이 상자로 보였다
+const ROUGH := Vector2(13.0, 7.8)  ## 이어 솟는 땅은 더 잘게, 더 깊이 부서진다 (이빨 사이, 깊이): 칸이 작아 곧은 변이 상자로 보였다
 const CLOSE := 3.0     ## 세로로 맞닿은 변을 이만큼 붙인다 (px)
 const BEND := 15.0     ## 두 판이 세로로 길게 맞닿은 변(seams)이 좌우로 꺾이는 가장 큰 폭 (px): 자로 그은 세로줄로 서지 않게
 const BEND_FROM := 70.0  ## 이보다 길게 맞닿은 변만
@@ -25,12 +25,13 @@ var _t := 0.0
 var _mat: ShaderMaterial
 
 
-static func spawn(fx: Node, at: Vector2, p_plates: Array[BrokenGround.Plate]) -> BrokenGroundFx:
+## p_mesh = 미리 짜 둔 그물 (RollingGround.bake).
+static func spawn(fx: Node, at: Vector2, p_plates: Array[BrokenGround.Plate], p_mesh: ArrayMesh = null) -> BrokenGroundFx:
 	if fx == null or not fx.is_inside_tree():
 		return null
 	var decals := GwQuakeGround._decals()
 	var host: Node = decals.get_parent() if decals else fx
-	var g := _make(p_plates)
+	var g := _make(p_plates, p_mesh)
 	_floor(g._mat, fx, at)
 	host.add_child(g)
 	if decals:

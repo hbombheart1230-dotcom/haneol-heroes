@@ -60,9 +60,15 @@ func test_both_forms_roll_once_and_go_away() -> void:
 			run.tick(1.0 / 60.0)
 		assert_float(run.left).is_greater(0.0)
 		assert_int(run._plan.plates.size() if run._plan else 0).is_greater(0)
+		while run.left > 0.07:  # 솟기 몇 틀 앞에 칸도 그물도 다 되어 있다
+			run.tick(1.0 / 30.0)
+		assert_bool(run._begun).is_false()
+		assert_array(run._plan._todo).is_empty()
+		assert_object(run._plan._mesh).is_not_null()
 		while run.left > -0.05:
 			run.tick(1.0 / 60.0)
 		assert_object(run._wave.plates[0]).is_same(run._plan.plates[0])
+		assert_object((run._wave.get_child(0) as MeshInstance2D).mesh).is_same(run._plan._mesh)
 		assert_bool(run._plan._big).is_equal(card != &"")  # 완성은 같은 물결이 낮게 선다
 		var found := ctx.fx.find_children("*", "BrokenGroundFx", true, false)
 		assert_int(found.size()).is_equal(1)

@@ -27,6 +27,7 @@ var _big := true
 var _hole := Rect2()
 var _todo: Array[Vector2i] = []  # 아직 안 본 칸 (가까운 것부터)
 var _begun := false
+var _mesh: ArrayMesh
 
 
 ## reach = 맞는 끝 (px), time = 물결이 끝까지 가는 초, seal = 옥새가 누른 네모 (가운데에서의 px): 그 땅은 안 들린다. mark = 갈라진 땅의 씨앗, big = 번지는 땅.
@@ -77,6 +78,12 @@ func step() -> bool:
 	if hub.is_finite():
 		plates.append(_plate(shape, hub, plates.size()))
 	return true
+
+
+## 칸을 다 본 뒤 그물도 미리 짠다 (한 번만): 판이 많아 물결이 서는 틀에 짜면 무겁다.
+func bake() -> void:
+	if _mesh == null and not plates.is_empty():
+		_mesh = BrokenGroundFx.mesh(plates)
 
 
 ## 바깥 줄: 가장 가까운 이웃 칸을 한 덩어리로 (이어 붙인 둘레의 가운데에서 모든 변이 보일 때만).
@@ -153,7 +160,8 @@ static func roll(ctx: SkillContext, ground: GwQuakeGround, time: float, ready: R
 		pass
 	if r.plates.is_empty():
 		return null
-	var fx := BrokenGroundFx.spawn(ctx.fx, ground.center, r.plates)
+	r.bake()
+	var fx := BrokenGroundFx.spawn(ctx.fx, ground.center, r.plates, r._mesh)
 	if fx:
 		_pace(fx)
 		_last = weakref(fx)
