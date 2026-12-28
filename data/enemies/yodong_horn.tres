@@ -35,17 +35,37 @@ chain_restart = true
 move_tag = &"지2"
 live_anim = &"l1_attack"
 
-[sub_resource type="Resource" id="WakeStroke"]
+[sub_resource type="Resource" id="WakeCurl"]
 script = ExtResource("stroke_set")
 painted = ExtResource("wind_brush")
-max_count = 3
-life = 0.85
-draw_on = 0.16
-dry_frac = 0.35
+max_count = 1
+life = 0.6
+draw_on = 0.1
+dry_frac = 0.45
 width = 54.0
-drift = 0.12
+len_jitter = 0.0
+drift = 0.0
+wobble = 0.0
 opacity = 0.95
-ink = Color(0.0941, 0.1608, 0.2118, 1)
+ink = Color(0.36, 0.53, 0.63, 1)
+mid = Color(0.62, 0.81, 0.9, 1)
+light = Color(0.96, 0.985, 1, 1)
+mid_from = 0.05
+mid_to = 0.4
+
+[sub_resource type="Resource" id="WakePlain"]
+script = ExtResource("stroke_set")
+painted = ExtResource("foot_brush")
+max_count = 2
+life = 0.6
+draw_on = 0.1
+dry_frac = 0.45
+width = 30.0
+len_jitter = 0.0
+drift = 0.0
+wobble = 0.0
+opacity = 0.9
+ink = Color(0.36, 0.53, 0.63, 1)
 mid = Color(0.62, 0.81, 0.9, 1)
 light = Color(0.96, 0.985, 1, 1)
 mid_from = 0.05
@@ -58,10 +78,11 @@ max_count = 10
 life = 0.8
 draw_on = 0.14
 dry_frac = 0.4
-width = 24.0
+width = 22.0
+len_jitter = 0.18
 drift = 0.0
 wobble = 0.0
-opacity = 0.95
+opacity = 0.6
 ink = Color(0.0941, 0.1608, 0.2118, 1)
 mid = Color(0.62, 0.81, 0.9, 1)
 light = Color(0.96, 0.985, 1, 1)
@@ -70,7 +91,8 @@ mid_to = 0.4
 
 [sub_resource type="Resource" id="WakeLook"]
 script = ExtResource("wake_look")
-sound = SubResource("WakeStroke")
+curl = SubResource("WakeCurl")
+plain = SubResource("WakePlain")
 foot = SubResource("WakeFoot")
 
 [sub_resource type="Resource" id="Aura"]
