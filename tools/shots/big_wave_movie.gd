@@ -11,6 +11,7 @@ var _on := false
 var _f := 0
 var _n := 0
 var _wait_t := 0.0
+var _since := 0.0  # 큰 몸 둘이 가까이 있던 초 (넷째 물결의 이름 띠가 지난 뒤부터 담는다)
 var _jumped := false
 var _times := PackedStringArray()
 
@@ -47,6 +48,8 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 	for e: Enemy in bot.enemies():
 		if e.data == null:
 			continue
+		if _a.size() > 4 and e.formation != null:
+			e.health.current = e.health.max  # 줄이 쏘기 전에 베이지 않게
 		if BigCrowdTally.is_big(e):
 			e.health.current = maxi(e.health.current, int(e.health.max * 0.5))
 			near += int(e.global_position.distance_to(bot.player.global_position) < 380.0)
@@ -54,7 +57,8 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 	if _on or w == null or w.number() != want or w.phase == WaveRunner.Phase.GAP:
 		return
 	_wait_t += 1.0 / 60.0
-	if (aiming if _a.size() > 4 else near >= 2) or _wait_t > 45.0:
+	_since += 1.0 / 60.0 if near >= 2 else 0.0
+	if (aiming if _a.size() > 4 else _since > 5.5) or _wait_t > 45.0:
 		_on = true
 		print("[big-movie] starts wave %d after %.1fs big %d" % [w.number(), _wait_t, near])
 
