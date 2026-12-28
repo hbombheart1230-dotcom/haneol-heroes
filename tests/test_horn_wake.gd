@@ -7,8 +7,16 @@ var sp: EnemySpawner
 
 
 func before_test() -> void:
+	var player: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	player.add_child(h)
+	player.hero = load("res://data/heroes/gwanggaeto.tres")
+	add_child(player)
+	player.set_physics_process(false)
 	sp = auto_free(EnemySpawner.new())
 	sp.enemy_scene = ENEMY_SCENE
+	sp.target = player
 	sp.horde_enabled = false
 	sp.difficulty_mode = 2
 	add_child(sp)
