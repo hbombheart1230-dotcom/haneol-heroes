@@ -318,6 +318,7 @@ func _on_ended(result: GameState.Result) -> void:
 func _freeze_result() -> void:
 	ImpactFx.clear_flash(Feedback.instance)  # 멈춘 결과 화면에 걷히던 번짐이 남지 않게
 	ZoneHopFx.clear_zoom(Feedback.instance)  # 착지·마무리 줌이 결과 화면에 남지 않게
+	HurtVignette.clear_all(get_tree())  # 덜 빠진 가장자리 물듦도
 	BossPilsalSky.clear_all(get_tree())  # 필살 먹 하늘도 (멈춤 동안 그대로 두므로 결과 화면에 얼어붙지 않게)
 	get_tree().paused = true
 
