@@ -287,32 +287,35 @@ static func row(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, center
 	var th := maxf(lerpf(18.0, 30.0, float(j) / maxf(r - 1, 1)), 16.0)  # 시안 18 → 30, 겹침은 줄 수와 보이는 셋으로 막는다
 	var sgn := (1.0 if (a - mid).dot(fwd.orthogonal()) > 0.0 else -1.0) * (1.0 if YiCrescentFx.ltr(l, j, dir) else -1.0)  # 긋는 쪽 = 칼끝 표
 	YiCrescentFx._at(ctx, sw.peak_t(), t, func(_parent: Node, age: float) -> void:
-		var n := YiBowStroke.spawn(ctx, s.look.streak_tex, sw, mid, fwd, sgn, sag, 1.0, th)
-		if n == null:
-			return
-		n.cres_th = th
-		n.cres_exp = 0.6
-		n.cres_chord = chord
-		n.cres_t0 = 0.02
-		n.cres_t1 = 0.98
-		n.cres_x0 = 0.02
-		n.cres_x1 = 0.98
-		n.cres_dry = 0.1
-		n.cres_strands = 8
-		n.cres_seed = 10 + j
-		n.cres_chord0_k = 1.0
-		n.arc_half = 0.1
-		n.arc_r = sag
-		n._t = age
+		# 막타와 같은 그리기를 작게 (사용자 12-28): 은백 앞날(14) 아래 남색 몸(th), 한 획, 처음 0.1초는 마름 없이 양끝까지
+		var pair: Array = []
+		for e: Array in [[s.look.streak_tex, th * 0.7, 0.6, 4.0, 0.02, 0.98, 0.02, 0.98, 8, 4], [s.look.final_stroke_tex, th, 0.8, -1.0, 0.14, 0.72, 0.14, 0.72, 8, 3]]:
+			var n := YiBowStroke.spawn(ctx, e[0], sw.duplicate() as SwingStripData, mid, fwd, sgn, sag, 1.0, e[1])
+			if n == null:
+				continue
+			n.cres_th = e[1]
+			n.cres_exp = e[2]
+			n.cres_out = e[3]
+			n.cres_x0 = e[4]
+			n.cres_x1 = e[5]
+			n.cres_t0 = e[6]; n.cres_t1 = e[7]
+			n.cres_chord = chord; n.cres_dry = 0.0
+			n.cres_strands = e[8]
+			n.cres_seed = e[9] * 3 + j
+			n.arc_half = 0.1
+			n.arc_r = sag
+			n.cres_chord0_k = 1.0
+			n._t = age
+			pair.append(n)
 		_recent = _recent.filter(func(o: Variant) -> bool: return is_instance_valid(o) and (o as Node).is_inside_tree())
-		for q in _recent.size():
+		for q in _recent.size():  # 줄마다 두 가닥 (뒤에서부터 q째 줄 = q / 2)
 			var o: YiBowStroke = _recent[_recent.size() - 1 - q]
-			if q < 2:
-				o.cres_mul = [0.78, 0.56][q]
-				o.cres_dry = 0.1 * (q + 2)
+			if q / 2 < 2:
+				o.cres_mul = [0.78, 0.56][q / 2]
+				o.cres_dry = 0.1 * (q / 2 + 2)
 			else:
 				o._t = maxf(o._t, o.sw.draw + o.sw.hold)  # 그 앞 줄은 지금부터 결대로 마른다
-		_recent.append(n))
+		_recent.append_array(pair))
 
 
 ## 33 막타: 순신 앞에서 확 그어져(row_draw 쯤) 짧은 숨 뒤 길이 끝(= 앞날)까지 날아가며 부채 폭이 같은 각으로 넓어지고, 꼬리부터 마른다.
@@ -337,7 +340,6 @@ static func last(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, cente
 		spray(ctx, center, dir, reach, chord, maxf(sw.draw + l.fly_gap + l.fly_time - age, 0.0)))
 
 
-## g = [굵기, 지수, 앞날에서 바깥 px, 그림 x 시작, 끝, 표 x 시작, 끝, 현 몫, 마름, 결 수, 잡음 씨앗]
 static func _fly(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, tex: Texture2D, sw: SwingStripData, center: Vector2, dir: Vector2,
 		side: float, reach: float, age: float, chord: float, g: Array) -> void:
 	var n := YiBowStroke.spawn(ctx, tex, sw.duplicate() as SwingStripData, center, dir, side, reach, 1.0, g[0])
@@ -359,11 +361,11 @@ static func _fly(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, tex: 
 	n.arc_r = reach  # 앞날이 길이 끝(= 부채 맨 앞)에 닿는다
 	var c0 := n.cres_chord * n.cres_chord0_k  # 시작 모양의 처짐 + 70px (양끝이 순신 앞에서 시작해 감싸지 않게)
 	var r0 := crescent_rc(reach, c0)
-	n.fly_r0 = minf(r0 * (1.0 - cos(asin(minf(c0 * 0.5 / r0, 0.9)))) + 95.0, reach)
-	n.fly_t0 = sw.draw + l.fly_gap
-	n.fly_t = l.fly_time
+	n.fly_r0 = minf(r0 * (1.0 - cos(asin(minf(c0 * 0.5 / r0, 0.9)))) + 95.0 + 70.0 * maxf(-dir.y, 0.0), reach)  # 위를 볼 때는 몸 키만큼 더 앞
+	n.fly_t0 = 0.0  # 멈춘 틀 없이 처음 보이는 틀부터 움직인다
+	n.fly_t = sw.draw + l.fly_gap + l.fly_time
 	n._t = age
-	var fly_left := maxf(n.fly_t0 + n.fly_t - age, 0.0)
+	var fly_left := maxf(n.fly_t - age, 0.0)
 	var z := n.z_index
 	var rel := n.z_as_relative
 	n.z_as_relative = false
@@ -374,7 +376,6 @@ static func _fly(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, tex: 
 			n.z_as_relative = rel)
 
 
-## 앞날 원호 반지름 = 현 × 0.528 (막타 3번: 285 / 540). 넓게 벌려도 휨의 비율이 같아 같은 모양이 커진다.
 static func crescent_rc(_reach: float, chord: float) -> float:
 	return maxf(chord * 0.528, chord * 0.5 / 0.9)
 
@@ -386,7 +387,6 @@ static func crescent_front(reach: float, chord: float) -> Array:
 	return [reach, Vector2(reach - back, -x), Vector2(reach - back, x)]
 
 
-## 끝에서 터지는 물방울: 초승달 앞날을 따라 몇 군데 (29의 먹물 방울 그대로, 물빛).
 static func spray(ctx: SkillContext, center: Vector2, dir: Vector2, reach: float, chord: float, delay: float) -> void:
 	if Feedback.instance == null or Feedback.instance.kill_fx == null:
 		return

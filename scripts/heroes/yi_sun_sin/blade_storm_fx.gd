@@ -15,6 +15,9 @@ static func body(ctx: SkillContext, s: BladeStormSkill, dir: Vector2, total: flo
 	var keep := s.body_motion
 	s.body_motion = m
 	var dirs := body_dirs(s, m, dir, total)
+	var trail := BladeTrailFx.of(ctx.player)
+	if trail != null and s.look.crescent != null and s.look.crescent.tex_stroke and not s.is_line():
+		trail.clip(dir, total + 0.3)
 	if not s.is_line() and s.look.crescent != null and s.look.crescent.tex_stroke and m.pull_lead > 0.0:
 		dirs = dirs.slice(0, YiCrescentFx.swings(s, total))  # 휘두름은 줄 수만, 마지막은 당김 (칼이 앞을 지날 때 막타가 떠난다)
 		dirs.append(dir)
