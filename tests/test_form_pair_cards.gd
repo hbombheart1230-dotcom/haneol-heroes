@@ -55,10 +55,10 @@ func test_sweep_is_always_left_and_the_picked_one_comes_back() -> void:
 	assert_bool(get_tree().paused).is_false()
 
 
-## 제 그림 열 장은 모두 있고, 이 가지에 있는 그 패는 변형이나 짝패다 (그려지는 것까지는 사진으로 본다).
+## 제 그림 열한 장은 모두 있고, 이 가지에 있는 그 패는 변형이나 짝패다 (그려지는 것까지는 사진으로 본다).
 func test_own_pictures_belong_to_forms_and_pairs() -> void:
 	var art := FormPairUiData.get_default().art
-	assert_int(art.size()).is_equal(10)
+	assert_int(art.size()).is_equal(11)
 	for id: StringName in art:
 		assert_object(art[id] as Texture2D).override_failure_message(String(id)).is_not_null()
 	for id: String in HEROES:

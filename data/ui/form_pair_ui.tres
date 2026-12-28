@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/icons/forms/pair_wave.png" id="art_pair_wave"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/forms/pair_dragon.png" id="art_pair_dragon"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/forms/pair_ground.png" id="art_pair_ground"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/forms/earth_split.png" id="art_earth_split"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/forms/conq_spread.png" id="art_conq_spread"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/forms/trail_spread.png" id="art_trail_spread"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/forms/pair_noon.png" id="art_pair_noon"]
@@ -18,6 +19,7 @@ art = {
 &"pair_wave": ExtResource("art_pair_wave"),
 &"pair_dragon": ExtResource("art_pair_dragon"),
 &"pair_ground": ExtResource("art_pair_ground"),
+&"earth_split": ExtResource("art_earth_split"),
 &"conq_spread": ExtResource("art_conq_spread"),
 &"trail_spread": ExtResource("art_trail_spread"),
 &"pair_noon": ExtResource("art_pair_noon"),
