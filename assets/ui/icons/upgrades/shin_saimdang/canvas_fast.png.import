@@ -2,6 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://haq3tayu3fqw"
+path="res://.godot/imported/canvas_fast.png-1bebcc45c7275bcee77f93bab9ecb20a.ctex"
 metadata={
 "vram_texture": false
 }
@@ -9,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/ui/icons/upgrades/shin_saimdang/canvas_fast.png"
+dest_files=["res://.godot/imported/canvas_fast.png-1bebcc45c7275bcee77f93bab9ecb20a.ctex"]
 
 [params]
 

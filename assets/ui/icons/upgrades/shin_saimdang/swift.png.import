@@ -2,6 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://c0b8w15ohl2kb"
+path="res://.godot/imported/swift.png-d85dbc7664c7e3fcc5b5ec6df368b628.ctex"
 metadata={
 "vram_texture": false
 }
@@ -9,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/ui/icons/upgrades/shin_saimdang/swift.png"
+dest_files=["res://.godot/imported/swift.png-d85dbc7664c7e3fcc5b5ec6df368b628.ctex"]
 
 [params]
 
