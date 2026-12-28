@@ -39,7 +39,8 @@ static func since(it: Dictionary) -> float:
 ## 남은 진하기 1~0 (순수): 맞는 틀이 가장 진하다. k = 이 그림의 0~1 나이.
 static func left(it: Dictionary, k: float) -> float:
 	var early := float(it.get("early", 0.0))
-	return 1.0 - k if early <= 0.0 else clampf(1.0 - since(it) / maxf(float(it["life"]) - early, 0.001), 0.0, 1.0)
+	var rest := float(it.get("rest", 0.0))  # 더 머무는 초 (StrikeSnap)
+	return 1.0 - k if early <= 0.0 else clampf(1.0 - (since(it) - rest) / maxf(float(it["life"]) - early - rest, 0.001), 0.0, 1.0)
 
 
 ## 맞는 틀에 할 일 (흔들림·바닥 자국): 미리 긋는 중이면 붙잡아 두고, 아니면 바로. now = 붙잡지 않는 것 (층째 움직이는 그림의 겹).
@@ -89,7 +90,7 @@ static func land(e: Enemy, d: EnemyAttackData) -> bool:
 
 ## 미리 긋는 공격인가: 획·그림으로 치는 것만. 돌진은 달리는 몸이 끄는 획이라 몸과 함께, 맞는 순간 터지는 그래픽·디버프 제 그림·화살·이미 미리 긋는 획(before_hit)은 아니다.
 static func fits(e: Enemy, d: EnemyAttackData) -> bool:
-	if d.kind == EnemyAttackData.Kind.SHOOT or d.kind == EnemyAttackData.Kind.CHARGE or BossDebuff.own_art(d) or (BossFrenzySkill.is_move(d) and d.debuff != null) or StrikeLeadData.skips(e, d):
+	if d.kind == EnemyAttackData.Kind.SHOOT or d.kind == EnemyAttackData.Kind.CHARGE or BossDebuff.own_art(d) or (BossFrenzySkill.is_move(d) and d.debuff != null) or StrikeLeadData.skips(e, d) or StrikeLeadData.snaps(e, d):
 		return false
 	var own := EliteBrush.of(e)  # 제 붓 획을 가진 정예·중장: 스스로 맞기 전부터 긋고 땅도 답한다 (두 번 긋지 않게)
 	if own and (EliteBrush.led(own, d) or (own.cut and EliteBrush.slashes(d))):
@@ -159,7 +160,7 @@ func _start() -> void:
 	for c in host.get_children():
 		kids[c] = true
 	var had := {}
-	for l in _layers():
+	for l in layers():
 		had[l] = [l._items.size(), l._strips.size(), l.pieces._sets.size(), l.ground._items.size()]
 	_early = true
 	_later = []
@@ -178,7 +179,7 @@ func _start() -> void:
 			_held.append(c)
 			c.set_process(false)
 			(c as CanvasItem).visible = false
-	for l in _layers():
+	for l in layers():
 		_take(l, had.get(l, [0, 0, 0, 0]))
 	_inside(true)
 
@@ -251,8 +252,11 @@ static func room(d: EnemyAttackData, far: float) -> float:
 
 
 ## 적 그림이 놓이는 층들 (손질 층 ArtTrim 포함).
-func _layers() -> Array[VfxDecals]:
-	var out: Array[VfxDecals] = [EnemyAttackFx.floor_layer()]
+static func layers() -> Array[VfxDecals]:
+	var out: Array[VfxDecals] = []
+	if Feedback.instance == null or Feedback.instance.fx == null:  # 화면 없는 판 (시뮬)
+		return out
+	out.append(EnemyAttackFx.floor_layer())
 	for c in Feedback.instance.fx.get_children():
 		if c is VfxDecals and not out.has(c):
 			out.append(c)
@@ -345,6 +349,7 @@ func _release() -> void:
 		(m[0] as Array).append(m[1])
 	for c in _calls:
 		c.call()
+	StrikeSnap.rest(enemy, data)
 
 
 ## 맞은 뒤: 다 그어진 획은 미리 그은 만큼 그대로 머물렀다가 제 시계로 마른다 (예전보다 일찍 마르지 않게).

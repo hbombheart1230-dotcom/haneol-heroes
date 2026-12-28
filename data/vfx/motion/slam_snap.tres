@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ArtMotionData" format=3]
+
+; 한 번에 내려찍기 (36 낙뢰식, 갈다합 도끼): slam_burst와 같은 터짐인데 벌어지는 동안이 없다 — 맞는 틀에 이미 제 크기(105%), 0.1초 버틴 뒤 같은 길로 튄다.
+[ext_resource type="Script" path="res://scripts/data/art_motion_data.gd" id="1_m"]
+
+[resource]
+script = ExtResource("1_m")
+from = 1.05
+open = 1.05
+open_time = 0.1
+out = 1.45
+fly = 0.5
+lift = 34.0
+scatter_from = 0.9

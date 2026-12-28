@@ -1,12 +1,15 @@
 class_name BossCageView
 extends Node2D
 ## 방패 우리 그림 (29, BossCage): 큰 쇠 방패가 위에서 차례로 떨어져 박히고 → 맞으면 번쩍·금 → 넘어지면 바깥으로 눕는다. 풀리면 모두 바깥으로 눕는다.
+## 36 (한 방의 박자): 뒤쪽 방패는 치기 DROP초 전에 떨어지기 시작해 맞는 틀에 박히고, 앞쪽(예고 원과 영웅을 가리는 쪽)은 맞는 틀부터 뒤따라 쾅쾅 닫힌다.
+##   안 맞았으면 떨어진 방패만 박히자마자 바깥으로 눕는다 (아무것도 안 막는다). 가두는 때·예고 길이는 그대로.
 ## 그림 없이 셰이더 하나 (cage_shield), 그리기 셋: 몸 뒤 방패 · 몸 앞 방패 · 틈을 가리키는 붓 화살촉.
 
 const SHADER := preload("res://shaders/cage_shield.gdshader")
 const TALL := 116.0
 const DROP := 0.13  ## 떨어지는 시간
 const LAG := 0.016  ## 방패마다 늦게
+const FRONT := Vector2(0.05, 0.012)  ## 앞쪽 방패: 떨어지는 시간 · 하나마다 늦게 (맞는 틀부터)
 const DUST_TIME := 0.42
 const FROM := 330.0  ## 떨어지는 높이
 const TOPPLE := 0.34
@@ -31,7 +34,9 @@ var _shut := false
 var _fell := PackedFloat32Array()  # 방패마다 넘어지기 시작한 때 (-1 = 서 있음)
 var _hit := PackedFloat32Array()  # 마지막 맞은 때
 var _thud := false
+var _rang := false
 var _gone := -1.0
+var _led := false  # 치기 전부터 떨어지는 중
 
 
 static func material_of() -> ShaderMaterial:
@@ -71,17 +76,52 @@ func shut(c: BossCage, p: Player) -> void:
 	cage = c
 	hero = weakref(p)
 	hint = BossDebuff.hint(boss.get_ref() as Enemy)
-	_t = 0.0
+	_t = DROP if _led else 0.0
 	_shut = true
-	for i in c.angles.size():
+	_clear_marks()
+
+
+func _clear_marks() -> void:
+	_fell.clear()
+	_hit.clear()
+	for i in cage.angles.size():
 		_fell.append(-1.0)
 		_hit.append(-9.0)
 
 
-## 안 맞았다: 방패는 떨어지지 않는다.
+## 치기 DROP초 전: 맞으면 설 자리로 뒤쪽 방패가 떨어지기 시작한다.
+func _lead(e: Enemy) -> void:
+	var p := MetaRef.valid(e.target) as Player
+	var a := e.attack
+	if p == null or a.data.debuff == null or StrikeLeadData.skips(e, a.data) or a.strike_left() > DROP \
+			or p.global_position.distance_to(a.target_point) >= a.data.debuff.cage_px:  # 멀리 비킨 영웅에게는 안 떨어진다
+		return
+	cage = BossCage.new()
+	cage.plan(e, a.data.debuff, p, int(e.get_meta(BossDebuff.SERIAL, 0)) + 1)
+	_led = true
+	_t = DROP - a.strike_left()
+	_clear_marks()
+
+
+## 방패 i가 떨어지기 시작하는 때 · 떨어지는 시간.
+func _fall_of(i: int) -> Vector2:
+	if not _led:
+		return Vector2(LAG * i, DROP)
+	return Vector2(DROP + FRONT.y * i, FRONT.x) if sin(cage.angles[i]) > 0.0 else Vector2(0.0, DROP)
+
+
+## 안 맞았다: 아직 안 떨어진 방패는 안 떨어지고, 떨어진 것은 박히자마자 눕는다.
 func miss(_at: Vector2) -> void:
-	if not _shut:
+	if _shut:
+		return
+	if not _led:
 		queue_free()
+		return
+	_t = DROP
+	_shut = true
+	_gone = _t
+	for i in _fell.size():
+		_fell[i] = _t + 0.03 if _fall_of(i).x < _t else -99.0
 
 
 ## 방패 i가 맞았다 (down = 넘어짐).
@@ -108,14 +148,22 @@ func _process(delta: float) -> void:
 	_t += delta
 	if not _shut:
 		var e := boss.get_ref() as Enemy
-		if e == null or e.attack == null or (e.attack.state != EnemyAttack.State.WINDUP and _t > 0.1) or e.attack.windup_serial != _serial:
+		if e == null or e.attack == null or (e.attack.state != EnemyAttack.State.WINDUP and (_t > 0.1 or _led)) or e.attack.windup_serial != _serial:
 			queue_free()
+			return
+		if not _led:
+			_lead(e)
+		elif cage:
+			queue_redraw()
 		return
 	if not _thud and _t >= DROP:
 		_thud = true
 		if Feedback.instance:
-			Feedback.instance.play(&"e_heavy", 0.0, 0.8)
 			Feedback.instance.add_trauma(0.45, Vector2.DOWN)
+	if not _rang and _t >= DROP + (FRONT.x if _led else 0.0):  # 내려찍는 소리 다음에 방패 닫히는 소리
+		_rang = true
+		if Feedback.instance and _gone < 0.0:
+			Feedback.instance.play(&"e_heavy", 0.0, 0.8)
 	if boss.get_ref() == null:
 		open()
 	if _gone >= 0.0 and _t - _gone > TOPPLE + 0.15:
@@ -141,7 +189,7 @@ func _draw() -> void:
 
 ## 방패들을 삼각형 한 묶음으로. front = 가운데보다 앞(아래)에 선 것.
 func _paint(c: CanvasItem, front: bool) -> void:
-	if not _shut or cage == null:
+	if cage == null:
 		return
 	var pts := PackedVector2Array()
 	var uvs := PackedVector2Array()
@@ -156,7 +204,8 @@ func _paint(c: CanvasItem, front: bool) -> void:
 		var fall := clampf((_t - _fell[i]) / TOPPLE, 0.0, 1.0) if _fell[i] >= 0.0 else 0.0
 		if fall >= 1.0:
 			continue
-		var k := clampf((_t - LAG * i) / DROP, 0.0, 1.0)
+		var when := _fall_of(i)
+		var k := clampf((_t - when.x) / when.y, 0.0, 1.0)
 		var foot := cage.center + way * cage.d.cage_px + Vector2(0, -FROM * (1.0 - k * k))
 		var tan := way.orthogonal()
 		if tan.x < 0.0:
@@ -168,7 +217,7 @@ func _paint(c: CanvasItem, front: bool) -> void:
 		var full := maxf(BossDebuffData.at(cage.d.shield_hits, 1), 1.0)
 		var col := Color(fposmod(i * 0.37 + 0.11, 1.0), clampf(1.0 - cage.hp[i] / full, 0.0, 1.0) if _hit[i] >= 0.0 else 0.0, jolt, minf(k * 4.0, 1.0) * (1.0 - smoothstep(0.6, 1.0, fall)))
 		var base := cage.center + way * cage.d.cage_px
-		var since := _t - LAG * i - DROP
+		var since := _t - when.x - when.y
 		_blob(pts, uvs, cols, idx, base + Vector2(9, 5), Vector2(absf(half.x) * 2.9, 44.0 + absf(half.y) * 1.8), Color(col.r, 0.0, 0.0, 0.8 * k * k * (1.0 - fall)))
 		if since > 0.0 and since < DUST_TIME:
 			var u := since / DUST_TIME

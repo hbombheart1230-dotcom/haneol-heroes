@@ -9,6 +9,12 @@ static var _made: StrikeLeadData
 
 ## 쓰는 기술: "적 이름/기술 이름", 이름 없는 기술은 "적 이름/종류/반지름/길이" (key).
 @export var moves: PackedStringArray = PackedStringArray()
+## 그 가운데 미리 긋지 않고 맞는 틀에 한 번에 터지는 큰 내려찍기 (낙뢰식, StrikeSnap).
+@export var snap: PackedStringArray = PackedStringArray()
+## 그 땅의 답: 튀는 조각의 종류 (GroundHitData.kinds).
+@export var snap_floor: StringName = &"ice"
+## 맞은 뒤 마르기 시작을 늦추는 초 (열쇠 → 초). 징 둘째 물결 0.15 = 맞은 뒤 10틀쯤까지 꽉 차고 12틀에 고리 모양이 남는 값 (0.067은 12틀에 조각만).
+@export var linger: Dictionary = {}
 
 var every := false  ## 시험용: 목록과 상관없이 모두
 var _set: Dictionary = {}
@@ -31,3 +37,12 @@ static func key(e: Enemy, d: EnemyAttackData) -> String:
 ## 이 기술은 예전 그대로인가.
 static func skips(e: Enemy, d: EnemyAttackData) -> bool:
 	return e == null or e.data == null or d == null or not (data().every or data()._set.has(key(e, d)))
+
+
+## 맞는 틀에 한 번에 터지는 기술인가.
+static func snaps(e: Enemy, d: EnemyAttackData) -> bool:
+	return not data().snap.is_empty() and e != null and e.data != null and d != null and data().snap.has(key(e, d))
+
+
+static func linger_of(e: Enemy, d: EnemyAttackData) -> float:
+	return float(data().linger.get(key(e, d), 0.0)) if e != null and e.data != null and d != null else 0.0

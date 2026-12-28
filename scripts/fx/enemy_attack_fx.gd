@@ -207,7 +207,7 @@ static func _tier_of(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet) -> int:
 static func strike(e: Enemy) -> void:
 	var d := e.attack.data
 	PilsalCam.boss_strike(e, d); HardFx.strike(e, d)  # 필살 마지막 칼 당김 (PilsalCamData), 어려움의 하나 더
-	if not StrikeLead.land(e, d): draw(e, d)  # 맞기 전부터 그어 둔 획이 있으면 그것 (35)
+	if not StrikeLead.land(e, d): StrikeSnap.draw(e, d)  # 맞기 전부터 그어 둔 획이 있으면 그것 (35)
 	SlamBeat.answer(e, d)
 
 ## 치는 그림 (판정·예고와 무관). 맞기 직전에 StrikeLead가 미리 부르기도 한다 — 맞는 틀에 할 일은 StrikeLead.at_hit로.
