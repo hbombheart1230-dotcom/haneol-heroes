@@ -91,7 +91,7 @@ static func fits(e: Enemy, d: EnemyAttackData) -> bool:
 	if own and (EliteBrush.led(own, d) or (own.cut and EliteBrush.slashes(d))):
 		return false
 	var fx: EnemyFxSet = EliteBrush.dressed(e.data.attack_fx, d) if e.data else null
-	if fx == null or PilsalThreat.hides_tell(e.attack) or LassoSnareFx._of(e, d) != null or RoadFx.of(fx, d) != null:
+	if fx == null or PilsalThreat.hides_tell(e.attack) or LassoSnareFx._of(e, d) != null or FirePool.of(d) != null or RoadFx.of(fx, d) != null:
 		return false
 	var b := BossElementFx.band_brush(fx, d)
 	if b != null and b.before_hit:

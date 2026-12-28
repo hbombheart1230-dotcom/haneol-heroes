@@ -212,7 +212,7 @@ static func strike(e: Enemy) -> void:
 
 ## 치는 그림 (판정·예고와 무관). 맞기 직전에 StrikeLead가 미리 부르기도 한다 — 맞는 틀에 할 일은 StrikeLead.at_hit로.
 static func draw(e: Enemy, d: EnemyAttackData) -> void:
-	if BossFrenzySkillFx.strike(e) or PushStrokeFx.strike(e, d) or BossElementFx.brush_band(e, d) or BladeCutFx.strike(e, d) or EliteBrush.strike(e, d): return  # 광폭 새 기술: 제 붓 획만 (12-23)
+	if BossFrenzySkillFx.strike(e) or PushStrokeFx.strike(e, d) or BossElementFx.brush_band(e, d) or BladeCutFx.strike(e, d) or EliteBrush.strike(e, d) or FirePool.strike(e, d): return  # 광폭 새 기술: 제 붓 획만 (12-23)
 	var fx := EliteBrush.dressed(_fx_of(e), d)
 	var s := pick(d, fx, EnemyFxSet.Slot.STRIKE)
 	var i := BossElementFx.donut_fit(pick(d, fx, EnemyFxSet.Slot.IMPACT), d, fx.boost() if fx else 1.0)

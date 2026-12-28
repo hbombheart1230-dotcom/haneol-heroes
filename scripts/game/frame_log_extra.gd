@@ -8,7 +8,7 @@ extends RefCounted
 ## 디버그 빌드에서만 나오고, 값이 없으면 빈칸.
 
 ## FrameLogBook.SLOW_COLUMNS 뒤쪽 칸과 같은 차례.
-const COLUMNS := "boss_anim,boss_frame,anim_first,telegraphs,marks,skill,skill_ago,proc_ms,phys_ms,rest_ms,render_cpu_ms,render_gpu_ms,tex_mb,voices"
+const COLUMNS := "boss_anim,boss_frame,anim_first,telegraphs,marks,skill,skill_ago,proc_ms,phys_ms,rest_ms,render_cpu_ms,render_gpu_ms,tex_mb,voices,hand,hand_ids,first_pics"
 ## 이 동작이 이 판에서 처음 나온 뒤 이만큼(초) 안의 느린 틀을 '처음'으로 센다.
 const FIRST_WINDOW := 1.0
 
@@ -115,4 +115,27 @@ func values(ms: float = 0.0) -> Array:
 		"%.1f" % cpu if cpu > 0.0 else "", "%.1f" % gpu if gpu > 0.0 else "",
 		"%.0f" % (Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0),
 		voices,
+		_hand_kind(), _hand_ids(), "|".join(PickFirstDraw.drawn),
 	]
+
+
+## 떠 있는 패 손 종류 (보통·변형·짝패·큰 고르기), 없으면 빈 칸.
+func _hand_kind() -> String:
+	var sc: SealChoice = _main.seal_choice
+	if sc == null or not sc.is_open():
+		return ""
+	if sc.choices.any(FormPairArt.is_form):
+		return "변형"
+	if sc.choices.any(FormPairArt.is_pair):
+		return "짝패"
+	return "큰고르기" if sc.major else "보통"
+
+
+func _hand_ids() -> String:
+	var sc: SealChoice = _main.seal_choice
+	if sc == null or not sc.is_open():
+		return ""
+	var ids := PackedStringArray()
+	for u in sc.choices:
+		ids.append(String(u.id))
+	return "|".join(ids)

@@ -14,10 +14,11 @@ class Man:
 	var drift: float  ## 빠져나가며 위아래로 벌어지는 빠르기 (px/초): 한 덩어리로 뭉쳐 나가지 않게
 	var need: float  ## 끝나기 전에 화면을 벗어나려면 필요한 빠르기 (px/초)
 	var hit_u: float  ## 칼이 닿는 때
+	var body: int  ## 시트의 줄: 어느 군사인가 (칼 · 창 · 큰 칼). 위아래로 이웃한 둘은 늘 다르다
 	var target: bool  ## 앞에 진짜 적이 있나. 없으면 찌르지 않고 그대로 가로질러 달린다 (헛찌르기 없음)
 
 
-## foes = 화면 안 졸병 자리들. 군사는 양쪽에 반씩 나뉘어 제 쪽 적을 하나씩 맡고, 남으면 둘째로 거들고(적마다 하나), 그래도 남으면 빈 높이로 달려 나간다.
+## foes = 화면 안 졸병 자리들. 군사는 양쪽에 반씩 나뉘어 제 쪽 적을 하나씩 맡고(높이가 한 몸만큼 떨어진 적만, 나머지도 판정은 획이 맡는다), 남으면 빈 높이로 달려 나간다.
 ## leads = 화면 안 정예·중장: 양쪽에서 한 명씩 붙어 큰 타(u = 0)에 친다 (피해가 들어가는 때).
 static func make(d: AmbushSceneData, sweep: SetPieceSweepData, foes: Array[Vector2], size: Vector2, leads: Array[Vector2] = []) -> Array[Man]:
 	var rng := RandomNumberGenerator.new()
@@ -28,8 +29,8 @@ static func make(d: AmbushSceneData, sweep: SetPieceSweepData, foes: Array[Vecto
 	for g in 2:
 		var side := 1.0 if g == 0 else -1.0
 		var s := sweep.strokes[g]
-		var mine := foes.filter(func(p: Vector2) -> bool: return (p.x < size.x * 0.5) == (g == 0))
-		mine.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.y < b.y)
+		var mine: Array[Vector2] = foes.filter(func(p: Vector2) -> bool: return (p.x < size.x * 0.5) == (g == 0))
+		mine = spaced(mine, d.gap.y, leads)
 		var strong := leads.slice(0, 3)
 		while mine.size() + strong.size() > per:  # 너무 많으면 고르게 솎는다 (나머지도 판정은 획이 맡는다)
 			mine.remove_at(rng.randi_range(0, mine.size() - 1))
@@ -37,12 +38,8 @@ static func make(d: AmbushSceneData, sweep: SetPieceSweepData, foes: Array[Vecto
 		for k in per:
 			var m := Man.new()
 			m.side = side
-			m.target = k < first + mine.size()
-			if k >= first and m.target:  # 거드는 군사: 같은 적의 비스듬한 뒤에서 한 박 늦게
-				m.foe = mine[k - first]
-				m.hit = m.foe + Vector2(-side * d.stand_off * 1.2, 46.0 if m.foe.y < size.y * 0.5 else -40.0)
-				m.hit_u = sweep.land_u(m.foe, size) + rng.randf_range(0.06, 0.12)
-			elif k >= mine.size() and m.target:
+			m.target = k < first
+			if k >= mine.size() and m.target:
 				m.foe = strong[k - mine.size()]
 				m.hit = m.foe + Vector2(-side * d.stand_off * 1.25, 6.0)
 				m.hit_u = 0.0
@@ -58,7 +55,7 @@ static func make(d: AmbushSceneData, sweep: SetPieceSweepData, foes: Array[Vecto
 			m.from = Vector2(-d.hide_out if g == 0 else size.x + d.hide_out, m.hit.y + rng.randf_range(-46.0, 46.0))
 			if not m.target:
 				m.from.y = m.hit.y
-			m.go_u = minf(s.from_u - 0.1 + rng.randf() * d.burst_wait * (1.0 if m.target else 3.0), m.hit_u - 0.2)
+			m.go_u = minf(s.from_u - 0.1 + rng.randf() * d.burst_wait * (1.0 if m.target else 2.0), m.hit_u - 0.2)
 			if m.hit_u >= 0.0:  # 정예를 맡은 군사는 조금 늦게 나와 큰 타에 맞춘다
 				m.go_u = -0.62 + rng.randf() * d.burst_wait
 			var left := size.x - m.hit.x if g == 0 else m.hit.x
@@ -74,22 +71,34 @@ static func _fan(d: AmbushSceneData, men: Array[Man], size: Vector2) -> void:
 	row.sort_custom(func(a: Man, b: Man) -> bool: return a.hit.y < b.hit.y)
 	for k in row.size():
 		var y := lerpf(d.lane.x, d.lane.y, (k + 0.5) / row.size()) * size.y
+		row[k].body = k % 3
 		row[k].drift = clampf((y - row[k].hit.y) / 0.45, -300.0, 300.0)
 
 
-## 발끼리 gap(px)보다 가까우면 위아래로 벌릴 양 (낱마다). 앞뒤 차례는 그대로.
-static func apart(at: PackedVector2Array, gap: float) -> PackedFloat32Array:
+## 위에서부터 높이가 step 넘게 떨어진 적만 고른다: 군사가 위아래로 포개 서지 않게.
+static func spaced(foes: Array[Vector2], step: float, leads: Array[Vector2] = []) -> Array[Vector2]:
+	var row := foes.duplicate()
+	row.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.y < b.y)
+	var out: Array[Vector2] = []
+	for p in row:
+		if (out.is_empty() or p.y - out[-1].y >= step) and not leads.any(func(q: Vector2) -> bool: return absf(q.y - p.y) < step * 0.5):
+			out.append(p)
+	return out
+
+
+## 폭 gap.x 안에 든 둘은 높이가 gap.y 가까이 떨어지게 위아래로 벌릴 양 (낱마다, 타원). 앞뒤 차례는 그대로.
+static func apart(at: PackedVector2Array, gap: Vector2) -> PackedFloat32Array:
 	var push := PackedFloat32Array()
 	push.resize(at.size())
-	for pass_i in 12:
+	for pass_i in 20:
 		var moved := false
 		for i in at.size():
 			for k in range(i + 1, at.size()):
 				var dx := at[k].x - at[i].x
-				if absf(dx) >= gap:
+				if absf(dx) >= gap.x:
 					continue
 				var dy := (at[k].y + push[k]) - (at[i].y + push[i])
-				var short := sqrt(gap * gap - dx * dx) - absf(dy)
+				var short := gap.y * sqrt(1.0 - dx * dx / (gap.x * gap.x)) - absf(dy)
 				if short <= 0.01:
 					continue
 				var way := 1.0 if at[k].y >= at[i].y else -1.0

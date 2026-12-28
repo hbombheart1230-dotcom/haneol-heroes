@@ -68,7 +68,7 @@ func test_the_seal_grows_with_the_wide_cards() -> void:
 	var last := 0.0
 	for wide in 4:
 		var now := ConquerorSealFx.size_at(d, SkillRows.level_for(wide, 0))
-		assert_float(now).is_greater(last)
+		assert_float(now).override_failure_message("%d장: 앞 장보다 눈에 띄게 (열에 하나 넘게) 크다" % wide).is_greater(last * 1.1)
 		last = now
 	assert_float(ConquerorSealFx.STAY).is_greater_equal(0.4)  # 마지막 쾅 뒤에 글자가 읽힐 만큼 남는다 (메인 12-27)
 

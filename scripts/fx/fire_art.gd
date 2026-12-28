@@ -6,8 +6,8 @@ extends RefCounted
 const SHADER := preload("res://shaders/ground_fire.gdshader")
 const PALETTE := preload("res://data/vfx/flow/grass_fire_palette.tres")
 
-enum Kind { GROUND, FLAME, WISP }
-const CODE := [0.0, 0.75, 1.0]  ## 셰이더가 읽는 종류
+enum Kind { GROUND, FLAME, WISP, POOL }
+const CODE := [0.0, 0.75, 1.0, 0.5]  ## 셰이더가 읽는 종류
 ## 불길 표시: 오므라드는 옆.
 const LEFT := 1
 const RIGHT := 2
@@ -40,6 +40,12 @@ func clear() -> void:
 ## 땅 한 칸 (가운데 at, 한 변 cell): 겹치지 않게 칸 넓이 그대로. 모양은 셰이더가 표에서 읽는다.
 func ground(at: Vector2, cell: float) -> void:
 	_quad(Rect2(at - Vector2(cell, cell) * 0.5, Vector2(cell, cell)), Rect2(0, 0, 1, 1), Kind.GROUND, 1.0, 0, 0.0)
+
+
+## 둥근 불난 자리 하나 (FirePool, 35): 가운데가 원점, 재질의 cell = 반지름, pool = 번진 정도·꺼진 정도.
+func pool(radius: float, seed: float) -> void:
+	var r := Rect2(-Vector2.ONE * (radius + 14.0), Vector2.ONE * (radius + 14.0) * 2.0)
+	_quad(r, r, Kind.POOL, 1.0, 0, seed)
 
 
 ## 불길 한 줄: 밑동 가운데 base, 너비 wide, 키 tall.

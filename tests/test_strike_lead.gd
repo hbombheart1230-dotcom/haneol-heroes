@@ -127,7 +127,7 @@ func test_breath_holds_at_the_top_only() -> void:
 ## 제 붓 획(EliteBrush)을 가진 정예·중장과 돌진은 여기서 또 긋지 않는다: 어느 기술도 두 길이 함께 걸리지 않는다.
 func test_never_two_leads_for_one_move() -> void:
 	var led := 0
-	for id in ["waegun_elite", "waegun_gunner_captain", "waegun_captain", "myeong_shadow", "my_raid_warrior"]:
+	for id in ["waegun_elite", "waegun_gunner_captain", "waegun_captain", "myeong_shadow", "myeong_inferno", "my_raid_warrior"]:
 		var e: Enemy = ENEMY_SCENE.instantiate()
 		e.data = load("res://data/enemies/%s.tres" % id)
 		add_child(auto_free(e))
@@ -136,7 +136,7 @@ func test_never_two_leads_for_one_move() -> void:
 		for d: EnemyAttackData in e.data.patterns + [e.data.attack]:
 			if d == null:
 				continue
-			if EliteBrush.led(own, d) or d.kind == EnemyAttackData.Kind.CHARGE:
+			if EliteBrush.led(own, d) or d.kind == EnemyAttackData.Kind.CHARGE or FirePool.of(d):
 				led += 1
 				assert_bool(StrikeLead.fits(e, d)).override_failure_message("%s %s" % [id, d.resource_path]).is_false()
 	assert_int(led).is_greater(0)
