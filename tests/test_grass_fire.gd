@@ -210,7 +210,7 @@ func test_ash_alpha_and_every_fire_fades_before_regrow() -> void:
 	assert_int(n).is_greater(0)
 
 
-## 30: 그림의 자리 = 데는 칸. 땅은 칸을 셰이더의 OUT(12px) 안에서만 넘고, 불길의 밑동은 칸 안이며, 모두 한 묶음이다 (칸 수와 상관없이 그리기 한 번).
+## 30: 그림의 자리 = 데는 칸. 땅은 칸을 셰이더의 OUT(28px) 안에서만 넘고, 불길의 밑동은 칸 안이며, 모두 한 묶음이다 (칸 수와 상관없이 그리기 한 번).
 func test_fire_picture_sits_on_the_burning_cells() -> void:
 	var f := _setup(_line_fire())
 	var h := f.host

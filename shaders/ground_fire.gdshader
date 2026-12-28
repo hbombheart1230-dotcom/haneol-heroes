@@ -19,7 +19,7 @@ varying flat vec4 open;
 varying vec2 wp;
 
 const float TONGUE = 32.0;  // 불 혀 하나의 너비 (px)
-const float PUSH = 9.0;  // 불난 자리를 바깥으로 이만큼 넓혀 깎인 모서리의 몫을 갚는다 (px)
+const float PUSH = 13.0;  // 불난 자리를 바깥으로 이만큼 넓혀 깎인 모서리의 몫을 갚는다 (px)
 const float WAVE = 20.0;  // 가장자리의 큰 굽이 (px, 물결 하나 190px쯤): 곧은 변의 가운데도 안팎으로 휜다. 안쪽으로는 절반만
 const float BITE = 20.0;  // 맞는 칸 안으로 파이는 끝 (px): 볼록한 모서리에서만 여기까지 간다
 const float OUT = 28.0;  // 맞는 칸을 넘는 끝 (px): 오목한 모서리를 메우는 몫
@@ -121,12 +121,12 @@ vec4 ground() {
 	float soot = smoothstep(-26.0, 6.0, d + (bit - 0.5) * 22.0) * smoothstep(0.34, 0.66, hair * 0.65 + bit * 0.35) * smoothstep(0.0, 0.12, sum.r);
 	soot = max(soot, smoothstep(-4.0 - 8.0 * bit, 8.0 + 8.0 * bit, d) * smoothstep(0.0, 0.12, sum.r));
 	o = over(o, ink_col.rgb, soot * 0.52);  // 데지 않는 바깥 테는 여기까지만: 불빛은 아래에서 데는 칸 안에만 (37)
-	float deep = own * smoothstep(-3.0, 9.0, to_off + (bit - 0.5) * 12.0);  // 데는 칸의 안쪽
-	float cover = smoothstep(-3.0 - 7.0 * bit, 3.0 + 6.0 * bit, d) * max(deep, 0.15 * own);  // 번지는 폭만 넓히고 가운데는 전과 같은 자리: 데는 자리에서 불이 안 보이지 않게
+	float deep = own * smoothstep(0.0, 9.0, to_off * (0.5 + bit));  // 데는 칸의 안쪽: 칸 끝에서 0이라 칸 줄에서 짙기가 튀지 않는다
+	float cover = smoothstep(-3.0 - 7.0 * bit, 3.0 + 6.0 * bit, d) * deep;  // 번지는 폭만 넓히고 가운데는 전과 같은 자리: 데는 자리에서 불이 안 보이지 않게
 	if (cover > 0.0) {
 		float calm = 1.0 - 0.75 * clamp(sum.a / max(sum.r, 0.2), 0.0, 1.0);
-		calm *= smoothstep(0.0, 8.0, to_off - 26.0 * smoothstep(0.35, 0.65, big(wp * 0.012 + 0.5)));  // 숯불은 칸 끝에서 들쭉날쭉 물러난다: 불빛이 칸 줄을 드러내지 않게
-		calm *= clamp(live / max(sum.r, 0.05) * 1.3 - 0.3, 0.35, 1.0);  // 꺼져 가는 칸은 숯불이 어둡다 (끝까지 조금은 남아 데는 자리로 읽힌다)
+		calm *= smoothstep(0.0, 8.0, to_off - 10.0 * smoothstep(0.35, 0.65, big(wp * 0.012 + 0.5)));  // 숯불은 칸 끝에서 들쭉날쭉 물러난다: 불빛이 칸 줄을 드러내지 않게
+		calm *= clamp((live + 0.5 * has.y) / max(sum.r + has.y, 0.05) * 1.3 - 0.3, 0.35, 1.0);  // 꺼져 가는 칸은 숯불이 어둡다 (끝까지 조금은 남아 데는 자리로 읽힌다)
 		vec3 c = mix(ink_col.rgb * 0.55, ink_col.rgb * 1.5, smoothstep(0.35, 0.75, hair));
 		float slow = big(wp * 0.006);
 		float beat = 0.55 + 0.45 * sin(t * 2.6 + slow * 30.0);
