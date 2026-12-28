@@ -1,0 +1,133 @@
+extends SetPiecePainter
+## 만주 고구려 기병 돌격 (33, CavalrySceneData): 쐐기 끝이 판정 획(strokes[0])의 머리를 따라 왼쪽 → 오른쪽으로 달리고,
+## 말은 저마다 다른 칸·박자·크기·빛깔·자리로 그 뒤에 줄줄이 달린다 (SetPieceCrowd: 한 장 시트, 그리기 한 번). 때는 판정과 같다.
+## 말 아래에 발굽 흙먼지(말마다 튀는 덩이)와 뒤로 길게 남는 두 줄 먼지, 위에 쪽빛 깃발(머리 셋·뒤 둘)과 앞으로 겨눈 창끝.
+
+var d: CavalrySceneData
+var _crowd: SetPieceCrowd
+var _slots := PackedVector2Array()  ## 말마다 쐐기 안 자리 (x = 앞머리 뒤로 화면 폭 몫 음수, y = 높이 몫)
+var _order: Array[int] = []  ## 위쪽 말부터 (아래 말이 앞에 겹침)
+var _dust := SetPieceBatch.new()
+var _trail := SetPieceBatch.new()
+var _lances := SetPieceBatch.new()
+var _shook := false
+
+
+func _init(owner_show: Node2D) -> void:
+	super(owner_show)
+	d = owner_show.data.scene as CavalrySceneData
+	_crowd = SetPieceCrowd.new(d.crowd, d.seed_value)
+	_make_slots()
+
+
+func begin() -> void:
+	super()
+	_shook = false
+
+
+func _make_slots() -> void:
+	_slots.clear()
+	var r := 0
+	for row in d.rows:
+		var gap := d.lane_gap + r * d.lane_grow
+		for j in row:
+			var y := (j - (row - 1) * 0.5) * gap
+			_slots.append(Vector2(-r * d.row_gap - absf(y) * d.tip_back, y))
+		r += 1
+	_order.clear()
+	for i in mini(_slots.size(), d.crowd.count):
+		_order.append(i)
+	_order.sort_custom(func(a: int, b: int) -> bool: return _slots[a].y < _slots[b].y)
+
+
+## 이 말이 u 때에 발을 딛는 자리 (월드). 앞머리 = 판정 획의 머리를 달리는 쪽으로 그대로 이어 간 자리.
+func foot(i: int, u: float, v: Rect2) -> Vector2:
+	var s := sweep().strokes[0]
+	var head := _head(s, u, v.size)
+	var slot := _slots[i]
+	var fwd := (head.x - s.at(0.0, v.size).x) / v.size.x  # 지금까지 나아간 화면 폭 몫
+	return v.position + head - Vector2(d.nose_back, 0.0) + Vector2(slot.x + (_crowd.speed[i] - 1.0) * fwd * d.drift * 4.0 + _crowd.shift[i].x / v.size.x, slot.y + _crowd.shift[i].y / v.size.y) * v.size
+
+
+## 획의 머리: 끝점 안은 판정과 같고, 끝점을 지난 뒤는 같은 빠르기로 그대로 나간다 (꼬리가 다 빠질 때까지).
+func _head(s: SetPieceStroke, u: float, size: Vector2) -> Vector2:
+	var a := s.at(0.0, size)
+	var b := s.at(1.0, size)
+	return a + (b - a) * ((u - s.from_u) / maxf(s.to_u - s.from_u, 0.001))
+
+
+func paint(_part: int) -> void:
+	var u: float = show.u
+	var v := view()
+	var t := u + warn()
+	var s := sweep().strokes[0]
+	var head := v.position + _head(s, u, v.size)
+	if not _shook and head.x >= v.get_center().x:  # 머리가 화면 가운데에 닿는 순간 한 번 흔들림
+		_shook = true
+		if Feedback.instance and d.shake > 0.0:
+			Feedback.instance.add_trauma(d.shake, Vector2.RIGHT)
+	_paint_trails(u, v)
+	_paint_dust(u, v, t)
+	_crowd.open()
+	_lances.open()
+	for i in _order:
+		var at := foot(i, u, v)
+		if at.x < v.position.x - 330.0 or at.x > v.end.x + 330.0:
+			continue
+		var sc: float = _crowd.scale[i]
+		var bounce := Vector2(0.0, -d.hop * absf(sin(t * _crowd.d.fps * _crowd.pace[i] * 0.55 + i)))
+		if d.shadow:
+			show._cv.draw_texture_rect(d.shadow, Rect2(at - d.shadow_size * sc * 0.5 + Vector2(0, 6), d.shadow_size * sc), false, d.shadow_color)
+		var n: int = d.horse_rows[i % d.horse_rows.size()] * _crowd.d.cells.x + _crowd.cell(i, t)
+		var cs: Vector2 = _crowd.d.size * sc
+		_crowd.quad(n, Transform2D(0.0, at + bounce), Rect2(-_crowd.d.foot * cs, cs), Color.WHITE)
+		if i < 3:
+			_lance(at + bounce, sc)
+	_crowd.flush(show._cv)
+	_lances.flush(show._cv, d.lance_tex)
+
+
+## 말마다 튀는 흙 덩이: 발굽 자리에서 떠나 뒤(왼쪽)·위로 날다 가라앉는다. 월드에 서 있는 덩이라 말이 앞으로 가면 뒤에 남는다.
+func _paint_dust(u: float, v: Rect2, t: float) -> void:
+	if d.dust_tex == null:
+		return
+	_dust.open()
+	var n: int = d.dust_per_horse
+	for i in _order:
+		for j in n:
+			var ph := fposmod(t / d.dust_life + float(j) / n + i * 0.37, 1.0)
+			var at := foot(i, u - ph * d.dust_life, v)
+			if at.x < v.position.x - 200.0 or at.x > v.end.x + 200.0:
+				continue
+			var lift := Vector2(-26.0 * ph, -70.0 * ph * (1.2 - ph))
+			var sz: float = d.dust_size * (0.55 + 0.7 * ph) * _crowd.scale[i]
+			var col := Color(d.dust_tint.r, d.dust_tint.g, d.dust_tint.b, d.dust_tint.a * (1.0 - ph) * minf(ph * 8.0, 1.0))
+			_dust.quad(at + lift + Vector2(0.0, -8.0), Vector2(sz, sz * 1.03), -0.35 + j * 0.9, col, j % 2 == 1)
+	_dust.flush(show._cv, d.dust_tex)
+
+
+## 뒤로 남는 두 줄 마른 먼지: 쐐기 맨 위·맨 아래 바깥 말 뒤에서 덩어리로 부풀었다 trail_life초 안에 걷힌다. 말 뒤쪽에만 (월드에 서 있는 덩이).
+func _paint_trails(u: float, v: Rect2) -> void:
+	if d.trail_tex == null:
+		return
+	_trail.open()
+	var top := _order[0]
+	var bottom := _order[_order.size() - 1]
+	for i in [top, bottom]:
+		for j in d.trail_puffs:
+			var ph := fposmod(show.u / d.trail_life + float(j) / d.trail_puffs + i * 0.21, 1.0)
+			var at := foot(i, u - ph * d.trail_life, v)
+			if at.x < v.position.x - 200.0 or at.x > v.end.x + 200.0:
+				continue
+			var sz: float = d.trail_width * (0.5 + 1.5 * sqrt(ph))
+			var col := Color(d.trail_tint.r, d.trail_tint.g, d.trail_tint.b, d.trail_tint.a * (1.0 - ph) * minf(ph * 10.0, 1.0))
+			_trail.quad(at + Vector2(-34.0 * ph - 40.0, -20.0 - 28.0 * ph), Vector2(sz, sz * 0.8), j * 1.7, col)
+	_trail.flush(show._cv, d.trail_tex)
+
+
+## 앞으로 겨눈 창끝: 손 앞으로 뻗은 짧은 먹 획.
+func _lance(at: Vector2, sc: float) -> void:
+	if d.lance_tex == null:
+		return
+	var c := at + Vector2(62.0 + d.lance_len * 0.5, -170.0) * sc
+	_lances.quad(c, Vector2(d.lance_len, d.lance_len * 0.13) * sc, 0.12, d.lance_color)

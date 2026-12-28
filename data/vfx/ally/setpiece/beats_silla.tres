@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SetPieceActData" format=3]
+
+; 신라 고구려 보병 벽 (33): 예고 내내 멈칫, 쓰러짐은 판정 획(아래 → 위)이 맡는다. 큰 타에 남은 정예·중장이 위로 휘청. 적장 멈칫은 예전 1.1초.
+[ext_resource type="Script" path="res://scripts/data/set_piece_act_data.gd" id="1_a"]
+
+[resource]
+script = ExtResource("1_a")
+first_u = -1.5
+first_time = 0.8
+omen_freeze = 1.6
+omen_commander = 1.1
+first_knock = true
+first_push = 150.0
+gust_push = 240.0
+gust_reach = 620.0
+gust_time = 0.4
+sweep_dir = Vector2(0, -1)

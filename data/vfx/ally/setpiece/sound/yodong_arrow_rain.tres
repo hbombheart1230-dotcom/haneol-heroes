@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="SetPieceSoundData" format=3]
+
+; 요동 화살 비의 소리·진동 (33): 낮은 북 → 시위(화살 그늘이 차오름) → 세 차례 화살 쏟아짐(차례마다 e_bow) → 큰 타 → 여운. 효과음 묶음 이름만 (새 소리 없음).
+[ext_resource type="Script" path="res://scripts/data/set_piece_sound_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+cue_u = PackedFloat32Array(-2.4, -1.95, -1.45, -1.41, -0.99, -0.95, -0.53, -0.49, 0.02, 0.45)
+cue_kind = Array[StringName]([&"gugak_buk", &"e_bow", &"e_bow", &"thud", &"e_bow", &"thud", &"e_bow", &"thud", &"tell_shockwave", &"gugak_jing"])
+cue_pitch = PackedFloat32Array(0.55, 0.9, 1.0, 0.7, 1.05, 0.7, 1.1, 0.65, 0.5, 0.6)
+patter_kind = Array[StringName]([&"hit", &"thud", &"mat_blunt", &"e_bow"])
+patter_count = 28
+patter_from = -1.5
+patter_to = 0.2
+patter_pitch = Vector2(0.8, 1.2)
+haptic_u = PackedFloat32Array(-1.41, -0.95, -0.49)

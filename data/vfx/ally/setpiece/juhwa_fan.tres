@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="AllyShowData" format=3]
+
+; 경복궁 1433 주화 부채의 모습 (33): RocketFanPainter. 소리는 예전 주화 묶음을 그대로.
+[ext_resource type="Script" path="res://scripts/data/ally_show_data.gd" id="1_s"]
+[ext_resource type="Texture2D" path="res://assets/vfx/ally/ally_fx.png" id="2_a"]
+[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/juhwa_scene.tres" id="3_scene"]
+[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/beats_juhwa.tres" id="4_beats"]
+[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/sound/juhwa.tres" id="5_sound"]
+
+[resource]
+script = ExtResource("1_s")
+kind = 0
+atlas = ExtResource("2_a")
+scene = ExtResource("3_scene")
+act = ExtResource("4_beats")
+sound = ExtResource("5_sound")

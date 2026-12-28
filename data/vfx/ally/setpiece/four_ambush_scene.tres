@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="AmbushSceneData" format=3]
+
+; 4군 1443 숲 매복 (33): 조선 군사 세 무리(15명씩)가 시차로 위로 달려 나와 엇갈림. 달리기 시트는 요동 기수 몸 + 비려 병사 run2 (뒷모습, 붉은 갈색 옷감). 새 그림 없음.
+[ext_resource type="Script" path="res://scripts/data/ambush_scene_data.gd" id="1_a"]
+[ext_resource type="Script" path="res://scripts/data/set_piece_crowd_data.gd" id="2_cd"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ally_joseon_run/run.png" id="3_run"]
+[ext_resource type="Texture2D" path="res://assets/vfx/ink_wash.png" id="4_sh"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_stroke.png" id="5_leaf"]
+
+[sub_resource type="Resource" id="Crowd"]
+script = ExtResource("2_cd")
+tex = ExtResource("3_run")
+cells = Vector2i(12, 1)
+first_cell = 0
+frames = 12
+fps = 16.0
+count = 30
+size = Vector2(230, 230)
+foot = Vector2(0.5, 0.88)
+uneven_size = 0.1
+uneven_fps = 0.15
+uneven_speed = 0.15
+uneven_at = Vector2(40, 30)
+
+[resource]
+script = ExtResource("1_a")
+hold = 0.033
+crowd = SubResource("Crowd")
+shadow = ExtResource("4_sh")
+snow_tex = ExtResource("4_sh")
+leaf_tex = ExtResource("5_leaf")

@@ -2,9 +2,22 @@
 
 ; 신라 구원 400 역사 장면 (12-16 "판이 움직이게"): 광개토왕릉비 경자년 — 고구려 보기병 5만이 신라를 구원, 왜군이 물러남. 우두머리 등장 뒤 한 번. 우두머리 0, 적장 절반.
 [ext_resource type="Script" path="res://scripts/data/battle_event_data.gd" id="1_ev"]
-[ext_resource type="Resource" path="res://data/vfx/stage/stone_dust.tres" id="2_hit"]
-[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/goguryeo_host.tres" id="3_show"]
+[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/silla_infantry.tres" id="3_show"]
+[ext_resource type="Script" path="res://scripts/data/set_piece_sweep_data.gd" id="4_sw"]
+[ext_resource type="Script" path="res://scripts/data/set_piece_stroke.gd" id="5_st"]
 [ext_resource type="Texture2D" path="res://assets/ui/ally_call/silla_relief_host.png" id="call_icon"]
+
+[sub_resource type="Resource" id="Wall"]
+script = ExtResource("5_st")
+points = PackedVector2Array(0.5, 1.25, 0.5, -0.3)
+smooth = false
+from_u = -1.5
+to_u = -0.1
+
+[sub_resource type="Resource" id="Sweep"]
+script = ExtResource("4_sw")
+strokes = Array[ExtResource("5_st")]([SubResource("Wall")])
+fell_dir = Vector2(0, -1)
 
 [resource]
 script = ExtResource("1_ev")
@@ -27,13 +40,13 @@ angle_deg = 0.0
 angle_jitter_deg = 0.0
 enemy_push = 0.0
 shake = 0.4
-strike_vfx = ExtResource("2_hit")
 warn_sfx = &""
 strike_sfx = &"e_heavy"
 strike_pitch = 0.8
 fill_alpha = Vector2(0, 0)
 warn_color = Color(0.3, 0.46, 0.78, 1)
 rim_alpha = 0.0
+sweep = SubResource("Sweep")
 show = ExtResource("3_show")
 call_icon = ExtResource("call_icon")
 call_name = "고구려 원군"
