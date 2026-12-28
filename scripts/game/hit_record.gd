@@ -105,6 +105,8 @@ static func state_of(p: Player) -> String:
 		t.append("pulled")
 	if p._swing_left > 0.0 and p._swing_mult < 0.95:
 		t.append("slow%.2f/%.2fs" % [p._swing_mult, p._swing_left])
+		if p.slow_own:
+			t.append("swing")  # 제 평타·던지기 탓 (적이 느리게 한 것이 아님). 시간 몫은 framelog의 state 줄
 	var c := p.get_node_or_null("SkillCaster") as SkillCaster
 	if c and c.is_charging():
 		t.append("charging")
