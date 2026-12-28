@@ -44,6 +44,14 @@ static func slice(src: Animation, win: Vector2, out_len: float, loop: bool, root
 	return a
 
 
+## 동작 전체를 뿌리뼈 둘레로 deg도 돌린다 (+ = 왼쪽, clip "yaw"): 옆으로 겨누는 활 동작에서 활이 과녁을 보게 (12-29).
+static func turn(a: Animation, root_track: NodePath, deg: float) -> void:
+	var i := a.find_track(root_track, Animation.TYPE_ROTATION_3D)
+	var q := Quaternion(Vector3.UP, deg_to_rad(deg))
+	for k in a.track_get_key_count(i) if i >= 0 else 0:
+		a.track_set_key_value(i, k, q * (a.track_get_key_value(i, k) as Quaternion))
+
+
 ## 결과 시각 → 원본 시각 (구간 안에서 비례).
 static func source_time(out_t: float, win: Vector2, out_len: float) -> float:
 	return win.x + (win.y - win.x) * clampf(out_t / maxf(out_len, 0.0001), 0.0, 1.0)

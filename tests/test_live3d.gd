@@ -53,6 +53,19 @@ func test_times_warp_follows_frame_table() -> void:
 	assert_float(q.get_angle()).is_equal_approx(PI * 0.5 * 0.1, 0.01)
 
 
+## clip "yaw": 뿌리뼈만 그만큼 돌고 다른 뼈·길이는 그대로.
+func test_turn_rotates_root_only() -> void:
+	var src := _src()
+	var r := src.add_track(Animation.TYPE_ROTATION_3D)
+	src.track_set_path(r, ROOT)
+	src.rotation_track_insert_key(r, 0.0, Quaternion.IDENTITY)
+	var s := ClipSlicer.slice(src, Vector2(0.0, 2.0), 1.0, false, ROOT)
+	ClipSlicer.turn(s, ROOT, -90.0)
+	assert_vector(s.rotation_track_interpolate(2, 0.5) * Vector3.RIGHT).is_equal_approx(Vector3.BACK, Vector3.ONE * 0.001)
+	assert_float(s.rotation_track_interpolate(1, 1.0).get_angle()).is_equal_approx(PI * 0.5, 0.01)
+	assert_float(s.length).is_equal_approx(1.0, 0.0001)
+
+
 func test_loop_slice_has_no_duplicate_end_key() -> void:
 	var s := ClipSlicer.slice(_src(), Vector2(0.0, 2.0), 1.0, true)
 	assert_int(s.loop_mode).is_equal(Animation.LOOP_LINEAR)

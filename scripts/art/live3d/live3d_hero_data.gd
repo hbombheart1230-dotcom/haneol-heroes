@@ -9,6 +9,7 @@ extends Resource
 ## 동작 목록: {key, file ("" = 모델), src, start, end, loop, times(칸마다 원본 시각, 있으면)}. 구간이 없으면 전체.
 ## beats = [[결과 초, 원본 초], …]: 구간·times 대신 쓰는 박자표 (ClipSlicer.beat_source), blend = 이 동작으로 섞어 드는 초 (없으면 blend_time).
 ## again = true: 같은 동작이 바로 이어질 때도 섞는다 (Live3DTree가 쌍둥이 입력을 하나 더 만든다).
+## yaw = 도: 몸 전체를 그만큼 돌려 튼다 (+ = 왼쪽). 옆으로 겨누는 활 동작에서 활이 과녁을 보게 (ClipSlicer.turn).
 ## hop = [[결과 초, px], …]: 그림만 위로 솟는 높이, 마지막 점 = 땅에 닿음 (서서 칠 때, PlayerView3D._hop).
 @export var clips: Array[Dictionary] = []
 ## 카메라 (굽기와 같은 각도): 직교 크기(m), 위치, 바라보는 점. 화면 크기(px)는 구운 칸과 같다.
@@ -98,6 +99,8 @@ static func from_job(job: Dictionary) -> Live3DHeroData:
 			c["swing_sec"] = float(a["swing_sec"])
 		if a.has("wind_even"):  # 예고를 버팀 없이 끝까지 잇는 동작 (LiveAttackMotion, 와키 부채 12-22)
 			c["wind_even"] = bool(a["wind_even"])
+		if a.has("yaw"):  # 몸 돌려 틀기 (ClipSlicer.turn)
+			c["yaw"] = float(a["yaw"])
 		if a.has("start"):
 			c["start"] = float(a["start"])
 		if a.has("end"):
