@@ -35,6 +35,9 @@ func test_normal_links_two_cuts_and_rests_them() -> void:
 		assert_float(c.reuse_after).is_greater(8.0)
 		assert_float(c.follow_up.reuse_after).is_equal(c.reuse_after)
 		assert_int(list.size()).is_equal(4)
+		var tail := c.follow_up
+		assert_float(tail.miss_recovery).is_greater_equal(1.6)  # 다 피하면 때릴 틈
+		assert_bool(tail.counter_cue).is_true()  # 셋째 타에 있던 반격 신호
 
 
 ## 보통에서만 따로 쓰는 긴 창은 양옆 띠가 없다 (내닫기 한 번으로 옆으로 피할 수 있게).
@@ -79,10 +82,21 @@ func test_cuts_are_spread_out_in_a_close_fight() -> void:
 			last = BossPatternPicker.shape_of(a)
 			if a.reuse_after > 0.0:
 				used[BossPatternPicker.key_of(a)] = t
-			t += maxf(a.recovery, a.follow_gap) if a.follow_up else maxf(a.recovery, a.cooldown)
+			var rec := a.miss_recovery if a.miss_recovery > 0.0 else a.recovery
+			t += maxf(rec, a.follow_gap) if a.follow_up else maxf(rec, a.cooldown)
 			a = a.follow_up
 	assert_float(cuts / 5.0).is_between(3.5, 7.0)
 	assert_int(seen.size()).is_greater_equal(3)
+
+
+## 쉬는 동안에는 빠졌다 다시 들어올 때(BossReentry)도 칼을 고르지 않는다: 긴 창이 남는다.
+func test_reentry_also_rests_the_cut() -> void:
+	var d := _at(0)
+	var c := _cut(d.patterns)
+	assert_bool(BossPatternPicker._ready(c, {CUT: 10.0}, 15.0)).is_false()
+	assert_bool(BossPatternPicker._ready(c, {CUT: 10.0}, 22.5)).is_true()
+	var rest: Array = d.patterns.filter(func(a: EnemyAttackData) -> bool: return a != c)
+	assert_object(BossReentry.entry_of(rest, 200.0, BossReentry.data(), 0.0)).is_not_null()
 
 
 func test_other_bosses_have_no_pick_rule() -> void:

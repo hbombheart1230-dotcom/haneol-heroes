@@ -129,6 +129,9 @@ static func _attack(a: EnemyAttackData, level: int, done: Dictionary, rl: int = 
 	if a.follow_up and level < a.follow_min_level:  # 이 단계에선 홑공격: 이어치기 떼고 때릴 틈
 		c.follow_up = null
 		c.recovery = maxf(c.recovery, a.solo_recovery)
+		if c.miss_recovery > 0.0:  # 피했을 때도 때릴 틈 (사슬 안의 짧은 틈이 남지 않게, 12-28)
+			c.miss_recovery = maxf(c.miss_recovery, a.solo_recovery)
+		c.counter_cue = c.counter_cue or a.follow_up.counter_cue  # 뗀 끝 타의 반격 신호는 새 끝 타가 받는다
 	if u and a.follow_up == null and not u.repeat_by_level.is_empty() and u.repeat_by_level[mini(level, u.repeat_by_level.size() - 1)] > 0:
 		var again := c.duplicate() as EnemyAttackData  # 같은 공격 한 번 더 (다시 겨눔, BossFrenzy 이어 붙이기와 같은 식)
 		again.follow_up = null
