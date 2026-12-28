@@ -13,7 +13,6 @@ const CHECKED := [
 	["scripts/combat/air_look.gd", "(list[i] as Enemy)", 1],  # fan: 같은 함수에서 is_instance_valid로 방금 모은 목록
 	["scripts/world/hazards/set_piece_beats.gd", "pair[0] as Enemy", 1],  # 바로 앞 줄 is_instance_valid
 	["scripts/world/hazards/set_piece_react.gd", "pair[0] as Enemy", 1],  # ring_pass: 바로 앞 줄 is_instance_valid
-	["scripts/world/hazards/set_piece_host.gd", "(_list[i][0] as Enemy)", 1],  # begin(): 방금 SetPieceReact.targets로 모은 산 적
 	["scripts/combat/orbit_glyphs.gd", "follow as Enemy if follow and is_instance_valid(follow)", 1],
 	["scripts/art/live3d/live3d_library.gd", "[0] as Skeleton3D", 1],
 	["scripts/combat/formation_brain.gd", "(left[i] as Enemy)", 1],

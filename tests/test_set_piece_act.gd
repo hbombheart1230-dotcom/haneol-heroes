@@ -1,12 +1,11 @@
 extends GdUnitTestSuite
-## 판이 움직이는 역사 장면 (12-16 "그림 휙 지나가는건 안된다" — 만주 삼족오·신라 고구려 원군, SetPieceActData·SetPieceReact):
+## 판이 움직이는 역사 장면 (12-16 "그림 휙 지나가는건 안된다", SetPieceActData·SetPieceReact):
 ## 조짐에 적이 멈칫하고, 큰 타 뒤엔 적마다 밀려 있고, 우두머리는 건드리지 않으며, 그림은 끝까지 그리다 쉰다.
-## 열두 장면 모두 (다른 열 장면은 그림은 그대로 + 공통 박자 set_piece_beats.gd).
+## 열두 장면 모두 (그림은 장면마다, 박자는 공통 set_piece_beats.gd).
 
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 const HERO := preload("res://data/heroes/gwanggaeto.tres")
 const SOLDIER := preload("res://data/enemies/waegun_soldier.tres")
-const ACTS: Array[String] = []  # 만주(기병)·신라(보병 벽)는 장면 틀로 바뀜 (33): CavalrySceneData·InfantryWallSceneData
 
 
 func after_test() -> void:
@@ -40,17 +39,6 @@ func _enemy(pos: Vector2, d: EnemyData) -> Enemy:
 	e.health.max = 999
 	e.health.current = 999
 	return e
-
-
-func test_acts_are_crow_and_host_with_their_art() -> void:
-	for n: String in ACTS:
-		var d := load("res://data/stages/setpieces/%s.tres" % n) as BattleEventData
-		assert_bool(d.is_set_piece()).is_true()
-		assert_int(d.show.kind).is_in([AllyShowData.Kind.CROW, AllyShowData.Kind.HOST])
-		assert_object(d.show.act).override_failure_message(n).is_not_null()
-		assert_object(d.show.act.main_tex).override_failure_message(n).is_not_null()
-		assert_object(d.show.act.piece_tex).override_failure_message(n).is_not_null()
-		assert_float(d.warn_time + d.show.act.after_time).override_failure_message(n).is_between(4.0, 6.0)
 
 
 ## 초충도 나비는 사용자 나비 색 고르기 뒤에 박자를 붙인다 (12-16 메인).
@@ -108,30 +96,4 @@ func test_enemies_freeze_then_get_pushed_and_bosses_are_left_alone() -> void:
 		for i in 100:
 			show._physics_process(0.1)
 		assert_bool(show.active()).override_failure_message("%s: 뒤끝 뒤 쉼" % n).is_false()
-		hz.free()
-
-
-func test_each_act_draws_every_beat() -> void:
-	for n: String in ACTS:
-		var hz := _host()
-		var d := load("res://data/stages/setpieces/%s.tres" % n) as BattleEventData
-		hz.setup([d] as Array[StageHazardData])
-		var ev := hz.get_child(0) as BattleEvent
-		ev.set_piece = null
-		_enemy(Vector2(0, -300), SOLDIER)
-		ev.begin_warn()
-		var show := ev.show_node
-		for u: float in [-d.warn_time + 0.1, d.show.act.first_u + 0.2, -0.05]:
-			ev.clock.warn = -u
-			show._physics_process(0.0)
-			show.queue_redraw()
-			await get_tree().process_frame
-			assert_int(show.stamps).override_failure_message("%s u %.2f" % [n, u]).is_greater(0)
-		ev.clock.warn = -1.0
-		ev.strike()
-		for i in 6:
-			show._physics_process(0.2)
-		show.queue_redraw()
-		await get_tree().process_frame
-		assert_int(show.stamps).override_failure_message("%s 뒤끝" % n).is_greater(0)
 		hz.free()
