@@ -19,6 +19,8 @@ extends Resource
 @export var render_scale: float = 1.0
 ## 칸을 벗어나는 자세(쓰러져 누운 몸)에서 화면 칸·카메라를 함께 넓히는 배율 (Live3DRig.widen, 크기·가운데는 그대로).
 @export var wide_view: float = 1.6
+## 영웅: 굽히거나 누운 몸이 펴진 뒤 이만큼(초) 넓은 채로 둔다 (잇달아 맞을 때 화면 크기를 바꾸는 횟수를 줄임, PlayerView3D).
+@export var wide_hold: float = 2.0
 @export var cam_pos: Vector3 = Vector3(0, 6.0, 7.0)
 @export var cam_target: Vector3 = Vector3(0, 0.9, 0)
 ## 조명 (굽기 작업의 "light"와 같은 키).
@@ -105,3 +107,9 @@ static func from_job(job: Dictionary) -> Live3DHeroData:
 	return d
 ## 상태별 몸 재질 (12-20: 모용희 얼음 거인·소다 불타는 배, Live3DStateLook). 비면 원래 재질.
 @export var state_look: Live3DStateLookData
+
+
+## 구운 칸을 3D 판 크기로 늘릴 때의 기준 너비 (px): 몸을 굽히거나 누워 화면을 넓힌 동안(rig.widen)에도 몸 크기는 그대로이니 넓히기 전 너비로 잰다.
+static func still_px(view: Node, live_tex: Texture2D) -> float:
+	var d := view.get(&"live") as Live3DHeroData if view else null
+	return float(roundi(d.frame * d.render_scale)) if d else live_tex.get_size().x

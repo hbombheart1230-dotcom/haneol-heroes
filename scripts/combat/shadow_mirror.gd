@@ -180,7 +180,7 @@ func _snap(delta: float) -> void:
 		var baked := _baked(view, String(sp.animation), delta)
 		if baked == null:
 			return
-		k = tex.get_size().x / maxf(baked.get_size().x, 1.0)
+		k = Live3DHeroData.still_px(view, tex) / maxf(baked.get_size().x, 1.0)
 		tex = baked
 	if tex == null:
 		return
