@@ -84,7 +84,7 @@
       "loop": true
     },
     {
-      "yaw": -81.0,
+      "live_yaw": -81.0,
       "key": "attack",
       "src": "Archery_Shot_1",
       "frames": 6,
@@ -158,7 +158,7 @@
   "live3d_render_scale": 2.0,
   "live_clips": [
     {
-      "yaw": -81.0,
+      "live_yaw": -81.0,
       "key": "l1_attack",
       "src": "Archery_Shot_1",
       "loop": false,

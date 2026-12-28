@@ -66,6 +66,27 @@ func test_turn_rotates_root_only() -> void:
 	assert_float(s.length).is_equal_approx(1.0, 0.0001)
 
 
+## 몸을 -90도 튼 뒤 머리를 90도 되돌리면 얼굴은 다시 앞을 본다 (부모 뼈가 기울어 있어도).
+func test_face_turns_head_back() -> void:
+	var sk: Skeleton3D = auto_free(Skeleton3D.new())
+	for b: String in ["Hips", "neck", "Head"]:
+		sk.add_bone(b)
+	sk.set_bone_parent(1, 0)
+	sk.set_bone_parent(2, 1)
+	var a := Animation.new()
+	var rots := {"Hips": Quaternion.IDENTITY, "neck": Quaternion(Vector3.RIGHT, 0.4), "Head": Quaternion(Vector3.BACK, 0.3)}
+	for b: String in rots:
+		var i := a.add_track(Animation.TYPE_ROTATION_3D)
+		a.track_set_path(i, NodePath("Armature/Skeleton3D:" + b))
+		a.rotation_track_insert_key(i, 0.0, rots[b])
+	var at := func() -> Vector3:
+		return a.track_get_key_value(0, 0) * (a.track_get_key_value(1, 0) as Quaternion) * (a.track_get_key_value(2, 0) as Quaternion) * Vector3.BACK
+	var was: Vector3 = at.call()
+	ClipSlicer.turn(a, ROOT, -90.0)
+	ClipSlicer.face(a, sk, ROOT, [&"neck", &"Head"], 90.0)
+	assert_vector(at.call()).is_equal_approx(was, Vector3.ONE * 0.001)
+
+
 func test_loop_slice_has_no_duplicate_end_key() -> void:
 	var s := ClipSlicer.slice(_src(), Vector2(0.0, 2.0), 1.0, true)
 	assert_int(s.loop_mode).is_equal(Animation.LOOP_LINEAR)

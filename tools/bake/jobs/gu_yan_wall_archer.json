@@ -46,7 +46,7 @@
       "aim": true
     },
     {
-      "yaw": -82.0,
+      "live_yaw": -82.0,
       "key": "attack",
       "src": "Archery_Shot_1",
       "from": "res://assets/models/meshy/jurchen_archer/jurchen_archer_v2_web_meshyrig.glb",
@@ -111,7 +111,7 @@
       "aim": true
     },
     {
-      "yaw": -82.0,
+      "live_yaw": -82.0,
       "key": "l1_attack",
       "src": "Archery_Shot_1",
       "loop": false,
@@ -213,6 +213,6 @@
     "dst": {"at": [0.5, 0.885, 0.13], "dir": [0.311, 0.885, 0.348], "side": [0.143, -0.139, 0.089]}
   },
   "live3d_room": 1.07,
-  "live3d_run_px": 585.0,
+  "live3d_run_px": 409.5,
   "live3d_walk_px": 181.1
 }
