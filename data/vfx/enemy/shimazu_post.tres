@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="SkillVfxData" format=3]
 
+; 사지 돌파의 작은 원 여섯에만 쓴다. 장작 끝이 맞는 원의 1.1배 안 (36): 커지기·튀어나옴·흩어짐 없음.
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="2_vfx"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu_hero/post.png" id="t_art"]
 
@@ -8,7 +9,7 @@ script = ExtResource("2_vfx")
 resource_name = "shimazu post"
 count = 3
 aim = 0
-speed = Vector2(160, 420)
+speed = Vector2(80, 170)
 damping = 5.0
 spawn_radius = 40.0
 life = Vector2(0.35, 0.6)
@@ -20,7 +21,7 @@ color = Color(0.86, 0.36, 0.12, 1)
 color_end = Color(0.06, 0.06, 0.08, 0)
 decal = ExtResource("t_art")
 decal_size = 200
-decal_grow = 1.1
+decal_grow = 1.0
 decal_time = 0.6
 decal_fade_in = 0.04
 decal_layers = 1
@@ -28,9 +29,12 @@ glow = 0.0
 glow_color = Color(0.86, 0.36, 0.12, 1)
 glow_size = 0.8
 piece_count = 3
-piece_pop = 0.25
-piece_scatter = 50.0
+piece_pop = 0.0
+piece_push = 0.0
+piece_scatter = 0.0
 flicker = 0.5
 twist = 0.35
-art_fill = 0.9
+art_fill = 1.05
+fit_exact = true
+fit_uncapped = true
 gold_ring = false

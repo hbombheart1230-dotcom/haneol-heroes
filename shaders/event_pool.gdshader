@@ -1,6 +1,6 @@
 shader_type canvas_item;
 // 묵포도 먹물 웅덩이 (EventArt, 33): 포도송이가 터진 자리에 먹이 확 번졌다가 젖은 웅덩이로 남고, 끝나면 둘레부터 말라 든다.
-// UV = 가운데에서 px, run = 흐른 초 × 빠르기, hit = 친 뒤 1, after = 친 뒤 초, gone = 마름 0 → 1. 자리마다 그림이 다르게 VERTEX로 읽는다. 그리기 한 번.
+// UV = 가운데에서 px, run = 흐른 초 × 빠르기, hit = 친 뒤 1, since = 먹이 떨어진 뒤 초 (맞기 0.1초 전부터), gone = 마름 0 → 1. 자리마다 그림이 다르게 VERTEX로 읽는다. 그리기 한 번.
 #include "res://shaders/flow_common.gdshaderinc"
 
 uniform vec2 half_px = vec2(120.0, 120.0);
@@ -22,8 +22,8 @@ void fragment() {
 	float th = atan(p.y, p.x + 0.00001);
 	float lobes = 0.5 * sin(3.0 * th + salt.x * 9.0) + 0.3 * sin(5.0 * th - salt.y * 7.0) + 0.2 * sin(8.0 * th + salt.x * 4.0);
 	float rag = n(p * 0.42 + salt) - 0.5;
-	float go = 1.0 - exp(-since * 16.0);
-	float lim = mix(0.35, 0.90 + 0.11 * lobes + 0.14 * rag, go);  // 맞는 자리: 바깥 1.04, 안 0.72 — 동그란 판이 아니라 번진 먹
+	float go = 1.0 - exp(-since * 38.0);
+	float lim = mix(0.35, 0.98 + 0.06 * lobes + 0.08 * rag, go);  // 맞는 자리를 꽉 채운다: 바깥 1.04, 안 0.88 — 둘레만 번진 먹
 	lim = min(lim, 1.04) * (1.0 - 0.85 * smoothstep(0.0, 1.0, gone + 0.25 * rag));
 	float cover = 1.0 - smoothstep(lim - 0.035, lim, r);
 	for (int i = 0; i < 5; i++) {  // 둘레로 튄 방울 몇 (판 안에서만)

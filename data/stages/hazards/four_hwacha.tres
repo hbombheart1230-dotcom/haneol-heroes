@@ -4,6 +4,8 @@
 ; 수치는 첫 값 — 36씨앗 켬·끔 짝 측정으로 다듬는다. 지옥에서만 박자 0.75배 (예고 길이·피해 그대로).
 [ext_resource type="Script" path="res://scripts/data/battle_event_data.gd" id="1_ev"]
 [ext_resource type="Resource" path="res://data/vfx/stage/fire_burst.tres" id="2_hit"]
+[ext_resource type="Resource" path="res://data/vfx/stage/volley_fire_arrows.tres" id="v_volley"]
+[ext_resource type="Resource" path="res://data/vfx/stage/hwacha_flare.tres" id="v_flare"]
 
 [resource]
 script = ExtResource("1_ev")
@@ -34,3 +36,5 @@ strike_vfx = ExtResource("2_hit")
 warn_sfx = &"e_windup"
 strike_sfx = &"mat_fire"
 strike_pitch = 0.7
+volley = ExtResource("v_volley")
+flare = ExtResource("v_flare")
