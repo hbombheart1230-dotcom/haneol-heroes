@@ -13,7 +13,6 @@ func _initialize() -> void:
 func _run() -> void:
 	var a := OS.get_cmdline_user_args()
 	DirAccess.make_dir_recursive_absolute(a[0])
-	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()
 	var main: Node = null
 	var now := ""
 	for i in range(1, a.size()):
@@ -23,6 +22,7 @@ func _run() -> void:
 				main.queue_free()
 				await process_frame
 			now = w[0]
+			GameSettings.settings_path = OS.get_user_data_dir() + "/probe_%d_%d.cfg" % [OS.get_process_id(), i]  # 전장마다 새 저장: 같은 파일이면 main이 저장된 첫 전장으로 되돌린다
 			main = await ShotStage.open(self, StringName(now), &"gwanggaeto")
 			for k in 60:
 				await process_frame

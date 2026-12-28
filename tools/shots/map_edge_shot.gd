@@ -12,13 +12,15 @@ func _initialize() -> void:
 func _run() -> void:
 	var a := OS.get_cmdline_user_args()
 	DirAccess.make_dir_recursive_absolute(a[0])
-	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()
 	for i in range(1, a.size()):
 		var st := load("res://data/stages/%s.tres" % a[i]) as StageTheme
 		if OS.get_environment("HH_SPILL") == "1":
 			st.map_spill = true
+		GameSettings.settings_path = OS.get_user_data_dir() + "/probe_%d_%d.cfg" % [OS.get_process_id(), i]  # 전장마다 새 저장: 같은 파일이면 main이 저장된 첫 전장으로 되돌린다
 		var main: Node = await ShotStage.open(self, StringName(a[i]), &"gwanggaeto")
-		for k in 200:  # 시작 띠가 걷힐 때까지
+		if main.run_config.stage.id != st.id:
+			printerr("MEDGE 다른 전장이 열림: %s (바란 것 %s)" % [main.run_config.stage.id, st.id])
+		for k in 330:  # 시작 띠가 걷힐 때까지
 			await process_frame
 			_calm(main)
 		var hop: ZoneHop = null
