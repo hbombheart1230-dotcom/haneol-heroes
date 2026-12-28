@@ -31,14 +31,12 @@ func _process(_delta: float) -> void:
 	_was = on
 
 
-## 돌진 몸이 달리는 동안 띠를 땅에 박아 둔다: 적의 자식으로 그리면 물리 보간이 띠까지 몸 따라 앞으로 끌고 간다 (12-28).
+## 돌진 몸이 달리는 동안 띠를 땅에 박아 둔다: 띠를 그린 뒤 트윈이 몸을 옮기므로, 적의 자식으로 그리면 띠가 한 틀씩 몸 따라 앞으로 끌려간다 (12-28).
 func _pin(fixed: bool) -> void:
 	if fixed == top_level:
 		return
 	top_level = fixed
 	transform = Transform2D.IDENTITY
-	reset_physics_interpolation()
-	fill_top.reset_physics_interpolation()
 
 
 func _draw_fill_top() -> void:
