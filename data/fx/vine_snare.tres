@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ChainLinksData" format=3]
+
+; 덩굴 올가미 (37): 꼰 줄을 풀빛으로.
+[ext_resource type="Script" path="res://scripts/data/chain_links_data.gd" id="1_cl"]
+
+[resource]
+script = ExtResource("1_cl")
+strand_px = 13.0
+strand = Color(0.5, 0.74, 0.36, 1)
+loop = Vector2(25, 9)
+points = 14
+shadow_alpha = 0.5
+gravity = 400.0
+slack_bite = 1.01
+bite_shake_t = 0.3

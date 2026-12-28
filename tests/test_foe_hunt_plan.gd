@@ -28,6 +28,7 @@ func test_every_stage_fights_on_the_common_field() -> void:
 		assert_array(Array(h.walk_area)).override_failure_message(why).is_equal(Array(field.walk_area))
 		assert_object(h.floor_tile).override_failure_message(why).is_same(field.floor_tile)
 		assert_bool(h.background_rect == field.background_rect and h.background_path == field.background_path).override_failure_message(why).is_true()
+		assert_float(h.hurt_blink_alpha).override_failure_message(why).is_equal(field.hurt_blink_alpha)  # 깜빡임은 밟고 선 바닥 것 (37)
 		assert_array(h.hazards).override_failure_message(why).is_empty()
 		assert_object(h.breakable).override_failure_message(why).is_null()
 		assert_object(h.survival).override_failure_message(why).is_null()  # 끝없는 싸움의 물결 규칙은 안 따라온다

@@ -147,3 +147,5 @@ func entry_line(hero_name: String) -> String:
 @export var smarts: StageSmartsData
 ## 무대 원소 (12-21, 스위치 '대장 원소' 새로만): 원소 없는 정예·중장 벌(EnemyFxSet.stage_element)이 이 판에 빌려 쓴다. 비면 없음.
 @export var element: BossElementSet
+## 맞은 뒤 무적 깜빡임에서 옅어지는 진하기 (37). 0 = 공용 값 (HitReactionData.blink_alpha). 영웅이 바닥에 묻히는 무대만 더 진하게 (0.55~0.7: 깜빡임은 남게).
+@export var hurt_blink_alpha: float = 0.0

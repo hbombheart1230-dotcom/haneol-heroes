@@ -38,6 +38,13 @@ extends Resource
 @export var cut_wide: float = 1.0
 @export var cut_hit: BossHitData
 @export var cut_hit_k: float = 1.0
+## 이 그림 서랍(move_tag)의 찌르기는 예전 그림 그대로 (37): 창2 = 묶는 사슬 갈고리 — 사슬이 안 보이면 왜 묶였는지 모른다.
+@export var cut_skips: PackedStringArray = PackedStringArray()
+## 맞기 전부터 긋는 공통 박자(StrikeLead)를 이 획도 쓴다 (37): 목록에 있는 기술은 맞는 틀에 다 그어진다. 끔 = 맞는 틀부터 긋는다.
+@export var cut_leads := false
+@export_group("묶는 사슬 (창2)")
+## 창2 서랍(올가미·갈고리)을 고리 이은 쇠사슬로 (37, ChainSnareFx; 기술에 bind_look이 있으면 그 밧줄로). 비면 예전 그림.
+@export var chain: ChainLinksData
 @export_group("한 줄 띠 (36, 표시 BAND·ACROSS)")
 ## 화면을 가로지르는 띠를 lane_px쯤 되는 획 여럿으로 잇달아 긋는다 (LaneBrush). lane_roll초에 걸쳐 끝에서 끝으로.
 @export var lane: ElementStrokeData

@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="EnemyAttackData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="1_atk"]
+[ext_resource type="Resource" path="res://data/fx/rope_snare.tres" id="bind_look"]
 
 [resource]
 script = ExtResource("1_atk")
@@ -21,4 +22,5 @@ move_name = "올가미 화살"
 draw_name = "올가미 화살"
 draw_tags = PackedStringArray("control", "root")
 move_tag = &"창2"
+bind_look = ExtResource("bind_look")
 live_anim = &"l1_attack"

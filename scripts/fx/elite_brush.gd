@@ -64,6 +64,7 @@ static func lead_age(full: float, left: float) -> float:
 ## 예고 시작 (BossElementFx.windup): 치기 직전에 그어질 획을 걸어 둔다. 늦춘 예고도 따라가고, 끊기면 사라진다.
 static func windup(e: Enemy) -> void:
 	drop(e)
+	ChainSnareFx.arm(e)
 	var d := e.attack.data if e.attack else null
 	var s := brush(e, d)
 	if s == null:
@@ -145,15 +146,17 @@ static func strike(e: Enemy, d: EnemyAttackData) -> bool:
 		elif d.kind == K.SLAM:
 			_answer(e, d, b.slam_hit, e.attack.target_point, d.radius, 0.0)
 		return ok
+	if ChainSnareFx.strike(e, d):
+		return true
 	var from := e.attack.aim_origin if e.attack.aim_origin != Vector2.ZERO else e.global_position
 	if d.kind == K.CHARGE and b.charge and d.length > 1.0:
 		return _charge(e, d, b, from)
 	if d.kind == K.PULL and b.pull and d.length > 1.0:
 		var way := e.attack.aim_dir * pull_reach(from, e.attack.aim_dir, e.attack.target_point, d.length)
 		return ElementStrokeFx.band(f.fx, b.pull, from + way, -way, way.length(), d.width * b.pull_wide, FxWeightData.tier_of(e, d), false) != null
-	if b.cut and slashes(d):
+	if cuts(b, d):
 		var to := from + e.attack.aim_dir * d.length
-		_answer(e, d, b.cut_hit, to, d.width * b.cut_hit_k, b.cut.draw_on * 0.5)
+		StrikeLead.at_hit(_answer.bind(e, d, b.cut_hit, to, d.width * b.cut_hit_k, 0.0 if b.cut_leads else b.cut.draw_on * 0.5))  # 끝 터짐은 맞는 틀에 (미리 긋는 중이면 붙잡아 둠)
 		return ElementStrokeFx.band(f.fx, b.cut, from, to - from, d.length, d.width * b.cut_wide, FxWeightData.tier_of(e, d), false) != null
 	return false
 
@@ -170,6 +173,16 @@ static func pull_reach(from: Vector2, aim: Vector2, target: Vector2, length: flo
 ## 곧게 긋는 칼인가 (순수): 가로로 쓰는 띠·비스듬한 띠·미는 찌르기는 아님.
 static func slashes(d: EnemyAttackData) -> bool:
 	return d.kind == K.THRUST and d.length > 1.0 and not d.swept() and d.band_tilt_deg == 0.0 and d.push_distance <= 0.0
+
+
+## 이 벌이 이 기술을 제 칼 획으로 긋나 (순수).
+static func cuts(b: EliteBrushData, d: EnemyAttackData) -> bool:
+	return b != null and b.cut != null and slashes(d) and not b.cut_skips.has(String(d.move_tag))
+
+
+## 이 벌이 이 기술을 쇠사슬·밧줄로 던지나 (순수, 37): 묶는 올가미·끄는 갈고리.
+static func chains(b: EliteBrushData, d: EnemyAttackData) -> bool:
+	return b != null and b.chain != null and d != null and d.move_tag == &"창2" and d.length > 1.0 and d.kind in [K.THRUST, K.PULL]
 
 
 ## 돌진: 몸이 가는 동안 길을 따라 끌리고, 멈추는 틀에 땅이 답한다. 벽에 막히면 막힌 데까지만.
