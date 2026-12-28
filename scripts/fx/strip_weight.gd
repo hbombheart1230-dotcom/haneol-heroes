@@ -33,9 +33,24 @@ static func again_w(w: float, judged: float) -> float:
 
 
 static func _one(dec: VfxDecals, v: SkillVfxData, a: Vector2, b: Vector2, w: float, longer: bool) -> void:
-	if BossBrush.swing(dec, v, a, b, w):  # 대장 원소 붓: 사임당 칼질 띠
-		return
 	var n := dec.strip_count()
-	dec.strip_for(v, a, b, 0, w)
-	if longer and dec.strip_count() > n:
-		dec._strips[-1]["life"] = float(dec._strips[-1]["life"]) + FxWeightData.data().finish_hold
+	if not BossBrush.swing(dec, v, a, b, w):  # 대장 원소 붓: 사임당 칼질 띠
+		dec.strip_for(v, a, b, 0, w)
+	if not longer or dec.strip_count() <= n:
+		return
+	var it: Dictionary = dec._strips[-1]
+	if it.has("swing"):
+		it["swing"] = held(it["swing"])
+	it["life"] = float(it["life"]) + FxWeightData.data().finish_hold
+
+
+static var _held := {}
+
+
+## 다 그은 뒤 finish_hold초 더 머무는 칼질 띠 자료 (한 번 만들어 둠).
+static func held(sw: SwingStripData) -> SwingStripData:
+	if not _held.has(sw):
+		var out := sw.duplicate() as SwingStripData
+		out.hold += FxWeightData.data().finish_hold
+		_held[sw] = out
+	return _held[sw]

@@ -46,6 +46,14 @@ func test_hard_draws_two_strips_and_stays_longer() -> void:
 	assert_float(life[1] - life[0]).is_equal_approx(FxWeightData.data().finish_hold, 0.001)
 
 
+## 대장 붓 띠(죽림공 붙잡기)도 같은 만큼 더 머물고, 그어지는 때는 그대로.
+func test_boss_brush_strip_holds_longer() -> void:
+	var sw := load("res://data/vfx/element/boss_brush_swing.tres") as SwingStripData
+	var out := StripWeight.held(sw)
+	assert_float(out.life() - sw.life()).is_equal_approx(FxWeightData.data().finish_hold, 0.001)
+	assert_float(out.draw).is_equal(sw.draw)
+
+
 func test_hook_road_grows_only_on_hard() -> void:
 	var r := load("res://data/vfx/road/murongxi_pull.tres") as RoadFxData
 	var n: RoadFx = auto_free(RoadFx.make(r, 480.0, 103.5, 0.0))
