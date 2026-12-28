@@ -141,3 +141,31 @@ func test_a_forced_shot_does_not_touch_the_group() -> void:
 	assert_float(ShotTurns._at).is_equal(at)
 	assert_str(VolleyBeat.key_for(a)).is_not_empty()
 	assert_str(ShotTurns.deflect_key(VolleyBeat.key_for(a))).is_empty()
+
+
+## 긴 내닫기 끝을 노린 쏘기: 묶음 사이 쉼에 안 막히고, 쉼을 다시 재지도 않는다. 그 표시만으로 여느 쏘기까지 풀리지는 않는다.
+func test_a_dash_end_shot_is_outside_the_turn() -> void:
+	var a := _ninja(Vector2(200, 0), 1)
+	var far := _ninja(Vector2(-200, 0), 1)
+	_shoot(a)
+	_now += 0.5
+	a.attack.cancel()
+	far.set_meta(&"long_dash_seen", _now)
+	assert_bool(TellTurn.holds(far)).is_true()
+	var at := ShotTurns._at
+	ShotTurns.free = far
+	assert_bool(TellTurn.holds(far)).is_false()
+	assert_bool(far.attack.begin_windup(far.global_position, _hero)).is_true()
+	TellTurn.started(far)
+	ShotTurns.free = null
+	assert_float(ShotTurns._at).is_equal(at)
+
+
+## 기다리다 쓰러진 적이 쌓이지 않는다.
+func test_old_waits_are_dropped() -> void:
+	var a := _ninja(Vector2(200, 0), 1)
+	for i in 40:
+		ShotTurns._waits[-1 - i] = [_now, _now]
+	_now += 5.0
+	ShotTurns.wait(a, _now)
+	assert_int(ShotTurns._waits.size()).is_equal(1)
