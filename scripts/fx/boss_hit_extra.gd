@@ -145,9 +145,9 @@ class Lead extends Node:
 
 	func _end() -> void:
 		for k: Array in _drops:
-			if not is_instance_valid(k[0]):
+			var n := MetaRef.valid(k[0]) as BossHitFx
+			if n == null:
 				continue
-			var n := k[0] as BossHitFx
 			if not k[1][2]:
 				n._shots.drop(k[1][1])
 			for i in range(n._fallen.size() - 1, -1, -1):
