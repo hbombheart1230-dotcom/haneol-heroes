@@ -173,7 +173,7 @@ func test_yi_things_hold_while_paused() -> void:
 
 
 func test_gwanggaeto_things_hold_while_paused() -> void:
-	await _hero_holds(&"gwanggaeto", [&"DamageZone"])
+	await _hero_holds(&"gwanggaeto", [&"ShockTrailZone", &"BoltWebZone", &"FinalBoltZone"])
 
 
 func test_sejong_things_hold_while_paused() -> void:
