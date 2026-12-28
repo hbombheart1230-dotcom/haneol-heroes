@@ -143,7 +143,7 @@ knockback_scale = 0.15
 stun_scale = 0.5
 is_elite = true
 boss_feel = ExtResource("feel")
-; 영웅 그림자 사본 (적 다양화 4묶음 12-08): 체력·공격은 그대로, 살아 있는 동안 영웅 먹빛 사본이 0.5초 늦게 평타·내닫기를 되풀이
+; 영웅 그림자 사본 (적 다양화 4묶음 12-08): 체력·공격은 그대로, 살아 있는 동안 영웅 먹빛 사본이 0.7초 늦게 평타·내닫기를 되풀이 (보통은 그의 공격 뒤 첫 내닫기만 친다)
 mirror_copy = ExtResource("mirror")
 boss_hp_by_hero = {
 "gwanggaeto": 0.8,
