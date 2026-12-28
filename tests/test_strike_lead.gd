@@ -230,7 +230,7 @@ func test_room_is_the_telegraph() -> void:
 	d.radius = 230.0
 	d.angle_degrees = 90.0
 	assert_float(StrikeLead.room(d, 0.0)).is_equal(460.0)
-	assert_float(StrikeLead.room(d, 150.0)).is_equal_approx(160.0, 0.1)
+	assert_float(StrikeLead.room(d, 150.0)).is_equal_approx(113.1, 0.1)
 	assert_float(StrikeLead.room(d, 229.0)).is_equal(24.0)
 	d.kind = EnemyAttackData.Kind.SLAM
 	assert_float(StrikeLead.room(d, 0.0)).is_equal(460.0)

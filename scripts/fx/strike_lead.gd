@@ -245,7 +245,7 @@ static func room(d: EnemyAttackData, far: float) -> float:
 	if d.kind == EnemyAttackData.Kind.THRUST or d.kind == EnemyAttackData.Kind.PULL:
 		return maxf(d.width, 1.0)
 	if d.kind == EnemyAttackData.Kind.CONE and d.angle_degrees < 360.0 and far > d.radius * 0.25:
-		return maxf(2.0 * minf(d.radius - far, far * sin(deg_to_rad(minf(d.angle_degrees * 0.5, 90.0)))), 24.0)
+		return maxf(sqrt(2.0) * minf(d.radius - far, far * sin(deg_to_rad(minf(d.angle_degrees * 0.5, 90.0)))), 24.0)  # 네모 그림의 모서리까지 안에
 	return d.radius * 2.0
 
 
