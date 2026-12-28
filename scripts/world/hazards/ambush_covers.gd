@@ -1,7 +1,7 @@
 class_name AmbushCovers
 extends RefCounted
 ## 4군 매복의 숨는 곳 그리기 (35, AmbushCoverData): 화면 양옆에 놓이고, 적이 선 높이는 비켜 선다 (덮지 않게).
-## 밑동마다 흙 그늘을 깔아 바닥에 붙인다. 그늘 한 번 + 그림마다 한 번.
+## 처음 자리의 땅에 박혀 있고(화면이 움직여도 안 미끄러짐), 화면 안쪽으로 들어오게 되면 옅어진다. 밑동마다 흙 그늘을 깔아 바닥에 붙인다. 그늘 한 번 + 그림마다 한 번.
 
 const RISE := 0.42  ## 다 자라거나 다 밀고 들어오는 데 (초)
 const ROOM := Vector2(150, 120)  ## 하나가 화면 끝에서 차지하는 폭·높이 (px)
@@ -22,7 +22,7 @@ static func pick(data: AmbushSceneData, zone: int) -> AmbushCoverData:
 
 
 ## 한쪽에 cover_count개, 고른 높이에서 시작해 제 쪽 가장자리 적과 cover_clear 넘게 떨어진 가까운 높이로 옮긴다. 자리가 없으면 안 놓는다.
-## props = 바닥 소품 그림들의 네모 (화면 왼쪽 위 기준): 소품 위에 겹쳐 놓지 않는다.
+## props = 바닥에 선 그림들의 네모 (화면 왼쪽 위 기준, floor_boxes): 그 위에 겹쳐 놓지 않는다.
 static func place(data: AmbushSceneData, size: Vector2, foes: Array[Vector2], props: Array[Rect2] = []) -> Array[Vector3]:
 	var out: Array[Vector3] = []
 	for g in 2:
@@ -45,6 +45,32 @@ static func place(data: AmbushSceneData, size: Vector2, foes: Array[Vector2], pr
 	return out
 
 
+## 바닥에 선 그림들의 네모: 보이는 흩뿌림 소품, 구역 표지(깃대), 엄폐 바위. o = 화면 왼쪽 위.
+static func floor_boxes(host: StageHazards, o: Vector2) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var arena := host.get_parent() as Arena if host else null
+	if arena == null:
+		return out
+	if arena.props and arena.props.visible:  # 구역에 따라 숨긴다 (ZoneLook)
+		for it in arena.props.items:
+			if it[1] == 2:
+				out.append(StageProps.picture_rect(it[0], arena.props.theme.prop_textures[it[3]].get_size() * it[2]))
+	if arena.landmarks:
+		for l in arena.landmarks.items:
+			if l and l.texture:
+				out.append(l.rect())
+	for c in host.get_children():
+		if c is StoneCover:
+			var cd: CoverData = c.data
+			for p in cd.pieces:
+				var tex := cd.intact[int(p.z)]
+				var tall := cd.heights[int(p.z)]
+				out.append(StageProps.picture_rect(Vector2(p.x, p.y), Vector2(tall * tex.get_width() / tex.get_height(), tall)))
+	for i in out.size():
+		out[i] = Rect2(out[i].position - o, out[i].size).grow(-out[i].size.x * 0.1)  # 그림 가장자리는 비어 있다
+	return out
+
+
 func begin(zone: int, size: Vector2, foes: Array[Vector2], props: Array[Rect2] = []) -> void:
 	_look = pick(d, zone)
 	_slots = place(d, size, foes, props)
@@ -59,8 +85,8 @@ func clear() -> void:
 	_batches.clear()
 
 
-## shade = 흙 그늘을 모을 묶음 (군사 그림자와 같은 그림이라 같이 그린다), o = 지금 화면 왼쪽 위.
-func paint(shade: SetPieceBatch, u: float, burst: float, o: Vector2, size: Vector2, thin: float) -> void:
+## shade = 흙 그늘을 모을 묶음 (군사 그림자와 같은 그림이라 같이 그린다), o = 처음 화면 왼쪽 위 (땅), now = 지금 화면 왼쪽 위.
+func paint(shade: SetPieceBatch, u: float, burst: float, o: Vector2, now: Vector2, size: Vector2, thin: float) -> void:
 	if _look == null or _batches.is_empty():
 		return
 	for b in _batches:
@@ -80,11 +106,18 @@ func paint(shade: SetPieceBatch, u: float, burst: float, o: Vector2, size: Vecto
 		var foot := o + Vector2(size.x * 0.5 - side * (size.x * 0.5 - _look.inset + 26.0 * own + away), _slots[k].y)
 		var ang := _tilt(t, u - burst - own * d.burst_wait, k, side, up)
 		var grow := up if _look.grows else 1.0
-		var a := (minf(up * 1.6, 1.0) if _look.grows else 1.0) * thin
+		var a := (minf(up * 1.6, 1.0) if _look.grows else 1.0) * thin * edge_fade(foot.x - now.x, side, size.x)
+		if a <= 0.0:
+			continue
 		shade.quad(foot + Vector2(0, 1), Vector2(sz.x * 0.8, maxf(tall * 0.24, 22.0)), 0.0, Color(d.ground_color, d.ground_color.a * a))
 		shade.quad(foot + Vector2(sz.x * 0.06, 0), Vector2(sz.x * 0.66, maxf(tall * 0.13, 12.0)), 0.0, Color(d.ground_color, d.ground_color.a * a))
 		var c := foot + Vector2(0, _look.sink[n] * tall) + Vector2(0, -sz.y * grow * 0.5).rotated(ang)
 		_batches[n].quad(c, sz * Vector2(1.0, grow), ang, Color(_look.tint, _look.tint.a * a), own > 0.5)
+
+
+## 화면이 움직여 안쪽으로 들어온 만큼 옅어진다 (싸움터 한가운데 서 있지 않게). x = 지금 화면 왼쪽 끝에서의 거리.
+static func edge_fade(x: float, side: float, width: float) -> float:
+	return 1.0 - smoothstep(100.0, 210.0, x if side > 0.0 else width - x)
 
 
 ## 위에 덮는 그림 (군사 앞): paint가 모은 것.

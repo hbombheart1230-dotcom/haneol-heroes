@@ -190,3 +190,27 @@ func test_never_three_bodies_in_one_heap() -> void:
 				if k != i and u >= men[k].go_u and absf(at[k].x - at[i].x) < 62.0 and absf(at[k].y + push[k] - at[i].y - push[i]) < 96.0:
 					near += 1
 			assert_int(near).override_failure_message("u %.2f 군사 %d에 %d명 겹침" % [u, i, near]).is_less_equal(1)
+
+
+## 화면이 움직여 안쪽으로 들어온 숨는 곳은 옅어져 사라지고, 제자리(가장자리)에서는 온전히 보인다.
+func test_covers_fade_when_the_screen_moves_over_them() -> void:
+	for c in _d().covers:
+		var rim := c.inset + 26.0
+		assert_float(AmbushCovers.edge_fade(rim, 1.0, SIZE.x)).is_equal(1.0)
+		assert_float(AmbushCovers.edge_fade(SIZE.x - rim, -1.0, SIZE.x)).is_equal(1.0)
+	assert_float(AmbushCovers.edge_fade(SIZE.x * 0.5, 1.0, SIZE.x)).is_equal(0.0)
+	assert_float(AmbushCovers.edge_fade(SIZE.x * 0.5, -1.0, SIZE.x)).is_equal(0.0)
+
+
+## 비켜 갈 네모: 보이는 소품·구역 표지는 세고, 숨긴 소품은 안 센다. 무대가 없으면 비어 있다.
+func test_floor_boxes_follow_what_is_really_on_the_floor() -> void:
+	assert_array(AmbushCovers.floor_boxes(null, Vector2.ZERO)).is_empty()
+	var arena := auto_free(Arena.new()) as Arena
+	add_child(arena)
+	arena.apply_theme(load("res://data/stages/four_garrisons_1443.tres"))
+	var shown := AmbushCovers.floor_boxes(arena.hazards, Vector2.ZERO).size()
+	var pics := arena.props.items.filter(func(it: Array) -> bool: return it[1] == 2).size()
+	assert_int(pics).is_greater(0)
+	assert_int(shown).is_greater_equal(pics + arena.landmarks.items.size())
+	arena.props.visible = false
+	assert_int(AmbushCovers.floor_boxes(arena.hazards, Vector2.ZERO).size()).is_equal(shown - pics)

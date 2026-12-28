@@ -43,12 +43,9 @@ func paint(_part: int) -> void:
 	reds.look()
 	if not _hidden:
 		_hidden = true
-		var all := _foes(o, size, false)
-		all.append_array(_foes(o, size, true))
-		_who.clear()
-		_covers.begin(show.ev.host.zone if show.ev.host else 0, size, all, _props(o))
+		_covers.begin(show.ev.host.zone if show.ev.host else 0, size, _bodies(o), AmbushCovers.floor_boxes(show.ev.host, o))
 	_shade.open()
-	_covers.paint(_shade, u, burst, view().position, size, 0.45 if reds.big else 1.0)  # 늘 지금 화면의 양 끝. 큰 붉은 예고가 있으면 옅게
+	_covers.paint(_shade, u, burst, o, view().position, size, 0.45 if reds.big else 1.0)  # 처음 자리의 땅에 박음. 큰 붉은 예고가 있으면 옅게
 	_men_paint(u, burst, o, size)
 	_shade.flush(show._cv, d.shadow)
 	_dust.flush(show._cv, d.dust_tex)
@@ -80,7 +77,7 @@ func _men_paint(u: float, burst: float, o: Vector2, size: Vector2) -> void:
 		_at[i] = _around_hero(at, i)
 	var push := AmbushPlan.apart(_at, d.gap)
 	for i in _men.size():
-		_at[i] += dodge_ease(100 + i, Vector2(0.0, push[i]))
+		_at[i] = _around_hero(_at[i] + dodge_ease(100 + i, Vector2(0.0, push[i])), 200 + i)  # 벌리다 영웅 위로 밀려나지 않게 한 번 더
 		if u >= _men[i].go_u and _at[i].x > o.x + lag.x - 170.0 and _at[i].x < o.x + lag.x + size.x + 170.0:
 			order.append(i)
 	order.sort_custom(func(a: int, b: int) -> bool: return _at[a].y < _at[b].y)  # 뒷줄 먼저
@@ -157,16 +154,11 @@ func _foes(o: Vector2, size: Vector2, strong: bool) -> Array[Vector2]:
 	return out
 
 
-## 바닥 소품 그림(목책·깃발)의 네모 (화면 왼쪽 위 기준): 숨는 곳이 그 위에 겹치지 않게.
-func _props(o: Vector2) -> Array[Rect2]:
-	var out: Array[Rect2] = []
-	var arena := show.ev.host.get_parent() as Arena if show.ev.host else null
-	if arena == null or arena.props == null:
-		return out
-	for it in arena.props.items:
-		if it[1] == 2:
-			var box := StageProps.picture_rect(arena.props.to_global(it[0]) - o, arena.props.theme.prop_textures[it[3]].get_size() * it[2])
-			out.append(box.grow(-box.size.x * 0.1))  # 그림 가장자리는 비어 있다
+## 숨는 곳이 비켜야 할 적 모두 (화면 왼쪽 위 기준): 장면이 못 건드리는 대장까지.
+func _bodies(o: Vector2) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	for e in show.ev.host.enemies() if show.ev.host else []:
+		out.append((e as Node2D).global_position - o)
 	return out
 
 
