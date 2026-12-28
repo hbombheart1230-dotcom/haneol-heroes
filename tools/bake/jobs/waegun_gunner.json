@@ -2,6 +2,7 @@
   "name": "waegun_gunner",
   "model": "res://assets/models/meshy/waegun_gunner/animated.glb",
   "ortho_size": 2.2,
+  "live3d_room": 1.2,
   "frame": 160,
   "live3d_id": "waegun_gunner_captain",
   "live3d_render_scale": 2.0,
