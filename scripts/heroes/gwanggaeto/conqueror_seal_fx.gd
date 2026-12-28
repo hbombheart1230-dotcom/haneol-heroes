@@ -12,9 +12,9 @@ const DEEP := 17.0
 const BOOM := 24.0    ## 마지막 쾅은 한 번에 여기까지
 const RUN := 0.11     ## 쿵마다 금빛이 제 몫까지 번지는 시간 (쾅은 PRESS)
 const FLASH := 0.16   ## 쾅의 번쩍임이 꺼지는 시간
-const COOL_AT := 0.14 ## 마지막으로 눌린 뒤 식기 시작하는 때
-const COOL := 0.5     ## 식는 시간: 밝은 판이 그대로 남지 않는다
-const STAY := 0.75    ## 마지막으로 눌린 뒤 자국이 버티는 시간
+const COOL_AT := 0.34 ## 마지막으로 눌린 뒤 식기 시작하는 때: 둘레의 적이 떠올라 비킨 뒤에도 금빛이다
+const COOL := 0.45    ## 식는 시간: 밝은 판이 그대로 남지 않는다
+const STAY := 0.85    ## 마지막으로 눌린 뒤 자국이 버티는 시간
 const FADE := 0.35
 const SQUARE := 0.7   ## 그림에서 옥새 네모의 몫 (둘레 번개 금은 뺀다)
 const SIZE := [1.48, 1.57, 1.66, 1.75, 1.83]  ## 넓게 장 수마다. 가운데에 선 영웅 둘레로 네모와 가로획 셋의 양 끝이 다 나오는 크기 (사용자 12-28 "가운데 찍혀야")
@@ -105,6 +105,7 @@ func _dress() -> void:
 	_mat.set_shader_parameter("noise_tex", InkNoise.texture())
 	_mat.set_shader_parameter("seal_tex", _tex)
 	_mat.set_shader_parameter("half_px", size * 0.5)
+	_mat.set_shader_parameter("round_hero", 1.0)
 	_mat.set_shader_parameter("seed", VfxRng.f())
 	material = _mat
 	visible = false

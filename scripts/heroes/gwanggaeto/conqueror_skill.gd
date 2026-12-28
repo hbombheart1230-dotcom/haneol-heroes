@@ -80,9 +80,9 @@ func _share(en: Enemy, ground_foot: bool) -> float:
 	return seal_crowd_strike if seal_ratio > 0.0 and restamp_delay > 0.0 and StrongestFoe.rank(en) == 0 else 1.0
 
 
-## 완성과 두 변형의 쾅은 땅과 옥새가 주연이다 (33): 맞은 적 위의 호는 뭉치면 회색 꽃잎으로 보였고, 발밑 먼지는 영웅과 금을 덮었다. 0장은 그대로.
+## 쾅은 땅과 옥새가 주연이다 (33, 옥새가 가운데로 온 12-28부터 0장도): 맞은 적 위의 호는 뭉치면 회색 꽃잎으로 보였고, 발밑 먼지는 영웅과 옥새를 덮었다.
 func ground_shows() -> bool:
-	return restamp_delay > 0.0
+	return restamp_delay > 0.0 or stamp_vfx != null
 
 
 func _less_dust(en: Enemy, center: Vector2) -> void:

@@ -9,6 +9,7 @@ uniform sampler2D seal_tex : filter_linear;  // 옥새 그림
 uniform float half_px = 90.0;
 uniform float flat_y = 1.0;  // 땅에 누운 몫 (깊은 옥새)
 uniform vec4 socket = vec4(0.0);  // 깊은 옥새: 몸이 박힌 구멍의 자리 xy, 반 너비, 벌어진 몫
+uniform float round_hero = 0.0;  // 1 = 영웅이 가운데에 선다: 王의 위 두 획을 옆과 위로 늘려 몸 둘레로 나오게 (아랫획과 기둥은 그대로)
 uniform float seed = 0.0;
 uniform float depth = 0.0;  // 새긴 깊이 (0 ~ 24)
 uniform float fill = 0.0;   // 금빛이 찬 몫
@@ -43,16 +44,26 @@ float chip(float t, float step_px, float id) {
 	return mix(h1(i + id), h1(i + 1.0 + id), u - i) - 0.5;
 }
 
+// 그림에서 이 자리에 올 데 (half_px의 몫)
+vec2 glyph(vec2 q) {
+	if (round_hero < 0.5 || max(abs(q.x), abs(q.y)) > 0.78) {
+		return q;
+	}
+	float wide = 1.0 - smoothstep(0.12, 0.3, q.y);
+	float side = max(abs(q.x) - 0.1, 0.0);
+	return vec2(sign(q.x) * (min(abs(q.x), 0.1) + side * mix(1.0, 0.6, wide)), q.y * (q.y < 0.0 ? 0.76 : 1.0));
+}
+
 vec4 seal(vec2 p) {
-	vec2 q = clamp(p / half_px, -1.0, 1.0);
+	vec2 q = clamp(glyph(p / half_px), -1.0, 1.0);
 	return textureLod(seal_tex, crop.xy + (q + 1.0) * 0.5 * crop.zw, 0.0);
 }
 
 // 王의 획만 (그림의 테두리와 새는 뺀다)
 float stroke(vec2 p) {
-	vec2 q = p / half_px;
+	vec2 q = glyph(p / half_px);
 	vec4 s = seal(p);
-	return smoothstep(0.24, 0.36, s.g * s.a) * step(max(abs(q.x), abs(q.y)), 0.8) * (1.0 - step(0.42, q.x) * step(q.y, -0.42));
+	return smoothstep(0.24, 0.36, s.g * s.a) * step(max(abs(p.x), abs(p.y)), 0.8 * half_px) * (1.0 - step(0.42, q.x) * step(q.y, -0.42));
 }
 
 // 도장 테두리의 가운데 줄까지 (half_px의 몫)

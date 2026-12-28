@@ -14,6 +14,8 @@ const PRESS := 0.05   ## 찍히는 시간 (초)
 const DENT := 22.0     ## 찍힌 순간의 깊이 (px)
 const SHALLOW := Vector2(6.0, 16.0)  ## 첫 쿵의 깊이 → 쿵마다 고르게 깊어지는 끝 (사용자 12-27 "너무 늦게 나오고": 쾅에야 처음 보였다)
 const SAME := 45.0    ## 쾅까지 적이 이만큼(px) 안에서만 움직였으면 닿은 자리 그대로 찍힌다. 더 멀리 갔으면 그 발밑에 새로
+const COOL_AT := 0.14  ## 찍힌 뒤 식기 시작하는 때, 식는 시간
+const COOL := 0.5
 const PIT := 40.0     ## 다 꺼진 깊이
 const STAND := 0.6    ## 꺼진 채 버티는 시간
 const FADE := 0.35
@@ -273,7 +275,7 @@ func _show() -> void:
 	_mat.set_shader_parameter("fade", _gone())
 	_mat.set_shader_parameter("fill", _filled())
 	_mat.set_shader_parameter("flash", 1.0 - clampf(_t / ConquerorSealFx.FLASH, 0.0, 1.0) if landed else 0.0)
-	_mat.set_shader_parameter("cool", clampf((_t - ConquerorSealFx.COOL_AT) / ConquerorSealFx.COOL, 0.0, 1.0) if landed and not _quits else 0.0)  # 그만두면 금빛째로 옅어진다
+	_mat.set_shader_parameter("cool", clampf((_t - COOL_AT) / COOL, 0.0, 1.0) if landed and not _quits else 0.0)  # 그만두면 금빛째로 옅어진다
 	if is_instance_valid(foe) and EnemySprite3D.rig_of(foe) != null:  # 그림이 내려가는 몸만 구멍에 박힌다
 		_mat.set_shader_parameter("socket", Vector4(_feet.x, _feet.y + 4.0, clampf(foe.body_radius * EnemySprite.look(foe), 24.0, 70.0) * 1.15, held()))
 
