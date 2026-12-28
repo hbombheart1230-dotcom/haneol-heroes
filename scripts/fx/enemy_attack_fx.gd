@@ -213,7 +213,7 @@ static func strike(e: Enemy) -> void:
 	if BossFrenzySkillFx.strike(e) or PushStrokeFx.strike(e, d) or BossElementFx.brush_band(e, d) or BladeCutFx.strike(e, d) or EliteBrush.strike(e, d) or FirePool.strike(e, d): return  # 광폭 새 기술: 제 붓 획만 (12-23)
 	var fx := EliteBrush.dressed(_fx_of(e), d)
 	var s := pick(d, fx, EnemyFxSet.Slot.STRIKE)
-	var i := BossElementFx.donut_fit(pick(d, fx, EnemyFxSet.Slot.IMPACT), d, fx.boost() if fx else 1.0)
+	var i := BossElementFx.donut_fit(pick(d, fx, EnemyFxSet.Slot.IMPACT), d, fx.boost() if fx else 1.0) if not ChargeFx.road_only else null  # 달리는 돌진의 터짐은 몸이 닿거나 설 때 (ChargeFx)
 	if CommanderBasicFx.strike(e, d) and d.swept(): return  # 평타 = 엔진이 그리는 가는 한 획, 가까운 베기 = 입힘(skill_moves, 지금 꺼 둠) (12-23)
 	if CommanderBasic.is_basic(d) or (s == null and i == null and not BossElementFx.on(fx)):  # 평타는 여기까지. 원소가 그림을 다 뺀 꼴도 원소 획은 긋는다
 		return

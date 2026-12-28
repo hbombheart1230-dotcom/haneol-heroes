@@ -1,0 +1,129 @@
+extends GdUnitTestSuite
+## 달리는 돌진의 터짐은 몸이 닿거나 섰을 때 (36, ChargeFx), 기절로 끊긴 달리기는 바로 맺는다, 끝 틱의 피함도 이어 노리기가 센다.
+
+const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
+const DT := 1.0 / 60.0
+const KINDS := ["fg_soldier", "waegun_elite", "fg_rider"]  # 졸병 · 정예 · 기마 중장
+
+var hero: Player
+var sp: EnemySpawner
+
+
+func before_test() -> void:
+	BossSim.reset_globals()
+	GameTime.reset_all()
+	hero = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	hero.add_child(h)
+	add_child(hero)
+	hero.set_physics_process(false)
+	hero.health.max = 9999
+	hero.health.current = 9999
+	sp = auto_free(EnemySpawner.new())
+	sp.enemy_scene = ENEMY_SCENE
+	sp.target = hero
+	sp.horde_enabled = false
+	add_child(sp)
+	sp.set_physics_process(false)
+
+
+func after_test() -> void:
+	EnemyAttack.active_windups = 0
+	GameTime.reset_all()
+
+
+func _launched(id: String, at: Vector2, edit: Callable = Callable()) -> Enemy:
+	hero.global_position = at
+	var e: Enemy = sp.spawn_at(load("res://data/enemies/%s.tres" % id) as EnemyData, Vector2.ZERO)
+	e.set_physics_process(false)
+	e.global_position = Vector2.ZERO
+	var a := e.attack
+	var list: Array = a.patterns if not a.patterns.is_empty() else [a.data]
+	a.data = (list.filter(func(x: EnemyAttackData) -> bool: return x.kind == EnemyAttackData.Kind.CHARGE)[0] as EnemyAttackData).duplicate()
+	if edit.is_valid():
+		edit.call(a.data)
+	a.shot_gate = Callable()
+	a.hold_left = 0.0
+	assert_bool(a.begin_windup(Vector2.ZERO, hero)).is_true()
+	a._timer = DT * 0.5
+	e._physics_process(DT)
+	assert_object(e.charge_run).override_failure_message(id).is_not_null()
+	return e
+
+
+## 비켜선 영웅: 떠날 때도 달리는 동안도 터짐이 없고, 미끄러짐까지 멎은 뒤에 난다.
+func test_a_miss_bursts_only_after_the_body_stops() -> void:
+	for id: String in ["fg_soldier", "waegun_elite"]:
+		var e := _launched(id, Vector2(0, 260))
+		var r := e.charge_run
+		assert_bool(r.burst).override_failure_message(id).is_false()
+		hero.global_position = Vector2(600, 260)
+		e.set_physics_process(true)
+		var was := e.global_position
+		for i in 120:
+			await get_tree().physics_frame
+			if r.burst:
+				break
+			was = e.global_position
+		assert_bool(r.burst).override_failure_message(id).is_true()
+		assert_float(e.global_position.distance_to(r.stop)).override_failure_message("%s %s" % [id, was]).is_less(3.0)
+		e.free()
+
+
+## 서 있는 영웅: 맞은 그 틱에, 몸 앞머리에서.
+func test_a_hit_bursts_at_contact() -> void:
+	for id: String in ["fg_soldier", "waegun_elite"]:
+		var e := _launched(id, Vector2(0, 200))
+		var r := e.charge_run
+		hero.health.current = 9999
+		for i in 60:
+			e._physics_process(DT)
+			assert_bool(r.burst).override_failure_message(id).is_equal(hero.health.current < 9999)
+			if r.burst:
+				break
+		assert_bool(r.burst).is_true()
+		var at := ChargeFx.front(e, r, r.from.lerp(r.base, clampf(r.elapsed / r.time, 0.0, 1.0)))
+		assert_float(at.distance_to(hero.global_position)).override_failure_message(id).is_less(hero.body_radius + 60.0)
+		e.free()
+
+
+## 기마는 제 그림(RiderFx)이 있으니 공용 터짐은 없다.
+func test_riders_use_their_own() -> void:
+	assert_bool(_launched("fg_rider", Vector2(0, 260)).charge_run.burst).is_true()
+
+
+## 달리다 기절: 터짐 없이, 기절이 풀리기를 기다리지 않고 다음 틱에 한 번만 빗나감으로 맺는다.
+func test_a_stun_mid_run_settles_at_once() -> void:
+	for id: String in KINDS:
+		var e := _launched(id, Vector2(0, 340))
+		var r := e.charge_run
+		var rider := r.burst
+		var n := e.attack.strikes
+		e._physics_process(DT)
+		e._stun_left = 2.0
+		e._stop_charge()
+		e._physics_process(DT)
+		assert_object(e.charge_run).override_failure_message(id).is_null()
+		assert_int(e.attack.strikes).override_failure_message(id).is_equal(n + 1)
+		assert_bool(e.attack.last_hit).is_false()
+		for i in 20:
+			e._physics_process(DT)
+		assert_int(e.attack.strikes).is_equal(n + 1)
+		assert_bool(r.burst).override_failure_message(id).is_equal(rider)
+		e.free()
+
+
+## 미끄러짐 없는 돌진의 끝 틱: 트윈이 먼저 끝나 있어도 그 틱의 피함을 이 돌진의 것으로 센다.
+func test_an_evade_on_the_last_tick_still_counts() -> void:
+	var e := _launched("waegun_elite", Vector2(0, 260), func(d: EnemyAttackData) -> void:
+		d.slide_px = 0.0
+		d.miss_overshoot = 0.0)
+	assert_bool(ChargeRun.just_evaded(e, Vector2(0, 260))).is_true()
+	e._charge_tw.custom_step(10.0)  # 트윈만 끝까지
+	assert_bool(e.is_charging()).is_false()
+	assert_object(e.charge_run).is_not_null()
+	assert_bool(ChargeRun.just_evaded(e, Vector2(0, 260))).is_true()
+	assert_bool(ChargeRun.just_evaded(e, Vector2(900, 260))).is_false()
+	e._stop_charge()  # 끊긴 몸은 아니다
+	assert_bool(ChargeRun.just_evaded(e, Vector2(0, 260))).is_false()

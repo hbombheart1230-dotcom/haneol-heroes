@@ -19,6 +19,7 @@ var time := 0.15
 var elapsed := 0.0
 var _rear := -INF  # 지난 틱 몸 뒤꿈치 (띠 위 거리): 그보다 뒤는 이미 지나간 자리
 var _fresh := true
+var burst := false  # 터짐을 이미 그렸나 (ChargeFx)
 
 
 static func deferred(a: EnemyAttack) -> bool:
@@ -35,7 +36,11 @@ static func running(e: Enemy) -> bool:
 ## from = 내닫기를 시작한 자리: 몸이 닿는 틀에 띠 안에서 내닫던 것도 (회피 신호는 그 틀에 난다, 달리는 중).
 static func just_evaded(e: Enemy, from: Vector2) -> bool:
 	var a := e.attack
-	return a.state == EnemyAttack.State.RECOVER and deferred(a) and e.is_charging() and (a._evaded or (e.charge_run != null and a.contains(from)))
+	if a.state != EnemyAttack.State.RECOVER or not deferred(a):
+		return false
+	if e.charge_run != null and e._charge_tw != null:  # 끝 틱에는 트윈이 먼저 끝나 있을 수 있다 (미끄러짐 없는 돌진·벽 앞): 그래도 아직 달리는 셈이다 (36)
+		return a._evaded or a.contains(from)
+	return e.is_charging() and a._evaded
 
 
 ## 예고가 끝났다: 소리·길 그림을 내고 몸이 달리기 시작한다 (아직 안 쳤다).
@@ -54,8 +59,7 @@ static func launch(e: Enemy) -> void:
 	r.time = maxf(r.d.charge_time * clampf(r.from.distance_to(r.base) / maxf(r.d.length, 1.0), 0.1, 1.0), 0.01)
 	e.charge_run = r
 	r._go(e, r.stop)
-	if not RiderFx.launch(e, r):  # 말 탄 중장: 갈린 길과 버틴 자리 (36)
-		EnemyAttackFx.strike(e)
+	ChargeFx.launch(e, r)  # 떠날 때는 길만 (36)
 	BossBinds.raise_walls(e, r.d)
 
 
@@ -72,6 +76,7 @@ func _go(e: Enemy, to: Vector2) -> void:
 		var rest := d.recovery if d.miss_recovery <= 0.0 else minf(d.recovery, d.miss_recovery)
 		var t := clampf(2.0 * slide / maxf(speed, 1.0), SLIDE_MIN, maxf(rest - time, SLIDE_MIN))  # 다음 예고 전에 선다
 		e._charge_tw.tween_property(e, "global_position", to, t).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	e._charge_tw.tween_callback(ChargeFx.stood.bind(e, self))
 
 
 ## 멈춤(개별 히트스톱) 동안 몸도 선다.
@@ -104,6 +109,12 @@ func tick(e: Enemy, delta: float) -> void:
 		_finish(e, r)
 
 
+## 기절·넘어짐·띄워짐으로 못 움직이는 틱 (Enemy가 tick 대신): 끊긴 달리기는 풀릴 때까지 미루지 않고 바로 빗나감으로 맺는다 (36).
+func halted(e: Enemy) -> void:
+	if e._charge_tw == null or e.attack == null or e.attack.state != EnemyAttack.State.RECOVER or e.attack.data != d:
+		tick(e, 0.0)
+
+
 ## 이번 틱에 닿았나. NONE = 아직 달리는 중.
 func _meet(e: Enemy, a: EnemyAttack, p: Player) -> EnemyAttack.Result:
 	var over := elapsed >= time
@@ -133,6 +144,8 @@ func _finish(e: Enemy, r: EnemyAttack.Result) -> void:
 	if r == EnemyAttack.Result.HIT and d.miss_overshoot > 0.0 and e._charge_tw and e._charge_tw.is_valid():  # 맞았으면 덜 미끄러진다 (예전과 같은 끝)
 		_go(e, base + (stop - base).limit_length(d.slide_px))
 	TroopHitFx.strike(e)
+	if r == EnemyAttack.Result.HIT:
+		ChargeFx.hit(e, self)
 	if r != EnemyAttack.Result.HIT:
 		MidCues.on_charge_missed(e)
 	EnemyActions.settle(e, r)
