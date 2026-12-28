@@ -4,10 +4,14 @@
 대기·걷기·공격·맞음 = 한산 왜군 API 뼈대 동작("from"), 쓰러짐·죽음 = 해골 자객 웹 파일의 Dead.
 틀 크기·수묵·압축은 한산 같은 급 설정을 그대로 본뜬다.
 
-쓰기: python tools/bake/make_myeong_jobs.py
+쓰기: python tools/bake/make_myeong_jobs.py [--force=이름,이름]
+**이미 있는 일감은 덮어쓰지 않는다** (write): 만든 뒤 JSON에서 손으로 고친 것(팔 묶기·창 겨눔·방패 상자, 12-29)이 정본이다.
+처음부터 다시 만들 때만 --force에 이름을 적는다. 이 main을 빌려 쓰는 다른 make_*_jobs.py도 같다.
 """
 import io
 import json
+import os
+import sys
 import bright_look as BL
 
 M = "res://assets/models/meshy/"
@@ -109,6 +113,17 @@ RUN_FPS = {"myeong_ashigaru": 14.0, "myeong_skull_ninja": 14.0, "myeong_dark_nin
            "noryang_gunner": 11.0, "noryang_ironclad": 11.0, "noryang_ninja": 10.0, "noryang_lantern": 9.0}
 
 
+def write(job):
+    """일감 JSON을 쓴다. 이미 있으면 그대로 두고 False (--force=이름,이름에 적은 것만 덮어쓴다)."""
+    path = "tools/bake/jobs/%s.json" % job["name"]
+    force = [n for a in sys.argv[1:] if a.startswith("--force=") for n in a[8:].split(",")]
+    if os.path.exists(path) and job["name"] not in force:
+        print("그대로 둠 (이미 있음, 덮어쓰려면 --force=%s): %s" % (job["name"], path))
+        return False
+    io.open(path, "w", encoding="utf-8", newline="\n").write(json.dumps(job, ensure_ascii=False, indent=2) + "\n")
+    return True
+
+
 def main(table=None, rigid=RIGID, tighten=TIGHTEN, extra=None):
     for name, (like, anims) in (table or jobs()).items():
         base = json.load(io.open("tools/bake/jobs/%s.json" % like, encoding="utf-8"))
@@ -132,9 +147,8 @@ def main(table=None, rigid=RIGID, tighten=TIGHTEN, extra=None):
         job.update((extra or {}).get(name, {}))
         if name in BL.SHEETS:  # 1장보다 칙칙했던 시트: 밝은 굽기 (tools/bake/bright_look.py)
             job.update(BL.look(job))
-        io.open("tools/bake/jobs/%s.json" % name, "w", encoding="utf-8", newline="\n").write(
-            json.dumps(job, ensure_ascii=False, indent=2) + "\n")
-        print(name, [a["key"] for a in anims])
+        if write(job):
+            print(name, [a["key"] for a in anims])
 
 
 if __name__ == "__main__":
