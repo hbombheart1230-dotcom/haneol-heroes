@@ -29,6 +29,9 @@ static func _rows_draw(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData,
 		var p := _row(s, l, center, dir, j, r)
 		var t := row_time(l, j, r, total, s)
 		var keep := row_time(l, j + l.keep_rows, r, total, s) - t if j + l.keep_rows < r else total - t + l.stack_hold + j * l.stack_step  # 또렷한 줄은 마지막 셋까지, 그 앞은 0.2초 안에 걷힘
+		if l.tex_stroke:
+			_tex_row(ctx, s, l, center, dir, j, r, t, keep)
+			continue
 		var cd := held(l.cut, keep, l.stack_dry if j + l.keep_rows >= r else l.fold_s).duplicate() as BladeCutData
 		cd.bristle += 0.18 * (j % 3)  # 줄마다 붓결을 조금 달리 (같은 그림이 되풀이돼 보이지 않게)
 		cd.bristle_n *= 1.0 - 0.07 * (j % 2)
@@ -41,6 +44,8 @@ static func _rows_draw(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData,
 
 ## 줄이 다 놓인 뒤 막타까지: 순신이 칼을 휘두를 때마다 보이는 세 줄 가운데 하나를 같은 자리에서 다시 긋는다 (왼→오, 오→왼 번갈아, 새 그림 없이, 12-28 메인).
 static func _redraw_between(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, center: Vector2, dir: Vector2, n: int, total: float, r: int) -> void:
+	if l.tex_stroke:  # 새 붓획은 칼마다 다시 긋지 않는다 (33)
+		return
 	var ct := s.cut_times(n, total)
 	var done := row_time(l, r - 1, r, total, s) + 0.02
 	var shown := 0
@@ -128,6 +133,55 @@ static func row_dist(s: BladeStormSkill, l: YiCrescentData, j: int, r: int) -> f
 	return lerpf(near_of(s, l), s.radius * l.row_far_k, float(w.x) / maxf(w.y - 1, 1))
 
 
+## 줄 j의 영웅으로부터 거리 + 위로 쏠 때 첫 줄을 더 앞으로 (몸 끝 90px 비움).
+static func row_d(s: BladeStormSkill, l: YiCrescentData, dir: Vector2, j: int, r: int) -> float:
+	return row_dist(s, l, j, r) + l.up_extra * maxf(-dir.y, 0.0) * (1.0 - float(j) / maxf(r - 1, 1))
+
+
+## 33 붓획 재료로 줄 하나: 같은 거리의 원호 (양 끝 부채 끝, 불룩한 쪽 앞)에 29의 흰 물결 결 띠, 번갈아 왼→오·오→왼.
+static func _tex_row(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, center: Vector2, dir: Vector2, j: int, r: int, t: float, keep: float) -> void:
+	var sw := YiFinisherFrame.get_default().swing_hit.duplicate() as SwingStripData
+	sw.draw = l.row_draw
+	sw.peak_at = 1.0
+	sw.hold = maxf(keep, 0.05)
+	sw.dry = 0.2
+	var sgn := 1.0 if j % 2 == 0 else -1.0
+	var d := row_d(s, l, dir, j, r)
+	var bend := lerpf(l.row_bend.x, l.row_bend.y, float(j) / maxf(r - 1, 1)) * GrowthStep.k(l.thick_by_stage, s.vfx_level)
+	var at := center + dir.orthogonal() * l.row_shift * sgn
+	var half := deg_to_rad(s.cone_deg) * 0.5
+	var tilt := deg_to_rad(l.row_tilt) * sgn
+	_at(ctx, sw.peak_t(), t, func(_parent: Node, age: float) -> void:
+		var n := YiBowStroke.spawn(ctx, s.look.streak_tex, sw, at, dir, sgn, d, 1.0, bend, tilt)
+		if n:
+			n.arc_half = half
+			n.arc_r = d - bend * 0.35
+			n._t = age)
+
+
+## 33 막타: 순신 앞에서 확 그어져(row_draw 쯤) 짧은 숨 뒤 길이 끝(= 앞날)까지 날아가며 부채 폭이 같은 각으로 넓어지고, 꼬리부터 마른다.
+static func _tex_last(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, center: Vector2, dir: Vector2, hit_in: float, size: float, side: float) -> void:
+	var f := YiFinisherFrame.get_default()
+	var sw := f.swing_final.duplicate() as SwingStripData
+	sw.draw = 0.12
+	sw.peak_at = 1.0
+	sw.hold = l.fly_gap + l.fly_time + 0.06
+	sw.dry = 0.28
+	var big := side > 0.0
+	var width := l.last_px * GrowthStep.k(l.thick_by_stage, s.vfx_level) * (1.0 if big else 0.6)
+	var reach := s.radius * size
+	var lead := sw.draw + l.fly_gap + l.fly_time  # 그어지기 시작부터 앞날이 닿을 때까지
+	_at(ctx, lead, hit_in, func(_parent: Node, age: float) -> void:
+		var n := YiBowStroke.spawn(ctx, s.look.final_stroke_tex, sw, center, dir, side, reach, 1.0, width)
+		if n:
+			n.arc_half = deg_to_rad(last_deg(s)) * 0.5
+			n.arc_r = reach - width * 0.35
+			n.fly_r0 = n.arc_r * l.fly_start_k
+			n.fly_t0 = sw.draw + l.fly_gap
+			n.fly_t = l.fly_time
+			n._t = age)
+
+
 ## 줄 j가 몇째 묶음에서 몇째인가 [묶음 안 번호, 그 묶음 줄 수]. 완성은 한 묶음, 긴 칼바람(줄 모드)은 줄 8 미만 둘·그 이상 셋 (벤 수·총 피해는 그대로, 나눠 그리기만).
 static func wave_of(s: BladeStormSkill, j: int, r: int) -> Vector2i:
 	var waves := 1
@@ -167,7 +221,7 @@ static func hits_at(s: BladeStormSkill, d: float, n: int, total: float) -> int:
 
 ## 반환: [시작, 끝, 휜 폭 px, 불룩한 쪽(앞)].
 static func _row(s: BladeStormSkill, l: YiCrescentData, center: Vector2, dir: Vector2, j: int, r: int) -> Array:
-	var d := row_dist(s, l, j, r) + l.up_extra * maxf(-dir.y, 0.0) * (1.0 - float(j) / maxf(r - 1, 1))
+	var d := row_d(s, l, dir, j, r)
 	var half := deg_to_rad(s.cone_deg) * 0.5
 	var a := center + dir.rotated(-half) * d
 	var b := center + dir.rotated(half) * d
@@ -269,6 +323,9 @@ static func last(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Ve
 static func _sweep(ctx: SkillContext, s: BladeStormSkill, d: BladeCutData, center: Vector2, dir: Vector2, hit_in: float, size: float,
 		side: float) -> void:
 	var l := s.look.crescent
+	if l.tex_stroke:
+		_tex_last(ctx, s, l, center, dir, hit_in, size, side)
+		return
 	if l.last_px > 0.0:  # 막타 띠 두께는 px (반지름이 커져도 굵어지지 않고 장마다 thick_by_stage, 작은 앞 획은 6할)
 		d = d.duplicate() as BladeCutData
 		d.depth = l.last_px * GrowthStep.k(l.thick_by_stage, s.vfx_level) * (0.6 if side < 0.0 else 1.0) / maxf(s.radius * size, 1.0)

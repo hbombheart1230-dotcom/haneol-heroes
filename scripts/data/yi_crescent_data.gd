@@ -74,6 +74,11 @@ extends Resource
 @export var brush_w: float = 1.35
 @export var last_w: float = 0.2
 @export var up_extra: float = 0.0  ## 위로 쏠 때 첫 줄을 더 앞으로 (몸 그림 끝에서 90px 비움), 먼 줄로 갈수록 0
+@export var tex_stroke: bool = false  ## 33: 평평한 채움 대신 29의 붓획 재료(wave_strip 결·kalbaram_final_b)를 휜 띠(YiBowStroke 원호)에 입힌다
+@export var fly_start_k: float = 0.3  ## 막타: 영웅 앞에서 이 몫의 반지름으로 그어져
+@export var fly_gap: float = 0.06  ## 짧은 숨 (초) 뒤
+@export var fly_time: float = 0.2  ## 이 시간에 길이 끝까지 날아간다 (끝 = 맞는 순간)
+@export var row_draw: float = 0.12  ## 줄 하나 그어지는 시간 (초)
 @export var last_px: float = 0.0  ## > 0이면 막타 띠 두께 px (반지름과 떼어서), 장마다 thick_by_stage
 @export var brush_ink: Color = Color.WHITE
 ## 잔 칼 획 길이·휨의 기준 반지름 (px): 닿는 끝이 앞으로 넓어져도 획을 늘이지 않는다 (자리만 앞으로). 0 = 반지름 그대로.

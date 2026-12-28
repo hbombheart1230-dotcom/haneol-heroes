@@ -25,6 +25,13 @@ var fit := 1.0  ## 바깥 가장자리를 맞는 크기 안에 두는 길 배율
 var ink := Color.WHITE  ## 획 안쪽 물빛 (흰색 = 예전 회색 붓)
 var _t := 0.0
 var _seed := 0
+## 33 칼바람 초승달: arc_half > 0이면 영웅 둘레 반지름 arc_r 원호 (양 끝이 부채 끝, 불룩한 쪽이 앞). fly_t > 0이면 fly_t0초부터 fly_t초 동안
+## 반지름이 fly_r0 → arc_r로 앞으로 날아간다 (막타). 부채 폭에 맞춰 호가 같이 넓어진다.
+var arc_half := 0.0
+var arc_r := 0.0
+var fly_r0 := 0.0
+var fly_t0 := 0.0
+var fly_t := 0.0
 
 
 ## 이 부채 각이면 얼마나 휘나 (0 = 0장의 곧은 줄, 1 = 180도).
@@ -88,6 +95,9 @@ static func _tint_of(m: Material) -> Material:
 ## 길 위 p(0 = 긋기 시작 → 1 = 끝)의 자리 (몸 기준). 양 끝은 부채 끝, 가운데가 앞으로 나간다. 긋는 쪽은 곧은 칼자국·날림(blow_side)과 같다.
 ## 기운 획(한 번 더)은 뒤로 처지는 끝만큼 통째로 앞으로 민다 (등 뒤로 안 감).
 func point(p: float) -> Vector2:
+	if arc_half > 0.0:
+		var ua := (p * 2.0 - 1.0) * side
+		return (dir * _arc_now()).rotated(ua * arc_half + tilt)
 	var u := (p * 2.0 - 1.0) * side
 	var ends := reach * cos(deg_to_rad(70.0 + 20.0 * bow))  # 곧은 줄이 지나던 앞 거리 → 몸 옆
 	var mid := lerpf(ends, reach * 0.78, minf(bow * 1.6, 1.0))
@@ -95,6 +105,13 @@ func point(p: float) -> Vector2:
 	var across := half * sin(u * PI * 0.5 * maxf(bow, 0.01)) / sin(PI * 0.5 * maxf(bow, 0.01))
 	var back := maxf(half * sin(absf(tilt)) - ends * cos(tilt), 0.0)
 	return (dir * lerpf(mid, ends, u * u) - dir.orthogonal() * across).rotated(tilt) * fit + dir * back * fit
+
+
+func _arc_now() -> float:
+	if fly_t <= 0.0:
+		return arc_r
+	var k := clampf((_t - fly_t0) / fly_t, 0.0, 1.0)
+	return lerpf(fly_r0, arc_r, 1.0 - (1.0 - k) * (1.0 - k))  # 처음 빠르게 나가 길이 끝에서 닿는다
 
 
 func _process(delta: float) -> void:
