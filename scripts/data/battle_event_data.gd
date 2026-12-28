@@ -103,6 +103,9 @@ enum Trigger { CLOCK, BOSS_ENTER, LAST_WAVE, BOSS_BREAK }
 @export var show: AllyShowData
 ## 아군 장면 부르기 단추 (AllyCallButton, 12-17): 둥근 단추 그림 (붓 그림, Codex image_gen)·다 찼을 때 줄에 쓰는 이름.
 @export var call_icon: Texture2D
+## 둥근 단추 안에서 그림의 어디를 가운데에 놓고 (0~1), 얼마나 키우나 (1 = 그림 한 변이 단추 지름). 주인공이 가운데에 오고 열둘의 크기가 같아 보이게 (12-28).
+@export var call_icon_center: Vector2 = Vector2(0.5, 0.5)
+@export var call_icon_zoom: float = 1.0
 @export var call_name: String = ""
 
 

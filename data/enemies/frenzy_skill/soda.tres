@@ -29,7 +29,7 @@ overlap = PackedFloat32Array(0, 0, 1.7)
 break_reel = 1.2
 hell_follow = SubResource("Chop")
 follow_shown = true
-word = "두 번 내달아 떨쳐라!"
+word = "두 번 내달려 떨쳐라!"
 
 [sub_resource type="Resource" id="Throw"]
 script = ExtResource("2_atk")

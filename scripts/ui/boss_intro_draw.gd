@@ -129,6 +129,7 @@ static func _texts(c: BossIntroCard, vp: Vector2, k: float, a: float) -> void:
 		UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(-vp.x * 0.5, 0), parts[1], px, gold, vp.x, shade, 12)
 		c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		var below := y + px * 1.05
+		InkPaint.wash_rect(c, line_plate(e, vp, below), Color(0.02, 0.02, 0.04, 0.8 * a * stamp))  # 땅 그림·대장 몸 위에서도 대사가 읽히게 (12-28)
 		if parts[0] != "" and c.title_of(e) != "":
 			UiStyle.text(c, UiStyle.BODY_FONT, Vector2(0, below), c.title_of(e), _sm(c.title_of(e), feel.small_px, vp.x), paper, vp.x, shade, 6)
 			below += feel.small_px * 1.3
@@ -163,6 +164,20 @@ static func _texts(c: BossIntroCard, vp: Vector2, k: float, a: float) -> void:
 		var ly := y + d.group_name_px * 2.0 + (vp.y * feel.flank_drop + _flank_extra(feel.small_px) if n >= 3 else 0.0)  # 셋이면 내려간 양옆 이름 아래로
 		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(0, ly), BossIntroCard.typed_text(Loc.t(line), typed),
 			_sm(line, feel.small_px, vp.x), paper, vp.x, shade, 6)
+
+
+## 순수: 혼자 나온 대장의 별호·대사 두 줄 뒤 먹 번짐 자리 (가장 긴 줄 너비에 맞춤, below = 첫 줄 밑줄).
+static func line_plate(e: EnemyData, vp: Vector2, below: float) -> Rect2:
+	var px := BossIntroFeel.get_default().small_px
+	var lines := [Loc.t(e.intro.line)]
+	if split_name(e.display_name)[0] != "":
+		lines.push_front(Loc.t(e.intro.title))
+	lines = lines.filter(func(s: String) -> bool: return s != "")
+	var wide := 0.0
+	for s: String in lines:
+		wide = maxf(wide, UiStyle.BODY_FONT.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, _sm(s, px, vp.x)).x)
+	var h := px * (1.3 * lines.size() + 1.1) if not lines.is_empty() else 0.0
+	return Rect2(vp.x * 0.5 - wide * 0.5 - px * 2.0, below - px * 1.45, wide + px * 4.0, h)
 
 
 ## 큰 이름 아래 작은 줄까지의 간격: 한국어는 그대로, 영어는 이름이 줄어 작아도 작은 줄이 이름에 붙지 않게 (작은 줄 높이만큼은 띄움).

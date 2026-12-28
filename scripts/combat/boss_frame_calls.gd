@@ -114,7 +114,8 @@ static func on_damaged(e: Enemy) -> void:
 	if sp == null or not sp.active:
 		return
 	e.set_meta(ENTERED, true)
-	_shout(e, c)
+	if not FoeHunt.on() or entrance_mid(sp, c):  # 적장 사냥 어려움·지옥은 호위가 먼저 와 있어 올 이가 없다: 부르는 말도 없다 (12-28)
+		_shout(e, c)
 	wave(e, sp, c, func(b: Enemy) -> void:
 		var md := entrance_mid(sp, c)
 		if md:

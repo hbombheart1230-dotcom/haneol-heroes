@@ -33,7 +33,7 @@ walk_mult = 0.6
 break_reel = 1.4
 hell_follow = SubResource("Chop")
 follow_shown = true
-word = "반대로 내달아라!"
+word = "반대로 내달려라!"
 palette = ExtResource("4_soil")
 
 [sub_resource type="Resource" id="Throw"]
