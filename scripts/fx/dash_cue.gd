@@ -132,6 +132,7 @@ func _process(delta: float) -> void:
 		_n = count(r)
 		if was > 0 and _n == 0 and freed(r, p):
 			_won(e, p)
+	if _gone < 0.0 and (_win < 0.0 or _win > HintRule.DATA.win_time):  # 쏘아져 나가는 동안은 내달은 쪽 그대로 (연기는 다시 덮이면 또 가리킨다)
 		var want := _want(e, p, r)
 		if _way.dot(want) < 0.3:  # 크게 바뀌면 (던져지는 순간) 휘돌며 엉뚱한 쪽을 가리키지 않게 바로
 			_way = want

@@ -26,12 +26,12 @@ func start(e: Enemy, data: BossDebuffData, p: Player, time: float) -> void:
 		v.grab(p)
 
 
-## 던질 쪽: from에서 가장 넓은 쪽.
+## 던질 쪽: from에서 가장 넓은 쪽 (손이 다닐 자리 밖이면 영웅이 걸려 있을 가장자리에서).
 func _widest(e: Enemy, p: Player, from: Vector2, far: float) -> Vector2:
 	var s := PilsalPushPlan.space_of(e, p)
 	s.boss_r = 0.0
 	s.boss = Vector2.INF
-	return PilsalPushPlan.best_dir(from, Vector2(signf(d.grab_hand.x), 0.35).normalized(), far, s)["dir"]
+	return PilsalPushPlan.best_dir(WalkArea.clamp_point(s.area, from), Vector2(signf(d.grab_hand.x), 0.35).normalized(), far, s)["dir"]
 
 
 ## 손에 매달린 자리 (발밑 기준): 그림의 치켜든 손(BossGrabView.drive, 늘 화면 왼쪽)에 맞춘 값이라 대장 몸을 안 가린다.
@@ -59,7 +59,9 @@ func tick(e: Enemy, p: Player) -> bool:
 		return false
 	thrown = true
 	super.start(e, d, p, secs)
-	way = aim if p.global_position.distance_to(hand(e)) < OFF_HAND else _widest(e, p, p.global_position, px)  # 벽에 걸려 손까지 못 왔으면 그 자리에서 다시
+	if p.global_position.distance_to(hand(e)) >= OFF_HAND:
+		aim = _widest(e, p, p.global_position, px)
+	way = aim  # 벽에 걸려 손까지 못 왔으면 그 자리에서 다시
 	_push(p)
 	var v := MetaRef.live(e, BossDebuff.VIEW) as BossGrabView
 	if v:

@@ -99,6 +99,7 @@ func test_the_answer_only_for_the_hand() -> void:
 		c._process(0.1)
 		assert_bool(c._win >= 0.0).is_equal(by_hand)
 		if by_hand:  # 실제로 내달은 쪽으로 쏘아져 나간다
+			c._process(0.05)
 			assert_float(c._way.dot(Vector2.RIGHT)).is_greater(0.99)
 		c._process(DashCue.FADE + 0.02)
 		assert_bool(c.is_queued_for_deletion()).is_equal(not by_hand)
@@ -217,3 +218,21 @@ func test_hero_art_hush_gives_back() -> void:
 	h.clear()
 	assert_float(mine.modulate.a).is_equal(1.0)
 	Feedback.instance = kept
+
+
+## 다닐 자리 왼쪽 끝: 치켜든 손이 밖이라도 벽 쪽으로 던지지 않고, 화살촉과 날아가는 쪽이 같다.
+func test_a_throw_at_the_edge_goes_inward() -> void:
+	var b := _open(load(GAL), false, false)
+	var s := b.data.boss_feel.frenzy_skill
+	var d := BossDebuff.fit_chain(s.trade_in if s.trade_in else s.attack, 0)
+	var at := b.global_position
+	player.cc_guard = CcGuard.new()
+	player.walk_area = PackedVector2Array([at + Vector2(-60, -900), at + Vector2(1200, -900), at + Vector2(1200, 900), at + Vector2(-60, 900)])
+	player.global_position = at + Vector2(-50, 0)
+	b.attack.data = d
+	b.attack.state = EnemyAttack.State.RECOVER
+	assert_bool(BossDebuff.land(b, d, player)).is_true()
+	var way := (BossDebuff.of(b) as BossGrab).aim
+	assert_bool(WalkArea.contains(player.walk_area, player.global_position + way * 120.0)).override_failure_message(str(way)).is_true()
+	player.walk_area = PackedVector2Array()
+	_drop()
