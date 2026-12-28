@@ -14,6 +14,7 @@ func test_only_manchuria_has_a_lit_edge() -> void:
 	var d := TroopHitData.get_default()
 	for id: String in STAGES:
 		var edge := TroopHitFx.edge_tone(d, _stage(id).element)
+		assert_float(TroopHitFx.arc_tone(d, _stage(id).element).a).override_failure_message(id).is_equal_approx(1.0 if id == "manchuria_395" else d.arc_color.a, 0.001)
 		assert_bool(edge.a > 0.0).override_failure_message(id).is_equal(id == "manchuria_395")
 	var el := _stage("manchuria_395").element
 	assert_float(TroopHitFx.edge_tone(d, el).get_luminance() - TroopHitFx.arc_tone(d, el).get_luminance()).is_greater(0.5)
