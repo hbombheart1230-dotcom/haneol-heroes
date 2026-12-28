@@ -212,3 +212,23 @@ func test_waegun_leaves_no_ground_mark() -> void:
 					continue
 				assert_float(v.ground_time).override_failure_message(path).is_less_equal(0.0)
 				assert_object(v.ground_art).override_failure_message(path).is_null()
+
+
+## 그려진 띠의 폭까지 (33): 원소를 빌리는 중장은 세기 1.3에도 판정 폭 그대로, 제 원소가 있는 대장은 굵어진다.
+func test_drawn_strip_keeps_hit_width_only_for_borrowers() -> void:
+	var fb: Feedback = auto_free(Feedback.new())
+	fb.fx = FxLayer.new()
+	fb.add_child(fb.fx)
+	add_child(fb)
+	EnemyFxSet.stage_now = BossElementSet.new()
+	var mid := load("res://data/vfx/enemy/north_mid_fx.tres") as EnemyFxSet
+	var boss := mid.duplicate() as EnemyFxSet
+	boss.element = BossElementSet.new()
+	var d := _attack(KIND.THRUST)
+	for fx: EnemyFxSet in [mid, boss]:
+		var p := EnemyAttackFx.plan(SLOT.STRIKE, d, Vector2.ZERO, Vector2.ZERO, Vector2.RIGHT)
+		var v := BorrowedMoveLook.snug(fx, d, SLOT.STRIKE, _vfx(), p)
+		EnemyAttackFx.play(v, p, 1.0, false, 1.3)
+		var want := d.width * EnemyAttackFx.STRIP_WIDTH_K * (1.3 if fx == boss else 1.0)
+		assert_float(float(EnemyAttackFx.layer()._strips[-1]["w"])).is_equal_approx(want, 0.01)
+	EnemyFxSet.stage_now = null

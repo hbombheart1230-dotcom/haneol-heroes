@@ -55,7 +55,12 @@ static var _snug := {}
 ## 찌르기·돌진 끝 터짐은 판정이 없어 띠 폭에 맞춘다. 판정 없는 다른 그림(총구 등)은 그대로.
 static func snug(fx: EnemyFxSet, d: EnemyAttackData, slot: EnemyFxSet.Slot, v: SkillVfxData, p: Dictionary) -> SkillVfxData:
 	var el := _borrowed(fx) if fx else null
-	if el == null or not el.snug or v == null or p.is_empty() or bool(p.get("strip", false)):
+	if el == null or v == null or p.is_empty():
+		return v
+	if bool(p.get("strip", false)):  # 띠는 어느 전장이든: 중장의 세기(hit_boost)가 폭까지 키워 몸통이 판정의 1.3배였다 — 겹·빛만 세게 (메인 12-27)
+		p["keep_size"] = true
+		return v
+	if not el.snug:
 		return v
 	if d.ring_inner > 0.0 and v.donut_out > 0.0:  # 도넛 고리는 donut_fit이 이미 세기까지 셈해 판정 끝에 맞췄다
 		return v
@@ -101,6 +106,11 @@ static func tip_scatter(fx: EnemyFxSet, d: EnemyAttackData, p: Dictionary) -> vo
 		return
 	for i in el.tip_hits.size():
 		BossHitFx.play(el.tip_hits[i], p["pos"], float(p["fit"]) * (el.tip_hit_k[i] if i < el.tip_hit_k.size() else 1.0))
+
+
+## 띠 폭: 세기만큼 굵게, 판정에 묶은 띠(snug)는 그대로 (겹·빛만).
+static func strip_w(p: Dictionary, k: float) -> float:
+	return float(p["w"]) * (1.0 if p.get("keep_size", false) else k)
 
 
 static func _kept(v: SkillVfxData, k: float) -> SkillVfxData:
