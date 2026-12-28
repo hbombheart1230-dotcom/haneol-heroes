@@ -111,7 +111,7 @@ static func note_own(e: Enemy) -> void:
 ## 쥔 공격이 제 돌진·이어치기 바로 뒤에는 쉬는 공격인가 (EnemyAttackData.rest_after_rush).
 static func own_rest(e: Enemy) -> bool:
 	var rest := e.attack.data.rest_after_rush if e.attack and e.attack.data else 0.0
-	return rest > 0.0 and e.has_meta(RUSHED) and FightSense.now() - float(e.get_meta(RUSHED)) < rest
+	return rest > 0.0 and TellTurn.data().on and e.has_meta(RUSHED) and FightSense.now() - float(e.get_meta(RUSHED)) < rest
 
 
 ## 적장끼리 큰 도형이 한자리에 포개지나 (12-28, 어려움·지옥도): 앞 것이 칠 때까지 chief_left초 넘게 남았고 도형이 겹친다. 대장 예고는 대장 규칙대로.

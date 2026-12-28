@@ -34,6 +34,8 @@ const LATE := &"beat_late_set"
 
 
 static func on_windup(e: Enemy) -> void:
+	if e.attack:
+		TellTurn.started(e)
 	if CommanderKit.tier_of(e) == CommanderKit.Tier.NONE or e.attack == null:
 		return
 	var d := CommanderKit.data()

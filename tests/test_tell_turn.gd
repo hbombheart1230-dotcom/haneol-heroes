@@ -211,3 +211,48 @@ func test_ronin_iai_rests_after_its_own_rush() -> void:
 	CommanderBeat.on_result(e, EnemyAttack.Result.HIT)
 	e.attack.data = iai
 	assert_bool(CommanderTurn.own_rest(e)).is_true()
+
+
+## 떠돌이 일제 사격 졸병은 이 차례를 묻지 않고 (창이 0.25초뿐), 떠 있어도 다른 졸병을 쉬게 하지 않는다.
+func test_loose_volley_gunner_keeps_its_own_beat() -> void:
+	var a := _foe("noryang_gunner", Vector2(80, 0))
+	var b := _foe("noryang_gunner", Vector2(-80, 0))
+	assert_bool(a.attack.data.volley).is_true()
+	assert_bool(a.attack.begin_windup(a.global_position, _hero)).is_true()
+	assert_bool(TellTurn.holds(b)).is_false()
+	assert_bool(TellTurn.together(a)).is_false()
+	a.attack.cancel()
+
+
+## 문을 지나 바로 뜬 예고만 홀로 친 것: 지났지만 못 뜬 뒤 다른 길 (북)로 뜨면 협공.
+func test_passed_gate_counts_only_when_it_starts_then() -> void:
+	var a := _foe("waegun_soldier", Vector2(80, 0))
+	var b := _foe("waegun_soldier", Vector2(-80, 0))
+	for x: Array in [[a, 0.0, false], [b, 1.0, true]]:
+		assert_bool(TellTurn.holds(x[0])).is_false()
+		_now += x[1]
+		_tell(x[0], 0.8, false)
+		CommanderBeat.on_windup(x[0])
+		assert_bool(TellTurn.together(x[0])).is_equal(x[2])
+		(x[0] as Enemy).attack.cancel()
+
+
+## 실제 길: 시작 문 (EnemySetup hush_hold)과 걸음 끝 (CommanderMoves.tick)에 이어져 있다.
+func test_wired_into_gate_and_walk() -> void:
+	var a := _foe("waegun_heavy", Vector2(-20, -150))
+	var b := _foe("waegun_heavy", Vector2(20, -150))
+	_tell(a, 0.9)
+	assert_bool(bool(b.attack.hush_hold.call())).is_true()
+	assert_float(CommanderMoves.tick(b, Vector2.ZERO).x).is_greater(1.0)
+	a.attack.cancel()
+
+
+## 적장끼리: 지옥도 앞 예고가 많이 남았고 같은 자리면 포개지 않는다.
+func test_chiefs_do_not_stack_in_hell() -> void:
+	var a := _foe("waegun_elite", Vector2(-100, 0), 2)
+	var b := _foe("jurchen_elite", Vector2(100, 0), 2)
+	_tell(a, 0.9)
+	assert_bool(CommanderTurn.stacks(b, _hero, a, false)).is_true()
+	a.attack._timer = 0.2
+	assert_bool(CommanderTurn.stacks(b, _hero, a, false)).is_false()
+	a.attack.cancel()

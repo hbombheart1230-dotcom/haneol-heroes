@@ -8,8 +8,9 @@ extends RefCounted
 ## 이어치기 다음 타도 기다리지 않는다 (EnemyAttackPhase.gates_open).
 
 const PATH := "res://data/combat/tell_turn.tres"
-## 이 문을 지나 시작한 예고의 번호 (없거나 다르면 협공으로 시작한 예고).
+## 저 혼자 시작한 예고의 번호 (없거나 다르면 협공으로 시작한 예고) · 문을 지난 시각.
 const PASS := &"tell_turn_pass"
+const PASS_AT := &"tell_turn_pass_at"
 
 static var override: TellTurnData = null
 static var _data: TellTurnData = null
@@ -44,6 +45,8 @@ static func holds(e: Enemy) -> bool:
 	var d := data()
 	if joining or not d.on or e.formation != null or e.attack == null or e.data == null or e.data.is_boss or not e.is_inside_tree():
 		return false
+	if e.attack.data.volley:
+		return false  # 일제 사격 졸병은 제 박자 (VolleyBeat 0.25초 창)로: 여기서 미루면 창이 닫혀 영영 못 쏜다 (독립 검토)
 	var p := MetaRef.valid(e.target) as Player
 	if p == null:
 		return false
@@ -58,13 +61,26 @@ static func holds(e: Enemy) -> bool:
 	if _wait(e, p, big, now - float(ask[0]), d, now):
 		return true
 	_asks.erase(id)
-	e.set_meta(PASS, e.attack.windup_serial + 1)
+	e.set_meta(PASS_AT, now)
 	return false
+
+
+## 예고가 막 떴다 (CommanderBeat.on_windup, 모든 시작 길): 방금 이 문을 지났으면 저 혼자 친 것.
+static func started(e: Enemy) -> void:
+	if e.has_meta(PASS_AT) and absf(FightSense.now() - float(e.get_meta(PASS_AT))) < 0.03:
+		lone(e)
+
+
+## 지금 예고는 협공이 아니다 (밀려났다 되찌르는 졸병 하나처럼 이 문 밖에서 시작한 홀로 공격도).
+static func lone(e: Enemy) -> void:
+	e.set_meta(PASS, e.attack.windup_serial)
 
 
 static func _wait(e: Enemy, p: Player, big: bool, waited: float, d: TellTurnData, now: float) -> bool:
 	var mode := e.difficulty_mode
 	var chief := CommanderSpacing.spaces(e)
+	if chief:
+		waited = maxf(waited, CommanderTurn._waited(e))  # 적장 차례에서 기다린 몫도 함께 (두 번 이어 기다리지 않게)
 	var long := waited > d.at(d.big_wait if big else d.grunt_wait, mode)
 	var mine := CommanderSpacing.strike_in_new(e.attack)
 	var same := 0
@@ -104,7 +120,7 @@ static func _senior(id: int, big: bool, now: float, waited: float, d: TellTurnDa
 
 ## 협공으로 시작한 졸병 예고인가 (대형 일제·북 박자·함성 돌격·짝 공격): 이 문을 지나지 않고 떴다. 이어치기 다음 타는 아니다.
 static func together(o: Enemy) -> bool:
-	return not CommanderSpacing.is_big(o) and not o.attack.is_chain_hit() and int(o.get_meta(PASS, -1)) != o.attack.windup_serial
+	return not CommanderSpacing.is_big(o) and not (o.attack.data.volley and o.formation == null) and not o.attack.is_chain_hit() and int(o.get_meta(PASS, -1)) != o.attack.windup_serial
 
 
 ## 지금 예고 중인 적들 (같은 틱에 누가 시작하거나 끝나면 다시 센다).
@@ -133,9 +149,14 @@ static func step(e: Enemy, chase: Vector2) -> Vector2:
 		return chase
 	var speed := e.move_speed * e.speed_scale()
 	var v := chase
-	if waiting(e) and chase.length() < speed * 0.5:
+	if waiting(e) and chase.length() < speed * 0.5 and not _guarding(e):
 		v += side_of(e, p) * speed * d.wait_step
 	return CommanderFormation.part(e, v, p, speed) if CommanderSpacing.is_big(e) else v
+
+
+## 겨누는 아군 앞에 방패로 서 있나 (SHIELD_FRONT): 그 자리를 비우지 않는다.
+static func _guarding(e: Enemy) -> bool:
+	return EnemyTraits.active(e).any(func(t: EnemyTraitData) -> bool: return t.kind == EnemyTraitData.Kind.SHIELD_FRONT and EnemyTraits._aiming_ally(e, t) != null)
 
 
 ## 도는 쪽: 가장 가까운 다른 큰 몸에게서 멀어지는 쪽, 없으면 씨앗.
