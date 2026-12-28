@@ -35,6 +35,19 @@ func _art(fx: EnemyFxSet) -> SkillVfxData:
 const NO_MARK := ["tsushima_fx"]
 
 
+## 한산도 바닥 밝기 (게임 화면에서 잰 빈 바닥: 가운데 0.302, 밝은 5% 0.435). 와키의 먹잿빛은 사용자가 고른 색이라 절대 밝기 대신 바닥·몸과의 차이로 본다.
+const HANSAN_FLOOR := 0.302
+const HANSAN_FLOOR_BRIGHT := 0.435
+
+
+func _ash_core_reads(c: Color) -> void:
+	var body := (load("res://data/vfx/band/waki.tres") as BandPieceData).body
+	assert_float(c.get_luminance() - body.get_luminance()).override_failure_message("와키 심이 몸에 묻힘").is_greater(0.2)
+	assert_float(c.get_luminance() - HANSAN_FLOOR).override_failure_message("와키 심이 바닥에 묻힘").is_greater(0.2)
+	assert_float(c.get_luminance() - HANSAN_FLOOR_BRIGHT).override_failure_message("와키 심이 밝은 널에 묻힘").is_greater(0.1)
+	assert_float(c.s).is_less(0.1)  # 먹잿빛
+
+
 func test_every_boss_has_core_colour_and_mark() -> void:
 	for n in SETS:
 		var fx := _fx(n)
@@ -43,7 +56,10 @@ func test_every_boss_has_core_colour_and_mark() -> void:
 		else:
 			assert_object(fx.mark_art).override_failure_message(n).is_not_null()
 		var c := fx.core_color
-		assert_bool(c.r > 0.75 and c.g > 0.7 and c.b > 0.4).override_failure_message(n + " 밝은 심은 밝은 색").is_true()
+		if n == "waki_fx":
+			_ash_core_reads(c)
+		else:
+			assert_bool(c.r > 0.75 and c.g > 0.7 and c.b > 0.4).override_failure_message(n + " 밝은 심은 밝은 색").is_true()
 		assert_bool(c.r - c.b > 0.5 and c.g < 0.6).override_failure_message(n + " 빨강 아님").is_false()
 
 

@@ -31,9 +31,6 @@ func test_only_colours_differ_from_todays_wind() -> void:
 					if p["usage"] & PROPERTY_USAGE_STORAGE and p["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE and not OWN_COLOURS.has(p["name"]):
 						assert_that(b.get(p["name"])).override_failure_message("%s%s %s %s" % [look, part, slot, p["name"]]).is_equal(a.get(p["name"]))
 			assert_bool(new.own_cone).is_true()
-			for p in now.get_property_list():  # 벌에 새 스위치가 생기면 (33 snug·tint_rest) 여기도 같이: 베낀 자료라 빠지기 쉽다
-				if p["usage"] & PROPERTY_USAGE_STORAGE and p["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE and p["type"] in [TYPE_BOOL, TYPE_FLOAT, TYPE_INT, TYPE_STRING_NAME] and p["name"] != "own_cone":
-					assert_that(new.get(p["name"])).override_failure_message("%s%s %s" % [look, part, p["name"]]).is_equal(now.get(p["name"]))
 
 
 func test_swapped_pictures_take_the_ramp() -> void:

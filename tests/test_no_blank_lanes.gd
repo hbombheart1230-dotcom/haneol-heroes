@@ -152,10 +152,25 @@ func test_stroke_stays_inside_the_band() -> void:
 
 
 ## 와키의 밝은 결은 사용자가 고른 먹잿빛 띠(hansan_tone)의 가장 밝은 색 그대로 (12-28: 흰빛은 순신 물결과 헷갈려 뺐다). 몸은 와키도 같은 잣대.
+## 와키 (12-28 사용자가 고른 먹잿빛): 절대 밝기 대신, 한산도 바닥(게임 화면의 빈 바닥: 가운데 0.302, 밝은 5% 0.435, 어두운 5% 0.178)에서 보이나.
+func _ash_reads(d: BandPieceData) -> void:
+	var body := d.body.get_luminance()
+	var light := d.light.get_luminance()
+	assert_float(light - body).override_failure_message("와키 띠: 결이 몸에 묻힘").is_greater(0.2)
+	assert_float(light - 0.302).override_failure_message("와키 띠: 결이 바닥에 묻힘").is_greater(0.2)
+	assert_float(light - 0.435).override_failure_message("와키 띠: 결이 밝은 널에 묻힘").is_greater(0.1)
+	assert_float(0.302 - d.rim.get_luminance()).override_failure_message("와키 띠: 테가 바닥에 묻힘").is_greater(0.2)
+	assert_float(body - d.rim.get_luminance()).override_failure_message("와키 띠: 테와 몸이 한 덩어리").is_greater(0.2)
+	assert_float(d.body.s).is_less(0.1)
+
+
 ## 몸은 원소색 (먹빛이 아님), 테만 먹. 보라·붉은 몸·순신의 맑은 쪽빛 없음 (12-23 사용자 '너무 시커멓지 않니').
 func test_body_is_the_element_colour_not_ink() -> void:
 	for p in _files("res://data/vfx/band"):
 		var d := load(p) as BandPieceData
+		if p.ends_with("/waki.tres"):
+			_ash_reads(d)
+			continue
 		assert_float(d.body.v).override_failure_message(p).is_greater(0.4)
 		assert_float(d.rim.v).override_failure_message(p).is_less(0.35)
 		if p.ends_with("/waki.tres"):
