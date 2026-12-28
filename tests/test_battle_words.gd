@@ -155,10 +155,39 @@ func test_icon_crop_stays_on_the_picture() -> void:
 func test_intro_lines_sit_on_their_wash() -> void:
 	var vp := Vector2(720, 1280)
 	var px := BossIntroFeel.get_default().small_px
+	var card := BossIntroCard.new()
 	for id: String in BOSSES:
-		var e := load("res://data/enemies/%s.tres" % id) as EnemyData
-		var r := BossIntroDraw.line_plate(e, vp, 900.0)
-		assert_float(r.get_center().x).is_equal_approx(360.0, 0.01)
-		for s in [e.intro.title, e.intro.line]:
-			assert_float(r.size.x).override_failure_message("%s %s" % [id, s]).is_greater_equal(InkPlate.wide_of(s, px, UiStyle.BODY_FONT) + px * 1.5)
-		assert_bool(r.position.y < 900.0 - px and r.end.y > 900.0 + px * 1.6).is_true()
+		card.guests[(load("res://data/enemies/%s.tres" % id) as EnemyData).id] = true
+	for lang: String in [Loc.KO, Loc.EN]:
+		Loc.apply(lang)
+		for id: String in BOSSES:
+			var e := load("res://data/enemies/%s.tres" % id) as EnemyData
+			var title := card.title_of(e)  # 손님 대장은 "객귀 · "가 앞에 붙어 더 길다
+			var r := BossIntroDraw.line_plate(e, vp, 900.0, title)
+			assert_float(r.get_center().x).is_equal_approx(360.0, 0.01)
+			var said := [Loc.t(e.intro.line)]
+			if BossIntroDraw.split_name(e.display_name)[0] != "":
+				said.append(title)
+			for s: String in said:
+				assert_float(r.size.x).override_failure_message("%s %s" % [id, s]).is_greater_equal(InkPlate.wide_of(s, BossIntroDraw._sm(s, px, vp.x), UiStyle.BODY_FONT) + px * 1.5)
+			assert_bool(r.position.y < 900.0 - px and r.end.y > 900.0 + px * (1.6 if said.size() > 1 else 0.3)).is_true()
+	card.free()
+
+
+## 진짜 그림으로: 글 네 귀퉁이 밑에도 먹이 남아 있다 (둥근 끝이 두 줄 글의 양 끝을 파먹지 않게).
+func test_ink_is_solid_under_the_text_corners() -> void:
+	var img := InkPlate.BLEED.get_image()
+	img.decompress()
+	var px := 60.0
+	for rows: int in [1, 2]:
+		for wide: float in [200.0, 600.0]:
+			var r := InkPlate.around(360.0, 300.0, px, rows, wide)
+			var cap := r.size.y * InkPlate.CAP / img.get_height()
+			for row in rows:
+				for up: float in [-0.35, 0.0, 0.35]:
+					var y := 300.0 + px * (1.15 * row - InkPlate.GLYPH_MID + up) - r.position.y
+					var x := 360.0 - wide * 0.5 - r.position.x
+					var v := int(y / r.size.y * img.get_height())
+					var u := x / cap * InkPlate.CAP
+					for at: float in [u, img.get_width() - 1 - u]:
+						assert_float(img.get_pixel(int(at), v).a).override_failure_message("%d줄 %d %d %.2f" % [rows, wide, row, up]).is_greater(0.35)

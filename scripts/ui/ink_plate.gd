@@ -8,13 +8,15 @@ const CAP := 96.0  ## 그림에서 둥근 끝 하나의 너비 (px)
 const GLYPH_MID := 0.305  ## 글자 몸의 가운데는 밑줄에서 글자 크기 × 이만큼 위 (덕온공주체)
 const SIDE := 1.0  ## 글 양옆으로 나가는 몫 (글자 크기의)
 const TALL := 2.5  ## 한 줄 번짐의 높이 (글자 크기의)
+const ROW_SIDE := 0.75  ## 줄이 늘면 둥근 끝도 커지니 옆으로 더 나간다 (늘어난 줄 높이의 몫)
+const ROW_TALL := 1.4  ## 줄이 늘 때 높이가 느는 몫: 첫 줄과 끝 줄이 옅은 둘레에 걸리지 않게
 const INK := Color(0.02, 0.02, 0.04, 0.74)
 
 
 ## 순수: 가운데가 mid_x이고 첫 줄 밑줄이 base인 글(rows줄, 줄 사이 lead × px, 가장 긴 줄 너비 wide)의 번짐 자리.
 static func around(mid_x: float, base: float, px: float, rows: int, wide: float, lead: float = 1.15) -> Rect2:
 	var gap := lead * px * (rows - 1)
-	var s := Vector2(wide + px * SIDE * 2.0, px * TALL + gap)
+	var s := Vector2(wide + (px * SIDE + gap * ROW_SIDE) * 2.0, px * TALL + gap * ROW_TALL)
 	return Rect2(Vector2(mid_x, base + gap * 0.5 - px * GLYPH_MID) - s * 0.5, s)
 
 

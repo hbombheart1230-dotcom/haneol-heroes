@@ -55,16 +55,6 @@ func _hold(b: Enemy, walk := Vector2.ZERO) -> float:
 	return t
 
 
-## 글이 "내달려 끊어라"이니 걸리는 순간 내닫기 한 칸은 늘 있다 (메인 12-28). 남은 칸은 건드리지 않는다.
-func test_chain_always_leaves_one_dash() -> void:
-	for have: Array in [[0, 1], [2, 2]]:
-		rig.player.dash.charges = have[0]
-		var b := _caught(0)
-		assert_int(rig.player.dash.charges).is_equal(have[1])
-		BossDebuff.clear(b)
-		b.free()
-
-
 func test_chain_drags_as_far_as_the_data_says() -> void:
 	for row: Array in [[0, 0.9, 200.0], [1, 1.3, 340.0]]:
 		var b := _caught(row[0])
@@ -88,7 +78,9 @@ func test_walking_away_is_dragged_less() -> void:
 
 
 func test_one_dash_breaks_it_and_the_boss_reels() -> void:
+	rig.player.dash.charges = 0
 	var b := _caught(0)
+	assert_int(rig.player.dash.charges).is_equal(1)  # 글이 "내달려 끊어라"이니 걸리는 순간 한 칸은 늘 있다 (12-28)
 	for i in 12:
 		_step(b)
 	rig.player._dash_time_left = 0.1

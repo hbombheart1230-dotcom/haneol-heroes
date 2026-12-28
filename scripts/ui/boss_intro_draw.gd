@@ -129,7 +129,7 @@ static func _texts(c: BossIntroCard, vp: Vector2, k: float, a: float) -> void:
 		UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(-vp.x * 0.5, 0), parts[1], px, gold, vp.x, shade, 12)
 		c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		var below := y + px * 1.05
-		InkPlate.paint(c, line_plate(e, vp, below), Color(InkPlate.INK, InkPlate.INK.a * a * stamp))  # 땅 그림·대장 몸 위에서도 대사가 읽히게 (12-28)
+		InkPlate.paint(c, line_plate(e, vp, below, c.title_of(e)), Color(InkPlate.INK, InkPlate.INK.a * a * stamp))  # 땅 그림·대장 몸 위에서도 대사가 읽히게 (12-28)
 		if parts[0] != "" and c.title_of(e) != "":
 			UiStyle.text(c, UiStyle.BODY_FONT, Vector2(0, below), c.title_of(e), _sm(c.title_of(e), feel.small_px, vp.x), paper, vp.x, shade, 6)
 			below += feel.small_px * 1.3
@@ -167,11 +167,11 @@ static func _texts(c: BossIntroCard, vp: Vector2, k: float, a: float) -> void:
 
 
 ## 순수: 혼자 나온 대장의 별호·대사 두 줄 뒤 먹 번짐 자리 (가장 긴 줄 너비에 맞춤, below = 첫 줄 밑줄).
-static func line_plate(e: EnemyData, vp: Vector2, below: float) -> Rect2:
+static func line_plate(e: EnemyData, vp: Vector2, below: float, title: String) -> Rect2:
 	var px := BossIntroFeel.get_default().small_px
 	var lines := [Loc.t(e.intro.line)]
 	if split_name(e.display_name)[0] != "":
-		lines.push_front(Loc.t(e.intro.title))
+		lines.push_front(Loc.t(title))
 	lines = lines.filter(func(s: String) -> bool: return s != "")
 	var wide := 0.0
 	for s: String in lines:

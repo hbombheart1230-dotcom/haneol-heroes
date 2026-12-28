@@ -11,7 +11,7 @@ const DIM := Color(0.04, 0.035, 0.03, 0.62)
 ## 가운뎃점 셋이 차례로 밝아지는 빠르기 (한 바퀴 초)와 사이 (px).
 const DOT_LOOP := 1.2
 const DOT_GAP := 34.0
-## 글과 점 뒤 먹 판: 필살 글 뒤 판과 같은 붓 번짐·같은 색 (BigBeatCueView._plate).
+## 글과 점 뒤 먹 판: 싸움 글 뒤와 같은 먹 번짐 (InkPlate), 조금 더 짙게.
 const PLATE := Color(0.02, 0.02, 0.04, 0.8)
 
 var _view: Control
