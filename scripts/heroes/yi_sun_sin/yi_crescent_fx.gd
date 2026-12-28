@@ -78,7 +78,6 @@ static func near_of(s: BladeStormSkill, l: YiCrescentData) -> float:
 	return l.line_near if s != null and s.is_line() else l.row_near
 
 
-## 획의 자리 (순수): [긋기 시작, 끝, 휜 폭 px, 불룩한 쪽]. 칼 번호의 수열로 엇갈린다.
 static func _len_r(s: BladeStormSkill) -> float:
 	var l := s.look.crescent
 	return minf(s.radius, l.len_radius) if l.len_radius > 0.0 else s.radius
@@ -106,8 +105,7 @@ static func place(s: BladeStormSkill, center: Vector2, dir: Vector2, k: int, sid
 	return [mid - along, mid + along, bend, out]
 
 
-## 가로 베기 줄 (12-27 사용자 "가로로 그으면서 앞쪽으로 쌓아 나가"): 줄은 5 + 많이 한 장마다 1줄, 맨 끝은 막타의 큰 파도.
-## 잔 칼 n-1번 가운데 줄이 시작되는 칼에서만 그린다 (남는 칼은 영웅 둘레 몸 그림자가 맡음). 줄 j는 영웅 앞 row_near ~ 반경을 (R+1)칸으로 나눈 자리.
+## 가로 베기 줄 수 (새 붓획 = 휘두름마다 하나, 옛 판은 5 + 넓게·많이)
 static func rows(s: BladeStormSkill, n: int, total := -1.0) -> int:
 	if total > 0.0 and not s.is_line() and s.look != null and s.look.crescent != null and s.look.crescent.tex_stroke:
 		return swings(s, total)  # 새 붓획 초승달 = 휘두름마다 하나 (사용자 12-28), 막타 앞 당김과 막타는 뺀다
@@ -231,7 +229,11 @@ static func touches_rows(s: BladeStormSkill, center: Vector2, dir: Vector2, n: i
 	var pts := PackedVector2Array([center])  # 띠의 뒤쪽 끝 = 영웅 (한 번 훑은 자리는 막타까지 칼바람 속, 12-28 메인)
 	for j in range(first, last + 1):
 		var p := _row(s, l, center, dir, j, r)
-		var push := dir * float(p[2]) * (l.touch_k if j == last else (-l.touch_back if j == first else 0.0))
+		var bend: float = float(p[2]) * l.touch_k
+		if l.tex_stroke and j == last:  # 그림이 닿으면 맞는다: 그려진 초승달 앞끝(현 가운데 + 처짐)까지 (검토 12-28)
+			var chord: float = (p[0] as Vector2).distance_to(p[1]); var rc := YiBowStroke.crescent_rc(0.0, chord)
+			bend = maxf(bend, rc * (1.0 - cos(asin(minf(chord * 0.5 / rc, 0.9)))))
+		var push := dir * (bend if j == last else (-float(p[2]) * l.touch_back if j == first else 0.0))
 		pts.append(p[0] + push)
 		pts.append(p[1] + push)
 	var hull := Geometry2D.convex_hull(pts)

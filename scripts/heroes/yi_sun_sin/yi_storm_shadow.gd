@@ -18,6 +18,7 @@ var dirs: Array[Vector2] = []
 var dir := Vector2.UP
 var total := 1.0
 var lead := 0.05
+var pull_at := -1.0  ## >= 0: 영웅과 같은 새 박자 (휘두름 수 + 이 때부터 당김)
 var face_aim := false  ## 몸이 늘 겨눈 쪽을 본다 (새 붓획 초승달 칼바람)
 var t := 0.0
 ## 그만둔 시각 (-1 = 아직): 그때 자세로 멈춰 빨리 흩어진다.
@@ -49,6 +50,10 @@ static func spawn(run: YiStormRun) -> YiStormShadow:
 	s.lead = run.skill.cast_lead
 	s.face_aim = not run.skill.is_line() and look.crescent != null and look.crescent.tex_stroke and look.body_motion.pull_lead > 0.0
 	s.dirs = BladeStormFx.body_dirs(run.skill, look.body_motion, run.dir, run.total)
+	if s.face_aim:  # 영웅 몸과 같은 박자: 줄 수만큼 휘두르고 마지막은 당김
+		s.dirs = s.dirs.slice(0, YiCrescentFx.swings(run.skill, run.total))
+		s.dirs.append(run.dir)
+		s.pull_at = maxf(YiCrescentFx.pull_at(run.skill, run.total), float(s.dirs.size() - 2) * look.body_motion.blink_step + YiCrescentFx.SWING_END)
 	s.t = run.elapsed
 	s._scale = Vector2.ONE * h.sprite_scale * _live_ratio(view, h.sprite_sheet)
 	s._offset = h.sprite_offset
@@ -117,7 +122,10 @@ func pose_at(at: float) -> Array:
 		var f := sheet.strike_frame(anim) + floori((at - total) * _fps(anim))
 		var out := 1.0 - pow(1.0 - clampf((at - total + data.final_lead) / maxf(data.final_lead, 0.001), 0.0, 1.0), 2.0)
 		return [n, anim, clampi(f, 0, sheet.frame_count(anim) - 1), dir, dir * data.final_px * out]
-	var k := clampi(floori(at / maxf(motion.blink_step, 0.001)), 0, n - 1)
+	if pull_at >= 0.0 and at >= pull_at:  # 당김: 끝 동작을 0번 칸부터
+		var pa := String(motion.anims[motion.anims.size() - 1])
+		return [n - 1, pa, clampi(floori((at - pull_at) * _fps(pa)), 0, sheet.frame_count(pa) - 1), dir, dirs[n - 1] * motion.blink_px]
+	var k := clampi(floori(at / maxf(motion.blink_step, 0.001)), 0, n - 1 - (1 if pull_at >= 0.0 else 0))
 	var a := String(motion.anims[k % motion.anims.size()])
 	var from := BodyMotion.beat_from(player_view, motion, k, a, lead) if is_instance_valid(player_view) else 0
 	var fr := from + floori((at - motion.blink_step * k) * _fps(a))
