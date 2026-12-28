@@ -124,14 +124,15 @@ static func with_speed(e: EnemyData, v: BossSpeedData, done: Dictionary = {}, fo
 
 
 ## 공격 하나에 단계 v를 건 사본 (목록 밖 공격, BossFrenzySwap). lo = 예고 바닥 (맨 공격, 몫 피해 수).
+## level = 고른 난이도 (광폭 뒤 예고 바닥 EnemyAttackData.frenzy_tell, -1 = 바닥 없음).
 ## 대장 평타(표시 commander_basic)는 그대로 돌려준다 (예고 .70 정해 둔 값, 12-22).
-static func attack_at(a: EnemyAttackData, v: BossSpeedData, lo: Vector2) -> EnemyAttackData:
+static func attack_at(a: EnemyAttackData, v: BossSpeedData, lo: Vector2, level: int = -1) -> EnemyAttackData:
 	if a and a.has_meta(BossFrenzySwap.BASIC):
 		return a
-	return _attack(a, v, lo, {})
+	return _attack(a, v, lo, {}, false, level)
 
 
-static func _attack(a: EnemyAttackData, v: BossSpeedData, lo: Vector2, done: Dictionary, open := false) -> EnemyAttackData:
+static func _attack(a: EnemyAttackData, v: BossSpeedData, lo: Vector2, done: Dictionary, open := false, level: int = -1) -> EnemyAttackData:
 	if a == null:
 		return null
 	if done.has(a):
@@ -139,11 +140,12 @@ static func _attack(a: EnemyAttackData, v: BossSpeedData, lo: Vector2, done: Dic
 	var c := a.duplicate() as EnemyAttackData
 	done[a] = c
 	c.windup = windup(a.windup, v.windup_mult, lo.y if a.frame_hp_frac > 0.0 else lo.x)
+	c.windup = maxf(c.windup, minf(a.windup, a.frenzy_tell(level)))
 	AttackWaits.scale_into(c, a, v.recovery_mult, v.gap_mult, v.miss_mult)  # 회복·빗나간 회복·쿨·이어치기 틈 (12-22: 쿨만으론 간격에 안 닿음)
 	if open and a.keeps_opening():
 		c.recovery = a.recovery
 		c.miss_recovery = a.miss_recovery
-	c.follow_up = _attack(a.follow_up, v, lo, done, open)
+	c.follow_up = _attack(a.follow_up, v, lo, done, open, level)
 	return c
 
 

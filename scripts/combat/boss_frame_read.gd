@@ -20,6 +20,8 @@ static func aim(e: Enemy) -> void:
 	if p == null or p.is_dead() or f.read_window <= 0.0 or not p.dashed_within(f.read_window):
 		return
 	var lo := maxf(f.read_min_windup, f.chain_min_tell) if a.data.frame_hp_frac > 0.0 else f.read_min_windup  # 몫 피해 다음 타는 예고 바닥 더 길게
+	if BossFrenzy.on(e):
+		lo = maxf(lo, a.data.frenzy_tell(e.difficulty_mode))  # 자료가 정한 광폭 뒤 예고 바닥 (12-28)
 	var w := read_windup(a._timer, invuln_left(p), f, lo)
 	if f.read_land_slack > 0.0:  # 착지 맞춤 ('빠름'): 무적 끝 + read_land_slack초에 내닫기 끝 자리
 		w = land_windup(invuln_left(p), f, lo)  # 몫 피해 수는 착지 맞춤에서도 chain_min_tell 바닥 (12-16 메인 승인: 3연 베기 2타 0.18초)
