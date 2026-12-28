@@ -72,7 +72,7 @@ static func places(boss: Vector2, axis: Vector2, boss_body: Vector3, asks: Array
 
 static func _find(axis: Vector2, a: Array, side: float, taken: Array, half: Vector2, d: CommanderSpacingData, open: Callable, room: float) -> Array:
 	var best := [Vector2.INF, -1.0]
-	for far in 3:
+	for far in (1 if a.size() > 4 and float(a[4]) <= float(a[3]) else 3):  # 더 물러설 수 없으면 한 번만
 		var r := minf(float(a[3]) + far * d.rank_far, float(a[4]) if a.size() > 4 else INF)
 		var deg := float(a[2])
 		while deg <= d.rank_reach:

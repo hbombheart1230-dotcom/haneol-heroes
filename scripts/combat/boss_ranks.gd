@@ -216,7 +216,8 @@ static func walk(e: Enemy, p: Player, at: Vector2, speed: float) -> Vector2:
 	var me := e.global_position - p.global_position
 	var left := me.distance_to(at)
 	var held := e.has_meta(HOLD)
-	var near := d.rank_keep if held else d.rank_near
+	var short := role(e) == 2 and e.attack.state == EnemyAttack.State.READY and e.attack.cooldown_left() <= 0.0 and me.length() > e.attack.data.trigger_range  # 쏘는·돕는 적장은 붙는 길이 따로 없다: 칠 때인데 안 닿으면 자리로 마저 간다
+	var near := d.rank_keep if held and not short else d.rank_near
 	var room := 1.0
 	var boss := boss_of(CommanderFormation.members)
 	if BossBreak.broken(boss):  # 무너진 대장: 옆으로 물러나 선다
@@ -284,7 +285,7 @@ static func skirt(boss: Enemy, v: Vector2, speed: float) -> Vector2:
 
 ## 다른 큰 몸과 겹친 채로는 새 예고를 시작하지 않는다 (먼저 벌어진다, 길어야 rank_wait초). 적장은 CommanderTurn, 무사·중장·방패는 TellTurn이 묻는다.
 static func crowd_wait(e: Enemy) -> bool:
-	if not on(CommanderFormation.members) or not CommanderFormation.crowded(e, 0.95):
+	if not on(CommanderFormation.members) or FightSense.now() < float(e.get_meta(PRESS, 0.0)) or not CommanderFormation.crowded(e, 0.95):  # 파고드는 중 (PRESS)이면 기다리지 않는다
 		e.remove_meta(CROWD)
 		return false
 	var now := FightSense.now()

@@ -203,3 +203,18 @@ func test_step_never_turns_toward_the_hero() -> void:
 	var dir := Vector2(1.0, -0.4).normalized()
 	var to := boss.global_position + BossRanks.open_dir(boss, dir, 180.0) * 180.0
 	assert_float(to.distance_to(hero)).is_greater_equal(boss.global_position.distance_to(hero))
+
+
+## 자리에 멈춘 북잡이도 영웅이 조금 물러나 안 닿으면, 칠 때가 됐으니 따라가 닿는 데 선다.
+func test_back_row_follows_when_the_hero_backs_off() -> void:
+	var w := _world()
+	var p: Player = w[1]
+	_foe("waegun_commander", Vector2(0, -230), p, w[0])
+	var e := _foe("waegun_drummer", Vector2(150, -120), p, w[0])
+	for back: float in [0.0, 80.0]:
+		p.global_position += Vector2(-back, 0)
+		for i in 300:
+			_now += 1.0 / 60.0
+			CommanderFormation.has_slot(e, p)
+			e.global_position += CommanderFormation.part(e, CommanderFormation.walk(e, p, 130.0), p, 130.0) / 60.0
+		assert_float(e.global_position.distance_to(p.global_position)).is_less_equal(e.attack.data.trigger_range)
