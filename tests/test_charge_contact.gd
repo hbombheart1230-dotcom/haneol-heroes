@@ -97,6 +97,16 @@ func test_stepping_out_before_contact_is_a_miss() -> void:
 	assert_bool(e.attack.last_hit).is_false()
 
 
+## 달리다 죽으면 그 자리에서 멈춘다: 돌진 트윈이 쓰러지는 몸을 끌고 가지 않는다.
+func test_a_runner_killed_mid_charge_stops_there() -> void:
+	var e := _ready_to_strike(GRUNT, EnemyAttackData.Kind.CHARGE, Vector2(0, 260))
+	e._physics_process(DT)
+	assert_bool(e.is_charging()).is_true()
+	e.health.kill()
+	assert_bool(e.health.is_dead()).is_true()
+	assert_bool(e.is_charging()).is_false()
+
+
 ## 닿기 전에 내닫기로 나가면 피한 것 (회피 보상도).
 func test_dashing_out_before_contact_is_an_evade() -> void:
 	var e := _ready_to_strike(GRUNT, EnemyAttackData.Kind.CHARGE, Vector2(0, 260))
