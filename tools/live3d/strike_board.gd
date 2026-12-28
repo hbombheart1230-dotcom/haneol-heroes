@@ -19,7 +19,7 @@ func _run() -> void:
 		if not f.ends_with(".tres"):
 			continue
 		var e := load("res://data/enemies/" + f) as EnemyData
-		if e and e.attack and ResourceLoader.exists("res://data/live3d/%s.tres" % e.id):
+		if e and _hit_of(e) and ResourceLoader.exists("res://data/live3d/%s.tres" % e.id):
 			foes.append(e)
 	var vp := SubViewport.new()
 	vp.size = Vector2i(PX, PX)
@@ -44,6 +44,15 @@ func _run() -> void:
 	quit()
 
 
+## 기본 공격: 없으면 (대장·중장) 첫 무늬.
+func _hit_of(e: EnemyData) -> EnemyAttackData:
+	if e.attack:
+		return e.attack
+	if not e.patterns.is_empty():
+		return e.patterns[0]
+	return e.phases[0].patterns[0] if not e.phases.is_empty() and not e.phases[0].patterns.is_empty() else null
+
+
 func _row(e: EnemyData, vp: SubViewport, cam: Camera3D, sheet: Image, at: Vector2i) -> void:
 	var d := load("res://data/live3d/%s.tres" % e.id) as Live3DHeroData
 	cam.size = d.ortho_size * 1.3
@@ -56,7 +65,8 @@ func _row(e: EnemyData, vp: SubViewport, cam: Camera3D, sheet: Image, at: Vector
 	ap.root_node = ap.get_path_to(model)
 	var lib := Lib.get_or_build(d, model, {})
 	ap.add_animation_library(&"", lib)
-	var key := String(e.attack.live_anim) if not d.clip(String(e.attack.live_anim)).is_empty() else String(e.attack.anim)
+	var hits := _hit_of(e)
+	var key := String(hits.live_anim) if not d.clip(String(hits.live_anim)).is_empty() else String(hits.anim)
 	var n := lib.get_animation(key).length if lib.has_animation(key) else 0.0
 	var hit := _strike(e, d.clip(key), n)
 	var shots := [["run", 0.0], [key, hit * 0.5], [key, hit], [key, lerpf(hit, n, 0.6)]]
@@ -81,5 +91,5 @@ func _strike(e: EnemyData, clip: Dictionary, n: float) -> float:
 	if clip.has("strike_i") and int(clip["strike_i"]) < times.size():
 		return clampf(float(times[int(clip["strike_i"])]) - float(clip.get("start", 0.0)), 0.0, n)
 	var s := e.sprite_sheet
-	var a := String(e.attack.anim)
+	var a := String(_hit_of(e).anim)
 	return n * (s.strike_frame(a) + 0.5) / s.frame_count(a) if s and s.frame_count(a) > 0 else n * 0.6

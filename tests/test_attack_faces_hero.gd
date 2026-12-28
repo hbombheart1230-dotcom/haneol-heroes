@@ -71,6 +71,13 @@ func test_listed_sheets_are_still_unseen() -> void:
 				"%s: 무대에 나온다 (%s)" % [OFF_STAGE[n], f]).is_false()
 
 
+## 검은 자객은 뒤로 돌아간 다음의 찌르기(follow_up)에 칸을 적었다: 칼을 내민 칸이 맞는 순간에.
+func test_dark_ninja_thrust_has_its_own_cells() -> void:
+	var d: EnemyData = load("res://data/enemies/myeong_dark_ninja.tres")
+	assert_int(d.attack.follow_up.strike_cell).is_equal(4)
+	assert_int(d.attack.follow_up.peak_cell).is_equal(2)
+
+
 ## 3D 총병 중장 둘 (12-13부터 등을 보이고 쏘았다): 원본이 옆·뒤로 쏘는 동작이라 "turn"으로 돌린다. 쏘는 순간 얼굴이 앞(+Z)을 본다.
 func test_gun_captains_face_forward_in_3d() -> void:
 	for id: String in ["waegun_gunner_captain", "my_gun_leader"]:
