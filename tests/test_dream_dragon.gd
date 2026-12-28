@@ -133,3 +133,34 @@ func test_numbers_and_own_art() -> void:
 	assert_str(d.head_tex.resource_path).is_equal("res://assets/vfx/ally/ink_dragon_head.png")
 	assert_int(d.lash_u.size()).is_equal(d.lash_at.size())
 	assert_array(d.warm_textures()).has_size(4)
+
+
+## 굽은 곳이 각지지 않게 마디 사이를 나눠도 마디는 그대로 지나고, 꺾임이 확 준다 (35).
+func test_bends_are_drawn_round() -> void:
+	const PAINTER := preload("res://scripts/world/hazards/dream_dragon_painter.gd")
+	var p := _plan()
+	for u: float in [-0.9, -0.5, 0.0]:
+		p.pose(u, FAR)
+		var way: PackedVector2Array = PAINTER.smooth(p.spine, 3)
+		assert_int(way.size()).is_equal((p.spine.size() - 1) * 3 + 1)
+		assert_vector(way[30]).is_equal_approx(p.spine[10], Vector2.ONE * 0.01)
+		assert_float(_sharpest(way)).override_failure_message("때 %.1f" % u).is_less(_sharpest(p.spine) * 0.75)
+
+
+func _sharpest(way: PackedVector2Array) -> float:
+	var most := 0.0
+	for j in range(2, way.size()):
+		most = maxf(most, absf((way[j - 1] - way[j - 2]).angle_to(way[j] - way[j - 1])))
+	return most
+
+
+## 머리가 돌 때 납작해지지 않는다: 넘어가는 내내 크기 그대로의 머리가 짙게 보이고, 끝나면 하나만 (35).
+func test_head_turns_at_full_size() -> void:
+	const PAINTER := preload("res://scripts/world/hazards/dream_dragon_painter.gd")
+	for k in 21:
+		var roll := -1.0 + k * 0.1
+		var a: float = PAINTER.head_seen(roll, 1.0)
+		var b: float = PAINTER.head_seen(roll, -1.0)
+		assert_float(1.0 - (1.0 - a) * (1.0 - b)).override_failure_message("넘어감 %.1f" % roll).is_greater(0.9)
+	assert_float(PAINTER.head_seen(1.0, -1.0)).is_equal(0.0)
+	assert_float(PAINTER.head_seen(1.0, 1.0)).is_equal(1.0)
