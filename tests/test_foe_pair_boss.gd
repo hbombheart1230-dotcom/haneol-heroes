@@ -93,12 +93,13 @@ func test_every_commander_follows_its_captain_from_hard_on() -> void:
 			var note := "%s 난이도 %d" % [id, mode]
 			var was := boss.attack.data
 			var hits := [-1.0, -1.0, false]
-			var first := mate.attack.strikes
+			mate.global_position = Vector2(-440, 200)  # 화살이 가장 오래 나는 자리
 			var second := boss.attack.strikes
 			_run(12.0, func() -> bool:
 				hits[2] = hits[2] or (boss.attack.state == S.WINDUP and mate.attack.state == S.WINDUP)
-				if hits[0] < 0.0 and mate.attack.strikes > first:
-					hits[0] = now
+				if hits[0] < 0.0 and mate.attack.state == S.RECOVER:
+					var d := mate.attack.data
+					hits[0] = now + (440.0 / d.projectile_speed if d.kind == EnemyAttackData.Kind.SHOOT else 0.0)
 				if hits[1] < 0.0 and boss.attack.strikes > second:
 					hits[1] = now
 				return pairs.done > 0)

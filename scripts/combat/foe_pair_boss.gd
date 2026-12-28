@@ -101,3 +101,12 @@ static func herd_for(p: FoePairs) -> EnemyAttackData:
 	c.remove_meta(BossEscort.MINE)
 	c.set_meta(FoePairs.MINE, true)
 	return c
+
+
+## 몰이가 친 뒤 대장이 예고를 그리기까지 (초): 화살이 닿고 boss_gap 뒤에 대장의 공격이 떨어지게. 칼이면 0 (예고가 그보다 길다).
+static func flight(p: FoePairs) -> float:
+	var a := p.herder.attack.data
+	var hero := MetaRef.valid(p.sp.target) as Node2D
+	if not p.with_boss or hero == null or a.kind != EnemyAttackData.Kind.SHOOT:
+		return 0.0
+	return maxf(p.herder.global_position.distance_to(hero.global_position) / maxf(a.projectile_speed, 1.0) + p.data.boss_gap - p.data.ambush.windup, 0.0)

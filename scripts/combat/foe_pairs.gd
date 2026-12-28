@@ -33,6 +33,7 @@ var delayed := 0
 var _was_herd: EnemyAttackData
 var _was_wait: EnemyAttackData
 var _strikes := 0
+var _fly := -1.0  # 몰이의 화살이 날아가는 동안 남은 초 (본편 대장전, -1 = 아직 안 쳤다)
 ## 이 짝이 한 번이라도 외쳤나 (외친 적 없는 짝이 쓰러진 것은 깨진 협공이 아니다 — 글은 귀하게).
 var _called := false
 ## 깨짐 글을 띄운 칸 (물결 차례).
@@ -123,7 +124,11 @@ func tick(delta: float) -> void:
 					_rest(_every() * 0.5)
 		Step.HERD:
 			waiter.attack.hold(0.3)
-			if _struck(herder):  # 몰이의 공격이 떨어졌다 → 짝의 차례 (예고는 이제부터: 둘이 겹치지 않는다)
+			if _fly < 0.0 and _struck(herder):
+				_fly = FoePairBoss.flight(self)
+			elif _fly > 0.0:
+				_fly = maxf(_fly - delta, 0.0)
+			if _fly == 0.0:  # 몰이의 공격이 떨어졌다 → 짝의 차례 (예고는 이제부터: 둘이 겹치지 않는다)
 				_restore(herder, _was_herd)
 				var hit := ambush_for(waiter)
 				_was_wait = waiter.attack.data if hit == data.ambush else null  # 제 쏘기는 제 공격 차례 그대로 (되돌릴 것 없음)
@@ -133,7 +138,7 @@ func tick(delta: float) -> void:
 					step = Step.AMBUSH
 				else:
 					_rest(_every())
-			elif herder.attack.state == EnemyAttack.State.READY:  # 예고가 끊겼다 (받아치기 등): 조용히 미룸
+			elif _fly < 0.0 and herder.attack.state == EnemyAttack.State.READY:  # 예고가 끊겼다 (받아치기 등): 조용히 미룸
 				_delay()
 		Step.AMBUSH:
 			if _struck(waiter):  # 쳤다·쐈다
@@ -335,6 +340,7 @@ func _break(who: Enemy, apart: bool = false) -> void:
 
 func _call(hero: Node2D) -> void:
 	step = Step.CALL
+	_fly = -1.0
 	left = data.call_time
 	_called = true
 	if not with_boss:  # 대장은 제 걸음 (STAND는 필살 답도 써서 서로 지울 수 있다)
