@@ -3,6 +3,7 @@ extends SceneTree
 ## godot --path . --resolution 756x840 --fixed-fps 60 -s res://tools/shots/fg_rider_clip.gd -- <out 폴더> <적 id> <기술+기술…> [난이도 0~2]
 ## 기술 = run(달려오기만) 또는 patterns 차례 번호 또는 data/enemies/draw/sejong_saimdang_mid/<이름>. HH_RIDER_SIDE=1 이면 영웅 옆에서 온다 (아니면 위에서).
 ## 기술 charge = 이 적의 첫 돌진 (적 id는 +로 여럿, 차례로). 기술 뒤에 :miss = 달리는 동안 영웅이 비킴, :cut = 달리다 멈춰짐.
+## HH_STAGE = 전장 (비면 4군).
 ## f_000.jpg, 줄: RD <장> <기술> <상태> <맞기까지> draws <n>
 
 var _n := 0
@@ -22,7 +23,7 @@ func _run() -> void:
 	VfxRng.seed_for_test(7)
 	if a.size() > 3:
 		SkillGrowthData.mode = int(a[3])
-	var main: Node = await ShotStage.open(self, &"four_garrisons_1443", &"sejong")
+	var main: Node = await ShotStage.open(self, StringName(OS.get_environment("HH_STAGE") if OS.has_environment("HH_STAGE") else "four_garrisons_1443"), &"sejong")
 	var p := main.get_node("Player") as Player
 	var sp := main.get_node("EnemySpawner") as EnemySpawner
 	for n: String in ["AutoAttack", "SkillCaster"]:

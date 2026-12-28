@@ -72,25 +72,32 @@ func test_a_miss_bursts_only_after_the_body_stops() -> void:
 
 
 ## 서 있는 영웅: 맞은 그 틱에, 몸 앞머리에서.
-func test_a_hit_bursts_at_contact() -> void:
-	for id: String in ["fg_soldier", "waegun_elite"]:
-		var e := _launched(id, Vector2(0, 150))
-		var r := e.charge_run
-		hero.health.current = 9999
-		for i in 60:
-			e._physics_process(DT)
-			assert_bool(r.burst).override_failure_message(id).is_equal(hero.health.current < 9999)
-			if r.burst:
-				break
-		assert_bool(r.burst).override_failure_message("%s 안 맞음" % id).is_true()
-		var at := ChargeFx.front(e, r, r.from.lerp(r.base, clampf(r.elapsed / r.time, 0.0, 1.0)))
-		assert_float(at.distance_to(hero.global_position)).override_failure_message(id).is_less(hero.body_radius + 60.0)
-		e.free()
+func test_a_grunt_hit_bursts_at_contact() -> void:
+	_hits("fg_soldier")
+
+
+func test_an_elite_hit_bursts_at_contact() -> void:
+	_hits("waegun_elite")
+
+
+func _hits(id: String) -> void:
+	var e := _launched(id, Vector2(0, 200))
+	var r := e.charge_run
+	for i in 60:
+		e._physics_process(DT)
+		assert_bool(r.burst).is_equal(hero.health.current < 9999)
+		if r.burst:
+			break
+	assert_bool(r.burst).is_true()
+	var at := ChargeFx.front(e, r, r.from.lerp(r.base, clampf(r.elapsed / r.time, 0.0, 1.0)))
+	assert_float(at.distance_to(hero.global_position)).is_less(hero.body_radius + 60.0)
 
 
 ## 진짜 그림 층에서: 떠날 때는 길 획만 놓이고, 닿는 틱에 땅의 답(BossHitFx)이 몸 앞머리에 하나 놓인다. 대장이 쓰는 옛 길은 둘을 한꺼번에.
 func test_the_ground_answers_at_the_body_not_at_the_lane_end() -> void:
 	var was := Feedback.instance
+	var home := EnemyFxSet.stage_now
+	EnemyFxSet.stage_now = load("res://data/vfx/element/waki_dry_troop.tres")  # 한산
 	var stage: Node2D = auto_free(Node2D.new())
 	add_child(stage)
 	var fb := Feedback.new()
@@ -112,6 +119,7 @@ func test_the_ground_answers_at_the_body_not_at_the_lane_end() -> void:
 			break
 	assert_int(_count(get_tree().root, "BossHitFx")).is_equal(1)
 	Feedback.instance = was
+	EnemyFxSet.stage_now = home
 
 
 func _count(n: Node, kind: String) -> int:
