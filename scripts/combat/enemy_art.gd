@@ -123,7 +123,7 @@ static func fill_on_top(e: Enemy) -> bool:
 
 ## 예고 그림이 떠 있나: 예고 중이거나, 돌진 몸이 아직 달리는 중 (맞을 수 있는 동안 띠가 남는다, ChargeRun).
 static func telling(e: Enemy) -> bool:
-	return e.attack != null and (e.attack.state == EnemyAttack.State.WINDUP or e.charge_run != null)
+	return e.attack != null and (e.attack.state == EnemyAttack.State.WINDUP or ChargeRun.running(e))
 
 
 ## 예고 한 부분을 c(적과 같은 좌표계)에 그린다. part = FILL·RIM 비트.
@@ -138,7 +138,7 @@ static func telegraph_part(e: Enemy, c: CanvasItem, part: int) -> void:
 		var tip := e.to_local(e.global_position + a.aim_dir * BossHell.turn_stamp_ahead(e))
 		TelegraphPaint.turn_stamp(c, tip, ts_k, (tip - e.to_local(e.global_position)).normalized(), BossHell.turn_stamp_ahead(e) * 0.6, BossHell.turn_stamp_alpha(e))
 	var ts := TellShowData.get_default()
-	var runs := e.charge_run != null
+	var runs := ChargeRun.running(e)
 	if not ts.floor_visible(a, a.tell_level) and not (runs and not ts.no_floor(a.tell_level)) and not Whiteout.keeps_tell(a) and not BossDebuff.keeps_tell(a):  # 난이도별 예고 보이기 (가·다, 기본은 늘 보임)
 		if part & RIM != 0 and ts.no_floor(a.tell_level) and ts.slam_mark:
 			var tracked := LockCue.lock_of(a.data) > 0.0

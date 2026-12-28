@@ -171,9 +171,68 @@ func test_knockback_never_leaves_the_tell_behind() -> void:
 	var a := e.attack
 	a._timer = 0.6
 	a.walkup_px = 0.0
-	a.aim_origin = Vector2.ZERO
-	e.knockback = Vector2(0, -900)
-	for i in 30:
-		e._physics_process(DT)
+	e.knockback = Vector2(0, -1400)
+	e.set_physics_process(true)
+	for i in 20:
+		await get_tree().physics_frame
+	assert_int(a.state).is_equal(EnemyAttack.State.WINDUP)
 	assert_float(e.global_position.length()).is_greater(60.0)
-	assert_float(e.global_position.distance_to(a.aim_origin)).is_less_equal(Enemy.AI.tell_drift_px + 15.0)
+	assert_float(e.global_position.distance_to(a.aim_origin)).is_less_equal(Enemy.AI.tell_drift_px + 2.0)
+
+
+## 사람에 막혀 덜 걸은 것은 밀린 것이 아니다. 뒤로·옆으로 간 몫만 센다.
+func test_blocked_steps_are_not_pushes() -> void:
+	assert_vector(TellDrift.pushed(Vector2.ZERO, Vector2(5, 0))).is_equal(Vector2.ZERO)
+	assert_vector(TellDrift.pushed(Vector2(3, 0), Vector2(5, 0))).is_equal_approx(Vector2.ZERO, Vector2.ONE * 0.01)
+	assert_vector(TellDrift.pushed(Vector2(-4, 0), Vector2(5, 0))).is_equal_approx(Vector2(-4, 0), Vector2.ONE * 0.01)
+
+
+## 예고가 거의 끝났을 때 영웅 발밑으로 밀려도 옮겨 오지 않는다.
+func test_a_late_push_does_not_drop_the_tell_on_the_hero() -> void:
+	var e := _ready_to_strike(SPEAR, EnemyAttackData.Kind.THRUST, Vector2(0, 120))
+	var a := e.attack
+	hero.global_position = Vector2(150, 60)
+	var was := a.aim_origin
+	TellDrift.note(e, Vector2(190, 0))
+	assert_vector(a.aim_origin).is_equal(was)
+	assert_bool(a.contains(hero.global_position)).is_false()
+
+
+## 달리다 죽거나 기절하면 띠가 곧바로 걷힌다.
+func test_the_band_goes_when_the_runner_is_stopped() -> void:
+	for how: String in ["kill", "stun"]:
+		var e := _ready_to_strike(GRUNT, EnemyAttackData.Kind.CHARGE, Vector2(0, 300))
+		e._physics_process(DT)
+		assert_bool(EnemyArt.telling(e)).is_true()
+		if how == "kill":
+			e.health.damage(99999)
+		else:
+			e.stun(1.0)
+		assert_bool(EnemyArt.telling(e)).is_false()
+		e.free()
+
+
+## 협공의 몰이 돌진: 달리는 동안은 아직 친 것이 아니다 (제 공격으로 바꾸지 않는다). 끝나면 친 것.
+func test_a_pair_waits_for_the_running_body() -> void:
+	var e := _ready_to_strike(GRUNT, EnemyAttackData.Kind.CHARGE, Vector2(0, 260))
+	var pair: FoePairs = auto_free(FoePairs.new())
+	pair._strikes = e.attack.strikes
+	e._physics_process(DT)
+	assert_object(e.charge_run).is_not_null()
+	assert_bool(pair._struck(e)).is_false()
+	for i in 60:
+		e._physics_process(DT)
+	assert_bool(pair._struck(e)).is_true()
+
+
+## 달리는 사이 공격 자료가 바뀌면 다른 꼴로 치지 않는다.
+func test_a_swapped_attack_never_lands_as_another_shape() -> void:
+	var e := _ready_to_strike(GRUNT, EnemyAttackData.Kind.CHARGE, Vector2(0, 260))
+	var full := _hp()
+	e._physics_process(DT)
+	var other := EnemyAttackData.new()
+	other.radius = 900.0
+	e.attack.data = other
+	e._physics_process(DT)
+	assert_int(_hp()).is_equal(full)
+	assert_object(e.charge_run).is_null()

@@ -292,7 +292,7 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	WalkArea.keep_enemy(self)  # 밀려나도 걸을 수 있는 곳 안
 	if busy:
-		TellDrift.note(self, global_position - was - plan * delta)
+		TellDrift.note(self, global_position - was, plan * delta)
 	EnemySteer.note_obstacle(self)
 	unstick.tick(self, delta, want)
 	if _flash > 0.0:

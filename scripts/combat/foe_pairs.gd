@@ -118,7 +118,7 @@ func tick(delta: float) -> void:
 					_rest(data.every(sp.difficulty_mode) * 0.5)
 		Step.HERD:
 			waiter.attack.hold(0.3)
-			if herder.attack.strikes != _strikes or herder.attack.state == EnemyAttack.State.RECOVER:  # 몰이의 공격이 떨어졌다 → 짝의 차례 (예고는 이제부터: 둘이 겹치지 않는다)
+			if _struck(herder):  # 몰이의 공격이 떨어졌다 → 짝의 차례 (예고는 이제부터: 둘이 겹치지 않는다)
 				_restore(herder, _was_herd)
 				var hit := ambush_for(waiter)
 				_was_wait = waiter.attack.data if hit == data.ambush else null  # 제 쏘기는 제 공격 차례 그대로 (되돌릴 것 없음)
@@ -131,7 +131,7 @@ func tick(delta: float) -> void:
 			elif herder.attack.state == EnemyAttack.State.READY:  # 예고가 끊겼다 (받아치기 등): 조용히 미룸
 				_delay()
 		Step.AMBUSH:
-			if waiter.attack.strikes != _strikes or waiter.attack.state == EnemyAttack.State.RECOVER:  # 쳤다·쐈다
+			if _struck(waiter):  # 쳤다·쐈다
 				_restore(waiter, _was_wait)
 				done += 1
 				_rest(data.every(sp.difficulty_mode))
@@ -142,7 +142,12 @@ func tick(delta: float) -> void:
 ## 지금 차례인 쪽 (몰이 · 짝)의 공격이 이미 떨어졌나.
 func _landed() -> bool:
 	var e := herder if step == Step.HERD else waiter if step == Step.AMBUSH else null
-	return e != null and (e.attack.strikes != _strikes or e.attack.state == EnemyAttack.State.RECOVER)
+	return e != null and _struck(e)
+
+
+## 친 뒤인가. 돌진 몸이 아직 달리는 중이면 아니다 (ChargeRun: 닿거나 끝나야 친 것).
+func _struck(e: Enemy) -> bool:
+	return e.charge_run == null and (e.attack.strikes != _strikes or e.attack.state == EnemyAttack.State.RECOVER)
 
 
 ## 이 적이 가진 쏘기 (없으면 null).
