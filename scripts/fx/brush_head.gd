@@ -1,61 +1,79 @@
 class_name BrushHead
 extends RefCounted
-## 붓 획 둘로 긋는 화살촉 (34, DashCue): 그림 한 장(InkPaint.ARROW_HEAD)을 돌려 찍은 곧은 V 대신, 그 그림의 위아래 획을 하나씩 떼어
-## 휘게 긋는다. 위 획이 굵고 끝까지 가며, 아래 획은 가늘고 조금 못 미쳐 멎는다. 꼬리는 갈라진 털, 끝은 모여 뾰족하다. 그리기 하나.
+## 휜 붓 화살촉과 뒤따르는 마른 붓줄 (35, DashCue): 그림 한 장(InkPaint.ARROW_HEAD)을 곧은 V 그대로 찍는 대신 두 팔만 휘어 그린다.
+## 끝은 그림 그대로라 한 붓으로 꺾인 듯 이어지고 뾰족하다 (팔을 따로 떼어 그으면 끝이 벌어져 잎 두 장으로 읽혔다). 새 그림 없이 그리기 하나.
 
-const STEPS := 10  ## 획 하나의 마디
-const HALF_UV := 0.10  ## 그림에서 획 가운데부터 가장자리까지
-## 획마다 [꼬리, 굽는 점, 끝 (크기 1, 오른쪽이 앞), 굵기, 그림 속 꼬리, 그림 속 끝]
-const STROKES := [
-	[Vector2(-0.54, 0.56), Vector2(0.15, 0.40), Vector2(0.50, 0.05), 0.26, Vector2(0.06, 1.0), Vector2(0.90, 0.555)],
-	[Vector2(-0.58, -0.54), Vector2(0.14, -0.36), Vector2(0.58, 0.02), 0.32, Vector2(0.13, 0.02), Vector2(0.93, 0.475)]]
-const RIM := 0.065  ## 테가 획 밖으로 나온 폭 (크기의 몫)
+const COLS := 12  ## 끝 → 꼬리 칸
+const LINE_STEPS := 8
+const SLOPE := 0.44  ## 그림 속 팔의 가운데 줄: 끝에서 d만큼 뒤면 옆으로 d의 이만큼
+const STRAIGHT := 0.45  ## 끝에서 여기까지에 걸쳐 휨·굵기가 든다 (끝은 그대로)
+const RIM := 1.32  ## 먹 테의 크기 배
+## 팔마다 [쪽, 길이 배, 휨 (크기의 몫), 굵기 배]: 서로 달라야 찍어 낸 V로 안 보인다
+const ARMS := [[-1.0, 1.0, 0.075, 1.25], [1.0, 0.9, 0.065, 1.0]]
+## 붓줄: 그림의 위 팔 하나를 곧게 편 것 (꼬리 = 갈라진 털, 앞 = 모인 붓끝)
+const LINE_BACK := Vector2(0.10, 0.0)
+const LINE_FRONT := Vector2(0.80, 0.40)
+const LINE_HALF := 0.115
 
 var _ink := InkBatch.new()
 
 
-## 순수: 획의 굵기 몫 (u = 0 꼬리 → 1 끝). 앞 4할에서 모인다 (다 모으면 끝의 흰 살이 사라져 잎 두 장으로 읽혔다).
-static func thick(u: float) -> float:
-	return 1.1 * (1.0 - pow(maxf(0.0, (u - 0.6) / 0.4), 1.7) * 0.78)
+## 순수: 그림에서 끝부터 d (0 끝 → 1 꼬리), 가운데 줄부터 y (0 → 0.5)인 점이 놓일 자리 (크기 1, 오른쪽이 앞).
+static func bend(d: float, y: float, arm: Array) -> Vector2:
+	var g := smoothstep(0.0, STRAIGHT, d)
+	var x := 0.5 - d * lerpf(1.0, arm[1], g)
+	if y <= 0.0:
+		return Vector2(x, 0.0)
+	var mid := SLOPE * d
+	return Vector2(x, float(arm[0]) * (mid + float(arm[2]) * sin(PI * d) + (y - mid) * lerpf(1.0, arm[3], g)))
 
 
-## 순수: 획 s의 가운데 줄에서 u 자리 [점, 앞 방향] (크기 size).
-static func at(s: Array, u: float, size: Vector2) -> Array:
-	var a: Vector2 = s[0] * size
-	var b: Vector2 = s[1] * size
-	var c: Vector2 = s[2] * size
-	return [a.lerp(b, u).lerp(b.lerp(c, u), u), ((b - a) * (1.0 - u) + (c - b) * u).normalized()]
+## 순수: 붓줄의 굵기 몫 (u = 0 꼬리 → 1 앞).
+static func line_thick(u: float) -> float:
+	return 1.0 - 0.8 * pow(maxf(0.0, (u - 0.3) / 0.7), 1.6)
 
 
-## 화살촉 하나: 테 두 획을 먼저, 그 위에 몸 두 획.
+## 화살촉 하나: 먹 테, 그 위에 몸.
 func put(pos: Vector2, ang: float, size: Vector2, rim: Color, core: Color) -> void:
-	var xf := Transform2D(ang, pos)
-	for s: Array in STROKES:
-		_stroke(xf, s, size, size.x * RIM, rim)
-	for s: Array in STROKES:
-		_stroke(xf, s, size, 0.0, core)
+	for look: Array in [[size * RIM, rim], [size, core]]:
+		if (look[1] as Color).a > 0.0:
+			var xf := Transform2D(ang, pos) * Transform2D.IDENTITY.scaled(look[0])
+			for arm: Array in ARMS:
+				_arm(xf, arm, look[1])
 
 
-func _stroke(xf: Transform2D, s: Array, size: Vector2, grow: float, col: Color) -> void:
+func _arm(xf: Transform2D, arm: Array, col: Color) -> void:
+	for i in COLS + 1:
+		var d := float(i) / COLS
+		var j := _ink.points.size()
+		for y: float in [0.0, SLOPE * d * 0.4, 0.5]:
+			_ink.points.append(xf * bend(d, y, arm))
+			_ink.uvs.append(Vector2(1.0 - d, 0.5 + float(arm[0]) * y))
+			_ink.colors.append(col)
+		if i < COLS:
+			_ink.indices.append_array(PackedInt32Array([j, j + 3, j + 4, j, j + 4, j + 1, j + 1, j + 4, j + 5, j + 1, j + 5, j + 2]))
+
+
+## 뒤따르는 붓줄 (back 꼬리 → front 앞, 굵기 wide): 테는 사방 4px 밖, 앞은 조금 더.
+func line(back: Vector2, front: Vector2, wide: float, rim: Color, core: Color) -> void:
+	var way := (front - back).normalized()
+	_strip(back - way * 4.0, front + way * 8.0, wide + 13.0, rim)
+	_strip(back, front, wide, core)
+
+
+func _strip(back: Vector2, front: Vector2, wide: float, col: Color) -> void:
 	if col.a <= 0.0:
 		return
-	var ua: Vector2 = s[4]
-	var uc: Vector2 = s[5]
-	var side_uv := (uc - ua).normalized().orthogonal() * -HALF_UV
-	for i in STEPS + 1:
-		var u := float(i) / STEPS
-		var p := at(s, u, size)
-		var t: Vector2 = p[1]
-		var mid: Vector2 = p[0] + t * grow * (2.0 * u - 1.0) + Vector2(0.7 * u, signf(s[0].y) * (1.15 - 0.75 * u)) * grow  # 테는 바깥쪽으로 비켜 (안쪽에만 보이면 흰 물거품에 묻힌다)
-		var n := t.orthogonal() * -(float(s[3]) * size.y * thick(u) * 0.5 + grow * (1.0 - 0.7 * maxf(0.0, (u - 0.8) / 0.2)))
+	var n := (front - back).normalized().orthogonal() * -wide * 0.5
+	var side := (LINE_FRONT - LINE_BACK).normalized().orthogonal() * -LINE_HALF
+	for i in LINE_STEPS + 1:
+		var u := float(i) / LINE_STEPS
 		var j := _ink.points.size()
-		_ink.points.append(xf * (mid - n))
-		_ink.points.append(xf * (mid + n))
-		_ink.uvs.append(ua.lerp(uc, u) - side_uv)
-		_ink.uvs.append(ua.lerp(uc, u) + side_uv)
-		_ink.colors.append(col)
-		_ink.colors.append(col)
-		if i < STEPS:
+		for s: float in [-1.0, 1.0]:
+			_ink.points.append(back.lerp(front, u) + n * line_thick(u) * s)
+			_ink.uvs.append(LINE_BACK.lerp(LINE_FRONT, u) + side * s)
+			_ink.colors.append(col)
+		if i < LINE_STEPS:
 			_ink.indices.append_array(InkBatch.ribbon_idx(j))
 
 

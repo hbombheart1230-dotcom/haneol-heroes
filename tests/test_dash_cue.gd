@@ -277,22 +277,26 @@ func test_a_throw_at_the_edge_goes_inward() -> void:
 	_drop()
 
 
-## 34: 화살촉은 붓 획 둘. 곧지 않고(굽는다), 굵기와 길이가 서로 다르고, 끝은 예전 V와 같은 자리에서 뾰족하다.
-func test_the_head_is_two_bent_strokes() -> void:
-	var size := Vector2(DashCue.PX, DashCue.PX * 0.9)
-	assert_int(BrushHead.STROKES.size()).is_equal(2)
-	for s: Array in BrushHead.STROKES:
-		var a: Vector2 = BrushHead.at(s, 0.0, size)[0]
-		var m: Vector2 = BrushHead.at(s, 0.5, size)[0]
-		var b: Vector2 = BrushHead.at(s, 1.0, size)[0]
-		assert_float(absf((b - a).normalized().cross(m - a))).is_greater(size.y * 0.06)  # 가운데가 줄에서 벗어난다
-		assert_float(BrushHead.thick(1.0)).is_between(0.15, 0.3)  # 모이되 흰 살이 끝까지
-		for p: Vector2 in [a, m, b]:
-			assert_float(absf(p.x)).is_less_equal(size.x * 0.66)  # 예전 테(1.32배) 안
-			assert_float(absf(p.y)).is_less_equal(size.y * 0.66)
-	assert_float(BrushHead.STROKES[1][3]).is_greater(BrushHead.STROKES[0][3])
+## 35: 화살촉은 팔만 휜다. 끝은 두 팔이 한 점에서 만나 앞으로 뾰족하고(방향이 먼저 읽히게), 두 팔은 길이·굵기가 다르다.
+func test_the_head_keeps_one_sharp_tip_and_bends_its_arms() -> void:
+	var up: Array = BrushHead.ARMS[0]
+	var low: Array = BrushHead.ARMS[1]
+	assert_vector(BrushHead.bend(0.0, 0.0, up)).is_equal(Vector2(0.5, 0.0))
+	assert_vector(BrushHead.bend(0.0, 0.0, low)).is_equal(Vector2(0.5, 0.0))
+	for arm: Array in BrushHead.ARMS:
+		for d: float in [0.02, 0.05]:  # 끝 언저리는 그림 그대로
+			assert_vector(BrushHead.bend(d, 0.1, arm)).is_equal_approx(Vector2(0.5 - d, float(arm[0]) * 0.1), Vector2.ONE * 0.015)
+		var a := BrushHead.bend(0.0, 0.0, arm)
+		var m := BrushHead.bend(0.5, BrushHead.SLOPE * 0.5, arm)
+		var b := BrushHead.bend(1.0, BrushHead.SLOPE, arm)
+		assert_float(absf((b - a).normalized().cross(m - a))).is_greater(0.05)
+	assert_float(BrushHead.bend(1.0, 0.4, up).x).is_less(BrushHead.bend(1.0, 0.4, low).x)
+	assert_float(BrushHead.line_thick(1.0)).is_less(0.25)  # 붓줄도 앞이 모인다
+	assert_float(BrushHead.line_thick(0.0)).is_equal(1.0)
 	var h := BrushHead.new()
-	h.put(Vector2.ZERO, 0.0, size, Color.BLACK, Color.WHITE)
-	assert_int(h._ink.points.size()).is_equal(4 * 2 * (BrushHead.STEPS + 1))
+	h.put(Vector2.ZERO, 0.0, Vector2(84, 76), Color.BLACK, Color.WHITE)
+	h.line(Vector2.ZERO, Vector2(90, 0), 30.0, Color.BLACK, Color.WHITE)
 	assert_int(h._ink.uvs.size()).is_equal(h._ink.points.size())
-	assert_int(h._ink.indices.size()).is_equal(4 * 6 * BrushHead.STEPS)
+	assert_int(h._ink.colors.size()).is_equal(h._ink.points.size())
+	for k in h._ink.indices:
+		assert_int(k).is_less(h._ink.points.size())
