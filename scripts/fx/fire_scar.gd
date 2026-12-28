@@ -43,7 +43,7 @@ static func thrust(parent: Node, k: BossFrenzySkillData, from: Vector2, aim: Vec
 	return fx._light(parent, k)
 
 
-## 부채: 판정 끝을 따라 side 쪽으로 돈다. 안쪽에는 드문드문.
+## 부채: 판정 끝을 따라 side 쪽으로 돈다. 불은 금에서만 솟는다 (안쪽에 따로 두면 뿌리 없는 불 조각으로 떠 보였다).
 static func cone(parent: Node, k: BossFrenzySkillData, origin: Vector2, aim: Vector2, radius: float, deg: float, side: float) -> FireScar:
 	var fx := _new(parent, k)
 	if fx == null:
@@ -56,7 +56,7 @@ static func cone(parent: Node, k: BossFrenzySkillData, origin: Vector2, aim: Vec
 		fx._pts.append(origin + out * (radius - RIM))
 		fx._side.append(out * RIM)
 		fx._full.append(pow(sin(PI * clampf(0.04 + 0.94 * i / n, 0.0, 1.0)), 0.55))
-	for ring: Vector3 in [Vector3(0.86, 13.0, 1.0), Vector3(0.66, 24.0, 0.72), Vector3(0.44, 34.0, 0.55)]:  # 반지름 몫 · 사이 px · 키 몫
+	for ring: Vector3 in [Vector3(0.88, 12.0, 1.0), Vector3(0.8, 26.0, 0.8)]:  # 반지름 몫 · 사이 px · 키 몫
 		var many := roundi(radius * ring.x * half * 2.0 / ring.y)
 		for i in many:
 			var s := (i + VfxRng.f()) / many
