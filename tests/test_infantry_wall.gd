@@ -41,22 +41,37 @@ func test_each_soldier_walks_his_own_way() -> void:
 	assert_int(scales.size()).is_greater_equal(12)
 
 
-## 군사마다 발을 떼는 때가 다르고, 쉬지 않고 앞으로만 가며 판정보다 앞서지 않는다.
-func test_soldiers_leave_at_their_own_time_but_never_before_the_blow() -> void:
+## 군사마다 떼는 때가 다르고 쉬지 않고 앞으로만 간다. 사람이 뛸 만한 빠르기: 초당 다섯 걸음 안 (전에는 서른셋).
+func test_soldiers_run_at_a_human_pace() -> void:
 	var d := _scene()
 	var lates := {}
 	for i in d.crowd.count:
 		var late := InfantryWallPlan.late(d, i)
 		assert_float(late).is_between(0.0, d.lag)
 		lates[snappedf(late, 0.001)] = true
-		var last := -1.0
+		var last := 0.0
 		for k in 121:
-			var v := InfantryWallPlan.gone(d, k / 100.0, late)
+			var v := InfantryWallPlan.gone(d, lerpf(-2.2, d.after, k / 120.0), late)
 			assert_float(v).is_greater_equal(last)
-			assert_float(v).is_less_equal(k / 100.0 + 0.0001)
 			last = v
+		assert_float(last).override_failure_message("끝날 때는 화면 밖").is_greater(0.95)
 	assert_int(lates.size()).is_greater_equal(12)
-	assert_float(InfantryWallPlan.late(d, 0)).is_equal(0.0)
+	var s := EVENT.sweep.strokes[0]
+	var tall := 1600.0  # S20 화면 높이 (월드 px)
+	var way := (s.at(1.0, Vector2(720, tall)) - s.at(0.0, Vector2(720, tall))).length()
+	var steps := way / (d.march_u.y - d.march_u.x) / (d.crowd.gait.stride * 0.5 * (1.0 - d.crowd.uneven_size))
+	assert_float(steps).override_failure_message("초당 걸음 %.1f" % steps).is_less(5.5)
+
+
+## 판정 획의 머리와 앞줄이 멀리 떨어지지 않는다: 화면 가운데에서 0.3초 안.
+func test_the_front_line_is_near_the_blow() -> void:
+	var d := _scene()
+	var s := EVENT.sweep.strokes[0]
+	for y: float in [0.25, 0.35, 0.5, 0.6]:
+		var p := (1.25 - y) / 1.55
+		var blow := lerpf(s.from_u, s.to_u, p)
+		var men := lerpf(d.march_u.x, d.march_u.y, p)
+		assert_float(absf(blow - men)).override_failure_message("높이 %.2f 어긋남 %.2f초" % [y, men - blow]).is_less(0.3)
 
 
 ## 물보라는 강가 바닥의 물 자리에서만: 들어오는 아래쪽 여울은 젖고, 가운데 땅과 다른 구역은 마른다.

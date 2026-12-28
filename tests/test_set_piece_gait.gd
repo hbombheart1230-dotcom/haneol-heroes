@@ -24,7 +24,7 @@ func test_tables_fit_the_sheet() -> void:
 	assert_int(FOOT.crowd.gait.cells.size()).is_equal(8)
 
 
-## 그려진 발끝 = 몸 + 칸 안 발 자리 + slip. 한 번 디딘 동안 이 자리가 움직이지 않는다 (기준 6px 이하).
+## 그려진 발끝 = 몸 + 칸 안 발 자리 + 아랫변을 옮긴 몫. 한 번 디딘 동안 이 자리가 움직이지 않는다 (기준 6px 이하).
 func test_a_planted_foot_does_not_slide() -> void:
 	for run: Array in _runs():
 		var c: SetPieceCrowdData = run[0]
@@ -38,7 +38,8 @@ func test_a_planted_foot_does_not_slide() -> void:
 					assert_float(g.lift).is_between(0.0, 1.0)
 					continue
 				var k: int = c.gait.cells.find(g.cell)
-				var drawn: Vector2 = run[1] * px + g.foot_at(row, k) + g.slip
+				var deep := c.gait.feet[row * c.cells.x + k].y
+				var drawn: Vector2 = run[1] * px + g.foot_at(row, k) + g.low(g.slip) * deep  # 윗변은 그대로, 아랫변만 옮긴 그림에서 발끝이 있는 자리
 				assert_vector(drawn).is_equal_approx(run[1] * px + g.under, Vector2(0.1, 0.1))  # 그림자가 발 바로 밑
 				var first: Vector2 = at_step.get_or_add(g.steps, drawn)
 				assert_float(drawn.distance_to(first)).is_less(1.0)
@@ -56,3 +57,23 @@ func test_cells_follow_the_way_gone() -> void:
 		g.at(px / c.gait.stride, 0, Vector2.UP)
 		cells[g.cell] = true
 	assert_int(cells.size()).is_equal(8)
+
+
+## 화면이 움직이거나 옆으로 비켜도 디딘 발은 닿은 자리에 남고, 다음 디딤에서 새로 잡는다. 비킴은 멀리서부터 조금씩.
+func test_a_planted_foot_stays_when_the_screen_moves() -> void:
+	var p := SetPiecePainter.new(auto_free(Node2D.new()))
+	assert_vector(p.hold_foot(0, 5, Vector2(100, 50))).is_equal(Vector2.ZERO)
+	assert_vector(p.hold_foot(0, 5, Vector2(112, 44))).is_equal(Vector2(-12, 6))
+	assert_vector(p.hold_foot(0, 6, Vector2(130, 40))).is_equal(Vector2.ZERO)
+	assert_float(SetPiecePainter.dodge_share(600.0, 110.0, 520.0)).is_equal(0.0)
+	assert_float(SetPiecePainter.dodge_share(-60.0, 110.0, 520.0)).is_equal(1.0)
+	for i in 30:
+		var was: Vector2 = p._eases.get(3, Vector2.ZERO)
+		assert_float(p.dodge_ease(3, Vector2(150, 0)).distance_to(was)).is_less_equal(12.01)
+
+
+## 걸음 자료가 비어도 장면이 열린다.
+func test_no_table_is_safe() -> void:
+	var g := SetPieceGait.new(null, Vector2(240, 320), Vector2(0.5, 0.9))
+	g.at(0.1, 0, Vector2.UP)
+	assert_bool(is_finite(g.low(g.slip).y)).is_true()

@@ -80,39 +80,32 @@ func paint(_part: int) -> void:
 			continue
 		var sc: float = _crowd.scale[i]
 		var row: int = d.horse_rows[i % d.horse_rows.size()]
-		_gait.at((at.x - v.position.x) / (d.crowd.gait.stride * sc) + _crowd.phase[i] / d.crowd.frames, row, Vector2.RIGHT)  # 칸은 나간 거리로 (35)
+		_gait.at((at.x - v.position.x) / (_gait.g.stride * sc) + _crowd.phase[i] / d.crowd.frames, row, Vector2.RIGHT)  # 칸은 나간 거리로 (35)
 		at = _around_hero(at, i)
-		var bounce := Vector2(0.0, -d.hop * _gait.lift * sc)
+		var under := _gait.under * sc
+		var hold := hold_foot(i, _gait.steps, at + under) if _gait.grounded else Vector2.ZERO
 		var near := 1.0 - 0.4 * _gait.lift  # 뜨면 옅고 작게
 		_shadows.quad(at, d.shadow_size * sc * near, 0.0, Color(d.shadow_color, d.shadow_color.a * near))
 		if _gait.grounded:  # 디딘 발굽 바로 밑
-			_shadows.quad(at + _gait.under * sc, d.hoof_size * sc, 0.0, d.hoof_color)
+			_shadows.quad(at + under + hold, d.hoof_size * sc, 0.0, d.hoof_color)
 		var n: int = row * _crowd.d.cells.x + _gait.cell
 		var cs: Vector2 = _crowd.d.size * sc
-		_crowd.quad(n, Transform2D(0.0, at + bounce), Rect2(-_crowd.d.foot * cs, cs), Color.WHITE, Rect2(0, 0, 1, 1), _gait.slip * sc)
+		_crowd.quad(n, Transform2D(0.0, at), Rect2(-_crowd.d.foot * cs, cs), Color.WHITE, Rect2(0, 0, 1, 1), _gait.low(_gait.slip * sc + hold))
 		if i < 3:
-			_lance(at + bounce, sc)
+			_lance(at, sc)
 	_shadows.flush(show._cv, d.shadow)
 	_crowd.flush(show._cv)
 	_lances.flush(show._cv, d.lance_tex)
 
 
-## 영웅 둘레(타원 hero_clear, 말이 가로로 넓어 가로는 덜 셈)는 비우고: 안에 든 말은 위·아래로 비켜 지나간다 (신라·4군과 같은 방식).
+## 영웅 둘레는 비우고: 영웅 줄에 선 말은 멀리서부터 조금씩 위·아래로 비켜 지나간다. 발이 영웅 아래인 말은 몸이 위로 솟아 영웅을 덮으니 더 넓게.
 func _around_hero(at: Vector2, i: int) -> Vector2:
 	var hero := _hero()
 	var dy := at.y - hero.y
-	var raw := 1.0 if (dy > 0.0 or (absf(dy) < 1.0 and i % 2 == 0)) else -1.0
-	var wide := (at.x - hero.x) * 0.6
-	var room := d.hero_clear * d.hero_clear - wide * wide
-	var inside := room > 0.0
-	var side := dodge_side(i, raw, inside and absf(dy) < sqrt(maxf(room, 0.0)) / (0.6 if raw > 0.0 else 1.0))
-	var k := 0.6 if side > 0.0 else 1.0  # 발이 영웅 아래인 말은 몸이 위로 솟아 영웅을 덮으니 아래쪽을 더 넓게
-	var shift := 0.0
-	if inside:
-		var edge := sqrt(room) / k  # 타원 가장자리까지의 위·아래 거리: 안에 든 말은 그 가장자리 위로 (한 줄로 갈라져 영웅을 돌아 지나감)
-		if absf(dy) < edge or _sides.has(i):
-			shift = hero.y + side * edge - at.y
-	at.y += dodge_ease(i, Vector2(0.0, shift)).y
+	var share := dodge_share(at.x - hero.x, 150.0, d.dodge_from)
+	var side := dodge_side(i, 1.0 if (dy > 0.0 or (absf(dy) < 1.0 and i % 2 == 0)) else -1.0, share > 0.0)
+	var room := d.hero_clear / (0.6 if side > 0.0 else 1.0)
+	at.y += dodge_ease(i, Vector2(0.0, maxf(room - side * dy, 0.0) * side * share)).y
 	return at
 
 

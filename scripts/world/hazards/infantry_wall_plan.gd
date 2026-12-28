@@ -3,9 +3,9 @@ extends RefCounted
 ## 신라 보병 벽의 나아감·자리·물 (33·35, 순수 계산 — 시험이 직접 읽는다).
 
 
-## 이 군사가 간 몫: 판정 획과 같은 빠르기로 쉬지 않고 달린다 (35: 섰다 튀어 나가면 발이 미끄러진다). late = 늦게 떼는 몫 (한 걸음 대비), 끝점을 지나서도 그대로 나간다.
-static func gone(d: InfantryWallSceneData, p: float, late: float = 0.0) -> float:
-	return maxf(p - late / d.steps, 0.0)
+## 이 군사가 간 몫 (0 = 획의 처음 자리, 1 = 끝 자리): march_u 동안 고른 빠르기로 쉬지 않고 달린다. late = 늦게 떼는 몫. 끝점을 지나서도 그대로 나간다.
+static func gone(d: InfantryWallSceneData, u: float, late: float = 0.0) -> float:
+	return maxf((u - d.march_u.x) / (d.march_u.y - d.march_u.x) - late, 0.0)
 
 
 ## 군사마다 줄 안 자리 (x = 화면 폭 몫, y = 앞줄 뒤 화면 높이 몫). 줄마다 수가 달라 칸이 엇갈린다.
@@ -19,7 +19,7 @@ static func slots(d: InfantryWallSceneData) -> PackedVector2Array:
 	return out
 
 
-## 군사마다 발을 늦게 떼는 몫 (0~lag): 이웃끼리 고르게 어긋남. 가운데 첫 군사 하나는 0 (판정과 같은 때).
+## 군사마다 발을 늦게 떼는 몫 (0~lag): 이웃끼리 고르게 어긋남.
 static func late(d: InfantryWallSceneData, i: int) -> float:
 	return fposmod(i * 0.618034, 1.0) * d.lag
 

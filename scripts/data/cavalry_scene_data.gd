@@ -14,14 +14,14 @@ extends SetPieceSceneData
 @export var nose_back: float = 100.0  ## 그림을 판정 머리보다 이만큼(px) 뒤로 물림 → 말 코·창끝이 닿을 때 졸병이 쓰러짐
 @export var drift: float = 0.05  ## 나아간 거리가 말마다 다른 폭 (화면 폭 몫)
 @export var hero_clear: float = 100.0  ## 영웅 둘레 이만큼(px)은 비우고: 안에 든 말은 위·아래로 비켜 지나간다 (그림만, 쐐기·판정·때 그대로)
-@export var hop: float = 6.0  ## 네 발이 다 뜬 칸에서 몸이 뜨는 px
+@export var dodge_from: float = 460.0  ## 영웅에게 이만큼(px) 다가왔을 때부터 조금씩 위·아래로 비킨다
 @export var shadow: Texture2D  ## 발밑 먹 번짐 (말마다 제 크기)
 @export var shadow_color: Color = Color(0.06, 0.05, 0.04, 0.34)
 @export var shadow_size: Vector2 = Vector2(220, 62)
 @export var hoof_color: Color = Color(0.04, 0.03, 0.03, 0.62)  ## 디딘 발굽 바로 밑의 짙은 그림자 (땅에 닿아 보이게)
 @export var hoof_size: Vector2 = Vector2(84, 24)
 @export var seed_value: int = 395
-@export var after: float = 0.8
+@export var after: float = 1.5  ## 맨 뒤 바깥 말까지 화면을 나갈 때까지
 
 @export_group("흙먼지 (만주 흙 붓 획)")
 @export var dust_tex: Texture2D  ## 마른 붓 흙먼지 (가로 그림, 왼쪽이 뭉침 → 뒤집어 꼬리가 뒤로)

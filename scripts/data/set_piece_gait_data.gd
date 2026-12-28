@@ -4,6 +4,6 @@ extends Resource
 
 @export var stride: float = 370.0  ## 한 바퀴(두 걸음)에 나가는 거리 (크기 1일 때 px)
 @export var cells: PackedInt32Array = PackedInt32Array([0, 1, 2, 3, 4, 5, 6, 7])  ## 걸음 차례대로 시트의 가로 칸 (한 발이 디딘 칸들은 이어져 있고 끝에서 처음으로 넘어가지 않게)
-@export var shares: PackedFloat32Array = PackedFloat32Array([1, 1, 1, 2.8, 1, 1, 1, 2.8])  ## 칸마다 차지하는 거리의 몫
+@export var shares: PackedFloat32Array = PackedFloat32Array([1, 1, 1, 2.14, 1, 1, 1, 2.14])  ## 칸마다 차지하는 거리의 몫
 @export var planted: PackedInt32Array = PackedInt32Array([0, 0, 0, -1, 1, 1, 1, -1])  ## 칸마다 디딘 발 (같은 수 = 같은 디딤, -1 = 뜸)
 @export var feet: PackedVector2Array = PackedVector2Array()  ## 시트의 줄마다 차례대로, 디딘 발끝의 칸 안 자리 (0~1, 뜬 칸은 안 씀)
