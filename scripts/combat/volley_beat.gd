@@ -13,8 +13,10 @@ static var _hits: Dictionary = {}
 ## (FormationBrain.fired마다 하나씩 는다 — 물리 프레임 하나에 틱이 여러 번 도는 시뮬에서도 일제 사격마다 따로).
 ## 대형 밖 철포병(우두머리가 부른 대장·정예 포함)은 상한 없이 예전 그대로.
 static func key_for(e: Enemy) -> String:
-	if e == null or e.formation == null:
+	if e == null:
 		return ""
+	if e.formation == null:
+		return ShotTurns.key_for(e)  # 대형 밖에서 함께 쏜 졸병 묶음 (12-29)
 	var f := e.formation
 	if not f.has_meta(META):
 		f.set_meta(META, 0)
