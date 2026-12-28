@@ -13,6 +13,7 @@ const SKIN_LOW := 0.2
 const SKIN_HIGH := 0.885
 const DRY_SOFT := 0.4  ## 마르는 앞머리의 길이 (몸 길이 몫)
 const DRY_NOISE := 0.8  ## 마르는 자리가 붓결로 끊기는 세기 (셰이더 dissolve)
+const PULL_RUN := 0.45  ## 과녁이 하나일 때 길의 끝을 그 적에게 굽히는 구간 (길 비율)
 const SKIN_HEAD := 0.94  ## 머리에 닿는 자리 (그림 맨 끝은 흩어진 물결이라 목이 끊겨 보인다)
 
 var data: InkDragonData
@@ -42,6 +43,10 @@ var _over: Node2D
 var _over_from: float = 0.0
 var _over_to: float = 0.0
 var _t: float = 0.0
+## 과녁이 하나뿐일 때 (33, 대장전): 무는 때까지 이빨이 이 적을 따라간다 (hunt). 0이면 부채 길 그대로.
+var prey_id: int = 0
+var prey_on: Callable  ## 아직 물 수 있는 자리인가 (맞는 규칙과 같은 끈)
+var pull: Vector2 = Vector2.ZERO  ## 길의 끝이 과녁 쪽으로 옮겨진 거리
 
 
 static func spawn(ctx: SkillContext, d: InkDragonData, center: Vector2, p_dir: Vector2, p_reach: float, deg: float, level: int = 0, made: InkDragonFx = null) -> InkDragonFx:
@@ -78,6 +83,7 @@ static func pass_time(dd: InkDragonData, d: Vector2, half_rad: float, rel: float
 
 func _process(delta: float) -> void:
 	_t += delta
+	track()
 	if _t >= life():
 		queue_free()
 		return
@@ -91,6 +97,44 @@ func _process(delta: float) -> void:
 	queue_redraw()
 	if _over:
 		_over.queue_redraw()
+
+
+## 길을 돌려 그 끝(이빨)이 en에 닿게 하고, 무는 때까지 따라간다. 길의 모양·길이·박자는 그대로.
+func hunt(en: Enemy, on: Callable) -> void:
+	prey_id = en.get_instance_id()
+	prey_on = on
+	dir = dir.rotated(tooth(0.0).angle_to(prey_at(en)))
+	track()
+
+
+## 과녁의 무는 자리 (허리께, center 기준).
+func prey_at(en: Enemy) -> Vector2:
+	return en.global_position - global_position + Vector2(0.0, -en.body_radius * en.size_mult * 0.5)
+
+
+func track() -> void:
+	if prey_id == 0 or _t > bite_time() + 0.001:
+		return
+	var en := instance_from_id(prey_id) as Enemy
+	if en == null or not en.is_inside_tree() or not prey_on.call():
+		return  # 쓰러졌거나 멀리 비켜섰다: 마지막 자리를 문다
+	pull = Vector2.ZERO
+	pull = prey_at(en) - tooth(en.body_radius * en.size_mult * 0.4)
+
+
+## 다 물었을 때 이빨이 pad만큼 파고든 자리 (center 기준).
+func tooth(pad: float) -> Vector2:
+	var s := data.head_size.x * size_k * (swell_to if swell_in > 0.0 else 1.0)
+	return point(1.0) + (point(1.0) - point(0.99)).normalized() * (maxf(s, data.head_min_w) * (1.0 - data.head_neck) + pad)
+
+
+func bite_time() -> float:
+	return beat.hit_window if beat else 0.0
+
+
+## 길 p에서 과녁 쪽으로 굽은 몫.
+func pulled(p: float) -> Vector2:
+	return pull * smoothstep(1.0 - PULL_RUN, 1.0, p)
 
 
 ## 마름은 꼬리부터만 (통째로 갉아지지 않게): 붓결로 끊기는 것은 정점 알파(dry_a)가 준다.
@@ -188,7 +232,7 @@ func point(p: float) -> Vector2:
 	# 끝을 지나면 부채 끝에서 앞(적 쪽)으로 꺾여 나간다 (영웅 뒤로 돌아 남지 않게)
 	var ap := p if p <= 1.0 else 1.0 + data.coil_turn * smoothstep(0.0, 1.0, (p - 1.0) / maxf(data.body_len, 0.001))
 	var a := dir.angle() + side * lerpf(-half, half, ap)
-	return Vector2.from_angle(a) * rad
+	return Vector2.from_angle(a) * rad + pulled(p)
 
 
 func _alpha() -> float:

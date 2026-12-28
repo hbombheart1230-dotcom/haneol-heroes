@@ -31,6 +31,12 @@ static func _biter(s: HaeryongSkill, ctx: SkillContext, center: Vector2, dir: Ve
 		if d is YiDragonBraid:
 			return d as YiDragonBraid
 		d.queue_free()
+		if s.beats < 2:
+			var lone := YiDragonBraid.lone(s, ctx, center, dir)
+			if lone:  # 휘감던 용이 과녁을 따라 굽힌 길 그대로
+				lone.dir = d.dir
+				lone.pull = d.pull
+			return lone
 	return YiDragonBraid.lone(s, ctx, center, dir) if s.beats < 2 else null
 
 
