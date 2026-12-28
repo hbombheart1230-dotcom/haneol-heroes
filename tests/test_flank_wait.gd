@@ -147,3 +147,37 @@ func test_the_escort_waits_for_the_band() -> void:
 	assert_bool(BossEscort.resting(e.attack)).is_false()
 	e.attack._since_strike = 0.65
 	assert_bool(BossEscort.resting(e.attack)).is_true()
+
+
+## 광폭처럼 회복이 짧아도 띠가 터질 때까지 다음 공격(이어치기 포함)을 시작하지 않는다. 띠가 없으면 짧은 회복 그대로.
+func test_the_boss_recovers_until_the_band_strikes() -> void:
+	for mode: int in [0, 1]:
+		var p := _hero("gwanggaeto")
+		var e := _boss(mode, p)
+		var m := _lay(e, p)[0]
+		BossMark.fire(e)
+		e.attack.state = EnemyAttack.State.RECOVER
+		e.attack._timer = 0.12
+		p.global_position = Vector2(0, -400)
+		var n := 0
+		while e.attack.state == EnemyAttack.State.RECOVER and n < 90:
+			if is_instance_valid(m) and not m.struck:
+				m._physics_process(DT)
+			e.attack._timer -= DT
+			n += 1
+			if e.attack._timer <= 0.0:
+				break
+		assert_float(n * DT).override_failure_message("난이도 %d" % mode).is_between(0.55 if mode == 1 else 0.08, 0.68 if mode == 1 else 0.2)
+
+
+func test_a_broken_boss_drops_the_band() -> void:
+	var p := _hero("gwanggaeto")
+	var e := _boss(1, p)
+	var m := _lay(e, p)[0]
+	BossMark.fire(e)
+	e.set_meta(BossBreak.UNTIL, EnemyAttack.now_sec() + 3.0)
+	var hp := p.health.current
+	p.global_position = m.global_position
+	m._physics_process(DT)
+	assert_bool(m.struck).is_true()
+	assert_int(p.health.current).is_equal(hp)

@@ -34,3 +34,16 @@ static func filled(m: BossMark) -> float:
 ## 호위가 기다릴 초: 양옆 띠가 있는 공격이고 늦췄으면 그만큼 (아니면 base).
 static func after(a: EnemyAttack, base: float) -> float:
 	return base if BossEscort.plain(a.data) else maxf(base, float(a.get_meta(WAIT, 0.0)))
+
+
+## 늦춘 띠가 남은 동안 대장은 회복에 머문다: 다음 줄·다음 띠·호위의 예고가 이 띠와 겹치지 않게 (광폭 뒤엔 회복이 0.3초도 안 된다).
+static func hold(m: BossMark) -> void:
+	var a := m.source.attack if m.wait > 0.0 and is_instance_valid(m.source) else null
+	if a and a.state == EnemyAttack.State.RECOVER and a._timer < m._fire_left:
+		a._timer = m._fire_left
+		a._recover_total = maxf(a._recover_total, a._timer)
+
+
+## 늦춘 띠를 거둘 때: 대장이 쓰러졌거나 무력화됐다.
+static func gone(m: BossMark) -> bool:
+	return m.wait > 0.0 and (not is_instance_valid(m.source) or m.source.health == null or m.source.health.is_dead() or BossBreak.broken(m.source))

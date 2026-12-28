@@ -284,12 +284,13 @@ func owner_ok() -> bool:
 func _physics_process(delta: float) -> void:
 	if struck:  # 한 번만 (지우기를 기다리는 틱)
 		return
-	if (_fuse > 0.0 or wait > 0.0) and (not is_instance_valid(source) or source.health == null or source.health.is_dead()):
+	if FlankWait.gone(self) or _fuse > 0.0 and (not is_instance_valid(source) or source.health == null or source.health.is_dead()):
 		struck = true
 		queue_free()
 		return
 	if _fire_left >= 0.0:  # 주 공격은 이미 쳤다: 주인과 상관없이 남은 박자 뒤 터진다
 		_check_escape()
+		FlankWait.hold(self)
 		_fire_left -= delta
 		TelegraphTop.redraw(self, _top)
 		if _fire_left <= 0.0:
