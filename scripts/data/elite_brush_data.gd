@@ -19,7 +19,8 @@ extends Resource
 @export var charge_hit_k: float = 0.9
 @export_group("일섬 (곧은 THRUST)")
 ## 몸 → 판정 끝으로 길게 그어지는 칼 획과 끝에서 갈라지는 것 (반지름 = 판정 폭 × cut_hit_k).
-@export var cut: BladeCutData
+@export var cut: ElementStrokeData
+@export var cut_wide: float = 1.0
 @export var cut_hit: BossHitData
 @export var cut_hit_k: float = 1.0
 @export_group("다른 원소를 쓰는 기술")
