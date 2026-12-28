@@ -120,6 +120,14 @@
     "ambient": 1.1
   },
   "ink_note": "12-09 Codex 2차 'better but not there' 한 번 더: 시료 값 위에 이 시트만 덮어씀",
+  "rigid": {
+    "bone": "RightHand",
+    "grow": 0.02,
+    "boxes": [
+      [-0.39, 0.935, 0.035, -0.11, 0.81, 0.15, 0.04],
+      [-0.04, 0.785, 0.19, 0.41, 0.63, 0.395, 0.04]
+    ]
+  },
   "live3d_id": "tsushima_ronin",
   "live3d_render_scale": 2.0,
   "live_clips": [
