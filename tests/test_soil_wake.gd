@@ -59,6 +59,40 @@ func test_dust_rolls_sideways_when_pulled_up() -> void:
 	assert_float(SoilWake.splay(Vector2.UP, 1.0).x * SoilWake.splay(Vector2.UP, -1.0).x).is_less(0.0)
 
 
+## 내닫는 몸을 스스로 따라가다 멈추면 마른다. 빠르게 가도 자국이 잇따른다 (갈다합 왕복 돌진).
+func test_it_follows_a_charging_body_and_then_dries() -> void:
+	var w := _make()
+	var body: Node2D = auto_free(Node2D.new())
+	add_child(body)
+	w.follow(body, Vector2.RIGHT, 0.28, 50.0, 1.2)
+	for i in 17:
+		body.global_position.x += 27.0
+		w._process(1.0 / 60.0)
+	assert_float(w._done).is_greater_equal(0.0)
+	assert_int(w._path.size()).is_greater(12)
+	assert_int(w._next).is_between(14, 30)
+	body.free()
+	w._process(1.0 / 60.0)  # 몸이 사라져도 괜찮다
+
+
+func test_galdahap_ploughs_the_snow() -> void:
+	var s := load("res://data/enemies/frenzy_skill/galdahap.tres") as BossFrenzySkillData
+	assert_object(s.plough).is_not_null()
+	assert_object(s.stroke_for(EnemyAttackData.Kind.CHARGE)).is_not_null()
+
+
+## 눈은 흙과 다른 셰이더·다른 움직임: 옆으로 꺾지 않고, 솟지 않고, 더 오래 남는다.
+func test_snow_is_not_recoloured_soil() -> void:
+	var host: Node2D = auto_free(Node2D.new())
+	add_child(host)
+	var s := SnowWake.lay(host, FlowPaletteData.new())
+	assert_object((s.material as ShaderMaterial).shader).is_not_same(SoilWake.SHADER)
+	assert_float(s._rise).is_less(0.2)
+	assert_float(s._hold + s._dry).is_greater(SoilWake.HOLD + SoilWake.DRY)
+	SnowWake.warm(host)
+	assert_int((host.get_child(0) as SnowWake)._path.size()).is_greater(1)
+
+
 func test_no_palette_or_sim_means_no_picture() -> void:
 	assert_object(SoilWake.make(self, null)).is_null()
 	var was := GameTime.clock
