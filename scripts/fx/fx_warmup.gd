@@ -181,6 +181,8 @@ static func _walk(v: Variant, found: Dictionary, seen: Dictionary, depth: int) -
 		found["flow"].append(PowderJarFx.JAR)
 	if r is EventArtData and (r as EventArtData).kind == EventArtData.Kind.AVALANCHE and not found["flow"].has(SnowRollMesh.SHADER):  # 4군 눈사태의 구르는 덩이 (35)
 		found["flow"].append(SnowRollMesh.SHADER)
+	if r is EnemyData and EnemyMotionData.get_default().mount_ids.has(String((r as EnemyData).id)):  # 말이 버틴 발굽 흙 (35)
+		_walk(load(MountSteady.BRACE), found, seen, depth + 1)
 	var sh := flow_shader(r)
 	if sh and not found["flow"].has(sh):
 		found["flow"].append(sh)

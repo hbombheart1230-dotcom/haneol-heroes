@@ -4,6 +4,8 @@ extends RefCounted
 ## 넓은 말 그림이 발 한 점을 축으로 기우뚱했다. 말은 버티고 기수의 윗몸과 말 목만 뼈로 움찔한다 (EnemyHitLean, BodyBend). 큰 타에는 발굽 밑 흙.
 ## 상한은 EnemyMotionData (mount_tilt_deg·mount_squash_min), 거는 데는 EnemySprite.pose 한 곳. 판정·멈춤·밀림 거리는 그대로.
 
+## 버틴 발굽 밑의 흙 (*_PATH로 두면 말이 없는 판도 데운다 → FxWarmup이 말 탄 적이 나오는 판에서만).
+const BRACE := "res://data/vfx/hit/mount_brace.tres"
 const DUST_AT := &"mount_dust_at"
 const DUST_GAP := 0.3  ## 큰 타가 이어져도 흙은 이만큼(초)마다 한 번
 
@@ -26,11 +28,10 @@ static func squash(sq: Vector2, d: EnemyMotionData) -> Vector2:
 
 ## 큰 타를 받아 냄 (EnemyDamage): 버틴 네 발 밑에서 흙이 튄다.
 static func on_hit(e: Enemy) -> void:
-	var d := EnemyMotionData.get_default()
-	if d.mount_brace == null or not on(e) or not (e.heavy_pending or e.hit_power == HitReaction.Power.BIG) or GameTime.clock.is_valid():
+	if not on(e) or not (e.heavy_pending or e.hit_power == HitReaction.Power.BIG) or GameTime.clock.is_valid():
 		return
 	var now := EnemyAttack.now_sec()
 	if now - float(e.get_meta(DUST_AT, -9.0)) < DUST_GAP:
 		return
 	e.set_meta(DUST_AT, now)
-	BossHitFx.play(d.mount_brace, e.global_position + Vector2(0.0, e.body_radius * 0.4), e.body_radius * EnemySprite.look(e) * 1.5)
+	BossHitFx.play(load(BRACE) as BossHitData, e.global_position + Vector2(0.0, e.body_radius * 0.4), e.body_radius * EnemySprite.look(e) * 1.5)

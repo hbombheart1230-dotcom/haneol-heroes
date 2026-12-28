@@ -31,8 +31,6 @@ static var _cache: EnemyMotionData
 ## 네 발 몸은 그림째 기울지 않는다 (MountSteady, 35): 모두 합쳐 이 각(°)까지, 눌림은 이 배율까지. 각이 음수면 끔 (예전 그대로).
 @export var mount_tilt_deg: float = 1.5
 @export var mount_squash_min: float = 0.985
-## 큰 타를 버틴 발굽 밑의 흙. 비우면 없음.
-@export var mount_brace: BossHitData
 @export_group("몸 돌림 무게")
 ## 보는 쪽 돌리는 빠르기 상한 (°/s): 걷는 중 / 공격 겨눔 중 (겨눔은 빨리, 예고 처음에만 돈다).
 @export var turn_rate_deg: float = 420.0

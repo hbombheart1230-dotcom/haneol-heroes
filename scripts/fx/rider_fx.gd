@@ -44,9 +44,9 @@ static func strike(e: Enemy) -> bool:
 	return true
 
 
-## 멈춘 자리: 앞발이 버티며 땅이 답한다 (벽에 일찍 멎었으면 그 자리). 돌진이 끊겼거나 죽었으면 없음.
+## 멈춘 자리: 앞발이 버티며 땅이 답한다 (벽에 일찍 멎었으면 그 자리). 돌진이 끊겼거나 기절·죽음이면 없음.
 func _stand(d: EnemyAttackData) -> void:
-	if enemy.health.is_dead() or enemy.attack.state != EnemyAttack.State.RECOVER or enemy.attack.data != d:
+	if enemy.health.is_dead() or enemy.is_stunned() or enemy.attack.state != EnemyAttack.State.RECOVER or enemy.attack.data != d:
 		return
 	BossHitFx.play(FxWeightData.data().hit(data.stop, FxWeightData.tier_of(enemy, d)), enemy.global_position + enemy.attack.aim_dir * data.stop_px, d.width * data.stop_k)
 	Feedback.shake_to(data.shake.y)
