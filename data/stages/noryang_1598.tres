@@ -57,6 +57,8 @@
 [ext_resource type="Resource" path="res://data/feel/tier_look.tres" id="tier_look"]
 [ext_resource type="Resource" path="res://data/stages/setpieces/noryang_joint_fire.tres" id="sp_setpiece"]
 [ext_resource type="Resource" path="res://data/vfx/element/shimazu_fire.tres" id="stage_el"]
+[ext_resource type="Resource" path="res://data/stages/edges/mudflat.tres" id="bank_mudflat"]
+[ext_resource type="Resource" path="res://data/stages/edges/ship_deck.tres" id="bank_ship_deck"]
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("w_wave")
 enemies = Array[ExtResource("3_enemy")]([ExtResource("e_assassin"), ExtResource("e_myeong_dark_ninja"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_waegun_soldier"), ExtResource("e_myeong_ashigaru"), ExtResource("e_waegun_soldier"), ExtResource("e_myeong_dark_ninja"), ExtResource("e_waegun_soldier"), ExtResource("e_myeong_ashigaru"), ExtResource("e_waegun_soldier"), ExtResource("e_myeong_dark_ninja"), ExtResource("e_waegun_soldier"), ExtResource("e_assassin")])
@@ -154,6 +156,7 @@ exits = PackedVector2Array(17, -1180)
 
 [sub_resource type="Resource" id="Zone_enemy"]
 script = ExtResource("z_script")
+edge_bank = ExtResource("bank_mudflat")
 hazards = Array[ExtResource("h_script")]([ExtResource("hz_2"), ExtResource("ev_noryang_fire_arrows"), ExtResource("sp_setpiece")])
 title = "갯벌"
 waves = 2
@@ -169,6 +172,7 @@ exits = PackedVector2Array(17, -1554)
 
 [sub_resource type="Resource" id="Zone_flag"]
 script = ExtResource("z_script")
+edge_bank = ExtResource("bank_ship_deck")
 hazards = Array[ExtResource("h_script")]([ExtResource("hz_3"), ExtResource("ev_noryang_fire_arrows"), ExtResource("sp_setpiece")])
 title = "좌초 대장선"
 waves = 2

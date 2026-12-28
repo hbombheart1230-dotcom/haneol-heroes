@@ -51,6 +51,7 @@
 [ext_resource type="Resource" path="res://data/feel/tier_look.tres" id="tier_look"]
 [ext_resource type="Resource" path="res://data/stages/setpieces/myeongnyang_anwi.tres" id="sp_setpiece"]
 [ext_resource type="Resource" path="res://data/vfx/element/kurushima_typhoon_troop.tres" id="stage_element"]
+[ext_resource type="Resource" path="res://data/stages/edges/ship_deck.tres" id="bank_ship_deck"]
 
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("w_wave")
@@ -140,6 +141,7 @@ exits = PackedVector2Array(259, -1643)
 
 [sub_resource type="Resource" id="Zone_enemy"]
 script = ExtResource("z_script")
+edge_bank = ExtResource("bank_ship_deck")
 hazards = Array[ExtResource("h_script")]([ExtResource("hz_2"), ExtResource("ev_myeongnyang_whirlpool"), ExtResource("sp_setpiece")])
 title = "난파선"
 waves = 2
@@ -153,6 +155,7 @@ exits = PackedVector2Array(414, -1114)
 
 [sub_resource type="Resource" id="Zone_flag"]
 script = ExtResource("z_script")
+edge_bank = ExtResource("bank_ship_deck")
 look = ExtResource("look_flag")
 hazards = Array[ExtResource("h_script")]([ExtResource("hz_3"), ExtResource("ev_myeongnyang_whirlpool"), ExtResource("sp_setpiece")])
 title = "대장선"
