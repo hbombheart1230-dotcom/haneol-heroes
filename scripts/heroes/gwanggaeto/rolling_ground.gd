@@ -108,6 +108,7 @@ func _plate(shape: PackedVector2Array, hub: Vector2, i: int) -> BrokenGround.Pla
 	p.beat = row
 	var k := clampf((far - BAND.x) / (OUTER - BAND.x) if row == 0 else (far - OUTER) / (0.9 - OUTER), 0.0, 1.0)
 	p.high = lerpf(HIGH[row].x, HIGH[row].y, k) * (0.9 + 0.14 * _odd(row + 2, i)) * (1.0 if _big else LOW)
+	p.high *= 1.0 - 0.3 * maxf(-p.way.y, 0.0)  # 뒤쪽 판은 옆면이 통째로 보여 낮아야 상자로 안 읽힌다
 	p.when = maxf(_time * far - EARLY[row], 0.0)  # 피해가 그 판을 지나는 때에 거의 다 서 있다
 	p.crumbs = CRUMBS
 	return p
