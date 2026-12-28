@@ -495,8 +495,8 @@ msgid "길이 +10%, 폭 +15%\n지나간 길을 곧 한 번 더 약하게 벤다"
 msgstr "Length +10%, width +15%\nYour wake cuts again, lightly"
 
 #: data/upgrades/yi_sun_sin.tres:title
-msgid "칼바람 · 넓은 바람"
-msgstr "Blade Gale · Wide Gale"
+msgid "칼바람 · 먼 바람"
+msgstr "Blade Gale · Far Gale"
 
 #: data/upgrades/yi_sun_sin.tres:description
 msgid "칼바람 범위 +15%"
@@ -1184,8 +1184,8 @@ msgstr "Tide Strike · Broad Wake"
 msgid "물길이 더 굵어진다"
 msgstr "The wake grows thicker"
 
-msgid "칼바람 베는 폭 +10%"
-msgstr "Blade Gale width +10%"
+msgid "칼바람이 앞으로 더 멀리 나가고 줄이 하나 더 쌓인다"
+msgstr "Blade Gale reaches farther ahead and stacks one more line"
 
 msgid "충전 시간 -16%"
 msgstr "Charge time -16%"
@@ -1223,8 +1223,8 @@ msgstr "Tide Strike grows wider"
 msgid "파도격이 한 번 더 벤다"
 msgstr "Tide Strike cuts again"
 
-msgid "칼바람이 더 커진다"
-msgstr "Blade Gale grows bigger"
+msgid "칼바람이 더 멀리 나간다"
+msgstr "Blade Gale reaches farther"
 
 msgid "칼바람이 세 번 더 벤다"
 msgstr "Blade Gale: 3 more cuts"
