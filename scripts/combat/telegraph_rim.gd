@@ -24,10 +24,21 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	var on := enemy != null and EnemyArt.telling(enemy)
+	_pin(on and ChargeRun.running(enemy))
 	if on or _was:
 		queue_redraw()  # 예고 중엔 매 프레임, 끝난 그 프레임에 한 번 더 (지우기)
 		fill_top.queue_redraw()
 	_was = on
+
+
+## 돌진 몸이 달리는 동안 띠를 땅에 박아 둔다: 적의 자식으로 그리면 물리 보간이 띠까지 몸 따라 앞으로 끌고 간다 (12-28).
+func _pin(fixed: bool) -> void:
+	if fixed == top_level:
+		return
+	top_level = fixed
+	transform = Transform2D.IDENTITY
+	reset_physics_interpolation()
+	fill_top.reset_physics_interpolation()
 
 
 func _draw_fill_top() -> void:

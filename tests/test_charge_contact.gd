@@ -253,3 +253,20 @@ func test_a_swapped_attack_never_lands_as_another_shape() -> void:
 	e._physics_process(DT)
 	assert_int(_hp()).is_equal(full)
 	assert_object(e.charge_run).is_null()
+
+
+## 달리는 동안 띠는 땅에 박혀 있다 (몸을 따라가지 않는다). 끝나면 적의 자식으로 돌아온다.
+func test_the_band_stays_on_the_ground_while_the_body_runs() -> void:
+	var e := _ready_to_strike(GRUNT, EnemyAttackData.Kind.CHARGE, Vector2(0, 260))
+	var rim := e.get_node(^"TelegraphRim") as TelegraphRim
+	e._physics_process(DT)
+	rim._process(DT)
+	e.global_position = Vector2(0, 100)
+	assert_bool(EnemyArt.fill_on_top(e)).is_true()
+	assert_vector(rim.global_position).is_equal(Vector2.ZERO)
+	assert_vector(rim.fill_top.to_local(e.attack.aim_origin)).is_equal(e.attack.aim_origin)
+	for i in 60:
+		e._physics_process(DT)
+	rim._process(DT)
+	assert_bool(rim.top_level).is_false()
+	assert_vector(rim.position).is_equal(Vector2.ZERO)
