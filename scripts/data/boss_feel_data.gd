@@ -134,6 +134,8 @@ extends Resource
 @export_group("빠질 길 막기 (모든 난이도)")
 ## 줄 공격(돌진·찌르기)에 따로 표시가 없으면 이 표시(보통 FLANKS 띠 둘)를 함께 깐다 (BossMark.marks_for). 비면 없음.
 @export var lane_flanks: BossMarkData
+## 양옆 띠를 줄이 친 뒤 몇 초에 터뜨릴지, 난이도별 (보통·어려움·지옥). 빈 칸·0 = 띠 자료의 strike_delay 그대로 (FlankWait).
+@export var flank_wait_by_level: PackedFloat32Array = PackedFloat32Array()
 
 @export_group("제어 한도")
 ## 당기기 거리 한도 (제어 규칙, test_boss_normal_skills). 기본 260px, 와키자카만 440 (메인 12-11: 사용자 승인 당기기 ×2).

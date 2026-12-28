@@ -28,7 +28,7 @@ extends SkillDef
 @export var line_width: float = 50.0
 @export var damage: int = 30
 ## 별 사이 맞는 띠 그림: 선 판정 폭 그대로 (line_width + 적 몸 둘) 옅게 깔고, 그 위에 가는 별빛 선.
-## 예전엔 가는 선(약 14px)만 그려 맞는 폭(약 78px)이 안 보였다. band_alpha 0이면 띠 없음. line_core = 띠 위 별빛 선 굵기 (FxLayer 붓 획 폭, 사용자 2026-12-04 숏폼 "선이 가늘다").
+## 예전엔 가는 선(약 14px)만 그려 맞는 폭(약 78px)이 안 보였다. band_alpha 0이거나 붓 줄(link_light.stroke_life)이면 띠 없음. line_core = 띠 위 별빛 선 굵기 (FxLayer 붓 획 폭, 사용자 2026-12-04 숏폼 "선이 가늘다").
 @export var line_core: float = 6.0
 @export var core_share: float = 0.0  # 패를 고른 성좌진의 진한 가운데 줄 = 맞는 띠(적 몸까지)의 이 몫 (0 = line_core가 같이 굵어짐, 메인 12-26 "가늘고 길게")
 @export var line_ref: float = 0.0  # 맞는 폭(line_width)이 이 값일 때 별빛 선이 line_core 굵기: 넓어지면 보이는 줄도 맞는 띠(적 몸까지)와 같은 배로 굵어진다 (0 = 안 따라감)
@@ -270,7 +270,7 @@ func link(ctx: SkillContext, prev: Vector2, p: Vector2, struck: Dictionary, rake
 			hits += 1
 	ctx.blow_flight = Vector2.ZERO
 	StarRayFx.impact(ctx, p, p - prev, not done)  # 맞음 연출 + 별마다 코드 붓 빛살 (그림 별 대신)
-	if ctx.fx:
+	if ctx.fx and not (link_light and link_light.stroke_life > 0.0):
 		if band_alpha > 0.0:  # FxLayer 붓 획은 넣은 폭의 2.4배로 그려진다 (fx_layer.gd "slash")
 			ctx.fx.add_slash(prev, p, (line_width + line_edge_px * 2.0) / 2.4, 0.5, Color(fx_color, band_alpha))
 		ctx.fx.add_slash(prev, p, StarForms.core_px(self), 0.5, fx_color)

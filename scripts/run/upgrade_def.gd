@@ -9,6 +9,10 @@ extends Resource
 @export var line: String = ""
 ## 패의 큰 말 한마디 ("더 넓게", "세 번 더"). 완성(auto)이 저절로 붙는 칸이면 마지막 장에 적히는 말.
 @export var word: String = ""
+## 넷째 장(어려움·지옥의 끝 장, SkillRows.TOP)에서만 쓰는 큰 말: 앞 석 장과 늘어나는 것이 다를 때 (해룡참 많이: 용은 넷까지, 넷째 장은 무는 수만). 비면 word 그대로.
+@export var top_word: String = ""
+## 그 넷째 장을 고른 뒤 떠오르는 글 (비면 description).
+@export var top_description: String = ""
 ## 큰 말 위에 작게 적는 이름 (비면 그 패가 건드리는 기술의 이름).
 @export var who: String = ""
 ## 두 줄 셈 (SkillRows): wide = 넓게, many = 많이. 비면 기술 패가 아님.

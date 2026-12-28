@@ -8,7 +8,7 @@ func _enemy(id: String) -> EnemyData:
 	return load("res://data/enemies/%s.tres" % id)
 
 
-## 돌진 그림 한 벌. 35에서는 적에 걸지 않았다 (몸이 닿을 때 치는 ChargeRun과 때가 어긋남, 36에서 맞춘다) → 자료를 바로 본다.
+## 돌진 그림 한 벌.
 func _fx(id: String) -> RiderFxData:
 	return load("res://data/vfx/rider/%s.tres" % id)
 
@@ -66,9 +66,7 @@ func test_each_move_has_its_own_ground() -> void:
 
 ## 말발굽 눈길 셰이더는 그 그림을 건 적이 나오는 판에서만 데운다.
 func test_the_snow_road_is_warmed_with_the_rider() -> void:
-	var e := _enemy("fg_rider").duplicate() as EnemyData
-	e.rider = _fx("fg_rider")
-	assert_bool(FxWarmup.collect([e])["flow"].has(SnowWake.SNOW)).is_true()
+	assert_bool(FxWarmup.collect([_enemy("fg_rider")])["flow"].has(SnowWake.SNOW)).is_true()
 	assert_bool(FxWarmup.collect([_enemy("fg_soldier")])["flow"].has(SnowWake.SNOW)).is_false()
 
 
@@ -77,7 +75,9 @@ func test_the_brace_dust_is_warmed_without_the_charge_art() -> void:
 	assert_bool(FxWarmup.collect([_enemy("yodong_ring_rider")])["flow"].has(BossHitFx.JET)).is_true()
 
 
-## 35: 돌진 그림은 아무 적에도 안 걸려 있다 (돌진은 예전 띠·터짐, 달리는 몸은 ChargeRun·MountStride).
-func test_the_charge_art_is_off_for_now() -> void:
-	for id: String in RIDERS + ["fg_soldier", "yodong_rider"]:
-		assert_object(_enemy(id).rider).override_failure_message(id).is_null()
+## 돌진 그림은 말 탄 중장 둘에만 걸려 있다.
+func test_only_the_two_riders_have_it() -> void:
+	for id: String in RIDERS:
+		assert_object(_enemy(id).rider).is_same(_fx(id))
+	assert_object(_enemy("fg_soldier").rider).is_null()
+	assert_object(_enemy("yodong_rider").rider).is_null()

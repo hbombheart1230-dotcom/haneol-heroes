@@ -17,6 +17,8 @@ extends Resource
 @export var strides: int = 2
 @export var beats: Vector2 = Vector2(0.43, 0.76)
 @export_group("돌진")
+## 길과 버틴 자리는 말이 내는 것이라 판정 폭을 이만큼(px)까지만 따른다: 협공 몰이(FoePairs, 폭 200)에서 터짐이 화면을 덮던 것.
+@export var wide_max: float = 100.0
 ## 갈린 길의 반 너비 (판정 폭의 몫)와 흙의 크기 배율.
 @export var plough_half: float = 0.5
 @export var plough_big: float = 0.55

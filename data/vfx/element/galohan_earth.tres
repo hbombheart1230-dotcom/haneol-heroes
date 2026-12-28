@@ -27,6 +27,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galohan/earth/lasso.png" id="n_lasso"]
 
 [ext_resource type="Resource" path="res://data/vfx/element/frenzy/galohan.tres" id="frenzy_el"]
+[ext_resource type="Resource" path="res://data/vfx/flow/soil_palette.tres" id="hit_tone"]
 
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
@@ -241,6 +242,8 @@ dry = 0.05
 
 [resource]
 script = ExtResource("1_set")
+hit_tone = ExtResource("hit_tone")
+hit_shade = &"deep"
 frenzy = ExtResource("frenzy_el")
 frenzy_ring = Color(0.68, 0.42, 0.27, 1)
 element = &"earth"

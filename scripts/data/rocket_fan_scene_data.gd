@@ -1,67 +1,56 @@
 class_name RocketFanSceneData
 extends SetPieceSceneData
-## 경복궁 1433 주화 (33, 아군 지원 ㉡): 영웅 뒤 아래 가운데에서 주화(로켓 화살)가 부채꼴로 왼쪽 → 오른쪽으로 차례로 날아가고, 연기 줄이 부챗살로 남는다. 마지막엔 온 부채가 한꺼번에.
-## 주화 한 발씩 떠나는 때·길의 흔들림·흔들리는 빠르기·연기 꼬리 길이가 다르고, 몇 발은 비뚤게 간다. 판정은 같은 부채(SetPieceFan): 주화가 지나는 자리의 졸병이 맞는 때에 쓰러진다.
-## 그림: 먹 획 대 + 붓 불꼬리 + 붓 연기 가닥 셋 + 번진 먹 그을음. 그리기 호출은 종류(그을음·연기·몸·불꼬리)별 한 번.
+## 경복궁 1433 주화 일제 발사 (33 → 36): 아래 가장자리에 군기감 군사와 땅에 세운 화살통 셋. 심지를 대면 통마다 왼쪽부터 주화가 솟고, 마지막엔 셋이 한꺼번에.
+## 발사틀(신기전기) 화차는 1451년이라 쓰지 않는다: 주화는 속이 빈 화살통 같은 데서 쏘았다 (한국민족문화대백과 '주화' E0053467).
+## 닿는 때는 판정 부채 그대로 (RocketFanPlan): 졸병마다 굵은 주화가 하나씩, 그 졸병이 쓰러지는 때에 터진다.
 
-@export var rockets: int = 54  ## 쓸어 가는 부채의 주화 수
-@export var finale: int = 30  ## 마지막에 한꺼번에 나가는 주화 수
-@export var finale_u: float = -0.5  ## 한꺼번에 나가는 때
-@export var finale_spread: float = 0.1  ## 한꺼번에여도 발마다 흩어지는 때 (초, ±)
-@export var origin: Vector2 = Vector2(0.5, 1.06)  ## 부채의 가운데 자리 (화면 몫, 판정 부채와 같게)
-@export var origin_spread: float = 0.25  ## 떠나는 자리가 아래 가장자리에서 좌우로 흩어지는 폭 (화면 폭 몫, ±) — 한 점에서 뻗는 빛살로 안 보이게
-@export var aim_r: float = 1.0  ## 흩어진 자리에서도 부채 방향 이만큼(화면 폭) 앞의 점을 겨눈다
-@export var fan_from_deg: float = -168.0
-@export var fan_to_deg: float = -12.0
-@export var finale_from_deg: float = -150.0  ## 마지막 한꺼번에는 위쪽까지 닿게 모아서
-@export var finale_to_deg: float = -30.0
+@export_group("군사와 화살통")
+@export var crowd: SetPieceCrowdData  ## 시트 4 x 3: 군사 둘 (나옴·불붙임·숙임·올려다봄), 찬 통·빈 통·주화·굵은 주화
+@export var cases: PackedVector2Array = PackedVector2Array([Vector2(0.27, 0.83), Vector2(0.55, 0.89), Vector2(0.84, 0.8)])  ## 통의 밑동 (화면 몫, 쏘는 차례)
+@export var man_at: Vector2 = Vector2(-104.0, 4.0)  ## 통에서 군사의 자리 (px)
+@export var mouth: Vector2 = Vector2(34.0, -112.0)  ## 통 밑동에서 주둥이까지 (px)
+@export var step_time: float = 0.2  ## 나오고 물러나는 한 걸음
+@export var step_far: float = 110.0
+@export var ready: float = 0.24  ## 첫 발 앞서 심지를 대고 있는 시간
+@export var brace: float = 0.2  ## 쏜 뒤 몸을 숙이고 있는 시간
+@export var linger: float = 0.8  ## 마지막 발 뒤 올려다보는 시간
+@export var case_kick: Vector2 = Vector2(9.0, 5.0)  ## 쏠 때 통이 밀리는 거리(px)·기우는 각도
+@export var ground_shadow: Vector2 = Vector2(150.0, 40.0)
+@export_group("주화")
+@export var rockets: int = 27  ## 왼쪽 → 오른쪽으로 쓸어 가는 주화 수 (졸병마다 하나씩은 따로 더)
+@export var finale: int = 15  ## 마지막에 한꺼번에 닿는 주화 수
+@export var finale_land: Vector2 = Vector2(-0.1, 0.05)  ## 그때 (큰 타 = 0)
 @export var speed: float = 2.3  ## 날아가는 빠르기 (화면 폭 / 초)
-@export var reach_w: float = 1.7  ## 이만큼(화면 폭) 가면 사라진다
-@export var wobble: float = 26.0  ## 길이 좌우로 흔들리는 크기 (px, 발마다 달라짐)
-@export var wobble_hz: Vector2 = Vector2(5.0, 11.0)
-@export var crooked_share: float = 0.18  ## 비뚤게 가는 주화 몫
-@export var crooked_deg: float = 11.0
-@export var jitter_deg: float = 3.0  ## 발마다 방향이 흩어지는 폭 (±)
-@export var rocket_len: Vector2 = Vector2(110.0, 146.0)
-@export var rocket_width: float = 8.5
-@export var rocket_tex: Texture2D  ## 대 (brush_line)
-@export var shaft_color: Color = Color(0.82, 0.7, 0.5, 1.0)
-@export var tube_color: Color = Color(0.4, 0.31, 0.23, 1.0)  ## 화약통 (종이를 만 통: 흙빛. 빨강은 적 예고만 쓴다)
-@export var tip_color: Color = Color(0.6, 0.62, 0.65, 1.0)  ## 쇠 촉
-@export var flame_tex: Texture2D  ## 불꼬리 (붓 흙먼지 획을 주황으로: 통 쪽이 짙고 뒤로 흩어진다)
-@export var flame_color: Color = Color(1.0, 0.62, 0.2, 0.95)
-@export var flame_size: Vector2 = Vector2(92.0, 30.0)  ## 뒤로 길게 뿜는 불꼬리
-
-@export_group("터짐 (닿은 자리)")
-@export var burst_y: Vector2 = Vector2(0.1, 0.4)  ## 쓸어 가는 주화가 터지는 높이 (화면 높이 몫, 발마다)
-@export var finale_burst_y: float = 0.2  ## 마지막 서른 발이 줄지어 터지는 높이
-@export var burst_life: float = 0.55
-@export var burst_size: float = 90.0  ## 불꽃이 바깥으로 번지는 거리 (px, 터짐마다 ×0.8~1.2)
-@export var burst_smoke_size: float = 190.0  ## 불에서 피어오르는 먹빛 연기 가닥의 길이
-@export var burst_smoke_color: Color = Color(0.13, 0.12, 0.11, 0.85)
-@export var flame_life: float = 0.25  ## 불꽃이 타는 시간 (그 뒤 먹빛 연기만)
-@export var burst_edge: float = 0.12  ## 화면 양옆 이만큼(폭 몫)은 터뜨리지 않음
-@export var fire_radius: Vector2 = Vector2(24.0, 52.0)  ## 불꽃 반지름 (노량 불과 같음)
-@export var fire_colors: Array[Color] = [Color(1.0, 0.52, 0.12), Color(1.0, 0.66, 0.24), Color(0.95, 0.42, 0.1)]  ## 속 밝은 노랑~주황, 끝 짙은 주황 (색마다 점 색을 기억하니 투명도는 바꾸지 않음)
-@export var soot_tex: Texture2D  ## 가장자리가 번진 먹 (ink_bleed)
-@export var soot_color: Color = Color(0.06, 0.05, 0.045, 0.46)  ## 불 밑 바닥의 그을음 (먹 획, 몸 아래 층)
-@export var soot_size: Vector2 = Vector2(164.0, 58.0)
-@export var soot_life: float = 0.95  ## 터진 뒤 그을음이 걷히기까지 (초)
-
-@export_group("연기")
-@export var smoke_tex: Texture2D  ## 붓 연기 가닥들 (세로로 smoke_rows줄: 왼쪽 = 말려 풀린 꼬리, 오른쪽 = 가는 머리)
-@export var smoke_rows: int = 3
-@export var smoke_color: Color = Color(0.95, 0.94, 0.9, 0.6)
-@export var smoke_life: Vector2 = Vector2(0.5, 0.9)  ## 연기 꼬리가 남는 시간 (초, 발마다)
-@export var smoke_width: Vector2 = Vector2(34.0, 60.0)  ## 반폭 (그림이 머리 쪽으로 스스로 가늘어진다)
-@export var smoke_thin: float = 0.35  ## 한 발 걸러 하나는 이만큼만 짙고 가늘게: 굵은 가닥 사이가 비게
-@export var smoke_low: float = 0.4  ## 떠난 자리 둘레에서는 이만큼만 짙게 (밑에 하얗게 엉키지 않게)
-@export var reds_dim: float = 0.4  ## 큰 붉은 예고(필살)가 떠 있는 동안 연기는 이만큼만 짙게
-@export var smoke_points: int = 12
-@export var smoke_drift: float = 26.0  ## 연기가 뒤로 갈수록 옆으로 구불거리는 크기 (px)
-@export var shake: float = 0.2  ## 쓸기 시작과 마지막 한꺼번에에 한 번씩
+@export var land_from: Vector2 = Vector2(0.04, 0.05)  ## 닿는 자리 (화면 몫, 왼쪽 위)
+@export var land_to: Vector2 = Vector2(0.96, 0.7)  ## (오른쪽 아래)
+@export var hero_clear: float = 140.0
+@export var rocket_len: Vector2 = Vector2(118.0, 158.0)  ## 보통 · 굵은 주화
+@export var rocket_part: Rect2 = Rect2(0.0, 0.3, 1.0, 0.4)  ## 칸 안에서 주화가 든 자리 (촉이 오른쪽 끝)
+@export var wobble: float = 15.0  ## 길이 좌우로 흔들리는 크기 (px)
+@export var flame_tex: Texture2D  ## 붓 불꽃 (powder_stroke: 왼쪽이 굵은 머리, 오른쪽으로 흩어짐)
+@export var tail: Vector2 = Vector2(150.0, 46.0)  ## 화약통에서 뒤로 뿜는 불 (길이·폭 px)
+@export_group("연기 (뭉게뭉게 큰 덩이, 금방 걷힌다)")
+@export var smoke_core: Rect2 = Rect2(512, 544, 128, 128)  ## 연기 속 흰 덩이 (아군 그림판의 칸)
+@export var smoke_color: Color = Color(0.95, 0.94, 0.9, 0.82)
+@export var mouth_smoke: Vector2 = Vector2(150.0, 0.62)  ## 주둥이에서 터지는 덩이 (크기 px, 걷히는 시간 초)
+@export var trail_smoke: Vector2 = Vector2(84.0, 0.42)  ## 지나간 자리의 덩이
+@export var trail_puffs: int = 5
+@export_group("닿은 자리")
+@export var burst: Vector2 = Vector2(150.0, 215.0)  ## 터짐 크기 (보통 · 굵은 주화, px)
+@export var fire_life: float = 0.2  ## 불이 터지는 시간 (그 뒤 연기)
+@export var fire_fan: PackedFloat32Array = PackedFloat32Array([-168.0, -128.0, -92.0, -54.0, -14.0])  ## 불이 튀는 쪽 (도)
+@export var burst_smoke: Color = Color(0.62, 0.55, 0.48, 0.72)  ## 터진 뒤 오르는 흙빛 연기 (까맣지 않게)
+@export var burst_smoke_life: float = 0.5
+@export var chip_tex: Texture2D  ## 튀는 널조각 낱장 (3 x 2칸)
+@export var chip_frame: float = 0.07
+@export var soot_tex: Texture2D  ## 튄 먹 (brush_splat)
+@export var soot_color: Color = Color(0.1, 0.07, 0.05, 0.5)
+@export var soot_flat: float = 0.42
+@export var soot_life: float = 1.1
+@export_group("그 밖")
+@export var shake: float = 0.2  ## 통마다 첫 발에 한 번, 한꺼번에 닿을 때 두 배
 @export var seed_value: int = 1433
-@export var after: float = 1.35  ## 마지막 그을음까지 걷힌 뒤 끝난다
+@export var after: float = 1.25  ## 마지막 그을음까지 걷힌 뒤 끝난다
 
 
 func painter() -> String:
@@ -74,7 +63,7 @@ func after_time() -> float:
 
 func warm_textures() -> Array[Texture2D]:
 	var out: Array[Texture2D] = []
-	for t in [rocket_tex, flame_tex, smoke_tex, soot_tex]:
+	for t: Texture2D in [crowd.tex if crowd else null, flame_tex, chip_tex, soot_tex]:
 		if t:
 			out.append(t)
 	return out

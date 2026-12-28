@@ -27,6 +27,10 @@ const PATH := "res://data/feel/troop_hit.tres"
 @export var arc_time: float = 0.3
 ## 옅은 붓 호 (먹 호는 몸 위에 겹치면 검은 얼룩으로 보였다 — 12-17 낱장, 정예·기병): 밝은 바닥·어두운 바닥 모두 읽힘.
 @export var arc_color: Color = Color(0.96, 0.94, 0.88, 0.75)
+## 정예·중장의 붓 호 (36): 앞머리가 때린 놈 쪽 arc_from에서 들어와 맞닿는 자리 앞 arc_to에서 멈춘다 (몸 반지름의 몫, 음수 = 영웅 앞 — 얼굴을 덮지 않게).
+## 전에는 영웅 발밑을 감싸 떠서 영웅이 낸 획처럼 보였다. 색은 전장 원소 것 (BossElementSet.hit_tone), 세기·때·크기는 그대로.
+@export var arc_from: float = -0.8
+@export var arc_to: float = -0.25
 ## 그림 크기 기준 반지름의 최소 (px): 작은 졸개(총수 등)는 몸 반지름 그대로면 번쩍·연기가 점으로 사라졌다 (12-17 낱장).
 @export var min_radius: float = 34.0
 ## 정예·중장 배율.

@@ -14,6 +14,11 @@ static func full() -> int:
 	return SkillGrowthData.get_default().row_full()
 
 
+## have장 가진 이 패를 받으면 그것이 제 말이 따로 있는 넷째 장인가 (UpgradeDef.top_word).
+static func top_card(u: UpgradeDef, have: int) -> bool:
+	return u.top_word != "" and have >= TOP - 1
+
+
 static func packed(level: int) -> bool:
 	return level >= FLAG
 

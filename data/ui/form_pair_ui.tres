@@ -12,6 +12,18 @@
 [ext_resource type="Texture2D" path="res://assets/ui/icons/forms/pair_bloom.png" id="art_pair_bloom"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/forms/pair_ink.png" id="art_pair_ink"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/forms/canvas_unroll.png" id="art_canvas_unroll"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/forms/major_tide.png" id="art_major_tide"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/forms/major_radial.png" id="art_major_radial"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/forms/major_triple.png" id="art_major_triple"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/forms/sign_storm.png" id="art_sign_storm"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/forms/bolt_leap.png" id="art_bolt_leap"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/forms/jeong_gale.png" id="art_jeong_gale"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/forms/meteor_rain.png" id="art_meteor_rain"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/forms/sundial_turn.png" id="art_sundial_turn"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/forms/star_pop.png" id="art_star_pop"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/forms/critter_flutter.png" id="art_critter_flutter"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/forms/ink_spatter.png" id="art_ink_spatter"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/forms/plum_branch.png" id="art_plum_branch"]
 
 [resource]
 script = ExtResource("1_fp")
@@ -26,7 +38,19 @@ art = {
 &"pair_letters": ExtResource("art_pair_letters"),
 &"pair_bloom": ExtResource("art_pair_bloom"),
 &"pair_ink": ExtResource("art_pair_ink"),
-&"canvas_unroll": ExtResource("art_canvas_unroll")
+&"canvas_unroll": ExtResource("art_canvas_unroll"),
+&"major_tide": ExtResource("art_major_tide"),
+&"major_radial": ExtResource("art_major_radial"),
+&"major_triple": ExtResource("art_major_triple"),
+&"sign_storm": ExtResource("art_sign_storm"),
+&"bolt_leap": ExtResource("art_bolt_leap"),
+&"jeong_gale": ExtResource("art_jeong_gale"),
+&"meteor_rain": ExtResource("art_meteor_rain"),
+&"sundial_turn": ExtResource("art_sundial_turn"),
+&"star_pop": ExtResource("art_star_pop"),
+&"critter_flutter": ExtResource("art_critter_flutter"),
+&"ink_spatter": ExtResource("art_ink_spatter"),
+&"plum_branch": ExtResource("art_plum_branch")
 }
 focus_centers = {
 &"major_follow": Vector2(0.4, 0.44)

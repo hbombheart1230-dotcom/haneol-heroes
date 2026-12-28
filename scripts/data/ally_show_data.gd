@@ -6,7 +6,7 @@ extends Resource
 ## 화살(신기전): 화면 아래(영웅 뒤 아군 진)에서 불꼬리 화살 다발이 날아가 자리에 꽂힌다.
 ## 그림은 한 장의 아틀라스(atlas)에서 칸만 골라 그린다 — 한 노드·한 텍스처라 그리기가 묶인다. 사건이 쉬는 동안엔 아무것도 안 그린다.
 
-enum Kind { SHIPS, RIDERS, ROCKETS, DRAGON, CROW, HOST }
+enum Kind { SHIPS, RIDERS, ROCKETS, DRAGON }
 
 @export var kind: Kind = Kind.SHIPS
 ## 모습 시험 (12-16 안 가·나·다·라, AllyLookData — 끄면 예전 그대로). 비면 없음.
@@ -166,7 +166,7 @@ enum Kind { SHIPS, RIDERS, ROCKETS, DRAGON, CROW, HOST }
 @export var shadow_height: float = 0.45
 @export var shadow_drop: float = 0.18
 
-## 판이 움직이는 장면 (kind CROW·HOST, 12-16): 박자·반응·그림 (SetPieceActData).
+## 판이 움직이는 장면 (12-16): 박자·반응·그림 (SetPieceActData).
 @export var act: SetPieceActData
 ## 소리·진동 박자 (12-16 "소리도 없고 썰렁하네"): 조짐·휙·쏟아지는 꽂힘·여운, 정점·물결 진동. 없으면 사건 소리만.
 @export var sound: SetPieceSoundData

@@ -2,6 +2,7 @@
   "name": "fg_soldier",
   "model": "res://assets/models/meshy/jurchen_soldier/animated.glb",
   "ortho_size": 2.2,
+  "stride_m": 3.3206,
   "frame": 160,
   "style": "ink",
   "ink": {
@@ -22,8 +23,8 @@
     {
       "key": "run",
       "src": "Run 2",
-      "frames": 6,
-      "fps": 10.0,
+      "frames": 12,
+      "fps": 20.0,
       "loop": true
     },
     {

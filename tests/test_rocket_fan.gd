@@ -1,114 +1,192 @@
 extends GdUnitTestSuite
-## 경복궁 주화 부채 (33): 데이터가 맞물림, 쓸어 가는 부채는 왼쪽 → 오른쪽으로 떠나고 마지막 한꺼번에는 쓸기 뒤에, 주화 한 발씩 다른 때·방향·흔들림·길이, 몇 발은 비뚤게.
+## 경복궁 주화 일제 발사 (33 → 36): 통마다 군사가 심지를 대고, 주화는 판정 부채가 그 자리에 닿는 때에 터지고, 졸병마다 굵은 주화 하나가 쓰러지는 때에,
+## 마지막 묶음은 큰 타에 한꺼번에, 연기와 그을음은 장면이 끝나기 전에 걷힌다.
 
+const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
+const HERO := preload("res://data/heroes/sejong.tres")
+const SOLDIER := preload("res://data/enemies/waegun_soldier.tres")
 const EVENT := preload("res://data/stages/setpieces/gyeongbok_juhwa.tres")
-const SIZE := Vector2(660, 1174)
+const SIZES: Array[Vector2] = [Vector2(660, 1174), Vector2(660, 1467), Vector2(660, 733)]
+
+
+func after_test() -> void:
+	for n in get_children():
+		if n is StageHazards:
+			n.free()
 
 
 func _d() -> RocketFanSceneData:
 	return EVENT.show.scene as RocketFanSceneData
 
 
-func _fan() -> SetPieceFan:
-	return EVENT.sweep.strokes[0] as SetPieceFan
+func _event() -> BattleEvent:
+	var hz := StageHazards.new()
+	add_child(hz)
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	add_child(p)
+	p.hero = HERO
+	p.set_physics_process(false)
+	hz.player = p
+	hz.setup([EVENT] as Array[StageHazardData])
+	var ev := hz.get_child(0) as BattleEvent
+	ev.set_piece = null
+	return ev
+
+
+func _soldier(at: Vector2) -> Enemy:
+	var e: Enemy = ENEMY_SCENE.instantiate()
+	e.data = SOLDIER
+	add_child(auto_free(e))
+	e.set_physics_process(false)
+	e.global_position = at
+	return e
 
 
 func test_data_is_consistent() -> void:
 	var d := _d()
-	assert_object(_fan()).is_not_null()
-	assert_float(EVENT.warn_time + _fan().from_u).override_failure_message("첫 발은 예고 안에서").is_greater(0.0)
-	assert_float(EVENT.warn_time + d.finale_u - d.finale_spread).is_greater(0.0)
-	assert_float(d.finale_u).override_failure_message("한꺼번에는 쓸기 뒤").is_greater(_fan().to_u)
-	assert_array(d.warm_textures()).is_not_empty()
-	for k: String in ["rockets", "finale", "finale_u", "finale_spread", "origin", "fan_from_deg", "fan_to_deg", "speed", "reach_w", "wobble", "wobble_hz", "crooked_share", "crooked_deg", "jitter_deg", "rocket_len", "rocket_width", "rocket_tex", "shaft_color", "tube_color", "flame_tex", "flame_color", "flame_size", "soot_tex", "soot_color", "soot_size", "soot_life", "tip_color", "burst_smoke_color", "smoke_rows", "smoke_thin", "smoke_low", "smoke_tex", "smoke_color", "smoke_life", "smoke_width", "smoke_points", "smoke_drift", "origin_spread", "aim_r", "finale_from_deg", "finale_to_deg", "burst_y", "finale_burst_y", "burst_life", "burst_size", "burst_smoke_size", "flame_life", "burst_edge", "fire_radius", "fire_colors", "shake", "seed_value"]:
-		assert_bool(k in d).override_failure_message("그림이 쓰는 항목 없음: " + k).is_true()
-
-
-func test_sweep_leaves_left_to_right_then_finale_goes_together() -> void:
-	var d := _d()
-	var r := RocketFanPlan.rockets(d, _fan())
-	var at: PackedFloat32Array = r["at"]
-	var dirs: PackedFloat32Array = r["dir"]
-	assert_int(at.size()).is_equal(d.rockets + d.finale)
-	var left := 0.0
-	var right := 0.0
-	for i in d.rockets:
-		if i < 6:
-			left += at[i] / 6.0
-		if i >= d.rockets - 6:
-			right += at[i] / 6.0
-	assert_float(right).override_failure_message("오른쪽 끝이 왼쪽 끝보다 늦게").is_greater(left)
-	assert_float(dirs[d.rockets - 1]).is_greater(dirs[0])  # 왼쪽(−168°) → 오른쪽(−12°)
-	var fin_min := INF
-	var fin_max := -INF
-	for i in range(d.rockets, at.size()):
-		fin_min = minf(fin_min, at[i])
-		fin_max = maxf(fin_max, at[i])
-	assert_float(fin_max - fin_min).override_failure_message("한꺼번에").is_less_equal(d.finale_spread * 2.0 + 0.001)
-
-
-func test_every_rocket_is_individual_and_flies_outward() -> void:
-	var d := _d()
-	var r := RocketFanPlan.rockets(d, _fan())
-	var n: int = d.rockets + d.finale
-	var lens := {}
-	var hzs := {}
-	var ats := {}
-	for i in n:
-		lens[snappedf(r["len"][i], 0.001)] = true
-		hzs[snappedf(r["hz"][i], 0.001)] = true
-		ats[snappedf(r["at"][i], 0.0001)] = true
-		var p0 := RocketFanPlan.pos(d, r, i, 0.0, SIZE)
-		var p1 := RocketFanPlan.pos(d, r, i, 0.3, SIZE)
-		assert_float(absf(p0.x - d.origin.x * SIZE.x)).is_less_equal(d.origin_spread * SIZE.x + 1.0)  # 떠나는 자리는 아래 폭 안에서 흩어짐
-		assert_float(p1.distance_to(p0)).is_greater(100.0)
-	assert_int(lens.size()).is_greater(n * 9 / 10)
-	assert_int(hzs.size()).is_greater(n * 9 / 10)
-	assert_int(ats.size()).is_greater(d.rockets * 9 / 10)
-
-
-func test_rockets_vanish_after_bursting_and_smoke_clearing() -> void:
-	var d := _d()
-	var r := RocketFanPlan.rockets(d, _fan())
-	for i in 5:
-		assert_float(RocketFanPlan.life(d, r, i, SIZE)).is_greater(RocketFanPlan.end_tau(d, r, i, SIZE) + d.burst_life)
-
-
-func test_judgement_time_matches_the_rocket_head_and_old_circles_are_gone() -> void:
-	var d := _d()
-	# 판정 부채가 멀수록 늦어지는 시간 = 주화가 그 거리를 나는 시간 (머리가 닿을 때 쓰러짐)
-	assert_float(_fan().spread * d.speed).override_failure_message("주화 빠르기와 판정 spread").is_between(0.95, 1.05)
+	assert_bool(EVENT.sweep.strokes[0] is SetPieceFan).is_true()
+	assert_bool(EVENT.show.body_under).override_failure_message("군사·그을음은 몸과 붉은 예고 아래").is_true()
+	assert_int(d.warm_textures().size()).is_equal(4)
 	assert_float(EVENT.fill_alpha.y).is_equal(0.0)  # 옛 원 넷 바닥 번짐 없음
 	assert_object(EVENT.strike_vfx).is_null()  # 옛 흰 불똥 없음
+	assert_float(d.fire_life).override_failure_message("터짐은 짧게, 연기가 잇는다").is_less(d.burst_smoke_life)
 
 
-func test_rockets_burst_at_the_enemy_height_and_the_finale_in_a_row() -> void:
+## 주화는 판정 부채가 닿는 때에 닿고, 예고가 시작된 뒤에 통에서 떠난다. 마지막 묶음만 큰 타에 함께.
+func test_rockets_land_with_the_sweep() -> void:
 	var d := _d()
-	var r := RocketFanPlan.rockets(d, _fan())
-	var ys := []
-	for i in range(d.rockets, d.rockets + d.finale):
-		var te := RocketFanPlan.end_tau(d, r, i, SIZE)
-		var p := RocketFanPlan.pos(d, r, i, te, SIZE)
-		ys.append(p.y / SIZE.y)
-	ys.sort()
-	assert_float(ys[ys.size() / 2]).override_failure_message("마지막 서른 발은 위쪽 한 줄에서 터짐").is_between(d.finale_burst_y - 0.1, d.finale_burst_y + 0.3)
-	for i in 5:
-		assert_float(RocketFanPlan.end_tau(d, r, i, SIZE)).is_less_equal(d.reach_w / d.speed + 0.001)
+	for size in SIZES:
+		var shots := RocketFanPlan.shots(d, EVENT.sweep, size)
+		assert_int(shots.size()).is_equal(d.rockets + d.finale)
+		for i in shots.size():
+			var s := shots[i]
+			assert_float(s.land - s.fly).override_failure_message("%d번 %s" % [i, size]).is_greater(-EVENT.warn_time)
+			if i < d.rockets:
+				assert_float(s.land).is_equal_approx(EVENT.sweep.land_u(s.to, size), 0.001)
+			else:
+				assert_float(s.land).is_between(d.finale_land.x, d.finale_land.y)
+			assert_vector(RocketFanPlan.pos(d, s, 0.0, size)).is_equal_approx(RocketFanPlan.mouth(d, s.from, size), Vector2(1, 1))
+			assert_vector(RocketFanPlan.pos(d, s, 1.0, size)).is_equal_approx(s.to, Vector2(1, 1))
 
 
-## 불 밑 그을음은 적 몸 아래 층에 그린다: 그 층이 켜져 있고 그림이 있어야 보인다. 그을음은 불꽃보다 오래 남는다.
-func test_soot_has_its_layer_under_the_bodies() -> void:
+func test_rockets_cover_the_screen_and_rise_first() -> void:
 	var d := _d()
-	assert_bool(EVENT.show.body_under).is_true()
-	assert_object(d.soot_tex).is_not_null()
-	assert_float(d.soot_life).is_greater(d.flame_life)
+	var size := SIZES[0]
+	var cells := {}
+	var from := {}
+	for s in RocketFanPlan.shots(d, EVENT.sweep, size):
+		cells[Vector2i(s.to / size * Vector2(3, 5))] = true
+		from[s.from] = true
+		assert_float(RocketFanPlan.pos(d, s, 0.2, size).y).is_less(RocketFanPlan.mouth(d, s.from, size).y)
+	assert_int(from.size()).is_equal(d.cases.size())
+	assert_int(cells.size()).override_failure_message("빈 구석: %s" % [cells.keys()]).is_greater_equal(10)
 
 
-## 마지막에 닿은 주화의 그을음까지 다 걷힌 뒤 장면이 끝난다 (툭 사라지지 않게), 긴 화면에서도.
-func test_soot_clears_before_the_scene_ends() -> void:
+func test_every_soldier_gets_a_rocket_when_he_falls() -> void:
+	var ev := _event()
+	var v := ev.host.view_rect()
+	var foes: Array[Enemy] = []
+	for at: Vector2 in [Vector2(0.2, 0.2), Vector2(0.6, 0.4), Vector2(0.85, 0.6)]:
+		foes.append(_soldier(v.position + at * v.size))
+	ev.begin_warn()
+	var painter: RefCounted = ev.show_node._ships
+	painter._launch(-EVENT.warn_time)
+	assert_int(painter.aims.size()).is_equal(3)
+	foes[0].global_position += Vector2(30, 0)  # 걸어도 따라간다
+	painter._launch(-EVENT.warn_time + 0.02)
+	for e in foes:
+		var s: RocketFanPlan.Shot = painter.aims[e.get_instance_id()]
+		assert_float(s.land).is_equal_approx(EVENT.sweep.land_u(e.global_position - v.position, v.size), 0.001)
+		assert_vector(s.pin + s.to).is_equal_approx(e.global_position, Vector2(0.1, 0.1))
+
+
+## 군사는 심지를 대고 → 쏘는 순간 숙이고 → 올려다본다. 끝나기 전에 물러난다.
+func test_crew_lights_braces_and_looks_up() -> void:
+	var ev := _event()
+	ev.begin_warn()
+	var painter: RefCounted = ev.show_node._ships
+	painter.begin()
+	for c in _d().cases.size():
+		var line: PackedFloat32Array = painter._fires[c]
+		assert_int(line.size()).is_greater(3)
+		assert_int(painter.pose(c, -EVENT.warn_time)[0]).is_equal(-1)
+		assert_int(painter.pose(c, line[0] - 0.05)[0]).is_equal(painter.Pose.LIGHT)
+		assert_int(painter.pose(c, line[0] + 0.02)[0]).is_equal(painter.Pose.BRACE)
+		assert_int(painter.pose(c, line[-1] + _d().brace + 0.05)[0]).is_equal(painter.Pose.LOOK)
+		assert_int(painter.pose(c, _d().after)[0]).is_equal(-1)
+
+
+## 떠난 주화의 과녁은 땅에 박힌다: 영웅이 달려도 안 미끄러진다.
+func test_marks_stay_on_the_ground() -> void:
+	var ev := _event()
+	ev.begin_warn()
+	var painter: RefCounted = ev.show_node._ships
+	painter._launch(-0.8)
+	var was := {}
+	for s: RocketFanPlan.Shot in painter.shots:
+		if s.pin != Vector2.INF:
+			was[s] = s.pin + s.to
+	assert_int(was.size()).is_greater(5)
+	ev.host.player.global_position += Vector2(200, 90)
+	painter._launch(-0.78)
+	for s: RocketFanPlan.Shot in was:
+		assert_vector(s.pin + s.to).is_equal(was[s])
+
+
+func test_smoke_and_soot_clear_before_the_scene_ends() -> void:
 	var d := _d()
-	var r := RocketFanPlan.rockets(d, _fan())
-	for size: Vector2 in [SIZE, Vector2(660, 1467)]:
-		for i in d.rockets + d.finale:
-			var gone: float = r["at"][i] + RocketFanPlan.end_tau(d, r, i, size) + d.soot_life
-			assert_float(gone).override_failure_message("%d번 그을음이 %.2f에 걷힘" % [i, gone]).is_less_equal(d.after)
+	for size in SIZES:
+		for s in RocketFanPlan.shots(d, EVENT.sweep, size):
+			assert_float(s.land + maxf(d.soot_life, d.burst_smoke_life)).is_less_equal(d.after)
+			assert_float(s.land - s.fly + d.mouth_smoke.y).is_less_equal(d.after)
+	assert_float(d.mouth_smoke.y).override_failure_message("금방 걷힌다").is_less(0.8)
+
+
+func test_scene_draws_to_the_end_and_rests() -> void:
+	var ev := _event()
+	ev.begin_warn()
+	var show := ev.show_node
+	for u: float in [-1.2, -0.9, -0.4]:  # 첫 군사는 화면 크기에 따라 -1.4쯤에야 들어선다
+		ev.clock.warn = -u
+		show._physics_process(0.0)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		assert_int(show.stamps).override_failure_message("u %.1f" % u).is_greater(3)
+	ev.clock.warn = -1.0
+	ev.strike()
+	for i in 30:
+		show._physics_process(0.1)
+	assert_bool(show.active()).is_false()
+
+
+## 큰 타가 지난 뒤 들어온 졸병은 안 쓰러지니 겨누지 않는다.
+func test_no_shot_at_soldiers_who_come_after_the_big_hit() -> void:
+	var ev := _event()
+	ev.begin_warn()
+	var painter: RefCounted = ev.show_node._ships
+	painter._launch(-0.5)
+	var v := ev.host.view_rect()
+	_soldier(v.position + v.size * Vector2(0.5, 0.4))
+	painter._launch(0.4)
+	assert_int(painter.aims.size()).is_equal(0)
+
+
+## 쓸기가 지나간 뒤에 막 들어온 졸병에게도 한 대: 화면 밖에서는 들고 있다가 (안 그린다), 들어와 쓰러지면 곧 닿는다.
+func test_late_comer_gets_his_shot() -> void:
+	var ev := _event()
+	var v := ev.host.view_rect()
+	var foe := _soldier(v.position + v.size * Vector2(0.3, 0.6) - Vector2(v.size.x * 0.3 + 40.0, 0.0))
+	ev.begin_warn()
+	var painter: RefCounted = ev.show_node._ships
+	painter._launch(-0.12)
+	var id := foe.get_instance_id()
+	assert_bool(painter.aims[id].skip).is_true()
+	foe.global_position.x = v.position.x + 5.0
+	ev.sweep.tick(-0.1)
+	assert_bool(foe.health.is_alive()).is_false()
+	painter._launch(-0.1)
+	assert_bool(painter.aims[id].skip).is_false()
+	assert_float(painter.aims[id].land).is_equal_approx(-0.02, 0.001)

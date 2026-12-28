@@ -7,6 +7,8 @@ extends RefCounted
 ## "cut": {"boxes": [...], "point": [x, y, z]} — 손에 묶은 뒤 그 상자 안 정점을 한 점으로 모은다 (모델이 칼끝을 바닥에 꺾어 눕혀 만든 경우).
 ## 숫자 7개 [x0, y0, z0, x1, y1, z1, r]는 캡슐(두 점을 잇는 선에서 r 안): 비스듬한 창 자루만 골라 묶는다
 ## (상자는 자루 옆의 소매·발까지 잡아 손에 붙여 버렸다 — 왜군 병사 창이 꺾이고 떨어지던 원인, 2026-11-23).
+## "tear": true — 손에 묶은 것과 몸(손·아래팔이 아닌 뼈)을 잇는 세모를 뺀다. 손에 든 것과 옷이 한 그물로 붙은 모델에서
+## 치마가 등불에 끌려 늘어나던 것 (등불 무사, 12-29).
 ## "grow": g — 안쪽에서 삼각형으로 이어진 꼭짓점을 g만큼 부풀린 모양 안에서 더 묶는다 (넓은 칼날이 반만 묶여 찢어지지 않게).
 
 
@@ -137,6 +139,40 @@ static func hide_verts(verts: PackedVector3Array, boxes: Array, point: Vector3) 
 	return n
 
 
+## 묶은 꼭짓점과 몸 꼭짓점을 함께 가진 세모를 뺀 목록. hand[뼈 묶음 번호] = 1이면 손·아래팔 (이어진 채로 둔다).
+static func tear(indices: PackedInt32Array, sel: PackedByteArray, bones: PackedInt32Array, weights: PackedFloat32Array,
+		hand: PackedByteArray) -> PackedInt32Array:
+	var per := bones.size() / sel.size()
+	var out := PackedInt32Array()
+	for t in range(0, indices.size() - 2, 3):
+		var held := false
+		var body := false
+		for k in 3:
+			var v := indices[t + k]
+			if sel[v]:
+				held = true
+				continue
+			var top := v * per
+			for j in range(v * per, v * per + per):
+				if weights[j] > weights[top]:
+					top = j
+			body = body or hand[bones[top]] == 0
+		if not (held and body):
+			out.append_array([indices[t], indices[t + 1], indices[t + 2]])
+	return out
+
+
+## 스킨 묶음마다 손·손가락·아래팔 뼈인가 (tear).
+static func hand_binds(skin: Skin, skel: Skeleton3D) -> PackedByteArray:
+	var out := PackedByteArray()
+	for i in skin.get_bind_count():
+		var n := String(skin.get_bind_name(i))
+		if n == "" and skel:
+			n = skel.get_bone_name(skin.get_bind_bone(i))
+		out.append(1 if n.contains("Hand") or n.contains("ForeArm") else 0)
+	return out
+
+
 ## 모델의 모든 스킨 메시에 적용. 고친 꼭짓점 수.
 static func apply(model: Node, cfg: Dictionary) -> int:
 	var boxes: Array = cfg.get("boxes", [])
@@ -164,7 +200,10 @@ static func apply(model: Node, cfg: Dictionary) -> int:
 				arr[Mesh.ARRAY_VERTEX] = hv
 			else:
 				var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
-				total += rebind(arr[Mesh.ARRAY_VERTEX], bones, weights, boxes, bind, idx, float(cfg.get("grow", 0.0)))
+				var grow := float(cfg.get("grow", 0.0))
+				total += rebind(arr[Mesh.ARRAY_VERTEX], bones, weights, boxes, bind, idx, grow)
+				if cfg.get("tear", false):
+					arr[Mesh.ARRAY_INDEX] = tear(idx, select(arr[Mesh.ARRAY_VERTEX], idx, boxes, grow), bones, weights, hand_binds(mi.skin, skel))
 				if cfg.has("cut"):  # 바닥에 꺾여 누운 칼끝을 한 점으로 모아 끝을 뾰족하게 (이만주, 2026-12-13)
 					var cv: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 					var cp: Array = cfg["cut"].get("point", [0, 0, 0])
