@@ -187,7 +187,7 @@ static func windup(e: Enemy) -> void:
 	BossElementFx.windup(e); StrikeLead.arm(e)  # 대장 원소 칼끝 붓 띠 · 맞기 직전부터 그을 획 (35)
 	if is_pilsal(e, d):
 		BossPilsalSky.rise(e)  # 외침 없이 시작한 필살도 하늘 (12-16)
-	var fx := _fx_of(e)
+	var fx := EliteBrush.dressed(_fx_of(e), d)
 	var v := null if CommanderBasic.is_basic(d) or BossElementFx.calm(e, fx, d) else pick(d, fx, EnemyFxSet.Slot.WINDUP)  # 평타·광폭 전: 몸 젖히는 동작이 예고 (몸 둘레 고리 없음)
 	if v and PilsalThreat.hides_tell(e.attack): v = null  # 답 못 한 '반드시 맞는' 칼: 예고 꾸밈 고리도 감춤 — 어둠이 대신 (boss-rush-match 12-17 규칙 ①, 종류 가리지 않음)
 	var sc := _scale(e, fx)
@@ -212,8 +212,8 @@ static func strike(e: Enemy) -> void:
 
 ## 치는 그림 (판정·예고와 무관). 맞기 직전에 StrikeLead가 미리 부르기도 한다 — 맞는 틀에 할 일은 StrikeLead.at_hit로.
 static func draw(e: Enemy, d: EnemyAttackData) -> void:
-	if BossFrenzySkillFx.strike(e) or PushStrokeFx.strike(e, d) or BossElementFx.brush_band(e, d) or BladeCutFx.strike(e, d): return  # 광폭 새 기술: 제 붓 획만 (12-23)
-	var fx := _fx_of(e)
+	if BossFrenzySkillFx.strike(e) or PushStrokeFx.strike(e, d) or BossElementFx.brush_band(e, d) or BladeCutFx.strike(e, d) or EliteBrush.strike(e, d): return  # 광폭 새 기술: 제 붓 획만 (12-23)
+	var fx := EliteBrush.dressed(_fx_of(e), d)
 	var s := pick(d, fx, EnemyFxSet.Slot.STRIKE)
 	var i := BossElementFx.donut_fit(pick(d, fx, EnemyFxSet.Slot.IMPACT), d, fx.boost() if fx else 1.0)
 	if CommanderBasicFx.strike(e, d) and d.swept(): return  # 평타 = 엔진이 그리는 가는 한 획, 가까운 베기 = 입힘(skill_moves, 지금 꺼 둠) (12-23)
@@ -263,7 +263,7 @@ static func draw(e: Enemy, d: EnemyAttackData) -> void:
 	var under := own or art_under or (fx != null and fx.slam_under_bodies and d.kind == K.SLAM)
 	i = BorrowedMoveLook.snug(fx, d, EnemyFxSet.Slot.IMPACT, i, ip)
 	if i: BorrowedMoveLook.tip_scatter(fx, d, ip)
-	ArtTrim.wrap(fx, d, origin, e.attack, func() -> void: play(BossBrush.adopt(i, fx), ip, sc, under, boost, fr.free_radius(i, t) if fr and i else 0.0))
+	SlamBeat.at_stop(e, d, ArtTrim.wrap.bind(fx, d, origin, e.attack, func() -> void: play(BossBrush.adopt(i, fx), ip, sc, under, boost, fr.free_radius(i, t) if fr and i else 0.0)))
 	if fr and not d.spawn_on_strike and not BossElementFx.clears_donut(fx, d, i) and not BossElementFx.no_mark(fx, d):
 		StrikeLead.at_hit(mark_telegraph.bind(FxWeightData.data().art(BossElementFx.mark(fx, fr), t), d, origin, e.attack.target_point, e.attack.aim_dir, fr.link_vfx(fx)))
 

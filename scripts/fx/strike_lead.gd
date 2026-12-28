@@ -72,11 +72,14 @@ static func land(e: Enemy, d: EnemyAttackData) -> bool:
 	return true
 
 
-## 미리 긋는 공격인가: 획·그림으로 치는 것만. 맞는 순간 터지는 그래픽·디버프 제 그림·화살·이미 미리 긋는 획(before_hit)은 아니다.
+## 미리 긋는 공격인가: 획·그림으로 치는 것만. 돌진은 달리는 몸이 끄는 획이라 몸과 함께 (SlamBeat.at_stop), 맞는 순간 터지는 그래픽·디버프 제 그림·화살·이미 미리 긋는 획(before_hit)은 아니다.
 static func fits(e: Enemy, d: EnemyAttackData) -> bool:
-	if d.kind == EnemyAttackData.Kind.SHOOT or BossDebuff.own_art(d) or (BossFrenzySkill.is_move(d) and d.debuff != null):
+	if d.kind == EnemyAttackData.Kind.SHOOT or d.kind == EnemyAttackData.Kind.CHARGE or BossDebuff.own_art(d) or (BossFrenzySkill.is_move(d) and d.debuff != null):
 		return false
-	var fx: EnemyFxSet = e.data.attack_fx if e.data else null
+	var own := EliteBrush.of(e)  # 제 붓 획을 가진 정예·중장: 스스로 맞기 전부터 긋고 땅도 답한다 (두 번 긋지 않게)
+	if own and (EliteBrush.led(own, d) or (own.cut and EliteBrush.slashes(d))):
+		return false
+	var fx: EnemyFxSet = EliteBrush.dressed(e.data.attack_fx, d) if e.data else null
 	if fx == null or PilsalThreat.hides_tell(e.attack) or LassoSnareFx._of(e, d) != null or RoadFx.of(fx, d) != null:
 		return false
 	var b := BossElementFx.band_brush(fx, d)
@@ -159,6 +162,29 @@ func _start() -> void:
 			(c as CanvasItem).visible = false
 	for l in _layers():
 		_take(l, had.get(l, [0, 0, 0, 0]))
+	_inside(true)
+
+
+## 맞기 전에는 예고 원 안에서만 긋고 (붉은 표시를 넘지 않게), 맞는 틀에 제 크기로 터진다.
+func _inside(on: bool) -> void:
+	if data.radius <= 1.0 or data.kind == EnemyAttackData.Kind.THRUST or data.kind == EnemyAttackData.Kind.PULL:
+		return
+	for s in _strokes:
+		var x := s[0] as ElementStrokeFx if is_instance_valid(s[0]) else null
+		if x and x.line_len <= 0.0:
+			var out := x.radius * maxf(x.spiral_in, x.spiral_out) + x.width * maxf(x.data.grow, 1.0) * 0.5
+			x.scale = Vector2.ONE * (minf(1.0, data.radius / maxf(out, 1.0)) if on else 1.0)
+	if data.kind == EnemyAttackData.Kind.CONE and data.angle_degrees < 360.0:
+		return
+	for a in _arts:
+		var it: Dictionary = a[1]
+		if not it.has("size"):
+			continue
+		if on:
+			it["_lead_size"] = it["size"]
+			it["size"] = minf(it["size"], data.radius * 2.0 / maxf(float(it["grow"]), 1.0))
+		else:
+			it["size"] = it["_lead_size"]
 
 
 ## 적 그림이 놓이는 층들 (손질 층 ArtTrim 포함).
@@ -229,6 +255,9 @@ func _age(k: float) -> void:
 func _release() -> void:
 	_follow()
 	_age(1.0)
+	_inside(false)
+	for a in _arts:
+		a[1]["life"] = float(a[1]["life"]) + float(a[2])  # 맞은 뒤에 머무는 시간은 예전만큼 (짧은 겹이 맞는 틀에 사라지지 않게)
 	for s in _strokes:
 		if is_instance_valid(s[0]):
 			(s[0] as Node).set_process(true)
