@@ -116,7 +116,7 @@ func _process(delta: float) -> void:
 			or enemy.attack.state != EnemyAttack.State.WINDUP:
 		_gone = 0.0  # 예고가 끊겼다 (기절·죽음·잠잠이): 내려오지 않고 사라진다
 	else:
-		_k = enemy.attack.strike_progress()  # 늦게 치기 한 박자까지 (예고가 다 차고 추가 먼저 닿지 않게, 독립 검토)
+		_k = LateStop.ratio(enemy.attack) if LateStop.on(enemy.attack) else enemy.attack.strike_progress()  # 늦게 치기 한 박자까지 (예고가 다 차고 추가 먼저 닿지 않게, 독립 검토)
 		from_global = enemy.global_position + Vector2(0, -enemy.body_radius * EnemySprite.look(enemy) * 1.3)  # 방울은 지금 입에서 (예고 중 움직여도)
 		if global_position != enemy.attack.target_point:
 			global_position = enemy.attack.target_point  # 영웅을 따라가는 예고 (개구리 땅 파고 덮치기)

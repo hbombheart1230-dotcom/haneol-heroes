@@ -57,11 +57,13 @@ func test_four_garrisons_three_soldiers_join() -> void:
 	assert_int(_winding(men)).is_equal(3)
 
 
-## 한산 4물결: 북 신호수가 조총 줄과 같은 물결에, 둘째 줄보다 먼저 나온다 (메인 12-22 "북잡이가 조총 줄과 같은 물결에"). 이마이는 6물결에 남는다.
+## 한산 3물결 (12-28 중장을 넷째로 옮기며 졸병 물결이 셋째로): 북 신호수가 조총 줄과 같은 물결에, 둘째 줄보다 먼저 나온다 (메인 12-22 "북잡이가 조총 줄과 같은 물결에"). 이마이는 6물결에 남는다.
 func test_hansan_drum_meets_the_gunner_line() -> void:
 	var st := load("res://data/stages/hansan_1592.tres") as StageTheme
-	var w: WaveData = st.waves.waves[3]
 	var d := load("res://data/enemies/hs_drum_signal.tres") as EnemyData
+	var at := st.waves.waves.filter(func(x: WaveData) -> bool: return x.enemies.has(d))  # 번호가 아니라 북 신호수가 있는 물결
+	assert_int(at.size()).is_equal(1)
+	var w: WaveData = at[0]
 	assert_int(w.enemies.count(d)).is_equal(1)
 	assert_int(w.enemies.find(d)).is_less(w.formation_after[1])
 	assert_bool(w.formations.any(func(f: FormationData) -> bool: return f.on_drum)).is_true()

@@ -12,7 +12,7 @@ enum Slot { ELITE, MID }
 ## 난이도(0 보통·1 어려움·2 지옥)별 나올 확률. 칸이 모자라면 마지막 값.
 @export var chance: PackedFloat32Array = PackedFloat32Array([0.0, 0.35, 0.5])
 ## ELITE: 이 물결(1부터)이 돌 때 나온다.
-@export var wave: int = 4
+@export var wave: int = 5
 ## MID: 중간 셋 가운데 바꿀 적 id.
 @export var replace_id: StringName = &""
 ## 소개 한 줄 (시대를 건너온 까닭, 예 "바다 건너 끌려온 왜 수군 부장"). 우두머리 소개 카드 틀이 들어오면 그쪽으로.

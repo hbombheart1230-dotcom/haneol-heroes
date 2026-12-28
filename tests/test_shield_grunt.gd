@@ -101,12 +101,12 @@ func test_numbers_and_levels() -> void:
 	assert_array(hell).contains(["v05_block_path", "v05_shield_wall"])
 
 
-func test_silla_waves_put_shields_in_4_to_6_only() -> void:
+func test_silla_waves_put_shields_in_3_5_6_only() -> void:
 	var st := load("res://data/stages/silla_relief_400.tres") as StageTheme
 	var counts := []
 	for w: WaveData in st.waves.waves:
 		counts.append(w.enemies.filter(func(e: EnemyData) -> bool: return e.id == &"silla_shieldman").size())
-	assert_array(counts).is_equal([0, 0, 0, 2, 4, 2])
+	assert_array(counts).is_equal([0, 0, 2, 0, 4, 2])
 
 
 func test_dash_away_is_not_blocked() -> void:
@@ -127,7 +127,7 @@ func test_scattered_hits_do_not_add_up() -> void:
 	assert_bool(ShieldGrunt.is_down(e, 31.0)).is_false()
 
 
-func test_northern_copies_match_and_sit_in_4_to_6() -> void:
+func test_northern_copies_match_and_sit_in_3_5_6() -> void:
 	var silla := load("res://data/enemies/silla_shieldman.tres") as EnemyData
 	for pair in [["four_garrisons_1443", "fg_shieldman"], ["yodong_402", "yodong_shieldman"]]:
 		var d := load("res://data/enemies/%s.tres" % pair[1]) as EnemyData
@@ -139,5 +139,5 @@ func test_northern_copies_match_and_sit_in_4_to_6() -> void:
 		var counts := []
 		for w: WaveData in st.waves.waves:
 			counts.append(w.enemies.filter(func(e: EnemyData) -> bool: return e.id == StringName(pair[1])).size())
-		var want := [0, 0, 0, 2, 4, 2]  # 요동(2장)도 제 방패병만 (예전 5물결 신라 왜 방패병 둘은 3장 적이라 뺌, 수치표 적 배치표 규칙 12-06)
+		var want := [0, 0, 2, 0, 4, 2]  # 요동(2장)도 제 방패병만 (예전 5물결 신라 왜 방패병 둘은 3장 적이라 뺌, 수치표 적 배치표 규칙 12-06)
 		assert_array(counts).override_failure_message(pair[0]).is_equal(want)

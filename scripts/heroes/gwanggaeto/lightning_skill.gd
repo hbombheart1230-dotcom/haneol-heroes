@@ -316,7 +316,7 @@ func _linger(ctx: SkillContext, spot: Vector2, big_at: float, mark: FoeMark = nu
 	var r := splash_radius * last_radius_mult * linger_radius_k
 	var dmg := maxi(roundi(damage * linger_hit_ratio), 1)
 	var storm := GwStorm.of(ctx.fx) if vfx_impact else null
-	var gen := CastLife.zone_of(ctx)
+	var gen := Vector2i(CastLife.zone_of(ctx), CastLife.settled)
 	for k in linger_pulses:
 		var when := big_at + linger_delay + linger_interval * k
 		if storm:  # 여운: 가는 벼락도 앞서 떨어져 치는 순간 닿는다
@@ -340,9 +340,9 @@ func _linger(ctx: SkillContext, spot: Vector2, big_at: float, mark: FoeMark = nu
 	return linger_pulses
 
 
-## 여운이 칠 수 있는가: 영웅이 살아 있고 구역 넘기 뒤 옛 자리가 아니다 (해룡참 겹물결과 같은 지킴).
-func _linger_alive(ctx: SkillContext, at: Vector2, gen: int) -> bool:
-	return not CastLife.over(ctx, gen) and ctx.player.global_position.distance_to(at) <= search_radius * 3.0
+## 여운이 칠 수 있는가: 영웅이 살아 있고 구역 넘기 뒤 옛 자리도, 싸움이 비고 패를 고른 뒤도 아니다 (해룡참 겹물결과 같은 지킴).
+func _linger_alive(ctx: SkillContext, at: Vector2, gen: Vector2i) -> bool:
+	return not CastLife.over(ctx, gen.x) and gen.y == CastLife.settled and ctx.player.global_position.distance_to(at) <= search_radius * 3.0
 
 
 ## 튀는 벼락: when초 뒤 큰 벼락이 꽂힌 적에게서 그물이 이어진다.

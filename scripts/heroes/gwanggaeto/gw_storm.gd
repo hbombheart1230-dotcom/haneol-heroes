@@ -83,7 +83,13 @@ static func warm(parent: Node) -> void:
 	BrokenGroundFx.warm(parent)
 
 
+## 싸움이 비고 패가 열렸다 (CastLife.settle): 이미 꽂힌 벼락은 멈춘 화면에 얼어붙지 않고 마저 꺼진다.
+func run_out() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
+
 func _ready() -> void:
+	add_to_group(CastLife.RUN_OUT)
 	var f := Feedback.instance
 	_under = Node2D.new()
 	_under.z_as_relative = false
@@ -116,6 +122,8 @@ func _layer(parent: Node, kind: StringName, shader: Shader, cap: int, uniforms: 
 
 func _process(delta: float) -> void:
 	_now += delta
+	if process_mode == Node.PROCESS_MODE_ALWAYS and not get_tree().paused:
+		process_mode = Node.PROCESS_MODE_INHERIT
 	for l: GwStormLayer in [_glow, _cracks, _big_cracks, _trails, _crawl, _low, _live, _live_top, _runs, _shafts, _stones, _bolts, _arcs, _big, _burst, _sparks]:
 		l.tick(_now)
 	if Feedback.instance and is_instance_valid(Feedback.instance.player):  # 영웅을 덮지 않게 비치는 자리

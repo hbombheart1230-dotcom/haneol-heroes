@@ -47,8 +47,26 @@ recovery = 0.3
 bypass_cap = true
 follow_up = SubResource("El_ride2")
 follow_gap = 0.12
+kit_role = 2
 move_name = "꺾어 달리기"
 move_tag = &"기1"
+
+[sub_resource type="Resource" id="El_thrust"]
+script = ExtResource("2_attack")
+kind = 6
+anim = &"attack"
+trigger_range = 240.0
+windup = 0.85
+length = 280.0
+width = 70.0
+damage = 20
+cooldown = 1.6
+recovery = 1.0
+bypass_cap = true
+kit_role = 1
+move_name = "창 찌르기"
+move_tag = &"창1"
+live_anim = &"l1_attack"
 
 [sub_resource type="Resource" id="El_spin"]
 script = ExtResource("2_attack")
@@ -77,7 +95,7 @@ seal_label = ""
 [sub_resource type="Resource" id="Phase_rage"]
 script = ExtResource("4_phase")
 hp_frac = 0.4
-patterns = Array[ExtResource("2_attack")]([SubResource("El_spin"), SubResource("El_charge")])
+patterns = Array[ExtResource("2_attack")]([SubResource("El_spin"), SubResource("El_thrust"), SubResource("El_charge")])
 summon = Array[ExtResource("1_enemy")]([ExtResource("5_soldier"), ExtResource("6_ranged")])
 invuln_time = 0.8
 seal_label = "꿰뚫어라!"
@@ -120,7 +138,7 @@ move_speed = 150.0
 contact_damage = 0
 body_radius = 38.0
 color = Color(0.45, 0.28, 0.6, 1)
-patterns = Array[ExtResource("2_attack")]([SubResource("El_spin"), SubResource("El_charge")])
+patterns = Array[ExtResource("2_attack")]([SubResource("El_spin"), SubResource("El_thrust"), SubResource("El_charge")])
 phases = Array[ExtResource("4_phase")]([SubResource("Phase_summon"), SubResource("Phase_rage")])
 boss_feel = SubResource("Mid_feel")
 boss_hp_by_hero = {

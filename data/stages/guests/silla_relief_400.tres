@@ -18,7 +18,7 @@ script = ExtResource("2_r")
 enemy = ExtResource("e1")
 slot = 0
 chance = PackedFloat32Array(0.0, 0.35, 0.5)
-wave = 4
+wave = 5
 intro = "잊힌 싸움터에서 길을 잃은 거란 명궁"
 
 [resource]
