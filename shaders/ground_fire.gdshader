@@ -19,7 +19,7 @@ varying vec2 wp;
 
 const float TONGUE = 32.0;  // 불 혀 하나의 너비 (px)
 const float SOFT = 38.0;  // 이웃 칸과 섞는 너비의 절반 (px): 모서리가 이만큼 둥글어진다
-const float OUT = 12.0;  // 불난 자리가 맞는 칸을 넘는 끝 (px)
+const float OUT = 12.0;  // 불난 자리가 맞는 칸을 넘는 끝 (px, 오목한 모서리의 안쪽만 18쯤)
 const float ROUND = 40.0;  // 모서리를 도는 반지름 (px, 칸의 절반까지): 볼록한 모서리는 깎고 오목한 모서리는 메워 계단이 비스듬한 선이 된다 (34)
 const float BITE = 20.0;  // 맞는 칸 안으로 파이는 끝 (px)
 
@@ -94,7 +94,7 @@ vec4 ground() {
 	if (side.x == side.y && side.x != own) {  // 볼록한 모서리(탐, 두 옆이 안 탐)와 오목한 모서리(안 탐, 두 옆이 탐): 둥근 선까지의 거리로
 		float turn = ROUND - length(max(vec2(ROUND) - min(p, vec2(cell) - p), vec2(0.0)));
 		to_off = min(to_off, turn);
-		to_on = min(to_on, turn);
+		to_on = min(to_on, max(turn, 0.0));
 	}
 	d = own > 0.5 ? max(d, to_off - BITE) : min(d, OUT - to_on);
 	vec2 sw = wp + (vec2(big(wp * 0.004 + 0.1), big(wp * 0.004 + 0.6)) - 0.5) * 120.0;  // 결이 곧은 가로줄로 서지 않게 비틀어 읽는다 (33)
@@ -124,7 +124,7 @@ vec4 ground() {
 	// 바깥은 그을음이 마른 붓으로 번지다 풀어진다 (34: 칸의 네모 윤곽이 보였다). 불이 아니라 옅은 먹이라 데는 자리로 읽히지 않는다
 	float soot = smoothstep(-26.0, 6.0, d + (bit - 0.5) * 22.0) * smoothstep(0.34, 0.66, hair * 0.65 + bit * 0.35) * smoothstep(0.0, 0.12, sum.r);
 	o = over(o, ink_col.rgb, soot * 0.5);
-	float cover = smoothstep(-2.0, 3.0 + 12.0 * bit, d);
+	float cover = smoothstep(-3.0 - 7.0 * bit, 3.0 + 6.0 * bit, d);  // 번지는 폭만 넓히고 가운데는 전과 같은 자리: 데는 자리에서 불이 안 보이지 않게
 	if (cover > 0.0) {
 		float calm = 1.0 - 0.75 * clamp(sum.a / max(sum.r, 0.2), 0.0, 1.0);
 		vec3 c = mix(ink_col.rgb * 0.55, ink_col.rgb * 1.5, smoothstep(0.35, 0.75, hair));

@@ -20,6 +20,7 @@ var art := FireArt.new()
 ## 칸마다 예고에 비켜 주는 정도 0~1, 불길마다 지금 크기 (-1 = 아직 안 붙음).
 var quiet := PackedFloat32Array()
 var heat := PackedFloat32Array()
+var _open := PackedFloat32Array()  # 칸마다 왼·오른·위·아래가 트인 정도: 이웃이 붙거나 꺼질 때 불길 자리가 툭 튀지 않게 천천히
 var _low := FireArt.new()
 var _front: Node2D
 var _warn: Node2D
@@ -63,6 +64,7 @@ func _build() -> void:
 	hush.resize(n)
 	heat.resize(n * TUFTS)
 	heat.fill(-1.0)
+	_open.resize(n * 4)
 	_spot.resize(n * TUFTS)
 	_cell.resize(n)
 	_first.resize(n)
@@ -182,6 +184,8 @@ func _grow(i: int, dt: float, out: Array) -> void:
 	var side := [g.edge(i, Vector2i.LEFT), g.edge(i, Vector2i.RIGHT), g.edge(i, Vector2i.UP), g.edge(i, Vector2i.DOWN)]
 	var left := fire.data.burn_time - g.age[i]
 	var on := clampf(0.6 + g.age[i] * 2.0, 0.0, 1.0) * lerpf(0.55, 1.0, clampf(left / 0.8, 0.0, 1.0))  # 데는 동안은 끝까지 불이 보인다
+	for q in 4:
+		_open[i * 4 + q] = float(side[q]) if heat[i * TUFTS] < 0.0 else move_toward(_open[i * 4 + q], float(side[q]), dt * 3.0)
 	for j in TUFTS:
 		var s := _spot[i * TUFTS + j]
 		var want := tuft_size(s / c, side, lot(i, j), j == _first[i]) * lerpf(1.0, 0.3, quiet[i])
@@ -190,12 +194,11 @@ func _grow(i: int, dt: float, out: Array) -> void:
 		if heat[k] > 0.08:
 			var size := heat[k] * on
 			var half := c * 0.5 - wide(size) * 0.42  # 트인 옆으로는 맞는 칸을 넘지 않게
-			if (s.x < 0.0 and float(side[0]) > 0.0) or (s.x > 0.0 and float(side[1]) > 0.0):
-				s.x *= half * 2.0 / c * lerpf(0.4, 1.0, lot(i, j + TUFTS))  # 트인 옆의 불길이 한 줄로 서지 않게 (33)
-			if (s.y < 0.0 and float(side[2]) > 0.0) or (s.y > 0.0 and float(side[3]) > 0.0):  # 위아래도 (34)
-				s.y *= lerpf(0.4, 1.0, lot(i, j + TUFTS * 2))
-				if (s.x < 0.0 and float(side[0]) > 0.0) or (s.x > 0.0 and float(side[1]) > 0.0):
-					s = s.limit_length(c * 0.38)  # 모서리는 둥근 선 안에
+			var ox := minf(_open[i * 4 + int(s.x > 0.0)] / 0.55, 1.0)
+			var oy := minf(_open[i * 4 + 2 + int(s.y > 0.0)] / 0.55, 1.0)
+			s.x *= lerpf(1.0, half * 2.0 / c * lerpf(0.4, 1.0, lot(i, j + TUFTS)), ox)  # 트인 옆의 불길이 한 줄로 서지 않게 (33), 위아래도 (34)
+			s.y *= lerpf(1.0, lerpf(0.4, 1.0, lot(i, j + TUFTS * 2)), oy)
+			s = s.limit_length(lerpf(c, c * 0.38, minf(ox, oy)))  # 두 쪽이 트인 모서리는 둥근 선 안에
 			out.append([g.at[i] + s, size, _seed + k * 0.37])
 
 
