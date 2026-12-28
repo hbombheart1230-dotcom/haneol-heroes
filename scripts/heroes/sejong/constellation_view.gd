@@ -40,7 +40,7 @@ static func edge_mark(canvas: Node2D, end_world: Vector2, margin: float, d: Char
 	var a := lerpf(d.aim_alpha_min, d.aim_alpha_max, c)
 	var sz := Vector2.ONE * d.aim_line_width * 20.0
 	InkPaint.stamp(canvas, InkPaint.SPLAT, at, dir.angle(), sz * 1.3, Color(d.aim_fill, minf(d.aim_fill.a * a * 2.5, 0.8)))
-	InkPaint.stamp(canvas, InkPaint.ARROW_HEAD, at, dir.angle(), sz, Color(d.aim_ink, d.aim_ink.a * a))
+	ChargeAim.draw_head(canvas, at, dir.normalized(), sz.x, a, d)
 	return true
 
 
