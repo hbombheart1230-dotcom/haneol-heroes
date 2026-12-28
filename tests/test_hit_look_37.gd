@@ -86,3 +86,15 @@ func test_hero_stays_visible_while_blinking() -> void:
 	for i in [1, 2, 3]:
 		var g := load("res://data/stages/hazards/mukpodo_vine_%d.tres" % i) as GrassData
 		assert_float(g.hidden_alpha).is_between(0.75, 0.95)
+
+
+## 미리 그은 찌르기는 맞는 틀에 끝이 터지고, 맞는 틀에 새로 긋는 찌르기는 붓끝이 거의 다 간 뒤에 터진다 (12-29).
+func test_the_tip_burst_waits_for_the_stroke() -> void:
+	for id: String in STAGES:
+		var b := _stage(id).element.elite
+		var wait := EliteBrush.cut_wait(b)
+		assert_float(StrokeReveal.progress(wait, b.cut.draw_on)).override_failure_message(id).is_greater_equal(0.74)
+		StrikeLead._early = true
+		var led := EliteBrush.cut_wait(b)
+		StrikeLead._early = false
+		assert_float(led).override_failure_message(id).is_equal(0.0)

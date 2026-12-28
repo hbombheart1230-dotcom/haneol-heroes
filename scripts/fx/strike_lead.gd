@@ -43,6 +43,11 @@ static func left(it: Dictionary, k: float) -> float:
 	return 1.0 - k if early <= 0.0 else clampf(1.0 - (since(it) - rest) / maxf(float(it["life"]) - early - rest, 0.001), 0.0, 1.0)
 
 
+## 지금 미리 긋는 중인가: 획이 맞는 틀에 이미 다 그어져 있을 것이다.
+static func early() -> bool:
+	return _early
+
+
 ## 맞는 틀에 할 일 (흔들림·바닥 자국): 미리 긋는 중이면 붙잡아 두고, 아니면 바로. now = 붙잡지 않는 것 (층째 움직이는 그림의 겹).
 static func at_hit(f: Callable, now: bool = false) -> void:
 	if _early and not now:
