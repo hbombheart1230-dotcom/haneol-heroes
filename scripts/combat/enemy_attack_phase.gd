@@ -6,9 +6,18 @@ extends RefCounted
 
 ## 대기(READY) 틱: 거리·쿨다운·동시 상한·박자·큰 한 방 미루기를 모두 지나면 true.
 static func may_start(a: EnemyAttack, self_pos: Vector2, player: Player) -> bool:
-	return player and not player.is_dead() and a._cooldown <= 0.0 and a.hold_left <= 0.0 \
-			and (a._chained or self_pos.distance_to(player.global_position) <= a.data.trigger_range + a._walkup()) \
-			and gates_open(a, self_pos)
+	if player == null or player.is_dead() or a._cooldown > 0.0 or a.hold_left > 0.0:
+		return false
+	var dist := self_pos.distance_to(player.global_position)
+	DrawnMoveDue.settle(a)
+	if DrawnMoveDue.waiting(a):  # 지옥 대장: 앞세울 큰 한 방이 시작 문을 잠깐 기다리는 중
+		if DrawnMoveDue.take(a, self_pos, dist):
+			return true
+		if DrawnMoveDue.waiting(a):
+			return false
+	if not ((a._chained or dist <= a.data.trigger_range + a._walkup()) and gates_open(a, self_pos)):
+		return false
+	return DrawnMoveDue.take(a, self_pos, dist) or not DrawnMoveDue.waiting(a)  # 지옥 대장: 오래 안 나온 뽑힌 기술 먼저
 
 
 ## 거리·쿨다운 말고 모든 시작 문 (틱 밖 시작 — 맞춰 덤비기 SYNC·끝 자리 내려치기 DASH_END — 도 여기를 지난다, 12-20:
@@ -40,6 +49,7 @@ static func begin(a: EnemyAttack, self_pos: Vector2, player: Player) -> bool:
 	a._chain_hit = a._chained
 	if not a._chain_hit and BossPatternPicker.is_head(a, a.data):
 		a.set_meta(BossPatternPicker.HEAD, a.data)  # 이번 공격의 첫 타 (다음 고르기가 본다)
+	DrawnMoveDue.note(a)
 	if not a._chain_hit:
 		FoeHuntControl.note(a)  # 적장 사냥: 제어 기술이 잇따르지 않게
 	a._chained = false
