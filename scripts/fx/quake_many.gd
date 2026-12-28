@@ -40,6 +40,8 @@ func grown(t: float) -> float:
 ## 금의 가장자리 빛을 재질에 싣는다. jolt = 지금 벌컥 벌어진 몫.
 func light(m: ShaderMaterial, t: float, jolt: float) -> void:
 	if m == null or TelegraphStyleData.floor_luma >= TelegraphStyleData.default().dark_below:
+		if m and m.get_shader_parameter("lip_px"):
+			m.set_shader_parameter("lip_px", 0.0)  # 금이 남은 사이 바닥이 밝아졌다
 		return
 	m.set_shader_parameter("lip_px", lerpf(LIP.x, LIP.y, grown(t)))
 	m.set_shader_parameter("lip_col", SOIL.lerp(SPARK, clampf(0.25 + 0.75 * jolt / LAST, 0.0, 1.0)))

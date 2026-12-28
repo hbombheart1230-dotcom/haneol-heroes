@@ -201,4 +201,4 @@ static func _pace(fx: BrokenGroundFx, stay: Vector2) -> void:
 	fx.set_time(&"wood", 1.0 if GroundHitFx.floor_kind() == &"wood" else 0.0)
 	fx.life = 0.0
 	for p in fx.plates:
-		fx.life = maxf(fx.life, p.when * (1.0 + stay.y) + stay.x + DROP + TOPPLE + 0.2 + CRUMB_LATE * stay.y)
+		fx.life = maxf(fx.life, p.when * (1.0 + stay.y) + stay.x + DROP + TOPPLE + maxf(0.2, 0.15 + CRUMB_LATE * (1.0 + stay.y)))

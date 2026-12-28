@@ -126,8 +126,8 @@ void fragment() {
 		float edge = (1.0 - smoothstep(0.15, 0.6, inner)) * smoothstep(0.38, 0.58, texture(noise_tex, uv * vec2(0.9, 0.5) + 0.37).r);  // 길게 끊긴 먹 (잦게 끊으면 바느질 자국처럼 보였다)
 		c.rgb = mix(col, rim_col.rgb, edge * rim_col.a);
 	}
-	if (lip_px > 0.0) {
-		float over = texture(TEXTURE, uv - vec2(0.0, TEXTURE_PIXEL_SIZE.y * lip_px)).a;
+	if (lip_px > 0.0 && TEXTURE_PIXEL_SIZE.y > TEXTURE_PIXEL_SIZE.x * 3.0) {  // 길쭉한 금 그림만 (같은 재질로 그리는 가운데 자국은 그대로), 끝으로 갈수록 얇다
+		float over = texture(TEXTURE, uv - vec2(0.0, TEXTURE_PIXEL_SIZE.y * lip_px * mix(1.0, 0.5, uv.x))).a;
 		c.rgb = mix(c.rgb, lip_col.rgb, (1.0 - smoothstep(0.15, 0.6, over)) * smoothstep(0.3, 0.46, texture(noise_tex, uv * vec2(0.9, 0.5) + 0.37).r) * lip_col.a);
 	}
 	float n = texture(noise_tex, uv * noise_uv).r;
