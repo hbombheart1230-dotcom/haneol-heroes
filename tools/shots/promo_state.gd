@@ -4,6 +4,7 @@ extends RefCounted
 ## env (capture.yml은 글자·숫자·. _ - 만 받는다):
 ##   HH_SHOT_BUILD=charge.3.3.sweep-tap.3.3.focus-pair_wave   기술.넓게.많이[.sweep|focus] 를 - 로 잇고, 한 낱말이면 짝패 id
 ##   HH_SHOT_CAST=charge   찍는 동안 이 기술을 저절로 (tap|dash|charge|counter), HH_SHOT_CAST_AT=0.6 (첫 때, 초), HH_SHOT_CAST_EVERY=0 (0 = 한 번)
+##   HH_SHOT_SOLO=1        CAST에 적은 기술만 나가게 (나머지는 식는 중으로 둠): 두 기술이 겹쳐 영웅을 가리지 않게
 ##   HH_SHOT_ALLY=0.5      찍기 시작하고 이 초에 아군 단추를 누른다
 
 const SLOTS := {"tap": SkillCaster.Slot.TAP, "dash": SkillCaster.Slot.DASH, "charge": SkillCaster.Slot.CHARGE, "counter": SkillCaster.Slot.COUNTER}
@@ -12,6 +13,8 @@ var _cast := OS.get_environment("HH_SHOT_CAST")
 var _next := _num("HH_SHOT_CAST_AT", 0.6)
 var _every := _num("HH_SHOT_CAST_EVERY", 0.0)
 var _ally := _num("HH_SHOT_ALLY", -1.0)
+var _solo := OS.get_environment("HH_SHOT_SOLO") == "1"
+var fired := false  # CAST가 한 번이라도 나갔나
 var _aim_left := 0.0
 var _t := 0.0
 
@@ -79,6 +82,10 @@ func tick(m: Node, caster: SkillCaster, foes: Array, dt: float) -> void:
 		if not btn.is_empty() and (btn[0] as AllyCallButton).call_ally():
 			print("[promo] ally at %.2f" % _t)
 			_ally = -1.0
+	if _solo:
+		for k: String in SLOTS:
+			if k != _cast:
+				caster._cd[SLOTS[k]] = maxf(caster.cooldown_left(SLOTS[k]), 0.2)
 	if _cast == "" or _t < _next or not SLOTS.has(_cast):
 		return
 	var slot: SkillCaster.Slot = SLOTS[_cast]
@@ -88,6 +95,7 @@ func tick(m: Node, caster: SkillCaster, foes: Array, dt: float) -> void:
 	if slot == SkillCaster.Slot.COUNTER:
 		caster.open_counter(1.0)  # 피한 뒤 열리는 틈과 같은 길
 	caster.cast(slot, 1.0 if slot == SkillCaster.Slot.CHARGE else 0.0)
+	fired = true
 	print("[promo] cast %s at %.2f" % [_cast, _t])
 	_next = _t + _every if _every > 0.0 else INF
 

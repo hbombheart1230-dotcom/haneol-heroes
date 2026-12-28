@@ -6,7 +6,7 @@ extends "res://tools/sim/game_autopilot.gd"
 ## 인자: <출력 폴더> <waves|boss|frenzy|cards|major> <찍을 초> [waves: 몇째 물결(1부터) · boss: 나온 뒤 몇 초 · frenzy: 대장 광폭 뒤 몇 초 · cards·major: 몇 번째 고르기]
 ## env: HH_AP_SUMMON=1 (원정: 찍는 동안 주인 영웅 부르기), HH_SHOT_BOSS_HP=0.6 (찍기 시작할 때 대장 체력을 이 몫까지 깎고 시작)
 ##      영상: HH_SHOT_EVERY=1, HH_SHOT_FPS=60 (--fixed-fps 60과 같게) → 모든 칸. HH_SHOT_FIT=1 = 창이 화면보다 크면 9:16으로 줄여 맞춤
-##      HH_SHOT_KILL=1 = 찍는 동안 대장이 쓰러지게 둠 (끝내기 장면)
+##      HH_SHOT_KILL=1 = 정한 기술(CAST)이 나가면 대장이 그 한 방에 쓰러짐 (끝내기, 모드 frenzy). 판이 끝나도 정한 초까지 찍음
 ##      HH_SHOT_NO_COMBO=1 = 연타 글씨 끔 (잘라 쓸 장면)
 ##      HH_SHOT_NO_BARS=1 = 적 체력 막대 끔 · HH_SHOT_BEST=1 = 기술이 막 나간 볼 만한 칸만 담음 (받기 가벼움)
 ##      HH_SHOT_PICK=0.8: 큰 변형 패를 0.8초 보여 준 뒤 가운데를 고르고 싸움까지 이어 찍음 (waves로 앞 물결부터 찍으면 고르기 전후가 한 줄로)
@@ -51,6 +51,14 @@ func plan() -> Dictionary:
 	var d := _env_plan()
 	d["speed"] = 4
 	return d
+
+
+## 찍는 도중 판이 끝나도 (대장을 쓰러뜨린 뒤) 정한 초까지 담고 나서 치운다.
+func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
+	var r: Dictionary = await super(st, hero_path, s, miss)
+	while _rec and not _done:
+		await process_frame
+	return r
 
 
 func _arg(i: int, def: String) -> String:
@@ -148,7 +156,9 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 		_wait_for(m, bot)
 	else:
 		var b := _boss(m)
-		if b and not _kill:  # 찍는 동안 대장이 쓰러져 장면이 끊기지 않게
+		if b and _kill and _state.fired:  # 정한 기술이 나가면 그 한 방에 쓰러진다 (광폭 뒤에만 쓰러질 수 있어 모드는 frenzy)
+			b.health.current = 1
+		elif b:  # 찍는 동안 대장이 쓰러져 장면이 끊기지 않게
 			b.health.current = maxi(b.health.current, int(b.health.max * 0.06))
 		if not m.is_choosing():
 			_state.tick(m, bot.caster, _in_view(m), 1.0 / 60.0)
@@ -179,6 +189,8 @@ func _wait_for(m: Node, bot: StageSim) -> void:
 				return
 			if BossFrenzy.on(f):
 				_boss_t += 1.0 / 60.0
+				if _kill:  # 기다리는 동안 먼저 쓰러지지 않게
+					f.health.current = maxi(f.health.current, int(f.health.max * 0.2))
 			else:  # 광폭이 켜질 때까지 체력을 낮춰 둔다 (쓰러지지는 않게)
 				f.health.current = clampi(f.health.current, 1, int(f.health.max * 0.09))
 			if _boss_t >= _at:
