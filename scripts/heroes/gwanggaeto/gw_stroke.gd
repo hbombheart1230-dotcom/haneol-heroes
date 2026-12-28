@@ -82,6 +82,15 @@ static func fork(stroke: Array, width: float, k: int) -> Transform2D:
 	return Transform2D(xf.x, side * (FORK_OUT[k] * minf(width * 0.5, xf.x.length() * 0.6) - root) / GwStormMesh.FORK, xf.origin + side * root)
 
 
+## 완성과 두 변형의 길을 끝내는 큰 타: 완성의 벼락에서 곁벼락 넷이 함께 갈라져 폭의 끝까지 터진다 (29의 여섯 장보다 약했다, 37). k = 그 타의 굵기 배율.
+static func split(storm: GwStorm, stroke: Array, width: float, k: float) -> void:
+	if not is_full(stroke) or storm._runs == null:
+		return
+	var n := look(int(stroke[1]) - FULL, width)
+	for i in 4:
+		storm._runs.put(fork(stroke, width, i), storm._now, 0.0, n, 4.0 + 0.1 * (i + 1), thick(run_w(width) * clampf(k, 0.85, 1.1), width), 0.5)
+
+
 ## 셰이더에 주는 굵기: 넓은 벼락 패의 벌은 4분의 1 단위의 정수.
 static func thick(w: float, width: float) -> float:
 	return (roundf(w * 4.0) if width >= FILL_FROM else w) + VfxRng.f() * 0.99

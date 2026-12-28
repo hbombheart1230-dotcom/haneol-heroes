@@ -265,7 +265,8 @@ class TrailRun extends SkillRun:
 						storm.path_beat(GwStroke.again(stroke, i, s.width), s.width, s.beat_interval, s.road_k(stroke, i)))
 			rake.schedule_fx(maxf(boom - GwStorm.FALL, 0.0), func() -> void:  # 쾅 앞서 달리기 시작해 치는 순간 끝에 닿는다
 				if is_instance_valid(storm):
-					storm.path_run(pa, pb, s.width, boom_stroke, s.beats > 2 and not s.clears_road(), s.road_k(boom_stroke, s.beats - 1)))
+					storm.path_run(pa, pb, s.width, boom_stroke, s.beats > 2 and not s.clears_road(), s.road_k(boom_stroke, s.beats - 1))
+					GwStroke.split(storm, boom_stroke, s.width, s.road_k(boom_stroke, s.beats - 1)))
 			rake.schedule_fx(boom, func() -> void: s.thunder(c, pa, pb))  # 쾅
 		hits += skill.path_strike(ctx, a, b, road)
 		if skill.field_time > 0.0:
