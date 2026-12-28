@@ -202,6 +202,24 @@ func test_each_grunt_falls_to_his_own_thrust() -> void:
 		assert_int(m.foe).is_equal(running[m])
 
 
+## 설 자리가 영웅과 겹치면 옆으로 비켜 받치거나 제자리에서 찌른다: 창끝이 빗나간 채 내지르는 군사는 없다.
+func test_a_man_pushed_aside_by_the_hero_does_not_stab_beside() -> void:
+	for x: float in [-120.0, -80.0, -40.0, 0.0, 40.0, 80.0, 120.0]:
+		for y: float in [-460.0, -360.0, -260.0]:
+			var ev := _event()
+			_soldier(ev.host.player.global_position + Vector2(x, y))
+			ev.begin_warn()
+			var painter: RefCounted = ev.show_node._ships
+			for k in range(-131, 0):
+				painter._march(k / 60.0)
+				for m: InfantryWallPlan.Man in painter.men:
+					if m.foe and not m.waits and Plan.pose(_scene(), m, k / 60.0) == Plan.Pose.THRUST:
+						assert_float((m.at + Plan.tip(_scene(), m)).distance_to(m.aim)).is_less(painter.MISS + 1.0)
+			ev.host.free()
+			for e in get_tree().get_nodes_in_group(Enemy.GROUP):
+				e.free()
+
+
 ## 영웅이 먼저 쓰러뜨린 졸병 자리에는 헛창질하지 않는다. 너무 늦게 들어와 못 닿을 졸병도 (흙먼지만).
 func test_no_thrust_at_empty_ground() -> void:
 	var ev := _event()

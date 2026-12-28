@@ -87,6 +87,8 @@ func _march(u: float) -> void:
 					continue
 				m.out = true
 			m.stood = InfantryWallPlan.run(d, m, goal, _clock, dt, hero)
+			if m.stood and m.kind != 2 and absf(m.at.x - goal.x) >= MISS:  # 영웅을 비키느라 옆으로 밀렸다: 받치기만
+				m.waits = true
 			if m.kind != 2 and not m.waits and _clock >= m.hit - 0.03 and not m.stood:
 				m.stood = m.at.distance_to(goal) < MISS
 				if not m.stood:  # 못 닿았다: 헛창질 대신 마저 달려가 받친다

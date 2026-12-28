@@ -28,6 +28,7 @@ func test_tables_fit_the_sheet() -> void:
 			seen[n] = true
 		assert_int(seen.size()).override_failure_message("한 바퀴에 모든 칸을 쓴다").is_equal(c.cells.x)
 	assert_int(FOOT.crowd.gait.cells.size()).is_equal(8)
+	assert_int(_rows(FOOT.crowd)).is_equal(3)  # 방패·긴 창·깃발
 
 
 ## 그려진 발끝 = 몸 + 칸 안 발 자리 + 아랫변을 옮긴 몫. 한 번 디딘 동안 이 자리가 움직이지 않는다 (기준 6px 이하).
