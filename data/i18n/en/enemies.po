@@ -1673,8 +1673,8 @@ msgid "튕기면 되돌아 내달아라!"
 msgstr "Bounced? Dash back in!"
 
 #: data/enemies/frenzy_skill/oidang.tres
-msgid "버텨 냈다!"
-msgstr "Held your ground!"
+msgid "되돌아왔다!"
+msgstr "Back in the fight!"
 
 #: data/combat/pilsal_mix_kurushima.tres:label
 msgid "태풍 물살"

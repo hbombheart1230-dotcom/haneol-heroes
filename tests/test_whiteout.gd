@@ -26,6 +26,11 @@ func test_narrows_and_opens_with_the_back_to_the_wind() -> void:
 	assert_float(f.clear).is_equal_approx(BossDebuffData.at(f.data.clear_px, 0), 12.0)
 	assert_bool(player.hinder.slipping()).is_false()
 	player.facing = Vector2.DOWN  # 등진다
+	var shut := f.clear
+	for i in 9:  # 확 걷힌다 (open_ease): 0.15초에 반 넘게. 다 걷힌 넓이는 그대로
+		f._physics_process(DT)
+	assert_float(f.clear).is_between(shut + f.data.back_px * 0.5, shut + f.data.back_px + 13.0)
+	assert_float(BossDebuffData.new().open_ease).is_equal(0.0)
 	for i in 40:
 		f._physics_process(DT)
 	assert_float(f.clear).is_greater(BossDebuffData.at(f.data.clear_px, 0) + f.data.back_px * 0.8)

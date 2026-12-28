@@ -80,7 +80,8 @@ func want_clear() -> float:
 
 func _physics_process(delta: float) -> void:
 	super(delta)
-	clear = lerpf(clear, want_clear(), 1.0 - exp(-data.clear_ease * delta))
+	var want := want_clear()
+	clear = lerpf(clear, want, 1.0 - exp(-(data.open_ease if data.open_ease > 0.0 and want > clear else data.clear_ease) * delta))
 	lane = lerpf(lane, 0.0 if not shows_way() else data.lane_px.y if backed() else data.lane_px.x, 1.0 - exp(-data.clear_ease * delta))
 	if not _cued and _t > data.rise_time * CUE_AT and is_instance_valid(boss) and is_instance_valid(player):  # 앞이 다 막히기 전에 (33: "화살촉이 늦게 나와 앞 절반은 할 일을 모르겠다")
 		_cued = true

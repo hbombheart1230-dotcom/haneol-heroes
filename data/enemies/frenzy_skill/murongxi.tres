@@ -34,6 +34,7 @@ lane_px = Vector2(680, 820)
 hell_follow = SubResource("Chop")
 word = "눈보라다! 화살표로 달려라!"
 win_word = "길을 찾았다!"
+open_ease = 14.0
 word_px = 64
 palette = ExtResource("snow")
 

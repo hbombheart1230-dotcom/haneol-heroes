@@ -169,6 +169,7 @@ enum Kind { TETHER, SWALLOW, WET, BLIND, GRASS, FLING, DRAG, CAGE, FUSE, GRAB, S
 @export var rise_time: float = 0.45
 @export var back_dot: float = 0.35
 @export var clear_ease: float = 5.0
+@export var open_ease: float = 0.0  ## 넓어질 때의 빠르기 (풀어낸 순간 확 걷히게). 0 = clear_ease. 다 걷힌 넓이는 그대로
 ## 눈보라에만 (33): 바람 가는 쪽으로 걷힌 바닥 길 (px: 등지지 않았을 때의 길이, 등졌을 때). 0 = 길 없음. 몸에 쌓이는 눈(SnowCling)도 이것이 있을 때만.
 @export var lane_px: Vector2 = Vector2.ZERO
 ## 0보다 크면 바람 대신 내닫기로 헤친다 (화약 연기): 내달은 뒤 dash_clear_time초 동안 이만큼 넓어진다 (px).

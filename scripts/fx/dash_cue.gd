@@ -173,6 +173,8 @@ func _draw_win() -> void:
 	var a := 1.0 - smoothstep(0.5, 1.0, k)
 	if not fly:  # 튕겨 나간 몸(오이당)에는 제 붓결이 이미 있다
 		_trail.draw(self, PALE, global_position)
+	if walk:  # 걸어서 푸는 눈보라: 길을 찾았는데 화살촉이 남으면 더 가라는 말로 읽혔다 (12-28)
+		return
 	for pass_i in 2:
 		var col := INK if pass_i == 0 else PALE
 		InkPaint.stamp(self, InkPaint.ARROW_HEAD, to_local(_spot) + _way * (90.0 + w.win_px * ease(k, 0.3)), _way.angle(), Vector2(PX, PX * 0.9) * 1.3 * (1.32 if pass_i == 0 else 1.0), Color(col, col.a * a))
