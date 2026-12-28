@@ -75,7 +75,7 @@ static func _redraw_between(ctx: SkillContext, s: BladeStormSkill, l: YiCrescent
 
 ## 막 그어질 때만 적 위로 (lift_s초), 그 뒤엔 적 밑으로 내린다.
 static func lift_then_drop(node: Node2D, l: YiCrescentData, behind := false) -> void:
-	if node == null or not node.is_inside_tree():
+	if node == null or not node.is_inside_tree() or l.lift_s <= 0.0:  # lift_s 0 = 올리지 않는다 (순신 위를 덮지 않게, 33)
 		return
 	var z := node.z_index
 	var rel := node.z_as_relative
@@ -132,7 +132,8 @@ static func place(s: BladeStormSkill, center: Vector2, dir: Vector2, k: int, sid
 ## 가로 베기 줄 (12-27 사용자 "가로로 그으면서 앞쪽으로 쌓아 나가"): 줄은 5 + 많이 한 장마다 1줄, 맨 끝은 막타의 큰 파도.
 ## 잔 칼 n-1번 가운데 줄이 시작되는 칼에서만 그린다 (남는 칼은 영웅 둘레 몸 그림자가 맡음). 줄 j는 영웅 앞 row_near ~ 반경을 (R+1)칸으로 나눈 자리.
 static func rows(s: BladeStormSkill, n: int) -> int:
-	return clampi(5 + maxi(s.extra_cuts, 0), 2, maxi(n - 2, 2))
+	var wide := SkillRows.wide_of(s.vfx_level) if SkillRows.packed(s.vfx_level) else 0  # 넓게 한 장마다 앞에 줄 하나 더 (33)
+	return clampi(5 + wide + maxi(s.extra_cuts, 0), 2, maxi(n - 2, 2))
 
 
 ## 줄 j의 영웅으로부터 거리 (px).
@@ -194,7 +195,7 @@ static func _row(s: BladeStormSkill, l: YiCrescentData, center: Vector2, dir: Ve
 		var half_v := (b - a).normalized() * l.line_min_w * 0.5 if a != b else dir.orthogonal() * l.line_min_w * 0.5
 		a = m2 - half_v
 		b = m2 + half_v
-	var bend := s.radius * l.row_size[mini(j * 5 / maxi(r, 1), 4)] * l.row_wave_k * GrowthStep.k(l.thick_by_stage, s.vfx_level) * (l.line_bend_k if s.is_line() else 1.0)  # 긴 칼바람: 줄이 좁은 만큼 띠를 두껍게 (흰 마루 px가 완성의 줄만큼 남도록, 12-28)
+	var bend := lerpf(l.row_bend.x, l.row_bend.y, float(j) / maxf(r - 1, 1)) * GrowthStep.k(l.thick_by_stage, s.vfx_level) * (l.line_bend_k if s.is_line() else 1.0)  # 띠 두께는 px: 닿는 끝이 길어져도 굵어지지 않고 장마다 ×1.15까지 (33)  # 긴 칼바람: 줄이 좁은 만큼 띠를 두껍게 (흰 마루 px가 완성의 줄만큼 남도록, 12-28)
 	if j % 2 == 1:
 		return [b, a, bend, dir]
 	return [a, b, bend, dir]
