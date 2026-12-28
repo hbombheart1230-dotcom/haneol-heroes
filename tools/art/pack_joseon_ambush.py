@@ -16,6 +16,8 @@ TALL = 142  # 달려나오는 첫 칸의 키 (px): 셋의 키가 같게
 
 RUN_TALL = 330  # 달리기 원본(1024 높이)에서 TALL과 같은 키
 TOES = (44, 2, -32.5)  # 닿음·눌림·차고 오름 칸의 발끝이 허리에서 앞으로 (px)
+DOWN = 5  # 뜬 칸은 이만큼 낮게 (칸 px): 머리가 눌린 자세보다 9px 안에서만 오르게
+PUSH_TALL = 0.98  # 차고 오름 칸의 키: 뜬 칸보다 머리가 높지 않게
 HEAD = 62  # 달리기 원본에서 허리는 머리보다 이만큼 뒤
 
 
@@ -55,9 +57,10 @@ def runs(sheet):
                 toe = np.nonzero(a[low[c] - 14:low[c] + 1].any(0))[0].max()
                 print("발끝", r * 4 + c, round((toe - hip) * k, 1), "→", TOES[c])
                 hip = toe - TOES[c] / k
-            foot = ground[c] if c < 3 else np.median(ground[:3])
-            x, y = hip - CELL[0] * HIP / k, foot - at[1] - CELL[1] * FOOT / k
-            big = im.transform((CELL[0] * 3, CELL[1] * 3), Image.AFFINE, (1 / k / 3, 0, x, 0, 1 / k / 3, y), Image.BICUBIC)
+            foot = ground[c] if c < 3 else np.median(ground[:3]) - DOWN / k
+            v = k * (PUSH_TALL if c == 2 else 1.0)
+            x, y = hip - CELL[0] * HIP / k, foot - at[1] - CELL[1] * FOOT / v
+            big = im.transform((CELL[0] * 3, CELL[1] * 3), Image.AFFINE, (1 / k / 3, 0, x, 0, 1 / v / 3, y), Image.BICUBIC)
             yield big.resize(CELL, Image.LANCZOS)
 
 

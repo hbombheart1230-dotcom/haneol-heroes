@@ -5,6 +5,7 @@ render_mode blend_premul_alpha;
 uniform sampler2D noise_tex : repeat_enable, filter_linear;
 uniform float age = 0.0;
 uniform float fade = 1.0;
+uniform float spread = 1.0; // 젖은 바닥이 가운데에서 번져 나간 몫 (내려앉을 때 0 → 1)
 uniform vec4 ink : source_color = vec4(0.05, 0.05, 0.07, 1.0);
 uniform vec4 wet : source_color = vec4(0.2, 0.22, 0.27, 1.0);
 uniform vec4 gleam : source_color = vec4(0.72, 0.78, 0.84, 1.0);
@@ -18,7 +19,7 @@ void fragment() {
 	float n = texture(noise_tex, p * 0.32 + 0.4).r;
 	// 젖은 바닥: 가장자리가 번진 먹
 	float n2 = texture(noise_tex, p * 1.1 + 0.1).r;
-	float d = length(p) + (n - 0.5) * 0.5 + (n2 - 0.5) * 0.22;
+	float d = length(p) / max(mix(0.3, 1.0, spread), 0.01) + (n - 0.5) * 0.5 + (n2 - 0.5) * 0.22;
 	float pool = (1.0 - smoothstep(0.86, 0.95, d)) * mix(0.2, 0.42, smoothstep(0.4, 0.92, d)) * (0.7 + 0.6 * n2);
 	vec3 c = mix(wet.rgb, ink.rgb, smoothstep(0.5, 0.95, d));
 	float a = pool;

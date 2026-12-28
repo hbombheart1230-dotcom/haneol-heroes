@@ -52,6 +52,7 @@ var stand_left: float = 0.0
 var press_walk_mult: float = 1.0
 var _swing_left: float = 0.0
 var _swing_mult: float = 1.0
+var slow_own := false  ## 지금 느려짐이 제 평타·던지기 탓인가 (기록만 읽는다, 규칙은 안 본다)
 ## 남은 시간 동안 facing을 걷는 쪽으로 바꾸지 않는다 (ThrowHold.face: 던지는 순간 몸을 탄 쪽으로).
 var _face_hold: float = 0.0
 var facing: Vector2 = Vector2.DOWN
@@ -295,7 +296,8 @@ func request_dash(direction: Vector2 = Vector2.ZERO) -> bool:
 ## 이번 물리 프레임의 속도를 계산하고 대시·충전 타이머를 진행한다.
 ## 손 평타 휘두르는 동안 걷기 속도 배율 (AutoAttack.manual_strike, M1).
 ## 나중 것이 배율을 정한다 (예전 그대로: 군기·장판은 매 틱 다시 건다). 던지기만 더 센 느려짐을 약하게 하지 않는다 (RangedAim.on_throw).
-func slow_for(seconds: float, mult: float) -> void:
+func slow_for(seconds: float, mult: float, own := false) -> void:
+	slow_own = own
 	_swing_left = maxf(_swing_left, seconds)
 	_swing_mult = mult
 

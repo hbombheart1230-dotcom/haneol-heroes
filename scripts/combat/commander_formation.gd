@@ -13,6 +13,8 @@ static var _at := -INF
 static var _roster := -1
 static var _tree: SceneTree
 static var members: Array[Enemy] = []
+## 그려진 몸 간격을 보는 모두: 적장 + 무사·중장·방패병 (12-28).
+static var bodies: Array[Enemy] = []
 ## 적 번호 → 자리 [앞 방향에서 각(라디안), 거리].
 static var _slots := {}
 static var _front := Vector2.ZERO
@@ -26,6 +28,7 @@ static func reset() -> void:
 	_roster = -1
 	_tree = null
 	members = []
+	bodies = []
 	_slots = {}
 	_front = Vector2.ZERO
 	_dealt = -INF
@@ -42,15 +45,17 @@ static func tick(e: Enemy) -> void:
 ## 이번 시각의 적장·앞 방향·자리 (한 번만 센다). 적장이 죽거나 나오면 다시.
 static func refresh(tree: SceneTree, hero: Node2D) -> void:
 	var now := FightSense.now()
-	if now == _at and _roster == EnemySteer.roster and _tree == tree and members.all(func(e: Variant) -> bool: return is_instance_valid(e)):
+	if now == _at and _roster == EnemySteer.roster and _tree == tree and bodies.all(func(e: Variant) -> bool: return is_instance_valid(e)):
 		return
 	var gap := now - _at
 	var fresh := gap > 3.0 or gap < 0.0 or _tree != tree
 	_at = now
 	_roster = EnemySteer.roster
 	_tree = tree
+	bodies = []
+	bodies.assign(CommanderSpacing.bigs(tree).filter(func(e: Enemy) -> bool: return not EnemyClones.is_decoy(e)))  # 분신은 차례·자리를 안 갖는다
 	members = []
-	members.assign(CommanderSpacing.commanders(tree).filter(func(e: Enemy) -> bool: return not EnemyClones.is_decoy(e)))  # 분신은 차례·자리를 안 갖는다
+	members.assign(bodies.filter(CommanderSpacing.spaces))
 	CommanderTurn.watch(members, now, fresh, gap)
 	if hero == null or members.size() < 2:
 		_slots = {}
@@ -239,7 +244,7 @@ static func view_half(n: Node2D) -> Vector2:
 
 ## 모든 걸음의 끝: 다른 적장과 그려진 몸이 겹치면 벌어지는 쪽으로 (겹친 쪽으로 다가가는 몫은 뺀다).
 static func part(e: Enemy, v: Vector2, p: Player, speed: float) -> Vector2:
-	if not CommanderSpacing.data().form_on or not CommanderSpacing.yields(e) or e.formation != null or not e.is_inside_tree() or speed <= 1.0 or v.length() > speed * 1.6:  # 내닫기·비켜서기·기마 달리기는 그대로
+	if not CommanderSpacing.data().form_on or not CommanderSpacing.gives_way(e) or e.formation != null or not e.is_inside_tree() or speed <= 1.0 or v.length() > speed * 1.6:  # 내닫기·비켜서기·기마 달리기는 그대로
 		return v
 	refresh(e.get_tree(), p)
 	var push := parting(e)
@@ -257,7 +262,7 @@ static func settle(e: Enemy) -> Vector2:
 	var d := CommanderSpacing.data()
 	var a := e.attack
 	if not d.form_on or a == null or a.state != EnemyAttack.State.RECOVER or a.recover_ratio() < d.settle_from or a.is_chaining() \
-			or e.is_charging() or e.formation != null or not CommanderSpacing.yields(e) or not e.is_inside_tree() or GallopRun.data_of(e) != null:
+			or e.is_charging() or e.formation != null or not CommanderSpacing.gives_way(e) or not e.is_inside_tree() or GallopRun.data_of(e) != null:
 		return Vector2.ZERO
 	refresh(e.get_tree(), MetaRef.valid(e.target) as Node2D)
 	var push := parting(e)
@@ -272,7 +277,7 @@ static func settle(e: Enemy) -> Vector2:
 ## 다른 적장에게서 벌어지는 쪽 (겹칠수록 셈, 겹치지 않으면 ZERO).
 static func parting(e: Enemy) -> Vector2:
 	var out := Vector2.ZERO
-	for o in members:
+	for o in bodies:
 		if o == e or not is_instance_valid(o) or not o.is_inside_tree():
 			continue
 		out += part_push(e.global_position - ahead(o), gap_of(e, o), e._seed_id() < o._seed_id())
@@ -286,7 +291,7 @@ static func ahead(o: Enemy) -> Vector2:
 
 ## 지금 다른 적장과 많이 겹쳐 있나 (타원 k배 안).
 static func crowded(e: Enemy, k: float) -> bool:
-	for o in members:
+	for o in bodies:
 		if o != e and is_instance_valid(o) and o.is_inside_tree() and ((e.global_position - o.global_position) / gap_of(e, o)).length() < k:
 			return true
 	return false

@@ -2,6 +2,7 @@
   "name": "myeong_ronin",
   "model": "res://assets/models/meshy/myeong_ronin/web.glb",
   "ortho_size": 2.2,
+  "live3d_room": 1.85,
   "frame": 256,
   "style": "ink",
   "ink": {
@@ -117,6 +118,14 @@
   "light": {
     "key": 1.7,
     "ambient": 1.1
+  },
+  "rigid": {
+    "bone": "RightHand",
+    "grow": 0.03,
+    "boxes": [
+      [-0.3, 0.92, -0.2, -0.36, 0.8, -0.13, 0.075],
+      [-0.36, 0.8, -0.13, -0.71, 0.42, 0.61, 0.045]
+    ]
   },
   "live3d_id": "my_ronin_elite",
   "live3d_render_scale": 2.0,

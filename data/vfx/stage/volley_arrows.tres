@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BossHitData" format=3]
+
+; 성벽 궁수의 화살 비 (36, EventVolley): 가로 띠를 따라 비스듬히 날아와 꽂힌다. 바닥이 튀는 것은 사건의 line_bursts (전장마다 제 바닥).
+[ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
+[ext_resource type="Resource" path="res://data/vfx/flow/ice_palette.tres" id="2_pal"]
+
+[resource]
+script = ExtResource("1_hit")
+palette = ExtResource("2_pal")
+jets = false
+shade = false
+shots = 1
+shot_light = Color(1, 0.95, 0.85, 1)
+shot_dark = Color(0.36, 0.26, 0.18, 1)
+shot_tall = 0.95
+shot_lean = 0.8
+shot_lead = 1.0
+shot_scatter = 0.08
+shot_life = 0.9

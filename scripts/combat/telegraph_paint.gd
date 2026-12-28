@@ -19,6 +19,7 @@ static var _cache := {}
 ## 큰 공격이면 굵고 길게 이어진 획, 주인 등급(0 없음·1 정예·2 중간 우두머리)이면 바깥에 등급 색 테.
 static var _big := false
 static var _owner := 0
+static var near := 0  # 곧 맞을 예고의 테 세기 (TellFirst.near: 1 굵게, 2 치기 직전 획을 일찍). 안쪽으로만 굵어진다
 
 ## 그리기 전 적장 표시 넣기 (big = 큰 공격, owner = CommanderKit.Tier 값). 끝나면 owner(false, 0).
 static func owner(big: bool, tier: int) -> void:
@@ -128,7 +129,7 @@ static func _rim(c: CanvasItem, kind: Rim, a: float, b: float, at: Vector2, angl
 	var dark := s.dark_floor()
 	var look := ((roundi(s.rim_tint * 1000.0) * 4 + int(flash) + 2 * int(dark)) * 4 + kind) * 2 + int(harm)  # 0 이상 (채움 키는 음수)
 	var mark := 0 if thin else _owner * 2 + int(_big)  # 적장 표시 (큰 공격·주인 테)
-	var key := Vector4i(roundi(a), roundi(b * 100.0), roundi(seed), ((look * 2 + int(thin)) * 6 + mark))
+	var key := Vector4i(roundi(a), roundi(b * 100.0), roundi(seed), ((look * 2 + int(thin)) * 6 + mark) * 3 + near)
 	var e: Array = _cache.get(key, [])
 	if e.is_empty():
 		if _cache.size() >= CACHE_MAX:
@@ -237,8 +238,12 @@ static func _cone_pts(radius: float, half: float, step: float) -> PackedVector2A
 ## 마른 붓 테 묶음: pts(판정 경계를 따라 촘촘한 점)를 짧은 붓 획으로. 끊김·굵기는 자리마다 고정 (프레임마다 같은 모양).
 ## [삼각형 번호, 점, 색, 그림 좌표]. 겹: 종이 밑획(라: halo_*) → 인주 띠(라) → 먹 획 → 속심 (판정 경계 위 끊김 없는 가는 붓 획).
 static func _brush(pts: PackedVector2Array, s: TelegraphStyleData, flash: bool, dark: bool, seed: float, harm: bool = true,
-		big := false, tier := 0) -> Array:
-	var w := s.brush_width * (s.flash_width_mult if flash else 1.0) * (s.big_width_mult if big else 1.0)
+		big := false, tier := 0, hole := false) -> Array:
+	var first := 0 if big else near
+	var w0 := s.brush_width * (s.big_width_mult if big else 1.0) * (s.flash_width_mult if flash else 1.0)  # 예전 굵기 = 바깥 가장자리가 따르는 굵기
+	var w := w0 if first == 0 else w0 + TellFirst.grow(pts, w0 * (s.first_width * (s.flash_width_mult if first == 2 and not flash else 1.0) - 1.0))
+	flash = flash or first == 2
+	var ins := _inward(pts) * (-1.0 if hole else 1.0) * (w - w0) * (0.5 + s.brush_jitter * 0.25)  # 굵어진 몫은 모두 맞는 자리 쪽으로 (hole = 고리의 안 테: 바깥이 맞는 자리)
 	var col := Color(s.ink_color.lerp(s.seal_dull, s.rim_tint), s.flash_alpha if flash else s.brush_alpha)
 	# 어두운 바닥: 한지색 밑획·속심을 키워 먹 선을 띄운다
 	var under := Color(Ink.PAPER, s.dark_under_alpha if dark else s.under_alpha)
@@ -268,20 +273,20 @@ static func _brush(pts: PackedVector2Array, s: TelegraphStyleData, flash: bool, 
 	var bu := PackedVector2Array()
 	var bi := PackedInt32Array()
 	for r in runs:
-		_ribbon(bp, bc, bu, bi, pts, r[0], r[1], w + extra, under, s, seed)
+		_ribbon(bp, bc, bu, bi, pts, r[0], r[1], w + extra, under, s, seed, ins)
 	if s.seal_band_width > 0.0 and harm:  # 라: 먹 획 안쪽 인주 띠 (판정 경계 밖으로 번지지 않게 안쪽으로만, 피해 있는 예고만)
 		var seal := Color(s.seal_bright, minf(s.seal_band_alpha * (1.3 if flash else 1.0), 1.0))
 		var bw := w * 0.5 + s.seal_band_width  # 경계에서 안쪽으로 이만큼 (먹 획 안쪽 반이 그 위를 덮고 seal_band_width만 남는다)
-		var shift := _inward(pts) * bw * BAND_HALF_MAX  # 굵기 출렁임이 커도 바깥 가장자리가 경계를 넘지 않게
+		var shift := _inward(pts) * bw * BAND_HALF_MAX + ins  # 굵기 출렁임이 커도 바깥 가장자리가 경계를 넘지 않게
 		for r in runs:
 			_ribbon(bp, bc, bu, bi, pts, r[0], r[1], bw, seal, s, seed, shift)
 	for r in runs:
-		_ribbon(bp, bc, bu, bi, pts, r[0], r[1], w, col, s, seed)
+		_ribbon(bp, bc, bu, bi, pts, r[0], r[1], w, col, s, seed, ins)
 	if tier > 0:  # 주인 테: 먹 획 바로 바깥 등급 색 붓 띠, 한지 밑획 위에 (밑획에 묻히던 것, 12-10 gif) (끊김 없이, 같은 묶음 = 그리기 호출 그대로)
 		var rim_w := s.owner_rim_width * (s.elite_rim_width_mult if tier == 1 else 1.0)
-		var edge := -_inward(pts) * ((w + extra) * 0.5 + rim_w + s.owner_edge_width * 0.5)  # 바깥 먹 선: 밝은 바닥·효과 위에서도 테가 뜨게
+		var edge := -_inward(pts) * ((w0 + extra) * 0.5 + rim_w + s.owner_edge_width * 0.5)  # 바깥 먹 선: 밝은 바닥·효과 위에서도 테가 뜨게
 		_ribbon(bp, bc, bu, bi, pts, 0, pts.size() - 1, s.owner_edge_width, Color(Ink.INK, s.owner_rim_alpha), s, seed + 11.0, edge, true)
-		var out := -_inward(pts) * ((w + extra) * 0.5 + rim_w * 0.5)  # 한지 밑획 바깥 가장자리 (크림 밑획에 묻히지 않게)
+		var out := -_inward(pts) * ((w0 + extra) * 0.5 + rim_w * 0.5)  # 한지 밑획 바깥 가장자리 (크림 밑획에 묻히지 않게)
 		_ribbon(bp, bc, bu, bi, pts, 0, pts.size() - 1, rim_w, oc, s, seed + 9.0, out, true)
 	# 판정 경계 속심: 매끈한 꺾은선 대신 끊김 없는 가는 붓 획 (같은 묶음 → 그리기 호출 하나 줄어듦, 2026-12-03 그림 검사 '매끈한 원')
 	var core := Color(Ink.PAPER, s.dark_core_alpha if dark else s.core_alpha)
