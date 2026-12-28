@@ -48,7 +48,7 @@ extends SetPieceSceneData
 
 @export_group("발밑 먼지")
 @export var dust_tex: Texture2D
-@export var dust_color: Color = Color(0.95, 0.92, 0.86, 0.75)
+@export var dust_color: Color = Color(1.55, 1.5, 1.42, 0.8)  ## 밝은 바닥(공사장)에서도 보이게 바닥보다 밝다
 @export var dust_size: Vector2 = Vector2(74, 30)  ## 발이 닿을 때마다 뒤로 흩어지는 붓 흙먼지 한 획
 @export var dust_time: float = 0.26
 

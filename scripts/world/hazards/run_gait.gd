@@ -90,7 +90,7 @@ func run(at: Vector2, u: float) -> void:
 	if _leg != leg or (_plant - toe).length() > d.reach * scale:
 		var fresh := _leg != leg and c == Step.CONTACT
 		_leg = leg
-		_plant = toe + Vector2(side * (_mark(c) - s) * scale, 0.0)
+		_plant = toe + (go.normalized() if go != Vector2.ZERO else Vector2(side, 0.0)) * (_mark(c) - s) * scale  # 가는 길 앞쪽: 비스듬히 달려도 다리가 앞뒤로 고르게 벌어진다
 		if fresh:
 			puff(_plant + Vector2(-side * 16.0 * scale, 0.0), u, 1.0)
 	air = 0.0
