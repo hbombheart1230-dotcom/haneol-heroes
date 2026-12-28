@@ -19,6 +19,7 @@ var data: EnemyAttackData
 var _serial := 0
 var _aim: Array = []
 var _body := Vector2.ZERO
+var _lent: Array[SkillVfxData] = []
 var _shape: Dictionary = {}  # 획 → 제 쓸기·폭 (맞는 틀에 되돌림)
 var _on := false
 var _strokes: Array = []  # [노드, 다 그어지는 나이]
@@ -270,7 +271,10 @@ static func _full(n: Node) -> float:
 func _take(l: VfxDecals, had: Array) -> void:
 	if l.has_meta(ArtTrim.TWEEN):  # 층째 튀어나가는 그림 (밀어내기·도끼 내려찍기): 다 벌어지는 때가 맞는 틀이 되게 함께 앞당겼으니 온전히 뜨지 않고 그어지게
 		for i in range(mini(had[0], l._items.size()), l._items.size()):
-			StrokeReveal.adopt(l._items[i]["data"], BossBrush.KEY)
+			var v: SkillVfxData = l._items[i]["data"]
+			if not StrokeReveal.owns(v):
+				StrokeReveal.adopt(v, BossBrush.KEY)
+				_lent.append(v)
 	_sort(l._items, mini(had[0], l._items.size()), func(it: Dictionary) -> float: return StrokeReveal.draw_on_of(it["data"]) if StrokeReveal.owns(it["data"]) else 0.0)
 	_sort(l._strips, mini(had[1], l._strips.size()), func(it: Dictionary) -> float: return (it["swing"] as SwingStripData).draw if it.has("swing") and it["swing"] else 0.0)
 	_sort(l.pieces._sets, mini(had[2], l.pieces._sets.size()), func(it: Dictionary) -> float: return StrokeReveal.pieces_on(it["data"]))
@@ -332,6 +336,7 @@ func _release() -> void:
 	_strokes.clear()
 	_arts.clear()
 	_done = true
+	_give_back()
 	for n in _held:
 		if is_instance_valid(n):
 			n.set_process(true)
@@ -360,7 +365,15 @@ func _stay(delta: float) -> void:
 		queue_free()
 
 
+## 잠깐 들인 그림은 돌려준다: 같은 그림을 쓰는 목록 밖 기술이 달라지지 않게.
+func _give_back() -> void:
+	for v in _lent:
+		StrokeReveal.release(v)
+	_lent.clear()
+
+
 func _drop() -> void:
+	_give_back()
 	for s in _strokes:
 		if is_instance_valid(s[0]):
 			(s[0] as Node).queue_free()

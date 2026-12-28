@@ -57,7 +57,7 @@ static func answer(e: Enemy, d: EnemyAttackData) -> void:
 	if r < 0 or not big(e, d) or StrikeLeadData.skips(e, d) or not (StrikeLead.fits(e, d) or _bare_charge(e, d)) or d.follow_up != null:
 		return
 	if d.kind == EnemyAttackData.Kind.CHARGE:
-		if r > 0:
+		if r > 0 and not ChargeRun.deferred(e.attack):  # 정예·중장은 몸이 닿을 때 (charge_landed)
 			var who: WeakRef = weakref(e)
 			e.create_tween().tween_callback(func() -> void: _ground((who.get_ref() as Enemy), d.width * 0.8, r)).set_delay(d.charge_time)
 		return
@@ -67,6 +67,17 @@ static func answer(e: Enemy, d: EnemyAttackData) -> void:
 	elif d.kind == EnemyAttackData.Kind.CONE or d.kind == EnemyAttackData.Kind.THRUST:
 		at += e.attack.aim_dir * maxf(d.radius, d.length) * 0.6
 	_ground(e, maxf(d.radius, MIN_R), r, at)
+
+
+## 달리던 몸이 닿았거나 다 달렸다 (ChargeRun): 땅의 답은 예고 끝이나 정해진 초가 아니라 이때, 몸이 있는 자리에서.
+## 맞아서 멈춘 몸은 못 닿았으니 답하지 않는다.
+static func charge_landed(e: Enemy, d: EnemyAttackData) -> void:
+	if StrikeLeadData.skips(e, d) or e._charge_tw == null or d.damage <= 0:
+		return
+	EliteBrush.charge_landed(e, d)
+	var r := rank(e)
+	if r > 0 and d.follow_up == null and _bare_charge(e, d):
+		_ground(e, d.width * 0.8, r)
 
 
 ## 제 맞는 순간(튀는 땅·붓 획·갈라진 길)이 없는 돌진인가.

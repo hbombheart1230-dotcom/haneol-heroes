@@ -132,6 +132,7 @@ func _finish(e: Enemy, r: EnemyAttack.Result) -> void:
 	if r == EnemyAttack.Result.HIT and d.miss_overshoot > 0.0 and e._charge_tw and e._charge_tw.is_valid():  # 맞았으면 덜 미끄러진다 (예전과 같은 끝)
 		_go(e, base + (stop - base).limit_length(d.slide_px))
 	TroopHitFx.strike(e)
+	SlamBeat.charge_landed(e, d)
 	if r != EnemyAttack.Result.HIT:
 		MidCues.on_charge_missed(e)
 	EnemyActions.settle(e, r)
