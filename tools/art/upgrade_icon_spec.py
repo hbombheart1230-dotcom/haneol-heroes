@@ -123,6 +123,7 @@ SPEC = {
     ("sejong", "vitality"): _s("hero", "hp", gpt=True),
     ("sejong", "letters"): _s("bg", "damage", over=[("glyphs", 1.0, 0.5, 0.5, 0, 1.0),
                                                      ("dash_spark", 0.8, 0.5, 0.5, -30, 0.9)], gpt=True),
+    ("sejong", "letters_splash"): _s("bg", "count", over=[("glyphs", 1.0, 0.5, 0.5, 0, 1.0)], gpt=True),
     ("sejong", "swift"): _s("bg", "speed", tone="bright", over=[("dash_glyph", 1.0, 0.5, 0.5, 0, 1.0)], gpt=True),
     ("sejong", "major_double"): _s("icon:jeongeum", "major", 1.2, (0.5, 0.5), "dark",
                                    over=[("glyphs", 1.0, 0.5, 0.5, 0, 0.9), ("glyphs", 0.6, 0.5, 0.5, 180, 0.9)]),
