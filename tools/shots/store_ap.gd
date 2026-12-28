@@ -11,12 +11,14 @@ extends "res://tools/sim/game_autopilot.gd"
 ##      HH_SHOT_PICK=0.8: 큰 변형 패를 0.8초 보여 준 뒤 가운데를 고르고 싸움까지 이어 찍음 (waves로 앞 물결부터 찍으면 고르기 전후가 한 줄로)
 ##      HH_SHOT_MP4=1: ffmpeg가 있으면 다 찍고 clip.mp4로 묶은 뒤 큰 그림을 지움 (없으면 그대로 둠)
 ## 소리: fix/sound-29의 FeedbackAudio.probe가 있으면 난 소리를 snd.txt에 (시각 = 영상 초). 꼴은 tools/audit/sound_trace.gd와 같아 tools/audio/mix_trace.py가 읽는다.
+##      장면의 상태 (패·기술·아군): promo_state.gd의 HH_SHOT_BUILD·HH_SHOT_CAST·HH_SHOT_ALLY · HH_SHOT_FOES=5: 화면 안 적이 이만큼일 때 찍기 시작 (waves)
+##      대장 등장 카드부터: 모드 boss, 넷째 인자 0. 콘티 장면마다의 명령은 python tools/shots/promo_shots.py
 ## 결과: big/s_0000.jpg …, 작은 그림 small/t_0000.jpg …, meta.csv (StoreMarks). 칸 추리기: python tools/shots/store_pick.py <결과 폴더> <장면>
 
 ## 화면 크기 후보 (HH_SHOT_FIT=1): 창이 화면보다 커서 줄어들면 다음 것으로 (갤럭시북 화면이 낮다). 모두 9:16.
 const SIZES: Array[Vector2i] = [Vector2i(1080, 1920), Vector2i(900, 1600), Vector2i(720, 1280), Vector2i(540, 960)]
-## 촬영 가지(shots/store-video-28)에만 있는 시계: 실제 시각 = 그린 칸 수 (등장 카드·컷인이 영상 속에서 제 속도).
-const CLOCK := "res://scripts/game/promo_clock.gd"
+const Clock := preload("res://tools/shots/promo_clock.gd")
+const State := preload("res://tools/shots/promo_state.gd")
 
 var _out := ""
 var _mode := "waves"
@@ -38,6 +40,8 @@ var _pick_at := float(OS.get_environment("HH_SHOT_PICK")) if OS.get_environment(
 var _best := OS.get_environment("HH_SHOT_BEST") == "1"
 var _snd := PackedStringArray()
 var _held: Array[UpgradeDef] = []
+var _foes := maxi(int(OS.get_environment("HH_SHOT_FOES")), 1) if OS.get_environment("HH_SHOT_FOES") != "" else 5
+var _state := State.new()
 var _summon := OS.get_environment("HH_AP_SUMMON") == "1"
 
 
@@ -61,11 +65,9 @@ func _initialize() -> void:
 		DirAccess.make_dir_recursive_absolute(_out.path_join(d))
 	RenderingServer.frame_post_draw.connect(_on_drawn)
 	process_frame.connect(_on_frame)
-	if ResourceLoader.exists(CLOCK):
-		var pc: GDScript = load(CLOCK)
-		pc.set("fake", true)
-		pc.set("fps", int(_fps))
-	print("[store] clock %s every %d fps %.0f" % ["frames" if ResourceLoader.exists(CLOCK) else "real", _every, _fps])
+	physics_frame.connect(_film)
+	print("[store] every %d fps %.0f" % [_every, _fps])
+	Clock.apply()
 	(load("res://tools/shots/store_look.gd") as GDScript).call("apply")  # 출시 빌드와 같은 모습
 	(load("res://scripts/fx/feedback_audio.gd") as GDScript).set("probe", _on_sound)  # 그 칸이 없는 판이면 아무 일 없음
 	Engine.physics_jitter_fix = 0.0
@@ -115,6 +117,13 @@ func _on_node_added(n: Node) -> void:
 func _clocks() -> void:
 	super()
 	GameTime.clock = Callable()
+	_film()
+
+
+## 그림 시각 = 판 시각 (물리 틱): 멈춤·컷인·등장 카드가 영상 속에서 제 길이로 흐른다.
+func _film() -> void:
+	if _g0 >= 0:
+		GameTime.film_ms = _wall_ms()
 
 
 func _skill_tick(c: SkillCaster) -> bool:
@@ -139,6 +148,8 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 		var b := _boss(m)
 		if b:  # 찍는 동안 대장이 쓰러져 장면이 끊기지 않게
 			b.health.current = maxi(b.health.current, int(b.health.max * 0.06))
+		if not m.is_choosing():
+			_state.tick(m, bot.caster, _in_view(m), 1.0 / 60.0)
 	if _rec and _summon and m.hud and m.hud.summon_button:
 		m.hud.summon_button.summon()
 	super(m, bot, zh, tally, tap, miss, r)
@@ -148,7 +159,7 @@ func _wait_for(m: Node, bot: StageSim) -> void:
 	var w: WaveRunner = m.spawner.waves
 	match _mode:
 		"waves":
-			if w and w.phase == WaveRunner.Phase.RUN and w.index >= int(_at) - 1 and _alive(m) >= 5:
+			if w and w.phase == WaveRunner.Phase.RUN and w.index >= int(_at) - 1 and _alive(m) >= _foes:
 				_start(m)
 		"boss":
 			var b := _boss(m)
@@ -206,6 +217,8 @@ func _pick_later(sc: SealChoice) -> void:
 
 
 func _start(m: Node) -> void:
+	if not _mode in ["cards", "major"]:
+		_state.begin(m)
 	_rec = true
 	K = 1
 	Engine.physics_ticks_per_second = 60
@@ -215,12 +228,14 @@ func _start(m: Node) -> void:
 
 
 func _alive(m: Node) -> int:
+	return _in_view(m).size()
+
+
+## 화면 안에 살아 있는 적.
+func _in_view(m: Node) -> Array:
 	var view := _view()
-	var n := 0
-	for e in m.spawner.get_children():
-		if e is Enemy and not (e as Enemy).health.is_dead() and view.has_point((e as Enemy).global_position):
-			n += 1
-	return n
+	return m.spawner.get_children().filter(func(e: Node) -> bool:
+		return e is Enemy and not (e as Enemy).health.is_dead() and view.has_point((e as Enemy).global_position))
 
 
 func _view() -> Rect2:
@@ -282,6 +297,8 @@ func _finish() -> void:
 	_rec = false
 	(load("res://scripts/fx/feedback_audio.gd") as GDScript).set("probe", Callable())  # 람다를 남긴 채 끝내면 double free
 	RenderingServer.render_loop_enabled = true
+	physics_frame.disconnect(_film)
+	GameTime.film_ms = -1
 	var f := FileAccess.open(_out + "/meta.csv", FileAccess.WRITE)
 	f.store_string("\n".join(_csv))
 	f.close()
