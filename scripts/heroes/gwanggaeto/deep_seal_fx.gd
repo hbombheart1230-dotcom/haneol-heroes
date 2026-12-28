@@ -258,7 +258,7 @@ func sink(time: float, hold: float = 0.0, mine: bool = true) -> void:
 		_slam.again()  # 네모째 꺼지며 흙이 다시 튄다
 	if EnemySprite3D.rig_of(foe) == null and not _chief():
 		_lip = DeepSealLip.new()
-		_lip.wide = _wide() * 1.05
+		_lip.wide = _wide() * 1.25
 		foe.add_child(_lip)
 
 

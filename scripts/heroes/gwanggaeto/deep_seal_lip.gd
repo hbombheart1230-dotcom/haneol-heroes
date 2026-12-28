@@ -6,7 +6,8 @@ extends Node2D
 const LIP := Color(0.62, 0.45, 0.25)
 const SOIL := Color(0.3, 0.18, 0.09)
 const N := 26
-const TALL := 17.0  ## 턱의 높이 (px)
+const TALL := 24.0  ## 턱의 높이 (px)
+const FEET := 20.0  ## 박힌 2D 몸의 발은 기준점보다 이만큼 앞(아래): 턱도 거기 선다
 
 var wide := 40.0  # 구멍의 반 너비
 var _points := PackedVector2Array()
@@ -20,10 +21,10 @@ func _ready() -> void:
 	for i in N + 1:
 		var u := lerpf(-1.0, 1.0, float(i) / N)
 		var bend := sqrt(maxf(1.0 - u * u, 0.0))
-		var rag := 5.0 * sin(i * 2.3 + turn) + 3.0 * sin(i * 5.1 + turn * 2.0)
+		var rag := 3.0 * sin(i * 0.55 + turn) + 1.6 * sin(i * 1.4 + turn * 2.0)  # 둔덕처럼 완만하게 (잦으면 풀숲처럼 보인다)
 		var low := 0.4 * wide * bend
-		var top := low - (TALL + rag) * minf(bend * 1.6, 1.0)
-		var ys := [top, top + 3.0, maxf(low + 5.0, top + 3.0), low + 14.0 + rag * 0.5]
+		var top := low - (TALL + rag) * bend
+		var ys := [top, top + 2.0, maxf(low + 4.0, top + 2.0), low + 16.0 + rag]
 		var tones := [LIP, SOIL, SOIL.darkened(0.35), Color(SOIL.darkened(0.5), 0.0)]
 		for r in 4:
 			_points.append(Vector2(u * wide, ys[r]))
@@ -36,7 +37,7 @@ func _ready() -> void:
 ## 몸이 박힌 만큼 올라온다.
 func rise(k: float) -> void:
 	visible = k > 0.02
-	position = Vector2(0.0, 12.0 * (1.0 - k))
+	position = Vector2(0.0, FEET + 12.0 * (1.0 - k))
 	modulate.a = minf(k * 1.6, 1.0)
 
 
