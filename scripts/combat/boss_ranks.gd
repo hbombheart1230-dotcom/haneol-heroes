@@ -163,11 +163,20 @@ static func _measure(hero: Node2D) -> void:
 			who.append(e)
 			rows.append(o)
 			asks.append([DrawnApart.body_of(e), o[1], o[2], float(o[3]) + (d.rank_far if show else 0.0), INF if show or role(e) != 2 else float(o[3])])
-	var out := DrawnApart.places(CommanderFormation.ahead(boss) - at, axis_of(boss, hero), DrawnApart.body_of(boss), asks, CommanderFormation._half, d, open, d.rank_aside if show or BossHush.big_tell(boss) else d.rank_room)
+	var out := DrawnApart.places(CommanderFormation.ahead(boss) - at, axis_of(boss, hero), DrawnApart.body_of(boss), asks, CommanderFormation._half, d, open, d.rank_aside if show or BossHush.big_tell(boss) else d.rank_room, comes_to(boss, hero))
 	for i in who.size():
 		if out[i] != Vector2.INF:
 			rows[i][1] = 1.0 if axis_of(boss, hero).cross(out[i]) >= 0.0 else -1.0  # 건너간 쪽을 지킨다 (좌우로 오가지 않게)
 			_places[who[i].get_instance_id()] = out[i]
+
+
+## 걸어오는 대장이 멈춰 설 곳 (영웅에서): 제 공격이 닿는 데. 못 걷거나 이미 닿아 있거나 무너졌으면 INF.
+static func comes_to(boss: Enemy, hero: Node2D) -> Vector2:
+	var off := boss.global_position - hero.global_position
+	if boss.attack == null or boss.move_speed <= 1.0 or boss.is_stunned() or boss.is_frozen():
+		return Vector2.INF
+	var near := boss.attack.data.trigger_range * 0.8
+	return off.normalized() * near if off.length() > near * 1.3 else Vector2.INF
 
 
 ## 벌어지는 쪽: 대장에게서 벗어나는 것이 먼저 — 다른 적장에게 밀려 대장 쪽으로 되돌아가지 않게 (둘 사이에 끼어 서 있던 것, 12-29 재기).
@@ -231,6 +240,8 @@ static func walk(e: Enemy, p: Player, at: Vector2, speed: float) -> Vector2:
 	if held:
 		e.remove_meta(HOLD)
 	var v := CommanderFormation.walk_dir(me, at, speed, d)
+	var from := CommanderFormation.ahead(boss)
+	v = DrawnApart.around(e.global_position - from, p.global_position + at - from, v, DrawnApart.body_of(e), DrawnApart.body_of(boss), d.rank_look)
 	return v * 0.3 if CommanderFormation.crowded(e, 0.9) else v  # 겹쳤으면 가장 짧게 빠지는 것이 먼저 (CommanderFormation.part)
 
 
