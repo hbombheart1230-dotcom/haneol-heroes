@@ -11,4 +11,6 @@ blade_max = 84.0
 shadow_color = Color(0.18, 0.12, 0.06, 0.16)
 clump_px = 330.0
 jitter = 20.0
+clump_gap = 0.32
+side_thin = 0.45
 seed = 5

@@ -16,4 +16,6 @@ shadow_color = Color(0.06, 0.08, 0.05, 0.2)
 jitter = 16.0
 clump_px = 280.0
 skip_chance = 0.1
+clump_gap = 0.32
+side_thin = 0.45
 seed = 31
