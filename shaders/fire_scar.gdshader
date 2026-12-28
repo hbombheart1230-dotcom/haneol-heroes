@@ -42,7 +42,7 @@ void vertex() {
 			float fat = pow(1.0 - u, 1.15) * (0.75 + 0.5 * COLOR.g) * (1.0 - 0.75 * gone * gone);  // 밑동이 가장 굵고 끝은 한 올
 			vec2 lay = go * px * 0.4 * exp(-max(age, 0.0) * 10.0) * vec2(1.0, 0.25);
 			float out_k = COLOR.a * 2.0 - 1.0;
-			pos = vec2(v * px * 0.17 * fat, (0.06 - pow(u, 1.2)) * px * up);
+			pos = vec2(v * px * 0.24 * fat, (0.06 - pow(u, 1.2)) * px * up);
 			pos += lay * u * up;
 			pos.x += go.x * px * 0.5 * u * up;  // 옆으로 찌르면 칼이 간 쪽으로 쓸린다 (곧게 서면 들불로 읽힌다)
 			pos.x += px * 0.34 * up * out_k * (1.0 - (1.0 - u) * (1.0 - u));  // 바깥으로 났다가 위로 휘어 선다
@@ -71,13 +71,15 @@ float soft(vec2 p) {
 
 // 불의 색: 칼금에서 떨어진 몫과 칼이 지난 초로만 정한다 — 바닥 불과 혀가 같은 셈이라 한 덩이로 보인다. 겹쳐 바른 물감, 결은 위로 흐른다
 vec4 fire(float away, float up, vec2 at) {
-	float hair = soft(vec2(at.x * 0.017 + seed, at.y * 0.0036 + t * 0.75));
+	float hair = soft(vec2(at.x * 0.0115 + seed, at.y * 0.003 + t * 0.75));
 	float fine = soft(vec2(at.x * 0.034 + seed * 3.0, at.y * 0.0055 + t * 1.1));
-	float heat = 1.25 - 0.85 * away - 0.25 * up + 0.4 * (hair - 0.5) + 0.2 * (fine - 0.5) - 0.95 * smoothstep(0.1, 0.46, t);
+	float torn = smoothstep(0.25, 0.85, away + 0.3 * up);  // 속은 넓은 한 면, 결은 가장자리에서만 갈라진다 (속까지 결이면 사진 같은 불)
+	float heat = 1.4 - 0.95 * away * away - 0.3 * up + (0.62 * (hair - 0.5) + 0.12 * (fine - 0.5)) * (0.18 + 0.82 * torn) - 1.05 * smoothstep(0.12, 0.48, t);
 	vec3 c = mix(deep.rgb, body.rgb, smoothstep(0.02, 0.14, heat));
 	c = mix(c, core.rgb, smoothstep(0.44, 0.54, heat));
-	c = mix(c, hot.rgb, smoothstep(0.76, 0.86, heat));
-	return vec4(c, 0.6 * hair + 0.4 * fine);
+	c = mix(c, hot.rgb, smoothstep(0.76, 0.84, heat));
+	c = mix(c, vec3(1.0, 0.985, 0.94), 0.8 * smoothstep(1.0, 1.08, heat));
+	return vec4(c, 0.8 * hair + 0.2 * fine);
 }
 
 void fragment() {
@@ -106,13 +108,13 @@ void fragment() {
 		a = max(a, smoothstep(0.05, 0.3, heat) * 0.95);
 		// 불의 바닥: 혀들이 한 덩이 불에서 솟게. 금세 삭는다
 		vec4 f = fire(abs(line), 0.0, world);
-		float bed = (1.0 - smoothstep(0.62, 0.74, abs(line) / max(body_k, 0.01) + 0.3 * (f.a - 0.5))) * smoothstep(0.02, 0.05, age) * (1.0 - smoothstep(0.0, 0.12, age - 0.2 - 0.18 * f.a));
+		float bed = (1.0 - smoothstep(0.84, 0.93, abs(line) / max(body_k, 0.01) + 0.34 * (f.a - 0.5))) * smoothstep(0.02, 0.05, age) * (1.0 - smoothstep(0.0, 0.12, age - 0.2 - 0.18 * f.a));
 		o = mix(o, f.rgb, bed);
 		a = max(a, bed * 0.92);
 		// 칼이 지나가는 순간: 하얗게 단 날 한 줄
-		float flash = 1.0 - smoothstep(0.09, 0.22, age);
+		float flash = 1.0 - smoothstep(0.12, 0.27, age);
 		float dry = soft(vec2(x * 0.0035 + seed * 5.0, v * 1.7 + seed));  // 칼이 간 쪽으로 갈라진 붓결
-		float blade = 1.0 - smoothstep(0.8, 0.96, abs(line) / max((0.72 + 0.3 * dry) * body_k * flash * smoothstep(-0.004, 0.03, age), 0.001));  // 앞끝은 뾰족하게 파고든다
+		float blade = 1.0 - smoothstep(0.8, 0.96, abs(line) / max((0.86 + 0.18 * dry) * body_k * flash * smoothstep(-0.004, 0.03, age), 0.001));  // 앞끝은 뾰족하게 파고든다
 		o = mix(o, mix(core.rgb, mix(hot.rgb, vec3(1.0), 0.45), smoothstep(0.1, 0.45, 1.0 - abs(line) / max(body_k * flash, 0.001))), blade);
 		a = max(a, blade);
 		a *= step(0.0, age) * (1.0 - smoothstep(cool - 0.3, cool + 0.02, 1.0 - 0.6 * grain) * step(0.001, cool)) * (1.0 - cool);

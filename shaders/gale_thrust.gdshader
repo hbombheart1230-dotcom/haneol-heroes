@@ -23,11 +23,17 @@ vec2 drawn(float p, vec4 c) {
 	return vec2(cos(ang), sin(ang) * (c.x < 0.0 ? -1.0 : 1.0)) * r;
 }
 
+// 휘감기는 각: 앞(+x)으로 돌아 나간다
+float coil(float p, vec4 c) {
+	float i = abs(c.x) * 8.0 + 0.5;
+	return p * 7.0 - t * 15.0 + c.x * 1.1 + (i > 3.0 && mod(i, 3.0) > 1.0 ? 2.3 : 0.0);  // 넷은 한 다발로 나란히 휘고 둘만 가로지른다 (고르게 어긋나면 바구니처럼 엮인다)
+}
+
 // 꿰뚫는 길: 몸 뒤에서 띠 끝 한 점으로
 vec2 loosed(float p, vec4 c) {
 	float env = sqrt(clamp(0.2 + p / 0.25, 0.0, 1.0)) * pow(1.0 - clamp((p - 0.55) / 0.45, 0.0, 1.0), 0.8);
 	float y = c.x * 0.64 * env + 0.12 * sin(p * 9.0 - t * 20.0 + c.z * 25.0) * (1.0 - p);
-	y += c.x * abs(c.x) * 0.2 * smoothstep(0.1, 0.45, t) * (1.0 - p);  // 지나간 뒤 바깥 줄이 벌어지며 풀린다
+	y = mix(y, 0.8 * env * (1.0 - 0.35 * abs(c.x)) * sin(coil(p, c)), smoothstep(0.03, 0.11, t));  // 뻗은 뒤에는 앞으로 휘감긴다 (곧은 줄이 나란하면 돌기둥·나무껍질)
 	return vec2(mix(-70.0, size.x, p), y * size.y);
 }
 
@@ -65,7 +71,10 @@ void vertex() {
 		float body = pow(1.0 - u, 0.55) * smoothstep(0.0, 0.5, u);  // 꼬리는 줄마다 엇갈려 가늘게 빠진다
 		push = 1.0 - smoothstep(0.08, 0.35, t);
 		gone = smoothstep(0.18, 0.5, t);
-		pos = at + n * v * wide * body * (1.0 - 0.5 * gone);
+		float wrap = smoothstep(0.03, 0.11, t);
+		wide *= mix(1.0, 0.5 + 1.0 * abs(cos(coil(p, c))), wrap);  // 앞을 지날 때 넓고 돌아설 때 가늘다
+		wide *= mix(1.0, mod(abs(c.x) * 8.0 + 0.5, 3.0) > 2.0 ? 0.0 : 1.05, smoothstep(0.05, 0.13, t));  // 줄을 덜어 사이로 바닥이 비친다
+		pos = at + n * v * wide * body * (1.0 - 0.35 * gone);
 	} else {
 		float r = fract(c.z * 17.3 + part * 0.37);
 		float r2 = fract(c.y * 31.7 + part * 0.61);
@@ -89,7 +98,8 @@ void fragment() {
 	float u = q.y;
 	float hair = soft(vec2(u * 0.34 + k.y * 7.0 - t * 0.5, v * 0.17 + k.y * 3.0));
 	float fine = soft(vec2(u * 0.5 + k.y * 3.0 - t * 0.9, v * 0.42 + k.y * 5.0));
-	float lim = 1.0 - 0.45 * fine * (0.3 + 0.7 * u);  // 앞은 꽉 차고 꼬리로 갈수록 비백
+	float loose = pull ? 0.0 : smoothstep(0.04, 0.16, t);
+	float lim = 1.0 - (0.45 + 0.3 * loose) * fine * (0.3 + 0.7 * mix(u, 1.0, 0.6 * loose));  // 앞은 꽉 차고 꼬리로 갈수록 비백
 	float a = 1.0 - smoothstep(lim - 0.12, lim, abs(v));
 	float g = 0.42 + 0.75 * (hair - 0.4) + 0.4 * (fine - 0.5) + 0.3 * push - 0.2 * abs(v);
 	g = mix(g, 0.04, smoothstep(lim - 0.24, lim - 0.08, abs(v)) * (pull ? 0.6 : 0.75 * smoothstep(0.3, 0.8, k.z * sign(v))));  // 가는 먹 테: 창은 바깥 줄의 바깥쪽에만 (줄마다 두르면 빗살이 된다)

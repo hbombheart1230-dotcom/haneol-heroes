@@ -34,11 +34,11 @@ static func thrust(parent: Node, k: BossFrenzySkillData, from: Vector2, aim: Vec
 		fx._side.append(way.orthogonal() * width * 0.5)
 		fx._full.append(point(float(i) / n))
 	var nor := way.orthogonal()
-	var many := roundi(length / 10.0)
+	var many := roundi(length / 24.0)  # 크고 긴 혀 몇 갈래 (잘게 많으면 사진 같은 불로 읽혔다)
 	for i in many:
 		var s := minf((i + VfxRng.f()) / many, 0.93)
 		var off := (1.0 if i % 2 == 0 else -1.0) * VfxRng.range_f(0.1, 0.5) * width * 0.5 * point(s)  # 칼금 양옆에서 번갈아
-		var px := k.scar_tall * VfxRng.range_f(0.6, 1.15) * lerpf(0.45, 1.0, point(s)) * lerpf(0.62, 1.0, absf(way.y))
+		var px := k.scar_tall * VfxRng.range_f(0.8, 1.35) * lerpf(0.45, 1.0, point(s)) * lerpf(0.62, 1.0, absf(way.y))
 		fx._rows.append({"at": from + way * length * s + nor * off, "delay": when(s, DRAW.x) + 0.03 + VfxRng.f() * 0.05, "px": px, "way": way, "off": off,
 			"lean": signf(off) * nor.x * lerpf(0.22, 0.5, point(s))})  # 불은 늘 화면 위로: 세로로 찌르면 칼금에서 바깥위로 갈라져 솟는다
 	return fx._light(parent, k)
@@ -57,7 +57,7 @@ static func cone(parent: Node, k: BossFrenzySkillData, origin: Vector2, aim: Vec
 		fx._pts.append(origin + out * (radius - RIM))
 		fx._side.append(out * RIM)
 		fx._full.append(pow(sin(PI * clampf(0.04 + 0.94 * i / n, 0.0, 1.0)), 0.55))
-	for ring: Vector3 in [Vector3(0.88, 12.0, 1.0), Vector3(0.8, 26.0, 0.8)]:  # 반지름 몫 · 사이 px · 키 몫
+	for ring: Vector3 in [Vector3(0.88, 20.0, 1.1), Vector3(0.8, 44.0, 0.85)]:  # 반지름 몫 · 사이 px · 키 몫
 		var many := roundi(radius * ring.x * half * 2.0 / ring.y)
 		for i in many:
 			var s := (i + VfxRng.f()) / many
@@ -68,9 +68,9 @@ static func cone(parent: Node, k: BossFrenzySkillData, origin: Vector2, aim: Vec
 	return fx._light(parent, k)
 
 
-## 순수: 찌른 띠의 너비 몫. 몸 쪽 한 점에서 금세 굵어졌다가 곧게 가늘어져 끝에서 한 점으로 모인다 (창끝).
+## 순수: 찌른 띠의 너비 몫. 몸 쪽 한 점에서 금세 판정 띠 너비로 굵어져 그대로 가다가 끝에서 한 점으로 모인다 (창끝).
 static func point(s: float) -> float:
-	return sqrt(clampf(s / 0.22, 0.0, 1.0)) * pow(1.0 - clampf((s - 0.35) / 0.65, 0.0, 1.0), 0.95)
+	return sqrt(clampf(s / 0.16, 0.0, 1.0)) * pow(1.0 - clampf((s - 0.55) / 0.45, 0.0, 1.0), 0.85)
 
 
 ## 순수: 길의 s 몫에 칼끝이 닿는 때 (빠르게 나가 끝에서 느려진다).

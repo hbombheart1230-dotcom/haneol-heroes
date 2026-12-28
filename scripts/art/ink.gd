@@ -65,12 +65,22 @@ static func shadow(canvas: CanvasItem, center: Vector2, radius: float) -> void:
 	InkPaint.stain(canvas, center, radius, Color(INK, 0.18), 0.4)  # 먹 번짐 판 (단색 덩어리 대신, 12-20)
 
 
+## 큰 몸의 그늘: 가운데가 진하고 끝이 스러지는 번짐 한 장. 가장자리가 또렷한 WASH를 크기만 바꿔 겹치면 회색 계단 타원으로 보였다 (34).
+const POOL := preload("res://data/vfx/shadow_pool.tres")
+static func pool(canvas: CanvasItem, radius: float, color: Color) -> void:
+	canvas.draw_texture_rect(POOL, Rect2(Vector2(-radius, -radius) * 1.2, Vector2(radius, radius) * 2.4), false, color)
+
+
 ## 무게감 그림자: 번진 옅은 가장자리 + 진한 먹 속 (발이 땅을 누르는 느낌). alpha = 속 진하기. 그림 판 하나라 매 프레임 할당 없음.
 ## F3 (사용자: "그림자가 너무 단순해서 무게감·질감이 없다"): 단색 다각형 대신 먹 번짐 판(InkPaint.WASH)을 납작하게 두 겹 —
 ## 넓고 옅게 번진 가장자리 + 좁고 진한 속. 납작함·두 겹 크기·진하기는 CombatFeelData (shadow_*).
-static func weight_shadow(canvas: CanvasItem, center: Vector2, radius: float, alpha: float, xf: Transform2D = Transform2D.IDENTITY) -> void:
+static func weight_shadow(canvas: CanvasItem, center: Vector2, radius: float, alpha: float, xf: Transform2D = Transform2D.IDENTITY, soft: bool = false) -> void:
 	var f := Feedback.feel_data()
 	canvas.draw_set_transform_matrix(xf * Transform2D(0.0, Vector2(1.0, f.shadow_squash), 0.0, center))
+	if soft:
+		pool(canvas, radius * f.shadow_soft_scale, Color(INK, alpha))
+		canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		return
 	InkPaint.wash(canvas, Vector2.ZERO, radius * f.shadow_soft_scale, Color(INK, alpha * f.shadow_soft_alpha))
 	InkPaint.wash(canvas, Vector2.ZERO, radius * f.shadow_core_scale, Color(INK, alpha * f.shadow_core_alpha))
 	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
