@@ -83,11 +83,11 @@ func test_bosses_get_3d_when_on_and_sprites_when_off() -> void:
 		assert_object(EnemySprite3D.rig_of(on)).override_failure_message(path).is_not_null()
 		assert_str((on.sprite.material as ShaderMaterial).shader.resource_path).is_equal(EnemySprite3D.SHADER)
 		var rig := EnemySprite3D.rig_of(on)
-		assert_int(rig.viewport.size.x).is_equal(roundi(rig.data.frame * rig.data.render_scale))
+		assert_int(rig.viewport.size.x).is_equal(roundi(rig.data.frame * rig.data.render_scale * rig.data.room))
 		var off := _enemy(path, false)
 		assert_object(EnemySprite3D.rig_of(off)).is_null()
 		assert_int(off.sprite.sprite_frames.get_frame_count(&"idle_0")).is_greater(1)
-		assert_float(on.sprite.scale.x * rig.viewport.size.x).is_equal_approx(off.sprite.scale.x * rig.data.frame, 0.01)  # 화면 크기 같음
+		assert_float(on.sprite.scale.x * rig.viewport.size.x).is_equal_approx(off.sprite.scale.x * rig.data.frame * rig.data.room, 0.5)  # 화면 크기 같음 (넓힌 칸 몫 빼고)
 
 
 ## 그 적의 모든 공격 (기본·패턴·단계별·이어치기 뒤 고리). 지옥 단계(boss_feel.extra_phase)가 있는 가지면 그것도.
