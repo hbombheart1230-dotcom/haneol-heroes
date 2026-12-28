@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="BossHitData" format=3]
+
+; 덕바위 침 장판 (36): 침 덩이가 떨어져 끈끈한 줄기와 둥근 방울로 튀고, 그 자리에 점액이 퍼진다.
+[ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
+[ext_resource type="Resource" path="res://data/vfx/flow/spit_wet_palette.tres" id="2_pal"]
+
+[resource]
+script = ExtResource("1_hit")
+palette = ExtResource("2_pal")
+shots = 3
+shot_tall = 0.9
+shot_wide = 0.1
+shot_lean = 0.25
+shot_scatter = 0.1
+shot_dark = Color(0.31, 0.45, 0.14, 1)
+shot_light = Color(0.93, 0.96, 0.7, 1)
+shade = false
+jets = true
+sticky = 1.0
+thick = 0.15
+rise = 0.4
+fly = 0.42
+trail = 0.18
+from = 0.12
+life = 0.75
+chips = true
+chip_soft = 1.0
+chip_size = 0.1
+chip_rise = 0.45
+chip_from = 0.2
+chip_edge = Color(0.2, 0.26, 0.08, 1)
+chip_dark = Color(0.4, 0.5, 0.16, 1)
+chip_light = Color(0.88, 0.93, 0.58, 1)
