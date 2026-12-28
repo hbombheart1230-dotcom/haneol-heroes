@@ -28,7 +28,7 @@ static func layer(fb: Feedback) -> DeathFx:
 ## 처치 한 번: 속성이 있으면 그 모습을 터뜨리고 true (군대별 연기·종이는 생략).
 static func burst(fb: Feedback, e: Enemy, last_damage: int, finisher: bool) -> bool:
 	var el := element_of(fb)
-	if el == &"" or e == null:
+	if el == &"" or e == null or e.has_meta(EnemyDamage.PLAIN):
 		return false
 	var l := layer(fb)
 	if l:
