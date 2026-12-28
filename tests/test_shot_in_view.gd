@@ -164,3 +164,34 @@ func test_formation_starts_when_most_are_in_view() -> void:
 	for e in all:  # 가장자리에 걸친 넷째도 줄과 함께 (예전 여유)
 		assert_int(e.attack.state).is_equal(EnemyAttack.State.WINDUP)
 		e.attack.cancel()
+
+
+## 영웅 곁(stop_range 안)이라 더 걸어오지 않는 줄: 절반이 화면 밖이면 갇히지 않고, 화면 안에 든 사람만 시작한다.
+func test_formation_beside_hero_only_seen_members_start() -> void:
+	var v := _view()
+	var d := FormationData.new()
+	d.shape = FormationData.Shape.LINE
+	d.count = 4
+	d.member = GUNNER
+	d.stop_range = 5000.0
+	var b := FormationBrain.new(d, sp, Vector2(v.end.x - 60.0, v.get_center().y), Vector2.LEFT)
+	var all: Array[Enemy] = []
+	for i in 4:
+		all.append(_foe(GUNNER, Vector2(v.end.x + (-80.0 if i < 2 else 10.0), v.get_center().y + i * 40.0)))
+		b.join(all[i], i)
+	b.cycle._go(FormationCycle.Phase.AIM, 0.0)
+	FormationAim.all(b, hero)
+	for i in 4:
+		assert_int(all[i].attack.state).is_equal(EnemyAttack.State.WINDUP if i < 2 else EnemyAttack.State.READY)
+		all[i].attack.cancel()
+
+
+## 화면 밖 졸병은 쏘기 차례에 줄을 서지 않는다 (어려움): 안에 있는 적이 기다리지 않게.
+func test_off_screen_archer_does_not_queue() -> void:
+	TellTurn.reset()
+	var e := _foe(ARCHER, Vector2(_view().end.x + 5.0, _view().get_center().y))
+	e.difficulty_mode = 1
+	assert_bool(TellTurn.holds(e)).is_true()
+	assert_dict(ShotTurns._waits).is_empty()
+	assert_dict(TellTurn._asks).is_empty()
+	TellTurn.reset()

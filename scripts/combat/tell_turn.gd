@@ -52,6 +52,8 @@ static func holds(e: Enemy) -> bool:
 	if p == null:
 		return false
 	var now := FightSense.now()
+	if PocketGuard.must_come(e):
+		return true  # 화면 밖이라 아직 못 쏘는 졸병은 차례를 묻지도 적지도 않는다: 안에 있는 적을 기다리게 하지 않게 (12-29 검토)
 	if ShotTurns.takes(e, d):  # 대형 밖에서 쏘는 졸병: 같은 쪽 셋까지 함께, 다음 묶음은 쉼 뒤에
 		var say := ShotTurns.ask(e, p, d, now)
 		if say == ShotTurns.Say.JOIN and _pact(e):
