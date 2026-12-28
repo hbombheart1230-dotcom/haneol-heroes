@@ -1,12 +1,35 @@
 [gd_resource type="Resource" script_class="ArrowRainSceneData" format=3]
 
-; 요동 402 숙군성 화살 비 (33): 화살 그늘 → 세 차례(55·70·95발) 위 → 아래로 쏟아져 꽂힘. 화살은 먹 획 대 + 쇠 촉, 꽂힌 자리는 같은 획으로 금·튐, 그늘은 ink_wash. 새 그림 없음.
+; 요동 402 숙군성 화살 비 (33 → 36): 왼쪽 가장자리의 고구려 궁수 여섯이 세 번 쏘고, 화살이 떼 지어 떨어져 꽂힌다. 궁수 그림은 Codex image_gen, 나머지 붓 그림은 있던 것. 값은 *_data.gd 기본값.
 [ext_resource type="Script" path="res://scripts/data/arrow_rain_scene_data.gd" id="1_r"]
-[ext_resource type="Texture2D" path="res://assets/vfx/brush_line.png" id="2_line"]
-[ext_resource type="Texture2D" path="res://assets/vfx/ink_wash.png" id="3_wash"]
+[ext_resource type="Script" path="res://scripts/data/archer_row_data.gd" id="2_a"]
+[ext_resource type="Script" path="res://scripts/data/set_piece_crowd_data.gd" id="3_c"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ally_goguryeo_archer/archers.png" id="4_t"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_line.png" id="5_line"]
+[ext_resource type="Texture2D" path="res://assets/vfx/ink_wash.png" id="6_wash"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_splat.png" id="7_splat"]
+
+[sub_resource type="Resource" id="Crowd"]
+script = ExtResource("3_c")
+tex = ExtResource("4_t")
+cells = Vector2i(5, 4)
+frames = 1
+count = 6
+size = Vector2(244, 190)
+foot = Vector2(0.45, 0.94)
+uneven_size = 0.05
+
+[sub_resource type="Resource" id="Archers"]
+script = ExtResource("2_a")
+crowd = SubResource("Crowd")
+spots = PackedVector2Array(0.12, 0.3, 0.2, 0.41, 0.1, 0.52, 0.19, 0.63, 0.11, 0.75, 0.2, 0.86)
+aim_deg = -42.0
+hand = Vector2(56, -108)
 
 [resource]
 script = ExtResource("1_r")
 hold = 0.033
-arrow_tex = ExtResource("2_line")
-shade_tex = ExtResource("3_wash")
+archers = SubResource("Archers")
+streak_tex = ExtResource("5_line")
+shade_tex = ExtResource("6_wash")
+splash_tex = ExtResource("7_splat")

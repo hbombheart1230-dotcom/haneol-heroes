@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dpf5ilfsanxxq"
-path="res://.godot/imported/juhwa_smoke.png-f8f6bd395f95c177ea41183b2406632b.ctex"
+uid="uid://cheojeysvsomy"
+path="res://.godot/imported/juhwa_crew.png-2872c43aad772c0aa81561278b41109e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/vfx/ally/juhwa_smoke.png"
-dest_files=["res://.godot/imported/juhwa_smoke.png-f8f6bd395f95c177ea41183b2406632b.ctex"]
+source_file="res://assets/concept/vfx_src/ally/juhwa_crew.png"
+dest_files=["res://.godot/imported/juhwa_crew.png-2872c43aad772c0aa81561278b41109e.ctex"]
 
 [params]
 

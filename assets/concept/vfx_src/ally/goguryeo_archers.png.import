@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://mgw7n0bnt1ua"
-path="res://.godot/imported/juhwa_smoke.png-81cc36da1f3fe8a280431de7da8023e8.ctex"
+uid="uid://btk3of4opiwxh"
+path="res://.godot/imported/goguryeo_archers.png-3b00203d9450d9cf2db62489041393f7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/concept/vfx_src/ally/juhwa_smoke.png"
-dest_files=["res://.godot/imported/juhwa_smoke.png-81cc36da1f3fe8a280431de7da8023e8.ctex"]
+source_file="res://assets/concept/vfx_src/ally/goguryeo_archers.png"
+dest_files=["res://.godot/imported/goguryeo_archers.png-3b00203d9450d9cf2db62489041393f7.ctex"]
 
 [params]
 

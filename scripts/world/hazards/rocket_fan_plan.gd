@@ -1,72 +1,56 @@
 class_name RocketFanPlan
 extends RefCounted
-## 주화 부채의 계획 (33, 순수 계산 — 시험이 직접 읽는다): 발마다 떠나는 때·방향·흔들림·길이·연기 길이. 쓸어 가는 부채는 판정 부채(SetPieceFan)의 때 몫을 그대로 쓴다.
+## 주화 일제 발사의 계획 (33 → 36, 순수 계산 — 시험이 직접 읽는다): 주화마다 어느 통에서 떠나 어디에 언제 닿나.
+## 닿는 때 = 판정 부채가 그 자리에 닿는 때, 떠나는 때 = 거기서 날아가는 시간을 뺀 때. 마지막 묶음은 큰 타에 한꺼번에.
 
-## 쓸어 가는 부채 + 마지막 한꺼번에: 떠나는 때(u), 방향(라디안), 흔들림 크기·빠르기·위상, 길이, 연기 시간, 연기 반폭.
-static func rockets(d: RocketFanSceneData, fan: SetPieceFan) -> Dictionary:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = d.seed_value
-	var out := {"at": PackedFloat32Array(), "dir": PackedFloat32Array(), "amp": PackedFloat32Array(), "hz": PackedFloat32Array(), "ph": PackedFloat32Array(), "len": PackedFloat32Array(), "life": PackedFloat32Array(), "half": PackedFloat32Array(), "finale": PackedInt32Array(), "offx": PackedFloat32Array(), "by": PackedFloat32Array()}
+class Shot:
+	var from: int  ## 통 번호
+	var to: Vector2  ## 닿는 자리 (px, 화면 왼쪽 위 기준)
+	var land: float  ## 닿는 때 (u)
+	var fly: float  ## 날아가는 시간 (초)
+	var big: bool
+	var own: float  ## 0~1, 저마다 다른 값
+	var pin := Vector2.INF  ## 떠날 때 땅에 박은 화면 왼쪽 위 (INF = 아직)
+	var skip := false  ## 영웅 곁이라 안 쏜다
+
+
+## 화면을 고르게 덮는 주화들 (황금비 줄) + 마지막 묶음.
+static func shots(d: RocketFanSceneData, sweep: SetPieceSweepData, size: Vector2) -> Array[Shot]:
+	var out: Array[Shot] = []
 	for i in d.rockets + d.finale:
-		var fin := i >= d.rockets
-		var r: float
-		var at: float
-		if fin:
-			r = (i - d.rockets + rng.randf()) / float(maxi(d.finale, 1))
-			at = d.finale_u + rng.randf_range(-d.finale_spread, d.finale_spread)
-		else:
-			r = (i + rng.randf_range(-0.4, 0.4)) / float(maxi(d.rockets - 1, 1))
-			at = lerpf(fan.from_u, fan.to_u, clampf(r, 0.0, 1.0))
-		var deg := (lerpf(d.finale_from_deg, d.finale_to_deg, clampf(r, 0.0, 1.0)) if fin else lerpf(d.fan_from_deg, d.fan_to_deg, clampf(r, 0.0, 1.0))) + rng.randf_range(-d.jitter_deg, d.jitter_deg)
-		if rng.randf() < d.crooked_share:
-			deg += rng.randf_range(-d.crooked_deg, d.crooked_deg)
-		out["at"].append(at)
-		out["dir"].append(deg_to_rad(deg))
-		out["amp"].append(rng.randf_range(0.3, 1.0) * d.wobble)
-		out["hz"].append(rng.randf_range(d.wobble_hz.x, d.wobble_hz.y))
-		out["ph"].append(rng.randf() * TAU)
-		out["len"].append(rng.randf_range(d.rocket_len.x, d.rocket_len.y))
-		out["life"].append(rng.randf_range(d.smoke_life.x, d.smoke_life.y))
-		out["half"].append(rng.randf_range(d.smoke_width.x, d.smoke_width.y))
-		out["finale"].append(1 if fin else 0)
-		out["offx"].append(rng.randf_range(-d.origin_spread, d.origin_spread))
-		out["by"].append(d.finale_burst_y + rng.randf_range(-0.015, 0.015) if fin else rng.randf_range(d.burst_y.x, d.burst_y.y))
+		var s := Shot.new()
+		var at := Vector2(fposmod(i * 0.754878 + 0.37, 1.0), fposmod(i * 0.569840 + 0.21, 1.0))
+		s.to = (d.land_from + (d.land_to - d.land_from) * at) * size
+		s.own = fposmod(i * 0.618034, 1.0)
+		s.big = i % 4 == 0
+		var last := i >= d.rockets
+		s.land = lerpf(d.finale_land.x, d.finale_land.y, s.own) if last else sweep.land_u(s.to, size)
+		s.from = i % d.cases.size() if last else nearest(d, s.to, size)
+		s.fly = fly_time(d, s.from, s.to, size)
+		out.append(s)
 	return out
 
 
-## 떠나는 자리 (px): 부채 가운데에서 아래 가장자리 따라 흩어짐.
-static func start(d: RocketFanSceneData, r: Dictionary, i: int, size: Vector2) -> Vector2:
-	return d.origin * size + Vector2(r["offx"][i] * size.x, 0.0)
+static func nearest(d: RocketFanSceneData, to: Vector2, size: Vector2) -> int:
+	var best := 0
+	for c in d.cases.size():
+		if absf(d.cases[c].x * size.x - to.x) < absf(d.cases[best].x * size.x - to.x):
+			best = c
+	return best
 
 
-## 방향 (단위): 흩어진 자리에서도 부채 방향 aim_r 앞의 점을 겨눔 → 줄이 한 점에서 뻗는 빛살이 아니라 가까이 모였다 퍼짐.
-static func dir(d: RocketFanSceneData, r: Dictionary, i: int, size: Vector2) -> Vector2:
-	var a: float = r["dir"][i]
-	var target := d.origin * size + Vector2.from_angle(a) * d.aim_r * size.x
-	return (target - start(d, r, i, size)).normalized()
+static func mouth(d: RocketFanSceneData, c: int, size: Vector2) -> Vector2:
+	return d.cases[c] * size + d.mouth
 
 
-## 떠난 지 tau초 된 주화의 자리 (px, 화면 왼쪽 위 기준).
-static func pos(d: RocketFanSceneData, r: Dictionary, i: int, tau: float, size: Vector2) -> Vector2:
-	var dv := dir(d, r, i, size)
-	var run := tau * d.speed * size.x
-	var wob: float = r["amp"][i] * sin(tau * r["hz"][i] + r["ph"][i]) * minf(1.0, tau * 4.0)
-	return start(d, r, i, size) + dv * run + dv.orthogonal() * wob
+static func fly_time(d: RocketFanSceneData, c: int, to: Vector2, size: Vector2) -> float:
+	return clampf(mouth(d, c, size).distance_to(to) / (d.speed * size.x), 0.2, 0.6)
 
 
-## 닿는 때 (초): 터지는 높이에 이르거나 화면 양옆으로 나갈 때 (reach_w까지).
-static func end_tau(d: RocketFanSceneData, r: Dictionary, i: int, size: Vector2) -> float:
-	var tmax := d.reach_w / d.speed
-	var yb: float = r["by"][i] * size.y
-	var t := 0.0
-	while t < tmax:
-		var p := pos(d, r, i, t, size)
-		if p.y <= yb or p.x < -size.x * 0.05 or p.x > size.x * 1.05:
-			return t
-		t += 0.02
-	return tmax
-
-
-## 이 주화가 살아 있는 동안 (초): 터짐 + 연기가 걷히는 시간.
-static func life(d: RocketFanSceneData, r: Dictionary, i: int, size: Vector2) -> float:
-	return end_tau(d, r, i, size) + d.burst_life + r["life"][i]
+## 길 위의 자리 (f = 간 몫 0~1): 통에서 곧게 솟았다 과녁으로 휜다. 가운데에서 조금 비틀거린다.
+static func pos(d: RocketFanSceneData, s: Shot, f: float, size: Vector2) -> Vector2:
+	var a := mouth(d, s.from, size)
+	var up := Vector2(lerpf(a.x, s.to.x, 0.22) + 20.0, minf(lerpf(a.y, s.to.y, 0.72), a.y - 190.0))
+	var p := a.lerp(up, f).lerp(up.lerp(s.to, f), f)
+	var side := (s.to - a).orthogonal().normalized()
+	return p + side * d.wobble * sin(f * (8.0 + 5.0 * s.own) + s.own * TAU) * 4.0 * f * (1.0 - f)

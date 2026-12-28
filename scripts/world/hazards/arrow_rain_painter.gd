@@ -1,161 +1,224 @@
 extends SetPiecePainter
-## 요동 숙군성 화살 비 (33, ArrowRainSceneData): 차례마다 화살 그늘이 먼저 그 띠에 차오르고, 화살 한 발씩 제 때·제 각도·제 길이로 떨어져 꽂힌다.
-## 꽂힌 화살은 잠깐 떨다가 옅어진다. 차례가 닿는 때는 판정 획과 같다 (ArrowRainPlan.volley_u). 꽂힌 자리는 꺾인 얼음 금과 튀는 눈 조각. 화살·금·눈이 그리기 한 번, 그늘이 한 번.
+## 요동 숙군성 화살 비 (33 → 36, ArrowRainSceneData): 궁수들(ArcherRow)이 쏘아 올린 화살이 떼 지어 떨어져 꽂힌다.
+## 때는 판정 획 그대로: 화살마다 제 자리에 획이 닿는 때에 닿고, 졸병마다 굵은 화살이 하나씩 (aims) 그 졸병이 쓰러지는 때에 닿는다.
+## 몸 아래 층: 그늘·꽂힌 화살과 그 그림자·튄 눈·궁수. 위 층: 떨어지는 화살과 꼬리 (필살 예고 동안은 아래). 떠난 화살의 자리는 땅에 박힌다.
 
-const CRACK_PARTS := 3
+const AIM_KEY := 5000  # 붉은 예고 번호: 졸병을 맞힌 화살
 
 var d: ArrowRainSceneData
-var _a := {}
-var _shots := SetPieceBatch.new()
+var row: ArcherRow
+var aims: Dictionary = {}  ## 졸병 instance id → [자리, 닿는 때, 번호]
+var _shots: SetPieceCrowd  # 궁수 시트 (몸과 화살)
 var _shade := SetPieceBatch.new()
-var _times := PackedFloat32Array()  ## 차례가 닿는 때
+var _lines := SetPieceBatch.new()
+var _splash := SetPieceBatch.new()
+var _land := PackedVector2Array()
+var _fall := PackedFloat32Array()
+var _len := PackedFloat32Array()
+var _lean := PackedFloat32Array()
+var _wob := PackedFloat32Array()
+var _off := PackedFloat32Array()
+var _due := PackedFloat32Array()  # 화살마다 닿는 때
+var _at := PackedVector2Array()  # 떠날 때 땅에 박은 자리 (INF = 아직, 또는 영웅 곁이라 안 떨어짐)
+var _seen_u := INF
+var _gone := PackedByteArray()  # 1 = 떠났다
+var _times := PackedFloat32Array()  # 차례가 닿는 때
 var _shook := 0
-var _crack_at := PackedVector2Array()  # 화살마다 CRACK_PARTS 토막: 가운데 · 크기 · 각
-var _crack_px := PackedVector2Array()
-var _crack_ang := PackedFloat32Array()
-var _crack_col := Color.WHITE
-var _bit_col := Color.WHITE
+var _size := Vector2.ZERO
+var _crack := Color.WHITE
+var _bit := Color.WHITE
 
 
 func _init(owner_show: Node2D) -> void:
 	super(owner_show)
 	d = owner_show.data.scene as ArrowRainSceneData
-	_a = ArrowRainPlan.arrows(d)
-	_shape_cracks((_a["land"] as PackedVector2Array).size())
+	var a := ArrowRainPlan.arrows(d)
+	_land = a["land"]
+	_fall = a["fall"]
+	_len = a["length"]
+	_lean = a["lean"]
+	_wob = a["wob"]
+	_off = a["off"]
+	_shots = SetPieceCrowd.new(d.archers.crowd, d.seed_value)
 
 
 func begin() -> void:
 	super()
 	_shook = 0
+	aims.clear()
 	_times.clear()
+	_due.clear()
+	_size = view().size
+	pin(-1)  # 우리 군사가 설 땅은 장면을 열 때 정한다
 	var earth := GroundHitFx.floor_kind() == &"earth"
-	_crack_col = d.earth_crack if earth else d.crack_color
-	_bit_col = d.earth_clod if earth else d.snow_color
-	var v := view()
+	_crack = d.earth_crack if earth else d.crack_color
+	_bit = d.earth_clod if earth else d.snow_color
+	var s := sweep().strokes[0]
 	for k in d.volleys.size():
-		_times.append(ArrowRainPlan.volley_u(d, sweep().strokes[0], k, v.size))
+		_times.append(ArrowRainPlan.volley_u(d, s, k, _size))
+	for i in _land.size():
+		_due.append(s.land_u(_land[i] * _size, _size) + _off[i])
+	_at.resize(_land.size())
+	_at.fill(Vector2.INF)
+	_gone.resize(_land.size())
+	_gone.fill(0)
+	_seen_u = INF
+	row = ArcherRow.new(d.archers, _times)
 
 
-func paint(_part: int) -> void:
+func paint(part: int) -> void:
 	var u: float = show.u
-	var v := view()
 	if _times.is_empty():
 		begin()
 	while _shook < _times.size() and u >= _times[_shook]:
 		if Feedback.instance and d.shake > 0.0:
 			Feedback.instance.add_trauma(d.shake * (1.5 if _shook == _times.size() - 1 else 1.0), Vector2.DOWN)
 		_shook += 1
-	_paint_shade(u, v)
-	_shots.open()
-	var hero := _hero()
-	var land: PackedVector2Array = _a["land"]
-	for i in land.size():
-		var tl: float = _times[_a["volley"][i]] + _a["off"][i]
-		var fd: float = _a["fall"][i]
-		var age := u - tl
-		if age < -fd or age > d.stuck_life:
-			continue
-		var at := v.position + land[i] * v.size
-		if at.distance_to(hero) < d.hero_clear:
-			continue
-		var lean: float = _a["lean"][i]
-		var dir := Vector2.DOWN.rotated(-lean)  # 떨어지는 쪽
-		var len: float = _a["length"][i]
-		if age < 0.0:  # 날아오는 중: 가속해 떨어짐
-			var f := 1.0 + age / fd
-			var tip := at - dir * d.fall_height * (1.0 - f * f)
-			_arrow(tip, dir, len, 1.0, true, len)
-		else:  # 꽂힌 뒤: 촉은 땅에 묻히고 깃 쪽 대만 남아 떨다 옅어짐
-			var ph := age / d.stuck_life
-			var wob: float = _a["wob"][i]
-			var ang: float = lean + d.wobble * wob * sin(age * 70.0) * exp(-age * 9.0)
-			var vis := len * d.buried
-			var seen := v.has_point(at)
-			if seen:
-				_crack(at, i, age, 1.0 - ph * ph)
-			_arrow(at, Vector2.DOWN.rotated(-ang), vis, 1.0 - ph * ph, false, len)
-			if seen and age < d.snow_life:
-				_snow(at, i, age)
-	_shots.flush(show._cv, d.arrow_tex)
+	reds.look()
+	_launch(u)
+	if part != AllyShow.Part.FIRE:
+		_ground(u)
+	if reds.tops(part):
+		_air(u)
 
 
-## 꽂힌 자리의 얼음 금: 한 번 꺾인 긴 획과 짧은 획 하나씩. 모양은 처음에 한 번 짜 두고 (_shape_cracks), 꽂히자마자 뻗어 화살과 함께 옅어진다.
-func _crack(at: Vector2, i: int, age: float, alpha: float) -> void:
-	var grow := 1.0 - exp(-age * 45.0)
-	var col := Color(_crack_col, _crack_col.a * alpha)
-	for k in range(i * CRACK_PARTS, (i + 1) * CRACK_PARTS):
-		_shots.quad(at + _crack_at[k] * grow, Vector2(_crack_px[k].x * grow, _crack_px[k].y), _crack_ang[k], col)
-
-
-func _shape_cracks(count: int) -> void:
-	for i in count:
-		var r := pow(fposmod(i * 0.618034, 1.0), 1.3)
-		var flat := Vector2(1.0, d.crack_flat)
-		var long := lerpf(d.crack_len.x, d.crack_len.y, r)
-		var way := Vector2.from_angle(i * 2.39996) * flat
-		var bend := way.rotated((0.5 + 0.5 * r) * (1.0 if i % 2 == 0 else -1.0))
-		var back := Vector2.from_angle(i * 2.39996 + PI * (0.75 + 0.5 * r)) * flat
-		_part(way * long * 0.28, way * long * 0.6, d.crack_width)
-		_part(way * long * 0.55 + bend * long * 0.22, bend * long * 0.5, d.crack_width * 0.7)
-		_part(back * long * 0.3, back * long * 0.6, d.crack_width * 0.8)
-
-
-func _part(mid: Vector2, along: Vector2, wide: float) -> void:
-	_crack_at.append(mid)
-	_crack_px.append(Vector2(along.length(), wide))
-	_crack_ang.append(along.angle())
-
-
-## 튀는 눈 조각 (흙바닥이면 흙덩이): 둘이나 셋, 저마다 다른 쪽으로 튀어 올랐다 떨어진다.
-func _snow(at: Vector2, i: int, age: float) -> void:
-	var t := age / d.snow_life
-	for k in 2 + i % (d.snow_most - 1):
-		var r := fposmod(i * 0.754878 + k * 0.569840, 1.0)
-		var v := Vector2((r - 0.5) * 190.0, -70.0 - 95.0 * fposmod(r * 7.0, 1.0))
-		var fly := v + Vector2(0.0, 900.0 * age)
-		_shots.quad(at + v * age + Vector2(0.0, 450.0 * age * age), Vector2(6.0 + 6.0 * r, 3.0 + 2.5 * r) * (1.0 - 0.5 * t), fly.angle(), Color(_bit_col, _bit_col.a * (1.0 - t * t)))
-
-
-## 화살 하나: 끝(촉)이 tip, 대는 위로 길게, 대 끝에 깃 두 획. head면 밝은 쇠 촉도 (꽂힌 뒤엔 촉이 묻혀 없음). full은 깃 크기를 정하는 화살 전체 길이.
-func _arrow(tip: Vector2, dir: Vector2, len: float, alpha: float, head: bool, full: float) -> void:
-	if d.arrow_tex == null or alpha <= 0.0:
+## 떠나는 화살의 자리를 땅에 박는다. 졸병을 겨눈 화살은 닿을 때까지 그 졸병을 따라간다.
+func _launch(u: float) -> void:
+	if u == _seen_u:  # 두 층이 같은 프레임에 두 번 부른다
 		return
-	var back := tip - dir * len
-	var a := dir.angle()
-	_shots.quad((tip + back) * 0.5, Vector2(len, d.arrow_width), a, Color(d.shaft_color.r, d.shaft_color.g, d.shaft_color.b, alpha))
-	if head:
-		_shots.quad(tip - dir * d.head_len * 0.5, Vector2(d.head_len, d.arrow_width * 1.9), a, Color(d.head_color.r, d.head_color.g, d.head_color.b, alpha))
-	var fl := full * d.feather_len
-	var nock := fl * 0.15  # 대 끝이 깃보다 조금 튀어나옴
-	var side := dir.orthogonal()
-	for sgn: float in [-1.0, 1.0]:
-		var fa: float = a + sgn * deg_to_rad(d.feather_open_deg)
-		var c := d.feather_color if sgn < 0.0 else d.feather_tint
-		var mid := back + dir * (nock + fl * 0.5) + side * sgn * d.arrow_width * 0.45
-		_shots.quad(mid, Vector2(fl, d.arrow_width * 1.15), fa, Color(c.r, c.g, c.b, alpha))
+	_seen_u = u
+	var o := view().position
+	var hero := _hero()
+	for i in _due.size():
+		if _gone[i] == 0 and u >= _due[i] - _fall[i]:
+			_gone[i] = 1
+			var at := o + _land[i] * _size
+			if at.distance_to(hero) >= d.hero_clear and not _on_mate(at - pin(-1)):
+				_at[i] = at
+	var s := sweep().strokes[0]
+	for pair in SetPieceReact.targets(show.ev):
+		var en := pair[0] as Enemy
+		var p := en.global_position - o
+		if pair[1] < 1.0 or not Rect2(Vector2.ZERO, _size).has_point(p):
+			continue
+		var id := en.get_instance_id()
+		if aims.has(id) and u > aims[id][1]:  # 이미 맞은 자리
+			continue
+		if u >= 0.0 and not aims.has(id):  # 큰 타 뒤에 들어온 졸병은 안 맞는다: 겨누지 않는다
+			continue
+		var key: int = aims[id][2] if aims.has(id) else AIM_KEY + aims.size()
+		aims[id] = [en.global_position, maxf(s.land_u(p, _size), u), key]
+
+
+## 우리 궁수 위로는 떨어지지 않는다 (at = 궁수들이 선 땅, 장면을 열 때의 화면 왼쪽 위 기준).
+func _on_mate(at: Vector2) -> bool:
+	for s in d.archers.spots:
+		var off := (at - s * _size).abs()
+		if off.x < d.mate_clear.x and at.y - s.y * _size.y > -150.0 and at.y - s.y * _size.y < d.mate_clear.y:
+			return true
+	return false
+
+
+func _ground(u: float) -> void:
+	_shade.open()
+	_lines.open()
+	_splash.open()
+	_shots.open()
+	_paint_shade(u)
+	for i in _due.size():
+		var age := u - _due[i]
+		if age >= 0.0 and age < d.stuck_life and _at[i] != Vector2.INF:
+			_stuck(i, i, _at[i], _len[i], _lean[i], _wob[i], age)
+	for one: Array in aims.values():
+		var age: float = u - one[1]
+		if age >= 0.0 and age < d.stuck_life:
+			_stuck(one[2], one[2], one[0], d.aim_len, deg_to_rad(d.lean_base_deg), 1.0, age)
+	row.paint(_shots, _shade, u, pin(-1), _size, 0.45 if reds.big else 1.0)
+	_shade.flush(show._cv, d.shade_tex)
+	_splash.flush(show._cv, d.splash_tex)
+	_lines.flush(show._cv, d.streak_tex)
+	show.stamps += _shots.flush(show._cv)
+
+
+## 꽂힌 화살: 대는 짧게 서고, 밑동에 튄 눈과 바닥에 누운 그림자. 굵은 화살은 얼음 금과 튀는 조각도.
+func _stuck(key: int, i: int, at: Vector2, length: float, lean: float, wob: float, age: float) -> void:
+	var a := 1.0 - smoothstep(0.74, 1.0, age / d.stuck_life)
+	var k := reds.squat(key, at, length * d.buried)
+	var up := length * d.buried * k
+	var grow := minf(age / 0.07, 1.0)
+	var r := fposmod(i * 0.754878, 1.0)
+	_splash.quad(at, d.mound * (0.8 + 0.5 * r), 0.5 * (r - 0.5), Color(_bit, _bit.a * a * k), i % 2 == 0)
+	var cast := Vector2(0.94, 0.34) * up * 0.8
+	_lines.quad(at + cast * 0.5, Vector2(cast.length(), 7.0), cast.angle(), Color(d.cast_color, d.cast_color.a * a * k))
+	if length > d.arrow_len.y * 1.1:
+		for j in 3:
+			var way := Vector2.from_angle(i * 2.39996 + j * (1.5 + 1.3 * r)) * Vector2(1.0, d.crack_flat)
+			var far: float = d.crack_len * [1.0, 0.45, 0.7][(i + j) % 3] * grow
+			_lines.quad(at + way * far * 0.55, Vector2(way.length() * far, 5.0 - j), way.angle(), Color(_crack, _crack.a * a * k))
+		if age < d.splash_life:
+			var t := age / d.splash_life
+			_splash.quad(at, d.splash * length * (0.5 + 0.5 * grow + 0.25 * t), 0.5 * (r - 0.5), Color(_bit, _bit.a * (1.0 - t * t) * k), i % 2 == 1)
+		if age < d.bits_life:
+			_bits(at, i, age)
+	var ang := lean + d.wobble * wob * sin(age * 62.0) * exp(-age * 8.0)
+	var h := length * d.archers.crowd.size.y * d.stuck_part.size.y / d.archers.crowd.size.x
+	_shots.quad(d.arrow_cell, Transform2D(Vector2.DOWN.rotated(-ang).angle(), at), Rect2(-up, -h * 0.5, up, h), Color(d.stuck_tint, a),
+		Rect2(d.stuck_part.position, Vector2(d.stuck_part.size.x, d.stuck_part.size.y)))
+
+
+## 튀어 올랐다 떨어지는 눈·흙 조각 셋.
+func _bits(at: Vector2, i: int, age: float) -> void:
+	var t := age / d.bits_life
+	for k in 3:
+		var r := fposmod(i * 0.754878 + k * 0.569840, 1.0)
+		var v := Vector2((r - 0.5) * 260.0, -120.0 - 130.0 * fposmod(r * 7.0, 1.0))
+		_lines.quad(at + v * age + Vector2(0.0, 520.0 * age * age), Vector2(16.0 + 10.0 * r, 6.0 + 3.0 * r) * (1.0 - 0.5 * t), (v + Vector2(0.0, 1040.0 * age)).angle(), Color(_bit, 1.0 - t * t))
+
+
+func _air(u: float) -> void:
+	_lines.open()
+	_shots.open()
+	for i in _due.size():
+		var left := _due[i] - u
+		if left > 0.0 and _gone[i] == 1 and _at[i] != Vector2.INF:
+			_falling(_at[i], _len[i], _lean[i], 1.0 - left / _fall[i])
+	for one: Array in aims.values():
+		var left: float = one[1] - u
+		if left > 0.0 and left <= d.fall_time.x:
+			_falling(one[0], d.aim_len, deg_to_rad(d.lean_base_deg), 1.0 - left / d.fall_time.x)
+	for shot: Array in row.flying(u, pin(-1), _size):
+		_dart(shot[0], shot[1], d.arrow_len.y, 1.0, shot[2])
+	_lines.flush(show._cv, d.streak_tex)
+	show.stamps += _shots.flush(show._cv)
+
+
+## f = 떨어진 몫 (0 → 1, 점점 빠르게).
+func _falling(at: Vector2, length: float, lean: float, f: float) -> void:
+	var dir := Vector2.DOWN.rotated(-lean)
+	_dart(at - dir * d.fall_height * (1.0 - pow(f, 1.4)), dir, length, minf(f * 4.0, 1.0))
+
+
+## 나는 화살 하나: 촉이 tip, 뒤로 붓 꼬리 (갈라진 털이 화살 쪽, 끝이 뾰족하게 뒤로).
+func _dart(tip: Vector2, dir: Vector2, length: float, a: float, grown: float = 1.0) -> void:
+	var k := length / d.arrow_len.y
+	var tail := d.streak * Vector2(k * grown, sqrt(k))
+	_lines.quad(tip - dir * (length * 0.55 + tail.x * 0.5), tail, dir.angle() + PI, Color(d.streak_color, d.streak_color.a * a))
+	var h := length * d.archers.crowd.size.y * d.arrow_part.size.y / d.archers.crowd.size.x
+	_shots.quad(d.arrow_cell, Transform2D(dir.angle(), tip), Rect2(-length, -h * 0.5, length, h), Color(1, 1, 1, a), d.arrow_part)
 
 
 ## 차례 앞서 그 띠에 그늘이 차오르고 맞은 뒤 걷힌다.
-func _paint_shade(u: float, v: Rect2) -> void:
-	if d.shade_tex == null:
-		return
-	_shade.open()
+func _paint_shade(u: float) -> void:
+	var o := view().position
 	for k in _times.size():
 		var age := u - _times[k]
-		var a := 0.0
-		if age < 0.0:
-			a = clampf(1.0 - (-age) / d.shade_lead, 0.0, 1.0)
-		elif age < 0.35:
-			a = 1.0 - age / 0.35
+		var a := clampf(1.0 + age / d.shade_lead, 0.0, 1.0) if age < 0.0 else 1.0 - age / 0.35
 		if a <= 0.0:
 			continue
 		var b := ArrowRainPlan.band(d, k)
-		var y := v.position.y + (b.x + b.y) * 0.5 * v.size.y
-		var hgt := (b.y - b.x) * v.size.y * 1.1
-		var col := Color(d.shade_color.r, d.shade_color.g, d.shade_color.b, d.shade_color.a * a)
+		var y := o.y + (b.x + b.y) * 0.5 * _size.y
 		for c in 9:
-			_shade.quad(Vector2(v.position.x + (c + 0.5) / 9.0 * v.size.x, y), Vector2(v.size.x / 9.0 * 2.6, hgt), 0.0, col)
-	_shade.flush(show._cv, d.shade_tex)
+			_shade.quad(Vector2(o.x + (c + 0.5) / 9.0 * _size.x, y), Vector2(_size.x / 9.0 * 4.2, (b.y - b.x) * _size.y * (1.1 + 0.25 * sin(c * 2.4))), 0.5 * sin(c * 1.7), Color(d.shade_color, d.shade_color.a * a))
 
 
 func _hero() -> Vector2:
