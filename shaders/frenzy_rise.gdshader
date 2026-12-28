@@ -19,7 +19,7 @@ uniform float seconds = 0.0;
 uniform float level = 1.0;
 uniform float shell = 0.0;
 uniform float burst = 0.0;
-// 혀 (1 = 핥는 혀, 0에 가까우면 먹 테 없이 위로 스러지는 가는 줄기 — 시마즈).
+// 혀 (1 = 핥는 혀, 0에 가까우면 먹 테 없이 위로 스러지는 가는 줄기. 시마즈는 그 사이: 옅은 테의 넓은 혀, 밑이 들쭉날쭉).
 uniform float tongue = 1.0;
 // 자리마다 솟는 키가 다른 정도 (거인은 크게).
 uniform float jag = 0.6;

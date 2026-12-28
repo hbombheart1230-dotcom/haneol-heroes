@@ -40,7 +40,7 @@ static func thrust(parent: Node, k: BossFrenzySkillData, from: Vector2, aim: Vec
 		var off := (1.0 if i % 2 == 0 else -1.0) * VfxRng.range_f(0.1, 0.5) * width * 0.5 * point(s)  # 칼금 양옆에서 번갈아
 		var px := k.scar_tall * VfxRng.range_f(0.8, 1.35) * lerpf(0.45, 1.0, point(s)) * lerpf(0.62, 1.0, absf(way.y))
 		fx._rows.append({"at": from + way * length * s + nor * off, "delay": when(s, DRAW.x) + 0.03 + VfxRng.f() * 0.05, "px": px, "way": way, "off": off,
-			"lean": signf(off) * nor.x * lerpf(0.22, 0.5, point(s))})  # 불은 늘 화면 위로: 세로로 찌르면 칼금에서 바깥위로 갈라져 솟는다
+			"lean": signf(off) * nor.x * lerpf(0.15, 0.36, point(s))})  # 불은 늘 화면 위로: 세로로 찌르면 칼금에서 바깥위로 갈라져 솟는다
 	return fx._light(parent, k)
 
 
@@ -70,7 +70,7 @@ static func cone(parent: Node, k: BossFrenzySkillData, origin: Vector2, aim: Vec
 
 ## 순수: 찌른 띠의 너비 몫. 몸 쪽 한 점에서 금세 판정 띠 너비로 굵어져 그대로 가다가 끝에서 한 점으로 모인다 (창끝).
 static func point(s: float) -> float:
-	return sqrt(clampf(s / 0.16, 0.0, 1.0)) * pow(1.0 - clampf((s - 0.55) / 0.45, 0.0, 1.0), 0.85)
+	return sqrt(clampf(s / 0.16, 0.0, 1.0)) * pow(1.0 - clampf((s - 0.55) / 0.45, 0.0, 1.0), 1.0)
 
 
 ## 순수: 길의 s 몫에 칼끝이 닿는 때 (빠르게 나가 끝에서 느려진다).

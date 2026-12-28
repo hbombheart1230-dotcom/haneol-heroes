@@ -33,7 +33,7 @@ float coil(float p, vec4 c) {
 vec2 loosed(float p, vec4 c) {
 	float env = sqrt(clamp(0.2 + p / 0.25, 0.0, 1.0)) * pow(1.0 - clamp((p - 0.55) / 0.45, 0.0, 1.0), 0.8);
 	float y = c.x * 0.64 * env + 0.12 * sin(p * 9.0 - t * 20.0 + c.z * 25.0) * (1.0 - p);
-	y = mix(y, 0.8 * env * (1.0 - 0.35 * abs(c.x)) * sin(coil(p, c)), smoothstep(0.03, 0.11, t));  // 뻗은 뒤에는 앞으로 휘감긴다 (곧은 줄이 나란하면 돌기둥·나무껍질)
+	y = mix(y, 0.62 * env * (1.0 - 0.3 * abs(c.x)) * sin(coil(p, c)), smoothstep(0.03, 0.11, t));  // 뻗은 뒤에는 앞으로 휘감긴다 (곧은 줄이 나란하면 돌기둥·나무껍질)
 	return vec2(mix(-70.0, size.x, p), y * size.y);
 }
 
@@ -70,11 +70,12 @@ void vertex() {
 		float wide = mix(0.8, 0.24, sqrt(abs(c.x))) * (0.8 + 0.4 * c.w) * size.y;
 		float body = pow(1.0 - u, 0.55) * smoothstep(0.0, 0.5, u);  // 꼬리는 줄마다 엇갈려 가늘게 빠진다
 		push = 1.0 - smoothstep(0.08, 0.35, t);
-		gone = smoothstep(0.18, 0.5, t);
+		gone = smoothstep(0.22, 0.52, t);
 		float wrap = smoothstep(0.03, 0.11, t);
 		wide *= mix(1.0, 0.5 + 1.0 * abs(cos(coil(p, c))), wrap);  // 앞을 지날 때 넓고 돌아설 때 가늘다
-		wide *= mix(1.0, mod(abs(c.x) * 8.0 + 0.5, 3.0) > 2.0 ? 0.0 : 1.05, smoothstep(0.05, 0.13, t));  // 줄을 덜어 사이로 바닥이 비친다
+		wide *= mix(1.0, mod(abs(c.x) * 8.0 + 0.5, 3.0) > 2.0 ? 0.0 : 1.2, smoothstep(0.05, 0.13, t));  // 줄을 덜어 사이로 바닥이 비친다
 		pos = at + n * v * wide * body * (1.0 - 0.35 * gone);
+		pos.y = clamp(pos.y, -size.y, size.y);  // 판정 띠 밖으로 나가지 않는다
 	} else {
 		float r = fract(c.z * 17.3 + part * 0.37);
 		float r2 = fract(c.y * 31.7 + part * 0.61);

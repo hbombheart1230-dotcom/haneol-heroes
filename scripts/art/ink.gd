@@ -73,12 +73,12 @@ static func pool(canvas: CanvasItem, radius: float, color: Color) -> void:
 
 ## 무게감 그림자: 번진 옅은 가장자리 + 진한 먹 속 (발이 땅을 누르는 느낌). alpha = 속 진하기. 그림 판 하나라 매 프레임 할당 없음.
 ## F3 (사용자: "그림자가 너무 단순해서 무게감·질감이 없다"): 단색 다각형 대신 먹 번짐 판(InkPaint.WASH)을 납작하게 두 겹 —
-## 넓고 옅게 번진 가장자리 + 좁고 진한 속. 납작함·두 겹 크기·진하기는 CombatFeelData (shadow_*).
+## 넓고 옅게 번진 가장자리 + 좁고 진한 속. soft(대장)면 겹치지 않고 번짐 한 장(pool). 납작함·두 겹 크기·진하기는 CombatFeelData (shadow_*).
 static func weight_shadow(canvas: CanvasItem, center: Vector2, radius: float, alpha: float, xf: Transform2D = Transform2D.IDENTITY, soft: bool = false) -> void:
 	var f := Feedback.feel_data()
 	canvas.draw_set_transform_matrix(xf * Transform2D(0.0, Vector2(1.0, f.shadow_squash), 0.0, center))
 	if soft:
-		pool(canvas, radius * f.shadow_soft_scale, Color(INK, alpha))
+		pool(canvas, radius * f.shadow_soft_scale, Color(INK, minf(alpha * 1.25, 1.0)))  # 겹치던 두 겹만큼 진하게
 		canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		return
 	InkPaint.wash(canvas, Vector2.ZERO, radius * f.shadow_soft_scale, Color(INK, alpha * f.shadow_soft_alpha))

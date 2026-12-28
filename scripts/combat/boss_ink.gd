@@ -126,7 +126,7 @@ static func draw_ring(e: Enemy, center: Vector2, shadow_r: float) -> void:
 	e.draw_set_transform(center, 0.0, Vector2(1.0, SQUASH))  # 그림자(Ink.weight_shadow)와 같은 납작한 바닥 원
 	var shade := Color(data().outline_color, a * data().shade_alpha)
 	if e.data.is_boss:
-		Ink.pool(e, shadow_r * r.x * data().shade_scale, shade)  # 계단지지 않게 (34)
+		Ink.pool(e, shadow_r * r.x * data().shade_scale, Color(shade, minf(shade.a * 1.25, 1.0)))  # 계단지지 않게 (34)
 	else:
 		InkPaint.wash(e, Vector2.ZERO, shadow_r * r.x * data().shade_scale, shade)
 	e.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
