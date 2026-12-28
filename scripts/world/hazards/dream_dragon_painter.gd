@@ -26,6 +26,7 @@ var _wash := PackedFloat32Array()
 var _whole := PackedInt32Array()
 var _pts := PackedVector2Array()
 var _cols := PackedColorArray()
+var _shade := PackedColorArray()
 var _size := Vector2.ZERO  # 처음 화면 크기: 오죽 뿌리는 땅에 (줌이 바뀌어도 안 미끄러지게)
 
 
@@ -50,21 +51,21 @@ func paint(part: int) -> void:
 	if a <= 0.0:
 		return
 	reds.look()
-	_place(u)
+	_place(u, a)
 	if part != AllyShow.Part.FIRE:
-		_body(a, d.shadow_color, Vector2(0, d.shadow_drop), -1)
+		_body(_shade, Vector2(0, d.shadow_drop), -1)
 		_bamboo(u, true)
-		_body(a, Color.WHITE, Vector2.ZERO, 1)
+		_body(_cols, Vector2.ZERO, 1)
 		if _head_under:
 			_head(u, a * _pale[0])
 	if reds.tops(part):
 		_bamboo(u, false)
-		_body(a, Color.WHITE, Vector2.ZERO, 0)
+		_body(_cols, Vector2.ZERO, 0)
 		if not _head_under:
 			_head(u, a * _pale[0])
 
 
-func _place(u: float) -> void:
+func _place(u: float, a: float) -> void:
 	if _posed_at == u:
 		return
 	_posed_at = u
@@ -88,6 +89,14 @@ func _place(u: float) -> void:
 		var side := (way[maxi(i - FINE, 0)] - way[mini(i + FINE, last)]).normalized().orthogonal() * _half[i]
 		_pts[i * 2] = way[i] + side
 		_pts[i * 2 + 1] = way[i] - side
+		var k := i / FINE
+		var w := _wash[i]
+		var c := Color(w, w, w, a * lerpf(_pale[k], _pale[mini(k + 1, _pale.size() - 1)], float(i % FINE) / FINE))
+		_cols[i * 2] = c
+		_cols[i * 2 + 1] = c
+		c = Color(d.shadow_color, d.shadow_color.a * c.a)
+		_shade[i * 2] = c
+		_shade[i * 2 + 1] = c
 
 
 ## 때와 상관없는 몸 띠의 몫. 비늘은 머리에서 잰 거리로 이어 늘어나지 않는다.
@@ -96,6 +105,7 @@ func _weave() -> void:
 	var step := d.body_len / last
 	_pts.resize((last + 1) * 2)
 	_cols.resize((last + 1) * 2)
+	_shade.resize((last + 1) * 2)
 	for i in last + 1:
 		var t := float(i) / last
 		var u := InkDragonFx.skin_u(i * step, d.skin_px / InkDragonFx.SKIN_RUN, step)
@@ -103,35 +113,22 @@ func _weave() -> void:
 		_half.append(plan.half(t))
 		_wash.append(wash(t))
 		if i > 0:
-			_whole.append_array(_row(i))
-
-
-func _row(i: int) -> PackedInt32Array:
-	var o := i * 2
-	return PackedInt32Array([o - 2, o - 1, o + 1, o - 2, o + 1, o])
+			var o := i * 2
+			_whole.append_array([o - 2, o - 1, o + 1, o - 2, o + 1, o])
 
 
 ## 등뼈를 따라 휜 몸. layer: -1 = 통째(그림자), 0 = 위 층 마디, 1 = 아래 층 마디.
-func _body(a: float, col: Color, shift: Vector2, layer: int) -> void:
+func _body(cols: PackedColorArray, shift: Vector2, layer: int) -> void:
 	var idx := _whole
-	if layer >= 0 and _under.has(1 - layer):  # 층이 갈릴 때만 제 줄을 고른다
-		if not _under.has(layer):
-			return
+	if layer >= 0 and _under.has(1 - layer):  # 층이 갈릴 때만 제 마디를 고른다
 		idx = PackedInt32Array()
-		for i in range(1, _half.size()):
-			if _under[(i - 1) / FINE] == layer:
-				idx.append_array(_row(i))
+		for k in _under.size() - 1:
+			if _under[k] == layer:
+				idx.append_array(_whole.slice(k * FINE * 6, (k + 1) * FINE * 6))
 		if idx.is_empty():
 			return
-	var most := _pale.size() - 1
-	for i in _half.size():
-		var k := i / FINE
-		var c := col * _wash[i]
-		c.a = col.a * a * lerpf(_pale[k], _pale[mini(k + 1, most)], float(i % FINE) / FINE)
-		_cols[i * 2] = c
-		_cols[i * 2 + 1] = c
 	show._cv.draw_set_transform(view().position + shift)
-	RenderingServer.canvas_item_add_triangle_array(show._cv.get_canvas_item(), idx, _pts, _cols, _skin, PackedInt32Array(), PackedFloat32Array(), d.body_tex.get_rid())
+	RenderingServer.canvas_item_add_triangle_array(show._cv.get_canvas_item(), idx, _pts, cols, _skin, PackedInt32Array(), PackedFloat32Array(), d.body_tex.get_rid())
 	show._cv.draw_set_transform(Vector2.ZERO)
 	show.stamps += 1
 
@@ -155,13 +152,9 @@ static func wash(t: float) -> float:
 ## 머리: 갈기 → 머리 → 수염. 왼쪽을 볼 때는 위아래를 뒤집은 머리로 바뀐다: 갈기는 넘어가고, 머리는 곧장 아래를 보는 틀에 크기 그대로 바뀐다 (누르면 종잇장처럼 납작했다, 35).
 func _head(u: float, a: float) -> void:
 	var at := plan.spine[0] + view().position
-	var soon := plan.on(plan.head_way(u + 1.0 / d.roll_rate)).x.normalized().x  # 넘어가는 시간의 절반만큼 앞의 쪽: 곧장 아래를 볼 때 넘어가 턱이 위로 간 채 돌지 않는다
-	if _rolled_at == INF:
-		_goal = 1.0 if soon >= 0.0 else -1.0
-		_roll = _goal
-	elif absf(soon) > 0.05:  # 곧장 내려오는 동안 오락가락하지 않게
-		_goal = signf(soon)
-	_roll = move_toward(_roll, _goal, maxf(u - _rolled_at, 0.0) * d.roll_rate) if _rolled_at != INF else _roll
+	var now := tilt(plan, u, u - _rolled_at, _roll, _goal)
+	_roll = now.x
+	_goal = now.y
 	_rolled_at = u
 	var turn := Transform2D(plan.face.angle() + 0.13 * sin(u * 8.3), at)
 	var xf := turn * Transform2D(Vector2(1, 0), Vector2(0, _roll if absf(_roll) > 0.08 else 0.08 * _goal), Vector2.ZERO)
@@ -173,14 +166,25 @@ func _head(u: float, a: float) -> void:
 	var w := d.head_width
 	var h := w * d.head_tex.get_height() / d.head_tex.get_width()
 	_ink.open()
-	var head := (turn * upright(_roll)).translated(plan.face * 40.0 * k)
+	var flat := turn * upright(_roll)
+	var head := flat.translated(plan.face * 40.0 * k)
 	_ink.edge(head * Vector2(-0.62 * w, -0.52 * h), head * Vector2(-0.62 * w, 0.48 * h), 0.0, Color(1, 1, 1, a), false)
 	_ink.edge(head * Vector2(0.38 * w, -0.52 * h), head * Vector2(0.38 * w, 0.48 * h), 1.0, Color(1, 1, 1, a), true)
 	show.stamps += _ink.flush(show._cv, d.head_tex)
 	_ink.open()
 	for j in 2:
-		_hair(xf, Vector2(118.0, -26.0 + 60.0 * j) * k, 250.0 - 35.0 * j, 4.5, 2.6, u, j * 2.4, 6.2 + j * 1.7, 46.0, a)
+		_hair(flat, Vector2(118.0, -26.0 + 60.0 * j) * k, 250.0 - 35.0 * j, 4.5, 2.6, u, j * 2.4, 6.2 + j * 1.7, 46.0, a)
 	show.stamps += _ink.flush(show._cv, d.hair_tex)
+
+
+## 순수: 이번 틀의 (넘어간 정도, 넘어갈 쪽). 넘어가는 시간의 절반만큼 앞의 쪽을 봐서, 곧장 아래를 볼 때 가운데를 지난다 (돈 뒤 턱이 위로 간 채 남지 않는다). step < 0 = 처음.
+static func tilt(p: DreamDragonPlan, u: float, step: float, roll: float, goal: float) -> Vector2:
+	var soon := p.on(p.head_way(u + 1.0 / p.d.roll_rate)).x.normalized().x
+	if step < 0.0:
+		return Vector2.ONE * (1.0 if soon >= 0.0 else -1.0)
+	if absf(soon) > 0.05:  # 곧장 내려오는 동안 오락가락하지 않게
+		goal = signf(soon)
+	return Vector2(move_toward(roll, goal, step * p.d.roll_rate), goal)
 
 
 ## 순수: 넘어가는 정도 roll(-1..1)일 때 머리의 위아래. 누르지 않고 가운데에서 한 번에 바뀐다.

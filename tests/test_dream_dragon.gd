@@ -163,3 +163,22 @@ func test_head_turns_at_full_size() -> void:
 		assert_float(xf.y.length()).override_failure_message("넘어감 %.1f" % roll).is_equal(1.0)
 		if absf(roll) > 0.05:
 			assert_float(xf.y.y).is_equal(signf(roll))
+
+
+## 돈 뒤 머리가 거꾸로(턱이 위로) 남지 않고, 굽이마다 한 번만 바뀐다 (35).
+func test_head_is_upright_after_each_turn() -> void:
+	const PAINTER := preload("res://scripts/world/hazards/dream_dragon_painter.gd")
+	for view in VIEWS:
+		var p := _plan()
+		p.size = view
+		var now: Vector2 = PAINTER.tilt(p, -1.35, -1.0, 0.0, 1.0)
+		var flips := 0
+		for k in range(1, 78):
+			var was := now.x
+			var u := -1.35 + k * TICK
+			now = PAINTER.tilt(p, u, TICK, now.x, now.y)
+			flips += 1 if (was >= 0.0) != (now.x >= 0.0) else 0
+			p.pose(u, FAR)
+			if absf(p.face.x) > 0.35:
+				assert_bool(PAINTER.upright(now.x).y.y == signf(p.face.x)).override_failure_message("화면 %s 때 %.2f 거꾸로" % [view, u]).is_true()
+		assert_int(flips).override_failure_message("화면 %s" % view).is_equal(3)
