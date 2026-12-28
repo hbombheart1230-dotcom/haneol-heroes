@@ -111,7 +111,7 @@ func choose(a: AutoAttack, nodes: Array, far: float) -> Node2D:
 	var old := RangedAim.nearest_rule(a, nodes, far)
 	if old is Enemy and is_thing(old as Enemy):
 		return old
-	var h := held(a.player, d)
+	var h := held(a.player, d, d.aim_reach > 0.0)  # 멀리 치는 영웅은 화면 끝을 살짝 넘나드는 적을 놓지 않는다
 	if _left_sec > 0.0:
 		nodes = nodes.filter(func(n: Variant) -> bool: return not is_same(n, _left_big))
 	if mode(d) == Mode.MELEE_REACH:
@@ -134,10 +134,29 @@ func choose(a: AutoAttack, nodes: Array, far: float) -> Node2D:
 			return h
 	if n == null:
 		n = first(a, nodes, d.ranged_range, true)
+	far = maxf(far, seen_reach(a.player, d))
 	if n == null and far > d.ranged_range:
 		n = first(a, nodes, far, false)  # 사거리 밖은 가장 가까운 적 (사용자 12-23)
 	n = _same(a, n)
+	if n == null and d.aim_reach > 0.0:
+		n = unseen(from, nodes, d.aim_reach)
 	return n if n or old is Enemy else old  # Enemy가 아닌 것(시험용 마디)은 예전 규칙
+
+
+## 보이는 적을 겨누는 끝 (BasicAttackData.aim_reach_seen). 화면을 모르면(시험·시뮬) 화면 밖과 같은 거리까지만.
+static func seen_reach(p: Player, d: BasicAttackData) -> float:
+	return d.aim_reach_seen if d.aim_reach_seen <= d.aim_reach or view_of(p, d).has_area() else d.aim_reach
+
+
+## 보이는 적이 없을 때: 화면 밖의 가장 가까운 적. 방금 치던 적이 비슷하게 가까우면 그대로 (두 적 사이를 오가지 않게).
+func unseen(from: Vector2, nodes: Array, reach: float) -> Enemy:
+	var near := nodes.filter(func(x: Variant) -> bool: return is_instance_valid(x) and x is Enemy and AimView.fights(x as Enemy))
+	var best := _best(near, from, reach, Vector2.ZERO, 0.0, Rect2(), -2.0)
+	if best and is_instance_valid(struck) and struck != best and near.has(struck) and seen(struck, from, Rect2()):
+		var gap := struck.global_position.distance_to(from)
+		if gap <= minf(reach, best.global_position.distance_to(from) * AimKeepData.get_default().same_mult):
+			return struck
+	return best
 
 
 ## 첫 대상: 앞쪽 우선 점수 × 등급 값이 가장 낮은 보이는 적 (답 물체 빼고).
@@ -154,7 +173,7 @@ func _same(a: AutoAttack, n: Enemy) -> Enemy:
 		return n
 	var d := a.stats()
 	var from := a.player.global_position
-	if not seen(last, from, view_of(a.player, d)):
+	if not seen(last, from, view_of(a.player, d, d.aim_reach > 0.0)):
 		return n
 	var to := last.global_position - from
 	if n == null:
@@ -163,6 +182,8 @@ func _same(a: AutoAttack, n: Enemy) -> Enemy:
 	var ref := RangedAim.ref_dir(a.player)
 	if not d.use_ranged and to.length() > d.melee_range:
 		return n
+	if d.aim_reach > 0.0 and n.global_position.distance_to(from) > d.ranged_range:  # 둘 다 멀다: 거리로만
+		return last if to.length() <= n.global_position.distance_to(from) * AimKeepData.get_default().same_mult else n
 	return last if to.length() <= d.ranged_range \
 		and _score(to, ref, pen) <= _score(n.global_position - from, ref, pen) * AimKeepData.get_default().same_mult else n
 

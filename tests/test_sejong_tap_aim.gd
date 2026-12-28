@@ -101,5 +101,132 @@ func test_tap_on_far_enemy_actually_releases_toward_it() -> void:
 		assert_float(d.x).is_less(-0.9)
 
 
-func test_auto_attack_still_ignores_far_enemy() -> void:
-	assert_array(_released_shots(Vector2(-800, 0), false)).is_empty()
+## 33 (사용자 12-28 "세로 끝까지"): 저절로 나가는 평타도 aim_reach까지. 그 밖은 그대로 안 쏜다.
+func test_auto_attack_reaches_aim_reach_and_no_further() -> void:
+	var r := SEJONG.attack.aim_reach
+	assert_float(r).is_greater_equal(900.0)
+	assert_array(_released_shots(Vector2(-r + 20.0, 0), false)).is_not_empty()
+	assert_array(_released_shots(Vector2(-r - 60.0, 0), false)).is_empty()
+
+
+## 글자가 겨눈 끝까지 정말 날아간다 (화면 밖에서는 수명이 다하면 사라지므로).
+func test_letter_flies_the_whole_reach() -> void:
+	var d := SEJONG.attack
+	assert_float(d.ranged_speed).is_equal(1600.0)
+	assert_float(d.ranged_speed * d.ranged_lifetime).is_greater_equal(d.aim_reach)
+	for id in ["yi_sun_sin", "gwanggaeto", "shin_saimdang"]:
+		assert_float((load("res://data/heroes/%s.tres" % id) as HeroData).attack.aim_reach).override_failure_message(id).is_equal(0.0)
+
+
+## 카메라가 있는 판: [영웅의 평타, 보이는 화면].
+func _seen_rig() -> Array:
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	p.hero = SEJONG
+	add_child(p)
+	p.set_physics_process(false)
+	p.facing = Vector2.UP
+	var cam: Camera2D = auto_free(Camera2D.new())
+	add_child(cam)
+	cam.make_current()
+	await get_tree().process_frame
+	var a: AutoAttack = auto_free(AutoAttack.new())
+	a.player = p
+	a.data = SEJONG.attack
+	a.projectile_scene = PROJECTILE_SCENE
+	a.projectile_parent = self
+	add_child(a)
+	a.set_physics_process(false)
+	return [a, CameraView.settled_rect(get_viewport())]
+
+
+func _foe(at: Vector2, change := Callable()) -> Enemy:
+	var e: Enemy = ENEMY_SCENE.instantiate()
+	e.data = SOLDIER.duplicate()
+	if change.is_valid():
+		change.call(e.data)
+	add_child(auto_free(e))
+	e.set_physics_process(false)
+	e.global_position = at
+	return e
+
+
+## 사용자 12-28 "안보여도 쳐 그냥 감으로": 보이는 적이 먼저, 없으면 화면 밖의 가장 가까운 적.
+func test_seen_foe_first_then_nearest_unseen() -> void:
+	var rig: Array = await _seen_rig()
+	var a: AutoAttack = rig[0]
+	var v: Rect2 = rig[1]
+	assert_bool(v.has_area()).is_true()
+	var off := _foe(Vector2(v.end.x + 80.0, 0))
+	var off_far := _foe(Vector2(v.position.x - 200.0, 0))
+	var on := _foe(Vector2(0, v.position.y + 10.0))  # 화면 맨 위, 화면 밖 적보다 멀 수 있다
+	assert_object(RangedAim.target(a, [off, off_far, on])).is_same(on)
+	assert_object(RangedAim.target(a, [off_far, off])).is_same(off)
+	assert_object(RangedAim.target(a, [_foe(Vector2(v.end.x + SEJONG.attack.aim_reach, 0))])).is_null()
+
+
+## 전장 끝에 서면 카메라가 막혀 반대쪽 화면 끝이 900보다 멀다: 보이는 적은 거기까지 (aim_reach_seen).
+func test_seen_foe_is_reached_past_aim_reach() -> void:
+	var rig: Array = await _seen_rig()
+	var a: AutoAttack = rig[0]
+	var v: Rect2 = rig[1]
+	a.player.global_position = Vector2(0, v.end.y - 5.0)
+	var top := _foe(Vector2(0, v.position.y + 5.0))
+	assert_float(top.global_position.distance_to(a.player.global_position)).is_less(SEJONG.attack.aim_reach_seen)
+	assert_object(RangedAim.target(a, [top])).is_same(top)
+
+
+## 코앞의 적을 두고 멀리 쏘지 않는다 (등 뒤여도).
+func test_close_foe_before_far_ones() -> void:
+	var rig: Array = await _seen_rig()
+	var a: AutoAttack = rig[0]
+	var v: Rect2 = rig[1]
+	var close := _foe(Vector2(0, 90))
+	assert_object(RangedAim.target(a, [_foe(Vector2(0, v.position.y + 10.0)), _foe(Vector2(v.end.x + 60.0, 0)), close])).is_same(close)
+
+
+## 싸우러 오지 않는 것은 안 보이면 안 친다: 박힌 대장, 솟는 중, 무적 틈, 필살을 모으느라 선 대장.
+func test_unseen_foe_that_is_not_coming_is_left_alone() -> void:
+	var rig: Array = await _seen_rig()
+	var a: AutoAttack = rig[0]
+	var v: Rect2 = rig[1]
+	var at := Vector2(v.end.x + 80.0, 0)
+	var fixed := _foe(at, func(d: EnemyData) -> void:
+		d.is_boss = true
+		d.move_speed = 0.0)
+	var rising := _foe(at)
+	rising.set_meta(SpawnEntry.RISE_META, 0.5)
+	var safe := _foe(at)
+	safe.phase_invuln = 1.0
+	var gathering := _foe(at, func(d: EnemyData) -> void: d.is_boss = true)
+	gathering.set_meta(BossBreakCheck.UNTIL, EnemyAttack.now_sec() + 5.0)
+	for e in [fixed, rising, safe, gathering]:
+		assert_object(RangedAim.target(a, [e])).is_null()
+	assert_object(RangedAim.target(a, [_foe(at, func(d: EnemyData) -> void: d.is_boss = true)])).is_not_null()  # 다가오는 대장은 친다
+
+
+## 치던 적이 화면 끝을 살짝 넘나들어도 다른 적으로 튀지 않는다.
+func test_foe_on_the_edge_keeps_the_aim() -> void:
+	var rig: Array = await _seen_rig()
+	var a: AutoAttack = rig[0]
+	var v: Rect2 = rig[1]
+	var edge := _foe(Vector2(v.end.x - 5.0, 0))
+	var other := _foe(Vector2(0, v.position.y + 20.0))
+	a.keep.commit(a.player, a.data, edge)
+	for x in [-5.0, 15.0, -5.0, 25.0]:
+		edge.global_position.x = v.end.x + x
+		assert_object(RangedAim.target(a, [edge, other])).is_same(edge)
+
+
+## 기술의 겨누기는 그대로: 화면 밖 적은 고르지 않는다.
+func test_skills_still_need_a_seen_foe() -> void:
+	var rig: Array = await _seen_rig()
+	var a: AutoAttack = rig[0]
+	var v: Rect2 = rig[1]
+	var boss := _foe(Vector2(v.end.x + 80.0, 0), func(d: EnemyData) -> void: d.is_boss = true)
+	a.keep.commit(a.player, a.data, boss)
+	assert_object(a.keep.held(a.player, a.data)).is_null()
+	assert_bool(AimKeep.nobody_seen(a.player, a.data, [boss])).is_true()
+	assert_float(SEJONG.attack.ranged_range).is_equal(600.0)
