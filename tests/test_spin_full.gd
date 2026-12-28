@@ -5,7 +5,7 @@ const SETS := ["chochungdo", "deulkkot", "mukpodo"]
 const FULL := "res://data/enemies/draw/chochung_mid/mantis_spin.tres"
 
 
-func _set(at: String) -> EliteBrushData:
+func _brush(at: String) -> EliteBrushData:
 	return load("res://data/vfx/element/elite/%s.tres" % at) as EliteBrushData
 
 
@@ -14,7 +14,7 @@ func test_full_turn_picks_the_turn_stroke() -> void:
 	var part := d.duplicate() as EnemyAttackData
 	part.angle_degrees = 150.0
 	for at: String in SETS:
-		var b := _set(at)
+		var b := _brush(at)
 		assert_object(EliteBrush.led(b, d)).is_same(b.turn)
 		assert_object(EliteBrush.led(b, part)).is_same(b.cone)
 
@@ -31,7 +31,7 @@ func test_turn_covers_all_round_without_closing() -> void:
 	var to: Node2D = auto_free(Node2D.new())
 	add_child(to)
 	for at: String in SETS:
-		var s := _set(at).turn
+		var s := _brush(at).turn
 		var fx := ElementStrokeFx.cone(to, s, Vector2.ZERO, Vector2.DOWN, 210.0, 360.0, 1.0, 1)[0]
 		assert_float(fx.half * 2.0).is_greater_equal(TAU)
 		assert_float(fx.radius * (fx.spiral_out - fx.spiral_in)).is_greater(20.0)
