@@ -83,7 +83,7 @@ func _fight(d: EnemyData) -> Dictionary:
 				big_at = now
 		if a.state != EnemyAttack.State.WINDUP and e.health.damageable:
 			open += DT
-	assert_int(player.get_node("Health").current).is_equal(player.get_node("Health").max_health)  # 다 피했다
+	assert_int(player.get_node("Health").current).is_equal(player.get_node("Health").max)  # 다 피했다
 	e.free()
 	return out
 
@@ -125,3 +125,40 @@ func test_he_stands_and_can_be_hit_while_resting() -> void:
 		assert_int(e.attack.state).is_equal(EnemyAttack.State.RECOVER)
 	assert_bool(e.health.damageable).is_true()
 	assert_float(e.global_position.distance_to(at)).is_less(20.0)
+
+
+## 갑옷이 깨져 회복이 끊기고 다음 공격을 재촉받아도, 내려친 뒤 2.4초 안에는 새 예고가 없다.
+func test_a_break_does_not_cut_the_rest_short() -> void:
+	var e := sp.spawn_at(RAID, Vector2(300, 0))
+	e.set_physics_process(false)
+	for i in 600:
+		now += DT
+		if e.attack.windup_left() < 0.1:
+			player.global_position = e.global_position + Vector2(-320, 0)
+		e._physics_process(DT)
+		if e.attack.strikes > 0:
+			break
+	assert_int(e.attack.strikes).is_equal(1)
+	e.attack.cancel()
+	var t := 0.0
+	while t < 5.0 and e.attack.state != EnemyAttack.State.WINDUP:
+		now += DT
+		t += DT
+		player.global_position = e.global_position + Vector2(-100, 0)
+		e.attack.hurry(0.2)
+		e._physics_process(DT)
+	assert_float(t).is_between(2.35, 4.5)
+
+
+## 성질의 고리(발 걸기·한 발 더)가 뛰어들기에 붙어 와도 꾸러미를 지나면 없다. 빠른 베기의 고리는 그대로.
+func test_no_trait_link_after_the_leap() -> void:
+	var src: Array = []
+	for a: EnemyAttackData in RAID.patterns:
+		var c := a.duplicate() as EnemyAttackData
+		c.follow_up = RAID.patterns[1].duplicate()
+		c.follow_up.set_meta(TraitLink.META, true)
+		c.follow_gap = 0.3
+		src.append(c)
+	var out := CommanderKit.shape(src, CommanderKit.Tier.ELITE, CommanderKit.data(), 2)
+	assert_object((out[0] as EnemyAttackData).follow_up).is_null()
+	assert_object((out[1] as EnemyAttackData).follow_up).is_not_null()

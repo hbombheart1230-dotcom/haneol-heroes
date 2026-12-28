@@ -112,7 +112,7 @@ static func retrait(a: Variant) -> Variant:
 		return a
 	var kept: Array = x.get_meta(TraitLink.KEPT)
 	x.remove_meta(TraitLink.KEPT)
-	if x.follow_up == null:
+	if x.follow_up == null and not x.kit_no_read:  # 숨을 고르는 공격 뒤에는 성질의 고리도 없다
 		x.follow_up = kept[0]
 		x.follow_gap = kept[1]
 	return x
