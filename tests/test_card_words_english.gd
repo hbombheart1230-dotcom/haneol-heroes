@@ -124,3 +124,19 @@ func test_cards_draw_the_card_english() -> void:
 		assert_int(big.size()).override_failure_message(String(u.id)).is_between(1, 2)
 		assert_str(" ".join(big)).override_failure_message(String(u.id)).is_equal(Loc.t(u.word, Loc.CARD))
 		assert_object(hangul.search(" ".join(big))).override_failure_message(String(u.id)).is_null()
+
+
+## 고를 수 있는 패의 글에는 숫자가 없다: 큰 말·한 줄, 고른 뒤 떠오르는 첫 줄 (37). "+12%" 같은 셈은 화면에서 읽히지 않는다.
+func test_no_figures_on_the_cards() -> void:
+	var digits := RegEx.create_from_string("[0-9%]")
+	var pool: Array = (load("res://data/upgrades/filler_cards.tres") as FillerCards).cards.duplicate()
+	for h: String in HEROES:
+		pool.append_array((load("res://data/heroes/%s.tres" % h) as HeroData).upgrade_pool.upgrades)
+	var n := 0
+	for u: UpgradeDef in pool:
+		if u.weight <= 0.0:
+			continue  # 옛 패: 손에 안 나온다
+		n += 1
+		for s: String in [u.word, u.line, u.top_word, u.description.split("\n")[0], u.top_description.split("\n")[0]]:
+			assert_bool(digits.search(s) != null).override_failure_message("%s: %s" % [u.id, s]).is_false()
+	assert_int(n).is_greater(30)
