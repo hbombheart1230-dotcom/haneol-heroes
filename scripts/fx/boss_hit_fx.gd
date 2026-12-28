@@ -312,7 +312,7 @@ func hit(at: Vector2, radius: float, inner: float = 0.0, wait: float = 0.0, by: 
 		_light.put(Transform2D(0.0, Vector2(r, r * d.squash) * 1.9, 0.0, at), _now, -wait, 0, 2.0, d.peak_time + 0.08, d.peak_time + 0.08)
 		_peak.put(Transform2D(0.0, Vector2(r, r * d.squash), 0.0, at), _now, -wait, 0, VfxRng.f(), d.peak_time + 0.01, d.peak_time + 0.01)
 	if _cracks:
-		_cracks.put(Transform2D(0.0, Vector2(radius, radius * d.squash) * d.crack, 0.0, at), _now, -wait,
+		_cracks.put(Transform2D(0.0, Vector2(radius, radius * d.squash) * d.crack, 0.0, at), _now, d.crack_early - wait,
 			VfxRng.range_i(0, int(GwStormMesh.SETS[&"big_crack" if d.crack_hot else &"crack"]) - 1), 1.0 if d.crack_hot else 0.0, d.crack_life, d.crack_life)
 	if _dust:
 		_puffs.append(Vector4(at.x, at.y, radius, _now + wait - EARLY))

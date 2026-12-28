@@ -234,6 +234,11 @@ func tip() -> float:
 	return StrokeReveal.progress(age(), data.draw_on)
 
 
+## 밀려 나간 몫 (반지름 배율): push_from → 1, 그어지는 동안. 안 미는 획은 늘 1.
+func pushed() -> float:
+	return lerpf(data.push_from, 1.0, tip()) if data and data.push_from > 0.0 else 1.0
+
+
 ## 꼬리가 간 몫 (tail_chase만큼 늦게 앞끝을 뒤쫓음, 0이면 제자리).
 func tail() -> float:
 	return StrokeReveal.progress(age() - data.tail_chase, data.draw_on) if data.tail_chase > 0.0 else 0.0
@@ -271,7 +276,7 @@ func _arc(p: float) -> Vector2:
 	if lead > 0.0:  # 좁고 먼 부채: 몸 앞 → 바깥 끝으로 터져 나감
 		return Vector2.from_angle(dir.angle() + side * lerpf(-lead, lead, p)) * radius * lerpf(0.06, 1.0, p)
 	var a := dir.angle() + shift + moved(p) + side * lerpf(-half, half, p)
-	return Vector2.from_angle(a) * radius * lerpf(spiral_in, spiral_out, p if early <= 0.0 else smoothstep(0.0, early, p))
+	return Vector2.from_angle(a) * radius * pushed() * lerpf(spiral_in, spiral_out, p if early <= 0.0 else smoothstep(0.0, early, p))
 
 
 ## 영웅 둘레 굵기 배율: clear_r 안은 clear_k, 그 바깥 1.5배까지 부드럽게 1로 (hero_at = INF면 1).
@@ -345,8 +350,8 @@ func _build(h0: float, h: float) -> void:
 	var arc := line_len <= 0.0 and data.straighten <= 0.0 and lead <= 0.0 and early <= 0.0
 	var a0 := dir.angle() + shift + moved(0.0) - side * half
 	var a1 := moved(1.0) - moved(0.0) + side * half * 2.0
-	var r0 := radius * spiral_in
-	var r1 := radius * (spiral_out - spiral_in)
+	var r0 := radius * pushed() * spiral_in
+	var r1 := radius * pushed() * (spiral_out - spiral_in)
 	var tag := Color(data.tint, 1.0) if _solid else data.tint
 	if _cols.size() != (segs + 1) * 2 or _cols[0] != tag:
 		_cols.resize((segs + 1) * 2)
@@ -360,7 +365,7 @@ func _build(h0: float, h: float) -> void:
 	_uvs.clear()
 	for i in segs + 1:
 		var u := float(i) / segs
-		var q := lerpf(h0, h, u)
+		var q := lerpf(h0, h, u) if data.push_from <= 0.0 else 0.5 + (u - 0.5) * h
 		var at: Vector2
 		var tan: Vector2
 		if arc:

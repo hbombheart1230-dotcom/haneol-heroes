@@ -24,7 +24,14 @@ static func led(b: EliteBrushData, d: EnemyAttackData) -> ElementStrokeData:
 		return b.turn if b.turn and d.angle_degrees >= FULL_TURN else b.cone
 	if d.kind == K.SLAM:
 		return b.slam if stomps(d) else null
+	if shoves(b, d):
+		return b.shove
 	return b.push if d.kind == K.SHOCKWAVE and b.push_moves.has(BossElementFx.move_id(d)) else null
+
+
+## 한쪽으로 미는 밀쳐내기인가 (순수, 36). 뽑는 기술은 이름이 draw_name에만 있다.
+static func shoves(b: EliteBrushData, d: EnemyAttackData) -> bool:
+	return d.kind == K.SHOCKWAVE and b.shove != null and (b.shove_moves.has(BossElementFx.move_id(d)) or b.shove_moves.has(d.draw_name))
 
 
 ## 몸·무기로 땅을 내려치는가 (순수): 부르기·자세, 제 그림이 있는 것, 하늘에서 떨어지는 것(추·침·깃대), 여러 자리에 내리는 비는 아님.
@@ -83,7 +90,7 @@ static func _follow(e: Enemy, fx: ElementStrokeFx, d: EnemyAttackData, full: flo
 ## 몸이 밀리거나 겨눔이 돌면 획도 같이.
 static func _pose(e: Enemy, fx: ElementStrokeFx, d: EnemyAttackData) -> void:
 	fx.global_position = e.attack.target_point if d.kind == K.SLAM else e.global_position
-	if d.kind == K.CONE and e.attack.aim_dir != Vector2.ZERO:
+	if (d.kind == K.CONE or fx.data.push_from > 0.0) and e.attack.aim_dir != Vector2.ZERO:
 		fx.dir = e.attack.aim_dir.normalized()
 
 
@@ -104,6 +111,8 @@ static func _cast(e: Enemy, d: EnemyAttackData, s: ElementStrokeData) -> Array[E
 	if d.kind == K.CONE:
 		return ElementStrokeFx.cone(f.fx, s, e.global_position, e.attack.aim_dir, d.radius, d.angle_degrees,
 			float(d.sweep_side) if d.sweep_side != 0 else BossElementFx.next_side(e), tier)
+	if s.push_from > 0.0:
+		return ElementStrokeFx.cone(f.fx, s, e.global_position, e.attack.aim_dir, d.radius, 360.0, 1.0, tier)
 	return ElementStrokeFx.ring(f.fx, s, e.attack.target_point if d.kind == K.SLAM else e.global_position, e.attack.aim_dir, d.radius, d.ring_inner, tier)
 
 
@@ -132,7 +141,7 @@ static func strike(e: Enemy, d: EnemyAttackData) -> bool:
 	if s:
 		var ok := _land(e, d, s)
 		if d.kind == K.SHOCKWAVE:
-			_answer(e, d, b.push_hit, e.global_position, d.radius, 0.0)
+			_answer(e, d, null if shoves(b, d) else b.push_hit, e.global_position, d.radius, 0.0)
 		elif d.kind == K.SLAM:
 			_answer(e, d, b.slam_hit, e.attack.target_point, d.radius, 0.0)
 		return ok

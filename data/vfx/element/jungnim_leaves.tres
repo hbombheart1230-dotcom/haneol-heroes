@@ -31,6 +31,7 @@
 [ext_resource type="Resource" path="res://data/vfx/flow/jungnim_claw_cut.tres" id="claw_cut"]
 [ext_resource type="Resource" path="res://data/vfx/flow/jungnim_scythe.tres" id="own_cut"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/jungnim_hero/slash.png" id="t_slash"]
+[ext_resource type="Resource" path="res://data/vfx/flow/elite_leaf_palette.tres" id="hit_tone"]
 
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
@@ -193,6 +194,7 @@ spin = 1.5
 
 [resource]
 script = ExtResource("1_set")
+hit_tone = ExtResource("hit_tone")
 elite = ExtResource("elite")
 frenzy = ExtResource("frenzy_el")
 frenzy_ring = Color(0.36, 0.7, 0.38, 1)
