@@ -89,6 +89,8 @@ enum Kind { NONE, SEALS, FAR, REFLECT, HOOK, BANNERS, COUNTER, LOB, VINE, LURE, 
 @export var wrap_min_px: float = 200.0
 ## 돌 자리: 시작할 때 이 반지름 둘레가 전장 안에 들도록 대장이 물러선다 (끝에 붙어 있을 때).
 @export var wrap_room_px: float = 235.0
+## 걸어 둔 채 던지는 돌 (PilsalLassoThrows, 33). 비면 서 있기만.
+@export var lasso_throw: LassoThrowData
 @export_group("숨죽이기 (STILL, PilsalStillAnswer)")
 ## 갈다합 (12-22 사용자 '추천'): 창 열고 still_from초부터 손을 떼고 still_sec초 이어서 가만히 있으면 겨냥을 놓치고 활시위가 끊어짐.
 ## 움직이거나 치거나 내닫거나 기술을 쓰면 처음부터. 밀려난 것·저절로 나가는 공격은 어긴 것이 아니다 (저절로 나가는 공격은 아예 멈춘다).

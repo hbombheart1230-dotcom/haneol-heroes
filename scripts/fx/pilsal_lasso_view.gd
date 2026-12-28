@@ -83,6 +83,15 @@ func tug(n: int) -> void:
 		fb.add_trauma(0.3, Vector2(1, 0))
 
 
+## 대장이 밧줄을 확 당긴다 (던지는 사이, 33): 줄이 팽팽히 떨고 발밑에 흙이 인다. 영웅은 안 끌린다.
+func yank() -> void:
+	_taut = 0.4
+	_burst(legs.feet(), 3, 34.0)
+	if Feedback.instance:
+		Feedback.instance.play(&"mat_brush", 0.0, 0.7)
+		Feedback.instance.add_trauma(0.14)
+
+
 func _hero() -> Player:
 	return MetaRef.valid(boss.target) as Player if is_instance_valid(boss) else null  # 밧줄이 걷히는 사이 대장이 사라질 수 있음
 

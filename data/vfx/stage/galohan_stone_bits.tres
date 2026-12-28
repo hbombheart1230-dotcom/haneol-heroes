@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="FlowBurstData" format=3]
+
+; 갈로한이 던진 돌이 깨진 조각 (33): 던진 바위(rock_a)와 같은 마른 흙빛, 작고 빨리 진다.
+[ext_resource type="Script" path="res://scripts/data/flow_burst_data.gd" id="1_b"]
+[ext_resource type="Resource" path="res://data/vfx/flow/soil_palette.tres" id="pal"]
+
+[resource]
+script = ExtResource("1_b")
+palette = ExtResource("pal")
+fire = false
+shards = 11
+sparks = 0
+shard_px = Vector2(8, 20)
+shard_color = Color(0.55, 0.45, 0.35, 1)
+shard_edge = Color(0.8, 0.69, 0.53, 1)
+shard_dark = Color(0.24, 0.17, 0.12, 1)
+spread = 1.6
+reach = Vector2(0.35, 1.05)
+up = Vector2(160, 380)
+gravity = 1300.0
+shard_life = 0.6
