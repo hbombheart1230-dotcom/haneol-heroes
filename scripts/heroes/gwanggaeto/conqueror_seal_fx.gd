@@ -30,6 +30,7 @@ var _gold_to := 0.0
 var _last := false  # 쾅이 왔다
 var _t := 0.0      # 마지막으로 눌린 뒤
 var _born := 0.0   # 쓴 뒤
+var ground: GwQuakeGround  # 이 옥새가 찍힌 땅: 옥새가 걷히면 그 밑의 금이 드러난다
 var _slam: SealSlamFx
 var _tex: Texture2D
 var _mat: ShaderMaterial
@@ -45,12 +46,13 @@ static func stamp(ctx: SkillContext, d: SkillVfxData, center: Vector2, k: float,
 		if k > 0.0 and not others.is_empty():
 			return null  # 그 사이 다른 자리에 새로 썼다: 앞 기술의 남은 쿵이 옥새를 도로 옮기지 않는다
 		for old in others:
+			old._leave()
 			old.queue_free()
 		live = ConquerorSealFx.new()
 		live.center = center
 		live.size = size_at(d, level)
 		live._tex = d.decal
-		ctx.add_to_world(live, center)  # 갈라짐의 한가운데 그대로)
+		ctx.add_to_world(live, center)  # 갈라짐의 한가운데 그대로
 	live.press(k)
 	return live
 
@@ -134,7 +136,21 @@ func _show() -> void:
 	_mat.set_shader_parameter("fill", gold())
 	_mat.set_shader_parameter("flash", (1.0 - clampf(_t / FLASH, 0.0, 1.0)) if _last else 0.0)
 	_mat.set_shader_parameter("cool", clampf((_t - COOL_AT) / COOL, 0.0, 1.0))
-	_mat.set_shader_parameter("fade", clampf((_t - STAY) / FADE, 0.0, 1.0))
+	var gone := clampf((_t - STAY) / FADE, 0.0, 1.0)
+	_mat.set_shader_parameter("fade", gone)
+	if gone > 0.0 and is_instance_valid(ground):
+		ground.seal_gone(gone)
+
+
+func _exit_tree() -> void:
+	_leave()
+
+
+## 땅을 놓는다: 비워 둔 네모에 금이 돌아온다. 같은 자리에 새로 찍을 때는 새 옥새가 비우기 전에.
+func _leave() -> void:
+	if is_instance_valid(ground):
+		ground.seal_gone(1.0)
+	ground = null
 
 
 ## 셰이더를 판 시작에 미리 굽는다 (GwStorm).

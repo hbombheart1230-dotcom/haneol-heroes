@@ -51,7 +51,7 @@ vec2 glyph(vec2 q) {
 	}
 	float wide = 1.0 - smoothstep(0.12, 0.3, q.y);
 	float side = max(abs(q.x) - 0.1, 0.0);
-	return vec2(sign(q.x) * (min(abs(q.x), 0.1) + side * mix(1.0, 0.6, wide)), q.y * (q.y < 0.0 ? 0.76 : 1.0));
+	return vec2(sign(q.x) * (min(abs(q.x), 0.1) + side * mix(1.0, 0.6, wide)), q.y * (q.y < 0.0 ? 0.82 : 1.0));
 }
 
 vec4 seal(vec2 p) {

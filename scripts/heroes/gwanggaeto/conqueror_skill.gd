@@ -188,6 +188,7 @@ func _ground(ctx: SkillContext, center: Vector2, k: float) -> void:
 		var seal := ConquerorSealFx.stamp(ctx, stamp_vfx, center, k, vfx_level)
 		if ground and seal:
 			ground.seal(seal.size)
+			seal.ground = ground
 
 
 ## 앞 쿵: 고리 하나 + 흔들림.

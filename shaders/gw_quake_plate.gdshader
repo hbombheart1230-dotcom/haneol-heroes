@@ -19,6 +19,7 @@ uniform float core = 2.1;                  // 가운데 판의 틈은 첫 쿵부
 uniform float power = 1.0;                 // 단계
 uniform float hold = 0.55;                 // 마지막 쿵 뒤 이만큼 버티고 판마다 따로 사라진다
 uniform float seal = 0.0;                  // 가운데에 찍힌 옥새의 반 변 px: 그 안에는 금이 없고, 금은 옥새 네모에서 바깥으로 뻗는다
+uniform float seal_gone = 0.0;             // 옥새가 걷힌 몫: 걷히는 만큼 그 밑의 금이 드러난다 (빈 네모가 남지 않게)
 uniform float loose = 0.0;                 // 1 = 번지는 땅의 칸 (GwQuakeCells와 같은 셈). 0장·완성·깊은 옥새는 0 = 29의 칸 그대로
 uniform float cell = 86.0;                 // 판 하나의 크기 px
 uniform vec4 pit : source_color = vec4(0.075, 0.045, 0.028, 1.0);
@@ -141,7 +142,8 @@ void fragment() {
 			bool on = far < min(0.86 + 0.1 * ra, front);  // 끝은 둥근 테가 아니라 판 모양대로 들쭉날쭉
 			bool next = far_b < min(0.86 + 0.1 * rb, front);
 			if (on) {
-				float bare = seal > 0.0 ? smoothstep(seal * 0.93, seal * 1.02, max(abs(px.x), abs(px.y)) + 9.0 * (ra - 0.5)) : 1.0;  // 0 = 옥새 밑
+				float bare = seal > 0.0 ? smoothstep(seal * 0.93, seal * 1.02, max(abs(px.x), abs(px.y)) + 9.0 * (ra - 0.5)) : 1.0;
+				bare = max(bare, seal_gone);  // 0 = 옥새 밑
 				float up = swell(far) * bare;
 				float bucked = max(buck(far), kick(length(px + a.xy - sink_at))) * bare;
 				float lift = bucked;

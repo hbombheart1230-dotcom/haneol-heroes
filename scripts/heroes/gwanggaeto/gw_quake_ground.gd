@@ -87,6 +87,12 @@ func lean_to(at: Vector2, time: float) -> void:
 ## 한가운데에 한 변 side의 옥새가 찍혔다: 그 안은 비우고, 금은 옥새 네모에서 바깥으로 뻗는다.
 func seal(side: float) -> void:
 	(material as ShaderMaterial).set_shader_parameter("seal", side * 0.5)
+	seal_gone(0.0)
+
+
+## 옥새가 걷힌 몫 (1 = 다 걷혔다).
+func seal_gone(k: float) -> void:
+	(material as ShaderMaterial).set_shader_parameter("seal_gone", k)
 
 
 ## 갈라진 채 sec초 더 남는다 (짝패 무너지는 땅).
