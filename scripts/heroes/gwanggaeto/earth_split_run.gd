@@ -42,7 +42,8 @@ func _aim() -> void:
 		var tried := PackedVector2Array()
 		for i in skill.rift_lines:
 			tried.append(face.rotated(deg_to_rad((i - (skill.rift_lines - 1) * 0.5) * skill.rift_fan + t)))
-		var n := BeatHits.alive(StrongestFoe.in_sight(_on(tried))).filter(func(en: Enemy) -> bool: return (en.data == null or en.data.auto_target) and not EnemyLeap.is_hidden(en)).size()  # 화면 밖 적·쓰러진 적·숨은 적·목책 쪽으로는 안 돈다
+		var n := BeatHits.alive(StrongestFoe.in_sight(_on(tried))).filter(func(en: Enemy) -> bool: return (en.data == null or en.data.auto_target) and not EnemyLeap.is_hidden(en) \
+				and en.global_position.distance_to(center) - SkillContext.edge_of(en) > skill.reach()).size()  # 화면 밖 적·쓰러진 적·숨은 적·목책 쪽으로는 안 돈다. 원에 닿는 적은 어차피 맞으니 안 센다
 		if n > most:
 			most = n
 			ways = tried

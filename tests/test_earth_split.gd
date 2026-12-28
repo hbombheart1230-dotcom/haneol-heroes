@@ -77,6 +77,17 @@ func test_lines_turn_a_little_toward_foes() -> void:
 	assert_float(absf(run.ways[1].angle_to(Vector2.RIGHT))).is_less_equal(deg_to_rad(24.1))
 
 
+## 원에 닿는 적은 어차피 맞는다: 그쪽으로 돌다가 멀리 있는 적을 놓치지 않는다 (검토 12-28).
+func test_foes_the_circle_reaches_do_not_turn_the_lines() -> void:
+	var q := _q()
+	var far := _foe(Vector2(320, 0), SOLDIER)
+	for a: float in [23.0, 25.0]:
+		_foe(Vector2.from_angle(deg_to_rad(a)) * (q.reach() - 44.0), SOLDIER)
+	var run := EarthSplitRun.new(q, ctx, Vector2.ZERO)
+	_play(run)
+	assert_int(_n(far)).is_equal(1)
+
+
 func test_cancel_stops_the_lines() -> void:
 	var q := _q()
 	var far := _foe(Vector2(330, 0), SOLDIER)
