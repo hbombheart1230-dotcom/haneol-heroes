@@ -8,7 +8,7 @@ extends SceneTree
 ## 만든 뒤 동작을 다리뼈까지 다시 옮기고(retarget_res.gd), 그다음에 rigid_patch.gd (팔·무기).
 ##   godot --headless --path . -s res://tools/bake/leg_rig.gd -- fg_forest_brave [gu_yan_wall_archer ...]
 ## 원본에서 다시 가공할 때(pack_model이 이 도구를 부르지 않는다): pack_model → leg_rig → retarget_res(동작마다) → rigid_patch 순서. 빠뜨리면 다리뼈가 없다.
-## 말 탄 여진 기마·몰이꾼(fg_rider·fg_driver)은 가공된 모델에 rigid_patch를 다시 돌리지 않는다: 작업의 "Hips" 항목이 말 다리를 엉덩이뼈로 되돌린다.
+## 여진 기마(fg_rider)는 가공된 모델에 rigid_patch를 다시 돌리지 않는다: 작업의 "Hips" 항목이 말 다리를 엉덩이뼈로 되돌린다.
 
 const RW := preload("res://tools/bake/rigid_weapon.gd")
 const DONE := &"leg_rigged"
