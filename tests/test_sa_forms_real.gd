@@ -3,7 +3,9 @@ extends GdUnitTestSuite
 ## 대장은 매화 없이는 완성보다 세지 않고, 매화와 함께면 조금 세다 (풀벌레 너프 역사, 메인 12-26).
 
 const Rig := preload("res://tests/hero_dps_rig.gd")
+const Ttk := preload("res://tests/hero_boss_ttk.gd")
 const SECS := 45.0
+const HOME := {"waegun_commander": "hansan_1592", "boss_general": "manchuria_395"}  ## 대장전 (매화)은 이 전장의 진짜 체력으로: 큰 나비의 체력 12% 상한이 걸려야 터지는 횟수가 보인다 (12-28)
 const FULL := {&"critter_more": 3, &"critter_long": 3, &"major_butterflies": 1, &"ink_dmg": 3, &"ink_long": 3, &"ink_splash": 1}
 const FOES := {"떼": ["waegun_soldier"], "섞임": ["waegun_commander"], "대장": ["waegun_commander", "boss_general"], "정예": ["elite_warrior_captain"]}
 
@@ -25,7 +27,11 @@ func _fight(ground: String, foe: String, form: StringName, plum: bool, run_seed:
 		for i in int(cards.get(u.id, 0)):
 			b.apply(u)
 	var d := (load("res://data/enemies/%s.tres" % foe) as EnemyData).duplicate() as EnemyData
-	d.max_hp = 10000000
+	var real := ground == "대장" and plum
+	if real:
+		d = Ttk.boss_for(HOME[foe], load("res://data/heroes/shin_saimdang.tres")).duplicate() as EnemyData
+	else:
+		d.max_hp = 10000000
 	if ground in ["떼", "섞임", "다섯"]:
 		var troop := (load("res://data/enemies/waegun_soldier.tres") as EnemyData).duplicate() as EnemyData
 		troop.max_hp = 10000000
@@ -34,13 +40,15 @@ func _fight(ground: String, foe: String, form: StringName, plum: bool, run_seed:
 	var e: Enemy = null
 	var big := [0]  # 벌레가 중장·대장·정예에게 준 피해
 	if not ground in ["떼", "다섯"]:
-		e = rig.enemy(d, Vector2(0, -120))
+		e = rig.enemy(d, Vector2(0, -90.0 - 60.0 * fmod(run_seed * 0.618034, 1.0)).rotated(1.2 * (fmod(run_seed * 0.754878, 1.0) - 0.5)) if real else Vector2(0, -120))
 		rig.list.append(e)
 		e.health.damaged.connect(func(_a: Node, _b: int, _c: int, _d: int, _e: float, applied: int) -> void:
 			big[0] += applied if rig.src.begins_with("1번") or rig.src.begins_with("3번") else 0)
 	rig.run(SECS, func() -> void:
 		if e:
-			BossShake.tick(e))
+			BossShake.tick(e)
+			if real:
+				e.health.current = e.health.max)
 	var bugs := 0
 	var ink := 0
 	for k: String in rig.tally:

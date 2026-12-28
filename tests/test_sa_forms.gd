@@ -214,6 +214,7 @@ func test_boss_shakes_the_wave_and_the_bites_wait_for_the_plum() -> void:
 		await get_tree().physics_frame
 	assert_int(int(boss.get_meta(&"n"))).is_equal(CritterForms.PREY)  # 둘째 입 전에 떨쳐 낸다
 	assert_float(CritterPile.held(player, boss)).is_equal(tap.prey_hold)  # 입마다가 아니라 물결에 한 번 (12-28)
+	assert_int(CritterPile.slam(ctx)).is_equal(0)  # 물결 하나만으로는 매화의 문턱에 못 닿는다
 	CritterForms.start(tap, ctx)
 	for i in 10:
 		await get_tree().physics_frame

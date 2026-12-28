@@ -53,3 +53,9 @@ func test_stagger_open_needs_the_rule() -> void:  # 사임당이 아니면 창�
 func test_slam_lands_after_the_launch() -> void:  # 매화를 낸 뒤 나비는 slam_delay 뒤에 내리꽂는다 (그림이 날아오를 틈)
 	var r := _rule()
 	assert_float(r.slam_delay).is_between(0.35, 0.45)
+
+
+func test_one_prey_wave_never_fills_the_threshold_twice() -> void:  # 한 놈 물기: 입마다 쌓아 한 물결로 문턱을 넘기던 것 (대장에게 완성의 두 배, 12-28)
+	var tap := (load("res://data/heroes/shin_saimdang.tres") as HeroData).kit.tap as CritterSkill
+	assert_float(tap.prey_hold).is_greater(0.0)
+	assert_float(tap.prey_hold / tap.bites_base).is_less(tap.pile.pile_need * 2.0)
