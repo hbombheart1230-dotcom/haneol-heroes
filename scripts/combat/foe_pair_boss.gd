@@ -77,6 +77,8 @@ static func may_start(p: FoePairs) -> bool:
 	var hero := MetaRef.valid(p.sp.target) as Node2D
 	if hero == null or shut(boss) or BossHush.big_tell(boss) or not BossEscort.resting(boss.attack):
 		return false
+	if FightSense.on_screen(p.sp, p.herder.global_position, p.data.boss_edge) == 0:  # 화면 끝에 걸친 몰이가 안 보이는 데서 쏘지 않게
+		return false
 	if BossFarWind.blowing(boss) or BossChaseDash.velocity_of(boss) != Vector2.INF:  # 끄는 바람·쫓아 내닫는 중
 		return false
 	if boss.global_position.distance_to(hero.global_position) > p.data.ambush.length * 0.85 or p.herder.global_position.distance_to(hero.global_position) > reach_of(p, p.herder):
