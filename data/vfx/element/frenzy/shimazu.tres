@@ -15,8 +15,8 @@ light = Color(1, 0.78, 0.42, 1)
 sparks = 0.0
 flow = 1.6
 lean = 0.12
-streak = 1.5
-tongue = 0.55
+streak = 2.1
+tongue = 0.25
 
 [resource]
 script = ExtResource("1_fe")
