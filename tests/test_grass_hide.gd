@@ -178,3 +178,17 @@ func test_flung_over_grass_stays_clear() -> void:
 	p.hinder.fling(Vector2.ZERO, 0.0, Vector2.ZERO, 0.0)
 	g._physics_process(DT)
 	assert_float(view.modulate.a).is_equal_approx(GRASS.hidden_alpha, 0.001)
+
+
+## 숨은 채 장치를 새로 깔면 (다음 구역) 비친 몸이 남지 않는다 (37).
+func test_leaving_the_zone_while_hidden_clears_the_view() -> void:
+	var g := _setup()
+	var hz := g.host
+	var view := Node2D.new()
+	view.name = "PlayerView"
+	hz.player.add_child(view)
+	hz.player.global_position = Vector2(GRASS.patches[0].x, GRASS.patches[0].y)
+	g._physics_process(DT)
+	assert_float(view.modulate.a).is_equal_approx(GRASS.hidden_alpha, 0.001)
+	hz.setup([] as Array[StageHazardData])
+	assert_float(view.modulate.a).is_equal(1.0)

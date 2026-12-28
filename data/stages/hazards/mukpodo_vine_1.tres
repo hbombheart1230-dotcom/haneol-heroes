@@ -6,3 +6,5 @@
 [resource]
 script = ExtResource("1_grass")
 patches = PackedVector3Array(415, -101, 165, -5, 81, 165, -355, 470, 165)
+; 흰 종이 바닥 (37): 반쯤 비치면 흰 옷의 사임당이 바닥에 묻혔다.
+hidden_alpha = 0.85
