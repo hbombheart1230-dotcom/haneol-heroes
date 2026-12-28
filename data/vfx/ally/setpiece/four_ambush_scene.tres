@@ -1,26 +1,59 @@
 [gd_resource type="Resource" script_class="AmbushSceneData" format=3]
 
-; 4군 1443 숲 매복 (33, 메인 12-28): 양옆 풀숲 → 숨 멈춤 → 조선 군사 열여덟이 튀어나와 한 명씩 찌르고 반대쪽으로. 새 그림 없음 (있는 3D를 쪽빛으로 구움, 풀은 만주 풀포기).
+; 4군 1443 매복 (33 → 35, 메인 12-28): 양옆 숨는 곳 → 숨 멈춤 → 조선 군사 열둘이 튀어나와 한 명씩 베고 칼을 메고 반대쪽으로.
+; 군사는 새 그림 셋(칼·창·큰 칼, Codex image_gen) — 적 몸을 물들인 옛 시트는 안 쓴다. 숨는 곳은 구역 바닥에 맞게 있던 소품으로: 자작나무 숲 = 풀, 진성 공사장 = 목책·재목, 여진 마을 = 가죽 틀·재목.
 [ext_resource type="Script" path="res://scripts/data/ambush_scene_data.gd" id="1_a"]
 [ext_resource type="Script" path="res://scripts/data/set_piece_crowd_data.gd" id="2_cd"]
-[ext_resource type="Texture2D" path="res://assets/sprites/ally_joseon_ambush/ambush.png" id="3_men"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ally_joseon_ambush/raiders.png" id="3_men"]
 [ext_resource type="Texture2D" path="res://assets/vfx/ink_wash.png" id="4_sh"]
 [ext_resource type="Texture2D" path="res://assets/vfx/brush_line.png" id="5_cut"]
-[ext_resource type="Texture2D" path="res://assets/props/manchuria/grass.png" id="6_bush"]
+[ext_resource type="Texture2D" path="res://assets/props/manchuria/grass.png" id="6_grass"]
+[ext_resource type="Script" path="res://scripts/data/ambush_cover_data.gd" id="7_cv"]
+[ext_resource type="Texture2D" path="res://assets/props/gyeongbok/palisade_stand.png" id="8_pal"]
+[ext_resource type="Texture2D" path="res://assets/props/four_garrisons/timber_pile.png" id="9_tim"]
+[ext_resource type="Texture2D" path="res://assets/props/four_garrisons/hide_rack.png" id="10_hide"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/element/earth_dust.png" id="11_dust"]
 
 [sub_resource type="Resource" id="Crowd"]
 script = ExtResource("2_cd")
 tex = ExtResource("3_men")
-cells = Vector2i(12, 2)
+cells = Vector2i(12, 3)
 first_cell = 0
-frames = 12
-fps = 26.0
-count = 18
-size = Vector2(215, 215)
-foot = Vector2(0.5, 0.88)
+frames = 4
+fps = 13.0
+count = 12
+size = Vector2(212, 166)
+foot = Vector2(0.45, 0.93)
 uneven_size = 0.06
 uneven_fps = 0.2
 uneven_speed = 0.22
+
+[sub_resource type="Resource" id="Grass"]
+script = ExtResource("7_cv")
+pics = Array[Texture2D]([ExtResource("6_grass")])
+tall = PackedFloat32Array(118)
+sink = PackedFloat32Array(0.05)
+tint = Color(0.66, 0.7, 0.46, 1)
+grows = true
+sway = 0.13
+kick = 0.4
+inset = 34.0
+
+[sub_resource type="Resource" id="Fort"]
+script = ExtResource("7_cv")
+pics = Array[Texture2D]([ExtResource("8_pal"), ExtResource("9_tim")])
+tall = PackedFloat32Array(150, 118)
+sink = PackedFloat32Array(0.06, 0.03)
+tint = Color(0.86, 0.82, 0.78, 1)
+inset = 44.0
+
+[sub_resource type="Resource" id="Village"]
+script = ExtResource("7_cv")
+pics = Array[Texture2D]([ExtResource("10_hide"), ExtResource("9_tim")])
+tall = PackedFloat32Array(128, 104)
+sink = PackedFloat32Array(0.03, 0.03)
+tint = Color(0.8, 0.76, 0.74, 1)
+inset = 44.0
 
 [resource]
 script = ExtResource("1_a")
@@ -28,5 +61,5 @@ hold = 0.033
 crowd = SubResource("Crowd")
 shadow = ExtResource("4_sh")
 cut_tex = ExtResource("5_cut")
-bush_tex = ExtResource("6_bush")
-dust_tex = ExtResource("4_sh")
+covers = Array[ExtResource("7_cv")]([SubResource("Grass"), SubResource("Fort"), SubResource("Village")])
+dust_tex = ExtResource("11_dust")

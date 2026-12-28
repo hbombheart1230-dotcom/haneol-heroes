@@ -21,12 +21,11 @@ func test_damage_and_call_values_stay() -> void:
 	assert_float(EVENT.fill_alpha.y).is_equal(0.0)
 
 
-func test_bushes_shake_first_then_hold_breath_then_burst() -> void:
+func test_covers_come_first_then_hold_breath_then_burst() -> void:
 	var d := _d()
 	var burst := EVENT.sweep.strokes[0].from_u
-	assert_float(d.bush_shake).is_equal_approx(0.3, 0.05)
-	assert_float(d.bush_lead - d.bush_shake).override_failure_message("숨 멈춤").is_between(0.15, 0.5)
-	assert_float(EVENT.warn_time + burst - d.bush_lead).override_failure_message("풀숲도 예고 안에서").is_greater(0.0)
+	assert_float(d.cover_lead - AmbushCovers.RISE).override_failure_message("다 들어온 뒤 숨 멈춤").is_between(0.2, 0.6)
+	assert_float(EVENT.warn_time + burst - d.cover_lead).override_failure_message("숨는 곳도 예고 안에서").is_greater(0.0)
 	for m in AmbushPlan.make(d, EVENT.sweep, _foes(), SIZE):
 		assert_float(m.go_u).is_greater(burst - 0.35)
 
@@ -46,7 +45,7 @@ func test_whole_screen_is_swept_from_both_sides() -> void:
 func test_each_foe_gets_a_man_whose_blade_lands_when_it_falls() -> void:
 	var d := _d()
 	var men := AmbushPlan.make(d, EVENT.sweep, _foes(), SIZE)
-	assert_int(men.size()).is_between(16, 20)
+	assert_int(men.size()).is_between(10, 14)
 	assert_int(men.filter(func(m: AmbushPlan.Man) -> bool: return m.side > 0.0).size()).is_equal(men.size() / 2)
 	for p in _foes():
 		var near := men.filter(func(m: AmbushPlan.Man) -> bool: return m.target and m.hit.distance_to(p) < d.stand_off + 10.0)
@@ -90,7 +89,7 @@ func test_hiding_place_follows_the_screen() -> void:
 	assert_vector(AmbushPlan.foot(d, m, m.hit_u, 1.0, lag)).is_equal_approx(m.hit, Vector2.ONE)
 
 
-## 적이 한곳에 몰려도 군사는 서로 34px 넘게 떨어진다 (메인 12-28).
+## 적이 한곳에 몰려도 몸이 위아래로 포개지지 않는다 (35 메인: "탑처럼 쌓이는 것이 제일 나쁩니다"): 같은 세로줄이면 높이가 한 몸 가까이 떨어진다.
 func test_men_keep_apart_even_on_a_tight_crowd() -> void:
 	var d := _d()
 	var foes: Array[Vector2] = [Vector2(170, 180), Vector2(230, 240), Vector2(120, 260), Vector2(480, 200), Vector2(520, 250), Vector2(560, 300)]
@@ -102,8 +101,11 @@ func test_men_keep_apart_even_on_a_tight_crowd() -> void:
 		var push := AmbushPlan.apart(at, d.gap)
 		for i in at.size():
 			for k in range(i + 1, at.size()):
-				var far := (at[i] + Vector2(0, push[i])).distance_to(at[k] + Vector2(0, push[k]))
-				assert_float(far).override_failure_message("u %.2f: %d·%d 사이 %.0f" % [u, i, k, far]).is_greater(34.0)
+				var dx := absf(at[i].x - at[k].x)
+				if dx > d.gap.x * 0.4:
+					continue
+				var far := absf(at[i].y + push[i] - at[k].y - push[k])
+				assert_float(far).override_failure_message("u %.2f: %d·%d 높이 사이 %.0f" % [u, i, k, far]).is_greater(70.0)
 
 
 ## 찌른 군사는 서지 않고 적을 지나쳐 달린다.
@@ -124,5 +126,33 @@ func test_men_differ() -> void:
 	for m in AmbushPlan.make(d, EVENT.sweep, _foes(), SIZE):
 		hits[snappedf(m.hit_u, 0.01)] = true
 		goes[snappedf(m.go_u, 0.005)] = true
-	assert_int(hits.size()).is_greater(9)
-	assert_int(goes.size()).is_greater(9)
+	assert_int(hits.size()).is_greater(6)
+	assert_int(goes.size()).is_greater(6)
+
+
+## 위아래로 이웃한 군사는 늘 다른 사람이다 (칼·창·큰 칼).
+func test_neighbours_are_different_men() -> void:
+	var men := AmbushPlan.make(_d(), EVENT.sweep, _foes(), SIZE)
+	men.sort_custom(func(a: AmbushPlan.Man, b: AmbushPlan.Man) -> bool: return a.hit.y < b.hit.y)
+	for i in range(1, men.size()):
+		assert_int(men[i].body).is_not_equal(men[i - 1].body)
+
+
+## 숨는 곳은 구역 바닥에 맞게 (숲 = 자라는 풀, 공사장·마을 = 밀고 들어오는 것), 적이 선 높이는 비킨다.
+func test_covers_fit_the_zone_and_leave_foes_open() -> void:
+	var d := _d()
+	assert_bool(AmbushCovers.pick(d, 0).grows).is_true()
+	for z in [1, 2]:
+		assert_bool(AmbushCovers.pick(d, z).grows).is_false()
+	assert_object(AmbushCovers.pick(d, 1)).is_not_same(AmbushCovers.pick(d, 2))
+	assert_object(AmbushCovers.pick(d, 9)).is_same(AmbushCovers.pick(d, 2))
+	for c in d.covers:
+		assert_int(c.tall.size()).is_equal(c.pics.size())
+		assert_int(c.sink.size()).is_equal(c.pics.size())
+	var foes := _foes()
+	var at := AmbushCovers.place(d, SIZE, foes)
+	assert_int(at.size()).is_greater_equal(4)
+	for s in at:
+		for p in foes:
+			if (p.x if s.x > 0.0 else SIZE.x - p.x) < 170.0:
+				assert_float(absf(p.y - s.y)).is_greater_equal(d.cover_clear)
