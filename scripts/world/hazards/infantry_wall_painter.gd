@@ -83,8 +83,10 @@ func _floor() -> String:
 func paint(_part: int) -> void:
 	var u: float = show.u
 	var v := view()
-	while _beat < d.steps and u >= beat_u(_beat + 1):  # 북마다 한 번 흔들림
+	var drum := false
+	while _beat < d.steps and u >= beat_u(_beat + 1):  # 북마다 한 번 흔들리고, 디딘 발마다 먼지가 한꺼번에 인다
 		_beat += 1
+		drum = true
 		if Feedback.instance and d.shake > 0.0:
 			Feedback.instance.add_trauma(d.shake, Vector2.UP)
 	var ground := _floor()
@@ -99,9 +101,11 @@ func paint(_part: int) -> void:
 		_gait.at(_cycle(i, u, v.size), d.poses[i % d.poses.size()], AHEAD)
 		var under := _gait.under * sc
 		_step(i, at + under, u, wet)
+		if drum and _gait.grounded:
+			_marks.append(Vector4(at.x + under.x, at.y + under.y, u, 1.0 if wet else 0.0))
 		if not wet:
 			var near := 1.0 - 0.45 * _gait.lift  # 뜨면 작고 옅게
-			_shadows.quad(at + under, d.shadow_size * sc * near, 0.0, Color(d.shadow_color, d.shadow_color.a * near))
+			_shadows.quad(at + under - Vector2(0.0, d.shadow_near * _gait.lift * sc), d.shadow_size * sc * near, 0.0, Color(d.shadow_color, d.shadow_color.a * near))
 		var cs: Vector2 = d.crowd.size * sc
 		var box := Rect2(-d.crowd.foot * cs, cs)
 		var part := Rect2(0, 0, 1, 1)

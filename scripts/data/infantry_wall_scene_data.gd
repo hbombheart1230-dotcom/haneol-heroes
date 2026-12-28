@@ -10,13 +10,14 @@ extends SetPieceSceneData
 @export var row_gap: float = 0.105  ## 줄 간격 (화면 높이 몫, 뒤쪽 = 아래)
 @export var stagger: float = 0.5  ## 홀수 줄이 비켜 선 몫 (칸 폭 대비)
 @export var margin: float = 0.02  ## 화면 양옆 밖으로 넘치는 폭 (화면 폭 몫)
-@export var hop: float = 9.0  ## 두 발이 다 뜬 칸에서 몸이 뜨는 px
+@export var hop: float = 5.0  ## 두 발이 다 뜬 칸에서 몸이 뜨는 px
 @export var steps: int = 3  ## 북 박자 수 (북마다 흔들림)
 @export_range(0.0, 0.3) var lag: float = 0.2  ## 군사마다 발을 늦게 떼는 몫 (한 걸음 시간 대비, 0~이만큼). 앞줄 첫 군사는 판정과 같은 때
 @export var shade: float = 0.16  ## 군사마다 밝기가 어두워지는 폭 (0~이만큼)
 @export var shadow: Texture2D
 @export var shadow_color: Color = Color(0.06, 0.05, 0.04, 0.5)
 @export var shadow_size: Vector2 = Vector2(96, 30)  ## 디딘 발 바로 밑 (뜨면 작고 옅게)
+@export var shadow_near: float = 15.0  ## 뜬 칸의 그림자가 발 쪽(위)으로 다가오는 px (멀면 떠다니는 듯 보인다)
 @export var seed_value: int = 400
 @export var after: float = 0.8
 @export var shake: float = 0.25  ## 북마다 한 번

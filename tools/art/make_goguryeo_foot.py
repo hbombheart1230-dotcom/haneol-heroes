@@ -60,6 +60,13 @@ def legs(im, belt_x, hem, flip, squash):
     if flip:
         low = low.transpose(Image.FLIP_LEFT_RIGHT)
         low = ImageChops.offset(low, 2 * round(belt_x) - low.width + 1, 0)
+        a = np.asarray(low).copy()  # 뒤집은 허벅지가 치마 끝보다 넓으면 모서리가 삐져나온다: 치마 끝 너비에서 비스듬히 넓어지게 깎는다
+        skirt = np.where(np.asarray(im)[hem - 3 : hem, :, 3].max(0) > 90)[0]
+        for y in range(min(low.height, 90)):
+            wide = 0.8 * y - 3
+            a[y, : max(int(skirt[0] - wide), 0), 3] = 0
+            a[y, int(skirt[-1] + wide) + 1 :, 3] = 0
+        low = Image.fromarray(a, "RGBA")
     if squash != 1.0:
         low = low.resize((low.width, round(low.height * squash)), Image.LANCZOS)
     under = Image.new("RGBA", im.size)
