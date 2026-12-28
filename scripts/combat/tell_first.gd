@@ -41,9 +41,9 @@ static func alpha(e: Enemy) -> float:
 	var p := MetaRef.valid(e.target)
 	if p == null or not _first.has(p.get_instance_id()):
 		return 1.0
-	if not _inside(e):
-		return s.first_outside
-	return 1.0 if _soon(e) else s.first_later  # 바로 뒤이어 칠 것은 굵게는 아니어도 옅지 않게
+	if _soon(e):
+		return 1.0  # 곧 칠 것은 굵게는 아니어도 옅지 않게. 밖이어도 그렇다: 옅은 채 떨어지는 자리로 걸어 들어가 맞았다 (12-29 신라 기록)
+	return s.first_later if _inside(e) else s.first_outside
 
 
 ## 시험·촬영: 이번 프레임에 정해 둔 것 버리기.
