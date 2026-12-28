@@ -258,7 +258,7 @@ func test_curtain_spreads_instead_of_bursting() -> void:
 func test_falling_things_land_by_the_strike() -> void:
 	assert_str(FileAccess.get_file_as_string("res://shaders/boss_hit_shot.gdshader")).contains("mix(COLOR.b, COLOR.g, order) * scatter")
 	const FALL := 0.06  # boss_hit_shot.gdshader
-	for id in ["rain_spear", "rain_spear_leaf", "rain_ink", "rain_spit", "spit_land", "ink_splash"]:
+	for id in ["rain_spear", "rain_spear_leaf", "rain_ink", "rain_spit", "spit_land", "ink_splash", "rain_arrow", "rain_arrow_ice", "rain_ball", "rain_flare"]:
 		var h := _hit(id)
 		assert_float(h.shot_lead).override_failure_message(id).is_greater(0.0)
 		var down := 0
@@ -268,8 +268,6 @@ func test_falling_things_land_by_the_strike() -> void:
 			assert_float(land + BossHitExtra.LEAD_ROLL).override_failure_message(id).is_less(0.1)
 		assert_int(down * 2).override_failure_message(id).is_greater(BossHitMesh.SHOTS)
 		assert_float(h.shot_life * 0.62 - BossHitExtra.LEAD).override_failure_message(id).is_between(0.3, 0.45)
-	for id in ["rain_arrow", "rain_arrow_ice", "rain_ball", "rain_flare"]:  # 다른 무대의 비는 아직 그대로
-		assert_float(_hit(id).shot_lead).override_failure_message(id).is_equal(0.0)
 
 
 func _windup(e: Enemy, d: EnemyAttackData, left: float) -> void:
