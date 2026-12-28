@@ -5,6 +5,7 @@ extends Node2D
 ## 눌릴 때마다 발밑 이끼 먼지. 고리도 발밑 흰 줄기도 없다 (29: 가시로 읽혔다). 먼지는 셰이더 하나, 김·바람 줄은 있는 그림 (그리기 둘).
 
 const THRUST := 0.07  ## 들이받기에 걸리는 초 (예고의 맨 끝)
+const BURST_FROM := 0.22  ## 맞는 틀에 이미 퍼져 있는 몫 (37: 0이면 첫 틀의 획이 영웅 몸에 다 가린다)
 const BURST := 0.3  ## 바깥으로 터지는 획이 사는 초
 const GUT := 42.0  ## 배 가운데에서 살가죽까지 (px)
 const BODY := &"boss_fling_body"  # 우두머리 meta: 친 때 (-1 = 눌리는 중)
@@ -173,7 +174,7 @@ func _draw() -> void:
 ## 배가 밀어낸 힘 (33: 처음 보는 눈이 "끌려가 붙었다"로 거꾸로 읽었다): 배 모양으로 부푼 붓 초승달 둘이 영웅 쪽으로 밀려 나가고, 그 사이로 바깥 획.
 ## 부채로 고르게 편 굵은 획 일곱은 풀잎으로 읽혔다.
 func _draw_burst() -> void:
-	var u := (_t - _hit) / BURST if _hit >= 0.0 and _hero and look.burst_strokes > 0 else 1.0
+	var u := lerpf(BURST_FROM, 1.0, (_t - _hit) / BURST) if _hit >= 0.0 and _hero and look.burst_strokes > 0 else 1.0
 	if u >= 1.0:
 		return
 	var from := _met - global_position
