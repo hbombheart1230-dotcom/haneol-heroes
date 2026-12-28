@@ -19,6 +19,8 @@ static var _cache: WindupBeatData
 @export var charge_hold: bool = true
 ## 3D 몸이 그때 쓰는 동작.
 @export var charge_key: StringName = &"l1_attack"
+## 달리기 시작 → 몸이 닿을 때까지 내려치는 빠르기 (초): 길이 이보다 길면 처음은 천천히, 끝은 이만큼 빠르게 (ChargeCut).
+@export var charge_swing: float = 0.14
 
 
 static func get_default() -> WindupBeatData:
