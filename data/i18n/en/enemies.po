@@ -1593,7 +1593,7 @@ msgid "올가미 끌고 달리기"
 msgstr "Lasso Drag Run"
 
 #: data/enemies/frenzy_skill/galohan.tres
-msgid "갈로한 반대로 내달려라!"
+msgid "반대로 내달려라!"
 msgstr "Dash away from Galohan!"
 
 #: data/enemies/frenzy_skill/oshiwake.tres

@@ -75,3 +75,16 @@ func test_icon_crop_stays_on_the_picture() -> void:
 		assert_int(uv.size()).is_equal(40)
 		for p in uv:
 			assert_bool(Rect2(-0.08, -0.08, 1.16, 1.16).has_point(p)).override_failure_message("%s %s" % [f, p]).is_true()
+
+
+## 혼자 나오는 대장의 별호·대사는 먹 번짐 안에 들어온다 (바탕과 섞여 안 읽히던 것).
+func test_intro_lines_sit_on_their_wash() -> void:
+	var vp := Vector2(720, 1280)
+	var px := BossIntroFeel.get_default().small_px
+	for id: String in BOSSES:
+		var e := load("res://data/enemies/%s.tres" % id) as EnemyData
+		var r := BossIntroDraw.line_plate(e, vp, 900.0)
+		assert_float(r.get_center().x).is_equal_approx(360.0, 0.01)
+		for s in [e.intro.title, e.intro.line]:
+			assert_float(r.size.x).override_failure_message("%s %s" % [id, s]).is_greater(UiStyle.BODY_FONT.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + px)
+		assert_bool(r.position.y < 900.0 - px and r.end.y > 900.0 + px * 1.6).is_true()

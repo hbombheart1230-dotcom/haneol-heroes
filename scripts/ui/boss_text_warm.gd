@@ -79,8 +79,8 @@ static func _of(v: Resource, out: Array) -> void:
 		if f.flag and f.flag_powers_pilsal:
 			_flag(out, f.flag, f.flag_hint)
 		var lock := f.pilsal_lock_text if f.pilsal_lock_text != "" else "내달려라"
-		_put(out, lock + "일 ·", 84 if lock.length() < 6 else PilsalCounterAnswer.LONG_PX)
-		_put(out, lock + "일 ·", PilsalCounterAnswer.LONG_PX)
+		_put(out, Loc.t(lock) + Loc.t("일") + " ·", 84 if lock.length() < 6 else PilsalCounterAnswer.LONG_PX)
+		_put(out, Loc.t(lock) + Loc.t("일") + " ·", PilsalCounterAnswer.LONG_PX)
 
 
 ## 군기 알림: 처음 톡 커졌다 가라앉는 두 크기씩 (BossFlagPrompt._draw).
