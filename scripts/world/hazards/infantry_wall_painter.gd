@@ -158,7 +158,7 @@ func _banner(at: Vector2, sc: float, t: float, i: int) -> void:
 		pts.append(top + Vector2(d.cloth_len * sc * f, d.cloth_width * sc * 0.5 + d.cloth_wave * sc * sin(t * 7.0 - f * 4.0 + i) * f))
 		half.append(d.cloth_width * sc * 0.5 * (1.0 - 0.7 * f))
 		cols.append(d.cloth_color)
-	_cloth.strip(pts, half, cols)
+	_cloth.strip_soft(pts, half, cols, 0.22)  # 33 12-28: 붓 그림이 위·아래·앞뒤 끝에서 네모로 잘려 보이던 것 → 가장자리가 옅어짐
 
 
 ## 북마다 앞줄 폭 가득 부드럽게 일었다 걷히는 먼지.

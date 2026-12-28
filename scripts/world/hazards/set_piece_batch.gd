@@ -68,6 +68,32 @@ func strip(points: PackedVector2Array, half: PackedFloat32Array, cols: PackedCol
 			_idx.append_array([i - 2, i - 1, i + 1, i - 2, i + 1, i])
 
 
+## 가장자리가 부드럽게 옅어지는 띠 (붓 그림 가로·세로 끝이 네모로 끊겨 보이지 않게): 단면마다 점 넷 (바깥 둘은 투명, 안쪽 둘이 제 색),
+## 처음·끝 단면도 투명으로 시작해 fade 몫 안에 제 색이 된다. edge = 폭의 바깥 몫 (0~0.5), fade = 처음·끝 단면 수.
+func strip_soft(points: PackedVector2Array, half: PackedFloat32Array, cols: PackedColorArray, edge: float, fade: int = 1) -> void:
+	var n := points.size()
+	if n < 2:
+		return
+	var o := _pts.size()
+	var e := clampf(edge, 0.0, 0.5)
+	for k in n:
+		var a := points[maxi(k - 1, 0)]
+		var b := points[mini(k + 1, n - 1)]
+		var nrm := (b - a).orthogonal().normalized() * half[k]
+		var ux := float(k) / float(n - 1)
+		var c := cols[k]
+		var ends := clampf(float(mini(k, n - 1 - k)) / float(maxi(fade, 1)), 0.0, 1.0)
+		c.a *= ends
+		var clear := Color(c, 0.0)
+		_pts.append_array([points[k] - nrm, points[k] - nrm * (1.0 - 2.0 * e), points[k] + nrm * (1.0 - 2.0 * e), points[k] + nrm])
+		_uvs.append_array([Vector2(ux, 0.0), Vector2(ux, e), Vector2(ux, 1.0 - e), Vector2(ux, 1.0)])
+		_cols.append_array([clear, c, c, clear])
+		if k > 0:
+			var i := o + k * 4
+			for j in 3:
+				_idx.append_array([i - 4 + j, i - 3 + j, i + 1 + j, i - 4 + j, i + 1 + j, i + j])
+
+
 func flush(ci: CanvasItem, tex: Texture2D) -> int:
 	if _idx.is_empty() or tex == null:
 		return 0
