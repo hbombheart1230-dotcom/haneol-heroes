@@ -12,6 +12,7 @@ extends RefCounted
 ##    뼈가 보이는 팔보다 훨씬 길면(철갑병 오른팔 두 배) "len": [위팔 m, 아래팔 m]로 뼈 길이도 줄인다 (동작은 돌림만 있어 그대로).
 ## 5) 다리도 같은 식 (철갑병 왼 정강이 뒤쪽이 허리뼈에 묶임): "bones": ["LeftUpLeg", "LeftLeg", "LeftFoot"], fore = 정강이, hand = 발.
 ##    옷 대신 허벅지뼈로 가고, 발은 toe(보이는 발목 → 발볼 쪽)를 발목뼈 → 발끝뼈 쪽에 맞춘다.
+## 6) "keep": true = 팔은 이미 제 뼈에 잘 묶인 모델 (이만주): 캡슐 안에서 이 팔뼈에만 묶인 꼭짓점은 무게를 그대로 두어 팔꿈치가 부드럽다.
 ## 두 번 하면 두 번 돌아가므로, 한 모델에는 표시(meta)를 남겨 한 번만 한다.
 
 const DONE := &"arm_rebound"
@@ -66,7 +67,10 @@ static func apply(model: Node, cfg: Dictionary) -> Dictionary:
 			var axis := Vector3(f[0], f[1], f[2]).normalized()  # 보이는 아래팔이 뻗은 쪽
 			var soft := float(arm.get("soft", 0.0))
 			for i in v.size():
-				if in_hand[i] or in_fore[i]:
+				if arm.get("keep", false) and (in_hand[i] or in_fore[i] or RW.inside(v[i], sleeve)) and _held(bones, w, i * per, per, mine, upper):
+					part[i] = side_no if _held(bones, w, i * per, per, mine, -1, 0.5) else 0
+					out["arm"] += mini(part[i], 1)
+				elif in_hand[i] or in_fore[i]:
 					part[i] = side_no
 					out["arm"] += 1
 					for j in per:
@@ -165,6 +169,14 @@ static func _shorten(skel: Skeleton3D, skin: Skin, at: Array, want: Array) -> vo
 		rest.origin *= ratio
 		skel.set_bone_rest(i, rest)
 		skel.set_bone_pose_position(i, rest.origin)
+
+
+## 이 꼭짓점의 무게가 이 팔(아래팔 아래 묶음들, up >= 0이면 위팔도)에 least 넘게 있나.
+static func _held(bones: PackedInt32Array, w: PackedFloat32Array, at: int, per: int, mine: Dictionary, up: int, least := 0.95) -> bool:
+	var sum := 0.0
+	for j in range(at, at + per):
+		sum += w[j] if mine.has(bones[j]) or bones[j] == up else 0.0
+	return sum > least
 
 
 ## 위팔에 이어진 세모(팔꿈치)는 남긴다: 몸 쪽 꼭짓점이 모두 위팔·어깨 뼈(다리는 허벅지 뼈)면 false.
