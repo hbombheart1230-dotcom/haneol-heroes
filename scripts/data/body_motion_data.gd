@@ -48,6 +48,7 @@ enum Kind {
 ## 당김의 3D 동작 (Live3DHeroData clip 이름, 비면 끝 동작 그대로)과 그때 몸이 옮겨 설 거리 px (< 0 = blink_px).
 @export var pull_rig: StringName = &""
 @export var pull_px: float = -1.0
+@export var pull_tail: float = 0.05  ## 앞을 지난 뒤 그 자세로 더 있는 초
 ## 순간이동 잔상 색·처음 진하기 (먹빛: 물빛 바닥에서도 읽히게; a < 0이면 내닫기 잔상 색).
 @export var blink_ghost_color: Color = Color(0.08, 0.07, 0.12, 0.7)
 @export var blink_ghost_life: float = 0.4

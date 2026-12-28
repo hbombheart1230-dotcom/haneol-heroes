@@ -3,8 +3,8 @@ extends Node
 ## 칼바람 막타: 칼과 훑는 획(YiSweepStroke)이 한 몸으로 돈다 (사용자 12-28 "칼이랑 맞추고"). 휘두르는 동작(storm4) 위에
 ## 3D 몸을 더 돌려 틀마다 화면 속 손 → 칼끝 방향 = 획 방향, 획의 뿌리 = 손. 그림만 (판정은 YiFinalWave, 3D 몸이 없으면 안 붙는다).
 
-const HOLD := 0.05  ## 다 훑은 뒤 그대로 있는 초
-const BACK := 0.13  ## 다시 겨눈 쪽을 보는 초
+const HOLD := 0.1  ## 다 훑은 뒤 그대로 있는 초
+const BACK := 0.12  ## 다시 겨눈 쪽을 보는 초
 
 var view: PlayerView
 var rig: Node
@@ -52,7 +52,7 @@ static func _start(v: PlayerView, n: YiSweepStroke, r: YiStormRun, pull: float) 
 
 func _process(delta: float) -> void:
 	t += delta
-	if not is_instance_valid(rig) or run.left or run.cancelled or run.player.is_dead() or view.is_moving() or run.player.is_dashing():
+	if not is_instance_valid(rig) or run.left or run.cancelled or run.player.is_dead() or (run.finished and (view.is_moving() or run.player.is_dashing())):
 		queue_free()
 		return
 	var on := is_instance_valid(stroke)
@@ -71,7 +71,7 @@ func _process(delta: float) -> void:
 	else:
 		_yaw = goal
 	_face(_yaw)
-	if at > 0.0 and over < 0.0:
+	if at > 0.0:
 		var root := hand_at()
 		if root != Vector2.INF:
 			stroke.center = root - Vector2.from_angle(want) * stroke.r0

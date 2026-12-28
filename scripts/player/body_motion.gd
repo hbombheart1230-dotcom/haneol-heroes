@@ -122,7 +122,7 @@ static func blink(p: Player, def: SkillDef, dirs: Array[Vector2], stops: bool = 
 				move(view, d * (m.pull_px if is_pull and m.pull_px >= 0.0 else (m.blink_px if px < 0.0 else px)), m)
 				look(view, face if face != Vector2.ZERO else d, m.blink_step + 0.1)
 				if is_pull:
-					_play(view, m, m.anims.size() - 1, m.pull_lead + 0.05, def.hero_over_fx, def.cast_lead, 0)
+					_play(view, m, m.anims.size() - 1, m.pull_lead + m.pull_tail, def.hero_over_fx, def.cast_lead, 0)
 					view.set_meta(META_RIG, String(m.pull_rig))
 				else:
 					_play(view, m, k, m.blink_step, def.hero_over_fx, def.cast_lead))
