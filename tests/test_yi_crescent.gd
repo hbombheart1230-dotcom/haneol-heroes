@@ -267,7 +267,7 @@ func test_rows_follow_swings_and_blade_crossings() -> void:
 ## 많이 0~4장(모으기 가득): 초승달 4·5·6·7·8개 = 한 장에 휘두름 하나씩, 칼 수와 칼마다 피해는 그대로 (12-28).
 func test_many_cards_add_one_stroke_each() -> void:
 	var s := _storm(false)
-	assert_float(s.extra_cut_time).is_equal_approx(0.04, 0.0001)
+	assert_float(s.extra_cut_time).is_equal_approx(0.035, 0.0001)
 	var small := -1
 	for k in 5:
 		s.extra_cuts = 3 * k
