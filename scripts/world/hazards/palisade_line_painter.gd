@@ -16,6 +16,7 @@ var _dust := SetPieceBatch.new()
 var _foes: Array[Enemy] = []  ## 번호 → 졸병
 var _known := {}  ## 자리를 정한 졸병: instance id → 번호
 var _next := 0  ## 다음 토막 번호
+var _solid: Array[Rect2] = []  ## 큰 소품 그림 칸 (화면 왼쪽 위 기준, 시작할 때)
 var _seen_u := INF
 var _tone := Color.WHITE  ## 무대 바닥과 같은 색 보정을 받은 나무 빛
 
@@ -46,9 +47,10 @@ func begin() -> void:
 		_foes.append(e)
 		at.append(e.global_position - o)
 	var hero := _hero() - o
-	wall = PalisadePlan.pieces(d, sweep(), at, size, hero, facing, _props(o))
+	_solid = _props(o)
+	wall = PalisadePlan.pieces(d, sweep(), at, size, hero, facing, _solid)
 	_next = wall.size()
-	var men := PalisadePlan.men(d, sweep(), at, size, hero, warn(), wall, _props(o))
+	var men := PalisadePlan.men(d, sweep(), at, size, hero, warn(), wall, _solid)
 	wall = PalisadePlan.open_gaps(d, wall, men)
 	_sort()
 	guard.enlist(men, _foes)
@@ -121,6 +123,10 @@ func _watch(u: float) -> void:
 			if u < p.up_u - d.crack:  # 땅이 갈라진 뒤엔 자리를 안 옮긴다
 				p.at = e.global_position - o + p.lean
 			p.up_u = maxf(sweep().land_u(e.global_position - v.position, v.size), u)
+	var hero := _hero() - o
+	wall = wall.filter(func(p: PalisadePlan.Piece) -> bool:  # 아직 안 솟았는데 영웅이 왔거나 졸병이 배 앞으로 밀려갔으면 거둔다
+		return u >= p.up_u - d.crack or not (PalisadePlan.near(d, p.at, hero) or p.foe >= 0 and PalisadePlan.blocked(d, p.at, _solid)))
+	_sort()
 	for e in _grunts():
 		if u < 0.0 and not _known.has(e.get_instance_id()):
 			_add(e, e.global_position, maxf(sweep().land_u(e.global_position - v.position, v.size), u))
@@ -137,12 +143,18 @@ func _catch(u: float) -> void:
 		if e == null:
 			continue
 		var t := minf(one[1] / s.d.fell_toss.y, 1.0)
-		if not _known.has(one[0]):
-			_add(e, e.global_position + Vector2(0.0, 4.0 * s.d.fell_toss.x * t * (1.0 - t)), u - one[1])
-			continue
+		var ground := e.global_position + Vector2(0.0, 4.0 * s.d.fell_toss.x * t * (1.0 - t))
+		var own := false
 		for p in wall:
-			if p.foe >= 0 and p.foe == _known[one[0]] and p.up_u > u:
-				p.up_u = u - minf(one[1], d.rise * 0.5)
+			if p.foe >= 0 and p.foe == _known.get(one[0], -1):
+				own = true
+				if p.up_u > u:
+					p.up_u = u - minf(one[1], d.rise * 0.5)
+		if own or one[1] > 0.12:
+			continue
+		var at := ground - pin(0)  # 영웅 곁·이웃 때문에 제 토막이 없던 졸병: 둘레에 선 것이 없으면 이제 하나
+		if not _known.has(one[0]) or not wall.any(func(q: PalisadePlan.Piece) -> bool: return q.up_u <= u + 0.05 and absf(q.at.x - at.x) < d.step and absf(q.at.y - at.y) < 80.0):
+			_add(e, ground, u - one[1])
 
 
 func _add(e: Enemy, ground: Vector2, up_u: float) -> void:
@@ -152,7 +164,7 @@ func _add(e: Enemy, ground: Vector2, up_u: float) -> void:
 	var v := view()
 	var p := PalisadePlan.stray(d, sweep(), ground - v.position, v.size, _foes.size())
 	p.at = ground - o + p.lean
-	if wall.size() >= d.most or PalisadePlan.near(d, p.at, _hero() - o) or PalisadePlan.blocked(d, p.at, _props(o)):
+	if wall.size() >= d.most or PalisadePlan.near(d, p.at, _hero() - o) or PalisadePlan.blocked(d, p.at, _solid):
 		return
 	p.up_u = up_u
 	p.side = facing(p.at)

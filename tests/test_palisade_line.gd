@@ -327,6 +327,9 @@ func test_every_tossed_body_has_wood_under_it_while_the_hero_runs() -> void:
 		var v := ev.host.view_rect()
 		for p in _foes(14, v.size * 1.5):
 			_soldier(v.position - v.size * 0.25 + p)
+		for off: Vector2 in [Vector2(-60, 20), Vector2(60, 30), Vector2(10, -45), Vector2(20, 90)]:  # 영웅 곁: 처음엔 토막이 없다
+			_soldier(ev.host.player.global_position + off)
+		var pushed := _soldier(v.position + v.size * Vector2(0.8, 0.1))
 		ev.begin_warn()
 		var show := ev.show_node
 		var painter: RefCounted = show._ships
@@ -337,6 +340,8 @@ func test_every_tossed_body_has_wood_under_it_while_the_hero_runs() -> void:
 			var u := k / 60.0
 			ev.host.player.global_position += run / 60.0
 			show.u = u
+			if pushed.health.is_alive():
+				pushed.global_position.y += 3.0
 			ev.sweep.tick(u)
 			var ground := {}
 			for one: Array in ev.sweep._air:
@@ -350,6 +355,8 @@ func test_every_tossed_body_has_wood_under_it_while_the_hero_runs() -> void:
 					continue
 				fell += 1
 				assert_bool(painter.wall.any(func(q: PalisadePlan.Piece) -> bool: return absf(q.at.x - at.x) < _d().wood.size.x and absf(q.at.y - at.y) < 86.0 and q.up_u <= u + 0.12)).override_failure_message("달림 %s u %.2f: 튕긴 몸 %s 밑에 목책이 없다" % [run, u, at]).is_true()
+			for i in painter.wall.size() - 1:
+				assert_float(painter.wall[i].at.y).is_less_equal(painter.wall[i + 1].at.y)
 			for q: PalisadePlan.Piece in painter.wall:
 				assert_bool(ids.get(q.id, q) == q).is_true()
 				ids[q.id] = q
