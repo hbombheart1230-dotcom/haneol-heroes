@@ -38,8 +38,8 @@ extends SetPieceSceneData
 
 @export_group("찌르는 붓획")
 @export var cut_tex: Texture2D
-@export var cut_size: Vector2 = Vector2(104, 16)  ## 창 획의 길이·굵기 (px). 칼은 cut_arc
-@export var cut_arc: Vector4 = Vector4(86, -118, 34, 0.55)  ## 칼 획: 어깨에서의 반지름(px), 위에서 앞으로 내려오는 각 처음·끝(도), 끝날 때 남는 길이 몫
+@export var cut_size: Vector2 = Vector2(110, 13)  ## 창 획의 길이·굵기 (px). 칼은 cut_arc
+@export var cut_arc: Vector4 = Vector4(100, -165, 38, 0.7)  ## 칼 획: 어깨에서의 반지름(px), 위에서 앞으로 내려오는 각 처음·끝(도), 끝날 때 남는 길이 몫
 @export var cut_edge: Color = Color(0.1, 0.09, 0.1, 0.6)  ## 밝은 바닥에서도 보이게 획 밑에 번진 먹 (폭 1.7배)
 @export var cut_pale: Color = Color(0.96, 0.96, 0.94, 0.95)
 @export var cut_stay: float = 0.2

@@ -147,19 +147,19 @@ func _man(i: int, m: AmbushPlan.Man, u: float, o: Vector2, low: float) -> void:
 func _slash(i: int, m: AmbushPlan.Man, at: Vector2, body: Vector2, t: float, sc: float) -> void:
 	var own := fposmod(i * 0.618034, 1.0)
 	var pts := PackedVector2Array()
-	for k in 9:
-		var f := k / 8.0
+	for k in 13:
+		var f := k / 12.0
 		if m.body == 1:
 			var way := (body - at - Vector2(m.side * 30.0, -72.0) * sc).normalized().rotated((own - 0.5) * 0.12)
 			pts.append(body + way * d.cut_size.x * sc * (0.8 + 0.4 * own) * (0.35 - f) * (1.0 - 0.3 * t))
 		else:
 			var to := deg_to_rad(d.cut_arc.z + (own - 0.5) * 16.0)
 			var ang := lerpf(to, deg_to_rad(d.cut_arc.y), f * lerpf(1.0, d.cut_arc.w, t) * (0.85 + 0.3 * own))
-			pts.append(at + Vector2(m.side * (20.0 + cos(ang) * d.cut_arc.x), -78.0 + sin(ang) * d.cut_arc.x * 0.9) * sc)
+			pts.append(at + Vector2(m.side * (14.0 + cos(ang) * d.cut_arc.x), -74.0 + sin(ang) * d.cut_arc.x * 0.62) * sc)
 	var a := 1.0 - t * t
 	var wide := d.cut_size.y * sc * (1.0 - 0.45 * t)
-	_cuts.brush(pts, wide * 1.7, a, 0.22, d.cut_edge)
-	_cuts.brush(pts, wide, a, 0.22, d.cut_pale)
+	_cuts.brush(pts, wide * 1.7, a, 0.3, d.cut_edge)
+	_cuts.brush(pts, wide, a, 0.3, d.cut_pale)
 	for k in 3:
 		var out := Vector2(m.side, -0.15).rotated((k - 1) * 0.7 + 0.5 * (own - 0.5)).normalized()
 		var from := body + out * d.fleck.x * (0.3 + 0.9 * sqrt(t))
