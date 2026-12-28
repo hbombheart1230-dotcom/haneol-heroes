@@ -104,6 +104,7 @@ func _world(need: float, plan: float, react: float) -> Dictionary:
 	p.set_physics_process(false)
 	var e: Enemy = auto_free(load("res://scenes/enemy.tscn").instantiate())
 	e.data = SHADOW
+	e.difficulty_mode = 2  # 내닫기마다 되풀이하는 난이도
 	add_child(e)
 	e.set_physics_process(false)
 	e.global_position = Vector2(100, 0)

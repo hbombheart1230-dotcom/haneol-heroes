@@ -49,12 +49,23 @@ static func spawn(ctx: SkillContext, l: BladeStormLook, s: BladeStormSkill, p_ce
 	if delay <= 0.0 or ctx.player == null or not is_instance_valid(ctx.player):
 		fx.add_child(n)
 	else:
-		TickDelay.after(ctx.player, delay, func() -> void:
-			if is_instance_valid(fx) and not ctx.stopped:
-				fx.add_child(n)
-			else:
-				n.free())
+		var d := TickDelay.after(ctx.player, delay, func() -> void: _start_in(fx, n, ctx))
+		if d == null:
+			n.free()
+			return null
+		n.visible = false  # 기다리는 동안은 타이머의 자식: 판이 사라지면 함께 치워진다
+		n.process_mode = Node.PROCESS_MODE_DISABLED
+		d.add_child(n)
 	return n
+
+
+static func _start_in(fx: Variant, n: YiSweepStroke, ctx: SkillContext) -> void:
+	if not is_instance_valid(fx) or not is_instance_valid(n) or ctx.stopped:
+		return
+	n.get_parent().remove_child(n)
+	n.visible = true
+	n.process_mode = Node.PROCESS_MODE_INHERIT
+	(fx as Node).add_child(n)
 
 
 func _process(delta: float) -> void:
