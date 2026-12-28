@@ -27,7 +27,7 @@ func before_test() -> void:
 	sp.horde_enabled = false
 	add_child(sp)
 	sp.set_physics_process(false)
-	boss = _put("waegun_commander", Vector2(0, -150))
+	boss = _calm(sp.spawn_at(BossModePick.apply((load("res://data/stages/manchuria_395.tres") as StageTheme).boss), Vector2(0, -150)))
 	a = _put("waegun_captain", Vector2(300, 0))
 	b = _put("waegun_captain", Vector2(-300, 0))
 
@@ -40,7 +40,10 @@ func after_test() -> void:
 
 
 func _put(id: String, at: Vector2) -> Enemy:
-	var e := sp.spawn_at(load("res://data/enemies/%s.tres" % id), at)
+	return _calm(sp.spawn_at(load("res://data/enemies/%s.tres" % id), at))
+
+
+func _calm(e: Enemy) -> Enemy:
 	e.set_physics_process(false)
 	e.target = player
 	e.attack.cancel()
@@ -91,7 +94,8 @@ func test_the_commanders_big_tell_keeps_captains_out() -> void:
 	_steer(b)
 	assert_bool(CommanderEngage.holds(b)).is_false()
 	boss.attack.state = EnemyAttack.State.READY
-	boss.attack.data = boss.attack.patterns[0] if not BigHit.is_big(boss.attack.patterns[0]) else EnemyAttackData.new()
+	boss.attack.data = EnemyAttackData.new()  # 큰 예고가 끝났다
+	now += 5.0
 	_steer(a)
 	assert_bool(CommanderEngage.holds(a)).override_failure_message("쉼 없이 다시").is_true()
 
