@@ -19,6 +19,7 @@ var dir := Vector2.UP
 var total := 1.0
 var lead := 0.05
 var pull_at := -1.0  ## >= 0: 영웅과 같은 새 박자 (휘두름 수 + 이 때부터 당김)
+var sweep := Vector2.ZERO  ## 막타 획의 [반각(rad), 훑는 초]: 0이면 옛 막타 자세 (data.final_anim)
 var face_aim := false  ## 몸이 늘 겨눈 쪽을 본다 (새 붓획 초승달 칼바람)
 var t := 0.0
 ## 그만둔 시각 (-1 = 아직): 그때 자세로 멈춰 빨리 흩어진다.
@@ -55,6 +56,8 @@ static func spawn(run: YiStormRun) -> YiStormShadow:
 		s.dirs = s.dirs.slice(0, YiCrescentFx.swings(run.skill, run.total))
 		s.dirs.append(run.dir)
 		s.pull_at = maxf(YiCrescentFx.pull_at(run.skill, run.total), float(s.dirs.size() - 2) * s.motion.blink_step + YiCrescentFx.SWING_END)
+		if sheet_has(s.sheet, s.motion.pull_sheet):
+			s.sweep = Vector2(YiFinalWave.sweep_half(run.skill), look.sweep_time)
 	s.t = run.elapsed
 	s._scale = Vector2.ONE * h.sprite_scale * _live_ratio(view, h.sprite_sheet)
 	s._offset = h.sprite_offset
@@ -116,9 +119,33 @@ func fade() -> float:
 	return clampf((t - total - data.hold) / maxf(data.dissolve, 0.001), 0.0, 1.0)
 
 
+static func sheet_has(sh: SpriteSheetSet, anim: StringName) -> bool:
+	return anim != &"" and sh.has_anim(String(anim))
+
+
+## 막타 획의 각 want에 칼이 가장 가까운 칸 [쪽, 칸]. 비슷하면 몸이 face 쪽에 가까운 것 (몸이 이리저리 튀지 않게).
+static func swing_cell(deg: PackedFloat32Array, want: float, face: float) -> Vector2i:
+	var best := Vector2i(0, 2)
+	var cost := INF
+	for i in deg.size():
+		if i % 6 < 2:
+			continue
+		var c := absf(angle_difference(deg_to_rad(deg[i]), want)) + 0.25 * absf(angle_difference(TAU * (i / 6) / 8.0, face))
+		if c < cost:
+			cost = c
+			best = Vector2i(i / 6, i % 6)
+	return best
+
+
 ## 시각 at의 [벰 번호, 동작, 칸, 보는 쪽, 자리]: 벰마다 영웅 몸(BodyMotion.blink)과 같은 동작·쪽·자리, 끝은 막타가 total에 닿는 자세.
 func pose_at(at: float) -> Array:
 	var n := dirs.size()
+	if sweep.x > 0.0 and at >= pull_at:  # 막타: 몸(YiBladeTurn)과 같은 가로 베기, 획이 도는 각 그대로
+		var u := clampf((at - total) / maxf(sweep.y, 0.001) + 0.5, 0.0, 1.0)
+		var e := u * u * (3.0 - 2.0 * u)
+		var want := dir.angle() + lerpf(-sweep.x, sweep.x, e)
+		var cell := swing_cell(data.swing_deg, want, want + lerpf(2.0, 0.3, e))
+		return [n - 1, String(motion.pull_sheet), cell.y, Vector2.from_angle(TAU * cell.x / 8.0), dirs[n - 1] * maxf(motion.pull_px, 0.0)]
 	if at >= total - data.final_lead:
 		var anim := String(data.final_anim)
 		var f := sheet.strike_frame(anim) + floori((at - total) * _fps(anim))

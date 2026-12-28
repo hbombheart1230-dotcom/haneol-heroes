@@ -27,7 +27,11 @@ static func plan(ctx: SkillContext, n: YiSweepStroke, hit_in: float, pull: float
 	if r == null or r.ctx != ctx or r.left:  # 짝패가 따로 부른 칼바람에는 영웅 몸이 따라가지 않는다
 		return
 	TickDelay.after(ctx.player, maxf(hit_in - pull, 0.0), func() -> void:
-		if is_instance_valid(n) and not r.left and not r.finished:
+		if not is_instance_valid(n) or r.finished:
+			return
+		if r.left:
+			_to_shadow(n, r)
+		else:
 			_start(BodyMotion.view_of(ctx.player), n, r, pull))
 
 
@@ -53,6 +57,8 @@ static func _start(v: PlayerView, n: YiSweepStroke, r: YiStormRun, pull: float) 
 func _process(delta: float) -> void:
 	t += delta
 	if not is_instance_valid(rig) or run.left or run.cancelled or run.player.is_dead() or (run.finished and (view.is_moving() or run.player.is_dashing())):
+		if run.left and is_instance_valid(stroke):
+			_to_shadow(stroke, run)
 		queue_free()
 		return
 	var on := is_instance_valid(stroke)
@@ -75,6 +81,12 @@ func _process(delta: float) -> void:
 		var root := hand_at()
 		if root != Vector2.INF:
 			stroke.center = root - Vector2.from_angle(want) * stroke.r0
+
+
+## 영웅이 떠났으면 획의 뿌리는 그림자의 손으로.
+static func _to_shadow(n: YiSweepStroke, r: YiStormRun) -> void:
+	if is_instance_valid(r.shadow):
+		n.center = r.center + Vector2(0.0, -r.shadow.data.hand_px)
 
 
 func _face(yaw: float) -> void:

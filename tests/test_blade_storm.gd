@@ -152,7 +152,7 @@ func test_finish_small_stroke_hits_ahead_and_keeps_the_sum() -> void:
 	far.health.current = far.health.max
 	s.side_cuts = 4
 	s.cast(ctx, 1.0)
-	_run(s.cut_total(1.0) - l.pre_lead - 0.02)
+	_run(YiFinalWave.hit_total(s, s.cut_total(1.0)) - l.pre_lead - 0.02)
 	var before := [_taken(near), _taken(far)]
 	_run(0.05)
 	var part := roundi(_last_of(s) * l.pre_share)
@@ -178,7 +178,7 @@ func test_finish_small_stroke_takes_nothing_off_when_it_did_not_land() -> void:
 	s.side_cuts = 4
 	var e := _enemy_at(Vector2(0, -120))
 	s.cast(ctx, 1.0)
-	_run(s.cut_total(1.0) - s.look.crescent.pre_lead - 0.02)
+	_run(YiFinalWave.hit_total(s, s.cut_total(1.0)) - s.look.crescent.pre_lead - 0.02)
 	var keep := e.health.modifiers.duplicate()
 	for k in [HealthActionType.Enum.NONE, HealthActionType.Enum.KINETIC]:
 		e.health.modifiers[k] = HealthModifier.new(0, 0.0)

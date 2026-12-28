@@ -211,14 +211,34 @@ func test_brush_strokes_are_arcs_and_the_last_flies_to_the_end() -> void:
 
 
 
-## 33 막타 초승달 좌표: 앞날 가운데가 길이 끝, 양끝은 부채 끝의 옆 폭 (현 = 2·길이·sin(반각)), 뒤로 처지되 몸 앞.
-func test_finale_crescent_front_matches_fan_ends() -> void:
-	for st in [[360.0, 100.0], [400.0, 87.0], [445.0, 77.0], [490.0, 68.0], [540.0, 61.0], [540.0, 141.0]]:
-		var chord: float = 2.0 * st[0] * sin(deg_to_rad(st[1]) * 0.5)
-		var f := YiBowStroke.crescent_front(st[0], chord)
-		assert_float(f[0]).is_equal_approx(st[0], 0.01)
-		assert_float((f[2] as Vector2).y - (f[1] as Vector2).y).is_equal_approx(chord, 0.5)  # 폭 = 부채 끝 사이 (보통 약 550, 넓게 벌리면 더 넓다)
-		assert_float((f[1] as Vector2).x).is_between(90.0, st[0])  # 몸 앞, 길이 안
+## 막타 뒤 흰 줄 (12-28): 떠날 때도 끝에서도 부채 폭에 비례하고, 앞날이 지나는 때는 먼 적일수록 늦으며 길이 끝은 날아가는 시간과 같다.
+func test_white_line_reaches_far_enemies_later() -> void:
+	var s := _storm(false)
+	var g := YiFinalWave.shape(s, Vector2.RIGHT)
+	assert_float(g[1]).is_equal_approx(2.0 * s.radius * sin(deg_to_rad(s.cone_deg) * 0.5), 0.01)
+	var last := -1.0
+	for d in [0.5, 0.7, 0.9, 1.0]:
+		var t := YiFinalWave.arrive(s, g, Vector2(s.radius * d, 0.0), Vector2.RIGHT, 0.0, true)
+		assert_float(t).is_greater(last)
+		last = t
+	assert_float(last).is_equal_approx(s.look.crescent.fly_time, 0.005)
+	assert_float(YiFinalWave.arrive(s, g, Vector2(-100.0, 0.0), Vector2.RIGHT, 0.0, false)).is_equal(-1.0)  # 뒤로는 안 간다
+
+
+## 막타 때 (사용자 12-28 "칼이랑 맞추고 좀 늦춰야"): 쓴 뒤 1.0초, 다 채움도 그보다 0.45초 넘게 늦지 않다. 휘두름은 막타 앞까지 고르게.
+func test_finale_lands_on_the_last_big_swing() -> void:
+	var s := _storm(false)
+	for many in [0, 1, 2, 3, 4]:
+		s.extra_cuts = 3 * many
+		var span := s.cut_total(1.0)
+		var hit := YiFinalWave.hit_total(s, span)
+		assert_float(hit).is_equal_approx(span - 0.1, 0.001)
+		var n := YiCrescentFx.swings(s, hit)
+		assert_int(n).is_equal(4 + many)
+		var step := YiCrescentFx.step(s, hit)
+		assert_float(float(n - 1) * step + YiCrescentFx.SWING_END).is_equal_approx(YiCrescentFx.pull_at(s, hit), 0.001)  # 마지막 잔 칼이 끝나자마자 뺀다
+	s.extra_cuts = 0
+	assert_float(YiFinalWave.hit_total(s, s.cut_total(1.0))).is_equal_approx(1.0, 0.001)
 
 
 ## 칼끝 표 (12-28): 새 붓획 초승달은 휘두름마다 하나, 칼이 앞을 지나는 때에 다 그어지고, 방향은 동작·겨눈 쪽의 표대로. 막타 앞 당김의 칼도 막타가 떠나는 때에 앞을 지난다.
@@ -226,12 +246,13 @@ func test_rows_follow_swings_and_blade_crossings() -> void:
 	var s := _storm(false)
 	var l := s.look.crescent
 	l.tex_stroke = true
-	var total := 1.1
+	var total := YiFinalWave.hit_total(s, 1.1)
+	var step := YiCrescentFx.step(s, total)
 	var r := YiCrescentFx.rows(s, 18, total)
 	assert_int(r).is_equal(YiCrescentFx.swings(s, total))
 	assert_int(r).is_greater_equal(2)
 	for j in r:
-		var start := float(j) * 0.12
+		var start := float(j) * step
 		var cross := YiCrescentFx.row_time(l, j, r, total, s) - start
 		assert_float(cross).override_failure_message("swing %d" % j).is_between(0.07, 0.11)  # 표의 0도 지나는 때 0.07~0.11초
 		assert_float(cross).is_between(l.beat_end[j % 3] - 0.02, l.beat_end[j % 3] + 0.02)
@@ -240,8 +261,7 @@ func test_rows_follow_swings_and_blade_crossings() -> void:
 	assert_bool(YiCrescentFx.ltr(l, 1, Vector2.LEFT)).is_true()
 	assert_bool(YiCrescentFx.ltr(l, 2, Vector2.LEFT)).is_false()  # 3타 왼쪽만 오→왼
 	assert_bool(YiCrescentFx.ltr(l, 2, Vector2.UP)).is_true()
-	assert_float(YiCrescentFx.pull_at(s, total) + s.look.body_motion.pull_lead).is_equal_approx(YiCrescentFx.leave_at(s, total), 0.001)
-	assert_float(YiCrescentFx.pull_at(s, total)).is_greater_equal(float(r - 1) * 0.12 + 0.09)  # 당김은 마지막 휘두름이 지난 뒤
+	assert_float(YiCrescentFx.pull_at(s, total)).is_greater_equal(float(r - 1) * step + 0.09)  # 당김은 마지막 휘두름이 지난 뒤
 
 
 ## 많이 0~4장(모으기 가득): 초승달 4·5·6·7·8개 = 한 장에 휘두름 하나씩, 칼 수와 칼마다 피해는 그대로 (12-28).
@@ -253,4 +273,4 @@ func test_many_cards_add_one_stroke_each() -> void:
 		s.extra_cuts = 3 * k
 		var total := s.cut_total(1.0)
 		assert_float(total).is_equal_approx(1.10 + 0.12 * k, 0.001)
-		assert_int(YiCrescentFx.rows(s, s.cut_count(1.0), total)).override_failure_message("many %d" % k).is_equal(4 + k)
+		assert_int(YiCrescentFx.rows(s, s.cut_count(1.0), YiFinalWave.hit_total(s, total))).override_failure_message("many %d" % k).is_equal(4 + k)

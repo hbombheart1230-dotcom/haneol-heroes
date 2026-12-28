@@ -232,23 +232,43 @@ func test_summoned_ally_stays_planted() -> void:
 	assert_int(_shadows().size()).is_equal(0)
 
 
-## 다 채움 막타가 화면 밖으로 나갈 때: 막타를 이미 맞은 적(길이 끝에 몸이 걸친 적)은 또 안 맞고, 그새 옆으로 빠진 적도 안 맞는다 (독립 검토 12-28).
+## 다 채움 막타: 훑는 획에 맞은 적은 흰 줄에 또 안 맞고, 화면 밖으로 나가는 줄은 먼 적도 맞히며, 그새 옆으로 빠진 적은 안 맞는다.
 func test_exit_front_hits_each_far_enemy_once() -> void:
 	var s := _storm()
 	s.vfx_level = SkillRows.pack(1, SkillRows.full(), SkillRows.full())
-	assert_bool(BladeLineFly.exits(s)).is_true()
+	assert_bool(YiFinalWave.exits(s)).is_true()
 	var ctx := SkillContext.new()
 	ctx.player = player
 	ctx.enemy_source = func() -> Array: return enemies
-	ctx.set_meta(BladeLineFly.EXIT_META, 400.0)
-	var edge := _enemy_at(Vector2(0, -s.radius - 10.0))
+	ctx.set_meta(YiFinalWave.EXIT_META, 400.0)
+	var near := _enemy_at(Vector2(0, -150.0))
+	var side := _enemy_at(Vector2(200.0, 0))
+	var back := _enemy_at(Vector2(0, 150.0))
 	var far := _enemy_at(Vector2(0, -s.radius - 200.0))
 	var stepped := _enemy_at(Vector2(40, -s.radius - 200.0))
 	var got: Array = []
-	BladeLineFly.exit_hits(s, ctx, Vector2.ZERO, Vector2.UP, {edge.get_instance_id(): true}, func(e: Enemy) -> void: got.append(e))
+	YiFinalWave.hits(s, ctx, Vector2.ZERO, Vector2.UP, func(e: Enemy) -> void: got.append(e))
+	assert_array(got).contains_exactly_in_any_order([near, side])  # 획이 지난 데는 바로 (옆까지, 등 뒤는 아니다)
 	stepped.global_position.x = 900.0
-	_seconds(0.5, Vector2.ZERO)
-	assert_array(got).is_equal([far])
+	_seconds(0.6, Vector2.ZERO)
+	assert_array(got).contains_exactly_in_any_order([near, side, far])
+	assert_int(_taken(back)).is_equal(0)
+
+
+## 그림자의 막타도 몸과 같은 가로 베기: 어느 쪽을 겨눠도 획의 각과 칼의 각이 가까운 칸을 고른다 (사용자 12-28).
+func test_shadow_swings_the_finale_with_the_stroke() -> void:
+	for aim in [Vector2.RIGHT, Vector2.UP, Vector2.LEFT, Vector2.DOWN]:
+		before_test()
+		player.facing = aim
+		_cast_and_walk()
+		var s := _slashing()[0] as YiStormShadow
+		for k in 9:
+			var u := k / 8.0
+			var want: float = aim.angle() + lerpf(-s.sweep.x, s.sweep.x, u * u * (3.0 - 2.0 * u))
+			var p := s.pose_at(s.total + (u - 0.5) * s.sweep.y)
+			assert_str(p[1]).is_equal("cast_dash")
+			var deg := s.data.swing_deg[s.sheet.dir_index(p[3]) * 6 + int(p[2])]
+			assert_float(absf(rad_to_deg(angle_difference(deg_to_rad(deg), want)))).override_failure_message("%s %d" % [aim, k]).is_less(35.0)
 
 
 ## 떠난 뒤 다른 쪽 공격은 제 칼자국을 그린다: 앞쪽만 남기던 잘라내기가 풀린다 (독립 검토 12-28).
@@ -272,7 +292,7 @@ func test_full_finale_strikes_edge_and_far_enemy_once() -> void:
 	var last := [0, 0]
 	var big := [0, 0]
 	_cast()
-	for i in ceili((s.cut_total(1.0) + 0.6) / DT):
+	for i in ceili((s.cut_total(1.0) + 0.9) / DT):
 		_tick(Vector2.ZERO)
 		for k in 2:
 			var now_taken := _taken(foes[k])

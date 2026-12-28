@@ -20,5 +20,6 @@ rig_alias = true
 blink_half_deg = 77.0
 pull_lead = 0.3
 pull_rig = &"storm4"
+pull_sheet = &"cast_dash"
 pull_px = 0.0
 pull_tail = 0.17
