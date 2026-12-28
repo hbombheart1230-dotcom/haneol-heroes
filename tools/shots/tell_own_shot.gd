@@ -27,8 +27,7 @@ func _run() -> void:
 		var c := player.get_node_or_null(n)
 		if c:
 			c.process_mode = Node.PROCESS_MODE_DISABLED
-	sp.set_process(false)
-	sp.set_physics_process(false)
+	sp.set_physics_process(false)  # 물결만 멈춤 (_process는 적 그림을 넘긴다)
 	for k in 330:  # 물결 글이 뜨고 지나갈 때까지
 		await process_frame
 	DirAccess.make_dir_recursive_absolute(a[0] + "/clip")
