@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## 12-29 명량 쌍칼 검객: 보이는 주먹·칼자루가 허리뼈에 100%, 허리 천이 손뼈에 묶여 팔을 들면 갑옷이 부채꼴로 늘어나던 것 (ArmRebind).
 
-const MODELS := ["myeong_shadow", "noryang_shimazu"]
+const MODELS := ["myeong_shadow", "noryang_shimazu", "noryang_ironclad"]
 const Check := preload("res://tools/live3d/arm_bind_check.gd")
 
 
@@ -39,6 +39,8 @@ func test_fists_and_swords_follow_the_hand_bones() -> void:
 		var kinds := _kinds(mi)
 		var job: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tools/bake/jobs/%s.json" % id))
 		for arm: Dictionary in job["arm_rebind"]["arms"]:
+			if arm.has("bones"):  # 다리
+				continue
 			var want: int = Check.LEFT if arm["side"] == "Left" else Check.RIGHT
 			var right := 0
 			var all := 0
@@ -93,7 +95,7 @@ func test_wider_cell_keeps_the_drawn_size() -> void:
 
 ## 36에서 칼을 손에 쥐인 적들: 공격 때 칼끝·등불이 칸에서 잘리던 만큼만 넓힌다 (진짜 3D 리그로 그려 잰 값 + 테두리 여유).
 func test_raised_blades_fit_the_cell() -> void:
-	for pair: Array in [["my_ronin_elite", 1.8], ["tsushima_ronin", 1.22], ["noryang_ninja", 1.44], ["noryang_lantern", 1.33], ["ny_twin_blade", 1.55], ["myeong_shadow", 1.6]]:
+	for pair: Array in [["my_ronin_elite", 1.8], ["tsushima_ronin", 1.22], ["noryang_ninja", 1.44], ["noryang_lantern", 1.33], ["ny_twin_blade", 1.55], ["myeong_shadow", 1.6], ["ny_ironclad_elite", 1.33]]:
 		var d := load("res://data/live3d/%s.tres" % pair[0]) as Live3DHeroData
 		assert_float(d.room).override_failure_message(pair[0]).is_between(pair[1], float(pair[1]) + 0.1)
 
@@ -158,3 +160,13 @@ func test_shimazu_fire_trail_sits_on_the_blade_tip() -> void:
 			var p := mi.skin.get_bind_pose(bone) * v[i]
 			far = p if p.length() > far.length() else far
 	assert_float(far.distance_to(c["tip"])).is_less(0.01)
+
+
+## 철갑병 오른팔 뼈는 보이는 팔의 두 배였다: 줄인 뼈가 저장된 모델에 남아 있고, 묶는 자세와 어긋나지 않는다.
+func test_ironclad_arm_bones_match_the_visible_arm() -> void:
+	var mi := _mesh("noryang_ironclad")
+	var skel := mi.get_node(mi.skeleton) as Skeleton3D
+	for pair: Array in [["RightForeArm", 0.235], ["RightHand", 0.215]]:
+		var i := skel.find_bone(pair[0])
+		assert_float(skel.get_bone_rest(i).origin.length()).is_equal_approx(pair[1], 0.005)
+		assert_float(skel.get_bone_pose_position(i).length()).is_equal_approx(pair[1], 0.005)

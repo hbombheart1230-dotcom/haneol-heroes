@@ -9,6 +9,9 @@ extends RefCounted
 ## 3) 팔과 몸을 잇는 세모는 빼고, 몸 쪽·팔 쪽에 저마다 묶인 복사 세모로 구멍을 메운다. 손 쪽 복사가 flap보다 넓으면(치마 자락) 버리고,
 ##    그러고 남은 crumb개 미만 세모의 조각도 버린다.
 ## 4) 보이는 아래팔(elbow에서 from 쪽)이 뼈와 다른 쪽을 보면 묶는 자세를 돌려 맞춘다.
+##    뼈가 보이는 팔보다 훨씬 길면(철갑병 오른팔 두 배) "len": [위팔 m, 아래팔 m]로 뼈 길이도 줄인다 (동작은 돌림만 있어 그대로).
+## 5) 다리도 같은 식 (철갑병 왼 정강이 뒤쪽이 허리뼈에 묶임): "bones": ["LeftUpLeg", "LeftLeg", "LeftFoot"], fore = 정강이, hand = 발.
+##    옷 대신 허벅지뼈로 가고, 발은 toe(보이는 발목 → 발볼 쪽)를 발목뼈 → 발끝뼈 쪽에 맞춘다.
 ## 두 번 하면 두 번 돌아가므로, 한 모델에는 표시(meta)를 남겨 한 번만 한다.
 
 const DONE := &"arm_rebound"
@@ -38,17 +41,19 @@ static func apply(model: Node, cfg: Dictionary) -> Dictionary:
 		for arm: Dictionary in cfg["arms"]:
 			side_no += 1
 			var side := String(arm["side"])
-			var fore := RW.bind_index(mi.skin, skel, side + "ForeArm")
-			var hand := RW.bind_index(mi.skin, skel, side + "Hand")
+			var names: Array = arm.get("bones", [side + "Arm", side + "ForeArm", side + "Hand"])
+			var leg := arm.has("bones")
+			var fore := RW.bind_index(mi.skin, skel, names[1])
+			var hand := RW.bind_index(mi.skin, skel, names[2])
 			var grow := float(arm.get("grow", 0.0))
-			var upper := RW.bind_index(mi.skin, skel, side + "Arm")
+			var upper := RW.bind_index(mi.skin, skel, names[0])
 			var sleeve: Array = arm.get("sleeve", [])
 			var in_fore := RW.select(v, idx, arm["fore"], grow)
 			var in_hand := RW.select(v, idx, arm["hand"], grow)
 			var mine := {}  # 이 팔의 아래팔 아래 묶음들
 			for i in mi.skin.get_bind_count():
 				var b := skel.find_bone(String(mi.skin.get_bind_name(i)))
-				while b >= 0 and skel.get_bone_name(b) != side + "ForeArm":
+				while b >= 0 and skel.get_bone_name(b) != names[1]:
 					b = skel.get_bone_parent(b)
 				if b >= 0:
 					mine[i] = true
@@ -83,14 +88,24 @@ static func apply(model: Node, cfg: Dictionary) -> Dictionary:
 							bones[j] = upper
 						elif w[j] > 0.0 and (mine.has(bones[j]) or (in_sleeve and bones[j] == body)):
 							n += w[j]
-							bones[j] = upper if in_sleeve else body
+							bones[j] = upper if in_sleeve or leg else body
 					if n > 0.3:
 						out["cloth"] += 1
 			# 묶는 자세를 돌려 보이는 아래팔을 뼈가 뻗은 쪽에, 보이는 팔꿈치를 팔꿈치 뼈에 맞춘다
+			var toe_from := mi.skin.get_bind_pose(hand).affine_inverse().origin  # 줄이기 전의 발목뼈
+			if arm.has("len"):
+				_shorten(skel, mi.skin, [upper, fore, hand], arm["len"])
 			var at := mi.skin.get_bind_pose(fore).affine_inverse().origin
 			var to := (mi.skin.get_bind_pose(hand).affine_inverse().origin - at).normalized()
 			var turn := Basis(Quaternion(axis, to))
-			for b in [fore, hand]:
+			if leg:
+				var foot := mi.skin.get_bind_pose(hand).affine_inverse().origin
+				var ankle := c + axis * (foot - at).length()
+				var o: Array = arm["toe"]
+				var toe := RW.bind_index(mi.skin, skel, side + "ToeBase")
+				var spin := Basis(Quaternion(Vector3(o[0], o[1], o[2]).normalized(), (mi.skin.get_bind_pose(toe).affine_inverse().origin - toe_from).normalized()))
+				mi.skin.set_bind_pose(hand, mi.skin.get_bind_pose(hand) * Transform3D(spin, foot - spin * ankle))
+			for b in [fore] if leg else [fore, hand]:
 				mi.skin.set_bind_pose(b, mi.skin.get_bind_pose(b) * Transform3D(turn, at - turn * c))
 		# 잇는 세모: 빼고, 갈래마다 복사 세모
 		var keep := PackedInt32Array()
@@ -134,6 +149,24 @@ static func apply(model: Node, cfg: Dictionary) -> Dictionary:
 	return out
 
 
+## 아래팔·손뼈를 어깨 쪽으로 당겨 뼈 길이를 보이는 팔에 맞춘다. at = [위팔, 아래팔, 손] 묶음, 길이는 메시 자리(m).
+static func _shorten(skel: Skeleton3D, skin: Skin, at: Array, want: Array) -> void:
+	var was: Array[Transform3D] = []
+	for b: int in at:
+		was.append(skin.get_bind_pose(b).affine_inverse())
+	var move := Vector3.ZERO
+	for k in 2:
+		var bone := was[k + 1].origin - was[k].origin
+		var ratio := float(want[k]) / bone.length()
+		move += bone * (ratio - 1.0)
+		skin.set_bind_pose(at[k + 1], Transform3D(was[k + 1].basis, was[k + 1].origin + move).affine_inverse())
+		var i := skel.find_bone(String(skin.get_bind_name(at[k + 1])))
+		var rest := skel.get_bone_rest(i)
+		rest.origin *= ratio
+		skel.set_bone_rest(i, rest)
+		skel.set_bone_pose_position(i, rest.origin)
+
+
 ## 위팔에 이어진 세모(팔꿈치)는 남긴다: 몸 쪽 꼭짓점이 모두 위팔·어깨 뼈면 false.
 static func _far(tri: Array, part: PackedByteArray, bones: PackedInt32Array, w: PackedFloat32Array, per: int, skin: Skin) -> bool:
 	for q: int in tri:
@@ -144,7 +177,7 @@ static func _far(tri: Array, part: PackedByteArray, bones: PackedInt32Array, w: 
 			if w[j] > w[best]:
 				best = j
 		var n := String(skin.get_bind_name(bones[best]))
-		if not n.ends_with("LeftArm") and not n.ends_with("RightArm") and not n.ends_with("Shoulder"):
+		if not n.ends_with("LeftArm") and not n.ends_with("RightArm") and not n.ends_with("Shoulder") and not n.ends_with("UpLeg"):
 			return true
 	return false
 
