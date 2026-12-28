@@ -78,15 +78,12 @@ func _taken(e: Enemy) -> int:
 	return e.health.max - e.health.current
 
 
-## 다 모은 한 번의 적 하나당 총 피해: 잔 칼이 모두 닿는 졸병 하나 (BladeStormSkill.cast와 같은 셈 — 장 단계 배율·칼마다 나눔·졸병 몫을 칼마다 반올림).
+## 다 모은 한 번의 적 하나당 총 피해 (SkillFlow가 곱하는 칸·단계 배율까지).
 func _full() -> int:
-	var s := BladeStormStages.apply(_storm())
+	var s := _storm()
 	var m := s.charge_scaling.damage_mult(1.0, s.vfx_level)
-	var dmg := s.charge_scaling.damage_at(roundi(s.min_damage * m), roundi(s.max_damage * m), 1.0)
-	var smalls := maxi(s.cut_count(1.0) - 1 - maxi(s.extra_cuts, 0), 1)
-	var small := maxi(roundi(dmg * (1.0 - s.final_share) / float(smalls)), 1)
-	var last := maxi(dmg - small * smalls, 1)
-	return maxi(roundi(small * s.crowd_k), 1) * (s.cut_count(1.0) - 1) + maxi(roundi(last * s.crowd_k), 1)  # 세운 적은 졸병: 졸병 몫
+	var full := s.charge_scaling.damage_at(roundi(s.min_damage * m), roundi(s.max_damage * m), 1.0)
+	return maxi(roundi(full * GrowthStep.k(s.stage_crowd_k, s.vfx_level, 1.0)), 1)  # 세운 적은 졸병: 졸병 몫 (12-28)
 
 
 ## 게임처럼 한 틱: 터치 → 영웅 → 늦은 칼(TickDelay) → 기술. stick이 있으면 터치 대신 그 스틱.
