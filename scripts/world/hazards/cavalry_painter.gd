@@ -74,6 +74,7 @@ func paint(_part: int) -> void:
 		var at := foot(i, u, v)
 		if at.x < v.position.x - 330.0 or at.x > v.end.x + 330.0:
 			continue
+		at = _around_hero(at, i)
 		var sc: float = _crowd.scale[i]
 		var bounce := Vector2(0.0, -d.hop * absf(sin(t * _crowd.d.fps * _crowd.pace[i] * 0.55 + i)))
 		if d.shadow:
@@ -85,6 +86,23 @@ func paint(_part: int) -> void:
 			_lance(at + bounce, sc)
 	_crowd.flush(show._cv)
 	_lances.flush(show._cv, d.lance_tex)
+
+
+## 영웅 둘레(타원 hero_clear, 말이 가로로 넓어 가로는 덜 셈)는 비우고: 안에 든 말은 위·아래로 비켜 지나간다 (신라·4군과 같은 방식).
+func _around_hero(at: Vector2, i: int) -> Vector2:
+	var hero := _hero()
+	var dy := at.y - hero.y
+	var dist := Vector2((at.x - hero.x) * 0.6, dy).length()
+	if dist >= d.hero_clear:
+		return at
+	var side := 1.0 if (dy > 0.0 or (absf(dy) < 1.0 and i % 2 == 0)) else -1.0
+	at.y += side * (d.hero_clear - dist) * 1.3
+	return at
+
+
+func _hero() -> Vector2:
+	var host: Node = show.ev.host
+	return host.player.global_position if host and host.player else view().get_center()
 
 
 ## 말마다 튀는 흙 덩이: 발굽 자리에서 떠나 뒤(왼쪽)·위로 날다 가라앉는다. 월드에 서 있는 덩이라 말이 앞으로 가면 뒤에 남는다.
