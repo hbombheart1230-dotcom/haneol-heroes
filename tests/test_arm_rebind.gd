@@ -117,3 +117,25 @@ func test_twin_blade_holds_a_sword_in_each_hand() -> void:
 			twin += 1 if spots.has((move * v[i]).snappedf(0.001)) else 0
 	assert_int(blade).is_greater(200)
 	assert_float(float(twin) / blade).is_greater(0.9)
+
+
+## 칸을 넓혀도 머리 위 체력 막대·방패는 제자리 (그림 칸 높이로 키를 재는 곳은 room으로 나눈다, 12-29).
+func test_wider_cell_keeps_the_head_line() -> void:
+	var g := GuardIconData.get_default()
+	var e: Enemy = auto_free(Enemy.new())
+	var s := AnimatedSprite2D.new()
+	e.add_child(s)
+	e.sprite = s
+	s.sprite_frames = _cell(100)
+	var was := GuardIcon.head_top(e, g)
+	assert_float(was).is_less(0.0)
+	s.sprite_frames = _cell(150)
+	assert_float(GuardIcon.head_top(e, g)).is_less(was)
+	e.set_meta(EnemySprite.ROOM, 1.5)
+	assert_float(GuardIcon.head_top(e, g)).is_equal_approx(was, 0.01)
+
+
+func _cell(px: int) -> SpriteFrames:
+	var f := SpriteFrames.new()
+	f.add_frame(&"default", ImageTexture.create_from_image(Image.create(px, px, false, Image.FORMAT_RGBA8)))
+	return f

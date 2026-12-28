@@ -11,6 +11,8 @@ const STRIKE_BASE := 4.0  ## 치기 직전 호박빛의 양도 알파에 (셰이
 const TELL_HIT_FLASH := 0.3
 ## 그림 텍스처가 구운 칸보다 몇 배 큰가 (3D 화면 render_scale, EnemySprite3D가 넣는다). 없으면 1.
 const TEX_RATIO := &"tex_ratio"
+## 3D 칸을 늘 넓힌 배 (Live3DHeroData.room): 그림 칸 높이로 키를 재는 곳은 이만큼 나눈다 (체력 막대·방패가 뜨지 않게).
+const ROOM := &"cell_room"
 
 
 ## 그림 크기 배율 = 몸 크기 배율 × 그림만의 배율 (크기 기준표, Enemy.art_mult). 그림을 따라가는 것(그림자·고리·체력띠·이름·효과)은 이것을,
