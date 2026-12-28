@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="AllyShowData" format=3]
 
 ; 한산 학익진 포격의 모습 (12-13 안 C 1단계): 화면 양옆 가장자리에 판옥선, 포를 쏘면 뱃전 포연 → 먹 포탄이 포물선으로 → 떨어진 자리 포연.
-; 33 (12-27): 판옥선 여덟 척이 넓은 V로 벌어졌다 오므라들며 왼쪽 끝부터 차례로, 마지막에 한꺼번에 쏜다 (wing_hansan.tres, CraneWing).
+; 35 (12-28): 화면 양옆에서 판옥선 뱃머리 넷이 크게 밀고 들어와 왼쪽 끝부터 차례로, 마지막에 한꺼번에 쏜다 (wing_hansan.tres, AllyBows).
 ; 12-15 안 ㄱ+ㄴ+ㄹ: 화면 밖에서 물결을 가르며 들어와(0.55초) → 쏠 때 반동·기울기 + 먹·주황 포구 불 → 친 뒤 연기를 남기며 빠져나감(0.75초).
 [ext_resource type="Script" path="res://scripts/data/ally_show_data.gd" id="1_s"]
 [ext_resource type="Texture2D" path="res://assets/vfx/ally/ally_fx.png" id="2_a"]
