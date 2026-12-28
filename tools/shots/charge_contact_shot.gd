@@ -1,5 +1,5 @@
 extends SceneTree
-## 졸병 돌진에 맞는 순간 여덟 틀 (12-28): 4군 졸병 하나가 240px 밖에서 선 영웅에게 돌진 — 예고 끝 2틀 전부터 2틀(1/30초)마다.
+## 졸병 돌진에 맞는 순간 여덟 틀 (12-28): 4군 졸병 하나가 240px 밖에서 선 영웅에게 돌진 — 예고 끝 5틀 전부터 2틀(1/30초)마다.
 ## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/charge_contact_shot.gd -- <out>
 ## 결과 <out>/c0~c7.png (실제 게임 크기) + "FRAME <n> dist=<몸과 영웅 거리> hp=<체력>".
 
@@ -40,7 +40,7 @@ func _run() -> void:
 	a.shot_gate = Callable()
 	print("BEGIN %s" % a.begin_windup(e.global_position, p))
 	EnemyActions.on_windup(e)
-	while a.state == EnemyAttack.State.WINDUP and a._timer > 2.5 / 60.0:
+	while a.state == EnemyAttack.State.WINDUP and a._timer > 5.5 / 60.0:
 		await physics_frame
 	for n in 8:
 		await RenderingServer.frame_post_draw
