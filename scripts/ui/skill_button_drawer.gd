@@ -12,6 +12,8 @@ const STATUS_RIGHT := 60.0
 const STATUS_BOTTOM := 74.0
 const STATUS_GAP := 84.0
 const STATUS_COUNT := 3
+const STATUS_SLOTS: Array[SkillCaster.Slot] = [SkillCaster.Slot.TAP, SkillCaster.Slot.DASH, SkillCaster.Slot.CHARGE]
+const HINT_DROP := 23.0  ## 그림 아래 끝 → 조작 글 바닥 줄 (사이에 패 점 한 줄, SkillStepMarks)
 
 
 ## 기술 셋 표시 줄 전체 (이름 글자 위·설명 글자 아래 포함).
@@ -20,6 +22,29 @@ static func status_rect(vp: Vector2) -> Rect2:
 	var left := vp.x - STATUS_RIGHT - (STATUS_COUNT - 1) * STATUS_GAP - STATUS_R - 12.0
 	var top := vp.y - STATUS_BOTTOM - STATUS_R - 30.0
 	return Rect2(left, top, right - left, STATUS_R * 2.0 + 62.0)
+
+
+static func status_center(vp: Vector2, i: int) -> Vector2:
+	return Vector2(vp.x - STATUS_RIGHT - (STATUS_COUNT - 1 - i) * STATUS_GAP, vp.y - STATUS_BOTTOM)
+
+
+## 패 점을 붙일 단추들 (SkillStepMarks): [기술, 가운데, 그림 반 폭, 점 줄까지 거리]. 반격 얼굴이 떠 있는 자리는 뺀다 (반격은 단추가 없다).
+static func step_spots(controller: TouchController) -> Array[Array]:
+	var out: Array[Array] = []
+	var sc := controller.skill_caster
+	var counter := counter_ratio(sc) > 0.0 or sc.is_counter_shut()
+	if controller.skill_button_enabled:
+		var slot := sc.preview_slot()
+		var def := sc.def_of(slot)
+		if def and slot != SkillCaster.Slot.COUNTER and not (slot == SkillCaster.Slot.TAP and counter):
+			var r := controller.skill_button_radius
+			out.append([def, controller.skill_button_center(), r * 0.86, r * 1.1])  # 점은 기 모으기 고리(0.95) 밖
+		return out
+	for i in STATUS_COUNT:
+		var def := sc.def_of(STATUS_SLOTS[i])
+		if def and not (counter and STATUS_SLOTS[i] == SkillCaster.Slot.TAP):
+			out.append([def, status_center(controller.viewport_size(), i), STATUS_R, STATUS_R + 4.5])  # 그림과 조작 글 사이
+	return out
 
 
 static func draw(canvas: CanvasItem, controller: TouchController, font: Font) -> void:
@@ -81,8 +106,6 @@ static func _draw_button(canvas: CanvasItem, controller: TouchController, sc: Sk
 		_draw_face(canvas, sc.def_of(SkillCaster.Slot.COUNTER), base, center, r * 0.86, false, 0.0)
 	else:
 		_draw_face(canvas, def, base, center, r * 0.86, can_use, sc.cooldown_ratio(slot))
-	if def and k <= 0.0:
-		SkillStepMarks.draw(canvas, [def] as Array[SkillDef], [center] as Array[Vector2], r * 0.86, r * 1.1)  # 점은 기 모으기 고리(0.95) 밖
 	if sc.input.state == SkillInput.State.CHARGING:
 		var c := sc.input.charge_ratio(Time.get_ticks_usec() / 1_000_000.0)
 		canvas.draw_arc(center, r * 0.95, -PI / 2, -PI / 2 + TAU * maxf(c, 0.02), 40, Color(1, 1, 1, 0.95), 8.0)
@@ -94,18 +117,15 @@ static func _draw_button(canvas: CanvasItem, controller: TouchController, sc: Sk
 
 ## 버튼 없이 제스처로 쓸 때: 오른쪽 아래에 기술 3개 쿨타임 (탭 / 튕기고 탭 / 꾹).
 static func _draw_status(canvas: CanvasItem, controller: TouchController, sc: SkillCaster, font: Font) -> void:
-	var slots := [SkillCaster.Slot.TAP, SkillCaster.Slot.DASH, SkillCaster.Slot.CHARGE]
 	var hints := ["톡", "내닫아 치기", "꾹"]  # 둘째: 내닫기가 적에 닿으면 저절로 (DashAutoSkill)
 	var size := controller.viewport_size()
 	var r := STATUS_R
-	var marked: Array[SkillDef] = []
-	var marks: Array[Vector2] = []
-	for i in slots.size():
-		var slot: SkillCaster.Slot = slots[i]
+	for i in STATUS_COUNT:
+		var slot := STATUS_SLOTS[i]
 		var def := sc.def_of(slot)
 		if def == null:
 			continue
-		var c := Vector2(size.x - STATUS_RIGHT - (slots.size() - 1 - i) * STATUS_GAP, size.y - STATUS_BOTTOM)
+		var c := status_center(size, i)
 		var edge := r
 		if slot == SkillCaster.Slot.TAP and counter_ratio(sc) > 0.0:  # 반격 시간: 톡 자리가 반격으로 (톡 치면 나간다)
 			var cp := CounterPromptData.get_data()
@@ -117,11 +137,8 @@ static func _draw_status(canvas: CanvasItem, controller: TouchController, sc: Sk
 			_draw_face(canvas, def, def.color, c, r, false, 0.0)
 		else:
 			_draw_face(canvas, def, def.color, c, r, sc.is_ready(slot), sc.cooldown_ratio(slot))
-			marked.append(def)
-			marks.append(c)
 		canvas.draw_string(font, c + Vector2(-40, -edge - 8), Loc.t(def.display_name), HORIZONTAL_ALIGNMENT_CENTER, 80, UiStyle.fit_px(font, def.display_name, 16, 74.0), Color(1, 1, 1, 0.85))
-		canvas.draw_string(font, c + Vector2(-40, edge + 18), Loc.t(hints[i]), HORIZONTAL_ALIGNMENT_CENTER, 80, UiStyle.fit_px(font, hints[i], 14, 74.0), Color(1, 1, 1, 0.6))
-	SkillStepMarks.draw(canvas, marked, marks, r, r + 4.5)  # 그림과 조작 글 사이
+		canvas.draw_string(font, c + Vector2(-40, maxf(edge + 18.0, r + HINT_DROP)), Loc.t(hints[i]), HORIZONTAL_ALIGNMENT_CENTER, 80, UiStyle.fit_px(font, hints[i], 14, 74.0), Color(1, 1, 1, 0.6))
 
 
 ## 기술 얼굴: 아이콘이 있으면 아이콘(쿨타임은 위에서부터 어둡게 덮음), 없으면 색 원 + 부채꼴.
