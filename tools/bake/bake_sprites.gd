@@ -221,7 +221,6 @@ func _bake(job: Dictionary) -> void:
 	var ap := _setup(job)
 	if _shield:  # 방패 자리는 뼈의 세계 좌표가 필요: 장면에 든 뒤부터
 		await process_frame
-	var FRAME: int = int(job["frame"])
 	var out_dir := "res://assets/sprites/%s" % job["name"]
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out_dir))
 	var meta: Array = []
@@ -229,6 +228,8 @@ func _bake(job: Dictionary) -> void:
 		if anim.get("live3d_only", false):  # 3D에서만 쓰는 동작 (예: 대장 사망 — 넘어지지 않아 그림이 나올 일이 없다)
 			continue
 		var frames: int = int(anim["frames"])
+		var FRAME := int(anim.get("frame", job["frame"]))  # "frame": 이 동작만 큰 칸 (그림 밀도 같음, 치켜든 팔이 잘리지 않게)
+		_set_cell(job, FRAME)
 		var nd := mini(int(job.get("dirs", DIRS)), DIRS)  # "dirs": 앞의 몇 방향만 (아군 기병은 오른쪽 한 줄)
 		var sheet := Image.create(FRAME * frames, FRAME * nd, false, Image.FORMAT_RGBA8)
 		var pose := String(anim.get("src", "")) == ""  # 동작 없는 모델: 쉬는 자세 + 통째 흔들기 (BakeWobble)
@@ -254,7 +255,7 @@ func _bake(job: Dictionary) -> void:
 				if pose:
 					_model.transform = BakeWobble.transform(_model_rest, anim.get("wobble", {}), f, frames)
 				else:
-					_model.transform = _model_rest.translated(Vector3(0.0, float(anim.get("lift", 0.0)), 0.0))  # 흔든 동작 뒤에도 제자리 (검토 12-08). "lift": 다른 뼈대에서 옮긴 동작이 땅에서 뜬 만큼 내리기 (m, 음수 = 아래, 12-28)
+					_model.transform = _model_rest.translated(Vector3(0.0, float(anim.get("lift", 0.0)) + (float(anim["lift_dirs"][d]) if anim.has("lift_dirs") else 0.0), 0.0))  # 흔든 동작 뒤에도 제자리 (검토 12-08). "lift": 다른 뼈대에서 옮긴 동작이 땅에서 뜬 만큼 내리기 (m, 음수 = 아래, 12-28), "lift_dirs": 방향마다 더
 					ap.play(src)
 					var t := BakeTip.sample_time(anim, win, f, frames, anim["loop"])
 					ap.seek(minf(t, length), true)
@@ -283,10 +284,19 @@ func _bake(job: Dictionary) -> void:
 		meta.append({"key": anim["key"], "png": png, "frames": frames, "fps": float(anim["fps"]), "loop": anim["loop"],
 			"strike": BakeTip.strike_frame(anim, win, frames, anim["loop"]), "tips": tips})
 		print("baked ", png)
-	_write_set(job["name"], out_dir, meta, FRAME)
+	_write_set(job["name"], out_dir, meta, int(job["frame"]))
 	_vp.queue_free()
 	if _post:
 		_post.queue_free()
+
+
+## 칸 크기를 바꾼다: 화면이 보는 넓이도 같은 비로 (그림 밀도·칸 가운데 그대로).
+func _set_cell(job: Dictionary, px: int) -> void:
+	_vp.size = Vector2i(px, px)
+	_cam.size = float(job["ortho_size"]) * px / float(job["frame"])
+	if _post:
+		_post.size = _vp.size
+		(_post.get_child(0) as TextureRect).size = Vector2(_vp.size)
 
 
 ## 무기 끝 (칸 가운데 기준 px): 오른손에서 모델 앞쪽(+Z)으로 걸어 마지막 불투명 픽셀.
