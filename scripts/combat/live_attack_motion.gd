@@ -53,6 +53,8 @@ static func clip_time(e: Enemy, clip: Dictionary) -> float:
 	if bool(clip.get("wind_even", false)):  # 버팀 없이 끝까지 이어지는 예고 (와키 부채가 바람을 모음, 12-22): 빠르기는 times 간격으로
 		k = 0.0
 	var mult := BossCommit.swing_mult(a.data) * CommanderBasic.swing_speed(e)
+	if clip.has("swing_sec") and s > 0 and s < times.size():  # 느린 원본도 짧게 내려침: 젖힌 점 → 맞는 점을 이 초에 (36)
+		mult *= maxf((float(times[s]) - float(times[s - 1])) / maxf(float(clip["swing_sec"]), 0.01), 1.0)
 	if LateStop.on(a) and s > 0 and s < times.size():  # 지옥 늦춤: 느리게 늘어나지 않고 치켜든 꼭대기에서 멎었다가 제 빠르기로 친다
 		LateStop.swing(a, minf((float(times[s]) - float(times[s - 1])) / maxf(mult, 0.1), a._windup_total * 0.5))
 		return time_at(times, windup_index(times, s, LateStop.ratio(a), a._windup_total, k, mult))

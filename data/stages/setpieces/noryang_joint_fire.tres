@@ -30,6 +30,7 @@ spread = 0.5
 
 [sub_resource type="Resource" id="Sweep"]
 script = ExtResource("4_sw")
+fell_plain = true
 strokes = Array[ExtResource("5_st")]([SubResource("Top"), SubResource("Mid"), SubResource("Low")])
 
 [resource]

@@ -1,26 +1,27 @@
 [gd_resource type="Resource" script_class="AnwiBreakData" format=3]
 
-; 명량 안위의 배 (33): 새 그림 없음 — 물길은 ally_wake.tres (흰 거품 획), 덩이는 파도 가르기의 먹 물마루, 물보라는 순신 낱장.
-[ext_resource type="Script" path="res://scripts/data/anwi_break_data.gd" id="1_a"]
-[ext_resource type="Script" path="res://scripts/data/set_piece_crowd_data.gd" id="2_c"]
-[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/ally_wake.tres" id="3_w"]
-[ext_resource type="Texture2D" path="res://assets/vfx/yi/pado_wave_ink.png" id="4_p"]
-[ext_resource type="Texture2D" path="res://assets/vfx/flipbook/yi_foam_burst.png" id="5_f"]
+; 명량 안위의 배 (35): 뱃머리 하나 (한산과 같은 그림). 값은 anwi_break_data.gd · ally_bows_data.gd 기본값.
+[ext_resource type="Script" path="res://scripts/data/anwi_break_data.gd" id="1_s"]
+[ext_resource type="Script" path="res://scripts/data/ally_bows_data.gd" id="2_b"]
+[ext_resource type="Texture2D" path="res://assets/vfx/ally/panokseon_bow.png" id="3_t"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/element/earth_dust.png" id="4_d"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/soda/powder/powder_stroke.png" id="5_f"]
+[ext_resource type="Texture2D" path="res://assets/vfx/flipbook/kur_splinters.png" id="6_c"]
 
-[sub_resource type="Resource" id="Crest"]
-script = ExtResource("2_c")
-tex = ExtResource("4_p")
-cells = Vector2i(1, 1)
-frames = 1
-count = 46
-size = Vector2(210, 100)
-foot = Vector2(0.6, 0.85)
-uneven_size = 0.45
-uneven_fps = 0.3
-uneven_at = Vector2(22, 22)
+[sub_resource type="Resource" id="bows"]
+script = ExtResource("2_b")
+at = PackedVector2Array(0.44, 0.17)
+side = PackedInt32Array(-1)
+scale = PackedFloat32Array(1.05)
+late = PackedFloat32Array(0)
+lean = PackedFloat32Array(-5)
+tex = ExtResource("3_t")
+dust_tex = ExtResource("4_d")
+flame_tex = ExtResource("5_f")
+chip_tex = ExtResource("6_c")
+push_time = 0.46
+leave = Vector2(0.4, 0.95)
 
 [resource]
-script = ExtResource("1_a")
-wake = ExtResource("3_w")
-crest = SubResource("Crest")
-foam_tex = ExtResource("5_f")
+script = ExtResource("1_s")
+bows = SubResource("bows")

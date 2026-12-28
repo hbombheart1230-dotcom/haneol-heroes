@@ -12,6 +12,8 @@
 [ext_resource type="Resource" path="res://data/vfx/hit/shove_earth.tres" id="h_shove_earth"]
 [ext_resource type="Resource" path="res://data/vfx/hit/push_hoof.tres" id="h_push_hoof"]
 [ext_resource type="Resource" path="res://data/vfx/flow/mid_saber.tres" id="c_saber"]
+[ext_resource type="Resource" path="res://data/vfx/hit/rider_hoof.tres" id="h_rider_hoof"]
+[ext_resource type="Resource" path="res://data/vfx/hit/rider_slam.tres" id="h_rider_slam"]
 
 [sub_resource type="AtlasTexture" id="A_aura"]
 atlas = ExtResource("3_atlas")
@@ -123,6 +125,8 @@ strike = Array[ExtResource("2_vfx")]([null, SubResource("V_shot"), null, SubReso
 impact = Array[ExtResource("2_vfx")]([SubResource("V_impact"), null, SubResource("V_impact"), null, SubResource("V_hit"), null, SubResource("V_hit")])
 hits = {
 "cone@fg_rider": ExtResource("c_saber"),
+"말발굽 밟기@fg_rider": ExtResource("h_rider_hoof"),
+"말 위 내려찍기@fg_rider": ExtResource("h_rider_slam"),
 "몰이 발굽": ExtResource("h_push_hoof"),
 "화살 비": ExtResource("h_rain_arrow"),
 "성벽 화살 비": ExtResource("h_rain_arrow_ice"),
