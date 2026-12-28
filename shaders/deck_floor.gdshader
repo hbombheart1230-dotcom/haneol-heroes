@@ -21,6 +21,7 @@ uniform float fade_px = 0.15;
 uniform float side = 0.16;  // 앞으로 오며 양옆이 안으로 드는 폭
 uniform float show = 1.0;  // 난간의 짙기
 uniform float wood_show = 1.0;  // 널의 짙기
+uniform float leave = 0.0;  // 대장이 쓰러진 뒤 널이 물러난 정도: 앞 끝의 붓결이 난간 쪽으로 걷힌다
 
 void fragment() {
 	float d = UV.y - mix(cut.x, cut.y, UV.x);
@@ -37,6 +38,7 @@ void fragment() {
 	wood *= mix(vec3(1.0), front_gain, smoothstep(0.0, gain_at, d) * (1.0 - wet)) * mix(vec3(1.0), wet_tint, wet);
 	float plank = fract(sin(floor(u * 46.0) * 12.9898) * 43758.5453) - 0.5;
 	float edge = fade_at + 0.07 * plank + 0.35 * (grain - 0.42);
+	edge = mix(edge, -0.25, leave);
 	float a = 1.0 - smoothstep(edge - fade_px * 0.6, edge + fade_px * 0.4, d);
 	float in_x = min(UV.x, 1.0 - UV.x) - side * smoothstep(0.23, 0.36, d) + 0.03 * (1.0 - smoothstep(0.0, 0.1, d)) + 0.04 * plank * smoothstep(0.02, 0.1, d);
 	a *= smoothstep(0.0, 0.04, in_x) * wood_show;

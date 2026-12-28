@@ -93,3 +93,26 @@ func test_other_giants_are_untouched() -> void:
 
 func test_shader_is_warmed() -> void:
 	assert_bool(FxWarmup.collect([BOSS])["flow"].has(GiantDeckFloorData.SHADER)).is_true()
+
+
+## 대장이 쓰러지면 (37): 몸이 사라지기 전에는 그대로, 그 뒤 난간이 가라앉고 널이 걷혀 몸 노드가 지워지기 전에 다 물러난다.
+func test_deck_leaves_after_the_fall() -> void:
+	var n := _deck(BOSS)
+	var d := n.giant.data.deck_floor
+	var bd := BossFallData.get_default()
+	assert_float(bd.hush + bd.fall + bd.rest + d.leave_time).is_less(bd.end())  # 한 번에 끊겨 사라지지 않는다
+	var f: BossFall = auto_free(BossFall.new())
+	f.set_process(false)
+	var m := n._high.material as ShaderMaterial
+	f._start_ms = GameTime.now_ms() - 1000  # 쓰러지는 중
+	n._leave(f)
+	assert_float(f.after_rest(d.leave_time)).is_equal(0.0)
+	assert_object(m.get_shader_parameter("leave")).is_null()
+	f._start_ms = GameTime.now_ms() - int(bd.end() * 1000.0)
+	n._leave(f)
+	assert_float(m.get_shader_parameter("leave")).is_equal(1.0)
+	assert_float(m.get_shader_parameter("drop")).is_greater_equal(maxf(d.high_art.x, d.high_art.y))  # 난간이 갑판 뒤로 다 들어갔다
+	for low: bool in [false, true]:  # 낮아진 채 쓰러져도 남는 널이 없다: 앞 끝(-0.25)이 기운 난간의 가장 높은 밑줄보다 뒤
+		var cut := d.low_cut if low else d.high_cut
+		var fade := d.low_fade.y if low else d.fade_px
+		assert_float(-0.25 + fade * 0.4).is_less(minf(cut.x, cut.y) - maxf(d.high_cut.x, d.high_cut.y))
