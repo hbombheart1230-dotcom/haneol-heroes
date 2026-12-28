@@ -42,10 +42,9 @@ func test_the_sealed_ground_does_not_lift() -> void:
 
 func test_both_forms_roll_once_and_go_away() -> void:
 	SkillGrowthData.mode = 0
-	for card: StringName in [&"conq_spread", &""]:
+	for card: StringName in [&"conq_spread", &"major_restamp"]:
 		var want := {&"conq_power": 3, &"conq_wide": 3}
-		if card != &"":
-			want[card] = 1
+		want[card] = 1
 		var c := _build(GW, want).hero.kit.counter as ConquerorSkill
 		ctx.fx = auto_free(FxLayer.new())
 		add_child(ctx.fx)
@@ -69,7 +68,7 @@ func test_both_forms_roll_once_and_go_away() -> void:
 			run.tick(1.0 / 60.0)
 		assert_object(run._wave.plates[0]).is_same(run._plan.plates[0])
 		assert_object((run._wave.get_child(0) as MeshInstance2D).mesh).is_same(run._plan._mesh)
-		assert_bool(run._plan._big).is_equal(card != &"")  # 완성은 같은 물결이 낮게 선다
+		assert_bool(run._plan._big).is_equal(card == &"conq_spread")  # 완성은 같은 물결이 낮게 선다
 		var found := ctx.fx.find_children("*", "BrokenGroundFx", true, false)
 		assert_int(found.size()).is_equal(1)
 		var fx := found[0] as BrokenGroundFx
@@ -178,7 +177,7 @@ func test_crumbs_ride_in_the_same_mesh() -> void:
 func test_only_the_rolling_grounds_use_the_loose_cells() -> void:
 	SkillGrowthData.mode = 0
 	var full := {&"conq_power": 3, &"conq_wide": 3}
-	for row: Array in [[{}, 0.0], [full, 1.0], [full.merged({&"conq_seal": 1}), 0.0], [full.merged({&"conq_spread": 1}), 1.0]]:
+	for row: Array in [[{}, 0.0], [full, 0.0], [full.merged({&"major_restamp": 1}), 1.0], [full.merged({&"conq_seal": 1}), 0.0], [full.merged({&"conq_spread": 1}), 1.0]]:
 		var c := _build(GW, row[0]).hero.kit.counter as ConquerorSkill
 		ctx.fx = auto_free(FxLayer.new())
 		add_child(ctx.fx)

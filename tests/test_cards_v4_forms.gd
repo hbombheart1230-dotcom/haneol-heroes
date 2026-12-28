@@ -155,9 +155,9 @@ func test_wide_dash_bolts_thicken_with_the_hit_width() -> void:
 		was = thick
 
 
-## 정복자 완성은 땅이 이어 솟을 때 낮은 흙먼지만 낸다 (똑같은 갈색 돌이 적을 덮어 뺐다, 12-26). 0장에는 없다.
+## 정복자 완성은 땅이 이어 솟을 때 줄마다 낮은 흙먼지 하나씩만 낸다 (판이 함께 서서 줄였다, 12-28. 똑같은 갈색 돌이 적을 덮어 뺐다, 12-26). 0장에는 없다.
 func test_second_strikes_raise_low_dust() -> void:
-	for row: Array in [[{}, 0], [{&"major_restamp": 1}, GroundDust.MOST]]:
+	for row: Array in [[{}, 0], [{&"major_restamp": 1}, ConquerorSkill.DUST_RINGS.size()]]:
 		var rb := _build(GW, row[0])
 		_foe(Vector2(90, 0))
 		ctx.fx = auto_free(FxLayer.new())
