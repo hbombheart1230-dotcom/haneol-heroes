@@ -2,7 +2,7 @@ class_name FillerCard
 extends UpgradeDef
 ## 기본 보상 패 (사용자 12-15 '나'): 고를 강화 패가 모자라거나 바닥났을 때 채우는 네 영웅 공통 패 (FillerCards).
 ## 판 안에서 바로 쓰고 끝난다 — 능력치를 올리지 않고 판 밖으로 남는 것도 없다 (mods 비움, 단계 글 없음).
-## 수치는 data/upgrades/filler_cards.tres. 설명 글의 숫자는 amount()와 같아야 한다 (시험 test_filler_cards).
+## 수치는 data/upgrades/filler_cards.tres. 설명 글에는 숫자를 쓰지 않는다 (시험 test_filler_cards).
 
 ## 패 띠 낱말·색의 종류 (UpgradeReadoutData.kind_words의 열쇠, 예: recover "회복", block "막기"). 비면 기본 종류.
 @export var kind: StringName = &""
