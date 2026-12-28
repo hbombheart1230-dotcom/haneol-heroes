@@ -91,3 +91,35 @@ func test_wide_cards_never_cost_a_near_boss() -> void:
 	assert_int(out[0]).is_greater(0)
 	for k in range(1, 5):
 		assert_int(out[k]).override_failure_message("넓게 %d장 %s" % [k, out]).is_greater_equal(out[k - 1])
+
+
+const AIM := [214.0, 240.0, 273.0, 306.0, 339.0]
+
+
+## 끌어 겨눈 원 (33, 29의 크기로): 넓게 장마다 214 / 240 / 273 / 306 / 339. 그린 원 = 고르는 원 (전장의 범위 끝을 켠 채로, 변형도).
+func test_the_aim_circle_is_what_gets_picked() -> void:
+	SkillGrowthData.mode = 1
+	SkillGrowthData.top_open = true
+	var g := SkillGrowthData.get_default()
+	assert_bool(CardFree.range_capped()).is_true()
+	for form: bool in [false, true]:
+		for k in 5:
+			enemies.clear()
+			var s := (g.scaled_def(_build(GW, {&"bolt_wide": k} if k > 0 else {}).hero.kit.charge as SkillDef) as LightningSkill).duplicate() as LightningSkill
+			var why := "변형 %s, 넓게 %d장" % [form, k]
+			assert_float(FoeMark.circle(s) + s.aim_edge_px).override_failure_message(why).is_equal_approx(AIM[k], 0.01)
+			if form:
+				s.pillar_grow = 2.0
+			ctx.skill = s
+			ctx.aim_dir = Vector2.RIGHT
+			ctx.aim_steered = true
+			var mid := Vector2(s.steer_reach, 0)
+			var inside := _foe(mid + Vector2(AIM[k] - 6.0, 0), SOLDIER)  # 영웅에서 가장 먼 쪽 끝
+			var outside := _foe(mid + Vector2(0, AIM[k] + 40.0), SOLDIER)
+			s.cast(ctx, 1.0)
+			for i in 150:
+				await get_tree().physics_frame
+			assert_int(int(inside.get_meta(&"raw"))).override_failure_message(why + " 안").is_greater(0)
+			assert_int(int(outside.get_meta(&"raw"))).override_failure_message(why + " 밖").is_equal(0)
+			inside.remove_from_group(Enemy.GROUP)
+			outside.remove_from_group(Enemy.GROUP)

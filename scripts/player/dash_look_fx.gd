@@ -77,12 +77,12 @@ func _process(delta: float) -> void:
 
 
 ## 지금 자리·칸을 잔상 하나로 (count개를 돌려 쓴다). at: 남길 월드 자리 (비면 플레이어 자리), anim: 구운 칸 동작 (비면 내닫기).
-func _leave(count: int, at: Variant = null, anim: String = "", col := Color(0, 0, 0, -1), life := 0.0) -> void:
+func _leave(count: int, at: Variant = null, anim: String = "", col := Color(0, 0, 0, -1), life := 0.0, face := Vector2.ZERO) -> void:
 	if sprite == null or sprite.sprite_frames == null:
 		return
 	var tex := sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame)
 	if tex is ViewportTexture:  # 실시간 3D: 화면 판은 늘 지금 자세라 잔상이 몸에 겹쳐 안 보인다 → 구운 내닫기 칸 (F3)
-		tex = _baked_frame(tex, anim)
+		tex = _baked_frame(tex, anim, face)
 	if tex == null:
 		return
 	_next = (_next + 1) % maxi(count, 1)
@@ -94,13 +94,13 @@ func _leave(count: int, at: Variant = null, anim: String = "", col := Color(0, 0
 
 
 ## 구운 시트의 내닫기 칸 (지금 바라보는 쪽), 3D 화면 판 크기에 맞춰 늘린 그림. 없으면 null.
-func _baked_frame(live: Texture2D, want: String = "") -> Texture2D:
+func _baked_frame(live: Texture2D, want: String = "", face := Vector2.ZERO) -> Texture2D:
 	var sheet := player.hero.sprite_sheet if player.hero else null
 	var d := DashLook.data(player)
 	if sheet == null or d == null:
 		return null
 	var anim := want if want != "" and sheet.has_anim(want) else _anim(sheet, d)
-	var at := sheet.frame_texture(anim, sheet.dir_index(player.facing), clampi(d.evade_frame, 0, sheet.frame_count(anim) - 1))  # 그 동작 그림만 읽는다
+	var at := sheet.frame_texture(anim, sheet.dir_index(face if face != Vector2.ZERO else player.facing), clampi(d.evade_frame, 0, sheet.frame_count(anim) - 1))  # 그 동작 그림만 읽는다
 	if at == null:
 		return null
 	_baked_scale = Live3DHeroData.still_px(BodyMotion.view_of(player), live) / maxf(at.get_size().x, 1.0)
@@ -124,10 +124,10 @@ static func warm(h: HeroData) -> void:
 
 
 ## 순간이동 벰(BodyMotion.blink) 잔상: 몸이 떠나는 자리 at에 지금 자세(구운 칸은 anim)를 하나 남긴다 (내닫기 잔상과 같은 칸·색·수명).
-## col: 이 잔상 색·처음 진하기 (a < 0이면 내닫기 잔상 색).
-func leave_at(at: Vector2, anim: String = "", col := Color(0, 0, 0, -1), life := 0.0) -> void:
+## col: 이 잔상 색·처음 진하기 (a < 0이면 내닫기 잔상 색). face: 이쪽을 보는 칸 (비면 지금 보는 쪽).
+func leave_at(at: Vector2, anim: String = "", col := Color(0, 0, 0, -1), life := 0.0, face := Vector2.ZERO) -> void:
 	if DashLook.data(player) != null:
-		_leave(MAX, at, anim, col, life)
+		_leave(MAX, at, anim, col, life, face)
 
 
 func _life_of(i: int, d: DashLookData) -> float:

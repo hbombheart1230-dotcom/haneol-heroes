@@ -163,6 +163,7 @@ func _hop() -> void:
 		# 넘는 중 손을 떼면 착지 뒤에도 손가락이 눌린 채로 남아 영웅이 혼자 걸었다 (시험판 10). 기다리던 취소 발동도 버린다 (Codex 541a9e29).
 		tc.cancel_all()
 	_freeze_input(true)
+	get_tree().call_group(PlayerGroundFx.GROUP, &"hop_off")
 	var art := p.get_node_or_null("PlayerView") as Node2D
 	var pv := art as PlayerView
 	if pv and pv.has_anim(String(feel.leap_anim)):  # 달려 멀리뛰기 (넘어가는 내내, 내려앉으면 on_land)

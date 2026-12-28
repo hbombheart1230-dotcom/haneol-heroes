@@ -1,7 +1,7 @@
 extends SceneTree
 ## 대장 디버프 기술 영상 (12-23): 그 전장 대장이 디버프 공격(EnemyAttackData.debuff)을 정한 거리에서 쓰는 장면을 이어서 찍는다.
 ## godot --path . --resolution 540x960 --fixed-fps 60 -s res://tools/shots/boss_debuff_clip.gd -- <out 폴더> <전장 id> <영웅 id> <난이도 0~2> <손 이름들 - 로> [공격 차례]
-## mute = 글 없이 가만히 · wade = 꿀 위를 거닒 · cut = 연기를 가로질러 내달음 · break = 방패를 쳐서 깨고 그 자리로 (방패 우리) · 손: stand = 가만히 끌려감 · near = 붙어 있다 맞고 가만히 · walk = 반대로 걸음 · free = 0.35초 뒤 빠져나옴 (내닫기·두드리기) · miss = 예고를 보고 옆으로 비킴 · skate = 젖은 바닥 위를 걷다 서고 돌아서고, 끝에 내닫아 나감
+## read = 게임 그대로의 글까지 · mute = 글 없이 가만히 · wade = 꿀 위를 거닒 · cut = 연기를 가로질러 내달음 · break = 방패를 쳐서 깨고 그 자리로 (방패 우리) · 손: stand = 가만히 끌려감 · near = 붙어 있다 맞고 가만히 · walk = 반대로 걸음 · free = 0.35초 뒤 빠져나옴 (내닫기·두드리기) · miss = 예고를 보고 옆으로 비킴 · skate = 젖은 바닥 위를 걷다 서고 돌아서고, 끝에 내닫아 나감
 ## f_000.png + times.txt. 줄: DCLIP
 
 var _out := ""
@@ -23,6 +23,8 @@ func _run() -> void:
 	SkillGrowthData.mode = mode
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()
 	seed(7)
+	for tip in TipList.get_default().tips:  # 다른 처음 안내가 디버프 글을 가리지 않게
+		GameSettings.mark_tip_seen(tip.id)
 	var main: Node = await ShotStage.open(self, StringName(a[1]), StringName(a[2]))
 	for i in 120:
 		await process_frame
@@ -123,6 +125,8 @@ func _show(main: Node, e: Enemy, p: Player, d: EnemyAttackData, hand: String) ->
 	if hand == "mute":  # 글을 가리고 가만히 (12-24 읽히는지 판): 벗어나는 법 한마디를 안 띄운다
 		if d.debuff:
 			d.debuff.word = ""
+	if hand == "read":  # mute와 같되 글은 게임 그대로 (보통은 늘 뜬다)
+		hand = "mute"
 	for sk in EnemySprite3D.rig_of(e).find_children("*", "Skeleton3D", true, false) if EnemySprite3D.rig_of(e) else []:
 		print("DCLIP 척추 뼈 Hips·Spine02·Spine01·Spine = ", [&"Hips", &"Spine02", &"Spine01", &"Spine"].map(func(b: StringName) -> int: return (sk as Skeleton3D).find_bone(b)))
 	var began := -1
@@ -152,6 +156,8 @@ func _show(main: Node, e: Enemy, p: Player, d: EnemyAttackData, hand: String) ->
 			if a.state == EnemyAttack.State.WINDUP and a.data == d:
 				began = f
 				_from = p.global_position
+				if hand == "mute":  # 대장과 맞서 있다가 맞는다 (거리 맞추느라 등진 채로 찍히지 않게)
+					p.facing = -off.normalized()
 			elif f % 200 == 199:
 				print("DCLIP 기다림 f %d 거리 %d 상태 %d 지금 %s 화면안 %s 미룸 %s 멈춤 %.1f" % [f, off.length(), a.state, a.data.move_name, not a.start_check.is_valid() or bool(a.start_check.call(e.global_position)), a.big_defer.is_valid() and bool(a.big_defer.call()), a.hold_left])
 			await process_frame
@@ -169,6 +175,12 @@ func _show(main: Node, e: Enemy, p: Player, d: EnemyAttackData, hand: String) ->
 				p.set_move_input(Vector2.from_angle(_held / 26.0) if _held > 20 else Vector2.ZERO)
 			elif _held == 48 or _held == 100:
 				p.request_dash(away.orthogonal() * (1.0 if _held == 48 else -1.0))
+		elif fl and hand == "free":  # 화면에 깔리는 것 (눈보라·연기): 0.35초 뒤 화살표 쪽(바람이 부는 쪽, 없으면 대장 반대)으로 내닫고, 걷어 낸 뒤 계속 걷는다
+			_held += 1
+			var to := fl.dir if fl is Whiteout and fl.dir != Vector2.ZERO else away
+			if _held >= 22 and _held < 90 and (_held - 22) % 24 == 0:
+				p.request_dash(to)
+			p.set_move_input(to if _held >= 22 and _held < 90 else Vector2.ZERO)
 		elif hand == "break" and run is BossCage:
 			var c2 := run as BossCage
 			var i := c2.angles.size() / 2
@@ -183,7 +195,7 @@ func _show(main: Node, e: Enemy, p: Player, d: EnemyAttackData, hand: String) ->
 			_held += 1
 			if _held > 21 and not p.is_dashing():
 				if _held == 22 or (_held > 40 and run is BossFuse and (run as BossFuse).loops == 1):
-					p.request_dash((run as BossCage).way_out() if run is BossCage else away)
+					p.request_dash((run as BossCage).way_out() if run is BossCage else (run as BossGrab).aim if run is BossGrab else -away if run is BossFling else away)  # 화살표가 가리키는 쪽으로
 				elif _held % 6 == 0:
 					c.combo_tap()
 		else:

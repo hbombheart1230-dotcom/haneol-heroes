@@ -82,6 +82,9 @@ func apply(u: UpgradeDef) -> bool:
 		pending_forms.erase(u.form_of)
 		form_shown.erase(u.form_of)
 		form_taken[u.form_of] = u.id
+		var formed := target_of(u.form_of) as SkillDef
+		if formed:
+			formed.set_meta(&"form", u.id)  # 기술 단추의 구릿빛 테 (SkillStepMarks)
 		if base != null and int(picked.get(base.id, 0)) <= 0:
 			apply(base)
 	var ok := true

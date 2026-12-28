@@ -1620,6 +1620,10 @@ msgstr "Grab and Hurl"
 msgid "내달아 빠져나와라!"
 msgstr "Dash to break free!"
 
+#: data/enemies/frenzy_skill/galdahap.tres
+msgid "빠져나왔다!"
+msgstr "Broke free!"
+
 #: data/enemies/frenzy_skill/mukpo.tres
 msgid "꿀 벼락"
 msgstr "Honey Drop"
@@ -1633,16 +1637,24 @@ msgid "화약 연기"
 msgstr "Powder Smoke"
 
 #: data/enemies/frenzy_skill/shimazu.tres
-msgid "내달아 연기를 헤쳐라!"
-msgstr "Dash to clear the smoke!"
+msgid "연기에 앞이 막혔다! 내달아라!"
+msgstr "Blinded by smoke! Dash through!"
+
+#: data/enemies/frenzy_skill/shimazu.tres
+msgid "연기를 헤쳤다!"
+msgstr "Through the smoke!"
 
 #: data/enemies/frenzy_skill/murongxi.tres
 msgid "눈보라 장막"
 msgstr "Blizzard Veil"
 
 #: data/enemies/frenzy_skill/murongxi.tres
-msgid "바람을 등져라!"
-msgstr "Back to the wind!"
+msgid "눈보라다! 화살표로 달려라!"
+msgstr "Blizzard! Run with the arrows!"
+
+#: data/enemies/frenzy_skill/murongxi.tres
+msgid "길을 찾았다!"
+msgstr "Found the way!"
 
 #: data/enemies/frenzy_skill/jungnim.tres
 msgid "독풀 돋우기"
@@ -1657,8 +1669,12 @@ msgid "배 튕기기"
 msgstr "Belly Bounce"
 
 #: data/enemies/frenzy_skill/oidang.tres
-msgid "날아갈 때 내달아라!"
-msgstr "Dash while he's in the air!"
+msgid "튕기면 되돌아 내달아라!"
+msgstr "Bounced? Dash back in!"
+
+#: data/enemies/frenzy_skill/oidang.tres
+msgid "되돌아왔다!"
+msgstr "Back in the fight!"
 
 #: data/combat/pilsal_mix_kurushima.tres:label
 msgid "태풍 물살"

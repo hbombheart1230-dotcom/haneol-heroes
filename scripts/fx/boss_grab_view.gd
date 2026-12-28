@@ -2,7 +2,7 @@ class_name BossGrabView
 extends Node2D
 ## 붙잡아 던짐 그림 (갈다합 29, BossGrab): 대장이 곧게 서서 팔을 옆으로 치켜들고(drive) 영웅은 그 손에 매달린다 — 두 몸이 안 겹쳐 '들렸다'가 보이게
 ## (겹쳐 있을 땐 처음 보는 눈이 서로 때리는 줄 알았다, 12-24). 발밑 땅에는 떨어진 그림자. 던지면 팔을 휘두르고 영웅 뒤로 바람 획, 떨어진 자리에 흙먼지.
-## 새 그림 없음. 그리기 셋 (땅 그림자 · 획 · 먼지).
+## 손을 따로 덧그리지 않는다: 먹 방울로 이은 큰 손은 오려 붙인 그림으로 보였다 (12-28). 새 그림 없음. 그리기 셋 (땅 그림자 · 획 · 먼지).
 
 const SNOW := Color(0.90, 0.95, 0.98, 0.85)
 const DUST := Color(0.90, 0.83, 0.72, 0.85)
@@ -15,6 +15,7 @@ const SWING := 0.26
 
 var hero: WeakRef
 var _wind := FlingWind.new()
+var _hush := HeroArtHush.new()
 var _strand := RopeStrand.new()
 var _dust: Node2D
 var _ground: Node2D
@@ -97,6 +98,7 @@ func _rise() -> void:
 
 
 func _exit_tree() -> void:
+	_hush.clear()
 	_rise()
 
 
@@ -135,6 +137,7 @@ func land(broken: bool) -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
+	_hush.tick(hero != null and _landed < 0.0, delta)
 	var p := hero.get_ref() as Player if hero else null
 	var e := _boss.get_ref() as Enemy
 	if p == null:

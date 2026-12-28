@@ -122,7 +122,7 @@ func test_galohan_uses_the_lasso_not_the_bar() -> void:
 	assert_int(f.pilsal_answer.kind).is_equal(PilsalAnswerData.Kind.LASSO)
 	var d := _d()
 	assert_float(d.wrap_room_px).is_greater(d.wrap_min_px)
-	assert_array(Array(d.wrap_deg_by_mode)).is_equal([200.0, 240.0, 240.0])
+	assert_array(Array(d.wrap_deg_by_mode)).is_equal([195.0, 225.0, 190.0])
 	for mode in 3:  # 걸림 뒤 1초 만에 알아채고, 걷기만으로, 감기는 거리보다 40px 바깥(엄지로 흔들린 길)을
 		for id in ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]:
 			var h := load("res://data/heroes/%s.tres" % id) as HeroData
@@ -130,7 +130,7 @@ func test_galohan_uses_the_lasso_not_the_bar() -> void:
 			var walk := ((ring - 80.0) + deg_to_rad(d.wrap_deg_at(mode)) * ring) / h.move_speed
 			var left := d.time_for(mode) - d.lasso_at - d.lasso_flight - 1.0 - walk
 			print("[lasso-walk] mode %d %s walk %.2f left %.2f" % [mode, id, walk, left])
-			assert_float(left).override_failure_message("%d %s" % [mode, id]).is_greater([2.5, 1.5, 0.8][mode])
+			assert_float(left).override_failure_message("%d %s" % [mode, id]).is_greater([2.0, 1.2, 1.0][mode])
 
 
 ## 달릴 길은 막히지 않은 쪽으로 그어 보인다. 둘 다 트였으면 가던 쪽.

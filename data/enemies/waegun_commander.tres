@@ -432,13 +432,13 @@ label = "버릇 읽기"
 min_mode = 1
 habit_far_attack = SubResource("Boss_hook")
 
-[sub_resource type="Resource" id="Hell_turn"]
+[sub_resource type="Resource" id="Hell_late"]
 script = ExtResource("lt_trait_script")
-id = &"boss_feint_turn"
-kind = 23
+id = &"boss_feint_late"
+kind = 22
 min_mode = 2
-turn_every = 1
-turn_kinds = PackedInt32Array(4)
+feint_every = 2
+feint_kinds = PackedInt32Array(3)
 
 [sub_resource type="Resource" id="Hell_pin"]
 script = ExtResource("lt_trait_script")
@@ -458,7 +458,7 @@ attack_fx = ExtResource("fx_waki")
 intro = ExtResource("intro_card")
 rim_halo = 1.0
 defeat_retreat = true
-traits = Array[ExtResource("lt_trait_script")]([ExtResource("lt_lead_shot"), SubResource("Read_dash"), SubResource("Read_habit"), SubResource("Hell_turn"), SubResource("Hell_pin"), SubResource("Hell_low")])
+traits = Array[ExtResource("lt_trait_script")]([ExtResource("lt_lead_shot"), SubResource("Read_dash"), SubResource("Read_habit"), SubResource("Hell_late"), SubResource("Hell_pin"), SubResource("Hell_low")])
 voice = ExtResource("vo_voice")
 hit_weight = ExtResource("hit_weight")
 id = &"waegun_commander"

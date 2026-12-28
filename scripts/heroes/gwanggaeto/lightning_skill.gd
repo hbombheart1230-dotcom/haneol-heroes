@@ -15,9 +15,9 @@ const NOW := -0.001  ## 이번 틱에 바로 맞는다 (0이면 갈퀴의 시각
 @export var splash_edge_px: float = 20.0
 @export var boss_catch: PackedFloat32Array = PackedFloat32Array()  ## 넓게 장 수마다, 정예부터의 큰 적을 이만큼(px) 모자라 비껴간 벼락은 그쪽으로 당겨진다 (BoltCatch). 비면 끔
 @export_group("모으며 조준 (끌면)")
-## 모으는 동안 끌면 그 방향 steer_reach px 자리를 가운데로 반경 steer_radius 안 적부터 벼락 (끌지 않으면 영웅 주변 자동).
+## 모으는 동안 끌면 그 방향 steer_reach px 자리를 가운데로 반경 FoeMark.circle() 안 적부터 벼락 (끌지 않으면 영웅 주변 자동).
 @export var steer_reach: float = 240.0
-@export var steer_radius: float = 220.0
+@export var steer_by_wide: PackedFloat32Array = PackedFloat32Array([240.0])  ## 그려지는 조준 원의 반경 (넓게 0~4장, 적 몸 aim_edge_px까지). 벼락 크기 배율(growth_size)은 안 곱한다 (33)
 ## 조준 원에 더하는 적 몸(px): 벼락은 원 + 적 몸 안의 적에게 떨어진다 (SkillContext.enemies_in_radius).
 @export var aim_edge_px: float = 20.0
 @export_group("큰 변형 · 연쇄")
@@ -97,16 +97,16 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	var far := maxf(cap, range_end) - aim_edge_px  # 고르는 끝: 이 기술의 끝 (range_end, 24판의 460 + 적 몸). 화면 밖의 적은 아래에서 뺀다
 	if charge_aim and ctx.aim_steered:  # 끌어서 잡은 자리가 가운데
 		center += aim(ctx) * steer_reach
-		r = steer_radius
+		r = FoeMark.circle(self)  # 그려진 원 그대로 고른다 (전장의 범위 끝으로 줄이지 않는다, 33). 바닥 벼락은 여전히 끝(340) 안
 		ring = r
 		cap -= steer_reach
-		far = maxf(far - steer_reach, 40.0)
-	if capped:
+	elif capped:
 		r = minf(r, far)
+	if capped:
 		ring = minf(ring, maxf(cap - aim_edge_px, 40.0))
 	# 죽어서 지워지기 전인 적은 빼고 고른다 (벼락이 헛되이 쓰이지 않게, Codex f7fa7cd).
 	var targets: Array[Enemy] = []
-	for en in FoeMark.within(self, ctx.enemies_in_radius(center, r), ctx.player.global_position):
+	for en in FoeMark.within(self, ctx.enemies_in_radius(center, r), ctx):
 		if en.health.is_alive() and StrongestFoe.seen(en):  # 고르는 것은 보이는 적만 (튀는 몫은 화면 끝 밖도 맞는다)
 			targets.append(en)
 	targets.sort_custom(func(x: Enemy, y: Enemy) -> bool:
@@ -120,7 +120,7 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	var full := charge_scaling.is_full(charge) if charge_scaling else charge >= 0.999
 	var pillar := maxi(pillar_strikes, 1) if full and not targets.is_empty() else 1
 	if pillar > 1:  # 한 기둥은 가장 센 적에게 (30): 큰 벼락 자리 = targets의 첫 칸
-		var top := FoeMark.pick(targets, ctx.player.global_position, FoeMark.form(self), reach_end())
+		var top := FoeMark.pick(targets, ctx.player.global_position, FoeMark.form(self), FoeMark.end_of(self, ctx))
 		if top:
 			targets.erase(top)
 			targets.push_front(top)
@@ -276,7 +276,7 @@ func _bolt(ctx: SkillContext, rake: WaveRake, spot: Vector2, dmg: int, delay: fl
 			var id := en.get_instance_id()
 			rake.schedule_fx(delay, func() -> void:  # 변형: 떨어질 때 벼락에서 LEFT px 넘게 벗어났거나 기술의 끝 밖인 적은 안 맞는다
 				var foe := instance_from_id(id) as Enemy
-				if foe and foe.global_position.distance_to(spot) <= sr + maxf(LEFT, SkillContext.edge_of(foe)) and not StrongestFoe.within([foe] as Array[Enemy], from, reach_end()).is_empty():
+				if foe and foe.global_position.distance_to(spot) <= sr + maxf(LEFT, SkillContext.edge_of(foe)) and not StrongestFoe.within([foe] as Array[Enemy], from, FoeMark.end_of(self, ctx)).is_empty():
 					rake.schedule(foe, NOW, _crackle(dmg), _no_push(), Vector2.DOWN))
 		else:
 			mark.known[en.get_instance_id()] = true
@@ -290,7 +290,7 @@ func _bolt(ctx: SkillContext, rake: WaveRake, spot: Vector2, dmg: int, delay: fl
 func _strike_at(ctx: SkillContext, rake: WaveRake, mark: FoeMark, r: float, dmg: int) -> void:
 	var at := mark.now()
 	var near := ctx.enemies_in_radius(at, r)
-	for en in (StrongestFoe.within(near, mark.from, reach_end()) if FoeMark.form(self) else near):
+	for en in (StrongestFoe.within(near, mark.from, FoeMark.end_of(self, ctx)) if FoeMark.form(self) else near):
 		if not FoeMark.here(en):
 			continue
 		rake.schedule(en, NOW, _crackle(roundi(dmg * mark.share(self, en, at))), _no_push(), Vector2.DOWN)
@@ -316,7 +316,7 @@ func _linger(ctx: SkillContext, spot: Vector2, big_at: float, mark: FoeMark = nu
 	var r := splash_radius * last_radius_mult * linger_radius_k
 	var dmg := maxi(roundi(damage * linger_hit_ratio), 1)
 	var storm := GwStorm.of(ctx.fx) if vfx_impact else null
-	var gen := CastLife.zone_of(ctx)
+	var gen := Vector2i(CastLife.zone_of(ctx), CastLife.settled)
 	for k in linger_pulses:
 		var when := big_at + linger_delay + linger_interval * k
 		if storm:  # 여운: 가는 벼락도 앞서 떨어져 치는 순간 닿는다
@@ -340,9 +340,9 @@ func _linger(ctx: SkillContext, spot: Vector2, big_at: float, mark: FoeMark = nu
 	return linger_pulses
 
 
-## 여운이 칠 수 있는가: 영웅이 살아 있고 구역 넘기 뒤 옛 자리가 아니다 (해룡참 겹물결과 같은 지킴).
-func _linger_alive(ctx: SkillContext, at: Vector2, gen: int) -> bool:
-	return not CastLife.over(ctx, gen) and ctx.player.global_position.distance_to(at) <= search_radius * 3.0
+## 여운이 칠 수 있는가: 영웅이 살아 있고 구역 넘기 뒤 옛 자리도, 싸움이 비고 패를 고른 뒤도 아니다 (해룡참 겹물결과 같은 지킴).
+func _linger_alive(ctx: SkillContext, at: Vector2, gen: Vector2i) -> bool:
+	return not CastLife.over(ctx, gen.x) and gen.y == CastLife.settled and ctx.player.global_position.distance_to(at) <= search_radius * 3.0
 
 
 ## 튀는 벼락: when초 뒤 큰 벼락이 꽂힌 적에게서 그물이 이어진다.
@@ -354,7 +354,7 @@ func _leap(ctx: SkillContext, foe: Enemy, when: float) -> void:
 	z.first = foe
 	z.at = foe.global_position
 	z.from = ctx.player.global_position
-	z.end = reach_end()
+	z.end = FoeMark.end_of(self, ctx)
 	z.count = leap_count
 	z.damage = maxi(roundi(damage * leap_ratio), 1)
 	z.near_k = leap_near
@@ -384,7 +384,7 @@ func _no_push() -> PackedFloat32Array:
 func _nearest_unstruck(ctx: SkillContext, from: Vector2, struck: Dictionary) -> Enemy:
 	var best: Enemy = null
 	var best_d := chain_range
-	for en in FoeMark.within(self, ctx.enemies_in_radius(from, chain_range), ctx.player.global_position):
+	for en in FoeMark.within(self, ctx.enemies_in_radius(from, chain_range), ctx):
 		if struck.has(en.get_instance_id()) or not en.health.is_alive():
 			continue
 		var d := en.global_position.distance_to(from)
@@ -394,7 +394,7 @@ func _nearest_unstruck(ctx: SkillContext, from: Vector2, struck: Dictionary) -> 
 	return best
 
 
-## 조준 표시: 끈 방향 steer_reach 자리에 반경 steer_radius 원 (벼락이 떨어질 곳).
+## 조준 표시: 끈 방향 steer_reach 자리에 반경 FoeMark.circle() 원 (벼락이 떨어질 곳).
 func draw_aim(canvas: CanvasItem, c: float, dir: Vector2, d: ChargeMarkerData, _power: float = 1.0) -> bool:
-	ChargeAim.draw_circle_aim(canvas, dir * steer_reach, steer_radius + aim_edge_px, c, d)
+	ChargeAim.draw_circle_aim(canvas, dir * steer_reach, FoeMark.circle(self) + aim_edge_px, c, d)
 	return true

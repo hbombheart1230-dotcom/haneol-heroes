@@ -1,13 +1,13 @@
 extends GdUnitTestSuite
 ## 어려움(똑똑함 2)부터 압박형 똑똑함 (사용자 2026-12-01 사다리 '가'): 수치는 그대로,
-##  - 전장마다 4~6물결에 원거리 대형 하나씩 더 (WaveData.smarts_formations, from 2)
+##  - 전장마다 3·5·6물결에 원거리 대형 하나씩 더 (WaveData.smarts_formations, from 2)
 ##  - 우두머리 자기 이어치기 끝에 한 고리 더 (BossFeelData.smarts_follow, BossSmartsFollow)
 
 const STAGES := ["hansan_1592", "manchuria_395", "gyeongbokgung_1433", "chochungdo"]
 const BOSSES := ["waegun_commander", "boss_general", "jurchen_chieftain", "cc_frog"]
 
 
-## 전장마다 4~6물결에 똑똑함 2부터 대형이 더해지고, 1 이하(자기·원정 보통)에서는 그대로.
+## 전장마다 3·5·6물결에 똑똑함 2부터 대형이 더해지고, 1 이하(자기·원정 보통)에서는 그대로.
 func test_every_stage_adds_late_formations_from_smarts_two() -> void:
 	for id in STAGES:
 		var st := load("res://data/stages/%s.tres" % id) as StageTheme
@@ -17,7 +17,8 @@ func test_every_stage_adds_late_formations_from_smarts_two() -> void:
 			assert_int(w.formations_at(1).size()).override_failure_message("%s w%d" % [id, i + 1]).is_equal(w.formations.size())
 			var extra := w.formations_at(2).size() - w.formations.size()
 			if extra > 0:
-				assert_int(i + 1).override_failure_message("%s w%d" % [id, i + 1]).is_between(4, 6)
+				assert_int(i + 1).override_failure_message("%s w%d" % [id, i + 1]).is_between(3, 6)
+				assert_bool(w.elite_last).is_false()  # 중장 물결에는 안 더한다
 				for f: FormationData in w.smarts_formations:
 					assert_object(f.member).is_not_null()
 			added += extra

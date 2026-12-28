@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://3vkcx3p8joh3"
-path="res://.godot/imported/run.png-532821950a108c4771666858168fa643.ctex"
+uid="uid://b7nws21l8bgjw"
+path="res://.godot/imported/ambush.png-b87fcc6714cbb8ac5e3c13dce724ff44.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/ally_joseon_run/run.png"
-dest_files=["res://.godot/imported/run.png-532821950a108c4771666858168fa643.ctex"]
+source_file="res://assets/sprites/ally_joseon_ambush/ambush.png"
+dest_files=["res://.godot/imported/ambush.png-b87fcc6714cbb8ac5e3c13dce724ff44.ctex"]
 
 [params]
 

@@ -236,8 +236,8 @@ func strike_progress() -> float:
 
 ## 0~1 예고 진행률 (예고 중이 아니면 0).
 func windup_ratio() -> float:
-	if state == State.WINDUP and _holding:
-		return 1.0
+	if state == State.WINDUP and (_holding or LateStop.on(self)):  # 지옥 늦춤: 차다가 멎음
+		return LateStop.ratio(self) if LateStop.on(self) else 1.0
 	return clampf(1.0 - _timer / maxf(_windup_total, 0.001), 0.0, 1.0) if state == State.WINDUP else 0.0
 
 

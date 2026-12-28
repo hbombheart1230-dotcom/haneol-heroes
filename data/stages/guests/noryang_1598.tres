@@ -18,7 +18,7 @@ script = ExtResource("2_r")
 enemy = ExtResource("e1")
 slot = 0
 chance = PackedFloat32Array(0.0, 0.35, 0.5)
-wave = 4
+wave = 6
 intro = "북방 숲에서 헤매어 온 여진 몰이 나팔수"
 
 [resource]

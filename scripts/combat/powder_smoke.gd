@@ -9,6 +9,9 @@ const FIRE_PX := 250.0
 const CLOSE := 1.5  ## 갈라진 길이 다시 메워지는 초
 const KEEP := 0.8  ## 내달은 길이 활짝 열려 있는 초 — 그 뒤 메워지기 시작
 const AHEAD := 170.0  ## 길이 내달은 끝 너머로 더 열리는 px (헤치고 나간 바람)
+const PEEK := 0.6  ## 영웅 앞 연기가 벌어졌다 닫히는 한 번 (초): 내달으면 헤쳐진다는 귀띔 (33)
+const PEEK_K := Vector2(0.0, 0.6)  ## 그 틈의 세기 (닫혔을 때, 벌어졌을 때; 내달은 길 = 1). 0.95는 이미 걷힌 길로 읽혔다 (12-28)
+const PEEK_PX := Vector2(90.0, 560.0)  ## 틈의 처음·끝 (영웅에게서)
 const WASH := 0.4  ## 터진 연기가 영웅·대장을 스치고 지나가 둘레가 열리기까지의 초
 const SPREAD := 2600.0  ## 터진 데서 퍼지는 빠르기 (px/초, 처음이 빠르다)
 
@@ -23,6 +26,7 @@ static var _job := -1
 var _cut := Vector4.ZERO  # 내달은 길 (처음 자리, 끝 자리)
 var _cut_k := 0.0
 var _cut_keep := 0.0
+var _peeking := false
 var _from := Vector2.INF  # 터진 데 (없으면 화면 가장자리부터)
 ## 재기용: 0보다 크면 자료 대신 이 해상도 몫 (HH_SMOKE_RES=0.5).
 static var force_res := float(OS.get_environment("HH_SMOKE_RES"))
@@ -170,9 +174,12 @@ func _look() -> void:
 		var to := player.global_position + way * AHEAD
 		_cut = Vector4(from.x, from.y - 40.0, to.x, to.y - 40.0)
 		_cut_k = 1.0
+		_peeking = false
 		_cut_keep = KEEP
 	elif _cut_keep > 0.0:
 		_cut_keep -= get_physics_process_delta_time()
+	elif _cut_k <= 0.0 or _peeking:
+		_peek()
 	else:
 		_cut_k = maxf(_cut_k - get_physics_process_delta_time() / CLOSE, 0.0)
 	var burst := _from.is_finite()
@@ -185,6 +192,21 @@ func _look() -> void:
 	if is_instance_valid(boss):
 		m.set_shader_parameter("fire_a", Vector3(boss.global_position.x, boss.global_position.y - 60.0, FIRE_PX))
 	m.set_shader_parameter("fire_b", _lamp)
+
+
+## 아직 앞이 막혀 있나 (내달아 헤친 동안·걷히는 동안은 아니다).
+func shut() -> bool:
+	return left > DRY and is_instance_valid(player) and not player.is_dashing() and not player.dashed_within(data.dash_clear_time)
+
+
+## 영웅 앞 연기에 좁은 틈이 벌어졌다 닫힌다 (화살촉과 같은 쪽). 연기를 걷기만 하니 붉은 예고를 새로 가리지 않는다.
+func _peek() -> void:
+	_peeking = shut() and is_instance_valid(boss) and shows_way()
+	_cut_k = lerpf(PEEK_K.x, PEEK_K.y, pow(sin(PI * fposmod(_t / PEEK, 1.0)), 2.0)) * minf(_t / data.rise_time, 1.0) if _peeking else _cut_k  # 못 엿보게 되면 뚝 닫히지 않고 _look이 천천히 닫는다
+	if _peeking:
+		var h := player.global_position + Vector2(0, -40)
+		var way := DashCue.way(boss.global_position, player.global_position, player.move_input)
+		_cut = Vector4(h.x + way.x * PEEK_PX.x, h.y + way.y * PEEK_PX.x, h.x + way.x * PEEK_PX.y, h.y + way.y * PEEK_PX.y)
 
 
 ## 네모에 그림을 안 건다: 셰이더가 읽는 잡음과 같은 그림을 걸면 그 그림의 읽기 설정(되풀이·흐린 단계)이 네모 쪽 것으로 바뀌어

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="LassoThrowData" format=3]
+
+; 갈로한이 올가미를 건 채 던지는 돌 (33, 12-28 사용자 "너무 가만히 있어 원거리를 쓰던 뭘 해얄듯"). 갈로한은 서 있고, 예고는 늘 하나뿐.
+; 걸림(0.65) 뒤 0.8초부터 예고 0.8초. 마지막 돌이 닿는 때: 보통 3.95 · 어려움 4.85 · 지옥 5.10초 (창 6.2 · 5.7 · 5.4).
+; 피해 11 = 갈로한 원거리(16)의 0.69배. 돌은 있는 바위 소품, 깨진 조각은 흙빛.
+[ext_resource type="Script" path="res://scripts/data/lasso_throw_data.gd" id="1_d"]
+[ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="2_m"]
+[ext_resource type="Texture2D" path="res://assets/props/chochungdo/rock_a.png" id="3_t"]
+[ext_resource type="Resource" path="res://data/vfx/stage/galohan_stone_bits.tres" id="4_b"]
+[ext_resource type="Resource" path="res://data/vfx/hit/tip_earth_clods.tres" id="5_h"]
+
+[sub_resource type="Resource" id="Spot"]
+script = ExtResource("2_m")
+shape = 0
+radius = 58.0
+hit = ExtResource("5_h")
+
+[resource]
+script = ExtResource("1_d")
+count_by_mode = PackedInt32Array(2, 3, 4)
+gap_by_mode = PackedFloat32Array(0.9, 0.5, 0.15)
+damage = 11
+mark = SubResource("Spot")
+tex = ExtResource("3_t")
+bits = ExtResource("4_b")
