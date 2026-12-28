@@ -1,12 +1,14 @@
 class_name FrameLogExtra
 extends RefCounted
 ## 프레임 기록기(FrameLog) slow 줄 뒤쪽 칸: 스크립트냐·그리기냐·시스템이냐를 한 줄로 가르려고 (폴드 끊김 12-28).
+## proc_ms·phys_ms는 이 틀을 직접 잰 값 (FrameLogProbe: 틀의 맨 처음~FrameLog 끝, 그 틀에 돈 물리 틱들의 합), rest_ms는 나머지
+## (그리기·엔진·시스템). 엔진 모니터 TIME_PROCESS는 1초에 한 번 바뀌는 지난 1초 값이라 안 쓴다.
 ## 틀마다 하는 일은 우두머리 동작 이름 비교 하나뿐, 나머지 셈은 느린 틀에서만 (FrameLogBook.add가 info를 그때만 부른다).
-## 스크립트·물리 ms는 이번 틀 전의 마지막 값 (엔진 모니터는 끝난 틀을 보여 준다). 그리기 CPU·GPU ms는 뷰포트 재기가 켜진
+## 그리기 CPU·GPU ms는 뷰포트 재기가 켜진
 ## 디버그 빌드에서만 나오고, 값이 없으면 빈칸.
 
 ## FrameLogBook.SLOW_COLUMNS 뒤쪽 칸과 같은 차례.
-const COLUMNS := "boss_anim,boss_frame,anim_first,telegraphs,marks,skill,skill_ago,proc_ms,phys_ms,render_cpu_ms,render_gpu_ms,tex_mb,voices"
+const COLUMNS := "boss_anim,boss_frame,anim_first,telegraphs,marks,skill,skill_ago,proc_ms,phys_ms,rest_ms,render_cpu_ms,render_gpu_ms,tex_mb,voices"
 ## 이 동작이 이 판에서 처음 나온 뒤 이만큼(초) 안의 느린 틀을 '처음'으로 센다.
 const FIRST_WINDOW := 1.0
 
@@ -18,6 +20,11 @@ var _first_until := 0.0
 var _skill := ""
 var _skill_at := 0.0
 var _rid := RID()
+var _hooked := false
+## FrameLogProbe가 채운다 (마이크로초).
+var frame_begin_us := 0
+var tick_begin_us := 0
+var phys_us := 0
 
 
 func _init(m: Node) -> void:
@@ -28,9 +35,21 @@ func _init(m: Node) -> void:
 func start() -> void:
 	_rid = _main.get_viewport().get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(_rid, true)
+	for k in [FrameLogProbe.Kind.BEGIN, FrameLogProbe.Kind.END]:
+		var p := FrameLogProbe.new()
+		p.kind = k
+		p.extra = self
+		_main.add_child(p)
+	_hook_skill()
+
+
+## 기술 시작 듣기: 기록기가 켜질 때 아직 없으면 틀마다 다시 시도한다 (붙을 때까지).
+func _hook_skill() -> void:
 	var fb := Feedback.instance
-	if fb and fb.skill_caster and not fb.skill_caster.skill_started.is_connected(_on_skill):
-		fb.skill_caster.skill_started.connect(_on_skill)
+	if fb and fb.skill_caster:
+		_hooked = true
+		if not fb.skill_caster.skill_started.is_connected(_on_skill):
+			fb.skill_caster.skill_started.connect(_on_skill)
 
 
 func _on_skill(slot: SkillCaster.Slot, d: SkillDef) -> void:
@@ -40,6 +59,8 @@ func _on_skill(slot: SkillCaster.Slot, d: SkillDef) -> void:
 
 ## 틀마다 (FrameLog._process): 우두머리 동작이 바뀌었는지만 본다.
 func tick() -> void:
+	if not _hooked:
+		_hook_skill()
 	if _boss == null or not is_instance_valid(_boss):
 		_boss = null
 		if Engine.get_process_frames() % 30 != 0:
@@ -59,8 +80,16 @@ func tick() -> void:
 		_first_until = Time.get_ticks_msec() / 1000.0 + FIRST_WINDOW
 
 
-## slow 줄 뒤쪽 칸 값들 (COLUMNS 차례).
-func values() -> Array:
+## 틀 끝(FrameLog._process 맨 끝): 다음 틀 몫을 비운다.
+func reset() -> void:
+	phys_us = 0
+
+
+## slow 줄 뒤쪽 칸 값들 (COLUMNS 차례). ms = 이 틀의 전체 길이.
+func values(ms: float = 0.0) -> Array:
+	var boss_ok := _boss != null and is_instance_valid(_boss)
+	var proc := (Time.get_ticks_usec() - frame_begin_us) / 1000.0 if frame_begin_us > 0 else 0.0
+	var phys := phys_us / 1000.0
 	var now := Time.get_ticks_msec() / 1000.0
 	var tele := 0
 	for e: Node in _main.get_tree().get_nodes_in_group(Enemy.GROUP):
@@ -80,11 +109,10 @@ func values() -> Array:
 		for p: AudioStreamPlayer in fb._players:
 			voices += int(p.playing)
 	return [
-		_anim, _boss.sprite.frame if _boss != null and _boss.sprite else -1,
+		_anim, _boss.sprite.frame if boss_ok and _boss.sprite else -1,
 		int(_first_until > now and _anim != &""),
 		tele, marks, _skill, "%.1f" % (now - _skill_at) if _skill != "" else "",
-		"%.1f" % (Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0),
-		"%.1f" % (Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0),
+		"%.1f" % proc, "%.1f" % phys, "%.1f" % maxf(0.0, ms - proc - phys),
 		"%.1f" % cpu if cpu > 0.0 else "", "%.1f" % gpu if gpu > 0.0 else "",
 		"%.0f" % (Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0),
 		voices,

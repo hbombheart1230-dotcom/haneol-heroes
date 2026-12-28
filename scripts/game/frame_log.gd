@@ -24,6 +24,7 @@ var _died: int = 0
 var _added: int = 0
 var _removed: int = 0
 var _extra: FrameLogExtra  # 뒤쪽 칸 (스크립트·그리기·동작 첫 사용 따위)
+var _last_ms := 0.0
 var _dirty := false
 var _ended := false  # 판이 끝났다: 끝난 프레임까지 적은 다음 쓴다
 
@@ -60,7 +61,8 @@ func _process(_delta: float) -> void:
 	var now := Time.get_ticks_usec()
 	var physics := Engine.get_physics_frames()
 	if _last_usec > 0:  # 판이 끝난 그 프레임(마무리 연출·기록 저장)도 한 번은 적는다
-		book.add((now - _last_usec) / 1000.0, _info.bind(physics - _last_physics))
+		_last_ms = (now - _last_usec) / 1000.0
+		book.add(_last_ms, _info.bind(physics - _last_physics))
 		_dirty = true
 	# 판 밖 시간은 다음 프레임 길이에 넣지 않는다
 	_last_usec = now if not _main.waiting_pick and _main.state.is_playing() else 0
@@ -68,6 +70,7 @@ func _process(_delta: float) -> void:
 		_ended = false
 		write()
 	_last_physics = physics
+	_extra.reset()
 	_spawned = 0
 	_died = 0
 	_added = 0
@@ -91,7 +94,7 @@ func _info(physics_steps: int) -> Array:
 		"%.2f" % Engine.time_scale,
 		int(_main.is_choosing()),
 		int(get_tree().paused),
-	] + _extra.values()
+	] + _extra.values(_last_ms)
 
 
 func header() -> PackedStringArray:
