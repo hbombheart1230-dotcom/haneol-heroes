@@ -66,6 +66,8 @@ func test_same_side_shoots_together_and_the_rest_waits() -> void:
 		_now += TellTurn.data().at(TellTurn.data().shot_gap, mode) + 0.01
 		_shoot(far)
 		assert_str(VolleyBeat.key_for(far)).override_failure_message("혼자 쏜 것은 상한 없음").is_empty()
+		for e: Enemy in [a, b, c, d, far]:  # 다음 난이도 판에 예고가 남지 않게
+			e.free()
 
 
 func test_asking_writes_nothing() -> void:
