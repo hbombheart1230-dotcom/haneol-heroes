@@ -61,8 +61,8 @@ func test_spin_is_still_the_big_attack() -> void:
 		assert_array(Array(s.get_meta(CommanderKit.FRAC))).is_equal(Array(_d().big_frac_by_level))
 
 
-## 자료가 정하지 않은 적장은 예전 고르기 그대로: 이 칸을 쓰는 적은 이 목록뿐 (저마다 제 시험이 있다: test_myeong_captains_35).
-const ROLE_USERS := ["elite_warrior.tres", "my_raid_warrior.tres"]
+## 자료가 정하지 않은 적장은 예전 고르기 그대로: 이 칸을 쓰는 적은 이 목록뿐 (저마다 제 시험이 있다: test_myeong_captains_35, test_flagship_snare).
+const ROLE_USERS := ["elite_warrior.tres", "my_raid_warrior.tres", "ny_flagship_captain.tres"]
 
 
 func test_only_listed_captains_use_the_role() -> void:
