@@ -80,8 +80,15 @@ func _move(sp: EnemySpawner, p: Player, spot: Vector2, d: EnemyData, id: String,
 	var how := id.get_slice(":", 1) if id.contains(":") else ""
 	id = id.get_slice(":", 0)
 	var list: Array = d.patterns if not d.patterns.is_empty() else [d.attack]
-	if id == "charge":  # 이 적의 첫 돌진
+	if id == "charge":  # 이 적의 첫 돌진 (졸병은 나온 뒤에야 버릇·성질이 붙여 준다)
+		var born := sp.spawn_at(d, spot + Vector2(0, -330))
+		if not born.attack.patterns.is_empty():
+			list = born.attack.patterns.duplicate()
+		born.free()
 		id = str(list.find_custom(func(x: EnemyAttackData) -> bool: return x.kind == EnemyAttackData.Kind.CHARGE))
+	if id == "-1":
+		push_error("돌진이 없는 적: %s" % d.id)
+		return
 	var atk := (list[int(id)] if id.is_valid_int() else load("res://data/enemies/draw/sejong_saimdang_mid/%s.tres" % id)) as EnemyAttackData
 	atk = atk.duplicate() as EnemyAttackData
 	atk.follow_up = null
