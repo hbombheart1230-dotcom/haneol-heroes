@@ -49,6 +49,7 @@ func begin() -> void:
 	_times.clear()
 	_due.clear()
 	_size = view().size
+	pin(-1)  # 우리 군사가 설 땅은 장면을 열 때 정한다
 	var earth := GroundHitFx.floor_kind() == &"earth"
 	_crack = d.earth_crack if earth else d.crack_color
 	_bit = d.earth_clod if earth else d.snow_color

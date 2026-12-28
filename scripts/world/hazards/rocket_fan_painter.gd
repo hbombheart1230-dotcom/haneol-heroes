@@ -31,6 +31,7 @@ func begin() -> void:
 	super()
 	aims.clear()
 	_size = view().size
+	pin(-1)  # 우리 군사가 설 땅은 장면을 열 때 정한다
 	shots = RocketFanPlan.shots(d, sweep(), _size)
 	_all = shots.duplicate()
 	_seen_u = INF
