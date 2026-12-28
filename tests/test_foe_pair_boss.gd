@@ -114,7 +114,7 @@ func test_every_commander_follows_its_captain_from_hard_on() -> void:
 					x.attack.tick(DT, x.global_position, player)
 					now += DT
 				assert_bool(x.attack.is_chaining()).override_failure_message("%s: %s 안 친 공격의 이어치기" % [note, x.data.id]).is_false()
-			assert_float(pairs.left).is_greater(8.0)
+			assert_float(pairs.left).is_greater(FoePairs.table().boss_every(mode) - 0.5)
 			_clear()
 
 
