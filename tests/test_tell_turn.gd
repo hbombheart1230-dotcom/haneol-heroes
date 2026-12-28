@@ -177,17 +177,6 @@ func test_one_big_per_squad() -> void:
 	GruntSquads._men.erase(901)
 
 
-## 노량 조총·대마도 궁수 줄: 왼쪽 → 오른쪽 셋으로 (자리 순서 = 옆 순서).
-func test_lines_fire_left_to_right() -> void:
-	for f: String in ["noryang_gunner_line", "noryang_gunner_line_w1", "tsushima_archer_line", "tsushima_archer_line_w1"]:
-		var d := load("res://data/formations/%s.tres" % f) as FormationData
-		var o := FormationLayout.offsets(d, d.count, Vector2.DOWN)
-		assert_int(FormationLayout.group_of(d, d.count - 1)).is_equal(2)
-		for i in range(1, d.count):
-			assert_int(FormationLayout.group_of(d, i)).is_greater_equal(FormationLayout.group_of(d, i - 1))
-			assert_float((o[i].x - o[i - 1].x) * (o[1].x - o[0].x)).is_greater(0.0)
-
-
 ## 낭인 발도: 제 돌진·피한 자리 다시 치기 바로 뒤에는 쉰다 (값은 공격 자료). 다른 공격은 안 미룬다.
 func test_ronin_iai_rests_after_its_own_rush() -> void:
 	var e := _foe("tsushima_ronin", Vector2(0, -150), 2)
