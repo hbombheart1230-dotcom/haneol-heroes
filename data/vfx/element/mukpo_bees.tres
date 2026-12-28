@@ -140,9 +140,15 @@ tail_chase = 0.24
 grow = 1.0
 under_bodies = true
 start_k = 0.92
+<<<<<<< HEAD
 draw_on = 0.18
 hold = 0.12
 dry = 0.14
+=======
+draw_on = 0.1
+hold = 0.12
+dry = 0.13
+>>>>>>> fix/mark-pictures-37
 
 [sub_resource type="Resource" id="BandBrush"]
 ; 앞발 할퀴기 (33): 전에 쓰던 할퀴기 그림의 발톱 세 획을 맞는 줄에 하나씩, 0.03초씩 어긋나게

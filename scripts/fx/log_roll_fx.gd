@@ -50,11 +50,19 @@ func _ready() -> void:
 
 ## 띠가 사라진다: 터졌으면 이제부터 제 시계로 마저 구르고, 끊겼으면 같이 사라진다.
 func _mark_gone() -> void:
-	if mark != null and mark.struck and _t > -JUST:
+	if mark != null and mark.struck and _t > -JUST and not _broken(mark.source):
 		_t = 0.0
 		mark = null
 	else:
 		queue_free()
+
+
+## 주인이 쓰러졌거나 멎어서 끊긴 띠인가 (맞기 직전에 끊겨도 헛구르지 않게).
+static func _broken(e: Variant) -> bool:
+	if e == null:
+		return false
+	return not is_instance_valid(e) or (e as Enemy).health.is_dead() or (e as Enemy).is_stunned() or (e as Enemy).is_frozen() \
+		or (e as Enemy).attack.state == EnemyAttack.State.READY
 
 
 func _process(delta: float) -> void:

@@ -152,9 +152,9 @@ tail_chase = 0.26
 grow = 1.0
 under_bodies = true
 start_k = 0.92
-draw_on = 0.18
+draw_on = 0.1
 hold = 0.14
-dry = 0.18
+dry = 0.16
 
 [sub_resource type="Resource" id="G_sweep"]
 script = ExtResource("3_vfx")
