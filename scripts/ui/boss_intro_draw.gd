@@ -129,7 +129,7 @@ static func _texts(c: BossIntroCard, vp: Vector2, k: float, a: float) -> void:
 		UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(-vp.x * 0.5, 0), parts[1], px, gold, vp.x, shade, 12)
 		c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		var below := y + px * 1.05
-		InkPaint.wash_rect(c, line_plate(e, vp, below), Color(0.02, 0.02, 0.04, 0.8 * a * stamp))  # 땅 그림·대장 몸 위에서도 대사가 읽히게 (12-28)
+		InkPlate.paint(c, line_plate(e, vp, below, c.title_of(e)), Color(InkPlate.INK, InkPlate.INK.a * a * stamp))  # 땅 그림·대장 몸 위에서도 대사가 읽히게 (12-28)
 		if parts[0] != "" and c.title_of(e) != "":
 			UiStyle.text(c, UiStyle.BODY_FONT, Vector2(0, below), c.title_of(e), _sm(c.title_of(e), feel.small_px, vp.x), paper, vp.x, shade, 6)
 			below += feel.small_px * 1.3
@@ -141,7 +141,7 @@ static func _texts(c: BossIntroCard, vp: Vector2, k: float, a: float) -> void:
 	var cell := vp.x / n
 	var d := WaveBannerData.default()
 	var wash_h := d.group_name_px * 3.2 + (vp.y * feel.flank_drop if n >= 3 else 0.0) + feel.small_px * 1.6 + (_flank_extra(feel.small_px) if n >= 3 else 0.0)
-	InkPaint.wash_rect(c, Rect2(-vp.x * 0.1, y - d.group_name_px * 1.2, vp.x * 1.2, wash_h), Color(0.02, 0.02, 0.04, 0.62 * a * stamp))  # 아래 글 뒤 먹 번짐 (Codex 12-09 "보조 문구가 배경과 섞임")
+	InkVeil.band(c, Rect2(0.0, y - d.group_name_px * 1.2, vp.x, wash_h).grow_individual(0.0, wash_h * 0.25, 0.0, wash_h * 0.25), Color(0.02, 0.02, 0.04, 0.74 * a * stamp))  # 아래 글 뒤 먹 번짐 (Codex 12-09 "보조 문구가 배경과 섞임")
 	for i in n:
 		var e := c.entries[i]
 		var parts := split_name(e.display_name)
@@ -167,17 +167,16 @@ static func _texts(c: BossIntroCard, vp: Vector2, k: float, a: float) -> void:
 
 
 ## 순수: 혼자 나온 대장의 별호·대사 두 줄 뒤 먹 번짐 자리 (가장 긴 줄 너비에 맞춤, below = 첫 줄 밑줄).
-static func line_plate(e: EnemyData, vp: Vector2, below: float) -> Rect2:
+static func line_plate(e: EnemyData, vp: Vector2, below: float, title: String) -> Rect2:
 	var px := BossIntroFeel.get_default().small_px
 	var lines := [Loc.t(e.intro.line)]
 	if split_name(e.display_name)[0] != "":
-		lines.push_front(Loc.t(e.intro.title))
+		lines.push_front(Loc.t(title))
 	lines = lines.filter(func(s: String) -> bool: return s != "")
 	var wide := 0.0
 	for s: String in lines:
-		wide = maxf(wide, UiStyle.BODY_FONT.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, _sm(s, px, vp.x)).x)
-	var h := px * (1.3 * lines.size() + 1.1) if not lines.is_empty() else 0.0
-	return Rect2(vp.x * 0.5 - wide * 0.5 - px * 2.0, below - px * 1.45, wide + px * 4.0, h)
+		wide = maxf(wide, InkPlate.wide_of(s, _sm(s, px, vp.x), UiStyle.BODY_FONT))
+	return InkPlate.around(vp.x * 0.5, below, px, lines.size(), wide, 1.3) if not lines.is_empty() else Rect2()
 
 
 ## 큰 이름 아래 작은 줄까지의 간격: 한국어는 그대로, 영어는 이름이 줄어 작아도 작은 줄이 이름에 붙지 않게 (작은 줄 높이만큼은 띄움).

@@ -272,8 +272,7 @@ func _draw() -> void:
 		if hs and hs.shown() and (hs._hint_left > 0.0 or hs._line_left > 0.0):  # 함께 싸우기 안내·대사와 같은 높이면 한 줄 위로
 			lift = data.font_px + 14.0
 		var by := c.y - r - rim - 14.0 - lift
-		var fp := float(data.font_px)
-		InkPaint.wash_rect(self, Rect2(x - fp, by - fp * 1.15, w + fp * 2.0, fp * 1.65), Color(0.02, 0.02, 0.04, 0.7 * a))  # 흙빛 바탕에 금빛 글이 묻히지 않게 (12-28)
+		InkPlate.paint(self, InkPlate.around(x + w * 0.5, by, data.font_px, 1, w), Color(InkPlate.INK, InkPlate.INK.a * a))  # 흙빛 바탕에 금빛 글이 묻히지 않게 (12-28)
 		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(x, by), txt, data.font_px, Color(UiStyle.GOLD, a), -1, Color(0, 0, 0, 0.8 * a), 5)
 
 

@@ -16,6 +16,8 @@ func start(e: Enemy, data: BossDebuffData, p: Player, secs: float) -> void:
 	d = data
 	until = EnemyAttack.now_sec() + secs
 	speed = BossDebuffData.at(d.pull_px, e.difficulty_mode) / maxf(secs, 0.05)
+	if p.dash.charges < 1:  # "내달려 끊어라"를 할 한 칸은 늘 있다 (다른 내닫기 디버프와 같게, 메인 12-28)
+		p.dash.charges = 1
 	var v := MetaRef.live(e, BossDebuff.VIEW) as BossChainView
 	if v:
 		v.catch_hero(p)
