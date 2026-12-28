@@ -29,8 +29,8 @@ void fragment() {
 	rail.a *= step(0.0, rail_v) * show;
 	float r = d;
 	d = UV.y - wood_cut;
-	float v = mix(rows.x, rows.y, clamp(d / reach, 0.0, 1.0));
-	float u = 0.5 + (UV.x - 0.5) * (1.0 + fan * (v - rows.x)) / (1.0 + fan * max(d, 0.0));
+	float v = mix(rows.x, rows.y, clamp(abs(d) / reach, 0.0, 1.0));  // 기운 난간이 더 물러난 쪽은 결을 되비쳐 잇는다
+	float u = 0.5 + (UV.x - 0.5) * (1.0 + fan * (v - rows.x)) / (1.0 + fan * d);
 	vec3 wood = texture(planks, vec2(u, v)).rgb;
 	float grain = dot(wood, vec3(0.2126, 0.7152, 0.0722));
 	wood = mix(wood, plank_mean, 0.5 * smoothstep(0.1, gain_at, d) * (1.0 - wet));  // 앞쪽은 결을 눌러 기함 바닥 사이에서 번쩍이지 않게
