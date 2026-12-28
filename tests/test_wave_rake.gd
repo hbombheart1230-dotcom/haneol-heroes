@@ -223,17 +223,22 @@ func test_canvas_cards_pinch_the_rim_on_every_beat() -> void:
 	ctx.fx = auto_free(FxLayer.new())
 	add_child(ctx.fx)
 	var s := ((load("res://data/heroes/shin_saimdang.tres") as HeroData).kit.charge as CanvasSkill).duplicate() as CanvasSkill
-	ctx.fx.add_ring(Vector2.ZERO, 200.0, s.delay + CanvasSkill.RING_OVER, s.fx_color)
+	s.open(ctx, 1.0, Vector2.ZERO)  # 진짜로 펼친 고리 둘 (보라·먹)
 	ctx.fx.add_ring(Vector2.ZERO, 200.0, 0.35, Color.WHITE)
+	var pinched := func() -> Array: return ctx.fx._fx.filter(func(f: Dictionary) -> bool: return f.has("pinch"))
 	s._beat(ctx, Vector2.ZERO, 200.0, false)  # 0장: 예전 물결 그대로
-	assert_bool(ctx.fx._fx[0].has("pinch")).is_false()
 	s.vfx_level = SkillRows.pack(1, 0, 1)
 	s._beat(ctx, Vector2.ZERO, 200.0, true)
-	assert_bool(ctx.fx._fx[0].has("pinch")).is_false()
+	assert_array(pinched.call()).is_empty()
+	var n := ctx.fx._fx.filter(func(f: Dictionary) -> bool: return f["kind"] == "ring").size()
 	s._beat(ctx, Vector2.ZERO, 200.0, false)
-	assert_bool(ctx.fx._fx[0].has("pinch")).is_true()
-	assert_bool(ctx.fx._fx[1].has("pinch")).is_false()
-	assert_int(ctx.fx.count()).is_equal(2)
+	assert_int(pinched.call().size()).is_equal(2)
+	assert_int(ctx.fx._fx.filter(func(f: Dictionary) -> bool: return f["kind"] == "ring").size()).is_equal(n)
+	for f: Dictionary in pinched.call():  # 잦은 다음 조임: 앞 간격보다 빨리 돌아온다
+		f["t"] = float(f["t"]) + 0.08
+	s._beat(ctx, Vector2.ZERO, 200.0, false)
+	for f: Dictionary in pinched.call():
+		assert_float(float(f["pinch_over"])).is_equal_approx(0.06, 0.001)
 
 
 ## 화폭 가두고 연타 (2026-12-04 B): 박자는 화폭 하나에 squeeze_hits번, 마지막 타만 바깥으로 밀침, 마무리 멈춤은 박자가 직접.

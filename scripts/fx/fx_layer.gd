@@ -36,6 +36,8 @@ func add_ring(pos: Vector2, radius: float, duration: float, color: Color, countd
 func pinch_rings(pos: Vector2, duration: float) -> void:
 	for f in _fx:
 		if f["kind"] == "ring" and f["pos"] == pos and is_equal_approx(f["dur"], duration):
+			# 박자는 갈수록 잦아진다: 다음 조임 전에 다 돌아오게 앞 간격보다 짧게 (조임이 많아도 하나하나 보인다)
+			f["pinch_over"] = minf(PINCH_TIME, (float(f["t"]) - float(f["pinch"])) * 0.75) if f.has("pinch") else PINCH_TIME
 			f["pinch"] = f["t"]
 
 
@@ -307,7 +309,7 @@ func _draw_record(f: Dictionary) -> void:
 	match f["kind"]:
 		"ring":  # 범위·예고: 붓으로 그린 고리 그림을 기술 색으로 (그림이 없으면 먹선)
 			var gk := k if feel.fx_ring_grow <= 0.0 or f.get("countdown", false) else 1.0 - pow(1.0 - clampf(float(f["t"]) / feel.fx_ring_grow, 0.0, 1.0), 2.0)
-			var wet := clampf(1.0 - (float(f["t"]) - float(f["pinch"])) / PINCH_TIME, 0.0, 1.0) if f.has("pinch") else 0.0
+			var wet := clampf(1.0 - (float(f["t"]) - float(f["pinch"])) / maxf(float(f["pinch_over"]), 0.01), 0.0, 1.0) if f.has("pinch") else 0.0
 			var a := maxf(1.0 - k, lerpf(1.0 - k, 0.8, PINCH_WET * wet * pow((f["color"] as Color).a, 3.0)))
 			var r := float(f["r"]) * (0.35 + 0.65 * gk) * (1.0 - PINCH_K * wet)  # 처음 fx_ring_grow초에 다 퍼지고 그 자리에서 옅어짐
 			var art: Texture2D = f["tex"] if f.get("tex") else (feel.fx_ring_art if feel.fx_ring_art else feel.ring_art)
