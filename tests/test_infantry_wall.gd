@@ -266,3 +266,43 @@ func test_no_thrust_at_empty_ground() -> void:
 	painter._march(-1.12)
 	assert_object(_man(painter, late)).is_null()
 	assert_int(painter.foes[late.get_instance_id()][2]).is_equal(-1)
+
+
+## 달리는 군사가 겹쳐 있으면 벌어지고, 멈춰 디딘 군사는 안 밀린다.
+func test_runners_ease_apart_and_planted_men_stay() -> void:
+	var d := _scene()
+	var men: Array[InfantryWallPlan.Man] = []
+	for i in 3:
+		var m := Plan.Man.new()
+		m.at = Vector2(300.0 + 4.0 * i, 900.0)
+		m.out = true
+		m.stood = i == 0
+		men.append(m)
+	for k in 60:
+		Plan.ease_apart(d, men, 1.0 / 60.0)
+	assert_vector(men[0].at).is_equal(Vector2(300, 900))
+	for pair: Array in [[0, 1], [0, 2], [1, 2]]:
+		assert_float(absf(men[pair[0]].at.x - men[pair[1]].at.x)).is_greater(45.0)
+
+
+## 군사가 멈춰 서는 자리는 큰 소품 꼭대기가 아니다.
+func test_no_man_plants_himself_on_a_prop_top() -> void:
+	var d := _scene()
+	var ev := _event()
+	var v := ev.host.view_rect()
+	for k in 12:
+		_soldier(v.position + v.size * (Vector2(0.5, 0.5) + 0.38 * Vector2(sin(k * 2.4), cos(k * 1.7 + 0.6))))
+	ev.begin_warn()
+	var painter: RefCounted = ev.show_node._ships
+	painter.begin()
+	painter._solid = [Rect2(v.position + v.size * Vector2(0.05, 0.55), Vector2(280, 300)), Rect2(v.position + v.size * Vector2(0.62, 0.35), Vector2(160, 160))] as Array[Rect2]
+	var stood := 0
+	for k in range(-131, 20):
+		painter._march(k / 60.0)
+		for m: InfantryWallPlan.Man in painter.men:
+			if m.stood and not m.off:
+				stood += 1
+				for r: Rect2 in painter._solid:
+					assert_bool(PropOccluders.on_top(m.at, r.grow_individual(-8, -8, -8, -8))).override_failure_message("u %.2f 소품 위 %s" % [k / 60.0, m.at - v.position]).is_false()
+	assert_int(stood).is_greater(100)
+	assert_int(painter.men.filter(func(m: InfantryWallPlan.Man) -> bool: return m.kind != 2 and not m.waits).size()).is_greater(2)

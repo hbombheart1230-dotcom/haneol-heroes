@@ -94,7 +94,7 @@ static func in_time(d: InfantryWallSceneData, m: Man, hit: float, u: float, v: R
 
 
 ## 창끝을 aim에 두고, 이미 정한 자리(taken)와 영웅에게서 더 먼 쪽 손으로 선다. 그래도 붙으면 apart만큼 옆으로 비켜 비스듬히 찌른다.
-static func place(d: InfantryWallSceneData, m: Man, aim: Vector2, taken: PackedVector2Array, hero: Vector2) -> void:
+static func place(d: InfantryWallSceneData, m: Man, aim: Vector2, taken: PackedVector2Array, hero: Vector2, props: Array[Rect2] = []) -> void:
 	var best := -INF
 	var base := aim
 	var side := false
@@ -107,6 +107,8 @@ static func place(d: InfantryWallSceneData, m: Man, aim: Vector2, taken: PackedV
 			if absf(t.y - at.y) < 130.0:
 				room = minf(room, absf(t.x - at.x))
 		room = minf(room, d.apart) - k / 2 * 12.0
+		if PropOccluders.side_step(at, props) != 0.0:
+			room -= 500.0
 		if room > best:
 			best = room
 			aim = m.aim
@@ -122,7 +124,11 @@ static func crowds(d: InfantryWallSceneData, at: Vector2, hero: Vector2, part: f
 
 
 ## 멈출 자리: 달리는 사이 영웅이 그리로 오면 옆으로 비켜 잡는다 (제 자리에서 가까운 쪽).
-static func beside(d: InfantryWallSceneData, goal: Vector2, hero: Vector2) -> Vector2:
+## 큰 소품 꼭대기도 옆으로 비킨다.
+static func beside(d: InfantryWallSceneData, goal: Vector2, hero: Vector2, props: Array[Rect2] = []) -> Vector2:
+	var dx := PropOccluders.side_step(goal, props)
+	if dx != INF:
+		goal.x += dx
 	if not crowds(d, goal, hero):
 		return goal
 	return Vector2(hero.x + d.hero_room.x * (1.0 if goal.x >= hero.x else -1.0), goal.y)
@@ -134,7 +140,7 @@ static func gate(d: InfantryWallSceneData, m: Man, goal: Vector2, v: Rect2) -> V
 
 
 ## 맡을 적이 없는 군사와 깃발: 앞줄(line = 무리의 가장 아래 적) 뒤, 화면 폭에서 가장 빈 자리에 선다.
-static func back_up(d: InfantryWallSceneData, m: Man, line: float, taken: PackedVector2Array, v: Rect2, hero: Vector2) -> void:
+static func back_up(d: InfantryWallSceneData, m: Man, line: float, taken: PackedVector2Array, v: Rect2, hero: Vector2, props: Array[Rect2] = []) -> void:
 	var best := -INF
 	var aim := m.aim
 	for k in 9:
@@ -145,6 +151,8 @@ static func back_up(d: InfantryWallSceneData, m: Man, line: float, taken: Packed
 			room = minf(room, Vector2(t.x - at.x, (t.y - at.y) * 0.6).length())
 		if crowds(d, at, hero):
 			room -= 1000.0
+		if PropOccluders.side_step(at, props) != 0.0:
+			room -= 500.0
 		if room > best:
 			best = room
 			aim = m.aim
@@ -166,6 +174,20 @@ static func run(d: InfantryWallSceneData, m: Man, goal: Vector2, u: float, dt: f
 		side = d.side_speed * (1.0 if off > 0.0 or (off == 0.0 and m.flip) else -1.0)
 	m.at += Vector2(clampf(side, -d.side_speed, d.side_speed) * dt, clampf(left.y, -fast * dt, fast * dt))
 	return absf(goal.y - m.at.y) < 1.0
+
+
+## 달리는 군사가 다른 군사와 겹쳐 보이면 옆으로 조금씩 벌어진다 (멈춰 디딘 군사는 그대로: 달리는 쪽이 비킨다).
+static func ease_apart(d: InfantryWallSceneData, men_: Array[Man], dt: float) -> void:
+	for i in men_.size():
+		var m := men_[i]
+		if not m.out or (m.stood and not m.off):
+			continue
+		var push := 0.0
+		for k in men_.size():
+			var off := m.at - men_[k].at
+			if k != i and men_[k].out and absf(off.x) < d.apart * 0.65 and absf(off.y) < 60.0:
+				push += 1.0 if off.x > 0.0 or (off.x == 0.0 and i > k) else -1.0
+		m.at.x += signf(push) * d.side_speed * 0.6 * dt
 
 
 static func pose(d: InfantryWallSceneData, m: Man, u: float) -> Pose:

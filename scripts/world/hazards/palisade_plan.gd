@@ -156,6 +156,8 @@ static func men(d: PalisadeLineData, sweep: SetPieceSweepData, foes: Array[Vecto
 			m.target = true
 			m.foe = p
 			m.hit_u = sweep.land_u(p, size) + d.late
+			if not AmbushPlan.clear_top(m, props, size.x):
+				continue
 			var early := g.wind + g.crouch + absf(m.hit.x - m.from.x) / g.top_speed
 			if m.hit.x < 40.0 or m.hit.x > size.x - 40.0 or absf(m.hit.x - m.from.x) > size.x * 0.6 or near(d, m.hit, hero) or shoved(g, m.hit, hero) > 56.0 or m.hit_u - early < -warn + 0.05:
 				continue
@@ -188,6 +190,7 @@ static func men(d: PalisadeLineData, sweep: SetPieceSweepData, foes: Array[Vecto
 		if far < g.gap.x:
 			break
 		var m := _man(g, 1.0 if best.at.x < size.x * 0.5 else -1.0, best.at - Vector2(0.0, d.behind), size)
+		AmbushPlan.clear_top(m, props, size.x)
 		m.hit_u = 0.2 + 0.08 * out.size()
 		m.go_u = maxf(best.up_u - 0.1, -warn + 0.05)
 		m.wait = maxf(m.hit_u - g.wind - g.crouch - absf(m.hit.x - m.from.x) / g.top_speed - m.go_u, 0.0)

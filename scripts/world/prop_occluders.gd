@@ -6,6 +6,10 @@ extends Node2D
 ## 영웅 하나만 본다 (적은 지금처럼 늘 소품 위). 다시 그리는 곳은 소품 칸과 영웅 둘레 칸(hero_rect)이 겹치는 곳만 —
 ## 같은 화소라 영웅 밖은 그대로이고, 그 자리에 선 적·우두머리는 덮이지 않는다 (12-08 메인: 와키자카 다리가 물결처럼 흐려짐).
 
+const TOP_ABOVE := 40.0  ## 소품 그림 윗변에서 이만큼(px) 위까지는 아군이 서지 않는다
+const TOP_PART := 0.45  ## 그림 키의 이 몫까지도 (돛·지붕 자리)
+const TOP_PAD := 26.0  ## 옆으로 비킬 때 더 떨어지는 px (몸 반폭)
+
 var data: PropOccluderData
 var player: Node2D
 ## 칸마다: 세계 칸(밑동까지), 밑동 y, 그림(지도 소품이면 null → 지도), 지도 원본 칸.
@@ -83,6 +87,25 @@ func pictures() -> Array[Rect2]:
 	for i in _boxes.size():
 		out.append(Rect2(_boxes[i].position, Vector2(_boxes[i].size.x, _bases[i] - _boxes[i].position.y)))
 	return out
+
+
+## 발 자리 at이 소품 그림(pictures의 칸) 꼭대기 둘레인가: 거기 서면 돛대나 지붕 위에 올라선 것처럼 보인다.
+static func on_top(at: Vector2, r: Rect2) -> bool:
+	return at.x > r.position.x + r.size.x * 0.08 - TOP_PAD and at.x < r.end.x - r.size.x * 0.08 + TOP_PAD \
+		and at.y > r.position.y - TOP_ABOVE and at.y < r.position.y + r.size.y * TOP_PART
+
+
+## at에 설 군사가 소품 꼭대기를 비켜 옆으로 옮길 px (0 = 그대로). x는 lo~hi 안에서만, 갈 곳이 없으면 INF.
+static func side_step(at: Vector2, props: Array[Rect2], lo: float = -INF, hi: float = INF) -> float:
+	var busy := props.filter(func(r: Rect2) -> bool: return at.y > r.position.y - TOP_ABOVE and at.y < r.position.y + r.size.y * TOP_PART)
+	if not busy.any(func(r: Rect2) -> bool: return on_top(at, r)):
+		return 0.0
+	var best := INF
+	for r: Rect2 in busy:
+		for x: float in [r.position.x + r.size.x * 0.08 - TOP_PAD, r.end.x - r.size.x * 0.08 + TOP_PAD]:
+			if x >= lo and x <= hi and absf(x - at.x) < absf(best) and not busy.any(func(q: Rect2) -> bool: return on_top(Vector2(x, at.y), q)):
+				best = x - at.x
+	return best
 
 
 ## 순수 계산 (시험용): 발 위치 foot이 칸 box(밑동 base) 뒤에서 그 그림에 걸치나.

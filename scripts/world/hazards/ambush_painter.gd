@@ -66,7 +66,7 @@ func _men_paint(u: float, burst: float, o: Vector2, size: Vector2) -> void:
 	if u < burst - 0.4:
 		return
 	if _men.is_empty():
-		_men = AmbushPlan.make(d, sweep(), _foes(o, size, false), size, _foes(o, size, true))
+		_men = AmbushPlan.make(d, sweep(), _foes(o, size, false), size, _foes(o, size, true), props(o))
 		for i in _men.size():
 			_gaits.append(RunGait.new(d.gait, _men[i].side, _crowd.scale[i]))
 			_cut.append(-1)

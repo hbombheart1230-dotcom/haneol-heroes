@@ -47,7 +47,7 @@ func begin() -> void:
 		_foes.append(e)
 		at.append(e.global_position - o)
 	var hero := _hero() - o
-	_solid = _props(o)
+	_solid = props(o)
 	wall = PalisadePlan.pieces(d, sweep(), at, size, hero, facing, _solid)
 	_next = wall.size()
 	var men := PalisadePlan.men(d, sweep(), at, size, hero, warn(), wall, _solid)
@@ -67,17 +67,6 @@ func _grunts() -> Array[Enemy]:
 		for pair in SetPieceReact.targets(show.ev):
 			if pair[1] >= 1.0 and view().has_point(pair[0].global_position):
 				out.append(pair[0])
-	return out
-
-
-## 무대의 큰 소품 그림 칸 (화면 왼쪽 위 기준).
-func _props(o: Vector2) -> Array[Rect2]:
-	var out: Array[Rect2] = []
-	var ob: Obstacles = show.ev.host.obstacles if show.ev.host else null
-	var arena := ob.get_parent() as Arena if ob else null
-	if arena and arena.occluders:
-		for r in arena.occluders.pictures():
-			out.append(Rect2(r.position - o, r.size))
 	return out
 
 

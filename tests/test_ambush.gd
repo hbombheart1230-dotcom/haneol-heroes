@@ -262,3 +262,27 @@ func test_floor_boxes_follow_what_is_really_on_the_floor() -> void:
 	assert_int(shown).is_greater_equal(pics + arena.landmarks.items.size())
 	arena.props.visible = false
 	assert_int(AmbushCovers.floor_boxes(arena.hazards, Vector2.ZERO).size()).is_equal(shown - pics)
+
+
+## 큰 소품 꼭대기에는 아무도 서지 않는다: 옆으로 비켜 서고, 칼이 안 닿게 되면 치지 않고 받친다.
+func test_nobody_stands_on_top_of_a_prop() -> void:
+	var a := Rect2(100, 400, 200, 300)
+	var b := Rect2(280, 380, 200, 300)
+	assert_float(PropOccluders.side_step(Vector2(200, 650), [a] as Array[Rect2])).is_equal(0.0)  # 소품 앞
+	assert_float(PropOccluders.side_step(Vector2(200, 350), [a] as Array[Rect2])).is_equal(0.0)  # 한참 뒤
+	for at: Vector2 in [Vector2(200, 370), Vector2(150, 420), Vector2(270, 450)]:
+		var dx := PropOccluders.side_step(at, [a, b] as Array[Rect2])
+		assert_float(absf(dx)).is_between(1.0, 400.0)
+		for r: Rect2 in [a, b]:
+			assert_bool(PropOccluders.on_top(at + Vector2(dx, 0), r)).is_false()
+	assert_float(PropOccluders.side_step(Vector2(200, 420), [a] as Array[Rect2], 150.0, 250.0)).is_equal(INF)
+	var d := _d()
+	var moved := 0
+	for one in AmbushPlan.make(d, EVENT.sweep, _foes(), SIZE):
+		var props: Array[Rect2] = [Rect2(one.hit.x - 70, one.hit.y - 20, 140, 260)]
+		for m in AmbushPlan.make(d, EVENT.sweep, _foes(), SIZE, [], props):
+			assert_bool(PropOccluders.on_top(m.hit, props[0])).override_failure_message("소품 위에 섬 %s" % m.hit).is_false()
+			if m.target:
+				moved += 1
+				assert_float((m.foe.x - m.hit.x) * m.side).is_between(55.0, 201.0)
+	assert_int(moved).is_greater(5)

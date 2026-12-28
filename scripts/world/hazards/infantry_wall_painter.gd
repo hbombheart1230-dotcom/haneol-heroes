@@ -16,6 +16,7 @@ var _order: Array[int] = []
 var _clock := INF  # 여기까지 달렸다 (u)
 var _seen_u := INF
 var _size := Vector2.ZERO
+var _solid: Array[Rect2] = []  # 큰 소품 그림 칸 (월드)
 var _shook := PackedByteArray()
 var _shadows := SetPieceBatch.new()
 var _dust := SetPieceBatch.new()
@@ -38,6 +39,7 @@ func begin() -> void:
 	_falls.clear()
 	_marks.clear()
 	_size = view().size
+	_solid = props()
 	men = InfantryWallPlan.men(d, pin(-1), _size)
 	_order.assign(range(men.size()))
 	_clock = -warn()
@@ -78,11 +80,13 @@ func _march(u: float) -> void:
 				m.off = true
 			if m.off:
 				InfantryWallPlan.run(d, m, m.at + AHEAD * 400.0, _clock, dt, hero)
+				if m.left == INF and InfantryWallPlan.crowds(d, m.at, hero, 0.8):  # 나가는 길에 영웅을 스치면 바로 옅어진다
+					m.left = _clock
 				continue
 			if m.stood:
 				_give_way(m, hero)
 				continue
-			var goal := InfantryWallPlan.beside(d, InfantryWallPlan.stand(d, m), hero)
+			var goal := InfantryWallPlan.beside(d, InfantryWallPlan.stand(d, m), hero, _solid)
 			if not m.out:
 				m.at = InfantryWallPlan.gate(d, m, goal, v)
 				if _clock < InfantryWallPlan.leaves(d, m, m.at.y - goal.y):
@@ -97,6 +101,7 @@ func _march(u: float) -> void:
 					m.waits = true
 			if m.stood:
 				_give_way(m, hero)
+		InfantryWallPlan.ease_apart(d, men, dt)
 	for g in _shook.size():
 		if _shook[g] == 0 and u >= men[g * men.size() / _shook.size()].hit:
 			_shook[g] = 1
@@ -183,7 +188,7 @@ func _deal(u: float) -> void:
 		if who[i] < 0:
 			continue
 		var one: Array = foes[ids[who[i]]]
-		InfantryWallPlan.place(d, m, one[0], taken, _hero())
+		InfantryWallPlan.place(d, m, one[0], taken, _hero(), _solid)
 		if not InfantryWallPlan.in_time(d, m, one[1], u, view()):
 			continue
 		m.foe = ids[who[i]]
@@ -199,7 +204,7 @@ func _deal(u: float) -> void:
 		if m.out or m.foe:
 			continue
 		m.waits = true
-		InfantryWallPlan.back_up(d, m, line[m.group] if line[m.group] > -INF else low, taken, view(), _hero())
+		InfantryWallPlan.back_up(d, m, line[m.group] if line[m.group] > -INF else low, taken, view(), _hero(), _solid)
 		taken.append(InfantryWallPlan.stand(d, m))
 
 

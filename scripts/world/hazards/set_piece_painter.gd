@@ -42,6 +42,17 @@ func view() -> Rect2:
 	return show.view_now()
 
 
+## 무대의 큰 소품 그림 칸 (o 기준, 아래 = 밑동): 아군이 그 꼭대기에 서거나 목책이 가로지르지 않게 (PropOccluders).
+func props(o: Vector2 = Vector2.ZERO) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var ob: Obstacles = show.ev.host.obstacles if show.ev.host else null
+	var arena := ob.get_parent() as Arena if ob else null
+	if arena and arena.occluders:
+		for r in arena.occluders.pictures():
+			out.append(Rect2(r.position - o, r.size))
+	return out
+
+
 func warn() -> float:
 	return show.ev.data.warn_time
 
