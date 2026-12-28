@@ -15,7 +15,7 @@ radius = 80.0
 damage = 19
 cooldown = 1.8
 recovery = 0.3
-strike_cell = 3
+strike_cell = 4
 peak_cell = 2
 
 [resource]
