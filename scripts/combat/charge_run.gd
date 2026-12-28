@@ -22,7 +22,16 @@ var _fresh := true
 
 
 static func deferred(a: EnemyAttack) -> bool:
-	return a.data.kind == EnemyAttackData.Kind.CHARGE and a.has_meta(ON)
+	return a.data.kind == EnemyAttackData.Kind.CHARGE and a.has_meta(ON) and not _chief_here()
+
+
+## 재기만 (합치지 않는다, 12-29 메인): 진짜 대장이 있는 동안 호위의 돌진은 예전처럼 예고 끝에 띠를 친다.
+static func _chief_here() -> bool:
+	for o: Node in (Engine.get_main_loop() as SceneTree).get_nodes_in_group(Enemy.BOSS_GROUP):
+		var e := o as Enemy
+		if e != null and e.data != null and e.data.is_boss:
+			return true
+	return false
 
 
 ## 몸이 맞힐 수 있게 달리는 중 (띠를 남기는 동안). 죽거나 기절·띄워져 멈춘 몸은 아니다.
