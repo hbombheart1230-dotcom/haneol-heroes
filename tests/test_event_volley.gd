@@ -178,3 +178,29 @@ func test_arrows_are_taken_back_when_the_event_is_removed() -> void:
 	ev.host.remove_child(ev)
 	assert_int(n._fallen.size()).is_equal(0)
 	ev.free()
+
+
+## 화차 불은 도장처럼 줄 서지 않는다: 흩는 값이 있으면 가닥의 자리·키·솟는 때가 다 다르고, 맞는 띠 안이다. 안 적은 불은 그대로.
+func test_hwacha_fire_is_scattered_inside_the_lane() -> void:
+	var d := _data("four_hwacha")
+	var r := d.half_width * EventVolley.FLARE
+	var n := auto_free(StageFlareFx.make(d.flare, r, EventVolley.places(d, Vector2.ZERO, PI * 0.5))) as StageFlareFx
+	var high := {}
+	for f: Array in n._all:
+		assert_float(absf((f[0] * r + f[9]).x)).is_less(d.half_width)
+		high[snappedf(f[1], 0.01)] = true
+		assert_float(f[10]).is_greater(0.1)
+	assert_int(high.size()).is_greater(n._all.size() / 3)
+	var l0 := d.flare.layers[0] as FlareTonguesData
+	var spots := {}
+	for i in 12:  # 같은 가닥 하나를 거듭 흩으면 자리·키·때가 다 달라진다
+		var f: Array = [Vector2.ZERO, 1.0, 1.0, 0.0, 0.0, 0.5]
+		StageFlareFx.scatter(f, l0)
+		assert_float(f[4]).is_between(0.0, l0.loose.w)
+		assert_float(f[5] - f[4]).is_equal_approx(0.5, 0.001)
+		spots[[f[0], f[1], f[4]]] = true
+	assert_int(spots.size()).is_greater(10)
+	for p in ["arrow_flare", "shell_flare", "shell_flare_deck", "shell_flare_row"]:
+		for l: FlareTonguesData in (load("res://data/vfx/stage/%s.tres" % p) as StageFlareData).layers:
+			assert_that(l.loose).is_equal(Vector4.ZERO)
+			assert_float(l.root_cut).is_equal(0.02)
