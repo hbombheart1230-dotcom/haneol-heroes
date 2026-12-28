@@ -14,6 +14,9 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 @export var kind: Kind = Kind.SLAM
 ## 예고·공격 중 보여 줄 스프라이트 동작 (시트에 없으면 "attack"). 보스 패턴마다 다르게.
 @export var anim: StringName = &"attack"
+## 치는 순간에 보일 칸 (구운 그림만, -1 = 시트의 맞닿는 칸). 무기·앞발이 앞으로 나온 칸이 여섯 방향 넘게 같은 근접 졸병만 적는다.
+## 시트 값은 탄이 나가는 자리·3D 몸이 함께 써서 두었다. 그림만 — 예고·판정 시간 그대로.
+@export var strike_cell: int = -1
 ## 실시간 3D 적이면 이 동작 (data/live3d/<적>.tres의 clips 키). 비거나 없으면 anim. 그림만 (판정·시간은 anim·시트 그대로).
 @export var live_anim: StringName = &""
 
