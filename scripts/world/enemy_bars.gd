@@ -218,9 +218,15 @@ static func _heavy(b: Array) -> bool:
 	return b[2] or b[3]
 
 
+## '광폭 · 무적' 글이 대장 몸 위에 떠 있는 동안 이름은 쉰다 (위 띠에 있다, 12-29).
+static func name_rests(e: Enemy) -> bool:
+	return BossFrenzyRoar.roaring(e) and BossFrenzyMark.word_up()
+
+
 func _draw_names() -> void:
 	for e in _bosses:
-		EnemyNameTag.draw_name(self, e, e.global_position, e.modulate.a)
+		if not name_rests(e):
+			EnemyNameTag.draw_name(self, e, e.global_position, e.modulate.a)
 	var hero := MetaRef.valid(_elites[0].target) as Player if not _elites.is_empty() else null
 	var struck := BossBarOwner.struck_by(hero) if hero else null
 	for e in _elites:

@@ -38,7 +38,7 @@ static func connect_run(m: Node) -> void:
 		var tip := FirstTimeTip.attach(hud, func() -> bool: return m.tutorial_director != null and m.tutorial_director.running())  # 처음 한 번 뜨는 안내 띠
 		var banner := m.get_node_or_null(^"HUD/BossBanner") as BossBanner
 		if banner:
-			tip.covered = func() -> bool: return banner.scene_up(m.hero_lines)
+			tip.covered = func() -> bool: return banner.scene_up(m.hero_lines) or hud.stage_title_alpha() > 0.0 or hud.wave_banner_showing()  # 전장 제목·물결 띠도 먼저
 		_connect_tips(m)
 	if player and player.health:
 		player.health.died.connect(func(_e: Node) -> void: DeathBeat.start(m, m.state, player))  # 쓰러지는 순간 한 박자 뒤 결과창 (16.1)
