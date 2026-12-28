@@ -20,6 +20,7 @@ static func aim(e: Enemy) -> void:
 	if p == null or p.is_dead() or f.read_window <= 0.0 or not p.dashed_within(f.read_window):
 		return
 	var lo := maxf(f.read_min_windup, f.chain_min_tell) if a.data.frame_hp_frac > 0.0 else f.read_min_windup  # 몫 피해 다음 타는 예고 바닥 더 길게
+	lo = maxf(lo, minf(a.data.read_tell(e.difficulty_mode), a.data.windup))  # 자료가 정한 바닥 (오시와케 칼 이어치기)
 	if BossFrenzy.on(e):
 		lo = maxf(lo, minf(a.data.frenzy_tell(e.difficulty_mode), a.data.windup))  # 자료가 정한 광폭 뒤 예고 바닥 (12-28)
 	var w := read_windup(a._timer, invuln_left(p), f, lo)
