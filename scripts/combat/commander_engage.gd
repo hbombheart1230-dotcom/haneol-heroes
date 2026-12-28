@@ -4,6 +4,8 @@ extends RefCounted
 ##   붙는 까닭 = 칠 때: 공격이 곧(engage_lead초 안) 나갈 때만 차례(붙기 표)를 받아 들어오고, 예고를 시작하면 표를 놓는다.
 ##   평소(쿨 중·표 없음)엔 영웅 칼 거리 + ring_margin 둘레를 돈다 (한두 걸음 밖). 치고 나면 engage_rest초 다시 못 받아 빠진다.
 ##   여럿이면 표는 하나: 하나만 붙고 나머지는 둘레를 돈다. 대장은 표를 먼저 가져간다 (12-09 '적장은 치명적').
+##   대장전 (12-29 재기: 정예가 표를 91번 받고 70번을 못 치고 놓았다 — 영웅에게서 평균 487px, 사거리까지 298px 밖에서 받아 걸어오다 끝남):
+##     옆 적장은 대장과 따로 표 하나를 쓰고, 닿을 만한 거리에서만 받아 뛰어 들어온다. 대장이 큰 예고·필살 중이면 받지도 들어오지도 않는다 (side_*).
 ## 영웅은 묶지 않는다 (pin-lock 없음): 적장 쪽 걸음만 바꾼다. 쏘는 적장·대형·기마·우두머리 내닫기·틀 걸음은 그대로.
 ## 둘레 안이어도 제 공격 사거리에 닿고 쿨이 끝났으면 그대로 친다 (EnemyAttack.tick이 먼저 돈다 — 공격을 막지 않는다).
 ## 영웅이 먼저 붙으면 (기술 쉬는 중) 맞고 서 있지 않고 한 걸음 물러난다 (_back). 평타는 표(CommanderBasic)에 줄이 있는 적장만 (12-22, 12-21 '기술만'은 풀림).
@@ -13,6 +15,8 @@ extends RefCounted
 static var _holder: int = 0
 static var _since: float = -INF
 static var _serial: int = -1
+## 대장전 옆 적장의 표 [적, 받은 시각, 예고 번호].
+static var _side := [0, -INF, -1]
 ## 적별: 다시 표를 받을 수 있는 시각 · 도는 쪽.
 const REST := &"engage_rest_until"
 const SIDE := &"engage_side"
@@ -27,6 +31,7 @@ static func reset() -> void:
 	_holder = 0
 	_since = -INF
 	_serial = -1
+	_side = [0, -INF, -1]
 	counts.clear()
 	CommanderFormation.reset()
 
@@ -37,6 +42,11 @@ static func _count(k: String) -> void:
 
 static func holder() -> int:
 	return _holder
+
+
+## 이 적장이 지금 표를 쥐었나 (대장전의 옆 적장 표까지).
+static func holds(e: Enemy) -> bool:
+	return e.get_instance_id() == _holder or e.get_instance_id() == int(_side[0])
 
 
 ## 이 적의 걸음을 붙기 차례가 맡나: 칼로 치는 적장이고 다른 특별한 걸음 중이 아님.
@@ -59,6 +69,8 @@ static func keeps_row(e: Enemy) -> bool:
 static func drop(e: Enemy) -> void:
 	if _holder == e.get_instance_id():
 		_holder = 0
+	if int(_side[0]) == e.get_instance_id():
+		_side[0] = 0
 
 
 ## CommanderMovesActs.tick 끝 (다른 행동이 걸음을 안 바꿨을 때). chase를 바꿔 돌려준다.
@@ -75,6 +87,11 @@ static func steer(e: Enemy, p: Player, d: CommanderMovesData, chase: Vector2, no
 			return CommanderFormation.walk(e, p, maxf(chase.length(), CommanderMovesActs.own_speed(e)))
 		return chase
 	var a := e.attack
+	var lord := lord_of(e, d)
+	if lord:
+		var go := _side_go(e, p, d, chase, now, lord)
+		if go != Vector2.INF:
+			return go
 	if a.basic and a.basic.stays():  # 대장 평타가 남았거나 광폭: 물러나지도 돌지도 않는다
 		drop(e)
 		return chase
@@ -87,7 +104,7 @@ static func steer(e: Enemy, p: Player, d: CommanderMovesData, chase: Vector2, no
 		else:
 			return chase  # 들어간다
 	var ready := a.state == EnemyAttack.State.READY and a.cooldown_left() <= d.engage_lead and now >= float(e.get_meta(REST, -INF))
-	if ready and _can_take(e, now, d):
+	if ready and lord == null and _can_take(e, now, d):
 		_holder = me
 		_since = now
 		_serial = a.windup_serial
@@ -103,6 +120,61 @@ static func steer(e: Enemy, p: Player, d: CommanderMovesData, chase: Vector2, no
 		e.set_meta(SIDE, 1.0 if e._seed_id() % 2 == 0 else -1.0)
 	var dir := ring_dir(e.global_position, p.global_position, ring_of(p, d), d.ring_band, float(e.get_meta(SIDE)), d.orbit_k)
 	return dir * maxf(chase.length(), CommanderMovesActs.own_speed(e))
+
+
+## 옆 적장 e가 따로 표를 쓰는 대장전이면 그 대장, 아니면 null.
+static func lord_of(e: Enemy, d: CommanderMovesData) -> Enemy:
+	if e.data.is_boss or e.difficulty_mode < d.side_from or not e.is_inside_tree():
+		return null
+	for n in e.get_tree().get_nodes_in_group(Enemy.BOSS_GROUP):
+		var b := n as Enemy
+		if b and b.data and b.data.is_boss and b.health and not b.health.is_dead() and b.get_parent() == e.get_parent():
+			return b
+	return null
+
+
+## 대장전의 옆 적장: 표를 쥐었으면 뛰어 들어가는 걸음, 아니면 INF (평소처럼 둘레·제자리).
+static func _side_go(e: Enemy, p: Player, d: CommanderMovesData, chase: Vector2, now: float, lord: Enemy) -> Vector2:
+	var a := e.attack
+	var me := e.get_instance_id()
+	if _holder == me:
+		_holder = 0  # 대장이 나오기 전에 받은 표
+	if int(_side[0]) == me:
+		if a.windup_serial != int(_side[2]):
+			return _side_end(e, now, d, "strike")
+		if now - float(_side[1]) > d.engage_max:
+			return _side_end(e, now, d, "timeout")
+	var tell := BossHush.big_tell(lord)
+	if int(_side[0]) != me:
+		if tell or a.state != EnemyAttack.State.READY or a.cooldown_left() > d.engage_lead or now < float(e.get_meta(REST, -INF)) or not _side_free(now, d) or not near_enough(e, p, d):
+			return Vector2.INF
+		_side = [me, now, a.windup_serial]
+		_count("grant")
+	if tell:
+		_side[0] = 0  # 대장의 큰 예고: 쉼 없이 놓고 물러나 기다린다
+		return Vector2.INF
+	var to := p.global_position - e.global_position
+	if to.length() <= a.data.trigger_range * 0.9:
+		return chase
+	return to.normalized() * CommanderMovesActs.own_speed(e) * d.side_run
+
+
+static func _side_end(e: Enemy, now: float, d: CommanderMovesData, why: String) -> Vector2:
+	_side[0] = 0
+	e.set_meta(REST, now + d.engage_rest)
+	_count(why)
+	return Vector2.INF
+
+
+static func _side_free(now: float, d: CommanderMovesData) -> bool:
+	var h := instance_from_id(int(_side[0])) as Enemy if int(_side[0]) != 0 else null
+	return h == null or not is_instance_valid(h) or (h.health != null and h.health.is_dead()) or now - float(_side[1]) > d.engage_max + d.stale_extra
+
+
+## 표를 쥐고 있는 동안 뛰어서 사거리까지 닿을 만한가 (멀리서 받아 걸어오다 놓치지 않게).
+static func near_enough(e: Enemy, p: Player, d: CommanderMovesData) -> bool:
+	var left := e.global_position.distance_to(p.global_position) - e.attack.data.trigger_range * 0.9
+	return left <= CommanderMovesActs.own_speed(e) * d.side_run * d.engage_max * d.side_reach
 
 
 ## 영웅이 먼저 붙으면 물러남: 기술 쉬는 중(표 없음)에 영웅 칼 안이면 바깥·옆으로 한 걸음 (back_px를 step_time에, back_cooldown마다).
