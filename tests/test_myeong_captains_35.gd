@@ -54,6 +54,14 @@ func test_raid_warrior_quick_attack_is_a_close_cut() -> void:
 		assert_float(leap.cooldown).is_greater_equal(2.4)  # 회복이 끊겨도 (휘청) 쉼은 남는다
 
 
+func test_inferno_big_hit_leaves_a_gap() -> void:
+	var slam := _with(_shape((load(INFERNO) as EnemyData).patterns, CommanderKit.Tier.MID, 0), CommanderKit.BIG)[0] as EnemyAttackData
+	assert_int(int(slam.kind)).is_equal(int(EnemyAttackData.Kind.SLAM))
+	assert_float(slam.windup).is_equal_approx(1.0, 0.001)
+	assert_float(slam.cooldown).is_equal_approx(2.4, 0.001)
+	assert_float(slam.follow_up.cooldown).is_equal_approx(2.4, 0.001)
+
+
 ## 어떤 둘이 뽑혀도: 두 번 들이치기를 다 맞아도 이웃 전장(45 + 45)을 넘지 않고, 화면을 가로지르는 칼 줄 띠는 제 예고 0.9초를 지킨다.
 func test_shadow_draws() -> void:
 	var e := load(SHADOW) as EnemyData
