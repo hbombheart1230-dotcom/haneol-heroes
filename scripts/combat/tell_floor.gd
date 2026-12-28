@@ -5,7 +5,11 @@ extends Node2D
 ## 대장·중장·정예·둘레 힘이 있는 적·숨은 몸은 예전 길 그대로 (Enemy가 매 틱 통째로).
 
 var enemy: Enemy
-var drawn: Array = []  # 몸을 마지막으로 그릴 때의 값 (_key). 빈 배열 = 이 층이 쉬는 중, 채움은 몸이 그린다
+var held := false  # 마지막 몸 그림이 채움을 이 층에 맡겼나 (아니면 몸이 그린다)
+var _look := 0.0  # 그때 그림자가 본 값: 그림 크기·공중·바위·기절
+var _air := Vector2.ONE
+var _up := false
+var _stun := false
 var _painted := false  # 지금 이 층에 그림이 있을 수 있나
 
 
@@ -31,7 +35,7 @@ static func on(e: Enemy) -> bool:
 ## 매 틱 다시 그리던 자리들이 부른다: 몸 그림이 바뀌었으면 통째로, 아니면 이 층만, 둘 다 그대로면 아무것도.
 static func touch(e: Enemy) -> void:
 	var f := e.tell_floor
-	if f == null or e._stun_left > 0.0 or not on(e) or f.drawn != _key(e):  # 기절 고리는 늘 돈다
+	if f == null or not f.held or e._stun_left > 0.0 or f._stun or not on(e) or not f._same_body():  # 기절 고리는 늘 돈다
 		e.queue_redraw()
 		return
 	f.refresh()
@@ -42,14 +46,18 @@ static func body_drawn(e: Enemy) -> void:
 	var f := e.tell_floor
 	if f == null:
 		return
-	f.drawn = _key(e) if on(e) else []
+	f.held = on(e)
+	f._look = EnemySprite.look(e)
+	f._air = AirLook.shadow(e)
+	f._up = RisingRockFx.raised(e) > 0.0
+	f._stun = e._stun_left > 0.0
 	f._painted = f._paints()
 	f.queue_redraw()
 
 
 ## 지금 이 층이 그리고 있나 (EnemyArt: 그러면 몸은 채움을 그리지 않는다).
 static func holds(e: Enemy) -> bool:
-	return e.tell_floor != null and not e.tell_floor.drawn.is_empty()
+	return e.tell_floor != null and e.tell_floor.held
 
 
 ## 그릴 것이 있거나 지울 것이 있을 때만.
@@ -62,14 +70,14 @@ func refresh() -> void:
 
 ## 그리기 프레임마다 (TelegraphRim._process): 적이 틱을 돈 뒤 영웅이 멀어져 채움이 바닥으로 돌아온 틀을 놓치지 않게.
 func late() -> void:
-	if not _painted and not drawn.is_empty() and _paints():
+	if held and not _painted and _paints():
 		_painted = true
 		queue_redraw()
 
 
-## 몸 그림(그림자)이 보는 값 모두. 이름·변종·갑옷 막대가 있는 적은 on()이 뺀다.
-static func _key(e: Enemy) -> Array:
-	return [EnemySprite.look(e), e.body_radius, AirLook.shadow(e), RisingRockFx.raised(e) > 0.0, e._stun_left > 0.0, e.get_meta(&"trait_label", "")]
+## 몸 그림(그림자)이 지난번 그대로인가. 이름·변종·갑옷 막대가 있는 적은 attach·on이 뺀다.
+func _same_body() -> bool:
+	return EnemySprite.look(enemy) == _look and _up == (RisingRockFx.raised(enemy) > 0.0) and AirLook.shadow(enemy) == _air
 
 
 ## 채움이나 소용돌이가 있을 수 있나 (없다고 하면 정말 아무것도 안 그린다: EnemyArt.floor_part와 같은 갈래).
@@ -83,6 +91,6 @@ func _paints() -> bool:
 
 
 func _draw() -> void:
-	if enemy == null or drawn.is_empty() or enemy.has_meta(EnemyDeathPose.META):
+	if enemy == null or not held or enemy.has_meta(EnemyDeathPose.META):
 		return
 	EnemyArt.floor_part(enemy, self)

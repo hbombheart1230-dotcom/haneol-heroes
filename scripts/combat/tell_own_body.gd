@@ -14,13 +14,23 @@ static func applies(e: Enemy) -> bool:
 
 
 ## 예고 테 층(rim)과 그 밑 채움(fill)에 재질 하나를 나눠 쓴다. 안 쓸 때는 떼어 예전 그대로.
-static func update(e: Enemy, rim: CanvasItem, fill: CanvasItem) -> void:
+static func update(e: Enemy, rim: TelegraphRim, fill: CanvasItem) -> void:
 	if not applies(e):
 		if rim.material:
 			rim.material = null
 			fill.material = null
 		return
+	var p := MetaRef.valid(e.target) as Node2D
+	var hero := p.global_position if p else Vector2(1e6, 1e6)
 	var m := rim.material as ShaderMaterial
+	if m != null and rim.own_data == e.attack.data and rim.own_at == e.global_position:  # 선 자리·공격이 그대로면 영웅 자리만
+		if rim.own_hero != hero:
+			rim.own_hero = hero
+			m.set_shader_parameter(&"hero", hero)
+		return
+	rim.own_data = e.attack.data
+	rim.own_at = e.global_position
+	rim.own_hero = hero
 	if m == null:
 		m = ShaderMaterial.new()
 		m.shader = SHADER
@@ -35,8 +45,7 @@ static func update(e: Enemy, rim: CanvasItem, fill: CanvasItem) -> void:
 	m.set_shader_parameter(&"above_y", e.global_position.y - absf(e.data.sprite_offset.y) * EnemySprite.look(e) * s.own_shoulder if round_tell else 1e6)
 	m.set_shader_parameter(&"soft", s.own_soft)
 	m.set_shader_parameter(&"hero_keep", s.own_hero_keep)
-	var p := MetaRef.valid(e.target) as Node2D
-	m.set_shader_parameter(&"hero", p.global_position if p else Vector2(1e6, 1e6))
+	m.set_shader_parameter(&"hero", hero)
 
 
 ## 원·고리 예고인가: 테 자체가 피할 자리를 알리는 전부라, 어깨 위에서만 조금 옅게 (메인 12-29).

@@ -19,14 +19,15 @@ static func is_first(e: Enemy) -> bool:
 
 ## 테 세기 (TelegraphPaint.near): 0 그대로, 1 굵게, 2 가장 세게.
 static func near(e: Enemy) -> int:
-	if not is_on() or not _tells(e) or not is_first(e):
+	if not is_on() or not is_first(e) or not _tells(e):  # 싼 것(이 틀에 정해 둔 표)부터
 		return 0
 	return 2 if _soon(e) else 1
 
 
 ## 영웅 가까운 채움의 진하기 목표: 먼저 칠 졸병 예고만 짙게. 넓은 중장·대장 예고까지 짙게 하면 영웅과 적의 몸짓이 붉게 덮인다.
-static func fill(e: Enemy) -> float:
-	return TelegraphStyleData.default().first_fill if TelegraphOverlap.is_grunt(e) and near(e) > 0 else Enemy.ai_data().tell_near_fill_alpha
+## n = 이 틀에 이미 센 near (없으면 -1).
+static func fill(e: Enemy, n: int = -1) -> float:
+	return TelegraphStyleData.default().first_fill if (near(e) if n < 0 else n) > 0 and TelegraphOverlap.is_grunt(e) else Enemy.ai_data().tell_near_fill_alpha
 
 
 static func is_on() -> bool:
