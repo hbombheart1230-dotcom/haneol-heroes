@@ -2,7 +2,7 @@
 
 ; 경복궁 정예·중장의 곧은 찌르기 (37): 전장 원소의 붓 한 획. 그전엔 모든 전장이 함께 쓰는 옛 창 그림(moves.png '창1')이라 흰 심이 번개 줄로 보였다.
 ; 찌르기만 — 베기·내려찍기·돌진은 예전 그림 그대로. 새 그림 없음.
-; 획은 신라·요동과 같은 꽉 찬 붓 획을 이 전장의 띠 색으로 (눈 조각 그림은 먹이 폭의 1할뿐이라 가늘고 흐렸다, 메인 12-29). 먹이 닿는 끝 = 판정 폭 × 1.02.
+; 획은 신라·요동과 같은 꽉 찬 붓 획을 이 전장의 띠 색으로 (눈 조각 그림은 먹이 폭의 1할뿐이라 가늘고 흐렸다, 메인 12-29). 먹이 닿는 끝은 높은 등급에서도 판정 폭 × 1.15 안.
 
 [ext_resource type="Script" path="res://scripts/data/elite_brush_data.gd" id="1_b"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_s"]
@@ -30,7 +30,7 @@ dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
 [resource]
 script = ExtResource("1_b")
 cut = SubResource("Cut")
-cut_wide = 1.15
+cut_wide = 1.12
 cut_hit = ExtResource("tip")
 cut_hit_k = 1.6
 cut_leads = true

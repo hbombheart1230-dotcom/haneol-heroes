@@ -55,6 +55,13 @@ static func make(parent: Node2D, data: ChainLinksData, shadow: Color, drop: Vect
 	return c
 
 
+## 데우기 (FxWarmupLayer): 여러 고리를 한 번에 그리는 길(MultiMesh)이라 네모로는 안 데워진다.
+static func warm(parent: Node2D) -> void:
+	var c := make(parent, load("res://data/fx/noryang_snare_links.tres") as ChainLinksData, Color.BLACK, Vector2.ZERO)
+	c.begin_fly(Vector2.ZERO, Vector2(80, 0))
+	c.tick(0.016, Vector2.ZERO, Vector2(80, 0), 1.0)
+
+
 static func _quad() -> ArrayMesh:
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)

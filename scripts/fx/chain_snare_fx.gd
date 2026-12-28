@@ -110,7 +110,7 @@ func held() -> Player:
 func _process(delta: float) -> void:
 	_t += delta
 	var e := _boss.get_ref() as Enemy
-	if e:
+	if e and e.attack:
 		_see(e)
 	match phase:
 		Phase.WAIT, Phase.FLY:

@@ -4,9 +4,15 @@ extends GdUnitTestSuite
 const DT := 1.0 / 60.0
 
 var player: Player
+var _was: Feedback
 
 
 func before_test() -> void:
+	_was = Feedback.instance
+	var f := auto_free(Feedback.new()) as Feedback
+	f.fx = auto_free(FxLayer.new())
+	add_child(f.fx)
+	add_child(f)
 	player = auto_free(Player.new())
 	var h := Health.new()
 	h.name = "Health"
@@ -18,6 +24,7 @@ func before_test() -> void:
 
 func after_test() -> void:
 	EnemyAttack.active_windups = 0
+	Feedback.instance = _was
 
 
 func _snare() -> EnemyAttackData:
@@ -109,6 +116,42 @@ func test_a_miss_reels_in_and_a_broken_windup_shows_nothing() -> void:
 	e2.attack.cancel()
 	w._process(DT)
 	assert_bool(w.is_queued_for_deletion()).is_true()
+
+
+## 진짜 예고 길로 걸리고, 끌기는 끄는 시간만, 내닫기로 풀면 끊겨 튕긴다.
+func test_pull_holds_for_the_drag_and_a_dash_snaps_it() -> void:
+	var d: EnemyAttackData = load("res://data/enemies/draw/noryang_mid/hook_pull.tres")
+	for dash in [false, true]:
+		var e := _open(d)
+		EliteBrush.windup(e)
+		var v := MetaRef.live(e, ChainSnareFx.META) as ChainSnareFx
+		assert_object(v).is_not_null()
+		_wind(e, v)
+		e.attack.last_hit = true
+		assert_bool(EliteBrush.strike(e, d)).is_true()
+		for i in 6:
+			v._process(DT)
+		assert_int(v.phase).is_equal(ChainSnareFx.Phase.HOLD)
+		if dash:
+			player._dash_time_left = 0.1
+			v._process(DT)
+			assert_int(v._links.mode).is_equal(ChainLinks.Mode.SNAP)
+			player._dash_time_left = 0.0
+		else:
+			for i in int(d.pull_time / DT):
+				v._process(DT)
+			assert_int(v._links.mode).is_equal(ChainLinks.Mode.LEFT)
+		assert_int(v.phase).is_equal(ChainSnareFx.Phase.GONE)
+
+
+## 처음 던질 때 멈칫하지 않게: 노량 판만 고리 그리는 길을 데운다.
+func test_noryang_warms_the_links() -> void:
+	assert_array(FxWarmup.collect([load("res://data/stages/noryang_1598.tres")])["flow"]).contains([ChainLinks.SHADER])
+	assert_array(FxWarmup.collect([load("res://data/stages/silla_relief_400.tres")])["flow"]).not_contains([ChainLinks.SHADER])
+	var host: Node2D = auto_free(Node2D.new())
+	add_child(host)
+	ChainLinks.warm(host)
+	assert_int((host.get_child(0) as ChainLinks).centres().size()).is_greater(1)
 
 
 ## 던지는 자리는 판정 띠 안.
