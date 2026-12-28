@@ -1184,8 +1184,8 @@ msgstr "Tide Strike · Broad Wake"
 msgid "물길이 더 굵어진다"
 msgstr "The wake grows thicker"
 
-msgid "칼바람이 앞으로 더 멀리 나가고 줄이 하나 더 쌓인다"
-msgstr "Blade Gale reaches farther ahead and stacks one more line"
+msgid "칼바람이 앞으로 더 멀리 나간다"
+msgstr "Blade Gale reaches farther ahead"
 
 msgid "충전 시간 -16%"
 msgstr "Charge time -16%"
@@ -1226,8 +1226,8 @@ msgstr "Tide Strike cuts again"
 msgid "칼바람이 더 멀리 나간다"
 msgstr "Blade Gale reaches farther"
 
-msgid "칼바람이 세 번 더 벤다"
-msgstr "Blade Gale: 3 more cuts"
+msgid "칼바람이 한 획 더 벤다"
+msgstr "Blade Gale cuts one more stroke"
 
 msgid "기를 더 빨리 모은다"
 msgstr "Charge faster"
@@ -1300,6 +1300,9 @@ msgstr "Bigger"
 
 msgid "세 번 더"
 msgstr "3 more"
+
+msgid "한 획 더"
+msgstr "One more stroke"
 
 msgid "더 빨리"
 msgstr "Faster"

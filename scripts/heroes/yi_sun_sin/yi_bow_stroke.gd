@@ -129,7 +129,7 @@ func _arc_now() -> float:
 	if fly_t <= 0.0:
 		return arc_r
 	var k := clampf((_t - fly_t0) / fly_t, 0.0, 1.0)
-	return lerpf(fly_r0, arc_r, 1.0 - (1.0 - k) * (1.0 - k))  # 처음 빠르게 나가 길이 끝에서 닿는다
+	return lerpf(fly_r0, arc_r, pow(k, 1.6))  # 처음 천천히 뜨고 끝에서 가장 빠르게 (닿는 틀 = 맞는 틀)
 
 
 func _process(delta: float) -> void:
@@ -224,7 +224,7 @@ func _draw_crescent(k: float) -> void:
 	var e := 1.0
 	if fly_t > 0.0:
 		e = clampf((_t - fly_t0) / fly_t, 0.0, 1.0)
-		e = 1.0 - (1.0 - e) * (1.0 - e)
+		e = pow(e, 1.6)
 	var front := _arc_now()
 	var sc := lerpf(cres_chord0_k, 1.0, e)  # 날아가며 모양이 그대로 커진다 (반지름·현·굵기 같은 비율)
 	var chord := cres_chord * sc

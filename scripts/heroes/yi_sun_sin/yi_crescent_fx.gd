@@ -135,7 +135,7 @@ static func pull_at(s: BladeStormSkill, total: float) -> float:
 static func swings(s: BladeStormSkill, total: float) -> int:
 	var m := s.look.body_motion if s.look else null
 	var step := m.blink_step if m != null and m.blink_step > 0.0 else 0.12
-	return maxi(floori((pull_at(s, total) - SWING_END) / step) + 1, 2)
+	return maxi(floori((pull_at(s, total) - SWING_END) / step + 0.001) + 1, 2)
 
 
 ## 줄 j를 긋는 쪽: 몸 기준 왼→오인가 (칼끝 표의 방향, 동작·겨눈 쪽마다. beat_ltr = 동작 3 × 쪽 4(오른·아래·왼·위)).

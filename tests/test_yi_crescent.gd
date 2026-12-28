@@ -242,3 +242,15 @@ func test_rows_follow_swings_and_blade_crossings() -> void:
 	assert_bool(YiCrescentFx.ltr(l, 2, Vector2.UP)).is_true()
 	assert_float(YiCrescentFx.pull_at(s, total) + s.look.body_motion.pull_lead).is_equal_approx(YiCrescentFx.leave_at(s, total), 0.001)
 	assert_float(YiCrescentFx.pull_at(s, total)).is_greater_equal(float(r - 1) * 0.12 + 0.09)  # 당김은 마지막 휘두름이 지난 뒤
+
+
+## 많이 0~4장(모으기 가득): 초승달 4·5·6·7·8개 = 한 장에 휘두름 하나씩, 칼 수와 칼마다 피해는 그대로 (12-28).
+func test_many_cards_add_one_stroke_each() -> void:
+	var s := _storm(false)
+	assert_float(s.extra_cut_time).is_equal_approx(0.04, 0.0001)
+	var small := -1
+	for k in 5:
+		s.extra_cuts = 3 * k
+		var total := s.cut_total(1.0)
+		assert_float(total).is_equal_approx(1.10 + 0.12 * k, 0.001)
+		assert_int(YiCrescentFx.rows(s, s.cut_count(1.0), total)).override_failure_message("many %d" % k).is_equal(4 + k)
