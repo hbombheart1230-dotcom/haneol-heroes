@@ -9,6 +9,7 @@ uniform vec4 core : source_color = vec4(0.93, 0.96, 0.98, 1.0);
 uniform vec4 body : source_color = vec4(0.78, 0.86, 0.92, 1.0);
 uniform vec4 deep : source_color = vec4(0.47, 0.6, 0.73, 1.0);
 uniform vec4 ink : source_color = vec4(0.23, 0.34, 0.48, 1.0);
+uniform vec4 bare : source_color = vec4(0.0);  // 알파 > 0: 가운데는 젖은 땅이 드러나고 발굽 두 줄이 파인 길 (말 탄 중장 35). 0 = 갈다합 눈길 그대로
 uniform bool groove = false;
 uniform vec2 due = vec2(-99.0);
 
@@ -96,6 +97,16 @@ void fragment() {
 		float on = smoothstep(0.0, 0.3, COLOR.b / 0.49 * 1.3 - 0.95 * (1.0 - 0.6 * scrape - 0.4 * hair));
 		o = mix(o, fo, on);
 		a = mix(a, fa, on) * COLOR.a;
+		if (bare.a > 0.0) {
+			float hoof = 1.0 - smoothstep(0.05, 0.2, abs(abs(v) - 0.36 - 0.1 * (wob - 0.5)) + 0.12 * (grit - 0.5));
+			hoof *= smoothstep(0.25, 0.5, soft(vec2(u * 0.021 + step(0.0, v) * 0.47, 0.6)) + 0.25);  // 이어졌다 끊겼다 하는 발굽 자국
+			float earth = 1.0 - smoothstep(0.58, 0.78, abs(v) + 0.22 * (wob - 0.5) + 0.12 * (grit - 0.5));
+			float crumb = smoothstep(0.62, 0.8, scrape * 0.5 + grit * 0.5) * (1.0 - hoof);
+			vec3 e = mix(bare.rgb * 1.3, bare.rgb * 0.55, clamp(hoof + 0.35 * (0.5 - scrape), 0.0, 1.0));
+			e = mix(e, body.rgb, crumb * 0.85);
+			o = mix(o, e, earth);
+			a = mix(a, a * mix(0.6, 1.0, max(hoof, crumb)), earth);
+		}
 	} else if (groove) {  // 옆으로 밀린 둑: 안쪽이 도톰하게 희고 밖으로 길게 풀린다
 		float h = soft(vec2(u * 0.0021 - v * 0.05, v * 0.2 + 0.4));
 		float fine = soft(vec2(u * 0.0062, v * 0.55 + 0.7));
