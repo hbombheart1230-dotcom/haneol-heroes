@@ -95,6 +95,7 @@ windup = 0.8
 pick_kind = 3
 counter_cue = true
 fair_link = true
+frenzy_tell_by_level = PackedFloat32Array(0.8, 0.7, 0)
 
 [sub_resource type="Resource" id="W_cut2"]
 script = ExtResource("2_attack")
@@ -124,6 +125,7 @@ band_back = 0.0
 windup = 0.8
 pick_kind = 3
 fair_link = true
+frenzy_tell_by_level = PackedFloat32Array(0.8, 0.7, 0)
 
 [sub_resource type="Resource" id="W_cut"]
 script = ExtResource("2_attack")
