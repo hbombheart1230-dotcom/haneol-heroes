@@ -13,7 +13,10 @@ func test_edge_dark_fades_and_corners_do_not_pile_up() -> void:
 			var a := InkVeil.frame_alpha(Vector2(x, y) / InkVeil.N)
 			assert_float(a).is_between(0.0, 1.0)
 			worst = maxf(worst, absf(a - InkVeil.frame_alpha(Vector2(x + 1, y) / InkVeil.N)))
-	assert_float(worst).is_less(0.25)
+			worst = maxf(worst, absf(InkVeil.frame_alpha(Vector2(y, x) / InkVeil.N) - InkVeil.frame_alpha(Vector2(y, x + 1) / InkVeil.N)))
+	assert_float(worst).is_less(0.25)  # 옆으로도 아래로도 한 칸에 끊기지 않는다
+	assert_float(InkVeil.frame_alpha(InkVeil.EDGE * 0.5)).is_less(0.8)  # 안쪽 모서리: 반씩 두 변이 1로 쌓이지 않는다
+	assert_float(InkVeil.band_alpha(Vector2(0.5, 0.2))).is_between(0.2, 0.8)
 	assert_float(InkVeil.band_alpha(Vector2(0.5, 0.0))).is_equal(0.0)
 	assert_float(InkVeil.band_alpha(Vector2(0.5, 0.5))).is_equal(1.0)
 
