@@ -23,3 +23,6 @@ extends Resource
 @export_group("불길 (12-23 소다)")
 ## 켜면 물든 원과 둘레 고리 대신 땅 위 낮은 불길 (그림 없이 엔진이 그림, FlowFlames): 불줄기의 두 끝이 판정 원의 끝이라 고리 없이도 자리가 보인다.
 @export var flame: FlowFlamesData
+@export_group("번지는 둥근 불 (35)")
+## 있으면 재질·불길 대신 이 색의 번지는 불 (FirePool): 맞기 직전 가운데에서 퍼지고, 꺼질 때 가장자리부터. 치는 순간의 다른 그림도 안 그린다.
+@export var pool: FlowPaletteData
