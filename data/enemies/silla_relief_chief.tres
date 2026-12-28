@@ -383,6 +383,7 @@ smarts_follow = SubResource("W_spear_read_follow")
 frenzy = ExtResource("frenzy")
 frenzy_skill = ExtResource("fz_skill")
 lane_flanks = ExtResource("flanks")
+flank_wait_by_level = PackedFloat32Array(0, 0.6, 0)
 finale_time = 3.9
 finale_slow_time = 1.65
 finale_slow_back = 0.75
