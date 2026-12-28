@@ -17,6 +17,7 @@ var _main: Node
 var _t0 := 0
 var _frame := 0
 var _busy := false
+var _pics := 0
 var _hr := HitRecord.new()
 var _in := {}  # 적 번호 → [예고 차례, 안에 든 틱]
 var _m := {}  # 적 번호 → {serial, 0.3: [...], 0.1: [...]}
@@ -198,6 +199,7 @@ func _measure(e: Enemy, p: Player, list: Array, at: float) -> Array:
 		_see(e.sprite, e.sprite.visible)
 		body = int(_diff(full, no_body, _px(e.global_position + Vector2(0, -50)), WIN, null)[1])
 	_busy = false
+	_keep(full, no_tell, p, "%s_%.1f_%d" % [e.data.id, at, int(tell[1])])
 	var others := 0
 	for o: Enemy in list:
 		others += int(o != e and o.attack.state == EnemyAttack.State.WINDUP and not o.attack.is_shoot() and o.attack.contains(p.global_position))
@@ -206,6 +208,18 @@ func _measure(e: Enemy, p: Player, list: Array, at: float) -> Array:
 		out[0], out[1], out[2], out[3], out[4], out[5], EnemyAttackData.Kind.find_key(e.attack.data.kind), e.global_position.distance_to(p.global_position)])
 	_tells.flush()
 	return out
+
+
+## HH_UH_PICS=<장>: 처음 잰 것부터 예고 있음·없음 그림을 나란히 (잣대 확인용).
+func _keep(a: Image, b: Image, p: Player, name: String) -> void:
+	if _pics >= int(OS.get_environment("HH_UH_PICS")):
+		return
+	_pics += 1
+	var c := Vector2i(_px(p.global_position)).clamp(Vector2i(150, 150), a.get_size() - Vector2i(150, 150)) - Vector2i(150, 150)
+	var out := Image.create(600, 300, false, Image.FORMAT_RGB8)
+	out.blit_rect(a, Rect2i(c, Vector2i(300, 300)), Vector2i.ZERO)
+	out.blit_rect(b, Rect2i(c, Vector2i(300, 300)), Vector2i(300, 0))
+	out.save_jpg("%s/pic_%s_%02d_%s.jpg" % [_out, _stage, _pics, name], 0.9)
 
 
 ## [본 점 수(예고 영역 안), 0.1 넘게 달라진 점, 그 평균 차]. 점 수는 화면 px로.
