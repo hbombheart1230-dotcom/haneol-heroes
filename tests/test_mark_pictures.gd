@@ -68,7 +68,6 @@ func test_warmup_knows_the_log() -> void:
 	assert_object(FxWarmup.flow_shader(load("res://data/combat/log_roll_look.tres"))).is_same(LogRollFx.SHADER)
 
 
-<<<<<<< HEAD
 ## 줄 공격의 획은 맞는 틀에 이미 다 그어져 있다 (시마즈 칼·구루시마 뱃칼·묵포공 덮치기·갈로한 말 돌진).
 func test_lane_strokes_are_drawn_at_the_strike() -> void:
 	for f in ["shimazu_fire", "kurushima_typhoon", "mukpo_bees"]:
@@ -95,7 +94,6 @@ func test_kurushima_tide_is_the_thick_wave() -> void:
 	for a: EnemyAttackData in load(DRAW + "kurushima_pool.tres").skills:
 		if a.draw_name == "물살 띠":
 			assert_bool(a.marks.hit != null and a.marks.hit.surge).is_true()
-<<<<<<< HEAD
 
 
 ## 밀쳐내기는 밖으로 밀려 나가는 획, 한 바퀴 베기는 예전 소용돌이 그대로 (서로 갈리게).
@@ -121,8 +119,8 @@ func test_floor_moves_answer_with_their_own_ground() -> void:
 	for id in ["여울 진흙", "모래 장판", "북 박자@noryang_lantern"]:
 		assert_object(hits.get(id) as BossHitData).override_failure_message(id).is_not_null()
 	assert_bool((hits["모래 장판"] as BossHitData).chips).is_false()  # 모래에는 돌이 없다
-=======
-=======
+
+
 func _owner(left: float, late: float) -> Enemy:
 	var e: Enemy = auto_free((load("res://scenes/enemy.tscn") as PackedScene).instantiate())
 	e.data = load("res://data/enemies/waegun_soldier.tres") as EnemyData
@@ -158,5 +156,3 @@ func test_log_stops_when_broken_at_the_last_moment() -> void:
 	e.attack.state = EnemyAttack.State.READY
 	assert_bool(LogRollFx._broken(e)).is_true()
 	assert_bool(LogRollFx._broken(null)).is_false()  # 주인 없이 떨어지는 표시
->>>>>>> fix/mark-pictures-37
->>>>>>> fix/mark-pictures-37-2
