@@ -8,7 +8,7 @@ extends RefCounted
 ## patterns가 있으면 공격마다 다음 패턴으로 바꾼다 (보스).
 
 enum State { READY, WINDUP, RECOVER }
-enum Result { NONE, HIT, EVADED, MISSED, FIRED }
+enum Result { NONE, HIT, EVADED, MISSED, FIRED, LAUNCHED }  # LAUNCHED = 돌진 몸이 달리기 시작 (ChargeRun)
 
 ## 동시에 예고 중인 공격 수 제한 (적 30마리가 한꺼번에 예고하지 않게).
 static var active_windups: int = 0
