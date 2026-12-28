@@ -279,7 +279,7 @@ func test_nobody_stands_on_top_of_a_prop() -> void:
 	var d := _d()
 	var moved := 0
 	for one in AmbushPlan.make(d, EVENT.sweep, _foes(), SIZE):
-		var props: Array[Rect2] = [Rect2(one.hit.x - 112 if one.side > 0.0 else one.hit.x - 28, one.hit.y - 20, 140, 260)]
+		var props: Array[Rect2] = [Rect2(one.hit.x - 14 if one.side > 0.0 else one.hit.x - 126, one.hit.y - 20, 140, 260)]
 		for m in AmbushPlan.make(d, EVENT.sweep, _foes(), SIZE, [], props):
 			assert_bool(PropOccluders.on_top(m.hit, props[0])).override_failure_message("소품 위에 섬 %s" % m.hit).is_false()
 			if m.target:

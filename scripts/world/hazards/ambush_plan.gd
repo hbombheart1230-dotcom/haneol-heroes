@@ -75,11 +75,13 @@ static func clear_top(m: Man, props: Array[Rect2], width: float) -> bool:
 	if m.target:
 		var a := m.foe.x - m.side * 85.0
 		var b := m.foe.x - m.side * 150.0  # 칼이 닿는 거리
-		var dx := PropOccluders.side_step(m.hit, props, maxf(minf(a, b), EDGE), minf(maxf(a, b), width - EDGE))
+		var dx := PropOccluders.side_step(m.hit, props, minf(a, b), maxf(a, b))
 		if dx != INF:
 			m.hit.x += dx
 			return true
 	var away := PropOccluders.side_step(m.hit, props, EDGE, width - EDGE)
+	if away == INF:  # 화면 안에 설 곳이 없으면 밖으로라도
+		away = PropOccluders.side_step(m.hit, props)
 	if away != INF:
 		m.hit.x += away
 	var could := not m.target
