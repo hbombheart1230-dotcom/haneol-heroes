@@ -121,7 +121,7 @@ func _share(u: float) -> void:
 	var fresh := false
 	var here := {}
 	for pair in SetPieceReact.targets(show.ev):
-		var en := pair[0] as Enemy
+		var en := MetaRef.valid(pair[0]) as Enemy
 		var p := en.global_position - v.position
 		var inside := Rect2(Vector2.ZERO, v.size).has_point(p)
 		if pair[1] < 1.0 or not Rect2(Vector2.ZERO, v.size).grow(NEAR).has_point(p) or (u >= 0.0 and not inside):
