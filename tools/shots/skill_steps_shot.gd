@@ -23,7 +23,6 @@ func _run() -> void:
 	GameSettings.opening_seen = true
 	GameSettings.hero_picked = true
 	GameSettings.hero_id = StringName(args[2])
-	GameSettings.difficulty_id = StringName(args[3])
 	GameSettings.tutorial_enabled = false
 	GameSettings.tutorial_done = true
 	GameSettings.story_enabled = false
@@ -34,6 +33,8 @@ func _run() -> void:
 	sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	root.add_child(sv)
 	main = load("res://scenes/main.tscn").instantiate()
+	main.run_config = main.run_config.duplicate() if main.run_config else RunConfig.new()
+	main.run_config.difficulty_level = DifficultyList.get_default().level_of(StringName(args[3]))  # 아직 안 열린 난이도도
 	sv.add_child(main)
 	await _play(60)
 	var player := main.get_node("Player") as Player
