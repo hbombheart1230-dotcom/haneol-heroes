@@ -193,9 +193,9 @@ static func helper(d: EnemyData) -> bool:
 	return d.aura != null and d.contact_damage <= 0
 
 
-## 판이 설 때 (Main): 본편과 적장 사냥에 붙인다. 조작 안내·대장 바로에는 없다. 끝없는 싸움은 open이 막는다.
+## 판이 설 때 (Main): 본편과 적장 사냥에 붙인다 (대장 바로도: 대장전 협공이 진짜 판과 같게, 12-29). 조작 안내에는 없다. 끝없는 싸움은 open이 막는다.
 static func begin(m: Node) -> FoePairs:
-	if m == null or m.spawner == null or m.tutorial_director != null or BossRush.on():
+	if m == null or m.spawner == null or m.tutorial_director != null:
 		return null
 	var p := attach(m.spawner)
 	var rc: Object = m.get("run_config")
