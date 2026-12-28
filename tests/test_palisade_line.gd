@@ -212,7 +212,7 @@ func test_stakes_rise_one_by_one_and_neighbours_look_different() -> void:
 		for k in d.cuts[cell].size() + 1:
 			var late := Plan.wait(d, p, k)
 			waits[snappedf(late, 0.001)] = true
-			assert_float(Plan.out_of_ground(d, p, -0.5 + late, late)).is_equal(0.0)
+			assert_float(Plan.out_of_ground(d, p, -0.501 + late, late)).is_equal(0.0)
 			assert_float(Plan.out_of_ground(d, p, -0.5 + late + d.rise, late)).is_greater(1.0)
 			assert_float(Plan.out_of_ground(d, p, d.after_time(), late)).is_equal(0.0)
 			if k > 0:

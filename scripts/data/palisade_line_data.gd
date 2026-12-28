@@ -6,6 +6,7 @@ extends SetPieceSceneData
 @export var wood: SetPieceCrowdData  ## 목책 토막 시트 (칸 = 다른 토막). size = 한 칸의 크기, foot = 밑동
 @export var wood_color: Color = Color(1.0, 0.98, 0.95)  ## 무대 바닥 색 보정을 받은 위에 곱하는 빛
 @export var wood_mean: Color = Color(0.48, 0.342, 0.205)  ## 시트의 평균 색 (tools/art로 잼): 바닥 보정(FloorGrade)이 이 색을 바꾸는 만큼 나무도 바꾼다
+@export_range(0.0, 1.0) var graded: float = 0.5  ## 바닥 보정을 받는 몫: 다 받으면 나무가 풀빛으로 탁해진다
 @export var cuts: Array[PackedVector2Array] = []  ## 칸마다 말뚝 사이를 가르는 금 (x = 칸 맨 위에서, y = 땅에서의 가로 몫): 말뚝이 저마다 솟는다
 @export var stagger: float = 0.035  ## 말뚝마다 어긋나 솟는 시간
 @export var crack: float = 0.09  ## 땅이 먼저 갈라져 부푸는 시간

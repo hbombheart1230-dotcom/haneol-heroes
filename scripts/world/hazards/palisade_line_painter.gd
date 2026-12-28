@@ -38,7 +38,7 @@ func begin() -> void:
 	_tone = d.wood_color
 	if StageLook.now:
 		var to := FloorGrade.apply(d.wood_mean, StageLook.now)
-		_tone *= Color(to.r / d.wood_mean.r, to.g / d.wood_mean.g, to.b / d.wood_mean.b)
+		_tone *= Color.WHITE.lerp(Color(to.r / d.wood_mean.r, to.g / d.wood_mean.g, to.b / d.wood_mean.b), d.graded)
 	var o := pin(0)
 	var size := view().size
 	var at: Array[Vector2] = []
