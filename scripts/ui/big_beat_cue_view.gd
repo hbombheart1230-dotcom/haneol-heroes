@@ -175,11 +175,14 @@ static func word_up() -> bool:
 	return v != null and v.is_inside_tree() and v.stagger_word != "" and v._done > 0.0
 
 
-## 결과 화면으로 멈출 때 (Main._freeze_result): 떠 있던 필살 답 안내·외침 글을 모두 걷는다 (멈추면 결과 판 위에 그대로 남았다, 12-28).
+## 결과 화면으로 멈출 때 (Main._freeze_result): 떠 있던 필살 답 안내·외침·군기 글(BossFlagPrompt)을 모두 걷는다 (제 시간이 남은 만큼 결과 판 위에 겹쳤다, 12-28).
 static func clear_all(tree: SceneTree) -> void:
 	if tree:
 		for v in tree.get_nodes_in_group(GROUP):
-			(v as BigBeatCueView)._close()
+			if v is BigBeatCueView:
+				(v as BigBeatCueView)._close()
+			else:
+				v.get_parent().queue_free()
 
 
 static func dismiss(b: Enemy) -> void:

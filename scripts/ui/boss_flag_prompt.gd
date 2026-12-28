@@ -19,6 +19,7 @@ static func show_for(b: Enemy, d: BossFlagData, big: bool) -> void:
 	var v := BossFlagPrompt.new()
 	v.data = d
 	v.full = big
+	v.add_to_group(BigBeatCueView.GROUP)  # 결과 화면으로 멈출 때 함께 걷힌다
 	layer.add_child(v)
 	var host: Node = b.get_tree().current_scene if b.get_tree().current_scene else b.get_tree().root
 	host.add_child(layer)
