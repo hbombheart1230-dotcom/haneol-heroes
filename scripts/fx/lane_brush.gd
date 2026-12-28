@@ -10,7 +10,7 @@ const META := &"lane_brush"
 ## 이 표시를 제 획으로 긋는가 (순수): 영웅을 가로지르는 띠이고, 따로 걸린 그림이 없을 때.
 static func takes(b: EliteBrushData, m: BossMarkData) -> bool:
 	return b != null and b.lane != null and m != null and m.shape == BossMarkData.Shape.BAND and m.place == BossMarkData.Place.ACROSS \
-		and m.hit == null and m.band_fx == null and m.scatter_tex == null and m.top_vfx == null and not m.fold_paper
+		and m.hit == null and not m.band_fx and m.scatter_tex == null and m.top_vfx == null and not m.fold_paper
 
 
 ## 획들의 자리 (순수): [{a 시작, len, at 늦음의 몫 0~1}] — 띠 처음부터 끝까지 px쯤씩, 이음매가 비지 않게 OVER만큼 겹친다.
