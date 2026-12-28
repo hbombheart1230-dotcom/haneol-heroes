@@ -20,7 +20,7 @@ func test_data_is_consistent() -> void:
 	assert_float(EVENT.warn_time + d.finale_u - d.finale_spread).is_greater(0.0)
 	assert_float(d.finale_u).override_failure_message("한꺼번에는 쓸기 뒤").is_greater(_fan().to_u)
 	assert_array(d.warm_textures()).is_not_empty()
-	for k: String in ["rockets", "finale", "finale_u", "finale_spread", "origin", "fan_from_deg", "fan_to_deg", "speed", "reach_w", "wobble", "wobble_hz", "crooked_share", "crooked_deg", "jitter_deg", "rocket_len", "rocket_width", "rocket_tex", "shaft_color", "tube_color", "flame_tex", "flame_color", "flame_size", "smoke_tex", "smoke_color", "smoke_life", "smoke_width", "smoke_points", "smoke_drift", "origin_spread", "aim_r", "finale_from_deg", "finale_to_deg", "burst_y", "finale_burst_y", "burst_life", "burst_size", "burst_smoke_size", "flame_life", "burst_edge", "fire_radius", "fire_colors", "shake", "seed_value"]:
+	for k: String in ["rockets", "finale", "finale_u", "finale_spread", "origin", "fan_from_deg", "fan_to_deg", "speed", "reach_w", "wobble", "wobble_hz", "crooked_share", "crooked_deg", "jitter_deg", "rocket_len", "rocket_width", "rocket_tex", "shaft_color", "tube_color", "flame_tex", "flame_color", "flame_size", "soot_tex", "soot_color", "soot_size", "soot_life", "tip_color", "burst_smoke_color", "smoke_rows", "smoke_thin", "smoke_low", "smoke_tex", "smoke_color", "smoke_life", "smoke_width", "smoke_points", "smoke_drift", "origin_spread", "aim_r", "finale_from_deg", "finale_to_deg", "burst_y", "finale_burst_y", "burst_life", "burst_size", "burst_smoke_size", "flame_life", "burst_edge", "fire_radius", "fire_colors", "shake", "seed_value"]:
 		assert_bool(k in d).override_failure_message("그림이 쓰는 항목 없음: " + k).is_true()
 
 

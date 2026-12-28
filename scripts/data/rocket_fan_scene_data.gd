@@ -27,23 +27,25 @@ extends SetPieceSceneData
 @export var rocket_tex: Texture2D  ## 대 (brush_line)
 @export var shaft_color: Color = Color(0.82, 0.7, 0.5, 1.0)
 @export var tube_color: Color = Color(0.4, 0.31, 0.23, 1.0)  ## 화약통 (종이를 만 통: 흙빛. 빨강은 적 예고만 쓴다)
-@export var tip_color: Color = Color(0.74, 0.78, 0.84, 1.0)  ## 쇠 촉
-@export var flame_tex: Texture2D  ## 불꼬리 (brush_splat)
+@export var tip_color: Color = Color(0.6, 0.62, 0.65, 1.0)  ## 쇠 촉
+@export var flame_tex: Texture2D  ## 불꼬리 (붓 흙먼지 획을 주황으로: 통 쪽이 짙고 뒤로 흩어진다)
 @export var flame_color: Color = Color(1.0, 0.62, 0.2, 0.95)
-@export var flame_size: Vector2 = Vector2(74.0, 34.0)  ## 뒤로 길게 뿜는 불꼬리
+@export var flame_size: Vector2 = Vector2(92.0, 30.0)  ## 뒤로 길게 뿜는 불꼬리
 
 @export_group("터짐 (닿은 자리)")
 @export var burst_y: Vector2 = Vector2(0.1, 0.4)  ## 쓸어 가는 주화가 터지는 높이 (화면 높이 몫, 발마다)
 @export var finale_burst_y: float = 0.2  ## 마지막 서른 발이 줄지어 터지는 높이
 @export var burst_life: float = 0.55
 @export var burst_size: float = 90.0  ## 불꽃이 바깥으로 번지는 거리 (px, 터짐마다 ×0.8~1.2)
-@export var burst_smoke_size: float = 130.0
+@export var burst_smoke_size: float = 130.0  ## 불에서 피어오르는 먹빛 연기 가닥의 길이
+@export var burst_smoke_color: Color = Color(0.13, 0.12, 0.11, 0.7)
 @export var flame_life: float = 0.25  ## 불꽃이 타는 시간 (그 뒤 먹빛 연기만)
 @export var burst_edge: float = 0.12  ## 화면 양옆 이만큼(폭 몫)은 터뜨리지 않음
 @export var fire_radius: Vector2 = Vector2(24.0, 52.0)  ## 불꽃 반지름 (노량 불과 같음)
 @export var fire_colors: Array[Color] = [Color(1.0, 0.52, 0.12), Color(1.0, 0.66, 0.24), Color(0.95, 0.42, 0.1)]  ## 속 밝은 노랑~주황, 끝 짙은 주황 (색마다 점 색을 기억하니 투명도는 바꾸지 않음)
-@export var soot_color: Color = Color(0.06, 0.05, 0.045, 0.62)  ## 불 밑 바닥의 그을음 (먹 획, 몸 아래 층)
-@export var soot_size: Vector2 = Vector2(190.0, 74.0)
+@export var soot_tex: Texture2D  ## 가장자리가 번진 먹 (ink_bleed)
+@export var soot_color: Color = Color(0.06, 0.05, 0.045, 0.6)  ## 불 밑 바닥의 그을음 (먹 획, 몸 아래 층)
+@export var soot_size: Vector2 = Vector2(200.0, 64.0)
 @export var soot_life: float = 1.0  ## 터진 뒤 그을음이 걷히기까지 (초)
 
 @export_group("연기")
@@ -52,6 +54,8 @@ extends SetPieceSceneData
 @export var smoke_color: Color = Color(0.95, 0.94, 0.9, 0.6)
 @export var smoke_life: Vector2 = Vector2(0.5, 0.9)  ## 연기 꼬리가 남는 시간 (초, 발마다)
 @export var smoke_width: Vector2 = Vector2(34.0, 60.0)  ## 반폭 (그림이 머리 쪽으로 스스로 가늘어진다)
+@export var smoke_thin: float = 0.35  ## 한 발 걸러 하나는 이만큼만 짙고 가늘게: 굵은 가닥 사이가 비게
+@export var smoke_low: float = 0.4  ## 떠난 자리 둘레에서는 이만큼만 짙게 (밑에 하얗게 엉키지 않게)
 @export var smoke_points: int = 12
 @export var smoke_drift: float = 26.0  ## 연기가 뒤로 갈수록 옆으로 구불거리는 크기 (px)
 @export var shake: float = 0.2  ## 쓸기 시작과 마지막 한꺼번에에 한 번씩
@@ -69,7 +73,7 @@ func after_time() -> float:
 
 func warm_textures() -> Array[Texture2D]:
 	var out: Array[Texture2D] = []
-	for t in [rocket_tex, flame_tex, smoke_tex]:
+	for t in [rocket_tex, flame_tex, smoke_tex, soot_tex]:
 		if t:
 			out.append(t)
 	return out

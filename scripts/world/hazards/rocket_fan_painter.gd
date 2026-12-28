@@ -1,7 +1,7 @@
 extends SetPiecePainter
 ## 경복궁 주화 부채 (33, RocketFanSceneData): 주화가 발마다 제 자리·제 때·제 길·제 흔들림으로 날아가고 흰 연기 꼬리가 구불거리며 부챗살로 남는다.
 ## 적이 있는 높이(또는 화면 가장자리)에 닿은 주화는 짧은 불꽃·연기·불똥으로 터진다. 마지막 서른 발은 위쪽에서 줄지어 터진다.
-## 연기 가닥·터진 연기, 주화 몸, 불꼬리 각각 그리기 한 번. 불 밑 그을음은 몸 아래 층에 한 번 (35).
+## 연기 가닥·불에서 오른 연기, 주화 몸, 불꼬리 각각 그리기 한 번. 불 밑 그을음은 몸 아래 층에 한 번 (35).
 
 var d: RocketFanSceneData
 var _r := {}
@@ -95,7 +95,7 @@ func _paint_soot(u: float, org: Vector2, size: Vector2) -> void:
 		var own := fposmod(float(i) * 0.618, 1.0)
 		var a := d.soot_color.a * minf(t / 0.06, 1.0) * (1.0 - smoothstep(0.45, 1.0, t / d.soot_life))
 		_soot.quad(org + at + Vector2(0, 6), d.soot_size * (0.75 + 0.45 * own), 0.3 * (own - 0.5), Color(d.soot_color, a), i % 2 == 0)
-	_soot.flush(show._cv, d.flame_tex)
+	_soot.flush(show._cv, d.soot_tex)
 
 
 ## 터짐: 노량 불과 같은 붓 불꽃 3~4개가 그을음 위 한 줄에 뭉쳐(가운데가 큼) 짧게(flame_life 초) 타고, 그 뒤 먹빛 연기만 불규칙하게 남는다.
@@ -114,10 +114,24 @@ func _burst(at: Vector2, f: float, i: int) -> void:
 	var sf := clampf((t - d.flame_life * 0.4) / maxf(d.burst_life - d.flame_life * 0.4, 0.01), 0.0, 1.0)
 	if sf <= 0.0:
 		return
-	for k in 3:
-		var off := Vector2((fposmod(float(i * 3 + k) * 0.47, 1.0) - 0.5) * 80.0 * big, -sf * 55.0 * big - float(k) * 14.0)
-		var sz := d.burst_smoke_size * big * (0.5 + 0.7 * sf) * (0.7 + 0.2 * k)
-		_flame.quad(at + off, Vector2(sz, sz * 0.8), float(i + k * 2), Color(0.1, 0.09, 0.08, 0.6 * (1.0 - sf)))
+	for k in 2:  # 먹빛 연기 두 가닥이 불에서 피어올라 위에서 풀린다 (꼬리 연기와 같은 그림, 그리기 하나로)
+		var own := fposmod(float(i * 3 + k) * 0.47, 1.0)
+		var tall := d.burst_smoke_size * big * (0.4 + 0.8 * sf) * (0.8 + 0.4 * own)
+		var foot := at + Vector2((own - 0.5) * 90.0 * big, -8.0 - 26.0 * sf)
+		var lean := Vector2((own - 0.5) * 60.0, -tall)
+		var side := 1.0 if (i + k) % 2 == 0 else -1.0
+		var pts := PackedVector2Array([foot + lean, foot + lean * 0.5 + Vector2(side * 9.0, 0), foot])
+		var half := tall * 0.2
+		var col := Color(d.burst_smoke_color, d.burst_smoke_color.a * (1.0 - sf) * minf(sf * 5.0, 1.0))
+		_wisp(pts, PackedFloat32Array([half, half, half]), PackedColorArray([col, col, col]), i + k)
+
+
+## 연기 그림의 한 가닥: 이웃 번호는 다른 줄, 같은 줄은 위아래를 뒤집어. 점은 풀린 꼬리 → 가는 머리.
+func _wisp(pts: PackedVector2Array, half: PackedFloat32Array, cols: PackedColorArray, n: int) -> void:
+	var row := float(n % d.smoke_rows) / float(d.smoke_rows)
+	var next := row + 1.0 / float(d.smoke_rows)
+	var turn := floori(float(n) / d.smoke_rows) % 2 == 1
+	_smoke.strip(pts, half, cols, next if turn else row, row if turn else next)
 
 
 ## 연기 꼬리: 지나온 길을 되짚어 가며 점점 옅고 넓게 (구불거림은 뒤로 갈수록 커짐). 주화가 터진 뒤에도 그 자리에서 걷힌다.
@@ -131,6 +145,7 @@ func _trail(i: int, tau: float, t_head: float, org: Vector2, size: Vector2) -> v
 	var k := d.smoke_points
 	var base_half: float = _r["half"][i]
 	var dirv := RocketFanPlan.dir(d, _r, i, size)
+	var thin := 1.0 if i % 2 == 0 else d.smoke_thin
 	for j in k + 1:
 		var f := float(j) / float(k)  # 0 = 머리쪽, 1 = 꼬리 끝
 		var tt := t_head - f * minf(t_head, life * 0.9)
@@ -140,16 +155,13 @@ func _trail(i: int, tau: float, t_head: float, org: Vector2, size: Vector2) -> v
 		var p := org + RocketFanPlan.pos(d, _r, i, maxf(tt, 0.0), size)
 		p += dirv.orthogonal() * d.smoke_drift * age * (sin(f * 5.0 + float(_r["ph"][i]) * 1.7) + 0.5 * sin(f * 11.0 - tau * 3.0 + i))  # 꼬리로 갈수록 크게 굽이친다
 		pts.append(p)
-		half.append(base_half * (0.7 + 0.5 * age))
-		cols.append(Color(d.smoke_color.r, d.smoke_color.g, d.smoke_color.b, d.smoke_color.a * (1.0 - age * age)))
+		half.append(base_half * (0.7 + 0.5 * age) * (0.5 + 0.5 * thin))
+		cols.append(Color(d.smoke_color.r, d.smoke_color.g, d.smoke_color.b, d.smoke_color.a * (1.0 - age * age) * thin * lerpf(d.smoke_low, 1.0, smoothstep(0.05, 0.4, tt * d.speed))))
 	if pts.size() >= 2:  # 꼬리(말려 풀리는 쪽)부터 머리(뾰족한 쪽)로
 		pts.reverse()
 		half.reverse()
 		cols.reverse()
-		var row := float(i % d.smoke_rows) / float(d.smoke_rows)
-		var next := row + 1.0 / float(d.smoke_rows)
-		var turn := (i / d.smoke_rows) % 2 == 1  # 이웃한 가닥은 다른 줄, 같은 줄은 위아래를 뒤집어
-		_smoke.strip(pts, half, cols, next if turn else row, row if turn else next)
+		_wisp(pts, half, cols, i)
 
 
 func _rocket(head: Vector2, ang: float, len: float) -> void:
@@ -158,4 +170,4 @@ func _rocket(head: Vector2, ang: float, len: float) -> void:
 	_body.quad((head + back) * 0.5, Vector2(len, d.rocket_width), ang, d.shaft_color)
 	_body.quad(head - dir * len * 0.34, Vector2(len * 0.3, d.rocket_width * 1.9), ang, d.tube_color)
 	_body.quad(head - dir * len * 0.07, Vector2(len * 0.17, d.rocket_width * 1.7), ang, d.tip_color)
-	_flame.quad(back - dir * d.flame_size.x * 0.3, d.flame_size, ang, d.flame_color)
+	_flame.quad(back - dir * d.flame_size.x * 0.4, d.flame_size, ang, d.flame_color, true)  # 짙은 쪽이 통에 붙는다
