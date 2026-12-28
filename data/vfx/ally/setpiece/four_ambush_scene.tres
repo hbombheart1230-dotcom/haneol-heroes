@@ -19,8 +19,8 @@ count = 18
 size = Vector2(215, 215)
 foot = Vector2(0.5, 0.88)
 uneven_size = 0.06
-uneven_fps = 0.15
-uneven_speed = 0.12
+uneven_fps = 0.2
+uneven_speed = 0.22
 
 [resource]
 script = ExtResource("1_a")

@@ -86,7 +86,7 @@ func _man(i: int, m: AmbushPlan.Man, u: float, low: float) -> void:
 		var dir := Vector2.from_angle(ang) * m.side
 		var a := 1.0 - maxf(t - 0.4, 0.0) / 0.6
 		var blade := Vector2(d.cut_size.x * (0.35 + 0.65 * grow), d.cut_size.y * (1.0 - 0.6 * t)) * sc
-		var turn := dir.angle()
+		var turn := dir.angle() + PI  # 그림의 갈라진 털이 앞으로: 뾰족하게 대어 마른 붓으로 끝난다 (칼날처럼 안 보이게)
 		var mid := at + Vector2(m.side * 44.0, -84.0) * sc + dir * blade.x * 0.5  # 칼 쥔 손 앞에서부터
 		_cuts.quad(mid, blade * Vector2(1.12, 1.7), turn, Color(d.cut_ink, d.cut_ink.a * a))
 		_cuts.quad(mid, blade, turn, Color(d.cut_pale, d.cut_pale.a * a))
@@ -104,7 +104,7 @@ func _foes(o: Vector2, size: Vector2, strong: bool) -> Array[Vector2]:
 
 ## 영웅 둘레는 비운다: 옆으로 달리는 군사는 위아래로 비켜 지나간다.
 func _around_hero(at: Vector2, i: int) -> Vector2:
-	var hero := _hero()
+	var hero := _hero() + Vector2(0, 16)  # 발 자리끼리 재니 조금 아래로: 아래쪽 군사의 머리가 영웅 몸을 안 덮게
 	var off := at - hero
 	var room := sqrt(maxf(d.hero_clear * d.hero_clear - off.x * off.x, 0.0)) if absf(off.x) < d.hero_clear else 0.0
 	var inside := absf(off.y) < room
