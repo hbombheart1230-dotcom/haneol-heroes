@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="BossHitData" format=3]
+
+; 다라치 말 위 내려찍기 (35): 한 번의 내리침에 언 땅이 깊게 갈라지고 높이 솟는다.
+[ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
+[ext_resource type="Resource" path="res://data/vfx/flow/frost_soil_palette.tres" id="2_pal"]
+
+[resource]
+script = ExtResource("1_hit")
+palette = ExtResource("2_pal")
+jets = true
+chips = true
+chip_dark = Color(0.42, 0.33, 0.24, 1)
+chip_light = Color(0.95, 0.93, 0.88, 1)
+life = 0.9
+own_floor = true
+peak = 0.75
+fill = 0.32
+rise = 0.95
+fly = 0.46
+trail = 0.18
+thick = 0.24
+from = 0.08
+reach = 1.0
+shade_life = 0.55
+crack = 1.0
+crack_life = 0.7
+chip_size = 0.2
+chip_long = 1.35
+chip_rise = 0.75
+dust = 5
+dust_size = 0.6
+dust_time = 0.7
+dust_rise = 0.14
+dust_alpha = 0.7
+dust_rim = 0.35

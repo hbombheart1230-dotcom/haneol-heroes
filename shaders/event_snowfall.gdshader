@@ -1,5 +1,5 @@
 shader_type canvas_item;
-// 4군 눈사태의 바닥과 눈 더미 (EventArt, 31): 덮쳐 오는 눈의 그늘이 짙어지고 성긴 눈가루가 떨어진다 → 눈 더미의 들쭉날쭉한 앞머리가 위 끝에서 밀려 내려와 칠 때 아래 끝에 닿는다 → 위(꼬리)부터 걷힌다.
+// 4군 눈사태의 바닥과 눈 더미 (EventArt, 31): 덮쳐 오는 눈의 그늘이 짙어지고 성긴 눈가루가 떨어진다 → 성긴 눈의 앞머리가 위 끝에서 쓸려 내려와 칠 때 아래 끝에 닿는다 → 위(꼬리)부터 녹아 걷힌다.
 // UV = 가운데에서 px. 그리기 한 번.
 #include "res://shaders/flow_common.gdshaderinc"
 
@@ -38,11 +38,6 @@ float ragged(vec2 p) {
 	return clamp(soft + rag, round_px(p) - 14.0, hard + OUT);
 }
 
-// 눈 더미의 높낮이: 큰 굽이와 잔 덩이.
-float heap(vec2 q) {
-	return at_px(q, 150.0) * 0.75 + at_px(q + vec2(77.0, 31.0), 60.0) * 0.25;
-}
-
 void fragment() {
 	vec2 p = UV;
 	float d = ragged(p);
@@ -68,20 +63,22 @@ void fragment() {
 		float lump = length(f * vec2(1.0, 0.75)) + (at_px(p, 5.0) - 0.5) * size;
 		o = over(o, hot_col.rgb, (1.0 - smoothstep(size * 0.6, size, lump)) * step(1.0 - 0.75 * grow, h.x) * cover * (1.0 - hit) * 0.95);
 	}
-	// 눈 더미: 앞머리는 큰 혀와 잔 혀로 들쭉날쭉, 칠 때 맞는 끝까지 찬다
-	float lobe = (1.0 - at_px(vec2(p.x, seed * 400.0), 62.0)) * 70.0 + (1.0 - at_px(vec2(p.x, seed * 900.0), 17.0)) * 22.0;
+	// 쓸려 내려온 눈 (35): 흰 판 한 장이 아니라 아래로 쏠린 결로 성기게 덮여 땅이 비친다. 덩이와 고랑(EventSlide)이 그 위의 주인공.
+	float lobe = (1.0 - at_px(vec2(p.x, seed * 400.0), 62.0)) * 90.0 + (1.0 - at_px(vec2(p.x, seed * 900.0), 17.0)) * 34.0;
 	float f = -tall + fall * (2.0 * tall + 10.0) - p.y - lobe * (1.0 - fall * fall);
-	float pile = smoothstep(0.0, 3.0, f) * cover * left * step(0.001, fall);
-	if (pile > 0.0) {
-		vec2 q = p - vec2(0.0, fall * half_px.y * 0.9);
-		float rise = 0.34 * smoothstep(0.0, 34.0, min(f, d + 14.0));  // 가장자리가 도톰하다
-		float h0 = heap(q) + rise;
-		float h1 = heap(q + vec2(-14.0, -22.0)) + 0.34 * smoothstep(0.0, 34.0, min(f + 22.0, d + 14.0));
-		float lit = 0.50 + (h0 - h1) * 1.3 + (hair - 0.5) * 0.30;
-		vec3 c = mix(mix(body_col.rgb, core_col.rgb, 0.55), core_col.rgb, smoothstep(0.10, 0.42, lit));
-		c = mix(c, hot_col.rgb, smoothstep(0.44, 0.74, lit));
-		c = mix(c, hot_col.rgb, 0.6 * clamp(1.0 - abs(hit * 2.0 - 1.0), 0.0, 1.0));
-		o = over(o, c, pile * 0.97);
+	float front = smoothstep(0.0, 26.0, f) * step(0.001, fall);
+	if (front > 0.0) {
+		vec2 q = vec2(p.x + (at_px(p + seed * 200.0, 90.0) - 0.5) * 40.0, p.y * 0.3);  // 내려온 쪽으로 긴 결
+		float streak = at_px(q + seed * 600.0, 26.0) * 0.55 + at_px(q + seed * 100.0, 64.0) * 0.45;
+		float fine = at_px(p, 9.0);
+		float bare = 0.45 + 0.16 * (1.0 - smoothstep(0.0, 62.0, d)) + 0.55 * smoothstep(0.0, 1.0, gone * 1.7 - e * 0.7);  // 둘레로 갈수록 성기고, 걷힐 때는 위부터 녹아 성겨진다
+		float thick = streak + (fine - 0.5) * 0.16 - bare;
+		float lay = smoothstep(0.0, 0.07, thick) * front * smoothstep(-4.0, 14.0, d);
+		float slope = streak - (at_px(q + vec2(-7.0, -4.0) + seed * 600.0, 26.0) * 0.55 + at_px(q + vec2(-7.0, -4.0) + seed * 100.0, 64.0) * 0.45);
+		float lit = 0.42 + slope * 2.6 + thick * 1.1 + (fine - 0.5) * 0.3;
+		vec3 c = mix(body_col.rgb, core_col.rgb, smoothstep(0.18, 0.46, lit));
+		c = mix(c, hot_col.rgb, smoothstep(0.5, 0.76, lit));
+		o = over(o, c, lay * 0.94);
 	}
 	COLOR = o;
 }

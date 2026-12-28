@@ -179,6 +179,8 @@ static func _walk(v: Variant, found: Dictionary, seen: Dictionary, depth: int) -
 		found["flow"].append(BossHitFx.JET)
 	if r is PowderJarData and not found["flow"].has(PowderJarFx.JAR):  # 던지는 옹기 (30): 표시만 — 그물째 PowderJarFx.warm이 데운다
 		found["flow"].append(PowderJarFx.JAR)
+	if r is EventArtData and (r as EventArtData).kind == EventArtData.Kind.AVALANCHE and not found["flow"].has(SnowRollMesh.SHADER):  # 4군 눈사태의 구르는 덩이 (35)
+		found["flow"].append(SnowRollMesh.SHADER)
 	var sh := flow_shader(r)
 	if sh and not found["flow"].has(sh):
 		found["flow"].append(sh)
@@ -242,6 +244,8 @@ static func flow_shader(r: Resource) -> Shader:
 		return PowderSmoke.SMOKE if (r as BossDebuffData).dash_clear_px > 0.0 else Whiteout.SHADER
 	if r is BossDebuffData and (r as BossDebuffData).kind == BossDebuffData.Kind.GRASS:
 		return VenomGrass.SHADER
+	if r is RiderFxData:  # 말발굽 흙 (35)
+		return SoilWake.SHADER
 	if r is BossFrenzySkillData:
 		var z := r as BossFrenzySkillData
 		return SnowWake.SNOW if z.plough else (FireScar.SHADER if z.scar else null)

@@ -1,0 +1,28 @@
+class_name RiderFxData
+extends Resource
+## 말 탄 중장의 말발굽·돌진 한 벌 (35, RiderFx·RiderPose): 발굽이 닿는 틀마다 땅이 뒤로 튀고, 돌진은 몸을 낮춘 숨 → 한 번에 내달림 → 버티며 섬.
+## 그림만 — 판정·때·거리는 EnemyAttackData 그대로.
+
+@export var palette: FlowPaletteData
+@export_group("발굽")
+## 튀는 흙의 길이 px, 크기 배율.
+@export var kick_px: Vector2 = Vector2(54, 84)
+@export var kick_big: Vector2 = Vector2(0.6, 0.95)
+## 발이 몸 가운데에서 앞뒤로 떨어진 px (앞발 +, 뒷발 −)와 옆으로 벌어진 px.
+@export var hoof_at: Vector2 = Vector2(26, -30)
+@export var hoof_side: float = 13.0
+## 달리기 동작 한 바퀴의 걸음 수와, 한 걸음 안에서 앞발·뒷발이 땅을 차는 때 (0~1, 뼈대로 잰 값).
+@export var strides: int = 2
+@export var beats: Vector2 = Vector2(0.43, 0.76)
+@export_group("돌진")
+## 갈린 길의 반 너비 (판정 폭의 몫)와 흙의 크기 배율.
+@export var plough_half: float = 0.42
+@export var plough_big: float = 0.9
+## 멈춘 자리에서 땅이 답함 (반지름 = 판정 폭 × stop_k).
+@export var stop: BossHitData
+@export var stop_k: float = 0.8
+@export var shake: Vector2 = Vector2(0.1, 0.2)
+## 달리기 동작의 시각 (초): 몸을 모은 자세 · 박차는 발 · 앞발이 닿음 · 버티고 선 자세.
+@export var pose: Vector4 = Vector4(0.27, 0.48, 0.79, 0.9)
+## 멈춘 뒤 버티는 초.
+@export var brake: float = 0.34

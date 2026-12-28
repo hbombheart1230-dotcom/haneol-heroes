@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="BossHitData" format=3]
+
+; 다라치 말발굽 밟기 (35): 두 앞발이 함께 떨어져 언 땅이 갈라지고 흙과 눈이 둘러 솟는다.
+[ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
+[ext_resource type="Resource" path="res://data/vfx/flow/frost_soil_palette.tres" id="2_pal"]
+
+[resource]
+script = ExtResource("1_hit")
+palette = ExtResource("2_pal")
+jets = true
+chips = true
+chip_dark = Color(0.42, 0.33, 0.24, 1)
+chip_light = Color(0.95, 0.93, 0.88, 1)
+life = 0.85
+own_floor = true
+peak = 0.6
+fill = 0.3
+rise = 0.6
+fly = 0.42
+trail = 0.16
+thick = 0.22
+from = 0.14
+reach = 1.0
+shade_life = 0.5
+crack = 0.92
+crack_life = 0.62
+chip_size = 0.17
+chip_long = 1.2
+chip_rise = 0.6
+dust = 6
+dust_size = 0.62
+dust_time = 0.7
+dust_rise = 0.12
+dust_alpha = 0.75
+dust_rim = 0.35

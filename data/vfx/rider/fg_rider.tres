@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="RiderFxData" format=3]
+
+; 다라치의 말 (35): 언 땅을 차는 발굽과 돌진.
+[ext_resource type="Script" path="res://scripts/data/rider_fx_data.gd" id="1_r"]
+[ext_resource type="Resource" path="res://data/vfx/flow/frost_soil_palette.tres" id="2_pal"]
+[ext_resource type="Resource" path="res://data/vfx/hit/rider_stop.tres" id="3_stop"]
+
+[resource]
+script = ExtResource("1_r")
+palette = ExtResource("2_pal")
+stop = ExtResource("3_stop")

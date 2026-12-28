@@ -156,29 +156,45 @@ func test_no_picture_in_sims() -> void:
 	assert_int(ev.strikes).is_equal(1)
 
 
-## 튄 눈 조각도 옆과 아래로 맞는 띠를 넘지 않는다.
+## 튄 눈 조각도 옆과 아래로 맞는 띠를 넘지 않고, 떨어져 놓인다.
 func test_smashed_snow_stays_inside_the_band() -> void:
 	var s := EventSlide.make(_data("four_avalanche").art, Vector2.ZERO, Vector2(320, 100))
 	add_child(auto_free(s))
 	s.set_process(false)
 	s.strike()
-	assert_int(s._balls.bits.size()).is_greater(10)
-	for i in 30:
+	assert_int(s.bits.size()).is_greater(20)
+	for i in 80:
 		s._process(1.0 / 60.0)
-		for b in s._balls.bits:
-			assert_float(absf(b.at.x) + b.r).is_less_equal(320.01)
-			assert_float(b.at.y + b.r).is_less_equal(100.01)
+		for b in s.bits:
+			if not b.mist:
+				assert_float(absf(b.at.x) + b.r).is_less_equal(320.01)
+				assert_float(b.at.y + b.r).is_less_equal(100.01)
+	for b in s.bits:
+		assert_float(b.h).is_equal(0.0)
 
 
-## 눈덩이는 큰 것 서넛과 중간, 잔 것이 섞인다 (줄지어 선 솜뭉치가 아니게). 걷힘은 위부터.
-func test_snow_lumps_mix_big_and_small() -> void:
+## 덩이는 구르며 커지고, 위에서 떨어져 들어와 땅에 닿은 채 멈춘다. 돈 만큼 = 간 만큼. 걷힘은 위부터.
+func test_boulders_grow_as_they_roll() -> void:
 	var a := _data("four_avalanche").art
-	assert_int(a.big).is_between(3, 4)
-	assert_float(a.big_px.x).is_greater(a.small_px.y * 2.5)
 	var s: EventSlide = auto_free(EventSlide.make(a, Vector2.ZERO, Vector2(320, 100)))
-	assert_int(s._big.filter(func(b: Vector4) -> bool: return b.z >= a.big_px.x).size()).is_equal(a.big)
+	assert_int(s._big.size()).is_equal(a.big + a.mid)
+	for b in s._big:
+		var all := EventSlide.rolled(a, b, 0.0)
+		assert_float(all).is_equal_approx(a.run_up + b.y, 0.01)
+		assert_float(EventSlide.rolled(a, b, a.roll_time)).is_equal(0.0)
+		assert_float(EventSlide.grown(a, b, 0.0)).is_less(EventSlide.grown(a, b, all * 0.5))
+		assert_float(EventSlide.grown(a, b, all)).is_equal_approx(b.z, 0.01)
+		assert_float(EventSlide.lift(a, b, 0.0)).is_equal(a.drop_px)
+		assert_float(EventSlide.lift(a, b, a.run_up)).is_equal_approx(0.0, 0.01)
+		assert_float(EventSlide.lift(a, b, all)).is_equal_approx(0.0, 0.01)
 	assert_float(EventSlide.tail_px(a, 200.0, a.stay_time)).is_equal(0.0)
 	assert_float(EventSlide.tail_px(a, 200.0, a.stay_time + a.clear_time)).is_greater(200.0)
+
+
+## 구르는 덩이의 셰이더는 4군 눈사태가 나오는 판에서만 데운다.
+func test_the_rolling_snow_is_warmed_only_where_it_falls() -> void:
+	assert_bool(FxWarmup.collect([_data("four_avalanche")])["flow"].has(SnowRollMesh.SHADER)).is_true()
+	assert_bool(FxWarmup.collect([_data("manchuria_blizzard")])["flow"].has(SnowRollMesh.SHADER)).is_false()
 
 
 ## 먹물 웅덩이 (33): 예고 동안은 붓 고리(붉게)만, 친 뒤 미끄러지는 동안 그림이 온전히 남는다.

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="FlowPaletteData" format=3]
+
+; 4군 언 땅 (35): 말발굽에 튀는 흙에 눈이 섞였다 — 마루는 서리 낀 흰빛, 몸은 마른 흙, 밑면만 짙게 (시커멓지 않게).
+[ext_resource type="Script" path="res://scripts/data/flow_palette_data.gd" id="1_p"]
+
+[resource]
+script = ExtResource("1_p")
+hot = Color(0.98, 0.98, 0.97, 1)
+core = Color(0.89, 0.87, 0.82, 1)
+body = Color(0.66, 0.56, 0.45, 1)
+deep = Color(0.42, 0.32, 0.23, 1)
+ink = Color(0.2, 0.15, 0.12, 1)

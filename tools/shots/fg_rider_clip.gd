@@ -83,6 +83,7 @@ func _move(sp: EnemySpawner, p: Player, spot: Vector2, d: EnemyData, id: String,
 		else:
 			e.attack.hold_left = 0.0
 			e.global_position = spot + way * far
+			e.attack.begin_windup(e.global_position, p)  # 차례·동시 공격 상한을 기다리지 않는다
 			await process_frame
 			continue
 		FxLayer.numbers_hidden = true
