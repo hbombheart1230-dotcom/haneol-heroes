@@ -6,7 +6,7 @@ import shutil
 
 ## 굽기 작업으로 옮기는 값 (meshy_pipeline.write_bake_job과 같은 것).
 BAKE_KEYS = ("style", "ink", "lossy_quality", "rigid")
-TRIM_KEYS = ("start", "end", "strike", "times", "yaw", "live_yaw", "live_face", "live_level")
+TRIM_KEYS = ("start", "end", "strike", "times", "yaw", "live_yaw", "live_face", "live_level", "live_clear")
 
 
 def name_words(text: str) -> list:
