@@ -156,8 +156,10 @@ func test_bake_jobs_carry_the_same_times() -> void:
 		var live := (load(path) as Live3DHeroData).clip("l1_attack")
 		if not live.has("swing_sec"):
 			continue
-		found += 1
 		var fresh := Live3DHeroData.from_job(job).clip("l1_attack")
+		if fresh.is_empty():
+			continue  # 구운 시트만 만드는 작업 (cc_mantis): 3D 동작은 손으로 둔다
+		found += 1
 		for k in ["times", "strike_i", "swing_sec", "start", "end"]:
 			assert_str(str(fresh.get(k))).override_failure_message("%s %s" % [f, k]).is_equal(str(live.get(k)))
 	assert_int(found).is_greater(25)
