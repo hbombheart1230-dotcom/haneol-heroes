@@ -33,6 +33,7 @@ uniform float up_time = 0.09;  // 때는 BrokenGround가 싣는다
 uniform float fall_at = 0.42;
 uniform float down_time = 0.09;
 uniform float own_hold = 0.0;  // 0보다 크면 함께 꽂히지 않고 판마다 제가 선 지 이만큼 뒤에 눕는다 (번지는 땅)
+uniform float own_late = 0.0;  // 늦게 솟은 판일수록 솟는 때 × 이만큼 더 서 있다 (own_hold가 0보다 작아도 된다)
 uniform float rolling = 0.0;  // 1 = 정복자의 이어 솟는 땅: 옆면이 그 자리 바닥의 재질이고, 바깥 끝부터 기울어 무너진다
 uniform vec4 timber : source_color = vec4(0.46, 0.31, 0.2, 1.0);
 uniform float wood = 0.0;  // 그 바닥이 나무 갑판 (GroundHitFx.floor_kind): 옆면이 흙 대신 쪼개진 나뭇결
@@ -61,7 +62,7 @@ varying float wall;  // 드러난 흙벽의 높이 (px)
 
 // 이 판이 떨어지기 시작한 뒤 흐른 시간 (아직이면 음수).
 float fallen(float a) {
-	return own_hold > 0.0 ? a - own_hold : t - fall_at;
+	return own_hold != 0.0 ? a - own_hold - own_late * (t - a) : t - fall_at;
 }
 
 float risen(float a, float lift) {
