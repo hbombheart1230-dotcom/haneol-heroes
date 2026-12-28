@@ -272,7 +272,7 @@ static func row(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, center
 	var sw := YiFinisherFrame.get_default().swing_hit.duplicate() as SwingStripData
 	sw.draw = l.row_draw
 	sw.peak_at = 1.0
-	sw.hold = clampf(keep * 0.5, 0.05, 0.2)  # 앞 두세 줄만 함께 남고 꼬리부터 마른다 (막타 전에 다 사라짐)
+	sw.hold = clampf(keep * 0.5, 0.1, 0.2)  # 앞 두세 줄만 함께 남고 꼬리부터 마른다 (막타 전에 다 사라짐)
 	sw.dry = 0.18
 	var g := YiCrescentFx._row(s, l, center, dir, j, r)  # 맞는 자리 그대로: [시작, 끝, ..]. 그림은 그 두 끝을 잇는 얇은 초승달
 	var a: Vector2 = g[0]
@@ -284,8 +284,8 @@ static func row(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, center
 		fwd = -fwd
 	var rc := crescent_rc(0.0, chord)
 	var sag := rc * (1.0 - cos(asin(minf(chord * 0.5 / rc, 0.9))))
-	var th := minf(lerpf(18.0, 30.0, float(j) / maxf(r - 1, 1)), maxf((YiCrescentFx.row_dist(s, l, r - 1, r) - YiCrescentFx.row_dist(s, l, 0, r)) / maxf(r - 1, 1) * 0.5, 8.0))  # 줄 사이로 바닥이 보이게: 간격의 절반 이하
-	var sgn := 1.0 if (a - mid).dot(fwd.orthogonal()) > 0.0 else -1.0
+	var th := maxf(lerpf(18.0, 30.0, float(j) / maxf(r - 1, 1)), 16.0)  # 시안 18 → 30, 겹침은 줄 수와 보이는 셋으로 막는다
+	var sgn := (1.0 if (a - mid).dot(fwd.orthogonal()) > 0.0 else -1.0) * (1.0 if YiCrescentFx.ltr(l, j, dir) else -1.0)  # 긋는 쪽 = 칼끝 표
 	YiCrescentFx._at(ctx, sw.peak_t(), t, func(_parent: Node, age: float) -> void:
 		var n := YiBowStroke.spawn(ctx, s.look.streak_tex, sw, mid, fwd, sgn, sag, 1.0, th)
 		if n == null:

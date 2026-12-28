@@ -18,6 +18,7 @@ var dirs: Array[Vector2] = []
 var dir := Vector2.UP
 var total := 1.0
 var lead := 0.05
+var face_aim := false  ## 몸이 늘 겨눈 쪽을 본다 (새 붓획 초승달 칼바람)
 var t := 0.0
 ## 그만둔 시각 (-1 = 아직): 그때 자세로 멈춰 빨리 흩어진다.
 var _cut := -1.0
@@ -46,6 +47,7 @@ static func spawn(run: YiStormRun) -> YiStormShadow:
 	s.dir = run.dir.normalized()
 	s.total = run.total
 	s.lead = run.skill.cast_lead
+	s.face_aim = not run.skill.is_line() and look.crescent != null and look.crescent.tex_stroke and look.body_motion.pull_lead > 0.0
 	s.dirs = BladeStormFx.body_dirs(run.skill, look.body_motion, run.dir, run.total)
 	s.t = run.elapsed
 	s._scale = Vector2.ONE * h.sprite_scale * _live_ratio(view, h.sprite_sheet)
@@ -117,9 +119,9 @@ func pose_at(at: float) -> Array:
 		return [n, anim, clampi(f, 0, sheet.frame_count(anim) - 1), dir, dir * data.final_px * out]
 	var k := clampi(floori(at / maxf(motion.blink_step, 0.001)), 0, n - 1)
 	var a := String(motion.anims[k % motion.anims.size()])
-	var from := BodyMotion.contact_from(player_view, a, lead) if is_instance_valid(player_view) else 0
+	var from := BodyMotion.beat_from(player_view, motion, k, a, lead) if is_instance_valid(player_view) else 0
 	var fr := from + floori((at - motion.blink_step * k) * _fps(a))
-	return [k, a, clampi(fr, 0, sheet.frame_count(a) - 1), dirs[k], dirs[k] * motion.blink_px]
+	return [k, a, clampi(fr, 0, sheet.frame_count(a) - 1), dir if face_aim else dirs[k], dirs[k] * motion.blink_px]  # 자리는 벰마다, 보는 쪽은 (새 초승달 칼바람) 늘 겨눈 쪽
 
 
 func _fps(anim: String) -> float:

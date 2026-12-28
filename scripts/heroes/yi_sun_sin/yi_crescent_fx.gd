@@ -24,7 +24,7 @@ static func cut(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vec
 
 ## 가로 줄 모두: j째 줄은 총 시간 × (row_t.x ~ row_t.y 고르게) 에 닿고, 큰 파도(막타)는 total. 앞 줄은 남았다가 막타 뒤 가까운 줄부터 마른다.
 static func _rows_draw(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, center: Vector2, dir: Vector2, n: int, total: float) -> void:
-	var r := rows(s, n)
+	var r := rows(s, n, total)
 	for j in r:
 		var p := _row(s, l, center, dir, j, r)
 		var t := row_time(l, j, r, total, s)
@@ -39,29 +39,6 @@ static func _rows_draw(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData,
 			var node := BladeCutFx.play(parent, cd, p[0], p[1], p[2], p[3])
 			_aged(node, age)
 			lift_then_drop(node, l, j < l.behind_rows))  # 걷힘 = 획 자신이 꼬리부터 마르는 것 (held의 hold·dry). 통째 투명도로 옅어지지 않는다 (33)
-	_redraw_between(ctx, s, l, center, dir, n, total, r)
-
-
-## 줄이 다 놓인 뒤 막타까지: 순신이 칼을 휘두를 때마다 보이는 세 줄 가운데 하나를 같은 자리에서 다시 긋는다 (왼→오, 오→왼 번갈아, 새 그림 없이, 12-28 메인).
-static func _redraw_between(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, center: Vector2, dir: Vector2, n: int, total: float, r: int) -> void:
-	if l.tex_stroke:  # 새 붓획은 칼마다 다시 긋지 않는다 (33)
-		return
-	var ct := s.cut_times(n, total)
-	var done := row_time(l, r - 1, r, total, s) + 0.02
-	var shown := 0
-	for k in range(1, n - 1):
-		if ct[k] <= done:
-			continue
-		var j := maxi(r - l.keep_rows, 0) + shown % l.keep_rows
-		var p := _row(s, l, center, dir, j, r)
-		var flip := shown % 2 == 1
-		var cd := held(l.cut, l.redraw_hold, l.fold_s).duplicate() as BladeCutData
-		cd.draw = l.redraw_draw
-		shown += 1
-		_at(ctx, cd.draw, ct[k], func(parent: Node, age: float) -> void:
-			var node := BladeCutFx.play(parent, cd, p[1] if flip else p[0], p[0] if flip else p[1], p[2], p[3])
-			_aged(node, age)
-			lift_then_drop(node, l, true))  # 새로 긋는 줄도 몸 위로 올리지 않는다 (33)
 
 
 ## 막 그어질 때만 적 위로 (lift_s초), 그 뒤엔 적 밑으로 내린다.
@@ -90,13 +67,10 @@ static func row_time(l: YiCrescentData, j: int, r: int, total: float, s: BladeSt
 
 
 ## 줄 j가 묶인 휘두름: 막타 앞 휘두름들에 줄을 고르게 나눈다 (줄이 많으면 한 휘두름에 이어 둘).
-static func _beat_time(l: YiCrescentData, j: int, r: int, total: float, s: BladeStormSkill) -> float:
+static func _beat_time(l: YiCrescentData, j: int, _r: int, total: float, s: BladeStormSkill) -> float:
 	var m := s.look.body_motion if s.look else null
 	var step := m.blink_step if m != null and m.blink_step > 0.0 else 0.12
-	var beats := maxi(floori(total / step) - 1, 1)
-	var b := mini(j * beats / maxi(r, 1), beats - 1)
-	var first := int(ceil(float(b * r) / beats))
-	return minf(float(b) * step + l.beat_end[b % l.beat_end.size()] + l.beat_pair_gap * (j - first), total - 0.02)
+	return minf(float(j) * step + l.beat_end[j % l.beat_end.size()], total - 0.02)
 
 
 ## 첫 줄 거리: 긴 칼바람(줄 모드)만 영웅 가까이서 시작.
@@ -134,9 +108,41 @@ static func place(s: BladeStormSkill, center: Vector2, dir: Vector2, k: int, sid
 
 ## 가로 베기 줄 (12-27 사용자 "가로로 그으면서 앞쪽으로 쌓아 나가"): 줄은 5 + 많이 한 장마다 1줄, 맨 끝은 막타의 큰 파도.
 ## 잔 칼 n-1번 가운데 줄이 시작되는 칼에서만 그린다 (남는 칼은 영웅 둘레 몸 그림자가 맡음). 줄 j는 영웅 앞 row_near ~ 반경을 (R+1)칸으로 나눈 자리.
-static func rows(s: BladeStormSkill, n: int) -> int:
+static func rows(s: BladeStormSkill, n: int, total := -1.0) -> int:
+	if total > 0.0 and not s.is_line() and s.look != null and s.look.crescent != null and s.look.crescent.tex_stroke:
+		return swings(s, total)  # 새 붓획 초승달 = 휘두름마다 하나 (사용자 12-28), 막타 앞 당김과 막타는 뺀다
 	var wide := SkillRows.wide_of(s.vfx_level) if SkillRows.packed(s.vfx_level) else 0  # 넓게 한 장마다 앞에 줄 하나 더 (33)
 	return clampi(5 + wide + maxi(s.extra_cuts, 0), 2, maxi(n - 2, 2))
+
+
+const FINALE_DRAW := 0.12  ## YiBowStroke.last의 첫 긋기 초 (막타 그림이 순신 앞을 떠나기까지)
+const SWING_END := 0.1  ## 휘두름이 시작한 뒤 이 초 안에 칼이 앞을 지난다 (칼끝 표 33)
+
+
+## 막타 그림이 순신 앞에서 떠나는 때 (총 시간 안): 이때 당김 동작의 칼이 앞을 지난다.
+static func leave_at(s: BladeStormSkill, total: float) -> float:
+	var l := s.look.crescent
+	return total - (FINALE_DRAW + (l.fly_gap + l.fly_time if l != null else 0.0))
+
+
+## 막타 앞 당김이 시작하는 때 (BodyMotion.blink pull_at).
+static func pull_at(s: BladeStormSkill, total: float) -> float:
+	var m := s.look.body_motion if s.look else null
+	return leave_at(s, total) - (m.pull_lead if m != null else 0.17)
+
+
+## 휘두름 수 (= 그리는 초승달 수): 당김이 시작하기 전에 끝까지 휘두를 수 있는 만큼.
+static func swings(s: BladeStormSkill, total: float) -> int:
+	var m := s.look.body_motion if s.look else null
+	var step := m.blink_step if m != null and m.blink_step > 0.0 else 0.12
+	return maxi(floori((pull_at(s, total) - SWING_END) / step) + 1, 2)
+
+
+## 줄 j를 긋는 쪽: 몸 기준 왼→오인가 (칼끝 표의 방향, 동작·겨눈 쪽마다. beat_ltr = 동작 3 × 쪽 4(오른·아래·왼·위)).
+static func ltr(l: YiCrescentData, j: int, dir: Vector2) -> bool:
+	var aim := (0 if dir.x > 0.0 else 2) if absf(dir.x) >= absf(dir.y) else (1 if dir.y > 0.0 else 3)
+	var i := (j % 3) * 4 + aim
+	return l.beat_ltr[i] != 0 if i < l.beat_ltr.size() else j % 2 == 0
 
 
 ## 줄 j의 영웅으로부터 거리 (px).
@@ -166,7 +172,7 @@ static func row_reach(s: BladeStormSkill, t: float, n: int, total: float) -> flo
 	if s.look == null or s.look.crescent == null or n < 3:
 		return INF
 	var l := s.look.crescent
-	var r := rows(s, n)
+	var r := rows(s, n, total)
 	var last := 0
 	for j in r:
 		if row_time(l, j, r, total, s) <= t + 0.001:
@@ -214,7 +220,7 @@ static func touches_rows(s: BladeStormSkill, center: Vector2, dir: Vector2, n: i
 	if s.look == null or s.look.crescent == null or n < 3:
 		return false
 	var l := s.look.crescent
-	var r := rows(s, n)
+	var r := rows(s, n, total)
 	var last := -1
 	for j in r:
 		if row_time(l, j, r, total, s) <= t + 0.001:

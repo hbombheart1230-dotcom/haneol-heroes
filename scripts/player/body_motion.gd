@@ -106,20 +106,25 @@ static func lunge(p: Player, def: SkillDef, dir: Vector2) -> void:
 ## 순간이동 세 벰 (CounterSlashSkill이 벰마다 쪽을 넘긴다): 벰 k는 k × blink_step초 뒤 그 쪽 blink_px 앞에 번쩍 + anims[k],
 ## 마지막 벰 뒤 blink_return초에 제자리.
 ## live: 거짓이 되면 남은 벰을 버린다 (칼바람 도중 떠남 — stop과 같이).
-static func blink(p: Player, def: SkillDef, dirs: Array[Vector2], stops: bool = true, live := Callable(), px := -1.0) -> void:
+static func blink(p: Player, def: SkillDef, dirs: Array[Vector2], stops: bool = true, live := Callable(), px := -1.0, face := Vector2.ZERO, pull_at := -1.0) -> void:
 	var m := def.body_motion if def else null
 	var view := view_of(p)
 	if m == null or m.kind != BodyMotionData.Kind.BLINK or view == null or not p.is_inside_tree() or dirs.is_empty():
 		return
+	var pull := pull_at >= 0.0 and m.pull_lead > 0.0 and dirs.size() >= 2
 	for k in dirs.size():
 		var d := dirs[k].normalized()
-		_at(p, m.blink_step * k, func() -> void:
+		var is_pull := pull and k == dirs.size() - 1  # 마지막 벰 = 당김: 끝 동작을 0번 칸부터, 칼이 앞을 지나는 때가 막타 그림이 떠나는 때
+		_at(p, pull_at if is_pull else m.blink_step * k, func() -> void:
 			if is_instance_valid(view) and (not live.is_valid() or live.call()):
 				_blink_beat(view, m, k, stops)
 				move(view, d * (m.blink_px if px < 0.0 else px), m)
-				look(view, d, m.blink_step + 0.1)
-				_play(view, m, k, m.blink_step, def.hero_over_fx, def.cast_lead))
-	_at(p, m.blink_step * dirs.size() + m.blink_return, func() -> void:
+				look(view, face if face != Vector2.ZERO else d, m.blink_step + 0.1)
+				if is_pull:
+					_play(view, m, m.anims.size() - 1, m.pull_lead + 0.05, def.hero_over_fx, def.cast_lead, 0)
+				else:
+					_play(view, m, k, m.blink_step, def.hero_over_fx, def.cast_lead))
+	_at(p, maxf(m.blink_step * dirs.size(), pull_at + m.pull_lead + 0.1 if pull else 0.0) + m.blink_return, func() -> void:
 		if is_instance_valid(view) and (not live.is_valid() or live.call()):
 			if m.blink_ghost and ghost_fx(view):
 				ghost_fx(view).leave_at(p.global_position + offset(view), String(m.anims[(dirs.size() - 1) % m.anims.size()]) if not m.anims.is_empty() else "", m.blink_ghost_color, m.blink_ghost_life)
@@ -206,11 +211,11 @@ static func _streak(p: Player, from: Vector2, to: Vector2, m: BodyMotionData) ->
 ## 몸 동작 한 번. play_oneshot이 '기술 그림 위' 표시를 끄므로 그 기술 값으로 다시 켠다.
 ## 부르는 순간이 피해 순간이라 맞닿는 칸에서 lead초 앞 칸부터 튼다 (CastAnim.start_frame, 사용자 12-09 '몸이 피해와 같이 닿게').
 ## lead < 0이거나 시트를 모르면 첫 칸 (예전 그대로).
-static func _play(view: PlayerView, m: BodyMotionData, k: int, sec: float, over_fx: bool, lead: float = -1.0) -> void:
+static func _play(view: PlayerView, m: BodyMotionData, k: int, sec: float, over_fx: bool, lead: float = -1.0, from_over := -1) -> void:
 	if m.anims.is_empty():
 		return
 	var anim := String(m.anims[k % m.anims.size()])
-	var from := contact_from(view, anim, lead)
+	var from := from_over if from_over >= 0 else beat_from(view, m, k, anim, lead)
 	view.play_oneshot(anim, trimmed_sec(view, anim, sec, from), from)
 	view._over_fx = over_fx
 
@@ -236,6 +241,14 @@ static func trimmed_sec(view: PlayerView, anim: String, sec: float, from: int) -
 
 
 ## 몸 동작을 맞닿는 칸 lead초 앞부터 틀 칸 (시트·동작이 없거나 lead < 0이면 0).
+## 동작 k의 시작 칸: 자료에 칸이 있으면 그것 (anim_from), 없으면 맞닿는 칸 lead초 앞.
+static func beat_from(view: PlayerView, m: BodyMotionData, k: int, anim: String, lead: float) -> int:
+	var i := k % maxi(m.anims.size(), 1)
+	if i < m.anim_from.size() and m.anim_from[i] >= 0:
+		return m.anim_from[i]
+	return contact_from(view, anim, lead)
+
+
 static func contact_from(view: PlayerView, anim: String, lead: float) -> int:
 	var sheet := view.player.hero.sprite_sheet if view and view.player and view.player.hero else null
 	if sheet == null or lead < 0.0 or not sheet.has_anim(anim):

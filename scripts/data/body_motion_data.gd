@@ -37,6 +37,10 @@ enum Kind {
 @export var blink_hold_scale: float = 0.05
 ## 몸이 떠나는 자리마다 잔상 하나 (DashLookFx.leave_at, 내닫기 잔상과 같은 색·수명). 끄면 붓 자국만.
 @export var blink_ghost: bool = false
+## 동작마다 시작 칸 (칼이 앞을 지나는 때에 맞춤, 칸 하나 = 시트 한 칸). 비면/ -1 = cast_lead로 (칼끝 표 33).
+@export var anim_from := PackedInt32Array()
+## 끝 동작(당김)이 앞을 지나기까지 초: 마지막 벰은 anims 끝 동작을 0번 칸부터 (칼바람 막타 앞 당김). 0 = 안 씀.
+@export var pull_lead: float = 0.0
 ## 순간이동 잔상 색·처음 진하기 (먹빛: 물빛 바닥에서도 읽히게; a < 0이면 내닫기 잔상 색).
 @export var blink_ghost_color: Color = Color(0.08, 0.07, 0.12, 0.7)
 @export var blink_ghost_life: float = 0.4

@@ -14,7 +14,13 @@ static func body(ctx: SkillContext, s: BladeStormSkill, dir: Vector2, total: flo
 		StageLookFx.play_growth(s.look.accents, s.vfx_level, ctx.player.global_position, dir, s.radius)
 	var keep := s.body_motion
 	s.body_motion = m
-	BodyMotion.blink(ctx.player, s, body_dirs(s, m, dir, total), false, live)
+	var dirs := body_dirs(s, m, dir, total)
+	if not s.is_line() and s.look.crescent != null and s.look.crescent.tex_stroke and m.pull_lead > 0.0:
+		dirs = dirs.slice(0, YiCrescentFx.swings(s, total))  # 휘두름은 줄 수만, 마지막은 당김 (칼이 앞을 지날 때 막타가 떠난다)
+		dirs.append(dir)
+		BodyMotion.blink(ctx.player, s, dirs, false, live, -1.0, dir, YiCrescentFx.pull_at(s, total))  # 몸은 늘 겨눈 쪽 (사용자 12-28)
+	else:
+		BodyMotion.blink(ctx.player, s, dirs, false, live)
 	s.body_motion = keep
 
 
