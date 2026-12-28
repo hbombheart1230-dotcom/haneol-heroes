@@ -4,7 +4,8 @@ extends Node2D
 ## 지도에 그려진 소품은 지도 그림을 가림 틀로 오려(floor_grade 셰이더 use_cut, 지도와 같은 색 보정),
 ## 흩뿌린 그림 소품은 그 그림 그대로. 바뀔 때(켜짐·꺼짐·흐려지는 중)만 다시 그린다.
 ## 영웅 하나만 본다 (적은 지금처럼 늘 소품 위). 다시 그리는 곳은 소품 칸과 영웅 둘레 칸(hero_rect)이 겹치는 곳만 —
-## 같은 화소라 영웅 밖은 그대로이고, 그 자리에 선 적·우두머리는 덮이지 않는다 (12-08 메인: 와키자카 다리가 물결처럼 흐려짐).
+## 그 자리에 선 적·우두머리는 덮이지 않는다 (12-08 메인: 와키자카 다리가 물결처럼 흐려짐).
+## 그 칸도 네모로 자르지 않고 발치에서 둥글게 번져 사라진다 (37: 소품 위에 불이 번지면 네모 칸이 떠 보임).
 
 var data: PropOccluderData
 var player: Node2D
@@ -15,6 +16,7 @@ var _texs: Array[Texture2D] = []
 var _alpha: PackedFloat32Array = PackedFloat32Array()
 ## 영웅 둘레 칸 (가림을 이 안만 다시 그림).
 var _hero_rect := Rect2()
+var _foot := Vector2.ZERO
 var _map: Node2D
 var _map_tex: Texture2D
 var _map_rect: Rect2
@@ -85,16 +87,18 @@ static func behind(foot: Vector2, box: Rect2, base: float, d: PropOccluderData) 
 
 ## 순수 계산 (시험용): 발 위치 foot인 영웅 그림을 덮는 칸. 가림은 소품 칸과 이 칸이 겹치는 곳만 다시 그린다.
 static func hero_rect(foot: Vector2, d: PropOccluderData) -> Rect2:
-	var top := foot.y - d.hero_height - d.head_pad
+	var top := foot.y - d.cover_height
 	return Rect2(foot.x - d.hero_half_width, top, d.hero_half_width * 2.0, foot.y + d.foot_pad - top)
 
 
-## 순수 계산 (시험용): 그림 칸 box를 영웅 칸 hero만큼 잘랐을 때 그릴 곳과 그림 tex_size 안의 원본 칸. 안 겹치면 크기 0.
-static func cut(box: Rect2, hero: Rect2, tex_size: Vector2) -> Array[Rect2]:
-	var at := box.intersection(hero)
-	if not at.has_area() or not box.has_area():
-		return [Rect2(), Rect2()]
-	return [at, Rect2((at.position - box.position) / box.size * tex_size, at.size / box.size * tex_size)]
+## 순수 계산 (시험용): 점 p에서 가림의 짙기 0~1. 영웅 칸 가운데가 1, 칸 끝에 닿기 전에 0 (둘레는 붓 자국처럼 고르지 않게), 소품 칸 끝도 0.
+static func cover(p: Vector2, foot: Vector2, box: Rect2, d: PropOccluderData) -> float:
+	var hero := hero_rect(foot, d)
+	var q := (p - hero.get_center()) / (hero.size * 0.5)
+	var a := q.angle()
+	var r := q.length() * (1.12 + 0.07 * sin(a * 3.0 + 0.8) + 0.05 * sin(a * 5.0 + 2.1))
+	var edge := minf(minf(p.x - box.position.x, box.end.x - p.x), minf(p.y - box.position.y, box.end.y - p.y))
+	return smoothstep(1.0, 0.35, r) * clampf(edge / maxf(d.edge_soft, 0.01), 0.0, 1.0)
 
 
 func _physics_process(delta: float) -> void:
@@ -111,6 +115,7 @@ func _physics_process(delta: float) -> void:
 	var hr := hero_rect(foot, data)
 	if hr != _hero_rect:  # 영웅이 움직이면 켜진 칸은 다시 그린다 (잘라 그리는 곳이 따라감)
 		_hero_rect = hr
+		_foot = foot
 		for i in _boxes.size():
 			if _alpha[i] > 0.0:
 				if _texs[i] == null:
@@ -143,6 +148,7 @@ func shown_count() -> int:
 
 class CutLayer extends Node2D:
 	var owner_layer: PropOccluders
+	const GRID := 10  # 한 변의 칸 수 (칸 하나 15px쯤)
 	var props := false
 
 	func _draw() -> void:
@@ -152,13 +158,27 @@ class CutLayer extends Node2D:
 				continue
 			var box: Rect2 = o._boxes[i]
 			if props:
-				var c := PropOccluders.cut(box, o._hero_rect, o._texs[i].get_size())
-				if c[0].has_area():
-					draw_texture_rect_region(o._texs[i], c[0], c[1], Color(1, 1, 1, o._alpha[i]))
-				continue
-			var at := box.intersection(o._hero_rect)
-			if not at.has_area():
-				continue
-			var tex_size := o._map_tex.get_size()
-			var src := Rect2((at.position - o._map_rect.position) / o._map_rect.size * tex_size, at.size / o._map_rect.size * tex_size)
-			draw_texture_rect_region(o._map_tex, at, src, Color(1, 1, 1, o._alpha[i]))
+				_soft(o._texs[i], box, box, o._alpha[i])
+			else:
+				_soft(o._map_tex, o._map_rect, box, o._alpha[i])
+
+	## 그림 tex(세계 칸 whole)를 영웅 발치에서만 번지듯 다시 그린다: 성긴 그물 한 장, 점마다 짙기 (그리기 한 번, 셰이더 그대로).
+	func _soft(tex: Texture2D, whole: Rect2, box: Rect2, alpha: float) -> void:
+		var o := owner_layer
+		var at := box.intersection(o._hero_rect)
+		if not at.has_area():
+			return
+		var pts := PackedVector2Array()
+		var cols := PackedColorArray()
+		var uvs := PackedVector2Array()
+		var tris := PackedInt32Array()
+		for y in GRID + 1:
+			for x in GRID + 1:
+				var p := at.position + at.size * Vector2(x, y) / GRID
+				pts.append(p)
+				uvs.append((p - whole.position) / whole.size)
+				cols.append(Color(1, 1, 1, alpha * PropOccluders.cover(p, o._foot, box, o.data)))
+				if x < GRID and y < GRID:
+					var k := y * (GRID + 1) + x
+					tris.append_array([k, k + 1, k + GRID + 1, k + 1, k + GRID + 2, k + GRID + 1])
+		RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), tris, pts, cols, uvs, PackedInt32Array(), PackedFloat32Array(), tex.get_rid())
