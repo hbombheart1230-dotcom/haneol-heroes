@@ -200,7 +200,7 @@ static func _walk(v: Variant, found: Dictionary, seen: Dictionary, depth: int) -
 		found["flow"].append(HoneyStrands.SHADER)
 	if r is PilsalAnswerData and (r as PilsalAnswerData).kind == PilsalAnswerData.Kind.LOB and not found["flow"].has(PilsalFallThud.DUST):  # 넘어지는 몸의 먼지·꺼진 땅 (27)
 		found["flow"].append_array([PilsalFallThud.DUST, PilsalFallThud.CRACK])
-	if r is EliteBrushData and (r as EliteBrushData).chain and not found["flow"].has(ChainLinks.SHADER):  # 노량 쇠사슬 (37)
+	if r is EliteBrushData and (r as EliteBrushData).chain and not found["flow"].has(ChainLinks.SHADER):  # 정예·중장의 쇠사슬 (37)
 		found["flow"].append(ChainLinks.SHADER)
 	var ropes := r is LassoSnareData or (r is ChainLinksData and (r as ChainLinksData).strand_px > 0.0) or (r is PilsalAnswerData and (r as PilsalAnswerData).kind == PilsalAnswerData.Kind.LASSO) or (r is BossDebuffData and (r as BossDebuffData).kind in [BossDebuffData.Kind.DRAG, BossDebuffData.Kind.FUSE, BossDebuffData.Kind.GRAB, BossDebuffData.Kind.FLING])
 	if ropes and not found["flow"].has(RopeStrand.SHADER):  # 밧줄 (12-23)

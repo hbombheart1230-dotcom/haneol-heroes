@@ -144,10 +144,13 @@ func test_pull_holds_for_the_drag_and_a_dash_snaps_it() -> void:
 		assert_int(v.phase).is_equal(ChainSnareFx.Phase.GONE)
 
 
-## 처음 던질 때 멈칫하지 않게: 노량 판만 고리 그리는 길을 데운다.
+## 처음 던질 때 멈칫하지 않게: 사슬이 나오는 판만 고리·밧줄 그리는 길을 데운다.
 func test_noryang_warms_the_links() -> void:
 	assert_array(FxWarmup.collect([load("res://data/stages/noryang_1598.tres")])["flow"]).contains([ChainLinks.SHADER])
 	assert_array(FxWarmup.collect([load("res://data/stages/chochungdo.tres")])["flow"]).not_contains([ChainLinks.SHADER])
+	for id: String in ["manchuria_395", "silla_relief_400", "four_garrisons_1443"]:  # 쇠도 밧줄도 나오는 전장
+		assert_array(FxWarmup.collect([load("res://data/stages/%s.tres" % id)])["flow"]).override_failure_message(id).contains([ChainLinks.SHADER, RopeStrand.SHADER])
+	assert_array(FxWarmup.collect([FoeHuntIndex.get_default().element(&"myeongnyang_1597").elite])["flow"]).contains([ChainLinks.SHADER])  # 적장 사냥 싸움 사이
 	assert_array(FxWarmup.collect([load("res://data/enemies/draw/sejong_saimdang_mid/fg_lasso.tres")])["flow"]).contains([RopeStrand.SHADER])
 	var host: Node2D = auto_free(Node2D.new())
 	add_child(host)
@@ -155,7 +158,7 @@ func test_noryang_warms_the_links() -> void:
 	assert_int((host.get_child(0) as ChainLinks).centres().size()).is_greater(1)
 
 
-## 옛 사슬 그림(창2)은 정예·중장이 나오는 어느 전장에서도 안 쓴다: 쇠사슬·밧줄이거나 제 원소의 획.
+## 옛 사슬 그림(창2)은 어느 전장에서도 안 쓴다: 쇠사슬·밧줄이거나 제 원소의 획. 한산은 이 서랍을 쓰는 적이 없어 뺐다 (생기면 chain을 넣는다).
 func test_no_stage_falls_back_to_the_old_picture() -> void:
 	var pull := (load("res://data/enemies/draw/noryang_mid/hook_pull.tres") as EnemyAttackData)
 	for id: String in ["myeongnyang_1597", "noryang_1598", "silla_relief_400", "tsushima_1419", "manchuria_395", "yodong_402",
@@ -180,6 +183,7 @@ func test_rope_moves_draw_a_strand() -> void:
 		assert_object(v._links._rope).is_not_null()
 		assert_int(v._links.centres().size()).is_equal(0)
 		assert_int(v._links.ropes().size()).is_equal(1)
+		assert_int(v._links._soft.size()).is_equal(1)
 	var bent := PackedVector2Array([Vector2.ZERO, Vector2(30, 10), Vector2(0, 20), Vector2(0, 60), Vector2(0, 100)])
 	var soft := ChainLinks.eased(bent)
 	assert_vector(soft[0]).is_equal(bent[0])

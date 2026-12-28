@@ -22,6 +22,7 @@ var _hit_at := Vector2.ZERO
 var _hit_left := 0.0
 var loop_at := Vector2.ZERO  # 줄 끝 고리의 가운데 (밧줄)
 var _alpha := 1.0
+var _soft: Array[PackedVector2Array] = []  # 이번 틀의 고른 밧줄 (그림자와 줄이 같이 쓴다)
 var _rope: RopeStrand  # 밧줄로 그릴 때 (ChainLinksData.strand_px)
 var _cast: RopeStrand
 var _ground: Node2D
@@ -95,9 +96,8 @@ func _as_rope(dark: float, high: float, ground: bool) -> void:
 	add_child(_ground)
 	_ground.draw.connect(func() -> void:
 		_cast.clear()
-		for r in ropes():
+		for at in _soft:
 			var floors := PackedFloat32Array()
-			var at := eased(r.points)
 			for p in at:
 				floors.append(p.y + high)
 			_cast.cast(at, floors, d.strand_px, dark * _alpha)
@@ -120,12 +120,12 @@ static func eased(at: PackedVector2Array) -> PackedVector2Array:
 
 
 func _draw() -> void:
-	if _rope == null or a.points.size() < 2:
+	if _rope == null or _soft.is_empty():
 		return
 	var tint := Color(d.strand, d.strand.a * _alpha)
 	_rope.clear()
-	for r in ropes():
-		_rope.line(eased(r.points), d.strand_px, tint)
+	for at in _soft:
+		_rope.line(at, d.strand_px, tint)
 	if d.loop != Vector2.ZERO and mode != Mode.SNAP:
 		var ring := PackedVector2Array()
 		for i in 25:
@@ -209,6 +209,9 @@ func tick(delta: float, from: Vector2, tip: Vector2, alpha: float) -> void:
 		b.step(delta, _aim, _aim)
 	if _rope:
 		_alpha = alpha
+		_soft.clear()
+		for r in ropes():
+			_soft.append(eased(r.points))
 		queue_redraw()
 		_ground.queue_redraw()
 		return
