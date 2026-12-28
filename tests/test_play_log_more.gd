@@ -273,7 +273,7 @@ func test_bundle_fits_many_runs() -> void:
 	assert_str(text).not_contains("## %s/run_002.csv" % touch)
 	var hits := text.count("## %s/" % HitRecordLog.dir.get_file())
 	assert_int(hits).is_between(25, 40)
-	assert_int(text.count("## %s/" % FrameLog.dir.get_file())).is_between(hits, 40)
+	assert_int(text.count("## %s/" % FrameLog.dir.get_file())).is_between(hits - 1, 40)  # 마지막 한 판은 맞은 기록만 들 수 있다
 	assert_str(text).contains("## %s/run_039.csv" % HitRecordLog.dir.get_file())
 
 
