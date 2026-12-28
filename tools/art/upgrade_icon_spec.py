@@ -35,7 +35,7 @@ def _s(base, badge, zoom=1.0, focus=(0.5, 0.5), tone=None, over=(), gpt=False):
     return {"base": base, "badge": badge, "zoom": zoom, "focus": focus, "tone": tone, "over": list(over), "gpt": gpt}
 
 
-# 기술 패의 표지는 줄을 따른다 (34): 넓게 = range (초록 넓어짐), 많이 = count (+1). 풀벌레 "한 마리 더"만 줄은 넓게지만 글대로 +1.
+# 기술 패의 표지는 줄을 따른다 (34): 넓게 = range (초록 넓어짐), 많이 = count (+1), 셋씩 느는 패는 count3 (+3). 풀벌레 "한 마리 더"만 줄은 넓게지만 글대로 +1.
 SPEC = {
     # ── 이순신: 바다·칼날, 푸른색 ──
     ("yi_sun_sin", "haeryong_wide"): _s("icon:haeryong", "range", 1.0),
@@ -45,7 +45,7 @@ SPEC = {
     ("yi_sun_sin", "pado_long"): _s("icon:pado", "range", 1.5, (0.4, 0.55), "bright"),
     ("yi_sun_sin", "haeil_big"): _s("icon:haeil", "range", 1.0),
     ("yi_sun_sin", "haeil_fast"): _s("icon:haeil", "charge", 1.6, (0.62, 0.45), "cool"),
-    ("yi_sun_sin", "haeil_more"): _s("icon:haeil", "count", 1.35, (0.38, 0.58), "bright"),  # 칼바람 · 잔칼 (12-19)
+    ("yi_sun_sin", "haeil_more"): _s("icon:haeil", "count3", 1.35, (0.38, 0.58), "bright"),  # 칼바람 · 잔칼 (12-19)
     ("yi_sun_sin", "counter_power"): _s("icon:counter", "range", 1.0),
     ("yi_sun_sin", "counter_window"): _s("icon:counter", "window", 1.7, (0.5, 0.42), "warm"),
     ("yi_sun_sin", "counter_more"): _s("icon:counter", "count", 1.55, (0.36, 0.42), "bright"),
@@ -87,7 +87,7 @@ SPEC = {
     ("gwanggaeto", "quake_finish"): _s("icon:quake", "gather", 1.5, (0.3, 0.6), "warm"),  # 12-15 끌어모음: 가운데로 모이는 화살 표지 (그림은 GPT_DIR, 가운데로 빨려 드는 바위·먹 줄기)
     ("gwanggaeto", "trail_power"): _s("icon:thunder_trail", "count", 1.0),
     ("gwanggaeto", "trail_wide"): _s("icon:thunder_trail", "range", 1.6, (0.4, 0.5), "bright"),
-    ("gwanggaeto", "bolt_more"): _s("icon:lightning", "count", 1.0),
+    ("gwanggaeto", "bolt_more"): _s("icon:lightning", "count3", 1.0),
     ("gwanggaeto", "bolt_wide"): _s("icon:lightning", "range", 1.7, (0.45, 0.35), "warm"),
     ("gwanggaeto", "bolt_power"): _s("icon:lightning", "damage", 1.7, (0.45, 0.35), "warm"),
     ("gwanggaeto", "bolt_fast"): _s("icon:lightning", "charge", 1.6, (0.65, 0.65), "cool"),
