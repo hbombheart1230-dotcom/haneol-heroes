@@ -162,7 +162,8 @@ static var _no_echo := {}
 
 
 ## 잔향을 뺀 사본 (BossElementSet.no_echo): 틀이 세운 겹(밝은 심 → 잔향)에서 늦게 나오는 것만 뺀다. 목록에 없으면 그대로.
-static func drop_echo(fx: EnemyFxSet, d: EnemyAttackData, v: SkillVfxData) -> SkillVfxData:
+## 어려움·지옥의 '한 번 더'(FxWeightData.art)도 늦게 나와 같이 빠진다: 대신 그 한 장이 finish_hold초 더 머문다 (37).
+static func drop_echo(fx: EnemyFxSet, d: EnemyAttackData, v: SkillVfxData, tier: int = 0) -> SkillVfxData:
 	if v == null or v.stack == null or d == null or not on(fx) or not fx.element_set().no_echo.has(move_id(d)):
 		return v
 	var out: SkillVfxData = _no_echo.get(v)
@@ -177,6 +178,8 @@ static func drop_echo(fx: EnemyFxSet, d: EnemyAttackData, v: SkillVfxData) -> Sk
 		out.stack.delays = PackedFloat32Array()
 		out.stack.delays.resize(ls.size())
 		out.stack.sizes = v.stack.sizes.slice(0, ls.size())
+		if FxWeightData.data().again(tier) > 0:
+			out.decal_time = v.decal_time + FxWeightData.data().finish_hold
 		_no_echo[v] = out
 	return out
 
