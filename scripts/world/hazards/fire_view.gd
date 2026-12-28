@@ -191,7 +191,11 @@ func _grow(i: int, dt: float, out: Array) -> void:
 			var size := heat[k] * on
 			var half := c * 0.5 - wide(size) * 0.42  # 트인 옆으로는 맞는 칸을 넘지 않게
 			if (s.x < 0.0 and float(side[0]) > 0.0) or (s.x > 0.0 and float(side[1]) > 0.0):
-				s.x *= half * 2.0 / c * lerpf(0.55, 1.0, lot(i, j + TUFTS))  # 트인 옆의 불길이 한 줄로 서지 않게 (33)
+				s.x *= half * 2.0 / c * lerpf(0.4, 1.0, lot(i, j + TUFTS))  # 트인 옆의 불길이 한 줄로 서지 않게 (33)
+			if (s.y < 0.0 and float(side[2]) > 0.0) or (s.y > 0.0 and float(side[3]) > 0.0):  # 위아래도 (34)
+				s.y *= lerpf(0.4, 1.0, lot(i, j + TUFTS * 2))
+				if (s.x < 0.0 and float(side[0]) > 0.0) or (s.x > 0.0 and float(side[1]) > 0.0):
+					s = s.limit_length(c * 0.38)  # 모서리는 둥근 선 안에
 			out.append([g.at[i] + s, size, _seed + k * 0.37])
 
 
