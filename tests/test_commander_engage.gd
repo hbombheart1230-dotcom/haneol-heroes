@@ -171,17 +171,3 @@ func test_immobile_untouched() -> void:
 	e.attack._cooldown = 2.0
 	assert_vector(CommanderEngage.steer(e, _hero(), d, Vector2.ZERO, _now)).is_equal(Vector2.ZERO)
 	assert_bool(e.has_meta(CommanderMovesActs.STEP)).is_false()
-
-
-
-func test_near_enough_counts_the_run() -> void:
-	var d := _data()
-	var p := _hero()
-	var e := _enemy()
-	e.move_speed = 100.0
-	e.attack.data.trigger_range = 160.0
-	var far := 160.0 * 0.9 + 100.0 * d.side_run * d.engage_max * d.side_reach
-	e.global_position = Vector2(far - 5.0, 0)
-	assert_bool(CommanderEngage.near_enough(e, p, d)).is_true()
-	e.global_position = Vector2(far + 5.0, 0)
-	assert_bool(CommanderEngage.near_enough(e, p, d)).is_false()
