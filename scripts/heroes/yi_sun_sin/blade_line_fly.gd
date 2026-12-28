@@ -104,7 +104,7 @@ static func visible_width(s: BladeStormSkill) -> float:
 	return 2.0 * s.radius * FINAL_K * sin(deg_to_rad(YiCrescentFx.last_deg(s)) * 0.5)
 
 
-## 다 채움(넓게·많이 모두 가득) 새 붓획 막타: 길이 끝(radius) 너머 겨눈 쪽 화면 끝까지 날아간다 (사용자 12-28, 상한 1100).
+## 다 채움(넓게·많이 모두 가득) 새 붓획 막타: 길이 끝(radius) 너머 겨눈 쪽 화면 끝까지 날아간다 (사용자 12-28, 화면 끝까지는 상한 1100, 거기에 꼬리 길이를 더한다).
 static func exits(s: BladeStormSkill) -> bool:
 	var lv := s.vfx_level
 	return s.look != null and s.look.crescent != null and s.look.crescent.tex_stroke and not s.is_line() and SkillRows.packed(lv) \
@@ -145,6 +145,8 @@ static func exit_hits(s: BladeStormSkill, ctx: SkillContext, center: Vector2, di
 		if struck.has(en.get_instance_id()) or rel.length() <= s.radius or rel.dot(dir) <= 0.0 or y > chord * 0.5:
 			continue
 		var z := maxf(rel.dot(dir) + rc - sqrt(maxf(rc * rc - y * y, 0.0)) - s.radius, 0.0) / YiBowStroke.EXIT_V
+		if z * YiBowStroke.EXIT_V > out:  # 그 자리의 앞날이 거기까지 못 간다 (양 끝은 가운데보다 뒤처진다)
+			continue
 		var id := en.get_instance_id()
 		TickDelay.after(ctx.player, (-1.0 + sqrt(1.0 + 12.0 * z)) / 6.0, func() -> void:
 			var who: Enemy = instance_from_id(id) if is_instance_id_valid(id) else null

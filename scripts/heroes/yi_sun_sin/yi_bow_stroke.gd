@@ -135,7 +135,7 @@ func _arc_now() -> float:
 
 
 func _process(delta: float) -> void:
-	if _cut > 0.0 or (_ctx != null and _ctx.stopped):  # 그만둔 기술(쓰러짐·구역 넘기): 피해가 없으니 그 자리에서 곧 마른다
+	if _cut > 0.0 or (_ctx != null and (_ctx.stopped or not is_instance_valid(_ctx.player) or _ctx.player.is_dead())):  # 그만둔 기술(쓰러짐·구역 넘기): 피해가 없으니 그 자리에서 곧 마른다
 		_cut += delta
 		cres_mul *= maxf(1.0 - _cut / 0.15, 0.0)
 	else:

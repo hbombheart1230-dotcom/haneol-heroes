@@ -127,7 +127,7 @@ func _abort() -> void:
 func _unclip() -> void:
 	var trail := BladeTrailFx.of(player) if is_instance_valid(player) and not player.has_meta(&"ally_hero") else null
 	if trail != null:
-		trail.clip(Vector2.ZERO, 0.0)
+		trail.unclip()
 
 
 func _close() -> void:

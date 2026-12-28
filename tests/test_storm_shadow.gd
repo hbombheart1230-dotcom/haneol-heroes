@@ -260,3 +260,23 @@ func test_leaving_releases_the_trail_clip() -> void:
 	_ticks(6, Vector2.ZERO)
 	_ticks(3, Vector2.RIGHT)
 	assert_vector(trail.clip_dir).is_equal(Vector2.ZERO)
+
+
+## 다 채움 실제 시전: 길이 끝에 몸이 걸친 적도, 그 너머 화면 안 적도 막타(큰 피해)는 딱 한 번 (전에는 걸친 적이 두 번 맞았다).
+func test_full_finale_strikes_edge_and_far_enemy_once() -> void:
+	var s := _storm()
+	s.vfx_level = SkillRows.pack(1, SkillRows.full(), SkillRows.full())
+	player.facing = Vector2.RIGHT
+	caster.enemy_source = func() -> Array: return enemies
+	var foes := [_enemy_at(Vector2(s.radius + 12.0, 0)), _enemy_at(Vector2(s.radius + 60.0, 0))]
+	var last := [0, 0]
+	var big := [0, 0]
+	_cast()
+	for i in ceili((s.cut_total(1.0) + 0.6) / DT):
+		_tick(Vector2.ZERO)
+		for k in 2:
+			var now_taken := _taken(foes[k])
+			if now_taken - int(last[k]) >= 60:  # 잔 칼은 10 남짓
+				big[k] += 1
+			last[k] = now_taken
+	assert_array(big).override_failure_message("big=%s taken=%s vp=%s" % [big, last, get_viewport().get_visible_rect()]).is_equal([1, 1])

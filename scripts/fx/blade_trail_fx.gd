@@ -112,6 +112,14 @@ func clip(dir: Vector2, secs: float) -> void:
 	clip_until = _clock + secs
 
 
+## 잘라내기를 푼다. 칼끝이 앞쪽 밖에 있었으면 옛 띠를 지운다 (다음 자리까지 곧게 이어지지 않게).
+func unclip() -> void:
+	clip_dir = Vector2.ZERO
+	if _clip_cut:
+		_pts.clear()
+		_clip_cut = false
+
+
 ## 이 영웅의 칼끝 띠 (없으면 null).
 static func of(p: Player) -> BladeTrailFx:
 	return MetaRef.live(p, META) as BladeTrailFx
