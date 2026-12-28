@@ -171,7 +171,7 @@ func _wait_for(m: Node, bot: StageSim) -> void:
 	var w: WaveRunner = m.spawner.waves
 	match _mode:
 		"waves":
-			if w and w.phase == WaveRunner.Phase.RUN and w.index >= int(_at) - 1 and _alive(m) >= _foes:
+			if w and w.phase == WaveRunner.Phase.RUN and w.index >= int(_at) - 1 and _alive(m) >= _foes and _framed(m):
 				_start(m)
 		"boss":
 			var b := _boss(m)
@@ -250,6 +250,14 @@ func _start(m: Node) -> void:
 	Engine.max_physics_steps_per_frame = 8
 	GameTime.set_base(1.0)
 	print("[store] rec start %s elapsed %.1f wave %d size %s" % [_mode, m.state.elapsed, m.spawner.waves.index + 1, str(root.size)])
+
+
+## 정한 기술·아군을 찍는 장면은 영웅이 화면 가운데쯤이고 적 셋 이상이 곁일 때부터 (전장 가장자리에서 시작하지 않게).
+func _framed(m: Node) -> bool:
+	if OS.get_environment("HH_SHOT_CAST") == "" and OS.get_environment("HH_SHOT_ALLY") == "":
+		return true
+	var near := _in_view(m).filter(func(e: Enemy) -> bool: return e.global_position.distance_to(m.player.global_position) < 230.0)
+	return Rect2(0.36, 0.38, 0.28, 0.26).has_point(StoreMarks._at(m.player, root)) and near.size() >= 3
 
 
 func _alive(m: Node) -> int:
