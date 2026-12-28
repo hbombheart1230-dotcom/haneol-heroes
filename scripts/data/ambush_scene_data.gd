@@ -14,7 +14,7 @@ extends SetPieceSceneData
 @export var hide_out: float = 110.0  ## 화면 옆 밖에서 출발하는 거리 (px)
 @export var leave_speed: float = 820.0  ## 치고 나서 반대쪽으로 빠지는 빠르기 (px/초)
 @export var lane: Vector2 = Vector2(0.16, 0.9)  ## 군사가 서는 높이의 위·아래 끝 (화면 높이 몫)
-@export var hero_clear: float = 128.0  ## 영웅 둘레 이만큼(px)은 비움 (위아래로 비켜 지나감)
+@export var hero_clear: float = 138.0  ## 영웅 둘레 이만큼(px)은 비움 (위아래로 비켜 지나감)
 @export var body_tint: Color = Color(1.22, 1.24, 1.34, 1.0)  ## 어두운 갑옷이 바닥에서 뜨게 조금 밝힘
 @export var far_tint: Color = Color(0.98, 1.02, 1.14, 1.0)  ## 뒷줄(위쪽)은 조금 어둡게: 앞뒤가 갈려 보이게
 @export var shadow: Texture2D
@@ -26,7 +26,7 @@ extends SetPieceSceneData
 
 @export_group("찌르는 붓획")
 @export var cut_tex: Texture2D
-@export var cut_size: Vector2 = Vector2(172, 24)
+@export var cut_size: Vector2 = Vector2(168, 15)
 @export var cut_ink: Color = Color(0.07, 0.08, 0.12, 0.9)
 @export var cut_pale: Color = Color(0.97, 0.95, 0.88, 0.92)
 @export var cut_stay: float = 0.17

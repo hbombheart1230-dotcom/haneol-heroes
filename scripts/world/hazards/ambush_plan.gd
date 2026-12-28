@@ -11,6 +11,7 @@ class Man:
 	var hit: Vector2  ## 치는 순간 발 자리
 	var go_u: float  ## 튀어나오는 때
 	var foe: Vector2  ## 맡은 적의 처음 자리 (장면이 살아 있는 적을 따라 hit을 고친다)
+	var drift: float  ## 빠져나가며 위아래로 벌어지는 빠르기 (px/초): 한 덩어리로 뭉쳐 나가지 않게
 	var need: float  ## 끝나기 전에 화면을 벗어나려면 필요한 빠르기 (px/초)
 	var hit_u: float  ## 칼이 닿는 때
 	var target: bool  ## 앞에 진짜 적이 있나. 없으면 찌르지 않고 그대로 가로질러 달린다 (헛찌르기 없음)
@@ -60,6 +61,7 @@ static func make(d: AmbushSceneData, sweep: SetPieceSweepData, foes: Array[Vecto
 			m.go_u = minf(s.from_u - 0.1 + rng.randf() * d.burst_wait * (1.0 if m.target else 3.0), m.hit_u - 0.2)
 			if m.hit_u >= 0.0:  # 정예를 맡은 군사는 조금 늦게 나와 큰 타에 맞춘다
 				m.go_u = -0.62 + rng.randf() * d.burst_wait
+			m.drift = rng.randf_range(-150.0, 150.0)
 			var left := size.x - m.hit.x if g == 0 else m.hit.x
 			m.need = (left + 110.0) / maxf(d.after - 0.15 - m.hit_u - (_rest(d) if m.target else 0.0), 0.2)
 			out.append(m)
@@ -93,7 +95,7 @@ static func foot(d: AmbushSceneData, m: Man, u: float, pace: float, lag: Vector2
 		return m.hit + Vector2(m.side * t * run, 0.0)
 	var rest := _rest(d)
 	var lunge := minf(t / rest, 1.0) * 34.0
-	return m.hit + Vector2(m.side * (lunge + maxf(t - rest, 0.0) * run), 0.0)
+	return m.hit + Vector2(m.side * (lunge + maxf(t - rest, 0.0) * run), maxf(t - rest, 0.0) * m.drift)
 
 
 ## 칼끝이 닿은 뒤 거두는 시간 (초).
