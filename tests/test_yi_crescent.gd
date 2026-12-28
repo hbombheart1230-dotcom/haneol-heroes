@@ -27,8 +27,13 @@ func before_test() -> void:
 	ctx.fx = fx
 
 
-func _storm() -> BladeStormSkill:
-	return (YI.kit.charge as BladeStormSkill).duplicate() as BladeStormSkill
+func _storm(flat := true) -> BladeStormSkill:
+	var s := (YI.kit.charge as BladeStormSkill).duplicate() as BladeStormSkill
+	if flat:  # 줄·막타 시험은 평평한 채움(BladeCutFx) 판으로 (33 새 붓획은 아래 따로)
+		s.look = s.look.duplicate() as BladeStormLook
+		s.look.crescent = s.look.crescent.duplicate() as YiCrescentData
+		s.look.crescent.tex_stroke = false
+	return s
 
 
 func _cuts() -> Array:
@@ -180,3 +185,26 @@ func test_no_stroke_is_lifted_over_the_hero() -> void:
 	assert_int(heads.size()).is_equal(0)
 	for n in ctx.fx.get_children():
 		n.free()
+
+
+## 33 새 붓획: 줄·막타는 영웅 둘레 원호 (불룩한 쪽 앞, 양 끝 부채 끝), 막타는 앞으로 날아가 길이 끝에서 반지름이 같다.
+func test_brush_strokes_are_arcs_and_the_last_flies_to_the_end() -> void:
+	var s := _storm(false)
+	assert_bool(s.look.crescent.tex_stroke).is_true()
+	var n: YiBowStroke = auto_free(YiBowStroke.new())
+	n.dir = Vector2.UP
+	n.side = 1.0
+	n.arc_r = 400.0
+	n.arc_half = deg_to_rad(40.0)
+	assert_float(n.point(0.5).length()).is_equal_approx(400.0, 0.01)
+	assert_float(n.point(0.5).normalized().dot(Vector2.UP)).is_equal_approx(1.0, 0.001)  # 가운데가 앞
+	assert_float(n.point(0.0).length()).is_equal_approx(400.0, 0.01)  # 양 끝도 같은 반지름 = 부채 호
+	assert_float(absf(n.point(0.0).angle_to(n.point(1.0)))).is_equal_approx(deg_to_rad(80.0), 0.001)
+	n.fly_r0 = 120.0
+	n.fly_t0 = 0.18
+	n.fly_t = 0.2
+	n._t = 0.0
+	assert_float(n.point(0.5).length()).is_equal_approx(120.0, 0.01)
+	n._t = 0.38
+	assert_float(n.point(0.5).length()).is_equal_approx(400.0, 0.01)
+
