@@ -7,7 +7,7 @@ extends RefCounted
 ## 뒤에 있는 동안 졸병은 치지 않는다. 무리 고르기는 방패병마다 look_gap초에 한 번, 나머지는 제 무리만 본다. 난수 없음. 어려움부터 길막기와 내닫기 막기.
 
 enum Phase { GATHER, MARCH, PLANT }
-const DATA := preload("res://data/combat/shield_march.tres")
+static var DATA: ShieldMarchData = load("res://data/combat/shield_march.tres")  # preload는 불러오는 차례에 따라 순환 참조
 const REST := &"shield_march_rest"
 const LOOK := &"shield_march_look"
 const GUARD := "guard"
@@ -301,7 +301,7 @@ static func velocity_of(e: Enemy) -> Vector2:
 			return ShieldWall.step(b, e, pace, now)
 		return Vector2.ZERO if b.phase == Phase.PLANT else _way(e, e.global_position, p) * pace * (DATA.gather_pace if b.phase == Phase.GATHER or b.lags else 1.0)
 	if _missed(b, now) > 0.4:  # 방패병이 기절했다 (제 틱이 멎음)
-		b.scatter((e.target as Node2D).global_position, now)
+		b.scatter((MetaRef.valid(e.target) as Node2D).global_position, now)
 		return Vector2.ZERO
 	var to := spot_of(b, b.men.find(e)) - e.global_position
 	return to.limit_length(1.0) * minf(pace, to.length() / 0.12)
