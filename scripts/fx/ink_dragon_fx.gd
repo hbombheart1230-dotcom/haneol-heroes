@@ -14,7 +14,7 @@ const SKIN_HIGH := 0.885
 const OVER_AFTER_Z := 5  ## 문 뒤 머리의 층: 적 위, 붉은 예고 아래
 const DRY_GAIN := 10.0  ## 흩어질 때 마름 문턱의 크기 (ink_stroke의 erode_gain)
 const DRY_BODY := 0.93  ## 짙은 몸이 마르기 시작하는 문턱 × 잡음
-const DRY_NOISE := Vector2(0.9, 0.1)  ## 먼저 마르는 잡음 → 맨 나중에 마르는 잡음
+const DRY_NOISE := Vector2(0.73, 0.27)  ## 먼저 마르는 잡음 → 맨 나중에 마르는 잡음 (찍은 그림에서 잰 InkNoise의 쓰이는 폭)
 const SKIN_HEAD := 0.94  ## 머리에 닿는 자리 (그림 맨 끝은 흩어진 물결이라 목이 끊겨 보인다)
 
 var data: InkDragonData
@@ -158,6 +158,8 @@ func _scatter() -> void:
 	if data.scatter > 0.0 and scatter_end() > 0.0 and material is ShaderMaterial:
 		(material as ShaderMaterial).set_shader_parameter("erode_gain", DRY_GAIN)
 		(material as ShaderMaterial).set_shader_parameter("erode", scatter_erode(scatter_k()))
+		if edge_fit and scatter_k() > 0.0:  # 꼬리 먼저 마름은 흩어짐에 자리를 내준다 (겹치면 0장만 훨씬 빨리 사라졌다)
+			(material as ShaderMaterial).set_shader_parameter("tail_dry", 0.0)
 
 
 ## 느려지기 전의 수명(초).

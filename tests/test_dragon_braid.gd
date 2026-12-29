@@ -268,7 +268,7 @@ func test_only_the_leaving_is_slower() -> void:
 			fx._t = t
 			edge.append(0.93 / (InkDragonFx.scatter_erode(fx.scatter_k()) * InkDragonFx.DRY_GAIN))
 		assert_float(edge[0] - edge[1]).is_equal_approx(edge[1] - edge[2], 0.001)
-		assert_float(edge[0] - edge[1]).is_greater(0.15)
+		assert_float(edge[0] - edge[1]).is_greater(0.08)
 		fx._t = fx.bite_t()
 		assert_float(fx.scatter_k()).is_equal(0.0)
 		fx._t = end
