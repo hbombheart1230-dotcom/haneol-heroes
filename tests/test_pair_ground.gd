@@ -217,60 +217,72 @@ func test_pair_adds_a_little_to_both_finished_rows() -> void:
 	assert_float(mob).is_between(1.0, 1.15)
 
 
-func _lifted(from: Vector2, mark: float) -> GwLiftPair:
-	var p := GwLiftPair.new(290.0, BrokenGround.WAVE, Rect2(), mark)
-	while p.look():
+func _lifted(from: Vector2, mark: float, things: Array[Rect2] = []) -> GwLiftSlab:
+	var p := GwLiftSlab.new(290.0, mark)
+	while p.step():
 		pass
 	p.aim(from, BrokenGround.plan(270.0, from))
-	while p.weave():
-		pass
+	p.bake(things)
 	return p
 
 
-## 금 조각마다 (37): 제 자리를 맡은 판정의 판이 때리는 때에 들리고, 맞는 동안 떠 있고, 다섯 판이 꽂히는 때에 앉는다. 친 자리에서 닿지 않는 땅은 안 들린다. 바깥이 높다.
-func test_pieces_lift_with_the_plate_that_hits() -> void:
+## 한 덩이로 (37): 어디서 치든 둘레가 하나이고, 판정이 닿는 땅만, 땅 대부분이 함께 들린다.
+func test_the_ground_lifts_as_one_lump() -> void:
 	for from: Vector2 in [Vector2.ZERO, Vector2(-130, 50), Vector2(0, 260)]:
-		for n in 6:
-			var plan := _lifted(from, n / 6.0 + 0.01)
-			assert_int(plan.pieces.size()).is_greater(12)
-			for p in plan.pieces:
-				var plate := BrokenGround.owner(plan.plates, p.at)
-				assert_float(p.when).is_between(plate.when, plate.when + GwLiftPair.RIPPLE)
-				assert_float(p.fall).is_greater(p.when + GwLiftPlan.RISE)
-				assert_float(p.fall + GwLiftPlan.DROP).is_between(BrokenGround.DOWN_AT - 0.06, BrokenGround.DOWN_AT + 0.02)
-				assert_float(p.high).is_between(30.0, GwLiftPlan.TOP)
-				assert_bool(plan._stays(p)).is_equal(p.at.distance_to(from) < BrokenGround.REACH)
+		for n in 8:
+			var plan := _lifted(from, n / 8.0 + 0.01)
+			assert_object(plan.mesh).is_not_null()
+			var area := 0.0
+			for i in plan.shape.size():
+				area += plan.shape[i].cross(plan.shape[(i + 1) % plan.shape.size()]) * 0.5
+				assert_float(plan.shape[i].length()).is_less(290.0)
+			assert_float(area).is_greater(PI * 290.0 * 290.0 * (0.55 if from == Vector2.ZERO else 0.3))
+			for k: float in [0.0, 0.5, 1.0]:
+				assert_float(GwLiftSlab.risen(0.01, k)).is_less(0.4)
+				assert_float(GwLiftSlab.risen(GwLiftSlab.UP + GwLiftSlab.WAIT, k)).is_greater(0.89)
+				assert_float(GwLiftSlab.risen(BrokenGround.FALL_AT, k)).is_greater(0.89)  # 판정의 판이 서 있는 동안 떠 있다
+				assert_float(GwLiftSlab.risen(BrokenGround.DOWN_AT, k)).is_equal_approx(0.0, 0.001)
 
 
-## 뛰어오른 동안 조금 걸었으면 박자가 바뀐 조각만 다시 짠다 (내려찍는 틀에 셈이 몰리지 않게). 때는 처음부터 그 자리로 짠 것과 두 틀 안에서 같다. 멀리 옮겼으면 모두 다시.
-func test_a_late_step_is_followed() -> void:
-	for step: Array in [[Vector2(-75, 32), 0.45], [Vector2(40, 170), 1.0]]:
-		var plan := _lifted(Vector2(-60, 0), 0.31)
-		plan.aim(step[0], BrokenGround.plan(270.0, step[0]))
-		assert_float(float(plan._order.size()) / plan.pieces.size()).is_less_equal(step[1])
-		while plan.weave():
-			pass
-		plan.bake()
-		var right := _lifted(step[0], 0.31)
-		right.bake()
-		for i in plan.pieces.size():
-			assert_int(plan.pieces[i].beat).is_equal(right.pieces[i].beat)
-			assert_float(plan.pieces[i].when).is_equal_approx(right.pieces[i].when, GwLiftPair.RIPPLE)
-		assert_int(_faces(plan)).is_equal(_faces(right))
+## 가장자리에 놓인 것은 두고 들리고, 한가운데 것 때문에 구멍이 나지는 않는다.
+func test_the_lump_leaves_the_things_at_its_edge() -> void:
+	for n in 6:
+		var mark := n / 6.0 + 0.01
+		var whole := _faces(_lifted(Vector2.ZERO, mark))
+		assert_int(_faces(_lifted(Vector2.ZERO, mark, [Rect2(190, 40, 60, 60)] as Array[Rect2]))).is_less(whole)
+		assert_int(_faces(_lifted(Vector2.ZERO, mark, [Rect2(-10, 40, 20, 20)] as Array[Rect2]))).is_equal(whole)
 
 
 func _faces(p: GwLiftPlan) -> int:
 	return (p.mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX] as PackedInt32Array).size()
 
 
-## 옥새가 아직 찍혀 있으면 그 밑은 안 들린다.
-func test_the_sealed_ground_stays_under_the_pair() -> void:
-	var open := _lifted(Vector2.ZERO, 0.2)
-	var shut := _lifted(Vector2.ZERO, 0.2)
-	open.bake()
-	shut.hole = Rect2(-90, -90, 180, 180)
-	shut.bake()
-	assert_int(_faces(shut)).is_less(_faces(open))
+## 셰이더가 같은 수를 쓴다: 올라선 몸이 땅과 함께 오르내린다.
+func test_the_slab_shader_knows_the_same_numbers() -> void:
+	for bit: String in ["HIGH = %.1f;" % GwLiftSlab.HIGH, "LOW = %.2f;" % GwLiftSlab.LOW, "RISE = %.2f;" % GwLiftSlab.UP, "LATE = %.2f;" % GwLiftSlab.WAIT,
+			"FALL_AT = %.2f;" % BrokenGround.FALL_AT, "DROP = %.2f;" % BrokenGround.DROP, "SEEP = %.2f;" % GwLiftedGround.FADE]:
+		assert_bool(GwLiftSlab.SLAB.code.contains(bit)).override_failure_message(bit).is_true()
+
+
+## 땅 위의 몸은 땅만큼 올려 그리고 (자리는 그대로), 떨어지면 내려놓는다. 땅 밖의 몸, 스스로 더 높이 뜬 몸은 그대로.
+func test_bodies_ride_the_lump() -> void:
+	var rb := _build(GW, {&"pair_ground": 1})
+	_layer()
+	assert_object(rb).is_not_null()
+	var on := _foe(Vector2(60, 40), BOSS)
+	var off := _foe(Vector2(320, 0), BOSS)
+	var plan := _lifted(Vector2.ZERO, 0.2)
+	var ride := GwSlabRide.new(ctx, plan, Vector2.ZERO)
+	ride.tick(0.2)
+	assert_float(GwSlabRide.raised(on)).is_equal_approx(plan.height(on.global_position, 0.2), 0.01)
+	assert_float(GwSlabRide.raised(on)).is_between(GwLiftSlab.HIGH * 0.6, GwLiftSlab.HIGH)
+	assert_vector(on.global_position).is_equal(Vector2(60, 40))
+	assert_float(GwSlabRide.raised(off)).is_equal(0.0)
+	ride.tick(BrokenGround.DOWN_AT)
+	assert_bool(on.has_meta(GwSlabRide.RAISED)).is_false()
+	ride.tick(0.2)
+	ride.end()
+	assert_bool(on.has_meta(GwSlabRide.RAISED)).is_false()
 
 
 ## 짝패가 든 땅은 뒤늦은 물결이 빼앗지 않고, 물결이 든 땅은 짝패가 넘겨받는다.
@@ -280,7 +292,9 @@ func test_the_pair_takes_the_ground_over() -> void:
 	add_child(ctx.fx)
 	var ground := GwQuakeGround.stamp(ctx.fx, Vector2(40, 0), 290.0, 1.0, 2, true)
 	var wave := GwLiftedGround.raise(ctx, ground, GwLiftPlan.new(290.0, 0.7, Rect2(), ground.mark))
-	var pair := GwLiftedGround.raise(ctx, ground, _lifted(Vector2.ZERO, ground.mark))
+	var lump := GwLiftSlab.new(290.0, ground.mark)
+	lump.aim(Vector2.ZERO, BrokenGround.plan(270.0, Vector2.ZERO))
+	var pair := GwLiftedGround.raise(ctx, ground, lump)
 	assert_object(pair).is_not_null()
 	assert_bool(wave.is_queued_for_deletion()).is_true()
 	assert_object(GwLiftedGround.raise(ctx, ground, GwLiftPlan.new(290.0, 0.7, Rect2(), ground.mark))).is_null()
@@ -296,9 +310,9 @@ func test_the_pair_cracks_the_ground_it_can_lift() -> void:
 	await _run(runs, 90)
 	var ground := _art(GwQuakeGround)[0] as GwQuakeGround
 	assert_float((ground.material as ShaderMaterial).get_shader_parameter("loose")).is_equal(1.0)
-	var plan := SynergyBrokenGround.mark(player).plan as GwLiftPair
+	var plan := SynergyBrokenGround.mark(player).plan as GwLiftSlab
 	assert_float(plan._cells._seed).is_equal(ground.mark)
-	assert_bool(plan.look()).is_false()  # 기다리는 동안 다 봤다
+	assert_bool(plan.step()).is_false()  # 기다리는 동안 다 짰다
 	assert_int(plan.pieces.size()).is_greater(12)
 	_cast(rb, &"tap", runs)
 	var pair := runs[-1] as SynergyBrokenGround.BreakRun

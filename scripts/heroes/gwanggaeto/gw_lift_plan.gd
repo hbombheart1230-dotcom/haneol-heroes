@@ -2,7 +2,7 @@ class_name GwLiftPlan
 extends RefCounted
 ## 들렸다 내려앉는 땅의 셈 (GwLiftedGround의 그물): 정복자가 갈라 놓은 금의 칸(GwQuakeCells)마다 조각 하나. 가운데서 바깥으로 들리고, 피해가 지나는 때
 ## 가장 높고, 잠깐 버틴 뒤 바깥부터 내려앉는다. 한 틀에 몰리지 않게 틀마다 look, weave를 조금씩, 들리는 틀에 bake. 난수 없음 (시험).
-## 짝패 무너지는 땅은 판정의 판을 따라 때를 정한다 (GwLiftPair).
+## 짝패 무너지는 땅은 통째로 들린다 (GwLiftSlab).
 
 const TOP := 120.0   ## 색에 담는 높이의 끝 · 때의 끝 (셰이더의 TOP · LATE)
 const LATE := 1.0
@@ -29,8 +29,8 @@ var high := SPREAD
 var _cells: GwQuakeCells
 var _todo: Array[Vector2i] = []
 var _order: Array[Piece] = []  # 아직 안 짠 조각
-var _shade := Sheet.new()  # 그늘은 모든 조각보다 먼저 그린다
-var _body := Sheet.new()
+var _shade: Sheet  # 그늘은 모든 조각보다 먼저 그린다
+var _body: Sheet
 var _begun := false
 
 
@@ -44,7 +44,6 @@ class Piece extends RefCounted:
 	var when := 0.0    ## 들리기 시작하는 때 (초)
 	var fall := 0.0    ## 내려앉기 시작하는 때
 	var odd := 0.0     ## -1 ~ 1
-	var beat := -1     ## 맡은 판의 박자 (짝패만)
 	var parts: Array[Vector2i] = []  ## 그늘, 몸이 그물의 어디인지 (면 번호의 처음과 끝)
 
 	## 들린 채로 이것들 가운데 하나라도 덮나.
@@ -67,6 +66,12 @@ func _init(p_reach: float, p_time: float, seal: Rect2, mark: float, p_high: Vect
 	hole = seal
 	high = p_high
 	_cells = GwQuakeCells.new(mark)
+	_sheets()
+
+
+func _sheets() -> void:
+	_shade = Sheet.new()
+	_body = Sheet.new()
 
 
 ## 칸 하나를 보거나 조각 하나를 짠다. 더 할 것이 없으면 false.
@@ -131,19 +136,24 @@ static func _lean(p: Piece, out: Vector2) -> void:
 func bake(things: Array[Rect2] = []) -> void:
 	if mesh != null:
 		return
-	var kept := pieces.filter(func(p: Piece) -> bool: return _stays(p) and not p.covers(things))
+	var kept := pieces.filter(func(p: Piece) -> bool: return not p.covers(things))
 	if not kept.is_empty():
 		kept.sort_custom(func(a: Piece, b: Piece) -> bool: return a.at.y < b.at.y)  # 먼 조각부터
 		mesh = _shade.mesh(_body, kept)
 
 
-func _stays(_p: Piece) -> bool:
-	return true
-
-
 ## 마지막 조각이 다 앉는 때 (초).
 func settled() -> float:
 	return pieces.reduce(func(t: float, p: Piece) -> float: return maxf(t, p.fall), 0.0) + DROP
+
+
+func shader() -> Shader:
+	return GwLiftedGround.SHADER
+
+
+## 그물 말고 더 실을 값.
+func dress(_m: ShaderMaterial) -> void:
+	pass
 
 
 ## 옥새가 누른 네모 (땅 가운데에서의 px). 없으면 빈 것.
@@ -232,14 +242,18 @@ class Sheet extends RefCounted:
 			for p: Piece in kept:
 				for i in range(p.parts[k].x, p.parts[k].y):
 					faces.append(idx[i] if k == 0 else from + top.idx[i])
+		idx = faces
+		return build(TOP)
+
+	func build(room: float) -> ArrayMesh:
 		var arr := []
 		arr.resize(Mesh.ARRAY_MAX)
 		arr[Mesh.ARRAY_VERTEX] = pts
 		arr[Mesh.ARRAY_TEX_UV] = uvs
 		arr[Mesh.ARRAY_CUSTOM0] = more
 		arr[Mesh.ARRAY_COLOR] = cols
-		arr[Mesh.ARRAY_INDEX] = faces
+		arr[Mesh.ARRAY_INDEX] = idx
 		var m := ArrayMesh.new()
 		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
-		m.custom_aabb = m.get_aabb().grow(TOP)
+		m.custom_aabb = m.get_aabb().grow(room)
 		return m

@@ -1,7 +1,7 @@
 class_name BrokenGround
 extends RefCounted
 ## 짝패 '무너지는 땅' (32)의 판 나누기: 갈라 놓은 땅(원)을 큰 판 다섯으로 나눈다. 내려찍는 순간 친 데서 먼 쪽으로 잇달아 솟아(하나 → 둘 → 가장 큰 둘) 한 덩어리로 섰다가 함께 꽂힌다.
-## 그림(GwLiftPair)과 판정(SynergyBrokenGround)이 같은 것을 읽는다: 난수 없음. 순수 (시험).
+## 그림(GwLiftSlab)과 판정(SynergyBrokenGround)이 같은 것을 읽는다: 난수 없음. 순수 (시험).
 
 const BEAT := 0.07   ## 박자 사이 (초): 한 번에 솟는 한 덩어리로 읽히게 짧다
 const WAVE := BEAT * 2.0  ## 첫 박에서 마지막 박까지

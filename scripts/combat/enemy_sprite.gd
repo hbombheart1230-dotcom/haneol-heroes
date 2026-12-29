@@ -82,7 +82,7 @@ static func lively(e: Enemy) -> bool:
 			return true
 		if e.attack.windup_left() <= maxf(SNAP_WINDUP, tell + e.get_physics_process_delta_time()):
 			return true
-	return (e.brain != null and e.brain.is_hopping()) or e.has_meta(&"pose") or e.has_meta(RisingRockFx.RAISED)
+	return (e.brain != null and e.brain.is_hopping()) or e.has_meta(&"pose") or e.has_meta(RisingRockFx.RAISED) or e.has_meta(GwSlabRide.RAISED)
 
 
 ## 걷기 재생 배율: 제 이동 속도면 1, 느리면 느리게 (너무 느리거나 빠르지 않게 0.4~1.3).
@@ -278,7 +278,7 @@ static func pose(e: Enemy, shake_px: float) -> void:
 		turn = MountSteady.turn(turn, EnemyMotionData.get_default())
 	var off := e.data.sprite_offset * look(e) * presence * JumpLook.body_scale(air)
 	off.y *= sq.y * float(roar[1])  # 발(원점)은 제자리에 두고 몸만 눌린다 (커질 때도 발은 그대로)
-	var lift := up + (r.down_lift() if r else 0.0) + AirLook.height(e) - FixedGiant.sink(e) - PilsalIceSink.depth(e) - DeepSealFx.depth(e) + RisingRockFx.raised(e) + gp
+	var lift := up + (r.down_lift() if r else 0.0) + AirLook.height(e) - FixedGiant.sink(e) - PilsalIceSink.depth(e) - DeepSealFx.depth(e) + maxf(RisingRockFx.raised(e), GwSlabRide.raised(e)) + gp
 	var at := off + (r.lean_offset() if r and not (four and r.lean == null) else Vector2.ZERO) + (bm[1] as Vector2) + (gt[2] as Vector2) * (0.0 if four else look(e)) + Vector2(shake_px + windup_shake(e) + float(roar[2]), -lift)
 	at += off.rotated(float(roar[0]) + tied.x) - off + PilsalLassoBody.foot_shift(e, absf(off.y))  # 젖힘은 발을 축으로 (몸 가운데를 축으로 돌리면 발이 미끄러진다)
 	var col := flash_color(e)

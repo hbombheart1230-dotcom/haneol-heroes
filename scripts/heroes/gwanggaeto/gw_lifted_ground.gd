@@ -2,7 +2,7 @@ class_name GwLiftedGround
 extends Node2D
 ## 들렸다 내려앉는 땅 (37, 사용자 12-29 "땅솟음은 … 지면 들어올리는거 저건 바위 솟음이자나"): 정복자가 갈라 놓은 금 조각마다 그 자리 바닥 그대로
 ## 가운데서 바깥으로 차례로 들썩 들린다. 바깥이 높게 기울고, 피해가 지나는 때 가장 높다. 잠깐 버틴 뒤 바깥부터 털썩 내려앉고 금만 남는다.
-## 바닥에 놓인 것(불, 단지, 화약통 …)이 있는 자리는 안 들린다 (GroundThings). 셈과 그물은 GwLiftPlan (번지는 땅, 완성 솟는 땅), GwLiftPair (짝패 무너지는 땅). 큰 판 하나가 아니라 바닥에 그려진 금의 칸 그대로다. 옥새가 누른 땅은 안 들린다. 그물 하나, 그리기 하나, 몸 아래 층. 그림뿐, 난수 없는 셈.
+## 바닥에 놓인 것(불, 단지, 화약통 …)이 있는 자리는 안 들린다 (GroundThings). 셈과 그물은 GwLiftPlan (번지는 땅, 완성 솟는 땅), 짝패 무너지는 땅은 통째로 GwLiftSlab. 큰 판 하나가 아니라 바닥에 그려진 금의 칸 그대로다. 옥새가 누른 땅은 안 들린다. 그물 하나, 그리기 하나, 몸 아래 층. 그림뿐, 난수 없는 셈.
 
 const SHADER := preload("res://shaders/gw_lifted_ground.gdshader")
 const FADE := 0.14   ## 앉은 뒤 제 바닥으로 스며드는 시간 (셰이더의 SEEP)
@@ -11,12 +11,13 @@ var life := 0.0
 var _t := 0.0
 var _mat: ShaderMaterial
 var _glow: LightPools.HeroGlow
+var _ride: GwSlabRide  # 짝패의 땅덩이에 올라선 몸들
 var _pair := false  # 짝패가 든 땅: 물결이 뒤늦게 빼앗지 않는다
 
 
 ## 갈라진 땅(ground)의 조각들을 든다 (plan = 미리 셈한 것). 짝패가 이미 든 땅이면 아무 일도 안 한다.
 static func raise(ctx: SkillContext, ground: GwQuakeGround, plan: GwLiftPlan) -> GwLiftedGround:
-	if ground == null or plan == null or (clear(ground, plan is GwLiftPair)):
+	if ground == null or plan == null or clear(ground, plan is GwLiftSlab):
 		return null
 	while plan.step():
 		pass
@@ -28,13 +29,15 @@ static func raise(ctx: SkillContext, ground: GwQuakeGround, plan: GwLiftPlan) ->
 	plan.bake(things)
 	if plan.mesh == null:
 		return null
-	var g := _make(plan.mesh)
+	var g := _make(plan)
 	g._mat.set_shader_parameter("seed", ground.mark)
 	g._mat.set_shader_parameter("reach", ground.reach)
 	g._mat.set_shader_parameter("wood", 1.0 if GroundHitFx.floor_kind() == &"wood" else 0.0)
 	GwFloorLook.dress(g._mat, ctx.fx, ground.center)
 	g._lights(ctx.fx, ground)
-	g._pair = plan is GwLiftPair
+	g._pair = plan is GwLiftSlab
+	if g._pair:
+		g._ride = GwSlabRide.new(ctx, plan, ground.center)
 	g.life = plan.settled() + FADE
 	var host := ground.get_parent()
 	host.add_child(g)
@@ -87,13 +90,14 @@ static func clear(ground: GwQuakeGround, pair: bool) -> bool:
 	return false
 
 
-static func _make(mesh: ArrayMesh) -> GwLiftedGround:
+static func _make(plan: GwLiftPlan) -> GwLiftedGround:
 	var g := GwLiftedGround.new()
 	g._mat = ShaderMaterial.new()
-	g._mat.shader = SHADER
+	g._mat.shader = plan.shader()
+	plan.dress(g._mat)
 	g._mat.set_shader_parameter("noise_tex", InkNoise.texture())
 	var m := MeshInstance2D.new()
-	m.mesh = mesh
+	m.mesh = plan.mesh
 	m.material = g._mat
 	g.add_child(m)
 	return g
@@ -101,16 +105,15 @@ static func _make(mesh: ArrayMesh) -> GwLiftedGround:
 
 ## 판 시작 예열 (GwStorm.warm이 부른다).
 static func warm(parent: Node) -> void:
-	var plan := GwLiftPlan.new(110.0, 0.1, Rect2(), 0.0)
-	while plan.step():
-		pass
-	plan.bake()
-	if plan.mesh == null:
-		return
-	var g := _make(plan.mesh)
-	g.life = 0.3
-	g._t = 0.1
-	parent.add_child(g)
+	for plan: GwLiftPlan in [GwLiftPlan.new(110.0, 0.1, Rect2(), 0.0), GwLiftSlab.new(110.0, 0.0)]:
+		while plan.step():
+			pass
+		plan.bake()
+		if plan.mesh:
+			var g := _make(plan)
+			g.life = 0.3
+			g._t = 0.1
+			parent.add_child(g)
 
 
 func _process(delta: float) -> void:
@@ -118,5 +121,13 @@ func _process(delta: float) -> void:
 	_mat.set_shader_parameter("t", _t)
 	if is_instance_valid(_glow):
 		_mat.set_shader_parameter("hero_at", _glow.global_position - global_position)
+	if _ride:
+		_ride.tick(_t)
 	if _t >= life:
 		queue_free()
+
+
+func _exit_tree() -> void:
+	if _ride:
+		_ride.end()
+		_ride = null
