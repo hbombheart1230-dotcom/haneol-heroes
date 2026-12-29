@@ -89,14 +89,21 @@ static func can_start(d: EnemyAttackData) -> bool:
 	return d == null or not d.leap or cap <= 0 or live < cap
 
 
+## 크게 뛰는 공격(JUMP)의 예고 중인가.
+static func jumping(e: Enemy) -> bool:
+	if e == null or e.attack == null or e.attack.state != EnemyAttack.State.WINDUP or e.attack.data == null or not e.attack.data.leap:
+		return false
+	var s := of(e)
+	return s != null and s.style == EnemyAttackData.LeapStyle.JUMP
+
+
 ## 뛰기 몸이 떠 있는 높이(px, EnemySprite가 그림을 올린다): 따라가는 동안 jump_rise 몫에 꼭대기까지 오르고, 끝 멈춤(leap_lock) 동안 떨어진다.
 static func lift(e: Enemy) -> float:
 	if e and e.has_meta(PilsalHop.LIFT):
 		return float(e.get_meta(PilsalHop.LIFT))
-	var s := of(e)
-	var a := e.attack if e else null
-	if s == null or s.style != EnemyAttackData.LeapStyle.JUMP or a == null or a.state != EnemyAttack.State.WINDUP:
+	if not jumping(e):
 		return 0.0
+	var a := e.attack
 	var f := LeapFeelData.default()
 	var left := LateStop.left(a)  # 지옥 늦춤: 꼭대기에서 멎었다 떨어짐
 	var lock := maxf(a.data.leap_lock, 0.01)
@@ -108,12 +115,11 @@ static func lift(e: Enemy) -> float:
 	return f.jump_height * (1.0 - pow(1.0 - u, 2.0))  # 솟음 (처음 빠름)
 
 
-## 그림자 크기 몫 (leap_shadow_grow): 높이 떠 있으면 작고, 내려앉을수록 제 크기 — '크게 뛰는 수'가 떨어지는 자리를 읽게.
+## 그림자 크기 몫: 높이 떠 있으면 작고, 내려앉을수록 제 크기 — 떨어지는 자리를 읽게. 공격이 정한 몫(leap_shadow_grow)이 없으면 공통 값.
 static func grow_k(e: Enemy) -> float:
 	var g := e.attack.data.leap_shadow_grow if e and e.attack and e.attack.data else 0.0
-	if g <= 0.0:
-		return 1.0
-	return lerpf(1.0, g, clampf(lift(e) / maxf(LeapFeelData.default().jump_height, 1.0), 0.0, 1.0))
+	var k := JumpLook.rise(lift(e))
+	return lerpf(1.0, g, k) if g > 0.0 else JumpLook.shadow(k).x
 
 
 ## 땅굴이 따라가는 동안 예고 채움·테두리를 숨기나 (EnemyArt.telegraph_part): 흙 둔덕 자취만 보이다 내려치기 burrow_tell_show초 전부터 빨강.
@@ -228,10 +234,11 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	if _trail_on and _dig_from != Vector2.INF:  # 들어간 자리부터 지금 자리까지 긴 금 한 줄 (12-09 Codex: 작은 표시 말고 길)
 		CrackMark.draw_line_on(self, to_local(_dig_from), Vector2.ZERO, CrackMark.COLOR.a, 0)
-	var k := 0.5 + 0.5 * sin(_t * TAU * 2.2)
+	var jump := style == EnemyAttackData.LeapStyle.JUMP
+	var k := 1.0 if jump else 0.5 + 0.5 * sin(_t * TAU * 2.2)  # 뛴 몸의 그림자는 높이만 따라 바뀐다
 	var r := radius * (0.9 + 0.12 * k) * grow_k(enemy)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.55))  # 납작한 그림자 (붓 그림만, 기본 도형 금지 12-02)
-	InkPaint.wash(self, Vector2.ZERO, r, Color(color, color.a * (0.7 + 0.3 * k)))
+	draw_set_transform(Vector2(0.0, enemy.body_radius * 0.7) if jump else Vector2.ZERO, 0.0, Vector2(1.0, 0.55))  # 납작한 그림자 (붓 그림만, 기본 도형 금지 12-02)
+	InkPaint.wash(self, Vector2.ZERO, r, Color(color, color.a * (0.7 + 0.3 * k) * (JumpLook.shadow(JumpLook.rise(lift(enemy))).y if jump else 1.0)))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	if style == EnemyAttackData.LeapStyle.BURROW:  # 땅 밑: 솟은 흙 둔덕 — 끊긴 붓 획 셋 (온 고리는 매끈한 원으로 읽힘, 그림 검사 46850370632)
 		for i in 3:

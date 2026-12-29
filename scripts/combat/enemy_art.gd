@@ -21,7 +21,7 @@ static func draw(e: Enemy) -> void:
 	var big := clampf((rr - 18.0) / maxf(feel.enemy_shadow_big_radius - 18.0, 1.0), 0.0, 1.0)
 	var boss := e.data != null and e.data.is_boss  # 우두머리는 더 크고 진하게
 	if not EnemyClones.is_decoy(e):  # 분신 가짜는 발밑 그림자 없음 (진짜를 가려낼 단서)
-		var air := AirLook.shadow(e)  # 띄워진 몸: 그림자는 땅에 남아 작고 옅게
+		var air := AirLook.shadow(e) * JumpLook.shadow(e.air_k)  # 뜬 몸: 그림자는 땅에 남아 작고 옅게
 		if RisingRockFx.raised(e) > 0.0:
 			air.y *= 0.2  # 바위에 올라선 몸: 그림자가 받치는 바위를 시커멓게 덮었다 (33)
 		Ink.weight_shadow(e, Vector2(0, r * 0.7 + FixedGiant.sink(e)), rr * feel.enemy_shadow_scale * (feel.boss_shadow_scale if boss else 1.0) * air.x,
