@@ -144,8 +144,7 @@ func test_a_renewed_ring_counts_again() -> void:
 	var first := int(b[0])
 	_run(0.5)
 	assert_int(b[0]).is_equal(first)
-	s.cast(c, 0.0)
-	assert_object(_ring()).is_same(o)
+	GlyphSingle.renew(o, s, c)  # 다시 쓰면 겨눔이 대장으로 옮겨 새 고리가 되므로, 잇는 길을 바로 부른다
 	_run(0.5)
 	var second := int(b[0])
 	assert_int(second).is_greater(first)
