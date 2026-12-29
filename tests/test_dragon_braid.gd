@@ -278,6 +278,10 @@ func test_dries_from_the_head_to_the_tail() -> void:
 	lone.free()
 	f.burst_px = 50.0
 	assert_float(f.dry_from()).is_between(f.last_bite(), f.life() - 0.1)
+	f._t = f.head_gone()  # 짧게 마르는 부서지는 용도 목이 먼저 사라져 머리만 뜨지 않는다
+	assert_float(f.head_left(0.0)).is_equal_approx(0.0, 0.001)
+	f._t = f.dry_from() + (f.head_gone() - f.dry_from()) * 0.5
+	assert_float(f.ink_left(0.85)).is_greater(0.3)
 
 
 ## 넓게 = 두께: 46 → 84px (12-27), 큰 용의 바깥 끝은 장마다 닿는 끝에 맞고, 비늘은 굵기에 맞춰 되풀이된다.

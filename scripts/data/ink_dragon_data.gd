@@ -43,7 +43,7 @@ extends Resource
 @export var coil_turn: float = 0.0
 
 @export_group("박자 (게임 시간)")
-## 머리가 부채 한쪽 끝에서 다른 끝까지 지나가는 시간 = 판정 차례 (부채 wave_time 대신). 그 뒤 꼬리가 빠지고 fade_time에 옅어진다.
+## 머리가 부채 한쪽 끝에서 다른 끝까지 지나가는 시간 = 판정 차례 (부채 wave_time 대신). 그 뒤 꼬리가 빠지고 fade_time에 옅어진다 (dry_time이 있으면 꼬리는 머물고 머리부터 마른다).
 @export var sweep_time: float = 0.34
 @export var fade_time: float = 0.08
 ## 문 뒤 마름 (37, 사용자 12-29 "확 꺼지지않게", "머리부터 꼬리로 스륵 사임당식"): 0보다 크면 다 휘감고 dry_hold초 또렷이 머문 뒤,

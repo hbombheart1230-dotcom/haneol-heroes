@@ -12,7 +12,7 @@ const SKIN_RUN := 4.2
 const SKIN_LOW := 0.2
 const SKIN_HIGH := 0.885
 const OVER_AFTER_Z := 5
-const HEAD_PARTS := 8  ## 마르는 머리를 나누는 칸
+const HEAD_PARTS := 12  ## 마르는 머리를 나누는 칸
 const END_RUN := 0.11  ## 마르는 용: 부채 끝을 지난 길은 머리가 조금 나가는 만큼만 (비늘이 몸 길이만큼 미끄러지지 않게)
 const SKIN_HEAD := 0.94  ## 머리에 닿는 자리 (그림 맨 끝은 흩어진 물결이라 목이 끊겨 보인다)
 
@@ -125,7 +125,12 @@ func dry_from() -> float:
 
 ## 머리가 다 마른 때(초). 그때까지 머리는 적 위에 있다 (층이 바뀌며 대장 뒤로 한 틀에 숨지 않게).
 func head_gone() -> float:
-	return dry_from() + data.dry_head
+	return dry_from() + _head_dry()
+
+
+## 머리가 마르는 초: 짧게 마르는 용(부서지는 용)은 목보다 늦지 않게 그만큼 짧게.
+func _head_dry() -> float:
+	return maxf(minf(data.dry_head, (life() - dry_from()) * 0.4), 0.001)
 
 
 ## 몸 자리 v(꼬리 0 ~ 머리 1)에 남은 먹 (1 = 온전, 0 = 다 마름): 마른 자리가 머리에서 꼬리 쪽으로 간다.
@@ -135,7 +140,7 @@ func ink_left(v: float) -> float:
 
 ## 머리 그림의 자리 x(목 0 ~ 주둥이 1)에 남은 먹: 주둥이부터.
 func head_left(x: float) -> float:
-	return _left(1.0 - x, (_t - dry_from()) / maxf(data.dry_head, 0.001), 0.6)
+	return _left(1.0 - x, (_t - dry_from()) / _head_dry(), 0.6)
 
 
 ## 앞에서 d만큼 뒤 자리에 남은 먹 (k = 마른 정도 0~1, band = 마르는 띠의 길이).
@@ -236,6 +241,12 @@ func point(p: float) -> Vector2:
 	return Vector2.from_angle(a) * rad
 
 
+## 길 위 점 p에서 나아가는 쪽. 끝을 지나 더 나가지 않는 용(울돌목)은 끝에서 보던 쪽 그대로.
+func path_way(p: float) -> Vector2:
+	var w := point(p + 0.01) - point(p - 0.01)
+	return (w if w.length_squared() > 0.0001 else point(1.0) - point(0.98)).normalized()
+
+
 func _alpha() -> float:
 	var fade_in := minf(_t / 0.04, 1.0)
 	if dries():
@@ -267,7 +278,7 @@ func _draw() -> void:
 			var run := lerpf(tail, far, float(i) / segs)
 			var q := run if run <= 1.0 else 1.0 + (run - 1.0) / end_k
 			var at := point(q)
-			var tan := (point(q + 0.01) - point(q - 0.01)).normalized()
+			var tan := path_way(q)
 			var n := Vector2(-tan.y, tan.x) * side
 			var u := 1.0 - ((minf(hb, 1.0) if dry else hb) - q) / maxf(span, 0.001)  # 머리 쪽 = 띠 그림의 큰 물마루
 			var w := data.body_width * _size() * (0.5 + 0.5 * clampf(u, 0.0, 1.0))
@@ -296,7 +307,7 @@ func _heads(on: Node2D, up: bool) -> void:
 	var col := Color(data.tint, _alpha())
 	if data.head_tex and over(0, _t) == up:
 		var at := point(h)
-		var tan := (point(h + 0.01) - point(h - 0.01)).normalized()
+		var tan := path_way(h)
 		on.draw_set_transform(at, tan.angle() - data.head_angle * side, Vector2(1.0, side))
 		var s := data.head_size * _size() * lerpf(0.5, 1.0, clampf(h / maxf(data.rise, 0.001), 0.0, 1.0))
 		s *= maxf(data.head_min_w / maxf(s.x, 1.0), 1.0) if data.head_min_w > 0.0 and h >= data.rise else 1.0
