@@ -11,11 +11,11 @@ const TAG_PX := UiStyle.NOTE_PX
 const TAG_INK := Color(0.82, 0.66, 0.3)
 
 
-## 누를 자리: 패 글 칸 아래쪽 (오른쪽 도장 칸 앞까지), 손가락 높이 48.
+## 누를 자리: 패 글 칸 아래쪽 (오른쪽 도장 칸 앞까지). 풀이가 한 줄이든 두 줄이든 기록 줄(StageCardDrawer.base_y)을 덮는다.
 static func rect(r: Rect2) -> Rect2:
 	r = StageCardDrawer.core(r)
 	var x := r.position.x + StageCardDrawer.TEXT_X
-	return Rect2(x, r.position.y + 170.0, r.end.x - 150.0 - x, 48.0)
+	return Rect2(x, r.position.y + 154.0, r.end.x - 150.0 - x, 60.0)
 
 
 ## 이 칸에 펼칠 으뜸 다섯이 있나.
@@ -33,8 +33,13 @@ static func line(player: HeroData, stage_id: StringName, level: int) -> String:
 	return StageCardDrawer.record_line(player, stage_id) if level <= 0 else ""
 
 
-static func draw(c: CanvasItem, r: Rect2, player: HeroData, stage_id: StringName, level: int) -> void:
-	var at := Vector2(r.position.x + StageCardDrawer.TEXT_X, r.position.y + 200.0)
+## 기록 줄에 그릴 것이 있나 (글·표시·두루마리).
+static func shown(player: HeroData, stage_id: StringName, level: int) -> bool:
+	return line(player, stage_id, level) != "" or has_board(stage_id, level)
+
+
+## at = 줄의 왼쪽 밑줄.
+static func draw(c: CanvasItem, at: Vector2, player: HeroData, stage_id: StringName, level: int) -> void:
 	var text := line(player, stage_id, level)
 	if text != "":
 		UiStyle.text(c, UiStyle.BODY_FONT, at, text, PX, Color(UiStyle.GOLD, 0.9), -1, Color(0, 0, 0, 0.6), 3)

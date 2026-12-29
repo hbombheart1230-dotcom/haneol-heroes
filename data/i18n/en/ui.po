@@ -784,7 +784,7 @@ msgstr "Choose Hero"
 
 #: scripts/ui/stage_select.gd:287
 msgid "다른 영웅의 전장으로"
-msgstr "Fight on other heroes' ground"
+msgstr "Other heroes' battles"
 
 #: scripts/ui/story_intro.gd:200 scripts/ui/tutorial_overlay.gd:126
 msgid "건너뛰기"

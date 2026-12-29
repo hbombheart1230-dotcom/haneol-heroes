@@ -1,14 +1,12 @@
 extends GdUnitTestSuite
 ## 모든 메뉴 화면의 글 자리 (12-24 메뉴 훑기): 한국어·영어 × 폰·폴드 바깥·폴드 안쪽·태블릿에서 화면마다 진짜 그리기를 한 번 하고,
-## 그려진 글이 칸보다 길어 잘리거나, 화면·제 판 밖으로 나가거나, 서로 겹치거나, 톱니에 닿거나, 영어 화면에 한글이 남지 않는지 (tools/ui/menu_check.gd).
+## 그려진 글이 칸보다 길어 잘리거나, 화면·제 판 밖으로 나가거나, 서로 겹치거나, 톱니에 닿거나, 영어 화면에 한글이 남지 않는지,
+## 읽는 글이 본문 28·덧글 24보다 작지 않은지 (12-29, UiStyle.BODY_PX·NOTE_PX) (tools/ui/menu_check.gd).
 
 const State := preload("res://tools/ui/menu_state.gd")
 const Scenes := preload("res://tools/ui/menu_scenes.gd")
 const Play := preload("res://tools/ui/menu_scenes_play.gd")
 const Check := preload("res://tools/ui/menu_check.gd")
-
-## 글자 크기 기준까지 지키는 화면 (12-29: 다 고치면 모든 화면으로).
-const READABLE: Array[String] = ["stage_", "expedition"]
 
 
 func before_test() -> void:
@@ -37,8 +35,7 @@ func _problems(ids: Array[String], lang: String, sizes: Array = State.SIZES.keys
 			if log.is_empty():
 				bad["%s: 아무 글도 안 그려짐" % id] = size_name
 			var found := Check.run(log, Vector2(sv.size), Check.has_gear(sv))
-			if READABLE.any(func(p: String) -> bool: return id.begins_with(p)):
-				found.append_array(Check.small(log))
+			found.append_array(Check.small(log))
 			for f in found:
 				if f["hard"]:
 					var key := "%s | %s | %s | %s" % [f["kind"], id, f["text"], f["detail"]]

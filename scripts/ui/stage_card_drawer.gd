@@ -8,20 +8,32 @@ extends RefCounted
 ## 상태 s·도장 먹 stamp은 고른 난이도로 본 것 (StageSelect.shown_state·DifficultyLook.stamp_ink, 사용자 12-08).
 
 const INK_RED := Color(0.66, 0.12, 0.1)
-## 그림 폭과 글 왼쪽 (패 왼쪽에서). 글은 덧글 한 줄 · 이름 · 풀이 두 줄까지 · 기록 한 줄 (밑줄 높이는 core 위에서).
+## 그림 폭과 글 왼쪽 (패 왼쪽에서). 글은 덧글 한 줄 · 이름 · 풀이 두 줄까지 · 기록 한 줄, 한 묶음으로 세로 가운데 (base_y).
 const ART_W := 178.0
 const TEXT_X := 14.0 + ART_W + 22.0
 const NAME_PX := 54
-const NOTE_Y := 36.0
-const NAME_Y := 88.0
-const LINE_Y := 124.0
+## 글 묶음의 줄 간격 (밑줄에서 다음 밑줄): 맨 위 → 덧글 → 이름 → 풀이 → 둘째 줄, 마지막 풀이 → 기록, 맨 아래 여백.
+const HEAD_UP := 19.0
+const NAME_STEP := 52.0
+const LINE_GAP := 43.0
 const LINE_STEP := 32.0
+const RECORD_STEP := 40.0
+const FOOT := 8.0
+const STATE_UP := 20.0  ## 출전 단추·도장을 칸 가운데에서 올리는 만큼 (아래 지도 칸 점·글 자리)
 
 
 ## 순수: 패 안에서 글·도장·단추가 쓰는 자리 — 폭은 그대로, 높이는 CARD_H, 세로 가운데. 두 번 불러도 같다.
 static func core(card: Rect2) -> Rect2:
 	var h := minf(card.size.y, StageSelect.CARD_H)
 	return Rect2(card.position.x, roundf(card.get_center().y - h * 0.5), card.size.x, h)
+
+
+## 순수: 풀이가 lines줄이고 기록 줄이 있거나 없을 때 [덧글, 이름, 풀이 첫 줄, 기록]의 밑줄 y — 묶음이 r의 세로 가운데.
+static func base_y(r: Rect2, lines: int, record: bool) -> PackedFloat32Array:
+	var last := NAME_STEP + LINE_GAP + LINE_STEP * (maxi(lines, 1) - 1)
+	var h := HEAD_UP + last + (RECORD_STEP if record else 0.0) + FOOT
+	var y := roundf(r.get_center().y - h * 0.5 + HEAD_UP)
+	return PackedFloat32Array([y, y + NAME_STEP, y + NAME_STEP + LINE_GAP, y + last + RECORD_STEP])
 
 
 ## 순수: 크기 ts의 그림에서 칸 box를 꽉 채우게 잘라 쓸 자리 (비율 그대로, focus = 가운데로 둘 곳 0~1).
@@ -57,10 +69,6 @@ static func draw(c: CanvasItem, r: Rect2, owner: HeroData, player: HeroData, p: 
 	var col := UiStyle.GOLD if lit else Color(UiStyle.PAPER, 0.45)
 	var room := r.end.x - 150.0 - x  # 오른쪽 이김 도장·칸 앞까지 (맨 윗줄은 도장보다 위라 패 끝까지)
 	var head_line := Loc.t("%d번째 전장%s") % [i + 1, "  ·  " + Loc.t(year) if year != "" else ""]
-	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x, r.position.y + NOTE_Y), head_line, UiStyle.NOTE_PX,
-		Color(UiStyle.PAPER, 0.7 if lit else 0.4), -1, Color(0, 0, 0, 0.6), 3)
-	UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(x, r.position.y + NAME_Y), title if title != "" else "· · ·",
-		UiStyle.fit_px(UiStyle.TITLE_FONT, title, NAME_PX, room, UiStyle.HEAD_PX), col, -1)
 	var line := ""  # 이름 아래 풀이 (두 줄까지)
 	var ink := Color(UiStyle.PAPER, 0.8 if lit else 0.6)
 	if s == CampaignProgress.State.LOCKED:  # 왜 잠겼는지 카드에 바로 (고른 난이도에서 닫힌 패는 그 까닭)
@@ -71,18 +79,22 @@ static func draw(c: CanvasItem, r: Rect2, owner: HeroData, player: HeroData, p: 
 		ink = Color(UiStyle.GOLD, 0.9)
 	elif st and st.subtitle != "":
 		line = st.entry_line(player.display_name if player else owner.display_name).split("\n")[0]
-	if line != "":
-		var got := UpgradeCards.wrap_fit(UiStyle.BODY_FONT, line, UiStyle.BODY_PX, room, 2, UiStyle.NOTE_PX)
-		for k in got[0].size():
-			UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x, r.position.y + LINE_Y + k * LINE_STEP), got[0][k], got[1], ink, -1, Color(0, 0, 0, 0.6), 3)
-	StageCardRecord.draw(c, r, player, slot.id, level)  # 고른 난이도의 가장 빠른 시간·인장·두루마리 (12-08)
+	var got := UpgradeCards.wrap_fit(UiStyle.BODY_FONT, line, UiStyle.BODY_PX, room, 2, UiStyle.NOTE_PX) if line != "" else [[], 0]
+	var ys := base_y(r, got[0].size(), StageCardRecord.shown(player, slot.id, level))
+	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x, ys[0]), head_line, UiStyle.NOTE_PX,
+		Color(UiStyle.PAPER, 0.7 if lit else 0.4), -1, Color(0, 0, 0, 0.6), 3)
+	UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(x, ys[1]), title if title != "" else "· · ·",
+		UiStyle.fit_px(UiStyle.TITLE_FONT, title, NAME_PX, room, UiStyle.HEAD_PX), col, -1)
+	for k in got[0].size():
+		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x, ys[2] + k * LINE_STEP), got[0][k], got[1], ink, -1, Color(0, 0, 0, 0.6), 3)
+	StageCardRecord.draw(c, Vector2(x, ys[3]), player, slot.id, level)  # 고른 난이도의 가장 빠른 시간·인장·두루마리 (12-08)
 	if seal:
 		StageCardSeal.draw(c, r, seal, seal_pressed, LookTier.of(player.id) if player else 0, stamp, shut)
 	else:
 		_draw_state(c, Rect2(r.end.x - 140, r.position.y + 40, 120, r.size.y - 80), s, stamp)
 		StageCardTier.draw_pips(c, r, i + 1, lit)  # 지도 칸 1·2·3
 	if glow >= 0.0 and start:
-		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(r.end.x - 140, r.position.y + 68), "여기서 시작", UiStyle.NOTE_PX,
+		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(r.end.x - 140, r.position.y + 46), "여기서 시작", UiStyle.NOTE_PX,
 			Color(UiStyle.GOLD, 0.6 + 0.4 * glow), 120, Color(0, 0, 0, 0.7), 4)
 
 
@@ -99,9 +111,9 @@ static func record_line(player: HeroData, id: StringName) -> String:
 
 
 static func _draw_state(c: CanvasItem, r: Rect2, s: CampaignProgress.State, stamp: Color = INK_RED) -> void:
-	var ctr := r.get_center()
+	var ctr := r.get_center() - Vector2(0, STATE_UP)
 	if s != CampaignProgress.State.OPEN:
-		ctr.y -= 12.0  # 도장·"잠김" 글이 아래 칸 점에 닿지 않게
+		ctr.y -= 6.0  # 도장·"잠김" 글이 아래 칸 점에 닿지 않게
 	match s:
 		CampaignProgress.State.CLEARED:  # 인주 도장
 			c.draw_rect(Rect2(ctr - Vector2(46, 46), Vector2(92, 92)), Color(stamp, 0.9))
