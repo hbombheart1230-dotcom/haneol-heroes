@@ -164,7 +164,7 @@ static func _victory_lines(hud: Hud, cv: CanvasItem, panel: Rect2) -> void:
 				var k := clampf(float(Time.get_ticks_msec() - hud.look_at_ms) / 1200.0, 0.0, 1.0)
 				var e := 1.0 - pow(1.0 - k, 3.0)
 				y -= 10.0 * (1.0 - e)
-				UiStyle.text(cv, UiStyle.TITLE_FONT, Vector2(cx, y), hud.look_line, mini(30, row_cap), Color(UiStyle.GOLD, e), w, Color(0, 0, 0, 0.7 * e), 4)
+				UiStyle.text(cv, UiStyle.TITLE_FONT, Vector2(cx, y), hud.look_line, UiStyle.shrink_px(UiStyle.TITLE_FONT, hud.look_line, mini(30, row_cap), w - 48.0), Color(UiStyle.GOLD, e), w, Color(0, 0, 0, 0.7 * e), 4)
 				if not has_title:  # 칭호와 함께면 자리가 좁아 금선이 단추 위에 얹힌다
 					UiStyle.gold_rule(cv, Vector2(panel.get_center().x, y + 16.0), w * 0.3 * e, e)
 			"stage":
