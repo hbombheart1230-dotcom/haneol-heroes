@@ -190,8 +190,7 @@ func _on_skill_started(slot: SkillCaster.Slot, _d: SkillDef) -> void:
 	if def and def.sfx != &"":
 		play(def.sfx, 0.0)
 	else:
-		var blade := player.hero.tap_cast_sfx if slot == SkillCaster.Slot.TAP and player and player.hero else &"slash"
-		play(&"counter" if slot == SkillCaster.Slot.COUNTER else blade, 0.0)
+		play(&"counter" if slot == SkillCaster.Slot.COUNTER else &"slash", 0.0)
 
 
 ## 기술이 끝난 때 (한 번에 치는 기술은 누른 틀과 같음): 시전 흔들림·결정타 국악·반격 연출. 소리는 맞는 소리만 남긴다.

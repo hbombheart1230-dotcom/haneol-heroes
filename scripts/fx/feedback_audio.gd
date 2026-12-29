@@ -144,7 +144,7 @@ static func play_hit(f: Feedback, amount: int) -> void:
 		for kind in f.hit_layers():
 			f.play(kind)
 	if parts & 2:
-		f.play(&"confirm_big", f.feel.big_hit_sfx_gap)
+		f.play(&"confirm_big", 0.08)
 		var g := f.feel.impact_data().big_hit_gugak  # 국악 덧소리는 결정타에 몰아준다 (ImpactFeelData, 기본 없음)
 		if g != &"":
 			f.play(g, 0.12)
