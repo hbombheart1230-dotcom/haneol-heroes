@@ -16,9 +16,9 @@ const TEXT_PX := 44
 @export var pillar_height: float = 420.0
 @export var pillar_width: float = 46.0
 @export var land_time: float = 0.6
-## 국악 소리: 일반 보상(떨어질 때·먹을 때) = 방울, 강화 고르기는 부르는 쪽이 북(일반)·징(큰 변형)을 넘긴다.
+## 국악 소리: 일반 보상(떨어질 때·먹을 때) = 없음 (방울은 사용자 37이 뺌), 강화 고르기는 부르는 쪽이 북(일반)·징(큰 변형)을 넘긴다.
 ## 같은 소리가 이 간격(실제 초)보다 자주 나면 생략 (연속으로 떨어져도 타격음을 덮지 않게).
-@export var reward_sfx: StringName = &"gugak_bang"
+@export var reward_sfx: StringName = &""
 @export var sfx_gap: float = 0.25
 
 var _fx: Array[Dictionary] = []

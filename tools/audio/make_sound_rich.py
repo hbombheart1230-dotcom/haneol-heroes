@@ -16,7 +16,7 @@ import numpy as np
 import soundfile as sf
 
 sys.path.insert(0, os.path.dirname(__file__))
-from make_gugak_synth import RATE, buk, env, jing, lowpass, pyeon, t_axis, bang  # noqa: E402
+from make_gugak_synth import RATE, buk, env, jing, lowpass, pyeon, t_axis  # noqa: E402
 from prepare_audio import ROOT, load_mono, slow  # noqa: E402
 
 OUT = os.path.join(ROOT, "assets", "audio", "sfx_rich")
@@ -111,8 +111,6 @@ def synth(kind: str, arg: float) -> np.ndarray:
         return buk(arg)
     if kind == "gugak_pyeon":
         return pyeon(arg)
-    if kind == "gugak_bang":
-        return bang(arg, 3)
     raise SystemExit(f"모르는 합성 종류: {kind}")
 
 

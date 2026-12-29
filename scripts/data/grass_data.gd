@@ -19,7 +19,7 @@ extends StageHazardData
 ## 풀포기 수 (반지름 100px당).
 @export var blades_per_100: float = 14.0
 @export var rustle_sfx: StringName = &"w_brush"
-@export var ambush_sfx: StringName = &"gugak_bang"
+@export var ambush_sfx: StringName = &""
 @export var ambush_color: Color = Color(1.0, 0.82, 0.3)
 @export var ambush_word: String = "기습"
 
