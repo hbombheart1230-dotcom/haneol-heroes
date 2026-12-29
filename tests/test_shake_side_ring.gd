@@ -179,3 +179,29 @@ func test_hero_and_own_rings_are_left_alone() -> void:
 		for age: float in [0.0, 1.0, 2.0]:
 			o._age = age
 			assert_bool(BossShake.spent(o, big)).is_false()
+
+
+## 진짜 넓게 4장 (바깥 띠): 떨치는 거리 밖 230px의 대장은 띠에도 0.25초까지만 맞고, 같은 거리의 졸병은 계속. 떨치기(tick)가 돌아도 고리는 남는다.
+func test_the_wide_band_stops_on_the_boss_but_not_on_grunts() -> void:
+	var now := [10.0]
+	EnemyAttack.clock = func() -> float: return now[0]
+	_enemy(Vector2(300, 0))
+	var g := _count(_enemy(Vector2(300, -230)))
+	var big := _enemy(Vector2(300, 230), 3)
+	var b := _count(big)
+	var s := _skill(true)
+	s.radius = SEJONG.kit.tap.radius
+	s.wide_px = 96.0
+	_cast(Vector2.ZERO, s)
+	var o := _ring()
+	var early := [0, 0]
+	for i in 120:
+		_run(DT)
+		now[0] += DT
+		BossShake.tick(big)
+		if i == 44:
+			early = [b[0], g[0]]
+	assert_bool(is_instance_valid(o) and not o.is_queued_for_deletion()).is_true()
+	assert_int(early[0]).is_between(1, 4)
+	assert_int(b[0]).is_equal(early[0])
+	assert_int(g[0]).is_greater(int(early[1]) + 3)
