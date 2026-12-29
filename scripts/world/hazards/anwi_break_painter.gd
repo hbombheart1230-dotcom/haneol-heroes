@@ -66,13 +66,14 @@ func _place() -> void:
 		var h: Array = _hits[n]
 		if show.u <= (h[1] if h[3] < 0 else d.salvos[h[3]]) or show.u == INF:
 			bows.bursts[n][0] = view().position + h[0]
+			bows.bursts[n][2] = 0.0 if bows.covers(bows.bursts[n][0]) else h[2]  # 영웅이 배 쪽으로 달려가 우리 배 위가 된 자리에는 안 터진다
 			if h[3] >= 0:
 				bows.shots[h[3]][3] = bows.bursts[n][0]
 
 
 func paint(part: int) -> void:
 	reds.look()
-	bows.view = view()
+	bows.follow(view())
 	_place()
 	if part != AllyShow.Part.FIRE:
 		bows.ships()
@@ -85,7 +86,7 @@ func paint(part: int) -> void:
 	if reds.tops(part):
 		for n in _hits.size():
 			var h: Array = _hits[n]
-			if h[3] < 0 or show.u >= h[1]:
+			if h[3] < 0 or show.u >= h[1] or bows.bursts[n][2] <= 0.0:
 				continue
 			var s: Array = bows.shots[h[3]]
 			if show.u >= s[2]:

@@ -76,7 +76,7 @@ func paint(part: int) -> void:
 	var v := view()
 	_o = v.position
 	_size = v.size
-	bows.view = v
+	bows.follow(v)
 	reds.look()
 	if part != AllyShow.Part.FIRE:
 		_char()
