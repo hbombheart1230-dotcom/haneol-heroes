@@ -154,7 +154,8 @@ func test_cracks_run_to_the_feet() -> void:
 func test_one_tall_stroke_leads_the_bunch() -> void:
 	for c: Array in [[210.0, 140.0, 1.0], [150.0, 90.0, -1.0], [95.0, 70.0, 1.0]]:
 		for run in 40:
-			var got := GwGroundBurst.bunch_strokes(c[0], c[1], c[2], run).filter(func(s: GwGroundBurst.Stroke) -> bool: return not s.crumb)
+			var got := GwGroundBurst.bunch_strokes(c[0], c[1], c[2], run)
+			assert_int(got.size()).is_equal(5)
 			var highs := got.map(func(s: GwGroundBurst.Stroke) -> float: return s.high)
 			highs.sort()
 			assert_float(highs[-1]).is_greater(float(highs[-2]) * 1.1)

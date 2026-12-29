@@ -2,7 +2,8 @@ class_name GwGroundBurst
 extends Node2D
 ## 금에서 터져 나오는 흙 (37, 사용자 "땅 솟아오르는건 아직도 영 이상하다"): 땅은 들어올리지 않는다. 벌어진 금에서 흙과 돌(나무 갑판은 나무 부스러기)이
 ## 붓 획처럼 치솟았다가 끝부터 부서져 떨어진다. 색은 그 자리 바닥색 (gw_ground_burst). 그물 하나, 그리기 하나, 몸 아래 층. 그림뿐, 판정은 부르는 쪽.
-## bunch = 솟는 바위: 적의 발밑에서 한 다발만 높고 굵게 · along = 짝패 무너지는 땅: 갈라진 땅의 온 금에서 낮게.
+## bunch = 솟는 바위: 적의 발밑에서 다섯 획, 하나만 높고 굵게 · along = 짝패 무너지는 땅: 판정의 판마다 두 획씩, 그 판이 때리는 때에 낮게.
+## 획은 셀 수 있을 만큼만 (메인 12-29 "디테일"): 금 · 옥새 · 먼지의 모습과 양은 그대로 둔다.
 
 const SHADER := preload("res://shaders/gw_ground_burst.gdshader")
 const HIGH := 400.0  ## 색에 담는 키 · 너비 · 때의 끝 (셰이더의 HIGH · WIDE · LATE)
@@ -10,12 +11,14 @@ const WIDE := 130.0
 const LATE := 0.4
 const STEPS := 7     ## 획 하나의 마디
 const GONE := 0.48   ## 다 부서지는 때 (초)
-const SNAP := 0.08   ## 짝패: 뇌진격이 닿고 금이 좁아졌다가 터지는 때
 ## 솟는 바위의 다발 [뿌리의 옆 몫, 키 몫, 너비 px, 기울기 (라디안, + = 큰 획이 서는 쪽)]: 하나가 높고, 나머지는 저마다 다르다. 뒤엣것부터.
 const BUNCH: Array[Array] = [[0.0, 0.62, 104.0, -0.04], [-0.5, 0.72, 96.0, -0.46], [0.42, 1.0, 122.0, 0.36], [-1.0, 0.34, 66.0, -1.0],
-	[1.0, 0.44, 78.0, 0.92], [-0.25, 0.36, 84.0, -0.26], [0.55, 0.38, 80.0, 0.5]]
+	[1.0, 0.44, 78.0, 0.92]]
 const TALL := 1.75   ## 가장 높은 획 = 적의 키의 이만큼
-const TUFTS := 24    ## 짝패: 금 위에서 터지는 자리 수 (자리마다 획 둘셋)
+const EACH := 2      ## 짝패: 판 하나에 획 수 (판 다섯)
+const LOW := 150.0   ## 짝패: 획의 키와 너비 (px)
+const BROAD := 80.0
+const BEAT_SIZE: Array[float] = [0.8, 0.95, 1.15]  ## 박자마다 커진다 (판정의 판과 같은 차례)
 
 var life := GONE + 0.1
 var _t := 0.0
@@ -30,16 +33,14 @@ class Stroke extends RefCounted:
 	var tilt: float
 	var when := 0.0
 	var bend := 0.0
-	var crumb := false
 
-	func _init(p_root: Vector2, p_high: float, p_wide: float, p_tilt: float, p_when: float = 0.0, p_bend: float = 0.0, p_crumb: bool = false) -> void:
+	func _init(p_root: Vector2, p_high: float, p_wide: float, p_tilt: float, p_when: float = 0.0, p_bend: float = 0.0) -> void:
 		root = p_root
 		high = p_high
 		wide = p_wide
 		tilt = p_tilt
 		when = p_when
 		bend = p_bend
-		crumb = p_crumb
 
 
 ## 솟는 바위: 원점 = 발밑, tall = 적의 키, hold = 맞는 자리의 끝, side = 큰 획이 기우는 쪽. 바닥색은 fx의 무대에서 at 자리 것.
@@ -57,22 +58,18 @@ static func bunch_strokes(tall: float, hold: float, side: float, seed: int) -> A
 		var root := Vector2(float(b[0]) * side * foot, rng.randf_range(-7.0, 7.0) + 9.0 * absf(b[0]))
 		out.append(Stroke.new(root, minf(tall * TALL * float(b[1]) * rng.randf_range(0.92, 1.08), HIGH), b[2], float(b[3]) * side + rng.randf_range(-0.08, 0.08),
 			rng.randf_range(0.0, 0.02) if float(b[1]) < 1.0 else 0.0, rng.randf_range(0.05, 0.3)))
-	for i in 11:
-		var tilt := rng.randf_range(-1.0, 1.0)
-		out.append(Stroke.new(Vector2(tilt * foot * 0.6, 0.0), rng.randf_range(90.0, 170.0), rng.randf_range(8.0, 17.0), tilt, rng.randf_range(0.01, 0.05), 0.0, true))
 	return out
 
 
-## 짝패 무너지는 땅: ground의 금들이 벌어지고 그 온 금에서 낮게 터진다. at = 뇌진격이 닿은 자리 (세계 좌표). 땅이 이미 걷혔으면 아무 일도 안 한다.
+## 짝패 무너지는 땅: ground의 금에서 낮게 터진다. at = 뇌진격이 닿은 자리 (세계 좌표). 땅이 이미 걷혔으면 아무 일도 안 한다.
 static func along(fx: Node, ground: GwQuakeGround, at: Vector2, plates: Array[BrokenGround.Plate]) -> GwGroundBurst:
 	if ground == null:
 		return null
-	ground.burst(at, BrokenGround.REACH, SNAP, BrokenGround.FALL_AT, BrokenGround.DOWN_AT, fx)
 	var g := _make(mesh(field_strokes(ground.reach, at - ground.center, plates, VfxRng.i()), true), fx, ground.center)
 	var m := ground.material as ShaderMaterial
 	for k: String in ["seed", "loose"]:
 		g._mat.set_shader_parameter(k, m.get_shader_parameter(k))
-	g.life = SNAP + GONE + 0.15
+	g.life = BrokenGround.WAVE + GONE + 0.1
 	ground.get_parent().add_child(g)
 	g.z_as_relative = ground.z_as_relative
 	g.z_index = ground.z_index
@@ -81,25 +78,23 @@ static func along(fx: Node, ground: GwQuakeGround, at: Vector2, plates: Array[Br
 	return g
 
 
-## 맞는 땅 (갈라진 땅 안, 친 자리에서 REACH 안)에 고르게 흩은 자리마다 획 둘셋: 큰 것 하나에 작은 것이 붙는다. 셰이더가 뿌리를 가장 가까운 금으로 옮긴다.
+## 판마다 EACH 획: 판의 가운데 양옆, 그 판이 때리는 때에. 갈라진 땅 안이고 친 자리에서 REACH 안. 셰이더가 뿌리를 가장 가까운 금으로 옮긴다.
 static func field_strokes(reach: float, from: Vector2, plates: Array[BrokenGround.Plate], seed: int) -> Array[Stroke]:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed
 	var out: Array[Stroke] = []
-	var turn := rng.randf() * TAU
-	for i in TUFTS:
-		var p := Vector2.from_angle(turn + i * 2.4) * reach * 0.84 * sqrt((i + 0.6) / TUFTS)
-		if plates.is_empty() or p.distance_to(from) > BrokenGround.REACH - 30.0:
-			continue
-		var away := clampf((p - from).x / 220.0, -1.0, 1.0)
-		var big := rng.randf_range(0.6, 1.2)
-		var n := rng.randi_range(2, 3)
-		for j in n:
-			var k := 1.0 if j == 0 else rng.randf_range(0.4, 0.68)
-			var off := Vector2(rng.randf_range(-24.0, 24.0), rng.randf_range(-8.0, 8.0)) if j > 0 else Vector2.ZERO
-			out.append(Stroke.new(p + off, 145.0 * big * k, 74.0 * big * lerpf(1.0, k, 0.6), away * 0.45 + rng.randf_range(-0.45, 0.45), SNAP + rng.randf_range(0.0, 0.03), rng.randf_range(0.0, 0.2)))
-		if i % 2 == 0:
-			out.append(Stroke.new(p, rng.randf_range(80.0, 140.0), rng.randf_range(8.0, 15.0), away * 0.5 + rng.randf_range(-0.6, 0.6), SNAP + rng.randf_range(0.0, 0.04), 0.0, true))
+	for plate in plates:
+		for i in EACH:
+			var off := plate.way.orthogonal() * (1.0 if i == 0 else -1.0) * plate.size * rng.randf_range(0.4, 0.6) + plate.way * plate.size * rng.randf_range(-0.4, 0.4)
+			var p := plate.at
+			for k: float in [1.0, 0.6, 0.3]:
+				var there := plate.at + off * k
+				if there.length() < reach * 0.84 and there.distance_to(from) < BrokenGround.REACH - 30.0 and BrokenGround.owner(plates, there) == plate:
+					p = there
+					break
+			var big := BEAT_SIZE[plate.beat] * (1.0 if i == 0 else 0.72) * rng.randf_range(0.92, 1.05)
+			var away := clampf((p - from).x / 220.0, -1.0, 1.0)
+			out.append(Stroke.new(p, LOW * big, BROAD * big, away * 0.5 + rng.randf_range(-0.35, 0.35), plate.when, rng.randf_range(0.0, 0.2)))
 	out.sort_custom(func(a: Stroke, b: Stroke) -> bool: return a.root.y < b.root.y)  # 먼 것부터
 	return out
 
@@ -146,13 +141,12 @@ static func mesh(strokes: Array[Stroke], snap: bool) -> ArrayMesh:
 		var s := strokes[i]
 		var tone := Color(s.high / HIGH, s.wide / WIDE, s.tilt / PI + 0.5, s.when / LATE)
 		var rnd := fposmod(i * 0.618 + s.wide * 0.37, 1.0)
-		var steps := 1 if s.crumb else STEPS
-		for j in steps + 1:
+		for j in STEPS + 1:
 			for x: float in [-1.0, 1.0]:
 				pts.append(Vector3(s.root.x, s.root.y, 0.0))
-				uvs.append(Vector2(float(j) / steps, x))
+				uvs.append(Vector2(float(j) / STEPS, x))
 				cols.append(tone)
-				more.append_array([rnd, 1.0 if s.crumb else 0.0, 1.0 if snap else 0.0, s.bend])
+				more.append_array([rnd, 0.0, 1.0 if snap else 0.0, s.bend])
 			if j > 0:
 				var n := pts.size() - 4
 				idx.append_array([n, n + 1, n + 3, n, n + 3, n + 2])

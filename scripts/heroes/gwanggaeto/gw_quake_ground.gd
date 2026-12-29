@@ -27,7 +27,6 @@ var _lean_at := -1.0  # 판이 한 곳(옥새)으로 기울기 시작한 때
 var _lean_time := 0.0
 var _lean_hard := 1.0
 var _keep := 0.0  # 짝패 무너지는 땅: 뇌진격을 기다리며 남는 시간 (다시 울려도 그대로)
-var _burst_at := -1.0  # 짝패의 뇌진격이 닿은 때 (_since)
 var _stay := 0.0  # 솟는 동안 더 버티는 시간 (그만둬도 남아서 천천히 걷힌다)
 
 
@@ -103,17 +102,6 @@ func keep(sec: float) -> void:
 	_keep = _since + maxf(sec, 0.0)
 
 
-## 짝패 무너지는 땅: 뇌진격이 at(세계 좌표)에 닿았다. 금이 좁아졌다가 snap초에 한 번에 벌어지고, shut~down초에 다물리며 땅이 한 번 꺼진다. 맞는 끝 far 안의 금만.
-func burst(at: Vector2, far: float, snap: float, shut: float, down: float, fx: Node) -> void:
-	_burst_at = _since
-	BrokenGroundFx._floor(material as ShaderMaterial, fx, center)  # 벌어진 금의 가장자리는 그 자리 바닥색
-	_stay = maxf(_since + down - HOLD, _stay)
-	var m := material as ShaderMaterial
-	for k: Array in [["burst_at", at - center], ["burst_reach", far], ["snap", snap], ["shut", shut], ["sunk", down]]:
-		m.set_shader_parameter(k[0], k[1])
-	_show()
-
-
 ## 기다림이 끝났다: 지금부터 보통처럼 걷힌다.
 func release() -> void:
 	if _keep > 0.0:
@@ -157,7 +145,6 @@ func _dress(stage: int, loose: bool = false) -> void:
 
 func beat(k: float) -> void:
 	_lean_at = -1.0
-	_burst_at = -1.0
 	_heave_at = -1.0  # 같은 자리에 새로 내리찍으면 앞의 솟음은 끝
 	_stay = 0.0
 	_from = front
@@ -189,7 +176,6 @@ func _show() -> void:
 	m.set_shader_parameter("beat_age", _ages)
 	m.set_shader_parameter("rest", _since)
 	m.set_shader_parameter("wave", wave())
-	m.set_shader_parameter("burst", _since - _burst_at if _burst_at >= 0.0 else -1.0)
 	m.set_shader_parameter("sink", _lean_hard * clampf((_since - _lean_at) / _lean_time, 0.0, 1.0) if _lean_at >= 0.0 else 0.0)
 	m.set_shader_parameter("spring", _since - _lean_at if _lean_at >= 0.0 else -1.0)
 	m.set_shader_parameter("hold", HOLD + maxf(_stay, _keep))

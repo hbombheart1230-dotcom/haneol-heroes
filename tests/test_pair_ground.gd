@@ -279,17 +279,18 @@ func test_the_spreading_ground_does_not_bend() -> void:
 		assert_bool(one.all(func(s: Vector3) -> bool: return s == Vector3.ZERO)).is_true()
 
 
-## 터지는 흙 (37): 뿌리는 모두 맞는 땅 안 (갈라진 땅 안이고 친 자리에서 REACH 안). 낮다: 솟는 바위의 절반이 안 된다.
+## 터지는 흙 (37): 셀 수 있을 만큼 (판마다 둘, 모두 열), 그 판이 때리는 때에. 뿌리는 모두 맞는 땅 안 (갈라진 땅 안이고 친 자리에서 REACH 안). 낮다.
 func test_the_burst_stays_on_the_ground_that_hits() -> void:
 	for from: Vector2 in [Vector2.ZERO, Vector2(-130, 50), Vector2(0, 260)]:
 		for run in 20:
-			var got := GwGroundBurst.field_strokes(270.0, from, BrokenGround.plan(270.0, from), run)
-			assert_int(got.size()).is_greater(20)
+			var plates := BrokenGround.plan(270.0, from)
+			var got := GwGroundBurst.field_strokes(270.0, from, plates, run)
+			assert_int(got.size()).is_equal(10)
 			for s in got:
 				assert_float(s.root.length()).is_less(270.0)
 				assert_float(s.root.distance_to(from)).is_less(BrokenGround.REACH)
-				if not s.crumb:
-					assert_float(s.high).is_less(180.0)
+				assert_float(s.high).is_less(185.0)
+				assert_float(s.when).is_equal(BrokenGround.owner(plates, s.root).when)
 	assert_array(GwGroundBurst.field_strokes(270.0, Vector2(590, 0), BrokenGround.plan(270.0, Vector2(590, 0)), 1)).is_empty()
 
 

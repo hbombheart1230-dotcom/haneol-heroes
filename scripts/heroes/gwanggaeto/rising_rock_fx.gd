@@ -13,10 +13,7 @@ const SHIFT := 1600.0  ## 다시 고른 자리로 금이 옮겨 가는 빠르기
 const MIN_CRACKS := 5
 const JOINTS := 7
 const CRACK_W := 46.0
-const GAPE := 1.3  ## 솟는 순간 금의 밑동이 이만큼 더 벌어진다 (몫): 흙이 그 틈에서 터져 나온다
-const PINCH := 0.08  ## 터지기 바로 앞, 금이 숨을 멈춘 듯 좁아지는 시간 (초)
-const THREAD := 0.35  ## 그때 남는 굵기 (몫)
-const SNAP := 0.03   ## 벌컥 벌어지는 시간 (초)
+const GAPE := 1.5  ## 솟는 순간 금의 밑동이 이만큼 더 벌어진다 (몫): 흙이 그 틈에서 터져 나온다
 const LEAST := 92.0
 const PUSH := 28.0  ## 솟는 바위가 맞은 적의 몸을 받쳐 올리는 높이 (px, 그림만: 자리와 판정은 땅 그대로)
 const THIN := 0.3   ## 바위 앞의 흙먼지는 이만큼만 남는다 (졸병은 바위가 먼지에 묻혔다, 메인 12-27)
@@ -182,7 +179,7 @@ func _draw() -> void:
 	if fade <= 0.0:
 		return
 	var tint := Color(data.tint, data.tint.a * fade)
-	var gape := GAPE * clampf((_t - gather) / SNAP, 0.0, 1.0) if _slabs else (THREAD - 1.0) * smoothstep(gather - PINCH, gather - PINCH * 0.25, _t)
+	var gape := GAPE * clampf((_t - gather) / UP, 0.0, 1.0) if _slabs else 0.0
 	var s := BrushStrip.new()
 	for pts in _paths:
 		_strip(s, pts, k, tint, gape)
@@ -198,7 +195,7 @@ func _strip(s: BrushStrip, pts: PackedVector2Array, k: float, tint: Color, gape:
 		var f := minf(float(i), shown)
 		var j := clampi(int(f), 0, segs - 1)
 		var at := pts[j].lerp(pts[j + 1], f - j)
-		var n := (pts[j + 1] - pts[j]).normalized().orthogonal() * CRACK_W * 0.5 * lerpf(0.55, 1.0, f / segs) * (1.0 + gape * (smoothstep(0.45, 1.0, f / segs) if gape > 0.0 else 1.0))
+		var n := (pts[j + 1] - pts[j]).normalized().orthogonal() * CRACK_W * 0.5 * lerpf(0.55, 1.0, f / segs) * (1.0 + gape * smoothstep(0.55, 1.0, f / segs))
 		s.pair(at - n, at + n, 1.0 - f / segs, tint, tint)
 		if float(i) >= shown:
 			break
