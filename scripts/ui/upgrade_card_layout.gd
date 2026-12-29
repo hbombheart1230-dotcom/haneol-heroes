@@ -72,7 +72,7 @@ static func rows(c: UpgradeCards, u: UpgradeDef, r: Rect2) -> Array[Dictionary]:
 		parts = [[Role.SKILL, " + ".join(both), UiStyle.BODY_FONT, c.skill_px, UiStyle.PAPER, 1]]
 	if FormPairArt.special(u):
 		parts.append_array([[Role.NAME, FormPairArt.name_of(u), UiStyle.TITLE_FONT, d.pair_name_px, UiStyle.GOLD, 1],
-			[Role.DESC, Loc.t(u.line), UiStyle.BODY_FONT, d.pair_line_px, UiStyle.PAPER, 2]])
+			[Role.DESC, Loc.t(u.line), UiStyle.BODY_FONT, d.pair_line_px, UiStyle.PAPER, 1]])
 	for p: Array in parts:
 		var fit := UpgradeCards.wrap_fit(p[2], p[1], p[3], r.size.x - 20.0, p[5])
 		if p[0] == Role.SKILL and FormPairArt.is_pair(u) and (fit[1] < d.pair_who_min_px or fit[0].size() > 1):

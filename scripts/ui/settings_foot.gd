@@ -7,7 +7,8 @@ extends RefCounted
 const PRIVACY_URL := "https://hbombheart1230-dotcom.github.io/haneol-heroes/"
 const PRIVACY := "개인정보처리방침"
 const H := 46.0
-const SIDE_W := 120.0
+const SIDE_W := 112.0
+const SHARE_W := 130.0
 const EDGE := 12.0
 const GAP := 6.0
 const CREDITS_PART := 0.42  # 가운데 자리에서 "만든 이들" 몫 (나머지는 글자가 긴 방침)
@@ -21,7 +22,7 @@ static func test_rect(p: Rect2) -> Rect2:
 
 
 static func share_rect(p: Rect2) -> Rect2:
-	return Rect2(p.end.x - EDGE - SIDE_W, _y(p), SIDE_W, H)
+	return Rect2(p.end.x - EDGE - SHARE_W, _y(p), SHARE_W, H)
 
 
 static func credits_rect(p: Rect2) -> Rect2:
@@ -39,7 +40,7 @@ static func _y(p: Rect2) -> float:
 
 ## 가운데 두 단추가 나눠 갖는 폭.
 static func _middle(p: Rect2) -> float:
-	return p.size.x - 2.0 * (EDGE + SIDE_W) - 3.0 * GAP
+	return p.size.x - 2.0 * EDGE - SIDE_W - SHARE_W - 3.0 * GAP
 
 
 ## 누른 자리의 단추를 한다. 했으면 true. 낮은 단추라 누르는 자리는 틈까지.

@@ -14,8 +14,8 @@ const NOTE_MIN := UiStyle.NOTE_PX
 const BODY_MIN := UiStyle.BODY_PX
 ## 시험판에만 있는 글은 옮기지 않아도 된다.
 const TEST_ONLY := ["출시판처럼"]
-## 변형·짝패의 한 줄: 손의 높이를 평소와 같게 (사용자 12-25 "너무 빽빽해") 문장이라도 덧글 크기까지는 봐준다.
-const TIGHT := ["upgrade_cards.gd"]
+## 패의 설명: 1초에 읽히게 줄 수를 안 늘린다 (12-29). 짧은 말(word)이 없는 긴 설명 몇 장은 그래서 이 크기까지 작다 (짧은 글이 생기면 올릴 것).
+const TIGHT := {"upgrade_cards.gd": 17}
 
 
 static func run(log: Array[Dictionary], vp: Vector2, gear: bool) -> Array[Dictionary]:
@@ -55,8 +55,7 @@ static func small(log: Array[Dictionary]) -> Array[Dictionary]:
 		if e["kind"] != "text" or _floating(e) or TEST_ONLY.any(func(t: String) -> bool: return String(e["text"]).begins_with(t)):
 			continue
 		var who: Script = e["owner"].get_script() if e["owner"] else null
-		var tight := who != null and TIGHT.has(who.resource_path.get_file())
-		var least := BODY_MIN if is_sentence(e["text"]) and not tight else NOTE_MIN
+		var least: int = TIGHT.get(who.resource_path.get_file() if who else "", BODY_MIN if is_sentence(e["text"]) else NOTE_MIN)
 		if e["px"] < least:
 			_add(out, "작은 글", e["text"], "%d < %d" % [e["px"], least])
 	return out

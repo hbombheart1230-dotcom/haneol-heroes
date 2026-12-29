@@ -13,8 +13,11 @@ const STATUS_BOTTOM := 74.0
 const STATUS_GAP := 84.0
 const STATUS_COUNT := 3
 const STATUS_SLOTS: Array[SkillCaster.Slot] = [SkillCaster.Slot.TAP, SkillCaster.Slot.DASH, SkillCaster.Slot.CHARGE]
+const HINTS: Array[String] = ["톡", "내닫아 치기", "꾹"]
 const HINT_DROP := 30.0  ## 그림 아래 끝 → 조작 글 바닥 줄 (사이에 패 점 한 줄, SkillStepMarks)
-const NAME_LINE := 24.0  ## 두 줄 이름 (영어) 줄 간격
+const NAME_W := 100.0  ## 나눌 수 없는 긴 한 낱말 이름 (영어 Constellation·Thunderquake)은 옆 이름에 안 닿게 이 폭까지 줄인다
+const NAME_MIN := 21
+const NAME_LINE := 24.0  ## 두 줄 이름 줄 간격
 const STEP_DROP := 5.5   ## 그림 아래 끝 → 패 점 줄 가운데
 
 
@@ -119,7 +122,7 @@ static func _draw_button(canvas: CanvasItem, controller: TouchController, sc: Sk
 
 ## 버튼 없이 제스처로 쓸 때: 오른쪽 아래에 기술 3개 쿨타임 (탭 / 튕기고 탭 / 꾹).
 static func _draw_status(canvas: CanvasItem, controller: TouchController, sc: SkillCaster, font: Font) -> void:
-	var hints := ["톡", "내닫아 치기", "꾹"]  # 둘째: 내닫기가 적에 닿으면 저절로 (DashAutoSkill)
+	var hints := HINTS  # 둘째: 내닫기가 적에 닿으면 저절로 (DashAutoSkill)
 	var size := controller.viewport_size()
 	var r := STATUS_R
 	for i in STATUS_COUNT:
@@ -139,15 +142,24 @@ static func _draw_status(canvas: CanvasItem, controller: TouchController, sc: Sk
 			_draw_face(canvas, def, def.color, c, r, false, 0.0)
 		else:
 			_draw_face(canvas, def, def.color, c, r, sc.is_ready(slot), sc.cooldown_ratio(slot))
-		var names := UpgradeCards.wrap_lines(font, def.display_name, UiStyle.NOTE_PX, STATUS_GAP - 4.0, 2)  # 영어만 두 줄
+		var names := name_lines(font, def.display_name)
 		for n in names.size():
-			_word(canvas, font, c + Vector2(0, -edge - 8 - (names.size() - 1 - n) * NAME_LINE), names[n], 0.95)
+			_word(canvas, font, c + Vector2(0, -edge - 8 - (names.size() - 1 - n) * NAME_LINE), names[n], 0.95, word_px(font, names[n]))
 		_word(canvas, font, c + Vector2(0, maxf(edge + 20.0, r + HINT_DROP)), hints[i], 0.8)
 
 
+## 순수: 이름을 단추 칸 안에서 두 줄까지 나눈 것 (맨 아래 줄이 단추 바로 위), 줄마다 글자 크기.
+static func name_lines(font: Font, s: String) -> PackedStringArray:
+	return UpgradeCards.wrap_lines(font, s, UiStyle.NOTE_PX, STATUS_GAP - 4.0, 2)
+
+
+static func word_px(font: Font, line: String) -> int:
+	return UiStyle.shrink_px(font, line, UiStyle.NOTE_PX, NAME_W, NAME_MIN)
+
+
 ## 단추 위 이름·아래 손짓 (가운데 맞춤, 먹 테: 밝은 바닥에서도 읽히게).
-static func _word(canvas: CanvasItem, font: Font, mid: Vector2, s: String, a: float) -> void:
-	UiStyle.text(canvas, font, mid - Vector2(70, 0), s, UiStyle.NOTE_PX, Color(1, 1, 1, a), 140.0, Color(0, 0, 0, 0.7), 4)
+static func _word(canvas: CanvasItem, font: Font, mid: Vector2, s: String, a: float, px: int = UiStyle.NOTE_PX) -> void:
+	UiStyle.text(canvas, font, mid - Vector2(70, 0), s, px, Color(1, 1, 1, a), 140.0, Color(0, 0, 0, 0.7), 4)
 
 
 ## 기술 얼굴: 아이콘이 있으면 아이콘(쿨타임은 위에서부터 어둡게 덮음), 없으면 색 원 + 부채꼴.
