@@ -175,6 +175,27 @@ func test_first_run_scene_carries_the_hint() -> void:
 		get_tree().paused = false
 
 
+## 덧글 크기로 두는 문장은 두 자리뿐: 영웅 카드 안 꼬리표, 구매 창 시험용 글. 같은 글이라도 카드 밖에서, 다른 글이면 카드 안에서도 걸린다.
+func test_only_two_sentences_may_be_note_size() -> void:
+	var sel: HeroSelect = auto_free(HeroSelect.new())
+	sel.size = Vector2(720, 1680)
+	add_child(sel)
+	var h := load("res://data/heroes/sejong.tres") as HeroData
+	var line := "순신으로 한산도를 깨면 열립니다"
+	sel.heroes = [h]
+	sel.locks = {"sejong": line}
+	var buy: PurchasePanel = auto_free(PurchasePanel.new())
+	var card := Rect2(sel.slot_rect(0).get_center(), Vector2(40, 20))
+	var row := func(owner: Object, text: String, r: Rect2) -> int:
+		var log: Array[Dictionary] = [{"kind": "text", "owner": owner, "text": text, "px": UiStyle.NOTE_PX, "rect": r, "base": r.end.y}]
+		return Check.small(log).size()
+	assert_int(row.call(sel, line, card)).is_equal(0)
+	assert_int(row.call(sel, line, Rect2(200, sel._vp().y - 50.0, 300, 24))).is_equal(1)
+	assert_int(row.call(sel, "다른 풀이 글은 걸려야 합니다", card)).is_equal(1)
+	assert_int(row.call(buy, PurchasePanel.TEST_NOTE, card)).is_equal(0)
+	assert_int(row.call(buy, "다른 풀이 글은 걸려야 합니다", card)).is_equal(1)
+
+
 func test_menus_korean(timeout := 240000) -> void:
 	assert_array(await _problems(Scenes.IDS, Loc.KO)).is_empty()
 
