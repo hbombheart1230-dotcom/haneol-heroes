@@ -29,6 +29,7 @@ var _away := PackedFloat32Array()  # 배마다 물러날 때 더 가는 거리 p
 var _left := PackedFloat32Array()  # 배마다 물러나기 시작한 때 (영웅이 올라오거나 지나쳐 가면 앞당겨진다)
 var _bare: Dictionary = {}  # 배 번호 → 물러나기 시작할 때 스러지는 뒤쪽이 보였나 (끌려 나가며 옅어진다)
 var _faint := PackedFloat32Array()  # 배마다 옅어지며 떠나는 몫 (0~1, 늘기만 한다)
+var _starts: Dictionary = {}  # 배가 걷힌 뒤 떠난 포탄의 자리 (떠날 때의 화면 가장자리 밖, 한 번 정하면 그대로)
 var _marks: Dictionary = {}  # 배가 물러나며 긁은 먼지의 자리 (한 번 정하면 그대로)
 
 
@@ -46,6 +47,7 @@ func reset(now: Rect2, warn_time: float) -> void:
 	_homes.clear()
 	_hulls.clear()
 	_marks.clear()
+	_starts.clear()
 	_bare.clear()
 	_away.resize(d.count())
 	_away.fill(0.0)
@@ -62,7 +64,7 @@ func follow(now: Rect2) -> void:
 		if not _homes.has(i) and show.u + warn >= d.late[i]:
 			_homes[i] = now
 			_hulls.clear()
-		if show.u < _left[i] and show.u >= _done(i) and (_hero_on(i) or _back_shows(i)):
+		if show.u < _left[i] and show.u >= d.late[i] + d.push_time - warn and (_back_shows(i) or show.u >= _done(i) and _hero_on(i)):
 			_left[i] = show.u
 			_hulls.clear()
 		if show.u >= _left[i] and not _bare.has(i):
@@ -126,36 +128,13 @@ func size_at(i: int) -> Vector2:
 	return size_of(d, i, home(i).size)
 
 
-## 들어온 몫: 0 = 화면 밖, 1 = 제자리. 끝에서 앞으로 밀렸다 선다 (1을 조금 넘었다 돌아옴). 물러날 때는 천천히 떼어져 빨라진다.
-static func pushed(b: AllyBowsData, i: int, u: float, warn_time: float) -> float:
-	var t := clampf((u + warn_time - b.late[i]) / maxf(b.push_time, 0.01), 0.0, 1.0) - 1.0
-	var out := 1.0 + (b.push_over + 1.0) * t * t * t + b.push_over * t * t
-	return out - 1.15 * pow(clampf((u - b.leave.x) / maxf(b.leave.y - b.leave.x, 0.01), 0.0, 1.0), 2.0)
-
-
-## 뱃머리 끝의 자리 (화면 가운데 기준 px, 그림의 오른쪽 변 가운데 높이).
+## 뱃머리 끝의 자리·그림 크기 (AllyBowsData).
 static func tip_at(b: AllyBowsData, i: int, u: float, warn_time: float, size: Vector2) -> Vector2:
-	return Vector2(b.side[i] * (0.5 - b.at[i].x * pushed(b, i, u, warn_time)), b.at[i].y) * size
+	return b.tip_at(i, u, warn_time, size)
 
 
-## 큰 기술 단추를 켠 설정에서 오른쪽 배들이 단추 뒤에 가리지 않게 (크기 몫, 붙잡는 위 끝의 화면 높이 몫). 끄면 크기 몫 1.
-static func right_fit(b: AllyBowsData, screen_h: float) -> Vector2:
-	if not GameSettings.skill_button_enabled:
-		return Vector2.ONE
-	var top := 1.0
-	var low := 0.0
-	for i in b.count():
-		if b.side[i] > 0:
-			var half := b.tall * b.scale[i] * 0.5
-			top = minf(top, 0.5 + b.at[i].y - half)
-			low = maxf(low, 0.5 + b.at[i].y + half + 0.03)  # 기운 밑동 몫
-	return Vector2(BigButtonRoom.fit(top, low, screen_h), top)
-
-
-## 뱃머리 그림의 크기 (px).
 static func size_of(b: AllyBowsData, i: int, size: Vector2) -> Vector2:
-	var high := b.tall * b.scale[i] * size.y
-	return Vector2(high * b.tex.get_width() / b.tex.get_height(), high)
+	return b.size_of(i, size)
 
 
 ## 배 i의 그림이 놓이는 틀: 원점 = 뱃머리 끝, x = 뱃머리 쪽 (왼쪽 배는 +x, 오른쪽 배는 거울).
@@ -174,11 +153,11 @@ func shown(i: int, u: float) -> float:
 
 func _stand(i: int, u: float, kick: float) -> Transform2D:
 	var at_home := home(i)
-	var over := maxf(pushed(d, i, u, warn) - 1.0, 0.0)  # 밀렸다 서는 동안 숙는다
+	var over := maxf(d.pushed(i, u, warn) - 1.0, 0.0)  # 밀렸다 서는 동안 숙는다
 	var ang := deg_to_rad(d.tilt_deg + d.lean[i] + d.dip_deg * minf(over * 14.0, 1.0) - d.recoil.z * kick)
 	var at := at_home.get_center() + tip_at(d, i, u, warn, at_home.size) + Vector2(d.side[i] * d.recoil.x * kick, 0.0)
 	var xf := Transform2D(0.0, Vector2(-d.side[i], 1.0), 0.0, at) * Transform2D(ang, Vector2.ZERO)
-	var fit := right_fit(d, show.get_viewport_rect().size.y) if d.side[i] > 0 else Vector2.ONE
+	var fit := d.right_fit(show.get_viewport_rect().size.y) if d.side[i] > 0 else Vector2.ONE
 	if fit.x >= 1.0:
 		return xf
 	var pin := at_home.position + at_home.size * Vector2(1.0, fit.y)  # 오른쪽 가장자리·맨 윗배의 위 끝을 붙잡고 묶음째 줄인다
@@ -205,13 +184,33 @@ func kick_of(i: int, u: float) -> float:
 	var kick := 0.0
 	for s: Array in shots:
 		var age: float = u - s[2]
-		if s[0] == i and age >= 0.0:
+		if s[0] == i and age >= 0.0 and not late_shot(s):
 			kick = maxf(kick, minf(age / 0.03, 1.0) * pow(maxf(1.0 - age / maxf(d.recoil.y, 0.01), 0.0), 1.6) * minf(s[4], 1.0))
 	return kick
 
 
+## 배가 걷히기 시작한 뒤에 쏠 포인가 (포구 불·연기 없이 포탄만, 닿는 때와 자리는 그대로).
+func late_shot(s: Array) -> bool:
+	return _bare.get(s[0], false) and s[2] > _left[s[0]]
+
+
+## 배가 걷힌 뒤의 포탄이 떠나는 자리: 배가 서 있던 포구, 화면 안이면 배가 물러난 쪽 가장자리 밖.
+func _beyond(s: Array) -> Vector2:
+	var key := Vector3(s[0], s[1], s[2])
+	if _starts.has(key):
+		return _starts[key]
+	var at := _stand(s[0], d.leave.x, 0.0) * ((d.guns[s[1] % d.guns.size()] - Vector2(1.0, 0.5)) * size_at(s[0]))
+	if view.grow(CLEAR).has_point(at):
+		at.x = view.end.x + CLEAR if d.side[s[0]] > 0 else view.position.x - CLEAR
+	if show.u >= s[2]:
+		_starts[key] = at
+	return at
+
+
 ## 때 u에 포구 구멍이 있는 자리 (배와 같이 밀린다).
 func muzzle(s: Array, u: float) -> Vector2:
+	if late_shot(s):
+		return _beyond(s)
 	return frame(s[0], u, kick_of(s[0], u)) * ((d.guns[s[1] % d.guns.size()] - Vector2(1.0, 0.5)) * size_at(s[0]))
 
 
@@ -271,24 +270,24 @@ func smokes() -> void:
 	for j in shots.size():
 		var s: Array = shots[j]
 		var age: float = show.u - s[2]
-		if age < 0.0 or age > d.smoke_life:
+		if age < 0.0 or age > d.smoke_life or late_shot(s):
 			continue
 		var out := float(-d.side[s[0]])
 		var q: float = UNEVEN[(j * 3) % UNEVEN.size()] * s[4]
 		var from := muzzle(s, s[2])
 		var push := 1.0 - pow(1.0 - minf(age / 0.35, 1.0), 2.0)
-		_cloud(from + Vector2(out * (18.0 + 40.0 * push * q), -10.0 - 16.0 * push), d.smoke_size * q, age, float(j))
-		_cloud(from + Vector2(out * (62.0 + 72.0 * push * q), -24.0 - 30.0 * push), d.smoke_size * 0.62 * q, age - 0.05, float(j + 5))
+		_cloud(from + Vector2(out * (18.0 + 40.0 * push * q), -10.0 - 16.0 * push), d.smoke_size * q, age, float(j), shown(s[0], show.u))
+		_cloud(from + Vector2(out * (62.0 + 72.0 * push * q), -24.0 - 30.0 * push), d.smoke_size * 0.62 * q, age - 0.05, float(j + 5), shown(s[0], show.u))
 	show.stamps += _q.flush(show._cv, show.data.atlas)
 
 
-func _cloud(at: Vector2, size: float, age: float, seed: float) -> void:
+func _cloud(at: Vector2, size: float, age: float, seed: float, veil: float) -> void:
 	if age < 0.0:
 		return
 	var a: AllyShowData = show.data
 	var t := age / d.smoke_life
 	var s := size * (0.55 + 0.45 * (1.0 - pow(1.0 - minf(t * 3.0, 1.0), 2.0)) + 0.25 * t)
-	var c := Color(d.smoke_color, d.smoke_color.a * pow(maxf(1.0 - t, 0.0), 1.2))
+	var c := Color(d.smoke_color, d.smoke_color.a * pow(maxf(1.0 - t, 0.0), 1.2) * veil)
 	_puff(a.puff_region, at, seed * AllyShow.GOLDEN, s, c, t)
 	_puff(d.smoke_core, at - Vector2(0, s * 0.03), seed * 1.3, s * 0.72, c, t)  # 먹빛 속을 흰 덩이로
 
@@ -312,19 +311,19 @@ func guns(low: bool) -> void:
 	for j in shots.size():
 		var s: Array = shots[j]
 		var age: float = now - s[2]
-		if age < 0.0 or age > maxf(d.soot.z + 0.05, d.flame_life):
+		if age < 0.0 or age > maxf(d.soot.z + 0.05, d.flame_life) or late_shot(s):
 			continue
 		var from := muzzle(s, now)
 		if (reds.big or SetPieceReds.near_lead(from, bodies, d.hero_clear, d.hero_clear) or reds.on_red(from, d.hero_clear)) != low:
 			continue
 		var out := (frame(s[0], now, 0.0).basis_xform(d.barrel).normalized()).lerp(((s[3] as Vector2) - from).normalized(), d.flame_way).normalized()
-		_soot(from, out, age, j, s[4])
-		_flame(from, out, age, j, s[4])
+		_soot(from, out, age, j, s[4], shown(s[0], now))
+		_flame(from, out, age, j, s[4], shown(s[0], now))
 	show.stamps += _q.flush(show._cv, d.flame_tex)
 
 
 ## 포구 불: 가는 뿌리가 포구 구멍에 붙은 채 짧고 굵게 한 번 터지고, 그 자리를 연기가 잇는다.
-func _flame(at: Vector2, dir: Vector2, age: float, j: int, big: float) -> void:
+func _flame(at: Vector2, dir: Vector2, age: float, j: int, big: float, veil: float) -> void:
 	if age >= d.flame_life:
 		return
 	var t := age / d.flame_life
@@ -334,15 +333,15 @@ func _flame(at: Vector2, dir: Vector2, age: float, j: int, big: float) -> void:
 	var uv := d.flame_uv
 	if flip:
 		uv = Rect2(uv.position.x, uv.end.y, uv.size.x, -uv.size.y)
-	_q.add(Transform2D(dir.angle(), at), Rect2(Vector2(0, -root * size.y), size), uv, Color(1, 1, 1, 1.0 - t * t * t))
+	_q.add(Transform2D(dir.angle(), at), Rect2(Vector2(0, -root * size.y), size), uv, Color(1, 1, 1, (1.0 - t * t * t) * veil))
 
 
-func _soot(at: Vector2, dir: Vector2, age: float, j: int, big: float) -> void:
+func _soot(at: Vector2, dir: Vector2, age: float, j: int, big: float, veil: float) -> void:
 	var t := (age - 0.05) / d.soot.z
 	if t <= 0.0 or t >= 1.0:
 		return
 	var s := lerpf(d.soot.x, d.soot.y, 1.0 - pow(1.0 - t, 2.0)) * UNEVEN[(j * 5) % UNEVEN.size()] * big
-	show._stamp(show.data.puff_region, at + dir * (16.0 + 34.0 * t) - Vector2(0, 26.0 * t), j * AllyShow.GOLDEN, Vector2(s, s * 0.85), Color(d.soot_color, d.soot_color.a * (1.0 - t)), false)
+	show._stamp(show.data.puff_region, at + dir * (16.0 + 34.0 * t) - Vector2(0, 26.0 * t), j * AllyShow.GOLDEN, Vector2(s, s * 0.85), Color(d.soot_color, d.soot_color.a * (1.0 - t) * veil), false)
 
 
 ## 널조각 낱장 번호 (-1 = 없음).
