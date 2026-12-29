@@ -26,7 +26,7 @@ static func _rows_draw(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData,
 	var r := rows(s, n, total)
 	if l.tex_stroke:
 		for j in r:
-			YiBowStroke.row(ctx, s, l, center, dir, j, r, row_time(l, j, r, total, s), charge_step(s, total))
+			YiBowStroke.row(ctx, s, l, center, dir, j, r, row_time(l, j, r, total, s), total)
 		return
 	for j in r:
 		var p := _row(s, l, center, dir, j, r)

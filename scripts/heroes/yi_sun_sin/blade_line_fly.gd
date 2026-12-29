@@ -21,10 +21,10 @@ static func fire(s: BladeStormSkill, ctx: SkillContext, center: Vector2, dir: Ve
 		return
 	var l: YiCrescentData = s.look.crescent if s.look != null else null
 	draw = draw and l != null
-	for j in (3 if draw else 0):
-		var start := maxf(total - BREATH - FLY - (2 - j) * GAP, 0.0)
-		_later(ctx, start, func() -> void:
-			_fly(s, ctx, center, dir, SIZES[j], FLY, total))
+	if draw and not l.tex_stroke:  # 37: 붓획 판은 앞으로 길게 뻗는 줄(YiBowStroke._long)이 막타까지 잇는다 (작은 초승달 셋은 덩어리로 보였다)
+		for j in 3:
+			_later(ctx, maxf(total - BREATH - FLY - (2 - j) * GAP, 0.0), func() -> void:
+				_fly(s, ctx, center, dir, SIZES[j], FLY, total))
 	if draw and YiFinalWave.on(s):
 		YiFinalWave.sweep(ctx, s, center, dir, total)
 	_later(ctx, total, func() -> void:

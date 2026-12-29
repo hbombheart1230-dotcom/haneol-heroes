@@ -189,6 +189,14 @@ static func exits(s: BladeStormSkill) -> bool:
 static func exit_px(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vector2) -> float:
 	if not exits(s) or ctx == null or ctx.player == null or not ctx.player.is_inside_tree():
 		return 0.0
+	var t := _edge(ctx, center, dir)
+	var g := shape(s, dir)
+	var sag := float(g[2]) - sqrt(maxf(float(g[2]) * float(g[2]) - float(g[1]) * float(g[1]) * 0.25, 0.0))
+	return maxf(minf(t + 60.0, 1100.0) + sag + YiBowStroke.wave_px(s) - s.radius, 0.0)
+
+
+## 시전 자리에서 겨눈 쪽 화면 끝까지의 거리 (화면을 모르면 INF).
+static func _edge(ctx: SkillContext, center: Vector2, dir: Vector2) -> float:
 	var vp := ctx.player.get_viewport()
 	var r: Rect2 = vp.get_canvas_transform().affine_inverse() * vp.get_visible_rect()
 	var t := INF
@@ -196,6 +204,13 @@ static func exit_px(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir:
 		t = minf(t, ((r.end.x if dir.x > 0.0 else r.position.x) - center.x) / dir.x)
 	if absf(dir.y) > 0.001:
 		t = minf(t, ((r.end.y if dir.y > 0.0 else r.position.y) - center.y) / dir.y)
-	var g := shape(s, dir)
-	var sag := float(g[2]) - sqrt(maxf(float(g[2]) * float(g[2]) - float(g[1]) * float(g[1]) * 0.25, 0.0))
-	return maxf(minf(t + 60.0, 1100.0) + sag + YiBowStroke.wave_px(s) - s.radius, 0.0)
+	return t
+
+
+## 줄을 화면 안에 놓을 때 쓰는 거리: 시전 자리가 화면 밖이면 (시험·시뮬) INF = 자르지 않는다.
+static func seen(ctx: SkillContext, center: Vector2, dir: Vector2) -> float:
+	if ctx == null or ctx.player == null or not ctx.player.is_inside_tree():
+		return INF
+	var vp := ctx.player.get_viewport()
+	var at := vp.get_canvas_transform() * center
+	return _edge(ctx, center, dir) if vp.get_visible_rect().grow(-1.0).has_point(at) else INF

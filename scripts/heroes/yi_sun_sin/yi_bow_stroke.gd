@@ -314,14 +314,19 @@ static func crescent(ctx: SkillContext, s: BladeStormSkill, sw: SwingStripData, 
 static var _recent: Array = []  ## 방금 그은 줄들 (새 줄부터 100% · 95% · 80%, 그 앞은 마르기 시작)
 
 
-static func row(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, center: Vector2, dir: Vector2, j: int, r: int, t: float, step: int) -> void:
+static func row(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, center: Vector2, dir: Vector2, j: int, r: int, t: float, total: float) -> void:
+	var step := YiCrescentFx.charge_step(s, total)
 	var sw := YiFinisherFrame.get_default().swing_hit.duplicate() as SwingStripData
 	sw.draw = l.row_draw
 	sw.peak_at = 1.0
-	sw.hold = l.row_stay.x * l.charge_stay[step]  # 뒤 줄이 남은 채 새 줄이 더 앞에 쌓인다 (또렷한 줄은 셋까지)
+	sw.hold = YiStormRows.stay(s, l, j, r, t, total, l.row_stay.x * l.charge_stay[step])  # 뒤 줄이 남은 채 새 줄이 더 앞에 쌓인다 (또렷한 줄은 셋까지)
 	sw.dry = l.row_stay.y * l.charge_stay[step]
 	sw.swell.y = 0.85  # 마를 때 통째로 가늘어지지 않고 꼬리부터 (37)
-	var g := YiCrescentFx._row(s, l, center, dir, j, r)  # 맞는 자리 그대로: [시작, 끝, ..]. 그림은 그 두 끝을 잇는 얇은 초승달
+	var seen := YiFinalWave.seen(ctx, center, dir)
+	if s.is_line():
+		_long(ctx, s, l, center, dir, j, r, t, total, sw, seen)
+		return
+	var g := YiStormRows.on_screen(s, l, center, dir, j, r, seen)  # 맞는 자리 그대로: [시작, 끝]. 그림은 그 두 끝을 잇는 얇은 초승달, 화면 끝을 넘으면 안쪽에
 	var a: Vector2 = g[0]
 	var b: Vector2 = g[1]
 	var mid := (a + b) * 0.5
@@ -338,15 +343,42 @@ static func row(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, center
 			return
 		n.cres_seed = 12 + j
 		n._t = age
-		_recent = _recent.filter(func(o: Variant) -> bool: return is_instance_valid(o) and (o as Node).is_inside_tree())
-		for q in _recent.size():  # 뒤에서부터 q째 줄
-			var o: YiBowStroke = _recent[_recent.size() - 1 - q]
-			if q < 2:
-				o.cres_mul = [0.95, 0.8][q]
-				o.cres_dry = 0.1 * (q + 1)
-			else:
-				o._t = maxf(o._t, o.sw.draw + o.sw.hold)  # 그 앞 줄은 지금부터 결대로 마른다
-		_recent.append(n))
+		_keep_three(n, s.side_cuts > 0, 1 if s.side_cuts > 0 else 2))
+
+
+## 긴 칼바람의 한 줄 (37): 칼에서 앞으로 길게 뻗는 가는 획. 칼 쪽부터 그어지고 칼 쪽(꼬리)부터 마른다. 끝은 그때 맞는 거리까지.
+static func _long(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, center: Vector2, dir: Vector2, j: int, r: int, t: float, total: float, sw: SwingStripData, seen: float) -> void:
+	var p := YiStormRows.long_at(s, l, center, dir, j, r, t, total, seen)
+	var a: Vector2 = p[0]
+	var b: Vector2 = p[1]
+	var bow: float = p[2]
+	var chord := a.distance_to(b)
+	var rc := chord * l.long_ratio
+	var sag := rc - sqrt(rc * rc - chord * chord * 0.25)
+	var th := l.long_px * GrowthStep.k(l.thick_by_stage, s.vfx_level) * l.charge_thick[YiCrescentFx.charge_step(s, total)]
+	YiCrescentFx._at(ctx, sw.peak_t(), t, func(_parent: Node, age: float) -> void:
+		var n := YiBowStroke.crescent(ctx, s, sw, (a + b) * 0.5, (b - a).normalized().orthogonal() * bow, bow, th, chord, sag * 0.5)
+		if n == null:
+			return
+		n.cres_ratio = l.long_ratio
+		n.cres_seed = 12 + j
+		n._t = age
+		_keep_three(n, true))
+
+
+## 또렷한 줄은 셋까지: 새 줄 100% · 95% · 80%, 그 앞은 마르기 시작 (clear = 새 줄 말고 또렷이 둘 줄 수, quick = 새 줄이 그어지는 동안 다 걷힌다).
+static func _keep_three(n: YiBowStroke, quick: bool, clear := 2) -> void:
+	_recent = _recent.filter(func(o: Variant) -> bool: return is_instance_valid(o) and (o as Node).is_inside_tree())
+	for q in _recent.size():  # 뒤에서부터 q째 줄
+		var o: YiBowStroke = _recent[_recent.size() - 1 - q]
+		if q < clear:
+			o.cres_mul = [0.95, 0.8][q]
+			o.cres_dry = 0.1 * (q + 1)
+		else:
+			o._t = maxf(o._t, o.sw.draw + o.sw.hold)  # 그 앞 줄은 지금부터 결대로 마른다
+			if quick:
+				o.sw.dry = minf(o.sw.dry, o._t - o.sw.draw - o.sw.hold + 0.1)
+	_recent.append(n)
 
 
 static func crescent_rc(_reach: float, chord: float) -> float:

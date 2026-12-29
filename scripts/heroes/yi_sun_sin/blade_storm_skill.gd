@@ -112,7 +112,7 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	if _swing:  # 12-20 사임당식 전부: 칼줄마다 판정 순간이 정점이 되게 미리 그어지기 시작 (0.24초, 여러 칼이 겹쳐 그어짐)
 		for k in n - 1:  # 외줄기도 잔 칼의 칼줄을 그린다 (피해가 그림 없이 들어가지 않게, 검토 12-26)
 			BladeStormFx.cut(ctx, self, center, dir, k, n, at[k], at[k + 1] - at[k], false, at[n - 1] - at[k])
-		if side_cuts > 0:
+		if side_cuts > 0 and not (look and look.crescent and look.crescent.tex_stroke):  # 37: 붓획 판은 넓힌 줄이 옆까지 덮는다 (남빛 조각 없음)
 			var sl := _side_look()
 			for k in range(1, mini(n - 1, side_cuts * 2 + 1)):
 				BladeStormFx.cut(ctx, sl, center, side_dir(dir, k), k, n, at[k], at[k + 1] - at[k], true)

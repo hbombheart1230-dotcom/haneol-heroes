@@ -91,9 +91,21 @@ extends Resource
 @export var side_share := PackedFloat32Array([0.56, 0.57, 0.5, 0.38, 0.34, 0.5])  ## 넓게 장 수마다 막타가 부채 밖 졸병에게 주는 몫, 끝 칸 = 다 채움 (YiFinalWave.side_k). 둘러싼 떼 = 33의 1.0~1.1배 (12-28 12판 재기)
 @export var finale_early: float = 0.1  ## 막타가 칼질 총 시간보다 앞서는 초 (그동안 흰 줄이 멀리 간다)
 @export var charge_at := Vector2(0.872, 1.099)  ## 패 없는 칼질 총 시간이 이 초부터 두 칸 · 다 모음 (YiCrescentFx.charge_step)
-@export var charge_thick := PackedFloat32Array([0.62, 0.8, 1.0])  ## 모은 칸마다 물결·막타 굵기 (닿는 끝은 그대로)
+@export var charge_thick := PackedFloat32Array([0.75, 0.87, 1.0])  ## 모은 칸마다 물결·막타 굵기 (닿는 끝은 그대로)
 @export var charge_stay := PackedFloat32Array([0.8, 0.9, 1.0])  ## 모은 칸마다 머무는 시간
 @export var row_stay: Vector2 = Vector2(0.2, 0.2)  ## 줄이 다 그어진 뒤 또렷이 머무는 초, 꼬리부터 마르는 초 (37)
+@export var stay_from: float = 400.0  ## 닿는 끝이 이보다 길면 (넓게 장부터) 줄이 두 줄 뒤까지, 마지막 두 줄은 막타 직전까지 머문다 (37)
+@export var stay_end: float = 0.1  ## 막타 이 초 전부터 마른다
+@export var seen_pad: float = 24.0  ## 줄의 앞날과 화면 끝 사이 px
+@export var seen_min: float = 200.0  ## 옆이 좁은 화면에서도 마지막 줄은 이만큼 앞에
+@export var wide_ease: float = 0.7  ## 번지는 바람: 1보다 작으면 가까운 줄 사이가 벌어진다
+@export_group("긴 칼바람 획 (37)")
+@export var long_from: float = 60.0  ## 획이 시작하는 자리 (칼끝, px)
+@export var long_min: float = 160.0  ## 가장 짧은 획
+@export var long_px: float = 46.0  ## 획 그림 높이 px
+@export var long_ratio: float = 1.9  ## 휨 (반지름 ÷ 길이): 클수록 곧다
+@export var long_turn: float = 4.0  ## 가운데에서 양옆으로 벌어지는 각 (도)
+@export_group("막타 머묾")
 @export var sweep_stay: Vector2 = Vector2(0.05, 0.4)  ## 막타 훑는 획이 다 벤 뒤 머무는 초, 영웅 쪽 뿌리부터 마르는 초
 @export var wave_hold: float = 0.08  ## 흰 줄이 길이 끝에 닿은 뒤 머무는 초
 @export var wave_from: float = 130.0  ## 흰 줄이 떠나는 거리 px (칼끝)
