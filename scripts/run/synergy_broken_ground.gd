@@ -1,7 +1,7 @@
 class_name SynergyBrokenGround
 extends SynergyCall
 ## 광개토 짝패 '무너지는 땅' (32): 정복자(counter)가 갈라 놓은 땅이 남아 있을 때 그 위에 뇌진격(tap)을 치면,
-## 내려찍는 순간 큰 판 다섯이 한 덩어리로 솟았다가 꽂힌다 (BrokenGround가 나누고 BrokenGroundFx가 그린다). 갈라 놓은 땅이 없으면 아무 일도 없다.
+## 내려찍는 순간 땅의 다섯 자리가 잇달아 터진다 (BrokenGround가 나누고 GwGroundBurst가 금에서 치솟는 획으로 그린다). 갈라 놓은 땅이 없으면 아무 일도 없다.
 ## 솟는 판 위의 적이 한 번씩 맞는다: 졸병은 뇌진격이 이미 띄웠으니 피해만, 정예는 밀리고, 중장과 대장은 피해만. 한 번 쓴 땅은 없어진다.
 ## 피해 = 뇌진격 피해 × call_mult (정예부터는 strong_mult).
 

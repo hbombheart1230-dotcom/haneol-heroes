@@ -161,7 +161,6 @@ static func clear(at: Vector2) -> void:
 static func _pace(fx: BrokenGroundFx) -> void:
 	fx.set_time(&"up_time", RISE)
 	fx.set_time(&"own_hold", HOLD)
-	fx.set_time(&"own_late", 0.0)
 	fx.set_time(&"down_time", DROP)
 	fx.set_time(&"rolling", 1.0)
 	fx.set_time(&"wood", 1.0 if GroundHitFx.floor_kind() == &"wood" else 0.0)

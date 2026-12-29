@@ -255,7 +255,9 @@ func test_the_spread_bursts_in_two_rows_with_the_damage() -> void:
 			for s in got:
 				var far := s.root.length()
 				assert_float(far).is_less(REACH * 0.95)
-				assert_bool(seal.has_point(s.root)).is_false()
+				assert_bool(seal.grow(30.0).has_point(s.root)).is_false()
+				var tip := s.root.x + signf(s.tilt) * s.high * (sin(absf(s.tilt)) + s.bend)  # 눕는 끝까지 맞는 땅 안
+				assert_float(Vector2(tip, s.root.y).length()).is_less_equal(REACH + 1.0)
 				assert_float(s.when + GwGroundBurst.LEAD).is_equal_approx(TIME * far / REACH, 0.001)
 				assert_float(s.when).is_less(GwGroundBurst.LATE)
 				assert_float(s.high).is_less(GwGroundBurst.HIGH)

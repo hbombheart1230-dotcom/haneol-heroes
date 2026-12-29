@@ -1,6 +1,6 @@
 class_name BrokenGroundFx
 extends Node2D
-## 짝패 '무너지는 땅'의 그림 (32): 정복자가 갈라 놓은 땅의 큰 판 다섯이 뇌진격을 내려찍는 순간 한 덩어리로 솟았다가 제자리로 꽂힌다.
+## 들리는 땅판의 그림 (32). 37부터 정복자 완성의 낮은 물결(RollingGround)만 쓴다: 짝패 '무너지는 땅'은 GwGroundBurst. 처음 쓰임은 정복자가 갈라 놓은 땅의 큰 판 다섯이 뇌진격을 내려찍는 순간 한 덩어리로 솟았다가 제자리로 꽂힌다.
 ## 윗면은 그 자리의 무대 바닥 그림, 옆면은 뇌진격의 갈라진 바위 그림 (새 그림 없음). 그물 하나, 그리기 하나, 몸 아래 층. 그림뿐, 판정은 SynergyBrokenGround.
 
 const SHADER := preload("res://shaders/gw_broken_ground.gdshader")
@@ -20,7 +20,7 @@ const TOP := 240.0     ## 색에 담는 높이의 끝 (셰이더의 TOP)
 const GRADE: Array[StringName] = [&"detail_tex", &"detail_strength", &"map_px", &"detail_px", &"value_mult", &"saturation", &"contrast", &"pivot", &"shadow_tint", &"light_tint", &"tint_mix", &"tint_split"]
 
 var plates: Array[BrokenGround.Plate] = []
-var life := LIFE  ## 다 걷히는 때 (번지는 땅은 줄마다 따로 눕는다, RollingGround)
+var life := LIFE  ## 다 걷히는 때 (이어 솟는 땅은 줄마다 따로 눕는다, RollingGround)
 var _t := 0.0
 var _mat: ShaderMaterial
 
@@ -42,16 +42,7 @@ static func spawn(fx: Node, at: Vector2, p_plates: Array[BrokenGround.Plate], p_
 	return g
 
 
-## 땅판 대신 솟는 바위의 그물 (RisingRockMesh): 같은 셰이더, 같은 먹결.
-static func stone(p_mesh: ArrayMesh, fx: Node, at: Vector2) -> BrokenGroundFx:
-	var g := _make([], p_mesh)
-	g._mat.set_shader_parameter("stone", 1.0)
-	if fx and fx.is_inside_tree():
-		_floor(g._mat, fx, at)
-	return g
-
-
-## 솟고 떨어지는 때를 바꾼다 (up_time · fall_at · down_time · own_hold · own_late).
+## 솟고 떨어지는 때를 바꾼다 (up_time · fall_at · down_time · own_hold).
 func set_time(key: StringName, sec: float) -> void:
 	_mat.set_shader_parameter(key, sec)
 

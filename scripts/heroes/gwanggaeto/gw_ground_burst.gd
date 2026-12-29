@@ -22,6 +22,7 @@ const BROAD := 80.0
 const BEAT_SIZE: Array[float] = [0.8, 0.95, 1.15]  ## 박자마다 커진다 (판정의 판과 같은 차례)
 const LAST := Vector2(330.0, 118.0)  ## 마지막 박자의 두 판: 큰 획 하나씩만 적의 머리 위로 (키, 너비 px)
 const ROWS: Array[Vector4] = [Vector4(4.0, 0.6, 170.0, 88.0), Vector4(7.0, 0.86, 235.0, 104.0)]  ## 번지는 땅의 두 줄 (획 수, 닿는 끝의 몫, 키, 너비 px): 모두 열하나
+const SEAL_ROOM := 36.0  ## 번지는 땅: 옥새에서 이만큼 (px) 떨어져 터진다 (셰이더가 뿌리를 금으로 옮기는 몫까지)
 const LEAD := 0.05   ## 피해보다 이만큼 (초) 먼저 터져, 맞는 순간 거의 다 솟아 있다
 
 var life := GONE + 0.1
@@ -86,10 +87,11 @@ static func row_strokes(reach: float, time: float, seal: Rect2, seed: int) -> Ar
 		for i in int(row.x):
 			var way := Vector2.from_angle(turn + TAU * (i + rng.randf_range(-0.22, 0.22)) / row.x)
 			var far := reach * row.y * rng.randf_range(0.94, 1.04)
-			while seal.grow(12.0).has_point(way * far) and far < reach * 0.92:
+			while seal.grow(SEAL_ROOM).has_point(way * far) and far < reach * 0.92:
 				far += 8.0
 			var big := rng.randf_range(0.82, 1.08)
-			out.append(Stroke.new(way * far, row.z * big, row.w * big, way.x * 0.5 + rng.randf_range(-0.12, 0.12), maxf(time * far / reach - LEAD, 0.0), rng.randf_range(0.0, 0.2)))
+			var s := Stroke.new(way * far, row.z * big, row.w * big, way.x * 0.5 + rng.randf_range(-0.12, 0.12), maxf(time * far / reach - LEAD, 0.0), rng.randf_range(0.0, 0.2))
+			out.append(_inside(s, reach))
 		turn += 0.5
 	out.sort_custom(func(a: Stroke, b: Stroke) -> bool: return a.root.y < b.root.y)  # 먼 것부터
 	return out
@@ -97,6 +99,9 @@ static func row_strokes(reach: float, time: float, seal: Rect2, seed: int) -> Ar
 
 ## 갈라진 땅 위, 그 땅의 금에 뿌리를 두고. late = 마지막 획이 나오는 때 (초).
 static func _on(ground: GwQuakeGround, fx: Node, strokes: Array[Stroke], late: float) -> GwGroundBurst:
+	for c in ground.get_parent().get_children():  # 앞 물결의 획은 새 획에 자리를 내준다: 늘 셀 수 있을 만큼
+		if c is GwGroundBurst and c.global_position.is_equal_approx(ground.center):
+			c.queue_free()
 	var g := _make(mesh(strokes, true), fx, ground.center)
 	var m := ground.material as ShaderMaterial
 	for k: String in ["seed", "loose"]:
@@ -128,9 +133,19 @@ static func field_strokes(reach: float, from: Vector2, plates: Array[BrokenGroun
 			var away := clampf((p - from).x / 220.0, -1.0, 1.0)
 			var tall := plate.last and i == 0
 			var body := LAST * rng.randf_range(0.95, 1.05) if tall else Vector2(LOW, BROAD) * big
-			out.append(Stroke.new(p, body.x, body.y, away * (0.35 if tall else 0.5) + rng.randf_range(-0.35, 0.35) * (0.4 if tall else 1.0), plate.when, rng.randf_range(0.0, 0.2)))
+			var s := Stroke.new(p, body.x, body.y, away * (0.35 if tall else 0.5) + rng.randf_range(-0.35, 0.35) * (0.4 if tall else 1.0), plate.when, rng.randf_range(0.0, 0.2))
+			out.append(_inside(s, reach))
 	out.sort_custom(func(a: Stroke, b: Stroke) -> bool: return a.root.y < b.root.y)  # 먼 것부터
 	return out
+
+
+## 획이 맞는 땅 밖으로 눕지 않게 세운다: 끝의 가로 자리까지 reach 안 (맞지 않는 적의 몸 뒤에서 흙이 솟지 않는다).
+static func _inside(s: Stroke, reach: float) -> Stroke:
+	var room := sqrt(maxf(reach * reach - s.root.y * s.root.y, 0.0)) - s.root.x * signf(s.tilt) - s.wide * 0.4
+	var lean := clampf(room / s.high, 0.0, 1.0)
+	s.bend = minf(s.bend, lean * 0.4)
+	s.tilt = signf(s.tilt) * minf(absf(s.tilt), asin(lean - s.bend))
+	return s
 
 
 static func _make(p_mesh: ArrayMesh, fx: Node, at: Vector2) -> GwGroundBurst:
