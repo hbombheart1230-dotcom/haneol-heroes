@@ -4,6 +4,7 @@ extends Node2D
 ## 유성은 몸 위 (짧게), 닿은 자리의 터짐은 바닥 층. 적마다 한 번만 맞고 졸병은 바깥으로 넘어진다. 그리기 셋 (꼬리, 유성, 바닥 터짐).
 
 const BURST := preload("res://assets/vfx/explosion.png")  ## 0장 유성이 터지는 그림 그대로
+const FLAT := 0.9  ## 터짐을 누르는 몫: 맞는 자리는 둥그니 조금만 (0.8은 위아래가 맞는 반경보다 28% 짧았다, 37)
 
 var ctx: SkillContext
 var art: Texture2D
@@ -137,7 +138,7 @@ func _draw_ground() -> void:
 		var k := (_t - stars[i].z) / d.rain_glow
 		if k < 1.0:
 			var px := d.rain_land_px * stars[i].w * lerpf(0.5, 1.0, 1.0 - pow(1.0 - k, 3.0))
-			_ground.draw_set_transform(Vector2(stars[i].x, stars[i].y), _turns[i], Vector2(signf(_turns[i]) if _turns[i] != 0.0 else 1.0, 0.8))
+			_ground.draw_set_transform(Vector2(stars[i].x, stars[i].y), _turns[i], Vector2(signf(_turns[i]) if _turns[i] != 0.0 else 1.0, FLAT))
 			_ground.draw_texture_rect(BURST, Rect2(-Vector2.ONE * px * 0.5, Vector2.ONE * px), false,
 				VfxRamp.pack(1.0, 0.8, 0.3, 1.0 - k, _ramp) if _ground.material else Color(1, 1, 1, 1.0 - k * k * k))
 	_ground.draw_set_transform(Vector2.ZERO)

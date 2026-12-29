@@ -89,6 +89,14 @@ func test_shade_stands_clear_of_the_hero_and_picks_the_strongest() -> void:
 	assert_vector(HeroShade.apart(Vector2.ZERO, Vector2.ZERO, Vector2.RIGHT)).is_equal(Vector2(-HeroShade.SHIFT, 0))  # 겹쳐 서면 달려온 쪽으로
 
 
+## 분신의 획이 말없이 안 그려지던 일이 다시 없게: 그리는 데 드는 붓 그림과 시간 값이 정본 자료에 있다.
+func test_shade_slash_has_its_brush() -> void:
+	var dash := (load("res://data/heroes/yi_sun_sin.tres") as HeroData).kit.dash as PadoSkill
+	assert_object(dash.vfx_impact).is_not_null()
+	assert_object(dash.vfx_impact.strip).is_not_null()
+	assert_object(YiFinisherFrame.get_default().swing_hit).is_not_null()
+
+
 func test_trail_form_gives_the_dash_a_shade() -> void:
 	var b := _build()
 	var trail: UpgradeDef = b.hero.major_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.id == &"major_trail")[0]
