@@ -71,7 +71,7 @@ func lifted(at_px: Vector2, time: float) -> void:
 
 ## 화면 자리 → 게임 자리 (흔들림 뺀 화면, 확대 반영). 카메라가 없으면 canvas 변환.
 static func to_world(vp: Viewport, raw: Vector2) -> Vector2:
-	var r := CameraView.rect(vp)
+	var r := CameraView.shown_rect(vp)
 	var size := vp.get_visible_rect().size
 	if not r.has_area() or size.x <= 0.0 or size.y <= 0.0:
 		return vp.get_canvas_transform().affine_inverse() * raw
