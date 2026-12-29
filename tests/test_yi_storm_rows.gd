@@ -71,3 +71,27 @@ func test_long_strokes_run_forward() -> void:
 		assert_float(far).is_greater_equal(was - 0.5)
 		was = far
 	assert_float(was).is_greater(480.0)
+
+
+## 넷째 장은 셋째 장보다 양 끝이 눈에 띄게 길고 (마지막 줄 15% 넘게), 앞날은 화면 안, 끝은 맞는 부채 안.
+func test_fourth_card_rows_are_longer() -> void:
+	for wide: float in [660.0, 1056.0]:
+		var three := _storm(620.0, 80.0)
+		var four := _storm(720.0, 78.0)
+		var a := YiStormRows.on_screen(three, three.look.crescent, Vector2.ZERO, Vector2.UP, 3, 4, 540.0, wide)
+		var b := YiStormRows.on_screen(four, four.look.crescent, Vector2.ZERO, Vector2.UP, 3, 4, 540.0, wide)
+		var was := (a[0] as Vector2).distance_to(a[1])
+		var now := (b[0] as Vector2).distance_to(b[1])
+		assert_float(now).override_failure_message("%.0f → %.0f" % [was, now]).is_greater(was * 1.1)
+		assert_float(now).is_less(wide)
+		assert_float(-((b[0] as Vector2) + (b[1] as Vector2)).y * 0.5 + YiStormRows.SAG * now).is_less(540.0)
+
+
+## 번지는 바람: 가까운 줄의 양 끝이 옆 90도 너머까지 감아 돈다.
+func test_spread_rows_wrap_to_the_sides() -> void:
+	var s := _storm(720.0, 138.0)
+	s.side_cuts = 8
+	var p := YiStormRows.on_screen(s, s.look.crescent, Vector2.ZERO, Vector2.UP, 0, 10, 540.0, 660.0)
+	for q: Vector2 in p:
+		assert_float(absf(rad_to_deg(Vector2.UP.angle_to(q)))).is_greater(90.0)
+		assert_float(q.length()).is_less(340.0)

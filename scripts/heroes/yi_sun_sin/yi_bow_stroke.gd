@@ -326,7 +326,7 @@ static func row(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, center
 	if s.is_line():
 		_long(ctx, s, l, center, dir, j, r, t, total, sw, seen)
 		return
-	var g := YiStormRows.on_screen(s, l, center, dir, j, r, seen)  # 맞는 자리 그대로: [시작, 끝]. 그림은 그 두 끝을 잇는 얇은 초승달, 화면 끝을 넘으면 안쪽에
+	var g := YiStormRows.on_screen(s, l, center, dir, j, r, seen, YiFinalWave.across(ctx, dir))  # 맞는 자리 그대로: [시작, 끝]. 그림은 그 두 끝을 잇는 얇은 초승달, 화면 끝을 넘으면 안쪽에
 	var a: Vector2 = g[0]
 	var b: Vector2 = g[1]
 	var mid := (a + b) * 0.5
