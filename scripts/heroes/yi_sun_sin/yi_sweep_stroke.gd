@@ -19,6 +19,7 @@ var bright := 1.0
 var t_in := 0.08
 var t_sweep := 0.14
 var t_out := 0.25
+var t_hold := 0.0  ## 다 벤 뒤 그대로 머무는 초 (칼바람 막타, 37)
 var trail_a := 0.3
 var trail_from := 0.15
 ## 자국 바깥 반경 (칼끝 r1 × 이 배): 칼끝까지 그리면 세로 화면(330px 폭)에선 자국이 거의 화면 밖이었다 (12-21 촬영).
@@ -70,7 +71,7 @@ static func _start_in(fx: Variant, n: YiSweepStroke, ctx: SkillContext) -> void:
 
 func _process(delta: float) -> void:
 	t += delta
-	if t >= t_in + t_sweep + t_out:
+	if t >= t_in + t_sweep + t_hold + t_out:
 		queue_free()
 		return
 	queue_redraw()
@@ -86,7 +87,7 @@ func pose(at: float) -> Dictionary:
 		var u := (at - t_in) / maxf(t_sweep, 0.001)
 		var e := u * u * (3.0 - 2.0 * u)  # 가운데가 가장 빠름 = 판정 순간
 		return {"ang": lerpf(start, half, e), "tail": start, "len": 1.0, "w": 1.0, "a": 1.0}
-	var v := clampf((at - t_in - t_sweep) / maxf(t_out, 0.001), 0.0, 1.0)
+	var v := clampf((at - t_in - t_sweep - t_hold) / maxf(t_out, 0.001), 0.0, 1.0)
 	return {"ang": half, "tail": lerpf(start, half, v * v * (3.0 - 2.0 * v)), "len": lerpf(1.0, 0.55, v), "w": lerpf(1.0, 0.3, v),
 		"a": 1.0 - v * v}
 

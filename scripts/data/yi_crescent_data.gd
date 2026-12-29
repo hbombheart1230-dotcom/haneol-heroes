@@ -90,11 +90,17 @@ extends Resource
 @export var sweep_tip_k: float = 0.9
 @export var side_share := PackedFloat32Array([0.56, 0.57, 0.5, 0.38, 0.34, 0.5])  ## 넓게 장 수마다 막타가 부채 밖 졸병에게 주는 몫, 끝 칸 = 다 채움 (YiFinalWave.side_k). 둘러싼 떼 = 33의 1.0~1.1배 (12-28 12판 재기)
 @export var finale_early: float = 0.1  ## 막타가 칼질 총 시간보다 앞서는 초 (그동안 흰 줄이 멀리 간다)
-@export var swing_base: float = 0.51  ## 휘두름 수를 세는 시간 = 패 없는 막타 때 - 이 초 (YiCrescentFx.swings)
+@export var swing_from: float = 0.36  ## 휘두름 수를 세는 시간 = 패 없는 막타 때 - 이 초 (YiCrescentFx.swings)
+@export var swing_every: float = 0.2  ## 이 초마다 휘두름 하나 더: 모은 한 칸 2, 두 칸 3, 다 모음 4 (37)
+@export var charge_thick := PackedFloat32Array([0.62, 0.8, 1.0])  ## 모은 칸마다 물결·막타 굵기 (닿는 끝은 그대로)
+@export var charge_stay := PackedFloat32Array([0.8, 0.9, 1.0])  ## 모은 칸마다 머무는 시간
+@export var row_stay: Vector2 = Vector2(0.2, 0.2)  ## 줄이 다 그어진 뒤 또렷이 머무는 초, 꼬리부터 마르는 초 (37)
+@export var sweep_stay: Vector2 = Vector2(0.12, 0.33)  ## 막타 훑는 획이 다 벤 뒤 머무는 초, 빠지는 초
+@export var wave_hold: float = 0.08  ## 흰 줄이 길이 끝에 닿은 뒤 머무는 초
 @export var wave_from: float = 130.0  ## 흰 줄이 떠나는 거리 px (칼끝)
 @export var wave_round: Vector2 = Vector2(0.5556, 0.8)  ## 흰 줄의 휨 (반지름 ÷ 현) 가장 둥근·가장 곧은
 @export var wave_thin: float = 0.55  ## 길이 끝에서 남는 굵기 몫
-@export var wave_dry: float = 0.2  ## 끝에서 풀어지는 초
+@export var wave_dry: float = 0.32  ## 끝에서 풀어지는 초
 @export var last_px: float = 0.0  ## > 0이면 막타 띠 두께 px (반지름과 떼어서), 장마다 thick_by_stage
 @export var brush_ink: Color = Color.WHITE
 ## 잔 칼 획 길이·휨의 기준 반지름 (px): 닿는 끝이 앞으로 넓어져도 획을 늘이지 않는다 (자리만 앞으로). 0 = 반지름 그대로.

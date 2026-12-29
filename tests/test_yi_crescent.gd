@@ -290,3 +290,30 @@ func test_many_cards_add_one_stroke_each() -> void:
 		var total := s.cut_total(1.0)
 		assert_float(total).is_equal_approx(1.10 + 0.105 * k, 0.001)
 		assert_int(YiCrescentFx.rows(s, s.cut_count(1.0), YiFinalWave.hit_total(s, total))).override_failure_message("many %d" % k).is_equal(4 + k)
+
+
+## 모은 칸 (사용자 12-29 "기모으는 차이가 없는데?"): 한 칸 2획, 두 칸 3획, 다 모음 4획. 굵기·머무는 시간도 칸마다 다르고 많이 패는 그 위에 얹힌다.
+func test_each_charge_step_shows_more_strokes() -> void:
+	var s := _storm(false)
+	var l := s.look.crescent
+	for many in [0, 1, 4]:
+		s.extra_cuts = 3 * many
+		for step in 3:
+			var total := YiFinalWave.hit_total(s, s.cut_total((step + 1) / 3.0))
+			assert_int(YiCrescentFx.charge_step(s, total)).override_failure_message("많이 %d 칸 %d" % [many, step]).is_equal(step)
+			assert_int(YiCrescentFx.swings(s, total)).is_equal(2 + step + many)
+			assert_float(YiCrescentFx.step(s, total)).is_greater_equal(0.08)
+	for i in 2:
+		assert_float(l.charge_thick[i]).is_less(l.charge_thick[i + 1])
+		assert_float(l.charge_stay[i]).is_less(l.charge_stay[i + 1])
+
+
+## 머무는 시간 (사용자 12-29 "칼바람 물결을 좀 더 길게 잡아줘"): 다 그어진 뒤 0.15초 넘게 또렷하고, 한 번에 또렷한 줄은 셋까지.
+func test_rows_stay_long_enough_to_see() -> void:
+	var s := _storm(false)
+	var l := s.look.crescent
+	assert_float(l.row_stay.x * l.charge_stay[0]).is_greater_equal(0.15)
+	var total := YiFinalWave.hit_total(s, s.cut_total(1.0))
+	var gap := YiCrescentFx.step(s, total)
+	assert_float(gap).is_less(l.row_stay.x + l.row_stay.y)  # 새 줄이 놓일 때 앞 줄이 아직 보인다
+	assert_int(floori(l.row_stay.x / gap) + 1).is_less_equal(3)

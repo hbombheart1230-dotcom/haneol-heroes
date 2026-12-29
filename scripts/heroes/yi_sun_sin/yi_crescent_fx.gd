@@ -15,8 +15,7 @@ static func cut(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vec
 		return []
 	var p := place(s, center, dir, k, side, n)
 	var pair := s.side_cuts > 0
-	var dry := clampf(gap * l.dry_gaps * (l.pair_gap_k if pair else 1.0), l.pair_dry if pair else l.dry.x, l.dry.y)
-	var cd := dried(l.cut, dry)
+	var cd := dried(l.cut, clampf(gap * l.dry_gaps * (l.pair_gap_k if pair else 1.0), l.pair_dry if pair else l.dry.x, l.dry.y))
 	_at(ctx, l.cut.draw, hit_in, func(parent: Node, age: float) -> void:
 		_aged(_brush_cut(ctx, parent, l, cd, p, age), age))
 	return p
@@ -25,13 +24,14 @@ static func cut(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vec
 ## 가로 줄 모두: j째 줄은 총 시간 × (row_t.x ~ row_t.y 고르게) 에 닿고, 큰 파도(막타)는 total. 앞 줄은 남았다가 막타 뒤 가까운 줄부터 마른다.
 static func _rows_draw(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, center: Vector2, dir: Vector2, n: int, total: float) -> void:
 	var r := rows(s, n, total)
+	if l.tex_stroke:
+		for j in r:
+			YiBowStroke.row(ctx, s, l, center, dir, j, r, row_time(l, j, r, total, s), charge_step(s, total))
+		return
 	for j in r:
 		var p := _row(s, l, center, dir, j, r)
 		var t := row_time(l, j, r, total, s)
 		var keep := row_time(l, j + l.keep_rows, r, total, s) - t if j + l.keep_rows < r else total - t + l.stack_hold + j * l.stack_step  # 또렷한 줄은 마지막 셋까지, 그 앞은 0.2초 안에 걷힘
-		if l.tex_stroke:
-			YiBowStroke.row(ctx, s, l, center, dir, j, r, t, keep)
-			continue
 		var cd := held(l.cut, keep, l.stack_dry if j + l.keep_rows >= r else l.fold_s).duplicate() as BladeCutData
 		cd.bristle += 0.18 * (j % 3)  # 줄마다 붓결을 조금 달리 (같은 그림이 되풀이돼 보이지 않게)
 		cd.bristle_n *= 1.0 - 0.07 * (j % 2)
@@ -107,8 +107,7 @@ static func place(s: BladeStormSkill, center: Vector2, dir: Vector2, k: int, sid
 static func rows(s: BladeStormSkill, n: int, total := -1.0) -> int:
 	if total > 0.0 and not s.is_line() and s.look != null and s.look.crescent != null and s.look.crescent.tex_stroke:
 		return swings(s, total)  # 새 붓획 초승달 = 휘두름마다 하나 (사용자 12-28), 막타 앞 당김과 막타는 뺀다
-	var wide := SkillRows.wide_of(s.vfx_level) if SkillRows.packed(s.vfx_level) else 0  # 넓게 한 장마다 앞에 줄 하나 더 (33)
-	return clampi(5 + wide + maxi(s.extra_cuts, 0), 2, maxi(n - 2, 2))
+	return clampi(5 + (SkillRows.wide_of(s.vfx_level) if SkillRows.packed(s.vfx_level) else 0) + maxi(s.extra_cuts, 0), 2, maxi(n - 2, 2))
 
 
 const SWING_END := 0.1  ## 휘두름이 시작한 뒤 이 초 안에 칼이 앞을 지난다 (칼끝 표 33)
@@ -116,14 +115,19 @@ const SWING_END := 0.1  ## 휘두름이 시작한 뒤 이 초 안에 칼이 앞�
 
 ## 막타 앞 당김이 시작하는 때 (BodyMotion.blink pull_at): 막타(total, YiFinalWave.hit_total)에 칼이 앞을 지난다.
 static func pull_at(s: BladeStormSkill, total: float) -> float:
-	var m := s.look.body_motion if s.look else null
-	return total - (m.pull_lead if m != null else 0.3)
+	return total - (s.look.body_motion.pull_lead if s.look and s.look.body_motion else 0.3)
 
 
 ## 휘두름 수 (= 그리는 초승달 수): 모은 만큼·패만큼 정해진 수 (0장 4, 많이 장마다 5·6·7·8). 막타를 늦춰도 수는 그대로, 간격(step)이 펴진다.
 static func swings(s: BladeStormSkill, total: float) -> int:
 	var more := maxi(s.extra_cuts, 0)
-	return maxi(floori((total - more * s.extra_cut_time - s.look.crescent.swing_base - SWING_END) / 0.12 + 0.001) + 1, 2) + more / 3  # 많이 한 장 = 잔 칼 셋 = 초승달 하나
+	return charge_step(s, total) + 2 + more / 3  # 많이 한 장 = 잔 칼 셋 = 초승달 하나
+
+
+## 모은 칸 (0 = 한 칸, 1 = 두 칸, 2 = 다 모음): 막타 때에서 많이 패가 늘린 몫을 뺀 시간으로 센다.
+static func charge_step(s: BladeStormSkill, total: float) -> int:
+	var l := s.look.crescent
+	return clampi(floori((total - maxi(s.extra_cuts, 0) * s.extra_cut_time - l.swing_from) / l.swing_every + 0.001) - 1, 0, 2)
 
 
 ## 휘두름 간격 (초): 막타 앞 당김까지 빈 시간이 없게 고르게 편다 (사용자 12-28 '칼이랑 맞추고 좀 늦춰야'). 긴 칼바람은 자료 그대로.
@@ -337,8 +341,8 @@ static func _seq(k: int, step: float) -> float:
 static func _at(ctx: SkillContext, draw: float, hit_in: float, fn: Callable) -> void:
 	if ctx == null or ctx.fx == null:
 		return
-	var fx := ctx.fx
 	var wait := hit_in - draw
+	var fx := ctx.fx
 	if wait <= 0.0:
 		fn.call(fx, minf(-wait, draw * 0.5))
 	elif is_instance_valid(ctx.player):
@@ -363,7 +367,7 @@ static func _brush_cut(_ctx: SkillContext, parent: Node, l: YiCrescentData, d: B
 	return BladeCutFx.play(parent, d, p[0], p[1], p[2], p[3])
 
 
-## 앞머리 그림 자료: 보이는 길이가 head_span뿐이고 바로 마른다 (적 몸 위에서 지금 베는 자리만).
+## 앞머리 그림 자료: 보이는 길이가 head_span뿐이고 바로 마른다.
 static func head_data(d: BladeCutData, l: YiCrescentData) -> BladeCutData:
 	var key := "h%d:%d" % [d.get_instance_id(), roundi(l.head_span * 100.0)]
 	if not _fit.has(key):

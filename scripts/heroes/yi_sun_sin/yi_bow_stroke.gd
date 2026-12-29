@@ -91,6 +91,19 @@ func _half(p: float) -> float:
 	return width * (sw.width_k * sw.profile(p) if sw else 1.0) * 0.5
 
 
+const WAVE := preload("res://shaders/ink_wave.gdshader")
+static var _wave_mat: ShaderMaterial
+
+
+## 물결 초승달의 붓 재질 (획 안의 결·골과 마루·갈필, 37). 모두 하나를 같이 쓴다.
+static func wave_material() -> ShaderMaterial:
+	if _wave_mat == null:
+		_wave_mat = ShaderMaterial.new()
+		_wave_mat.shader = WAVE
+		_wave_mat.set_shader_parameter(&"noise_tex", InkNoise.texture())
+	return _wave_mat
+
+
 static func _tint_of(m: Material) -> Material:
 	if not m is ShaderMaterial:
 		return m
@@ -282,6 +295,7 @@ static func crescent(ctx: SkillContext, s: BladeStormSkill, sw: SwingStripData, 
 	var n := YiBowStroke.spawn(ctx, s.look.streak_tex, d, center, dir, p_side, front, 1.0, th)
 	if n == null:
 		return null
+	n.material = wave_material()
 	n.cres_th = th
 	n._ctx = ctx
 	n.cres_shade = s.look.streak_shadow
@@ -297,15 +311,16 @@ static func crescent(ctx: SkillContext, s: BladeStormSkill, sw: SwingStripData, 
 
 
 ## 33 붓획 재료로 줄 하나: 같은 거리의 원호 (양 끝 부채 끝, 불룩한 쪽 앞)에 29의 흰 물결 결 띠, 번갈아 왼→오·오→왼.
-static var _recent: Array = []  ## 방금 그은 줄들 (새 줄부터 100% · 78% · 56%, 그 앞은 마르기 시작)
+static var _recent: Array = []  ## 방금 그은 줄들 (새 줄부터 100% · 95% · 80%, 그 앞은 마르기 시작)
 
 
-static func row(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, center: Vector2, dir: Vector2, j: int, r: int, t: float, keep: float) -> void:
+static func row(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, center: Vector2, dir: Vector2, j: int, r: int, t: float, step: int) -> void:
 	var sw := YiFinisherFrame.get_default().swing_hit.duplicate() as SwingStripData
 	sw.draw = l.row_draw
 	sw.peak_at = 1.0
-	sw.hold = clampf(keep * 0.5, 0.1, 0.2)  # 앞 두세 줄만 함께 남고 꼬리부터 마른다 (막타 전에 다 사라짐)
-	sw.dry = 0.18
+	sw.hold = l.row_stay.x * l.charge_stay[step]  # 뒤 줄이 남은 채 새 줄이 더 앞에 쌓인다 (또렷한 줄은 셋까지)
+	sw.dry = l.row_stay.y * l.charge_stay[step]
+	sw.swell.y = 0.85  # 마를 때 통째로 가늘어지지 않고 꼬리부터 (37)
 	var g := YiCrescentFx._row(s, l, center, dir, j, r)  # 맞는 자리 그대로: [시작, 끝, ..]. 그림은 그 두 끝을 잇는 얇은 초승달
 	var a: Vector2 = g[0]
 	var b: Vector2 = g[1]
@@ -318,7 +333,7 @@ static func row(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, center
 	var sag := rc * (1.0 - cos(asin(minf(chord * 0.5 / rc, 0.9))))
 	var sgn := 1.0 if YiCrescentFx.ltr(l, j, dir) else -1.0  # 긋는 쪽 = 칼끝 표 (side +1 = 몸 기준 왼→오)
 	YiCrescentFx._at(ctx, sw.peak_t(), t, func(_parent: Node, age: float) -> void:
-		var n := YiBowStroke.crescent(ctx, s, sw, mid, fwd, sgn, wave_px(s), chord, sag)
+		var n := YiBowStroke.crescent(ctx, s, sw, mid, fwd, sgn, wave_px(s) * l.charge_thick[step], chord, sag)
 		if n == null:
 			return
 		n.cres_seed = 12 + j
@@ -327,8 +342,8 @@ static func row(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, center
 		for q in _recent.size():  # 뒤에서부터 q째 줄
 			var o: YiBowStroke = _recent[_recent.size() - 1 - q]
 			if q < 2:
-				o.cres_mul = [0.78, 0.56][q]
-				o.cres_dry = 0.1 * (q + 2)
+				o.cres_mul = [0.95, 0.8][q]
+				o.cres_dry = 0.1 * (q + 1)
 			else:
 				o._t = maxf(o._t, o.sw.draw + o.sw.hold)  # 그 앞 줄은 지금부터 결대로 마른다
 		_recent.append(n))

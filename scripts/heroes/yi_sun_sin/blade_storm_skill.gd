@@ -1,7 +1,6 @@
 class_name BladeStormSkill
 extends SkillDef
-## 이순신 · 해일검기 '칼바람' (사용자 12-08 승인 "제자리에서 칼질 엄청 많이"): 그 자리에 서서 앞 부채 안을 모은 만큼
-## 짧은 시간에 아주 많이 벤다. 잔 칼질 중 맞은 적은 제자리에 묶고 (넉백 없음), 마지막 엇갈린 큰 두 칼에서 크게 날리고
+## 이순신 · 해일검기 '칼바람' (사용자 12-08 "제자리에서 칼질 엄청 많이"): 그 자리에 서서 앞 부채 안을 모은 만큼 짧은 시간에 아주 많이 벤다. 잔 칼질 중 맞은 적은 제자리에 묶고 (넉백 없음), 마지막 엇갈린 큰 두 칼에서 크게 날리고
 ## 화면 안에서 부서지는 짧은 해일로 끝맺는다. 칼질 동안 무적·제자리 (Player.stand_left).
 ## 적 하나당 총 피해 = 예전 해일 물결 한 줄기와 같은 셈 (charge_scaling.damage_at(min_damage, max_damage)) → 잔 칼 / 마지막 칼로 나눔.
 ## 반격 부채 벰(CounterSkill)·SkillMultiHit·해일 칼선 붓 그림(HaeilCutData)·해일 부서짐 그림을 다시 쓴다. 그림은 BladeStormFx.
@@ -343,8 +342,7 @@ func _side_look() -> BladeStormSkill:
 
 ## 끝 해일 방향 (가운데 하나).
 func wave_dirs(dir: Vector2) -> Array[Vector2]:
-	var out: Array[Vector2] = [dir]
-	return out
+	return [dir]
 
 
 ## 끝 해일이 피해를 주며 가는 거리(px). 옅어지는 꼬리(finish_harm 뒤)는 넣지 않는다 (물길 피해도 같은 길이).
@@ -387,14 +385,16 @@ func aim_width(_c: float) -> float:
 
 func draw_aim(canvas: CanvasItem, c: float, dir: Vector2, d: ChargeMarkerData, _power: float = 1.0) -> bool:
 	var half := deg_to_rad(cone_deg) * 0.5
+	var st := charge_scaling.stage_of(c) if charge_scaling else 3  # 모은 칸마다 획이 한 단계씩 길고 굵어진다 (37)
+	var grow: float = [0.55, 0.75, 1.0, 1.3][clampi(st, 0, 3)]
 	var arc := PackedVector2Array()
 	for i in 25:  # 촘촘한 점: 꺾이지 않는 매끈한 붓 호 (마디 점 없음, 12-27 '도형')
 		arc.append(dir.rotated(lerpf(-half, half, i / 24.0)) * radius)
 	var a := lerpf(d.aim_alpha_min, d.aim_alpha_max, c)
 	var ink := Color(d.aim_ink, d.aim_ink.a * a)
-	ChargeAim.brush_stroke(canvas, arc, d.aim_line_width * 5.6, ink)  # 앞 호: 한 획으로 끝까지 닿는다
+	ChargeAim.brush_stroke(canvas, arc, d.aim_line_width * 5.6 * grow, ink)  # 앞 호: 한 획으로 끝까지 닿는다
 	for sgn in [-1.0, 1.0]:  # 양옆: 영웅 쪽에서 나가는 한 획씩 (더 가늘게)
-		var edge := dir.rotated(half * sgn) * radius
-		ChargeAim.brush_stroke(canvas, PackedVector2Array([Vector2.ZERO, edge * 0.5, edge]), d.aim_line_width * 3.4, Color(ink, ink.a * 0.8))
+		var edge := dir.rotated(half * sgn) * radius * minf(0.25 + 0.25 * st, 1.0)
+		ChargeAim.brush_stroke(canvas, PackedVector2Array([Vector2.ZERO, edge * 0.5, edge]), d.aim_line_width * 3.4 * grow, Color(ink, ink.a * 0.8))
 	return true
 

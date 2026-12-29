@@ -31,7 +31,7 @@ static func motion(s: BladeStormSkill, total: float) -> BodyMotionData:
 ## 29의 막타 한 획. pre = 완성의 먼저 스치는 가는 획도 (30, YiGrandFinish.storm).
 static func finale(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vector2, hit_in: float, pre := false) -> void:
 	if pre:
-		var small := sweep(ctx, s, center, dir, hit_in - s.look.crescent.pre_lead)
+		var small := sweep(ctx, s, center, dir, hit_in - s.look.crescent.pre_lead, YiCrescentFx.charge_step(s, hit_in))
 		if small:
 			small.side = -1.0
 			small.w *= 0.5
@@ -43,11 +43,17 @@ static func finale(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: 
 	_wave(ctx, s, center, dir, hit_in)
 
 
-static func sweep(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vector2, hit_in: float) -> YiSweepStroke:
+static func sweep(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vector2, hit_in: float, step := -1) -> YiSweepStroke:
 	var n := YiSweepStroke.spawn(ctx, s.look, s, center, dir, hit_in)
 	if n:
 		n.r1 = sweep_r(s) * s.look.final_stroke_len_k
 		n.half = sweep_half(s)
+		var l := s.look.crescent
+		if step < 0:
+			step = YiCrescentFx.charge_step(s, hit_in)
+		n.w *= l.charge_thick[step]
+		n.t_hold = l.sweep_stay.x * l.charge_stay[step]
+		n.t_out = l.sweep_stay.y * l.charge_stay[step]
 	return n
 
 
@@ -100,10 +106,11 @@ static func _wave(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: V
 	var sw := YiFinisherFrame.get_default().swing_hit.duplicate() as SwingStripData
 	sw.draw = l.row_draw
 	sw.peak_at = 1.0
-	sw.hold = l.fly_time - l.row_draw + (0.4 if out > 0.0 else 0.0)
+	var step := YiCrescentFx.charge_step(s, hit_in)
+	sw.hold = l.fly_time - l.row_draw + (0.4 if out > 0.0 else l.wave_hold)
 	sw.dry = l.wave_dry
 	YiCrescentFx._at(ctx, 0.0, hit_in, func(_parent: Node, age: float) -> void:
-		var n := YiBowStroke.crescent(ctx, s, sw, center, dir, 1.0, YiBowStroke.wave_px(s), g[1], s.radius)
+		var n := YiBowStroke.crescent(ctx, s, sw, center, dir, 1.0, YiBowStroke.wave_px(s) * l.charge_thick[step], g[1], s.radius)
 		if n == null:
 			return
 		n.cres_ratio = float(g[2]) / maxf(g[1], 1.0)
