@@ -45,7 +45,7 @@ func _run() -> void:
 		var e := sp.spawn_at(WAKO, at + q)
 		if e:
 			e.set_physics_process(false)
-	for i in 40:
+	for i in 300:  # 첫 물결 알림이 걷힌 뒤
 		await process_frame
 	await _shot(kegs, out, "rest")
 	for k in 3:
@@ -59,12 +59,15 @@ func _shot(kegs: PowderKegs, out: String, title: String) -> void:
 	var calls: Array[int] = []
 	for v in [false, true]:
 		kegs.visible = v
-		kegs.queue_redraw()
-		kegs.rim.queue_redraw()
-		for i in 3:
+		var seen: Array[int] = []
+		for i in 24:  # 물결·풀 흔들림으로 조금씩 달라 가운데 값을 쓴다
+			kegs.queue_redraw()
+			kegs.rim.queue_redraw()
 			await process_frame
-		await RenderingServer.frame_post_draw
-		calls.append(int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)))
+			seen.append(int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)))
+		seen.sort()
+		calls.append(seen[12])
+	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png(out.path_join("%s.png" % title))
 	print("[keg] %s 그리기 호출: 판 전체 %d · 화약통 몫 %d" % [title, calls[1], calls[1] - calls[0]])
 
