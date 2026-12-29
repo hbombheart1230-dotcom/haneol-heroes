@@ -98,6 +98,11 @@ extends Resource
 @export var stay_end: float = 0.1  ## 막타 이 초 전부터 마른다
 @export var seen_pad: float = 24.0  ## 줄의 앞날과 화면 끝 사이 px
 @export var seen_min: float = 200.0  ## 옆이 좁은 화면에서도 마지막 줄은 이만큼 앞에
+@export var top_from: float = 700.0  ## 닿는 끝이 이보다 길면 넷째 장: 줄 양 끝이 더 길다 (YiStormRows.longer)
+@export var top_end: float = -0.08  ## 넷째 장의 가장 먼 줄은 막타 뒤 이만큼까지 또렷하다
+@export var wrap_rows: int = 4  ## 번지는 바람: 옆까지 감아 도는 가까운 줄 수
+@export var wrap_deg: float = 98.0  ## 첫 줄 양 끝의 각 (도)
+@export var wrap_r: Vector2 = Vector2(280.0, 18.0)  ## 그 끝까지의 거리 px, 줄마다 더
 @export var wide_ease: float = 0.7  ## 번지는 바람: 1보다 작으면 가까운 줄 사이가 벌어진다
 @export_group("긴 칼바람 획 (37)")
 @export var long_from: float = 60.0  ## 획이 시작하는 자리 (칼끝, px)

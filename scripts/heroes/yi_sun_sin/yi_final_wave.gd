@@ -214,3 +214,11 @@ static func seen(ctx: SkillContext, center: Vector2, dir: Vector2) -> float:
 	var vp := ctx.player.get_viewport()
 	var at := vp.get_canvas_transform() * center
 	return _edge(ctx, center, dir) if vp.get_visible_rect().grow(-1.0).has_point(at) else INF
+
+
+## 겨눈 쪽을 가로지르는 화면 폭 (모르면 INF).
+static func across(ctx: SkillContext, dir: Vector2) -> float:
+	if ctx == null or ctx.player == null or not ctx.player.is_inside_tree():
+		return INF
+	var size := (ctx.player.get_viewport().get_canvas_transform().affine_inverse() * ctx.player.get_viewport().get_visible_rect()).size
+	return absf(dir.orthogonal().x) * size.x + absf(dir.orthogonal().y) * size.y
