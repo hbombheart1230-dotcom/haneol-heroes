@@ -131,7 +131,10 @@ func _clear() -> void:
 
 ## 봐준 한 대 (LateDodge): 머물지 않고 지금부터 걷힌다. 한 칸에 확 밝아지면 깜빡여 보인다.
 func _let_go() -> void:
-	if not visible or _chain_ms >= _veil_ms:  # 이어 맞던 중의 옅은 어두움은 앞의 맞음 몫
+	if not visible:
+		return
+	if _chain_ms >= _veil_ms:  # 이어 맞던 중의 옅은 어두움: 지금부터 걷힌다
+		_hit_ms = mini(_hit_ms, GameTime.now_ms() - int(data.gap * 1000.0))
 		return
 	_hit_ms = -1000000
 	_veil_ms = mini(_veil_ms, GameTime.now_ms() - int((data.hold_big if _veil_big else data.hold) * 1000.0))

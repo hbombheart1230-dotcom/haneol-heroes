@@ -66,6 +66,7 @@ func _meet(was: float) -> bool:
 	if absf(off.dot(way().orthogonal())) > data.band_width * 0.5 or absf(at) > band_len() * 0.5 \
 			or at < was - data.roll.radius or at > far() + data.roll.radius:
 		return false
+	player.bite.dash_out()
 	if player.is_dashing():
 		if not _evaded:
 			HitLog.evade_from(source, player, big)

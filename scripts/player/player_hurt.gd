@@ -8,6 +8,8 @@ extends RefCounted
 static func contact(p: Player, delta: float, amount: int, cause: StringName) -> bool:
 	p.late.tick(p)  # 늦은 회피 창이 지난 맞음을 굳힌다
 	p._hurt_cd = maxf(p._hurt_cd - delta, 0.0)
+	if amount > 0 and p.health != null and not p.is_dead() and not p.is_invulnerable():
+		p.bite.dash_out()  # 먼저 누른 내닫기 (BladeBite). 무적이면 닿아 있기만 해도 박힘이 끊기지 않게 그대로
 	if amount <= 0 or p.health == null or p.is_dead() or p.is_invulnerable():
 		return false
 	var prev := HitLog.cur  # 우두머리 돌진처럼 적 쪽에서 부르면 그 적이 이미 들어 있다

@@ -83,6 +83,11 @@ func test_other_blows_also_let_the_held_dash_out() -> void:
 	assert_bool(player.is_dashing()).is_false()
 	assert_bool(player.apply_hit(5, &"arrow")).is_false()
 	assert_bool(player.is_dashing()).is_true()
+	before_test()
+	player.bite.start(BladeBiteData.new(), 0.1)
+	player.request_dash(Vector2.UP)
+	assert_bool(player.apply_contact_damage(DT, 20)).is_false()
+	assert_bool(player.is_dashing()).is_true()
 
 
 func test_a_bite_without_a_press_changes_nothing() -> void:
@@ -115,3 +120,16 @@ func test_a_second_blow_after_forgiveness() -> void:
 	_tick()
 	assert_bool(player.request_dash(Vector2.UP)).is_false()
 	assert_int(player.health.current).is_equal(after)
+
+
+func test_veil_lets_go_when_the_second_blow_is_forgiven() -> void:
+	GameTime.film_ms = 5000
+	var cue := HurtCue.attach(self, player)
+	cue.show_hit(false)
+	GameTime.film_ms += 450
+	cue.show_hit(false)
+	player.hurt_undone.emit()
+	GameTime.film_ms += int(cue.data.fade * 1000.0) + 20
+	assert_float(cue.veil_now()).is_equal(0.0)
+	cue.free()
+	GameTime.film_ms = -1
