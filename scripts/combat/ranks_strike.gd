@@ -52,12 +52,12 @@ static func press(e: Enemy, p: Node2D) -> bool:
 static func leaves(e: Enemy, p: Node2D, speed: float) -> bool:
 	var d := CommanderSpacing.data()
 	var left := maxf(e.global_position.distance_to(p.global_position) - e.attack.data.trigger_range * d.rank_in, 0.0)
-	return e.attack.cooldown_left() <= CommanderMoves.data().engage_lead + minf(left / maxf(speed, 1.0) * d.rank_early, d.rank_early_max)
+	return e.attack.cooldown_left() <= CommanderMoves.data().engage_lead + minf(left / maxf(speed, 1.0) * d.early(e.difficulty_mode), d.rank_early_max)
 
 
 ## 차례를 기다리는 몸이 이미 닿는 자리에 서 있나 (자리로 되돌아갔다 다시 오느라 차례를 놓치지 않게).
 static func stays(e: Enemy, p: Node2D) -> bool:
-	return CommanderSpacing.data().rank_stay and e.attack.state == EnemyAttack.State.READY and e.attack.cooldown_left() <= 0.0 and BossHush.keep_dist(e) <= 0.0 \
+	return CommanderSpacing.data().stay(e.difficulty_mode) and e.attack.state == EnemyAttack.State.READY and e.attack.cooldown_left() <= 0.0 and BossHush.keep_dist(e) <= 0.0 \
 		and e.global_position.distance_to(p.global_position) <= e.attack.data.trigger_range * CommanderSpacing.data().rank_tip and not CommanderFormation.crowded(e, 1.0)
 
 

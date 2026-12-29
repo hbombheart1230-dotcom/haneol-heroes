@@ -216,7 +216,7 @@ static func walk(e: Enemy, p: Player, speed: float) -> Vector2:
 	for i in (members.size() if led else 0):  # 대장이 움직여 자리를 덮으면 그 곁으로 비킨 자리
 		var o := members[i]
 		if is_instance_valid(o) and o != e and o.data.is_boss:
-			at = BossRanks.beside(e, o, at, p, 0.0) if d.rank_on else beside(at, ahead(o) - p.global_position, gap_of(e, o), _half, d.view_pad)
+			at = BossRanks.beside(e, o, at, p, 0.0) if d.ranks(o.difficulty_mode) else beside(at, ahead(o) - p.global_position, gap_of(e, o), _half, d.view_pad)
 	return walk_dir(e.global_position - p.global_position, at, speed, d)
 
 
@@ -313,9 +313,9 @@ static func parting(e: Enemy) -> Vector2:
 
 ## 비켜야 할 자리: 대장은 boss_ahead초 뒤에 올 곳 (걸어오는 대장을 미리 비킴), 그 밖엔 지금 자리.
 static func ahead(o: Enemy) -> Vector2:
-	if not o.data.is_boss or (CommanderSpacing.data().rank_on and (o.is_stunned() or o.is_frozen())):  # 멎은 대장의 velocity는 멎기 전 값이 남아 있다 (12-29: 무너진 대장을 100px 어긋난 데서 비키던 것)
+	if not o.data.is_boss or (CommanderSpacing.data().ranks(o.difficulty_mode) and (o.is_stunned() or o.is_frozen())):  # 멎은 대장의 velocity는 멎기 전 값이 남아 있다 (12-29: 무너진 대장을 100px 어긋난 데서 비키던 것)
 		return o.global_position
-	var land := BossRanks.landing(o) if CommanderSpacing.data().rank_on else Vector2.INF
+	var land := BossRanks.landing(o) if CommanderSpacing.data().ranks(o.difficulty_mode) else Vector2.INF
 	if land != Vector2.INF:
 		return land
 	return o.global_position + o.velocity * CommanderSpacing.data().boss_ahead

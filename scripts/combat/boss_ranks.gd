@@ -28,7 +28,8 @@ static func reset() -> void:
 
 ## 대장전 대형을 쓸 때인가: 켜져 있고 대장이 있다.
 static func on(members: Array[Enemy]) -> bool:
-	return boss_of(members) != null and CommanderSpacing.data().rank_on and TellTurn.data().on
+	var boss := boss_of(members)
+	return boss != null and CommanderSpacing.data().ranks(boss.difficulty_mode) and TellTurn.data().on
 
 
 static func boss_of(members: Array[Enemy]) -> Enemy:
@@ -106,7 +107,7 @@ static func landing(boss: Enemy) -> Vector2:
 ## 대장의 옆걸음·물러나기: 내려설 자리에 다른 큰 몸이 있으면 rank_turn도 안에서 가장 덜 겹치는 쪽으로 튼다 (거리·빠르기 그대로, 12-29 재기: 뒤로 물러나 옆 적장 위에 서던 것).
 static func open_dir(boss: Enemy, dir: Vector2, px: float) -> Vector2:
 	var d := CommanderSpacing.data()
-	if not d.rank_on or not boss.data.is_boss or not boss.is_inside_tree() or not TellTurn.data().on:
+	if not d.ranks(boss.difficulty_mode) or not boss.data.is_boss or not boss.is_inside_tree() or not TellTurn.data().on:
 		return dir
 	var others := CommanderSpacing.bigs(boss.get_tree()).filter(func(o: Enemy) -> bool: return o != boss and o.global_position.distance_to(boss.global_position) < 900.0)
 	if others.is_empty():

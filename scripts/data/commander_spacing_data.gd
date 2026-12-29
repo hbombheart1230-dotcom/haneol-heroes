@@ -47,6 +47,10 @@ extends Resource
 @export_group("대장전 대형 (12-29, BossRanks)")
 ## 대장이 있는 동안 큰 몸 모두 (무사·중장·방패 포함)가 그려진 몸 크기로 정한 자리에 선다. 끄면 앞줄·뒷줄 고정 각 그대로.
 @export var rank_on: bool = true
+## 난이도 (보통·어려움·지옥)마다: rank_on을 쓰나 (0 = 끔) · rank_early의 몫 · rank_stay를 쓰나. 위아래의 한 값은 세 난이도 모두의 스위치다 (12-30).
+@export var rank_on_by_mode: PackedInt32Array = PackedInt32Array([1, 1, 1])
+@export var rank_early_by_mode: PackedFloat32Array = PackedFloat32Array([1.0, 1.0, 1.0])
+@export var rank_stay_by_mode: PackedInt32Array = PackedInt32Array([1, 1, 1])
 ## 두 그림이 겹쳐도 봐주는 몫 (작은 몸의 너비·키).
 @export var over_x: float = 0.12
 @export var over_y: float = 0.18
@@ -154,6 +158,21 @@ extends Resource
 @export_group("차례 엇갈림 (몰매 막기)")
 ## 다른 적장의 치는 순간과 이만큼(초) 안에 겹치게 될 새 예고는 시작을 미룬다 (이어치기는 그대로, 미룸은 상대 예고가 남은 만큼뿐).
 @export var strike_gap: float = 0.45
+
+
+## 이 난이도에서 대장전 대형을 쓰나.
+func ranks(mode: int) -> bool:
+	return rank_on and (rank_on_by_mode.is_empty() or rank_on_by_mode[clampi(mode, 0, rank_on_by_mode.size() - 1)] != 0)
+
+
+## 이 난이도에서 미리 떠나는 몫 (rank_early).
+func early(mode: int) -> float:
+	return rank_early * (rank_early_by_mode[clampi(mode, 0, rank_early_by_mode.size() - 1)] if not rank_early_by_mode.is_empty() else 1.0)
+
+
+## 이 난이도에서 닿는 자리에 서서 차례를 기다리나 (rank_stay).
+func stay(mode: int) -> bool:
+	return rank_stay and (rank_stay_by_mode.is_empty() or rank_stay_by_mode[clampi(mode, 0, rank_stay_by_mode.size() - 1)] != 0)
 
 
 func rest_for(mode: int) -> float:

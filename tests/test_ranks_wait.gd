@@ -110,3 +110,52 @@ func test_boss_ticket_does_not_stop_the_elite() -> void:
 		CommanderEngage.steer(e, p, CommanderMoves.data(), Vector2.ZERO, _now)
 	assert_bool(CommanderEngage.has_ticket(who[0])).is_true()
 	assert_bool(CommanderEngage.has_ticket(who[1])).is_true()
+
+
+## 난이도마다 제 값 (12-30): 보통만 끄거나 줄여도 어려움·지옥은 그대로다.
+func test_each_mode_uses_its_own_values() -> void:
+	var d := CommanderSpacing.override
+	d.rank_on_by_mode = PackedInt32Array([0, 1, 1])
+	d.rank_early_by_mode = PackedFloat32Array([0.0, 0.5, 1.0])
+	d.rank_stay_by_mode = PackedInt32Array([1, 0, 1])
+	var w := _world([Vector2(400, 0), Vector2(120, 0)])
+	var far: Enemy = w[1][0]
+	var near: Enemy = w[1][1]
+	var boss := ENEMY.instantiate() as Enemy
+	boss.data = load("res://data/enemies/jurchen_chieftain.tres") as EnemyData
+	boss.target = w[0]
+	boss.position = Vector2(0, -300)
+	(w[0] as Player).get_parent().add_child(boss)
+	boss.set_physics_process(false)
+	var on: Array[bool] = []
+	var leaves: Array[bool] = []
+	var stays: Array[bool] = []
+	for mode in 3:
+		for e: Enemy in [boss, far, near]:
+			e.difficulty_mode = mode
+		_now += 1.0
+		CommanderFormation.reset()
+		CommanderFormation.refresh(get_tree(), w[0])
+		on.append(BossRanks.on(CommanderFormation.members))
+		far.attack._cooldown = CommanderMoves.data().engage_lead + 0.7  # 걸을 시간 (1.6초 넘음)의 반이면 떠나고, 몫이 0이면 안 떠난다
+		leaves.append(RanksStrike.leaves(far, w[0], 143.0))
+		stays.append(RanksStrike.stays(near, w[0]))
+	assert_array(on).is_equal([false, true, true])
+	assert_array(leaves).is_equal([false, true, true])
+	assert_array(stays).is_equal([true, false, true])
+
+
+## 파일의 기본값은 난이도를 나누기 전과 같다: 켬 · 1.0 · 켬이 세 난이도 모두. 한 값 스위치를 끄면 모두 꺼진다.
+func test_the_defaults_change_nothing() -> void:
+	var d := (load(CommanderSpacing.PATH) as CommanderSpacingData).duplicate() as CommanderSpacingData
+	for mode in 3:
+		assert_bool(d.ranks(mode)).is_true()
+		assert_float(d.early(mode)).is_equal(1.0)
+		assert_bool(d.stay(mode)).is_true()
+	d.rank_on = false
+	d.rank_early = 0.0
+	d.rank_stay = false
+	for mode in 3:
+		assert_bool(d.ranks(mode)).is_false()
+		assert_float(d.early(mode)).is_equal(0.0)
+		assert_bool(d.stay(mode)).is_false()
