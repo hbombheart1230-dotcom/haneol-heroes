@@ -38,12 +38,6 @@ static func stood(e: Enemy, r: ChargeRun) -> void:
 		_burst(e, r, e.global_position, false)
 
 
-## 대장이 빗나가 섰다 (BossRun): 터짐만 (땅 울림은 SlamBeat.answer가 제 때에).
-static func stopped(e: Enemy, r: ChargeRun) -> void:
-	if not e.health.is_dead() and not e.is_stunned():
-		_burst(e, r, e.global_position, false)
-
-
 ## '맞았다' 그림(TroopHitFx: 번쩍·붓 호)은 정말 맞은 틀에만, 빗나가 선 자리에는 땅 울림(SlamBeat)과 먼지만 (36, 메인 12-29).
 ## 끝 틱에는 섰다가 먼저 오고 맞음이 뒤따를 수 있어, 맞음은 늘 그린다. 땅 울림은 한 번.
 static func _flash(e: Enemy, r: ChargeRun, landed: bool) -> void:

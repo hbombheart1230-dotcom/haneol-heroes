@@ -9,6 +9,8 @@ const LATE := 0.08
 
 ## 떠나는 그림을 그리는 동안만 참: 필살의 당김·흔들림(PilsalCam)은 맞을 때로 미룬다.
 static var leaving := false
+static var _held := []
+static var _wave := false  # 물결은 미루지 않는다
 ## 결과를 맺는 동안만 참: 떠날 때 이미 깐 바닥을 또 깔지 않는다 (BossDebuff.on_result).
 static var laid := false
 
@@ -16,6 +18,7 @@ static var laid := false
 var start_at := Vector2.ZERO
 var sweep: BossDebuffData  # 달려가는 물결이면 그 바닥
 var deck: SlipField
+var blast := []  # 미뤄 둔 맞닿음 그림 [그리기, 자리]
 var must := false  # 답 못 한 필살의 반드시 맞는 타
 
 
@@ -88,9 +91,11 @@ static func start(e: Enemy) -> void:
 	r.must = a.has_meta(BossPilsalAnswer.ATTACK_MUST)
 	TellSound.strike(e, r.d)
 	leaving = true
-	ChargeFx.road_only = not sweeps(r.d)  # 띠 끝에서 몸보다 먼저 터지던 그림은 닿거나 설 때, 몸 앞머리에서 (_finish)
+	_held = []
+	_wave = sweeps(r.d)
 	EnemyAttackFx.strike(e)
-	ChargeFx.road_only = false
+	r.blast = _held
+	_held = []
 	leaving = false
 	TroopHitFx.strike(e)
 	e.charge_run = r
@@ -105,8 +110,6 @@ static func start(e: Enemy) -> void:
 		r.time = maxf(r.d.charge_time, 0.01)
 		r.base = _end(e, a, 0.0)
 		r.stop = _end(e, a, r.d.miss_overshoot)
-		r.from = r.start_at
-		r.open = a.charge_end()
 		MountStride.note_charge(e, r.base, r.time)
 		e._charge_to(r.base, r.time)
 		BossBinds.raise_walls(e, r.d)
@@ -120,6 +123,22 @@ static func start(e: Enemy) -> void:
 ## 기절해도 이미 떠난 몸·물결의 시계는 간다 (그림보다 늦게 맞지 않게).
 func halted(e: Enemy) -> void:
 	tick(e, e.get_physics_process_delta_time())
+
+
+## 맞닿음 그림을 그린다 (EnemyAttackFx.draw). 떠나는 대장이면 미뤄 두었다가 닿거나 설 때 몸 앞에서 — 띠 끝에서 몸보다 먼저 터지던 것.
+static func or_later(paint: Callable, plan: Dictionary) -> void:
+	if leaving and not _wave and plan.has("pos"):
+		_held = [paint, plan]
+	else:
+		paint.call()
+
+
+func _blast(e: Enemy, aim: Vector2) -> void:
+	if blast.is_empty() or e.health.is_dead() or e.attack == null:
+		return
+	(blast[1] as Dictionary)["pos"] = e.global_position + aim * e.body_radius * e.size_mult
+	(blast[0] as Callable).call()
+	blast = []
 
 
 ## 이번 틱에 닿았나. NONE = 아직 오는 중.
@@ -167,10 +186,10 @@ func _finish(e: Enemy, r: EnemyAttack.Result) -> void:
 		if not hit:
 			if e._charge_tw != null:
 				e._charge_to(stop if d.miss_overshoot > 0.0 else base, maxf(time - elapsed, 0.12 if d.miss_overshoot > 0.0 else 0.01))
-				e._charge_tw.tween_callback(ChargeFx.stopped.bind(e, self))
+				e._charge_tw.tween_callback(_blast.bind(e, a.aim_dir))
 			MidCues.on_charge_missed(e)
 		else:
-			ChargeFx._burst(e, self, e.global_position, true)
+			_blast(e, a.aim_dir)
 	PilsalCam.boss_strike(e, d)
 	laid = sweep != null
 	EnemyActions.settle(e, r)
