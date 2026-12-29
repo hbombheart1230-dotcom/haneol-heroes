@@ -7,6 +7,7 @@ const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 
 var d: GallopData
 var s: RiderStance
+var hero: Player
 
 
 func before_test() -> void:
@@ -56,28 +57,39 @@ func test_it_steps_around_instead_of_spinning() -> void:
 	assert_float(s.stood).is_less(DT * 2.0)
 
 
-## 첫 돌진은 서서 노려본 뒤 줄이 맞아야, 이어지는 돌진은 줄만 맞으면. 그래도 끝없이 미루지는 않는다.
+## 겹쳤으면 조금만 밀려도 비키고, 떨어지면 다시 선다.
+func test_an_overlapped_rider_gives_way_to_a_small_push() -> void:
+	s.standing = true
+	assert_float(s.step(Vector2(60, 0), Vector2.RIGHT, DT, d, 150.0, true, 1).length()).is_greater(0.0)
+	assert_float(s.step(Vector2(60, 0), Vector2.RIGHT, DT, d, 150.0, true, 1).length()).is_greater(0.0)
+	assert_vector(s.step(Vector2(60, 0), Vector2.RIGHT, DT, d, 150.0, false, 1)).is_equal(Vector2.ZERO)
+
+
+## 돌아서기를 멈춘 각도에서는 늘 돌진할 수 있다 (사이에 끼어 못 치는 각이 없게).
+func test_no_angle_is_left_between_turning_and_charging() -> void:
+	for x: GallopData in [d, load("res://data/enemies/feel/rider_stance.tres"), load("res://data/enemies/feel/gallop_rider.tres")]:
+		assert_float(x.turn_from).is_less(x.align_deg)
+
+
+## 첫 공격은 서서 노려본 뒤 (돌진은 줄도 맞아야), 이어지는 돌진은 줄만 맞으면. 끝없이 미루지는 않고, 멈춤(hold)은 안 쓴다 (따라붙는 내닫기가 산다).
 func test_the_gate_waits_for_the_stand() -> void:
 	var a := _attack(EnemyAttackData.Kind.CHARGE)
 	s.gate(a, Vector2.RIGHT, DT, d)
-	assert_float(a.hold_left).is_greater(0.0)
-	a.hold_left = 0.0
-	s.standing = true
+	assert_bool(RiderStance.waits(a)).is_true()
+	assert_float(a.hold_left).is_equal(0.0)
 	s.ripe = true
 	s.gate(a, Vector2.RIGHT, DT, d)
-	assert_float(a.hold_left).is_equal(0.0)
+	assert_bool(RiderStance.waits(a)).is_false()
 	s.gate(a, Vector2.LEFT, DT, d)
-	assert_float(a.hold_left).is_greater(0.0)
-	a.hold_left = 0.0
+	assert_bool(RiderStance.waits(a)).is_true()
 	s.ripe = false
 	a._chained = true
 	s.gate(a, Vector2.RIGHT, DT, d)
-	assert_float(a.hold_left).is_equal(0.0)
+	assert_bool(RiderStance.waits(a)).is_false()
 	a._chained = false
 	for i in ceili(d.wait_max / DT) + 2:
-		a.hold_left = 0.0
 		s.gate(a, Vector2.LEFT, DT, d)
-	assert_float(a.hold_left).is_equal(0.0)
+	assert_bool(RiderStance.waits(a)).is_false()
 
 
 ## 처음이 가장 빠르고 끝으로 갈수록 느려지되 되돌아가지 않고, 양 끝은 그대로.
@@ -107,26 +119,61 @@ func test_heavy_riders_can_charge_from_where_they_stand() -> void:
 		assert_float(e.attack.trigger_range).is_greater_equal(e.behaviour.gallop.stand_px + e.behaviour.gallop.stand_band)
 
 
-## 진짜 몸: 돌진 예고 동안 한 발도 안 나가고, 달린 뒤 버티고, 그 뒤에야 돌아선다.
-func test_a_real_rider_stands_through_the_windup_and_braces_after() -> void:
-	var hero: Player = auto_free(Player.new())
+## 진짜 몸 하나와 영웅 (화면·카메라 없음).
+func _rider(hero_at: Vector2) -> Enemy:
+	hero = auto_free(Player.new())
 	var h := Health.new()
 	h.name = "Health"
 	hero.add_child(h)
 	add_child(hero)
 	hero.set_physics_process(false)
-	hero.health.max = 9999
-	hero.health.current = 9999
+	hero.health.max = 99999
+	hero.health.current = 99999
 	var sp: EnemySpawner = auto_free(EnemySpawner.new())
 	sp.enemy_scene = ENEMY_SCENE
 	sp.target = hero
 	sp.horde_enabled = false
 	add_child(sp)
 	sp.set_physics_process(false)
-	hero.global_position = Vector2(0, 300)
+	hero.global_position = hero_at
 	var e: Enemy = sp.spawn_at(load("res://data/enemies/fg_rider.tres"), Vector2.ZERO)
 	e.set_physics_process(false)
 	e.global_position = Vector2.ZERO
+	return e
+
+
+## 영웅이 붙어 다녀도 등만 보이고 걷지 않는다: 몇 초 안에 친다.
+func test_a_hero_who_stays_close_still_gets_attacked() -> void:
+	var e := _rider(Vector2(0, 100))
+	e.attack._cooldown = 0.0
+	e.set_physics_process(true)
+	var t := 0.0
+	while t < 5.0 and e.attack.windup_serial == 0:
+		await get_tree().physics_frame
+		hero.global_position = e.global_position + Vector2(0, 100)
+		t += DT
+	assert_int(e.attack.windup_serial).is_greater(0)
+	assert_float(t).is_less(4.0)
+
+
+## 멀리서는 걸어와 제 거리에 서고, 거기서 친다. 서기 전에는 예고가 없다.
+func test_a_far_rider_walks_in_stands_then_attacks() -> void:
+	var e := _rider(Vector2(0, 560))
+	e.attack._cooldown = 0.0
+	e.set_physics_process(true)
+	var still := 0.0
+	var t := 0.0
+	while t < 9.0 and e.attack.windup_serial == 0:
+		await get_tree().physics_frame
+		still += DT if e.velocity.length() < 1.0 else 0.0
+		t += DT
+	assert_int(e.attack.windup_serial).is_greater(0)
+	assert_float(still).is_greater(0.5)
+
+
+## 진짜 몸: 돌진 예고 동안 한 발도 안 나가고, 달린 뒤 버티고, 그 뒤에야 돌아선다.
+func test_a_real_rider_stands_through_the_windup_and_braces_after() -> void:
+	var e := _rider(Vector2(0, 300))
 	var a := e.attack
 	a.data = a.patterns.filter(func(x: EnemyAttackData) -> bool: return x.kind == EnemyAttackData.Kind.CHARGE)[0]
 	a.shot_gate = Callable()

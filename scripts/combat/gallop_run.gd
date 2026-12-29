@@ -41,7 +41,7 @@ static func velocity_of(e: Enemy) -> Vector2:
 	var near := d.close_px if s.standing else d.stand_px - d.stand_band  # 한번 서면 영웅이 바짝 붙기 전까지 그 자리 (언 바닥에서 미끄러져도)
 	var v := turn * own
 	if turn == Vector2.ZERO:  # 멀면 달려와 stand_px에서 서고, 너무 붙었으면 걸어 나간다
-		v = to_hero * own * (d.run_mult if dist > d.stand_px + d.stand_band else -1.0 if dist < near else 0.0)
+		v = to_hero * own * (d.run_mult if dist > d.stand_px + d.stand_band or (dist > near and not RiderStance.in_view(e)) else -1.0 if dist < near else 0.0)
 	var out := s.go(e, v, e.target if e.target else e, d, own, turn != Vector2.ZERO)
 	g.heading = s.heading
 	g.speed = s.speed
@@ -66,11 +66,6 @@ static func busy_velocity(e: Enemy) -> Vector2:
 		shove(e, g, d)
 	hooves(e, g, d)
 	return Vector2.ZERO if out == Vector2.INF else out
-
-
-## 몸이 볼 쪽 (달리는 쪽). 기마가 아니면 ZERO.
-static func face(e: Enemy) -> Vector2:
-	return of(e).heading if active(e) else Vector2.ZERO
 
 
 ## 달리기 한 바퀴 안 자리 0~1 (그림 칸에서, 다리와 박자가 맞게).

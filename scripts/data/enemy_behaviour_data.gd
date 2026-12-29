@@ -12,7 +12,7 @@ enum Style { CHASE, HOP, AMBUSH }
 @export var patterns: Array[EnemyAttackData] = []
 ## 공격권(EnemyAIData.max_melee_tokens)을 받아야 다가오는지. false면 늘 바로 덤빈다.
 @export var uses_token: bool = true
-## 비어 있지 않으면 기마 돌진 지나가기로 움직인다 (GallopRun: 둘레 돌기 대신 가속·지나감·넓게 돌기).
+## 비어 있지 않으면 졸병 기마로 움직인다 (GallopRun·RiderStance: 달려와 서고, 노려보다 돌진하고, 버틴 뒤 걸어 나간다).
 @export var gallop: GallopData
 
 @export_group("쏜 뒤 자리 옮기기")

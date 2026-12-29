@@ -7,6 +7,7 @@ extends RefCounted
 ## 어디로 갈지는 하던 대로 정한다 (붙기 차례·대형·대장전 자리·벌어지기): 여기는 그 걸음을 무겁게 거를 뿐이다. 졸병 기마는 GallopRun이 부른다.
 
 const META := &"rider_stance"
+const WAIT := &"rider_wait"  ## 공격(EnemyAttack)에: 아직 시작하지 않는다 (EnemyAttackPhase.may_start). 멈춤(hold)이 아니라 따라붙는 내닫기 등은 그대로 산다.
 
 var heading := Vector2.ZERO
 var speed := 0.0
@@ -18,6 +19,8 @@ var turning := false
 var stroll := false  ## 중장의 걸음 (walk_mult)
 var stopped := INF  ## 돌진이 멎은 지 (초)
 var _waited := 0.0  ## 칠 때가 됐는데 서느라 미룬 초
+var _at := -INF  ## 마지막으로 이 걸음이 돈 시각
+var _crowded := 0.0  ## 영웅이 붙어 있는데 걸어 나가던 초
 
 
 ## 이 적의 값: 중장은 EnemyData.stance, 졸병 기마는 GallopRun의 것. 기마가 아니면 null.
@@ -40,12 +43,17 @@ static func ring(e: Enemy, base: float) -> float:
 	return e.data.stance.stand_px if e.data and e.data.stance else base
 
 
-## 아직 치러 들어가지 않나 (CommanderEngage): 돌진은 선 자리에서 하고, 칼은 서서 노려본 뒤에 들어간다.
+## 서느라 공격을 아직 시작하지 않는가 (EnemyAttackPhase.may_start). 걸음이 다른 데로 넘어가 있으면 (대형 등) 붙잡지 않는다.
+static func waits(a: EnemyAttack) -> bool:
+	return a.has_meta(WAIT) and absf(EnemyAttack.now_sec() - float(a.get_meta(WAIT))) < 0.2
+
+
+## 아직 치러 들어가지 않나 (CommanderEngage): 서서 노려본 뒤에 들어간다. 돌진은 닿으면 선 자리에서 한다 (대장전의 먼 자리에서는 들어간다).
 static func holds_back(e: Enemy) -> bool:
 	if e.data == null or e.data.stance == null:
 		return false
 	var s := of(e)
-	return e.attack.data.kind == EnemyAttackData.Kind.CHARGE or not s.ripe
+	return not s.ripe or (e.attack.data.kind == EnemyAttackData.Kind.CHARGE and e.global_position.distance_to(e.target.global_position) <= e.attack.data.trigger_range)
 
 
 ## 중장의 걸음 맨 끝 (CommanderMoves.tick): v = 하던 대로 정한 걸음. 기마가 아니면 그대로.
@@ -70,20 +78,36 @@ func go(e: Enemy, v: Vector2, p: Node2D, d: GallopData, own: float, urged: bool)
 		v = Vector2.ZERO
 	elif e.data.stance and settled(e, p, d):
 		v = Vector2.ZERO
+	_at = EnemyAttack.now_sec()
+	if e.global_position.distance_to(p.global_position) > d.crowd_px or (standing and not ripe and _crowded <= 0.0):
+		_crowded = 0.0
+	else:
+		_crowded += dt
+		if _crowded >= d.crowd_sec:  # 영웅이 붙어 떨어지지 않거나 벽에 몰렸다: 등을 보이고 걷지 않고 그 자리에서 맞선다
+			v = Vector2.ZERO
 	var out := step(v, to, dt, d, own, urged, e._seed_id() + e.attack.windup_serial * 7)
-	gate(e.attack, to, dt, d)
+	if e.has_meta(MidAnswers.BEFORE):  # 끌어온 영웅을 바로 치는 답 등: 곧 지나갈 틈이라 기다리지 않는다
+		e.attack.remove_meta(WAIT)
+	else:
+		gate(e.attack, to, dt, d)
 	return out
 
 
 ## 여기서 서도 되나: 치러 들어가는 길이 아니고, 서는 거리 안이고, 곁에 다른 큰 몸이 없다. 대장전은 제 자리(BossRanks)까지, 남의 돌진 앞에서는 비킨다.
 func settled(e: Enemy, p: Node2D, d: GallopData) -> bool:
-	if CommanderEngage.going_in(e) or absf(e.global_position.distance_to(p.global_position) - d.stand_px) > d.settle_px or BossRanks.on(CommanderFormation.members) \
-			or CommanderFormation.rush_orbit(e) != Vector2.ZERO or FightSense.on_screen(e.get_parent() as EnemySpawner, e.global_position) == 0:
+	if CommanderEngage.going_in(e) or not in_view(e) or absf(e.global_position.distance_to(p.global_position) - d.stand_px) > d.settle_px or BossRanks.on(CommanderFormation.members) \
+			or CommanderFormation.rush_orbit(e) != Vector2.ZERO:
 		return false
 	for o in CommanderFormation.bodies:
 		if o != e and is_instance_valid(o) and o.global_position.distance_to(e.global_position) < d.clear_px:
 			return false
 	return true
+
+
+## 돌진을 시작할 수 있는 만큼 화면 안인가 (PocketGuard.shot_ok의 문턱보다 몸 하나쯤 안쪽: 문턱에 서서 못 치는 일이 없게).
+static func in_view(e: Enemy) -> bool:
+	var sp := e.get_parent() as EnemySpawner
+	return sp == null or sp.pockets == null or sp.pockets.on_view(e.global_position, Enemy.ai_data().rush_screen_inset + 24.0)
 
 
 ## 순수: 이번 틱의 속도. to = 영웅 쪽, own = 제 걷는 빠르기, dice = 서 있을 초를 정하는 씨앗.
@@ -98,10 +122,10 @@ func step(v: Vector2, to: Vector2, dt: float, d: GallopData, own: float, urged: 
 	if standing:
 		stood += 0.0 if turning else dt  # 돌아서는 걸음은 서서 노려본 것으로 치지 않는다
 		ripe = ripe or stood >= need
-		if k < d.go_from or (stood < need and not urged):
+		if (k < d.go_from or stood < need) and not (urged and k > 0.05):
 			return turn(to, dt, d)
 		leave()
-	elif k < d.stop_below:
+	elif k < d.stop_below and not (urged and k > 0.05):
 		standing = true
 		stood = 0.0
 		need = lerpf(d.stand_sec.x, d.stand_sec.y, FightSense.roll(dice, 37))
@@ -137,16 +161,17 @@ func leave() -> void:
 
 ## 첫 공격은 서서 노려본 뒤, 돌진은 줄까지 맞을 때 (이어지는 공격은 돌아서기만 하면). wait_max초를 넘겨 미루지는 않는다.
 func gate(a: EnemyAttack, to: Vector2, dt: float, d: GallopData) -> void:
+	a.remove_meta(WAIT)
 	if a.state != EnemyAttack.State.READY:
 		return
 	var rush := a.data.kind == EnemyAttackData.Kind.CHARGE
 	var lined := absf(rad_to_deg(heading.angle_to(to))) <= d.align_deg
-	if (lined or not rush) and (a.is_chaining() or (ripe and (standing or not rush))):
+	if (lined or not rush) and (a.is_chaining() or ripe):
 		_waited = 0.0
 		return
 	_waited += dt if a._cooldown <= 0.0 else 0.0
 	if _waited < d.wait_max:
-		a.hold(dt * 1.5)
+		a.set_meta(WAIT, EnemyAttack.now_sec())
 
 
 ## 공격 중의 몸 (EnemySteer.busy). 기마의 돌진이 아니면 INF.
@@ -157,9 +182,12 @@ static func busy_velocity(e: Enemy) -> Vector2:
 		return Vector2.INF
 	var s := of(e)
 	s.leave()
+	s._at = EnemyAttack.now_sec()
 	s.speed = 0.0
 	s._waited = 0.0
+	s._crowded = 0.0
 	s.ripe = false
+	a.remove_meta(WAIT)
 	if a.data.kind != EnemyAttackData.Kind.CHARGE or a.state == EnemyAttack.State.WINDUP or e.is_charging() or e.charge_run != null:
 		s.heading = a.aim_dir
 		s.stopped = 0.0 if a.data.kind == EnemyAttackData.Kind.CHARGE and a.state == EnemyAttack.State.RECOVER else INF
@@ -169,9 +197,9 @@ static func busy_velocity(e: Enemy) -> Vector2:
 	return s.turn(EnemySteer.dir_to_target(e), dt, d) if s.stopped >= d.brace_sec else Vector2.ZERO
 
 
-## 몸이 볼 쪽. busy = 공격 중 (예고·돌진은 겨눈 쪽). 기마가 아니면 ZERO.
+## 몸이 볼 쪽. 이 걸음이 안 도는 동안(영웅이 쓰러짐·필살 앞 고요 등)은 ZERO: 옆으로 미끄러져 보이지 않게. busy = 공격 중 (예고·돌진은 겨눈 쪽). 기마가 아니면 ZERO.
 static func face(e: Enemy, busy: bool) -> Vector2:
-	if data_of(e) == null or not e.has_meta(META) or (busy and e.attack.state != EnemyAttack.State.RECOVER):
+	if data_of(e) == null or not e.has_meta(META) or absf(EnemyAttack.now_sec() - of(e)._at) > 0.2 or BossDragRun.riding(e) or (busy and e.attack.state != EnemyAttack.State.RECOVER):
 		return Vector2.ZERO
 	return of(e).heading
 
