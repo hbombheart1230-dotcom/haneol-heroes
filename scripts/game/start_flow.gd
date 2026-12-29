@@ -28,6 +28,7 @@ func _init(m: Node) -> void:
 
 func next() -> void:
 	var player: Player = main.player
+	HeroUnlock.settle(main.heroes)
 	if _hero_shut():  # 환불됐거나 시험 줄을 바꿔 지금 영웅이 잠겼다: 영웅 고르기부터
 		GameSettings.hero_picked = false
 	if main.opening_video and main.opening_video.stream and not GameSettings.opening_seen 			and not GameSettings.title_seen:

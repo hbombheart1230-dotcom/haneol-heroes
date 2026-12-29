@@ -118,8 +118,7 @@ static func open_ids(heroes: Array) -> PackedStringArray:
 ## 판 끝 기록 뒤: before(open_ids)와 견줘 새로 열린 영웅. 넷이 다 열렸으면 heroes_all_open을 켠다. 없으면 null.
 static func after_record(before: PackedStringArray, heroes: Array) -> HeroData:
 	if not enforcing():
-		if rules().enabled and rules().together and bought() and not OpenAll.on() and _any_won(heroes):
-			GameSettings.heroes_all_open = true  # 산 채로 이겼다: 환불 뒤에도 열린 채, 뒤늦은 '새 영웅' 연출도 없이
+		settle(heroes)  # 산 채로 이겼다: 환불 뒤에도 열린 채, 뒤늦은 '새 영웅' 연출도 없이
 		return null
 	var fresh: HeroData = null
 	var all := true
@@ -172,6 +171,12 @@ static func pending_reveal(heroes: Array) -> StringName:
 		if h and is_open(h, heroes) and not _won_first(h) and not GameSettings.hero_unlock_seen.has(String(h.id)):  # 이미 이겨 본 영웅은 '새로 열린' 영웅이 아니다
 			return h.id
 	return &""
+
+
+## 한꺼번에: 이미 누군가 제 첫 전장을 이긴 저장이면 '다 열림'을 적는다 (구매 창처럼 영웅 목록을 모르는 곳도 알게, 환불 뒤에도 그대로).
+static func settle(heroes: Array) -> void:
+	if rules().enabled and rules().together and not OpenAll.on() and _any_won(heroes):
+		GameSettings.heroes_all_open = true
 
 
 ## 영웅 고르기에서 함께 색이 차오를 영웅들 (한꺼번에면 첫 영웅 빼고 아직 못 만난 모두). 없으면 빔.

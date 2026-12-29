@@ -209,6 +209,18 @@ func test_buying_opens_at_once_and_a_refund_keeps_what_was_won() -> void:
 	assert_bool(HeroUnlock.reveals(hs).is_empty()).is_true()
 
 
+## 다른 영웅으로 이겼지만 '다 열림'이 안 적힌 저장: 메뉴를 여는 순간 적힌다 (구매 창이 이미 가진 것을 팔지 않는다).
+func test_opened_save_is_settled_on_launch() -> void:
+	LockRig.win(LockRig.hero("sejong"), LockRig.hero("sejong").campaign.ids()[0])
+	GameSettings.hero_id = &"sejong"
+	GameSettings.intro_seen = true
+	GameSettings.heroes_all_open = false
+	GameSettings.save_settings()
+	await _launch()
+	assert_bool(GameSettings.heroes_all_open).is_true()
+	assert_int(PurchasePanel.lines_now().size()).is_equal(4)
+
+
 ## 마지막에 하던 영웅이 잠긴 저장 (이긴 적 없음): 그 영웅의 목록이 아니라 영웅 고르기로.
 func test_a_locked_last_hero_goes_to_hero_select() -> void:
 	GameSettings.hero_id = &"sejong"
