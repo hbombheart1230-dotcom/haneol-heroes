@@ -2,7 +2,7 @@ extends SceneTree
 ## 구루시마 31 클립 (12-25): 명량에 구루시마를 세우고 게임 길 그대로 — far = 영웅이 멀리 서 있기만 (바람 전/후, 바람 없는 가지에서도 돈다),
 ## aside = 바람 예고에 옆으로 비켜 섬, chain = 첫 필살 (사슬 끊기), tide = 둘째 필살 (물살 + 포격 + 지친 틈, 영웅은 살 곳으로 걷다 내닫음).
 ## 매 STEP 프레임(60fps)마다 한 장. 영웅 무적.
-## godot --path . --resolution 540x960 --fixed-fps 60 -s res://tools/shots/kurushima_31_clip.gd -- <out> <far|aside|chain|tide> <mode 0|1|2> [초]
+## godot --path . --resolution 540x960 --fixed-fps 60 -s res://tools/shots/kurushima_31_clip.gd -- <out> <far|aside|chain|tide|fail> <mode 0|1|2> [초]
 ## 줄: K31 t <초> dist <px> state <수 이름/상태> wind <0|1> draws <n> · K31_SUM shots draws_avg draws_max ok fail
 
 const Clean := preload("res://tools/shots/promo_state.gd")  # 광고: HH_SHOT_CLEAN=1이면 글 없이 당겨, 모든 틀을 clip.mp4로
@@ -19,7 +19,7 @@ func _run() -> void:
 	var out: String = a[0]
 	var what: String = a[1] if a.size() > 1 else "far"
 	var mode := int(a[2]) if a.size() > 2 else 0
-	var pilsal := what == "chain" or what == "tide"
+	var pilsal := what in ["chain", "tide", "fail"]  # fail = 사슬을 못 끊고 마지막 타를 맞음 (광고)
 	var secs := float(a[3]) if a.size() > 3 else (13.0 if pilsal else 9.0)
 	DirAccess.make_dir_recursive_absolute(out)
 	SkillGrowthData.mode = mode

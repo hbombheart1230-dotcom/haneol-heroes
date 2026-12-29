@@ -105,8 +105,8 @@ def command(key: str, sha: str, lang: str = "ko") -> str:
         script, args, env, fps, size = "res://tools/shots/promo_menu.gd", "{OUT}", "HH_LANG=ko", 60, "1080x1920"
     elif key == "S3":  # 영웅 고르기는 판이 아니라 메뉴
         script, args, env, fps, size = MENU, "{OUT} " + lang, "HH_LANG=" + lang, 30, "1440x2560"
-    elif key == "N10":  # 구루시마 필살의 해법: 팽팽한 쇠사슬을 끊어 기세를 꺾음
-        script, args, env, fps, size = "res://tools/shots/kurushima_31_clip.gd", "{OUT} chain 0 13", "HH_SHOT_CLEAN=1,HH_SHOT_ZOOM=1.3,HH_LANG=ko", 60, "1440x2560"
+    elif key in ("N10", "N12"):  # 구루시마 필살의 해법: 팽팽한 쇠사슬을 끊어 기세를 꺾음 (N12 = 못 끊고 맞음)
+        script, args, env, fps, size = "res://tools/shots/kurushima_31_clip.gd", "{OUT} chain 0 13" if key == "N10" else "{OUT} fail 0 13", "HH_SHOT_CLEAN=1,HH_SHOT_ZOOM=1.3,HH_LANG=ko", 60, "1440x2560"
     elif key in AD_SHOTS:
         what, (hero, stage), args, extra = AD_SHOTS[key]
         script, args, fps, size = AP, "{OUT} " + args, 60, "1440x2560"
@@ -134,7 +134,7 @@ def main() -> int:
         print("S3 우리 영웅 넷 / 영웅 고르기 · store_menu.gd")
         return 0
     key, sha = sys.argv[1:3]
-    if not re.fullmatch(r"[0-9a-f]{40}", sha) or (key not in ("S3", "M1", "N10") and key not in AD_SHOTS and key not in FILM_SHOTS and key not in STILL_SHOTS):
+    if not re.fullmatch(r"[0-9a-f]{40}", sha) or (key not in ("S3", "M1", "N10", "N12") and key not in AD_SHOTS and key not in FILM_SHOTS and key not in STILL_SHOTS):
         print("장면 이름과 40자 SHA가 필요합니다", file=sys.stderr)
         return 2
     print(command(key, sha, "en" if sys.argv[3:] == ["en"] else "ko"))

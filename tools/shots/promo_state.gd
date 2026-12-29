@@ -171,3 +171,8 @@ static func hush(m: Node) -> void:
 			c.visible = false
 	for l in m.find_children("*", "SkillCutin", true, false):
 		(l as CanvasLayer).visible = false
+	for k: String in ["BigBeatCueView", "AnswerMark"]:  # 필살 안내: 띠 글·칠 자리 화살표
+		for c in m.find_children("*", k, true, false):
+			c.set(&"visible", false)
+	for c in m.find_children("*", "PilsalBodyGold", true, false):  # 몸의 금빛 테: 원래 먹 테로
+		c.call(&"_restore")
