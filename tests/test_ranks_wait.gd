@@ -1,0 +1,90 @@
+extends GdUnitTestSuite
+## 대장전 대형이 적장을 덜 치게 하지 않는다 (37): 미리 떠나고, 닿는 자리에서 차례를 기다리고, 오래 못 닿으면 한 번에 하나만 곧장 들어간다.
+
+const ENEMY := preload("res://scenes/enemy.tscn")
+
+var _now := 0.0
+
+
+func before_test() -> void:
+	_now = 100.0
+	EnemyAttack.clock = func() -> float: return _now
+	CommanderSpacing.override = CommanderSpacing.data().duplicate() as CommanderSpacingData
+	CommanderSpacing.override.rank_give_up = 1.0
+	CommanderSpacing.override.rank_early = 1.0
+	CommanderSpacing.override.rank_stay = true
+	CommanderMoves.reset()
+
+
+func after_test() -> void:
+	EnemyAttack.clock = Callable()
+	CommanderSpacing.override = null
+	CommanderMoves.reset()
+
+
+## 영웅 하나와 중장 여럿 (모두 칠 채비, 사거리 밖).
+func _world(at: Array) -> Array:
+	var root: Node2D = auto_free(Node2D.new())
+	add_child(root)
+	var p := Player.new()
+	root.add_child(p)
+	p.set_physics_process(false)
+	var who: Array[Enemy] = []
+	for q: Vector2 in at:
+		var e := ENEMY.instantiate() as Enemy
+		e.data = load("res://data/enemies/waegun_heavy.tres") as EnemyData
+		e.target = p
+		e.position = q
+		root.add_child(e)
+		e.set_physics_process(false)
+		e.attack._cooldown = 0.0
+		who.append(e)
+	return [p, who]
+
+
+func _pass(e: Enemy, p: Player, secs: float) -> bool:
+	var out := false
+	for i in int(secs * 60.0):
+		_now += 1.0 / 60.0
+		out = RanksStrike.press(e, p)
+	return out
+
+
+func test_goes_straight_in_after_a_second() -> void:
+	var w := _world([Vector2(300, 0)])
+	var e: Enemy = w[1][0]
+	assert_bool(_pass(e, w[0], 0.8)).is_false()
+	assert_bool(_pass(e, w[0], 0.4)).is_true()
+	assert_bool(RanksStrike.pressing(e)).is_true()
+
+
+func test_only_one_at_a_time() -> void:
+	var w := _world([Vector2(300, 0), Vector2(-300, 0)])
+	var a: Enemy = w[1][0]
+	var b: Enemy = w[1][1]
+	for i in 90:
+		_now += 1.0 / 60.0
+		RanksStrike.press(a, w[0])
+		RanksStrike.press(b, w[0])
+	assert_bool(RanksStrike.pressing(a)).is_true()
+	assert_bool(RanksStrike.pressing(b)).is_false()
+	a.attack.state = EnemyAttack.State.WINDUP  # 앞선 하나가 치는 동안도 기다린다
+	assert_bool(_pass(b, w[0], 1.0)).is_false()
+	a.attack.state = EnemyAttack.State.READY  # 치고 나왔다 (들어가던 표시는 끝났다)
+	assert_bool(_pass(b, w[0], 0.1)).is_true()
+
+
+func test_never_presses_while_resting_or_in_reach() -> void:
+	var w := _world([Vector2(300, 0), Vector2(120, 0)])
+	var far: Enemy = w[1][0]
+	far.attack._cooldown = 100.0
+	assert_bool(_pass(far, w[0], 2.0)).is_false()
+	assert_bool(_pass(w[1][1], w[0], 2.0)).is_false()
+
+
+func test_leaves_early_when_far() -> void:
+	var w := _world([Vector2(400, 0), Vector2(120, 0)])
+	for e: Enemy in w[1]:
+		e.attack._cooldown = 1.0
+	assert_bool(RanksStrike.leaves(w[1][0], w[0], 143.0)).is_true()
+	assert_bool(RanksStrike.leaves(w[1][1], w[0], 143.0)).is_false()
