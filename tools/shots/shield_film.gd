@@ -45,7 +45,13 @@ func _film(out: String, secs: float, mode: String, w: PackedStringArray) -> void
 				var e := x as Enemy
 				if e.data and e.data.behaviour and e.data.behaviour.blocks_dash and e.global_position.distance_to(p.global_position) < 560.0:
 					n = 0
-		if n < 0:
+		if n < 0:  # 방패병은 물결 뒤쪽에 나온다: 서 있는 영웅 대신 앞 무리를 넘긴다 (방패병이 나오면 그만)
+			var live: Array = get_nodes_in_group(Enemy.GROUP).filter(func(x: Node) -> bool: return x is Enemy and not x.health.is_dead())
+			var came := live.any(func(x: Enemy) -> bool: return x.data.behaviour and x.data.behaviour.blocks_dash)
+			if f % 20 == 0 and not came and not live.is_empty() and sp.waves.index == int(w[2]) - 1:
+				live[0].health.kill()
+			if f % 300 == 0:
+				print("SF wait f=%d phase=%d index=%d live=%d came=%s paused=%s" % [f, sp.waves.phase, sp.waves.index, live.size(), came, paused])
 			continue
 		tally.tick(self, p)
 		if n % 2 == 0:
