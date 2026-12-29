@@ -9,6 +9,7 @@ const FOE := preload("res://data/enemies/jurchen_soldier.tres")
 
 var main: Node
 var p: Player
+var scene: AmbushSceneData  # 놓으면 캐시에서 지워져 바꾼 값이 사라진다
 
 
 func _initialize() -> void:
@@ -71,7 +72,7 @@ func _walls(out: String, stage: String) -> void:
 ## 아군 지원 장면의 목책: 세워지는 차례 여섯 장, 그다음 영웅이 옆으로 달리는 동안 여섯 장 (화면이 움직여도 바닥에 붙어 있는지).
 func _ally(out: String, piece: String, stage: String) -> void:
 	if piece == "four_garrisons_pajeo":  # 공사장 구역의 숨는 곳 (목책·재목)
-		var scene := load("res://data/vfx/ally/setpiece/four_ambush_scene.tres") as AmbushSceneData
+		scene = load("res://data/vfx/ally/setpiece/four_ambush_scene.tres") as AmbushSceneData
 		scene.covers = [scene.covers[1]] as Array[AmbushCoverData]
 	main = await ShotStage.open(self, StringName(stage), &"sejong")
 	p = main.get_node("Player") as Player
@@ -97,12 +98,13 @@ func _ally(out: String, piece: String, stage: String) -> void:
 		ev.begin_warn()
 		print("ALLY %s 예고 %.2f초" % [piece, data.warn_time])
 		if pass_name == "run":
-			await _frames(int(data.warn_time * 60.0))
-			p.set_move_input(Vector2.RIGHT)
+			await _frames(int(data.warn_time * 60.0) - 20)
 		for i in 6:
-			await _frames(18 if pass_name == "stand" else 9)
+			for k in 24 if pass_name == "stand" else 8:  # 달리기는 손 입력 대신 자리를 민다 (초당 320px)
+				if pass_name == "run":
+					p.global_position.x += 320.0 / 60.0
+				await process_frame
 			await _save(out, "%s_%s_%d" % [piece, pass_name, i])
-		p.set_move_input(Vector2.ZERO)
 
 
 func _props(out: String, names: PackedStringArray) -> void:
