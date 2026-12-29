@@ -2,6 +2,7 @@
   "name": "jurchen_elite",
   "model": "res://assets/models/meshy/jurchen_elite/animated.glb",
   "ortho_size": 2.4,
+  "live3d_room": 1.15,
   "frame": 160,
   "style": "ink",
   "ink": {

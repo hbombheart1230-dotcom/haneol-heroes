@@ -15,22 +15,29 @@ const WIND_SEC := 0.8
 const WIDEST := 1.1  # 쥔 자세에서 가장 크게 돌아가는 각 (rad)
 
 
-## 천 뼈를 더하고 천을 묶는다. 묶은 꼭짓점 수 (이미 있으면 0).
+## 천 뼈를 더하고 천을 묶는다. 묶은 꼭짓점 수 (뼈가 이미 있으면 그 뼈를 다시 맞춘다).
 static func apply(model: Node, cfg: Dictionary) -> int:
 	var count := 0
 	for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		var skel := mi.get_node_or_null(mi.skeleton) as Skeleton3D if mi.skin else null
-		if skel == null or skel.find_bone(cfg["bone"]) >= 0:
+		if skel == null:
 			continue
 		mi.skin = mi.skin.duplicate()
 		var hand := RigidWeapon.bind_index(mi.skin, skel, cfg["on"])
 		var hold := mi.skin.get_bind_pose(hand)
 		var spot := Transform3D(Basis(), hold * _v(cfg["at"]))
-		var b := skel.add_bone(cfg["bone"])
+		var b := skel.find_bone(cfg["bone"])
+		if b < 0:
+			b = skel.add_bone(cfg["bone"])
 		skel.set_bone_parent(b, skel.find_bone(cfg["on"]))
 		skel.set_bone_rest(b, spot)
 		skel.set_bone_pose(b, spot)
-		mi.skin.add_named_bind(cfg["bone"], spot.affine_inverse() * hold)
+		var tie := RigidWeapon.bind_index(mi.skin, skel, cfg["bone"])
+		if tie < 0:
+			tie = mi.skin.get_bind_count()
+			mi.skin.add_named_bind(cfg["bone"], spot.affine_inverse() * hold)
+		else:
+			mi.skin.set_bind_pose(tie, spot.affine_inverse() * hold)
 		var a := mi.mesh.surface_get_arrays(0)
 		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
 		var bones: PackedInt32Array = a[Mesh.ARRAY_BONES]
@@ -42,7 +49,7 @@ static func apply(model: Node, cfg: Dictionary) -> int:
 				continue
 			count += 1
 			w[i * per] = 1.0 - k
-			bones[i * per + 1] = mi.skin.get_bind_count() - 1
+			bones[i * per + 1] = tie
 			w[i * per + 1] = k
 		a[Mesh.ARRAY_BONES] = bones
 		a[Mesh.ARRAY_WEIGHTS] = w

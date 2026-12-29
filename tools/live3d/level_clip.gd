@@ -45,7 +45,7 @@ static func apply(host: Node, model: Node3D, clip: Animation, cfg: Dictionary, y
 	for k in n + 1:
 		ap.seek(minf(k * STEP, clip.length), true)
 		LevelWeapon.apply(model, skel, cfg, forward if ways.is_empty() else ways[k])
-		if cfg.has("side"):
+		if cfg.has("side") and not ways.is_empty():
 			AimKeys.twist(model, skel, cfg, ways[k], turn * AimKeys.dir(cfg["side_to"]))
 		keys.append(skel.get_bone_pose_rotation(bone))
 	for k in range(clip.track_get_key_count(t) - 1, -1, -1):
