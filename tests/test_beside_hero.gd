@@ -134,7 +134,8 @@ func _dash(at: Vector2, trigger: float = 340.0, hero_v: Callable = Callable()) -
 	var p: Player = w[1]
 	b.attack.hold_left = 0.0
 	b.attack.state = EnemyAttack.State.READY
-	CommanderFormation.has_slot(b, p)
+	CommanderFormation.refresh(get_tree(), p)
+	assert_bool(BossRanks.on(CommanderFormation.members)).is_true()  # 아니면 skirt가 아무 일도 안 해 시험이 헛돈다
 	var c := BossChaseDash.attach(b, null, load("res://data/enemies/feel/boss_chase_dash.tres"))
 	assert_bool(c.go_now()).is_true()
 	var bent := 0.0
@@ -213,7 +214,8 @@ func test_other_bosses_are_exactly_the_same() -> void:
 				CommanderSpacing.data().beside.assign(_names if on else [])
 				var w := _pair(id, at)
 				var b: Enemy = w[0]
-				CommanderFormation.has_slot(b, w[1])
+				CommanderFormation.refresh(get_tree(), w[1])
+				assert_bool(BossRanks.on(CommanderFormation.members)).override_failure_message(id).is_true()
 				var c: BossChaseDash = auto_free(BossChaseDash.new())
 				c.boss = b
 				c.data = load("res://data/enemies/feel/boss_chase_dash.tres")
