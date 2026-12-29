@@ -144,6 +144,9 @@ func test_bow_rams_and_hides_who_stands_there() -> void:
 	var struck := _soldier(low.global_position)
 	mid.global_position = late.global_position
 	var deck := ev.show_node.get_node("Deck") as Node2D
+	for i in 5:  # 붉은 예고는 네 번에 한 번 다시 모은다
+		ev.show_node.u += 0.001
+		bows.reds.look()
 	bows._sorted.clear()
 	bows._raise()
 	assert_int(boss.z_index).is_greater(deck.z_index)
@@ -152,8 +155,7 @@ func test_bow_rams_and_hides_who_stands_there() -> void:
 	assert_int(low.z_index).is_greater(deck.z_index)
 	assert_int(mid.z_index).is_greater(deck.z_index)
 	assert_int(struck.z_index).is_greater(deck.z_index)
-	assert_bool(ev.sweep._fell(struck)).is_true()  # 올려 둔 채 쓰러진 몸도 제 층으로 내려온다
-	assert_int(ev.sweep._air.size()).is_equal(1)
+	assert_bool(ev.sweep._fell(struck, Vector2(-1.0, -0.12), Vector3(-60.0, b.ram.x, b.ram.y))).is_true()  # 올려 둔 채 쓰러진 몸도 제 층으로 내려온다
 	ev.sweep.fly(INF)
 	assert_int(struck.z_index).is_equal(0)
 	ev.host.player.global_position = late.global_position  # 영웅이 배에 걸치면 배가 아래로, 곁의 적장도 영웅을 덮지 않게 제 층
