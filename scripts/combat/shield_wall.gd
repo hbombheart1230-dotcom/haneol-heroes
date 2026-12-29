@@ -59,8 +59,9 @@ static func place(sp: EnemySpawner, d: EnemyData, at: Vector2, hero: Vector2) ->
 	var i := mates.size() % DATA.wall_max
 	@warning_ignore("integer_division")
 	var side := (1 + i) / 2 * (1 if i % 2 == 1 else -1)  # 가운데, 오른쪽, 왼쪽, 오른쪽 …
+	var from := (hero.y - mates[0].global_position.y) if not mates.is_empty() else at.y - hero.y  # 넷을 넘으면 다음 벽은 건너편에서
 	var p := mates[mates.size() - i].global_position + Vector2(side * DATA.wall_gap, 0.0) if i > 0 \
-		else hero + Vector2(clampf(at.x - hero.x, -90.0, 90.0), DATA.wall_from * (-1.0 if at.y <= hero.y else 1.0))
+		else hero + Vector2(clampf(at.x - hero.x, -90.0, 90.0), DATA.wall_from * (-1.0 if from <= 0.0 else 1.0))
 	if sp.bounded(p) != p or (sp.blocked_check.is_valid() and bool(sp.blocked_check.call(p, sp.spawn_clearance))):
 		return at
 	return sp.pockets.out(p)
@@ -85,6 +86,7 @@ static func join(e: Enemy, hero: Vector2) -> bool:
 			cell(b)
 		else:
 			start(b, hero)
+			ShieldMarch._to(b, ShieldMarch.Phase.GATHER, EnemyAttack.now_sec())  # 둘이 모일 때까지
 		return true
 	return false
 
@@ -145,10 +147,15 @@ static func _keep_out(b: ShieldBand, p: Player, dt: float) -> void:
 	if p == null or p.is_dashing():
 		return
 	for s in b.shields:
-		var off := p.global_position - point(b, s)  # 밀렸거나 치는 중이어도 줄의 앞면은 그대로
+		var at := point(b, s)
+		if s.global_position.distance_to(at) > DATA.wall_gap:
+			continue  # 아직 자리에 오지 않은 방패는 막지 않는다
+		var off := p.global_position - at  # 조금 밀렸거나 치는 중이어도 줄의 앞면은 그대로
 		var deep := DATA.wall_keep - off.dot(b.front)
 		if deep > 0.0 and deep < DATA.wall_keep and absf(off.dot(b.front.orthogonal())) < DATA.wall_gap * 0.5:
 			p.move_and_collide(b.front * minf(deep, p.move_speed * DATA.keep_speed * dt))
+			if p.walk_area.size() >= 3:
+				p.global_position = WalkArea.clamp_point(p.walk_area, p.global_position)
 			return
 
 
@@ -174,6 +181,8 @@ static func _clear(b: ShieldBand, sp: EnemySpawner, off: float) -> bool:
 	var side := b.front.orthogonal()
 	for s in b.shields:
 		var p := point(b, s) + side * off
+		if off != 0.0 and sp.bounded(p) != p:
+			return false
 		for f: float in [0.0, 0.5, 1.0]:
 			if bool(sp.blocked_check.call(p + b.front * DATA.ahead * f, sp.spawn_clearance)):
 				return false

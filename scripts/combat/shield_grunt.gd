@@ -79,11 +79,11 @@ static func on_hit(e: Enemy, now: float, heavy: bool) -> void:
 	var b := e.data.behaviour
 	if b.guard_break_hits <= 0 or is_down(e, now):
 		return
-	if ShieldBand.leads(e) and ShieldBlock.blocking(e):  # 무리의 앞: 평타(3타째 포함)로는 안 내려간다. 기술 네 가지(4타·내닫아 치기·반격·꾹)는 한 번에
-		if BossSkillBreak.pending(e) != BossSkillBreak.Kind.NONE:
-			ShieldWall.fall(e, now)
-		else:
-			clink(e, now)
+	var leads := ShieldBand.leads(e)
+	if leads and BossSkillBreak.pending(e) != BossSkillBreak.Kind.NONE:  # 무리의 앞: 기술 네 가지(4타·내닫아 치기·반격·꾹)는 어느 쪽에서든 한 번에
+		ShieldWall.fall(e, now)
+	elif leads and ShieldBlock.blocking(e):  # 평타(3타째 포함)로는 앞에서 안 내려간다
+		clink(e, now)
 	elif heavy:
 		drop(e, now, b.heavy_break_time)
 	elif ShieldBlock.blocking(e):

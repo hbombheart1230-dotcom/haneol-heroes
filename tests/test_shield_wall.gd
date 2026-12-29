@@ -299,3 +299,44 @@ func test_blocked_hits_do_not_push_the_line_and_one_strikes_at_a_time() -> void:
 		if _wall(g) == b:
 			most = maxi(most, b.shields.filter(func(x: Enemy) -> bool: return x.attack.is_busy()).size())
 	assert_int(most).is_equal(1)
+
+
+## 독립 검토 12-29: 옮겨진 사람은 무리에서 빠져 줄을 끌고 가지 않는다.
+func test_a_relocated_shield_leaves_the_wall() -> void:
+	var g := _crew(4)
+	_step(g, 2.6)
+	var b := _wall(g)
+	var s: Enemy = b.shields[3]
+	EnemyUnstick.new().relocate(s, hero.global_position, 0.1)
+	assert_bool(ShieldMarch.bound(s)).is_false()
+	assert_int(b.shields.size()).is_equal(3)
+
+
+## 넷을 넘는 방패병은 건너편에서 다음 벽으로 나온다.
+func test_the_fifth_shield_rises_on_the_other_side() -> void:
+	var d := load("res://data/enemies/%s.tres" % ID) as EnemyData
+	var ys: Array[float] = []
+	for i in 6:
+		var e := _put(ID, ShieldWall.place(sp, d, Vector2(20, -300), Vector2.ZERO))
+		SpawnEntry.begin_rise(e, 0.45)
+		ys.append(signf(e.global_position.y))
+	assert_array(ys).is_equal([-1.0, -1.0, -1.0, -1.0, 1.0, 1.0])
+
+
+## 아직 오지 않은 방패의 빈 자리는 영웅을 밀지 않고, 옆에서 맞은 기술도 무너뜨린다.
+func test_an_empty_place_does_not_push_and_a_skill_from_the_side_breaks() -> void:
+	var g := _crew(3)
+	_step(g, 2.6)
+	var b := _wall(g)
+	var s: Enemy = b.shields[1]
+	s.global_position -= b.front * 200.0
+	var at := ShieldWall.point(b, s) + b.front * 30.0
+	hero.global_position = at
+	ShieldWall._keep_out(b, hero, DT)
+	assert_vector(hero.global_position).is_equal(at)
+	var end: Enemy = b.shields[2]
+	end.set_meta(ShieldBlock.FACE, (end.global_position - hero.global_position).normalized())
+	BossSkillBreak.mark(end, BossSkillBreak.Kind.SKILL)
+	ShieldBlock.on_hit(end, now)
+	BossSkillBreak.clear(end)
+	assert_bool(ShieldGrunt.is_down(end, now)).is_true()
