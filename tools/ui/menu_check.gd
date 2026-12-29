@@ -55,10 +55,21 @@ static func small(log: Array[Dictionary]) -> Array[Dictionary]:
 		if e["kind"] != "text" or _floating(e) or TEST_ONLY.any(func(t: String) -> bool: return String(e["text"]).begins_with(t)):
 			continue
 		var who: Script = e["owner"].get_script() if e["owner"] else null
-		var least: int = TIGHT.get(who.resource_path.get_file() if who else "", BODY_MIN if is_sentence(e["text"]) else NOTE_MIN)
+		var least: int = TIGHT.get(who.resource_path.get_file() if who else "", BODY_MIN if is_sentence(e["text"]) and not _note(e) else NOTE_MIN)
 		if e["px"] < least:
 			_add(out, "작은 글", e["text"], "%d < %d" % [e["px"], least])
 	return out
+
+
+## 문장이지만 덧글 크기(12dp)로 두는 두 자리만 (메인 12-29): 영웅 카드 안의 여는 조건 꼬리표 (같은 글이 화면 아래에는 본문 크기로 나온다),
+## 구매 창의 시험용 글 (시험판에만).
+static func _note(e: Dictionary) -> bool:
+	if e["owner"] is PurchasePanel:
+		return e["text"] == Loc.t(PurchasePanel.TEST_NOTE)
+	var sel := e["owner"] as HeroSelect
+	if sel == null or not sel.locks.values().has(e["text"]):
+		return false
+	return range(sel.heroes.size()).any(func(i: int) -> bool: return sel.slot_rect(i).encloses(e["rect"]))
 
 
 static func is_sentence(s: String) -> bool:
