@@ -29,6 +29,9 @@ func _pair(id: String, at: Vector2, trigger: float = 340.0) -> Array:
 	var root := Node2D.new()  # 시험이 끝나면 시험 판과 함께 지워진다
 	add_child(root)
 	var p := Player.new()
+	var hp := Health.new()
+	hp.name = "Health"
+	p.add_child(hp)
 	root.add_child(p)
 	p.set_physics_process(false)
 	var b := ENEMY.instantiate() as Enemy
@@ -118,13 +121,86 @@ func test_side_keeps_the_body_on_screen() -> void:
 
 
 func test_dash_and_step_end_beside() -> void:
-	var b: Enemy = _pair(SODA, Vector2(60, 640))[0]
-	var end := b.global_position + BesideHero.dash_to(b, Vector2.ZERO, 240.0, 420.0)
-	assert_bool(BesideHero.covers(end, 227.0, 516.0)).is_false()
 	assert_vector(BesideHero.dash_to(_pair(SODA, Vector2(60, -640))[0], Vector2.ZERO, 240.0, 420.0)).is_equal(Vector2.INF)
-	b = _pair(SODA, Vector2(240, 40))[0]
+	var b: Enemy = _pair(SODA, Vector2(240, 40))[0]
 	var u := BesideHero.step_dir(b, Vector2(-0.3, 1.0).normalized(), 180.0)
 	assert_bool(BesideHero.covers(b.global_position + u * 180.0, 227.0, 516.0)).is_false()
+
+
+## 따라붙는 내닫기를 예고부터 끝까지, 게임처럼 BossRanks.skirt를 거쳐. [끝 자리 (영웅에서), 예고 중 가장 크게 튄 각(도), 내닫은 틱, 간 거리]
+func _dash(at: Vector2, trigger: float = 340.0, hero_v: Callable = Callable()) -> Array:
+	var w := _pair(SODA, at, trigger)
+	var b: Enemy = w[0]
+	var p: Player = w[1]
+	b.attack.hold_left = 0.0
+	b.attack.state = EnemyAttack.State.READY
+	CommanderFormation.has_slot(b, p)
+	var c := BossChaseDash.attach(b, null, load("res://data/enemies/feel/boss_chase_dash.tres"))
+	assert_bool(c.go_now()).is_true()
+	var bent := 0.0
+	var told := Vector2.INF
+	var ticks := 0
+	var gone := 0.0
+	for i in 150:
+		_now += DT
+		if hero_v.is_valid() and ticks == 0:
+			p.global_position += (hero_v.call(i * DT) as Vector2) * DT
+		c.tick(DT)
+		if c.state == BossChaseDash.State.WINDUP:
+			told = c.dir if told == Vector2.INF else told
+			bent = maxf(bent, absf(rad_to_deg(told.angle_to(c.dir))))
+		var v := BossChaseDash.velocity_of(b)
+		if v != Vector2.INF:
+			ticks += 1
+			v = BossRanks.skirt(b, v, CommanderMovesActs.own_speed(b))
+			b.global_position += v * DT
+			gone += v.length() * DT
+		elif ticks > 0:
+			break
+	return [b.global_position - p.global_position, bent, ticks, gone]
+
+
+## 멀리 아래에서 오면 420px로는 옆 자리에 못 닿는다: 그래도 덮는 데서 안 멈추고, 더 멀리 가지도 않는다.
+func test_far_dash_does_not_stop_over_the_hero() -> void:
+	for at: Vector2 in [Vector2(0, 745), Vector2(129, 734), Vector2(-60, 800), Vector2(20, 900), Vector2(60, 640)]:
+		var r := _dash(at, 700.0)
+		assert_int(r[2]).override_failure_message("%s 안 내달림" % at).is_greater(5)
+		assert_bool(BesideHero.covers(r[0], 227.0, 516.0)).override_failure_message("%s → %s 덮음" % [at, r[0]]).is_false()
+		assert_float(r[3]).is_less_equal(421.0)
+
+
+## 예고 띠는 나온 뒤에 방향이 안 바뀐다. 그새 영웅이 움직였으면 덮기 전까지만 간다.
+func test_the_band_never_turns_after_it_shows() -> void:
+	for sway: float in [90.0, -90.0]:
+		var r := _dash(Vector2(150, 760), 700.0, func(_t: float) -> Vector2: return Vector2(sway, 0))
+		assert_float(r[1]).is_less(0.01)
+		assert_bool(BesideHero.covers(r[0], 227.0, 516.0)).override_failure_message("%s" % r[0]).is_false()
+
+
+## 옆 자리에 꼭 닿는 짧은 내닫기도 끝에서 멈칫하지 않는다 (900px/초에 걸릴 만큼만).
+func test_short_dash_ends_without_a_stall() -> void:
+	for y: float in [370.0, 372.0, 374.0, 376.0, 378.0, 380.0]:
+		var r := _dash(Vector2(60, y))
+		assert_int(r[2]).override_failure_message("y %d: %d틱, %dpx" % [y, r[2], r[3]]).is_less_equal(ceili(float(r[3]) / 15.0) + 3)
+
+
+## 팔이 긴 영웅 (사임당 275, 262)의 둘레를 도는 걸음을 12초 넣어도 좌우로 떨지 않는다.
+func test_ringing_a_long_reach_hero_does_not_shake() -> void:
+	var d := CommanderMoves.data()
+	for ring: float in [275.0, 262.0]:
+		for turn: float in [1.0, -1.0]:
+			for at: Vector2 in [Vector2(250, 60), Vector2(-250, 60), Vector2(90, 330)]:
+				var b: Enemy = _pair(SODA, at)[0]
+				var flips := 0
+				var last := 0.0
+				for i in 720:
+					_now += DT
+					var v := BesideHero.walk(b, CommanderEngage.ring_dir(b.global_position, Vector2.ZERO, ring, d.ring_band, turn, d.orbit_k) * 200.0)
+					b.global_position += v * DT
+					if absf(v.x) > 5.0:
+						flips += int(last != 0.0 and signf(v.x) != last)
+						last = signf(v.x)
+				assert_int(flips).override_failure_message("둘레 %d 쪽 %d %s: %d번" % [ring, turn, at, flips]).is_less_equal(2)
 
 
 ## 다른 대장 열하나: 규칙을 끈 때와 걸음·내닫기 겨눔·옆걸음이 똑같다.

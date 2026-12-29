@@ -151,9 +151,11 @@ func tick(delta: float) -> void:
 			if not allowed():
 				_stop()
 				return
-			_aim()
+			if not BesideHero.takes(boss):  # 소다의 띠는 나온 뒤에 방향을 안 바꾼다 (38)
+				_aim()
 			_timer -= delta
 			if _timer <= 0.0:
+				travel = BesideHero.cut(boss, dir, travel, data.min_dist)
 				if travel < data.min_dist:
 					_stop()
 					return
@@ -191,7 +193,7 @@ func _aim() -> void:
 	var beside := BesideHero.dash_to(boss, p.global_position, _stop_dist(), data.max_dist)  # 소다만: 영웅을 덮는 자리에 멈추게 되면 옆 자리로 (38)
 	if beside != Vector2.INF:
 		dir = beside.normalized()
-		travel = minf(beside.length(), data.max_dist)
+		travel = beside.length()
 
 
 func _stop() -> void:
