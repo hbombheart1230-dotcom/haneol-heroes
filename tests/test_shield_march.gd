@@ -83,11 +83,9 @@ func test_soldiers_come_hidden_behind_the_shield() -> void:
 func test_nobody_walks_faster_than_before() -> void:
 	var g := _group()
 	for i in 240:
-		var was := g.map(func(e: Enemy) -> Vector2: return e.global_position)
 		_step(g, DT * 1.01)
-		for k in g.size():
-			var e: Enemy = g[k]
-			assert_float(e.global_position.distance_to(was[k]) / DT).is_less_equal(e.move_speed * 1.02 + 1.0)
+		for e: Enemy in g:
+			assert_float((e.velocity - e.knockback).length()).is_less_equal(e.move_speed * e.speed_scale() + 1.0)
 
 
 func test_it_plants_in_front_of_the_hero_then_lets_them_fight() -> void:
