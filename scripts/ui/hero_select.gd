@@ -217,7 +217,7 @@ func _draw_card(i: int) -> void:
 		HeroSelectFx.draw_aura(self, r, h.select_aura, _t * 2.0, 1.0, FEEL)
 	var tags := tag_lines(h, r.size.x - 24.0)
 	var hinted := HeroUnlock.first_hint(h) != ""  # 마지막 줄 = 처음 안내 (금빛)
-	var name_y := r.end.y - 44.0 - 26.0 * (tags.size() - 1)
+	var name_y := r.end.y - 49.0 - 26.0 * (tags.size() - 1)
 	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(r.position.x, name_y), h.display_name, 46,
 		UiStyle.GOLD if open else UiStyle.GOLD_DIM, r.size.x)
 	for k in tags.size():

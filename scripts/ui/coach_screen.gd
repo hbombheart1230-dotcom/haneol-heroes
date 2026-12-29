@@ -183,7 +183,7 @@ func label_size(m: CoachMarkData) -> Vector2:
 	var lines := Loc.t(m.sub).split("\n") if m.sub != "" else PackedStringArray()  # 작은 글은 여러 줄 가능 (12-21)
 	for ln in lines:
 		sw = maxf(sw, UiStyle.BODY_FONT.get_string_size(ln, HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SUB_PX).x)
-	var h := LABEL_TITLE_PX + LABEL_PAD * 1.4 + (LABEL_SUB_PX + 8.0) * lines.size()
+	var h := LABEL_TITLE_PX + LABEL_PAD * 1.4 + 8.0 + (LABEL_SUB_PX + 8.0) * lines.size()
 	return Vector2(maxf(tw, sw) + LABEL_PAD * 2.0, h)
 
 

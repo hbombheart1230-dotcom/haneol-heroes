@@ -7,9 +7,9 @@ extends RefCounted
 const PRIVACY_URL := "https://hbombheart1230-dotcom.github.io/haneol-heroes/"
 const PRIVACY := "개인정보처리방침"
 const H := 46.0
-const SIDE_W := 112.0
+const SIDE_W := 120.0
 const EDGE := 12.0
-const GAP := 10.0
+const GAP := 6.0
 const CREDITS_PART := 0.42  # 가운데 자리에서 "만든 이들" 몫 (나머지는 글자가 긴 방침)
 
 ## 주소를 여는 일 (시험에서 바꿔 끼운다).

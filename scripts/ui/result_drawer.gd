@@ -35,7 +35,7 @@ static func draw(hud: Hud, c: CanvasItem = null) -> void:
 	if not victory:
 		_defeat_lines(hud, cv, panel, side)
 	if not victory and not side and hud.run_record.has("goal"):  # 진 판: 칭호 없이 '다음에 노릴 것'만 (버튼 아래 빈자리)
-		TitleSeal.draw_goal(cv, panel, hud.run_record, panel.end.y - 34.0)
+		TitleSeal.draw_goal(cv, panel, hud.run_record, panel.end.y - 26.0)
 	if path_shown(hud):
 		var pl := path_label(hud)
 		UiStyle.button(cv, path_rect(s), pl, UiStyle.fit_px(UiStyle.TITLE_FONT, pl, 28, path_rect(s).size.x - 24.0))
