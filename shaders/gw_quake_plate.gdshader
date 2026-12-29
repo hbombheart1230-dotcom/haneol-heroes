@@ -184,7 +184,7 @@ void fragment() {
 				w *= 1.0 + 0.7 * bare * (seal > 0.0 ? 1.0 - smoothstep(seal, seal + 70.0, max(abs(px.x), abs(px.y))) : 0.0);  // 옥새에서 막 나온 금이 가장 굵다
 				float torn = burst < 0.0 ? 0.0 : gape() * (1.0 - smoothstep(burst_reach - 40.0, burst_reach, length(px - burst_at)));
 				if (next) {  // 좁아짐은 실금까지, 벌어짐은 금마다 저마다의 폭으로
-					w = torn < 0.0 ? w * (1.0 + 0.75 * torn) : w * (1.0 + 0.5 * torn) + torn * (7.0 + 13.0 * pair * (0.5 + texture(noise_tex, px / 70.0 - seed).r));
+					w = torn < 0.0 ? w * (1.0 + 0.75 * torn) : w * (1.0 + 0.25 * torn) + torn * (3.0 + 9.0 * pair * (0.5 + texture(noise_tex, px / 70.0 - seed).r));
 				}
 				// 판마다 제 쪽으로 기울어 한쪽이 밝고 한쪽이 어둡다. 쿵에 더 기운다
 				float lean = ra * TAU;
@@ -215,7 +215,7 @@ void fragment() {
 				o = vec4(mix(pit.rgb, soil.rgb * 1.25, clamp(edge / max(tall, 1.0), 0.0, 1.0)) * face, face) + o * (1.0 - face);
 				o = vec4(sand.rgb * brink, brink) + o * (1.0 - brink);
 				float gap = (1.0 - smoothstep(w * 0.5 - 0.6, w * 0.5 + 0.7, edge)) * (next ? 0.92 : 0.5) * bare;
-				o = vec4(pit.rgb * gap, gap) + o * (1.0 - gap);
+				o = vec4(mix(pit.rgb, soil.rgb * 0.62, clamp(torn, 0.0, 1.0) * smoothstep(0.35, 0.6, texture(noise_tex, px / 48.0 + seed).r)) * gap, gap) + o * (1.0 - gap);
 				if (burst >= 0.0) {
 					float in_reach = 1.0 - smoothstep(burst_reach - 60.0, burst_reach, length(px - burst_at));
 					if (torn > 0.0 && next) {  // 벌어진 금의 가장자리: 그 자리 바닥색 그대로 더 밝게. 마른 붓처럼 끊긴다
@@ -226,7 +226,7 @@ void fragment() {
 						o = vec4(min(here, vec3(1.0)) * rim, rim) + o * (1.0 - rim);
 					}
 					// 땅이 한 번 꺼진다: 판마다 조금씩 다르게 어두워졌다가 돌아온다
-					float sag = smoothstep(shut, sunk, burst) * (1.0 - smoothstep(sunk + 0.04, sunk + 0.3, burst)) * in_reach * (0.4 + 0.16 * ra + 0.2 * grain);
+					float sag = smoothstep(shut, sunk, burst) * (1.0 - smoothstep(sunk + 0.04, sunk + 0.3, burst)) * in_reach * (1.0 - smoothstep(0.62, 0.95, r + 0.3 * grain)) * (0.3 + 0.12 * ra + 0.3 * grain);
 					o = vec4(vec3(0.1, 0.055, 0.03) * sag, sag) + o * (1.0 - sag);
 				}
 				o *= left * (1.0 - smoothstep(1.0, 1.03, r));

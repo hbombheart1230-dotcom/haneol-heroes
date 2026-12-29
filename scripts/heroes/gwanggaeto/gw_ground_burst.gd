@@ -9,13 +9,13 @@ const HIGH := 400.0  ## 색에 담는 키 · 너비 · 때의 끝 (셰이더의 
 const WIDE := 130.0
 const LATE := 0.4
 const STEPS := 7     ## 획 하나의 마디
-const GONE := 0.46   ## 다 부서지는 때 (초)
+const GONE := 0.48   ## 다 부서지는 때 (초)
 const SNAP := 0.08   ## 짝패: 뇌진격이 닿고 금이 좁아졌다가 터지는 때
 ## 솟는 바위의 다발 [뿌리의 옆 몫, 키 몫, 너비 px, 기울기 (라디안, + = 큰 획이 서는 쪽)]: 하나가 높고, 나머지는 저마다 다르다. 뒤엣것부터.
-const BUNCH: Array[Array] = [[-0.55, 0.6, 96.0, -0.5], [0.62, 0.74, 104.0, 0.55], [0.02, 1.0, 118.0, 0.12], [-1.0, 0.3, 62.0, -1.05],
-	[1.0, 0.36, 70.0, 1.0], [-0.2, 0.42, 84.0, -0.22], [0.4, 0.4, 80.0, 0.34]]
+const BUNCH: Array[Array] = [[0.0, 0.62, 104.0, -0.04], [-0.5, 0.72, 96.0, -0.46], [0.42, 1.0, 122.0, 0.36], [-1.0, 0.34, 66.0, -1.0],
+	[1.0, 0.44, 78.0, 0.92], [-0.25, 0.36, 84.0, -0.26], [0.55, 0.38, 80.0, 0.5]]
 const TALL := 1.75   ## 가장 높은 획 = 적의 키의 이만큼
-const TUFTS := 30    ## 짝패: 금 위에서 터지는 자리 수 (자리마다 획 둘셋)
+const TUFTS := 24    ## 짝패: 금 위에서 터지는 자리 수 (자리마다 획 둘셋)
 
 var life := GONE + 0.1
 var _t := 0.0
@@ -92,14 +92,14 @@ static func field_strokes(reach: float, from: Vector2, plates: Array[BrokenGroun
 		if plates.is_empty() or p.distance_to(from) > BrokenGround.REACH - 30.0:
 			continue
 		var away := clampf((p - from).x / 220.0, -1.0, 1.0)
-		var big := rng.randf_range(0.7, 1.25)
+		var big := rng.randf_range(0.6, 1.2)
 		var n := rng.randi_range(2, 3)
 		for j in n:
 			var k := 1.0 if j == 0 else rng.randf_range(0.4, 0.68)
 			var off := Vector2(rng.randf_range(-24.0, 24.0), rng.randf_range(-8.0, 8.0)) if j > 0 else Vector2.ZERO
-			out.append(Stroke.new(p + off, 92.0 * big * k, 50.0 * big * lerpf(1.0, k, 0.6), away * 0.45 + rng.randf_range(-0.45, 0.45), SNAP + rng.randf_range(0.0, 0.03), rng.randf_range(0.0, 0.2)))
+			out.append(Stroke.new(p + off, 145.0 * big * k, 74.0 * big * lerpf(1.0, k, 0.6), away * 0.45 + rng.randf_range(-0.45, 0.45), SNAP + rng.randf_range(0.0, 0.03), rng.randf_range(0.0, 0.2)))
 		if i % 2 == 0:
-			out.append(Stroke.new(p, rng.randf_range(60.0, 105.0), rng.randf_range(6.0, 12.0), away * 0.5 + rng.randf_range(-0.6, 0.6), SNAP + rng.randf_range(0.0, 0.04), 0.0, true))
+			out.append(Stroke.new(p, rng.randf_range(80.0, 140.0), rng.randf_range(8.0, 15.0), away * 0.5 + rng.randf_range(-0.6, 0.6), SNAP + rng.randf_range(0.0, 0.04), 0.0, true))
 	out.sort_custom(func(a: Stroke, b: Stroke) -> bool: return a.root.y < b.root.y)  # 먼 것부터
 	return out
 

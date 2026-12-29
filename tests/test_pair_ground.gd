@@ -289,7 +289,7 @@ func test_the_burst_stays_on_the_ground_that_hits() -> void:
 				assert_float(s.root.length()).is_less(270.0)
 				assert_float(s.root.distance_to(from)).is_less(BrokenGround.REACH)
 				if not s.crumb:
-					assert_float(s.high).is_less(120.0)
+					assert_float(s.high).is_less(180.0)
 	assert_array(GwGroundBurst.field_strokes(270.0, Vector2(590, 0), BrokenGround.plan(270.0, Vector2(590, 0)), 1)).is_empty()
 
 

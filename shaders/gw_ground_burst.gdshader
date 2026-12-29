@@ -8,8 +8,8 @@ uniform sampler2D noise_tex : repeat_enable, filter_linear;
 #include "res://shaders/gw_floor.gdshaderinc"
 uniform float t = 0.0;
 uniform float peak = 0.12;   // 정점 (초)
-uniform float stand = 0.16;  // 끝부터 부서지기 시작하는 때
-uniform float gone = 0.46;   // 다 부서진 때
+uniform float stand = 0.18;  // 끝부터 부서지기 시작하는 때
+uniform float gone = 0.48;   // 다 부서진 때
 uniform float wood = 0.0;    // 그 바닥이 나무 갑판
 uniform vec4 timber : source_color = vec4(0.46, 0.31, 0.2, 1.0);
 uniform vec4 soil : source_color = vec4(0.5, 0.35, 0.2, 1.0);
@@ -73,7 +73,7 @@ vec3 look(vec2 p) {
 	float y = dot(c, LUMA);
 	vec3 inside = mix(soil.rgb, timber.rgb, wood);
 	c = mix(c, inside * (y / dot(inside, LUMA)), mix(0.4, 0.8, wood));  // 드러난 속: 흙은 그 바닥색에 흙빛 조금, 나무는 물들지 않은 속살
-	return c * max(1.0, 0.24 / max(y, 0.02));  // 밤 무대에서도 보일 만큼
+	return c * max(1.0, mix(0.24, 0.36, wood) / max(y, 0.02));  // 밤 무대에서도 보일 만큼
 }
 
 void vertex() {
