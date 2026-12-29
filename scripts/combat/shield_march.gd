@@ -186,6 +186,8 @@ static func _run(b: Band, now: float) -> void:
 			if shot and shot.aimed_at >= b.since - 0.1:  # 세움 → 뒤의 활이 쏨 → 내림이 한 박자
 				b.volley = true
 			if now - b.since >= DATA.plant_time or (b.volley and not (shot and shot.is_aiming()) and now - b.since >= DATA.plant_min):
+				if e.difficulty_mode < 1 and b.volley and shot and shot.cycle.phase == FormationCycle.Phase.RELOAD:
+					shot.cycle.left += DATA.easy_reload
 				for s in b.shields:
 					_lower(s)
 				if d > DATA.again_dist and b.planted < DATA.rounds:

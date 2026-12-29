@@ -28,6 +28,8 @@ extends Resource
 ## 뒤의 활·총이 쏘고 나면 내린다, 적어도 이만큼은 버틴다 (초).
 @export var plant_min: float = 0.6
 @export var march_max: float = 5.0
+## 보통만: 방패 뒤에서 쏜 줄은 다음 일제 쏘기까지 이만큼 더 쉰다 (초, 방패가 막아 준 만큼 되갚는 빈틈).
+@export var easy_reload: float = 2.5
 ## 세운 뒤에도 영웅이 이만큼보다 멀면 한 번 더 전진 (px), 한 무리에 많아야 rounds번 세운다.
 @export var again_dist: float = 300.0
 @export var rounds: int = 3

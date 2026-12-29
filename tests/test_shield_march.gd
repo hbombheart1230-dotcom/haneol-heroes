@@ -248,3 +248,30 @@ func test_everybody_frozen_together_keeps_the_group() -> void:
 	_step(g, 0.1)
 	assert_int(b.shields.size()).is_equal(2)
 	assert_bool(ShieldMarch.bound(b.men[0])).is_true()
+
+
+## 보통만: 방패 뒤에서 쏜 줄은 다음 쏘기까지 더 쉰다.
+func test_the_line_rests_longer_after_a_covered_volley_only_on_easy() -> void:
+	for mode in [0, 1]:
+		var s := _put("yodong_shieldman", Vector2(0, -440), mode)
+		var f := FormationBrain.new(load("res://data/formations/yodong_bowman_arc.tres"), sp, Vector2(0, -560), Vector2.DOWN)
+		sp.formations.append(f)
+		var all: Array = [s]
+		for i in f.data.count:
+			var a := _put("yodong_bowman", f.slot_point(i), mode)
+			f.join(a, i)
+			all.append(a)
+		_step(all, 1.5)
+		var b := ShieldMarch.band_of(s)
+		b.phase = ShieldMarch.Phase.PLANT
+		b.since = now - 1.0
+		b.planted = 1
+		b.volley = true
+		f.cycle.phase = FormationCycle.Phase.RELOAD
+		f.cycle.left = 1.0
+		_step([s], DT * 1.5)
+		assert_float(f.cycle.left).is_equal_approx(1.0 + (ShieldMarch.DATA.easy_reload if mode == 0 else 0.0), 0.01)
+		sp.formations.clear()
+		for e: Enemy in all:
+			e.free()
+		AttackTokens.clear()
