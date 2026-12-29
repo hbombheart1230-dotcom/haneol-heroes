@@ -2,7 +2,7 @@ shader_type canvas_item;
 render_mode blend_premul_alpha;
 // 통째로 들리는 땅덩이 (GwLiftSlab, 짝패 무너지는 땅, 37): 갈라진 땅이 한 덩이로 번쩍 들렸다가 쾅 떨어지며 조각마다 튀고, 금만 남는다.
 // 윗면은 그 자리 바닥 그대로 (금도 그대로 실려 올라간다), 밑으로 두꺼운 흙, 비워진 자리에는 짙은 그늘.
-// UV = 땅에서의 px, COLOR = (조각의 제멋대로 값, 덩이의 바깥 변이면 1), CUSTOM0 = (변에서 안쪽으로 px · 단면: 위 0 → 밑 1, 갈래 (0 그늘 · 1 흙 단면 · 2 윗면), 단면의 두께 px).
+// UV = 땅에서의 px, COLOR = (조각의 제멋대로 값, 덩이의 바깥 변이면 1, 흙 단면이 빛 받는 몫), CUSTOM0 = (변에서 안쪽으로 px · 단면: 위 0 → 밑 1, 갈래 (0 비워진 자리 · 1 흙 단면 · 2 윗면 · 3 둘레에 번지는 그늘), 단면의 두께 px).
 
 uniform float t = 0.0;
 #include "res://shaders/gw_lifted.gdshaderinc"
@@ -13,8 +13,8 @@ uniform float far = 270.0;
 uniform float mid = 0.0;        // 덩이의 가로 가운데
 uniform float seal = 0.0;       // 옥새가 찍혀 있으면 그 반 변: 그 밑에는 금이 없다
 
-const float HIGH = 116.0;  // GwLiftSlab와 같은 수
-const float LOW = 0.74;
+const float HIGH = 124.0;  // GwLiftSlab와 같은 수
+const float LOW = 0.86;
 const float RISE = 0.10;
 const float LATE = 0.04;
 const float FALL_AT = 0.42;
@@ -24,6 +24,7 @@ const float SEEP = 0.14;
 varying flat float kind;
 varying flat float rnd;
 varying flat vec3 dirt;
+varying flat float lit;
 varying float rim;
 varying float inner;
 varying vec2 px;
@@ -52,6 +53,7 @@ void vertex() {
 	inner = CUSTOM0.x;
 	rnd = COLOR.r;
 	rim = COLOR.g;
+	lit = COLOR.b;
 	px = UV;
 	float k = along(UV);
 	up = risen(k);
@@ -69,7 +71,7 @@ void vertex() {
 		wall = min(high, CUSTOM0.z);
 		at.y += wall * inner;
 		at.x += (mid - at.x) * 0.14 * inner * wall / 70.0;  // 밑으로 갈수록 오므라든다: 접시가 아니라 뜯겨 나온 흙덩이
-	} else if (kind == 2.0 && after > 0.0) {
+	} else if (kind == 2.0 && rim < 0.5 && after > 0.0) {
 		at.y -= (4.0 + 15.0 * rnd) * sin(PI * min(after / (0.07 + 0.06 * rnd), 1.0));  // 부서지며 조각마다 따로 튄다
 	}
 	VERTEX = at;
@@ -86,16 +88,18 @@ void fragment() {
 			o = vec4(pit.rgb * a, a);
 		} else if (kind < 1.5) {
 			o = soil_face(px, inner, wall, dirt, dim, 0.0);
+			o.rgb *= lit;
+		} else if (kind > 2.5) {  // 번지는 그늘: 덩이가 뜬 만큼만, 바깥으로 거칠게 스러진다
+			float a = 0.62 * up * pow(1.0 - inner, 1.6) * smoothstep(-0.1, 0.5, 1.0 - inner - 0.5 * bite);
+			o = vec4(pit.rgb * a, a);
 		} else {
 			vec3 c = top_face(px, glow);
 			float gap = mix(2.6, 1.4, clamp(length(px) / reach, 0.0, 1.0)) * (0.5 + bite) * (1.0 + 2.0 * smoothstep(0.0, 0.03, after));  // 바닥에 있던 금이 실려 올라가고, 떨어지며 벌어진다
 			float bare = seal > 0.0 ? smoothstep(seal * 0.93, seal * 1.02, max(abs(px.x), abs(px.y))) : 1.0;
 			c = mix(c, pit.rgb, 0.8 * (1.0 - rim) * bare * (1.0 - smoothstep(gap - 0.7, gap + 0.9, inner)));
-			float rough = 1.0 + 13.0 * smoothstep(0.36, 0.66, bite);  // 갈필로 뜯긴 바깥
-			float edge = mix(1.0, smoothstep(rough - 1.5, rough + 1.5, inner), rim);
-			float ink = rough + 3.0 + 15.0 * smoothstep(0.3, 0.7, texture(noise_tex, px / 170.0 + seed * 7.0).r);  // 굵기가 다른 먹 붓 가장자리: 윗면이 둘레 땅과 같은 색이라 뒤와 옆이 묻히지 않게
-			c = mix(c, pit.rgb, 0.82 * rim * (1.0 - smoothstep(ink - 3.0, ink + 4.0, inner)) * (0.7 + 0.3 * grit));
-			c *= mix(1.0, mix(0.72, 1.0, smoothstep(ink, ink + 22.0, inner)), rim);
+			float rough = 0.5 + 6.0 * smoothstep(0.36, 0.66, bite);  // 붓으로 뜯긴 바깥
+			float edge = mix(1.0, smoothstep(rough - 1.0, rough + 1.0, inner), rim);
+			c *= mix(1.0, mix(0.5, 1.0, smoothstep(rough, rough + 9.0, inner)), rim);
 			float a = edge * smoothstep(0.0, 0.05, up + step(0.0, after)) * (1.0 - smoothstep(0.05, SEEP, after));
 			o = vec4(c * a, a);
 		}

@@ -248,17 +248,15 @@ func test_the_ground_lifts_as_one_lump() -> void:
 func test_the_lump_leaves_the_things_at_its_edge() -> void:
 	for n in 6:
 		var mark := n / 6.0 + 0.01
-		var whole := _faces(_lifted(Vector2.ZERO, mark))
-		assert_int(_faces(_lifted(Vector2.ZERO, mark, [Rect2(190, 40, 60, 60)] as Array[Rect2]))).is_less(whole)
-		assert_int(_faces(_lifted(Vector2.ZERO, mark, [Rect2(-10, 40, 20, 20)] as Array[Rect2]))).is_equal(whole)
+		var plan := _lifted(Vector2.ZERO, mark)
+		var whole := plan._kept([] as Array[Rect2]).size()
+		assert_int(plan._kept([Rect2(190, 40, 60, 60)] as Array[Rect2]).size()).is_less(whole)
+		assert_int(plan._kept([Rect2(-10, 40, 20, 20)] as Array[Rect2]).size()).is_equal(whole)
+		assert_int(plan.shape.size()).is_between(5, 16)  # 칸을 따라 구불거리지 않는 큰 면들
 
 
 func _quake_at_center() -> QuakeEarthFx:
 	return auto_free(QuakeEarthFx.new())
-
-
-func _faces(p: GwLiftPlan) -> int:
-	return (p.mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX] as PackedInt32Array).size()
 
 
 ## 셰이더가 같은 수를 쓴다: 올라선 몸이 땅과 함께 오르내린다.
