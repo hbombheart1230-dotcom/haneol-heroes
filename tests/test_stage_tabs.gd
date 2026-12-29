@@ -151,7 +151,7 @@ func test_card_core_and_cover() -> void:
 		for record: bool in [false, true]:
 			var ys := StageCardDrawer.base_y(c, lines, record)
 			var top := ys[0] - StageCardDrawer.HEAD_UP
-			var end := (ys[3] if record else ys[2] + StageCardDrawer.LINE_STEP * (lines - 1)) + StageCardDrawer.FOOT
+			var end: float = (ys[3] if record else ys[2] + StageCardDrawer.LINE_STEP * (lines - 1)) + StageCardDrawer.FOOT
 			assert_float(top - c.position.y).is_greater(9.0)
 			assert_float(absf((top + end) * 0.5 - c.get_center().y)).is_less_equal(1.0)
 			var tap := StageCardRecord.rect(card)
