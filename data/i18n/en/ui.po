@@ -974,10 +974,6 @@ msgstr "Charge"
 msgid "톡"
 msgstr "Tap"
 
-#: scripts/ui/skill_button_drawer.gd
-msgid "피한 뒤"
-msgstr "Dodge"
-
 #: scripts/ui/skill_button_drawer.gd:77
 msgid "꾹"
 msgstr "Hold"

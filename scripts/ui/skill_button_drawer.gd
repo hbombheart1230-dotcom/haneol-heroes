@@ -11,7 +11,7 @@ const STATUS_BOTTOM := 74.0
 const STATUS_GAP := 84.0
 const STATUS_COUNT := 3
 const STATUS_SLOTS: Array[SkillCaster.Slot] = [SkillCaster.Slot.DASH, SkillCaster.Slot.COUNTER, SkillCaster.Slot.CHARGE]
-const HINTS: Array[String] = ["내닫아 치기", "피한 뒤", "꾹"]
+const HINTS: Array[String] = ["내닫아 치기", "반격", "꾹"]
 const COUNTER_HINT := "톡"  ## 반격 시간이 열렸거나 곧 열릴 때(시마즈 돌진 예고) 반격 칸의 손짓
 const HINT_DROP := 30.0  ## 그림 아래 끝 → 조작 글 바닥 줄 (사이에 패 점 한 줄, SkillStepMarks)
 const NAME_W := 100.0  ## 나눌 수 없는 긴 한 낱말 이름 (영어 Constellation·Thunderquake)은 옆 이름에 안 닿게 이 폭까지 줄인다
@@ -111,12 +111,17 @@ static func _draw_status(canvas: CanvasItem, controller: TouchController, sc: Sk
 		var names := name_lines(font, def.display_name)
 		for n in names.size():
 			_word(canvas, font, c + Vector2(0, -edge - 8 - (names.size() - 1 - n) * NAME_LINE), names[n], 0.95, word_px(font, names[n]))
-		_word(canvas, font, c + Vector2(0, maxf(edge + 20.0, r + HINT_DROP)), hint, 0.8)
+		_word(canvas, font, c + Vector2(0, maxf(edge + 20.0, r + HINT_DROP)), hint, 0.8, hint_px())
 
 
 ## 순수: 이름을 단추 칸 안에서 두 줄까지 나눈 것 (맨 아래 줄이 단추 바로 위), 줄마다 글자 크기.
 static func name_lines(font: Font, s: String) -> PackedStringArray:
 	return UpgradeCards.wrap_lines(font, s, UiStyle.NOTE_PX, STATUS_GAP - 4.0, 2)
+
+
+## 손짓 글 크기: 영어는 Dash Strike와 Counter가 맞닿아서 이름의 가장 작은 크기로.
+static func hint_px() -> int:
+	return NAME_MIN if Loc.english else UiStyle.NOTE_PX
 
 
 static func word_px(font: Font, line: String) -> int:

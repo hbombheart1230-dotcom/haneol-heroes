@@ -153,8 +153,9 @@ func test_marks_keep_clear_of_the_neighbours() -> void:
 ## 기술 이름(아래 줄·윗줄)과 손짓 글이 옆 칸 글·화면 끝에 안 닿는다: 네 영웅, 한·영 (12-29 글자 키운 뒤).
 func test_names_and_hints_do_not_touch_their_neighbours() -> void:
 	var font := UiStyle.BODY_FONT
-	var w := func(s: String) -> float:
-		return font.get_string_size(Loc.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, SkillButtonDrawer.word_px(font, s)).x if s != "" else 0.0
+	var w := func(s: String, hint: bool) -> float:
+		var px := SkillButtonDrawer.hint_px() if hint else SkillButtonDrawer.word_px(font, s)
+		return font.get_string_size(Loc.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x if s != "" else 0.0
 	for lang: String in [Loc.KO, Loc.EN]:
 		Loc.apply(lang)
 		for hero: String in HEROES:
@@ -165,11 +166,13 @@ func test_names_and_hints_do_not_touch_their_neighbours() -> void:
 			var rows: Array = [SkillButtonDrawer.HINTS, lit]
 			for up in 2:
 				rows.append(names.map(func(l: PackedStringArray) -> String: return l[l.size() - 1 - up] if up < l.size() else ""))
-			for row: Array in rows:
+			for k in rows.size():
+				var row: Array = rows[k]
+				var hint := k < 2
 				for i in 2:
-					var gap: float = SkillButtonDrawer.STATUS_GAP - (w.call(row[i]) + w.call(row[i + 1])) * 0.5
-					assert_float(gap).override_failure_message("%s %s %s" % [lang, hero, row]).is_greater_equal(4.0)
-				assert_float(w.call(row[2]) * 0.5).is_less(SkillButtonDrawer.STATUS_RIGHT)
+					var gap: float = SkillButtonDrawer.STATUS_GAP - (w.call(row[i], hint) + w.call(row[i + 1], hint)) * 0.5
+					assert_float(gap).override_failure_message("%s %s %s" % [lang, hero, row]).is_greater_equal(8.0 if hint else 4.0)  # 손짓 글은 한 문장으로 읽히지 않게 더 띄운다
+				assert_float(w.call(row[2], hint) * 0.5).is_less(SkillButtonDrawer.STATUS_RIGHT)
 	Loc.apply(Loc.KO)
 
 
