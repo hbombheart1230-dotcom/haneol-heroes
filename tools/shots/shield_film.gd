@@ -21,11 +21,11 @@ func _film(out: String, secs: float, mode: String, w: PackedStringArray) -> void
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d_%s.cfg" % [OS.get_process_id(), w[0]]
 	seed(11)
 	DifficultyList.get_default().all_open = true
+	GameSettings.difficulty_id = StringName(mode)
 	GameSettings.tips_enabled = false
 	var main: Node = await ShotStage.open(self, StringName(w[0]), StringName(w[1]), 11)
 	var sp := main.get_node("EnemySpawner") as EnemySpawner
 	sp.rng.seed = 11
-	sp.difficulty_mode = ["normal", "hard", "hell"].find(mode)
 	var p := main.get_node("Player") as Player
 	p.health.max = 99999
 	sp.active = true
