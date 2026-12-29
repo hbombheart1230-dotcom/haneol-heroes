@@ -134,6 +134,8 @@ func _push(foes: Array[Enemy]) -> void:
 	for e in foes:
 		e.attack.cancel()
 		e.attack.hold(9999.0)
+		if e.poise:
+			e.poise.armor = 0.0  # 정예는 갑옷이 깨져 있을 때만 밀린다 (EnemyPoise.knockback_mult)
 		ComboSteps.launch(e, _hero.global_position.direction_to(e.global_position), 120.0)
 
 
