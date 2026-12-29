@@ -9,5 +9,5 @@ style = 1
 hop_interval = 2.0
 hop_distance = 220.0
 hop_time = 0.45
-hop_height = 70.0
+hop_height = 88.0
 hop_swerve_deg = 45.0

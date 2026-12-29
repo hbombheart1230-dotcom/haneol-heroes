@@ -75,4 +75,16 @@ static func pick(targets: Array[Enemy], from: Vector2, form: bool, end: float = 
 	if form:
 		return StrongestFoe.of(StrongestFoe.fair(seen, from, end))
 	var foes := seen.filter(func(en: Enemy) -> bool: return en.data == null or en.data.auto_target)
-	return LightningSkill.strongest(foes if not foes.is_empty() else (seen if not seen.is_empty() else targets))
+	return strongest(foes if not foes.is_empty() else (seen if not seen.is_empty() else targets))
+
+
+## 가장 센 적: 대장 > 정예·중장 > 나머지, 같으면 가까운 쪽 (targets는 가까운 순).
+static func strongest(targets: Array[Enemy]) -> Enemy:
+	var best: Enemy = targets[0]
+	var top := -1
+	for en in targets:
+		var rank := 0 if en.data == null else (2 if en.data.is_boss else (1 if en.data.is_elite or en.data.boss_feel != null else 0))
+		if rank > top:
+			top = rank
+			best = en
+	return best

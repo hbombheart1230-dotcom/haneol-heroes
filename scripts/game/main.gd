@@ -200,9 +200,6 @@ func _offer_lesson(lesson: int, extra: int) -> void:
 
 func _on_settings_changed() -> void:
 	music.refresh()  # 노랫소리 켬/끔은 판 중 음악을 바로 바꾼다
-	var tc := get_node_or_null("TouchController") as TouchController
-	if tc:
-		tc.skill_button_enabled = GameSettings.skill_button_enabled
 
 
 ## 설정을 닫으면 그 사이 놓친 손가락 떼기를 잊는다 (멈춘 동안 눌린 채로 남지 않게).

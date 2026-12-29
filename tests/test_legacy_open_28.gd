@@ -12,7 +12,7 @@ const ONLY_HANSAN := [[YI, HANSAN, 0]]
 const THREE_NORMAL := [[YI, HANSAN, 0], [YI, MYEONG, 0], [YI, NORYANG, 0]]
 const THROUGH_HARD := [[YI, HANSAN, 0], [YI, MYEONG, 0], [YI, NORYANG, 0], [YI, HANSAN, 1]]
 ## load_settings가 덮는 값들 (시험 뒤 되돌린다).
-const FIELDS := ["skill_button_enabled", "dash_sense", "charge_start", "sfx_volume", "music_volume", "haptics_enabled",
+const FIELDS := ["dash_sense", "charge_start", "sfx_volume", "music_volume", "haptics_enabled",
 	"vocals_enabled", "story_enabled", "difficulty_id", "show_stats", "enemy_hp_bars", "combo_text", "test_toggles", "test_open_all",
 	"tutorial_enabled", "tutorial_seen_heroes", "coach_seen", "tips_seen", "tips_enabled", "hero_id", "stage_id", "intro_seen",
 	"opening_seen", "seen_stories", "cleared_stages", "hero_clears", "lesson_heroes", "lesson_skip_wins", "hero_cleared",

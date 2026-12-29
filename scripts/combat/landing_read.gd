@@ -130,9 +130,9 @@ func _dodged() -> Enemy:
 	var from := _hero.dash_start_position()
 	for c in sp.get_children():
 		var e := c as Enemy
-		if e and _alive(e) and CommanderSpacing.yields(e) and e.attack and (e.attack.state == EnemyAttack.State.WINDUP or ChargeRun.just_evaded(e, from)) \
+		if e and _alive(e) and CommanderSpacing.yields(e) and e.attack and (e.attack.state == EnemyAttack.State.WINDUP or ChargeRun.just_evaded(e, from) or _hero.late.gave(e)) \
 				and not e.attack.is_shoot() and not e.attack.is_chain_hit() \
-				and (e.attack._evaded or e.charge_run != null or (e.attack.windup_left() <= 0.0 and e.attack.contains(from))):  # 이어 친 타를 피한 것은 안 센다 (셋이 됨)
+				and (e.attack._evaded or _hero.late.gave(e) or e.charge_run != null or (e.attack.windup_left() <= 0.0 and e.attack.contains(from))):  # 이어 친 타를 피한 것은 안 센다 (셋이 됨)
 			return e
 	return null
 

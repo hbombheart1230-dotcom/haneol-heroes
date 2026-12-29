@@ -2,8 +2,8 @@ extends SceneTree
 ## 아군 부르기 단추 자리 확인 (사용자 20.11 순신 "아군 지원 버튼 … 내닫기랑 겹쳐", 12-17): 영웅 제 판에서 단추를 다 채워 띄우고
 ## 왼쪽 아래 내닫기 칸·오른쪽 아래 기술 표시 줄과 함께 찍는다. 단추 누름 영역(반지름 + 12px)은 하늘색 테로 덧그린다 (게임 그림 아님).
 ## 원정 전장이면 함께 싸우기 단추도 나오고 그 누름 영역도 그린다.
-## godot --path . -s res://tools/shots/ally_call_layout_shot.gd -- <출력 png> <게임 폭>x<게임 높이> <영웅> <전장> [old|v1217] [big]
-## old = 12-17 이전 (아군 447, 91), v1217 = 20.12 (아군 329, 209 반지름 42 · 함께 싸우기 329, 91 반지름 42). big = 큰 기술 단추 모드.
+## godot --path . -s res://tools/shots/ally_call_layout_shot.gd -- <출력 png> <게임 폭>x<게임 높이> <영웅> <전장> [old|v1217]
+## old = 12-17 이전 (아군 447, 91), v1217 = 20.12 (아군 329, 209 반지름 42 · 함께 싸우기 329, 91 반지름 42).
 ## 화면: S20 720x1600, 폴드7 겉 720x1730, 폴드7 안 1170x1280 (aspect expand 뒤 게임 좌표).
 
 const OLD_CORNER := Vector2(447, 91)
@@ -33,7 +33,6 @@ func _run() -> void:
 	GameSettings.tutorial_enabled = false
 	GameSettings.story_enabled = false
 	GameSettings.want_stage_list = false
-	GameSettings.skill_button_enabled = args.size() > 5 and args[5] == "big"
 	GameSettings.save_settings()
 	var mode: String = args[4] if args.size() > 4 else "new"
 	if mode == "old":
@@ -41,11 +40,9 @@ func _run() -> void:
 	elif mode == "v1217":
 		var ad := AllyCallData.get_default()
 		ad.from_corner = Vector2(329, 209)
-		ad.from_corner_big = Vector2(288, 91)
 		ad.radius = 42.0
 		var hd := HomeSummonData.get_default()
 		hd.button_from_corner = Vector2(329, 91)
-		hd.button_from_corner_big = Vector2(170, 91)
 		hd.button_radius = 42.0
 	main = load("res://scenes/main.tscn").instantiate()
 	sv = SubViewport.new()

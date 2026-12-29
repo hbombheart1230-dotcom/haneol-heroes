@@ -40,6 +40,15 @@ var _wind_seen := Vector2.ZERO  # 지난 틀의 기울기 (각도, 초)
 func _ready() -> void:
 	if data == null:
 		data = HeroCcFeelData.get_default()
+	if player:
+		player.hurt_undone.connect(_undone)
+
+
+## 늦은 회피로 봐줬다: 맞은 움찔을 바로 거둔다 (아직 안 본 것도 지나간 일로).
+func _undone() -> void:
+	_seen = player.cc_guard.taken
+	_seen_hurt = player.hurt_beat.count
+	_stop_lean()
 
 
 ## 판이 멈추면 (결과 화면 등) 기운 채 남지 않게.

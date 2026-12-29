@@ -99,13 +99,10 @@ func _skills() -> void:
 		sv.add_child(main)
 		await _frames(30)
 		var sc := main.player.get_node("SkillCaster") as SkillCaster
-		var tc := main.get_node("TouchController") as TouchController
-		tc.skill_button_enabled = true
 		sc._counter_left = sc.kit.counter_window
 		var on := await _grab()
 		sc._counter_left = 0.0
-		tc.skill_button_enabled = false
-		sc._cd[SkillCaster.Slot.TAP] = sc.kit.tap.cooldown * 0.5
+		sc._cd[SkillCaster.Slot.DASH] = sc.kit.dash.cooldown * 0.5
 		var off := await _grab()
 		var band := Rect2i(0, int(H * 0.62), W, H - int(H * 0.62))
 		crops.append(on.get_region(band))

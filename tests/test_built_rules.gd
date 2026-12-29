@@ -55,8 +55,7 @@ func test_other_values_must_match_the_repo_too() -> void:
 	r.free_slots = {"*": PackedInt32Array([0, 1, 2])}
 	_pack(r)
 	var probs := BuiltRules.problems(PACK, _rules(true))
-	assert_int(probs.size()).is_equal(1)
-	assert_str(probs[0]).contains("free_slots")
+	assert_str(probs[-1]).contains("묶음의 free_slots")  # 앞은 관문 (무료 범위가 다름)
 
 
 func test_unreadable_pack_fails() -> void:

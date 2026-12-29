@@ -78,7 +78,7 @@ static func spawn(e: Enemy) -> Array[BossMark]:
 		for i in d.count:  # 예고 자리 둘레에 고르게 (보스 쪽 반대부터 비껴서: 첫 자리가 보스와 영웅 사이를 막지 않게)
 			spots.append(at + Vector2.from_angle(aim.angle() + TAU * (i + 0.5) / maxi(d.count, 1)) * d.spread)
 	for p in spots:
-		var m := BossMark.new()
+		var m: BossMark = LogRollMark.new() if d.roll else BossMark.new()
 		m.data = d
 		m.source = e
 		m.damage = a.damage_for(MetaRef.valid(e.target) as Player)  # 큰 한 방 (BigHit)
@@ -96,7 +96,7 @@ static func spawn(e: Enemy) -> Array[BossMark]:
 		if d.fall:
 			m.acorns = AcornFall.attach(m)
 		if d.roll:
-			LogRollFx.attach(m)
+			LogRollFx.attach(m as LogRollMark)
 		if d.jaws:
 			var ref: WeakRef = weakref(m)
 			m.jaws = TrapSnapFx.lay(parent, p, d.radius, func() -> bool: return ref.get_ref() != null and not (ref.get_ref() as BossMark).struck)
@@ -269,7 +269,7 @@ static func fire(e: Enemy) -> void:
 				m._fire_left = maxf(m.data.strike_delay, m.wait)
 			else:
 				m._strike()
-				m.queue_free()
+				if m.struck: m.queue_free()  # 통나무 띠는 이제부터 구른다 (LogRollMark)
 
 
 ## 아직 안 터졌고 화면에 보이는 예고인가 (불길이 비켜 줄 때, FireView): 주 공격 뒤 늦게 터지는 동안(strike_delay)도 참.
@@ -348,6 +348,7 @@ func _strike() -> void:
 		return
 	if not contains(player.global_position):
 		return
+	player.bite.dash_out()
 	if player.is_dashing():
 		HitLog.evade_from(source, player, big)
 		return

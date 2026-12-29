@@ -160,7 +160,7 @@ func _draw_lines(vp: Vector2, k: float, head: String, question: String, note: St
 	var y := vp.y * 0.44  # 전장 이름 띠(위 30% 언저리) 아래
 	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, y), head, 34, Color(UiStyle.PAPER, k), vp.x, Color(0, 0, 0, 0.9 * k), 6)
 	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, y + 72), question, 50, Color(UiStyle.GOLD, k), vp.x, Color(0, 0, 0, 0.9 * k), 8)
-	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, y + 128), note, 26, Color(UiStyle.PAPER, 0.8 * k), vp.x,
+	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, y + 128), note, UiStyle.BODY_PX, Color(UiStyle.PAPER, 0.8 * k), vp.x,
 		Color(0, 0, 0, 0.9 * k), 5)
 
 
@@ -169,6 +169,6 @@ func _draw_button(r: Rect2, label: String, down: bool, k: float) -> void:
 	InkPaint.wash_rect(self, r.grow(10.0), Color(0.05, 0.05, 0.07, 0.88 * k))
 	var ly := r.end.y - 12.0
 	InkPaint.along(self, InkPaint.STROKE, Vector2(r.position.x + 14.0, ly), Vector2(r.end.x - 10.0, ly), 16.0, Color(UiStyle.GOLD, (0.95 if down else 0.7) * k))
-	var px := UiStyle.fit_px(UiStyle.BODY_FONT, label, label_px, r.size.x - 16.0, 20)
+	var px := UiStyle.fit_px(UiStyle.BODY_FONT, label, label_px, r.size.x - 16.0)
 	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(r.position.x, r.position.y + r.size.y * 0.5 + px * 0.36), label, px,
 		Color(UiStyle.GOLD if down else UiStyle.PAPER, k), r.size.x, Color(0, 0, 0, 0.9 * k), 6)

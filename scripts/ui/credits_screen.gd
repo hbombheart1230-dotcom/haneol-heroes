@@ -8,8 +8,8 @@ extends Control
 signal closed
 
 const HEAD_PX := 30
-const BODY_PX := 22
-const LICENSE_PX := 15
+const BODY_PX := UiStyle.NOTE_PX
+const LICENSE_PX := 22  # 법적 고지도 11dp부터 (끌어 넘기는 화면이라 길어져도 된다)
 const TOP := 170.0
 const BOTTOM := 150.0
 ## 소제목 (화면 글: 우리말. "Godot Engine"은 고유 이름이라 원문).

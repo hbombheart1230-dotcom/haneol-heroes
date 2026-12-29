@@ -132,3 +132,17 @@ func pulling() -> bool:
 ## 구역 넘기 착지 (Player.halt): 남은 끌림을 버린다.
 func stop_pull() -> void:
 	_pull_left = 0.0
+
+
+## 늦은 회피 봐주기 (LateDodge): 맞기 전 상태를 적어 두고 되돌린다.
+func snap() -> Array:
+	return [_left, _source, _root_left, _pull_vel, _pull_left, _pull_breakable]
+
+
+func restore(s: Array) -> void:
+	_left = s[0]
+	_source = s[1]
+	_root_left = s[2]
+	_pull_vel = s[3]
+	_pull_left = s[4]
+	_pull_breakable = s[5]

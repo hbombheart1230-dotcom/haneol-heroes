@@ -14,18 +14,21 @@ const CLOSE := 2
 const BTN_H := 96.0
 const WAIT_H := 100.0  # 조건 두 줄이 있을 때 창이 늘어나는 높이
 const WAIT_PX := 36  # 목록 글보다 확실히 크게 (12-22 그림 검토; 조건이 있으면 목록은 LIST_WAIT_PX)
-const LIST_WAIT_PX := 24
+const LIST_WAIT_PX := UiStyle.BODY_PX
 const PRICE_PX := 30  # 살 사람이 먼저 찾는 값 줄은 목록 글(24·28)보다 크게 (main 12-23)
 const PRICE_ROW := 40.0
 const ROW := 40.0
 ## 사면 열리는 것 다섯 줄 (스토어 글의 전체판 묶음과 맞출 것).
 const LINES := ["나머지 영웅의 뒤 전장", "원정 (다른 영웅의 전장)", "어려움 · 지옥", "끝없는 싸움 · 적장 사냥", "네 영웅을 바로 고르기"]
+const PICK_LINE := 4  # 이 줄은 아직 세 영웅이 안 열린 사람에게만 (main 12-29: 이미 가진 것을 팔지 않는다)
 const TEST_NOTE := "시험용: 돈이 나가지 않습니다"
 
 var service: PurchaseService
 var reason: String = ""
 var condition: String = ""
 var after_buy: String = ""
+## 이번에 연 창의 줄 (열 때 정한다: 떠 있는 채 사도 창이 줄지 않게).
+var lines: Array = LINES
 var _press: int = -1
 var _press_index: int = -1
 var _trial: TrialPurchaseService
@@ -41,6 +44,7 @@ func open(why: String = "", waiting: String = "", after: String = "") -> void:
 	reason = Loc.t(why)  # 화면 글 언어로 (Codex 18.3)
 	condition = Loc.t(waiting)
 	after_buy = after
+	lines = lines_now()
 	if PurchaseLockTest.on():
 		service = _new_trial()  # 진짜 창구를 갈아 끼움 (돈이 나가지 않는다)
 	show()
@@ -51,6 +55,13 @@ func open(why: String = "", waiting: String = "", after: String = "") -> void:
 		if service.status == PurchaseService.Status.UNAVAILABLE:
 			service.reconnect()  # 연결에 실패했던 뒤라면 창을 열 때 다시 시도
 	queue_redraw()
+
+
+static func lines_now() -> Array:
+	var out := LINES.duplicate()
+	if not HeroUnlock.enforcing():
+		out.remove_at(PICK_LINE)
+	return out
 
 
 ## 시험 구매 창구는 열 때마다 새로 (앞 시험의 글·상태가 남지 않게).
@@ -88,7 +99,7 @@ func _vp() -> Vector2:
 
 func panel_rect() -> Rect2:
 	var vp := _vp()
-	var h := 592.0 + ROW * LINES.size() + (WAIT_H if condition != "" else 0.0)  # 셋째 줄과 가격 줄이 겹치지 않는 높이 (12-22 그림)
+	var h := 592.0 + ROW * lines.size() + (WAIT_H if condition != "" else 0.0)  # 셋째 줄과 가격 줄이 겹치지 않는 높이 (12-22 그림)
 	h += PRICE_ROW * (price_rows(vp.x - 72).size() - 1)  # 값 줄이 두 줄이면 (영어)
 	return Rect2(36, vp.y * 0.5 - h * 0.5, vp.x - 72, h)
 
@@ -151,14 +162,14 @@ func _act(which: int) -> void:
 ## 조건 줄 글자 크기: 폭을 넘으면 줄인다 (영웅·전장 이름이 긴 원정·영어).
 func _fit(s: String, width: float) -> int:
 	var px := WAIT_PX
-	while px > 18 and UiStyle.BODY_FONT.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > width:
+	while px > UiStyle.NOTE_PX and UiStyle.BODY_FONT.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > width:
 		px -= 1
 	return px
 
 
 ## 맨 아래 상태 줄 글자 크기: 결과 글은 크게, 폭을 넘으면 줄인다.
 func status_px(width: float) -> int:
-	return mini(_fit(status_line(), width), 30 if has_notice() else 22)
+	return mini(_fit(status_line(), width), 30 if has_notice() else UiStyle.BODY_PX)
 
 
 func price_line() -> String:
@@ -216,7 +227,7 @@ func _draw() -> void:
 	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(p.position.x, p.position.y + 80), "전체판 열기", UiStyle.fit_px(UiStyle.TITLE_FONT, "전체판 열기", 58, p.size.x - 24.0, 36), UiStyle.GOLD, p.size.x)
 	UiStyle.gold_rule(self, Vector2(p.get_center().x, p.position.y + 104), p.size.x * 0.3)
 	if reason != "":
-		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(p.position.x, p.position.y + 148), reason, UiStyle.fit_px(UiStyle.BODY_FONT, reason, 24, p.size.x - 24.0, 16), Color(UiStyle.PAPER, 0.85),
+		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(p.position.x, p.position.y + 148), reason, UiStyle.fit_px(UiStyle.BODY_FONT, reason, UiStyle.BODY_PX, p.size.x - 24.0), Color(UiStyle.PAPER, 0.85),
 			p.size.x, Color(0, 0, 0, 0.6), 3)
 	var top := p.position.y + 214.0
 	if condition != "":
@@ -226,23 +237,23 @@ func _draw() -> void:
 			UiStyle.text(self, UiStyle.BODY_FONT, Vector2(p.position.x + 16, p.position.y + 198 + i * 46), rows[i], px, UiStyle.GOLD,
 				p.size.x - 32.0, Color(0, 0, 0, 0.6), 4)
 		top += WAIT_H
-	for i in LINES.size():
-		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(p.position.x + 64, top + i * ROW), "· " + Loc.t(LINES[i]), UiStyle.fit_px(UiStyle.BODY_FONT, "· " + Loc.t(LINES[i]), LIST_WAIT_PX if condition != "" else 28, p.size.x - 96.0, 16),
+	for i in lines.size():
+		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(p.position.x + 64, top + i * ROW), "· " + Loc.t(lines[i]), UiStyle.fit_px(UiStyle.BODY_FONT, "· " + Loc.t(lines[i]), LIST_WAIT_PX if condition != "" else 28, p.size.x - 96.0),
 			UiStyle.PAPER, p.size.x - 96, Color(0, 0, 0, 0.6), 3)
 	var price := price_rows(p.size.x)  # 사기 단추 바로 위
 	var y := p.end.y - 346.0
 	for i in price.size():
 		var row := price[price.size() - 1 - i]
 		var px := PRICE_PX if i == 0 else 24
-		while px > 18 and UiStyle.BODY_FONT.get_string_size(row, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > p.size.x - 24.0:
+		while px > UiStyle.NOTE_PX and UiStyle.BODY_FONT.get_string_size(row, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > p.size.x - 24.0:
 			px -= 1
 		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(p.position.x, y), row, px, UiStyle.GOLD, p.size.x, Color(0, 0, 0, 0.6), 4)
 		y -= PRICE_ROW
 	if PurchaseLockTest.on():  # 값 줄 위에 작게
-		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(p.position.x, y), Loc.t(TEST_NOTE), 20, Color(UiStyle.PAPER, 0.85), p.size.x,
+		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(p.position.x, y), Loc.t(TEST_NOTE), UiStyle.NOTE_PX, Color(UiStyle.PAPER, 0.85), p.size.x,
 			Color(0, 0, 0, 0.6), 3)
 	UiStyle.button(self, button_rect(BUY), "전체판 사기" if not FullUnlock.owned() else "열려 있음", 44, _press == BUY)
-	UiStyle.button(self, button_rect(RESTORE), "구매 복원", UiStyle.fit_px(UiStyle.TITLE_FONT, "구매 복원", 30, button_rect(RESTORE).size.x - 24.0, 18), _press == RESTORE)
+	UiStyle.button(self, button_rect(RESTORE), "구매 복원", UiStyle.fit_px(UiStyle.TITLE_FONT, "구매 복원", UiStyle.BUTTON_PX, (button_rect(RESTORE).size.x - 24.0) / 0.85, 29), _press == RESTORE)
 	UiStyle.button(self, button_rect(CLOSE), "닫기", 34, _press == CLOSE)
 	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(p.position.x + 16, p.end.y - 40), status_line(), status_px(p.size.x - 32.0),
 		UiStyle.GOLD if has_notice() else Color(UiStyle.PAPER, 0.85), p.size.x - 32.0, Color(0, 0, 0, 0.6), 3)

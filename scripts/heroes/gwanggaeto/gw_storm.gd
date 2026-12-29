@@ -140,9 +140,9 @@ func fall(at: Vector2, left: float, big: bool, faint: bool = false, strands: int
 		_big.put(_at(at), _now, early, _pick(&"big"), 1.0 + clampf(dim_at, 0.0, 0.45),  # dim_at초 뒤부터 반 밝기 (0 = 없음)
 			clampi(strands, 0, GwStormMesh.STRANDS) + clampf(thick, 0.2, 7.5) / 8.0, FALL + stay)
 		return
-	var main := not faint and _count % MAIN_EVERY == 0
+	var main := not faint and (thick > 1.0 or _count % MAIN_EVERY == 0)
 	_count += 1
-	_bolts.put(_at(at), _now, early, _pick(&"bolt"), 0.0, 1.0 if main else VfxRng.f() * 0.99, 0.24)
+	_bolts.put(_at(at), _now, early, _pick(&"bolt"), 0.0, maxf(thick, 1.0) if main else VfxRng.f() * 0.99, 0.24)  # 1보다 크면 그만큼 굵은 줄기 (모으기 칸)
 
 
 ## 큰 벼락 앞의 숨 멈춤: 하늘에 남은 작은 벼락을 걷는다 (흐린 줄이 걸린 채 멈추면 숨이 비지 않았다, 34).
@@ -152,9 +152,9 @@ static func hush(fx: FxLayer) -> void:
 		s._bolts.clear()
 
 
-## 맞은 순간: 불꽃 튐 + 가는 갈라짐 (reach = 판정 끝 px).
-func land(at: Vector2, reach: float, faint: bool = false) -> void:
-	_cracks.put(Transform2D(0.0, Vector2(reach, reach * SQUASH), 0.0, at), _now, 0.0, _pick(&"crack"), 0.0, 0.55 if faint else 0.8, 0.8)
+## 맞은 순간: 불꽃 튐 + 가는 갈라짐 (reach = 판정 끝 px, wide = 금만 이 배로 크게).
+func land(at: Vector2, reach: float, faint: bool = false, wide: float = 1.0) -> void:
+	_cracks.put(Transform2D(0.0, Vector2(reach, reach * SQUASH) * wide, 0.0, at), _now, 0.0, _pick(&"crack"), 0.0, 0.55 if faint else 0.8, 0.8)
 	_light(at, reach * (1.1 if faint else 1.7), 0.2)
 	_sparks.put(_at(at), _now, 0.0, _pick(&"spark"), 0.7 if faint else 1.0, 0.26, 0.26)
 
