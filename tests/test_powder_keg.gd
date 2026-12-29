@@ -152,3 +152,39 @@ func test_dashing_through_a_keg_lights_it() -> void:
 	k._physics_process(1.0 / 60.0)
 	assert_bool(k.plan.lit(0)).is_true()
 	assert_bool(k.plan.lit(1)).is_false()
+
+
+## 입체감 (12-29): 통·밝은 쇠테·그림자는 한 시트 (그리기 호출이 묶인다), 쇠테 칸은 통과 같은 크기라 휜 쇠테 자리에 그대로 겹친다.
+func test_picture_cells_share_one_sheet_and_line_up() -> void:
+	var keg := KEG.texture as AtlasTexture
+	var hoops := KEG.hoops_lit as AtlasTexture
+	var shadow := KEG.shadow as AtlasTexture
+	var whole := Rect2(Vector2.ZERO, keg.atlas.get_size())
+	for t: AtlasTexture in [keg, hoops, shadow]:
+		assert_object(t.atlas).is_same(keg.atlas)
+		assert_bool(whole.encloses(t.region)).is_true()
+	assert_vector(hoops.region.size).is_equal(keg.region.size)
+	var grown := PropShadow.rect_of(Rect2(Vector2.ZERO, keg.region.size)).size
+	assert_float(shadow.region.size.aspect()).is_equal_approx(grown.aspect(), 0.03)
+
+
+## 밝은 쇠테는 통 밖으로 나가지 않고, 가운데가 양끝보다 아래로 휘어 있다 (곧은 띠가 되면 다시 납작해진다).
+func test_lit_hoops_stay_on_the_keg_and_bow_down() -> void:
+	var sheet := (KEG.texture as AtlasTexture).atlas.get_image()
+	if sheet.is_compressed():
+		sheet.decompress()
+	var keg := Rect2i((KEG.texture as AtlasTexture).region)
+	var hoops := Rect2i((KEG.hoops_lit as AtlasTexture).region)
+	var stray := 0
+	var first := {}
+	for x in keg.size.x:
+		for y in keg.size.y:
+			if sheet.get_pixel(hoops.position.x + x, hoops.position.y + y).a < 0.5:
+				continue
+			if not first.has(x):
+				first[x] = y
+			if sheet.get_pixel(keg.position.x + x, keg.position.y + y).a < 0.4:
+				stray += 1
+	assert_int(stray).is_equal(0)
+	var mid := keg.size.x / 2
+	assert_int(first[mid]).is_greater(int(first[first.keys().min() + 6]) + 12)

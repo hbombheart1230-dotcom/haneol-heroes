@@ -26,6 +26,7 @@ func _init(d: PowderKegData) -> void:
 	data = d
 	_pace = RedrawPace.new(d.idle_redraw_hz)
 	rng.seed = 1419
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS  # 통 그림(밉맵)을 크게 줄여 그려도 매끈하게
 	rim.name = "KegRim"
 	rim.z_as_relative = false
 	rim.z_index = Enemy.ai_data().telegraph_rim_z
@@ -232,7 +233,7 @@ static func _bounds(poly: PackedVector2Array) -> Rect2:
 	return r
 
 
-## 통 그림: 그을린 통 + 꼰 심지 + 금빛 불꽃 + 금빛 고리 (KegDraw).
+## 통 그림: 그을린 통 + 꼰 심지 + 금빛 불꽃 (KegDraw).
 func _draw() -> void:
 	KegDraw.draw(self, data, plan, EnemyAttack.now_sec())
 
