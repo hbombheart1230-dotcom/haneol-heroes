@@ -8,9 +8,9 @@ from PIL import Image, ImageFilter
 
 SCALE = 900 / 1355  # 원본 → 낼 그림 (뱃머리 크기는 처음 그림 그대로)
 TOP, TALL = 37, 951  # 원본에서 쓰는 높이 (지붕이 있던 때와 같은 틀: 판의 자리·포구 값이 그대로)
-WIDE = 990  # 뱃머리 쪽에서 남기는 폭 (px)
+WIDE = 1130  # 뱃머리 쪽에서 남기는 폭 (px)
 GRAIN = 0.15  # 널이 뒤로 1px 갈 때 올라가는 px
-FADES = [(685, 820), (865, 987)]  # 그림마다 스러지기 시작하는 곳, 다 스러진 곳 (한산 / 명량·노량: 화면 안으로 더 들어온다)
+FADES = [(685, 950), (865, 1125)]  # 그림마다 스러지기 시작하는 곳, 다 스러진 곳 (한산 / 명량·노량: 화면 안으로 더 들어온다)
 RIM = (30, 19, 12)  # 가장자리 먹 테 (짙은 밤색: 나무 배, 37)
 RIM_WIDE = 7  # 원본에서 몸 밖으로 두르는 테의 폭 (홀수 px, 양쪽 합)
 
@@ -68,7 +68,12 @@ def fade(im, solid, gone, seed):
     return Image.fromarray(out, "RGBA")
 
 
-im = im.crop((im.width - WIDE, 0, im.width, im.height))
+KEEP = 850  # 이보다 뒤는 성긴 붓 자국만 남는 자리: 널의 결 방향으로 늘려 붓 자국이 뻗을 길이를 낸다
+back = im.crop((2, 0, im.width - KEEP, im.height)).convert("RGBa").resize((WIDE - KEEP, im.height), Image.LANCZOS).convert("RGBA")
+whole = Image.new("RGBA", (WIDE, im.height))
+whole.paste(back, (0, 0))
+whole.paste(im.crop((im.width - KEEP, 0, im.width, im.height)), (WIDE - KEEP, 0))
+im = whole
 for path, (solid, gone) in zip(sys.argv[2:4], FADES):
     fade(im, solid, gone, 1592).save(path, optimize=True)
 print(im.size, box)

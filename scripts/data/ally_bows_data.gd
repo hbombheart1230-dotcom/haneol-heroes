@@ -12,7 +12,7 @@ extends Resource
 
 @export_group("뱃머리")
 @export var tex: Texture2D  ## 오른쪽을 보는 뱃머리 (왼쪽은 결을 따라 스러진다, tools/art/pack_ship_bow.py)
-@export var solid: float = 0.874  ## 뱃머리 끝에서 이만큼(그림 폭 몫)은 온전하고 그 뒤로 스러진다
+@export var solid: float = 0.7655  ## 뱃머리 끝에서 이만큼(그림 폭 몫)은 온전하고 그 뒤로 스러진다
 @export var tall: float = 0.33  ## 화면 높이 몫
 @export var push_time: float = 0.5  ## 밀고 들어오는 시간
 @export var push_over: float = 1.5  ## 멈출 때 앞으로 밀렸다 서는 세기
@@ -28,10 +28,10 @@ extends Resource
 @export var dust_tex: Texture2D  ## 왼쪽이 굵고 오른쪽으로 흩어지는 흙먼지 획
 @export var dust: Vector3 = Vector3(230, 78, 0.45)  ## 길이·폭(px), 걷히는 시간(초)
 @export var dust_color: Color = Color(0.86, 0.79, 0.68, 0.85)
-@export var keel: PackedVector2Array = PackedVector2Array([Vector2(0.9545, 0.8), Vector2(0.8545, 0.94), Vector2(0.7091, 0.985), Vector2(0.5455, 0.99)])  ## 그림에서 땅에 닿는 밑동 (0~1)
+@export var keel: PackedVector2Array = PackedVector2Array([Vector2(0.9602, 0.8), Vector2(0.8726, 0.94), Vector2(0.7451, 0.985), Vector2(0.6018, 0.99)])  ## 그림에서 땅에 닿는 밑동 (0~1)
 
 @export_group("포구")
-@export var guns: PackedVector2Array = PackedVector2Array([Vector2(0.7827, 0.68), Vector2(0.9445, 0.629)])  ## 그림 안 포구 구멍 (0~1)
+@export var guns: PackedVector2Array = PackedVector2Array([Vector2(0.8096, 0.68), Vector2(0.9514, 0.629)])  ## 그림 안 포구 구멍 (0~1)
 @export var barrel: Vector2 = Vector2(1.0, 0.12)  ## 그림 안 포신이 보는 쪽
 @export var flame_tex: Texture2D  ## 붓 불꽃
 @export var flame_uv: Rect2 = Rect2(0.62, 0, -0.62, 1)  ## 쓰는 자리 (거울: 가는 쪽이 포구에)
