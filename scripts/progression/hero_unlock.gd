@@ -152,7 +152,7 @@ static func waiting_line(heroes: Array) -> String:
 	var h := _by_id(heroes, StringName(GameSettings.hero_unlock_pending))
 	if not rules().enabled or h == null or GameSettings.hero_unlock_seen.has(String(h.id)):
 		return ""
-	if reveals(heroes).size() > 1:
+	if rules().together and reveals(heroes).size() == rules().order.size() - 1:
 		return Loc.t(rules().wait_together)
 	return Loc.t("새 영웅 {hero} · 아래 '영웅 고르기'에서 만나세요").format({"hero": Loc.t(h.display_name)})
 

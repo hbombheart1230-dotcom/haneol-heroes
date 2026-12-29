@@ -200,7 +200,7 @@ static func load_settings(path: String = "") -> void:
 		full_unlocked = PurchaseStore.load_state(path, null, false, true)  # 진행 파일만 없어졌어도 Play 구매는 남긴다 (시험 구매는 새로)
 	if last_load == SafeConfig.Loaded.MISSING or last_load == SafeConfig.Loaded.CORRUPT or save_blocked:
 		Loc.apply(Loc.KO)  # 아직 안 고름: 고르기 화면 전까지 한국어 (언어는 그대로 빈 값)
-		heroes_all_open = false  # 처음 깐 앱: 순서 규칙(HeroUnlock)이 켜진 판이면 순신부터 차례로 (12-27부터 끔)
+		heroes_all_open = false  # 처음 깐 앱: 영웅 여는 규칙(HeroUnlock)대로 순신부터
 		DifficultyUnlock.ensure_opened(level_cleared)  # 새 저장은 옛 저장이 아니다
 		return
 	SaveMigration.migrate(cfg)  # 옛 저장(버전 칸 없음 = 0)을 지금 모양으로 (저장 때 버전이 파일에 적힌다)

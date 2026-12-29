@@ -126,6 +126,70 @@ func test_save_that_won_with_another_hero_stays_open() -> void:
 		assert_bool(HeroUnlock.reveals(hs).is_empty()).is_true()
 
 
+## 옛 순서 규칙(30·31)에서 새 영웅을 못 만난 채 온 저장: 그대로 다 열리고 뒤늦은 연출이 없다. 37에서 막 연 표시는 껐다 켜도 남는다.
+func test_old_waiting_mark_is_dropped_once() -> void:
+	_new_save()
+	var hs := LockRig.heroes()
+	LockRig.win(hs[YI], hs[YI].campaign.ids()[0])
+	GameSettings.hero_unlock_pending = "gwanggaeto"
+	assert_int(GameSettings.save_settings()).is_equal(OK)
+	var cfg := ConfigFile.new()
+	cfg.load(GameSettings.settings_path)
+	cfg.set_value("meta", "save_version", 1)
+	cfg.set_value("meta", "written_by", 1)
+	cfg.save(GameSettings.settings_path)
+	LockRig.fresh_memory()
+	GameSettings.load_settings()
+	assert_int(_open().size()).is_equal(4)
+	assert_bool(HeroUnlock.reveals(hs).is_empty()).is_true()
+	assert_str(HeroUnlock.waiting_line(hs)).is_empty()
+	GameSettings.hero_unlock_pending = "gwanggaeto"
+	_reload()
+	assert_int(HeroUnlock.reveals(hs).size()).is_equal(3)
+
+
+## 영웅 고르기가 뜬 채 구매가 확인되면 바로 풀리고, 그대로 세종을 고른 뒤 환불되면 세종 목록에 남지 않는다.
+func test_purchase_and_refund_reach_the_open_screen() -> void:
+	await _launch()
+	_stories()
+	var sel: HeroSelect = main.hero_select
+	assert_int(sel.locks.size()).is_equal(3)
+	GameSettings.full_unlocked = true
+	main.purchase_service.changed.emit()
+	assert_bool(sel.locks.is_empty()).is_true()
+	GameSettings.tutorial_done = true
+	await _pick_hero(SE)
+	assert_bool(_sel().is_open()).is_true()
+	GameSettings.full_unlocked = false
+	main.purchase_service.changed.emit()
+	assert_bool(_sel().is_open()).is_false()
+	assert_bool(sel.is_open()).is_true()
+	assert_int(sel.locks.size()).is_equal(3)
+	await _pick_hero(YI)
+	assert_str(String(main.player.hero.id)).is_equal("yi_sun_sin")
+
+
+## 판 중에 환불: 다음 화면은 잠긴 영웅의 판이 아니라 영웅 고르기.
+func test_refund_during_a_run_goes_to_hero_select() -> void:
+	GameSettings.full_unlocked = true
+	GameSettings.hero_id = &"sejong"
+	GameSettings.intro_seen = true
+	GameSettings.tutorial_done = true
+	GameSettings.save_settings()
+	shop.server = true
+	await _launch()
+	_stories()
+	await _card(0)
+	assert_str(String(main.player.hero.id)).is_equal("sejong")
+	assert_bool(main.waiting_pick).is_false()
+	shop.server = false
+	GameSettings.full_unlocked = false
+	main.queue_free()
+	await get_tree().process_frame
+	await _scene()
+	assert_bool(main.hero_select.is_open()).is_true()
+
+
 ## 사면 바로 넷. 이기기 전에 환불하면 다시 순신만, 산 채로 이겼으면 환불 뒤에도 넷 (연출 없음).
 func test_buying_opens_at_once_and_a_refund_keeps_what_was_won() -> void:
 	_new_save()

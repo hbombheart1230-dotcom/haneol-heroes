@@ -49,6 +49,13 @@ func is_open() -> bool:
 	return visible
 
 
+## 떠 있는 사이 사거나 환불됨: 잠긴 카드를 바로 다시 (StartFlow).
+func set_locks(p_locks: Dictionary) -> void:
+	locks = p_locks
+	notice = ""
+	queue_redraw()
+
+
 ## 고를 수 있는 영웅 (준비 중도 잠김도 아님).
 func usable(h: HeroData) -> bool:
 	return h.playable and not locks.has(String(h.id))

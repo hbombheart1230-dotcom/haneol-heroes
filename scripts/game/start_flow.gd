@@ -28,6 +28,8 @@ func _init(m: Node) -> void:
 
 func next() -> void:
 	var player: Player = main.player
+	if _hero_shut():  # 환불됐거나 시험 줄을 바꿔 지금 영웅이 잠겼다: 영웅 고르기부터
+		GameSettings.hero_picked = false
 	if main.opening_video and main.opening_video.stream and not GameSettings.opening_seen 			and not GameSettings.title_seen:
 		_hold()  # 오프닝 영상 (소리 없음): 입장 곡(한얼 아리랑)이 처음부터 흐르고 입장 화면까지 이어진다
 		main.menu_music()
@@ -51,6 +53,7 @@ func next() -> void:
 		main.story_intro.open(prologue)
 	elif main.playable_heroes().size() > 1 and not GameSettings.hero_picked and main.hero_select:
 		_hold()
+		_watch_purchase()
 		main.hero_select.picked.connect(_on_hero_picked, CONNECT_ONE_SHOT)
 		var reveal := HeroUnlock.reveals(main.heroes)  # 새로 열린 영웅: 이 화면에서 한 번 색이 차오른다
 		main.hero_select.open(main.heroes, HeroUnlock.locks(main.heroes, main.stages), reveal)
@@ -71,18 +74,36 @@ func next() -> void:
 		sel.change_hero.connect(_on_change_hero, CONNECT_ONE_SHOT)
 		var progress := CampaignProgress.new(main.stages, GameSettings.hero_cleared)
 		sel.open(player.hero, progress, HeroUnlock.open_heroes(main.playable_heroes()))  # 잠긴 영웅의 전장은 원정에 없음
-		var svc: PurchaseService = main.purchase_service
-		if svc and not svc.changed.is_connected(_on_purchase_changed):
-			svc.changed.connect(_on_purchase_changed)
+		_watch_purchase()
 		StageShelf.request(RunPick.card_by_id(main, progress.current(player.hero)))  # 이어 갈 전장을 뒤에서 미리
 	else:
 		_run_or_list()
 
 
-## 전장 목록이 떠 있는 사이 샀거나 되찾았거나 환불됐다: 원정에서 돌아볼 영웅을 바로 다시 센다 (사면 네 영웅이 바로 열린다).
+func _watch_purchase() -> void:
+	var svc: PurchaseService = main.purchase_service
+	if svc and not svc.changed.is_connected(_on_purchase_changed):
+		svc.changed.connect(_on_purchase_changed)
+
+
+## 고른 영웅이 지금은 잠긴 영웅인지 (산 채로 골랐다가 이기기 전에 환불).
+func _hero_shut() -> bool:
+	return GameSettings.hero_picked and main.hero_select != null and main.player != null and main.player.hero != null \
+		and main.playable_heroes().size() > 1 and not HeroUnlock.is_open(main.player.hero, main.heroes)
+
+
+## 영웅 고르기·전장 목록이 떠 있는 사이 샀거나 되찾았거나 환불됐다: 잠긴 카드와 원정에서 돌아볼 영웅을 바로 다시 센다 (사면 네 영웅이 바로 열린다).
 func _on_purchase_changed() -> void:
-	var sel: StageSelect = main.stage_select if is_instance_valid(main) else null
+	if not is_instance_valid(main):
+		return
+	if main.hero_select and main.hero_select.is_open():
+		main.hero_select.set_locks(HeroUnlock.locks(main.heroes, main.stages))
+	var sel: StageSelect = main.stage_select
 	if sel and sel.is_open():
+		if _hero_shut() and not GameSettings.stage_picked:  # 전장을 고른 뒤 기다리는 중이면 이어지는 next()가 본다
+			sel.hide()
+			_on_change_hero()
+			return
 		var list := HeroUnlock.open_heroes(main.playable_heroes())
 		if not sel.expedition or list.size() > 1:  # 원정 보기에서는 돌아볼 영웅이 하나는 남게
 			sel.set_others(list)
@@ -169,6 +190,9 @@ func _on_prologue_finished() -> void:
 
 
 func _on_hero_picked(h: HeroData) -> void:
+	if not HeroUnlock.is_open(h, main.heroes):  # 고르는 연출 사이에 환불됨
+		next()
+		return
 	# 단추 소리는 내지 않는다: 고를 때 소리는 HeroSelect가 낸다 (징·큰 국악 소리, HeroSelectFeel.pick_sounds)
 	GameSettings.hero_id = h.id
 	GameSettings.hero_picked = true
