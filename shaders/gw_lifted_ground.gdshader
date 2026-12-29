@@ -35,7 +35,7 @@ varying vec2 px;
 varying vec3 glow;
 varying float up;     // 들린 몫
 varying float wall;   // 단면의 높이 (px)
-varying float dim;    // 어두운 바닥인 몫: 들린 면이 바닥에 묻히지 않게 단면을 높이고 가장자리에 붓선
+varying float dim;    // 어두운 바닥인 몫: 들린 면이 바닥에 묻히지 않게 단면을 높이고 붓결을 길고 짧게
 varying float after;  // 내려앉은 뒤 흐른 시간
 
 // 확 들려 (맞는 순간 가장 높다) 천천히 가라앉으며 버티다가 (멎어 있지 않는다), 털썩 떨어져 한 번 작게 튄다.
@@ -60,7 +60,7 @@ vec3 cut_soil(vec2 p) {
 	float y = dot(c, LUMA);
 	vec3 inside = mix(soil.rgb, timber.rgb, wood);
 	c = mix(c, inside * (y / dot(inside, LUMA)), mix(0.5, 0.92, wood));  // 드러난 속은 물들지 않은 흙빛
-	return c * max(1.0, mix(0.2, 0.34, wood) / max(y, 0.02));  // 밤 무대에서도 단면이 읽히게
+	return c * max(1.0, mix(0.2, 0.3, wood) / max(y, 0.02));  // 밤 무대에서도 단면이 읽히게
 }
 
 void vertex() {
@@ -104,10 +104,17 @@ void fragment() {
 			float deep = inner * wall;
 			float hair = texture(noise_tex, vec2(along / 52.0, deep / 260.0) + seed * 2.0).r;
 			float clod = texture(noise_tex, vec2(along, deep * 1.5) / 105.0 - seed).r;
-			vec3 c = dirt * mix(0.8, 0.3, smoothstep(0.1, 0.95, inner)) * mix(0.55, 1.35, smoothstep(0.3, 0.7, 0.6 * hair + 0.4 * clod));
+			// 어두운 바닥: 고른 이빨이 늘어서지 않게, 굵기도 길이도 저마다 다른 세로 붓결 (메인 12-29). 넓은 붓 자국 위에 가는 털이 섞이고, 자국마다 먹이 짙어지는 데와 끝나는 데가 다르다
+			float broad = texture(noise_tex, vec2(along / 170.0, deep / 700.0 + 0.3) - seed).r;
+			float thin = texture(noise_tex, vec2(along / 67.0 + 0.4 * broad, deep / 520.0) + seed * 3.0).r;
+			float stroke = smoothstep(0.3, 0.7, 0.65 * broad + 0.35 * thin);
+			float ends = smoothstep(0.32, 0.68, 0.7 * texture(noise_tex, vec2(along / 230.0, 0.71) + seed).r + 0.3 * texture(noise_tex, vec2(along / 71.0, 0.13) - seed).r);
+			float body = mix(smoothstep(0.3, 0.7, 0.6 * hair + 0.4 * clod), stroke, dim);
+			vec3 c = dirt * mix(0.8, 0.3, smoothstep(mix(0.1, -0.1 + 0.5 * ends, dim), mix(0.95, 0.5 + 0.6 * ends, dim), inner)) * mix(0.55, mix(1.35, 1.2, dim), body);
 			float lip = (1.0 - smoothstep(0.5, 2.0 + 5.0 * smoothstep(0.35, 0.65, clod), deep - TUCKED * min(wall / THICK.x, 1.0))) * smoothstep(0.3, 0.5, hair);
-			c = mix(c, dirt * mix(1.15, 1.6, wood), mix(0.85, 0.6, dim) * lip);  // 뜯긴 앞턱의 밝은 결: 둘레 금의 턱과 같은 흙빛, 붓이 눌린 데만
-			float a = smoothstep(1.0, 6.0, wall) * (1.0 - smoothstep(0.0, 0.12, inner - 0.5 - 0.95 * (0.55 * clod + 0.45 * hair) + 0.12));
+			c = mix(c, dirt * mix(1.15, 1.6, wood), 0.85 * (1.0 - dim) * lip);  // 뜯긴 앞턱의 밝은 결: 둘레 금의 턱과 같은 흙빛, 붓이 눌린 데만. 어두운 바닥에서는 이빨로 읽혀 뺀다
+			float torn = mix(0.55 * clod + 0.45 * hair, 0.15 + 0.6 * ends + 0.12 * thin, dim);
+			float a = smoothstep(1.0, 6.0, wall) * (1.0 - smoothstep(0.0, mix(0.12, 0.3, dim), inner - 0.5 - 0.95 * torn + 0.12));
 			o = vec4(c * a, a);
 		} else {  // 윗면: 그 자리 바닥 그대로 (둘레의 갈라진 땅이 눌려 어두운 만큼만 같이 어둡다)
 			vec3 c = min(mix(ground(px), wash.rgb, wash.a) + glow, vec3(1.0));
@@ -117,8 +124,6 @@ void fragment() {
 			float rough = 0.5 + 5.0 * smoothstep(0.42, 0.66, 0.75 * grit + 0.25 * texture(noise_tex, px / 19.0).r);  // 갈필로 뜯긴 가장자리
 			float a = smoothstep(rough - 1.5, rough + 1.5, inner);
 			c *= mix(0.66, 1.0, smoothstep(rough, rough + 4.0, inner));
-			float line = (1.0 - smoothstep(rough + 1.0, rough + 5.0, inner)) * smoothstep(0.38, 0.6, texture(noise_tex, vec2(px.x + px.y, px.x - px.y) / 85.0 + seed).r);
-			c = mix(c, min(c * 3.0, vec3(0.6)), 0.6 * dim * line * min(up * 2.0, 1.0));  // 어두운 바닥: 가장자리에 그 바닥색 그대로 밝은 붓선, 붓이 눌린 데만
 			a *= smoothstep(0.0, 0.12, up + step(0.0, after)) * (1.0 - smoothstep(0.03, SEEP, after));
 			o = vec4(c * a, a);
 		}
