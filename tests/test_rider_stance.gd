@@ -126,6 +126,40 @@ func test_heavy_riders_can_charge_from_where_they_stand() -> void:
 		assert_float(e.attack.trigger_range).is_greater_equal(e.behaviour.gallop.stand_px + e.behaviour.gallop.stand_band)
 
 
+## 다른 큰 몸과 겹친 채로는 예고를 시작하지 않는다 (벌어진 뒤에). 그래도 끝없이 미루지는 않는다.
+func test_no_windup_while_overlapping() -> void:
+	var a := _attack(EnemyAttackData.Kind.CHARGE)
+	s.ripe = true
+	s.gate(a, Vector2.RIGHT, DT, d, true)
+	assert_bool(RiderStance.waits(a)).is_true()
+	s.gate(a, Vector2.RIGHT, DT, d, false)
+	assert_bool(RiderStance.waits(a)).is_false()
+	for i in ceili(d.wait_max / DT) + 2:
+		s.gate(a, Vector2.RIGHT, DT, d, true)
+	assert_bool(RiderStance.waits(a)).is_false()
+
+
+## 돌진 뒤 다른 중장 위에 멎으면 회복이 끝나기 전에 걸어서 벌어진다.
+func test_a_rider_landing_on_another_walks_apart() -> void:
+	var e := _rider(Vector2(0, 700))
+	var o: Enemy = (e.get_parent() as EnemySpawner).spawn_at(load("res://data/enemies/yodong_rider.tres"), Vector2(20, 0))
+	o.set_physics_process(false)
+	o.global_position = Vector2(20, 0)
+	var a := e.attack
+	for x in (a.patterns if not a.patterns.is_empty() else [a.data]):
+		if (x as EnemyAttackData).kind == EnemyAttackData.Kind.CHARGE:
+			a.data = x
+	if a.data.kind != EnemyAttackData.Kind.CHARGE:
+		a.data = a.data.duplicate()
+		a.data.kind = EnemyAttackData.Kind.CHARGE
+	RiderStance.of(e).heading = Vector2.DOWN
+	RiderStance.of(e).stopped = INF
+	a.state = EnemyAttack.State.RECOVER
+	a._recover_total = 1.0
+	a._timer = 0.1
+	assert_float(EnemySteer.busy(e).length()).is_greater(CommanderSpacing.data().settle_speed * 0.5)
+
+
 ## 진짜 몸 하나와 영웅 (화면·카메라 없음).
 func _rider(hero_at: Vector2) -> Enemy:
 	hero = auto_free(Player.new())

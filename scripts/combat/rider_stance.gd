@@ -76,7 +76,9 @@ static func walk(e: Enemy, v: Vector2, p: Player) -> Vector2:
 func go(e: Enemy, v: Vector2, p: Node2D, d: GallopData, own: float, urged: bool) -> Vector2:
 	var dt := e.get_physics_process_delta_time()
 	var to := (p.global_position - e.global_position).normalized()
-	if e.attack.is_chaining():  # 이어지는 공격: 걸어 물러나지 않고 그 자리에서 돌아선다
+	if urged:
+		pass  # 그림이 겹쳤다: 무엇보다 먼저 비켜 선다
+	elif e.attack.is_chaining():  # 이어지는 공격: 걸어 물러나지 않고 그 자리에서 돌아선다
 		v = Vector2.ZERO
 	elif e.data.stance and not ranked() and settled(e, p, d):
 		v = Vector2.ZERO
@@ -85,14 +87,14 @@ func go(e: Enemy, v: Vector2, p: Node2D, d: GallopData, own: float, urged: bool)
 		_crowded = 0.0
 	else:
 		_crowded += dt
-		if _crowded >= d.crowd_sec:  # 영웅이 붙어 떨어지지 않거나 벽에 몰렸다: 등을 보이고 걷지 않고 그 자리에서 맞선다
+		if _crowded >= d.crowd_sec and not urged:  # 영웅이 붙어 떨어지지 않거나 벽에 몰렸다: 등을 보이고 걷지 않고 그 자리에서 맞선다
 			v = Vector2.ZERO
 	var dice := e._seed_id() + e.attack.windup_serial * 7
 	var out := in_ranks(v, to, dt, d, own, dice) if e.data.stance and ranked() else step(v, to, dt, d, own, urged, dice)
 	if e.has_meta(MidAnswers.BEFORE):  # 끌어온 영웅을 바로 치는 답 등: 곧 지나갈 틈이라 기다리지 않는다
 		e.attack.remove_meta(WAIT)
 	else:
-		gate(e.attack, to, dt, d)
+		gate(e.attack, to, dt, d, urged)
 	return out
 
 
@@ -191,14 +193,14 @@ func leave() -> void:
 	stood = 0.0
 
 
-## 첫 공격은 서서 노려본 뒤, 돌진은 줄까지 맞을 때 (이어지는 공격은 돌아서기만 하면). wait_max초를 넘겨 미루지는 않는다.
-func gate(a: EnemyAttack, to: Vector2, dt: float, d: GallopData) -> void:
+## over = 다른 큰 몸과 그림이 겹침: 벌어진 뒤에 예고한다. 첫 공격은 서서 노려본 뒤, 돌진은 줄까지 맞을 때 (이어지는 공격은 돌아서기만 하면). wait_max초를 넘겨 미루지는 않는다.
+func gate(a: EnemyAttack, to: Vector2, dt: float, d: GallopData, over: bool = false) -> void:
 	a.remove_meta(WAIT)
 	if a.state != EnemyAttack.State.READY:
 		return
 	var rush := a.data.kind == EnemyAttackData.Kind.CHARGE
 	var lined := absf(rad_to_deg(heading.angle_to(to))) <= d.align_deg
-	if (lined or not rush) and (a.is_chaining() or ripe):
+	if not over and (lined or not rush) and (a.is_chaining() or ripe):
 		_waited = 0.0
 		return
 	_waited += dt if a._cooldown <= 0.0 else 0.0
@@ -230,6 +232,11 @@ static func busy_velocity(e: Enemy) -> Vector2:
 	if s.stopped < d.brace_sec:
 		return Vector2.ZERO
 	var to := EnemySteer.dir_to_target(e)
+	var apart := CommanderFormation.settle(e) if e.data.stance else Vector2.ZERO
+	if apart != Vector2.ZERO:  # 다른 큰 몸과 그림이 겹친 채 멎었다: 돌아서기보다 먼저 걸어서 벌어진다
+		s._steer(apart.normalized(), dt, d.step_turn_deg * 1.5)
+		s.speed = apart.length()
+		return apart
 	if e.data.stance and ranked():
 		return s.turn(to, dt, d) * 0.25
 	if e.data.stance and s.heading.dot(to) < 0.0 and e.target and e.global_position.distance_to(e.target.global_position) < d.near_px and in_view(e):
