@@ -1,0 +1,79 @@
+class_name ShieldMarchData
+extends Resource
+## 방패 무리 (ShieldMarch): 방패병이 졸병 둘셋을 뒤에 숨기고 다가와 방패를 세운다. 수치는 모두 여기. 체력·피해·적 수·빠르기는 없다.
+
+@export var on: bool = true
+## 보통에서만, 이 방패병은 한 번에 이만큼의 무리만 (0 = 무리도 대장 곁 방패도 없이 모습만, ShieldPose). 없는 이름과 어려움·지옥은 그대로.
+@export var easy_bands: Dictionary[StringName, int] = {&"silla_shieldman": 0}
+## 무리를 고르는 사이 (초).
+@export var look_gap: float = 0.25
+## 방패병이 영웅에게서 이 사이에 있을 때만 무리를 짓는다 (px).
+@export var near: float = 280.0
+@export var far: float = 640.0
+## 이 안의 졸병, 쏘는 줄의 활·총을 부른다 (px). 가장 적게·많게.
+@export var call_radius: float = 460.0
+@export var line_radius: float = 460.0
+@export var men_min: int = 2
+@export var men_max: int = 3
+## 뒤에 설 자리 [방패 뒤로, 옆으로] px, 가까운 차례. 쐐기꼴로 몸 하나 폭씩 벌린다 (방패병 하나와 뒤의 셋이 따로 세어지게).
+@export var spots: PackedVector2Array = PackedVector2Array([Vector2(66, -56), Vector2(66, 56), Vector2(128, 0)])
+## 모이는 동안(초) 방패는 이 몫으로 천천히 걷는다. 뒤가 처지면(lag px) 다시 이 몫.
+@export var gather_time: float = 1.0
+@export var gather_pace: float = 0.45
+@export var lag: float = 90.0
+## 영웅에게서 이만큼에서 방패를 세운다 (px).
+@export var plant_dist: float = 240.0
+## 뒤의 활·총이 겨누기 시작하면 이 안에서는 바로 세운다 (px, 칼 거리 밖).
+@export var plant_far: float = 440.0
+## 세워 두는 시간. 이만큼 걸어도 못 닿으면 거기서 세운다 (초).
+@export var plant_time: float = 2.4
+## 뒤의 활·총이 쏘고 나면 내린다, 적어도 이만큼은 버틴다 (초).
+@export var plant_min: float = 0.6
+@export var march_max: float = 5.0
+## 세운 뒤에도 영웅이 이만큼보다 멀면 한 번 더 전진 (px), 한 무리에 많아야 rounds번 세운다.
+@export var again_dist: float = 300.0
+@export var rounds: int = 3
+## 풀린 뒤 같은 방패병이 다시 무리를 짓기까지, 무너졌을 때는 더 길게 (초).
+@export var rest: float = 4.0
+@export var broken_rest: float = 8.0
+## 영웅이 이보다 멀어지거나 앞 방패가 화면 밖에 이만큼(초) 있으면 무리를 푼다 (화면 밖에 멈춰 선 무리가 없게).
+@export var lost: float = 780.0
+@export var off_time: float = 0.5
+## 앞 방패가 이만큼(초) 제 틱을 못 돌면(기절 등) 남은 방패가 잇는다.
+@export var mate_after: float = 0.25
+## 영웅이 앞면 밖에 이만큼(초) 이 거리(px) 안에 있으면 방패가 무너진다.
+@export var flank_time: float = 0.3
+@export var flank_dist: float = 260.0
+## 방패 둘이 나란히 (고른 난이도 이 값부터): 옆 사이(px), 번갈아 내딛는 박자(초), 앞선 쪽이 이만큼 앞서면 기다림.
+@export var pair_mode: int = 2
+@export var pair_radius: float = 460.0
+@export var pair_gap: float = 92.0
+@export var pair_step: float = 0.6
+@export var pair_lead: float = 60.0
+## 세울 때: 먼지, 소리.
+@export var dust: SkillVfxData
+@export var sound: StringName = &"thud"
+## 대장이 예고하는 동안 이 안의 방패병이 제자리에 방패를 세운다 (px).
+@export var boss_radius: float = 340.0
+## 모습만 (ShieldPose): 이보다 느리게 pose_wait초 이어지면 선 것, 이보다 빨리 걸으면 방패를 든다 (px/초). 세워 두는 시간과 다시 세우기까지 (초).
+@export var pose_still: float = 12.0
+@export var pose_wait: float = 0.15
+@export var pose_walk: float = 40.0
+@export var pose_time: float = 1.6
+@export var pose_rest: float = 1.2
+
+
+## 이 방패병이 한 번에 지을 수 있는 무리 수 (-1 = 끝없이).
+func cap(e: Enemy) -> int:
+	return easy_bands.get(e.data.id, -1) if e.difficulty_mode < 1 else -1
+
+
+## 지금 무리가 다 찼나. of = 적 번호 → 무리.
+func full(e: Enemy, of: Dictionary) -> bool:
+	var most := cap(e)
+	if most < 0:
+		return false
+	var bands := {}
+	for b: Variant in of.values():
+		bands[b] = true
+	return bands.size() >= most

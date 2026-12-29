@@ -123,7 +123,7 @@ static func update(e: Enemy, busy: bool) -> void:
 	elif e.has_meta(BossDebuff.META) and BossDragRun.riding(e):
 		face = BossDragRun.riding(e).way  # 올가미로 끌고 달림: 달리는 쪽을 본다 (29)
 	elif e.has_meta(ShieldBlock.FACE) and ShieldGrunt.active(e):
-		face = e.get_meta(ShieldBlock.FACE)  # 방패병: 그림도 막는 앞면 쪽 (천천히 도는 것이 보여야 돌아가 칠 수 있다)
+		face = ShieldMarch.look(e, e.get_meta(ShieldBlock.FACE))  # 방패병: 그림도 막는 앞면 쪽 (천천히 도는 것이 보여야 돌아가 칠 수 있다)
 	elif e.target and is_instance_valid(e.target):
 		face = e.target.global_position - e.global_position
 	face = EnemyMotion.face(e, face, busy)  # 몸 돌림 무게 (8방향 바로 휙 대신, 그림만)
