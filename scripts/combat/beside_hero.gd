@@ -10,6 +10,7 @@ const SIDE := &"beside_side"  ## [고른 시각, 쪽 ±1]
 const STAND := &"beside_stand"  ## 옆 자리에 닿아 서 있다
 const HERO_HALF := 28.0  ## 영웅 그림 반폭 (px)
 const SLIP := 20.0  ## 열 안으로 치는 안쪽 여유: 경계에서 떨지 않게
+const LOOSE := 45.0  ## 옆 열의 바깥쪽 여유 (px)
 const LOOK := 0.35  ## 지금 걸음이 이만큼 (초) 뒤에 열에 드나
 
 
@@ -104,7 +105,10 @@ static func walk(boss: Enemy, v: Vector2) -> Vector2:
 	if goal == Vector2.INF:
 		return v
 	var reach := boss.attack.data.trigger_range - 10.0
-	var clear := CommanderSpacing.drawn(boss).x * 0.5 + HERO_HALF - SLIP
+	var clear := CommanderSpacing.drawn(boss).x * 0.5 - 4.0  # 이만큼 옆이면 영웅 그림이 반 넘게 안 덮인다
+	var side := signf(goal.x)
+	if off.x * side >= half - SLIP:  # 이미 옆 열이면 옆으로는 안 고치고 곧장 올라온다 (영웅의 잔걸음에 좌우로 흔들리지 않게)
+		goal.x = side * minf(off.x * side, clampf(sqrt(maxf(reach * reach - goal.y * goal.y, 0.0)), half, half + LOOSE))
 	# 닿으면 선다. 선 뒤에는 닿는 거리 안이고 안 덮는 동안 그대로: 영웅의 잔걸음을 따라 좌우로 오가지 않게
 	if off.distance_to(goal) < 10.0 or (boss.has_meta(STAND) and off.length() < reach and absf(off.x) >= clear):
 		boss.set_meta(STAND, true)
