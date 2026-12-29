@@ -70,8 +70,7 @@ static var _d: YiBraidData
 
 @export_group("부서지는 용 (변형): 문 뒤 몸째 앞으로 터져 나가며 물보라로 갈라진다")
 @export var burst_time: float = 0.17  ## 터져 나가 다 퍼지기까지(초). 맞는 때도 이것으로 잰다
-@export var burst_stay: float = 0.11  ## 다 퍼진 자리에서 더 머물며 갈라져 사라지는 시간(초): 부서지는 모습이 읽히게 (37)
-@export var burst_hold: float = 0.0  ## 온전한 몸으로 튀는 시간(초). 그 뒤 갈라진다
+@export var burst_stay: float = 0.11  ## 다 퍼진 자리에서 더 머물며 머리부터 말라 사라지는 시간(초): 부서지는 모습이 읽히게 (37)
 @export var burst_near: float = 0.75  ## 물보라의 들쭉날쭉: 덜 나가는 자리의 몫 (더 나가는 자리 = 1)
 @export var burst_dry: float = 0.2  ## 사라지기 이만큼 전부터 머리부터 꼬리로 마른다 (초)
 @export var burst_wave: float = 11.0  ## 몸 하나에 들고 나는 굽이(라디안)
