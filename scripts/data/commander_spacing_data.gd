@@ -101,6 +101,12 @@ extends Resource
 ## 덮인 채 치고 쉬는 몸이 걸어 나가기 시작하는 때 (쉬는 시간의 몫) · 빠르기 (px/초).
 @export var giant_from: float = 0.2
 @export var giant_leave: float = 260.0
+## 영웅 옆 열로 다가와 서는 대장 (38, BesideHero) · 옆 열의 여유 (그림 반폭 + 영웅 반폭에 더함, px) · 서는 자리가 영웅보다 이만큼 아래 (px) · 고른 쪽을 지키는 때 (초) · 얼굴이 화면 끝에서 이만큼은 안쪽 (px).
+@export var beside: Array[StringName] = [&"tsushima_pirate_chief"]
+@export var beside_pad: float = 13.0
+@export var beside_low: float = 40.0
+@export var beside_keep: float = 1.0
+@export var beside_face: float = 60.0
 ## 적장이 덜 치지 않게 (37, 대형을 끈 때와 짝지어 잼): 칠 때가 되면 칠 자리에 가 있게 미리 떠난다 (걸을 시간의 배, 많아야 rank_early_max초) · 차례를 기다리는 동안 닿는 자리에 그대로 선다 · 칠 때가 됐는데 이만큼 (초) 못 닿으면 한 번에 하나만 곧장 들어간다 (0 = 안 들어감).
 @export var rank_early: float = 1.0
 @export var rank_early_max: float = 1.6

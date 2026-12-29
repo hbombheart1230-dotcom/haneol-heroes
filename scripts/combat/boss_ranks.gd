@@ -109,6 +109,7 @@ static func open_dir(boss: Enemy, dir: Vector2, px: float) -> Vector2:
 	var d := CommanderSpacing.data()
 	if not d.rank_on or not boss.data.is_boss or not boss.is_inside_tree() or not TellTurn.data().on:
 		return dir
+	dir = BesideHero.step_dir(boss, dir, px)
 	var others := CommanderSpacing.bigs(boss.get_tree()).filter(func(o: Enemy) -> bool: return o != boss and o.global_position.distance_to(boss.global_position) < 900.0)
 	if others.is_empty():
 		return dir
@@ -353,11 +354,12 @@ static func step(e: Enemy, p: Player, chase: Vector2, speed: float) -> Vector2:
 static func skirt(boss: Enemy, v: Vector2, speed: float) -> Vector2:
 	if not boss.data.is_boss or not on(CommanderFormation.members) or speed <= 1.0 or v.length() > speed * 1.6 or v.length() < 1.0:  # 서 있는 대장은 선 자세로 미끄러지지 않는다
 		return v
+	v = BesideHero.walk(boss, v)
 	var out := Vector2.ZERO
 	for o in CommanderFormation.bodies:
 		if is_instance_valid(o) and o != boss:
 			out += DrawnApart.push(boss.global_position - o.global_position, DrawnApart.body_of(boss), DrawnApart.body_of(o), boss._seed_id() < o._seed_id())
-	if out == Vector2.ZERO:
+	if out == Vector2.ZERO or v == Vector2.ZERO:
 		return v
 	var to := (v + out * speed).limit_length(maxf(speed, v.length()))
 	var n := v.normalized()
