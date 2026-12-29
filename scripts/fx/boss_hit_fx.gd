@@ -73,7 +73,7 @@ static func marked(m: BossMarkData, at: Vector2, dir: Vector2, band_len: float, 
 	if m.hit.surge:
 		TideBandFx.play(m.hit, at, dir, band_len, m.band_width, source.global_position if is_instance_valid(source) else at + Vector2.UP)
 		return true
-	var spots := along(at, dir, band_len, m.band_width)
+	var spots := BossHitExtra.lane(m, at, dir, band_len, source, along(at, dir, band_len, m.band_width))
 	var late := BossHitExtra.waits(spots, BossHitExtra.near(source, at)) if m.hit.shot_lead > 0.0 else PackedFloat32Array()
 	for i in spots.size():
 		play(m.hit, spots[i], m.band_width * (BAND_R if late.is_empty() else BossHitExtra.LEAD_R), 0.0, null, BAND_ROLL * i / spots.size() if late.is_empty() else late[i])
@@ -141,7 +141,7 @@ static func strike(e: Enemy, a: EnemyAttackData, fx: EnemyFxSet) -> bool:
 			a.radius, a.angle_degrees, side, tier if e.data.is_boss else 0).is_empty()
 	if a.length > 1.0 and (a.kind == EnemyAttackData.Kind.CHARGE or a.kind == EnemyAttackData.Kind.THRUST):  # 길을 따라 잇달아
 		var ax := a.long_axis(e.attack.aim_origin if e.attack.aim_origin != Vector2.ZERO else e.global_position, e.attack.aim_dir)
-		return run(h, ax[0], ax[1], float(ax[2]), FxWeightData.data().again(tier) > 0) != null
+		return BossHitExtra.road(h, ax, tier, run(h, ax[0], ax[1], float(ax[2]), FxWeightData.data().again(tier) > 0)) != null
 	var at := spot(e, a, h as BossHitData)
 	var n := play(h, at, a.radius, a.ring_inner, e)
 	BossHitExtra.after(n, h as BossHitData, e, at, a.radius, a.ring_inner, tier)
@@ -244,7 +244,7 @@ static func warm(parent: Node) -> void:
 	all.shots = 1
 	all.peak = 1.0
 	all.press = true
-	var n := make(all)
+	BossHitMesh.shards(); var n := make(all)
 	parent.add_child(n)
 	var wet := BossHitData.new()  # 다른 그물을 쓰는 것: 젖은 진흙, 뜨거운 금
 	wet.palette = all.palette

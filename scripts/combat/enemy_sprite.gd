@@ -169,6 +169,7 @@ static func update(e: Enemy, busy: bool) -> void:
 		else:
 			e.sprite.frame = AttackTiming.enemy_frame(a.state == EnemyAttack.State.RECOVER, wr.x, wr.y, hit_at, sheet.frame_count(anim))
 	EnemySprite3D.sync(e, anim, face, busy and a != null and anim != "hit" and not sheet.is_loop(anim) and not down)
+	FlyCell.tick(e)  # 솟는 몸이 3D 칸 위에서 잘리지 않게 (37)
 	pose(e, EnemyHalt.shake_px(e))  # 우두머리 예고 중 맞음: 멈춤 없이 떨림만
 
 

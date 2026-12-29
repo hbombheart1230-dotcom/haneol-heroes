@@ -56,7 +56,6 @@ extends SkillDef
 @export var mark_lift: float = 70.0
 @export var mark_spin: float = 2.5
 @export var mark_color: Color = Color(0.1, 0.08, 0.12, 0.85)
-@export var edge_art: Texture2D
 @export var edge_time: float = 0.0
 @export var edge_color: Color = Color(0.06, 0.05, 0.08, 0.7)
 @export var edge_thick: float = 70.0

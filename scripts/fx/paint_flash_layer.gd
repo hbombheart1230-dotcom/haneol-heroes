@@ -8,6 +8,9 @@ extends Node2D
 enum Layer { FLOOR, TOP, ADD }
 const META := &"paint_flash_layer"
 const CAP := 48
+## 앞날 색을 따로 준 조각: 그림 너비의 x까지 뒤 색, y부터 앞날 색, 사이는 번짐. 초승달의 굵은 배(0.74부터)는 거의 뒤 색이고
+## 맨 앞 입술만 앞날 색 — 밝은 바닥에서 앞이 통째로 묻히지 않게.
+const EDGE := Vector2(0.87, 0.95)
 
 var _layer := PackedInt32Array()
 var _tex := PackedInt32Array()
@@ -19,6 +22,7 @@ var _grow := PackedFloat32Array()
 var _t := PackedFloat32Array()
 var _life := PackedFloat32Array()
 var _color := PackedColorArray()
+var _edge := PackedColorArray()
 var _next := 0
 var _live := 0
 var _texs: Array[Texture2D] = []
@@ -40,6 +44,7 @@ func _init(cap: int = CAP) -> void:
 	_t.resize(n)
 	_life.resize(n)
 	_color.resize(n)
+	_edge.resize(n)
 	_t.fill(-1.0)
 	_add = Node2D.new()
 	var m := CanvasItemMaterial.new()
@@ -77,8 +82,9 @@ static func shared() -> PaintFlashLayer:
 	return l
 
 
-## 조각 하나: size = 그림 너비·높이(px), grow = 끝까지 커지는 몫, rot = 돌림(라디안), 색 알파는 수명 따라 1 - k² 로 바램.
-func put(lay: Layer, tex: Texture2D, pos: Vector2, vel: Vector2, size: Vector2, rot: float, grow: float, life: float, c: Color) -> void:
+## 조각 하나 (edge 알파 > 0 = 나아가는 끝(+x)만 그 색, 그림은 한 장 그대로): size = 그림 너비·높이(px), grow = 끝까지 커지는 몫, rot = 돌림(라디안), 색 알파는 수명 따라 1 - k² 로 바램.
+func put(lay: Layer, tex: Texture2D, pos: Vector2, vel: Vector2, size: Vector2, rot: float, grow: float, life: float, c: Color,
+		edge := Color.TRANSPARENT) -> void:
 	if tex == null or life <= 0.0:
 		return
 	var ti: int = _tex_index.get(tex, -1)
@@ -101,6 +107,7 @@ func put(lay: Layer, tex: Texture2D, pos: Vector2, vel: Vector2, size: Vector2, 
 	_t[i] = 0.0
 	_life[i] = life
 	_color[i] = c
+	_edge[i] = edge
 	_redraw()
 
 
@@ -157,9 +164,26 @@ func _draw_layer(canvas: CanvasItem, lay: Layer) -> void:
 		var c := _color[i]
 		c.a *= 1.0 - k * k
 		var s := _size[i] * (1.0 + _grow[i] * (1.0 - (1.0 - k) * (1.0 - k)))
-		_batches[_tex[i]].stamp(inv * Transform2D(_rot[i], _pos[i]), Rect2(-s * 0.5, s), c)
+		var xf := inv * Transform2D(_rot[i], _pos[i])
+		if _edge[i].a > 0.0:
+			two_tone(_batches[_tex[i]], xf, s, c, Color(_edge[i], _edge[i].a * (1.0 - k * k)))
+		else:
+			_batches[_tex[i]].stamp(xf, Rect2(-s * 0.5, s), c)
 	for j in _batches.size():
 		_batches[j].flush(canvas, _texs[j])
+
+
+## 그림 한 장을 세로로 셋으로 나눠 (겹치지 않음) 뒤 색 → 번짐 → 앞날 색.
+static func two_tone(b: InkBatch, xf: Transform2D, s: Vector2, back: Color, edge: Color) -> void:
+	var xs: Array[float] = [0.0, EDGE.x, EDGE.y, 1.0]
+	var cs: Array[Color] = [back, back, edge, edge]
+	for j in 3:
+		var l := (xs[j] - 0.5) * s.x
+		var r := (xs[j + 1] - 0.5) * s.x
+		var h := s.y * 0.5
+		b.tex_quad(xf * PackedVector2Array([Vector2(l, -h), Vector2(r, -h), Vector2(r, h), Vector2(l, h)]),
+			PackedColorArray([cs[j], cs[j + 1], cs[j + 1], cs[j]]),
+			PackedVector2Array([Vector2(xs[j], 0), Vector2(xs[j + 1], 0), Vector2(xs[j + 1], 1), Vector2(xs[j], 1)]))
 
 
 func _exit_tree() -> void:

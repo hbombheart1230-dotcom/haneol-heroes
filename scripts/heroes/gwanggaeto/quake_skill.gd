@@ -4,6 +4,7 @@ extends SkillDef
 ## 충격파는 적마다 쿵-쾅 (beats번, BeatHits): 적은 타수에 무게, 총 피해는 그대로 나눠 마지막 타가 크게, 밀기·날리기는 마지막 타에.
 
 const DUST_CLEAR := 120.0  ## 영웅 둘레 이 안(px)에서 뜨는 적의 발밑 먼지는 없앤다 (완성과 두 변형)
+const LAST_STAY := 0.12    ## 많은 진동: 끝 타 뒤 다 자란 금이 머무는 시간 (초)
 const DUST_FAR := 0.35     ## 그 밖의 먼지가 남는 몫
 
 @export var radius: float = 180.0
@@ -80,7 +81,7 @@ const DUST_FAR := 0.35     ## 그 밖의 먼지가 남는 몫
 @export var rift_boss: float = 0.8
 @export var rift_crowd: float = 1.48
 @export_group("많은 진동 그림 (31)")
-## 이 타수까지는 예전 그림 그대로. 그 위 타마다 같은 금이 벌컥 벌어졌다 앉고 금 가에서 흙먼지가 두 번씩 쓸린다 (갈수록 바깥, 모두 GroundDust.MOST까지, 땅을 또 가르지 않는다).
+## 이 타수까지는 예전 그림 그대로. 그보다 많으면 그 금이 타마다 자라며 벌컥 벌어지고 (QuakeMany, 끝 타가 가장 크다) 금 가에서 흙먼지가 한 번씩, 끝 타에 세 번 쓸린다 (갈수록 바깥, 모두 GroundDust.MOST까지, 땅을 또 가르지 않는다).
 @export var shown_beats: int = 2
 @export var dust_px: float = 38.0
 
@@ -167,9 +168,9 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int, dir: Vector2 = Vector2
 		for b in range(1, beats):
 			var last := b == beats - 1
 			rake.schedule_fx(beat_interval * b, func() -> void:
-				if b >= shown_beats and aftershock_delay <= 0.0 and made and is_instance_valid(made[0]):
-					made[0].kick()
-					for i in 2:
+				if aftershock_delay <= 0.0 and beats > shown_beats and made and is_instance_valid(made[0]):
+					made[0].strike(b)
+					for i in (0 if b < shown_beats else 3 if last else 1):
 						made[0].pop((b - shown_beats) * 2 + i * 3, 0.35 + 0.5 * float(b - shown_beats + 1) / (beats - shown_beats), dust_px)
 				_ring(ctx, center, 1.15 if last else 0.8, 0.35 if last else 0.2))
 	if daze_expose > 0.0:
@@ -187,14 +188,15 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int, dir: Vector2 = Vector2
 		if quake:
 			made.append(quake)
 			if aftershock_delay <= 0.0 and beats > shown_beats:
-				quake.stay(beat_interval * (beats - 1))  # 는 타가 끝날 때까지 같은 금이 남는다
+				quake.stay(beat_interval * (beats - 1) + LAST_STAY)  # 는 타가 끝날 때까지 같은 금이 남는다
+				quake.many(beats)
 		ctx.impact(center, Vector2.ZERO, radius, radius + ring_edge_px)
 	_ring(ctx, center, 1.0, 0.35 if beats <= 1 else 0.22)
 	return targets.size()
 
 
 ## 맞은 적 움직이기: pull_px가 있으면 끌어당기기, 없으면 바깥으로 밀기·날리기.
-## 완성과 두 변형은 띄울 때 발밑 흙먼지를 줄인다: 모인 적마다 한 장씩 겹쳐 영웅과 금을 회색으로 덮었다 (33). 0장은 그대로.
+## 많은 진동과 완성, 두 변형은 띄울 때 발밑 흙먼지를 줄인다: 모인 적마다 한 장씩 겹쳐 영웅과 금을 회색으로 덮었다 (33). 0장은 그대로.
 func _move(en: Enemy, center: Vector2) -> void:
 	if pull_px > 0.0:
 		if not (pull_skip_bosses and CritterSwat.is_boss_tier(en)):
@@ -202,7 +204,7 @@ func _move(en: Enemy, center: Vector2) -> void:
 	else:
 		ComboSteps.push_out(en, center, launch_px, knockback)
 	AirJuggle.launch(en, air_px())  # 띄워서 패기: 끌려 모인 잡몹이 땅 충격에 곧장 위로 (기절 대신 공중, 끌림은 멈춤)
-	if aftershock_delay > 0.0:
+	if aftershock_delay > 0.0 or beats > shown_beats:
 		AirSlamFx.thin(en.get_parent(), en.global_position, 1.0, 0.0 if en.global_position.distance_to(center) < DUST_CLEAR else DUST_FAR)
 
 

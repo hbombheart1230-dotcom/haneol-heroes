@@ -4,6 +4,8 @@ extends GdUnitTestSuite
 const TROOP := {"hansan": "res://data/vfx/element/waki_dry_troop.tres", "myeongnyang": "res://data/vfx/element/kurushima_typhoon_troop.tres"}
 ## 사임당 전장 셋 (이끼·잎·꿀): 내려찍기까지 제 획.
 const GARDEN := {"chochungdo": "res://data/vfx/element/oidang_moss.tres", "deulkkot": "res://data/vfx/element/jungnim_leaves.tres", "mukpodo": "res://data/vfx/element/mukpo_bees.tres"}
+## 곧은 찌르기만 제 획 (37): 나머지는 예전 그림.
+const CUT_ONLY := ["galohan_earth", "oshiwake_iron", "galdahap_snow_troop", "limanju_ice_troop", "murongxi_blizzard_troop", "shimazu_fire", "soda_powder"]
 const K := EnemyAttackData.Kind
 const HIT := "res://data/vfx/hit/%s.tres"
 
@@ -26,7 +28,7 @@ func test_only_these_stages_have_it() -> void:
 	for f in DirAccess.get_files_at("res://data/vfx/element"):
 		var s := load("res://data/vfx/element/" + f) as BossElementSet
 		if s:
-			assert_bool(s.elite != null).override_failure_message(f).is_equal((TROOP.values() + GARDEN.values()).has("res://data/vfx/element/" + f))
+			assert_bool(s.elite != null).override_failure_message(f).is_equal((TROOP.values() + GARDEN.values()).has("res://data/vfx/element/" + f) or CUT_ONLY.has(f.get_basename()))
 
 
 ## 앞서 긋는 획: 베기는 모두, 둘레 치기는 이름을 적은 것만.

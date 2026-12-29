@@ -3,15 +3,20 @@
 """
 import sys
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 WIDE = 900  # 낼 그림의 폭 (px)
+RIM = (30, 19, 12)  # 가장자리 먹 테 (짙은 밤색: 나무 배, 37)
+RIM_WIDE = 7  # 원본에서 몸 밖으로 두르는 테의 폭 (홀수 px, 양쪽 합)
 
 a = np.asarray(Image.open(sys.argv[1]).convert("RGB")).astype(np.float32)
 spill = a[..., 1] - np.maximum(a[..., 0], a[..., 2])
 alpha = np.clip(1.0 - (spill - 16.0) / 90.0, 0.0, 1.0)
 a[..., 1] = np.minimum(a[..., 1], np.maximum(a[..., 0], a[..., 2]))  # 초록 물 빼기
-edge = np.where(alpha[..., None] < 0.98, np.minimum(a, (28.0, 38.0, 84.0)), a)  # 가장자리는 먹 테 색으로
+edge = np.where(alpha[..., None] < 0.98, np.minimum(a, RIM), a)  # 가장자리는 먹 테 색으로
+wide = np.asarray(Image.fromarray((alpha * 255.0).astype(np.uint8)).filter(ImageFilter.MaxFilter(RIM_WIDE)).filter(ImageFilter.GaussianBlur(0.8))) / 255.0
+edge = edge * alpha[..., None] + np.array(RIM) * (1.0 - alpha[..., None])  # 몸 밖으로 테 한 겹
+alpha = np.maximum(alpha, wide)
 im = Image.fromarray(np.dstack([edge, alpha * 255.0]).astype(np.uint8), "RGBA")
 box = Image.fromarray((alpha > 0.5).astype(np.uint8) * 255).getbbox()
 im = im.crop((0, max(box[1] - 3, 0), min(box[2] + 3, im.width), min(box[3] + 3, im.height)))

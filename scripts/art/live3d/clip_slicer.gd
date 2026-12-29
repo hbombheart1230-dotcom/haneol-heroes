@@ -44,6 +44,34 @@ static func slice(src: Animation, win: Vector2, out_len: float, loop: bool, root
 	return a
 
 
+## 동작 전체를 뿌리뼈 둘레로 deg도 돌린다 (+ = 왼쪽, clip "yaw"): 옆으로 겨누는 활 동작에서 활이 과녁을 보게 (12-29).
+static func turn(a: Animation, root_track: NodePath, deg: float) -> void:
+	var i := a.find_track(root_track, Animation.TYPE_ROTATION_3D)
+	var q := Quaternion(Vector3.UP, deg_to_rad(deg))
+	for k in a.track_get_key_count(i) if i >= 0 else 0:
+		a.track_set_key_value(i, k, q * (a.track_get_key_value(i, k) as Quaternion))
+
+
+## 머리만 deg도 돌린다 (bones에 고루 나눠): 몸을 튼 궁수가 얼굴은 과녁을 보게 (turn 뒤에 부른다).
+static func face(a: Animation, sk: Skeleton3D, root_track: NodePath, bones: Array[StringName], deg: float) -> void:
+	var at := String(root_track).get_slice(":", 0)
+	for name in bones:
+		var b := sk.find_bone(name)
+		var i := a.find_track(NodePath("%s:%s" % [at, name]), Animation.TYPE_ROTATION_3D)
+		if b < 0 or i < 0:
+			continue
+		var q := Quaternion(Vector3.UP, deg_to_rad(deg / bones.size()))
+		for k in a.track_get_key_count(i):
+			var up := Quaternion.IDENTITY  # 부모 뼈의 몸 기준 방향
+			var p := sk.get_bone_parent(b)
+			while p >= 0:
+				var j := a.find_track(NodePath("%s:%s" % [at, sk.get_bone_name(p)]), Animation.TYPE_ROTATION_3D)
+				up = (a.rotation_track_interpolate(j, a.track_get_key_time(i, k)) if j >= 0
+					else sk.get_bone_rest(p).basis.get_rotation_quaternion()) * up
+				p = sk.get_bone_parent(p)
+			a.track_set_key_value(i, k, (up.inverse() * q * up * (a.track_get_key_value(i, k) as Quaternion)).normalized())
+
+
 ## 결과 시각 → 원본 시각 (구간 안에서 비례).
 static func source_time(out_t: float, win: Vector2, out_len: float) -> float:
 	return win.x + (win.y - win.x) * clampf(out_t / maxf(out_len, 0.0001), 0.0, 1.0)

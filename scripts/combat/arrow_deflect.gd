@@ -82,7 +82,7 @@ static func spawn(arrow: EnemyArrow) -> ArrowDeflect:
 	if d == null or not d.enabled or en == null or arrow.target == null or not arrow.get_parent():
 		return null
 	var c := arrow.target.get_node_or_null("SkillCaster") as SkillCaster
-	if c == null or not volley_ok(arrow.volley_key, d.volley_cap):
+	if c == null or not volley_ok(ShotTurns.deflect_key(arrow.volley_key), d.volley_cap):
 		return null
 	var n := ArrowDeflect.new()
 	n.data = d

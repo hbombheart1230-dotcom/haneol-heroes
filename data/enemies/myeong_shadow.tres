@@ -11,10 +11,12 @@
 [ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="mark_script"]
 [ext_resource type="Resource" path="res://data/enemies/mirror/myeong_shadow_mirror.tres" id="mirror"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/waegun_mid_fx.tres" id="fx_waegun"]
+[ext_resource type="Resource" path="res://data/vfx/hit/blade_burst.tres" id="blade_burst"]
 [sub_resource type="Resource" id="Stuck_marks"]
 script = ExtResource("mark_script")
 place = 3
 radius = 75.0
+hit = ExtResource("blade_burst")
 
 [sub_resource type="Resource" id="Blade_burst"]
 script = ExtResource("2_attack")

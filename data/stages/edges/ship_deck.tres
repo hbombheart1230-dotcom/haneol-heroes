@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EdgeBankData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/edge_bank_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+resource_name = "배 갑판 (37): 풀 없이 발치 그림자만 — 명량 난파선·대장선, 노량 좌초 대장선"
+blades = 0
+shadow_width = 64.0
+shadow_color = Color(0.08, 0.05, 0.04, 0.2)
+seed = 41

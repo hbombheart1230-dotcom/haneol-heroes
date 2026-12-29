@@ -10,6 +10,8 @@ extends Control
 const CHIP_DELAY := 0.45
 const CHIP_SPEED := 0.6
 
+const FADE := 5.0  ## 등장 그림에 비켰다 들어오는 빠르기 (초당)
+
 var hud: Hud
 ## 방금 깎인 자국 (비율): CHIP_DELAY초 뒤 CHIP_SPEED/초로 따라 내려간다.
 var chip: float = 1.0
@@ -28,6 +30,8 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	var b := hud.boss() if hud else null
 	_tick_chip(b, delta)
+	var bb := hud.get_node_or_null(^"../BossBanner") as BossBanner if hud else null
+	modulate.a = move_toward(modulate.a, 0.0 if bb and bb.card and bb.card.covers_bar() else 1.0, delta / maxf(Engine.time_scale, 0.001) * FADE)
 	var many := BossBarRows.bosses(get_tree()) if b else ([] as Array[Enemy])
 	var key := BossBarRows.key(many) if many.size() > 1 else [b.health.current if b else -1, b != null and b.phase_invuln > 0.0, BossBreakBar.redraw_key(b)]
 	if _pace.due(delta, key, hud != null and hud.animating()):

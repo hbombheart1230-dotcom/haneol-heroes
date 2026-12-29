@@ -21,6 +21,7 @@ var _thrown := 0
 var _stopped := -1.0  # 그만둔 때 솟는 앞 (자라던 금이 한순간에 줄지 않게)
 var _kick_at := INF  # 마지막으로 벌컥 벌어진 때
 var _kick_k := 1.0  # 그때 벌어진 만큼
+var _many: QuakeMany  # 많은 진동: 타마다 자라는 금 (없으면 처음부터 끝까지 그대로)
 var _shuts := false  # 이어 솟은 땅(완성·변형)은 갉아 지우지 않고 끝에서부터 다물어진다
 
 
@@ -82,6 +83,17 @@ func life() -> float:
 ## until초까지는 마르지 않는다.
 func stay(until: float) -> void:
 	_hold = maxf(_hold, _t + until - data.draw)
+
+
+## 많은 진동 (37): 금이 짧게 갈라졌다가 beats번의 타마다 자란다. 타마다 strike.
+func many(beats: int) -> void:
+	_many = QuakeMany.new(beats)
+	_paths.append_array(_many.forks(_paths, data, reach, VfxRng.i()))
+
+
+## 많은 진동의 타 b (1부터).
+func strike(b: int) -> void:
+	kick(_many.hit(b, _t) if _many else 1.0)
 
 
 ## delay초 뒤부터 time초 동안 금을 따라 땅이 가운데서 끝까지 이어 솟는다 (금은 그동안 남는다).
@@ -179,7 +191,7 @@ func kick(k: float = 1.0) -> void:
 	_kick_k = k
 
 
-## 벌컥 벌어진 몫 (0~1): 치는 순간 가장 크고 바로 앉는다.
+## 벌컥 벌어진 몫 (0~1, 많은 진동의 끝 타는 QuakeMany.LAST까지): 치는 순간 가장 크고 바로 앉는다.
 func jolt() -> float:
 	var k := (_t - _kick_at) / KICK if _t >= _kick_at else 1.0
 	return _kick_k * pow(1.0 - k, 2.0) if k < 1.0 else 0.0
@@ -226,6 +238,8 @@ func _process(delta: float) -> void:
 	StrokeReveal.dry(self, 0.0 if _shuts else _t - data.draw - _hold, data.dry)
 	if shut() > 0.0 and material is ShaderMaterial:  # 옅어지는 동안 밑동부터 알갱이가 되살아나지 않게
 		(material as ShaderMaterial).set_shader_parameter("tail_dry", 0.0)
+	if _many:
+		_many.light(material as ShaderMaterial, _t, jolt())
 	if _t >= life():
 		queue_free()
 	queue_redraw()
@@ -239,7 +253,7 @@ func _draw() -> void:
 	var tint := Color(data.tint, data.tint.a * (1.0 - smoothstep(0.6, 1.0, shut_k)))
 	if data.slam_tex:
 		var pop := lerpf(data.slam_pop, 1.0, clampf(_t / 0.06, 0.0, 1.0))
-		var s := reach * data.slam_k * pop * (1.0 + 0.22 * maxf(burst(front()), jolt()))  # 솟기 시작하며 가운데가 한 번 확 부푼다
+		var s := reach * data.slam_k * pop * (1.0 + (QuakeMany.LAST_SLAM * _many.grown(_t) if _many else 0.0)) * (1.0 + 0.22 * maxf(burst(front()), jolt()))  # 솟기 시작하며 가운데가 한 번 확 부푼다
 		draw_texture_rect(data.slam_tex, Rect2(-Vector2.ONE * s * 0.5, Vector2.ONE * s), false, Color(data.tint, data.tint.a * (1.0 - shut_k)))
 	var run := 0.0  # 땅 가르기의 금이 자란 몫
 	for p in _paths:
@@ -256,8 +270,14 @@ func _draw() -> void:
 				var thin := 1.0 - 0.6 * run
 				var back := thin * long  # 땅 가르기면 나머지 금은 짧게 물러난다
 				var root := float(p["at"])
+				if _many:  # 많은 진동: 타마다 길고 굵게, 곁가지는 제 타에 갈라진다
+					back *= _many.length(_t)
+					slim = (1.0 - 0.75 * shut_k) * _many.fat(_t)
+					k = minf(k, _many.sprout(int(p.get("beat", 0)), _t))
 				var part := back if root <= 0.0 else clampf((back - root) / maxf(1.0 - root, 0.001), 0.0, 1.0)  # 곁가지는 큰 금이 제 뿌리까지 물러나기 전에 사라진다
-				if part > 0.01:
+				if _many and root > 0.0:
+					part = (1.0 - shut_k) if back > root else 0.0
+				if part > 0.01 and k > 0.0:
 					_strip(s, p["pts"], float(p["w"]) * thin * slim * (1.0 if root <= 0.0 or shut_k <= 0.0 else minf(part * 3.0, 1.0)), k * part * _segs(p), part * _segs(p), 0.0, tint)
 	s.flush(self, data.crack_tex)
 

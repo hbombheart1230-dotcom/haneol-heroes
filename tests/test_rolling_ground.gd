@@ -20,8 +20,16 @@ func _check(plates: Array[BrokenGround.Plate]) -> void:
 		for p: BrokenGround.Plate in mine:
 			tall[row] += p.high / mine.size()
 	assert_float(tall[1]).is_greater(tall[0] * 1.3)
+	var turn := plates.duplicate()  # 안에서 밖으로
+	turn.sort_custom(func(x: BrokenGround.Plate, y: BrokenGround.Plate) -> bool: return x.at.length() < y.at.length())
+	assert_float(turn[-1].when - turn[0].when).is_greater(0.1)
+	var last: float = turn[-1].when + RollingGround.RISE  # 모두 선 순간: 안쪽 판도 아직 서 있다
+	assert_float(turn[0].when * (1.0 + RollingGround.hold(TIME, true).y) + RollingGround.hold(TIME, true).x).is_greater(last)
 	for p in plates:
-		assert_float(p.when).is_between(TIME * p.at.length() / REACH - 0.07, TIME * p.at.length() / REACH)
+		var hit := TIME * (p.at.length() - 20.0) / REACH  # 그 판 위의 졸병이 맞는 때 (몸 끝부터)
+		var stay := RollingGround.hold(TIME, true)
+		assert_float(p.when + RollingGround.RISE).override_failure_message(str(p.at.length())).is_less(hit)  # 맞을 때 이미 들려 있고 (37)
+		assert_float(p.when * (1.0 + stay.y) + stay.x).is_between(hit + 0.1, hit + 0.2)  # 지난 뒤에 내려앉는다
 		assert_bool(Geometry2D.is_point_in_polygon(p.at, p.shape)).is_true()  # 부채로 나눠 그린다
 		for v in p.shape:
 			assert_float(v.length()).is_less_equal(REACH)

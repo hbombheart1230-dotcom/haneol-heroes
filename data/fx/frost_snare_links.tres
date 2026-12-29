@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ChainLinksData" format=3]
+
+; 눈보라 전장(요동)의 쇠사슬 (37): 짙은 얼음 바닥에 묻히지 않게 가장자리에만 서리가 얇게.
+[ext_resource type="Script" path="res://scripts/data/chain_links_data.gd" id="1_cl"]
+[ext_resource type="Texture2D" path="res://assets/vfx/kur_link_atlas.png" id="2_at"]
+[ext_resource type="Texture2D" path="res://assets/vfx/kur_hook.png" id="3_hk"]
+
+[resource]
+script = ExtResource("1_cl")
+atlas = ExtResource("2_at")
+link_px = 38.0
+max_links = 40
+points = 12
+shadow_alpha = 0.6
+hook = ExtResource("3_hk")
+rim = Color(0.72, 0.88, 0.97, 0.75)
+rim_w = 0.032
+gravity = 500.0
+slack_bite = 1.01
+bite_shake_t = 0.3

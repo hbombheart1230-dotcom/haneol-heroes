@@ -46,6 +46,7 @@ func _main(hero: StringName, lesson: bool) -> Node:
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	add_child(main)
 	await get_tree().process_frame
+	main.state.elapsed = Hud.STAGE_TITLE_TIME  # 전장 제목이 걷힌 뒤 (안내 띠는 제목 뒤에 뜬다)
 	return main
 
 

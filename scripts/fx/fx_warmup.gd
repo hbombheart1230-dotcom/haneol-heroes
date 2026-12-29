@@ -41,6 +41,7 @@ static func run(parent: Node, hero: HeroData, stage: StageTheme, extra: Array = 
 		PowderSmoke.warm()  # 연기 무늬는 뒤 일꾼이 (이 틀을 안 잡는다)
 	BossIntroDraw.warm(found["intros"])
 	InkVeil.warm()
+	InkSoftBlot.tex()  # 해시계 귀퉁이 먹: 싸우는 중 첫 발동에 만들지 않게
 	if not skip.has("draw"):
 		var layer := FxWarmupLayer.new()
 		layer.textures = found["textures"]
@@ -200,7 +201,9 @@ static func _walk(v: Variant, found: Dictionary, seen: Dictionary, depth: int) -
 		found["flow"].append(HoneyStrands.SHADER)
 	if r is PilsalAnswerData and (r as PilsalAnswerData).kind == PilsalAnswerData.Kind.LOB and not found["flow"].has(PilsalFallThud.DUST):  # 넘어지는 몸의 먼지·꺼진 땅 (27)
 		found["flow"].append_array([PilsalFallThud.DUST, PilsalFallThud.CRACK])
-	var ropes := r is LassoSnareData or (r is PilsalAnswerData and (r as PilsalAnswerData).kind == PilsalAnswerData.Kind.LASSO) or (r is BossDebuffData and (r as BossDebuffData).kind in [BossDebuffData.Kind.DRAG, BossDebuffData.Kind.FUSE, BossDebuffData.Kind.GRAB, BossDebuffData.Kind.FLING])
+	if r is EliteBrushData and (r as EliteBrushData).chain and not found["flow"].has(ChainLinks.SHADER):  # 정예·중장의 쇠사슬 (37)
+		found["flow"].append(ChainLinks.SHADER)
+	var ropes := r is LassoSnareData or (r is ChainLinksData and (r as ChainLinksData).strand_px > 0.0) or (r is PilsalAnswerData and (r as PilsalAnswerData).kind == PilsalAnswerData.Kind.LASSO) or (r is BossDebuffData and (r as BossDebuffData).kind in [BossDebuffData.Kind.DRAG, BossDebuffData.Kind.FUSE, BossDebuffData.Kind.GRAB, BossDebuffData.Kind.FLING])
 	if ropes and not found["flow"].has(RopeStrand.SHADER):  # 밧줄 (12-23)
 		found["flow"].append(RopeStrand.SHADER)
 	if r is LightningSkill and not found["flow"].has(GwStorm.BOLT):  # 광개토 낙뢰 (27): 표시만 — 그물째 GwStorm.warm이 데운다
@@ -265,6 +268,8 @@ static func flow_shader(r: Resource) -> Shader:
 		return IceSheet.SHADER if (r as BossDebuffData).round_floor else WetDeck.SHADER
 	if r is AcornFallData:
 		return AcornFall.SHADER
+	if r is LogRollData:  # 구르는 통나무 (37)
+		return LogRollFx.SHADER
 	if r is BeeStreamData:
 		return BeeStream.SHADER
 	if r is OutburstData:

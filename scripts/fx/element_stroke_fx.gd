@@ -137,7 +137,7 @@ static func ring(parent: Node, d: ElementStrokeData, origin: Vector2, aim: Vecto
 		fx.global_position = origin
 		fx._attach()
 		if heavy:  # 예고 기운(gather)은 그대로
-			fx.weigh(tier, fx.radius * fx.spiral_out, r_out, i == n - 1)
+			fx.weigh(tier, 0.0 if d.ring_fit and SkillGrowthData.mode > 0 else fx.radius * fx.spiral_out, r_out, i == n - 1)  # 어려움·지옥의 ring_fit: 바로 아래에서 안쪽으로 당겨 넘지 않으니 등급 폭을 다 준다. 보통은 전 그대로 (37)
 		if d.ring_fit:  # 바깥 = 판정 끝: 등급으로 굵어진 뒤의 폭만큼 안쪽으로
 			fx.spiral_out = minf(fx.spiral_out, (r_out - fx.width * maxf(d.grow, 1.0) * 0.5) / r)
 			fx.spiral_in = minf(fx.spiral_in, fx.spiral_out)

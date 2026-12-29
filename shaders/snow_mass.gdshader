@@ -79,8 +79,29 @@ void fragment() {
 			bh = h.z;
 		}
 	}
+	if (under > 0.5 && p.y < 190.0) {  // 처마 밑단 (37): 크기도 처진 만큼도 저마다 다른 덩이가 매달린다 — 자로 그은 줄이 보이지 않게
+		float lane = floor(p.x / 58.0);
+		for (int n = 0; n < 5; n++) {
+			float c = lane + float(n) - 2.0;
+			vec3 h = h3(vec2(c, 91.0));
+			float r = mix(34.0, 72.0, h.z * h.z) * smoothstep(h.y * 0.55, h.y * 0.55 + 0.45, keep);
+			if (r < 4.0) {
+				continue;
+			}
+			vec2 at = vec2((c + 0.2 + 0.6 * h.x) * 58.0, r + 4.0 + 44.0 * h.y * (1.0 - h.z) - (crack.x + crack.y + crack.z) * 7.0 * h.z);  // 금이 벌어질수록 큰 덩이가 더 처진다
+			vec2 d = (p + warp * 16.0 - at) / vec2(r, r * (1.0 + 0.25 * h.z));
+			float dd = dot(d, d);
+			float score = sqrt(max(1.0 - dd, 0.0)) - at.y / cell.y * 0.4 + 0.5;
+			if (dd < 1.0 && score > best) {
+				best = score;
+				bd = d;
+				br = r;
+				bh = h.z;
+			}
+		}
+	}
 	bool on = best > -8.0;
-	float hold = smoothstep(26.0, 60.0, p.y) * (1.0 - smoothstep(depth * 0.4, depth * 0.62, p.y)) * smoothstep(0.75, 0.95, keep);  // 뭉치 사이의 눈
+	float hold = smoothstep(26.0 + under * 44.0, 60.0 + under * 40.0, p.y) * (1.0 - smoothstep(depth * 0.4, depth * 0.62, p.y)) * smoothstep(0.75, 0.95, keep);  // 뭉치 사이의 눈
 	float rr = length(bd);
 	float lam = on ? dot(vec3(bd, sqrt(max(1.0 - rr * rr, 0.0))), light) : 0.05;
 	float grain = (texture(noise_tex, p / 150.0 + 0.3).r - 0.5) * 0.55 + (texture(noise_tex, vec2(p.x / 70.0, p.y / 300.0)).r - 0.5) * 0.3;
@@ -95,5 +116,5 @@ void fragment() {
 	float a = on ? 1.0 - smoothstep(1.0 - 2.0 / br, 1.0, rr) : 0.0;
 	a = max(a, hold);
 	col = mix(col, mix(ink.rgb, deep.rgb, 0.3), gap);
-	COLOR = vec4(col, a * step(0.0, p.y));
+	COLOR = vec4(col, a * step(-40.0 * under, p.y));
 }

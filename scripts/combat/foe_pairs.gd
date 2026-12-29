@@ -19,6 +19,7 @@ var waiter: Enemy
 var step := Step.REST
 ## 짝을 세우지 않는 판 (시험이 켠다. 끝없는 싸움은 생성기를 보고 안다).
 var side := false
+var with_boss := false  # 지금 짝이 옆 적장 + 본편의 대장인가 (FoePairBoss)
 var calm := false  # 이 판은 협공을 쉰다 (첫 전장의 보통, FoePairData.calm)
 static var sim_off := false  # 봇 전후 재기용 (HH_AP_NO_PAIR): 협공 끔
 var left := 0.0
@@ -32,6 +33,7 @@ var delayed := 0
 var _was_herd: EnemyAttackData
 var _was_wait: EnemyAttackData
 var _strikes := 0
+var _fly := -1.0  # 몰이의 화살이 날아가는 동안 남은 초 (본편 대장전, -1 = 아직 안 쳤다)
 ## 이 짝이 한 번이라도 외쳤나 (외친 적 없는 짝이 쓰러진 것은 깨진 협공이 아니다 — 글은 귀하게).
 var _called := false
 ## 깨짐 글을 띄운 칸 (물결 차례).
@@ -79,6 +81,7 @@ func tick(delta: float) -> void:
 			if _alive(_dazed):
 				_dazed.remove_meta(BossPilsalAnswer.STAND)
 			_dazed = null
+	FoePairBoss.arrange(self, delta)
 	if not _both():
 		_lost()
 		_find()
@@ -87,13 +90,17 @@ func tick(delta: float) -> void:
 	if hero == null:
 		return
 	free_for = 0.0 if HeroBound.now(hero as Player) else free_for + delta
-	if step != Step.REST and free_for <= 0.0 and _landed():  # 협공이 맞아서 날아간 것: 여기서 끝난 협공이다 (쉼을 다 쉰다 — 미룸으로 치면 2초 만에 또 온다)
+	if step != Step.REST and (free_for <= 0.0 or (with_boss and _shaken(waiter))) and _landed():  # 협공이 맞아서 날아간 것: 여기서 끝난 협공이다 (쉼을 다 쉰다 — 미룸으로 치면 2초 만에 또 온다)
 		_drop()
 		done += int(step == Step.AMBUSH)
-		_rest(data.every(sp.difficulty_mode))
+		_rest(_every())
 		return
 	if step != Step.REST and (free_for <= 0.0 or _shaken(herder) or _shaken(waiter)):  # 협공 중에 하나나 영웅이 묶임: 조용히 미뤄지고 풀린 뒤 다시 온다
 		_delay()
+		return
+	if with_boss and step in [Step.CALL, Step.HERD] and FoePairBoss.shut(waiter):  # 필살·광폭·무력화가 끼어들었다: 거둔다
+		_delay()
+		left = _every() if _fly >= 0.0 else left  # 몰이는 이미 쳤다: 쉼을 다 쉰다
 		return
 	left -= delta
 	if step != Step.REST:  # 외침부터 짝의 공격까지 다른 적은 새 공격을 시작하지 않는다 (큰 예고는 한 번에 하나, 차례로 — 진짜 싸움 촬영에서 협공이 다른 예고에 묻혔다)
@@ -111,30 +118,34 @@ func tick(delta: float) -> void:
 			herder.attack.hold(0.1)
 			if left <= 0.0:
 				_was_herd = herder.attack.data
-				if _start(herder, _sized(data.herd, herder), hero):
+				if _start(herder, FoePairBoss.herd_for(self), hero):
 					_strikes = herder.attack.strikes
 					step = Step.HERD
 				elif left <= -data.give_up:
-					_rest(data.every(sp.difficulty_mode) * 0.5)
+					_rest(_every() * 0.5)
 		Step.HERD:
 			waiter.attack.hold(0.3)
-			if _struck(herder):  # 몰이의 공격이 떨어졌다 → 짝의 차례 (예고는 이제부터: 둘이 겹치지 않는다)
+			if _fly < 0.0 and _struck(herder):
+				_fly = FoePairBoss.flight(self)
+			elif _fly > 0.0:
+				_fly = maxf(_fly - delta, 0.0)
+			if _fly == 0.0:  # 몰이의 공격이 떨어졌다 → 짝의 차례 (예고는 이제부터: 둘이 겹치지 않는다)
 				_restore(herder, _was_herd)
-				var hit := ambush_for(waiter)
-				_was_wait = waiter.attack.data if hit == data.ambush else null  # 제 쏘기는 제 공격 차례 그대로 (되돌릴 것 없음)
-				waiter.remove_meta(BossPilsalAnswer.STAND)
+				var hit := FoePairBoss.thrust_for(self) if with_boss else ambush_for(waiter)
+				_was_wait = waiter.attack.data if hit == data.ambush or with_boss else null  # 제 쏘기는 제 공격 차례 그대로 (되돌릴 것 없음)
+				_unstand(waiter)
 				if _start(waiter, _sized(hit, waiter) if hit == data.ambush else hit, hero):
 					_strikes = waiter.attack.strikes
 					step = Step.AMBUSH
 				else:
-					_rest(data.every(sp.difficulty_mode))
-			elif herder.attack.state == EnemyAttack.State.READY:  # 예고가 끊겼다 (받아치기 등): 조용히 미룸
+					_rest(_every())
+			elif _fly < 0.0 and herder.attack.state == EnemyAttack.State.READY:  # 예고가 끊겼다 (받아치기 등): 조용히 미룸
 				_delay()
 		Step.AMBUSH:
 			if _struck(waiter):  # 쳤다·쐈다
 				_restore(waiter, _was_wait)
 				done += 1
-				_rest(data.every(sp.difficulty_mode))
+				_rest(_every())
 			elif waiter.attack.state == EnemyAttack.State.READY:  # 짝의 예고가 끊겼다
 				_delay()
 
@@ -169,7 +180,7 @@ func ambush_for(e: Enemy) -> EnemyAttackData:
 ## 협공 외침부터 짝의 공격까지 이 적이 묶이지 않는가 (맞기는 함 — FoePairData.steady, EnemyStatus.stun·갑옷 깨짐이 묻는다).
 static func steady(e: Enemy) -> bool:
 	var p := of(e.get_parent()) if e else null
-	return p != null and p.data.steady and p.step != Step.REST and (e == p.herder or e == p.waiter)
+	return p != null and p.data.steady and p.step != Step.REST and (e == p.herder or (e == p.waiter and not p.with_boss))  # 본편 대장의 무력화는 막지 않는다
 
 
 ## 순수: 짝이 될 수 있는 적장 — 정예·중장 (대장 아님), 혼자 싸울 줄 아는 쪽 (북·깃발로 돕는 정예는 아님).
@@ -183,9 +194,9 @@ static func helper(d: EnemyData) -> bool:
 	return d.aura != null and d.contact_damage <= 0
 
 
-## 판이 설 때 (Main): 본편과 적장 사냥에 붙인다. 조작 안내·대장 바로에는 없다. 끝없는 싸움은 open이 막는다.
+## 판이 설 때 (Main): 본편과 적장 사냥에 붙인다 (대장 바로도: 대장전 협공이 진짜 판과 같게, 12-29). 조작 안내에는 없다. 끝없는 싸움은 open이 막는다.
 static func begin(m: Node) -> FoePairs:
-	if m == null or m.spawner == null or m.tutorial_director != null or BossRush.on():
+	if m == null or m.spawner == null or m.tutorial_director != null:
 		return null
 	var p := attach(m.spawner)
 	var rc: Object = m.get("run_config")
@@ -201,6 +212,10 @@ func open() -> bool:
 	return data.in_story and not side and not calm and not sim_off and sp.survival == null
 
 
+func _every() -> float:
+	return data.boss_every(sp.difficulty_mode) if with_boss else data.every(sp.difficulty_mode)
+
+
 ## 대장도 짝이 되나 (적장 사냥에서만).
 func _bosses() -> bool:
 	return FoeHunt.on() and data.hunt_bosses
@@ -208,7 +223,7 @@ func _bosses() -> bool:
 
 ## 대장이 살아 있어도 협공을 시작하나: 사냥은 됨 (필살이 없다), 본편은 with_boss.
 func _boss_ok() -> bool:
-	return data.with_boss or _bosses() or BossTurns.others(herder).is_empty()
+	return data.with_boss or _bosses() or BossTurns.others(herder).is_empty() or (with_boss and FoePairBoss.may_start(self))
 
 
 ## 협공 공격을 그 적의 피해 배율로 (난이도·사냥 칸: StatBands가 그 적의 공격에 적어 둔 배율 — 다른 공격과 같은 길).
@@ -245,7 +260,7 @@ static func _ready_for(e: Enemy) -> bool:
 
 ## 짝 찾기: 짝이 서는 판 (open)에서, 짝 없는 적장 둘 (먼저 나온 차례대로). 영웅에게 가까운 쪽이 몰이.
 func _find() -> void:
-	if not open():
+	if not open() or with_boss:  # 본편 대장전의 짝은 FoePairBoss가 정한다
 		return
 	var free: Array[Enemy] = []
 	for c in sp.get_children():
@@ -281,6 +296,8 @@ func _lost() -> void:
 	var alone: Enemy = herder if _alive(herder) else waiter if _alive(waiter) else null
 	if alone:
 		_break(alone, true)
+	if with_boss:
+		_rest(_every())  # 깨뜨린 값: 다음 옆 적장과 곧바로 다시 하지 않는다
 	herder = null
 	waiter = null
 	step = Step.REST
@@ -298,8 +315,8 @@ func _drop() -> void:
 	for one in [herder, waiter]:
 		if _alive(one):
 			var e: Enemy = one
-			e.remove_meta(BossPilsalAnswer.STAND)
-			if e.attack and e.attack.state == EnemyAttack.State.WINDUP and step != Step.REST and (e.attack.data.has_meta(MINE) or e == waiter):
+			_unstand(e)
+			if e.attack and e.attack.state == EnemyAttack.State.WINDUP and step != Step.REST and (e.attack.data.has_meta(MINE) or (e == waiter and not with_boss)):
 				e.attack.cancel()
 			_restore(e, _was_herd if e == herder else _was_wait)
 	_was_herd = null
@@ -311,23 +328,28 @@ func _break(who: Enemy, apart: bool = false) -> void:
 	_drop()
 	if _alive(who):
 		who.attack.hold(data.hesitate)
-		who.set_meta(BossPilsalAnswer.STAND, true)
-		_dazed = who
-		_daze_left = data.hesitate
+		if not with_boss:
+			who.set_meta(BossPilsalAnswer.STAND, true)
+			_dazed = who
+			_daze_left = data.hesitate
 	var wave := sp.waves.index if sp.waves else -1
 	if _called and wave != _text_wave:  # 글은 한 칸에 한 번만
 		_text_wave = wave
 		broken += 1
 		FoePairLook.broke(self, MetaRef.valid(sp.target) as Node2D)
 	if not apart:
-		_rest(data.every(sp.difficulty_mode))
+		_rest(_every())
 
 
 func _call(hero: Node2D) -> void:
 	step = Step.CALL
+	_fly = -1.0
+	_was_herd = null  # 앞 협공 (다른 짝일 수 있다)의 공격을 이 짝에게 되돌리지 않게
+	_was_wait = null
 	left = data.call_time
 	_called = true
-	waiter.set_meta(BossPilsalAnswer.STAND, true)  # 기다리는 쪽은 제자리에서 겨눈다
+	if not with_boss:  # 대장은 제 걸음 (STAND는 필살 답도 써서 서로 지울 수 있다)
+		waiter.set_meta(BossPilsalAnswer.STAND, true)  # 기다리는 쪽은 제자리에서 겨눈다
 	FoePairLook.called(self, hero)
 
 
@@ -335,7 +357,12 @@ func _rest(secs: float) -> void:
 	step = Step.REST
 	left = secs
 	if _alive(waiter) and waiter != _dazed:
-		waiter.remove_meta(BossPilsalAnswer.STAND)
+		_unstand(waiter)
+
+
+func _unstand(e: Enemy) -> void:
+	if not (with_boss and e == waiter):
+		e.remove_meta(BossPilsalAnswer.STAND)
 
 
 ## 협공 공격 d를 지금 예고부터 시작한다 (GroupCharge와 같은 길). 못 하면 원래 공격으로 되돌리고 false.
@@ -353,9 +380,11 @@ func _start(e: Enemy, d: EnemyAttackData, hero: Node2D) -> bool:
 	return false
 
 
-static func _restore(e, was: EnemyAttackData) -> void:
+func _restore(e, was: EnemyAttackData) -> void:
 	if was and _alive(e) and e.attack and e.attack.state != EnemyAttack.State.WINDUP:
 		AttackSwap.restore(e.attack, was)
+		if with_boss and e.attack.state == EnemyAttack.State.RECOVER:
+			e.attack._skip_follow = true  # 되돌린 공격은 아직 안 쳤다: 그 이어치기부터 나가지 않게 (LandingRead와 같음)
 
 
 ## 처음 쓸 때 읽는다 (preload면 자료 → 그 스크립트 → … → 여기로 도는 읽기 고리: 편집기 가져오기 오류 133줄, 12-24. tools/ci/preload_cycles.py)

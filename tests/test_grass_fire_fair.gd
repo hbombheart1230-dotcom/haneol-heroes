@@ -108,3 +108,37 @@ func test_a_real_floor_warning_spares_the_hero_until_it_is_gone() -> void:
 	_f._physics_process(DT)
 	assert_int(_f.view.hush.count(1)).is_equal(0)
 	assert_float(Array(_f.grid.calm).max() as float).is_equal(0.0)
+
+
+## 꺼져 가는 칸은 저마다 다른 때부터 사그라들지만 (37), 꺼지기 직전까지 표에는 타는 칸이고 불길도 남는다.
+func test_dying_cells_sink_at_their_own_time_but_stay_fire() -> void:
+	assert_float(FireView.ebb(3.0, 7.0, 0.0)).is_equal(1.0)
+	assert_float(FireView.ebb(3.0, 7.0, 1.0)).is_less(1.0)
+	assert_float(FireView.ebb(7.0, 7.0, 0.5)).is_equal(0.0)
+	var d: FireData = FIRE.duplicate()
+	d.patches = PackedVector3Array([Vector3(-450, -700, 240)])
+	var f := auto_free(GrassFire.new(d)) as GrassFire
+	add_child(f)
+	f.set_physics_process(false)
+	f.grid.ignite(Vector2(-450, -700), 999.0)
+	f._draw()
+	for i in f.grid.size():
+		f.grid.age[i] = d.burn_time - 0.01
+	f._draw()
+	for i in f.grid.size():
+		var k := Vector2i((f.grid.at[i] / d.cell).floor()) - f.view._from
+		assert_float(f.view._img.get_pixelv(k).r).is_between(0.5, 0.6)
+		assert_bool(f.grid.burning_at(f.grid.at[i])).is_true()
+		var stand: Array = []
+		f.view._grow(i, 0.0, stand)
+		assert_int(stand.size()).is_greater(0)
+		for t: Array in stand:
+			assert_float(t[1]).is_greater(0.05)
+	f.grid.step(0.02)
+	f._draw()
+	for i in f.grid.size():  # 꺼진 틀: 타는 칸이 아니고 (0.4 아래), 숯을 붙드는 값만 남았다가 사라진다
+		var k := Vector2i((f.grid.at[i] / d.cell).floor()) - f.view._from
+		assert_float(f.view._img.get_pixelv(k).r).is_between(0.3, 0.36)
+	f.grid.step(FireView.COOL)
+	f._draw()
+	assert_float(f.view._img.get_pixelv(Vector2i((f.grid.at[0] / d.cell).floor()) - f.view._from).r).is_equal(0.0)

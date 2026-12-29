@@ -131,6 +131,8 @@ func _setup(job: Dictionary) -> AnimationPlayer:
 	if job.has("rigid"):  # 무기를 손뼈에만 묶어 구겨지지 않게
 		for one: Dictionary in (job["rigid"] if job["rigid"] is Array else [job["rigid"]]):  # 두 손 무기면 목록
 			print("rigid weapon verts: ", RigidWeapon.apply(model, one))
+	if job.has("mesh_patch"):  # 칼을 뗀 자리의 구멍 (RigidWeapon 뒤)
+		print("mesh patch: ", MeshPatch.apply(model, job["mesh_patch"]))
 	_gallop = ProcGallop.setup(model, job["gallop"]) if job.has("gallop") else []  # 굳은 말 다리에 질주 뼈 (12-14)
 	_shield = null
 	if job.has("shield"):
@@ -225,6 +227,8 @@ func _bake(job: Dictionary) -> void:
 	var ap := _setup(job)
 	if _shield:  # 방패 자리는 뼈의 세계 좌표가 필요: 장면에 든 뒤부터
 		await process_frame
+	for i in 3:  # 첫 칸이 동작 대신 기본 자세로 찍히지 않게 (명량·노량 졸병 쉬기 첫 칸, 12-29)
+		await RenderingServer.frame_post_draw
 	var out_dir := "res://assets/sprites/%s" % job["name"]
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out_dir))
 	var meta: Array = []
@@ -297,7 +301,8 @@ func _bake(job: Dictionary) -> void:
 		sheet.save_png(ProjectSettings.globalize_path(png))
 		_write_import(png, float(job.get("lossy_quality", 0.5 if _post else 0.75)))
 		meta.append({"key": anim["key"], "png": png, "frames": frames, "fps": float(anim["fps"]), "loop": anim["loop"],
-			"strike": BakeTip.strike_frame(anim, win, frames, anim["loop"]), "tips": tips})
+			"strike": BakeTip.strike_frame(anim, win, frames, anim["loop"]), "tips": tips,
+			"row_shift": int(anim.get("row_shift", 0))})
 		print("baked ", png)
 	_write_set(job["name"], out_dir, meta, int(job["frame"]))
 	_vp.queue_free()
@@ -350,7 +355,9 @@ func _write_set(name: String, out_dir: String, meta: Array, frame_px: int) -> vo
 	var loops: Array = []
 	var strikes: Array = []
 	var tips: Array = []
+	var shifts := PackedInt32Array()
 	for i in meta.size():
+		shifts.append(int(meta[i].get("row_shift", 0)))
 		strikes.append(str(meta[i].get("strike", -1)))
 		var pts := PackedStringArray()
 		for v in (meta[i].get("tips", PackedVector2Array()) as PackedVector2Array):
@@ -367,6 +374,8 @@ func _write_set(name: String, out_dir: String, meta: Array, frame_px: int) -> vo
 	lines.append("fps = PackedFloat32Array(%s)" % ", ".join(fps))
 	lines.append("loops = Array[bool]([%s])" % ", ".join(loops))
 	lines.append("strike_frames = PackedInt32Array(%s)" % ", ".join(strikes))
+	if shifts.count(0) < shifts.size():  # 옆으로 겨누는 활 동작 (SpriteSheetSet.row_shifts)
+		lines.append("row_shifts = PackedInt32Array(%s)" % ", ".join(Array(shifts).map(str)))
 	lines.append("tips = Array[PackedVector2Array]([%s])" % ", ".join(tips))
 	var f := FileAccess.open("%s/%s.tres" % [out_dir, name], FileAccess.WRITE)
 	f.store_string("\n".join(lines) + "\n")

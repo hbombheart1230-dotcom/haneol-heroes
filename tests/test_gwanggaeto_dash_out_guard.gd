@@ -160,5 +160,6 @@ func test_braced_push_in_open_ground_does_not_wall_slam() -> void:
 	e.set_physics_process(false)
 	BossBinds.wall_slam(e, d, p)
 	p.global_position += Vector2(d.push_distance * p.cc_taken_scale(), 0)  # 버틴 만큼만 밀림 (빈 땅)
-	await get_tree().create_timer(d.pull_time + 0.15).timeout
+	for i in ceili((d.pull_time + 0.15) * Engine.physics_ticks_per_second):  # 벽 꽝은 물리 틱으로 센다: 화면 시간 타이머는 앞 프레임이 길면 틱보다 먼저 끝난다
+		await get_tree().physics_frame
 	assert_bool(p.cc_guard.rooted()).is_false()

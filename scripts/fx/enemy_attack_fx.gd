@@ -26,7 +26,7 @@ const LANDING_K := 1.7
 static func pick(d: EnemyAttackData, fx: EnemyFxSet, slot: EnemyFxSet.Slot) -> SkillVfxData:
 	var v := _pick(d, fx, slot)
 	v = fx.swapped(fx.flipped(v)) if fx else v  # 여러 장 효과 사본 → 새로 바꿔 끼우기  # 대장 효과 새로: 이름에 맞는 그림으로 바꿔 낌 (EnemyFxSet.fresh_swap)
-	return null if slot != EnemyFxSet.Slot.WINDUP and BossElementFx.own_band(fx, d) else BorrowedMoveLook.rest(fx, d, slot, v, BossElementFx.swap(fx, slot, v))  # 원소 그림으로 갈아 끼움 · 제 띠 획이 있으면 획만
+	return null if slot != EnemyFxSet.Slot.WINDUP and BossElementFx.own_band(fx, d) and not (slot == EnemyFxSet.Slot.IMPACT and fx.element.own_band_tip) else BorrowedMoveLook.rest(fx, d, slot, v, BossElementFx.swap(fx, slot, v))  # 원소 그림으로 갈아 끼움 · 제 띠 획이 있으면 획만
 
 
 static func _pick(d: EnemyAttackData, fx: EnemyFxSet, slot: EnemyFxSet.Slot) -> SkillVfxData:
@@ -111,9 +111,7 @@ static func play(v: SkillVfxData, p: Dictionary, scale: float, on_floor: bool = 
 		return
 	var k := maxf(boost, 1.0)
 	if bool(p["strip"]):
-		var w := BorrowedMoveLook.strip_w(p, k)
-		if not BossBrush.swing(dec, boosted(v, k), p["a"], p["b"], w):  # 대장 원소 붓: 사임당 칼질 띠
-			dec.strip_for(boosted(v, k), p["a"], p["b"], 0, w)
+		StripWeight.draw(dec, boosted(v, k), p, BorrowedMoveLook.strip_w(p, k))
 		return
 	var fit := float(p["fit"])
 	if fit <= 0.0 and v.fit_to_hit:
@@ -246,12 +244,13 @@ static func draw(e: Enemy, d: EnemyAttackData) -> void:
 		s = BossCallFx.look(s)
 	if fx and sp.has("w"):  # 띠 폭 배율 (쇠사슬처럼 굵은 그림)
 		sp["w"] = float(sp["w"]) * fx.strip_width_k
+	if fr: StripWeight.mark(sp, d, i, fx, t, fr.tier(0, is_pilsal(e, d)))  # 띠뿐인 당기기도 어려움에서 한 줄 더 (37)
 	if BossElementFx.strike(e, d, fx, origin, t, sc) and BossElementFx.replaces_art(d) and not BossElementFx.keeps_art(fx):  # 대장 원소 붓 획 (스위치 '대장 원소' 새로)
 		s = framed(BossElementFx.art(fx, d), fx, t, fr)  # 덩어리는 지금 그림의 바람판 (없으면 획만)
 	elif s == null and BossElementFx.fills_slam(fx, d):  # 지금 그림이 빈 내려찍기: 원소 그림 (slam_art, 12-21 모용희)
 		s = framed(BossElementFx.art(fx, d), fx, t, fr)
 	s = BorrowedMoveLook.snug(fx, d, EnemyFxSet.Slot.STRIKE, s, sp)
-	ArtTrim.wrap(fx, d, origin, e.attack, func() -> void: play(BossBrush.adopt(BossElementFx.drop_echo(fx, d, s), fx), sp, sc, art_under, boost, fr.free_radius(s, t) if fr and s else 0.0))  # 붓: 지금 그림이 그어지며
+	ArtTrim.wrap(fx, d, origin, e.attack, func() -> void: play(BossBrush.adopt(BossElementFx.drop_echo(fx, d, s, t), fx), sp, sc, art_under, boost, fr.free_radius(s, t) if fr and s else 0.0))  # 붓: 지금 그림이 그어지며
 	BossFanFill.play(fx, d, BossBrush.adopt(s, fx), origin, e.attack.aim_dir, t, sc, boost, art_under)  # 와키 3연 옆 칸 채우기 (12-20)
 	StrikeLead.at_hit(ArtTrim.wrap.bind(fx, d, origin, e.attack, func() -> void: BossLateMark.lay(fx, d, origin, e.attack.target_point, e.attack.aim_dir, i)), ArtTrim.moving(fx, d))  # 친 뒤 바닥 자국 (12-22 효과 볼륨)
 	var ip := plan(EnemyFxSet.Slot.IMPACT, d, origin, e.attack.target_point, e.attack.aim_dir, sc)

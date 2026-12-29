@@ -2,6 +2,8 @@ class_name SetPieceBatch
 extends RefCounted
 ## 같은 그림 여러 조각을 그리기 한 번으로 (33 기병·보병 장면의 먼지·깃발·창): 돌려 놓은 네모 조각(quad)과 이어진 띠(strip)를 모아 flush에서 한 번에 그린다.
 
+static var _quads := PackedInt32Array()  ## 네모 조각의 점 번호를 차례로 늘어놓은 것 (한 번 지어 잘라 쓴다)
+
 var _pts := PackedVector2Array()
 var _uvs := PackedVector2Array()
 var _cols := PackedColorArray()
@@ -47,6 +49,30 @@ func quad(c: Vector2, size: Vector2, ang: float, col: Color, flip_x: bool = fals
 	_idx[k + 3] = o
 	_idx[k + 4] = o + 2
 	_idx[k + 5] = o + 3
+
+
+## 네모 조각 from번째부터 to번째 앞까지의 점 번호: 조각마다 점 넷.
+static func quad_idx(from: int, to: int) -> PackedInt32Array:
+	for q in range(_quads.size() / 6, to):
+		_quads.append_array([q * 4, q * 4 + 1, q * 4 + 2, q * 4, q * 4 + 2, q * 4 + 3])
+	return _quads.slice(from * 6, to * 6)
+
+
+func size() -> int:
+	return _pts.size()
+
+
+## from번째 점부터 모은 네모 조각들을 떠 둔다. again이 그대로 다시 잇는다 (네모 조각만 모은 묶음에서).
+func taken(from: int) -> Array:
+	return [_pts.slice(from), _uvs.slice(from), _cols.slice(from)]
+
+
+func again(kept: Array) -> void:
+	var o := _pts.size()
+	_pts.append_array(kept[0])
+	_uvs.append_array(kept[1])
+	_cols.append_array(kept[2])
+	_idx.append_array(quad_idx(o / 4, _pts.size() / 4))
 
 
 ## 점 줄을 따라 이어진 띠: 점마다 반폭 half[i]와 색 cols[i], 그림 가로가 처음 → 끝으로. v0~v1 = 그림에서 쓰는 줄 (뒤집으면 위아래 뒤집힘).

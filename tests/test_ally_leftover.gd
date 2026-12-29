@@ -58,9 +58,11 @@ func test_hidden_body_is_no_target_and_goes_away() -> void:
 		if by_scene:
 			world.free()  # 판이 먼저 끝남: 몸도 같이, 남은 시계는 조용히 지나간다
 			assert_bool(is_instance_valid(body)).is_false()
-			await get_tree().create_timer(0.4).timeout
+			for i in ceili(0.4 * Engine.physics_ticks_per_second):  # 남은 시계는 물리 틱으로 센다: 화면 시간 타이머는 앞 프레임이 길면 틱보다 먼저 끝난다
+				await get_tree().physics_frame
 		else:
-			await get_tree().create_timer(0.4).timeout
+			for i in ceili(0.4 * Engine.physics_ticks_per_second):  # 남은 시계는 물리 틱으로 센다: 화면 시간 타이머는 앞 프레임이 길면 틱보다 먼저 끝난다
+				await get_tree().physics_frame
 			assert_bool(is_instance_valid(body)).is_false()
 			world.free()
 		sim.free_all()

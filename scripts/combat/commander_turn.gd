@@ -149,6 +149,8 @@ const CROWD := &"turn_crowd_from"
 
 ## 겹친 채 서서 예고하지 않게: 벌어질 틈을 crowd_wait초까지 준다.
 static func _crowd_wait(e: Enemy, d: CommanderSpacingData) -> bool:
+	if BossRanks.on(CommanderFormation.members):
+		return BossRanks.crowd_wait(e)
 	if not CommanderFormation.crowded(e, d.crowd_k):
 		e.remove_meta(CROWD)
 		return false
