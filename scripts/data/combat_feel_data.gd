@@ -242,6 +242,8 @@ extends Resource
 @export_group("맞는 반응·판정")
 ## 이 피해 이상이면 큰 타격: 피해 숫자 강조 + 확인음 "팅" (+ 국악 양념).
 @export var big_hit_damage: int = 40
+## 큰 명중 확인음(맑은 쇠 한 음)의 최소 간격(초): 여러 번 치는 기술에서 "삑삑삑"으로 이어지지 않게.
+@export var big_hit_sfx_gap: float = 0.4
 ## 적·영웅 맞는 반응 수치 (비우면 기본값).
 @export var reaction: HitReactionData
 ## 던파식 타격감 (반격·뒤치기·끊김·넘어짐·영웅 멈춤·3타째·피해 숫자·마무리 확대).
