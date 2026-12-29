@@ -151,6 +151,8 @@ static func _hero_uses(sh: Shader, hero: String) -> bool:
 		return hero == "gwanggaeto"
 	if sh == ScrollBloomFx.BLOOM or sh == SaInkPathFx.GROW:
 		return hero == "shin_saimdang"
+	if sh == YiBowStroke.WAVE:
+		return hero == "yi_sun_sin"
 	return true
 
 

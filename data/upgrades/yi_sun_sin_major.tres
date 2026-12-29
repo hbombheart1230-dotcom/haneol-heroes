@@ -119,7 +119,7 @@ script = ExtResource("3_mod")
 target = &"charge"
 property = &"cone_add"
 op = 0
-value = 80.0
+value = 60.0
 
 [sub_resource type="Resource" id="Mod_major_triple_c4"]
 script = ExtResource("3_mod")

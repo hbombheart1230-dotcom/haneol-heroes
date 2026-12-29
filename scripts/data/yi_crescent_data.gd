@@ -90,8 +90,7 @@ extends Resource
 @export var sweep_tip_k: float = 0.9
 @export var side_share := PackedFloat32Array([0.56, 0.57, 0.5, 0.38, 0.34, 0.5])  ## 넓게 장 수마다 막타가 부채 밖 졸병에게 주는 몫, 끝 칸 = 다 채움 (YiFinalWave.side_k). 둘러싼 떼 = 33의 1.0~1.1배 (12-28 12판 재기)
 @export var finale_early: float = 0.1  ## 막타가 칼질 총 시간보다 앞서는 초 (그동안 흰 줄이 멀리 간다)
-@export var swing_from: float = 0.36  ## 휘두름 수를 세는 시간 = 패 없는 막타 때 - 이 초 (YiCrescentFx.swings)
-@export var swing_every: float = 0.2  ## 이 초마다 휘두름 하나 더: 모은 한 칸 2, 두 칸 3, 다 모음 4 (37)
+@export var charge_at := Vector2(0.872, 1.099)  ## 패 없는 칼질 총 시간이 이 초부터 두 칸 · 다 모음 (YiCrescentFx.charge_step)
 @export var charge_thick := PackedFloat32Array([0.62, 0.8, 1.0])  ## 모은 칸마다 물결·막타 굵기 (닿는 끝은 그대로)
 @export var charge_stay := PackedFloat32Array([0.8, 0.9, 1.0])  ## 모은 칸마다 머무는 시간
 @export var row_stay: Vector2 = Vector2(0.2, 0.2)  ## 줄이 다 그어진 뒤 또렷이 머무는 초, 꼬리부터 마르는 초 (37)
@@ -109,6 +108,19 @@ extends Resource
 @export var line_near: float = 70.0  ## 긴 칼바람(줄 모드) 첫 줄 거리 (px, 영웅 가까이서 보이게)
 @export var line_t: Vector2 = Vector2(0.08, 0.92)  ## 긴 칼바람: 줄이 닿는 때 = 총 시간 × (첫 ~ 끝을 묶음으로 똑같이 나눔)
 @export var line_bend_k: float = 1.35  ## 긴 칼바람 줄의 띠 두께 배 (흰 물마루 굵기가 완성의 줄만큼 보이게)
+
+
+## 칼질 총 시간(패·당김 몫 뺀 것)이 몇째 모은 칸인가: 0 = 한 칸, 1 = 두 칸, 2 = 다 모음.
+func charge_step(t: float) -> int:
+	return 2 if t + 0.0005 >= charge_at.y else (1 if t + 0.0005 >= charge_at.x else 0)
+
+
+## 그려진 초승달 앞날의 점들: 가운데가 bend만큼 앞, 양끝은 현 위.
+func arc_front(a: Vector2, b: Vector2, bend: Vector2) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for u: float in [0.25, 0.5, 0.75]:
+		out.append(a.lerp(b, u) + bend * (1.0 - pow(u * 2.0 - 1.0, 2.0)))
+	return out
 
 
 ## 닿는 끝이 화면(위로 약 540px)보다 멀면 앞 줄들은 화면 안에 모으고 마지막 줄만 끝까지 간다 (37).

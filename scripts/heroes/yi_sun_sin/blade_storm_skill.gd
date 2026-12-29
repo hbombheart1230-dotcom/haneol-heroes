@@ -294,7 +294,7 @@ func _pre_cut(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, pre: D
 	var half := deg_to_rad(YiCrescentFx.last_deg(self)) * 0.5
 	var hits := 0
 	ctx.blow_side = 1  # 막타와 반대쪽에서
-	for en in ctx.enemies_in_radius(center, radius * l.pre_k):
+	for en in ctx.enemies_in_radius(center, minf(radius * l.pre_k, YiFinalWave.sweep_r(self) * look.final_stroke_len_k * 0.85)):
 		if absf(dir.angle_to(en.global_position - center)) > half + 0.15:
 			continue
 		var was: int = en.health.current

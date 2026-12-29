@@ -24,18 +24,18 @@ static func fire(s: BladeStormSkill, ctx: SkillContext, center: Vector2, dir: Ve
 	for j in (3 if draw else 0):
 		var start := maxf(total - BREATH - FLY - (2 - j) * GAP, 0.0)
 		_later(ctx, start, func() -> void:
-			_fly(s, ctx, center, dir, SIZES[j], FLY))
+			_fly(s, ctx, center, dir, SIZES[j], FLY, total))
 	if draw and YiFinalWave.on(s):
 		YiFinalWave.sweep(ctx, s, center, dir, total)
 	_later(ctx, total, func() -> void:
 		if draw:
-			_fly(s, ctx, center, dir, FINAL_K, FINAL_FLY)
+			_fly(s, ctx, center, dir, FINAL_K, FINAL_FLY, total)
 			_trace(s, ctx, center, dir)
 		_pierce(s, ctx, center, dir, dmg_hit))
 
 
 ## 완성 칼바람과 같은 재료: 넷 다 물결 획(wave_strip), 막타는 29의 훑는 획(YiFinalWave.sweep)이 정면을 지날 때 떠난다. 폭은 그대로 칼끝 FROM에서 line_len까지 가속하며 날아간다.
-static func _fly(s: BladeStormSkill, ctx: SkillContext, center: Vector2, dir: Vector2, size: float, flight: float) -> void:
+static func _fly(s: BladeStormSkill, ctx: SkillContext, center: Vector2, dir: Vector2, size: float, flight: float, total: float) -> void:
 	var l := s.look.crescent
 	var k := size / FINAL_K
 	var chord := visible_width(s) * k
@@ -44,7 +44,7 @@ static func _fly(s: BladeStormSkill, ctx: SkillContext, center: Vector2, dir: Ve
 	sw.peak_at = 1.0
 	sw.hold = flight
 	sw.dry = 0.08
-	var th := YiBowStroke.wave_px(s) * k
+	var th := YiBowStroke.wave_px(s) * k * l.charge_thick[YiCrescentFx.charge_step(s, total)]
 	var n := YiBowStroke.crescent(ctx, s, sw, center, dir, 1.0, th, chord, s.line_len)
 	if n == null:
 		return

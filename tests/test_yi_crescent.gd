@@ -303,6 +303,8 @@ func test_each_charge_step_shows_more_strokes() -> void:
 			assert_int(YiCrescentFx.charge_step(s, total)).override_failure_message("많이 %d 칸 %d" % [many, step]).is_equal(step)
 			assert_int(YiCrescentFx.swings(s, total)).is_equal(2 + step + many)
 			assert_float(YiCrescentFx.step(s, total)).is_greater_equal(0.08)
+		for c in [0.65, 0.97]:  # 칸이 다 차기 직전 = 아직 앞 칸 (겨눔 획과 같은 때)
+			assert_int(YiCrescentFx.charge_step(s, YiFinalWave.hit_total(s, s.cut_total(c)))).is_equal(0 if c < 0.7 else 1)
 	for i in 2:
 		assert_float(l.charge_thick[i]).is_less(l.charge_thick[i + 1])
 		assert_float(l.charge_stay[i]).is_less(l.charge_stay[i + 1])

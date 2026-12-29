@@ -124,10 +124,9 @@ static func swings(s: BladeStormSkill, total: float) -> int:
 	return charge_step(s, total) + 2 + more / 3  # 많이 한 장 = 잔 칼 셋 = 초승달 하나
 
 
-## 모은 칸 (0 = 한 칸, 1 = 두 칸, 2 = 다 모음): 막타 때에서 많이 패가 늘린 몫을 뺀 시간으로 센다.
+## 모은 칸 (0 = 한 칸, 1 = 두 칸, 2 = 다 모음): 칼질 총 시간에서 많이 패가 늘린 몫을 뺀 값으로 센다 (긴 칼바람은 막타를 당기지 않는다).
 static func charge_step(s: BladeStormSkill, total: float) -> int:
-	var l := s.look.crescent
-	return clampi(floori((total - maxi(s.extra_cuts, 0) * s.extra_cut_time - l.swing_from) / l.swing_every + 0.001) - 1, 0, 2)
+	return s.look.crescent.charge_step(total - maxi(s.extra_cuts, 0) * s.extra_cut_time + (0.0 if s.is_line() or not YiFinalWave.on(s) else s.look.crescent.finale_early))
 
 
 ## 휘두름 간격 (초): 막타 앞 당김까지 빈 시간이 없게 고르게 편다 (사용자 12-28 '칼이랑 맞추고 좀 늦춰야'). 긴 칼바람은 자료 그대로.
@@ -236,6 +235,7 @@ static func touches_rows(s: BladeStormSkill, center: Vector2, dir: Vector2, n: i
 		if l.tex_stroke and j == last:  # 그림이 닿으면 맞는다: 그려진 초승달 앞끝(현 가운데 + 처짐)까지 (검토 12-28)
 			var chord: float = (p[0] as Vector2).distance_to(p[1]); var rc := YiBowStroke.crescent_rc(0.0, chord)
 			bend = maxf(bend, rc * (1.0 - cos(asin(minf(chord * 0.5 / rc, 0.9)))))
+			pts.append_array(l.arc_front(p[0], p[1], dir * bend)); bend = 0.0  # 양끝은 뒤로 휜다: 그려진 호만큼만 (37)
 		var push := dir * (bend if j == last else (-float(p[2]) * l.touch_back if j == first else 0.0))
 		pts.append(p[0] + push)
 		pts.append(p[1] + push)

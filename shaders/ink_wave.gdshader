@@ -6,9 +6,14 @@ shader_type canvas_item;
 uniform sampler2D noise_tex : repeat_enable, filter_linear;
 uniform vec2 hair = vec2(0.55, 5.5);  // 결 무늬: 길이 쪽 · 굵기 쪽 배율 (길게 끌린 털 자국)
 uniform float hair_k = 0.22;  // 결이 밝기를 가르는 세기
-uniform float crest = 0.45;  // 물마루를 희게 올리는 세기
-uniform float lift = 0.3;  // 중간 물빛을 올려 어두운 바닥에서도 읽히게
-uniform vec4 deep : source_color = vec4(0.10, 0.22, 0.29, 1.0);  // 골의 쪽빛: 먹으로 까매지지 않게 바닥값 (29의 물빛 안)
+uniform float crest = 0.3;  // 물마루를 희게 올리는 세기
+uniform vec4 deep : source_color = vec4(0.09, 0.20, 0.27, 1.0);  // 골의 쪽빛: 먹으로 까매지지 않게 바닥값 (29의 물빛 안)
+
+varying vec4 vcol;  // fragment의 COLOR는 이미 그림이 곱해져 있어 (그림²로 어두워진다) 정점 색을 따로 넘긴다
+
+void vertex() {
+	vcol = COLOR;
+}
 
 void fragment() {
 	vec4 t = texture(TEXTURE, UV);
@@ -16,11 +21,11 @@ void fragment() {
 	float fine = texture(noise_tex, UV * hair * vec2(1.7, 2.3) + vec2(0.0, 0.37)).r;
 	float g = clamp((h * 0.6 + fine * 0.4 - 0.5) * 2.2 + 0.5, 0.0, 1.0);
 	float lum = dot(t.rgb, vec3(0.299, 0.587, 0.114));
-	vec3 col = t.rgb * COLOR.rgb * (1.0 + lift * smoothstep(0.12, 0.3, lum) * (1.0 - smoothstep(0.45, 0.7, lum)));
+	vec3 col = t.rgb * vcol.rgb;
 	col = max(col, deep.rgb * smoothstep(0.02, 0.22, lum + 0.05));
 	col *= 1.0 + crest * smoothstep(0.38, 0.85, lum) * (0.4 + 0.6 * g);
 	col *= 1.0 + (g - 0.5) * hair_k * 2.0;
-	float life = clamp(COLOR.a, 0.0, 1.0) * 1.12;
+	float life = clamp(vcol.a, 0.0, 1.0) * 1.12;
 	float keep = smoothstep(g * 0.94, g * 0.94 + 0.12, life);
 	COLOR = vec4(col, t.a * keep);
 }
