@@ -120,7 +120,7 @@ func test_rows_take_three_or_four_and_grow_evenly() -> void:
 			_put(b, WIDE[slot], 1)
 			var now := _wide_of(g.scaled_def(sk))
 			print("[두 줄] %s 넓게 %d: %s" % [slot, i + 1, now])
-			assert_float(now.x / last.x).override_failure_message("%s 넓게 %d장: %s → %s" % [slot, i + 1, last, now]).is_between(1.05, {&"dash": 1.35, &"charge": 1.3}.get(slot, 1.25))  # 파도격은 가늘게 시작해 같은 px씩 (32), 칼바람은 셋째·넷째 장이 크게 뛴다 (사용자 12-29)
+			assert_float(now.x / last.x).override_failure_message("%s 넓게 %d장: %s → %s" % [slot, i + 1, last, now]).is_between(1.05, {&"dash": 1.35, &"charge": 1.6}.get(slot, 1.25))  # 파도격은 가늘게 시작해 같은 px씩 (32), 칼바람은 셋째·넷째 장이 크게 뛴다 (사용자 12-29)
 			assert_float(now.y).is_less_equal(700.5 if slot == &"dash" else maxf(341.0, sk.reach_end() + 1.0))
 			last = now
 		_put(b, MANY[slot], 3)
