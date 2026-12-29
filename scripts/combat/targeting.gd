@@ -70,7 +70,7 @@ static func in_arc(nodes: Array, from: Vector2, facing: Vector2, radius: float, 
 		var d := offset.length()
 		if d > radius:
 			continue
-		# 몸에 붙어 있는 적은 방향과 무관하게 맞는다.
+		# 가운데 점으로만 잰다 (붙은 적은 MeleeStrike.add_close가 더한다).
 		if d < 1.0 or dir.dot(offset / d) >= cos_half:
 			out.append(node)
 	return out
