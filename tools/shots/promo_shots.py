@@ -101,6 +101,29 @@ AD_SHOTS = {
     "N11": ("구루시마 끝내기", YI2, "frenzy 8 1", "HH_SHOT_KILL=1,HH_SHOT_SOLO=1,HH_SHOT_BUILD=counter.3.3.sweep-charge.3.3.sweep,HH_SHOT_CAST=counter,HH_SHOT_CAST_AT=1.0,HH_SHOT_CAST_EVERY=1.5"),
 }
 
+# 59초 광고 (12-29 콘티_아스트라): 휴대폰 화면 그대로 (당김·글씨 끔 없음). 이름 뒤 .1 .2 .3 = 세 번 찍기 (R1·R2는 손놀림, 나머지는 씨앗)
+PHONE = "HH_SHOT_EVERY=1,HH_SHOT_FPS=60,HH_SHOT_MP4=1,HH_SHOT_CRF=18"
+CROWD = "HH_SHOT_FOES=16,HH_SHOT_NEAR=7,HH_SHOT_SOLO=1,HH_SHOT_CAST_AT=0.8,"
+DUEL = "res://tools/shots/ad_duel.gd"
+RAW_SHOTS = {
+    "R1": ("사임당이 오이당의 혀를 피하고 반격", SA, "boss 13 5", "HH_DUEL=frog,HH_SHOT_BUILD=counter.3.3.sweep"),
+    "R2": ("광개토가 얼음 거인의 발 구르기를 피하고 낙뢰", ("gwanggaeto", "yodong_402"), "frenzy 14 6", "HH_DUEL=ice,HH_SHOT_BUILD=charge.3.3.focus"),
+    "R3": ("순신 해룡참이 빽빽한 떼를 뚫음", ("yi_sun_sin", SILLA), "waves 8 6", CROWD + "HH_SHOT_BUILD=tap.3.3.sweep,HH_SHOT_CAST=tap,HH_SHOT_CAST_EVERY=2.6"),
+    "R4": ("세종 정음진 다음 성좌진", ("sejong", "four_garrisons_1443"), "waves 8 5", CROWD + "HH_SHOT_BUILD=tap.3.3.sweep-charge.3.3.sweep,HH_SHOT_CAST=tap,HH_SHOT_THEN=charge,HH_SHOT_THEN_GAP=1.4"),
+    "R5": ("사임당 화폭 다음 매화", SA, "waves 8 5", CROWD + "HH_SHOT_BUILD=charge.3.3.sweep-counter.3.3.sweep,HH_SHOT_CAST=charge,HH_SHOT_THEN=counter,HH_SHOT_THEN_GAP=1.6"),
+    "R6": ("원정: 세종이 초충도에서 정음진", ("sejong", "chochungdo"), "waves 7 5", CROWD + "HH_SHOT_BUILD=tap.3.3.sweep,HH_SHOT_CAST=tap,HH_SHOT_CAST_EVERY=2.6"),
+}
+
+
+def raw_command(key: str, sha: str, take: int) -> str:
+    what, (hero, stage), args, extra = RAW_SHOTS[key]
+    duel = "HH_DUEL=" in extra
+    env = f"HH_AP_STAGE={stage},HH_AP_HERO={hero},HH_AP_SEEDS={11 if duel else (11, 23, 37)[take - 1]},HH_AP_MISS=0,HH_LANG=ko,{PHONE},{extra}"
+    if duel:
+        env += f",HH_DUEL_TAKE={take}"
+    return (f"MSYS_NO_PATHCONV=1 gh workflow run capture.yml --ref ci/capture -f ref={sha} -f script={DUEL if duel else AP} "
+            f"-f args='{{OUT}} {args}' -f resolution=1080x1920 -f fixed_fps=60 -f timeout_min=38 -f hh_env={env}")
+
 
 def command(key: str, sha: str, lang: str = "ko") -> str:
     if key == "M1":  # 원정 고르기: 단추를 차례로 누르는 메뉴 영상
@@ -136,6 +159,10 @@ def main() -> int:
         print("S3 우리 영웅 넷 / 영웅 고르기 · store_menu.gd")
         return 0
     key, sha = sys.argv[1:3]
+    raw = re.fullmatch(r"(R\d+)\.([123])", key)
+    if raw and raw[1] in RAW_SHOTS and re.fullmatch(r"[0-9a-f]{40}", sha):
+        print(raw_command(raw[1], sha, int(raw[2])))
+        return 0
     if not re.fullmatch(r"[0-9a-f]{40}", sha) or (key not in ("S3", "M1", "N10", "N12") and key not in AD_SHOTS and key not in FILM_SHOTS and key not in STILL_SHOTS):
         print("장면 이름과 40자 SHA가 필요합니다", file=sys.stderr)
         return 2

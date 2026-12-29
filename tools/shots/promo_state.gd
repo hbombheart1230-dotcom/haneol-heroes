@@ -4,6 +4,7 @@ extends RefCounted
 ## env (capture.yml은 글자·숫자·. _ - 만 받는다):
 ##   HH_SHOT_BUILD=charge.3.3.sweep-tap.3.3.focus-pair_wave   기술.넓게.많이[.sweep|focus] 를 - 로 잇고, 한 낱말이면 짝패 id
 ##   HH_SHOT_CAST=charge   찍는 동안 이 기술을 저절로 (tap|dash|charge|counter), HH_SHOT_CAST_AT=0.6 (첫 때, 초), HH_SHOT_CAST_EVERY=0 (0 = 한 번)
+##   HH_SHOT_THEN=charge   CAST가 나가고 HH_SHOT_THEN_GAP=1.0초 뒤 이 기술도 한 번 (두 기술이 이어지는 장면)
 ##   HH_SHOT_STAY=1.8      CAST가 나간 뒤 이 초 동안 봇이 손을 뗀다 (제자리에서 끝까지 휘두르는 기술: 칼바람은 떠나면 막타를 그림자가 침)
 ##   HH_SHOT_SOLO=1        CAST에 적은 기술만 나가게 (나머지는 식는 중으로 둠): 두 기술이 겹쳐 영웅을 가리지 않게
 ##   HH_SHOT_ALLY=0.5      찍기 시작하고 이 초에 아군 단추를 누른다
@@ -16,6 +17,8 @@ var _next := _num("HH_SHOT_CAST_AT", 0.6)
 var _every := _num("HH_SHOT_CAST_EVERY", 0.0)
 var _ally := _num("HH_SHOT_ALLY", -1.0)
 var _help := _num("HH_SHOT_SUMMON", -1.0)
+var _then := OS.get_environment("HH_SHOT_THEN")
+var _then_t := INF
 var _solo := OS.get_environment("HH_SHOT_SOLO") == "1"
 var _stay := _num("HH_SHOT_STAY", 0.0)
 var stay_left := 0.0  ## 봇이 손을 떼고 있을 남은 초
@@ -96,8 +99,13 @@ func tick(m: Node, caster: SkillCaster, foes: Array, dt: float) -> void:
 		_help = -1.0
 	if _solo:
 		for k: String in SLOTS:
-			if k != _cast:
+			if k != _cast and k != _then:
 				caster._cd[SLOTS[k]] = maxf(caster.cooldown_left(SLOTS[k]), 0.2)
+	if _t >= _then_t:
+		_then_t = INF
+		_cast = _then
+		_next = _t
+		_every = 0.0
 	if _cast == "" or _t < _next or not SLOTS.has(_cast):
 		return
 	var slot: SkillCaster.Slot = SLOTS[_cast]
@@ -111,6 +119,9 @@ func tick(m: Node, caster: SkillCaster, foes: Array, dt: float) -> void:
 	stay_left = _stay
 	print("[promo] cast %s at %.2f" % [_cast, _t])
 	_next = _t + _every if _every > 0.0 else INF
+	if _then != "" and _cast != _then:
+		_next = INF
+		_then_t = _t + _num("HH_SHOT_THEN_GAP", 1.0)
 
 
 ## 가까운 적 여섯의 가운데로 (떼에 맞게 나가야 장면이 된다).

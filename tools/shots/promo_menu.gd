@@ -28,7 +28,8 @@ func _run() -> void:
 	GameSettings.full_unlocked = true  # 시작할 때 사기 확인이 비우므로 장면을 만든 뒤에
 	_main.hero_select.hide()
 	var list: StageSelect = _main.stage_select
-	list.open(_main.hero_by_id(&"yi_sun_sin"), CampaignProgress.new(_main.stages, GameSettings.hero_cleared), _main.heroes)
+	var who := OS.get_environment("HH_MENU_HERO")
+	list.open(_main.hero_by_id(StringName(who if who != "" else "yi_sun_sin")), CampaignProgress.new(_main.stages, GameSettings.hero_cleared), _main.heroes)
 	await _frames(30)
 	for i in FRAMES:
 		if PRESS.has(i):
