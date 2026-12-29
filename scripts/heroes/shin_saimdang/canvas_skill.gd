@@ -3,7 +3,6 @@ extends SkillDef
 ## 사임당 · 화폭 펼치기(가칭): 충전한 만큼 큰 화폭을 펼쳐 안의 적을 그림 속에 가두고(기절), 잠시 뒤 피해.
 
 const RING_OVER := 0.3  ## 끝을 두른 먹 고리가 조임이 끝난 뒤 남는 초
-const FLASH_OUT := 1.15  ## 다 모은 흰 고리는 먹 고리의 이만큼 바깥
 const MARK_DRY := 2.5  ## 넓게를 고르면 먹 자국의 그림은 이만큼 빨리 마른다
 
 @export var min_radius: float = 160.0
@@ -40,8 +39,6 @@ const MARK_DRY := 2.5  ## 넓게를 고르면 먹 자국의 그림은 이만큼 
 @export var squeeze_hits_base: int = 0
 ## 마디마다 끝난 자리에 남는 먹 자국 시간(초, 0이면 없음): 그 안 적 느림 mark_slow배, 피해 없음.
 @export var mark_by_stage: PackedFloat32Array = PackedFloat32Array()
-## 마디마다 끝을 두른 두 겹 먹 고리의 안쪽 겹 크기 (바깥 겹 = 맞는 끝): 작을수록 한 획이 굵게 보인다. 고리 수는 그대로 (사용자 12-29). 비면 0.97.
-@export var rim_by_stage: PackedFloat32Array = PackedFloat32Array()
 @export var mark_slow: float = 0.7
 @export var mark_color: Color = Color(0.2, 0.15, 0.25, 1)
 ## 먹 독 (메인 12-08 방안): 0보다 크면 먹 자국이 0.25초마다 이만큼 피해 (자국 시간 mark_by_stage 동안, 성장·칸 피해 배율 받음).
@@ -95,7 +92,7 @@ func wide_k() -> float:
 func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	var c := clampf(charge, 0.0, 1.0)
 	var center := center_of(ctx)
-	_with_flair(0, func() -> void: ChargeRelease.play(ctx, self, c, center, ctx.player.facing, -1.0, -1, radius_for(c) * FLASH_OUT))  # 모은 만큼 흔들림, 다 모았으면 번쩍임 (장이 늘어도 0장만큼만)
+	_with_flair(0, func() -> void: ChargeRelease.play(ctx, self, c, center, ctx.player.facing))  # 모은 만큼 흔들림, 다 모았으면 번쩍임 (장이 늘어도 0장만큼만)
 	if CanvasForms.on(self):  # 고른 변형은 화폭이 닫힌 뒤에 이어진다
 		CanvasForms.after(self, ctx, center, radius_for(c))
 	return open(ctx, c, center)
@@ -140,7 +137,7 @@ func open(ctx: SkillContext, c: float, center: Vector2) -> TrapRun:
 	_with_flair(1, func() -> void: ctx.impact(center, Vector2.ZERO, minf(r, art_max * 0.5), -1.0, center, r))  # 무대 장치(화약통)는 맞는 반경 그대로. 두루마리가 가두는 동안 가운데부터 양옆으로 펼쳐진다 (판정 크기)
 	if ctx.fx and range_rings:
 		ctx.fx.add_ring(center, r, delay + RING_OVER, fx_color)
-		ctx.fx.add_ring(center, r * _stage_val(rim_by_stage, c, 0.97), delay + RING_OVER, Color(Ink.INK, 0.6))
+		ctx.fx.add_ring(center, r * 0.97, delay + RING_OVER, Color(Ink.INK, 0.6))
 	if hold_rim > 0:
 		CanvasHold.start(ctx, center, r, trapped, hold_for(c), fx_color)
 	var n := hits_for(c)
@@ -177,7 +174,9 @@ func _ints(a: PackedInt32Array) -> PackedFloat32Array:
 
 ## 모으기 마디 값 (표가 비거나 마디 정보가 없으면 dflt).
 func _stage_val(table: PackedFloat32Array, c: float, dflt: float) -> float:
-	return ChargeScaling.pick(table, charge_scaling, c, dflt)
+	if table.is_empty() or charge_scaling == null:
+		return dflt
+	return table[clampi(charge_scaling.stage_of(c), 0, table.size() - 1)]
 
 
 ## 첫 간격: squeeze_start부터 delay까지 n-1칸이 squeeze_accel배씩 줄어들게.

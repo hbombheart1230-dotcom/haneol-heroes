@@ -68,16 +68,3 @@ func test_the_star_rain_thickens_with_the_step() -> void:
 	var full := StarShower.new(s, ctx, 1.0).look
 	assert_float(two.x * two.y).is_greater(1.3)
 	assert_float(full.x * full.y).is_greater(two.x * two.y * 1.2)
-
-
-## 화폭: 두 겹 먹 고리의 안쪽 겹이 칸마다 들어와 한 획이 굵어진다. 1칸은 그대로.
-func test_the_rim_thickens_each_step() -> void:
-	var c := _kit("shin_saimdang") as CanvasSkill
-	var got: Array = []
-	for v: float in [0.1, 0.34, 0.67, 1.0]:
-		got.append(snappedf(c._stage_val(c.rim_by_stage, v, 0.0), 0.001))
-	assert_float(got[0]).is_equal(0.97)
-	assert_float(got[1]).is_equal(0.97)
-	assert_float(got[2]).is_less(0.95)
-	assert_float(got[3]).is_less(got[2] - 0.02)
-	assert_float(CanvasSkill.FLASH_OUT).is_greater(1.05)

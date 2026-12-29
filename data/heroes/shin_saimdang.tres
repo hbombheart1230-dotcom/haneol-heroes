@@ -225,7 +225,6 @@ squeeze_hits = 4
 hits_by_stage = PackedInt32Array(2, 3, 3, 4)
 squeeze_hits_base = 4
 mark_by_stage = PackedFloat32Array(0, 1.5, 2.2, 3)
-rim_by_stage = PackedFloat32Array(0.97, 0.97, 0.925, 0.88)
 mark_slow = 0.7
 mark_damage = 4
 squeeze_accel = 0.8
