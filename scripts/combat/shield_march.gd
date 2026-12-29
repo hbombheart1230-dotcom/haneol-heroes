@@ -20,6 +20,7 @@ class Band:
 	var since := 0.0
 	var seen := 0.0  # 방패병이 마지막으로 움직인 시각 (기절하면 멎는다)
 	var planted := 0
+	var volley := false  # 세운 뒤 뒤의 활·총이 겨눴다
 	var flank := -1.0
 
 
@@ -149,13 +150,20 @@ static func _run(b: Band, now: float) -> void:
 			if now - b.since >= DATA.gather_time or d <= DATA.plant_dist:
 				_to(b, Phase.MARCH, now)
 		Phase.MARCH:
-			if d <= DATA.plant_dist or now - b.since >= DATA.march_max:
+			var line := _line_of(b)
+			if d <= DATA.plant_dist or now - b.since >= DATA.march_max or (line and line.is_aiming() and d <= DATA.plant_far):
 				_to(b, Phase.PLANT, now)
 				b.planted += 1
 				for s in b.shields:
 					plant(s, now, DATA.plant_time)
+				b.volley = line != null and line.is_aiming()
 		Phase.PLANT:
-			if now - b.since >= DATA.plant_time:
+			var shot := _line_of(b)
+			if shot and shot.aimed_at >= b.since - 0.1:  # 세움 → 뒤의 활이 쏨 → 내림이 한 박자
+				b.volley = true
+			if now - b.since >= DATA.plant_time or (b.volley and not (shot and shot.is_aiming()) and now - b.since >= DATA.plant_min):
+				for s in b.shields:
+					_lower(s)
 				if d > DATA.again_dist and b.planted < DATA.rounds:
 					_to(b, Phase.MARCH, now)
 				else:
@@ -234,6 +242,20 @@ static func fell(e: Enemy) -> void:
 		_scatter(b, p.global_position if p else e.global_position, EnemyAttack.now_sec())
 
 
+## 뒤에 숨은 활·총의 줄 (없으면 null).
+static func _line_of(b: Band) -> FormationBrain:
+	for o in b.men:
+		if o.formation and not o.formation.is_over():
+			return o.formation
+	return null
+
+
+## 세운 방패를 든다.
+static func _lower(e: Enemy) -> void:
+	if holding(e, EnemyAttack.now_sec()):
+		e.remove_meta(&"pose")
+
+
 ## 방패를 땅에 세운다: 막는 자세 + 발밑 먼지 + 묵직한 소리.
 static func plant(e: Enemy, now: float, secs: float) -> void:
 	var sheet := e.data.sprite_sheet
@@ -243,8 +265,7 @@ static func plant(e: Enemy, now: float, secs: float) -> void:
 		e.reaction.jolt(Vector2.DOWN, 0.6)
 	var f: Vector2 = e.get_meta(ShieldBlock.FACE, Vector2.DOWN)
 	if DATA.dust:
-		for k: float in [-1.0, 1.0]:
-			Feedback.vfx_burst(DATA.dust, e.global_position + f * e.body_radius * 0.6, f.orthogonal() * k)
+		Feedback.vfx_burst(DATA.dust, e.global_position + f * e.body_radius * 0.6, f)
 	if Feedback.instance:
 		Feedback.instance.play(DATA.sound, 0.3)
 

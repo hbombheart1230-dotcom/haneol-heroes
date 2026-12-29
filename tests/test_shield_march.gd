@@ -72,7 +72,7 @@ func test_soldiers_come_hidden_behind_the_shield() -> void:
 		_step(g, 1.5)
 		for o in b.men:  # 방패보다 멀리, 옆으로 벗어나지 않게
 			assert_float(o.global_position.length()).is_greater(g[0].global_position.length() + 20.0)
-			assert_float(absf(o.global_position.x - g[0].global_position.x)).is_less(70.0)
+			assert_float(absf(o.global_position.x - g[0].global_position.x)).is_less(90.0)
 			assert_int(o.attack.state).is_equal(EnemyAttack.State.READY)
 		assert_int(g[0].health.current).is_equal(hp)
 		for e: Enemy in g:
@@ -95,7 +95,7 @@ func test_it_plants_in_front_of_the_hero_then_lets_them_fight() -> void:
 		_step(g, 0.1)
 		if ShieldMarch.holding(g[0], now) and not planted:
 			planted = true
-			assert_float(g[0].global_position.length()).is_between(150.0, 230.0)
+			assert_float(g[0].global_position.length()).is_between(180.0, 290.0)
 			assert_bool(ShieldBlock.blocking(g[0])).is_true()
 	assert_bool(planted).is_true()
 	assert_bool(ShieldMarch.bound(g[1])).is_false()  # 멈춰 선 채 남지 않는다

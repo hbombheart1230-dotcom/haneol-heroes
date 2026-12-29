@@ -6,27 +6,31 @@ extends Resource
 ## 무리를 고르는 사이 (초).
 @export var look_gap: float = 0.25
 ## 방패병이 영웅에게서 이 사이에 있을 때만 무리를 짓는다 (px).
-@export var near: float = 240.0
+@export var near: float = 280.0
 @export var far: float = 640.0
 ## 이 안의 졸병, 쏘는 줄의 활·총을 부른다 (px). 가장 적게·많게.
 @export var call_radius: float = 460.0
 @export var line_radius: float = 460.0
 @export var men_min: int = 2
 @export var men_max: int = 3
-## 뒤에 설 자리 [방패 뒤로, 옆으로] px, 가까운 차례.
-@export var spots: PackedVector2Array = PackedVector2Array([Vector2(62, -30), Vector2(62, 30), Vector2(112, 0)])
+## 뒤에 설 자리 [방패 뒤로, 옆으로] px, 가까운 차례. 쐐기꼴로 몸 하나 폭씩 벌린다 (방패병 하나와 뒤의 셋이 따로 세어지게).
+@export var spots: PackedVector2Array = PackedVector2Array([Vector2(66, -56), Vector2(66, 56), Vector2(128, 0)])
 ## 모이는 동안(초) 방패는 이 몫으로 천천히 걷는다. 뒤가 처지면(lag px) 다시 이 몫.
 @export var gather_time: float = 1.0
 @export var gather_pace: float = 0.45
 @export var lag: float = 90.0
 ## 영웅에게서 이만큼에서 방패를 세운다 (px).
-@export var plant_dist: float = 200.0
+@export var plant_dist: float = 240.0
+## 뒤의 활·총이 겨누기 시작하면 이 안에서는 바로 세운다 (px, 칼 거리 밖).
+@export var plant_far: float = 440.0
 ## 세워 두는 시간. 이만큼 걸어도 못 닿으면 거기서 세운다 (초).
 @export var plant_time: float = 2.4
+## 뒤의 활·총이 쏘고 나면 내린다, 적어도 이만큼은 버틴다 (초).
+@export var plant_min: float = 0.6
 @export var march_max: float = 5.0
 ## 세운 뒤에도 영웅이 이만큼보다 멀면 한 번 더 전진 (px), 한 무리에 많아야 rounds번 세운다.
 @export var again_dist: float = 300.0
-@export var rounds: int = 2
+@export var rounds: int = 3
 ## 풀린 뒤 같은 방패병이 다시 무리를 짓기까지, 무너졌을 때는 더 길게 (초).
 @export var rest: float = 4.0
 @export var broken_rest: float = 8.0
