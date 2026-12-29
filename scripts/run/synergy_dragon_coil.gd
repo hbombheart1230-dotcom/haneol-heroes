@@ -96,7 +96,7 @@ func _data() -> InkDragonData:
 	d.rise = 1.0  # 안쪽에서 바깥으로 풀리는 나선
 	d.rise_from = 0.4  # 반지름 120 안쪽에서 300 바깥으로 (120/300)
 	d.coil_k = 1.0
-	d.dry_time = 0.5  # 걷힐 때 남색·흰 파도 그대로 꼬리부터 마른다 (긴 몸이라 해룡참보다 조금 길게)
+	d.dry_time = 0.45  # 걷힐 때 남색·흰 파도 그대로 머리부터 꼬리로 마른다 (긴 몸이라 해룡참보다 조금 길게)
 	d.coil_turn = 0.0
 	d.wobble_px = 0.0
 	return d
@@ -174,7 +174,7 @@ func _guard(ctx: SkillContext, front: InkDragonFx, covered: float, gen: int) -> 
 		_guard(ctx, f, c, gen))
 
 
-## 용이 걷힌다: 남색·흰 물결이 꼬리부터 마른다 (dry_time). 따로 그리는 덩이·획은 없다 (잿빛 모난 고리가 남던 것을 뺌, 사용자 12-26 '울돌목 회색').
+## 용이 걷힌다: 남색·흰 물결이 머리부터 꼬리로 마른다 (dry_time). 따로 그리는 덩이·획은 없다 (잿빛 모난 고리가 남던 것을 뺌, 사용자 12-26 '울돌목 회색').
 func _burst(ctx: SkillContext, tap: HaeryongSkill, center: Vector2, dir: Vector2, gen: int) -> void:
 	if not _alive(ctx, gen) or tap.fan == null:
 		return

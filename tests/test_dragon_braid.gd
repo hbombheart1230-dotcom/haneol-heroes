@@ -119,13 +119,13 @@ func test_heads_part_only_in_the_last_quarter() -> void:
 				assert_float(absf(fx.strand_at(i, p).length() - fx.strand_at(k, p).length())).is_less(fx.head_px().y * 4.0)  # 12-27: 날아가는 동안도 머리가 엇갈려 벌어진다 (tight 2.4)
 
 
-## 머리가 적 위로 올라오는 것은 0.16초까지 (12-27: 0.1 → 0.16, 맞은 줄기 위로). 마지막으로 문 뒤 0.35초에 다 마른다 (12-29 사용자 "확 꺼지지않게": 0.26 → 0.35), 그때까지 목이 붙어 있다.
+## 머리가 적 위로 올라오는 것은 0.16초까지 (12-27: 0.1 → 0.16, 맞은 줄기 위로). 마지막으로 문 뒤 0.47초에 다 마른다 (12-29 사용자 "확 꺼지지않게": 0.26 → 0.47, 그 가운데 0.17초는 머리가 온전), 그때까지 목이 붙어 있다.
 func test_short_and_gone_after_the_bite() -> void:
 	for beats in [2, 3, 4, 5]:
 		var fx := _fx(beats)
 		assert_float(fx.braid.over_before + fx.braid.over_after).is_less_equal(0.1601)
-		assert_float(fx.life()).is_less(0.6)
-		assert_float(fx.life() - fx.last_bite()).is_less_equal(0.3501)
+		assert_float(fx.life()).is_less(0.7)
+		assert_float(fx.life() - fx.last_bite()).is_less_equal(0.4701)
 		var h := fx.end_of(0)
 		fx._t = fx.life()
 		var neck := (h - fx.tail_p(0, h, fx.tail_t())) * fx.run_px()  # 잘린 머리만 뜨지 않게: 갈기(그림의 45%) 뒤로 머리 절반 길이의 목
@@ -239,8 +239,8 @@ func test_burst_goes_out_with_heads_on() -> void:
 			assert_float(fx.burst_at(i, k / 18.0)).is_between(50.0 * fx.braid.burst_near - 0.01, 50.01)
 
 
-## 12-29 사용자 "해룡참 사라질때 확 꺼지지않게": 문 때까지는 온전하고, 그 뒤 꼬리부터 머리 쪽으로 마르며, 머리는 맨 끝에. 마르는 동안은 적 아래 층.
-func test_dries_from_the_tail_to_the_head() -> void:
+## 12-29 사용자 "해룡참 사라질때 확 꺼지지않게", "머리부터 꼬리로 스륵 사임당식": 문 머리가 또렷이 보인 뒤 머리 → 몸 → 꼬리로 마른다. 꼬리는 걷히지 않는다.
+func test_dries_from_the_head_to_the_tail() -> void:
 	var lone := InkDragonFx.new()
 	lone.data = YiFinisherFrame.get_default().clean_dragon
 	lone.edge_fit = true
@@ -248,22 +248,32 @@ func test_dries_from_the_tail_to_the_head() -> void:
 	var bitten := _fx(4)
 	bitten.hit_at = 0.4
 	bitten.line = PackedVector2Array([Vector2.ZERO, Vector2(50, 0), Vector2(100, 0)])
-	for fx: InkDragonFx in [lone, _fx(2), _fx(4), _fx(5), bitten]:
-		assert_float(fx.life() - fx.dry_from()).is_between(0.3, 0.4)
+	for c: Array in [[lone, lone.data.sweep_time], [_fx(2), _fx(2).last_bite()], [_fx(4), _fx(4).last_bite()], [_fx(5), _fx(5).last_bite()], [bitten, 0.4]]:
+		var fx: InkDragonFx = c[0]
+		assert_float(fx.dry_from() - float(c[1])).is_greater_equal(0.1699)  # 전에 머리가 온전히 보이던 시간보다 짧지 않게
+		assert_float(fx.life() - fx.dry_from()).is_between(0.29, 0.4)
 		fx._t = fx.dry_from()
+		assert_float(fx.ink_left(1.0)).is_equal_approx(1.0, 0.001)
+		assert_float(fx.head_left(1.0)).is_equal_approx(1.0, 0.001)
+		fx._t = fx.dry_from() + fx.data.dry_head * 0.5
+		assert_float(fx.head_left(1.0)).is_less(fx.head_left(0.0))
 		assert_float(fx.ink_left(0.0)).is_equal(1.0)
-		for part in [0.2, 0.4, 0.6]:
-			fx._t = lerpf(fx.dry_from(), fx.life(), part)
-			assert_float(fx.ink_left(0.0)).is_less(fx.ink_left(0.5) + 0.001)
-			assert_float(fx.ink_left(0.0)).is_less(1.0)
-			assert_float(fx.ink_left(1.0)).is_equal(1.0)
-		fx._t = fx.life() - fx.data.dry_head
-		assert_float(fx.ink_left(0.5)).is_equal(0.0)
-		assert_float(fx.ink_left(1.0)).is_equal(1.0)
-	assert_int(_fx(4).layer_z(0.6)).is_equal(0)
-	var burst := _fx(4)
-	burst.burst_px = 50.0
-	assert_bool(burst.dries()).is_false()
+		fx._t = lerpf(fx.dry_from(), fx.life(), 0.6)
+		assert_float(fx.head_left(0.0)).is_equal(0.0)
+		assert_float(fx.ink_left(1.0)).is_equal(0.0)
+		assert_float(fx.ink_left(0.5)).is_less(fx.ink_left(0.0))
+		assert_float(fx.ink_left(0.0)).is_equal(1.0)
+		fx._t = fx.life()
+		assert_float(fx.ink_left(0.0)).is_equal_approx(0.0, 0.001)
+	var f := _fx(4)
+	var h := f.end_of(0)
+	f._t = f.last_bite()
+	var tail := f.tail_p(0, h, f.tail_t())
+	f._t = f.life()
+	assert_float(f.tail_p(0, h, f.tail_t())).is_equal(tail)
+	assert_int(f.layer_z(f.dry_from() + 0.01)).is_equal(0)  # 마르는 동안은 적 아래 층
+	f.burst_px = 50.0
+	assert_float(f.dry_from()).is_between(f.last_bite(), f.life() - 0.1)
 
 
 ## 넓게 = 두께: 46 → 84px (12-27), 큰 용의 바깥 끝은 장마다 닿는 끝에 맞고, 비늘은 굵기에 맞춰 되풀이된다.

@@ -11,6 +11,7 @@ const SKIN_RUN := 4.2
 ## 되짚는 사이 (그림의 두 끝은 반투명해 바닥이 비쳐 잿빛 비늘이 된다: 불투명한 비늘만 되풀이).
 const SKIN_LOW := 0.2
 const SKIN_HIGH := 0.885
+const HEAD_PARTS := 8  ## 마르는 머리를 나누는 칸
 const END_RUN := 0.11  ## 마르는 용: 부채 끝을 지난 길은 머리가 조금 나가는 만큼만 (비늘이 몸 길이만큼 미끄러지지 않게)
 const SKIN_HEAD := 0.94  ## 머리에 닿는 자리 (그림 맨 끝은 흩어진 물결이라 목이 끊겨 보인다)
 
@@ -109,30 +110,55 @@ func over(_i: int, t: float) -> bool:
 	return _over != null and t >= _over_from and t < _over_to
 
 
-## 문 뒤 꼬리부터 마르는 용인가 (부서지는 용만 아니다).
+## 문 뒤 머리부터 꼬리로 마르는 용인가.
 func dries() -> bool:
 	return data.dry_time > 0.0
 
 
-## 마르기 시작하는 때(초): 다 휘감아 문 때.
+## 마르기 시작하는 때(초): 다 휘감아 문 머리가 dry_hold초 또렷이 보인 뒤.
 func dry_from() -> float:
-	return data.sweep_time
+	return data.sweep_time + data.dry_hold
 
 
-## 몸 자리 v(꼬리 0 ~ 머리 1)에 남은 먹 (1 = 온전, 0 = 다 마름): 마른 자리가 꼬리에서 머리 쪽으로 간다.
+## 몸 자리 v(꼬리 0 ~ 머리 1)에 남은 먹 (1 = 온전, 0 = 다 마름): 마른 자리가 머리에서 꼬리 쪽으로 간다.
 func ink_left(v: float) -> float:
-	var run := maxf(life() - dry_from() - data.dry_head, 0.001)
-	return clampf((v - clampf((_t - dry_from()) / run, 0.0, 1.0)) / maxf(data.dry_band, 0.001) + 1.0, 0.0, 1.0)
+	return _left(1.0 - minf(v, 1.0), (_t - dry_from()) / maxf(life() - dry_from(), 0.001), data.dry_band)
 
 
-## 마름을 셰이더에: 몸은 자리마다(정점 파랑 몫 = ink_left), 머리와 목은 맨 끝 dry_head초에 함께.
+## 머리 그림의 자리 x(목 0 ~ 주둥이 1)에 남은 먹: 주둥이부터.
+func head_left(x: float) -> float:
+	return _left(1.0 - x, (_t - dry_from()) / maxf(data.dry_head, 0.001), 0.6)
+
+
+## 앞에서 d만큼 뒤 자리에 남은 먹 (k = 마른 정도 0~1, band = 마르는 띠의 길이).
+static func _left(d: float, k: float, band: float) -> float:
+	return clampf((d - clampf(k, 0.0, 1.0) * (1.0 + band)) / maxf(band, 0.001) + 1.0, 0.0, 1.0)
+
+
+## 자리마다 남은 먹(정점 파랑 몫)을 셰이더가 읽게 한다. 전체가 같이 갈라지는 것(erode)은 쓰지 않는다.
 func dry_look() -> void:
 	var m := material as ShaderMaterial
 	if m == null:
 		return
 	m.set_shader_parameter("path_dry", 1.0)
-	m.set_shader_parameter("left_all", clampf((life() - _t) / maxf(data.dry_head, 0.001), 0.0, 1.0))
 	m.set_shader_parameter("erode", 0.0)
+
+
+## 머리 그림: 마르는 동안은 세로로 나눠 주둥이 쪽부터 (같은 그림이라 그리기 호출은 그대로). 먹 테두리(rim)도 함께 걷힌다.
+func _head_art(on: Node2D, s: Vector2, col: Color, body: bool = true) -> void:
+	var dry := dries() and _t >= dry_from()
+	var parts := HEAD_PARTS if dry else 1
+	var px := data.head_tex.get_size()
+	var o := s * data.head_rim_size
+	for pass_rim: bool in [true, false]:
+		if (data.head_rim.a <= 0.0) if pass_rim else not body:
+			continue
+		var r := Rect2(Vector2(-s.x * data.head_neck - (o.x - s.x) * 0.5, -o.y * 0.5), o) if pass_rim else Rect2(Vector2(-s.x * data.head_neck, -s.y * 0.5), s)
+		for k in parts:
+			var left := head_left((k + 0.5) / parts) if dry else 1.0
+			var c := Color(data.head_rim, data.head_rim.a * col.a * left * left) if pass_rim else inked(col, left)
+			on.draw_texture_rect_region(data.head_tex, Rect2(r.position + Vector2(r.size.x * k / parts, 0.0), Vector2(r.size.x / parts, r.size.y)),
+				Rect2(px.x * k / parts, 0.0, px.x / parts, px.y), c)
 
 
 ## col에 남은 먹을 싣는다 (셰이더 path_dry가 파랑을 되돌린다).
@@ -142,7 +168,7 @@ static func inked(col: Color, left: float) -> Color:
 
 func life() -> float:
 	if data.dry_time > 0.0:
-		return data.sweep_time + data.dry_time + linger
+		return data.sweep_time + data.dry_hold + data.dry_time + linger
 	if edge_fit:  # 짙은 채로 오래 남지 않게: 끝에서 문 뒤 꼬리부터 바로 마른다 (31이 옅어져 안 보이던 때와 같게)
 		return data.sweep_time * 1.6 + 0.08 + linger
 	return data.sweep_time * (1.0 + data.body_len) + data.fade_time + linger
@@ -219,7 +245,7 @@ func _draw() -> void:
 	var hb := body_p()
 	var span := minf(data.body_len, body_keep) if body_keep > 0.0 else data.body_len
 	var dry := dries()
-	var tail := maxf((minf(hb, 1.0) if dry else hb) - span, 0.0)  # 마르는 용: 꼬리는 그은 자리에 머물러 마른다
+	var tail := maxf((minf(hb, 1.0) if dry else hb) - span, 0.0)  # 마르는 용: 꼬리는 그은 자리에 머문다 (머리 쪽에서만 마른다)
 	var end_k := END_RUN if dry else 1.0  # 부채 끝을 지난 길의 비늘 길이 몫
 	var far := minf(hb, 1.0) + maxf(hb - 1.0, 0.0) * end_k
 	var col := Color(data.tint, _alpha())
@@ -266,9 +292,5 @@ func _heads(on: Node2D, up: bool) -> void:
 		on.draw_set_transform(at, tan.angle() - data.head_angle * side, Vector2(1.0, side))
 		var s := data.head_size * _size() * lerpf(0.5, 1.0, clampf(h / maxf(data.rise, 0.001), 0.0, 1.0))
 		s *= maxf(data.head_min_w / maxf(s.x, 1.0), 1.0) if data.head_min_w > 0.0 and h >= data.rise else 1.0
-		if data.head_rim.a > 0.0:  # 먹 테두리 먼저
-			var o := s * data.head_rim_size
-			on.draw_texture_rect(data.head_tex, Rect2(Vector2(-s.x * data.head_neck - (o.x - s.x) * 0.5, -o.y * 0.5), o), false,
-				Color(data.head_rim, data.head_rim.a * _alpha()))
-		on.draw_texture_rect(data.head_tex, Rect2(Vector2(-s.x * data.head_neck, -s.y * 0.5), s), false, col)
+		_head_art(on, s, col)
 		on.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
