@@ -34,7 +34,7 @@ msgid "솟는 땅이 졸병을 민다"
 msgstr "Earth sweeps grunts back"
 
 msgid "깨진 땅이 물결처럼 번지며\n졸병을 바깥으로 밀어낸다"
-msgstr "Broken ground rolls outward,\nsweeping soldiers away"
+msgstr "Broken ground rolls outward,\nsweeping grunts away"
 
 msgid "정복자의 일격 · 깊은 옥새"
 msgstr "Conqueror's Blow · Deep Seal"
@@ -1130,7 +1130,7 @@ msgid "풀벌레 · 한 놈 물기"
 msgstr "Swarm · Single Prey"
 
 msgid "벌레가 모두 한 적만 물고\n작은 나비가 몰려가 문다"
-msgstr "All critters bite one enemy,\nand small butterflies swarm it"
+msgstr "All insects bite the same foe,\nand small butterflies swarm it"
 
 msgid "화폭 · 긴 가둠"
 msgstr "Scroll · Long Hold"
@@ -1267,14 +1267,8 @@ msgstr "Thicker"
 msgid "더 크게"
 msgstr "Bigger"
 
-msgid "더 멀리"
-msgstr "Farther"
-
 msgid "세 번 더"
 msgstr "3 more"
-
-msgid "한 획 더"
-msgstr "One more stroke"
 
 msgid "더 빨리"
 msgstr "Faster"
@@ -1439,7 +1433,7 @@ msgid "그늘이 남는다"
 msgstr "The shade lingers"
 
 msgid "한 마리 더"
-msgstr "1 more critter"
+msgstr "1 more insect"
 
 msgid "더 물기"
 msgstr "More Bites"
@@ -1539,7 +1533,7 @@ msgid "벽력돌파 · 꽂히는 벼락"
 msgstr "Bolt Rush · Final Bolt"
 
 msgid "길에 남은 벼락이 몰려와\n가장 센 적에게 꽂힌다"
-msgstr "The lingering bolt gathers\nand strikes the toughest foe"
+msgstr "The lingering bolt gathers\nand strikes the strongest foe"
 
 msgid "벼락이 옆 적에게 튄다"
 msgstr "Bolts jump to others"
@@ -1628,7 +1622,7 @@ msgid "가둔 적에 꽃이 터진다"
 msgstr "Plum bursts on captives"
 
 msgid "화폭이 닫히는 순간\n큰 매화가 피어 가둔 적을 친다"
-msgstr "When the scroll closes,\na great plum blooms\nand strikes the captives"
+msgstr "As the scroll closes, a great plum\nblooms and strikes the captives"
 
 msgid "먹에서 난 나비"
 msgstr "Ink Butterfly"
