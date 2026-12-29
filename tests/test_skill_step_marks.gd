@@ -154,7 +154,7 @@ func test_marks_keep_clear_of_the_neighbours() -> void:
 func test_names_and_hints_do_not_touch_their_neighbours() -> void:
 	var font := UiStyle.BODY_FONT
 	var w := func(s: String, hint: bool) -> float:
-		var px := SkillButtonDrawer.hint_px() if hint else SkillButtonDrawer.word_px(font, s)
+		var px := UiStyle.NOTE_PX if hint else SkillButtonDrawer.word_px(font, s)
 		return font.get_string_size(Loc.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x if s != "" else 0.0
 	for lang: String in [Loc.KO, Loc.EN]:
 		Loc.apply(lang)

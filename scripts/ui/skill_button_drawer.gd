@@ -111,17 +111,12 @@ static func _draw_status(canvas: CanvasItem, controller: TouchController, sc: Sk
 		var names := name_lines(font, def.display_name)
 		for n in names.size():
 			_word(canvas, font, c + Vector2(0, -edge - 8 - (names.size() - 1 - n) * NAME_LINE), names[n], 0.95, word_px(font, names[n]))
-		_word(canvas, font, c + Vector2(0, maxf(edge + 20.0, r + HINT_DROP)), hint, 0.8, hint_px())
+		_word(canvas, font, c + Vector2(0, maxf(edge + 20.0, r + HINT_DROP)), hint, 0.8)
 
 
 ## 순수: 이름을 단추 칸 안에서 두 줄까지 나눈 것 (맨 아래 줄이 단추 바로 위), 줄마다 글자 크기.
 static func name_lines(font: Font, s: String) -> PackedStringArray:
 	return UpgradeCards.wrap_lines(font, s, UiStyle.NOTE_PX, STATUS_GAP - 4.0, 2)
-
-
-## 손짓 글 크기: 영어는 Dash Strike와 Counter가 맞닿아서 이름의 가장 작은 크기로.
-static func hint_px() -> int:
-	return NAME_MIN if Loc.english else UiStyle.NOTE_PX
 
 
 static func word_px(font: Font, line: String) -> int:
