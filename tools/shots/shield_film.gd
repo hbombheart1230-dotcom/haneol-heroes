@@ -29,9 +29,7 @@ func _film(out: String, secs: float, mode: String, w: PackedStringArray) -> void
 	var p := main.get_node("Player") as Player
 	p.health.max = 99999
 	sp.active = true
-	sp.waves.index = int(w[2]) - 2
-	sp.waves.phase = WaveRunner.Phase.GAP
-	sp.waves._timer = 0.1
+	sp.waves._start(int(w[2]) - 1)  # 바로 시작 (구역 넘기 ZoneHop이 숨 고르기를 붙든다)
 	var tally := HideTally.new()
 	var n := -1
 	for f in 3600:
