@@ -29,8 +29,8 @@ static func leave(e: Enemy) -> void:
 
 
 static func fit(e: Enemy, rig: Node, k: float) -> void:
-	k = clampf(k, 0.0, 1.0)
-	if is_equal_approx(k, float(e.get_meta(UP, 0.0))):
+	k = 0.0 if k < 0.001 else minf(k, 1.0)  # 조금씩 빼다 남은 부스러기는 0으로
+	if k == float(e.get_meta(UP, 0.0)):
 		return
 	if k > 0.0:
 		e.set_meta(UP, k)
