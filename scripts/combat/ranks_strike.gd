@@ -101,11 +101,14 @@ static func spot(me: Vector2, boss: Vector2, axis: Vector2, mine: Vector3, body:
 	var low := DrawnApart.foot(mine, body)
 	var gap := DrawnApart.box(mine, body)
 	var mid := RanksPath.center(boss, mine, body)
+	var dirs := PackedVector2Array()  # 두 둘레가 같은 각들을 쓴다
+	var deg := -wide
+	while deg <= wide + 0.01:
+		dirs.append(axis.rotated(deg_to_rad(deg)) * reach)
+		deg += step
 	for k: float in [d.rank_in, d.rank_tip]:
-		var deg := -wide
-		while deg <= wide + 0.01:
-			var q := axis.rotated(deg_to_rad(deg)) * reach * k
-			deg += step
+		for u in dirs:
+			var q := u * k
 			if DrawnApart.worst((q - boss + low) / gap) < d.rank_strike:
 				continue
 			if me.distance_to(q) >= least:  # 걷는 길만으로 이미 더 멀다

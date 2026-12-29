@@ -17,6 +17,8 @@ static var members: Array[Enemy] = []
 static var bodies: Array[Enemy] = []
 ## 적 번호 → 자리 [앞 방향에서 각(라디안), 거리].
 static var _slots := {}
+## 대장이 아닌 큰 몸 둘의 가운데가 이만큼 (px) 넘게 떨어졌으면 그림이 절대 안 닿는다 (DrawnApart.apart ≥ 1): 짝마다 셈하기 전에 거른다.
+static var clear_px := INF
 static var _front := Vector2.ZERO
 static var _dealt := -INF
 static var _dealt_ids: Array = []
@@ -54,7 +56,9 @@ static func refresh(tree: SceneTree, hero: Node2D) -> void:
 	_roster = EnemySteer.roster
 	_tree = tree
 	bodies = []
-	bodies.assign(CommanderSpacing.bigs(tree).filter(func(e: Enemy) -> bool: return not EnemyClones.is_decoy(e)))  # 분신은 차례·자리를 안 갖는다
+	var bigs := CommanderSpacing.bigs(tree)
+	clear_px = _clear_px(bigs)  # 분신도 벌어지는 셈을 부르므로 거르기 전에
+	bodies.assign(bigs.filter(func(e: Enemy) -> bool: return not EnemyClones.is_decoy(e)))  # 분신은 차례·자리를 안 갖는다
 	members = []
 	members.assign(bodies.filter(CommanderSpacing.spaces))
 	CommanderTurn.watch(members, now, fresh, gap)
@@ -310,6 +314,17 @@ static func ahead(o: Enemy) -> Vector2:
 	return o.global_position + o.velocity * CommanderSpacing.data().boss_ahead
 
 
+static func _clear_px(bigs: Array[Enemy]) -> float:
+	var most := Vector2.ZERO
+	var low := 0.0
+	for e in bigs:
+		if not e.data.is_boss:
+			var b := DrawnApart.body_of(e)
+			most = most.max(Vector2(b.x, b.y))
+			low = maxf(low, absf(b.z - b.y * 0.5))
+	return Vector2(most.x, most.y + low * 2.0).length() * 1.02  # 32비트 셈의 끝자리 여유
+
+
 static func _all_live() -> bool:
 	for e: Variant in bodies:
 		if not is_instance_valid(e):
@@ -318,12 +333,14 @@ static func _all_live() -> bool:
 
 
 ## 다른 큰 몸 그림까지 가장 가까운 정도 (DrawnApart.apart, 1 이상 = 안 덮임).
-static func nearest(e: Enemy) -> float:
+## limit보다 먼 것은 얼마나 먼지 안 잰다 (INF).
+static func nearest(e: Enemy, limit: float) -> float:
 	var least := INF
+	var cut := INF if e.data.is_boss else pow(clear_px * limit, 2.0)
 	var mine := DrawnApart.body_of(e)
 	var me := e.global_position
 	for o in bodies:
-		if is_instance_valid(o) and o != e and o.is_inside_tree():
+		if is_instance_valid(o) and o != e and o.is_inside_tree() and (o.data.is_boss or me.distance_squared_to(o.global_position) <= cut):
 			least = minf(least, DrawnApart.apart(me - o.global_position, mine, DrawnApart.body_of(o)))
 	return least
 
@@ -331,7 +348,7 @@ static func nearest(e: Enemy) -> float:
 ## 지금 다른 적장과 많이 겹쳐 있나 (타원 k배 안).
 static func crowded(e: Enemy, k: float) -> bool:
 	if BossRanks.on(members):
-		return nearest(e) < k
+		return nearest(e, k) < k
 	for o in bodies:
 		if o != e and is_instance_valid(o) and o.is_inside_tree() and ((e.global_position - o.global_position) / gap_of(e, o)).length() < k:
 			return true
