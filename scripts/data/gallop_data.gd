@@ -23,15 +23,18 @@ extends Resource
 ## 돌아서기: 볼 쪽이 turn_from도 넘게 어긋나면 turn_to도까지, 초마다 step_turn_deg도, step_speed px/s의 작은 걸음으로.
 @export var turn_from: float = 24.0
 @export var turn_to: float = 7.0
-@export var step_turn_deg: float = 230.0
+@export var step_turn_deg: float = 250.0
 @export var step_speed: float = 110.0
 ## 중장이 서러 가는 걸음 (제 빠르기 배율).
-@export var walk_mult: float = 1.25
-## 중장은 영웅에서 stand_px ± 이만큼 안이고 clear_px 안에 다른 큰 몸이 없으면, 정해진 자리까지 돌아가지 않고 거기 선다 (대장전은 제 자리까지).
+@export var walk_mult: float = 1.4
+## 영웅 곁에서 걸어 나갈 때 적어도 벌리는 px (돌진), 칼은 제 닿는 거리의 이 몫.
+@export var near_px: float = 225.0
+@export var near_melee: float = 0.85
+## 중장은 영웅에서 stand_px + 이만큼 안이고 clear_px 안에 다른 큰 몸이 없으면, 정해진 자리까지 돌아가지 않고 거기 선다 (대장전은 제 자리까지).
 @export var settle_px: float = 50.0
 @export var clear_px: float = 230.0
 ## 영웅이 crowd_px 안에 이만큼(초) 붙어 있으면 걸어 나가기를 그만두고 그 자리에서 맞선다.
-@export var crowd_px: float = 200.0
+@export var crowd_px: float = 150.0
 @export var crowd_sec: float = 1.3
 ## 걷는 중 머리 돌리기 (°/s)와 빨라지기 (px/s²).
 @export var walk_turn_deg: float = 190.0

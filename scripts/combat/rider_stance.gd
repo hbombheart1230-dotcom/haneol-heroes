@@ -98,7 +98,7 @@ func go(e: Enemy, v: Vector2, p: Node2D, d: GallopData, own: float, urged: bool)
 ## 여기서 서도 되나: 치러 들어가는 길이 아니고, 서는 거리 안이고, 곁에 다른 큰 몸이 없다. 대장전은 제 자리(BossRanks)까지, 남의 돌진 앞에서는 비킨다.
 func settled(e: Enemy, p: Node2D, d: GallopData) -> bool:
 	var dist := e.global_position.distance_to(p.global_position)
-	var near := d.crowd_px if standing else d.stand_px - d.settle_px  # 한번 서면 (돌아서며 조금 다가왔어도) 영웅이 붙기 전까지 그 자리
+	var near := d.crowd_px if standing else room(e, d)  # 한번 서면 (돌아서며 조금 다가왔어도) 영웅이 붙기 전까지 그 자리
 	if CommanderEngage.going_in(e) or not in_view(e) or dist > d.stand_px + d.settle_px or dist < near or BossRanks.on(CommanderFormation.members) \
 			or CommanderFormation.rush_orbit(e) != Vector2.ZERO:
 		return false
@@ -106,6 +106,11 @@ func settled(e: Enemy, p: Node2D, d: GallopData) -> bool:
 		if o != e and is_instance_valid(o) and o.global_position.distance_to(e.global_position) < d.clear_px:
 			return false
 	return true
+
+
+## 걸어 나갈 때 적어도 이만큼은 벌린다: 돌진은 달릴 길이 있게, 칼은 서 있다가 그 자리에서 칠 수 있게.
+static func room(e: Enemy, d: GallopData) -> float:
+	return d.near_px if e.attack.data.kind == EnemyAttackData.Kind.CHARGE else minf(e.attack.data.trigger_range * d.near_melee, d.near_px)
 
 
 ## 돌진을 시작할 수 있는 만큼 화면 안인가 (PocketGuard.shot_ok의 문턱보다 몸 하나쯤 안쪽: 문턱에 서서 못 치는 일이 없게).
@@ -187,7 +192,8 @@ static func busy_velocity(e: Enemy) -> Vector2:
 	var s := of(e)
 	s.leave()
 	s._at = EnemyAttack.now_sec()
-	s.speed = 0.0
+	if a.state != EnemyAttack.State.RECOVER or e.is_charging():
+		s.speed = 0.0
 	s._waited = 0.0
 	s._crowded = 0.0
 	s.ripe = false
@@ -198,7 +204,13 @@ static func busy_velocity(e: Enemy) -> Vector2:
 		return Vector2.INF if a.data.kind != EnemyAttackData.Kind.CHARGE or a.walkup_px != 0.0 else Vector2.ZERO
 	var dt := e.get_physics_process_delta_time()
 	s.stopped += dt
-	return s.turn(EnemySteer.dir_to_target(e), dt, d) if s.stopped >= d.brace_sec else Vector2.ZERO
+	if s.stopped < d.brace_sec:
+		return Vector2.ZERO
+	var to := EnemySteer.dir_to_target(e)
+	if e.data.stance and s.heading.dot(to) < 0.0 and e.target and e.global_position.distance_to(e.target.global_position) < d.near_px and in_view(e):
+		s.speed = move_toward(s.speed, CommanderMovesActs.own_speed(e) * d.walk_mult, d.walk_accel * dt)  # 영웅을 지나쳤다: 돌아섰다 다시 등지지 않고 가던 쪽으로 걸어 나간 뒤 한 번에 돌아선다
+		return s.heading * s.speed
+	return s.turn(to, dt, d)
 
 
 ## 몸이 볼 쪽. 이 걸음이 안 도는 동안(영웅이 쓰러짐·필살 앞 고요 등)은 ZERO: 옆으로 미끄러져 보이지 않게. busy = 공격 중 (예고·돌진은 겨눈 쪽). 기마가 아니면 ZERO.
