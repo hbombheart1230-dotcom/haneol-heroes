@@ -5,6 +5,7 @@ extends RefCounted
 ## 배·먼지·흰 연기·닿은 자리는 몸 층(적·영웅 아래), 포구 불·먹 연기는 위 층 (영웅·적장 둘레와 붉은 예고 위는 아래 층).
 
 const CLEAR := 40.0  ## 물러난 배가 화면 밖으로 더 나가는 px (기운 뱃머리 몫)
+const FAR := 450.0  ## 물러날 때 더 갈 수 있는 px. 영웅이 이보다 멀리 배를 지나쳐 갔으면 화면을 가로질러 쫓지 않고 옅어지며 떠난다
 ## 크기·비킴을 하나하나 다르게 (고른 줄무늬로 보이지 않게).
 const UNEVEN: Array[float] = [1.0, 0.85, 1.18, 0.78, 1.1, 0.72, 1.2, 0.9]
 
@@ -22,6 +23,7 @@ var _hulls: Array[Transform2D] = []  # 땅의 자리 → 배마다 그림 몫 (�
 var _hulls_at := Rect2()
 var _homes: Dictionary = {}  # 배 번호 → 들어오기 시작한 때의 화면 (그 뒤로 안 바뀐다)
 var _away := PackedFloat32Array()  # 배마다 물러날 때 더 가는 거리 px (늘기만 한다)
+var _faint := PackedFloat32Array()  # 배마다 옅어지며 떠나는 몫 (0~1, 늘기만 한다)
 var _marks: Dictionary = {}  # 배가 물러나며 긁은 먼지의 자리 (한 번 정하면 그대로)
 
 
@@ -41,6 +43,8 @@ func reset(now: Rect2, warn_time: float) -> void:
 	_marks.clear()
 	_away.resize(d.count())
 	_away.fill(0.0)
+	_faint.resize(d.count())
+	_faint.fill(0.0)
 
 
 ## 그리기 앞에 한 번: 지금 화면. 막 들어오는 배는 여기서 땅에 자리를 잡고, 물러나는 배는 지금 화면 밖까지 갈 거리를 잰다.
@@ -55,8 +59,10 @@ func follow(now: Rect2) -> void:
 			var side := float(d.side[i])
 			var edge := now.end.x if side > 0.0 else now.position.x
 			var past := (now.position.x if side > 0.0 else now.end.x)
+			var need := (edge - tip) * side + CLEAR
+			_faint[i] = maxf(_faint[i], smoothstep(FAR - 150.0, FAR, need))
 			if (tip + side * size_at(i).x - past) * side > 0.0:  # 영웅이 배를 다 지나쳐 가 배가 화면 반대쪽에 있으면 그대로
-				_away[i] = maxf(_away[i], (edge - tip) * side + CLEAR)
+				_away[i] = maxf(_away[i], minf(need, FAR))
 
 
 ## 배 i가 자리 잡은 화면 (아직이면 지금 화면).
@@ -104,6 +110,11 @@ static func size_of(b: AllyBowsData, i: int, size: Vector2) -> Vector2:
 func frame(i: int, u: float, kick: float) -> Transform2D:
 	var out := clampf((u - d.leave.x) / maxf(d.leave.y - d.leave.x, 0.01), 0.0, 1.0)
 	return _stand(i, u, kick).translated(Vector2(d.side[i] * _away[i] * out * out, 0.0))
+
+
+## 배 i의 진하기: 화면 밖까지 물러날 수 없는 배만 떠나며 옅어진다.
+func shown(i: int, u: float) -> float:
+	return 1.0 - _faint[i] * smoothstep(0.35, 1.0, (u - d.leave.x) / maxf(d.leave.y - d.leave.x, 0.01))
 
 
 func _stand(i: int, u: float, kick: float) -> Transform2D:
@@ -160,9 +171,10 @@ func ships() -> void:
 		var size := size_at(i)
 		var box := Rect2(-size * Vector2(1.0, 0.5), size)
 		var xf := frame(i, u, kick_of(i, u))
+		var veil := Color(1, 1, 1, shown(i, u))
 		for drop in d.shadow_drop:
-			_q.add(xf.translated(Vector2(0, size.y * drop)), box, Rect2(0, 0, 1, 1), d.shadow)
-		_q.add(xf, box, Rect2(0, 0, 1, 1), d.wood)
+			_q.add(xf.translated(Vector2(0, size.y * drop)), box, Rect2(0, 0, 1, 1), d.shadow * veil)
+		_q.add(xf, box, Rect2(0, 0, 1, 1), d.wood * veil)
 	show.stamps += _q.flush(show._cv, d.tex)
 
 

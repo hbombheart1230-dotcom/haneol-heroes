@@ -267,7 +267,7 @@ func test_commander_hold_is_not_longer_than_before() -> void:
 		assert_float(act.gust_reach).override_failure_message(id).is_less_equal(420.0)
 
 
-## 사용자 12-29 "배가 고정되어 있는데 카메라 이동하면 둥둥 떠다녀서": 영웅이 어디로 달려도 선 배는 땅의 그 자리. 물러날 때는 지금 화면 밖까지 뒤로만 간다.
+## 사용자 12-29 "배가 고정되어 있는데 카메라 이동하면 둥둥 떠다녀서": 영웅이 어디로 달려도 선 배는 땅의 그 자리. 물러날 때는 지금 화면 밖까지 뒤로만 가고, 너무 멀면 옅어진다.
 func test_ships_stay_on_the_ground_while_the_hero_runs() -> void:
 	for id: String in ["hansan_crane_wing", "myeongnyang_anwi", "noryang_joint_fire"]:
 		for way: Vector2 in [Vector2.RIGHT, Vector2.LEFT, Vector2.UP]:
@@ -300,7 +300,7 @@ func test_ships_stay_on_the_ground_while_the_hero_runs() -> void:
 			for i in b.count():
 				var tip: float = last[i].x
 				var stern := tip + b.side[i] * bows.size_at(i).x
-				assert_bool(maxf(tip, stern) <= view.position.x or minf(tip, stern) >= view.end.x).override_failure_message("%s %s 배 %d: 화면 안에서 사라짐" % [id, way, i]).is_true()
+				assert_bool(bows.shown(i, b.leave.y) < 0.01 or maxf(tip, stern) <= view.position.x or minf(tip, stern) >= view.end.x).override_failure_message("%s %s 배 %d: 화면 안에서 사라짐" % [id, way, i]).is_true()
 			show.u = INF
 
 

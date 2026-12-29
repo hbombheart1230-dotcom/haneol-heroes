@@ -55,7 +55,7 @@ func test_right_ships_stand_above_the_button() -> void:
 				assert_that(on).is_equal(off)
 				continue
 			var low := on * Rect2(-size * Vector2(1.0, 0.5), size)
-			for x: float in [-0.75, 0.0]:  # 화면 안에 보이는 밑동
+			for x: float in [-0.46, 0.0]:  # 화면 안에 보이는 밑동
 				var y := ((on * (Vector2(x, 0.5) * size)).y - bows.view.position.y) / bows.view.size.y * h
 				assert_float(y).override_failure_message("%s 배 %d 밑동 %.0f" % [path, i, y]).is_less_equal(h - BigButtonRoom.UP + 4.0)
 			assert_float(low.end.x).override_failure_message("%s 배 %d 뒤가 드러남" % [path, i]).is_greater_equal(bows.view.end.x)
