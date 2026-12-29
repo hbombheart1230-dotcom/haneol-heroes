@@ -1,7 +1,7 @@
 class_name AllyBowsData
 extends Resource
 ## 뱃머리 포격 (35, 사용자 12-28 "그냥 맨땅에 뱃머리만 가장자리에 크게 나와서 포격해"): 화면 가장자리에서 판옥선 뱃머리만 크게 밀고 들어와 쏘고 물러난다 (AllyBows).
-## 배의 나머지는 화면 밖 땅에 그대로 서 있고 (영웅이 그쪽으로 달리면 보인다), 바닥은 판 그대로 (물 없음). 때 u는 AllyShow와 같다 (치는 순간 0).
+## 뱃머리 뒤는 마른 붓으로 그리다 만 듯 스러지고 (영웅이 그쪽으로 달려도 온 배가 서 있지 않게), 바닥은 판 그대로 (물 없음). 때 u는 AllyShow와 같다 (치는 순간 0).
 
 @export_group("배마다 (쏘는 차례)")
 @export var at: PackedVector2Array  ## 화면 안으로 들어온 길이(화면 폭 몫)와 높이 자리(화면 높이 몫, 가운데 0)
@@ -11,7 +11,7 @@ extends Resource
 @export var lean: PackedFloat32Array  ## 더 기운 각도(도)
 
 @export_group("뱃머리")
-@export var tex: Texture2D  ## 오른쪽을 보는 온 배 (오른쪽 끝이 뱃머리)
+@export var tex: Texture2D  ## 오른쪽을 보는 뱃머리 (왼쪽은 결을 따라 스러진다, tools/art/pack_ship_bow.py)
 @export var tall: float = 0.33  ## 화면 높이 몫
 @export var push_time: float = 0.5  ## 밀고 들어오는 시간
 @export var push_over: float = 1.5  ## 멈출 때 앞으로 밀렸다 서는 세기
@@ -27,10 +27,10 @@ extends Resource
 @export var dust_tex: Texture2D  ## 왼쪽이 굵고 오른쪽으로 흩어지는 흙먼지 획
 @export var dust: Vector3 = Vector3(230, 78, 0.45)  ## 길이·폭(px), 걷히는 시간(초)
 @export var dust_color: Color = Color(0.86, 0.79, 0.68, 0.85)
-@export var keel: PackedVector2Array = PackedVector2Array([Vector2(0.9695, 0.8), Vector2(0.9022, 0.94), Vector2(0.8045, 0.985), Vector2(0.6945, 0.99)])  ## 그림에서 땅에 닿는 밑동 (0~1)
+@export var keel: PackedVector2Array = PackedVector2Array([Vector2(0.9583, 0.8), Vector2(0.8667, 0.94), Vector2(0.7333, 0.985), Vector2(0.5833, 0.99)])  ## 그림에서 땅에 닿는 밑동 (0~1)
 
 @export_group("포구")
-@export var guns: PackedVector2Array = PackedVector2Array([Vector2(0.854, 0.68), Vector2(0.9627, 0.629)])  ## 그림 안 포구 구멍 (0~1)
+@export var guns: PackedVector2Array = PackedVector2Array([Vector2(0.8008, 0.68), Vector2(0.9492, 0.629)])  ## 그림 안 포구 구멍 (0~1)
 @export var barrel: Vector2 = Vector2(1.0, 0.12)  ## 그림 안 포신이 보는 쪽
 @export var flame_tex: Texture2D  ## 붓 불꽃
 @export var flame_uv: Rect2 = Rect2(0.62, 0, -0.62, 1)  ## 쓰는 자리 (거울: 가는 쪽이 포구에)

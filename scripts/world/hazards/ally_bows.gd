@@ -23,6 +23,7 @@ var _hulls: Array[Transform2D] = []  # 땅의 자리 → 배마다 그림 몫 (�
 var _hulls_at := Rect2()
 var _homes: Dictionary = {}  # 배 번호 → 들어오기 시작한 때의 화면 (그 뒤로 안 바뀐다)
 var _away := PackedFloat32Array()  # 배마다 물러날 때 더 가는 거리 px (늘기만 한다)
+var _left := PackedFloat32Array()  # 배마다 물러나기 시작한 때 (영웅이 올라오면 앞당겨진다)
 var _faint := PackedFloat32Array()  # 배마다 옅어지며 떠나는 몫 (0~1, 늘기만 한다)
 var _marks: Dictionary = {}  # 배가 물러나며 긁은 먼지의 자리 (한 번 정하면 그대로)
 
@@ -45,6 +46,8 @@ func reset(now: Rect2, warn_time: float) -> void:
 	_away.fill(0.0)
 	_faint.resize(d.count())
 	_faint.fill(0.0)
+	_left.resize(d.count())
+	_left.fill(d.leave.x)
 
 
 ## 그리기 앞에 한 번: 지금 화면. 막 들어오는 배는 여기서 땅에 자리를 잡고, 물러나는 배는 지금 화면 밖까지 갈 거리를 잰다.
@@ -54,7 +57,10 @@ func follow(now: Rect2) -> void:
 		if not _homes.has(i) and show.u + warn >= d.late[i]:
 			_homes[i] = now
 			_hulls.clear()
-		if show.u > d.leave.x:
+		if show.u < _left[i] and show.u >= _done(i) and _hero_on(i):
+			_left[i] = show.u
+			_hulls.clear()
+		if show.u > _left[i]:
 			var tip := _stand(i, d.leave.y, 0.0).origin.x
 			var side := float(d.side[i])
 			var edge := now.end.x if side > 0.0 else now.position.x
@@ -63,6 +69,31 @@ func follow(now: Rect2) -> void:
 			_faint[i] = maxf(_faint[i], smoothstep(FAR - 150.0, FAR, need))
 			if (tip + side * size_at(i).x - past) * side > 0.0:  # 영웅이 배를 다 지나쳐 가 배가 화면 반대쪽에 있으면 그대로
 				_away[i] = maxf(_away[i], minf(need, FAR))
+
+
+## 배 i가 제 포를 다 쏘고 되밀림도 끝난 때.
+func _done(i: int) -> float:
+	var last := d.late[i] + d.push_time - warn
+	for s: Array in shots:
+		if s[0] == i:
+			last = maxf(last, s[2] + d.recoil.y)
+	return last
+
+
+## 영웅의 몸이 뱃머리 그림에 걸쳤나 (스러지는 뒤쪽은 뺀다).
+func _hero_on(i: int) -> bool:
+	var host: Node = show.ev.host
+	var hero := MetaRef.valid(host.player) as Node2D if host else null
+	if hero == null:
+		return false
+	var size := size_at(i)
+	var box := frame(i, show.u, 0.0) * Rect2(-size * Vector2(0.7, 0.42), size * Vector2(0.7, 0.84))
+	return box.intersects(Rect2(hero.global_position - Vector2(30.0, 110.0), Vector2(60.0, 110.0)))
+
+
+## 배 i의 때: 일찍 물러난 배는 물러나는 만큼 앞서 간다.
+func when(i: int, u: float) -> float:
+	return u if u <= _left[i] else u - _left[i] + d.leave.x
 
 
 ## 배 i가 자리 잡은 화면 (아직이면 지금 화면).
@@ -109,12 +140,13 @@ static func size_of(b: AllyBowsData, i: int, size: Vector2) -> Vector2:
 ## 배 i의 그림이 놓이는 틀: 원점 = 뱃머리 끝, x = 뱃머리 쪽 (왼쪽 배는 +x, 오른쪽 배는 거울).
 func frame(i: int, u: float, kick: float) -> Transform2D:
 	var out := clampf((u - d.leave.x) / maxf(d.leave.y - d.leave.x, 0.01), 0.0, 1.0)
+	u = when(i, u)
 	return _stand(i, u, kick).translated(Vector2(d.side[i] * _away[i] * out * out, 0.0))
 
 
 ## 배 i의 진하기: 화면 밖까지 물러날 수 없는 배만 떠나며 옅어진다.
 func shown(i: int, u: float) -> float:
-	return 1.0 - _faint[i] * smoothstep(0.35, 1.0, (u - d.leave.x) / maxf(d.leave.y - d.leave.x, 0.01))
+	return 1.0 - _faint[i] * smoothstep(0.35, 1.0, (when(i, u) - d.leave.x) / maxf(d.leave.y - d.leave.x, 0.01))
 
 
 func _stand(i: int, u: float, kick: float) -> Transform2D:
@@ -136,10 +168,12 @@ func covers(p: Vector2) -> bool:
 		_hulls.clear()
 		_hulls_at = view
 		for i in d.count():
+			if _left[i] < d.leave.x:
+				continue  # 먼저 떠난 배
 			_hulls.append((frame(i, d.leave.x, 0.0) * Transform2D(0.0, size_at(i), 0.0, Vector2.ZERO)).affine_inverse())
 	for h in _hulls:
 		var q := h * p + Vector2(1.0, 0.5)
-		if q.x < 0.97 and q.y > 0.12 and q.y < 0.97:
+		if q.x > 0.2 and q.x < 0.97 and q.y > 0.12 and q.y < 0.97:
 			return true
 	return false
 
@@ -168,6 +202,8 @@ func ships() -> void:
 	order.sort_custom(func(a: int, b: int) -> bool: return d.at[a].y < d.at[b].y)
 	_q.open()
 	for i: int in order:
+		if when(i, u) >= d.leave.y:
+			continue
 		var size := size_at(i)
 		var box := Rect2(-size * Vector2(1.0, 0.5), size)
 		var xf := frame(i, u, kick_of(i, u))
@@ -187,7 +223,7 @@ func ground() -> void:
 		var size := size_at(i)
 		for k in c * 4:
 			var leaving := k >= c * 3
-			var born := d.leave.x + 0.05 * (k - c * 3) if leaving else d.late[i] - warn + d.push_time * (0.15 + 0.06 * k)
+			var born := _left[i] + 0.05 * (k - c * 3) if leaving else d.late[i] - warn + d.push_time * (0.15 + 0.06 * k)
 			var t := (u - born) / d.dust.z
 			if t < 0.0 or t >= 1.0:
 				continue
