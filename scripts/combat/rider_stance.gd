@@ -13,6 +13,7 @@ var speed := 0.0
 var standing := false
 var stood := 0.0  ## 선 지 (초)
 var need := 1.0  ## 이번에 서 있을 초
+var ripe := false  ## 이번 공격 앞에 서서 노려보기를 마쳤나 (공격하면 다시)
 var turning := false
 var stopped := INF  ## 돌진이 멎은 지 (초)
 var _waited := 0.0  ## 칠 때가 됐는데 서느라 미룬 초
@@ -43,7 +44,7 @@ static func holds_back(e: Enemy) -> bool:
 	if e.data == null or e.data.stance == null:
 		return false
 	var s := of(e)
-	return e.attack.data.kind == EnemyAttackData.Kind.CHARGE or not s.standing or s.stood < s.need
+	return e.attack.data.kind == EnemyAttackData.Kind.CHARGE or not s.ripe
 
 
 ## 중장의 걸음 맨 끝 (CommanderMoves.tick): v = 하던 대로 정한 걸음. 기마가 아니면 그대로.
@@ -63,6 +64,8 @@ static func walk(e: Enemy, v: Vector2, p: Player) -> Vector2:
 func go(e: Enemy, v: Vector2, p: Node2D, d: GallopData, own: float, urged: bool) -> Vector2:
 	var dt := e.get_physics_process_delta_time()
 	var to := (p.global_position - e.global_position).normalized()
+	if e.attack.is_chaining():  # 이어지는 공격: 걸어 물러나지 않고 그 자리에서 돌아선다
+		v = Vector2.ZERO
 	var out := step(v, to, dt, d, own, urged, e._seed_id() + e.attack.windup_serial * 7)
 	gate(e.attack, to, dt, d)
 	return out
@@ -79,6 +82,7 @@ func step(v: Vector2, to: Vector2, dt: float, d: GallopData, own: float, urged: 
 	var k := v.length() / maxf(own, 1.0)
 	if standing:
 		stood += dt
+		ripe = ripe or stood >= need
 		if k < d.go_from or (stood < need and not urged):
 			return turn(to, dt, d)
 		leave()
@@ -116,12 +120,13 @@ func leave() -> void:
 	stood = 0.0
 
 
-## 돌진은 서서 노려본 뒤, 줄이 맞을 때 (이어 달리는 돌진은 돌아서기만 하면). wait_max초를 넘겨 미루지는 않는다.
+## 첫 공격은 서서 노려본 뒤, 돌진은 줄까지 맞을 때 (이어지는 공격은 돌아서기만 하면). wait_max초를 넘겨 미루지는 않는다.
 func gate(a: EnemyAttack, to: Vector2, dt: float, d: GallopData) -> void:
-	if a.state != EnemyAttack.State.READY or a.data.kind != EnemyAttackData.Kind.CHARGE:
+	if a.state != EnemyAttack.State.READY:
 		return
+	var rush := a.data.kind == EnemyAttackData.Kind.CHARGE
 	var lined := absf(rad_to_deg(heading.angle_to(to))) <= d.align_deg
-	if lined and (a.is_chaining() or (standing and stood >= need)):
+	if (lined or not rush) and (a.is_chaining() or (ripe and (standing or not rush))):
 		_waited = 0.0
 		return
 	_waited += dt if a._cooldown <= 0.0 else 0.0
@@ -139,6 +144,7 @@ static func busy_velocity(e: Enemy) -> Vector2:
 	s.leave()
 	s.speed = 0.0
 	s._waited = 0.0
+	s.ripe = false
 	if a.data.kind != EnemyAttackData.Kind.CHARGE or a.state == EnemyAttack.State.WINDUP or e.is_charging() or e.charge_run != null:
 		s.heading = a.aim_dir
 		s.stopped = 0.0 if a.data.kind == EnemyAttackData.Kind.CHARGE and a.state == EnemyAttack.State.RECOVER else INF
