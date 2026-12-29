@@ -20,11 +20,12 @@ var _tree: SceneTree
 var _p: Player
 var _n := 0
 var _s := {"t": 0.0, "t1": 0.0, "pile": 0.0, "scene": 0.0, "bm": 0.0, "mm": 0.0, "bm_front": 0.0, "bm_back": 0.0, "b_tell": 0.0, "b_rec": 0.0, "b_wait": 0.0,
-	"room": 0.0, "other": 0.0, "none": 0.0, "rule_ok": 0.0, "grunt": 0.0,
+	"tell": 0.0, "tell_e": 0.0, "swing": 0.0, "side_t": 0.0, "room": 0.0, "other": 0.0, "none": 0.0, "rule_ok": 0.0, "grunt": 0.0,
 	"d_all": 0.0, "d_off": 0.0, "d_tell": 0.0, "d_rec": 0.0, "d_hit": 0.0, "d_walk": 0.0, "d_stand": 0.0, "d_brk": 0.0, "d_brk_walk": 0.0,
 	"m_hit": 0.0, "m_beside": 0.0, "m_ticket": 0.0, "m_slot": 0.0, "m_free": 0.0, "slot_bad": 0.0, "b_into": 0.0,
 	"s_charge": 0.0, "s_enter": 0.0, "s_beat": 0.0, "s_tell": 0.0, "s_roar": 0.0}
 var _who := {}
+var _was := {}  # 큰 몸 번호 → [예고 번호, 공격 상태] (tell = 대장 아닌 큰 몸이 예고를 시작한 수, tell_e = 그 가운데 정예, swing = 휘두른 수, side_t = 화면에 있던 마리초)
 var _pairs := {}  # 겹친 짝: "대장 하던 일 + 큰 몸 하던 일" → 초 (bm·mm 한 틱에 하나씩이라 더하면 bm·mm)
 
 
@@ -86,6 +87,14 @@ func _tick() -> void:
 	_s["d_all"] += away.size() * dt
 	_s["d_off"] += away.size() * dt
 	for e in bigs:
+		if e != boss:
+			var was: Array = _was.get(e.get_instance_id(), [e.attack.windup_serial, e.attack.state])
+			_was[e.get_instance_id()] = [e.attack.windup_serial, e.attack.state]
+			var n := float(e.attack.windup_serial - int(was[0]))
+			_s["tell"] += n
+			_s["tell_e"] += n if e.data.is_elite else 0.0
+			_s["swing"] += float(e.attack.state == EnemyAttack.State.RECOVER and int(was[1]) == EnemyAttack.State.WINDUP)
+			_s["side_t"] += dt
 		if CommanderSpacing.yields(e):
 			_does(e, boss, dt)
 	var rects := {}
@@ -183,7 +192,7 @@ func _note(boss: Enemy, m: Enemy, half: Vector2, rects: Dictionary, dt: float) -
 		how = "m_hit"
 	elif m.has_meta(BossEscortWalk.BESIDE) and EnemyAttack.now_sec() < float((m.get_meta(BossEscortWalk.BESIDE) as Array)[2]):
 		how = "m_beside"
-	elif CommanderEngage.holder() == me:
+	elif CommanderEngage.has_ticket(m):
 		how = "m_ticket"
 	elif CommanderFormation._slots.has(me):
 		how = "m_slot"

@@ -23,6 +23,7 @@ static func reset() -> void:
 	_order = []
 	_at = -INF
 	_job = {}
+	RanksStrike.reset()
 
 
 ## 대장전 대형을 쓸 때인가: 켜져 있고 대장이 있다.
@@ -224,6 +225,9 @@ static func parting(e: Enemy) -> Vector2:
 		if not o.data.is_boss:
 			out += v
 			continue
+		if RanksStrike.pressing(e):  # 오래 못 닿아 곧장 들어가는 하나: 예전 사이 (발 자리 타원)만
+			from_boss += CommanderFormation.part_push(e.global_position - CommanderFormation.ahead(o), CommanderFormation.gap_of(e, o), tie)
+			continue
 		var at := CommanderFormation.ahead(o)
 		if v == Vector2.ZERO and landing(o) != Vector2.INF:  # 내닫는 대장: 지금 있는 데서도 비킨다
 			at = o.global_position
@@ -302,9 +306,11 @@ static func go_in(e: Enemy, p: Player, chase: Vector2, speed: float) -> Vector2:
 	var trigger := e.attack.data.trigger_range
 	if BossHush.keep_dist(e) > 0.0:
 		return walk(e, p, at, speed)
+	if RanksStrike.press(e, p):
+		return chase
 	if at.length() > trigger * CommanderSpacing.data().rank_in:
 		at = RanksStrike.spot_for(e, p, boss_of(CommanderFormation.members))
-		if at == Vector2.INF:  # 영웅이 큰 대장 품 안이라 겹치지 않고는 안 닿는다: 제자리에서 기다린다
+		if at == Vector2.INF:  # 영웅이 큰 대장 품 안이라 겹치지 않고는 안 닿는다: 제자리에서 기다린다 (오래면 RanksStrike.press)
 			return walk(e, p, place_of(e, p), speed)
 	var v := _way(e, p, at, speed * OffscreenCatchup.mult(e))
 	return v if v.length() > speed * 0.3 or e.global_position.distance_to(p.global_position) <= trigger else chase
@@ -317,7 +323,10 @@ static func step(e: Enemy, p: Player, chase: Vector2, speed: float) -> Vector2:
 	if e.has_meta(BossFrameStep.STEP) or BossChaseDash.velocity_of(e) != Vector2.INF or (e.brain and e.brain.sweep_left > 0.0):
 		return chase
 	var a := e.attack
-	var ready := a.state == EnemyAttack.State.READY and a.cooldown_left() <= CommanderMoves.data().engage_lead and not TellTurn.waiting(e) and not (e.brain and e.brain.on_ring)
+	if RanksStrike.stays(e, p):
+		e.set_meta(RanksStrike.GOING, [FightSense.now() + 0.3, e.global_position - p.global_position, -INF])  # 선 데서 1.12배까지 밀려나지 않게
+		return Vector2.ZERO
+	var ready := a.state == EnemyAttack.State.READY and RanksStrike.leaves(e, p, speed) and not TellTurn.waiting(e) and not (e.brain and e.brain.on_ring)
 	return go_in(e, p, chase, speed) if ready else CommanderFormation.walk(e, p, speed)
 
 
@@ -338,7 +347,7 @@ static func skirt(boss: Enemy, v: Vector2, speed: float) -> Vector2:
 
 ## 다른 큰 몸과 겹친 채로는 새 예고를 시작하지 않는다 (먼저 벌어진다, 길어야 rank_wait초). 적장은 CommanderTurn, 무사·중장·방패는 TellTurn이 묻는다.
 static func crowd_wait(e: Enemy) -> bool:
-	if not on(CommanderFormation.members) or not CommanderFormation.crowded(e, 0.95):
+	if not on(CommanderFormation.members) or RanksStrike.pressing(e) or not CommanderFormation.crowded(e, 0.95):
 		e.remove_meta(CROWD)
 		return false
 	var now := FightSense.now()
