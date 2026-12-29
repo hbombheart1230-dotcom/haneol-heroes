@@ -93,7 +93,7 @@ func _fight(id: String, mode: int, s: int, side: String) -> void:
 	_now += 10.0
 	var rng := RandomNumberGenerator.new()
 	rng.seed = s
-	seed(s)
+	FightRng.seed_run(s)  # 싸움 난수 줄까지 (전역 줄만 고정하면 개구리의 기술 고르기가 판마다 달랐다, 12-29)
 	var world := Node2D.new()
 	root.add_child(world)
 	var p := _hero(world)
