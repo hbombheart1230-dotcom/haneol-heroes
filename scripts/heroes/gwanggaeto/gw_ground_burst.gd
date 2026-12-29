@@ -1,8 +1,8 @@
 class_name GwGroundBurst
 extends Node2D
-## 금에서 터져 나오는 흙 (37, 사용자 "땅 솟아오르는건 아직도 영 이상하다"): 땅은 들어올리지 않는다. 벌어진 금에서 흙과 돌(나무 갑판은 나무 부스러기)이
+## 금에서 터져 나오는 흙 (37, 사용자 "땅 솟아오르는건 아직도 영 이상하다"): 땅은 들어올리지 않는다. 벌어진 금에서 흙과 돌이
 ## 붓 획처럼 치솟았다가 끝부터 부서져 떨어진다. 색은 그 자리 바닥색 (gw_ground_burst). 그물 하나, 그리기 하나, 몸 아래 층. 그림뿐, 판정은 부르는 쪽.
-## bunch = 솟는 바위: 적의 발밑에서 다섯 획, 하나만 높고 굵게 · along = 짝패 무너지는 땅: 판정의 판마다 두 획씩, 그 판이 때리는 때에 낮게.
+## bunch = 솟는 바위: 적의 발밑에서 다섯 획, 하나만 높고 굵게 · along = 짝패 무너지는 땅: 판정의 판마다 두 획씩, 그 판이 때리는 때에 낮게, 마지막 박자의 큰 획 둘만 적의 머리 위로.
 ## 획은 셀 수 있을 만큼만 (메인 12-29 "디테일"): 금 · 옥새 · 먼지의 모습과 양은 그대로 둔다.
 
 const SHADER := preload("res://shaders/gw_ground_burst.gdshader")
@@ -19,6 +19,7 @@ const EACH := 2      ## 짝패: 판 하나에 획 수 (판 다섯)
 const LOW := 150.0   ## 짝패: 획의 키와 너비 (px)
 const BROAD := 80.0
 const BEAT_SIZE: Array[float] = [0.8, 0.95, 1.15]  ## 박자마다 커진다 (판정의 판과 같은 차례)
+const LAST := Vector2(330.0, 118.0)  ## 마지막 박자의 두 판: 큰 획 하나씩만 적의 머리 위로 (키, 너비 px)
 
 var life := GONE + 0.1
 var _t := 0.0
@@ -94,7 +95,9 @@ static func field_strokes(reach: float, from: Vector2, plates: Array[BrokenGroun
 					break
 			var big := BEAT_SIZE[plate.beat] * (1.0 if i == 0 else 0.72) * rng.randf_range(0.92, 1.05)
 			var away := clampf((p - from).x / 220.0, -1.0, 1.0)
-			out.append(Stroke.new(p, LOW * big, BROAD * big, away * 0.5 + rng.randf_range(-0.35, 0.35), plate.when, rng.randf_range(0.0, 0.2)))
+			var tall := plate.last and i == 0
+			var body := LAST * rng.randf_range(0.95, 1.05) if tall else Vector2(LOW, BROAD) * big
+			out.append(Stroke.new(p, body.x, body.y, away * (0.35 if tall else 0.5) + rng.randf_range(-0.35, 0.35) * (0.4 if tall else 1.0), plate.when, rng.randf_range(0.0, 0.2)))
 	out.sort_custom(func(a: Stroke, b: Stroke) -> bool: return a.root.y < b.root.y)  # 먼 것부터
 	return out
 
