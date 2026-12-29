@@ -109,7 +109,7 @@ func test_bow_rams_and_hides_who_stands_there() -> void:
 	for y: float in [0.2, 0.28, 0.45, 0.52, 0.7, 0.78]:
 		foes.append(_soldier(v.position + v.size * Vector2(0.9, y)))
 	var mid := _soldier(v.position + v.size * Vector2(0.85, 0.48))
-	mid.data = load("res://data/enemies/waegun_heavy.tres")
+	mid.data = load("res://data/enemies/elite_warrior.tres")
 	var hp := mid.health.current
 	var boss := _soldier(v.position + v.size * Vector2(0.92, 0.3))
 	boss.data = load("res://data/enemies/waegun_commander.tres")
