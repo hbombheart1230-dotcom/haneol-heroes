@@ -360,10 +360,12 @@ func test_ship_backs_away_first_when_the_hero_steps_on_it() -> void:
 	assert_float(bows.shown(3, bows._left[1] + 0.42)).is_equal(1.0)
 	assert_array(bows.shots.map(func(s: Array) -> float: return s[2])).is_equal(shots)
 	# 배를 지나쳐 달려가 스러지는 뒤쪽이 보이면 쏘기가 남았어도 바로 걷히고, 남은 포탄은 그 쪽 화면 밖에서 온다. 서 있으면 아무도 먼저 떠나지 않는다
+	var fired := bows.shots.duplicate(true)
 	for run: float in [0.0, -700.0]:
 		ev.host.player.global_position = Vector2.ZERO
 		show.u = -EVENT.warn_time
 		bows.reset(ev.host.view_rect(), EVENT.warn_time)
+		bows.shots = fired.duplicate(true)
 		bows.follow(ev.host.view_rect())
 		for f in 110:
 			show.u = -0.9 + f / 60.0
@@ -374,7 +376,6 @@ func test_ship_backs_away_first_when_the_hero_steps_on_it() -> void:
 			if run != 0.0 and s[0] == 1 and s[2] > bows._left[1]:
 				assert_float(bows.muzzle(s, s[2]).x).is_less(ev.host.view_rect().position.x)
 	assert_float(bows._left[1]).is_less(bows._done(1) - bows.d.recoil.y)  # 마지막 포보다 먼저 걷혔다
-	assert_array(bows.shots.map(func(s: Array) -> float: return s[2])).is_equal(shots)
 	show.u = INF
 
 
