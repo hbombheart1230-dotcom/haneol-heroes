@@ -46,7 +46,7 @@ static func tick(e: Enemy) -> void:
 ## 이번 시각의 적장·앞 방향·자리 (한 번만 센다). 적장이 죽거나 나오면 다시.
 static func refresh(tree: SceneTree, hero: Node2D) -> void:
 	var now := FightSense.now()
-	if now == _at and _roster == EnemySteer.roster and _tree == tree and bodies.all(func(e: Variant) -> bool: return is_instance_valid(e)):
+	if now == _at and _roster == EnemySteer.roster and _tree == tree and _all_live():
 		return
 	var gap := now - _at
 	var fresh := gap > 3.0 or gap < 0.0 or _tree != tree
@@ -310,10 +310,28 @@ static func ahead(o: Enemy) -> Vector2:
 	return o.global_position + o.velocity * CommanderSpacing.data().boss_ahead
 
 
+static func _all_live() -> bool:
+	for e: Variant in bodies:
+		if not is_instance_valid(e):
+			return false
+	return true
+
+
+## 다른 큰 몸 그림까지 가장 가까운 정도 (DrawnApart.apart, 1 이상 = 안 덮임).
+static func nearest(e: Enemy) -> float:
+	var least := INF
+	var mine := DrawnApart.body_of(e)
+	var me := e.global_position
+	for o in bodies:
+		if is_instance_valid(o) and o != e and o.is_inside_tree():
+			least = minf(least, DrawnApart.apart(me - o.global_position, mine, DrawnApart.body_of(o)))
+	return least
+
+
 ## 지금 다른 적장과 많이 겹쳐 있나 (타원 k배 안).
 static func crowded(e: Enemy, k: float) -> bool:
 	if BossRanks.on(members):
-		return bodies.any(func(o: Variant) -> bool: return is_instance_valid(o) and o != e and o.is_inside_tree() and DrawnApart.apart(e.global_position - o.global_position, DrawnApart.body_of(e), DrawnApart.body_of(o)) < k)
+		return nearest(e) < k
 	for o in bodies:
 		if o != e and is_instance_valid(o) and o.is_inside_tree() and ((e.global_position - o.global_position) / gap_of(e, o)).length() < k:
 			return true
