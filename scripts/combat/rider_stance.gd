@@ -81,7 +81,7 @@ func step(v: Vector2, to: Vector2, dt: float, d: GallopData, own: float, urged: 
 		return Vector2.ZERO
 	var k := v.length() / maxf(own, 1.0)
 	if standing:
-		stood += dt
+		stood += 0.0 if turning else dt  # 돌아서는 걸음은 서서 노려본 것으로 치지 않는다
 		ripe = ripe or stood >= need
 		if k < d.go_from or (stood < need and not urged):
 			return turn(to, dt, d)

@@ -21,8 +21,8 @@ extends Resource
 @export var runout_px: float = 300.0
 @export_group("서고·터지고·멎기 (37, RiderStance)")
 ## 영웅에서 이만큼(px) 떨어져 선다. 졸병 기마는 ± stand_band 안이면 그 자리.
-@export var stand_px: float = 340.0
-@export var stand_band: float = 40.0
+@export var stand_px: float = 330.0
+@export var stand_band: float = 30.0
 ## 서서 노려보는 초 (짧게~길게, 설 때마다 다름).
 @export var stand_sec: Vector2 = Vector2(0.8, 1.4)
 ## 가려는 걸음이 제 빠르기의 이 몫을 넘으면 떠나고, 이 몫 아래면 선다 (자리의 작은 흔들림은 따라가지 않는다).

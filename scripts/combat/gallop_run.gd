@@ -77,7 +77,7 @@ static func velocity_of(e: Enemy) -> Vector2:
 	var turn := CommanderFormation.rush_orbit(e)  # 다른 적장이 돌진 중: 옆으로 돌며 기다린다 (12-25)
 	var v := turn * own
 	if turn == Vector2.ZERO:  # 멀면 달려와 stand_px에서 서고, 너무 붙었으면 걸어 나간다
-		v = to_hero * own * (d.run_mult if dist > d.stand_px + d.stand_band else -1.0 if dist < d.close_px else 0.0)
+		v = to_hero * own * (d.run_mult if dist > d.stand_px + d.stand_band else -1.0 if dist < d.stand_px - d.stand_band else 0.0)
 	var s := RiderStance.of(e)
 	var out := s.go(e, v, e.target if e.target else e, d, own, turn != Vector2.ZERO)
 	g.heading = s.heading
