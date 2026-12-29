@@ -20,7 +20,7 @@ const float LATE = 0.04;
 const float FALL_AT = 0.42;
 const float DROP = 0.09;
 const float SEEP = 0.30;
-const float SPLIT = 11.0;  // 떨어지며 둘레의 금이 벌어지는 폭 (px, 조각마다 이쪽 몫)
+const float SPLIT = 10.0;  // 떨어지며 둘레의 금이 벌어지는 폭 (px, 조각마다 이쪽 몫)
 
 varying flat float kind;
 varying flat float rnd;
@@ -73,7 +73,7 @@ void vertex() {
 		at.y += wall * inner;
 		at.x += (mid - at.x) * 0.14 * inner * wall / 70.0;  // 밑으로 갈수록 오므라든다: 접시가 아니라 뜯겨 나온 흙덩이
 	} else if (kind == 2.0 && rim < 0.5 && after > 0.0) {
-		at.y -= (4.0 + 17.0 * rnd) * sin(PI * min(after / (0.08 + 0.07 * rnd), 1.0));  // 부서지며 조각마다 따로 튄다
+		at.y -= (2.0 + 7.0 * rnd) * sin(PI * min(after / (0.08 + 0.07 * rnd), 1.0));  // 부서지며 조각마다 따로 튄다
 	}
 	VERTEX = at;
 }
@@ -97,7 +97,7 @@ void fragment() {
 			vec3 c = top_face(px, glow);
 			float gap = mix(2.6, 1.4, clamp(length(px) / reach, 0.0, 1.0)) * (0.5 + bite);  // 바닥에 있던 금이 실려 올라가고
 			float open = smoothstep(0.0, 0.025, after) * (1.0 - smoothstep(0.1, SEEP, after));
-			gap += open * (1.5 + SPLIT * smoothstep(0.35, 0.8, length(px) / reach)) * (1.0 - rim) * smoothstep(0.28, 0.68, bite);  // 떨어지는 순간 둘레의 금이 붓처럼 고르지 않게 쩍 벌어졌다 아문다
+			gap += open * (1.5 + SPLIT * smoothstep(0.35, 0.8, length(px) / reach)) * (1.0 - rim) * smoothstep(0.32, 0.66, texture(noise_tex, px / 210.0 + seed * 5.0).r) + 2.0 * open * (grit - 0.5);  // 떨어지는 순간 둘레의 금이 붓처럼 고르지 않게 쩍 벌어졌다 아문다
 			float bare = seal > 0.0 ? smoothstep(seal * 0.93, seal * 1.02, max(abs(px.x), abs(px.y))) : 1.0;
 			c = mix(c, pit.rgb, 0.8 * (1.0 - rim) * bare * (1.0 - smoothstep(gap - 0.7, gap + 0.9, inner)));
 			float rough = 0.5 + 6.0 * smoothstep(0.36, 0.66, bite);  // 붓으로 뜯긴 바깥
