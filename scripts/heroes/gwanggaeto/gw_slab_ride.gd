@@ -31,6 +31,16 @@ static func surface(e: Enemy) -> float:
 	return e.get_meta(RAISED) if e.has_meta(RAISED) else 0.0
 
 
+## 이 적이 맞은 자국을 올려 찍을 높이: 들린 땅 위면 버티는 높이. 땅을 들어 올리는 바로 그 뇌진격(skill)의 타는 땅보다 먼저 맞으니 미리 올려 둔다.
+static func mark_up(e: Enemy, player: Player, skill: SkillDef) -> float:
+	if e.has_meta(RAISED):
+		return maxf(surface(e), GwLiftSlab.HIGH * GwLiftSlab.LOW)
+	if player == null or not skill is QuakeSkill:
+		return 0.0
+	var m := SynergyBrokenGround.mark(player)
+	return GwLiftSlab.HIGH * GwLiftSlab.LOW if m.has("plan") and e.global_position.distance_to(m.at) < float(m.reach) else 0.0
+
+
 ## 몸을 더 올릴 높이 (EnemySprite가 묻는다): 스스로 뜬 만큼은 뺀다.
 static func raised(e: Enemy) -> float:
 	return maxf(surface(e) - AirLook.height(e), 0.0) if e.has_meta(RAISED) else 0.0

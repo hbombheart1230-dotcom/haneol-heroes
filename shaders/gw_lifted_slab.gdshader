@@ -2,7 +2,7 @@ shader_type canvas_item;
 render_mode blend_premul_alpha;
 // 통째로 들리는 땅덩이 (GwLiftSlab, 짝패 무너지는 땅, 37): 갈라진 땅이 한 덩이로 번쩍 들렸다가 쾅 떨어지며 조각마다 튀고, 금만 남는다.
 // 윗면은 그 자리 바닥 그대로 (금도 그대로 실려 올라간다), 밑으로 두꺼운 흙, 비워진 자리에는 짙은 그늘.
-// UV = 땅에서의 px, COLOR = (조각의 제멋대로 값, 덩이의 바깥 변이면 1, 흙 단면이 빛 받는 몫), CUSTOM0 = (변에서 안쪽으로 px · 단면: 위 0 → 밑 1, 갈래 (0 비워진 자리 · 1 흙 단면 · 2 윗면 · 3 둘레에 번지는 그늘), 단면의 두께 px. 조각의 윗면은 셋째 넷째가 조각의 가운데).
+// UV = 땅에서의 px, COLOR = (조각의 제멋대로 값, 덩이의 바깥 변이면 1, 흙 단면이 빛 받는 몫), CUSTOM0 = (변에서 안쪽으로 px · 단면: 위 0 → 밑 1, 갈래 (0 비워진 자리 · 1 흙 단면 · 2 윗면 · 3 둘레에 번지는 그늘), 단면의 두께 px).
 
 uniform float t = 0.0;
 #include "res://shaders/gw_lifted.gdshaderinc"
@@ -20,8 +20,7 @@ const float LATE = 0.04;
 const float FALL_AT = 0.42;
 const float DROP = 0.09;
 const float SEEP = 0.30;
-const float BREAK = 0.16;  // 떨어지며 조각 사이가 벌어지는 몫 · 둘레의 조각이 밖으로 밀리는 px
-const float SHOVE = 9.0;
+const float SPLIT = 11.0;  // 떨어지며 둘레의 금이 벌어지는 폭 (px, 조각마다 이쪽 몫)
 
 varying flat float kind;
 varying flat float rnd;
@@ -74,11 +73,7 @@ void vertex() {
 		at.y += wall * inner;
 		at.x += (mid - at.x) * 0.14 * inner * wall / 70.0;  // 밑으로 갈수록 오므라든다: 접시가 아니라 뜯겨 나온 흙덩이
 	} else if (kind == 2.0 && rim < 0.5 && after > 0.0) {
-		vec2 c = CUSTOM0.zw;  // 조각의 가운데
-		float out_ = smoothstep(0.3, 0.85, length(c) / reach);
-		float open = smoothstep(0.0, 0.025, after) * (1.0 - smoothstep(0.1, SEEP, after)) * mix(0.35, 1.0, out_);  // 둘레일수록 크게 벌어졌다가 스며들며 아문다
-		at += (c - UV) * BREAK * open + normalize(c + vec2(0.01)) * SHOVE * open * out_;
-		at.y -= (4.0 + 17.0 * rnd) * mix(0.5, 1.0, out_) * sin(PI * min(after / (0.08 + 0.07 * rnd), 1.0));  // 부서지며 조각마다 따로 튄다
+		at.y -= (4.0 + 17.0 * rnd) * sin(PI * min(after / (0.08 + 0.07 * rnd), 1.0));  // 부서지며 조각마다 따로 튄다
 	}
 	VERTEX = at;
 }
@@ -100,8 +95,9 @@ void fragment() {
 			o = vec4(pit.rgb * a, a);
 		} else {
 			vec3 c = top_face(px, glow);
-			c = mix(c, pit.rgb, 0.85 * step(0.5, rim) * smoothstep(0.0, 0.02, after));  // 벌어진 조각 사이로 속이 보인다
-			float gap = mix(2.6, 1.4, clamp(length(px) / reach, 0.0, 1.0)) * (0.5 + bite) * (1.0 + 2.0 * smoothstep(0.0, 0.03, after));  // 바닥에 있던 금이 실려 올라가고, 떨어지며 벌어진다
+			float gap = mix(2.6, 1.4, clamp(length(px) / reach, 0.0, 1.0)) * (0.5 + bite);  // 바닥에 있던 금이 실려 올라가고
+			float open = smoothstep(0.0, 0.025, after) * (1.0 - smoothstep(0.1, SEEP, after));
+			gap += open * (1.5 + SPLIT * smoothstep(0.35, 0.8, length(px) / reach)) * (1.0 - rim) * smoothstep(0.28, 0.68, bite);  // 떨어지는 순간 둘레의 금이 붓처럼 고르지 않게 쩍 벌어졌다 아문다
 			float bare = seal > 0.0 ? smoothstep(seal * 0.93, seal * 1.02, max(abs(px.x), abs(px.y))) : 1.0;
 			c = mix(c, pit.rgb, 0.8 * (1.0 - rim) * bare * (1.0 - smoothstep(gap - 0.7, gap + 0.9, inner)));
 			float rough = 0.5 + 6.0 * smoothstep(0.36, 0.66, bite);  // 붓으로 뜯긴 바깥

@@ -217,19 +217,19 @@ static func risen(t: float, k: float) -> float:
 
 ## 덩이의 그물 (셰이더 머리글의 짜임).
 class Slab extends Sheet:
-	func put(v: Vector2, inner: float, kind: float, thick: float, rnd: float, rim := 0.0, lit := 1.0, tail := 0.0) -> void:
+	func put(v: Vector2, inner: float, kind: float, thick: float, rnd: float, rim := 0.0, lit := 1.0) -> void:
 		pts.append(Vector3(v.x, v.y, 0.0))
 		uvs.append(v)
-		more.append_array([inner, kind, thick, tail])
+		more.append_array([inner, kind, thick, 0.0])
 		cols.append(Color(rnd, rim, lit))
 
 	## 변 하나와 가운데 c가 이루는 세모.
 	func side(c: Vector2, a: Vector2, b: Vector2, kind: float, rnd: float, rim := 0.0) -> void:
 		var hub := pts.size()
 		var n := maxi(roundi(a.distance_to(b) / STEP), 1)
-		put(c, absf(a.direction_to(b).cross(c - a)), kind, c.x, rnd, rim, 1.0, c.y)
+		put(c, absf(a.direction_to(b).cross(c - a)), kind, 0.0, rnd, rim)
 		for i in n + 1:
-			put(a.lerp(b, float(i) / n), 0.0, kind, c.x, rnd, rim, 1.0, c.y)
+			put(a.lerp(b, float(i) / n), 0.0, kind, 0.0, rnd, rim)
 			if i > 0:
 				idx.append_array([hub, hub + i, hub + i + 1])
 

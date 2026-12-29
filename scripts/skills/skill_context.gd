@@ -149,13 +149,14 @@ func hit(en: Enemy, dmg: int, stop: bool = true, power: int = HitReaction.Power.
 		_vfx_hit_done[en.get_instance_id()] = true
 	if stop and player and first_fx:
 		ImpactExtras.on_hit(self, en)  # 먹 튀김·일렁임 (heroes 영웅만, 12-16 '라')
+	var spot := en.global_position - Vector2(0.0, GwSlabRide.mark_up(en, player, skill))  # 들린 땅 위의 적은 자국도 그만큼 위에
 	if fx:
-		fx.add_spark(en.global_position, spark_color())  # 흰 불꽃 대신 영웅색 (밝은 바닥에서 묻히지 않게)
+		fx.add_spark(spot, spark_color())  # 흰 불꽃 대신 영웅색 (밝은 바닥에서 묻히지 않게)
 	if skill and skill.vfx_hit and player and first_fx:
 		var dir := en.global_position - from_pos()
-		HitSpread.put(en, Feedback.vfx_burst.bind(skill.vfx_hit, en.global_position, dir, skill.vfx_level))
+		HitSpread.put(en, Feedback.vfx_burst.bind(skill.vfx_hit, spot, dir, skill.vfx_level))
 		if stop:  # 한 번에 끊어 치는 명중만 (계속 닿는 장판·글자는 자국·밀림 없음)
-			SkillStageFx.on_hit(skill.vfx_hit, en.global_position, dir, dmg, skill.vfx_level, skill.hit_layer_sfx, skill.shake_once > 0.0)
+			SkillStageFx.on_hit(skill.vfx_hit, spot, dir, dmg, skill.vfx_level, skill.hit_layer_sfx, skill.shake_once > 0.0)
 	return true
 
 
