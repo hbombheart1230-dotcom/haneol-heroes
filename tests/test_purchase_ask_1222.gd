@@ -7,7 +7,7 @@ var _old: Array
 
 func before_test() -> void:
 	_old = [GameSettings.full_unlocked, GameSettings.settings_path, GameSettings.level_cleared, GameSettings.difficulty_id,
-		GameSettings.test_open_all, GameSettings.hero_cleared]
+		GameSettings.test_open_all, GameSettings.hero_cleared, GameSettings.heroes_all_open]
 	GameSettings.settings_path = GameSettings.test_path()
 	GameSettings.remove_save_files()
 	GameSettings.full_unlocked = false
@@ -27,6 +27,7 @@ func after_test() -> void:
 	GameSettings.difficulty_id = _old[3]
 	GameSettings.test_open_all = _old[4]
 	GameSettings.hero_cleared = _old[5]
+	GameSettings.heroes_all_open = _old[6]
 	FullUnlock.rules_override = null
 
 
@@ -110,8 +111,26 @@ func test_owner_and_rules_off_never_see_the_panel() -> void:
 	assert_bool(sel.purchase_panel.visible).is_false()
 
 
-## 열리는 것 다섯 줄 (12-25 적장 사냥·네 영웅): 폰·폴드, 조건이 있든 없든 값 줄 위에서 끝나고, 영어도 창 폭 안에 들어간다.
-func test_five_lines_fit_above_the_price() -> void:
+## '네 영웅을 바로 고르기'는 셋이 아직 안 열린 사람에게만 (main 12-29). 열린 사람은 넷 줄, 창도 그만큼만 짧다. 떠 있는 채 사도 창은 그대로.
+func test_pick_line_only_while_heroes_are_shut() -> void:
+	var panel: PurchasePanel = auto_free(PurchasePanel.new())
+	add_child(panel)
+	GameSettings.heroes_all_open = false
+	panel.open()
+	assert_array(panel.lines).is_equal(PurchasePanel.LINES)
+	var tall := panel.panel_rect().size.y
+	GameSettings.full_unlocked = true
+	panel._on_changed()
+	assert_float(panel.panel_rect().size.y).is_equal(tall)
+	GameSettings.full_unlocked = false
+	GameSettings.heroes_all_open = true
+	panel.open()
+	assert_array(panel.lines).is_equal(["나머지 영웅의 뒤 전장", "원정 (다른 영웅의 전장)", "어려움 · 지옥", "끝없는 싸움 · 적장 사냥"])
+	assert_float(panel.panel_rect().size.y).is_equal(tall - PurchasePanel.ROW)
+
+
+## 열리는 것 다섯 줄·넷 줄: 폰·폴드, 조건이 있든 없든 값 줄 위에서 끝나고 빈 자리도 없고, 영어도 창 폭 안에 들어간다.
+func test_lines_fit_above_the_price() -> void:
 	assert_int(PurchasePanel.LINES.size()).is_equal(5)
 	var panel: PurchasePanel = auto_free(PurchasePanel.new())
 	add_child(panel)
@@ -123,12 +142,15 @@ func test_five_lines_fit_above_the_price() -> void:
 			var px := UiStyle.fit_px(UiStyle.BODY_FONT, "· " + Loc.t(s), 28, 648.0 - 96.0, 16)
 			assert_int(px).override_failure_message(s).is_greater_equal(22)
 			assert_float(UiStyle.BODY_FONT.get_string_size("· " + Loc.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x).is_less_equal(648.0 - 95.0)
-		for wait: String in ["", "가\n나"]:
+		for k in 4:
+			var wait: String = "" if k < 2 else "가\n나"
 			panel.condition = wait
+			panel.lines = PurchasePanel.LINES.slice(0, 5 - k % 2)
 			var p := panel.panel_rect()
-			var last := 214.0 + (PurchasePanel.WAIT_H if wait != "" else 0.0) + (PurchasePanel.LINES.size() - 1) * PurchasePanel.ROW
+			var last := 214.0 + (PurchasePanel.WAIT_H if wait != "" else 0.0) + (panel.lines.size() - 1) * PurchasePanel.ROW
 			var price_top := p.size.y - 346.0 - PurchasePanel.PRICE_ROW * (panel.price_rows(p.size.x).size() - 1) - PurchasePanel.PRICE_PX
 			assert_float(last + 8.0).is_less_equal(price_top)
+			assert_float(price_top - last).is_less(80.0)  # 줄이 빠져도 빈 자리가 안 생긴다
 			assert_float(p.size.y).is_less_equal(1280.0 - 80.0)
 	Loc.apply(Loc.KO)
 

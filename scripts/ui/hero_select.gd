@@ -9,8 +9,8 @@ signal picked(hero: HeroData)
 var heroes: Array[HeroData] = []
 ## 잠긴 영웅 id → 카드 한 줄 ("순신으로 한산도를 깨면 열립니다"). 비면 다 열림.
 var locks: Dictionary = {}
-## 열림 연출 중인 영웅 id (&"" = 없음)와 진행 초. 연출 중에는 고르지 않는다.
-var reveal_id: StringName = &""
+## 열림 연출 중인 영웅 id들 (비면 없음)과 진행 초. 연출 중에는 고르지 않는다.
+var reveal_ids: PackedStringArray = PackedStringArray()
 var _reveal_t: float = 0.0
 const UNLOCK := preload("res://data/progression/hero_unlock_order.tres")
 ## 고를 수 없는 카드를 누르면 잠깐 띄우는 안내.
@@ -31,10 +31,10 @@ func _ready() -> void:
 	hide()
 
 
-func open(list: Array[HeroData], p_locks: Dictionary = {}, p_reveal: StringName = &"") -> void:
+func open(list: Array[HeroData], p_locks: Dictionary = {}, p_reveal: PackedStringArray = PackedStringArray()) -> void:
 	heroes = list
 	locks = p_locks
-	reveal_id = p_reveal
+	reveal_ids = p_reveal
 	_reveal_t = 0.0
 	_press_index = -1
 	_press_slot = -1
@@ -49,6 +49,15 @@ func is_open() -> bool:
 	return visible
 
 
+## 떠 있는 사이 사거나 환불됨: 잠긴 카드를 바로 다시 (StartFlow).
+func set_locks(p_locks: Dictionary) -> void:
+	if locks == p_locks:
+		return  # 앱에 돌아올 때의 구매 조회도 알린다: 달라진 것이 없으면 떠 있는 안내를 지우지 않는다
+	locks = p_locks
+	notice = ""
+	queue_redraw()
+
+
 ## 고를 수 있는 영웅 (준비 중도 잠김도 아님).
 func usable(h: HeroData) -> bool:
 	return h.playable and not locks.has(String(h.id))
@@ -56,7 +65,7 @@ func usable(h: HeroData) -> bool:
 
 ## 열림 연출 진행 0~1 (연출이 없으면 -1).
 func reveal_progress() -> float:
-	return clampf(_reveal_t / maxf(UNLOCK.reveal_time, 0.001), 0.0, 1.0) if reveal_id != &"" else -1.0
+	return clampf(_reveal_t / maxf(UNLOCK.reveal_time, 0.001), 0.0, 1.0) if not reveal_ids.is_empty() else -1.0
 
 
 func _vp() -> Vector2:
@@ -84,7 +93,7 @@ func slot_at(pos: Vector2) -> int:
 
 ## 터치 처리 (테스트에서 직접 부른다). 고르면 true.
 func handle_touch(index: int, pos: Vector2, pressed: bool) -> bool:
-	if not visible or _pick_slot >= 0 or (reveal_id != &"" and reveal_progress() < 1.0):
+	if not visible or _pick_slot >= 0 or (not reveal_ids.is_empty() and reveal_progress() < 1.0):
 		return false
 	if pressed:
 		_press_index = index
@@ -137,7 +146,7 @@ func _process(delta: float) -> void:
 	if visible:
 		_t += delta
 		_notice_left = maxf(_notice_left - delta, 0.0)
-		if reveal_id != &"":
+		if not reveal_ids.is_empty():
 			_reveal_t += delta
 		if _pick_slot >= 0:
 			_pick_time += delta
@@ -167,7 +176,7 @@ func _draw() -> void:
 	var rp := reveal_progress()
 	if rp >= 0.0 and rp < 1.0:  # 새로 열린 영웅: 고르는 연출의 기운이 그 카드에서 한 번 터진다
 		for i in heroes.size():
-			if heroes[i].id == reveal_id:
+			if reveal_ids.has(String(heroes[i].id)):
 				var rr := slot_rect(i)
 				HeroSelectFx.draw_burst(self, rr.get_center(), rr.size.x * FEEL.burst_reach, heroes[i].select_aura, rp, FEEL.burst_count)
 	var pp := pick_progress()
@@ -242,7 +251,7 @@ func tag_lines(h: HeroData, width: float) -> PackedStringArray:
 func _lit(h: HeroData) -> float:
 	if locks.has(String(h.id)):
 		return 0.0
-	if h.id == reveal_id:
+	if reveal_ids.has(String(h.id)):
 		return smoothstep(0.15, 1.0, reveal_progress())
 	return 1.0
 
