@@ -2,6 +2,7 @@ extends SceneTree
 ## 대장전 대형이 적장을 덜 치게 하나 (37): 진짜 AI로 대장·중장 둘·정예가 가만히 선 영웅과 싸우는 짧은 판. 같은 씨앗에서 대형 끔·켬을 짝지어 예고 시작 수와 예고 겹침을 센다.
 ## 한 판에 [ranks-live] 한 줄 (JSON). 표: tools/sim/ranks_live_table.py.
 ## 환경: HH_AP_SEED_BASE·N (씨앗), HH_RL_SECS (초, 빈 칸 = 12), HH_RL_MODES (0-1), HH_RL_SIDES (VARIANTS 이름을 - 로), HH_RL_MOVE=1이면 영웅이 둘레를 걷는다.
+## HH_RL_MORE=n: 정예·중장을 n마리 더 (표는 앞의 넷만 센다).
 ## HH_RL_TRACE=1: 틱마다 모든 적의 자리·걸음·공격 상태·예고·침을 이어 섞은 값을 초마다 하나씩 [ranks-trace] 줄로 (셈만 고친 두 SHA가 같은 판을 내는지 견준다, 같은 CPU끼리).
 ## 예: scripts=res://tools/sim/ranks_live_run.gd hh_env=HH_FIXED_FPS=60,HH_AP_SEED_BASE=11,HH_AP_SEED_N=48 seed_shards=16
 
@@ -100,6 +101,8 @@ func _fight(id: String, mode: int, s: int, side: String) -> void:
 	var who: Array[Enemy] = []
 	for c: String in [id, "waegun_heavy", "waegun_heavy", "waegun_elite"]:
 		who.append(_foe(c, (SPOTS[who.size()] as Vector2).rotated(turn), p, world, mode, s * 17 + who.size() * 5 + 1))
+	for k in int(OS.get_environment("HH_RL_MORE")):
+		who.append(_foe("waegun_elite" if k % 3 else "waegun_heavy", Vector2.from_angle(turn + k * 0.9) * (180.0 + (k % 4) * 60.0), p, world, mode, s * 17 + who.size() * 5 + 1))
 	var out := {"t": 0.0, "boss": 0.0, "heavy": 0.0, "elite": 0.0, "two": 0.0, "in1": 0.0, "in2": 0.0, "near": 0.0, "strikes": 0.0,
 		"h_cool": 0.0, "h_act": 0.0, "h_far": 0.0, "h_none": 0.0, "h_turn": 0.0, "h_off": 0.0, "h_hush": 0.0, "h_crowd": 0.0, "h_wait": 0.0, "cover": 0.0}
 	var serial := [0, 0, 0, 0]
