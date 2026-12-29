@@ -14,6 +14,7 @@ var sweep_left: float = 0.0
 var _hop_cd: float = 0.0
 var _hop_left: float = 0.0
 var _hop_vel: Vector2 = Vector2.ZERO
+var _hopped := false  # 한 번이라도 뛰었나 (내려앉은 뒤 지난 초를 셀 수 있나)
 var revealed: bool = true
 var _strafe_side: float = 1.0
 var _shifting: bool = false
@@ -155,6 +156,7 @@ func tick_hop(delta: float, dir: Vector2, busy: bool) -> Vector2:
 	if _hop_cd <= 0.0 and not busy and (beh.hop_stop <= 0.0 or dir.length_squared() > 0.0025):  # hop_stop 안이면 제자리 (거인 오이당)
 		_hop_cd = beh.hop_interval
 		_hop_left = beh.hop_time
+		_hopped = true
 		var swerve := deg_to_rad(FightRng.range_f(-beh.hop_swerve_deg, beh.hop_swerve_deg))
 		var base := dir
 		if beh.hop_around:  # 옆으로, 뛸 때마다 반대쪽 (거리 유지 고리를 깨지 않게)
@@ -167,6 +169,15 @@ func tick_hop(delta: float, dir: Vector2, busy: bool) -> Vector2:
 
 func is_hopping() -> bool:
 	return _hop_left > 0.0
+
+
+## 내려앉은 뒤 지난 초 (뛰는 중이거나 뛴 적 없으면 INF), 다음 뛰기까지 남은 초 (때가 지났거나 안 뛰면 INF) — 그림 눌림 (JumpLook).
+func hop_landed() -> float:
+	return beh.hop_interval - _hop_cd if _hopped and _hop_left <= 0.0 and beh else INF
+
+
+func hop_in() -> float:
+	return _hop_cd if _hop_left <= 0.0 and _hop_cd > 0.0 and style() == EnemyBehaviourData.Style.HOP else INF
 
 
 ## 뛰는 중 몸이 떠오른 높이(px).

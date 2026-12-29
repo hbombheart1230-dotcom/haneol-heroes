@@ -86,11 +86,20 @@ static func place(sp: EnemySpawner, boss: Enemy, e: Enemy, hero: Vector2, side: 
 	var reach := BossEscort.reach_of(src)
 	if at.distance_to(hero) > reach * 0.9:
 		var off := boss.global_position - hero
-		at = hero + CommanderFormation.beside(off.normalized().rotated(-side * 0.02) * reach * d.front_at, off, gap * 1.03, Vector2.INF, 0.0)
-	if sp.bounded(at).distance_to(at) > d.beside_near or at.distance_to(hero) > reach * 0.95 \
+		if CommanderSpacing.data().rank_on and MetaRef.valid(e.target) is Node2D:  # 대장전: 치러 가는 적장과 같은 자리 셈·같은 여유 (밀려나며 떨지 않게)
+			var q := RanksStrike.spot_for(e, MetaRef.valid(e.target) as Node2D, boss, reach * 0.98)
+			at = hero + q if q != Vector2.INF else Vector2.INF
+		else:
+			at = hero + CommanderFormation.beside(off.normalized().rotated(-side * 0.02) * reach * d.front_at, off, gap * 1.03, Vector2.INF, 0.0)
+	if at == Vector2.INF or sp.bounded(at).distance_to(at) > d.beside_near or at.distance_to(hero) > reach * 0.95 \
 			or FightSense.on_screen(sp, at, d.edge) == 0:
 		return Vector2.INF
 	return at
+
+
+## 지금 대장 곁·앞자리로 부름받은 호위인가.
+static func beside_now(e: Enemy) -> bool:
+	return e.has_meta(BESIDE) and EnemyAttack.now_sec() <= float((e.get_meta(BESIDE) as Array)[2])
 
 
 ## 대장이 호위에게 자리를 내주는 중인가 (BossFrameStep.tick: 그동안 제 옆걸음을 새로 시작하지 않는다).

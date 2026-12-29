@@ -11,7 +11,7 @@ func test_rect_grows_sides_and_below_only() -> void:
 
 
 func test_standing_prop_has_shadow_with_matching_canvas() -> void:
-	var tex := load("res://assets/props/tsushima/powder_keg.png") as Texture2D
+	var tex := load("res://assets/props/tsushima/tubs.png") as Texture2D
 	var s := PropShadow.of(tex)
 	assert_object(s).is_not_null()
 	# 절반 해상도, 소품 캔버스를 양옆 SIDE·아래 BELOW 넓힌 비율

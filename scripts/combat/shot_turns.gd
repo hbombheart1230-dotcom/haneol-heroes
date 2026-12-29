@@ -109,6 +109,11 @@ static func grouped(e: Enemy) -> bool:
 	return not m.is_empty() and e.attack != null and int(m[0]) == e.attack.windup_serial
 
 
+## 이 적의 지금 예고가 가장 최근 묶음에 든 것인가 (막 드는 쏘기가 간격을 안 따지는 짝).
+static func mate(e: Enemy) -> bool:
+	return grouped(e) and int((e.get_meta(META) as Array)[1]) == _serial
+
+
 ## 함께 쏜 묶음의 탄 열쇠 (VolleyBeat.key_for): 대형의 일제 사격처럼 한 묶음이 영웅을 맞히는 수에 상한. 혼자 쏜 것은 "".
 static func key_for(e: Enemy) -> String:
 	if not grouped(e):

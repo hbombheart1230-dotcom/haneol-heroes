@@ -22,6 +22,18 @@ static var _cached: LeapFeelData
 @export var jump_rise: float = 0.3
 ## 착지 때 먹 먼지 (비면 없음).
 @export var land_vfx: SkillVfxData
+@export_group("뜬 몸 (JumpLook)")
+## 이 높이(px)부터 다 뜬 것으로 본다. 다 떴을 때 땅 그림자 크기·진하기 몫과 몸이 커지는 몫.
+@export var air_full_px: float = 85.0
+@export var air_shadow_scale: float = 0.5
+@export var air_shadow_alpha: float = 0.65
+## 내려앉는 순간 땅 그림자 진하기 (서 있을 때 옅은 졸병도 뜬 동안은 이 진하기에서 옅어진다: 더 옅게만 하면 밝은 바닥에서 사라졌다).
+@export var air_ink: float = 0.55
+@export var air_body_grow: float = 0.1
+## 뛰기 직전 눌림·내려앉은 뒤 눌림 시간(초)과 가장 눌린 모양.
+@export var press_time: float = 0.034
+@export var land_time: float = 0.1
+@export var press_squash: Vector2 = Vector2(1.1, 0.86)
 @export_group("땅굴 자취")
 ## 지나온 자리에 흙 둔덕 획을 이 간격(px)마다 하나 남긴다.
 @export var trail_every_px: float = 22.0

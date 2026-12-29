@@ -62,10 +62,11 @@ func test_fresh_save_opens_only_first_then_chain() -> void:
 	assert_bool(HeroUnlock.is_open(_h("sejong"), heroes)).is_true()
 
 
-func test_hard_only_record_does_not_open() -> void:
+## 보통 이상이면 열린다 (사용자 12-29).
+func test_hard_record_opens_too() -> void:
 	var yi := _h("yi_sun_sin")
 	GameSettings.level_cleared = {"yi_sun_sin/1": PackedStringArray([String(yi.campaign.ids()[0])])}
-	assert_bool(HeroUnlock.is_open(_h("gwanggaeto"), heroes)).is_false()
+	assert_bool(HeroUnlock.is_open(_h("gwanggaeto"), heroes)).is_true()
 
 
 func test_after_record_finds_new_hero_and_closes_rule_when_all_open() -> void:
@@ -162,7 +163,7 @@ func test_reveal_once_and_blocks_picking_meanwhile() -> void:
 	var list: Array[HeroData] = []
 	for h in heroes:
 		list.append(h)
-	sel.open(list, HeroUnlock.locks(heroes, stages), &"gwanggaeto")
+	sel.open(list, HeroUnlock.locks(heroes, stages), HeroUnlock.reveals(heroes))
 	var c := sel.slot_rect(0).get_center()
 	sel.handle_touch(0, c, true)
 	assert_bool(sel.handle_touch(0, c, false)).is_false()  # 연출 중엔 안 골라짐

@@ -39,6 +39,8 @@ var wave_number: int = 0
 @onready var health: Health = $Health
 
 var _flash: float = 0.0
+var air_on: float = 0.0  # 뜬 몸 그림자 진하기를 쓰는 몫 (JumpLook.ink)
+var air_k: float = 0.0  # 마지막으로 그린 뜬 높이 몫 (JumpLook: 땅 그림자)
 var sprite_lively: bool = true  # 처음 걸음은 늘 고른다. 지난 걸음에 그림을 매 걸음 골라야 했나 (EnemySprite.tick)
 var sprite_state: int = 0  # 그림을 마지막으로 고른 때의 공격 상태
 var sprite_anim := ""  # 마지막으로 고른 동작·방향과 그 그림 이름 (EnemySprite.update: 같으면 이름을 다시 만들지 않음)
@@ -272,7 +274,7 @@ func _physics_process(delta: float) -> void:
 		var hop_to := Vector2.ZERO  # 뛰는 꼴만 방향을 셈 (대형 자리 셈이 무거움, tick_hop은 다른 꼴이면 보지 않음)
 		if brain.style() == EnemyBehaviourData.Style.HOP:
 			hop_to = formation.hop_dir(self) if formation else EnemySteer.hop_dir(self)
-		var hop := brain.tick_hop(delta, hop_to, busy)
+		var hop := brain.tick_hop(delta, hop_to, busy or PocketGuard.must_come(self))  # 쏘는 벌레가 화면 밖이면 옆으로 뛰지 않고 걸어 들어옴
 		if hop != Vector2.ZERO:
 			chase = hop
 		ShieldGrunt.tick(self, delta, EnemyAttack.now_sec())  # 방패병: 천천히 도는 앞면·내닫기 막기 (없으면 아무것도 안 함)

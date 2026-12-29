@@ -1,6 +1,6 @@
 extends SceneTree
-## 영웅 순서대로 열기 화면 (HeroUnlock): 처음 깐 앱의 영웅 고르기(순신만 열림, 셋은 먹 실루엣 + 여는 조건),
-## 순신이 한산도를 깬 뒤 광개토가 차오르는 중·다 차오른 뒤.
+## 영웅 여는 화면 (HeroUnlock, 파일 규칙 그대로): 처음 깐 앱의 영웅 고르기(순신만 열림, 셋은 먹 실루엣 + 여는 조건, 한국어·영어),
+## 순신이 한산도를 깬 뒤 셋이 함께 차오르는 중·다 차오른 뒤.
 ## godot --path . --resolution 1080x1920 -s res://tools/shots/hero_unlock_shot.gd -- <출력 폴더>
 
 var out_dir := ""
@@ -13,8 +13,6 @@ func _initialize() -> void:
 func _run() -> void:
 	out_dir = OS.get_cmdline_user_args()[0]
 	DirAccess.make_dir_recursive_absolute(out_dir)
-	HeroUnlock.rules_override = HeroUnlock.rules().duplicate()
-	HeroUnlock.rules_override.enabled = true  # 순서 규칙 화면 (파일은 12-27부터 끔)
 	GameSettings.heroes_all_open = false
 	GameSettings.hero_unlock_seen = PackedStringArray()
 	GameSettings.hero_cleared = {}
@@ -33,10 +31,16 @@ func _run() -> void:
 	sel.open(list, HeroUnlock.locks(heroes, stages))
 	await _wait(0.6)
 	await _shot("unlock_1_fresh")
+	Loc.apply(Loc.EN)
+	sel.open(list, HeroUnlock.locks(heroes, stages))
+	await _wait(0.6)
+	await _shot("unlock_1_fresh_en")
+	Loc.apply(Loc.KO)
 	var yi: HeroData = heroes[0]
+	var before := HeroUnlock.open_ids(heroes)
 	DifficultyUnlock.mark(yi.id, 0, yi.campaign.ids()[0])
-	print("[unlock] call line: ", HeroUnlock.call_line(heroes[1]))
-	sel.open(list, HeroUnlock.locks(heroes, stages), HeroUnlock.pending_reveal(heroes))
+	print("[별] ", HeroUnlock.call_line(HeroUnlock.after_record(before, heroes)), " | ", HeroUnlock.waiting_line(heroes))
+	sel.open(list, HeroUnlock.locks(heroes, stages), HeroUnlock.reveals(heroes))
 	await _wait(0.55)
 	await _shot("unlock_2_reveal")
 	await _wait(1.2)
