@@ -248,3 +248,16 @@ func test_everybody_frozen_together_keeps_the_group() -> void:
 	_step(g, 0.1)
 	assert_int(b.shields.size()).is_equal(2)
 	assert_bool(ShieldMarch.bound(b.men[0])).is_true()
+
+
+## 신라 보통만 한 번에 한 무리. 어려움과 다른 전장은 그대로.
+func test_only_one_group_at_a_time_on_easy_silla() -> void:
+	for c: Array in [["silla_shieldman", 0, 1], ["silla_shieldman", 1, 2], ["yodong_shieldman", 0, 2]]:
+		var g: Array = [_put(c[0], Vector2(-150, -450), c[1]), _put(c[0], Vector2(150, -450), c[1])]
+		for x: float in [-250.0, -150.0, -50.0, 50.0, 150.0, 250.0]:
+			g.append(_put("waegun_soldier", Vector2(x, -580), c[1]))
+		_step(g, 0.3)
+		assert_int(int(ShieldMarch.bound(g[0])) + int(ShieldMarch.bound(g[1]))).override_failure_message(str(c)).is_equal(c[2])
+		for e: Enemy in g:
+			e.free()
+		AttackTokens.clear()

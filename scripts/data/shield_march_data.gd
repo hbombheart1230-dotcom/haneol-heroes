@@ -3,6 +3,8 @@ extends Resource
 ## 방패 무리 (ShieldMarch): 방패병이 졸병 둘셋을 뒤에 숨기고 다가와 방패를 세운다. 수치는 모두 여기. 체력·피해·적 수·빠르기는 없다.
 
 @export var on: bool = true
+## 보통에서만, 이 방패병은 한 번에 이만큼의 무리만 (0 = 무리도 대장 곁 방패도 없음). 없는 이름과 어려움·지옥은 그대로.
+@export var easy_bands: Dictionary[StringName, int] = {&"silla_shieldman": 1}
 ## 무리를 고르는 사이 (초).
 @export var look_gap: float = 0.25
 ## 방패병이 영웅에게서 이 사이에 있을 때만 무리를 짓는다 (px).
@@ -53,3 +55,19 @@ extends Resource
 @export var sound: StringName = &"thud"
 ## 대장이 예고하는 동안 이 안의 방패병이 제자리에 방패를 세운다 (px).
 @export var boss_radius: float = 340.0
+
+
+## 이 방패병이 한 번에 지을 수 있는 무리 수 (-1 = 끝없이).
+func cap(e: Enemy) -> int:
+	return easy_bands.get(e.data.id, -1) if e.difficulty_mode < 1 else -1
+
+
+## 지금 무리가 다 찼나. of = 적 번호 → 무리.
+func full(e: Enemy, of: Dictionary) -> bool:
+	var most := cap(e)
+	if most < 0:
+		return false
+	var bands := {}
+	for b: Variant in of.values():
+		bands[b] = true
+	return bands.size() >= most

@@ -43,7 +43,7 @@ static func bound(e: Enemy) -> bool:
 
 ## 방패병이 매 틱 (ShieldGrunt.tick). 무리가 있으면 돌리고, 없으면 가끔 찾는다.
 static func tick(e: Enemy, now: float) -> void:
-	if not DATA.on or not e.data.behaviour.blocks_dash or e.formation or not e.is_inside_tree():
+	if not DATA.on or DATA.cap(e) == 0 or not e.data.behaviour.blocks_dash or e.formation or not e.is_inside_tree():
 		return
 	var b := band_of(e)
 	if b:
@@ -89,7 +89,7 @@ static func _free(e: Enemy, now: float) -> bool:
 
 
 static func _form(e: Enemy, now: float) -> void:
-	if not _free(e, now):
+	if not _free(e, now) or DATA.full(e, _of):
 		return
 	var b := Band.new()
 	b.shields.append(e)
