@@ -21,3 +21,19 @@ func test_tell_sounds_are_new_distinct_and_loaded() -> void:
 func test_hero_flash_is_white() -> void:
 	var c := Feedback.feel_data().reaction_data().hero_flash_color
 	assert_bool(absf(c.r - c.g) < 0.05 and absf(c.g - c.b) < 0.05 and c.r >= 1.0).override_failure_message(str(c)).is_true()
+
+
+## 예고 소리는 짧고, 한 음만 울리지 않는다 (사용자 37 "부욱 이상한 소리" = 저음 한 음이 미끄러지던 합성음).
+## 잡음 몫: 옆 표본끼리 부호가 바뀌는 횟수로 본다 (100Hz 한 음이면 초당 200번, 녹음된 천·나무·갑옷은 그보다 훨씬 잦다).
+func test_tell_sounds_are_short_and_not_a_single_low_tone() -> void:
+	var bank := load("res://data/audio/sfx_bank.tres") as SoundBank
+	for kind: StringName in TellShowData.get_default().kind_sfx.values():
+		for s: AudioStreamWAV in bank.variants(kind):
+			assert_float(s.get_length()).override_failure_message(String(kind)).is_less_equal(0.351)
+			var pcm := s.data
+			var n := pcm.size() / 2
+			var flips := 0
+			for i in range(1, n):
+				if (pcm.decode_s16(i * 2) < 0) != (pcm.decode_s16(i * 2 - 2) < 0):
+					flips += 1
+			assert_float(flips / s.get_length()).override_failure_message(String(kind)).is_greater(1000.0)

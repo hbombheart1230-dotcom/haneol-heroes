@@ -14,7 +14,7 @@ script = ExtResource("1_bm")
 moments = {
 &"far_wind": {
 "focus": [6.0, 0.6],
-"snd": [["tell_pull", 6.0, 0.6], ["mat_water", 4.0, 0.5]]
+"snd": [["rumble", 10.0, 1.2], ["mat_water", 4.0, 0.5]]
 },
 &"pilsal_tide": {
 "focus": [10.0, 0.6],

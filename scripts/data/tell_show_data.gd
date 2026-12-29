@@ -38,7 +38,7 @@ const RINGED := &"tell_ringed"
 ## ② 공격 종류별 예고 소리 (공격에 따로 정한 windup_sfx가 없을 때만, 지금 있는 소리만): Kind 번호 → sfx 이름.
 ## (EnemyAttackData.Kind 번호) 0 SLAM 북(땅 내리침), 1 SHOOT 활, 2 SHOCKWAVE 징(넓게 퍼짐), 3 CONE 칼 휘두름, 4 CHARGE 무거운 발,
 ## 5 PULL 편경(줄), 6 THRUST 창.
-## 새 예고 소리 7개 (2026-12-02 사용자 OK, build/plan/tell_sfx: 국악기 가공·직접 합성, 북잡이 박자·영웅 소리와 겹치지 않게).
+## 예고 소리 7개 (12-29 녹음 소리로 다시: 갑옷·칼·발 디딤·나무, tools/audio/make_enemy_voice.py. 북잡이 박자·영웅 소리와 겹치지 않게).
 @export var kind_sfx: Dictionary = {0: &"tell_slam", 1: &"tell_shoot", 2: &"tell_shockwave", 3: &"tell_cone", 4: &"tell_charge", 5: &"tell_pull", 6: &"tell_thrust"}
 ## 예고 소리의 급 (TellSound, 소리 점검 12-24): 정예·중장, 대장이 낼 때 더할 dB와 높낮이. 대장 큰 한 방은 떼 소리를 boss_focus_db만큼 boss_focus_time초 낮춘다.
 @export var elite_db: float = 9.0
