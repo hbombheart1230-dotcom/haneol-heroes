@@ -12,6 +12,7 @@ extends Resource
 
 @export_group("뱃머리")
 @export var tex: Texture2D  ## 오른쪽을 보는 뱃머리 (왼쪽은 결을 따라 스러진다, tools/art/pack_ship_bow.py)
+@export var solid: float = 0.639  ## 뱃머리 끝에서 이만큼(그림 폭 몫)은 온전하고 그 뒤로 스러진다
 @export var tall: float = 0.33  ## 화면 높이 몫
 @export var push_time: float = 0.5  ## 밀고 들어오는 시간
 @export var push_over: float = 1.5  ## 멈출 때 앞으로 밀렸다 서는 세기

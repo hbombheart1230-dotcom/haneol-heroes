@@ -5,6 +5,7 @@ extends RefCounted
 ## 배·먼지·흰 연기·닿은 자리는 몸 층(적·영웅 아래), 포구 불·먹 연기는 위 층 (영웅·적장 둘레와 붉은 예고 위는 아래 층).
 
 const CLEAR := 40.0  ## 물러난 배가 화면 밖으로 더 나가는 px (기운 뱃머리 몫)
+const BACK_IN := 30.0  ## 스러지는 뒤쪽이 화면 안으로 이만큼 들어오면 지나쳐 간 것
 const FAR := 450.0  ## 물러날 때 더 갈 수 있는 px. 영웅이 이보다 멀리 배를 지나쳐 갔으면 화면을 가로질러 쫓지 않고 옅어지며 떠난다
 ## 크기·비킴을 하나하나 다르게 (고른 줄무늬로 보이지 않게).
 const UNEVEN: Array[float] = [1.0, 0.85, 1.18, 0.78, 1.1, 0.72, 1.2, 0.9]
@@ -23,7 +24,7 @@ var _hulls: Array[Transform2D] = []  # 땅의 자리 → 배마다 그림 몫 (�
 var _hulls_at := Rect2()
 var _homes: Dictionary = {}  # 배 번호 → 들어오기 시작한 때의 화면 (그 뒤로 안 바뀐다)
 var _away := PackedFloat32Array()  # 배마다 물러날 때 더 가는 거리 px (늘기만 한다)
-var _left := PackedFloat32Array()  # 배마다 물러나기 시작한 때 (영웅이 올라오면 앞당겨진다)
+var _left := PackedFloat32Array()  # 배마다 물러나기 시작한 때 (영웅이 올라오거나 지나쳐 가면 앞당겨진다)
 var _faint := PackedFloat32Array()  # 배마다 옅어지며 떠나는 몫 (0~1, 늘기만 한다)
 var _marks: Dictionary = {}  # 배가 물러나며 긁은 먼지의 자리 (한 번 정하면 그대로)
 
@@ -57,7 +58,7 @@ func follow(now: Rect2) -> void:
 		if not _homes.has(i) and show.u + warn >= d.late[i]:
 			_homes[i] = now
 			_hulls.clear()
-		if show.u < _left[i] and show.u >= _done(i) and _hero_on(i):
+		if show.u < _left[i] and show.u >= _done(i) and (_hero_on(i) or _back_shows(i)):
 			_left[i] = show.u
 			_hulls.clear()
 		if show.u > _left[i]:
@@ -89,6 +90,13 @@ func _hero_on(i: int) -> bool:
 	var size := size_at(i)
 	var box := frame(i, show.u, 0.0) * Rect2(-size * Vector2(0.7, 0.42), size * Vector2(0.7, 0.84))
 	return box.intersects(Rect2(hero.global_position - Vector2(30.0, 110.0), Vector2(60.0, 110.0)))
+
+
+## 영웅이 배를 지나쳐 달려 스러지는 뒤쪽이 화면에 들어왔나.
+func _back_shows(i: int) -> bool:
+	var size := size_at(i)
+	var back := frame(i, show.u, 0.0) * Vector2(-size.x * d.solid, 0.0)
+	return view.grow(-BACK_IN).has_point(Vector2(back.x, clampf(back.y, view.position.y + BACK_IN, view.end.y - BACK_IN - 1.0))) and view.intersects(Rect2(back - size * 0.5, size))
 
 
 ## 배 i의 때: 일찍 물러난 배는 물러나는 만큼 앞서 간다.
