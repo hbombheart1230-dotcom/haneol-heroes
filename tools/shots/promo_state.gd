@@ -149,6 +149,9 @@ static func clean(m: Node) -> void:
 		cam.zoom *= float(z)
 		cam.set_meta(&"base_zoom", cam.zoom)  # 마무리 줌이 여기로 돌아온다
 	hush(m)
+	RenderingServer.frame_pre_draw.connect(func() -> void:  # 그 칸에 막 생긴 글도 그려지기 전에
+		if is_instance_valid(m) and m.is_inside_tree():
+			hush(m))
 	print("[promo] clean zoom %s" % (str(cam.zoom) if cam else "-"))
 
 
@@ -171,7 +174,7 @@ static func hush(m: Node) -> void:
 			c.visible = false
 	for l in m.find_children("*", "SkillCutin", true, false):
 		(l as CanvasLayer).visible = false
-	for k: String in ["BigBeatCueView", "AnswerMark"]:  # 필살 안내: 띠 글(판 밖 층에 걸린다)·답 표식
+	for k: String in ["BigBeatCueView", "AnswerMark", "HeroLineView", "HeroLineCutin"]:  # 필살 안내: 띠 글(판 밖 층에 걸린다)·답 표식
 		for c in m.get_tree().root.find_children("*", k, true, false):
 			c.set(&"visible", false)
 	for c in m.find_children("*", "PilsalChainView", true, false):  # 사슬의 칠 자리 화살표
