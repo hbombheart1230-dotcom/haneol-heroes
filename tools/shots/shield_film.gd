@@ -1,5 +1,6 @@
 extends SceneTree
 ## 방패병이 든 물결 영상 (12-29 방패 무리 전/후, 두 판 모두 도는 도구). 영웅은 서서 저절로 치고, 체력은 채운다.
+## 물결 뒤에 :go를 붙이면 4초 뒤부터 가까운 벽 앞으로 걸어가 싸운다 (막힘·무너짐·메움).
 ## -- <출력> <초> <난이도 normal|hard|hell> <무대:영웅:물결> …   첫 방패병이 화면에 든 때부터 30틀로 찍는다: <출력>/<무대>/f_000.jpg
 
 
@@ -68,6 +69,8 @@ func _film(out: String, secs: float, mode: String, w: PackedStringArray) -> void
 				print("SF wait f=%d phase=%d index=%d live=%d came=%s paused=%s" % [f, sp.waves.phase, sp.waves.index, live.size(), came, paused])
 			continue
 		tally.tick(self, p)
+		if w.size() > 3 and w[3] == "go":
+			p.set_move_input(_to_wall(p) if n > 240 else Vector2.ZERO)
 		if n % 2 == 0:
 			root.get_texture().get_image().save_jpg("%s/f_%03d.jpg" % [dir, n / 2], 0.85)
 		n += 1
@@ -77,3 +80,13 @@ func _film(out: String, secs: float, mode: String, w: PackedStringArray) -> void
 	main.queue_free()
 	for i in 10:
 		await process_frame
+
+
+## 가장 가까운 벽의 앞 100px까지 걷는 쪽 (다 왔거나 벽이 없으면 0).
+func _to_wall(p: Player) -> Vector2:
+	var best := Vector2.INF
+	for b: ShieldBand in ShieldBand.of.values():
+		for s in b.shields:
+			if is_instance_valid(s) and s.global_position.distance_to(p.global_position) < best.length():
+				best = s.global_position - p.global_position
+	return best.normalized() if best != Vector2.INF and best.length() > 100.0 else Vector2.ZERO

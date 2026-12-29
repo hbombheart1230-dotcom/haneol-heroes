@@ -61,6 +61,10 @@ extends Resource
 ## 줄 뒤로 첫 줄·다음 줄 (px).
 @export var wall_back: float = 70.0
 @export var wall_row: float = 62.0
+## 영웅과의 가로 차이를 이만큼만 센다 (1 = 그대로): 비스듬한 줄은 세로 화면에서 겹쳐 뭉쳐 보여 되도록 가로로 눕힌다.
+@export var wall_flat: float = 0.45
+## 첫 무리로 나올 때: 첫 방패병은 영웅의 위나 아래 이만큼 (px), 다음은 그 옆에 붙어 나온다 (0 = 흩어져 나옴).
+@export var wall_from: float = 430.0
 ## 고른 난이도 이 값까지는 벽이 서 있는 동안 활 차례가 한 줄뿐 (-1 = 끔).
 @export var one_line_mode: int = 0
 @export_group("")

@@ -99,6 +99,23 @@ func test_it_pushes_on_until_it_reaches_the_hero() -> void:
 	assert_bool(ShieldMarch.bound(g[3])).is_false()  # 졸병은 벽 뒤에 갇혀 있지 않는다
 
 
+## 첫 무리로 나오는 방패병은 영웅의 위나 아래 한쪽에 나란히 모여 나온다. 졸병과 막힌 자리는 뽑은 자리 그대로.
+func test_the_shields_of_a_wave_rise_side_by_side() -> void:
+	var d := load("res://data/enemies/%s.tres" % ID) as EnemyData
+	var xs: Array[float] = []
+	for at: Vector2 in [Vector2(300, -40), Vector2(-300, 90), Vector2(10, 300), Vector2(200, 200)]:
+		var e := _put(ID, ShieldWall.place(sp, d, at, Vector2.ZERO))
+		SpawnEntry.begin_rise(e, 0.45)
+		assert_float(e.global_position.y).is_equal_approx(-ShieldMarch.DATA.wall_from, 1.0)
+		xs.append(e.global_position.x)
+	xs.sort()
+	for i in 3:
+		assert_float(xs[i + 1] - xs[i]).is_equal_approx(ShieldMarch.DATA.wall_gap, 1.0)
+	assert_vector(ShieldWall.place(sp, load("res://data/enemies/waegun_soldier.tres"), Vector2(33, 44), Vector2.ZERO)).is_equal(Vector2(33, 44))
+	sp.blocked_check = func(_p: Vector2, _r: float) -> bool: return true
+	assert_vector(ShieldWall.place(sp, d, Vector2(33, 44), Vector2.ZERO)).is_equal(Vector2(33, 44))
+
+
 ## 평타는 3타째까지 몇 번이든 앞에서 막히고, 기술은 한 번에 무너뜨린다.
 func test_the_front_falls_to_a_skill_not_to_the_blade() -> void:
 	var g := _crew(3)

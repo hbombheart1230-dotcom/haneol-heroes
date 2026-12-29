@@ -22,8 +22,33 @@ static func cell(b: ShieldBand) -> void:
 
 static func start(b: ShieldBand, hero: Vector2) -> void:
 	b.at = middle(b)
-	b.front = (hero - b.at).normalized() if hero != b.at else Vector2.DOWN
+	b.front = toward(b.at, hero)
 	cell(b)
+
+
+## 줄이 볼 쪽: 영웅 쪽이되 가로 차이는 줄여서 (wall_flat) 줄이 화면에 가로로 눕게.
+static func toward(at: Vector2, hero: Vector2) -> Vector2:
+	var d := hero - at
+	return Vector2(d.x * DATA.wall_flat, d.y).normalized() if absf(d.y) > 1.0 else (d.normalized() if d != Vector2.ZERO else Vector2.DOWN)
+
+
+## 물결의 첫 무리로 나올 자리 (SpawnWaves): 방패병은 한쪽에 모여 나온다. at = 원래 뽑은 자리 (방패병이 아니거나 막힌 자리면 그대로). 난수 안 씀.
+static func place(sp: EnemySpawner, d: EnemyData, at: Vector2, hero: Vector2) -> Vector2:
+	if d == null or d.behaviour == null or not d.behaviour.blocks_dash or DATA.wall_from <= 0.0:
+		return at
+	var mates: Array[Enemy] = []
+	for n in sp.get_children():
+		var o := n as Enemy
+		if o and SpawnEntry.rising(o) and o.data.behaviour and o.data.behaviour.blocks_dash:
+			mates.append(o)
+	var i := mates.size() % DATA.wall_max
+	@warning_ignore("integer_division")
+	var side := (1 + i) / 2 * (1 if i % 2 == 1 else -1)  # 가운데, 오른쪽, 왼쪽, 오른쪽 …
+	var p := mates[mates.size() - i].global_position + Vector2(side * DATA.wall_gap, 0.0) if i > 0 \
+		else hero + Vector2(clampf(at.x - hero.x, -90.0, 90.0), DATA.wall_from * (-1.0 if at.y <= hero.y else 1.0))
+	if sp.bounded(p) != p or (sp.blocked_check.is_valid() and bool(sp.blocked_check.call(p, sp.spawn_clearance))):
+		return at
+	return sp.pockets.out(p)
 
 
 static func middle(b: ShieldBand) -> Vector2:
@@ -52,7 +77,7 @@ static func join(e: Enemy, hero: Vector2) -> bool:
 ## 벽의 한 틱 (앞 방패만): 앞쪽을 천천히 돌리고, 나아가는 동안 줄 가운데를 영웅 쪽으로 옮기고, 빈칸을 메운다. way = 나아갈 쪽.
 static func tick(b: ShieldBand, hero: Vector2, way: Vector2, dt: float, moving: bool, now: float) -> void:
 	var lim := deg_to_rad(DATA.wall_turn_deg) * dt
-	b.front = b.front.rotated(clampf(b.front.angle_to(hero - b.at), -lim, lim)).normalized()
+	b.front = b.front.rotated(clampf(b.front.angle_to(toward(b.at, hero)), -lim, lim)).normalized()
 	if now >= b.close_at:
 		cell(b)
 	var lead := b.shields[0]
