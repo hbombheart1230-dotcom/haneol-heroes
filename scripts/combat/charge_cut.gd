@@ -73,7 +73,7 @@ static func touch_in(e: Enemy, r: ChargeRun) -> float:
 	var p := MetaRef.valid(e.target) as Player
 	if p == null or p.is_dead() or a._evaded or not a.contains(p.global_position):
 		return INF
-	var body := (r.from.lerp(r.base, clampf(r.elapsed / r.time, 0.0, 1.0)) - a.aim_origin).dot(a.aim_dir)
+	var body := (r.body_at() - a.aim_origin).dot(a.aim_dir)
 	var reach := e.body_radius * e.size_mult + p.body_radius
 	var at := (p.global_position - a.aim_origin).dot(a.aim_dir)
 	if at < body - reach:

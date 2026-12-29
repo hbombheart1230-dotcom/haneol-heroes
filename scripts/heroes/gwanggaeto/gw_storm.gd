@@ -80,7 +80,7 @@ static func warm(parent: Node) -> void:
 	GwQuakeGround.warm(parent)  # 정복자의 땅도 같이
 	DeepSealFx.warm(parent)
 	ConquerorSealFx.warm(parent)
-	BrokenGroundFx.warm(parent)
+	BrokenGroundFx.warm(parent); GwGroundBurst.warm(parent)
 
 
 ## 싸움이 비고 패가 열렸다 (CastLife.settle): 이미 꽂힌 벼락은 멈춘 화면에 얼어붙지 않고 마저 꺼진다.

@@ -1,46 +1,22 @@
 shader_type canvas_item;
 render_mode blend_premul_alpha;
-// 짝패 '무너지는 땅' (BrokenGroundFx, 32): 무대 바닥이 그 그림 그대로 큰 판째 들려 솟았다가 제자리로 꽂힌다.
+// 들리는 땅판 (BrokenGroundFx, 32. 37부터 정복자 완성의 낮은 물결만): 무대 바닥이 그 그림 그대로 큰 판째 들려 솟았다가 제자리로 꽂힌다.
 // 윗면 = 그 자리의 무대 바닥 그림 (floor_grade와 같은 색 보정), 옆면 = 드러난 흙: 위는 그 바닥의 밝은 흙, 아래로 갈수록 어두운 밤색 (rock_tex는 깨진 결의 밝기만).
 // COLOR = (솟는 때, 높이 / TOP, 갈래 (0 떨어지는 흙덩이 · 1 옆면 · 2 윗면), 들리는 몫), UV = 땅에서의 px, CUSTOM0 = (안쪽 · 옆면은 위에서 아래로, 판 번호 · 옆면은 기운 쪽 · 들린 자리의 그늘은 -1).
 
 uniform sampler2D noise_tex : repeat_enable, filter_linear;
-uniform sampler2D floor_tex : repeat_enable, filter_linear;
-uniform bool has_floor = false;
-uniform bool graded = false;  // 무대에 색 보정 재질이 있다: floor_grade는 COLOR(이미 그림이 곱해진 값)에 그림을 또 곱하므로 여기서도 두 번
-uniform vec2 floor_at = vec2(0.0);      // 땅 가운데의 UV
-uniform vec2 floor_step = vec2(0.001);  // 1px의 UV
-uniform vec4 floor_tint : source_color = vec4(1.0);
-uniform sampler2D detail_tex : filter_linear_mipmap, repeat_enable;
-uniform float detail_strength = 0.0;
-uniform vec2 map_px = vec2(1.0);
-uniform float detail_px = 512.0;
-uniform float value_mult = 1.0;
-uniform float saturation = 1.0;
-uniform float contrast = 1.0;
-uniform float pivot = 0.3;
-uniform vec4 shadow_tint : source_color = vec4(1.0);
-uniform vec4 light_tint : source_color = vec4(1.0);
-uniform float tint_mix = 0.0;
-uniform float tint_split = 0.3;
-uniform sampler2D over_tex : filter_linear;  // 무대가 바닥 위에 덮는 어둠 (StageLook.overlay_texture)
-uniform float over = 0.0;
-uniform vec2 over_at = vec2(0.0);
-uniform vec2 over_step = vec2(0.001);
+#include "res://shaders/gw_floor.gdshaderinc"
 uniform float t = 0.0;
 uniform float seed = 0.0;
 uniform float up_time = 0.09;  // 때는 BrokenGround가 싣는다
 uniform float fall_at = 0.42;
 uniform float down_time = 0.09;
-uniform float own_hold = 0.0;  // 0보다 크면 함께 꽂히지 않고 판마다 제가 선 지 이만큼 뒤에 눕는다 (번지는 땅)
-uniform float own_late = 0.0;  // 늦게 솟은 판일수록 솟는 때 × 이만큼 더 서 있다 (own_hold가 0보다 작아도 된다)
+uniform float own_hold = 0.0;  // 0보다 크면 함께 꽂히지 않고 판마다 제가 선 지 이만큼 뒤에 눕는다 (이어 솟는 땅)
 uniform float rolling = 0.0;  // 1 = 정복자의 이어 솟는 땅: 옆면이 그 자리 바닥의 재질이고, 바깥 끝부터 기울어 무너진다
 uniform vec4 timber : source_color = vec4(0.46, 0.31, 0.2, 1.0);
 uniform float wood = 0.0;  // 그 바닥이 나무 갑판 (GroundHitFx.floor_kind): 옆면이 흙 대신 쪼개진 나뭇결
 uniform vec4 pit : source_color = vec4(0.075, 0.045, 0.028, 1.0);
-uniform float stone = 0.0;  // 솟는 바위: 윗면을 옆면의 돌빛으로 (바닥 그림은 등불 빛을 안 받아, 밝은 데서 솟은 판만 퍼렇게 떴다), 떨어지며 함께 걷힌다
 uniform sampler2D rock_tex : filter_linear;
-uniform vec4 lip : source_color = vec4(0.8, 0.74, 0.69, 1.0);  // 솟는 바위의 돌빛
 uniform vec4 ink : source_color = vec4(0.2, 0.165, 0.145, 1.0);  // 뇌진격 금의 먹빛: 밑동이 금과 이어진다
 uniform vec4 soil : source_color = vec4(0.66, 0.45, 0.24, 1.0);  // 밝은 흙. 누런 바닥에서는 그 바닥의 빛깔을 따른다
 uniform vec4 spark : source_color = vec4(1.0, 0.93, 0.68, 1.0);  // 두 기술이 만난 순간의 빛 (광개토의 옅은 노랑)
@@ -48,7 +24,6 @@ uniform vec4 chestnut : source_color = vec4(0.23, 0.125, 0.06, 1.0);
 
 const float TOP = 240.0;
 const float TOPPLE = 0.07;  // RollingGround.TOPPLE: 가장 높이 들린 끝이 이만큼 늦게 내려앉는다
-const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
 
 varying flat float kind;
 varying flat float own;
@@ -62,7 +37,7 @@ varying float wall;  // 드러난 흙벽의 높이 (px)
 
 // 이 판이 떨어지기 시작한 뒤 흐른 시간 (아직이면 음수).
 float fallen(float a) {
-	return own_hold != 0.0 ? a - own_hold - own_late * (t - a) : t - fall_at;
+	return own_hold != 0.0 ? a - own_hold : t - fall_at;
 }
 
 float risen(float a, float lift) {
@@ -73,56 +48,6 @@ float risen(float a, float lift) {
 	float late = rolling * TOPPLE * clamp((lift - 0.45) / 0.55, 0.0, 1.0);  // 낮은 (바깥) 끝부터 앉는다
 	float d = clamp((fallen(a) - late) / down_time, 0.0, 1.0);
 	return (1.0 - pow(1.0 - k, 3.0)) * (1.0 - d * d);
-}
-
-vec3 ground(vec2 p) {
-	vec3 c = has_floor ? texture(floor_tex, floor_at + p * floor_step).rgb * floor_tint.rgb : floor_tint.rgb * (0.85 + 0.3 * texture(noise_tex, p / 120.0).r);
-	if (graded) {
-		c *= texture(floor_tex, floor_at + p * floor_step).rgb;
-	}
-	if (detail_strength > 0.0) {  // 무대의 결: 빠지면 대비 때문에 판만 하얗게 뜬다
-		c *= 1.0 + (texture(detail_tex, (floor_at + p * floor_step) * map_px / detail_px).r - 0.5) * 2.0 * detail_strength;
-	}
-	c = mix(vec3(dot(c, LUMA)), c, saturation) * value_mult;
-	c = max((c - pivot) * contrast + pivot, vec3(0.0));
-	float y = dot(c, LUMA);
-	vec3 tint = mix(shadow_tint.rgb, light_tint.rgb, smoothstep(tint_split * 0.4, tint_split * 1.8, y));
-	c = mix(c, tint * (y / max(dot(tint, LUMA), 0.02)), tint_mix);
-	if (over > 0.0) {
-		vec4 dark = texture(over_tex, over_at + p * over_step);
-		c = mix(min(c, vec3(1.0)), dark.rgb, dark.a * over);
-	}
-	return c;
-}
-
-// 솟는 바위 (RisingRockMesh, 33): 꺾인 면마다 밝기(mark)가 갈리고, 결은 구덩이 벽의 먹결을 면마다 다른 쪽으로 옅게 (세로 결은 통나무로 읽혔다).
-// mark 1.5 이상 = 깨진 변의 밝은 테, 0 아래 = 획의 먹금 (inner = 획의 가로).
-vec4 shard(float n, vec3 here) {
-	vec2 p = vec2(px.x, px.y - full);
-	float turn = mark * 5.0;
-	p = mat2(vec2(cos(turn), sin(turn)), vec2(-sin(turn), cos(turn))) * p;
-	vec2 at = abs(fract(p / vec2(328.0, 286.0) + vec2(seed, seed * 3.0)) * 2.0 - 1.0);
-	float v = dot(texture(rock_tex, vec2(0.34, 0.33) + vec2(0.32, 0.28) * at).rgb, LUMA);
-	float cut = smoothstep(0.03, 0.22, v + 0.12 * (n - 0.5));
-	vec3 c = mix(ink.rgb, lip.rgb * 0.86, 0.35 + 0.65 * cut) * mark;
-	// 갈필: 면마다 다른 쪽으로 길게 쓸린 마른 붓 자국 (먹이 스친 줄, 붓이 비껴간 밝은 줄). 매끈한 면은 도형으로 읽혔다 (메인 12-27)
-	float hair = texture(noise_tex, vec2(p.x / 210.0, p.y / 15.0) + seed).r;
-	float load = texture(noise_tex, p / 70.0 - seed).r;
-	c = mix(c, ink.rgb * 0.9, 0.7 * smoothstep(0.52, 0.66, hair + 0.35 * (load - 0.5)));
-	c = mix(c, lip.rgb * max(mark, 0.6) * 1.08, 0.5 * smoothstep(0.5, 0.38, hair) * smoothstep(0.4, 0.6, load));
-	float up = full * rise;
-	float a = smoothstep(0.0, 0.3, rise);
-	float grit = texture(noise_tex, vec2(px.x, up) / 26.0 + seed).r;
-	if (mark > 1.5 || mark < 0.0) {  // 획: 가로 가장자리가 해지고 먹이 떨어진 데서 끊긴다
-		c = mark > 1.5 ? lip.rgb * 1.2 : ink.rgb * 0.75;
-		a *= smoothstep(0.0, 0.18, (mark > 1.5 ? 0.62 : 0.8) - abs(inner) * 0.6 - smoothstep(0.42, 0.68, grit) * 0.75);
-	}
-	// 밑동: 그 자리 바닥의 흙가루가 돌에 묻어 올라오고, 알갱이로 흩어지며 땅에 잠긴다
-	float buried = min(46.0, wall * 0.34);
-	vec3 earth = mix(soil.rgb * 0.55, here, 0.55) * (0.6 + 0.6 * load);
-	c = mix(c, earth, smoothstep(0.35, 0.6, 1.0 - up / buried + 0.5 * (grit - 0.5)));
-	a *= smoothstep(0.0, 0.16, up / buried * 1.5 - 0.1 - smoothstep(0.3, 0.72, grit));
-	return vec4(c * a, a);
 }
 
 void vertex() {
@@ -189,9 +114,7 @@ void fragment() {
 	float after = max(fallen(own) - down_time - rolling * TOPPLE, 0.0);
 	vec3 here = ground(px);  // 이 자리 바닥 (한 번만 잰다)
 	vec4 o = vec4(0.0);
-	if (stone > 0.0 && own > 0.0) {
-		o = shard(n, here) * (1.0 - smoothstep(0.02, 0.2, after));
-	} else if (rolling > 0.0 && own > 0.0) {
+	if (rolling > 0.0 && own > 0.0) {
 		if (kind < 1.5) {
 			o = torn(n, here) * (kind < 0.5 ? 1.0 - smoothstep(0.0, 0.14, after) : 1.0);
 		} else if (mark < 0.0) {
@@ -230,17 +153,12 @@ void fragment() {
 		}
 	}
 	float dim = smoothstep(0.04, 0.4, dot(here, LUMA));
-	if (stone <= 0.0 && rolling <= 0.0 && kind < 1.5) o.rgb *= mix(0.66, 1.0, dim);  // 어두운 바닥에서 흙벽만 환하면 오려 붙인 것처럼 뜬다 (33)
-	if (stone <= 0.0 && rolling <= 0.0 && own > 0.0 && kind > 0.5) {  // 짝패: 솟는 순간 판의 깨진 가장자리마다 옅은 노란빛이 한 번 스치고 꺼진다 (혼자 솟는 완성과 갈린다, 33)
+	if (rolling <= 0.0 && kind < 1.5) o.rgb *= mix(0.66, 1.0, dim);  // 어두운 바닥에서 흙벽만 환하면 오려 붙인 것처럼 뜬다 (33)
+	if (rolling <= 0.0 && own > 0.0 && kind > 0.5) {  // 짝패: 솟는 순간 판의 깨진 가장자리마다 옅은 노란빛이 한 번 스치고 꺼진다 (혼자 솟는 완성과 갈린다, 33)
 		float rim = kind < 1.5 ? 1.0 - smoothstep(4.0, 12.0 + 8.0 * n, inner * wall) : 1.0 - smoothstep(0.03, 0.12 + 0.06 * n, inner);
 		float lit = rim * smoothstep(0.0, 0.03, own) * exp(-max(own - 0.08, 0.0) * 9.0) * smoothstep(0.1, 0.5, rise);
 		lit *= 0.25 + 0.75 * smoothstep(0.36, 0.6, texture(noise_tex, px / 420.0 - seed).r);  // 마른 붓처럼 끊긴 빛: 고른 테두리는 단추 테로 보인다
 		o.rgb = mix(o.rgb, spark.rgb * o.a, 0.9 * lit);
-	}
-	if (stone > 0.0) {  // 솟는 바위도 그 자리 바닥의 어둠을 받는다 (안 받으면 떠 보인다). 치솟는 순간만 깨진 면이 환했다가 식는다 (33)
-		float fresh = 1.0 - smoothstep(0.05, 0.2, own);
-		o.rgb *= mix(0.85, 1.0, dim) * (1.0 + 0.4 * fresh);
-		o.rgb += lip.rgb * o.a * 0.05 * fresh;
 	}
 	COLOR = o;
 }

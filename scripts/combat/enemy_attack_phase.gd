@@ -6,7 +6,7 @@ extends RefCounted
 
 ## 대기(READY) 틱: 거리·쿨다운·동시 상한·박자·큰 한 방 미루기를 모두 지나면 true.
 static func may_start(a: EnemyAttack, self_pos: Vector2, player: Player) -> bool:
-	if player == null or player.is_dead() or a._cooldown > 0.0 or a.hold_left > 0.0:
+	if player == null or player.is_dead() or a._cooldown > 0.0 or a.hold_left > 0.0 or RiderStance.waits(a):
 		return false
 	var dist := self_pos.distance_to(player.global_position)
 	DrawnMoveDue.settle(a)

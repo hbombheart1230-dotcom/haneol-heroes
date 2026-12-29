@@ -142,7 +142,7 @@ static func _deal(hero: Node2D, d: CommanderSpacingData) -> void:
 	var a := row_angles(near.size(), boss, d.front_deg, side)
 	var b := row_angles(far.size(), boss or near.size() % 2 == 1, d.back_deg, lean)
 	for i in near.size():
-		_slots[near[i].get_instance_id()] = [deg_to_rad(a[i]), ring]
+		_slots[near[i].get_instance_id()] = [deg_to_rad(a[i]), RiderStance.ring(near[i], ring)]
 	for i in far.size():
 		_slots[far[i].get_instance_id()] = [deg_to_rad(b[i]), back_dist(far[i], ring)]
 
@@ -210,8 +210,9 @@ static func walk(e: Enemy, p: Player, speed: float) -> Vector2:
 		return BossRanks.walk(e, p, rank, speed)
 	var s: Array = _slots[e.get_instance_id()]
 	var ph := FightSense.now() * d.sway_speed + float(e._seed_id() % 7)
-	var dir := _front.rotated(float(s[0]) + deg_to_rad(d.sway_deg) * sin(ph))
-	var at := fit(dir * (float(s[1]) + d.sway_px * cos(ph * 0.7)), _half, d.view_pad)
+	var sway := 0.0 if e.data.stance else 1.0  # 기마는 선 자리에서 흔들리지 않는다 (37)
+	var dir := _front.rotated(float(s[0]) + deg_to_rad(d.sway_deg) * sin(ph) * sway)
+	var at := fit(dir * (float(s[1]) + d.sway_px * cos(ph * 0.7) * sway), _half, d.view_pad)
 	for i in (members.size() if led else 0):  # 대장이 움직여 자리를 덮으면 그 곁으로 비킨 자리
 		var o := members[i]
 		if is_instance_valid(o) and o != e and o.data.is_boss:

@@ -356,6 +356,7 @@ func is_charging() -> bool:
 
 func _exit_tree() -> void:
 	EnemySteer.roster += 1  # 나무에서 빠짐 = 무리에서도 빠짐
+	ShieldMarch.gone(self)
 	if attack:
 		attack.cancel()
 	if brain:

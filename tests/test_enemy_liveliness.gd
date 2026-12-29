@@ -1,38 +1,7 @@
 extends GdUnitTestSuite
-## 적 생기 (12-09, 사용자 "기마병은 회전목마"): 기마 돌진 지나가기(GallopRun)·걸음 맞춤·몸 돌림 무게 (EnemyMotion).
+## 적 생기 (12-09, 사용자 "기마병은 회전목마"): 졸병 기마의 돌진(GallopRun, 서고 멎는 짜임은 test_rider_stance)·걸음 맞춤·몸 돌림 무게 (EnemyMotion).
 
 const RIDERS := ["manchuria_ring_rider", "yodong_ring_rider"]
-
-
-func test_gallop_turns_with_a_cap_and_slows_in_the_turn() -> void:
-	var d := GallopData.new()
-	var g := GallopRun.new()
-	g.heading = Vector2.RIGHT
-	g.speed = 300.0
-	g.steer(Vector2.LEFT, 0.1, d, 260.0)  # 등 뒤로: 한 걸음에 상한만큼만 돈다
-	assert_float(rad_to_deg(Vector2.RIGHT.angle_to(g.heading)) * signf(Vector2.RIGHT.angle_to(g.heading))).is_equal_approx(d.turn_rate_deg * 0.1, 0.5)
-	assert_float(g.speed).is_less(300.0)  # 등지면 느려진다
-	assert_bool(g.aligned(Vector2.LEFT, d)).is_false()
-
-
-func test_gallop_speeds_up_when_lined_up() -> void:
-	var d := GallopData.new()
-	var g := GallopRun.new()
-	g.heading = Vector2.RIGHT
-	g.speed = 130.0
-	for i in 60:
-		g.steer(Vector2.RIGHT, 1.0 / 60.0, d, 260.0)
-	assert_float(g.speed).is_greater(130.0 + 100.0)  # 1초 안에 줄 맞추고 빨라짐
-	assert_bool(g.aligned(Vector2.RIGHT, d)).is_true()
-	for i in 120:
-		g.steer(Vector2.RIGHT, 1.0 / 60.0, d, 260.0)
-	assert_float(g.speed).is_equal_approx(260.0 * d.run_mult, 0.01)
-
-
-func test_wide_turn_radius() -> void:
-	var d := GallopData.new()
-	var r := 260.0 * d.turn_mult / deg_to_rad(d.turn_rate_deg)
-	assert_float(r).is_greater(60.0)  # 도는 중 가장 느릴 때도 제자리 휙 돌기가 아님
 
 
 func test_riders_gallop_and_charge_through() -> void:
@@ -68,16 +37,6 @@ func test_elites_get_more_step_in_than_grunts() -> void:
 	e.data = EnemyData.new()
 	e.data.is_elite = true
 	assert_float(BossMotion.weight(e)).is_equal_approx(d.elite_mult, 0.0001)
-
-
-func test_gallop_breaks_off_before_turning() -> void:
-	var d := GallopData.new()
-	var g := GallopRun.new()
-	g.heading = Vector2.RIGHT
-	assert_bool(g.break_off(d.close_px - 1.0, d)).is_true()  # 붙으면 빠져나감
-	g.run_out = true
-	assert_bool(g.break_off(d.runout_px - 1.0, d)).is_true()  # 멀어질 때까지 곧게
-	assert_bool(g.break_off(d.runout_px + 1.0, d)).is_false()
 
 
 func test_rhythm_groups_and_off_beat_leader() -> void:

@@ -225,7 +225,7 @@ func test_boss_shakes_the_wave_and_the_bites_wait_for_the_plum() -> void:
 	assert_int(int(boss.get_meta(&"n"))).is_equal(CritterForms.PREY)
 	CritterPile.keep(player, boss, 40)
 	boss.health.max = 1000  # 12% 상한에 걸리게
-	assert_int(CritterPile.slam(ctx)).is_equal(CritterPile.cap_of(tap.pile, 1000, true))
+	assert_int(CritterPile.slam(ctx)).is_equal(roundi(CritterPile.cap_of(tap.pile, 1000, true) * tap.pile.cap_focus_k))  # 한 놈 물기는 상한이 조금 높다
 	assert_float(CritterPile.held(player, boss)).is_equal(0.0)
 
 

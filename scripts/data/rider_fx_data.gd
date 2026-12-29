@@ -33,4 +33,8 @@ extends Resource
 ## 달리기 동작 한 바퀴의 몫 (0~1, 구운 시트 길이로 늘려도 같은 자세): 몸을 모은 자세 · 박차는 발 · 앞발이 닿음 · 버티고 선 자세.
 @export var pose: Vector4 = Vector4(0.231, 0.411, 0.677, 0.771)
 ## 멈춘 뒤 버티는 초.
-@export var brake: float = 0.34
+@export var brake: float = 0.5
+## 예고 동안 앞발로 땅 긁기 (37): 횟수, 발을 내미는 폭 (한 바퀴의 몫), 긁는 때 (예고 진행 0~1 — 뒤쪽 끝부터는 멎는다).
+@export var paws: int = 2
+@export var paw_swing: float = 0.1
+@export var paw_span: Vector2 = Vector2(0.24, 0.875)

@@ -38,7 +38,7 @@ func _move_speeds(d: EnemyData) -> Array:
 	var out := [["걷기", v], ["천천히", v * 0.35]]
 	var g: GallopData = d.behaviour.gallop if d.behaviour else null
 	if g:
-		out += [["질주", v * g.run_mult], ["돌기", v * g.turn_mult], ["예고 달림", v * g.windup_run]]
+		out += [["질주", v * g.run_mult], ["돌아서기", g.step_speed]]
 	return out
 
 

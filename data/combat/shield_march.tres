@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="ShieldMarchData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/shield_march_data.gd" id="1_march"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/hoof_dust.tres" id="2_dust"]
+
+[resource]
+script = ExtResource("1_march")
+dust = ExtResource("2_dust")

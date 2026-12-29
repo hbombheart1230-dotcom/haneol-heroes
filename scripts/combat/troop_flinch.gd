@@ -32,6 +32,7 @@ static func is_soldier(o: Enemy) -> bool:
 ## Enemy._on_died가 부른다 (이미 무리에서 빠진 뒤). 가까운 순서로 wave_gap초씩 늦게 번져 파도처럼.
 static func on_died(e: Enemy) -> void:
 	BeatBuff.fell(e)  # 받던 힘 (북 박자)을 거두고, 부르던 무리는 주저앉는다
+	ShieldMarch.fell(e)  # 앞장선 방패병이면 뒤가 흩어진다
 	if not triggers(e) or not e.is_inside_tree():
 		return
 	var d := data()

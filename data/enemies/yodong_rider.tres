@@ -20,6 +20,8 @@
 [ext_resource type="Resource" path="res://data/enemies/traits/growth_late_strike.tres" id="g_growth_late_strike"]
 [ext_resource type="Resource" path="res://data/combat/slam_weight.tres" id="sw_weight"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/north_mid_fx.tres" id="fx_north"]
+[ext_resource type="Resource" path="res://data/enemies/feel/rider_stance.tres" id="rider_stance"]
+[ext_resource type="Resource" path="res://data/vfx/rider/gu_yan_rider.tres" id="rider_fx"]
 [sub_resource type="Resource" id="Rider_charge"]
 script = ExtResource("2_attack")
 kind = 4
@@ -62,7 +64,7 @@ live_anim = &"l1_attack"
 script = ExtResource("2_attack")
 kind = 4
 anim = &"run"
-trigger_range = 300.0
+trigger_range = 400.0
 windup = 0.85
 length = 380.0
 width = 90.0
@@ -137,6 +139,8 @@ draw_pool = ExtResource("draw_pool")
 [resource]
 script = ExtResource("1_enemy")
 attack_fx = ExtResource("fx_north")
+stance = ExtResource("rider_stance")
+rider = ExtResource("rider_fx")
 intro = ExtResource("intro_card")
 move_read_from = 1
 move_ally_from = 2
