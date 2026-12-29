@@ -99,7 +99,7 @@ func _ally(out: String, piece: String, stage: String) -> void:
 		print("ALLY %s 예고 %.2f초" % [piece, data.warn_time])
 		if pass_name == "run":
 			await _frames(int(data.warn_time * 60.0) - 20)
-		for i in 6:
+		for i in 5 if pass_name == "stand" else 4:
 			for k in 24 if pass_name == "stand" else 8:  # 달리기는 손 입력 대신 자리를 민다 (초당 320px)
 				if pass_name == "run":
 					p.global_position.x += 320.0 / 60.0
