@@ -1,7 +1,7 @@
 extends SceneTree
 ## 판 시작 3.5초를 틀마다 잰다 (끊김 37): 예열을 하나씩 빼며 어느 것이 긴 틀을 만드는지 가른다. 게임 코드는 건드리지 않는다.
 ## 앱을 새로 켠 첫 판이라야 하므로 변형마다 Godot을 새로 띄운다 (all).
-## godot --path . --resolution 270x480 -s res://tools/perf/start_frames.gd -- all [빼기 이름,…|-] [되풀이]
+## godot --path . --resolution 270x480 -s res://tools/perf/start_frames.gd -- all [빼기 이름+…|-] [되풀이]
 ##   ahead: 전장 목록에서 미리 데우고(HeroWarmAhead) 시작한 판. 목록에서 든 시간·가장 긴 틀·메모리는 STARTA 줄
 ##   한 판만: -- one <전장> <영웅> <빼기: none·text·tex·flow·pick·rigs·foes>
 ## 줄: STARTF <영웅> <빼기> <화면> | 0~0.8초 합·최대 | 0.8~3.5초 합·최대·30ms 넘은 틀 | 글자 수 / 처음 나오는 글자 수 | 그림 메모리 MB 처음→끝
@@ -20,7 +20,7 @@ func _initialize() -> void:
 
 
 func _all(a: PackedStringArray) -> void:
-	var cuts: Array = Array(a[1].split(",")) if a.size() > 1 and a[1] != "-" else CUTS
+	var cuts: Array = Array(a[1].split("+")) if a.size() > 1 and a[1] != "-" else CUTS
 	for rep in int(a[2]) if a.size() > 2 else 2:
 		for r: Array in RUNS:
 			for cut: String in cuts:
