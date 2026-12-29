@@ -43,7 +43,7 @@ static func cast(s: InkBleedSkill, ctx: SkillContext, a: Vector2, b: Vector2) ->
 		TickDelay.after(host, SPATTER_AT + WAVE * wave + SaInkThrowFx.FLY, _splash.bind(s, ctx, mine, dmg, home, gen))
 
 
-## 획들 [[떠나는 자리, 떨어지는 자리, 떠나는 때, 굵기], …]: 팔 ARMS개가 고르게, 저마다 떨어진 자리에서 바깥으로 또 하나.
+## 획들 [[떠나는 자리, 떨어지는 자리, 떠나는 때, 그림 굵기 (닿는 폭은 HALF)], …]: 팔 ARMS개가 고르게, 저마다 떨어진 자리에서 바깥으로 또 하나.
 static func drops_of(at: Vector2, face: float) -> Array:
 	var out: Array = []
 	for wave in 2:
@@ -51,9 +51,9 @@ static func drops_of(at: Vector2, face: float) -> Array:
 			var way := face + TAU * i / ARMS
 			var near := NEAR + 25.0 * (i % 2)
 			if wave == 0:
-				out.append([at + Vector2.from_angle(way) * FLAT * 20.0, at + Vector2.from_angle(way) * FLAT * near, 0.0, 92.0])
+				out.append([at + Vector2.from_angle(way) * FLAT * 20.0, at + Vector2.from_angle(way) * FLAT * near, 0.0, 60.0])
 			else:
-				out.append([at + Vector2.from_angle(way) * FLAT * (near - 45.0), at + Vector2.from_angle(way + (0.1 if i % 2 == 0 else -0.1)) * FLAT * FAR, WAVE, 80.0])
+				out.append([at + Vector2.from_angle(way) * FLAT * (near - 45.0), at + Vector2.from_angle(way + (0.1 if i % 2 == 0 else -0.1)) * FLAT * FAR, WAVE, 52.0])
 	return out
 
 
