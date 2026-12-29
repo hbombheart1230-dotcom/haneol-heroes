@@ -1,0 +1,181 @@
+extends GdUnitTestSuite
+## 옆 고리 떨치기 (BossShake.spent, 37): 옆 졸병에게 건 정음진은 대장·중장을 shake_delay초까지만 친다. 고리는 안 깨지고 졸병은 끝까지 맞는다.
+
+const SEJONG := preload("res://data/heroes/sejong.tres")
+const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
+const SOLDIER := preload("res://data/enemies/waegun_soldier.tres")
+const DT := 1.0 / 60.0
+
+var enemies: Array = []
+
+
+func before_test() -> void:
+	enemies = []
+
+
+func after_test() -> void:
+	for n in get_children():
+		if n is OrbitGlyphs or n is Projectile:
+			n.free()
+	BossSim.reset_globals()
+
+
+## tier: 0 졸병 · 1 정예 (이름만 센 적, boss_feel 없음) · 2 중장 · 3 대장
+func _enemy(pos: Vector2, tier: int = 0) -> Enemy:
+	var e: Enemy = ENEMY_SCENE.instantiate()
+	e.data = SOLDIER.duplicate()
+	if tier == 1:
+		e.data.max_hp = 900
+	elif tier == 2:
+		e.data.boss_feel = BossFeelData.new()
+	elif tier == 3:
+		e.data.is_boss = true
+	add_child(auto_free(e))
+	e.set_physics_process(false)
+	e.global_position = pos
+	e.health.max = 99999
+	e.health.current = 99999
+	enemies.append(e)
+	return e
+
+
+func _cast(at: Vector2, s: JeongeumSkill) -> SkillContext:
+	var p := Player.new()
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	p.hero = SEJONG
+	add_child(auto_free(p))
+	p.set_physics_process(false)
+	p.global_position = at
+	var c := SkillContext.new()
+	c.player = p
+	c.world = self
+	c.skill = s
+	c.enemy_source = func() -> Array: return enemies
+	s.cast(c, 0.0)
+	return c
+
+
+func _ring() -> OrbitGlyphs:
+	for n in get_children():
+		if n is OrbitGlyphs and not n.show_only and not n.is_queued_for_deletion():
+			return n
+	return null
+
+
+func _count(e: Enemy) -> Array:
+	var n := [0]
+	e.health.damaged.connect(func(_a: Node, _b: int, _c: int, _d: int, _e: float, _f: int) -> void: n[0] += 1)
+	return n
+
+
+func _run(seconds: float) -> void:
+	for i in roundi(seconds / DT):
+		for n in get_children():
+			if (n is OrbitGlyphs or n is GlyphWideBand) and not n.is_queued_for_deletion():
+				n._physics_process(DT)
+
+
+func _skill(wide: bool, gap: float = 0.1) -> JeongeumSkill:
+	var s := SEJONG.kit.tap.duplicate() as JeongeumSkill
+	s.hit_interval = gap
+	if wide:
+		s.vfx_level = SkillRows.level_for(4, 0)
+		s.radius = 283.0
+	return s
+
+
+## 대장·중장은 0.25초 뒤부터 안 맞고, 씌운 졸병은 끝까지 맞는다. 정예는 졸병처럼. 고리는 그대로 (0장·넓게 4장).
+func test_side_ring_stops_on_captains_only() -> void:
+	for wide: bool in [false, true]:
+		for tier: int in [1, 2, 3]:
+			var at := Vector2(6000.0 * tier, 6000.0 if wide else 0.0)
+			var grunt := _enemy(at + Vector2(300, 0))
+			var big := _enemy(at + Vector2(300, 110), tier)
+			var g := _count(grunt)
+			var b := _count(big)
+			_cast(at, _skill(wide))
+			var o := _ring()
+			_run(0.5)
+			var early := int(b[0])
+			var early_g := int(g[0])
+			_run(1.5)
+			var why := "넓게 %s 급 %d" % [wide, tier]
+			assert_bool(is_instance_valid(o) and not o.is_queued_for_deletion()).override_failure_message("고리가 깨짐 " + why).is_true()
+			assert_int(g[0]).override_failure_message("졸병이 덜 맞음 " + why).is_greater(early_g + 10)
+			if tier == 1:
+				if not wide:  # 넓게의 빈 속은 졸병·정예를 한 번만 친다 (원래 규칙)
+					assert_int(b[0]).override_failure_message(why).is_greater(early)
+			else:
+				assert_int(early).override_failure_message(why).is_between(1, 4)
+				assert_int(b[0]).override_failure_message(why).is_equal(early)
+			o.free()
+			enemies.clear()
+
+
+## 휘청 동안은 끝까지 맞고, 휘청이 끝나면 멎는다.
+func test_a_staggered_boss_keeps_taking_it() -> void:
+	var now := [10.0]
+	EnemyAttack.clock = func() -> float: return now[0]
+	_enemy(Vector2(300, 0))
+	var big := _enemy(Vector2(300, 110), 3)
+	var b := _count(big)
+	big.set_meta(BossBreak.UNTIL, 100.0)
+	_cast(Vector2.ZERO, _skill(true))
+	_run(1.0)
+	assert_int(b[0]).is_greater(6)
+	now[0] = 101.0
+	_run(0.4)
+	var after := int(b[0])
+	_run(0.8)
+	assert_int(b[0]).is_equal(after)
+
+
+## 고리를 이어 주면 (같은 졸병에게 다시) 대장도 새로 센다.
+func test_a_renewed_ring_counts_again() -> void:
+	_enemy(Vector2(300, 0))
+	var big := _enemy(Vector2(300, 110), 3)
+	var b := _count(big)
+	var s := _skill(true)
+	var c := _cast(Vector2.ZERO, s)
+	var o := _ring()
+	_run(1.0)
+	var first := int(b[0])
+	_run(0.5)
+	assert_int(b[0]).is_equal(first)
+	s.cast(c, 0.0)
+	assert_object(_ring()).is_same(o)
+	_run(0.5)
+	var second := int(b[0])
+	assert_int(second).is_greater(first)
+	_run(0.5)
+	assert_int(b[0]).is_equal(second)
+
+
+## 멎은 옆 고리가 '방금 침'으로 남아, 대장에게 바로 건 다른 고리를 막지 않는다 (GlyphSingle.busy).
+func test_a_spent_ring_does_not_block_another() -> void:
+	_enemy(Vector2(300, 0))
+	var big := _enemy(Vector2(300, 110), 3)
+	_cast(Vector2.ZERO, _skill(true, 0.5))
+	var o := _ring()
+	_run(1.0)
+	var id := big.get_instance_id()
+	assert_bool(o._last_hit.has(id)).is_false()
+	var other := OrbitGlyphs.new()
+	other.single = true
+	other.hit_interval = 0.5
+	add_child(other)
+	assert_bool(GlyphSingle.busy(other, id)).is_false()
+
+
+## 영웅 몸을 따라다니는 고리와 대장에게 걸린 고리는 이 규칙 밖 (걸린 고리는 tick이 깬다).
+func test_hero_and_own_rings_are_left_alone() -> void:
+	var big := _enemy(Vector2.ZERO, 3)
+	var hero: Player = auto_free(Player.new())
+	for on: Node2D in [hero, big]:
+		var o: OrbitGlyphs = auto_free(OrbitGlyphs.new())
+		o.follow = on
+		for age: float in [0.0, 1.0, 2.0]:
+			o._age = age
+			assert_bool(BossShake.spent(o, big)).is_false()

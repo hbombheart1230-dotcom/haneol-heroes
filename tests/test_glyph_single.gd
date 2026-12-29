@@ -138,6 +138,7 @@ func test_wide_ring_on_a_neighbour_still_hits_the_boss_inside() -> void:
 		var big := _enemy(at + Vector2(300, 110))
 		big.data = SOLDIER.duplicate()
 		big.data.is_boss = true
+		big.set_meta(BossBreak.UNTIL, INF)  # 쓰러진 (휘청) 대장: 평소의 대장은 옆 고리를 0.25초 뒤 떨친다 (BossShake.spent, 37)
 		var n := [0]
 		big.health.damaged.connect(func(_a: Node, _b: int, _c: int, _d: int, _e: float, _f: int) -> void: n[0] += 1)
 		s.cast(_ctx(at, s), 0.0)
