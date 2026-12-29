@@ -243,7 +243,7 @@ class MapLayer extends Node2D:
 	const SPILL_DARK := Color(0.2, 0.2, 0.24)
 	const SHAKE_ROOM := 60.0  # 넓힌 쪽이 먹빛으로 다 가라앉는 자리: 카메라 한계 + 큰 타의 흔들림 몫
 	const VIEW_ROOM := 320.0  # camera.offset은 한계 밖까지 나간다 (흔들림·밀림 60, 이만주 덫 기울임 170, 광폭 멈춤이 끝에 선 우두머리를 가운데로 255): 네 변 모두 그림을 이만큼 더 이어 그린다
-	var spill := Vector2.ZERO  ## 그림 끝 위(x)·아래(y)로 이만큼 거울처럼 비춰 이어 그린다 (StageTheme.map_spill, 넓힌 쪽마다 그리기 하나 = 없어진 한지 띠와 같은 수)
+	var spill := Vector2.ZERO  ## 그림 끝 위(x)·아래(y)로 이만큼 거울처럼 비춰 이어 그린다 (StageTheme.map_spill)
 
 	func spread(px: Vector2) -> void:
 		spill = Vector2(px.x + SHAKE_ROOM if px.x > 0.5 else 0.0, px.y + SHAKE_ROOM if px.y > 0.5 else 0.0)
@@ -283,22 +283,33 @@ class MapLayer extends Node2D:
 			draw_texture_rect(texture, Rect2(Vector2.ZERO, rect.size / k), true, tint)
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		elif texture:
-			var px := texture.get_size() / rect.size
-			draw_texture_rect_region(texture, rect.grow(VIEW_ROOM), Rect2(-px * VIEW_ROOM, texture.get_size() + px * VIEW_ROOM * 2.0))
-			for side: Array in [[rect.position.y, -spill.x, 0.0], [rect.end.y, spill.y, 1.0]]:
-				if side[1] != 0.0:
-					_draw_spill(side[0], side[1], side[2])
+			_draw_map()
 
-	## 그림 끝 y에서 밖으로 px만큼 (위면 음수) 거울처럼 이어 그리며 먹빛으로 가라앉히고 (뒤집힌 풀·돌이 무늬로 읽히지 않게), 그 너머 VIEW_ROOM은 가라앉은 채로. 그리기 한 번.
-	func _draw_spill(y: float, px: float, v: float) -> void:
+	## 그림 한 장 + 넓힌 쪽의 비춘 땅을 그리기 한 번으로: 네 변 VIEW_ROOM까지 거울처럼 잇고, 넓힌 쪽(spill)은 그림 끝에서 밖으로 갈수록
+	## 먹빛으로 가라앉아 (뒤집힌 풀·돌이 무늬로 읽히지 않게) 그 너머는 가라앉은 채로.
+	func _draw_map() -> void:
+		var rows: Array = [[-VIEW_ROOM - spill.x, SPILL_DARK if spill.x > 0.0 else Color.WHITE]]  # [그림 위 끝에서 y, 색] 위에서 아래로
+		if spill.x > 0.0:
+			rows.append([-spill.x, SPILL_DARK])
+			rows.append([0.0, Color.WHITE])
+		if spill.y > 0.0:
+			rows.append([rect.size.y, Color.WHITE])
+			rows.append([rect.size.y + spill.y, SPILL_DARK])
+		rows.append([rect.size.y + spill.y + VIEW_ROOM, SPILL_DARK if spill.y > 0.0 else Color.WHITE])
 		var pts := PackedVector2Array()
 		var uvs := PackedVector2Array()
-		for d: float in [0.0, px, px + signf(px) * VIEW_ROOM]:
+		var cols := PackedColorArray()
+		var tris := PackedInt32Array()
+		for row: Array in rows:
+			var n := pts.size()
 			for x: float in [-VIEW_ROOM, rect.size.x + VIEW_ROOM]:
-				pts.append(Vector2(rect.position.x + x, y + d))
-				uvs.append(Vector2(x / rect.size.x, v + d / rect.size.y))
-		RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), PackedInt32Array([0, 1, 3, 0, 3, 2, 2, 3, 5, 2, 5, 4]), pts,
-			PackedColorArray([Color.WHITE, Color.WHITE, SPILL_DARK, SPILL_DARK, SPILL_DARK, SPILL_DARK]), uvs, PackedInt32Array(), PackedFloat32Array(), texture.get_rid())
+				var at := Vector2(x, row[0])
+				pts.append(rect.position + at)
+				uvs.append(at / rect.size)
+				cols.append(row[1])
+			if n > 0:
+				tris.append_array([n - 2, n - 1, n + 1, n - 2, n + 1, n])
+		RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), tris, pts, cols, uvs, PackedInt32Array(), PackedFloat32Array(), texture.get_rid())
 
 
 ## 화면 가장자리 먹 비네트: 가운데 투명 → 가장자리 먹. 그라디언트 그림 한 장을 화면에 늘린다.
