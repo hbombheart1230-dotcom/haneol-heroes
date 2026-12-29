@@ -24,10 +24,9 @@ func after_test() -> void:
 
 
 func _attack(kind: EnemyAttackData.Kind) -> EnemyAttack:
-	var a: EnemyAttack = auto_free(EnemyAttack.new())
-	a.data = EnemyAttackData.new()
-	a.data.kind = kind
-	return a
+	var x := EnemyAttackData.new()
+	x.kind = kind
+	return EnemyAttack.new(x)
 
 
 ## 작은 흔들림은 따라가지 않고 서 있는다. 서 있을 초를 다 채워야 떠난다 (겹쳤을 때만 바로 비킨다).
