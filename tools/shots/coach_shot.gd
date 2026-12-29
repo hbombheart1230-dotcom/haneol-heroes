@@ -1,6 +1,6 @@
 extends SceneTree
-## 화면 안내(CoachScreen)와 그 뒤 조작 연습 화면을 화면 크기별로 찍어 한 장에 모은다 (이순신, 한산, 기술 단추 켬 기본).
-## godot --path . --resolution 720x1280 -s res://tools/shots/coach_shot.gd -- <출력.png> [nobutton|cards]
+## 화면 안내(CoachScreen)와 그 뒤 조작 연습 화면을 화면 크기별로 찍어 한 장에 모은다 (이순신, 한산).
+## godot --path . --resolution 720x1280 -s res://tools/shots/coach_shot.gd -- <출력.png> [cards]
 ## cards: 대신 연습의 패 고르기 화면 한 줄.
 ## 윗줄 = 화면 안내, 아랫줄 = 닫은 뒤 연습. 칸 = 16:9, Fold 7 겉 화면, Fold 7 안 화면 (절반 크기).
 ## 설정은 따로 된 파일에 써서 실제 설정을 건드리지 않는다.
@@ -17,7 +17,6 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var a := OS.get_cmdline_user_args()
-	var button := not (a.size() > 1 and a[1] == "nobutton")
 	cards = a.size() > 1 and a[1] == "cards"
 	var width := -GAP
 	var tall := 0
@@ -28,7 +27,7 @@ func _run() -> void:
 	sheet.fill(Color.WHITE)
 	var x := 0
 	for s in SIZES:
-		var shots := await _shots(s, button)
+		var shots := await _shots(s)
 		for row in shots.size():
 			var img: Image = shots[row]
 			img.resize(s.x / 2, s.y / 2, Image.INTERPOLATE_LANCZOS)
@@ -40,7 +39,7 @@ func _run() -> void:
 
 
 ## 한 크기에서 [안내 화면, 연습 화면].
-func _shots(size: Vector2i, button: bool) -> Array:
+func _shots(size: Vector2i) -> Array:
 	GameSettings.settings_path = "user://coach_shot_settings.cfg"
 	GameSettings.title_seen = true
 	GameSettings.opening_seen = true
@@ -51,7 +50,6 @@ func _shots(size: Vector2i, button: bool) -> Array:
 	GameSettings.tutorial_done = false
 	GameSettings.tutorial_seen_heroes = PackedStringArray()
 	GameSettings.coach_seen = false
-	GameSettings.skill_button_enabled = button
 	GameSettings.save_settings()
 	paused = false
 	var sv := SubViewport.new()

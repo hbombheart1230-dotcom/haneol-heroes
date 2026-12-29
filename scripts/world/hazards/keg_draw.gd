@@ -1,8 +1,10 @@
 class_name KegDraw
 extends RefCounted
-## 화약통 그림 (사용자 12-08 "깨진 통 같고 물약 단지랑 구분이 안 된다"): 검게 그을린 원통 나무통 한 장 + 위로 꼰 심지(붓 획) +
-## 통에 두른 금빛 띠 둘(붓 획) + 심지 끝 금빛·주황 불꽃(먹 방울, 깜박임) + 불꽃에서 오르는 연기 한 줄. 빨강은 쓰지 않는다 (양날 = 금·먹).
-## 붙으면 심지가 끝에서 통 쪽으로 타들어 가고 불꽃이 커진다. 그림 종류별로 모아 그린다 (통 → 띠 → 심지 → 연기 → 불꽃: 그리기 호출을 묶기 위해).
+## 화약통 그림 (사용자 12-08 "깨진 통 같고 물약 단지랑 구분이 안 된다"): 검게 그을린 나무통 한 장 + 위로 꼰 심지(붓 획) +
+## 심지 끝 금빛·주황 불꽃(먹 방울, 깜박임) + 불꽃에서 오르는 연기 한 줄. 빨강은 쓰지 않는다 (양날 = 금·먹).
+## 붙으면 심지가 끝에서 통 쪽으로 타들어 가고 불꽃이 커진다. 그림 종류별로 모아 그린다 (그림자 → 통 → 밝은 쇠테 → 심지 → 연기 → 불꽃).
+## 입체감 (사용자 12-29 "아직도 입체감이 없어"): 곧은 금빛 띠가 둥근 통을 납작하게 덮던 것을 뺐다. 쇠테는 통 그림 속의 휜 것이고, 붙으면 같은
+## 쇠테만 밝힌 그림을 겹친다. 그림자·통·밝은 쇠테는 한 시트라 그리기 호출 하나로 묶인다 (tools/art/pack_powder_keg.py).
 ## (바닥 금빛 고리는 황토 바닥에서 안 보여 뺐다 — 12-08 촬영.)
 
 
@@ -15,17 +17,14 @@ static func draw(c: CanvasItem, d: PowderKegData, plan: KegPlan, t: float) -> vo
 	if live.is_empty() or d.texture == null:
 		return
 	var h := d.display_height
-	var w := h * d.texture.get_width() / maxf(d.texture.get_height(), 1.0)
-	for i in live:  # 바닥 그림자 (12-24, 통마다 같은 그림 한 장 → 한 묶음)
-		PropShadow.draw(c, d.texture, Rect2(plan.at[i] - Vector2(w * 0.5, h * 0.85), Vector2(w, h)))
+	for i in live:  # 바닥 그림자: 닿는 자리는 짙고, 빛 반대쪽(오른쪽 아래)으로 짧게 눕는다
+		if d.shadow:
+			c.draw_texture_rect(d.shadow, PropShadow.rect_of(body_rect(d, plan.at[i])), false)
 	for i in live:  # 통
-		c.draw_texture_rect(d.texture, Rect2(plan.at[i] - Vector2(w * 0.5, h * 0.85), Vector2(w, h)), false)
-	for i in live:  # 금빛 띠 둘 (통 높이 비율 d.hoops)
-		var lit := plan.lit(i)
-		var col := Color(d.ring_gold_lit, d.ring_gold_lit.a * (0.7 + 0.3 * sin(t * 30.0))) if lit else d.ring_gold
-		for y in d.hoops:
-			var yy := plan.at[i].y - h * 0.85 + h * y
-			InkPaint.along(c, InkPaint.STROKE, Vector2(plan.at[i].x - w * 0.47, yy), Vector2(plan.at[i].x + w * 0.47, yy), d.hoop_width * h / 88.0, col)
+		c.draw_texture_rect(d.texture, body_rect(d, plan.at[i]), false)
+	for i in live:  # 붙은 통의 쇠테 (그림 속 휜 쇠테 그대로 밝아져 깜박인다)
+		if d.hoops_lit and plan.lit(i):
+			c.draw_texture_rect(d.hoops_lit, body_rect(d, plan.at[i]), false, Color(1, 1, 1, 0.7 + 0.3 * sin(t * 30.0)))
 	for i in live:  # 심지 (붙으면 끝에서부터 타들어 감)
 		var pts := fuse_points(d, plan.at[i], h, burn(d, plan, i))
 		if pts.size() >= 2:
@@ -47,6 +46,13 @@ static func draw(c: CanvasItem, d: PowderKegData, plan: KegPlan, t: float) -> vo
 			col.a *= d.spark_idle_alpha
 		InkPaint.stamp(c, InkPaint.DOT, tip, 0.0, Vector2(size, size), col)
 		InkPaint.stamp(c, InkPaint.DOT, tip, 0.0, Vector2(size, size) * 0.45, Color(1, 0.97, 0.85, col.a))
+
+
+## 통 그림이 놓이는 네모 (at = 통 밑동 가운데 조금 위, 높이 = display_height).
+static func body_rect(d: PowderKegData, at: Vector2) -> Rect2:
+	var h := d.display_height
+	var w := h * d.texture.get_width() / maxf(d.texture.get_height(), 1.0)
+	return Rect2(at - Vector2(w * 0.5, h * 0.85), Vector2(w, h))
 
 
 ## 심지가 탄 정도 0(다 남음)~1(통에 닿음). 안 붙은 통은 0.

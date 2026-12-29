@@ -160,10 +160,10 @@ func carve() -> void:
 func _draw() -> void:
 	var r := rect()
 	UiStyle.panel(self, r, UiStyle.LACQUER, UiStyle.GOLD)
-	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(r.position.x, r.position.y + 44),
+	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(r.position.x, r.position.y + 40),
 		Loc.t("으뜸 다섯 %d위 · 이름 새기기") % (int(record.get("rank", 0)) + 1), 30, UiStyle.GOLD, r.size.x)
-	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(r.position.x, r.position.y + 72),
-		"새겼다" if carved else "글자 윗쪽을 누르면 다음, 아랫쪽은 앞 · 밀어도 된다", 22, Color(UiStyle.PAPER, 0.85), r.size.x)
+	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(r.position.x, r.position.y + 69),
+		"새겼다" if carved else "글자 윗쪽을 누르면 다음, 아랫쪽은 앞 · 밀어도 된다", UiStyle.BODY_PX, Color(UiStyle.PAPER, 0.85), r.size.x)
 	var k := 1.0 - pow(1.0 - _carve_t / STAMP_TIME, 3.0) if carved else 0.0
 	for i in 3:
 		_tile(i, k)

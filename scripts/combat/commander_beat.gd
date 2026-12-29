@@ -14,7 +14,13 @@ static func on_result(e: Enemy, r: EnemyAttack.Result) -> void:
 		CommanderTurn.note_own(e)
 	if e.attack and e.attack.data.kit_no_read:
 		e.attack.hold(e.attack.data.recovery)  # 휘청해 회복이 끊겨도 숨 고르는 동안은 재촉받지 않는다 (hurry는 쉼만 줄인다)
-	if r == EnemyAttack.Result.HIT or e.attack == null or CommanderKit.tier_of(e) == CommanderKit.Tier.NONE:
+	if r != EnemyAttack.Result.HIT:
+		wait_read(e)
+
+
+## 피한 자리 이어치기의 예고를 피하기 무적 뒤로 미룬다.
+static func wait_read(e: Enemy) -> void:
+	if e.attack == null or CommanderKit.tier_of(e) == CommanderKit.Tier.NONE:
 		return
 	var a := e.attack
 	var f := a.data.follow_up

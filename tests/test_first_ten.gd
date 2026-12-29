@@ -167,21 +167,17 @@ func test_coach_labels_do_not_overlap_in_english_either() -> void:
 	Loc.apply(Loc.EN)
 	var bad := []
 	for vp in [Vector2(720, 1280), Vector2(720, 1600), Vector2(1153, 1280)]:
-		for button in [false, true]:
-			var s: CoachScreen = auto_free(CoachScreen.new())
-			s.size = vp
-			add_child(s)
-			s.list = CoachMarkList.get_default()
-			s.button_enabled = button
-			s.button_center = vp - Vector2(170, 300)
-			s.button_radius = 110.0
-			var rects := s.label_rects()
-			for i in rects.size():
-				if not Rect2(Vector2.ZERO, vp).encloses(rects[i]):
-					bad.append([vp, button, i, rects[i]])
-				for j in range(i + 1, rects.size()):
-					if rects[i].intersects(rects[j]):
-						bad.append([vp, button, i, j])
+		var s: CoachScreen = auto_free(CoachScreen.new())
+		s.size = vp
+		add_child(s)
+		s.list = CoachMarkList.get_default()
+		var rects := s.label_rects()
+		for i in rects.size():
+			if not Rect2(Vector2.ZERO, vp).encloses(rects[i]):
+				bad.append([vp, i, rects[i]])
+			for j in range(i + 1, rects.size()):
+				if rects[i].intersects(rects[j]):
+					bad.append([vp, i, j])
 	Loc.apply(Loc.EN if was else Loc.KO)
 	assert_array(bad).is_empty()
 

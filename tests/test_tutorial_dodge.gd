@@ -55,7 +55,7 @@ func test_practice_enemy_is_harmless_and_gives_no_xp() -> void:
 
 func test_every_hint_line_fits_the_banner() -> void:
 	for s in DATA.steps:
-		for hint in [s.hint, s.button_hint, s.wave_hint] + s.hero_hints.values():
+		for hint in [s.hint, s.wave_hint] + s.hero_hints.values():
 			for line in (hint as String).split("\n"):
 				var w := UiStyle.BODY_FONT.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
 				assert_float(w).override_failure_message("너무 긴 줄: %s (%d px)" % [line, w]).is_less_equal(440.0)

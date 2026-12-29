@@ -54,16 +54,22 @@ static func on_breather(m: Node, slowmo: bool) -> void:
 ## (Main.offer_wait → is_choosing: 다음 물결·구역 화살이 패보다 먼저 나오지 않게). 끝은 main이 매 프레임 poll_beat로 본다
 ## (판 시계라 멈춤·앱 내림 동안 안 끝남 — 예전 SceneTree 타이머는 실제 시각, 18.8 Codex high).
 static func offer_after_beat(m: Node) -> void:
-	if SceneBeat.left() <= 0.0 or not m.is_inside_tree():
+	if SceneBeat.left() <= 0.0 and not falling(m) or not m.is_inside_tree():
 		m.offer_wait = false
 		offer_next(m)
 		return
 	m.offer_wait = true
 
 
+## 죽는 한 대를 쥔 짧은 창(LateDodge)인가: 이때 패를 열면 고르고 나서 쓰러진다. 창이 지난 뒤 살아 있으면 연다.
+static func falling(m: Node) -> bool:
+	var p := MetaRef.valid(m.get("player")) as Player
+	return p != null and p.late.fatal()
+
+
 ## 매 프레임 (main._process): 박자를 기다리던 패가 있고 박자가 끝났으면 연다.
 static func poll_beat(m: Node) -> void:
-	if m.offer_wait and not SceneBeat.busy():
+	if m.offer_wait and not SceneBeat.busy() and not falling(m):
 		m.offer_wait = false
 		if m.state.is_playing():
 			offer_next(m)

@@ -22,7 +22,6 @@ func _run() -> void:
 			GameSettings.want_stage_list = false
 			GameSettings.tutorial_done = false
 			GameSettings.tutorial_seen_heroes = PackedStringArray()
-			GameSettings.skill_button_enabled = false
 			GameSettings.save_settings()
 			var m: Node = load("res://scenes/main.tscn").instantiate()
 			host.add_child(m)

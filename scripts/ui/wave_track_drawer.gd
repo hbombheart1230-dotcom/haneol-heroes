@@ -4,6 +4,9 @@ extends RefCounted
 ## 중간 우두머리 물결은 마름모, 우두머리 물결은 겹고리. 내닫기 충전 표시와 같은 그림·색 (InkUiStyle).
 
 
+const LABEL_GAP := 16.0  ## 왼쪽 체력 띠 자리 끝 → 이름표 (붓 띠 끝이 자리보다 조금 삐져나온다)
+
+
 ## view_w = 화면 폭 (좁으면 이름표가 왼쪽 체력 띠를, 점이 오른쪽 톱니를 덮지 않게 줄을 옮기고 좁힌다, 0 = 안 봄). center_x = 줄 가운데, flash = 방금 끝낸 물결 번짐 (1 → 0), time = 숨 쉬는 박자용 초.
 static func draw(c: CanvasItem, kinds: PackedInt32Array, states: PackedInt32Array, number: int, center_x: float,
 		flash: float, flash_at: int, time: float, view_w: float = 0.0) -> void:
@@ -18,8 +21,8 @@ static func draw(c: CanvasItem, kinds: PackedInt32Array, states: PackedInt32Arra
 	var x0 := center_x - gap * (n - 1) * 0.5
 	var lw := UiStyle.BODY_FONT.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, st.wave_label_size).x
 	var lx := x0 - st.wave_radius - 85.0 - lw * 0.5  # 이름표 왼쪽 끝
-	if view_w > 0.0 and lx < HeroBadge.RIGHT + 8.0:
-		lx = HeroBadge.RIGHT + 8.0
+	if view_w > 0.0 and lx < HeroBadge.RIGHT + LABEL_GAP:
+		lx = HeroBadge.RIGHT + LABEL_GAP
 		x0 = maxf(x0, lx + lw + st.wave_radius * st.wave_current_scale + 8.0)
 		gap = minf(gap, (view_w - 116.0 - x0) / maxf(n - 1, 1))  # 116 = 톱니 자리 + 우두머리 점 반지름
 	var scale := minf(1.0, gap / st.wave_spacing * 1.15)  # 많으면 점도 줄여 그린다

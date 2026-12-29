@@ -14,7 +14,7 @@ func after_test() -> void:
 			n.free()
 
 
-func _event() -> BattleEvent:
+func _event(data: BattleEventData = EVENT) -> BattleEvent:
 	var hz := StageHazards.new()
 	add_child(hz)
 	var p: Player = auto_free(Player.new())
@@ -27,7 +27,7 @@ func _event() -> BattleEvent:
 	p.hero = HERO
 	p.set_physics_process(false)
 	hz.player = p
-	hz.setup([EVENT] as Array[StageHazardData])
+	hz.setup([data] as Array[StageHazardData])
 	var ev := hz.get_child(0) as BattleEvent
 	ev.set_piece = null
 	return ev
@@ -59,7 +59,7 @@ func test_only_bows_push_in_from_the_edges() -> void:
 			for f in int((warn + b.leave.y) * 60.0):
 				var u := f / 60.0 - warn
 				var tip := AllyBows.tip_at(b, i, u, warn, view)
-				assert_float(tip.x * side + size.x).override_failure_message("배 %d u %.2f: 배 뒤가 화면 안" % [i, u]).is_greater(view.x * 0.5 + b.recoil.x)
+				assert_float(tip.x * side + size.x * b.solid).override_failure_message("배 %d u %.2f: 배 뒤가 화면 안" % [i, u]).is_greater_equal(view.x * 0.5)
 				assert_float(tip.x * side).override_failure_message("배 %d u %.2f: 가운데를 덮음" % [i, u]).is_greater(view.x * 0.12)
 			assert_float(AllyBows.tip_at(b, i, -warn, warn, view).x * side).is_greater_equal(view.x * 0.5)
 			assert_float(AllyBows.tip_at(b, i, b.leave.y, warn, view).x * side).is_greater(view.x * 0.5)
@@ -265,3 +265,136 @@ func test_commander_hold_is_not_longer_than_before() -> void:
 		var act: SetPieceActData = (load("res://data/stages/setpieces/%s.tres" % id) as BattleEventData).show.act
 		assert_float(act.omen_commander).override_failure_message(id).is_equal(0.8)
 		assert_float(act.gust_reach).override_failure_message(id).is_less_equal(420.0)
+
+
+## 사용자 12-29 "배가 고정되어 있는데 카메라 이동하면 둥둥 떠다녀서": 영웅이 어디로 달려도 선 배는 땅의 그 자리. 물러날 때는 지금 화면 밖까지 뒤로만 가고, 너무 멀면 옅어진다.
+func test_ships_stay_on_the_ground_while_the_hero_runs() -> void:
+	for id: String in ["hansan_crane_wing", "myeongnyang_anwi", "noryang_joint_fire"]:
+		for way: Vector2 in [Vector2.RIGHT, Vector2.LEFT, Vector2.UP]:
+			var ev := _event(load("res://data/stages/setpieces/%s.tres" % id) as BattleEventData)
+			ev.set_physics_process(false)
+			ev.begin_warn()
+			var show := ev.show_node
+			show.set_physics_process(false)
+			var bows := show._ships.bows as AllyBows
+			var b := bows.d
+			var start := ev.host.player.global_position
+			var stood := {}
+			var last := {}
+			var frames := int((ev.data.warn_time + b.leave.y) * 60.0) + 1
+			for f in frames:
+				show.u = minf(f / 60.0 - ev.data.warn_time, b.leave.y)
+				ev.host.player.global_position = start + way * 450.0 * f / 60.0
+				bows.follow(ev.host.view_rect())
+				for i in b.count():
+					var note := "%s %s 배 %d u %.2f" % [id, way, i, show.u]
+					var at := bows.frame(i, show.u, 0.0).origin
+					if show.u >= b.late[i] + b.push_time - ev.data.warn_time and show.u <= bows._left[i]:
+						if stood.has(i):
+							assert_vector(at).override_failure_message(note).is_equal_approx(stood[i], Vector2.ONE * 0.01)
+						stood[i] = at
+					elif show.u > bows._left[i]:
+						assert_float((at.x - last[i].x) * b.side[i]).override_failure_message(note + ": 물러나다 다시 들어옴").is_greater_equal(-0.01)
+					last[i] = at
+			var view := ev.host.view_rect()
+			for i in b.count():
+				var tip: float = last[i].x
+				var stern := tip + b.side[i] * bows.size_at(i).x
+				assert_bool(bows.shown(i, b.leave.y) < 0.01 or maxf(tip, stern) <= view.position.x or minf(tip, stern) >= view.end.x).override_failure_message("%s %s 배 %d: 화면 안에서 사라짐" % [id, way, i]).is_true()
+			show.u = INF
+
+
+## 뱃머리 뒤는 잘린 직선이 아니라 저마다 다른 길이로 스러진다. 서 있는 동안 스러지는 자리는 화면 밖 (펼친 폴드·세로 폰).
+func test_hull_fades_out_behind_the_bow_and_off_screen() -> void:
+	for path: String in ["wing_hansan", "anwi_break", "fire_spread"]:
+		var b: AllyBowsData = load("res://data/vfx/ally/setpiece/%s.tres" % path).bows
+		var im := b.tex.get_image()
+		if im.is_compressed():
+			im.decompress()
+		var ends := {}
+		for y in range(130, 560, 5):
+			var x := 0
+			while x < im.get_width() and im.get_pixel(x, y).a < 0.5:
+				x += 1
+			assert_int(x).is_greater(0)
+			ends[x / 12] = true
+		assert_int(ends.size()).is_greater(8)
+		for view: Vector2 in [Vector2(1057, 1174), Vector2(528, 1174)]:
+			for i in b.count():
+				var size := AllyBows.size_of(b, i, view)
+				for f in int((EVENT.warn_time + b.leave.x) * 60.0):  # 밀렸다 서는 동안까지
+					var u := f / 60.0 - EVENT.warn_time
+					var tip := AllyBows.tip_at(b, i, u, EVENT.warn_time, view)
+					assert_float(tip.x * b.side[i] + size.x * b.solid - size.y * 0.5 * sin(deg_to_rad(absf(b.tilt_deg + b.lean[i])))).override_failure_message("%s %s 배 %d u %.1f" % [path, view, i, u]).is_greater_equal(view.x * 0.5)
+
+
+## 영웅이 뱃머리 위로 올라오면 그 배는 제 포를 다 쏜 뒤 먼저 물러난다. 쏘는 때는 그대로, 다른 배도 그대로.
+func test_ship_backs_away_first_when_the_hero_steps_on_it() -> void:
+	var ev := _event()
+	ev.set_physics_process(false)
+	ev.begin_warn()
+	var show := ev.show_node
+	show.set_physics_process(false)
+	var bows := show._ships.bows as AllyBows
+	var shots := bows.shots.map(func(s: Array) -> float: return s[2])
+	show.u = -EVENT.warn_time
+	bows.follow(ev.host.view_rect())
+	show.u = -0.9
+	bows.follow(ev.host.view_rect())
+	var stand := bows.frame(1, -0.9, 0.0).origin
+	ev.host.player.global_position = stand + Vector2(-60.0, 40.0)
+	for f in 140:
+		show.u = -0.9 + f / 60.0
+		if show.u > bows.d.leave.y:
+			break
+		bows.follow(ev.host.view_rect())
+		if show.u < bows._done(1):
+			assert_vector(bows.frame(1, show.u, 0.0).origin).is_equal_approx(stand, Vector2.ONE * 0.01)
+	assert_float(bows._left[1]).is_between(bows._done(1), bows._done(1) + 0.05)
+	assert_float(bows._left[1]).is_less(bows.d.leave.x - 0.3)
+	assert_float(bows._left[3]).is_equal(bows.d.leave.x)
+	assert_float(bows.frame(1, bows._left[1] + 0.3, 0.0).origin.x).is_less(stand.x - 20.0)
+	assert_float(bows.shown(1, bows._left[1])).is_equal_approx(1.0, 0.01)  # 뚝 사라지지 않고 끌려 나가며 옅어진다
+	assert_float(bows.shown(1, bows._left[1] + 0.2)).is_between(0.3, 0.7)
+	assert_float(bows.shown(1, bows._left[1] + 0.42)).is_less(0.01)
+	assert_float(bows.shown(3, bows._left[1] + 0.42)).is_equal(1.0)
+	assert_array(bows.shots.map(func(s: Array) -> float: return s[2])).is_equal(shots)
+	# 배를 지나쳐 달려가 스러지는 뒤쪽이 보이면 쏘기가 남았어도 바로 걷히고, 남은 포탄은 화면 밖에서 온다. 서 있으면 아무도 먼저 떠나지 않는다
+	var fired := bows.shots.duplicate(true)
+	for run: float in [0.0, -450.0, -700.0]:
+		ev.host.player.global_position = Vector2.ZERO
+		show.u = -EVENT.warn_time
+		bows.reset(ev.host.view_rect(), EVENT.warn_time)
+		bows.shots = fired.duplicate(true)
+		bows.follow(ev.host.view_rect())
+		for f in 110:
+			show.u = -0.9 + f / 60.0
+			ev.host.player.global_position.x = run * minf(f / 30.0, 1.0)
+			bows.follow(ev.host.view_rect())
+		assert_bool(bows._left[1] < bows.d.leave.x).override_failure_message("달린 px %.0f" % run).is_equal(run != 0.0)
+		for s: Array in bows.shots:
+			if run != 0.0 and s[0] == 1 and s[2] > bows._left[1]:
+				assert_bool(ev.host.view_rect().has_point(bows.muzzle(s, s[2]))).is_false()
+	assert_float(bows._left[1]).is_less(bows._done(1) - bows.d.recoil.y)  # 마지막 포보다 먼저 걷혔다
+	show.u = INF
+
+
+## 서 있기만 하면 어느 전장·화면에서도 배가 먼저 떠나지 않는다 (대장 때문에 화면이 비켜 가 있어도).
+func test_no_ship_leaves_early_while_the_hero_stands() -> void:
+	for id: String in ["hansan_crane_wing", "myeongnyang_anwi", "noryang_joint_fire"]:
+		var ev := _event(load("res://data/stages/setpieces/%s.tres" % id) as BattleEventData)
+		ev.set_physics_process(false)
+		ev.begin_warn()
+		var show := ev.show_node
+		show.set_physics_process(false)
+		var bows := show._ships.bows as AllyBows
+		for size: Vector2 in [Vector2(660, 1540), Vector2(660, 1174), Vector2(1057, 1174)]:
+			for off: Vector2 in [Vector2.ZERO, Vector2(0, -105), Vector2(0, 105), Vector2(-135, 0), Vector2(135, 0)]:  # x = 서서 치는 한 묶음의 걸음만큼 화면이 옆으로
+				var view := Rect2(ev.host.player.global_position - size * 0.5 + Vector2(0.0, off.y), size)
+				bows.reset(view, ev.data.warn_time)
+				for f in int((ev.data.warn_time + bows.d.leave.x) * 60.0):
+					show.u = f / 60.0 - ev.data.warn_time
+					bows.follow(Rect2(view.position + Vector2(off.x * clampf(show.u / 0.9 + 1.0, 0.0, 1.0), 0.0), size))
+				for i in bows.d.count():
+					assert_float(bows._left[i]).override_failure_message("%s %s 비킴 %s 배 %d: 서 있는데 %.2f에 떠남" % [id, size, off, i, bows._left[i]]).is_equal(bows.d.leave.x)
+		show.u = INF

@@ -2,7 +2,7 @@ class_name ChainSnareFx
 extends Node2D
 ## 정예·중장의 올가미·갈고리 끌기 (37): 쇠 = 전장의 쇠사슬 (EliteBrushData.chain), 밧줄·덩굴 = 기술의 bind_look.
 ## 옛 사슬 그림은 띠에 눌려 불빛 번개로 보였다.
-## 맞기 OUT초 전에 손에서 던져 맞는 틀에 닿는다 → 걸리면 묶인 동안 영웅까지 팽팽 → 풀리면 늘어짐, 내닫기로 풀면 튕겨 끊김, 빗나가면 거둔다.
+## 맞기 OUT초 전에 손에서 던진다. 띠 안의 영웅에게는 맞는 틀에 꼭 닿고, 띠가 비었으면 판정 끝까지 날아간다 → 걸리면 묶인 동안 영웅까지 팽팽 → 풀리면 늘어짐, 내닫기로 풀면 튕겨 끊김, 빗나가면 거둔다.
 ## 고리·그늘은 구루시마 사슬과 같은 ChainLinks (고리 크기 그대로, 길면 고리 수가 는다). 판정·묶기는 읽기만.
 
 const META := &"chain_snare"
@@ -10,10 +10,12 @@ const SHADOW := Color(0.0, 0.0, 0.02)
 const HAND := 72.0  ## 손 높이 (ChainLashFx와 같음)
 const BITE := Vector2(20.0, 38.0)  ## 갈고리가 무는 자리 (발에서 옆·위): 적 쪽 어깨 옆 — 사슬이 얼굴 한가운데를 안 지나게
 const OUT := 0.1
+const REACH := 0.05  ## 빗나간 줄이 판정 끝까지 마저 날아가는 시간
+const TURN := 6000.0  ## 날아가는 줄 끝이 영웅을 따라 옮겨 가는 빠르기 (px/초)
 const BACK := 0.18
 const DROP := 0.32
 
-enum Phase { WAIT, FLY, HOLD, BACK_IN, GONE }
+enum Phase { WAIT, FLY, REACHING, HOLD, BACK_IN, GONE }
 
 var phase := Phase.WAIT
 var _boss: WeakRef
@@ -26,6 +28,7 @@ var _look: ChainLinksData
 var _from := Vector2.ZERO
 var _tip := Vector2.ZERO
 var _end := Vector2.ZERO
+var _out := Vector2.ZERO  # 빗나간 틀의 줄 끝
 var _alpha := 1.0
 var _side := 1.0  # 무는 쪽 (걸린 틀에 정하고 안 바꾼다)
 
@@ -62,16 +65,22 @@ static func strike(e: Enemy, d: EnemyAttackData) -> bool:
 	return true
 
 
-## 던져 닿는 자리 (순수): 겨눈 자리까지, 판정 띠 안에서.
-static func reach(from: Vector2, aim: Vector2, target: Vector2, length: float) -> Vector2:
-	return from + aim * clampf((target - from).dot(aim), length * 0.35, length)
+## 지금 치면 줄 끝이 닿을 자리: 판정 안에 선 영웅이면 무는 자리, 아니면 판정의 끝.
+static func reach(e: Enemy, d: EnemyAttackData) -> Vector2:
+	var p := MetaRef.valid(e.target) as Player
+	if p and not p.is_dead() and not p.is_dashing() and e.attack.contains(p.global_position):
+		return bite(p.global_position, side_of(e.global_position, p.global_position))
+	return (e.attack.aim_origin if e.attack.aim_origin != Vector2.ZERO else e.global_position) + e.attack.aim_dir * d.length
 
 
-func _see(e: Enemy) -> void:
+static func side_of(from: Vector2, hero: Vector2) -> float:
+	return -1.0 if from.x < hero.x else 1.0
+
+
+func _see(e: Enemy, step: float = INF) -> void:
 	_from = e.global_position - Vector2(0, HAND)
 	if phase <= Phase.FLY:
-		var o := e.attack.aim_origin if e.attack.aim_origin != Vector2.ZERO else e.global_position
-		_end = reach(o, e.attack.aim_dir, e.attack.target_point, _d.length)
+		_end = _end.move_toward(reach(e, _d), step) if phase == Phase.FLY else reach(e, _d)
 
 
 func _throw() -> void:
@@ -84,13 +93,17 @@ func _land(e: Enemy, p: Player) -> void:
 	if phase == Phase.WAIT:
 		_see(e)
 		_throw()
+		_tip = _from
 	_hero = weakref(p) if p else null
 	_t = 0.0
-	phase = Phase.HOLD if p else Phase.BACK_IN
-	_side = -1.0 if p and _from.x < p.global_position.x else 1.0
-	_tip = bite(p.global_position, _side) if p else _end
+	phase = Phase.HOLD if p else Phase.REACHING
 	if p:
+		_side = side_of(_from, p.global_position)
+		_tip = bite(p.global_position, _side)
 		_links.begin_bite(_tip)
+	else:
+		_out = _tip
+		_end = (e.attack.aim_origin if e.attack.aim_origin != Vector2.ZERO else e.global_position) + e.attack.aim_dir * _d.length
 
 
 ## 갈고리가 무는 자리 (순수).
@@ -115,7 +128,7 @@ func _process(delta: float) -> void:
 	_t += delta
 	var e := _boss.get_ref() as Enemy
 	if e and e.attack:
-		_see(e)
+		_see(e, TURN * delta)
 	match phase:
 		Phase.WAIT, Phase.FLY:
 			if e == null or e.attack == null or e.attack.windup_serial != _serial or e.attack.state != EnemyAttack.State.WINDUP:
@@ -137,6 +150,11 @@ func _process(delta: float) -> void:
 			else:
 				var was := MetaRef.valid(_hero.get_ref()) as Player
 				_let_go(was != null and was.is_dashing())
+		Phase.REACHING:
+			_tip = _out.lerp(_end, clampf(_t / REACH, 0.0, 1.0))
+			if _t >= REACH:
+				phase = Phase.BACK_IN
+				_t = 0.0
 		Phase.BACK_IN:
 			var k := clampf(_t / BACK, 0.0, 1.0)
 			_tip = _end.lerp(_from, k * k)

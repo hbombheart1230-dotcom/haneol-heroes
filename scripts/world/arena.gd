@@ -109,7 +109,7 @@ func apply_theme(t: StageTheme) -> void:
 			map.texture = tex
 			map.tile_px = 0.0
 			map.tint = Color.WHITE
-			map.texture_repeat = CanvasItem.TEXTURE_REPEAT_PARENT_NODE
+			map.texture_repeat = CanvasItem.TEXTURE_REPEAT_MIRROR  # 그림 끝 너머는 거울처럼 (흔들림 여유·비춰 이은 땅)
 			map.spill = Vector2.ZERO
 			map.rect = t.background_rect if t.background_rect.has_area() else rect
 			if map.material:
@@ -241,18 +241,17 @@ class MapLayer extends Node2D:
 	var tile_px: float = 0.0  ## 0보다 크면 texture를 이 크기 칸으로 rect 전체에 되풀이 (그리기 한 번)
 	var tint: Color = Color.WHITE
 	const SPILL_DARK := Color(0.2, 0.2, 0.24)
-	const SPILL_MORE := 60.0  # 화면 흔들림은 카메라 한계 밖까지 나간다: 그 몫만큼 더 (바깥 한지색이 띠로 번쩍이지 않게)
-	var spill := Vector2.ZERO  ## 그림 끝 위(x)·아래(y)로 이만큼 거울처럼 비춰 이어 그린다 (StageTheme.map_spill, 넓힌 쪽마다 그리기 하나 = 없어진 한지 띠와 같은 수)
+	const SHAKE_ROOM := 60.0  # 넓힌 쪽이 먹빛으로 다 가라앉는 자리: 카메라 한계 + 큰 타의 흔들림 몫
+	const VIEW_ROOM := 320.0  # camera.offset은 한계 밖까지 나간다 (흔들림·밀림 60, 이만주 덫 기울임 170, 광폭 멈춤이 끝에 선 우두머리를 가운데로 255): 네 변 모두 그림을 이만큼 더 이어 그린다
+	var spill := Vector2.ZERO  ## 그림 끝 위(x)·아래(y)로 이만큼 거울처럼 비춰 이어 그린다 (StageTheme.map_spill)
 
 	func spread(px: Vector2) -> void:
-		spill = Vector2(px.x + SPILL_MORE if px.x > 0.5 else 0.0, px.y + SPILL_MORE if px.y > 0.5 else 0.0)
-		if spill != Vector2.ZERO:
-			texture_repeat = CanvasItem.TEXTURE_REPEAT_MIRROR
+		spill = Vector2(px.x + SHAKE_ROOM if px.x > 0.5 else 0.0, px.y + SHAKE_ROOM if px.y > 0.5 else 0.0)
 		queue_redraw()
 
-	## 실제로 그린 영역 (비춰 이은 땅까지): 바닥 전체를 덮는 물들임이 쓴다.
+	## 실제로 그린 영역 (카메라가 한계 밖으로 나가는 몫까지): 바닥 전체를 덮는 물들임이 쓴다.
 	func drawn_rect() -> Rect2:
-		return rect.grow_individual(0.0, spill.x, 0.0, spill.y)
+		return rect if tile_px > 0.0 else rect.grow_individual(VIEW_ROOM, spill.x + VIEW_ROOM, VIEW_ROOM, spill.y + VIEW_ROOM)
 
 	func grade(value: float, sat: float, look: StageLook = null) -> void:
 		StageLook.now = look  # 물건 물들임이 읽는다 (RopeStrand 등)
@@ -284,17 +283,33 @@ class MapLayer extends Node2D:
 			draw_texture_rect(texture, Rect2(Vector2.ZERO, rect.size / k), true, tint)
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		elif texture:
-			draw_texture_rect(texture, rect, false)
-			for side: Array in [[rect.position.y, -spill.x, 0.0], [rect.end.y, spill.y, 1.0]]:
-				if side[1] != 0.0:
-					_draw_spill(side[0], side[1], side[2])
+			_draw_map()
 
-	## 그림 끝 y에서 밖으로 px만큼 (위면 음수) 거울처럼 이어 그리며 먹빛으로 가라앉힌다: 뒤집힌 풀·돌이 무늬로 읽히지 않게.
-	func _draw_spill(y: float, px: float, v: float) -> void:
-		var out := v + px / rect.size.y
-		draw_polygon(PackedVector2Array([Vector2(rect.position.x, y), Vector2(rect.end.x, y), Vector2(rect.end.x, y + px), Vector2(rect.position.x, y + px)]),
-			PackedColorArray([Color.WHITE, Color.WHITE, SPILL_DARK, SPILL_DARK]),
-			PackedVector2Array([Vector2(0, v), Vector2(1, v), Vector2(1, out), Vector2(0, out)]), texture)
+	## 그림 한 장 + 넓힌 쪽의 비춘 땅을 그리기 한 번으로: 네 변 VIEW_ROOM까지 거울처럼 잇고, 넓힌 쪽(spill)은 그림 끝에서 밖으로 갈수록
+	## 먹빛으로 가라앉아 (뒤집힌 풀·돌이 무늬로 읽히지 않게) 그 너머는 가라앉은 채로.
+	func _draw_map() -> void:
+		var rows: Array = [[-VIEW_ROOM - spill.x, SPILL_DARK if spill.x > 0.0 else Color.WHITE]]  # [그림 위 끝에서 y, 색] 위에서 아래로
+		if spill.x > 0.0:
+			rows.append([-spill.x, SPILL_DARK])
+			rows.append([0.0, Color.WHITE])
+		if spill.y > 0.0:
+			rows.append([rect.size.y, Color.WHITE])
+			rows.append([rect.size.y + spill.y, SPILL_DARK])
+		rows.append([rect.size.y + spill.y + VIEW_ROOM, SPILL_DARK if spill.y > 0.0 else Color.WHITE])
+		var pts := PackedVector2Array()
+		var uvs := PackedVector2Array()
+		var cols := PackedColorArray()
+		var tris := PackedInt32Array()
+		for row: Array in rows:
+			var n := pts.size()
+			for x: float in [-VIEW_ROOM, rect.size.x + VIEW_ROOM]:
+				var at := Vector2(x, row[0])
+				pts.append(rect.position + at)
+				uvs.append(at / rect.size)
+				cols.append(row[1])
+			if n > 0:
+				tris.append_array([n - 2, n - 1, n + 1, n - 2, n + 1, n])
+		RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), tris, pts, cols, uvs, PackedInt32Array(), PackedFloat32Array(), texture.get_rid())
 
 
 ## 화면 가장자리 먹 비네트: 가운데 투명 → 가장자리 먹. 그라디언트 그림 한 장을 화면에 늘린다.

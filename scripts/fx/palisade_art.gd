@@ -3,20 +3,24 @@ extends Node2D
 ## 경복궁 목책 그림 (gyeongbok_palisade, BossBinds.raise_walls — 사용자 "여진 대장 막는 기구물이 아예 안 보임" → "목책 완전 구려,
 ## 코덱스한테 그려오라고 해" → 후보 '나' 껍질 통나무, "좀 수묵 처리해서 배경과 어우러지게"): 예전엔 몸 위에 먹 쪽으로 섞은
 ## 가는 말뚝 셋만 그려 어두운 궁 바닥에 묻혔다. 이제 수묵 처리한 통나무 그림 세 장(솟는 중·서 있음·무너지는 중,
-## assets/props/gyeongbok/palisade_*.png, Codex 그림 + tools/art/ink_prop.py)으로:
+## assets/props/gyeongbok/palisade_*.png)으로:
 ## 땅에서 솟는 그림으로 올라와(RISE_TIME) 서 있는 그림으로 바뀌고, 수명이 다하기 전 무너지는 그림으로 바뀌어 가라앉으며 사라진다(SINK_TIME).
+## 12-29 정면 딱지라 납작하던 것을 위에서 비스듬히 본 두 겹 목책으로 (밑동 흙 + 눕는 그림자, tools/art/pack_palisade.py). 세 장은 같은 칸이다.
 ## 그림만 움직인다 (몸·충돌은 그대로 — 판 결과에 안 닿음). 처음 그릴 때 EnemyArt가 붙인다. 그림이 바뀔 때만 다시 그린다 (판 동안 세 번).
 
 const NAME := &"PalisadeArt"
+const ENEMY_ID := &"gyeongbok_palisade"
 const RISE := preload("res://assets/props/gyeongbok/palisade_rise.png")
 const STAND := preload("res://assets/props/gyeongbok/palisade_stand.png")
 const FALL := preload("res://assets/props/gyeongbok/palisade_fall.png")
-## 서 있는 그림 높이 = 몸 반지름 × 이 배 (폰에서 말뚝이 또렷하게, 30 → 약 110px). 밑동은 발 아래 FOOT × 반지름.
-const HEIGHT := 3.7
-const FOOT := 0.6
+## 그림 칸 높이 = 몸 반지름 × 이 배 (목책 몸은 30 → 약 105px, 나머지는 그림자 자리). 칸 아래 끝은 발 아래 FOOT × 반지름.
+const HEIGHT := 3.885
+const FOOT := 0.797
 ## 솟기·무너지기(초), 솟는 동안 앞쪽은 솟는 그림, 솟는 끝에 조금 넘쳤다가 자리.
 const RISE_TIME := 0.22
 const RISE_SWAP := 0.6
+## 솟는 그림의 몸 키 ÷ 서 있는 그림의 몸 키 (바뀌는 때 키가 튀지 않게).
+const RISE_BODY := 0.68
 const SINK_TIME := 0.35
 const OVERSHOOT := 1.08
 
@@ -37,6 +41,7 @@ static func ensure(e: Enemy) -> PalisadeArt:
 	var a := PalisadeArt.new()
 	a.name = NAME
 	a.enemy = e
+	a.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS  # 작게 줄여 그려도 매끈하게
 	var p := e.get_parent()
 	if p:
 		for c in p.get_children():
@@ -55,7 +60,12 @@ func _process(delta: float) -> void:
 	if _age < RISE_TIME:  # 땅에서 솟는다 (앞쪽은 솟는 그림, 끝에 조금 넘쳤다가 자리)
 		var t := _age / RISE_TIME
 		tex = RISE if t < RISE_SWAP else STAND
-		k = lerpf(0.3, OVERSHOOT, ease(t / 0.8, 0.4)) if t < 0.8 else lerpf(OVERSHOOT, 1.0, (t - 0.8) / 0.2)
+		if t < RISE_SWAP:
+			k = lerpf(0.3, 1.0, ease(t / RISE_SWAP, 0.4))
+		elif t < 0.8:  # 솟는 그림의 키에서 이어 자란다
+			k = lerpf(RISE_BODY, OVERSHOOT, (t - RISE_SWAP) / (0.8 - RISE_SWAP))
+		else:
+			k = lerpf(OVERSHOOT, 1.0, (t - 0.8) / 0.2)
 	var a := 1.0
 	if life and is_instance_valid(life) and life.left < SINK_TIME:  # 무너지는 그림으로 가라앉으며 옅어진다
 		var s := clampf(life.left / SINK_TIME, 0.0, 1.0)

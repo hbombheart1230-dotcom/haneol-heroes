@@ -99,7 +99,7 @@ func shown() -> bool:
 
 
 func center() -> Vector2:
-	return data.center(size if size.x > 0.0 else get_viewport_rect().size, GameSettings.skill_button_enabled)
+	return data.center(size if size.x > 0.0 else get_viewport_rect().size)
 
 
 func is_on(pos: Vector2) -> bool:
@@ -240,7 +240,7 @@ func _look_key() -> Array:
 	var sb: Variant = main.hud.summon_button if main and main.hud else null
 	var hs := sb as HomeSummonButton if is_instance_valid(sb) else null
 	var lifted := hs != null and hs.shown() and (hs._hint_left > 0.0 or hs._line_left > 0.0)
-	return [true, rules.ready(), rules.spent(), roundi(rules.fill() * 1000.0), _press_index, size, event(), GameSettings.skill_button_enabled, lifted]
+	return [true, rules.ready(), rules.spent(), roundi(rules.fill() * 1000.0), _press_index, size, event(), lifted]
 
 
 func _draw() -> void:

@@ -25,7 +25,7 @@ script = ExtResource("2_mark")
 kind = 0
 target = &"settings"
 title = "설정"
-sub = "소리·진동·기술 단추"
+sub = "소리·진동"
 label_drop = 44.0
 
 [resource]

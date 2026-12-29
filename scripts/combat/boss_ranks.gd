@@ -24,14 +24,20 @@ static func reset() -> void:
 	_at = -INF
 	GiantSide.reset()
 	_job = {}
+	RanksStrike.reset()
 
 
 ## 대장전 대형을 쓸 때인가: 켜져 있고 대장이 있다.
 static func on(members: Array[Enemy]) -> bool:
-	return CommanderSpacing.data().rank_on and TellTurn.data().on and boss_of(members) != null
+	return boss_of(members) != null and CommanderSpacing.data().rank_on and TellTurn.data().on
 
 
 static func boss_of(members: Array[Enemy]) -> Enemy:
+	if is_same(members, CommanderFormation.members):  # 이번 시각의 목록: 찾아 둔 대장 (지워졌으면 아래에서 다시 찾는다)
+		if not CommanderFormation.led:
+			return null
+		if is_instance_valid(CommanderFormation.lead):
+			return CommanderFormation.lead
 	for e in members:
 		if is_instance_valid(e) and e.data.is_boss:
 			return e
@@ -216,21 +222,26 @@ static func open_of(e: Enemy, hero: Node2D) -> Callable:
 ## 벌어지는 쪽: 대장에게서 벗어나는 것이 먼저 — 다른 적장에게 밀려 대장 쪽으로 되돌아가지 않게 (둘 사이에 끼어 서 있던 것, 12-29 재기).
 static func parting(e: Enemy) -> Vector2:
 	var from_boss := Vector2.ZERO
-	var out := Vector2.ZERO
+	var me := e.global_position
+	var mine := DrawnApart.body_of(e)
+	var out := NearBodies.push(e, mine, CommanderSpacing.data().rank_push)
+	var id := e._seed_id()
 	for o in CommanderFormation.bodies:
-		if o == e or not is_instance_valid(o) or not o.is_inside_tree():
+		if not is_instance_valid(o) or not o.data.is_boss or o == e or not o.is_inside_tree():
 			continue
-		var tie := e._seed_id() < o._seed_id()
-		var v := DrawnApart.push(e.global_position - CommanderFormation.ahead(o), DrawnApart.body_of(e), DrawnApart.body_of(o), tie, RanksStrike.room_of(e) if o.data.is_boss else CommanderSpacing.data().rank_push)
-		if not o.data.is_boss:
-			out += v
+		var tie := id < o._seed_id()
+		if RanksStrike.pressing(e):  # 오래 못 닿아 곧장 들어가는 하나: 예전 사이 (발 자리 타원)만
+			from_boss += CommanderFormation.part_push(me - CommanderFormation.ahead(o), CommanderFormation.gap_of(e, o), tie)
 			continue
 		var at := CommanderFormation.ahead(o)
+		var body := DrawnApart.body_of(o)
+		var room := RanksStrike.room_of(e)
+		var v := DrawnApart.push(me - at, mine, body, tie, room)
 		if v == Vector2.ZERO and landing(o) != Vector2.INF:  # 내닫는 대장: 지금 있는 데서도 비킨다
 			at = o.global_position
-			v = DrawnApart.push(e.global_position - at, DrawnApart.body_of(e), DrawnApart.body_of(o), tie, RanksStrike.room_of(e))
+			v = DrawnApart.push(me - at, mine, body, tie, room)
 		if v != Vector2.ZERO:
-			from_boss += DrawnApart.way_out(e, e.global_position - at, DrawnApart.body_of(o)) * v.length()
+			from_boss += DrawnApart.way_out(e, me - at, body) * v.length()
 	if from_boss != Vector2.ZERO:
 		var n := from_boss.normalized()
 		out -= n * minf(out.dot(n), 0.0)
@@ -264,14 +275,15 @@ static func walk(e: Enemy, p: Player, at: Vector2, speed: float) -> Vector2:
 		room = d.rank_aside
 	elif boss.attack and boss.attack.state == EnemyAttack.State.WINDUP:  # 대장이 예고하는 동안: 더 걷지 않고 서서 노려본다
 		near = maxf(near, d.rank_stare)
-	if left < near and not CommanderFormation.crowded(e, room) and (left < d.rank_near or FightSense.on_screen(e.get_parent() as EnemySpawner, e.global_position, d.view_pad * 0.7) != 0):
+	var gap := NearBodies.nearest(e, maxf(room, 0.9))  # 가장 가까운 그림까지 (겹쳤나를 두 번 묻지 않게)
+	if left < near and gap >= room and (left < d.rank_near or FightSense.on_screen(e.get_parent() as EnemySpawner, e.global_position, d.view_pad * 0.7) != 0):
 		if not held:
 			e.set_meta(HOLD, true)
 		return Vector2.ZERO
 	if held:
 		e.remove_meta(HOLD)
 	var v := _way(e, p, at, speed * OffscreenCatchup.mult(e))
-	return v * 0.3 if CommanderFormation.crowded(e, 0.9) else v  # 겹쳤으면 가장 짧게 빠지는 것이 먼저 (CommanderFormation.part)
+	return v * 0.3 if gap < 0.9 else v  # 겹쳤으면 가장 짧게 빠지는 것이 먼저 (CommanderFormation.part)
 
 
 ## 자리 at (영웅에서)으로 가는 걸음: 영웅도 대장 그림도 뚫지 않고 둘러 간다 (RanksPath).
@@ -280,15 +292,25 @@ static func _way(e: Enemy, p: Player, at: Vector2, speed: float) -> Vector2:
 	var boss := boss_of(CommanderFormation.members)
 	var me := e.global_position - p.global_position
 	var mine := DrawnApart.body_of(e)
-	var via := RanksPath.next(e, p, boss, at, clampf(DrawnApart.apart(at - CommanderFormation.ahead(boss) + p.global_position, mine, DrawnApart.body_of(boss)) - 0.005, 0.9, RanksStrike.room_of(e) + 0.005))  # 밀려나는 테두리 (parting) 바로 밖으로 돈다
+	var body := DrawnApart.body_of(boss)
+	var lead := CommanderFormation.ahead(boss)
+	var via := RanksPath.along(e, p, at, clampf(DrawnApart.apart(at - lead + p.global_position, mine, body) - 0.005, 0.9, RanksStrike.room_of(e) + 0.005), mine, body, lead)  # 밀려나는 테두리 (parting) 바로 밖으로 돈다
 	var v := CommanderFormation.walk_dir(me, at, speed, d) if via == at and not RanksStrike.going(e) else (via - me).normalized() * speed * (clampf(me.distance_to(at) / 20.0, 0.0, 1.0) if via == at else 1.0) * (d.run_mult if me.distance_to(at) > d.run_from else 1.0)
-	for o in CommanderFormation.bodies:  # 다른 큰 몸: 서 있으면 둘러 가고, 걸어오면 한쪽(씨앗이 작은 쪽)이 먼저 지나가게 늦춘다
-		if o == e or o == boss or not is_instance_valid(o):
+	var id := e._seed_id()
+	var far := NearBodies.clear_of(mine, maxf(d.rank_push, 1.0))
+	var bodies := CommanderFormation.bodies
+	for i in bodies.size():  # 다른 큰 몸: 서 있으면 둘러 가고, 걸어오면 한쪽(씨앗이 작은 쪽)이 먼저 지나가게 늦춘다
+		var o := bodies[i]
+		if not is_instance_valid(o) or o == e or o == boss:
 			continue
 		var off := e.global_position - o.global_position
-		if o.velocity.length() < 30.0:
+		var pace := o.velocity.length()
+		var run := (v.length() + pace) * d.rank_look
+		if (absf(off.x) > far.x + run or absf(off.y) > far.y + run) and not o.data.is_boss:  # look초 안에 안 닿는다
+			continue
+		if pace < 30.0:
 			v = DrawnApart.around(off, p.global_position + via - o.global_position, v, mine, DrawnApart.body_of(o), d.rank_look)
-		elif e._seed_id() > o._seed_id() and DrawnApart.meets(off, v - o.velocity, mine, DrawnApart.body_of(o), d.rank_look):
+		elif id > o._seed_id() and DrawnApart.meets(off, v - o.velocity, mine, DrawnApart.body_of(o), d.rank_look):
 			return v * d.rank_yield
 	return v
 
@@ -303,9 +325,11 @@ static func go_in(e: Enemy, p: Player, chase: Vector2, speed: float) -> Vector2:
 	var trigger := e.attack.data.trigger_range
 	if BossHush.keep_dist(e) > 0.0:
 		return walk(e, p, at, speed)
+	if RanksStrike.press(e, p):
+		return chase
 	if at.length() > trigger * CommanderSpacing.data().rank_in:
 		at = RanksStrike.spot_for(e, p, boss_of(CommanderFormation.members))
-		if at == Vector2.INF:  # 영웅이 큰 대장 품 안이라 겹치지 않고는 안 닿는다: 제자리에서 기다린다
+		if at == Vector2.INF:  # 영웅이 큰 대장 품 안이라 겹치지 않고는 안 닿는다: 제자리에서 기다린다 (오래면 RanksStrike.press)
 			return walk(e, p, place_of(e, p), speed)
 	var v := _way(e, p, at, speed * OffscreenCatchup.mult(e))
 	return v if v.length() > speed * 0.3 or e.global_position.distance_to(p.global_position) <= trigger else chase
@@ -318,7 +342,10 @@ static func step(e: Enemy, p: Player, chase: Vector2, speed: float) -> Vector2:
 	if e.has_meta(BossFrameStep.STEP) or BossChaseDash.velocity_of(e) != Vector2.INF or (e.brain and e.brain.sweep_left > 0.0):
 		return chase
 	var a := e.attack
-	var ready := a.state == EnemyAttack.State.READY and a.cooldown_left() <= CommanderMoves.data().engage_lead and not TellTurn.waiting(e) and not (e.brain and e.brain.on_ring)
+	if RanksStrike.stays(e, p):
+		e.set_meta(RanksStrike.GOING, [FightSense.now() + 0.3, e.global_position - p.global_position, -INF])  # 선 데서 1.12배까지 밀려나지 않게
+		return Vector2.ZERO
+	var ready := a.state == EnemyAttack.State.READY and RanksStrike.leaves(e, p, speed) and not TellTurn.waiting(e) and not (e.brain and e.brain.on_ring)
 	return go_in(e, p, chase, speed) if ready else CommanderFormation.walk(e, p, speed)
 
 
@@ -339,7 +366,7 @@ static func skirt(boss: Enemy, v: Vector2, speed: float) -> Vector2:
 
 ## 다른 큰 몸과 겹친 채로는 새 예고를 시작하지 않는다 (먼저 벌어진다, 길어야 rank_wait초). 적장은 CommanderTurn, 무사·중장·방패는 TellTurn이 묻는다.
 static func crowd_wait(e: Enemy) -> bool:
-	if not on(CommanderFormation.members) or not CommanderFormation.crowded(e, 0.95):
+	if not on(CommanderFormation.members) or RanksStrike.pressing(e) or not CommanderFormation.crowded(e, 0.95):
 		e.remove_meta(CROWD)
 		return false
 	var now := FightSense.now()

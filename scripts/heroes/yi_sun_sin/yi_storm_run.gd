@@ -95,6 +95,7 @@ func leave() -> void:
 	player.stand_invuln = 0.0
 	player.look_hold = 0.0
 	shadow = YiStormShadow.spawn(self) if elapsed < total else null  # 막타까지 벤 뒤에는 남길 그림자가 없다
+	StormLagCam.start(self)
 	BodyMotion.stop(BodyMotion.view_of(player))
 	_unclip()
 

@@ -35,6 +35,9 @@ moments = {
 "replace": true,
 "snd": [["gugak_bang", 8.0, 1.2]]
 },
+&"boss_in": {
+"snd": [["gugak_buk", 3.0, 0.7]]
+},
 &"call": {
 "focus": [6.0, 0.5],
 "replace": true,
@@ -99,7 +102,7 @@ moments = {
 "duck": [5.0, 0.3],
 "focus": [9.0, 0.5],
 "replace": true,
-"snd": [["gugak_pyeon", 15.0, 0.8], ["confirm_big", 6.0, 0.8]]
+"snd": [["gugak_pyeon", 15.0, 0.8], ["confirm_big", 6.0, 0.8], ["hit_low", 6.0, 0.8]]
 },
 &"pilsal_dodge": {
 "focus": [7.0, 0.4],

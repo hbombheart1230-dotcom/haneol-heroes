@@ -50,6 +50,37 @@ func test_wrong_product_id_or_missing_rules_fail() -> void:
 	assert_str(ReleaseGate.PRODUCT_ID).is_equal(_shipped().product_id)
 
 
+## 무료 범위가 정해진 것보다 더 풀렸거나 더 잠겼으면 관문에 걸린다 (37 점검 12-29).
+func test_wrong_free_range_fails() -> void:
+	var wrong := {
+		"free_slots": [{"*": PackedInt32Array([0, 1, 2])}, {"*": PackedInt32Array([0])},
+			{"*": PackedInt32Array([0]), "yi_sun_sin": PackedInt32Array([0, 1, 2]), "sejong": PackedInt32Array([0, 1])}],
+		"free_difficulty_levels": [PackedInt32Array([0, 1]), PackedInt32Array()],
+		"expedition_free": [true],
+	}
+	for key: String in wrong:
+		for v: Variant in wrong[key]:
+			var r := _shipped()
+			r.enabled = true
+			r.set(key, v)
+			var probs := "\n".join(ReleaseGate.problems(r))
+			assert_str(probs).override_failure_message("%s = %s: '%s'" % [key, v, probs]).contains(key)
+
+
+## 끝없는 싸움·적장 사냥이 무료거나 맛보기가 있으면 걸린다.
+func test_free_side_mode_fails() -> void:
+	var r := _shipped()
+	r.enabled = true
+	for id: StringName in SideMode.ORDER:
+		var d := SideMode.data(id)
+		for it: Array in [["free", true], ["free_steps", 3]]:
+			var was: Variant = d.get(it[0])
+			d.set(it[0], it[1])
+			var probs := "\n".join(ReleaseGate.problems(r))
+			d.set(it[0], was)
+			assert_str(probs).override_failure_message("%s %s: '%s'" % [id, it, probs]).contains(String(id))
+
+
 func test_release_build_never_picks_the_fake_store() -> void:
 	assert_str(PurchaseService.pick_backend(true, false, false)).is_equal("")
 	assert_str(PurchaseService.pick_backend(true, false, true)).is_equal(PurchaseService.BACKEND_PLAY)

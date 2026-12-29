@@ -161,7 +161,7 @@ func test_walk_in_speed_keeps_up_with_the_hero_then_drops_inside() -> void:
 	for i in 600:
 		b.tick(1.0 / 60.0)
 		member.global_position = b.slot_point(0)  # 구성원도 따라 들어온다 (밖에 남으면 구성원 밖 걸어 들어오기가 이어짐)
-		if OffscreenCatchup.hold_ready(get_viewport(), b.anchor):
+		if FormationWalkIn.inside(b, get_viewport()):  # 쏘는 줄은 몸 가운데까지 들어와야 다 온 것 (12-29)
 			break
 	b.tick(1.0 / 60.0)
 	assert_float(b.walk.speed).is_equal(0.0)
@@ -225,7 +225,7 @@ func test_members_off_walks_in_even_with_centre_on_screen() -> void:
 	var d := _data()
 	d.stop_range = 100.0
 	var b := _brain(d)
-	b.anchor = r.position + Vector2(60, 60)  # 화면 안 (가장자리 안쪽 30 넘게)
+	b.anchor = r.position + Vector2(60, 160)  # 화면 안 (쏘는 줄이라 몸 가운데까지, 12-29)
 	member.global_position = r.position - Vector2(200, 200)  # 구성원은 밖
 	assert_bool(OffscreenCatchup.hold_ready(get_viewport(), b.anchor)).is_true()
 	assert_bool(b.walk.active(b, hero)).is_true()

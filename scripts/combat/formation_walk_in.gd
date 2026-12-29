@@ -22,15 +22,19 @@ func new_cycle() -> void:
 
 ## 이번 틱 걸어 들어오는지. 모이기·겨눔 중, 한 번 선 제자리 대형, 막혀 그만둔 주기는 아님.
 func active(b: FormationBrain, player: Node2D) -> bool:
+	return b.cycle.phase != FormationCycle.Phase.FORM and b.cycle.phase != FormationCycle.Phase.AIM and wants(b, player)
+
+
+## 단계와 상관없이 걸어 들어와야 하는 자리인지. 겨누기 바로 앞에서도 묻는다 (FormationAim: 절반 넘게 화면 안이어야 일제 사격 시작, 12-29).
+func wants(b: FormationBrain, player: Node2D) -> bool:
 	var cu := OffscreenCatchup.get_default()
 	if cu == null or not cu.enabled or not cu.formation_walk_in or b.spawner == null or not b.spawner.is_inside_tree():
 		return false
-	var c := b.cycle
-	if c.phase == FormationCycle.Phase.FORM or c.phase == FormationCycle.Phase.AIM or (b.data.move == FormationData.Move.HOLD and b._held) \
+	if (b.data.move == FormationData.Move.HOLD and b._held) \
 			or stall >= cu.walk_in_stall or walked >= cu.walk_in_max:  # 막힘·너무 오래: 예전처럼 주기대로 (멈춤에 갇혀 안 쏘지 않게, 검토 12-13)
 		return false
 	var vp := b.spawner.get_viewport()
-	if not OffscreenCatchup.hold_ready(vp, b.anchor):
+	if not inside(b, vp):
 		return true
 	return player != null and b.anchor.distance_to(player.global_position) > b.data.stop_range and members_off(b, vp, cu.members_off_ratio)
 
@@ -49,10 +53,19 @@ static func members_off(b: FormationBrain, vp: Viewport, ratio: float) -> bool:
 	return float(off) >= ratio * al.size()
 
 
+## 가운데가 화면 안쪽에 들었나. 쏘는 줄은 발만이 아니라 그 자리에 선 몸의 가운데까지 (위에서 온 줄이 머리가 잘린 채 서서 못 쏘지 않게: PocketGuard.feet_rect와 같은 자).
+static func inside(b: FormationBrain, vp: Viewport) -> bool:
+	if not OffscreenCatchup.hold_ready(vp, b.anchor):
+		return false
+	for e: Enemy in b.alive():
+		return not PocketGuard.body_in_view(e) or OffscreenCatchup.hold_ready(vp, b.anchor + e.data.sprite_offset * EnemySprite.look(e))
+	return true
+
+
 ## 제자리(HOLD) 대형: 멈춤·장전 중에 걸어 들어왔어도 화면 안쪽에 들면 '섰음' (다시 영웅을 따라오지 않게, 12-10 독립 검토).
 static func latch_hold(b: FormationBrain) -> void:
 	if b.data.move == FormationData.Move.HOLD and not b._held and b.spawner and b.spawner.is_inside_tree() \
-			and b.cycle.phase != FormationCycle.Phase.FORM and OffscreenCatchup.hold_ready(b.spawner.get_viewport(), b.anchor):
+			and b.cycle.phase != FormationCycle.Phase.FORM and inside(b, b.spawner.get_viewport()):
 		b._held = true
 
 

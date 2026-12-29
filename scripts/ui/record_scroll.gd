@@ -69,9 +69,9 @@ func _draw() -> void:
 	var lv := DifficultyLook.of_level(level)
 	var head := "%s · %s" % [Loc.t(title), Loc.t(lv.title)] if title != "" and lv else Loc.t(title)
 	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(r.position.x, r.position.y + 72), "으뜸 다섯", 38, INK, W, Color(0, 0, 0, 0), 0)
-	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(r.position.x, r.position.y + 104), head, 20, Color(INK, 0.75), W, Color(0, 0, 0, 0), 0)
+	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(r.position.x, r.position.y + 107), head, UiStyle.NOTE_PX, Color(INK, 0.75), W, Color(0, 0, 0, 0), 0)
 	if rows.is_empty():
-		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(r.position.x, r.position.y + 156), "아직 기록이 없다", 24, INK, W, Color(0, 0, 0, 0), 0)
+		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(r.position.x, r.position.y + 156), "아직 기록이 없다", UiStyle.BODY_PX, INK, W, Color(0, 0, 0, 0), 0)
 	for i in rows.size():
 		_row(i, rows[i], Vector2(r.position.x + 48.0, r.position.y + 156.0 + ROW_H * i + _extra(i)))
 
@@ -89,12 +89,12 @@ func _row(i: int, e: Dictionary, at: Vector2) -> void:
 	UiStyle.text(self, UiStyle.TITLE_FONT, at, "%d" % (i + 1), 34, Color(INK, 0.6), -1, no, 0)
 	UiStyle.text(self, UiStyle.TITLE_FONT, at + Vector2(52, 0), str(e.get("i", "")), 36, TitleSeal.color(level).darkened(0.25) if level > 0 else INK, -1, no, 0)
 	UiStyle.text(self, UiStyle.BODY_FONT, at + Vector2(170, 0), RunRecords.clock(float(e.get("t", 0.0))), 28, INK, -1, no, 0)
-	UiStyle.text(self, UiStyle.BODY_FONT, at + Vector2(270, 0), _hero_name(String(e.get("h", ""))), 22, Color(INK, 0.75), -1, no, 0)
+	UiStyle.text(self, UiStyle.BODY_FONT, at + Vector2(270, 0), _hero_name(String(e.get("h", ""))), UiStyle.NOTE_PX, Color(INK, 0.75), -1, no, 0)
 	if int(e.get("x", 1)) <= 0:
-		StageCardRecord.tag(self, at + Vector2(400, -2), "안 맞음", 18, Color(0.45, 0.3, 0.1))
+		StageCardRecord.tag(self, at + Vector2(400, -2), "안 맞음", UiStyle.NOTE_PX, Color(0.34, 0.22, 0.07))
 	var tn := Loc.t(str(e.get("n", "")))
 	if tn != "":  # 칭호는 이름 아래 한 줄 (12-24, 이 줄의 도장 색은 이 두루마리의 난이도; 긴 이름은 줄여 맞춤)
-		StageCardRecord.tag(self, at + Vector2(52, 26), tn, UiStyle.fit_px(UiStyle.BODY_FONT, tn, 20, 440.0), TitleSeal.color(level).darkened(0.3))
+		StageCardRecord.tag(self, at + Vector2(52, 28), tn, UiStyle.fit_px(UiStyle.BODY_FONT, tn, UiStyle.NOTE_PX, 440.0), TitleSeal.color(level).darkened(0.3))
 
 
 static func _hero_name(id: String) -> String:

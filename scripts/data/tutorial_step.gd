@@ -7,8 +7,6 @@ extends Resource
 
 @export var caption: String = ""
 @export_multiline var hint: String = ""
-## 스킬 단추를 켠 경우의 설명 (비우면 hint).
-@export_multiline var button_hint: String = ""
 ## 영웅마다 다른 설명 (영웅 id 글자열 → 글). 평타가 근접·중거리·원거리로 다른 단계에 쓴다. 없으면 hint.
 @export var hero_hints: Dictionary = {}
 ## 물결 모드 무대(StageTheme.waves)에서의 설명 (비우면 위 규칙대로).
@@ -36,10 +34,8 @@ extends Resource
 @export var general: bool = false
 
 
-## 지금 보여 줄 설명: 물결 모드 → 스킬 단추 → 영웅별 → 기본 순.
-func text_for(hero_id: StringName, button: bool, waves: bool) -> String:
+## 지금 보여 줄 설명: 물결 모드 → 영웅별 → 기본 순.
+func text_for(hero_id: StringName, waves: bool) -> String:
 	if waves and wave_hint != "":
 		return wave_hint
-	if button and button_hint != "":
-		return button_hint
 	return String(hero_hints.get(String(hero_id), hint))

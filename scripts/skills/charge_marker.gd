@@ -2,6 +2,8 @@ class_name ChargeMarker
 extends RefCounted
 ## 충전 표시 진행·그리기 (SkillCaster가 부른다). 영웅별 ChargeMarkerData, 없으면 공통 붓 고리.
 
+const GROW := 2.5  ## 칸이 차면 고리가 다음 크기로 커지는 빠르기 (초당 배율: 0.1초 만에)
+
 var data: ChargeMarkerData
 var _spark_cd: float = 0.0
 var _was_full: bool = false
@@ -11,6 +13,8 @@ var _age: float = 0.0
 var _stage: int = 0
 var _stages: int = 0
 var _pulse_left: float = 0.0
+## 지금 칸에 머무는 고리 크기 배율 (놓은 뒤 번쩍임이 남은 동안에도 그대로).
+var _grown: float = 1.0
 ## 모으기 기술 쿨타임 남은 시간(초) (0이면 낼 수 있음).
 var wait: float = 0.0
 ## 날며 뗀 모으기(KnockRelease)를 들고 있음: 손을 뗐어도 고리를 그린다 (마디 점 없이). ChargeView가 그리기 전에 정한다.
@@ -36,11 +40,15 @@ func tick(delta: float, charging: bool, c: float, pos: Vector2, stage: int = 0, 
 		_was_full = false
 		_spark_cd = 0.0
 		_stage = 0
+		if wait > 0.0:  # 쿨타임 고리는 늘 처음 크기 (앞 모으기에서 커진 채 남지 않게)
+			_grown = 1.0
 		return false
 	if stages > 0 and stage > _stage and stage < stages and data:
 		_pulse_left = data.stage_pulse_time
 		_sfx(data.stage_sfx, 1.0 + data.stage_pitch_step * stage)
 	_stage = stage
+	var grown := data.stage_size[mini(stage, data.stage_size.size() - 1)] if data and not data.stage_size.is_empty() else 1.0
+	_grown = move_toward(_grown, grown, delta * GROW) if stage > 0 else grown
 	var became_full := false
 	if data:
 		_spark_cd -= delta
@@ -52,7 +60,10 @@ func tick(delta: float, charging: bool, c: float, pos: Vector2, stage: int = 0, 
 			_flash_left = data.full_flash_time
 			if data.full_vfx:
 				Feedback.vfx_burst(data.full_vfx, pos, Vector2.UP)
-			_sfx(data.full_sfx, 1.0)
+			if data.full_sfx != &"":
+				_sfx(data.full_sfx, 1.0)
+			else:  # 제 소리가 없으면 칸 소리의 다음 음
+				_sfx(data.stage_sfx, 1.0 + data.stage_pitch_step * stages)
 			if Feedback.instance:  # 다 모인 순간 진동 (HapticBook charge_full, 0.4.5 C2)
 				HapticPlayer.cue(Feedback.instance, &"charge_full", data.full_haptic_ms, data.full_haptic_amp)
 	_was_full = c >= 1.0
@@ -84,6 +95,7 @@ func carry_from(old: ChargeMarker) -> void:
 	if old:
 		_was_full = old._was_full
 		_age = old._age
+		_grown = old._grown
 
 
 func flash_left() -> float:
@@ -99,7 +111,7 @@ func draw(canvas: CanvasItem, charging: bool, c: float) -> void:
 	var k := 1.0 - _flash_left / maxf(data.full_flash_time, 0.001) if _flash_left > 0.0 else 1.0
 	var flash := _flash_left > 0.0
 	var pulse := lerpf(1.0, data.stage_pulse_scale, _pulse_left / maxf(data.stage_pulse_time, 0.001))
-	var size := lerpf(data.size_min, data.size_max, c) * (lerpf(data.full_flash_scale, 1.0, k) if flash else 1.0) * pulse
+	var size := lerpf(data.size_min, data.size_max, c) * (lerpf(maxf(data.full_flash_scale, _grown), _grown, k) if flash else _grown) * pulse
 	var dim := data.wait_dim if waiting() else 1.0
 	var a := lerpf(data.alpha_min, data.alpha_max, c) * dim * blink
 	var bright := lerpf(data.full_flash_bright, 1.0, k) if flash else 1.0
