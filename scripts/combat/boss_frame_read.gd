@@ -20,6 +20,9 @@ static func aim(e: Enemy) -> void:
 	if p == null or p.is_dead() or f.read_window <= 0.0 or not p.dashed_within(f.read_window):
 		return
 	var lo := maxf(f.read_min_windup, f.chain_min_tell) if a.data.frame_hp_frac > 0.0 else f.read_min_windup  # 몫 피해 다음 타는 예고 바닥 더 길게
+	lo = maxf(lo, minf(a.data.read_tell(e.difficulty_mode), a.data.windup))  # 자료가 정한 바닥 (오시와케 칼 이어치기)
+	if BossFrenzy.on(e):
+		lo = maxf(lo, minf(a.data.frenzy_tell(e.difficulty_mode), a.data.windup))  # 자료가 정한 광폭 뒤 예고 바닥 (12-28)
 	var w := read_windup(a._timer, invuln_left(p), f, lo)
 	if f.read_land_slack > 0.0:  # 착지 맞춤 ('빠름'): 무적 끝 + read_land_slack초에 내닫기 끝 자리
 		w = land_windup(invuln_left(p), f, lo)  # 몫 피해 수는 착지 맞춤에서도 chain_min_tell 바닥 (12-16 메인 승인: 3연 베기 2타 0.18초)
@@ -27,7 +30,13 @@ static func aim(e: Enemy) -> void:
 	a._windup_total = w
 	var end := dash_end(p)
 	a.target_point = end
-	if a.data.kind != EnemyAttackData.Kind.SHOCKWAVE:  # 충격파는 제 자리 그대로 (aim_origin이 몸을 따라감)
+	if a.data.band_give > 0.0:  # 물러나며 베기: 물러설 거리도 내닫기 끝 자리로 다시 (겨눔만 바꾸면 발밑에 멈춘 영웅을 넘겨 벤다)
+		var off := end - e.global_position
+		if off.length_squared() > 0.01:
+			a.aim_dir = off.normalized()
+		a.walkup_px = -a.data.give_ground(off.length())
+		a.aim_origin = e.global_position + a.aim_dir * a.walkup_px
+	elif a.data.kind != EnemyAttackData.Kind.SHOCKWAVE:  # 충격파는 제 자리 그대로 (aim_origin이 몸을 따라감)
 		var to_p := end - a.aim_origin
 		if to_p.length_squared() > 0.01:
 			a.aim_dir = to_p.normalized()

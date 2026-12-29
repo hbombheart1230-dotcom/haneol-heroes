@@ -88,7 +88,7 @@ func keeps_floor(d: EnemyAttackData) -> bool:
 		return false
 	if always_floor.has(d.resource_scene_unique_id) or always_floor.has(d.resource_path):
 		return true
-	if (keep_volley and d.volley) or d.windup < keep_below_windup:
+	if (keep_volley and d.volley) or d.floor_shown or float(d.get_meta(EnemyAttackData.TELL_RAW, d.windup)) < keep_below_windup:
 		return true
 	if keep_shoot and d.kind == EnemyAttackData.Kind.SHOOT:
 		return true
@@ -111,11 +111,11 @@ func shake_px_for(level: int, base: float) -> float:
 	return maxf(shake_px, base) if no_floor(level) and base > 0.0 else base
 
 
-## ② 예고 소리 (가이고 공격에 따로 정한 소리가 없을 때만 종류별, 아니면 빈 이름 = 지금 규칙).
+## ② 예고 소리 (가이고 공격에 따로 정한 소리가 없을 때만 종류별 — 비스듬한 띠는 칼 휘두름, 아니면 빈 이름 = 지금 규칙).
 func windup_sfx_for(d: EnemyAttackData, level: int) -> StringName:
 	if not no_floor(level) or d == null or d.windup_sfx != &"":
 		return &""
-	return StringName(kind_sfx.get(int(d.kind), &""))
+	return StringName(kind_sfx.get(int(EnemyAttackData.Kind.CONE) if d.band_tilt_deg != 0.0 else int(d.kind), &""))
 
 
 ## 줄 양옆에 빠질 길 막기 띠(BossMark FLANKS)가 정말 깔린 예고인가. 양옆 띠는 어느 난이도든 처음부터 보이므로 가운데(제 띠)도 함께 보인다 —

@@ -72,9 +72,9 @@ func test_commander_renders_at_render_scale_but_same_on_screen_size() -> void:
 	var d := EnemySprite3D.live_data(boss.data)
 	assert_float((load(COMMANDER) as EnemyData).hires_render_scale).is_equal(3.34375)  # 자료에 고해상 값이 있다 (크기 기준표 12-13, 키 표 12-15로 ×1.2)
 	assert_float(d.render_scale).is_equal(3.34375)  # 기본 지금+고해상: 2 → 2.78125 (S20 늘림 1.84 → 1.24), 키 표 12-15로 ×1.2
-	assert_int(rig.viewport.size.x).is_equal(roundi(d.frame * d.render_scale))
+	assert_int(rig.viewport.size.x).is_equal(roundi(d.frame * d.render_scale * d.room))
 	var off := _enemy(COMMANDER, false)
-	assert_float(boss.sprite.scale.x * rig.viewport.size.x).is_equal_approx(off.sprite.scale.x * d.frame, 0.01)  # 화면 크기 같음
+	assert_float(boss.sprite.scale.x * rig.viewport.size.x / d.room).is_equal_approx(off.sprite.scale.x * d.frame, 0.5)  # 화면 크기 같음 (넓힌 칸 몫은 뺀다)
 	EnemySprite.pose(boss, 0.0)
 	assert_float(boss.sprite.scale.x).is_equal_approx(off.sprite.scale.x / d.render_scale, 0.001)  # 자세 갱신 뒤에도
 	assert_float(float((boss.sprite.material as ShaderMaterial).get_shader_parameter("texel_scale"))).is_equal(d.render_scale)

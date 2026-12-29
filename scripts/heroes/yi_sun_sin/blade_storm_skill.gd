@@ -92,26 +92,27 @@ var _swing := false
 func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	var c := clampf(charge, 0.0, 1.0)
 	var n := cut_count(c)
-	var total := cut_total(c)
+	var span := cut_total(c)
+	var total := YiFinalWave.hit_total(self, span)  # 막타 때 (흰 줄이 멀리 가는 동안도 span까지는 칼질)
 	var gap := total / float(n - 1)
 	var center := ctx.player.global_position
 	var dir := aim(ctx)
 	var dmg := charge_scaling.damage_at(min_damage, max_damage, c) if charge_scaling else roundi(lerpf(min_damage, max_damage, c))
 	var small := maxi(roundi(dmg * (1.0 - final_share) / float(maxi(n - 1 - maxi(extra_cuts, 0), 1))), 1)  # 칼 수가 늘면 한 칼 피해는 그대로 (총 피해가 칼 수만큼 늘어난다, 패 v4 '잔칼'이 정말 한 번 더 맞게)
 	var last := maxi(dmg - small * (n - 1 - maxi(extra_cuts, 0)), 1)  # 큰 칼은 원래 몫 그대로 (잔칼이 늘어도 줄지 않는다, 12-25 검토)
-	var run := YiStormRun.begin(ctx, self, center, dir, total)  # 무적·제자리, 도중에 떠나면 그림자
+	var run := YiStormRun.begin(ctx, self, center, dir, span, total)  # 무적·제자리, 도중에 떠나면 그림자
 	ctx.player.facing = dir
 	_swing = YiSwingStroke.on()  # 사임당 방식 시제품 (12-18): 정리판 그림 그대로, 칼질 박자대로 그어지며 자람
 	var flurry := look != null and look.flurry
 	var at := cut_times(n, total)
-	BladeStormFx.body(ctx, self, dir, total, func() -> bool: return not run.left)
+	BladeStormFx.body(ctx, self, dir, total, func() -> bool: return not run.left and not run.cancelled)
 	if is_line():  # 외줄기 (32): 초승달 넷이 한 줄로 날아간다 (BladeLineFly). 피해는 붓 그림이 꺼져 있어도 늘 들어가고, 그림만 _swing일 때 띄운다
 		BladeLineFly.fire(self, ctx, center, dir, total, func(en: Enemy) -> void:
 			ComboSteps.push_out(en, center, final_launch, final_knockback)
 			ctx.hit(en, _vs(en, last), true), _swing)
 	if _swing:  # 12-20 사임당식 전부: 칼줄마다 판정 순간이 정점이 되게 미리 그어지기 시작 (0.24초, 여러 칼이 겹쳐 그어짐)
 		for k in n - 1:  # 외줄기도 잔 칼의 칼줄을 그린다 (피해가 그림 없이 들어가지 않게, 검토 12-26)
-			BladeStormFx.cut(ctx, self, center, dir, k, n, at[k], at[k + 1] - at[k])
+			BladeStormFx.cut(ctx, self, center, dir, k, n, at[k], at[k + 1] - at[k], false, at[n - 1] - at[k])
 		if side_cuts > 0:
 			var sl := _side_look()
 			for k in range(1, mini(n - 1, side_cuts * 2 + 1)):
@@ -127,7 +128,7 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	if BigMomentData.get_default().flag(&"kalbaram_release"):
 		ChargeRelease.play(ctx, self, c, center, dir)  # 큰 순간 시험판: 다른 충전 기술처럼 놓는 순간 (예전엔 안 불림)
 	if fx_beats:  # 짜인 연출: 칼끝 길 (영웅 → 부채 끝), 부채 안 적은 첫 칼에 몸 위 호 (마지막 큰 칼은 끝 해일 혼자 — Codex 12-15)
-		var cone := StrongestFoe.in_sight(ctx.enemies_in_radius(center, radius)).filter(func(en: Node2D) -> bool: return in_cone(center, dir, en.global_position))
+		var cone := ctx.enemies_in_radius(center, radius).filter(func(en: Node2D) -> bool: return in_cone(center, dir, en.global_position) and not (look != null and look.crescent != null and en.global_position.distance_to(center) > look.crescent.hit_dist(is_line())))  # 줄 쌓기판: 줄이 닿기 전 먼 적 위에 호를 먼저 띄우지 않는다 (12-28)
 		play_beats(center, dir, radius, func(p: float) -> Vector2: return center + dir * lerpf(30.0, radius, p),
 			FxBeatPlay.hits_of(cone, 0.0))
 	var pre := {}  # 완성: 먼저 스치는 획에 맞은 적 → 그때 준 피해 (막타에서 뺀다)
@@ -136,7 +137,7 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 			if not run.finished and is_instance_valid(ctx.player) and not ctx.player.is_dead():
 				run.hits += _pre_cut(ctx, center, dir, last, pre))
 	run.hits = _cut(ctx, center, dir, 0, n, gap, small)
-	run.announce_hits = run.hits  # 누르는 순간 알림 (예전 instant와 같이), 끝날 때 다시 알리지 않는다
+	run.announce_hits = maxi(run.hits, _in_reach(ctx, center, dir))  # 언제나 누르는 순간 알림 (31처럼 첫 칼이 닿던 자리 = 부채 안·닿는 끝까지 서 있는 적 수, 아무도 없으면 0): 놓는 순간 손맛·충전 보상이 늦지 않게
 	for i in range(1, n):
 		var kk := i
 		TickDelay.after(ctx.player, at[i], func() -> void:
@@ -144,7 +145,7 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 				return
 			if kk == n - 1:
 				_final(ctx, center, dir, last, c, pre)
-				run.done()
+				run.finish_in(span - total)
 			else:
 				run.hits += _cut(ctx, center, dir, kk, n, gap, small)
 				if kk <= side_cuts * 2:
@@ -199,6 +200,11 @@ func on_line(center: Vector2, dir: Vector2, p: Vector2) -> bool:
 	return off.dot(dir) >= 0.0 and off.dot(dir) <= line_len and absf(off.dot(dir.orthogonal())) <= (BladeLineFly.visible_width(self) * BladeLineFly.WIDTH_K if look != null and look.crescent != null else line_w) * 0.5 + BladeLineFly.ON_LINE_PAD
 
 
+## 부채 안·닿는 끝(radius)까지 서 있는 적 수 (화면은 안 본다: 그림이 닿은 적은 화면 밖이라도 맞는다).
+func _in_reach(ctx: SkillContext, center: Vector2, dir: Vector2) -> int:
+	return ctx.enemies_in_radius(center, radius).filter(func(en: Node2D) -> bool: return in_cone(center, dir, en.global_position)).size()
+
+
 func in_cone(center: Vector2, dir: Vector2, p: Vector2) -> bool:
 	var off := p - center
 	return off.length_squared() < 1.0 or absf(dir.angle_to(off)) <= deg_to_rad(cone_deg) * 0.5 + 0.15
@@ -208,11 +214,21 @@ func in_cone(center: Vector2, dir: Vector2, p: Vector2) -> bool:
 func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, k: int, n: int, gap: float, dmg: int) -> int:
 	var hits := 0
 	ctx.blow_side = -1  # 보이는 획이 모두 오른쪽 → 왼쪽 (BladeStormFx._flurry_cut): 몸도 그쪽으로 거듭
-	for en in StrongestFoe.in_sight(ctx.enemies_in_radius(center, radius)):
-		if not in_cone(center, dir, en.global_position):
+	var rows_mode := look != null and look.crescent != null and n > 2
+	var total := gap * (n - 1)
+	var t_now := cut_times(n, total)[k] if rows_mode else 0.0
+	for en in ctx.enemies_in_radius(center, radius):
+		var ep := en.global_position
+		if rows_mode:  # 12-28: 맞는 자리 = 보이는 줄들이 덮은 띠 + 몸 앞 row_near (칼마다)
+			var near := in_cone(center, dir, ep) and ep.distance_to(center) <= look.crescent.hit_dist(is_line())
+			if not near and not YiCrescentFx.touches_rows(self, center, dir, n, total, t_now, ep, SkillContext.edge_of(en)):
+				if in_cone(center, dir, ep):
+					_hold(en, k, gap, n)  # 줄이 아직 닿지 않은 먼 적도 전처럼 묶는다 (걸어 나가 부채 밖으로 빠지지 않게)
+				continue  # 띠 밖 (아직 줄이 안 간 먼 적, 옆 적)
+		elif not in_cone(center, dir, ep):
 			continue
 		_hold(en, k, gap, n)
-		if ctx.hit(en, _vs(en, dmg), k == 0, HitReaction.Power.LIGHT):  # 잔 칼은 가벼운 반응 (넘어짐·먼지 없이 묶인 채 다다닥)
+		if ctx.hit(en, _vs(en, dmg), k == 0, HitReaction.Power.LIGHT):
 			BladeStormFx.tick(ctx, en, k, hits)
 			BladeStormFx.flash(self, en, k + hits)
 			hits += 1
@@ -226,32 +242,9 @@ func _stroke_final() -> bool:
 	return _swing and look != null and look.final_stroke and look.final_stroke_tex != null
 
 
-## 칼 n개의 시각(초, 첫 칼 0 ~ 막타 total): 잔 칼 간격은 accel.x → accel.y배로 고르게 변하고 막타 앞은 final_pause배,
-## 전체를 total에 맞춘다.
+## 칼 n개의 시각(초, 첫 칼 0 ~ 막타 total) — 계산은 YiStormRows.
 func cut_times(n: int, total: float) -> PackedFloat32Array:
-	var out := PackedFloat32Array([0.0])
-	if n < 2:
-		return out
-	var w := PackedFloat32Array()
-	var fixed := final_pause_s > 0.0 and n > 2 and final_pause_s < total * 0.5
-	for i in n - 1:
-		var last := i == n - 2
-		w.append(final_pause if last else lerpf(accel.x, accel.y, float(i) / maxf(n - 3, 1)))
-	var sum := 0.0
-	for i in w.size():
-		if not (fixed and i == w.size() - 1):
-			sum += w[i]
-	var span := total - final_pause_s if fixed else total
-	var t := 0.0
-	for i in w.size():
-		if fixed and i == w.size() - 1:
-			t = total
-		else:
-			t += span * w[i] / (sum if fixed else sum)
-		out.append(t)
-	if not fixed:
-		out[out.size() - 1] = total
-	return out
+	return YiStormRows.cut_times(self, n, total)
 
 
 ## 묶기 (멈춤(freeze)으로 묶으면 그림이 멈춘 채 번쩍임이 남아 크림색 실루엣이 된다, 시안 12-08 → 기절 규칙):
@@ -274,11 +267,14 @@ func _final(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, c: float
 	if is_line():  # 막타는 날아가는 초승달 (BladeLineFly.fire가 cast에서 미리 걸어 둠)
 		SkillMultiHit.finale(ctx)
 		return
-	for en in StrongestFoe.in_sight(ctx.enemies_in_radius(center, radius)):  # 막타도 그려진 끝(radius)까지, 화면 안만
-		if not in_cone(center, dir, en.global_position):
-			continue
+	var strike := func(en: Enemy) -> void:
 		ComboSteps.push_out(en, center, final_launch, final_knockback)
-		ctx.hit(en, _vs(en, maxi(dmg - int(pre.get(en.get_instance_id(), 0)), 1)), true)
+		ctx.hit(en, maxi(roundi(_vs(en, maxi(dmg - int(pre.get(en.get_instance_id(), 0)), 1)) * YiFinalWave.side_k(self, en, center, dir)), 1), true)
+	if YiFinalWave.on(self):  # 가까이는 훑는 획이 지날 때, 그 너머는 흰 줄이 닿을 때
+		YiFinalWave.hits(self, ctx, center, dir, strike)
+	else:
+		for en in ctx.enemies_in_radius(center, radius).filter(func(e: Enemy) -> bool: return in_cone(center, dir, e.global_position)):
+			strike.call(en)
 	SkillMultiHit.finale(ctx)
 	ctx.impact(center + dir * radius * 0.55, dir, radius * 0.6)
 	BladeStormFx.final(ctx, self, center, dir, not _swing)
@@ -299,7 +295,7 @@ func _pre_cut(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, pre: D
 	var half := deg_to_rad(YiCrescentFx.last_deg(self)) * 0.5
 	var hits := 0
 	ctx.blow_side = 1  # 막타와 반대쪽에서
-	for en in StrongestFoe.in_sight(ctx.enemies_in_radius(center, radius * l.pre_k)):
+	for en in ctx.enemies_in_radius(center, radius * l.pre_k):
 		if absf(dir.angle_to(en.global_position - center)) > half + 0.15:
 			continue
 		var was: int = en.health.current
@@ -321,7 +317,7 @@ func side_dir(dir: Vector2, k: int) -> Vector2:
 func _side_cut(ctx: SkillContext, center: Vector2, dir: Vector2, k: int, n: int, gap: float, dmg: int) -> int:
 	var hits := 0
 	var a := side_dir(dir, k)
-	for en in StrongestFoe.in_sight(ctx.enemies_in_radius(center, minf(radius, side_reach_max))):
+	for en in ctx.enemies_in_radius(center, minf(radius, side_reach_max)):
 		var off := en.global_position - center
 		if off.length_squared() < 1.0 or absf(a.angle_to(off)) > deg_to_rad(side_deg) * 0.5 + 0.1:
 			continue
@@ -390,11 +386,15 @@ func aim_width(_c: float) -> float:
 
 
 func draw_aim(canvas: CanvasItem, c: float, dir: Vector2, d: ChargeMarkerData, _power: float = 1.0) -> bool:
-	var pts := PackedVector2Array([Vector2.ZERO])
 	var half := deg_to_rad(cone_deg) * 0.5
-	for i in 13:
-		pts.append(dir.rotated(lerpf(-half, half, i / 12.0)) * radius)
-	pts.append(Vector2.ZERO)
-	ChargeAim.draw_polyline_aim(canvas, pts, 6.0, c, d)
+	var arc := PackedVector2Array()
+	for i in 25:  # 촘촘한 점: 꺾이지 않는 매끈한 붓 호 (마디 점 없음, 12-27 '도형')
+		arc.append(dir.rotated(lerpf(-half, half, i / 24.0)) * radius)
+	var a := lerpf(d.aim_alpha_min, d.aim_alpha_max, c)
+	var ink := Color(d.aim_ink, d.aim_ink.a * a)
+	ChargeAim.brush_stroke(canvas, arc, d.aim_line_width * 5.6, ink)  # 앞 호: 한 획으로 끝까지 닿는다
+	for sgn in [-1.0, 1.0]:  # 양옆: 영웅 쪽에서 나가는 한 획씩 (더 가늘게)
+		var edge := dir.rotated(half * sgn) * radius
+		ChargeAim.brush_stroke(canvas, PackedVector2Array([Vector2.ZERO, edge * 0.5, edge]), d.aim_line_width * 3.4, Color(ink, ink.a * 0.8))
 	return true
 

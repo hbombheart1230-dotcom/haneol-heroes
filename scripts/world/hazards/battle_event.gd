@@ -25,8 +25,15 @@ var rim := Node2D.new()
 var show_node: AllyShow
 ## 그 사건이 보이는 바닥 그림 (data.art가 있을 때만, 시뮬에는 없음).
 var art: EventArt
+var drop: EventDropFx
+## 줄을 따라 날아와 꽂히는 화살 (data.volley가 있을 때만).
+var volley: EventVolley
+## 띠를 따라 달려 지나가는 적 (data.run이 있을 때만).
+var run: EventRunFx
 ## 판마다 한 번 역사 장면의 때 (data.trigger가 CLOCK이 아닐 때만, 12-16 안 가).
 var set_piece: SetPieceTrigger
+## 화면을 쓰는 판정 (data.sweep이 있을 때만).
+var sweep: SetPieceSweep
 ## 판마다 한 번 역사 장면 사건 (AllyCallButton이 찾는다).
 const SET_PIECE_GROUP := &"set_piece_events"
 
@@ -43,9 +50,20 @@ func _init(d: BattleEventData) -> void:
 	art = EventArt.make(self)
 	if art:
 		add_child(art)
+	drop = EventDropFx.make(self)
+	if drop:
+		add_child(drop)
+	volley = EventVolley.make(self)
+	if volley:
+		add_child(volley)
+	run = EventRunFx.make(self)
+	if run:
+		add_child(run)
 	if d.show:
 		show_node = AllyShow.new(d.show, self)  # 아군 모습 (배·기병·신기전) — 읽기만 한다
 		add_child(show_node)
+	if d.sweep:
+		sweep = SetPieceSweep.new(self, d.sweep)
 	add_to_group(StepGuard.GROUP)
 	if d.is_set_piece():
 		set_piece = SetPieceTrigger.new(d)
@@ -74,9 +92,16 @@ func flee_dir(p: Vector2, r: float) -> Vector2:
 	return Vector2.ZERO if c == Vector2.INF else EventPlan.push_dir(data, c, angle, p)
 
 
+## 장면이 도중에 치워지면 떠 있던 몸을 내려놓는다.
+func _exit_tree() -> void:
+	if sweep:
+		sweep.fly(INF)
+
+
 func _physics_process(delta: float) -> void:
 	if host == null:
 		return
+	var shown := clock.warning() or _flash > 0.0 or _linger > 0.0  # 끝난 틱에도 한 번 더 그려 옅은 번짐을 지운다
 	var free := host.running() and host.event_free(self) and host.wave_at_least(data.from_wave)
 	if set_piece:  # 역사 장면: 박자 없이 때가 오면 한 번 (예고는 시계가 세어 끝에 친다)
 		free = false
@@ -89,11 +114,17 @@ func _physics_process(delta: float) -> void:
 			begin_warn()
 		HazardClock.Event.STRIKE:
 			strike()
+	if sweep and clock.warning():
+		sweep.tick(clock.warn_elapsed() - data.warn_time)
+	elif sweep:
+		sweep.late(delta)
+	if sweep:
+		sweep.fly(delta / maxf(Engine.time_scale, 0.01))
 	_flash = maxf(_flash - delta, 0.0)
 	if _linger > 0.0:
 		EventField.apply(data, spots, angle, host, delta)
 		_linger = maxf(_linger - delta, 0.0)
-	if clock.warning() or _flash > 0.0 or _linger > 0.0:
+	if shown or clock.warning():
 		queue_redraw()
 		rim.queue_redraw()
 
@@ -115,11 +146,19 @@ func begin_warn() -> void:
 			if b is Node2D and is_instance_valid(b):
 				bosses.append((b as Node2D).global_position)
 		spots = EventPlan.keep_off(spots, bosses, data.boss_clear, view)
+	if sweep:
+		sweep.felled = 0
 	angle = deg_to_rad(data.angle_deg + rng.randf_range(-data.angle_jitter_deg, data.angle_jitter_deg))
 	if show_node:
 		show_node.begin()
 	if art:
 		art.begin()
+	if drop:
+		drop.begin()
+	if volley:
+		volley.begin()
+	if run:
+		run.begin()
 	_play(data.warn_sfx, 1.0)
 	queue_redraw()
 	rim.queue_redraw()
@@ -134,7 +173,15 @@ func strike() -> void:
 	strikes += 1
 	if art:
 		art.strike()
-	if data.hits_enemies():
+	if drop:
+		drop.strike()
+	if volley:
+		volley.strike()
+	if run:
+		run.strike()
+	if sweep:
+		last_enemy_hits = sweep.strike()
+	elif data.hits_enemies():
 		for e in host.enemies():
 			var en := e as Enemy
 			if en == null or not is_instance_valid(en) or en.health == null or not en.health.is_alive():
@@ -165,8 +212,11 @@ func strike() -> void:
 	host.note_event_strike(data.rest_after + data.linger_time)
 	_linger = data.linger_time
 	_flash = data.flash_time
+	if volley == null:
+		StageFlareFx.play(data.flare, spots, data.radius)
 	for s in spots:
-		Feedback.vfx_burst(data.strike_vfx, s, Vector2.UP, 1)
+		if data.flare == null:
+			Feedback.vfx_burst(data.strike_vfx, s, Vector2.UP, 1)
 		if data.line_bursts > 0 and data.shape == BattleEventData.Shape.LINE:
 			_line_bursts(s)
 		if data.ground_burst > 0.0 and data.shape == BattleEventData.Shape.CIRCLE:
@@ -196,7 +246,9 @@ func _play(kind: StringName, pitch: float) -> void:
 
 ## 바닥 번짐: 예고 동안 차오르고, 친 순간 밝게 한 번.
 func _draw() -> void:
-	if data.art or spots.is_empty() or (not clock.warning() and _flash <= 0.0 and _linger <= 0.0):
+	if data.art and (not data.art.after_only() or not clock.warning()):  # 그림이 있으면 그것만 (웅덩이는 예고 동안 번짐·테 그대로)
+		return
+	if spots.is_empty() or (not clock.warning() and _flash <= 0.0 and _linger <= 0.0):
 		return
 	var c := data.tell_color()
 	var wm := InkUiStyle.default().wash_alpha_mult
@@ -208,9 +260,9 @@ func _draw() -> void:
 
 ## 테 (rim 층): 원은 붓 고리, 줄·영역은 붓 획 네 변. 예고가 끝에 가까울수록 고리가 안으로 조여든다.
 func _draw_rim() -> void:
-	if data.art or spots.is_empty() or not clock.warning() or data.rim_alpha <= 0.0:
+	if (data.art and not data.art.after_only()) or spots.is_empty() or not clock.warning() or data.rim_alpha <= 0.0:
 		return
-	var c := Color(data.tell_color(), data.rim_alpha)
+	var c := Color(data.rim_color(), data.rim_alpha)
 	var t := clock.warn_ratio()
 	for s in spots:
 		match data.shape:

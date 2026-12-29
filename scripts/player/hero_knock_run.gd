@@ -167,7 +167,9 @@ static func path_hits(p: Player, enemies: Array, d: HeroKnockData) -> int:
 			continue
 		p.knock.hit_ids[id] = true
 		en.hit_power = HitReaction.Power.HEAVY
+		var by_was := DealtBy.enter(p, DealtBy.FLING)
 		en.health.damage(dmg)
+		DealtBy.leave(by_was)
 		en.hit_power = HitReaction.Power.LIGHT
 		var side := fly.orthogonal()
 		if off.dot(side) < 0.0:

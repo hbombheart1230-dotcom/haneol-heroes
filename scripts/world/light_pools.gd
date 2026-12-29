@@ -47,6 +47,13 @@ static func place(l: StageLook, rect: Rect2, props_items: Array, textures: Array
 					l.prop_light_color, 0.7])
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed + 7919
+	if l.pool_cell > 0.0 and l.pools_per_mpx > 0.0:
+		var grid := (rect.size / l.pool_cell).round().max(Vector2.ONE)
+		for y in int(grid.y):
+			for x in int(grid.x):
+				var at := rect.position + (Vector2(x, y) + Vector2(rng.randf_range(0.25, 0.75), rng.randf_range(0.25, 0.75))) * rect.size / grid
+				out.append([at, rng.randf_range(l.pool_radius_min, l.pool_radius_max), l.pool_color, l.pool_squash])
+		return out
 	var n := roundi(rect.get_area() / 1_000_000.0 * l.pools_per_mpx)
 	var placed: Array[Vector2] = []
 	for i in n * 4:

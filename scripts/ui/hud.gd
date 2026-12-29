@@ -67,6 +67,7 @@ func _ready() -> void:
 	for i in layers.size():
 		layers[i].phase = float(i) / layers.size()
 		add_child(layers[i])
+	layers[1].add_child(SkillStepMarks.make(self))  # 단추 위 패 점: 바뀔 때만 그린다
 
 
 func _process(delta: float) -> void:
@@ -78,7 +79,14 @@ func _process(delta: float) -> void:
 		TellUnderUi.hold_attacks(get_tree(), STAGE_TITLE_TIME - state.elapsed + stage_title_from)
 		TellUnderUi.mark_banner(self)
 	badge.player = player
+	badge.level_wait = badge.level_t > 0.0 and _big_text_up()
 	badge.tick(delta)
+
+
+## "경지 오름"과 같은 높이의 큰 글이 떠 있나: 구역 이름, 우두머리 띠·소개 카드 (경지 오름은 그 뒤에 뜬다, 12-28 겹침), 필살 답 글, '광폭 · 무적' (12-29).
+func _big_text_up() -> bool:
+	var bb := get_node_or_null(^"../BossBanner") as BossBanner
+	return ZoneHopView.naming() or BigBeatCueView.word_up() or BossFrenzyMark.word_up() or (bb != null and bb.banner_visible())
 
 
 ## 바뀌면 바로 다시 그리는 값 (층마다 그 층이 그리는 것만). 우두머리 체력은 BossBarView가 따로.

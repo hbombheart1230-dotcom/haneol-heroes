@@ -61,12 +61,12 @@ const REACH := 80.0       ## 완성의 한 입이 옆 적까지 무는 넓이의
 ## 변형 (32, CritterForms): 번지는 나비 · 한 놈 물기의 나비 한 입 = 벌레 한 입의 이만큼 배 (0 = 끔). 켜지면 완성의 갈라지는 나비(spill)는 안 나온다.
 @export var flutter_ratio: float = 0.0
 @export var prey_ratio: float = 0.0
-## 한 놈 물기의 나비 한 입이 대장급에게 주는 몫 (boss_bite_scale 위에)과, 그 한 입이 매화를 위해 남기는 힘 (입 수, CritterPile.keep).
-@export var prey_to_boss: float = 0.4
-@export var prey_hold: float = 1.2
+## 한 놈 물기의 나비 한 입이 대장급에게 주는 몫 (boss_bite_scale 위에. 한 입은 반올림해 1 아래로 안 내려간다)과, 물결 하나가 대장급에 닿으면 매화를 위해 한 번 남기는 힘 (입 수, CritterPile.keep).
+@export var prey_to_boss: float = 0.3
+@export var prey_hold: float = 3.0
 @export var flutter_troop_k: float = 2.6  ## 번지는 나비: 앉는 벌레가 셋뿐인 몫만큼 졸병을 무는 한 입이 크다 (대장에게서 떨쳐진 벌레는 빼고)
-@export var flutter_hold: float = 5.0  ## 번지는 나비: 대장급이 곁에 있으면 한 부름에 이만큼의 입이 매화에 남는다 (물지는 않는다)
-@export var prey_hold_elite: float = 1.5  ## 정예·중장병을 문 한 입이 매화에 남기는 힘
+@export var flutter_hold: float = 2.0  ## 번지는 나비: 대장급이 곁에 있으면 한 부름에 이만큼의 입이 매화에 남는다 (물지는 않는다)
+@export var prey_hold_elite: float = 1.4  ## 정예·중장병을 문 한 입이 매화에 남기는 힘
 ## 늘 있는 능력 모아 터뜨리기 값 (CritterPile, 비면 없음).
 @export var pile: CritterPileData
 ## 패가 없을 때의 마릿수·입 수 (데이터의 처음 값): 이보다 는 만큼이 벌레 패 장 수 (worm_cards).
@@ -210,21 +210,26 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 			c.on_second = _spill.bind(ctx, life, once)
 		ctx.add_to_world(c, ctx.player.global_position + Vector2.from_angle(TAU * i / n) * 40.0)
 	if not CritterForms.on(self):  # 변형의 작은 나비는 물결과 줄로 온다 (CritterForms)
-		_littles(ctx, mini(count, n), life)
+		n += _littles(ctx, mini(count, n), life)
 	if ctx.fx:
 		ctx.fx.add_ring(ctx.player.global_position, 70.0, 0.4, fx_color)
-	if swarm_extra > 0 and worm_cards() <= 0:  # 패가 있으면 진짜 벌레만 보인다 (부르는 순간의 그림 나비까지 겹치면 서른으로 보였다)
-		CritterSwarm.spawn(ctx.player.get_parent(), ctx.player.global_position, butterfly_art, swarm_extra, swarm_time,
-			swarm_radius, critter_size * 0.85, swarm_petal_vfx, swarm_max_alive)
+	CritterSwarm.spawn(ctx.player.get_parent(), ctx.player.global_position, butterfly_art, swarm_count(n), swarm_time,
+		swarm_radius, critter_size * 0.85, swarm_petal_vfx, swarm_max_alive)
 	return SkillRun.instant(0)
 
 
+## 부르는 순간의 그림 나비 수 (무는 벌레 real마리와 함께): 0장이나 고른 장 수만큼 보이던 것보다 적어 보이지 않게만 채운다 (12-28, 첫 장을 고르면 여섯이 셋, 번지는 나비를 고르면 여덟이 셋으로 줄었다).
+## 진짜 벌레가 늘면 그만큼 빠지니 겹쳐 보이지 않는다. 한 놈 물기는 부르자마자 제 나비 물결이 온다.
+func swarm_count(real: int) -> int:
+	return 0 if prey_ratio > 0.0 or swarm_extra <= 0 else maxi(maxi(count_base + swarm_extra, count + long_cards * LITTLES) - real, 0)
+
+
 ## 많이 패: 늘어난 입 (벌레마다 장 × long_bites)을 큰 벌레 대신 작은 나비들이 고르게 나눠 문다. 입의 합은 그대로고, 보이는 나비 = 무는 나비.
-## 큰 벌레 하나가 길게 물면 다음 부름에 밀려나거나 털려 셋째 장부터 헛패였다 (31).
-func _littles(ctx: SkillContext, worms: int, life: float) -> void:
+## 큰 벌레 하나가 길게 물면 다음 부름에 밀려나거나 털려 셋째 장부터 헛패였다 (31). 반환: 나온 작은 나비 수.
+func _littles(ctx: SkillContext, worms: int, life: float) -> int:
 	var many := long_cards * LITTLES
 	if many <= 0:
-		return
+		return 0
 	_trim(ctx, 0, true)  # 한 번 부른 몫까지만 (겹쳐 쌓이지 않게)
 	var sum := many * long_bites * worms / LITTLES
 	if finished():
@@ -241,6 +246,7 @@ func _littles(ctx: SkillContext, worms: int, life: float) -> void:
 		c.reveal_time = 0.0
 		c.add_to_group(GROUP)
 		ctx.add_to_world(c, ctx.player.global_position + Vector2.from_angle(TAU * (i + 0.5) / many) * 60.0)
+	return many
 
 
 ## 화접도: 물린 적 from에게서 나비 spill마리가 옆 적으로 (남는 수 상한 안에서). 옆이 비면 같은 적을 문다. 반환: 갈라진 수 (시험).

@@ -4,11 +4,16 @@ extends RefCounted
 
 
 static func on_attack_result(e: Enemy, r: EnemyAttack.Result) -> void:
+	if r == EnemyAttack.Result.LAUNCHED:  # 졸병·정예·중장 돌진: 몸이 달려가 닿을 때 친다
+		ChargeRun.launch(e)
+		return
 	var d := e.attack.data
 	EnemyLeap.land(e)  # 솟기·뛰기: 그림자 자리에 몸이 나타나며 내려친다
 	SlamWeight.land(e)  # 떨어지던 추가 닿는다: 쿵 (땅 갈라짐·돌먼지·흔들림)
 	TellSound.strike(e, d)  # 휘두름·내려침·발사 소리 (E1)
-	if not PilsalShapeFx.took(e) and not BossDebuff.own_art(d):  # 필살의 새 모양은 치는 획이 따로, 사슬·혀는 제 그림이 있다 (옛 획이 덮지 않게)
+	if PilsalShapeFx.took(e):  # 필살의 새 모양은 치는 그림이 따로 (옛 획이 덮지 않게). 마지막 칼의 당김·흔들림·멈춤은 대장마다 같다
+		PilsalCam.boss_strike(e, d)
+	elif not BossDebuff.own_art(d):  # 사슬·혀는 제 그림이 있다
 		EnemyAttackFx.strike(e)  # 지휘관 휘두름 자취·맞닿음 터짐 (겉모습만, 돌진 전 자리에서)
 	TroopHitFx.strike(e)  # 졸개·정예·중장 친 순간 번쩍·먹 호·병종 그림 (겉모습만, 12-17)
 	if r == EnemyAttack.Result.FIRED:
@@ -28,11 +33,17 @@ static func on_attack_result(e: Enemy, r: EnemyAttack.Result) -> void:
 			MidCues.on_charge_missed(e)  # 4군 6진 기마: 되돌아 달리기
 	else:
 		BossCommit.lunge(e)  # 대장 결정타: 칠 때 몸이 영웅 쪽으로 내딛는다 (부채꼴·찌르기만)
+	settle(e, r)
+
+
+## 친 결과가 정해진 뒤 (돌진은 몸이 닿은 때, ChargeRun): 제어·장판·표시·이어치기 박자.
+static func settle(e: Enemy, r: EnemyAttack.Result) -> void:
+	var d := e.attack.data
 	BossDebuff.on_result(e, r == EnemyAttack.Result.HIT)  # 디버프 기술: 젖은 바닥 깔기·헛나간 그림
 	if d.spawn_on_strike:
 		plant(e, d)
 	if d.curtain_px > 0.0:  # 묵포도도 비 개구리: 먹비 장막
-		RainCurtain.spawn(e.get_parent(), e.global_position + e.attack.aim_dir * d.curtain_px, d.curtain_radius, d.curtain_life)
+		RainCurtain.spawn(e.get_parent(), RainCurtain.spot_of(e), d.curtain_radius, d.curtain_life)
 	if d.wake_stun_mult < 1.0:  # 요동 뿔나팔수: 오라 안 아군 기절을 줄인다
 		EnemyAura.wake(e, d.wake_stun_mult)
 	if r != EnemyAttack.Result.FIRED:  # 우두머리급이 친 범위의 풀벌레 (한 방 최대 수, CritterSwat)
@@ -88,6 +99,8 @@ static func on_windup(e: Enemy) -> void:
 		BossHell.on_windup(e)  # 지옥 반 박자 늦춤·방향 틀기 차례 (지옥만; 예고를 여는 모든 길이 여기를 지난다 — 통합 검토)
 		BossFrameRead.late(e)  # 보스 틀: 큰 수 늦게 치기 (데이터 late_hold)
 	CommanderBeat.on_windup(e)  # 적장 큰 공격: 늦게 치기 차례 + 둘레 졸병 같은 박자 (CommanderThreatData)
+	if e.data and e.data.is_boss:
+		LateStop.settle(e)  # 지옥 늦춤이 보이게 (예고·몸이 멎음), 잇달아 늦추지 않게
 	if e.data and e.data.voice:  # 우두머리 기합: 공격 예고 (4초 간격이라 큰 공격 위주로 들림, VoiceData.gaps)
 		e.data.voice.say(e, &"windup")
 
@@ -224,6 +237,7 @@ static func fire_arrow(e: Enemy) -> void:
 		a.shooter = e
 		a.volley_key = VolleyBeat.key_for(e)
 		a.visual_scale = e.data.shot_scale if e.data else 1.0
+		a.streak = ShotTrailData.streak_of(e, d)
 		if d.stick_on_miss and MetaRef.valid(e.target) is Player:  # 쏠 때 영웅 자리에서 꽂힌다
 			a.stick_at = tip.distance_to((MetaRef.valid(e.target) as Player).global_position)
 		e.get_parent().add_child(a)

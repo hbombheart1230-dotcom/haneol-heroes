@@ -8,6 +8,7 @@
 [ext_resource type="Resource" path="res://data/combat/skill_break.tres" id="10_sb"]
 [ext_resource type="Resource" path="res://data/combat/oshiwake_calls.tres" id="11_calls"]
 [ext_resource type="Resource" path="res://data/combat/pilsal_answer/oshiwake_fire_arrow.tres" id="pa_answer"]
+[ext_resource type="Resource" path="res://data/vfx/pilsal/oshiwake_arrow_rain.tres" id="blow_field"]
 
 [sub_resource type="Resource" id="Greed_shrug"]
 script = ExtResource("2_atk")
@@ -103,5 +104,6 @@ crowd_wait_big = true
 pilsal_must_hit = true
 pilsal_range_kind = 11
 pilsal_range_prefer = PackedFloat32Array(90, -90)
-pilsal_lock_text = "먼저 떨어진 쪽으로"
+pilsal_lock_text = "첫 발 쪽으로 내달려라"
+pilsal_field = ExtResource("blow_field")
 pilsal_answer = ExtResource("pa_answer")

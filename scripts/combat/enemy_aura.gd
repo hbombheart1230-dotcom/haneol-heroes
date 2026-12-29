@@ -35,8 +35,9 @@ static func tick(e: Enemy) -> void:
 static func _tick_wake(e: Enemy, a: EnemyAuraData) -> void:
 	var now := EnemyAttack.now_sec()
 	MidAnswers._restore_if_dropped(e, null, now)
-	if e.attack and e.attack.state == EnemyAttack.State.WINDUP and e.attack.data == a.wake_attack:
-		e.queue_redraw()  # 퍼지는 먹 고리
+	if blowing(e):
+		if MoveTier.allies(e):  # 정말 깨우는 난이도에서만 그림이 있다 (보통·어려움은 부는 동작과 소리뿐, 36)
+			HornWakeFx.blow(e, a.wake_look, e.attack.windup_ratio())
 		return
 	if e.attack == null or e.is_stunned() or e.is_frozen() or now < float(e.get_meta(&"wake_next", 0.0)) or not MidAnswers.ready(e.attack):
 		return
@@ -49,6 +50,12 @@ static func _tick_wake(e: Enemy, a: EnemyAuraData) -> void:
 		e.set_meta(&"wake_next", now + a.wake_gap)
 
 
+## 지금 깨우는 뿔을 불고 있나.
+static func blowing(e: Enemy) -> bool:
+	return e.attack != null and e.attack.state == EnemyAttack.State.WINDUP and e.data.aura != null and e.data.aura.wake_attack != null \
+		and e.attack.data == e.data.aura.wake_attack
+
+
 ## 둘레 안 기절한 아군 수 (자신 빼고).
 static func stunned_allies(e: Enemy, radius: float) -> int:
 	var n := 0
@@ -59,11 +66,23 @@ static func stunned_allies(e: Enemy, radius: float) -> int:
 	return n
 
 
+## 지금 깨우면 정말 일어날 아군 (그림용): 얼어 있거나 쓰러진 적은 그대로 멈춰 있으니 뺀다.
+static func sleepers(e: Enemy) -> Array[Enemy]:
+	var out: Array[Enemy] = []
+	for o in e.get_tree().get_nodes_in_group(Enemy.GROUP):
+		var en := o as Enemy
+		if en and en != e and en._stun_left > 0.0 and not en.is_frozen() and not en.health.is_dead() \
+				and en.global_position.distance_to(e.global_position) <= e.data.aura.radius:
+			out.append(en)
+	return out
+
+
 ## 깨우기 외침이 칠 때: 둘레 안 아군의 남은 기절을 mult배로 (얼어붙음·넘어짐은 그대로).
 static func wake(e: Enemy, mult: float) -> void:
 	var a := e.data.aura if e.data else null
 	if a == null or not MoveTier.allies(e):  # 깨우기 = 아군과 합 (지옥부터)
 		return
+	HornWakeFx.wake(e, sleepers(e), a.wake_look)
 	for o in e.get_tree().get_nodes_in_group(Enemy.GROUP):
 		var en := o as Enemy
 		if en and en != e and en._stun_left > 0.0 and en.global_position.distance_to(e.global_position) <= a.radius:
@@ -94,9 +113,6 @@ static func draw(e: Enemy) -> void:
 		InkPaint.ring(e, Vector2.ZERO, a.radius, Color(a.light_color, a.light_color.a * 2.5))
 	if a and (a.veil_beyond > 0.0 or a.eat_summons_min > 0):
 		AuraTricks.draw(e, a)
-	if a and a.wake_attack and e.attack and e.attack.state == EnemyAttack.State.WINDUP and e.attack.data == a.wake_attack:
-		var k := e.attack.windup_ratio()  # 뿔나팔: 먹 고리가 둘레까지 퍼진다 (빨강 아님, 피해 없음)
-		InkPaint.ring(e, Vector2.ZERO, a.radius * (0.25 + 0.75 * k), Color(Ink.INK, 0.25 + 0.35 * k))
 	if a == null or a.field_slow_mult >= 1.0 or a.field_look or e.has_meta(BossFlag.NO_SLOW):
 		return
 	var st := InkUiStyle.default()  # 둘레(반지름)는 그대로, 겉모습만 먹 번짐 + 붓 고리

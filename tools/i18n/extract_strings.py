@@ -15,6 +15,7 @@ SKIP_FILES = {
     'scripts/game/frame_log.gd', 'scripts/game/hit_record_log.gd', 'scripts/game/hit_record.gd',
     'scripts/game/test_toggles.gd', 'scripts/ui/test_settings_screen.gd', 'data/ui/wording_rules.json', 'data/ui/wording_en.json',
     'scripts/ui/josa.gd', 'scripts/game/loc.gd', 'scripts/ui/language_pick.gd', 'export_presets.cfg',
+    'data/vfx/strike_lead.tres',  # '적 이름/기술' 열쇠 목록 (StrikeLeadData가 찾는 값, 화면 아님)
 }
 SKIP_FIELDS = {'resource_name', 'zodiac', 'glyphs', 'ranged_glyphs', 'glyph_set', 'top_plus_text'}
 SKIP_LITERALS = {'한국어', '을', '를'}  # 언어 이름, 영어에선 안 쓰는 조사

@@ -40,6 +40,15 @@ static func open(fx: Node, pts: PackedVector2Array, p_width: float, hold: float,
 	return s
 
 
+## 한 번에 다 갈라진다 (36): 가장 센 끝 타와 같은 틀에 끝까지 벌어져 있게. 꼴과 빛이 식는 것은 그대로.
+func snap() -> void:
+	var m := material as ShaderMaterial
+	m.set_shader_parameter("run", 0.001)
+	m.set_shader_parameter("grow", 0.001)
+	_age = maxf(_age, 0.004)
+	_look()
+
+
 ## 겹친 점은 빼고 첫 점에서의 자리로 (맨 앞 = 0). 넘치는 점은 버린다.
 static func _clean(pts: PackedVector2Array) -> PackedVector2Array:
 	var out := PackedVector2Array([Vector2.ZERO])
@@ -87,6 +96,12 @@ func _far_point() -> Vector2:
 func pulse(k: float) -> void:
 	_beat = 0.0
 	(material as ShaderMaterial).set_shader_parameter("beat_k", lerpf(0.7, 1.0, k))
+
+
+## 먹금을 가늘게 (k 0 → 1: 이 위에 글자가 찍힌다), 다 찍히면 걷는다 (gone 0 → 1).
+func calm(k: float, gone := 0.0) -> void:
+	(material as ShaderMaterial).set_shader_parameter("calm", k)
+	(material as ShaderMaterial).set_shader_parameter("clear", gone)
 
 
 ## 끝: fade초 안에 틈이 아물며 판과 함께 사라진다.

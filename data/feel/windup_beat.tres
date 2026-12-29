@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="WindupBeatData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/windup_beat_data.gd" id="1_wb"]
+
+[resource]
+script = ExtResource("1_wb")
+sheets = {
+"biryeo_heavy": PackedInt32Array(2, 5),
+"fg_heavy": PackedInt32Array(3, 5),
+"jurchen_heavy": PackedInt32Array(3, 5),
+"silla_wae_heavy": PackedInt32Array(2, 4),
+"tsushima_wako_heavy": PackedInt32Array(2, 5),
+"waegun_heavy": PackedInt32Array(2, 5),
+"yodong_heavy": PackedInt32Array(2, 5)
+}

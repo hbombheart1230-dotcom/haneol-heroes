@@ -9,7 +9,7 @@
 [ext_resource type="Resource" path="res://data/vfx/ramp/army_garden.tres" id="army_ramp"]
 [ext_resource type="Resource" path="res://data/vfx/band/army_garden.tres" id="band_piece"]
 [ext_resource type="Resource" path="res://data/vfx/hit/rain_spear.tres" id="h_rain_spear"]
-[ext_resource type="Resource" path="res://data/vfx/hit/push_belly.tres" id="h_push_belly"]
+[ext_resource type="Resource" path="res://data/vfx/hit/spit_land.tres" id="h_spit"]
 [ext_resource type="Resource" path="res://data/vfx/flow/mid_twin_sickle.tres" id="c_twin_sickle"]
 [ext_resource type="Resource" path="res://data/vfx/flow/mid_shell.tres" id="c_shell"]
 [ext_resource type="Resource" path="res://data/vfx/flow/mid_claw.tres" id="c_claw"]
@@ -146,7 +146,7 @@ hits = {
 "cone@cc_mantis": ExtResource("c_twin_sickle"),
 "cone@cc2_mantis": ExtResource("c_shell"),
 "cone@mk_mantis_chief": ExtResource("c_claw"),
-"배 울림": ExtResource("h_push_belly"),
 "몸 밀치기": ExtResource("hit_drum"),
-"창 비": ExtResource("h_rain_spear")
+"창 비": ExtResource("h_rain_spear"),
+"침 장판": ExtResource("h_spit")
 }

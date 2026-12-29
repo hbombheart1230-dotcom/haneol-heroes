@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="GroundPatchData" load_steps=2 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/ground_patch_data.gd" id="1_patch"]
-[ext_resource type="Resource" path="res://data/vfx/patch/ice.tres" id="patch_look"]
+[ext_resource type="Resource" path="res://data/vfx/patch/ice_broken.tres" id="patch_look"]
 
 [resource]
 script = ExtResource("1_patch")

@@ -120,6 +120,54 @@ func test_real_run_writes_file_with_matching_columns_on_end() -> void:
 	await get_tree().process_frame
 
 
+## 대장이 풀린 직후에도 뒤쪽 칸이 돈다 (풀린 노드를 만지지 않음).
+func test_extra_values_survive_a_freed_boss() -> void:
+	FrameLog.force = true
+	var main: Node = load("res://scenes/main.tscn").instantiate()
+	get_tree().root.add_child(main)
+	await get_tree().process_frame
+	var log := main.get_node_or_null("FrameLog") as FrameLog
+	assert_object(log).is_not_null()
+	var boss := Enemy.new()
+	log._extra._boss = boss
+	boss.free()
+	assert_int(log._extra.values(10.0).size()).is_equal(FrameLogExtra.COLUMNS.split(",").size())
+	main.queue_free()
+	await get_tree().process_frame
+
+
+## 일부러 30ms 쓰는 노드가 있는 틀: proc_ms가 25 이상 (엔진 모니터가 아니라 그 틀을 직접 잰다).
+func test_proc_ms_measures_the_slow_frame_itself() -> void:
+	FrameLog.force = true
+	var main: Node = load("res://scenes/main.tscn").instantiate()
+	get_tree().root.add_child(main)
+	await get_tree().process_frame
+	var log := main.get_node_or_null("FrameLog") as FrameLog
+	log.book.slow_ms = 25.0
+	var burner := Node.new()
+	var sc := GDScript.new()
+	sc.source_code = "extends Node\nvar on := false\nfunc _process(_d):\n\tif on:\n\t\tvar t := Time.get_ticks_usec()\n\t\twhile Time.get_ticks_usec() - t < 30000:\n\t\t\tpass\n"
+	sc.reload()
+	burner.set_script(sc)
+	main.add_child(burner)
+	for i in 5:
+		await get_tree().process_frame
+	burner.set("on", true)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	burner.set("on", false)
+	await get_tree().process_frame
+	var cols := FrameLogBook.SLOW_COLUMNS.split(",")
+	var at := cols.find("proc_ms")
+	var best := 0.0
+	for l: String in log.book.lines:
+		var f := l.split(",")
+		if f.size() == cols.size():
+			best = maxf(best, float(f[at]))
+	assert_float(best).is_greater_equal(25.0)
+	main.queue_free()
+	await get_tree().process_frame
+
 ## "기록 보내기": 새것부터 한 파일로 묶고, 안드로이드가 아니면 까닭을 돌려준다. 묶음 파일은 오래된 것 지우기에 안 걸린다.
 func test_share_bundles_newest_first_and_explains_when_it_cannot() -> void:
 	assert_str(FrameLogShare.send()).is_equal("기록 없음")
@@ -151,3 +199,47 @@ func test_share_button_sits_inside_panel_without_overlap() -> void:
 	assert_bool(s.is_open()).is_true()
 	assert_str(s._share_text).is_equal("기록 없음")
 	s.close()
+
+
+func test_sum_line_ends_with_the_kill_fx_average() -> void:
+	var book := FrameLogBook.new()
+	var info := func() -> Array: return []
+	for i in 1001:
+		book.add(10.0, info, 40 if i % 2 == 0 else 20)
+	assert_str(book.lines[0]).ends_with(",30.0")
+	assert_str(FrameLogBook.SUM_COLUMNS).ends_with(",kill_fx_avg")
+
+
+func test_new_slow_columns_come_last_in_this_order() -> void:
+	assert_str(FrameLogExtra.COLUMNS).ends_with(",hand,hand_ids,first_pics")
+	assert_str(FrameLogBook.SLOW_COLUMNS).ends_with(FrameLogExtra.COLUMNS)
+
+
+## 영웅 상태 시간 (12-29): "평타 중 맞은 몫 ÷ 평타 시간 몫"의 아래쪽. 상태가 겹치면 둘 다 센다.
+func test_state_lines_split_own_swing_from_enemy_slow_and_bind() -> void:
+	var book := FrameLogBook.new()
+	var info := func() -> Array: return []
+	for i in 1100:
+		book.add(10.0, info)
+		book.note_state(0.01, FrameLogBook.HeroState.SWING if i < 500 else (FrameLogBook.HeroState.SLOWED | FrameLogBook.HeroState.BOUND if i < 600 else 0))
+	assert_int(book.states.size()).is_equal(1)
+	assert_str(book.states[0]).starts_with("state,").ends_with(",5.00,1.00,1.00")
+	assert_str(book.text(PackedStringArray())).contains("# hero_state game=11.0s swing=45.5% slowed=9.1% bound=9.1%")
+
+
+func test_hero_state_knows_who_slowed_the_hero() -> void:
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	p.hero = preload("res://data/heroes/yi_sun_sin.tres")
+	add_child(p)
+	assert_int(FrameLog.hero_state(p)).is_equal(0)
+	p.slow_for(0.2, 0.35, true)
+	assert_int(FrameLog.hero_state(p)).is_equal(FrameLogBook.HeroState.SWING)
+	assert_str(HitRecord.state_of(p)).contains("swing")
+	p.slow_for(0.2, 0.6)
+	assert_int(FrameLog.hero_state(p)).is_equal(FrameLogBook.HeroState.SLOWED)
+	assert_str(HitRecord.state_of(p)).not_contains("swing")
+	p.cc_guard.root(self, 0.5, 0.1)
+	assert_int(FrameLog.hero_state(p)).is_equal(FrameLogBook.HeroState.SLOWED | FrameLogBook.HeroState.BOUND)

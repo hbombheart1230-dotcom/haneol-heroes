@@ -19,6 +19,7 @@ static func show_for(b: Enemy, d: BossFlagData, big: bool) -> void:
 	var v := BossFlagPrompt.new()
 	v.data = d
 	v.full = big
+	v.add_to_group(BigBeatCueView.GROUP)  # 결과 화면으로 멈출 때 함께 걷힌다
 	layer.add_child(v)
 	var host: Node = b.get_tree().current_scene if b.get_tree().current_scene else b.get_tree().root
 	host.add_child(layer)
@@ -45,6 +46,6 @@ func _draw() -> void:
 	px = base if px < base + data.prompt_pop_min_px else base + data.prompt_pop_step_px  # 크기 두 개만 (글자 그림 캐시, BigBeatCueView와 같음)
 	var y := vp.y * data.prompt_y
 	if full:
-		InkPaint.wash_rect(self, Rect2(-vp.x * 0.05, y - px * 1.2, vp.x * 1.1, px * 1.7), Color(0.02, 0.02, 0.04, 0.6 * a))  # 글 뒤 먹 번짐
+		InkPlate.paint(self, InkPlate.around(vp.x * 0.5, y, px, 1, InkPlate.wide_of(Loc.t(data.prompt_text), px)), Color(InkPlate.INK, InkPlate.INK.a * a))  # 글 뒤 먹 번짐
 	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, y), Loc.t(data.prompt_text), px, Color(data.prompt_color, a), vp.x,
 		Color(UiStyle.INK, 0.95 * a), data.prompt_outline if full else data.prompt_outline_short)

@@ -18,10 +18,12 @@ const FONT_PX := 30
 var blocked: Callable = Callable()
 ## 다른 큰 글이 떠 있는 동안 줄 선 안내를 미룬다 (버리지 않음, 적장 사냥).
 var wait := false
+## 등장 그림·영웅 대사 그림이 이 자리를 덮고 있나 (BossBanner.scene_up, MainWiring이 붙인다): 줄 선 안내는 본 것으로 적지 않고 기다리고, 뜬 것은 숨었다 이어진다 (12-29).
+var covered: Callable = Callable()
 var list: TipList
 var current: TipData
 var _left := 0.0
-var _yielding := false  # 필살 답 글에 비켜 주는 중
+var _yielding := false  # 필살 답 글·등장 그림에 비켜 주는 중
 var _queue: Array[TipData] = []
 
 
@@ -72,10 +74,20 @@ func on_event(event: StringName) -> void:
 		GameSettings.mark_tip_seen(StringName(id))
 		changed = true
 	var t := TipRules.pick(list, event, GameSettings.tips_seen, GameSettings.tips_enabled)
+	if t and FoeHunt.on() and not FoeHunt.data().tips.has(String(t.id)):
+		t = null  # 적장 사냥: 배우는 안내는 안 띄운다
 	if t and not _queue.has(t) and t != current:
 		_queue.append(t)
 	if changed:
 		GameSettings.save_settings()
+
+
+## 뜬 것과 줄 선 것을 모두 걷는다 (판이 끝남, 적장 사냥에서 그 대장이 쓰러짐).
+func drop() -> void:
+	current = null
+	_left = 0.0
+	_queue.clear()
+	queue_redraw()
 
 
 func is_showing() -> bool:
@@ -91,14 +103,14 @@ func _run_over() -> bool:
 func _process(delta: float) -> void:
 	if _run_over():  # 결과 판 제목 위에 띠가 멈춘 채 남지 않게 (쓰러질 무렵 뜬 안내, 12-24)
 		if current or not _queue.is_empty():
-			current = null
-			_left = 0.0
-			_queue.clear()
-			queue_redraw()
+			drop()
 		return
 	if get_tree().paused:
 		return
-	if BigBeatCueView.word_up():  # 필살 답 글과 겹치면 둘 다 안 읽힌다: 새로 안 띄우고, 뜬 것은 숨겼다가 이어서 (메인 12-24)
+	var hid := covered.is_valid() and bool(covered.call())
+	if hid or BigBeatCueView.word_up():  # 필살 답 글과 겹치면 둘 다 안 읽힌다: 새로 안 띄우고, 뜬 것은 숨겼다가 이어서 (메인 12-24)
+		if hid and not _yielding and current and _left > current.seconds * 0.5:
+			_left = current.seconds  # 읽기도 전에 그림이 덮었다: 걷힌 뒤 처음부터
 		_yielding = true
 		queue_redraw()
 		return

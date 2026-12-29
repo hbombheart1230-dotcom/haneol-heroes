@@ -31,6 +31,12 @@ var links: Array = []  # {from: 이어 준 적 | null, to: 적, a, b: 마지막�
 func _ready() -> void:
 	super()
 	_next = wait
+	add_to_group(CastLife.RUN_OUT)
+
+
+## 싸움이 비고 패가 열렸다 (CastLife.settle): 이을 적이 없다.
+func run_out() -> void:
+	queue_free()
 
 
 func _physics_process(delta: float) -> void:
@@ -124,9 +130,9 @@ func _foot(i: int) -> Vector2:
 	return links[i].b
 
 
-## 기술을 낸 자리에서 기술의 끝 안, 지금 화면 안 (32 범위 규칙).
+## 맞는 순간: 기술을 낸 자리에서 기술의 끝 안 (32 범위 규칙).
 func _near(en: Enemy) -> bool:
-	return not StrongestFoe.fair([en] as Array[Enemy], from, end).is_empty()
+	return not StrongestFoe.within([en] as Array[Enemy], from, end).is_empty()
 
 
 func _here(en: Variant) -> bool:

@@ -14,6 +14,11 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 @export var kind: Kind = Kind.SLAM
 ## 예고·공격 중 보여 줄 스프라이트 동작 (시트에 없으면 "attack"). 보스 패턴마다 다르게.
 @export var anim: StringName = &"attack"
+## 치는 순간에 보일 칸 (구운 그림만, -1 = 시트의 맞닿는 칸). 무기·앞발이 앞으로 나온 칸이 여섯 방향 넘게 같은 근접 졸병만 적는다.
+## 시트 값은 탄이 나가는 자리·3D 몸이 함께 써서 두었다. 그림만 — 예고·판정 시간 그대로.
+@export var strike_cell: int = -1
+## 가장 크게 젖힌 칸 (구운 그림만, -1 = 칸을 고르게 나눔): 예고 동안 여기까지 빨리 가서 머물다, 치기 바로 앞에 strike_cell로 빠르게 넘어간다 (GruntSwing).
+@export var peak_cell: int = -1
 ## 실시간 3D 적이면 이 동작 (data/live3d/<적>.tres의 clips 키). 비거나 없으면 anim. 그림만 (판정·시간은 anim·시트 그대로).
 @export var live_anim: StringName = &""
 
@@ -36,6 +41,14 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 ## (죽림공 낫 2연: 음수라 몸 옆에서 앞으로 나간다). length = 띠 길이, width = 폭.
 @export var band_tilt_deg: float = 0.0
 @export var band_ahead: float = 110.0
+@export var band_enters: bool = false  ## 비스듬한 띠라도 다시 다가들 때(BossReentry) 고를 수 있다 (죽림공 낫 2연: 멀리 앞까지 베며 붙는다)
+## 비스듬한 띠를 나란한 줄 몇으로 가르나 (33 묵포공 발톱 셋)와 줄 사이 틈(px). 틈은 맞지 않는다 — 예고·판정·그림이 모두 strips()를 쓴다. width = 바깥 줄 끝에서 끝까지.
+@export var band_lines: int = 1
+@export var line_gap: float = 0.0
+## 물러나며 베기 (33): 영웅이 띠 안쪽 끝보다 가까이 붙어 있으면 예고 동안 이만큼(px)까지 뒤로 물러서며 친다. 예고는 처음부터 물러설 자리에서 뜬다
+## (뒤가 막혀 못 물러나도 맞는 자리는 예고 그대로). 붙어 서면 늘 안 맞는 자리가 없게. 0 = 제자리.
+@export var band_give: float = 0.0
+@export var give_in: float = 24.0  ## 띠 안쪽 끝에서 영웅까지 이만큼(px)은 안에 들게
 ## 따라 겨눔 (AttackTrackData, 12-24): 겨눔이 끝 lock초까지 영웅을 따라간다. 비면 예고 첫 틱에 굳는다.
 @export var track: AttackTrackData
 ## 동시 예고 수 제한을 받지 않음 (보스).
@@ -55,6 +68,10 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 @export var momentum_big: bool = false
 ## 고르기(BossPatternPicker.fresh): 이 공격을 쓴 뒤 이만큼(초) 지나야 다시 고른다. 0 = 제한 없음 (12-13 와키 군기 꽂기).
 @export var reuse_after: float = 0.0
+## 난이도 단계별 reuse_after (보통·어려움·지옥). 비면 reuse_after 그대로 (BossLevels, 12-28 오시와케 칼 되풀이).
+@export var reuse_by_level: PackedFloat32Array = PackedFloat32Array()
+## 고르는 목록에 이 난이도 단계까지만 든다 (0 = 보통만, -1 = 늘). 이어치기로 붙은 것은 그대로 (BossLevels).
+@export var pick_max_level: int = -1
 ## 고르기·필살 시작에서 보는 종류 (Kind 번호, BossPatternPicker.kind_of). -1 = kind 그대로. 부채꼴을 띠·앞발 자리로 바꾼 칼질(12-24)은 3:
 ## 이어치기 끝이 내려치기면 필살 첫 수와 같은 종류로 세어 필살·절정이 계속 밀리던 것 (오이당, test_frenzy_climax_once).
 @export var pick_kind: int = -1
@@ -100,6 +117,36 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 ## 공정한 이어치기 타 (12-24): 보통에서 내닫기 읽기(BossFrameRead)가 예고를 줄이지 않는다 — 첫 타에 내닫아도 둘째부터 걸어서 나간다 (0.45초로 줄던 것).
 ## 사슬의 끝이면 적힌 회복이 그대로 빈틈이다 (틈·빠르기 배율을 안 받음). 광폭 몰아치기는 예전대로 줄인다.
 @export var fair_link: bool = false
+## 광폭 뒤 예고 바닥 (초, 난이도별 보통·어려움·지옥, 12-28): 광폭 빠르기(BossSpeedData.windup_mult)와 내닫기 읽기가 이 밑으로는 못 줄인다.
+## 본디 예고보다 늘이지는 않는다. 빈 칸·0이면 틀 바닥(read_min_windup·chain_min_tell)만. 어느 대장이든 쓸 수 있다.
+@export var frenzy_tell_by_level: PackedFloat32Array = PackedFloat32Array()
+
+
+## 내닫기 읽기(BossFrameRead)가 줄이는 예고의 바닥 (초, 난이도별, 12-28 오시와케 칼 이어치기 어려움 0.65). 본디 예고보다 늘이지 않는다. 빈 칸·0이면 틀 바닥만.
+@export var read_tell_by_level: PackedFloat32Array = PackedFloat32Array()
+
+
+func read_tell(level: int) -> float:
+	return read_tell_by_level[level] if level >= 0 and level < read_tell_by_level.size() else 0.0
+
+
+## 이 난이도의 광폭 뒤 예고 바닥 (정하지 않았으면 0).
+func frenzy_tell(level: int) -> float:
+	return frenzy_tell_by_level[level] if level >= 0 and level < frenzy_tell_by_level.size() else 0.0
+
+
+## 켜면 바닥 예고를 어느 난이도든 처음부터 보인다 (TellShowData.keeps_floor): 짧아서 늘 보이던 이어치기의 예고를 늘려도 표시가 사라지지 않게 (12-28).
+@export var floor_shown: bool = false
+## 광폭 뒤 예고 바닥이 붙들기 전의 예고 (초, 사본의 표시): 짧아서 바닥 예고가 늘 보이던 타는 늘어난 뒤에도 보인다.
+const TELL_RAW := &"tell_raw"
+
+
+## 이 사본의 예고를 광폭 뒤 바닥까지 되돌린다 (본디 예고 from보다 늘이지 않음).
+func hold_tell(from: float, level: int) -> void:
+	var held := maxf(windup, minf(from, frenzy_tell(level)))
+	if held > windup:
+		set_meta(TELL_RAW, windup)
+		windup = held
 
 
 ## 배율을 안 받는 빈틈인가 (공정한 사슬의 끝).
@@ -231,10 +278,19 @@ enum LeapStyle { JUMP, BURROW }
 @export_group("묶기·여러 자리·세우기 (우두머리 뽑기 기술)")
 ## 맞은 영웅을 이만큼(초) 묶는다: 걷기만 멈추고 내닫기로 풀린다 (CcGuard 버팀: 버팀 중엔 누구의 묶기도 안 걸림). 0이면 없음.
 @export var root_time: float = 0.0
+## 묶고 끄는 줄이 쇠가 아니면 그 모습 (37, ChainSnareFx): 밧줄·덩굴. 비면 전장의 쇠사슬 (EliteBrushData.chain). 그림만.
+@export var bind_look: ChainLinksData
 ## 예고와 같은 시각에 다른 자리에서도 터지는 표시 (화약 단지·불배, BossMark). 비면 없음.
 @export var marks: BossMarkData
 ## 적장 꾸러미(CommanderKit)가 큰·작은 공격으로 바꾸지 않는다: 예고·피해를 자료 그대로 (4군 궁수 화살 비 — 안 그러면 최대 체력의 40·55·80%).
 @export var kit_keep: bool = false
+## 적장 꾸러미(CommanderKit)에서 이 공격의 몫. 빠른 공격 = 이것을 짧은 예고의 작은 공격으로 (자동으로 고르지 않음).
+## 제 예고 = 피해는 작은 공격 몫 그대로, 예고·회복은 자료 그대로 (긴 돌진이 0.5초로 줄어 못 읽던 것, 사발로 12-28).
+@export_enum("고르는 대로", "빠른 공격", "제 예고") var kit_role: int = 0
+## 적장 꾸러미가 '피한 자리 다시'를 안 붙이고 회복도 자료 그대로 둔다: 멀리서 따라붙는 뛰어들기는 피하면 때릴 틈이 온다 (돌격 무사 12-28).
+@export var kit_no_read: bool = false
+## 적장이 제 돌진이나 피한 자리 이어치기를 친 뒤 이만큼(초)은 이 공격의 예고를 시작하지 않는다 (0 = 끔, CommanderTurn.own_rest): 대마도 낭인 발도 (12-28).
+@export var rest_after_rush: float = 0.0
 ## true면 줄 공격(돌진·찌르기)이어도 우두머리의 빠질 길 막기(BossFeelData.lane_flanks)를 안 깐다 — 좁은 띠 그대로 (12-22 부채 몫 줄이기로 바꾼 띠).
 @export var no_lane_flanks: bool = false
 ## spawn_on_strike를 몇 개 세우나 (방패벽), 그 사이 빈틈(px): 예고 자리에서 보스→영웅 방향에 가로로 나란히.
@@ -300,3 +356,35 @@ func long_axis(origin: Vector2, aim: Vector2) -> Array:
 	var mid := origin + aim * (length - back_px()) * 0.5
 	var half := HeroBlow.blade_dir(aim, sweep_side if sweep_side != 0 else 1) * width * 0.5
 	return [mid - half, mid + half, length + back_px()]
+
+
+## 영웅이 dist만큼 떨어져 있을 때 물러설 거리 (px).
+func give_ground(dist: float) -> float:
+	if band_give <= 0.0 or band_tilt_deg == 0.0:
+		return 0.0
+	return clampf(band_ahead - width * 0.5 / cos(deg_to_rad(band_tilt_deg)) + give_in - dist, 0.0, band_give)
+
+
+## 나란한 줄 하나의 폭.
+func line_px() -> float:
+	return (width - line_gap * (band_lines - 1)) / maxi(band_lines, 1)
+
+
+## 맞는 줄들 (예고·그림용): [시작, 끝, 폭]의 목록. 안 가른 띠는 long_axis 하나.
+func strips(origin: Vector2, aim: Vector2) -> Array:
+	var ax := long_axis(origin, aim)
+	if band_lines <= 1 or band_tilt_deg == 0.0:
+		return [ax]
+	var out := []
+	var n := tilt_dir(aim).orthogonal()
+	for i in band_lines:
+		var off := n * (line_px() + line_gap) * (i - (band_lines - 1) * 0.5)
+		out.append([ax[0] + off, ax[1] + off, line_px()])
+	return out
+
+
+## 띠 가운데 줄에서 옆으로 side px인 자리가 맞는 줄 안인가 (틈이면 아님).
+func on_line(side: float) -> bool:
+	if absf(side) > width * 0.5:
+		return false
+	return band_lines <= 1 or fposmod(side + width * 0.5, line_px() + line_gap) <= line_px()

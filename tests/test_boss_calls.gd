@@ -59,7 +59,7 @@ func test_mid_boss_trio_calls_up_to_mid_calls_while_others_remain() -> void:
 	var st := load("res://data/stages/hansan_1592.tres") as StageTheme
 	var sp := _spawner("hansan_1592")
 	var trio: Array = []
-	for d: EnemyData in st.waves.waves[2].elite_group:
+	for d: EnemyData in st.waves.waves[FoeHuntPlan.mid_wave(st.waves)].elite_group:
 		trio.append(_enemy(sp, d))
 	for i in trio.size():
 		(trio[i] as Enemy).health.current = 0
@@ -132,7 +132,7 @@ func test_mid_call_ignores_cap_and_needs_a_survivor() -> void:
 	var st := load("res://data/stages/hansan_1592.tres") as StageTheme
 	var sp := _spawner("hansan_1592")
 	var trio: Array = []
-	for d: EnemyData in st.waves.waves[2].elite_group:
+	for d: EnemyData in st.waves.waves[FoeHuntPlan.mid_wave(st.waves)].elite_group:
 		trio.append(_enemy(sp, d))
 	sp.max_alive = 0  # 자리 없음
 	sp.waves.data.alive_cap_add = 0
@@ -270,3 +270,21 @@ func test_call_flashes_edge_on_hud() -> void:
 		if edge._left[i] > 0.0:
 			lit += 1
 	assert_int(lit).is_equal(1)
+
+
+## 부르는 쪽 가장자리 물듦은 싸움 중에 처음 만들어져도 글(영웅 대사) 아래에 놓인다 (12-28 끝 글자가 묻힘).
+func test_call_edge_is_drawn_under_hud_texts() -> void:
+	var world: Node = auto_free(Node.new())
+	var hud := CanvasLayer.new()
+	hud.name = "HUD"
+	world.add_child(hud)
+	for n: String in ["HurtVignette", "HeroLine"]:
+		var c := Control.new()
+		c.name = n
+		hud.add_child(c)
+	var sp := EnemySpawner.new()
+	world.add_child(sp)
+	CallEdge.flash(sp, Vector2.RIGHT)
+	var e := hud.get_node("CallEdge")
+	assert_int(e.get_index()).is_greater(hud.get_node("HurtVignette").get_index())
+	assert_int(e.get_index()).is_less(hud.get_node("HeroLine").get_index())

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="IceRiftData" format=3]
+
+; 이만주 필살 마지막 타 (33): 푸른 얼음. 세 갈래 금을 따라 얼음 창이 달려 나간다.
+[ext_resource type="Script" path="res://scripts/data/ice_rift_data.gd" id="1_d"]
+[ext_resource type="Resource" path="res://data/vfx/flow/ice_palette.tres" id="2_p"]
+
+[resource]
+script = ExtResource("1_d")
+palette = ExtResource("2_p")
+ripple = 3400.0
+stay = Vector2(0.3, 0.45)

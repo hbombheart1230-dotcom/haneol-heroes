@@ -34,15 +34,27 @@ static func strike(e: Enemy) -> bool:
 	var data := BossFrenzySkill.data_of(e)
 	var s := data.stroke_for(int(d.kind)) if data else null
 	var f := Feedback.instance
-	if s == null or f == null or f.fx == null:
+	var burnt := data != null and data.scar != null and int(d.kind) in [EnemyAttackData.Kind.THRUST, EnemyAttackData.Kind.CONE]
+	if (s == null and not burnt) or f == null or f.fx == null:
 		return false
 	var fr := EnemyAttackFx.frame_of(e.data, e.data.attack_fx)
 	var tier := fr.tier(SkillGrowthData.mode) if fr else 0
 	if fr:
-		Feedback.shake(float(fr.ratio(tier)["shake"]))
+		StrikeLead.at_hit(func() -> void: Feedback.shake(float(fr.ratio(tier)["shake"])))
 	var a := e.attack
 	var side := 1.0 if int(d.get_meta(BossFrenzySkill.MARK, 0)) % 2 == 0 else -1.0
 	var origin := a.aim_origin if a.aim_origin != Vector2.ZERO else e.global_position
+	if data.plough and int(d.kind) == EnemyAttackData.Kind.CHARGE:  # 내닫는 몸이 눈을 갈아엎는다
+		var w := SnowWake.lay(e.get_parent(), data.plough)
+		if w:
+			w.follow(e, a.aim_dir, d.charge_time + 0.05, d.width * 0.5, data.plough_big)
+		return true
+	if burnt:  # 불칼이 벤 자리
+		if int(d.kind) == EnemyAttackData.Kind.CONE:
+			FireScar.cone(e.get_parent(), data, e.global_position, a.aim_dir, d.radius, d.angle_degrees, side)
+		else:
+			FireScar.thrust(e.get_parent(), data, origin, a.aim_dir, d.length, d.width)
+		return true
 	match int(d.kind):
 		EnemyAttackData.Kind.CHARGE, EnemyAttackData.Kind.THRUST:
 			lane(f.fx, data, s, origin, a.aim_dir, d.length, d.width, side, tier)

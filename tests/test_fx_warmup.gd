@@ -236,12 +236,25 @@ func test_flow_shaders_are_warmed_only_where_used() -> void:
 	assert_array(FxWarmup.collect([_stage("hansan_1592")])["flow"]).contains_exactly_in_any_order([FlowFlames.SHADER, BossHitFx.JET, BladeCutFx.SHADER])  # 필살에 맞은 영웅을 휩싸는 것 (모든 대장), 중장의 맞는 순간과 벤 자국 (30)
 	assert_array(FxWarmup.collect([load("res://data/vfx/flow/galdahap_axe_mix.tres")])["flow"]).contains([FlowRibbonFx.SHADER, FlowPieceFx.SHADER])
 	var layer := FxWarmupLayer.new()
-	soda = soda.filter(func(s: Shader) -> bool: return s != BossHitFx.JET)  # 맞는 순간 부품은 그물째 데운다 (BossHitFx.warm)
+	assert_array(soda).contains([ChainLinks.SHADER])  # 쇠사슬 올가미 (37)
+	soda = soda.filter(func(s: Shader) -> bool: return s not in [BossHitFx.JET, ChainLinks.SHADER])  # 이 둘은 그물째 데운다 (BossHitFx.warm, ChainLinks.warm)
 	layer.flow = soda
 	var before := FxWarmupLayer.materials(String(layer.hero_id)).size()
 	add_child(layer)
 	assert_int(layer.get_children().filter(func(c: Node) -> bool: return c is Node2D and (c as Node2D).material is ShaderMaterial and soda.has(((c as Node2D).material as ShaderMaterial).shader)).size()).is_equal(soda.size())
 	assert_int(layer.get_child_count()).is_greater_equal(before + soda.size())
+	layer.free()
+
+
+## 도끼가 가른 땅(33)은 갈로한이 나오는 판에서만 데운다.
+func test_axe_split_warms_only_for_galohan() -> void:
+	assert_array(FxWarmup.collect([_stage("hansan_1592")])["flow"]).not_contains([AxeSplitFx.SHADER])
+	var galo: Array = FxWarmup.collect([load("res://data/enemies/boss_general.tres")])["flow"]
+	assert_array(galo).contains([AxeSplitFx.SHADER])
+	var layer := FxWarmupLayer.new()
+	layer.flow = [AxeSplitFx.SHADER]
+	add_child(layer)
+	assert_int(layer.get_children().filter(func(c: Node) -> bool: return c is AxeSplitFx).size()).is_equal(1)
 	layer.free()
 
 
@@ -257,12 +270,14 @@ func test_hero_only_materials_and_waves() -> void:
 	var shaders := func(h: String) -> Array:
 		return FxWarmupLayer.materials(h).filter(func(m: Variant) -> bool: return m is ShaderMaterial).map(func(m: ShaderMaterial) -> Shader: return m.shader)
 	var all: int = FxWarmupLayer.materials().size()
-	assert_int(FxWarmupLayer.materials("yi_sun_sin").size()).is_equal(all - 5)
-	assert_int(FxWarmupLayer.materials("sejong").size()).is_equal(all - 5)
+	assert_int(FxWarmupLayer.materials("yi_sun_sin").size()).is_equal(all - 4)
+	assert_int(FxWarmupLayer.materials("sejong").size()).is_equal(all - 4)
 	assert_array(shaders.call("gwanggaeto")).contains([DeepSealFx.LIVE_SOIL, ConquerorSealFx.SHADER])
 	assert_array(shaders.call("gwanggaeto")).not_contains([SaInkPathFx.GROW])
-	assert_array(shaders.call("shin_saimdang")).contains([CanvasSwirl.PETAL_INK, ScrollBloomFx.BLOOM, SaInkPathFx.GROW])
+	assert_array(shaders.call("shin_saimdang")).contains([ScrollBloomFx.BLOOM, SaInkPathFx.GROW])
 	assert_array(shaders.call("shin_saimdang")).not_contains([DeepSealFx.LIVE_SOIL, ConquerorSealFx.SHADER])
+	for h in ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]:  # 첫 적 등장에 처음 쓰이는 예고 셰이더 (12-29)
+		assert_array(shaders.call(h)).contains([TellOwnBody.SHADER])
 	var layer := FxWarmupLayer.new()
 	layer.hero_id = "shin_saimdang"
 	add_child(layer)
@@ -336,7 +351,7 @@ func test_hidden_view_uses_main_oversampling() -> void:
 func test_extra_hero_materials() -> void:
 	var base := FxWarmupLayer.materials("yi_sun_sin").size()
 	assert_int(FxWarmupLayer.materials("yi_sun_sin", PackedStringArray(["gwanggaeto"])).size()).is_equal(base + 2)  # 옛 흙 + 옥새 새김
-	assert_int(FxWarmupLayer.materials("yi_sun_sin", PackedStringArray(["shin_saimdang"])).size()).is_equal(base + 3)
+	assert_int(FxWarmupLayer.materials("yi_sun_sin", PackedStringArray(["shin_saimdang"])).size()).is_equal(base + 2)  # 두루마리 번짐 + 붓길
 
 
 ## 열쇠에는 패 글 말고 나머지 글(기술 이름·물결 제목…)도 들어간다: 영웅이 다르면 열쇠가 다르다.

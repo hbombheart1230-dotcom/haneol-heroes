@@ -19,6 +19,9 @@ const READ := &"threat_read"
 ## 작은 공격 표시 (적장 행동 B·D가 벌줄 때 고른다, CommanderMovesActs.small_of).
 const SMALL := &"threat_small"
 
+## EnemyAttackData.kit_role: 자료가 정한 몫.
+enum Role { AUTO, QUICK, OWN_PACE }
+
 enum Tier { NONE, ELITE, MID }
 
 ## 시험·측정용으로 갈아 끼울 수 있다 (null = DATA_PATH의 자료).
@@ -67,8 +70,14 @@ static func shape(src: Array, t: Tier, d: CommanderThreatData, level: int = -1) 
 	if d.two_speed_on:
 		big = make_big(big, d)
 		out[big_i] = big
+		for i in out.size():
+			if i != big_i and out[i] is EnemyAttackData and (out[i] as EnemyAttackData).kit_role == Role.OWN_PACE:
+				out[i] = make_own_pace(out[i], d)
 		var small_i := _quick(out, d.small_if_under, big_i)
-		if small_i >= 0:
+		var own_i := _picked(out, big_i)
+		if own_i >= 0:
+			out[own_i] = make_quick(out[own_i], d)
+		elif small_i >= 0:
 			out[small_i] = mark_small(out[small_i], d)
 		elif not chained:
 			out.insert(big_i + 1, make_small(big, d))  # 큰 공격 뒤에: 첫 공격·짜 둔 차례 앞머리는 그대로
@@ -80,7 +89,7 @@ static func shape(src: Array, t: Tier, d: CommanderThreatData, level: int = -1) 
 		for i in out.size():
 			var a := out[i] as EnemyAttackData
 			var mine := i == big_i or (t == Tier.MID and BigHit.is_big(a) and plain(a))
-			if mine and a.kind != EnemyAttackData.Kind.SHOOT and a.follow_up == null:
+			if mine and not a.kit_no_read and a.kind != EnemyAttackData.Kind.SHOOT and a.follow_up == null:
 				out[i] = with_read(a, d, level)
 	return out.map(retrait)
 
@@ -103,7 +112,7 @@ static func retrait(a: Variant) -> Variant:
 		return a
 	var kept: Array = x.get_meta(TraitLink.KEPT)
 	x.remove_meta(TraitLink.KEPT)
-	if x.follow_up == null:
+	if x.follow_up == null and not x.kit_no_read:  # 숨을 고르는 공격 뒤에는 성질의 고리도 없다
 		x.follow_up = kept[0]
 		x.follow_gap = kept[1]
 	return x
@@ -142,11 +151,28 @@ static func _weakest(src: Array, skip: int) -> int:
 	var best := -1
 	for i in src.size():
 		var a := src[i] as EnemyAttackData
-		if i == skip or a == null or a.kind == EnemyAttackData.Kind.SHOOT or not plain(a):
+		if i == skip or a == null or a.kind == EnemyAttackData.Kind.SHOOT or not plain(a) or a.kit_role == Role.OWN_PACE:
 			continue
 		if best < 0 or _base(a) < _base(src[best]):
 			best = i
 	return best
+
+
+## 자료가 빠른 공격으로 정한 자리 (kit_role). 없으면 -1.
+static func _picked(src: Array, skip: int) -> int:
+	for i in src.size():
+		var a := src[i] as EnemyAttackData
+		if i != skip and a and a.kit_role == Role.QUICK:
+			return i
+	return -1
+
+
+## 제 예고 공격: 피해만 작은 공격 몫 (큰 한 방 문턱 밑). 예고·회복·이어치기는 자료 그대로, 벌줄 때 고르는 작은 공격도 아니다.
+static func make_own_pace(a: EnemyAttackData, d: CommanderThreatData) -> EnemyAttackData:
+	var c := mark_small(a, d)
+	c.remove_meta(SMALL)
+	c.set_meta(&"damage_base", 0)
+	return c
 
 
 ## 이미 있는 근접 공격을 제자리에서 작은 공격으로: 꼴·넓이·이어치기 그대로, 예고 small_windup·피해 small_frac.

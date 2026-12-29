@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="AnwiBreakData" format=3]
+
+; 명량 안위의 배 (35): 뱃머리 하나 (한산과 같은 그림). 값은 anwi_break_data.gd · ally_bows_data.gd 기본값.
+[ext_resource type="Script" path="res://scripts/data/anwi_break_data.gd" id="1_s"]
+[ext_resource type="Script" path="res://scripts/data/ally_bows_data.gd" id="2_b"]
+[ext_resource type="Texture2D" path="res://assets/vfx/ally/panokseon_bow.png" id="3_t"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/element/earth_dust.png" id="4_d"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/soda/powder/powder_stroke.png" id="5_f"]
+[ext_resource type="Texture2D" path="res://assets/vfx/flipbook/kur_splinters.png" id="6_c"]
+
+[sub_resource type="Resource" id="bows"]
+script = ExtResource("2_b")
+at = PackedVector2Array(0.44, 0.17)
+side = PackedInt32Array(-1)
+scale = PackedFloat32Array(1.05)
+late = PackedFloat32Array(0)
+lean = PackedFloat32Array(-5)
+tex = ExtResource("3_t")
+dust_tex = ExtResource("4_d")
+flame_tex = ExtResource("5_f")
+chip_tex = ExtResource("6_c")
+push_time = 0.46
+leave = Vector2(0.4, 0.95)
+
+[resource]
+script = ExtResource("1_s")
+bows = SubResource("bows")

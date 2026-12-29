@@ -14,6 +14,7 @@ spin = 2.5
 spin2 = -4.0
 alpha_min = 0.45
 edge_light = true
+edge_sides = false
 full_flash_time = 0.35
 full_sfx = &"gugak_jing"
 full_haptic_ms = 12

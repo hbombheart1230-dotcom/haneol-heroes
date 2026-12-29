@@ -80,14 +80,32 @@ func _ready() -> void:
 		if sh == GwStorm.BOLT:  # 여러 개를 한 번에 그리는 길(MultiMesh)이라 네모로는 안 데워진다
 			GwStorm.warm(self)
 			continue
+		if sh == ChainLinks.SHADER:
+			ChainLinks.warm(self)
+			continue
 		if sh == BossHitFx.JET:
 			BossHitFx.warm(self)
+			continue
+		if sh == AxeSplitFx.SHADER:  # 진짜 노드 그대로 (돌·금까지 같은 길)
+			add_child(AxeSplitFx.make(AxeSplitData.new(), Vector2.ZERO, Vector2.RIGHT, 1.5, false))
 			continue
 		if sh == PowderJarFx.JAR:
 			PowderJarFx.warm(self)
 			continue
+		if sh == FireScar.SHADER:
+			FireScar.warm(self)
+			continue
+		if sh == SnowWake.SNOW:
+			SnowWake.warm(self)
+			continue
+		if sh == SoilWake.SHADER:
+			SoilWake.warm(self)  # 말발굽 먼지와 셰이더는 같고 그리는 길이 다르다: 아래 것과 함께
+		if StrikeField.warm_shader(self, sh) or VenomTuftArt.warm(self, sh):
+			continue
 		if sh == SaButterflyFx.WING:
 			SaButterflyFx.warm(self)
+			continue
+		if OutburstFx.warm(self, sh):  # 벌떼·댓잎 (33): 이것도 MultiMesh 길
 			continue
 		var n := Node2D.new()
 		var m := ShaderMaterial.new()
@@ -105,7 +123,7 @@ static func materials(hero: String = "", extra: PackedStringArray = PackedString
 	var flat := CanvasItemMaterial.new()  # 반 해상도 연기 (PowderSmoke)
 	flat.blend_mode = CanvasItemMaterial.BLEND_MODE_PREMULT_ALPHA
 	var out: Array = [null, add, flat]
-	for sh in [INK_DECAL, INK_VFX, ENEMY_RIM, ENEMY_LIVE, DeepSealFx.LIVE_SOIL, ConquerorSealFx.SHADER, INK_STROKE, SHOCKWAVE, INK_SHADOW, CanvasSwirl.PETAL_INK, ScrollBloomFx.BLOOM, SaInkPathFx.GROW]:
+	for sh in [INK_DECAL, INK_VFX, ENEMY_RIM, ENEMY_LIVE, DeepSealFx.LIVE_SOIL, ConquerorSealFx.SHADER, INK_STROKE, SHOCKWAVE, INK_SHADOW, TellOwnBody.SHADER, ScrollBloomFx.BLOOM, SaInkPathFx.GROW]:
 		if not _hero_uses(sh, hero) and not _any_uses(sh, extra):
 			continue
 		var m := ShaderMaterial.new()
@@ -131,7 +149,7 @@ static func _hero_uses(sh: Shader, hero: String) -> bool:
 		return true
 	if sh == DeepSealFx.LIVE_SOIL or sh == ConquerorSealFx.SHADER:
 		return hero == "gwanggaeto"
-	if sh == CanvasSwirl.PETAL_INK or sh == ScrollBloomFx.BLOOM or sh == SaInkPathFx.GROW:
+	if sh == ScrollBloomFx.BLOOM or sh == SaInkPathFx.GROW:
 		return hero == "shin_saimdang"
 	return true
 

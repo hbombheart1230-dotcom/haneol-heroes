@@ -44,6 +44,7 @@
       "aim": true
     },
     {
+      "live_yaw": -82.0,
       "key": "attack",
       "src": "Archery_Shot_1",
       "frames": 6,
@@ -102,6 +103,7 @@
   "live3d_render_scale": 2.0,
   "live_clips": [
     {
+      "live_yaw": -82.0,
       "key": "l1_attack",
       "src": "Archery_Shot_1",
       "loop": false,
@@ -119,5 +121,9 @@
     }
   ],
   "live3d_max_tex": 2048,
-  "live3d_run_px": 137.0
+  "live3d_room": 1.2,
+  "live3d_run_px": 137.0,
+  "prop": [
+    {"shape": "glb", "path": "res://assets/live3d/props/bow_l.scn", "bone": "LeftHand", "scale": 0.85, "pos": [-0.0124, 0.0114, 0.0015], "rot": [12.6, 38.4, 0.7]}
+  ]
 }

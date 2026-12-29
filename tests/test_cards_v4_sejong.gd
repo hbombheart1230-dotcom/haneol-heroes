@@ -9,7 +9,7 @@ const WIDE := {&"tap": &"jeong_wide", &"dash": &"meteor_wide", &"charge": &"star
 const MANY := {&"tap": &"jeong_dmg", &"dash": &"meteor_dmg", &"charge": &"star_more", &"counter": &"sundial_again"}
 const FORMS := {&"tap": [&"glyph_burst", &"jeong_echo"], &"dash": [&"orbit_stars", &"major_shower"],
 	&"charge": [&"major_big_dipper", &"star_redraw"], &"counter": [&"major_stopped", &"sundial_shade"]}
-const GONE: Array[StringName] = [&"jeong_long", &"jeong_quick", &"letters_splash", &"major_double", &"sundial_dmg"]
+const GONE: Array[StringName] = [&"jeong_long", &"jeong_quick", &"major_double", &"sundial_dmg"]
 
 var _now := 100.0
 
@@ -251,6 +251,69 @@ func test_hand_stops_with_the_frozen_enemy() -> void:
 	e._stun_left = 0.0
 	fx._process(0.2)
 	assert_float(fx._turn[0]).is_greater(0.0)
+
+
+## 바늘은 느려짐과 함께 끝난다: 넓게 0~4장 어느 단계에서도 느려진 동안 내내 돌고, 풀리면 꼬리부터 마른다 (12-28).
+func test_hand_stays_until_the_slow_ends() -> void:
+	for n in 5:
+		var e := _foe(Vector2(100, 0))
+		var ctx := _ctx([e])
+		var s := ((load("res://data/heroes/sejong.tres") as HeroData).kit.counter as SundialSkill).duplicate() as SundialSkill
+		s.slow_time += 0.5 * n
+		s.mark_time += 0.5 * n
+		ctx.skill = s
+		e.set_physics_process(false)
+		e.slow(s.slow_factor, s.slow_time)
+		var whole := e._slow_left
+		assert_float(whole).is_greater(0.0)
+		var fx := SundialFx.start(ctx, s, Vector2.ZERO, [e] as Array[Enemy], null)
+		fx.set_process(false)
+		while e._slow_left > 0.05:
+			fx._process(0.05)
+			assert_float(fx._dry[0]).override_failure_message("%d장: 느려짐 %.2f초 남았는데 바늘이 마름" % [n, e._slow_left]).is_equal(-1.0)
+			e._slow_left -= 0.05
+		e._slow_left = 0.0
+		fx._process(0.05)
+		assert_float(fx._dry[0]).is_equal(0.0)
+		assert_bool(fx.is_queued_for_deletion()).is_false()
+		for i in 10:
+			fx._process(0.05)
+		assert_bool(fx.is_queued_for_deletion()).is_true()
+
+
+## 먼저 풀린 적이 있어도 '째깍'은 마지막 적이 풀릴 때 한 번.
+func test_the_tick_waits_for_the_last_hand() -> void:
+	var a := _foe(Vector2(100, 0))
+	var b := _foe(Vector2(-100, 0))
+	var ctx := _ctx([a, b])
+	var s := (load("res://data/heroes/sejong.tres") as HeroData).kit.counter as SundialSkill
+	ctx.skill = s
+	for e: Enemy in [a, b]:
+		e.set_physics_process(false)
+		e.slow(s.slow_factor, s.slow_time)
+	var fx := SundialFx.start(ctx, s, Vector2.ZERO, [a, b] as Array[Enemy], null)
+	fx.set_process(false)
+	a._slow_left = 0.0
+	for i in 60:
+		fx._process(0.05)
+	assert_bool(fx._ticked).is_false()
+	assert_float(fx._dry[1]).is_equal(-1.0)
+	b._slow_left = 0.0
+	fx._process(0.05)
+	assert_bool(fx._ticked).is_true()
+
+
+## 다시 걸면 새 바늘이 이어받는다 (한 적 위에 바늘 둘이 겹치지 않는다).
+func test_a_new_sundial_takes_over_the_hand() -> void:
+	var e := _foe(Vector2(100, 0))
+	var ctx := _ctx([e])
+	var s := (load("res://data/heroes/sejong.tres") as HeroData).kit.counter as SundialSkill
+	ctx.skill = s
+	e.slow(s.slow_factor, s.slow_time)
+	var a := SundialFx.start(ctx, s, Vector2.ZERO, [e] as Array[Enemy], null)
+	var b := SundialFx.start(ctx, s, Vector2.ZERO, [e] as Array[Enemy], null)
+	assert_object(a._hand_of(0)).is_null()
+	assert_object(b._hand_of(0)).is_same(e)
 
 
 ## 떠도는 별은 그림만 커지고 맞는 넓이는 그대로.

@@ -60,4 +60,4 @@ func test_wired_only_in_the_real_run_and_by_chosen_difficulty() -> void:
 	assert_bool(acts.contains("windup_sfx_for(e.attack.data, e.attack.tell_level)")).is_true()
 	assert_bool(acts.contains("e.data.voice.say(e, &\"windup\")")).is_true()
 	assert_bool(FileAccess.get_file_as_string("res://scripts/combat/boss_frenzy.gd").contains("e.data.voice.say(e, &\"frenzy\")")).is_true()
-	assert_bool(FileAccess.get_file_as_string("res://scripts/combat/enemy.gd").contains("data.voice.say(self, &\"death\")")).is_true()
+	assert_bool(FileAccess.get_file_as_string("res://scripts/combat/enemy_death.gd").contains("e.data.voice.say(e, &\"death\")")).is_true()

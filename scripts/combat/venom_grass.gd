@@ -4,9 +4,10 @@ extends SlipField
 ## 싹(sprout초, 안 다침) → 다 자란 풀 (밟고 서 있으면 hurt_every초마다 조금씩 닳음). 영웅의 평타·기술이 닿은 포기는 베여 사라진다.
 ## 내닫는 동안은 안 다친다. 대장에게 가는 길 하나는 늘 비어 있다. 사는 동안·필살이 시작되면 걷힘은 SlipField와 같은 길.
 ## 봇·시험이 읽는 곳: covers(자리) = 지금 다치는 자리 · nearest_safe(자리) · standing() = 남은 포기 수.
-## 그림: 포기 전부가 그물 하나·그리기 한 번, 꼭짓점은 처음 한 번 (자라고 흔들리고 베이는 것은 venom_grass.gdshader).
+## 그림은 VenomTuftArt (바닥 한 번 + 잎 한 번, 33): 놓을 때 한 번 만들고 자라고 흔들리고 베이는 것은 venom_grass.gdshader.
 
-const SHADER := preload("res://shaders/venom_grass.gdshader")
+const SHADER := VenomTuftArt.SHADER
+const HUSH := 0.15  ## 예고에 가라앉고 되돌아오는 초
 const MAX := 64  ## 셰이더 칸 수 (venom_grass.gdshader tuft[64])
 
 var reach := 300.0
@@ -14,7 +15,8 @@ var reach := 300.0
 var tufts: Array[Vector4] = []
 var cuts := 0
 var _wait := 0.0
-var _mesh_on := false
+var _hush := 0.0
+var _mats: Array[ShaderMaterial] = []
 
 
 func settle(area: PackedVector2Array) -> void:
@@ -36,13 +38,13 @@ func settle(area: PackedVector2Array) -> void:
 	_listen()
 	if GameTime.clock.is_valid() or data.palette == null:  # 시뮬: 그림 없음
 		return
-	material = data.palette.material(SHADER)
-	(material as ShaderMaterial).set_shader_parameter("sprout", data.sprout)
+	for i in 2:
+		_mats.append(data.palette.material(SHADER))
+		_mats[i].set_shader_parameter("sprout", data.sprout)
+	material = _mats[0]
+	add_child(VenomTuftArt.blades(tufts, _mats[1], reach))
 	_send()
-	_mesh_on = true
-	var up := IceSpikes.burst(get_parent(), global_position, length * 0.9)
-	if up:
-		up.paint(data.palette)
+	queue_redraw()
 
 
 ## 길: 첫째는 대장 쪽, 나머지는 고르게 돌아가며.
@@ -156,65 +158,26 @@ func _touch(delta: float) -> void:
 
 
 func _send() -> void:
-	var m := material as ShaderMaterial
-	if m == null:
-		return
 	var all := PackedVector4Array(tufts)
 	all.resize(MAX)
-	m.set_shader_parameter("tuft", all)
+	for m in _mats:
+		m.set_shader_parameter("tuft", all)
+
+
+## 대장이 예고하는 동안 풀이 가라앉는 몫 (0~1): 예고 테는 풀 위에 그려지지만 밝은 잎 사이에서 묻힌다.
+func hushed(was: float, delta: float) -> float:
+	var told := is_instance_valid(boss) and boss.attack != null and boss.attack.state == EnemyAttack.State.WINDUP
+	return move_toward(was, 1.0 if told else 0.0, delta / HUSH)
 
 
 func _look() -> void:
-	var m := material as ShaderMaterial
-	if m:
+	_hush = hushed(_hush, get_physics_process_delta_time())
+	for m in _mats:
 		m.set_shader_parameter("t", _t)
+		m.set_shader_parameter("hush", _hush)
 		m.set_shader_parameter("dry_k", 1.0 - clampf(left / DRY, 0.0, 1.0))
 
 
-## 그물 한 번: 색 칸에 (포기 번호, 높이, 가로 자리, 몫: 0 바닥 얼룩 · 0.5 밑동 · 1 윗동), UV에 뿌리 자리.
 func _draw() -> void:
-	if not _mesh_on:
-		return
-	var pts := PackedVector2Array()
-	var uvs := PackedVector2Array()
-	var cols := PackedColorArray()
-	var idx := PackedInt32Array()
-	for n in tufts.size():
-		var c := Vector2(tufts[n].x, tufts[n].y)
-		var id := n / 255.0
-		var k := pts.size()
-		pts.append(c)
-		uvs.append(c)
-		cols.append(Color(id, 0.0, 0.0, 0.0))
-		for i in 12:
-			var a := TAU * i / 12.0
-			pts.append(c + Vector2(cos(a), sin(a) * 0.62) * data.grass_foot * (1.2 + 0.18 * sin(i * 2.6 + n)))
-			uvs.append(c)
-			cols.append(Color(id, 0.0, 1.0, 0.0))
-			idx.append_array([k, k + 1 + i, k + 1 + (i + 1) % 12])
-	for n in tufts.size():
-		var c := Vector2(tufts[n].x, tufts[n].y)
-		var big := 0.85 + 0.35 * VfxRng.f()
-		for i in 10:  # 뒷잎 여섯 · 앞잎 넷: 두툼한 칼잎이 사방으로 벌어진 포기 (마당의 가는 풀과 갈리게)
-			var front := i >= 6
-			var u := (i - 6 + 0.5) / 4.0 * 2.0 - 1.0 if front else (i + 0.5) / 6.0 * 2.0 - 1.0
-			var root := c + Vector2(u * 13.0, 7.0 if front else -3.0)
-			var tall := (lerpf(40.0, 22.0, absf(u)) if front else lerpf(84.0, 44.0, absf(u))) * big * (0.9 + 0.2 * VfxRng.f())
-			var lean := u * (58.0 if front else 52.0) * big + 12.0 * (VfxRng.f() - 0.5)
-			_blade(pts, uvs, cols, idx, root, tall, lean, n / 255.0)
-	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, pts, cols, uvs, PackedInt32Array(), PackedFloat32Array(), InkNoise.texture().get_rid())
-
-
-static func _blade(pts: PackedVector2Array, uvs: PackedVector2Array, cols: PackedColorArray, idx: PackedInt32Array, root: Vector2, tall: float, lean: float, id: float) -> void:
-	for part: Array in [[0.5, 0.0, 0.35], [1.0, 0.35, 0.55, 0.78, 1.0]]:
-		for i in range(1, part.size()):
-			var h: float = part[i]
-			var mid := root + Vector2(lean * h, -tall * h * (1.25 - 0.25 * h))
-			var w := 9.0 * (1.0 - h) * (1.0 + 0.9 * h)
-			var k := pts.size()
-			for s: float in [-1.0, 1.0]:
-				pts.append(mid + Vector2(w * s, 0.0))
-				uvs.append(root)
-				cols.append(Color(id, h, 0.5 + 0.5 * s, float(part[0])))
-			if i > 1:
-				idx.append_array([k - 2, k - 1, k, k - 1, k + 1, k])
+	if not _mats.is_empty():
+		VenomTuftArt.ground(self, tufts, data.grass_foot, length)

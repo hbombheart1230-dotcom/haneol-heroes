@@ -11,6 +11,7 @@ const HP_W := 230.0
 const HP_H := 18.0
 const POP_TIME := 0.7
 const LEVEL_TIME := 1.3
+const LEVEL_DROP := 130.0  # 체력 띠에서 "경지 오름" 밑줄까지
 const LABELS := {&"combo": "연타", &"evade": "회피", &"counter": "반격", &"charge": "충전"}
 
 var progress: RunProgress
@@ -38,7 +39,20 @@ func on_scored(kind: StringName, amount: int) -> void:
 			pops.pop_front()
 
 
+## 경지가 오른 묶음 (EnemyBars가 글 자리를 본다).
+static var _risen: WeakRef
+
+
+## "경지 오름" 두 줄이 지금 차지하는 화면 자리 (안 떠 있으면 빈 자리). 그 자리에 든 적 이름표는 쉰다 (대마도 중장, 12-29).
+static func level_box() -> Rect2:
+	var b := _risen.get_ref() as HeroBadge if _risen else null
+	if b == null or b.level_t <= 0.0 or b.level_wait or FoePairLook.loud():
+		return Rect2()
+	return Rect2(20.0, ORIGIN.y + R + 18.0 + HP_H + LEVEL_DROP - 50.0, 360.0, 90.0)
+
+
 func on_level_up(_level: int) -> void:
+	_risen = weakref(self)
 	level_t = LEVEL_TIME
 	card_pulse = 0.6
 
@@ -50,9 +64,20 @@ func on_cards_used() -> void:
 	card_pulse = 0.4
 
 
+## 같은 자리에 다른 큰 글(구역 이름·우두머리 띠)이 떠 있나 (Hud가 틀마다 정한다). 그동안 "경지 오름"은 차례를 기다린다.
+var level_wait := false
+
+
+## 순수: "경지 오름"의 남은 초. 기다리는 동안은 줄지 않고 처음부터 다시 뜬다. 이미 절반 넘게 보였으면 그만 끝낸다.
+static func level_left(left: float, delta: float, wait: bool) -> float:
+	if wait:
+		return LEVEL_TIME if left > LEVEL_TIME * 0.5 else 0.0
+	return maxf(left - delta, 0.0)
+
+
 func tick(delta: float) -> void:
 	glint = maxf(glint - delta, 0.0)
-	level_t = maxf(level_t - delta, 0.0)
+	level_t = level_left(level_t, delta, level_wait)
 	card_pulse = maxf(card_pulse - delta, 0.0)
 	hurt_t = maxf(hurt_t - delta, 0.0)
 	big.tick(delta)
@@ -106,8 +131,8 @@ func draw(c: CanvasItem, kills: int) -> void:
 		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x, y - (1.0 - k) * 14.0), p[0], 22,
 			Color(UiStyle.GOLD, minf(k * 2.0, 1.0)), -1, Color(0, 0, 0, 0.7 * k), 4)
 		y += 24.0
-	if level_t > 0.0:
-		_draw_level_up(c, Vector2(x, hp_r.end.y + 130.0))
+	if level_t > 0.0 and not level_wait:
+		_draw_level_up(c, Vector2(x, hp_r.end.y + LEVEL_DROP))
 
 
 func _draw_portrait(c: CanvasItem, ctr: Vector2) -> void:
@@ -129,13 +154,14 @@ func _draw_portrait(c: CanvasItem, ctr: Vector2) -> void:
 		c.draw_circle(ctr, R, hero.body_color if hero else Color(0.3, 0.3, 0.3))
 	if hurt_t > 0.0:
 		c.draw_circle(ctr, R, Color(UiStyle.SEAL_INK, 0.6 * hurt_t / 0.45))  # 맞음: 먹빛 번쩍
-	if level_t > LEVEL_TIME - 0.45:
-		var f := (level_t - (LEVEL_TIME - 0.45)) / 0.45  # 경지 오름: 얼굴은 가리지 않고 테두리만 금빛으로 번쩍
+	var show_t := 0.0 if level_wait else level_t  # 글이 기다리면 번쩍도 도장도 함께 기다린다
+	if show_t > LEVEL_TIME - 0.45:
+		var f := (show_t - (LEVEL_TIME - 0.45)) / 0.45  # 경지 오름: 얼굴은 가리지 않고 테두리만 금빛으로 번쩍
 		c.draw_arc(ctr, R + 6.0, 0.0, TAU, 48, Color(1, 0.95, 0.7, f), 6.0 + 10.0 * f)
 		c.draw_circle(ctr, R, Color(1, 0.95, 0.7, 0.25 * f))
 	c.draw_arc(ctr, R + 9.0, 0.0, TAU, 48, UiStyle.GOLD, 2.5)
 	if progress:  # 경지 도장 (초상 오른쪽 아래)
-		var pop := 1.0 + 0.35 * clampf((level_t - (LEVEL_TIME - 0.35)) / 0.35, 0.0, 1.0)
+		var pop := 1.0 + 0.35 * clampf((show_t - (LEVEL_TIME - 0.35)) / 0.35, 0.0, 1.0)
 		var s := ctr + Vector2(R * 0.72, R * 0.72)
 		var rr := 19.0 * pop
 		c.draw_circle(s, rr + 2.5, UiStyle.GOLD)

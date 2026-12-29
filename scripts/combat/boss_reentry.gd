@@ -186,7 +186,9 @@ static func enter(e: Enemy, d: BossReentryData) -> bool:
 		return a.state != EnemyAttack.State.READY  # 이미 무언가 치기 시작함 = 끝
 	if a.hold_left > 0.0:
 		return false
-	var pick := entry_of(a.patterns, p.global_position.distance_to(e.global_position), d,
+	var list := a.patterns.filter(func(x: EnemyAttackData) -> bool:  # 난이도별로 쉬게 한 기술은 들어올 때도 쉰다 (12-28 오시와케 칼)
+		return x == null or x.reuse_by_level.is_empty() or BossPatternPicker._ready(x, a.used_at, a.age))
+	var pick := entry_of(list, p.global_position.distance_to(e.global_position), d,
 		FightSense.roll(e._seed_id(), int(e.get_meta(COUNT, 0)) * 3), BossBigBeat.of(e))
 	if pick and (a.data == pick or AttackSwap.to(a, pick)):
 		e.set_meta(ENTER_SKILL, int(e.get_meta(ENTER_SKILL, 0)) + 1)
@@ -206,6 +208,8 @@ static func entry_of(list: Array, dist: float, d: BossReentryData, k: float, bea
 	for x in list:
 		var q := x as EnemyAttackData
 		if q == null or not (int(q.kind) in d.enter_kinds or q.leap) or q.trigger_range < dist - d.enter_slack:
+			continue
+		if q.band_tilt_deg != 0.0 and not q.leap and not q.band_enters:  # 제자리에서 가로로 베는 띠: 들어오는 기술이 아니다
 			continue
 		if beat and beat.in_chain(q):
 			continue

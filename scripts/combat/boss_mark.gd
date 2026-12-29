@@ -24,6 +24,9 @@ var _evaded: bool = false
 var _seed: float = 0.0
 ## 늦게 터질 남은 초 (strike_delay, 음수면 아직 주 공격 전). 그동안 꽉 찬 번쩍임으로 그린다.
 var _fire_left: float = -1.0
+## 줄보다 이만큼(초) 늦춘 양옆 띠 (FlankWait, 0 = data.strike_delay 그대로)와 깔 때의 예고 길이.
+var wait: float = 0.0
+var lead: float = 0.0
 ## 주 공격 없이 혼자 떨어지는 표시 (drop): 그 예고 길이. 0이면 아님.
 var _fuse: float = 0.0
 ## 테 층 (TelegraphTop, 영웅 기술 효과 위). 채움은 이 노드(바닥)에.
@@ -84,6 +87,7 @@ static func spawn(e: Enemy) -> Array[BossMark]:
 		m.dir = aim if along else aim.orthogonal()
 		m.length = blen
 		m._seed = p.x * 0.013 + p.y * 0.007
+		FlankWait.lay(m, e)
 		parent.add_child(m)
 		parent.move_child(m, 0)
 		m.global_position = p
@@ -91,6 +95,8 @@ static func spawn(e: Enemy) -> Array[BossMark]:
 			m.paper = FoldPaper.attach(m)
 		if d.fall:
 			m.acorns = AcornFall.attach(m)
+		if d.roll:
+			LogRollFx.attach(m)
 		if d.jaws:
 			var ref: WeakRef = weakref(m)
 			m.jaws = TrapSnapFx.lay(parent, p, d.radius, func() -> bool: return ref.get_ref() != null and not (ref.get_ref() as BossMark).struck)
@@ -232,11 +238,11 @@ static func flanks_for(feel: BossFeelData, d: EnemyAttackData) -> BossMarkData:
 	return feel.lane_flanks if d.kind == EnemyAttackData.Kind.CHARGE or d.kind == EnemyAttackData.Kind.THRUST else null
 
 
-## 터지기까지 남은 시간 (초, 떨어지는 것 그림 — AcornFall). 예고가 끊겼으면 INF.
+## 터지기까지 남은 시간 (초, 늦게 치는 한 박자 포함, 떨어지고 구르는 것의 그림 — AcornFall·LogRollFx). 예고가 끊겼으면 INF.
 func time_left() -> float:
 	if _fire_left >= 0.0:
 		return _fire_left
-	return source.attack.windup_left() + data.strike_delay if owner_ok() else INF
+	return source.attack.strike_left() + maxf(data.strike_delay, wait) if owner_ok() else INF
 
 
 func band_len() -> float:
@@ -260,7 +266,7 @@ static func fire(e: Enemy) -> void:
 		if m and m.source == e and not m.struck and m._fire_left < 0.0:
 			m.follow()  # 친 줄의 바로 옆에서 터지게
 			if m.data.strike_delay > 0.0:  # 주 공격 뒤 한 박자 늦게 (내닫기 무적이 끝난 뒤: 빠질 길 막기)
-				m._fire_left = m.data.strike_delay
+				m._fire_left = maxf(m.data.strike_delay, m.wait)
 			else:
 				m._strike()
 				m.queue_free()
@@ -280,12 +286,13 @@ func owner_ok() -> bool:
 func _physics_process(delta: float) -> void:
 	if struck:  # 한 번만 (지우기를 기다리는 틱)
 		return
-	if _fuse > 0.0 and (not is_instance_valid(source) or source.health == null or source.health.is_dead()):
+	if FlankWait.gone(self) or _fuse > 0.0 and (not is_instance_valid(source) or source.health == null or source.health.is_dead()):
 		struck = true
 		queue_free()
 		return
 	if _fire_left >= 0.0:  # 주 공격은 이미 쳤다: 주인과 상관없이 남은 박자 뒤 터진다
 		_check_escape()
+		FlankWait.hold(self)
 		_fire_left -= delta
 		TelegraphTop.redraw(self, _top)
 		if _fire_left <= 0.0:
@@ -337,7 +344,7 @@ func _strike() -> void:
 		CritterSwat.swat(source, contains)
 	if data.patch and get_parent():  # 떨어진 자리 장판 (초충도 침 덩이). 주인 = 이 표시 (우두머리 장판 상한 cap을 서로 빼앗지 않게)
 		GroundPatch.lay(get_parent(), data.patch, global_position, player, self)
-	if _must_hidden or _evaded or player == null or not is_instance_valid(player) or player.is_dead():
+	if _must_hidden or player == null or not is_instance_valid(player) or player.is_dead() or _evaded and not FlankWait.back(self):
 		return
 	if not contains(player.global_position):
 		return
@@ -380,6 +387,9 @@ func _paint(c: CanvasItem, fill: bool, rim: bool) -> void:
 		return
 	var k := 1.0 - _fire_left / _fuse if _fuse > 0.0 else 1.0 if _fire_left >= 0.0 else source.attack.windup_ratio()
 	var flash := _fire_left < Enemy.ai_data().strike_flash_time if _fuse > 0.0 else _fire_left >= 0.0 or source.attack.is_flashing(Enemy.ai_data().strike_flash_time) or BossHell.turn_flashing(source)  # 지옥 방향 틀기: 줄과 함께 번쩍
+	if wait > 0.0:  # 늦춘 띠: 터지는 때에 맞춰 차고, 번쩍임은 그 직전에만
+		k = FlankWait.filled(self)
+		flash = _fire_left >= 0.0 and _fire_left < Enemy.ai_data().strike_flash_time
 	if data.shape == BossMarkData.Shape.BAND:
 		var h := dir * band_len() * 0.5
 		TelegraphPaint.band(c, -h, h, dir.orthogonal() * data.band_width * 0.5, k, flash, fill, rim)

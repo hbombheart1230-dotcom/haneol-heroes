@@ -225,10 +225,10 @@ script = ExtResource("2_up")
 id = &"conq_seal"
 form_of = &"counter"
 side = &"focus"
-line = "센 적을 땅에 박는다"
+line = "중장까지 땅에 박는다"
 title = "정복자의 일격 · 깊은 옥새"
 description = "옥새가 좁고 깊게 찍혀
-가장 센 적이 땅에 박힌다"
+가장 센 적을 중장까지 박는다"
 icon = ExtResource("icon_major_restamp")
 color = Color(0.85, 0.7, 0.2, 1)
 max_stacks = 1
@@ -247,7 +247,7 @@ script = ExtResource("2_up")
 id = &"conq_spread"
 form_of = &"counter"
 side = &"sweep"
-line = "솟는 땅이 멀리 번진다"
+line = "솟는 땅이 졸병을 민다"
 title = "정복자의 일격 · 번지는 땅"
 description = "깨진 땅이 물결처럼 번지며
 졸병을 바깥으로 밀어낸다"
@@ -349,10 +349,10 @@ script = ExtResource("2_up")
 id = &"bolt_pillar"
 form_of = &"charge"
 side = &"focus"
-line = "한 적에게 거듭 꽂힌다"
+line = "기둥이 점점 굵어진다"
 title = "낙뢰 · 벼락 기둥"
 description = "기둥이 한 적 위에 서서
-점점 굵어지다 땅을 가른다"
+거듭 치다 땅을 가른다"
 icon = ExtResource("icon_major_pillar")
 color = Color(0.85, 0.7, 0.2, 1)
 max_stacks = 1

@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## 전장 사건의 바닥 그림 (EventArt·EventSlide, 31): 셋 다 그림이 있고, 자리 = 맞는 자리, 예고 → 온 힘 → 꼬리부터 걷힘, 판정은 그대로.
 
-const NAMES := ["manchuria_blizzard", "four_avalanche", "myeongnyang_whirlpool"]
+const NAMES := ["manchuria_blizzard", "four_avalanche", "myeongnyang_whirlpool", "mukpodo_ink_pool"]
 
 
 func after_test() -> void:
@@ -33,7 +33,7 @@ func test_each_event_has_its_own_picture_and_warms_it() -> void:
 		assert_int(d.shape).is_not_equal(BattleEventData.Shape.LINE)  # 줄의 그림은 없다
 		seen[d.art.shader()] = true
 		assert_array(FxWarmup.collect([d])["flow"]).contains([d.art.shader()])
-	assert_int(seen.size()).is_equal(3)
+	assert_int(seen.size()).is_equal(4)
 	assert_object(_data("four_avalanche").art.slide).is_not_null()
 	assert_array(FxWarmup.collect([_data("four_avalanche")])["flow"]).contains([SnowBalls.SHADER])
 
@@ -156,26 +156,63 @@ func test_no_picture_in_sims() -> void:
 	assert_int(ev.strikes).is_equal(1)
 
 
-## 튄 눈 조각도 옆과 아래로 맞는 띠를 넘지 않는다.
+## 튄 눈 조각도 옆과 아래로 맞는 띠를 넘지 않고, 떨어져 놓인다.
 func test_smashed_snow_stays_inside_the_band() -> void:
 	var s := EventSlide.make(_data("four_avalanche").art, Vector2.ZERO, Vector2(320, 100))
 	add_child(auto_free(s))
 	s.set_process(false)
 	s.strike()
-	assert_int(s._balls.bits.size()).is_greater(10)
-	for i in 30:
+	assert_int(s.bits.size()).is_greater(20)
+	for i in 100:
 		s._process(1.0 / 60.0)
-		for b in s._balls.bits:
-			assert_float(absf(b.at.x) + b.r).is_less_equal(320.01)
-			assert_float(b.at.y + b.r).is_less_equal(100.01)
+		for b in s.bits:
+			if not b.mist:
+				assert_float(absf(b.at.x) + b.r).is_less_equal(320.01)
+				assert_float(b.at.y + b.r).is_less_equal(100.01)
+	for b in s.bits:
+		assert_float(b.h).is_equal(0.0)
 
 
-## 눈덩이는 큰 것 서넛과 중간, 잔 것이 섞인다 (줄지어 선 솜뭉치가 아니게). 걷힘은 위부터.
-func test_snow_lumps_mix_big_and_small() -> void:
+## 덩이는 구르며 커지고, 위에서 떨어져 들어와 땅에 닿은 채 멈춘다. 돈 만큼 = 간 만큼. 걷힘은 위부터.
+func test_boulders_grow_as_they_roll() -> void:
 	var a := _data("four_avalanche").art
-	assert_int(a.big).is_between(3, 4)
-	assert_float(a.big_px.x).is_greater(a.small_px.y * 2.5)
 	var s: EventSlide = auto_free(EventSlide.make(a, Vector2.ZERO, Vector2(320, 100)))
-	assert_int(s._big.filter(func(b: Vector4) -> bool: return b.z >= a.big_px.x).size()).is_equal(a.big)
+	assert_int(s._big.size()).is_equal(a.big + a.mid)
+	for b in s._big:
+		var all := EventSlide.rolled(a, b, 0.0)
+		assert_float(all).is_equal_approx(a.run_up + b.y, 0.01)
+		assert_float(EventSlide.rolled(a, b, a.roll_time)).is_equal(0.0)
+		assert_float(EventSlide.grown(a, b, 0.0)).is_less(EventSlide.grown(a, b, all * 0.5))
+		assert_float(EventSlide.grown(a, b, all)).is_equal_approx(b.z, 0.01)
+		assert_float(EventSlide.lift(a, b, 0.0)).is_equal(a.drop_px)
+		assert_float(EventSlide.lift(a, b, a.run_up)).is_equal_approx(0.0, 0.01)
+		assert_float(EventSlide.lift(a, b, all)).is_equal_approx(0.0, 0.01)
 	assert_float(EventSlide.tail_px(a, 200.0, a.stay_time)).is_equal(0.0)
 	assert_float(EventSlide.tail_px(a, 200.0, a.stay_time + a.clear_time)).is_greater(200.0)
+
+
+## 구르는 덩이의 셰이더는 4군 눈사태가 나오는 판에서만 데운다.
+func test_the_rolling_snow_is_warmed_only_where_it_falls() -> void:
+	assert_bool(FxWarmup.collect([_data("four_avalanche")])["flow"].has(SnowRollMesh.SHADER)).is_true()
+	assert_bool(FxWarmup.collect([_data("manchuria_blizzard")])["flow"].has(SnowRollMesh.SHADER)).is_false()
+
+
+## 먹물 웅덩이 (33): 예고 동안은 붓 고리(붉게)만, 친 뒤 미끄러지는 동안 그림이 온전히 남는다.
+func test_the_ink_pool_shows_only_after_it_lands() -> void:
+	var d := _data("mukpodo_ink_pool")
+	assert_bool(d.art.after_only()).is_true()
+	assert_float(d.linger_time).is_greater(0.0)
+	assert_object(d.strike_vfx).is_null()  # 사임당의 보라 먹꽃을 빌리지 않는다
+	var red := TelegraphStyleData.default().seal_dull
+	for id: String in ["mukpodo_ink_pool", "yodong_rockfall", "bamboo_fall"]:  # 붉은 테 = 나도 맞는다, 먹 속 = 끌어들여 써먹는 것
+		assert_that(_data(id).rim_color()).is_equal(red)
+		assert_that(_data(id).tell_color()).is_not_equal(red)
+	assert_that(_data("four_hwacha").rim_color()).is_equal(_data("four_hwacha").tell_color())
+	var ev := _event("mukpodo_ink_pool")
+	ev.begin_warn()
+	var m := ev.art.material as ShaderMaterial
+	assert_float(float(m.get_shader_parameter("hit"))).is_equal(0.0)
+	ev.strike()
+	ev.art._process(0.1)
+	assert_float(float(m.get_shader_parameter("hit"))).is_equal(1.0)
+	assert_float(float(m.get_shader_parameter("gone"))).is_equal(0.0)

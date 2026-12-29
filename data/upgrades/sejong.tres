@@ -14,6 +14,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/sejong/star_fast.png" id="icon_star_fast"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/sejong/sundial_long.png" id="icon_sundial_long"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/sejong/sundial_dmg.png" id="icon_sundial_dmg"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/sejong/sundial_again.png" id="icon_sundial_again"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/sejong/guard.png" id="icon_vitality"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/sejong/letters.png" id="icon_letters"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/sejong/swift.png" id="icon_swift"]
@@ -38,7 +39,7 @@ word = "더 자주"
 row = &"many"
 line = "정음진이 더 자주 친다"
 title = "정음진 · 잦은 획"
-description = "글자가 25% 더 자주 친다"
+description = "글자가 더 자주 친다"
 icon = ExtResource("icon_jeong_dmg")
 color = Color(0.86, 0.68, 0.32, 1)
 max_stacks = 3
@@ -138,7 +139,7 @@ word = "더 넓게"
 row = &"wide"
 line = "유성이 더 넓게 터진다"
 title = "유성 · 큰 별"
-description = "떨어지는 자리가 10% 넓어진다"
+description = "유성이 더 넓게 터진다"
 icon = ExtResource("icon_meteor_wide")
 color = Color(0.3, 0.45, 0.8, 1)
 max_stacks = 3
@@ -208,7 +209,7 @@ word = "더 빨리"
 who = "모으기"
 line = "기를 더 빨리 모은다"
 title = "빠른 충전"
-description = "기 모으는 시간 -16%"
+description = "기를 더 빨리 모은다"
 icon = ExtResource("icon_star_fast")
 color = Color(0.86, 0.68, 0.32, 1)
 max_stacks = 3
@@ -290,7 +291,7 @@ row = &"many"
 line = "해시계가 한 바퀴 더 친다"
 title = "해시계 · 거듭 쓸기"
 description = "바늘이 한 바퀴 더 돌며\n작게 또 친다"
-icon = ExtResource("icon_sundial_dmg")
+icon = ExtResource("icon_sundial_again")
 color = Color(0.72, 0.15, 0.12, 1)
 max_stacks = 3
 weight = 1.0
@@ -339,7 +340,7 @@ word = "더 빨리"
 who = "치기"
 line = "평타가 더 빨라진다"
 title = "문자탄 · 빠른 글자"
-description = "기본 공격 속도 +12%"
+description = "평타가 더 빨라진다"
 icon = ExtResource("icon_letters")
 color = Color(0.5, 0.5, 0.55, 1)
 max_stacks = 3
@@ -360,7 +361,7 @@ word = "더 빨리"
 who = "걸음"
 line = "걸음이 더 빨라진다"
 title = "걸음"
-description = "이동 속도 +10%"
+description = "걸음이 더 빨라진다"
 icon = ExtResource("icon_swift")
 color = Color(0.3, 0.7, 0.4, 1)
 max_stacks = 3
@@ -372,18 +373,28 @@ script = ExtResource("3_mod")
 target = &"attack"
 property = &"ranged_splash_radius"
 op = 1
-value = 1.3
+value = 1.05
+
+[sub_resource type="Resource" id="Mod_splash_1"]
+script = ExtResource("3_mod")
+target = &"attack"
+property = &"ranged_splash_forks"
+op = 0
+value = 1.0
 
 [sub_resource type="Resource" id="Up_splash"]
 script = ExtResource("2_up")
 id = &"letters_splash"
+word = "더 번지게"
+who = "치기"
+line = "글자가 옆 적에게 더 튄다"
 title = "문자탄 · 번지는 글자"
-description = "기본 공격 번짐 범위 +30%"
+description = "글자가 옆 적에게 더 튄다"
 icon = ExtResource("icon_letters_splash")
 color = Color(1, 0.86, 0.42, 1)
 max_stacks = 3
-weight = 0.0
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_splash_0")])
+weight = 1.0
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_splash_0"), SubResource("Mod_splash_1")])
 
 [resource]
 script = ExtResource("1_pool")

@@ -2,6 +2,7 @@
   "name": "silla_great_chief",
   "model": "res://assets/models/meshy/silla_great_chief/web.glb",
   "ortho_size": 2.9,
+  "live3d_room": 1.38,
   "frame": 224,
   "style": "ink",
   "ink": {

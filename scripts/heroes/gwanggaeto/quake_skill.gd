@@ -3,6 +3,10 @@ extends SkillDef
 ## 광개토대왕 · 뇌진격(가칭): 대검으로 땅을 내리찍어 충격파 + 기절. fan이 있으면 앞으로만 땅이 갈라진다 (원은 3번 정복자의 일격).
 ## 충격파는 적마다 쿵-쾅 (beats번, BeatHits): 적은 타수에 무게, 총 피해는 그대로 나눠 마지막 타가 크게, 밀기·날리기는 마지막 타에.
 
+const DUST_CLEAR := 120.0  ## 영웅 둘레 이 안(px)에서 뜨는 적의 발밑 먼지는 없앤다 (완성과 두 변형)
+const LAST_STAY := 0.12    ## 많은 진동: 끝 타 뒤 다 자란 금이 머무는 시간 (초)
+const DUST_FAR := 0.35     ## 그 밖의 먼지가 남는 몫
+
 @export var radius: float = 180.0
 @export var damage: int = 30
 @export var stun_time: float = 0.5
@@ -68,16 +72,16 @@ extends SkillDef
 ## 바위로 바꾸면 졸병이 내리치기에서 받는 몫 (떼에서 완성의 0.7배 이상).
 @export var rock_crowd_strike: float = 1.1
 @export_group("쓸어버리기 · 땅 가르기 (32)")
-## 0보다 크면 완성의 솟음이 원 끝에서 멈추지 않고, 큰 금 rift_lines개가 이 길이(px)까지 그대로 자란다 (EarthSplitRun). 자란 금 위(폭 rift_width)의 적도 한 번 맞는다.
+## 0보다 크면 완성의 솟음이 원 끝에서 멈추지 않고, 큰 금 rift_lines개가 이 길이(px)까지 그대로 자란다 (EarthSplitRun). 자란 금 위의 적도 한 번 맞는다.
 @export var rift_len: float = 0.0
 @export var rift_lines: int = 3
 @export var rift_fan: float = 78.0  ## 줄 사이 (도)
-@export var rift_width: float = 28.0  ## 보이는 금의 평균 굵기와 같다 (QuakeEarthFx.grain)
+@export var rift_width: float = 28.0  ## 먼 끝의 폭. 원 바로 밖은 보이는 금만큼 넓다 (EarthSplitRun.hit_width)
 ## 땅 가르기에서 대장이 받는 몫 (내리치기와 솟음 모두) · 졸병이 솟음에서 받는 몫.
 @export var rift_boss: float = 0.8
-@export var rift_crowd: float = 1.6
+@export var rift_crowd: float = 1.48
 @export_group("많은 진동 그림 (31)")
-## 이 타수까지는 예전 그림 그대로. 그 위 타마다 같은 금이 벌컥 벌어졌다 앉고 금 가에서 흙먼지가 두 번씩 쓸린다 (갈수록 바깥, 모두 GroundDust.MOST까지, 땅을 또 가르지 않는다).
+## 이 타수까지는 예전 그림 그대로. 그보다 많으면 그 금이 타마다 자라며 벌컥 벌어지고 (QuakeMany, 끝 타가 가장 크다) 금 가에서 흙먼지가 한 번씩, 끝 타에 세 번 쓸린다 (갈수록 바깥, 모두 GroundDust.MOST까지, 땅을 또 가르지 않는다).
 @export var shown_beats: int = 2
 @export var dust_px: float = 38.0
 
@@ -164,9 +168,9 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int, dir: Vector2 = Vector2
 		for b in range(1, beats):
 			var last := b == beats - 1
 			rake.schedule_fx(beat_interval * b, func() -> void:
-				if b >= shown_beats and aftershock_delay <= 0.0 and made and is_instance_valid(made[0]):
-					made[0].kick()
-					for i in 2:
+				if aftershock_delay <= 0.0 and beats > shown_beats and made and is_instance_valid(made[0]):
+					made[0].strike(b)
+					for i in (0 if b < shown_beats else 3 if last else 1):
 						made[0].pop((b - shown_beats) * 2 + i * 3, 0.35 + 0.5 * float(b - shown_beats + 1) / (beats - shown_beats), dust_px)
 				_ring(ctx, center, 1.15 if last else 0.8, 0.35 if last else 0.2))
 	if daze_expose > 0.0:
@@ -184,13 +188,15 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int, dir: Vector2 = Vector2
 		if quake:
 			made.append(quake)
 			if aftershock_delay <= 0.0 and beats > shown_beats:
-				quake.stay(beat_interval * (beats - 1))  # 는 타가 끝날 때까지 같은 금이 남는다
+				quake.stay(beat_interval * (beats - 1) + LAST_STAY)  # 는 타가 끝날 때까지 같은 금이 남는다
+				quake.many(beats)
 		ctx.impact(center, Vector2.ZERO, radius, radius + ring_edge_px)
 	_ring(ctx, center, 1.0, 0.35 if beats <= 1 else 0.22)
 	return targets.size()
 
 
 ## 맞은 적 움직이기: pull_px가 있으면 끌어당기기, 없으면 바깥으로 밀기·날리기.
+## 많은 진동과 완성, 두 변형은 띄울 때 발밑 흙먼지를 줄인다: 모인 적마다 한 장씩 겹쳐 영웅과 금을 회색으로 덮었다 (33). 0장은 그대로.
 func _move(en: Enemy, center: Vector2) -> void:
 	if pull_px > 0.0:
 		if not (pull_skip_bosses and CritterSwat.is_boss_tier(en)):
@@ -198,6 +204,8 @@ func _move(en: Enemy, center: Vector2) -> void:
 	else:
 		ComboSteps.push_out(en, center, launch_px, knockback)
 	AirJuggle.launch(en, air_px())  # 띄워서 패기: 끌려 모인 잡몹이 땅 충격에 곧장 위로 (기절 대신 공중, 끌림은 멈춤)
+	if aftershock_delay > 0.0 or beats > shown_beats:
+		AirSlamFx.thin(en.get_parent(), en.global_position, 1.0, 0.0 if en.global_position.distance_to(center) < DUST_CLEAR else DUST_FAR)
 
 
 ## 띄우는 높이(px): 덤 시간만큼 더 오래 뜨게 (공중 시간 = 2 × √(2h/g) → h = g × (t0 + 덤)² / 8).

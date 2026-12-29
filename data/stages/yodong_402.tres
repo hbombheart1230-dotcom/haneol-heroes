@@ -77,25 +77,26 @@ formation_after = PackedInt32Array(5, 17)
 
 [sub_resource type="Resource" id="Wave_3"]
 script = ExtResource("w_wave")
-enemies = Array[ExtResource("3_enemy")]([ExtResource("e_yd_sapper"), ExtResource("e_yd_spear"), ExtResource("e_yd_soldier"), ExtResource("e_yd_spear")])
+enemies = Array[ExtResource("3_enemy")]([ExtResource("e_yd_sapper"), ExtResource("e_yd_spear"), ExtResource("e_yd_soldier"), ExtResource("e_yd_spear"), ExtResource("e_yd_soldier"), ExtResource("e_yd_spear"), ExtResource("e_yd_soldier"), ExtResource("e_yd_spear"), ExtResource("e_shieldman"), ExtResource("e_yd_soldier"), ExtResource("e_yd_spear"), ExtResource("e_yd_sapper"), ExtResource("e_yd_spear"), ExtResource("e_yd_soldier"), ExtResource("e_yd_spear"), ExtResource("e_yd_spear"), ExtResource("e_shieldman"), ExtResource("e_yd_spear"), ExtResource("e_yd_spear"), ExtResource("e_yd_spear"), ExtResource("e_yd_heavy"), ExtResource("e_warrior_captain")])
+first_count = 12
+max_alive = 12
+elite_last = false
+formations = Array[ExtResource("f_script")]([ExtResource("f_gunner_line"), ExtResource("f_gunner_line"), ExtResource("f_gunner_line")])
+formation_after = PackedInt32Array(4, 14, 24)
+
+smarts_formations = Array[ExtResource("f_script")]([ExtResource("f_gunner_line")])
+smarts_formation_after = PackedInt32Array(11)
+smarts_formation_from = PackedInt32Array(2)
+
+[sub_resource type="Resource" id="Wave_4"]
+script = ExtResource("w_wave")
+enemies = Array[ExtResource("3_enemy")]([ExtResource("e_yd_sapper"), ExtResource("e_yd_spear"), ExtResource("e_yd_soldier"), ExtResource("e_yd_spear"), ExtResource("e_yd_soldier"), ExtResource("e_yd_soldier"), ExtResource("e_yd_soldier"), ExtResource("e_yd_soldier")])
 first_count = 6
 max_alive = 8
 elite_last = true
 elite_when_left = 2
 elite_group = Array[ExtResource("3_enemy")]([ExtResource("e_yodong_rider"), ExtResource("e_yodong_archer"), ExtResource("e_yodong_horn")])
 
-[sub_resource type="Resource" id="Wave_4"]
-script = ExtResource("w_wave")
-enemies = Array[ExtResource("3_enemy")]([ExtResource("e_yd_sapper"), ExtResource("e_yd_spear"), ExtResource("e_yd_soldier"), ExtResource("e_yd_spear"), ExtResource("e_yd_soldier"), ExtResource("e_yd_spear"), ExtResource("e_yd_soldier"), ExtResource("e_yd_spear"), ExtResource("e_shieldman"), ExtResource("e_yd_soldier"), ExtResource("e_yd_spear"), ExtResource("e_yd_sapper"), ExtResource("e_yd_spear"), ExtResource("e_yd_soldier"), ExtResource("e_yd_spear"), ExtResource("e_yd_soldier"), ExtResource("e_yd_spear"), ExtResource("e_yd_soldier"), ExtResource("e_shieldman"), ExtResource("e_yd_spear"), ExtResource("e_yd_soldier"), ExtResource("e_yd_spear"), ExtResource("e_yd_soldier"), ExtResource("e_yd_spear"), ExtResource("e_yd_heavy"), ExtResource("e_warrior_captain")])
-first_count = 14
-max_alive = 14
-elite_last = false
-formations = Array[ExtResource("f_script")]([ExtResource("f_gunner_line"), ExtResource("f_gunner_line"), ExtResource("f_gunner_line")])
-formation_after = PackedInt32Array(5, 17, 29)
-
-smarts_formations = Array[ExtResource("f_script")]([ExtResource("f_gunner_line")])
-smarts_formation_after = PackedInt32Array(13)
-smarts_formation_from = PackedInt32Array(2)
 [sub_resource type="Resource" id="Wave_5"]
 script = ExtResource("w_wave")
 enemies = Array[ExtResource("3_enemy")]([ExtResource("e_yd_sapper"), ExtResource("e_yd_spear"), ExtResource("e_yd_soldier"), ExtResource("e_yd_spear"), ExtResource("e_yd_soldier"), ExtResource("e_yd_spear"), ExtResource("e_yd_soldier"), ExtResource("e_yd_spear"), ExtResource("e_yd_soldier"), ExtResource("e_yd_spear"), ExtResource("e_yd_sapper"), ExtResource("e_yd_spear"), ExtResource("e_yd_soldier"), ExtResource("e_yd_spear"), ExtResource("e_yd_soldier"), ExtResource("e_yd_spear"), ExtResource("e_yd_soldier"), ExtResource("e_yd_spear"), ExtResource("e_yd_soldier"), ExtResource("e_yd_spear"), ExtResource("e_shieldman"), ExtResource("e_shieldman"), ExtResource("e_shieldman"), ExtResource("e_shieldman")])
@@ -214,6 +215,7 @@ prop_textures = Array[Texture2D]([ExtResource("lp_siege_ladder"), ExtResource("l
 picture_props_per_mpx = 2.0
 background_path = "res://assets/backgrounds/yodong_frozen_river.png"
 background_rect = Rect2(-1130, -1841, 2258, 3386)
+map_spill = true
 prop_inset = 260.0
 walk_area = PackedVector2Array(-248, -1334, 105, -1334, 414, -1290, 766, -1202, 855, -1003, 921, -739, 987, -408, 1031, -77, 943, 363, 855, 804, 590, 1091, 105, 1245, -402, 1245, -645, 1091, -733, 804, -821, 363, -865, -77, -909, -408, -843, -739, -689, -1003, -468, -1224)
 map_blockers = PackedVector3Array()
@@ -223,3 +225,4 @@ solid_props = PackedStringArray("ram_broken", "horse_trough", "stone_pile")
 step_fx = ExtResource("step_fx")
 smarts = ExtResource("smarts")
 element = ExtResource("stage_element")
+hurt_blink_alpha = 0.65

@@ -54,6 +54,22 @@ static func adopt(d: SkillVfxData, key: String) -> void:
 	_adopted.append(d.get_instance_id())
 
 
+## 들인 그림 하나를 다시 내보낸다 (잠깐 들인 것, StrikeLead).
+static func release(d: SkillVfxData) -> void:
+	var i := _adopted.find(d.get_instance_id()) if d else -1
+	if i >= 0:
+		_adopted.remove_at(i)
+		_vfx.erase(d.get_instance_id())
+
+
+## 이미 놓인 그림 조각의 번호를 버린다 (적장 사냥: 한 판에 대장이 수십 번 바뀌어 목록이 계속 길어졌다). 살아 있는 것은 그대로.
+static func prune() -> void:
+	for i in range(_adopted.size() - 1, -1, -1):
+		if not is_instance_id_valid(_adopted[i]):
+			_vfx.erase(_adopted[i])
+			_adopted.remove_at(i)
+
+
 ## d를 칠하는 열쇠의 칠함 값 (없으면 빈 사전).
 static func paint_of(d: SkillVfxData) -> Dictionary:
 	var p: Variant = data().paint.get(hero_of(d)) if d else null
@@ -69,6 +85,12 @@ static func hero_of(d: SkillVfxData) -> String:
 static func draw_on_of(d: SkillVfxData) -> float:
 	var p: Variant = data().paint.get(_vfx.get(d.get_instance_id(), "")) if d else null
 	return float((p as Dictionary).get("draw_on", data().draw_on)) if p is Dictionary else data().draw_on
+
+
+## 그림 조각 d가 나온 지 t초에 칠해진 몫 (on초에 다). paint의 "lead"가 있으면 첫 칸부터 그만큼 칠해져 나온다
+## (대장·정예 원소 붓, 메인 12-27 '치는 순간이 가장 세야 한다'). 없으면 예전 그대로 0부터.
+static func painted(d: SkillVfxData, t: float, on: float) -> float:
+	return lerpf(clampf(float(paint_of(d).get("lead", 0.0)), 0.0, 1.0), 1.0, progress(t, on))
 
 
 ## 이번 판 차례 세기 (셰이더 reveal_paint / paint). 0 = 모두 함께.

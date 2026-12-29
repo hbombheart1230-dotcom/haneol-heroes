@@ -1,10 +1,24 @@
 [gd_resource type="Resource" script_class="BattleEventData" format=3]
 
-; 만주 395 역사 장면 (12-16 "판이 움직이게"): 광개토왕의 해 — 고구려 삼족오가 내려와 판을 휩쓴다. 마지막 물결 시작 뒤 한 번. 우두머리 0, 적장 절반.
+; 만주 395 역사 장면 (12-16 "판이 움직이게"): 광개토왕의 해 — 고구려 기병이 쐐기로 판을 가로질러 휩쓴다 (33: 삼족오 → 기병 돌격, 사용자 12-27). 마지막 물결 시작 뒤 한 번. 우두머리 0, 적장 절반.
 [ext_resource type="Script" path="res://scripts/data/battle_event_data.gd" id="1_ev"]
-[ext_resource type="Resource" path="res://data/vfx/stage/stone_dust.tres" id="2_hit"]
-[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/samjogo.tres" id="3_show"]
+[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/manchuria_cavalry.tres" id="3_show"]
+[ext_resource type="Script" path="res://scripts/data/set_piece_sweep_data.gd" id="4_sw"]
+[ext_resource type="Script" path="res://scripts/data/set_piece_stroke.gd" id="5_st"]
 [ext_resource type="Texture2D" path="res://assets/ui/ally_call/manchuria_samjogo.png" id="call_icon"]
+
+[sub_resource type="Resource" id="Charge"]
+script = ExtResource("5_st")
+points = PackedVector2Array(-0.2, 0.5, 1.2, 0.5)
+smooth = false
+from_u = -1.9
+to_u = -0.1
+spread = 1.2
+
+[sub_resource type="Resource" id="Sweep"]
+script = ExtResource("4_sw")
+strokes = Array[ExtResource("5_st")]([SubResource("Charge")])
+fell_dir = Vector2(1, 0)
 
 [resource]
 script = ExtResource("1_ev")
@@ -27,13 +41,15 @@ angle_deg = 0.0
 angle_jitter_deg = 0.0
 enemy_push = 0.0
 shake = 0.4
-strike_vfx = ExtResource("2_hit")
 warn_sfx = &""
 strike_sfx = &"e_heavy"
 strike_pitch = 0.8
 fill_alpha = Vector2(0, 0)
 warn_color = Color(0.3, 0.46, 0.78, 1)
 rim_alpha = 0.0
+sweep = SubResource("Sweep")
 show = ExtResource("3_show")
 call_icon = ExtResource("call_icon")
-call_name = "삼족오"
+call_icon_center = Vector2(0.55, 0.51)
+call_icon_zoom = 1.04
+call_name = "기병 돌격"

@@ -19,3 +19,4 @@ leaf_px = 18.0
 leaf_fat = 0.6
 leaf_fly = 120.0
 leaf_out = 0.75
+rough = 1.0

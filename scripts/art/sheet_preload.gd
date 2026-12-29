@@ -11,7 +11,20 @@ static var _live: Array[SpriteSheetSet] = []
 
 ## st에서 닿는 시트를 모두 미리 읽고, 지난 전장에만 있던 시트의 그림은 놓는다. 읽은 시트 수.
 static func stage(st: StageTheme) -> int:
-	var sheets := collect(st, true) if st else ([] as Array[SpriteSheetSet])
+	return _swap(collect(st, true) if st else ([] as Array[SpriteSheetSet]))
+
+
+## 전장은 그대로 두고 적만 바뀔 때 (적장 사냥의 다음 싸움): 이 적들의 시트만 쥐고 지난 싸움 것은 놓는다. 읽은 시트 수.
+static func foes(list: Array[EnemyData]) -> int:
+	var sheets: Array[SpriteSheetSet] = []
+	for d in list:
+		for s in collect(d, true):
+			if not sheets.has(s):
+				sheets.append(s)
+	return _swap(sheets)
+
+
+static func _swap(sheets: Array[SpriteSheetSet]) -> int:
 	for old: SpriteSheetSet in _live:
 		if not sheets.has(old):
 			old.release()
@@ -58,4 +71,15 @@ static func collect(root: Resource, skip_3d: bool = false) -> Array[SpriteSheetS
 				continue
 			if p["usage"] & PROPERTY_USAGE_STORAGE and (p["type"] == TYPE_OBJECT or p["type"] == TYPE_ARRAY or p["type"] == TYPE_DICTIONARY):
 				todo.append((v as Object).get(p["name"]))
+	return out
+
+
+## 지금 쥐고 있는 시트들의 그림 (처음 그리는 틀에 GPU가 멈칫하지 않게 PickFirstDraw가 한 번씩 그린다).
+static func live_textures() -> Array[Texture2D]:
+	var out: Array[Texture2D] = []
+	for s: SpriteSheetSet in _live:
+		for i in s.texture_count():
+			var t := s.texture(i)
+			if t != null and not out.has(t):
+				out.append(t)
 	return out

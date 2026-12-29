@@ -20,6 +20,7 @@ const COLUMNS := ["t", "wave", "dmg", "cause", "enemy", "rank", "kind", "tag", "
 	"vis0", "vis", "hid", "behind", "state", "multi", "dist", "lv", "near", "tells",
 	"row", "hero", "ch", "ch_max", "ch_before", "tell_s", "tell_rank", "tell_dist", "insides", "ang",
 	"x", "y", "zone", "note"]  # 32: 영웅 자리·구역 번호 (내닫기·자리 줄), 자리 줄의 덧붙임 (HitRecordPos)
+## 12-28: 새 칸 없이 row=vital·dealt·end 줄 (HitRecordMore).
 ## 기록 판 번호 (머리줄 rec=). 2 (31): sfx = 0 소리 없음 · 1 제 소리 · 2 공통 예고음. 번호가 없는 옛 기록의 sfx 0은 '없음'이 아니라 '없음이거나 공통음' (모름).
 const VERSION := 2
 ## 화면 꼬리표 (우리말): 원인 → 글자.
@@ -104,6 +105,8 @@ static func state_of(p: Player) -> String:
 		t.append("pulled")
 	if p._swing_left > 0.0 and p._swing_mult < 0.95:
 		t.append("slow%.2f/%.2fs" % [p._swing_mult, p._swing_left])
+		if p.slow_own:
+			t.append("swing")  # 제 평타·던지기 탓 (적이 느리게 한 것이 아님). 시간 몫은 framelog의 state 줄
 	var c := p.get_node_or_null("SkillCaster") as SkillCaster
 	if c and c.is_charging():
 		t.append("charging")
@@ -132,7 +135,7 @@ func hit(p: Player, amount: int, cause: StringName, src: Object, now: float, wav
 			continue
 		if en.global_position.distance_to(pp) <= NEAR_R:
 			near += 1
-		if en.attack and en.attack.state == EnemyAttack.State.WINDUP and en.global_position.distance_to(pp) <= TELL_R:
+		if en.attack and EnemyArt.telling(en) and en.global_position.distance_to(pp) <= TELL_R:
 			tells += 1
 	var rank := HitRecordDash.rank_of(e)
 	var ctr := String(r.get("ctr", "-"))

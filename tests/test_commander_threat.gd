@@ -175,11 +175,11 @@ func test_shove_restores_pending_attack() -> void:
 	assert_bool(e.has_meta(Brace.BEFORE)).is_false()
 
 
-## 이어치기 예고는 보통만 길다 (걸어서 나갈 틈), 어려움·지옥은 그대로.
+## 이어치기 예고는 보통이 가장 길고 어려움이 그다음 (12-28), 지옥은 그대로.
 func test_read_tell_is_longer_on_normal_only() -> void:
 	var src := EnemyAttackData.new()
 	src.damage = 20
-	var want := [0.65, 0.45, 0.45]
+	var want := [0.65, 0.55, 0.55]
 	for lv in 3:
 		var out := CommanderKit.shape([src], CommanderKit.Tier.ELITE, _d(), lv)
 		var f := (out[0] as EnemyAttackData).follow_up
@@ -191,7 +191,7 @@ func test_read_tell_is_longer_on_normal_only() -> void:
 
 ## 게임의 길(apply)로도 적의 난이도가 이어치기 예고까지 닿는다 (난이도를 안 넘기면 조용히 0.45로 돌아간다).
 func test_apply_passes_the_enemy_difficulty_to_the_read_tell() -> void:
-	var want := [0.65, 0.45, 0.45]
+	var want := [0.65, 0.55, 0.55]
 	for lv in 3:
 		var e: Enemy = auto_free(Enemy.new())
 		e.data = EnemyData.new()

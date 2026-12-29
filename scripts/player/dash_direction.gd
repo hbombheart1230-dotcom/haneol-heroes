@@ -94,7 +94,9 @@ static func tick(p: Player, list: Array, delta: float) -> void:
 		striking = true
 		var prev_from := HeroRally.from
 		HeroRally.from = p  # 되찾기: 영웅이 준 피해만 센다
+		var by_was := DealtBy.enter(p, DealtBy.DASH)
 		en.health.damage(dmg)
+		DealtBy.leave(by_was)
 		HeroRally.from = prev_from
 		striking = false
 		hit = true
@@ -117,7 +119,7 @@ static func end(p: Player) -> void:
 	for i in d.strike_extra_charge:  # 노란 칸부터, 남은 것이 파란 칸뿐이면 받지 않는다 (메인 결정 2026-12-01)
 		p.dash.try_consume_spare()
 	if d.strike_end_lag > 0.0:
-		p.slow_for(d.strike_end_lag, d.strike_end_mult)
+		p.slow_for(d.strike_end_lag, d.strike_end_mult, true)
 
 
 ## 이번 대시의 그림 (시트에 없으면 dash).

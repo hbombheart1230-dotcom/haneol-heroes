@@ -1,13 +1,15 @@
 [gd_resource type="Resource" script_class="AllyShowData" format=3]
-; 명량 역사 장면 (12-16): 초요기를 올리자 안위의 판옥선 한 척이 뛰어들어 일제 사격 — 한산 판옥선 모습에서 배 한 척.
+; 명량 역사 장면 (12-16): 초요기를 올리자 안위의 판옥선 한 척이 뛰어들어 일제 사격 — 한산 판옥선 모습에서 배 한 척. 35: 뱃머리 하나가 왼쪽에서 밀고 들어와 적진을 비스듬히 포격한다 (anwi_break.tres).
 
 [ext_resource type="Script" path="res://scripts/data/ally_show_data.gd" id="1_s"]
 [ext_resource type="Texture2D" path="res://assets/vfx/ally/ally_fx.png" id="2_a"]
-[ext_resource type="Resource" path="res://data/vfx/ally/look/hansan.tres" id="3_look"]
+[ext_resource type="Resource" path="res://data/vfx/ally/look/hansan_wing.tres" id="3_look"]
 [ext_resource type="Resource" path="res://data/vfx/ally/setpiece/moment_myeongnyang_anwi.tres" id="9_moment"]
 
-[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/beats_side.tres" id="9_beats"]
+[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/beats_anwi.tres" id="9_beats"]
 [ext_resource type="Resource" path="res://data/vfx/ally/setpiece/sound/myeongnyang.tres" id="9_sound"]
+
+[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/anwi_break.tres" id="10_scene"]
 
 [resource]
 script = ExtResource("1_s")
@@ -77,3 +79,4 @@ extra_spread = Vector2(200, 400)
 moment = ExtResource("9_moment")
 act = ExtResource("9_beats")
 sound = ExtResource("9_sound")
+scene = ExtResource("10_scene")

@@ -4,6 +4,11 @@
 ; 모양·색·크기 그대로, 나타나는 방식만 붓 결로 — 호는 한 끝 → 다른 끝, 올가미는 둘레를 따라, 발굽 고리는 안 → 밖. 그 위에 흙먼지 획을 더함 (keep_art).
 ; 흙 획 = 와키 바람 획을 흙빛(먹 → 회갈 → 황토 → 흰 먼지)으로 다시 칠한 사본, 흙먼지 = 바람 가루 사본. 금빛·번개·갈라진 금 없음 (광개토 뇌진격 지진과 가름).
 ; 판정·박자·수치·예고 모양 그대로.
+[ext_resource type="Resource" path="res://data/vfx/element/elite/manchuria.tres" id="elite"]
+[ext_resource type="Resource" path="res://data/vfx/band/galohan.tres" id="stage_band"]
+[ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="s_hit"]
+[ext_resource type="Resource" path="res://data/vfx/hit/tip_earth_clods.tres" id="tip_earth_clods"]
+[ext_resource type="Resource" path="res://data/vfx/hit/tip_earth.tres" id="tip_earth"]
 [ext_resource type="Resource" path="res://data/vfx/ramp/element_earth.tres" id="r_move"]
 [ext_resource type="Script" path="res://scripts/data/vfx_stack_data.gd" id="4_stack"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galohan/earth/ride_c.png" id="t_band"]
@@ -23,6 +28,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/galohan/earth/lasso.png" id="n_lasso"]
 
 [ext_resource type="Resource" path="res://data/vfx/element/frenzy/galohan.tres" id="frenzy_el"]
+[ext_resource type="Resource" path="res://data/vfx/flow/soil_palette.tres" id="hit_tone"]
 
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
@@ -237,10 +243,21 @@ dry = 0.05
 
 [resource]
 script = ExtResource("1_set")
+elite = ExtResource("elite")
+hit_tone = ExtResource("hit_tone")
+hit_shade = &"deep"
+hit_edge = &"hot"
+hit_alpha = 1.0
 frenzy = ExtResource("frenzy_el")
 frenzy_ring = Color(0.68, 0.42, 0.27, 1)
 element = &"earth"
 move_ramp = ExtResource("r_move")
+tint_rest = true
+band = ExtResource("stage_band")
+snug = true
+thrust_long = 1.55
+tip_hits = Array[ExtResource("s_hit")]([ExtResource("tip_earth_clods"), ExtResource("tip_earth")])
+tip_hit_k = PackedFloat32Array(1.0, 1.8)
 keep_art = true
 cone = SubResource("Cone")
 ring = SubResource("Ring")
@@ -249,7 +266,8 @@ charge = SubResource("Charge")
 own_band = SubResource("OwnBand")
 gather = SubResource("Gather")
 snares = {
-"올가미 낚기": ExtResource("snare")
+"올가미 낚기": ExtResource("snare"),
+"frenzy_lasso": ExtResource("snare")
 }
 late = SubResource("LateStack")
 late_k = 0.9

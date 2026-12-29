@@ -88,18 +88,9 @@ func _ready() -> void:
 ## 무대 바꾸기: 바닥 셰이더 색과 소품을 다시 정한다.
 func apply_theme(t: StageTheme) -> void:
 	theme = t
-	GroundHitFx.stage = t  # 바닥이 맞을 때 튀는 것 (바닥 종류·물들임)
-	GroundHitFx.zone_kind = &""
-	TelegraphStyleData.floor_luma = t.floor_base.get_luminance()  # 적 예고 붓 테: 어두운 바닥이면 밑획을 키운다
-	TelegraphStyleData.stage_fill_mult = t.telegraph_fill_mult  # 예고가 묻히는 전장만 더 진하게·굵게
-	TelegraphStyleData.stage_line_mult = t.telegraph_line_mult
+	_tone(t)
 	BossInk.stage_color = t.boss_contrast_color  # 우두머리 대비색 (이 뒤에 나오는 적 재질)
-	EnemyLook.clarity = t.enemy_clarity  # 어두운 바닥 전장의 적 또렷하게
 	EnemyLook.tier_look = t.tier_look  # 등급 사다리 (없으면 예전 그대로)
-	var mat := material as ShaderMaterial
-	if mat:
-		mat.set_shader_parameter("paper", t.floor_base)
-		mat.set_shader_parameter("ink", t.floor_stain)
 	var tex: Texture2D = null
 	if t.background_path != "" and ResourceLoader.exists(t.background_path):
 		tex = load(t.background_path) as Texture2D
@@ -111,24 +102,25 @@ func apply_theme(t: StageTheme) -> void:
 		border.rect = rect
 		border.queue_redraw()
 	if map:
-		map.grade(t.floor_value, t.floor_saturation, t.look)
-		map.texture = tex
-		map.tile_px = t.floor_tile_px if tiled else 0.0
-		map.tint = t.floor_base if tiled else Color.WHITE
-		map.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED if tiled else CanvasItem.TEXTURE_REPEAT_PARENT_NODE
-		map.rect = t.background_rect if t.background_rect.has_area() else rect
-		if map.material:
-			(map.material as ShaderMaterial).set_shader_parameter("map_px", map.rect.size)
-		map.queue_redraw()
+		if tiled:
+			dress(map, t)
+		else:
+			map.grade(t.floor_value, t.floor_saturation, t.look)
+			map.texture = tex
+			map.tile_px = 0.0
+			map.tint = Color.WHITE
+			map.texture_repeat = CanvasItem.TEXTURE_REPEAT_MIRROR  # 그림 끝 너머는 거울처럼 (흔들림 여유·비춰 이은 땅)
+			map.spill = Vector2.ZERO
+			map.rect = t.background_rect if t.background_rect.has_area() else rect
+			if map.material:
+				(map.material as ShaderMaterial).set_shader_parameter("map_px", map.rect.size)
+			map.queue_redraw()
 	if edge:
 		edge.texture = t.look.overlay_texture if t.look else null
 		edge.visible = true  # 앞 구역이 껐을 수 있다 (ZoneLook)
 		edge.rect = map.rect if map else rect
 		edge.modulate = Color(1, 1, 1, t.look.overlay_alpha if t.look else 1.0)
 		edge.queue_redraw()
-	if vignette:
-		vignette.set_shape(t.vignette_bleed, t.vignette_reach)
-		vignette.set_strength(t.vignette)
 	if border:
 		border.visible = tex == null  # 지도에는 벽·난간·물가가 그려져 있다
 	if props:
@@ -152,6 +144,52 @@ func apply_theme(t: StageTheme) -> void:
 	queue_redraw()
 
 
+## 바닥 색에 딸린 값 (한지·예고 테·적 또렷함·가장자리 먹).
+func _tone(t: StageTheme) -> void:
+	GroundHitFx.stage = t  # 바닥이 맞을 때 튀는 것 (바닥 종류·물들임)
+	GroundHitFx.zone_kind = &""
+	TelegraphStyleData.floor_luma = t.floor_base.get_luminance()  # 적 예고 붓 테: 어두운 바닥이면 밑획을 키운다
+	TelegraphStyleData.stage_fill_mult = t.telegraph_fill_mult  # 예고가 묻히는 전장만 더 진하게·굵게
+	TelegraphStyleData.stage_line_mult = t.telegraph_line_mult
+	EnemyLook.clarity = t.enemy_clarity  # 어두운 바닥 전장의 적 또렷하게
+	var mat := material as ShaderMaterial
+	if mat:
+		mat.set_shader_parameter("paper", t.floor_base)
+		mat.set_shader_parameter("ink", t.floor_stain)
+	if vignette:
+		vignette.set_shape(t.vignette_bleed, t.vignette_reach)
+		vignette.set_strength(t.vignette)
+
+
+## 되풀이 바닥 한 겹 입히기 (FloorSpread: 번지는 새 바닥과 굳은 바닥이 같은 그림이 되게).
+func dress(m: MapLayer, t: StageTheme) -> void:
+	m.grade(t.floor_value, t.floor_saturation, t.look)
+	m.texture = t.floor_tile
+	m.tile_px = t.floor_tile_px
+	m.tint = t.floor_tile_tint if t.floor_tile_tint.a > 0.0 else t.floor_base
+	m.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	m.rect = t.background_rect
+	if m.material:  # 되풀이 바닥은 UV 1이 한 칸이라 결 층도 한 칸 크기로 센다
+		(m.material as ShaderMaterial).set_shader_parameter("map_px", Vector2.ONE * m.tile_px)
+	m.queue_redraw()
+
+
+## 싸우는 중에 바닥만 바꾸기 (FloorSpread가 다 번진 뒤): 막는 것·걷는 땅·소품 자리·테두리는 그대로.
+func refloor(t: StageTheme) -> void:
+	theme = t
+	_tone(t)
+	dress(map, t)
+	if fringe and fringe.visible:
+		fringe.setup(fringe.map_rect, fringe.top, fringe.bottom, fringe_paper(t), t.floor_stain, fringe.depth)
+	queue_redraw()
+
+
+## 바닥 빛과 풀·바위만 새 바닥 것으로.
+func relight(t: StageTheme) -> void:
+	lights.setup(t.look, map.rect, [], t.prop_textures, t.seed)
+	props.only_pictures()
+
+
 ## 무대 시작 때 쓰는 구역 표지 (첫 구역 것, 구역이 없으면 없음).
 static func first_landmarks(t: StageTheme) -> Array[ZoneLandmarkData]:
 	if t == null or t.zones.is_empty() or t.zones[0] == null:
@@ -169,9 +207,10 @@ func clamp_camera(cam: Camera2D) -> void:
 	var r: Rect2 = map.rect if has_map() else Rect2(-10000000, -10000000, 20000000, 20000000)
 	if has_map():  # 전장 끝에 선 영웅이 HUD 밑에 깔리지 않게 위·아래만 넓힘 → 넓힌 쪽은 그림 끝이 한지로 번져 나감
 		r = CameraBounds.limits(r, theme, cam.zoom.y, Feedback.feel_data())
-		var paper := theme.floor_base * 0.98 if theme else Ink.PAPER  # 한지 셰이더 평균 밝기
-		paper.a = 1.0
-		fringe.setup(map.rect, r.position.y < map.rect.position.y - 0.5, r.end.y > map.rect.end.y + 0.5, paper,
+		var paper := fringe_paper(theme)
+		var spill := theme != null and theme.map_spill and map.tile_px <= 0.0  # 그림을 비춰 이은 전장은 한지 띠가 없다
+		map.spread(Vector2(map.rect.position.y - r.position.y, r.end.y - map.rect.end.y) if spill else Vector2.ZERO)
+		fringe.setup(map.rect, not spill and r.position.y < map.rect.position.y - 0.5, not spill and r.end.y > map.rect.end.y + 0.5, paper,
 			theme.floor_stain if theme else Ink.INK, Feedback.feel_data().map_fringe_px)
 	elif fringe:
 		fringe.setup(Rect2(), false, false, Ink.PAPER, Ink.INK)
@@ -179,6 +218,11 @@ func clamp_camera(cam: Camera2D) -> void:
 	cam.limit_top = int(r.position.y)
 	cam.limit_right = int(r.end.x)
 	cam.limit_bottom = int(r.end.y)
+
+
+## 지도 밖 한지의 빛 (한지 셰이더 평균 밝기).
+static func fringe_paper(t: StageTheme) -> Color:
+	return Color(t.floor_base * 0.98, 1.0) if t else Ink.PAPER
 
 
 func has_map() -> bool:
@@ -196,6 +240,18 @@ class MapLayer extends Node2D:
 	var rect: Rect2
 	var tile_px: float = 0.0  ## 0보다 크면 texture를 이 크기 칸으로 rect 전체에 되풀이 (그리기 한 번)
 	var tint: Color = Color.WHITE
+	const SPILL_DARK := Color(0.2, 0.2, 0.24)
+	const SHAKE_ROOM := 60.0  # 넓힌 쪽이 먹빛으로 다 가라앉는 자리: 카메라 한계 + 큰 타의 흔들림 몫
+	const VIEW_ROOM := 320.0  # camera.offset은 한계 밖까지 나간다 (흔들림·밀림 60, 이만주 덫 기울임 170, 광폭 멈춤이 끝에 선 우두머리를 가운데로 255): 네 변 모두 그림을 이만큼 더 이어 그린다
+	var spill := Vector2.ZERO  ## 그림 끝 위(x)·아래(y)로 이만큼 거울처럼 비춰 이어 그린다 (StageTheme.map_spill)
+
+	func spread(px: Vector2) -> void:
+		spill = Vector2(px.x + SHAKE_ROOM if px.x > 0.5 else 0.0, px.y + SHAKE_ROOM if px.y > 0.5 else 0.0)
+		queue_redraw()
+
+	## 실제로 그린 영역 (카메라가 한계 밖으로 나가는 몫까지): 바닥 전체를 덮는 물들임이 쓴다.
+	func drawn_rect() -> Rect2:
+		return rect if tile_px > 0.0 else rect.grow_individual(VIEW_ROOM, spill.x + VIEW_ROOM, VIEW_ROOM, spill.y + VIEW_ROOM)
 
 	func grade(value: float, sat: float, look: StageLook = null) -> void:
 		StageLook.now = look  # 물건 물들임이 읽는다 (RopeStrand 등)
@@ -227,7 +283,33 @@ class MapLayer extends Node2D:
 			draw_texture_rect(texture, Rect2(Vector2.ZERO, rect.size / k), true, tint)
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		elif texture:
-			draw_texture_rect(texture, rect, false)
+			_draw_map()
+
+	## 그림 한 장 + 넓힌 쪽의 비춘 땅을 그리기 한 번으로: 네 변 VIEW_ROOM까지 거울처럼 잇고, 넓힌 쪽(spill)은 그림 끝에서 밖으로 갈수록
+	## 먹빛으로 가라앉아 (뒤집힌 풀·돌이 무늬로 읽히지 않게) 그 너머는 가라앉은 채로.
+	func _draw_map() -> void:
+		var rows: Array = [[-VIEW_ROOM - spill.x, SPILL_DARK if spill.x > 0.0 else Color.WHITE]]  # [그림 위 끝에서 y, 색] 위에서 아래로
+		if spill.x > 0.0:
+			rows.append([-spill.x, SPILL_DARK])
+			rows.append([0.0, Color.WHITE])
+		if spill.y > 0.0:
+			rows.append([rect.size.y, Color.WHITE])
+			rows.append([rect.size.y + spill.y, SPILL_DARK])
+		rows.append([rect.size.y + spill.y + VIEW_ROOM, SPILL_DARK if spill.y > 0.0 else Color.WHITE])
+		var pts := PackedVector2Array()
+		var uvs := PackedVector2Array()
+		var cols := PackedColorArray()
+		var tris := PackedInt32Array()
+		for row: Array in rows:
+			var n := pts.size()
+			for x: float in [-VIEW_ROOM, rect.size.x + VIEW_ROOM]:
+				var at := Vector2(x, row[0])
+				pts.append(rect.position + at)
+				uvs.append(at / rect.size)
+				cols.append(row[1])
+			if n > 0:
+				tris.append_array([n - 2, n - 1, n + 1, n - 2, n + 1, n])
+		RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), tris, pts, cols, uvs, PackedInt32Array(), PackedFloat32Array(), texture.get_rid())
 
 
 ## 화면 가장자리 먹 비네트: 가운데 투명 → 가장자리 먹. 그라디언트 그림 한 장을 화면에 늘린다.

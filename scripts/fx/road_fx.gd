@@ -7,6 +7,7 @@ const START := 0.03  # 맞는 칸에 이미 달리기 시작
 const SHARD_MAX := 28
 const FOOT := 0.13  # 솟는 조각의 밑동이 뾰족해지는 몫 (조각 높이 대비)
 const FLAKE := 1000.0  # 눈송이 꼭짓점의 표시 (UV.x = -(이 값 + 귀)): 네모의 px 자리와 절대 안 겹치게 멀리 (road_pull.gdshader와 같은 값)
+const WINDS := 4  # 당김의 바람결 줄기 (보통)
 const HAND := Vector2(120, 130)  # 손이 길 가운데 줄에서 벗어나는 한도 px (길 쪽, 옆). 당김의 네모는 이만큼 넓다
 
 var data: RoadFxData
@@ -14,6 +15,8 @@ var length := 0.0
 var width := 0.0
 var hook := Vector2.ZERO  # 당김: x = 걸린 자리 (길 위 px, 헛치면 길 끝), y = 끄는 거리 px (헛치면 길이만큼 되감김)
 var caught := false
+var bold := 1.0  # 당김: 줄·갈고리·바람결 굵기 배율
+var winds := WINDS
 var owner_ref: WeakRef  # 당김: 줄을 쥔 대장 (손을 따라간다)
 var _t := START
 
@@ -27,14 +30,30 @@ static func strike(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet) -> bool:
 	var from := e.attack.aim_origin if e.attack.aim_origin != Vector2.ZERO else e.global_position
 	var aim := e.attack.aim_dir.normalized()
 	var to := from + aim * d.length
-	if r.kind != RoadFxData.Kind.PULL:
-		return play(r, from, to, d.width) != null
+	var tier := FxWeightData.tier_of(e, d)
+	var w := FxWeightData.data()
+	if r.kind != RoadFxData.Kind.PULL:  # 등급: 띠 폭(판정 밖 over_max까지)·조각, 4단계는 옆에 금 한 줄 더
+		r = w.thick(r, tier, ["shard_px"])
+		if w.again(tier) > 0:
+			var side := aim.orthogonal() * d.width * w.SIDE_AGAIN
+			play(r, from + side, to + side, d.width * w.THICK_AGAIN)
+		return play(r, from, to, d.width * w.art_k(tier)) != null
 	var g := grab(e, d, from, aim)
-	var n := play(r, from, to, d.width, g, e.attack.last_hit)
+	var n := play(r, from, to, d.width * w.art_k(tier), g, e.attack.last_hit)
 	if n:
 		n.owner_ref = weakref(e)
+		n.heavier(tier)
 		n._show()
 	return n != null
+
+
+## 당김의 등급 (37): 그림 폭은 이미 판정 끝이라, 보통(3단계)보다 높으면 줄·갈고리·바람결이 굵어지고 바람결이 한 줄기 더.
+func heavier(tier: int) -> void:
+	var w := FxWeightData.data()
+	bold = maxf(w.width(tier) / w.width(BossFxFrame.BASE_TIER), 1.0)
+	winds = WINDS + w.again(tier)
+	(material as ShaderMaterial).set_shader_parameter("bold", bold)
+	(material as ShaderMaterial).set_shader_parameter("winds", winds)
 
 
 ## 당김의 (걸린 자리, 끄는 거리) px. 판정은 이미 났다 (EnemyAttackPhase.land의 last_hit) — 막음·무적으로 빗나갔으면 갈고리는 길 끝까지 갔다 되감긴다.
@@ -73,8 +92,25 @@ static func play(r: RoadFxData, from: Vector2, to: Vector2, band_w: float, grab:
 
 ## 둥근 판 (RoadFxData.disc): 가운데 at, 맞는 거리 reach (판의 반지름 = reach × cover).
 static func burst(r: RoadFxData, at: Vector2, reach: float) -> RoadFx:
+	if r == null:
+		return null
 	var radius := reach * r.cover
 	return play(r, at - Vector2(radius, 0), at + Vector2(radius, 0), radius * 2.0)
+
+
+## 발밑의 작은 판: 달리는 쪽(way)으로 길쭉하고(넓이는 그대로) 판마다 조각 수·돌림이 다르다 (이만주 사냥개 33).
+const STRETCH := 1.28
+
+
+static func paw(r: RoadFxData, at: Vector2, reach: float, way: Vector2) -> RoadFx:
+	var n := burst(r, at, reach)
+	if n == null:
+		return null
+	var turn := way.angle() + VfxRng.range_f(-0.25, 0.25)
+	var grow := Vector2(STRETCH, 1.0 / STRETCH) * VfxRng.range_f(0.94, 1.06)
+	n.global_transform = Transform2D(turn, grow, 0.0, at - Vector2.from_angle(turn) * n.length * 0.5 * grow.x)
+	(n.material as ShaderMaterial).set_shader_parameter("rays", float(VfxRng.range_i(4, 7)))
+	return n
 
 
 static func make(r: RoadFxData, long: float, band_w: float, turn: float, grab: Vector2 = Vector2.ZERO, held: bool = false) -> RoadFx:
@@ -97,6 +133,7 @@ static func make(r: RoadFxData, long: float, band_w: float, turn: float, grab: V
 	if r.kind == RoadFxData.Kind.CRACK:
 		m.set_shader_parameter("disc", 1.0 if r.disc else 0.0)
 		m.set_shader_parameter("snap", r.snap)
+		m.set_shader_parameter("solid", r.solid)
 	if r.kind == RoadFxData.Kind.PULL:
 		m.set_shader_parameter("hook_x", grab.x)
 		m.set_shader_parameter("drag_px", grab.y)

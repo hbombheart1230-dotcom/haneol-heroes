@@ -46,6 +46,7 @@ var sprite_dir := -1
 var sprite_name: StringName = &""
 ## 구워진 스프라이트 (data.sprite_sheet가 있을 때).
 var sprite: AnimatedSprite2D
+var _tell_shown := false  # 지난 틱에 예고·빈틈 그림이 있었나 (끝난 틀에 한 번 지운다)
 ## 예고 공격 (data.attack이 있을 때만).
 var attack: EnemyAttack
 ## 넉백 속도 (매 프레임 감쇠).
@@ -78,6 +79,7 @@ var reaction: HitReaction
 var poise: EnemyPoise
 ## 돌진 이동 (맞아 경직·기절하면 멈춘다).
 var _charge_tw: Tween
+var charge_run: ChargeRun  ## 달리는 돌진 (졸병·정예·중장, 닿을 때 친다)
 ## 마지막으로 맞은 방향과 피해 (처치 날림용).
 var _last_hit_dir: Vector2 = Vector2.ZERO
 var _last_damage: int = 0
@@ -173,28 +175,6 @@ func _ready() -> void:
 	health.died.connect(_on_died)
 
 
-## 근접 똑똑하게 (EnemyAIData ㉮㉯㉰): 난이도·남은 쿨다운·영웅 속도를 두뇌·공격에 알린다.
-func _melee_context() -> void:
-	var p := MetaRef.valid(target) as Player
-	if brain:
-		brain.level = difficulty_level
-		brain.ready_in = attack.cooldown_left() if attack else 0.0
-		brain.hero_vel = p.velocity if p else Vector2.ZERO
-		EnemySteer.sense(self)
-	if attack:
-		attack.tell_level = difficulty_mode
-		var light := plain_melee() and (data == null or data.max_hp <= AI.lead_aim_max_hp)  # 가벼운 근접 잡몹 (앞질러 조준·접근 중 공격 준비 대상)
-		var ts := TellShowData.get_default()
-		var on := EnemyAIData.on(AI.lead_aim_level, difficulty_level) and light and not (ts.no_lead_aim and ts.no_floor(difficulty_mode))  # ① 가에선 앞질러 겨누지 않음
-		attack.lead_k = AI.lead_aim_k if on else 0.0
-		attack.walkup_slam = AI.walkup_slam
-		attack.slam_leap = AI.slam_leap and attack.data.kind == EnemyAttackData.Kind.SLAM and plain_melee() \
-			and not (data and (data.is_elite or data.is_boss))  # 내려치기 졸병: 예고 끝에 원 가장자리로 뛰어듦 (EnemySteer.slam_leap)
-		attack.walkup_bonus = AI.walkup_bonus if EnemyAIData.on(AI.walkup_level, difficulty_level) and light else 0.0
-		attack.lead_max = AI.lead_aim_max
-		attack.lead_min_windup = AI.lead_aim_min_windup
-
-
 ## 가벼운 근접 잡몹인지: 두뇌가 근접이고, 대형 구성원(줄을 지킨다)·중장병·슈퍼아머가 아님 (앞질러 조준은 이들에게만).
 func plain_melee() -> bool:
 	return brain != null and brain.melee and formation == null and not EnemyHits.is_armored(self)
@@ -205,35 +185,19 @@ func compute_velocity(neighbors: Array) -> Vector2:
 	return EnemySteer.chase(self, neighbors)
 
 
-## 맞은 적만 seconds초 멈추고 떨린다 (Smash식 개별 히트스톱). 더 긴 쪽 유지.
+## 맞은 적만 seconds초 멈추고 떨린다 (EnemyHalt.freeze, Smash식 개별 히트스톱). 더 긴 쪽 유지.
 func freeze(seconds: float) -> void:
-	if EnemyHalt.keeps_going(self):  # 우두머리 예고 중: 멈추지 않고 떨림만
-		EnemyHalt.shake(self, seconds)
-		return
-	var k := EnemyHalt.freeze_scale(self)  # 우두머리 0 (떨림만), 중간 우두머리 짧게
-	if k <= 0.0:
-		EnemyHalt.shake(self, seconds)
-		return
-	seconds *= k
-	if seconds > _freeze_left:
-		_freeze_total = seconds
-	_freeze_left = maxf(_freeze_left, seconds)
+	EnemyHalt.freeze(self, seconds)
 
 
-## 칼이 박힌 멈춤 (BladeBite): 적어도 seconds초 멈추고 (피해 멈춤이 더 길면 그쪽: 짧게 덮으면 정예가 일찍 풀려 다시 밀고 온다,
-## 한산 seed 11 접촉 패배) px만큼 고르게 떨다가, 풀리면 넉백·날리기가 이어진다.
+## 칼이 박힌 멈춤 (EnemyHalt.bite, BladeBite): 적어도 seconds초 멈추고 px만큼 고르게 떨다가, 풀리면 넉백·날리기가 이어진다.
 func bite(seconds: float, px: float) -> void:
-	freeze(seconds)
-	if _freeze_left > 0.0:
-		_bite_px = px
+	EnemyHalt.bite(self, seconds, px)
 
 
-## 기술이 거는 붙잡기 (광개토 내려앉기 등): 잡몹은 멈춤 그대로, 우두머리급은 기절 규칙으로 (EnemyStatus: 짧게·점점 짧게·휘청 게이지).
+## 기술이 거는 붙잡기 (EnemyHalt.hold): 잡몹은 멈춤 그대로, 우두머리급은 기절 규칙으로.
 func hold(seconds: float) -> void:
-	if CritterSwat.is_boss_tier(self) or (data and data.is_elite):
-		EnemyStatus.stun(self, seconds)
-	else:
-		freeze(seconds)
+	EnemyHalt.hold(self, seconds)
 
 
 func is_frozen() -> bool:
@@ -250,6 +214,8 @@ func _physics_process(delta: float) -> void:
 	EnemyLeap.tick(self, delta); LockCue.tick(self)  # 따라오던 공격이 굳는 순간의 딱 · 솟기·뛰기: 숨은 몸(그림자)이 영웅을 따라감, 예고가 끝나면 원래대로
 	if _freeze_left > 0.0:
 		EnemyHalt.tick_freeze(self, delta)  # 멈춤 떨림
+		if charge_run:
+			charge_run.hold(self)
 		return
 	var busy := false
 	_shake_left = maxf(_shake_left - delta, 0.0)
@@ -267,6 +233,8 @@ func _physics_process(delta: float) -> void:
 		EnemyAura.tick(self)  # 깃발·북잡이: 둘레 아군 빠르게, 먹물 장판
 	if AirJuggle.tick(self, delta) or _stun_left > 0.0 or (reaction and reaction.is_down()):  # 띄워진 공중(AirJuggle, 먼저 굴림)·기절·넘어짐 (B8)
 		_stun_left = maxf(_stun_left - delta, 0.0)
+		if charge_run:
+			charge_run.halted(self)
 		EnemyHalt.drift(self, delta)
 		_ice_chase = Vector2.ZERO  # 깨어나면 멈춘 데서 (얼음)
 		return
@@ -284,15 +252,21 @@ func _physics_process(delta: float) -> void:
 			EnemyActions.on_windup(self)  # 예고 소리 (E1) + 함께 터질 표시 (BossMark) + 지옥 늦춤·틀기 차례
 		if r != EnemyAttack.Result.NONE:
 			EnemyActions.on_attack_result(self, r)
+		if charge_run:
+			charge_run.tick(self, delta)
 		busy = attack.is_busy()
+		if busy or _tell_shown:
+			queue_redraw()  # 끝난 틀에 한 번 더: 빈틈 소용돌이가 다음에 맞을 때까지 남았다 (12-29)
+		_tell_shown = busy
 		if busy:
-			queue_redraw()
 			if data and data.is_boss:
 				BossHell.windup_tick(self)  # 지옥 방향 틀기 (정해 둔 차례만)
 			if brain:
 				brain.revealed = true  # 숨은 채로 치지 않는다 (예고는 늘 보이게, Codex de7556d)
-	_melee_context()
+	EnemyMeleeContext.apply(self)  # 근접 똑똑하게 (난이도·쿨다운·영웅 속도를 두뇌·공격에)
 	var chase := EnemySteer.busy(self) if busy else compute_velocity(EnemySteer.peers(get_tree()))
+	var plan := chase  # 제 걸음 (TellDrift: 여기서 벗어난 만큼이 밀린 것)
+	var was := global_position
 	if brain:
 		brain.tick_sweep(delta)
 		var hop_to := Vector2.ZERO  # 뛰는 꼴만 방향을 셈 (대형 자리 셈이 무거움, tick_hop은 다른 꼴이면 보지 않음)
@@ -322,6 +296,8 @@ func _physics_process(delta: float) -> void:
 	knockback = knockback.move_toward(Vector2.ZERO, knockback.length() * knockback_damping * (react.knock_damping_mult if react else 1.0) * IceSlide.knock_damping(ice) * delta + 1.0)
 	move_and_slide()
 	WalkArea.keep_enemy(self)  # 밀려나도 걸을 수 있는 곳 안
+	if busy:
+		TellDrift.note(self, global_position - was, plan * delta)
 	EnemySteer.note_obstacle(self)
 	unstick.tick(self, delta, want)
 	if _flash > 0.0:
@@ -367,23 +343,7 @@ func _exit_tree() -> void:
 
 
 func _on_died(_entity: Node) -> void:
-	if data and data.voice and not data.defeat_retreat:  # 우두머리 기합: 쓰러짐 (물러나는 장수는 죽는 소리 없음)
-		data.voice.say(self, &"death")
-	if attack:
-		attack.cancel()
-	if brain:
-		brain.forget()
-	remove_from_group(GROUP)
-	EnemySteer.roster += 1
-	remove_from_group(BOSS_GROUP)
-	ReviveSwirl.on_died(self); TroopFlinch.on_died(self)  # 신라 무당 둘레면 넋 소용돌이 · 끊김이 보이게: 받던 힘을 거두고 둘레 졸병이 움찔
-	AuraTricks.on_owner_died(self)  # 몰이꾼이면 흩어 둔 간격 되돌림
-	launch.drop_lift(true); AirJuggle.on_died(self)  # 끌려·띄워져 뜬 채 죽으면 바로 내려앉는다 (죽은 몸은 물리가 멈춰 떨어지지 못함, Codex e4ada372)
-	var posed := BossFall.start(self) or EnemyRetreat.begin(self) or EnemyFling.kill(self) or EnemyDeathPose.begin(self)  # 살아남은 장수는 물러나 흩어짐, 죽는 동작이 있으면 쓰러졌다 사라진다
-	Feedback.enemy_died(self, _last_hit_dir, _last_damage, posed)
-	killed.emit(self)
-	if not posed:
-		queue_free()
+	EnemyDeath.on_died(self)  # 처치 한 번의 일 (enemy.gd에서 나눔, 동작 같음)
 
 
 func _draw() -> void:

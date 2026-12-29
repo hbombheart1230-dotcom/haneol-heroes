@@ -98,7 +98,7 @@ static func lift(e: Enemy) -> float:
 	if s == null or s.style != EnemyAttackData.LeapStyle.JUMP or a == null or a.state != EnemyAttack.State.WINDUP:
 		return 0.0
 	var f := LeapFeelData.default()
-	var left := a.windup_left()
+	var left := LateStop.left(a)  # 지옥 늦춤: 꼭대기에서 멎었다 떨어짐
 	var lock := maxf(a.data.leap_lock, 0.01)
 	if left <= lock:
 		return f.jump_height * pow(left / lock, 2.0)  # 떨어짐 (끝에 빨라짐)
@@ -205,7 +205,7 @@ func _restore(landed: bool = false) -> void:
 		enemy.remove_meta(LEAP_GOAL)
 		if enemy.attack and enemy.attack.data and (style != EnemyAttackData.LeapStyle.JUMP or enemy.attack.data.leap_behind_px > 0.0):
 			puff(enemy)  # 나타나는 자리에 연기 (그림자 걸음)·흙 터짐 (땅굴). 뛰기는 착지 먼지가 따로
-			var own := landed and BossHitFx.found(enemy.data.attack_fx if enemy.data else null, BossElementFx.move_id(enemy.attack.data)) != null  # 제 맞는 순간 그림이 있으면 솟은 자리·지나온 길의 검은 금은 뺌 (묵포공 착지 30: 나뭇가지처럼 남던 것)
+			var own := landed and BossHitFx.found(enemy.data.attack_fx if enemy.data else null, BossElementFx.move_id(enemy.attack.data)) != null or landed and EliteBrush.slams(enemy, enemy.attack.data)  # 제 맞는 순간 그림이 있으면 솟은 자리·지나온 길의 검은 금은 뺌 (묵포공 착지 30: 나뭇가지처럼 남던 것)
 			if not own:
 				mark(enemy, enemy.attack.data)
 			if not own and _dig_from != Vector2.INF and enemy.get_parent():

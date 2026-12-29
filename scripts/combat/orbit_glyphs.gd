@@ -111,13 +111,12 @@ var _last_hit: Dictionary = {}
 
 ## 한 번 맞힘 (마지막 한 바퀴는 크게). 우두머리급이고 boss_soft면 피해만 (멈칫·경직·큰 멈춤 없음).
 func _hit(en: Enemy, now: float) -> bool:
-	var last := now + hit_interval > duration
-	if boss_soft and CritterSwat.is_boss_tier(en):
-		en.soft_hit = true
-		var ok := ctx.tick_hit(en, damage, false)
-		en.soft_hit = false
-		return ok
-	return ctx.tick_hit(en, damage, last)
+	var soft := boss_soft and CritterSwat.is_boss_tier(en)
+	if soft: en.soft_hit = true
+	var ok := ctx.tick_hit(en, damage, not soft and now + hit_interval > duration)
+	if soft: en.soft_hit = false
+	if ok: SjBand.struck(self, en)  # 닿은 쪽 글자가 밝고 커진다 (37)
+	return ok
 
 
 func _note_echo(en: Enemy, i: int) -> void:
@@ -226,14 +225,14 @@ func _physics_process(delta: float) -> void:
 				if not en.health.is_alive():
 					continue
 				var id := en.get_instance_id()
-				if now - float(_last_hit.get(id, -INF)) < hit_interval or (single and GlyphSingle.busy(self, id)) or ctx.out_of_sight(en):
+				if now - float(_last_hit.get(id, -INF)) < hit_interval or (single and GlyphSingle.busy(self, id)):
 					continue
 				_last_hit[id] = now
 				if _hit(en, now):
 					hits += 1
 					_note_echo(en, gi)
 		var core: Enemy = follow as Enemy if follow and is_instance_valid(follow) else null  # 적에게 씌운 고리 (세종 SkillAim): 가운데 그 적도 같은 간격으로 맞는다
-		if hit_core and core and core.health and core.health.is_alive() and not ctx.out_of_sight(core):
+		if hit_core and core and core.health and core.health.is_alive():
 			var cid := core.get_instance_id()
 			if now - float(_last_hit.get(cid, -INF)) >= hit_interval and not (single and GlyphSingle.busy(self, cid)):
 				_last_hit[cid] = now

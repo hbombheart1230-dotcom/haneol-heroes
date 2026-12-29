@@ -27,6 +27,8 @@ static func make(e: Enemy, a: PilsalStillAnswer) -> PilsalStillView:
 	v.z_as_relative = false
 	v.z_index = 7
 	e.get_parent().add_child(v)
+	if a.rule.gaze_time > 0.0:  # 지옥: 헤매던 눈길이 한 번 스쳐 지나간다
+		PilsalGaze.make(v, e, a.rule)
 	return v
 
 
@@ -37,7 +39,7 @@ func spotted() -> void:
 	_said = _t
 	var p := MetaRef.valid(boss.target) as Player if is_instance_valid(boss) else null
 	if p and Feedback.instance and Feedback.instance.fx:
-		Feedback.instance.fx.add_label(p.global_position + Vector2(0, -90), "들켰다", Color(0.95, 0.9, 0.82))
+		PilsalWhy.word(Feedback.instance.fx, p.global_position + Vector2(0, -90), "들켰다", Color(0.95, 0.9, 0.82))
 
 
 func release(cut: bool) -> void:

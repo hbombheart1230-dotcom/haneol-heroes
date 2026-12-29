@@ -56,7 +56,7 @@ static func lines(s: CounterSlashSkill, ctx: SkillContext, dmg: int, lead: float
 				return
 			var reach := s.radius + s.ring_edge_px
 			var half := deg_to_rad(s.cone_deg) * 0.5 + 0.15
-			for en in StrongestFoe.in_sight(ctx.enemies_in_radius(mid, ray.length())):
+			for en in ctx.enemies_in_radius(mid, ray.length()):
 				if absf((en.global_position - mid).cross(ray.normalized())) > w * 1.2 + SkillContext.edge_of(en):
 					continue
 				var off := en.global_position - c  # 그림 끝 = 맞는 끝: 부채 안(닿는 끝까지)만 (32 판정 줄 줄임)
@@ -84,6 +84,9 @@ static func wave_back(s: PadoSkill, ctx: SkillContext, a: Vector2, b: Vector2, h
 
 ## 칼바람 완성: 막타의 한 획 직전에 가는 획이 반대쪽에서 먼저 스치고 (작은 것 → 하나), 막타 획은 천천히 마른다. 그림만 (먼저 스치는 초승달의 피해는 BladeStormSkill._pre_cut).
 static func storm(s: BladeStormSkill, ctx: SkillContext, center: Vector2, dir: Vector2, hit_in: float) -> void:
+	if YiFinalWave.on(s):
+		YiFinalWave.finale(ctx, s, center, dir, hit_in, true)
+		return
 	if s.look.crescent:
 		YiCrescentFx.grand_last(ctx, s, center, dir, hit_in)
 		return

@@ -20,3 +20,10 @@ still_fall = 0.45
 still_snow = ExtResource("2_snow")
 hint = "손을 떼고 가만히 있어라"
 hint_times = 99
+hard_set = {
+&"still_sec": 1.8
+}
+hell_set = {
+&"gaze_time": 0.55,
+&"still_sec": 1.8
+}

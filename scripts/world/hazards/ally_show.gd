@@ -12,10 +12,7 @@ enum Part { ALL, HULL, FIRE }
 ## 서로 가리키면 순환 타입 참조가 되어 내보낸 빌드에서 스크립트가 깨진다 (20.2 boss_break 사고, 12-15 Codex build205).
 const SHIP_PAINTER := "res://scripts/world/hazards/ally_ship_painter.gd"
 const DRAGON_PAINTER := "res://scripts/world/hazards/ally_dragon_painter.gd"
-## 판이 움직이는 장면 (12-16): 삼족오 / 고구려 원군 — paint·tick·begin을 가진다.
-const ACT_PAINTERS := {AllyShowData.Kind.CROW: "res://scripts/world/hazards/set_piece_crow.gd",
-	AllyShowData.Kind.HOST: "res://scripts/world/hazards/set_piece_host.gd"}
-## 다른 장면 (배·화살·용·나비 …)에 act가 있으면: 그림은 그대로, 판을 움직이는 공통 박자 (set_piece_beats.gd).
+## 장면 (배·화살·용·나비 …)에 act가 있으면: 그림은 그대로, 판을 움직이는 공통 박자 (set_piece_beats.gd).
 const BEATS := "res://scripts/world/hazards/set_piece_beats.gd"
 
 var data: AllyShowData
@@ -45,10 +42,11 @@ var _cv: CanvasItem = self
 var _lp: AllyLookPaint
 ## 역사 장면의 순간 겹 (data.moment가 있을 때만).
 var _moment: SetPieceMoment
-## 공통 박자 (data.act가 있고 CROW·HOST가 아닐 때만).
+## 공통 박자 (data.act가 있을 때만).
 var _beats: Node2D
 ## 소리·진동 박자 (data.sound가 있을 때만).
 var _sound: SetPieceSound
+var _warm: int = 3
 
 
 func _init(d: AllyShowData, owner_event: BattleEvent) -> void:
@@ -59,13 +57,13 @@ func _init(d: AllyShowData, owner_event: BattleEvent) -> void:
 	_after = AllyShowPlan.after_window(d, _half_run())
 	z_as_relative = false
 	z_index = Enemy.ai_data().telegraph_rim_z - 3  # 적 몸·영웅 효과 위, 적 빨강 예고 테(22)·접점 섬광(20) 아래 — 빨강 예고가 늘 읽히게
-	if d.kind == AllyShowData.Kind.SHIPS:
+	if d.scene:
+		_ships = load(d.scene.painter()).new(self)
+		_after = maxf(_after, d.scene.after_time())
+	elif d.kind == AllyShowData.Kind.SHIPS:
 		_ships = load(SHIP_PAINTER).new(self)
 	elif d.kind == AllyShowData.Kind.DRAGON:
 		_ships = load(DRAGON_PAINTER).new(self)
-	elif ACT_PAINTERS.has(d.kind) and d.act:
-		_ships = load(ACT_PAINTERS[d.kind]).new(self)
-		_after = maxf(_after, d.act.after_time)
 	if d.body_under:  # 무대(Arena) 안 사건 자리 그대로 z 0: 바닥 위, 적·영웅 몸 아래 (나무 순서)
 		_hull = Node2D.new()
 		_hull.name = "Hull"
@@ -82,7 +80,7 @@ func _init(d: AllyShowData, owner_event: BattleEvent) -> void:
 		_after = maxf(_after, mo.after_time())
 	if d.sound:
 		_sound = SetPieceSound.new(d.sound)
-	if d.act and not ACT_PAINTERS.has(d.kind):
+	if d.act:
 		_beats = load(BEATS).new(self, d.act)
 		add_child(_beats)
 		_after = maxf(_after, d.act.first_time + d.act.gust_time)
@@ -98,6 +96,17 @@ func active() -> bool:
 	return u != INF
 
 
+## 우두머리 필살 범위가 보이는 중인가 (SetPieceReds, 화면을 쓰는 장면만).
+func reds_big() -> bool:
+	var r := _ships.get(&"reds") as SetPieceReds if _ships else null
+	return r != null and r.big
+
+
+## 지금 화면 (흔들림 뺀).
+func view_now() -> Rect2:
+	return ev.host.view_rect() if ev and ev.host else _view
+
+
 ## 친 뒤 모습이 끝나기까지(초) (그리기 비용 도구가 잴 구간).
 func after_time() -> float:
 	return _after
@@ -110,6 +119,8 @@ func _physics_process(delta: float) -> void:
 	if ev.strikes != _seen_strikes:  # 친 순간을 먼저 (예고 끝과 같은 틱이어도 u = 0)
 		_seen_strikes = ev.strikes
 		u = 0.0
+		if data.scene and data.scene.hold > 0.0:  # 큰 타: 화면이 짧게 눌린다
+			GameTime.stop_world(get_tree(), data.scene.hold, 0.05, 0.0, false, 0.0, &"ally_wing")
 	elif ev.clock.warning():
 		u = ev.clock.warn_elapsed() - ev.data.warn_time
 	elif active():
@@ -120,11 +131,9 @@ func _physics_process(delta: float) -> void:
 		_sound.tick(u, Feedback.instance)
 	if _lp:
 		_lp.tick()
-	if _ships and active() and ACT_PAINTERS.has(data.kind):
-		_ships.call(&"tick", delta)
 	if _beats and active():
 		_beats.call(&"tick", delta)
-	if active() or was:
+	if active() or was or (_warm > 0 and data.scene):
 		stamps = 0  # 이 틱에 그릴 칸 (이 노드 + 몸 층)
 		queue_redraw()
 		if _hull:
@@ -140,7 +149,7 @@ func begin() -> void:
 		_moment.begin(ev.spots)
 	_seen_strikes = ev.strikes
 	u = -ev.data.warn_time  # 앞 모습(연기 등)이 남아 있어도 끊고 새 예고부터
-	if _ships and ACT_PAINTERS.has(data.kind):
+	if _ships and data.scene:
 		_ships.call(&"begin")
 	if _beats:
 		_beats.call(&"begin")
@@ -162,7 +171,16 @@ func begin() -> void:
 
 
 func _draw() -> void:
+	if _warm > 0 and data.scene:  # 판 시작 몇 틀: 안 보이는 한 점으로 그림을 미리 올린다
+		_warm -= 1
+		var dot := Rect2(global_transform.affine_inverse() * get_viewport_rect().get_center(), Vector2.ONE)
+		for tex in data.scene.warm_textures():
+			draw_texture_rect(tex, dot, false, Color(1, 1, 1, 0.004))
 	if not active() or _spots.is_empty() or data.atlas == null:
+		return
+	if data.scene:
+		_ships.call(&"paint", Part.FIRE if _hull else Part.ALL)
+		draws += 1
 		return
 	match data.kind:
 		AllyShowData.Kind.SHIPS:
@@ -173,9 +191,6 @@ func _draw() -> void:
 			_draw_rockets()
 		AllyShowData.Kind.DRAGON:
 			_ships.call(&"paint")
-		AllyShowData.Kind.CROW, AllyShowData.Kind.HOST:
-			if _ships:
-				_ships.call(&"paint")
 	if _lp:
 		_lp.draw_rings()
 	draws += 1

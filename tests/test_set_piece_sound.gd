@@ -71,15 +71,3 @@ func test_sound_plays_every_cue_once_through_a_piece() -> void:
 		u += 1.0 / 60.0
 	assert_int(snd.played).is_equal(s.cue_u.size() + s.patter_count)
 	assert_int(snd.buzzed).is_equal(1 + s.haptic_u.size())
-
-
-func test_arrow_rain_lands_in_waves_inside_the_warning() -> void:
-	for n: String in ["yodong_sukgun", "four_garrisons_pajeo"]:
-		var e := _ev(n)
-		var d := e.show
-		assert_bool(d.rain_waves).override_failure_message(n).is_true()
-		assert_float(d.act.first_time).override_failure_message("%s: 물결 길이" % n).is_between(1.2, 1.5)
-		assert_float(d.act.first_u + d.act.first_time).override_failure_message(n).is_less_equal(0.0)
-		# 가장 이른 물결의 화살도 예고가 시작된 뒤에 떠남 (조짐 북이 먼저)
-		assert_float(-d.act.first_u + d.fly_time + d.shot_stagger).override_failure_message(n).is_less(e.warn_time - 0.1)
-		assert_float(d.stuck_time).override_failure_message("%s: 앞 물결 화살이 정점까지 꽂혀 있게" % n).is_greater(-d.act.first_u)

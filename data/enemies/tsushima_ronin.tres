@@ -107,6 +107,7 @@ cooldown = 3.5
 recovery = 1.4
 bypass_cap = true
 draw_name = "발도 일섬"
+rest_after_rush = 2.0
 move_name = "발도"
 move_tag = &"칼4"
 live_anim = &"l1_attack"

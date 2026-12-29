@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## 부채 화살 (EnemyTraitData.FAN_SHOT, 메인 2026-12-03 원거리 견제 ③): 활 대장 이어 쏘기 마지막 발을 3발 ±15°로.
-## 보통 4물결부터·어려움 전 물결. 예고 줄도 같은 방향들 (RangedTelegraph), 쏘는 화살 수 = 줄 수.
+## 보통 5물결부터 (12-28: 중장이 4물결로 옮겨도 보통 중장은 예전처럼 곧은 화살)·어려움 전 물결. 예고 줄도 같은 방향들 (RangedTelegraph), 쏘는 화살 수 = 줄 수.
 
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 const CAPTAINS := ["khitan_bow_captain", "jurchen_bow_captain", "cc_hopper_captain"]
@@ -123,8 +123,8 @@ func _fan(d: EnemyData, level: int, wave: int) -> bool:
 func test_shipped_switches() -> void:
 	for id: String in CAPTAINS:
 		var d := load("res://data/enemies/%s.tres" % id) as EnemyData
-		assert_bool(_fan(d, 0, 3)).override_failure_message(id).is_false()
-		assert_bool(_fan(d, 0, 4)).override_failure_message(id).is_true()  # 보통 4물결부터
+		assert_bool(_fan(d, 0, 4)).override_failure_message(id).is_false()
+		assert_bool(_fan(d, 0, 5)).override_failure_message(id).is_true()  # 보통 5물결부터
 		assert_bool(_fan(d, 2, 1)).override_failure_message(id).is_true()  # 어려움 전 물결
 		var t: EnemyTraitData = d.traits.filter(func(x: EnemyTraitData) -> bool: return x.kind == EnemyTraitData.Kind.FAN_SHOT)[0]
 		assert_int(t.fan_count).is_less_equal(3)  # 읽힘: 부채는 3줄까지

@@ -38,7 +38,7 @@ static func begin(tree: SceneTree, p: Player) -> FoeSpaceTally:
 
 func _third() -> bool:
 	var sp := _p.get_parent().get_node_or_null("EnemySpawner") as EnemySpawner
-	return sp != null and sp.waves != null and sp.waves.index == 2 and sp.waves.phase == WaveRunner.Phase.RUN
+	return sp != null and sp.waves != null and sp.waves.is_elite_wave() and sp.waves.phase == WaveRunner.Phase.RUN
 
 
 func _on_damaged(_entity: Node, _type: int, _amount: int, _inc: int, _mult: float, applied: int) -> void:

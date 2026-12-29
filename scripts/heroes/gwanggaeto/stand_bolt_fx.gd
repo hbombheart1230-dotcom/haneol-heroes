@@ -6,7 +6,7 @@ extends Node2D
 
 const FRONT := 0.1   ## 몸 앞에 있는 시간 (초)
 const NARROW := 0.62  ## 벼락 기둥(변형)은 완성보다 좁은 한 줄로 서고, 굵기 대신 흰 심이 자란다
-const FADE := 0.14   ## 다 선 뒤 꺼지는 시간
+const FADE := 0.14   ## 다 선 뒤 끝에서부터 가늘어지며 꺼지는 시간 (셰이더와 같다)
 
 var foe: Enemy
 var wait := 0.0      ## 땅에 닿을 때까지 (초)
@@ -36,12 +36,21 @@ static func spawn(ctx: SkillContext, p_foe: Enemy, p_wait: float, p_stand: float
 	return s
 
 
-## 지금 기둥이 처음의 몇 배로 굵은가 (땅 빛과 돌이 자라는 몫. 변형의 기둥 그림은 굵기 대신 흰 심이 자란다).
+## 지금 기둥이 처음의 몇 배로 굵은가 (땅 빛이 자라는 몫. 변형의 기둥 그림은 굵기 대신 흰 심이 자란다).
 func swell() -> float:
 	return lerpf(1.0, grow, clampf((_t - wait) / maxf(stand, 0.01), 0.0, 1.0))
 
 
+## 싸움이 비고 패가 열렸다 (CastLife.settle): 아직 안 꽂혔으면 버리고, 서 있으면 멈춘 동안 마저 꺼진다.
+func run_out() -> void:
+	if _drawn:
+		process_mode = Node.PROCESS_MODE_ALWAYS
+	else:
+		queue_free()
+
+
 func _ready() -> void:
+	add_to_group(CastLife.RUN_OUT)
 	z_as_relative = false
 	var f := Feedback.instance
 	for front: bool in [false, true]:

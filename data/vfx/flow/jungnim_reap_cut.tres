@@ -22,3 +22,4 @@ leaf_px = 24.0
 leaf_fly = 130.0
 leaf_life = 0.7
 grove = ExtResource("grove")
+rough = 1.0

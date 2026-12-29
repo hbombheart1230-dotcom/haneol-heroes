@@ -6,9 +6,18 @@ extends RefCounted
 
 ## 대기(READY) 틱: 거리·쿨다운·동시 상한·박자·큰 한 방 미루기를 모두 지나면 true.
 static func may_start(a: EnemyAttack, self_pos: Vector2, player: Player) -> bool:
-	return player and not player.is_dead() and a._cooldown <= 0.0 and a.hold_left <= 0.0 \
-			and (a._chained or self_pos.distance_to(player.global_position) <= a.data.trigger_range + a._walkup()) \
-			and gates_open(a, self_pos)
+	if player == null or player.is_dead() or a._cooldown > 0.0 or a.hold_left > 0.0:
+		return false
+	var dist := self_pos.distance_to(player.global_position)
+	DrawnMoveDue.settle(a)
+	if DrawnMoveDue.waiting(a):  # 지옥 대장: 앞세울 큰 한 방이 시작 문을 잠깐 기다리는 중
+		if DrawnMoveDue.take(a, self_pos, dist):
+			return true
+		if DrawnMoveDue.waiting(a):
+			return false
+	if not ((a._chained or dist <= a.data.trigger_range + a._walkup()) and gates_open(a, self_pos)):
+		return false
+	return DrawnMoveDue.take(a, self_pos, dist) or not DrawnMoveDue.waiting(a)  # 지옥 대장: 오래 안 나온 뽑힌 기술 먼저
 
 
 ## 거리·쿨다운 말고 모든 시작 문 (틱 밖 시작 — 맞춰 덤비기 SYNC·끝 자리 내려치기 DASH_END — 도 여기를 지난다, 12-20:
@@ -40,6 +49,9 @@ static func begin(a: EnemyAttack, self_pos: Vector2, player: Player) -> bool:
 	a._chain_hit = a._chained
 	if not a._chain_hit and BossPatternPicker.is_head(a, a.data):
 		a.set_meta(BossPatternPicker.HEAD, a.data)  # 이번 공격의 첫 타 (다음 고르기가 본다)
+	DrawnMoveDue.note(a)
+	if not a._chain_hit:
+		FoeHuntControl.note(a)  # 적장 사냥: 제어 기술이 잇따르지 않게
 	a._chained = false
 	a.first_shot_free = false  # 첫 예고에만 박자를 건너뛴다
 	if a.guard_next:
@@ -91,6 +103,8 @@ static func _aim(a: EnemyAttack, self_pos: Vector2, player: Player, w: float, tu
 	a.walkup_px = clampf(self_pos.distance_to(player.global_position) - a.data.trigger_range, 0.0, a._walkup())
 	if a.walkup_px > 0.0 and a.ai:  # 걸어서 시작했으면 한 걸음 더 들어가 친다 (영웅이 예고 끝이 아니라 안쪽에)
 		a.walkup_px += a.ai.walkup_depth
+	if a.walkup_px <= 0.0:
+		a.walkup_px = -a.data.give_ground(self_pos.distance_to(player.global_position))  # 너무 붙었다: 한 걸음 물러나며 벤다 (고침은 BossFrameRead.aim도)
 	var to_p := a.target_point - self_pos
 	a.aim_dir = to_p.normalized() if to_p.length_squared() > 0.01 else Vector2.DOWN
 	if turn_from != Vector2.ZERO:  # 만주 말 돌진: 영웅 쪽으로 chain_turn_max_deg까지만 꺾는다
@@ -128,7 +142,7 @@ static func strike_left(a: EnemyAttack) -> float:
 
 ## 예고가 다 찼다: 치고(사격은 FIRED) 경직으로. 반환 = 이번 타 결과.
 static func land(a: EnemyAttack, player: Player) -> EnemyAttack.Result:
-	var r := EnemyAttack.Result.FIRED if a.is_shoot() else a.strike(player)
+	var r := EnemyAttack.Result.FIRED if a.is_shoot() else (EnemyAttack.Result.LAUNCHED if ChargeRun.deferred(a) else a.strike(player))
 	a.last_hit = r == EnemyAttack.Result.HIT
 	a._end_windup()
 	a.state = EnemyAttack.State.RECOVER
@@ -150,9 +164,22 @@ static func land(a: EnemyAttack, player: Player) -> EnemyAttack.Result:
 	a._since_strike = 0.0
 	if a.basic:
 		a.basic.on_strike(a.age)
-	a.strikes += 1  # 친 횟수는 BossFrame 쉼이 본다
-	a.last_kind = BossPatternPicker.shape_of(a.data)
-	a.last_struck = a.data
 	if a.data.reuse_after > 0.0:  # 다시 쓰기 기다림 (열쇠는 기술 이름 — 이름 하나에 기다림 하나, 기다림이 있는 수가 칠 때만 적는다)
 		a.used_at[BossPatternPicker.key_of(a.data)] = a.age
+	a.last_kind = BossPatternPicker.shape_of(a.data)
+	a.last_struck = a.data
+	if r != EnemyAttack.Result.LAUNCHED:
+		a.strikes += 1  # 친 횟수는 BossFrame 쉼이 본다 (달리는 돌진은 닿거나 끝날 때, settle_run)
 	return r
+
+
+## 달리던 돌진이 닿았거나 끝났다 (ChargeRun): 빗나간 셈으로 잡아 둔 회복·이어치기를 결과에 맞춘다. 시계는 예고 끝부터.
+static func settle_run(a: EnemyAttack, r: EnemyAttack.Result) -> void:
+	if r == EnemyAttack.Result.HIT:
+		a.last_hit = true
+		a._recover_total = a.data.recovery
+		a._timer = maxf(a.data.recovery - a._since_strike, 0.02)
+		if a.data.follow_if_evaded:
+			a._skip_follow = true
+			a._cooldown = maxf(a.data.cooldown - a._since_strike, 0.0)
+	a.strikes += 1

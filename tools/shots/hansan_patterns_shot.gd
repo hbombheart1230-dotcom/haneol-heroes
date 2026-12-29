@@ -38,7 +38,7 @@ func _run() -> void:
 	await _wait(3.2)
 	player.grant_invulnerability(999.0)
 	# 1. 중간 우두머리 무리 (3물결 자리): 셋이 한꺼번에, 동시 예고 최대 둘
-	var group: Array = (spawner.waves.data.waves[2] as WaveData).elite_group
+	var group: Array = (spawner.waves.data.waves[FoeHuntPlan.mid_wave(spawner.waves.data)] as WaveData).elite_group
 	var mids: Array = []
 	for i in group.size():
 		mids.append(spawner.spawn_elite(player.global_position + Vector2(-200 + 200 * i, -260), group[i]))

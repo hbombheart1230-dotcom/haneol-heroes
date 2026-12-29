@@ -24,6 +24,10 @@ var _hop_up := 0.0  # 지난 틱의 솟은 높이 (hop)
 ## 큰 한 방의 몸 (HeroKnockPose)과 누운 몸이 안 잘리게 넓힌 화면.
 var _knock_pose := HeroKnockPose.new()
 var _wide := false
+var blade_face := Vector2.ZERO  ## 0이 아니면 몸이 바로 이쪽 (YiBladeTurn)
+var _flew := false   # 지난 틀에 누운·재주넘는 몸이었다 (knock)
+var _wide_left := 0.0  # 넓은 채로 둘 남은 초 (Live3DHeroData.wide_hold)
+var _bowed := false  # 맞아서 굽히는 중 (pose_body): 내려앉은 치마가 화면 아래 끝에 잘리지 않게 넓혀 둔다
 var _hit_flash := HeroHitFlash.new()
 
 
@@ -65,6 +69,9 @@ func _attach_live(h: HeroData) -> void:
 	StrokeReveal.register(h)  # 붓 획 그어짐 (heroes 영웅의 그림 조각, 12-16 '가')
 	ImpactExtras.attach(player)  # 기술 쓸 때 앞쪽 먹 물보라 (12-16 '라')
 	_wide = false
+	_bowed = false
+	_flew = false
+	_wide_left = 0.0
 	if rig:
 		rig.queue_free()
 		rig = null
@@ -160,7 +167,12 @@ func _update_sprite(delta: float) -> void:
 		seek = frame_time(cur, hold)  # 내닫기 자세: 구운 칸과 같은 시각에 멈춤 (speed_scale 0)
 	var kd := HeroKnockPoseData.get_default()
 	var flying := knock_posed() and _knock_pose.update(player.knock, kd)
-	_widen(flying)
+	_wide_left = live.wide_hold if flying or _bowed else maxf(_wide_left - delta, 0.0)
+	if _flew and not flying and not _bowed:  # 화면은 아직 넓어도 누운 자세는 바로 푼다
+		rig.set_flip(0.0, 0.0)
+		rig.set_body(Vector2.ZERO, 0.0, 0.0, 0.0)
+	_flew = flying
+	_widen(flying or _bowed or _wide_left > 0.0)
 	if flying:
 		rig.set_flip(_knock_pose.flip, kd.waist)
 		rig.set_body(Vector2.ZERO, 0.0, _knock_pose.bend, 0.0, _knock_pose.spread)
@@ -170,10 +182,19 @@ func _update_sprite(delta: float) -> void:
 		if _blend:
 			_blend.visible = false  # 2D 겹침 그림은 끈다 (아래와 같은 까닭)
 		return
-	rig.set_facing(_shown_facing if _shown_facing.length_squared() > 0.0001 else player.facing, delta)  # 칠 때 적 보기 (FaceTarget, 부모가 돌린 그림 방향)
-	rig.play_body(cur, restart, seek, speed)
+	if blade_face != Vector2.ZERO:
+		rig.set_facing(blade_face, 10.0)  # 칼바람 막타: 칼과 획이 함께 도는 각 (YiBladeTurn)
+	else:
+		rig.set_facing(_shown_facing if _shown_facing.length_squared() > 0.0001 else player.facing, delta)  # 칠 때 적 보기 (FaceTarget, 부모가 돌린 그림 방향)
+	var key := cur
+	if rig_alias and cur == _oneshot and cur.begins_with("attack") and rig.has_anim("storm1"):
+		key = "storm" + ("1" if cur == "attack" else cur.trim_prefix("attack"))
+		var own := String(get_meta(BodyMotion.META_RIG, ""))
+		if own != "" and rig.has_anim(own):
+			key = own
+	rig.play_body(key, restart, seek, speed)
 	_update_upper(delta, cur)
-	_hop(cur)
+	_hop(cur, key)
 	if _blend:  # 2D 겹침 그림(AnimBlend)은 끈다: 3D가 진짜로 섞고, 찍어 둔 칸이 살아 있는 화면이라 겹쳐 보인다
 		_blend.visible = false
 
@@ -200,6 +221,10 @@ func _widen(on: bool) -> void:
 ## 맞는 순간의 작은 몸짓 (HeroCcReact): 온몸 기울기(화면 쪽 × 라디안) + 윗몸을 look 쪽으로 돌리기·허리 접기·무릎 꺾기 (라디안).
 func pose_body(tilt: Vector2, look: Vector2, twist: float, bend: float, knee: float) -> void:
 	if rig:
+		_bowed = tilt != Vector2.ZERO or twist != 0.0 or bend != 0.0 or knee != 0.0
+		if _bowed:  # 굽힌 바로 그 틀부터 (되돌리는 것은 _update_sprite)
+			_widen(true)
+			rig.set_flip(0.0, 0.0)  # 재주넘다 바로 맞으면 넓힌 채라 _widen이 지우지 않는다
 		rig.set_body(tilt, twist * (rig.turn_toward(look) if look != Vector2.ZERO else 0.0), bend, knee)
 
 
@@ -224,9 +249,9 @@ func oneshot_time() -> float:
 
 
 ## 솟았다 내려찍기 (clip "hop", 순신 3타 12-24): 그림만 위로, 그림자는 땅에. 땅에 닿는 순간 = 맞는 순간, 몸이 한 번 눌린다 (착지 눌림).
-func _hop(cur: String) -> void:
+func _hop(cur: String, key: String) -> void:
 	var up := 0.0
-	var pts: Array = live.clip(cur).get("hop", []) if cur == _oneshot and _oneshot_left > 0.0 else []
+	var pts: Array = live.clip(key if key == String(get_meta(BodyMotion.META_RIG, "")) else cur).get("hop", []) if cur == _oneshot and _oneshot_left > 0.0 else []
 	if pts.size() >= 2:
 		var from := frame_time(_oneshot, _oneshot_from)
 		var t := oneshot_time()

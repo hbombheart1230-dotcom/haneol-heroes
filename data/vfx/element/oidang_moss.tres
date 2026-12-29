@@ -8,9 +8,12 @@
 ; 색 = 먹 + 탁한 올리브 (#0E100B~#CCCEAC) — 사임당 초충도 맑은 풀빛·보라·빨강 없음.
 ; 정예·중장 (12-22): 원소 없는 사임당 장 정예·중장 벌(garden_fx·garden_mid_fx, stage_element)이 이 판 무대 원소로 이 벌을 빌린다 — 정원 아틀라스 조각(초승달·터짐·띠·착지 기운)을 이끼 초승달·이끼 터짐·이끼 띠·이끼 고리로. 대장은 이 조각을 안 쓰니 대장 그대로. 등급은 틀(정예 1·중장 2, 어려움 +1)이 낮춘다.
 
+[ext_resource type="Resource" path="res://data/vfx/element/elite/chochungdo.tres" id="elite"]
+[ext_resource type="Resource" path="res://data/vfx/band/oidang.tres" id="stage_band"]
 [ext_resource type="Script" path="res://scripts/data/boss_element_set.gd" id="1_set"]
 [ext_resource type="Resource" path="res://data/vfx/ramp/element_moss.tres" id="r_move"]
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
+[ext_resource type="Script" path="res://scripts/data/outburst_data.gd" id="9_out"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="3_vfx"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/oidang/moss/moss_band.png" id="t_band"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/oidang/moss/moss_burst.png" id="t_burst"]
@@ -22,6 +25,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/oidang/moss/moss_spray.png" id="t_dust"]
 
 [ext_resource type="Resource" path="res://data/vfx/element/frenzy/oidang.tres" id="frenzy_el"]
+[ext_resource type="Resource" path="res://data/vfx/flow/elite_moss_palette.tres" id="hit_tone"]
 
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
@@ -97,6 +101,36 @@ dust_size = Vector2(70, 22)
 dust_by_tier = PackedInt32Array(6, 6, 8, 10, 12)
 dust_tint = Color(0.6, 0.66, 0.42, 0.9)
 
+[sub_resource type="Resource" id="Bump"]
+; 배 튕기기 (33): 배에 밀린 이끼가 몸 밖으로 쓸려 나가고 바닥 흙먼지가 인다. 다른 둘레 공격은 제 그림이 있어 안 쓴다 (ring_moves).
+script = ExtResource("2_stroke")
+body_tex = ExtResource("t_band")
+width_px = 84.0
+radius_k = 0.7
+ring_span = Vector2(0.4, 1.0)
+sweep_k = 1.2
+vary = 0.2
+tail_w = 0.45
+tip_w = 0.3
+tint = Color(0.96, 0.96, 0.92, 0.95)
+grow = 1.15
+ring_under = true
+start_k = 0.75
+draw_on = 0.24
+hold = 0.02
+dry = 0.18
+travel = 0.8
+travel_time = 0.2
+travel_tail = 0.5
+thin_to = 0.7
+strokes_by_tier = PackedInt32Array(3, 3, 3, 4, 5)
+echo_delay = 0.1
+echo_width_k = 0.9
+dust_tex = ExtResource("t_dust")
+dust_size = Vector2(84, 30)
+dust_by_tier = PackedInt32Array(6, 6, 7, 8, 9)
+dust_tint = Color(0.62, 0.52, 0.36, 0.95)
+
 [sub_resource type="Resource" id="V_burst"]
 script = ExtResource("3_vfx")
 decal = ExtResource("t_burst")
@@ -136,20 +170,48 @@ paint_from = 0.0
 paint_out = false
 glow = 0.0
 
+[sub_resource type="Resource" id="ShrugSwarm"]
+; 욕심 떨치기 (33, 메인 12-28): 젖은 이끼 덩이와 물방울이 큰 몸 둘레 밖으로 튄다. 옷자락 위 획은 벌레로 읽혀 버렸다.
+script = ExtResource("9_out")
+look = 2
+lines = 32
+per_line = 3
+lag = 0.024
+stray = 0.2
+size = Vector2(26, 92)
+width_k = 0.6
+from_k = 1.0
+reach = Vector2(1.5, 2.5)
+past = 2.5
+lift = 150.0
+sag = 46.0
+fly = 0.36
+fade = 0.18
+head = 0.05
+curl = 0.0
+
 [resource]
 script = ExtResource("1_set")
+hit_tone = ExtResource("hit_tone")
+elite = ExtResource("elite")
 frenzy = ExtResource("frenzy_el")
 frenzy_ring = Color(0.66, 0.84, 0.34, 1)
 element = &"moss"
 quiet_windup = true
 pull = SubResource("Tongue")
 slam = SubResource("Spread")
+ring = SubResource("Bump")
+ring_moves = PackedStringArray("draw_belly_bump")
+shrug_swarm = SubResource("ShrugSwarm")
 gather = SubResource("Gather")
 gather_r = Vector2(150, 45)
 no_stroke = PackedStringArray("giant_leap", "beat_leap")
 art_own_colour = true
 art_layers = true
 move_ramp = ExtResource("r_move")
+tint_rest = true
+band = ExtResource("stage_band")
+snug = true
 ; 정예·중장 공용 기술 그림 시간 (12-22 효과 볼륨 3회차, &"" = 서랍 번호 없는 공격, 영웅 같은 단계 90~130% 목표 — 진하기 아닌 머무는 시간으로)
 move_time = {
 &"지2": 0.36,

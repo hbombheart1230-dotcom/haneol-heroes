@@ -1,7 +1,7 @@
 class_name SetPieceActData
 extends Resource
 ## 판이 움직이는 역사 장면 (12-16 "그림 휙 지나가는건 안된다"): 조짐 → 첫 타 → 큰 타 → 뒤끝, 박자마다 적이 하나씩 반응한다.
-## AllyShowData.act에 달린다 (kind CROW·HOST). 시간 u는 AllyShow와 같다 — 0 = 친 순간(큰 타, 피해는 BattleEvent가).
+## AllyShowData.act에 달린다. 시간 u는 AllyShow와 같다 — 0 = 친 순간(큰 타, 피해는 BattleEvent가).
 ## 반응 세기는 모두 SetPieceTrigger.share 몫(우두머리 0, 적장 절반)을 곱해 건다.
 
 ## 주 그림 (삼족오 / 깃발 줄), 조각 그림 (깃털 / 화살), 빛 (해 — 흰 먹 번짐), 고리 (빛 고리·돌풍), 자국 (바닥 먹), 등성이 (언덕 붓 획).
@@ -27,6 +27,8 @@ extends Resource
 @export_group("반응")
 ## 조짐: 적이 멈칫 (초).
 @export var omen_freeze: float = 1.0
+## 정예·적장의 멈칫 (초, 몫을 곱하기 전): 졸병만 길게 멈추는 장면에서 따로 둔다 (-1 = 졸병과 같음).
+@export var omen_commander: float = -1.0
 ## 첫 타에 넘어뜨리나 (졸개만 — 적장은 밀기만), 첫 타 밀림.
 @export var first_knock: bool = true
 @export var first_push: float = 160.0

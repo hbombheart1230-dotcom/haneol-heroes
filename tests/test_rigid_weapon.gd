@@ -122,7 +122,8 @@ func test_cut_gathers_the_bent_tip_into_one_point() -> void:
 ## 12-13 빈손 정예 6종: 다른 적의 칼·창을 오려(tools/bake/weapon_cut.gd) 손뼈에 소품으로 붙여 굽는다. 쌍칼은 두 손.
 func test_empty_handed_elites_bake_with_a_weapon_prop_on_the_hand() -> void:
 	var want := {"silla_elite_captain": 1, "yodong_elite_captain": 1, "tsushima_elite_captain": 1,
-		"ny_twin_blade": 2, "ny_fire_warrior": 1, "my_raid_warrior": 1}
+		"ny_twin_blade": 2, "ny_fire_warrior": 1, "my_raid_warrior": 1,
+		"gu_khitan_bow": 1, "fg_hunt_bowman": 1}
 	for id: String in want:
 		var job: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tools/bake/jobs/%s.json" % id))
 		var props: Array = job.get("prop", [])
@@ -132,6 +133,25 @@ func test_empty_handed_elites_bake_with_a_weapon_prop_on_the_hand() -> void:
 			assert_str(String(p["path"])).starts_with("res://assets/live3d/props/")  # 내보내는 폴더 (12-15: assets/models/*는 APK에 없음)
 			assert_bool(ResourceLoader.exists(String(p["path"]))).is_true()
 			assert_bool(String(p["bone"]) in ["RightHand", "LeftHand"]).is_true()
+
+
+## 활을 등에 멘 채 빈손으로 쏘던 궁수 둘 (12-29): 게임 모델의 왼손에 활이 붙어 있고, 활은 큰 그림을 끌고 오지 않는다.
+func test_two_bowmen_hold_a_bow_in_the_left_hand() -> void:
+	for id: String in ["gu_khitan_bow", "fg_hunt_bowman"]:
+		var m: Node = auto_free((load("res://assets/live3d/%s/model.scn" % id) as PackedScene).instantiate())
+		var att := m.find_children("*", "BoneAttachment3D", true, false)
+		assert_int(att.size()).override_failure_message(id).is_equal(1)
+		assert_str((att[0] as BoneAttachment3D).bone_name).is_equal("LeftHand")
+		var bow := att[0].find_child("Weapon", true, false) as MeshInstance3D
+		assert_object(bow).override_failure_message(id).is_not_null()
+		assert_int((bow.mesh.surface_get_material(0) as BaseMaterial3D).albedo_texture.get_width()).is_less_equal(64)
+
+
+## 이어진 덩어리가 상자 안에 온전히 들 때만 오린다 (활을 쥔 손가락은 남긴다).
+func test_cut_takes_only_islands_wholly_inside() -> void:
+	var v := PackedVector3Array([Vector3.ZERO, Vector3(0.1, 0, 0), Vector3(0, 0.1, 0), Vector3(0.05, 0, 0), Vector3(5, 0, 0), Vector3(0, 5, 0)])
+	var got: PackedByteArray = load("res://tools/bake/weapon_cut.gd").islands_inside(v, PackedInt32Array([0, 1, 2, 3, 4, 5]), [[-1, -1, -1, 1, 1, 1]])
+	assert_array(Array(got)).is_equal([1, 1, 1, 0, 0, 0])
 
 
 ## 두 손 무기 (12-13 묵포도 산적 다람쥐: 단검 둘): 굽기 작업의 "rigid"가 목록이면 실시간 설정은 비워 둔다 (pack_model이 묶어 저장).
@@ -171,3 +191,52 @@ func test_shaman_staff_is_bound_to_the_hand() -> void:
 
 func test_chieftain_mace_is_bound_to_the_hand() -> void:
 	assert_int(_bound_in_packed("jurchen_chieftain", "jurchen_chieftain")).is_greater(950)
+
+
+## 칸마다 무기 끝 쪽 (12-28): 정한 방향이 먼저, 안 정한 칸·설정 없는 동작은 그대로(0), 오른쪽 = 몸이 +Z를 볼 때 -X.
+func test_aim_dir_per_cell_and_direction() -> void:
+	var anim := {"aims": [null, [1, 0]], "aims_dirs": {"6": [null, [0, 0, 1]]}}
+	assert_vector(LevelWeapon.aim_dir(anim, 0, 0)).is_equal(Vector3.ZERO)
+	assert_vector(LevelWeapon.aim_dir(anim, 0, 1)).is_equal_approx(Vector3(0, 0, 1), Vector3.ONE * 0.001)
+	assert_vector(LevelWeapon.aim_dir(anim, 6, 1)).is_equal_approx(Vector3(-1, 0, 0), Vector3.ONE * 0.001)
+	assert_vector(LevelWeapon.aim_dir(anim, 0, 5)).is_equal(Vector3.ZERO)
+	assert_vector(LevelWeapon.aim_dir({}, 0, 0)).is_equal(Vector3.ZERO)
+
+
+## 12-29 "이 적들은 예비동작이 안 보여": 칼날이 골반·허벅지·덤 뼈에 묶여 팔만 올라가고 칼은 허리에 남던 넷 → 칼날·주먹이 손뼈에.
+## 하한 = 가공 때 캡슐 안 정점보다 조금 낮게. grow로 넓힌 정점은 세지 않는다.
+func test_noryang_and_ronin_swords_follow_the_hand() -> void:
+	for n: String in ["tsushima_ronin", "noryang_ninja"]:
+		assert_int(_bound_in_packed(n, n)).override_failure_message(n).is_greater(300)
+	assert_int(_bound_in_packed("myeong_ronin", "myeong_ronin", 0)).is_greater(300)  # 둘째 = 망토 자락
+	assert_int(_bound_in_packed("noryang_lantern", "noryang_lantern", 0)).is_greater(300)
+	assert_int(_bound_in_packed("noryang_lantern", "noryang_lantern", 1)).is_greater(3000)  # 등불은 왼손에
+
+
+## tear (12-29 등불 무사): 손에 묶은 것과 몸을 잇는 세모만 빠지고, 손·아래팔과 잇는 것과 나머지는 남는다.
+func test_tear_drops_only_triangles_between_the_held_thing_and_the_body() -> void:
+	var sel := PackedByteArray([1, 1, 1, 0, 0, 0])  # 0~2 든 것, 3 치마(뼈 1), 4 손목(뼈 2), 5 몸(뼈 1)
+	var bones := PackedInt32Array([0, 0, 0, 1, 2, 1])
+	var weights := PackedFloat32Array([1, 1, 1, 1, 1, 1])
+	var idx := PackedInt32Array([0, 1, 2, 1, 2, 3, 0, 1, 4, 3, 5, 5])
+	var left := RigidWeapon.tear(idx, sel, bones, weights, PackedByteArray([1, 0, 1]))
+	assert_array(Array(left)).is_equal([0, 1, 2, 0, 1, 4, 3, 5, 5])
+
+
+## 12-29 쌍칼 조장: 왼칼 소품이 손에서 0.6 m 떨어져 떠 있었다 → 작업의 pos·rot대로, 두 칼자루가 같은 만큼 손 가까이.
+func test_twin_blade_left_katana_sits_in_the_left_hand() -> void:
+	var model: Node = auto_free((load("res://assets/live3d/ny_twin_blade/model.scn") as PackedScene).instantiate())
+	var near := {}
+	for att: BoneAttachment3D in model.find_children("*", "BoneAttachment3D", true, false):
+		var mi := att.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+		var xf := Transform3D.IDENTITY
+		var at: Node = mi
+		while at != att:
+			xf = (at as Node3D).transform * xf
+			at = at.get_parent()
+		var best := INF
+		for v: Vector3 in mi.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			best = minf(best, (xf * v).length())
+		near[att.bone_name] = best
+	assert_float(near["RightHand"]).is_less(0.15)
+	assert_float(near["LeftHand"]).is_less(0.15)

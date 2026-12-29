@@ -43,6 +43,14 @@ func hit(dir: Vector2, row: HitLeanRow, big: bool, k: float, down: bool, d: HitL
 	_t = 0.0
 
 
+## 네 발 몸: 온몸은 안 기운다. big이 아니면 발도 안 옮긴다 (이번 타에).
+func plant(big: bool) -> void:
+	body = 0.0
+	if not big:
+		_from_step = Vector2.ZERO
+		_peak_step = Vector2.ZERO
+
+
 func tick(delta: float) -> void:
 	_t += delta
 

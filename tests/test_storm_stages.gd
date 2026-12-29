@@ -15,8 +15,8 @@ func after_test() -> void:
 
 func _def() -> BladeStormSkill:
 	var d := BladeStormSkill.new()
-	d.stage_reach = PackedFloat32Array([261, 300, 345, 395, 450])
-	d.stage_deg = PackedFloat32Array([200, 180, 160, 145, 130])
+	d.stage_reach = PackedFloat32Array([360, 400, 445, 490, 540])
+	d.stage_deg = PackedFloat32Array([100, 95, 90, 86, 82])
 	return d
 
 
@@ -54,15 +54,19 @@ func test_damage_fill_by_wide_stage() -> void:
 		assert_int(c.max_damage).is_equal(roundi(200 * want[stage]))
 	var done := _def()
 	done.max_damage = 200
+	done.side_cuts = 8  # 변형을 고른 뒤
 	done.stage_dmg_k = PackedFloat32Array(want)
 	done.done_dmg_k = 1.1
 	done.vfx_level = SkillRows.level_for(SkillRows.full(), SkillRows.full())
 	assert_int(BladeStormStages.apply(done).max_damage).is_equal(220)
+	done.side_cuts = 0  # 다 찼지만 변형을 고르기 전: 장 수의 몫 그대로
+	assert_int(BladeStormStages.apply(done).max_damage).is_equal(roundi(200 * want[SkillRows.full()]))
 
 
 func test_crowd_fill_only_when_done_and_only_soldiers() -> void:
 	var d := _def()
 	d.done_crowd_k = 1.08
+	d.side_cuts = 8
 	d.vfx_level = SkillRows.level_for(SkillRows.full(), SkillRows.full())
 	var c := BladeStormStages.apply(d)
 	assert_float(c.crowd_k).is_equal_approx(1.08, 0.001)
@@ -86,3 +90,50 @@ func test_side_cuts_stop_at_340_even_when_the_fan_reaches_further() -> void:
 	assert_float(d.side_reach_max).is_equal(340.0)
 	d.radius = 450.0
 	assert_float(d._side_look().radius).is_equal_approx(340.0 * d.side_out, 0.01)
+
+
+## 영웅 자료 (사용자 12-28 "각도 좁아지고 앞으로 길어지기, 옆으로 넓어지는 게 아니다"): 앞 길이 360 → 540, 각 100 → 61. 끝 줄의 옆 폭(현)은 다섯 단계 모두 같다 (5% 안).
+func test_hero_table_gets_longer_not_wider() -> void:
+	var d := (load("res://data/heroes/yi_sun_sin.tres") as HeroData).kit.charge as BladeStormSkill
+	assert_array(Array(d.stage_reach)).is_equal([360.0, 400.0, 445.0, 490.0, 540.0])
+	assert_array(Array(d.stage_deg)).is_equal([100.0, 87.0, 77.0, 68.0, 61.0])
+	assert_float(d.range_end).is_equal(540.0)
+	var w0 := 2.0 * d.stage_reach[0] * sin(deg_to_rad(d.stage_deg[0]) * 0.5)
+	for i in 5:
+		var w := 2.0 * d.stage_reach[i] * sin(deg_to_rad(d.stage_deg[i]) * 0.5)  # 끝의 옆 폭
+		assert_float(w / w0).override_failure_message("옆 폭 단계 %d" % i).is_between(0.95, 1.05)
+		if i > 0:
+			assert_float(d.stage_reach[i]).is_greater(d.stage_reach[i - 1])  # 앞 길이는 매 장 커진다
+			assert_float(d.stage_deg[i]).is_less(d.stage_deg[i - 1])
+
+
+## 줄은 넓게 한 장마다 하나 더 (5 → 9), 줄의 옆 폭은 장 수와 상관없이 같고 띠 두께는 px (닿는 끝을 안 따라가 ×1.15 안).
+func test_rows_add_one_per_stage_with_the_same_width_and_px_thickness() -> void:
+	var base := (load("res://data/heroes/yi_sun_sin.tres") as HeroData).kit.charge as BladeStormSkill
+	var first := 0.0
+	var thick0 := 0.0
+	for stage in 5:
+		var d := base.duplicate() as BladeStormSkill
+		d.vfx_level = SkillRows.level_for(stage, 0)
+		var c := BladeStormStages.apply(d)
+		var l := c.look.crescent
+		var r := YiCrescentFx.rows(c, 18)
+		assert_int(r).is_equal(5 + mini(stage, SkillRows.full()) if stage < SkillRows.full() else r)  # 완성 칸은 다 찬 줄 수
+		var row := YiCrescentFx._row(c, l, Vector2.ZERO, Vector2.RIGHT, r - 1, r)
+		var chord: float = (row[0] - row[1]).length()
+		if stage == 0:
+			first = chord
+			thick0 = row[2]
+		assert_float(chord / first).override_failure_message("끝 줄 옆 폭 단계 %d" % stage).is_between(0.95, 1.06)
+		assert_float(row[2] / thick0).override_failure_message("띠 두께 단계 %d" % stage).is_between(0.99, 1.16)
+		assert_float(row[2]).is_between(95.0, 120.0)  # 맨 앞 줄 100px × 장 ×1.15까지
+
+
+## 옆 칼질은 가장 좁은 부채 (82도) 안에 든다.
+func test_side_cuts_stay_inside_the_narrowest_fan() -> void:
+	var d := BladeStormSkill.new()
+	d.side_cuts = 2
+	d.cone_deg = 82.0
+	for k in 1:
+		var a := d.side_dir(Vector2.RIGHT, k)
+		assert_float(absf(rad_to_deg(a.angle())) + d.side_deg * 0.5).is_less_equal(41.0 + 0.01)

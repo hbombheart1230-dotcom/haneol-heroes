@@ -85,6 +85,7 @@ static func spawn(c: SkillContext, a: Vector2, dir: Vector2, length: float, w: f
 	s._foe = p[1]
 	s._pos = a
 	s.z_index = 3
+	TickDelay.hold(s, c.player.get_parent())
 	c.player.get_parent().add_child(s)
 	return s
 
@@ -133,7 +134,7 @@ func _slash() -> void:
 	var side := _dir.orthogonal() * 85.0
 	if skill != null and skill.brush_swing and skill.vfx_impact and skill.vfx_impact.strip:
 		YiSwingStroke.paint(ctx, skill.brush_swing, skill.vfx_impact.strip, c - side, c + side, 120.0, 1.3)  # 분신 키만큼 넓게, 끝에서 또렷하게
-	for en in StrongestFoe.in_sight(ctx.enemies_in_radius(c, 90.0)):
+	for en in ctx.enemies_in_radius(c, 90.0):
 		if en.health.is_alive():
 			var k := (skill.shade_strong_k if skill != null and skill.shade_strong_k > 0.0 else STRONG_K) if en == _foe and StrongestFoe.rank(en) >= 1 else (skill.shade_crowd_k if skill != null else 1.0)
 			ctx.hit(en, maxi(roundi(dmg * k), 1))

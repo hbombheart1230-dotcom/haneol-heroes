@@ -6,8 +6,10 @@ extends "res://tools/sim/game_autopilot.gd"
 ## HH_HR_HITS=<씨앗>: 다 익힌 영웅은 15초에 한 번도 안 맞을 만큼 세서, 막기를 빼고 불규칙한 때(0.8~2.8초)에 가장 가까운 적의 타를 넣는다
 ##   (진짜 맞는 길 Player.apply_hit, 넷에 하나는 큰 맞음; 무적이면 게임 규칙대로 안 맞고 다음 틀에 다시). 때는 씨앗이 정해 찍는 사람도 모른다.
 ## HH_HR_FAST=1: 무적이 끝나는 대로 바로 또 (1초에 두 번 남짓, 규칙에서 가장 잦은 맞음 — 지옥처럼 몰아 맞는 장면).
+## HH_HR_LONG=<초>: 영상이 끝난 뒤에도 그리지 않고 이만큼까지 이어 돌며 기록만 남긴다 (칸 번호는 이어진다).
 ## 결과: <OUT>/clip/f_0000.png + times.txt (영상) · <OUT>/truth/hits.csv (맞은 칸·피해·원인) · draws.csv (칸마다 그리기 횟수)
 ##   · truth/h<번호>_<칸>.png (맞기 바로 앞 -1, 맞은 칸 0, 0.05·0.1·0.2·0.35초). truth는 영상에서 맞은 수를 센 뒤에 연다.
+##   · truth/tells.csv (칸마다 바닥 예고: 적 번호·이름·굵기 세기 near·테 진하기·영웅이 안인지·남은 초·달리는 중·영웅이 내닫는 중).
 
 const STEPS := [0, 3, 6, 12, 21]
 
@@ -19,11 +21,13 @@ var _done := false
 var _n := 0
 var _frame := 0
 var _main: Node
-var _hits := PackedStringArray(["frame,kind,amount,max,cause,enemy"])
+var _hits := PackedStringArray(["frame,kind,amount,max,cause,enemy,foe"])
 var _draws := PackedStringArray(["frame,draws"])
 var _want := {}  # 칸 → [이름, …]
 var _before: Image
 var _pend: Array = []
+var _tells := PackedStringArray(["frame,foe,id,near,alpha,inside,left,running,dashing"])
+var _long := 0
 var _hit_n := 0
 var _dice: RandomNumberGenerator
 var _next_hit := 0
@@ -40,6 +44,7 @@ func _initialize() -> void:
 	_out = a[0]
 	_wave_at = int(a[1]) if a.size() > 1 else 5
 	_secs = float(a[2]) if a.size() > 2 else 15.0
+	_long = int(float(OS.get_environment("HH_HR_LONG")) * 60.0)
 	for d in ["clip", "truth"]:
 		DirAccess.make_dir_recursive_absolute(_out.path_join(d))
 	RenderingServer.frame_post_draw.connect(_on_drawn)
@@ -118,18 +123,38 @@ func _on_hurt(kind: String, amount: int) -> void:
 	if _rec and not _done:
 		var p: Player = _main.player
 		var e := p.hit_log.src as Enemy if is_instance_valid(p.hit_log.src) else null
-		_pend.append("%s,%d,%d,%s,%s" % [kind, amount, p.health.max, p.hit_log.last, e.data.id if e and e.data else "-"])
+		_pend.append("%s,%d,%d,%s,%s,%d" % [kind, amount, p.health.max, p.hit_log.last, e.data.id if e and e.data else "-", e.get_instance_id() if e else 0])
 
 
 func _on_frame() -> void:
 	_film()
 	_frame += 1
-	RenderingServer.render_loop_enabled = _rec or _frame < 30
+	var film := _n < int(_secs * 60.0)
+	if _rec and not _done and not film:  # 영상 뒤: 기록만
+		_note_tells()
+		for x: String in _pend:
+			_hits.append("%d,%s" % [_n, x])
+		_pend.clear()
+		_n += 1
+		if _n >= _long:
+			_finish()
+	RenderingServer.render_loop_enabled = (_rec and film) or _frame < 30
+
+
+func _note_tells() -> void:
+	var p: Player = _main.player
+	for e: Enemy in _main.get_tree().get_nodes_in_group(Enemy.GROUP):
+		var rim := e.get_node_or_null(^"TelegraphRim") as CanvasItem
+		if rim == null or e.attack == null or e.attack.is_shoot() or not EnemyArt.telling(e):
+			continue
+		_tells.append("%d,%d,%s,%d,%.2f,%d,%.3f,%d,%d" % [_n, e.get_instance_id(), e.data.id, TellFirst.near(e), rim.modulate.a, int(e.attack.contains(p.global_position)),
+			minf(EnemyAttackPhase.strike_left(e.attack), 9.0), int(ChargeRun.running(e)), int(p.is_dashing())])
 
 
 func _on_drawn() -> void:
-	if not _rec or _done:
+	if not _rec or _done or _n >= int(_secs * 60.0):
 		return
+	_note_tells()
 	var img := root.get_texture().get_image()
 	img.convert(Image.FORMAT_RGB8)
 	for x: String in _pend:
@@ -147,18 +172,19 @@ func _on_drawn() -> void:
 	img.save_png("%s/clip/f_%04d.png" % [_out, _n])
 	_before = img
 	_n += 1
-	if _n >= int(_secs * 60.0):
+	if _n >= maxi(int(_secs * 60.0), _long):
 		_finish()
 
 
 func _finish() -> void:
 	_done = true
 	var times := PackedStringArray()
-	for i in _n:
+	for i in mini(_n, int(_secs * 60.0)):
 		times.append(str(roundi(i * 1000.0 / 60.0)))
 	_write("clip/times.txt", times)
 	_write("truth/hits.csv", _hits)
 	_write("truth/draws.csv", _draws)
+	_write("truth/tells.csv", _tells)
 	GameTime.film_ms = -1
 	BossSim.reset_globals()
 	if current_scene:

@@ -61,13 +61,15 @@ static func start(e: Enemy, f: BossFrameData) -> void:
 	var duel := BossDuelData.of_data(e.data)
 	var to_hero := p.global_position - e.global_position
 	if duel and String(e.get_meta(LAST_NAME, "")) in duel.backdash_after:  # 연타 마무리 뒤: 곧장 뒤로 내닫아 빠짐
-		e.set_meta(STEP, {"dir": step_dir(to_hero, 0.0, 1.0), "left": duel.backdash_px, "last": e.global_position, "stuck": 0.0,
+		e.set_meta(STEP, {"dir": BossRanks.open_dir(e, step_dir(to_hero, 0.0, 1.0), duel.backdash_px), "left": duel.backdash_px, "last": e.global_position, "stuck": 0.0,
 			"speed": duel.backdash_speed_mult})
 		e.set_meta(COUNT, int(e.get_meta(COUNT, 0)) + 1)
 		return
+	if BossEscortWalk.yielding(e):  # 호위에게 자리를 내주는 중: 옆걸음 대신 그 걸음 (연타 뒤 뒤로 내닫기는 위에서 그대로)
+		return
 	var side := float(e.get_meta(SIDE, 1.0))
 	e.set_meta(SIDE, -side)
-	e.set_meta(STEP, {"dir": step_dir(to_hero, side, f.step_back), "left": f.step_px,
+	e.set_meta(STEP, {"dir": BossRanks.open_dir(e, step_dir(to_hero, side, f.step_back), f.step_px), "left": f.step_px,
 		"last": e.global_position, "stuck": 0.0, "speed": f.step_speed_mult})
 	e.set_meta(COUNT, int(e.get_meta(COUNT, 0)) + 1)
 
@@ -77,7 +79,7 @@ static func start(e: Enemy, f: BossFrameData) -> void:
 static func dash(e: Enemy, off: Vector2, speed: float, in_check: bool = true) -> void:
 	if off.length_squared() < 1.0:
 		return
-	e.set_meta(STEP, {"dir": off.normalized(), "left": off.length(), "last": e.global_position, "stuck": 0.0, "speed": speed,
+	e.set_meta(STEP, {"dir": off.normalized() if in_check else BossRanks.open_dir(e, off.normalized(), off.length()), "left": off.length(), "last": e.global_position, "stuck": 0.0, "speed": speed,
 		"check": in_check})
 	e.set_meta(COUNT, int(e.get_meta(COUNT, 0)) + 1)
 

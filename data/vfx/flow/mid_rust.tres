@@ -21,3 +21,4 @@ leaf_fat = 0.65
 leaf_fly = 80.0
 leaf_life = 0.7
 spin = ExtResource("spin")
+rough = 1.0

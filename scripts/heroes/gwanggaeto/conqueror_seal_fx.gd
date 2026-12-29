@@ -12,13 +12,12 @@ const DEEP := 17.0
 const BOOM := 24.0    ## 마지막 쾅은 한 번에 여기까지
 const RUN := 0.11     ## 쿵마다 금빛이 제 몫까지 번지는 시간 (쾅은 PRESS)
 const FLASH := 0.16   ## 쾅의 번쩍임이 꺼지는 시간
-const COOL_AT := 0.14 ## 마지막으로 눌린 뒤 식기 시작하는 때
-const COOL := 0.5     ## 식는 시간: 밝은 판이 그대로 남지 않는다
-const STAY := 0.75    ## 마지막으로 눌린 뒤 자국이 버티는 시간
+const COOL_AT := 0.34 ## 마지막으로 눌린 뒤 식기 시작하는 때: 둘레의 적이 떠올라 비킨 뒤에도 금빛이다
+const COOL := 0.45    ## 식는 시간: 밝은 판이 그대로 남지 않는다
+const STAY := 0.92    ## 마지막으로 눌린 뒤 자국이 버티는 시간
 const FADE := 0.35
 const SQUARE := 0.7   ## 그림에서 옥새 네모의 몫 (둘레 번개 금은 뺀다)
-const SIZE := [1.0, 1.12, 1.24, 1.36, 1.4]  ## 넓게 장 수마다 (32의 크기 그대로, 하나와 둘이 같던 것만 고름)
-const AHEAD := 0.72   ## 가운데가 영웅의 발보다 화면 아래로 나온 몫: 0.47도 王의 윗획이 발과 맞음 획에 가려 土로 읽혔다. 맞는 넓이를 넘으면 그만큼 덜 (ahead_of)
+const SIZE := [1.0, 1.18, 1.38, 1.6, 1.83]  ## 넓게 장 수마다. 자리는 가운데 그대로, 크기는 작게 시작해 장마다 눈에 띄게 (사용자 12-28 "초장부터 너무 크다"). 가려진 王은 네모와 획 끝으로 읽힌다
 
 var center := Vector2.ZERO  # 내리찍은 자리
 var size := 180.0
@@ -31,13 +30,14 @@ var _gold_to := 0.0
 var _last := false  # 쾅이 왔다
 var _t := 0.0      # 마지막으로 눌린 뒤
 var _born := 0.0   # 쓴 뒤
+var ground: GwQuakeGround  # 이 옥새가 찍힌 땅: 옥새가 걷히면 그 밑의 금이 드러난다
 var _slam: SealSlamFx
 var _tex: Texture2D
 var _mat: ShaderMaterial
 
 
 ## k 0 = 첫 쿵 → 1 = 쾅. 첫 쿵은 새로 찍고 (앞 옥새는 걷는다), 뒤의 쿵은 그 옥새를 더 누른다.
-static func stamp(ctx: SkillContext, d: SkillVfxData, center: Vector2, k: float, level: int, reach: float = INF) -> ConquerorSealFx:
+static func stamp(ctx: SkillContext, d: SkillVfxData, center: Vector2, k: float, level: int) -> ConquerorSealFx:
 	if d == null or d.decal == null or ctx.fx == null or ctx.player == null or not ctx.player.is_inside_tree() or Feedback.instance == null:
 		return null
 	var live := find(ctx, center)
@@ -46,12 +46,13 @@ static func stamp(ctx: SkillContext, d: SkillVfxData, center: Vector2, k: float,
 		if k > 0.0 and not others.is_empty():
 			return null  # 그 사이 다른 자리에 새로 썼다: 앞 기술의 남은 쿵이 옥새를 도로 옮기지 않는다
 		for old in others:
+			old._leave()
 			old.queue_free()
 		live = ConquerorSealFx.new()
 		live.center = center
 		live.size = size_at(d, level)
 		live._tex = d.decal
-		ctx.add_to_world(live, center + Vector2(0.0, ahead_of(live.size, reach)))
+		ctx.add_to_world(live, center)  # 갈라짐의 한가운데 그대로
 	live.press(k)
 	return live
 
@@ -59,11 +60,6 @@ static func stamp(ctx: SkillContext, d: SkillVfxData, center: Vector2, k: float,
 ## 네모 한 변 (px, 순수): 넓게 장마다 커진다, 0장이 가장 작다.
 static func size_at(d: SkillVfxData, level: int) -> float:
 	return d.decal_size * SQUARE * SIZE[mini(SkillGrowthData.get_default().wide_cards(level), SIZE.size() - 1)]
-
-
-## 가운데를 발에서 내릴 px (순수): 아랫변이 땅이 갈라지는 끝(reach) 밖으로 나가지 않는 데까지.
-static func ahead_of(side: float, reach: float) -> float:
-	return minf(side * AHEAD, reach - side * 0.5)
 
 
 static func _all(ctx: SkillContext) -> Array[ConquerorSealFx]:
@@ -111,6 +107,7 @@ func _dress() -> void:
 	_mat.set_shader_parameter("noise_tex", InkNoise.texture())
 	_mat.set_shader_parameter("seal_tex", _tex)
 	_mat.set_shader_parameter("half_px", size * 0.5)
+	_mat.set_shader_parameter("round_hero", 1.0)
 	_mat.set_shader_parameter("seed", VfxRng.f())
 	material = _mat
 	visible = false
@@ -123,7 +120,7 @@ func _process(delta: float) -> void:
 		if _born < CONTACT:
 			return
 		visible = true
-		_slam = SealSlamFx.spawn(self, size)
+		_slam = SealSlamFx.spawn(self, size, true)
 	else:
 		_t += delta
 	if _t >= STAY + FADE:
@@ -139,7 +136,21 @@ func _show() -> void:
 	_mat.set_shader_parameter("fill", gold())
 	_mat.set_shader_parameter("flash", (1.0 - clampf(_t / FLASH, 0.0, 1.0)) if _last else 0.0)
 	_mat.set_shader_parameter("cool", clampf((_t - COOL_AT) / COOL, 0.0, 1.0))
-	_mat.set_shader_parameter("fade", clampf((_t - STAY) / FADE, 0.0, 1.0))
+	var gone := clampf((_t - STAY) / FADE, 0.0, 1.0)
+	_mat.set_shader_parameter("fade", gone)
+	if gone > 0.0 and is_instance_valid(ground):
+		ground.seal_gone(gone)
+
+
+func _exit_tree() -> void:
+	_leave()
+
+
+## 땅을 놓는다: 비워 둔 네모에 금이 돌아온다. 같은 자리에 새로 찍을 때는 새 옥새가 비우기 전에.
+func _leave() -> void:
+	if is_instance_valid(ground):
+		ground.seal_gone(1.0)
+	ground = null
 
 
 ## 셰이더를 판 시작에 미리 굽는다 (GwStorm).

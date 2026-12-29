@@ -13,7 +13,6 @@ const CHECKED := [
 	["scripts/combat/air_look.gd", "(list[i] as Enemy)", 1],  # fan: 같은 함수에서 is_instance_valid로 방금 모은 목록
 	["scripts/world/hazards/set_piece_beats.gd", "pair[0] as Enemy", 1],  # 바로 앞 줄 is_instance_valid
 	["scripts/world/hazards/set_piece_react.gd", "pair[0] as Enemy", 1],  # ring_pass: 바로 앞 줄 is_instance_valid
-	["scripts/world/hazards/set_piece_host.gd", "(_list[i][0] as Enemy)", 1],  # begin(): 방금 SetPieceReact.targets로 모은 산 적
 	["scripts/combat/orbit_glyphs.gd", "follow as Enemy if follow and is_instance_valid(follow)", 1],
 	["scripts/art/live3d/live3d_library.gd", "[0] as Skeleton3D", 1],
 	["scripts/combat/formation_brain.gd", "(left[i] as Enemy)", 1],
@@ -21,6 +20,7 @@ const CHECKED := [
 	["scripts/fx/frenzy_freeze.gd", "(p[0] as Node)", 1],
 	["scripts/heroes/shin_saimdang/critter_skill.gd", "(mine[i] as SummonCritter)", 1],
 	["scripts/heroes/shin_saimdang/petal_hop.gd", "(live[i] as Enemy)", 1],  # throw: 같은 함수에서 is_instance_valid로 방금 모은 목록
+	["scripts/heroes/yi_sun_sin/yi_blade_turn.gd", "(rig.get(\"pivot\") as Node3D)", 1],  # pivot은 rig의 자식: 부르는 _process가 is_instance_valid(rig)를 먼저 본다
 ]
 
 
@@ -117,7 +117,7 @@ func test_freed_target_is_skipped() -> void:
 	e.unstick.tick(e, 0.1, Vector2.RIGHT * 100.0)
 	assert_vector(EnemySteer.chase(e, [])).is_equal(Vector2.ZERO)
 	assert_vector(EnemySteer.dir_to_target(e)).is_equal(Vector2.ZERO)
-	e._melee_context()
+	EnemyMeleeContext.apply(e)
 
 
 func test_the_check_knows_which_classes_can_be_freed() -> void:

@@ -8,12 +8,12 @@ extends RefCounted
 static func check_escape(a: EnemyAttack, player: Player) -> void:
 	if a._evaded or player == null or player.is_dead():
 		return
-	var inside := contains(a, player.global_position)
+	var inside := covers(a, player.global_position)
 	if a._was_inside and not inside and (player.is_dashing() or (player.dashed_within(EnemyAttack.escape_window) and contains(a, player.dash_start_position()))) \
 			and not into_block(a, player):
 		a._evaded = true
 		player.register_evade(a.is_big_hit())
-	a._was_inside = inside
+	a._was_inside = inside and (a._was_inside or contains(a, player.global_position))  # 처음부터 틈에 서 있던 것은 피한 것이 아니다
 
 
 ## 타격 판정. 이미 대시로 빠져나갔거나, 대시 무적으로 원 안에서 버텼으면 회피.
@@ -53,6 +53,16 @@ static func in_ring(d: float, inner: float, outer: float) -> bool:
 	return d <= outer and (inner <= 0.0 or d > inner)
 
 
+## 예고 전체 안인지 (33): 갈라진 띠(발톱)는 줄 사이 틈도 안으로 친다 — 틈을 스쳐 지나간 것만으로 빠져나간 셈이 되어 다른 줄에 멈춰도 안 맞았다.
+static func covers(a: EnemyAttack, pos: Vector2) -> bool:
+	var d := a.data
+	if d.band_lines <= 1 or d.band_tilt_deg == 0.0 or d.kind != EnemyAttackData.Kind.THRUST:
+		return contains(a, pos)
+	var way := d.tilt_dir(a.aim_dir)
+	var off := pos - a.aim_origin - a.aim_dir * d.band_ahead
+	return absf(off.dot(way)) <= d.length * 0.5 and absf(off.dot(way.orthogonal())) <= d.width * 0.5
+
+
 ## 예고 영역 안인지 (모양별).
 static func contains(a: EnemyAttack, pos: Vector2) -> bool:
 	var data := a.data
@@ -72,6 +82,7 @@ static func contains(a: EnemyAttack, pos: Vector2) -> bool:
 			if data.kind == EnemyAttackData.Kind.THRUST and data.band_tilt_deg != 0.0:  # 비스듬한 띠 (29)
 				var way := data.tilt_dir(a.aim_dir)
 				off -= a.aim_dir * data.band_ahead
-				return absf(off.dot(way)) <= data.length * 0.5 and absf(off.dot(way.orthogonal())) <= data.width * 0.5
+				return absf(off.dot(way)) <= data.length * 0.5 and data.on_line(off.dot(way.orthogonal()))
 			return along >= -data.back_px() and along <= data.length and side <= data.width * 0.5
-	return pos.distance_to(a.target_point) <= data.radius
+	# 반지름 0 = 본 공격은 아무도 안 친다 (바닥 표시 BossMark만·부르기): 0 <= 0으로 가만히 선 영웅이 예고 밖에서 맞던 것 (37)
+	return data.radius > 0.0 and pos.distance_to(a.target_point) <= data.radius

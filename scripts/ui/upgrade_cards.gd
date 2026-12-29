@@ -47,6 +47,7 @@ var build: RunBuild
 var headline: String = ""
 var _age: float = 0.0
 var _height: float = 0.0
+var _height_of := Vector2.ZERO  # 그 높이를 잰 패 폭·화면 높이 (폴드를 접고 펴면 다시 잰다)
 var _press_index := -1
 var _press_card := -1
 
@@ -97,7 +98,8 @@ func card_rect(i: int) -> Rect2:
 
 ## 패 높이: 기본 card_size.y, 글이 더 필요한 패가 있으면 셋 다 그만큼 (한 번 재고 기억).
 func card_height(w: float, vp: Vector2) -> float:
-	if _height <= 0.0:
+	if _height <= 0.0 or _height_of != Vector2(w, vp.y):
+		_height_of = Vector2(w, vp.y)
 		_height = 0.0
 		for u in choices:
 			_height = maxf(_height, ceilf(UpgradeCardLayout.needed_height(self, u, w)))
@@ -295,10 +297,12 @@ func _draw_card(i: int, k: float) -> void:
 		_draw_pair(r, pair, k)
 
 
-## 기술 패는 기술 단추와 같은 그림, 나머지는 제 그림.
+## 패마다 제 그림 (34, 29판까지처럼: 넓게와 많이가 다른 그림). 없으면 기술 단추 그림.
 func icon_of(u: UpgradeDef) -> Texture2D:
+	if u.icon:
+		return u.icon
 	var sk := SkillRows.skill_of(build, u)
-	return sk.icon if sk and sk.icon else u.icon
+	return sk.icon if sk else null
 
 
 ## 점: 기술 패는 넓게 셋 + 많이 셋 (이 패가 켤 점만 숨 쉬듯), 나머지는 셋.
@@ -369,9 +373,9 @@ func fit_px(line: String, width: float, px_max: int) -> int:
 	return px
 
 
-## 이 패를 고르면 맞는 강화 패 짝 (없으면 null). 큰 변형 고르기에는 없다.
+## 이 패를 고르면 맞는 강화 패 짝 (없으면 null). 큰 변형 고르기와 변형 패에는 없다 (미는 물살은 제 효과를 짝 자료로 켤 뿐, 짝이 아니다 12-28).
 func pair_of(u: UpgradeDef) -> SynergyDef:
-	if major or FormPairArt.is_pair(u) or build == null or build.hero == null or build.hero.upgrade_pool == null:  # 짝패는 제 패에 다 적혀 있다 (밑에 금 줄과 같은 글을 또 그리지 않는다)
+	if major or FormPairArt.is_form(u) or FormPairArt.is_pair(u) or build == null or build.hero == null or build.hero.upgrade_pool == null:  # 짝패는 제 패에 다 적혀 있다 (밑에 금 줄과 같은 글을 또 그리지 않는다)
 		return null
 	return build.hero.upgrade_pool.completes(u, stacks)
 

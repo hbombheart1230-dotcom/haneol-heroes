@@ -4,6 +4,7 @@ extends GdUnitTestSessionHook
 ## GameTime은 정적 상태라 앞 스위트가 건 멈춤(와키 A BossPresence의 맞힘 멈춤 0.05·예고 느림 0.7)이나
 ## 남겨 둔 시각 공급자(판 시각·고정 0)가 다음 스위트로 새면 Engine.time_scale이 낮은 채로 남아
 ## move_and_slide 거리가 줄었다 (test_gwanggaeto_third_pull 1.25px, 기대 20~26).
+## 이번 판 난이도(SkillGrowthData.mode)도 되돌린다 (34): main 장면을 띄운 스위트가 보통(한 줄 셋)을 남기면 다음 스위트의 넓게 4장이 3장으로 셈해졌다 (test_glyph_wide_band).
 ## project.godot의 gdunit4/hooks/session_hooks에 등록한다.
 
 
@@ -37,6 +38,8 @@ static func leftover() -> String:
 		parts.append("time_scale %.2f" % Engine.time_scale)
 	if GameTime.clock.is_valid():
 		parts.append("clock set")
+	if SkillGrowthData.mode != -1:
+		parts.append("mode %d" % SkillGrowthData.mode)
 	return ", ".join(parts)
 
 
@@ -45,4 +48,5 @@ static func reset() -> void:
 	GameTime.clock = Callable()
 	GameTime.reset_all()
 	Engine.time_scale = 1.0
+	SkillGrowthData.mode = -1
 	InputSensitivity.pin_normal()  # 내닫기 감도·기 모으기 시작: PC의 settings.cfg가 시험을 흔들지 않게 (판정은 보통 고정)

@@ -57,6 +57,8 @@ func _ready() -> void:
 	if spawner:
 		spawner.boss_spawned.connect(show_boss)
 		spawner.elite_spawned.connect(func(e: Enemy) -> void:
+			if FoeHunt.on():
+				return
 			if not (e.data and e.data.boss_feel):
 				if e.has_meta(&"stage_guest") and card and not card.showing():  # 손님 정예: 띠 없이 소개 카드만 (중간·정예 세션 12-08)
 					card.offer(e)
@@ -73,6 +75,8 @@ func _ready() -> void:
 
 
 func show_boss(b: Enemy) -> void:
+	if FoeHunt.on():  # 적장 사냥: 등장 연출 없이 작은 붓글씨 이름만 (FoeHuntWords, 12-26)
+		return
 	boss = b
 	_t = 0.0
 	_pulse_t = 0.0
@@ -99,16 +103,6 @@ func add_name(e: Enemy) -> void:
 		_names.append(e.data.display_name)
 
 
-## 같이 나온 대장 (적장 사냥의 둘째 대장): 떠 있는 띠·소개 카드에 이름을 나란히.
-func join(e: Enemy) -> void:
-	add_name(e)
-	if e.data and e.data.boss_feel:  # 마지막에 쓰러지는 쪽이 처치 띠를 띄운다
-		e.killed.connect(_on_boss_killed.bind(e.data.boss_feel), CONNECT_ONE_SHOT)
-	if _card_on and card:
-		card.offer(e, true)
-	queue_redraw()
-
-
 ## 처치 띠: 승리 화면이 뜨기 조금 전에 빠지게 (승리하면 멈춘 채 남지 않도록).
 func _on_boss_killed(e: Enemy, f: BossFeelData) -> void:
 	if not BossTurns.others(e).is_empty():  # 같이 온 대장이 남았다 (적장 사냥): 싸움 중에 '격파' 띠를 띄우지 않는다
@@ -130,6 +124,13 @@ func _on_boss_killed(e: Enemy, f: BossFeelData) -> void:
 
 func banner_visible() -> bool:
 	return (_t >= 0.0 and _t < _len) or (card != null and card.showing())  # 소개 카드 동안도 (영웅 대사 컷인이 겹치지 않게)
+
+
+## 등장 그림(소개 카드)이나 영웅 대사 그림이 떠 있나, 또는 그 둘 사이의 짧은 틈인가: 처음 안내 띠(FirstTimeTip)가 이 동안 기다린다.
+func scene_up(lines: HeroLineView) -> bool:
+	if card != null and card.showing():
+		return true
+	return lines != null and (lines.cut_up() or (_card_on and lines.boss_due()))
 
 
 ## 판이 끝났다 (Main._on_ended): 띠·붉음을 바로 지운다. 판 끝엔 나무가 멈춰(paused) 이 노드의 시계가 안 흘러

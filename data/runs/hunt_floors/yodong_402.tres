@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HuntFloorData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/hunt_floor_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+tile = "res://assets/textures/floor/yodong.png"
+px = 1129.0
+look = "res://data/stages/looks/yodong_ice.tres"
+clarity = "res://data/stages/yodong_clarity.tres"
+step_fx = "res://data/vfx/step/manchuria_step_fx.tres"
+floor_base = Color(0.2, 0.32, 0.42, 1)
+floor_stain = Color(0.06, 0.1, 0.18, 1)
+floor_kind = &"ice"
+vignette = 0.4
+telegraph_fill_mult = 1.3

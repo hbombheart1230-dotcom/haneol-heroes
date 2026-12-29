@@ -110,3 +110,67 @@ func test_wins_on_a_boss_and_loses_on_a_crowd(timeout := 900000) -> void:
 	if spots >= 24:
 		assert_float(k["대장 하나"]).is_between(1.15, 1.35)
 	assert_float(k["떼 열"]).is_between(0.65, 0.9)
+
+
+## 창이 떠나기 전에 길이 빈다 (33): 이 변형만 금이 일찍 걷히고, 남은 벼락과 완성은 그대로.
+func test_only_the_spear_clears_the_road() -> void:
+	var s := ThunderTrailSkill.new()
+	assert_bool(s.clears_road()).is_false()
+	s.field_time = 1.0
+	s.field_spread = 1.6
+	assert_bool(s.clears_road()).is_false()
+	s.field_spread = 0.0
+	s.field_final = 240.0
+	assert_bool(s.clears_road()).is_true()
+	var storm: GwStorm = auto_free(GwStorm.new())
+	add_child(storm)
+	storm.path_open(Vector2.ZERO, Vector2(200, 0), 160.0, false, ThunderTrailSkill.CLEAR.x)
+	storm.path_burn(Vector2.ZERO, Vector2(200, 0), 160.0, false, ThunderTrailSkill.CLEAR.y)
+	assert_float(storm._trails.data[0].a).is_equal_approx(0.9, 0.001)
+	assert_float(storm._trails.data[1].a).is_equal_approx(0.62, 0.001)
+
+
+## 길의 벼락은 꽂히는 벼락에서만 가늘고, 창이 박히는 순간 벼락이 몸을 꿰고 머리 위까지 터진다 (남은 벼락과 갈리게, 그림만).
+func test_the_road_is_faint_and_the_spear_bursts_overhead() -> void:
+	var s := ThunderTrailSkill.new()
+	s.beats = 6
+	s.field_time = 1.0
+	var full := [Transform2D(), GwStroke.FULL]
+	assert_float(s.road_k(full, 5)).is_equal(GwStroke.SWELL.z)
+	s.field_final = 240.0
+	assert_float(s.road_k(full, 5)).is_equal_approx(GwStroke.SWELL.z * ThunderTrailSkill.FAINT, 0.001)
+	var storm: GwStorm = auto_free(GwStorm.new())
+	add_child(storm)
+	var before := storm._live_top._next
+	storm.path_plant(Vector2.ZERO)  # 짝 벼락 길의 끝 벼락: 예전 그대로
+	assert_int(storm._live_top._next).is_equal(before)
+	assert_int(storm._arcs._next).is_equal(0)
+	storm.path_plant(Vector2.ZERO, 100.0, true)
+	assert_int(storm._live_top._next - before).is_equal(1)  # 줄기 하나
+	assert_int(storm._arcs._next).is_equal(GwStorm.LIMBS.size())  # 어긋난 가지
+
+
+## 길을 끝내는 큰 타(1.13초)에는 곁벼락 넷이 함께 터진다 (37: 29의 여섯 장보다 약했다). 완성 전의 획에는 없고, 가늘어진 길에서도 벼락은 굵다.
+func test_the_road_ends_with_a_split() -> void:
+	var host: Node2D = auto_free(Node2D.new())
+	add_child(host)
+	var storm := GwStorm.of(host)
+	storm.set_process(false)
+	var width := 142.0
+	GwStroke.split(storm, storm.path_stroke(Vector2.ZERO, Vector2(200, 0), width), width, 1.0)
+	assert_int(storm._runs.live()).is_equal(0)
+	GwStroke.split(storm, storm.path_stroke(Vector2.ZERO, Vector2(200, 0), width, true), width, GwStroke.SWELL.z * ThunderTrailSkill.FAINT)
+	assert_int(storm._runs.live()).is_equal(4)
+	for i in 4:
+		assert_float(floorf(storm._runs.data[i].a) / 4.0).is_greater_equal(GwStroke.run_w(width) * 0.8)
+		assert_float(storm._runs.data[i].g).is_between(3.0, 5.0)
+
+
+## 그림을 바꿔도 피해·폭·박자·끌기는 그대로.
+func test_dash_numbers_are_unchanged() -> void:
+	var t := (load("res://data/heroes/gwanggaeto.tres") as HeroData).kit.dash as ThunderTrailSkill
+	assert_int(t.damage).is_equal(35)
+	assert_float(t.width).is_equal(110.0)
+	assert_int(t.beats).is_equal(2)
+	assert_float(t.beat_interval).is_equal_approx(0.12, 0.0001)
+	assert_float(t.gather_radius).is_equal(200.0)

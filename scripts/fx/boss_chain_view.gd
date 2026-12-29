@@ -26,6 +26,7 @@ var _tip := Vector2.ZERO
 var _from := Vector2.ZERO
 var _aim := Vector2.ZERO
 var _serial := 0
+var _k := 1.0  ## 굵기 배율 (33)
 
 
 static func make(e: Enemy) -> BossChainView:
@@ -41,7 +42,12 @@ static func make(e: Enemy) -> BossChainView:
 	v._from = e.global_position + Vector2(0, -LIFT)
 	v._tip = v._from
 	v._ang = e.attack.aim_dir.angle() + PI
-	v._links = ChainLinks.make(v, LINKS, Color(SHADOW, LINKS.shadow_alpha), Vector2(0, LIFT * 0.8), true)
+	v._k = FxWeightData.data().debuff(e, LINKS.link_px)
+	var links := LINKS
+	if v._k > 1.0:  # 같은 고리를 더 굵게
+		links = LINKS.duplicate() as ChainLinksData
+		links.link_px = LINKS.link_px * v._k
+	v._links = ChainLinks.make(v, links, Color(SHADOW, links.shadow_alpha), Vector2(0, LIFT * 0.8), true)
 	v._links.begin_fly(v._from, v._from + Vector2(10, 0))
 	return v
 
@@ -57,6 +63,11 @@ func miss(at: Vector2) -> void:
 	if phase == Phase.SPIN:
 		hero = null
 		_throw(at)
+		var e := boss.get_ref() as Enemy if boss else null
+		if e:
+			_from = e.global_position + Vector2(0, -LIFT * 0.62)
+		if e and e.attack and e.attack.data and e.attack.data.width > 0.0:
+			_links.keep_in(e.attack.aim_origin, e.attack.aim_dir, e.attack.data.width * 0.5, _from)
 
 
 func _throw(at: Vector2) -> void:
@@ -136,5 +147,5 @@ func _draw() -> void:
 	if phase == Phase.SPIN or phase == Phase.GONE or hero == null:
 		return
 	var a := _hero_at() if phase == Phase.HOLD else _aim.lerp(_hero_at(), clampf(_t / THROW, 0.0, 1.0))
-	var w := 20.0 + 4.0 * sin(_t * 46.0)
+	var w := (20.0 + 4.0 * sin(_t * 46.0)) * lerpf(1.0, _k, 0.5)  # 먹은 고리만큼 다 키우지 않음 (검정은 가늘게)
 	InkPaint.along(self, InkPaint.STROKE, a, _from, w * (1.6 if phase == Phase.THROWN else 1.0), Color(INK, 0.7), 0.04)

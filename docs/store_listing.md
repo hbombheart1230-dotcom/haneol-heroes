@@ -127,7 +127,7 @@ Typeface: Princess Deogon (National Hangeul Museum of Korea)
 | 어려움·지옥은 한 단계 아래로 이긴 전장부터 | `scripts/progression/difficulty_unlock.gd`, `data/difficulty/hard.tres`·`hell.tres` |
 | 원정은 자기 첫 전장을 이긴 뒤 | `data/campaigns/*.tres` (expedition_needs = 1), `scripts/run/campaign_progress.gd` |
 | 끝없는 싸움·적장 사냥은 전부 전체판 (사용자 12-25) | `data/modes/endless.tres`, `data/modes/hunt.tres` |
-| 한 기술의 패를 다 모으면 큰 변형 | `scripts/run/skill_rows.gd` (넓게·많이 두 줄이 다 차면 저절로 붙음, `add`·`finish_of`). 정예는 큰 변형을 주지 않고 보통 패 고르기를 준다 (`scripts/game/run_offers.gd`, `data/upgrades/*_major.tres`의 weight = 0) |
+| 한 기술의 패를 다 모으면 큰 변형 | `scripts/run/skill_rows.gd` (넓게·많이 두 줄이 다 차면 바로 다음 손에서 변형 둘 중 하나를 고름, `scripts/run/form_sides.gd`). 정예는 큰 변형을 주지 않고 보통 패 고르기를 준다 (`scripts/game/run_offers.gd`, `data/upgrades/*_major.tres`의 weight = 0) |
 | 조작 | `data/tutorial/controls.tres` |
 
 **올리기 전 조건**: test/31에서도 전체판 잠금이 꺼져 있다 (`enabled = false`). 정식 판에서 켜져 있어야 '무료로 할 수 있는 것'이 맞다.

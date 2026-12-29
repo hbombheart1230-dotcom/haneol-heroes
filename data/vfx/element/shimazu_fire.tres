@@ -5,6 +5,7 @@
 ; 그림마다 결: 고리 = 굵은 시작점에서 시계 방향 한 바퀴, 초승달 = 위 끝 → 아래 끝, 터짐 = 나선 (가운데 → 밖).
 ; 아직 2차(쪽빛 cut·slash·break_ring·post)는 원래 그림 + 결만 (keep_art). 판정·박자·수치·예고 모양 그대로, 반격 박자 띠(PilsalCounterFill) 손대지 않음.
 
+[ext_resource type="Resource" path="res://data/vfx/element/elite/noryang.tres" id="elite"]
 [ext_resource type="Resource" path="res://data/vfx/ramp/element_fire.tres" id="r_move"]
 [ext_resource type="Resource" path="res://data/vfx/element/frenzy/shimazu.tres" id="frenzy_el"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu/fire/scorch.png" id="t_scorch"]
@@ -16,6 +17,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu/fire/fire_stroke.png" id="t_fire"]
 [ext_resource type="Texture2D" path="res://assets/vfx/parts/ember_1.png" id="t_ember"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu_hero/cut.png" id="o_cut"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu_hero/rush_band.png" id="o_rush"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu_hero/slash.png" id="o_slash"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu_hero/break_ring.png" id="o_break"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu_hero/planks_ring.png" id="o_planks"]
@@ -30,6 +32,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu/fire/slash.png" id="n_slash"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu/fire/break_ring.png" id="n_break"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu/fire/post.png" id="n_post"]
+[ext_resource type="Resource" path="res://data/vfx/flow/shimazu_palette.tres" id="hit_tone"]
 
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
@@ -138,6 +141,21 @@ dust_speed = Vector2(40, 100)
 dust_life = Vector2(0.45, 0.8)
 dust_tint = Color(1, 1, 1, 0.9)
 
+[sub_resource type="Resource" id="OwnBand"]
+; 십자 베기 첫 칼·연기 속 찌르기 (37): 줄 끝에만 불이 나고 영웅 자리에는 칼 획이 없었다 → 몸에서 줄 끝까지 불붙은 칼 한 획, 맞는 틀에 다 그어져 있다
+script = ExtResource("2_stroke")
+body_tex = ExtResource("t_band")
+tint = Color(1, 1, 1, 1)
+tail_w = 0.95
+tip_w = 0.7
+tail_chase = 0.26
+grow = 1.0
+under_bodies = true
+start_k = 0.92
+draw_on = 0.1
+hold = 0.14
+dry = 0.16
+
 [sub_resource type="Resource" id="G_sweep"]
 script = ExtResource("3_vfx")
 paint_sweep = 0.86
@@ -185,6 +203,11 @@ decal = ExtResource("n_cut")
 paint_sweep = 1
 paint_from = -0.43
 
+; 어깨 밀어 돌진·필살의 이어지는 돌진 띠 (12-28): 쪽빛 불꽃 띠가 이 표에서 빠져 순신 획과 닮았다
+[sub_resource type="Resource" id="N_rush"]
+script = ExtResource("3_vfx")
+strip = ExtResource("t_band")
+
 [sub_resource type="Resource" id="N_slash"]
 script = ExtResource("3_vfx")
 decal = ExtResource("n_slash")
@@ -226,14 +249,20 @@ sizes = PackedFloat32Array(1.0)
 
 [resource]
 script = ExtResource("1_set")
+elite = ExtResource("elite")
+hit_tone = ExtResource("hit_tone")
 frenzy_ring = Color(1.0, 0.56, 0.15, 1)
 frenzy = ExtResource("frenzy_el")
 element = &"fire"
 move_ramp = ExtResource("r_move")
+tint_rest = true
+snug = true
 keep_art = true
 cone = SubResource("Cone")
 slam = SubResource("Slam")
 charge = SubResource("Charge")
+own_band = SubResource("OwnBand")
+own_band_tip = true
 gather = SubResource("Gather")
 late = SubResource("LateStack")
 late_k = 0.9
@@ -249,6 +278,7 @@ art_swap = {
 "res://assets/vfx/enemy/shimazu_fx.png@512,0": SubResource("N_burst"),
 "res://assets/vfx/enemy/shimazu_fx.png@0,512": SubResource("N_cres"),
 ExtResource("o_cut"): SubResource("N_cut"),
+ExtResource("o_rush"): SubResource("N_rush"),
 ExtResource("o_slash"): SubResource("N_slash"),
 ExtResource("o_break"): SubResource("N_break"),
 ExtResource("o_planks"): SubResource("N_planks"),

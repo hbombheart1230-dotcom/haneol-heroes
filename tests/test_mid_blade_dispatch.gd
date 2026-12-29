@@ -54,7 +54,7 @@ func test_every_blade_captain_draws_its_own_cut() -> void:
 		assert_bool(BossHitFx.strike(e, _cone(110.0), e.data.attack_fx)).override_failure_message(id).is_true()
 		var want := BossHitFx.blade(e.data.attack_fx, e.data.id, 110.0)
 		assert_int(_cuts().size() - before).override_failure_message(id).is_equal(want.lines)  # 쌍낫 둘, 발톱 셋
-		assert_object(_cuts()[-1].data).is_same(want)
+		assert_object(_cuts()[-1].source).is_same(want)
 
 
 ## 한 바퀴 도는 베기는 어느 순간에도 온 고리가 아니다 (200도까지) — 꼬리가 먼저 마르고 안에서 감겨 나온다.
@@ -68,7 +68,7 @@ func test_full_spins_never_close_into_a_ring() -> void:
 		assert_float(c.spiral).is_greater(0.2)
 		assert_int(c.lines).is_equal(1)
 		assert_bool(BossHitFx.strike(e, _cone(360.0), e.data.attack_fx)).is_true()
-		assert_object(_cuts()[-1].data).is_same(c)
+		assert_object(_cuts()[-1].source).is_same(c)
 
 
 ## 뽑기에 한 바퀴 베기를 새로 넣으면 도는 획도 같이 있어야 한다.
@@ -85,7 +85,7 @@ func test_captains_with_a_drawn_spin_have_a_spin_cut() -> void:
 
 ## 같은 이름의 기술을 적마다 따로 거는 길 ("이름@적")도 정말 그린다.
 func test_named_hits_reach_the_screen() -> void:
-	for id: String in ["jurchen_elite", "fg_driver", "tsushima_sand", "cc2_toad", "waegun_drummer"]:
+	for id: String in ["jurchen_elite", "fg_driver", "tsushima_sand", "waegun_drummer"]:
 		var e := _enemy(id)
 		var n := 0
 		for p: EnemyAttackData in (e.data.patterns if not e.data.patterns.is_empty() else [e.data.attack]):

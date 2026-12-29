@@ -277,3 +277,92 @@ func test_pair_damage_follows_the_foes_band_and_bosses_pair_only_in_the_hunt() -
 	assert_bool(pairs._bosses()).is_false()
 	FoeHunt._active = true
 	assert_bool(pairs._bosses()).is_true()
+
+
+## 협공 사이 쉼만 난이도를 따른다 (보통 9 · 어려움 7 · 지옥 5초, 메인 12-27). 쉬는 동안엔 다른 적을 안 막고, 협공 중엔 어느 난이도든 막는다.
+func test_harder_modes_only_shorten_the_rest_between_pincers() -> void:
+	var third := _foe(Vector2(-300, 200))
+	for row: Array in [[0, 9.0], [1, 7.0], [2, 5.0]]:
+		sp.difficulty_mode = row[0]
+		pairs.pair(a, b)
+		var done := pairs.done
+		assert_float(pairs.left).is_equal(pairs.data.first_wait)
+		var held := true
+		_run(20.0, func() -> bool:
+			if pairs.live():
+				held = held and third.attack.hold_left > 0.0
+			return pairs.done > done)
+		assert_int(pairs.done).override_failure_message("난이도 %d" % row[0]).is_equal(done + 1)
+		assert_bool(held).override_failure_message("난이도 %d: 협공 중 다른 적이 풀렸다" % row[0]).is_true()
+		assert_float(pairs.left).override_failure_message("난이도 %d" % row[0]).is_equal(row[1])
+		third.attack.hold_left = 0.0
+		_run(1.0)
+		assert_float(third.attack.hold_left).is_equal(0.0)
+		for e: Enemy in [a, b]:
+			e.attack.state = EnemyAttack.State.READY
+			e.attack.hold_left = 0.0
+
+
+## 묶어 놓고 협공으로 때리지 않는다 (본편·사냥 모두, 메인 12-27): 묶인 동안과 풀린 뒤 0.8초는 시작하지 않고, 도는 중에 묶이면 거둔다.
+func test_no_pincer_while_the_hero_is_bound_or_just_freed() -> void:
+	pairs.pair(a, b)
+	pairs.left = 0.0
+	player.cc_guard.root(a, 1.0, 0.0)
+	_run(0.5)
+	assert_bool(pairs.live()).override_failure_message("묶인 영웅에게 협공을 시작했다").is_false()
+	player.cc_guard.free_root()
+	_run(pairs.data.after_bound - 0.1)
+	assert_bool(pairs.live()).override_failure_message("풀리자마자 협공을 시작했다").is_false()
+	_run(0.2)
+	assert_bool(pairs.live()).is_true()
+	_run(3.0, func() -> bool: return pairs.step == FoePairs.Step.HERD)
+	assert_int(a.attack.state).is_equal(EnemyAttack.State.WINDUP)
+	player.cc_guard = CcGuard.new()  # 영웅 틱이 멈춰 있어 앞 묶기의 버팀이 안 흐른다
+	assert_bool(player.cc_guard.root(b, 1.0, 0.0)).is_true()
+	var hp := player.health.current
+	_run(0.3)
+	assert_bool(pairs.live()).override_failure_message("도는 중에 묶였는데 협공이 이어졌다").is_false()
+	assert_int(a.attack.state).is_equal(EnemyAttack.State.READY)
+	assert_int(player.health.current).is_equal(hp)
+
+
+## 협공이 맞아 영웅이 날아가면 끝난 협공이다: 쉼을 다 쉰다 (미룸 2초로 치면 맞을수록 자주 온다, 독립 검토 12-27).
+func test_a_landed_pincer_still_takes_its_full_rest() -> void:
+	for mode in 3:
+		sp.difficulty_mode = mode
+		for late: bool in [false, true]:
+			pairs.pair(a, b)
+			pairs.left = 0.0
+			pairs.free_for = 99.0
+			var done := pairs.done
+			_run(6.0, func() -> bool: return pairs.step == (FoePairs.Step.AMBUSH if late else FoePairs.Step.HERD))
+			var who := b if late else a
+			who.attack.strikes += 1  # 맞았다 → 날아감
+			player.knock.start(HeroKnockData.Knock.FLY, Vector2.DOWN, HeroKnockData.new())
+			pairs.tick(DT)
+			assert_bool(pairs.live()).is_false()
+			assert_float(pairs.left).override_failure_message("난이도 %d 짝 차례 %s" % [mode, late]).is_equal(pairs.data.every(mode))
+			assert_int(pairs.done).is_equal(done + int(late))
+			player.knock = HeroKnock.new()
+			for e: Enemy in [a, b]:
+				e.attack.cancel()
+				e.attack.state = EnemyAttack.State.READY
+				e.attack.hold_left = 0.0
+
+
+## 외치는 그림이 없는 중장이 몰이여도 없는 동작을 틀라고 하지 않는다 (12-28: 0.6초 내내 오류가 기록을 채웠다). 있는 적은 외친다.
+func test_shout_pose_only_when_the_sheet_has_it() -> void:
+	var seen := {}
+	for f in ["waegun_captain", "jurchen_archer", "jurchen_elite"]:
+		var path := "res://data/enemies/%s.tres" % f
+		var e := sp.spawn_at(load(path) as EnemyData, Vector2(-500, 500))
+		e.set_physics_process(false)
+		var has: bool = e.data.sprite_sheet != null and e.data.sprite_sheet.has_anim("shout")
+		pairs.herder = e
+		pairs.waiter = a
+		FoePairLook.called(pairs, player)
+		assert_str(EnemySprite.pose_anim(e)).override_failure_message(f).is_equal("shout" if has else "")
+		seen[has] = true
+		e.free()
+	assert_bool(seen.has(true)).is_true()
+	assert_bool(seen.has(false)).override_failure_message("외치는 그림이 없는 적이 하나는 있어야 이 시험이 뜻이 있다").is_true()

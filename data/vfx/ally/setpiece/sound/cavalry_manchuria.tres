@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="SetPieceSoundData" format=3]
+
+; 만주 기병 돌격의 소리·진동 (33): 낮은 북 → 가까워지는 말발굽 떼(thud 여러 겹, 쐐기가 화면을 가로지르는 동안) → 큰 타 → 여운. 효과음 묶음 이름만 (새 소리 없음).
+[ext_resource type="Script" path="res://scripts/data/set_piece_sound_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+cue_u = PackedFloat32Array(-2.2, -2.0, -0.4, 0, 0.02, 0.4)
+cue_kind = Array[StringName]([&"gugak_buk", &"gugak_buk", &"e_swing", &"e_heavy", &"tell_shockwave", &"gugak_jing"])
+cue_pitch = PackedFloat32Array(0.6, 0.62, 0.55, 0.65, 0.5, 0.55)
+patter_kind = Array[StringName]([&"thud", &"mat_blunt", &"thud"])
+patter_count = 22
+patter_from = -1.9
+patter_to = 0.3
+patter_pitch = Vector2(0.6, 0.85)
+haptic_u = PackedFloat32Array(-1.5, -0.8, 0.25)

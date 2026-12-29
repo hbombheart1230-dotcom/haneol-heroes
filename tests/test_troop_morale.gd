@@ -17,6 +17,7 @@ func before_test() -> void:
 	now = 100.0
 	EnemyAttack.clock = func() -> float: return now
 	d = TroopFlinch.data()
+	d.only_calls = false  # 여기서는 부를 무리 없이 박자만 본다 (부르는 북은 test_beat_call·test_drum_sit)
 	player = auto_free(Player.new())
 	var h := Health.new()
 	h.name = "Health"
@@ -32,6 +33,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	d.only_calls = true
 	await get_tree().process_frame
 	for c in sp.get_children():
 		c.free()
@@ -147,7 +149,8 @@ func test_flinch_spreads_nearest_first() -> void:
 	assert_float(s3.attack.hold_left).is_equal(0.0)  # 먼 것은 아직 (0.06초 뒤)
 	for s in [s1, s2, s3]:
 		assert_bool(s.has_meta(TroopFlinch.UNTIL)).is_true()  # 잠금은 모두 바로
-	await await_millis(300)
+	for i in ceili(0.3 * Engine.physics_ticks_per_second):  # 번지는 때는 물리 틱으로 센다: 화면 시간 타이머는 앞 프레임이 길면 틱보다 먼저 끝난다
+		await get_tree().physics_frame
 	assert_float(s3.attack.hold_left).is_greater(0.0)
 
 

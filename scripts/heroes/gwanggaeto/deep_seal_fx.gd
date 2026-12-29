@@ -1,6 +1,6 @@
 class_name DeepSealFx
 extends Node2D
-## 정복자 몰아치기 '깊은 옥새'의 그림 (32): 내려침이 가장 센 적의 발 앞에 王을 얕게 새기고(touch), 쾅에 깊이 파며 금빛이 다 차고(land), 더 꺼지며(sink) 적이 무릎까지 박힌다. 여느 옥새(ConquerorSealFx)와 같은 새김에 더 크고 더 깊다.
+## 정복자 몰아치기 '깊은 옥새'의 그림 (32): 내려침이 가장 센 적의 발 앞에 王을 얕게 새기고(touch), 쾅에 깊이 파며 금빛이 다 차고(land), 더 꺼지며(sink) 적이 무릎까지 박힌다. 여느 옥새(ConquerorSealFx)와 같은 새김에 더 깊다.
 ## 그리기 하나 (몸 아래 층)와 닿는 순간의 먼지·금 (SealSlamFx). 몸은 아무것도 안 덮는다.
 ## 박힘 = 몸 그림을 내리고(depth, EnemySprite) 땅 아래를 안 그린다 (water_uv, 모용희 얼음과 같은 길). 그림뿐, 판정·피해는 DeepSealRun.
 
@@ -14,11 +14,15 @@ const PRESS := 0.05   ## 찍히는 시간 (초)
 const DENT := 22.0     ## 찍힌 순간의 깊이 (px)
 const SHALLOW := Vector2(6.0, 16.0)  ## 첫 쿵의 깊이 → 쿵마다 고르게 깊어지는 끝 (사용자 12-27 "너무 늦게 나오고": 쾅에야 처음 보였다)
 const SAME := 45.0    ## 쾅까지 적이 이만큼(px) 안에서만 움직였으면 닿은 자리 그대로 찍힌다. 더 멀리 갔으면 그 발밑에 새로
+const COOL_AT := 0.14  ## 찍힌 뒤 식기 시작하는 때, 식는 시간
+const COOL := 0.5
 const PIT := 40.0     ## 다 꺼진 깊이
-const STAND := 0.6    ## 꺼진 채 버티는 시간
+const STAND := 0.9    ## 꺼진 채 버티는 시간: 금빛이 식은 뒤 어두운 깊은 자국이 기본 옥새보다 오래 남는다 (35)
+const GORGE := 0.35   ## 쾅에 찍힌 순간 벌써 꺼진 몫. 나머지는 마지막에 네모째 쿵 (35, 사용자 "깊은거 표만 좀 더 나게")
+const LEAN := 1.7     ## 둘레의 판이 이쪽으로 기우는 세기
 const FADE := 0.35
-const KNEE := 0.09    ## 몸이 박히는 몫 (키의): 무릎쯤
-const KNELT := 0.35   ## 무력화로 이미 무릎 꿇은 대장은 이만큼만 (가슴까지 묻히던 것)
+const KNEE := 0.17    ## 몸이 박히는 몫 (키의): 무릎과 허리 사이 (35, 전에는 무릎 0.09). 대장은 안 내린다
+const SHIN := 15.0    ## 땅 밑을 못 가리는 2D 몸 (졸병): 이만큼(px) 내리고 앞에 흙 턱을 세워 발을 가린다
 const AHEAD := 0.52   ## 옥새 가운데가 적의 발보다 앞(화면 아래)으로 나온 몫 (세로 크기의): 글자가 몸에 안 가린다
 const UP := 0.14      ## 풀려나 도로 올라서는 시간
 
@@ -43,6 +47,7 @@ var _hold := 0.0      # 묶인 시간 (0 = 안 묶임)
 var _mine := false    # 옥새가 건 묶임 (남이 건 더 긴 기절이면 거짓)
 var _up_at := INF     # 도로 올라서기 시작한 때
 var _cut: ShaderMaterial  # 마지막으로 가린 재질
+var _lip: DeepSealLip  # 2D 몸의 발 앞 흙 턱 (몸의 자식)
 
 
 static func spawn(ctx: SkillContext, p_foe: Enemy, at: Vector2, p_size: float) -> DeepSealFx:
@@ -72,7 +77,7 @@ static func warm(parent: Node) -> void:
 	fx.land()
 
 
-## 지금 몸 그림을 내릴 px (EnemySprite). 땅 아래를 가릴 수 있는 3D 그림만.
+## 지금 몸 그림을 내릴 px (EnemySprite). 3D 그림은 땅 아래를 가리고, 2D 그림은 조금만 내려 흙 턱으로 가린다. 대장은 묶이지 않으니 발밑 땅만 꺼진다.
 static func depth(e: Enemy) -> float:
 	if not e.has_meta(META):
 		return 0.0
@@ -80,10 +85,24 @@ static func depth(e: Enemy) -> float:
 	if n and e.has_meta(PilsalIceSink.META):  # 얼음에 빠진 모용희는 그쪽이 내린다
 		n._given = 0.0
 		return 0.0
-	if n == null or EnemySprite3D.rig_of(e) == null:
+	if n == null or n._chief():
 		return 0.0
-	n._given = PilsalIceSink._tall(e) * KNEE * (KNELT if BossBreak.broken(e) else 1.0) * n.held()
+	n._given = (PilsalIceSink._tall(e) * KNEE if EnemySprite3D.rig_of(e) != null else SHIN) * n.held()
 	return n._given
+
+
+## 묶이지 않는 대장인가: 몸은 그대로 서 있다.
+func _chief() -> bool:
+	return is_instance_valid(foe) and StrongestFoe.rank(foe) == 3
+
+
+## 순수: 네모째 꺼진 몫. 찍히며 조금, 마지막에 버티다 확.
+static func gorge(since_land: float, since_sink: float, time: float) -> float:
+	var k := GORGE * clampf(since_land / PRESS, 0.0, 1.0)
+	if since_sink < 0.0:
+		return k
+	var s := clampf(since_sink / time, 0.0, 1.0)
+	return lerpf(GORGE, 1.0, s * s * s) + 0.12 * sin(PI * clampf((since_sink - time) / 0.12, 0.0, 1.0))
 
 
 ## 순수: 꺼진 깊이 (px). 찍히며 조금, 꺼지며 확 (조금 넘쳤다 앉는다).
@@ -123,6 +142,7 @@ func release() -> void:
 func shake_off() -> void:
 	if _mine and foe._stun_left <= _hold - bound() + 0.05:
 		foe._stun_left = 0.0
+		foe.queue_redraw()  # 노란 기절 고리를 지운다 (쉬던 적은 다음에 맞을 때까지 남았다, 12-29)
 	release()
 
 
@@ -145,16 +165,21 @@ func land() -> void:
 		return
 	_gold = Vector2(_filled(), 1.0)
 	landed = true
+	var moved := false
 	if is_instance_valid(foe) and is_inside_tree():
 		var off := foe.global_position - global_position
 		if _touched and off.distance_to(_feet) <= SAME:
 			_feet = off
 		else:
 			_place()
-			if _touched and not _waits:  # 멀리 뛴 적의 발밑에 새로 새긴다
-				if is_instance_valid(_slam):
-					_slam.queue_free()
-				_slam = SealSlamFx.spawn(self, size)
+			moved = true
+	if _touched and not _waits:  # 쾅에 흙이 다시 튀고 금이 벌컥 벌어진다: 첫 쿵에만 나서 정작 찍히는 순간이 잠잠했다 (33). 쾅 전에 적이 다 죽었어도
+		if is_instance_valid(_slam) and not moved:
+			_slam.again()
+		else:
+			if is_instance_valid(_slam):
+				_slam.queue_free()
+			_slam = SealSlamFx.spawn(self, size)
 	_dress()
 	_show()
 
@@ -230,6 +255,17 @@ func sink(time: float, hold: float = 0.0, mine: bool = true) -> void:
 	if not is_instance_valid(foe) or foe.health.is_dead():
 		return
 	foe.set_meta(META, self)
+	if _slam and is_instance_valid(_slam):
+		_slam.again()  # 네모째 꺼지며 흙이 다시 튄다
+	if EnemySprite3D.rig_of(foe) == null and not _chief():
+		_lip = DeepSealLip.new()
+		_lip.wide = _wide() * 1.25
+		foe.add_child(_lip)
+
+
+## 박히는 구멍의 반 너비.
+func _wide() -> float:
+	return clampf(foe.body_radius * EnemySprite.look(foe), 24.0, 70.0) * 1.15
 
 
 func _process(delta: float) -> void:
@@ -256,7 +292,9 @@ func _process(delta: float) -> void:
 		if foe.health.is_dead():
 			_free_body()
 		else:
-			_line(_uv() if held() > 0.01 else 2.0)
+			_line(_uv() if held() > 0.01 and not _chief() else 2.0)
+			if is_instance_valid(_lip):
+				_lip.rise(held())
 	if _gone() >= 1.0:
 		queue_free()
 		return
@@ -265,16 +303,20 @@ func _process(delta: float) -> void:
 
 func _show() -> void:
 	_mat.set_shader_parameter("depth", maxf(pit(_t, _t - _sink_at if _sink_at >= 0.0 else -1.0, _sink_time) if landed and not _quits else 0.0, _early()))
+	_mat.set_shader_parameter("gorge", gorge(_t, _t - _sink_at if _sink_at >= 0.0 else -1.0, _sink_time) if landed and not _quits else 0.0)
 	_mat.set_shader_parameter("fade", _gone())
 	_mat.set_shader_parameter("fill", _filled())
-	_mat.set_shader_parameter("flash", 1.0 - clampf(_t / ConquerorSealFx.FLASH, 0.0, 1.0) if landed else 0.0)
-	_mat.set_shader_parameter("cool", clampf((_t - ConquerorSealFx.COOL_AT) / ConquerorSealFx.COOL, 0.0, 1.0) if landed and not _quits else 0.0)  # 그만두면 금빛째로 옅어진다
-	if is_instance_valid(foe) and EnemySprite3D.rig_of(foe) != null:  # 그림이 내려가는 몸만 구멍에 박힌다
-		_mat.set_shader_parameter("socket", Vector4(_feet.x, _feet.y + 4.0, clampf(foe.body_radius * EnemySprite.look(foe), 24.0, 70.0) * 1.15, held()))
+	var lit := _t - _sink_at - _sink_time * 0.7 if _sink_at >= 0.0 and _t > _sink_at + _sink_time * 0.7 else _t  # 찍힐 때와 네모째 꺼질 때
+	_mat.set_shader_parameter("flash", 1.0 - clampf(lit / ConquerorSealFx.FLASH, 0.0, 1.0) if landed else 0.0)
+	_mat.set_shader_parameter("cool", clampf((_t - (_sink_at + _sink_time if _sink_at >= 0.0 else 0.2) - COOL_AT) / COOL, 0.0, 1.0) if landed and not _quits else 0.0)  # 그만두면 금빛째로 옅어진다
+	if is_instance_valid(foe):
+		_mat.set_shader_parameter("socket", Vector4(_feet.x, _feet.y + 4.0, _wide(), held()))
 
 
 ## 박힌 채 쓰러지거나 그림이 먼저 사라지면 몸을 땅 위로 되돌린다.
 func _free_body() -> void:
+	if is_instance_valid(_lip):
+		_lip.queue_free()
 	if _cut and not (is_instance_valid(foe) and is_instance_valid(foe.sprite) and foe.sprite.material == _cut):  # 갈아 끼워진 사이 새 옥새가 맡았어도 제가 가린 재질은 제가 되돌린다
 		_cut.set_shader_parameter(&"water_uv", 2.0)
 		_soil(_cut, 0.0)

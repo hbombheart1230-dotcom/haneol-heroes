@@ -35,3 +35,30 @@ func test_behind_rule_and_outward_points() -> void:
 	var sq := PackedVector2Array([Vector2(-100, -100), Vector2(100, -100), Vector2(100, 100), Vector2(-100, 100)])
 	for p in EdgeBank.edge_points(sq, 20.0):
 		assert_float(((p[0] as Vector2) + (p[1] as Vector2) * 10.0).length()).is_greater((p[0] as Vector2).length())
+
+
+## 풀 무더기 (37): 꺾이는 데와 세로 테두리는 성기고, 빈 데와 몰린 데가 다 있다. 자료가 0이면 예전 그대로.
+func test_clumped_bank_thins_at_corners_and_sides() -> void:
+	var d := (load("res://data/stages/edges/manchuria_395.tres") as EdgeBankData)
+	assert_float(d.clump_px).is_greater(0.0)
+	assert_float(EdgeBank.keep_at(1.0, 0.0, Vector2.DOWN, d)).is_less(EdgeBank.keep_at(1.0, d.corner_px, Vector2.DOWN, d) * 0.5)
+	assert_float(EdgeBank.keep_at(1.0, 999.0, Vector2.RIGHT, d)).is_less(EdgeBank.keep_at(1.0, 999.0, Vector2.DOWN, d))
+	var empty := 0
+	var full := 0
+	for i in 200:
+		var c := EdgeBank.clump_at(i * 20.0, d)
+		empty += int(c <= 0.0)
+		full += int(c > 0.6)
+	assert_int(empty).is_between(40, 150)
+	assert_int(full).is_greater(10)
+
+
+## 배 갑판과 갯벌에는 풀이 없다 (37): 발치 그늘만.
+func test_deck_and_mud_zones_have_no_grass() -> void:
+	for id in ["myeongnyang_1597", "noryang_1598"]:
+		var st := load("res://data/stages/%s.tres" % id) as StageTheme
+		for i in [1, 2]:
+			var b: EdgeBankData = st.zones[i].edge_bank
+			assert_object(b).override_failure_message("%s %d" % [id, i]).is_not_null()
+			assert_int(b.blades).is_equal(0)
+			assert_float(b.shadow_color.a).is_greater(0.1)

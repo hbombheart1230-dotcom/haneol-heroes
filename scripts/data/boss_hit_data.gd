@@ -11,8 +11,12 @@ extends Resource
 @export var own_floor: bool = false
 ## 겹마다 한꺼번에 살아 있는 자리 수. 달리는 발굽처럼 잇달아 많이 디디는 것만 늘린다.
 @export var slots: int = 16
+## 0보다 크면 이 층에 올린다 (FxLayer는 5): 맞는 그림이 제 조각을 덮을 때만. 0 = 첫 적 아래.
+@export var z: int = 0
 ## 켜면 띠 표시에서 물 면 하나가 띠를 가로질러 밀고 간다 (TideBandFx). 다른 겹은 그리지 않는다.
 @export var surge: bool = false
+## 물이 맞는 틀에 이미 들어와 있는 만큼(초, TideBandFx 시계). 크면 처음부터 굵다.
+@export var surge_from: float = 0.03
 ## 세우는 기술(깃발·방패, EnemyAttackData.spawn_toward_px)이 터지는 자리. 세운 것이 맞는 원 밖에 서면 (모용희 방패 성벽: 반지름 70, 90 비껴 섬)
 ## 꼭 "맞는 원"으로 — 아니면 그림 없는 곳에서 맞는다. 세우지 않는 기술은 늘 맞는 원.
 @export_enum("꽂힌 점", "맞는 원") var at: int = 0
@@ -56,6 +60,10 @@ extends Resource
 ## 0보다 크면 짧게 갈라지는 가는 금 (반지름의 몫). life 안에 끝부터 아문다.
 @export var crack: float = 0.0
 @export var crack_life: float = 0.5
+## 금이 이만큼(초) 먼저 벌어져 있다: 0.04면 맞는 틀에 이미 다 갈라져 보인다 (0 = 맞은 뒤부터 벌어짐).
+@export var crack_early: float = 0.0
+## 먹 금의 색 (비면 색 벌에서). 풀·이끼 바닥은 어두운 땅빛으로 — 초록 금에 잎이 튀면 덩굴처럼 보였다 (36).
+@export var crack_color: Color = Color(0, 0, 0, 0)
 ## 켜면 굵은 금의 틈이 달아올랐다 끝부터 식는다 (낙뢰의 큰 금, 별·불). 끄면 먹 금만.
 @export var crack_hot: bool = false
 @export_group("튀는 조각 (돌·널·얼음)")
@@ -67,8 +75,16 @@ extends Resource
 @export var chip_rise: float = 0.55
 @export var chip_from: float = 0.28
 @export var chip_fly: float = 0.42
+## 조각이 떨어지는 자리 배율 (1 = 가운데가 판정 끝까지): 긴 잎은 줄여 끝이 맞는 원을 넘지 않게.
+@export var chip_reach: float = 1.0
 ## 0 = 모난 돌·널 (구르고 튄다), 1 = 젖은 진흙 (둥글고, 날 때 꼬리가 늘어지고, 떨어지면 납작하게 붙어 잠깐 남는다).
 @export_range(0.0, 1.0) var chip_soft: float = 0.0
+## 켜면 뾰족한 파편: 앞이 날카롭고 테가 얇다. 날아가는 쪽을 보고 늘어나며 옅어진다 (정예·중장 창끝 터짐 33).
+@export var chip_shard: bool = false
+## 조각의 테 색. 비면(투명) 색 벌의 먹.
+@export var chip_edge: Color = Color(0, 0, 0, 0)
+## 조각이 남는 시간 (초).
+@export var chip_life: float = 1.0
 @export var chip_dark: Color = Color(0.5, 0.33, 0.17)
 @export var chip_light: Color = Color(1.0, 0.78, 0.42)
 @export_group("밀려나는 먼지·연기")
@@ -81,6 +97,8 @@ extends Resource
 ## 먼지 덩이 전체의 바깥을 두르는 짙은 먹 테 (0 = 예전의 옅은 그늘, 1 = 짙고 또렷이): 누런 바닥에서도 흙이 읽히게.
 @export_range(0.0, 1.0) var dust_rim: float = 0.0
 @export_group("길을 따라 잇달아 (돌진)")
+## 있으면 달린 길 전체를 맞는 틀부터 붓 한 획으로 긋는다 (띠 폭, 37 갈로한 말 돌진: 발굽 흙은 몸을 따라 늦게 온다).
+@export var road: ElementStrokeData
 ## 돌진·띠에 걸면: 이 간격(px)마다 디디며 run_time초에 끝까지 간다. 넓은 띠는 줄을 나눠 채운다 (줄마다 반 걸음 어긋남).
 ## step_r = 한 번의 반지름 (px, 줄 폭 안으로 줄임).
 @export var step_px: float = 74.0
@@ -93,6 +111,8 @@ extends Resource
 ## 가운데에서의 금 굵기의 반 (반지름의 몫), 진하기.
 @export var press_wide: float = 0.07
 @export var press_cracks: float = 0.9
+## 금 길이의 배율: 끝으로 갈수록 가늘어 눈에는 짧게 읽힌다 — 판정 끝까지 또렷이 닿아야 하면 조금 넘긴다.
+@export var press_reach: float = 1.0
 ## 무른 골 0~1 (모래·진흙: 넓고 풀어진 가장자리), 떠서 흩어지는 흰 가루 0~1 (눈).
 @export_range(0.0, 1.0) var press_soft: float = 0.0
 @export_range(0.0, 1.0) var press_fleck: float = 0.0
@@ -105,8 +125,13 @@ extends Resource
 @export var shot_lean: float = 0.35
 @export var shot_scatter: float = 0.12
 @export var shot_life: float = 0.95
+## 0보다 크면 맞기 0.12초 전부터 가운데(줄은 영웅 곁)부터 떨어져 맞는 틀에 꽂혀 있다 (BossHitExtra.LEAD, 36). 0 = 맞는 순간부터.
+@export_range(0.0, 1.0) var shot_lead: float = 0.0
 @export var shot_dark: Color = Color(0.3, 0.2, 0.12)
 @export var shot_light: Color = Color(0.95, 0.85, 0.65)
+@export_group("내려찍은 쪽으로 갈라지는 땅 (33)")
+## 친 적 → 맞은 자리 방향으로 맞는 원을 가로지르는 금과 돌 (AxeSplitFx). 없으면 없음.
+@export var split: AxeSplitData
 @export_group("퍼지는 물결 (판정이 고리일 때만)")
 @export var waves: int = 0
 @export var wave_gap: float = 0.09

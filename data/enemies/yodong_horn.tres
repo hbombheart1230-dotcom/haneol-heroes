@@ -14,6 +14,10 @@
 [ext_resource type="Resource" path="res://data/enemies/traits/drum_volley_normal.tres" id="drum_normal"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/north_mid_fx.tres" id="fx_north"]
 [ext_resource type="Resource" path="res://data/enemies/draw/gwanggaeto_mid/frozen_stones.tres" id="stones"]
+[ext_resource type="Script" path="res://scripts/data/aura_stroke_set.gd" id="stroke_set"]
+[ext_resource type="Script" path="res://scripts/data/horn_wake_data.gd" id="wake_look"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/murongxi_hero/blizzard/hook_blizzard_band.png" id="wind_brush"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_stroke_c.png" id="foot_brush"]
 
 [sub_resource type="Resource" id="Horn_call"]
 script = ExtResource("2_attack")
@@ -31,6 +35,66 @@ chain_restart = true
 move_tag = &"지2"
 live_anim = &"l1_attack"
 
+[sub_resource type="Resource" id="WakeCurl"]
+script = ExtResource("stroke_set")
+painted = ExtResource("wind_brush")
+max_count = 1
+life = 0.6
+draw_on = 0.1
+dry_frac = 0.45
+width = 54.0
+len_jitter = 0.0
+drift = 0.0
+wobble = 0.0
+opacity = 0.95
+ink = Color(0.36, 0.53, 0.63, 1)
+mid = Color(0.62, 0.81, 0.9, 1)
+light = Color(0.96, 0.985, 1, 1)
+mid_from = 0.05
+mid_to = 0.4
+
+[sub_resource type="Resource" id="WakePlain"]
+script = ExtResource("stroke_set")
+painted = ExtResource("foot_brush")
+max_count = 2
+life = 0.6
+draw_on = 0.1
+dry_frac = 0.45
+width = 30.0
+len_jitter = 0.0
+drift = 0.0
+wobble = 0.0
+opacity = 0.9
+ink = Color(0.36, 0.53, 0.63, 1)
+mid = Color(0.62, 0.81, 0.9, 1)
+light = Color(0.96, 0.985, 1, 1)
+mid_from = 0.05
+mid_to = 0.4
+
+[sub_resource type="Resource" id="WakeFoot"]
+script = ExtResource("stroke_set")
+painted = ExtResource("foot_brush")
+max_count = 10
+life = 0.8
+draw_on = 0.14
+dry_frac = 0.4
+width = 22.0
+len_jitter = 0.18
+drift = 0.0
+wobble = 0.0
+opacity = 0.6
+ink = Color(0.0941, 0.1608, 0.2118, 1)
+mid = Color(0.62, 0.81, 0.9, 1)
+light = Color(0.96, 0.985, 1, 1)
+mid_from = 0.05
+mid_to = 0.4
+
+[sub_resource type="Resource" id="WakeLook"]
+script = ExtResource("wake_look")
+curl = SubResource("WakeCurl")
+plain = SubResource("WakePlain")
+foot = SubResource("WakeFoot")
+
 [sub_resource type="Resource" id="Aura"]
 script = ExtResource("2_aura")
 radius = 240.0
@@ -38,6 +102,7 @@ ally_speed_mult = 1.3
 wake_attack = SubResource("Horn_call")
 wake_min = 2
 wake_gap = 5.0
+wake_look = SubResource("WakeLook")
 
 [sub_resource type="Resource" id="Drum_slam"]
 script = ExtResource("2_attack")

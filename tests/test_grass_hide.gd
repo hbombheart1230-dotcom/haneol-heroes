@@ -159,3 +159,36 @@ func test_near_patch_is_only_the_one_beside_the_hero() -> void:
 	assert_int(g.near_patch(Vector2(pt.x, pt.y))).is_equal(0)
 	assert_int(g.near_patch(Vector2(pt.x, pt.y) + Vector2(pt.z + 29.0, 0))).is_equal(0)
 	assert_int(g.near_patch(Vector2(1e6, 1e6))).is_equal(-1)
+
+
+## 튕겨 떠서 풀숲 위를 지나는 동안은 옅어지지 않는다 (33): 숨음 셈은 그대로, 내려앉으면 옅어진다.
+func test_flung_over_grass_stays_clear() -> void:
+	var g := _setup()
+	var p := g.host.player
+	var view := p.get_node_or_null("PlayerView") as CanvasItem
+	if view == null:
+		view = Node2D.new()
+		view.name = "PlayerView"
+		p.add_child(view)
+	p.global_position = _grass_center()
+	p.hinder.fling(Vector2.ZERO, 0.5, Vector2(78, 0.5), 84.0)
+	g._physics_process(DT)
+	assert_bool(g.state.hidden()).is_true()
+	assert_float(view.modulate.a).is_equal(1.0)
+	p.hinder.fling(Vector2.ZERO, 0.0, Vector2.ZERO, 0.0)
+	g._physics_process(DT)
+	assert_float(view.modulate.a).is_equal_approx(GRASS.hidden_alpha, 0.001)
+
+
+## 숨은 채 장치를 새로 깔면 (다음 구역) 비친 몸이 남지 않는다 (37).
+func test_leaving_the_zone_while_hidden_clears_the_view() -> void:
+	var g := _setup()
+	var hz := g.host
+	var view := Node2D.new()
+	view.name = "PlayerView"
+	hz.player.add_child(view)
+	hz.player.global_position = Vector2(GRASS.patches[0].x, GRASS.patches[0].y)
+	g._physics_process(DT)
+	assert_float(view.modulate.a).is_equal_approx(GRASS.hidden_alpha, 0.001)
+	hz.setup([] as Array[StageHazardData])
+	assert_float(view.modulate.a).is_equal(1.0)

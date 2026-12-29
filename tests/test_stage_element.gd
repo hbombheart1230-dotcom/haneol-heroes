@@ -115,3 +115,111 @@ func test_every_boss_stage_has_its_boss_element() -> void:
 			assert_str(String(st.element.element)).override_failure_message(f).is_equal(String(own.element))
 		assert_object(st.element.move_ramp).override_failure_message(f + " 색 띠 없음").is_not_null()  # 띠가 없으면 공용 기술 그림이 군대 색으로 남는다
 	assert_int(seen.size()).override_failure_message("대장 전장 %s" % seen).is_equal(12)
+
+
+## 찌르기·돌진 끝 터짐, 번호 없는 기술의 군대 그림도 원소 띠 (12-27). 켠 원소만, 예고 꾸밈과 기술 제 그림은 그대로.
+func test_rest_of_army_art_takes_the_element_ramp() -> void:
+	var fx := load("res://data/vfx/enemy/waegun_mid_fx.tres") as EnemyFxSet
+	for id: String in ["hansan_1592", "myeongnyang_1597", "noryang_1598", "silla_relief_400", "tsushima_1419",
+			"manchuria_395", "yodong_402", "four_garrisons_1443", "gyeongbokgung_1433", "chochungdo", "chochungdo2_garden", "mukpodo_garden"]:
+		var el := (load("res://data/stages/%s.tres" % id) as StageTheme).element
+		assert_bool(el.snug).override_failure_message(id).is_true()
+		assert_bool(el.tint_rest).override_failure_message(id).is_true()
+		EnemyFxSet.stage_now = el
+		for k: int in [EnemyAttackData.Kind.THRUST, EnemyAttackData.Kind.CHARGE, EnemyAttackData.Kind.SLAM]:
+			var d := EnemyAttackData.new()
+			d.kind = k
+			d.move_tag = &"" if k == EnemyAttackData.Kind.SLAM else &"창1"
+			assert_object(EnemyAttackFx.pick(d, fx, EnemyFxSet.Slot.IMPACT).ramp).override_failure_message("%s %d" % [id, k]).is_same(el.move_ramp)
+			assert_object(EnemyAttackFx.pick(d, fx, EnemyFxSet.Slot.WINDUP).ramp).override_failure_message("%s %d 예고" % [id, k]).is_null()
+			d.impact_vfx = SkillVfxData.new()
+			var own := EnemyAttackFx.pick(d, fx, EnemyFxSet.Slot.IMPACT)
+			assert_object(own).override_failure_message("%s %d 제 그림" % [id, k]).is_same(d.impact_vfx)
+	var off := BossElementSet.new()
+	off.move_ramp = (load("res://data/stages/hansan_1592.tres") as StageTheme).element.move_ramp
+	EnemyFxSet.stage_now = off
+	var t := EnemyAttackData.new()
+	t.kind = EnemyAttackData.Kind.THRUST
+	assert_object(EnemyAttackFx.pick(t, fx, EnemyFxSet.Slot.IMPACT).ramp).is_null()
+
+
+## 다 퍼진 그림이 판정 크기 (12-27, snug): 세기·붓 커지기·착지 배율은 크기에 안 들어간다. 겹도. 세기를 올린 사본에도 표가 남는다.
+func test_snug_art_ends_at_the_hit_edge() -> void:
+	var fx := load("res://data/vfx/enemy/waegun_mid_fx.tres") as EnemyFxSet
+	var el := (load("res://data/stages/noryang_1598.tres") as StageTheme).element
+	assert_bool(el.snug).is_true()
+	EnemyFxSet.stage_now = el
+	var slot := EnemyFxSet.Slot.IMPACT
+	var d := EnemyAttackData.new()
+	d.kind = EnemyAttackData.Kind.SLAM
+	d.radius = 100.0
+	var v := EnemyAttackFx.pick(d, fx, slot)
+	var p := {"strip": false, "fit": 170.0}
+	var out := BorrowedMoveLook.snug(fx, d, slot, v, p)
+	assert_bool(p["keep_size"]).is_true()
+	BossBrush.adopt(out, fx)
+	var strong := EnemyAttackFx.boosted(out, 1.3, true)
+	for w: SkillVfxData in [out, strong]:
+		assert_float(BossBrush.grow_of(w, 1.05)).is_equal_approx(1.05, 0.001)
+		assert_float(w.decal_size).is_equal(v.decal_size)
+	d.kind = EnemyAttackData.Kind.THRUST
+	d.width = 80.0
+	p = {"strip": false, "fit": 0.0}
+	var tip := BorrowedMoveLook.snug(fx, d, slot, v, p)
+	assert_float(tip.decal_time).is_equal_approx(v.decal_time * el.tip_time, 0.001)
+	assert_float(out.decal_time).is_equal(v.decal_time)
+	assert_float(float(p["fit"])).is_equal_approx(80.0 * el.tip_k, 0.001)
+	# 겹: 크기는 본 그림을 넘지 않고, 시차는 끝 터짐만 줄고, 붓 커지기를 안 쓴다
+	var full := SkillVfxData.new()
+	full.stack = VfxStackData.new()
+	full.stack.layers = [SkillVfxData.new(), SkillVfxData.new()] as Array[SkillVfxData]
+	full.stack.delays = PackedFloat32Array([0.0, 0.4])
+	full.stack.sizes = PackedFloat32Array([1.0, 1.3])
+	var st := BorrowedMoveLook.snug(fx, d, slot, full, {"strip": false, "fit": 0.0}).stack
+	assert_float(st.sizes[1]).is_equal(1.0)
+	assert_float(st.delays[1]).is_equal_approx(0.4 * el.tip_time, 0.001)
+	assert_bool(st.layers[1].has_meta(BossElementSet.KEEP_SIZE)).is_true()
+	d.kind = EnemyAttackData.Kind.SLAM
+	assert_float(BorrowedMoveLook.snug(fx, d, slot, full, {"strip": false, "fit": 90.0}).stack.delays[1]).is_equal_approx(0.4, 0.001)
+	var ring := SkillVfxData.new()
+	ring.donut_out = 0.89
+	p = {"strip": false, "fit": 89.0}
+	BorrowedMoveLook.snug(fx, d, slot, ring, p)
+	assert_float(float(p["fit"])).is_equal_approx(100.0, 0.01)
+	d.leap = true
+	p = {"strip": false, "fit": 170.0}  # 착지: 몸 크기 배율을 뺀 판정 반지름
+	BorrowedMoveLook.snug(fx, d, slot, v, p)
+	assert_float(float(p["fit"])).is_equal(100.0)
+	var off := el.duplicate() as BossElementSet
+	off.snug = false
+	EnemyFxSet.stage_now = off
+	p = {"strip": false, "fit": 170.0}
+	assert_object(BorrowedMoveLook.snug(fx, d, slot, v, p)).is_same(v)
+	assert_dict(p).is_equal({"strip": false, "fit": 170.0})
+
+
+## 띠는 세기로 굵어지지 않는다 (12-27: 중장 몸통이 판정의 1.3배였다). 제 원소를 가진 대장은 그대로 굵어진다.
+func test_strip_width_ignores_the_boost() -> void:
+	var fx := load("res://data/vfx/enemy/north_mid_fx.tres") as EnemyFxSet
+	for on: bool in [true, false]:  # snug를 안 켠 전장(북방·사임당)도
+		var el := BossElementSet.new()
+		el.snug = on
+		EnemyFxSet.stage_now = el
+		var d := EnemyAttackData.new()
+		d.kind = EnemyAttackData.Kind.THRUST
+		d.width = 80.0
+		d.length = 300.0
+		var p := EnemyAttackFx.plan(EnemyFxSet.Slot.STRIKE, d, Vector2.ZERO, Vector2(900, 0), Vector2.RIGHT)
+		var v := SkillVfxData.new()
+		assert_object(BorrowedMoveLook.snug(fx, d, EnemyFxSet.Slot.STRIKE, v, p)).is_same(v)
+		assert_float(BorrowedMoveLook.strip_w(p, 1.3)).is_equal_approx(80.0 * EnemyAttackFx.STRIP_WIDTH_K, 0.001)
+	assert_float(BorrowedMoveLook.strip_w({"strip": true, "w": 100.0}, 1.3)).is_equal_approx(130.0, 0.001)
+
+
+## 대장·정예 원소 붓은 첫 칸부터 몸통이 보인다 (12-27). 붓이 아닌 그림(영웅 등)은 예전처럼 0부터.
+func test_boss_brush_leads_with_a_body() -> void:
+	var v := SkillVfxData.new()
+	assert_float(StrokeReveal.painted(v, 0.0, 0.24)).is_equal(0.0)
+	StrokeReveal.adopt(v, BossBrush.KEY)
+	assert_float(StrokeReveal.painted(v, 0.0, 0.24)).is_greater_equal(0.5)
+	assert_float(StrokeReveal.painted(v, 0.24, 0.24)).is_equal_approx(1.0, 0.0001)

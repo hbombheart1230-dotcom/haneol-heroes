@@ -41,12 +41,14 @@ clips = Array[Dictionary]([{
 "key": "l1_attack",
 "loop": false,
 "start": 1.45,
-"strike_i": 3,
-"times": [1.45, 1.65, 1.8, 2.1, 2.3, 2.6]
+"strike_i": 4,
+"swing_sec": 0.14,
+"times": [1.45, 1.6, 1.7, 1.77, 2.32, 2.45, 2.6]
 }])
 ortho_size = 2.4
 frame = 160
 render_scale = 2.0
+room = 1.6
 ink = {
 "grain": 0.05,
 "inner_line": 0.1,

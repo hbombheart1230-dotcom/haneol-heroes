@@ -163,6 +163,7 @@ func _hop() -> void:
 		# 넘는 중 손을 떼면 착지 뒤에도 손가락이 눌린 채로 남아 영웅이 혼자 걸었다 (시험판 10). 기다리던 취소 발동도 버린다 (Codex 541a9e29).
 		tc.cancel_all()
 	_freeze_input(true)
+	get_tree().call_group(PlayerGroundFx.GROUP, &"hop_off")
 	var art := p.get_node_or_null("PlayerView") as Node2D
 	var pv := art as PlayerView
 	if pv and pv.has_anim(String(feel.leap_anim)):  # 달려 멀리뛰기 (넘어가는 내내, 내려앉으면 on_land)
@@ -268,7 +269,7 @@ func _apply(z: ZoneData, clear_shots: bool) -> void:
 	var arena := main.get_node_or_null("Arena") as Arena
 	ZoneLook.apply(arena, z, _stage, preload_tex)  # 구역 배 그림·소품·막는 것·빛 (배 그림은 미리 읽은 것)
 	if arena and arena.map:
-		_wash_layer(arena).show_wash(z.wash, arena.map.rect)
+		_wash_layer(arena).show_wash(z.wash, arena.map.drawn_rect())
 	if arena and arena.vignette and _stage:  # 가장자리 먹 (구역마다 짙어지는 초충도 먹 번짐)
 		arena.vignette.set_shape(z.vignette_bleed if z.vignette_bleed >= 0.0 else _stage.vignette_bleed,
 			z.vignette_reach if z.vignette_reach >= 0.0 else _stage.vignette_reach)
@@ -299,6 +300,7 @@ func _apply(z: ZoneData, clear_shots: bool) -> void:
 	# 무대 장치를 이 구역 것으로 새로 (ZoneData.hazards, 비면 무대 것): 예고 중이던 포격선이 새 구역에서 터지지 않게,
 	# 첫 구역도 — ZoneLook이 막는 것을 다시 지어 엄폐 기둥이 더한 원이 지워지므로 장치를 다시 세워 원을 되살린다.
 	if arena and arena.hazards and _stage:
+		arena.hazards.zone = plan.current
 		arena.hazards.setup(z.hazards_in(_stage))
 
 

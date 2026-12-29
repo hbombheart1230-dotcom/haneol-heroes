@@ -49,12 +49,13 @@ extends SkillDef
 @export var zodiac_dur: float = 1.0
 ## C: 느려진 적 머리 위 금빛 시계 바늘 (그림·남는 시간·크기·높이·도는 빠르기·색), 화면 가장자리 먹 번짐, 끝 '째깍'.
 @export var mark_art: Texture2D
+## 바늘은 그 적의 느려짐이 풀릴 때까지 보이고, 풀리는 순간 꼬리부터 mark_dry초 동안 마른다 (패 글과 맞춤 12-28). mark_time은 느려지지 않는 적(우두머리)의 바늘과 '째깍'의 때.
 @export var mark_time: float = 0.0
+@export var mark_dry: float = 0.35
 @export var mark_size: float = 46.0
 @export var mark_lift: float = 70.0
 @export var mark_spin: float = 2.5
 @export var mark_color: Color = Color(0.1, 0.08, 0.12, 0.85)
-@export var edge_art: Texture2D
 @export var edge_time: float = 0.0
 @export var edge_color: Color = Color(0.06, 0.05, 0.08, 0.7)
 @export var edge_thick: float = 70.0
@@ -76,7 +77,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	var center := SkillAim.point(ctx, true) if SkillAim.enabled(ctx) else ctx.player.global_position  # 세종: 공격한 적 자리에
 	var targets: Array[Enemy] = []
 	for en in ctx.enemies_in_radius(center, radius):
-		if not en.health.is_alive() or ctx.out_of_sight(en):  # 화면 밖은 느려짐·기절·표식도 없다
+		if not en.health.is_alive():
 			continue
 		en.slow(slow_factor, slow_time)
 		if freeze_time > 0.0:

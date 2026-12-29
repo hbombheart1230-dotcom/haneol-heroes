@@ -18,6 +18,7 @@ static func begin() -> void:
 ## 새로 깐 앱처럼.
 static func fresh() -> void:
 	GameSettings.hero_cleared = {}
+	GameSettings.cleared_stages = PackedStringArray()
 	GameSettings.hero_clears = {}
 	GameSettings.level_cleared = {DifficultyUnlock.OPENED: PackedStringArray()}
 	GameSettings.run_records = {}

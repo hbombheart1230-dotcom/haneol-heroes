@@ -18,6 +18,7 @@ var gulp_at := INF
 var gulped := false
 var last := -1.0  # 지난 틱 시각
 var won := false
+var over := false  # 침이 다 떨어졌다 (안내 글을 걷음)
 
 
 static func of(e: Enemy) -> PilsalLobAnswer:
@@ -88,6 +89,7 @@ func tick() -> void:
 		if g["done"]:
 			continue
 		var left := float(g["land"]) - now
+		_slide(g, left)
 		if not p.is_dashing():  # 떨어질 자리에 먼저 가 있던 시간
 			g["near"] = float(g["near"]) + now - last if p.global_position.distance_to(g["spot"]) <= data.lob_radius * LIT else 0.0
 		if _view(g):
@@ -104,6 +106,57 @@ func tick() -> void:
 			if p.global_position.distance_to(g["spot"]) <= data.lob_radius:
 				p.apply_hit(data.lob_damage, &"pilsal_lob")
 	last = now
+	if not over and fired >= data.count and globs.all(func(g: Dictionary) -> bool: return g["done"]):
+		over = true
+		BigBeatCueView.dismiss(boss)  # 받을 침이 더 없다: 할 일 글은 끝
+
+
+## 순수: 떨어지기 left초 전의 자리 — slip_stop초 전에 다 밀려 멈춘다.
+static func drift(a: Vector2, b: Vector2, left: float, d: PilsalAnswerData) -> Vector2:
+	return a.lerp(b, smoothstep(0.0, 1.0, (d.slip_stop + d.slip_time - left) / maxf(d.slip_time, 0.01)))
+
+
+## 밀리는 쪽: 옆이 먼저, 화면 끝이나 영웅에게 막히면 비스듬히 아래로 (대장 쪽인 위로는 안 밀린다).
+const SLIPS: Array[Vector2] = [Vector2(1, 0), Vector2(-1, 0), Vector2(0.8, 0.6), Vector2(-0.8, 0.6), Vector2(0.4, 0.9), Vector2(-0.4, 0.9), Vector2(0.7, 0), Vector2(-0.7, 0)]
+
+
+## 바닥 자국이 화면 옆 끝에 잘리지 않게 안으로 들이는 폭 (px). 그런 자리가 없을 때만 끝까지 쓴다.
+const SLIP_INSET := 50.0
+
+
+## 순수: 밀려 갈 자리들 — 영웅에게서 spot과 같은 거리(lob_px × 0.8) 밖만. 자국이 다 보이는 자리가 먼저.
+static func slips(a: Vector2, hero: Vector2, r: Rect2, d: PilsalAnswerData) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	for inset in [SLIP_INSET, 0.0]:
+		for k in SLIPS:
+			var q := PilsalAnswerSpots.clamp_into(a + k * d.slip_px, r.grow_individual(-inset, 0.0, -inset, 0.0))
+			if a.distance_to(q) >= d.slip_px * 0.6 and q.distance_to(hero) >= d.lob_px * 0.8:
+				out.append(q)
+	return out
+
+
+## 이 침이 밀려 갈 자리 (단단한 소품을 비켜서). 없으면 안 밀린다.
+func _slip_to(a: Vector2, hero: Vector2) -> Vector2:
+	var sp := boss.get_parent() as EnemySpawner
+	for q in slips(a, hero, PilsalAnswerSpots.view_rect(), data):
+		var at := sp.safe_point(q, q, 40.0, 160.0) if sp else q
+		if at.distance_to(q) < 40.0:
+			return at
+	return a
+
+
+## 지옥: 바람에 밀리는 침. 바닥 고리·붓 길·그림이 모두 같은 자리를 본다.
+func _slide(g: Dictionary, left: float) -> void:
+	if g["from"] == g["to"]:
+		return
+	g["spot"] = drift(g["from"], g["to"], left, data)
+	var v := _view(g)
+	if v:
+		v.to = g["spot"]
+	if not g["slid"] and left <= data.slip_stop + data.slip_time:
+		g["slid"] = true
+		if v:
+			v.gust(((g["to"] as Vector2) - (g["from"] as Vector2)).normalized())
 
 
 ## 너무 일찍 내달아 자리를 벗어났다: 그 자리에서 바로 까닭을 말해 준다 (침 하나에 한 번). 아직 안 떨어졌으니 돌아오면 다시 받을 수 있다.
@@ -124,7 +177,8 @@ func _fire(p: Player, now: float) -> void:
 	at = sp.safe_point(at, at, 40.0, 160.0) if sp else at
 	fired += 1
 	next_at = now + data.shot_every
-	globs.append({"spot": at, "land": now + data.lob_flight, "done": false, "near": 0.0, "soon": false, "told": false, "view": PilsalLobView.make(boss, mouth(boss), at, data)})
+	var slip := fired - 1 == data.slip_nth
+	globs.append({"from": at, "to": _slip_to(at, p.global_position) if slip else at, "slid": not slip, "spot": at, "land": now + data.lob_flight, "done": false, "near": 0.0, "soon": false, "told": false, "view": PilsalLobView.make(boss, mouth(boss), at, data)})
 	EnemySprite.show_pose(boss, &"attack", 0.7)
 	if Feedback.instance:
 		Feedback.instance.play(&"mat_water", 0.0, 0.7)
@@ -160,7 +214,7 @@ func _gulp() -> void:
 		fb.play(&"mat_water", 0.0, 0.5)
 		fb.add_trauma(fb.feel.poise_trauma)
 		if fb.fx:
-			fb.fx.add_label(mouth(boss) + Vector2(0, 60), "꿀꺽!", Color(0.96, 0.92, 0.82), 96, 1.4)
+			PilsalWhy.word(fb.fx, mouth(boss) + Vector2(0, 60), "꿀꺽!", Color(0.96, 0.92, 0.82), 96, 1.4)
 
 
 ## 이 침의 그림 (시뮬에서는 없음).

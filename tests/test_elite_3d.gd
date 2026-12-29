@@ -131,5 +131,5 @@ func test_walk_clip_drives_own_skeleton() -> void:
 		var a: Animation = load(String(c["file"]))
 		assert_str(String(a.track_get_path(0))).override_failure_message(path).starts_with(d.skeleton_path + ":")
 		assert_float(d.walk_px_per_sec).override_failure_message(path).is_greater(0.0)
-		assert_float(d.run_px_per_sec).override_failure_message(path).is_greater(d.walk_px_per_sec * 3.0)
+		assert_float(d.run_px_per_sec).override_failure_message(path).is_greater(d.walk_px_per_sec * 2.0)  # 발에 맞춰 잰 성큼 걷기(12-29)는 2.3~2.8배
 	assert_int(n).is_greater_equal(12)

@@ -126,14 +126,14 @@ script = ExtResource("3_mod")
 target = &"charge"
 property = &"min_damage"
 op = 1
-value = 0.725
+value = 0.87
 
 [sub_resource type="Resource" id="Mod_major_triple_c5"]
 script = ExtResource("3_mod")
 target = &"charge"
 property = &"max_damage"
 op = 1
-value = 0.725
+value = 0.87
 
 [sub_resource type="Resource" id="Mod_major_triple_c6"]
 script = ExtResource("3_mod")
@@ -147,7 +147,7 @@ script = ExtResource("3_mod")
 target = &"charge"
 property = &"boss_k"
 op = 1
-value = 0.55
+value = 0.8
 
 [sub_resource type="Resource" id="Up_major_triple"]
 script = ExtResource("2_up")
@@ -157,7 +157,8 @@ line = "앞과 양옆을 함께 벤다"
 form_of = &"charge"
 side = &"sweep"
 title = "칼바람 · 번지는 바람"
-description = "물결이 세 갈래로 퍼진다"
+description = "바람이 앞과 양옆을
+함께 벤다"
 icon = ExtResource("icon_major_triple")
 color = Color(0.3, 0.6, 1, 1)
 max_stacks = 1
@@ -201,7 +202,7 @@ vfx_level_gain = 1
 id = &"major_radial"
 line = "반격이 앞으로 뻗는다"
 form_of = &"counter"
-word = "사방 검기"
+word = "앞으로 검기"
 side = &"sweep"
 title = "울돌목 · 뻗는 검"
 description = "반격 때 앞 부채로
@@ -225,6 +226,20 @@ target = &"counter"
 property = &"follow_after_ratio"
 op = 1
 value = 0.2
+
+[sub_resource type="Resource" id="Mod_major_follow_g0"]
+script = ExtResource("3_mod")
+target = &"counter"
+property = &"follow_grow"
+op = 0
+value = 1.7
+
+[sub_resource type="Resource" id="Mod_major_follow_g1"]
+script = ExtResource("3_mod")
+target = &"counter"
+property = &"follow_tilt"
+op = 0
+value = 14.0
 
 [sub_resource type="Resource" id="Mod_major_follow_c1"]
 script = ExtResource("3_mod")
@@ -259,7 +274,7 @@ script = ExtResource("3_mod")
 target = &"dash"
 property = &"shade_strong_k"
 op = 0
-value = 2.0
+value = 3.0
 
 [sub_resource type="Resource" id="Mod_major_follow_c2"]
 script = ExtResource("3_mod")
@@ -285,7 +300,7 @@ weight = 0.0
 auto = true
 word = "세 번 더 벤다"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_follow_0")])
-chosen_mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_follow_c0"), SubResource("Mod_major_follow_c1"), SubResource("Mod_major_follow_c2")])
+chosen_mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_follow_c0"), SubResource("Mod_major_follow_c1"), SubResource("Mod_major_follow_c2"), SubResource("Mod_major_follow_g0"), SubResource("Mod_major_follow_g1")])
 
 [sub_resource type="Resource" id="Mod_major_trail_0"]
 script = ExtResource("3_mod")
@@ -309,7 +324,7 @@ color = Color(0.2, 0.85, 0.95, 1)
 max_stacks = 1
 weight = 0.0
 auto = true
-word = "지난 길도 벤다"
+word = "분신이 벤다"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_trail_0")])
 chosen_mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_trail_c2"), SubResource("Mod_major_trail_c0"), SubResource("Mod_major_trail_c1"), SubResource("Mod_major_trail_c3")])
 
@@ -318,7 +333,7 @@ script = ExtResource("3_mod")
 target = &"charge"
 property = &"cone_k"
 op = 1
-value = 0.32
+value = 0.44  ; 12-27: 칼바람 0장부터 앞으로 길게 (각 82도 × 0.44 → 615px에서 맞는 폭 ≈ 전과 같음)
 
 [sub_resource type="Resource" id="Mod_major_lance_1"]
 script = ExtResource("3_mod")
@@ -339,14 +354,14 @@ script = ExtResource("3_mod")
 target = &"charge"
 property = &"min_damage"
 op = 1
-value = 0.85
+value = 0.94
 
 [sub_resource type="Resource" id="Mod_major_lance_c2"]
 script = ExtResource("3_mod")
 target = &"charge"
 property = &"max_damage"
 op = 1
-value = 0.85
+value = 0.94
 
 [sub_resource type="Resource" id="Mod_major_lance_c3"]
 script = ExtResource("3_mod")
@@ -360,7 +375,7 @@ script = ExtResource("3_mod")
 target = &"charge"
 property = &"boss_k"
 op = 1
-value = 0.57
+value = 1.5
 
 [sub_resource type="Resource" id="Up_major_lance"]
 script = ExtResource("2_up")
@@ -372,7 +387,7 @@ word = "긴 칼바람"
 side = &"focus"
 title = "칼바람 · 긴 칼바람"
 description = "바람을 한 줄로 모아
-두 배 가까이 멀리 벤다"
+더 멀리 벤다"
 icon = ExtResource("icon_major_lance")
 color = Color(0.3, 0.6, 1, 1)
 max_stacks = 1
@@ -469,6 +484,27 @@ property = &"leave_path_time"
 op = 0
 value = 4.0
 
+[sub_resource type="Resource" id="Mod_major_tide_c1"]
+script = ExtResource("3_mod")
+target = &"dash"
+property = &"leave_path_thick"
+op = 0
+value = 0.8
+
+[sub_resource type="Resource" id="Mod_major_tide_c2"]
+script = ExtResource("3_mod")
+target = &"dash"
+property = &"leave_path_bright"
+op = 0
+value = 1.2
+
+[sub_resource type="Resource" id="Mod_major_tide_c3"]
+script = ExtResource("3_mod")
+target = &"dash"
+property = &"brush_w_k"
+op = 1
+value = 1.3
+
 [sub_resource type="Resource" id="Up_major_tide"]
 script = ExtResource("2_up")
 vfx_level_gain = 1
@@ -484,14 +520,14 @@ icon = ExtResource("icon_major_burst")
 color = Color(0.2, 0.5, 0.9, 1)
 max_stacks = 1
 weight = 0.0
-chosen_mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_tide_c0")])
+chosen_mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_tide_c0"), SubResource("Mod_major_tide_c1"), SubResource("Mod_major_tide_c2"), SubResource("Mod_major_tide_c3")])
 
 [sub_resource type="Resource" id="Up_pair_wave"]
 script = ExtResource("2_up")
 id = &"pair_wave"
-line = "파도 끝에서 또 벤다"
+line = "파도 뒤에 또 벤다"
 title = "물결 탄 칼바람"
-description = "파도격이 밀려간 끝에서 칼바람이 한 번 더 나간다"
+description = "파도격을 쓰면 칼바람이 한 번 더 나간다"
 pair = Array[StringName]([&"dash", &"charge"])
 icon = ExtResource("icon_major_burst")
 color = Color(0.9, 0.75, 0.3, 1)

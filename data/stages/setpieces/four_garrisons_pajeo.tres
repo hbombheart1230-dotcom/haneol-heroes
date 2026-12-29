@@ -2,9 +2,30 @@
 
 ; 4군 1443 역사 장면 (12-16 안 가): 이천의 파저강 정벌 (1437) — 압록강을 건너 협공. 마지막 물결 시작 뒤 조선 궁수 일제 사격 (말 없이).
 [ext_resource type="Script" path="res://scripts/data/battle_event_data.gd" id="1_ev"]
-[ext_resource type="Resource" path="res://data/vfx/ally/ally_spark.tres" id="2_hit"]
-[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/four_garrisons_archers.tres" id="3_show"]
+[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/four_ambush.tres" id="3_show"]
+[ext_resource type="Script" path="res://scripts/data/set_piece_sweep_data.gd" id="4_sw"]
+[ext_resource type="Script" path="res://scripts/data/set_piece_stroke.gd" id="5_st"]
 [ext_resource type="Texture2D" path="res://assets/ui/ally_call/four_garrisons_pajeo.png" id="call_icon"]
+
+[sub_resource type="Resource" id="L"]
+script = ExtResource("5_st")
+points = PackedVector2Array(0, 0.5, 0.5, 0.5)
+smooth = false
+from_u = -1.4
+to_u = -0.7
+
+[sub_resource type="Resource" id="R"]
+script = ExtResource("5_st")
+points = PackedVector2Array(1, 0.5, 0.5, 0.5)
+smooth = false
+from_u = -1.4
+to_u = -0.7
+
+[sub_resource type="Resource" id="Sweep"]
+script = ExtResource("4_sw")
+strokes = Array[ExtResource("5_st")]([SubResource("L"), SubResource("R")])
+fell_along = true
+fell_plain = true
 
 [resource]
 script = ExtResource("1_ev")
@@ -21,7 +42,7 @@ aim = 1
 from_wave = -1
 rest_after = 4.0
 warn_sfx = &""
-fill_alpha = Vector2(0.06, 0.2)
+fill_alpha = Vector2(0, 0)
 warn_color = Color(0.3, 0.46, 0.78, 1)
 rim_alpha = 0.0
 enemy_damage = 60
@@ -31,7 +52,7 @@ radius = 110.0
 enemy_push = 0.0
 strike_sfx = &"e_bow"
 strike_pitch = 0.9
-strike_vfx = ExtResource("2_hit")
+sweep = SubResource("Sweep")
 show = ExtResource("3_show")
 call_icon = ExtResource("call_icon")
-call_name = "파저강 궁수"
+call_name = "숲 매복"

@@ -99,7 +99,7 @@ func test_bosses_and_trios_use_plan_l1() -> void:
 	var ids := BOSSES.duplicate()
 	for st_id in ["hansan_1592", "manchuria_395", "gyeongbokgung_1433", "chochungdo"]:
 		var st := load("res://data/stages/%s.tres" % st_id) as StageTheme
-		for e: EnemyData in (st.waves.waves[2] as WaveData).elite_group:
+		for e: EnemyData in (st.waves.waves[FoeHuntPlan.mid_wave(st.waves)] as WaveData).elite_group:
 			var eid := String(e.resource_path.get_file().get_basename())
 			if not ids.has(eid):  # 같은 정예가 둘이어도 (경복궁 3물결 여진 정예) 한 종으로
 				ids.append(eid)

@@ -5,6 +5,11 @@ extends RefCounted
 ## 종류별 갈래(잡몹 경직·정예 갑옷·보스 단계)는 HitReaction·EnemyPoise·BossPhases가 데이터로 가른다.
 ## enemy.gd에서 나눔 (400줄, 동작 같음).
 
+## 이번 타가 미는 방향 (Vector2 meta): 때리는 쪽이 피해 직전에 붙이고 바로 뗀다 (SetPieceSweep).
+const BLOW := &"blow_dir"
+## 이번 타는 영웅의 속성(순신의 물 등)으로 쓰러지지 않는다: 군대별 예전 모습 (배의 포격, SetPieceSweepData.fell_plain).
+const PLAIN := &"fell_plain"
+
 
 static func on_damaged(e: Enemy, applied: int) -> void:
 	applied = FrenzyRoll.hold(e, applied)  # 광폭 전: 문턱 아래로 못 내려감, 되돌린 만큼 맞은 피해도 줆 (다른 체력 문턱보다 먼저, 12-22)
@@ -12,7 +17,9 @@ static func on_damaged(e: Enemy, applied: int) -> void:
 	if BossHitTier.body_flash(e, applied, e.heavy_pending or e.hit_power == HitReaction.Power.BIG):  # 틀 대장: 몸 전체 번쩍은 큰 타에만, 나머지는 맞은 데만 (12-23)
 		BossFlash.hit(e, feel.flash_time)  # 대장급은 짧게·실제 시간·끝난 뒤 쉼 (BossFlashData)
 	e._last_damage = applied
-	if e.target and is_instance_valid(e.target):
+	if e.has_meta(BLOW):  # 영웅이 아닌 것에 맞음 (아군 장면의 쓸기): 민 쪽으로
+		e._last_hit_dir = e.get_meta(BLOW)
+	elif e.target and is_instance_valid(e.target):
 		var d := e.global_position - e.target.global_position
 		e._last_hit_dir = d.normalized() if d.length_squared() > 0.01 else e._last_hit_dir
 	var away := HitBlow.away_of(e.global_position, e._last_hit_dir) if HitBlow.mine(e) else e._last_hit_dir  # 불려 온 영웅이 쳤으면 그 자리에서
@@ -20,6 +27,7 @@ static func on_damaged(e: Enemy, applied: int) -> void:
 		if not e.soft_hit:
 			e.freeze(feel.freeze_for(applied) * BossHitTier.shake_mult(e, applied))  # 대장: 단계마다 멈칫(떨림) 길이 (맞은 대장만)
 			EnemyHitLean.on_hit(e, applied, away)  # 적장: 칼 가는 쪽으로 몸이 넘어간다 (그림만, 12-23)
+			MountSteady.on_hit(e)  # 말: 큰 타를 네 발로 버티며 흙 (그림만, 35)
 			BossHitTier.flinch(e, applied)  # 대장: 단계마다 움찔 크기 (갑옷 작게, 휘청·기꺾 크게) — on_hit 앞에서 이 타의 배율만
 			if e.reaction and e.reaction.on_hit(applied, e.health.max, e._last_hit_dir, e.hit_crowd, e.hit_power) and e.sprite:
 				EnemySprite.start_hit(e)  # 멈춤 동안 첫 프레임, 멈춤 뒤 나머지 (R1)

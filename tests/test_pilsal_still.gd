@@ -125,11 +125,13 @@ func test_three_shouts_then_the_snow_falls() -> void:
 	PilsalStillAnswer.start(e, d)
 	var a := PilsalStillAnswer.of(e)
 	var t := 0.0
+	BigBeatCueView.stagger(e, d.hint, 9.0, d.hint_px, 0.2)
 	while not a.settled() and t < 5.0:
 		now[0] += 1.0 / 60.0
 		t += 1.0 / 60.0
 		a.tick(e)
 	assert_float(t).is_equal_approx(d.still_from + d.still_sec, 0.1)  # 셈은 그대로
+	assert_object(BigBeatCueView.of(e)).is_null()  # 다 참으면 할 일 글이 걷힌다 (12-28)
 	assert_int(a.shouts).is_equal(3)
 	assert_bool(a.done()).is_false()
 	assert_float(float(e.get_meta(BossPilsalAnswer.UNTIL)) - now[0]).is_greater(d.still_fall)  # 떨어지기 전에 창이 안 닫힌다

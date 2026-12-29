@@ -44,7 +44,7 @@ func _process(_delta: float) -> void:
 	var hero := _hero_sprite()
 	var foes := get_tree().get_nodes_in_group(Enemy.GROUP)
 	if data and data.on and hero and player.is_inside_tree() and hero.is_visible_in_tree():
-		var hr := _rect(hero)
+		var hr := still_rect(player.get_node_or_null("PlayerView"), hero)
 		var feet := player.global_position.y
 		var view := player.get_node_or_null("PlayerView") as Node2D
 		var over := view != null and (HurtCue.own_z if HurtCue.lift_z > 0 else view.z_index) > data.front_z  # 맞은 순간 올린 층은 빼고: 기술 그림 위로 그려지는 시전 동작: 영웅이 이긴다
@@ -52,7 +52,7 @@ func _process(_delta: float) -> void:
 			var e := n as Enemy
 			if over or not _big(e) or e.sprite == null or not e.sprite.visible:
 				continue
-			if e.global_position.y > feet + data.front_margin and _rect(e.sprite).intersects(hr):
+			if e.global_position.y > feet + data.front_margin and foe_rect(e).intersects(hr):
 				now.append(e)
 	for v in covering:
 		var e := MetaRef.valid(v) as Enemy
@@ -94,7 +94,7 @@ func _layers(foes: Array, hero: AnimatedSprite2D, now: Array[Enemy]) -> void:
 				z = 0
 				var key := StringName("%s_%d" % [GHOST, e.get_instance_id()])
 				var to_hero := (player.global_position - e.global_position).normalized() if player else Vector2.DOWN
-				_show_ghost(g, key, e.sprite, e.global_position, to_hero if to_hero != Vector2.ZERO else Vector2.DOWN, _rect(e.sprite).size.y * 0.7)
+				_show_ghost(g, key, e.sprite, e.global_position, to_hero if to_hero != Vector2.ZERO else Vector2.DOWN, foe_rect(e).size.y * 0.7)
 				marks.append([g, key])
 		set_layer_z(e, z)
 	for old in foe_marks:  # 지난 틀의 테두리 중 이번에 안 그린 것은 지운다 (적이 나왔거나 사라짐)
@@ -127,9 +127,9 @@ static func set_layer_z(e: Node2D, z: int) -> void:
 
 ## 이 적을 가리는 거인 (거인 발이 더 아래 = 앞이고 그림이 겹침). 없으면 null.
 func _giant_in_front(e: Enemy, giants: Array[Enemy]) -> Enemy:
-	var r := _rect(e.sprite)
+	var r := foe_rect(e)
 	for g in giants:
-		if g.global_position.y > e.global_position.y + data.front_margin and _rect(g.sprite).intersects(r):
+		if g.global_position.y > e.global_position.y + data.front_margin and foe_rect(g).intersects(r):
 			return g
 	return null
 
@@ -171,6 +171,23 @@ static func _rect(s: AnimatedSprite2D) -> Rect2:
 	return Rect2(c - sz * 0.5 if s.centered else c, sz)
 
 
+## 적의 겹침 사각형: 치켜든 무기 때문에 늘 넓힌 칸(EnemySprite.ROOM)의 빈 여백은 뺀다 (37: 안 닿은 영웅까지 가려진 것으로 읽히지 않게).
+static func foe_rect(e: Enemy) -> Rect2:
+	var r := _rect(e.sprite)
+	var sz := r.size / maxf(float(e.get_meta(EnemySprite.ROOM, 1.0)), 1.0)
+	return Rect2(r.get_center() - sz * 0.5, sz)
+
+
+## 영웅의 겹침 사각형: 굽힌 몸·누운 몸 때문에 3D 화면이 넓어진 동안에도 평소 칸 크기로 (넓은 화면의 빈 가장자리가 안 겹친 적까지 겹친 것으로 읽히지 않게).
+static func still_rect(view: Node, hero: AnimatedSprite2D) -> Rect2:
+	var hr := _rect(hero)
+	var tex := hero.sprite_frames.get_frame_texture(hero.animation, hero.frame) if hero.sprite_frames else null
+	if tex == null or view == null or tex.get_size().x <= 0.0:
+		return hr
+	var k := Live3DHeroData.still_px(view, tex) / tex.get_size().x
+	return Rect2(hr.get_center() - hr.size * k * 0.5, hr.size * k) if k < 1.0 else hr
+
+
 func _cover(e: Enemy, hero: AnimatedSprite2D) -> void:
 	if e.sprite.z_index != data.front_z:
 		e.sprite.z_index = data.front_z
@@ -202,6 +219,7 @@ func _show_ghost(e: Enemy, key: StringName, src: AnimatedSprite2D, feet: Vector2
 	g.flip_h = src.flip_h
 	g.flip_v = src.flip_v
 	g.global_transform = src.global_transform
+	g.queue_redraw()  # 3D 판이 넓어지거나 되돌아간 틀에도 새 칸 크기로
 	g.visible = true
 	var m := g.material as ShaderMaterial
 	for k in STROKE:  # 붓획 값 (OcclusionData, 판 중에 바꿔도 다음 프레임에)

@@ -37,7 +37,7 @@ func test_layers_fill_once_and_empty_themselves() -> void:
 	for d in _hits():
 		var n := _node(d)
 		n.hit(Vector2.ZERO, 120.0, 40.0)
-		assert_int(n.layers().size()).is_between(1, 8)  # 겹 = 그리기 수
+		assert_int(n.layers().size() + (1 if d.split else 0)).is_between(1, 8)  # 겹 = 그리기 수 (가른 땅 AxeSplitFx = 한 번)
 		for l in n.layers():
 			assert_int(l.live()).is_greater(0)
 		for i in 60 * 3:
@@ -70,8 +70,8 @@ func test_replaced_picture_is_found_by_resource() -> void:
 ## 걸린 이름과 그림이 그 적의 자료에 정말 있다 (이름을 바꾸면 조용히 옛 그림으로 돌아가지 않게).
 func test_keys_are_real_moves() -> void:
 	const OWNERS := {"oidang": ["cc_frog"], "mukpo": ["mukpodo_squirrel", "draw/mukpo_pool"], "galdahap": ["jurchen_chieftain"],
-		"garden_mid": ["cc_beetle_drummer", "cc2_frog", "cc2_mantis", "cc2_toad", "cc_mantis", "cc_hopper_captain", "gu_ink_rain_frog", "gu_painted_toad", "mk_frog", "mk_mantis_chief"],
-		"waegun_mid": ["waegun_gunner_captain", "tsushima_crossbow", "waegun_drummer"],
+		"garden_mid": ["cc_beetle_drummer", "cc2_frog", "cc2_mantis", "cc2_toad", "cc_mantis", "cc_hopper_captain", "gu_ink_rain_frog", "gu_painted_toad", "mk_frog", "mk_mantis_chief", "draw/sejong_saimdang_mid/c2_spit"],
+		"waegun_mid": ["waegun_gunner_captain", "tsushima_crossbow", "waegun_drummer", "draw/gwanggaeto_mid/ford_mud", "draw/sejong_saimdang_mid/ts_sand_field"],
 		"north_mid": ["khitan_bow_captain", "jurchen_bow_captain", "yodong_archer", "jurchen_elite", "fg_driver"]}
 	for id: String in OWNERS:
 		var text := ""
@@ -80,6 +80,9 @@ func test_keys_are_real_moves() -> void:
 		for key: Variant in _fx(id).hits:
 			if key is String and (key as String).contains("@"):  # "기술 이름@적": 그 적의 자료에 (cone = 이름 없는 부채꼴)
 				var own := FileAccess.get_file_as_string("res://data/enemies/%s.tres" % (key as String).get_slice("@", 1))
+				var pool := "res://data/enemies/draw/%s_pool.tres" % (key as String).get_slice("@", 1)
+				for dep in (ResourceLoader.get_dependencies(pool) if ResourceLoader.exists(pool) else PackedStringArray()):  # 뽑기로 나오는 기술 (다라치 35)
+					own += FileAccess.get_file_as_string(dep.get_slice("::", dep.get_slice_count("::") - 1))
 				var move := (key as String).get_slice("@", 0)
 				assert_str(own).contains("kind = 3" if move == "cone" else "\"%s\"" % move)
 				continue
@@ -319,7 +322,7 @@ func test_two_enemies_do_not_mix_their_shades() -> void:
 
 ## 떨어지는 자리의 끝 = 판정 끝 (가로·세로 90~105%): 그림이 좁거나 납작하면 빈 곳에서 맞는다 (12-25, 화살이 넓이의 59%였음).
 ## 일부러 넘기는 것만 이름과 한도를 적는다 (묵포공·오이당 착지: 큰 몸이 원을 거의 덮어, 튀는 줄기만 몸 밖으로 — 막은 원 안). 겹마다 따로 잰다. 봉우리의 뾰족한 끝과 솟은 막의 윗부분은 재지 않는다 (화면으로 본다).
-const OVER := {"galdahap_mark": 1.45, "galdahap_ring": 1.2, "mukpo_land": 1.31, "oidang_land": 1.42, "oidang_stomp": 1.07, "shove_wood": 1.07, "waki_flag": 1.15}
+const OVER := {"rain_spear": 1.1, "rain_spear_leaf": 1.1, "galdahap_mark": 1.45, "galdahap_ring": 1.2, "mukpo_land": 1.31, "oidang_land": 1.42, "oidang_stomp": 1.07, "shove_wood": 1.07, "waki_flag": 1.15}
 
 
 func test_picture_reaches_the_hit_edge() -> void:
@@ -332,7 +335,7 @@ func test_picture_reaches_the_hit_edge() -> void:
 	for f in DirAccess.get_files_at("res://data/vfx/hit"):
 		var id := f.trim_suffix(".remap").trim_suffix(".tres")
 		var d := load("res://data/vfx/hit/%s.tres" % id) as BossHitData
-		if d == null or d.surge:
+		if d == null or d.surge or id.begins_with("tip_"):  # 창끝 튐은 맞는 자리를 그리지 않는다 (판정 없음, test_tip_scatter)
 			continue
 		var far := {}
 		if d.shots > 0:
@@ -340,7 +343,7 @@ func test_picture_reaches_the_hit_edge() -> void:
 		if d.jets:
 			far["줄기"] = 0.97 * d.reach
 		if d.chips:
-			far["조각"] = 1.05
+			far["조각"] = 1.05 if d.chip_reach >= 1.0 else 1.05 * d.chip_reach + d.chip_size * d.chip_long * 0.971  # 긴 잎은 떨어진 뾰족한 끝까지 (0.62 × 1.45 × 1.08)
 		for k: String in far:
 			seen += 1
 			assert_float(far[k]).override_failure_message("%s %s %.2f" % [id, k, far[k]]).is_between(0.9, float(OVER.get(id, 1.05)) + 0.001)

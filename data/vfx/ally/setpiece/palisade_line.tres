@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="PalisadeLineData" format=3]
+
+; 대마도 목책 (33 → 37): 새끼줄로 엮은 통나무 토막 여섯 (Codex image_gen)이 졸병 발밑에서 솟아 옆으로 이어진다.
+; 틈의 군사 다섯은 4군 매복의 군사·걸음 그대로 (팀 그림 raiders.png), 튕긴 졸병이 떨어지는 때에 친다.
+[ext_resource type="Script" path="res://scripts/data/palisade_line_data.gd" id="1_p"]
+[ext_resource type="Script" path="res://scripts/data/set_piece_crowd_data.gd" id="2_c"]
+[ext_resource type="Texture2D" path="res://assets/vfx/ally/tsushima_palisade.png" id="3_t"]
+[ext_resource type="Texture2D" path="res://assets/vfx/flipbook/kur_splinters.png" id="4_s"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ally_joseon_ambush/raiders.png" id="5_men"]
+[ext_resource type="Script" path="res://scripts/data/ambush_scene_data.gd" id="6_a"]
+[ext_resource type="Script" path="res://scripts/data/run_gait_data.gd" id="7_g"]
+[ext_resource type="Texture2D" path="res://assets/vfx/ink_wash.png" id="8_sh"]
+[ext_resource type="Texture2D" path="res://assets/vfx/ink_streak.png" id="9_cut"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/element/earth_dust.png" id="10_dust"]
+
+[sub_resource type="Resource" id="Wood"]
+script = ExtResource("2_c")
+tex = ExtResource("3_t")
+cells = Vector2i(3, 2)
+frames = 6
+count = 1
+size = Vector2(144, 126)
+foot = Vector2(0.5, 0.946)
+
+[sub_resource type="Resource" id="Soil"]
+script = ExtResource("2_c")
+tex = ExtResource("4_s")
+cells = Vector2i(3, 2)
+frames = 6
+count = 1
+size = Vector2(160, 160)
+foot = Vector2(0.5, 0.86)
+
+[sub_resource type="Resource" id="Crowd"]
+script = ExtResource("2_c")
+tex = ExtResource("5_men")
+cells = Vector2i(12, 3)
+frames = 8
+count = 8
+size = Vector2(212, 166)
+foot = Vector2(0.45, 0.93)
+uneven_size = 0.06
+uneven_speed = 0.22
+
+[sub_resource type="Resource" id="Gait"]
+script = ExtResource("7_g")
+
+[sub_resource type="Resource" id="Guard"]
+script = ExtResource("6_a")
+crowd = SubResource("Crowd")
+gait = SubResource("Gait")
+shadow = ExtResource("8_sh")
+cut_tex = ExtResource("9_cut")
+dust_tex = ExtResource("10_dust")
+rest = 0.34
+after = 1.4
+shake = 0.0
+seed_value = 1419
+
+[resource]
+script = ExtResource("1_p")
+wood = SubResource("Wood")
+soil = SubResource("Soil")
+cuts = Array[PackedVector2Array]([PackedVector2Array(0.453, 0.336, 0.598, 0.457, 0.789, 0.625), PackedVector2Array(0.395, 0.258, 0.508, 0.375, 0.707, 0.520, 0.836, 0.645), PackedVector2Array(0.418, 0.328, 0.609, 0.492, 0.824, 0.621), PackedVector2Array(0.422, 0.359, 0.609, 0.488, 0.789, 0.656), PackedVector2Array(0.406, 0.359, 0.719, 0.590), PackedVector2Array(0.402, 0.289, 0.543, 0.418, 0.695, 0.551, 0.852, 0.680)])
+guard = SubResource("Guard")
+dust_tex = ExtResource("10_dust")

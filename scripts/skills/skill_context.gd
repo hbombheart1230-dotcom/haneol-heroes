@@ -95,18 +95,12 @@ func enemies_near_segment(a: Vector2, b: Vector2, half_width: float) -> Array[En
 	return out
 
 
-## 먼 데 닿는 기술이 못 맞히는 화면 밖의 적인가. 몸이 조금이라도 걸치면 보이는 적이고, 일부러 끌어 거리까지 고른 성좌진은 화면 밖도 맞힌다
-## (사용자 12-10 "가로가 답답해"로 넓힌 조준, 메인 12-27).
-func out_of_sight(en: Enemy) -> bool:
-	return skill != null and skill.only_seen() and not (aim_steered and aim_reach_chosen and skill.steers_reach()) and not StrongestFoe.peeks(en)
-
-
 ## 살아 있는 적에게 피해. 반환: 실제로 맞았으면 true.
 ## stop: 기술 명중 멈춤 공통 규칙(SkillHitStop)에 알림. 계속 닿는 장판·도는 글자·벌레는 false.
 ## power = 맞은 반응 세기 (기본 4타·기술 = 가장 큰 반응, 칼바람 잔 칼처럼 잘게 많이 치는 타는 LIGHT: 넘어짐·큰 움찔 없이).
 func hit(en: Enemy, dmg: int, stop: bool = true, power: int = HitReaction.Power.BIG) -> bool:
 	var h := en.get_node_or_null("Health") as Health
-	if h == null or not h.is_alive() or out_of_sight(en):  # 먼 데 닿는 기술: 화면 밖은 안 맞는다
+	if h == null or not h.is_alive():
 		return false
 	HitBlow.from_skill(self, en)
 	en.hit_power = power  # 4타·기술 = 가장 큰 반응 (HitWeightData.power_flinch)
@@ -120,7 +114,9 @@ func hit(en: Enemy, dmg: int, stop: bool = true, power: int = HitReaction.Power.
 		dmg = BossFrame.summon_clamp(en, dmg)
 	var prev_from := HeroRally.from
 	HeroRally.from = player  # 되찾기: 영웅이 준 피해만 센다 (안에서 다른 피해가 나도 앞 값으로 되돌림)
+	var by_was := DealtBy.enter(player, skill.id if skill else &"")  # 놀이 기록: 어느 기술의 피해인가 (읽는 곳은 기록뿐)
 	h.damage(dmg)
+	DealtBy.leave(by_was)
 	HeroRally.from = prev_from
 	SynergyState.on_hit(self, en, dmg)  # 갈래 규칙 물살: 피해 뒤 밀기 (날림 주사위 EnemyFling.maybe보다 먼저 — 한 기술 한 날림)
 	if skill:
@@ -161,6 +157,19 @@ func hit(en: Enemy, dmg: int, stop: bool = true, power: int = HitReaction.Power.
 		if stop:  # 한 번에 끊어 치는 명중만 (계속 닿는 장판·글자는 자국·밀림 없음)
 			SkillStageFx.on_hit(skill.vfx_hit, en.global_position, dir, dmg, skill.vfx_level, skill.hit_layer_sfx, skill.shake_once > 0.0)
 	return true
+
+
+## 졸병 채움(SkillDef.soldier_fill)만 뺀 같은 시전: 채움은 가늘어지거나 좁아진 자리의 몫이라, 그렇지 않은 타(하늘 벼락, 터지는 먹의 큰 한 방)는 이것으로 친다. 시전마다 한 번만 만든다 (퍽 소리·칼 박힘을 이미 냈는지는 나누지 않는다).
+func unfilled() -> SkillContext:
+	if skill == null or skill.soldier_fill.is_empty():
+		return self
+	var c := SkillContext.new()
+	for p in get_property_list():
+		if p.usage & PROPERTY_USAGE_SCRIPT_VARIABLE:
+			c.set(p.name, get(p.name))
+	c.skill = skill.duplicate() as SkillDef
+	c.skill.soldier_fill = PackedFloat32Array()
+	return c
 
 
 ## 이 적의 맞음 그림(먹 튀김·터짐)은 이미 낸 셈으로 친다 (hit_vfx_once 기술만; 피해·숫자·반응은 그대로).
@@ -236,6 +245,14 @@ func impact(pos: Vector2, dir: Vector2 = Vector2.ZERO, radius: float = 0.0, fit_
 	SkillStageFx.play(SkillFxGate.impact_sound(skill), 0.06)
 
 
+## 늦게 닿는 여운: 그사이 이 시전의 기술(skill)이 다른 것이어도 s의 그림·소리·무대 장치 성질로 (피해는 부르는 쪽이 그대로).
+func impact_as(s: SkillDef, pos: Vector2, radius: float, fit_radius: float) -> void:
+	var was := skill
+	skill = s
+	impact(pos, Vector2.ZERO, radius, fit_radius)
+	skill = was
+
+
 ## 지연 기술의 예고 (vfx_impact.gather_*): 떨어질·펼쳐질 자리로 기운이 모인다.
 func foretell(pos: Vector2) -> void:
 	if skill and skill.vfx_impact:
@@ -300,6 +317,7 @@ func shake(amount: float) -> void:
 ## 기술이 남기는 노드(소용돌이 등)를 월드에 붙인다.
 func add_to_world(node: Node2D, at: Vector2) -> void:
 	var parent := world if world else player.get_parent()
+	TickDelay.hold(node, parent)
 	parent.add_child(node)
 	node.global_position = at
 	SkillArtLayer.place(node, fx)  # 바닥 웅덩이는 적 아래 층
@@ -316,11 +334,14 @@ func spawn_projectile_configured(configure: Callable) -> Projectile:
 		p.set_meta(BossFrame.SUMMON, true)  # 탄도 갑옷 없이 (Projectile이 맞을 때)
 	if break_kind != 0:
 		p.set_meta(BossSkillBreak.KIND, break_kind)  # 기술 탄도 기술 무력화 (Projectile이 맞을 때 적에 붙임)
+	if DealtBy.on and skill:
+		p.set_meta(DealtBy.SHOT, skill.id)
 	if skill and skill.element != &"":
 		p.set_meta(&"element", skill.element)  # 날아가는 길에 무대 장치 반응 (물결이 불을 끈다)
 	p.action_applied.connect(func(hb: HurtBox2D) -> void: on_projectile_hit(p, hb))  # 기술 탄도 맞을 때마다 타격감
 	p.global_position = from_pos()
 	var parent := world if world else player.get_parent()
+	TickDelay.hold(p, parent)
 	parent.add_child(p)
 	SkillArtLayer.place(p, fx)  # 그림 탄(해일검기 물결 등)은 적 아래 층
 	return p

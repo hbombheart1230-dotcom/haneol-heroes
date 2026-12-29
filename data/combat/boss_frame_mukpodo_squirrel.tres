@@ -105,5 +105,5 @@ pilsal_range_kind = 12
 pilsal_range_exit = 185.0
 pilsal_range_size = 110.0
 pilsal_range_prefer = PackedFloat32Array(90, -90)
-pilsal_lock_text = "접히지 않는 틈으로"
+pilsal_lock_text = "트인 틈으로 내달려라"
 pilsal_answer = ExtResource("pa_answer")

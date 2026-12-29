@@ -14,8 +14,7 @@ const FAN_CENTER_K := 0.35
 const FAN_SIZE_K := 1.3
 ## 예고 기운 고리의 칠해진 반지름 = 몸 반지름 × 이 배율 (정예는 작게, 대장은 크게 — 덩치 따라). 예고 시작에 짧게 번쩍 (0.18초, 메인 12-10: 예고 읽힘 우선).
 const AURA_BODY_K := 1.0
-## 판정에 안 맞추는 그림(맞닿음·총구)의 크기 기준 몸 반지름 (중장·대장 46px = 배율 1). 배율 상·하한.
-const REF_BODY := 46.0
+const REF_BODY := 46.0  # 판정에 안 맞추는 그림(맞닿음·총구)의 크기 기준 몸 반지름 (중장·대장 46px = 배율 1). 배율 하한·상한
 const BODY_SCALE_MIN := 0.6
 const BODY_SCALE_MAX := 1.6
 ## 뛰어내려 찍기 터짐(몸 아래)의 칠해진 반지름 = max(판정 반지름, 몸 반지름) × 이 배율 (몸 그림 밖으로 번져 보이게 —
@@ -27,7 +26,7 @@ const LANDING_K := 1.7
 static func pick(d: EnemyAttackData, fx: EnemyFxSet, slot: EnemyFxSet.Slot) -> SkillVfxData:
 	var v := _pick(d, fx, slot)
 	v = fx.swapped(fx.flipped(v)) if fx else v  # 여러 장 효과 사본 → 새로 바꿔 끼우기  # 대장 효과 새로: 이름에 맞는 그림으로 바꿔 낌 (EnemyFxSet.fresh_swap)
-	return null if slot != EnemyFxSet.Slot.WINDUP and BossElementFx.own_band(fx, d) else BossElementFx.swap(fx, slot, v)  # 원소 그림으로 갈아 끼움 · 제 띠 획이 있으면 획만
+	return null if slot != EnemyFxSet.Slot.WINDUP and BossElementFx.own_band(fx, d) and not (slot == EnemyFxSet.Slot.IMPACT and fx.element.own_band_tip) else BorrowedMoveLook.rest(fx, d, slot, v, BossElementFx.swap(fx, slot, v))  # 원소 그림으로 갈아 끼움 · 제 띠 획이 있으면 획만
 
 
 static func _pick(d: EnemyAttackData, fx: EnemyFxSet, slot: EnemyFxSet.Slot) -> SkillVfxData:
@@ -46,7 +45,8 @@ static func _pick(d: EnemyAttackData, fx: EnemyFxSet, slot: EnemyFxSet.Slot) -> 
 	return h if h else fx.get_slot(slot, int(d.kind))
 
 
-static var _tinted := {}
+static var _tinted: Dictionary:  # 시험·도구가 비우는 이름 (사전은 하나)
+	get: return BorrowedMoveLook.tints
 
 
 ## 공용 기술 그림 (MoveVfxTable, 서랍 번호 move_tag): 기술의 주된 칸 하나만 — 내려찍기·충격파는 맞닿음, 나머지는 휘두름.
@@ -57,15 +57,7 @@ static func move_pick(d: EnemyAttackData, fx: EnemyFxSet, slot: EnemyFxSet.Slot)
 	var t := MoveVfxTable.data()
 	var v := t.vfx(d.move_tag) if t else null
 	var ramp := BorrowedMoveLook.move_ramp(fx)  # 무대 원소를 빌리는 정예·중장은 원소 색 (12-22), 아니면 군대 색
-	if v == null or ramp == null:
-		return v
-	var by_ramp: Dictionary = _tinted.get_or_add(v, {})  # 그림·띠 자체를 열쇠로 (붙잡아 두니 id가 다시 쓰일 일 없음)
-	var kept: SkillVfxData = by_ramp.get(ramp)
-	if kept == null:
-		kept = v.duplicate() as SkillVfxData
-		kept.ramp = ramp
-		by_ramp[ramp] = kept
-	return kept
+	return BorrowedMoveLook.tint(v, ramp)
 
 
 ## 기술 그림이 들어가는 칸: 내려찍기·충격파는 맞닿음 터짐, 나머지(부채꼴·찌르기·돌진·끌기·쏘기)는 휘두름 자취.
@@ -119,8 +111,7 @@ static func play(v: SkillVfxData, p: Dictionary, scale: float, on_floor: bool = 
 		return
 	var k := maxf(boost, 1.0)
 	if bool(p["strip"]):
-		if not BossBrush.swing(dec, boosted(v, k), p["a"], p["b"], float(p["w"]) * k):  # 대장 원소 붓: 사임당 칼질 띠
-			dec.strip_for(boosted(v, k), p["a"], p["b"], 0, float(p["w"]) * k)
+		StripWeight.draw(dec, boosted(v, k), p, BorrowedMoveLook.strip_w(p, k))
 		return
 	var fit := float(p["fit"])
 	if fit <= 0.0 and v.fit_to_hit:
@@ -136,8 +127,6 @@ static func play(v: SkillVfxData, p: Dictionary, scale: float, on_floor: bool = 
 
 
 static var _boosted := {}
-
-
 ## 맞는 순간 세기를 올린 그림 (한 번 만들어 둠): 한 겹 더 겹쳐 진하게, 빛 × k. 크기는 play가 fit × k.
 ## keep_size = 크기는 그대로 (판정에 맞춘 그림), 겹·빛만.
 static func boosted(v: SkillVfxData, k: float, keep_size: bool = false) -> SkillVfxData:
@@ -193,12 +182,12 @@ static func _fx_of(e: Enemy) -> EnemyFxSet:
 static func windup(e: Enemy) -> void:
 	var d := e.attack.data
 	BossMoveName.show(e, d)  # 대장 기술 이름 붓글씨 (이름 있는 기술만)
-	BossElementFx.windup(e)  # 대장 원소 칼끝 붓 띠 (스위치 새로)
+	BossElementFx.windup(e); StrikeLead.arm(e)  # 대장 원소 칼끝 붓 띠 · 맞기 직전부터 그을 획 (35)
 	if is_pilsal(e, d):
 		BossPilsalSky.rise(e)  # 외침 없이 시작한 필살도 하늘 (12-16)
-	var fx := _fx_of(e)
+	var fx := EliteBrush.dressed(_fx_of(e), d)
 	var v := null if CommanderBasic.is_basic(d) or BossElementFx.calm(e, fx, d) else pick(d, fx, EnemyFxSet.Slot.WINDUP)  # 평타·광폭 전: 몸 젖히는 동작이 예고 (몸 둘레 고리 없음)
-	if v and PilsalThreat.hides_tell(e.attack): v = null  # 답 못 한 '반드시 맞는' 칼: 예고 꾸밈 고리도 감춤 — 어둠이 대신 (boss-rush-match 12-17 규칙 ①, 종류 가리지 않음)
+	if v and (d.wake_stun_mult < 1.0 or PilsalThreat.hides_tell(e.attack)): v = null  # 깨우는 뿔은 몸 둘레 결도 없음 (고리로 읽힌다, 36). 답 못 한 '반드시 맞는' 칼: 예고 꾸밈 고리도 감춤 — 어둠이 대신 (boss-rush-match 12-17 규칙 ①, 종류 가리지 않음)
 	var sc := _scale(e, fx)
 	if v and BossElementFx.gather(e, fx, _tier_of(e, d, fx), sc) and not BossElementFx.keeps_art(fx):  # 대장 원소 예고 기운 (그림 그대로면 위에 더함)
 		v = null
@@ -215,11 +204,16 @@ static func _tier_of(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet) -> int:
 ## 타격(발사) 순간 (EnemyActions.on_attack_result, 몸이 돌진하기 전).
 static func strike(e: Enemy) -> void:
 	var d := e.attack.data
-	PilsalCam.boss_strike(e, d)  # 대장 필살 마지막 칼: 짧게 당김 (PilsalCamData, 예고 안 가림)
-	if BossFrenzySkillFx.strike(e) or PushStrokeFx.strike(e, d) or BladeCutFx.strike(e, d): return  # 광폭 새 기술: 제 붓 획만 (12-23)
-	var fx := _fx_of(e)
+	PilsalCam.boss_strike(e, d); HardFx.strike(e, d)  # 필살 마지막 칼 당김 (PilsalCamData), 어려움의 하나 더
+	if not StrikeLead.land(e, d): StrikeSnap.draw(e, d)  # 맞기 전부터 그어 둔 획이 있으면 그것 (35)
+	SlamBeat.answer(e, d)
+
+## 치는 그림 (판정·예고와 무관). 맞기 직전에 StrikeLead가 미리 부르기도 한다 — 맞는 틀에 할 일은 StrikeLead.at_hit로.
+static func draw(e: Enemy, d: EnemyAttackData) -> void:
+	if BossFrenzySkillFx.strike(e) or PushStrokeFx.strike(e, d) or BossElementFx.brush_band(e, d) or BladeCutFx.strike(e, d) or EliteBrush.strike(e, d) or FirePool.strike(e, d): return  # 광폭 새 기술: 제 붓 획만 (12-23)
+	var fx := EliteBrush.dressed(_fx_of(e), d)
 	var s := pick(d, fx, EnemyFxSet.Slot.STRIKE)
-	var i := BossElementFx.donut_fit(pick(d, fx, EnemyFxSet.Slot.IMPACT), d, fx.boost() if fx else 1.0)
+	var i := BossElementFx.donut_fit(pick(d, fx, EnemyFxSet.Slot.IMPACT), d, fx.boost() if fx else 1.0) if not ChargeFx.road_only else null  # 달리는 돌진의 터짐은 몸이 닿거나 설 때 (ChargeFx)
 	if CommanderBasicFx.strike(e, d) and d.swept(): return  # 평타 = 엔진이 그리는 가는 한 획, 가까운 베기 = 입힘(skill_moves, 지금 꺼 둠) (12-23)
 	if CommanderBasic.is_basic(d) or (s == null and i == null and not BossElementFx.on(fx)):  # 평타는 여기까지. 원소가 그림을 다 뺀 꼴도 원소 획은 긋는다
 		return
@@ -229,16 +223,17 @@ static func strike(e: Enemy) -> void:
 	elif d.kind == K.SHOOT:
 		origin = EnemySprite.weapon_tip(e, String(d.anim), e.attack.aim_dir)
 	var sc := _scale(e, fx)
-	var boost := fx.boost() if fx else 1.0
 	var fr := frame_of(e.data, fx)  # 대장 벌 틀 → 정예·중장 등급 틀 (12-17)
 	var t := fr.tier(SkillGrowthData.mode, is_pilsal(e, d)) if fr else 0  # 필살은 보통에서도 4단계 급 (12-16)
-	s = BorrowedMoveLook.timed(fx, d, framed(s, fx, t, fr))  # 무대 원소를 빌리는 정예·중장: 틀이 세운 시간에 move_time (12-22)
-	i = BorrowedMoveLook.timed(fx, d, framed(i, fx, t, fr))
+	var boost := maxf(fx.boost() if fx else 1.0, FxWeightData.data().art_k(t))  # 낱장 그림도 등급만큼 (크기 + 한 겹)
+	s = FxWeightData.data().art(BorrowedMoveLook.timed(fx, d, framed(s, fx, t, fr)), t)  # 무대 원소를 빌리는 정예·중장: 틀이 세운 시간에 move_time (12-22)
+	i = FxWeightData.data().art(BorrowedMoveLook.timed(fx, d, framed(i, fx, t, fr)), t)
 	if d.spawn_on_strike and fx:  # 세우기 수: 잔향·바닥 먹 없이 짧게 (세운 것이 보이게, EnemyFxSet.plant_decal_time)
 		s = fx.planted(s)
 		i = fx.planted(i)
 	if fr and d.move_rank == EnemyAttackData.MoveRank.SIGNATURE:  # 간판 기술 치는 순간 = 영웅 발동 흔들림 (등급별)
-		Feedback.shake(float(fr.ratio(t)["shake"]))
+		StrikeLead.at_hit(func() -> void: Feedback.shake(float(fr.ratio(t)["shake"])))
+	if WindPassFx.snap(e, d, origin): return  # 활: 손에는 시위 바람만 (33)
 	if BossElementFx.burst(e, d, fx): return  # 그림 없이 엔진이 그리는 터짐 (12-23)
 	var art_under := fx != null and fx.art_under_bodies
 	var sp := plan(EnemyFxSet.Slot.STRIKE, d, origin, e.attack.target_point, e.attack.aim_dir, sc)
@@ -249,13 +244,15 @@ static func strike(e: Enemy) -> void:
 		s = BossCallFx.look(s)
 	if fx and sp.has("w"):  # 띠 폭 배율 (쇠사슬처럼 굵은 그림)
 		sp["w"] = float(sp["w"]) * fx.strip_width_k
+	if fr: StripWeight.mark(sp, d, i, fx, t, fr.tier(0, is_pilsal(e, d)))  # 띠뿐인 당기기도 어려움에서 한 줄 더 (37)
 	if BossElementFx.strike(e, d, fx, origin, t, sc) and BossElementFx.replaces_art(d) and not BossElementFx.keeps_art(fx):  # 대장 원소 붓 획 (스위치 '대장 원소' 새로)
 		s = framed(BossElementFx.art(fx, d), fx, t, fr)  # 덩어리는 지금 그림의 바람판 (없으면 획만)
 	elif s == null and BossElementFx.fills_slam(fx, d):  # 지금 그림이 빈 내려찍기: 원소 그림 (slam_art, 12-21 모용희)
 		s = framed(BossElementFx.art(fx, d), fx, t, fr)
-	ArtTrim.wrap(fx, d, origin, e.attack, func() -> void: play(BossBrush.adopt(BossElementFx.drop_echo(fx, d, s), fx), sp, sc, art_under, boost, fr.free_radius(s, t) if fr and s else 0.0))  # 붓: 지금 그림이 그어지며
+	s = BorrowedMoveLook.snug(fx, d, EnemyFxSet.Slot.STRIKE, s, sp)
+	ArtTrim.wrap(fx, d, origin, e.attack, func() -> void: play(BossBrush.adopt(BossElementFx.drop_echo(fx, d, s, t), fx), sp, sc, art_under, boost, fr.free_radius(s, t) if fr and s else 0.0))  # 붓: 지금 그림이 그어지며
 	BossFanFill.play(fx, d, BossBrush.adopt(s, fx), origin, e.attack.aim_dir, t, sc, boost, art_under)  # 와키 3연 옆 칸 채우기 (12-20)
-	ArtTrim.wrap(fx, d, origin, e.attack, func() -> void: BossLateMark.lay(fx, d, origin, e.attack.target_point, e.attack.aim_dir, i))  # 친 뒤 바닥 자국 (12-22 효과 볼륨)
+	StrikeLead.at_hit(ArtTrim.wrap.bind(fx, d, origin, e.attack, func() -> void: BossLateMark.lay(fx, d, origin, e.attack.target_point, e.attack.aim_dir, i)), ArtTrim.moving(fx, d))  # 친 뒤 바닥 자국 (12-22 효과 볼륨)
 	var ip := plan(EnemyFxSet.Slot.IMPACT, d, origin, e.attack.target_point, e.attack.aim_dir, sc)
 	var own := lands_on_self(d)
 	if own and fx and fx.landing and d.impact_vfx == null and move_pick(d, fx, EnemyFxSet.Slot.IMPACT) == null:
@@ -263,9 +260,11 @@ static func strike(e: Enemy) -> void:
 	if own and not ip.is_empty():  # 몸 아래라 몸보다 넓게 (덩치 큰 머구리 장군은 판정 반지름보다 몸이 큼)
 		ip["fit"] = maxf(float(ip["fit"]), _body(e)) * LANDING_K
 	var under := own or art_under or (fx != null and fx.slam_under_bodies and d.kind == K.SLAM)
+	i = BorrowedMoveLook.snug(fx, d, EnemyFxSet.Slot.IMPACT, i, ip)
+	if i: BorrowedMoveLook.tip_scatter(fx, d, ip)
 	ArtTrim.wrap(fx, d, origin, e.attack, func() -> void: play(BossBrush.adopt(i, fx), ip, sc, under, boost, fr.free_radius(i, t) if fr and i else 0.0))
 	if fr and not d.spawn_on_strike and not BossElementFx.clears_donut(fx, d, i) and not BossElementFx.no_mark(fx, d):
-		mark_telegraph(BossElementFx.mark(fx, fr), d, origin, e.attack.target_point, e.attack.aim_dir, fr.link_vfx(fx))
+		StrikeLead.at_hit(mark_telegraph.bind(FxWeightData.data().art(BossElementFx.mark(fx, fr), t), d, origin, e.attack.target_point, e.attack.aim_dir, fr.link_vfx(fx)))
 
 
 ## 예고 자리 자국 (대장 효과 새로 12-17): 빨강 예고가 꺼진 그 자리에 바닥 자국 (몸 아래 바닥 층) — 빈 땅이 남지 않게.
@@ -361,7 +360,7 @@ static func phase_vfx(fx: EnemyFxSet) -> SkillVfxData:
 ## 우두머리 표시(BossMark)가 터질 때 (BossMarkData.top_vfx): 몸 위 층에, 원은 표시 반지름에 맞춰.
 ## source = 표시를 깐 우두머리 (그 벌의 맞는 순간 세기·영웅급 표시 그림).
 static func mark(m: BossMarkData, pos: Vector2, dir: Vector2, source: Enemy = null, band_len: float = 0.0) -> void:
-	if m == null or BossHitFx.marked(m, pos, dir, band_len, source if is_instance_valid(source) else null):
+	if m == null or BossHitFx.marked(m, pos, dir, band_len, source if is_instance_valid(source) else null) or LaneBrush.land(source if is_instance_valid(source) else null, m, pos, dir, band_len):
 		return
 	var fx := _fx_of(source) if is_instance_valid(source) else null
 	if m.shape == BossMarkData.Shape.BAND and BandMarkFx.fill(m, fx, source, pos, dir, band_len):  # 띠는 늘 띠를 채운다 (12-23)

@@ -16,7 +16,9 @@ uniform float rise = 0.6;
 uniform float fly = 0.42;
 uniform float from = 0.2;
 uniform float squash = 0.8;
+uniform float reach = 1.0;  // 떨어지는 자리 배율
 uniform float soft = 0.0;  // 1 = 젖은 진흙
+uniform float shard = 0.0;  // 1 = 뾰족한 파편: 날아가는 쪽을 보고, 날수록 늘어나며 일찍부터 옅어진다
 
 varying flat float age;
 varying flat float life;
@@ -34,7 +36,7 @@ void vertex() {
 	float u = clamp(age / t1, 0.0, 1.0);
 	float q = clamp((age - t1) / t2, 0.0, 1.0);
 	float h = h1 * 4.0 * u * (1.0 - u) + (u >= 1.0 ? h1 * 0.16 * (1.0 - soft) * 4.0 * q * (1.0 - q) : 0.0);  // 진흙은 튀지 않는다
-	float far = mix(from, 0.55 + 0.5 * COLOR.g, u * mix(0.86, 1.0, soft) + 0.14 * (1.0 - soft) * q);
+	float far = mix(from, (0.55 + 0.5 * COLOR.g) * reach, u * mix(0.86, 1.0, soft) + 0.14 * (1.0 - soft) * q);
 	vec2 dir = vec2(cos(COLOR.r * TAU), sin(COLOR.r * TAU) * squash);
 	float turn = (COLOR.a - 0.5) * 22.0 * (min(age, t1) + 0.35 * q * t2) + COLOR.a * TAU;
 	vec2 p = VERTEX * vec2(longer, 1.0);
@@ -45,17 +47,18 @@ void vertex() {
 	} else {
 		up_k = 1.0;
 		vec2 rock = mat2(vec2(cos(turn), sin(turn)), vec2(-sin(turn), cos(turn))) * p;
-		vec2 v = dir * (0.55 + 0.5 * COLOR.g - from) - vec2(0.0, h1 * 4.0 * (1.0 - 2.0 * u));  // 날아가는 쪽
+		vec2 v = dir * ((0.55 + 0.5 * COLOR.g) * reach - from) - vec2(0.0, h1 * 4.0 * (1.0 - 2.0 * u));  // 날아가는 쪽
 		vec2 way = normalize(v + vec2(0.0001, 0.0));
 		vec2 blob = vec2(VERTEX.x * (VERTEX.x < 0.0 ? 1.0 + 1.9 * min(length(v), 1.5) : 1.0), VERTEX.y * 0.8);  // 뒤가 늘어지는 방울
 		vec2 wet = u < 1.0 ? mat2(way, vec2(-way.y, way.x)) * blob : VERTEX * vec2(1.0 + 0.75 * q, mix(0.8, 0.42, q));  // 떨어지면 납작하게 붙는다
-		p = mix(rock, wet, soft) * s + dir * far - vec2(0.0, h);
+		vec2 slim = mat2(way, vec2(-way.y, way.x)) * (VERTEX * vec2(longer * (0.75 + 0.7 * u), 1.0 - 0.35 * u));
+		p = mix(mix(rock, slim, shard), wet, soft) * s + dir * far - vec2(0.0, h);
 	}
 	VERTEX = abs(set - INSTANCE_CUSTOM.y) < 0.5 && age < life ? p : vec2(0.0);
 }
 
 void fragment() {
-	float out_a = 1.0 - smoothstep(0.7, 1.0, age / max(life, 0.01));
+	float out_a = 1.0 - smoothstep(mix(0.7, 0.6, shard), 1.0, age / max(life, 0.01));
 	if (shade > 1.5) {
 		float a = 0.5 * up_k * out_a;
 		COLOR = vec4(ink.rgb * a, a);

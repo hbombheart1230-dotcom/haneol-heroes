@@ -81,25 +81,26 @@ formation_after = PackedInt32Array(8, 26)
 
 [sub_resource type="Resource" id="Wave_3"]
 script = ExtResource("w_wave")
-enemies = Array[ExtResource("3_enemy")]([ExtResource("e_cc2_stalker"), ExtResource("e_cc2_mouse"), ExtResource("e_cc2_insect"), ExtResource("e_cc2_stalker"), ExtResource("e_cc2_mouse"), ExtResource("e_cc2_insect")])
+enemies = Array[ExtResource("3_enemy")]([ExtResource("e_cc2_stalker"), ExtResource("e_cc2_mouse"), ExtResource("e_cc2_insect"), ExtResource("e_cc2_stalker"), ExtResource("e_cc2_mouse"), ExtResource("e_cc2_insect"), ExtResource("e_cc2_stalker"), ExtResource("e_cc2_mouse"), ExtResource("e_cc_beetle"), ExtResource("e_cc2_insect"), ExtResource("e_cc2_stalker"), ExtResource("e_cc2_mouse"), ExtResource("e_cc2_insect"), ExtResource("e_cc2_stalker"), ExtResource("e_cc2_mouse"), ExtResource("e_cc2_insect"), ExtResource("e_cc2_mouse"), ExtResource("e_cc2_insect"), ExtResource("e_cc2_stalker"), ExtResource("e_cc_beetle"), ExtResource("e_cc2_insect"), ExtResource("e_cc2_stalker"), ExtResource("e_cc2_mouse"), ExtResource("e_cc2_stalker"), ExtResource("e_cc2_mouse"), ExtResource("e_cc2_insect"), ExtResource("e_cc_beetle"), ExtResource("e_cc2_mouse"), ExtResource("e_cc2_insect"), ExtResource("e_cc2_stalker"), ExtResource("e_cc2_insect"), ExtResource("e_cc2_stalker"), ExtResource("e_cc2_mouse"), ExtResource("e_cc2_stalker"), ExtResource("e_cc2_mouse"), ExtResource("e_pr_bamboo")])
+first_count = 12
+max_alive = 12
+elite_last = false
+formations = Array[ExtResource("f_script")]([ExtResource("f_form"), ExtResource("f_form"), ExtResource("f_form")])
+formation_after = PackedInt32Array(7, 22, 38)
+
+smarts_formations = Array[ExtResource("f_script")]([ExtResource("f_form")])
+smarts_formation_after = PackedInt32Array(17)
+smarts_formation_from = PackedInt32Array(2)
+
+[sub_resource type="Resource" id="Wave_4"]
+script = ExtResource("w_wave")
+enemies = Array[ExtResource("3_enemy")]([ExtResource("e_cc2_stalker"), ExtResource("e_cc2_mouse"), ExtResource("e_cc2_insect"), ExtResource("e_cc2_stalker"), ExtResource("e_cc2_mouse"), ExtResource("e_cc2_insect"), ExtResource("e_cc2_stalker"), ExtResource("e_cc2_mouse"), ExtResource("e_cc2_insect"), ExtResource("e_cc2_stalker"), ExtResource("e_cc2_mouse"), ExtResource("e_cc2_insect")])
 first_count = 6
 max_alive = 8
 elite_last = true
 elite_when_left = 2
 elite_group = Array[ExtResource("3_enemy")]([ExtResource("e_cc2_mantis"), ExtResource("e_cc2_frog"), ExtResource("e_cc2_toad")])
 
-[sub_resource type="Resource" id="Wave_4"]
-script = ExtResource("w_wave")
-enemies = Array[ExtResource("3_enemy")]([ExtResource("e_cc2_stalker"), ExtResource("e_cc2_mouse"), ExtResource("e_cc2_insect"), ExtResource("e_cc2_stalker"), ExtResource("e_cc2_mouse"), ExtResource("e_cc2_insect"), ExtResource("e_cc2_stalker"), ExtResource("e_cc2_mouse"), ExtResource("e_cc_beetle"), ExtResource("e_cc2_insect"), ExtResource("e_cc2_stalker"), ExtResource("e_cc2_mouse"), ExtResource("e_cc2_insect"), ExtResource("e_cc2_stalker"), ExtResource("e_cc2_mouse"), ExtResource("e_cc2_insect"), ExtResource("e_cc2_stalker"), ExtResource("e_cc2_mouse"), ExtResource("e_cc2_insect"), ExtResource("e_cc2_stalker"), ExtResource("e_cc_beetle"), ExtResource("e_cc2_mouse"), ExtResource("e_cc2_insect"), ExtResource("e_cc2_stalker"), ExtResource("e_cc2_mouse"), ExtResource("e_cc2_insect"), ExtResource("e_cc2_stalker"), ExtResource("e_cc2_mouse"), ExtResource("e_cc2_insect"), ExtResource("e_cc2_stalker"), ExtResource("e_cc_beetle"), ExtResource("e_cc2_mouse"), ExtResource("e_cc2_insect"), ExtResource("e_cc2_stalker"), ExtResource("e_cc2_mouse"), ExtResource("e_cc2_insect"), ExtResource("e_cc2_stalker"), ExtResource("e_cc2_mouse"), ExtResource("e_cc2_insect"), ExtResource("e_cc2_stalker"), ExtResource("e_cc2_mouse"), ExtResource("e_pr_bamboo")])
-first_count = 14
-max_alive = 14
-elite_last = false
-formations = Array[ExtResource("f_script")]([ExtResource("f_form"), ExtResource("f_form"), ExtResource("f_form")])
-formation_after = PackedInt32Array(8, 26, 44)
-
-smarts_formations = Array[ExtResource("f_script")]([ExtResource("f_form")])
-smarts_formation_after = PackedInt32Array(20)
-smarts_formation_from = PackedInt32Array(2)
 [sub_resource type="Resource" id="Wave_5"]
 script = ExtResource("w_wave")
 enemies = Array[ExtResource("3_enemy")]([ExtResource("e_cc2_insect"), ExtResource("e_cc2_stalker"), ExtResource("e_pr_frog"), ExtResource("e_cc2_insect"), ExtResource("e_cc2_stalker"), ExtResource("e_cc2_mouse"), ExtResource("e_cc2_insect"), ExtResource("e_cc2_stalker"), ExtResource("e_cc2_mouse"), ExtResource("e_cc2_insect"), ExtResource("e_cc2_stalker"), ExtResource("e_cc2_mouse"), ExtResource("e_cc2_insect"), ExtResource("e_cc2_stalker"), ExtResource("e_cc2_mouse"), ExtResource("e_cc2_insect"), ExtResource("e_cc2_stalker"), ExtResource("e_cc2_mouse"), ExtResource("e_cc2_insect"), ExtResource("e_cc2_stalker"), ExtResource("e_cc2_mouse"), ExtResource("e_cc2_insect"), ExtResource("e_cc2_stalker"), ExtResource("e_cc2_mouse"), ExtResource("e_cc2_insect"), ExtResource("e_cc2_stalker"), ExtResource("e_cc2_mouse"), ExtResource("e_cc2_insect"), ExtResource("e_cc2_stalker"), ExtResource("e_cc2_mouse"), ExtResource("e_cc2_insect"), ExtResource("e_cc2_stalker"), ExtResource("e_cc2_mouse"), ExtResource("e_cc2_insect"), ExtResource("e_cc_beetle"), ExtResource("e_cc_beetle"), ExtResource("e_cc_beetle"), ExtResource("e_cc_beetle")])
@@ -232,6 +233,7 @@ prop_scale_min = 0.85
 prop_scale_max = 1.2
 background_path = "res://assets/backgrounds/ojukheon_path.png"
 background_rect = Rect2(-933, -1400, 1867, 2800)
+map_spill = true
 prop_inset = 300.0
 walk_area = PackedVector2Array(-915, -798, -386, -853, 343, -817, 908, -780, 908, 496, 562, 569, 343, 842, 234, 1298, -277, 1298, -386, 824, -641, 532, -915, 496)
 map_blockers = PackedVector3Array()
@@ -240,3 +242,4 @@ edge_bank = ExtResource("bank")
 solid_props = PackedStringArray("ojuk_clump_a", "giwa_wall", "toenmaru", "onggi_jars", "rock_a", "rock_b", "inkstone")
 step_fx = ExtResource("step_fx")
 element = ExtResource("stage_element")
+hurt_blink_alpha = 0.7

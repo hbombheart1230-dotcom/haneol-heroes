@@ -15,3 +15,19 @@ extends Resource
 @export var arrow_wait_part: float = 0.4
 ## 기다렸다 뜨는 화살촉이 짙어지는 초.
 @export var arrow_in: float = 0.1
+## 내닫기로 푸는 것(DashCue)에만: 화살촉 뒤 빠른 붓줄. 걸어서 푸는 올가미·방패 우리의 화살촉에는 없다 (12-27: 처음 보는 눈이 둘을 못 갈랐다).
+## 한 줄에 하나: x = 옆 자리 (화살촉 크기의 몫), y = 꼬리 길이 (px), z = 굵기 (px). 비우면 붓줄 없음. 셋을 나란히 두면 붙이면 삼지창, 떼면 가시로 읽혀 굵은 꼬리 하나로 (12-28).
+@export var dash_lines: PackedVector3Array = PackedVector3Array([Vector3(0.0, 92.0, 30.0)])
+## 화살촉이 튀어 나가는 거리 (허리에서, px: 처음, 끝). 걷기 화살촉(84~112)보다 멀리 쏘아진다.
+@export var dash_out: Vector2 = Vector2(74.0, 158.0)
+## 한 번 쏘는 동안 나아가는 몫 (나머지는 그 자리에서 옅어진다).
+@export var dash_shot: float = 0.35
+## 날아가는 몸(오이당)에는 더 가까이: 멀면 화면 아래로 먼저 빠져나갔다 (12-28).
+@export var fling_out: Vector2 = Vector2(40.0, 84.0)
+## 제 손으로 풀어낸 순간의 답 (12-28 처음 보는 눈 넷 "됐는지 모르겠다"): 화살촉이 앞으로 쏘아져 나가고, 떠난 자리에서 영웅까지 붓결이 따라붙는다.
+## 부챗살로 터지는 획 일곱은 가시·왕관으로 읽혀 뺐다. 0 = 없음 (초).
+@export var win_time: float = 0.36
+## 화살촉이 쏘아져 나가는 px.
+@export var win_px: float = 230.0
+## 풀어냈다는 글(BossDebuffData.win_word)이 떠 있는 시간(초).
+@export var win_word_time: float = 0.9

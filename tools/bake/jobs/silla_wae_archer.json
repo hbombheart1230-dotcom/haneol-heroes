@@ -2,6 +2,7 @@
   "name": "silla_wae_archer",
   "model": "res://assets/models/meshy/silla_wae_archer/web.glb",
   "ortho_size": 2.2,
+  "stride_m": 1.155,
   "frame": 160,
   "style": "ink",
   "ink": {
@@ -33,6 +34,7 @@
       "aim": true
     },
     {
+      "row_shift": 2,
       "key": "attack",
       "src": "Archery_Shot_1",
       "from": "res://assets/models/meshy/jurchen_archer/jurchen_archer_v2_web_meshyrig.glb",

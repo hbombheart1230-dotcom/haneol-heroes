@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="AllyShowData" format=3]
+
+; 요동 402 숙군성 화살 비의 모습 (33 → 36): 궁수들이 쏘고 화살이 떼 지어 꽂힌다 (yodong_rain_scene.tres, ArrowRainPainter). atlas는 AllyShow가 비면 안 그려서 그대로 둔다.
+[ext_resource type="Script" path="res://scripts/data/ally_show_data.gd" id="1_s"]
+[ext_resource type="Texture2D" path="res://assets/vfx/ally/ally_fx.png" id="2_a"]
+[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/yodong_rain_scene.tres" id="3_scene"]
+[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/beats_yodong.tres" id="4_beats"]
+[ext_resource type="Resource" path="res://data/vfx/ally/setpiece/sound/yodong_arrow_rain.tres" id="5_sound"]
+
+[resource]
+script = ExtResource("1_s")
+kind = 0
+body_under = true
+atlas = ExtResource("2_a")
+scene = ExtResource("3_scene")
+act = ExtResource("4_beats")
+sound = ExtResource("5_sound")

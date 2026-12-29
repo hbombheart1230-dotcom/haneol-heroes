@@ -29,6 +29,11 @@ static func in_window(t: float) -> bool:
 	return t < HeroHitFlashData.get_default().total()
 
 
+## 무적 깜빡임의 옅은 쪽 진하기 (순수): 무대가 정했으면 그것.
+static func blink_alpha(d: HitReactionData, st: StageTheme) -> float:
+	return st.hurt_blink_alpha if st and st.hurt_blink_alpha > 0.0 else d.blink_alpha
+
+
 ## (흰 몫, 먹 몫). t = 맞은 뒤 실제 초.
 static func amounts(t: float, d: HeroHitFlashData = null) -> Vector2:
 	if d == null:

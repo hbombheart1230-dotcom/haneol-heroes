@@ -74,13 +74,21 @@ func _run() -> void:
 	var boss: EnemyData = load("res://data/enemies/boss_general.tres")
 	for i in 240:
 		await process_frame
-	var u := _card(b.hero.major_pool, id)
-	var slot: StringName = u.form_of if u.side != &"" else u.pair[0]
+	var u: UpgradeDef = null
+	var slot: StringName
+	var plain := String(id).split(":")  # "zero:<칸>" = 장 0 (패 없음), "rows:<칸>" = 완성 두 줄만 (변형 없음) — 변형 견줌용 (12-28)
+	if plain.size() == 2:
+		slot = StringName(plain[1])
+		if plain[0] == "rows":
+			_rows(b, slot, SkillRows.full(), SkillRows.full())
+	else:
+		u = _card(b.hero.major_pool, id)
+		slot = u.form_of if u.side != &"" else u.pair[0]
+		_rows(b, slot, SkillRows.full(), SkillRows.full())  # 두 줄 다 채움 (완성)
+		if u.pair.size() == 2:
+			_rows(b, u.pair[1], 1, 0)  # 짝 기술에 점 하나
+		b.apply(u)
 	var slots := {&"tap": SkillCaster.Slot.TAP, &"dash": SkillCaster.Slot.DASH, &"charge": SkillCaster.Slot.CHARGE, &"counter": SkillCaster.Slot.COUNTER}
-	_rows(b, slot, SkillRows.full(), SkillRows.full())  # 두 줄 다 채움 (완성)
-	if u.pair.size() == 2:
-		_rows(b, u.pair[1], 1, 0)  # 짝 기술에 점 하나
-	b.apply(u)
 	player.facing = Vector2.UP
 	caster.aim.active = true
 	caster.aim.dir = Vector2.UP

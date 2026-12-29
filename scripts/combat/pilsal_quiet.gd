@@ -74,9 +74,12 @@ static func threatened(e: Enemy) -> bool:
 		var en := c as Enemy
 		if en and en != e and en.health and not en.health.is_dead() and (en.is_charging() or (en.attack and en.attack.state == EnemyAttack.State.WINDUP)):
 			return true
-	if not e.is_inside_tree():
-		return false
-	for h in e.get_tree().get_nodes_in_group(StageHazards.GROUP):
+	return e.is_inside_tree() and place_danger(e.get_tree())
+
+
+## 전장 사건·장치의 예고나 남은 위험, 광폭 고리가 떠 있나 (대장전 협공도 묻는다, 12-29).
+static func place_danger(tree: SceneTree) -> bool:
+	for h in tree.get_nodes_in_group(StageHazards.GROUP):
 		for k in h.get_children():
 			var clock: Variant = k.get(&"clock")
 			if clock is HazardClock and (clock as HazardClock).warning():

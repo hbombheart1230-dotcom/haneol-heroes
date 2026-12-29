@@ -90,18 +90,15 @@ func test_bottom_row_works_on_both_sides() -> void:
 	assert_bool(StageSelectTabs.side_on(sel)).is_false()
 
 
-## 기록 줄은 난이도 단추에 보이는 난이도 것: 고른 값이 닫힌 난이도면 (환불 뒤) 단추처럼 낮춘 난이도.
-func test_record_line_follows_the_difficulty_on_the_button() -> void:
+## 적장 사냥의 기록 줄은 난이도 단추와 상관없이 하나 (12-26).
+func test_hunt_record_line_is_one_for_all_difficulties() -> void:
 	var sel := _select(VIEWS[0], 1)
 	var h := SideMode.data(SideMode.HUNT)
-	SideRecords.submit(h, sel.hero.id, {"n": 4, "t": 100.0, "difficulty": 0})
-	SideRecords.submit(h, sel.hero.id, {"n": 2, "t": 90.0, "difficulty": 2})
-	GameSettings.difficulty_id = &"hell"  # 아직 닫힘
-	var level := DifficultyList.get_default().level_of(DifficultyUnlock.effective_id(&"hell", sel.hero, sel.hero, sel.progress))
-	assert_int(level).is_less(2)
-	assert_str(StageSelectSide.sub_line(h, sel.hero, sel.progress)).is_not_equal("최고 적장 2 · 1:30")
-	GameSettings.difficulty_id = &"normal"
-	assert_str(StageSelectSide.sub_line(h, sel.hero, sel.progress)).is_equal("최고 적장 4 · 1:40")
+	SideRecords.submit(h, sel.hero.id, {"n": 2, "t": 90.0, "difficulty": 0})
+	SideRecords.submit(h, sel.hero.id, {"n": 14, "t": 100.0, "difficulty": 2})
+	for id: StringName in [&"normal", &"hell"]:
+		GameSettings.difficulty_id = id
+		assert_str(StageSelectSide.sub_line(h, sel.hero, sel.progress)).is_equal("최고 적장 14 · 1:40")
 
 
 ## 붓 점은 무한 갈래를 처음 눌러 볼 때까지만, 그리고 저장에 남는다.

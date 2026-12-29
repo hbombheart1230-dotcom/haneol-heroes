@@ -23,7 +23,7 @@ static func key_of(hero: HeroData, stage: StageTheme, view_w: float) -> String:
 		if pool == null:
 			continue
 		for u in pool.upgrades:
-			parts.append("%s|%s|%s|%s|%s|%s" % [u.id, u.title, u.description, u.line, u.word, u.who])
+			parts.append("%s|%s|%s|%s|%s|%s|%s|%s" % [u.id, u.title, u.description, u.line, u.word, u.top_word, u.top_description, u.who])
 	var rest := TextWarm.texts(hero, stage, view_w, true)  # 느린 몫(패 카드·우두머리 글)만 뺀 나머지(기술 이름·물결 제목·글자 크기 등, ~30ms)의 지문
 	var rest_ids := PackedStringArray()
 	for b: Variant in TextWarm.bosses(stage):  # 우두머리는 이름 목록만 (그 글 자체를 세면 캐시 이득이 사라진다)

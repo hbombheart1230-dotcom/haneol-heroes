@@ -2,6 +2,7 @@
   "name": "jurchen_archer",
   "model": "res://assets/models/meshy/jurchen_archer/jurchen_archer_v2_web_meshyrig.glb",
   "ortho_size": 2.2,
+  "stride_m": 0.99,
   "frame": 160,
   "style": "ink",
   "ink": {
@@ -83,6 +84,8 @@
       "loop": true
     },
     {
+      "live_yaw": -81.0,
+      "row_shift": 2,
       "key": "attack",
       "src": "Archery_Shot_1",
       "frames": 6,
@@ -156,6 +159,7 @@
   "live3d_render_scale": 2.0,
   "live_clips": [
     {
+      "live_yaw": -81.0,
       "key": "l1_attack",
       "src": "Archery_Shot_1",
       "loop": false,

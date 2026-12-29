@@ -22,12 +22,20 @@ var sprite: AnimatedSprite2D
 var _bone: int = -1
 var _skel: Skeleton3D
 var _tip := Vector3.ZERO
+var clip_dir := Vector2.ZERO  ## 겨눈 쪽 (칼바람: 이 ±clip_deg 안에서만 칼자국이 남는다, 순신은 온 원 금지)
+var clip_deg: float = 80.0
+var clip_until: float = 0.0
+var _clip_cut := false
+var _owner: Node2D
 ## 슬롯 이름 → 쓴 뒤 띠를 그리는 시간(초) (SkillCaster.skill_cast로 켠다).
 var _slots: Dictionary = {}
 var _left: float = 0.0
 ## {tip: Vector2, base: Vector2, t: float}
 var _pts: Array[Dictionary] = []
 var _clock: float = 0.0
+## 바로 앞 틀의 칼끝·시각 (속도를 재는 자리). 칼끝을 안 적는 동안은 비운다.
+var _prev_tip := Vector2.INF
+var _prev_clock: float = 0.0
 ## 띠 색 (영웅마다 heroes[id].color, 없으면 data.color).
 var color := Color.WHITE
 ## 띠 가장자리 먹 색 (heroes[id].edge, 없으면 셰이더 기본 먹): 순신은 파도 색띠의 짙은 쪽.
@@ -88,6 +96,7 @@ static func attach(view: Node, p_rig: Node, p_sprite: AnimatedSprite2D, hero_id:
 	var pl := MetaRef.valid(view.get("player")) as Node  # 풀린 객체 as 금지 (출시 엔진 SIGSEGV)
 	if pl:
 		pl.set_meta(META, fx)
+		fx._owner = pl as Node2D
 	var caster := pl.get_node_or_null("SkillCaster") if pl else null
 	if caster:
 		caster.skill_cast.connect(fx._on_cast)
@@ -95,6 +104,20 @@ static func attach(view: Node, p_rig: Node, p_sprite: AnimatedSprite2D, hero_id:
 	if aa and (fx._slots.has("BASIC") or fx.fresh_basic > 0.0 or fx.parry_share > 0.0) and aa.has_signal(&"melee_windup"):
 		aa.connect(&"melee_windup", fx._on_basic)
 	return fx
+
+
+## secs초 동안 칼자국을 dir 쪽 ±clip_deg 안으로만 (칼바람).
+func clip(dir: Vector2, secs: float) -> void:
+	clip_dir = dir.normalized()
+	clip_until = _clock + secs
+
+
+## 잘라내기를 푼다. 칼끝이 앞쪽 밖에 있었으면 옛 띠를 지운다 (다음 자리까지 곧게 이어지지 않게).
+func unclip() -> void:
+	clip_dir = Vector2.ZERO
+	if _clip_cut:
+		_pts.clear()
+		_clip_cut = false
 
 
 ## 이 영웅의 칼끝 띠 (없으면 null).
@@ -180,6 +203,8 @@ func _process(delta: float) -> void:
 	if _left > 0.0:
 		_left -= delta
 		_sample()
+	else:
+		_prev_tip = Vector2.INF
 	VfxDecals.redraw_if(self, _pts.size() >= 2)  # 띠가 없으면 다시 그리지 않는다 (끊김 12-18)
 
 
@@ -210,9 +235,27 @@ func _sample() -> void:
 	var hand := _skel.global_transform * _skel.get_bone_global_pose(_bone)
 	var tip := _to_world(hand * _tip)
 	var base := _to_world(hand * (_tip * (1.0 - (parry_share if _parry else share))))
-	if not _pts.is_empty() and (_pts[-1]["tip"] as Vector2).distance_to(tip) < data.min_step:
+	if clip_dir != Vector2.ZERO and _clock < clip_until and is_instance_valid(_owner):
+		if absf(clip_dir.angle_to(tip - _owner.global_position)) > deg_to_rad(clip_deg):
+			_prev_tip = Vector2.INF  # 앞쪽 밖으로 나간 칼끝은 잇지 않는다
+			_clip_cut = true
+			return
+		if _clip_cut:
+			_pts.clear()
+			_clip_cut = false
+	var cut := _prev_tip != Vector2.INF and jumped(_prev_tip, tip, _clock - _prev_clock, data.max_speed)
+	_prev_tip = tip
+	_prev_clock = _clock
+	if cut:
+		_pts.clear()  # 타 사이에 칼끝이 튄 자리까지 띠를 잇지 않는다 (옛 띠는 지운다)
+	elif not _pts.is_empty() and (_pts[-1]["tip"] as Vector2).distance_to(tip) < data.min_step:
 		return
 	_pts.append({"tip": tip, "base": base, "t": _clock, "parry": _parry})
+
+
+## 칼끝이 dt초 사이 초당 max_speed(px/s) 넘게 튀었는가 (0 이하 = 끊지 않음). 속도라 틀 수와 상관없다.
+static func jumped(from: Vector2, to: Vector2, dt: float, max_speed: float) -> bool:
+	return max_speed > 0.0 and dt > 0.0 and from.distance_to(to) / dt > max_speed
 
 
 ## 3D 세계 → 3D 화면 픽셀 → 몸 그림 안 자리 → 2D 세계.

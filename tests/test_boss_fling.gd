@@ -204,3 +204,38 @@ func test_a_dodged_pilsal_leaves_brush_hair() -> void:
 	var v := WindPassFx.add(host, PilsalResult.GUST, Vector2.ZERO, Vector2.RIGHT)
 	v._process(WindPassFx.LIFE + 0.01)
 	assert_bool(v.is_queued_for_deletion()).is_true()
+
+
+## 꺾임이 커도 날아가는 거리·시간은 같고 첫 칸에 더 멀리 떨어진다 (33 오이당).
+func test_snap_keeps_the_distance() -> void:
+	var gone_px := {}
+	var first := {}
+	for snap: float in [1.0, 2.2]:
+		var f := BossFling.new()
+		f.d = BossDebuffData.new()
+		f.d.fling_snap = snap
+		f.px = 420.0
+		f.secs = 0.65
+		var sum := 0.0
+		for i in 650:
+			f.gone = (i + 0.5) * 0.001
+			sum += f.speed() * 0.001
+		gone_px[snap] = sum
+		f.gone = 0.0
+		first[snap] = f.speed() / 60.0
+	assert_float(gone_px[1.0]).is_equal_approx(420.0, 1.0)
+	assert_float(gone_px[2.2]).is_equal_approx(420.0, 1.0)
+	assert_float(first[2.2]).is_greater(first[1.0] * 1.5)
+
+
+## 배에 튕기면 곧바로 떠서 눕고(33), 풀리거나 다른 밀림이 오면 제 빠르기로 돌아온다. 던지기(갈다합)는 그대로.
+func test_air_rise_is_only_for_the_belly_bounce() -> void:
+	var h := HeroHinder.new()
+	assert_float(h.air_rise).is_equal(1.0)
+	h.fling(Vector2.DOWN, 0.1, Vector2(78, 0.6), 84.0)
+	h.air_rise = 0.4
+	h.hold(Vector2.ZERO, false, 1.0, 0.1)
+	assert_float(h.air_rise).is_equal(1.0)
+	assert_float(BossDebuffData.new().fling_rise).is_equal(1.0)
+	var oid := (load("res://data/enemies/cc_frog.tres") as EnemyData).boss_feel.frenzy_skill.attack
+	assert_float(oid.debuff.fling_rise).is_less(0.6)

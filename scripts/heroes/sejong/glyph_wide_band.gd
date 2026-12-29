@@ -38,6 +38,7 @@ static func attach(ring: OrbitGlyphs, w: float) -> void:
 	b.set_width(w)
 	if old == null:
 		ring.set_meta(&"wide_band", b)
+		TickDelay.hold(b, ring.get_parent())
 		ring.get_parent().add_child(b)
 		b.global_position = ring.global_position
 

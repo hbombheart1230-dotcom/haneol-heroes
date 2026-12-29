@@ -23,6 +23,8 @@ leap = true
 leap_lock = 0.4
 leap_follow_speed = 300.0
 smoke_vfx = ExtResource("earth_burst")
+strike_cell = 4
+peak_cell = 2
 
 [resource]
 script = ExtResource("1_enemy")

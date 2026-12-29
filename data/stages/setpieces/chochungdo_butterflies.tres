@@ -1,10 +1,24 @@
 [gd_resource type="Resource" script_class="BattleEventData" format=3]
 
-; 초충도 수박밭 장면 (12-16 안 가, 그림 속 장면): 초충도의 나비 떼가 그림 밖으로 — 우두머리 등장 뒤 한 번, 졸개가 1.5초 멈칫 (피해 작음).
+; 초충도 수박밭 장면 (12-16 안 가, 그림 속 장면): 초충도의 나비 떼가 그림 밖으로 — 우두머리 등장 뒤 한 번. 33: S자로 화면을 훑어 졸병은 모두 먹으로 번지고, 중장은 45, 우두머리 0.
 [ext_resource type="Script" path="res://scripts/data/battle_event_data.gd" id="1_ev"]
 [ext_resource type="Resource" path="res://data/vfx/ally/ally_spark.tres" id="2_hit"]
 [ext_resource type="Resource" path="res://data/vfx/ally/setpiece/chochungdo_butterflies.tres" id="3_show"]
 [ext_resource type="Texture2D" path="res://assets/ui/ally_call/chochungdo_butterflies.png" id="call_icon"]
+[ext_resource type="Script" path="res://scripts/data/set_piece_sweep_data.gd" id="4_sw"]
+[ext_resource type="Script" path="res://scripts/data/set_piece_stroke.gd" id="5_st"]
+
+[sub_resource type="Resource" id="Flight"]
+script = ExtResource("5_st")
+points = PackedVector2Array(-0.14, 1.02, 0.28, 0.9, 0.76, 0.83, 0.9, 0.66, 0.56, 0.54, 0.16, 0.46, 0.1, 0.28, 0.38, 0.17, 0.68, 0.24)
+from_u = -1.15
+to_u = -0.12
+spread = 0.2
+
+[sub_resource type="Resource" id="Sweep"]
+script = ExtResource("4_sw")
+strokes = Array[ExtResource("5_st")]([SubResource("Flight")])
+fell_out = true
 
 [resource]
 script = ExtResource("1_ev")
@@ -21,11 +35,10 @@ aim = 1
 from_wave = -1
 rest_after = 4.0
 warn_sfx = &""
-fill_alpha = Vector2(0.06, 0.2)
+fill_alpha = Vector2(0, 0)
 warn_color = Color(0.3, 0.46, 0.78, 1)
 rim_alpha = 0.0
-enemy_damage = 15
-enemy_hold = 1.5
+enemy_damage = 90
 count = 3
 spread = 200.0
 radius = 115.0
@@ -35,6 +48,9 @@ shake = 0.1
 strike_sfx = &"mat_brush"
 strike_pitch = 1.2
 strike_vfx = ExtResource("2_hit")
+sweep = SubResource("Sweep")
 show = ExtResource("3_show")
 call_icon = ExtResource("call_icon")
+call_icon_center = Vector2(0.485, 0.49)
+call_icon_zoom = 0.93
 call_name = "옥빛 나비"

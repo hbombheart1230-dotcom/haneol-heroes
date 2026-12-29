@@ -22,6 +22,8 @@ const ALLOWED := {
 	"res://scripts/data/voice_data.gd": "소리",
 	"res://scripts/store/play_purchase_backend.gd": "구매 확인 다시 시도 간격 (싸움 밖, 판 결과에 안 닿음; Google 기한이 실제 시간이라 실제 시각·ignore_time_scale이 맞음, 12-20)",
 	"res://scripts/game/frame_log.gd": "기록",
+	"res://scripts/game/frame_log_extra.gd": "느린 틀 기록 칸의 틀 시간·첫 사용 창 (화면 있는 시험판만 붙음, 읽기만, 판 결과에 안 닿음, 12-28)",
+	"res://scripts/game/frame_log_probe.gd": "위 기록 칸의 틀·물리 틱 시간 재기 (기록만, 12-28)",
 	"res://scripts/data/frame_cap.gd": "그리기 상한 걸림·풀림 기록 줄의 시각 (판정·시뮬 안 닿음, 12-23)",
 	"res://scripts/data/frame_cap_watch.gd": "화면 주사율을 실제 시간 간격으로 다시 보는 것 (그리기 상한만, 판 결과 안 닿음, 12-23)",
 	"res://scripts/game/focus_watch.gd": "창 초점을 실제 0.2초마다 보기 (멈춤만, 안드로이드에서만 붙음, 판 결과에 안 닿음, 12-25)",
@@ -39,6 +41,8 @@ const ALLOWED := {
 	"res://scripts/skills/finisher_bite.gd": "마무리 멈춤 풀기 (시뮬은 멈춤 끔)",
 	"res://scripts/skills/skill_caster.gd": "기술 제스처 시각 (#10, 자동 조작은 '실제 × K'로 바꿈)",
 	"res://scripts/skills/skill_hit_stop.gd": "멈춤 풀기 (시뮬은 멈춤 끔)",
+	"res://scripts/heroes/yi_sun_sin/yi_crescent_fx.gd": "칼바람 줄을 막 그은 뒤 적 밑 층으로 내리는 그림 시각 (z_index만, 판 결과에 안 닿음, 12-28)",
+	"res://scripts/world/floor_spread.gd": "바닥 셰이더 미리 그리기 노드를 0.2초 뒤 지움 (그림만, 판 결과에 안 닿음, 12-28)",
 }
 
 

@@ -35,6 +35,7 @@ static func data() -> CommanderMovesData:
 static func reset() -> void:
 	_last_punish = -INF
 	CommanderEngage.reset()
+	TellTurn.reset()
 
 
 static func tier_of(e: Enemy) -> Tier:
@@ -73,7 +74,7 @@ static func quiet(e: Enemy) -> bool:
 static func tick(e: Enemy, chase: Vector2) -> Vector2:
 	var r := row_of(e)
 	if r == null or e.attack == null:
-		return chase
+		return TellTurn.step(e, chase) if e.attack else chase  # 졸병·무사·중장: 차례를 기다리며 옆으로, 몸 간격 (12-28)
 	CommanderFormation.tick(e)
 	var p := MetaRef.valid(e.target) as Player
 	if p == null or p.is_dead():
@@ -81,7 +82,10 @@ static func tick(e: Enemy, chase: Vector2) -> Vector2:
 	if quiet(e):
 		CommanderMovesActs.drop_all(e)
 		return chase
-	return CommanderFormation.part(e, CommanderMovesActs.tick(e, p, r, data(), chase), p, CommanderMovesActs.own_speed(e))  # 간격은 맨 끝에 (12-25)
+	var v := CommanderMovesActs.tick(e, p, r, data(), chase)
+	if e.data.is_boss:
+		return BossRanks.skirt(e, v, CommanderMovesActs.own_speed(e))
+	return CommanderFormation.part(e, v, p, CommanderMovesActs.own_speed(e))  # 간격은 맨 끝에 (12-25)
 
 
 ## --- 읽기 셈 (행동 넷이 같이 쓴다) ---

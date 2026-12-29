@@ -3,7 +3,7 @@ render_mode blend_premul_alpha;
 // 정음진의 작은 글자 줄 (SjBand, 28): 크기·겹·도는 빠르기는 예전 그대로, 그리는 법만 바꾼다. 줄 하나 = 그리기 한 번.
 // 글자마다 획순대로 써지고, 치는 박자에 한 줄의 글자가 가장 진해졌다 식고(heat), 끝날 때는 줄의 꼬리 글자부터 마른다(dry).
 // 작은 글자라 털 자국 대신: 밝은 금 속 + 굵은 먹 테 + 바깥의 옅은 한지빛 — 어두운 바닥에서도 밝은 바닥에서도 뜬다. 그물은 SjLetterMesh.
-// INSTANCE_CUSTOM: x = 쓰기 시작하는 나이(초), y = 글자 번호, z = 줄에서의 자리 0~1, w = 씨앗.
+// INSTANCE_CUSTOM: x = 쓰기 시작하는 나이(초), y = 글자 번호, z = 줄에서의 자리 0~1, w = 지금 친 글자 1 → 0.
 uniform float age = 0.0;
 uniform float write = 0.16;
 uniform float heat = 0.0;
@@ -55,7 +55,7 @@ void fragment() {
 		discard;
 	}
 	float fresh = exp(-max(t - write, 0.0) * 6.0) * step(0.0, t);  // 갓 써진 글자도 잠깐 밝다
-	float k = max(heat, fresh * 0.7) * (1.0 - gone);
+	float k = max(max(heat, inst.w), fresh * 0.7) * (1.0 - gone);
 	float core = 1.0 - sm(0.72, 1.0, u);
 	float rim = 1.0 - sm(1.5 + 0.35 * k, 1.85 + 0.35 * k, u);
 	float glow = (1.0 - sm(1.2, EXT, u)) * (0.08 + 0.5 * k);

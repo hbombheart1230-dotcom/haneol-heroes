@@ -7,6 +7,7 @@ const SHADER := preload("res://shaders/flow_ribbon.gdshader")
 const SEGS := 40
 ## 판정 밖 가루가 옆으로 번지는 몫 (길의).
 const HALO_S := 0.42
+const AGAIN_THICK := 0.3  ## 한 번 더 그리는 물살의 깊이 (본 획의 몫)
 
 var data: FlowRibbonData
 var _r := 100.0
@@ -17,7 +18,7 @@ var _t := 0.0
 
 
 ## 부채꼴 (EnemyAttackData CONE): origin = 몸, aim = 겨눈 쪽, side = 쓸고 가는 쪽(±1).
-static func cone(parent: Node, d: FlowRibbonData, origin: Vector2, aim: Vector2, radius: float, deg: float, side: float) -> FlowRibbonFx:
+static func cone(parent: Node, d: FlowRibbonData, origin: Vector2, aim: Vector2, radius: float, deg: float, side: float, tier: int = 0) -> FlowRibbonFx:
 	if parent == null or d == null or d.palette == null or radius <= 1.0:
 		return null
 	var fx := FlowRibbonFx.new()
@@ -28,6 +29,17 @@ static func cone(parent: Node, d: FlowRibbonData, origin: Vector2, aim: Vector2,
 	fx._w = radius * d.thick
 	fx.rotation = aim.angle()
 	fx._dress(parent, origin, radius * fx._half * 2.0)
+	var w := FxWeightData.data()
+	if w.again(tier) > 0:  # 4단계: 같은 물살이 바깥에 가늘게 한 번 더
+		var out_r := radius * w.again_radius
+		var more := FlowRibbonFx.new()
+		more.data = d
+		more._r = out_r
+		more._half = fx._half
+		more._side = side
+		more._w = fx._w * AGAIN_THICK
+		more.rotation = fx.rotation
+		more._dress(parent, origin, out_r * fx._half * 2.0)
 	if d.piece:  # 부딪치는 순간의 무게 (조각 하나, 띠 위)
 		var p := FlowPieceFx.make(d.piece, d.palette, radius)
 		p.position = fx.at(d.piece.at.x, d.piece.at.y)

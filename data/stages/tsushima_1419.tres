@@ -83,25 +83,26 @@ formation_after = PackedInt32Array(8, 26)
 
 [sub_resource type="Resource" id="Wave_3"]
 script = ExtResource("w_wave")
-enemies = Array[ExtResource("3_enemy")]([ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b")])
+enemies = Array[ExtResource("3_enemy")]([ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_heavy"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_heavy"), ExtResource("e_wako_b"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_heavy"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_a"), ExtResource("e_waegun_captain")])
+first_count = 12
+max_alive = 12
+elite_last = false
+formations = Array[ExtResource("f_script")]([ExtResource("f_gunner_line"), ExtResource("f_gunner_line"), ExtResource("f_gunner_line")])
+formation_after = PackedInt32Array(7, 22, 37)
+
+smarts_formations = Array[ExtResource("f_script")]([ExtResource("f_gunner_line")])
+smarts_formation_after = PackedInt32Array(17)
+smarts_formation_from = PackedInt32Array(2)
+
+[sub_resource type="Resource" id="Wave_4"]
+script = ExtResource("w_wave")
+enemies = Array[ExtResource("3_enemy")]([ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_c"), ExtResource("e_wako_b")])
 first_count = 6
 max_alive = 8
 elite_last = true
 elite_when_left = 2
 elite_group = Array[ExtResource("3_enemy")]([ExtResource("e_tsushima_ronin"), ExtResource("e_tsushima_crossbow"), ExtResource("e_tsushima_sand")])
 
-[sub_resource type="Resource" id="Wave_4"]
-script = ExtResource("w_wave")
-enemies = Array[ExtResource("3_enemy")]([ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_heavy"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_heavy"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_heavy"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_waegun_captain")])
-first_count = 14
-max_alive = 14
-elite_last = false
-formations = Array[ExtResource("f_script")]([ExtResource("f_gunner_line"), ExtResource("f_gunner_line"), ExtResource("f_gunner_line")])
-formation_after = PackedInt32Array(8, 26, 44)
-
-smarts_formations = Array[ExtResource("f_script")]([ExtResource("f_gunner_line")])
-smarts_formation_after = PackedInt32Array(20)
-smarts_formation_from = PackedInt32Array(2)
 [sub_resource type="Resource" id="Wave_5"]
 script = ExtResource("w_wave")
 enemies = Array[ExtResource("3_enemy")]([ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_heavy"), ExtResource("e_wako_heavy"), ExtResource("e_wako_heavy"), ExtResource("e_wako_heavy")])
@@ -226,6 +227,7 @@ prop_textures = Array[Texture2D]([ExtResource("lp_net_rack"), ExtResource("lp_tu
 picture_props_per_mpx = 2.0
 background_path = "res://assets/backgrounds/tsushima_cove.png"
 background_rect = Rect2(-1130, -1841, 2258, 3386)
+map_spill = true
 prop_inset = 260.0
 walk_area = PackedVector2Array(-27, -1753, 193, -1753, 325, -1400, 458, -1180, 590, -1003, 634, -739, 700, -430, 612, -77, 590, 253, 612, 584, 634, 804, 458, 959, 237, 1091, -160, 1179, -468, 1113, -579, 915, -557, 694, -513, 430, -468, 143, -557, -122, -689, -298, -557, -518, -402, -739, -402, -1003, -336, -1180, -204, -1400, -72, -1576)
 map_blockers = PackedVector3Array()

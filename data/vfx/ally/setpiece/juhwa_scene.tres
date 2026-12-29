@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="RocketFanSceneData" format=3]
+
+; 경복궁 1433 주화 일제 발사 (33 → 36): 군기감 군사와 땅에 세운 화살통 셋. 군사·통·주화 그림은 Codex image_gen, 나머지 붓 그림은 있던 것. 값은 rocket_fan_scene_data.gd 기본값.
+[ext_resource type="Script" path="res://scripts/data/rocket_fan_scene_data.gd" id="1_r"]
+[ext_resource type="Script" path="res://scripts/data/set_piece_crowd_data.gd" id="2_c"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ally_joseon_juhwa/juhwa_crew.png" id="3_t"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/soda/powder/powder_stroke.png" id="4_f"]
+[ext_resource type="Texture2D" path="res://assets/vfx/flipbook/kur_splinters.png" id="5_c"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_splat.png" id="6_s"]
+
+[sub_resource type="Resource" id="Crowd"]
+script = ExtResource("2_c")
+tex = ExtResource("3_t")
+cells = Vector2i(4, 3)
+frames = 1
+count = 3
+size = Vector2(244, 190)
+foot = Vector2(0.45, 0.94)
+uneven_size = 0.0
+
+[resource]
+script = ExtResource("1_r")
+hold = 0.033
+crowd = SubResource("Crowd")
+flame_tex = ExtResource("4_f")
+chip_tex = ExtResource("5_c")
+soot_tex = ExtResource("6_s")

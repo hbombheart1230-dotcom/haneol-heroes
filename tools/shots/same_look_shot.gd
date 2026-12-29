@@ -4,7 +4,7 @@ extends SceneTree
 ## 기술: tap dash charge counter, hit = 평타, stroke = 대장 원소 붓획 (세 대장의 획을 둘레에 한꺼번에). 보기: gwanggaeto:charge:20-26-32-40 — 영웅은 한 번에 하나만 (첫 것).
 
 const SLOTS := {"tap": SkillCaster.Slot.TAP, "dash": SkillCaster.Slot.DASH, "charge": SkillCaster.Slot.CHARGE, "counter": SkillCaster.Slot.COUNTER}
-const STROKES := ["res://data/vfx/pilsal/kurushima_surge.tres", "res://data/vfx/pilsal/jungnim_scythes.tres", "res://data/vfx/pilsal/galohan_stampede.tres"]
+const STROKES := ["res://data/vfx/pilsal/kurushima_surge.tres", "res://data/vfx/pilsal/oidang_flood.tres", "res://data/vfx/pilsal/soda_fire.tres"]
 const CROP := Vector2i(540, 560)
 
 

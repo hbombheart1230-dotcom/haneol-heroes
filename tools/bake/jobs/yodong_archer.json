@@ -2,6 +2,7 @@
   "name": "yodong_archer",
   "model": "res://assets/models/meshy/yodong_archer/web.glb",
   "ortho_size": 2.2,
+  "stride_m": 1.0863,
   "frame": 160,
   "style": "ink",
   "ink": {
@@ -46,6 +47,8 @@
       "aim": true
     },
     {
+      "live_yaw": -83.0,
+      "row_shift": 2,
       "key": "attack",
       "src": "Archery_Shot_1",
       "from": "res://assets/models/meshy/jurchen_archer/jurchen_archer_v2_web_meshyrig.glb",
@@ -100,6 +103,7 @@
   "live3d_render_scale": 2.0,
   "live_clips": [
     {
+      "live_yaw": -83.0,
       "key": "l1_attack",
       "src": "Archery_Shot_1",
       "loop": false,

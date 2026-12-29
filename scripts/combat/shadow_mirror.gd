@@ -7,7 +7,7 @@ extends Node2D
 ## 그리기: 사본 그림 한 장 (그림자 중간이 살아 있는 동안만).
 
 const NODE := &"ShadowMirror"
-## 적어 두는 몸 그림 수 (60틱 × 0.5초 = 30, 넉넉히).
+## 적어 두는 몸 그림 수 (60틱 × 0.7초 = 42, 넉넉히).
 const KEEP := 90
 enum Ev { SWING, DASH }
 
@@ -24,6 +24,13 @@ var _shown: Array = []
 ## 치켜듦 0~1 (0 = 아님)과 지금까지 낸 예고 소리 수.
 var _cue := 0.0
 var cues := 0
+## 그림자 중간의 공격 차례 (이어치기는 한 차례): 지금 차례 · 마지막으로 친 차례 · 내닫기를 시작할 때 친 차례 · 이미 되풀이에 쓴 차례.
+var _turn := 0
+var _struck := 0
+var _dash_from := 0
+var _used := 0
+var _serial := -1
+var _strikes := -1
 ## 구운 칸 동작 시각 (3D 영웅: 화면 판은 칸이 하나라 동작이 바뀐 뒤 흐른 시간으로 칸을 고른다).
 var _anim := ""
 var _anim_t := 0.0
@@ -44,10 +51,12 @@ static func attach(e: Enemy, d: MirrorCopyData) -> ShadowMirror:
 func _physics_process(delta: float) -> void:
 	if not is_instance_valid(enemy) or enemy.health == null or enemy.health.is_dead():
 		_shown = []
+		_events.clear()  # 칠 자리 그림자도 함께 사라진다 (이제 아무것도 안 친다)
 		queue_redraw()
 		set_physics_process(false)
 		return
 	_bind()
+	_count_turns()
 	if player == null:
 		return
 	_t += delta
@@ -97,6 +106,7 @@ func _bind() -> void:
 	player = MetaRef.valid(enemy.target) as Player
 	if player == null:
 		return
+	player.dash_started.connect(_on_dash_started)
 	player.dash_ended.connect(_on_dash_ended)
 	var aa := player.get_node_or_null("AutoAttack") as AutoAttack
 	if aa:
@@ -117,7 +127,46 @@ func _on_ranged(d: Vector2) -> void:
 	_note(Ev.SWING, d)
 
 
+func _on_dash_started(_dir: Vector2) -> void:
+	_count_turns()
+	_dash_from = _struck
+
+
+## 그림자 중간이 새로 겨눈 것과 다 친 것을 센다 (이어칠 타가 남았으면 아직 다 친 것이 아니다: 둘째 타를 피한 내닫기까지 되풀이하면 안 된다).
+func _count_turns() -> void:
+	var a := enemy.attack
+	if a == null:
+		return
+	if a.windup_serial != _serial:
+		_serial = a.windup_serial
+		if not a.is_chain_hit():
+			_turn += 1
+	if a.strikes != _strikes:
+		var more := a.last_struck != null and a.last_struck.follow_up != null and not a._skip_follow
+		if _strikes >= 0 and not more:
+			_struck = _turn
+		_strikes = a.strikes
+
+
+## 이 난이도는 그의 공격 뒤 첫 내닫기만 되풀이하나.
+func _only_after_strike() -> bool:
+	return CommanderThreatData.frac_at(PackedFloat32Array(Array(data.after_strike_by_level)), enemy.difficulty_mode) > 0.0
+
+
+func hit_wait() -> float:
+	return data.hit_cooldown if data.hit_cooldown_by_level.is_empty() else CommanderThreatData.frac_at(data.hit_cooldown_by_level, enemy.difficulty_mode)
+
+
+## 이 내닫기 뒤를 치나: at 근처에 칠 자리 그림자가 떠 있는가 (봇 BotShadow).
+func will_repeat(at: Vector2) -> bool:
+	return marks().any(func(spot: Vector2) -> bool: return spot.distance_to(at) < data.hit_radius)
+
+
 func _on_dash_ended() -> void:
+	if _only_after_strike():
+		if _dash_from <= _used:
+			return
+		_used = _dash_from
 	if player and is_instance_valid(player):
 		_note(Ev.DASH, Vector2.ZERO, player.dash_start_position())
 
@@ -138,7 +187,7 @@ func _replay(ev: Array) -> void:
 	if (int(ev[1]) == Ev.DASH or data.swing_hits) and hits(center, player.global_position, data.hit_radius) and _cd <= 0.0:
 		HitLog.cur = enemy  # 맞은 기록이 그림자 중간으로 셈 (적 공격과 같게)
 		if player.apply_hit(data.damage):
-			_cd = data.hit_cooldown
+			_cd = hit_wait()
 		HitLog.cur = null
 
 
@@ -180,7 +229,7 @@ func _snap(delta: float) -> void:
 		var baked := _baked(view, String(sp.animation), delta)
 		if baked == null:
 			return
-		k = tex.get_size().x / maxf(baked.get_size().x, 1.0)
+		k = Live3DHeroData.still_px(view, tex) / maxf(baked.get_size().x, 1.0)
 		tex = baked
 	if tex == null:
 		return
@@ -223,7 +272,17 @@ func _baked(view: PlayerView, live_anim: String, delta: float) -> Texture2D:
 	return sheet.frame_texture(anim, sheet.dir_index(look), f)
 
 
+## 칠 자리들 (이번에 다칠 수 있는 것만): 내닫기가 끝난 바로 그때부터 치는 순간까지.
+func marks() -> Array:
+	return _events.filter(func(ev: Array) -> bool: return int(ev[1]) == Ev.DASH and _cd <= float(ev[0]) + data.delay - _t).map(func(ev: Array) -> Vector2: return ev[2])
+
+
 func _draw() -> void:
+	if data.mark_color.a > 0.0 and not _events.is_empty():
+		draw_set_transform_matrix(get_global_transform().affine_inverse())
+		for at: Vector2 in marks():
+			InkPaint.stain(self, at, data.hit_radius, data.mark_color)
+		draw_set_transform_matrix(Transform2D.IDENTITY)
 	if _shown.is_empty() or _shown[2] == null:
 		return
 	draw_set_transform_matrix(get_global_transform().affine_inverse() * (_shown[1] as Transform2D))  # 전장 좌표 → 이 노드

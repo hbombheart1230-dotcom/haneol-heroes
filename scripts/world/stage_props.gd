@@ -32,6 +32,16 @@ func setup(p_theme: StageTheme, p_rect: Rect2) -> void:
 	queue_redraw()
 
 
+## 풀과 바위를 걷고 그림 소품만 남긴다 (바닥이 갑판·돌길로 바뀔 때). 그림 소품의 자리는 그대로라 막는 것·가림도 안 바뀐다.
+func only_pictures() -> void:
+	var pics := func(it: Array) -> bool: return it[1] == 2
+	items = items.filter(pics)
+	for c: Cell in cells:
+		c.list = c.list.filter(pics)
+		c.queue_redraw()
+	queue_redraw()
+
+
 ## 순수 (시험): 소품을 칸별로 (칸 안 차례는 그대로 = 위에서 아래로).
 static func by_cell(list: Array, r: Rect2, cell: float) -> Dictionary:
 	var out := {}

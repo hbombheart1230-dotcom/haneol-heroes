@@ -9,6 +9,8 @@ extends Resource
 ## 동작 목록: {key, file ("" = 모델), src, start, end, loop, times(칸마다 원본 시각, 있으면)}. 구간이 없으면 전체.
 ## beats = [[결과 초, 원본 초], …]: 구간·times 대신 쓰는 박자표 (ClipSlicer.beat_source), blend = 이 동작으로 섞어 드는 초 (없으면 blend_time).
 ## again = true: 같은 동작이 바로 이어질 때도 섞는다 (Live3DTree가 쌍둥이 입력을 하나 더 만든다).
+## yaw = 도: 몸 전체를 그만큼 돌려 튼다 (+ = 왼쪽). 옆으로 겨누는 활 동작에서 활이 과녁을 보게, 얼굴은 되돌아본다 (ClipSlicer.turn·face).
+## face = 0~1: 되돌아보는 몫 (없으면 Live3DLibrary.HEAD_KEEP). 0 = 얼굴도 몸과 함께 돈다 (원본이 뒤로 겨누는 총병 yaw 180).
 ## hop = [[결과 초, px], …]: 그림만 위로 솟는 높이, 마지막 점 = 땅에 닿음 (서서 칠 때, PlayerView3D._hop).
 @export var clips: Array[Dictionary] = []
 ## 카메라 (굽기와 같은 각도): 직교 크기(m), 위치, 바라보는 점. 화면 크기(px)는 구운 칸과 같다.
@@ -19,6 +21,10 @@ extends Resource
 @export var render_scale: float = 1.0
 ## 칸을 벗어나는 자세(쓰러져 누운 몸)에서 화면 칸·카메라를 함께 넓히는 배율 (Live3DRig.widen, 크기·가운데는 그대로).
 @export var wide_view: float = 1.6
+## 늘 이만큼 넓은 칸 (12-29 명량 쌍칼 검객: 치켜든 칼이 칸 위에서 잘림). 크기·가운데는 그대로, 그리는 픽셀만 제곱으로 는다. 1 = 예전 그대로.
+@export var room: float = 1.0
+## 영웅: 굽히거나 누운 몸이 펴진 뒤 이만큼(초) 넓은 채로 둔다 (잇달아 맞을 때 화면 크기를 바꾸는 횟수를 줄임, PlayerView3D).
+@export var wide_hold: float = 2.0
 @export var cam_pos: Vector3 = Vector3(0, 6.0, 7.0)
 @export var cam_target: Vector3 = Vector3(0, 0.9, 0)
 ## 조명 (굽기 작업의 "light"와 같은 키).
@@ -76,6 +82,7 @@ static func from_job(job: Dictionary) -> Live3DHeroData:
 	d.ortho_size = float(job.get("ortho_size", 2.0))
 	d.frame = int(job.get("frame", 256))
 	d.render_scale = float(job.get("live3d_render_scale", 1.0))  # 우두머리는 2 (한산 대장과 같게, 시험판 4 화질)
+	d.room = float(job.get("live3d_room", 1.0))
 	d.light = job.get("light", {})
 	d.ink = job.get("ink", {}) if job.get("style", "") == "ink" else {}
 	var rig: Variant = job.get("rigid", {})
@@ -89,8 +96,14 @@ static func from_job(job: Dictionary) -> Live3DHeroData:
 			"loop": bool(a.get("loop", false))}
 		if a.has("strike_i"):  # 3D만의 동작: 맞닿는 칸 (times의 번호) — 시트에 없으니 여기서
 			c["strike_i"] = int(a["strike_i"])
+		if a.has("swing_sec"):  # 내려치는 초 (LiveAttackMotion, 36)
+			c["swing_sec"] = float(a["swing_sec"])
 		if a.has("wind_even"):  # 예고를 버팀 없이 끝까지 잇는 동작 (LiveAttackMotion, 와키 부채 12-22)
 			c["wind_even"] = bool(a["wind_even"])
+		if a.has("live_yaw"):  # 몸 돌려 틀기 (ClipSlicer.turn). 작업의 "yaw"는 굽기 전용이라 따로
+			c["yaw"] = float(a["live_yaw"])
+		if a.has("live_face"):
+			c["face"] = float(a["live_face"])
 		if a.has("start"):
 			c["start"] = float(a["start"])
 		if a.has("end"):
@@ -105,3 +118,9 @@ static func from_job(job: Dictionary) -> Live3DHeroData:
 	return d
 ## 상태별 몸 재질 (12-20: 모용희 얼음 거인·소다 불타는 배, Live3DStateLook). 비면 원래 재질.
 @export var state_look: Live3DStateLookData
+
+
+## 구운 칸을 3D 판 크기로 늘릴 때의 기준 너비 (px): 몸을 굽히거나 누워 화면을 넓힌 동안(rig.widen)에도 몸 크기는 그대로이니 넓히기 전 너비로 잰다.
+static func still_px(view: Node, live_tex: Texture2D) -> float:
+	var d := view.get(&"live") as Live3DHeroData if view else null
+	return float(roundi(d.frame * d.render_scale)) if d else live_tex.get_size().x

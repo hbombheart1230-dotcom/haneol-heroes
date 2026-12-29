@@ -17,7 +17,7 @@ var _rows: Array = []  # [t, frame_ms, process_ms, physics_ms, draws, enemies]
 var _spawn_t: Array = []
 var _added: Array = []  # 이번 프레임에 생성기 아래 새로 붙은 것
 var _off: PackedStringArray = PackedStringArray()  # 끌 main 자식 노드 (원인 나누기: --off=HUD,FxLayer)
-var _wave := 2  # 시작 물결 (0부터, --wave=0이면 판 처음부터)
+var _wave := 3  # 시작 물결 (0부터, --wave=0이면 판 처음부터)
 var _crit_args: Array = []  # 사임당 1번 풀벌레 덮어쓰기 (성장한 상태 흉내: --critters=7, 예전 수명: --lifetime=8)
 var _critters := 0
 var _crit_max := 0

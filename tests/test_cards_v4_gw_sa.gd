@@ -16,7 +16,7 @@ func test_every_wide_and_many_card_grows_on_every_stack() -> void:
 			&"conq_power": func(k: SkillKit) -> float: return (k.counter as ConquerorSkill).beats},
 		SA: {&"critter_more": func(k: SkillKit) -> float: return mini((k.tap as CritterSkill).count, (k.tap as CritterSkill).max_alive),
 			&"critter_long": func(k: SkillKit) -> float: return (k.tap as CritterSkill).bites,
-			&"ink_dmg": func(k: SkillKit) -> float: return (k.dash as InkBleedSkill).width,
+			&"ink_dmg": func(k: SkillKit) -> float: return (k.dash as InkBleedSkill).ink_reach,
 			&"ink_long": func(k: SkillKit) -> float: return (k.dash as InkBleedSkill).rebloom,
 			&"canvas_wide": func(k: SkillKit) -> float: return (k.charge as CanvasSkill).radius_for(1.0),
 			&"canvas_dmg": func(k: SkillKit) -> float: return (k.charge as CanvasSkill).hits_for(1.0),
@@ -81,12 +81,12 @@ func test_three_wide_cards_grow_hit_and_picture() -> void:
 	SkillGrowthData.top_open = true
 	SkillGrowthData.mode = -1
 	var g := SkillGrowthData.get_default()
-	GwStormMesh._made.clear(); GwStormMesh._half.clear(); GwStormMesh._trunks.clear()  # 0장 벼락의 가지 끝은 그물을 지을 때의 난수: 늘 같은 것으로
+	GwStormMesh._made.clear(); GwStormMesh._half.clear(); GwStormMesh._trunks.clear(); GwStormMesh._forks.clear()  # 0장 벼락의 가지 끝은 그물을 지을 때의 난수: 늘 같은 것으로
 	VfxRng.seed_for_test(3)
 	GwStormMesh.of(&"run")
 	VfxRng.reset()
 	for row: Array in [[GW, &"quake_wide", &"tap", "radius", 20.0, 1.25], [GW, &"trail_wide", &"dash", "width", 0.0, 1.25], [GW, &"conq_wide", &"counter", "radius", 20.0, 1.25],
-			[SA, &"ink_dmg", &"dash", "width", 0.0, 1.25], [SA, &"canvas_wide", &"charge", "max_radius", 0.0, 1.6], [SA, &"canvas_wide", &"charge", "min_radius", 0.0, 1.6],
+			[SA, &"canvas_wide", &"charge", "max_radius", 0.0, 1.6], [SA, &"canvas_wide", &"charge", "min_radius", 0.0, 1.6],
 			[SA, &"plum_wide", &"counter", "radius", 20.0, 1.25]]:
 		var hit := []
 		var pic := []
@@ -111,8 +111,6 @@ func _picture(d: SkillDef, r: float, edge: float) -> float:
 		return far * 2.0
 	if d is ThunderTrailSkill:  # 벼락 한 획의 폭: 가지 끝 + 줄기 굵기 (길 300px)
 		return GwStroke.reach(0, 300.0, r) * 2.0
-	if d is InkBleedSkill:  # 웅덩이 끝 지름
-		return r * (d as InkBleedSkill).grow_to * 2.0
 	if d is CanvasSkill:  # 두르는 먹 테 = 맞는 끝
 		return r * 2.0
 	FxCoverage.cap_k = d.wide_k()

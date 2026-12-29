@@ -1,7 +1,7 @@
 class_name SaFlutterFx
 extends Node2D
 ## 풀벌레 변형 그림 (32).
-## 한 놈 물기(prey): 나비들이 줄지어 한 물결로 굽이쳐 한 적에게만 쏟아져 들어가 문다. 닿은 뒤에는 다리 둘레를 넓게 돌다가
+## 한 놈 물기(prey): 나비들이 좌우 두 줄기로 갈라져 한 적을 집게처럼 에워싸며 문다. 두 차례의 물기가 끝날 때마다 먹 획 둘이 양옆에서 내리꽂혀 다리께에서 엇갈린다 (33, 뒤가 더 크다). 닿은 뒤에는 다리 둘레를 넓게 돌다가
 ## 무는 순간에만 번갈아 다리께에 닿았다 떨어진다 (얼굴·가슴·예고를 안 덮는다).
 ## 획은 몸 아래 층 한 번, 나비는 위층 한 번. 그림만 — 무는 피해는 CritterForms가 같은 때에.
 
@@ -11,6 +11,10 @@ const SPIN := 1.5     ## 도는 빠르기 (rad/초)
 const BITE := 0.6     ## 한 마리가 다시 무는 간격(초)
 const SLIDE := 0.22   ## 떨쳐진 뒤 곁의 적으로 옮겨 앉는 초
 const DRY := 0.35
+const STAGGER := 0.045  ## 나비가 떠나는 사이 (CritterForms의 무는 때와 같게)
+const BOW := 0.3        ## 두 줄기가 옆으로 벌어지는 몫 (거리에서)
+const SNAP := 0.07      ## 두 획이 다물리는 초
+const JAW := 0.34       ## 다문 획이 보이는 초
 
 var ways: Array[PackedVector2Array] = []
 var starts := PackedFloat32Array()
@@ -25,6 +29,8 @@ var _ring := Vector2.ZERO  ## 도는 타원 (반지름 둘)
 var _seats := PackedFloat32Array()
 var _from := Vector2.ZERO
 var _moved := -1.0
+var _was := Vector2.ZERO    ## 옮겨 앉기 전의 _ring
+var _bit: Array[int] = [0, 0]  ## 다무는 획마다: 0 아직, 1 다묾, -1 물 적이 없어 건너뜀
 
 
 static func prey(ctx: SkillContext, p_foe: Node2D, half: float, count: int, size: float) -> SaFlutterFx:
@@ -35,16 +41,16 @@ static func prey(ctx: SkillContext, p_foe: Node2D, half: float, count: int, size
 	n._ring = _ring_of(half, size)
 	var from := ctx.player.global_position - p_foe.global_position
 	var wide := from.orthogonal().normalized()
-	for i in count:  # 모두 같은 물결을 타고 (조금씩 비켜) 한 적에게: 앉는 자리만 몸 가장자리에 고르게
-		n._seats.append(from.angle() + (i - (count - 1) * 0.5) * TAU / count)
+	for i in count:  # 짝수는 오른쪽, 홀수는 왼쪽 줄기로: 앉는 자리는 그쪽 반 바퀴에 고르게
+		n._seats.append(from.angle() + (0.5 + i / 2) * TAU / count * (1.0 if i % 2 == 0 else -1.0))
 		var seat := n._orbit(i, 0.0)
-		var off := wide * (16.0 * (i % 3 - 1))
+		var side := -1.0 if i % 2 == 0 else 1.0  # 앉을 쪽으로 벌어진다 (orthogonal은 각이 줄어드는 쪽)
+		var lane := 1.0 + 0.12 * (i / 2)  # 같은 줄기 안에서는 조금씩 비켜서
 		var way := PackedVector2Array()
 		for k in 17:
 			var u := k / 16.0
-			var p := from.lerp(seat, u) + off * (1.0 - u) + wide * sin(u * TAU * 0.9) * from.length() * 0.24 * (1.0 - u * 0.6)
-			way.append(p)
-		n._add(way, 0.045 * i, size)
+			way.append(from.lerp(seat, u) + wide * side * sin(pow(u, 1.3) * PI) * maxf(from.length() * BOW, half * 1.1) * lane)
+		n._add(way, STAGGER * i, size)
 	n._ready_fx()
 	return n
 
@@ -75,6 +81,7 @@ static func _ring_of(half: float, size: float) -> Vector2:
 func move_to(p_foe: Node2D, half: float) -> void:
 	_from = global_position
 	_moved = _t
+	_was = _ring
 	foe = p_foe
 	_ring = _ring_of(half, sizes[0])
 
@@ -117,24 +124,55 @@ func _fade() -> float:
 	return clampf((_end + _stay() + DRY - _t) / DRY, 0.0, 1.0)
 
 
-## 나비가 끌고 온 먹 획: 떠난 자리부터 마른다.
+## 나비가 끌고 온 먹 획: 줄기마다 하나 (맨 앞 나비의 길), 떠난 자리부터 마른다.
 func _draw_low() -> void:
 	var b := SaBrushBatch.new()
-	for pass_i in 2:
-		for i in ways.size():
-			var k := clampf((_t - starts[i]) / fly, 0.0, 1.0)
-			if k <= 0.0:
-				continue
-			var head := 1.0 - pow(1.0 - k, 1.7)
-			var tail := clampf((_t - starts[i] - fly * 0.6) / 0.75, 0.0, 1.0)
-			var a := 1.0 - tail * 0.6
-			var w := sizes[i] * (0.95 if pass_i == 0 else 0.55)
-			b.ribbon(ways[i], w, Color(SaBrushBatch.INK if pass_i == 0 else SaBrushBatch.VIOLET, a * (1.0 if pass_i == 0 else 0.85)), tail * 0.96, head, true)
-	b.flush(_low, SaBrushBatch.STROKE)
+	for i in mini(ways.size(), 2):
+		var k := clampf((_t - starts[i]) / fly, 0.0, 1.0)
+		var tail := clampf((_t - starts[i] - fly * 0.55) / 0.45, 0.0, 1.0)
+		SaThreadFx.hairs(b, ways[i], sizes[i] * 0.72, func(u: float) -> float: return 0.35 + 0.65 * sin(PI * pow(u, 0.8)), tail * 0.96, 1.0 - pow(1.0 - k, 1.7), 1.0 - tail * tail)
+	b.flush(_low, SaBrushBatch.LINE)
+
+
+## 물 적이 아직 서 있나.
+func _alive() -> bool:
+	if not is_instance_valid(foe) or foe.is_queued_for_deletion():
+		return false
+	var e := MetaRef.valid(foe) as Enemy
+	return e == null or e.health.is_alive()
+
+
+## n번째 물기의 마지막 입이 닿는 때 (이 노드가 생긴 뒤 초).
+func snap_at(n: int) -> float:
+	return starts[-1] + fly + BITE * n
+
+
+## 다무는 획 둘 (벌레의 턱): 양옆 바깥에서 휘어 내려와 age 0 (마지막 입)에 다리께에서 엇갈린다. 떨쳐졌으면 없다.
+func _jaw(b: SaBrushBatch, age: float, big: float) -> void:
+	if age < -SNAP or age >= JAW or (_off >= 0.0 and _off < _t - age):
+		return
+	var k := clampf((age + SNAP) / SNAP, 0.0, 1.0)
+	var old := clampf(age / JAW, 0.0, 1.0)
+	var left := _moved >= 0.0 and _t - age - SNAP < _moved  # 옮겨 앉기 전에 다문 획은 물었던 그 적의 자리에 남는다
+	var r := (_was if left else _ring) * big
+	var spot := _from - global_position if left else Vector2.ZERO
+	if not left and _moved >= 0.0 and is_instance_valid(foe):  # 옮겨 앉는 동안 새로 다무는 획은 새 적의 자리에
+		spot = foe.global_position - global_position
+	for side: float in [-1.0, 1.0]:
+		var out := spot + Vector2(side * r.x * 0.45 * (1.0 - k * k), 0.0)
+		var hook := SaBrushBatch.arc(Vector2(side * r.x * 1.05, -r.y * 2.1) + out, Vector2(-side * r.x * 0.32, r.y * 0.75) + out, side * 0.34, 14)
+		SaThreadFx.hairs(b, hook, r.x * 0.4, func(u: float) -> float: return smoothstep(0.0, 0.2, u + 0.12) * (1.0 - 0.55 * u), clampf(old * 1.5 - 0.6, 0.0, 0.85), maxf(k, 0.12), 1.0 - old * old)
 
 
 func _draw() -> void:
 	var b := SaBrushBatch.new()
+	for n in 2:
+		if _bit[n] == 0 and _t >= snap_at(n) - SNAP:
+			_bit[n] = 1 if _alive() else -1
+		if _bit[n] > 0:
+			_jaw(b, _t - snap_at(n), 1.0 if n == 0 else 1.25)
+	b.flush(self, SaBrushBatch.LINE)
+	b = SaBrushBatch.new()
 	for i in ways.size():
 		var s := _t - starts[i]
 		if s < 0.0:

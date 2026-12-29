@@ -19,6 +19,9 @@ static func chase(e: Enemy, neighbors: Array) -> Vector2:
 	var step := BossFrameStep.velocity_of(e)  # 보스 틀: 회복 끝에 옆으로 비켜 섬
 	if step != Vector2.INF:
 		return step
+	var pair := BossEscortWalk.velocity_of(e)  # 호위: 대장 곁으로 걸어와 섬 · 대장: 비켜선 자리에 섬
+	if pair != Vector2.INF:
+		return pair
 	if e.formation:  # 대형 구성원: 자기 자리로 (줄 유지는 FormationBrain)
 		return e.formation.steer(e)
 	var gallop := GallopRun.velocity_of(e)  # 기마 돌진 지나가기 (둘레 돌기 대신)
@@ -82,7 +85,7 @@ static func sense(e: Enemy) -> void:
 		if GruntSquads.quiet_for(EnemyAttack.now_sec()) > 0.5 and (TellUnderUi.banner_holding() or SetPieceHush.holding() or BossHush.holds(e)):  # 조용할 때만 묻는다 (싸게)
 			GruntSquads.hush(EnemyAttack.now_sec())
 		GruntSquads.report(b.id, b.squads, EnemyAttack.now_sec(), t.global_position, t.walk_area,
-			b.me, b.ready_in if b.on_ring or b.hit_age >= b.squads.hit_stay else b.squads.beaten, e.attack.windup_serial, sp.formations if sp else [], e.difficulty_mode, e.attack)
+			b.me, b.ready_in if b.on_ring or b.hit_age >= b.squads.hit_stay else b.squads.beaten, e.attack.windup_serial, sp.formations if sp else [], e.difficulty_mode, e.attack, CommanderSpacing.is_big(e))
 	else:
 		if b.grunt and b.melee and e.attack and e.attack.state == EnemyAttack.State.WINDUP:  # 무리 밖의 졸병이 치는 것도 조용하지 않은 것
 			GruntSquads.hush(EnemyAttack.now_sec())
@@ -144,6 +147,8 @@ static func busy(e: Enemy) -> Vector2:
 		return gallop
 	if a and a.state == EnemyAttack.State.WINDUP and a.slam_leap and a.windup_left() <= Enemy.AI.slam_leap_time:
 		return slam_leap(e, a)
+	if a and a.state == EnemyAttack.State.WINDUP and a.walkup_px < 0.0:  # 물러나며 베기: 줄어든 예고라도 칠 때 그 자리에
+		return Vector2.ZERO if a._holding else a.aim_dir * a.walkup_px / maxf(a._windup_total, 0.1)
 	if a and a.state == EnemyAttack.State.WINDUP and a.walkup_px > 0.0:  # 접근 중 공격 준비: 예고 동안 도착 자리로 걷는다
 		return a.aim_dir * a.walkup_px / maxf(a.data.windup, 0.1)
 	var step := AttackTrack.step_velocity(e)  # 따라 겨눔: 굳기 전까지 내딛는다
@@ -155,6 +160,12 @@ static func busy(e: Enemy) -> Vector2:
 ## 내려치기 뛰어들기 (EnemyAIData.slam_leap): 남은 예고 동안 겨눈 원 가장자리(반지름 + gap)에 닿을 속도. 이미 그 안이면 서 있음.
 ## 영웅 지금 자리에서 slam_leap_keep 안으로는 안 들어간다 (영웅을 밀지 않게). 막히면 move_and_slide가 거기 세운다.
 const LEAP_FROM := &"slam_leap_from"
+
+
+static func shift_leap(e: Enemy, step: Vector2) -> void:  # 예고가 밀린 몸을 따라 옮겨 감 (TellDrift): 뛴 거리 셈은 이어진다
+	var from: Array = e.get_meta(LEAP_FROM, [])
+	if from.size() == 2:
+		e.set_meta(LEAP_FROM, [from[0] + step, from[1] + step])
 
 
 static func slam_leap(e: Enemy, a: EnemyAttack) -> Vector2:

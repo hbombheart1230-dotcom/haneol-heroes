@@ -124,9 +124,15 @@ func _setup(job: Dictionary) -> AnimationPlayer:
 	_model_rest = model.transform
 	if job.has("tighten"):  # 팔다리에서 먼 도포·칼집은 몸통에 (rigid보다 먼저: 손에 묶을 무기는 다시 손으로)
 		print("tighten verts: ", SkinTighten.apply(model, job["tighten"]))
+	if job.has("arm_rebind"):  # 팔과 옷이 뒤바뀌어 묶인 모델 (pack_model과 같게)
+		print("arm rebind: ", ArmRebind.apply(model, job["arm_rebind"]))
+	if job.has("blade_twin"):  # 한 손 칼을 다른 손에도 (ArmRebind 뒤)
+		print("blade twin: ", BladeTwin.apply(model, job["blade_twin"]))
 	if job.has("rigid"):  # 무기를 손뼈에만 묶어 구겨지지 않게
 		for one: Dictionary in (job["rigid"] if job["rigid"] is Array else [job["rigid"]]):  # 두 손 무기면 목록
 			print("rigid weapon verts: ", RigidWeapon.apply(model, one))
+	if job.has("mesh_patch"):  # 칼을 뗀 자리의 구멍 (RigidWeapon 뒤)
+		print("mesh patch: ", MeshPatch.apply(model, job["mesh_patch"]))
 	_gallop = ProcGallop.setup(model, job["gallop"]) if job.has("gallop") else []  # 굳은 말 다리에 질주 뼈 (12-14)
 	_shield = null
 	if job.has("shield"):
@@ -153,15 +159,22 @@ static func _recolor(model: Node, cfg: Dictionary) -> void:
 	var stops: Array = cfg.get("stops", [])
 	for mi in model.find_children("*", "MeshInstance3D", true, false):
 		var m := mi as MeshInstance3D
+		var is_horse := String(m.name).to_lower().contains("horse")
+		var ramp: Array = cfg.get("horse_stops", stops) if is_horse else stops  # 말 몸만 다른 색 (아군 기병)
+		var cloth := not is_horse and cfg.has("cloth_stops")  # 기수는 붉은 옷감만 (recolor_cloth.gdshader), 갑옷은 원래 색
+		if cloth:
+			ramp = cfg["cloth_stops"]
 		for i in m.mesh.get_surface_count():
 			var src := m.get_active_material(i) as BaseMaterial3D
 			var mat := ShaderMaterial.new()
-			mat.shader = shader
+			mat.shader = load("res://tools/bake/recolor_cloth.gdshader") as Shader if cloth else shader
 			if src and src.albedo_texture:
 				mat.set_shader_parameter("albedo_tex", src.albedo_texture)
-			for k in mini(stops.size(), 4):
-				mat.set_shader_parameter("c%d" % k, Color(stops[k]))
+			for k in mini(ramp.size(), 4):
+				mat.set_shader_parameter("c%d" % k, Color(ramp[k]))
 			mat.set_shader_parameter("mix_amount", float(cfg.get("mix", 0.85)))
+			if cloth:
+				mat.set_shader_parameter("red_min", float(cfg.get("red_min", 0.08)))  # 살갗까지 물들면 올린다
 			mat.set_shader_parameter("contrast", float(cfg.get("contrast", 1.25)))
 			mat.set_shader_parameter("gain", float(cfg.get("gain", 1.0)))
 			mat.set_shader_parameter("roughness_v", float(cfg.get("roughness", 0.55)))
@@ -214,7 +227,8 @@ func _bake(job: Dictionary) -> void:
 	var ap := _setup(job)
 	if _shield:  # 방패 자리는 뼈의 세계 좌표가 필요: 장면에 든 뒤부터
 		await process_frame
-	var FRAME: int = int(job["frame"])
+	for i in 3:  # 첫 칸이 동작 대신 기본 자세로 찍히지 않게 (명량·노량 졸병 쉬기 첫 칸, 12-29)
+		await RenderingServer.frame_post_draw
 	var out_dir := "res://assets/sprites/%s" % job["name"]
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out_dir))
 	var meta: Array = []
@@ -222,7 +236,10 @@ func _bake(job: Dictionary) -> void:
 		if anim.get("live3d_only", false):  # 3D에서만 쓰는 동작 (예: 대장 사망 — 넘어지지 않아 그림이 나올 일이 없다)
 			continue
 		var frames: int = int(anim["frames"])
-		var sheet := Image.create(FRAME * frames, FRAME * DIRS, false, Image.FORMAT_RGBA8)
+		var FRAME := int(anim.get("frame", job["frame"]))  # "frame": 이 동작만 큰 칸 (그림 밀도 같음, 치켜든 팔이 잘리지 않게)
+		_set_cell(job, FRAME)
+		var nd := mini(int(job.get("dirs", DIRS)), DIRS)  # "dirs": 앞의 몇 방향만 (아군 기병은 오른쪽 한 줄)
+		var sheet := Image.create(FRAME * frames, FRAME * nd, false, Image.FORMAT_RGBA8)
 		var pose := String(anim.get("src", "")) == ""  # 동작 없는 모델: 쉬는 자세 + 통째 흔들기 (BakeWobble)
 		var src := ""
 		var length := 1.0
@@ -237,16 +254,17 @@ func _bake(job: Dictionary) -> void:
 		var win := BakeTip.window(anim, length)  # 굽기 구간 (start~end, 없으면 전체)
 		var want_tips := BakeTip.wants_tips(anim["key"]) and BakeTip.hand_bone(_skel) >= 0
 		var tips := PackedVector2Array()
-		for d in DIRS:
+		for d in nd:
 			# 방향 d: 화면 오른쪽(0)부터 시계 방향 45도씩 (화면 y는 아래)
-			var sd := Vector2.from_angle(d * TAU / DIRS)
+			var sd := Vector2.from_angle((d + int(job.get("dir_first", 0))) * TAU / DIRS)  # "dir_first": 줄 0이 바라보는 방향 (보병 벽은 위 = 6)
 			_face = atan2(sd.x, sd.y)
 			_pivot.rotation.y = _face + BakeTip.yaw_offset(anim)
+			var row: Array[Image] = []
 			for f in frames:
 				if pose:
 					_model.transform = BakeWobble.transform(_model_rest, anim.get("wobble", {}), f, frames)
 				else:
-					_model.transform = _model_rest  # 흔든 동작 뒤에도 제자리 (검토 12-08)
+					_model.transform = _model_rest.translated(Vector3(0.0, float(anim.get("lift", 0.0)), 0.0))  # 흔든 동작 뒤에도 제자리 (검토 12-08). "lift": 다른 뼈대에서 옮긴 동작이 땅에서 뜬 만큼 내리기 (m, 음수 = 아래, 12-28)
 					ap.play(src)
 					var t := BakeTip.sample_time(anim, win, f, frames, anim["loop"])
 					ap.seek(minf(t, length), true)
@@ -258,6 +276,8 @@ func _bake(job: Dictionary) -> void:
 					ProcGallop.pose(_skel, job["gallop"], _gallop, anim["key"], f, frames)
 				if anim.has("level"):  # 겨누는 것의 끝을 앞쪽 수평으로 (총병)
 					LevelWeapon.apply(_pivot, _skel, anim["level"], Basis(Vector3.UP, _face) * Vector3(0, 0, 1))
+				if anim.has("aims"):  # 칸마다 무기 끝이 향할 쪽 (LevelWeapon.aim_dir, 없는 적은 그대로)
+					LevelWeapon.aim(_pivot, _skel, anim, d, f, _face)
 				if _shield:
 					ShieldProp.place(_shield, _skel, job["shield"], String(anim.get("shield", "hold")), float(f) / maxi(frames - 1, 1), _face)
 				await RenderingServer.frame_post_draw
@@ -268,17 +288,35 @@ func _bake(job: Dictionary) -> void:
 				img.convert(Image.FORMAT_RGBA8)
 				if want_tips:
 					tips.append(_tip(img))
-				sheet.blit_rect(img, Rect2i(0, 0, FRAME, FRAME), Vector2i(f * FRAME, d * FRAME))
+				row.append(img)
+			if anim.has("snap"):  # 발을 땅 줄에 (BakeSnap)
+				var dy := BakeSnap.shifts(PackedInt32Array(row.map(BakeSnap.low)), anim["snap"])
+				for f in frames:
+					row[f] = BakeSnap.moved(row[f], dy[f])
+					if want_tips:
+						tips[d * frames + f] += Vector2(0, dy[f])
+			for f in frames:
+				sheet.blit_rect(row[f], Rect2i(0, 0, FRAME, FRAME), Vector2i(f * FRAME, d * FRAME))
 		var png := "%s/%s.png" % [out_dir, anim["key"]]
 		sheet.save_png(ProjectSettings.globalize_path(png))
 		_write_import(png, float(job.get("lossy_quality", 0.5 if _post else 0.75)))
 		meta.append({"key": anim["key"], "png": png, "frames": frames, "fps": float(anim["fps"]), "loop": anim["loop"],
-			"strike": BakeTip.strike_frame(anim, win, frames, anim["loop"]), "tips": tips})
+			"strike": BakeTip.strike_frame(anim, win, frames, anim["loop"]), "tips": tips,
+			"row_shift": int(anim.get("row_shift", 0))})
 		print("baked ", png)
-	_write_set(job["name"], out_dir, meta, FRAME)
+	_write_set(job["name"], out_dir, meta, int(job["frame"]))
 	_vp.queue_free()
 	if _post:
 		_post.queue_free()
+
+
+## 칸 크기를 바꾼다: 화면이 보는 넓이도 같은 비로 (그림 밀도·칸 가운데 그대로).
+func _set_cell(job: Dictionary, px: int) -> void:
+	_vp.size = Vector2i(px, px)
+	_cam.size = float(job["ortho_size"]) * px / float(job["frame"])
+	if _post:
+		_post.size = _vp.size
+		(_post.get_child(0) as TextureRect).size = Vector2(_vp.size)
 
 
 ## 무기 끝 (칸 가운데 기준 px): 오른손에서 모델 앞쪽(+Z)으로 걸어 마지막 불투명 픽셀.
@@ -317,7 +355,9 @@ func _write_set(name: String, out_dir: String, meta: Array, frame_px: int) -> vo
 	var loops: Array = []
 	var strikes: Array = []
 	var tips: Array = []
+	var shifts := PackedInt32Array()
 	for i in meta.size():
+		shifts.append(int(meta[i].get("row_shift", 0)))
 		strikes.append(str(meta[i].get("strike", -1)))
 		var pts := PackedStringArray()
 		for v in (meta[i].get("tips", PackedVector2Array()) as PackedVector2Array):
@@ -334,6 +374,8 @@ func _write_set(name: String, out_dir: String, meta: Array, frame_px: int) -> vo
 	lines.append("fps = PackedFloat32Array(%s)" % ", ".join(fps))
 	lines.append("loops = Array[bool]([%s])" % ", ".join(loops))
 	lines.append("strike_frames = PackedInt32Array(%s)" % ", ".join(strikes))
+	if shifts.count(0) < shifts.size():  # 옆으로 겨누는 활 동작 (SpriteSheetSet.row_shifts)
+		lines.append("row_shifts = PackedInt32Array(%s)" % ", ".join(Array(shifts).map(str)))
 	lines.append("tips = Array[PackedVector2Array]([%s])" % ", ".join(tips))
 	var f := FileAccess.open("%s/%s.tres" % [out_dir, name], FileAccess.WRITE)
 	f.store_string("\n".join(lines) + "\n")

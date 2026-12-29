@@ -62,5 +62,28 @@ func tick(now: float) -> void:
 	(material as ShaderMaterial).set_shader_parameter("now", fposmod(now, WRAP))
 
 
+## 그 칸에 아직 그것이 사는가 (돌려 쓰는 칸이라 남의 것이 덮었을 수 있다). mark = 놓은 뒤의 data[i].
+func holds(i: int, mark: Color) -> bool:
+	return _end[i] >= 0.0 and data[i] == mark
+
+
+## 한 칸만 비운다 (놓기 전의 _next).
+func drop(i: int) -> void:
+	if _end[i] >= 0.0:
+		_end[i] = -1.0
+		multimesh.set_instance_transform_2d(i, NONE)
+		_live -= 1
+		visible = _live > 0
+
+
+## 놓인 것을 모두 비운다.
+func clear() -> void:
+	for i in _end.size():
+		_end[i] = -1.0
+		multimesh.set_instance_transform_2d(i, NONE)
+	_live = 0
+	visible = false
+
+
 func live() -> int:
 	return _live

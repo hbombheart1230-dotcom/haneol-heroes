@@ -1,7 +1,7 @@
 class_name GwQuakeGround
 extends Node2D
 ## 정복자의 일격이 찍은 땅 (30, 사용자 12-25 "번개가 너무 많아서 일부러 지진만"): 맞는 넓이를 지진의 말로 보인다.
-## 둘뿐이다: 판으로 갈라져 눌린 땅 · 바깥으로 밀려나는 낮은 흙먼지 (30의 갈색 흙덩이는 뺐다, 12-26). 노란빛·번개·고리 없음.
+## 둘뿐이다: 판으로 갈라져 눌린 땅 · 바깥으로 밀려나는 낮은 흙먼지 (30의 갈색 흙덩이는 뺐다, 12-26). 노란빛·번개·고리 없음 (어두운 바닥만 금의 턱이 쿵에 옅은 금빛, 37).
 ## 한 번 그리기 (그물 하나 + gw_quake_plate 셰이더). 도장(VfxDecals)과 적보다 아래. 그림뿐, 판정·피해는 ConquerorSkill.
 ## 쿵마다 beat(k): k 0 = 첫 쿵 → 1 = 쾅. 갈수록 멀리(쾅에 맞는 끝까지) 넓게 벌어진다. 시간은 게임 시간이라 멈칫에 같이 선다.
 
@@ -15,6 +15,7 @@ const PUFFS := [3, 3, 7]  ## 박자마다 흙먼지 수 (첫 쿵, 가운데 쿵,
 var center := Vector2.ZERO
 var reach := 0.0
 var front := 0.0
+var mark := 0.0  # 갈라진 무늬의 씨앗 (GwQuakeCells가 같은 칸을 되짚는다)
 var _from := 0.0
 var _to := 0.0
 var _open := 0.0
@@ -22,15 +23,15 @@ var _since := 0.0
 var _ages := Vector3(-1, -1, -1)  # 박자(첫 쿵, 가운데, 쾅)마다 마지막으로 울린 뒤
 var _heave_at := -1.0  # 이어 솟기 시작한 때 (_since), 아직이면 음수
 var _heave_time := 0.0
-var _rolling := false  # 솟음이 아니라 한 줄씩 밀려 나가는 물결 (번지는 땅)
 var _lean_at := -1.0  # 판이 한 곳(옥새)으로 기울기 시작한 때
 var _lean_time := 0.0
+var _lean_hard := 1.0
 var _keep := 0.0  # 짝패 무너지는 땅: 뇌진격을 기다리며 남는 시간 (다시 울려도 그대로)
 var _stay := 0.0  # 솟는 동안 더 버티는 시간 (그만둬도 남아서 천천히 걷힌다)
 
 
 ## 이 자리의 땅에 쿵 하나 (아직 남아 있으면 그 땅이 다시 울린다: 거듭 쿵·되찍기가 같은 금). fx가 없으면 아무 일도 안 한다.
-static func stamp(fx: Node, at: Vector2, hit_reach: float, k: float, stage: int) -> GwQuakeGround:
+static func stamp(fx: Node, at: Vector2, hit_reach: float, k: float, stage: int, loose: bool = false) -> GwQuakeGround:
 	if fx == null or not fx.is_inside_tree():
 		return null
 	var decals := _decals()
@@ -40,7 +41,7 @@ static func stamp(fx: Node, at: Vector2, hit_reach: float, k: float, stage: int)
 		g = GwQuakeGround.new()
 		g.center = at
 		g.reach = hit_reach
-		g._dress(clampi(stage, 0, STAGES - 1))
+		g._dress(clampi(stage, 0, STAGES - 1), loose)
 		host.add_child(g)
 		if decals:  # 도장보다 먼저 그린다
 			g.z_as_relative = decals.z_as_relative
@@ -69,15 +70,15 @@ static func find(fx: Node, at: Vector2, hit_reach: float) -> GwQuakeGround:
 
 ## 갈라진 판이 가운데서 맞는 끝까지 time초에 걸쳐 이어 솟는다 (정복자 완성). 다 솟을 때까지 땅이 남는다.
 func heave(time: float) -> void:
-	_rolling = false
 	_heave_at = _since
 	_heave_time = maxf(time, 0.01)
 	_stay = maxf(_heave_at + _heave_time - 0.3, 0.0)
 	_show()
 
 
-## 둘레의 판이 at(옥새가 박힌 자리)으로 time초에 걸쳐 기운다 (깊은 옥새).
-func lean_to(at: Vector2, time: float) -> void:
+## 옥새가 at에 박힌다 (깊은 옥새): 둘레의 판이 튀어 올랐다 앉으며 time초에 걸쳐 그쪽으로 기운다 (hard = 기우는 세기).
+func lean_to(at: Vector2, time: float, hard: float = 1.0) -> void:
+	_lean_hard = hard
 	_lean_at = _since
 	_lean_time = maxf(time, 0.01)
 	_stay = maxf(time + 0.35, _stay)
@@ -85,11 +86,15 @@ func lean_to(at: Vector2, time: float) -> void:
 	_show()
 
 
-## 깔린 판이 안에서 밖으로 한 줄씩 들썩이며 time초에 걸쳐 밀려 나간다 (번지는 땅).
-func ripple(time: float) -> void:
-	heave(time)
-	_rolling = true
-	_show()
+## 한가운데에 한 변 side의 옥새가 찍혔다: 그 안은 비우고, 금은 옥새 네모에서 바깥으로 뻗는다.
+func seal(side: float) -> void:
+	(material as ShaderMaterial).set_shader_parameter("seal", side * 0.5)
+	seal_gone(0.0)
+
+
+## 옥새가 걷힌 몫 (1 = 다 걷혔다).
+func seal_gone(k: float) -> void:
+	(material as ShaderMaterial).set_shader_parameter("seal_gone", k)
 
 
 ## 갈라진 채 sec초 더 남는다 (짝패 무너지는 땅).
@@ -124,12 +129,15 @@ static func warm(parent: Node) -> void:
 	g.beat(1.0)
 
 
-func _dress(stage: int) -> void:
+## loose = 판이 서는 땅(번지는 땅, 완성)의 칸 (GwQuakeCells). 다른 땅은 예전 칸 그대로.
+func _dress(stage: int, loose: bool = false) -> void:
 	var m := ShaderMaterial.new()
 	m.shader = SHADER
 	m.set_shader_parameter("noise_tex", InkNoise.texture())
 	m.set_shader_parameter("reach", reach)
-	m.set_shader_parameter("seed", VfxRng.f())
+	mark = VfxRng.f()
+	m.set_shader_parameter("seed", mark)
+	m.set_shader_parameter("loose", 1.0 if loose else 0.0)
 	m.set_shader_parameter("hold", HOLD)
 	m.set_shader_parameter("power", 0.85 + 0.12 * stage)
 	material = m
@@ -137,7 +145,6 @@ func _dress(stage: int) -> void:
 
 func beat(k: float) -> void:
 	_lean_at = -1.0
-	_rolling = false
 	_heave_at = -1.0  # 같은 자리에 새로 내리찍으면 앞의 솟음은 끝
 	_stay = 0.0
 	_from = front
@@ -146,6 +153,7 @@ func beat(k: float) -> void:
 	_since = 0.0
 	var slot := 2 if k >= 1.0 else (0 if k <= 0.0 else 1)
 	_ages[slot] = 0.0
+	(material as ShaderMaterial).set_shader_parameter("night", 1.0 if TelegraphStyleData.default().dark_floor() else 0.0)
 	_show()
 
 
@@ -167,9 +175,9 @@ func _show() -> void:
 	m.set_shader_parameter("open", _open)
 	m.set_shader_parameter("beat_age", _ages)
 	m.set_shader_parameter("rest", _since)
-	m.set_shader_parameter("wave", -1.0 if _rolling else wave())
-	m.set_shader_parameter("ripple", wave() if _rolling else -1.0)
-	m.set_shader_parameter("sink", clampf((_since - _lean_at) / _lean_time, 0.0, 1.0) if _lean_at >= 0.0 else 0.0)
+	m.set_shader_parameter("wave", wave())
+	m.set_shader_parameter("sink", _lean_hard * clampf((_since - _lean_at) / _lean_time, 0.0, 1.0) if _lean_at >= 0.0 else 0.0)
+	m.set_shader_parameter("spring", _since - _lean_at if _lean_at >= 0.0 else -1.0)
 	m.set_shader_parameter("hold", HOLD + maxf(_stay, _keep))
 
 

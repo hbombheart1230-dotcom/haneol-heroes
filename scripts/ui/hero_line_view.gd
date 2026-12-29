@@ -34,11 +34,16 @@ var _clear := 0.0
 var _unblocked := 0.0
 
 
-## Main에 붙인다 (HUD 위, 판 상태가 만들어진 뒤).
+## Main에 붙인다 (판 상태가 만들어진 뒤). 화면 가장자리 물듦(등장 붉은 둘레·맞음·부르기) 바로 위, 패·설정 화면 아래:
+## HudView 안에 두면 물듦이 대사의 끝 글자를 덮었다 (12-28).
 static func attach(m: Node) -> HeroLineView:
 	var v := HeroLineView.new()
 	v.main = m
-	m.hud.add_child(v)
+	var edge: Node = m.hud.get_node_or_null(^"../HurtVignette")
+	if edge:
+		edge.add_sibling(v)
+	else:
+		m.hud.add_child(v)
 	return v
 
 
@@ -50,9 +55,11 @@ func _ready() -> void:
 	if main == null:
 		return
 	if main.spawner:
-		main.spawner.boss_spawned.connect(func(_b: Enemy) -> void: queue(HeroLines.Case.BOSS))
+		main.spawner.boss_spawned.connect(func(_b: Enemy) -> void:
+			if not FoeHunt.on():  # 적장 사냥: 싸움마다 나오니 등장·승리 대사 없이 잇는다
+				queue(HeroLines.Case.BOSS))
 		main.spawner.enemy_killed.connect(func(e: Enemy) -> void:
-			if e.data and e.data.is_boss:
+			if e.data and e.data.is_boss and not FoeHunt.on():
 				queue(HeroLines.Case.VICTORY))
 	main.state.ended.connect(func(r: GameState.Result) -> void:
 		queue(HeroLines.Case.VICTORY if r == GameState.Result.VICTORY else HeroLines.Case.DEFEAT))
@@ -101,6 +108,16 @@ func say(c: HeroLines.Case) -> void:
 ## 컷인으로 띄울지: 싸우는 중이고 영웅 누끼가 있을 때 (결과 화면에선 머리 위 글 대신 결과 판 위 글).
 func cutin_on() -> bool:
 	return main != null and main.state.is_playing() and main.player and main.player.hero and main.player.hero.line_art != null
+
+
+## 대사 그림(컷인)이 떠 있나.
+func cut_up() -> bool:
+	return _cut and _left > 0.0
+
+
+## 우두머리 등장 대사가 차례를 기다리나 (곧 뜬다).
+func boss_due() -> bool:
+	return _pending == HeroLines.Case.BOSS and allowed()
 
 
 func alpha() -> float:

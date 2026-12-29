@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## 적장 사냥 (FoeHunt): 칸마다 그 칸의 중장·대장만 남는지, 열두 전장이 섞이고 수가 늘어나는지, 적 성질이 원래 물결 번호로 켜지는지,
-## 칸 셈·잠금·이어 가기.
+## 칸 셈·잠금. (차례와 난이도는 test_foe_hunt_course, 이어짐과 치우기는 test_foe_hunt_flow)
 
 const HEROES := ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]
 
@@ -40,9 +40,9 @@ func after_test() -> void:
 func test_every_stage_makes_a_boss_rung_and_a_mid_rung() -> void:
 	var d := FoeHunt.data()
 	var guest: EnemyData = load("res://data/enemies/elite_warrior.tres")
-	_each(func(st: StageTheme, i: int) -> void:
+	_each(func(st: StageTheme, _i: int) -> void:
 		var why := String(st.id)
-		var b := FoeHuntPlan.stage(st, _boss_rung(st), d, i)
+		var b := FoeHuntPlan.stage(st, _boss_rung(st), d)
 		assert_object(b).override_failure_message(why).is_not_null()
 		assert_int(b.waves.waves.size()).override_failure_message(why).is_equal(1)
 		assert_array(b.waves.waves[0].enemies).override_failure_message(why).is_empty()
@@ -58,18 +58,19 @@ func test_every_stage_makes_a_boss_rung_and_a_mid_rung() -> void:
 		for e in mids:
 			assert_bool(e.boss_feel != null and not e.is_boss).override_failure_message("%s %s" % [why, e.id]).is_true()
 		var more: Array = [] if mids.has(guest) else [guest]
-		var m := FoeHuntPlan.stage(st, _mid_rung(st, more), d, i)
+		var m := FoeHuntPlan.stage(st, _mid_rung(st, more), d)
 		assert_int(m.waves.waves.size()).override_failure_message(why).is_equal(1)
-		assert_int(m.waves.waves[0].elite_group.size()).override_failure_message(why).is_equal(1 + more.size())
-		assert_bool(m.waves.waves[0].elite_last).override_failure_message(why).is_true())
+		assert_array(m.waves.waves[0].elite_group).override_failure_message(why).is_empty()  # 중장도 FoeHuntRun이 세운다
+		assert_object(m.boss).override_failure_message(why).is_null()
+		assert_int(m.also_warm.size()).override_failure_message(why).is_equal(1 + more.size()))
 
 
 ## 졸병도 정예도 없다 (사용자 12-24 "적장전에는 중장·대장만"): 물결에 졸병·대형·정예가 없고, 대장이 부르는 대형도 없다.
 func test_only_mids_and_bosses_in_any_rung() -> void:
 	var d := FoeHunt.data()
-	_each(func(st: StageTheme, i: int) -> void:
+	_each(func(st: StageTheme, _i: int) -> void:
 		var why := String(st.id)
-		for h: StageTheme in [FoeHuntPlan.stage(st, _boss_rung(st), d, i), FoeHuntPlan.stage(st, _mid_rung(st), d, i)]:
+		for h: StageTheme in [FoeHuntPlan.stage(st, _boss_rung(st), d), FoeHuntPlan.stage(st, _mid_rung(st), d)]:
 			for w in h.waves.waves:
 				assert_array(w.enemies).override_failure_message(why).is_empty()
 				for e in w.elite_group:
@@ -77,11 +78,7 @@ func test_only_mids_and_bosses_in_any_rung() -> void:
 				assert_array(w.formations).override_failure_message(why).is_empty()
 				assert_array(w.smarts_formations).override_failure_message(why).is_empty()
 				assert_array(w.formations_at(2)).override_failure_message(why).is_empty()
-			assert_object(h.waves.call_formation).override_failure_message(why).is_null()
-			var run := WaveRunner.new(h.waves, 0.0)  # 차례 줄에는 중장 무리 자리(null)뿐
-			run.tick(0.1, 0, false)
-			for q in run._queue:
-				assert_object(q).override_failure_message(why).is_null())
+			assert_object(h.waves.call_formation).override_failure_message(why).is_null())
 
 
 ## 졸병 가림: 걷는 보통 적만 졸병. 정예·중장·대장과 적장이 세우는 물건 (군기·방패·울타리·필살의 사슬·도장·통)은 아니다.
@@ -150,49 +147,37 @@ func test_clear_text_is_dropped_but_not_the_next_step() -> void:
 	assert_bool(b.is_showing()).is_true()
 
 
-func test_banner_says_which_step() -> void:
-	var st := _stage(&"myeongnyang_1597")
-	var h := FoeHuntPlan.stage(st, _mid_rung(st), FoeHunt.data(), 4)
-	var b := WaveBanner.new()
-	b.request(0, true, h.waves.waves[0])
-	assert_str(b.title()).is_equal("중장")
-	assert_str(b._note).is_equal("다섯째 적장")
-	b.request_clear(0, h.waves.waves[0])
-	assert_str(b.title()).is_equal("중장 끝")
-	b.request(0, false, _stage(&"hansan_1592").waves.waves[0])  # 보통 판은 그대로
-	assert_str(b.title()).is_equal("첫째 물결")
-
-
-func test_more_picks_per_break_without_touching_the_shared_rules() -> void:
+## 싸움 뒤 패 규칙: 대장 뒤와 중장 뒤가 다르고, 공유 규칙은 안 건드린다.
+func test_picks_after_a_fight_without_touching_the_shared_rules() -> void:
+	var d := FoeHunt.data()
 	var src := (load("res://data/runs/default_run.tres") as RunConfig).levels
 	var was := src.picks_per_break
-	var l := FoeHuntRun.levels_for(src, FoeHunt.data())
-	assert_int(l.picks_per_break).is_equal(FoeHunt.data().picks_per_break)
-	assert_int(l.plan(12, true).size()).is_equal(FoeHunt.data().last_break_picks)
+	for boss in [false, true]:
+		var l := FoeHuntRun.levels_for(src, d, boss)
+		assert_int(l.plan(12, false).size()).is_equal(FoeHuntData.of(d.picks, boss))
+		assert_float(l.level_heal).is_equal(src.level_heal)
+	assert_int(d.picks.x + d.majors.x).is_equal(1)  # 중장 뒤 1장
+	assert_int(d.picks.y + d.majors.y).is_between(1, 2)  # 대장 뒤 1~2장
+	assert_int(d.start_picks).is_equal(4)
 	assert_int(src.picks_per_break).is_equal(was)
-	assert_float(l.level_heal).is_equal(src.level_heal)
 
 
 func test_source_stage_is_untouched() -> void:
 	var st := _stage(&"hansan_1592")
-	FoeHuntPlan.stage(st, _boss_rung(st), FoeHunt.data(), 0)
-	FoeHuntPlan.stage(st, _mid_rung(st), FoeHunt.data(), 0)
+	FoeHuntPlan.stage(st, _boss_rung(st), FoeHunt.data())
+	FoeHuntPlan.stage(st, _mid_rung(st), FoeHunt.data())
 	assert_int(st.waves.waves.size()).is_equal(6)
-	assert_int(st.waves.waves[2].elite_group.size()).is_equal(3)
-	assert_int(st.waves.waves[2].number).is_equal(0)
+	assert_int(st.waves.waves[FoeHuntPlan.mid_wave(st.waves)].elite_group.size()).is_equal(3)
+	assert_int(st.waves.waves[FoeHuntPlan.mid_wave(st.waves)].number).is_equal(0)
 	assert_int(st.zones[0].waves).is_equal(2)
 	assert_float(st.waves.wave_clear_heal).is_equal(0.1)
 
 
 func test_enemies_see_the_original_wave_number() -> void:
 	var st := _stage(&"hansan_1592")
-	var w := WaveRunner.new(FoeHuntPlan.stage(st, _mid_rung(st), FoeHunt.data(), 0).waves, 0.0)
-	assert_int(w.number()).is_equal(0)
-	w.tick(0.1, 0, false)
-	assert_int(w.number()).is_equal(3)  # 중장 칸 = 셋째 물결
-	var b := WaveRunner.new(FoeHuntPlan.stage(st, _boss_rung(st), FoeHunt.data(), 2).waves, 0.0)
-	b.jump_to_boss()  # 대장 칸: 빈 물결을 건너 바로 (FoeHuntRun)
-	assert_int(b.tick(60.0, 0, false)).is_equal(WaveRunner.Event.BOSS)
+	var b := WaveRunner.new(FoeHuntPlan.stage(st, _mid_rung(st), FoeHunt.data()).waves, 0.0)
+	b.jump_to_boss()
+	b.phase = WaveRunner.Phase.BOSS
 	assert_int(b.number()).is_equal(6)
 
 
@@ -215,8 +200,8 @@ func test_step_count_and_flow() -> void:
 	assert_int((first["mids"] as Array).size()).is_equal(1)
 	assert_int(FoeHunt.steps_won(null, false)).is_equal(0)
 	assert_int(FoeHunt.steps_won(null, true)).is_equal(1)
-	FoeHunt.advance({"level": 7})
-	GameSettings.stage_id = &"hansan_1592"  # 장면을 새로 열면 저장된 전장이 되돌아온다: 그래도 둘째 칸의 주인 전장
+	FoeHunt.advance()
+	GameSettings.stage_id = &"hansan_1592"  # 저장된 전장이 무엇이든 지금 싸움의 주인 전장
 	assert_str(String(RunPick.run_stage_id(null_main()))).is_equal(String(FoeHunt.rung(1)["host"]))
 	assert_int(FoeHunt.steps_won(null, false)).is_equal(1)
 	assert_str(FoeHunt.step_name(0)).is_equal("%s · 중장" % FoeHuntPlan.tail(FoeHuntPlan.mids(first)[0].display_name))
@@ -225,48 +210,7 @@ func test_step_count_and_flow() -> void:
 	assert_bool(FoeHunt.on()).is_false()
 
 
-## 늘어나는 차례와 섞기 (사용자 12-24): 중장 하나 → 중장 둘 → 대장 하나 → 대장 + 중장 → 대장 둘 → 대장 둘 + 중장, 그 뒤 그대로.
-## 열두 전장을 모두 그냥 무작위로 섞는다 (제 전장부터 나오는 차례 없음, 빼는 대장 없음).
-## 같은 씨앗이면 같은 차례.
-func test_ladder_grows_and_mixes_all_twelve() -> void:
-	var m := _bare("sejong")
-	var d := FoeHunt.data()
-	var have := m.stages.map(func(st: StageTheme) -> StringName: return st.id)
-	assert_int(have.size()).is_equal(12)
-	assert_array(d.ladder).is_equal([Vector2i(0, 1), Vector2i(0, 2), Vector2i(1, 0), Vector2i(1, 1), Vector2i(2, 0), Vector2i(2, 1)])
-	assert_int(d.over(5)).is_equal(0)
-	assert_int(d.over(8)).is_equal(3)
-	for seed_ in [1, 7, 99]:
-		assert_bool(FoeHunt.setup(_hero("sejong"), m.heroes, have, seed_)).is_true()
-		var bosses_seen := {}
-		var mids_seen := {}
-		var homes := {}
-		for i in 40:
-			var g := FoeHunt.rung(i)
-			var why := "seed %d 칸 %d" % [seed_, i]
-			var bs: Array = g["bosses"]
-			var ms: Array = g["mids"]
-			assert_int(bs.size()).override_failure_message(why).is_equal(d.shape(i).x)
-			assert_int(ms.size()).override_failure_message(why).is_equal(d.shape(i).y)
-			for k in bs.size():
-				assert_bool(bs.find(bs[k]) == k).override_failure_message(why + " 같은 대장 둘").is_true()
-				bosses_seen[bs[k]] = true
-			for k in ms.size():
-				assert_bool(ms.find(ms[k]) == k).override_failure_message(why + " 같은 중장 둘").is_true()
-				assert_bool(bs.has(FoeHunt._mid_home[ms[k]])).override_failure_message(why + " 대장과 같은 전장 중장").is_false()
-				mids_seen[ms[k]] = true
-				homes[FoeHunt._mid_home[ms[k]]] = true
-			assert_str(String(g["host"])).override_failure_message(why).is_equal(String(bs[0] if not bs.is_empty() else FoeHunt._mid_home[ms[0]]))
-		assert_int(bosses_seen.size()).override_failure_message("seed %d 대장 %d" % [seed_, bosses_seen.size()]).is_equal(12)  # 빼는 대장 없이 열둘 다
-		assert_int(mids_seen.size()).is_greater_equal(30)
-		assert_int(homes.size()).is_equal(12)
-		var again := JSON.stringify(FoeHunt.rungs.map(func(g: Dictionary) -> Array: return [g["host"], g["bosses"], g["mids"]]))
-		FoeHunt.setup(_hero("sejong"), m.heroes, have, seed_)
-		FoeHunt.rung(39)
-		assert_str(JSON.stringify(FoeHunt.rungs.map(func(g: Dictionary) -> Array: return [g["host"], g["bosses"], g["mids"]]))).is_equal(again)
-
-
-## 칸 배율: 늘어나는 차례 안은 그대로, 넘은 칸마다 곱으로. 우두머리가 쫓는 속도와 필살에도 닿고, 예고 시간은 안 바뀐다.
+## 배율: 추가 기술이 다 나오기 전까지는 그대로, 그 뒤 싸움마다 곱으로. 우두머리가 쫓는 속도와 필살에도 닿고, 예고 시간은 안 바뀐다.
 func test_rounds_scale_numbers_but_not_warnings() -> void:
 	var m := _bare("yi_sun_sin")
 	var d := FoeHunt.data()
@@ -276,7 +220,7 @@ func test_rounds_scale_numbers_but_not_warnings() -> void:
 		var src := _stage(sid).boss
 		var base := StatBands.scaled(src, sid, 0)
 		for r in [1, 3]:
-			FoeHunt.stage_index = d.ladder.size() - 1 + r
+			FoeHunt.stage_index = FoeHuntCourse.length(d) + d.top_draws - d.leg_draws[2] - 1 + r
 			var got := StatBands.scaled(src, sid, 0, false, FoeHunt.round_mult())
 			var why := "%s %d" % [sid, r]
 			assert_float(float(got.max_hp) / base.max_hp).override_failure_message(why).is_equal_approx(pow(d.hp_growth, r), 0.01)
@@ -329,34 +273,6 @@ func test_without_the_full_version_the_hunt_stops_at_this_rung() -> void:
 	r.enabled = false
 	assert_bool(FoeHunt.next_locked()).is_false()
 	GameSettings.full_unlocked = owned
-
-
-## 이어 가기: 같은 차례로 다시 입히면 영웅 능력치가 똑같다.
-func test_carry_rebuilds_the_same_hero() -> void:
-	for id: String in HEROES:
-		var a := _bare(id)
-		var pool := (a.build.hero as HeroData).upgrade_pool.upgrades
-		for k in 6:
-			a.build.apply(pool[k % pool.size()])
-			if k % 2 == 0:
-				a.build.apply(a.build.hero.level_up)
-		a.progress.level = 8
-		a.progress.pending = 2
-		a.build.set_level_vfx(a.progress.rules().vfx_bonus(8))
-		a.player.health.current = roundi(a.player.health.max * 0.5)
-		a.state.elapsed = 91.5
-		a.state.kills = 40
-		var b := _bare(id)
-		FoeHuntCarry.give(b, FoeHuntCarry.take(a, 0))
-		assert_int(b.progress.level).is_equal(8)
-		assert_int(b.progress.pending).is_equal(2)
-		assert_float(b.state.elapsed).is_equal(91.5)
-		assert_int(b.state.kills).is_equal(40)
-		assert_int(b.player.health.max).override_failure_message(id).is_equal(a.player.health.max)
-		assert_int(b.player.health.current).override_failure_message(id).is_equal(a.player.health.current)
-		assert_dict(b.build.picked).is_equal(a.build.picked)
-		assert_str(JSON.stringify(RushAp._nums(b.build.hero))).override_failure_message(id).is_equal(JSON.stringify(RushAp._nums(a.build.hero)))
-		assert_str(JSON.stringify(RushAp._nums(b.build.hero.attack))).override_failure_message(id).is_equal(JSON.stringify(RushAp._nums(a.build.hero.attack)))
 
 
 class Bare extends Node:

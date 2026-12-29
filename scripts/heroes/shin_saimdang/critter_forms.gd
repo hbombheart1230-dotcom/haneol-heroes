@@ -4,12 +4,13 @@ extends RefCounted
 ## 번지는 나비 (flutter_ratio): 한 번 부를 때 한 번, 처음 두 입 문 적(대장급은 첫 입)에게서 큰 나비 셋이 옆 적에서 적으로 건너가며 물고, 지나간 자리의 먹 줄에 떼가 꿰인다 (SaThreadFx).
 ## 한 놈 물기 (prey_ratio): 작은 나비들이 한 물결로 가장 센 적 하나에게 쏟아져 문다. 큰 벌레도 그 적만 문다 (one_target).
 ## 대장·중장에게 (메인 12-26, 풀벌레 너프 역사): 한 입마다 boss_bite_scale을 받고, 털기와 지우기에 끊겨 흩어진다 (BossShake·CritterSwat과 같은 때).
-## 대신 문 입이 큰 나비의 모인 힘으로 쌓여 매화를 낼 때 돌려받는다 (CritterPile.keep, 체력 12% 상한 그대로).
+## 대신 물결이 닿을 때마다 한 번, 정해진 힘이 큰 나비 몫으로 남아 매화를 낼 때 돌려받는다 (prey_hold, CritterPile.keep, 체력 12% 상한 그대로).
+## 입마다 남기던 것은 한 물결로 문턱을 넘겨 매화마다 큰 나비가 터졌다 (45초에 두 번 → 다섯 번, 대장에게 완성의 두 배, 12-28).
 ## 피해는 물리 틱(TickDelay)으로, 때는 그림(SaFlutterFx)과 같은 셈. 그림이 없는 시뮬에서도 같다.
 
 const THREADS := 3       ## 번지는 나비의 수와, 하나가 꿰는 적의 수
 const LINKS := 5
-const REACH := 340.0     ## 영웅에게서, 그리고 떠난 적에게서 이 안의 적만. 고를 때도 물 때도 화면 안의 적만 (StrongestFoe.fair)
+const REACH := 340.0     ## 영웅에게서, 그리고 떠난 적에게서 이 안의 적만. 고를 때는 화면 안의 적만 (StrongestFoe.fair), 문 뒤에는 화면 밖이라도 (within)
 const SHAKE := 0.25      ## 대장급은 물결이 닿고 이 초 뒤 떨쳐 낸다 (BossBreakData.shake_delay)
 const TO_ELITE := 0.5    ## 정예에게는 이 몫만
 const SIZE := 150.0
@@ -68,12 +69,14 @@ static func spread(s: CritterSkill, ctx: SkillContext, from: Enemy) -> int:
 		return e != from and open(e) and not CritterSwat.is_boss_tier(e) and e.global_position.distance_to(at) <= REACH)
 	_store(s, ctx, from)
 	var stops: Array[PackedVector2Array] = []
+	var prey: Array[Array] = []  # stops와 나란히: 그 자리에서 물 적
 	var bitten := 0
 	if foes.is_empty():
 		if CritterSwat.is_boss_tier(from):
 			return 0
 		for i in THREADS:  # 홀로 선 적: 셋이 한 바퀴씩 돌아와 문다
 			stops.append(PackedVector2Array([at, at + Vector2.from_angle(TAU * i / THREADS + 0.5) * 110.0, at]))
+			prey.append([null, null, from])
 			TickDelay.after(host, SaThreadFx.LEG * 2.0, _bite.bind(ctx, weakref(from), _thread_dmg(s, from), home))
 			bitten += 1
 	for chain: Array in chains_of(at, foes):
@@ -83,7 +86,8 @@ static func spread(s: CritterSkill, ctx: SkillContext, from: Enemy) -> int:
 			TickDelay.after(host, SaThreadFx.LEG * (way.size() - 1), _bite.bind(ctx, weakref(e), _thread_dmg(s, e), home))
 			bitten += 1
 		stops.append(way)
-	SaThreadFx.cast(ctx, at, stops, SIZE)
+		prey.append([null] + chain)
+	SaThreadFx.cast(ctx, at, stops, SIZE, prey)
 	return bitten
 
 
@@ -153,26 +157,31 @@ static func _prey(s: CritterSkill, ctx: SkillContext) -> void:
 	var tier := CritterSwat.is_boss_tier(foe)
 	if tier:
 		dmg = _dmg(s, s.prey_ratio * s.boss_bite_scale * s.prey_to_boss)
-	var hold := s.prey_hold if tier else s.prey_hold_elite if CritterPile.rank(foe) > 0 else 0.0
+	var hold := s.prey_hold_elite if not tier and CritterPile.rank(foe) > 0 else 0.0
 	var ref: WeakRef = weakref(foe)
-	var wave := {"off": false, "to": null, "fx": null, "from": EnemyAttack.now_sec()}
+	var wave := {"off": false, "to": null, "fx": null, "from": EnemyAttack.now_sec(), "kept": not tier}
 	for i in PREY:
 		for k in PREY_BITES:
-			TickDelay.after(host, PREY_AT + 0.045 * i + SaFlutterFx.FLY_IN + SaFlutterFx.BITE * k, func() -> void:
+			TickDelay.after(host, PREY_AT + SaFlutterFx.STAGGER * i + SaFlutterFx.FLY_IN + SaFlutterFx.BITE * k, func() -> void:
 				if tier and _shaken(ctx, ref, wave, home):
 					if wave["to"]:  # 떨쳐진 나비는 곁의 다른 적으로 옮겨 앉아 마저 문다
 						_bite(ctx, wave["to"], _dmg(s, s.prey_ratio * TO_TROOP), home)
 					return
 				var at := ref.get_ref() as Enemy
-				if _bite(ctx, ref, dmg, home) and hold > 0.0 and at.health.damageable:  # 맞지 않는 동안(뛰어오른 대장 따위)의 입은 안 쌓인다. 갑옷에 막혀 0이 된 입은 쌓인다
-					CritterPile.keep(ctx.player, ref.get_ref(), hold))
+				if not _bite(ctx, ref, dmg, home) or not at.health.damageable:  # 맞지 않는 동안(뛰어오른 대장 따위)의 입은 안 쌓인다. 갑옷에 막혀 0이 된 입은 쌓인다
+					return
+				if hold > 0.0:
+					CritterPile.keep(ctx.player, at, hold)
+				elif not wave["kept"]:
+					wave["kept"] = true
+					CritterPile.keep(ctx.player, at, s.prey_hold))
 	TickDelay.after(host, PREY_AT, func() -> void:
 		wave["from"] = EnemyAttack.now_sec()
 		var f := ref.get_ref() as Enemy
 		if f and is_instance_valid(ctx.player):
 			wave["fx"] = SaFlutterFx.prey(ctx, f, f.body_radius * f.size_mult + 26.0, PREY, PREY_SIZE))
 	if tier:
-		TickDelay.after(host, PREY_AT + 0.045 * (PREY - 1) + SaFlutterFx.FLY_IN + SHAKE, func() -> void:
+		TickDelay.after(host, PREY_AT + SaFlutterFx.STAGGER * (PREY - 1) + SaFlutterFx.FLY_IN + SHAKE, func() -> void:
 			var f := ref.get_ref() as Enemy
 			if f and not BossBreak.broken(f):
 				_scatter(ctx, f, wave, home))
@@ -208,10 +217,10 @@ static func _dmg(s: CritterSkill, ratio: float) -> int:
 	return maxi(roundi(s.damage * s.bite_scale * ratio), 1)
 
 
-## 나비 한 입: 졸병만 움찔 (중장병·정예 이상은 벌레의 사이 입처럼 피해만). 영웅이 쓰러지면 남은 입은 없다. home = 기술을 낸 자리: 그새 범위나 화면을 벗어난 적은 안 문다.
+## 나비 한 입: 졸병만 움찔 (중장병·정예 이상은 벌레의 사이 입처럼 피해만). 영웅이 쓰러지면 남은 입은 없다. home = 기술을 낸 자리: 그새 범위(REACH)를 벗어난 적은 안 문다. 화면 밖은 문다.
 static func _bite(ctx: SkillContext, ref: WeakRef, dmg: int, home: Vector2) -> bool:
 	var t := ref.get_ref() as Enemy
-	if t == null or not is_instance_valid(ctx.player) or ctx.player.is_dead() or not t.health.is_alive() or not _fair(t, home):
+	if t == null or not is_instance_valid(ctx.player) or ctx.player.is_dead() or not t.health.is_alive() or t.global_position.distance_to(home) > REACH:
 		return false
 	t.soft_hit = CritterPile.rank(t) > 0
 	var ok := ctx.tick_hit(t, dmg, false)

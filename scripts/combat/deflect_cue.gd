@@ -12,8 +12,8 @@ static var label_shown: bool = false
 static var label_count: int = 0
 
 
-## A: 튕긴 순간 (ArrowDeflect.spawn).
-static func on_deflect(d: ArrowDeflectData, ctx: SkillContext, at: Vector2, dir: Vector2) -> void:
+## A: 튕긴 순간 (ArrowDeflect.spawn). answer = 필살 답 탄: 글은 답 글 자리에 (늘 하나, PilsalWhy).
+static func on_deflect(d: ArrowDeflectData, ctx: SkillContext, at: Vector2, dir: Vector2, answer: bool = false) -> void:
 	if d.cue_vfx:
 		Feedback.vfx_burst(d.cue_vfx, at, dir, d.cue_level)
 	if d.cue_sfx != &"" and Feedback.instance:
@@ -28,7 +28,11 @@ static func on_deflect(d: ArrowDeflectData, ctx: SkillContext, at: Vector2, dir:
 	if d.first_label != "" and label_count < maxi(d.label_times, 1) and p and ctx.fx:
 		label_shown = true
 		label_count += 1
-		ctx.fx.add_label(p.global_position + Vector2(0, -d.label_lift), d.first_label, d.color, d.label_size, d.label_dur)
+		var up := p.global_position + Vector2(0, -d.label_lift)
+		if answer:
+			PilsalWhy.word(ctx.fx, up, d.first_label, d.color, d.label_size, d.label_dur)
+		else:
+			ctx.fx.add_label(up, d.first_label, d.color, d.label_size, d.label_dur)
 
 
 ## C: 쏜 적이 맞은 순간 (ArrowDeflect._hit, 피해 뒤). from = 되날아온 방향(획 dir).

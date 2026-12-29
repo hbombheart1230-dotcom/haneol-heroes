@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ButterflySceneData" format=3]
+
+; 초충도 나비 떼 (33): 옥빛(사용자 12-16)이 많고 흰 나비·호랑나비가 섞인 떼, 한 마리씩 따로 난다 (ButterflyFlock). 쓰러진 벌레는 먹으로 번진다.
+[ext_resource type="Script" path="res://scripts/data/butterfly_scene_data.gd" id="1_b"]
+[ext_resource type="Script" path="res://scripts/data/set_piece_crowd_data.gd" id="2_cd"]
+[ext_resource type="Texture2D" path="res://assets/vfx/ally/butterfly_three.png" id="3_bf"]
+[ext_resource type="Texture2D" path="res://assets/vfx/ink_wash.png" id="4_ink"]
+
+[sub_resource type="Resource" id="Crowd"]
+script = ExtResource("2_cd")
+tex = ExtResource("3_bf")
+cells = Vector2i(3, 1)
+frames = 1
+count = 84
+size = Vector2(256, 176)
+foot = Vector2(0.5, 0.45)
+
+[resource]
+script = ExtResource("1_b")
+hold = 0.033
+crowd = SubResource("Crowd")
+ink_tex = ExtResource("4_ink")
