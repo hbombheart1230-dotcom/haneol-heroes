@@ -65,6 +65,7 @@ func test_pull_counts_from_the_held_view_at_the_map_edge() -> void:
 	cam.limit_right = roundi(player.global_position.x - 50.0 + half.x)
 	cam.limit_left = cam.limit_right - 4000
 	_lag().limit = 40.0
+	_lag().run.center = player.global_position + Vector2(-200, 0)  # 시전 자리는 왼쪽, 영웅은 오른쪽 끝
 	_lag()._k = 1.0
 	_lag()._process(0.0)
 	assert_float(CameraView.held(cam, half, player.global_position + cam.position).x).is_equal_approx(player.global_position.x - 90.0, 1.0)
