@@ -70,6 +70,7 @@ func _meet(was: float) -> bool:
 		if not _evaded:
 			HitLog.evade_from(source, player, big)
 	else:
+		struck = true  # 맞은 신호를 듣는 기록이 이 띠를 찾게 먼저 켠다 (BossMark._strike와 같은 차례)
 		hit = player.apply_hit(damage, &"mark")
 	_end()
 	return true
