@@ -281,7 +281,8 @@ static func look(e: Enemy, face: Vector2) -> Vector2:
 	if b and b.wall and b.shields.has(e):
 		if absf(face.y) <= 0.6:
 			return face
-		return Vector2.UP if face.y < 0.0 else Vector2.DOWN.rotated(deg_to_rad((DATA.wall_cells.get(e.data.id, Vector2i.ZERO) as Vector2i).y))
+		var d: ShieldMarchData = DATA  # spot_of와 같은 까닭
+		return Vector2.UP if face.y < 0.0 else Vector2.DOWN.rotated(deg_to_rad((d.wall_cells.get(e.data.id, Vector2i.ZERO) as Vector2i).y))
 	return face.rotated(PI / 4.0) if e.has_meta(&"pose") and holding(e, EnemyAttack.now_sec()) else face
 
 
@@ -312,7 +313,8 @@ static func spot_of(b: ShieldBand, i: int) -> Vector2:
 		return ShieldWall.spot(b, i)
 	var s := b.shields[0]
 	var f: Vector2 = s.get_meta(ShieldBlock.FACE, Vector2.DOWN)
-	var at := DATA.spots[clampi(i, 0, DATA.spots.size() - 1)]
+	var d: ShieldMarchData = DATA  # 상수에서 바로 읽으면 --import 때 분석기가 null로 접어 Parse Error
+	var at: Vector2 = d.spots[clampi(i, 0, d.spots.size() - 1)]
 	return s.global_position - f * at.x + f.orthogonal() * at.y
 
 
