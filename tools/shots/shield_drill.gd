@@ -2,7 +2,7 @@ extends SceneTree
 ## 방패 벽을 차례로 보는 짧은 영상 (12-29): 방패병 넷과 졸병 둘만. 평타만 4초 → 4타 기술 한 번 → 옆으로 돌아 치기.
 ## -- <출력> <무대> <방패병 id> <졸병 id> <영웅>   30틀로 <출력>/f_000.jpg. 막힌 타·무너짐이 언제였는지 찍는다 (영상의 초).
 
-const SLOTS := [SkillCaster.Slot.TAP, SkillCaster.Slot.DASH, SkillCaster.Slot.CHARGE]
+const SLOTS := [SkillCaster.Slot.TAP, SkillCaster.Slot.DASH, SkillCaster.Slot.CHARGE, SkillCaster.Slot.COUNTER]
 
 
 func _initialize() -> void:
@@ -23,7 +23,8 @@ func _run() -> void:
 	sp.active = false
 	for x in get_nodes_in_group(Enemy.GROUP):
 		x.queue_free()
-	await process_frame
+	for i in 330:  # 무대·물결 알림 띠가 걷힌 뒤에
+		await process_frame
 	for i in 4:
 		sp.spawn_at(load("res://data/enemies/%s.tres" % a[2]), p.global_position + Vector2(-84 + 56 * i, -420))
 	for x: float in [-40.0, 40.0]:
@@ -58,6 +59,7 @@ func _run() -> void:
 				p.facing = off.normalized()
 				c.reset_cooldown(SkillCaster.Slot.TAP)
 				c.cast(SkillCaster.Slot.TAP, 0.0)
+				print("DR kinds left %d" % wall.shields.size())
 				print("DR skill %.2f" % (n / 60.0))
 			if met >= 0 and n > met + 420:  # 오른쪽 끝을 돌아 뒤로
 				var end := wall.shields[0]
