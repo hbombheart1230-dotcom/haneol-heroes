@@ -118,9 +118,9 @@ func weave(i: int, v: float) -> float:
 	return TAU * (braid.bite_weave * (1.0 - v) + float(i) / n)
 
 
-## t초의 절대 z: 도는 첫 동안과 문 뒤 마르는 동안은 skill_art_z(바닥 위·적과 영웅 밑). 예전엔 -1이라 바닥 그림 밑으로 몸이 묻혔다.
+## t초의 절대 z: 도는 첫 동안과 머리가 다 마른 뒤는 skill_art_z(바닥 위·적과 영웅 밑). 예전엔 -1이라 바닥 그림 밑으로 몸이 묻혔다.
 func layer_z(t: float) -> int:
-	if t < braid.behind_s or t >= dry_from():
+	if t < braid.behind_s or t >= head_gone():
 		return Feedback.instance.feel.skill_art_z if Feedback.instance else 0
 	return 5
 

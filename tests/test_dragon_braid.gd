@@ -244,7 +244,6 @@ func test_dries_from_the_head_to_the_tail() -> void:
 	var lone := InkDragonFx.new()
 	lone.data = YiFinisherFrame.get_default().clean_dragon
 	lone.edge_fit = true
-	auto_free(lone)
 	var bitten := _fx(4)
 	bitten.hit_at = 0.4
 	bitten.line = PackedVector2Array([Vector2.ZERO, Vector2(50, 0), Vector2(100, 0)])
@@ -271,7 +270,12 @@ func test_dries_from_the_head_to_the_tail() -> void:
 	var tail := f.tail_p(0, h, f.tail_t())
 	f._t = f.life()
 	assert_float(f.tail_p(0, h, f.tail_t())).is_equal(tail)
-	assert_int(f.layer_z(f.dry_from() + 0.01)).is_equal(0)  # 마르는 동안은 적 아래 층
+	assert_int(f.layer_z(f.dry_from() + 0.01)).is_equal(5)  # 머리는 다 마를 때까지 적 위, 남은 몸은 적 아래 층
+	assert_int(f.layer_z(f.head_gone() + 0.01)).is_equal(0)
+	lone.lift(24, 0.09, 0.25)
+	assert_bool(lone.over(0, lone.head_gone() - 0.01)).is_true()
+	assert_bool(lone.over(0, lone.head_gone() + 0.01)).is_false()
+	lone.free()
 	f.burst_px = 50.0
 	assert_float(f.dry_from()).is_between(f.last_bite(), f.life() - 0.1)
 

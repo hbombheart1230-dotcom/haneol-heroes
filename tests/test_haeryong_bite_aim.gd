@@ -32,12 +32,12 @@ func test_tooth_lands_on_the_target_from_every_side() -> void:
 				assert_float(fx.line_way(u).dot(dir)).is_greater(0.5)
 
 
-## 함께 문 뒤 모이라는 말이 한두 틀 늦어도 꼬리가 당겨졌다 되돌아오지 않는다 (기다림이 없으면 뛴다).
+## 함께 문 뒤 모이라는 말이 한두 틀 늦어도 꼬리가 당겨졌다 되돌아오지 않는다 (12-29: 문 뒤 꼬리는 그 자리에 머물러, 기다림이 없어도 안 뛴다).
 func test_tail_does_not_jump_before_the_gather() -> void:
 	for n in [2, 3, 4]:
 		for late in [0, 1, 2]:
 			assert_float(_tail_jump(n, late, YiBraidData.get_default().bite_wait)).override_failure_message("%d마리 %d틀 늦게" % [n, late]).is_less(60.0)
-	assert_float(_tail_jump(4, 2, 0.0)).override_failure_message("기다림 없이도 안 뛰면 이 시험은 헛것").is_greater(60.0)
+	assert_float(_tail_jump(4, 2, 0.0)).is_less(60.0)
 
 
 ## 마지막 용이 문 뒤부터 모이기 두 틀째까지, 틀 사이 꼬리가 가장 크게 움직인 거리(px).

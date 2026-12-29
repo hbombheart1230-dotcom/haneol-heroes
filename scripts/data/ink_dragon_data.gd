@@ -47,12 +47,12 @@ extends Resource
 @export var sweep_time: float = 0.34
 @export var fade_time: float = 0.08
 ## 문 뒤 마름 (37, 사용자 12-29 "확 꺼지지않게", "머리부터 꼬리로 스륵 사임당식"): 0보다 크면 다 휘감고 dry_hold초 또렷이 머문 뒤,
-## 이 초 동안 머리 → 목 → 몸 → 꼬리로 붓이 마르듯 걷힌다 (fade_time의 옅어짐 대신, 마르는 동안 몸은 적 아래 층).
+## 이 초 동안 머리 → 목 → 몸 → 꼬리로 붓이 마르듯 걷힌다 (fade_time의 옅어짐 대신, 머리가 다 마르면 남은 몸은 적 아래 층).
 ## dry_head = 머리가 주둥이부터 다 마르는 초, dry_band = 마르는 띠의 길이 (길 몫). tint는 흰색이어야 한다.
 @export var dry_time: float = 0.0
 @export var dry_hold: float = 0.17
 @export var dry_head: float = 0.12
-@export var dry_band: float = 0.4
+@export var dry_band: float = 0.5
 
 @export_group("새 판")
 ## 있으면 이 그림판으로 그린다 (손그림 해룡, 12-17 '순신 효과'). 길·박자는 이 판 것 그대로 써야 판정이 같다.

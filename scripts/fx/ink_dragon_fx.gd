@@ -11,6 +11,7 @@ const SKIN_RUN := 4.2
 ## 되짚는 사이 (그림의 두 끝은 반투명해 바닥이 비쳐 잿빛 비늘이 된다: 불투명한 비늘만 되풀이).
 const SKIN_LOW := 0.2
 const SKIN_HIGH := 0.885
+const OVER_AFTER_Z := 5
 const HEAD_PARTS := 8  ## 마르는 머리를 나누는 칸
 const END_RUN := 0.11  ## 마르는 용: 부채 끝을 지난 길은 머리가 조금 나가는 만큼만 (비늘이 몸 길이만큼 미끄러지지 않게)
 const SKIN_HEAD := 0.94  ## 머리에 닿는 자리 (그림 맨 끝은 흩어진 물결이라 목이 끊겨 보인다)
@@ -86,10 +87,12 @@ func _process(delta: float) -> void:
 		(material as ShaderMaterial).set_shader_parameter("reveal", StrokeReveal.progress(_t, swell_in))
 	if dries():
 		dry_look()
-		if _t >= dry_from() and Feedback.instance:  # 마르는 동안은 적 아래 층
+		if _t >= head_gone() and Feedback.instance:  # 남은 몸은 적 아래 층에서 마른다
 			z_index = Feedback.instance.feel.skill_art_z
 	queue_redraw()
 	if _over:
+		if _over_to > 0.0 and _t >= _over_to:  # 문 뒤: 적 위, 붉은 예고(22)보다는 아래
+			_over.z_index = OVER_AFTER_Z
 		_over.queue_redraw()
 
 
@@ -107,7 +110,7 @@ func lift(z: int, from: float, to: float) -> void:
 
 ## i째 머리가 t초에 적 위에 있는가.
 func over(_i: int, t: float) -> bool:
-	return _over != null and t >= _over_from and t < _over_to
+	return _over != null and t >= _over_from and t < (maxf(_over_to, head_gone()) if dries() else _over_to)
 
 
 ## 문 뒤 머리부터 꼬리로 마르는 용인가.
@@ -118,6 +121,11 @@ func dries() -> bool:
 ## 마르기 시작하는 때(초): 다 휘감아 문 머리가 dry_hold초 또렷이 보인 뒤.
 func dry_from() -> float:
 	return data.sweep_time + data.dry_hold
+
+
+## 머리가 다 마른 때(초). 그때까지 머리는 적 위에 있다 (층이 바뀌며 대장 뒤로 한 틀에 숨지 않게).
+func head_gone() -> float:
+	return dry_from() + data.dry_head
 
 
 ## 몸 자리 v(꼬리 0 ~ 머리 1)에 남은 먹 (1 = 온전, 0 = 다 마름): 마른 자리가 머리에서 꼬리 쪽으로 간다.
