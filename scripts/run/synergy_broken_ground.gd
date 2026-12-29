@@ -42,7 +42,7 @@ class KeepRun extends SkillRun:
 		player = ctx.player
 		fx = ctx.fx
 		edge = c.ring_edge_px
-		m = {"at": player.global_position, "reach": c.radius, "until": SynergyMark.now() + eff.ground_time}
+		m = {"at": player.global_position, "reach": c.radius, "edge": edge, "until": SynergyMark.now() + eff.ground_time}
 		player.set_meta(META, m)
 		cancelled = true  # 정복자의 발동 알림을 또 내지 않는다
 
@@ -136,7 +136,7 @@ class BreakRun extends SkillRun:
 		ctx.player.remove_meta(META)
 		if is_instance_valid(ctx.fx):
 			RollingGround.clear(center)
-			BrokenGroundFx.spawn(ctx.fx, center, plates)
+			GwGroundBurst.along(ctx.fx, GwQuakeGround.find(ctx.fx, center, reach + float(m.edge)), at, plates)
 			if eff.label != "":
 				ctx.fx.add_label(at - Vector2(0, 120), eff.label, eff.color)
 		return true

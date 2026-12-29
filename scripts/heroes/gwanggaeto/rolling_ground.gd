@@ -170,7 +170,7 @@ static func roll(ctx: SkillContext, ground: GwQuakeGround, time: float, ready: R
 		return null
 	clear(ground.center)  # 앞 물결의 판은 새 물결에 자리를 내준다
 	for c in ground.get_parent().get_children():
-		if c is BrokenGroundFx and not c.is_queued_for_deletion() and c.global_position.is_equal_approx(ground.center):
+		if (c is BrokenGroundFx or c is GwGroundBurst) and not c.is_queued_for_deletion() and c.global_position.is_equal_approx(ground.center):
 			return null
 	var r := ready if ready else ready_for(ctx, ground, time, big)
 	while r.step():

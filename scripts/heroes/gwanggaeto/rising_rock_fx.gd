@@ -13,9 +13,11 @@ const SHIFT := 1600.0  ## 다시 고른 자리로 금이 옮겨 가는 빠르기
 const MIN_CRACKS := 5
 const JOINTS := 7
 const CRACK_W := 46.0
-const GAPE := 1.5  ## 솟는 순간 금의 밑동이 이만큼 더 벌어진다 (몫): 판이 그 틈에서 솟아 금과 한 덩이로 읽힌다
+const GAPE := 2.0  ## 솟는 순간 금의 밑동이 이만큼 더 벌어진다 (몫): 흙이 그 틈에서 터져 나온다
+const PINCH := 0.08  ## 터지기 바로 앞, 금이 숨을 멈춘 듯 좁아지는 시간 (초)
+const THREAD := 0.35  ## 그때 남는 굵기 (몫)
+const SNAP := 0.03   ## 벌컥 벌어지는 시간 (초)
 const LEAST := 92.0
-const BIG := 1.4     ## 바위 그물을 통째로 키우는 배율: 밑동은 맞는 자리 안 그대로, 키가 자란다 (메인 12-28)
 const PUSH := 28.0  ## 솟는 바위가 맞은 적의 몸을 받쳐 올리는 높이 (px, 그림만: 자리와 판정은 땅 그대로)
 const THIN := 0.3   ## 바위 앞의 흙먼지는 이만큼만 남는다 (졸병은 바위가 먼지에 묻혔다, 메인 12-27)
 const RAISED := &"rock_raised"
@@ -34,7 +36,7 @@ var ground: Node  # 무대 바닥을 찾는 자리 (FxLayer)
 var _paths: Array[PackedVector2Array] = []  # 바깥 끝 → 발밑 (노드 = 발밑이 원점)
 var _t := 0.0
 var _stopped := false
-var _slabs: BrokenGroundFx
+var _slabs: GwGroundBurst
 var _carries := false  # 지금 이 바위가 적을 받치고 있다
 
 
@@ -167,10 +169,7 @@ func _burst() -> void:
 	for i in 4:
 		var out := Vector2.from_angle((0.0 if i % 2 == 0 else PI) + VfxRng.range_f(-0.45, 0.45))
 		dust.pop(out * puff, out, puff)
-	_slabs = BrokenGroundFx.stone(RisingRockMesh.mesh(RisingRockMesh.around(tall, hold / BIG, side, VfxRng.i())), ground, spot)
-	for k: Array in [["up_time", UP], ["fall_at", UP + STAND], ["down_time", DROP]]:
-		_slabs.set_time(k[0], k[1])
-	_slabs.scale = Vector2.ONE * BIG
+	_slabs = GwGroundBurst.bunch(tall, hold, side, ground, spot)
 	add_child(_slabs)
 
 
@@ -183,7 +182,7 @@ func _draw() -> void:
 	if fade <= 0.0:
 		return
 	var tint := Color(data.tint, data.tint.a * fade)
-	var gape := GAPE * clampf((_t - gather) / UP, 0.0, 1.0) if _slabs else 0.0
+	var gape := GAPE * clampf((_t - gather) / SNAP, 0.0, 1.0) if _slabs else (THREAD - 1.0) * smoothstep(gather - PINCH, gather - PINCH * 0.25, _t)
 	var s := BrushStrip.new()
 	for pts in _paths:
 		_strip(s, pts, k, tint, gape)
@@ -199,7 +198,7 @@ func _strip(s: BrushStrip, pts: PackedVector2Array, k: float, tint: Color, gape:
 		var f := minf(float(i), shown)
 		var j := clampi(int(f), 0, segs - 1)
 		var at := pts[j].lerp(pts[j + 1], f - j)
-		var n := (pts[j + 1] - pts[j]).normalized().orthogonal() * CRACK_W * 0.5 * lerpf(0.55, 1.0, f / segs) * (1.0 + gape * smoothstep(0.55, 1.0, f / segs))
+		var n := (pts[j + 1] - pts[j]).normalized().orthogonal() * CRACK_W * 0.5 * lerpf(0.55, 1.0, f / segs) * (1.0 + gape * (smoothstep(0.45, 1.0, f / segs) if gape > 0.0 else 1.0))
 		s.pair(at - n, at + n, 1.0 - f / segs, tint, tint)
 		if float(i) >= shown:
 			break

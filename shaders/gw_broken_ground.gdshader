@@ -5,28 +5,7 @@ render_mode blend_premul_alpha;
 // COLOR = (솟는 때, 높이 / TOP, 갈래 (0 떨어지는 흙덩이 · 1 옆면 · 2 윗면), 들리는 몫), UV = 땅에서의 px, CUSTOM0 = (안쪽 · 옆면은 위에서 아래로, 판 번호 · 옆면은 기운 쪽 · 들린 자리의 그늘은 -1).
 
 uniform sampler2D noise_tex : repeat_enable, filter_linear;
-uniform sampler2D floor_tex : repeat_enable, filter_linear;
-uniform bool has_floor = false;
-uniform bool graded = false;  // 무대에 색 보정 재질이 있다: floor_grade는 COLOR(이미 그림이 곱해진 값)에 그림을 또 곱하므로 여기서도 두 번
-uniform vec2 floor_at = vec2(0.0);      // 땅 가운데의 UV
-uniform vec2 floor_step = vec2(0.001);  // 1px의 UV
-uniform vec4 floor_tint : source_color = vec4(1.0);
-uniform sampler2D detail_tex : filter_linear_mipmap, repeat_enable;
-uniform float detail_strength = 0.0;
-uniform vec2 map_px = vec2(1.0);
-uniform float detail_px = 512.0;
-uniform float value_mult = 1.0;
-uniform float saturation = 1.0;
-uniform float contrast = 1.0;
-uniform float pivot = 0.3;
-uniform vec4 shadow_tint : source_color = vec4(1.0);
-uniform vec4 light_tint : source_color = vec4(1.0);
-uniform float tint_mix = 0.0;
-uniform float tint_split = 0.3;
-uniform sampler2D over_tex : filter_linear;  // 무대가 바닥 위에 덮는 어둠 (StageLook.overlay_texture)
-uniform float over = 0.0;
-uniform vec2 over_at = vec2(0.0);
-uniform vec2 over_step = vec2(0.001);
+#include "res://shaders/gw_floor.gdshaderinc"
 uniform float t = 0.0;
 uniform float seed = 0.0;
 uniform float up_time = 0.09;  // 때는 BrokenGround가 싣는다
@@ -48,7 +27,6 @@ uniform vec4 chestnut : source_color = vec4(0.23, 0.125, 0.06, 1.0);
 
 const float TOP = 240.0;
 const float TOPPLE = 0.07;  // RollingGround.TOPPLE: 가장 높이 들린 끝이 이만큼 늦게 내려앉는다
-const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
 
 varying flat float kind;
 varying flat float own;
@@ -73,26 +51,6 @@ float risen(float a, float lift) {
 	float late = rolling * TOPPLE * clamp((lift - 0.45) / 0.55, 0.0, 1.0);  // 낮은 (바깥) 끝부터 앉는다
 	float d = clamp((fallen(a) - late) / down_time, 0.0, 1.0);
 	return (1.0 - pow(1.0 - k, 3.0)) * (1.0 - d * d);
-}
-
-vec3 ground(vec2 p) {
-	vec3 c = has_floor ? texture(floor_tex, floor_at + p * floor_step).rgb * floor_tint.rgb : floor_tint.rgb * (0.85 + 0.3 * texture(noise_tex, p / 120.0).r);
-	if (graded) {
-		c *= texture(floor_tex, floor_at + p * floor_step).rgb;
-	}
-	if (detail_strength > 0.0) {  // 무대의 결: 빠지면 대비 때문에 판만 하얗게 뜬다
-		c *= 1.0 + (texture(detail_tex, (floor_at + p * floor_step) * map_px / detail_px).r - 0.5) * 2.0 * detail_strength;
-	}
-	c = mix(vec3(dot(c, LUMA)), c, saturation) * value_mult;
-	c = max((c - pivot) * contrast + pivot, vec3(0.0));
-	float y = dot(c, LUMA);
-	vec3 tint = mix(shadow_tint.rgb, light_tint.rgb, smoothstep(tint_split * 0.4, tint_split * 1.8, y));
-	c = mix(c, tint * (y / max(dot(tint, LUMA), 0.02)), tint_mix);
-	if (over > 0.0) {
-		vec4 dark = texture(over_tex, over_at + p * over_step);
-		c = mix(min(c, vec3(1.0)), dark.rgb, dark.a * over);
-	}
-	return c;
 }
 
 // 솟는 바위 (RisingRockMesh, 33): 꺾인 면마다 밝기(mark)가 갈리고, 결은 구덩이 벽의 먹결을 면마다 다른 쪽으로 옅게 (세로 결은 통나무로 읽혔다).

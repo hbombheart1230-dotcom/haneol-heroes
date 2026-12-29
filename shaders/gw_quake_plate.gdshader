@@ -22,6 +22,13 @@ uniform float seal = 0.0;                  // 가운데에 찍힌 옥새의 반 
 uniform float seal_gone = 0.0;             // 옥새가 걷힌 몫: 걷히는 만큼 그 밑의 금이 드러난다 (빈 네모가 남지 않게)
 uniform float loose = 0.0;                 // 1 = 판이 서는 땅(번지는 땅, 완성)의 칸 (GwQuakeCells와 같은 셈). 0장·깊은 옥새는 0 = 29의 칸 그대로
 uniform float night = 0.0;                 // 1 = 어두운 바닥: 검은 금이 묻히므로 한쪽 턱의 흙빛을 짙게, 쿵에는 옅은 금빛으로 (뇌진격 QuakeMany와 같은 색). 0 = 예전 그대로
+uniform float burst = -1.0;                // 짝패 무너지는 땅: 뇌진격이 닿은 뒤 흐른 시간 (음수 = 없음). 금이 숨을 멈춘 듯 좁아졌다가 한 번에 벌어지고, 끝에 땅이 한 번 꺼진다
+uniform vec2 burst_at = vec2(0.0);         // 뇌진격이 닿은 자리 (가운데에서의 px)와 닿는 끝
+uniform float burst_reach = 335.0;
+uniform float snap = 0.08;                 // 벌어지는 때 · 다물기 시작하는 때 · 꺼지는 때 (초, GwQuakeGround.burst)
+uniform float shut = 0.42;
+uniform float down = 0.51;
+#include "res://shaders/gw_floor.gdshaderinc"
 uniform float cell = 86.0;                 // 판 하나의 크기 px
 uniform vec4 pit : source_color = vec4(0.075, 0.045, 0.028, 1.0);
 uniform vec4 soil : source_color = vec4(0.25, 0.14, 0.075, 1.0);
@@ -89,6 +96,18 @@ float buck(float at) {
 float kick(float away) {
 	float t = spring - max(away - 100.0, 0.0) / 3500.0;
 	return t <= 0.0 ? 0.0 : 1.4 * smoothstep(0.0, 0.045, t) * (1.0 - smoothstep(0.12, 0.34, t)) * smoothstep(70.0, 120.0, away) * (1.0 - smoothstep(160.0, 245.0, away));
+}
+
+// 벌컥 벌어진 몫: 좁아지는 동안 음수, 벌어지는 순간 1을 넘었다가 앉고, 다물리며 0으로
+float gape() {
+	if (burst < 0.0) {
+		return 0.0;
+	}
+	if (burst < snap) {
+		return -smoothstep(0.0, snap * 0.8, burst);
+	}
+	float a = burst - snap;
+	return smoothstep(0.0, 0.025, a) * (1.0 + 0.35 * exp(-a * 22.0)) * (1.0 - smoothstep(shut, down, burst));
 }
 
 void vertex() {
@@ -163,6 +182,10 @@ void fragment() {
 				float pair = h1((a.z + b.z) * 5.17 + (a.w + b.w) * 9.31 + seed * 3.0);
 				float w = next ? mix(9.0, 4.0, clamp((far + far_b) * 0.5, 0.0, 1.0)) * (0.4 + 0.9 * pair) * open_at * power * (1.0 + 0.5 * jolt + 0.5 * sink * exp(-max(length(px - sink_at) - 90.0, 0.0) / 70.0)) : 2.0;
 				w *= 1.0 + 0.7 * bare * (seal > 0.0 ? 1.0 - smoothstep(seal, seal + 70.0, max(abs(px.x), abs(px.y))) : 0.0);  // 옥새에서 막 나온 금이 가장 굵다
+				float torn = burst < 0.0 ? 0.0 : gape() * (1.0 - smoothstep(burst_reach - 40.0, burst_reach, length(px - burst_at)));
+				if (next) {  // 좁아짐은 실금까지, 벌어짐은 금마다 저마다의 폭으로
+					w = torn < 0.0 ? w * (1.0 + 0.75 * torn) : w * (1.0 + 0.5 * torn) + torn * (7.0 + 13.0 * pair * (0.5 + texture(noise_tex, px / 70.0 - seed).r));
+				}
 				// 판마다 제 쪽으로 기울어 한쪽이 밝고 한쪽이 어둡다. 쿵에 더 기운다
 				float lean = ra * TAU;
 				vec2 off = px + a.xy - sink_at;
@@ -193,6 +216,19 @@ void fragment() {
 				o = vec4(sand.rgb * brink, brink) + o * (1.0 - brink);
 				float gap = (1.0 - smoothstep(w * 0.5 - 0.6, w * 0.5 + 0.7, edge)) * (next ? 0.92 : 0.5) * bare;
 				o = vec4(pit.rgb * gap, gap) + o * (1.0 - gap);
+				if (burst >= 0.0) {
+					float in_reach = 1.0 - smoothstep(burst_reach - 60.0, burst_reach, length(px - burst_at));
+					if (torn > 0.0 && next) {  // 벌어진 금의 가장자리: 그 자리 바닥색 그대로 더 밝게. 마른 붓처럼 끊긴다
+						float dry = smoothstep(0.34, 0.56, texture(noise_tex, px / 55.0 + seed * 3.0).r);
+						float rim = smoothstep(w * 0.5 - 0.5, w * 0.5 + 1.0, edge) * (1.0 - smoothstep(w * 0.5 + 2.0, w * 0.5 + 6.5, edge)) * min(torn, 1.0) * (0.35 + 0.65 * dry) * (0.45 + 0.55 * max(n.y, 0.0));
+						vec3 here = ground(px);
+						here *= max(1.75, 0.3 / max(dot(here, LUMA), 0.03));
+						o = vec4(min(here, vec3(1.0)) * rim, rim) + o * (1.0 - rim);
+					}
+					// 땅이 한 번 꺼진다: 판마다 조금씩 다르게 어두워졌다가 돌아온다
+					float sag = smoothstep(shut, down, burst) * (1.0 - smoothstep(down + 0.04, down + 0.3, burst)) * in_reach * (0.4 + 0.16 * ra + 0.2 * grain);
+					o = vec4(vec3(0.1, 0.055, 0.03) * sag, sag) + o * (1.0 - sag);
+				}
 				o *= left * (1.0 - smoothstep(1.0, 1.03, r));
 			}
 		}
