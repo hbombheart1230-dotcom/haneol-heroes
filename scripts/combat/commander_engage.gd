@@ -86,7 +86,7 @@ static func steer(e: Enemy, p: Player, d: CommanderMovesData, chase: Vector2, no
 			_release(e, now, d, "timeout")  # 못 닿음 (영웅이 내닫아 멀어짐 등)
 		else:
 			return BossRanks.go_in(e, p, chase, CommanderMovesActs.own_speed(e))  # 들어간다 (대장전은 제 자리의 각으로)
-	var ready := a.state == EnemyAttack.State.READY and a.cooldown_left() <= d.engage_lead and now >= float(e.get_meta(REST, -INF))
+	var ready := a.state == EnemyAttack.State.READY and (a.cooldown_left() <= d.engage_lead or (BossRanks.on(CommanderFormation.members) and RanksStrike.leaves(e, p, CommanderMovesActs.own_speed(e)))) and now >= float(e.get_meta(REST, -INF))
 	if ready and _can_take(e, now, d):
 		_holder = me
 		_since = now

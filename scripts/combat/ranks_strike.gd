@@ -3,10 +3,60 @@ extends RefCounted
 ## 대장전에서 치러 들어가는 자리 (BossRanks.go_in, 37 독립 읽기): 영웅에게 닿으면서 대장 그림에 안 겹치는 자리 가운데 가장 가까운 곳.
 ## 까닭: 제 각 그대로만 다가서면 큰 대장 곁의 영웅에게는 그 각에서 안 닿아 앞에서 서성였다 (64번 중 해적 두목 50번, 개구리 38번).
 ## 여유는 하나 (rank_strike): 고르는 자리도, 가는 길도, 벌어지는 힘도 이 배율로 본다 — 자리에 선 몸을 다시 밀어내지 않게.
-## 물러날 길 (대장 등 쪽)에는 안 선다. 그런 자리가 없으면 (영웅이 큰 대장 품 안) INF: 겹쳐 서지 않고 제자리에서 기다린다.
+## 물러날 길 (대장 등 쪽)에는 안 선다. 그런 자리가 없으면 (영웅이 큰 대장 품 안) INF: 제자리에서 기다리다가, 오래 못 닿으면 하나만 곧장 들어간다 (press).
 
 const GOING := &"rank_going"  ## 치러 들어가는 중 (이때까지) · 고른 자리 (영웅에서)
 const KEEP := 0.1  ## 자리를 다시 고르는 사이 (초). 몸마다 다른 틱에 고른다.
+
+
+const LATE := &"rank_late"  ## [칠 때가 됐는데 안 닿기 시작한 시각, 마지막으로 본 시각]
+const PRESS := &"rank_press"  ## 곧장 들어가는 중 (이때까지)
+static var _press_id := 0
+
+
+static func reset() -> void:
+	_press_id = 0
+
+
+## 곧장 들어가는 중인가: 대장과는 발 자리 타원만 지킨다 (BossRanks.parting).
+static func pressing(e: Enemy) -> bool:
+	return FightSense.now() < float(e.get_meta(PRESS, 0.0))
+
+
+## 칠 때가 됐는데 rank_give_up초 못 닿았으면 곧장 들어간다. 한 번에 하나: 앞선 하나가 치고 나올 때까지 나머지는 기다린다.
+static func press(e: Enemy, p: Node2D) -> bool:
+	var d := CommanderSpacing.data()
+	var a := e.attack
+	var now := FightSense.now()
+	if d.rank_give_up <= 0.0 or a.state != EnemyAttack.State.READY or a.cooldown_left() > 0.0 or (not pressing(e) and e.global_position.distance_to(p.global_position) <= a.data.trigger_range):
+		e.remove_meta(LATE)
+		return false
+	var m: Array = e.get_meta(LATE, [now, now])
+	if now < float(m[1]) or now - float(m[1]) > 0.3:
+		m = [now, now]
+	m[1] = now
+	e.set_meta(LATE, m)
+	if now - float(m[0]) < d.rank_give_up:
+		return false
+	var o: Enemy = instance_from_id(_press_id) if is_instance_id_valid(_press_id) else null
+	if o and o != e and not o.health.is_dead() and (pressing(o) or (o.attack.state != EnemyAttack.State.READY and o.has_meta(PRESS))):
+		return false
+	_press_id = e.get_instance_id()
+	e.set_meta(PRESS, now + 0.3)
+	return true
+
+
+## 칠 자리로 떠날 때인가: 쉬는 시간이 걸어갈 시간 안으로 남았다.
+static func leaves(e: Enemy, p: Node2D, speed: float) -> bool:
+	var d := CommanderSpacing.data()
+	var left := maxf(e.global_position.distance_to(p.global_position) - e.attack.data.trigger_range * d.rank_in, 0.0)
+	return e.attack.cooldown_left() <= CommanderMoves.data().engage_lead + minf(left / maxf(speed, 1.0) * d.rank_early, d.rank_early_max)
+
+
+## 차례를 기다리는 몸이 이미 닿는 자리에 서 있나 (자리로 되돌아갔다 다시 오느라 차례를 놓치지 않게).
+static func stays(e: Enemy, p: Node2D) -> bool:
+	return CommanderSpacing.data().rank_stay and e.attack.state == EnemyAttack.State.READY and e.attack.cooldown_left() <= 0.0 and BossHush.keep_dist(e) <= 0.0 \
+		and e.global_position.distance_to(p.global_position) <= e.attack.data.trigger_range * CommanderSpacing.data().rank_tip and not CommanderFormation.crowded(e, 1.0)
 
 
 ## 치러 들어가는 중인가 (벌어지는 힘이 rank_strike까지만).
