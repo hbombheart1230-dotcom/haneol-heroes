@@ -83,18 +83,40 @@ extends Resource
 @export var fly_start_k: float = 0.3  ## 막타: 영웅 앞에서 이 몫의 반지름으로 그어져
 @export var fly_time: float = 0.2  ## 이 시간에 길이 끝까지 날아간다 (끝 = 맞는 순간)
 @export var row_draw: float = 0.12  ## 줄 하나 그어지는 시간 (초)
-@export var wave_px: PackedFloat32Array = PackedFloat32Array([48.0, 56.0, 64.0, 72.0, 80.0])  ## 붓획 잔 칼 물결 그림 높이 px, 넓게 장마다 (29: 20 × 2.4~4.0)
+@export var wave_px: PackedFloat32Array = PackedFloat32Array([48.0, 56.0, 62.0, 66.0, 68.0])  ## 붓획 잔 칼 물결 그림 높이 px, 넓게 장마다 (29: 20 × 2.4~4.0)
 ## 막타 (YiFinalWave): 29의 훑는 획 — 장마다 29의 반경(px, × final_stroke_len_k = 획 길이)·훑는 각·보이는 끝 몫
 @export var sweep_r: PackedFloat32Array = PackedFloat32Array([334.0, 379.5, 379.5, 387.0, 391.0])
 @export var sweep_deg: float = 220.0
 @export var sweep_tip_k: float = 0.9
 @export var side_share := PackedFloat32Array([0.56, 0.57, 0.5, 0.38, 0.34, 0.5])  ## 넓게 장 수마다 막타가 부채 밖 졸병에게 주는 몫, 끝 칸 = 다 채움 (YiFinalWave.side_k). 둘러싼 떼 = 33의 1.0~1.1배 (12-28 12판 재기)
 @export var finale_early: float = 0.1  ## 막타가 칼질 총 시간보다 앞서는 초 (그동안 흰 줄이 멀리 간다)
-@export var swing_base: float = 0.51  ## 휘두름 수를 세는 시간 = 패 없는 막타 때 - 이 초 (YiCrescentFx.swings)
+@export var charge_at := Vector2(0.872, 1.099)  ## 패 없는 칼질 총 시간이 이 초부터 두 칸 · 다 모음 (YiCrescentFx.charge_step)
+@export var charge_thick := PackedFloat32Array([0.75, 0.87, 1.0])  ## 모은 칸마다 물결·막타 굵기 (닿는 끝은 그대로)
+@export var charge_stay := PackedFloat32Array([0.8, 0.9, 1.0])  ## 모은 칸마다 머무는 시간
+@export var row_stay: Vector2 = Vector2(0.2, 0.2)  ## 줄이 다 그어진 뒤 또렷이 머무는 초, 꼬리부터 마르는 초 (37)
+@export var stay_from: float = 400.0  ## 닿는 끝이 이보다 길면 (넓게 장부터) 줄이 두 줄 뒤까지, 마지막 두 줄은 막타 직전까지 머문다 (37)
+@export var stay_end: float = 0.1  ## 막타 이 초 전부터 마른다
+@export var seen_pad: float = 24.0  ## 줄의 앞날과 화면 끝 사이 px
+@export var seen_min: float = 200.0  ## 옆이 좁은 화면에서도 마지막 줄은 이만큼 앞에
+@export var top_from: float = 700.0  ## 닿는 끝이 이보다 길면 넷째 장: 줄 양 끝이 더 길다 (YiStormRows.longer)
+@export var top_end: float = -0.08  ## 넷째 장의 가장 먼 줄은 막타 뒤 이만큼까지 또렷하다
+@export var wrap_rows: int = 4  ## 번지는 바람: 옆까지 감아 도는 가까운 줄 수
+@export var wrap_deg: float = 98.0  ## 첫 줄 양 끝의 각 (도)
+@export var wrap_r: Vector2 = Vector2(280.0, 18.0)  ## 그 끝까지의 거리 px, 줄마다 더
+@export var wide_ease: float = 0.7  ## 번지는 바람: 1보다 작으면 가까운 줄 사이가 벌어진다
+@export_group("긴 칼바람 획 (37)")
+@export var long_from: float = 60.0  ## 획이 시작하는 자리 (칼끝, px)
+@export var long_min: float = 160.0  ## 가장 짧은 획
+@export var long_px: float = 46.0  ## 획 그림 높이 px
+@export var long_ratio: float = 1.9  ## 휨 (반지름 ÷ 길이): 클수록 곧다
+@export var long_turn: float = 4.0  ## 가운데에서 양옆으로 벌어지는 각 (도)
+@export_group("막타 머묾")
+@export var sweep_stay: Vector2 = Vector2(0.05, 0.4)  ## 막타 훑는 획이 다 벤 뒤 머무는 초, 영웅 쪽 뿌리부터 마르는 초
+@export var wave_hold: float = 0.08  ## 흰 줄이 길이 끝에 닿은 뒤 머무는 초
 @export var wave_from: float = 130.0  ## 흰 줄이 떠나는 거리 px (칼끝)
 @export var wave_round: Vector2 = Vector2(0.5556, 0.8)  ## 흰 줄의 휨 (반지름 ÷ 현) 가장 둥근·가장 곧은
 @export var wave_thin: float = 0.55  ## 길이 끝에서 남는 굵기 몫
-@export var wave_dry: float = 0.2  ## 끝에서 풀어지는 초
+@export var wave_dry: float = 0.32  ## 끝에서 풀어지는 초
 @export var last_px: float = 0.0  ## > 0이면 막타 띠 두께 px (반지름과 떼어서), 장마다 thick_by_stage
 @export var brush_ink: Color = Color.WHITE
 ## 잔 칼 획 길이·휨의 기준 반지름 (px): 닿는 끝이 앞으로 넓어져도 획을 늘이지 않는다 (자리만 앞으로). 0 = 반지름 그대로.
@@ -103,6 +125,24 @@ extends Resource
 @export var line_near: float = 70.0  ## 긴 칼바람(줄 모드) 첫 줄 거리 (px, 영웅 가까이서 보이게)
 @export var line_t: Vector2 = Vector2(0.08, 0.92)  ## 긴 칼바람: 줄이 닿는 때 = 총 시간 × (첫 ~ 끝을 묶음으로 똑같이 나눔)
 @export var line_bend_k: float = 1.35  ## 긴 칼바람 줄의 띠 두께 배 (흰 물마루 굵기가 완성의 줄만큼 보이게)
+
+
+## 칼질 총 시간(패·당김 몫 뺀 것)이 몇째 모은 칸인가: 0 = 한 칸, 1 = 두 칸, 2 = 다 모음.
+func charge_step(t: float) -> int:
+	return 2 if t + 0.0005 >= charge_at.y else (1 if t + 0.0005 >= charge_at.x else 0)
+
+
+## 그려진 초승달 앞날의 점들: 가운데가 bend만큼 앞, 양끝은 현 위.
+func arc_front(a: Vector2, b: Vector2, bend: Vector2) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for u: float in [0.25, 0.5, 0.75]:
+		out.append(a.lerp(b, u) + bend * (1.0 - pow(u * 2.0 - 1.0, 2.0)))
+	return out
+
+
+## 닿는 끝이 화면(위로 약 540px)보다 멀면 앞 줄들은 화면 안에 모으고 마지막 줄만 끝까지 간다 (37).
+func row_ease(reach: float) -> float:
+	return lerpf(1.0, 1.4, clampf((reach - 490.0) / 230.0, 0.0, 1.0))
 
 
 ## 몸 앞에서 칼마다 맞는 거리 (긴 칼바람은 첫 줄 거리 그대로).
