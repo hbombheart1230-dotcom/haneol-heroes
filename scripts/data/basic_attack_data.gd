@@ -16,6 +16,9 @@ extends Resource
 ## 몸이 가까우면 부채꼴 끝이 몇십 px뿐이라 겹쳐 선 적도 가운데 점이 밖이면 빠졌다. 음수면 끔.
 @export var close_gap: float = -1.0
 @export var close_arc: float = 110.0
+## 살짝 벌어진 앞쪽 적: 몸 사이가 이 거리(px) 안이고 near_arc 안이면 맞는다. close와 둘 중 하나면 된다. 0 = 없음.
+@export var near_gap := 0.0
+@export var near_arc := 0.0
 ## 겨눈 적은 내딛는 동안 옆으로 비껴도 맞는다: 몸 사이가 aimed_gap(px) 안이고 앞쪽 aimed_arc도 안. 음수면 끔.
 @export var aimed_gap: float = -1.0
 @export var aimed_arc: float = 180.0

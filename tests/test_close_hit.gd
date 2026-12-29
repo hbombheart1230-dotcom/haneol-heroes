@@ -68,6 +68,22 @@ func test_saimdang_second_swing_hits_touching_foes_in_front() -> void:
 		assert_bool(_hurt(side)).override_failure_message("붙은 적 %d도" % int(deg)).is_true()
 
 
+## 살짝 벌어진 앞쪽 적 (몸 사이 28px)도 2타에 맞고, 옆으로 벌어진 적은 아니다. 순신·광개토는 이 값이 없다.
+func test_saimdang_second_swing_hits_slightly_parted_foes_in_front() -> void:
+	_hero("shin_saimdang")
+	a.chain_step = 2
+	a._swing_dir = Vector2.RIGHT
+	var front := _foe(41.0, 0.0)
+	front.global_position = Vector2.from_angle(deg_to_rad(41.0)) * (26.0 + front.body_radius * front.size_mult + 28.0)
+	var side := _foe(0.0, 0.0)
+	side.global_position = Vector2.from_angle(deg_to_rad(-70.0)) * (26.0 + side.body_radius * side.size_mult + 28.0)
+	MeleeStrike.strike(a, Vector2.ZERO, [front, side])
+	assert_bool(_hurt(front)).is_true()
+	assert_bool(_hurt(side)).is_false()
+	for id: String in ["yi_sun_sin", "gwanggaeto"]:
+		assert_float((load("res://data/heroes/%s.tres" % id) as HeroData).attack.near_gap).is_equal(0.0)
+
+
 func test_foes_behind_and_far_edges_stay_unhit() -> void:
 	_hero("shin_saimdang")
 	var front := _foe(0.0, 49.0)
@@ -98,6 +114,7 @@ func test_off_by_default() -> void:
 	var d := BasicAttackData.new()
 	assert_float(d.close_gap).is_less(0.0)
 	assert_float(d.aimed_gap).is_less(0.0)
+	assert_float(d.near_gap).is_equal(0.0)
 
 
 ## 몸이 큰 대장이라도 먼 사거리는 늘지 않고, 몸이 닿으면 맞는다.
