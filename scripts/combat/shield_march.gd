@@ -365,7 +365,8 @@ static func spot_of(b: Band, i: int) -> Vector2:
 		mid += s.global_position
 	mid /= b.shields.size()
 	var f: Vector2 = b.shields[0].get_meta(ShieldBlock.FACE, Vector2.DOWN)
-	var at := DATA.spots[clampi(i, 0, DATA.spots.size() - 1)]
+	var d: ShieldMarchData = DATA  # 상수에서 바로 읽으면 --import 때 분석기가 null로 접어 Parse Error
+	var at: Vector2 = d.spots[clampi(i, 0, d.spots.size() - 1)]
 	return mid - f * at.x + f.orthogonal() * at.y
 
 
