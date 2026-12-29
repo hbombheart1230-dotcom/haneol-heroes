@@ -27,7 +27,7 @@ extends Resource
 @export var stand_sec: Vector2 = Vector2(0.8, 1.4)
 ## 가려는 걸음이 제 빠르기의 이 몫을 넘으면 떠나고, 이 몫 아래면 선다 (자리의 작은 흔들림은 따라가지 않는다).
 @export var go_from: float = 0.9
-@export var stop_below: float = 0.4
+@export var stop_below: float = 0.7
 ## 다른 큰 몸과 이만큼 겹치면 서 있을 초를 다 안 채우고 비킨다.
 @export var part_from: float = 0.3
 ## 돌아서기: 볼 쪽이 turn_from도 넘게 어긋나면 turn_to도까지, 초마다 step_turn_deg도, step_speed px/s의 작은 걸음으로.
