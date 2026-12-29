@@ -5,20 +5,21 @@ extends RefCounted
 
 const PIP := 24.0
 const PIP_GAP := 10.0
+const PIP_UP := 80.0  ## 점 줄 위 끝 (패 아래에서): "N칸" 글이 아래 테두리에 붙지 않게
 
 
 ## 패 r 오른쪽 아래: 붓 점 셋(칸 수만큼 채움) + "N칸". lit = 열렸거나 이긴 전장 (잠기면 어둡게).
 static func draw_pips(c: CanvasItem, r: Rect2, tier: int, lit: bool) -> void:
 	var w := PIP * 3.0 + PIP_GAP * 2.0
 	var x0 := r.end.x - 20.0 - 120.0 * 0.5 - w * 0.5
-	var y := r.end.y - 62.0
+	var y := r.end.y - PIP_UP
 	var col := UiStyle.GOLD if lit else UiStyle.GOLD_DIM
 	for k in 3:  # 붓 그림 (네모 없음, 2026-12-02 사용자): 찬 칸은 먹 번진 금빛 점, 빈 칸은 붓 고리만
 		var ctr := Vector2(x0 + k * (PIP + PIP_GAP) + PIP * 0.5, y + PIP * 0.5)
 		if k < tier:
 			Ink.blob(c, ctr, PIP * 0.5, Color(col, 0.9), k * 2.3, 0.16)
 		InkPaint.ring(c, ctr, PIP * 0.62, Color(col, 0.9 if k < tier else 0.55))
-	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(r.end.x - 140.0, y + PIP + 24.0), Loc.t("%d칸") % tier, 20,
+	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(r.end.x - 140.0, y + PIP + 26.0), Loc.t("%d칸") % tier, UiStyle.NOTE_PX,
 		Color(UiStyle.PAPER, 0.8 if lit else 0.45), 120, Color(0, 0, 0, 0.6), 3)
 
 

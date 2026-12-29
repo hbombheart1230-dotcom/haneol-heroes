@@ -31,7 +31,7 @@ static func motion(s: BladeStormSkill, total: float) -> BodyMotionData:
 ## 29의 막타 한 획. pre = 완성의 먼저 스치는 가는 획도 (30, YiGrandFinish.storm).
 static func finale(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vector2, hit_in: float, pre := false) -> void:
 	if pre:
-		var small := sweep(ctx, s, center, dir, hit_in - s.look.crescent.pre_lead)
+		var small := sweep(ctx, s, center, dir, hit_in - s.look.crescent.pre_lead, YiCrescentFx.charge_step(s, hit_in))
 		if small:
 			small.side = -1.0
 			small.w *= 0.5
@@ -43,11 +43,17 @@ static func finale(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: 
 	_wave(ctx, s, center, dir, hit_in)
 
 
-static func sweep(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vector2, hit_in: float) -> YiSweepStroke:
+static func sweep(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vector2, hit_in: float, step := -1) -> YiSweepStroke:
 	var n := YiSweepStroke.spawn(ctx, s.look, s, center, dir, hit_in)
 	if n:
 		n.r1 = sweep_r(s) * s.look.final_stroke_len_k
 		n.half = sweep_half(s)
+		var l := s.look.crescent
+		if step < 0:
+			step = YiCrescentFx.charge_step(s, hit_in)
+		n.w *= l.charge_thick[step]
+		n.t_hold = l.sweep_stay.x * l.charge_stay[step]
+		n.t_out = l.sweep_stay.y * l.charge_stay[step]
 	return n
 
 
@@ -100,10 +106,11 @@ static func _wave(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: V
 	var sw := YiFinisherFrame.get_default().swing_hit.duplicate() as SwingStripData
 	sw.draw = l.row_draw
 	sw.peak_at = 1.0
-	sw.hold = l.fly_time - l.row_draw + (0.4 if out > 0.0 else 0.0)
+	var step := YiCrescentFx.charge_step(s, hit_in)
+	sw.hold = l.fly_time - l.row_draw + (0.4 if out > 0.0 else l.wave_hold)
 	sw.dry = l.wave_dry
 	YiCrescentFx._at(ctx, 0.0, hit_in, func(_parent: Node, age: float) -> void:
-		var n := YiBowStroke.crescent(ctx, s, sw, center, dir, 1.0, YiBowStroke.wave_px(s), g[1], s.radius)
+		var n := YiBowStroke.crescent(ctx, s, sw, center, dir, 1.0, YiBowStroke.wave_px(s) * l.charge_thick[step], g[1], s.radius)
 		if n == null:
 			return
 		n.cres_ratio = float(g[2]) / maxf(g[1], 1.0)
@@ -182,6 +189,14 @@ static func exits(s: BladeStormSkill) -> bool:
 static func exit_px(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vector2) -> float:
 	if not exits(s) or ctx == null or ctx.player == null or not ctx.player.is_inside_tree():
 		return 0.0
+	var t := _edge(ctx, center, dir)
+	var g := shape(s, dir)
+	var sag := float(g[2]) - sqrt(maxf(float(g[2]) * float(g[2]) - float(g[1]) * float(g[1]) * 0.25, 0.0))
+	return maxf(minf(t + 60.0, 1100.0) + sag + YiBowStroke.wave_px(s) - s.radius, 0.0)
+
+
+## 시전 자리에서 겨눈 쪽 화면 끝까지의 거리 (화면을 모르면 INF).
+static func _edge(ctx: SkillContext, center: Vector2, dir: Vector2) -> float:
 	var vp := ctx.player.get_viewport()
 	var r: Rect2 = vp.get_canvas_transform().affine_inverse() * vp.get_visible_rect()
 	var t := INF
@@ -189,6 +204,21 @@ static func exit_px(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir:
 		t = minf(t, ((r.end.x if dir.x > 0.0 else r.position.x) - center.x) / dir.x)
 	if absf(dir.y) > 0.001:
 		t = minf(t, ((r.end.y if dir.y > 0.0 else r.position.y) - center.y) / dir.y)
-	var g := shape(s, dir)
-	var sag := float(g[2]) - sqrt(maxf(float(g[2]) * float(g[2]) - float(g[1]) * float(g[1]) * 0.25, 0.0))
-	return maxf(minf(t + 60.0, 1100.0) + sag + YiBowStroke.wave_px(s) - s.radius, 0.0)
+	return t
+
+
+## 줄을 화면 안에 놓을 때 쓰는 거리: 시전 자리가 화면 밖이면 (시험·시뮬) INF = 자르지 않는다.
+static func seen(ctx: SkillContext, center: Vector2, dir: Vector2) -> float:
+	if ctx == null or ctx.player == null or not ctx.player.is_inside_tree():
+		return INF
+	var vp := ctx.player.get_viewport()
+	var at := vp.get_canvas_transform() * center
+	return _edge(ctx, center, dir) if vp.get_visible_rect().grow(-1.0).has_point(at) else INF
+
+
+## 겨눈 쪽을 가로지르는 화면 폭 (모르면 INF).
+static func across(ctx: SkillContext, dir: Vector2) -> float:
+	if ctx == null or ctx.player == null or not ctx.player.is_inside_tree():
+		return INF
+	var size := (ctx.player.get_viewport().get_canvas_transform().affine_inverse() * ctx.player.get_viewport().get_visible_rect()).size
+	return absf(dir.orthogonal().x) * size.x + absf(dir.orthogonal().y) * size.y

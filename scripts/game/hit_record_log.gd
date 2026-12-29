@@ -58,6 +58,7 @@ func _ready() -> void:
 	var p: Player = _main.player
 	p.health.damaged.connect(_on_damaged)
 	p.dash_started.connect(_on_dash)
+	p.late.forgiven.connect(_on_late)
 	_heal = HitRecordHeal.new(_main, p, _on_heal)
 	if HitRecordMore.enabled():
 		more = HitRecordMore.new(_main)
@@ -137,7 +138,7 @@ func _on_damaged(_e: Node, _t: int, _amount: int, _inc: int, _mult: float, appli
 	if _pending.is_empty():
 		_flush.call_deferred()
 	var p: Player = MetaRef.valid(_main.player) as Player if is_instance_valid(_main) else null
-	_pending.append([applied, p.dash.charges if p and p.dash else -1])
+	_pending.append([applied, p.dash.charges if p and p.dash else -1, HitRecord.real_cell()])
 
 
 ## 내닫기 줄 (HitRecordDash): 쓴 그 순간에 바로 적는다 (맞음 줄처럼 원인을 기다릴 것이 없음). 화면 꼬리표(recorded)는 안 냄.
@@ -150,6 +151,7 @@ func _on_dash(_dir: Vector2) -> void:
 	var lv: int = _main.progress.level if _main.progress else 0
 	var h := HitRecordDash.row(p, now, _wave(), lv, _enemies())
 	h["zone"] = pos.zone(_main)
+	h["real"] = HitRecord.real_cell()
 	lines.append(HitRecord.line(h))
 	_dirty = true
 
@@ -158,6 +160,12 @@ func _on_dash(_dir: Vector2) -> void:
 func _on_skill_cast(slot: SkillCaster.Slot, hits: int) -> void:
 	if slot == SkillCaster.Slot.COUNTER:
 		_add_event(func(p: Player, lv: int) -> Dictionary: return HitRecordEvent.counter_row(p, now, _wave(), lv, hits))
+
+
+## 봐준 늦은 회피 줄 (HitRecordEvent.late_row). 맞음 줄이 없는 판도 파일로 남긴다.
+func _on_late(info: Dictionary) -> void:
+	_hits += 1
+	_add_event(func(p: Player, lv: int) -> Dictionary: return HitRecordEvent.late_row(p, now, _wave(), lv, info))
 
 
 ## 필살 답 줄 (HitRecordAnswer): 우두머리의 답 상태를 읽기만 한다.
@@ -200,6 +208,7 @@ func _flush() -> void:
 	var lv: int = _main.progress.level if _main.progress else 0
 	for pa: Array in _pending:
 		var h := record.hit(p, pa[0], p.hit_log.final_cause, MetaRef.valid(p.hit_log.src), now, _wave(), lv, view_rect(), _enemies(), pa[1])
+		h["real"] = pa[2]
 		_hits += 1
 		if more:
 			more.last_hit = h

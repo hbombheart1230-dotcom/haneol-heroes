@@ -9,10 +9,8 @@ static func hero_badge() -> Rect2:
 	return Rect2(6.0, 6.0, HeroBadge.RIGHT + 4.0, HeroBadge.BOTTOM)
 
 
-## 오른쪽 아래 기술: 단추를 켰으면 큰 둥근 단추, 아니면 기술 셋 표시 줄.
-static func skills(vp: Vector2, button_enabled: bool, button_center: Vector2, button_radius: float) -> Rect2:
-	if button_enabled:
-		return Rect2(button_center - Vector2.ONE * button_radius, Vector2.ONE * button_radius * 2.0)
+## 오른쪽 아래 기술 셋 표시 줄.
+static func skills(vp: Vector2) -> Rect2:
 	return SkillButtonDrawer.status_rect(vp)
 
 
@@ -22,12 +20,12 @@ static func settings(vp: Vector2) -> Rect2:
 	return Rect2(SettingsButton.center_in(vp) - Vector2.ONE * side * 0.5, Vector2.ONE * side)
 
 
-static func rect_of(target: StringName, vp: Vector2, button_enabled: bool, button_center: Vector2, button_radius: float) -> Rect2:
+static func rect_of(target: StringName, vp: Vector2) -> Rect2:
 	match target:
 		&"hero_badge":
 			return hero_badge()
 		&"skills":
-			return skills(vp, button_enabled, button_center, button_radius)
+			return skills(vp)
 		&"settings":
 			return settings(vp)
 	return Rect2()

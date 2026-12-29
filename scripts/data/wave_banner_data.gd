@@ -24,7 +24,7 @@ static var _cached: WaveBannerData
 @export var y_ratio: float = 0.36
 @export var band_height: float = 150.0
 @export var title_size: int = 76
-@export var note_size: int = 26
+@export var note_size: int = 28
 
 
 @export_group("중간 우두머리 무리 (우두머리 등장 띠·체력 띠)")

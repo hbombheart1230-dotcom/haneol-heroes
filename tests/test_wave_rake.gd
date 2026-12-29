@@ -182,7 +182,7 @@ func test_canvas_squeeze_speeds_up_and_lands_at_delay() -> void:
 	e.health.damaged.connect(func(_a, _b, _c, _d, _e, _f) -> void: times.append(0.0))
 	var run := s.cast(ctx, 1.0)  # 다 모음: 박자 넷 (조금 모으면 둘이라 조여지는지 못 봄, 2026-12-06 ②)
 	var t := 0.0
-	for i in 60:
+	for i in ceili((s.delay + 0.15) / DT):
 		t += DT
 		run.tick(DT)
 		var before := times.size()

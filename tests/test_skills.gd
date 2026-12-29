@@ -297,64 +297,6 @@ func test_haeil_pierces_multiple_enemies() -> void:
 		p.queue_free()
 
 
-# --- 버튼 라우팅 (TouchController) ---
-
-func _controller() -> TouchController:
-	var c: TouchController = auto_free(TouchController.new())
-	c.player = player
-	c.skill_caster = caster
-	c.skill_button_enabled = true  # 버튼 모드 테스트 (기본은 꺼짐)
-	return c
-
-
-func _touch(index: int, pos: Vector2, pressed: bool) -> InputEventScreenTouch:
-	var e := InputEventScreenTouch.new()
-	e.index = index
-	e.position = pos
-	e.pressed = pressed
-	return e
-
-
-func test_touch_on_button_is_skill_not_move() -> void:
-	var c := _controller()
-	var btn := c.skill_button_center()
-	c.handle_event(_touch(0, btn, true), 0.0)
-	assert_bool(c.touch_input.is_active()).is_false()
-	assert_bool(caster.input.is_down()).is_true()
-	c.handle_event(_touch(0, btn, false), 0.05)
-	assert_bool(caster.is_ready(SkillCaster.Slot.TAP)).is_false()
-
-
-func test_move_finger_and_skill_finger_together() -> void:
-	var c := _controller()
-	c.handle_event(_touch(0, Vector2(200, 900), true), 0.0)
-	var drag := InputEventScreenDrag.new()
-	drag.index = 0
-	drag.position = Vector2(200, 990)
-	c.touch_input.rest_min_distance = INF
-	c.touch_input.move_min_distance = INF
-	c.handle_event(drag, 0.5)
-	c.handle_event(_touch(1, c.skill_button_center(), true), 0.6)
-	c._physics_process(DT)
-	assert_float(player.move_input.y).is_greater(0.9)
-	assert_bool(caster.input.is_down()).is_true()
-	# 스킬 손가락을 떼도 이동은 유지
-	c.handle_event(_touch(1, c.skill_button_center(), false), 0.65)
-	c._physics_process(DT)
-	assert_float(player.move_input.y).is_greater(0.9)
-
-
-func test_flick_dash_then_button_press_is_pado() -> void:
-	var c := _controller()
-	var e := _enemy_at(Vector2(150, 0))
-	c.handle_event(_touch(0, Vector2(200, 900), true), 0.0)
-	c.handle_event(_touch(0, Vector2(330, 900), false), 0.05)  # 오른쪽 플릭
-	assert_bool(player.is_dashing()).is_true()
-	c.handle_event(_touch(1, c.skill_button_center(), true), 0.08)
-	assert_bool(caster.is_ready(SkillCaster.Slot.DASH)).is_false()
-	assert_int(e.health.current).is_less(e.health.max)
-
-
 func test_haeryong_announces_once_at_press_then_sweeps() -> void:
 	var got: Array = []
 	caster.skill_cast.connect(func(s: SkillCaster.Slot, h: int) -> void: got.append([s, h]))

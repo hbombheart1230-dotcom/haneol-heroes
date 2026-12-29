@@ -35,6 +35,7 @@ func end() -> void:
 	if is_instance_valid(PurchaseService._shared):
 		PurchaseService._shared.queue_free()
 	GameSettings.remove_save_files()
+	GameSettings.hero_menu_pick = &""
 	for k: String in KEYS:
 		(GameSettings as GDScript).set(k, _old[k])
 	PurchaseStore.source = _store[0]
@@ -65,6 +66,7 @@ static func fresh_memory() -> void:
 	GameSettings.save_failed_path = ""
 	GameSettings.hero_id = &""
 	GameSettings.stage_id = &""
+	GameSettings.hero_menu_pick = &""
 	GameSettings.hero_unlock_pending = ""
 	GameSettings.difficulty_id = &"normal"
 	GameSettings.language = "ko"
@@ -75,10 +77,11 @@ static func fresh_memory() -> void:
 	SideMode.ask_buy = &""
 
 
-## 순서대로 열기를 켠 규칙 (파일은 12-27부터 끔): 그 규칙 자체를 보는 시험이 HeroUnlock.rules_override에 넣는다.
+## 순서대로 하나씩 여는 옛 규칙 (파일은 12-29부터 한꺼번에): 그 규칙 자체를 보는 시험이 HeroUnlock.rules_override에 넣는다.
 static func ordered() -> HeroUnlockOrder:
 	var r := (load(HeroUnlock.RULES_PATH) as HeroUnlockOrder).duplicate() as HeroUnlockOrder
 	r.enabled = true
+	r.together = false
 	return r
 
 

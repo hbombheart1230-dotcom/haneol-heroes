@@ -2,6 +2,8 @@ class_name YiStormRows
 extends RefCounted
 ## 칼바람 줄 쌓기의 계산 (순수·정적): 칼 시각표, 줄이 늦게 닿아 못 맞은 잔 칼의 이어 맞기 (BladeStormSkill에서 뗌, 400줄 규칙).
 
+const SAG := 0.528 - 0.1696  ## 초승달의 처짐 ÷ 현 (YiBowStroke.crescent_rc: 반지름 = 현 × 0.528)
+
 
 ## 칼 n개의 시각(초, 첫 칼 0 ~ 막타 total): 잔 칼 간격은 accel.x → accel.y배로 고르게 변하고 막타 앞은 final_pause배, 전체를 total에 맞춘다.
 static func cut_times(s: BladeStormSkill, n: int, total: float) -> PackedFloat32Array:
@@ -28,3 +30,71 @@ static func cut_times(s: BladeStormSkill, n: int, total: float) -> PackedFloat32
 	if not fixed:
 		out[out.size() - 1] = total
 	return out
+
+
+## 줄 j가 다 그어진 뒤 또렷이 머무는 초 (37): 넓게 장부터는 두 줄 뒤가 그어질 때까지, 마지막 두 줄은 막타 직전까지 (늘 둘 이상 또렷이).
+static func stay(s: BladeStormSkill, l: YiCrescentData, j: int, r: int, t: float, total: float, least: float) -> float:
+	if s.radius < l.stay_from:
+		return least
+	var until := YiCrescentFx.row_time(l, j + 2, r, total, s) if j + 2 < r else total - (l.top_end if j == r - 1 and top(s, l) else l.stay_end)
+	return maxf(least, until - t)
+
+
+## 넓게 넷째 장인가 (긴 칼바람·번지는 바람은 제 그림이 따로).
+static func top(s: BladeStormSkill, l: YiCrescentData) -> bool:
+	return s.radius >= l.top_from and s.side_cuts <= 0 and not s.is_line()
+
+
+## 넷째 장: 앞날은 그 자리에 두고 양 끝만 길게 (먼 줄일수록, 화면 폭 wide의 0.92까지·맞는 부채 끝까지). 셋째 장과 한눈에 다르게.
+static func longer(s: BladeStormSkill, center: Vector2, dir: Vector2, a: Vector2, b: Vector2, u: float, wide: float) -> Array:
+	var chord := a.distance_to(b)
+	var mid := (a + b) * 0.5
+	var front := (mid - center).dot(dir) + SAG * chord
+	var slope := tan(deg_to_rad(s.cone_deg) * 0.5 + 0.15)  # in_cone의 여유까지
+	var most := minf(2.0 * slope * front / (1.0 + 2.0 * slope * SAG), wide * 0.92)
+	var to := lerpf(chord, maxf(most, chord), u)
+	var half := (b - a) / maxf(chord, 1.0) * to * 0.5
+	mid -= dir * SAG * (to - chord)
+	return [mid - half, mid + half]
+
+
+## 번지는 바람의 가까운 줄: 양 끝이 옆(옆 칼이 닿는 각)까지 감아 돌고, 줄마다 앞으로 펴져 다음 줄에 이어진다.
+static func wrapped(l: YiCrescentData, half: float, center: Vector2, dir: Vector2, j: int, wide: float) -> Array:
+	var ang := lerpf(deg_to_rad(l.wrap_deg), half, float(j) / l.wrap_rows)
+	var far := minf(l.wrap_r.x + l.wrap_r.y * j, wide * 0.5)
+	var a := center + dir.rotated(-ang) * far
+	var b := center + dir.rotated(ang) * far
+	var mid := (a + b) * 0.5
+	var tilt := deg_to_rad(l.row_tilt) * (0.5 if j % 2 == 0 else -0.5)
+	return [mid + (a - mid).rotated(tilt), mid + (b - mid).rotated(tilt)]
+
+
+## 그리는 줄 [시작, 끝]: 맞는 줄(YiCrescentFx._row)과 같되, 앞날이 화면 끝(seen)을 넘으면 모든 줄을 그 안에 고르게 (맞는 거리는 그대로).
+static func on_screen(s: BladeStormSkill, l: YiCrescentData, center: Vector2, dir: Vector2, j: int, r: int, seen: float, wide := INF) -> Array:
+	var half := deg_to_rad(s.cone_deg) * 0.5
+	if s.side_cuts > 0 and j < l.wrap_rows:
+		return wrapped(l, half, center, dir, j, wide)
+	var g := YiCrescentFx._row(s, l, center, dir, j, r)
+	var front := cos(half) + 2.0 * sin(half) * SAG  # 줄 거리 1에 앞날이 나가는 거리 (crescent_rc의 처짐)
+	var far := maxf((seen - l.seen_pad) / front, l.seen_min)
+	if s.radius * l.row_far_k <= far:
+		return [g[0], g[1]]
+	var d := YiCrescentFx.row_d(s, l, dir, j, r)
+	var near := minf(YiCrescentFx.row_d(s, l, dir, 0, r), far * 0.6)
+	var u := float(j) / maxf(r - 1, 1)
+	var k := lerpf(near, far, pow(u, l.wide_ease) if s.side_cuts > 0 else u) / maxf(d, 1.0)  # 번지는 바람: 줄이 많아 가까운 줄끼리 더 띄운다
+	var a := center + ((g[0] as Vector2) - center) * k
+	var b := center + ((g[1] as Vector2) - center) * k
+	return longer(s, center, dir, a, b, u, wide) if top(s, l) else [a, b]
+
+
+## 긴 칼바람의 줄 j [시작, 끝, 휜 쪽]: 칼끝에서 부챗살처럼 조금씩 벌어져, 그때 맞는 거리까지 (화면 끝 안).
+static func long_at(s: BladeStormSkill, l: YiCrescentData, center: Vector2, dir: Vector2, j: int, r: int, t: float, total: float, seen: float) -> Array:
+	var reach := 0.0  # 여기까지 그어진 가장 먼 줄
+	for i in r:
+		if YiCrescentFx.row_time(l, i, r, total, s) <= t + 0.001:
+			reach = maxf(reach, YiCrescentFx.row_dist(s, l, i, r))
+	var far := maxf(minf(reach, seen - l.seen_pad), l.long_from + l.long_min)
+	var turn: float = deg_to_rad(l.long_turn) * [-1.0, 1.0, 0.0][j % 3]
+	var side := dir.orthogonal() * -signf(turn) * l.long_from * 0.2
+	return [center + dir * l.long_from + side, center + dir.rotated(turn) * far, 1.0 if j % 2 == 0 else -1.0]

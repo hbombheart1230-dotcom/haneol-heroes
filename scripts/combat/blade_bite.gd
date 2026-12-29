@@ -64,6 +64,13 @@ func dash_pending() -> bool:
 	return _dash_pending
 
 
+## 기억해 둔 내닫기가 있는데 지금 맞을 참이면 박힘을 바로 풀어 내보낸다 (37): 먼저 눌렀는데 멈춤이 끝나기를 기다리다 맞던 것.
+func dash_out() -> void:
+	if _dash_pending:
+		_stop_left = 0.0
+		released.emit()
+
+
 ## 풀린 순간 (Player가 released에 연결): 가르는 쉭, 기억해 둔 대시.
 static func on_release(p: Player) -> void:
 	var b := p.bite

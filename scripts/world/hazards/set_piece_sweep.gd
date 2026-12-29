@@ -38,13 +38,11 @@ func _ram(u: float, view: Rect2) -> void:
 	var bows := ev.show_node._ships.get(&"bows") as AllyBowsGround
 	bows.follow(view)  # 그리지 않는 틱에도 배가 땅에 자리 잡게
 	var warn := ev.data.warn_time
-	var small := b.right_fit(ev.get_viewport_rect().size.y).x  # 큰 단추 설정: 오른쪽 배는 묶음째 줄어 있다 (AllyBowsGround._stand)
 	for i in b.count():
 		if u >= bows._left[i]:
 			continue  # 물러나는 배
-		var fit := small if b.side[i] > 0 else 1.0
 		var tip := bows.frame(i, u, 0.0).origin
-		var high := bows.size_at(i).y * fit
+		var high := bows.size_at(i).y
 		var side := float(b.side[i])
 		var coming := u < b.late[i] + b.push_time - warn + 0.05
 		for pair in SetPieceReact.targets(ev):

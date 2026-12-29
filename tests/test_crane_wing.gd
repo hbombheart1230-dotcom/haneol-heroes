@@ -389,12 +389,12 @@ func test_no_ship_leaves_early_while_the_hero_stands() -> void:
 		show.set_physics_process(false)
 		var bows := show._ships.bows as AllyBows
 		for size: Vector2 in [Vector2(660, 1540), Vector2(660, 1174), Vector2(1057, 1174)]:
-			for off: float in [0.0, -105.0, 105.0]:
-				var view := Rect2(ev.host.player.global_position - size * 0.5 + Vector2(0.0, off), size)
+			for off: Vector2 in [Vector2.ZERO, Vector2(0, -105), Vector2(0, 105), Vector2(-135, 0), Vector2(135, 0)]:  # x = 서서 치는 한 묶음의 걸음만큼 화면이 옆으로
+				var view := Rect2(ev.host.player.global_position - size * 0.5 + Vector2(0.0, off.y), size)
 				bows.reset(view, ev.data.warn_time)
 				for f in int((ev.data.warn_time + bows.d.leave.x) * 60.0):
 					show.u = f / 60.0 - ev.data.warn_time
-					bows.follow(view)
+					bows.follow(Rect2(view.position + Vector2(off.x * clampf(show.u / 0.9 + 1.0, 0.0, 1.0), 0.0), size))
 				for i in bows.d.count():
-					assert_float(bows._left[i]).override_failure_message("%s %s 비킴 %.0f 배 %d: 서 있는데 %.2f에 떠남" % [id, size, off, i, bows._left[i]]).is_equal(bows.d.leave.x)
+					assert_float(bows._left[i]).override_failure_message("%s %s 비킴 %s 배 %d: 서 있는데 %.2f에 떠남" % [id, size, off, i, bows._left[i]]).is_equal(bows.d.leave.x)
 		show.u = INF
