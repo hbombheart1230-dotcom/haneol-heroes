@@ -113,6 +113,22 @@ static func tick(b: ShieldBand, hero: Vector2, way: Vector2, dt: float, moving: 
 		_keep_out(b, MetaRef.valid(lead.target) as Player, dt)
 
 
+## 벽에 서서 버티는 방패인가 (무너지지 않은 앞줄).
+static func stands(e: Enemy, now: float) -> bool:
+	var b := ShieldBand.band_of(e)
+	return b != null and b.wall and b.shields.has(e) and not ShieldGrunt.is_down(e, now)
+
+
+## 방패 사이로 치는 것은 한 번에 하나: 하나가 치는 동안 나머지는 방패를 세우고 기다린다.
+static func one_strikes(b: ShieldBand) -> void:
+	var hit := false
+	for s in b.shields:
+		hit = hit or s.attack.is_busy()
+	for s in b.shields:
+		if hit and not s.attack.is_busy():
+			s.attack.hold(0.15)
+
+
 ## 방패 하나가 무너진다: 튀는 획과 먼지, 뒤로 밀려나 줄에 틈이 바로 보인다.
 static func fall(e: Enemy, now: float) -> void:
 	ShieldGrunt.drop(e, now, e.data.behaviour.heavy_break_time)
@@ -124,14 +140,14 @@ static func fall(e: Enemy, now: float) -> void:
 	ShieldPose.sparks(e, DATA.fall_look)
 
 
-## 선 방패 사이로 걸어 들어오지 못한다: 앞에서 파고든 만큼 도로 민다 (제 걸음 빠르기까지, 내닫는 중·뒤로 돈 뒤는 그대로).
+## 선 방패 앞면에서 멈춘다: 파고든 만큼 도로 민다 (제 걸음 빠르기까지, 내닫는 중·뒤로 돈 뒤는 그대로).
 static func _keep_out(b: ShieldBand, p: Player, dt: float) -> void:
 	if p == null or p.is_dashing():
 		return
 	for s in b.shields:
-		var off := p.global_position - s.global_position
+		var off := p.global_position - point(b, s)  # 밀렸거나 치는 중이어도 줄의 앞면은 그대로
 		var deep := DATA.wall_keep - off.dot(b.front)
-		if deep > 0.0 and deep < DATA.wall_keep and absf(off.dot(b.front.orthogonal())) < DATA.wall_gap * 0.5 and ShieldBlock.blocking(s):
+		if deep > 0.0 and deep < DATA.wall_keep and absf(off.dot(b.front.orthogonal())) < DATA.wall_gap * 0.5:
 			p.move_and_collide(b.front * minf(deep, p.move_speed * DATA.keep_speed * dt))
 			return
 

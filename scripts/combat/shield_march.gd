@@ -166,6 +166,7 @@ static func _run(b: ShieldBand, dt: float, now: float) -> void:
 		if o.formation == null:
 			o.attack.hold(0.1)  # 졸병은 뒤에 있는 동안 치지 않는다
 	if b.wall:
+		ShieldWall.one_strikes(b)
 		ShieldWall.tick(b, p.global_position, _way(e, b.at, p), dt, b.phase == Phase.MARCH and d > DATA.push_dist, now)
 	match b.phase:
 		Phase.GATHER:

@@ -279,3 +279,23 @@ func test_the_hero_is_never_stuck_between_walls_and_may_enter_the_hole() -> void
 	hero.global_position = hole + b.front * 30.0
 	_step(g, 0.1)
 	assert_float((hero.global_position - hole).dot(b.front)).is_less(45.0)
+
+
+## 막은 타에는 밀리지 않고, 한 번에 하나만 친다.
+func test_blocked_hits_do_not_push_the_line_and_one_strikes_at_a_time() -> void:
+	var g := _crew(4)
+	_step(g, 2.6)
+	var b := _wall(g)
+	var s: Enemy = b.shields[1]
+	var was := s.global_position - b.at
+	for i in 10:
+		s.knockback = -b.front * 500.0
+		_step(g, 0.1)
+	assert_vector(s.global_position - b.at).is_equal_approx(was, Vector2.ONE * 14.0)
+	hero.global_position = b.at + b.front * 95.0
+	var most := 0
+	for i in 60:
+		_step(g, 0.1)
+		if _wall(g) == b:
+			most = maxi(most, b.shields.filter(func(x: Enemy) -> bool: return x.attack.is_busy()).size())
+	assert_int(most).is_equal(1)

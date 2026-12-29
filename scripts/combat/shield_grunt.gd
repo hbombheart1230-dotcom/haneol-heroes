@@ -48,6 +48,8 @@ static func tick(e: Enemy, delta: float, now: float) -> void:
 	if b.turn_rate_deg > 0.0:
 		e.set_meta(ShieldBlock.FACE, turn(e.get_meta(ShieldBlock.FACE, Vector2.ZERO), ShieldWall.facing(e, to), b.turn_rate_deg, delta))
 	ShieldMarch.tick(e, now)
+	if ShieldWall.stands(e, now):
+		e.knockback = Vector2.ZERO  # 벽에 선 방패는 막은 타에 밀리지 않는다 (움찔은 그림만)
 	if b.blocks_dash and MoveTier.reads(e):  # 정면 내닫기 막기는 어려움부터 (영웅 탈출 수단, 메인 12-04)
 		_block_dash(e, b, now)
 	if e.attack and e.attack.state != EnemyAttack.State.READY and e.has_meta(&"pose") and String((e.get_meta(&"pose") as Array)[0]) in ["break", ShieldMarch.GUARD]:
