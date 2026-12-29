@@ -18,7 +18,7 @@ extends SetPieceSceneData
 @export var group: float = 105.0  ## 이만큼(px) 안에 뭉친 졸병은 불자리 하나로
 @export var nest_gap: float = 165.0  ## 졸병 없는 바닥에 꽂힌 불자리가 다른 불자리와 벌어지는 거리(px)
 @export var catch_near: float = 120.0  ## 쓰러지는 졸병 이만큼(px) 안에 불이 없으면 그 발밑에 옮겨붙는다
-@export var nest_size: Vector2 = Vector2(38, 76)  ## 불자리 가운데 불의 반지름 (졸병 하나, 넷 이상 px)
+@export var nest_size: Vector2 = Vector2(50, 96)  ## 불자리 가운데 불의 반지름 (졸병 하나, 넷 이상 px)
 @export var side_size: Vector2 = Vector2(0.3, 0.62)  ## 둘레 불의 크기 (가운데 불 몫)
 @export var creep_size: Vector2 = Vector2(12, 21)  ## 불자리 사이를 기어가는 낮은 불 (px)
 @export var creep_step: float = 40.0  ## 기어가는 불의 사이(px)
@@ -30,7 +30,7 @@ extends SetPieceSceneData
 @export var burst: float = 2.6  ## 꽂힌 자리의 널조각·먼지 크기 (가운데 불 반지름 몫)
 @export var flame_colors: PackedColorArray = PackedColorArray([Color(1.0, 0.52, 0.12), Color(1.0, 0.66, 0.24), Color(0.95, 0.42, 0.1)])
 @export var catch_time: float = 0.16  ## 붙어서 다 솟기까지
-@export var surge: Vector2 = Vector2(0.8, 0.34)  ## 큰 타에 더 솟는 몫 (가장 큰 불, 작은 불은 덜), 가라앉는 시간(초)
+@export var surge: Vector2 = Vector2(1.2, 0.34)  ## 큰 타에 더 솟는 몫 (가장 큰 불, 작은 불은 덜), 가라앉는 시간(초)
 @export var flame_leave: Vector2 = Vector2(0.12, 0.75)  ## 꺼지는 때 (작은 불, 큰 불)
 @export var hero_clear: float = 120.0  ## 영웅·적장 옆 이만큼(px) 안에서 몸을 가리는의 불꽃은 몸 아래로
 

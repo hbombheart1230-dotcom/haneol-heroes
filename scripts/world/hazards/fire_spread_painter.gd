@@ -218,7 +218,7 @@ func _flame(at: Vector2, lit: float, r: float) -> Flame:
 	f.id = 1000 + _flames.size()  # 닿은 자리(AllyBows.hits)의 번호와 겹치지 않게
 	f.at = at
 	f.lit = lit
-	f.r = r if _free(at) else 0.0
+	f.r = r if _free(at) and not bows.covers(at + Vector2(r * 0.6, 0.0)) and not bows.covers(at - Vector2(r * 0.6, 0.0)) else 0.0  # 뱃전에 걸쳐 타지 않게
 	if _solid.any(func(s: Rect2) -> bool: return s.intersects(Rect2(at.x - r, at.y - r * 2.6, r * 2.0, r * 2.6))):
 		f.r = minf(f.r, d.by_prop)
 	f.color = d.flame_colors[f.id % d.flame_colors.size()]
