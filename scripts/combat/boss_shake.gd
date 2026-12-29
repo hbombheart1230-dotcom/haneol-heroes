@@ -91,8 +91,11 @@ static func tick(e: Enemy, d: BossBreakData = DATA) -> void:
 
 ## 고리 o가 이 대장·중장을 더 못 치나 (37): 옆 적에게(빈 자리에) 걸린 고리는 치는 거리가 떨치는 거리보다 길어, 몸을 안 덮어도 끝까지 때렸다.
 ## 고리는 깨지 않고 (졸병은 계속 맞는다) 이 적만 처음 맞은 지 shake_delay초 뒤부터 안 맞는다. 휘청 동안은 맞고, 이어 준 고리(born)는 새로 센다.
+## 보통의 중장은 예전처럼 끝까지 맞는다 (side_ring_mid_from).
 static func spent(o: OrbitGlyphs, e: Enemy, d: BossBreakData = DATA) -> bool:
 	if d == null or not d.enabled or d.shake_delay < 0.0 or not CritterSwat.is_boss_tier(e) or BossBreak.broken(e):
+		return false
+	if not e.data.is_boss and e.difficulty_mode < d.side_ring_mid_from:
 		return false
 	if is_instance_valid(o.follow) and (o.follow == e or o.follow is Player):  # 제게 걸린 고리는 tick이 깨고, 영웅 몸의 고리는 그대로
 		return false

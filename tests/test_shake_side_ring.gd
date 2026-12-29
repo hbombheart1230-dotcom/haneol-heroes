@@ -95,6 +95,7 @@ func test_side_ring_stops_on_captains_only() -> void:
 			var at := Vector2(6000.0 * tier, 6000.0 if wide else 0.0)
 			var grunt := _enemy(at + Vector2(300, 0))
 			var big := _enemy(at + Vector2(300, 110), tier)
+			big.difficulty_mode = 1
 			var g := _count(grunt)
 			var b := _count(big)
 			_cast(at, _skill(wide))
@@ -113,6 +114,29 @@ func test_side_ring_stops_on_captains_only() -> void:
 				assert_int(early).override_failure_message(why).is_between(1, 4)
 				assert_int(b[0]).override_failure_message(why).is_equal(early)
 			o.free()
+			enemies.clear()
+
+
+## 보통: 중장은 옆 고리에 끝까지 맞고 (36처럼), 대장은 보통에서도 0.25초까지만. 어려움·지옥은 둘 다 멎는다.
+func test_normal_captain_keeps_taking_the_side_ring() -> void:
+	for mode: int in [0, 1, 2]:
+		for tier: int in [2, 3]:
+			var at := Vector2(6000.0 * tier, 6000.0 * mode)
+			_enemy(at + Vector2(300, 0))
+			var big := _enemy(at + Vector2(300, 110), tier)
+			big.difficulty_mode = mode
+			var b := _count(big)
+			_cast(at, _skill(false))
+			_run(0.5)
+			var early := int(b[0])
+			_run(1.5)
+			var why := "난이도 %d 급 %d" % [mode, tier]
+			assert_int(early).override_failure_message(why).is_greater(0)
+			if mode == 0 and tier == 2:
+				assert_int(b[0]).override_failure_message(why).is_greater(early + 5)
+			else:
+				assert_int(b[0]).override_failure_message(why).is_equal(early)
+			_ring().free()
 			enemies.clear()
 
 
