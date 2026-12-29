@@ -5,8 +5,8 @@ extends RefCounted
 ## 그 전장·난이도에 으뜸 다섯이 있으면 줄 끝에 작은 두루마리 — 그 줄을 누르면 으뜸 다섯을 펼친다 (RecordScroll).
 ## 그 난이도 기록이 아직 없으면: 보통은 예전 기록 줄 (StageCardDrawer.record_line, 옛 저장 = 보통), 위 단계는 비움.
 
-const PX := 19
-const TAG_PX := 16
+const PX := UiStyle.NOTE_PX
+const TAG_PX := UiStyle.NOTE_PX
 ## 표시 먹 (금빛 먹 — 붉은 먹은 적 예고 전용).
 const TAG_INK := Color(0.82, 0.66, 0.3)
 
@@ -14,8 +14,8 @@ const TAG_INK := Color(0.82, 0.66, 0.3)
 ## 누를 자리: 패 글 칸 아래쪽 (오른쪽 도장 칸 앞까지), 손가락 높이 48.
 static func rect(r: Rect2) -> Rect2:
 	r = StageCardDrawer.core(r)
-	var x := r.position.x + r.size.y + 8.0
-	return Rect2(x, r.position.y + 156.0, r.end.x - 150.0 - x, 48.0)
+	var x := r.position.x + StageCardDrawer.TEXT_X
+	return Rect2(x, r.position.y + 170.0, r.end.x - 150.0 - x, 48.0)
 
 
 ## 이 칸에 펼칠 으뜸 다섯이 있나.
@@ -34,17 +34,17 @@ static func line(player: HeroData, stage_id: StringName, level: int) -> String:
 
 
 static func draw(c: CanvasItem, r: Rect2, player: HeroData, stage_id: StringName, level: int) -> void:
-	var at := Vector2(r.position.x + r.size.y + 8.0, r.position.y + 182.0)
+	var at := Vector2(r.position.x + StageCardDrawer.TEXT_X, r.position.y + 200.0)
 	var text := line(player, stage_id, level)
 	if text != "":
-		UiStyle.text(c, UiStyle.BODY_FONT, at, text, PX, Color(UiStyle.GOLD, 0.8), -1, Color(0, 0, 0, 0.6), 3)
+		UiStyle.text(c, UiStyle.BODY_FONT, at, text, PX, Color(UiStyle.GOLD, 0.9), -1, Color(0, 0, 0, 0.6), 3)
 		at.x += UiStyle.BODY_FONT.get_string_size(Loc.t(text), HORIZONTAL_ALIGNMENT_LEFT, -1, PX).x + 12.0
 	var b := RunRecords.best(player.id, stage_id, level) if player else {}
 	for k in [["nofall", "첫 도전"], ["nohit", "안 맞음"]]:
 		if bool(b.get(k[0], false)):
 			at.x += tag(c, at, k[1], TAG_PX) + 10.0
 	if has_board(stage_id, level):
-		scroll_glyph(c, at + Vector2(14.0, -6.0))
+		scroll_glyph(c, at + Vector2(14.0, -8.0))
 
 
 ## 쉬운 말 표시: 금빛 붓글씨 + 붓 밑줄 (at = 글 왼쪽 아래). 그린 너비를 돌려준다.

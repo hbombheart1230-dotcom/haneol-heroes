@@ -10,12 +10,15 @@ extends Control
 signal stage_picked(id: StringName)
 signal change_hero
 
-const CARD_H := 206.0
+const CARD_H := 222.0
 const GAP := 22.0
 const HEAD := Vector2(96, 140)  # 초상 중심
 const HEAD_R := 64.0
 const CHANGE_W := 190.0
-const CHANGE_PX := 30
+const CHANGE_PX := UiStyle.BUTTON_PX
+## 아래 줄 단추 셋 (영웅 고르기·원정·난이도): 화면 아래에서 띄운 높이와 단추 높이.
+const ROW_UP := 156.0
+const ROW_H := 108.0
 ## 원정 보기 "다음 영웅의 전장" 단추 (손가락 닿는 크기: 높이 88 이상, 글 약 32px).
 const NEXT_W := 264.0
 const NEXT_H := 88.0
@@ -23,7 +26,7 @@ const NEXT_PX := 38
 ## 안내 한 줄의 밑줄이 첫 전장 패 위로 뜨는 높이: 패의 금빛 숨 테두리 (밖으로 14px)에 글 아래쪽이 잘리지 않게 (메인 12-24).
 const HINT_UP := 21.0
 ## 원정 단추 아래 한 줄 글자 크기.
-const SUB_PX := 17
+const SUB_PX := UiStyle.NOTE_PX
 
 ## 판을 뛸 영웅 (지금 영웅).
 var hero: HeroData
@@ -157,7 +160,7 @@ func card_rect(i: int) -> Rect2:
 ## 아래 줄 왼쪽 "영웅 고르기" (처음 영웅 고르기 화면과 같은 이름) (원정 보기에서는 "내 전장"). 한 손 엄지 자리, 오른쪽 위 톱니와 겹치지 않게.
 func change_rect() -> Rect2:
 	var vp := _vp()
-	return Rect2(24, vp.y - 150, CHANGE_W, 96)
+	return Rect2(24, vp.y - ROW_UP, CHANGE_W, ROW_H)
 
 
 func head_rect() -> Rect2:
@@ -167,7 +170,7 @@ func head_rect() -> Rect2:
 func expedition_rect() -> Rect2:
 	var vp := _vp()
 	var x := 24.0 + CHANGE_W + 16.0
-	return Rect2(x, vp.y - 150, DifficultyPick.rect(vp).position.x - 16.0 - x, 96)
+	return Rect2(x, vp.y - ROW_UP, DifficultyPick.rect(vp).position.x - 16.0 - x, ROW_H)
 
 
 ## 원정 보기에서 이름 아래, 다음 영웅의 전장으로 넘기는 단추 (초상을 눌러도 같다).
@@ -293,7 +296,7 @@ func _draw() -> void:
 	StageSelectRush.draw(self, vp, _press_what, hero, not expedition)
 	if _notice_left > 0.0:
 		var a := clampf(_notice_left, 0.0, 1.0)
-		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, vp.y - 24), notice, 24, Color(UiStyle.PAPER, a), vp.x)
+		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, vp.y - 15), notice, UiStyle.fit_px(UiStyle.BODY_FONT, notice, UiStyle.BODY_PX, vp.x - 24.0, UiStyle.NOTE_PX), Color(UiStyle.PAPER, a), vp.x)
 
 
 ## 아래 줄 왼쪽 단추 글: 영웅 고르기 화면으로 (원정 보기에서는 내 전장으로).

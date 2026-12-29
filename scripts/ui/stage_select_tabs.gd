@@ -14,11 +14,11 @@ const H := 84.0
 const GAP := 12.0
 const PX := 44
 ## 갈래 단추 아래 끝과 첫 패 사이 (안내 한 줄이 들어간다).
-const OVER := 42.0
+const OVER := 46.0
 ## 가장 낮은 화면(1280)에서 첫 패가 올라갈 수 있는 높이 (초상 아래 끝 212 + 갈래 단추 + 안내 줄 밑).
 const FIELD_TOP := 344.0
 ## 패 자리 아래 끝 = 화면 아래에서 이만큼 위 (난이도 잠김 안내 한 줄이 그 사이에 뜬다).
-const FIELD_BOTTOM := 190.0
+const FIELD_BOTTOM := 200.0
 ## 전장 패가 커질 수 있는 높이.
 const CARD_MAX := 290.0
 ## 켜진 갈래의 바탕 (옻칠에 금빛이 밴다).
@@ -41,7 +41,7 @@ static func side_on(sel: Control) -> bool:
 	return side and shown(sel)
 
 
-## 전장 패 높이: 자리가 넉넉하면 커진다 (원정 보기는 이름 아래 단추가 있어 예전 크기 그대로).
+## 전장 패 높이: 자리가 넉넉하면 커진다 (원정 보기는 이름 아래 단추가 있어 CARD_H 그대로).
 static func card_h(vp: Vector2, n: int, expedition: bool) -> float:
 	if expedition:
 		return StageSelect.CARD_H
@@ -119,8 +119,8 @@ static func draw(s: StageSelect, vp: Vector2) -> void:
 	else:
 		var head := Loc.t("원정 · %s의 전장") % Loc.t(s.view_hero.display_name) if s.expedition else "전장"
 		var px := UiStyle.fit_px(UiStyle.TITLE_FONT, head, 60 if not s.expedition else 48, (minf(room, vp.x) - vp.x * 0.5) * 2.0 - 24.0, 30)  # 영어 제목이 옆 단추에 닿지 않게
-		UiStyle.text(s, UiStyle.TITLE_FONT, Vector2(0, top - 62), head, px, UiStyle.GOLD, vp.x)
-		UiStyle.gold_rule(s, Vector2(vp.x * 0.5, top - 44), minf(vp.x * 0.3, room - vp.x * 0.5))
+		UiStyle.text(s, UiStyle.TITLE_FONT, Vector2(0, top - 70), head, px, UiStyle.GOLD, vp.x)
+		UiStyle.gold_rule(s, Vector2(vp.x * 0.5, top - 53), minf(vp.x * 0.3, room - vp.x * 0.5))
 	if not side_on(s):
 		StageSelectHead.draw_hint(s, Vector2(0, top - StageSelect.HINT_UP), room, vp.x)
 

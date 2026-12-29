@@ -8,8 +8,9 @@ static func shown() -> bool:
 	return TestToggles.enabled()
 
 
-static func rect(vp: Vector2) -> Rect2:
-	return Rect2(vp.x - 260.0, 220.0, 236.0, 72.0)
+## 원정 보기 (own = false)는 패의 길 단추가 없으니 그 자리로 올라간다 (제목과 안 닿게).
+static func rect(vp: Vector2, own: bool = true) -> Rect2:
+	return Rect2(vp.x - 260.0, 220.0 if own else 158.0, 236.0, 72.0)
 
 
 ## 제목 밑줄·안내 줄이 쓸 수 있는 너비: 단추가 그 줄 높이(전장 패 위 top)까지 내려와 있으면 단추 왼쪽까지만, 아니면 화면 너비.
@@ -18,18 +19,18 @@ static func left_of(vp: Vector2, top: float) -> float:
 	return r.position.x - 12.0 if r.end.y > top - 48.0 else vp.x
 
 
-## 순수: 안내 줄 글씨 — 너비에 들어가게 줄인다 (14까지).
+## 순수: 안내 줄 글씨 — 너비에 들어가게 줄인다 (덧글 크기까지).
 static func hint_px(s: String, px: int, width: float) -> int:
 	var got := UiStyle.BODY_FONT.get_string_size(Loc.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
-	return px if got <= width - 16.0 else maxi(int(px * (width - 16.0) / got), 14)
+	return px if got <= width - 16.0 else maxi(int(px * (width - 16.0) / got), UiStyle.NOTE_PX)
 
 
 ## 안내 한 줄: 화면 가운데 (제목과 같은 줄), 그러면 단추에 닿을 때만 단추 왼쪽 칸 가운데.
 static func draw_hint(c: CanvasItem, at: Vector2, s: String, room: float, view_w: float, gold: bool = false) -> void:
-	var px := hint_px(s, 20, room)
+	var px := hint_px(s, UiStyle.BODY_PX, room)
 	var got := UiStyle.BODY_FONT.get_string_size(Loc.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 	var w := view_w if (view_w + got) * 0.5 <= room - 8.0 else room
-	UiStyle.text(c, UiStyle.BODY_FONT, at, s, px, UiStyle.GOLD if gold else Color(UiStyle.PAPER, 0.7), w, Color(0, 0, 0, 0.6), 3)
+	UiStyle.text(c, UiStyle.BODY_FONT, at, s, px, UiStyle.GOLD if gold else Color(UiStyle.PAPER, 0.8), w, Color(0, 0, 0, 0.6), 3)
 
 
 static func label() -> String:
@@ -57,7 +58,7 @@ static func path_label(h: HeroData) -> String:
 static func what_at(pos: Vector2, vp: Vector2, own: bool = true) -> int:
 	if not shown():
 		return -99
-	if rect(vp).has_point(pos):
+	if rect(vp, own).has_point(pos):
 		return -5
 	return -7 if own and BossRush.armed and path_rect(vp).has_point(pos) else -99
 
@@ -70,7 +71,7 @@ static func press_path() -> void:
 static func draw(c: CanvasItem, vp: Vector2, what: int, h: HeroData, own: bool = true) -> void:
 	if not shown():
 		return
-	UiStyle.button(c, rect(vp), label(), 30, what == -5 or BossRush.armed)
+	UiStyle.button(c, rect(vp, own), label(), 30, what == -5 or BossRush.armed)
 	if own and BossRush.armed:
 		var s := path_label(h)
 		UiStyle.button(c, path_rect(vp), s, UiStyle.fit_px(UiStyle.TITLE_FONT, s, 26, path_rect(vp).size.x - 24.0, 18), what == -7)

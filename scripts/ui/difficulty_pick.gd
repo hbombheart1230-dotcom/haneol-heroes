@@ -7,11 +7,10 @@ extends RefCounted
 ## 목록·이름·풀이는 data/difficulty/list.tres. 그림만 여기서 그린다 (붉은 먹은 적 위험 전용이라 쓰지 않음).
 
 const WIDTH := 170.0
-const HEIGHT := 96.0
 
 
 static func rect(vp: Vector2) -> Rect2:
-	return Rect2(vp.x - 24.0 - WIDTH, vp.y - 150.0, WIDTH, HEIGHT)
+	return Rect2(vp.x - 24.0 - WIDTH, vp.y - StageSelect.ROW_UP, WIDTH, StageSelect.ROW_H)
 
 
 ## 단추를 한 번 누름: 이 전장에서 열린 다음 단계로 바꾸고 저장. 바뀐 단계의 id.
@@ -43,23 +42,23 @@ static func draw(c: CanvasItem, r: Rect2, pressed: bool, hero: HeroData = null, 
 	var ink := e.seal_ink.lightened(0.2) if e.level > 0 else UiStyle.GOLD  # 단계마다 테·이름 먹 (어려움 쪽빛, 지옥 숯불, 12-08)
 	UiStyle.press_panel(c, r, pressed, ink)
 	var side := c is Control and "expedition" in c and StageSelectTabs.side_on(c)  # 무한 갈래: 적장 사냥은 늘 보통에서 시작해 저절로 오르니 이 단추는 끝없는 싸움의 것 (12-26)
-	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(r.position.x, r.position.y + 26), "끝없는 싸움 난이도" if side else "난이도", 16 if side else 18,
+	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(r.position.x, r.position.y + 28), "끝없는 싸움 난이도" if side else "난이도", UiStyle.NOTE_PX,
 		Color(UiStyle.PAPER, 0.75), r.size.x, Color(0, 0, 0, 0.6), 3)
-	UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(r.position.x, r.position.y + 60), e.title, 36, ink, r.size.x)
+	UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(r.position.x, r.position.y + 65), e.title, 38, ink, r.size.x)
 	var locked := next_locked(hero, owner, progress)
 	if locked == null:
-		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(r.position.x, r.position.y + 81), "눌러서 바꾼다", 14,
-			Color(UiStyle.PAPER, 0.55), r.size.x, Color(0, 0, 0, 0.6), 2)
+		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(r.position.x, r.position.y + 95), "눌러서 바꾼다", UiStyle.NOTE_PX,
+			Color(UiStyle.PAPER, 0.7), r.size.x, Color(0, 0, 0, 0.6), 2)
 		return
 	# 단추 위에 자물쇠 + "<단계>: <여는 조건>" 한 줄 (단추 폭보다 길어 위로 띄운다)
 	var line := lock_line(locked, progress)
-	var y := r.position.y - 10.0
-	var w := UiStyle.BODY_FONT.get_string_size(Loc.t(line), HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
+	var y := r.position.y - 12.0
+	var w := UiStyle.BODY_FONT.get_string_size(Loc.t(line), HORIZONTAL_ALIGNMENT_LEFT, -1, UiStyle.BODY_PX).x
 	var x := r.end.x - w
-	lock_icon(c, Vector2(x - 16.0, y - 7.0), Color(UiStyle.PAPER, 0.75))
-	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x, y), line, 16, Color(UiStyle.PAPER, 0.75), -1, Color(0, 0, 0, 0.7), 3)
-	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(r.position.x, r.position.y + 81), "눌러서 바꾼다", 14,
-		Color(UiStyle.PAPER, 0.55), r.size.x, Color(0, 0, 0, 0.6), 2)
+	lock_icon(c, Vector2(x - 16.0, y - 9.0), Color(UiStyle.PAPER, 0.75))
+	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x, y), line, UiStyle.BODY_PX, Color(UiStyle.PAPER, 0.8), -1, Color(0, 0, 0, 0.7), 3)
+	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(r.position.x, r.position.y + 95), "눌러서 바꾼다", UiStyle.NOTE_PX,
+		Color(UiStyle.PAPER, 0.7), r.size.x, Color(0, 0, 0, 0.6), 2)
 
 
 ## 닫힌 단계 한 줄: 살 수 있는 사람에게는 "전체판에서 열림", 아직 하나도 못 이겼으면 누를 때와 같은 여는 조건 (StageSelect.press, 12-25).

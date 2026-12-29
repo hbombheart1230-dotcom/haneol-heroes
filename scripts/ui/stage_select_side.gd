@@ -6,9 +6,9 @@ extends RefCounted
 ## 세로 화면은 위아래로, 넓은 화면 (폴드 안쪽)은 나란히. 원정 보기에서는 안 보인다. sel = StageSelect (고리 없게 형 없이 받는다).
 
 const PX := 62
-const BLURB_PX := 27
-const SUB_PX := 24
-const SUB_MIN := 15
+const BLURB_PX := UiStyle.BODY_PX
+const SUB_PX := UiStyle.NOTE_PX
+const SUB_MIN := UiStyle.NOTE_PX
 const PAD := 28.0
 const BTN := Vector2(156.0, 78.0)
 ## 화면 너비가 높이의 이만큼을 넘으면 패를 나란히.
