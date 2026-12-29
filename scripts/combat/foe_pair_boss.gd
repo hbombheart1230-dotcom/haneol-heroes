@@ -5,6 +5,9 @@ extends RefCounted
 ## 대장이 쉬는 때에만 시작한다. 필살·큰 예고·광폭 시작·무력화·물러남 중에는 안 열고, 끼어들면 조용히 거둔다. 적 수·체력은 그대로.
 
 
+const LOOK_EVERY := 0.25
+
+
 static func on(p: FoePairs) -> bool:
 	return not FoeHunt.on() and p.open() and p.sp.difficulty_mode >= p.data.boss_from
 
@@ -18,11 +21,16 @@ static func arrange(p: FoePairs, delta: float) -> void:
 		return
 	if p.with_boss and p.left > 0.0 and p._both():
 		return  # 쉬는 동안은 볼 것이 없다
+	p.look -= delta
+	if p.look > 0.0 and not p._both():  # 짝이 될 옆 적장이 없다: 가끔만 훑는다 (쉼은 흐른다)
+		p.left -= delta
+		return
 	var boss := boss_of(p.sp)
 	if boss == null:
 		return
 	var mate := mate_of(p, boss)
 	if mate == null:
+		p.look = LOOK_EVERY
 		p.herder = null  # 옆 적장이 없는 동안도 쉼은 흐른다
 		p.waiter = null
 		p.left -= delta
@@ -52,7 +60,7 @@ static func boss_of(sp: EnemySpawner) -> Enemy:
 	return null
 
 
-## 몰이가 될 옆 적장: 영웅에게 가장 가까운, 지금 칠 수 있는 적장. 아무도 못 치면 그냥 가장 가까운 적장.
+## 몰이가 될 옆 적장: 영웅에게 가장 가까운, 지금 시작할 수 있는 적장 (block과 같은 잣대: 화면 끝에 걸친 가까운 적장이 할 수 있는 다른 적장을 가로막지 않게). 아무도 못 치면 그냥 가장 가까운 적장.
 static func mate_of(p: FoePairs, boss: Enemy) -> Enemy:
 	var hero := MetaRef.valid(p.sp.target) as Node2D
 	var best: Enemy = null
@@ -62,7 +70,7 @@ static func mate_of(p: FoePairs, boss: Enemy) -> Enemy:
 		if e == null or e == boss or not FoePairs._alive(e) or not FoePairs.fits(e.data) or e.has_meta(EnemyDeathPose.META) or SpawnEntry.rising(e) or e.formation != null:
 			continue
 		var far := e.global_position.distance_to(hero.global_position) if hero else 0.0
-		var s := far + (0.0 if FoePairs._ready_for(e) and far <= reach_of(p, e) and FightSense.on_screen(p.sp, e.global_position) != 0 else 10000.0)
+		var s := far + (0.0 if hero and FoePairs._ready_for(e) and mate_block(p, e, hero) == "" else 10000.0)
 		if s < score:
 			score = s
 			best = e
@@ -72,6 +80,17 @@ static func mate_of(p: FoePairs, boss: Enemy) -> Enemy:
 static func reach_of(p: FoePairs, e: Enemy) -> float:
 	var shot := FoePairs.shot_of(e)
 	return shot.trigger_range if shot else p.data.herd.length
+
+
+## 이 적장이 지금 몰이를 못 하는 까닭 (없으면 "").
+static func mate_block(p: FoePairs, e: Enemy, hero: Node2D) -> String:
+	if e.attack.is_chaining():  # 제 이어치기 사이
+		return "mate_busy"
+	if e.global_position.distance_to(hero.global_position) > minf(reach_of(p, e), p.data.start_range):
+		return "mate_far"
+	if FightSense.on_screen(p.sp, e.global_position, p.data.boss_edge) == 0:  # 화면 끝에 걸친 몰이가 안 보이는 데서 쏘지 않게
+		return "edge"
+	return ""
 
 
 ## 지금 시작해도 되나: 대장이 쉬고, 둘 다 닿고, 다른 적장의 예고가 떠 있지 않다.
@@ -87,14 +106,11 @@ static func block(p: FoePairs) -> String:
 		return "shut"
 	if BossHush.big_tell(boss) or not BossEscort.resting(boss.attack):
 		return "busy"
-	if p.herder.attack.is_chaining():  # 제 이어치기 사이
-		return "mate_busy"
 	if boss.global_position.distance_to(hero.global_position) > p.data.ambush.length * 0.85:
 		return "boss_far"
-	if p.herder.global_position.distance_to(hero.global_position) > reach_of(p, p.herder):
-		return "mate_far"
-	if FightSense.on_screen(p.sp, p.herder.global_position, p.data.boss_edge) == 0:  # 화면 끝에 걸친 몰이가 안 보이는 데서 쏘지 않게
-		return "edge"
+	var why := mate_block(p, p.herder, hero)
+	if why != "":
+		return why
 	if PilsalQuiet.place_danger(p.sp.get_tree()):  # 함포 같은 전장 장치의 예고 위에 얹지 않는다
 		return "place"
 	if BossFarWind.blowing(boss) or BossChaseDash.velocity_of(boss) != Vector2.INF:  # 끄는 바람·쫓아 내닫는 중
@@ -116,7 +132,7 @@ static func herd_for(p: FoePairs) -> EnemyAttackData:
 	var shot := FoePairs.shot_of(p.herder) if p.with_boss else null
 	var d := BossEscort.data_of(p.waiter) if shot else null
 	if d == null:
-		return p._sized(p.data.herd, p.herder)
+		return p.moves.sized(p.data.herd, p.herder)
 	var c := BossEscort.cut(shot, d)
 	c.remove_meta(BossEscort.MINE)
 	c.set_meta(FoePairs.MINE, true)
@@ -125,8 +141,9 @@ static func herd_for(p: FoePairs) -> EnemyAttackData:
 
 ## 대장의 찌르기: 협공의 찌르기 띠 하나뿐 (대장 줄 공격에 붙는 양옆 띠 없음 — 앞의 쓸기를 내닫기로 피한 뒤 걸어서도 비킬 수 있게).
 static func thrust_for(p: FoePairs) -> EnemyAttackData:
-	var c := p._sized(p.data.ambush, p.waiter).duplicate() as EnemyAttackData
+	var c := p.moves.sized(p.data.ambush, p.waiter).duplicate() as EnemyAttackData
 	c.no_lane_flanks = true
+	c.floor_shown = TellShowData.get_default().no_floor(p.waiter.attack.tell_level)  # 지옥: 열두 대장의 이 동작은 내려치기·돌기라 곧은 찌르기로 안 읽힌다 → 이 띠만 바닥에 보인다
 	c.set_meta(FoePairs.MINE, true)
 	return c
 
