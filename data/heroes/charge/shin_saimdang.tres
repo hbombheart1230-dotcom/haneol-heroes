@@ -47,7 +47,6 @@ tint2 = Color(1, 0.8, 0.88, 0.9)
 spin = 1.2
 spin2 = -2.0
 stage_size = PackedFloat32Array(1, 1, 1.22, 1.4)
-stage_pop = 0.5
 stage_pitch_step = 0.12
 spark_vfx = SubResource("Spark")
 full_vfx = SubResource("Full")

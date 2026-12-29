@@ -2,6 +2,8 @@ class_name ChargeMarker
 extends RefCounted
 ## 충전 표시 진행·그리기 (SkillCaster가 부른다). 영웅별 ChargeMarkerData, 없으면 공통 붓 고리.
 
+const GROW := 2.5  ## 칸이 차면 고리가 다음 크기로 커지는 빠르기 (초당 배율: 0.1초 만에)
+
 var data: ChargeMarkerData
 var _spark_cd: float = 0.0
 var _was_full: bool = false
@@ -42,10 +44,9 @@ func tick(delta: float, charging: bool, c: float, pos: Vector2, stage: int = 0, 
 	if stages > 0 and stage > _stage and stage < stages and data:
 		_pulse_left = data.stage_pulse_time
 		_sfx(data.stage_sfx, 1.0 + data.stage_pitch_step * stage)
-		if stage >= 2 and data.stage_pop > 0.0 and data.full_vfx:
-			Feedback.vfx_burst(pop_vfx(data.full_vfx, data.stage_pop), pos, Vector2.UP)
 	_stage = stage
-	_grown = data.stage_size[mini(stage, data.stage_size.size() - 1)] if data and not data.stage_size.is_empty() else 1.0
+	var grown := data.stage_size[mini(stage, data.stage_size.size() - 1)] if data and not data.stage_size.is_empty() else 1.0
+	_grown = move_toward(_grown, grown, delta * GROW) if stage > 0 else grown
 	var became_full := false
 	if data:
 		_spark_cd -= delta
@@ -70,22 +71,6 @@ func tick(delta: float, charging: bool, c: float, pos: Vector2, stage: int = 0, 
 func _sfx(kind: StringName, pitch: float) -> void:
 	if kind != &"" and Feedback.instance:
 		Feedback.instance.play_db(kind, 4.0, pitch)  # 모으기 단계·다 참은 손이 기다리는 신호: 떼에 안 묻히게
-
-
-## 다 찼을 때의 터짐을 k배 크기로 줄인 것 (알갱이는 절반, 그림·색은 그대로).
-static func pop_vfx(d: SkillVfxData, k: float) -> SkillVfxData:
-	var c: SkillVfxData = _pops.get(d.get_instance_id())
-	if c == null:
-		c = d.duplicate() as SkillVfxData
-		c.decal_size *= k
-		c.size *= k
-		c.speed *= k
-		c.count = ceili(c.count * 0.5)
-		_pops[d.get_instance_id()] = c
-	return c
-
-
-static var _pops: Dictionary = {}
 
 
 func stage() -> int:

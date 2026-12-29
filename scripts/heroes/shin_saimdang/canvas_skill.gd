@@ -40,9 +40,8 @@ const MARK_DRY := 2.5  ## 넓게를 고르면 먹 자국의 그림은 이만큼 
 @export var squeeze_hits_base: int = 0
 ## 마디마다 끝난 자리에 남는 먹 자국 시간(초, 0이면 없음): 그 안 적 느림 mark_slow배, 피해 없음.
 @export var mark_by_stage: PackedFloat32Array = PackedFloat32Array()
-## 마디마다 끝을 두른 먹 고리에 안쪽으로 덧긋는 획 수 (굵기로 칸이 갈리게, 사용자 12-29. 비면 0)와 다 모았을 때 마지막 먹 터짐이 한 번 더 오는 초 (0이면 없음). 그림만.
+## 마디마다 끝을 두른 두 겹 먹 고리의 안쪽 겹 크기 (바깥 겹 = 맞는 끝): 작을수록 한 획이 굵게 보인다. 고리 수는 그대로 (사용자 12-29). 비면 0.97.
 @export var rim_by_stage: PackedFloat32Array = PackedFloat32Array()
-@export var final_again: float = 0.0
 @export var mark_slow: float = 0.7
 @export var mark_color: Color = Color(0.2, 0.15, 0.25, 1)
 ## 먹 독 (메인 12-08 방안): 0보다 크면 먹 자국이 0.25초마다 이만큼 피해 (자국 시간 mark_by_stage 동안, 성장·칸 피해 배율 받음).
@@ -141,14 +140,13 @@ func open(ctx: SkillContext, c: float, center: Vector2) -> TrapRun:
 	_with_flair(1, func() -> void: ctx.impact(center, Vector2.ZERO, minf(r, art_max * 0.5), -1.0, center, r))  # 무대 장치(화약통)는 맞는 반경 그대로. 두루마리가 가두는 동안 가운데부터 양옆으로 펼쳐진다 (판정 크기)
 	if ctx.fx and range_rings:
 		ctx.fx.add_ring(center, r, delay + RING_OVER, fx_color)
-		for k in 1 + int(_stage_val(rim_by_stage, c, 0.0)):
-			ctx.fx.add_ring(center, r * (0.97 - 0.045 * k), delay + RING_OVER, Color(Ink.INK, 0.6))
+		ctx.fx.add_ring(center, r * _stage_val(rim_by_stage, c, 0.97), delay + RING_OVER, Color(Ink.INK, 0.6))
 	if hold_rim > 0:
 		CanvasHold.start(ctx, center, r, trapped, hold_for(c), fx_color)
 	var n := hits_for(c)
 	var squeezed := n > 1 and not trapped.is_empty()
 	if squeezed:
-		_squeeze(ctx, trapped, center, r, n, charge_scaling != null and charge_scaling.is_full(c))
+		_squeeze(ctx, trapped, center, r, n)
 	var run := TrapRun.new(self, ctx, trapped, center, r)
 	run.squeezed = squeezed
 	run.mark_time = _stage_val(mark_by_stage, c, 0.0)
@@ -190,7 +188,7 @@ func squeeze_gap(hits: int = -1) -> float:
 	return span / float(n - 1) if is_equal_approx(a, 1.0) else span * (1.0 - a) / (1.0 - pow(a, n - 1))
 
 
-func _squeeze(ctx: SkillContext, trapped: Array[Enemy], center: Vector2, r: float, n: int, full := false) -> void:
+func _squeeze(ctx: SkillContext, trapped: Array[Enemy], center: Vector2, r: float, n: int) -> void:
 	var rake := WaveRake.standalone(ctx, center, squeeze_gap(n))
 	rake.accel = squeeze_accel
 	rake.sfx = &"mat_ink"
@@ -209,14 +207,6 @@ func _squeeze(ctx: SkillContext, trapped: Array[Enemy], center: Vector2, r: floa
 			rake.schedule_fx(t, _beat.bind(ctx, center, r, last))
 			t += gap
 			gap *= squeeze_accel
-		if full and final_again > 0.0 and final_vfx and not CanvasForms.on(self):  # 다 모음: 마지막 먹이 한 번 더 터진다 (변형은 제 마무리가 잇는다)
-			rake.schedule_fx(delay + final_again, func() -> void: _with_flair(1, func() -> void: _burst(final_vfx, center, r)))
-
-
-func _burst(v: SkillVfxData, center: Vector2, r: float) -> void:
-	FxCoverage.cap_k = wide_k()
-	Feedback.vfx_burst(v, center, Vector2.ZERO, vfx_level, r)
-	FxCoverage.cap_k = 1.0
 
 
 ## 한 박자 (화폭 하나에 한 번): 먹 맥박·멈춤·흔들림, 마지막은 터짐·큰 멈춤·국악.

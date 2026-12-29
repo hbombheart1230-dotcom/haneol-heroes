@@ -44,8 +44,7 @@ const NOW := -0.001  ## 이번 틱에 바로 맞는다 (0이면 갈퀴의 시각
 ## 끝 큰 벼락 그림 (27, "확실히 한 방"): 맞는 순간 가운데 기둥으로 끌려드는 곁줄기 수 (0~8), 기둥 굵기 배율. 판정과 무관.
 @export var big_strands: int = 3
 @export var big_thick: float = 1.0
-## 모으기 칸(0~stages)마다 놓자마자의 첫 줄기·마지막 줄기 굵기 배율 (1 = 보통, 끝 큰 벼락은 big_thick이 따로): 칸 차이가 바로 보이게 (사용자 12-29). 그림만.
-@export var first_by_stage: PackedFloat32Array = PackedFloat32Array()
+## 모으기 칸(0~stages)마다 마지막 줄기의 굵기 배율 (1 = 보통, 끝 큰 벼락은 big_thick이 따로, 사용자 12-29). 그림만, 줄기 수는 그대로.
 @export var end_by_stage: PackedFloat32Array = PackedFloat32Array()
 ## 광개토 축 '무게' (메인 12-07): 끝 큰 벼락에 멈칫(초, 멈춤 끈 쪽은 없음)·땅울림 소리.
 @export var last_stop: float = 0.0
@@ -85,7 +84,7 @@ const NOW := -0.001  ## 이번 틱에 바로 맞는다 (0이면 갈퀴의 시각
 
 ## n개 가운데 i번째 줄기의 굵기 배율 (모으기 칸).
 func strike_k(i: int, n: int, charge: float) -> float:
-	return ChargeScaling.pick(end_by_stage if i == n - 1 else first_by_stage, charge_scaling, charge, 1.0) if i == n - 1 or i == 0 else 1.0
+	return ChargeScaling.pick(end_by_stage, charge_scaling, charge, 1.0) if i == n - 1 else 1.0
 
 
 ## 모은 만큼 벼락 수 (charge_scaling이 있으면 그 마디대로 계단, 다 모으면 max_bolts).

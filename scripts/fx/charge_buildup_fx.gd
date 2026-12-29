@@ -13,6 +13,7 @@ var player: Player
 var state: State = State.CHARGE
 var k: float = 0.0
 var stage: int = 0  ## 지금 몇 칸
+var _far := 1.0  ## 지금 칸에 머무는 번개 거리 배율
 var sky_a: float = 0.0
 var _flash_left: float = 0.0
 var _hold_left: float = 0.0
@@ -155,16 +156,17 @@ func _scatter() -> void:
 	if storm == null:
 		return
 	var far := data.stage_reach[mini(stage, data.stage_reach.size() - 1)] if not data.stage_reach.is_empty() else 1.0
+	_far = move_toward(_far, far, data.spark_flicker * ChargeMarker.GROW) if stage > 0 else far
 	for i in strands(k):
 		var way := Vector2.from_angle(VfxRng.f() * TAU)
-		var r := lerpf(data.spark_radius.x, data.spark_radius.y, k) * VfxRng.range_f(0.7, 1.1) * far
+		var r := lerpf(data.spark_radius.x, data.spark_radius.y, k) * VfxRng.range_f(0.7, 1.1) * _far
 		storm.arc(player.global_position + way * r * Vector2(1.0, GwStorm.SQUASH),
 			player.global_position + way * 14.0 + Vector2(0, VfxRng.range_f(-70.0, -20.0)))
 
 
 ## 순수: 한 번에 튀는 줄기 수.
 func strands(ratio: float) -> int:
-	return roundi(lerpf(data.spark_count.x, data.spark_count.y, ratio)) + (data.stage_more[mini(stage, data.stage_more.size() - 1)] if not data.stage_more.is_empty() else 0)
+	return roundi(lerpf(data.spark_count.x, data.spark_count.y, ratio))
 
 
 func _draw() -> void:
