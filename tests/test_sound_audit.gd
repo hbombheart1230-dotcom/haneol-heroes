@@ -230,4 +230,13 @@ func test_yi_every_swing_sound_never_rings() -> void:
 
 ## 큰 명중 확인음은 잇따라 울리지 않는다.
 func test_big_hit_confirm_does_not_chatter() -> void:
-	assert_float(fb.feel.big_hit_sfx_gap).is_greater_equal(0.3)
+	var gaps: Array[float] = []
+	var was := FeedbackAudio.probe
+	FeedbackAudio.probe = func(kind: StringName, gap: float, _p: float, _db: float, _key: bool) -> void:
+		if kind == &"confirm_big":
+			gaps.append(gap)
+	FeedbackAudio._big_frame = -1
+	FeedbackAudio.play_hit(fb, fb.feel.big_hit_damage)
+	FeedbackAudio.probe = was
+	assert_int(gaps.size()).is_equal(1)
+	assert_float(gaps[0]).is_greater_equal(0.3)
