@@ -18,7 +18,8 @@ class Band:
 	var men: Array[Enemy] = []
 	var phase := Phase.GATHER
 	var since := 0.0
-	var seen := 0.0  # 방패병이 마지막으로 움직인 시각 (기절하면 멎는다)
+	var clock := 0.0  # 이 무리의 누군가가 마지막으로 움직인 시각
+	var missed := 0.0  # 다른 이는 움직이는데 앞 방패만 멎어 있던 시간 (모두 같이 멎은 동안은 세지 않는다)
 	var planted := 0
 	var volley := false  # 세운 뒤 뒤의 활·총이 겨눴다
 	var flank := -1.0
@@ -47,11 +48,11 @@ static func tick(e: Enemy, now: float) -> void:
 	var b := band_of(e)
 	if b:
 		if b.shields[0] == e:
-			b.seen = now
+			_seen(b, now)
 			_run(b, now)
-		elif now - b.seen > DATA.mate_after:  # 앞 방패의 제 틱이 멎음 (기절·뜸·얼음): 남은 방패가 잇는다
+		elif _missed(b, now) > DATA.mate_after:  # 앞 방패의 제 틱이 멎음 (기절·뜸·얼음): 남은 방패가 잇는다
 			_lose(b, b.shields[0], now)
-			b.seen = now
+			_seen(b, now)
 			_run(b, now)
 		return
 	var boss := _boss()
@@ -60,6 +61,17 @@ static func tick(e: Enemy, now: float) -> void:
 	elif now >= float(e.get_meta(LOOK, -INF)):
 		e.set_meta(LOOK, now + DATA.look_gap)
 		_form(e, now)
+
+
+static func _seen(b: Band, now: float) -> void:
+	b.clock = now
+	b.missed = 0.0
+
+
+static func _missed(b: Band, now: float) -> float:
+	b.missed += minf(now - b.clock, 0.05)
+	b.clock = now
+	return b.missed
 
 
 static func _boss() -> Enemy:
@@ -106,7 +118,7 @@ static func _form(e: Enemy, now: float) -> void:
 	if mate:
 		b.shields.append(mate)
 	b.since = now
-	b.seen = now
+	_seen(b, now)
 	for o: Enemy in b.shields + b.men:
 		_of[o.get_instance_id()] = b
 		if o.formation or o.brain == null:
@@ -337,7 +349,7 @@ static func velocity_of(e: Enemy) -> Vector2:
 	var i := b.shields.find(e)
 	if i >= 0:
 		return _shield_step(b, e, i, p, pace, now)
-	if now - b.seen > 0.4:  # 방패병이 기절했다 (제 틱이 멎음)
+	if _missed(b, now) > 0.4:  # 방패병이 기절했다 (제 틱이 멎음)
 		_scatter(b, p.global_position, now)
 		return Vector2.ZERO
 	var to := spot_of(b, b.men.find(e)) - e.global_position

@@ -234,3 +234,17 @@ func test_the_mate_takes_over_from_a_stunned_lead() -> void:
 	assert_object(b.shields[0]).is_same(mate)
 	assert_bool(ShieldMarch.bound(g[0])).is_false()
 	assert_bool(ShieldMarch.bound(b.men[0])).is_true()
+
+
+## 모두 같이 멎었다 깨면 (큰 예고의 얼음) 누가 먼저 움직이든 무리는 그대로다.
+func test_everybody_frozen_together_keeps_the_group() -> void:
+	var g := _group("silla_shieldman", 2)
+	g.append(_put("silla_shieldman", Vector2(170, -480), 2))
+	_step(g, 0.6)
+	var b := ShieldMarch.band_of(g[0])
+	assert_int(b.shields.size()).is_equal(2)
+	now += 1.5
+	g.reverse()
+	_step(g, 0.1)
+	assert_int(b.shields.size()).is_equal(2)
+	assert_bool(ShieldMarch.bound(b.men[0])).is_true()
