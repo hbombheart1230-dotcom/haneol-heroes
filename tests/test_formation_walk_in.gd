@@ -225,7 +225,7 @@ func test_members_off_walks_in_even_with_centre_on_screen() -> void:
 	var d := _data()
 	d.stop_range = 100.0
 	var b := _brain(d)
-	b.anchor = r.position + Vector2(60, 60)  # 화면 안 (가장자리 안쪽 30 넘게)
+	b.anchor = r.position + Vector2(60, 160)  # 화면 안 (쏘는 줄이라 몸 가운데까지, 12-29)
 	member.global_position = r.position - Vector2(200, 200)  # 구성원은 밖
 	assert_bool(OffscreenCatchup.hold_ready(get_viewport(), b.anchor)).is_true()
 	assert_bool(b.walk.active(b, hero)).is_true()

@@ -146,7 +146,7 @@ func test_formation_starts_when_most_are_in_view() -> void:
 	d.count = 4
 	d.member = GUNNER
 	d.stop_range = 40.0
-	var b := FormationBrain.new(d, sp, Vector2(v.get_center().x, v.position.y + 80.0), Vector2.DOWN)
+	var b := FormationBrain.new(d, sp, Vector2(v.get_center().x, v.position.y + 160.0), Vector2.DOWN)
 	var all: Array[Enemy] = []
 	for i in 4:
 		var e := _foe(GUNNER, Vector2(v.get_center().x + i * 40.0, v.position.y + (100.0 if i < 2 else -10.0)))
