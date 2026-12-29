@@ -43,6 +43,7 @@ var _snd := PackedStringArray()
 var _held: Array[UpgradeDef] = []
 var _foes := maxi(int(OS.get_environment("HH_SHOT_FOES")), 1) if OS.get_environment("HH_SHOT_FOES") != "" else 5
 var _state := State.new()
+var _near_r := float(OS.get_environment("HH_SHOT_NEAR_R")) if OS.get_environment("HH_SHOT_NEAR_R") != "" else 230.0
 var _eased := 0.0  # 물결을 기다린 초: 6초마다 바라는 적 수를 하나씩 낮춤 (끝내 안 찍히지 않게)
 var _kill := OS.get_environment("HH_SHOT_KILL") == "1"
 var _summon := OS.get_environment("HH_AP_SUMMON") == "1"
@@ -267,7 +268,7 @@ func _start(m: Node) -> void:
 func _framed(m: Node) -> bool:
 	if OS.get_environment("HH_SHOT_NEAR") == "" and OS.get_environment("HH_SHOT_CAST") == "" and OS.get_environment("HH_SHOT_ALLY") == "" and OS.get_environment("HH_SHOT_SUMMON") == "":
 		return true
-	var near := _in_view(m).filter(func(e: Enemy) -> bool: return e.global_position.distance_to(m.player.global_position) < 230.0)
+	var near := _in_view(m).filter(func(e: Enemy) -> bool: return e.global_position.distance_to(m.player.global_position) < _near_r)
 	return Rect2(0.36, 0.38, 0.28, 0.26).has_point(StoreMarks._at(m.player, root)) and near.size() >= maxi(int(OS.get_environment("HH_SHOT_NEAR")) - int(_eased / 6.0), 3)
 
 

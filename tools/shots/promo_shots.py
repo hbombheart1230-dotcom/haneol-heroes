@@ -108,10 +108,10 @@ DUEL = "res://tools/shots/ad_duel.gd"
 RAW_SHOTS = {
     "R1": ("사임당이 오이당의 혀를 피하고 반격", SA, "boss 9 14", "HH_DUEL=frog,HH_SHOT_BUILD=counter.3.3.sweep"),
     "R2": ("광개토가 얼음 거인의 발 구르기를 피하고 낙뢰", ("gwanggaeto", "yodong_402"), "frenzy 9 3", "HH_DUEL=ice,HH_SHOT_BUILD=charge.3.3.focus"),
-    "R3": ("순신 해룡참이 빽빽한 떼를 뚫음", ("yi_sun_sin", SILLA), "waves 8 5", CROWD + "HH_SHOT_BUILD=tap.3.3.sweep,HH_SHOT_CAST=tap,HH_SHOT_CAST_EVERY=2.6"),
-    "R4": ("세종 정음진 다음 성좌진", ("sejong", "four_garrisons_1443"), "waves 8 5", CROWD + "HH_SHOT_BUILD=tap.3.3.sweep-charge.3.3.sweep,HH_SHOT_CAST=tap,HH_SHOT_THEN=charge,HH_SHOT_THEN_GAP=1.4"),
+    "R3": ("순신 해룡참이 빽빽한 떼를 뚫음", ("yi_sun_sin", SILLA), "waves 9 4", CROWD + "HH_AP_DIFFICULTY=hard,HH_SHOT_BUILD=tap.3.3.sweep,HH_SHOT_CAST=tap,HH_SHOT_CAST_EVERY=2.6"),
+    "R4": ("세종 정음진 다음 성좌진", ("sejong", "four_garrisons_1443"), "waves 8 3", CROWD + "HH_SHOT_NEAR_R=380,HH_SHOT_REACH=420,HH_SHOT_BUILD=tap.3.3.sweep-charge.3.3.sweep,HH_SHOT_CAST=tap,HH_SHOT_THEN=charge,HH_SHOT_THEN_GAP=1.4"),
     "R5": ("사임당 화폭 다음 매화", SA, "waves 8 5", CROWD + "HH_SHOT_BUILD=charge.3.3.sweep-counter.3.3.sweep,HH_SHOT_CAST=charge,HH_SHOT_THEN=counter,HH_SHOT_THEN_GAP=1.6"),
-    "R6": ("원정: 세종이 초충도에서 정음진", ("sejong", "chochungdo"), "waves 7 5", CROWD + "HH_SHOT_BUILD=tap.3.3.sweep,HH_SHOT_CAST=tap,HH_SHOT_CAST_EVERY=2.6"),
+    "R6": ("원정: 세종이 초충도에서 정음진", ("sejong", "chochungdo"), "waves 7 3", CROWD + "HH_SHOT_NEAR_R=380,HH_SHOT_REACH=420,HH_SHOT_BUILD=tap.3.3.sweep,HH_SHOT_CAST=tap,HH_SHOT_CAST_EVERY=2.6"),
 }
 
 
