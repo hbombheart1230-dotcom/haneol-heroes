@@ -19,13 +19,14 @@ extends Resource
 @export var tilt_deg: float = -7.0  ## 뱃머리가 위를 보는 기울기
 @export var recoil: Vector3 = Vector3(30, 0.32, 2.0)  ## 쏠 때 뒤로 밀리는 거리(px), 돌아오는 시간(초), 들리는 각도
 @export var leave: Vector2 = Vector2(0.95, 1.5)  ## 뒤로 빠지는 때
-@export var shadow: Color = Color(0.03, 0.04, 0.09, 0.42)  ## 뱃머리 밑에 붙은 그림자
+@export var wood: Color = Color.WHITE  ## 전장마다 나무 빛깔을 조금 다르게 (바닥에 묻히지 않게, 1보다 크면 밝게)
+@export var shadow: Color = Color(0.05, 0.035, 0.025, 0.5)  ## 뱃머리 밑에 붙은 그림자
 @export var shadow_drop: PackedFloat32Array = PackedFloat32Array([0.075, 0.035])  ## 그림자가 내려앉은 거리 (배 높이 몫, 넓은 것 → 붙은 것)
 
 @export_group("땅을 긁는 먼지")
 @export var dust_tex: Texture2D  ## 왼쪽이 굵고 오른쪽으로 흩어지는 흙먼지 획
 @export var dust: Vector3 = Vector3(230, 78, 0.45)  ## 길이·폭(px), 걷히는 시간(초)
-@export var dust_color: Color = Color(0.86, 0.88, 0.9, 0.85)
+@export var dust_color: Color = Color(0.86, 0.79, 0.68, 0.85)
 @export var keel: PackedVector2Array = PackedVector2Array([Vector2(0.95, 0.8), Vector2(0.84, 0.94), Vector2(0.68, 0.985), Vector2(0.5, 0.99)])  ## 그림에서 땅에 닿는 밑동 (0~1)
 
 @export_group("포구")
@@ -39,11 +40,11 @@ extends Resource
 @export var flame_way: float = 0.2  ## 불이 과녁 쪽으로 꺾이는 몫 (0 = 포신 앞으로 곧게)
 @export var hero_clear: float = 130.0  ## 포구가 영웅·적장에서 이만큼(px) 안이면 불·연기를 몸 아래 층에
 @export var soot: Vector3 = Vector3(56, 120, 0.42)  ## 먹 연기 (처음 크기, 다 퍼진 크기 px, 걷히는 시간 초)
-@export var soot_color: Color = Color(0.2, 0.2, 0.26, 0.6)
+@export var soot_color: Color = Color(0.21, 0.19, 0.17, 0.6)
 @export var smoke_core: Rect2 = Rect2(512, 544, 128, 128)  ## 연기 속 흰 덩이 (아군 그림판의 칸)
 @export var smoke_size: float = 200.0
 @export var smoke_life: float = 0.5
-@export var smoke_color: Color = Color(0.96, 0.98, 1.0, 0.76)
+@export var smoke_color: Color = Color(1.06, 0.97, 0.84, 0.76)
 
 @export_group("닿은 자리 (튀는 널조각 + 흙먼지 + 연기)")
 @export var chip_tex: Texture2D  ## 널조각 낱장 (3 × 2칸)

@@ -121,7 +121,7 @@ func ships() -> void:
 		var xf := frame(i, u, kick_of(i, u))
 		for drop in d.shadow_drop:
 			_q.add(xf.translated(Vector2(0, size.y * drop)), box, Rect2(0, 0, 1, 1), d.shadow)
-		_q.add(xf, box, Rect2(0, 0, 1, 1), Color.WHITE)
+		_q.add(xf, box, Rect2(0, 0, 1, 1), d.wood)
 	show.stamps += _q.flush(show._cv, d.tex)
 
 

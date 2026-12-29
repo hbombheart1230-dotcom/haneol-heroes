@@ -61,16 +61,35 @@ func test_map_is_mirrored_past_its_edge_without_paper_band() -> void:
 	add_child(arena)
 	var cam: Camera2D = auto_free(Camera2D.new())
 	add_child(cam)
-	for id in ["yodong_402", "manchuria_395", "silla_relief_400"]:
+	for id in ["yodong_402", "manchuria_395", "silla_relief_400", "chochungdo", "chochungdo2_garden", "myeongnyang_1597", "tsushima_1419"]:
 		var st := load("res://data/stages/%s.tres" % id) as StageTheme
 		arena.apply_theme(st)
 		arena.clamp_camera(cam)
 		assert_bool(arena.fringe.visible).override_failure_message(id).is_false()
-		assert_float(arena.map.rect.end.y + arena.map.spill.y).override_failure_message(id).is_greater_equal(float(cam.limit_bottom) + 50.0)
-		assert_float(arena.map.rect.position.y - arena.map.spill.x).override_failure_message(id).is_less_equal(float(cam.limit_top) + 1.0)
-		assert_float(arena.map.drawn_rect().end.y).is_equal_approx(arena.map.rect.end.y + arena.map.spill.y, 0.01)
 		assert_that(arena.map.rect).is_equal(st.background_rect)  # 지도 자리는 그대로
-	assert_int(arena.map.texture_repeat).is_equal(CanvasItem.TEXTURE_REPEAT_MIRROR)
-	arena.apply_theme(load("res://data/stages/chochungdo.tres") as StageTheme)
+		assert_bool(arena.map.spill == Vector2.ZERO).override_failure_message(id).is_false()
+	arena.apply_theme(load("res://data/stages/hansan_1592.tres") as StageTheme)
 	arena.clamp_camera(cam)
 	assert_that(arena.map.spill).is_equal(Vector2.ZERO)
+
+
+## 그림 지도가 있는 전장은 모두: 카메라가 끝에 붙은 채 흔들리거나 광폭 멈춤으로 옮겨 가도 그림 밖(한지색 줄)이 안 보인다. 한지 띠가 남은 전장도 없다.
+func test_pushed_camera_at_the_edge_never_shows_bare_paper() -> void:
+	var arena: Arena = auto_free(Arena.new())
+	add_child(arena)
+	var cam: Camera2D = auto_free(Camera2D.new())
+	add_child(cam)
+	var far := 255.0  # 가장 멀리 나가는 때: 광폭 멈춤이 걷는 땅 끝에 선 우두머리를 가운데로 (독립 검토 12-29에서 셈). 흔들림·밀림·덫 기울임은 그 안
+	var seen := 0
+	for f in DirAccess.get_files_at("res://data/stages"):
+		var st := load("res://data/stages/" + f.trim_suffix(".remap")) as StageTheme
+		if st == null or st.background_path == "" or not st.background_rect.has_area():
+			continue
+		seen += 1
+		arena.apply_theme(st)
+		arena.clamp_camera(cam)
+		var view := Rect2(cam.limit_left, cam.limit_top, cam.limit_right - cam.limit_left, cam.limit_bottom - cam.limit_top).grow(far)
+		assert_bool(arena.map.drawn_rect().encloses(view)).override_failure_message(f).is_true()
+		assert_bool(arena.fringe.visible).override_failure_message(f).is_false()
+		assert_int(arena.map.texture_repeat).is_equal(CanvasItem.TEXTURE_REPEAT_MIRROR)
+	assert_int(seen).is_equal(12)

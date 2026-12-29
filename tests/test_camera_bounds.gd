@@ -70,9 +70,11 @@ func test_fringe_strip_and_sides() -> void:
 	add_child(arena)
 	var cam: Camera2D = auto_free(Camera2D.new())
 	add_child(cam)
-	arena.apply_theme(load("res://data/stages/chochungdo.tres") as StageTheme)
+	var papered := (load("res://data/stages/chochungdo.tres") as StageTheme).duplicate() as StageTheme
+	papered.map_spill = false  # 비춰 잇지 않는 전장 (지금은 끝없는 싸움 벌판만): 걸을 곳이 지도 끝에 붙으면 한지 띠
+	arena.apply_theme(papered)
 	arena.clamp_camera(cam)
-	assert_bool(arena.fringe.visible and arena.fringe.top).is_true()  # 걸을 곳이 지도 끝에 붙은 무대
+	assert_bool(arena.fringe.visible and arena.fringe.top).is_true()
 	arena.apply_theme(load("res://data/stages/hansan_1592.tres") as StageTheme)
 	arena.clamp_camera(cam)
 	assert_bool(arena.fringe.visible).is_false()  # 여유 있는 무대는 그대로
