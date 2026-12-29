@@ -5,12 +5,15 @@ const DT := 1.0 / 60.0
 const LOG := "res://data/enemies/draw/sejong_saimdang_mid/fg_log.tres"
 
 var player: Player
+var world: Node2D
 var _was: Feedback
 
 
 func before_test() -> void:
 	_was = Feedback.instance
 	Feedback.instance = null
+	world = auto_free(Node2D.new())
+	add_child(world)
 	player = auto_free(Player.new())
 	var h := Health.new()
 	h.name = "Health"
@@ -29,10 +32,12 @@ func after_test() -> void:
 func _lay(hero_at := Vector2(0, 300)) -> LogRollMark:
 	var e: Enemy = preload("res://scenes/enemy.tscn").instantiate()
 	e.data = (load("res://data/enemies/fg_clan_chief.tres") as EnemyData).duplicate()
-	add_child(auto_free(e))
+	world.add_child(e)
 	e.set_physics_process(false)
 	e.target = player
 	player.global_position = hero_at
+	player._hurt_cd = 0.0
+	player._skill_invuln = 0.0
 	e.attack.data = load(LOG)
 	e.attack.state = EnemyAttack.State.READY
 	assert_bool(e.attack.begin_windup(e.global_position, player)).is_true()
@@ -138,7 +143,7 @@ func test_the_picture_is_where_the_hit_is() -> void:
 	for swept in [false, true]:
 		var m := _lay()
 		var f: LogRollFx = null
-		for c in get_children():
+		for c in world.get_children():
 			if c is LogRollFx and (c as LogRollFx).mark == m:
 				f = c
 		assert_object(f).is_not_null()

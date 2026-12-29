@@ -27,6 +27,8 @@ func contains(p: Vector2) -> bool:
 
 ## 주인 공격이 칠 때: 이제부터 구른다.
 func _strike() -> void:
+	if rolling:
+		return
 	if _must_hidden:
 		struck = true
 		return
