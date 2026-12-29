@@ -1,6 +1,6 @@
 class_name ShotTurns
 extends RefCounted
-## 대형 밖에서 저 혼자 쏘는 졸병의 차례 (12-29, 어려움부터): 명량 해골 자객이 어려움에서 제멋대로 맞은 58번 가운데 32번이었다.
+## 대형 밖에서 저 혼자 쏘는 졸병의 차례 (12-29, 어려움부터 · 37 보통도 둘까지): 명량 해골 자객이 어려움에서 제멋대로 맞은 58번 가운데 32번이었다.
 ## 까닭: 졸병 무리(GruntSquads)는 근접만 받고, 이 적은 대형 자료도 없어 저마다 쿨다운이 차는 대로 사방에서 쏘았다.
 ## 이제 같은 쪽에 선 셋까지 한순간에 함께 겨누고, 다음 묶음은 shot_gap초 뒤에 뜬다 (다른 쪽은 그때). 수·피해·예고 시간은 그대로.
 ## 새 묶음은 가장 오래 기다린 적이 연다 (세 방향에 서면 하나가 영영 못 쏘던 것, 독립 검토). 그가 다른 까닭으로 못 쏘면 OWN초 뒤엔 아무나.
@@ -33,7 +33,7 @@ static func reset() -> void:
 	_count = 0
 
 
-## 이 차례를 받는 적: 어려움부터, 대형에 들지 않은 쏘는 졸병. 정예·대장·큰 몸, 일제 사격(volley), 북 박자에 쏘는 적은 제 규칙대로.
+## 이 차례를 받는 적 (난이도 TellTurnData.shot_from부터): 대형에 들지 않은 쏘는 졸병. 정예·대장·큰 몸, 일제 사격(volley), 북 박자에 쏘는 적은 제 규칙대로.
 static func takes(e: Enemy, d: TellTurnData) -> bool:
 	return e.difficulty_mode >= d.shot_from and e.formation == null and e.attack.is_shoot() and not e.attack.data.volley \
 			and not e.attack.beat_hold.is_valid() and e != free and not CommanderSpacing.is_big(e)
@@ -45,7 +45,7 @@ static func ask(e: Enemy, p: Player, d: TellTurnData, now: float) -> Say:
 	var gap := d.at(d.shot_gap, e.difficulty_mode)
 	if past < 0.0 or past >= gap:
 		return Say.HOLD if past >= 0.0 and past < gap + OWN and _older(e.get_instance_id(), now) else Say.OPEN
-	if past <= d.shot_join and _count < d.shot_most and absf(_dir.angle_to(_from(e, p))) <= deg_to_rad(d.shot_side_deg):
+	if past <= d.shot_join and _count < d.shot_most[clampi(e.difficulty_mode, 0, d.shot_most.size() - 1)] and absf(_dir.angle_to(_from(e, p))) <= deg_to_rad(d.shot_side_deg):
 		return Say.JOIN
 	return Say.HOLD
 

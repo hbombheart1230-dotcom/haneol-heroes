@@ -28,10 +28,11 @@ extends Resource
 @export var wait_step: float = 0.38
 
 ## 대형 밖에서 쏘는 졸병의 차례 (ShotTurns): 이 난이도부터 · 묶음 사이(초, 난이도별) · 함께 겨누는 창(초) · 한 묶음에 몇 · 같은 쪽으로 치는 각도.
-@export var shot_from: int = 1
-@export var shot_gap: PackedFloat32Array = PackedFloat32Array([0.0, 1.5, 1.2])
+## 보통도 받는다 (37): 화면 밖 궁수가 걸어 들어와 서면서 경복궁 보통 대장전의 화살이 늘었다. 보통은 둘까지, 가장 길게 쉰다. 예전처럼 = 1.
+@export var shot_from: int = 0
+@export var shot_gap: PackedFloat32Array = PackedFloat32Array([2.0, 1.5, 1.2])
 @export var shot_join: float = 0.15
-@export var shot_most: int = 3
+@export var shot_most: PackedInt32Array = PackedInt32Array([2, 3, 3])
 @export var shot_side_deg: float = 50.0
 
 

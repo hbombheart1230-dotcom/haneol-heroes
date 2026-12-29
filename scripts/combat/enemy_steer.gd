@@ -40,7 +40,7 @@ static func chase(e: Enemy, neighbors: Array) -> Vector2:
 		var keep := e.data.preferred_range + StageSmarts.ranged_keep_add()  # 전장 똑똑함: 활 진형 거리 지키기
 		if d < keep - RANGE_BAND:
 			dir = Vector2.ZERO if OffscreenCatchup.hold_edge(e, -dir) else -dir
-		elif d <= keep + RANGE_BAND:
+		elif d <= maxf(keep + RANGE_BAND, PocketGuard.far_stand(e)):
 			dir = Vector2.ZERO
 	if e.brain:
 		dir = e.brain.steer(dir, to_target.length())

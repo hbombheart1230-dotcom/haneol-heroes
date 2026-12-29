@@ -225,3 +225,22 @@ func test_line_that_walked_in_really_shoots() -> void:
 		assert_int(began.size()).override_failure_message("%s에서 온 줄: 쏜 사람 %d/4" % [side[1], began.size()]).is_greater(2)
 		for e in all:
 			e.free()
+
+
+## 보통 (37): 화면 안에 든 궁수는 사거리 바로 안에서 서고 (예전엔 360px까지 다가왔다), 거기서 쏠 수 있다. 어려움은 그대로, 화면 밖이면 보통도 걸어 들어온다.
+func test_normal_archer_stands_far_but_in_range() -> void:
+	var v := _view()
+	var far: float = ARCHER.attack.trigger_range - Enemy.ai_data().shot_far_stand[0]
+	hero.global_position = Vector2(v.position.x + 60.0, v.get_center().y)
+	var e := _foe(ARCHER, hero.global_position + Vector2(far - 2.0, 0))
+	assert_bool(PocketGuard.must_come(e)).is_false()
+	e.difficulty_mode = 0
+	assert_vector(EnemySteer.chase(e, [])).is_equal(Vector2.ZERO)
+	assert_bool(e.attack.begin_windup(e.global_position, hero)).is_true()
+	e.attack.cancel()
+	e.difficulty_mode = 1
+	assert_float(EnemySteer.chase(e, []).x).is_less(-10.0)
+	e.difficulty_mode = 0
+	e.global_position = Vector2(v.end.x + 5.0, hero.global_position.y)
+	hero.global_position.x = v.end.x - far + 20.0
+	assert_float(EnemySteer.chase(e, []).x).is_less(-10.0)

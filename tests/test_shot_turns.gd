@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 대형 밖에서 쏘는 졸병의 차례 (ShotTurns, 12-29): 어려움부터 같은 쪽 셋까지 함께, 다음 묶음은 쉼 뒤에. 보통은 그대로.
+## 대형 밖에서 쏘는 졸병의 차례 (ShotTurns, 12-29): 어려움부터 같은 쪽 셋까지 함께, 다음 묶음은 쉼 뒤에. 보통도 받되 둘까지 (37).
 
 const ENEMY := preload("res://scenes/enemy.tscn")
 
@@ -77,11 +77,24 @@ func test_asking_writes_nothing() -> void:
 	assert_bool(a.has_meta(ShotTurns.META)).is_false()
 
 
-func test_normal_is_untouched() -> void:
+## 보통 (37, 경복궁 대장전 화살): 둘까지 함께, 셋째와 맞은쪽은 쉼 뒤에. 켜는 난이도를 올리면 예전처럼 저마다 쏜다.
+func test_normal_shoots_two_at_most() -> void:
 	var a := _ninja(Vector2(200, 0), 0)
-	assert_bool(ShotTurns.takes(a, TellTurn.data())).is_false()
+	var b := _ninja(Vector2(190, 60), 0)
+	var c := _ninja(Vector2(190, -60), 0)
+	var far := _ninja(Vector2(-200, 0), 0)
 	_shoot(a)
-	assert_bool(a.has_meta(ShotTurns.META)).is_false()
+	_shoot(b)
+	assert_bool(TellTurn.holds(c)).is_true()
+	a.attack.cancel()
+	b.attack.cancel()
+	_now += TellTurn.data().shot_gap[0] - 0.05
+	assert_bool(TellTurn.holds(far)).override_failure_message("쉼이 끝나기 앞").is_true()
+	_now += 0.06
+	_shoot(far)
+	var off := TellTurn.data().duplicate() as TellTurnData
+	off.shot_from = 1
+	assert_bool(ShotTurns.takes(a, off)).is_false()
 
 
 ## 뿌리: 대형 자료도 일제 사격 표시도 없이 쏘는 졸병은 모두 이 차례를 받는다.
@@ -98,7 +111,7 @@ func test_every_lone_shooter_takes_turns() -> void:
 
 ## 세 방향에 하나씩, 또는 한쪽에 일곱: 아무도 영영 못 쏘지 않는다 (독립 검토 12-29).
 func test_nobody_waits_forever() -> void:
-	for mode in [1, 2]:
+	for mode in [0, 1, 2]:
 		for many: Array in [[Vector2(200, 0), Vector2(-100, 173), Vector2(-100, -173)], range(7).map(func(i: int) -> Vector2: return Vector2(200, i * 12 - 36))]:
 			CommanderMoves.reset()
 			EnemyAttack.active_windups = 0

@@ -205,6 +205,14 @@ static func must_come(e: Enemy) -> bool:
 	return e.formation == null and body_in_view(e) and not _in(feet_rect(e), e.global_position) and OffscreenCatchup.eligible(e)
 
 
+## 걸어 들어온 쏘는 졸병이 설 수 있는 가장 먼 거리 (EnemySteer.chase, 37): 몸이 화면 안이면 사거리 바로 안. 0 = 제 preferred_range대로.
+static func far_stand(e: Enemy) -> float:
+	var short: float = Enemy.ai_data().shot_far_stand[clampi(e.difficulty_mode, 0, 2)]
+	if short < 0.0 or e.formation != null or not body_in_view(e) or not _in(feet_rect(e), e.global_position):
+		return 0.0
+	return e.attack.data.trigger_range - short
+
+
 ## 쏘는 졸병이 이번 틱 걸을 방향 (EnemySteer.chase): 밖이면 서지 않고 가장 가까운 화면 안 자리로 (걸을 수 없는 자리면 영웅 쪽으로).
 ## extra만큼 더 안쪽까지 들어오면 dir 그대로, 다만 물러나는 걸음이 화면 밖으로 이어지면 선다 (들어왔다 나갔다 떨지 않게).
 static func way_in(e: Enemy, dir: Vector2) -> Vector2:
