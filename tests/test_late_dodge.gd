@@ -340,8 +340,8 @@ func test_real_clock_with_the_real_hit_stop() -> void:
 ## 그린 칸 n개: 게임 시각을 칸 길이만큼 민다.
 func _film(n: int, fps: int) -> void:
 	for i in n:
-		GameTime.film_ms += roundi(1000.0 / fps)
 		await get_tree().process_frame
+		GameTime.film_ms += roundi(1000.0 / fps)  # 이 칸의 FightClock이 돌기 전
 
 
 func test_pause_does_not_eat_or_stretch_the_hand_clock() -> void:
