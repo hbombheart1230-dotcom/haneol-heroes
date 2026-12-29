@@ -44,6 +44,10 @@ func test_a_missed_chain_stays_inside_the_band() -> void:
 				var free := ceili(pts.size() * 0.25) if i < 15 else 0
 				for k in range(free, pts.size()):
 					assert_float(_off(pts[k], e.global_position, dir)).override_failure_message("%s %s° %d틀 %d점" % [hook.resource_name, deg, i, k]).is_less_equal(half)
+				for p in pts:  # 띠의 먼 끝을 지나치지 않는다
+					assert_float((p - e.attack.charge_end()).dot(dir)).is_less_equal(1.0)
+				for k in range(1, pts.size() if i >= 15 else 0):  # 접히지 않고 곧게 눕는다
+					assert_float((pts[k] - pts[k - 1]).dot(dir)).is_greater(0.0)
 			v.free()
 
 
