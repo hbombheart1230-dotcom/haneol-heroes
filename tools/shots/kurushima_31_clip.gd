@@ -5,7 +5,9 @@ extends SceneTree
 ## godot --path . --resolution 540x960 --fixed-fps 60 -s res://tools/shots/kurushima_31_clip.gd -- <out> <far|aside|chain|tide> <mode 0|1|2> [초]
 ## 줄: K31 t <초> dist <px> state <수 이름/상태> wind <0|1> draws <n> · K31_SUM shots draws_avg draws_max ok fail
 
-const STEP := 2
+const Clean := preload("res://tools/shots/promo_state.gd")  # 광고: HH_SHOT_CLEAN=1이면 글 없이 당겨, 모든 틀을 clip.mp4로
+
+var STEP := 1 if Clean.clean_on() else 2
 
 
 func _initialize() -> void:
@@ -23,6 +25,10 @@ func _run() -> void:
 	SkillGrowthData.mode = mode
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d_%d.cfg" % [OS.get_process_id(), Time.get_ticks_usec()]
 	seed(5)
+	if Clean.clean_on():
+		(load("res://tools/shots/promo_clock.gd") as GDScript).call("apply")
+		(load("res://tools/shots/store_look.gd") as GDScript).call("apply")
+		physics_frame.connect(func() -> void: GameTime.film_ms += 1000 / 60 + (1 if Engine.get_physics_frames() % 3 else 0))
 	var main: Node = await ShotStage.open(self, &"myeongnyang_1597", &"yi_sun_sin")
 	for i in 240:
 		await process_frame
@@ -60,6 +66,7 @@ func _run() -> void:
 		bb.left = 0.0
 	player.global_position = at
 	e.attack.hold_left = 0.0
+	Clean.clean(main)
 	var n := 0
 	var times := PackedStringArray()  # 인코딩 약속 (encode_frames.py): 장마다 지난 ms
 	var s := 0.0
@@ -98,8 +105,12 @@ func _run() -> void:
 		var draws := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 		s += draws
 		m = maxi(m, draws)
+		Clean.hush(main)
 		if f % STEP == 0:
-			root.get_texture().get_image().save_png("%s/f_%03d.png" % [out, n])
+			if Clean.clean_on():
+				root.get_texture().get_image().save_jpg("%s/f_%04d.jpg" % [out, n], 0.95)
+			else:
+				root.get_texture().get_image().save_png("%s/f_%03d.png" % [out, n])
 			times.append("%d K31" % (n * STEP * 1000 / 60))
 			n += 1
 		if f % 10 == 0:
@@ -108,6 +119,11 @@ func _run() -> void:
 	var tf := FileAccess.open(out + "/times.txt", FileAccess.WRITE)
 	tf.store_string("\n".join(times) + "\n")
 	tf.close()
+	if Clean.clean_on():
+		var rc := OS.execute("ffmpeg", ["-v", "error", "-y", "-framerate", "60", "-i", out + "/f_%04d.jpg", "-vf", "scale=out_range=tv,format=yuv420p", "-c:v", "libx264", "-crf", "16", out + "/clip.mp4"])
+		for x in DirAccess.get_files_at(out):
+			if rc == 0 and x.ends_with(".jpg"):
+				DirAccess.remove_absolute(out + "/" + x)
 	quit()
 
 

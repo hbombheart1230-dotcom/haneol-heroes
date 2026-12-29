@@ -127,3 +127,37 @@ func _face(p: Player, caster: SkillCaster, foes: Array) -> void:
 	caster.aim.active = true
 	caster.aim.dir = dir
 	_aim_left = 0.3
+
+
+## 광고 촬영: HH_SHOT_CLEAN=1 = 화면 글씨·숫자·단추를 모두 끔 (HUD는 가려질 뿐 돈다), HH_SHOT_ZOOM=1.5 = 평소 카메라의 몇 배로 당김.
+const HIDE := ["EnemyBars", "HeroHpBar"]
+
+
+static func clean_on() -> bool:
+	return OS.get_environment("HH_SHOT_CLEAN") == "1"
+
+
+## 찍기 시작하는 순간 한 번.
+static func clean(m: Node) -> void:
+	if not clean_on():
+		return
+	var z := OS.get_environment("HH_SHOT_ZOOM")
+	var cam := m.get_node("Player").get_node_or_null("Camera2D") as Camera2D
+	if cam and z != "":
+		cam.zoom *= float(z)
+		cam.set_meta(&"base_zoom", cam.zoom)  # 마무리 줌이 여기로 돌아온다
+	hush(m)
+	print("[promo] clean zoom %s" % (str(cam.zoom) if cam else "-"))
+
+
+## 매 틱: 새로 생긴 글 층도 끈다 (어둠·비네트 층은 둔다).
+static func hush(m: Node) -> void:
+	if not clean_on():
+		return
+	(m.get_node("HUD") as CanvasLayer).visible = false
+	for n: String in HIDE:
+		var c := m.get_node_or_null(n) as CanvasItem
+		if c:
+			c.visible = false
+	for l in m.find_children("*", "SkillCutin", true, false):
+		(l as CanvasLayer).visible = false

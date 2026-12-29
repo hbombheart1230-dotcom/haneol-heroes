@@ -155,6 +155,7 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 	if not _rec:
 		_wait_for(m, bot)
 	else:
+		State.hush(m)
 		var b := _boss(m)
 		if b and _kill and _state.fired and not _guarded(b):  # 정한 기술이 나가면 그 한 방에 쓰러진다 (광폭 뒤에만 쓰러질 수 있어 모드는 frenzy)
 			b.health.current = 1
@@ -247,6 +248,7 @@ func _pick_later(sc: SealChoice) -> void:
 func _start(m: Node) -> void:
 	if not _mode in ["cards", "major"]:
 		_state.begin(m)
+	State.clean(m)
 	_rec = true
 	K = 1
 	Engine.physics_ticks_per_second = 60
