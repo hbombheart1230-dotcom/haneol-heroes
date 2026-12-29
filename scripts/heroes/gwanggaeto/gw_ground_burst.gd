@@ -3,12 +3,13 @@ extends Node2D
 ## 금에서 터져 나오는 흙 (37, 사용자 "땅 솟아오르는건 아직도 영 이상하다"): 땅은 들어올리지 않는다. 벌어진 금에서 흙과 돌이
 ## 붓 획처럼 치솟았다가 끝부터 부서져 떨어진다. 색은 그 자리 바닥색 (gw_ground_burst). 그물 하나, 그리기 하나, 몸 아래 층. 그림뿐, 판정은 부르는 쪽.
 ## bunch = 솟는 바위: 적의 발밑에서 다섯 획, 하나만 높고 굵게 · along = 짝패 무너지는 땅: 판정의 판마다 두 획씩, 그 판이 때리는 때에 낮게, 마지막 박자의 큰 획 둘만 적의 머리 위로.
+## rolling = 번지는 땅: 피해가 지나는 때에 안에서 밖으로 두 줄, 바깥 줄이 높다.
 ## 획은 셀 수 있을 만큼만 (메인 12-29 "디테일"): 금 · 옥새 · 먼지의 모습과 양은 그대로 둔다.
 
 const SHADER := preload("res://shaders/gw_ground_burst.gdshader")
 const HIGH := 400.0  ## 색에 담는 키 · 너비 · 때의 끝 (셰이더의 HIGH · WIDE · LATE)
 const WIDE := 130.0
-const LATE := 0.4
+const LATE := 0.8
 const STEPS := 7     ## 획 하나의 마디
 const GONE := 0.48   ## 다 부서지는 때 (초)
 ## 솟는 바위의 다발 [뿌리의 옆 몫, 키 몫, 너비 px, 기울기 (라디안, + = 큰 획이 서는 쪽)]: 하나가 높고, 나머지는 저마다 다르다. 뒤엣것부터.
@@ -20,6 +21,8 @@ const LOW := 150.0   ## 짝패: 획의 키와 너비 (px)
 const BROAD := 80.0
 const BEAT_SIZE: Array[float] = [0.8, 0.95, 1.15]  ## 박자마다 커진다 (판정의 판과 같은 차례)
 const LAST := Vector2(330.0, 118.0)  ## 마지막 박자의 두 판: 큰 획 하나씩만 적의 머리 위로 (키, 너비 px)
+const ROWS: Array[Vector4] = [Vector4(4.0, 0.6, 170.0, 88.0), Vector4(7.0, 0.86, 235.0, 104.0)]  ## 번지는 땅의 두 줄 (획 수, 닿는 끝의 몫, 키, 너비 px): 모두 열하나
+const LEAD := 0.05   ## 피해보다 이만큼 (초) 먼저 터져, 맞는 순간 거의 다 솟아 있다
 
 var life := GONE + 0.1
 var _t := 0.0
@@ -66,11 +69,39 @@ static func bunch_strokes(tall: float, hold: float, side: float, seed: int) -> A
 static func along(fx: Node, ground: GwQuakeGround, at: Vector2, plates: Array[BrokenGround.Plate]) -> GwGroundBurst:
 	if ground == null:
 		return null
-	var g := _make(mesh(field_strokes(ground.reach, at - ground.center, plates, VfxRng.i()), true), fx, ground.center)
+	return _on(ground, fx, field_strokes(ground.reach, at - ground.center, plates, VfxRng.i()), BrokenGround.WAVE)
+
+
+## 번지는 땅: ground의 금에서 안에서 밖으로 한 줄씩. time = 피해가 닿는 끝까지 가는 초, seal = 옥새가 누른 네모 (가운데에서의 px): 거기서는 안 터진다.
+static func rolling(fx: Node, ground: GwQuakeGround, time: float, seal: Rect2) -> GwGroundBurst:
+	return _on(ground, fx, row_strokes(ground.reach, time, seal, VfxRng.i()), time) if ground else null
+
+
+static func row_strokes(reach: float, time: float, seal: Rect2, seed: int) -> Array[Stroke]:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed
+	var out: Array[Stroke] = []
+	var turn := rng.randf() * TAU
+	for row in ROWS:
+		for i in int(row.x):
+			var way := Vector2.from_angle(turn + TAU * (i + rng.randf_range(-0.22, 0.22)) / row.x)
+			var far := reach * row.y * rng.randf_range(0.94, 1.04)
+			while seal.grow(12.0).has_point(way * far) and far < reach * 0.92:
+				far += 8.0
+			var big := rng.randf_range(0.82, 1.08)
+			out.append(Stroke.new(way * far, row.z * big, row.w * big, way.x * 0.5 + rng.randf_range(-0.12, 0.12), maxf(time * far / reach - LEAD, 0.0), rng.randf_range(0.0, 0.2)))
+		turn += 0.5
+	out.sort_custom(func(a: Stroke, b: Stroke) -> bool: return a.root.y < b.root.y)  # 먼 것부터
+	return out
+
+
+## 갈라진 땅 위, 그 땅의 금에 뿌리를 두고. late = 마지막 획이 나오는 때 (초).
+static func _on(ground: GwQuakeGround, fx: Node, strokes: Array[Stroke], late: float) -> GwGroundBurst:
+	var g := _make(mesh(strokes, true), fx, ground.center)
 	var m := ground.material as ShaderMaterial
 	for k: String in ["seed", "loose"]:
 		g._mat.set_shader_parameter(k, m.get_shader_parameter(k))
-	g.life = BrokenGround.WAVE + GONE + 0.1
+	g.life = late + GONE + 0.1
 	ground.get_parent().add_child(g)
 	g.z_as_relative = ground.z_as_relative
 	g.z_index = ground.z_index
