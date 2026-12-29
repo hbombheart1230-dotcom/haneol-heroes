@@ -2,6 +2,6 @@ All four heroes are now yours to pick from the start.
 
 - Forms: collect every Talisman for a Skill, then choose one of two Forms. Sweep the crowd, or strike one foe?
 - Pairs: new Talismans that link two Skills, two for each hero.
-- Ally support: all twelve scenes are redrawn and now fell every grunt on screen.
+- Ally support: all twelve scenes are redrawn and now take down every grunt on screen.
 - Warlord Hunt: one unbroken run from Normal to Hard to Hell.
 - Talismans: clearer art and wording, so you can choose faster.
