@@ -100,3 +100,28 @@ func test_every_leap_attack_shrinks_its_shadow() -> void:
 		e.attack._timer = 0.01
 		assert_float(EnemyLeap.grow_k(e)).override_failure_message(id).is_greater(0.95)
 		EnemyLeap.live = 0
+
+
+## 뛰기 시계가 멈추는 기절 동안에는 눌린 채·짙은 그림자로 굳지 않는다.
+func test_stun_does_not_freeze_the_press() -> void:
+	var e := _enemy("cc_grasshopper")
+	e.brain._hop_cd = 0.02
+	assert_float(JumpLook.press(e)).is_equal(1.0)
+	e._stun_left = 1.0
+	assert_float(JumpLook.press(e)).is_equal(0.0)
+	e.brain._hopped = true
+	e.brain._hop_cd = e.brain.beh.hop_interval
+	EnemySprite.pose(e, 0.0)
+	assert_float(e.air_on).is_equal(0.0)
+	e._stun_left = 0.0
+	assert_float(JumpLook.press(e)).is_equal(1.0)
+
+
+## 제자리에 머무는 거인(hop_stop 안)은 뛰지 않으니 눌리지도 않는다.
+func test_no_press_when_no_hop_follows() -> void:
+	var e := _enemy("cc_frog")
+	e.brain._hop_cd = 0.02
+	player.global_position = Vector2(0, 100)
+	assert_float(JumpLook.press(e)).is_equal(0.0)
+	player.global_position = Vector2(0, 600)
+	assert_float(JumpLook.press(e)).is_equal(1.0)

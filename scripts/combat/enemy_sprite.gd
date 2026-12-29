@@ -256,7 +256,7 @@ static func pose(e: Enemy, shake_px: float) -> void:
 	size *= float(roar[1])
 	size *= AirLook.body_scale(e)  # 띄워진 몸: 높이 따라 살짝 크게 (20.9 '위로 띄워야지')
 	var up := JumpLook.height(e)
-	var air := JumpLook.rise(up)  # 뛰어 뜬 몸: 조금 크게, 땅 그림자는 작고 옅게 (사용자 12-29)
+	var air := JumpLook.rise(up) if not AirJuggle.flying(e) else 0.0  # 뛰어 뜬 몸: 조금 크게, 땅 그림자는 작고 옅게 (사용자 12-29)
 	JumpLook.track(e, air, up)
 	size *= JumpLook.body_scale(air)
 	var presence := BossDuelPresence.step(e, e.get_physics_process_delta_time())  # 맞서는 장수: 간판 쓸기 예고·체크 동안 그림만 크게
