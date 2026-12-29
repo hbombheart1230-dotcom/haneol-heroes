@@ -39,6 +39,8 @@ var by: Player = null
 ## 영웅별 탄 그림 (오른쪽 = 진행 방향)과 길이·두께(px). 비면 먹 획.
 @export var art: Texture2D
 @export var art_size: Vector2 = Vector2(96, 36)
+## 그림 길이 가운데 판정 자리 앞으로 나가는 몫 (길게 늘려도 앞 끝이 맞는 자리를 넘지 않게).
+@export var art_front: float = 0.4
 ## 뒤 자취 자취 색과 길이(px). 길이 0이면 없음.
 @export var trail_color: Color = Color(0.3, 0.55, 0.9, 0.6)
 @export var trail_len: float = 0.0
@@ -270,7 +272,7 @@ func _draw() -> void:
 		if art_sheet:
 			var f := VfxSheets.frame_at(art_sheet, art_sheet_grid.x, art_sheet_grid.y, art_sheet_count, art_sheet_fps, _age, true)
 			tex = f if f else tex
-		var rect := Rect2(-art_size.x * 0.6, -art_size.y * 0.5, art_size.x, art_size.y)
+		var rect := Rect2(-art_size.x * (1.0 - art_front), -art_size.y * 0.5, art_size.x, art_size.y)
 		var back := back_alpha if crest_reach > 0.0 or hit_body.has_area() else 1.0  # 뒤 날·잔상은 흐리게
 		var main_a := back_alpha if crest_reach > 0.0 else 1.0  # 판정 = 몸통이면 몸통은 또렷이
 		for g in range(ghosts, 0, -1):  # 잔상: 뒤로 갈수록 옅고 가늘게

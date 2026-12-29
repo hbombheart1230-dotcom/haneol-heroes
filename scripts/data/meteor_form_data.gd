@@ -18,7 +18,7 @@ const PATH := "res://data/vfx/meteor_forms.tres"
 @export var rain_scatter: float = 0.07
 @export var rain_fall: float = 0.24
 @export var rain_glow: float = 0.42
-## 떨어지기 시작하는 자리 (목표 기준 px), 유성 크기, 터짐 크기, 꼬리 굵기 (px), 꼬리가 끌리는 시간 (초).
+## 떨어지기 시작하는 자리 (목표 기준 px), 유성 크기, 터짐 크기 (눈에 보이는 반지름은 이것의 0.43배: 맞는 반경 rain_radius에 맞춘다), 꼬리 굵기 (px), 꼬리가 끌리는 시간 (초).
 @export var rain_from: Vector2 = Vector2(170, -330)
 @export var rain_px: float = 120.0
 @export var rain_land_px: float = 230.0

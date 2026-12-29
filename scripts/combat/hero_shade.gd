@@ -3,15 +3,17 @@ extends ShadowMirror
 ## 순신의 분신 (32, 파도격 몰아치기 '되짚어 베기'): 영웅이 내닫기를 시작한 자리에 푸른 몸이 나타나 지나온 길을 달려 영웅을 앞질러 가고,
 ## 물길 앞쪽 가장 센 적 앞에서 한 숨 쉰 뒤 초승달 한 획으로 크게 한 번 벤다. 옅어져 사라진다.
 ## 명량 그림자 사본(ShadowMirror)의 몸 적기를 빌려 쓰되 (_snap) 영웅 뒤를 따르지 않는다: 영웅과 겹치지 않고, 적의 검은 먹 그림자와 갈리게 밝은 푸른 몸 + 물빛 붓 테.
-## 박자: 나타남 → 달림 → 베기 앞 한 숨 → 크게 베기 → 옅어짐 (약 0.8초).
+## 박자: 나타남 → 달림 → 베기 앞 한 숨 → 크게 베기 → 마무리하며 바로 옅어짐 (0.75초).
 
 const STRONG_K := 1.8
 const APPEAR := 0.1
 const RUN := 0.3
 const BREATH := 0.1
-const FADE := 0.1
+const FADE := 0.1       ## 베는 동작의 끝 이만큼 동안 옅어진다 (다 벤 뒤 멀뚱히 서 있지 않는다, 37)
 const CUT := 0.25       ## 베는 동작이 흐르는 시간
 const GAP := 70.0       ## 벨 때 영웅과 최소 이만큼(px) 떨어진다
+const APART := 100.0    ## 멈춰 벨 때 몸 그림은 영웅에게서 이만큼(px) 떨어져 보인다 (그림만: 벨 자리는 _pos 그대로, 37)
+const SHIFT := 50.0     ## 그렇게 옮기는 가장 큰 몫 (px)
 const STAND := 65.0     ## 적 앞에 서는 거리
 const STRONG_SIDE := 260.0  ## 센 적은 길 옆으로 이만큼(px)까지도 고른다
 const REACH := 150.0    ## 물길 끝 너머로 찾는 거리
@@ -24,6 +26,7 @@ var width := 90.0
 var _from := Vector2.ZERO
 var _to := Vector2.ZERO
 var _dir := Vector2.UP
+var _off := Vector2.ZERO  # 몸 그림만 더 떨어지는 몫
 var _foe: Enemy
 var _pos := Vector2.ZERO
 var skill: PadoSkill
@@ -107,15 +110,17 @@ func _physics_process(delta: float) -> void:
 	if run_t > 0.0:
 		var k := clampf(run_t / RUN, 0.0, 1.0)
 		_pos = _from.lerp(_to, 1.0 - (1.0 - k) * (1.0 - k) * (1.0 - k))  # 달려 나가 멈춘다
+		if k < 1.0:  # 멈출 때까지만 영웅을 본다: 그 뒤 영웅이 움직여도 몸이 밀려 다니지 않는다
+			_off = _off.lerp(apart(_to, player.global_position, _dir), minf(delta * 14.0, 1.0))
 		if k >= 1.0 and not _traced:  # 달려온 길 한 줄: 파도격 물결 띠 (발 뒤 물길 자국)
 			_traced = true
 			if skill != null and skill.vfx_impact and skill.vfx_impact.strip:
 				YiSwingStroke.strip(ctx, skill.vfx_impact.strip, _from, _to, 18.0, 0.4, 0.0, 0.5)
 		if run_t >= RUN + BREATH and not _cut:
 			_slash()
-	_alpha = clampf(_t / APPEAR, 0.0, 1.0) * clampf((APPEAR + RUN + BREATH + CUT + FADE - _t) / FADE, 0.0, 1.0)
+	_alpha = clampf(_t / APPEAR, 0.0, 1.0) * clampf((APPEAR + RUN + BREATH + CUT - _t) / FADE, 0.0, 1.0)
 	queue_redraw()
-	if _t > APPEAR + RUN + BREATH + CUT + FADE:
+	if _t > APPEAR + RUN + BREATH + CUT:
 		queue_free()
 
 
@@ -131,9 +136,12 @@ func _slash() -> void:
 	if not can_cut(ctx, player):
 		return  # 영웅이 쓰러졌거나 시전이 끊겼다: 베지 않고 옅어진다
 	var c := _pos + _dir * 55.0
-	var side := _dir.orthogonal() * 85.0
-	if skill != null and skill.brush_swing and skill.vfx_impact and skill.vfx_impact.strip:
-		YiSwingStroke.paint(ctx, skill.brush_swing, skill.vfx_impact.strip, c - side, c + side, 120.0, 1.3)  # 분신 키만큼 넓게, 끝에서 또렷하게
+	var side := _dir.orthogonal() * 90.0
+	if skill != null and skill.vfx_impact and skill.vfx_impact.strip:  # 파도격과 같은 물결 붓을 휘어 한 획, 적 몸 위에 (brush_swing이 12-21부터 비어 예전 획은 아예 안 그려졌다, 37)
+		var arc := YiArcStroke.cut(ctx, skill.vfx_impact.strip, YiArcStroke.timed(YiFinisherFrame.get_default().swing_hit, 0.1, 0.2),
+			c - side, c + side, 90.0, _dir, 80.0, Color.WHITE, 0.05)
+		if arc != null:
+			arc.z_index = z_index + 1
 	for en in ctx.enemies_in_radius(c, 90.0):
 		if en.health.is_alive():
 			var k := (skill.shade_strong_k if skill != null and skill.shade_strong_k > 0.0 else STRONG_K) if en == _foe and StrongestFoe.rank(en) >= 1 else (skill.shade_crowd_k if skill != null else 1.0)
@@ -161,12 +169,19 @@ func _pose() -> Texture2D:
 	return sheet.frame_texture(anim, sheet.dir_index(_dir), mini(int(p * n), n - 1))
 
 
+## 몸 그림을 영웅에게서 더 떼어 놓는 몫 (순수): 설 자리 at에서 APART만큼, 다만 벨 자리와 너무 멀지 않게 SHIFT까지만. 겹쳐 서면 달려온 쪽(dir 반대)으로.
+static func apart(at: Vector2, hero: Vector2, dir: Vector2) -> Vector2:
+	var off := at - hero
+	var far := off.length()
+	return (off / far if far > 1.0 else -dir) * clampf(APART - far, 0.0, SHIFT)
+
+
 func _draw() -> void:
 	var pose := _pose()
 	if pose == null or _alpha <= 0.0:
 		return
 	var xf := _xf
-	xf.origin = _pos
+	xf.origin = _pos + _off * pow(clampf((_t - APPEAR) / RUN, 0.0, 1.0), 2.0)  # 달리는 동안 서서히 벌어진다
 	draw_set_transform_matrix(get_global_transform().affine_inverse() * xf)
 	var lift := 0.0
 	if not _cut and _t - APPEAR >= RUN:  # 베기 앞 한 숨: 몸을 살짝 치켜든다

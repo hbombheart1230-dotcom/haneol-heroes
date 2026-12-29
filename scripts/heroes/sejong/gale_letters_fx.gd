@@ -43,6 +43,7 @@ func _ready() -> void:
 	_turn = VfxRng.f() * TAU
 	if look:
 		_band = SjBand.make(self, look, d.gale_letters, d.gale_px, 0.0, 0.08, 1.0)
+		(_band.material as ShaderMaterial).set_shader_parameter("slender", 1.0)  # 글자 꼴 그대로 가늘게 마른다
 
 
 func _physics_process(delta: float) -> void:
