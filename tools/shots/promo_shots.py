@@ -95,6 +95,8 @@ AD_SHOTS = {
     "N6": ("사임당 화폭 ★", SA, "waves 8 4", SOLO8 + "HH_SHOT_BUILD=charge.3.3.sweep,HH_SHOT_CAST=charge,HH_SHOT_CAST_EVERY=3.5"),
     "N7": ("함께 싸우기: 신라의 순신에게 광개토가", ("yi_sun_sin", SILLA), "waves 6 4", "HH_SHOT_FOES=12,HH_SHOT_SOLO=1,HH_SHOT_SUMMON=0.8"),
     "N8": ("원정: 사임당이 4군에서", ("shin_saimdang", "four_garrisons_1443"), "waves 6 3", SOLO8 + "HH_SHOT_BUILD=charge.3.3.sweep,HH_SHOT_CAST=charge,HH_SHOT_CAST_EVERY=3"),
+    "N13": ("원정: 순신이 초충도에서 ★", ("yi_sun_sin", "chochungdo"), "waves 8 3", "HH_SHOT_FOES=10,HH_SHOT_NEAR=5,HH_SHOT_BUILD=charge.3.3.sweep,HH_SHOT_CAST=charge,HH_SHOT_CAST_EVERY=3.4,HH_SHOT_STAY=1.8"),
+    "N14": ("끝없는 싸움", ("yi_sun_sin", "survival_field"), "time 6 60", "HH_SHOT_FOES=16,HH_SHOT_NEAR=6,HH_SHOT_BUILD=charge.3.3.sweep-dash.3.3.sweep,HH_SHOT_CAST=charge,HH_SHOT_CAST_AT=1.2,HH_SHOT_CAST_EVERY=3.4"),
     "N9": ("구루시마: 예고를 피하고 되받아침", YI2, "boss 16 5", "HH_SHOT_BUILD=charge.3.3.sweep-counter.3.3.sweep"),
     "N11": ("구루시마 끝내기", YI2, "frenzy 8 1", "HH_SHOT_KILL=1,HH_SHOT_SOLO=1,HH_SHOT_BUILD=counter.3.3.sweep-charge.3.3.sweep,HH_SHOT_CAST=counter,HH_SHOT_CAST_AT=1.0,HH_SHOT_CAST_EVERY=1.5"),
 }

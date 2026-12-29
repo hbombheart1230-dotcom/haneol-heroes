@@ -3,7 +3,7 @@ extends "res://tools/sim/game_autopilot.gd"
 ## 찍기 전까지는 4배속 + 그리지 않음 (빠름), 찍는 동안은 1배속 · 30칸/초로 돌며 EVERY칸마다 한 장만 그려 담는다.
 ## 게임 코드·자료는 그대로. 영웅 체력만 바닥에 닿기 전에 채운다 (도중에 지지 않게). 싸움 화면에는 시험판 글씨가 없다 (고르기·설정 화면에만 있음).
 ## 클라우드: capture.yml -f resolution=1440x2560 -f fixed_fps=30 -f hh_env=HH_AP_STAGE=..,HH_AP_HERO=..,HH_AP_SEEDS=11,HH_AP_MISS=0,HH_LANG=ko
-## 인자: <출력 폴더> <waves|boss|frenzy|cards|major> <찍을 초> [waves: 몇째 물결(1부터) · boss: 나온 뒤 몇 초 · frenzy: 대장 광폭 뒤 몇 초 · cards·major: 몇 번째 고르기]
+## 인자: <출력 폴더> <waves|time|boss|frenzy|cards|major> <찍을 초> [waves: 몇째 물결(1부터) · boss: 나온 뒤 몇 초 · frenzy: 대장 광폭 뒤 몇 초 · cards·major: 몇 번째 고르기]
 ## env: HH_AP_SUMMON=1 (원정: 찍는 동안 주인 영웅 부르기), HH_SHOT_BOSS_HP=0.6 (찍기 시작할 때 대장 체력을 이 몫까지 깎고 시작)
 ##      영상: HH_SHOT_EVERY=1, HH_SHOT_FPS=60 (--fixed-fps 60과 같게) → 모든 칸. HH_SHOT_FIT=1 = 창이 화면보다 크면 9:16으로 줄여 맞춤
 ##      HH_SHOT_KILL=1 = 정한 기술(CAST)이 나가면 대장이 그 한 방에 쓰러짐 (끝내기, 모드 frenzy). 판이 끝나도 정한 초까지 찍음
@@ -176,6 +176,9 @@ func _wait_for(m: Node, bot: StageSim) -> void:
 	match _mode:
 		"waves":
 			if w and w.phase == WaveRunner.Phase.RUN and w.index >= int(_at) - 1 and _alive(m) >= _foes and _framed(m):
+				_start(m)
+		"time":  # 물결이 없는 판 (끝없는 싸움): 시작하고 몇 초 뒤, 적이 찼을 때
+			if m.state.elapsed >= _at and _alive(m) >= _foes and _framed(m):
 				_start(m)
 		"boss":
 			var b := _boss(m)
