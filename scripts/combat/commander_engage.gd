@@ -65,6 +65,11 @@ static func keeps_row(e: Enemy) -> bool:
 		and BossChaseDash.velocity_of(e) == Vector2.INF and not (e.brain and e.brain.sweep_left > 0.0)
 
 
+## 지금 치러 들어가는 중인가 (붙기 차례를 쥠).
+static func going_in(e: Enemy) -> bool:
+	return _ticket(e)[0] == e.get_instance_id()
+
+
 ## 표 놓기 (기절·조용함·죽음, CommanderMovesActs.drop_all).
 static func drop(e: Enemy) -> void:
 	for t: Array in _tickets:

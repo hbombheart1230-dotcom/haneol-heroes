@@ -3,10 +3,12 @@ extends SceneTree
 ## godot --path . --resolution 720x1680 --fixed-fps 60 -s res://tools/shots/rider_weight_clip.gd -- <out> <적 id+…> <초> [stage] [0~2] [still|dodge]
 ## 그림은 3틀마다 (20장/초). 줄: RW <틀> <적> v 빠르기 · gap 영웅까지 · 공격 상태 · 보는 쪽(도) · 그림 동작 | draws
 
+## 일곱째 인자 "a_b" = 그 틀 사이는 매 틀 한 장 (g_%04d.jpg). 끝에 RO 줄: 선 기마가 다른 큰 몸과 그림이 겹친 몫 (DrawnApart 0.8 아래).
 const EVERY := 3
 
 var _n := 0
 var _last := {}
+var _stood := {}  ## id → [선 틱, 그중 겹친 틱, 가장 가까웠던 값]
 
 
 func _initialize() -> void:
@@ -69,11 +71,29 @@ func _run() -> void:
 		await RenderingServer.frame_post_draw
 		for i in list.size():
 			_log(f, ids[i], list[i], p)
+			_near(ids[i], list[i], list)
+		if a.size() > 6 and f >= int(a[6].split("_")[0]) and f <= int(a[6].split("_")[1]):
+			root.get_texture().get_image().save_jpg("%s/g_%04d.jpg" % [a[0], f], 0.86)
 		if f % EVERY == 0:
 			root.get_texture().get_image().save_jpg("%s/f_%04d.jpg" % [a[0], f / EVERY], 0.86)
 			_n += 1
+	for id: String in _stood:
+		print("RO %s stood %d over %d least %.2f" % ([id] + _stood[id]))
 	print("RW done %d" % _n)
 	quit()
+
+
+func _near(id: String, e: Enemy, list: Array[Enemy]) -> void:
+	if not is_instance_valid(e) or e.health.is_dead() or not id.contains("rider") or e.velocity.length() > 20.0 or e.is_charging():
+		return
+	var s: Array = _stood.get_or_add(id, [0, 0, 9.0])
+	var k := 9.0
+	for o in list:
+		if o != e and is_instance_valid(o) and not o.is_charging():
+			k = minf(k, DrawnApart.apart(e.global_position - o.global_position, DrawnApart.body_of(e), DrawnApart.body_of(o)))
+	s[0] += 1
+	s[1] += int(k < 0.8)
+	s[2] = minf(s[2], k)
 
 
 func _log(f: int, id: String, e: Enemy, p: Player) -> void:
@@ -85,6 +105,7 @@ func _log(f: int, id: String, e: Enemy, p: Player) -> void:
 	_last[key] = at
 	var b := e.attack
 	var face: Array = e.get_meta(EnemyMotion.FACE, [Vector2.ZERO, 0.0])
-	print("RW %d %s v %.0f gap %.0f %s %s left %.2f cool %.2f face %.0f %s | %d" % [f, id, v, at.distance_to(p.global_position), ["READY", "WINDUP", "RECOVER"][b.state],
+	print("RW %d %s v %.0f gap %.0f %s %s left %.2f cool %.2f face %.0f %s rate %.2f | %d" % [f, id, v, at.distance_to(p.global_position), ["READY", "WINDUP", "RECOVER"][b.state],
 		b.data.move_tag if b.data.move_tag != &"" else StringName(str(b.data.kind)), maxf(b._timer, 0.0), b.cooldown_left(), rad_to_deg((face[0] as Vector2).angle()), e.sprite.animation,
+		float(EnemySprite3D.rig_of(e).body_speed()) if EnemySprite3D.rig_of(e) else e.sprite.speed_scale,
 		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])

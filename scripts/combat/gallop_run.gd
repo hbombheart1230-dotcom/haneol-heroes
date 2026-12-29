@@ -1,51 +1,13 @@
 class_name GallopRun
 extends RefCounted
-## 기마 돌진 지나가기 (GallopData): 머리 방향·빠르기를 들고 가며 머리 돌리기에 상한을 둔다.
-## 영웅 쪽으로 줄이 맞으면 빨라지고, 지나쳐 등지면 느려지며 넓게 돈다. 줄이 안 맞은 동안은 돌진 예고를 미룬다.
-## EnemySteer.chase·busy가 묻고, EnemySprite가 몸 방향·기울기·뜸을 묻는다. steer()는 노드 없이 시험한다.
+## 졸병 기마의 걸음 (GallopData): 멀면 달려오고, 서고 돌아서고 버티는 것은 RiderStance (중장과 같은 짜임). 돌진 앞길의 졸병을 밀치고 발굽 먼지를 낸다.
+## EnemySteer.chase·busy가 묻고, EnemySprite가 몸 방향·뜸을 묻는다.
 
 const META := &"gallop_run"
 
 var heading := Vector2.ZERO
 var speed := 0.0
-## 이번 걸음에 돈 각속도 (rad/s, 부호 = 도는 쪽): 기울기에 쓴다.
-var turn_w := 0.0
 var _loop_prev := 0.0
-## 빠져나가는 중 (곧게 달려 멀어진 뒤 돈다).
-var run_out := false
-
-
-## 머리를 want 쪽으로 상한만큼 돌리고, 줄이 맞을수록 빠르게 (base = 이 적의 지금 걷기 빠르기).
-func steer(want: Vector2, dt: float, d: GallopData, base: float) -> void:
-	if want == Vector2.ZERO:
-		return
-	if heading == Vector2.ZERO:
-		heading = want
-		speed = base * d.turn_mult
-	var lim := deg_to_rad(d.turn_rate_deg) * dt
-	var step := clampf(heading.angle_to(want), -lim, lim)
-	heading = heading.rotated(step).normalized()
-	turn_w = step / maxf(dt, 0.0001)
-	var align := maxf(heading.dot(want), 0.0)
-	approach(base * lerpf(d.turn_mult, d.run_mult, align * align), dt, d)
-
-
-func approach(target: float, dt: float, d: GallopData) -> void:
-	speed = move_toward(speed, target, (d.accel if target > speed else d.decel) * dt)
-
-
-## 빠져나가기를 이어 갈지: 멀어지면 끝, 너무 붙으면 시작 (머리가 아직 없으면 안 함).
-func break_off(dist: float, d: GallopData) -> bool:
-	if heading == Vector2.ZERO:
-		return false
-	if run_out:
-		return dist < d.runout_px
-	return dist < d.close_px
-
-
-## 줄이 맞았는지 (영웅 쪽과 align_deg 안).
-func aligned(want: Vector2, d: GallopData) -> bool:
-	return heading != Vector2.ZERO and absf(heading.angle_to(want)) <= deg_to_rad(d.align_deg)
 
 
 static func data_of(e: Enemy) -> GallopData:
@@ -83,12 +45,11 @@ static func velocity_of(e: Enemy) -> Vector2:
 	var out := s.go(e, v, e.target if e.target else e, d, own, turn != Vector2.ZERO)
 	g.heading = s.heading
 	g.speed = s.speed
-	g.turn_w = 0.0
 	hooves(e, g, d)
 	return out
 
 
-## 공격 중 이동 (EnemySteer.busy): 예고 동안 통로 안으로 모아 달리고, 돌진 뒤엔 앞으로 미끄러지며 느려진다. 기마가 아니면 INF.
+## 공격 중 이동 (EnemySteer.busy): RiderStance 그대로 (예고는 제자리, 돌진 뒤 버팀). 기마가 아니면 INF.
 static func busy_velocity(e: Enemy) -> Vector2:
 	var d := data_of(e)
 	var a := e.attack
@@ -96,7 +57,6 @@ static func busy_velocity(e: Enemy) -> Vector2:
 		return Vector2.INF
 	var g := of(e)
 	var base := e.move_speed * e.speed_scale()
-	g.turn_w = 0.0
 	e.z_index = d.charge_z  # 돌진 예고·돌진 동안 앞 층 (velocity_of에서 되돌림)
 	var out := RiderStance.busy_velocity(e)
 	var s := RiderStance.of(e)
@@ -122,16 +82,14 @@ static func loop_pos(e: Enemy) -> float:
 	return (float(s.frame) + s.frame_progress) / float(n)
 
 
-## 그림 자세 [뜸 px, 기울기 rad] (판정 그대로).
-static func pose(e: Enemy) -> Vector2:
+## 달리는 다리에 맞춰 그림만 뜨는 높이 (px, 판정 그대로).
+static func lift(e: Enemy) -> float:
 	var d := data_of(e)
 	if d == null or not e.has_meta(META):
-		return Vector2.ZERO
+		return 0.0
 	var g := of(e)
 	var k := clampf(g.speed / maxf(e.move_speed * d.run_mult, 1.0), 0.0, 1.0)
-	var lift := absf(sin(PI * float(d.bounces_per_loop) * loop_pos(e))) * d.bob_px * k
-	var lean := clampf(g.turn_w / maxf(deg_to_rad(d.turn_rate_deg), 0.01), -1.0, 1.0) * deg_to_rad(d.lean_deg)
-	return Vector2(lift, lean)
+	return absf(sin(PI * float(d.bounces_per_loop) * loop_pos(e))) * d.bob_px * k
 
 
 ## 디딤 (한 바퀴의 뜸이 바닥에 닿는 순간)마다 말발굽 먼지·소리.

@@ -15,6 +15,7 @@ var stood := 0.0  ## 선 지 (초)
 var need := 1.0  ## 이번에 서 있을 초
 var ripe := false  ## 이번 공격 앞에 서서 노려보기를 마쳤나 (공격하면 다시)
 var turning := false
+var stroll := false  ## 중장의 걸음 (walk_mult)
 var stopped := INF  ## 돌진이 멎은 지 (초)
 var _waited := 0.0  ## 칠 때가 됐는데 서느라 미룬 초
 
@@ -57,6 +58,7 @@ static func walk(e: Enemy, v: Vector2, p: Player) -> Vector2:
 		s.heading = v.normalized() if v != Vector2.ZERO else s.heading
 		s.leave()
 		return v
+	s.stroll = true
 	return s.go(e, v, p, d, CommanderMovesActs.own_speed(e), CommanderFormation.parting(e).length() > d.part_from)
 
 
@@ -66,9 +68,22 @@ func go(e: Enemy, v: Vector2, p: Node2D, d: GallopData, own: float, urged: bool)
 	var to := (p.global_position - e.global_position).normalized()
 	if e.attack.is_chaining():  # 이어지는 공격: 걸어 물러나지 않고 그 자리에서 돌아선다
 		v = Vector2.ZERO
+	elif e.data.stance and settled(e, p, d):
+		v = Vector2.ZERO
 	var out := step(v, to, dt, d, own, urged, e._seed_id() + e.attack.windup_serial * 7)
 	gate(e.attack, to, dt, d)
 	return out
+
+
+## 여기서 서도 되나: 치러 들어가는 길이 아니고, 서는 거리 안이고, 곁에 다른 큰 몸이 없다. 대장전은 제 자리(BossRanks)까지, 남의 돌진 앞에서는 비킨다.
+func settled(e: Enemy, p: Node2D, d: GallopData) -> bool:
+	if CommanderEngage.going_in(e) or absf(e.global_position.distance_to(p.global_position) - d.stand_px) > d.settle_px or BossRanks.on(CommanderFormation.members) \
+			or CommanderFormation.rush_orbit(e) != Vector2.ZERO or FightSense.on_screen(e.get_parent() as EnemySpawner, e.global_position) == 0:
+		return false
+	for o in CommanderFormation.bodies:
+		if o != e and is_instance_valid(o) and o.global_position.distance_to(e.global_position) < d.clear_px:
+			return false
+	return true
 
 
 ## 순수: 이번 틱의 속도. to = 영웅 쪽, own = 제 걷는 빠르기, dice = 서 있을 초를 정하는 씨앗.
@@ -93,7 +108,7 @@ func step(v: Vector2, to: Vector2, dt: float, d: GallopData, own: float, urged: 
 		return turn(to, dt, d)
 	var way := v.normalized()
 	_steer(way, dt, d.walk_turn_deg)
-	speed = move_toward(speed, v.length() * maxf(heading.dot(way), d.step_speed / maxf(own, 1.0)), d.walk_accel * dt)
+	speed = move_toward(speed, v.length() * (d.walk_mult if stroll else 1.0) * maxf(heading.dot(way), d.step_speed / maxf(own, 1.0)), d.walk_accel * dt)
 	return heading * speed
 
 
