@@ -28,11 +28,13 @@ static func fire(s: CounterSlashSkill, ctx: SkillContext, n: int = -1, look_k: f
 			if s.blade_art:  # 가늘고 짧은 먹 검기 한 획 + 흰 붓결 심 (사용자 12-22 "물방울 덩어리 별로": 물마루 그림 뺌)
 				pr.art = s.blade_art
 				pr.art_size = s.blade_art_size * Vector2(1.0, look_k * (0.85 if count > 2 and (i == 0 or i == count - 1) else 1.0))  # 양 끝은 가늘게 (가운데 전진 강조)
+				pr.art_front = s.blade_art_front
 				pr.wave_style = true
 				pr.flicker = s.blade_flicker
 			if art:
 				pr.art = art
 				pr.art_size = art_size
+				pr.art_front = 0.4
 				pr.modulate = tint
 				pr.ghosts = 2
 			elif tint != Color.WHITE:  # 곧은 획 머리에만 물빛 (순백 쐐기로 안 보이게). 자취는 modulate에 곱해지니 나눠 두어 29 색 그대로
