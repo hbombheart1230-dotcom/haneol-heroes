@@ -126,9 +126,19 @@ func test_big_hit_layers_body_material_and_confirm() -> void:
 	for k in [&"hit", &"mat_fire", &"mat_blunt", &"hit_low"]:
 		assert_bool(f._voices.kinds.has(k)).is_true()
 	assert_bool(f._voices.kinds.has(&"gugak_big")).is_false()
+	f._voices = SfxVoices.new(f.sfx_voices)  # 바로 다음 큰 명중: 낮은 확인음은 간격(0.4초) 안이라 안 나고, 갑옷·휘청 확인음은 그대로 난다
+	FeedbackAudio._hit_frame = -1
+	FeedbackAudio._big_frame = -1
+	f._play_hit(f.feel.big_hit_damage)
+	assert_bool(f._voices.kinds.has(&"hit_low")).is_false()
+	f.play(&"confirm_big", 0.0)
+	assert_bool(f._voices.kinds.has(&"confirm_big")).is_true()
 	f._last_played.clear()
 	f._voices = SfxVoices.new(f.sfx_voices)
+	FeedbackAudio._hit_frame = -1
+	FeedbackAudio._big_frame = -1
 	f._play_hit(5)
+	assert_bool(f._voices.kinds.has(&"hit")).is_true()
 	assert_bool(f._voices.kinds.has(&"hit_low")).is_false()
 	assert_bool(f._voices.kinds.has(&"confirm_big")).is_false()
 
