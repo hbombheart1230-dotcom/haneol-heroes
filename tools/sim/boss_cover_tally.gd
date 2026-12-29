@@ -204,7 +204,7 @@ func _note(boss: Enemy, m: Enemy, half: Vector2, rects: Dictionary, dt: float) -
 		print("[trace] ", JSON.stringify({"t": snappedf(EnemyAttack.now_sec(), 0.01), "m": String(m.data.id) + str(me % 1000), "how": how, "st": st, "off": _v(m.global_position - boss.global_position),
 			"gap": _v(CommanderFormation.gap_of(m, boss)), "hero": _v(_p.global_position - boss.global_position), "v": _v(m.velocity), "bv": _v(boss.velocity), "place": _v(pl - m.global_position + _p.global_position) if pl != Vector2.INF else "x",
 			"kb": _v(m.knockback), "stag": m.reaction != null and m.reaction.is_staggered(), "down": m.reaction != null and m.reaction.is_down(), "air": m.launch.active(), "bst": boss.attack.state, "sp": roundi(CommanderMovesActs.own_speed(m)),
-			"hush": BossHush.why(m), "hold": m.has_meta(BossRanks.HOLD), "press": snappedf(FightSense.now() - float(m.get_meta(BossRanks.PRESS, -99.0)), 0.01), "n": rects.keys().filter(func(o: Enemy) -> bool: return o != boss and _cover(rects[o], rects[boss]) > OVER).size(), "land": BossRanks.landing(boss) != Vector2.INF, "cd": snappedf(m.attack.cooldown_left(), 0.1), "sum": m.has_meta(BossFrenzyRoar.SUMMONED)}))
+			"hush": BossHush.why(m), "hold": m.has_meta(BossRanks.HOLD), "press": RanksStrike.going(m), "n": rects.keys().filter(func(o: Enemy) -> bool: return o != boss and _cover(rects[o], rects[boss]) > OVER).size(), "land": BossRanks.landing(boss) != Vector2.INF, "cd": snappedf(m.attack.cooldown_left(), 0.1), "sum": m.has_meta(BossFrenzyRoar.SUMMONED)}))
 	var id := String(m.data.id)
 	_who[id] = float(_who.get(id, 0.0)) + dt
 	var hero := _p.global_position

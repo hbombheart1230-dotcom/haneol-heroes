@@ -6,7 +6,7 @@ extends Polygon2D
 const SHADER := preload("res://shaders/tide_band.gdshader")
 const PAD := 0.14  # 나가는 쪽의 여유 (폭의 몫): 물마루가 판정 끝에 닿되 네모의 곧은 변에 잘리지 않게
 
-var _age := 0.03  # 맞는 순간 이미 들어와 있게
+var _age := 0.03  # 맞는 순간 이미 들어와 있게 (BossHitData.surge_from)
 
 
 ## at = 띠 가운데, dir = 긴 쪽, from = 물이 들어오는 쪽의 자리 (친 적).
@@ -42,6 +42,7 @@ static func make(d: BossHitData, length: float, width: float) -> TideBandFx:
 	for k: String in ["hot", "core", "body", "deep", "ink"]:
 		m.set_shader_parameter(k, d.palette.get(k))
 	n.material = m
+	n._age = d.surge_from
 	n._show(d.life)
 	return n
 

@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="BossHitData" format=3]
+
+; 불화살 한 줄 (37, 만주·신라·대마도): 줄을 따라 불이 한 획으로 번지고, 그 위로 불붙은 살이 박히며 불씨가 솟는다.
+[ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
+[ext_resource type="Resource" path="res://data/vfx/flow/flare_amber_palette.tres" id="2_pal"]
+[ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="3_st"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/shimazu/fire/rush_band.png" id="t_road"]
+
+[sub_resource type="Gradient" id="Tone"]
+; 불 띠 (37): 그림의 결은 그대로, 검은 속만 잉걸빛으로 (검은 띠도 납작한 주황 천도 아니게)
+offsets = PackedFloat32Array(0.03, 0.13, 0.4, 0.75)
+colors = PackedColorArray(0.36, 0.1, 0.03, 1, 0.66, 0.21, 0.04, 1, 1, 0.5, 0.1, 1, 1, 0.86, 0.48, 1)
+
+[sub_resource type="GradientTexture1D" id="ToneTex"]
+gradient = SubResource("Tone")
+
+[sub_resource type="Resource" id="Road"]
+script = ExtResource("3_st")
+body_tex = ExtResource("t_road")
+tint = Color(1, 1, 1, 1)
+tone = SubResource("ToneTex")
+tail_w = 0.9
+tip_w = 0.85
+grow = 1.0
+under_bodies = true
+start_k = 0.92
+draw_on = 0.1
+hold = 0.16
+dry = 0.3
+
+[resource]
+script = ExtResource("1_hit")
+palette = ExtResource("2_pal")
+shots = 1
+shot_light = Color(1, 0.86, 0.55, 1)
+shot_dark = Color(0.5, 0.2, 0.06, 1)
+jets = false
+thick = 0.18
+rise = 0.7
+fly = 0.4
+life = 0.65
+chips = true
+chip_size = 0.07
+chip_long = 1.0
+chip_rise = 0.6
+chip_dark = Color(0.8, 0.5, 0.14, 1)
+chip_light = Color(1, 0.85, 0.45, 1)
+chip_from = 0.2
+shade = false
+shot_lead = 1.0
+shot_scatter = 0.08
+shot_life = 0.8
+road = SubResource("Road")

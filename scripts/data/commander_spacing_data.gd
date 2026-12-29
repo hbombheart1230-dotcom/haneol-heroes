@@ -54,6 +54,8 @@ extends Resource
 @export var rank_room: float = 1.2
 @export var rank_push: float = 1.12
 @export var rank_reach: float = 100.0
+## 자리를 다시 잴 때 한 틱에 재는 적 수 (한 틱에 몰리지 않게).
+@export var rank_batch: int = 2
 ## 그림 너비가 big_from (px)을 넘는 대장은 옆을 더 넓게 쓴다: 넘친 px마다 big_deg 도, 많아야 big_max 도 더 (등 뒤 한쪽은 그대로 빈다).
 @export var big_from: float = 160.0
 @export var big_deg: float = 0.2
@@ -64,8 +66,6 @@ extends Resource
 @export var rank_shove: float = 360.0
 @export var shove_time: float = 0.18
 @export var shove_rest: float = 0.6
-## 대장에게 붙은 영웅을 치러 갈 때, 닿을 만한 자리에서 이만큼 (px) 안에 온 뒤에야 대장 그림 안으로 파고든다.
-@export var rank_press: float = 60.0
 ## 대장 그림을 둘러 가려고 앞을 보는 시간 (초).
 @export var rank_look: float = 0.35
 ## 걸어오는 다른 큰 몸을 먼저 보내며 늦추는 빠르기 (배).
@@ -86,8 +86,11 @@ extends Resource
 ## 쏘는·돕는 적: 대장 방향에서 이 각(도)부터, 칼 줄보다 이만큼 (px) 뒤.
 @export var rank_back_deg: float = 24.0
 @export var rank_back: float = 60.0
-## 칠 때는 공격이 닿는 거리의 이 몫까지만 제 각으로 다가선다.
+## 칠 때는 공격이 닿는 거리의 이 몫까지만 제 각으로 다가선다 · 거기서 대장 그림에 안 겹치는 데가 없으면 이 몫까지 · 치러 간 자리의 여유 (겹치지 않는 거리의 배, RanksStrike) · 칠 때만 rank_reach보다 더 옆까지 (도, 큰 대장의 가장 넓은 각은 안 넘는다).
 @export var rank_in: float = 0.8
+@export var rank_tip: float = 0.95
+@export var rank_strike: float = 1.03
+@export var rank_lean: float = 8.0
 ## 거대한 대장 곁 (12-29, GiantSide): 그림이 커서 곁의 큰 몸이 덮이는 대장.
 @export var giants: Array[StringName] = [&"cc_frog", &"tsushima_pirate_chief", &"yodong_murongxi", &"four_garrisons_chief"]
 ## 내려앉는 대장에게 밀려나는 거리 (px, 이보다 멀면 안 밀림)·시간 (초)·다시 밀릴 때까지 (초) · 덮인 채 맞은 몸의 밀림 (rank_shove의 배).

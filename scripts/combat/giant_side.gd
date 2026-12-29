@@ -3,7 +3,7 @@ extends RefCounted
 ## 거대한 대장 곁 (사용자 12-29 "아직도 중장들 너무 뭉치고", CommanderSpacingData "거대한 대장 곁"): giants에 든 대장이 나와 있을 때만. 나머지 대장은 BossRanks 그대로.
 ## 까닭 (12-29 자취): 겹침의 94%는 큰 몸 하나였다 — 여럿이 드는 것이 아니라, 대장이 곁의 적장 위로 내려앉고 적장이 못 나왔다.
 ##   1. 대장이 내려앉거나 (뛰어내리기) 몸으로 밀고 온 (내닫기·옆걸음) 자리의 큰 몸은 그림 밖으로 밀려난다: push_time초 한 번, 맞은 자세, 피해 없음. 예고 중인 몸은 그대로.
-##   2. 걷는 길이 대장 그림을 지나면 둘러 간다. 나가던 쪽은 나갈 때까지 지킨다.
+##   2. 나가던 쪽은 나갈 때까지 지킨다 (둘러 걷기는 모든 대장전에서 RanksPath가 한다).
 ##      치고 쉬는 몸도 덮였으면 giant_from 뒤부터 걸어 나간다 (이어치기 사이는 그대로).
 ##   3. 덮인 채 맞아 멎으면 때린 쪽과 바깥쪽을 섞어 밀린다 (RanksShove). 영웅 쪽으로는 안 보낸다.
 
@@ -89,17 +89,6 @@ static func mixed(hit: Vector2, out: Vector2, to_hero: Vector2) -> Vector2:
 	var n := to_hero.normalized()
 	v -= n * maxf(v.dot(n), 0.0)
 	return v.normalized() if v.length() > 0.2 else Vector2.ZERO
-
-
-## 걷는 길이 대장 그림을 지나면 둘러 간다 (CommanderFormation.part, 모든 걸음). 치러 파고드는 중·제 내닫기는 그대로.
-static func round_way(e: Enemy, v: Vector2) -> Vector2:
-	var boss := now_giant()
-	if boss == null or e == boss or e.attack == null or e.attack.state != EnemyAttack.State.READY or v.length() < 1.0:
-		return v
-	if FightSense.now() < float(e.get_meta(BossRanks.PRESS, 0.0)) or e.is_charging() or e.has_meta(BossFrameStep.STEP) or BossChaseDash.velocity_of(e) != Vector2.INF:
-		return v
-	var off := e.global_position - boss.global_position
-	return DrawnApart.around(off, off + v, v, DrawnApart.body_of(e), DrawnApart.body_of(boss), CommanderSpacing.data().rank_look)
 
 
 ## 치고 쉬는 동안 그림에서 걸어 나가는 걸음 (CommanderFormation.settle), 안 덮였거나 아직이면 ZERO.

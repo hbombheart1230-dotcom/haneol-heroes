@@ -71,7 +71,7 @@ func test_replaced_picture_is_found_by_resource() -> void:
 func test_keys_are_real_moves() -> void:
 	const OWNERS := {"oidang": ["cc_frog"], "mukpo": ["mukpodo_squirrel", "draw/mukpo_pool"], "galdahap": ["jurchen_chieftain"],
 		"garden_mid": ["cc_beetle_drummer", "cc2_frog", "cc2_mantis", "cc2_toad", "cc_mantis", "cc_hopper_captain", "gu_ink_rain_frog", "gu_painted_toad", "mk_frog", "mk_mantis_chief", "draw/sejong_saimdang_mid/c2_spit"],
-		"waegun_mid": ["waegun_gunner_captain", "tsushima_crossbow", "waegun_drummer"],
+		"waegun_mid": ["waegun_gunner_captain", "tsushima_crossbow", "waegun_drummer", "draw/gwanggaeto_mid/ford_mud", "draw/sejong_saimdang_mid/ts_sand_field"],
 		"north_mid": ["khitan_bow_captain", "jurchen_bow_captain", "yodong_archer", "jurchen_elite", "fg_driver"]}
 	for id: String in OWNERS:
 		var text := ""

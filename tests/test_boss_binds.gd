@@ -117,6 +117,13 @@ func test_mud_lands_at_the_mouth() -> void:
 	fail("늪 공격 없음")
 
 
+## 벽 꽝은 물리 틱으로 센다 (TickDelay). SceneTree 타이머로 기다리면 앞 스위트가 길게 잡아먹은 프레임(150ms쯤부터)이
+## 타이머에만 셈해져, 묶이기 2~3틱 전에 확인했다 (넓은 묶음에서만 가끔 실패, 12-29).
+func _physics_seconds(sec: float) -> void:
+	for i in ceili(sec * Engine.physics_ticks_per_second):
+		await get_tree().physics_frame
+
+
 func test_push_into_a_wall_roots() -> void:
 	var e: Enemy = sp.spawn_at(MANCHU, Vector2(0, -100))
 	e.set_physics_process(false)
@@ -127,7 +134,7 @@ func test_push_into_a_wall_roots() -> void:
 	d.wall_slam_root = 0.6
 	assert_bool(player.apply_control(e, Vector2.ZERO, d.pull_time)).is_true()  # 게임처럼 밀치기가 먼저 버팀을 건다 (독립 검토: 이 뒤 묶기가 늘 막히던 것)
 	BossBinds.wall_slam(e, d, player)  # 영웅이 움직이지 않음 = 벽에 막힘
-	await get_tree().create_timer(d.pull_time + 0.15).timeout
+	await _physics_seconds(d.pull_time + 0.15)
 	assert_bool(player.cc_guard.rooted()).is_true()
 
 

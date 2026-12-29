@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 거대한 대장 곁 (12-29, GiantSide): 내려앉으면 그림 밖으로 한 번 밀림, 둘러 걷기, 덮인 채 맞으면 바깥으로 (영웅 쪽은 아님).
+## 거대한 대장 곁 (12-29, GiantSide): 내려앉으면 그림 밖으로 한 번 밀림, 덮인 채 맞으면 바깥으로 (영웅 쪽은 아님).
 
 const ENEMY := preload("res://scenes/enemy.tscn")
 
@@ -94,14 +94,6 @@ func test_mixed_never_goes_to_the_hero() -> void:
 			var hero := Vector2.from_angle(TAU * k / 16.0)
 			assert_float(GiantSide.mixed(Vector2.from_angle(TAU * i / 16.0), Vector2.RIGHT, hero).dot(hero)).is_less_equal(0.001)
 	assert_float(GiantSide.mixed(Vector2.LEFT, Vector2.RIGHT, Vector2.DOWN).x).is_greater(0.0)  # 개구리 쪽으로 맞아도 바깥으로
-
-
-## 그림을 지나는 걸음은 둘러 간다.
-func test_walks_round_the_giant() -> void:
-	var w := _fight("cc_frog", Vector2(260, -300))
-	var e: Enemy = w[1]
-	assert_float(GiantSide.round_way(e, Vector2(-400, 0)).x).is_equal_approx(0.0, 0.01)
-	assert_vector(GiantSide.round_way(e, Vector2(400, 0))).is_equal(Vector2(400, 0))
 
 
 ## 나가던 쪽을 지킨다: 가까운 쪽이 도중에 바뀌어도 그림 안에서 되돌아서지 않는다.

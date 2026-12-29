@@ -259,7 +259,6 @@ static func view_half(n: Node2D) -> Vector2:
 
 ## 모든 걸음의 끝: 다른 적장과 그려진 몸이 겹치면 벌어지는 쪽으로 (겹친 쪽으로 다가가는 몫은 뺀다).
 static func part(e: Enemy, v: Vector2, p: Player, speed: float) -> Vector2:
-	v = GiantSide.round_way(e, v)
 	if not CommanderSpacing.data().form_on or not CommanderSpacing.gives_way(e) or e.formation != null or not e.is_inside_tree() or speed <= 1.0 or v.length() > speed * 1.6:  # 내닫기·비켜서기·기마 달리기는 그대로
 		return v
 	refresh(e.get_tree(), p)
