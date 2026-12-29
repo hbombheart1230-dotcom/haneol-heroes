@@ -12,6 +12,7 @@ var data: ChargeBuildupData
 var player: Player
 var state: State = State.CHARGE
 var k: float = 0.0
+var stage: int = 0  ## 지금 몇 칸
 var sky_a: float = 0.0
 var _flash_left: float = 0.0
 var _hold_left: float = 0.0
@@ -30,7 +31,7 @@ static func drive(c: SkillCaster, charging: bool, ratio: float) -> void:
 	if charging and d and c.player.is_inside_tree() and not c.player.is_dead() 			and c.cooldown_left(SkillCaster.Slot.CHARGE) <= 0.0:  # 쿨타임이면 떼도 안 나가니 차오르지 않는다
 		if fx == null:
 			fx = _make(c.player, d)
-		fx.charge(ratio)
+		fx.charge(ratio, def.charge_scaling.stage_of(ratio) if def.charge_scaling else 0)
 	elif fx and fx.state == State.CHARGE:
 		fx.fade()
 
@@ -86,7 +87,8 @@ static func _make(p: Player, d: ChargeBuildupData) -> ChargeBuildupFx:
 	return fx
 
 
-func charge(ratio: float) -> void:
+func charge(ratio: float, p_stage: int = 0) -> void:
+	stage = p_stage
 	state = State.CHARGE
 	k = clampf(ratio, 0.0, 1.0)
 
@@ -152,16 +154,17 @@ func _scatter() -> void:
 	var storm := GwStorm.of(f.fx) if f and state == State.CHARGE else null
 	if storm == null:
 		return
+	var far := data.stage_reach[mini(stage, data.stage_reach.size() - 1)] if not data.stage_reach.is_empty() else 1.0
 	for i in strands(k):
 		var way := Vector2.from_angle(VfxRng.f() * TAU)
-		var r := lerpf(data.spark_radius.x, data.spark_radius.y, k) * VfxRng.range_f(0.7, 1.1)
+		var r := lerpf(data.spark_radius.x, data.spark_radius.y, k) * VfxRng.range_f(0.7, 1.1) * far
 		storm.arc(player.global_position + way * r * Vector2(1.0, GwStorm.SQUASH),
 			player.global_position + way * 14.0 + Vector2(0, VfxRng.range_f(-70.0, -20.0)))
 
 
 ## 순수: 한 번에 튀는 줄기 수.
 func strands(ratio: float) -> int:
-	return roundi(lerpf(data.spark_count.x, data.spark_count.y, ratio))
+	return roundi(lerpf(data.spark_count.x, data.spark_count.y, ratio)) + (data.stage_more[mini(stage, data.stage_more.size() - 1)] if not data.stage_more.is_empty() else 0)
 
 
 func _draw() -> void:

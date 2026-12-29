@@ -11,6 +11,8 @@ var _age: float = 0.0
 var _stage: int = 0
 var _stages: int = 0
 var _pulse_left: float = 0.0
+## 지금 칸에 머무는 고리 크기 배율 (놓은 뒤 번쩍임이 남은 동안에도 그대로).
+var _grown: float = 1.0
 ## 모으기 기술 쿨타임 남은 시간(초) (0이면 낼 수 있음).
 var wait: float = 0.0
 ## 날며 뗀 모으기(KnockRelease)를 들고 있음: 손을 뗐어도 고리를 그린다 (마디 점 없이). ChargeView가 그리기 전에 정한다.
@@ -40,7 +42,10 @@ func tick(delta: float, charging: bool, c: float, pos: Vector2, stage: int = 0, 
 	if stages > 0 and stage > _stage and stage < stages and data:
 		_pulse_left = data.stage_pulse_time
 		_sfx(data.stage_sfx, 1.0 + data.stage_pitch_step * stage)
+		if stage >= 2 and data.stage_pop > 0.0 and data.full_vfx:
+			Feedback.vfx_burst(pop_vfx(data.full_vfx, data.stage_pop), pos, Vector2.UP)
 	_stage = stage
+	_grown = data.stage_size[mini(stage, data.stage_size.size() - 1)] if data and not data.stage_size.is_empty() else 1.0
 	var became_full := false
 	if data:
 		_spark_cd -= delta
@@ -52,7 +57,10 @@ func tick(delta: float, charging: bool, c: float, pos: Vector2, stage: int = 0, 
 			_flash_left = data.full_flash_time
 			if data.full_vfx:
 				Feedback.vfx_burst(data.full_vfx, pos, Vector2.UP)
-			_sfx(data.full_sfx, 1.0)
+			if data.full_sfx != &"":
+				_sfx(data.full_sfx, 1.0)
+			else:  # 제 소리가 없으면 칸 소리의 다음 음
+				_sfx(data.stage_sfx, 1.0 + data.stage_pitch_step * stages)
 			if Feedback.instance:  # 다 모인 순간 진동 (HapticBook charge_full, 0.4.5 C2)
 				HapticPlayer.cue(Feedback.instance, &"charge_full", data.full_haptic_ms, data.full_haptic_amp)
 	_was_full = c >= 1.0
@@ -62,6 +70,22 @@ func tick(delta: float, charging: bool, c: float, pos: Vector2, stage: int = 0, 
 func _sfx(kind: StringName, pitch: float) -> void:
 	if kind != &"" and Feedback.instance:
 		Feedback.instance.play_db(kind, 4.0, pitch)  # 모으기 단계·다 참은 손이 기다리는 신호: 떼에 안 묻히게
+
+
+## 다 찼을 때의 터짐을 k배 크기로 줄인 것 (알갱이는 절반, 그림·색은 그대로).
+static func pop_vfx(d: SkillVfxData, k: float) -> SkillVfxData:
+	var c: SkillVfxData = _pops.get(d.get_instance_id())
+	if c == null:
+		c = d.duplicate() as SkillVfxData
+		c.decal_size *= k
+		c.size *= k
+		c.speed *= k
+		c.count = ceili(c.count * 0.5)
+		_pops[d.get_instance_id()] = c
+	return c
+
+
+static var _pops: Dictionary = {}
 
 
 func stage() -> int:
@@ -84,6 +108,7 @@ func carry_from(old: ChargeMarker) -> void:
 	if old:
 		_was_full = old._was_full
 		_age = old._age
+		_grown = old._grown
 
 
 func flash_left() -> float:
@@ -99,7 +124,7 @@ func draw(canvas: CanvasItem, charging: bool, c: float) -> void:
 	var k := 1.0 - _flash_left / maxf(data.full_flash_time, 0.001) if _flash_left > 0.0 else 1.0
 	var flash := _flash_left > 0.0
 	var pulse := lerpf(1.0, data.stage_pulse_scale, _pulse_left / maxf(data.stage_pulse_time, 0.001))
-	var size := lerpf(data.size_min, data.size_max, c) * (lerpf(data.full_flash_scale, 1.0, k) if flash else 1.0) * pulse
+	var size := lerpf(data.size_min, data.size_max, c) * (lerpf(maxf(data.full_flash_scale, _grown), _grown, k) if flash else _grown) * pulse
 	var dim := data.wait_dim if waiting() else 1.0
 	var a := lerpf(data.alpha_min, data.alpha_max, c) * dim * blink
 	var bright := lerpf(data.full_flash_bright, 1.0, k) if flash else 1.0

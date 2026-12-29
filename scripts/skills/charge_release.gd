@@ -5,9 +5,10 @@ extends RefCounted
 
 
 ## def: 충전 기술, c: 모은 비율 0~1, at: 터지는 자리, dir: 바라보는 방향. 다 모았으면 true.
+## ring: 흰 고리가 적어도 이만큼은 크게 (화폭의 먹 고리 바깥).
 ## shake·vfx_gain이 0 이상이면 ChargeScaling 값 대신 (해일검기는 자기 값을 그대로 쓴다).
 static func play(ctx: SkillContext, def: SkillDef, c: float, at: Vector2, dir: Vector2,
-		shake: float = -1.0, vfx_gain: int = -1) -> bool:
+		shake: float = -1.0, vfx_gain: int = -1, ring: float = 0.0) -> bool:
 	var sc := def.charge_scaling if def else null
 	if sc == null:
 		return false
@@ -20,7 +21,7 @@ static func play(ctx: SkillContext, def: SkillDef, c: float, at: Vector2, dir: V
 	if gain > 0 and def.vfx_cast:
 		Feedback.vfx_burst(def.vfx_cast, at, dir, def.vfx_level + gain)
 	if sc.full_ring > 0.0 and ctx and ctx.fx and def.get("buildup") == null:  # 기 모았다 쾅(낙뢰)은 어두운 하늘과 벼락이 알려 준다 (고리 없이)
-		ctx.fx.add_ring(at, sc.full_ring, 0.35, Color(1, 1, 1))
+		ctx.fx.add_ring(at, maxf(sc.full_ring, ring), 0.35, Color(1, 1, 1))
 	_full_release(ctx, sc, dir)
 	FormationRout.arm(ctx)  # 이 한 방이 대형을 꿰뚫으면 줄이 무너진다 (C3)
 	return true

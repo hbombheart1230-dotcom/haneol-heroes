@@ -44,6 +44,9 @@ const NOW := -0.001  ## 이번 틱에 바로 맞는다 (0이면 갈퀴의 시각
 ## 끝 큰 벼락 그림 (27, "확실히 한 방"): 맞는 순간 가운데 기둥으로 끌려드는 곁줄기 수 (0~8), 기둥 굵기 배율. 판정과 무관.
 @export var big_strands: int = 3
 @export var big_thick: float = 1.0
+## 모으기 칸(0~stages)마다 놓자마자의 첫 줄기·마지막 줄기 굵기 배율 (1 = 보통, 끝 큰 벼락은 big_thick이 따로): 칸 차이가 바로 보이게 (사용자 12-29). 그림만.
+@export var first_by_stage: PackedFloat32Array = PackedFloat32Array()
+@export var end_by_stage: PackedFloat32Array = PackedFloat32Array()
 ## 광개토 축 '무게' (메인 12-07): 끝 큰 벼락에 멈칫(초, 멈춤 끈 쪽은 없음)·땅울림 소리.
 @export var last_stop: float = 0.0
 @export var last_ground_sfx: StringName = &""
@@ -78,6 +81,11 @@ const NOW := -0.001  ## 이번 틱에 바로 맞는다 (0이면 갈퀴의 시각
 @export var linger_interval: float = 0.2
 @export var linger_radius_k: float = 1.0
 @export var linger_hit_ratio: float = 0.34
+
+
+## n개 가운데 i번째 줄기의 굵기 배율 (모으기 칸).
+func strike_k(i: int, n: int, charge: float) -> float:
+	return ChargeScaling.pick(end_by_stage if i == n - 1 else first_by_stage, charge_scaling, charge, 1.0) if i == n - 1 or i == 0 else 1.0
 
 
 ## 모은 만큼 벼락 수 (charge_scaling이 있으면 그 마디대로 계단, 다 모으면 max_bolts).
@@ -138,8 +146,9 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 				GameTime.stop(ctx.player.get_tree(), buildup.pre_still, 0.05, 0.0, true, 0.0, &"gw_lightning_pre"))
 	for i in count:
 		var big := has_big and i == count - 1
+		var wk := strike_k(i, count, charge)
 		if spread_bolts and spots[i] is Vector2:  # 바닥 벼락: 그 자리 번짐 반경 안 적만 (사슬 없음)
-			hits += _bolt(ctx, rake, spots[i], damage, t, false)
+			hits += _bolt(ctx, rake, spots[i], damage, t, false, false, false, null, null, wk)
 			t += bolt_beat
 			continue
 		var tg: Enemy = spots[i] if spread_bolts else targets[i]
@@ -150,7 +159,7 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 		if big and pillar > 1 and leap_count <= 0 and vfx_impact:  # 이어진 기둥 하나 (32)
 			post = StandBoltFx.spawn(ctx, tg, t + last_gap, pillar_gap * (pillar - 1) + 0.04, pillar_gap, big_strands, big_thick * pillar_thick, pillar_grow)
 		var blow := roundi(damage * leap_big) if big and leap_count > 0 and pillar > 1 else damage
-		hits += _bolt(ctx, rake, tg.global_position, blow, t + (last_gap if big else 0.0), big, false, false, post, mark)
+		hits += _bolt(ctx, rake, tg.global_position, blow, t + (last_gap if big else 0.0), big, false, false, post, mark, wk)
 		beat_hits.append({"pos": tg.global_position, "t": t + (last_gap if big else 0.0)})
 		if big:
 			if leap_count > 0 and pillar > 1:
@@ -182,18 +191,6 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	play_beats(center, ctx.player.facing, ring, func(p: float) -> Vector2: return center + Vector2.from_angle(TAU * p - PI * 0.5) * ring * 0.5,
 		beat_hits)
 	return SkillRun.instant(hits)
-
-
-## 가장 센 적: 대장 > 정예·중장 > 나머지, 같으면 가까운 쪽 (targets는 가까운 순).
-static func strongest(targets: Array[Enemy]) -> Enemy:
-	var best: Enemy = targets[0]
-	var top := -1
-	for en in targets:
-		var rank := 0 if en.data == null else (2 if en.data.is_boss else (1 if en.data.is_elite or en.data.boss_feel != null else 0))
-		if rank > top:
-			top = rank
-			best = en
-	return best
 
 
 ## 흩뿌림 차례 (spread_bolts): n개 자리. 적 몫(min(n, 적 수))은 거리순 적을 고르게 건너뛰며 골라 먼 쪽부터,
@@ -228,7 +225,7 @@ static func bolt_spots(targets: Array[Enemy], n: int, center: Vector2, r: float)
 
 ## 벼락 하나 (delay초 뒤): 줄기·불똥은 떨어질 때, 반경 안 적은 지지직 여러 번. 반환: 맞을 적 수.
 ## again = 한 기둥의 둘째부터 (멈칫·흔들림 없이). thin = 그 가운데 것은 가는 벼락 그림 (굵은 기둥은 처음과 끝만: 맞는 적이 보이게, 판정은 같다).
-func _bolt(ctx: SkillContext, rake: WaveRake, spot: Vector2, dmg: int, delay: float, big: bool = false, again: bool = false, thin: bool = false, post: StandBoltFx = null, mark: FoeMark = null) -> int:
+func _bolt(ctx: SkillContext, rake: WaveRake, spot: Vector2, dmg: int, delay: float, big: bool = false, again: bool = false, thin: bool = false, post: StandBoltFx = null, mark: FoeMark = null, wk: float = 1.0) -> int:
 	var n := 0
 	var sr := splash_radius * (last_radius_mult if big else 1.0)
 	spot = BoltCatch.onto(self, ctx, spot, sr) if mark == null else spot
@@ -236,7 +233,7 @@ func _bolt(ctx: SkillContext, rake: WaveRake, spot: Vector2, dmg: int, delay: fl
 	if storm and post == null:  # 맞기 앞서 하늘에서 꽂기 시작해 맞는 순간 땅에 닿는다
 		rake.schedule_fx(maxf(delay - GwStorm.FALL, 0.0), func() -> void:
 			if is_instance_valid(storm):
-				storm.fall(mark.now() if mark else spot, delay, big and not thin, false, big_strands, big_thick * (pillar_thick if big and pillar_strikes > 1 else 1.0),
+				storm.fall(mark.now() if mark else spot, delay, big and not thin, false, big_strands, big_thick * (pillar_thick if pillar_strikes > 1 else 1.0) if big and not thin else wk,
 					pillar_stay(again) if big and pillar_strikes > 1 else 0.49))
 	var draw := func() -> void:
 		var at := mark.now() if mark else spot
@@ -256,7 +253,7 @@ func _bolt(ctx: SkillContext, rake: WaveRake, spot: Vector2, dmg: int, delay: fl
 			elif big:
 				storm.land_big(at, sr + splash_edge_px, leap_count > 0, GwStorm.stony(self))
 			else:
-				storm.land(at, sr + splash_edge_px)
+				storm.land(at, sr + splash_edge_px, false, lerpf(1.0, 1.6, clampf(wk - 1.0, 0.0, 1.0)))
 		ctx.impact(at, Vector2.ZERO, sr, sr + splash_edge_px)
 		sk.vfx_impact = keep
 		if big and not again:  # 끝 큰 벼락: 흔들림·소리 (한 기둥은 첫 번만)

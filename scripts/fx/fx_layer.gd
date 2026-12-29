@@ -85,11 +85,11 @@ func add_ribbon(pts: PackedVector2Array, width: float, duration: float, color: C
 ## 반환: 넣은 기록 (drop으로 지울 수 있다, tex가 없으면 빈 사전).
 ## size = 그림의 긴 변 (가로세로 비율 그대로). color = 물들임 (흰 그림 + 금빛 = 금빛 별).
 func add_fall(tex: Texture2D, from: Vector2, to: Vector2, duration: float, size: float, angle_deg: float = 0.0,
-		color: Color = Color.WHITE) -> Dictionary:
+		color: Color = Color.WHITE, wide: float = 1.0) -> Dictionary:
 	if tex == null:
 		return {}
 	var rec := {"kind": "fall", "tex": tex, "a": from, "b": to, "t": 0.0, "dur": maxf(duration, 0.01), "size": size,
-		"rot": (to - from).angle() - deg_to_rad(angle_deg), "color": color}
+		"rot": (to - from).angle() - deg_to_rad(angle_deg), "color": color, "wide": wide}
 	_fx.append(rec)
 	return rec
 
@@ -346,7 +346,7 @@ func _draw_record(f: Dictionary) -> void:
 			var tex: Texture2D = f["tex"]
 			var p: Vector2 = (f["a"] as Vector2).lerp(f["b"], k * k)
 			var s := float(f["size"]) / maxf(maxf(tex.get_width(), tex.get_height()), 1.0)
-			var sz := Vector2(tex.get_width(), tex.get_height()) * s
+			var sz := Vector2(tex.get_width() * float(f.get("wide", 1.0)), tex.get_height()) * s
 			if absf(float(f["rot"])) < 0.001:  # 수직 별비: 변환 없이 (변환 명령이 끼면 묶음이 끊긴다, 성좌진 별비 +10)
 				draw_texture_rect(tex, Rect2(p - sz * 0.5, sz), false, f["color"])
 			else:

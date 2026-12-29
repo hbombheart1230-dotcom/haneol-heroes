@@ -9,6 +9,9 @@ extends Resource
 ## 모은 정도 0 → 1에 따라: 한 번에 튀는 줄기 수, 튀어 오르는 땅까지의 거리(px).
 @export var spark_count: Vector2i = Vector2i(1, 3)
 @export var spark_radius: Vector2 = Vector2(50, 150)
+## 칸(0~stages)마다 더 튀는 줄기 수와 거리 배율: 2칸부터 번개가 커진 채로 머문다 (12-29). 비면 없음.
+@export var stage_more: PackedInt32Array = PackedInt32Array()
+@export var stage_reach: PackedFloat32Array = PackedFloat32Array()
 ## 다시 튀는 간격(초): 지지직 떨림.
 @export var spark_flicker: float = 0.07
 @export_group("어두워지는 하늘 (바닥 위·적 아래)")

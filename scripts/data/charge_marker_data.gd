@@ -47,6 +47,11 @@ extends Resource
 @export var stage_pulse_scale: float = 1.18
 @export var stage_pulse_time: float = 0.14
 
+## 칸(0~stages)마다 고리가 머무는 크기 배율: 2칸부터 커진 채로 있어 지금 몇 칸인지 계속 보인다 (사용자 12-29 "기모으는 차이가 없는데?"). 비면 1.
+@export var stage_size: PackedFloat32Array = PackedFloat32Array()
+## 2칸이 차는 순간 다 찼을 때의 터짐(full_vfx)을 이 배율 크기로 한 번. 0이면 없음.
+@export var stage_pop: float = 0.0
+
 @export_group("조준 길 (SkillDef.charge_aim)")
 ## 이동 입력이 이 크기(0~1) 이상일 때만 방향을 바꾼다.
 @export var aim_min_input: float = 0.35
