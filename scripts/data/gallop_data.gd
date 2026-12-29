@@ -45,7 +45,7 @@ extends Resource
 @export var burst_mult: float = 0.8
 @export var skid_sec: float = 0.26
 @export var skid_px: float = 30.0
-@export var brace_sec: float = 0.35
+@export var brace_sec: float = 0.42
 @export_group("공격 중")
 ## 돌진·예고 달림 중 앞길의 졸병을 옆으로 밀친다 (말과 사람이 한 덩어리로 겹쳐 안 읽히던 것, Codex 12-09). 0이면 끔.
 @export var shove_px: float = 64.0
