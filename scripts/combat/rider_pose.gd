@@ -45,7 +45,7 @@ static func drive(e: Enemy, rig: Node, anim: String, face: Vector2) -> bool:
 	var going := fx != null and fx.riding(a)
 	if not going and (a.state != EnemyAttack.State.WINDUP or a.data.kind != EnemyAttackData.Kind.CHARGE or anim != "run"):
 		return false
-	rig.set_facing(face, e.get_physics_process_delta_time())
+	rig.set_facing(face, EnemySpriteFrame.dt_of(e))
 	if not going:
 		rig.play_body("run", false, at(d, a.windup_ratio(), -1.0, 0.0) * loop(e.data), 1.0)
 		return true

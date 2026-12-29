@@ -41,3 +41,20 @@ func test_boss_tier_still_ticks_every_step() -> void:
 	var e := _enemy(id)
 	EnemySpriteFrame.step(e, false)
 	assert_bool(EnemySpriteFrame._pending.has(e)).is_false()
+
+
+## 3D 몸 돌아서기 등 시간 단위 쪽이 건너뛴 걸음을 메운다: 틀에 고르는 중이면 쌓인 시간, 아니면 걸음 하나.
+func test_dt_of_is_the_owed_time_during_flush() -> void:
+	var id := _first(false)
+	var e := _enemy(id)
+	var one := e.get_physics_process_delta_time()
+	assert_float(EnemySpriteFrame.dt_of(e)).is_equal(one)  # 줄 밖: 걸음 하나
+	for i in 3:
+		EnemySpriteFrame.step(e, false)
+	assert_float(float(EnemySpriteFrame._owed[e])).is_equal_approx(one * 3.0, 0.0001)
+	EnemySpriteFrame._flush_dt = float(EnemySpriteFrame._owed[e])
+	assert_float(EnemySpriteFrame.dt_of(e)).is_equal_approx(one * 3.0, 0.0001)
+	EnemySpriteFrame._flush_dt = 0.0
+	EnemySpriteFrame.flush()
+	assert_bool(EnemySpriteFrame._owed.is_empty()).is_true()
+	assert_float(EnemySpriteFrame.dt_of(e)).is_equal(one)
