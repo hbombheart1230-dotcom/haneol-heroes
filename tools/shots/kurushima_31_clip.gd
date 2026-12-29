@@ -108,6 +108,13 @@ func _run() -> void:
 						var off := player.global_position - (c as BossMark).global_position
 						player.move_input = off.normalized() if off.length() > 4.0 else Vector2.LEFT
 						break
+		if what == "chain" and e.has_meta(BossPilsalAnswer.OK):  # 끊자마자 거인에게 내닫고 다가가 벤다
+			var to_giant := e.global_position - player.global_position
+			if not dashed:
+				dashed = true
+				player.request_dash(to_giant.normalized())
+			elif to_giant.length() > 170.0:
+				player.move_input = to_giant.normalized()
 		if what == "fail" and (f == 862 or f == 1128):  # 칼이 높이 섰을 때와 물벽이 올 때: 물러나 내닫는다
 			player.request_dash((player.global_position - e.global_position).normalized())
 		var draws := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)

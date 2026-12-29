@@ -149,9 +149,14 @@ static func clean(m: Node) -> void:
 		cam.zoom *= float(z)
 		cam.set_meta(&"base_zoom", cam.zoom)  # 마무리 줌이 여기로 돌아온다
 	hush(m)
-	RenderingServer.frame_pre_draw.connect(func() -> void:  # 그 칸에 막 생긴 글도 그려지기 전에
+	var late := func() -> void:  # 그 칸에 막 생긴 글도 그려지기 전에
 		if is_instance_valid(m) and m.is_inside_tree():
-			hush(m))
+			hush(m)
+	var probe := OS.get_environment("HH_SHOT_LATE")  # 시험용: none = 안 이음, leak = 안 풂
+	if probe != "none":
+		RenderingServer.frame_pre_draw.connect(late)
+		if probe != "leak":  # 엔진 쪽 신호에 이어진 채 꺼지면 스크립트가 먼저 사라져 죽는다 (종료코드 134)
+			m.tree_exiting.connect(func() -> void: RenderingServer.frame_pre_draw.disconnect(late), CONNECT_ONE_SHOT)
 	print("[promo] clean zoom %s" % (str(cam.zoom) if cam else "-"))
 
 
