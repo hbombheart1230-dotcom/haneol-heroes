@@ -1,11 +1,11 @@
-"""한산 학익진 뱃머리 그림 (35): Codex image_gen 원본(#00FF00 바탕)에서 초록을 빼고, 몸에 맞춰 자르고, 줄인다.
+"""한산 학익진 뱃머리 그림 (35): Codex image_gen 원본(#00FF00 바탕)에서 초록을 빼고, 몸에 맞춰 자르고, 줄인다. 37: 뒤쪽 절반을 이어 그린 온 배 (카메라가 움직여도 잘린 뒤끝이 없게).
 쓰는 법: python tools/art/pack_ship_bow.py <원본.png> <낼 곳.png>
 """
 import sys
 import numpy as np
 from PIL import Image, ImageFilter
 
-WIDE = 900  # 낼 그림의 폭 (px)
+SCALE = 900 / 1355  # 원본 → 낼 그림 (배 온 몸을 이어 그린 뒤에도 뱃머리 크기는 그대로)
 RIM = (30, 19, 12)  # 가장자리 먹 테 (짙은 밤색: 나무 배, 37)
 RIM_WIDE = 7  # 원본에서 몸 밖으로 두르는 테의 폭 (홀수 px, 양쪽 합)
 
@@ -19,7 +19,7 @@ edge = edge * alpha[..., None] + np.array(RIM) * (1.0 - alpha[..., None])  # 몸
 alpha = np.maximum(alpha, wide)
 im = Image.fromarray(np.dstack([edge, alpha * 255.0]).astype(np.uint8), "RGBA")
 box = Image.fromarray((alpha > 0.5).astype(np.uint8) * 255).getbbox()
-im = im.crop((0, max(box[1] - 3, 0), min(box[2] + 3, im.width), min(box[3] + 3, im.height)))
-im = im.convert("RGBa").resize((WIDE, round(im.height * WIDE / im.width)), Image.LANCZOS).convert("RGBA")
+im = im.crop((max(box[0] - 3, 0), max(box[1] - 3, 0), min(box[2] + 3, im.width), min(box[3] + 3, im.height)))
+im = im.convert("RGBa").resize((round(im.width * SCALE), round(im.height * SCALE)), Image.LANCZOS).convert("RGBA")
 im.save(sys.argv[2], optimize=True)
 print(im.size, box)

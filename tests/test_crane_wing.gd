@@ -14,7 +14,7 @@ func after_test() -> void:
 			n.free()
 
 
-func _event() -> BattleEvent:
+func _event(data: BattleEventData = EVENT) -> BattleEvent:
 	var hz := StageHazards.new()
 	add_child(hz)
 	var p: Player = auto_free(Player.new())
@@ -27,7 +27,7 @@ func _event() -> BattleEvent:
 	p.hero = HERO
 	p.set_physics_process(false)
 	hz.player = p
-	hz.setup([EVENT] as Array[StageHazardData])
+	hz.setup([data] as Array[StageHazardData])
 	var ev := hz.get_child(0) as BattleEvent
 	ev.set_piece = null
 	return ev
@@ -265,3 +265,50 @@ func test_commander_hold_is_not_longer_than_before() -> void:
 		var act: SetPieceActData = (load("res://data/stages/setpieces/%s.tres" % id) as BattleEventData).show.act
 		assert_float(act.omen_commander).override_failure_message(id).is_equal(0.8)
 		assert_float(act.gust_reach).override_failure_message(id).is_less_equal(420.0)
+
+
+## 사용자 12-29 "배가 고정되어 있는데 카메라 이동하면 둥둥 떠다녀서": 영웅이 어디로 달려도 선 배는 땅의 그 자리. 물러날 때는 지금 화면 밖까지 뒤로만 간다.
+func test_ships_stay_on_the_ground_while_the_hero_runs() -> void:
+	for id: String in ["hansan_crane_wing", "myeongnyang_anwi", "noryang_joint_fire"]:
+		for way: Vector2 in [Vector2.RIGHT, Vector2.LEFT, Vector2.UP]:
+			var ev := _event(load("res://data/stages/setpieces/%s.tres" % id) as BattleEventData)
+			ev.set_physics_process(false)
+			ev.begin_warn()
+			var show := ev.show_node
+			show.set_physics_process(false)
+			var bows := show._ships.bows as AllyBows
+			var b := bows.d
+			var start := ev.host.player.global_position
+			var stood := {}
+			var last := {}
+			var frames := int((ev.data.warn_time + b.leave.y) * 60.0) + 1
+			for f in frames:
+				show.u = minf(f / 60.0 - ev.data.warn_time, b.leave.y)
+				ev.host.player.global_position = start + way * 450.0 * f / 60.0
+				bows.follow(ev.host.view_rect())
+				for i in b.count():
+					var note := "%s %s 배 %d u %.2f" % [id, way, i, show.u]
+					var at := bows.frame(i, show.u, 0.0).origin
+					if show.u >= b.late[i] + b.push_time - ev.data.warn_time and show.u <= b.leave.x:
+						if stood.has(i):
+							assert_vector(at).override_failure_message(note).is_equal_approx(stood[i], Vector2.ONE * 0.01)
+						stood[i] = at
+					elif show.u > b.leave.x:
+						assert_float((at.x - last[i].x) * b.side[i]).override_failure_message(note + ": 물러나다 다시 들어옴").is_greater_equal(-0.01)
+					last[i] = at
+			var view := ev.host.view_rect()
+			for i in b.count():
+				var tip: float = last[i].x
+				var stern := tip + b.side[i] * bows.size_at(i).x
+				assert_bool(maxf(tip, stern) <= view.position.x or minf(tip, stern) >= view.end.x).override_failure_message("%s %s 배 %d: 화면 안에서 사라짐" % [id, way, i]).is_true()
+			show.u = INF
+
+
+## 배는 온 몸이 그려져 있다: 영웅이 배 쪽으로 달려가도 잘린 뒤끝이 없다 (그림의 왼쪽 끝이 비어 있음).
+func test_ship_picture_has_a_real_stern() -> void:
+	var im := ((EVENT.show.scene as CraneWingData).bows.tex).get_image()
+	if im.is_compressed():
+		im.decompress()
+	assert_float(im.get_width() / float(im.get_height())).is_greater(2.0)
+	for y in range(0, im.get_height(), 4):
+		assert_float(im.get_pixel(0, y).a).is_less(0.1)

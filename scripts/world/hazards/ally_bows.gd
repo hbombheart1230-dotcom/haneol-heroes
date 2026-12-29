@@ -1,8 +1,10 @@
 class_name AllyBows
 extends RefCounted
 ## 뱃머리 포격의 그리기 (AllyBowsData): 배·그림자, 땅을 긁는 먼지, 포구 불·연기, 닿은 자리의 널조각·먼지. 판정과 무관 — AllyShow의 u와 화면을 읽기만 한다.
+## 배는 저마다 들어오기 시작한 때의 화면으로 자리를 한 번 정하고 그 뒤로는 땅에 붙는다 (follow, 12-29 사용자 "카메라 이동하면 둥둥 떠다녀서"). 물러날 때만 지금 화면 밖까지 더 물러난다.
 ## 배·먼지·흰 연기·닿은 자리는 몸 층(적·영웅 아래), 포구 불·먹 연기는 위 층 (영웅·적장 둘레와 붉은 예고 위는 아래 층).
 
+const CLEAR := 40.0  ## 물러난 배가 화면 밖으로 더 나가는 px (기운 뱃머리 몫)
 ## 크기·비킴을 하나하나 다르게 (고른 줄무늬로 보이지 않게).
 const UNEVEN: Array[float] = [1.0, 0.85, 1.18, 0.78, 1.1, 0.72, 1.2, 0.9]
 
@@ -16,8 +18,11 @@ var shots: Array = []
 ## 닿은 자리 [자리, 닿는 때, 크기 px].
 var bursts: Array = []
 var _q := QuadBatch.new()
-var _hulls: Array[Transform2D] = []  # 화면 자리 → 배마다 그림 몫 (화면이 움직일 때만 다시)
+var _hulls: Array[Transform2D] = []  # 땅의 자리 → 배마다 그림 몫 (배 자리가 새로 정해질 때만 다시)
 var _hulls_at := Rect2()
+var _homes: Dictionary = {}  # 배 번호 → 들어오기 시작한 때의 화면 (그 뒤로 안 바뀐다)
+var _away := PackedFloat32Array()  # 배마다 물러날 때 더 가는 거리 px (늘기만 한다)
+var _marks: Dictionary = {}  # 배가 물러나며 긁은 먼지의 자리 (한 번 정하면 그대로)
 
 
 func _init(owner_show: Node2D, data: AllyBowsData, red_look: SetPieceReds) -> void:
@@ -31,6 +36,36 @@ func reset(now: Rect2, warn_time: float) -> void:
 	warn = warn_time
 	shots.clear()
 	bursts.clear()
+	_homes.clear()
+	_hulls.clear()
+	_marks.clear()
+	_away.resize(d.count())
+	_away.fill(0.0)
+
+
+## 그리기 앞에 한 번: 지금 화면. 막 들어오는 배는 여기서 땅에 자리를 잡고, 물러나는 배는 지금 화면 밖까지 갈 거리를 잰다.
+func follow(now: Rect2) -> void:
+	view = now
+	for i in d.count():
+		if not _homes.has(i) and show.u + warn >= d.late[i]:
+			_homes[i] = now
+			_hulls.clear()
+		if show.u > d.leave.x:
+			var tip := _stand(i, d.leave.y, 0.0).origin.x
+			var side := float(d.side[i])
+			var edge := now.end.x if side > 0.0 else now.position.x
+			var past := (now.position.x if side > 0.0 else now.end.x)
+			if (tip + side * size_at(i).x - past) * side > 0.0:  # 영웅이 배를 다 지나쳐 가 배가 화면 반대쪽에 있으면 그대로
+				_away[i] = maxf(_away[i], (edge - tip) * side + CLEAR)
+
+
+## 배 i가 자리 잡은 화면 (아직이면 지금 화면).
+func home(i: int) -> Rect2:
+	return _homes.get(i, view)
+
+
+func size_at(i: int) -> Vector2:
+	return size_of(d, i, home(i).size)
 
 
 ## 들어온 몫: 0 = 화면 밖, 1 = 제자리. 끝에서 앞으로 밀렸다 선다 (1을 조금 넘었다 돌아옴). 물러날 때는 천천히 떼어져 빨라진다.
@@ -67,24 +102,30 @@ static func size_of(b: AllyBowsData, i: int, size: Vector2) -> Vector2:
 
 ## 배 i의 그림이 놓이는 틀: 원점 = 뱃머리 끝, x = 뱃머리 쪽 (왼쪽 배는 +x, 오른쪽 배는 거울).
 func frame(i: int, u: float, kick: float) -> Transform2D:
+	var out := clampf((u - d.leave.x) / maxf(d.leave.y - d.leave.x, 0.01), 0.0, 1.0)
+	return _stand(i, u, kick).translated(Vector2(d.side[i] * _away[i] * out * out, 0.0))
+
+
+func _stand(i: int, u: float, kick: float) -> Transform2D:
+	var at_home := home(i)
 	var over := maxf(pushed(d, i, u, warn) - 1.0, 0.0)  # 밀렸다 서는 동안 숙는다
 	var ang := deg_to_rad(d.tilt_deg + d.lean[i] + d.dip_deg * minf(over * 14.0, 1.0) - d.recoil.z * kick)
-	var at := view.get_center() + tip_at(d, i, u, warn, view.size) + Vector2(d.side[i] * d.recoil.x * kick, 0.0)
+	var at := at_home.get_center() + tip_at(d, i, u, warn, at_home.size) + Vector2(d.side[i] * d.recoil.x * kick, 0.0)
 	var xf := Transform2D(0.0, Vector2(-d.side[i], 1.0), 0.0, at) * Transform2D(ang, Vector2.ZERO)
 	var fit := right_fit(d, show.get_viewport_rect().size.y) if d.side[i] > 0 else Vector2.ONE
 	if fit.x >= 1.0:
 		return xf
-	var pin := view.position + view.size * Vector2(1.0, fit.y)  # 오른쪽 가장자리·맨 윗배의 위 끝을 붙잡고 묶음째 줄인다
+	var pin := at_home.position + at_home.size * Vector2(1.0, fit.y)  # 오른쪽 가장자리·맨 윗배의 위 끝을 붙잡고 묶음째 줄인다
 	return Transform2D(0.0, Vector2.ONE * fit.x, 0.0, pin) * Transform2D(0.0, -pin) * xf
 
 
 ## 다 들어와 선 배의 몸이 덮는 자리인가 (우리 배 위에 불을 피우지 않게).
 func covers(p: Vector2) -> bool:
-	if _hulls.is_empty() or _hulls_at != view:
+	if _hulls.is_empty() or _homes.size() < d.count() and _hulls_at != view:
 		_hulls.clear()
 		_hulls_at = view
 		for i in d.count():
-			_hulls.append((frame(i, d.leave.x, 0.0) * Transform2D(0.0, size_of(d, i, view.size), 0.0, Vector2.ZERO)).affine_inverse())
+			_hulls.append((frame(i, d.leave.x, 0.0) * Transform2D(0.0, size_at(i), 0.0, Vector2.ZERO)).affine_inverse())
 	for h in _hulls:
 		var q := h * p + Vector2(1.0, 0.5)
 		if q.x < 0.97 and q.y > 0.12 and q.y < 0.97:
@@ -104,7 +145,7 @@ func kick_of(i: int, u: float) -> float:
 
 ## 때 u에 포구 구멍이 있는 자리 (배와 같이 밀린다).
 func muzzle(s: Array, u: float) -> Vector2:
-	return frame(s[0], u, kick_of(s[0], u)) * ((d.guns[s[1] % d.guns.size()] - Vector2(1.0, 0.5)) * size_of(d, s[0], view.size))
+	return frame(s[0], u, kick_of(s[0], u)) * ((d.guns[s[1] % d.guns.size()] - Vector2(1.0, 0.5)) * size_at(s[0]))
 
 
 ## 배: 위에 선 배부터 그려 아래 배가 앞에 온다. 배마다 밑에 붙은 그림자 → 몸. 온 배가 그리기 한 번.
@@ -116,7 +157,7 @@ func ships() -> void:
 	order.sort_custom(func(a: int, b: int) -> bool: return d.at[a].y < d.at[b].y)
 	_q.open()
 	for i: int in order:
-		var size := size_of(d, i, view.size)
+		var size := size_at(i)
 		var box := Rect2(-size * Vector2(1.0, 0.5), size)
 		var xf := frame(i, u, kick_of(i, u))
 		for drop in d.shadow_drop:
@@ -131,7 +172,7 @@ func ground() -> void:
 	var c := d.keel.size()
 	_q.open()
 	for i in d.count():
-		var size := size_of(d, i, view.size)
+		var size := size_at(i)
 		for k in c * 4:
 			var leaving := k >= c * 3
 			var born := d.leave.x + 0.05 * (k - c * 3) if leaving else d.late[i] - warn + d.push_time * (0.15 + 0.06 * k)
@@ -139,7 +180,10 @@ func ground() -> void:
 			if t < 0.0 or t >= 1.0:
 				continue
 			var q := UNEVEN[(k * 3 + i) % UNEVEN.size()]
-			var at := frame(i, born, 0.0) * ((d.keel[k % c] - Vector2(1.0, 0.5)) * size)
+			var key := i * 100 + k
+			if not _marks.has(key):
+				_marks[key] = frame(i, born, 0.0) * ((d.keel[k % c] - Vector2(1.0, 0.5)) * size)
+			var at: Vector2 = _marks[key]
 			var way := Vector2(d.side[i] if leaving else -d.side[i], 0.42 - 0.5 * q * (k % 2))
 			_dust(at, way, Vector2(d.dust.x * (0.35 + 0.65 * sqrt(t)), d.dust.y * (0.6 + 0.4 * t)) * q, t, k % 3 == 0)
 	show.stamps += _q.flush(show._cv, d.dust_tex)
@@ -243,7 +287,7 @@ func hits() -> void:
 	var live: Array = []
 	for n in bursts.size():
 		var age: float = u - bursts[n][1]
-		if age >= 0.0 and age < maxf(d.chip_frame * 6.0, maxf(d.burst_smoke.y, d.burst_dust.z)):
+		if bursts[n][2] > 0.0 and age >= 0.0 and age < maxf(d.chip_frame * 6.0, maxf(d.burst_smoke.y, d.burst_dust.z)):
 			live.append([n, bursts[n][0], age, bursts[n][2] * reds.squat(n, bursts[n][0], bursts[n][2] * 0.6)])
 	if live.is_empty():
 		return
