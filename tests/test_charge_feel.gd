@@ -30,13 +30,26 @@ func test_constellation_widens_with_charge_same_count_and_damage() -> void:
 	assert_float(ex_lo[4].length()).is_equal_approx(500.0, 0.5)  # 끌어 고른 거리는 그대로
 
 
-func test_canvas_beats_and_mark_grow_with_charge() -> void:
+func test_canvas_beats_and_last_squeeze_grow_with_charge() -> void:
 	var s := (load(SA) as HeroData).kit.charge as CanvasSkill
 	assert_int(s.hits_for(0.0)).is_less(s.hits_for(1.0))
 	assert_int(s.hits_for(1.0)).is_equal(4)
-	assert_float(s._stage_val(s.mark_by_stage, 0.0, -1.0)).is_equal(0.0)  # 조금 모으면 자국 없음
-	assert_float(s._stage_val(s.mark_by_stage, 1.0, -1.0)).is_greater(2.0)
-	assert_float(s.mark_slow).is_less(1.0)
+	assert_int(s.last_extra(0.0)).is_equal(0)  # 조금 모으면 덧피해 없음 (예전 먹 자국과 같게)
+	var was := [0, 0.0]
+	for c: float in [0.34, 0.67, 1.0]:
+		assert_int(s.last_extra(c)).is_greater(was[0])
+		assert_float(s._stage_val(s.ring_by_stage, c, 0.0)).is_greater(was[1])  # 많이 모을수록 고리 획이 굵다
+		was = [s.last_extra(c), s._stage_val(s.ring_by_stage, c, 0.0)]
+	assert_float(was[1]).is_equal(1.0)  # 다 모으면 그림 그대로의 굵기
+
+
+## 두루마리가 다 펴진 뒤에 마지막으로 조이고, 그때까지 가둬 둔다 (조금 모아도).
+func test_canvas_holds_until_the_last_squeeze() -> void:
+	var s := (load(SA) as HeroData).kit.charge as CanvasSkill
+	var paint: Dictionary = (load("res://data/vfx/stroke_reveal.tres") as StrokeRevealData).paint["shin_saimdang"]
+	assert_float(s.delay - float(paint["scroll_on"])).is_between(0.2, 0.3)
+	for c: float in [0.0, 0.34, 0.67, 1.0]:
+		assert_float(s.hold_for(c)).is_greater(s.delay + 0.1)
 
 
 func test_lightning_last_bolt_bigger_only_when_full() -> void:

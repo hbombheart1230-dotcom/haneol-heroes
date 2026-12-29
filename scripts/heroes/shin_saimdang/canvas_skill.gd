@@ -3,7 +3,9 @@ extends SkillDef
 ## 사임당 · 화폭 펼치기(가칭): 충전한 만큼 큰 화폭을 펼쳐 안의 적을 그림 속에 가두고(기절), 잠시 뒤 피해.
 
 const RING_OVER := 0.3  ## 끝을 두른 먹 고리가 조임이 끝난 뒤 남는 초
-const MARK_DRY := 2.5  ## 넓게를 고르면 먹 자국의 그림은 이만큼 빨리 마른다
+const WHITE_OVER := 1.1  ## 다 모음의 흰 고리는 먹 고리의 바로 바깥에 (반경의 배): 안쪽 테가 먹 고리의 바깥 테에 닿는다
+const WHITE_BAND := 0.4
+const WHITE_TIME := 0.35
 
 @export var min_radius: float = 160.0
 @export var max_radius: float = 320.0
@@ -37,13 +39,11 @@ const MARK_DRY := 2.5  ## 넓게를 고르면 먹 자국의 그림은 이만큼 
 ## 데이터의 squeeze_hits 처음 값. '화폭 · 조이기' 패가 squeeze_hits를 올린 만큼(squeeze_hits − 이 값) 마디 표 위에 더 조인다
 ## (패 설명 "한 번 더 조인다", 짝 피해 scale_with로 한 타 피해 그대로). 0이면 더하지 않음 (예전: 표가 있으면 패가 타수를 못 바꿈, 12-08 고침).
 @export var squeeze_hits_base: int = 0
-## 마디마다 끝난 자리에 남는 먹 자국 시간(초, 0이면 없음): 그 안 적 느림 mark_slow배, 피해 없음.
-@export var mark_by_stage: PackedFloat32Array = PackedFloat32Array()
-@export var mark_slow: float = 0.7
-@export var mark_color: Color = Color(0.2, 0.15, 0.25, 1)
-## 먹 독 (메인 12-08 방안): 0보다 크면 먹 자국이 0.25초마다 이만큼 피해 (자국 시간 mark_by_stage 동안, 성장·칸 피해 배율 받음).
-## 0이면 느림만 (지금).
-@export var mark_damage: int = 0
+## 마지막 조임에 더하는 피해 (예전 '먹 자국'이 남아서 주던 몫, 12-29 사용자 "뒤에 먹자국 빼더라도"): last_damage(성장·칸 배율을 받는다) × 마디마다의 몫.
+@export var last_damage: int = 0
+@export var last_by_stage: PackedFloat32Array = PackedFloat32Array()
+## 마디마다 끝을 두른 고리 획의 굵기 (1 = 그림 그대로, 바깥 끝은 가두는 끝 그대로). 비면 1.
+@export var ring_by_stage: PackedFloat32Array = PackedFloat32Array()
 @export_group("모으며 조준 (끌면)")
 ## 모으는 동안 끌면 화폭 가운데를 그 방향으로 이만큼(px) 옮긴다 (끌지 않으면 영웅 자리).
 @export var steer_offset: float = 200.0
@@ -95,7 +95,10 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	_with_flair(0, func() -> void: ChargeRelease.play(ctx, self, c, center, ctx.player.facing))  # 모은 만큼 흔들림, 다 모았으면 번쩍임 (장이 늘어도 0장만큼만)
 	if CanvasForms.on(self):  # 고른 변형은 화폭이 닫힌 뒤에 이어진다
 		CanvasForms.after(self, ctx, center, radius_for(c))
-	return open(ctx, c, center)
+	var run := open(ctx, c, center)
+	if ctx.fx and range_rings and charge_scaling and charge_scaling.is_full(c):  # 먹 고리보다 나중에 = 위에
+		ctx.fx.add_ring(center, radius_for(c) * WHITE_OVER, WHITE_TIME, Color.WHITE, false, false, null, 0.0, WHITE_BAND)
+	return run
 
 
 ## 펼칠 가운데: 영웅 자리, 끌어서 조준했으면 그쪽으로 steer_offset.
@@ -136,18 +139,23 @@ func open(ctx: SkillContext, c: float, center: Vector2) -> TrapRun:
 			trapped.append(en)
 	_with_flair(1, func() -> void: ctx.impact(center, Vector2.ZERO, minf(r, art_max * 0.5), -1.0, center, r))  # 무대 장치(화약통)는 맞는 반경 그대로. 두루마리가 가두는 동안 가운데부터 양옆으로 펼쳐진다 (판정 크기)
 	if ctx.fx and range_rings:
-		ctx.fx.add_ring(center, r, delay + RING_OVER, fx_color)
-		ctx.fx.add_ring(center, r * 0.97, delay + RING_OVER, Color(Ink.INK, 0.6))
+		var band := _stage_val(ring_by_stage, c, 1.0)
+		ctx.fx.add_ring(center, r, delay + RING_OVER, fx_color, false, false, null, 0.0, band)
+		ctx.fx.add_ring(center, r * 0.97, delay + RING_OVER, Color(Ink.INK, 0.6), false, false, null, 0.0, band)
 	if hold_rim > 0:
 		CanvasHold.start(ctx, center, r, trapped, hold_for(c), fx_color)
 	var n := hits_for(c)
 	var squeezed := n > 1 and not trapped.is_empty()
 	if squeezed:
-		_squeeze(ctx, trapped, center, r, n)
+		_squeeze(ctx, trapped, center, r, n, last_extra(c))
 	var run := TrapRun.new(self, ctx, trapped, center, r)
 	run.squeezed = squeezed
-	run.mark_time = _stage_val(mark_by_stage, c, 0.0)
 	return run
+
+
+## 마지막 조임에 더하는 피해.
+func last_extra(c: float) -> int:
+	return roundi(last_damage * _stage_val(last_by_stage, c, 0.0))
 
 
 ## 그리는 동안만 화려함을 top까지로 (32, 사용자 12-27 "화폭은 보이지도 않네"): 완성의 화려함(3·4)은 먹 얼룩과 메뚜기 획을, 한 줄을 다 채운 화려함(2)은 마지막 타의 짙은 먹 고리를 화면 가득 덮는다. 크기와 타 수는 그대로.
@@ -187,7 +195,7 @@ func squeeze_gap(hits: int = -1) -> float:
 	return span / float(n - 1) if is_equal_approx(a, 1.0) else span * (1.0 - a) / (1.0 - pow(a, n - 1))
 
 
-func _squeeze(ctx: SkillContext, trapped: Array[Enemy], center: Vector2, r: float, n: int) -> void:
+func _squeeze(ctx: SkillContext, trapped: Array[Enemy], center: Vector2, r: float, n: int, extra: int = 0) -> void:
 	var rake := WaveRake.standalone(ctx, center, squeeze_gap(n))
 	rake.accel = squeeze_accel
 	rake.sfx = &"mat_ink"
@@ -196,6 +204,7 @@ func _squeeze(ctx: SkillContext, trapped: Array[Enemy], center: Vector2, r: floa
 	rake.finale = not beats  # 마무리 멈춤은 마지막 박자가 직접 (두 번 멈추지 않게)
 	for en in trapped:
 		var pl := WaveRake.plan(total(), n, squeeze_last_weight, final_push if hold_rim <= 0 else 0.0, 0.0)  # 밀침은 마지막 타에만
+		pl[0][n - 1] += extra
 		var out := en.global_position - center
 		rake.schedule(en, squeeze_start, pl[0], pl[1], out.normalized() if out.length_squared() > 1.0 else Vector2.RIGHT)
 	if beats:
@@ -232,9 +241,6 @@ class TrapRun extends SkillRun:
 	var left: float
 	## 조이는 타가 피해를 넣었다 (끝에는 연출만).
 	var squeezed: bool = false
-	## 끝난 자리에 남길 먹 자국 시간 (0이면 없음).
-	var mark_time: float = 0.0
-	var _gen := 0  # 펼친 구역의 번호: 넘어간 뒤 끝나면 새 구역에 먹 자국을 남기지 않는다
 
 	func _init(p_skill: CanvasSkill, p_ctx: SkillContext, p_trapped: Array[Enemy], p_center: Vector2, p_r: float) -> void:
 		skill = p_skill
@@ -243,7 +249,6 @@ class TrapRun extends SkillRun:
 		center = p_center
 		r = p_r
 		left = p_skill.delay
-		_gen = CastLife.zone_of(ctx)
 
 	func tick(delta: float) -> bool:
 		left -= delta
@@ -254,7 +259,6 @@ class TrapRun extends SkillRun:
 				elif is_instance_valid(en) and ctx.hit(en, skill.total()):
 					hits += 1
 			Feedback.impact_haptic()  # 그림은 펼칠 때 이미 나왔다 (다시 펼치지 않음)
-			_mark()
 			if squeezed and skill.final_vfx:  # 마지막 박자가 이미 터짐·멈춤·흔들림을 냈다
 				finished = true
 				return finished
@@ -263,24 +267,6 @@ class TrapRun extends SkillRun:
 			ctx.shake(0.25)
 			finished = true
 		return finished
-
-
-	## 먹 자국: 화폭 자리에 느림만 남는 웅덩이 (피해 0, DamageZone).
-	func _mark() -> void:
-		if CastLife.over(ctx, _gen) or mark_time <= 0.0 or (skill.mark_slow >= 1.0 and skill.mark_damage <= 0):
-			return
-		var z := DamageZone.new()
-		z.ctx = ctx
-		z.radius = r
-		z.duration = mark_time
-		z.interval = 0.25
-		z.damage = skill.mark_damage  # 먹 독 (0 = 느림만)
-		z.quiet_end = true  # 독 틱은 끝 멈춤 없이 (늦게 끝나는 4 피해에 멈춤·진동 X)
-		z.slow_factor = skill.mark_slow
-		z.art_share = 1.0 / pow(skill.wide_k(), 2.0)  # 넓을수록 같은 먹이 옅게 퍼진다 (화면을 덮지 않게, 판정은 그대로)
-		z.art_dry = MARK_DRY if skill.wide_cards() > 0 else 1.0
-		z.color = skill.mark_color
-		ctx.add_to_world(z, center)
 
 
 ## 조준 표시: 끈 방향 steer_offset 자리에 지금 충전의 화폭 반경 원.

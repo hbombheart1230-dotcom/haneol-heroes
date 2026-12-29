@@ -26,10 +26,11 @@ func _ready() -> void:
 ## countdown: 사는 내내 천천히 퍼진다 (떨어질 때까지 남은 시간을 보여 주는 예고 고리, 세종 유성). 아니면 fx_ring_grow초에 다 퍼짐.
 ## edge: 옅은 테 고리 (먹 외곽선 없이, color 알파 그대로 — 광폭 먹 고리 밑 한지빛 테, FrenzyRing).
 ## tex·size: 다른 고리 그림과 지름 배율 (광폭 원소 고리 FrenzyElementData, 12-22). 비면 feel 고리 그림·fx_ring_size.
+## band: 획의 굵기 (1 = 그림 그대로, 바깥 끝은 그대로 두고 안쪽 끝만 다가온다, RingBand).
 func add_ring(pos: Vector2, radius: float, duration: float, color: Color, countdown: bool = false, edge: bool = false,
-		tex: Texture2D = null, size: float = 0.0) -> void:
+		tex: Texture2D = null, size: float = 0.0, band: float = 1.0) -> void:
 	_fx.append({"kind": "ring", "pos": pos, "r": radius, "t": 0.0, "dur": duration, "color": color, "seed": VfxRng.f() * TAU,
-		"countdown": countdown, "edge": edge, "tex": tex, "size": size})
+		"countdown": countdown, "edge": edge, "tex": tex, "size": size, "band": band})
 
 
 ## pos에 duration초로 그려 둔 고리(같은 자리의 다른 고리는 빼고)를 한 번 안으로 조인다: 새 고리 없이 같은 먹 고리가 PINCH_TIME초 동안 조금 짙어지며 오므라들었다 돌아온다 (화폭의 조임, 12-28).
@@ -329,7 +330,9 @@ func _draw_record(f: Dictionary) -> void:
 			var art: Texture2D = f["tex"] if f.get("tex") else (feel.fx_ring_art if feel.fx_ring_art else feel.ring_art)
 			var edge: bool = f.get("edge", false)
 			var size := float(f.get("size", 0.0))
-			if not _tex_draw(art, f["pos"], r * (size if size > 0.0 else feel.fx_ring_size), float(f.get("seed", 0.0)) + k, Color(c, (c.a if edge else 1.0) * a),
+			if float(f.get("band", 1.0)) < 1.0 and art:
+				RingBand.draw(self, art, f["pos"], r * (size if size > 0.0 else feel.fx_ring_size), float(f.get("seed", 0.0)) + k, Color(c, a), f["band"], feel)
+			elif not _tex_draw(art, f["pos"], r * (size if size > 0.0 else feel.fx_ring_size), float(f.get("seed", 0.0)) + k, Color(c, (c.a if edge else 1.0) * a),
 					feel.fx_ring_outline_scale if feel.fx_ring_art else -1.0, not edge):
 				Ink.ring(self, f["pos"], r, 16.0 * (1.0 - k) + 3.0, Color(c.darkened(0.35), a * 0.85))
 		"slash":  # 붓 획 검기
