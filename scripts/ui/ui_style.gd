@@ -84,7 +84,7 @@ static func text(c: CanvasItem, font: Font, pos: Vector2, s: String, px: int, co
 		outline: Color = Color(0, 0, 0, 0.75), outline_px: int = 6) -> void:
 	s = Loc.t(s)
 	if UiProbe.on:
-		UiProbe.text(c, font, pos, s, px, width, col.a)
+		UiProbe.text(c, font, pos, s, px, width, col.a, col)
 	var align := HORIZONTAL_ALIGNMENT_LEFT if width < 0.0 else HORIZONTAL_ALIGNMENT_CENTER
 	if outline_px > 0:
 		c.draw_string_outline(font, pos, s, align, width, px, outline_px, Color(outline, outline.a * col.a))
