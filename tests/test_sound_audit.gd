@@ -202,3 +202,33 @@ func test_cast_sound_comes_with_the_press_and_shake_stays_at_the_end() -> void:
 			assert_array(_names()).override_failure_message("%s %d" % [id, slot]).not_contains([want])
 			assert_bool(fb.trauma > 0.0 or d.shake_once > 0.0).override_failure_message("%s %d" % [id, slot]).is_true()
 	fb.skill_caster = null
+
+
+## 큰 명중 확인음 (사용자 36 "기계음 삑삑삑"): 맑은 쇠 한 음(confirm_big)이 아니라 낮은 소리로, 잇따라 나지 않게. 비우면 몸통 소리만.
+## 갑옷 깨짐·휘청의 확인음은 큰 명중이 방금 났어도 그대로 난다.
+func test_big_hit_confirm_is_low_and_never_chatters() -> void:
+	var asked: Array = []
+	FeedbackAudio.probe = func(kind: StringName, gap: float, _p: float, _db: float, _k: bool) -> void: asked.append([kind, gap])
+	FeedbackAudio._hit_frame = -1
+	FeedbackAudio._big_frame = -1
+	FeedbackAudio.play_hit(fb, fb.feel.big_hit_damage)
+	var kinds := asked.map(func(a: Array) -> StringName: return a[0])
+	assert_array(kinds).contains([&"hit", &"hit_low"]).not_contains([&"confirm_big"])
+	assert_float(asked[kinds.find(&"hit_low")][1]).is_greater_equal(0.3)
+	for s in BANK.variants(&"confirm_big"):
+		assert_bool(BANK.variants(&"hit_low").has(s)).is_false()
+	assert_bool(BANK.crowd.has(&"confirm_big")).is_false()  # 이어져도 높낮이를 벌리지 않는다 ("뿅뿅")
+	asked.clear()
+	Feedback.poise_broken(Vector2.ZERO, true)
+	Feedback.poise_broken(Vector2.ZERO, false)
+	assert_int(asked.filter(func(a: Array) -> bool: return a[0] == &"confirm_big" and a[1] == 0.0).size()).is_equal(2)
+	var rng := RandomNumberGenerator.new()
+	for i in 20:  # 남은 확인음도 "삑"보다 낮게, 낮은 타격과 겹쳐
+		assert_float(BANK.pitch_of(&"confirm_big", rng)).is_less(0.6)
+	assert_float(BANK.pitch_of(&"hit", rng)).is_greater(0.9)
+	fb.feel = fb.feel.duplicate()
+	fb.feel.big_hit_sfx = &""
+	FeedbackAudio._big_frame = -1
+	asked.clear()
+	FeedbackAudio.play_hit(fb, fb.feel.big_hit_damage)
+	assert_bool(asked.any(func(a: Array) -> bool: return a[0] in [&"hit_low", &"confirm_big"])).is_false()
