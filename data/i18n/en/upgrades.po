@@ -1687,7 +1687,7 @@ msgstr "Sundial · Sweeping Shadow"
 
 #: data/upgrades/sejong_major.tres
 msgid "그늘이 한 바퀴 돌며 친다"
-msgstr "The shadow sweeps around"
+msgstr "A shadow sweeps foes"
 
 #: data/upgrades/sejong_major.tres
 msgid "바늘의 긴 그늘이 한 바퀴 돌며\n닿은 졸병을 치고 늦춘다"
