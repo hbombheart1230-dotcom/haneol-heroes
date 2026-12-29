@@ -7,6 +7,7 @@ extends RefCounted
 const CLEAR := 40.0  ## 물러난 배가 화면 밖으로 더 나가는 px (기운 뱃머리 몫)
 const BACK_IN := 30.0  ## 스러지는 뒤쪽이 화면 안으로 이만큼 들어오면 지나쳐 간 것
 const FADE := 0.4  ## 뒤쪽이 보이는 배는 끌려 나가며 이 시간(초)에 옅어진다
+const BODY: Array[Vector2] = [Vector2(-22, 0), Vector2(22, 0), Vector2(-22, -45), Vector2(22, -45), Vector2(0, -90)]  ## 영웅의 발·허리·머리 자리 px
 const FAR := 450.0  ## 물러날 때 더 갈 수 있는 px. 영웅이 이보다 멀리 배를 지나쳐 갔으면 화면을 가로질러 쫓지 않고 옅어지며 떠난다
 ## 크기·비킴을 하나하나 다르게 (고른 줄무늬로 보이지 않게).
 const UNEVEN: Array[float] = [1.0, 0.85, 1.18, 0.78, 1.1, 0.72, 1.2, 0.9]
@@ -92,9 +93,16 @@ func _hero_on(i: int) -> bool:
 	var hero := MetaRef.valid(host.player) as Node2D if host else null
 	if hero == null:
 		return false
-	var size := size_at(i)
-	var box := frame(i, show.u, 0.0) * Rect2(-size * Vector2(d.solid, 0.42), size * Vector2(d.solid, 0.84))
-	return box.intersects(Rect2(hero.global_position - Vector2(30.0, 110.0), Vector2(60.0, 110.0)))
+	var hull := (frame(i, show.u, 0.0) * Transform2D(0.0, size_at(i), 0.0, Vector2.ZERO)).affine_inverse()
+	for p: Vector2 in BODY:
+		if _on_hull(hull * (hero.global_position + p)):
+			return true
+	return false
+
+
+## 그림 몫의 자리 q(뱃머리 끝 가운데가 0)가 배의 온전한 몸 위인가 (기운 틀의 빈 모서리는 뺀다).
+func _on_hull(q: Vector2) -> bool:
+	return q.x > -d.solid and q.x < -0.03 and q.y > -0.28 and q.y < 0.47
 
 
 ## 영웅이 배를 지나쳐 달려 스러지는 뒤쪽이 화면에 들어왔나.
@@ -187,8 +195,7 @@ func covers(p: Vector2) -> bool:
 				continue  # 먼저 떠난 배
 			_hulls.append((frame(i, d.leave.x, 0.0) * Transform2D(0.0, size_at(i), 0.0, Vector2.ZERO)).affine_inverse())
 	for h in _hulls:
-		var q := h * p + Vector2(1.0, 0.5)
-		if q.x > 1.0 - d.solid and q.x < 0.97 and q.y > 0.22 and q.y < 0.97:
+		if _on_hull(h * p):
 			return true
 	return false
 

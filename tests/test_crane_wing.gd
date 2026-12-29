@@ -59,7 +59,7 @@ func test_only_bows_push_in_from_the_edges() -> void:
 			for f in int((warn + b.leave.y) * 60.0):
 				var u := f / 60.0 - warn
 				var tip := AllyBows.tip_at(b, i, u, warn, view)
-				assert_float(tip.x * side + size.x).override_failure_message("배 %d u %.2f: 배 뒤가 화면 안" % [i, u]).is_greater(view.x * 0.5 + b.recoil.x)
+				assert_float(tip.x * side + size.x * b.solid).override_failure_message("배 %d u %.2f: 배 뒤가 화면 안" % [i, u]).is_greater_equal(view.x * 0.5)
 				assert_float(tip.x * side).override_failure_message("배 %d u %.2f: 가운데를 덮음" % [i, u]).is_greater(view.x * 0.12)
 			assert_float(AllyBows.tip_at(b, i, -warn, warn, view).x * side).is_greater_equal(view.x * 0.5)
 			assert_float(AllyBows.tip_at(b, i, b.leave.y, warn, view).x * side).is_greater(view.x * 0.5)
@@ -322,7 +322,8 @@ func test_hull_fades_out_behind_the_bow_and_off_screen() -> void:
 		for view: Vector2 in [Vector2(1057, 1174), Vector2(528, 1174)]:
 			for i in b.count():
 				var size := AllyBows.size_of(b, i, view)
-				for u: float in [-0.9, 0.0, b.leave.x]:
+				for f in int((EVENT.warn_time + b.leave.x) * 60.0):  # 밀렸다 서는 동안까지
+					var u := f / 60.0 - EVENT.warn_time
 					var tip := AllyBows.tip_at(b, i, u, EVENT.warn_time, view)
 					assert_float(tip.x * b.side[i] + size.x * b.solid - size.y * 0.5 * sin(deg_to_rad(absf(b.tilt_deg + b.lean[i])))).override_failure_message("%s %s 배 %d u %.1f" % [path, view, i, u]).is_greater_equal(view.x * 0.5)
 
@@ -370,3 +371,24 @@ func test_ship_backs_away_first_when_the_hero_steps_on_it() -> void:
 			bows.follow(ev.host.view_rect())
 		assert_bool(bows._left[1] < bows.d.leave.x).override_failure_message("달린 px %.0f" % run).is_equal(run != 0.0)
 	show.u = INF
+
+
+## 서 있기만 하면 어느 전장·화면에서도 배가 먼저 떠나지 않는다 (대장 때문에 화면이 비켜 가 있어도).
+func test_no_ship_leaves_early_while_the_hero_stands() -> void:
+	for id: String in ["hansan_crane_wing", "myeongnyang_anwi", "noryang_joint_fire"]:
+		var ev := _event(load("res://data/stages/setpieces/%s.tres" % id) as BattleEventData)
+		ev.set_physics_process(false)
+		ev.begin_warn()
+		var show := ev.show_node
+		show.set_physics_process(false)
+		var bows := show._ships.bows as AllyBows
+		for size: Vector2 in [Vector2(660, 1540), Vector2(660, 1174), Vector2(1057, 1174)]:
+			for off: float in [0.0, -105.0, 105.0]:
+				var view := Rect2(ev.host.player.global_position - size * 0.5 + Vector2(0.0, off), size)
+				bows.reset(view, ev.data.warn_time)
+				for f in int((ev.data.warn_time + bows.d.leave.x) * 60.0):
+					show.u = f / 60.0 - ev.data.warn_time
+					bows.follow(view)
+				for i in bows.d.count():
+					assert_float(bows._left[i]).override_failure_message("%s %s 비킴 %.0f 배 %d: 서 있는데 %.2f에 떠남" % [id, size, off, i, bows._left[i]]).is_equal(bows.d.leave.x)
+		show.u = INF
