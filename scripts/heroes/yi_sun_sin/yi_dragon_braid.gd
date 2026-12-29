@@ -129,10 +129,6 @@ func layer_z(t: float) -> int:
 func _process(delta: float) -> void:
 	super(delta)
 	z_index = layer_z(_t)  # 12-28: 영웅 둘레를 도는 첫 동안은 바닥 위·사람 밑 (몸을 덮지 않게), 앞으로 빠져나가면 기술 층
-	if material is ShaderMaterial:  # 비늘을 되짚어 놓아 그림 가로 자리로는 꼬리를 모른다: 마름 대신 꼬리를 실제로 걷는다
-		var split := braid.burst_time - braid.burst_hold if burst_px > 0.0 else braid.split
-		(material as ShaderMaterial).set_shader_parameter("erode", clampf((art_t() - art_life() + split) / maxf(split, 0.001), 0.0, 1.0))  # 끝은 머리와 목이 같이 갈라진다
-		(material as ShaderMaterial).set_shader_parameter("tail_dry", 0.0)
 
 
 ## i째 머리가 지금 적 위에 있는가 (무는 순간 앞뒤만).
@@ -183,6 +179,10 @@ func art_life() -> float:
 	if not line.is_empty():
 		return hit_at + braid.bite_stay + braid.split
 	return last_bite() + (braid.burst_time if burst_px > 0.0 else braid.gone) + tail_wait
+
+
+func scatter_end() -> float:
+	return life()
 
 
 func last_bite() -> float:

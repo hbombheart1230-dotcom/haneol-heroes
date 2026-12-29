@@ -261,6 +261,18 @@ func test_only_the_leaving_is_slower() -> void:
 		assert_float(fx.art_t()).is_equal_approx(fx.art_life(), 0.0001)
 	torn._t = torn.last_bite() + torn.braid.burst_time  # 터져 나가는 것은 맞는 때와 같이 (느려지지 않는다)
 	assert_float(torn.burst_at(0, 1.0)).is_equal_approx(50.0, 0.01)
+	for fx: InkDragonFx in [lone, _fx(4), bitten]:  # 끝 한 칸에 몰리지 않고 고르게 흩어진다: 지워지는 잡음의 경계가 같은 폭으로 내려간다
+		var end := fx.scatter_end()
+		var edge: Array[float] = []
+		for t in [end - 0.15, end - 0.1, end - 0.05]:
+			fx._t = t
+			edge.append(0.93 / (InkDragonFx.scatter_erode(fx.scatter_k()) * InkDragonFx.DRY_GAIN))
+		assert_float(edge[0] - edge[1]).is_equal_approx(edge[1] - edge[2], 0.001)
+		assert_float(edge[0] - edge[1]).is_greater(0.15)
+		fx._t = fx.bite_t()
+		assert_float(fx.scatter_k()).is_equal(0.0)
+		fx._t = end
+		assert_float(fx.scatter_k()).is_equal(1.0)
 	lone.lift(24, 0.09, 0.25)
 	assert_bool(lone.over(0, lone.life() - 0.01)).is_true()  # 사라지기 전에 대장 뒤로 숨지 않는다
 

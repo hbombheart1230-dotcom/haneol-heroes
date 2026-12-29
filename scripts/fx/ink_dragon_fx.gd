@@ -12,6 +12,9 @@ const SKIN_RUN := 4.2
 const SKIN_LOW := 0.2
 const SKIN_HIGH := 0.885
 const OVER_AFTER_Z := 5  ## 문 뒤 머리의 층: 적 위, 붉은 예고 아래
+const DRY_GAIN := 10.0  ## 흩어질 때 마름 문턱의 크기 (ink_stroke의 erode_gain)
+const DRY_BODY := 0.93  ## 짙은 몸이 마르기 시작하는 문턱 × 잡음
+const DRY_NOISE := Vector2(0.9, 0.1)  ## 먼저 마르는 잡음 → 맨 나중에 마르는 잡음
 const SKIN_HEAD := 0.94  ## 머리에 닿는 자리 (그림 맨 끝은 흩어진 물결이라 목이 끊겨 보인다)
 
 var data: InkDragonData
@@ -55,7 +58,7 @@ static func spawn(ctx: SkillContext, d: InkDragonData, center: Vector2, p_dir: V
 	fx.z_index = 5  # 기술 그림 층 (FanWaveFx와 같음)
 	fx.add_to_group(GROUP)
 	ctx.add_to_world(fx, center)
-	StrokeReveal.attach(fx, Vector2.RIGHT, StrokeReveal.data().dragon_tail_dry)  # 붓 획 그어짐 (12-16 '가'): 몸 띠 꼬리부터 마름
+	StrokeReveal.attach(fx, Vector2.RIGHT, 0.0 if made else StrokeReveal.data().dragon_tail_dry)  # 붓 획 그어짐 (12-16 '가'): 몸 띠 꼬리부터 마름 (꽈배기는 비늘을 되짚어 놓아 꼬리를 실제로 걷는다)
 	var fr := YiFinisherFrame.get_default()
 	if fr.dragon_rank and fr.is_brush() and fx.material is ShaderMaterial:  # 사임당 세부: 먹 → 색 → 빛 차례로 칠해짐
 		(fx.material as ShaderMaterial).set_shader_parameter("paint", StrokeReveal.paint_rank())
@@ -83,6 +86,7 @@ func _process(delta: float) -> void:
 		(material as ShaderMaterial).set_shader_parameter("reveal", 1.0)
 	elif swell_in > 0.0 and material is ShaderMaterial:  # 사임당식: 몸이 꼬리부터 brush_draw초 동안 칠해짐 (정리판 0.08초)
 		(material as ShaderMaterial).set_shader_parameter("reveal", StrokeReveal.progress(art_t(), swell_in))
+	_scatter()
 	queue_redraw()
 	if _over:
 		if _over_to > 0.0 and _t >= _over_to:
@@ -130,6 +134,30 @@ func art_t() -> float:
 	var shrink := art_life() - bite_t() - _end_span()
 	var past := s - shrink * data.after_slow
 	return bite_t() + (s / data.after_slow if past <= 0.0 else shrink + past / data.end_slow)
+
+
+## 다 흩어지는 때(초). 음수 = 흩어지지 않는다 (덧타·울돌목의 용은 제 옅어짐 그대로).
+func scatter_end() -> float:
+	return life() - data.scatter_early if edge_fit else -1.0
+
+
+## 흩어진 몫 0 ~ 1 (실제 시간, 물기 전에는 0).
+func scatter_k() -> float:
+	var end := scatter_end()
+	var from := maxf(end - data.scatter, bite_t())
+	return clampf((_t - from) / maxf(end - from, 0.001), 0.0, 1.0)
+
+
+## k만큼 흩어졌을 때의 erode. 셰이더는 문턱 × 잡음 > 짙기인 데를 지우므로, 지워지는 잡음의 경계가 고르게 내려가게 거꾸로 셈한다
+## (문턱을 고르게 올리면 끝까지 온전하다가 마지막 한 칸에 몰려 사라진다).
+static func scatter_erode(k: float) -> float:
+	return minf(k / 0.1, 1.0) * DRY_BODY / lerpf(DRY_NOISE.x, DRY_NOISE.y, k) / DRY_GAIN
+
+
+func _scatter() -> void:
+	if data.scatter > 0.0 and scatter_end() > 0.0 and material is ShaderMaterial:
+		(material as ShaderMaterial).set_shader_parameter("erode_gain", DRY_GAIN)
+		(material as ShaderMaterial).set_shader_parameter("erode", scatter_erode(scatter_k()))
 
 
 ## 느려지기 전의 수명(초).
@@ -197,8 +225,8 @@ func point(p: float) -> Vector2:
 func _alpha() -> float:
 	var t := art_t()
 	var fade_in := minf(t / 0.04, 1.0)
-	if edge_fit:  # 옅어지면 잿빛이 된다 (메인 12-26): 끝까지 짙게, 꼬리부터 마르는 것(StrokeReveal)으로만 사라진다
-		return data.tint.a * fade_in * clampf((art_life() - t) / 0.05, 0.0, 1.0)
+	if edge_fit:  # 옅어지면 잿빛이 된다 (메인 12-26): 끝까지 짙게, 꼬리부터 마르고 흩어지는 것(_scatter)으로만 사라진다
+		return data.tint.a * fade_in
 	var end := data.sweep_time * (1.0 + data.body_len)
 	var fade_out := clampf(1.0 - (t - end) / maxf(data.fade_time + linger, 0.001), 0.0, 1.0)  # 사임당식: 머무는 만큼 천천히 (먹이 마름, StrokeReveal)
 	var leave := 1.0 - (0.8 if linger <= 0.0 else 0.35) * smoothstep(1.0, 1.0 + data.body_len, head_p())  # 꺾여 나가는 동안 옅어짐

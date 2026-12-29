@@ -26,3 +26,4 @@ sweep_time = 0.15
 fade_time = 0.15
 after_slow = 1.3
 end_slow = 2.2  ; 머리가 흩어지는 0.09초 → 0.2초
+scatter = 0.23  ; 흩어짐이 고르게 보이는 시간 (완성: 0.40 → 0.63초)
