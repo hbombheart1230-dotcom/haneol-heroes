@@ -5,18 +5,18 @@ extends RefCounted
 
 const NAME_PX := 28
 ## 중장 이름 (사용자 12-25 '체력 게이지가 너무 커, 가리지 않게'): 위쪽 띠에도 이름이 있어 작게.
-const MID_NAME_PX := 21
+const MID_NAME_PX := UiStyle.NOTE_PX
 ## 중장 이름 글자색 (한지빛, 밝은 바닥에서도 읽히게 먹 테와 함께).
 const MID_NAME_COLOR := Color(0.96, 0.92, 0.8)
 const BOSS_PX := 34
-const AFFIX_PX := 22
+const AFFIX_PX := UiStyle.NOTE_PX
 const BOSS_COLOR := Color(1.0, 0.55, 0.35)
 
 
 ## 중장의 막대 윗변 높이 (적 기준 y, EnemyBars가 적는다): 그림 머리 위. 예전 자리(몸 반지름 × 3.2)는 큰 그림의 가슴에 걸려 이름이 몸 뒤로 숨었다.
 const TAG_Y := &"name_tag_y"
 ## 중장 머리 위 막대 + 이름의 높이 (px): 방패·북 같은 머리 위 표식은 이만큼 더 위로.
-const STACK := 44.0
+const STACK := 47.0
 
 
 ## 이름을 EnemyBars가 몸 그림 위에 그리는 적 (대장, 12-29: 큰 대장 이름이 제 몸 뒤에 숨었다). 자리·크기는 그대로고 층만 다르다.

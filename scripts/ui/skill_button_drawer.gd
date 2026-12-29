@@ -13,7 +13,8 @@ const STATUS_BOTTOM := 74.0
 const STATUS_GAP := 84.0
 const STATUS_COUNT := 3
 const STATUS_SLOTS: Array[SkillCaster.Slot] = [SkillCaster.Slot.TAP, SkillCaster.Slot.DASH, SkillCaster.Slot.CHARGE]
-const HINT_DROP := 23.0  ## 그림 아래 끝 → 조작 글 바닥 줄 (사이에 패 점 한 줄, SkillStepMarks)
+const HINT_DROP := 30.0  ## 그림 아래 끝 → 조작 글 바닥 줄 (사이에 패 점 한 줄, SkillStepMarks)
+const NAME_LINE := 24.0  ## 두 줄 이름 (영어) 줄 간격
 const STEP_DROP := 5.5   ## 그림 아래 끝 → 패 점 줄 가운데
 
 
@@ -21,8 +22,8 @@ const STEP_DROP := 5.5   ## 그림 아래 끝 → 패 점 줄 가운데
 static func status_rect(vp: Vector2) -> Rect2:
 	var right := vp.x - STATUS_RIGHT + STATUS_R + 12.0
 	var left := vp.x - STATUS_RIGHT - (STATUS_COUNT - 1) * STATUS_GAP - STATUS_R - 12.0
-	var top := vp.y - STATUS_BOTTOM - STATUS_R - 30.0
-	return Rect2(left, top, right - left, STATUS_R * 2.0 + 62.0)
+	var top := vp.y - STATUS_BOTTOM - STATUS_R - 32.0 - (NAME_LINE if Loc.english else 0.0)
+	return Rect2(left, top, right - left, vp.y - 4.0 - top)
 
 
 static func status_center(vp: Vector2, i: int) -> Vector2:
@@ -138,8 +139,15 @@ static func _draw_status(canvas: CanvasItem, controller: TouchController, sc: Sk
 			_draw_face(canvas, def, def.color, c, r, false, 0.0)
 		else:
 			_draw_face(canvas, def, def.color, c, r, sc.is_ready(slot), sc.cooldown_ratio(slot))
-		canvas.draw_string(font, c + Vector2(-40, -edge - 8), Loc.t(def.display_name), HORIZONTAL_ALIGNMENT_CENTER, 80, UiStyle.fit_px(font, def.display_name, 16, 74.0), Color(1, 1, 1, 0.85))
-		canvas.draw_string(font, c + Vector2(-40, maxf(edge + 18.0, r + HINT_DROP)), Loc.t(hints[i]), HORIZONTAL_ALIGNMENT_CENTER, 80, UiStyle.fit_px(font, hints[i], 14, 74.0), Color(1, 1, 1, 0.6))
+		var names := UpgradeCards.wrap_lines(font, def.display_name, UiStyle.NOTE_PX, STATUS_GAP - 4.0, 2)  # 영어만 두 줄
+		for n in names.size():
+			_word(canvas, font, c + Vector2(0, -edge - 8 - (names.size() - 1 - n) * NAME_LINE), names[n], 0.95)
+		_word(canvas, font, c + Vector2(0, maxf(edge + 20.0, r + HINT_DROP)), hints[i], 0.8)
+
+
+## 단추 위 이름·아래 손짓 (가운데 맞춤, 먹 테: 밝은 바닥에서도 읽히게).
+static func _word(canvas: CanvasItem, font: Font, mid: Vector2, s: String, a: float) -> void:
+	UiStyle.text(canvas, font, mid - Vector2(70, 0), s, UiStyle.NOTE_PX, Color(1, 1, 1, a), 140.0, Color(0, 0, 0, 0.7), 4)
 
 
 ## 기술 얼굴: 아이콘이 있으면 아이콘(쿨타임은 위에서부터 어둡게 덮음), 없으면 색 원 + 부채꼴.

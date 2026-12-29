@@ -119,12 +119,12 @@ func _draw() -> void:
 		hint = s.done_hint
 	var lines := Loc.t(hint).split("\n")
 	for i in lines.size():
-		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(text_x, b.position.y + 116 + i * 34), lines[i], 24,
+		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(text_x, b.position.y + 114 + i * 34), lines[i], UiStyle.BODY_PX,
 			UiStyle.PAPER, text_w)
 	_draw_gesture(s.event, Vector2(b.position.x + 78.0, b.get_center().y))
 	_draw_charge_spot(s.event)
 	_draw_dots(b)
-	UiStyle.button(self, skip_rect(), "건너뛰기", 30, _press_index != -1)
+	UiStyle.button(self, skip_rect(), "건너뛰기", UiStyle.BUTTON_PX, _press_index != -1)
 
 
 ## 제목(금빛) 오른쪽에 이 단계 기술의 이름 (한지빛, 그 영웅의 기술 데이터에서; 강화 패에 나오는 이름과 같다).

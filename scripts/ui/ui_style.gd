@@ -98,9 +98,17 @@ static func text(c: CanvasItem, font: Font, pos: Vector2, s: String, px: int, co
 
 
 ## 영어 글이 width를 넘으면 넘지 않을 때까지 글자를 줄인 크기 (한국어는 늘 px 그대로 — 한국어 화면은 바꾸지 않는다).
-static func fit_px(font: Font, s: String, px: int, width: float, min_px: int = 11) -> int:
+static func fit_px(font: Font, s: String, px: int, width: float, min_px: int = NOTE_PX) -> int:
 	if not Loc.english or width <= 0.0:
 		return px
+	s = Loc.t(s)
+	while px > min_px and font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > width:
+		px -= 1
+	return px
+
+
+## 언어와 상관없이 width에 들게 줄인 크기 (덧글 크기까지만).
+static func shrink_px(font: Font, s: String, px: int, width: float, min_px: int = NOTE_PX) -> int:
 	s = Loc.t(s)
 	while px > min_px and font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > width:
 		px -= 1

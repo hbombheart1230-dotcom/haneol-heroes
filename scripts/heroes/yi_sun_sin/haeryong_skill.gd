@@ -75,7 +75,7 @@ extends SkillDef
 @export var storm_art: Texture2D
 @export var storm_art_size: Vector2 = Vector2(80, 43)
 @export var storm_tint: Color = Color(0.86, 0.93, 1.0)
-@export var storm_label_size: int = 22
+@export var storm_label_size: int = 24
 @export var storm_label_color: Color = Color(0.92, 0.86, 0.6)  # 금빛 (큰 패 카드 색과 같게)
 ## 이어 베기·검기 폭풍 사이 최소 간격 (FinisherOnce): 노도 메아리 같은 다시 쓰기가 한 번 더 내지 않게.
 ## 게임은 물리 틱 45 (예전 그대로), 결정 시계가 있는 시뮬·시험은 0.75초 (= 60틱의 45).

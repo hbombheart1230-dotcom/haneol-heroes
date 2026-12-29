@@ -110,4 +110,4 @@ func _draw() -> void:
 	var vp := _vp()
 	draw_rect(Rect2(Vector2.ZERO, vp), Color.BLACK)
 	var a := clampf((_t - 1.0) * 2.0, 0.0, 0.7)
-	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, vp.y - 36), "화면을 누르면 건너뜁니다", 22, Color(UiStyle.PAPER, a), vp.x)
+	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, vp.y - 36), "화면을 누르면 건너뜁니다", UiStyle.BODY_PX, Color(UiStyle.PAPER, a), vp.x)

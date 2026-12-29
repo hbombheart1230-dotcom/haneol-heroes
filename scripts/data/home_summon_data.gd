@@ -29,7 +29,7 @@ const PATH := "res://data/summon/home_summon.tres"
 @export var ally_tap_gap: float = 0.12
 ## 이름 띠: 머리 위 높이(px)·글자 크기, 나타남·물러감 먹 번짐 모양 (DeathStyle).
 @export var ally_name_lift: float = 150.0
-@export var ally_name_px: int = 22
+@export var ally_name_px: int = 24
 @export var ally_ink_style: StringName = &"smoke"
 ## 붙는 대상: &"boss" = 우두머리 > 중간 우두머리 > 가장 가까운 적 (HomeSummonCast.target),
 ## &"guard" = 고른 영웅 둘레 ally_guard_radius 안의 가장 가까운 적 먼저 (없으면 &"boss"처럼), 고른 영웅에서 ally_leash px 넘게 떨어지면 돌아온다.

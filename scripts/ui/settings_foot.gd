@@ -62,20 +62,20 @@ static func press(s: SettingsScreen, pos: Vector2) -> bool:
 
 static func draw(s: SettingsScreen) -> void:
 	var p := s.panel_rect()
-	_button(s, credits_rect(p), "만든 이들", 26)  # 출처 표시·저작권 고지
-	_button(s, privacy_rect(p), PRIVACY, 26)
+	_button(s, credits_rect(p), "만든 이들", UiStyle.BUTTON_PX)  # 출처 표시·저작권 고지
+	_button(s, privacy_rect(p), PRIVACY, UiStyle.BUTTON_PX)
 	if FrameLogShare.available():
-		_button(s, share_rect(p), s._share_text, 20)
+		_button(s, share_rect(p), s._share_text, UiStyle.BUTTON_PX)
 	if TestToggles.enabled():
-		_button(s, test_rect(p), "시험", 20)
+		_button(s, test_rect(p), "시험", UiStyle.BUTTON_PX)
 
 
 static func _button(s: SettingsScreen, r: Rect2, label: String, px: int) -> void:
 	UiStyle.button(s, r, label, label_px(label, px, r.size.x - 16.0))
 
 
-## 폭에 드는 글자 크기 (UiStyle.fit_px는 영어만 줄여, 좁은 화면의 한국어도 여기서 줄인다).
+## button()에 넘길 값 (그려지는 글자는 0.85배)으로, 폭에 드는 크기 (UiStyle.fit_px는 영어만 줄여, 좁은 화면의 한국어도 여기서 줄인다).
 static func label_px(label: String, px: int, width: float) -> int:
-	while px > 12 and UiStyle.BODY_FONT.get_string_size(Loc.t(label), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > width:
+	while px * 0.85 > UiStyle.NOTE_PX + 1 and UiStyle.BODY_FONT.get_string_size(Loc.t(label), HORIZONTAL_ALIGNMENT_LEFT, -1, int(px * 0.85)).x > width:
 		px -= 1
 	return px

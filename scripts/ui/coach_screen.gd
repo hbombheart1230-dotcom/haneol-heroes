@@ -9,7 +9,7 @@ signal closed
 
 const DIM := Color(0.03, 0.02, 0.02, 0.72)
 const LABEL_TITLE_PX := 38
-const LABEL_SUB_PX := 26
+const LABEL_SUB_PX := UiStyle.BODY_PX
 const LABEL_PAD := 18.0
 const FOOTER_PX := 34
 ## 손가락 자리의 가로는 폰 폭(720) 기둥 안에서 센다: 폴드 펼침처럼 넓은 화면에서도 가운데 기둥에 모여 오른쪽 아래 기술 자리를 안 덮는다.

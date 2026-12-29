@@ -31,14 +31,14 @@ static func draw(hud: Hud, c: CanvasItem = null) -> void:
 		UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, panel.position.y + 205), stats, 30, UiStyle.PAPER, w)
 	if hud.stage and not side:
 		UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, panel.position.y + 250),
-			"%s · %s" % [Loc.t(hud.stage.year_label), Loc.t(hud.stage.title)], 22, Color(UiStyle.PAPER, 0.7), w)
+			"%s · %s" % [Loc.t(hud.stage.year_label), Loc.t(hud.stage.title)], UiStyle.NOTE_PX, Color(UiStyle.PAPER, 0.75), w)
 	if not victory:
 		_defeat_lines(hud, cv, panel, side)
 	if not victory and not side and hud.run_record.has("goal"):  # 진 판: 칭호 없이 '다음에 노릴 것'만 (버튼 아래 빈자리)
 		TitleSeal.draw_goal(cv, panel, hud.run_record, panel.end.y - 34.0)
 	if path_shown(hud):
 		var pl := path_label(hud)
-		UiStyle.button(cv, path_rect(s), pl, UiStyle.fit_px(UiStyle.TITLE_FONT, pl, 28, path_rect(s).size.x - 24.0, 16))
+		UiStyle.button(cv, path_rect(s), pl, UiStyle.fit_px(UiStyle.TITLE_FONT, pl, 28, path_rect(s).size.x - 24.0))
 	UiStyle.button(cv, replay_rect(s), "다시 하기", 36)
 	UiStyle.button(cv, list_rect(s), "전장 목록", 36)
 	if victory and not side:
@@ -66,7 +66,7 @@ static func _defeat_lines(hud: Hud, cv: CanvasItem, panel: Rect2, side: bool) ->
 	for line in next:
 		rows.append([line, UiStyle.GOLD])
 	for i in rows.size():
-		var px := 24 if rows.size() <= 2 else 22
+		var px := UiStyle.shrink_px(UiStyle.BODY_FONT, rows[i][0], UiStyle.BODY_PX, panel.size.x - 24.0)
 		UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(panel.position.x, panel.position.y + DefeatHint.row_y(i, rows.size())), rows[i][0], px, rows[i][1], panel.size.x)
 
 
@@ -138,13 +138,13 @@ static func _victory_lines(hud: Hud, cv: CanvasItem, panel: Rect2) -> void:
 	var rec: Dictionary = hud.run_record
 	var n := rows.size()
 	var has_title := rec.has("title")
-	var row_cap := 99 if n == 0 else (30 if n == 1 else 26)
+	var row_cap := 99 if n == 0 else (30 if n == 1 else UiStyle.BODY_PX)
 	if has_title:
 		var title_y := 296.0 if n == 0 else (290.0 if n == 1 else 288.0)
 		TitleSeal.draw_big(cv, panel, rec, title_y, 326.0 if n == 0 else (316.0 if n == 1 else -1.0))
 	var next := next_line(hud.player.hero if hud.player else null, hud.stage, hud.next_opened)
 	if next != "" and (n == 0 or (n < 2 and not has_title)):
-		UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, panel.end.y - (156.0 if has_title else 170.0)), next, 22, Color(UiStyle.GOLD, 0.85), w)
+		UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, panel.end.y - (156.0 if has_title else 170.0)), next, UiStyle.BODY_PX, Color(UiStyle.GOLD, 0.9), w)
 	for i in rows.size():
 		var y := panel.position.y + 300.0 + 48.0 * i  # 떠오르는 둘째 줄 위 끝 ≥ 첫 줄 아래 끝 +1px, 단추 윗변 y+370 (Codex 18 글자 높이)
 		if has_title:
@@ -160,4 +160,4 @@ static func _victory_lines(hud: Hud, cv: CanvasItem, panel: Rect2) -> void:
 				if not has_title:  # 칭호와 함께면 자리가 좁아 금선이 단추 위에 얹힌다
 					UiStyle.gold_rule(cv, Vector2(panel.get_center().x, y + 16.0), w * 0.3 * e, e)
 			"stage":
-				UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, y), hud.stage.victory_line, mini(26, row_cap), UiStyle.PAPER, w)
+				UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, y), hud.stage.victory_line, mini(UiStyle.BODY_PX, row_cap), UiStyle.PAPER, w)

@@ -120,7 +120,7 @@ func test_marks_keep_clear_of_the_neighbours() -> void:
 	for n in [3, 4]:
 		var dot := SkillStepMarks.step(r, n) * SkillStepMarks.DOT + SkillStepMarks.BACK_PX
 		assert_float(low - dot).is_greater_equal(r)  # 그림 아래
-		assert_float(low + dot).is_less_equal(r + SkillButtonDrawer.HINT_DROP - UiStyle.BODY_FONT.get_ascent(14) * 0.85)  # 조작 글 위
+		assert_float(low + dot).is_less_equal(r + SkillButtonDrawer.HINT_DROP - UiStyle.BODY_FONT.get_ascent(UiStyle.NOTE_PX) * 0.72)  # 조작 글 위
 		for j in n * 2:
 			assert_float(absf(SkillStepMarks.dot_at(j, n, r, low).x) + dot).is_less_equal(r + 2.0)
 	var inner := r * (SkillStepMarks.FRAME_AT - SkillStepMarks.FRAME_BACK * 0.5)
