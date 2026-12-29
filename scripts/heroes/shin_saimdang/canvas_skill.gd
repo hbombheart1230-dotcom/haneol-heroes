@@ -4,7 +4,7 @@ extends SkillDef
 
 const RING_OVER := 0.3  ## 끝을 두른 먹 고리가 조임이 끝난 뒤 남는 초
 const MARK_DRY := 2.5  ## 넓게를 고르면 먹 자국의 그림은 이만큼 빨리 마른다
-const WHITE_OVER := 1.1  ## 다 모음의 흰 고리는 먹 고리의 바로 바깥에 (반경의 배): 안쪽 테가 먹 고리의 바깥 테에 닿는다
+const WHITE_IN := 0.84  ## 다 모음의 흰 고리는 먹 고리의 바로 안쪽에 (반경의 배): 바깥이면 다 넓힌 화폭에서 화면 밖으로 나간다
 const WHITE_BAND := 0.4
 const WHITE_TIME := 0.35
 
@@ -102,7 +102,7 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 		CanvasForms.after(self, ctx, center, radius_for(c))
 	var run := open(ctx, c, center)
 	if ctx.fx and range_rings and charge_scaling and charge_scaling.is_full(c):  # 먹 고리보다 나중에 = 위에
-		ctx.fx.add_ring(center, radius_for(c) * WHITE_OVER, WHITE_TIME, Color.WHITE, false, false, null, 0.0, WHITE_BAND)
+		ctx.fx.add_ring(center, radius_for(c) * WHITE_IN, WHITE_TIME, Color.WHITE, false, false, null, 0.0, WHITE_BAND)
 	return run
 
 
