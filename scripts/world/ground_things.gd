@@ -1,6 +1,7 @@
 class_name GroundThings
 extends RefCounted
-## 바닥에 놓여 몸 아래 층에 그려지는 것들이 차지한 네모 (세계 좌표): 단지·탕약·화약통·엄폐·풀숲·타는 불·소품·표지.
+## 바닥에 놓여 몸 아래 층에 그려지는 것들이 차지한 네모 (세계 좌표): 단지·탕약·화약통·엄폐·풀숲·타는 불, 서 있는 큰 소품과 표지.
+## 납작한 장식(밧줄, 바퀴, 널)은 안 센다: 그것까지 피하면 들릴 땅이 없다.
 ## 바닥을 들어 올리는 그림(GwLiftedGround)이 이것들을 덮지 않게 묻는다. 그림만, 판정 없음.
 
 const POTION := Vector2(66.0, 72.0)  ## 탕약 사발과 김 (BreakableField._draw_potion)
@@ -36,12 +37,20 @@ static func _breakables(field: BreakableField, out: Array[Rect2]) -> void:
 static func _props(arena: Arena, out: Array[Rect2]) -> void:
 	if arena.props and arena.props.visible and arena.props.theme:
 		for it in arena.props.items:
-			if int(it[1]) == 2:
-				out.append(StageProps.picture_rect(it[0], arena.props.theme.prop_textures[int(it[3])].get_size() * float(it[2])))
+			if int(it[1]) != 2:
+				continue
+			var tex := arena.props.theme.prop_textures[int(it[3])]
+			if arena.props.theme.solid_props.has(tex.resource_path.get_file().get_basename()):
+				out.append(_body(StageProps.picture_rect(it[0], tex.get_size() * float(it[2]))))
 	if arena.landmarks:
 		for l in arena.landmarks.items:
 			if l and l.texture:
-				out.append(l.rect())
+				out.append(_body(l.rect()))
+
+
+## 그림 둘레의 빈 데를 뺀 몸통.
+static func _body(r: Rect2) -> Rect2:
+	return r.grow_individual(-r.size.x * 0.18, -r.size.y * 0.18, -r.size.x * 0.18, -r.size.y * 0.1)
 
 
 static func _hazard(h: Node, out: Array[Rect2]) -> void:
