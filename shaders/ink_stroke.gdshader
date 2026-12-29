@@ -58,10 +58,6 @@ uniform float taper = 0.0;
 uniform float lip_px = 0.0;
 uniform vec4 lip_col : source_color = vec4(1.0);
 
-// --- 길 따라 마름 (12-29 해룡참): 1이면 정점 색의 파랑 ÷ 빨강 = 그 자리에 남은 먹 (회색 정점만, 색은 되돌린다). 남은 먹이 줄면 결 따라 끊기며 마른다.
-// 0 = 끔. ---
-uniform float path_dry = 0.0;
-
 varying vec4 vcol;
 varying vec3 wuv;
 
@@ -149,11 +145,5 @@ void fragment() {
 	float thr = clamp(erode * erode_gain + tail_dry * (1.0 - u), 0.0, erode_gain + 0.2);
 	float keep = smoothstep(thr * n, thr * n + 0.08, c.a);
 	c.a *= shown * keep;
-	if (path_dry > 0.5) {
-		float left = clamp(vcol.b / max(vcol.r, 0.001), 0.0, 1.0);
-		c.b = vcol.b < vcol.r ? c.b / max(left, 0.02) : c.b;
-		float grain = mix(n, texture(noise_tex, vec2(uv.x * 0.9, uv.y * 5.0)).r, 0.6);
-		c.a *= smoothstep(grain * 0.85, grain * 0.85 + 0.12, left);
-	}
 	COLOR = c;
 }
