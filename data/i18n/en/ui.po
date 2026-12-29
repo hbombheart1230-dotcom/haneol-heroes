@@ -91,6 +91,14 @@ msgstr "New? Start with Yi Sun-sin"
 msgid "한얼이 {hero} 불렀습니다"
 msgstr "Haneol calls {hero}"
 
+#: data/progression/hero_unlock_order.tres:call_together scripts/data/hero_unlock_order.gd
+msgid "한얼이 세 영웅을 불렀습니다"
+msgstr "Haneol calls three more heroes"
+
+#: data/progression/hero_unlock_order.tres:wait_together scripts/data/hero_unlock_order.gd
+msgid "새 영웅 셋 · 아래 '영웅 고르기'에서 만나세요"
+msgstr "Three new heroes · Meet them in Choose Hero below"
+
 #: data/summon/home_summon.tres:hint_text
 msgid "%s 부르기 · 누르면 같이 싸운다"
 msgstr "Call %s · Tap to Fight Together"
@@ -784,7 +792,7 @@ msgstr "Choose Hero"
 
 #: scripts/ui/stage_select.gd:287
 msgid "다른 영웅의 전장으로"
-msgstr "Fight on other heroes' ground"
+msgstr "Other heroes' battles"
 
 #: scripts/ui/story_intro.gd:200 scripts/ui/tutorial_overlay.gd:126
 msgid "건너뛰기"
@@ -936,7 +944,7 @@ msgstr "Mastery Up"
 
 #: scripts/ui/skill_button_drawer.gd:77
 msgid "내닫아 치기"
-msgstr "Dash Strike"
+msgstr "Dash Hit"
 
 #: scripts/ui/boss_bar_drawer.gd:60
 msgid "우두머리"
@@ -957,10 +965,6 @@ msgstr "Battlefields"
 #: scripts/ui/stage_select.gd:285
 msgid "원정"
 msgstr "Expedition"
-
-#: scripts/ui/settings_screen.gd:15
-msgid "기술 단추"
-msgstr "Skill Button"
 
 #: scripts/ui/hero_badge.gd:14
 msgid "충전"
@@ -1531,7 +1535,7 @@ msgstr "Too soon. Dash out!"
 msgid "길이 다 차면 반격"
 msgstr "Path full: counter!"
 
-msgid "반격이면 기꺾"
+msgid "반격하면 기세가 꺾인다"
 msgstr "Counter to break him"
 
 msgid "지금 베어라!"
@@ -1549,20 +1553,20 @@ msgstr "Staggered! Ultimate stopped"
 msgid "소다 등 뒤로 내달려라"
 msgstr "Dash behind Soda"
 
-msgid "개구리 곁으로"
-msgstr "Get close to the frog"
+msgid "오이당 곁으로 내달려라"
+msgstr "Dash to Lord Cucumber"
 
-msgid "잔잔한 길로"
-msgstr "Into the calm lane"
+msgid "잔잔한 길로 내달려라"
+msgstr "Dash into the calm lane"
 
-msgid "금 사이로"
-msgstr "Stand between the cracks"
+msgid "금 사이로 내달려라"
+msgstr "Dash between the cracks"
 
-msgid "첫 발 떨어진 쪽으로"
-msgstr "Go where the first one lands"
+msgid "첫 발 쪽으로 내달려라"
+msgstr "Dash to where the first shot falls"
 
-msgid "접히지 않는 틈으로"
-msgstr "Into the gap"
+msgid "트인 틈으로 내달려라"
+msgstr "Dash into the gap"
 
 #: data/runs/foe_hunt.tres
 msgid "정예"

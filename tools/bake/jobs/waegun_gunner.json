@@ -2,6 +2,8 @@
   "name": "waegun_gunner",
   "model": "res://assets/models/meshy/waegun_gunner/animated.glb",
   "ortho_size": 2.2,
+  "live3d_room": 1.2,
+  "live3d_fly_raise": 0.6,
   "frame": 160,
   "live3d_id": "waegun_gunner_captain",
   "live3d_render_scale": 2.0,
@@ -32,6 +34,8 @@
     {
       "key": "attack",
       "src": "Side Shot",
+      "live_yaw": 180,
+      "live_face": 0,
       "frames": 6,
       "fps": 10.0,
       "loop": false,
@@ -39,7 +43,20 @@
       "start": 0.9,
       "end": 2.7,
       "strike": 2.4,
-      "yaw": 180
+      "yaw": 180,
+      "live_level": {
+        "bone": "LeftHand",
+        "from": [
+          0.24,
+          0.68,
+          0.05
+        ],
+        "to": [
+          0.575,
+          1.63,
+          0.135
+        ]
+      }
     },
     {
       "key": "hit",
@@ -51,7 +68,20 @@
         0.15,
         0.35,
         0.6
-      ]
+      ],
+      "live_clear": {
+        "bone": "LeftHand",
+        "from": [
+          0.24,
+          0.68,
+          0.05
+        ],
+        "to": [
+          0.575,
+          1.63,
+          0.135
+        ]
+      }
     },
     {
       "key": "down",
@@ -71,7 +101,20 @@
         5.9,
         6.5,
         7.1
-      ]
+      ],
+      "live_clear": {
+        "bone": "LeftHand",
+        "from": [
+          0.24,
+          0.68,
+          0.05
+        ],
+        "to": [
+          0.575,
+          1.63,
+          0.135
+        ]
+      }
     },
     {
       "key": "fly",
@@ -93,13 +136,28 @@
       "yaw": 180,
       "from": "res://assets/models/meshy/waegun_gunner/animated_extra3.glb",
       "start": 0.5,
-      "end": 1.6
+      "end": 1.6,
+      "live_clear": {
+        "bone": "LeftHand",
+        "from": [
+          0.24,
+          0.68,
+          0.05
+        ],
+        "to": [
+          0.575,
+          1.63,
+          0.135
+        ]
+      }
     }
   ],
   "live_clips": [
     {
       "key": "l1_attack",
       "src": "Side Shot",
+      "live_yaw": 180,
+      "live_face": 0,
       "loop": false,
       "times": [
         1.5,
@@ -111,7 +169,83 @@
         3.0
       ],
       "strike_i": 4,
-      "from": "res://assets/models/meshy/waegun_gunner/animated_extra1.glb"
+      "from": "res://assets/models/meshy/waegun_gunner/animated_extra1.glb",
+      "live_level": {
+        "bone": "LeftHand",
+        "from": [
+          0.24,
+          0.68,
+          0.05
+        ],
+        "to": [
+          0.575,
+          1.63,
+          0.135
+        ]
+      }
     }
-  ]
+  ],
+  "rigid": {
+    "bone": "LeftHand",
+    "grow": 0.02,
+    "boxes": [
+      [
+        0.24,
+        0.68,
+        0.05,
+        0.575,
+        1.63,
+        0.135,
+        0.05
+      ]
+    ]
+  },
+  "hold_prop": {
+    "out": "res://assets/live3d/props/matchlock.scn",
+    "boxes": [
+      [
+        0.24,
+        0.68,
+        0.05,
+        0.314,
+        0.889,
+        0.069,
+        0.055
+      ],
+      [
+        0.314,
+        0.889,
+        0.069,
+        0.364,
+        1.031,
+        0.081,
+        0.017
+      ],
+      [
+        0.381,
+        1.079,
+        0.086,
+        0.575,
+        1.63,
+        0.135,
+        0.055
+      ]
+    ],
+    "close": true,
+    "at": [
+      0.336,
+      0.953,
+      0.075
+    ],
+    "to": [
+      0.575,
+      1.63,
+      0.135
+    ],
+    "side": [
+      0,
+      0,
+      1
+    ]
+  }
 }

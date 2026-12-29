@@ -40,6 +40,8 @@ extends Resource
 @export var own_band: ElementStrokeData
 ## 끄면 own_band를 돌진에만 쓴다 (죽림공: 낫 움켜잡기 찌르기는 제 그림이 있음).
 @export var own_band_thrust: bool = true
+## 켜면 own_band를 긋는 기술도 띠 끝의 맞닿음 그림을 함께 그린다 (시마즈: 칼 획 끝에 불, 37). 끄면 획만.
+@export var own_band_tip: bool = false
 ## 길을 따라 나는 효과 (RoadFx, 30): {공격 종류 (EnemyAttackData.Kind): RoadFxData}. 있으면 그 종류의 치는 그림은 이것만. 빌려 쓰는 정예·중장은 예전대로.
 @export var roads: Dictionary = {}
 ## 둘레 쓸기와 같이 그릴 그림 (없으면 획만).
@@ -169,6 +171,10 @@ extends Resource
 ## 이 원소를 입은 정예·중장이 친 순간의 붓 호 색 (36, TroopHitFx): 이미 쓰는 색표와 그 칸 이름 (core·body·deep). 비면 예전 크림빛.
 @export var hit_tone: FlowPaletteData
 @export var hit_shade: StringName = &"body"
+## 그 호의 앞날(나아가는 끝)만 이 칸 색으로 (37, 만주: 바닥과 같은 갈색이라 그림자로 읽혔다). 비면 한 톤.
+@export var hit_edge: StringName = &""
+## 그 호의 진하기 (37, 만주: 비치면 노란 바닥이 배어 올리브색 그림자가 됐다). 0 = 공용 (TroopHitData.arc_color 알파).
+@export var hit_alpha: float = 0.0
 ## 이 무대 정예·중장의 제 붓 획 (35, EliteBrush): 베기·밀쳐내기·돌진·일섬. 비면 예전 그림.
 @export var elite: EliteBrushData
 

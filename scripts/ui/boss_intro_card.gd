@@ -36,6 +36,11 @@ func showing() -> bool:
 	return _start_ms >= 0 and progress() < 1.0
 
 
+## 그림이 위 체력 띠 자리를 덮나: 그동안 띠는 비켰다가 카드 뒤에 들어온다 (BossBarView, 폴드 12-29).
+func covers_bar() -> bool:
+	return showing() and BossIntroDraw.top_y(entries, feel, size) < BossBarDrawer.TOP_FREE.y + BossBarDrawer.BAR_H
+
+
 ## 띠가 뜨려는 적 e: 소개가 있으면 카드를 열고(joining이면 지금 카드에 더하고) true. 아니면 false (띠가 뜬다).
 func offer(e: Enemy, joining: bool = false) -> bool:
 	if e == null or not BossIntroPlan.has_intro(e.data) or not (BossIntroPlan.live() or not apply_effects):

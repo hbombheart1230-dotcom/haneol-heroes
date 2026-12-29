@@ -76,7 +76,7 @@ static func apply(e: Enemy) -> float:
 	var l := e.reaction.lean if e.reaction else null
 	if l == null or not (l.active() or e.has_meta(ON)):
 		return 0.0
-	l.hush(busy(e, HitLeanData.get_default()), HitLeanData.get_default().busy_mult, HUSH_RATE * e.get_physics_process_delta_time())
+	l.hush(busy(e, HitLeanData.get_default()), HitLeanData.get_default().busy_mult, HUSH_RATE * EnemySpriteFrame.dt_of(e))
 	var rig := EnemySprite3D.rig_of(e)
 	if not boned(e, rig):
 		return l.value().x

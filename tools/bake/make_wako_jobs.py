@@ -5,6 +5,7 @@
 """
 import io
 import json
+import make_myeong_jobs as MJ
 
 NAME = "tsushima_archer"
 
@@ -28,9 +29,8 @@ def main():
         a["shield"] = "down" if a["key"] in ("down", "fly", "death") else "hand"
         anims.append(a)
     job["anims"] = anims
-    io.open("tools/bake/jobs/%s.json" % NAME, "w", encoding="utf-8", newline="\n").write(
-        json.dumps(job, ensure_ascii=False, indent=2) + "\n")
-    print(NAME, [a["key"] for a in anims])
+    if MJ.write(job):  # 이미 있는 일감은 덮어쓰지 않는다 (--force=이름)
+        print(NAME, [a["key"] for a in anims])
 
 
 if __name__ == "__main__":

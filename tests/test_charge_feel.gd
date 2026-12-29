@@ -35,8 +35,26 @@ func test_canvas_beats_and_mark_grow_with_charge() -> void:
 	assert_int(s.hits_for(0.0)).is_less(s.hits_for(1.0))
 	assert_int(s.hits_for(1.0)).is_equal(4)
 	assert_float(s._stage_val(s.mark_by_stage, 0.0, -1.0)).is_equal(0.0)  # 조금 모으면 자국 없음
-	assert_float(s._stage_val(s.mark_by_stage, 1.0, -1.0)).is_greater(2.0)
+	assert_float(s._stage_val(s.mark_by_stage, 1.0, -1.0)).is_between(1.4, 1.6)  # 남는 먹은 짧게 (12-29, 전에는 3초)
 	assert_float(s.mark_slow).is_less(1.0)
+	var was := [0.0, 0.0]
+	for c: float in [0.34, 0.67, 1.0]:
+		for i in 2:  # 많이 모을수록 자국이 길고 고리 획이 굵다
+			var v := s._stage_val([s.mark_by_stage, s.ring_by_stage][i], c, 0.0)
+			assert_float(v).is_greater(was[i])
+			was[i] = v
+	assert_float(was[1]).is_equal(1.0)  # 다 모으면 그림 그대로의 굵기
+
+
+## 두루마리가 다 펴진 뒤에 마지막으로 조이고, 그때까지 가둬 둔다 (조금 모아도).
+func test_canvas_holds_until_the_last_squeeze() -> void:
+	var s := (load(SA) as HeroData).kit.charge as CanvasSkill
+	var paint: Dictionary = (load("res://data/vfx/stroke_reveal.tres") as StrokeRevealData).paint["shin_saimdang"]
+	assert_float(s.delay - float(paint["scroll_on"])).is_between(0.2, 0.3)
+	for c: float in [0.0, 0.34, 0.67, 1.0]:
+		assert_float(s.hold_for(c)).is_greater(s.delay + 0.1)
+	for c: float in [0.67, 1.0]:  # 거의 모으면 정예(stun_scale 0.5)도 끝까지
+		assert_float(s.hold_for(c) * 0.5).is_greater(s.delay)
 
 
 func test_lightning_last_bolt_bigger_only_when_full() -> void:

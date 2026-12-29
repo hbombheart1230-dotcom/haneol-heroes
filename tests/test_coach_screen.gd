@@ -47,7 +47,7 @@ func test_settings_gear_is_marked_last_where_the_button_is_drawn() -> void:
 	for vp in SIZES:
 		var gear: SettingsButton = auto_free(SettingsButton.new())
 		gear.size = vp
-		var hole := CoachTargets.rect_of(&"settings", vp, false, Vector2.ZERO, 0.0)
+		var hole := CoachTargets.rect_of(&"settings", vp)
 		assert_vector(hole.get_center()).is_equal_approx(gear.center(), Vector2.ONE * 0.5)
 		assert_float(hole.size.x).is_equal_approx(gear.radius * SettingsButton.ART_SCALE, 0.5)
 
@@ -68,57 +68,50 @@ func test_dim_rects_cover_everything_except_the_holes() -> void:
 	assert_int(CoachScreen.dim_rects(vp, []).size()).is_equal(1)  # 구멍이 없으면 한 장
 
 
-func _setup(vp: Vector2, button: bool) -> CoachScreen:
+func _setup(vp: Vector2) -> CoachScreen:
 	var s := _screen(vp)
 	s.list = LIST
-	s.button_enabled = button
-	s.button_center = vp - Vector2(170, 300)  # TouchController.skill_button_offset 기본
-	s.button_radius = 110.0
 	return s
 
 
 func test_holes_labels_and_footer_stay_inside_every_screen_and_do_not_overlap() -> void:
 	for vp in SIZES:
-		for button in [false, true]:
-			var s := _setup(vp, button)
-			var screen := Rect2(Vector2.ZERO, vp)
-			var holes := s.hole_rects()
-			assert_int(holes.size()).is_equal(LIST.marks.filter(func(m: CoachMarkData) -> bool: return m.kind == CoachMarkData.Kind.HUD).size())
-			var rects := s.label_rects()
-			assert_int(rects.size()).is_equal(LIST.marks.size())
-			var tag := "%s 단추=%s" % [vp, button]
-			for i in rects.size():
-				assert_bool(screen.encloses(rects[i])).override_failure_message("%s: 이름표 %d가 화면 밖 %s" % [tag, i, rects[i]]).is_true()
-				for j in range(i + 1, rects.size()):
-					assert_bool(rects[i].intersects(rects[j])).override_failure_message("%s: 이름표 %d·%d 겹침" % [tag, i, j]).is_false()
-			# 이름표가 손가락 동그라미(반지름 40 + 맥박 6 + 선 반)를 가리지 않는다
-			for m in LIST.marks.filter(func(c: CoachMarkData) -> bool: return c.kind == CoachMarkData.Kind.GESTURE):
-				var f := s.finger_pos(m.finger_at)
-				for r in rects:
-					var near := f.clamp(r.position, r.end).distance_to(f)
-					assert_bool(near >= 49.0).override_failure_message("%s: 이름표가 '%s' 손가락을 가림" % [tag, m.title]).is_true()
-			var foot := s.footer_rect()
-			assert_bool(screen.encloses(foot)).override_failure_message("%s: 아래 글이 화면 밖" % tag).is_true()
+		var s := _setup(vp)
+		var screen := Rect2(Vector2.ZERO, vp)
+		var holes := s.hole_rects()
+		assert_int(holes.size()).is_equal(LIST.marks.filter(func(m: CoachMarkData) -> bool: return m.kind == CoachMarkData.Kind.HUD).size())
+		var rects := s.label_rects()
+		assert_int(rects.size()).is_equal(LIST.marks.size())
+		var tag := str(vp)
+		for i in rects.size():
+			assert_bool(screen.encloses(rects[i])).override_failure_message("%s: 이름표 %d가 화면 밖 %s" % [tag, i, rects[i]]).is_true()
+			for j in range(i + 1, rects.size()):
+				assert_bool(rects[i].intersects(rects[j])).override_failure_message("%s: 이름표 %d·%d 겹침" % [tag, i, j]).is_false()
+		# 이름표가 손가락 동그라미(반지름 40 + 맥박 6 + 선 반)를 가리지 않는다
+		for m in LIST.marks.filter(func(c: CoachMarkData) -> bool: return c.kind == CoachMarkData.Kind.GESTURE):
+			var f := s.finger_pos(m.finger_at)
 			for r in rects:
-				assert_bool(r.intersects(foot)).override_failure_message("%s: 아래 글이 이름표와 겹침" % tag).is_false()
-			for h in holes:
-				assert_bool(screen.grow(20.0).encloses(h)).override_failure_message("%s: 밝힌 곳이 화면 밖 %s" % [tag, h]).is_true()
-				assert_bool(h.intersects(foot)).override_failure_message("%s: 아래 글이 밝힌 곳과 겹침" % tag).is_false()
-				for r in rects:
-					assert_bool(r.intersects(h)).override_failure_message("%s: 이름표가 밝힌 곳을 덮음" % tag).is_false()
+				var near := f.clamp(r.position, r.end).distance_to(f)
+				assert_bool(near >= 49.0).override_failure_message("%s: 이름표가 '%s' 손가락을 가림" % [tag, m.title]).is_true()
+		var foot := s.footer_rect()
+		assert_bool(screen.encloses(foot)).override_failure_message("%s: 아래 글이 화면 밖" % tag).is_true()
+		for r in rects:
+			assert_bool(r.intersects(foot)).override_failure_message("%s: 아래 글이 이름표와 겹침" % tag).is_false()
+		for h in holes:
+			assert_bool(screen.grow(20.0).encloses(h)).override_failure_message("%s: 밝힌 곳이 화면 밖 %s" % [tag, h]).is_true()
+			assert_bool(h.intersects(foot)).override_failure_message("%s: 아래 글이 밝힌 곳과 겹침" % tag).is_false()
+			for r in rects:
+				assert_bool(r.intersects(h)).override_failure_message("%s: 이름표가 밝힌 곳을 덮음" % tag).is_false()
 
 
 func test_skills_hole_is_bottom_right_and_labels_leave_it_clear() -> void:
 	for vp in SIZES:
-		var s := _setup(vp, false)
-		var skills := CoachTargets.skills(vp, false, Vector2.ZERO, 0.0)
+		var s := _setup(vp)
+		var skills := CoachTargets.skills(vp)
 		assert_float(skills.end.x).is_less_equal(vp.x)
 		assert_float(skills.position.y).is_greater(vp.y * 0.8)  # 오른쪽 아래 엄지 자리
 		for r in s.label_rects():
 			assert_bool(r.intersects(skills)).override_failure_message("%s: 이름표가 기술 자리를 덮음" % vp).is_false()
-		# 단추를 켜면 큰 둥근 단추 자리
-		var btn := CoachTargets.skills(vp, true, vp - Vector2(170, 300), 110.0)
-		assert_float(btn.size.x).is_equal(220.0)
 
 
 func test_status_rect_matches_where_the_icons_are_drawn() -> void:

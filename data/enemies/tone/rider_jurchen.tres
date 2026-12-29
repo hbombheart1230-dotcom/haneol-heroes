@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="EnemyToneData" format=3]
+
+; 여진 기마: 짙은 밤색 말과 밝은 털가죽 사람 (12-29)
+[ext_resource type="Script" path="res://scripts/data/enemy_tone_data.gd" id="1_tone"]
+
+[resource]
+script = ExtResource("1_tone")
+saturation = 1.2
+highlight = 0.03
+lift = 0.02
+line_px = 0.5
+ink_outline_px = 2.0

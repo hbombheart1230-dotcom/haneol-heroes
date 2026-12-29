@@ -233,15 +233,38 @@ func test_oidang_paw_is_three_mud_lines() -> void:
 	for n in 3:
 		var mid := Vector2.RIGHT * r * (PawSwipeFx.BACK + PawSwipeFx.GAP * n)  # 판정 원 가운데 (겨눈 쪽 = x축)
 		var w := look.width_px * PawSwipeFx.W[n]
-		assert_float(w).is_less(r * PawSwipeFx.GAP)  # 줄 사이가 붙지 않는다
+		var thin := w * PawSwipeFx.FILL  # 보이는 굵기
+		assert_float(thin).is_less(r * PawSwipeFx.GAP)  # 줄 사이가 붙지 않는다
 		for i in 21:
 			var way := Vector2.from_angle(deg_to_rad(lerpf(-0.5, 0.5, i / 20.0) * PawSwipeFx.DEGS[n]))
-			for out: float in [r * PawSwipeFx.OUT, r * PawSwipeFx.OUT - w]:
+			for out: float in [r * PawSwipeFx.OUT - (w - thin) * 0.5, r * PawSwipeFx.OUT - (w + thin) * 0.5]:
 				assert_float((way * out).distance_to(mid)).is_less_equal(r * 1.08)
-	var far := PawSwipeFx.OUT - PawSwipeFx.BACK  # 가장 바깥 줄이 닿는 끝 (원 반지름의 몫)
-	assert_float(far).is_between(0.88, 1.0)
-	assert_float(far - PawSwipeFx.GAP * 2.0 - look.width_px / r).is_less(-0.4)  # 몸 쪽 줄은 원 가운데를 넘어 안쪽까지
+	for deg in [-PawSwipeFx.DEGS[2] * 0.5, 0.0, PawSwipeFx.DEGS[2] * 0.5]:  # 4단계 덧줄도 원 안
+		var thick := look.width_px * PawSwipeFx.MORE.y * FxWeightData.data().line_k(4)
+		var ink := Vector2.from_angle(deg_to_rad(deg)) * (r * PawSwipeFx.OUT - thick * (0.5 - PawSwipeFx.FILL * 0.5))
+		assert_float((ink - Vector2.RIGHT * r * PawSwipeFx.back(3)).length()).is_less_equal(r * 1.08)
+	assert_float(_paw_cover(look, r)).is_between(0.65, 0.85)  # 보이는 줄이 원의 4분의 3쯤 (37)
+	assert_float(PawSwipeFx.OUT - PawSwipeFx.BACK - PawSwipeFx.GAP - look.width_px * 0.5 / r).is_between(-0.1, 0.1)  # 가운데 줄 = 원 한가운데
 	assert_float(PawSwipeFx.head(Vector2.ZERO, Vector2.DOWN, r, 1.0).length()).is_less(r * 0.7)
+
+
+## 판정 원에서 보이는 줄이 덮는 몫 (겨눈 쪽 = x축). 등급 굵기까지 센다.
+func _paw_cover(look: ElementStrokeData, r: float) -> float:
+	var inside := 0
+	var hit := 0
+	for ix in range(-20, 21):
+		for iy in range(-20, 21):
+			var at := Vector2(ix, iy) * r / 20.0
+			if at.length() > r:
+				continue
+			inside += 1
+			for n in 3:
+				var way := at + Vector2.RIGHT * r * (PawSwipeFx.BACK + PawSwipeFx.GAP * n)
+				var w := look.width_px * PawSwipeFx.W[n]
+				if absf(rad_to_deg(way.angle())) <= PawSwipeFx.DEGS[n] * 0.5 and absf(way.length() - (r * PawSwipeFx.OUT - w * 0.5)) <= w * PawSwipeFx.FILL * 0.5 * 1.15:
+					hit += 1
+					break
+	return float(hit) / inside
 
 
 ## 획은 대장의 자식이어도 전장 좌표에 머문다 (다음 손이 미끄러져 갈 때 끌려가지 않게).
@@ -292,6 +315,7 @@ func test_paw_strike_draws_three_lines_from_the_hand_side() -> void:
 		assert_bool(BossHitFx.strike(e, a, e.data.attack_fx)).is_true()
 		var lines := UnderBody.of(e).get_children().filter(func(c: Node) -> bool: return c is ElementStrokeFx)
 		assert_int(lines.size()).is_equal(3)
+		assert_bool(lines.all(func(c: Node2D) -> bool: return c.z_as_relative and c.z_index == 0)).is_true()  # 그늘 위
 		sides.append((lines[0] as ElementStrokeFx).side)
 		assert_float(sides[-1]).is_equal(signf(a.track.side_px))
 	assert_float(sides[0] * sides[1]).is_equal(-1.0)

@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="GallopData" format=3]
+
+; 기마 중장의 짜임 (37, RiderStance): 값은 GallopData 기본.
+[ext_resource type="Script" path="res://scripts/data/gallop_data.gd" id="1_gallop"]
+
+[resource]
+script = ExtResource("1_gallop")

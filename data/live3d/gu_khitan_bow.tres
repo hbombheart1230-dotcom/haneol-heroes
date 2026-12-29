@@ -18,7 +18,8 @@ clips = Array[Dictionary]([{
 "file": "res://assets/live3d/gu_khitan_bow/anims/archeryshot1.res",
 "key": "attack",
 "loop": false,
-"start": 0.0
+"start": 0.0,
+"yaw": -79.0
 }, {
 "file": "res://assets/live3d/gu_khitan_bow/anims/hitreaction.res",
 "key": "hit",
@@ -46,7 +47,8 @@ clips = Array[Dictionary]([{
 "loop": false,
 "start": 0.0,
 "strike_i": 4,
-"times": [0.0, 0.24, 0.47, 0.71, 0.95, 0.99, 1.03]
+"times": [0.0, 0.24, 0.47, 0.71, 0.95, 0.99, 1.03],
+"yaw": -79.0
 }])
 ortho_size = 2.2
 render_scale = 2.0
@@ -68,6 +70,7 @@ ink = {
 "wash_amount": 0.19,
 "wash_cut": 0.76
 }
+room = 1.2
 run_px_per_sec = 405.8
 walk_px_per_sec = 63.0
 upper_bones = PackedStringArray("Spine02", "Spine01", "Spine", "neck", "Head", "head_end", "headfront", "LeftShoulder", "LeftArm", "LeftForeArm", "LeftHand", "RightShoulder", "RightArm", "RightForeArm", "RightHand")

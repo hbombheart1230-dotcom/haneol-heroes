@@ -177,9 +177,14 @@ func test_walk_signals_from_the_hero_reach_the_tip_in_a_real_run() -> void:
 	assert_int(banners.size()).is_equal(1)
 	assert_vector((banners[0] as SynergyBanner).size).is_equal(hud.size)
 	var sc := main.player.get_node("SkillCaster") as SkillCaster
+	main.state.elapsed = Hud.STAGE_TITLE_TIME  # 전장 제목이 걷힌 뒤 (안내 띠는 제목·물결 띠 뒤에 뜬다)
 	sc.dash_auto.walk.filled.emit()
-	await get_tree().process_frame
-	await get_tree().process_frame
+	for i in 600:
+		await get_tree().process_frame
+		if tip.is_showing():
+			break
+		assert_bool(GameSettings.tips_seen.has("walk_filled")).is_false()
+	assert_bool((hud as Hud).wave_banner_showing()).is_false()
 	assert_bool(tip.is_showing()).is_true()
 	assert_str(String(tip.current.id)).is_equal("walk_filled")
 	main.queue_free()

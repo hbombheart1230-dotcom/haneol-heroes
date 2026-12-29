@@ -11,6 +11,7 @@ const HP_W := 230.0
 const HP_H := 18.0
 const POP_TIME := 0.7
 const LEVEL_TIME := 1.3
+const LEVEL_DROP := 130.0  # 체력 띠에서 "경지 오름" 밑줄까지
 const LABELS := {&"combo": "연타", &"evade": "회피", &"counter": "반격", &"charge": "충전"}
 
 var progress: RunProgress
@@ -38,7 +39,20 @@ func on_scored(kind: StringName, amount: int) -> void:
 			pops.pop_front()
 
 
+## 경지가 오른 묶음 (EnemyBars가 글 자리를 본다).
+static var _risen: WeakRef
+
+
+## "경지 오름" 두 줄이 지금 차지하는 화면 자리 (안 떠 있으면 빈 자리). 그 자리에 든 적 이름표는 쉰다 (대마도 중장, 12-29).
+static func level_box() -> Rect2:
+	var b := _risen.get_ref() as HeroBadge if _risen else null
+	if b == null or b.level_t <= 0.0 or b.level_wait or FoePairLook.loud():
+		return Rect2()
+	return Rect2(20.0, ORIGIN.y + R + 18.0 + HP_H + LEVEL_DROP - 50.0, 360.0, 90.0)
+
+
 func on_level_up(_level: int) -> void:
+	_risen = weakref(self)
 	level_t = LEVEL_TIME
 	card_pulse = 0.6
 
@@ -109,16 +123,16 @@ func draw(c: CanvasItem, kills: int) -> void:
 	if progress == null:
 		return
 	_draw_cards(c, Vector2(x, hp_r.end.y + 8))
-	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x + 86, hp_r.end.y + 30), Loc.t("처치 %d") % kills, 20, UiStyle.PAPER, -1,
+	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x + 86, hp_r.end.y + 30), Loc.t("처치 %d") % kills, UiStyle.NOTE_PX, UiStyle.PAPER, -1,
 		Color(0, 0, 0, 0.7), 4)
 	var y := hp_r.end.y + 62.0
 	for p in pops:  # 행동 점수: 묶음 아래에서 떠오르며 흐려진다
 		var k: float = p[1] / POP_TIME
-		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x, y - (1.0 - k) * 14.0), p[0], 22,
+		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x, y - (1.0 - k) * 14.0), p[0], UiStyle.NOTE_PX,
 			Color(UiStyle.GOLD, minf(k * 2.0, 1.0)), -1, Color(0, 0, 0, 0.7 * k), 4)
-		y += 24.0
+		y += 27.0
 	if level_t > 0.0 and not level_wait:
-		_draw_level_up(c, Vector2(x, hp_r.end.y + 130.0))
+		_draw_level_up(c, Vector2(x, hp_r.end.y + LEVEL_DROP))
 
 
 func _draw_portrait(c: CanvasItem, ctr: Vector2) -> void:
@@ -165,8 +179,8 @@ func _draw_health(c: CanvasItem, r: Rect2) -> void:
 	InkPaint.bar(c, r, player.health.percent(), fill, st.bar_back, 4.0, st.bar_under)
 	_draw_rally(c, r)
 	big.draw(c, r)  # 큰 한 방: 깎인 몫 (꺼져 있으면 아무것도 안 그림)
-	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(r.position.x + 6, r.end.y - 2), "%d" % player.health.current, 16,
-		Ink.PAPER, -1, Color(0, 0, 0, 0.8), 3)
+	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(r.position.x + 6, r.end.y - 2), "%d" % player.health.current, UiStyle.NOTE_PX,
+		Ink.PAPER, -1, Color(0, 0, 0, 0.85), 5)
 
 
 ## 남은 막기 [남음, 자리 수] (PlayerGuard). 막기가 없으면 [0, 0].
@@ -256,7 +270,7 @@ func _draw_level_up(c: CanvasItem, at: Vector2) -> void:
 	a *= TellUnderUi.alpha_for(c, Rect2(at + Vector2(0, -50), Vector2(400, 90)))  # 밑에 적 예고가 있으면 옅게 (12-07, 맞는 순간을 덮지 않게)
 	var s := 1.0 + 0.25 * maxf(1.0 - t / 0.18, 0.0)
 	SteppedText.text(c, UiStyle.TITLE_FONT, at, "경지 오름", int(48 * s), Color(UiStyle.GOLD, a), -1, Color(0, 0, 0, 0.9 * a), 7)
-	UiStyle.text(c, UiStyle.BODY_FONT, at + Vector2(4, 30), "패 +1 · 다음 숨 고르기에서 고른다", 22, Color(UiStyle.PAPER, a), -1,
+	UiStyle.text(c, UiStyle.BODY_FONT, at + Vector2(4, 36), "패 +1 · 다음 숨 고르기에서 고른다", UiStyle.BODY_PX, Color(UiStyle.PAPER, a), -1,
 		Color(0, 0, 0, 0.8 * a), 4)
 
 

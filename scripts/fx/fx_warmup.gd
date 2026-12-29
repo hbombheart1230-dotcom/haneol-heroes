@@ -33,6 +33,9 @@ const SIZE_PX := 256
 static func run(parent: Node, hero: HeroData, stage: StageTheme, extra: Array = []) -> Dictionary:
 	if not enabled or parent == null:
 		return {}
+	HeroWarmAhead.stop(parent)  # 목록에서 미리 데우던 것: 남은 몫은 아래에서 나눠 마저 (한 것은 WarmMarks)
+	if parent.is_inside_tree() and hero != null:
+		WarmMarks.open(hero.id, FoldRewarm.key_of(parent.get_viewport()))  # 그 사이 폴드를 접었거나 다른 영웅이면 표를 버린다
 	var t0 := Time.get_ticks_usec()
 	var more := extra.filter(func(r: Variant) -> bool: return r != null) if not skip.has("extra") else []
 	var found := collect(roots(hero, stage) + more)
@@ -41,6 +44,7 @@ static func run(parent: Node, hero: HeroData, stage: StageTheme, extra: Array = 
 		PowderSmoke.warm()  # 연기 무늬는 뒤 일꾼이 (이 틀을 안 잡는다)
 	BossIntroDraw.warm(found["intros"])
 	InkVeil.warm()
+	InkSoftBlot.tex()  # 해시계 귀퉁이 먹: 싸우는 중 첫 발동에 만들지 않게
 	if not skip.has("draw"):
 		var layer := FxWarmupLayer.new()
 		layer.textures = found["textures"]
@@ -50,6 +54,7 @@ static func run(parent: Node, hero: HeroData, stage: StageTheme, extra: Array = 
 				layer.extra_heroes.append(String((r as HeroData).id))
 		layer.words = found["words"]
 		layer.flow = found["flow"]
+		layer.flow_per_frame = 1  # 한 틀에 하나씩: 첫 틀에 모두 컴파일하지 않게 (끊김 37)
 		layer.texts = warm_texts(hero, stage, parent.get_viewport().get_visible_rect().size.x if parent.is_inside_tree() else 0.0)
 		hide_in_view(parent, layer)
 		FoldRewarm.watch(parent, hero, stage)  # 접고 펼 때 글자판을 새 배율로 다시 데운다 (싸움 가운데 몰리지 않게)
@@ -86,7 +91,8 @@ static func more(parent: Node, foes: Array) -> void:
 	var layer := FxWarmupLayer.new()
 	layer.textures = found["textures"]
 	layer.flow = found["flow"]
-	parent.add_child(layer)
+	layer.flow_per_frame = 1
+	hide_in_view(parent, layer)  # 본 화면에 비치지 않게 (여러 틀에 나눠 그리니 더)
 
 
 ## 싸우는 중 처음 나오는 글자 (경지 오름·타 수·물결 제목·피해 숫자): FxWarmupLayer가 같은 글꼴·크기·테두리로 미리 그린다.
@@ -130,11 +136,20 @@ static func lazy_paths() -> PackedStringArray:
 ## 자원 그래프를 따라가며 모은다: textures (Texture2D), vfx (SkillVfxData), sheets ([시트, 칸 수(Vector2i), 장 수]),
 ## words (기술 이름 — 컷인 글씨), flow (그림 없이 그리는 효과의 셰이더 — 이 판 대장이 쓰는 것만, 12-23). 순수 계산 (그리기·만들기 없음).
 static func collect(start: Array) -> Dictionary:
-	var found := {"textures": [], "vfx": [], "sheets": [], "words": PackedStringArray(), "flow": [], "intros": []}
+	var found := empty_found()
 	var seen := {}
 	for r in start:
 		_walk(r, found, seen, 0)
 	return found
+
+
+static func empty_found() -> Dictionary:
+	return {"textures": [], "vfx": [], "sheets": [], "words": PackedStringArray(), "flow": [], "intros": []}
+
+
+## 시작점 하나씩 나눠 모은다 (HeroWarmAhead: 틀마다 조금). seen은 이어서 쓰는 것.
+static func collect_into(r: Variant, found: Dictionary, seen: Dictionary) -> void:
+	_walk(r, found, seen, 1)
 
 
 static func _walk(v: Variant, found: Dictionary, seen: Dictionary, depth: int) -> void:
@@ -200,7 +215,9 @@ static func _walk(v: Variant, found: Dictionary, seen: Dictionary, depth: int) -
 		found["flow"].append(HoneyStrands.SHADER)
 	if r is PilsalAnswerData and (r as PilsalAnswerData).kind == PilsalAnswerData.Kind.LOB and not found["flow"].has(PilsalFallThud.DUST):  # 넘어지는 몸의 먼지·꺼진 땅 (27)
 		found["flow"].append_array([PilsalFallThud.DUST, PilsalFallThud.CRACK])
-	var ropes := r is LassoSnareData or (r is PilsalAnswerData and (r as PilsalAnswerData).kind == PilsalAnswerData.Kind.LASSO) or (r is BossDebuffData and (r as BossDebuffData).kind in [BossDebuffData.Kind.DRAG, BossDebuffData.Kind.FUSE, BossDebuffData.Kind.GRAB, BossDebuffData.Kind.FLING])
+	if r is EliteBrushData and (r as EliteBrushData).chain and not found["flow"].has(ChainLinks.SHADER):  # 정예·중장의 쇠사슬 (37)
+		found["flow"].append(ChainLinks.SHADER)
+	var ropes := r is LassoSnareData or (r is ChainLinksData and (r as ChainLinksData).strand_px > 0.0) or (r is PilsalAnswerData and (r as PilsalAnswerData).kind == PilsalAnswerData.Kind.LASSO) or (r is BossDebuffData and (r as BossDebuffData).kind in [BossDebuffData.Kind.DRAG, BossDebuffData.Kind.FUSE, BossDebuffData.Kind.GRAB, BossDebuffData.Kind.FLING])
 	if ropes and not found["flow"].has(RopeStrand.SHADER):  # 밧줄 (12-23)
 		found["flow"].append(RopeStrand.SHADER)
 	if r is LightningSkill and not found["flow"].has(GwStorm.BOLT):  # 광개토 낙뢰 (27): 표시만 — 그물째 GwStorm.warm이 데운다
@@ -265,6 +282,8 @@ static func flow_shader(r: Resource) -> Shader:
 		return IceSheet.SHADER if (r as BossDebuffData).round_floor else WetDeck.SHADER
 	if r is AcornFallData:
 		return AcornFall.SHADER
+	if r is LogRollData:  # 구르는 통나무 (37)
+		return LogRollFx.SHADER
 	if r is BeeStreamData:
 		return BeeStream.SHADER
 	if r is OutburstData:

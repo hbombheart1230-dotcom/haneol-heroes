@@ -83,10 +83,10 @@ func _process(delta: float) -> void:
 	badge.tick(delta)
 
 
-## "경지 오름"과 같은 높이의 큰 글이 떠 있나: 구역 이름, 우두머리 띠·소개 카드 (경지 오름은 그 뒤에 뜬다, 12-28 겹침).
+## "경지 오름"과 같은 높이의 큰 글이 떠 있나: 구역 이름, 우두머리 띠·소개 카드 (경지 오름은 그 뒤에 뜬다, 12-28 겹침), 필살 답 글, '광폭 · 무적' (12-29).
 func _big_text_up() -> bool:
 	var bb := get_node_or_null(^"../BossBanner") as BossBanner
-	return ZoneHopView.naming() or (bb != null and bb.banner_visible())
+	return ZoneHopView.naming() or BigBeatCueView.word_up() or BossFrenzyMark.word_up() or (bb != null and bb.banner_visible())
 
 
 ## 바뀌면 바로 다시 그리는 값 (층마다 그 층이 그리는 것만). 우두머리 체력은 BossBarView가 따로.
@@ -107,7 +107,7 @@ func _status_key() -> Array:
 func _controls_key() -> Array:
 	var sc := controller.skill_caster if controller else null
 	return [player.dash.charges if player and player.dash else 0, roundi(player.dash.empty_gate.pulse() * 20.0) if player and player.dash else 0, sc.preview_slot() if sc else -1,
-		controller.skill_button_enabled if controller else false, _playing()]
+		sc.is_counter_shut() if sc else false, _playing()]
 
 
 func _waves_key() -> Variant:
@@ -282,7 +282,7 @@ func _draw_stage_title(c: CanvasItem) -> void:
 	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(0, y - 46), stage.year_label, 30, Color(UiStyle.PAPER, a), size.x)
 	UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(0, y + 30), stage.title, 84, Color(UiStyle.GOLD, a), size.x)
 	UiStyle.gold_rule(c, Vector2(size.x * 0.5, y + 50), size.x * 0.22, a)
-	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(0, y + 82), stage.entry_line(player.hero.display_name if player and player.hero else ""), 22, Color(UiStyle.PAPER, 0.9 * a), size.x,
+	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(0, y + 82), stage.entry_line(player.hero.display_name if player and player.hero else ""), UiStyle.BODY_PX, Color(UiStyle.PAPER, 0.9 * a), size.x,
 		Color(0, 0, 0, 0.6 * a), 4)
 
 

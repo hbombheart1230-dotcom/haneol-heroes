@@ -4,7 +4,12 @@ extends Node2D
 ## 지도에 그려진 소품은 지도 그림을 가림 틀로 오려(floor_grade 셰이더 use_cut, 지도와 같은 색 보정),
 ## 흩뿌린 그림 소품은 그 그림 그대로. 바뀔 때(켜짐·꺼짐·흐려지는 중)만 다시 그린다.
 ## 영웅 하나만 본다 (적은 지금처럼 늘 소품 위). 다시 그리는 곳은 소품 칸과 영웅 둘레 칸(hero_rect)이 겹치는 곳만 —
-## 같은 화소라 영웅 밖은 그대로이고, 그 자리에 선 적·우두머리는 덮이지 않는다 (12-08 메인: 와키자카 다리가 물결처럼 흐려짐).
+## 그 자리에 선 적·우두머리는 덮이지 않는다 (12-08 메인: 와키자카 다리가 물결처럼 흐려짐).
+## 그 칸도 네모로 자르지 않고 발치에서 둥글게 번져 사라진다 (37: 소품 위에 불이 번지면 네모 칸이 떠 보임).
+
+const TOP_ABOVE := 40.0  ## 소품 그림 윗변에서 이만큼(px) 위까지는 아군이 서지 않는다
+const TOP_PART := 0.45  ## 그림 키의 이 몫까지도 (돛·지붕 자리)
+const TOP_PAD := 26.0  ## 옆으로 비킬 때 더 떨어지는 px (몸 반폭)
 
 var data: PropOccluderData
 var player: Node2D
@@ -77,24 +82,55 @@ func _add(box: Rect2, base: float, tex: Texture2D) -> void:
 	_texs.append(tex)
 
 
+## 큰 소품마다 그림 칸 (아래 = 바닥에 닿는 밑동): 아군 장면이 소품 그림을 비켜 설 때 읽는다.
+func pictures() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for i in _boxes.size():
+		out.append(Rect2(_boxes[i].position, Vector2(_boxes[i].size.x, _bases[i] - _boxes[i].position.y)))
+	return out
+
+
+## 발 자리 at이 소품 그림(pictures의 칸) 꼭대기 둘레인가: 거기 서면 돛대나 지붕 위에 올라선 것처럼 보인다.
+static func on_top(at: Vector2, r: Rect2) -> bool:
+	return at.x > r.position.x + r.size.x * 0.08 - TOP_PAD and at.x < r.end.x - r.size.x * 0.08 + TOP_PAD \
+		and at.y > r.position.y - TOP_ABOVE and at.y < r.position.y + r.size.y * TOP_PART
+
+
+## at에 설 군사가 소품 꼭대기를 비켜 옆으로 옮길 px (0 = 그대로). x는 lo~hi 안에서만, 갈 곳이 없으면 INF.
+static func side_step(at: Vector2, props: Array[Rect2], lo: float = -INF, hi: float = INF) -> float:
+	var busy := props.filter(func(r: Rect2) -> bool: return at.y > r.position.y - TOP_ABOVE and at.y < r.position.y + r.size.y * TOP_PART)
+	if not busy.any(func(r: Rect2) -> bool: return on_top(at, r)):
+		return 0.0
+	var best := INF
+	for r: Rect2 in busy:
+		for x: float in [r.position.x + r.size.x * 0.08 - TOP_PAD - 1.0, r.end.x - r.size.x * 0.08 + TOP_PAD + 1.0]:
+			if x >= lo and x <= hi and absf(x - at.x) < absf(best) and not busy.any(func(q: Rect2) -> bool: return on_top(Vector2(x, at.y), q)):
+				best = x - at.x
+	return best
+
+
 ## 순수 계산 (시험용): 발 위치 foot이 칸 box(밑동 base) 뒤에서 그 그림에 걸치나.
 static func behind(foot: Vector2, box: Rect2, base: float, d: PropOccluderData) -> bool:
 	return foot.y < base and foot.y > box.position.y - d.hero_height * 0.5 \
 		and foot.x > box.position.x - d.side_pad and foot.x < box.end.x + d.side_pad
 
 
-## 순수 계산 (시험용): 발 위치 foot인 영웅 그림을 덮는 칸. 가림은 소품 칸과 이 칸이 겹치는 곳만 다시 그린다.
+## 순수 계산 (시험용): 발 위치 foot인 영웅의 발치 칸. 가림은 소품 칸과 이 칸이 겹치는 곳만 다시 그린다.
 static func hero_rect(foot: Vector2, d: PropOccluderData) -> Rect2:
-	var top := foot.y - d.hero_height - d.head_pad
+	var top := foot.y - d.cover_height
 	return Rect2(foot.x - d.hero_half_width, top, d.hero_half_width * 2.0, foot.y + d.foot_pad - top)
 
 
-## 순수 계산 (시험용): 그림 칸 box를 영웅 칸 hero만큼 잘랐을 때 그릴 곳과 그림 tex_size 안의 원본 칸. 안 겹치면 크기 0.
-static func cut(box: Rect2, hero: Rect2, tex_size: Vector2) -> Array[Rect2]:
-	var at := box.intersection(hero)
-	if not at.has_area() or not box.has_area():
-		return [Rect2(), Rect2()]
-	return [at, Rect2((at.position - box.position) / box.size * tex_size, at.size / box.size * tex_size)]
+## 순수 계산 (시험용): 영웅 칸 안 자리 q(가운데 0, 네 변 ±1)의 짙기 0~1. 가운데가 1, 변에 닿기 전에 0 (둘레는 붓 자국처럼 고르지 않게).
+static func blot(q: Vector2) -> float:
+	var a := q.angle()
+	return smoothstep(1.0, 0.35, q.length() * (1.13 + 0.07 * sin(a * 3.0 + 0.8) + 0.05 * sin(a * 5.0 + 2.1)))
+
+
+## 순수 계산 (시험용): 소품 칸 box의 끝에서 soft px에 걸쳐 옅어지는 값 0~1. out이면 칸 밖으로 풀어진다 (지도 소품: 붙은 칸 사이가 비지 않게).
+static func edge(p: Vector2, box: Rect2, soft: float, out: bool) -> float:
+	var inside := minf(minf(p.x - box.position.x, box.end.x - p.x), minf(p.y - box.position.y, box.end.y - p.y))
+	return clampf((inside + (soft if out else 0.0)) / maxf(soft, 0.01), 0.0, 1.0)
 
 
 func _physics_process(delta: float) -> void:
@@ -141,24 +177,54 @@ func shown_count() -> int:
 	return n
 
 
+## 영웅 발치에서만 번지듯 다시 그리는 층: 성긴 그물 한 장, 점마다 짙기 (셰이더는 지도 것 그대로).
 class CutLayer extends Node2D:
+	const GRID := 10  # 한 변의 칸 수 (칸 하나 10px쯤)
+	static var _at := PackedVector2Array()  # 영웅 칸 안 자리 0~1
+	static var _ink := PackedFloat32Array()  # 그 자리의 blot
+	static var _tris := PackedInt32Array()
 	var owner_layer: PropOccluders
 	var props := false
 
 	func _draw() -> void:
 		var o := owner_layer
+		var on: Array[int] = []
 		for i in o._boxes.size():
-			if o._alpha[i] <= 0.0 or (o._texs[i] != null) != props:
-				continue
-			var box: Rect2 = o._boxes[i]
-			if props:
-				var c := PropOccluders.cut(box, o._hero_rect, o._texs[i].get_size())
-				if c[0].has_area():
-					draw_texture_rect_region(o._texs[i], c[0], c[1], Color(1, 1, 1, o._alpha[i]))
-				continue
-			var at := box.intersection(o._hero_rect)
-			if not at.has_area():
-				continue
-			var tex_size := o._map_tex.get_size()
-			var src := Rect2((at.position - o._map_rect.position) / o._map_rect.size * tex_size, at.size / o._map_rect.size * tex_size)
-			draw_texture_rect_region(o._map_tex, at, src, Color(1, 1, 1, o._alpha[i]))
+			if o._alpha[i] > 0.0 and (o._texs[i] != null) == props and o._boxes[i].grow(0.0 if props else o.data.edge_soft).intersects(o._hero_rect):
+				on.append(i)
+		if on.is_empty():
+			return
+		if props:
+			for i in on:
+				_soft(o._texs[i], o._boxes[i], [i])
+		else:
+			_soft(o._map_tex, o._map_rect, on)  # 겹친 지도 칸도 한 번에 (그리기 하나, 두 번 짙어지지 않게)
+
+	func _soft(tex: Texture2D, whole: Rect2, on: Array[int]) -> void:
+		if _tris.is_empty():
+			_mesh()
+		var o := owner_layer
+		var hero := o._hero_rect
+		var pts := PackedVector2Array()
+		var uvs := PackedVector2Array()
+		var cols := PackedColorArray()
+		for k in _at.size():
+			var p := hero.position + hero.size * _at[k]
+			var a := 0.0
+			if _ink[k] > 0.0:
+				for i in on:
+					a = maxf(a, o._alpha[i] * PropOccluders.edge(p, o._boxes[i], o.data.edge_soft, not props))
+			pts.append(p)
+			uvs.append((p - whole.position) / whole.size)
+			cols.append(Color(1, 1, 1, a * _ink[k]))
+		RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), _tris, pts, cols, uvs, PackedInt32Array(), PackedFloat32Array(), tex.get_rid())
+
+	static func _mesh() -> void:
+		for y in GRID + 1:
+			for x in GRID + 1:
+				var q := Vector2(x, y) / GRID
+				_at.append(q)
+				_ink.append(PropOccluders.blot(q * 2.0 - Vector2.ONE))
+				if x < GRID and y < GRID:
+					var k := y * (GRID + 1) + x
+					_tris.append_array([k, k + 1, k + GRID + 1, k + 1, k + GRID + 2, k + GRID + 1])

@@ -11,7 +11,7 @@ const MAP_KEYS: Array[StringName] = [&"background_path", &"background_rect", &"f
 	&"walk_area", &"solid_props", &"occluder", &"edge_bank", &"breakable", &"hazards", &"floor_base", &"floor_stain", &"floor_value",
 	&"floor_saturation", &"vignette", &"vignette_bleed", &"vignette_reach", &"prop_shadow", &"look", &"zones", &"grass_per_mpx", &"rock_per_mpx",
 	&"grass_color", &"rock_color", &"prop_textures", &"picture_props_per_mpx", &"prop_scale_min", &"prop_scale_max", &"clear_radius", &"seed",
-	&"step_fx"]
+	&"step_fx", &"hurt_blink_alpha"]
 
 
 static func theme(id: StringName) -> StageTheme:

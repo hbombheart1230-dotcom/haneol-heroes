@@ -60,7 +60,7 @@ func test_tutorial_counter_has_no_invuln_claim() -> void:
 	var found := false
 	for s in TUTORIAL.steps:
 		if s.event == &"skill_counter":
-			for t: String in [s.hint, s.button_hint]:
+			for t: String in [s.hint]:
 				assert_str(t).contains("피한 뒤")
 				assert_str(t).contains("곧바로")
 				assert_str(t).not_contains("맞지 않습니다")

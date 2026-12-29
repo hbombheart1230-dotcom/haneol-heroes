@@ -9,6 +9,8 @@ uniform float age = 0.0;
 uniform float run = 0.3;   // 끌려오는 초
 uniform float life = 0.75;
 uniform float seed = 0.0;
+uniform float bold = 1.0;  // 등급: 줄·갈고리·바람결 굵기 (RoadFx.heavier)
+uniform int winds = 4;     // 등급: 바람결 줄기
 uniform vec2 up = vec2(0.0, -1.0);
 uniform float hook_x = 300.0;  // 걸린 자리
 uniform float drag_px = 220.0; // 끄는 거리
@@ -73,7 +75,7 @@ void fragment() {
 		}
 		// 바람결: 머리가 대장 손으로, 갈수록 한 점에 모인다
 		bool windy = abs(px.y - hand.y * (1.0 - smoothstep(0.0, 0.7, s))) < size_px.y * 0.42 + 16.0 && s > 0.0;  // 바람이 닿지 않는 자리는 셈하지 않는다 (폰)
-		for (int j = 0; j < 4 && windy; j++) {
+		for (int j = 0; j < winds && windy; j++) {
 			float jf = float(j);
 			float t = age - 0.05 * jf + 0.06;
 			float head = 1.0 - smoothstep(0.0, 0.24, t);
@@ -81,7 +83,7 @@ void fragment() {
 			float amp = size_px.y * (0.42 - 0.06 * jf) * pow(smoothstep(0.0, 0.9, max(s, 0.0)), 1.1);
 			float y = abs(px.y - hand.y * (1.0 - smoothstep(0.0, 0.7, s)) - amp * sin(s * 5.2 + jf * 1.65 + age * 7.0 + seed * 6.0));
 			float along = clamp((s - head) / max(tail - head, 0.05), 0.0, 1.0);
-			float w = (13.0 - 2.0 * jf) * pow(1.0 - along, 0.8) * (0.55 + 0.6 * max(s, 0.0)) * step(0.0, s) * smoothstep(0.0, 0.035, s - head + 0.004);
+			float w = bold * (13.0 - 2.0 * jf) * pow(1.0 - along, 0.8) * (0.55 + 0.6 * max(s, 0.0)) * step(0.0, s) * smoothstep(0.0, 0.035, s - head + 0.004);
 			float hair = nz(vec2(px.x / 420.0 + age * 1.6 + jf * 0.3, px.y / 90.0 + jf * 0.37)) + 0.24 * (1.0 - along);
 			float a = w < 0.6 ? 0.0 : (1.0 - smoothstep(w * 0.45, w, y)) * step(head, s) * step(s, tail) * smoothstep(0.36, 0.56, hair);
 			o = over(o, mix(mix(deep.rgb, body.rgb, 0.7), hot.rgb, (1.0 - along) * (1.0 - smoothstep(0.0, w * 0.7 + 0.01, y))), a * 0.92);
@@ -93,13 +95,13 @@ void fragment() {
 		float span = max(kx - hand.x, 20.0);
 		float line = step(px.x, kx - 13.0) * step(hand.x, px.x) * keep;
 		float cord = abs(px.y - hand.y * (1.0 - clamp((px.x - hand.x) / span, 0.0, 1.0))) / sqrt(1.0 + hand.y * hand.y / (span * span));  // 손에서 갈고리까지 곧은 줄
-		o = over(o, DARK, (1.0 - smoothstep(5.0, 6.2, cord)) * line);
-		o = over(o, rope.rgb * (0.62 + 0.38 * step(0.0, sin(px.x * 0.55 + px.y * 0.9))), (1.0 - smoothstep(3.4, 4.4, cord)) * line);
+		o = over(o, DARK, (1.0 - smoothstep(5.0 * bold, 5.0 * bold + 1.2, cord)) * line);
+		o = over(o, rope.rgb * (0.62 + 0.38 * step(0.0, sin(px.x * 0.55 + px.y * 0.9))), (1.0 - smoothstep(3.4 * bold, 3.4 * bold + 1.0, cord)) * line);
 		vec2 q = vec2(px.x - kx + 5.0, px.y - 12.0);
 		float r = length(q);
 		float turn = atan(q.y, q.x);
 		float arc = step(-1.75, turn) * keep;
-		float thick = 6.6 * clamp((3.3 - turn) / 3.2, 0.12, 1.0);  // 끝으로 갈수록 뾰족
+		float thick = 6.6 * bold * clamp((3.3 - turn) / 3.2, 0.12, 1.0);  // 끝으로 갈수록 뾰족
 		o = over(o, DARK, (1.0 - smoothstep(thick + 1.6, thick + 2.8, abs(r - 17.0))) * arc);
 		o = over(o, iron.rgb, (1.0 - smoothstep(thick - 1.0, thick, abs(r - 17.0))) * arc);
 		o = over(o, hot.rgb, (1.0 - smoothstep(0.8, 1.8, abs(r - 19.0))) * arc * step(turn, 0.8));

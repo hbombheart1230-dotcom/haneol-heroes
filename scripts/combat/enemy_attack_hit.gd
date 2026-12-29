@@ -26,6 +26,8 @@ static func strike(a: EnemyAttack, player: Player) -> EnemyAttack.Result:
 	if a._evaded:
 		return EnemyAttack.Result.EVADED
 	var inside := contains(a, player.global_position)
+	if inside:
+		player.bite.dash_out()  # 칼이 박힌 멈춤이 쥐고 있던 내닫기
 	if inside and player.is_dashing():
 		player.register_evade(a.is_big_hit())
 		return EnemyAttack.Result.EVADED
@@ -35,7 +37,10 @@ static func strike(a: EnemyAttack, player: Player) -> EnemyAttack.Result:
 	if inside and a.data.damage <= 0 and a.data.push_distance > 0.0:  # 피해 없이 밀기만 (오시와케 징 12-23): 0 피해는 맞음으로 안 쳐서 안 밀렸다
 		return EnemyAttack.Result.MISSED if player.is_invulnerable() else EnemyAttack.Result.HIT
 	if inside:
-		return EnemyAttack.Result.HIT if player.apply_hit(a.damage_for(player)) else EnemyAttack.Result.MISSED
+		player.late.offer = a if LateDodge.fits(a, HitLog.fresh() as Enemy) else null  # 늦은 회피를 봐주는 공격
+		var ok := player.apply_hit(a.damage_for(player))
+		player.late.offer = null
+		return EnemyAttack.Result.HIT if ok else EnemyAttack.Result.MISSED
 	return EnemyAttack.Result.MISSED
 
 
@@ -84,4 +89,5 @@ static func contains(a: EnemyAttack, pos: Vector2) -> bool:
 				off -= a.aim_dir * data.band_ahead
 				return absf(off.dot(way)) <= data.length * 0.5 and data.on_line(off.dot(way.orthogonal()))
 			return along >= -data.back_px() and along <= data.length and side <= data.width * 0.5
-	return pos.distance_to(a.target_point) <= data.radius
+	# 반지름 0 = 본 공격은 아무도 안 친다 (바닥 표시 BossMark만·부르기): 0 <= 0으로 가만히 선 영웅이 예고 밖에서 맞던 것 (37)
+	return data.radius > 0.0 and pos.distance_to(a.target_point) <= data.radius

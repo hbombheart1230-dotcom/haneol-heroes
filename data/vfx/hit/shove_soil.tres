@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="BossHitData" format=3]
+
+; 만주 밀쳐내기 (37): 마른 흙이 몸에서 밖으로 낮게 쓸려 나간다. 갈라진 금은 없다 (만주 흙).
+[ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
+[ext_resource type="Resource" path="res://data/vfx/flow/dug_soil_palette.tres" id="2_pal"]
+
+[resource]
+script = ExtResource("1_hit")
+palette = ExtResource("2_pal")
+life = 0.75
+shade = false
+squash = 1.0
+jets = true
+thick = 0.17
+rise = 0.22
+trail = 0.2
+fly = 0.38
+from = 0.3
+reach = 1.05
+dust = 8
+dust_size = 0.34
+dust_time = 0.45
+dust_rise = 0.12
+dust_alpha = 0.7

@@ -55,6 +55,7 @@ func _ready() -> void:
 	set_process(false)
 	if player:
 		player.hurt.connect(_on_hurt)
+		player.hurt_undone.connect(_let_go)
 
 
 func _on_hurt(amount: int) -> void:
@@ -126,6 +127,17 @@ func _clear() -> void:
 	_veil_ms = -1000000
 	_chain_ms = -1000000
 	_hide()
+
+
+## 봐준 한 대 (LateDodge): 머물지 않고 지금부터 걷힌다. 한 칸에 확 밝아지면 깜빡여 보인다.
+func _let_go() -> void:
+	if not visible:
+		return
+	if _chain_ms >= _veil_ms:  # 이어 맞던 중의 옅은 어두움: 지금부터 걷힌다
+		_hit_ms = mini(_hit_ms, GameTime.now_ms() - int(data.gap * 1000.0))
+		return
+	_hit_ms = -1000000
+	_veil_ms = mini(_veil_ms, GameTime.now_ms() - int((data.hold_big if _veil_big else data.hold) * 1000.0))
 
 
 ## 그림만 걷는다 (맞은 때는 남겨 이어 맞기를 알아본다).

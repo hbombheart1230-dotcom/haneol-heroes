@@ -246,7 +246,7 @@ func test_only_the_dust_by_the_rock_thins() -> void:
 	rock.data = EarthCrackData.new()
 	rock.hold = 90.0
 	rock.gather = 0.01
-	rock._slabs = auto_free(BrokenGroundFx.new())  # 이미 솟아 있다: 뒤에 난 먼지도 걷는다
+	rock._slabs = auto_free(RisingRockSlab.new())  # 이미 솟아 있다: 뒤에 난 먼지도 걷는다
 	rock._t = 0.02
 	world.add_child(rock)
 	for i in 2:  # 두 번 걸러도 한 번만 옅어진다
@@ -276,7 +276,7 @@ func test_two_small_rocks_follow_around_the_big_one() -> void:
 			for s in got:
 				starts[s.start] = true
 				tall[s.start] = maxf(tall.get(s.start, 0.0), s.high)
-				assert_float(s.high).is_less_equal(BrokenGroundFx.TOP)  # 그물의 높이 칸
+				assert_float(s.high).is_less_equal(RisingRockSlab.TOP)  # 그물의 높이 칸
 				for i in s.pts.size():  # 곁의 바위도 밑동은 맞는 자리 안
 					if s.start > 0.0 and RisingRockMesh.SHAPE[i].y <= 0.0:
 						assert_float(s.pts[i].length()).is_less_equal(90.0 / RisingRockFx.BIG + 0.1)

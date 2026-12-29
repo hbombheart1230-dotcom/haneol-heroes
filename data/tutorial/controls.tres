@@ -19,8 +19,6 @@ script = ExtResource("2_step")
 caption = "연타 마무리"
 hint = "톡톡톡 이어 치고 한 번 더 톡
 기술로 마무리합니다"
-button_hint = "기술 단추를 톡 누르면
-기술이 바로 나갑니다"
 hero_hints = {
 "gwanggaeto": "톡톡톡 창으로 세 번 찌른 뒤 또 톡
 기술로 마무리합니다",
@@ -56,8 +54,6 @@ script = ExtResource("2_step")
 caption = "모아 치기"
 hint = "꾹 눌렀다 떼면 모은 힘으로 칩니다
 오래 누를수록 더 셉니다"
-button_hint = "단추를 꾹 눌렀다 떼면 칩니다
-오래 누를수록 더 셉니다"
 event = &"skill_charge"
 practice_enemy = ExtResource("4_dummy")
 practice_distance = 130.0
@@ -77,8 +73,6 @@ script = ExtResource("2_step")
 caption = "반격"
 hint = "예고를 보고 내닫기로 피한 뒤
 곧바로 아무 데나 톡 치면 반격이 나갑니다"
-button_hint = "예고를 보고 내닫기로 피한 뒤
-곧바로 기술 단추를 누르면 반격이 나갑니다"
 event = &"skill_counter"
 max_time = 25.0
 practice_enemy = ExtResource("3_practice")

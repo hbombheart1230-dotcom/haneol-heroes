@@ -10,6 +10,9 @@ static func all(b: FormationBrain, player: Player) -> void:
 	if player == null or player.is_dead():
 		b.cycle.aim_done()
 		return
+	if b.walk.wants(b, player):  # 겨누려는 사이 절반 넘게 화면 밖이 됐다: 멈춤 단계로 돌아가 마저 걸어 들어온다 (12-29)
+		b.cycle.halt_again()
+		return
 	var al := b.alive()
 	var able := al.filter(func(e: Enemy) -> bool: return b.why_not(e) == "")
 	if able.is_empty():
@@ -32,14 +35,14 @@ static func all(b: FormationBrain, player: Player) -> void:
 			b.cycle.aim_done()
 		return
 	b.aimed_at = EnemyAttack.now_sec()
-	EnemyActions.play_sfx((MetaRef.valid(b._aiming[0]) as Enemy).attack.data, true)  # 예고 소리는 한 번 (여럿이 겹치지 않게)
+	EnemyActions.play_windup((MetaRef.valid(b._aiming[0]) as Enemy).attack)  # 예고 소리는 한 번 (여럿이 겹치지 않게)
 	_group_sfx(b)
 	b.aimed.emit(b._aiming)
 
 
 ## 북 첫 박: 겨눌 수 있는 사람 모두 같은 순간 (무리 차례 없이). 아무도 못 겨누면 false (제 차례를 이어 간다).
 static func together(b: FormationBrain, player: Player) -> bool:
-	if player == null or player.is_dead():
+	if player == null or player.is_dead() or b.walk.wants(b, player):
 		return false
 	for e: Enemy in b.alive():
 		if b.why_not(e) == "" and e.attack.begin_windup(e.global_position, player):
@@ -49,7 +52,7 @@ static func together(b: FormationBrain, player: Player) -> bool:
 	b.together = true
 	b.cycle.aim_now()
 	b.aimed_at = EnemyAttack.now_sec()
-	EnemyActions.play_sfx((MetaRef.valid(b._aiming[0]) as Enemy).attack.data, true)
+	EnemyActions.play_windup((MetaRef.valid(b._aiming[0]) as Enemy).attack)
 	b.aimed.emit(b._aiming)
 	return true
 
@@ -67,7 +70,7 @@ static func late(b: FormationBrain, list: Array, player: Player) -> void:
 		return
 	b._aiming.append_array(started)
 	b.aimed_at = EnemyAttack.now_sec()  # 다른 대형은 이 무리 겨눔에서도 volley_gap을 띄운다
-	EnemyActions.play_sfx((MetaRef.valid(started[0]) as Enemy).attack.data, true)  # 방금 겨눈 적 (begin_windup 통과)
+	EnemyActions.play_windup((MetaRef.valid(started[0]) as Enemy).attack)  # 방금 겨눈 적 (begin_windup 통과)
 	_group_sfx(b)
 	b.aimed.emit(started)
 

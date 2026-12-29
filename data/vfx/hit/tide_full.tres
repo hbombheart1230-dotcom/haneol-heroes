@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="BossHitData" format=3]
+
+; 구루시마 물살 띠 (37): 다치바나 물마루(tide)와 같은 물인데, 맞는 틀에 벌써 띠의 넷 가운데 셋을 덮고 있다.
+[ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
+[ext_resource type="Resource" path="res://data/vfx/flow/sea_palette.tres" id="2_pal"]
+
+[resource]
+script = ExtResource("1_hit")
+palette = ExtResource("2_pal")
+surge = true
+surge_from = 0.18
+jets = false
+life = 0.8

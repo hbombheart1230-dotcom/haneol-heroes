@@ -67,7 +67,7 @@ func test_nobody_asks_the_tell_table_with_the_smarts_level() -> void:
 
 
 func _scan(dir: String, out: PackedStringArray) -> void:
-	var re := RegEx.create_from_string("(flash_time_for|shake_px_for|no_floor|mode_for|windup_sfx_for|floor_visible|windup_for)\\([^\\n]*difficulty_level")
+	var re := RegEx.create_from_string("(flash_time_for|shake_px_for|no_floor|mode_for|windup_sfx_for|windup_sound|floor_visible|windup_for)\\([^\\n]*difficulty_level")
 	for f in DirAccess.get_files_at(dir):
 		if f.ends_with(".gd"):
 			for line in FileAccess.get_file_as_string(dir + f).split("\n"):

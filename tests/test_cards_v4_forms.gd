@@ -109,7 +109,7 @@ func test_the_finished_canvas_only_squeezes_harder() -> void:
 		var alone := _build(SA, cards)
 		var e := _foe(Vector2(60, 0))  # 밀려나 먹 자국을 벗어나지 않는 무거운 적
 		var hp := e.health.current
-		var n := await _use(alone, &"charge", 4.2)  # 먹 자국(3초)이 다 마를 때까지: 다음 판의 적을 치지 않게
+		var n := await _use(alone, &"charge", 4.2)  # 먹 자국(1.5초)이 다 마를 때까지: 다음 판의 적을 치지 않게
 		got.append([n, hp - e.health.current])
 	assert_int(got[1][0]).is_equal(got[0][0])  # 타 수는 그대로, 한 타가 세다
 	assert_int(got[1][1]).is_greater(got[0][1])
@@ -148,7 +148,7 @@ func test_one_target_moves_on_when_it_falls() -> void:
 	assert_object(CritterPile.one_target(player, b)).is_same(b)
 
 
-## 넓은 벼락: 길 폭 97 → 110 · 125 · 142 (넷째 장 160). 0장의 그 벼락이 장마다 굵어지고 넓어지며 옆가지가 하나씩 는다 (메인 12-27: 첫 장에서 가는 줄기로 바뀌어 약해 보였다).
+## 넓은 벼락: 길 폭 97 → 110 · 125 · 142 (넷째 장 160). 0장의 그 벼락이 장마다 굵어지고 넓어지며 곁벼락이 하나씩 는다 (메인 12-27: 첫 장에서 가는 줄기로 바뀌어 약해 보였다).
 func test_wide_dash_bolts_thicken_with_the_hit_width() -> void:
 	SkillGrowthData.top_open = true
 	SkillGrowthData.mode = -1
@@ -157,14 +157,14 @@ func test_wide_dash_bolts_thicken_with_the_hit_width() -> void:
 	assert_float(GwStroke.run_w(bare)).is_equal(4.0)
 	var was := 4.0
 	var wide := [0, 1, 2].map(func(i: int) -> float: return GwStroke.reach(i, 200.0, bare))
-	assert_float(GwStroke.kind(bare, 0)).is_equal(4.0)
+	assert_int(GwStroke.forks(bare, 0)).is_equal(0)
 	for k in [1, 2, 3]:
 		var w := float(g.scaled_def(_build(GW, {&"trail_wide": k}).hero.kit.dash as SkillDef).get("width"))
 		var thick := GwStroke.run_w(w)
 		assert_float(w).is_equal_approx([110.0, 125.0, 142.0][k - 1], 0.6)
 		assert_float(thick).is_greater(was)
 		assert_float(GwStroke.beat_w(w)).is_greater(2.0)  # 0장에 거듭 치는 타의 굵기
-		assert_float(GwStroke.kind(w, 0)).is_equal_approx(4.0 + 0.1 * k, 0.001)
+		assert_int(GwStroke.forks(w, 0)).is_equal(k)
 		for i in GwStormMesh.RUNS:  # 내닫기 길 (200px)
 			var far := GwStroke.reach(i, 200.0, w)
 			assert_float(far).is_greater(wide[i])

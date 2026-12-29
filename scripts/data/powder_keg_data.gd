@@ -6,6 +6,9 @@ extends StageHazardData
 
 @export_group("놓기")
 @export var texture: Texture2D
+## 붙었을 때 겹치는 밝은 쇠테 (통 그림과 같은 칸 크기), 바닥 그림자 (통 칸을 PropShadow.SIDE·BELOW만큼 넓힌 칸). texture와 한 시트.
+@export var hoops_lit: Texture2D
+@export var shadow: Texture2D
 @export var display_height: float = 78.0
 ## 한 구역에 놓이는 수, 서로 떨어뜨릴 거리, 영웅 자리에서 떨어뜨릴 거리, 터진 뒤 다시 놓이기까지(초, 0 = 안 놓임).
 @export var count: int = 4
@@ -40,12 +43,6 @@ extends StageHazardData
 @export_group("그림")
 ## 터질 둘레 먹 고리 (붙은 동안).
 @export var ring_color: Color = Color(0.09, 0.09, 0.11, 0.8)
-## 통에 두른 띠: 쉴 때는 바닥에 어울리는 죽은 금빛, 붙으면 밝은 금빛 (사용자 12-08 "너무 튀잖아 — 평소 조용, 건드리면 분명").
-## 높이 비율(위에서), 굵기.
-@export var ring_gold: Color = Color(0.62, 0.5, 0.3, 0.75)
-@export var ring_gold_lit: Color = Color(0.95, 0.74, 0.28, 0.95)
-@export var hoops: PackedFloat32Array = PackedFloat32Array([0.28, 0.74])
-@export var hoop_width: float = 9.0
 ## 연기 한 줄 (먹 꼬리 획): 길이·굵기·색.
 @export var smoke_length: float = 46.0
 @export var smoke_width: float = 12.0

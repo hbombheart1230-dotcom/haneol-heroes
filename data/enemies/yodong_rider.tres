@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
 
+[ext_resource type="Resource" path="res://data/enemies/tone/rider_yodong.tres" id="tone_rider"]
 [ext_resource type="Resource" path="res://data/enemies/intro/yodong_rider.tres" id="intro_card"]
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
@@ -19,6 +20,8 @@
 [ext_resource type="Resource" path="res://data/enemies/traits/growth_late_strike.tres" id="g_growth_late_strike"]
 [ext_resource type="Resource" path="res://data/combat/slam_weight.tres" id="sw_weight"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/north_mid_fx.tres" id="fx_north"]
+[ext_resource type="Resource" path="res://data/enemies/feel/rider_stance.tres" id="rider_stance"]
+[ext_resource type="Resource" path="res://data/vfx/rider/gu_yan_rider.tres" id="rider_fx"]
 [sub_resource type="Resource" id="Rider_charge"]
 script = ExtResource("2_attack")
 kind = 4
@@ -61,7 +64,7 @@ live_anim = &"l1_attack"
 script = ExtResource("2_attack")
 kind = 4
 anim = &"run"
-trigger_range = 300.0
+trigger_range = 400.0
 windup = 0.85
 length = 380.0
 width = 90.0
@@ -136,6 +139,8 @@ draw_pool = ExtResource("draw_pool")
 [resource]
 script = ExtResource("1_enemy")
 attack_fx = ExtResource("fx_north")
+stance = ExtResource("rider_stance")
+rider = ExtResource("rider_fx")
 intro = ExtResource("intro_card")
 move_read_from = 1
 move_ally_from = 2
@@ -175,7 +180,8 @@ launch_scale = 0.4
 rim_color = Color(1, 0.72, 0.3, 0.9)
 rim_width = 5.0
 body_lift = 0.0
-body_contrast = 1.2
+body_contrast = 1.05
+tone = ExtResource("tone_rider")
 ghost_color = Color(0.78, 0.48, 0.7, 0.5)
 ghost_fire_scale = 1.6
 fire_color = Color(1, 0.6, 0.15, 0.6)

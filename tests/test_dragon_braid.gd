@@ -119,15 +119,15 @@ func test_heads_part_only_in_the_last_quarter() -> void:
 				assert_float(absf(fx.strand_at(i, p).length() - fx.strand_at(k, p).length())).is_less(fx.head_px().y * 4.0)  # 12-27: 날아가는 동안도 머리가 엇갈려 벌어진다 (tight 2.4)
 
 
-## 머리가 적 위로 올라오는 것은 0.16초까지 (12-27: 0.1 → 0.16, 맞은 줄기 위로). 마지막으로 문 뒤 0.26초에 다 사라지고 (0.5초에는 없다: 12-27 갈라진 머리 모습을 0.18초 더 남김), 그때까지 목이 붙어 있다.
+## 머리가 적 위로 올라오는 것은 0.16초까지 (12-27: 0.1 → 0.16, 맞은 줄기 위로). 마지막으로 문 뒤 0.42초에 다 사라지고 (12-29 사라지는 것만 천천히: 0.26 → 0.42), 그때까지 목이 붙어 있다.
 func test_short_and_gone_after_the_bite() -> void:
 	for beats in [2, 3, 4, 5]:
 		var fx := _fx(beats)
 		assert_float(fx.braid.over_before + fx.braid.over_after).is_less_equal(0.1601)
-		assert_float(fx.life()).is_less(0.5)
-		assert_float(fx.life() - fx.last_bite()).is_less_equal(0.2601)
+		assert_float(fx.life()).is_less(0.65)
+		assert_float(fx.life() - fx.last_bite()).is_less_equal(0.4201)
 		var h := fx.end_of(0)
-		var neck := (h - fx.tail_p(0, h, fx.life())) * fx.run_px()  # 잘린 머리만 뜨지 않게: 갈기(그림의 45%) 뒤로 머리 절반 길이의 목
+		var neck := (h - fx.tail_p(0, h, fx.art_life())) * fx.run_px()  # 잘린 머리만 뜨지 않게: 갈기(그림의 45%) 뒤로 머리 절반 길이의 목
 		assert_float(neck - fx.head_px().x * fx.data.head_neck).is_greater_equal(fx.head_px().x * 0.5)
 
 
@@ -178,7 +178,8 @@ func test_burst_hits_end_with_the_picture() -> void:
 			ctx.enemy_source = func() -> Array: return [e]
 			e.global_position = Vector2(s.fan_reach() * float(case[0]) + s.ring_edge_px + SkillContext.edge_of(e), 0.0)
 			HaeryongForms._shatter(s, ctx, Vector2.ZERO, Vector2.RIGHT, CastLife.zone_of(ctx))
-			await get_tree().create_timer(0.3).timeout
+			for i in ceili(0.3 * Engine.physics_ticks_per_second):  # 부서지는 피해는 물리 틱으로 센다: 화면 시간 타이머는 앞 프레임이 길면 틱보다 먼저 끝난다
+				await get_tree().physics_frame
 			assert_bool(e.health.current < 100000).override_failure_message("%d마리, 끝의 %s배" % [beats, case[0]]).is_equal(case[1])
 			player.queue_free()
 			e.queue_free()
@@ -222,19 +223,58 @@ func test_skin_repeats_only_the_solid_part() -> void:
 			assert_float(u).is_less_equal(InkDragonFx.SKIN_HIGH + 0.001)
 
 
-## 부서지는 용: 문 뒤 몸도 머리도 바깥으로만, 넓힌 만큼까지 터져 나가고 burst_time에 끝난다. 물기 전에는 꽈배기 그대로.
+## 부서지는 용: 문 뒤 몸도 머리도 바깥으로만, 넓힌 만큼까지 burst_time에 터져 나가고, 갈라지는 것만 조금 더 이어진다. 물기 전에는 꽈배기 그대로.
 func test_burst_goes_out_with_heads_on() -> void:
 	var fx := _fx(4)
 	fx.all_at_once = true
 	fx.burst_px = 50.0
-	assert_float(fx.life() - fx.last_bite()).is_equal_approx(fx.braid.burst_time, 0.001)
+	assert_float(fx.art_life() - fx.last_bite()).is_equal_approx(fx.braid.burst_time, 0.001)
 	fx._t = fx.last_bite()
 	assert_float(fx.burst_at(0, 1.0)).is_equal(0.0)
-	fx._t = fx.life()
+	fx._t = fx.last_bite() + fx.braid.burst_time  # 맞는 때를 재는 시간 안에 다 나갔다
 	for i in fx.n:
 		assert_float(fx.burst_at(i, 1.0)).is_equal_approx(50.0, 0.01)
 		for k in 19:
 			assert_float(fx.burst_at(i, k / 18.0)).is_between(50.0 * fx.braid.burst_near - 0.01, 50.01)
+
+
+## 12-29 사용자 "이전거로 사라지는 속도만 조금 늘려주면": 문 때까지는 그대로, 그 뒤 그림의 시간만 느리다 (꼬리 1.3배, 마지막에 흩어지는 것 0.09 → 0.2초).
+func test_only_the_leaving_is_slower() -> void:
+	var lone: InkDragonFx = auto_free(InkDragonFx.new())
+	lone.data = YiFinisherFrame.get_default().clean_dragon
+	lone.edge_fit = true
+	var bitten := _fx(4)
+	bitten.hit_at = 0.4
+	bitten.line = PackedVector2Array([Vector2.ZERO, Vector2(50, 0), Vector2(100, 0)])
+	var torn := _fx(5)
+	torn.burst_px = 50.0
+	for fx: InkDragonFx in [lone, _fx(2), _fx(4), _fx(5), bitten, torn]:
+		var bite := fx.bite_t()
+		var shrink := fx.art_life() - bite - 0.09
+		assert_float(fx.life() - bite).is_equal_approx(shrink * 1.3 + 0.198, 0.001)
+		for t in [bite * 0.5, bite]:
+			fx._t = t
+			assert_float(fx.art_t()).is_equal_approx(t, 0.0001)
+		fx._t = bite + shrink * 1.3
+		assert_float(fx.art_t()).is_equal_approx(bite + shrink, 0.0001)
+		fx._t = fx.life()
+		assert_float(fx.art_t()).is_equal_approx(fx.art_life(), 0.0001)
+	torn._t = torn.last_bite() + torn.braid.burst_time  # 터져 나가는 것은 맞는 때와 같이 (느려지지 않는다)
+	assert_float(torn.burst_at(0, 1.0)).is_equal_approx(50.0, 0.01)
+	for fx: InkDragonFx in [lone, _fx(4), bitten]:  # 끝 한 칸에 몰리지 않고 고르게 흩어진다: 지워지는 잡음의 경계가 같은 폭으로 내려간다
+		var end := fx.scatter_end()
+		var edge: Array[float] = []
+		for t in [end - 0.15, end - 0.1, end - 0.05]:
+			fx._t = t
+			edge.append(0.93 / (InkDragonFx.scatter_erode(fx.scatter_k()) * InkDragonFx.DRY_GAIN))
+		assert_float(edge[0] - edge[1]).is_equal_approx(edge[1] - edge[2], 0.001)
+		assert_float(edge[0] - edge[1]).is_greater(0.08)
+		fx._t = fx.bite_t()
+		assert_float(fx.scatter_k()).is_equal(0.0)
+		fx._t = end
+		assert_float(fx.scatter_k()).is_equal(1.0)
+	lone.lift(24, 0.09, 0.25)
+	assert_bool(lone.over(0, lone.life() - 0.01)).is_true()  # 사라지기 전에 대장 뒤로 숨지 않는다
 
 
 ## 넓게 = 두께: 46 → 84px (12-27), 큰 용의 바깥 끝은 장마다 닿는 끝에 맞고, 비늘은 굵기에 맞춰 되풀이된다.
@@ -290,7 +330,8 @@ func _cast(beats: int, finish := 0.0, boss := false) -> Dictionary:
 			out["all"] = (c as YiDragonBraid).all_at_once
 		elif c is InkDragonFx:
 			out["plain"] += 1
-	await get_tree().create_timer(0.6).timeout
+	for i in ceili(0.6 * Engine.physics_ticks_per_second):  # 무는 피해는 물리 틱으로 센다: 화면 시간 타이머는 앞 프레임이 길면 틱보다 먼저 끝난다
+		await get_tree().physics_frame
 	out["damage"] = 100000 - e.health.current
 	for c in get_children():
 		if not c in before:

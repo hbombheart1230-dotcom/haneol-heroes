@@ -20,6 +20,7 @@ var boss: WeakRef
 var _hand := Vector2.ZERO  # 대장 자리 기준
 var _at := Vector2.ZERO
 var _t := 0.0
+var stay := STAY
 var _links: ChainLinks
 
 
@@ -40,24 +41,31 @@ static func strike(e: Enemy, d: EnemyAttackData) -> ChainLashFx:
 	v.global_position = Vector2.ZERO
 	v._at = e.attack.target_point
 	v._hand = Vector2(0, -HAND)
-	v._links = ChainLinks.make(v, LINKS, Color(SHADOW, LINKS.shadow_alpha), -v._hand, true)
+	var w := FxWeightData.data()
+	var k := w.width(FxWeightData.tier_of(e, d)) / w.width(BossFxFrame.BASE_TIER)
+	var links := LINKS
+	if k > 1.0:  # 어려움·지옥 (37): 같은 고리를 더 굵게, 물고 있는 것도 조금 더 길게
+		links = LINKS.duplicate() as ChainLinksData
+		links.link_px = LINKS.link_px * k
+		v.stay += w.finish_hold
+	v._links = ChainLinks.make(v, links, Color(SHADOW, links.shadow_alpha), -v._hand, true)
 	var from := e.global_position + v._hand
 	v._links.begin_fly(from, v._at)
 	return v
 
 
 ## 뻗은 몫 (순수, 시험용): 0 = 손, 1 = 맞는 자리.
-static func reach(t: float) -> float:
+static func reach(t: float, hold: float = STAY) -> float:
 	if t < OUT:
 		return ease(t / OUT, 0.5)
-	return 1.0 - ease(clampf((t - OUT - STAY) / BACK, 0.0, 1.0), 1.6)
+	return 1.0 - ease(clampf((t - OUT - hold) / BACK, 0.0, 1.0), 1.6)
 
 
 func _process(delta: float) -> void:
 	_t += delta
 	var e := boss.get_ref() as Enemy
-	if e == null or _t >= OUT + STAY + BACK:
+	if e == null or _t >= OUT + stay + BACK:
 		queue_free()
 		return
 	var from := e.global_position + _hand
-	_links.tick(delta, from, from.lerp(_at, maxf(reach(_t), 0.02)), 1.0)
+	_links.tick(delta, from, from.lerp(_at, maxf(reach(_t, stay), 0.02)), 1.0)

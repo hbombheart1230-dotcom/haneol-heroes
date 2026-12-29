@@ -77,7 +77,9 @@ func _reach(hero: HeroData) -> PackedStringArray:
 			var m := rs if n in g.free_radius_props else 1.0
 			var narrow: bool = n in g.free_radius_props and g.narrow_cone_deg > 0.0 and "cone_deg" in after and float(after.get("cone_deg")) <= g.narrow_cone_deg  # 곧게 뻗는 좁은 부채 = 긴 것의 끝 (12-24 외줄기)
 			var lim := (sk.range_end if sk.range_end > 0.0 else g.free_radius_cap) if n in g.free_radius_props and not narrow else g.free_length_cap
-			assert_float(float(after.get(n)) * m).override_failure_message("%s %s.%s" % [hero.id, k, n]).is_less_equal(lim + 0.01)
+			if narrow and "reach_add" in sk and sk.range_end > 0.0:  # 긴 칼바람 같은 변형은 표의 끝(range_end) 위에 reach_add를 얹는다 (메인 12-29)
+				lim = maxf(lim, sk.range_end + float(sk.get("reach_add")))
+			assert_float(float(after.get(n)) * m).override_failure_message("%s %s.%s = %.1f (끝 %.1f)" % [hero.id, k, n, float(after.get(n)) * m, lim]).is_less_equal(lim + 0.01)
 			if not is_equal_approx(float(before.get(n)), float(after.get(n))):
 				out.append("%s.%s %d→%d" % [k, n, roundi(float(before.get(n)) * m), roundi(float(after.get(n)) * m)])
 	return out

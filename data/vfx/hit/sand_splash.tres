@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BossHitData" format=3]
+
+; 사다모리 모래 장판 (37): 마른 모래가 자리 가득 쓸려 솟고 먼지가 밀려난다. 돌도 갈라진 금도 없다 (빌린 불씨 금 대신).
+[ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
+[ext_resource type="Resource" path="res://data/vfx/flow/sand_palette.tres" id="2_pal"]
+
+[resource]
+script = ExtResource("1_hit")
+palette = ExtResource("2_pal")
+life = 0.8
+shade = false
+squash = 1.0
+jets = true
+thick = 0.3
+rise = 0.35
+trail = 0.12
+fly = 0.4
+from = 0.2
+peak = 0.9
+fill = 0.5
+peak_time = 0.18
+dust = 9
+dust_size = 0.5
+dust_time = 0.6
+dust_rise = 0.22
+dust_alpha = 0.8

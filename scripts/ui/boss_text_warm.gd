@@ -63,6 +63,7 @@ static func _of(v: Resource, out: Array) -> void:
 			_put(out, COUNTS, PilsalReflectAnswer.MARK_PX, Feedback.feel_data().impact_data().number_outline)
 			_put(out, "되받아쳐라" + COUNTS, d.hint_px)
 			_put(out, "되받아쳐라" + COUNTS, 76)
+			_put(out, "내달려라", PilsalReflectAnswer.LATE_PX)  # 셀 수 없게 된 뒤
 		_put(out, d.finish_text, 70)
 		_put(out, d.cut_text, 92)
 		if d.hasty_sec > 0.0:

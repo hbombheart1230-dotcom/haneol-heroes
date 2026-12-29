@@ -269,7 +269,7 @@ func _apply(z: ZoneData, clear_shots: bool) -> void:
 	var arena := main.get_node_or_null("Arena") as Arena
 	ZoneLook.apply(arena, z, _stage, preload_tex)  # 구역 배 그림·소품·막는 것·빛 (배 그림은 미리 읽은 것)
 	if arena and arena.map:
-		_wash_layer(arena).show_wash(z.wash, arena.map.rect)
+		_wash_layer(arena).show_wash(z.wash, arena.map.drawn_rect())
 	if arena and arena.vignette and _stage:  # 가장자리 먹 (구역마다 짙어지는 초충도 먹 번짐)
 		arena.vignette.set_shape(z.vignette_bleed if z.vignette_bleed >= 0.0 else _stage.vignette_bleed,
 			z.vignette_reach if z.vignette_reach >= 0.0 else _stage.vignette_reach)

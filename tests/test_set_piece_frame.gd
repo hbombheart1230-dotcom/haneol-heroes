@@ -69,3 +69,41 @@ func test_crowd_members_differ_and_draw_as_one() -> void:
 	assert_int(c.flush(ci)).is_equal(d.count)
 	c.open()
 	assert_int(c.flush(ci)).is_equal(0)
+
+
+const PAL := preload("res://data/stages/setpieces/tsushima_gihae.tres")
+const PAL_FOE := preload("res://scenes/enemy.tscn")
+
+
+## 다 선 목책 토막은 떠 둔 그림을 다시 잇는다: 새로 만든 것과 점·그림 자리·색·차례가 하나도 다르지 않다 (예고 중 · 큰 타 뒤 · 흐려졌을 때).
+func test_kept_palisade_is_the_same_picture() -> void:
+	var hz := StageHazards.new()
+	add_child(hz)
+	hz.setup([PAL] as Array[StageHazardData])
+	var ev := hz.get_child(0) as BattleEvent
+	ev.set_piece = null
+	var v := hz.view_rect()
+	for i in 9:
+		var e: Enemy = PAL_FOE.instantiate()
+		e.data = load("res://data/enemies/waegun_soldier.tres")
+		add_child(auto_free(e))
+		e.set_physics_process(false)
+		e.global_position = v.position + v.size * Vector2(fposmod(i * 0.618, 0.9) + 0.05, fposmod(i * 0.381, 0.84) + 0.1)
+	ev.begin_warn()
+	var painter: RefCounted = ev.show_node._ships
+	var reused := 0
+	for u: float in [-0.5, -0.3, -0.2, -0.05, 0.1, 0.23, 0.4, 0.6]:
+		for see: float in [1.0, 1.0, 0.45]:
+			for p: PalisadePlan.Piece in painter.wall:
+				var out: Array = []
+				for way: Callable in [painter._build, painter._piece, painter._piece]:
+					painter._wood.open()
+					painter._shade.open()
+					painter._shade.quad(Vector2.ZERO, Vector2.ONE, 0.0, Color.WHITE)
+					painter._wood.quad(0, Transform2D.IDENTITY, Rect2(0, 0, 1, 1), Color.WHITE)
+					way.call(p, p.at, u, see)
+					out.append([painter._wood._pts.duplicate(), painter._wood._uvs.duplicate(), painter._wood._cols.duplicate(), painter._wood._idx.duplicate(), painter._shade._pts.duplicate(), painter._shade._cols.duplicate(), painter._shade._idx.duplicate()])
+				reused += int(PalisadePlan.still(painter.d, p, u))
+				assert_bool(out[0] == out[1] and out[0] == out[2]).override_failure_message("u %.2f 토막 %d" % [u, p.id]).is_true()
+	assert_int(reused).is_greater(painter.wall.size() * 6)
+	hz.free()

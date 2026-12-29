@@ -38,7 +38,6 @@ func _run() -> void:
 func _shots(size: Vector2i, stage: StringName, hero: StringName) -> Array:
 	GameSettings.settings_path = "user://ally_call_bar_%d.cfg" % OS.get_process_id()
 	ShotStage.skip_menus(stage, hero)
-	GameSettings.skill_button_enabled = false
 	paused = false
 	var sv := SubViewport.new()
 	sv.size = size

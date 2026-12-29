@@ -16,7 +16,8 @@ GROUND = {  # 게임 칸에서 뽑은 바닥 가운데 색 (2026-12-24, tools/sh
 }
 # 바닥에 누운 것·매달린 것·물 위의 것·바닥 무늬·솟는 말뚝 (자기 움직임이 있다): 그림자 없음
 SKIP = ('brush', 'ink_puddle', 'leaf_', 'maple_leaf', 'screen_', 'scroll', 'web_', 'deck_', 'oar', 'planks', 'rope', 'sea_rocks', 'wreck_',
-    'geobukseon', 'arrows_', 'manchuria/grass', 'landmark_grapes', 'siege_ladder', 'frost_reeds', 'palisade_')
+    'geobukseon', 'arrows_', 'manchuria/grass', 'landmark_grapes', 'siege_ladder', 'frost_reeds', 'palisade_',
+    'powder_keg')  # 화약통은 제 시트에 그림자가 있다 (pack_powder_keg.py)
 # 이미 받침돌·풀·흙이 그려진 것과 풀 포기: 옅게
 SOFT = ('landmark_', 'pillar', 'palace_gate', 'rack', 'toenmaru', 'haetae', 'stone_lantern', 'pine_stone_bed', 'rocks_', 'rock_', 'spear', 'flags',
     'cart', 'wheel', 'fence', 'cockscomb', 'cucumber', 'daylily', 'eggplant', 'poppy', 'wild_sage', 'watermelon', 'mast_sail', 'gate_', 'barrier_',

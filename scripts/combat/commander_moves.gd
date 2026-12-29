@@ -82,7 +82,10 @@ static func tick(e: Enemy, chase: Vector2) -> Vector2:
 	if quiet(e):
 		CommanderMovesActs.drop_all(e)
 		return chase
-	return CommanderFormation.part(e, CommanderMovesActs.tick(e, p, r, data(), chase), p, CommanderMovesActs.own_speed(e))  # 간격은 맨 끝에 (12-25)
+	var v := CommanderMovesActs.tick(e, p, r, data(), chase)
+	if e.data.is_boss:
+		return BossRanks.skirt(e, v, CommanderMovesActs.own_speed(e))
+	return RiderStance.walk(e, CommanderFormation.part(e, v, p, CommanderMovesActs.own_speed(e)), p)  # 기마는 그 걸음을 무겁게 (37). 간격은 맨 끝에 (12-25)
 
 
 ## --- 읽기 셈 (행동 넷이 같이 쓴다) ---

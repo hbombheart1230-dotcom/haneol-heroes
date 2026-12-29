@@ -48,6 +48,12 @@ static func wipe(fade: float, wide: float) -> float:
 	return lerpf(0.5 + half, 0.5 - half, clampf(fade, 0.0, 1.0))
 
 
+## 쓰러진 몸이 사라지기 시작한 뒤 seconds초에 걸쳐 0 → 1 (몸과 함께 물러나는 것: 고정 거대형의 뱃전).
+func after_rest(seconds: float) -> float:
+	var d := BossFallData.get_default()
+	return clampf(((GameTime.now_ms() - _start_ms) / 1000.0 / maxf(_k, 0.01) - d.hush - d.fall - d.rest) / maxf(seconds, 0.01), 0.0, 1.0)
+
+
 func _process(_delta: float) -> void:
 	if not is_instance_valid(enemy):
 		return

@@ -12,6 +12,8 @@ const DATA := preload("res://data/combat/boss_break.tres")
 ## 떨쳐낸 수 (시험·시뮬 기록).
 const COUNT := &"boss_shakes"
 const FELT := &"boss_shake_felt"  # 마지막으로 흔들림·소리를 낸 판 시각
+## 옆 고리가 대장급마다 처음 친 때 (고리의 메타: 적 id → [born, 나이]).
+const SPENT := &"shake_spent"
 ## 몸 위에 있는 고리·풀벌레를 처음 본 시각 ([우두머리 id, 것 id] → 판 시각): shake_delay를 재려고. 우두머리마다 따로 (여럿이면 서로 안 지움).
 static var _seen: Dictionary = {}
 
@@ -85,6 +87,23 @@ static func tick(e: Enemy, d: BossBreakData = DATA) -> void:
 		EnemySprite.start_hit(e)
 	if _feel_due(e, now, d.shake_feel_gap):
 		Feedback.poise_broken(at, false)
+
+
+## 고리 o가 이 대장·중장을 더 못 치나 (37): 옆 적에게(빈 자리에) 걸린 고리는 치는 거리가 떨치는 거리보다 길어, 몸을 안 덮어도 끝까지 때렸다.
+## 고리는 깨지 않고 (졸병은 계속 맞는다) 이 적만 처음 맞은 지 shake_delay초 뒤부터 안 맞는다. 휘청 동안은 맞고, 이어 준 고리(born)는 새로 센다.
+static func spent(o: OrbitGlyphs, e: Enemy, d: BossBreakData = DATA) -> bool:
+	if d == null or not d.enabled or d.shake_delay < 0.0 or not CritterSwat.is_boss_tier(e) or BossBreak.broken(e):
+		return false
+	if is_instance_valid(o.follow) and (o.follow == e or o.follow is Player):  # 제게 걸린 고리는 tick이 깨고, 영웅 몸의 고리는 그대로
+		return false
+	var seen: Dictionary = o.get_meta(SPENT, {})
+	var id := e.get_instance_id()
+	var was: Array = seen.get(id, [])
+	if was.is_empty() or int(was[0]) != o.born:
+		seen[id] = [o.born, o._age]
+		o.set_meta(SPENT, seen)
+		return false
+	return o._age - float(was[1]) >= d.shake_delay
 
 
 ## 이번 털기에 흔들림·소리·진동을 낼 때인가: 대장마다 gap초에 한 번 (정음진마다 1.08초 간격으로 한 판 60번 흔들렸다, 12-24). 규칙은 매번 그대로.

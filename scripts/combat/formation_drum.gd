@@ -37,7 +37,7 @@ func tick(b: FormationBrain, player: Player) -> void:
 		_seen = _v.first_at
 	if _v.first_at > _seen:
 		_seen = _v.first_at
-		if can_join(b) and not b.volley_blocked():  # 두 줄이면 한 박에 한 줄만 (다른 줄은 제 박자)
+		if can_join(b) and not b.walk.wants(b, player) and not b.volley_blocked():  # 두 줄이면 한 박에 한 줄만 (다른 줄은 제 박자)
 			waiting = false
 			b.cycle.aim_now()
 			b.aimed_at = EnemyAttack.now_sec()  # 이 박은 이 줄 몫 (무릎 꿇는 동안에도 다른 줄이 끼지 않게)

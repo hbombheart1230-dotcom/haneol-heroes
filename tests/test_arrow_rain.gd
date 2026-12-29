@@ -239,3 +239,16 @@ func test_late_comer_gets_his_shot() -> void:
 	painter._launch(-0.1)
 	assert_bool(painter.aims[id][3]).is_false()
 	assert_float(painter.aims[id][1]).is_equal_approx(-0.02, 0.001)
+
+
+## 궁수도 큰 소품 꼭대기에 서지 않는다: 옆으로 비키고, 다른 궁수는 그대로.
+func test_archers_step_off_prop_tops() -> void:
+	var row := ArcherRow.new((EVENT.show.scene as ArrowRainSceneData).archers, PackedFloat32Array([-0.5]))
+	var at := row.foot(2, SIZE)
+	var props: Array[Rect2] = [Rect2(at.x - 60, at.y - 10, 120, 100)]
+	row.clear_tops(props, SIZE)
+	for i in row.d.spots.size():
+		assert_bool(PropOccluders.on_top(row.foot(i, SIZE), props[0])).is_false()
+		assert_float(row.foot(i, SIZE).x).is_between(30.0, SIZE.x - 30.0)
+	assert_float(row.shift[0]).is_equal(0.0)
+	assert_float(row.shift[2]).is_not_equal(0.0)

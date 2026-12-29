@@ -47,6 +47,7 @@ var build: RunBuild
 var headline: String = ""
 var _age: float = 0.0
 var _height: float = 0.0
+var _height_of := Vector2.ZERO  # 그 높이를 잰 패 폭·화면 높이 (폴드를 접고 펴면 다시 잰다)
 var _press_index := -1
 var _press_card := -1
 
@@ -97,7 +98,8 @@ func card_rect(i: int) -> Rect2:
 
 ## 패 높이: 기본 card_size.y, 글이 더 필요한 패가 있으면 셋 다 그만큼 (한 번 재고 기억).
 func card_height(w: float, vp: Vector2) -> float:
-	if _height <= 0.0:
+	if _height <= 0.0 or _height_of != Vector2(w, vp.y):
+		_height_of = Vector2(w, vp.y)
 		_height = 0.0
 		for u in choices:
 			_height = maxf(_height, ceilf(UpgradeCardLayout.needed_height(self, u, w)))
@@ -183,14 +185,17 @@ static func wrap_lines(font: Font, text: String, px: int, width: float, lines: i
 	return out.slice(0, lines)
 
 
-## 글을 빠뜨리지 않고 lines줄 안에 넣는다: 넘치면 글씨를 min_px까지 줄이고, 그래도 넘치면 줄을 더 쓴다 (패는 needed_height로 길어진다).
+## 글을 빠뜨리지 않고 lines줄 안에 넣는다: 넘치면 글씨를 min_px까지 줄이고, 그래도 넘치면 줄을 더 쓴다 (패는 needed_height로 길어진다)
+## — min_px에서 드는 줄 수만큼만, 그 줄 수에 드는 가장 큰 글씨로 (12-29: 글은 키우되 줄은 안 늘린다).
 ## 돌려줌: [줄들, 글씨 크기].
 static func wrap_fit(font: Font, text: String, px: int, width: float, lines: int, min_px: int = 17) -> Array:
-	for p in range(px, mini(min_px, px) - 1, -1):
+	min_px = mini(min_px, px)
+	var most := maxi(lines, wrap_lines(font, text, min_px, width, 99).size())
+	for p in range(px, min_px - 1, -1):
 		var got := wrap_lines(font, text, p, width, 99)
-		if got.size() <= lines and not Array(got).any(func(l: String) -> bool: return font.get_string_size(l, HORIZONTAL_ALIGNMENT_LEFT, -1, p).x > width):
+		if got.size() <= most and not Array(got).any(func(l: String) -> bool: return font.get_string_size(l, HORIZONTAL_ALIGNMENT_LEFT, -1, p).x > width):
 			return [got, p]
-	return [wrap_lines(font, text, mini(min_px, px), width, 99), mini(min_px, px)]
+	return [wrap_lines(font, text, min_px, width, 99), min_px]
 
 
 func _draw() -> void:

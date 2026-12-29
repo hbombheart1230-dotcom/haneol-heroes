@@ -24,7 +24,7 @@ class Man:
 
 ## foes = 화면 안 졸병 자리들. 군사는 양쪽에서 제 쪽 적을 하나씩 맡고(몸이 안 겹칠 만큼 떨어진 적만, 나머지도 판정은 획이 맡는다), 한쪽이 least보다 적으면 받치는 군사를 더한다.
 ## leads = 화면 안 정예·중장: 양쪽에서 한 명씩 붙어 큰 타(u = 0)에 친다 (피해가 들어가는 때).
-static func make(d: AmbushSceneData, sweep: SetPieceSweepData, foes: Array[Vector2], size: Vector2, leads: Array[Vector2] = []) -> Array[Man]:
+static func make(d: AmbushSceneData, sweep: SetPieceSweepData, foes: Array[Vector2], size: Vector2, leads: Array[Vector2] = [], props: Array[Rect2] = []) -> Array[Man]:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = d.seed_value
 	var out: Array[Man] = []
@@ -56,6 +56,7 @@ static func make(d: AmbushSceneData, sweep: SetPieceSweepData, foes: Array[Vecto
 				var x := rng.randf_range(0.08, 0.2)
 				m.hit = Vector2(size.x * (x if g == 0 else 1.0 - x), size.y * _free_row(rows, d.lane, size.y))
 				m.hit_u = s.land_u(m.hit, size) + rng.randf_range(0.3, 0.6)
+			clear_top(m, props, size.x)
 			rows.append(m.hit.y / size.y)
 			m.from = Vector2(-d.hide_out if g == 0 else size.x + d.hide_out, m.hit.y)  # 옆모습이라 곧게 나온다
 			m.from.y += rng.randf_range(-0.14, 0.14) * maxf(absf(m.hit.x - m.from.x) - d.skid, 0.0) if m.target else 0.0
@@ -67,6 +68,25 @@ static func make(d: AmbushSceneData, sweep: SetPieceSweepData, foes: Array[Vecto
 			out.append(m)
 	_fan(d, out, size)
 	return out
+
+
+## 큰 소품 꼭대기에 설 군사는 옆으로 비켜 선다. 맡은 적에게 칼이 닿는 거리 안에 설 곳이 없으면 false: 치지 않고 받치기만 한다.
+static func clear_top(m: Man, props: Array[Rect2], width: float) -> bool:
+	if m.target:
+		var a := m.foe.x - m.side * 85.0
+		var b := m.foe.x - m.side * 150.0  # 칼이 닿는 거리
+		var dx := PropOccluders.side_step(m.hit, props, minf(a, b), maxf(a, b))
+		if dx != INF:
+			m.hit.x += dx
+			return true
+	var away := PropOccluders.side_step(m.hit, props, EDGE, width - EDGE)
+	if away == INF:  # 화면 안에 설 곳이 없으면 밖으로라도
+		away = PropOccluders.side_step(m.hit, props)
+	if away != INF:
+		m.hit.x += away
+	var could := not m.target
+	m.target = false
+	return could
 
 
 ## 적이 쓰러질 때가 바뀌면(영웅이 달려 화면이 움직임) 칼 닿는 때도 맞춘다. 멈추는 때는 그대로라 달리던 발이 튀지 않고, 기다리는 시간만 바뀐다.

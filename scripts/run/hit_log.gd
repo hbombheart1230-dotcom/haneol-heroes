@@ -39,6 +39,19 @@ func note(cause: StringName) -> void:
 	src = cur
 
 
+## 늦은 회피 봐주기 (LateDodge): 맞기 전 셈을 적어 두고 되돌린다.
+func snap() -> Array:
+	return [counts.duplicate(), total, last, final_cause, weakref(src) if is_instance_valid(src) else null]
+
+
+func restore(s: Array) -> void:
+	counts = s[0]
+	total = s[1]
+	last = s[2]
+	final_cause = s[3]
+	src = (s[4] as WeakRef).get_ref() if s[4] else null
+
+
 ## 세지는 않고 마지막 원인만 (불길은 0.5초마다 데지만 1초에 한 번만 센다).
 func mark(cause: StringName) -> void:
 	final_cause = cause

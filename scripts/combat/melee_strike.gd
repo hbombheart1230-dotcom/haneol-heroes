@@ -13,6 +13,7 @@ static func strike(a: AutoAttack, from: Vector2, enemy_list: Array) -> void:
 	a._since_strike = 0.0
 	var hits := Targeting.in_arc(enemy_list, from, a._swing_dir, d.melee_range * ComboSteps.at(d.step_range_mults, a.chain_step, 1.0),
 		d.melee_arc_degrees * ComboSteps.at(d.step_arc_mults, a.chain_step, 1.0))  # 타별 모양 (3타 좁고 길게)
+	add_close(a, d, from, enemy_list, hits)
 	var bite_t := bite(a, hits)  # 휘두름 한 번에 멈춤 한 번 (피해·처치 멈춤보다 먼저 건다)
 	for e in hits:
 		var h := e.get_node_or_null("Health") as Health
@@ -56,6 +57,27 @@ static func strike(a: AutoAttack, from: Vector2, enemy_list: Array) -> void:
 		a.lock.on_contact(a.player.hero.combo_lock, a.player, hits, a._swing_dir)  # 대상 잡기 · 살짝 끌려 붙기
 	a.melee_swung.emit(a._swing_dir, hits.size())
 	a.queue_redraw()
+
+
+## 부채꼴이 놓친 붙은 적과 겨눈 적을 더한다 (BasicAttackData.close_gap·aimed_gap). 뒤쪽 적은 아니다.
+static func add_close(a: AutoAttack, d: BasicAttackData, from: Vector2, enemy_list: Array, hits: Array[Node2D]) -> void:
+	if a.player == null or (d.close_gap < 0.0 and d.aimed_gap < 0.0):
+		return
+	var reach := d.melee_range * ComboSteps.at(d.step_range_mults, a.chain_step, 1.0)
+	for n in enemy_list:
+		var e := (n if is_instance_valid(n) else null) as Enemy
+		if e == null or hits.has(e) or EnemyLeap.is_hidden(e):
+			continue
+		var off := e.global_position - from
+		var room := off.length() - e.body_radius * e.size_mult - a.player.body_radius
+		if room > 0.0 and off.length() > reach:  # 몸이 큰 대장이라도 이 타의 사거리는 그대로
+			continue
+		var turn := rad_to_deg(absf(a._swing_dir.angle_to(off)))
+		var close := room <= d.close_gap and turn <= d.close_arc * 0.5
+		if not close and d.aimed_gap >= 0.0 and is_same(e, a.aimed):  # 칠 때 앞에 있던 적: 몸이 겹쳤으면 지나쳐도 맞는다
+			close = room <= 0.0 or room <= d.aimed_gap and turn <= d.aimed_arc * 0.5
+		if close:
+			hits.append(e)
 
 
 ## 칼이 박히는 멈춤 (BladeBiteData, 영웅에 있을 때만): 맞은 게 있으면 이번 타 길이로 한 번. 반환: 멈춤(초), 없으면 0.

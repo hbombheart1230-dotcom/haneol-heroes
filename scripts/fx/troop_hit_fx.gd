@@ -65,9 +65,18 @@ static func tone_set(e: Enemy, atk: EnemyAttackData = null) -> BossElementSet:
 	return GroundHitFx.stage.element if GroundHitFx.stage else null
 
 
+static func arc_alpha(d: TroopHitData, el: BossElementSet) -> float:
+	return el.hit_alpha if el.hit_alpha > 0.0 else d.arc_color.a
+
+
 ## 붓 호의 색 (순수): 원소 색표의 한 칸, 진하기는 예전 그대로.
 static func arc_tone(d: TroopHitData, el: BossElementSet) -> Color:
-	return Color(el.hit_tone.get(el.hit_shade) as Color, d.arc_color.a) if el and el.hit_tone else d.arc_color
+	return Color(el.hit_tone.get(el.hit_shade) as Color, arc_alpha(d, el)) if el and el.hit_tone else d.arc_color
+
+
+## 그 호의 앞날 색 (순수, 37): 원소가 hit_edge를 정했을 때만, 아니면 투명 = 한 톤.
+static func edge_tone(d: TroopHitData, el: BossElementSet) -> Color:
+	return Color(el.hit_tone.get(el.hit_edge) as Color, arc_alpha(d, el)) if el and el.hit_tone and el.hit_edge != &"" else Color.TRANSPARENT
 
 
 ## landed = 영웅이 정말 맞았다 (EnemyAttack.last_hit). 빗나갔거나 피했거나 막았으면 '맞았다' 그림(번쩍·먹 심·불똥·맞은 자국·
@@ -102,7 +111,7 @@ static func play(l: PaintFlashLayer, e: Enemy, landed: bool = true, atk: EnemyAt
 	elif a.kind != EnemyAttackData.Kind.SHOOT and landed:
 		var way := arc_way(d, r) if big else Vector2(r * 0.4, 0.0)
 		l.put(L.TOP, d.arc_art, at + aim * way.x, aim * way.y, Vector2(1.0, 0.53) * r * d.arc_k, aim.angle(), ARC_GROW,
-			d.arc_time, arc_tone(d, tone_set(e, a)) if big else d.arc_color)
+			d.arc_time, arc_tone(d, tone_set(e, a)) if big else d.arc_color, edge_tone(d, tone_set(e, a)) if big else Color.TRANSPARENT)
 	if e.data.super_armor and landed:  # 중갑·방패: 부딪힘 불똥
 		for i in d.sparks:
 			var turn := aim.angle() + VfxRng.range_f(-0.7, 0.7)

@@ -261,3 +261,25 @@ func test_panel_is_the_balanced_eight() -> void:
 	assert_dict(atk).is_equal({"spam": 3, "full": 3, "off": 2})  # 한 버릇으로 몰리지 않게
 	assert_float(absf(g)).is_less(0.3)
 	assert_int(deaf).is_equal(2)
+
+
+## 지옥에서 없앤 예고 소리는 봇도 못 듣는다 (37): 게임이 실제로 내는 것(EnemyActions.windup_sound)만 단서. 총 장전처럼 따로 정한 소리는 듣고, 보통·어려움은 그대로.
+func test_the_ear_hears_only_what_the_game_plays() -> void:
+	var keep := BotHands.P
+	BotHands.P = BotProfile.of("human").duplicate()
+	BotHands.P.merge({"pose_react": 0.3})
+	BotHands.P["ear"] = 1.0
+	for id in ["waegun_captain", "boss_general"]:  # 정예, 대장 (졸병은 종류 없는 소리라 원래 못 듣는다)
+		for level in 3:
+			for own in [&"", &"e_gun_windup"]:
+				var e: Enemy = auto_free(load("res://scenes/enemy.tscn").instantiate())
+				e.data = load("res://data/enemies/%s.tres" % id)
+				add_child(e)
+				e.set_physics_process(false)
+				e.attack.tell_level = level
+				e.attack.data = e.attack.data.duplicate()
+				e.attack.data.windup_sfx = own
+				var info := {"serial": [1, 2, 3]}
+				BotCue.plan(e, e.attack, info, 0.0, 1.0, 5)
+				assert_bool(is_finite(float(info["sound_at"]))).override_failure_message("%s %d %s" % [id, level, own]).is_equal(level < 2 or own != &"")
+	BotHands.P = keep

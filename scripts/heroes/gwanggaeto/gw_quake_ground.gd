@@ -1,7 +1,7 @@
 class_name GwQuakeGround
 extends Node2D
 ## 정복자의 일격이 찍은 땅 (30, 사용자 12-25 "번개가 너무 많아서 일부러 지진만"): 맞는 넓이를 지진의 말로 보인다.
-## 둘뿐이다: 판으로 갈라져 눌린 땅 · 바깥으로 밀려나는 낮은 흙먼지 (30의 갈색 흙덩이는 뺐다, 12-26). 노란빛·번개·고리 없음.
+## 둘뿐이다: 판으로 갈라져 눌린 땅 · 바깥으로 밀려나는 낮은 흙먼지 (30의 갈색 흙덩이는 뺐다, 12-26). 노란빛·번개·고리 없음 (어두운 바닥만 금의 턱이 쿵에 옅은 금빛, 37).
 ## 한 번 그리기 (그물 하나 + gw_quake_plate 셰이더). 도장(VfxDecals)과 적보다 아래. 그림뿐, 판정·피해는 ConquerorSkill.
 ## 쿵마다 beat(k): k 0 = 첫 쿵 → 1 = 쾅. 갈수록 멀리(쾅에 맞는 끝까지) 넓게 벌어진다. 시간은 게임 시간이라 멈칫에 같이 선다.
 
@@ -68,7 +68,7 @@ static func find(fx: Node, at: Vector2, hit_reach: float) -> GwQuakeGround:
 	return g
 
 
-## 갈라진 판이 가운데서 맞는 끝까지 time초에 걸쳐 이어 솟는다 (정복자 완성). 다 솟을 때까지 땅이 남는다.
+## 갈라진 판이 가운데서 맞는 끝까지 time초에 걸쳐 이어 솟는다 (정복자 완성).
 func heave(time: float) -> void:
 	_heave_at = _since
 	_heave_time = maxf(time, 0.01)
@@ -102,6 +102,12 @@ func keep(sec: float) -> void:
 	_keep = _since + maxf(sec, 0.0)
 
 
+## 지금부터 sec초는 걷히기 시작하지 않는다 (그 위에서 조각이 들렸다 앉는 동안). 기다림(keep)이 끝나도 남는다.
+func linger(sec: float) -> void:
+	_stay = maxf(_since + sec - HOLD, _stay)
+	_show()
+
+
 ## 기다림이 끝났다: 지금부터 보통처럼 걷힌다.
 func release() -> void:
 	if _keep > 0.0:
@@ -129,7 +135,7 @@ static func warm(parent: Node) -> void:
 	g.beat(1.0)
 
 
-## loose = 판이 서는 땅(번지는 땅, 완성)의 칸 (GwQuakeCells). 다른 땅은 예전 칸 그대로.
+## loose = 조각이 들리는 땅(번지는 땅, 완성, 짝패 무너지는 땅)의 칸 (GwQuakeCells). 다른 땅은 예전 칸 그대로.
 func _dress(stage: int, loose: bool = false) -> void:
 	var m := ShaderMaterial.new()
 	m.shader = SHADER
@@ -153,6 +159,7 @@ func beat(k: float) -> void:
 	_since = 0.0
 	var slot := 2 if k >= 1.0 else (0 if k <= 0.0 else 1)
 	_ages[slot] = 0.0
+	(material as ShaderMaterial).set_shader_parameter("night", 1.0 if TelegraphStyleData.default().dark_floor() else 0.0)
 	_show()
 
 
