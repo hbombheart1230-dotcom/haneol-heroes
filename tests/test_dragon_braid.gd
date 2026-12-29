@@ -387,6 +387,7 @@ func test_head_quad_is_not_transformed_twice() -> void:
 func test_body_is_not_buried_under_the_floor_while_circling() -> void:
 	var f := YiDragonBraid.new()
 	f.braid = YiBraidData.new()
+	f.data = YiFinisherFrame.get_default().clean_dragon
 	assert_bool(f.layer_z(0.05) >= 0).is_true()
 	assert_bool(f.layer_z(0.05) < 5).is_true()
 	assert_int(f.layer_z(f.braid.behind_s + 0.01)).is_equal(5)
