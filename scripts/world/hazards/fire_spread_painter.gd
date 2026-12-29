@@ -253,7 +253,7 @@ func flame_now(f: Flame, u: float) -> float:
 		return 0.0
 	var up := smoothstep(0.0, d.catch_time, age) * (1.0 + f.pop * maxf(1.0 - absf(age - d.catch_time) / d.catch_time, 0.0))
 	if u >= 0.0:
-		up *= 1.0 + d.surge.x * clampf(f.r / d.nest_size.y, 0.25, 1.0) * maxf(1.0 - u / d.surge.y, 0.0)
+		up *= 1.0 + d.surge.x * clampf(f.r / d.nest_size.y, 0.55, 1.0) * maxf(1.0 - u / d.surge.y, 0.0)
 	return up * (1.0 - smoothstep(f.leave - 0.25, f.leave + 0.1, u))
 
 
