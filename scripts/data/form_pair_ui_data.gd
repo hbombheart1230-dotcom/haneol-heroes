@@ -51,7 +51,7 @@ const FOCUS := &"focus"
 
 ## 변형·짝패 글 크기: 한 줄 더 있어도 평소 손과 같은 높이가 되게.
 @export var pair_name_px: int = 38
-@export var pair_line_px: int = 28
+@export var pair_line_px: int = 24
 @export var pair_who_min_px: int = 24
 
 @export_group("고른 뒤 붓글씨")
