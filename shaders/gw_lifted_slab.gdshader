@@ -54,7 +54,7 @@ void vertex() {
 	inner = CUSTOM0.x;
 	rnd = COLOR.r;
 	rim = COLOR.g;
-	lit = COLOR.b;
+	lit = COLOR.b / 0.8;
 	px = UV;
 	float k = along(UV);
 	up = risen(k);

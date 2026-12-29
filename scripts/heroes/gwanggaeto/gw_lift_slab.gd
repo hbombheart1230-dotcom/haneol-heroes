@@ -221,7 +221,7 @@ class Slab extends Sheet:
 		pts.append(Vector3(v.x, v.y, 0.0))
 		uvs.append(v)
 		more.append_array([inner, kind, thick, 0.0])
-		cols.append(Color(rnd, rim, lit))
+		cols.append(Color(rnd, rim, lit * 0.8))  # 빛깔 칸은 1에서 잘린다
 
 	## 변 하나와 가운데 c가 이루는 세모.
 	func side(c: Vector2, a: Vector2, b: Vector2, kind: float, rnd: float, rim := 0.0) -> void:

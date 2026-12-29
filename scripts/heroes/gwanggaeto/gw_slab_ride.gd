@@ -12,7 +12,7 @@ var ctx: SkillContext
 var plan: GwLiftSlab
 var center := Vector2.ZERO
 var _on: Array[Enemy] = []
-var _fallen := {}  # 땅 위에서 쓰러진 몸 → [그때 더 올려 그린 높이, 그때 땅 높이, 아직 남은 몫]
+var _fallen := {}  # 땅 위에서 쓰러진 몸 → [스스로 떠 있던 높이, 지금 더 올려 그린 높이]
 var _seal: ConquerorSealFx
 var _cracks: Array[QuakeEarthFx] = []
 var _t := 0.0
@@ -24,6 +24,7 @@ func _init(p_ctx: SkillContext, p_plan: GwLiftSlab, p_center: Vector2) -> void:
 	center = p_center
 	if ctx.player and Geometry2D.is_point_in_polygon(Vector2.ZERO, plan.shape):  # 옥새 밑이 안 들렸으면 (멀리서 쳤다) 그대로 둔다
 		_seal = ConquerorSealFx.find(ctx, center)
+	tick(0.0)  # 땅이 들리는 바로 그 틀에 맞고 쓰러지는 몸도 땅 위의 몸이다
 
 
 ## 그 적이 딛고 선 땅이 들린 높이 (그림자, 체력줄).
@@ -31,14 +32,9 @@ static func surface(e: Enemy) -> float:
 	return e.get_meta(RAISED) if e.has_meta(RAISED) else 0.0
 
 
-## 이 적이 맞은 자국을 올려 찍을 높이: 들린 땅 위면 버티는 높이. 땅을 들어 올리는 바로 그 뇌진격(skill)의 타는 땅보다 먼저 맞으니 미리 올려 둔다.
-static func mark_up(e: Enemy, player: Player, skill: SkillDef) -> float:
-	if e.has_meta(RAISED):
-		return maxf(surface(e), GwLiftSlab.HIGH * GwLiftSlab.LOW)
-	if player == null or not skill is QuakeSkill:
-		return 0.0
-	var m := SynergyBrokenGround.mark(player)
-	return GwLiftSlab.HIGH * GwLiftSlab.LOW if m.has("plan") and e.global_position.distance_to(m.at) < float(m.reach) else 0.0
+## 이 적이 맞은 자국을 올려 찍을 높이: 들린 땅 위면 버티는 높이 (들리는 바로 그 틀의 자국도 미리).
+static func mark_up(e: Enemy) -> float:
+	return maxf(surface(e), GwLiftSlab.HIGH * GwLiftSlab.LOW) if e.has_meta(RAISED) else 0.0
 
 
 ## 몸을 더 올릴 높이 (EnemySprite가 묻는다): 스스로 뜬 만큼은 뺀다.
@@ -66,10 +62,9 @@ func tick(t: float) -> void:
 			if not e.health.is_alive() or FixedGiant.sink(e) > 0.0 or not Geometry2D.is_point_in_polygon(at, plan.shape):
 				continue
 			var px := plan.height(at, t)
-			if px > 0.0:
-				e.set_meta(RAISED, px)
-				now.append(e)
-				e.queue_redraw()
+			e.set_meta(RAISED, px)
+			now.append(e)
+			e.queue_redraw()
 	for e: Variant in _on:
 		if not is_instance_valid(e) or now.has(e):
 			continue
@@ -77,7 +72,7 @@ func tick(t: float) -> void:
 			e.remove_meta(RAISED)
 			e.queue_redraw()
 		else:
-			_fallen[e] = [maxf(raised(e) - RisingRockFx.raised(e), 0.0), maxf(surface(e), 1.0), 1.0]
+			_fallen[e] = [AirLook.height(e), maxf(raised(e) - RisingRockFx.raised(e), 0.0)]
 	_on = now
 	for e: Variant in _fallen.keys():
 		if is_instance_valid(e):
@@ -124,10 +119,10 @@ func _over_the_cut(at: Vector2, quake: QuakeEarthFx) -> bool:
 func _lay(e: Enemy, t: float) -> void:
 	var f: Array = _fallen[e]
 	var h := plan.height(e.global_position - center, t) if t < BrokenGround.DOWN_AT else 0.0
-	var k: float = h / f[1]
+	var up := maxf(h - f[0], 0.0)
 	if e.sprite:
-		e.sprite.position.y += f[0] * (f[2] - k)
-	f[2] = k
+		e.sprite.position.y += f[1] - up
+	f[1] = up
 	if h > 0.0:
 		e.set_meta(RAISED, h)
 	else:

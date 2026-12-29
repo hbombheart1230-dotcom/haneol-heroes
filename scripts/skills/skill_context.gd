@@ -149,7 +149,7 @@ func hit(en: Enemy, dmg: int, stop: bool = true, power: int = HitReaction.Power.
 		_vfx_hit_done[en.get_instance_id()] = true
 	if stop and player and first_fx:
 		ImpactExtras.on_hit(self, en)  # 먹 튀김·일렁임 (heroes 영웅만, 12-16 '라')
-	var spot := en.global_position - Vector2(0.0, GwSlabRide.mark_up(en, player, skill))  # 들린 땅 위의 적은 자국도 그만큼 위에
+	var spot := en.global_position - Vector2(0.0, GwSlabRide.mark_up(en))  # 들린 땅 위의 적은 자국도 그만큼 위에
 	if fx:
 		fx.add_spark(spot, spark_color())  # 흰 불꽃 대신 영웅색 (밝은 바닥에서 묻히지 않게)
 	if skill and skill.vfx_hit and player and first_fx:

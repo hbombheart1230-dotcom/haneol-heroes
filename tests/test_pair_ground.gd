@@ -275,6 +275,8 @@ func test_bodies_ride_the_lump() -> void:
 	var off := _foe(Vector2(320, 0), BOSS)
 	var plan := _lifted(Vector2.ZERO, 0.2)
 	var ride := GwSlabRide.new(ctx, plan, Vector2.ZERO)
+	assert_float(GwSlabRide.mark_up(on)).is_greater(90.0)  # 들리는 그 틀에 맞은 자국도 땅 높이에
+	assert_float(GwSlabRide.mark_up(off)).is_equal(0.0)
 	ride.tick(0.2)
 	assert_float(GwSlabRide.raised(on)).is_equal_approx(plan.height(on.global_position, 0.2), 0.01)
 	assert_float(GwSlabRide.raised(on)).is_between(GwLiftSlab.HIGH * 0.6, GwLiftSlab.HIGH)
