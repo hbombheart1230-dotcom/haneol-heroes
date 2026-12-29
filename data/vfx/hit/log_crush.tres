@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="BossHitData" format=3]
+
+; 통나무가 깔고 지나간 길 (37, 4군 족장 통나무 굴리기): 껍질 조각과 낮은 흙먼지. 통나무 몸은 LogRollFx.
+
+[ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
+[ext_resource type="Resource" path="res://data/vfx/flow/dug_soil_palette.tres" id="2_pal"]
+
+[resource]
+script = ExtResource("1_hit")
+palette = ExtResource("2_pal")
+life = 0.6
+from = 0.14
+rise = 0.22
+thick = 0.2
+trail = 0.14
+fly = 0.3
+shade_life = 0.35
+chips = true
+chip_size = 0.16
+chip_long = 2.8
+chip_rise = 0.4
+chip_from = 0.25
+chip_dark = Color(0.3, 0.19, 0.1, 1)
+chip_light = Color(0.93, 0.76, 0.5, 1)
+cool = 0.05

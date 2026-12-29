@@ -15,10 +15,12 @@ clips = Array[Dictionary]([{
 "loop": true
 }, {
 "end": 2.7,
+"face": 0.0,
 "file": "res://assets/live3d/waegun_gunner/anims/sideshot.res",
 "key": "attack",
 "loop": false,
-"start": 0.9
+"start": 0.9,
+"yaw": 180.0
 }, {
 "end": 0.6,
 "file": "res://assets/live3d/waegun_gunner/anims/hitreaction.res",
@@ -47,16 +49,19 @@ clips = Array[Dictionary]([{
 "start": 0.5
 }, {
 "end": 3.0,
+"face": 0.0,
 "file": "res://assets/live3d/waegun_gunner/anims/sideshot.res",
 "key": "l1_attack",
 "loop": false,
 "start": 1.5,
 "strike_i": 4,
-"times": [1.5, 1.8, 2.0, 2.2, 2.4, 2.7, 3.0]
+"times": [1.5, 1.8, 2.0, 2.2, 2.4, 2.7, 3.0],
+"yaw": 180.0
 }])
 ortho_size = 2.2
 frame = 160
 render_scale = 2.0
+room = 1.2
 run_px_per_sec = 93.7
 ink = {
 "grain": 0.05,

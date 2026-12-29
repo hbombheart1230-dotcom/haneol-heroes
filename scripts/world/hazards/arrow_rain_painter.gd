@@ -68,6 +68,7 @@ func begin() -> void:
 	_gone.fill(0)
 	_seen_u = INF
 	row = ArcherRow.new(d.archers, _times)
+	row.clear_tops(props(pin(-1)), _size)
 
 
 func paint(part: int) -> void:
@@ -121,9 +122,9 @@ func _launch(u: float) -> void:
 
 ## 우리 궁수 위로는 떨어지지 않는다 (at = 궁수들이 선 땅, 장면을 열 때의 화면 왼쪽 위 기준).
 func _on_mate(at: Vector2) -> bool:
-	for s in d.archers.spots:
-		var off := (at - s * _size).abs()
-		if off.x < d.mate_clear.x and at.y - s.y * _size.y > -150.0 and at.y - s.y * _size.y < d.mate_clear.y:
+	for i in d.archers.spots.size():
+		var off := at - row.foot(i, _size)
+		if absf(off.x) < d.mate_clear.x and off.y > -150.0 and off.y < d.mate_clear.y:
 			return true
 	return false
 

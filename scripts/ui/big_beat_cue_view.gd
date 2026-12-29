@@ -94,9 +94,21 @@ static func dodged(b: Enemy, tip: String = "") -> void:
 	_word = weakref(v)
 	v.dodge_tip = tip
 	v._done = TIP_SECS if tip != "" else 0.9
+	v.stagger_y = AnswerSide.pick(b, AnswerSide.TOP, dodge_plate(tip, b.get_viewport_rect().size.x), v._done)  # 다른 답 글과 같은 자리 규칙 (12-29)
 	v._cam_left = true
 	_fx_dim(false)
 	# 소리는 부르는 쪽(PilsalResult.dodged)이 낸다: BigMoment "pilsal_dodge"의 낮은 북 (기꺾의 큰 북과 구별)
+
+
+## '피했다'와 그 아래 한마디가 차지하는 자리 (AnswerSide.plate_of와 같은 기준: 첫 줄 밑줄이 0).
+static func dodge_plate(tip: String, width: float) -> Rect2:
+	var r := AnswerSide.plate_of(Loc.t("피했다"), int(DONE_PX * 0.95))
+	if tip == "":
+		return r
+	var shown := Loc.t(tip)
+	var sub := AnswerSide.plate_of(shown, fit_line(shown, TIP_PX, width * 0.8))
+	sub.position.y += TIP_PX * 1.35
+	return r.merge(sub)
 
 
 ## 셈 밖에서 깼다 (휘청, 그로기 아님): 금빛 자리에 한지빛 작은 글 secs초 — 금빛은 그로기 성공 전용으로 남긴다 (12-15 연구).
@@ -352,11 +364,11 @@ func _draw() -> void:
 			var tip := clampf((_t - TIP_AT) / 0.12, 0.0, 1.0) if dodge_tip != "" else 0.0
 			var shown := Loc.t(dodge_tip)
 			var tip_px := fit_line(shown, TIP_PX, vp.x * 0.8)
-			var pr := InkPlate.around(vp.x * 0.5, vp.y * 0.22, px, 1, maxf(InkPlate.wide_of(Loc.t("피했다"), px), InkPlate.wide_of(shown, tip_px)))
+			var pr := InkPlate.around(vp.x * 0.5, vp.y * stagger_y, px, 1, maxf(InkPlate.wide_of(Loc.t("피했다"), px), InkPlate.wide_of(shown, tip_px)))
 			InkPlate.paint(self, pr.grow_side(SIDE_BOTTOM, TIP_PX * 1.2 * tip), Color(UiStyle.PAPER, 0.95 * a))
 			if tip > 0.0:
-				UiStyle.text(self, font, Vector2(0, vp.y * 0.22 + TIP_PX * 1.35), shown, tip_px, Color(UiStyle.INK, a * tip), vp.x, Color(UiStyle.PAPER, a * tip), 10)
-			UiStyle.text(self, font, Vector2(0, vp.y * 0.22), Loc.t("피했다"), px, Color(UiStyle.INK, a), vp.x, Color(UiStyle.PAPER, a), 10)
+				UiStyle.text(self, font, Vector2(0, vp.y * stagger_y + TIP_PX * 1.35), shown, tip_px, Color(UiStyle.INK, a * tip), vp.x, Color(UiStyle.PAPER, a * tip), 10)
+			UiStyle.text(self, font, Vector2(0, vp.y * stagger_y), Loc.t("피했다"), px, Color(UiStyle.INK, a), vp.x, Color(UiStyle.PAPER, a), 10)
 			return
 		InkVeil.band(self, Rect2(0.0, vp.y * 0.62 - DONE_PX * 1.85, vp.x, DONE_PX * 3.0), Color(0.02, 0.02, 0.04, 0.75 * a))  # 글 뒤 번짐 (Codex 12-10 "타격 연출에 묻힘")
 		UiStyle.text(self, font, Vector2(0, vp.y * 0.62), Loc.t("기세를 꺾었다!"), DONE_PX, Color(UiStyle.GOLD, a), vp.x, Color(UiStyle.INK, 0.95 * a), 10)

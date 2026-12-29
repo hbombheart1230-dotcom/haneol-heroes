@@ -41,3 +41,25 @@ func test_a_real_word_moves_and_stays_put() -> void:
 	BigBeatCueView.stagger(b, "일렀다", 0.6, 28)
 	assert_float(BigBeatCueView.of(b).stagger_y).is_equal(0.62)
 	BigBeatCueView.dismiss(b)
+
+
+## '피했다'와 그 아래 한마디도 같은 규칙으로 비켜난다. 한마디가 있으면 그 자리까지 센다.
+func test_the_dodged_word_steps_aside_too() -> void:
+	var b: Enemy = auto_free((load("res://scenes/enemy.tscn") as PackedScene).instantiate())
+	b.data = load("res://data/enemies/noryang_shimazu.tres")
+	add_child(b)
+	b.set_physics_process(false)
+	var vp := b.get_viewport_rect().size
+	b.global_position = Vector2(vp.x * 0.5, vp.y * 3.0)
+	BigBeatCueView.dodged(b, "반격하면 기세가 꺾인다")
+	assert_float(BigBeatCueView.of(b).stagger_y).is_equal(AnswerSide.TOP)
+	BigBeatCueView.dismiss(b)
+	b.remove_meta(AnswerSide.LAST)
+	b.global_position = Vector2(vp.x * 0.5, vp.y * AnswerSide.TOP + 40.0)
+	BigBeatCueView.dodged(b, "반격하면 기세가 꺾인다")
+	assert_float(BigBeatCueView.of(b).stagger_y).is_equal(AnswerSide.LOW)
+	BigBeatCueView.dismiss(b)
+	var one := BigBeatCueView.dodge_plate("", VP.x)
+	var two := BigBeatCueView.dodge_plate("반격하면 기세가 꺾인다", VP.x)
+	assert_bool(two.encloses(one)).is_true()
+	assert_float(two.end.y).is_greater(one.end.y + 30.0)

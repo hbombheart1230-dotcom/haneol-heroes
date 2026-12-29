@@ -21,6 +21,8 @@ kind = 6
 length = 170.0
 width = 50.0
 chain_restart = true
+strike_cell = 4
+peak_cell = 2
 
 [sub_resource type="Resource" id="Attack_step"]
 script = ExtResource("2_attack")

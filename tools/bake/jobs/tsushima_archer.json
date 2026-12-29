@@ -35,6 +35,7 @@
       "shield": "hand"
     },
     {
+      "row_shift": 2,
       "key": "attack",
       "src": "Archery_Shot_1",
       "frames": 6,

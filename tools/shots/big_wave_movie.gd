@@ -2,6 +2,7 @@ extends "res://tools/sim/game_autopilot.gd"
 ## 큰 몸 뭉침·예고 겹침 전/후 영상 (사용자 12-28): 봇이 치르는 진짜 판에서 고른 물결을 SECS초 담는다. 같은 씨앗으로 HH_BIG_TURN=0 (전)과 비움 (후).
 ## 영웅 체력은 틱마다 채우고 큰 몸 체력은 절반 밑으로 안 내려가게 (끝까지 남게). 맞고 피하는 것은 그대로.
 ## --fixed-fps 60 --resolution 330x587 -s res://tools/shots/big_wave_movie.gd -- <출력 폴더> <무대> <물결 번호 1~5> <normal|hard|hell> [line]
+##   물결 번호 0 = 대장전 (HH_AP_RUSH=1과 함께): 대장과 다른 큰 몸이 함께 가까이 있은 지 3초 뒤부터.
 ##   line = 줄 대형이 겨누기 시작할 때부터, 아니면 큰 몸 둘이 가까이 온 때부터. → <출력>/f_000.png… (초당 30장) + times.txt
 
 const SECS := 13.0
@@ -48,16 +49,27 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 		return
 	bot.player.health.current = bot.player.health.max
 	var near := 0
+	var boss := false
 	var aiming := false
 	for e: Enemy in bot.enemies():
 		if e.data == null:
 			continue
+		if _on and e.has_meta(RanksShove.AT) and FightSense.now() - float((e.get_meta(RanksShove.AT) as Array)[0]) < 0.5:  # 밀림 (RanksShove): 몇 번째 그림에서 어디 있었나
+			print("[shove] f %d %s#%d t %.3f at %s cam %s frozen %s v %s" % [_n, e.data.id, e.get_instance_id() % 1000, FightSense.now() - float((e.get_meta(RanksShove.AT) as Array)[0]), Vector2i(e.global_position), Vector2i(root.get_camera_2d().get_screen_center_position()), e.is_frozen() or e.is_stunned(), Vector2i(e.velocity)])
 		if _a.size() > 4 and e.formation != null:
 			e.health.current = e.health.max  # 줄이 쏘기 전에 베이지 않게
 		if BigCrowdTally.is_big(e):
 			e.health.current = maxi(e.health.current, int(e.health.max * 0.5))
+			boss = boss or e.data.is_boss
 			near += int(e.global_position.distance_to(bot.player.global_position) < 380.0)
 		aiming = aiming or (e.formation != null and e.attack != null and e.attack.state == EnemyAttack.State.WINDUP and e.global_position.distance_to(bot.player.global_position) < 480.0)
+	if want == 0:
+		_since += 1.0 / 60.0 if boss and near >= 3 else 0.0
+		_wait_t += 1.0 / 60.0 if boss else 0.0
+		if not _on and _f >= 0 and (_since > 3.0 or _wait_t > 70.0):
+			_on = true
+			print("[big-movie] boss starts after %.1fs big %d" % [_wait_t, near])
+		return
 	if _on or w == null or w.number() != want or w.phase == WaveRunner.Phase.GAP:
 		return
 	_wait_t += 1.0 / 60.0

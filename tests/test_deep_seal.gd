@@ -117,6 +117,31 @@ func test_mid_commander_is_held_briefly_and_not_again() -> void:
 	again.fx.free()
 
 
+## 떨친 틀에 노란 기절 고리를 지운다: 쉬던 중장은 다음에 맞을 때까지 그대로 남았다 (12-29).
+func test_shaking_off_clears_the_stun_ring() -> void:
+	var c := _open([[Vector2(60, 0), preload("res://data/enemies/jurchen_elite.tres")]])
+	var e: Enemy = enemies[0]
+	var run := DeepSealRun.new(c, ctx, Vector2.ZERO, e, 0)
+	while not run.finished:
+		run.tick(DT)
+	assert_bool(e.is_stunned()).is_true()
+	e.process_mode = Node.PROCESS_MODE_DISABLED
+	run.fx.process_mode = Node.PROCESS_MODE_DISABLED
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var n := [0]
+	e.draw.connect(func() -> void: n[0] += 1)
+	for i in 3:
+		await get_tree().process_frame
+	assert_int(n[0]).is_equal(0)  # 가만히 두면 안 그린다: 지우는 것은 떨치기뿐
+	run.fx.shake_off()
+	assert_bool(e.is_stunned()).is_false()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_int(n[0]).is_equal(1)
+	run.fx.free()
+
+
 ## 떨쳐내기는 남이 건 긴 기절을 지우지 않는다. 기절이 안 걸리면 묶인 것으로 치지 않는다 (재검토 12-26).
 func test_shaking_off_keeps_other_stuns() -> void:
 	var c := _open([[Vector2(60, 0), preload("res://data/enemies/jurchen_elite.tres")]])
