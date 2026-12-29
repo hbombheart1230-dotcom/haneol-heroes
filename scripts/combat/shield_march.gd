@@ -317,7 +317,7 @@ static func plant(e: Enemy, now: float, secs: float) -> void:
 
 ## 대장전: 대장이 예고하는 동안 곁의 방패병은 제자리에 방패를 세우고 영웅을 막아선다 (자리는 BossRanks 그대로). 필살 큰 박자는 건드리지 않는다.
 static func _guard_boss(e: Enemy, boss: Enemy, now: float) -> void:
-	if e.difficulty_mode < DATA.guard_mode or boss.attack == null or boss.attack.state != EnemyAttack.State.WINDUP or BossBigBeat.active(boss) or e.attack == null or e.attack.is_busy() \
+	if boss.attack == null or boss.attack.state != EnemyAttack.State.WINDUP or BossBigBeat.active(boss) or e.attack == null or e.attack.is_busy() \
 			or ShieldGrunt.is_down(e, now) or e.global_position.distance_to(boss.global_position) > DATA.boss_radius:
 		return
 	if holding(e, now):

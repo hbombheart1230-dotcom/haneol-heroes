@@ -148,7 +148,7 @@ func test_two_shields_walk_side_by_side_only_in_hell() -> void:
 		AttackTokens.clear()
 
 
-## 대장전 (어려움부터): 대장이 예고하는 동안 곁의 방패병이 제자리에 방패를 세운다. 무리는 짓지 않는다. 보통은 예전 그대로.
+## 대장전: 대장이 예고하는 동안 곁의 방패병이 제자리에 방패를 세운다. 무리는 짓지 않는다.
 func test_it_guards_a_boss_who_is_winding_up() -> void:
 	var boss := _put("yodong_murongxi", Vector2(0, -300))
 	var s := _put("yodong_shieldman", Vector2(160, -260))
@@ -158,9 +158,6 @@ func test_it_guards_a_boss_who_is_winding_up() -> void:
 	assert_bool(ShieldMarch.holding(s, now)).is_false()
 	boss.attack.state = EnemyAttack.State.WINDUP
 	boss.attack._timer = 1.0
-	ShieldMarch.tick(s, now)
-	assert_bool(ShieldMarch.holding(s, now)).is_false()  # 보통
-	s.difficulty_mode = 1
 	ShieldMarch.tick(s, now)
 	assert_bool(ShieldMarch.holding(s, now)).is_true()
 	assert_vector(ShieldMarch.velocity_of(s)).is_equal(Vector2.ZERO)

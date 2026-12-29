@@ -53,5 +53,3 @@ extends Resource
 @export var sound: StringName = &"thud"
 ## 대장이 예고하는 동안 이 안의 방패병이 제자리에 방패를 세운다 (px).
 @export var boss_radius: float = 340.0
-## 대장 곁 지키기는 고른 난이도 이 값부터 (1 = 어려움). 보통 대장전은 예전 그대로.
-@export var guard_mode: int = 1
