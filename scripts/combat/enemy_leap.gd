@@ -23,6 +23,9 @@ var _counted := false
 var _trail_on := false
 ## 땅굴 들어간 자리 (긴 금의 시작).
 var _dig_from := Vector2.INF
+## 땅속에서 나아가는 쪽 (갈라지는 획의 방향)과 지난 자리.
+var _way := Vector2.DOWN
+var _last := Vector2.INF
 
 ## 지금 숨어 있는(뛰기·땅굴 예고 중인) 적 수 — 위험 예고 상한 LeapFeelData.max_at_once.
 static var live: int = 0
@@ -71,6 +74,8 @@ static func start(e: Enemy) -> void:
 	s._trail_on = s.style == EnemyAttackData.LeapStyle.BURROW  # 땅굴: 지나온 자리 금 (12-09)
 	if s._trail_on:
 		s._dig_from = e.global_position
+		s._last = e.global_position
+		s._way = _toward(e)
 	mark(e, d)  # 재주 하나에 모양 하나 (Codex 12-09): 그림자 걸음 = 검은 잔상, 땅굴 = 땅 갈라짐
 	puff(e)  # 사라지는(뛰어오르는) 자리에 연기·흙 (smoke_vfx 있을 때만)
 	if e.health:
@@ -165,6 +170,13 @@ static func land(e: Enemy) -> void:
 		s._restore(true)
 
 
+## 처음 나아가는 쪽 = 영웅 쪽.
+static func _toward(e: Enemy) -> Vector2:
+	var p := MetaRef.valid(e.target) as Node2D
+	var to := p.global_position - e.global_position if p else Vector2.DOWN
+	return to.normalized() if to != Vector2.ZERO else Vector2.DOWN
+
+
 func _uncount() -> void:
 	if _counted:
 		live = maxi(live - 1, 0)
@@ -222,6 +234,9 @@ func _restore(landed: bool = false) -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
+	if _last != Vector2.INF and _last.distance_squared_to(global_position) > 0.25:
+		_way = _way.lerp((global_position - _last).normalized(), minf(delta * 12.0, 1.0)).normalized()
+	_last = global_position
 	queue_redraw()
 
 
@@ -233,6 +248,8 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.55))  # 납작한 그림자 (붓 그림만, 기본 도형 금지 12-02)
 	InkPaint.wash(self, Vector2.ZERO, r, Color(color, color.a * (0.7 + 0.3 * k)))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	if style == EnemyAttackData.LeapStyle.BURROW and LeapWake.draw(self, EliteBrush.of(enemy), _way, r, _t):
+		return
 	if style == EnemyAttackData.LeapStyle.BURROW:  # 땅 밑: 솟은 흙 둔덕 — 끊긴 붓 획 셋 (온 고리는 매끈한 원으로 읽힘, 그림 검사 46850370632)
 		for i in 3:
 			var a0 := _t * 0.6 + i * TAU / 3.0 + 0.35 * sin(_t * 1.7 + i)
