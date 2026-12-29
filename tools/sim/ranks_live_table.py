@@ -43,6 +43,9 @@ for mode in modes:
         print("   수: 대장 %d 중장 %d 정예 %d | 예고 둘+ %.1f%% [%s] 안 둘+ %.1f%% [%s] 0.3초 안 이어 침 %.0f%% | 대장에 덮임 %.1f%% [%s]" % (
             total(rows, ["boss"]), total(rows, ["heavy"]), total(rows, ["elite"]), 100 * total(rows, ["two"]) / t, ci(pairs, "two"),
             100 * total(rows, ["in2"]) / t, ci(pairs, "in2"), 100 * total(rows, ["near"]) / max(total(rows, ["strikes"]), 1), 100 * total(rows, ["cover"]) / t / 3, ci(pairs, "cover")))
-        print("   중장이 하는 일 %: " + " ".join("%s %.0f" % (k[2:], 100 * total(rows, [k]) / t / 2) for k in ("h_act", "h_cool", "h_far", "h_none", "h_turn", "h_off")))
+        for who, k0, n in (("중장", "h_", 2), ("정예", "e_", 1)):
+            ks = sorted({k for r in rows for k in r if k.startswith(k0)})
+            print("   %s이 하는 일 %%: " % who + " ".join("%s %.1f" % (k[2:], 100 * sum(r.get(k, 0) for r in rows) / t / n) for k in ks))
+        print("   정예 예고 꼴 (kind, b = 이어치기): " + " ".join("%s %d" % (k[2:], sum(r.get(k, 0) for r in rows)) for k in sorted({k for r in rows for k in r if k.startswith("n_")})))
     for boss in sorted({k[0] for k in games}):
         print("   %-24s " % boss + " | ".join("%s 대%d 중%d 정%d" % ((side,) + tuple(total([g for k, g in games.items() if k[0] == boss and k[1] == mode and k[3] == side], [x]) for x in ("boss", "heavy", "elite"))) for side in sides))

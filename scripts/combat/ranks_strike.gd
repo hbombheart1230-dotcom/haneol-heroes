@@ -12,10 +12,12 @@ const KEEP := 0.1  ## 자리를 다시 고르는 사이 (초). 몸마다 다른 
 const LATE := &"rank_late"  ## [칠 때가 됐는데 안 닿기 시작한 시각, 마지막으로 본 시각]
 const PRESS := &"rank_press"  ## 곧장 들어가는 중 (이때까지)
 static var _press_id := 0
+static var _picked := -INF  ## 마지막으로 누군가 자리를 고른 시각
 
 
 static func reset() -> void:
 	_press_id = 0
+	_picked = -INF
 
 
 ## 곧장 들어가는 중인가: 대장과는 발 자리 타원만 지킨다 (BossRanks.parting).
@@ -74,10 +76,11 @@ static func room_of(e: Enemy) -> float:
 static func spot_for(e: Enemy, p: Node2D, boss: Enemy, reach: float = e.attack.data.trigger_range) -> Vector2:
 	var now := FightSense.now()
 	var m: Array = e.get_meta(GOING, [])
-	if m.size() > 1 and now - float(m[2]) < KEEP and now >= float(m[2]):
+	if m.size() > 1 and now >= float(m[2]) and now - float(m[2]) < (KEEP * 3.0 if _picked == now else KEEP):  # 한 틱에 하나씩 고른다 (셈이 한 틱에 몰리지 않게)
 		if m[1] != Vector2.INF:
 			m[0] = now + 0.3
 		return m[1]
+	_picked = now
 	var old: Vector2 = m[1] if m.size() > 1 and now < float(m[0]) else Vector2.INF
 	var others: Array = []
 	for o in CommanderFormation.bodies:

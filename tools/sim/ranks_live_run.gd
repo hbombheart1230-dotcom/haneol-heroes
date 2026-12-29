@@ -14,6 +14,7 @@ const VARIANTS := {
 	"stay": {"rank_early": 0.0, "rank_give_up": 0.0},
 	"both": {"rank_give_up": 0.0},
 	"late": {"rank_early": 0.0, "rank_stay": false},
+	"quick": {"rank_give_up": 0.4},
 }
 const SPOTS := [Vector2(0, -150), Vector2(-260, 60), Vector2(260, 60), Vector2(0, 320)]
 const ROLES := ["boss", "heavy", "heavy", "elite"]
@@ -94,7 +95,7 @@ func _fight(id: String, mode: int, s: int, side: String) -> void:
 	for c: String in [id, "waegun_heavy", "waegun_heavy", "waegun_elite"]:
 		who.append(_foe(c, (SPOTS[who.size()] as Vector2).rotated(turn), p, world, mode, s * 17 + who.size() * 5 + 1))
 	var out := {"t": 0.0, "boss": 0.0, "heavy": 0.0, "elite": 0.0, "two": 0.0, "in1": 0.0, "in2": 0.0, "near": 0.0, "strikes": 0.0,
-		"h_cool": 0.0, "h_act": 0.0, "h_far": 0.0, "h_none": 0.0, "h_turn": 0.0, "h_off": 0.0, "cover": 0.0}
+		"h_cool": 0.0, "h_act": 0.0, "h_far": 0.0, "h_none": 0.0, "h_turn": 0.0, "h_off": 0.0, "h_hush": 0.0, "h_crowd": 0.0, "h_wait": 0.0, "cover": 0.0}
 	var serial := [0, 0, 0, 0]
 	var hits := [0, 0, 0, 0]
 	var last: Array = []  # [시각, 누구]
@@ -117,6 +118,9 @@ func _fight(id: String, mode: int, s: int, side: String) -> void:
 			if a.windup_serial > serial[k]:
 				out[ROLES[k]] += a.windup_serial - serial[k]
 				serial[k] = a.windup_serial
+				if k == 3:
+					var kind := "n_%d%s" % [a.data.kind, "b" if a.is_chain_hit() else ""]
+					out[kind] = float(out.get(kind, 0.0)) + 1.0
 			if a.strikes > hits[k]:
 				hits[k] = a.strikes
 				out["strikes"] += 1
@@ -126,7 +130,10 @@ func _fight(id: String, mode: int, s: int, side: String) -> void:
 				tell += 1
 				inside += int(not a.is_shoot() and a.contains(p.global_position))
 			if k == 1 or k == 2:
-				out[_doing(who[k], p)] += dt
+				out["h" + _doing(who[k], p)] += dt
+			if k == 3:
+				var what := "e" + _doing(who[k], p)
+				out[what] = float(out.get(what, 0.0)) + dt
 			if k > 0 and BigCrowdTally.cover_of([FoeSpaceTally._rect(who[0]), FoeSpaceTally._rect(who[k])])[1] > 0.25:
 				out["cover"] += dt
 		out["two"] += dt if tell >= 2 else 0.0
@@ -138,17 +145,19 @@ func _fight(id: String, mode: int, s: int, side: String) -> void:
 	world.free()
 
 
-## 중장이 지금 치지 않는 까닭: 치는 중 · 쉬는 중 · 차례를 기다린다 (닿는 자리) · 화면 밖 · 칠 자리가 없다 · 멀다.
+## 중장이 지금 치지 않는 까닭: 치는 중 · 쉬는 중 · 대장 큰 한 방에 숨죽임 · 겹쳐서 · 차례를 기다린다 (닿는 자리) · 붙기 표가 없다 · 화면 밖 · 칠 자리가 없다 · 멀다.
 func _doing(e: Enemy, p: Player) -> String:
 	var a := e.attack
 	if a.state != EnemyAttack.State.READY:
-		return "h_act"
+		return "_act"
 	if a.cooldown_left() > 0.0:
-		return "h_cool"
+		return "_cool"
+	if BossHush.why(e) != BossHush.Why.NONE:
+		return "_hush"
 	if e.global_position.distance_to(p.global_position) <= a.data.trigger_range:
-		return "h_turn"
+		return "_crowd" if e.has_meta(BossRanks.CROWD) or e.has_meta(CommanderTurn.CROWD) else "_turn"
 	var off := (e.global_position - p.global_position).abs()
 	if off.x > 330.0 or off.y > 587.0:
-		return "h_off"
+		return "_off"
 	var m: Array = e.get_meta(RanksStrike.GOING, [])
-	return "h_none" if m.size() > 1 and m[1] == Vector2.INF else "h_far"
+	return "_none" if m.size() > 1 and m[1] == Vector2.INF else ("_far" if CommanderEngage.holder() == e.get_instance_id() or not CommanderSpacing.spaces(e) else "_wait")
