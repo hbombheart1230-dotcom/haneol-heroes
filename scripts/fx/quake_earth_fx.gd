@@ -300,9 +300,11 @@ func _strip(s: BrushStrip, pts: PackedVector2Array, w: float, shown: float, whol
 			at *= 1.0 - 0.45 * wide
 			n *= 1.0 - 0.85 * wide
 			at *= 0.3 if lent else 1.0
-		if lent:  # 가운데 자국이 없으니 밑동이 드러난다: 찍은 자리에서 실금으로 시작해 차츰 굵어진다
-			n *= lerpf(0.12, 1.0, smoothstep(0.0, 4.0, f))
-		s.pair(at - n, at + n, grain(f / whole, wide), tint, tint)
+		var u := grain(f / whole, wide)
+		if lent:  # 가운데 자국이 없으니 밑동이 드러난다: 밑동에도 먼 끝의 그림을 뒤집어 붙여 실금으로 시작한다 (밑동 그림은 잘린 면이라 곧은 쐐기로 보였다)
+			n *= lerpf(0.5, 1.0, smoothstep(0.0, 3.0, f))
+			u = lerpf(1.0, grain(0.4, wide), f / whole / 0.4) if f < whole * 0.4 else u
+		s.pair(at - n, at + n, u, tint, tint)
 		if float(i) >= shown:
 			break
 
