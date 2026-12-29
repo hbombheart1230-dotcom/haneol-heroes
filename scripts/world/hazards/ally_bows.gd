@@ -133,7 +133,9 @@ func _raise() -> void:
 	_sort()
 	var now := {}
 	for one: Array in _ups:
-		var e: Enemy = one[0]
+		var e := MetaRef.valid(one[0]) as Enemy
+		if e == null:  # 두 그림 사이에 치워진 적
+			continue
 		var man: Rect2 = one[1]
 		if not range(d.count()).any(func(i: int) -> bool: return _fronts[i] == 1 and _boxes[i].intersects(man)):
 			continue
