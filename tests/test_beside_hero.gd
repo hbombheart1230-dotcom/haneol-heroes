@@ -179,8 +179,8 @@ func test_the_band_never_turns_after_it_shows() -> void:
 
 ## 옆 자리에 꼭 닿는 짧은 내닫기도 끝에서 멈칫하지 않는다 (900px/초에 걸릴 만큼만).
 func test_short_dash_ends_without_a_stall() -> void:
-	for y: float in [370.0, 372.0, 374.0, 376.0, 378.0, 380.0]:
-		var r := _dash(Vector2(60, y))
+	for y: float in [320.0, 322.0, 324.0, 326.0, 328.0, 330.0, 332.0, 334.0, 336.0]:
+		var r := _dash(Vector2(400, y))
 		assert_int(r[2]).override_failure_message("y %d: %d틱, %dpx" % [y, r[2], r[3]]).is_less_equal(ceili(float(r[3]) / 15.0) + 3)
 
 

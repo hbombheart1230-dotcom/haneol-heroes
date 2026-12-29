@@ -8,6 +8,9 @@ extends RefCounted
 
 const SIDE := &"beside_side"  ## [고른 시각, 쪽 ±1]
 const STAND := &"beside_stand"  ## 옆 자리에 닿아 서 있다
+const GOING := &"beside_going"  ## 옆 자리로 가기로 한 시각
+const GO_KEEP := 1.5  ## 한번 가기로 했으면 이만큼 (초)은 그리로 간다: 둘레를 도는 걸음과 번갈아 떨지 않게
+const GO_FAR := 700.0  ## 영웅이 이보다 멀면 그만 (px)
 const HERO_HALF := 28.0  ## 영웅 그림 반폭 (px)
 const SLIP := 20.0  ## 열 안으로 치는 안쪽 여유: 경계에서 떨지 않게
 const LOOSE := 45.0  ## 옆 열의 바깥쪽 여유 (px)
@@ -116,7 +119,10 @@ static func walk(boss: Enemy, v: Vector2) -> Vector2:
 	if boss.has_meta(STAND) and stays(off, Vector2(half, CommanderSpacing.data().beside_low), clear, reach):
 		return Vector2.ZERO
 	boss.remove_meta(STAND)
-	if not covers(off, half, tall) and not covers(off + v * LOOK, half, tall):
+	var now := FightSense.now()
+	if covers(off, half, tall) or covers(off + v * LOOK, half, tall):
+		boss.set_meta(GOING, now)
+	elif absf(now - float(boss.get_meta(GOING, -INF))) > GO_KEEP or off.length() > GO_FAR:
 		return v
 	var goal := _goal(boss, hero.global_position, half)
 	if goal == Vector2.INF:
