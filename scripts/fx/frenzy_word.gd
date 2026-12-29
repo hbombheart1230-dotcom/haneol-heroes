@@ -19,6 +19,9 @@ static func lift(fx: FxLayer, tag: StringName) -> FrenzyWord:
 	for f: Dictionary in fx._fx:
 		if f.get("tag", &"") == tag:
 			f[OVER] = true
+	for c in fx.get_children():
+		if c is FrenzyWord and c._tag == tag and not c.is_queued_for_deletion():
+			return c  # 두 대장이 잇달아 외쳐도 글은 하나
 	var n := FrenzyWord.new()
 	n._tag = tag
 	n.z_as_relative = false

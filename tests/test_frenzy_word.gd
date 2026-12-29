@@ -34,3 +34,14 @@ func test_a_giant_word_stays_below_the_health_bar() -> void:
 	assert_float(FrenzyWord.under_bar(1050.0, seen)).is_equal_approx(1215.0, 0.1)
 	assert_float(FrenzyWord.under_bar(1500.0, seen)).is_equal(1500.0)
 	assert_float(FrenzyWord.under_bar(50.0, Rect2())).is_equal(50.0)
+
+
+## 두 대장이 잇달아 외쳐도 글을 두 번 겹쳐 그리지 않는다.
+func test_a_second_roar_reuses_the_word() -> void:
+	var fx: FxLayer = auto_free(FxLayer.new())
+	add_child(fx)
+	fx.set_process(false)
+	for i in 2:
+		fx.add_label(Vector2.ZERO, "광폭 · 무적", Color.WHITE, 80, 1.0, BossFrenzyMark.RIM, BossFrenzyMark.TAG)
+		FrenzyWord.lift(fx, BossFrenzyMark.TAG)
+	assert_int(fx.get_children().filter(func(c: Node) -> bool: return c is FrenzyWord).size()).is_equal(1)
