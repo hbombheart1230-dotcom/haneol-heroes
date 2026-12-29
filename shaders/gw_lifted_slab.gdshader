@@ -125,7 +125,7 @@ void fragment() {
 		} else if (kind > 4.5) {
 			vec2 q = vec2(inner, wall);
 			float n = 0.65 * texture(noise_tex, q * vec2(0.41, 0.2) + rnd * 7.0).r + 0.35 * texture(noise_tex, q * vec2(1.0, 0.5) - rnd * 3.0).r;
-			float a = 0.6 * dim * smoothstep(0.0, 0.5, (1.0 - dot(q, q)) * 0.75 + (n - 0.62) * 1.5);
+			float a = 0.6 * dim * smoothstep(0.0, 0.3, 1.0 - dot(q, q)) * smoothstep(0.0, 0.5, (1.0 - dot(q, q)) * 0.75 + (n - 0.62) * 1.5);
 			vec3 c = min(top_face(px + q * 40.0, glow) * 1.3 + 0.04, vec3(1.0));
 			o = vec4(c * a, a);
 		} else if (kind > 3.5) {  // 어두운 바닥에서만: 그 바닥의 색을 밝힌 붓결 한 줄, 굵기가 저마다 다르고 군데군데 끊긴다
