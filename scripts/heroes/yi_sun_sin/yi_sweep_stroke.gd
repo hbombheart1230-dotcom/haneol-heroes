@@ -88,6 +88,9 @@ func pose(at: float) -> Dictionary:
 		var e := u * u * (3.0 - 2.0 * u)  # 가운데가 가장 빠름 = 판정 순간
 		return {"ang": lerpf(start, half, e), "tail": start, "len": 1.0, "w": 1.0, "a": 1.0}
 	var v := clampf((at - t_in - t_sweep - t_hold) / maxf(t_out, 0.001), 0.0, 1.0)
+	if t_hold > 0.0:  # 칼바람 막타: 길이·굵기는 그대로, 영웅 쪽 뿌리부터 끝으로 마른다 (dry). 훑은 자국은 예전 빠르기로 걷힌다.
+		var tv := clampf((at - t_in - t_sweep) / 0.25, 0.0, 1.0)
+		return {"ang": half, "tail": lerpf(start, half, tv * tv * (3.0 - 2.0 * tv)), "len": 1.0, "w": lerpf(1.0, 0.7, v), "a": 1.0 - tv * tv, "dry": v}
 	return {"ang": half, "tail": lerpf(start, half, v * v * (3.0 - 2.0 * v)), "len": lerpf(1.0, 0.55, v), "w": lerpf(1.0, 0.3, v),
 		"a": 1.0 - v * v}
 
@@ -102,8 +105,36 @@ func _draw() -> void:
 	var len := (r1 - r0) * float(p["len"])
 	var bw := w * float(p["w"])
 	draw_set_transform(center, a, Vector2.ONE)
+	if p.has("dry"):
+		_blade(len, bw, float(p["dry"]))
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		return
 	draw_texture_rect(tex, Rect2(r0, -bw * 0.5, len, bw), false, Color(bright, bright, bright, float(p["a"])))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+const DRY_SOFT := 0.3  ## 마르는 앞머리의 폭 (획 길이의 몫)
+const HAIRS := 6  ## 결 가닥마다 조금 다른 길이로 끊긴다
+
+
+## 뿌리(영웅 쪽)부터 끝으로 결대로 마르는 칼 한 장. 다른 때와 같은 그림·같은 자리, 그리기 한 번.
+func _blade(len: float, bw: float, v: float) -> void:
+	var pts := PackedVector2Array()
+	var uvs := PackedVector2Array()
+	var cols := PackedColorArray()
+	var idx := PackedInt32Array()
+	for i in TRAIL_STEPS + 1:
+		var u := float(i) / TRAIL_STEPS
+		for j in HAIRS + 1:
+			var w1 := float(j) / HAIRS
+			var from := v * (1.0 + DRY_SOFT + 0.15) - 0.15 * fposmod(sin(float(j) * 12.9898) * 43758.5453, 1.0) - DRY_SOFT
+			pts.append(Vector2(r0 + len * u, (w1 - 0.5) * bw))
+			uvs.append(Vector2(u, w1))
+			cols.append(Color(bright, bright, bright, 1.0 if v <= 0.0 else smoothstep(from, from + DRY_SOFT, u)))
+			if i > 0 and j > 0:
+				var o := i * (HAIRS + 1) + j
+				idx.append_array([o - HAIRS - 2, o - HAIRS - 1, o - 1, o - HAIRS - 1, o, o - 1])
+	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, pts, cols, uvs, PackedInt32Array(), PackedFloat32Array(), tex.get_rid())
 
 
 ## 훑은 자리 붓 자국: 꼬리 각 → 칼 각 부채꼴 (반경 r1×trail_from ~ r1×trail_to), 그림 가운데 줄(u 0.2 → 0.6) 명도를 반경 방향으로, 꼬리 쪽이 옅다.
@@ -114,14 +145,17 @@ func _trail(a0: float, a1: float, fade: float) -> void:
 	var pts := PackedVector2Array()
 	var cols := PackedColorArray()
 	var uvs := PackedVector2Array()
-	for i in TRAIL_STEPS + 1:
+	var idx := PackedInt32Array()
+	for i in TRAIL_STEPS + 1:  # 각마다 바깥·안쪽 한 쌍 (통짜 다각형은 삼각형이 어긋나 각진 면이 보였다, 37)
 		var k := float(i) / TRAIL_STEPS
-		pts.append(center + Vector2.from_angle(lerpf(a0, a1, k)) * r1 * trail_to)
-		cols.append(Color(bright, bright, bright, trail_a * fade * k))
+		var way := Vector2.from_angle(lerpf(a0, a1, k))
+		pts.append(center + way * r1 * trail_to)
+		pts.append(center + way * ri)
 		uvs.append(Vector2(0.6, 0.5))  # 그림 가운데 줄: 끝(0.6 너머)은 비어 있어 0.6까지만
-	for i in range(TRAIL_STEPS, -1, -1):
-		var k := float(i) / TRAIL_STEPS
-		pts.append(center + Vector2.from_angle(lerpf(a0, a1, k)) * ri)
-		cols.append(Color(bright, bright, bright, trail_a * fade * k))
 		uvs.append(Vector2(0.2, 0.5))
-	draw_polygon(pts, cols, uvs, tex)
+		cols.append(Color(bright, bright, bright, trail_a * fade * k))
+		cols.append(cols[cols.size() - 1])
+		if i > 0:
+			var o := i * 2
+			idx.append_array([o - 2, o - 1, o, o - 1, o + 1, o])
+	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, pts, cols, uvs, PackedInt32Array(), PackedFloat32Array(), tex.get_rid())

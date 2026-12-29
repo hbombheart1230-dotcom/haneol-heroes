@@ -149,7 +149,7 @@ static func ltr(l: YiCrescentData, j: int, dir: Vector2) -> bool:
 ## 줄 j의 영웅으로부터 거리 (px).
 static func row_dist(s: BladeStormSkill, l: YiCrescentData, j: int, r: int) -> float:
 	var w := wave_of(s, j, r)  # 긴 칼바람: 줄 묶음이 앞으로 다 나가면 다시 영웅 앞에서 (12-28 메인), 완성은 한 묶음
-	return lerpf(near_of(s, l), s.radius * l.row_far_k, float(w.x) / maxf(w.y - 1, 1))
+	return lerpf(near_of(s, l), s.radius * l.row_far_k, pow(float(w.x) / maxf(w.y - 1, 1), 1.0 if s.is_line() else l.row_ease(s.radius)))
 
 
 ## 줄 j의 영웅으로부터 거리 + 위로 쏠 때 첫 줄을 더 앞으로 (몸 끝 90px 비움).

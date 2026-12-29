@@ -83,7 +83,7 @@ extends Resource
 @export var fly_start_k: float = 0.3  ## 막타: 영웅 앞에서 이 몫의 반지름으로 그어져
 @export var fly_time: float = 0.2  ## 이 시간에 길이 끝까지 날아간다 (끝 = 맞는 순간)
 @export var row_draw: float = 0.12  ## 줄 하나 그어지는 시간 (초)
-@export var wave_px: PackedFloat32Array = PackedFloat32Array([48.0, 56.0, 64.0, 72.0, 80.0])  ## 붓획 잔 칼 물결 그림 높이 px, 넓게 장마다 (29: 20 × 2.4~4.0)
+@export var wave_px: PackedFloat32Array = PackedFloat32Array([48.0, 56.0, 62.0, 66.0, 68.0])  ## 붓획 잔 칼 물결 그림 높이 px, 넓게 장마다 (29: 20 × 2.4~4.0)
 ## 막타 (YiFinalWave): 29의 훑는 획 — 장마다 29의 반경(px, × final_stroke_len_k = 획 길이)·훑는 각·보이는 끝 몫
 @export var sweep_r: PackedFloat32Array = PackedFloat32Array([334.0, 379.5, 379.5, 387.0, 391.0])
 @export var sweep_deg: float = 220.0
@@ -95,7 +95,7 @@ extends Resource
 @export var charge_thick := PackedFloat32Array([0.62, 0.8, 1.0])  ## 모은 칸마다 물결·막타 굵기 (닿는 끝은 그대로)
 @export var charge_stay := PackedFloat32Array([0.8, 0.9, 1.0])  ## 모은 칸마다 머무는 시간
 @export var row_stay: Vector2 = Vector2(0.2, 0.2)  ## 줄이 다 그어진 뒤 또렷이 머무는 초, 꼬리부터 마르는 초 (37)
-@export var sweep_stay: Vector2 = Vector2(0.12, 0.33)  ## 막타 훑는 획이 다 벤 뒤 머무는 초, 빠지는 초
+@export var sweep_stay: Vector2 = Vector2(0.05, 0.4)  ## 막타 훑는 획이 다 벤 뒤 머무는 초, 영웅 쪽 뿌리부터 마르는 초
 @export var wave_hold: float = 0.08  ## 흰 줄이 길이 끝에 닿은 뒤 머무는 초
 @export var wave_from: float = 130.0  ## 흰 줄이 떠나는 거리 px (칼끝)
 @export var wave_round: Vector2 = Vector2(0.5556, 0.8)  ## 흰 줄의 휨 (반지름 ÷ 현) 가장 둥근·가장 곧은
@@ -109,6 +109,11 @@ extends Resource
 @export var line_near: float = 70.0  ## 긴 칼바람(줄 모드) 첫 줄 거리 (px, 영웅 가까이서 보이게)
 @export var line_t: Vector2 = Vector2(0.08, 0.92)  ## 긴 칼바람: 줄이 닿는 때 = 총 시간 × (첫 ~ 끝을 묶음으로 똑같이 나눔)
 @export var line_bend_k: float = 1.35  ## 긴 칼바람 줄의 띠 두께 배 (흰 물마루 굵기가 완성의 줄만큼 보이게)
+
+
+## 닿는 끝이 화면(위로 약 540px)보다 멀면 앞 줄들은 화면 안에 모으고 마지막 줄만 끝까지 간다 (37).
+func row_ease(reach: float) -> float:
+	return lerpf(1.0, 1.4, clampf((reach - 490.0) / 230.0, 0.0, 1.0))
 
 
 ## 몸 앞에서 칼마다 맞는 거리 (긴 칼바람은 첫 줄 거리 그대로).
