@@ -137,7 +137,7 @@ func test_old_waiting_mark_is_dropped_once() -> void:
 	cfg.load(GameSettings.settings_path)
 	cfg.set_value("meta", "save_version", 1)
 	cfg.set_value("meta", "written_by", 1)
-	cfg.save(GameSettings.settings_path)
+	assert_int(SafeConfig.save(cfg, GameSettings.settings_path)).is_equal(OK)  # 확인 글까지 맞춰
 	LockRig.fresh_memory()
 	GameSettings.load_settings()
 	assert_int(_open().size()).is_equal(4)
