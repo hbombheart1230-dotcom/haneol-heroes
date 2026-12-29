@@ -3,8 +3,8 @@ extends Resource
 ## 방패 무리 (ShieldMarch): 방패병이 졸병 둘셋을 뒤에 숨기고 다가와 방패를 세운다. 수치는 모두 여기. 체력·피해·적 수·빠르기는 없다.
 
 @export var on: bool = true
-## 보통에서만, 이 방패병은 한 번에 이만큼의 무리만 (0 = 무리도 대장 곁 방패도 없음). 없는 이름과 어려움·지옥은 그대로.
-@export var easy_bands: Dictionary[StringName, int] = {&"silla_shieldman": 1}
+## 보통에서만, 이 방패병은 한 번에 이만큼의 무리만 (0 = 무리도 대장 곁 방패도 없이 모습만, ShieldPose). 없는 이름과 어려움·지옥은 그대로.
+@export var easy_bands: Dictionary[StringName, int] = {&"silla_shieldman": 0}
 ## 무리를 고르는 사이 (초).
 @export var look_gap: float = 0.25
 ## 방패병이 영웅에게서 이 사이에 있을 때만 무리를 짓는다 (px).
@@ -55,6 +55,11 @@ extends Resource
 @export var sound: StringName = &"thud"
 ## 대장이 예고하는 동안 이 안의 방패병이 제자리에 방패를 세운다 (px).
 @export var boss_radius: float = 340.0
+## 모습만 (ShieldPose): 이보다 느리면 선 것, 이보다 빨리 걸으면 방패를 든다 (px/초). 세워 두는 시간과 다시 세우기까지 (초).
+@export var pose_still: float = 12.0
+@export var pose_walk: float = 40.0
+@export var pose_time: float = 1.6
+@export var pose_rest: float = 1.2
 
 
 ## 이 방패병이 한 번에 지을 수 있는 무리 수 (-1 = 끝없이).

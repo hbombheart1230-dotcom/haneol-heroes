@@ -43,8 +43,10 @@ static func bound(e: Enemy) -> bool:
 
 ## 방패병이 매 틱 (ShieldGrunt.tick). 무리가 있으면 돌리고, 없으면 가끔 찾는다.
 static func tick(e: Enemy, now: float) -> void:
-	if not DATA.on or DATA.cap(e) == 0 or not e.data.behaviour.blocks_dash or e.formation or not e.is_inside_tree():
+	if not DATA.on or not e.data.behaviour.blocks_dash or e.formation or not e.is_inside_tree():
 		return
+	if DATA.cap(e) == 0:
+		return ShieldPose.tick(e, now, DATA)
 	var b := band_of(e)
 	if b:
 		if b.shields[0] == e:
@@ -341,7 +343,7 @@ static func velocity_of(e: Enemy) -> Vector2:
 	var now := EnemyAttack.now_sec()
 	var b := band_of(e)
 	if b == null:
-		return Vector2.ZERO if _boss() and ShieldGrunt.active(e) and holding(e, now) else Vector2.INF
+		return Vector2.ZERO if _boss() and DATA.cap(e) != 0 and ShieldGrunt.active(e) and holding(e, now) else Vector2.INF
 	var p := MetaRef.valid(e.target) as Player
 	if p == null or b.shields.is_empty():
 		return Vector2.INF

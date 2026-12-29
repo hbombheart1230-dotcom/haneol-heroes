@@ -63,7 +63,7 @@ func _group(id: String = "yodong_shieldman", mode: int = 0) -> Array:
 
 func test_soldiers_come_hidden_behind_the_shield() -> void:
 	for id: String in SHIELDS:
-		var g := _group(id)
+		var g := _group(id, int(id == "silla_shieldman"))
 		var hp: int = g[0].health.current
 		_step(g, 0.5)
 		assert_bool(ShieldMarch.bound(g[0])).override_failure_message(id).is_true()
@@ -250,14 +250,26 @@ func test_everybody_frozen_together_keeps_the_group() -> void:
 	assert_bool(ShieldMarch.bound(b.men[0])).is_true()
 
 
-## 신라 보통만 한 번에 한 무리. 어려움과 다른 전장은 그대로.
-func test_only_one_group_at_a_time_on_easy_silla() -> void:
-	for c: Array in [["silla_shieldman", 0, 1], ["silla_shieldman", 1, 2], ["yodong_shieldman", 0, 2]]:
-		var g: Array = [_put(c[0], Vector2(-150, -450), c[1]), _put(c[0], Vector2(150, -450), c[1])]
-		for x: float in [-250.0, -150.0, -50.0, 50.0, 150.0, 250.0]:
-			g.append(_put("waegun_soldier", Vector2(x, -580), c[1]))
-		_step(g, 0.3)
-		assert_int(int(ShieldMarch.bound(g[0])) + int(ShieldMarch.bound(g[1]))).override_failure_message(str(c)).is_equal(c[2])
+## 신라 보통은 무리를 짓지 않고 모습만: 멈춰 서면 세우고 걸으면 든다. 어려움과 다른 전장은 그대로 무리를 짓는다.
+func test_easy_silla_keeps_only_the_look() -> void:
+	for c: Array in [["silla_shieldman", 0, false], ["silla_shieldman", 1, true], ["yodong_shieldman", 0, true]]:
+		var g := _group(c[0], c[1])
+		_step(g, 0.5)
+		assert_bool(ShieldMarch.bound(g[0])).override_failure_message(str(c)).is_equal(c[2])
 		for e: Enemy in g:
 			e.free()
 		AttackTokens.clear()
+	var s := _put("silla_shieldman", Vector2(0, -200), 0)
+	s.velocity = Vector2(0, 90)
+	ShieldMarch.tick(s, now)
+	assert_bool(ShieldMarch.holding(s, now)).is_false()
+	s.velocity = Vector2.ZERO
+	ShieldMarch.tick(s, now)
+	assert_bool(ShieldMarch.holding(s, now)).is_true()
+	assert_vector(ShieldMarch.velocity_of(s)).is_equal(Vector2.INF)
+	s.velocity = Vector2(0, 90)
+	ShieldMarch.tick(s, now)
+	assert_bool(ShieldMarch.holding(s, now)).is_false()
+	s.velocity = Vector2.ZERO
+	ShieldMarch.tick(s, now)  # 바로 다시 세우지는 않는다
+	assert_bool(ShieldMarch.holding(s, now)).is_false()
