@@ -18,9 +18,14 @@ static func open(hero_id: StringName, view: String) -> void:
 		clear()
 		hero = hero_id
 	if _view != view:
-		_glyphs.clear()
-		done = false
+		drop_text()
 		_view = view
+
+
+## 화면 크기가 바뀌었다: 글자판이 새로 만들어지니 글자 표를 버린다 (접었다 도로 펴도).
+static func drop_text() -> void:
+	_glyphs.clear()
+	done = false
 
 
 static func clear() -> void:
@@ -42,8 +47,9 @@ static func has(o: Object, kind: String = "") -> bool:
 
 
 static func add_text(font: Font, s: String, px: int, outline: int) -> void:
+	var set_of: Dictionary = _glyphs.get_or_add([font.get_instance_id(), px, outline], {})
 	for ch in s:
-		_glyphs[[font.get_instance_id(), px, outline, ch]] = true
+		set_of[ch] = true
 
 
 ## 글 목록에서 처음 나오는 글자만 남긴다 (목록 안에서 거듭 나오는 것, 이미 데운 것은 뺀다: 글꼴은 같은 글자를 다시 만들지 않는다).
@@ -52,12 +58,14 @@ static func fresh(rows: Array) -> Array:
 	var seen := {}
 	var out: Array = []
 	for r: Array in rows:
+		var key := [(r[0] as Font).get_instance_id(), int(r[2]), int(r[3])]
+		var mine: Dictionary = seen.get_or_add(key, {})
+		var old: Dictionary = _glyphs.get(key, {})
 		var keep := ""
 		for ch in Loc.t(String(r[1])):
-			var k := [(r[0] as Font).get_instance_id(), int(r[2]), int(r[3]), ch]
-			if ch == " " or ch == "\n" or seen.has(k) or _glyphs.has(k):
+			if ch == " " or ch == "\n" or mine.has(ch) or old.has(ch):
 				continue
-			seen[k] = true
+			mine[ch] = true
 			keep += ch
 		if keep != "":
 			out.append([r[0], keep, r[2], r[3]])
@@ -66,4 +74,7 @@ static func fresh(rows: Array) -> Array:
 
 ## 적은 수 (시험·측정): (그림·셰이더, 글자).
 static func count() -> Vector2i:
-	return Vector2i(_res.size(), _glyphs.size())
+	var n := 0
+	for k in _glyphs:
+		n += (_glyphs[k] as Dictionary).size()
+	return Vector2i(_res.size(), n)

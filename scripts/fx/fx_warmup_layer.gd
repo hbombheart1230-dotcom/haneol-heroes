@@ -46,6 +46,9 @@ var rest := Callable()
 ## 데운 것을 WarmMarks에 적는다 (미리 데울 때만).
 var mark := false
 var _flow_i: int = 0
+## 한 셰이더 묶음이 여러 겹이면(광개토 낙뢰, 사임당 나비 …) 겹을 감춰 두었다 한 틀에 하나씩 드러낸다. 그동안 그 노드는 시계를 멈춘다.
+var _reveal: Array[CanvasItem] = []
+var _held: Array[Node] = []
 var _tex_i: int = 0
 var _sample: Texture2D
 var _left: int = 0
@@ -98,9 +101,38 @@ func _ready() -> void:
 ## 다음 n개의 flow 셰이더를 데우기 시작한다.
 func _add_flows(n: int) -> void:
 	while n > 0 and _flow_i < flow.size():
+		var from := get_child_count()
 		_add_flow(flow[_flow_i] as Shader)
+		if flow_per_frame > 0:
+			_hold_pieces(from)
 		_flow_i += 1
 		n -= 1
+
+
+func _hold_pieces(from: int) -> void:
+	for i in range(from, get_child_count()):
+		var top := get_child(i)
+		var parts: Array = top.find_children("*", "CanvasItem", true, false)
+		parts.push_front(top)
+		for p: Node in parts:
+			if p is CanvasItem and (p as CanvasItem).visible and ((p as CanvasItem).material != null or p is MultiMeshInstance2D or p is MeshInstance2D):
+				_reveal.append(p as CanvasItem)
+				(p as CanvasItem).visible = false
+		top.process_mode = Node.PROCESS_MODE_DISABLED
+		_held.append(top)
+	_show_piece()
+
+
+func _show_piece() -> void:
+	if not _reveal.is_empty():
+		var p: Variant = _reveal.pop_front()
+		if is_instance_valid(p):
+			(p as CanvasItem).visible = true
+	if _reveal.is_empty():
+		for h: Variant in _held:
+			if is_instance_valid(h):
+				(h as Node).process_mode = Node.PROCESS_MODE_INHERIT
+		_held.clear()
 
 
 func _add_flow(sh: Shader) -> void:
@@ -202,10 +234,14 @@ func _process(_delta: float) -> void:
 		return
 	_left -= 1
 	_tick += 1
-	if mark:
-		for i in _flow_i:  # 앞 틀까지 시작한 것은 한 번 그려졌다
-			WarmMarks.add(flow[i] as Shader)
-	_add_flows(flow_per_frame)
+	if _reveal.is_empty():
+		if mark and _flow_i > 0:  # 앞 틀까지 드러낸 것은 한 번 그려졌다
+			WarmMarks.add(flow[_flow_i - 1] as Shader)
+		_add_flows(flow_per_frame)
+	else:
+		_show_piece()
+	if not _reveal.is_empty() or (flow_per_frame > 0 and _flow_i < flow.size()):
+		_left = maxi(_left, _full + 2)  # 겹이 남았으면 다 그릴 때까지 산다
 	for c in get_children():  # 재질 갈래는 자기 물결부터 원래 프레임 수 + 한 번(비우기)만, 글 갈래(null)는 끝까지
 		if (c as CanvasItem).material == null or c.has_meta(&"from") or (_tick > _wave(c) and _tick <= _wave(c) + _full + 1):
 			(c as CanvasItem).queue_redraw()

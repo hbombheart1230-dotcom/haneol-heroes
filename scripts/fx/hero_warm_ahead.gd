@@ -56,6 +56,7 @@ static func stop(m: Node) -> void:
 
 
 func _ready() -> void:
+	get_tree().root.size_changed.connect(_on_size)
 	process_mode = Node.PROCESS_MODE_ALWAYS  # 목록이 떠 있는 동안 나무는 멈춰 있다
 	_found = FxWarmup.empty_found()
 	_seen[hero.get_instance_id()] = true
@@ -74,9 +75,23 @@ func _ready() -> void:
 	_tasks.append(func() -> void: _job = UpgradeCardWarm.begin(hero, w))
 
 
+## 폴드를 접거나 폈다: 글자를 새 배율로 처음부터 (그림·셰이더 표는 그대로).
+func _on_size() -> void:
+	WarmMarks.drop_text()
+	_restart.call_deferred()
+
+
+func _restart() -> void:
+	if is_inside_tree():
+		var m := main
+		var h := hero
+		stop(m)
+		begin(m, h)
+
+
 func resting() -> bool:
 	var list: StageSelect = main.stage_select if main and "stage_select" in main else null
-	return not _down.is_empty() or _quiet < 0.0 or (list != null and not list.is_open())
+	return not _down.is_empty() or _quiet < 0.0 or (list != null and not list.is_open()) or StageWait.on(main)
 
 
 func _input(e: InputEvent) -> void:

@@ -247,6 +247,7 @@ func _wait_for_stage(id: StringName) -> void:
 
 ## 전장 목록의 "영웅 고르기": 영웅 고르기로 (고르면 그 영웅 이야기 → 전장 목록).
 func _on_change_hero() -> void:
+	HeroWarmAhead.stop(main)  # 앞 영웅 몫을 붙들지 않게
 	Feedback.ui()
 	_drop_select_signals()
 	GameSettings.hero_picked = false

@@ -101,7 +101,7 @@ func test_leftover_is_finished_in_pieces_at_the_start() -> void:
 	assert_int(flows).is_greater(1)
 	var tex_seen := 0
 	var flow_seen := 0
-	for i in layer.frames + 5:
+	for i in 1000:
 		if not is_instance_valid(layer) or layer.is_queued_for_deletion():
 			break
 		assert_int(layer._tex_i - tex_seen).is_less_equal(FxWarmupLayer.TEXTURES_PER_FRAME)
@@ -185,3 +185,53 @@ func test_sejong_band_has_a_size() -> void:
 	assert_int(bands.size()).is_greater(0)
 	for b: SjBand in bands:
 		assert_float(b.multimesh.get_instance_transform_2d(0).get_scale().x).is_greater(0.0)
+
+
+## 여러 겹짜리 셰이더 묶음(광개토 낙뢰)은 한 틀에 한 겹씩 드러내고, 모두 드러낸 뒤에야 데웠다고 적는다.
+func test_heavy_bundle_is_shown_one_layer_a_frame() -> void:
+	var layer := FxWarmupLayer.new()
+	layer.flow = [GwStorm.BOLT]
+	layer.flow_per_frame = 1
+	layer.mark = true
+	add_child(layer)
+	layer._process(0.016)
+	var left := layer._reveal.size()
+	assert_int(left).is_greater(5)
+	for i in left:
+		assert_bool(WarmMarks.has(GwStorm.BOLT)).is_false()
+		layer._process(0.016)
+		assert_int(layer._reveal.size()).is_equal(left - i - 1)
+	assert_bool(layer._held.is_empty()).is_true()
+	layer._process(0.016)
+	assert_bool(WarmMarks.has(GwStorm.BOLT)).is_true()
+	layer.free()
+
+
+## 싸움 중 폴드를 접으면(FoldRewarm) 목록에서 데운 글자도 새 배율로 다시 그린다.
+func test_fold_forgets_warmed_text() -> void:
+	WarmMarks.open(&"yi_sun_sin", "720|1.00")
+	WarmMarks.add_text(UiStyle.BODY_FONT, "가", 24, 5)
+	WarmMarks.done = true
+	var w: FoldRewarm = auto_free(FoldRewarm.new())
+	add_child(w)
+	w._on_size()
+	assert_int(WarmMarks.fresh([[UiStyle.BODY_FONT, "가", 24, 5]]).size()).is_equal(1)
+	assert_bool(WarmMarks.done).is_false()
+
+
+## 패 그림은 숨은 화면 가운데로 옮긴 뒤에만 그린 것으로 센다 (첫 틀 앞의 그리기는 화면 밖이라 잘린다).
+func test_card_pictures_count_only_when_placed() -> void:
+	var host := _host()
+	PickFirstDraw.ahead(host, _hero("sejong"), func() -> bool: return false)
+	var n: PickFirstDraw = host.get_child(0).get_child(0)
+	n._draw()
+	assert_int(n._at).is_equal(0)
+	assert_int(WarmMarks.count().x).is_equal(0)
+
+
+## 적장 사냥의 다음 싸움(FxWarmup.more)도 본 화면이 아니라 숨은 화면에.
+func test_more_draws_in_the_hidden_view() -> void:
+	var host := _host()
+	FxWarmup.more(host, [load("res://data/enemies/boss_general.tres")])
+	assert_int(host.get_child_count()).is_equal(1)
+	assert_bool(host.get_child(0) is SubViewport).is_true()

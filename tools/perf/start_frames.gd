@@ -7,7 +7,7 @@ extends SceneTree
 ## 줄: STARTF <영웅> <빼기> <화면> | 0~0.8초 합·최대 | 0.8~3.5초 합·최대·30ms 넘은 틀 | 글자 수 / 처음 나오는 글자 수 | 그림 메모리 MB 처음→끝
 ## 클라우드(소프트웨어 그리기)에서는 화면 있는 줄의 ms를 폰과 견주지 말 것: 헤드리스 줄(스크립트·글자 만들기만)과 빼기끼리만 견준다.
 
-const RUNS := [["gyeongbokgung_1433", "sejong"], ["chochungdo2_garden", "shin_saimdang"]]
+const RUNS := [["gyeongbokgung_1433", "sejong"], ["chochungdo2_garden", "shin_saimdang"], ["silla_relief_400", "gwanggaeto"]]
 const CUTS := ["none", "text", "tex", "flow", "pick", "rigs", "foes", "ahead"]
 
 

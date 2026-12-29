@@ -66,6 +66,7 @@ func _exit_tree() -> void:
 
 
 func _on_size() -> void:
+	WarmMarks.drop_text()  # 목록에서 데운 글자도 새 배율에선 쓸모가 없다: 아래 다시 데우기가 건너뛰지 않게
 	if _pending:
 		return
 	_pending = true

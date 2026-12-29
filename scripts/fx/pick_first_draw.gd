@@ -23,6 +23,7 @@ const FORMS_PER_FRAME := 2
 ## HeroWarmAhead: 쉴 때인지, 그린 것을 WarmMarks에 적을지.
 var _rest := Callable()
 var _mark := false
+var _ready_to_draw := false  # 가운데로 옮긴 뒤부터 (첫 틀 앞의 그리기는 화면 밖이라 잘린다: 그린 것으로 세지 않는다)
 ## 바로 앞 틀에 그린 그림 이름 (최대 셋): 느린 틀 기록(FrameLogExtra first_pics)이 읽는다. 다 그리면 비운다.
 static var drawn := PackedStringArray()
 
@@ -92,6 +93,7 @@ func _process(_dt: float) -> void:
 		drawn = PackedStringArray()
 		get_parent().queue_free()  # 숨은 화면째 지운다
 		return
+	_ready_to_draw = true
 	queue_redraw()
 
 
@@ -100,6 +102,8 @@ func _exit_tree() -> void:
 
 
 func _draw() -> void:
+	if not _ready_to_draw or (_rest.is_valid() and _rest.call()):
+		return
 	drawn = PackedStringArray()
 	var n := 0
 	while _at < _pics.size() and n < PER_FRAME:

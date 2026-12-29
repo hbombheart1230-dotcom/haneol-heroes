@@ -92,7 +92,7 @@ static func more(parent: Node, foes: Array) -> void:
 	layer.textures = found["textures"]
 	layer.flow = found["flow"]
 	layer.flow_per_frame = 1
-	parent.add_child(layer)
+	hide_in_view(parent, layer)  # 본 화면에 비치지 않게 (여러 틀에 나눠 그리니 더)
 
 
 ## 싸우는 중 처음 나오는 글자 (경지 오름·타 수·물결 제목·피해 숫자): FxWarmupLayer가 같은 글꼴·크기·테두리로 미리 그린다.
