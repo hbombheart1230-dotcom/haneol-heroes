@@ -3,7 +3,7 @@ extends SceneTree
 ## godot --path . --resolution 720x1680 --fixed-fps 60 -s res://tools/shots/rider_weight_clip.gd -- <out> <적 id+…> <초> [stage] [0~2] [still|dodge]
 ## 그림은 3틀마다 (20장/초). 줄: RW <틀> <적> v 빠르기 · gap 영웅까지 · 공격 상태 · 보는 쪽(도) · 그림 동작 | draws
 
-## 일곱째 인자 "a_b" = 그 틀 사이는 매 틀 한 장 (g_%04d.jpg). 끝에 RO 줄: 선 기마가 다른 큰 몸과 그림이 겹친 몫 (DrawnApart 0.8 아래).
+## 일곱째 인자 "a_b" = 그 틀 사이는 매 틀 한 장 (g_%04d.jpg), "none" = 그림 없이 셈만 (긴 판). 겹친 틱은 RK <적> <상태> <상대> k 줄. 끝에 RO 줄: 선 기마가 다른 큰 몸과 그림이 겹친 몫 (DrawnApart 0.8 아래).
 const EVERY := 3
 
 var _n := 0
@@ -72,6 +72,8 @@ func _run() -> void:
 		for i in list.size():
 			_log(f, ids[i], list[i], p)
 			_near(ids[i], list[i], list)
+		if a.size() > 6 and a[6] == "none":
+			continue
 		if a.size() > 6 and f >= int(a[6].split("_")[0]) and f <= int(a[6].split("_")[1]):
 			root.get_texture().get_image().save_jpg("%s/g_%04d.jpg" % [a[0], f], 0.86)
 		if f % EVERY == 0:
@@ -88,9 +90,15 @@ func _near(id: String, e: Enemy, list: Array[Enemy]) -> void:
 		return
 	var s: Array = _stood.get_or_add(id, [0, 0, 9.0])
 	var k := 9.0
+	var who := ""
 	for o in list:
 		if o != e and is_instance_valid(o) and not o.is_charging():
-			k = minf(k, DrawnApart.apart(e.global_position - o.global_position, DrawnApart.body_of(e), DrawnApart.body_of(o)))
+			var x := DrawnApart.apart(e.global_position - o.global_position, DrawnApart.body_of(e), DrawnApart.body_of(o))
+			if x < k:
+				k = x
+				who = "%s %s" % [o.data.id, ["READY", "WINDUP", "RECOVER"][o.attack.state]]
+	if k < 0.8:
+		print("RK %s %s with %s %.2f" % [id, ["READY", "WINDUP", "RECOVER"][e.attack.state], who, k])
 	s[0] += 1
 	s[1] += int(k < 0.8)
 	s[2] = minf(s[2], k)
