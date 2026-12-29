@@ -79,17 +79,3 @@ func tip_at(i: int, u: float, warn_time: float, size: Vector2) -> Vector2:
 func size_of(i: int, size: Vector2) -> Vector2:
 	var high := tall * scale[i] * size.y
 	return Vector2(high * tex.get_width() / tex.get_height(), high)
-
-
-## 큰 기술 단추를 켠 설정에서 오른쪽 배들이 단추 뒤에 가리지 않게 (크기 몫, 붙잡는 위 끝의 화면 높이 몫). 끄면 크기 몫 1.
-func right_fit(screen_h: float) -> Vector2:
-	if not GameSettings.skill_button_enabled:
-		return Vector2.ONE
-	var top := 1.0
-	var low := 0.0
-	for i in count():
-		if side[i] > 0:
-			var half := tall * scale[i] * 0.5
-			top = minf(top, 0.5 + at[i].y - half)
-			low = maxf(low, 0.5 + at[i].y + half + 0.03)  # 기운 밑동 몫
-	return Vector2(BigButtonRoom.fit(top, low, screen_h), top)

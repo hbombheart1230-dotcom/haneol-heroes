@@ -226,16 +226,87 @@ func test_back_row_follows_when_the_hero_backs_off() -> void:
 	assert_float(CommanderFormation.walk(e, p, 130.0).length()).is_greater(50.0)
 
 
-## 대장에게 붙은 영웅을 치러 갈 때: 멀리서는 대장 그림을 뚫고 오지 않고, 닿을 만한 자리 곁에 와서야 파고든다.
-func test_presses_in_only_from_close_by() -> void:
+## 대장 곁의 영웅을 치러 가면 대장 그림에 안 겹친 채 닿는 자리에 선다 (대장이 곧장 가는 길을 막아도, 네 대장). 37 독립 읽기: 앞에서 서성이던 것.
+func test_reaches_the_hero_beside_the_boss() -> void:
+	for c: Array in [["tsushima_pirate_chief", Vector2(210, 0)], ["cc_frog", Vector2(170, 0)], ["mukpodo_squirrel", Vector2(120, 50)], ["waegun_commander", Vector2(90, 0)]]:
+		var w := _world()
+		var p: Player = w[1]
+		CommanderMoves.reset()
+		var boss := _foe(c[0], c[1], p, w[0])
+		var e := _foe("waegun_heavy", (c[1] as Vector2).rotated(1.2).normalized() * 260.0, p, w[0])
+		var t := 0.0
+		while t < 6.0 and e.global_position.length() > e.attack.data.trigger_range:
+			t += 1.0 / 60.0
+			_now += 1.0 / 60.0
+			assert_bool(CommanderFormation.has_slot(e, p)).is_true()
+			var v := BossRanks.go_in(e, p, -e.global_position.normalized() * e.move_speed, e.move_speed)
+			e.global_position += CommanderFormation.part(e, v, p, e.move_speed) / 60.0
+		assert_float(t).override_failure_message("%s: %s" % [c[0], e.global_position]).is_less(6.0)
+		assert_float(DrawnApart.apart(e.global_position - boss.global_position, DrawnApart.body_of(e), DrawnApart.body_of(boss))).is_greater_equal(0.98)
+		(w[0] as Node).free()
+
+
+## 겹치지 않고는 닿을 데가 없으면 (영웅이 큰 대장 품 안) 겹쳐 서지 않는다.
+func test_no_spot_inside_a_big_boss() -> void:
 	var w := _world()
 	var p: Player = w[1]
-	_foe("tsushima_pirate_chief", Vector2(0, -60), p, w[0])
+	var boss := _foe("tsushima_pirate_chief", Vector2(0, 60), p, w[0])
 	var e := _foe("waegun_heavy", Vector2(0, -640), p, w[0])
-	_foe("waegun_elite", Vector2(300, 60), p, w[0])
 	CommanderFormation.has_slot(e, p)
-	BossRanks.go_in(e, p, Vector2.DOWN * 130.0, 130.0)
-	assert_bool(e.has_meta(BossRanks.PRESS)).is_false()
+	assert_vector(RanksStrike.spot_for(e, p, boss)).is_equal(Vector2.INF)
+	assert_bool(RanksStrike.going(e)).is_false()
+
+
+## 서 있는 대장은 겹쳐도 선 자세로 옆으로 미끄러지지 않는다.
+func test_standing_boss_does_not_slide() -> void:
+	var w := _world()
+	var p: Player = w[1]
+	var boss := _foe("waegun_commander", Vector2(0, -140), p, w[0])
+	var e := _foe("waegun_heavy", Vector2(60, -140), p, w[0])
+	CommanderFormation.has_slot(e, p)
+	assert_vector(BossRanks.skirt(boss, Vector2.ZERO, 100.0)).is_equal(Vector2.ZERO)
+
+
+## 화면 밖의 적장은 자리 곁이라도 서 있지 않고 들어오고, 밖에 오래 있었으면 따라붙기 배율 (OffscreenCatchup)만큼 빨리 걷는다. 안에서는 제 걸음.
+func test_offscreen_foe_comes_in_fast() -> void:
+	var w := _world()
+	var p: Player = w[1]
+	var cam := Camera2D.new()
+	(w[0] as Node).add_child(cam)
+	cam.make_current()
+	_foe("waegun_commander", Vector2(0, -200), p, w[0])
+	var half := CommanderFormation.view_half(p)
+	var e := _foe("waegun_heavy", Vector2(half.x + 120.0, 0), p, w[0])
+	var v := Vector2.ZERO
+	for i in 120:
+		_now += 1.0 / 60.0
+		CommanderFormation.has_slot(e, p)
+		v = BossRanks.walk(e, p, Vector2(half.x - 60.0, 0), e.move_speed)
+	assert_float(v.x).is_less(0.0)
+	assert_float(v.length()).is_greater(e.move_speed * 1.6)
+	e.global_position = Vector2(half.x - 100.0, 0)
+	assert_float(BossRanks.walk(e, p, Vector2(half.x - 60.0, 0), e.move_speed).length()).is_less_equal(e.move_speed * 1.51)
+
+
+## 자리를 여러 틱에 나눠 재도 한 번에 잰 것과 같은 자리다.
+func test_measure_in_batches() -> void:
+	var w := _world()
+	var p: Player = w[1]
+	_foe("mukpodo_squirrel", Vector2(60, -180), p, w[0])
+	var foes: Array[Enemy] = []
+	for i in 5:
+		foes.append(_foe("waegun_heavy", Vector2.from_angle(i * 0.9) * 220.0, p, w[0]))
+	CommanderFormation.has_slot(foes[0], p)
+	BossRanks._measure(p)
+	var all := BossRanks._places.duplicate()
+	_now += 0.2
+	CommanderFormation.has_slot(foes[0], p)
+	for i in 4:
+		BossRanks.place_of(foes[0], p)
+		_now += 1.0 / 60.0
+	assert_dict(BossRanks._job).is_empty()
+	for k: int in all:
+		assert_vector(BossRanks._places[k]).is_equal_approx(all[k], Vector2.ONE)
 
 
 ## 대장 너머의 자리로는 그림을 뚫지 않고 둘러 간다 (네 방향 어디서든 끝내 닿는다).

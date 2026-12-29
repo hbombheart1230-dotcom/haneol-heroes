@@ -224,7 +224,7 @@ func test_hit_record_survives_a_striker_that_is_gone() -> void:
 	var log := HitRecordLog.new()
 	log._main = m
 	m.add_child(log)
-	log._pending.append([5, 1])
+	log._pending.append([5, 1, "1.000"])
 	log._flush()
 	assert_array(log._pending).is_empty()
 	assert_int(log.lines.size()).is_equal(1)

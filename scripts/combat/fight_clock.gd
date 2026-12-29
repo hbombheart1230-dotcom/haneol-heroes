@@ -14,6 +14,11 @@ static var _sec := 0.0
 ## 화면 박자 시계 (초, SceneBeat): _sec처럼 트리 멈춤·백그라운드(MAX_STEP)에는 안 흐르지만 슬로모션(Engine.time_scale)에는
 ## 안 느려진다 — '물결 끝 슬로를 보고 0.8초 뒤 패'처럼 사람이 보는 박자를 판 시계로 잰다 (18.8 Codex high: 실제 시각이면 앱을 내렸다 올리면 박자가 소모됨).
 static var _beat_sec := 0.0
+## 손 시계 (초, LateDodge): 그린 칸 사이의 실제 시각 차를 더한다. 트리 멈춤·백그라운드(MAX_STEP)에는 안 흐른다.
+## 화면 박자 시계는 못 쓴다: 맞는 순간 멈춤이 걸리는 칸에 옛 배율의 delta를 새 배율로 나눠 한 번에 0.25초를 뛴다.
+static var _hand_sec := 0.0
+static var _hand_step := 0.0
+static var _hand_ms := -1  # 앞 칸의 시각 (-1 = 새로 잡는다)
 ## 지금 시계를 돌리는 판의 노드 id (0 = 없음). 판이 둘이면(시험) 먼저 붙은 쪽.
 static var _driver_id := 0
 
@@ -38,6 +43,15 @@ func _process(delta: float) -> void:
 	if _driver_id == get_instance_id():
 		_sec += step(delta)
 		_beat_sec += beat_step(delta, Engine.time_scale)
+		var ms := GameTime.now_ms()
+		_hand_step = step((ms - _hand_ms) / 1000.0) if _hand_ms >= 0 else 0.0
+		_hand_sec += _hand_step
+		_hand_ms = ms
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_UNPAUSED:
+		_hand_ms = GameTime.now_ms()  # 멈춰 있던 시간은 세지 않는다
 
 
 ## 돌리는 판이 없으면 이 판이 이어 받는다 (실제 시각에서 이어 가 뒤로 가지 않음).
@@ -45,6 +59,8 @@ func _claim() -> void:
 	if not driving():
 		_sec = maxf(_sec, _wall())
 		_beat_sec = maxf(_beat_sec, _sec)
+		_hand_sec = maxf(_hand_sec, _sec)
+		_hand_ms = -1
 		_driver_id = get_instance_id()
 
 
@@ -61,6 +77,11 @@ static func beat_step(delta: float, time_scale: float) -> float:
 ## 지금 화면 박자 시각 (초): 판이 있으면 멈춤·백그라운드를 뺀 시계, 없으면(단위 시험) now()와 같음.
 static func beat_now() -> float:
 	return _beat_sec if driving() else now()
+
+
+## [지금 손 시계, 마지막 칸의 길이] (초). 칸 길이 = 눌림이 그 칸 안 어디였는지 모르는 만큼 (LateDodge).
+static func hand() -> Array:
+	return [_hand_sec, _hand_step] if driving() else [now(), 0.0]
 
 
 static func driving() -> bool:

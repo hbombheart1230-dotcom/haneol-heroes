@@ -37,7 +37,8 @@ static func frame(e: Enemy, to: Vector2) -> void:
 		return
 	var r := e.body_radius * e.size_mult
 	var need := shift(view.grow_individual(-30.0, -view.size.y * 0.16, -30.0, -view.size.y * 0.1), Rect2(to - Vector2(r, r * 2.0), Vector2(r * 2.0, r * 2.3)), MAX)
-	var took := PilsalMidCam.hand_over(cam)  # 답 창 동안 가운데로 가 있던 카메라 (12-24): 거기서 이어받아 끝나면 영웅에게
+	var lagged := StormLagCam.hand_over(cam)  # 칼바람으로 덜 따라가던 카메라 (37): 끝나면 영웅에게
+	var took := PilsalMidCam.hand_over(cam) or lagged  # 답 창 동안 가운데로 가 있던 카메라 (12-24): 거기서 이어받아 끝나면 영웅에게
 	if need.length() < 4.0 and not took:
 		return
 	drop(cam)

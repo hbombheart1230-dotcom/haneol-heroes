@@ -77,7 +77,7 @@ static func column_x(r: Rect2) -> float:
 ## 누를 자리 (손가락 크기: 120 x 104, 패 오른쪽 아래).
 static func rect(r: Rect2) -> Rect2:
 	r = StageCardDrawer.core(r)
-	return Rect2(column_x(r) - 60.0, r.position.y + 96.0, 120.0, 104.0)
+	return Rect2(column_x(r) - 60.0, r.position.y + 112.0, 120.0, 104.0)
 
 
 ## 인장 먹 = 그 단계의 인장 먹 (DifficultyData.seal_ink: 어려움 쪽빛, 지옥 숯불 주황, 12-08).
@@ -89,13 +89,13 @@ static func ink_of(e: DifficultyData) -> Color:
 static func draw(c: CanvasItem, r: Rect2, e: DifficultyData, pressed: bool, tier: int = 0,
 		stamp: Color = StageCardDrawer.INK_RED, shut: bool = false) -> void:
 	var cx := column_x(r)
-	var box := Rect2(Vector2(cx - 44.0, r.position.y + 26.0), Vector2(88.0, 64.0))
+	var box := Rect2(Vector2(cx - 44.0, r.position.y + 42.0), Vector2(88.0, 64.0))
 	c.draw_rect(box, Color(stamp, 0.9))
 	c.draw_rect(box.grow(-5.0), Color(Ink.PAPER, 0.85), false, 3.0)
 	UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(box.position.x, box.position.y + 44.0), "이김", 32, Ink.PAPER, box.size.x,
 		Color(0, 0, 0, 0.0), 0)
 	var col := ink_of(e)
-	var ctr := Vector2(cx, r.position.y + 138.0)
+	var ctr := Vector2(cx, r.position.y + 154.0)
 	if pressed:
 		Ink.blob(c, ctr, RADIUS * 0.95, Color(col, 0.35), 1.7, 0.2)
 	for k in 3:  # 붓으로 여러 겹 두른 테
@@ -109,7 +109,7 @@ static func draw(c: CanvasItem, r: Rect2, e: DifficultyData, pressed: bool, tier
 		c.draw_polyline(PackedVector2Array([Vector2(ctr.x - 16.0 + k * 3.0, y), Vector2(ctr.x - 4.0 + k * 3.0, y - 2.0),
 			Vector2(ctr.x + 16.0 + k * 3.0, y - 4.0)]), Color(0.78, 0.85, 0.94), 6.0 - k)
 	for k in DOTS:
-		var at := Vector2(cx - 36.0 + k * 24.0, r.position.y + 186.0)
+		var at := Vector2(cx - 36.0 + k * 24.0, r.position.y + 202.0)
 		if k < tier:
 			Ink.blob(c, at, 6.5, Color(col, 0.9), 1.7, 0.2)
 		else:

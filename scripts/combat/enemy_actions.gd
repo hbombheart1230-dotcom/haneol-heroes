@@ -107,6 +107,8 @@ static func on_windup(e: Enemy) -> void:
 
 ## 맞은 영웅 제어: 당기기(PULL)·밀치기(push_distance). 버팀(CcGuard) 중 다른 적이면 안 걸린다.
 static func control(e: Enemy, d: EnemyAttackData, p: Player) -> void:
+	if p.late.fatal():  # 죽는 한 대 (늦은 회피 창): 쓰러질 몸은 밀지도 날리지도 않는다
+		return
 	if PilsalResult.took(e):  # 필살 마지막 타: 날아감까지 한 곳에서 (12-24)
 		return
 	p.cc_guard.chained = SoundSlots.binds(d)

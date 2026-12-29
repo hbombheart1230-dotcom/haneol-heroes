@@ -152,7 +152,7 @@ void vertex() {
 	base = inst.y > 5.5 && k > 3.5 && k < 4.5 ? base * mix(1.0, 0.7, thin) : mix(base, min(base, run_px * 0.25), thin);
 	on *= trunk > 0.5 || inst.y > 5.5 ? 1.0 : step(thin, 0.99);  // 가지는 걷히고 가운데 줄기만 (완성은 통째로 조금 가늘어질 뿐이라 폭이 비지 않는다)
 	if (k < 0.5) {
-		base = half_px.x * (inst.w >= 1.0 ? 1.0 : 0.42);  // 씨앗 1 이상 = 뚜렷한 줄기, 아래 = 가는 줄기
+		base = half_px.x * (inst.w >= 1.0 ? inst.w : 0.42);  // 씨앗 1 이상 = 뚜렷한 줄기 (굵기 배율), 아래 = 가는 줄기
 	}
 	if (k > 4.5) {
 		float come = clamp(age / gather_time, 0.0, 1.0);

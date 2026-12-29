@@ -10,6 +10,9 @@ static func all(b: FormationBrain, player: Player) -> void:
 	if player == null or player.is_dead():
 		b.cycle.aim_done()
 		return
+	if b.walk.wants(b, player):  # 겨누려는 사이 절반 넘게 화면 밖이 됐다: 멈춤 단계로 돌아가 마저 걸어 들어온다 (12-29)
+		b.cycle.halt_again()
+		return
 	var al := b.alive()
 	var able := al.filter(func(e: Enemy) -> bool: return b.why_not(e) == "")
 	if able.is_empty():
@@ -39,7 +42,7 @@ static func all(b: FormationBrain, player: Player) -> void:
 
 ## 북 첫 박: 겨눌 수 있는 사람 모두 같은 순간 (무리 차례 없이). 아무도 못 겨누면 false (제 차례를 이어 간다).
 static func together(b: FormationBrain, player: Player) -> bool:
-	if player == null or player.is_dead():
+	if player == null or player.is_dead() or b.walk.wants(b, player):
 		return false
 	for e: Enemy in b.alive():
 		if b.why_not(e) == "" and e.attack.begin_windup(e.global_position, player):

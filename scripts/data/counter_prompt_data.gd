@@ -1,7 +1,7 @@
 class_name CounterPromptData
 extends Resource
 ## 피한 뒤 반격 시간 신호의 겉모습 (SkillButtonDrawer). 사용자 12-16 '추천' 가: 화면 가운데 아이콘·외침·막대를 빼고
-## 오른쪽 아래 기술 단추(손 모드는 '톡' 자리)가 반격 아이콘으로 바뀌어 숨 쉬고, 남은 시간은 단추 둘레 붓 호로.
+## 오른쪽 아래 기술 표시 줄의 반격 칸이 켜져 숨 쉬고, 남은 시간은 그 둘레 붓 호로.
 ## 빨강(예고)·금빛(무력화)은 쓰지 않는다 — 한지빛·먹빛만.
 
 const PATH := "res://data/ui/counter_prompt.tres"
@@ -11,7 +11,7 @@ static var _cached: CounterPromptData
 ## 아이콘이 커졌다 작아지는 빠르기(번/초)와 폭(반지름 배).
 @export var pulse_hz: float = 2.2
 @export var pulse_amp: float = 0.1
-## 손 모드(단추 없음)에서 '톡' 자리 반격 얼굴을 기술 원보다 몇 배 크게.
+## 켜진 반격 얼굴을 기술 그림보다 몇 배 크게.
 @export var hand_face_scale: float = 1.1
 ## 얼굴 뒤 한지빛 번짐 (숨쉬기 따라 진해진다).
 @export var halo_color: Color = Color(0.94, 0.95, 0.96, 0.32)

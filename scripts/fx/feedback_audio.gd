@@ -92,6 +92,13 @@ static func play(f: Feedback, kind: StringName, min_gap: float, pitch: float, mi
 	return p
 
 
+## 울리는 중인 이 종류의 소리를 끊는다 (늦은 회피 봐주기: 맞은 소리).
+static func hush(f: Feedback, kinds: Array[StringName]) -> void:
+	for i in f._players.size():
+		if f._players[i].playing and f._voices.kinds[i] != &"" and kinds.has(f._voices.kinds[i]):
+			f._players[i].stop()
+
+
 ## 같은 떼 소리가 잇따를 때 n번째(0 = 처음): 높낮이를 아래·위로 번갈아 벌리고 조금씩 작게 (셋까지) — 같은 파일이 겹쳐 하나로 커지지 않게.
 static func _spread(p: AudioStreamPlayer, bank: SoundBank, n: int) -> void:
 	p.pitch_scale *= stack_pitch(n, bank.stack_pitch)
@@ -144,7 +151,8 @@ static func play_hit(f: Feedback, amount: int) -> void:
 		for kind in f.hit_layers():
 			f.play(kind)
 	if parts & 2:
-		f.play(&"confirm_big", 0.08)
+		if f.feel.big_hit_sfx != &"":
+			f.play(f.feel.big_hit_sfx, f.feel.big_hit_sfx_gap)
 		var g := f.feel.impact_data().big_hit_gugak  # 국악 덧소리는 결정타에 몰아준다 (ImpactFeelData, 기본 없음)
 		if g != &"":
 			f.play(g, 0.12)

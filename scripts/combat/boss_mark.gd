@@ -348,6 +348,7 @@ func _strike() -> void:
 		return
 	if not contains(player.global_position):
 		return
+	player.bite.dash_out()
 	if player.is_dashing():
 		HitLog.evade_from(source, player, big)
 		return

@@ -47,6 +47,7 @@ stage_sfx = &"gugak_pyeon"
 stage_pitch_step = 0.12
 spin2 = -1.8
 inner_scale = 0.75
+stage_size = PackedFloat32Array(1, 1, 1.22, 1.4)
 spark_vfx = SubResource("Spark")
 full_vfx = SubResource("Full")
 alpha_min = 0.45

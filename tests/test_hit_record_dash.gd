@@ -120,6 +120,7 @@ func test_real_run_logs_dash_rows() -> void:
 	assert_str(_col(l, "ch_before")).is_equal("1")
 	assert_str(_col(l, "ch")).is_equal("0")
 	assert_str(_col(l, "dist")).is_equal(str(g_d))
+	assert_bool(_col(l, "real").is_valid_float()).is_true()
 	assert_float(float(_col(l, "ang"))).is_equal_approx(180.0, 2.0)  # 가까운 졸병은 오른쪽, 내닫기는 왼쪽 (먼 정예 쪽이 아님)
 	assert_str(_col(l, "tell_s")).is_equal("0.40")
 	assert_str(_col(l, "tell_rank")).is_equal("elite")
@@ -144,6 +145,7 @@ func test_real_run_logs_dash_rows() -> void:
 		l = log.lines[log.lines.size() - 1]
 		assert_str(_col(l, "row")).is_equal("hit")
 		assert_str(_col(l, "ch")).is_equal("0")
+		assert_bool(_col(l, "real").is_valid_float()).is_true()
 		assert_str(_col(l, "ch_before")).is_equal("")
 		assert_int(_recorded).is_equal(1)
 		log.write()

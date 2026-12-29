@@ -11,6 +11,8 @@ signal dash_blocked(direction: Vector2)
 signal evaded
 ## 실제로 피해를 받았을 때 (붉은 가장자리 등).
 signal hurt(amount: int)
+## 방금 맞은 것을 늦은 회피로 봐줬다 (LateDodge): 맞은 표시를 거둔다.
+signal hurt_undone
 ## 가벼운 맞음 (불길·독 늪, PlayerHurt.light): 무적·밀쳐내기 없는 바닥 지속 피해의 알림용.
 signal light_hurt(amount: int)
 ## 지금 열린 반격이 큰 한 방 대상 공격을 피해 열렸나 (register_evade가 켜고, 반격 시간이 닫히거나 매화가 채우면 꺼진다). 반격(사임당 매화)은 그 회피가 연 반격 시간 안에만 나가므로 이것만 보면 된다
@@ -20,6 +22,7 @@ var last_evade_big: bool = false
 var last_evade_ranged: bool = false
 var hit_log := HitLog.new()  # 이 판에 무엇에 맞았나 (쓰러짐 화면 한 줄용)
 var hurt_beat := HurtBeat.new()  # 맞는 순간 멈춤·밀림·움찔 차례 (HurtFeelData)
+var late := LateDodge.new()  # 늦은 회피 봐주기 (LateDodgeData)
 var knock := HeroKnock.new()  # 우두머리 강타에 날아감·뜸·쓰러짐 (HeroKnockData)
 var contact_src: Enemy = null  # 이번 프레임 가장 아프게 닿은 적 (맞은 기록용)
 

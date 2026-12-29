@@ -90,7 +90,6 @@ static func make(id: String, sv: Node) -> Control:
 	if id == "coach":
 		var c := CoachScreen.new()
 		add_full(sv, c)
-		c.button_enabled = false
 		_unpaused(sv, func() -> void: c.open())
 		return c
 	return _intro(id.trim_prefix("intro:"), sv)
@@ -117,7 +116,7 @@ static func _cards(kind: String, rest: String, sv: Node) -> Control:
 		who = rest.substr(0, cut)
 		page = int(rest.substr(cut + 1))
 	var b := _build(State.hero(who))
-	var ups: Array = (b.hero.major_pool if kind == "major" else b.hero.upgrade_pool).upgrades
+	var ups: Array = (b.hero.major_pool if kind == "major" else b.hero.upgrade_pool).upgrades.filter(func(u: UpgradeDef) -> bool: return u.weight > 0.0 or FormPairArt.special(u))  # 실제로 뜨는 패만 (무게 0인 옛 패 빼고, 변형·짝패는 무게 없이 뜬다)
 	var pick: Array[UpgradeDef] = []
 	var stacks := {}
 	if kind == "pair":  # 짝의 앞 반쪽을 이미 가졌고 뒷 반쪽이 나온 판

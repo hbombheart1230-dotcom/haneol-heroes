@@ -13,12 +13,23 @@ static func draw(s: StageSelect) -> void:
 		s.draw_circle(StageSelect.HEAD, StageSelect.HEAD_R, h.body_color.darkened(0.55))
 		s.draw_polygon(s._head_pts, PackedColorArray([Color.WHITE]), s._head_uvs, h.portrait)
 	s.draw_arc(StageSelect.HEAD, StageSelect.HEAD_R + 8.0, 0.0, TAU, 48, UiStyle.GOLD, 2.5)
-	UiStyle.text(s, UiStyle.TITLE_FONT, Vector2(184, 140), h.display_name, 58, UiStyle.GOLD, -1)
+	UiStyle.text(s, UiStyle.TITLE_FONT, Vector2(184, 134), h.display_name, 58, UiStyle.GOLD, -1)
 	if s.expedition:
 		UiStyle.button(s, s.next_rect(), "▶ 다음 영웅의 전장", StageSelect.NEXT_PX, s.press_what() == -3)
 	else:
-		UiStyle.text(s, UiStyle.BODY_FONT, Vector2(188, 178), s.growth_line(), 22, Color(UiStyle.PAPER, 0.8), -1, Color(0, 0, 0, 0.6), 3)
+		_growth(s)
 	UiStyle.button(s, s.change_rect(), s.change_label(), StageSelect.CHANGE_PX)
+
+
+## 이름 아래 성장 줄: 한 줄, 길면 (영어) 두 줄. 시험판 '대장 바로'를 켰으면 그 단추 왼쪽까지만.
+static func _growth(s: StageSelect) -> void:
+	var vp := s._vp()
+	var right := StageSelectRush.path_rect(vp).position.x if StageSelectRush.shown() and BossRush.armed else vp.x
+	var got := UpgradeCards.wrap_fit(UiStyle.BODY_FONT, s.growth_line(), UiStyle.BODY_PX, right - 188.0 - 16.0, 2, UiStyle.NOTE_PX)
+	var lines: PackedStringArray = got[0]
+	for i in lines.size():
+		var y := 178.0 if lines.size() == 1 else 170.0 + i * 31.0
+		UiStyle.text(s, UiStyle.BODY_FONT, Vector2(188, y), lines[i].trim_prefix("· ").trim_suffix(" ·"), got[1], Color(UiStyle.PAPER, 0.8), -1, Color(0, 0, 0, 0.6), 3)
 
 
 static func build(s: StageSelect) -> void:

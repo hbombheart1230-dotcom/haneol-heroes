@@ -4,7 +4,7 @@ extends GdUnitTestSuite
 const HEROES := [&"yi_sun_sin", &"gwanggaeto", &"sejong", &"shin_saimdang"]
 
 
-func _main(hero: StringName, button: bool = false) -> Node:
+func _main(hero: StringName) -> Node:
 	GameSettings.settings_path = GameSettings.test_path()
 	GameSettings.title_seen = true
 	GameSettings.opening_seen = true
@@ -17,7 +17,6 @@ func _main(hero: StringName, button: bool = false) -> Node:
 	GameSettings.tutorial_done = false
 	GameSettings.coach_seen = true  # 조작 안내 화면이 시험 입력을 막지 않게
 	GameSettings.tutorial_seen_heroes = PackedStringArray()
-	GameSettings.skill_button_enabled = button
 	GameSettings.save_settings()
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	add_child(main)
@@ -31,13 +30,12 @@ func _cleanup(main: Node) -> void:
 	main.queue_free()
 	GameSettings.tutorial_done = true
 	GameSettings.hero_id = &"yi_sun_sin"  # 다음 묶음이 설정 파일에서 다시 읽어도 기본 영웅
-	GameSettings.skill_button_enabled = false
 	GameSettings.hero_clears = {}
 	GameSettings.save_settings()
 
 
-func _play(hero: StringName, button: bool = false) -> void:
-	var main := _main(hero, button)
+func _play(hero: StringName) -> void:
+	var main := _main(hero)
 	await get_tree().process_frame
 	await get_tree().physics_frame
 	var d := TutorialDriver.new(self, main)
@@ -65,20 +63,3 @@ func test_sejong_finishes() -> void:
 
 func test_shin_saimdang_finishes() -> void:
 	await _play(&"shin_saimdang")
-
-
-## 기술 단추를 켠 판: 톡·꾹·반격은 실제로 단추를 눌러(TutorialDriver.press_pos) 네 영웅 모두 끝까지 해 본다.
-func test_skill_button_on_yi_sun_sin_finishes() -> void:
-	await _play(&"yi_sun_sin", true)
-
-
-func test_skill_button_on_gwanggaeto_finishes() -> void:
-	await _play(&"gwanggaeto", true)
-
-
-func test_skill_button_on_sejong_finishes() -> void:
-	await _play(&"sejong", true)
-
-
-func test_skill_button_on_shin_saimdang_finishes() -> void:
-	await _play(&"shin_saimdang", true)

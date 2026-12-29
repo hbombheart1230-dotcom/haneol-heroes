@@ -6,6 +6,8 @@ extends RefCounted
 
 const CLEAR := 40.0  ## 물러난 배가 화면 밖으로 더 나가는 px (기운 뱃머리 몫)
 const BACK_IN := 30.0  ## 스러지는 뒤쪽이 화면 안으로 이만큼 들어오면 지나쳐 간 것
+const FOLDED := 660.0  ## 이보다 넓은 화면(px)은
+const WIDE_IN := 0.25  ## 넓은 만큼의 이 몫을 더 봐준다: 서서 치는 걸음(한 묶음 135px)에 화면이 비켜도 배가 먼저 안 떠나게
 const FADE := 0.4  ## 뒤쪽이 보이는 배는 끌려 나가며 이 시간(초)에 옅어진다
 const BODY: Array[Vector2] = [Vector2(-22, 0), Vector2(22, 0), Vector2(-22, -45), Vector2(22, -45), Vector2(0, -90)]  ## 영웅의 발·허리·머리 자리 px
 const FAR := 450.0  ## 물러날 때 더 갈 수 있는 px. 영웅이 이보다 멀리 배를 지나쳐 갔으면 화면을 가로질러 쫓지 않고 옅어지며 떠난다
@@ -64,7 +66,7 @@ func follow(now: Rect2) -> void:
 		if not _homes.has(i) and show.u + warn >= d.late[i]:
 			_homes[i] = now
 			_hulls.clear()
-		if show.u < _left[i] and show.u >= d.late[i] + d.push_time - warn and (_back_shows(i) or show.u >= _done(i) and _hero_on(i)):
+		if show.u < _left[i] and show.u >= d.late[i] + d.push_time - warn and (_back_shows(i, WIDE_IN * maxf(now.size.x - FOLDED, 0.0)) or show.u >= _done(i) and _hero_on(i)):
 			_left[i] = show.u
 			_hulls.clear()
 		if show.u >= _left[i] and not _bare.has(i):
@@ -108,10 +110,11 @@ func _on_hull(q: Vector2) -> bool:
 
 
 ## 영웅이 배를 지나쳐 달려 스러지는 뒤쪽이 화면에 들어왔나.
-func _back_shows(i: int) -> bool:
+func _back_shows(i: int, more: float = 0.0) -> bool:
+	var deep := BACK_IN + more
 	var size := size_at(i)
 	var back := frame(i, show.u, 0.0) * Vector2(-size.x * d.solid, 0.0)
-	return view.grow(-BACK_IN).has_point(Vector2(back.x, clampf(back.y, view.position.y + BACK_IN, view.end.y - BACK_IN - 1.0))) and view.intersects(Rect2(back - size * 0.5, size))
+	return view.grow(-deep).has_point(Vector2(back.x, clampf(back.y, view.position.y + deep, view.end.y - deep - 1.0))) and view.intersects(Rect2(back - size * 0.5, size))
 
 
 ## 배 i의 때: 일찍 물러난 배는 물러나는 만큼 앞서 간다.
@@ -133,6 +136,7 @@ static func tip_at(b: AllyBowsData, i: int, u: float, warn_time: float, size: Ve
 	return b.tip_at(i, u, warn_time, size)
 
 
+## 뱃머리 그림의 크기 (px).
 static func size_of(b: AllyBowsData, i: int, size: Vector2) -> Vector2:
 	return b.size_of(i, size)
 
@@ -156,12 +160,7 @@ func _stand(i: int, u: float, kick: float) -> Transform2D:
 	var over := maxf(d.pushed(i, u, warn) - 1.0, 0.0)  # 밀렸다 서는 동안 숙는다
 	var ang := deg_to_rad(d.tilt_deg + d.lean[i] + d.dip_deg * minf(over * 14.0, 1.0) - d.recoil.z * kick)
 	var at := at_home.get_center() + tip_at(d, i, u, warn, at_home.size) + Vector2(d.side[i] * d.recoil.x * kick, 0.0)
-	var xf := Transform2D(0.0, Vector2(-d.side[i], 1.0), 0.0, at) * Transform2D(ang, Vector2.ZERO)
-	var fit := d.right_fit(show.get_viewport_rect().size.y) if d.side[i] > 0 else Vector2.ONE
-	if fit.x >= 1.0:
-		return xf
-	var pin := at_home.position + at_home.size * Vector2(1.0, fit.y)  # 오른쪽 가장자리·맨 윗배의 위 끝을 붙잡고 묶음째 줄인다
-	return Transform2D(0.0, Vector2.ONE * fit.x, 0.0, pin) * Transform2D(0.0, -pin) * xf
+	return Transform2D(0.0, Vector2(-d.side[i], 1.0), 0.0, at) * Transform2D(ang, Vector2.ZERO)
 
 
 ## 다 들어와 선 배의 몸이 덮는 자리인가 (우리 배 위에 불을 피우지 않게).

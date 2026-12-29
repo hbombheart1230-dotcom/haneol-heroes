@@ -19,7 +19,8 @@ const TELL_R := 600.0
 const COLUMNS := ["t", "wave", "dmg", "cause", "enemy", "rank", "kind", "tag", "ctr", "wind", "floor", "sfx",
 	"vis0", "vis", "hid", "behind", "state", "multi", "dist", "lv", "near", "tells",
 	"row", "hero", "ch", "ch_max", "ch_before", "tell_s", "tell_rank", "tell_dist", "insides", "ang",
-	"x", "y", "zone", "note"]  # 32: 영웅 자리·구역 번호 (내닫기·자리 줄), 자리 줄의 덧붙임 (HitRecordPos)
+	"x", "y", "zone", "note",  # 32: 영웅 자리·구역 번호 (내닫기·자리 줄), 자리 줄의 덧붙임 (HitRecordPos)
+	"real"]  # 37: 맞음·내닫기·늦은 회피 줄의 실제 초 (real_cell). t는 게임 시간이라 맞는 순간 멈춤에 거의 안 흐른다: 맞고 몇 초에 내닫았나는 이 칸의 차로
 ## 12-28: 새 칸 없이 row=vital·dealt·end 줄 (HitRecordMore).
 ## 기록 판 번호 (머리줄 rec=). 2 (31): sfx = 0 소리 없음 · 1 제 소리 · 2 공통 예고음. 번호가 없는 옛 기록의 sfx 0은 '없음'이 아니라 '없음이거나 공통음' (모름).
 const VERSION := 2
@@ -154,6 +155,11 @@ static func tag_of(cause: StringName, ctr: String, offscreen: bool) -> String:
 	if ctr.contains("punish") or ctr.contains("dash_end"):
 		t = "반격"
 	return t + (" · 화면 밖" if offscreen else "")
+
+
+## 실제 초 (LateDodge가 재는 손 시계: 트리 멈춤만 빼고 흐른다). 차이만 뜻이 있다.
+static func real_cell() -> String:
+	return "%.3f" % float(LateDodge._now()[0])
 
 
 static func header() -> String:

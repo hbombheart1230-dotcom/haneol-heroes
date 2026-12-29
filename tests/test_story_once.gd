@@ -8,7 +8,7 @@ var _saved: Array = []
 func before_test() -> void:
 	_saved = [GameSettings.opening_seen, GameSettings.intro_seen, GameSettings.story_replay, GameSettings.title_seen,
 		GameSettings.hero_picked, GameSettings.settings_path, GameSettings.story_enabled, GameSettings.language,
-		GameSettings.want_stage_list, GameSettings.stage_picked]  # 입장 뒤 켜지는 전장 목록 차례가 뒤 스위트로 새지 않게 (18.4 test_tutorial_charge_spot)
+		GameSettings.want_stage_list, GameSettings.stage_picked]  # 입장 뒤 켜지는 전장 목록 차례가 뒤 스위트로 새지 않게 (18.4 test_tutorial_banner_room)
 	GameSettings.settings_path = GameSettings.test_path()
 	GameSettings.remove_save_files()
 

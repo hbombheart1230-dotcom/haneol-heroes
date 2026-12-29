@@ -4,8 +4,10 @@ extends Resource
 ## 보통으로 깨면 다음 영웅이 열린다. 넷이 다 열리면 규칙은 끝 (GameSettings.heroes_all_open, 다시 잠기지 않음).
 ## 어려움·지옥 여는 규칙(DifficultyUnlock)과 따로. 판정은 HeroUnlock.
 
-## 끄면 모든 영웅이 처음부터 열림. 사용자 12-27: 새로 깐 사람도 네 영웅을 다 고른다 → 파일에서 끔 (규칙 코드는 남김).
+## 끄면 모든 영웅이 처음부터 열림 (12-27~12-29 파일에서 끔).
 @export var enabled: bool = true
+## 한꺼번에 (사용자 12-29): 순서 첫 영웅이 첫 전장을 한 번 이기면 나머지가 모두 열린다. 끄면 옛 규칙 (앞 영웅이 이기면 다음 영웅).
+@export var together: bool = false
 ## 여는 순서 (영웅 고르기·원정 목록의 나열 순서도 같다 — main.tscn Main.heroes).
 @export var order: Array[StringName] = [&"yi_sun_sin", &"gwanggaeto", &"shin_saimdang", &"sejong"]
 ## 앞 영웅이 깨야 하는 난이도 단계 (0 = 보통)와 지도 칸 (0 = 첫 칸).
@@ -15,6 +17,9 @@ extends Resource
 @export var lock_format: String = "{hero} {stage} 깨면 열립니다"
 ## 열릴 때 결과 화면 한 줄: {hero} 열린 영웅 이름 + 을/를. 영웅 = 한얼이 부른 위인 (사용자: '깨어났다'·'혼' 쓰지 않음).
 @export var call_format: String = "한얼이 {hero} 불렀습니다"
+## 한꺼번에 열릴 때 그 줄 · 전장 고르기에서 아직 안 만난 영웅들을 알리는 줄.
+@export var call_together: String = "한얼이 세 영웅을 불렀습니다"
+@export var wait_together: String = "새 영웅 셋 · 아래 '영웅 고르기'에서 만나세요"
 ## 열릴 때 소리 (결과 화면).
 @export var call_sound: StringName = &"gugak_jing"
 ## 영웅 고르기에서 새로 열린 카드가 실루엣에서 색이 차오르는 시간(초).

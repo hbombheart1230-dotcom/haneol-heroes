@@ -60,6 +60,7 @@ func tick(p: Player, sprite: CanvasItem) -> void:
 	if _bound != p:
 		_bound = p
 		p.hurt.connect(func(_a: int) -> void: _start_ms = now())
+		p.hurt_undone.connect(func() -> void: _start_ms = -1000000)
 	var mat := sprite.material as ShaderMaterial
 	if mat == null:
 		return

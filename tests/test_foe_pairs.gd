@@ -265,11 +265,11 @@ func test_break_text_once_per_step() -> void:
 ## 협공 피해는 그 적의 배율을 따른다 (난이도·사냥 칸: StatBands가 적어 둔 배율). 대장은 사냥에서만 짝이 된다.
 func test_pair_damage_follows_the_foes_band_and_bosses_pair_only_in_the_hunt() -> void:
 	var d := pairs.data
-	assert_object(pairs._sized(d.herd, a)).is_not_same(d.herd)
-	assert_int(pairs._sized(d.herd, a).damage).is_equal(d.herd.damage)
+	assert_object(pairs.moves.sized(d.herd, a)).is_not_same(d.herd)
+	assert_int(pairs.moves.sized(d.herd, a).damage).is_equal(d.herd.damage)
 	a.attack.patterns[0].set_meta(StatBands.BAND, 1.5)
-	assert_int(pairs._sized(d.herd, a).damage).is_equal(roundi(d.herd.damage * 1.5))
-	assert_object(pairs._sized(d.herd, a)).is_same(pairs._sized(d.herd, a))
+	assert_int(pairs.moves.sized(d.herd, a).damage).is_equal(roundi(d.herd.damage * 1.5))
+	assert_object(pairs.moves.sized(d.herd, a)).is_same(pairs.moves.sized(d.herd, a))
 	a.attack.patterns[0].remove_meta(StatBands.BAND)
 	var boss: EnemyData = load("res://data/enemies/waegun_commander.tres")
 	assert_bool(FoePairs.fits(boss)).is_false()
