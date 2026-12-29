@@ -9,7 +9,7 @@ const PLANS := {
 	&"hansan_1592": {"moves": ["부채바람 세 자락"], "dist": 175.0},
 	&"myeongnyang_1597": {"moves": ["뱃전 갈고리", "뱃칼 베기"], "dist": 270.0},
 	&"noryang_1598": {"moves": ["불판자 길", "칼 베기"], "dist": 230.0},
-	&"manchuria_395": {"moves": ["도끼 내려찍기", "올가미 낚기"], "dist": 200.0},
+	&"manchuria_395": {"moves": ["말 돌진", "올가미 낚기"], "dist": 230.0},
 	&"silla_relief_400": {"moves": ["징 울림 물결"], "dist": 190.0},
 	&"tsushima_1419": {"moves": ["화약 항아리"], "dist": 260.0},
 	&"four_garrisons_1443": {"moves": ["사냥 도약", "사냥 덫"], "dist": 250.0},
