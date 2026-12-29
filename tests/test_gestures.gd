@@ -223,44 +223,23 @@ func test_gestures_disabled_tap_does_nothing() -> void:
 	assert_array(casts).is_empty()
 
 
-# --- 버튼 설정 ---
-
-func test_button_off_by_default_touch_there_moves() -> void:
-	assert_bool(ctrl.skill_button_enabled).is_false()
-	var btn := ctrl.skill_button_center()
-	_down(0, btn, 0.0)
+## 큰 기술 단추는 없앴다 (사용자 12-29): 그 자리에 대도 보통 손가락 (움직이기·손짓).
+func test_touch_where_the_old_button_was_moves() -> void:
+	_down(0, ctrl.viewport_size() - Vector2(170, 300), 0.0)
 	assert_bool(ctrl.touch_input.is_active()).is_true()
 	assert_bool(caster.input.is_from(SkillInput.Source.BUTTON)).is_false()
-
-
-func test_button_hit_area_larger_than_visual() -> void:
-	ctrl.skill_button_enabled = true
-	var edge := ctrl.skill_button_center() + Vector2(ctrl.skill_button_radius * 1.2, 0)
-	assert_bool(ctrl.is_on_skill_button(edge)).is_true()
-	var outside := ctrl.skill_button_center() + Vector2(ctrl.skill_button_radius * 1.4, 0)
-	assert_bool(ctrl.is_on_skill_button(outside)).is_false()
-
-
-func test_button_press_overrides_pending_gesture() -> void:
-	ctrl.skill_button_enabled = true
-	_down(0, Vector2(200, 900), 0.0)  # 이동 손가락 (제스처 판정 전)
-	_down(1, ctrl.skill_button_center(), 0.05)
-	assert_bool(caster.input.is_from(SkillInput.Source.BUTTON)).is_true()
-	_up(1, ctrl.skill_button_center(), 0.1)
-	assert_array(casts).is_equal([SkillCaster.Slot.TAP])
-	_up(0, Vector2(200, 900), 0.15)  # 이동 손가락을 떼도 추가 발동 없음
-	assert_array(casts).is_equal([SkillCaster.Slot.TAP])
 
 
 func test_settings_save_and_load() -> void:
 	# user://는 샌드박스에서 쓰기 불가일 수 있어 프로젝트 캐시 폴더를 쓴다.
 	var path := "res://.godot/hh_test_settings_%d.cfg" % Time.get_ticks_usec()
-	GameSettings.skill_button_enabled = true
+	GameSettings.combo_text = not GameSettings.combo_text
+	var want := GameSettings.combo_text
 	assert_int(GameSettings.save_settings(path)).is_equal(OK)
-	GameSettings.skill_button_enabled = false
+	GameSettings.combo_text = not want
 	GameSettings.load_settings(path)
-	assert_bool(GameSettings.skill_button_enabled).is_true()
-	GameSettings.skill_button_enabled = false
+	assert_bool(GameSettings.combo_text).is_equal(want)
+	GameSettings.combo_text = true
 	DirAccess.remove_absolute(path)
 
 
@@ -282,20 +261,6 @@ func test_dead_player_charge_release_never_casts() -> void:
 	_up(0, Vector2(300, 900), 0.95)
 	assert_array(casts).is_empty()
 	assert_bool(caster.input.is_down()).is_false()
-
-
-func test_button_held_then_release_flick_casts_only_dash_skill() -> void:
-	# Codex dc73e07 회귀: 버튼을 누른 채 이동 손가락으로 튕겨 떼면 파도격만, 버튼을 떼도 해룡참 없음
-	ctrl.skill_button_enabled = true
-	_down(1, ctrl.skill_button_center(), 0.0)
-	_down(0, Vector2(300, 900), 0.01)
-	_up(0, Vector2(430, 900), 0.06)
-	assert_bool(caster.is_ready(SkillCaster.Slot.DASH)).is_false()
-	_up(1, ctrl.skill_button_center(), 0.1)
-	for i in 20:
-		caster.tick(DT, 0.1 + DT * i)
-	assert_array(casts).is_equal([SkillCaster.Slot.DASH])
-	assert_bool(caster.is_ready(SkillCaster.Slot.TAP)).is_true()
 
 
 ## 내닫아 치기(kit.dash_auto)를 끈 사본: 내닫는 중·직후 손 떼기·탭·단추 = 둘째 기술 (영웅별로 되돌릴 때의 길).

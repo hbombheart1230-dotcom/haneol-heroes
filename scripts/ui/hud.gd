@@ -107,7 +107,7 @@ func _status_key() -> Array:
 func _controls_key() -> Array:
 	var sc := controller.skill_caster if controller else null
 	return [player.dash.charges if player and player.dash else 0, roundi(player.dash.empty_gate.pulse() * 20.0) if player and player.dash else 0, sc.preview_slot() if sc else -1,
-		controller.skill_button_enabled if controller else false, _playing()]
+		sc.is_counter_shut() if sc else false, _playing()]
 
 
 func _waves_key() -> Variant:

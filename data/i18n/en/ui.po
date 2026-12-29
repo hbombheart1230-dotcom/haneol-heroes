@@ -966,10 +966,6 @@ msgstr "Battlefields"
 msgid "원정"
 msgstr "Expedition"
 
-#: scripts/ui/settings_screen.gd:15
-msgid "기술 단추"
-msgstr "Skill Button"
-
 #: scripts/ui/hero_badge.gd:14
 msgid "충전"
 msgstr "Charge"
@@ -977,6 +973,10 @@ msgstr "Charge"
 #: scripts/ui/skill_button_drawer.gd:77
 msgid "톡"
 msgstr "Tap"
+
+#: scripts/ui/skill_button_drawer.gd
+msgid "피한 뒤"
+msgstr "Dodge"
 
 #: scripts/ui/skill_button_drawer.gd:77
 msgid "꾹"

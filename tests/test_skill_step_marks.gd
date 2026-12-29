@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 ## 바뀔 때만 다시 그림, 글·아군 단추·내닫기 칸과 안 겹침.
 
 const HEROES := ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]
-const SLOTS: Array[StringName] = [&"tap", &"dash", &"charge"]
+const SLOTS: Array[StringName] = [&"dash", &"counter", &"charge"]  ## 표시 줄 왼쪽부터
 const VIEWS: Array[Vector2] = [Vector2(720, 1280), Vector2(720, 1600), Vector2(1152, 1280)]  # 보통 · S20 · 폴드 안쪽
 
 var _mode: int
@@ -17,7 +17,6 @@ func before_test() -> void:
 	sc = auto_free(SkillCaster.new())
 	tc = auto_free(TouchController.new())
 	tc.skill_caster = sc
-	tc.skill_button_enabled = false
 
 
 func after_test() -> void:
@@ -52,7 +51,7 @@ func test_dots_match_the_cards_in_every_mode_for_every_hero() -> void:
 			for i in SLOTS.size():
 				var b := _build(hero)
 				var why := "%s %s %d" % [hero, SLOTS[i], mode]
-				assert_int(SkillStepMarks.looks(tc).size()).is_equal(3)  # 반격(넷째)은 단추가 없다
+				assert_int(SkillStepMarks.looks(tc).size()).is_equal(3)  # 톡은 표시 줄에 없다
 				assert_array(_seen(i)).override_failure_message(why).is_equal([n, 0, 0, SkillStepMarks.Look.DOTS])
 				_put(b, SLOTS[i], &"wide", 2)
 				_put(b, SLOTS[i], &"many", 1)
@@ -71,7 +70,7 @@ func test_form_then_pair_then_a_new_run() -> void:
 		for slot in SLOTS:
 			_put(b, slot, &"wide", 3)
 			_put(b, slot, &"many", 3)
-		b.apply(FormSides.cards(b.hero, &"tap")[1])
+		b.apply(FormSides.cards(b.hero, SLOTS[0])[1])
 		var want := [SkillStepMarks.Look.FORMED, SkillStepMarks.Look.FULL, SkillStepMarks.Look.FULL]
 		assert_array(SkillStepMarks.looks(tc).map(func(l: Array) -> int: return l[6])).override_failure_message(hero).is_equal(want)
 		for u in b.hero.major_pool.upgrades.filter(func(c: UpgradeDef) -> bool: return c.pair.size() == 2):
@@ -82,7 +81,7 @@ func test_form_then_pair_then_a_new_run() -> void:
 			assert_array(_seen(i)).override_failure_message(hero).is_equal([3, 0, 0, SkillStepMarks.Look.DOTS])
 
 
-## 보이는 것이 바뀔 때만 다시 그린다: 재사용 대기가 돌아도 그대로, 패·난이도·단추 켜기는 바로.
+## 보이는 것이 바뀔 때만 다시 그린다: 재사용 대기가 돌아도 그대로, 패·난이도는 바로.
 func test_redraws_only_when_a_step_changes() -> void:
 	var hud: Hud = auto_free(Hud.new())
 	hud.controller = tc
@@ -93,24 +92,38 @@ func test_redraws_only_when_a_step_changes() -> void:
 	for i in 60:
 		sc._cd[SkillCaster.Slot.TAP] -= 1.0 / 60.0
 		assert_bool(m.refresh()).is_false()
-	_put(b, &"tap", &"wide", 1)
+	_put(b, &"tap", &"wide", 1)  # 줄에 없는 톡 패는 아무것도 안 바꾼다
+	assert_bool(m.refresh()).is_false()
+	_put(b, &"counter", &"wide", 1)
 	assert_bool(m.refresh()).is_true()
 	assert_bool(m.refresh()).is_false()
 	SkillGrowthData.mode = 1
 	assert_bool(m.refresh()).is_true()
-	tc.skill_button_enabled = true
-	assert_bool(m.refresh()).is_true()
-	assert_int(SkillStepMarks.looks(tc).size()).is_equal(1)  # 큰 단추 하나
 	assert_bool(m.refresh()).is_false()
 
 
-## 반격 얼굴이 떠 있는 동안 그 자리에는 점이 없다 (반격은 단추가 없다).
-func test_no_dots_under_the_counter_face() -> void:
+## 켜진 반격 얼굴이 떠 있는 동안 그 자리에는 점이 없고, 닫히면 돌아온다. 아직 잠긴 동안(시마즈 돌진 예고)은 흐린 그림이라 점이 있다.
+func test_no_dots_under_the_lit_counter_face() -> void:
 	_build("yi_sun_sin")
+	var at := SkillButtonDrawer.status_center(tc.viewport_size(), 1)
+	var spots := func() -> Array: return SkillStepMarks.looks(tc).map(func(l: Array) -> Vector2: return l[0])
+	assert_array(spots.call()).contains([at])
 	sc._counter_left = sc.kit.counter_window
-	assert_int(SkillStepMarks.looks(tc).size()).is_equal(2)
-	tc.skill_button_enabled = true
-	assert_array(SkillStepMarks.looks(tc)).is_empty()
+	assert_int(spots.call().size()).is_equal(2)
+	assert_array(spots.call()).not_contains([at])
+	sc.counter_shut_until = EnemyAttack.now_sec() + 10.0
+	assert_array(spots.call()).contains([at])
+	sc.counter_shut_until = -INF
+	sc._counter_left = 0.0
+	assert_int(spots.call().size()).is_equal(3)
+
+
+## 표시 줄 셋: 내닫아 치기 · 반격 · 꾹 (사용자 12-29). 쿨이 없는 톡은 없다.
+func test_the_row_shows_dash_counter_charge() -> void:
+	for hero: String in HEROES:
+		_build(hero)
+		var shown := SkillButtonDrawer.step_spots(tc).map(func(s: Array) -> SkillDef: return s[0])
+		assert_array(shown).override_failure_message(hero).is_equal([sc.kit.dash, sc.kit.counter, sc.kit.charge])
 
 
 ## 점·테가 그림, 이름·조작 글, 아군 단추 둘, 내닫기 네 칸과 안 겹친다.
@@ -134,10 +147,6 @@ func test_marks_keep_clear_of_the_neighbours() -> void:
 		assert_float(left).is_greater(ally.center(vp).x + ally.radius + 7.0)
 		assert_float(left).is_greater(home.button_center(vp).x + home.button_radius + 7.0)
 		assert_float(left).is_greater(48.0 + 3 * 56.0 + InkUiStyle.default().pip_radius)
-		var big := vp - tc.skill_button_offset
-		var bottom := big.y + tc.skill_button_radius * 1.1 + 12.0
-		assert_float(bottom).is_less(ally.center(vp, true).y - ally.radius - 7.0)
-		assert_float(bottom).is_less(home.button_center(vp, true).y - home.button_radius - 7.0)
 		assert_bool(SkillButtonDrawer.status_rect(vp).has_point(SkillButtonDrawer.status_center(vp, 0) + Vector2(0, r + SkillButtonDrawer.HINT_DROP + 3.0))).is_true()
 
 
@@ -150,16 +159,17 @@ func test_names_and_hints_do_not_touch_their_neighbours() -> void:
 		Loc.apply(lang)
 		for hero: String in HEROES:
 			var kit := (load("res://data/heroes/%s.tres" % hero) as HeroData).kit
-			for first: SkillDef in [kit.tap, kit.counter]:  # 톡 자리는 반격 얼굴로 바뀐다
-				var names: Array = [first, kit.dash, kit.charge].map(func(d: SkillDef) -> PackedStringArray: return SkillButtonDrawer.name_lines(font, d.display_name))
-				var rows: Array = [SkillButtonDrawer.HINTS]
-				for up in 2:
-					rows.append(names.map(func(l: PackedStringArray) -> String: return l[l.size() - 1 - up] if up < l.size() else ""))
-				for row: Array in rows:
-					for i in 2:
-						var gap: float = SkillButtonDrawer.STATUS_GAP - (w.call(row[i]) + w.call(row[i + 1])) * 0.5
-						assert_float(gap).override_failure_message("%s %s %s" % [lang, hero, row]).is_greater_equal(4.0)
-					assert_float(w.call(row[2]) * 0.5).is_less(SkillButtonDrawer.STATUS_RIGHT)
+			var names: Array = [kit.dash, kit.counter, kit.charge].map(func(d: SkillDef) -> PackedStringArray: return SkillButtonDrawer.name_lines(font, d.display_name))
+			var lit := SkillButtonDrawer.HINTS.duplicate()
+			lit[1] = SkillButtonDrawer.COUNTER_HINT
+			var rows: Array = [SkillButtonDrawer.HINTS, lit]
+			for up in 2:
+				rows.append(names.map(func(l: PackedStringArray) -> String: return l[l.size() - 1 - up] if up < l.size() else ""))
+			for row: Array in rows:
+				for i in 2:
+					var gap: float = SkillButtonDrawer.STATUS_GAP - (w.call(row[i]) + w.call(row[i + 1])) * 0.5
+					assert_float(gap).override_failure_message("%s %s %s" % [lang, hero, row]).is_greater_equal(4.0)
+				assert_float(w.call(row[2]) * 0.5).is_less(SkillButtonDrawer.STATUS_RIGHT)
 	Loc.apply(Loc.KO)
 
 

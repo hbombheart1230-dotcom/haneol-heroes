@@ -1,6 +1,6 @@
 extends SceneTree
 ## 기술 단추의 패 점 (SkillStepMarks): 실제 싸움에서 0장 · 중간 · 다 참 · 변형 뒤 · 짝패 뒤 · 재사용 대기 중 전체 화면과 그리는 양.
-## godot --path . -s res://tools/shots/skill_steps_shot.gd -- <출력 폴더> <폭>x<높이> <영웅> <난이도 id> [big]
+## godot --path . -s res://tools/shots/skill_steps_shot.gd -- <출력 폴더> <폭>x<높이> <영웅> <난이도 id>
 ## 폴드 안쪽 1080x1200 = 게임 좌표 1152x1280 (aspect expand).
 
 var main: Node
@@ -26,7 +26,6 @@ func _run() -> void:
 	GameSettings.tutorial_enabled = false
 	GameSettings.tutorial_done = true
 	GameSettings.story_enabled = false
-	GameSettings.skill_button_enabled = args.size() > 4 and args[4] == "big"
 	GameSettings.save_settings()
 	sv = SubViewport.new()
 	sv.size = Vector2i(int(wh[0]), int(wh[1]))

@@ -138,7 +138,7 @@ func ally_here() -> bool:
 
 
 func center() -> Vector2:
-	return data.button_center(_view_size(), GameSettings.skill_button_enabled)
+	return data.button_center(_view_size())
 
 
 func _view_size() -> Vector2:

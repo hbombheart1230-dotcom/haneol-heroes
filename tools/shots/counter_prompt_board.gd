@@ -1,9 +1,9 @@
 extends SceneTree
 ## 반격 신호 전후 판 (사용자 12-16 '추천' 가: 가운데 아이콘·외침·막대를 빼고 오른쪽 아래 기술 단추로).
 ## 한산 무대, 영웅 둘레에 적 6(멈춤), 위로 내닫아 피한 뒤 반격 시간이 열린 채로 TIMES초마다 화면 전체를 찍는다.
-## 단추 모드(설정 '기술 단추' 켬)와 손 모드(끔, 기본) 둘 다. 반격을 누르지 않고 시간이 흘러가게 둔다.
+## 반격을 누르지 않고 시간이 흘러가게 둔다.
 ## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/counter_prompt_board.gd -- <out 폴더> <tag>
-## 결과: <out>/<tag>_<btn|hand>_<n>.png, 줄: CPDRAW <tag> <btn|hand> open_avg <n> closed_avg <n>
+## 결과: <out>/<tag>_hand_<n>.png, 줄: CPDRAW <tag> hand open_avg <n> closed_avg <n>
 
 const TIMES := [0.05, 0.4, 0.8]
 const COST_FRAMES := 50
@@ -11,7 +11,6 @@ const COST_FRAMES := 50
 var main: Node
 var player: Player
 var caster: SkillCaster
-var tc: TouchController
 
 
 func _initialize() -> void:
@@ -30,7 +29,6 @@ func _run() -> void:
 	var spawner := main.get_node("EnemySpawner") as EnemySpawner
 	player = main.get_node("Player") as Player
 	caster = player.get_node("SkillCaster") as SkillCaster
-	tc = main.get_node("TouchController") as TouchController
 	player.grant_invulnerability(9999.0)
 	spawner.active = false
 	var st: StageTheme = load("res://data/stages/hansan_1592.tres")
@@ -42,9 +40,7 @@ func _run() -> void:
 	var aa := player.get_node_or_null("AutoAttack")
 	if aa:
 		aa.process_mode = Node.PROCESS_MODE_DISABLED
-	for mode in ["hand", "btn"]:
-		tc.skill_button_enabled = mode == "btn"
-		await _case(tag, mode, out)
+	await _case(tag, "hand", out)
 	quit()
 
 
