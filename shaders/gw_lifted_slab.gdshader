@@ -87,7 +87,7 @@ float torn_at(float r) {
 	return smoothstep(0.0, 0.16, go - r) * pow(1.0 - smoothstep(0.0, 1.05, r), 1.4);
 }
 
-// 눌려 꺼진 자리 (q = 그 자리의 반지름 몫): 그 바닥의 흙 그대로, 위쪽 턱은 그늘지고 아래쪽 턱은 빛을 받는다. 부스러기와 짧은 금도 같은 바닥 색
+// 눌려 꺼진 자리 (q = 그 자리의 반지름 몫): 그 바닥의 흙 그대로, 위쪽 턱은 그늘지고 아래쪽 턱은 빛을 받는다. 부스러기도 같은 바닥 색
 vec3 crushed(vec3 c, vec2 off, float d, float grit) {
 	float big = 74.0 * (0.72 + 0.62 * texture(noise_tex, normalize(off + vec2(0.01)) * 0.21 + seed).r) * (0.5 + 0.5 * smoothstep(0.0, 0.07, t));
 	float q = d / big;
@@ -98,14 +98,8 @@ vec3 crushed(vec3 c, vec2 off, float d, float grit) {
 	float brink = smoothstep(0.45, 0.85, q) * (1.0 - smoothstep(0.9, 1.25, q));
 	c *= 1.0 + brink * mix(0.5, 0.42, dim) * dot(off / max(d, 1.0), vec2(0.45, 0.9));
 	float clod = texture(noise_tex, px / 74.0 + seed * 9.0).r - texture(noise_tex, (px + vec2(-2.5, -4.0)) / 74.0 + seed * 9.0).r;
-	c *= 1.0 + clamp(clod * 5.0, -0.5, 0.6) * (1.0 - smoothstep(0.7, 1.7, q));
-	float turn = atan(off.y, off.x) / TAU * 9.0 + 1.1 * (texture(noise_tex, px / 88.0 - seed * 4.0).r - 0.5);
-	float id = mod(floor(turn), 9.0);
-	float odd = fract(sin(id * 12.9 + seed * 57.0) * 43758.5);
-	float reach_in = big * (1.5 + 1.1 * odd);
-	float side = abs(fract(turn) - 0.5 - 0.5 * (odd - 0.5)) * TAU / 9.0 * d;
-	float w = 4.2 * (1.0 - smoothstep(0.3, 1.0, d / reach_in)) * (0.45 + 1.1 * grit) * smoothstep(0.25, 0.6, q);
-	return mix(c, pit.rgb, 0.82 * step(0.4, w) * (1.0 - smoothstep(w - 0.8, w + 0.8, side)));
+	c *= 1.0 + clamp(clod * 3.2, -0.34, 0.3) * (1.0 - smoothstep(0.7, 1.7, q));
+	return c;
 }
 
 void fragment() {
@@ -121,10 +115,10 @@ void fragment() {
 			o = soil_face(px, inner, wall, dirt, 1.0, 0.0);  // 밝은 바닥에서도 굵기와 길이가 저마다 다른 붓결 (고른 세로줄은 나무 그루터기로 읽혔다, 메인 12-30)
 			o.rgb *= lit * mix(0.58, 1.0, dim);
 		} else if (kind > 3.5) {  // 어두운 바닥에서만: 그 바닥의 색을 밝힌 붓결 한 줄, 굵기가 저마다 다르고 군데군데 끊긴다
-			float wide = 0.34 * smoothstep(0.3, 0.6, bite);
-			float a = 0.6 * dim * rnd * smoothstep(0.3, 0.9, up) * (1.0 - smoothstep(wide * 0.7, wide + 0.12, abs(inner - 0.36))) * smoothstep(0.3, 0.46, bite);
+			float wide = 0.42 * smoothstep(0.3, 0.6, bite);
+			float a = 0.85 * dim * rnd * smoothstep(0.3, 0.9, up) * (1.0 - smoothstep(wide * 0.7, wide + 0.12, abs(inner - 0.36))) * smoothstep(0.3, 0.46, bite);
 			vec3 c = top_face(px, glow);
-			o = vec4((c * 1.9 + 0.07 * mix(soil.rgb, timber.rgb, wood)) * a, a);
+			o = vec4((c * 2.4 + 0.12 * mix(soil.rgb, timber.rgb, wood)) * a, a);
 		} else if (kind > 2.5) {  // 번지는 그늘: 덩이가 뜬 만큼만, 바깥으로 거칠게 스러진다
 			float a = 0.62 * up * pow(1.0 - inner, 1.6) * smoothstep(-0.1, 0.5, 1.0 - inner - 0.5 * bite);
 			o = vec4(pit.rgb * a, a);
@@ -139,8 +133,11 @@ void fragment() {
 			c *= 1.0 + (1.0 - rim) * 0.34 * torn * (rnd - 0.5);  // 가까운 조각일수록 저마다 기울어 밝기가 다르다
 			float gap = mix(2.6, 1.4, clamp(length(px) / reach, 0.0, 1.0)) * (0.5 + bite);  // 바닥에 있던 금이 실려 올라가고
 			float open = smoothstep(0.0, 0.025, after) * (1.0 - smoothstep(0.1, SEEP, after));
-			gap += open * (1.5 + SPLIT * smoothstep(0.35, 0.8, length(px) / reach)) * (1.0 - rim) * smoothstep(0.32, 0.66, texture(noise_tex, px / 210.0 + seed * 5.0).r) + 2.0 * open * (grit - 0.5);  // 떨어지는 순간 둘레의 금이 붓처럼 고르지 않게 쩍 벌어졌다 아문다
-			gap += 13.0 * torn * (1.0 - rim) * (0.3 + 1.2 * smoothstep(0.25, 0.7, texture(noise_tex, px / 170.0 + seed * 7.0).r)) + 2.5 * torn * (grit - 0.5);
+			float split = open * (1.5 + SPLIT * smoothstep(0.35, 0.8, length(px) / reach)) * (1.0 - rim) * smoothstep(0.32, 0.66, texture(noise_tex, px / 210.0 + seed * 5.0).r) + 2.0 * open * (grit - 0.5);  // 떨어지는 순간 둘레의 금이 붓처럼 고르지 않게 쩍 벌어졌다 아문다
+			float torn_px = 12.0 * torn * (1.0 - rim) * (0.3 + 1.2 * smoothstep(0.25, 0.7, texture(noise_tex, px / 170.0 + seed * 7.0).r)) + 2.5 * torn * (grit - 0.5);
+			float past = seal > 0.0 ? smoothstep(seal * 0.95, seal * 1.5, max(abs(px.x), abs(px.y))) : 1.0;  // 옥새 둘레에서는 가늘어진다: 굵은 금이 그 네모의 변에서 뚝 잘렸다
+			gap += max(split, torn_px) * past;
+			c = mix(c, pit.rgb, 0.9 * rim * step(0.0, after) * smoothstep(0.02, 0.2, torn));  // 튀는 조각 사이로 비치는 밑바닥도 금 속이다
 			float bare = seal > 0.0 ? smoothstep(seal * 0.93, seal * 1.02, max(abs(px.x), abs(px.y))) : 1.0;
 			// 벌어진 금은 깊다: 이쪽을 보는 먼 벽에는 흙이 드러나고 밑은 어둡다
 			float wall_in = smoothstep(0.15, 0.75, -normalize(vec2(dFdx(inner), dFdy(inner)) + vec2(1e-5)).y) * smoothstep(3.0, 8.0, gap);

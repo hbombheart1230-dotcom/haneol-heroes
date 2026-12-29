@@ -45,6 +45,8 @@ static func raise(ctx: SkillContext, ground: GwQuakeGround, plan: GwLiftPlan) ->
 	g.z_index = ground.z_index
 	host.move_child(g, ground.get_index() + 1)
 	g.global_position = ground.center
+	if g._ride:
+		g._ride.adopt()
 	return g
 
 

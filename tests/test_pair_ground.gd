@@ -316,7 +316,6 @@ func test_the_ground_cracks_instead_of_the_star() -> void:
 	slab._ride.tick(BrokenGround.DOWN_AT)
 	assert_bool(quake.is_greater_than(slab)).is_true()
 	var late: QuakeEarthFx = auto_free(QuakeEarthFx.new())
-	add_child(late)
 	GwSlabRide.meet(late)  # 떨어진 뒤의 것은 안 건드린다
 	assert_that(late.tone).is_equal(Color.WHITE)
 

@@ -93,6 +93,14 @@ static func meet(fx: Node2D) -> void:
 		_live._take(fx)
 
 
+## 땅보다 먼저 그어진 같은 뇌진격의 금 (뛰어오르지 않는 몸은 누르는 순간 친다).
+func adopt() -> void:
+	if ctx.player:
+		for n in (ctx.world if ctx.world else ctx.player.get_parent()).get_children():
+			if n is QuakeEarthFx and n._t < 0.1:
+				meet(n)
+
+
 func _take(fx: Node2D) -> void:
 	fx.set(&"tone", EARTH)
 	var quake := fx as QuakeEarthFx
