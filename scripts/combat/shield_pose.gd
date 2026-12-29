@@ -25,3 +25,28 @@ static func tick(e: Enemy, now: float, d: ShieldMarchData) -> void:
 		return
 	e.set_meta(REST, now + d.pose_time + d.pose_rest)
 	ShieldMarch.plant(e, now, d.pose_time)
+
+
+## 방패 앞에서 튀는 짧은 붓 획 (막힌 타 1배, 무너질 때 크게). 난수 없음, 시뮬엔 없음.
+static func sparks(e: Enemy, k: float) -> void:
+	if GameTime.clock.is_valid():
+		return
+	var d := ShieldMarch.DATA
+	var f: Vector2 = e.get_meta(ShieldBlock.FACE, Vector2.DOWN)
+	var c := e.global_position + f * e.body_radius * 0.8 + Vector2(0.0, -e.body_radius)
+	var n := 3 if k <= 1.0 else 5
+	for i in n:
+		var dir := f.rotated((i - (n - 1) * 0.5) * 0.75)
+		var far := d.clink_px * k * (0.7 + 0.3 * (i % 2))
+		Feedback.vfx_stroke(c + dir * far * 0.3, c + dir * far, d.clink_width * sqrt(k), d.clink_life * sqrt(k), d.clink_color)
+
+
+## 벽에 서 있는 방패병의 그림 칸 (EnemySprite, "attack" 동작에서, ShieldMarchData.wall_cells). 아니면 -1. 치는 중·걷는 중·무너진 동안은 제 그림.
+static func cell(e: Enemy, busy: bool) -> int:
+	var d: ShieldMarchData = ShieldMarch.DATA  # 상수에서 바로 읽으면 --import 때 null로 접힌다 (ShieldMarch.spot_of)
+	if busy or not ShieldBand.bound(e) or not d.wall_cells.has(e.data.id):
+		return -1
+	var b := ShieldBand.band_of(e)
+	if not b.wall or b.front.y < 0.6 or not b.shields.has(e) or (e.velocity - e.knockback).length() > d.pose_walk:
+		return -1
+	return d.wall_cells[e.data.id].x
