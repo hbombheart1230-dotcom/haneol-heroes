@@ -54,7 +54,7 @@ func fires() -> Array:
 		var e := n as Enemy
 		if e == null or not is_instance_valid(e) or e.data == null or e.data.ghost_color.a <= 0.0 				or _scale(e.data) <= 0.0:  # 0 = 불 없음 (몸 불투명 규칙 12-08: 3D 우두머리 옷자락 위 불꽃이 비침으로 읽힘)
 			continue
-		if e.health and e.health.is_dead():
+		if e.health and e.health.is_dead() or GwSlabRide.surface(e) > 0.0:  # 통째로 들린 땅 위의 몸: 불만 옛 자리에 남아 흙 단면 위 얼룩으로 보였다
 			continue
 		var r := e.body_radius * _scale(e.data)
 		out.append([to_local(e.global_position) + Vector2(0, foot_y(e)), r, _color(e.data, k),

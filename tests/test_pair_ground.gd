@@ -277,6 +277,13 @@ func test_bodies_ride_the_lump() -> void:
 	assert_float(GwSlabRide.raised(on)).is_equal_approx(plan.height(on.global_position, 0.2), 0.01)
 	assert_float(GwSlabRide.raised(on)).is_between(GwLiftSlab.HIGH * 0.6, GwLiftSlab.HIGH)
 	assert_vector(on.global_position).is_equal(Vector2(60, 40))
+	var fire: GhostFire = auto_free(GhostFire.new())
+	add_child(fire)
+	for e: Enemy in [on, off]:
+		e.data = e.data.duplicate()
+		e.data.ghost_color = Color.WHITE
+		e.data.ghost_fire_scale = 1.0
+	assert_int(fire.fires().size()).is_equal(1)  # 땅 밖의 몸만: 들린 몸의 혼불만 옛 자리에 남지 않는다
 	assert_float(GwSlabRide.raised(off)).is_equal(0.0)
 	assert_float(GwSlabRide.surface(on)).is_equal(GwSlabRide.raised(on))
 	ride.tick(BrokenGround.DOWN_AT)

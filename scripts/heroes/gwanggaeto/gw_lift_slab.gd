@@ -275,6 +275,16 @@ class Slab extends Sheet:
 					var k := pts.size() - 4
 					idx.append_array([k, k + 1, k + 3, k, k + 3, k + 2])
 
+	## 쾅 떨어지는 순간 앞쪽 둘레에서 바깥으로 낮게 밀려나는 흙먼지 (5): 그 자리 바닥 색 (흙빛 그림은 노량에서 얼룩으로 떴다, 메인 12-30).
+	func dust(line: PackedVector2Array) -> void:
+		for i in line.size():
+			if line[i].y <= 0.0 and i % 2 == 1:
+				continue
+			var k := pts.size()
+			for q: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+				put(line[i] * 0.97, q.x, 5.0, q.y, 0.5 + 0.5 * sin(i * 2.4))
+			idx.append_array([k, k + 1, k + 2, k, k + 2, k + 3])
+
 	static func span(line: PackedVector2Array) -> Rect2:
 		var box := Rect2(line[0], Vector2.ZERO)
 		for v in line:
@@ -316,4 +326,5 @@ class Slab extends Sheet:
 			for i in range(p.parts[0].x, p.parts[0].y):
 				under.idx.append(first + top.idx[i])
 		under.brow(line)
+		under.dust(line)
 		return under.build(HIGH + 20.0)

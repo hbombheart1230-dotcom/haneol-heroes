@@ -2,7 +2,7 @@ shader_type canvas_item;
 render_mode blend_premul_alpha;
 // 통째로 들리는 땅덩이 (GwLiftSlab, 짝패 무너지는 땅, 37): 갈라진 땅이 한 덩이로 번쩍 들렸다가 쾅 떨어지며 조각마다 튀고, 금만 남는다.
 // 윗면은 그 자리 바닥 그대로 (금도 그대로 실려 올라간다), 밑으로 두꺼운 흙, 비워진 자리에는 짙은 그늘.
-// UV = 땅에서의 px, COLOR = (조각의 제멋대로 값, 덩이의 바깥 변이면 1, 흙 단면이 빛 받는 몫), CUSTOM0 = (변에서 안쪽으로 px · 단면: 위 0 → 밑 1, 갈래 (0 비워진 자리 · 1 흙 단면 · 2 윗면 · 3 둘레에 번지는 그늘 · 4 뒤쪽 테두리의 밝은 결), 단면의 두께 px).
+// UV = 땅에서의 px, COLOR = (조각의 제멋대로 값, 덩이의 바깥 변이면 1, 흙 단면이 빛 받는 몫), CUSTOM0 = (변에서 안쪽으로 px · 단면: 위 0 → 밑 1, 갈래 (0 비워진 자리 · 1 흙 단면 · 2 윗면 · 3 둘레에 번지는 그늘 · 4 뒤쪽 테두리의 밝은 결 · 5 떨어질 때의 흙먼지: 첫째 셋째가 그 안의 자리 -1~1), 단면의 두께 px).
 
 uniform float t = 0.0;
 #include "res://shaders/gw_lifted.gdshaderinc"
@@ -84,6 +84,14 @@ void vertex() {
 	} else if (kind == 2.0 && rim < 0.5 && after > 0.0) {
 		at.y -= (1.5 + 5.0 * rnd) * (1.0 - smoothstep(0.02, 0.15, torn_at(distance(UV, spot) / reach))) * sin(PI * min(after / (0.08 + 0.07 * rnd), 1.0));  // 부서지며 조각마다 따로 튄다. 크게 벌어진 금 둘레는 그대로: 튀는 틈으로 밑바닥이 밝은 줄로 비쳤다
 	}
+	if (kind > 4.5) {
+		float k = clamp(after / SEEP, 0.0, 1.0);
+		float go = 1.0 - pow(1.0 - k, 3.0);
+		wall = CUSTOM0.z;
+		at = UV + normalize(UV + vec2(0.01)) * 42.0 * go + vec2(inner, wall) * vec2(62.0, 30.0) * (0.8 + 0.4 * rnd) * (0.55 + 0.75 * go) - vec2(0.0, 10.0 * go);
+		dim = min(k / 0.08, 1.0) * (1.0 - k);
+		at = k > 0.0 && k < 1.0 ? at : vec2(0.0);
+	}
 	VERTEX = at;
 }
 
@@ -114,6 +122,12 @@ void fragment() {
 		} else if (kind < 1.5) {
 			o = soil_face(px, inner, wall, dirt, 1.0, 0.0);  // 밝은 바닥에서도 굵기와 길이가 저마다 다른 붓결 (고른 세로줄은 나무 그루터기로 읽혔다, 메인 12-30)
 			o.rgb *= lit * mix(0.58, 1.0, dim);
+		} else if (kind > 4.5) {
+			vec2 q = vec2(inner, wall);
+			float n = 0.65 * texture(noise_tex, q * vec2(0.41, 0.2) + rnd * 7.0).r + 0.35 * texture(noise_tex, q * vec2(1.0, 0.5) - rnd * 3.0).r;
+			float a = 0.6 * dim * smoothstep(0.0, 0.5, (1.0 - dot(q, q)) * 0.75 + (n - 0.62) * 1.5);
+			vec3 c = min(top_face(px + q * 40.0, glow) * 1.3 + 0.04, vec3(1.0));
+			o = vec4(c * a, a);
 		} else if (kind > 3.5) {  // 어두운 바닥에서만: 그 바닥의 색을 밝힌 붓결 한 줄, 굵기가 저마다 다르고 군데군데 끊긴다
 			float wide = 0.42 * smoothstep(0.3, 0.6, bite);
 			float a = 0.85 * dim * rnd * smoothstep(0.3, 0.9, up) * (1.0 - smoothstep(wide * 0.7, wide + 0.12, abs(inner - 0.36))) * smoothstep(0.3, 0.46, bite);

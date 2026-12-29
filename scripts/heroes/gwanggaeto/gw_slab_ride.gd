@@ -52,8 +52,6 @@ func tick(t: float) -> void:
 	_t = t
 	if t >= BrokenGround.DOWN_AT and _live == self:
 		_live = null
-		if t < INF:
-			_puff()
 		for n: Variant in _under:
 			if t < INF and is_instance_valid(n) and (not n is QuakeEarthFx or n.lent):
 				_place(n, 1)
@@ -121,17 +119,6 @@ func _place(fx: Node2D, up: int) -> void:
 	if is_instance_valid(by) and host:
 		var at := by.get_index() + up
 		host.move_child(fx, at - 1 if fx.get_index() < at else at)
-
-
-## 쾅 떨어지는 순간 덩이의 앞쪽 둘레에서 뇌진격의 흙먼지가 인다 (새 그림 없음).
-func _puff() -> void:
-	var dust: Variant = _quake.dust if is_instance_valid(_quake) else null
-	if not is_instance_valid(dust):
-		return
-	for i in plan.shape.size():
-		var v := plan.shape[i]
-		if v.y > 0.0 or i % 2 == 0:
-			dust.pop(dust.to_local(center + v * 0.96), v, 40.0 + 6.0 * (i % 4))
 
 
 func end() -> void:
