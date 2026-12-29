@@ -242,3 +242,11 @@ func test_far_foes_keep_the_fill_of_the_cards() -> void:
 			assert_int(got[true][far]).override_failure_message(why).is_equal(got[false][far])
 		for near: int in [0, 2]:
 			assert_int(got[true][near]).override_failure_message(why).is_less(got[false][near])
+
+
+## 쏟아지는 별: 터짐 그림의 보이는 반지름(그림의 0.43배)이 맞는 반경과 15% 안 (눌린 쪽까지, 37).
+func test_star_rain_burst_matches_its_reach() -> void:
+	var d := load("res://data/vfx/meteor_forms.tres") as MeteorFormData
+	var seen := d.rain_land_px * 0.43
+	assert_float(seen).is_between(d.rain_radius * 0.85, d.rain_radius * 1.15)
+	assert_float(seen * StarRainFx.FLAT).is_greater_equal(d.rain_radius * 0.85)

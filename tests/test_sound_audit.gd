@@ -272,3 +272,48 @@ func _entrance(d: EnemyData, chief: bool) -> Array:
 	(sp.boss_spawned if chief else sp.elite_spawned).emit(e)
 	assert_str(banner._name).is_equal(d.display_name)  # 이름은 그대로 뜬다
 	return got
+
+
+## 방울은 어디서도 안 난다 (사용자 37): 묶음·자료·코드에 이름이 없고, 방울만 나던 순간은 소리도 떼 낮춤도 없이 예전 소리로 되돌아가지도 않는다.
+func test_no_bell_anywhere() -> void:
+	assert_bool(BANK.has(&"gugak_bang")).is_false()
+	for dir in ["res://scripts", "res://data"]:
+		for path in _files(dir):
+			assert_bool(FileAccess.get_file_as_string(path).contains("gugak_bang")).override_failure_message(path).is_false()
+	for id: StringName in [&"call", &"ally_ready"]:
+		heard = []
+		SfxFocus.reset()
+		assert_bool(BigMoment.fire(id)).override_failure_message(String(id)).is_true()  # false면 부른 쪽이 예전 소리를 낸다
+		assert_array(_names()).override_failure_message(String(id)).is_equal([StringName("moment:" + String(id))])
+		assert_bool(SfxFocus.speaking()).override_failure_message(String(id)).is_false()
+	heard = []
+	BigMoment.fire(&"ally_call")
+	assert_array(_names()).is_equal([&"moment:ally_call", &"gugak_buk"])
+	var r: RewardFx = auto_free(RewardFx.new())
+	heard = []
+	r.land(Vector2.ZERO, Color.WHITE)
+	r.pickup(Vector2.ZERO, Color.WHITE, "")
+	assert_array(heard).is_empty()
+	assert_str(String(GrassData.new().ambush_sfx)).is_empty()
+
+
+func _files(dir: String) -> PackedStringArray:
+	var out := PackedStringArray()
+	for f in DirAccess.get_files_at(dir):
+		if f.ends_with(".gd") or f.ends_with(".tres"):
+			out.append(dir + "/" + f)
+	for d in DirAccess.get_directories_at(dir):
+		out.append_array(_files(dir + "/" + d))
+	return out
+
+
+## 처치 밑 몸 소리는 천이 떨어지는 "퍽" 둘뿐: 높은 "짤랑"(6kHz)이 섞이지 않는다 (사용자 37). 부호 바뀜 = 높이 (퍽 1000 안팎, 짤랑 10000 이상).
+func test_body_fall_has_no_high_ring() -> void:
+	assert_int(BANK.variants(&"body_fall").size()).is_equal(2)
+	for s: AudioStreamWAV in BANK.variants(&"body_fall"):
+		var pcm := s.data
+		var flips := 0
+		for i in range(2, pcm.size() - 1, 2):
+			if (pcm.decode_s16(i) < 0) != (pcm.decode_s16(i - 2) < 0):
+				flips += 1
+		assert_float(flips / s.get_length()).is_less(4000.0)

@@ -4,3 +4,4 @@
 
 [resource]
 script = ExtResource("1_f")
+stab_stay = 0.3

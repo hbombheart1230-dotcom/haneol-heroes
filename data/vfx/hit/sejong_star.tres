@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="BossHitData" format=3]
 
-; 세종 유성 착지 (30): 크림 공과 검은 부스러기 대신 — 0장 터짐 그림이 그대로 커지고 (MeteorSkill.strike) 여기서는 가는 금빛 줄기와 돌만 높이 솟는다. 막과 가운데 밝은 판은 끔: 판은 찢은 종이처럼 보였다 (메인 12-26) (달아오른 금은 광개토 낙뢰로 읽혀 뺐다). 크기 = 예전 그림 끝.
+; 세종 유성 착지 (30): 크림 공과 검은 부스러기 대신 — 0장 터짐 그림이 그대로 커지고 (MeteorSkill.strike) 여기서는 가는 금빛 줄기만 높이 솟는다 (모난 먹 테 돌조각은 37에서 뺌: 멎은 바늘). 막과 가운데 밝은 판은 끔: 판은 찢은 종이처럼 보였다 (메인 12-26) (달아오른 금은 광개토 낙뢰로 읽혀 뺐다). 크기 = 예전 그림 끝.
 [ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
 [ext_resource type="Resource" path="res://data/vfx/flow/sejong_star_palette.tres" id="2_pal"]
 
@@ -11,7 +11,7 @@ peak = 0.0
 cool = 0.12
 trail = 0.12
 shade = false
-chips = true
+chips = false
 chip_size = 0.095
 chip_dark = Color(0.2, 0.17, 0.09, 1)
 chip_light = Color(1, 0.9, 0.58, 1)

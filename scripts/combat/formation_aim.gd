@@ -35,7 +35,7 @@ static func all(b: FormationBrain, player: Player) -> void:
 			b.cycle.aim_done()
 		return
 	b.aimed_at = EnemyAttack.now_sec()
-	EnemyActions.play_sfx((MetaRef.valid(b._aiming[0]) as Enemy).attack.data, true)  # 예고 소리는 한 번 (여럿이 겹치지 않게)
+	EnemyActions.play_windup((MetaRef.valid(b._aiming[0]) as Enemy).attack)  # 예고 소리는 한 번 (여럿이 겹치지 않게)
 	_group_sfx(b)
 	b.aimed.emit(b._aiming)
 
@@ -52,7 +52,7 @@ static func together(b: FormationBrain, player: Player) -> bool:
 	b.together = true
 	b.cycle.aim_now()
 	b.aimed_at = EnemyAttack.now_sec()
-	EnemyActions.play_sfx((MetaRef.valid(b._aiming[0]) as Enemy).attack.data, true)
+	EnemyActions.play_windup((MetaRef.valid(b._aiming[0]) as Enemy).attack)
 	b.aimed.emit(b._aiming)
 	return true
 
@@ -70,7 +70,7 @@ static func late(b: FormationBrain, list: Array, player: Player) -> void:
 		return
 	b._aiming.append_array(started)
 	b.aimed_at = EnemyAttack.now_sec()  # 다른 대형은 이 무리 겨눔에서도 volley_gap을 띄운다
-	EnemyActions.play_sfx((MetaRef.valid(started[0]) as Enemy).attack.data, true)  # 방금 겨눈 적 (begin_windup 통과)
+	EnemyActions.play_windup((MetaRef.valid(started[0]) as Enemy).attack)  # 방금 겨눈 적 (begin_windup 통과)
 	_group_sfx(b)
 	b.aimed.emit(started)
 

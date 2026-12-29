@@ -14,5 +14,5 @@ func test_radial_blades_have_art_inside_their_hit() -> void:
 	var c := YI.kit.counter as CounterSlashSkill
 	assert_object(c.blade_art).is_not_null()
 	assert_str(c.blade_art.resource_path).ends_with("wave_band.png")  # 29의 물결 붓 한 띠 (한 붓, 12-27). 물마루 덩이 그림 금지 (12-22)
-	assert_float(c.blade_art_size.y).is_less_equal(40.0 / 3.0)  # 예전 폭(40)의 1/3 아래
+	assert_float(c.blade_art_size.x).is_greater_equal(c.blade_art_size.y * 6.0)  # 덩어리로 안 보이게 길쭉하게 (37: 굵기 상한 대신 비율, 길이도 같이 늘었다)
 	assert_float(c.blade_art_size.y * 0.5 * 1.3).is_less_equal(12.0 * 1.3 + 22.0)  # 판정 원 + 적 몸 안
