@@ -239,7 +239,8 @@ func test_everybody_frozen_together_keeps_the_group() -> void:
 ## 신라 보통은 한 번에 한 무리만. 무리를 끄면 (0) 모습만: 멈춰 서면 세우고 걸으면 든다.
 func test_easy_silla_has_one_band_and_zero_keeps_only_the_look() -> void:
 	assert_int(ShieldMarch.DATA.easy_bands[&"silla_shieldman"]).is_equal(1)
-	ShieldMarch.DATA.easy_bands[&"silla_shieldman"] = 0
+	var data: ShieldMarchData = ShieldMarch.DATA
+	data.easy_bands[&"silla_shieldman"] = 0
 	for c: Array in [["silla_shieldman", 0, false], ["silla_shieldman", 1, true], ["yodong_shieldman", 0, true]]:
 		var g := _group(c[0], c[1])
 		_step(g, 0.5)
@@ -267,4 +268,4 @@ func test_easy_silla_has_one_band_and_zero_keeps_only_the_look() -> void:
 	assert_bool(ShieldMarch.holding(s, now)).is_false()
 	still.call(0.3, Vector2.ZERO)  # 바로 다시 세우지는 않는다
 	assert_bool(ShieldMarch.holding(s, now)).is_false()
-	ShieldMarch.DATA.easy_bands[&"silla_shieldman"] = 1
+	data.easy_bands[&"silla_shieldman"] = 1
