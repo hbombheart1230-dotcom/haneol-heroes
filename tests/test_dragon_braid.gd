@@ -270,14 +270,19 @@ func test_dries_from_the_head_to_the_tail() -> void:
 	var tail := f.tail_p(0, h, f.tail_t())
 	f._t = f.life()
 	assert_float(f.tail_p(0, h, f.tail_t())).is_equal(tail)
-	assert_int(f.layer_z(f.dry_from() + 0.01)).is_equal(5)  # 머리는 다 마를 때까지 적 위, 남은 몸은 적 아래 층
-	assert_int(f.layer_z(f.head_gone() + 0.01)).is_equal(0)
+	assert_int(f.layer_z(f.last_bite() - 0.01)).is_equal(5)  # 문 뒤 몸은 적·영웅 아래 층, 머리는 다 마를 때까지 적 위
+	assert_int(f.layer_z(f.last_bite() + 0.01)).is_equal(0)
+	for i in f.n:
+		assert_bool(f.over(i, f.last_bite() + 0.01)).is_true()
+		assert_bool(f.over(i, f.head_gone() - 0.01)).is_true()
+		assert_bool(f.over(i, f.head_gone() + 0.01)).is_false()
 	lone.lift(24, 0.09, 0.25)
 	assert_bool(lone.over(0, lone.head_gone() - 0.01)).is_true()
 	assert_bool(lone.over(0, lone.head_gone() + 0.01)).is_false()
 	lone.free()
 	f.burst_px = 50.0
 	assert_float(f.dry_from()).is_between(f.last_bite(), f.life() - 0.1)
+	assert_int(f.layer_z(f.dry_from() + 0.01)).is_equal(5)
 	f._t = f.head_gone()  # 짧게 마르는 부서지는 용도 목이 먼저 사라져 머리만 뜨지 않는다
 	assert_float(f.head_left(0.0)).is_equal_approx(0.0, 0.001)
 	f._t = f.dry_from() + (f.head_gone() - f.dry_from()) * 0.5

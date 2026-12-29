@@ -118,9 +118,9 @@ func weave(i: int, v: float) -> float:
 	return TAU * (braid.bite_weave * (1.0 - v) + float(i) / n)
 
 
-## t초의 절대 z: 도는 첫 동안과 머리가 다 마른 뒤는 skill_art_z(바닥 위·적과 영웅 밑). 예전엔 -1이라 바닥 그림 밑으로 몸이 묻혔다.
+## t초의 절대 z: 도는 첫 동안과 문 뒤(settled)는 skill_art_z(바닥 위·적과 영웅 밑). 예전엔 -1이라 바닥 그림 밑으로 몸이 묻혔다.
 func layer_z(t: float) -> int:
-	if t < braid.behind_s or t >= head_gone():
+	if t < braid.behind_s or t >= settled():
 		return Feedback.instance.feel.skill_art_z if Feedback.instance else 0
 	return 5
 
@@ -132,11 +132,15 @@ func _process(delta: float) -> void:
 		var split := braid.burst_time - braid.burst_hold if burst_px > 0.0 else braid.split
 		(material as ShaderMaterial).set_shader_parameter("erode", clampf((_t - life() + split) / maxf(split, 0.001), 0.0, 1.0))  # 끝은 머리와 목이 같이 갈라진다
 		(material as ShaderMaterial).set_shader_parameter("tail_dry", 0.0)
+	if _over and _over.z_index != OVER_AFTER_Z and _t >= (last_bite() + braid.over_after if line.is_empty() else hit_at + braid.bite_over.y):
+		_over.z_index = OVER_AFTER_Z  # 문 뒤 머리: 적 위, 붉은 예고보다는 아래
 	dry_look()  # 위의 갈라짐 대신: 머리부터 꼬리로
 
 
 ## i째 머리가 지금 적 위에 있는가 (무는 순간 앞뒤만).
 func over(i: int, t: float) -> bool:
+	if t >= settled() and burst_px <= 0.0:  # 몸이 적 아래로 내려가도 머리는 다 마를 때까지 위에
+		return t < head_gone()
 	if not line.is_empty():
 		return t >= hit_at - braid.bite_over.x and t < hit_at + braid.bite_over.y
 	return t >= show_at(i) - braid.over_before and t < show_at(i) + braid.over_after
@@ -222,6 +226,11 @@ func strand_p(i: int, t: float) -> float:
 ## 마르기 시작하는 때: 사라지기 split초 전 (부서지는 용은 burst_dry초 전, 문 뒤에).
 func dry_from() -> float:
 	return maxf(life() - braid.burst_dry, last_bite()) if burst_px > 0.0 else life() - braid.split
+
+
+## 몸이 적과 영웅 아래로 내려가는 때: 문 순간 (꼬리가 안 걷히니 영웅을 오래 덮지 않게). 터져 나가는 용은 머리가 다 마른 뒤.
+func settled() -> float:
+	return head_gone() if burst_px > 0.0 else dry_from() - braid.bite_stay
 
 
 ## 꼬리의 때: 문 뒤에는 그은 자리에 머문다 (머리 쪽에서만 마르게).
