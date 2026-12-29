@@ -202,3 +202,41 @@ func test_cast_sound_comes_with_the_press_and_shake_stays_at_the_end() -> void:
 			assert_array(_names()).override_failure_message("%s %d" % [id, slot]).not_contains([want])
 			assert_bool(fb.trauma > 0.0 or d.shake_once > 0.0).override_failure_message("%s %d" % [id, slot]).is_true()
 	fb.skill_caster = null
+
+
+## 순신 칼 풀림·넷째 탭 소리에는 맑게 울리는 칼 소리(slash 1~3번, 4.8~7.6kHz 한 음)가 없다 (사용자 36 "삑삑삑"). 휘두름마다 나는 소리다.
+func test_yi_every_swing_sound_never_rings() -> void:
+	var h: HeroData = load("res://data/heroes/yi_sun_sin.tres")
+	var bank: SoundBank = fb.bank
+	for kind: StringName in [h.blade_bite.release_sfx, h.tap_cast_sfx]:
+		assert_array(bank.variants(kind)).override_failure_message(String(kind)).is_not_empty()
+		for s in bank.sounds[&"slash"]:
+			assert_bool(bank.variants(kind).has(s)).override_failure_message(String(kind)).is_false()
+	assert_int((bank.trim_db[&"slash_soft"] as Array).size()).is_equal(bank.variants(&"slash_soft").size())
+	var p: Player = auto_free(Player.new())
+	p.hero = h
+	var c: SkillCaster = auto_free(SkillCaster.new())
+	c.kit = h.kit
+	var was := fb.player
+	fb.player = p
+	fb.skill_caster = c
+	for w: Array in [[SkillCaster.Slot.TAP, &"slash_soft"], [SkillCaster.Slot.DASH, &"slash"], [SkillCaster.Slot.CHARGE, &"slash"], [SkillCaster.Slot.COUNTER, &"counter"]]:
+		heard = []
+		fb._on_skill_started(w[0], c.def_of(w[0]))
+		assert_array(_names()).is_equal([w[1]])
+	fb.player = was
+	fb.skill_caster = null
+
+
+## 큰 명중 확인음은 잇따라 울리지 않는다.
+func test_big_hit_confirm_does_not_chatter() -> void:
+	var gaps: Array[float] = []
+	var was := FeedbackAudio.probe
+	FeedbackAudio.probe = func(kind: StringName, gap: float, _p: float, _db: float, _key: bool) -> void:
+		if kind == &"confirm_big":
+			gaps.append(gap)
+	FeedbackAudio._big_frame = -1
+	FeedbackAudio.play_hit(fb, fb.feel.big_hit_damage)
+	FeedbackAudio.probe = was
+	assert_int(gaps.size()).is_equal(1)
+	assert_float(gaps[0]).is_greater_equal(0.3)

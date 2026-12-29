@@ -96,6 +96,8 @@ extends Resource
 @export var move_body: MoveBodyData
 ## 명중 재질 소리 겹 (SoundBank 종류, 공통 몸통 "hit" 위에 같이 울린다). 예: 순신 물·칼.
 @export var hit_sfx: Array[StringName] = []
+## 넷째 탭 기술을 누르는 순간의 소리 (기술이 제 소리를 정하면 그것). 순신은 거의 1초마다 나서 울림 없는 칼바람 (36 "삑삑삑").
+@export var tap_cast_sfx: StringName = &"slash"
 ## 궁극기를 모으는 동안 발밑 표시 (없으면 공통 붓 고리).
 @export var charge_marker: ChargeMarkerData
 ## 무기가 몹에 박히는 느낌 (역경직, BladeBiteData). 비면 꺼짐 (예전 방식). 지금은 순신만.
