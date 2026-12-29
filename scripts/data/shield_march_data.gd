@@ -8,8 +8,9 @@ extends Resource
 ## 방패병이 영웅에게서 이 사이에 있을 때만 무리를 짓는다 (px).
 @export var near: float = 240.0
 @export var far: float = 640.0
-## 이 안의 졸병을 부른다 (px). 가장 적게·많게.
-@export var call_radius: float = 340.0
+## 이 안의 졸병, 쏘는 줄의 활·총을 부른다 (px). 가장 적게·많게.
+@export var call_radius: float = 460.0
+@export var line_radius: float = 460.0
 @export var men_min: int = 2
 @export var men_max: int = 3
 ## 뒤에 설 자리 [방패 뒤로, 옆으로] px, 가까운 차례.
@@ -18,11 +19,8 @@ extends Resource
 @export var gather_time: float = 1.0
 @export var gather_pace: float = 0.45
 @export var lag: float = 90.0
-## 영웅에게서 이만큼에서 방패를 세운다 (px). 쏘는 줄 앞을 지킬 때는 줄에서 line_gap 앞, 영웅이 line_far 안.
+## 영웅에게서 이만큼에서 방패를 세운다 (px).
 @export var plant_dist: float = 200.0
-@export var line_gap: float = 80.0
-@export var line_far: float = 460.0
-@export var line_radius: float = 460.0
 ## 세워 두는 시간. 이만큼 걸어도 못 닿으면 거기서 세운다 (초).
 @export var plant_time: float = 2.4
 @export var march_max: float = 5.0

@@ -1,7 +1,7 @@
 class_name ShieldMarch
 extends RefCounted
-## 방패 무리 (38 앞, 사용자 12-29 "방패병들도 전술이 안보여"): 방패병(ShieldGrunt.blocks_dash)이 가까운 졸병 둘셋을 뒤에 숨기고 다가와,
-## 영웅 앞에서 방패를 쿵 세운다. 쏘는 줄(대형)이 있으면 그 줄 앞에 선다. 옆·뒤로 돌거나 센 타·앞면 여섯 번으로 방패가 내려가면 뒤가 움찔하며 흩어진다.
+## 방패 무리 (38 앞, 사용자 12-29 "방패병들도 전술이 안보여"): 방패병(ShieldGrunt.blocks_dash)이 가까운 졸병이나 활·총 둘셋을 뒤에 숨기고 다가와,
+## 영웅 앞에서 방패를 쿵 세운다. 활·총은 숨어서도 제 줄의 박자에 쏜다. 옆·뒤로 돌거나 센 타·앞면 여섯 번으로 방패가 내려가면 뒤가 움찔하며 흩어진다.
 ##   모임 → 전진 → 세움 → (멀면 한 번 더) → 풀림: 졸병은 제 차례(GruntSquads)로 돌아가 싸운다.
 ## 뒤에 있는 동안 졸병은 치지 않는다. 무리 고르기는 방패병마다 look_gap초에 한 번, 나머지는 제 무리만 본다. 난수 없음.
 ## 어려움부터 길막기(전진할 때 영웅 앞길로)와 내닫기 막기, 지옥은 방패 둘이 나란히 번갈아 전진.
@@ -16,7 +16,6 @@ const GUARD := "guard"
 class Band:
 	var shields: Array[Enemy] = []
 	var men: Array[Enemy] = []
-	var line: FormationBrain
 	var phase := Phase.GATHER
 	var since := 0.0
 	var seen := 0.0  # 방패병이 마지막으로 움직인 시각 (기절하면 멎는다)
@@ -92,11 +91,11 @@ static func _form(e: Enemy, now: float) -> void:
 		elif e.difficulty_mode >= DATA.pair_mode and d <= DATA.pair_radius and ShieldGrunt.active(o) and o.data.behaviour.blocks_dash and _free(o, now) \
 				and (mate == null or d < mate.global_position.distance_to(e.global_position)):
 			mate = o
+	near.append_array(_archers(e))
 	near.sort_custom(func(x: Enemy, y: Enemy) -> bool:
 		return x.global_position.distance_squared_to(e.global_position) < y.global_position.distance_squared_to(e.global_position))
 	b.men.assign(near.slice(0, DATA.men_max))
-	b.line = _line_near(e)
-	if b.men.size() < DATA.men_min and b.line == null:
+	if b.men.size() < DATA.men_min:
 		return
 	if mate:
 		b.shields.append(mate)
@@ -104,6 +103,8 @@ static func _form(e: Enemy, now: float) -> void:
 	b.seen = now
 	for o: Enemy in b.shields + b.men:
 		_of[o.get_instance_id()] = b
+		if o.formation or o.brain == null:
+			continue
 		GruntSquads.forget(o.brain.id)
 		AttackTokens.release(o.brain.id)
 		o.brain.on_ring = false
@@ -115,17 +116,16 @@ static func _follows(o: Enemy) -> bool:
 		and o.attack != null and not o.attack.is_busy() and not o.is_stunned() and not TroopFlinch.flinching(o)
 
 
-## 곁의 쏘는 줄 (둥근 대형 아님).
-static func _line_near(e: Enemy) -> FormationBrain:
+## 곁의 쏘는 줄(둥근 대형 아님)에서 뒤에 숨을 활·총. 대형에는 그대로 남아 줄과 같은 순간에 쏘고, 풀리면 제자리로 돌아간다.
+static func _archers(e: Enemy) -> Array[Enemy]:
+	var out: Array[Enemy] = []
 	var sp := e.get_parent() as EnemySpawner
-	if sp == null:
-		return null
-	for f: FormationBrain in sp.formations:
-		if not f.is_over() and f.data.shape != FormationData.Shape.RING and f.anchor.distance_to(e.global_position) <= DATA.line_radius:
+	for f: FormationBrain in (sp.formations if sp else []):
+		if not f.is_over() and f.data.shape != FormationData.Shape.RING:
 			for m: Enemy in f.alive():
-				if m.attack and m.attack.is_shoot():
-					return f
-	return null
+				if m.attack and m.attack.is_shoot() and not bound(m) and not m.is_stunned() and m.global_position.distance_to(e.global_position) <= DATA.line_radius:
+					out.append(m)
+	return out
 
 
 ## 한 틱: 빠진 사람 빼기 → 무너짐 → 단계.
@@ -135,30 +135,28 @@ static func _run(b: Band, now: float) -> void:
 	for o in b.men.duplicate():
 		if not is_instance_valid(o) or o.health.is_dead() or o.launch.active():
 			_leave(b, o)
-	if b.line and b.line.is_over():
-		b.line = null
-	if p == null or p.is_dead() or _boss() or (b.men.is_empty() and b.line == null):
+	if p == null or p.is_dead() or _boss() or b.men.is_empty():
 		_end(b, now, DATA.rest)
 		return
 	var d := e.global_position.distance_to(p.global_position)
 	if _opened(b, p, now):
 		return
 	for o in b.men:
-		o.attack.hold(0.1)  # 뒤에 있는 동안은 치지 않는다
+		if o.formation == null:
+			o.attack.hold(0.1)  # 졸병은 뒤에 있는 동안 치지 않는다
 	match b.phase:
 		Phase.GATHER:
 			if now - b.since >= DATA.gather_time or d <= DATA.plant_dist:
 				_to(b, Phase.MARCH, now)
 		Phase.MARCH:
-			if d <= DATA.plant_dist or now - b.since >= DATA.march_max \
-					or (b.line and d <= DATA.line_far and e.global_position.distance_to(_line_spot(b, p)) < 30.0):
+			if d <= DATA.plant_dist or now - b.since >= DATA.march_max:
 				_to(b, Phase.PLANT, now)
 				b.planted += 1
 				for s in b.shields:
 					plant(s, now, DATA.plant_time)
 		Phase.PLANT:
 			if now - b.since >= DATA.plant_time:
-				if (d > DATA.again_dist or b.line) and b.planted < DATA.rounds:
+				if d > DATA.again_dist and b.planted < DATA.rounds:
 					_to(b, Phase.MARCH, now)
 				else:
 					_end(b, now, DATA.rest)
@@ -193,12 +191,10 @@ static func _opened(b: Band, p: Player, now: float) -> bool:
 	return b.shields[0] != e
 
 
-## 뒤에 숨었던 무리가 움찔하며 물러난다 (TroopFlinch와 같은 몸짓·같은 잠금). 쏘는 줄은 몸짓만.
+## 뒤에 숨었던 무리가 움찔하며 물러난다 (TroopFlinch와 같은 몸짓·같은 잠금).
 static func _scatter(b: Band, hero: Vector2, now: float) -> void:
 	var d := TroopFlinch.data()
 	var men: Array[Enemy] = b.men.duplicate()
-	if b.line:
-		men.append_array(b.line.alive())
 	_end(b, now, DATA.broken_rest)
 	for o in men:
 		if is_instance_valid(o) and not o.health.is_dead() and not o.is_stunned():
@@ -269,8 +265,9 @@ static func holding(e: Enemy, now: float) -> bool:
 	return m.size() == 2 and String(m[0]) == GUARD and now < float(m[1])
 
 
-static func _line_spot(b: Band, p: Player) -> Vector2:
-	return b.line.anchor + (p.global_position - b.line.anchor).normalized() * DATA.line_gap
+## 그림이 볼 쪽 (EnemySprite): 세워 둔 동안은 방패 든 어깨를 앞으로 반 칸 튼다 (방패가 옆이 아니라 몸 앞에). 막는 앞면(FACE)은 그대로.
+static func look(e: Enemy, face: Vector2) -> Vector2:
+	return face.rotated(PI / 4.0) if e.has_meta(&"pose") and holding(e, EnemyAttack.now_sec()) else face
 
 
 ## 이 적의 걸음 (EnemySteer.chase). 무리가 아니면 INF. 빠르기는 제 걸음을 넘지 않는다.
@@ -307,14 +304,10 @@ static func spot_of(b: Band, i: int) -> Vector2:
 static func _shield_step(b: Band, e: Enemy, i: int, p: Player, pace: float, now: float) -> Vector2:
 	if b.phase == Phase.PLANT:
 		return Vector2.ZERO
-	var goal := _line_spot(b, p) if b.line else p.global_position
-	var way := (goal - e.global_position).normalized()
-	if b.line == null:
-		for t in EnemyTraits.active(e):  # 어려움부터: 영웅이 걷는 앞길로
-			if t.kind == EnemyTraitData.Kind.BLOCK_PATH:
-				way = ReadMoves.block_path(e, way, t)
-	elif e.global_position.distance_to(goal) < 20.0:
-		way = Vector2.ZERO
+	var way := (p.global_position - e.global_position).normalized()
+	for t in EnemyTraits.active(e):  # 어려움부터: 영웅이 걷는 앞길로
+		if t.kind == EnemyTraitData.Kind.BLOCK_PATH:
+			way = ReadMoves.block_path(e, way, t)
 	var k := 1.0
 	if b.phase == Phase.GATHER or _trails(b):
 		k = DATA.gather_pace

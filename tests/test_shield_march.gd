@@ -162,3 +162,26 @@ func test_it_guards_a_boss_who_is_winding_up() -> void:
 	assert_bool(ShieldMarch.holding(s, now)).is_true()
 	assert_vector(ShieldMarch.velocity_of(s)).is_equal(Vector2.ZERO)
 	assert_bool(ShieldMarch.bound(s)).is_false()
+
+
+## 쏘는 줄의 활 둘셋도 방패 뒤로 붙고, 제 줄에는 그대로 남는다 (같은 순간에 쏜다). 풀리면 제자리로.
+func test_archers_of_a_line_hide_too() -> void:
+	var s := _put("yodong_shieldman", Vector2(0, -440))
+	var f := FormationBrain.new(load("res://data/formations/yodong_bowman_arc.tres"), sp, Vector2(0, -560), Vector2.DOWN)
+	sp.formations.append(f)
+	var all: Array = [s]
+	for i in f.data.count:
+		var a := _put("yodong_bowman", f.slot_point(i))
+		f.join(a, i)
+		all.append(a)
+	_step(all, 2.0)
+	var b := ShieldMarch.band_of(s)
+	assert_object(b).is_not_null()
+	assert_int(b.men.size()).is_equal(3)
+	for o in b.men:
+		assert_object(o.formation).is_same(f)
+		assert_float(absf(o.global_position.x - s.global_position.x)).is_less(80.0)
+	ShieldGrunt.drop(s, now, 2.0)
+	_step(all, 0.1)
+	assert_bool(ShieldMarch.bound(all[1])).is_false()
+	sp.formations.clear()

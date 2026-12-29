@@ -22,11 +22,11 @@ static func chase(e: Enemy, neighbors: Array) -> Vector2:
 	var pair := BossEscortWalk.velocity_of(e)  # 호위: 대장 곁으로 걸어와 섬 · 대장: 비켜선 자리에 섬
 	if pair != Vector2.INF:
 		return pair
-	if e.formation:  # 대형 구성원: 자기 자리로 (줄 유지는 FormationBrain)
-		return e.formation.steer(e)
-	var march := ShieldMarch.velocity_of(e)  # 방패 무리: 앞장선 방패병과 뒤에 숨은 졸병
+	var march := ShieldMarch.velocity_of(e)  # 방패 무리: 앞장선 방패병과 뒤에 숨은 졸병·활
 	if march != Vector2.INF:
 		return march
+	if e.formation:  # 대형 구성원: 자기 자리로 (줄 유지는 FormationBrain)
+		return e.formation.steer(e)
 	var gallop := GallopRun.velocity_of(e)  # 기마 돌진 지나가기 (둘레 돌기 대신)
 	if gallop != Vector2.INF:
 		return gallop
