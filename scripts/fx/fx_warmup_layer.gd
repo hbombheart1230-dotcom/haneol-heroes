@@ -128,6 +128,8 @@ func _show_piece() -> void:
 		var p: Variant = _reveal.pop_front()
 		if is_instance_valid(p):
 			(p as CanvasItem).visible = true
+			if (p as Node).has_meta(&"from"):
+				(p as Node).set_meta(&"from", _tick)  # 드러난 틀부터 센다 (_draw_flow)
 	if _reveal.is_empty():
 		for h: Variant in _held:
 			if is_instance_valid(h):
