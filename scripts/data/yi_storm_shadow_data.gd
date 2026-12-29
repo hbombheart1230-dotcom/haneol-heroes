@@ -36,6 +36,7 @@ extends Resource
 	-53, -39, 131, 86, -144, -93,
 	-77, -7, 173, 153, -119, -45])
 @export var hand_px: float = 42.0  ## 그림자 손의 높이: 막타 획의 뿌리를 발밑에서 이만큼 위로
+@export var cam_px: float = 90.0  ## 떠난 뒤 막타까지 화면이 시전 자리 쪽으로 덜 따라가는 px (StormLagCam, 0 = 끔)
 @export_group("사라짐")
 ## 막타 뒤 머무는 시간, 붓결로 흩어지는 시간, 그만둘 때(다시 시전·쓰러짐·구역 넘기) 흩어지는 시간 (초), 흩어지며 흐르는 거리(px).
 @export var hold: float = 0.1
