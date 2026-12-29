@@ -120,7 +120,7 @@ RAW_SHOTS.update({
     "R11": ("와키 부채바람", (_Y, "hansan_1592"), "boss 14 13", "HH_BOSS_FIELD=0"),
     "R12": ("구루시마 쇠사슬 갈고리", (_Y, "myeongnyang_1597"), "boss 14 13", "HH_BOSS_FIELD=0"),
     "R13": ("시마즈 불판자", (_Y, "noryang_1598"), "boss 14 13", "HH_BOSS_FIELD=0"),
-    "R22": ("와키 부채바람, 적장 사냥의 요동 바닥 (한산 자리는 밧줄이 보여 배로 읽힘)", (_Y, "hansan_1592"), "boss 14 9", "HH_BOSS_FIELD=1,HH_BOSS_FLOOR=yodong_402"),
+    "R22": ("와키 부채바람, 적장 사냥의 경복궁 바닥 (한산 자리는 밧줄이 보여 배로 읽힘)", (_Y, "hansan_1592"), "boss 14 9", "HH_BOSS_FIELD=1,HH_BOSS_FLOOR=gyeongbokgung_1433"),
     "R24": ("갈로한 말 돌진, 적장 사냥의 만주 바닥", (_Y, "manchuria_395"), "boss 14 9", "HH_BOSS_FIELD=1,HH_BOSS_FLOOR=manchuria_395"),
     "R23": ("시마즈 불판자, 적장 사냥의 신라 바닥 (노량 자리는 너무 어두움)", (_Y, "noryang_1598"), "boss 14 9", "HH_BOSS_FIELD=1,HH_BOSS_FLOOR=" + SILLA),
     "R14": ("갈로한 도끼·올가미", (_Y, "manchuria_395"), "boss 14 13", "HH_BOSS_FIELD=0"),
