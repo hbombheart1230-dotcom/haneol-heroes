@@ -20,8 +20,6 @@ const PATH := "res://data/combat/ally_call.tres"
 ## 예전: 12-17 (329, 209) 함께 싸우기 위, 그 전 (447, 91) 왼쪽 옆 (순신 내닫기 칸과 겹침).
 ## 함께 싸우기가 없는 판도 같은 자리 (손이 외우게).
 @export var from_corner: Vector2 = Vector2(319, 85)
-## 큰 기술 단추를 켰을 때: 큰 단추(170, 300) 바로 아래 같은 세로줄 (예전 함께 싸우기 자리), 함께 싸우기는 왼쪽 (270, 85).
-@export var from_corner_big: Vector2 = Vector2(170, 85)
 ## 예전 42 → 36 (사용자 12-18 "크기를 좀 줄이자", 함께 싸우기와 같음).
 @export var radius: float = 36.0
 @export var tap_slop: float = 18.0
@@ -48,5 +46,5 @@ static func get_default() -> AllyCallData:
 	return _default
 
 
-func center(vp: Vector2, big_skill_button: bool = false) -> Vector2:
-	return vp - (from_corner_big if big_skill_button else from_corner)
+func center(vp: Vector2) -> Vector2:
+	return vp - from_corner

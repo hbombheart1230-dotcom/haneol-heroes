@@ -45,20 +45,6 @@ static func tip_at(b: AllyBowsData, i: int, u: float, warn_time: float, size: Ve
 	return Vector2(b.side[i] * (0.5 - b.at[i].x * pushed(b, i, u, warn_time)), b.at[i].y) * size
 
 
-## 큰 기술 단추를 켠 설정에서 오른쪽 배들이 단추 뒤에 가리지 않게 (크기 몫, 붙잡는 위 끝의 화면 높이 몫). 끄면 크기 몫 1.
-static func right_fit(b: AllyBowsData, screen_h: float) -> Vector2:
-	if not GameSettings.skill_button_enabled:
-		return Vector2.ONE
-	var top := 1.0
-	var low := 0.0
-	for i in b.count():
-		if b.side[i] > 0:
-			var half := b.tall * b.scale[i] * 0.5
-			top = minf(top, 0.5 + b.at[i].y - half)
-			low = maxf(low, 0.5 + b.at[i].y + half + 0.03)  # 기운 밑동 몫
-	return Vector2(BigButtonRoom.fit(top, low, screen_h), top)
-
-
 ## 뱃머리 그림의 크기 (px).
 static func size_of(b: AllyBowsData, i: int, size: Vector2) -> Vector2:
 	var high := b.tall * b.scale[i] * size.y
@@ -70,12 +56,7 @@ func frame(i: int, u: float, kick: float) -> Transform2D:
 	var over := maxf(pushed(d, i, u, warn) - 1.0, 0.0)  # 밀렸다 서는 동안 숙는다
 	var ang := deg_to_rad(d.tilt_deg + d.lean[i] + d.dip_deg * minf(over * 14.0, 1.0) - d.recoil.z * kick)
 	var at := view.get_center() + tip_at(d, i, u, warn, view.size) + Vector2(d.side[i] * d.recoil.x * kick, 0.0)
-	var xf := Transform2D(0.0, Vector2(-d.side[i], 1.0), 0.0, at) * Transform2D(ang, Vector2.ZERO)
-	var fit := right_fit(d, show.get_viewport_rect().size.y) if d.side[i] > 0 else Vector2.ONE
-	if fit.x >= 1.0:
-		return xf
-	var pin := view.position + view.size * Vector2(1.0, fit.y)  # 오른쪽 가장자리·맨 윗배의 위 끝을 붙잡고 묶음째 줄인다
-	return Transform2D(0.0, Vector2.ONE * fit.x, 0.0, pin) * Transform2D(0.0, -pin) * xf
+	return Transform2D(0.0, Vector2(-d.side[i], 1.0), 0.0, at) * Transform2D(ang, Vector2.ZERO)
 
 
 ## 다 들어와 선 배의 몸이 덮는 자리인가 (우리 배 위에 불을 피우지 않게).

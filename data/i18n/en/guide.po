@@ -25,8 +25,8 @@ msgid "설정"
 msgstr "Settings"
 
 #: data/coach/first_run.tres:sub
-msgid "소리·진동·기술 단추"
-msgstr "Sound · Vibration\nSkill Buttons"
+msgid "소리·진동"
+msgstr "Sound · Vibration"
 
 #: data/coach/first_run.tres:footer
 msgid "화면을 누르면 시작합니다"
@@ -63,10 +63,6 @@ msgstr "Combo Finisher"
 #: data/tutorial/controls.tres:hint
 msgid "톡톡톡 이어 치고 한 번 더 톡\n기술로 마무리합니다"
 msgstr "Tap three times to combo,\nthen once more to finish with a Skill"
-
-#: data/tutorial/controls.tres:button_hint
-msgid "기술 단추를 톡 누르면\n기술이 바로 나갑니다"
-msgstr "Tap the Skill Button\nto use a Skill at once"
 
 #: data/tutorial/controls.tres:
 msgid "톡톡톡 창으로 세 번 찌른 뒤 또 톡\n기술로 마무리합니다"
@@ -108,10 +104,6 @@ msgstr "Charged Strike"
 msgid "꾹 눌렀다 떼면 모은 힘으로 칩니다\n오래 누를수록 더 셉니다"
 msgstr "Hold, then release to strike\nThe longer you hold, the harder it hits"
 
-#: data/tutorial/controls.tres:button_hint
-msgid "단추를 꾹 눌렀다 떼면 칩니다\n오래 누를수록 더 셉니다"
-msgstr "Hold the button, then release to strike\nThe longer you hold, the harder it hits"
-
 #: data/tutorial/controls.tres:caption
 msgid "회피"
 msgstr "Dodge"
@@ -127,10 +119,6 @@ msgstr "Counter"
 #: data/tutorial/controls.tres:hint
 msgid "예고를 보고 내닫기로 피한 뒤\n곧바로 아무 데나 톡 치면 반격이 나갑니다"
 msgstr "Dash out of the red ink,\nthen tap anywhere at once to Counter"
-
-#: data/tutorial/controls.tres:button_hint
-msgid "예고를 보고 내닫기로 피한 뒤\n곧바로 기술 단추를 누르면 반격이 나갑니다"
-msgstr "Dash out of the red ink,\nthen hit the Skill Button at once to Counter"
 
 #: data/tutorial/controls.tres:done_hint
 msgid "번쩍! 이것이 반격입니다\n피한 뒤 바로 톡 치면 나갑니다"

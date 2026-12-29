@@ -29,7 +29,6 @@ func after_test() -> void:
 	GameSettings.music_volume = 0.8
 	GameSettings.haptics_enabled = true
 	GameSettings.story_enabled = true
-	GameSettings.skill_button_enabled = false
 	GameSettings.enemy_hp_bars = true
 	GameSettings.show_stats = true
 	GameSettings.tutorial_enabled = true
@@ -86,10 +85,18 @@ func test_slider_touch_stays_in_its_row() -> void:
 	assert_float(GameSettings.music_volume).is_equal_approx(0.8, 0.001)
 
 
+## 큰 기술 단추는 없앴다 (사용자 12-29): 줄이 없고, 남은 줄이 빈 자리 없이 같은 사이로 이어진다.
+func test_no_skill_button_row_and_no_gap() -> void:
+	assert_bool(SettingsScreen.ALL_ROWS.has(&"skill_button")).is_false()
+	assert_bool(SettingsScreen.LABELS.values().has("기술 단추")).is_false()
+	for i in range(1, SettingsScreen.ROWS.size()):
+		assert_float(screen.row_rect(i).position.y - screen.row_rect(i - 1).end.y).is_equal_approx(6.0, 0.01)
+
+
 func test_toggles_flip_and_persist() -> void:
 	screen.open()
 	GameSettings.tutorial_enabled = true
-	for row in [&"haptics", &"story", &"skill_button", &"enemy_hp", &"stats", &"tutorial"]:
+	for row in [&"haptics", &"story", &"enemy_hp", &"stats", &"tutorial"]:
 		var before := bool(screen.value_of(row))
 		_tap(screen.row_rect(SettingsScreen.ROWS.find(row)).get_center())
 		assert_bool(bool(screen.value_of(row))).is_equal(not before)
@@ -98,7 +105,6 @@ func test_toggles_flip_and_persist() -> void:
 	GameSettings.load_settings()  # 저장된 값으로 되돌아간다
 	assert_bool(GameSettings.haptics_enabled).is_false()
 	assert_bool(GameSettings.story_enabled).is_false()
-	assert_bool(GameSettings.skill_button_enabled).is_true()
 	assert_bool(GameSettings.enemy_hp_bars).is_false()
 	assert_bool(GameSettings.show_stats).is_false()
 	assert_bool(GameSettings.tutorial_enabled).is_false()  # 조작 안내 끔이 저장됨
@@ -191,8 +197,6 @@ func test_story_off_skips_prologue_and_hero_story() -> void:
 	assert_bool(main.stage_select.is_open()).is_true()  # 이야기 없이 바로 전장 목록
 	main.stage_select.press(0)
 	assert_bool(main.waiting_pick).is_false()
-	main.settings.set_value(&"skill_button", true)  # 설정에서 바꾸면 조작에 바로 반영
-	assert_bool((main.get_node("TouchController") as TouchController).skill_button_enabled).is_true()
 	get_tree().paused = false
 	main.queue_free()
 	GameSettings.title_seen = true

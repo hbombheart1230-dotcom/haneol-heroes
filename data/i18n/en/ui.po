@@ -944,7 +944,7 @@ msgstr "Mastery Up"
 
 #: scripts/ui/skill_button_drawer.gd:77
 msgid "내닫아 치기"
-msgstr "Dash Strike"
+msgstr "Dash Hit"
 
 #: scripts/ui/boss_bar_drawer.gd:60
 msgid "우두머리"
@@ -965,10 +965,6 @@ msgstr "Battlefields"
 #: scripts/ui/stage_select.gd:285
 msgid "원정"
 msgstr "Expedition"
-
-#: scripts/ui/settings_screen.gd:15
-msgid "기술 단추"
-msgstr "Skill Button"
 
 #: scripts/ui/hero_badge.gd:14
 msgid "충전"

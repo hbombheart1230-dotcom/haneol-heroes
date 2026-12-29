@@ -51,9 +51,6 @@ const PATH := "res://data/summon/home_summon.tres"
 ## 720 폭에서 왼쪽 아래 내닫기 칸(순신 4칸, 넷째 가운데 216)과 누름 영역이 떨어지는 가장 오른쪽.
 ## 예전 (11-26 ~ 12-17): (329, 91), 반지름 42 — 그 자리에 지금 아군 부르기.
 @export var button_from_corner: Vector2 = Vector2(419, 85)
-## 설정에서 큰 기술 단추를 켰을 때 (TouchController.skill_button_offset 170,300, 반지름 110, 기술 표시 줄은 안 그림):
-## 큰 단추 바로 아래는 아군 부르기(170, 85), 함께 싸우기는 그 왼쪽 같은 줄, 테 사이 14px.
-@export var button_from_corner_big: Vector2 = Vector2(270, 85)
 ## 예전 42 → 36 (사용자 12-18 "크기를 좀 줄이자", 아군 부르기와 같음).
 @export var button_radius: float = 36.0
 ## 잘못 눌림 막기 (독립 검토: 왼쪽 가장자리에서 움직이려던 손가락이 단추에 먹혀 떼면 부르기가 나갔다):
@@ -85,8 +82,8 @@ static func get_default() -> HomeSummonData:
 const RIM := 7.0
 
 
-func button_center(vp: Vector2, big_skill_button: bool = false) -> Vector2:
-	return vp - (button_from_corner_big if big_skill_button else button_from_corner)
+func button_center(vp: Vector2) -> Vector2:
+	return vp - button_from_corner
 
 
 func entry_for(hero_id: StringName) -> HomeSummonEntry:

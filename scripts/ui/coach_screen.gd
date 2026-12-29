@@ -16,20 +16,14 @@ const FOOTER_PX := 34
 const REF_W := 720.0
 
 var list: CoachMarkList
-var controller: TouchController
-## 기술 자리 (단추를 켰는지·단추 자리·크기): open()·매 프레임 controller에서 읽는다 (시험은 직접 정한다).
-var button_enabled := false
-var button_center := Vector2.ZERO
-var button_radius := 0.0
 var _was_paused := false
 var _press_index := -1
 var _t := 0.0
 
 
 ## HUD에 붙인다 (맨 위 층, 처음엔 숨김).
-static func attach(hud: Control, touch: TouchController = null) -> CoachScreen:
+static func attach(hud: Control) -> CoachScreen:
 	var c := CoachScreen.new()
-	c.controller = touch
 	hud.add_child(c)
 	return c
 
@@ -54,20 +48,12 @@ func open(p_list: CoachMarkList = null) -> void:
 	list = p_list if p_list else CoachMarkList.get_default()
 	if list == null or list.marks.is_empty():
 		return
-	sync_controller()
 	_was_paused = get_tree().paused
 	get_tree().paused = true
 	_press_index = -1
 	_t = 0.0
 	show()
 	queue_redraw()
-
-
-func sync_controller() -> void:
-	if controller:
-		button_enabled = controller.skill_button_enabled
-		button_center = controller.skill_button_center()
-		button_radius = controller.skill_button_radius
 
 
 ## 화면 비율 자리 → 화면 좌표 (가로는 가운데 기둥 폭 REF_W 안).
@@ -134,7 +120,7 @@ func hole_rects() -> Array[Rect2]:
 	for m in list.marks:
 		if m.kind != CoachMarkData.Kind.HUD:
 			continue
-		var r := CoachTargets.rect_of(m.target, vp, button_enabled, button_center, button_radius)
+		var r := CoachTargets.rect_of(m.target, vp)
 		out.append(r.grow(6.0) if r.size != Vector2.ZERO else Rect2())
 	return out
 

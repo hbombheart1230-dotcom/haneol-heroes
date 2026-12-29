@@ -66,11 +66,6 @@ func _one(stage: StringName, hero: StringName) -> void:
 	main.state.elapsed = 74.0
 	await _frames(90)
 	await _shoot("fight")
-	GameSettings.skill_button_enabled = true
-	main.get_node("TouchController").set_skill_button_enabled(true)
-	await _shoot("fight_button")
-	GameSettings.skill_button_enabled = false
-	main.get_node("TouchController").set_skill_button_enabled(false)
 	hud.on_level_up(7)
 	(main.get_node("HUD/ComboCounter") as ComboCounter).add_hits(38)
 	await _shoot("level_up", func() -> void: hud.on_level_up(7))

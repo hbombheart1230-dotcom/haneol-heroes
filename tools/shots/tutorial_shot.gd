@@ -34,7 +34,6 @@ func _open(hero: StringName) -> Node:
 	GameSettings.tutorial_enabled = true
 	GameSettings.tutorial_done = false
 	GameSettings.tutorial_seen_heroes = PackedStringArray()
-	GameSettings.skill_button_enabled = false
 	GameSettings.save_settings()  # TouchController가 판을 열 때 설정 파일을 다시 읽는다
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	sv.add_child(main)

@@ -35,7 +35,7 @@ static func connect_run(m: Node) -> void:
 		BehindTell.attach(hud, player)  # 등 뒤 예고 알림: 뒤 반원에서 예고를 시작한 적 쪽으로 금 붓 획 (12-07)
 		SynergyBanner.attach(hud)  # 강화 패 짝이 맞은 순간 위쪽 띠
 		BranchLockBanner.attach(hud)  # 갈래가 잠기는 순간 큰 붓글씨 띠 (12-14)
-		m.coach_screen = CoachScreen.attach(hud, m.get_node_or_null("TouchController") as TouchController)  # 조작 안내 화면 (처음 한 번)
+		m.coach_screen = CoachScreen.attach(hud)  # 조작 안내 화면 (처음 한 번)
 		var tip := FirstTimeTip.attach(hud, func() -> bool: return m.tutorial_director != null and m.tutorial_director.running())  # 처음 한 번 뜨는 안내 띠
 		var banner := m.get_node_or_null(^"HUD/BossBanner") as BossBanner
 		if banner:

@@ -13,7 +13,6 @@ func _run() -> void:
 	var hero := StringName(a[2]) if a.size() > 2 else &"sejong"
 	GameSettings.settings_path = "user://ally_refill_bar_%d.cfg" % OS.get_process_id()
 	ShotStage.skip_menus(stage, hero)
-	GameSettings.skill_button_enabled = false
 	paused = false
 	var sv := SubViewport.new()
 	sv.size = Vector2i(720, 1280)

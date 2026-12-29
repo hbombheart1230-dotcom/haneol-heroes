@@ -90,7 +90,6 @@ static func make(id: String, sv: Node) -> Control:
 	if id == "coach":
 		var c := CoachScreen.new()
 		add_full(sv, c)
-		c.button_enabled = false
 		_unpaused(sv, func() -> void: c.open())
 		return c
 	return _intro(id.trim_prefix("intro:"), sv)

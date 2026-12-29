@@ -15,7 +15,6 @@ static func test_path() -> String:
 const SECTION := "controls"
 
 ## 스킬 버튼 표시·사용. 기본은 끔 (한 손 제스처가 기본 조작).
-static var skill_button_enabled: bool = false
 ## 내닫기 감도·기 모으기 시작 단계 (0 둔감, 1 보통 … 4 가장 민감 = 설정의 1~5번 단추 — 값은 InputSensitivity, 저장, 처음엔 보통).
 static var dash_sense: int = 1
 static var charge_start: int = 1
@@ -206,7 +205,6 @@ static func load_settings(path: String = "") -> void:
 		DifficultyUnlock.ensure_opened(level_cleared)  # 새 저장은 옛 저장이 아니다
 		return
 	SaveMigration.migrate(cfg)  # 옛 저장(버전 칸 없음 = 0)을 지금 모양으로 (저장 때 버전이 파일에 적힌다)
-	skill_button_enabled = bool(cfg.get_value(SECTION, "skill_button_enabled", skill_button_enabled))
 	dash_sense = int(cfg.get_value(SECTION, "dash_sense", 1))
 	charge_start = int(cfg.get_value(SECTION, "charge_start", 1))
 	sfx_volume = clampf(float(cfg.get_value("sound", "sfx_volume", sfx_volume)), 0.0, 1.0)
@@ -305,7 +303,6 @@ static func save_settings(path: String = "") -> Error:
 		return ERR_FILE_CANT_READ
 	var cfg: ConfigFile = SafeConfig.read(path)[0]  # 다른 항목 보존 (없으면 빈 것, 깨졌으면 백업)
 	SaveMigration.migrate(cfg, true)  # 버전 칸·쓴 판을 적는다 (더 새 저장이면 버전은 그대로 둠)
-	cfg.set_value(SECTION, "skill_button_enabled", skill_button_enabled)
 	cfg.set_value(SECTION, "dash_sense", dash_sense)
 	cfg.set_value(SECTION, "charge_start", charge_start)
 	cfg.set_value("sound", "sfx_volume", sfx_volume)
