@@ -30,6 +30,7 @@ var _st := 0.0
 var _side := 1.0
 var _tap := 0.0
 var _countered := false
+var _counter := OS.get_environment("HH_BOSS_COUNTER") == "1"  # 되받아치는 기술도 (대장의 기술을 가리므로 보통은 베기만)
 
 
 func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
@@ -83,7 +84,7 @@ func _act(p: Player, b: Enemy, c: SkillCaster) -> void:
 			var free := a.state == EnemyAttack.State.READY and not a.is_chaining()
 			if free:
 				a.hold(0.1)
-			if free and (goal.length() < 24.0 and _st > 0.4 or _st > 2.2):
+			if free and (goal.length() < 70.0 and _st > 0.4 or _st > 1.0):
 				p.set_move_input(Vector2.ZERO)
 				_countered = false
 				_go(Step.WAIT, "다음 %s dist %.0f" % [_pick(b), to.length()])
@@ -107,7 +108,7 @@ func _act(p: Player, b: Enemy, c: SkillCaster) -> void:
 				p.set_move_input(to.normalized().orthogonal() * _side * 0.8 if _st > 0.2 else Vector2.ZERO)
 				return
 			p.set_move_input(to.normalized() if to.length() > 130.0 else Vector2.ZERO)
-			if c.is_counter_open() and not _countered:
+			if _counter and c.is_counter_open() and not _countered:
 				p.facing = to.normalized()
 				c.aim.active = true
 				c.aim.dir = p.facing

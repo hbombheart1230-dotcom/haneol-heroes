@@ -115,19 +115,18 @@ RAW_SHOTS = {
 }
 BOSS = "res://tools/shots/ad_boss.gd"
 _Y, _G, _S, _M = "yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"
-FULL = "tap.3.3.sweep-counter.3.3.sweep"
 RAW_SHOTS.update({
-    # 대장마다 가장 다른 기술 하나. 배 위 대장 셋(와키·구루시마·시마즈)은 게임의 '적장 사냥' 들판에서
-    "R11": ("와키 부채바람", (_Y, "hansan_1592"), "boss 16 6", "HH_BOSS_FIELD=1,HH_SHOT_BUILD=" + FULL),
-    "R12": ("구루시마 쇠사슬 갈고리", (_Y, "myeongnyang_1597"), "boss 16 6", "HH_BOSS_FIELD=1,HH_SHOT_BUILD=" + FULL),
-    "R13": ("시마즈 불판자", (_Y, "noryang_1598"), "boss 16 6", "HH_BOSS_FIELD=1,HH_SHOT_BUILD=" + FULL),
-    "R14": ("갈로한 도끼·올가미", (_G, "manchuria_395"), "boss 16 9", "HH_BOSS_FIELD=0,HH_SHOT_BUILD=" + FULL),
-    "R15": ("오시와케 징", (_G, SILLA), "boss 12 9", "HH_BOSS_FIELD=0,HH_SHOT_BUILD=" + FULL),
-    "R16": ("소다 화약 항아리", (_S, "tsushima_1419"), "boss 14 9", "HH_BOSS_FIELD=0,HH_SHOT_BUILD=" + FULL),
-    "R17": ("이만주 사냥 도약·덫", (_S, "four_garrisons_1443"), "boss 16 9", "HH_BOSS_FIELD=0,HH_SHOT_BUILD=" + FULL),
-    "R18": ("갈다합 도끼", (_S, "gyeongbokgung_1433"), "boss 16 9", "HH_BOSS_FIELD=0,HH_SHOT_BUILD=" + FULL),
-    "R19": ("죽림공 낫 두 번", (_M, "chochungdo2_garden"), "boss 14 9", "HH_BOSS_FIELD=0,HH_SHOT_BUILD=" + FULL),
-    "R20": ("묵포공 도토리 벼락", (_M, "mukpodo_garden"), "boss 16 9", "HH_BOSS_FIELD=0,HH_SHOT_BUILD=" + FULL),
+    # 대장마다 가장 다른 기술 하나. 배 위 대장 셋(와키·구루시마·시마즈)의 자리는 누각 앞 마루로 보이고 배·물이 안 들어온다 ('적장 사냥' 들판은 어둡고 대장이 작아져 안 씀)
+    "R11": ("와키 부채바람", (_Y, "hansan_1592"), "boss 14 13", "HH_BOSS_FIELD=0"),
+    "R12": ("구루시마 쇠사슬 갈고리", (_Y, "myeongnyang_1597"), "boss 14 13", "HH_BOSS_FIELD=0"),
+    "R13": ("시마즈 불판자", (_Y, "noryang_1598"), "boss 14 13", "HH_BOSS_FIELD=0"),
+    "R14": ("갈로한 도끼·올가미", (_Y, "manchuria_395"), "boss 14 13", "HH_BOSS_FIELD=0"),
+    "R15": ("오시와케 징", (_G, SILLA), "boss 14 13", "HH_BOSS_FIELD=0"),
+    "R16": ("소다 화약 항아리", (_S, "tsushima_1419"), "boss 14 13", "HH_BOSS_FIELD=0"),
+    "R17": ("이만주 사냥 도약·덫", (_M, "four_garrisons_1443"), "boss 14 13", "HH_BOSS_FIELD=0"),
+    "R18": ("갈다합 도끼", (_S, "gyeongbokgung_1433"), "boss 14 13", "HH_BOSS_FIELD=0"),
+    "R19": ("죽림공 낫 두 번", (_M, "chochungdo2_garden"), "boss 14 13", "HH_BOSS_FIELD=0"),
+    "R20": ("묵포공 도토리 벼락", (_M, "mukpodo_garden"), "boss 14 13", "HH_BOSS_FIELD=0"),
     "R21": ("광개토 낙뢰가 떼를 침", (_G, SILLA), "waves 9 3", CROWD + "HH_SHOT_BUILD=charge.3.3.focus,HH_SHOT_CAST=charge,HH_SHOT_CAST_EVERY=2.8"),
 })
 # 함께 싸우기 여섯 짝: 한 영웅이 상대의 전장(땅)에 가서 부른다. 부른 영웅이 치는 동안 제 기술도 나간다
