@@ -30,8 +30,8 @@ lum = a.mean(2, keepdims=True)
 a = lum + (a - lum) * 0.82                                   # 조금 바랜 나무
 a = 255.0 * (np.clip(a, 0, 255) / 255.0) ** 1.12             # 어두운 쪽을 더 깊게
 tone = np.array(OLD) / np.maximum(a[solid].mean(0), 1.0)
-a = np.clip(a * (0.6 + 0.4 * tone), 0, 255)
-TIP = np.array((218.0, 190.0, 150.0))                         # 깎은 끝이 하얗게 뜨지 않게 밝은 쪽을 나무색으로 누른다
+a = np.clip(a * (0.4 + 0.6 * tone), 0, 255)
+TIP = np.array((250.0, 226.0, 184.0))                         # 깎은 끝이 하얗게 뜨지 않게 밝은 쪽을 나무색으로 누른다
 a = np.where(a > TIP * 0.6, TIP * (0.6 + 0.4 * (1.0 - np.exp(-(a / TIP - 0.6) / 0.4))), a)
 
 for k, name in enumerate(("rise", "stand", "fall")):
@@ -40,7 +40,7 @@ for k, name in enumerate(("rise", "stand", "fall")):
     body = np.clip(a[y0:y1, x0:x1] * (1.04 - 0.16 * u), 0, 255)  # 전체로도 오른쪽이 그늘
     im = Image.fromarray(np.dstack([body, alpha[y0:y1, x0:x1] * 255.0]).astype(np.uint8), "RGBA")
     w, h = round((x1 - x0) * scale), round((y1 - y0) * scale)
-    im = im.convert("RGBa").resize((w, h), Image.LANCZOS).convert("RGBA")
+    im = im.convert("RGBa").resize((w, h), Image.LANCZOS).convert("RGBA").filter(ImageFilter.UnsharpMask(1.6, 70, 0))  # 작게 줄여도 결이 남게
     cx, high = CELL[0] / 2, h / (FLOOR - TOP)
     rx, ry = w * 0.5 - 6, w * 0.12
     def blob(steps, dx, dy, grow, blur, alpha_k):

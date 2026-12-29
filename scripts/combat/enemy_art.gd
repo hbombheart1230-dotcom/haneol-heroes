@@ -20,7 +20,7 @@ static func draw(e: Enemy) -> void:
 	var rr := r * EnemySprite.look(e)  # 그림자는 그림 크기를 따라 (크기 기준표)
 	var big := clampf((rr - 18.0) / maxf(feel.enemy_shadow_big_radius - 18.0, 1.0), 0.0, 1.0)
 	var boss := e.data != null and e.data.is_boss  # 우두머리는 더 크고 진하게
-	if not EnemyClones.is_decoy(e):  # 분신 가짜는 발밑 그림자 없음 (진짜를 가려낼 단서)
+	if not EnemyClones.is_decoy(e) and id != &"gyeongbok_palisade":  # 분신 가짜는 발밑 그림자 없음 (진짜를 가려낼 단서), 목책은 제 그림에 있다
 		var air := AirLook.shadow(e)  # 뜬 몸: 그림자는 땅에 남아 작고 옅게
 		if RisingRockFx.raised(e) > 0.0:
 			air.y *= 0.2  # 바위에 올라선 몸: 그림자가 받치는 바위를 시커멓게 덮었다 (33)
