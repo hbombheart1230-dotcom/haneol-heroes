@@ -57,13 +57,18 @@ func test_hop_reads_height_and_lands_pressed() -> void:
 	assert_float(JumpLook.height(e)).is_equal_approx(b.beh.hop_height, 0.5)
 	assert_float(e.air_k).is_greater(0.95)
 	assert_float(JumpLook.press(e)).is_equal(0.0)
+	var high := JumpLook.ink(e, 0.26)
+	assert_float(high).is_greater(0.3)  # 꼭대기에서도 밝은 바닥에서 보인다
 	assert_vector(e.global_position).is_equal(at)
 	b.tick_hop(b.beh.hop_time, Vector2.DOWN, false)
 	EnemySprite.pose(e, 0.0)
 	assert_float(e.air_k).is_equal(0.0)
 	assert_float(JumpLook.press(e)).is_greater(0.9)
+	assert_float(JumpLook.ink(e, 0.26)).is_greater(high)  # 닿는 틀에 가장 진함
 	b.tick_hop(LeapFeelData.default().land_time + 0.01, Vector2.DOWN, false)
 	assert_float(JumpLook.press(e)).is_equal(0.0)
+	EnemySprite.pose(e, 0.0)
+	assert_float(JumpLook.ink(e, 0.26)).is_equal_approx(0.26, 0.001)  # 다시 서 있는 그림자
 
 
 ## 몸이 커져도 발은 뜬 높이만큼만 오른다 (커진 몫만큼 아래로 삐져나오지 않게).

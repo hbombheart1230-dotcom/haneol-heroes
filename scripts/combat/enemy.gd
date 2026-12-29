@@ -39,6 +39,7 @@ var wave_number: int = 0
 @onready var health: Health = $Health
 
 var _flash: float = 0.0
+var air_on: float = 0.0  # 뜬 몸 그림자 진하기를 쓰는 몫 (JumpLook.ink)
 var air_k: float = 0.0  # 마지막으로 그린 뜬 높이 몫 (JumpLook: 땅 그림자)
 var sprite_lively: bool = true  # 처음 걸음은 늘 고른다. 지난 걸음에 그림을 매 걸음 골라야 했나 (EnemySprite.tick)
 var sprite_state: int = 0  # 그림을 마지막으로 고른 때의 공격 상태

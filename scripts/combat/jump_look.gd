@@ -43,8 +43,16 @@ static func squash(e: Enemy) -> Vector2:
 	return Vector2.ONE.lerp(LeapFeelData.default().press_squash, press(e))
 
 
-## 높이가 눈에 띄게 바뀌면 그림자를 다시 그린다 (적은 맞을 때만 다시 그려, 뛰어도 그림자가 그대로였다).
-static func track(e: Enemy, k: float) -> void:
-	if absf(k - e.air_k) >= STEP or (k == 0.0 and e.air_k != 0.0):
+## 땅 그림자 진하기: 서 있을 때 값(base)에서, 뜬 동안은 air_ink(닿을 때 가장 진함)부터 높이만큼 옅어진 값으로.
+static func ink(e: Enemy, base: float) -> float:
+	return lerpf(base, maxf(base, LeapFeelData.default().air_ink) * shadow(e.air_k).y, e.air_on)
+
+
+## 그림자가 눈에 띄게 바뀌면 다시 그린다 (적은 맞을 때만 다시 그려, 뛰어도 그림자가 그대로였다). 걸음마다 통통은 진하기를 안 바꾼다 (깜빡임).
+static func track(e: Enemy, k: float, px: float) -> void:
+	var landed := e.brain.hop_landed() / maxf(LeapFeelData.default().land_time, 0.001) if e.brain else INF
+	var on := maxf(clampf(rise(px - StepHop.lift(e)) * 6.0, 0.0, 1.0), clampf(1.0 - landed, 0.0, 1.0))
+	if absf(k - e.air_k) >= STEP or absf(on - e.air_on) >= 0.1 or (k == 0.0 and e.air_k != 0.0) or (on == 0.0 and e.air_on != 0.0):
 		e.air_k = k
+		e.air_on = on
 		e.queue_redraw()

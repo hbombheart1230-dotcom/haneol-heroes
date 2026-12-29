@@ -237,7 +237,7 @@ func _draw() -> void:
 	var jump := style == EnemyAttackData.LeapStyle.JUMP
 	var k := 1.0 if jump else 0.5 + 0.5 * sin(_t * TAU * 2.2)  # 뛴 몸의 그림자는 높이만 따라 바뀐다
 	var r := radius * (0.9 + 0.12 * k) * grow_k(enemy)
-	draw_set_transform(Vector2(0.0, enemy.body_radius * 0.7) if jump else Vector2.ZERO, 0.0, Vector2(1.0, 0.55))  # 납작한 그림자 (붓 그림만, 기본 도형 금지 12-02)
+	draw_set_transform(Vector2(0.0, enemy.body_radius * 0.7) if jump and enemy.attack.data.leap_shadow_grow <= 0.0 else Vector2.ZERO, 0.0, Vector2(1.0, 0.55))  # 납작한 그림자 (붓 그림만, 기본 도형 금지 12-02)
 	InkPaint.wash(self, Vector2.ZERO, r, Color(color, color.a * (0.7 + 0.3 * k) * (JumpLook.shadow(JumpLook.rise(lift(enemy))).y if jump else 1.0)))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	if style == EnemyAttackData.LeapStyle.BURROW:  # 땅 밑: 솟은 흙 둔덕 — 끊긴 붓 획 셋 (온 고리는 매끈한 원으로 읽힘, 그림 검사 46850370632)
