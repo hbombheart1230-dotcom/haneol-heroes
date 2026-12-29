@@ -32,7 +32,7 @@ static func frame(e: Enemy, to: Vector2) -> void:
 	if GameTime.clock.is_valid() or fb == null or fb.camera == null or fb.camera.get_node_or_null(GiantFrame.NODE):
 		return
 	var cam := fb.camera
-	var view := CameraView.shown_rect(cam.get_viewport())
+	var view := CameraView.rect(cam.get_viewport())
 	if not view.has_area():
 		return
 	var r := e.body_radius * e.size_mult

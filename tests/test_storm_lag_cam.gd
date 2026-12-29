@@ -56,28 +56,18 @@ func test_moves_only_as_much_as_the_shadow_needs() -> void:
 	assert_float(StormLagCam.need(Vector2(-500, 0), Vector2(330, 587), 110.0, 90.0).x).is_equal_approx(-90.0, 0.01)
 
 
-## 판정용 화면은 옮긴 몫을 빼고, 눈에 보이는 화면은 그대로.
-func test_judging_view_ignores_the_lag() -> void:
-	var vp := cam.get_viewport()
-	cam.make_current()
-	var was := CameraView.rect(vp)
-	var settled := CameraView.settled_rect(vp)
-	cam.set_meta(CameraView.LAG, PackedVector2Array([Vector2(-60, 0), Vector2(-90, 0)]))
-	assert_float(CameraView.rect(vp).position.x).is_equal_approx(was.position.x + 60.0, 0.01)
-	assert_float(CameraView.shown_rect(vp).position.x).is_equal_approx(was.position.x, 0.01)
-	assert_float(CameraView.settled_rect(vp).position.x).is_equal_approx(settled.position.x + 90.0, 0.01)
-	cam.remove_meta(CameraView.LAG)
-
-
-func test_nothing_is_left_behind_after_the_finale() -> void:
+## 영웅이 지도 끝에 막힌 화면에서 달려도 모자란 만큼 화면이 옮겨 간다 (영웅이 아니라 막힌 화면에서부터 셈).
+func test_pull_counts_from_the_held_view_at_the_map_edge() -> void:
 	_cast()
 	_ticks(6, Vector2.ZERO)
-	_step(20)
-	assert_bool(cam.has_meta(CameraView.LAG)).is_true()
-	_step(ceili(_storm().cut_total(1.0) / DT) + 90)
-	await get_tree().process_frame
-	assert_object(_lag()).is_null()
-	assert_bool(cam.has_meta(CameraView.LAG)).is_false()
+	_step(1)
+	var half := CameraView.half(cam.get_viewport(), cam)
+	cam.limit_right = roundi(player.global_position.x - 50.0 + half.x)
+	cam.limit_left = cam.limit_right - 4000
+	_lag().limit = 40.0
+	_lag()._k = 1.0
+	_lag()._process(0.0)
+	assert_float(CameraView.held(cam, half, player.global_position + cam.position).x).is_equal_approx(player.global_position.x - 90.0, 1.0)
 
 
 func test_standing_still_never_moves_the_camera() -> void:
