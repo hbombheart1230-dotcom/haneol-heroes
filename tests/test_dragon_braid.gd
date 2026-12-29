@@ -119,16 +119,15 @@ func test_heads_part_only_in_the_last_quarter() -> void:
 				assert_float(absf(fx.strand_at(i, p).length() - fx.strand_at(k, p).length())).is_less(fx.head_px().y * 4.0)  # 12-27: 날아가는 동안도 머리가 엇갈려 벌어진다 (tight 2.4)
 
 
-## 머리가 적 위로 올라오는 것은 0.16초까지 (12-27: 0.1 → 0.16, 맞은 줄기 위로). 마지막으로 문 뒤 0.47초에 다 마른다 (12-29 사용자 "확 꺼지지않게": 0.26 → 0.47, 그 가운데 0.17초는 머리가 온전), 그때까지 목이 붙어 있다.
+## 머리가 적 위로 올라오는 것은 0.16초까지 (12-27: 0.1 → 0.16, 맞은 줄기 위로). 마지막으로 문 뒤 0.42초에 다 사라지고 (12-29 사라지는 것만 천천히: 0.26 → 0.42), 그때까지 목이 붙어 있다.
 func test_short_and_gone_after_the_bite() -> void:
 	for beats in [2, 3, 4, 5]:
 		var fx := _fx(beats)
 		assert_float(fx.braid.over_before + fx.braid.over_after).is_less_equal(0.1601)
-		assert_float(fx.life()).is_less(0.7)
-		assert_float(fx.life() - fx.last_bite()).is_less_equal(0.4701)
+		assert_float(fx.life()).is_less(0.65)
+		assert_float(fx.life() - fx.last_bite()).is_less_equal(0.4201)
 		var h := fx.end_of(0)
-		fx._t = fx.life()
-		var neck := (h - fx.tail_p(0, h, fx.tail_t())) * fx.run_px()  # 잘린 머리만 뜨지 않게: 갈기(그림의 45%) 뒤로 머리 절반 길이의 목
+		var neck := (h - fx.tail_p(0, h, fx.art_life())) * fx.run_px()  # 잘린 머리만 뜨지 않게: 갈기(그림의 45%) 뒤로 머리 절반 길이의 목
 		assert_float(neck - fx.head_px().x * fx.data.head_neck).is_greater_equal(fx.head_px().x * 0.5)
 
 
@@ -224,12 +223,12 @@ func test_skin_repeats_only_the_solid_part() -> void:
 			assert_float(u).is_less_equal(InkDragonFx.SKIN_HIGH + 0.001)
 
 
-## 부서지는 용: 문 뒤 몸도 머리도 바깥으로만, 넓힌 만큼까지 burst_time에 터져 나가고 burst_stay만큼 더 머물다 끝난다. 물기 전에는 꽈배기 그대로.
+## 부서지는 용: 문 뒤 몸도 머리도 바깥으로만, 넓힌 만큼까지 burst_time에 터져 나가고, 갈라지는 것만 조금 더 이어진다. 물기 전에는 꽈배기 그대로.
 func test_burst_goes_out_with_heads_on() -> void:
 	var fx := _fx(4)
 	fx.all_at_once = true
 	fx.burst_px = 50.0
-	assert_float(fx.life() - fx.last_bite()).is_equal_approx(fx.braid.burst_time + fx.braid.burst_stay, 0.001)
+	assert_float(fx.art_life() - fx.last_bite()).is_equal_approx(fx.braid.burst_time, 0.001)
 	fx._t = fx.last_bite()
 	assert_float(fx.burst_at(0, 1.0)).is_equal(0.0)
 	fx._t = fx.last_bite() + fx.braid.burst_time  # 맞는 때를 재는 시간 안에 다 나갔다
@@ -239,54 +238,31 @@ func test_burst_goes_out_with_heads_on() -> void:
 			assert_float(fx.burst_at(i, k / 18.0)).is_between(50.0 * fx.braid.burst_near - 0.01, 50.01)
 
 
-## 12-29 사용자 "해룡참 사라질때 확 꺼지지않게", "머리부터 꼬리로 스륵 사임당식": 문 머리가 또렷이 보인 뒤 머리 → 몸 → 꼬리로 마른다. 꼬리는 걷히지 않는다.
-func test_dries_from_the_head_to_the_tail() -> void:
-	var lone := InkDragonFx.new()
+## 12-29 사용자 "이전거로 사라지는 속도만 조금 늘려주면": 문 때까지는 그대로, 그 뒤 그림의 시간만 느리다 (꼬리 1.3배, 마지막에 흩어지는 것 0.09 → 0.2초).
+func test_only_the_leaving_is_slower() -> void:
+	var lone: InkDragonFx = auto_free(InkDragonFx.new())
 	lone.data = YiFinisherFrame.get_default().clean_dragon
 	lone.edge_fit = true
 	var bitten := _fx(4)
 	bitten.hit_at = 0.4
 	bitten.line = PackedVector2Array([Vector2.ZERO, Vector2(50, 0), Vector2(100, 0)])
-	for c: Array in [[lone, lone.data.sweep_time], [_fx(2), _fx(2).last_bite()], [_fx(4), _fx(4).last_bite()], [_fx(5), _fx(5).last_bite()], [bitten, 0.4]]:
-		var fx: InkDragonFx = c[0]
-		assert_float(fx.dry_from() - float(c[1])).is_greater_equal(0.1699)  # 전에 머리가 온전히 보이던 시간보다 짧지 않게
-		assert_float(fx.life() - fx.dry_from()).is_between(0.29, 0.4)
-		fx._t = fx.dry_from()
-		assert_float(fx.ink_left(1.0)).is_equal_approx(1.0, 0.001)
-		assert_float(fx.head_left(1.0)).is_equal_approx(1.0, 0.001)
-		fx._t = fx.dry_from() + fx.data.dry_head * 0.5
-		assert_float(fx.head_left(1.0)).is_less(fx.head_left(0.0))
-		assert_float(fx.ink_left(0.0)).is_equal(1.0)
-		fx._t = lerpf(fx.dry_from(), fx.life(), 0.6)
-		assert_float(fx.head_left(0.0)).is_equal(0.0)
-		assert_float(fx.ink_left(1.0)).is_equal(0.0)
-		assert_float(fx.ink_left(0.5)).is_less(fx.ink_left(0.0))
-		assert_float(fx.ink_left(0.0)).is_equal(1.0)
+	var torn := _fx(5)
+	torn.burst_px = 50.0
+	for fx: InkDragonFx in [lone, _fx(2), _fx(4), _fx(5), bitten, torn]:
+		var bite := fx.bite_t()
+		var shrink := fx.art_life() - bite - 0.09
+		assert_float(fx.life() - bite).is_equal_approx(shrink * 1.3 + 0.198, 0.001)
+		for t in [bite * 0.5, bite]:
+			fx._t = t
+			assert_float(fx.art_t()).is_equal_approx(t, 0.0001)
+		fx._t = bite + shrink * 1.3
+		assert_float(fx.art_t()).is_equal_approx(bite + shrink, 0.0001)
 		fx._t = fx.life()
-		assert_float(fx.ink_left(0.0)).is_equal_approx(0.0, 0.001)
-	var f := _fx(4)
-	var h := f.end_of(0)
-	f._t = f.last_bite()
-	var tail := f.tail_p(0, h, f.tail_t())
-	f._t = f.life()
-	assert_float(f.tail_p(0, h, f.tail_t())).is_equal(tail)
-	assert_int(f.layer_z(f.last_bite() - 0.01)).is_equal(5)  # 문 뒤 몸은 적·영웅 아래 층, 머리는 다 마를 때까지 적 위
-	assert_int(f.layer_z(f.last_bite() + 0.01)).is_equal(0)
-	for i in f.n:
-		assert_bool(f.over(i, f.last_bite() + 0.01)).is_true()
-		assert_bool(f.over(i, f.head_gone() - 0.01)).is_true()
-		assert_bool(f.over(i, f.head_gone() + 0.01)).is_false()
+		assert_float(fx.art_t()).is_equal_approx(fx.art_life(), 0.0001)
+	torn._t = torn.last_bite() + torn.braid.burst_time  # 터져 나가는 것은 맞는 때와 같이 (느려지지 않는다)
+	assert_float(torn.burst_at(0, 1.0)).is_equal_approx(50.0, 0.01)
 	lone.lift(24, 0.09, 0.25)
-	assert_bool(lone.over(0, lone.head_gone() - 0.01)).is_true()
-	assert_bool(lone.over(0, lone.head_gone() + 0.01)).is_false()
-	lone.free()
-	f.burst_px = 50.0
-	assert_float(f.dry_from()).is_between(f.last_bite(), f.life() - 0.1)
-	assert_int(f.layer_z(f.dry_from() + 0.01)).is_equal(5)
-	f._t = f.head_gone()  # 짧게 마르는 부서지는 용도 목이 먼저 사라져 머리만 뜨지 않는다
-	assert_float(f.head_left(0.0)).is_equal_approx(0.0, 0.001)
-	f._t = f.dry_from() + (f.head_gone() - f.dry_from()) * 0.5
-	assert_float(f.ink_left(0.85)).is_greater(0.3)
+	assert_bool(lone.over(0, lone.life() - 0.01)).is_true()  # 사라지기 전에 대장 뒤로 숨지 않는다
 
 
 ## 넓게 = 두께: 46 → 84px (12-27), 큰 용의 바깥 끝은 장마다 닿는 끝에 맞고, 비늘은 굵기에 맞춰 되풀이된다.
@@ -392,7 +368,6 @@ func test_head_quad_is_not_transformed_twice() -> void:
 func test_body_is_not_buried_under_the_floor_while_circling() -> void:
 	var f := YiDragonBraid.new()
 	f.braid = YiBraidData.new()
-	f.data = YiFinisherFrame.get_default().clean_dragon
 	assert_bool(f.layer_z(0.05) >= 0).is_true()
 	assert_bool(f.layer_z(0.05) < 5).is_true()
 	assert_int(f.layer_z(f.braid.behind_s + 0.01)).is_equal(5)

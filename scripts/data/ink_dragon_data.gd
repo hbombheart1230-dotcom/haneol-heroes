@@ -43,16 +43,14 @@ extends Resource
 @export var coil_turn: float = 0.0
 
 @export_group("박자 (게임 시간)")
-## 머리가 부채 한쪽 끝에서 다른 끝까지 지나가는 시간 = 판정 차례 (부채 wave_time 대신). 그 뒤 꼬리가 빠지고 fade_time에 옅어진다 (dry_time이 있으면 꼬리는 머물고 머리부터 마른다).
+## 머리가 부채 한쪽 끝에서 다른 끝까지 지나가는 시간 = 판정 차례 (부채 wave_time 대신). 그 뒤 꼬리가 빠지고 fade_time에 옅어진다.
 @export var sweep_time: float = 0.34
 @export var fade_time: float = 0.08
-## 문 뒤 마름 (37, 사용자 12-29 "확 꺼지지않게", "머리부터 꼬리로 스륵 사임당식"): 0보다 크면 다 휘감고 dry_hold초 또렷이 머문 뒤,
-## 이 초 동안 머리 → 목 → 몸 → 꼬리로 붓이 마르듯 걷힌다 (fade_time의 옅어짐 대신, 머리가 다 마르면 남은 몸은 적 아래 층).
-## dry_head = 머리가 주둥이부터 다 마르는 초, dry_band = 마르는 띠의 길이 (길 몫). tint는 흰색이어야 한다.
-@export var dry_time: float = 0.0
-@export var dry_hold: float = 0.17
-@export var dry_head: float = 0.12
-@export var dry_band: float = 0.5
+## 다 휘감고 문 뒤에만 그림의 시간이 느려진다 (37, 사용자 12-29 "이전거로 사라지는 속도만 조금 늘려주면"): 모습은 그대로, 사라지는 데 걸리는 시간만 길다.
+## after_slow = 꼬리부터 줄어드는 동안의 배, end_slow = 마지막 end_span초(느려지기 전 시간)에 머리가 흩어지는 동안의 배. 1 = 그대로.
+@export var after_slow: float = 1.0
+@export var end_slow: float = 1.0
+@export var end_span: float = 0.09
 
 @export_group("새 판")
 ## 있으면 이 그림판으로 그린다 (손그림 해룡, 12-17 '순신 효과'). 길·박자는 이 판 것 그대로 써야 판정이 같다.
