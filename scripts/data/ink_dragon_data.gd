@@ -46,6 +46,11 @@ extends Resource
 ## 머리가 부채 한쪽 끝에서 다른 끝까지 지나가는 시간 = 판정 차례 (부채 wave_time 대신). 그 뒤 꼬리가 빠지고 fade_time에 옅어진다.
 @export var sweep_time: float = 0.34
 @export var fade_time: float = 0.08
+## 문 뒤 마름 (37, 사용자 12-29 "해룡참 사라질때 확 꺼지지않게"): 0보다 크면 다 휘감은 뒤 이 초 동안 꼬리부터 머리 쪽으로 붓이 마르듯 걷힌다
+## (fade_time의 옅어짐 대신, 그동안 몸은 적 아래 층). 맨 끝 dry_head초에 머리와 목이 갈라진다. dry_band = 마르는 띠의 길이 (길 몫). tint는 흰색이어야 한다.
+@export var dry_time: float = 0.0
+@export var dry_head: float = 0.1
+@export var dry_band: float = 0.4
 
 @export_group("새 판")
 ## 있으면 이 그림판으로 그린다 (손그림 해룡, 12-17 '순신 효과'). 길·박자는 이 판 것 그대로 써야 판정이 같다.

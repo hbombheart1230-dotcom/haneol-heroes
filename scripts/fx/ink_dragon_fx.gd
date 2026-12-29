@@ -11,6 +11,7 @@ const SKIN_RUN := 4.2
 ## 되짚는 사이 (그림의 두 끝은 반투명해 바닥이 비쳐 잿빛 비늘이 된다: 불투명한 비늘만 되풀이).
 const SKIN_LOW := 0.2
 const SKIN_HIGH := 0.885
+const END_RUN := 0.11  ## 마르는 용: 부채 끝을 지난 길은 머리가 조금 나가는 만큼만 (비늘이 몸 길이만큼 미끄러지지 않게)
 const SKIN_HEAD := 0.94  ## 머리에 닿는 자리 (그림 맨 끝은 흩어진 물결이라 목이 끊겨 보인다)
 
 var data: InkDragonData
@@ -82,6 +83,10 @@ func _process(delta: float) -> void:
 		(material as ShaderMaterial).set_shader_parameter("reveal", 1.0)
 	elif swell_in > 0.0 and material is ShaderMaterial:  # 사임당식: 몸이 꼬리부터 brush_draw초 동안 칠해짐 (정리판 0.08초)
 		(material as ShaderMaterial).set_shader_parameter("reveal", StrokeReveal.progress(_t, swell_in))
+	if dries():
+		dry_look()
+		if _t >= dry_from() and Feedback.instance:  # 마르는 동안은 적 아래 층
+			z_index = Feedback.instance.feel.skill_art_z
 	queue_redraw()
 	if _over:
 		_over.queue_redraw()
@@ -104,7 +109,40 @@ func over(_i: int, t: float) -> bool:
 	return _over != null and t >= _over_from and t < _over_to
 
 
+## 문 뒤 꼬리부터 마르는 용인가 (부서지는 용만 아니다).
+func dries() -> bool:
+	return data.dry_time > 0.0
+
+
+## 마르기 시작하는 때(초): 다 휘감아 문 때.
+func dry_from() -> float:
+	return data.sweep_time
+
+
+## 몸 자리 v(꼬리 0 ~ 머리 1)에 남은 먹 (1 = 온전, 0 = 다 마름): 마른 자리가 꼬리에서 머리 쪽으로 간다.
+func ink_left(v: float) -> float:
+	var run := maxf(life() - dry_from() - data.dry_head, 0.001)
+	return clampf((v - clampf((_t - dry_from()) / run, 0.0, 1.0)) / maxf(data.dry_band, 0.001) + 1.0, 0.0, 1.0)
+
+
+## 마름을 셰이더에: 몸은 자리마다(정점 파랑 몫 = ink_left), 머리와 목은 맨 끝 dry_head초에 함께.
+func dry_look() -> void:
+	var m := material as ShaderMaterial
+	if m == null:
+		return
+	m.set_shader_parameter("path_dry", 1.0)
+	m.set_shader_parameter("left_all", clampf((life() - _t) / maxf(data.dry_head, 0.001), 0.0, 1.0))
+	m.set_shader_parameter("erode", 0.0)
+
+
+## col에 남은 먹을 싣는다 (셰이더 path_dry가 파랑을 되돌린다).
+static func inked(col: Color, left: float) -> Color:
+	return Color(col.r, col.g, col.b * left, col.a)
+
+
 func life() -> float:
+	if data.dry_time > 0.0:
+		return data.sweep_time + data.dry_time + linger
 	if edge_fit:  # 짙은 채로 오래 남지 않게: 끝에서 문 뒤 꼬리부터 바로 마른다 (31이 옅어져 안 보이던 때와 같게)
 		return data.sweep_time * 1.6 + 0.08 + linger
 	return data.sweep_time * (1.0 + data.body_len) + data.fade_time + linger
@@ -166,6 +204,8 @@ func point(p: float) -> Vector2:
 
 func _alpha() -> float:
 	var fade_in := minf(_t / 0.04, 1.0)
+	if dries():
+		return data.tint.a * fade_in
 	if edge_fit:  # 옅어지면 잿빛이 된다 (메인 12-26): 끝까지 짙게, 꼬리부터 마르는 것(StrokeReveal)으로만 사라진다
 		return data.tint.a * fade_in * clampf((life() - _t) / 0.05, 0.0, 1.0)
 	var end := data.sweep_time * (1.0 + data.body_len)
@@ -178,7 +218,10 @@ func _draw() -> void:
 	var h := minf(head_p(), 1.0 + data.body_len)
 	var hb := body_p()
 	var span := minf(data.body_len, body_keep) if body_keep > 0.0 else data.body_len
-	var tail := maxf(hb - span, 0.0)
+	var dry := dries()
+	var tail := maxf((minf(hb, 1.0) if dry else hb) - span, 0.0)  # 마르는 용: 꼬리는 그은 자리에 머물러 마른다
+	var end_k := END_RUN if dry else 1.0  # 부채 끝을 지난 길의 비늘 길이 몫
+	var far := minf(hb, 1.0) + maxf(hb - 1.0, 0.0) * end_k
 	var col := Color(data.tint, _alpha())
 	if hb > tail + 0.001:
 		var pts := PackedVector2Array()
@@ -187,22 +230,24 @@ func _draw() -> void:
 		var idx := PackedInt32Array()
 		var segs := SEGS * 2 if edge_fit else SEGS  # 그림을 되짚는 자리가 한 칸 안에서 늘어나 보이지 않게
 		for i in segs + 1:
-			var q := lerpf(tail, hb, float(i) / segs)
+			var run := lerpf(tail, far, float(i) / segs)
+			var q := run if run <= 1.0 else 1.0 + (run - 1.0) / end_k
 			var at := point(q)
 			var tan := (point(q + 0.01) - point(q - 0.01)).normalized()
 			var n := Vector2(-tan.y, tan.x) * side
-			var u := 1.0 - (hb - q) / maxf(span, 0.001)  # 머리 쪽 = 띠 그림의 큰 물마루
+			var u := 1.0 - ((minf(hb, 1.0) if dry else hb) - q) / maxf(span, 0.001)  # 머리 쪽 = 띠 그림의 큰 물마루
 			var w := data.body_width * _size() * (0.5 + 0.5 * clampf(u, 0.0, 1.0))
 			if edge_fit:
 				w *= lerpf(0.25, 1.0, minf(float(i) / segs * 5.0, 1.0))  # 꼬리 끝은 뾰족하게
 			pts.append(at - n * w * 0.5)
 			pts.append(at + n * w * 0.5)
 			var px := half * 2.0 * mid()  # 길 비율 1의 길이
-			var su := skin_u((hb - q) * px, data.body_width * _size(), (hb - tail) * px / segs) if edge_fit else u
+			var su := skin_u((far - run) * px, data.body_width * _size(), (far - tail) * px / segs) if edge_fit else u
 			uvs.append(Vector2(su, 0.0))
 			uvs.append(Vector2(su, 1.0))
-			cols.append(col)
-			cols.append(col)
+			var c := inked(col, ink_left(q)) if dry else col
+			cols.append(c)
+			cols.append(c)
 			if i > 0:
 				var k := i * 2
 				idx.append_array([k - 2, k - 1, k, k - 1, k + 1, k])

@@ -306,6 +306,7 @@ func _fan_cut(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float, dm
 				var kk := clampf((beat_end - delay) / maxf(dd.sweep_time * (1.0 + dd.body_len) + dd.fade_time, 0.01), 0.3, 1.0)
 				dd.sweep_time *= kk
 				dd.fade_time *= kk
+				dd.dry_time *= kk
 			var dr := InkDragonFx.spawn(ctx, dd, center, dir, fan_reach() + ring_edge_px, fan_deg(), vfx_level)
 			YiSwingStroke.brush_node(dr)
 			if dr and look < 1.0:

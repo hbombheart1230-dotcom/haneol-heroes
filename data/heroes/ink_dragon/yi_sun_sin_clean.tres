@@ -24,3 +24,4 @@ head_rim = Color(0.03, 0.05, 0.12, 0.55)
 head_rim_size = 1.08
 sweep_time = 0.15
 fade_time = 0.15
+dry_time = 0.35
