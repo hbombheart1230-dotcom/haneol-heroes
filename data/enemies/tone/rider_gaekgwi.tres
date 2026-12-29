@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1_tone")
 saturation = 1.2
-highlight = 0.08
-lift = 0.03
+highlight = 0.1
+lift = 0.045
 line_px = 0.5
 ink_outline_px = 2.0
