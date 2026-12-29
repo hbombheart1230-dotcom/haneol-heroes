@@ -47,10 +47,12 @@ Play Console에 붙여 넣을 문구와 설문 답변 초안이다. 정책 문�
 - 한산도와 명량, 요동과 경복궁, 초충도 그림 속까지. 영웅마다 전장이 셋입니다.
 - 전장의 끝에는 저마다 다른 기술을 쓰는 대장이 기다립니다. 몸집이 집채만 한 거인도 있습니다.
 - 원정 (전체판): 자기 첫 전장을 이긴 영웅은 다른 영웅의 전장으로 떠날 수 있습니다. 그곳에서는 전장의 주인 영웅을 불러 함께 싸웁니다.
+- 전장마다 다른 아군 지원을 단추로 부릅니다. 학익진을 편 함대부터 그림 속 나비 떼까지 열두 장면입니다.
 
 ■ 판마다 다른 성장
 - 싸우다 경지가 오르면 패 셋 가운데 하나를 골라 기술을 키웁니다.
-- 한 기술의 패를 다 모으면 기술의 모습이 크게 바뀝니다.
+- 한 기술의 패를 다 모으면 변형 둘 중 하나를 골라 기술의 모습을 크게 바꿉니다.
+- 두 기술이 맞물리는 짝패도 있습니다.
 
 ■ 더 싸우고 싶다면
 - 난이도는 보통, 어려움, 지옥 셋입니다. 어려울수록 대장이 더 많은 기술을 씁니다.
@@ -59,10 +61,10 @@ Play Console에 붙여 넣을 문구와 설문 답변 초안이다. 정책 문�
 
 ■ 무료로 할 수 있는 것
 - 순신의 전장 셋과 다른 세 영웅의 첫 전장 (보통 난이도).
-- 순신으로 시작해, 앞 영웅의 첫 전장을 이기면 다음 영웅이 열립니다.
+- 네 영웅 모두 처음부터 고를 수 있습니다.
 
 ■ 전체판 (한 번 구매)
-- 나머지 전장, 원정, 어려움과 지옥 난이도, 끝없는 싸움과 적장 사냥이 풀리고 네 영웅을 바로 고를 수 있습니다.
+- 나머지 전장, 원정, 어려움과 지옥 난이도, 끝없는 싸움과 적장 사냥이 풀립니다.
 - 전장은 앞에서부터 차례로, 어려움과 지옥은 그 전장을 한 단계 아래 난이도로 이기면 열립니다.
 - 광고와 구독이 없습니다.
 
@@ -93,23 +95,25 @@ FOUR HEROES
 TWELVE BATTLEFIELDS, TWELVE WARLORDS
 - From the sea off Hansan Island to the walls of Liaodong, Gyeongbokgung Palace, and inside a painting. Three Battlefields per hero.
 - A warlord waits at the end of each, with a fighting style of his own. Some are giants.
-- Expeditions (full version): once a hero has won their own first Battlefield, they can fight on other heroes' ground, with that hero at their side.
+- Expeditions (full version): once a hero has won their own first Battlefield, they can fight on other heroes' ground, and call that hero in to fight beside them.
+- Each Battlefield has its own ally support to call in: twelve scenes, from a fleet in crane-wing formation to a swarm of painted butterflies.
 
 NO TWO RUNS ALIKE
 - Fight to raise your Mastery, then pick one of three Talismans to power up your Skills.
-- Collect every Talisman for a Skill and it transforms into something new.
+- Collect every Talisman for a Skill and choose which of two new Forms it takes.
+- Pair Talismans link two of your Skills together.
 
 WHEN YOU WANT MORE
 - Normal, Hard and Hell. The higher you go, the more moves the warlords bring.
-- Endless Battle (full version): no healing. Last as long as you can.
+- Endless Battle (full version): waves without end. Last as long as you can.
 - Warlord Hunt (full version): only Captains and Warlords, and more of them at once as you go.
 
 FREE TO PLAY
 - All three of Yi Sun-sin's Battlefields, plus the first Battlefield of each other hero, on Normal difficulty.
-- You start with Yi Sun-sin. Win a hero's first Battlefield to unlock the next hero.
+- All four heroes are yours to pick from the start.
 
 FULL VERSION, ONE PURCHASE
-- Adds the remaining Battlefields, Expeditions, Hard and Hell, Endless Battle and Warlord Hunt. All four heroes are yours to play right away.
+- Adds the remaining Battlefields, Expeditions, Hard and Hell, Endless Battle and Warlord Hunt.
 - Battlefields open in order. Hard and Hell open on a Battlefield once you win it one difficulty below.
 - No ads. No subscription.
 
@@ -118,20 +122,23 @@ Playable in Korean and English.
 A fantasy that reimagines historical figures with respect. It is not a work of history.
 Typeface: Princess Deogon (National Hangeul Museum of Korea)
 
-### 코드에서 확인한 곳 (test/31 aec35921, 2026-12-25)
+### 코드에서 확인한 곳 (test/37 56286136, 2026-12-29)
 
 | 문구 | 근거 |
 |---|---|
 | 무료 전장·난이도, 원정 유료 | `data/monetization/full_unlock_rules.tres` (free_slots, free_difficulty_levels, expedition_free) |
-| 전체판을 사면 네 영웅이 바로 | `scripts/progression/hero_unlock.gd` (bought면 순서 규칙 풀림) |
-| 영웅이 열리는 차례 | `data/progression/hero_unlock_order.tres` (순신 → 광개토 → 사임당 → 세종, 첫 전장을 보통으로) |
+| 네 영웅 처음부터 열림 (32, 사용자 12-27) | `data/progression/hero_unlock_order.tres` (`enabled = false`, 첫 승리 전 순신 카드 안내 `first_hint`) |
 | 어려움·지옥은 한 단계 아래로 이긴 전장부터 | `scripts/progression/difficulty_unlock.gd`, `data/difficulty/hard.tres`·`hell.tres` |
 | 원정은 자기 첫 전장을 이긴 뒤 | `data/campaigns/*.tres` (expedition_needs = 1), `scripts/run/campaign_progress.gd` |
 | 끝없는 싸움·적장 사냥은 전부 전체판 (사용자 12-25) | `data/modes/endless.tres`, `data/modes/hunt.tres` |
 | 한 기술의 패를 다 모으면 큰 변형 | `scripts/run/skill_rows.gd` (넓게·많이 두 줄이 다 차면 바로 다음 손에서 변형 둘 중 하나를 고름, `scripts/run/form_sides.gd`). 정예는 큰 변형을 주지 않고 보통 패 고르기를 준다 (`scripts/game/run_offers.gd`, `data/upgrades/*_major.tres`의 weight = 0) |
+| 짝패 | `scripts/run/pair_cards.gd`, `data/upgrades/*_major.tres`의 `pair` (영웅마다 둘) |
+| 아군 지원 열두 장면 (처음부터 참, 썼으면 대장이 나올 때와 체력이 처음 25% 아래일 때 다시 = 판에 많아야 세 번) | `data/stages/setpieces/*.tres`, `data/combat/ally_call.tres`, `scripts/world/hazards/ally_call_rules.gd` |
+| 원정에서 주인 영웅 부르기 (한 번에 10초) | `data/summon/home_summon.tres` |
+| 끝없는 싸움에 "회복 없음"을 쓰지 않는 까닭 | 사임당의 반격 매화는 여기서도 회복한다 (`data/heroes/shin_saimdang.tres`의 `heal`) |
 | 조작 | `data/tutorial/controls.tres` |
 
-**올리기 전 조건**: test/31에서도 전체판 잠금이 꺼져 있다 (`enabled = false`). 정식 판에서 켜져 있어야 '무료로 할 수 있는 것'이 맞다.
+**올리기 전 조건**: test/37에서도 전체판 잠금이 꺼져 있다 (`enabled = false`). 정식 판에서 켜져 있어야 '무료로 할 수 있는 것'이 맞다.
 
 ### 일회성 상품 `full_unlock`
 
@@ -139,6 +146,10 @@ Typeface: Princess Deogon (National Hangeul Museum of Korea)
 |---|---|---|
 | 한국어 | 전체판 열기 | 한 번 구매로 나머지 전장, 원정, 어려움·지옥 난이도, 끝없는 싸움과 적장 사냥을 엽니다. |
 | English | Full Version | One purchase. Adds the remaining Battlefields, Expeditions, Hard and Hell, Endless Battle and Warlord Hunt. |
+
+## 출시 노트
+
+판마다 `docs/release_notes/<판>_ko.txt`·`<판>_en.txt` (각각 500자 안). `tools/release/play_upload.py --notes`는 한 번에 한 언어(기본 ko-KR)만 넣으므로 영어는 콘솔에서 따로 넣는다.
 
 ## 그래픽
 
