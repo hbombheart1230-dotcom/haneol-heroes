@@ -112,7 +112,7 @@ static func tick(b: ShieldBand, hero: Vector2, way: Vector2, dt: float, moving: 
 	if sp:
 		b.at = sp.bounded(b.at)
 	if DATA.wall_keep > 0.0:
-		_keep_out(b, MetaRef.valid(lead.target) as Player, dt)
+		_keep_out(b, MetaRef.valid(sp.target if sp else lead.target) as Player, dt)  # 풀숲에 숨은 영웅도 방패를 지나가지는 못한다
 
 
 ## 벽에 서서 버티는 방패인가 (무너지지 않은 앞줄).

@@ -340,3 +340,26 @@ func test_an_empty_place_does_not_push_and_a_skill_from_the_side_breaks() -> voi
 	ShieldBlock.on_hit(end, now)
 	BossSkillBreak.clear(end)
 	assert_bool(ShieldGrunt.is_down(end, now)).is_true()
+
+
+## 영웅이 풀숲에 숨어 적이 미끼를 겨눠도 (GrassHide) 벽은 풀리지 않고, 기술은 그대로 무너뜨린다.
+func test_the_wall_holds_while_the_hero_hides_in_the_grass() -> void:
+	var g := _crew(4)
+	_step(g, 2.6)
+	var b := _wall(g)
+	var decoy := auto_free(Node2D.new()) as Node2D
+	add_child(decoy)
+	for e: Enemy in g:
+		e.target = decoy
+	_step(g, 2.0)
+	assert_object(_wall(g)).is_same(b)
+	for i in 3:
+		assert_float(b.shields[i + 1].global_position.distance_to(b.shields[i].global_position)).is_between(40.0, 72.0)
+	var s: Enemy = b.shields[1]
+	ShieldWall.fall(s, now)
+	_step(g, 0.1)
+	assert_int(b.shields.size()).is_equal(3)
+	for e: Enemy in g:
+		e.target = hero
+	_step(g, 0.2)
+	assert_object(_wall([b.shields[0]])).is_same(b)

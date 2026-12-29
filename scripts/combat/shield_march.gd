@@ -148,6 +148,11 @@ static func _run(b: ShieldBand, dt: float, now: float) -> void:
 	for o in b.men.duplicate():
 		if not is_instance_valid(o) or o.health.is_dead() or o.launch.active():
 			b.leave(o)
+	var last := MetaRef.valid(e.target) as Node2D
+	if p == null and last and b.wall and not _boss():  # 영웅이 풀숲에 숨었다 (GrassHide 미끼): 벽은 풀리지 않고 마지막으로 본 쪽을 막고 선다
+		if not _opened(b, last, now):
+			ShieldWall.tick(b, last.global_position, Vector2.ZERO, dt, false, now)
+		return
 	if p == null or p.is_dead() or _boss() or (b.men.is_empty() and not b.wall):
 		b.end(now, DATA.rest)
 		return
@@ -205,7 +210,7 @@ static func _to(b: ShieldBand, phase: Phase, now: float) -> void:
 
 
 ## 방패가 내려갔거나 옆·뒤로 돌아갔나. 하나가 무너지면 남은 방패가 잇고, 다 무너지면 뒤가 흩어진다. true = 이번 틱은 여기까지.
-static func _opened(b: ShieldBand, p: Player, now: float) -> bool:
+static func _opened(b: ShieldBand, p: Node2D, now: float) -> bool:
 	var e := b.shields[0]
 	var near := e  # 벽이면 영웅에게 가장 가까운 방패: 끝부터 하나씩 열린다
 	for s in b.shields:
@@ -287,7 +292,7 @@ static func velocity_of(e: Enemy) -> Vector2:
 	if b == null:
 		return Vector2.ZERO if _boss() and DATA.cap(e) != 0 and ShieldGrunt.active(e) and holding(e, now) else Vector2.INF
 	var p := MetaRef.valid(e.target) as Player
-	if p == null or b.shields.is_empty():
+	if b.shields.is_empty() or (p == null and not (b.wall and MetaRef.valid(e.target))):
 		return Vector2.INF
 	var pace := e.move_speed * e.speed_scale()
 	if b.shields.has(e):
@@ -295,7 +300,7 @@ static func velocity_of(e: Enemy) -> Vector2:
 			return ShieldWall.step(b, e, pace, now)
 		return Vector2.ZERO if b.phase == Phase.PLANT else _way(e, e.global_position, p) * pace * (DATA.gather_pace if b.phase == Phase.GATHER or b.lags else 1.0)
 	if _missed(b, now) > 0.4:  # 방패병이 기절했다 (제 틱이 멎음)
-		b.scatter(p.global_position, now)
+		b.scatter((e.target as Node2D).global_position, now)
 		return Vector2.ZERO
 	var to := spot_of(b, b.men.find(e)) - e.global_position
 	return to.limit_length(1.0) * minf(pace, to.length() / 0.12)
