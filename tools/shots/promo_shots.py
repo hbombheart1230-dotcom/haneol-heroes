@@ -120,6 +120,7 @@ RAW_SHOTS.update({
     "R11": ("와키 부채바람", (_Y, "hansan_1592"), "boss 14 13", "HH_BOSS_FIELD=0"),
     "R12": ("구루시마 쇠사슬 갈고리", (_Y, "myeongnyang_1597"), "boss 14 13", "HH_BOSS_FIELD=0"),
     "R13": ("시마즈 불판자", (_Y, "noryang_1598"), "boss 14 13", "HH_BOSS_FIELD=0"),
+    "R23": ("시마즈 불판자, 적장 사냥의 신라 바닥 (노량 자리는 너무 어두움)", (_Y, "noryang_1598"), "boss 14 9", "HH_BOSS_FIELD=1,HH_BOSS_FLOOR=" + SILLA),
     "R14": ("갈로한 도끼·올가미", (_Y, "manchuria_395"), "boss 14 13", "HH_BOSS_FIELD=0"),
     "R15": ("오시와케 징", (_G, SILLA), "boss 14 13", "HH_BOSS_FIELD=0"),
     "R16": ("소다 화약 항아리", (_S, "tsushima_1419"), "boss 14 13", "HH_BOSS_FIELD=0"),

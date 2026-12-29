@@ -30,6 +30,7 @@ var _st := 0.0
 var _side := 1.0
 var _tap := 0.0
 var _countered := false
+var _floor := OS.get_environment("HH_BOSS_FLOOR")  # 적장 사냥: 어려움으로 오를 때 깔리는 바닥 (그 난이도 첫 대장의 전장 id)
 var _counter := OS.get_environment("HH_BOSS_COUNTER") == "1"  # 되받아치는 기술도 (대장의 기술을 가리므로 보통은 베기만)
 
 
@@ -55,6 +56,9 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 	var b := _boss(m) if m.spawner else null
 	if b:
 		b.health.current = maxi(b.health.current, int(b.health.max * 0.8))
+	if b and not _rec and _floor != "" and FoeHuntFloor.spread(m, {"host": StringName(_floor), "opens": true}):
+		print("[boss] 바닥 %s" % _floor)
+		_floor = ""
 	if not _rec or _done or b == null or b.attack == null:
 		super(m, bot, zh, tally, tap, miss, r)
 		return
@@ -66,6 +70,13 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 	h.current = maxi(h.current, int(h.max * 0.6))
 	_st += 1.0 / 60.0
 	_act(m.player, b, bot.caster)
+
+
+## 대장이 곁에 온 뒤부터 (적장 사냥에서는 화면 밖에서 걸어 들어온다).
+func _start(m: Node) -> void:
+	var b := _boss(m)
+	if b and b.global_position.distance_to(m.player.global_position) < 380.0:
+		super(m)
 
 
 func _go(s: Step, note: String) -> void:
