@@ -185,8 +185,8 @@ static func _hush(p: Player, trauma: float) -> void:
 static func _now() -> Array:
 	if clock.is_valid():
 		return clock.call()
-	if GameTime.clock.is_valid():  # 시뮬: 판 시각
-		return [GameTime.now_ms() / 1000.0, 1.0 / Engine.physics_ticks_per_second]
+	if GameTime.clock.is_valid():  # 시뮬: 판 시각 (한 틱 = 게임 1/60초, 빨리 돌려도)
+		return [GameTime.now_ms() / 1000.0, 1.0 / 60.0]
 	return [FightClock.beat_now(), FightClock.beat_frame()]
 
 
