@@ -7,6 +7,9 @@ const Scenes := preload("res://tools/ui/menu_scenes.gd")
 const Play := preload("res://tools/ui/menu_scenes_play.gd")
 const Check := preload("res://tools/ui/menu_check.gd")
 
+## 글자 크기 기준까지 지키는 화면 (12-29: 다 고치면 모든 화면으로).
+const READABLE: Array[String] = ["stage_", "expedition"]
+
 
 func before_test() -> void:
 	State.begin()
@@ -33,7 +36,10 @@ func _problems(ids: Array[String], lang: String, sizes: Array = State.SIZES.keys
 			var log: Array[Dictionary] = await Check.capture(sv)
 			if log.is_empty():
 				bad["%s: 아무 글도 안 그려짐" % id] = size_name
-			for f in Check.run(log, Vector2(sv.size), Check.has_gear(sv)):
+			var found := Check.run(log, Vector2(sv.size), Check.has_gear(sv))
+			if READABLE.any(func(p: String) -> bool: return id.begins_with(p)):
+				found.append_array(Check.small(log))
+			for f in found:
 				if f["hard"]:
 					var key := "%s | %s | %s | %s" % [f["kind"], id, f["text"], f["detail"]]
 					bad[key] = str(bad.get(key, "")) + " " + size_name

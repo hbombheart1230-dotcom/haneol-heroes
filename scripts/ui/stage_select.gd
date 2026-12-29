@@ -26,7 +26,7 @@ const NEXT_PX := 38
 ## 안내 한 줄의 밑줄이 첫 전장 패 위로 뜨는 높이: 패의 금빛 숨 테두리 (밖으로 14px)에 글 아래쪽이 잘리지 않게 (메인 12-24).
 const HINT_UP := 21.0
 ## 원정 단추 아래 한 줄 글자 크기.
-const SUB_PX := UiStyle.NOTE_PX
+const SUB_PX := UiStyle.BODY_PX
 
 ## 판을 뛸 영웅 (지금 영웅).
 var hero: HeroData

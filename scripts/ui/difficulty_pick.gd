@@ -47,7 +47,7 @@ static func draw(c: CanvasItem, r: Rect2, pressed: bool, hero: HeroData = null, 
 	UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(r.position.x, r.position.y + 65), e.title, 38, ink, r.size.x)
 	var locked := next_locked(hero, owner, progress)
 	if locked == null:
-		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(r.position.x, r.position.y + 95), "눌러서 바꾼다", UiStyle.NOTE_PX,
+		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(r.position.x, r.position.y + 97), "눌러서 바꾼다", UiStyle.BODY_PX,
 			Color(UiStyle.PAPER, 0.7), r.size.x, Color(0, 0, 0, 0.6), 2)
 		return
 	# 단추 위에 자물쇠 + "<단계>: <여는 조건>" 한 줄 (단추 폭보다 길어 위로 띄운다)
@@ -57,7 +57,7 @@ static func draw(c: CanvasItem, r: Rect2, pressed: bool, hero: HeroData = null, 
 	var x := r.end.x - w
 	lock_icon(c, Vector2(x - 16.0, y - 9.0), Color(UiStyle.PAPER, 0.75))
 	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x, y), line, UiStyle.BODY_PX, Color(UiStyle.PAPER, 0.8), -1, Color(0, 0, 0, 0.7), 3)
-	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(r.position.x, r.position.y + 95), "눌러서 바꾼다", UiStyle.NOTE_PX,
+	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(r.position.x, r.position.y + 97), "눌러서 바꾼다", UiStyle.BODY_PX,
 		Color(UiStyle.PAPER, 0.7), r.size.x, Color(0, 0, 0, 0.6), 2)
 
 
