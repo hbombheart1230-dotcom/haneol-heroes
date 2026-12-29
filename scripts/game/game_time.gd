@@ -12,6 +12,7 @@ static var keep_merged := false
 static var _tree: SceneTree
 ## 지금 걸린 멈춤의 배율 (base × 이 값).
 static var _stop_scale: float = 1.0
+static var _stop_tag: StringName = &""
 ## 긴 멈춤(컷인 느림 등) 안에 걸린 더 짧고 더 센 멈춤(히트스톱). 끝나면 긴 멈춤의 배율로 돌아간다.
 static var _inner_until_ms: int = 0
 static var _inner_scale: float = 1.0
@@ -101,13 +102,14 @@ static func _log(applied: float, scale: float, merged: bool, tag: StringName, as
 		trace.pop_front()  # 긴 판에서도 최근 것만
 
 
-## 늦은 회피 봐주기 (LateDodge): 맞기 전에 mark, 봐주면 unstop — 그 사이 걸린 맞은 멈춤을 바로 끊는다. 그 전부터 멈춰 있었으면 그대로 둔다.
+## 늦은 회피 봐주기 (LateDodge): 맞기 전에 mark, 봐주면 unstop — 그 사이 걸린 맞은 멈춤(HurtBeat)만 바로 끊는다.
+## 그 전부터 멈춰 있었거나 다른 멈춤(처치·대장 끝)이 덮었으면 그대로 둔다.
 static func mark() -> Array:
 	return [is_stopped(), _last_end_ms]
 
 
 static func unstop(m: Array) -> void:
-	if m[0] or not is_stopped():
+	if m[0] or not is_stopped() or _stop_tag != &"hero_hurt":
 		return
 	_stop_until_ms = now_ms()
 	_last_end_ms = m[1]
@@ -151,6 +153,7 @@ static func stop(tree: SceneTree, duration: float, scale: float = 0.05, ramp: fl
 			_apply()
 		return
 	_stop_until_ms = until
+	_stop_tag = tag
 	_stop_scale = scale
 	_ramp_ms = int(clampf(ramp, 0.0, duration) * 1000.0)
 	_ease_ms = int(clampf(ease_in, 0.0, maxf(duration - ramp, 0.0)) * 1000.0)

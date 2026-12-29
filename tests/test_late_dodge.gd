@@ -47,6 +47,7 @@ func before_test() -> void:
 
 func after_test() -> void:
 	LateDodge.clock = Callable()
+	GameTime.film_ms = -1
 	HitLog.cur = null
 	GameTime.reset_all()
 	SkillCutin.reset()
@@ -302,3 +303,72 @@ func test_record_line() -> void:
 	assert_str(row["tag"]).is_equal("lived")
 	assert_str(row["enemy"]).is_equal(String(CHASER.id))
 	assert_int(HitRecord.line(row).split(",").size()).is_equal(HitRecord.COLUMNS.size())
+
+
+## 진짜 시계(FightClock)와 진짜 맞는 순간 멈춤으로: 가짜 시계는 멈춤이 걸리는 칸에 시각이 뛰던 것을 못 잡았다.
+func test_real_clock_with_the_real_hit_stop() -> void:
+	var was := Engine.max_fps
+	for fps: int in [60, 30]:
+		Engine.max_fps = fps
+		for lethal: bool in [false, true]:
+			for case: Array in [[0.05, true], [0.1, false]]:
+				before_test()
+				LateDodge.clock = Callable()
+				var fc := FightClock.new()
+				add_child(fc)
+				caster.hit_stop_enabled = true
+				GameTime.film_ms = 1000
+				await _film(4, fps)
+				await get_tree().physics_frame
+				if lethal:
+					player.health.current = 1
+				var hp := player.health.current
+				_strike()
+				assert_bool(GameTime.is_stopped()).is_true()
+				await _film(1 + ceili(float(case[0]) * fps - 0.001), fps)
+				player.apply_contact_damage(0.0, 0)
+				player.request_dash(Vector2.UP)
+				var why := "%dfps %.2f초 죽는 타 %s" % [fps, case[0], lethal]
+				assert_int(evades).override_failure_message(why).is_equal(1 if case[1] else 0)
+				assert_int(deaths).override_failure_message(why).is_equal(1 if lethal and not case[1] else 0)
+				assert_bool(player.health.current == hp).override_failure_message(why).is_equal(case[1])
+				GameTime.film_ms = -1
+				fc.free()
+	Engine.max_fps = was
+
+
+## 그린 칸 n개: 게임 시각을 칸 길이만큼 민다.
+func _film(n: int, fps: int) -> void:
+	for i in n:
+		GameTime.film_ms += roundi(1000.0 / fps)
+		await get_tree().process_frame
+
+
+func test_pause_does_not_eat_or_stretch_the_hand_clock() -> void:
+	add_child(auto_free(FightClock.new()))
+	await _frames(3)
+	var t: float = FightClock.hand()[0]
+	get_tree().paused = true
+	await get_tree().create_timer(0.2).timeout
+	get_tree().paused = false
+	await _frames(1)
+	assert_float(FightClock.hand()[0] - t).is_less(0.12)
+
+
+func test_other_stops_are_not_cut() -> void:
+	var m := GameTime.mark()
+	GameTime.stop_world(get_tree(), 0.06, 0.05, 0.0, false, 0.0, &"hero_hurt")
+	GameTime.stop_world(get_tree(), 0.5, 0.2, 0.0, true, 0.0, &"boss_finale")
+	GameTime.unstop(m)
+	assert_bool(GameTime.is_stopped()).is_true()
+	GameTime.reset_all()
+	m = GameTime.mark()
+	GameTime.stop_world(get_tree(), 0.06, 0.05, 0.0, false, 0.0, &"hero_hurt")
+	GameTime.unstop(m)
+	assert_bool(GameTime.is_stopped()).is_false()
+	assert_float(Engine.time_scale).is_equal(1.0)
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await get_tree().process_frame

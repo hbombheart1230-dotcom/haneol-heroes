@@ -208,9 +208,7 @@ func _contact() -> void:
 	if p and p.global_position.distance_to(boss.global_position) <= boss.body_radius * boss.size_mult + p.body_radius:
 		var prev := HitLog.cur  # 맞은 기록: enemy.gd의 cur 창 밖에서 불리므로 우두머리를 직접 넣는다
 		HitLog.cur = boss
-		p.late.offer = boss  # 예고 있는 몸 돌진: 늦은 회피를 봐준다
 		_hit_done = p.apply_contact_damage(0.0, data.contact_damage, &"attack")
-		p.late.offer = null
 		HitLog.cur = prev
 
 

@@ -2,11 +2,11 @@ class_name LateDodge
 extends RefCounted
 ## 늦은 회피 봐주기 (LateDodgeData, 12-29): 예고 있는 적의 몸 공격에 맞은 뒤 window초 안에 내닫기가 실제로 칸을 쓰면 그 한 대를 되돌리고
 ## 제때 피한 것과 똑같이 친다 (Player.evaded 한 번). 맞은 표시는 늦추지 않고, 봐줄 때 거둔다 (Player.hurt_undone).
-##   때리는 쪽(EnemyAttackHit·BossChaseDash)이 offer에 제 공격을 넣고 때린다 → PlayerHurt.take가 begin
+##   때리는 쪽(EnemyAttackHit)이 offer에 제 공격을 넣고 때린다 → PlayerHurt.take가 begin
 ##   → PlayerDash.request가 can이면 칸을 쓴 뒤 undo, 내닫기가 시작된 뒤 announce. 창이 지나면 tick이 settle.
 ## 죽는 한 대: 체력을 깎는 것 자체를 창 끝까지 미룬다 (쓰러짐 신호·결과·저장은 늘 한 번). 칸이 없으면 미루지 않는다.
 ## 둘레 적 밀어내기(HurtResponse.breathe)·정예 재촉은 창이 지난 뒤에: 맞고 피하는 쪽이 적까지 밀어 더 이로우면 안 된다.
-## 시간은 FightClock.beat_now — 게임이 멈추면 안 흐르고, 맞는 순간 멈춤의 느린 시간에는 안 늘어진다.
+## 시간은 FightClock.hand — 게임이 멈추면 안 흐르고, 맞는 순간 멈춤의 느린 시간에 늘어지지도 뛰지도 않는다.
 
 ## 봐준 한 번: enemy(적 id)·kind·dmg(되돌린 피해)·lived(죽을 뻔함)·age(맞은 뒤 초)·hits(되돌린 대 수).
 signal forgiven(info: Dictionary)
@@ -14,8 +14,8 @@ signal forgiven(info: Dictionary)
 ## 시험용 시계: [지금 초, 한 칸 초]를 주는 함수. 비면 FightClock.
 static var clock: Callable
 
-## 지금 때리는 공격 (EnemyAttack 또는 몸으로 들이받는 우두머리). 봐주지 않는 공격이면 null. 때리는 쪽이 바로 뒤에 비운다.
-var offer: Object = null
+## 지금 때리는 공격. 봐주지 않는 공격이면 null. 때리는 쪽이 바로 뒤에 비운다.
+var offer: EnemyAttack = null
 var _hits: Array[Dictionary] = []
 var _claimed_at := -1.0
 var _said: Array[Dictionary] = []
@@ -49,15 +49,15 @@ func wants(p: Player) -> bool:
 
 ## 맞기 바로 전: 되돌릴 것을 적어 둔다. 반환: 죽는 한 대라 피해를 미뤘으면 true.
 func begin(p: Player, amount: int) -> bool:
-	var a := offer as EnemyAttack
+	var a := offer
 	var hp := p.health.current
 	var dies := amount >= hp
 	var fb := Feedback.instance
 	_hits.append({"at": _now()[0], "hp": hp, "lost": mini(amount, hp), "fatal": amount if dies else 0,
-		"src": weakref(HitLog.cur) if is_instance_valid(HitLog.cur) else null, "a": a, "d": a.data if a else null,
-		"serial": a.windup_serial if a else 0, "big": a != null and a.is_big_hit(),
+		"src": weakref(HitLog.cur) if is_instance_valid(HitLog.cur) else null, "a": a, "d": a.data,
+		"serial": a.windup_serial, "big": a.is_big_hit(),
 		"cd": p._hurt_cd, "total": p._hurt_total, "log": p.hit_log.snap(), "rally": p.rally.snap(), "cc": p.cc_guard.snap(),
-		"beat": p.hurt_beat._last_ms, "trauma": fb.trauma if fb else 0.0, "stop": GameTime.mark()})
+		"beat": p.hurt_beat._last_ms, "trauma": fb.trauma if fb else 0.0, "focus": SfxFocus.left, "stop": GameTime.mark()})
 	return dies
 
 
@@ -83,6 +83,7 @@ func undo(p: Player) -> void:
 	if p.has_meta(HeroKnockRun.PUSH_BOUNCE):
 		p.remove_meta(HeroKnockRun.PUSH_BOUNCE)
 	_hush(p, _said[0]["trauma"])
+	SfxFocus.left = minf(SfxFocus.left, _said[0]["focus"])
 	GameTime.unstop(_said[0]["stop"])
 	p.hurt_undone.emit()
 
@@ -120,16 +121,16 @@ func announce(p: Player) -> void:
 	for h in said:
 		var by := _enemy(h)
 		var a: EnemyAttack = h["a"]
-		if by and a and by.attack == a and a.data == h["d"] and a.windup_serial == h["serial"]:
+		if by and by.attack == a and a.data == h["d"] and a.windup_serial == h["serial"]:
 			EnemyAttackPhase.forgive(by)
 	var d: EnemyAttackData = said[0]["d"]
 	forgiven.emit({"enemy": String(e.data.id) if e and e.data else "-", "dmg": dmg, "lived": lived, "hits": said.size(),
-		"kind": String(EnemyAttackData.Kind.find_key(d.kind)).to_lower() if d else "chase", "age": _now()[0] - float(said[0]["at"])})
+		"kind": String(EnemyAttackData.Kind.find_key(d.kind)).to_lower(), "age": _now()[0] - float(said[0]["at"])})
 
 
 ## 지금 알리는 피함이 이 적의 공격을 늦게 피한 것인가 (LandingRead: 제때 피한 것과 같이 센다).
 func gave(e: Enemy) -> bool:
-	return _giving and _said.any(func(h: Dictionary) -> bool: return h["a"] != null and _enemy(h) == e)
+	return _giving and _said.any(func(h: Dictionary) -> bool: return _enemy(h) == e)
 
 
 ## 매 틱 (PlayerHurt.contact): 창이 지난 맞음은 굳힌다.
@@ -187,7 +188,7 @@ static func _now() -> Array:
 		return clock.call()
 	if GameTime.clock.is_valid():  # 시뮬: 판 시각 (한 틱 = 게임 1/60초, 빨리 돌려도)
 		return [GameTime.now_ms() / 1000.0, 1.0 / 60.0]
-	return [FightClock.beat_now(), FightClock.beat_frame()]
+	return FightClock.hand()
 
 
 static func _enemy(h: Dictionary) -> Enemy:
