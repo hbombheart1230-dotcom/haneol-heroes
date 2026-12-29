@@ -5,6 +5,7 @@ extends RefCounted
 ## 뇌진격의 금은 들린 땅의 앞턱에서 끊긴다 (흙 단면 위로 금이 지나갔다). 영웅은 제자리: 발밑의 예고를 피하는 자리가 어긋나면 안 된다.
 
 const RAISED := &"slab_raised"
+const DUST := 0.0  ## 띄운 발밑의 흙먼지는 땅에 남는데 그 땅이 들려 흙 단면 위에 뜬다: 들린 동안 걷는다
 const FIND := 0.15  ## 뇌진격의 금은 땅이 들리는 틀 앞뒤로 생긴다: 이동안 찾는다 (초)
 
 var ctx: SkillContext
@@ -44,6 +45,8 @@ func tick(t: float) -> void:
 			if is_instance_valid(q):
 				q.cut = Callable()
 		_cracks.clear()
+	if ctx.player and t < BrokenGround.DOWN_AT:
+		AirSlamFx.thin(ctx.player.get_parent(), center, plan.reach, DUST)
 	var now: Array[Enemy] = []
 	if t < BrokenGround.DOWN_AT:
 		for e in ctx.enemies_in_radius(center, plan.reach):
