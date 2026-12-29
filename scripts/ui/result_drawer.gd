@@ -3,6 +3,8 @@ extends RefCounted
 ## 결과 화면 (하데스 참고): 어둡게 덮고 가운데 옻칠 판, 붓글씨 제목, 기록, 단추 모양 안내.
 ## 단추 둘: "다시 하기" (같은 전장), "전장 목록" (그 영웅의 전장 고르기). 터치 판정은 RunEnd.action_at.
 
+const TITLE_DOWN := 28.0
+
 
 ## c = 그리는 곳 (Hud의 맨 위 층, 비면 Hud 자신).
 static func draw(hud: Hud, c: CanvasItem = null) -> void:
@@ -39,8 +41,8 @@ static func draw(hud: Hud, c: CanvasItem = null) -> void:
 	if path_shown(hud):
 		var pl := path_label(hud)
 		UiStyle.button(cv, path_rect(s), pl, UiStyle.fit_px(UiStyle.TITLE_FONT, pl, 28, path_rect(s).size.x - 24.0))
-	UiStyle.button(cv, replay_rect(s), "다시 하기", 36)
-	UiStyle.button(cv, list_rect(s), "전장 목록", 36)
+	UiStyle.button(cv, replay_rect(s, down(hud)), "다시 하기", 36)
+	UiStyle.button(cv, list_rect(s, down(hud)), "전장 목록", 36)
 	if victory and not side:
 		_victory_lines(hud, cv, panel)
 		ResultRecord.draw(cv, panel, hud.run_record)  # 판 아래 기록 띠: 깬 시간·쓰러짐·맞음·새 기록·인장 (12-08)
@@ -79,10 +81,16 @@ static func _panel(view: Vector2) -> Rect2:
 	return Rect2(view.x * 0.5 - 300.0, view.y * 0.26, 600.0, 510.0)
 
 
+## 칭호가 뜬 이긴 판에서만 두 단추를 내리는 만큼 (글 다섯 줄이 붙지 않게, 12-29). 그림과 누름(RunEnd.action_at)이 같은 값을 쓴다.
+static func down(hud: Hud) -> float:
+	return TITLE_DOWN if hud != null and hud.run_record.has("title") and hud.state != null and hud.state.result == GameState.Result.VICTORY \
+		and not SideResult.on(hud) and not path_shown(hud) else 0.0
+
+
 ## "다시 하기" 단추 (결과 판 아래 왼쪽).
-static func replay_rect(view: Vector2) -> Rect2:
+static func replay_rect(view: Vector2, lower: float = 0.0) -> Rect2:
 	var p := _panel(view)
-	return Rect2(p.position.x + 30.0, p.end.y - 140.0, 255.0, 84.0)
+	return Rect2(p.position.x + 30.0, p.end.y - 140.0 + lower, 255.0, 84.0)
 
 
 ## 대장 바로 판(시험판)에서만: "다시 하기" 위의 패 길 단추. 누르면 다음 길 (RunEnd &"path"), 다시 하기가 그 길로 연다.
@@ -103,9 +111,9 @@ static func path_label(hud: Hud) -> String:
 
 
 ## "전장 목록" 단추 (결과 판 아래 오른쪽, 엄지 쪽).
-static func list_rect(view: Vector2) -> Rect2:
+static func list_rect(view: Vector2, lower: float = 0.0) -> Rect2:
 	var p := _panel(view)
-	return Rect2(p.end.x - 285.0, p.end.y - 140.0, 255.0, 84.0)
+	return Rect2(p.end.x - 285.0, p.end.y - 140.0 + lower, 255.0, 84.0)
 
 
 ## 이긴 뒤 '다음 전장' 한 줄: 제 전장이고 다음 칸이 있을 때만. 다음 칸이 전체판 몫이면 열렸다고 하지 않는다 (예전엔 마지막 전장·원정·잠긴 칸에서도 열렸다고 했다).
@@ -140,15 +148,15 @@ static func _victory_lines(hud: Hud, cv: CanvasItem, panel: Rect2) -> void:
 	var has_title := rec.has("title")
 	var row_cap := 99 if n == 0 else (30 if n == 1 else UiStyle.BODY_PX)
 	if has_title:
-		var title_y := 296.0 if n == 0 else (290.0 if n == 1 else 288.0)
-		TitleSeal.draw_big(cv, panel, rec, title_y, 326.0 if n == 0 else (316.0 if n == 1 else -1.0))
+		var title_y := 302.0
+		TitleSeal.draw_big(cv, panel, rec, title_y, 334.0 if n == 0 else (331.0 if n == 1 else -1.0))
 	var next := next_line(hud.player.hero if hud.player else null, hud.stage, hud.next_opened)
 	if next != "" and (n == 0 or (n < 2 and not has_title)):
-		UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, panel.end.y - (156.0 if has_title else 170.0)), next, UiStyle.BODY_PX, Color(UiStyle.GOLD, 0.9), w)
+		UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, panel.end.y - (140.0 if has_title else 170.0)), next, UiStyle.BODY_PX, Color(UiStyle.GOLD, 0.9), w)
 	for i in rows.size():
 		var y := panel.position.y + 300.0 + 48.0 * i  # 떠오르는 둘째 줄 위 끝 ≥ 첫 줄 아래 끝 +1px, 단추 윗변 y+370 (Codex 18 글자 높이)
 		if has_title:
-			y = panel.position.y + (350.0 if n == 1 else 326.0 + 30.0 * i)
+			y = panel.position.y + (370.0 if n == 1 else 343.0 + 34.0 * i)
 		match rows[i]:
 			"unlock":  # 순서대로 열기: 다음 영웅이 열렸다
 				UiStyle.text(cv, UiStyle.TITLE_FONT, Vector2(cx, y), hud.unlock_line, mini(34, row_cap), UiStyle.GOLD, w, Color(0, 0, 0, 0.7), 4)

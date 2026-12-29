@@ -109,9 +109,9 @@ static func action_at(view: Vector2, pos: Vector2, hud: Hud = null) -> StringNam
 		return &"buy"  # 곁 모드가 잠긴 칸에서 멈춤: 전장 목록으로 가 구매 창을 연다
 	if ResultDrawer.path_shown(hud) and ResultDrawer.path_rect(view).has_point(pos):
 		return &"path"  # 대장 바로 판(시험판): 패 길 바꾸기
-	if ResultDrawer.replay_rect(view).has_point(pos):
+	if ResultDrawer.replay_rect(view, ResultDrawer.down(hud)).has_point(pos):
 		return &"replay"
-	if ResultDrawer.list_rect(view).has_point(pos):
+	if ResultDrawer.list_rect(view, ResultDrawer.down(hud)).has_point(pos):
 		return &"list"
 	return &""
 
