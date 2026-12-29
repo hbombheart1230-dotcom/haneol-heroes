@@ -120,6 +120,8 @@ static func action_at(view: Vector2, pos: Vector2, hud: Hud = null) -> StringNam
 static func press(main: Node, action: StringName) -> bool:
 	if action == &"replay" and SideMode.locked(SideMode.of(main)):  # 곁 모드 판 도중에 환불됐다: 다시 하기로 잠긴 모드에 못 들어간다 → 목록과 구매 창
 		action = &"buy"
+	elif action == &"replay" and SideMode.of(main) == &"" and _paid_now(main):  # 판 도중에 환불돼 잠긴 전장 (끝난 판의 기록은 그대로) → 목록
+		action = &"list"
 	match action:
 		&"path":  # 다음 길로 (다시 하기가 그 길로 연다). 판은 그대로
 			if main.player and main.player.hero:
@@ -132,6 +134,7 @@ static func press(main: Node, action: StringName) -> bool:
 			if main.run_config and main.run_config.stage:
 				GameSettings.stage_id = main.run_config.stage.id
 				GameSettings.stage_picked = true
+				GameSettings.save_settings()  # 새 장면이 저장을 다시 읽어도 이 전장 그대로 (첫 싸움은 전장을 고른 적이 없어 저장에 없다)
 			GameSettings.want_stage_list = false
 			GameSettings.replay_start = true  # 다시 하기로 시작한 판: 첫 물결 전에 패를 고른다 (RunConfig.replay_picks)
 			SideMode.replay(main)  # 곁 모드 판: 덤 패 없이, 제 흐름은 처음부터
@@ -145,3 +148,8 @@ static func press(main: Node, action: StringName) -> bool:
 	Feedback.ui_leaving()  # 장면을 다시 읽어도 끊기지 않게
 	main.restart()
 	return true
+
+
+static func _paid_now(main: Node) -> bool:
+	return main.player != null and main.run_config != null and main.run_config.stage != null \
+		and FullUnlock.stage_locked(main.player.hero, main.run_config.stage.id)

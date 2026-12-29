@@ -48,6 +48,14 @@ static func expedition_locked() -> bool:
 	return enforcing() and not rules().expedition_free
 
 
+## 이 영웅에게 이 전장이 지금 사야 열리는 곳인가 (제 전장 칸 또는 원정). 앞 전장을 이겨야 하는 조건은 보지 않는다.
+static func stage_locked(hero: HeroData, stage_id: StringName) -> bool:
+	if hero == null or hero.campaign == null or OpenAll.on():
+		return false
+	var i := hero.campaign.ids().find(stage_id)
+	return slot_locked(hero.id, i) if i >= 0 else expedition_locked()
+
+
 ## 이 난이도가 사면 바로 열리는지 (산 것으로 치고 원래 조건을 본다). 구매 창을 띄울지 정할 때.
 static func would_open(e: DifficultyData, hero: HeroData, owner: HeroData, progress: CampaignProgress, stage_id: StringName = &"") -> bool:
 	var records := GameSettings.level_cleared.duplicate(true)
