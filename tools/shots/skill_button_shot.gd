@@ -26,6 +26,7 @@ func _run() -> void:
 func _hero(hero: StringName, size: Vector2i, lang: String) -> void:
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()
 	ShotStage.skip_menus(&"hansan_1592", hero)
+	GameSettings.save_settings()  # 판이 설정 파일을 다시 읽는다: 안 쓰면 앞 영웅이 남는다
 	sv = SubViewport.new()
 	sv.size = size
 	sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS
