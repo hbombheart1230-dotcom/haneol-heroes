@@ -245,6 +245,8 @@ func break_aim() -> void:
 func volley_blocked() -> bool:
 	if spawner == null:
 		return false
+	if ShieldWall.mutes(self):  # 방패 벽이 서 있는 동안 쏘는 차례는 한 줄만 (보통)
+		return true
 	var now := EnemyAttack.now_sec()
 	for o: FormationBrain in spawner.formations:
 		if o != self and not o.is_over() and now - o.aimed_at < data.volley_gap:

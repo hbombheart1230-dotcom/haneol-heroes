@@ -1,0 +1,180 @@
+extends GdUnitTestSuite
+## 방패 벽 (12-29 사용자 "방패도 대형쌓고 앞에선 안뚤리고 질기고"): 어깨를 맞댄 줄, 앞은 기술로만, 무너진 틈과 메움, 활은 한 줄만.
+
+const DT := 1.0 / 60.0
+const ID := "yodong_shieldman"
+
+var hero: Player
+var sp: EnemySpawner
+var now := 100.0
+
+
+func before_test() -> void:
+	hero = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	hero.add_child(h)
+	add_child(hero)
+	hero.set_physics_process(false)
+	hero.health.max = 100000
+	hero.health.current = 100000
+	sp = auto_free(EnemySpawner.new())
+	sp.enemy_scene = preload("res://scenes/enemy.tscn")
+	sp.target = hero
+	sp.horde_enabled = false
+	add_child(sp)
+	sp.set_physics_process(false)
+	AttackTokens.clear()
+	CommanderFormation.reset()
+	now = 100.0
+	EnemyAttack.clock = func() -> float: return now
+
+
+func after_test() -> void:
+	AttackTokens.clear()
+	CommanderFormation.reset()
+	BossSim.reset_globals()
+
+
+func _put(id: String, at: Vector2) -> Enemy:
+	var e: Enemy = sp.spawn_at(load("res://data/enemies/%s.tres" % id), at)
+	e.global_position = at
+	e.set_physics_process(false)
+	return e
+
+
+func _step(list: Array, secs: float) -> void:
+	for i in int(secs / DT):
+		now += DT
+		for e: Enemy in list:
+			if is_instance_valid(e) and not e.health.is_dead():
+				e._physics_process(DT)
+
+
+## 흩어져 나온 방패병 n과 졸병 넷.
+func _crew(n: int) -> Array:
+	var out: Array = []
+	for i in n:
+		out.append(_put(ID, Vector2(-180 + 120 * i, -470 - 40 * (i % 2))))
+	for x: float in [-150.0, -50.0, 50.0, 150.0]:
+		out.append(_put("waegun_soldier", Vector2(x, -620)))
+	return out
+
+
+func _wall(list: Array) -> ShieldBand:
+	return ShieldMarch.band_of(list[0])
+
+
+func test_shields_stand_shoulder_to_shoulder_with_the_men_behind() -> void:
+	var g := _crew(4)
+	_step(g, 2.6)
+	var b := _wall(g)
+	assert_object(b).is_not_null()
+	assert_int(b.shields.size()).is_equal(4)
+	var side := b.front.orthogonal()
+	for i in 3:
+		var off := b.shields[i + 1].global_position - b.shields[i].global_position
+		assert_float(off.dot(side)).is_between(ShieldMarch.DATA.wall_gap - 22.0, ShieldMarch.DATA.wall_gap + 22.0)
+		assert_float(absf(off.dot(b.front))).is_less(25.0)
+	for o in b.men:
+		assert_float((o.global_position - b.at).dot(b.front)).is_less(-30.0)
+
+
+func test_no_more_than_four_and_a_late_one_joins_the_end() -> void:
+	var g := _crew(3)
+	_step(g, 1.0)
+	assert_int(_wall(g).shields.size()).is_equal(3)
+	g.append(_put(ID, Vector2(250, -520)))
+	g.append(_put(ID, Vector2(-260, -560)))
+	_step(g, 0.6)
+	assert_int(_wall(g).shields.size()).is_equal(4)
+
+
+func test_it_pushes_on_until_it_reaches_the_hero() -> void:
+	var g := _crew(3)
+	_step(g, 14.0)
+	var b := _wall(g)
+	assert_object(b).is_not_null()
+	assert_float(b.at.length()).is_less(200.0)
+	assert_bool(ShieldMarch.bound(g[3])).is_false()  # 졸병은 벽 뒤에 갇혀 있지 않는다
+
+
+## 평타는 3타째까지 몇 번이든 앞에서 막히고, 기술은 한 번에 무너뜨린다.
+func test_the_front_falls_to_a_skill_not_to_the_blade() -> void:
+	var g := _crew(3)
+	_step(g, 2.6)
+	var s: Enemy = _wall(g).shields[1]
+	for i in 12:
+		now += 0.2
+		ShieldBlock.on_hit(s, now, i % 3 == 2)
+	assert_bool(ShieldGrunt.is_down(s, now)).is_false()
+	BossSkillBreak.mark(s, BossSkillBreak.Kind.SKILL)
+	ShieldBlock.on_hit(s, now)
+	BossSkillBreak.clear(s)
+	assert_bool(ShieldGrunt.is_down(s, now)).is_true()
+
+
+## 무리에 들지 않은 방패병은 예전 그대로 센 타 한 번에 내려간다.
+func test_a_lone_shield_keeps_the_old_rule() -> void:
+	var s := _put(ID, Vector2(0, -100))
+	s.set_meta(ShieldBlock.FACE, Vector2.DOWN)
+	ShieldBlock.on_hit(s, now, true)
+	assert_bool(ShieldGrunt.is_down(s, now)).is_true()
+
+
+## 가운데가 무너지면 그 자리가 비고, 조금 뒤 옆 방패가 메운다. 다 무너지면 흩어진다.
+func test_a_gap_opens_and_the_neighbours_close_it() -> void:
+	var g := _crew(3)
+	_step(g, 2.6)
+	var b := _wall(g)
+	var left: Enemy = b.shields[0]
+	var right: Enemy = b.shields[2]
+	ShieldGrunt.drop(b.shields[1], now, 2.0)
+	_step(g, 0.5)
+	assert_int(b.shields.size()).is_equal(2)
+	assert_float(left.global_position.distance_to(right.global_position)).is_greater(ShieldMarch.DATA.wall_gap * 1.6)
+	_step(g, 2.0)
+	assert_float(left.global_position.distance_to(right.global_position)).is_less(ShieldMarch.DATA.wall_gap * 1.35)
+	for s in b.shields.duplicate():
+		ShieldGrunt.drop(s, now, 2.0)
+	_step(g, DT * 1.5)
+	for e: Enemy in g:
+		assert_bool(ShieldMarch.bound(e)).is_false()
+
+
+## 옆으로 돌아가면 가까운 끝 방패부터 열린다 (벽 전체가 한 번에 무너지지는 않는다).
+func test_going_round_opens_the_near_end_first() -> void:
+	var g := _crew(4)
+	_step(g, 2.6)
+	var b := _wall(g)
+	var end: Enemy = b.shields[3]
+	hero.global_position = end.global_position + b.front.orthogonal() * 110.0 - b.front * 60.0
+	_step(g, 0.5)
+	assert_bool(ShieldGrunt.is_down(end, now)).is_true()
+	assert_int(b.shields.size()).is_equal(3)
+
+
+## 벽이 서 있는 동안 보통에서는 한 줄만 쏜다. 어려움부터는 그대로.
+func test_only_one_line_shoots_while_the_wall_stands() -> void:
+	var g := _crew(3)
+	_step(g, 1.0)
+	var d := load("res://data/formations/yodong_bowman_arc.tres") as FormationData
+	var one := FormationBrain.new(d, sp, Vector2(0, -560), Vector2.DOWN)
+	var two := FormationBrain.new(d, sp, Vector2(0, 560), Vector2.UP)
+	sp.formations.append_array([one, two])
+	assert_bool(ShieldWall.mutes(one)).is_false()
+	assert_bool(ShieldWall.mutes(two)).is_true()
+	sp.difficulty_mode = 1
+	assert_bool(ShieldWall.mutes(two)).is_false()
+	sp.difficulty_mode = 0
+	ShieldMarch.clear()
+	assert_bool(ShieldWall.mutes(two)).is_false()
+	sp.formations.clear()
+
+
+func test_nobody_in_the_wall_is_faster_than_its_own_walk() -> void:
+	var g := _crew(4)
+	for i in 240:
+		_step(g, DT * 1.01)
+		for e: Enemy in g:
+			assert_float((e.velocity - e.knockback).length()).is_less_equal(e.move_speed * e.speed_scale() + 1.0)

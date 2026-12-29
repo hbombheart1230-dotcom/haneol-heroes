@@ -4,7 +4,7 @@ extends Resource
 
 @export var on: bool = true
 ## 보통에서만, 이 방패병은 한 번에 이만큼의 무리만 (0 = 무리도 대장 곁 방패도 없이 모습만, ShieldPose). 없는 이름과 어려움·지옥은 그대로.
-@export var easy_bands: Dictionary[StringName, int] = {&"silla_shieldman": 0}
+@export var easy_bands: Dictionary[StringName, int] = {&"silla_shieldman": 1}
 ## 무리를 고르는 사이 (초).
 @export var look_gap: float = 0.25
 ## 방패병이 영웅에게서 이 사이에 있을 때만 무리를 짓는다 (px).
@@ -44,12 +44,26 @@ extends Resource
 ## 영웅이 앞면 밖에 이만큼(초) 이 거리(px) 안에 있으면 방패가 무너진다.
 @export var flank_time: float = 0.3
 @export var flank_dist: float = 260.0
-## 방패 둘이 나란히 (고른 난이도 이 값부터): 옆 사이(px), 번갈아 내딛는 박자(초), 앞선 쪽이 이만큼 앞서면 기다림.
-@export var pair_mode: int = 2
+@export_group("방패 벽 (ShieldWall)")
+## 이 안의 방패병끼리 (px) 많아야 wall_max명이 어깨를 맞댄다: 몸 사이(px), 뒤에 숨는 사람 수.
 @export var pair_radius: float = 460.0
-@export var pair_gap: float = 92.0
-@export var pair_step: float = 0.6
-@export var pair_lead: float = 60.0
+@export var wall_max: int = 4
+@export var wall_gap: float = 78.0
+@export var wall_men: int = 5
+## 줄 맞추기를 기다리는 끝 (초). 밀고 오는 빠르기(제 걸음의 몫)와 줄이 도는 빠르기(도/초: 영웅이 옆으로 돌면 못 따라온다).
+@export var wall_gather: float = 2.5
+@export var wall_pace: float = 0.62
+@export var wall_turn_deg: float = 28.0
+## 첫 세움 뒤에는 영웅에게서 이만큼까지 밀고 온다 (px, 방패로 밀치기가 닿는 거리).
+@export var push_dist: float = 135.0
+## 방패 하나가 무너진 틈이 비어 있는 초 (그 뒤 옆 방패가 메운다).
+@export var close_time: float = 1.0
+## 줄 뒤로 첫 줄·다음 줄 (px).
+@export var wall_back: float = 70.0
+@export var wall_row: float = 62.0
+## 고른 난이도 이 값까지는 벽이 서 있는 동안 활 차례가 한 줄뿐 (-1 = 끔).
+@export var one_line_mode: int = 0
+@export_group("")
 ## 세울 때: 먼지, 소리.
 @export var dust: SkillVfxData
 @export var sound: StringName = &"thud"

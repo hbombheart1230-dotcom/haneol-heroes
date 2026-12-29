@@ -134,20 +134,6 @@ func test_a_dead_shield_scatters_the_men() -> void:
 	assert_bool(TroopFlinch.flinching(men[0])).is_true()
 
 
-func test_two_shields_walk_side_by_side_only_in_hell() -> void:
-	for mode in [1, 2]:
-		var g := _group("silla_shieldman", mode)
-		g.append(_put("silla_shieldman", Vector2(170, -480), mode))
-		_step(g, 0.6)
-		assert_int(ShieldMarch.band_of(g[0]).shields.size()).is_equal(2 if mode == 2 else 1)
-		if mode == 2:
-			_step(g, 1.5)
-			assert_float(absf(g[0].global_position.x - g[4].global_position.x)).is_between(60.0, 130.0)
-		for e: Enemy in g:
-			e.free()
-		AttackTokens.clear()
-
-
 ## 대장전: 대장이 예고하는 동안 곁의 방패병이 제자리에 방패를 세운다. 무리는 짓지 않는다.
 func test_it_guards_a_boss_who_is_winding_up() -> void:
 	var boss := _put("yodong_murongxi", Vector2(0, -300))
@@ -221,7 +207,7 @@ func test_it_lets_go_when_the_hero_runs_away() -> void:
 	assert_bool(ShieldMarch.holding(g[0], now)).is_false()
 
 
-## 지옥의 두 방패: 앞 방패가 기절하면 남은 방패가 무리를 잇는다.
+## 두 방패: 앞 방패가 기절하면 남은 방패가 무리를 잇는다.
 func test_the_mate_takes_over_from_a_stunned_lead() -> void:
 	var g := _group("silla_shieldman", 2)
 	g.append(_put("silla_shieldman", Vector2(170, -480), 2))
@@ -250,8 +236,10 @@ func test_everybody_frozen_together_keeps_the_group() -> void:
 	assert_bool(ShieldMarch.bound(b.men[0])).is_true()
 
 
-## 신라 보통은 무리를 짓지 않고 모습만: 멈춰 서면 세우고 걸으면 든다. 어려움과 다른 전장은 그대로 무리를 짓는다.
-func test_easy_silla_keeps_only_the_look() -> void:
+## 신라 보통은 한 번에 한 무리만. 무리를 끄면 (0) 모습만: 멈춰 서면 세우고 걸으면 든다.
+func test_easy_silla_has_one_band_and_zero_keeps_only_the_look() -> void:
+	assert_int(ShieldMarch.DATA.easy_bands[&"silla_shieldman"]).is_equal(1)
+	ShieldMarch.DATA.easy_bands[&"silla_shieldman"] = 0
 	for c: Array in [["silla_shieldman", 0, false], ["silla_shieldman", 1, true], ["yodong_shieldman", 0, true]]:
 		var g := _group(c[0], c[1])
 		_step(g, 0.5)
@@ -279,3 +267,4 @@ func test_easy_silla_keeps_only_the_look() -> void:
 	assert_bool(ShieldMarch.holding(s, now)).is_false()
 	still.call(0.3, Vector2.ZERO)  # 바로 다시 세우지는 않는다
 	assert_bool(ShieldMarch.holding(s, now)).is_false()
+	ShieldMarch.DATA.easy_bands[&"silla_shieldman"] = 1

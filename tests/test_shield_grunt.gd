@@ -106,7 +106,7 @@ func test_silla_waves_put_shields_in_3_5_6_only() -> void:
 	var counts := []
 	for w: WaveData in st.waves.waves:
 		counts.append(w.enemies.filter(func(e: EnemyData) -> bool: return e.id == &"silla_shieldman").size())
-	assert_array(counts).is_equal([0, 0, 2, 0, 4, 2])
+	assert_array(counts).is_equal([0, 0, 4, 0, 6, 4])  # 12-29 벽을 쌓을 만큼 (물결의 전체 수는 그대로)
 
 
 func test_dash_away_is_not_blocked() -> void:
@@ -139,5 +139,5 @@ func test_northern_copies_match_and_sit_in_3_5_6() -> void:
 		var counts := []
 		for w: WaveData in st.waves.waves:
 			counts.append(w.enemies.filter(func(e: EnemyData) -> bool: return e.id == StringName(pair[1])).size())
-		var want := [0, 0, 2, 0, 4, 2]  # 요동(2장)도 제 방패병만 (예전 5물결 신라 왜 방패병 둘은 3장 적이라 뺌, 수치표 적 배치표 규칙 12-06)
+		var want := [0, 0, 4, 0, 6, 4]  # 요동(2장)도 제 방패병만 (예전 5물결 신라 왜 방패병 둘은 3장 적이라 뺌, 수치표 적 배치표 규칙 12-06)
 		assert_array(counts).override_failure_message(pair[0]).is_equal(want)
