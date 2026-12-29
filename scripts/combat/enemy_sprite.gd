@@ -97,7 +97,10 @@ static func update(e: Enemy, busy: bool) -> void:
 	var anim := "idle"
 	var down := e.reaction != null and e.reaction.is_down()
 	var posed := pose_anim(e)
-	if posed != "" and not down:  # 정해진 시간 동안 보이는 동작 (보스 단계 전환 외침 등, BossStaging)
+	var wall := ShieldPose.cell(e, busy) if not down else -1  # 방패 벽: 방패가 몸 앞에 선 칸
+	if wall >= 0 and sheet.has_anim("attack"):
+		anim = "attack"
+	elif posed != "" and not down:  # 정해진 시간 동안 보이는 동작 (보스 단계 전환 외침 등, BossStaging)
 		anim = posed
 		busy = false
 	elif down:  # 넘어짐 (B8): 넘어짐 동작이 있으면 그것, 없으면 맞는 동작 마지막 칸을 눕힌다 (pose)
@@ -159,6 +162,9 @@ static func update(e: Enemy, busy: bool) -> void:
 		var n := sheet.frame_count(anim)
 		e.sprite.speed_scale = 0.0
 		e.sprite.frame = mini(int(e.reaction.down_progress() * n), n - 1) if anim == "down" else n - 1
+	elif wall >= 0:
+		e.sprite.speed_scale = 0.0
+		e.sprite.frame = mini(wall, sheet.frame_count(anim) - 1)
 	elif busy and a and anim != "hit" and not sheet.is_loop(anim):  # 무기와 피해 시점 맞추기 (W2): 예고·회복에 맞춰 칸을 직접 고른다 (돌진처럼 되풀이 동작은 그냥 돈다)
 		e.sprite.speed_scale = 0.0
 		var wr := BossMotion.ratios(e)  # 우두머리급: 빨리 치켜들고 버팀, 친 자세 버팀 (BossMotion, 그림만)

@@ -72,6 +72,36 @@ func group() -> Array:
 	return out
 
 
+## 같은 물리 틀 안에서 무리 목록을 한 번만 (중간 우두머리마다 생성기 자식 전체를 도는 n×n, 대장전 S20 걸음 비용 12-29).
+## 목록은 BossStaging이 붙은 살아 있는 비우두머리 전부, 각자는 제 몸만 뺀다 — group()과 같은 결과.
+static var _staged_frame := -1
+static var _staged_n := -1
+static var _staged_by := 0
+static var _staged_roster := -1
+static var _staged: Array = []
+
+
+func group_cached() -> Array:
+	var f := Engine.get_physics_frames()
+	var n := spawner.get_child_count()
+	var by := spawner.get_instance_id()
+	if f != _staged_frame or n != _staged_n or by != _staged_by or EnemySteer.roster != _staged_roster:
+		_staged_frame = f
+		_staged_n = n
+		_staged_by = by
+		_staged_roster = EnemySteer.roster
+		_staged = []
+		for c in spawner.get_children():
+			var o := c as Enemy
+			if o and not o.health.is_dead() and o.data and not o.data.is_boss and of(o) != null:
+				_staged.append(o)
+	var out: Array = []
+	for o in _staged:
+		if o != boss and is_instance_valid(o) and not o.health.is_dead():
+			out.append(o)
+	return out
+
+
 static func of(e: Enemy) -> BossStaging:
 	if e == null or not is_instance_valid(e) or not e.has_meta(META):  # get_meta(기본값)는 없으면 오류를 찍는다
 		return null
@@ -219,7 +249,8 @@ func _physics_process(delta: float) -> void:
 		giant.tick(delta)  # 큰 박자 뒤 (물때 시작을 같은 틱에 본다)
 	_tick_rhythm(delta)
 	if is_instance_valid(boss) and boss.data and not boss.data.is_boss:  # 중간 우두머리 무리: 졸병에게서 예고 자리를 비워 둔다
-		WindupReserve.note(self, WindupReserve.for_group([boss] + group(), feel.group_windup_cap))
+		if EnemyThink.stage_fresh(self):  # 늦은 틀의 둘째 걸음부터는 앞 값 그대로 (WindupReserve._by에 남아 있다)
+			WindupReserve.note(self, WindupReserve.for_group([boss] + group_cached(), feel.group_windup_cap))
 	else:
 		WindupReserve.note(self, 0)
 	if chase and is_instance_valid(chase):
