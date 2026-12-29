@@ -32,6 +32,11 @@ static func on(members: Array[Enemy]) -> bool:
 
 
 static func boss_of(members: Array[Enemy]) -> Enemy:
+	if is_same(members, CommanderFormation.members):  # 이번 시각의 목록: 찾아 둔 대장 (지워졌으면 아래에서 다시 찾는다)
+		if not CommanderFormation.led:
+			return null
+		if is_instance_valid(CommanderFormation.lead):
+			return CommanderFormation.lead
 	for e in members:
 		if is_instance_valid(e) and e.data.is_boss:
 			return e

@@ -32,6 +32,10 @@ func _initialize() -> void:
 func _run() -> void:
 	await physics_frame
 	EnemyAttack.clock = func() -> float: return _now
+	if OS.get_environment("HH_RL_TRACE") == "1":  # 실제 시각·섞인 난수를 쓰는 데도 판 시계·씨앗으로 (같은 SHA를 두 번 돌려 같아야 견줄 수 있다)
+		GameTime.clock = func() -> int: return int(_now * 1000.0)
+		BossDraw._rng = RandomNumberGenerator.new()
+		BossDraw._rng.seed = 7
 	var base := int(OS.get_environment("HH_AP_SEED_BASE"))
 	var n := maxi(int(OS.get_environment("HH_AP_SEED_N")), 1)
 	var sides := _names("HH_RL_SIDES", ["off", "on"])
@@ -42,6 +46,7 @@ func _run() -> void:
 					await _fight(id, int(mode), s, side)
 	print("[ranks-live] done")
 	EnemyAttack.clock = Callable()
+	GameTime.clock = Callable()
 	CommanderSpacing.override = null
 	quit(0)
 

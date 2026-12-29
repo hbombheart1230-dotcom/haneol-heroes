@@ -19,6 +19,9 @@ static var bodies: Array[Enemy] = []
 static var _slots := {}
 ## 대장이 아닌 큰 몸 둘의 가운데가 이만큼 (px) 넘게 떨어졌으면 그림이 절대 안 닿는다 (DrawnApart.apart ≥ 1): 짝마다 셈하기 전에 거른다.
 static var clear_px := INF
+## members의 대장 (refresh가 한 번 찾는다, BossRanks.boss_of). led = 대장이 있었나 (지워진 몸은 null과 같다고 나와서 따로).
+static var lead: Enemy = null
+static var led := false
 ## 같은 것을 발 자리 타원 (gap_of)으로: 이만큼 떨어지면 part_push가 ZERO.
 static var oval_px := INF
 static var _front := Vector2.ZERO
@@ -33,6 +36,8 @@ static func reset() -> void:
 	_tree = null
 	members = []
 	bodies = []
+	lead = null
+	led = false
 	_slots = {}
 	_front = Vector2.ZERO
 	_dealt = -INF
@@ -63,6 +68,12 @@ static func refresh(tree: SceneTree, hero: Node2D) -> void:
 	bodies.assign(bigs.filter(func(e: Enemy) -> bool: return not EnemyClones.is_decoy(e)))  # 분신은 차례·자리를 안 갖는다
 	members = []
 	members.assign(bodies.filter(CommanderSpacing.spaces))
+	lead = null
+	for e in members:
+		if e.data.is_boss:
+			lead = e
+			break
+	led = lead != null
 	CommanderTurn.watch(members, now, fresh, gap)
 	var ranks := BossRanks.on(members)  # 대장전: 무사·중장·방패까지 자리를 받는다 (12-29)
 	var placed := bodies if ranks else members
@@ -273,7 +284,7 @@ static func part(e: Enemy, v: Vector2, p: Player, speed: float) -> Vector2:
 	var n := push.normalized()
 	v -= n * minf(v.dot(n), 0.0)
 	var d := CommanderSpacing.data()
-	var run := d.rank_run if BossRanks.on(members) else d.part_run_boss if members.any(func(o: Enemy) -> bool: return is_instance_valid(o) and o.data.is_boss) else d.part_run
+	var run := d.rank_run if BossRanks.on(members) else d.part_run_boss if BossRanks.boss_of(members) != null else d.part_run
 	return (v + push * speed).limit_length(maxf(speed * run, v.length()))
 
 
