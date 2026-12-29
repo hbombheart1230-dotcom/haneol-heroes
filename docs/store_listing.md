@@ -61,9 +61,10 @@ Play Console에 붙여 넣을 문구와 설문 답변 초안이다. 정책 문�
 
 ■ 무료로 할 수 있는 것
 - 순신의 전장 셋과 다른 세 영웅의 첫 전장 (보통 난이도).
-- 네 영웅 모두 처음부터 고를 수 있습니다.
+- 순신으로 한산도를 이기면 광개토·사임당·세종이 함께 열립니다.
 
 ■ 전체판 (한 번 구매)
+- 네 영웅을 바로 고를 수 있습니다.
 - 나머지 전장, 원정, 어려움과 지옥 난이도, 끝없는 싸움과 적장 사냥이 풀립니다.
 - 전장은 앞에서부터 차례로, 어려움과 지옥은 그 전장을 한 단계 아래 난이도로 이기면 열립니다.
 - 광고와 구독이 없습니다.
@@ -110,9 +111,10 @@ WHEN YOU WANT MORE
 
 FREE TO PLAY
 - All three of Yi Sun-sin's Battlefields, plus the first Battlefield of each other hero, on Normal difficulty.
-- All four heroes are yours to pick from the start.
+- Win Hansan Island with Yi Sun-sin to unlock the other three heroes at once.
 
 FULL VERSION, ONE PURCHASE
+- Pick any of the four heroes right away.
 - Adds the remaining Battlefields, Expeditions, Hard and Hell, Endless Battle and Warlord Hunt.
 - Battlefields open in order. Hard and Hell open on a Battlefield once you win it one difficulty below.
 - No ads. No subscription.
@@ -127,7 +129,7 @@ Typeface: Princess Deogon (National Hangeul Museum of Korea)
 | 문구 | 근거 |
 |---|---|
 | 무료 전장·난이도, 원정 유료 | `data/monetization/full_unlock_rules.tres` (free_slots, free_difficulty_levels, expedition_free) |
-| 네 영웅 처음부터 열림 (32, 사용자 12-27) | `data/progression/hero_unlock_order.tres` (`enabled = false`, 첫 승리 전 순신 카드 안내 `first_hint`) |
+| 순신이 한산도를 이기면 셋이 함께 열림, 사면 바로 (37, 사용자 12-29) | `data/progression/hero_unlock_order.tres` (`enabled`·`together = true`), `scripts/progression/hero_unlock.gd` |
 | 어려움·지옥은 한 단계 아래로 이긴 전장부터 | `scripts/progression/difficulty_unlock.gd`, `data/difficulty/hard.tres`·`hell.tres` |
 | 원정은 자기 첫 전장을 이긴 뒤 | `data/campaigns/*.tres` (expedition_needs = 1), `scripts/run/campaign_progress.gd` |
 | 끝없는 싸움·적장 사냥은 전부 전체판 (사용자 12-25) | `data/modes/endless.tres`, `data/modes/hunt.tres` |
@@ -144,8 +146,8 @@ Typeface: Princess Deogon (National Hangeul Museum of Korea)
 
 | | 이름 | 설명 |
 |---|---|---|
-| 한국어 | 전체판 열기 | 한 번 구매로 나머지 전장, 원정, 어려움·지옥 난이도, 끝없는 싸움과 적장 사냥을 엽니다. |
-| English | Full Version | One purchase. Adds the remaining Battlefields, Expeditions, Hard and Hell, Endless Battle and Warlord Hunt. |
+| 한국어 | 전체판 열기 | 한 번 구매로 네 영웅을 바로 고르고, 나머지 전장, 원정, 어려움·지옥 난이도, 끝없는 싸움과 적장 사냥을 엽니다. |
+| English | Full Version | One purchase. Pick any hero right away. Adds the remaining Battlefields, Expeditions, Hard and Hell, Endless Battle and Warlord Hunt. |
 
 ## 출시 노트
 

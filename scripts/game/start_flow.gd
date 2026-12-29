@@ -52,10 +52,10 @@ func next() -> void:
 	elif main.playable_heroes().size() > 1 and not GameSettings.hero_picked and main.hero_select:
 		_hold()
 		main.hero_select.picked.connect(_on_hero_picked, CONNECT_ONE_SHOT)
-		var reveal := HeroUnlock.pending_reveal(main.heroes)  # 새로 열린 영웅: 이 화면에서 한 번 색이 차오른다
+		var reveal := HeroUnlock.reveals(main.heroes)  # 새로 열린 영웅: 이 화면에서 한 번 색이 차오른다
 		main.hero_select.open(main.heroes, HeroUnlock.locks(main.heroes, main.stages), reveal)
-		if reveal != &"":
-			GameSettings.hero_unlock_seen.append(String(reveal))
+		if not reveal.is_empty():
+			GameSettings.hero_unlock_seen.append_array(reveal)
 			GameSettings.hero_unlock_pending = ""
 			GameSettings.save_settings()
 	elif main.story_intro and pending_hero_story():

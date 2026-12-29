@@ -75,10 +75,11 @@ static func fresh_memory() -> void:
 	SideMode.ask_buy = &""
 
 
-## 순서대로 열기를 켠 규칙 (파일은 12-27부터 끔): 그 규칙 자체를 보는 시험이 HeroUnlock.rules_override에 넣는다.
+## 순서대로 하나씩 여는 옛 규칙 (파일은 12-29부터 한꺼번에): 그 규칙 자체를 보는 시험이 HeroUnlock.rules_override에 넣는다.
 static func ordered() -> HeroUnlockOrder:
 	var r := (load(HeroUnlock.RULES_PATH) as HeroUnlockOrder).duplicate() as HeroUnlockOrder
 	r.enabled = true
+	r.together = false
 	return r
 
 

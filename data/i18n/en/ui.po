@@ -91,6 +91,14 @@ msgstr "New? Start with Yi Sun-sin"
 msgid "한얼이 {hero} 불렀습니다"
 msgstr "Haneol calls {hero}"
 
+#: data/progression/hero_unlock_order.tres:call_together scripts/data/hero_unlock_order.gd
+msgid "한얼이 세 영웅을 불렀습니다"
+msgstr "Haneol calls three more heroes"
+
+#: data/progression/hero_unlock_order.tres:wait_together scripts/data/hero_unlock_order.gd
+msgid "새 영웅 셋 · 아래 '영웅 고르기'에서 만나세요"
+msgstr "Three new heroes · Meet them in Choose Hero below"
+
 #: data/summon/home_summon.tres:hint_text
 msgid "%s 부르기 · 누르면 같이 싸운다"
 msgstr "Call %s · Tap to Fight Together"

@@ -4,6 +4,8 @@ extends RefCounted
 ## 열림: 규칙 꺼짐 · 넷 다 열린 저장(GameSettings.heroes_all_open) · 전체판 구매 · 순서 첫 영웅 ·
 ##        바로 앞 영웅이 자기 첫 전장(need_slot)을 보통(need_level)으로 이김 (DifficultyUnlock.cleared_at) ·
 ##        제 첫 전장을 이미 이긴 영웅 (사서 먼저 해 본 영웅은 환불 뒤에도 무료 첫 전장을 할 수 있게, 메인 12-25).
+## 한꺼번에 (together, 사용자 12-29): 누구로든 제 첫 전장을 이긴 기록이 있으면 모두 열림. 새 저장은 순신뿐이니 곧 "순신이 한산도를 이기면",
+##        12-27~12-29에 다른 영웅부터 하던 저장은 다시 잠기지 않는다.
 ## 넷이 다 열리는 순간 heroes_all_open을 켠다 (저장은 부른 쪽) — 그 뒤로는 기록과 상관없이 열림.
 
 const RULES_PATH := "res://data/progression/hero_unlock_order.tres"
@@ -42,6 +44,8 @@ static func is_open(hero: HeroData, heroes: Array) -> bool:
 		return true
 	var order := rules().order
 	var i := order.find(hero.id)
+	if rules().together:
+		return i <= 0 or _any_won(heroes)
 	if i <= 0:  # 첫 영웅, 또는 순서에 없는 영웅 (새로 더한 영웅이 실수로 영영 잠기지 않게)
 		return true
 	var prev := _by_id(heroes, order[i - 1])
@@ -50,11 +54,17 @@ static func is_open(hero: HeroData, heroes: Array) -> bool:
 	return _won_first(prev) or _won_first(hero)
 
 
-## 이 영웅이 제 첫 전장(need_slot)을 need_level로 이겼나.
+## 이 영웅이 제 첫 전장(need_slot)을 need_level 이상으로 이겼나.
 static func _won_first(h: HeroData) -> bool:
 	var ids := h.campaign.ids() if h.campaign else ([] as Array[StringName])
 	var need := rules().need_slot
-	return need < ids.size() and DifficultyUnlock.cleared_at(h.id, rules().need_level).has(String(ids[need]))
+	if need >= ids.size():
+		return false
+	return range(rules().need_level, 3).any(func(l: int) -> bool: return DifficultyUnlock.cleared_at(h.id, l).has(String(ids[need])))
+
+
+static func _any_won(heroes: Array) -> bool:
+	return heroes.any(func(h: Variant) -> bool: return h is HeroData and _won_first(h))
 
 
 ## 영웅 고르기 카드의 처음 안내 한 줄: 순서 첫 영웅에게만, 어느 영웅으로도 전장을 이긴 적 없을 때. 없으면 "".
@@ -87,7 +97,9 @@ static func locks(heroes: Array, stages: Array) -> Dictionary:
 		var hd := h as HeroData
 		if hd == null or is_open(hd, heroes):
 			continue
-		var prev := _by_id(heroes, order[order.find(hd.id) - 1])
+		var prev := _by_id(heroes, order[0 if rules().together else order.find(hd.id) - 1])
+		if prev == null:
+			continue
 		var sid: StringName = prev.campaign.ids()[rules().need_slot]
 		var st := Loc.t(_stage_title(prev, sid, stages))
 		out[String(hd.id)] = Loc.t(rules().lock_format).format({
@@ -106,6 +118,8 @@ static func open_ids(heroes: Array) -> PackedStringArray:
 ## 판 끝 기록 뒤: before(open_ids)와 견줘 새로 열린 영웅. 넷이 다 열렸으면 heroes_all_open을 켠다. 없으면 null.
 static func after_record(before: PackedStringArray, heroes: Array) -> HeroData:
 	if not enforcing():
+		if rules().enabled and rules().together and bought() and not OpenAll.on() and _any_won(heroes):
+			GameSettings.heroes_all_open = true  # 산 채로 이겼다: 환불 뒤에도 열린 채, 뒤늦은 '새 영웅' 연출도 없이
 		return null
 	var fresh: HeroData = null
 	var all := true
@@ -128,6 +142,8 @@ static func after_record(before: PackedStringArray, heroes: Array) -> HeroData:
 static func call_line(hero: HeroData) -> String:
 	if hero == null:
 		return ""
+	if rules().together:
+		return Loc.t(rules().call_together)
 	return Loc.t(rules().call_format).format({"hero": Loc.t(hero.display_name) + Josa.reul(hero.display_name)})
 
 
@@ -136,6 +152,8 @@ static func waiting_line(heroes: Array) -> String:
 	var h := _by_id(heroes, StringName(GameSettings.hero_unlock_pending))
 	if not rules().enabled or h == null or GameSettings.hero_unlock_seen.has(String(h.id)):
 		return ""
+	if reveals(heroes).size() > 1:
+		return Loc.t(rules().wait_together)
 	return Loc.t("새 영웅 {hero} · 아래 '영웅 고르기'에서 만나세요").format({"hero": Loc.t(h.display_name)})
 
 
@@ -146,7 +164,7 @@ static func pending_reveal(heroes: Array) -> StringName:
 	var p := GameSettings.hero_unlock_pending
 	if p != "" and not GameSettings.hero_unlock_seen.has(p) and _by_id(heroes, StringName(p)) != null:
 		return StringName(p)
-	if not enforcing():  # 다 연 옛 저장은 연출 없음 (본 기록이 비어 있어도)
+	if not enforcing() or rules().together:  # 한꺼번에: 열린 그 판의 표시(pending)만. 다 연 옛 저장은 연출 없음 (본 기록이 비어 있어도)
 		return &""
 	var order := rules().order
 	for i in range(1, order.size()):
@@ -154,6 +172,17 @@ static func pending_reveal(heroes: Array) -> StringName:
 		if h and is_open(h, heroes) and not _won_first(h) and not GameSettings.hero_unlock_seen.has(String(h.id)):  # 이미 이겨 본 영웅은 '새로 열린' 영웅이 아니다
 			return h.id
 	return &""
+
+
+## 영웅 고르기에서 함께 색이 차오를 영웅들 (한꺼번에면 첫 영웅 빼고 아직 못 만난 모두). 없으면 빔.
+static func reveals(heroes: Array) -> PackedStringArray:
+	var first := pending_reveal(heroes)
+	if first == &"":
+		return PackedStringArray()
+	if not rules().together:
+		return PackedStringArray([String(first)])
+	return PackedStringArray(rules().order.slice(1).filter(func(id: StringName) -> bool:
+		return _by_id(heroes, id) != null and not GameSettings.hero_unlock_seen.has(String(id))))
 
 
 static func _by_id(heroes: Array, id: StringName) -> HeroData:
