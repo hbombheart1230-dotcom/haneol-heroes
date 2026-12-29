@@ -94,7 +94,8 @@ func show_boss(b: Enemy) -> void:
 	if Feedback.instance:
 		Feedback.instance.add_trauma(0.8)
 		HapticPlayer.request(Feedback.instance, 120, 1.0, true)
-		Feedback.instance.play(&"counter")
+		if b and b.data and b.data.is_boss:  # 대장만 낮은 북 한 번. 중장은 소리 없이 이름 카드·흔들림·진동만
+			BigMoment.fire(&"boss_in")
 
 
 ## 같은 띠에 이웃 이름 더하기 (이름이 없으면 적지 않는다).

@@ -98,16 +98,24 @@ static func spot(me: Vector2, boss: Vector2, axis: Vector2, mine: Vector3, body:
 	var least := INF
 	var wide := minf(DrawnApart.reach_deg(body, d) + d.rank_lean, d.rank_reach + d.big_max)
 	var step := wide * 2.0 / ceilf(wide / 3.0)
+	var low := DrawnApart.foot(mine, body)
+	var gap := DrawnApart.box(mine, body)
+	var mid := RanksPath.center(boss, mine, body)
+	var dirs := PackedVector2Array()  # 두 둘레가 같은 각들을 쓴다
+	var deg := -wide
+	while deg <= wide + 0.01:
+		dirs.append(axis.rotated(deg_to_rad(deg)) * reach)
+		deg += step
 	for k: float in [d.rank_in, d.rank_tip]:
-		var deg := -wide
-		while deg <= wide + 0.01:
-			var q := axis.rotated(deg_to_rad(deg)) * reach * k
-			deg += step
-			if DrawnApart.apart(q - boss, mine, body) < d.rank_strike:
+		for u in dirs:
+			var q := u * k
+			if DrawnApart.worst((q - boss + low) / gap) < d.rank_strike:
+				continue
+			if me.distance_to(q) >= least:  # 걷는 길만으로 이미 더 멀다
 				continue
 			var cost := me.distance_to(q) + absf(me.angle_to(q)) * 60.0  # 영웅을 돌아가는 길은 더 멀다
 			if cost < least:
-				cost += 0.0 if RanksPath.clear(me, q, RanksPath.center(boss, mine, body), DrawnApart.box(mine, body)) else 150.0
+				cost += 0.0 if RanksPath.clear(me, q, mid, gap) else 150.0
 			if old != Vector2.INF:
 				cost += minf(old.distance_to(q), 60.0)
 			if cost >= least:

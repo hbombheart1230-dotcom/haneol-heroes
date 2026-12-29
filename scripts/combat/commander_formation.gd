@@ -17,6 +17,9 @@ static var members: Array[Enemy] = []
 static var bodies: Array[Enemy] = []
 ## 적 번호 → 자리 [앞 방향에서 각(라디안), 거리].
 static var _slots := {}
+## members의 대장 (refresh가 한 번 찾는다, BossRanks.boss_of). led = 대장이 있었나 (지워진 몸은 null과 같다고 나와서 따로).
+static var lead: Enemy = null
+static var led := false
 static var _front := Vector2.ZERO
 static var _dealt := -INF
 static var _dealt_ids: Array = []
@@ -29,6 +32,8 @@ static func reset() -> void:
 	_tree = null
 	members = []
 	bodies = []
+	lead = null
+	led = false
 	_slots = {}
 	_front = Vector2.ZERO
 	_dealt = -INF
@@ -46,7 +51,7 @@ static func tick(e: Enemy) -> void:
 ## 이번 시각의 적장·앞 방향·자리 (한 번만 센다). 적장이 죽거나 나오면 다시.
 static func refresh(tree: SceneTree, hero: Node2D) -> void:
 	var now := FightSense.now()
-	if now == _at and _roster == EnemySteer.roster and _tree == tree and bodies.all(func(e: Variant) -> bool: return is_instance_valid(e)):
+	if now == _at and _roster == EnemySteer.roster and _tree == tree:  # 몸이 사라지면 (바로 지워도) 나무에서 빠지며 roster가 오른다 (Enemy._exit_tree): 몸마다 다시 볼 것 없다
 		return
 	var gap := now - _at
 	var fresh := gap > 3.0 or gap < 0.0 or _tree != tree
@@ -54,9 +59,18 @@ static func refresh(tree: SceneTree, hero: Node2D) -> void:
 	_roster = EnemySteer.roster
 	_tree = tree
 	bodies = []
-	bodies.assign(CommanderSpacing.bigs(tree).filter(func(e: Enemy) -> bool: return not EnemyClones.is_decoy(e)))  # 분신은 차례·자리를 안 갖는다
+	var bigs := CommanderSpacing.bigs(tree)
+	NearBodies.measure(bigs)  # 분신도 벌어지는 셈을 부르므로 거르기 전에
+	bodies.assign(bigs.filter(func(e: Enemy) -> bool: return not EnemyClones.is_decoy(e)))  # 분신은 차례·자리를 안 갖는다
+	NearBodies.take(bodies)
 	members = []
 	members.assign(bodies.filter(CommanderSpacing.spaces))
+	lead = null
+	for e in members:
+		if e.data.is_boss:
+			lead = e
+			break
+	led = lead != null
 	CommanderTurn.watch(members, now, fresh, gap)
 	var ranks := BossRanks.on(members)  # 대장전: 무사·중장·방패까지 자리를 받는다 (12-29)
 	var placed := bodies if ranks else members
@@ -198,8 +212,9 @@ static func walk(e: Enemy, p: Player, speed: float) -> Vector2:
 	var ph := FightSense.now() * d.sway_speed + float(e._seed_id() % 7)
 	var dir := _front.rotated(float(s[0]) + deg_to_rad(d.sway_deg) * sin(ph))
 	var at := fit(dir * (float(s[1]) + d.sway_px * cos(ph * 0.7)), _half, d.view_pad)
-	for o in members:  # 대장이 움직여 자리를 덮으면 그 곁으로 비킨 자리
-		if o != e and is_instance_valid(o) and o.data.is_boss:
+	for i in (members.size() if led else 0):  # 대장이 움직여 자리를 덮으면 그 곁으로 비킨 자리
+		var o := members[i]
+		if is_instance_valid(o) and o != e and o.data.is_boss:
 			at = BossRanks.beside(e, o, at, p, 0.0) if d.rank_on else beside(at, ahead(o) - p.global_position, gap_of(e, o), _half, d.view_pad)
 	return walk_dir(e.global_position - p.global_position, at, speed, d)
 
@@ -267,7 +282,7 @@ static func part(e: Enemy, v: Vector2, p: Player, speed: float) -> Vector2:
 	var n := push.normalized()
 	v -= n * minf(v.dot(n), 0.0)
 	var d := CommanderSpacing.data()
-	var run := d.rank_run if BossRanks.on(members) else d.part_run_boss if members.any(func(o: Enemy) -> bool: return is_instance_valid(o) and o.data.is_boss) else d.part_run
+	var run := d.rank_run if BossRanks.on(members) else d.part_run_boss if BossRanks.boss_of(members) != null else d.part_run
 	return (v + push * speed).limit_length(maxf(speed * run, v.length()))
 
 
@@ -290,14 +305,9 @@ static func settle(e: Enemy) -> Vector2:
 
 ## 다른 적장에게서 벌어지는 쪽 (겹칠수록 셈, 겹치지 않으면 ZERO).
 static func parting(e: Enemy) -> Vector2:
-	var out := Vector2.ZERO
 	if BossRanks.on(members):
 		return BossRanks.parting(e) * CommanderSpacing.data().part_push
-	for o in bodies:
-		if o == e or not is_instance_valid(o) or not o.is_inside_tree():
-			continue
-		out += part_push(e.global_position - ahead(o), gap_of(e, o), e._seed_id() < o._seed_id())
-	return out * CommanderSpacing.data().part_push
+	return NearBodies.oval_push(e) * CommanderSpacing.data().part_push
 
 
 ## 비켜야 할 자리: 대장은 boss_ahead초 뒤에 올 곳 (걸어오는 대장을 미리 비킴), 그 밖엔 지금 자리.
@@ -313,7 +323,7 @@ static func ahead(o: Enemy) -> Vector2:
 ## 지금 다른 적장과 많이 겹쳐 있나 (타원 k배 안).
 static func crowded(e: Enemy, k: float) -> bool:
 	if BossRanks.on(members):
-		return bodies.any(func(o: Variant) -> bool: return is_instance_valid(o) and o != e and o.is_inside_tree() and DrawnApart.apart(e.global_position - o.global_position, DrawnApart.body_of(e), DrawnApart.body_of(o)) < k)
+		return NearBodies.nearest(e, k) < k
 	for o in bodies:
 		if o != e and is_instance_valid(o) and o.is_inside_tree() and ((e.global_position - o.global_position) / gap_of(e, o)).length() < k:
 			return true

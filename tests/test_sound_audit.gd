@@ -232,3 +232,43 @@ func test_big_hit_confirm_is_low_and_never_chatters() -> void:
 	asked.clear()
 	FeedbackAudio.play_hit(fb, fb.feel.big_hit_damage)
 	assert_bool(asked.any(func(a: Array) -> bool: return a[0] in [&"hit_low", &"confirm_big"])).is_false()
+
+
+## 나오는 순간 (사용자 37 "중장들 나올때도 오락실 소리 빼줘"): 중장은 소리 없음, 대장은 낮은 북 한 번. 반격 쇳소리는 반격 때만.
+func test_captains_enter_silently_and_chiefs_with_one_low_drum() -> void:
+	var chiefs := 0
+	var captains := 0
+	for file in DirAccess.get_files_at("res://data/stages"):
+		var st := load("res://data/stages/" + file.trim_suffix(".remap")) as StageTheme
+		if st == null or st.waves == null:
+			continue
+		if st.boss:
+			chiefs += 1
+			var drum := _entrance(st.boss, true)
+			assert_array(drum.map(func(h: Array) -> StringName: return h[0])).override_failure_message(file).is_equal([&"gugak_buk"])
+			assert_float(drum[0][1]).is_less(0.8)
+		for w: WaveData in st.waves.waves:
+			for d: EnemyData in w.elite_group:
+				if d.boss_feel == null:  # 띠가 안 뜨는 정예
+					continue
+				captains += 1
+				assert_array(_entrance(d, false)).override_failure_message("%s %s" % [file, d.id]).is_empty()
+	assert_int(chiefs).is_greater(3)
+	assert_int(captains).is_greater(3)
+
+
+## 나왔다고 알렸을 때 난 소리 [[이름, 음높이], ...] (진짜 신호를 거쳐).
+func _entrance(d: EnemyData, chief: bool) -> Array:
+	var sp: EnemySpawner = auto_free(EnemySpawner.new())
+	var banner: BossBanner = auto_free(BossBanner.new())
+	banner.spawner = sp
+	add_child(banner)
+	var e: Enemy = auto_free(Enemy.new())
+	e.data = d
+	var got: Array = []
+	FeedbackAudio.probe = func(kind: StringName, _gap: float, pitch: float, _db: float, _key: bool) -> void:
+		if not String(kind).begins_with("moment:"):
+			got.append([kind, pitch])
+	(sp.boss_spawned if chief else sp.elite_spawned).emit(e)
+	assert_str(banner._name).is_equal(d.display_name)  # 이름은 그대로 뜬다
+	return got
