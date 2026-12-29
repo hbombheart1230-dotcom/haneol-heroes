@@ -53,8 +53,8 @@ rgb = 255.0 * (1.0 - np.exp(-rgb / 255.0 * gain * 1.25)) / (1.0 - np.exp(-1.25))
 
 # 밝은 쇠테: 쇠테 자리만 금빛으로, 쇠테가 가진 명암과 못을 남긴다
 lum = np.clip(raw.mean(2) / 130.0, 0.0, 1.0) * (0.3 + 0.75 * np.clip(lit, 0.0, 1.0))
-ramp = np.array([[92, 40, 10], [214, 128, 34], [255, 216, 116]], np.float32)
-t = np.clip(0.18 + lum * 1.25, 0.0, 1.0)[..., None] * 2.0
+ramp = np.array([[128, 62, 14], [244, 170, 48], [255, 232, 140]], np.float32)
+t = np.clip(0.3 + lum * 1.35, 0.0, 1.0)[..., None] * 2.0
 gold = np.where(t < 1.0, ramp[0] + (ramp[1] - ramp[0]) * t, ramp[1] + (ramp[2] - ramp[1]) * (t - 1.0))
 
 
@@ -85,7 +85,7 @@ def shadow():
             x, y, g = cx + dx * s, cy + dy * s, grow - 5.0 * s
             d.ellipse((x - rx - g, y - ry - g * 0.6, x + rx + g, y + ry + g * 0.6), fill=255)
         return np.asarray(m.filter(ImageFilter.GaussianBlur(blur))).astype(np.float32) / 255.0 * k
-    cast = blob(24, 48, 18, 4, 5.0, 0.56)
+    cast = blob(24, 48, 18, 4, 5.0, 0.72)
     near = blob(12, 16, 9, 6, 3.5, 0.6)
     touch = blob(1, 0, 0, 3, 1.8, 0.75)
     al = 1.0 - (1.0 - cast) * (1.0 - near) * (1.0 - touch)
