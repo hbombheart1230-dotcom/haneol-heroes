@@ -53,7 +53,9 @@ static func holds_back(e: Enemy) -> bool:
 	if e.data == null or e.data.stance == null:
 		return false
 	var s := of(e)
-	return not s.ripe or (e.attack.data.kind == EnemyAttackData.Kind.CHARGE and e.global_position.distance_to(e.target.global_position) <= e.attack.data.trigger_range)
+	if not s.ripe:  # 대장전에서 영웅이 계속 움직이면 서지 못한다: gate와 같은 끝 (wait_max)까지만
+		return s._waited < e.data.stance.wait_max
+	return e.attack.data.kind == EnemyAttackData.Kind.CHARGE and e.global_position.distance_to(e.target.global_position) <= e.attack.data.trigger_range and in_view(e)  # 화면 끝 밖에서는 못 친다 (PocketGuard.shot_ok): 들어온다
 
 
 ## 중장의 걸음 맨 끝 (CommanderMoves.tick): v = 하던 대로 정한 걸음. 기마가 아니면 그대로.
