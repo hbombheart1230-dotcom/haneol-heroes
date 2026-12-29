@@ -1,10 +1,12 @@
 extends SceneTree
 ## 전투 화면의 글과 단추를 한국어·영어, 네 화면 크기로 (12-24 메뉴 훑기): 전장 이름 띠, 보통 싸움(손 모드·기술 단추), 물결 알림, 처음 안내,
-## 대장 띠·등장 소개, 멈춤(설정), 쓰러짐 결과. 한 판을 띄워 두고 크기만 바꿔 가며 찍는다. 판 하나 = 크기 넷, 문제는 findings.txt.
+## 대장 띠·등장 소개, 멈춤(설정), 쓰러짐 결과. 한 판을 띄워 두고 크기만 바꿔 가며 찍는다. 판 하나 = 크기 넷 (폰·폴드 안쪽은 낱장도),
+## 문제는 findings_battle.txt, 글마다 크기·대비는 texts_battle.tsv.
 ## godot --path . --rendering-driver opengl3 -s res://tools/shots/menu_sweep_battle.gd -- <출력 폴더> [ko+en] [전장] [영웅]
 
 const State := preload("res://tools/ui/menu_state.gd")
 const Check := preload("res://tools/ui/menu_check.gd")
+const Sizes := preload("res://tools/ui/text_sizes.gd")
 const Sweep := preload("res://tools/shots/menu_sweep.gd")
 
 var out := "user://"
@@ -12,6 +14,7 @@ var sv: SubViewport
 var main: Node
 var lang := "ko"
 var _lines := PackedStringArray()
+var _texts := PackedStringArray([Sizes.HEAD])
 
 
 func _initialize() -> void:
@@ -31,6 +34,7 @@ func _run() -> void:
 	Loc.apply(Loc.KO)
 	State.end()
 	FileAccess.open(out.path_join("findings_battle.txt"), FileAccess.WRITE).store_string("\n".join(_lines) + "\n")
+	FileAccess.open(out.path_join("texts_battle.tsv"), FileAccess.WRITE).store_string("\n".join(_texts) + "\n")
 	quit()
 
 
@@ -136,5 +140,8 @@ func _shoot(name: String, set_up: Callable = Callable()) -> void:
 		await RenderingServer.frame_post_draw
 		var img := sv.get_texture().get_image()
 		img.convert(Image.FORMAT_RGB8)
+		_texts.append_array(Sizes.rows(log, img, lang, size_name, name))
+		if size_name in ["phone", "inner"]:
+			img.save_png(out.path_join("%s_battle_%s_%s.png" % [lang, name, size_name]))
 		shots.append(img)
 	Sweep.board(shots).save_jpg(out.path_join("%s_battle_%s.jpg" % [lang, name]), 0.88)
