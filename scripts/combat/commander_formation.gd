@@ -19,6 +19,8 @@ static var bodies: Array[Enemy] = []
 static var _slots := {}
 ## 대장이 아닌 큰 몸 둘의 가운데가 이만큼 (px) 넘게 떨어졌으면 그림이 절대 안 닿는다 (DrawnApart.apart ≥ 1): 짝마다 셈하기 전에 거른다.
 static var clear_px := INF
+## 같은 것을 발 자리 타원 (gap_of)으로: 이만큼 떨어지면 part_push가 ZERO.
+static var oval_px := INF
 static var _front := Vector2.ZERO
 static var _dealt := -INF
 static var _dealt_ids: Array = []
@@ -48,7 +50,7 @@ static func tick(e: Enemy) -> void:
 ## 이번 시각의 적장·앞 방향·자리 (한 번만 센다). 적장이 죽거나 나오면 다시.
 static func refresh(tree: SceneTree, hero: Node2D) -> void:
 	var now := FightSense.now()
-	if now == _at and _roster == EnemySteer.roster and _tree == tree and _all_live():
+	if now == _at and _roster == EnemySteer.roster and _tree == tree:  # 몸이 사라지면 (바로 지워도) 나무에서 빠지며 roster가 오른다 (Enemy._exit_tree): 몸마다 다시 볼 것 없다
 		return
 	var gap := now - _at
 	var fresh := gap > 3.0 or gap < 0.0 or _tree != tree
@@ -57,7 +59,7 @@ static func refresh(tree: SceneTree, hero: Node2D) -> void:
 	_tree = tree
 	bodies = []
 	var bigs := CommanderSpacing.bigs(tree)
-	clear_px = _clear_px(bigs)  # 분신도 벌어지는 셈을 부르므로 거르기 전에
+	_measure_far(bigs)  # 분신도 벌어지는 셈을 부르므로 거르기 전에
 	bodies.assign(bigs.filter(func(e: Enemy) -> bool: return not EnemyClones.is_decoy(e)))  # 분신은 차례·자리를 안 갖는다
 	members = []
 	members.assign(bodies.filter(CommanderSpacing.spaces))
@@ -297,8 +299,10 @@ static func parting(e: Enemy) -> Vector2:
 	var out := Vector2.ZERO
 	if BossRanks.on(members):
 		return BossRanks.parting(e) * CommanderSpacing.data().part_push
+	var cut := INF if e.data.is_boss else oval_px * oval_px
+	var me := e.global_position
 	for o in bodies:
-		if o == e or not is_instance_valid(o) or not o.is_inside_tree():
+		if o == e or not is_instance_valid(o) or not o.is_inside_tree() or (not o.data.is_boss and me.distance_squared_to(o.global_position) > cut):
 			continue
 		out += part_push(e.global_position - ahead(o), gap_of(e, o), e._seed_id() < o._seed_id())
 	return out * CommanderSpacing.data().part_push
@@ -314,7 +318,7 @@ static func ahead(o: Enemy) -> Vector2:
 	return o.global_position + o.velocity * CommanderSpacing.data().boss_ahead
 
 
-static func _clear_px(bigs: Array[Enemy]) -> float:
+static func _measure_far(bigs: Array[Enemy]) -> void:
 	var most := Vector2.ZERO
 	var low := 0.0
 	for e in bigs:
@@ -322,14 +326,9 @@ static func _clear_px(bigs: Array[Enemy]) -> float:
 			var b := DrawnApart.body_of(e)
 			most = most.max(Vector2(b.x, b.y))
 			low = maxf(low, absf(b.z - b.y * 0.5))
-	return Vector2(most.x, most.y + low * 2.0).length() * 1.02  # 32비트 셈의 끝자리 여유
-
-
-static func _all_live() -> bool:
-	for e: Variant in bodies:
-		if not is_instance_valid(e):
-			return false
-	return true
+	var d := CommanderSpacing.data()
+	clear_px = Vector2(most.x, most.y + low * 2.0).length() * 1.02  # 32비트 셈의 끝자리 여유
+	oval_px = maxf(most.x * d.gap_x, most.y * d.gap_y) * 1.02
 
 
 ## 다른 큰 몸 그림까지 가장 가까운 정도 (DrawnApart.apart, 1 이상 = 안 덮임).

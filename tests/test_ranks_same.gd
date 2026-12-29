@@ -73,3 +73,31 @@ func test_path() -> void:
 		var mine := _body()
 		var a := [_at(420.0), _at(300.0), _at(320.0), OLD.box(mine, _body()) * _rng.randf_range(0.9, 1.05), _wall()]
 		assert_bool(RanksPath.find.callv(a) == OLD.find.callv(a)).override_failure_message("길 %d번째" % i).is_true()
+
+
+## 같은 시각에 몸이 바로 지워져도 (queue_free가 아니라 free) 목록에 남지 않는다: refresh는 roster만 본다.
+func test_freed_in_the_same_tick() -> void:
+	EnemyAttack.clock = func() -> float: return 50.0
+	CommanderMoves.reset()
+	var root: Node2D = auto_free(Node2D.new())
+	add_child(root)
+	var p := Player.new()
+	root.add_child(p)
+	p.set_physics_process(false)
+	var who: Array[Enemy] = []
+	for id: String in ["waegun_commander", "waegun_elite", "waegun_heavy"]:
+		var e := (load("res://scenes/enemy.tscn") as PackedScene).instantiate() as Enemy
+		e.data = load("res://data/enemies/%s.tres" % id) as EnemyData
+		e.target = p
+		e.position = Vector2(100 + who.size() * 90, 0)
+		root.add_child(e)
+		e.set_physics_process(false)
+		who.append(e)
+	CommanderFormation.refresh(get_tree(), p)
+	assert_int(CommanderFormation.bodies.size()).is_equal(3)
+	who[1].free()
+	CommanderFormation.refresh(get_tree(), p)
+	assert_int(CommanderFormation.bodies.size()).is_equal(2)
+	assert_bool(CommanderFormation.bodies.all(func(e: Variant) -> bool: return is_instance_valid(e))).is_true()
+	EnemyAttack.clock = Callable()
+	CommanderMoves.reset()
