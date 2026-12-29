@@ -25,6 +25,12 @@ const PRESS_INK := Color(0.11, 0.19, 0.18, 0.95)
 const SEAL_INK := Color(0.14, 0.11, 0.09)
 const SEAL := Color(0.75, 0.14, 0.1)
 
+## 글자 단계 (12-29 가독성 훑기). 가장 좁은 폰은 720 폭 = 360dp라 1dp = 2px. 새 글은 이 단계에서 고른다.
+const HEAD_PX := 36  # 이름·제목은 이보다 크게 (18dp)
+const BODY_PX := 28  # 읽어야 뜻을 아는 글: 풀이·안내·까닭 (14dp)
+const NOTE_PX := 24  # 덧글·이름표·숫자 (12dp)
+const BUTTON_PX := 33  # button()에 넘기는 값: 그려지는 글자는 0.85배 = BODY_PX
+
 
 ## 화면을 가득 채워 따라가게 (_ready에서 부름). 트리 안에서 앵커만 바꾸면 지금 크기(0)가 남아, 판 중에 화면 크기가 바뀌면
 ## (폴드 접고 펴기) 크기가 '새 폭 - 옛 폭'이 되어 단추가 화면 밖으로 나갔다 (12-24 메뉴 훑기). 시험이 크기를 미리 정했으면 그대로 둔다.
@@ -84,7 +90,7 @@ static func text(c: CanvasItem, font: Font, pos: Vector2, s: String, px: int, co
 		outline: Color = Color(0, 0, 0, 0.75), outline_px: int = 6) -> void:
 	s = Loc.t(s)
 	if UiProbe.on:
-		UiProbe.text(c, font, pos, s, px, width, col.a)
+		UiProbe.text(c, font, pos, s, px, width, col.a, col)
 	var align := HORIZONTAL_ALIGNMENT_LEFT if width < 0.0 else HORIZONTAL_ALIGNMENT_CENTER
 	if outline_px > 0:
 		c.draw_string_outline(font, pos, s, align, width, px, outline_px, Color(outline, outline.a * col.a))
@@ -92,9 +98,17 @@ static func text(c: CanvasItem, font: Font, pos: Vector2, s: String, px: int, co
 
 
 ## 영어 글이 width를 넘으면 넘지 않을 때까지 글자를 줄인 크기 (한국어는 늘 px 그대로 — 한국어 화면은 바꾸지 않는다).
-static func fit_px(font: Font, s: String, px: int, width: float, min_px: int = 11) -> int:
+static func fit_px(font: Font, s: String, px: int, width: float, min_px: int = NOTE_PX) -> int:
 	if not Loc.english or width <= 0.0:
 		return px
+	s = Loc.t(s)
+	while px > min_px and font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > width:
+		px -= 1
+	return px
+
+
+## 언어와 상관없이 width에 들게 줄인 크기 (덧글 크기까지만).
+static func shrink_px(font: Font, s: String, px: int, width: float, min_px: int = NOTE_PX) -> int:
 	s = Loc.t(s)
 	while px > min_px and font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > width:
 		px -= 1

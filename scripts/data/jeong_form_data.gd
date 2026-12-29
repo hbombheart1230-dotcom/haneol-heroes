@@ -11,9 +11,8 @@ const PATH := "res://data/vfx/jeong_forms.tres"
 @export var gale_time: float = 0.7
 @export var gale_dry: float = 0.25
 @export var gale_swirl: float = 1.15
-## 글자 크기, 꼬리 반 굵기, 졸병이 밀리는 거리 (px).
+## 글자 크기, 졸병이 밀리는 거리 (px).
 @export var gale_px: float = 88.0
-@export var gale_tail: float = 34.0
 @export var gale_push: float = 90.0
 ## 우두머리급이 받는 몫 (떼를 쓰는 쪽이라 대장에게는 완성보다 조금 못하게).
 @export var gale_boss: float = 0.08

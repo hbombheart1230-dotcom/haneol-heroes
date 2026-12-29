@@ -1,6 +1,6 @@
 class_name SettingsScreen
 extends Control
-## 설정 화면 (톱니 단추로 연다): 효과음·음악 크기(밀대), 타격 진동·이야기·스킬 단추·처음 만나면 알림(켬/끔), 닫기, 전장 나가기(판 중)·끝내기(판 전).
+## 설정 화면 (톱니 단추로 연다): 효과음·음악 크기(밀대), 타격 진동·이야기·처음 만나면 알림(켬/끔), 닫기, 전장 나가기(판 중)·끝내기(판 전).
 ## 바뀌면 바로 저장하고 changed를 알린다. 열려 있는 동안 게임은 멈춘다 (닫으면 원래대로).
 ## 나가기는 한 번 더 묻고 exit_confirmed(exit_mode)를 알린다. 무엇을 할지는 StartFlow가 정한다
 ## (판 중: 전장 목록으로, 첫 화면·이야기·영웅·전장 고르기: 앱 끝내기). opened 때 exit_mode를 정해 둔다.
@@ -10,11 +10,11 @@ signal closed
 signal opened
 signal exit_confirmed(mode: StringName)
 
-const ALL_ROWS: Array[StringName] = [&"sfx", &"music", &"vocals", &"haptics", &"story", &"skill_button", &"dash_sense", &"charge_start", &"enemy_hp", &"combo_text", &"stats", &"tutorial", &"tips", &"language"]
+const ALL_ROWS: Array[StringName] = [&"sfx", &"music", &"vocals", &"haptics", &"story", &"dash_sense", &"charge_start", &"enemy_hp", &"combo_text", &"stats", &"tutorial", &"tips", &"language"]
 ## 이 판에 보이는 줄: 출시 판에는 "개발 수치"가 없다 (12-24).
 static var ROWS: Array[StringName] = rows_for(OS.is_debug_build())
 const LABELS := {&"sfx": "효과음", &"music": "음악", &"vocals": "노랫소리", &"haptics": "타격 진동", &"story": "이야기",
-	&"skill_button": "기술 단추", &"dash_sense": "내닫기 감도", &"charge_start": "기 모으기 시작", &"enemy_hp": "적 체력", &"combo_text": "연타 글씨", &"stats": "개발 수치", &"tutorial": "조작 안내", &"tips": "처음 만나면 알림", &"language": "언어"}
+	&"dash_sense": "내닫기 감도", &"charge_start": "기 모으기 시작", &"enemy_hp": "적 체력", &"combo_text": "연타 글씨", &"stats": "개발 수치", &"tutorial": "조작 안내", &"tips": "처음 만나면 알림", &"language": "언어"}
 const ROW_STEP := 68.0  # 한 줄짜리 줄의 가장 큰 높이 (낮은 화면은 row_step이 줄인다)
 ## 켬/끔 대신 여러 값을 도는 줄과 그 글자.
 const CYCLES := {&"language": ["한국어", "English"]}
@@ -228,7 +228,6 @@ func value_of(row: StringName) -> Variant:
 		&"vocals": return GameSettings.vocals_enabled
 		&"haptics": return GameSettings.haptics_enabled
 		&"story": return GameSettings.story_enabled
-		&"skill_button": return GameSettings.skill_button_enabled
 		&"dash_sense": return GameSettings.dash_sense
 		&"charge_start": return GameSettings.charge_start
 		&"enemy_hp": return GameSettings.enemy_hp_bars
@@ -249,7 +248,6 @@ func set_value(row: StringName, v: Variant) -> void:
 			GameSettings.haptics_enabled = bool(v)
 			Haptics.pulse(60, 0.7)  # 켜면 바로 한 번 떨려서 알려 준다
 		&"story": GameSettings.story_enabled = bool(v)
-		&"skill_button": GameSettings.skill_button_enabled = bool(v)
 		&"dash_sense": GameSettings.dash_sense = clampi(int(v), 0, InputSensitivity.steps() - 1)  # 다음 누름부터 (TouchController)
 		&"charge_start": GameSettings.charge_start = clampi(int(v), 0, InputSensitivity.steps() - 1)  # 다음 누름부터 (SkillGesture)
 		&"enemy_hp": GameSettings.enemy_hp_bars = bool(v)

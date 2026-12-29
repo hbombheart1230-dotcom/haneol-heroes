@@ -47,7 +47,7 @@ static func merge(kept: Dictionary) -> void:
 		GameSettings.hero_id = kept[&"hero_id"]
 	if kept[&"stage_id"] != &"":
 		GameSettings.stage_id = kept[&"stage_id"]
-	if GameSettings.hero_unlock_pending == "":
+	if GameSettings.hero_unlock_pending == "" and not GameSettings.heroes_all_open:  # 파일 쪽이 이미 다 열렸으면 새 영웅이 아니다
 		GameSettings.hero_unlock_pending = kept[&"unlock_pending"]
 
 

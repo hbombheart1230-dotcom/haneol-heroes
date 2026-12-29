@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 
 ## load_settings가 덮어쓰는 정적 값들 (시험 뒤 되돌려 다른 시험에 새지 않게).
 const STATE_FIELDS := [
-	"skill_button_enabled", "sfx_volume", "music_volume", "haptics_enabled", "vocals_enabled",
+	"sfx_volume", "music_volume", "haptics_enabled", "vocals_enabled",
 	"story_enabled", "difficulty_id", "show_stats", "enemy_hp_bars", "combo_text", "tutorial_enabled",
 	"tutorial_seen_heroes", "coach_seen", "tips_seen", "tips_enabled", "hero_id", "stage_id", "intro_seen",
 	"seen_stories", "cleared_stages", "hero_clears", "hero_cleared", "level_cleared", "stage_records",
@@ -64,6 +64,18 @@ func test_missing_version_reads_as_zero() -> void:
 	var bad := ConfigFile.new()
 	bad.set_value("meta", "save_version", -3)
 	assert_int(SaveMigration.version_of(bad)).is_equal(0)
+
+
+## 없앤 큰 기술 단추가 켜진 채 남은 옛 저장: 오류 없이 읽고 나머지 값은 그대로, 다시 써도 읽힌다.
+func test_old_save_with_the_removed_skill_button_still_loads() -> void:
+	_write_old_save({"skill_button_enabled": ["controls", true], "combo_text": ["display", false]})
+	GameSettings.load_settings()
+	assert_str(String(GameSettings.difficulty_id)).is_equal("hard")
+	assert_float(GameSettings.sfx_volume).is_equal_approx(0.3, 0.001)
+	assert_bool(GameSettings.combo_text).is_false()
+	assert_int(GameSettings.save_settings()).is_equal(OK)
+	GameSettings.load_settings()
+	assert_str(String(GameSettings.difficulty_id)).is_equal("hard")
 
 
 func test_old_save_loads_with_every_value() -> void:

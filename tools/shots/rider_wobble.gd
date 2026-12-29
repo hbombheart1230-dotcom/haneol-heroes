@@ -72,7 +72,7 @@ func _step(e: Enemy, p: Player, out: String, what: String) -> void:
 	var at := e.get_global_transform_with_canvas().origin
 	print("WB %d %s at %.0f,%.0f rot %.2f body %.2f spine %.2f tilt %.2f gait %.2f recover %.2f gallop %.2f boss %.2f sq %.3f,%.3f dx %.1f hp %d" % [_f, what, at.x, at.y,
 		rad_to_deg(e.sprite.rotation), rad_to_deg(v * (l.body if l else 0.0)), rad_to_deg(v), rad_to_deg(r.tilt() if r else 0.0), rad_to_deg(float(g[1])), rad_to_deg(float(rec[1])),
-		rad_to_deg(GallopRun.pose(e).y), rad_to_deg(float(BossMotion.pose(e)[2])), s.x, s.y, e.sprite.position.x, e.health.current])
+		0.0, rad_to_deg(float(BossMotion.pose(e)[2])), s.x, s.y, e.sprite.position.x, e.health.current])
 	if _f % 2 == 0:
 		root.get_texture().get_image().save_jpg("%s/f_%03d.jpg" % [out, _n], 0.88)
 		_n += 1

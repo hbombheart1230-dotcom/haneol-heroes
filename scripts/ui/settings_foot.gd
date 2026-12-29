@@ -8,8 +8,9 @@ const PRIVACY_URL := "https://hbombheart1230-dotcom.github.io/haneol-heroes/"
 const PRIVACY := "개인정보처리방침"
 const H := 46.0
 const SIDE_W := 112.0
+const SHARE_W := 130.0
 const EDGE := 12.0
-const GAP := 10.0
+const GAP := 6.0
 const CREDITS_PART := 0.42  # 가운데 자리에서 "만든 이들" 몫 (나머지는 글자가 긴 방침)
 
 ## 주소를 여는 일 (시험에서 바꿔 끼운다).
@@ -21,7 +22,7 @@ static func test_rect(p: Rect2) -> Rect2:
 
 
 static func share_rect(p: Rect2) -> Rect2:
-	return Rect2(p.end.x - EDGE - SIDE_W, _y(p), SIDE_W, H)
+	return Rect2(p.end.x - EDGE - SHARE_W, _y(p), SHARE_W, H)
 
 
 static func credits_rect(p: Rect2) -> Rect2:
@@ -39,7 +40,7 @@ static func _y(p: Rect2) -> float:
 
 ## 가운데 두 단추가 나눠 갖는 폭.
 static func _middle(p: Rect2) -> float:
-	return p.size.x - 2.0 * (EDGE + SIDE_W) - 3.0 * GAP
+	return p.size.x - 2.0 * EDGE - SIDE_W - SHARE_W - 3.0 * GAP
 
 
 ## 누른 자리의 단추를 한다. 했으면 true. 낮은 단추라 누르는 자리는 틈까지.
@@ -62,20 +63,20 @@ static func press(s: SettingsScreen, pos: Vector2) -> bool:
 
 static func draw(s: SettingsScreen) -> void:
 	var p := s.panel_rect()
-	_button(s, credits_rect(p), "만든 이들", 26)  # 출처 표시·저작권 고지
-	_button(s, privacy_rect(p), PRIVACY, 26)
+	_button(s, credits_rect(p), "만든 이들", UiStyle.BUTTON_PX)  # 출처 표시·저작권 고지
+	_button(s, privacy_rect(p), PRIVACY, UiStyle.BUTTON_PX)
 	if FrameLogShare.available():
-		_button(s, share_rect(p), s._share_text, 20)
+		_button(s, share_rect(p), s._share_text, UiStyle.BUTTON_PX)
 	if TestToggles.enabled():
-		_button(s, test_rect(p), "시험", 20)
+		_button(s, test_rect(p), "시험", UiStyle.BUTTON_PX)
 
 
 static func _button(s: SettingsScreen, r: Rect2, label: String, px: int) -> void:
 	UiStyle.button(s, r, label, label_px(label, px, r.size.x - 16.0))
 
 
-## 폭에 드는 글자 크기 (UiStyle.fit_px는 영어만 줄여, 좁은 화면의 한국어도 여기서 줄인다).
+## button()에 넘길 값 (그려지는 글자는 0.85배)으로, 폭에 드는 크기 (UiStyle.fit_px는 영어만 줄여, 좁은 화면의 한국어도 여기서 줄인다).
 static func label_px(label: String, px: int, width: float) -> int:
-	while px > 12 and UiStyle.BODY_FONT.get_string_size(Loc.t(label), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > width:
+	while px * 0.85 > UiStyle.NOTE_PX + 1 and UiStyle.BODY_FONT.get_string_size(Loc.t(label), HORIZONTAL_ALIGNMENT_LEFT, -1, int(px * 0.85)).x > width:
 		px -= 1
 	return px

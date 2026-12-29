@@ -2,6 +2,7 @@
   "name": "biryeo_archer",
   "model": "res://assets/models/meshy/biryeo_archer/animated.glb",
   "ortho_size": 2.2,
+  "live3d_fly_raise": 0.6,
   "frame": 160,
   "style": "ink",
   "ink": {

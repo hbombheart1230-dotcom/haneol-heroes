@@ -90,6 +90,16 @@ func widen(k: float) -> void:
 	_cam.size = data.ortho_size * k
 
 
+## 보는 자리를 위로 (원래 칸 높이의 절반 = 1). 칸 크기는 그대로 (FlyCell).
+func raise(k: float) -> void:
+	_cam.v_offset = k * data.ortho_size * 0.5
+
+
+## 지금 동작으로 섞여 드는 데 걸리는 초 (0 = 바로 바뀜).
+func blend_sec() -> float:
+	return (tree.tree_root.get_node("body") as AnimationNodeTransition).xfade_time
+
+
 func texture() -> Texture2D:
 	return viewport.get_texture()
 
@@ -258,6 +268,7 @@ func unpark() -> void:
 func reset_for_reuse() -> void:
 	if not is_equal_approx(_cam.size, data.ortho_size * data.room):
 		widen(1.0)
+	raise(0.0)
 	_upper = ""
 	_upper_w = 0.0
 	tree.set("parameters/layer/blend_amount", 0.0)

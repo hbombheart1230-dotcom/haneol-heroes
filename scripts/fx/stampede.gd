@@ -68,7 +68,7 @@ func _build() -> void:
 	m.shader = SHADER
 	m.set_shader_parameter("rider", true)
 	if a.rider:
-		m.set_shader_parameter("contrast", a.rider.body_contrast)
+		m.set_shader_parameter("contrast", a.contrast)
 		m.set_shader_parameter("sat", maxf(a.rider.sat_override, 1.0))
 	material = m
 

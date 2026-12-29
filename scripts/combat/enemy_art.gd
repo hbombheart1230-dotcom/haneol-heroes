@@ -4,6 +4,11 @@ extends RefCounted
 ## 종류는 data.id로 구분: chaser(창), archer(활), heavy(두꺼운 갑옷). 보스(is_boss)는 모두 투구·대검·금빛.
 
 
+## 발밑 공용 그림자를 그리는가. 분신 가짜는 없다 (진짜를 가려낼 단서). 목책은 제 그림에 그림자가 있다 (12-29, 둘이 겹쳐 떠 보였다).
+static func casts_foot_shadow(e: Enemy) -> bool:
+	return not EnemyClones.is_decoy(e) and not (e.data and e.data.id == PalisadeArt.ENEMY_ID)
+
+
 static func draw(e: Enemy) -> void:
 	if EnemyLeap.is_hidden(e):  # 솟기·뛰기로 숨은 몸: 예고만 (그림자는 EnemyLeap이 그림)
 		_telegraph(e)
@@ -20,12 +25,12 @@ static func draw(e: Enemy) -> void:
 	var rr := r * EnemySprite.look(e)  # 그림자는 그림 크기를 따라 (크기 기준표)
 	var big := clampf((rr - 18.0) / maxf(feel.enemy_shadow_big_radius - 18.0, 1.0), 0.0, 1.0)
 	var boss := e.data != null and e.data.is_boss  # 우두머리는 더 크고 진하게
-	if not EnemyClones.is_decoy(e):  # 분신 가짜는 발밑 그림자 없음 (진짜를 가려낼 단서)
-		var air := AirLook.shadow(e)  # 띄워진 몸: 그림자는 땅에 남아 작고 옅게
+	if casts_foot_shadow(e):
+		var air := AirLook.shadow(e)  # 뜬 몸: 그림자는 땅에 남아 작고 옅게
 		if RisingRockFx.raised(e) > 0.0:
 			air.y *= 0.2  # 바위에 올라선 몸: 그림자가 받치는 바위를 시커멓게 덮었다 (33)
-		Ink.weight_shadow(e, Vector2(0, r * 0.7 + FixedGiant.sink(e)), rr * feel.enemy_shadow_scale * (feel.boss_shadow_scale if boss else 1.0) * air.x,
-			minf(lerpf(feel.enemy_shadow_alpha, feel.enemy_shadow_alpha_big, big) * (feel.boss_shadow_alpha if boss else 1.0), 0.9) * air.y, Transform2D.IDENTITY, boss)
+		Ink.weight_shadow(e, Vector2(0, r * 0.7 + FixedGiant.sink(e) - GwSlabRide.surface(e)), rr * feel.enemy_shadow_scale * (feel.boss_shadow_scale if boss else 1.0) * air.x * JumpLook.shadow(e.air_k).x,
+			JumpLook.ink(e, minf(lerpf(feel.enemy_shadow_alpha, feel.enemy_shadow_alpha_big, big) * (feel.boss_shadow_alpha if boss else 1.0), 0.9)) * air.y, Transform2D.IDENTITY, boss)
 	if e.sprite:
 		return  # 몸은 구워진 스프라이트가 그린다
 	var body := Color(1, 1, 1) if e.flash_left() > 0.0 else Ink.INK
@@ -44,7 +49,7 @@ static func draw(e: Enemy) -> void:
 			PilsalSealArt.draw(e, r)
 		&"pilsal_powder_keg":  # 소다 필살 답: 화약통 (PilsalKegArt, Codex image_gen 그림)
 			PilsalKegArt.draw(e, r)
-		&"gyeongbok_palisade":  # 목책: 그림은 PalisadeArt (종이 테 + 붓 말뚝 셋·가로대 둘, 솟고 가라앉음, 그리기 호출 하나).
+		&"gyeongbok_palisade":  # 목책: 그림은 PalisadeArt (두 겹 통나무 목책, 솟고 가라앉음, 그리기 호출 하나).
 			# 예전 여기서 그리던 먹 쪽 가는 말뚝 셋은 어두운 궁 바닥에 묻혔다 (사용자 2026-12-04 "아예 안 보임")
 			if not e.has_meta(PalisadeArt.NAME):
 				e.set_meta(PalisadeArt.NAME, true)

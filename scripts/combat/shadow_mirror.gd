@@ -92,7 +92,7 @@ func _raise(at: float) -> void:
 				TellSound.play(enemy, cue_sfx(enemy.difficulty_mode))
 
 
-## 그 난이도의 내려찍기 예고 소리 (지옥은 종류별 소리).
+## 그 난이도의 내려찍기 예고 소리 (지옥은 종류별 소리, 비었으면 없음).
 static func cue_sfx(mode: int) -> StringName:
 	var ts := TellShowData.get_default()
 	var slam := int(EnemyAttackData.Kind.SLAM)

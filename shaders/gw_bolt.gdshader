@@ -59,14 +59,14 @@ float ember_at(float q, bool last) {
 vec2 live_at(float k, float t, float w) {
 	if (k > 6.5) {
 		float in_foe = t + 0.03 - gather_time;  // 박힌 뒤 지난 초
-		return vec2(in_foe < 0.0 ? 0.85 : ember_at(in_foe - 0.05, true), 0.0);  // 박힌 채 0.15초 (불씨보다 한 숨 길게)
+		return vec2(in_foe < 0.0 ? 0.85 : ember_at(in_foe - 0.12, true), 0.0);  // 박힌 채 0.22초 (37: 0.15초는 눈에 남지 않았다)
 	}
 	if (k > 5.5) {
 		if (w >= 8.0) {  // 튀는 벼락의 줄: 그물이 번쩍일 때까지 남는다
 			return vec2(t < 0.1 ? 1.0 : mix(0.7, 0.0, sm(0.38, 0.5, t)), 0.0);
 		}
 		bool top = w >= 4.0;
-		return vec2(t < 0.0 ? 1.0 : ember_at(t, true) * (top ? step(t, 0.1) : 1.0), step(2.0, mod(floor(w), 4.0)));
+		return vec2(t < 0.0 ? 1.0 : ember_at(t - 0.06, true) * (top ? step(t, 0.16) : 1.0), step(2.0, mod(floor(w), 4.0)));  // 마지막 번쩍임은 0.16초 (37)
 	}
 	float beats = mod(floor(w), 8.0);
 	float n = clamp(floor(max(t, 0.0) / pulse), 0.0, beats - 1.0);
@@ -152,11 +152,11 @@ void vertex() {
 	base = inst.y > 5.5 && k > 3.5 && k < 4.5 ? base * mix(1.0, 0.7, thin) : mix(base, min(base, run_px * 0.25), thin);
 	on *= trunk > 0.5 || inst.y > 5.5 ? 1.0 : step(thin, 0.99);  // 가지는 걷히고 가운데 줄기만 (완성은 통째로 조금 가늘어질 뿐이라 폭이 비지 않는다)
 	if (k < 0.5) {
-		base = half_px.x * (inst.w >= 1.0 ? 1.0 : 0.42);  // 씨앗 1 이상 = 뚜렷한 줄기, 아래 = 가는 줄기
+		base = half_px.x * (inst.w >= 1.0 ? inst.w : 0.42);  // 씨앗 1 이상 = 뚜렷한 줄기 (굵기 배율), 아래 = 가는 줄기
 	}
 	if (k > 4.5) {
 		float come = clamp(age / gather_time, 0.0, 1.0);
-		base = k > 6.5 ? run_px * (come < 1.0 ? mix(0.7, 1.6, come) : mix(3.0, 2.2, sm(0.03, 0.12, age - gather_time))) : run_px * (k > 5.5 ? 0.5 * mix(1.0, 1.25, live.y) * (inst.w >= 8.0 && age < 0.1 ? 1.4 : 1.0) : (inst.w >= 8.0 ? floor(inst.w / 8.0) * 0.25 : 0.8 * mix(1.0, 1.7, live.y)));
+		base = k > 6.5 ? run_px * (come < 1.0 ? mix(0.7, 1.6, come) : mix(3.8, 3.0, sm(0.03, 0.12, age - gather_time))) : run_px * (k > 5.5 ? 0.5 * mix(1.0, 1.25, live.y) * (inst.w >= 8.0 && age < 0.1 ? 1.4 : 1.0) : (inst.w >= 8.0 ? floor(inst.w / 8.0) * 0.25 : 0.8 * mix(1.0, 1.7, live.y)));
 	}
 	float strand = trunk > 0.25 && trunk < 0.75 && k > 0.5 && k < 1.5 ? floor((trunk - 0.3) / 0.05 + 0.5) : -1.0;
 	float pull = 0.0;
@@ -244,7 +244,7 @@ void fragment() {
 		lit = live_at(k, t, inst.w).x;
 		fresh = sm(0.7, 1.0, lit) * 0.5;  // 가운데만 희게, 둘레는 금빛
 		if (k > 6.5) {  // 창이 박히는 순간이 이 기술에서 가장 밝다
-			fresh = max(fresh, 0.95 * sm(0.14, 0.04, age - gather_time) * step(gather_time - 0.02, age));
+			fresh = max(fresh, 0.95 * sm(0.21, 0.11, age - gather_time) * step(gather_time - 0.02, age));
 		}
 		cut = 1.0;
 		tip = 0.0;
@@ -279,7 +279,7 @@ void fragment() {
 		float come = clamp(age / gather_time, 0.0, 1.0);
 		float in_foe = age - gather_time;
 		float tipp = come * come;  // 갈수록 빠르게
-		float tail = in_foe < 0.0 ? max(tipp - 0.6, 0.0) : mix(0.25, 0.8, sm(0.1, 0.24, in_foe));
+		float tail = in_foe < 0.0 ? max(tipp - 0.6, 0.0) : mix(0.25, 0.8, sm(0.17, 0.31, in_foe));
 		show = step(tail, s) * step(s, tipp) * step(0.5, trunk);
 		float q = clamp((s - tail) / max(tipp - tail, 0.001), 0.0, 1.0);
 		ends = pow(q, 0.7) * min((1.0 - q) / 0.22, 1.0);

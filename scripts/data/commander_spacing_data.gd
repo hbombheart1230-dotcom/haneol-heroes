@@ -54,6 +54,8 @@ extends Resource
 @export var rank_room: float = 1.2
 @export var rank_push: float = 1.12
 @export var rank_reach: float = 100.0
+## 자리를 다시 잴 때 한 틱에 재는 적 수 (한 틱에 몰리지 않게).
+@export var rank_batch: int = 2
 ## 그림 너비가 big_from (px)을 넘는 대장은 옆을 더 넓게 쓴다: 넘친 px마다 big_deg 도, 많아야 big_max 도 더 (등 뒤 한쪽은 그대로 빈다).
 @export var big_from: float = 160.0
 @export var big_deg: float = 0.2
@@ -64,8 +66,6 @@ extends Resource
 @export var rank_shove: float = 360.0
 @export var shove_time: float = 0.18
 @export var shove_rest: float = 0.6
-## 대장에게 붙은 영웅을 치러 갈 때, 닿을 만한 자리에서 이만큼 (px) 안에 온 뒤에야 대장 그림 안으로 파고든다.
-@export var rank_press: float = 60.0
 ## 대장 그림을 둘러 가려고 앞을 보는 시간 (초).
 @export var rank_look: float = 0.35
 ## 걸어오는 다른 큰 몸을 먼저 보내며 늦추는 빠르기 (배).
@@ -86,8 +86,18 @@ extends Resource
 ## 쏘는·돕는 적: 대장 방향에서 이 각(도)부터, 칼 줄보다 이만큼 (px) 뒤.
 @export var rank_back_deg: float = 24.0
 @export var rank_back: float = 60.0
-## 칠 때는 공격이 닿는 거리의 이 몫까지만 제 각으로 다가선다.
+## 칠 때는 공격이 닿는 거리의 이 몫까지만 제 각으로 다가선다 · 거기서 대장 그림에 안 겹치는 데가 없으면 이 몫까지 · 치러 간 자리의 여유 (겹치지 않는 거리의 배, RanksStrike) · 칠 때만 rank_reach보다 더 옆까지 (도, 큰 대장의 가장 넓은 각은 안 넘는다).
 @export var rank_in: float = 0.8
+@export var rank_tip: float = 0.95
+@export var rank_strike: float = 1.03
+@export var rank_lean: float = 8.0
+## 적장이 덜 치지 않게 (37, 대형을 끈 때와 짝지어 잼): 칠 때가 되면 칠 자리에 가 있게 미리 떠난다 (걸을 시간의 배, 많아야 rank_early_max초) · 차례를 기다리는 동안 닿는 자리에 그대로 선다 · 칠 때가 됐는데 이만큼 (초) 못 닿으면 한 번에 하나만 곧장 들어간다 (0 = 안 들어감).
+@export var rank_early: float = 1.0
+@export var rank_early_max: float = 1.6
+@export var rank_stay: bool = true
+@export var rank_give_up: float = 1.0
+## 붙기 표를 쥐고도 못 치고 놓은 적장은 이만큼 (초) 뒤에 다시 받는다 (친 뒤에는 engage_rest 그대로).
+@export var rank_retry: float = 0.3
 ## 떠돌이 졸병: 큰 몸이 이만큼 (초) 안에 치면 그려진 몸 타원의 clear_k배 밖으로 비킨다.
 @export var clear_lead: float = 0.6
 @export var clear_k: float = 0.8

@@ -171,7 +171,7 @@ static func _strike_kind(e: Enemy) -> String:
 
 static func _what(e: Enemy) -> String:
 	var k := CommanderMovesTally.state_of(e)
-	return k if k != "" else ("holder" if CommanderEngage.holder() == e.get_instance_id() else "ready")
+	return k if k != "" else ("holder" if CommanderEngage.has_ticket(e) else "ready")
 
 
 ## 두 그림 네모 (너비 × 높이, 발 자리까지)가 겹친 넓이 ÷ 작은 쪽 넓이.

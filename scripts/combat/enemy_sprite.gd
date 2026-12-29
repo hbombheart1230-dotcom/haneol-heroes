@@ -78,9 +78,11 @@ static func lively(e: Enemy) -> bool:
 		return true
 	if e.attack != null and e.attack.state == EnemyAttack.State.WINDUP:
 		var tell := TellShowData.get_default().flash_time_for(e.difficulty_mode, Enemy.ai_data().strike_flash_time)
+		if e.attack.data.leap:  # 크게 뛰는 몸: 오르내림이 매끄럽게
+			return true
 		if e.attack.windup_left() <= maxf(SNAP_WINDUP, tell + e.get_physics_process_delta_time()):
 			return true
-	return (e.brain != null and e.brain.is_hopping()) or e.has_meta(&"pose") or e.has_meta(RisingRockFx.RAISED)
+	return (e.brain != null and e.brain.is_hopping()) or e.has_meta(&"pose") or e.has_meta(RisingRockFx.RAISED) or e.has_meta(GwSlabRide.RAISED)
 
 
 ## 걷기 재생 배율: 제 이동 속도면 1, 느리면 느리게 (너무 느리거나 빠르지 않게 0.4~1.3).
@@ -95,7 +97,10 @@ static func update(e: Enemy, busy: bool) -> void:
 	var anim := "idle"
 	var down := e.reaction != null and e.reaction.is_down()
 	var posed := pose_anim(e)
-	if posed != "" and not down:  # 정해진 시간 동안 보이는 동작 (보스 단계 전환 외침 등, BossStaging)
+	var wall := ShieldPose.cell(e, busy) if not down else -1  # 방패 벽: 방패가 몸 앞에 선 칸
+	if wall >= 0 and sheet.has_anim("attack"):
+		anim = "attack"
+	elif posed != "" and not down:  # 정해진 시간 동안 보이는 동작 (보스 단계 전환 외침 등, BossStaging)
 		anim = posed
 		busy = false
 	elif down:  # 넘어짐 (B8): 넘어짐 동작이 있으면 그것, 없으면 맞는 동작 마지막 칸을 눕힌다 (pose)
@@ -113,14 +118,15 @@ static func update(e: Enemy, busy: bool) -> void:
 	elif e.velocity.length() > EnemyMotionData.get_default().idle_below:
 		anim = "run"
 	var face := Vector2.DOWN
-	if busy and a:
+	var ride := RiderStance.face(e, busy)
+	if ride != Vector2.ZERO:
+		face = ride  # 기마: 머리가 가는 쪽 (두세 걸음으로 돌아선다, 37)
+	elif busy and a:
 		face = a.aim_dir
 	elif e.has_meta(BossDebuff.META) and BossDragRun.riding(e):
 		face = BossDragRun.riding(e).way  # 올가미로 끌고 달림: 달리는 쪽을 본다 (29)
 	elif e.has_meta(ShieldBlock.FACE) and ShieldGrunt.active(e):
-		face = e.get_meta(ShieldBlock.FACE)  # 방패병: 그림도 막는 앞면 쪽 (천천히 도는 것이 보여야 돌아가 칠 수 있다)
-	elif GallopRun.active(e):
-		face = GallopRun.face(e)  # 기마: 달리는 쪽을 본다 (영웅을 보며 옆걸음하던 회전목마)
+		face = ShieldMarch.look(e, e.get_meta(ShieldBlock.FACE))  # 방패병: 그림도 막는 앞면 쪽 (천천히 도는 것이 보여야 돌아가 칠 수 있다)
 	elif e.target and is_instance_valid(e.target):
 		face = e.target.global_position - e.global_position
 	face = EnemyMotion.face(e, face, busy)  # 몸 돌림 무게 (8방향 바로 휙 대신, 그림만)
@@ -156,6 +162,9 @@ static func update(e: Enemy, busy: bool) -> void:
 		var n := sheet.frame_count(anim)
 		e.sprite.speed_scale = 0.0
 		e.sprite.frame = mini(int(e.reaction.down_progress() * n), n - 1) if anim == "down" else n - 1
+	elif wall >= 0:
+		e.sprite.speed_scale = 0.0
+		e.sprite.frame = mini(wall, sheet.frame_count(anim) - 1)
 	elif busy and a and anim != "hit" and not sheet.is_loop(anim):  # 무기와 피해 시점 맞추기 (W2): 예고·회복에 맞춰 칸을 직접 고른다 (돌진처럼 되풀이 동작은 그냥 돈다)
 		e.sprite.speed_scale = 0.0
 		var wr := BossMotion.ratios(e)  # 우두머리급: 빨리 치켜들고 버팀, 친 자세 버팀 (BossMotion, 그림만)
@@ -169,6 +178,7 @@ static func update(e: Enemy, busy: bool) -> void:
 		else:
 			e.sprite.frame = AttackTiming.enemy_frame(a.state == EnemyAttack.State.RECOVER, wr.x, wr.y, hit_at, sheet.frame_count(anim))
 	EnemySprite3D.sync(e, anim, face, busy and a != null and anim != "hit" and not sheet.is_loop(anim) and not down)
+	FlyCell.tick(e)  # 솟는 몸이 3D 칸 위에서 잘리지 않게 (37)
 	pose(e, EnemyHalt.shake_px(e))  # 우두머리 예고 중 맞음: 멈춤 없이 떨림만
 
 
@@ -234,9 +244,9 @@ static func pose(e: Enemy, shake_px: float) -> void:
 	var r := e.reaction
 	var belly := BossFlingView.body(e) if e.has_meta(BossFlingView.BODY) else []  # 오이당 배 튕기기: 꾹꾹 눌렸다 들이받음 (27) — 제 웅크림·내딛기 대신
 	var bm: Array = [belly[0], belly[1], 0.0] if not belly.is_empty() else BossMotion.pose(e)  # 우두머리급 예고 웅크림·침 내딛기 (그림만)
-	var sq: Vector2 = (r.squash_mult() if r else Vector2.ONE) * (bm[0] as Vector2) * CommanderMoves.tell_squash(e)  # 적장 행동 티 (몸 낮춤)
+	var sq: Vector2 = (r.squash_mult() if r else Vector2.ONE) * (bm[0] as Vector2) * CommanderMoves.tell_squash(e) * JumpLook.squash(e)  # 적장 행동 티 (몸 낮춤)
 	var size := Vector2.ONE * base_scale(e) * sq
-	var gp := GallopRun.pose(e)  # 기마: 뜸 (다리 박자) · 도는 쪽 기울기
+	var gp := GallopRun.lift(e)  # 졸병 기마: 다리 박자에 뜸
 	var rp := EnemyMotion.recover_pose(e)  # 밀린 뒤 다시 서기
 	var gt := EnemyGait.pose(e)  # 달리기 몸무게 — 밀림(gt[2])은 영웅 키 기준 세계 px라 그려진 크기(look)만 곱한다 (TEX_RATIO는 배율만 바꾸고 자리는 세계 px, 3D 대장도 같음)
 	sq *= (rp[0] as Vector2) * (gt[0] as Vector2)
@@ -244,7 +254,7 @@ static func pose(e: Enemy, shake_px: float) -> void:
 	if four:
 		sq = MountSteady.squash(sq, EnemyMotionData.get_default())
 	size = Vector2.ONE * base_scale(e) * sq
-	var turn: float = (r.tilt() if r else 0.0) + EnemyHitLean.apply(e) + float(bm[2]) + gp.y + float(rp[1]) + float(gt[1])
+	var turn: float = (r.tilt() if r else 0.0) + EnemyHitLean.apply(e) + float(bm[2]) + float(rp[1]) + float(gt[1])
 	if r and ((e.launch and e.launch.active()) or AirJuggle.flying(e)) and not e.data.sprite_sheet.has_anim("fly"):  # 날아가는 동작이 없으면 그림을 돌린다 (launch_spin_deg)
 		turn += r.launch_spin(_fly_progress(e), e.launch.dir().x if e.launch.active() else e.last_hit_dir().x)
 	if r and r.is_down() and not e.data.sprite_sheet.has_anim("down"):
@@ -253,6 +263,10 @@ static func pose(e: Enemy, shake_px: float) -> void:
 	turn += float(roar[0])
 	size *= float(roar[1])
 	size *= AirLook.body_scale(e)  # 띄워진 몸: 높이 따라 살짝 크게 (20.9 '위로 띄워야지')
+	var up := JumpLook.height(e)
+	var air := JumpLook.rise(up) if not AirJuggle.flying(e) else 0.0  # 뛰어 뜬 몸: 조금 크게, 땅 그림자는 작고 옅게 (사용자 12-29)
+	JumpLook.track(e, air, up)
+	size *= JumpLook.body_scale(air)
 	var presence := BossDuelPresence.step(e, e.get_physics_process_delta_time())  # 맞서는 장수: 간판 쓸기 예고·체크 동안 그림만 크게
 	size *= presence
 	if e.has_meta(PilsalLobAnswer.BODY):  # 오이당: 침을 삼켜 부풀고 뒤집힘 (12-22)
@@ -268,9 +282,9 @@ static func pose(e: Enemy, shake_px: float) -> void:
 	size.x *= tied.y
 	if four and not (r and r.is_down() and not e.data.sprite_sheet.has_anim("down")):  # 눕히는 그림만 빼고
 		turn = MountSteady.turn(turn, EnemyMotionData.get_default())
-	var off := e.data.sprite_offset * look(e) * presence
+	var off := e.data.sprite_offset * look(e) * presence * JumpLook.body_scale(air)
 	off.y *= sq.y * float(roar[1])  # 발(원점)은 제자리에 두고 몸만 눌린다 (커질 때도 발은 그대로)
-	var lift := (e.brain.hop_lift() if e.brain else 0.0) + (r.down_lift() if r else 0.0) + (e.launch.lift() if e.launch else 0.0) + AirLook.height(e) + EnemyLeap.lift(e) - FixedGiant.sink(e) - PilsalIceSink.depth(e) - DeepSealFx.depth(e) + RisingRockFx.raised(e) + gp.x + StepHop.lift(e)
+	var lift := up + (r.down_lift() if r else 0.0) + AirLook.height(e) - FixedGiant.sink(e) - PilsalIceSink.depth(e) - DeepSealFx.depth(e) + maxf(RisingRockFx.raised(e), GwSlabRide.raised(e)) + gp
 	var at := off + (r.lean_offset() if r and not (four and r.lean == null) else Vector2.ZERO) + (bm[1] as Vector2) + (gt[2] as Vector2) * (0.0 if four else look(e)) + Vector2(shake_px + windup_shake(e) + float(roar[2]), -lift)
 	at += off.rotated(float(roar[0]) + tied.x) - off + PilsalLassoBody.foot_shift(e, absf(off.y))  # 젖힘은 발을 축으로 (몸 가운데를 축으로 돌리면 발이 미끄러진다)
 	var col := flash_color(e)

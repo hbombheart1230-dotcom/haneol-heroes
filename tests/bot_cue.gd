@@ -38,7 +38,7 @@ static func plan(e: Enemy, a: EnemyAttack, info: Dictionary, confuse: float, now
 	var s: Array = info["serial"]
 	var pose := BotHands.f("pose_react")
 	var own := TellShowData.get_default().windup_sfx_for(a.data, a.tell_level) != &""
-	var silent := not own and EnemyActions.sfx_for(a.data, true) == &""
+	var silent := EnemyActions.windup_sound(a.data, a.tell_level) == &""  # 게임이 실제로 내는 것 (지옥은 따로 정한 소리만, 37)
 	info["sound_at"] = INF
 	if hears(BotHands.f("ear") > 0.0, silent, TellSound.rank(e), own, tells):
 		var eye := BotRng.range_f(&"ear", s, float(BotHands.P["react"][0]), float(BotHands.P["react"][1]))

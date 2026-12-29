@@ -10,7 +10,7 @@ extends RefCounted
 ## 옮기기는 같은 일을 두 번 해도 결과가 같게 (중복 이름 합치기 포함) 짠다. 이름 표는 이어지면 안 된다 ({a: b, b: c} 같은 표 금지).
 ## [meta] written_by: 이 파일을 마지막으로 쓴 판의 CURRENT. 옛 판이 새 저장에 쓰고 가면(save_version은 그대로 두므로) 새 판이 다시 읽을 때 written_by부터 옮겨 놓친 것을 따라잡는다.
 
-const CURRENT := 1
+const CURRENT := 2
 const META := "meta"
 const KEY := "save_version"
 const WRITER_KEY := "written_by"
@@ -53,6 +53,9 @@ static func _step(cfg: ConfigFile, from: int) -> void:
 	match from:
 		0:
 			rename_stages(cfg, V1_STAGE_RENAMES)
+		1:  # 37 (한꺼번에 열기): 옛 순서 규칙(30·31)이 남긴 '새 영웅' 표시를 버린다. 이미 하던 영웅이 뒤늦게 차오르지 않게
+			if cfg.has_section_key("game", "hero_unlock_pending"):
+				cfg.set_value("game", "hero_unlock_pending", "")
 
 
 ## 저장 안의 전장 id를 표(옛 → 새)대로 바꾼다. 이긴 전장 목록, 영웅별 이긴 전장, 난이도별 이긴 전장, 기록, 고른 전장.

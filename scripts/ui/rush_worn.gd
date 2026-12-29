@@ -187,16 +187,16 @@ func _draw() -> void:
 		else:
 			draw_rect(ir, Color(e["color"], 0.5 * k))
 		var nx := ir.end.x + 10.0
-		var px := UiStyle.fit_px(UiStyle.BODY_FONT, e["title"], 26, r.end.x - nx - 70.0, 16)
+		var px := UiStyle.fit_px(UiStyle.BODY_FONT, e["title"], 26, r.end.x - nx - 70.0)
 		var mid := r.position.y + r.size.y * 0.5
 		if String(e["skill"]) != "":  # 기술 이름은 작게 위에
-			UiStyle.text(self, UiStyle.BODY_FONT, Vector2(nx, mid - 8.0), e["skill"], UiStyle.fit_px(UiStyle.BODY_FONT, e["skill"], 19, r.end.x - nx - 70.0, 13), Color(UiStyle.PAPER, 0.62 * k), -1.0, Color(0, 0, 0, 0.9 * k), 4)
+			UiStyle.text(self, UiStyle.BODY_FONT, Vector2(nx, mid - 9.0), e["skill"], UiStyle.NOTE_PX, Color(UiStyle.PAPER, 0.75 * k), -1.0, Color(0, 0, 0, 0.9 * k), 4)
 			UiStyle.text(self, UiStyle.BODY_FONT, Vector2(nx, mid + 22.0), e["title"], px, Color(UiStyle.PAPER, k), -1.0, Color(0, 0, 0, 0.9 * k), 5)
 		else:
 			UiStyle.text(self, UiStyle.BODY_FONT, Vector2(nx, mid + 9.0), e["title"], px, Color(UiStyle.PAPER, k), -1.0, Color(0, 0, 0, 0.9 * k), 5)
 		if bool(e["major"]):  # 큰 패 표시 (변형·짝패는 제 색으로)
 			var tag := "변형" if FormPairArt.is_form(u) else ("짝" if FormPairArt.is_pair(u) else "큰 패")
-			UiStyle.text(self, UiStyle.BODY_FONT, Vector2(r.end.x - 64.0, mid - 14.0), tag, UiStyle.fit_px(UiStyle.BODY_FONT, tag, 18, 56.0), Color(CardTier.tint(u, UiStyle.GOLD) if FormPairArt.special(u) else UiStyle.GOLD, 0.8 * k), 56.0, Color(0, 0, 0, 0.9 * k), 4)
+			UiStyle.text(self, UiStyle.BODY_FONT, Vector2(r.end.x - 64.0, mid - 14.0), tag, UiStyle.NOTE_PX, Color(CardTier.tint(u, UiStyle.GOLD) if FormPairArt.special(u) else UiStyle.GOLD, 0.8 * k), 56.0, Color(0, 0, 0, 0.9 * k), 4)
 		UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(r.end.x - 64.0, mid + 16.0), ("×%d" if Loc.english else "%d장") % int(e["count"]), 30, Color(UiStyle.GOLD, k), 56.0, Color(0, 0, 0, 0.9 * k), 5)
 	frames.flush(self)
-	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, 214), ("누르면 싸움을 시작한다" if start_mode else "누르면 닫힌다"), 26, Color(UiStyle.PAPER, 0.75 * k), vp.x)
+	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, 214), ("누르면 싸움을 시작한다" if start_mode else "누르면 닫힌다"), UiStyle.BODY_PX, Color(UiStyle.PAPER, 0.75 * k), vp.x)

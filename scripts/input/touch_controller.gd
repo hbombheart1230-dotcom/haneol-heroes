@@ -2,8 +2,6 @@ class_name TouchController
 extends Node
 ## 화면 터치 이벤트를 이동·대시·스킬 입력으로 나눠 보낸다 (터치 ID 기준).
 ## - 이동 손가락: 드래그 = 이동, 플릭 = 대시, 제스처 = 스킬 (한 손 조작, 기본)
-## - 스킬 버튼(설정에서 켤 때만): 버튼 영역에서 시작한 터치는 스킬 전용
-## - 버튼 켜기/끄기 토글: 화면 오른쪽 위
 ## _unhandled_input을 쓰므로 UI가 먼저 소비한 터치는 여기로 오지 않는다.
 
 ## 장면에서 찾는 무리 (SealChoice가 열릴 때 기다리던 발동을 버리려고 찾는다).
@@ -13,15 +11,6 @@ const GROUP := &"touch_controller"
 @export var skill_caster: SkillCaster
 ## 이동 손가락 제스처로 스킬 사용 (한 손 조작).
 @export var gestures_enabled: bool = true
-## 스킬 버튼 사용 여부. _ready에서 GameSettings 값으로 덮어쓴다.
-@export var skill_button_enabled: bool = false
-## 보이는 버튼 반지름 (뷰포트 px).
-@export var skill_button_radius: float = 110.0
-## 화면 오른쪽 아래 모서리에서 버튼 중심까지 거리 (뷰포트 px).
-@export var skill_button_offset: Vector2 = Vector2(170, 300)
-## 실제 터치 판정 범위 = 보이는 반지름 × 이 값.
-@export var skill_button_hit_scale: float = 1.3
-## 버튼 켜기/끄기 토글 영역 (화면 오른쪽 위 기준 크기).
 
 ## 손가락 px → 전화기 px (TouchUnit, 누를 때마다 화면 모양에서). touch_input·손짓은 모두 나눈 자리를 받는다.
 var touch_unit := 1.0
@@ -60,7 +49,6 @@ func _init() -> void:
 func _ready() -> void:
 	touch_input.apply(move_data)  # 손가락 → 이동 연결 값 (F2)
 	GameSettings.load_settings()
-	skill_button_enabled = GameSettings.skill_button_enabled
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -115,12 +103,7 @@ func _on_down(index: int, raw: Vector2, time: float) -> bool:
 	if skill_caster and skill_caster.input.is_down() and skill_caster.input.index == index:
 		skill_caster.cancel_input()  # 같은 손가락이 또 눌림 = 그 손 뗌을 놓쳤다 (판이 멈춘 동안 뗌): 옛 모으기를 내지 않고 버린다 (18.2 보고)
 	if skill_caster and skill_caster.player and skill_caster.player.hinder.struggle():  # 삼켜짐: 어느 손가락이든 누를 때마다 두드림 한 번 (걷는 손가락 자리만 잡아 둔다)
-		if not is_on_skill_button(raw):
-			touch_input.touch_down(index, pos, time)
-		return true
-	# 버튼 위에서 시작한 터치는 (스킬이 받지 않더라도) 이동 손가락이 되지 않는다.
-	if is_on_skill_button(raw):
-		skill_caster.on_press(index, time)
+		touch_input.touch_down(index, pos, time)
 		return true
 	InputSensitivity.apply(touch_input)  # 설정 "내닫기 감도" (판 중에 바꿔도 다음 누름부터)
 	if not touch_input.touch_down(index, pos, time):
@@ -132,8 +115,6 @@ func _on_down(index: int, raw: Vector2, time: float) -> bool:
 
 
 func _on_drag(index: int, pos: Vector2, time: float) -> bool:
-	if _is_button_finger(index):
-		return true
 	if index != touch_input.get_move_index():
 		return false
 	var held := _aim_only()  # 이 끌기가 모으기를 풀어도(M1 멀리 끌기) 그 끌기 자체는 내닫기가 아니다
@@ -155,12 +136,6 @@ func _on_up(index: int, pos: Vector2, time: float, canceled: bool) -> bool:
 		if skill_caster:
 			skill_caster.gesture_up(index, _cancel_time)
 		return true
-	if _is_button_finger(index):
-		if canceled:
-			skill_caster.cancel_input()
-		else:
-			skill_caster.on_release(index, time)
-		return true
 	if index != touch_input.get_move_index():
 		return false
 	if canceled:
@@ -180,7 +155,7 @@ func _on_up(index: int, pos: Vector2, time: float, canceled: bool) -> bool:
 		flick = Vector2.ZERO
 	if not charging:
 		if flick != Vector2.ZERO and skill_caster and skill_caster.is_charging():
-			skill_caster.cancel_input()  # 버튼으로 모으는 중 이동 손가락 내닫기 = 모으기 취소
+			skill_caster.cancel_input()  # 다른 손가락으로 모으는 중 이동 손가락 내닫기 = 모으기 취소
 		_on_flick(flick, time)  # 대시를 먼저 시작해야 아래에서 대시 연계로 판정된다
 	else:
 		dash_note = "모으기 놓음 (손 떼기는 늘 발동)"
@@ -204,30 +179,8 @@ func _on_up(index: int, pos: Vector2, time: float, canceled: bool) -> bool:
 	return true
 
 
-func set_skill_button_enabled(enabled: bool) -> void:
-	skill_button_enabled = enabled
-	GameSettings.skill_button_enabled = enabled
-	if is_inside_tree():
-		GameSettings.save_settings()
-
-
 func viewport_size() -> Vector2:
 	return get_viewport().get_visible_rect().size if is_inside_tree() else Vector2(720, 1280)
-
-
-func skill_button_center() -> Vector2:
-	return viewport_size() - skill_button_offset
-
-
-func is_on_skill_button(pos: Vector2) -> bool:
-	return skill_button_enabled and skill_caster != null \
-		and pos.distance_to(skill_button_center()) <= skill_button_radius * skill_button_hit_scale
-
-
-
-func _is_button_finger(index: int) -> bool:
-	return skill_caster != null and skill_caster.input.is_from(SkillInput.Source.BUTTON) \
-		and skill_caster.input.index == index
 
 
 ## 손짓 모으기 중 튕기면 모으기를 버리고 내닫는지 (TouchMoveData.charge_flick_dashes, 기본 끔 = 떼기 전까지 유지).

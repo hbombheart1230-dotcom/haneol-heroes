@@ -58,3 +58,47 @@ func test_squirrel_run_clip_pinned() -> void:
 	assert_float(l.run_px_per_sec).is_equal_approx(185.5, 0.01)
 	var move := (load(SQUIRREL) as EnemyData).move_speed
 	assert_float(move / l.run_px_per_sec).is_less(1.6)  # 재생 상한(EnemySprite3D.run_rate) 안: 발이 미끄러지지 않게
+
+
+## 기마 다섯 (12-29 사용자 "기마병 중장들 너무 칙칙해"): 색 맞추기가 켜져 있고 검게 누르지 않으며, 대비로 어두운 쪽을 더 누르지 않는다.
+const RIDERS: Array[String] = ["yodong_rider", "gu_yan_rider", "fg_rider", "manchuria_ring_rider", "yodong_ring_rider"]
+
+
+func test_riders_are_lifted_not_blackened() -> void:
+	for id in RIDERS:
+		var d := load("res://data/enemies/%s.tres" % id) as EnemyData
+		assert_object(d.tone).override_failure_message(id).is_not_null()
+		assert_float(d.tone.shadow).override_failure_message(id).is_equal(0.0)
+		assert_float(d.tone.lift).override_failure_message(id).is_greater(0.0)
+		assert_float(d.body_contrast).override_failure_message(id).is_less_equal(1.05)
+		var path := "res://data/live3d/%s.tres" % id
+		if ResourceLoader.exists(path):
+			var l := load(path) as Live3DHeroData
+			assert_float(float(l.ink["wash_amount"])).override_failure_message(id).is_less_equal(0.2)
+			var m := EnemySprite3D.material_for(d, l, null)
+			assert_float(float(m.get_shader_parameter("tone_sat"))).override_failure_message(id).is_equal_approx(d.tone.saturation, 0.001)
+
+
+## 객귀 말만 따로 칠한다 (밤색 몸·먹빛 갈기): 같은 몸을 쓰는 모용 기마의 말 그림은 그대로.
+func test_ghost_horse_has_its_own_coat() -> void:
+	var coats := {}
+	for id: String in ["yodong_rider", "gu_yan_rider"]:
+		var l := load("res://data/live3d/%s.tres" % id) as Live3DHeroData
+		var n: Node = auto_free((load(l.model_path) as PackedScene).instantiate())
+		var m := (n.find_child("Horse", true, false) as MeshInstance3D).get_active_material(0) as BaseMaterial3D
+		assert_int(m.cull_mode).is_equal(BaseMaterial3D.CULL_DISABLED)
+		coats[id] = m.albedo_texture.resource_path.get_file()
+	assert_dict(coats).is_equal({"yodong_rider": "horse_albedo.png", "gu_yan_rider": "ghost_horse_albedo.png"})
+
+
+## 먹 테두리를 얇게 하려고 우두머리 테두리 폭을 줄이지 않는다: 치기 직전 호박 테가 그 폭으로 선다 (독립 검토 12-29). 바깥 먹선(line_px)만 가늘게.
+func test_riders_keep_the_amber_strike_band() -> void:
+	for id: String in ["yodong_rider", "gu_yan_rider", "fg_rider"]:
+		var d := load("res://data/enemies/%s.tres" % id) as EnemyData
+		var m := EnemySprite3D.material_for(d, load("res://data/live3d/%s.tres" % id) as Live3DHeroData, null)
+		assert_float(float(m.get_shader_parameter("ink_outline_px"))).override_failure_message(id).is_greater_equal(BossInk.data().outline(1).x)
+
+
+## 고리 기마의 색을 고쳐도 갈로한 필살의 말 떼는 그대로 (독립 검토 12-29).
+func test_herd_contrast_is_its_own() -> void:
+	assert_float((load("res://data/vfx/pilsal/galohan_herd.tres") as StampedeData).contrast).is_equal_approx(1.2, 0.001)

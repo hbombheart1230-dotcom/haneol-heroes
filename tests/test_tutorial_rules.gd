@@ -44,20 +44,17 @@ func _cleanup(main: Node) -> void:
 
 func test_combo_text_differs_by_hero_role() -> void:
 	var s := _step(&"skill_tap")
-	assert_str(s.text_for(&"yi_sun_sin", false, false)).contains("칼")  # 근접 (검)
-	assert_str(s.text_for(&"gwanggaeto", false, false)).contains("창")  # 근접 (창)
-	assert_str(s.text_for(&"nobody", false, false)).is_equal(s.hint)  # 새 영웅은 기본 설명
-	assert_str(s.text_for(&"sejong", false, false)).contains("글자")  # 원거리
-	assert_str(s.text_for(&"shin_saimdang", false, false)).contains("붓")  # 중거리
-	assert_str(s.text_for(&"sejong", true, false)).is_equal(s.button_hint)  # 단추를 켜면 단추 설명이 영웅별보다 먼저
+	assert_str(s.text_for(&"yi_sun_sin", false)).contains("칼")  # 근접 (검)
+	assert_str(s.text_for(&"gwanggaeto", false)).contains("창")  # 근접 (창)
+	assert_str(s.text_for(&"nobody", false)).is_equal(s.hint)  # 새 영웅은 기본 설명
+	assert_str(s.text_for(&"sejong", false)).contains("글자")  # 원거리
+	assert_str(s.text_for(&"shin_saimdang", false)).contains("붓")  # 중거리
 
 
-func test_text_priority_is_wave_then_button_then_hero() -> void:
+func test_wave_text_comes_first() -> void:
 	var up := _step(&"upgrade")
-	assert_str(up.text_for(&"yi_sun_sin", false, true)).is_equal(up.wave_hint)
-	assert_str(up.text_for(&"yi_sun_sin", false, false)).is_equal(up.hint)
-	var fin := _step(&"skill_tap")
-	assert_str(fin.text_for(&"sejong", true, false)).is_equal(fin.button_hint)
+	assert_str(up.text_for(&"yi_sun_sin", true)).is_equal(up.wave_hint)
+	assert_str(up.text_for(&"yi_sun_sin", false)).is_equal(up.hint)
 
 
 func test_wave_hint_matches_wave_data() -> void:
@@ -192,8 +189,7 @@ func test_refresh_texts_match_the_game() -> void:
 	assert_int(DATA.steps.size()).is_equal(7)
 	var c := _step(&"skill_counter")
 	assert_str(c.hint).contains("아무 데나")
-	assert_str(c.button_hint).contains("기술 단추")
-	for t in [c.hint, c.button_hint, c.done_hint]:
+	for t in [c.hint, c.done_hint]:
 		assert_bool(t.contains("첫째")).is_false()
 	var tip := load("res://data/tips/tips.tres") as TipList
 	for t in tip.tips:

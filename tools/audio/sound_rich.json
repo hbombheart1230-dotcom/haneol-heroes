@@ -18,7 +18,7 @@
   "w_sword": {"items": [["20/Seax Dagger Blade on Blade.wav", 0, 0.2, 1.1], ["19/Dagger Spear Blade on Blade.wav", 0, 0.2, 1.1]]},
   "w_spear": {"items": [["19/Axe Spear Haft on Haft.wav", 0, 0.18, 1.0], ["20/Spear Spear Haft on Haft.wav", 0, 0.18, 1.0]]},
   "ui": {"items": [["15/click2.wav", 0, 0.2, 1.0], ["15/click4.wav", 0, 0.2, 1.0], ["15/switch3.wav", 0, 0.2, 1.0]]},
-  "body_fall": {"items": [["08/wet_towel_on_floor-02.flac", 0, 0.4, 0.8], ["08/wet_towel_on_floor-06.flac", 0, 0.4, 0.8], ["02/bfh1_falling_02.ogg", 0, 0.4, 0.85]], "rms_db": -22.0},
+  "body_fall": {"items": [["08/wet_towel_on_floor-02.flac", 0, 0.4, 0.8], ["08/wet_towel_on_floor-06.flac", 0, 0.4, 0.8]], "rms_db": -22.0},
   "armor_rise": {"items": [["11/step_metal.ogg", 0, 0.5, 0.9], ["10/metal_interaction1.wav", 0, 0.5, 0.9], ["11/step_metal (3).ogg", 0, 0.5, 0.9]], "rms_db": -20.0},
   "boom_low": {"items": [["12/12_nenadsimic__muffled_distant_explosion.ogg", 0, 0.9, 0.8], ["14/kick5.ogg", 0, 0.6, 0.6]], "rms_db": -16.0},
   "rumble": {"items": [["13/13_rumble.wav", 0, 1.4, 1.0]], "rms_db": -20.0, "skip": 1.0}
@@ -28,7 +28,6 @@
   "riser": [1.2, 1.0],
   "gugak_jing": [196.0, 196.6, 195.4],
   "gugak_buk": [72.0, 64.0, 68.0, 76.0],
-  "gugak_pyeon": [784.0, 880.0, 587.3, 987.8, 1174.7],
-  "gugak_bang": [2350.0, 2640.0, 2490.0]
+  "gugak_pyeon": [784.0, 880.0, 587.3, 987.8, 1174.7]
  }
 }

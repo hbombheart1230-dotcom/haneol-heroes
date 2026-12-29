@@ -211,5 +211,5 @@ func _draw() -> void:
 	if b > 0.0:
 		draw_rect(Rect2(Vector2.ZERO, vp), Color(0, 0, 0, b))
 	var last := i == data.slides.size() - 1
-	UiStyle.button(self, skip_rect(), "건너뛰기", 32, _press_index >= 0 and _press_on_skip)
+	UiStyle.button(self, skip_rect(), "건너뛰기", UiStyle.BUTTON_PX, _press_index >= 0 and _press_on_skip)
 	UiStyle.button(self, next_rect(), "시작" if last else "다음 〉", 34, _press_index >= 0 and not _press_on_skip)

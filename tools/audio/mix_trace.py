@@ -78,6 +78,7 @@ class Bank:
         s.stack_pitch, s.stack_db = b.get("stack_pitch", 0.0), b.get("stack_db", 0.0)
         s.stack_time = b.get("stack_time", 0.0)
         s.vary, s.hard_gap = b.get("vary", {}), b.get("hard_gap", {})
+        s.pitch_mul = b.get("pitch_mul", {})
         s.limiter = bool(s.trim)  # 끝 한도는 이 손질과 함께 들어왔다
 
 
@@ -148,7 +149,7 @@ def schedule(ev, bank, moments, seed=7, voices_n=12):
         if len(lst) > 1 and n == lastpick.get(kind):
             n = (n + 1) % len(lst)
         lastpick[kind] = n
-        p = rng.uniform(0.99, 1.01) if kind in bank.tonal else rng.uniform(0.94, 1.06)
+        p = rng.uniform(0.99, 1.01) if kind in bank.tonal else rng.uniform(0.94, 1.06) * bank.pitch_mul.get(kind, 1.0)
         gain = SFX_DB + bank.db.get(kind, 0.0) + db
         tr = bank.trim.get(kind, [])
         gain += tr[n] if n < len(tr) else 0.0

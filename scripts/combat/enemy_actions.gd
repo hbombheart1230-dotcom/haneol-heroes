@@ -83,8 +83,7 @@ static func on_windup(e: Enemy) -> void:
 		e.attack.target_point = e.global_position.lerp(e.attack.target_point, k)
 		e.attack.aim_origin = e.global_position
 		e.attack.walkup_px = 0.0
-	var own := TellShowData.get_default().windup_sfx_for(e.attack.data, e.attack.tell_level)  # ② 가: 종류별 예고 소리 (고른 난이도로, 똑똑함 단계 아님)
-	TellSound.play(e, own if own != &"" else sfx_for(e.attack.data, true))  # 급(졸병·정예·대장)마다 크기·높낮이 (예고 소리 E1)
+	TellSound.play(e, windup_sound(e.attack.data, e.attack.tell_level))  # 급(졸병·정예·대장)마다 크기·높낮이 (예고 소리 E1). 고른 난이도로 (똑똑함 단계 아님)
 	BossPilsalDodge.on_windup(e)  # 필살 마지막 칼: 예고 길이 손잡이 (내닫기 읽기보다 먼저 — 마지막 칼은 읽기가 건너뜀)
 	BossFrameRead.aim(e)  # 보스 틀: 내닫기 끝 자리 다시 겨눔·무적 끝에 맞춘 예고 (띠도 그 자리에 깔리게 먼저)
 	if BossMark.marks_for(e):
@@ -107,6 +106,8 @@ static func on_windup(e: Enemy) -> void:
 
 ## 맞은 영웅 제어: 당기기(PULL)·밀치기(push_distance). 버팀(CcGuard) 중 다른 적이면 안 걸린다.
 static func control(e: Enemy, d: EnemyAttackData, p: Player) -> void:
+	if p.late.fatal():  # 죽는 한 대 (늦은 회피 창): 쓰러질 몸은 밀지도 날리지도 않는다
+		return
 	if PilsalResult.took(e):  # 필살 마지막 타: 날아감까지 한 곳에서 (12-24)
 		return
 	p.cc_guard.chained = SoundSlots.binds(d)
@@ -256,9 +257,25 @@ static func sfx_for(d: EnemyAttackData, windup: bool) -> StringName:
 	return pair[0 if windup else 1] if pair.size() == 2 else &""
 
 
-## volley = 대형의 일제 사격 (대형 밖 철포병은 예전 그대로): 같은 소리를 VolleyFeelData.sfx_gap 안에 한 번만 (8발이 한 묶음).
-static func play_sfx(d: EnemyAttackData, windup: bool, volley: bool = false) -> void:
-	var k := sfx_for(d, windup)
+## 그 난이도의 예고 소리: 지옥(바닥 예고 없음)은 공격에 따로 정한 것(총 장전 등)만 나고 나머지는 소리 없이 (사용자 37 "예고 소리 빼").
+static func windup_sound(d: EnemyAttackData, level: int) -> StringName:
+	var ts := TellShowData.get_default()
+	var kind := ts.windup_sfx_for(d, level)
+	if kind != &"" or (d.windup_sfx == &"" and ts.no_floor(level)):
+		return kind
+	return sfx_for(d, true)
+
+
+## 대형의 겨눔: 여럿을 대신해 한 번, 졸병 크기로.
+static func play_windup(a: EnemyAttack) -> void:
+	var k := windup_sound(a.data, a.tell_level)
+	if k != &"" and Feedback.instance:
+		Feedback.instance.play(k, 0.06)
+
+
+## 치는 소리. volley = 대형의 일제 사격 (대형 밖 철포병은 예전 그대로): 같은 소리를 VolleyFeelData.sfx_gap 안에 한 번만 (8발이 한 묶음).
+static func play_sfx(d: EnemyAttackData, volley: bool = false) -> void:
+	var k := sfx_for(d, false)
 	if k != &"" and Feedback.instance:
 		Feedback.instance.play(k, VolleyFeelData.default().sfx_gap if volley else 0.06)  # 일제 사격은 한 묶음 소리
 

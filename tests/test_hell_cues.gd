@@ -261,4 +261,4 @@ func test_shadow_copy_is_quiet_when_the_hero_is_far_or_just_hit() -> void:
 func test_shadow_copy_sound_follows_the_difficulty() -> void:
 	assert_str(String(ShadowMirror.cue_sfx(0))).is_equal("e_windup")
 	assert_str(String(ShadowMirror.cue_sfx(1))).is_equal("e_windup")
-	assert_str(String(ShadowMirror.cue_sfx(2))).is_equal("tell_slam")
+	assert_str(String(ShadowMirror.cue_sfx(2))).is_empty()  # 지옥: 예고 소리 없음 (사용자 37), 치켜드는 몸짓만

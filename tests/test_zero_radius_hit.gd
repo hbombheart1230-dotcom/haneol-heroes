@@ -124,6 +124,9 @@ func _fire(r: Array) -> void:
 	for m: BossMark in r[3]:
 		if not m.struck:
 			m._strike()
+		for i in 120:  # 통나무 띠는 굴러서 몸을 지날 때 맞는다 (LogRollMark)
+			if not m.struck:
+				m._physics_process(1.0 / 60.0)
 
 
 func _end(r: Array) -> void:

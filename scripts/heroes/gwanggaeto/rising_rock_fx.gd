@@ -1,7 +1,7 @@
 class_name RisingRockFx
 extends Node2D
 ## 뇌진격 몰아치기 '솟는 바위'의 그림 (32): 바깥에서 가장 센 적의 발밑으로 달려드는 금 + 그 금에서 쐐기 바위들이 부챗살로 치솟아 적을 받쳐 올렸다 떨어진다.
-## 바위는 RisingRockMesh의 그물에 짝패 '무너지는 땅'의 셰이더 (결은 뇌진격 구덩이의 먹결), 금은 뇌진격의 금. 새 그림 없음 (따로 그린 바위산은 뺐다, 메인 12-26).
+## 바위는 RisingRockMesh의 그물에 제 셰이더 (RisingRockSlab, 결은 뇌진격 구덩이의 먹결), 금은 뇌진격의 금. 새 그림 없음 (따로 그린 바위산은 뺐다, 메인 12-26).
 ## 그리기 둘 (금 띠 한 묶음, 바위 그물 하나)과 흙먼지. 모두 몸 아래 층이라 몸을 덮지 않는다.
 ## 시간은 게임 시간이라 멈칫에 같이 선다. 그림뿐, 판정·피해는 RisingRockRun.
 
@@ -26,6 +26,7 @@ var hero := Vector2.ZERO  # 기술을 낸 자리
 var spot := Vector2.ZERO  # 솟을 자리: 고른 순간의 발밑 (뛰어 나가면 빗나간다)
 var gather := 0.35  ## 금이 다 모여드는 시간
 var tall := 90.0
+var tone := Color.WHITE  # 짝패 무너지는 땅: 금의 흰 테가 그 땅의 흙빛으로 (GwSlabRide)
 var side := 1.0  ## 큰 판이 서는 쪽: 영웅이 왼쪽이면 오른쪽 (1), 오른쪽이면 왼쪽 (-1)
 var feet := Vector2.ZERO  # 적의 자리에서 발까지
 var hold := INF  ## 땅에 선 바위의 끝 = 맞는 자리의 끝 (px)
@@ -34,7 +35,7 @@ var ground: Node  # 무대 바닥을 찾는 자리 (FxLayer)
 var _paths: Array[PackedVector2Array] = []  # 바깥 끝 → 발밑 (노드 = 발밑이 원점)
 var _t := 0.0
 var _stopped := false
-var _slabs: BrokenGroundFx
+var _slabs: RisingRockSlab
 var _carries := false  # 지금 이 바위가 적을 받치고 있다
 
 
@@ -51,6 +52,7 @@ static func spawn(ctx: SkillContext, d: EarthCrackData, p_foe: Enemy, center: Ve
 	var at := fx.spot + fx.feet
 	fx._paths = plan(at, center, reach, tips, VfxRng.i())
 	ctx.add_to_world(fx, at)
+	GwSlabRide.meet(fx)
 	return fx
 
 
@@ -167,7 +169,7 @@ func _burst() -> void:
 	for i in 4:
 		var out := Vector2.from_angle((0.0 if i % 2 == 0 else PI) + VfxRng.range_f(-0.45, 0.45))
 		dust.pop(out * puff, out, puff)
-	_slabs = BrokenGroundFx.stone(RisingRockMesh.mesh(RisingRockMesh.around(tall, hold / BIG, side, VfxRng.i())), ground, spot)
+	_slabs = RisingRockSlab.stone(RisingRockMesh.mesh(RisingRockMesh.around(tall, hold / BIG, side, VfxRng.i())), ground, spot)
 	for k: Array in [["up_time", UP], ["fall_at", UP + STAND], ["down_time", DROP]]:
 		_slabs.set_time(k[0], k[1])
 	_slabs.scale = Vector2.ONE * BIG
@@ -182,7 +184,7 @@ func _draw() -> void:
 	var fade := 1.0 - clampf((_t - gather - UP - STAND) / (DROP + GONE), 0.0, 1.0)
 	if fade <= 0.0:
 		return
-	var tint := Color(data.tint, data.tint.a * fade)
+	var tint := Color(data.tint * tone, data.tint.a * fade)
 	var gape := GAPE * clampf((_t - gather) / UP, 0.0, 1.0) if _slabs else 0.0
 	var s := BrushStrip.new()
 	for pts in _paths:

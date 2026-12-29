@@ -1650,7 +1650,7 @@ msgstr "Blizzard Veil"
 
 #: data/enemies/frenzy_skill/murongxi.tres
 msgid "눈보라다! 화살표로 달려라!"
-msgstr "Blizzard! Run with the arrows!"
+msgstr "Blizzard! Follow the arrows!"
 
 #: data/enemies/frenzy_skill/murongxi.tres
 msgid "길을 찾았다!"

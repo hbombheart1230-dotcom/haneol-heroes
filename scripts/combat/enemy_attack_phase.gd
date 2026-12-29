@@ -6,7 +6,7 @@ extends RefCounted
 
 ## 대기(READY) 틱: 거리·쿨다운·동시 상한·박자·큰 한 방 미루기를 모두 지나면 true.
 static func may_start(a: EnemyAttack, self_pos: Vector2, player: Player) -> bool:
-	if player == null or player.is_dead() or a._cooldown > 0.0 or a.hold_left > 0.0:
+	if player == null or player.is_dead() or a._cooldown > 0.0 or a.hold_left > 0.0 or RiderStance.waits(a):
 		return false
 	var dist := self_pos.distance_to(player.global_position)
 	DrawnMoveDue.settle(a)
@@ -150,7 +150,8 @@ static func land(a: EnemyAttack, player: Player) -> EnemyAttack.Result:
 	if r != EnemyAttack.Result.HIT and a.data.miss_recovery > 0.0:  # 빗나간 돌진: 크게 미끄러져 빈틈
 		a._timer = a.data.miss_recovery
 	a._recover_total = a._timer
-	a._skip_follow = a.data.follow_if_evaded and r == EnemyAttack.Result.HIT  # 피한 자리 이어 치기는 맞았으면 없음 (어려움 읽는 수)
+	a._skip_follow = false
+	var by_hit := a.data.follow_if_evaded and r == EnemyAttack.Result.HIT  # 피한 자리 이어 치기는 맞았으면 없음 (어려움 읽는 수)
 	if a.data.follow_if_hit and (r != EnemyAttack.Result.HIT or not BossCommit.on()):  # 맞았을 때만 잇는 수 (갈고리 끝 베기), 결정타 끔 = 홑공격
 		a._skip_follow = true
 		a._timer = maxf(a._timer, a.data.miss_recovery)  # 이어치지 않으면 원래 때릴 틈
@@ -160,6 +161,8 @@ static func land(a: EnemyAttack, player: Player) -> EnemyAttack.Result:
 		a._skip_follow = true
 	if TraitLink.rests(a):  # 중장 성질의 고리: 세 번에 한 번쯤만
 		a._skip_follow = true
+	a.hit_kept_follow = by_hit and not a._skip_follow
+	a._skip_follow = a._skip_follow or by_hit
 	a._cooldown = a.data.follow_gap if a.data.follow_up and not a._skip_follow else a.data.cooldown
 	a._since_strike = 0.0
 	if a.basic:
@@ -180,6 +183,29 @@ static func settle_run(a: EnemyAttack, r: EnemyAttack.Result) -> void:
 		a._recover_total = a.data.recovery
 		a._timer = maxf(a.data.recovery - a._since_strike, 0.02)
 		if a.data.follow_if_evaded:
+			a.hit_kept_follow = not a._skip_follow
 			a._skip_follow = true
 			a._cooldown = maxf(a.data.cooldown - a._since_strike, 0.0)
 	a.strikes += 1
+
+
+## 방금 맞힌 타를 영웅이 늦게 피한 것으로 봐줬다 (LateDodge): 친 적도 제때 피한 것과 같은 회복·이어치기·쉼으로.
+static func forgive(e: Enemy) -> void:
+	var a := e.attack
+	if a.state != EnemyAttack.State.RECOVER:
+		return
+	a.last_hit = false
+	a._evaded = true
+	if a.data.miss_recovery > 0.0:
+		a._recover_total = a.data.miss_recovery
+		a._timer = maxf(a.data.miss_recovery - a._since_strike, 0.02)
+	if a.hit_kept_follow:  # 피한 자리 이어치기
+		a.hit_kept_follow = false
+		a._skip_follow = false
+	elif a.data.follow_if_hit:  # 맞았을 때만 잇는 수
+		a._skip_follow = true
+	a._cooldown = maxf((a.data.follow_gap if a.data.follow_up and not a._skip_follow else a.data.cooldown) - a._since_strike, 0.0)
+	CommanderBeat.wait_read(e)
+	if a.data.kind == EnemyAttackData.Kind.CHARGE:
+		MidCues.on_charge_missed(e)
+	BossMomentum.on_strike(e, EnemyAttack.Result.EVADED)

@@ -1,0 +1,330 @@
+class_name GwLiftSlab
+extends GwLiftPlan
+## 짝패 '무너지는 땅'의 땅덩이 (37, 사용자 12-29 "통째로 들어올리는 거였는데"): 갈라진 땅이 한 덩이로 번쩍 들렸다가 쾅 떨어지며 부서지고 금만 남는다.
+## 둘레는 금의 칸을 따라 구불거리지 않고 큰 면 몇 개로 끊긴다 (칸 둘레 그대로는 천 주름, 구덩이로 읽혔다). 윗면에는 바닥에 그려진 금이 그대로 실려 올라간다. 가까운 쪽부터 들려 먼 쪽이 높고, 판정의 판(BrokenGround)이 때리는 동안 꼭대기에 있다가 다섯이 꽂히는 때에 떨어진다.
+## 땅이 기다리는 동안 틀마다 조금씩 보고 짜 두고 (친 자리는 셰이더에 싣는다), 들리는 틀에는 둘레의 흙 단면만 짠다. 그림뿐, 판정은 SynergyBrokenGround.
+
+const SLAB := preload("res://shaders/gw_lifted_slab.gdshader")
+const HIGH := 124.0  ## 먼 끝이 들리는 높이 (px) · 가까운 끝의 몫. 때와 함께 셰이더와 같은 수
+const LOW := 0.86
+const UP := 0.1
+const WAIT := 0.04   ## 먼 끝이 이만큼 늦게 (초)
+const DEEP := 78.0   ## 흙 단면의 가장 두꺼운 데 (px)
+const RIM := 0.55    ## 바닥에 놓인 것이 이보다 바깥이면 (맞는 끝의 몫) 그 둘레는 안 들린다. 안쪽 것은 잠깐 덮인다: 피하면 덩이가 깊이 패여 통째로 안 읽힌다
+const NOTCH := 58.0  ## 둘레가 이보다 얕게 패였으면 메우고, 이보다 (BLUNT) 무디게 꺾인 모서리는 편다 (px)
+const BLUNT := 6.0
+const HALO := 54.0   ## 덩이 둘레에 번지는 그늘의 폭 (px): 윗면이 둘레 땅과 같은 색이라 이것으로 뜬 것이 읽힌다
+const BROW := 9.0    ## 어두운 바닥에서 뒤쪽 테두리에 얹는 밝은 결의 자리 (px)
+const FADE := 0.3    ## 떨어진 뒤 벌어진 둘레가 아물며 제 바닥으로 스며드는 시간 (초, 셰이더의 SEEP)
+const LEAST := 0.6   ## 바닥에 놓인 것을 피해도 이만큼은 남아야 피한다 (몫)
+
+var from := Vector2.ZERO
+var way := Vector2.UP
+var shape := PackedVector2Array()  ## 들린 땅의 둘레 (땅 가운데에서의 px)
+var near := 0.0
+var far := 1.0
+var _of := {}     # 칸 → 조각
+var _next := {}   # 칸 → 변 너머의 칸들
+
+
+func _init(p_reach: float, mark: float) -> void:
+	super(p_reach, BrokenGround.WAVE, Rect2(), mark)
+
+
+func look() -> bool:
+	if not _begun:
+		return super()
+	if _todo.is_empty():
+		return false
+	var id: Vector2i = _todo.pop_back()
+	var p := Piece.new()
+	for v: Array in _cells.cell(id):
+		p.shape.append(v[0])
+		p.at += v[0]
+	if p.shape.size() > 2 and Array(p.shape).all(func(v: Vector2) -> bool: return v.length() <= reach * 0.985):
+		p.at /= p.shape.size()
+		p.odd = sin(p.at.x * 0.37 + p.at.y * 0.61)
+		pieces.append(p)
+		_of[id] = p
+		_order.append(p)
+	return true
+
+
+## 조각 하나의 윗면.
+func weave() -> bool:
+	if _order.is_empty():
+		return false
+	var p: Piece = _order.pop_back()
+	var id: Vector2i = _of.find_key(p)
+	var cell := _cells.cell(id)
+	var s: Slab = _body
+	var start := s.idx.size()
+	_next[id] = cell.map(func(v: Array) -> Vector2i: return v[1])
+	for i in cell.size():
+		s.side(p.at, cell[i][0], cell[(i + 1) % cell.size()][0], 2.0, 0.5 + 0.5 * p.odd)
+	p.parts.append(Vector2i(start, s.idx.size()))
+	return true
+
+
+func _sheets() -> void:
+	_body = Slab.new()
+
+
+## 친 자리 (땅 가운데에서의 px)와 그때의 판.
+func aim(at: Vector2, plates: Array[BrokenGround.Plate]) -> void:
+	from = at
+	way = plates[0].way if not plates.is_empty() else Vector2.UP
+
+
+func bake(things: Array[Rect2] = []) -> void:
+	if mesh != null:
+		return
+	var kept := _kept(things)
+	if kept.is_empty():
+		return
+	var poly := {}
+	for id: Vector2i in kept:
+		poly[id] = _cells.cell(id)
+	shape = facets(GwQuakeCells.outline(poly))
+	if shape.size() < 3:
+		return
+	near = INF
+	far = -INF
+	for v in shape:
+		near = minf(near, v.dot(way))
+		far = maxf(far, v.dot(way))
+	var under := Slab.new()
+	under.halo(shape, HALO)
+	under.lid(shape, 0.0)
+	under.soil(shape, DEEP)
+	under.lid(shape, 2.0)
+	mesh = Slab.join(under, _body, kept.keys().map(func(id: Vector2i) -> Piece: return _of[id]), shape)
+
+
+## 칸을 따라 구불거리는 둘레를 큰 면 몇 개로: 얕게 패인 데는 메우고 무딘 모서리는 편다. 가운데에서 다 보이지 않으면 볼록하게.
+static func facets(line: PackedVector2Array) -> PackedVector2Array:
+	var out := line.duplicate()
+	while out.size() > 4:
+		var best := -1
+		var least := 1.0
+		for i in out.size():
+			var a := out[posmod(i - 1, out.size())]
+			var b := out[(i + 1) % out.size()]
+			var off := (out[i] - a).cross(a.direction_to(b))  # 0보다 크면 바깥으로 나온 모서리
+			var k := off / BLUNT if off > 0.0 else -off / NOTCH
+			if k < least:
+				least = k
+				best = i
+		if best < 0:
+			break
+		out.remove_at(best)
+	var c := middle(out)
+	for i in out.size():
+		if (out[i] - c).cross(out[(i + 1) % out.size()] - c) <= 0.0:
+			var hull := Geometry2D.convex_hull(line)
+			hull.resize(hull.size() - 1)
+			return hull if (hull[0] - c).cross(hull[1] - c) > 0.0 else _turned(hull)
+	return out
+
+
+static func _turned(line: PackedVector2Array) -> PackedVector2Array:
+	line.reverse()
+	return line
+
+
+static func middle(line: PackedVector2Array) -> Vector2:
+	var c := Vector2.ZERO
+	for v in line:
+		c += v / line.size()
+	return c
+
+
+## 들리는 칸들: 판정이 닿는 땅 (친 자리에서 REACH 안)에서 바닥에 놓인 것이 가장자리에 있으면 그 칸은 두고, 가장 크게 이어진 한 덩이.
+func _kept(things: Array[Rect2]) -> Dictionary:
+	var all := {}
+	for id: Vector2i in _of:
+		if (_of[id] as Piece).at.distance_to(from) < BrokenGround.REACH:
+			all[id] = true
+	all = _whole(all)
+	var least := all.size() * LEAST
+	for r in things:
+		if r.get_center().length() < reach * RIM:
+			continue
+		var less := all.duplicate()
+		var open := false  # 덩이의 가장자리에 닿아 있다: 한가운데를 비우면 구멍이 난다
+		for id: Vector2i in all:
+			var p: Piece = _of[id]
+			p.high = HIGH
+			if p.covers([r] as Array[Rect2]):
+				less.erase(id)
+				open = open or (_next[id] as Array).any(func(n: Vector2i) -> bool: return not all.has(n))
+		if open and less.size() >= least and _whole(less).size() == less.size():
+			all = less
+	return all
+
+
+## 이어진 덩이 가운데 가장 큰 것.
+func _whole(ids: Dictionary) -> Dictionary:
+	var left := ids.duplicate()
+	var best := {}
+	while not left.is_empty():
+		var lump := {}
+		var todo: Array = [left.keys()[0]]
+		left.erase(todo[0])
+		while not todo.is_empty():
+			var id: Vector2i = todo.pop_back()
+			lump[id] = true
+			for n: Vector2i in _next[id]:
+				if left.erase(n):
+					todo.append(n)
+		if lump.size() > best.size():
+			best = lump
+	return best
+
+
+func settled() -> float:
+	return BrokenGround.DOWN_AT
+
+
+func fade() -> float:
+	return FADE
+
+
+func shader() -> Shader:
+	return SLAB
+
+
+func dress(m: ShaderMaterial) -> void:
+	for k: StringName in [&"from", &"way", &"near", &"far"]:
+		m.set_shader_parameter(k, get(k))
+	m.set_shader_parameter("mid", shape[0].x if shape.size() < 3 else Slab.span(shape).get_center().x)
+	m.set_shader_parameter("seal", hole.size.x * 0.5)
+
+
+## 땅 가운데에서 at인 자리가 t초에 들린 높이 (px). 셰이더와 같은 셈: 위에 선 몸이 이만큼 함께 올라간다 (GwSlabRide).
+func height(at: Vector2, t: float) -> float:
+	var k := clampf((at.dot(way) - near) / maxf(far - near, 1.0), 0.0, 1.0)
+	return HIGH * lerpf(LOW, 1.0, k) * risen(t, k)
+
+
+static func risen(t: float, k: float) -> float:
+	var a := t - WAIT * k
+	if a <= 0.0:
+		return 0.0
+	var h := 0.9 * (1.0 - pow(1.0 - minf(a / UP, 1.0), 3.0)) + 0.1 * sin(PI * clampf((a - 0.6 * UP) / 0.3, 0.0, 1.0))
+	var d := clampf((t - BrokenGround.FALL_AT) / BrokenGround.DROP, 0.0, 1.0)
+	return h * (1.0 - d * d)
+
+
+## 덩이의 그물 (셰이더 머리글의 짜임).
+class Slab extends Sheet:
+	func put(v: Vector2, inner: float, kind: float, thick: float, rnd: float, rim := 0.0, lit := 1.0) -> void:
+		pts.append(Vector3(v.x, v.y, 0.0))
+		uvs.append(v)
+		more.append_array([inner, kind, thick, 0.0])
+		cols.append(Color(rnd, rim, lit * 0.8))  # 빛깔 칸은 1에서 잘린다
+
+	## 변 하나와 가운데 c가 이루는 세모.
+	func side(c: Vector2, a: Vector2, b: Vector2, kind: float, rnd: float, rim := 0.0) -> void:
+		var hub := pts.size()
+		var n := maxi(roundi(a.distance_to(b) / STEP), 1)
+		put(c, absf(a.direction_to(b).cross(c - a)), kind, 0.0, rnd, rim)
+		for i in n + 1:
+			put(a.lerp(b, float(i) / n), 0.0, kind, 0.0, rnd, rim)
+			if i > 0:
+				idx.append_array([hub, hub + i, hub + i + 1])
+
+	## 덩이의 윗면 (2) 또는 비워진 자리 (0).
+	func lid(line: PackedVector2Array, kind: float) -> void:
+		var c := GwLiftSlab.middle(line)
+		for i in line.size():
+			side(c, line[i], line[(i + 1) % line.size()], kind, 0.0, 1.0)
+
+	## 들린 덩이 뒤로 번지는 그늘 띠.
+	func halo(line: PackedVector2Array, wide: float) -> void:
+		var first := pts.size()
+		var c := GwLiftSlab.middle(line)
+		for i in line.size():
+			var a := line[i]
+			var b := line[(i + 1) % line.size()]
+			var n := maxi(roundi(a.distance_to(b) / STEP), 1)
+			for j in n:
+				var v := a.lerp(b, float(j) / n)
+				put(v, 0.0, 3.0, 0.0, 0.0)
+				put(v + c.direction_to(v) * wide, 1.0, 3.0, 0.0, 0.0)
+		var many := pts.size() - first
+		for k in range(0, many, 2):
+			var q := (k + 2) % many
+			idx.append_array([first + k, first + k + 1, first + q + 1, first + k, first + q + 1, first + q])
+
+	## 등 돌린 (먼) 변의 윗면에 밝은 결 한 줄 (4): 어두운 바닥에서는 뒤쪽 테두리가 둘레에 묻힌다 (메인 12-30).
+	func brow(line: PackedVector2Array) -> void:
+		var c := GwLiftSlab.middle(line)
+		for i in line.size():
+			var a := line[i]
+			var b := line[(i + 1) % line.size()]
+			var far := (b.x - a.x) / a.distance_to(b)  # 둘레는 시계 방향: 위를 보는 변은 오른쪽으로 간다
+			if far < 0.1:
+				continue
+			var n := maxi(roundi(a.distance_to(b) / STEP), 1)
+			for j in n + 1:
+				var v := a.lerp(b, float(j) / n)
+				put(v, 0.0, 4.0, 0.0, far)
+				put(v + v.direction_to(c) * BROW, 1.0, 4.0, 0.0, far)
+				if j > 0:
+					var k := pts.size() - 4
+					idx.append_array([k, k + 1, k + 3, k, k + 3, k + 2])
+
+	## 쾅 떨어지는 순간 앞쪽 둘레에서 바깥으로 낮게 밀려나는 흙먼지 (5): 그 자리 바닥 색 (흙빛 그림은 노량에서 얼룩으로 떴다, 메인 12-30).
+	func dust(line: PackedVector2Array) -> void:
+		for i in line.size():
+			if line[i].y <= 0.0 and i % 2 == 1:
+				continue
+			var k := pts.size()
+			for q: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+				put(line[i] * 0.97, q.x, 5.0, q.y, 0.5 + 0.5 * sin(i * 2.4))
+			idx.append_array([k, k + 1, k + 2, k, k + 2, k + 3])
+
+	static func span(line: PackedVector2Array) -> Rect2:
+		var box := Rect2(line[0], Vector2.ZERO)
+		for v in line:
+			box = box.expand(v)
+		return box
+
+	## 이쪽을 보는 변마다 흙 단면. 면마다 빛 받는 만큼 밝기가 달라 덩이로 읽힌다. 밑은 가운데가 깊은 사발 꼴에 저마다 들쭉날쭉: 양 끝이 자로 자른 세로줄로 서지 않는다.
+	func soil(line: PackedVector2Array, deep: float) -> void:
+		var box := span(line)
+		var rows := []
+		for i in line.size():
+			var a := line[i]
+			var b := line[(i + 1) % line.size()]
+			if b.x < a.x - 0.5:  # 둘레는 시계 방향: 아래를 보는 변은 왼쪽으로 간다
+				rows.append([a, b])
+		rows.sort_custom(func(p: Array, q: Array) -> bool: return p[0].y + p[1].y < q[0].y + q[1].y)
+		for r: Array in rows:
+			var d := (r[0] as Vector2).direction_to(r[1])
+			var lit := 0.78 + 0.34 * Vector2(d.y, -d.x).dot(Vector2(-0.6, 0.8))
+			var n := maxi(roundi((r[0] as Vector2).distance_to(r[1]) / STEP), 1)
+			for j in n + 1:
+				var v := (r[0] as Vector2).lerp(r[1], float(j) / n)
+				var x := (v.x - box.get_center().x) / maxf(box.size.x * 0.5, 1.0)
+				var thick := deep * sqrt(maxf(1.0 - x * x, 0.0)) * (0.76 + 0.18 * sin(v.x * 0.037 + 1.3) + 0.17 * sin(v.x * 0.091) + 0.14 * sin(v.x * 0.19 + 0.7))
+				for k in 2:
+					put(v - Vector2(0.0, TUCK), k, 1.0, thick + TUCK, 0.0, 0.0, lit)
+				if j > 0:
+					var k := pts.size() - 4
+					idx.append_array([k, k + 1, k + 3, k, k + 3, k + 2])
+
+	## 덩이 위에, 남은 조각의 윗면만 (사이로 금이 보인다).
+	static func join(under: Slab, top: Slab, kept: Array, line: PackedVector2Array) -> ArrayMesh:
+		var first := under.pts.size()
+		under.pts.append_array(top.pts)
+		under.uvs.append_array(top.uvs)
+		under.more.append_array(top.more)
+		under.cols.append_array(top.cols)
+		for p: Piece in kept:
+			for i in range(p.parts[0].x, p.parts[0].y):
+				under.idx.append(first + top.idx[i])
+		under.brow(line)
+		under.dust(line)
+		return under.build(HIGH + 20.0)

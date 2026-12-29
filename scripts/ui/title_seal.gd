@@ -49,5 +49,5 @@ static func draw_goal(c: CanvasItem, panel: Rect2, r: Dictionary, y: float) -> v
 	if not r.has("goal"):
 		return
 	var g := Loc.t("다음에 노릴 것: %s") % Loc.t(String(r["goal"]))
-	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(panel.position.x, y), g, UiStyle.fit_px(UiStyle.BODY_FONT, g, 20, panel.size.x - 60.0),
-		Color(UiStyle.PAPER, 0.72), panel.size.x, Color(0, 0, 0, 0.6), 3)
+	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(panel.position.x, y), g, UiStyle.fit_px(UiStyle.BODY_FONT, g, UiStyle.NOTE_PX, panel.size.x - 60.0),
+		Color(UiStyle.PAPER, 0.8), panel.size.x, Color(0, 0, 0, 0.6), 3)

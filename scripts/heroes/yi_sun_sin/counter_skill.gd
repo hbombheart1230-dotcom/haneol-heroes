@@ -113,6 +113,7 @@ extends SkillDef
 @export var blade_art: Texture2D
 @export var cut_span_k: float = 1.35
 @export var blade_art_size: Vector2 = Vector2(72, 40)
+@export var blade_art_front: float = 0.4
 @export var blade_flicker: float = 0.9
 
 
