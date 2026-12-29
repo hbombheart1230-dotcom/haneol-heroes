@@ -107,7 +107,7 @@ func _plate(shape: PackedVector2Array, hub: Vector2, i: int) -> BrokenGround.Pla
 
 
 ## 이 칸을 들어도 되나: 맞는 끝 안이고 옥새가 누른 네모에 안 걸린다.
-static func _free(poly: Array, hole: Rect2, reach: float) -> bool:
+static func _free(poly: Array, hole: Rect2, reach: float, nick: float = NICK) -> bool:
 	var shape := PackedVector2Array()
 	for v: Array in poly:
 		if (v[0] as Vector2).length() > reach * 0.985:
@@ -122,7 +122,7 @@ static func _free(poly: Array, hole: Rect2, reach: float) -> bool:
 	var area := 0.0
 	for i in shape.size():
 		area += shape[i].cross(shape[(i + 1) % shape.size()]) * 0.5
-	return absf(area) < NICK
+	return absf(area) < nick
 
 
 ## -1~1의 고른 어긋남 (난수 아님).

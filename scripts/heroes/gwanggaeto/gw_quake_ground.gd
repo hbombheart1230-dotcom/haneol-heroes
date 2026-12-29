@@ -68,11 +68,11 @@ static func find(fx: Node, at: Vector2, hit_reach: float) -> GwQuakeGround:
 	return g
 
 
-## 갈라진 판이 가운데서 맞는 끝까지 time초에 걸쳐 이어 솟는다 (정복자 완성). 다 솟을 때까지 땅이 남는다.
-func heave(time: float) -> void:
+## 갈라진 판이 가운데서 맞는 끝까지 time초에 걸쳐 이어 솟는다 (정복자 완성). 다 솟고 stay초 더 땅이 남는다.
+func heave(time: float, stay: float = 0.0) -> void:
 	_heave_at = _since
 	_heave_time = maxf(time, 0.01)
-	_stay = maxf(_heave_at + _heave_time - 0.3, 0.0)
+	_stay = maxf(_heave_at + _heave_time + stay - 0.3, 0.0)
 	_show()
 
 
