@@ -6,6 +6,7 @@ extends RefCounted
 
 const CLEAR := 40.0  ## 물러난 배가 화면 밖으로 더 나가는 px (기운 뱃머리 몫)
 const BACK_IN := 30.0  ## 스러지는 뒤쪽이 화면 안으로 이만큼 들어오면 지나쳐 간 것
+const FADE := 0.4  ## 뒤쪽이 보이는 배는 끌려 나가며 이 시간(초)에 옅어진다
 const FAR := 450.0  ## 물러날 때 더 갈 수 있는 px. 영웅이 이보다 멀리 배를 지나쳐 갔으면 화면을 가로질러 쫓지 않고 옅어지며 떠난다
 ## 크기·비킴을 하나하나 다르게 (고른 줄무늬로 보이지 않게).
 const UNEVEN: Array[float] = [1.0, 0.85, 1.18, 0.78, 1.1, 0.72, 1.2, 0.9]
@@ -25,6 +26,7 @@ var _hulls_at := Rect2()
 var _homes: Dictionary = {}  # 배 번호 → 들어오기 시작한 때의 화면 (그 뒤로 안 바뀐다)
 var _away := PackedFloat32Array()  # 배마다 물러날 때 더 가는 거리 px (늘기만 한다)
 var _left := PackedFloat32Array()  # 배마다 물러나기 시작한 때 (영웅이 올라오거나 지나쳐 가면 앞당겨진다)
+var _bare: Dictionary = {}  # 배 번호 → 물러나기 시작할 때 스러지는 뒤쪽이 보였나 (끌려 나가며 옅어진다)
 var _faint := PackedFloat32Array()  # 배마다 옅어지며 떠나는 몫 (0~1, 늘기만 한다)
 var _marks: Dictionary = {}  # 배가 물러나며 긁은 먼지의 자리 (한 번 정하면 그대로)
 
@@ -43,6 +45,7 @@ func reset(now: Rect2, warn_time: float) -> void:
 	_homes.clear()
 	_hulls.clear()
 	_marks.clear()
+	_bare.clear()
 	_away.resize(d.count())
 	_away.fill(0.0)
 	_faint.resize(d.count())
@@ -61,7 +64,9 @@ func follow(now: Rect2) -> void:
 		if show.u < _left[i] and show.u >= _done(i) and (_hero_on(i) or _back_shows(i)):
 			_left[i] = show.u
 			_hulls.clear()
-		if show.u > _left[i]:
+		if show.u >= _left[i] and not _bare.has(i):
+			_bare[i] = _left[i] < d.leave.x or _back_shows(i)
+		if show.u > _left[i] and not _bare[i]:
 			var tip := _stand(i, d.leave.y, 0.0).origin.x
 			var side := float(d.side[i])
 			var edge := now.end.x if side > 0.0 else now.position.x
@@ -88,7 +93,7 @@ func _hero_on(i: int) -> bool:
 	if hero == null:
 		return false
 	var size := size_at(i)
-	var box := frame(i, show.u, 0.0) * Rect2(-size * Vector2(0.7, 0.42), size * Vector2(0.7, 0.84))
+	var box := frame(i, show.u, 0.0) * Rect2(-size * Vector2(d.solid, 0.42), size * Vector2(d.solid, 0.84))
 	return box.intersects(Rect2(hero.global_position - Vector2(30.0, 110.0), Vector2(60.0, 110.0)))
 
 
@@ -147,13 +152,15 @@ static func size_of(b: AllyBowsData, i: int, size: Vector2) -> Vector2:
 
 ## 배 i의 그림이 놓이는 틀: 원점 = 뱃머리 끝, x = 뱃머리 쪽 (왼쪽 배는 +x, 오른쪽 배는 거울).
 func frame(i: int, u: float, kick: float) -> Transform2D:
-	var out := clampf((u - d.leave.x) / maxf(d.leave.y - d.leave.x, 0.01), 0.0, 1.0)
 	u = when(i, u)
+	var out := clampf((u - d.leave.x) / maxf(d.leave.y - d.leave.x, 0.01), 0.0, 1.0)
 	return _stand(i, u, kick).translated(Vector2(d.side[i] * _away[i] * out * out, 0.0))
 
 
-## 배 i의 진하기: 화면 밖까지 물러날 수 없는 배만 떠나며 옅어진다.
+## 배 i의 진하기: 뒤쪽이 보이는 배와 화면 밖까지 물러날 수 없는 배만 떠나며 옅어진다.
 func shown(i: int, u: float) -> float:
+	if _bare.get(i, false):
+		return 1.0 - smoothstep(0.0, minf(FADE, d.leave.y - d.leave.x), u - _left[i])
 	return 1.0 - _faint[i] * smoothstep(0.35, 1.0, (when(i, u) - d.leave.x) / maxf(d.leave.y - d.leave.x, 0.01))
 
 
@@ -181,7 +188,7 @@ func covers(p: Vector2) -> bool:
 			_hulls.append((frame(i, d.leave.x, 0.0) * Transform2D(0.0, size_at(i), 0.0, Vector2.ZERO)).affine_inverse())
 	for h in _hulls:
 		var q := h * p + Vector2(1.0, 0.5)
-		if q.x > 0.2 and q.x < 0.97 and q.y > 0.12 and q.y < 0.97:
+		if q.x > 1.0 - d.solid and q.x < 0.97 and q.y > 0.22 and q.y < 0.97:
 			return true
 	return false
 

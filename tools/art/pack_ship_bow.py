@@ -1,4 +1,4 @@
-"""한산 학익진 뱃머리 그림 (35): Codex image_gen 원본(#00FF00 바탕)에서 초록을 빼고, 몸에 맞춰 자르고, 줄인다. 37: 뒤쪽 절반을 이어 그린 온 배 (카메라가 움직여도 잘린 뒤끝이 없게).
+"""한산 학익진 뱃머리 그림 (35): Codex image_gen 원본(#00FF00 바탕)에서 초록을 빼고, 몸에 맞춰 자르고, 줄인다. 37: 지붕·계단·노를 걷어 낸 빈 갑판, 뱃머리 뒤는 마른 붓으로 그리다 만 듯 스러진다.
 쓰는 법: python tools/art/pack_ship_bow.py <원본.png> <한산.png> <명량·노량.png>
 """
 import sys
@@ -6,10 +6,11 @@ import cv2
 import numpy as np
 from PIL import Image, ImageFilter
 
-SCALE = 900 / 1355  # 원본 → 낼 그림 (배 온 몸을 이어 그린 뒤에도 뱃머리 크기는 그대로)
-WIDE = 1080  # 뱃머리 쪽에서 남기는 폭 (px)
+SCALE = 900 / 1355  # 원본 → 낼 그림 (뱃머리 크기는 처음 그림 그대로)
+TOP, TALL = 37, 951  # 원본에서 쓰는 높이 (지붕이 있던 때와 같은 틀: 판의 자리·포구 값이 그대로)
+WIDE = 965  # 뱃머리 쪽에서 남기는 폭 (px)
 GRAIN = 0.15  # 널이 뒤로 1px 갈 때 올라가는 px
-FADES = [(690, 935), (840, 1075)]  # 그림마다 스러지기 시작하는 곳, 다 스러진 곳 (한산 / 명량·노량: 화면 안으로 더 들어온다)
+FADES = [(665, 800), (825, 962)]  # 그림마다 스러지기 시작하는 곳, 다 스러진 곳 (한산 / 명량·노량: 화면 안으로 더 들어온다)
 RIM = (30, 19, 12)  # 가장자리 먹 테 (짙은 밤색: 나무 배, 37)
 RIM_WIDE = 7  # 원본에서 몸 밖으로 두르는 테의 폭 (홀수 px, 양쪽 합)
 
@@ -23,7 +24,7 @@ edge = edge * alpha[..., None] + np.array(RIM) * (1.0 - alpha[..., None])  # 몸
 alpha = np.maximum(alpha, wide)
 im = Image.fromarray(np.dstack([edge, alpha * 255.0]).astype(np.uint8), "RGBA")
 box = Image.fromarray((alpha > 0.5).astype(np.uint8) * 255).getbbox()
-im = im.crop((max(box[0] - 3, 0), max(box[1] - 3, 0), min(box[2] + 3, im.width), min(box[3] + 3, im.height)))
+im = im.crop((max(box[0] - 3, 0), TOP, min(box[2] + 3, im.width), TOP + TALL))
 im = im.convert("RGBa").resize((round(im.width * SCALE), round(im.height * SCALE)), Image.LANCZOS).convert("RGBA")
 
 
@@ -50,7 +51,9 @@ def fade(im, solid, gone, seed):
 
     back = w - x  # 뱃머리 끝에서 뒤로 온 거리
     dry = (back - solid) / float(gone - solid)
-    hair = streak(24.0, 0.40, 900.0) + streak(8.0, 0.34, 500.0) + streak(3.0, 0.26, 260.0)  # 붓털마다 닿는 길이 0~1
+    row = row + streak(90.0, 26.0, 200.0) + streak(37.0, 11.0, 90.0)  # 결의 사이를 흩어 빗살처럼 고르지 않게
+    lo, hi = row.min(), row.max()
+    hair = streak(41.0, 0.42, 900.0) + streak(11.0, 0.32, 500.0) + streak(3.0, 0.26, 260.0)  # 붓털마다 닿는 길이 0~1
     reach = 0.04 + 1.05 * np.clip((hair - 0.22) / 0.56, 0.0, 1.0) ** 1.7  # 짧은 털이 많고 긴 털은 드물게
     keep = np.clip((reach - dry) / 0.07, 0.0, 1.0)
     bare = streak(2.2, 1.0, 120.0)  # 물감이 말라 결 사이로 바닥이 비친다
