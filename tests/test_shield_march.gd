@@ -1,0 +1,166 @@
+extends GdUnitTestSuite
+## 방패 무리 (12-29 사용자 "방패병들도 전술이 안보여"): 뒤에 붙어 옴 → 세움 → 무너지면 흩어짐. 체력·피해·적 수·빠르기는 그대로.
+
+const DT := 1.0 / 60.0
+const SHIELDS := ["yodong_shieldman", "silla_shieldman", "fg_shieldman"]
+const HERO := Vector2(0, 0)
+
+var hero: Player
+var sp: EnemySpawner
+var now := 100.0
+
+
+func before_test() -> void:
+	hero = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	hero.add_child(h)
+	add_child(hero)
+	hero.set_physics_process(false)
+	hero.health.max = 100000
+	hero.health.current = 100000
+	hero.global_position = HERO
+	sp = auto_free(EnemySpawner.new())
+	sp.enemy_scene = preload("res://scenes/enemy.tscn")
+	sp.target = hero
+	sp.horde_enabled = false
+	add_child(sp)
+	sp.set_physics_process(false)
+	AttackTokens.clear()
+	CommanderFormation.reset()
+	now = 100.0
+	EnemyAttack.clock = func() -> float: return now
+
+
+func after_test() -> void:
+	AttackTokens.clear()
+	CommanderFormation.reset()
+	BossSim.reset_globals()
+
+
+func _put(id: String, at: Vector2, mode: int = 0) -> Enemy:
+	var e: Enemy = sp.spawn_at(load("res://data/enemies/%s.tres" % id), at)
+	e.global_position = at
+	e.difficulty_mode = mode
+	e.set_physics_process(false)
+	return e
+
+
+func _step(list: Array, secs: float) -> void:
+	for i in int(secs / DT):
+		now += DT
+		for e: Enemy in list:
+			if is_instance_valid(e) and not e.health.is_dead():
+				e._physics_process(DT)
+
+
+func _group(id: String = "yodong_shieldman", mode: int = 0) -> Array:
+	var out: Array = [_put(id, Vector2(0, -480), mode)]
+	for x: float in [-120.0, 0.0, 120.0]:
+		out.append(_put("waegun_soldier", Vector2(x, -600), mode))
+	return out
+
+
+func test_soldiers_come_hidden_behind_the_shield() -> void:
+	for id: String in SHIELDS:
+		var g := _group(id)
+		var hp: int = g[0].health.current
+		_step(g, 0.5)
+		assert_bool(ShieldMarch.bound(g[0])).override_failure_message(id).is_true()
+		var b := ShieldMarch.band_of(g[0])
+		assert_int(b.men.size()).is_between(2, 3)
+		_step(g, 1.5)
+		for o in b.men:  # 방패보다 멀리, 옆으로 벗어나지 않게
+			assert_float(o.global_position.length()).is_greater(g[0].global_position.length() + 20.0)
+			assert_float(absf(o.global_position.x - g[0].global_position.x)).is_less(70.0)
+			assert_int(o.attack.state).is_equal(EnemyAttack.State.READY)
+		assert_int(g[0].health.current).is_equal(hp)
+		for e: Enemy in g:
+			e.free()
+		AttackTokens.clear()
+
+
+func test_nobody_walks_faster_than_before() -> void:
+	var g := _group()
+	for i in 240:
+		var was := g.map(func(e: Enemy) -> Vector2: return e.global_position)
+		_step(g, DT * 1.01)
+		for k in g.size():
+			var e: Enemy = g[k]
+			assert_float(e.global_position.distance_to(was[k]) / DT).is_less_equal(e.move_speed * 1.02 + 1.0)
+
+
+func test_it_plants_in_front_of_the_hero_then_lets_them_fight() -> void:
+	var g := _group()
+	var planted := false
+	for i in 90:
+		_step(g, 0.1)
+		if ShieldMarch.holding(g[0], now) and not planted:
+			planted = true
+			assert_float(g[0].global_position.length()).is_between(150.0, 230.0)
+			assert_bool(ShieldBlock.blocking(g[0])).is_true()
+	assert_bool(planted).is_true()
+	assert_bool(ShieldMarch.bound(g[1])).is_false()  # 멈춰 선 채 남지 않는다
+
+
+func test_a_broken_shield_scatters_the_men() -> void:
+	var g := _group()
+	_step(g, 2.0)
+	var men: Array = ShieldMarch.band_of(g[0]).men.duplicate()
+	ShieldGrunt.drop(g[0], now, 2.0)
+	_step(g, DT * 1.5)
+	assert_bool(ShieldMarch.bound(g[0])).is_false()
+	for o: Enemy in men:
+		assert_bool(TroopFlinch.flinching(o)).is_true()
+	_step(g, 4.0)
+	assert_bool(ShieldMarch.bound(g[0])).is_false()  # 바로 다시 짓지 않는다
+
+
+func test_going_round_the_shield_breaks_it() -> void:
+	var g := _group()
+	_step(g, 2.0)
+	assert_bool(ShieldMarch.bound(g[0])).is_true()
+	var men: Array = ShieldMarch.band_of(g[0]).men.duplicate()
+	hero.global_position = g[0].global_position + Vector2(0, -200)
+	_step(g, 0.5)
+	assert_bool(ShieldGrunt.is_down(g[0], now)).is_true()
+	assert_bool(TroopFlinch.flinching(men[0])).is_true()
+
+
+func test_a_dead_shield_scatters_the_men() -> void:
+	var g := _group()
+	_step(g, 1.0)
+	var men: Array = ShieldMarch.band_of(g[0]).men.duplicate()
+	g[0].health.kill()
+	assert_bool(ShieldMarch.bound(men[0])).is_false()
+	assert_bool(TroopFlinch.flinching(men[0])).is_true()
+
+
+func test_two_shields_walk_side_by_side_only_in_hell() -> void:
+	for mode in [0, 1, 2]:
+		var g := _group("silla_shieldman", mode)
+		g.append(_put("silla_shieldman", Vector2(170, -480), mode))
+		_step(g, 0.6)
+		assert_int(ShieldMarch.band_of(g[0]).shields.size()).is_equal(2 if mode == 2 else 1)
+		if mode == 2:
+			_step(g, 1.5)
+			assert_float(absf(g[0].global_position.x - g[4].global_position.x)).is_between(60.0, 130.0)
+		for e: Enemy in g:
+			e.free()
+		AttackTokens.clear()
+
+
+## 대장전: 대장이 예고하는 동안 곁의 방패병이 제자리에 방패를 세운다. 무리는 짓지 않는다.
+func test_it_guards_a_boss_who_is_winding_up() -> void:
+	var boss := _put("yodong_murongxi", Vector2(0, -300))
+	var s := _put("yodong_shieldman", Vector2(160, -260))
+	CommanderFormation.lead = boss
+	CommanderFormation.led = true
+	ShieldMarch.tick(s, now)
+	assert_bool(ShieldMarch.holding(s, now)).is_false()
+	boss.attack.state = EnemyAttack.State.WINDUP
+	boss.attack._timer = 1.0
+	ShieldMarch.tick(s, now)
+	assert_bool(ShieldMarch.holding(s, now)).is_true()
+	assert_vector(ShieldMarch.velocity_of(s)).is_equal(Vector2.ZERO)
+	assert_bool(ShieldMarch.bound(s)).is_false()

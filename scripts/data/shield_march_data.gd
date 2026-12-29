@@ -1,0 +1,48 @@
+class_name ShieldMarchData
+extends Resource
+## 방패 무리 (ShieldMarch): 방패병이 졸병 둘셋을 뒤에 숨기고 다가와 방패를 세운다. 수치는 모두 여기. 체력·피해·적 수·빠르기는 없다.
+
+@export var on: bool = true
+## 무리를 고르는 사이 (초).
+@export var look_gap: float = 0.25
+## 방패병이 영웅에게서 이 사이에 있을 때만 무리를 짓는다 (px).
+@export var near: float = 240.0
+@export var far: float = 640.0
+## 이 안의 졸병을 부른다 (px). 가장 적게·많게.
+@export var call_radius: float = 340.0
+@export var men_min: int = 2
+@export var men_max: int = 3
+## 뒤에 설 자리 [방패 뒤로, 옆으로] px, 가까운 차례.
+@export var spots: PackedVector2Array = PackedVector2Array([Vector2(62, -30), Vector2(62, 30), Vector2(112, 0)])
+## 모이는 동안(초) 방패는 이 몫으로 천천히 걷는다. 뒤가 처지면(lag px) 다시 이 몫.
+@export var gather_time: float = 1.0
+@export var gather_pace: float = 0.45
+@export var lag: float = 90.0
+## 영웅에게서 이만큼에서 방패를 세운다 (px). 쏘는 줄 앞을 지킬 때는 줄에서 line_gap 앞, 영웅이 line_far 안.
+@export var plant_dist: float = 200.0
+@export var line_gap: float = 80.0
+@export var line_far: float = 460.0
+@export var line_radius: float = 460.0
+## 세워 두는 시간. 이만큼 걸어도 못 닿으면 거기서 세운다 (초).
+@export var plant_time: float = 2.4
+@export var march_max: float = 5.0
+## 세운 뒤에도 영웅이 이만큼보다 멀면 한 번 더 전진 (px), 한 무리에 많아야 rounds번 세운다.
+@export var again_dist: float = 300.0
+@export var rounds: int = 2
+## 풀린 뒤 같은 방패병이 다시 무리를 짓기까지, 무너졌을 때는 더 길게 (초).
+@export var rest: float = 4.0
+@export var broken_rest: float = 8.0
+## 영웅이 앞면 밖에 이만큼(초) 이 거리(px) 안에 있으면 방패가 무너진다.
+@export var flank_time: float = 0.3
+@export var flank_dist: float = 260.0
+## 방패 둘이 나란히 (고른 난이도 이 값부터): 옆 사이(px), 번갈아 내딛는 박자(초), 앞선 쪽이 이만큼 앞서면 기다림.
+@export var pair_mode: int = 2
+@export var pair_radius: float = 460.0
+@export var pair_gap: float = 92.0
+@export var pair_step: float = 0.6
+@export var pair_lead: float = 60.0
+## 세울 때: 먼지, 소리.
+@export var dust: SkillVfxData
+@export var sound: StringName = &"thud"
+## 대장이 예고하는 동안 이 안의 방패병이 제자리에 방패를 세운다 (px).
+@export var boss_radius: float = 340.0
