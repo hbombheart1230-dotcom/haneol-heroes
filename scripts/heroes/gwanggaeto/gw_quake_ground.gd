@@ -109,7 +109,7 @@ func burst(at: Vector2, far: float, snap: float, shut: float, down: float, fx: N
 	BrokenGroundFx._floor(material as ShaderMaterial, fx, center)  # 벌어진 금의 가장자리는 그 자리 바닥색
 	_stay = maxf(_since + down - HOLD, _stay)
 	var m := material as ShaderMaterial
-	for k: Array in [["burst_at", at - center], ["burst_reach", far], ["snap", snap], ["shut", shut], ["down", down]]:
+	for k: Array in [["burst_at", at - center], ["burst_reach", far], ["snap", snap], ["shut", shut], ["sunk", down]]:
 		m.set_shader_parameter(k[0], k[1])
 	_show()
 

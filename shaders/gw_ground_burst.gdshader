@@ -8,7 +8,8 @@ uniform sampler2D noise_tex : repeat_enable, filter_linear;
 #include "res://shaders/gw_floor.gdshaderinc"
 uniform float t = 0.0;
 uniform float peak = 0.12;   // 정점 (초)
-uniform float gone = 0.42;   // 다 부서진 때
+uniform float stand = 0.16;  // 끝부터 부서지기 시작하는 때
+uniform float gone = 0.46;   // 다 부서진 때
 uniform float wood = 0.0;    // 그 바닥이 나무 갑판
 uniform vec4 timber : source_color = vec4(0.46, 0.31, 0.2, 1.0);
 uniform vec4 soil : source_color = vec4(0.5, 0.35, 0.2, 1.0);
@@ -17,7 +18,7 @@ uniform float seed = 0.0;
 uniform float cell = 86.0;
 
 const float HIGH = 400.0;
-const float WIDE = 120.0;
+const float WIDE = 130.0;
 const float LATE = 0.4;
 
 varying flat vec4 own;  // 나온 뒤 흐른 시간, 키, 너비, 제멋대로 값
@@ -71,7 +72,7 @@ vec3 look(vec2 p) {
 	vec3 c = (ground(p) + ground(p + vec2(23.0, 11.0)) + ground(p + vec2(-19.0, 17.0)) + ground(p + vec2(7.0, -26.0))) * 0.25;
 	float y = dot(c, LUMA);
 	vec3 inside = mix(soil.rgb, timber.rgb, wood);
-	c = mix(c, inside * (y / dot(inside, LUMA)), mix(0.25, 0.75, wood));  // 드러난 속: 흙은 그 바닥색에 흙빛 조금, 나무는 물들지 않은 속살
+	c = mix(c, inside * (y / dot(inside, LUMA)), mix(0.4, 0.8, wood));  // 드러난 속: 흙은 그 바닥색에 흙빛 조금, 나무는 물들지 않은 속살
 	return c * max(1.0, 0.24 / max(y, 0.02));  // 밤 무대에서도 보일 만큼
 }
 
@@ -97,14 +98,14 @@ void vertex() {
 		vec2 dir = normalize(v + vec2(0.0, 3800.0 * a));
 		VERTEX = p + dir * (at.x - 0.5) * own.z * mix(1.5, 3.4, wood) + vec2(-dir.y, dir.x) * at.y * own.z * 0.5;
 	} else {
-		float g = 1.0 - pow(1.0 - min(a / peak, 1.0), 2.6);
+		float g = 1.0 - pow(1.0 - min(a / peak, 1.0), 3.4);
 		float fall = max(a - peak, 0.0);
 		float k = at.x;
 		float len = own.y * g;
 		vec2 p = root + way * len * k + vec2(sign(tilt + 0.001), 0.0) * CUSTOM0.w * len * k * k;
-		p.y += k * k * 1000.0 * fall * fall;
+		p.y += k * k * 900.0 * fall * fall;
 		p.x += sign(tilt) * k * 60.0 * fall;
-		float w = own.z * 0.5 * mix(1.0, 0.72, k) * (1.0 + 0.5 * exp(-k * 9.0));
+		float w = own.z * 0.5 * mix(0.8, 1.35, k) * (1.0 + 0.45 * exp(-k * 10.0));
 		VERTEX = p + out_way * at.y * w;
 	}
 }
@@ -116,24 +117,31 @@ void fragment() {
 	vec3 c = dirt;
 	float rnd = own.w;
 	if (own.x > 0.0) {
-		float left = clamp((own.x - peak) / (gone - peak), 0.0, 1.0);
+		float left = clamp((own.x - stand) / (gone - stand), 0.0, 1.0);
 		if (bit > 0.5) {
 			float n = texture(noise_tex, at * 0.21 + rnd * 9.0).r;
 			a = smoothstep(0.0, 0.25, 1.0 - length(vec2(k * 2.0 - 1.0, x)) - 1.1 * (n - 0.35)) * (1.0 - smoothstep(0.6, 1.0, left));
 			c = dirt * (0.55 + 0.7 * rnd);
 		} else {
-			float hair = texture(noise_tex, vec2(x * own.z / mix(62.0, 40.0, wood) + rnd * 7.0, k * own.y / mix(520.0, 900.0, wood) + rnd * 3.0)).r;  // 털 자국: 획을 따라 길게
-			float lobe = texture(noise_tex, vec2(x * own.z / 230.0 + rnd * 11.0, rnd * 4.0)).r;
-			float grit = texture(noise_tex, vec2(x * own.z, k * own.y) / 80.0 + rnd * 5.0).r;
-			float len = (0.5 + 0.62 * smoothstep(0.28, 0.72, lobe)) * (1.0 - 0.22 * x * x);  // 털마다 끝나는 데가 달라 끝이 갈라진다
-			a = smoothstep(0.0, 0.09, len - k + (hair - 0.5) * 0.5);
-			a *= smoothstep(0.0, 0.16, 1.0 - abs(x) - 0.55 * smoothstep(0.3, 0.75, hair) * (0.35 + k));
-			a *= smoothstep(0.0, 0.1, hair - mix(0.1, 0.5, smoothstep(0.1, 0.95, k)));  // 끝으로 갈수록 먹이 마른다
-			a *= smoothstep(0.0, 0.1, k - 0.09 * grit);  // 밑동은 금 속으로 잠긴다
-			a *= smoothstep(0.0, 0.18, grit + 0.95 * (1.0 - k) - 0.28 - 1.75 * left);  // 끝부터 부서진다
-			float lit = smoothstep(0.32, 0.66, hair);
-			c = dirt * mix(0.42, 1.3, lit) * mix(0.5, 1.0, smoothstep(0.0, 0.3, k)) * (1.0 - 0.25 * x * sign(rnd - 0.5));
-			c = mix(dirt * 0.28, c, smoothstep(0.15, 0.75, a));  // 가장자리의 가는 먹
+			vec2 p = vec2(x * own.z, k * own.y);
+			float hair = texture(noise_tex, p / mix(vec2(150.0, 1000.0), vec2(95.0, 1500.0), wood) + rnd * vec2(7.0, 3.0)).r;  // 털 자국: 획을 따라 길게
+			float broad = texture(noise_tex, vec2(x * 0.3 + rnd * 13.0, p.y / 900.0 + rnd)).r;
+			float lobe = texture(noise_tex, vec2(x * 0.34 + rnd * 11.0, k * 0.06 + rnd * 4.0)).r;
+			float clod = texture(noise_tex, p / vec2(95.0, 125.0) + rnd * vec2(5.0, -1.0)).r;
+			float fine = texture(noise_tex, p / vec2(40.0, 60.0) + rnd * vec2(2.0, 0.0)).r;
+			float grit = mix(clod, fine, 0.3);  // 흙은 덩이로, 나무는 결을 따라 뜯긴다
+			grit = mix(grit, 0.5 * (hair + grit), 0.7 * wood);
+			float len = (0.5 + 0.65 * smoothstep(0.32, 0.68, lobe)) * (1.0 - 0.22 * x * x);  // 갈래마다 끝나는 데가 달라 끝이 갈라진다
+			a = smoothstep(0.0, 0.07, len - k + (grit - 0.5) * 0.55);
+			a *= smoothstep(0.0, 0.1, 1.0 - abs(x) - 0.75 * (grit - 0.25) * (0.35 + k));
+			a *= smoothstep(0.0, 0.09, mix(grit, hair, 0.45) - mix(-0.1, 0.47, smoothstep(0.35, 1.05, k)));  // 끝으로 갈수록 먹이 마른다
+			a *= smoothstep(0.0, 0.08, k - 0.09 * fine);  // 밑동은 금 속으로 잠긴다
+			a *= smoothstep(0.0, 0.12, grit + 0.95 * (1.0 - k) - 0.25 - 1.55 * left);  // 끝부터 부서진다
+			float side = 0.5 - 0.5 * x * sign(rnd - 0.5);
+			float lit = smoothstep(0.36, 0.64, 0.5 * hair + 0.38 * broad + 0.12 * clod);
+			float tone = mix(0.34, 1.18, lit * (0.5 + 0.7 * side)) * mix(0.45, 1.0, smoothstep(0.0, 0.3, k));
+			c = dirt * mix(0.22, tone, smoothstep(0.25, 0.9, a));  // 가장자리의 가는 먹
+			c = mix(c, dirt * 1.7, 0.8 * smoothstep(0.52, 0.66, hair) * smoothstep(0.12, 0.45, k) * smoothstep(0.3, 0.75, side) * smoothstep(0.3, 0.45, fine));  // 마른 붓이 스친 밝은 결
 		}
 	}
 	COLOR = vec4(c * a, a);

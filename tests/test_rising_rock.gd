@@ -150,33 +150,21 @@ func test_cracks_run_to_the_feet() -> void:
 	assert_float(RisingRockFx.STAND).is_greater_equal(0.25)  # 가장 큰 순간이 읽힐 만큼 선다
 
 
-## 바위 (33): 높이가 다른 쐐기들이 발밑에서 부챗살로. 밑이 넓고 위가 좁고, 밑동은 맞는 자리 안, 졸병·중장에게도 키가 대장의 0.8배, 큰 조각은 영웅 반대쪽.
-func test_shards_are_wedges_that_fan_out() -> void:
-	var tall := RisingRockMesh.shards(RisingRockMesh.MOST)[0].high
-	for c: Array in [[210.0, 140.0, 1.0], [150.0, 90.0, -1.0], [145.0, 80.0, 1.0], [95.0, 70.0, 1.0]]:
-		for run in 60:
-			var got := RisingRockMesh.shards(c[0], c[1], c[2], run)
-			assert_int(got.size()).is_equal(RisingRockMesh.SHARDS.size())
-			assert_float(got[0].high).is_greater_equal(tall * 0.799)
-			var heights := {}
-			var out := Vector2.ZERO  # [왼쪽, 오른쪽] 끝
-			var feet := Vector2.ZERO
-			for s in got:
-				heights[roundi(s.high)] = true
-				var foot := absf(s.pts[RisingRockMesh.RIM].x - s.pts[0].x)
-				assert_float(absf(s.pts[6].x - s.pts[4].x)).is_less(foot * 0.6)  # 위가 좁다
-				for i in [0, RisingRockMesh.RIM]:
-					assert_float(absf(s.pts[i].x)).is_less_equal(float(c[1]) + 0.1)
-					feet = Vector2(maxf(feet.x, -s.pts[i].x), maxf(feet.y, s.pts[i].x))
-				for p in s.pts:
-					out = Vector2(maxf(out.x, -p.x), maxf(out.y, p.x))
-				for f in RisingRockMesh.FACES.size():
-					var face := RisingRockMesh.face(s, f)
-					assert_int(Geometry2D.triangulate_polygon(face).size()).is_equal((face.size() - 2) * 3)  # 꼬인 면은 구멍이 난다
-			assert_int(heights.size()).is_equal(got.size())
-			assert_float(out.x).is_greater(feet.x + 5.0)  # 양쪽으로 벌어진다
-			assert_float(out.y).is_greater(feet.y + 5.0)
-			assert_float(got[0].pts[5].x * float(c[2])).is_greater(0.0)
+## 다발 (37): 가장 높은 획은 하나뿐이고 나머지는 저마다 다르다. 뿌리는 맞는 자리 안, 양쪽으로 벌어지고, 색에 담는 높이를 안 넘는다.
+func test_one_tall_stroke_leads_the_bunch() -> void:
+	for c: Array in [[210.0, 140.0, 1.0], [150.0, 90.0, -1.0], [95.0, 70.0, 1.0]]:
+		for run in 40:
+			var got := GwGroundBurst.bunch_strokes(c[0], c[1], c[2], run).filter(func(s: GwGroundBurst.Stroke) -> bool: return not s.crumb)
+			var highs := got.map(func(s: GwGroundBurst.Stroke) -> float: return s.high)
+			highs.sort()
+			assert_float(highs[-1]).is_greater(float(highs[-2]) * 1.1)
+			assert_float(highs[-1]).is_between(float(c[0]) * 1.2, GwGroundBurst.HIGH)
+			for s: GwGroundBurst.Stroke in got:
+				assert_float(s.root.length()).is_less(float(c[1]))
+				assert_float(absf(s.tilt)).is_less(PI * 0.5)
+			var tilts := got.map(func(s: GwGroundBurst.Stroke) -> float: return s.tilt)
+			assert_float(tilts.min()).is_less(-0.5)
+			assert_float(tilts.max()).is_greater(0.5)
 
 
 ## 솟는 동안만 맞은 몸을 받쳐 올린다. 그림만이라 자리는 그대로이고, 끝나거나 치워지면 남지 않는다.
@@ -246,7 +234,7 @@ func test_only_the_dust_by_the_rock_thins() -> void:
 	rock.data = EarthCrackData.new()
 	rock.hold = 90.0
 	rock.gather = 0.01
-	rock._slabs = auto_free(BrokenGroundFx.new())  # 이미 솟아 있다: 뒤에 난 먼지도 걷는다
+	rock._slabs = auto_free(GwGroundBurst.new())  # 이미 솟아 있다: 뒤에 난 먼지도 걷는다
 	rock._t = 0.02
 	world.add_child(rock)
 	for i in 2:  # 두 번 걸러도 한 번만 옅어진다
@@ -254,45 +242,3 @@ func test_only_the_dust_by_the_rock_thins() -> void:
 	assert_float(made[0]._marks[0][4]).is_equal_approx(RisingRockFx.THIN, 0.01)
 	assert_int(made[0]._marks[1].size()).is_equal(4)  # 흙기둥은 그대로
 	assert_int(made[1]._marks[0].size()).is_equal(4)  # 먼 데 먼지도 그대로
-
-
-## 그물이 실제로 만들어진다: 조각마다 면·먹금·테, 번호는 모두 있는 점.
-func test_the_mesh_builds() -> void:
-	for side: float in [1.0, -1.0]:
-		var arr := RisingRockMesh.mesh(RisingRockMesh.shards(150.0, 90.0, side, 3)).surface_get_arrays(0)
-		var n := (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
-		var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
-		assert_int(idx.size()).is_greater(RisingRockMesh.SHARDS.size() * (6 + 4 + 4) * 3)
-		assert_bool(Array(idx).all(func(i: int) -> bool: return i < n)).is_true()
-
-
-## 발밑의 큰 바위가 먼저, 둘레 두 곳의 작은 바위가 한 박자씩 뒤에 솟는다. 큰 바위가 가장 크고, 다 같이 떨어지기 전에 모두 다 솟는다.
-func test_two_small_rocks_follow_around_the_big_one() -> void:
-	for side: float in [1.0, -1.0]:
-		for run in 40:
-			var got := RisingRockMesh.around(210.0, 90.0 / RisingRockFx.BIG, side, run)
-			var starts := {}
-			var tall := {}
-			for s in got:
-				starts[s.start] = true
-				tall[s.start] = maxf(tall.get(s.start, 0.0), s.high)
-				assert_float(s.high).is_less_equal(BrokenGroundFx.TOP)  # 그물의 높이 칸
-				for i in s.pts.size():  # 곁의 바위도 밑동은 맞는 자리 안
-					if s.start > 0.0 and RisingRockMesh.SHAPE[i].y <= 0.0:
-						assert_float(s.pts[i].length()).is_less_equal(90.0 / RisingRockFx.BIG + 0.1)
-				for f in RisingRockMesh.FACES.size():
-					var face := RisingRockMesh.face(s, f)
-					assert_int(Geometry2D.triangulate_polygon(face).size()).is_equal((face.size() - 2) * 3)
-			assert_int(starts.size()).is_equal(3)
-			for s in got:  # 곁의 바위는 밑동을 두고 꼭대기가 바깥으로 눕는다
-				if s.start > 0.0:
-					var top := Vector2(0, INF)
-					var foot := 0.0
-					for i in s.pts.size():
-						top = s.pts[i] if s.pts[i].y < top.y else top
-						foot += s.pts[i].x / 3.0 if RisingRockMesh.SHAPE[i].y <= 0.0 else 0.0
-					assert_float(top.x * signf(foot)).is_greater(absf(foot))
-			for at: float in tall:
-				if at > 0.0:
-					assert_float(tall[at]).is_less(tall[0.0] * 0.7)
-					assert_float(at + RisingRockFx.UP).is_less(RisingRockFx.UP + RisingRockFx.STAND)

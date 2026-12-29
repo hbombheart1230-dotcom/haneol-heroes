@@ -27,7 +27,7 @@ uniform vec2 burst_at = vec2(0.0);         // 뇌진격이 닿은 자리 (가운
 uniform float burst_reach = 335.0;
 uniform float snap = 0.08;                 // 벌어지는 때 · 다물기 시작하는 때 · 꺼지는 때 (초, GwQuakeGround.burst)
 uniform float shut = 0.42;
-uniform float down = 0.51;
+uniform float sunk = 0.51;
 #include "res://shaders/gw_floor.gdshaderinc"
 uniform float cell = 86.0;                 // 판 하나의 크기 px
 uniform vec4 pit : source_color = vec4(0.075, 0.045, 0.028, 1.0);
@@ -107,7 +107,7 @@ float gape() {
 		return -smoothstep(0.0, snap * 0.8, burst);
 	}
 	float a = burst - snap;
-	return smoothstep(0.0, 0.025, a) * (1.0 + 0.35 * exp(-a * 22.0)) * (1.0 - smoothstep(shut, down, burst));
+	return smoothstep(0.0, 0.025, a) * (1.0 + 0.35 * exp(-a * 22.0)) * (1.0 - smoothstep(shut, sunk, burst));
 }
 
 void vertex() {
@@ -226,7 +226,7 @@ void fragment() {
 						o = vec4(min(here, vec3(1.0)) * rim, rim) + o * (1.0 - rim);
 					}
 					// 땅이 한 번 꺼진다: 판마다 조금씩 다르게 어두워졌다가 돌아온다
-					float sag = smoothstep(shut, down, burst) * (1.0 - smoothstep(down + 0.04, down + 0.3, burst)) * in_reach * (0.4 + 0.16 * ra + 0.2 * grain);
+					float sag = smoothstep(shut, sunk, burst) * (1.0 - smoothstep(sunk + 0.04, sunk + 0.3, burst)) * in_reach * (0.4 + 0.16 * ra + 0.2 * grain);
 					o = vec4(vec3(0.1, 0.055, 0.03) * sag, sag) + o * (1.0 - sag);
 				}
 				o *= left * (1.0 - smoothstep(1.0, 1.03, r));

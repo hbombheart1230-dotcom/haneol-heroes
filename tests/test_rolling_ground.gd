@@ -97,7 +97,7 @@ func test_the_pair_takes_the_ground_over() -> void:
 	assert_object(fx).is_not_null()
 	RollingGround.clear(Vector2(40, 0))
 	assert_bool(fx.is_queued_for_deletion()).is_true()
-	var pair := BrokenGroundFx.spawn(ctx.fx, Vector2(40, 0), BrokenGround.plan(REACH, Vector2.ZERO))  # 짝패가 먼저 들었으면 물결의 판은 안 선다
+	var pair := GwGroundBurst.along(ctx.fx, ground, Vector2(40, 0), BrokenGround.plan(REACH, Vector2.ZERO))  # 짝패가 먼저 들었으면 물결의 판은 안 선다
 	assert_object(RollingGround.roll(ctx, ground, TIME)).is_null()
 	pair.queue_free()
 	assert_object(RollingGround.roll(ctx, ground, TIME)).is_not_null()
