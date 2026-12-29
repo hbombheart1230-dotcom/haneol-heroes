@@ -141,6 +141,7 @@ func test_bow_rams_and_hides_who_stands_there() -> void:
 	ev.sweep.fly(INF)
 	var late := _soldier(v.position + v.size * Vector2(0.95, 0.5))
 	var low := _soldier(Vector2(v.position.x + v.size.x * 0.9, bows.picture(2).end.y + 40.0))
+	var struck := _soldier(low.global_position)
 	mid.global_position = late.global_position
 	var deck := ev.show_node.get_node("Deck") as Node2D
 	bows._sorted.clear()
@@ -150,6 +151,11 @@ func test_bow_rams_and_hides_who_stands_there() -> void:
 	assert_int(deck.z_index).is_greater(late.z_index)
 	assert_int(low.z_index).is_greater(deck.z_index)
 	assert_int(mid.z_index).is_greater(deck.z_index)
+	assert_int(struck.z_index).is_greater(deck.z_index)
+	assert_bool(ev.sweep._fell(struck)).is_true()  # 올려 둔 채 쓰러진 몸도 제 층으로 내려온다
+	assert_int(ev.sweep._air.size()).is_equal(1)
+	ev.sweep.fly(INF)
+	assert_int(struck.z_index).is_equal(0)
 	ev.host.player.global_position = late.global_position  # 영웅이 배에 걸치면 배가 아래로, 곁의 적장도 영웅을 덮지 않게 제 층
 	bows._sorted.clear()
 	bows._raise()
@@ -203,8 +209,8 @@ func test_flames_stay_low_over_red_telegraph() -> void:
 	assert_float(painter.reds.now(one.id)).is_equal_approx(d.under_red, 0.01)
 	assert_bool(painter.reds.is_low(one.id)).is_true()
 	var tall := 0
-	for n in painter._flames.size():
-		tall += 1 if painter.reds.now(n) > 0.99 else 0
+	for f: Variant in painter._flames:
+		tall += 1 if painter.reds.now(f.id) > 0.99 else 0
 	assert_int(tall).is_greater(painter._flames.size() / 2)
 
 

@@ -36,7 +36,7 @@ func _ram(u: float, view: Rect2) -> void:
 	if b == null or b.ram.x <= 0.0 or ev.show_node == null or ev.show_node.u == INF:
 		return
 	var bows := ev.show_node._ships.get(&"bows") as AllyBowsGround
-	bows.follow(view)  # 배가 땅에 자리 잡는 때를 그리기가 아니라 판정 틱에 맞춘다
+	bows.follow(view)  # 그리지 않는 틱에도 배가 땅에 자리 잡게
 	var warn := ev.data.warn_time
 	var small := b.right_fit(ev.get_viewport_rect().size.y).x  # 큰 단추 설정: 오른쪽 배는 묶음째 줄어 있다 (AllyBowsGround._stand)
 	for i in b.count():
@@ -141,6 +141,9 @@ func _mark_plain(en: Variant, on: bool) -> void:
 func _fell(en: Enemy, push: Vector2 = Vector2.ZERO, toss: Vector3 = Vector3.ZERO) -> bool:
 	if not en.health.damageable or not en.health.killable or en.phase_invuln > 0.0:
 		return false
+	var bows := ev.show_node._ships.get(&"bows") as AllyBows if ev.show_node and ev.show_node._ships else null
+	if bows:
+		bows.let_go(en)
 	var view := ev.host.view_rect()
 	var blow := push if push != Vector2.ZERO else d.blow(en.global_position - view.position, view.size)
 	if toss == Vector3.ZERO:

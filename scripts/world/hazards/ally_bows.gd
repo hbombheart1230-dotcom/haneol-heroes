@@ -147,6 +147,12 @@ func _raise() -> void:
 			_lower(id)
 
 
+## 쓰러지기 앞서 제 층으로 (뜬 몸이 올린 층을 제 층으로 기억하지 않게).
+func let_go(e: Enemy) -> void:
+	if _raised.has(e.get_instance_id()):
+		_lower(e.get_instance_id())
+
+
 func _lower(id: int) -> void:
 	var e := instance_from_id(id) as Enemy
 	if e and e.z_index == FRONT_Z + 1:
