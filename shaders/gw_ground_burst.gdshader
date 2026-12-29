@@ -2,7 +2,7 @@ shader_type canvas_item;
 render_mode blend_premul_alpha;
 // 벌어진 금에서 터져 나오는 흙 (GwGroundBurst, 37): 땅은 평평하게 있고, 밑이 굵고 끝이 갈라지는 붓 획들이 금에서 치솟았다가 끝부터 부서져 떨어진다.
 // 색은 뿌리가 놓인 자리의 바닥색 (나무 갑판은 먹이 섞인 흙빛). 붓은 어느 바닥에서나 하나. 새 색 없음.
-// VERTEX = 획의 뿌리 (px), UV = (뿌리 0 → 끝 1, 가로 -1 ~ 1), COLOR = (키 / HIGH, 너비 / WIDE, 기울기 / PI + 0.5, 나오는 때 / LATE), CUSTOM0 = (제멋대로 값, -, 금에 붙는 몫, 휨).
+// VERTEX = 획의 뿌리 (px), UV = (뿌리 0 → 끝 1, 가로 -1 ~ 1), COLOR = (키 / HIGH, 너비 / WIDE, 기울기 / PI + 0.5, 나오는 때 / LATE), CUSTOM0 = (제멋대로 값, -, -, 휨).
 
 uniform sampler2D noise_tex : repeat_enable, filter_linear;
 #include "res://shaders/gw_floor.gdshaderinc"
@@ -13,9 +13,6 @@ uniform float gone = 0.48;   // 다 부서진 때
 uniform float wood = 0.0;    // 그 바닥이 나무 갑판
 uniform vec4 timber : source_color = vec4(0.45, 0.35, 0.24, 1.0);  // 갑판에서: 덜 붉은 흙빛
 uniform vec4 soil : source_color = vec4(0.5, 0.35, 0.2, 1.0);
-uniform float loose = 0.0;   // 정복자의 땅과 같은 칸 (gw_quake_plate의 spot과 같은 셈): 획의 뿌리가 그려진 금에 놓인다
-uniform float seed = 0.0;
-uniform float cell = 86.0;
 
 const float HIGH = 400.0;
 const float WIDE = 130.0;
@@ -24,48 +21,6 @@ const float LATE = 0.8;
 varying flat vec4 own;  // 나온 뒤 흐른 시간, 키, 너비, 제멋대로 값
 varying flat vec3 dirt;
 varying vec2 at;
-
-float shift(float row) {
-	return loose > 0.5 ? 0.5 * mod(row, 2.0) : 0.0;
-}
-
-vec2 spot(vec2 c) {
-	if (loose > 0.5) {
-		vec2 p = c + seed * vec2(37.7, 17.3);
-		vec3 a = fract(p.xyx * vec3(0.1031, 0.103, 0.0973));
-		a += dot(a, a.yzx + 33.33);
-		return 0.25 + 0.5 * abs(fract((a.xx + a.yz) * a.zy) * 2.0 - 1.0) + vec2(shift(c.y), 0.0);
-	}
-	return 0.12 + 0.76 * fract(sin(vec2(dot(c, vec2(12.9898, 78.233)) + seed * 37.7, dot(c, vec2(39.346, 11.135)) + seed * 17.3)) * 43758.5453);
-}
-
-// 이 자리에서 가장 가까운 금 위의 자리.
-vec2 on_crack(vec2 p) {
-	vec2 size = vec2(cell, cell * 0.8);
-	vec2 u = p / size + seed * 19.0;
-	vec2 g = floor(u);
-	float f1 = 1e9;
-	float f2 = 1e9;
-	vec2 a = vec2(0.0);
-	vec2 b = vec2(1.0, 0.0);
-	for (int i = 0; i < 9; i++) {
-		float row = g.y + float(i / 3) - 1.0;
-		vec2 c = vec2(floor(u.x - shift(row)) + float(i % 3) - 1.0, row);
-		vec2 v = (c + spot(c) - u) * size;
-		float d = dot(v, v);
-		if (d < f1) {
-			f2 = f1;
-			b = a;
-			f1 = d;
-			a = v;
-		} else if (d < f2) {
-			f2 = d;
-			b = v;
-		}
-	}
-	vec2 n = normalize(b - a + vec2(0.001));
-	return p + n * dot((a + b) * 0.5, n);
-}
 
 vec3 look(vec2 p) {
 	vec3 c = (ground(p) + ground(p + vec2(23.0, 11.0)) + ground(p + vec2(-19.0, 17.0)) + ground(p + vec2(7.0, -26.0))) * 0.25;
@@ -79,9 +34,6 @@ vec3 look(vec2 p) {
 void vertex() {
 	float a = t - COLOR.a * LATE;
 	vec2 root = VERTEX;
-	if (CUSTOM0.z > 0.5) {
-		root = on_crack(root);
-	}
 	own = vec4(a, COLOR.r * HIGH, COLOR.g * WIDE, CUSTOM0.x);
 	at = UV;
 	dirt = look(root);

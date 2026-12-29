@@ -1,7 +1,7 @@
 class_name SynergyBrokenGround
 extends SynergyCall
 ## 광개토 짝패 '무너지는 땅' (32): 정복자(counter)가 갈라 놓은 땅이 남아 있을 때 그 위에 뇌진격(tap)을 치면,
-## 내려찍는 순간 땅의 다섯 자리가 잇달아 터진다 (BrokenGround가 나누고 GwGroundBurst가 금에서 치솟는 획으로 그린다). 갈라 놓은 땅이 없으면 아무 일도 없다.
+## 내려찍는 순간 땅의 다섯 자리가 잇달아 들렸다가 함께 꽂힌다 (BrokenGround가 나누고 GwLiftPair가 금 조각마다 든다). 갈라 놓은 땅이 없으면 아무 일도 없다.
 ## 솟는 판 위의 적이 한 번씩 맞는다: 졸병은 뇌진격이 이미 띄웠으니 피해만, 정예는 밀리고, 중장과 대장은 피해만. 한 번 쓴 땅은 없어진다.
 ## 피해 = 뇌진격 피해 × call_mult (정예부터는 strong_mult).
 
@@ -56,6 +56,9 @@ class KeepRun extends SkillRun:
 			ground = GwQuakeGround.find(fx, m.at, m.reach + edge)
 			if ground:
 				ground.keep(float(m.until) - SynergyMark.now())
+				m.plan = GwLiftPair.new(ground.reach, BrokenGround.WAVE, Rect2(), ground.mark)
+		elif m.has("plan"):
+			(m.plan as GwLiftPlan).look()  # 기다리는 동안 틀마다 칸 하나씩 본다
 		return false
 
 	func cancel() -> bool:
@@ -82,6 +85,8 @@ class BreakRun extends SkillRun:
 	var reach := 0.0
 	var _t := 0.0
 	var _done := {}
+	var _art: GwLiftPair  # 들릴 조각들 (땅이 기다리는 동안 본 것)
+	const WEAVE := 10  # 뛰어오른 동안 틀마다 짜는 조각 수
 
 	func _init(p_eff: SynergyBrokenGround, c: SkillContext, q: QuakeSkill) -> void:
 		eff = p_eff
@@ -100,6 +105,7 @@ class BreakRun extends SkillRun:
 			return true
 		left -= delta
 		if left > 0.0:
+			_weave()
 			return false
 		if plates.is_empty() and not _open():
 			finished = true
@@ -135,11 +141,35 @@ class BreakRun extends SkillRun:
 			return false  # 땅 끝에 겨우 닿았다: 솟을 판이 없다
 		ctx.player.remove_meta(META)
 		if is_instance_valid(ctx.fx):
-			RollingGround.clear(center)
-			GwGroundBurst.along(ctx.fx, GwQuakeGround.find(ctx.fx, center, reach + float(m.edge)), at, plates)
+			_lift(GwQuakeGround.find(ctx.fx, center, reach + float(m.edge)), m)
 			if eff.label != "":
 				ctx.fx.add_label(at - Vector2(0, 120), eff.label, eff.color)
 		return true
+
+	## 뛰어오른 동안 지금 자리에서 칠 것으로 보고 미리 짠다. 내려찍는 틀에 자리가 조금 달라졌으면 달라진 조각만 다시 짠다 (aim).
+	func _weave() -> void:
+		var m := SynergyBrokenGround.mark(ctx.player)
+		if not m.has("plan"):
+			return
+		if _art == null:
+			_art = m.plan
+			while _art.look():
+				pass
+			var from := ctx.player.global_position - (m.at as Vector2)
+			_art.aim(from, BrokenGround.plan(float(m.reach), from))
+		for i in WEAVE:
+			_art.weave()
+
+	func _lift(ground: GwQuakeGround, m: Dictionary) -> void:
+		if ground == null or not m.has("plan"):
+			return
+		_art = m.plan
+		while _art.look():
+			pass
+		_art.hole = GwLiftPlan.sealed(ctx, ground)
+		_art.aim(hit_at - center, plates)
+		if GwLiftedGround.raise(ctx, ground, _art):
+			ground.linger(BrokenGround.DOWN_AT - 0.2)
 
 	func _strike(en: Enemy) -> void:
 		var rank := StrongestFoe.rank(en)

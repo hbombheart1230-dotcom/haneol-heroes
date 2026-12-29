@@ -1,12 +1,12 @@
 extends CardsV4Rig
-## 번지는 땅 (37, GwLiftedGround): 바닥에 그려진 금 조각이 그대로, 가운데서 바깥으로 들리고 바깥부터 앉는다. 피해가 지나는 때 가장 높고, 맞는 끝을 넘지 않고, 옥새가 누른 땅은 그대로다.
+## 들렸다 앉는 땅 (37, GwLiftPlan · GwLiftedGround: 번지는 땅, 완성 솟는 땅. 짝패는 test_pair_ground): 바닥에 그려진 금 조각이 그대로, 가운데서 바깥으로 들리고 바깥부터 앉는다. 피해가 지나는 때 가장 높고, 맞는 끝을 넘지 않고, 옥새가 누른 땅은 그대로다.
 
 const REACH := 330.0
 const TIME := 0.7
 
 
-func _plan(side: float, mark: float) -> GwLiftedGround.Plan:
-	var p := GwLiftedGround.Plan.new(REACH, TIME, Rect2(-side * 0.5, -side * 0.5, side, side), mark)
+func _plan(side: float, mark: float, high: Vector2 = GwLiftPlan.SPREAD) -> GwLiftPlan:
+	var p := GwLiftPlan.new(REACH, TIME, Rect2(-side * 0.5, -side * 0.5, side, side), mark, high)
 	while p.step():
 		pass
 	p.bake()
@@ -22,14 +22,14 @@ func test_pieces_rise_outward_with_the_damage_and_settle_from_the_outside() -> v
 			assert_int(pieces.size()).is_between(12, 60)
 			for p in pieces:
 				var far := p.at.length() / REACH
-				assert_float(p.when).is_equal_approx(maxf(TIME * far - GwLiftedGround.RISE, 0.0), 0.001)  # 피해가 지날 때 정점
+				assert_float(p.when).is_equal_approx(maxf(TIME * far - GwLiftPlan.RISE, 0.0), 0.001)  # 피해가 지날 때 정점
 				assert_float(p.fall).is_greater(TIME)  # 물결이 다 간 뒤에 앉는다
-				assert_float(p.when).is_less(GwLiftedGround.LATE)
-				assert_float(p.high).is_between(20.0, GwLiftedGround.TOP)
+				assert_float(p.when).is_less(GwLiftPlan.LATE)
+				assert_float(p.high).is_between(20.0, GwLiftPlan.TOP)
 				for v in p.shape:
 					assert_float(v.length()).is_less_equal(REACH)
-			var near := pieces.filter(func(p: GwLiftedGround.Piece) -> bool: return p.at.length() < REACH * 0.62)
-			var out := pieces.filter(func(p: GwLiftedGround.Piece) -> bool: return p.at.length() > REACH * 0.75)
+			var near := pieces.filter(func(p: GwLiftPlan.Piece) -> bool: return p.at.length() < REACH * 0.62)
+			var out := pieces.filter(func(p: GwLiftPlan.Piece) -> bool: return p.at.length() > REACH * 0.75)
 			if near.is_empty() or out.is_empty():
 				continue
 			assert_float(_mean(near, "fall")).is_greater(_mean(out, "fall"))
@@ -40,7 +40,7 @@ func test_pieces_rise_outward_with_the_damage_and_settle_from_the_outside() -> v
 
 
 func _mean(some: Array, key: String) -> float:
-	return some.reduce(func(sum: float, p: GwLiftedGround.Piece) -> float: return sum + (p.get(key) as float), 0.0) / some.size()
+	return some.reduce(func(sum: float, p: GwLiftPlan.Piece) -> float: return sum + (p.get(key) as float), 0.0) / some.size()
 
 
 func test_the_outer_edge_is_higher_and_the_sealed_ground_stays() -> void:
@@ -54,42 +54,51 @@ func test_the_outer_edge_is_higher_and_the_sealed_ground_stays() -> void:
 ## 셰이더가 같은 수를 쓴다.
 func test_the_shader_knows_the_same_times() -> void:
 	var code := GwLiftedGround.SHADER.code
-	for bit: String in ["LATE = %.1f;" % GwLiftedGround.LATE, "TOP = %.1f;" % GwLiftedGround.TOP, "RISE = %.2f;" % GwLiftedGround.RISE, "DROP = %.1f;" % GwLiftedGround.DROP, "SEEP = %.2f;" % GwLiftedGround.FADE]:
+	for bit: String in ["LATE = %.1f;" % GwLiftPlan.LATE, "TOP = %.1f;" % GwLiftPlan.TOP, "RISE = %.2f;" % GwLiftPlan.RISE, "DROP = %.2f;" % GwLiftPlan.DROP, "SEEP = %.2f;" % GwLiftedGround.FADE]:
 		assert_bool(code.contains(bit)).override_failure_message(bit).is_true()
 
 
-func test_the_spread_lifts_once_and_goes_away() -> void:
+## 번지는 땅과 완성: 들리는 틀에 셈이 몰리지 않고, 한 번 들렸다 걷히고, 구역을 넘으면 함께 걷힌다. 걷히는 때는 36판만큼.
+func test_both_forms_lift_once_and_go_away() -> void:
 	SkillGrowthData.mode = 0
-	var c := _build(GW, {&"conq_power": 3, &"conq_wide": 3, &"conq_spread": 1}).hero.kit.counter as ConquerorSkill
-	ctx.fx = auto_free(FxLayer.new())
-	add_child(ctx.fx)
-	ctx.skill = c
-	var ground := GwQuakeGround.stamp(ctx.fx, Vector2.ZERO, c.radius + c.ring_edge_px, 1.0, 2)
-	var run := ConquerorSkill.HeaveRun.new(c, ctx, Vector2.ZERO, 0)
-	while run.left > 0.07:  # 들리기 몇 틀 앞에 다 짜여 있다 (30틀 기기에서도)
-		run.tick(1.0 / 30.0)
-	assert_bool(run._begun).is_false()
-	assert_bool(run._plan.step()).is_false()
-	while run.left > -0.05:
-		run.tick(1.0 / 60.0)
-	assert_array(ctx.fx.find_children("*", "BrokenGroundFx", true, false)).is_empty()
-	var fx := run._wave as GwLiftedGround
-	assert_object(fx).is_not_null()
-	assert_object((fx.get_child(0) as MeshInstance2D).mesh).is_same(run._plan.mesh)
-	assert_int(ctx.fx.find_children("*", "GwLiftedGround", true, false).size()).is_equal(1)
-	assert_float(fx.life).is_less(run.time + 0.8)
-	var next := GwLiftedGround.raise(ctx, ground, run.time)  # 다시 들면 앞의 것은 비킨다
-	assert_bool(fx.is_queued_for_deletion()).is_true()
-	run._wave = next
-	assert_bool(run.cancel()).is_true()
-	assert_bool(next.is_queued_for_deletion()).is_true()
+	for card: StringName in [&"conq_spread", &"major_restamp"]:
+		var c := _build(GW, {&"conq_power": 3, &"conq_wide": 3, card: 1}).hero.kit.counter as ConquerorSkill
+		ctx.fx = auto_free(FxLayer.new())
+		add_child(ctx.fx)
+		ctx.skill = c
+		var ground := GwQuakeGround.stamp(ctx.fx, Vector2.ZERO, c.radius + c.ring_edge_px, 1.0, 2)
+		var run := ConquerorSkill.HeaveRun.new(c, ctx, Vector2.ZERO, 0)
+		while run.left > 0.07:  # 들리기 몇 틀 앞에 다 짜여 있다 (30틀 기기에서도)
+			run.tick(1.0 / 30.0)
+		assert_bool(run._begun).is_false()
+		assert_bool(run._plan.step()).override_failure_message(card).is_false()
+		while run.left > -0.05:
+			run.tick(1.0 / 60.0)
+		var fx := run._wave
+		assert_object(fx).is_not_null()
+		assert_object((fx.get_child(0) as MeshInstance2D).mesh).is_same(run._plan.mesh)
+		assert_int(ctx.fx.find_children("*", "GwLiftedGround", true, false).size()).is_equal(1)
+		assert_float(run._plan.settled()).is_less(run.time + 0.32)
+		assert_float(fx.life).is_less(run.time + 0.55)
+		var next := GwLiftedGround.raise(ctx, ground, GwLiftPlan.new(ground.reach, run.time, Rect2(), ground.mark))  # 다시 들면 앞의 것은 비킨다
+		assert_bool(fx.is_queued_for_deletion()).is_true()
+		run._wave = next
+		assert_bool(run.cancel()).is_true()
+		assert_bool(next.is_queued_for_deletion()).is_true()
+
+
+## 완성은 번지는 땅보다 낮게 들린다.
+func test_the_full_form_lifts_lower() -> void:
+	for n in 6:
+		var mark := n / 6.0 + 0.01
+		assert_float(_mean(_plan(182.0, mark, GwLiftPlan.FULL).pieces, "high")).is_less(_mean(_plan(182.0, mark).pieces, "high") * 0.9)
 
 
 ## 바닥에 놓인 것(불, 단지, 화약통)을 덮을 조각은 안 들린다: 그 조각의 면만 그물에서 빠진다.
 func test_nothing_on_the_ground_is_covered() -> void:
 	var whole := _plan(182.0, 0.31)
 	var jar := Rect2(-20.0, 190.0, 40.0, 50.0)
-	var bare := GwLiftedGround.Plan.new(REACH, TIME, Rect2(-91, -91, 182, 182), 0.31)
+	var bare := GwLiftPlan.new(REACH, TIME, Rect2(-91, -91, 182, 182), 0.31)
 	while bare.step():
 		pass
 	bare.bake([jar] as Array[Rect2])
@@ -100,7 +109,7 @@ func test_nothing_on_the_ground_is_covered() -> void:
 		var kind: float = arr[Mesh.ARRAY_COLOR][i].b
 		if kind > 0.9:
 			assert_bool(jar.grow(-6.0).has_point(Vector2(p.x, p.y))).is_false()
-	var full := GwLiftedGround.Plan.new(REACH, TIME, Rect2(-91, -91, 182, 182), 0.31)
+	var full := GwLiftPlan.new(REACH, TIME, Rect2(-91, -91, 182, 182), 0.31)
 	while full.step():
 		pass
 	full.bake([Rect2(-400, -400, 800, 800)] as Array[Rect2])

@@ -1,8 +1,8 @@
 class_name GwGroundBurst
 extends Node2D
-## 금에서 터져 나오는 흙 (37, 사용자 "땅 솟아오르는건 아직도 영 이상하다"): 땅은 들어올리지 않는다. 벌어진 금에서 흙과 돌이
+## 금에서 터져 나오는 흙 (37): 뇌진격 '솟는 바위'의 획. 땅을 드는 기술은 GwLiftedGround (사용자 "땅솟음은 … 지면 들어올리는거 저건 바위 솟음이자나"). 벌어진 금에서 흙과 돌이
 ## 붓 획처럼 치솟았다가 끝부터 부서져 떨어진다. 색은 그 자리 바닥색 (gw_ground_burst). 그물 하나, 그리기 하나, 몸 아래 층. 그림뿐, 판정은 부르는 쪽.
-## bunch = 솟는 바위: 적의 발밑에서 다섯 획, 하나만 높고 굵게 · along = 짝패 무너지는 땅: 판정의 판마다 두 획씩, 그 판이 때리는 때에 낮게, 마지막 박자의 큰 획 둘만 적의 머리 위로.
+## bunch: 적의 발밑에서 다섯 획, 하나만 높고 굵게.
 ## 획은 셀 수 있을 만큼만 (메인 12-29 "디테일"): 금 · 옥새 · 먼지의 모습과 양은 그대로 둔다.
 
 const SHADER := preload("res://shaders/gw_ground_burst.gdshader")
@@ -15,11 +15,6 @@ const GONE := 0.48   ## 다 부서지는 때 (초)
 const BUNCH: Array[Array] = [[0.0, 0.62, 104.0, -0.04], [-0.5, 0.72, 96.0, -0.46], [0.42, 1.0, 122.0, 0.36], [-1.0, 0.34, 66.0, -1.0],
 	[1.0, 0.44, 78.0, 0.92]]
 const TALL := 1.75   ## 가장 높은 획 = 적의 키의 이만큼
-const EACH := 2      ## 짝패: 판 하나에 획 수 (판 다섯)
-const LOW := 150.0   ## 짝패: 획의 키와 너비 (px)
-const BROAD := 80.0
-const BEAT_SIZE: Array[float] = [0.8, 0.95, 1.15]  ## 박자마다 커진다 (판정의 판과 같은 차례)
-const LAST := Vector2(330.0, 118.0)  ## 마지막 박자의 두 판: 큰 획 하나씩만 적의 머리 위로 (키, 너비 px)
 
 var life := GONE + 0.1
 var _t := 0.0
@@ -46,7 +41,7 @@ class Stroke extends RefCounted:
 
 ## 솟는 바위: 원점 = 발밑, tall = 적의 키, hold = 맞는 자리의 끝, side = 큰 획이 기우는 쪽. 바닥색은 fx의 무대에서 at 자리 것.
 static func bunch(tall: float, hold: float, side: float, fx: Node, at: Vector2) -> GwGroundBurst:
-	var g := _make(mesh(bunch_strokes(tall, hold, side, VfxRng.i()), false), fx, at)
+	var g := _make(mesh(bunch_strokes(tall, hold, side, VfxRng.i())), fx, at)
 	return g
 
 
@@ -62,62 +57,6 @@ static func bunch_strokes(tall: float, hold: float, side: float, seed: int) -> A
 	return out
 
 
-## 짝패 무너지는 땅: ground의 금에서 낮게 터진다. at = 뇌진격이 닿은 자리 (세계 좌표). 땅이 이미 걷혔으면 아무 일도 안 한다.
-static func along(fx: Node, ground: GwQuakeGround, at: Vector2, plates: Array[BrokenGround.Plate]) -> GwGroundBurst:
-	if ground == null:
-		return null
-	return _on(ground, fx, field_strokes(ground.reach, at - ground.center, plates, VfxRng.i()), BrokenGround.WAVE)
-
-
-## 갈라진 땅 위, 그 땅의 금에 뿌리를 두고. late = 마지막 획이 나오는 때 (초).
-static func _on(ground: GwQuakeGround, fx: Node, strokes: Array[Stroke], late: float) -> GwGroundBurst:
-	GwLiftedGround.clear(ground)
-	var g := _make(mesh(strokes, true), fx, ground.center)
-	var m := ground.material as ShaderMaterial
-	for k: String in ["seed", "loose"]:
-		g._mat.set_shader_parameter(k, m.get_shader_parameter(k))
-	g.life = late + GONE + 0.1
-	ground.get_parent().add_child(g)
-	g.z_as_relative = ground.z_as_relative
-	g.z_index = ground.z_index
-	ground.get_parent().move_child(g, ground.get_index() + 1)
-	g.global_position = ground.center
-	return g
-
-
-## 판마다 EACH 획: 판의 가운데 양옆, 그 판이 때리는 때에. 갈라진 땅 안이고 친 자리에서 REACH 안. 셰이더가 뿌리를 가장 가까운 금으로 옮긴다.
-static func field_strokes(reach: float, from: Vector2, plates: Array[BrokenGround.Plate], seed: int) -> Array[Stroke]:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = seed
-	var out: Array[Stroke] = []
-	for plate in plates:
-		for i in EACH:
-			var off := plate.way.orthogonal() * (1.0 if i == 0 else -1.0) * plate.size * rng.randf_range(0.4, 0.6) + plate.way * plate.size * rng.randf_range(-0.4, 0.4)
-			var p := plate.at
-			for k: float in [1.0, 0.6, 0.3]:
-				var there := plate.at + off * k
-				if there.length() < reach * 0.84 and there.distance_to(from) < BrokenGround.REACH - 30.0 and BrokenGround.owner(plates, there) == plate:
-					p = there
-					break
-			var big := BEAT_SIZE[plate.beat] * (1.0 if i == 0 else 0.72) * rng.randf_range(0.92, 1.05)
-			var away := clampf((p - from).x / 220.0, -1.0, 1.0)
-			var tall := plate.last and i == 0
-			var body := LAST * rng.randf_range(0.95, 1.05) if tall else Vector2(LOW, BROAD) * big
-			var s := Stroke.new(p, body.x, body.y, away * (0.35 if tall else 0.5) + rng.randf_range(-0.35, 0.35) * (0.4 if tall else 1.0), plate.when, rng.randf_range(0.0, 0.2))
-			out.append(_inside(s, reach))
-	out.sort_custom(func(a: Stroke, b: Stroke) -> bool: return a.root.y < b.root.y)  # 먼 것부터
-	return out
-
-
-## 획이 맞는 땅 밖으로 눕지 않게 세운다: 끝의 가로 자리까지 reach 안 (맞지 않는 적의 몸 뒤에서 흙이 솟지 않는다).
-static func _inside(s: Stroke, reach: float) -> Stroke:
-	var room := sqrt(maxf(reach * reach - s.root.y * s.root.y, 0.0)) - s.root.x * signf(s.tilt) - s.wide * 0.4
-	var lean := clampf(room / s.high, 0.0, 1.0)
-	s.bend = minf(s.bend, lean * 0.4)
-	s.tilt = signf(s.tilt) * minf(absf(s.tilt), asin(lean - s.bend))
-	return s
-
-
 static func _make(p_mesh: ArrayMesh, fx: Node, at: Vector2) -> GwGroundBurst:
 	var g := GwGroundBurst.new()
 	g._mat = ShaderMaterial.new()
@@ -126,7 +65,7 @@ static func _make(p_mesh: ArrayMesh, fx: Node, at: Vector2) -> GwGroundBurst:
 	g._mat.set_shader_parameter("gone", GONE)
 	g._mat.set_shader_parameter("wood", 1.0 if GroundHitFx.floor_kind() == &"wood" else 0.0)
 	if fx and fx.is_inside_tree():
-		BrokenGroundFx._floor(g._mat, fx, at)
+		GwFloorLook.dress(g._mat, fx, at)
 	var m := MeshInstance2D.new()
 	m.mesh = p_mesh
 	m.material = g._mat
@@ -136,7 +75,7 @@ static func _make(p_mesh: ArrayMesh, fx: Node, at: Vector2) -> GwGroundBurst:
 
 ## 판 시작 예열 (GwStorm.warm이 부른다).
 static func warm(parent: Node) -> void:
-	var g := _make(mesh(bunch_strokes(40.0, 40.0, 1.0, 1), true), null, Vector2.ZERO)
+	var g := _make(mesh(bunch_strokes(40.0, 40.0, 1.0, 1)), null, Vector2.ZERO)
 	g._t = 0.05
 	parent.add_child(g)
 
@@ -148,8 +87,8 @@ func _process(delta: float) -> void:
 		queue_free()
 
 
-## 획들의 그물 (셰이더의 머리글과 같은 짜임). snap = 뿌리를 그려진 금으로 옮긴다.
-static func mesh(strokes: Array[Stroke], snap: bool) -> ArrayMesh:
+## 획들의 그물 (셰이더의 머리글과 같은 짜임).
+static func mesh(strokes: Array[Stroke]) -> ArrayMesh:
 	var pts := PackedVector3Array()
 	var uvs := PackedVector2Array()
 	var cols := PackedColorArray()
@@ -165,7 +104,7 @@ static func mesh(strokes: Array[Stroke], snap: bool) -> ArrayMesh:
 				pts.append(Vector3(s.root.x, s.root.y, 0.0))
 				uvs.append(Vector2(float(j) / STEPS, x))
 				cols.append(tone)
-				more.append_array([rnd, 0.0, 1.0 if snap else 0.0, s.bend])
+				more.append_array([rnd, 0.0, 0.0, s.bend])
 			if j > 0:
 				var n := pts.size() - 4
 				idx.append_array([n, n + 1, n + 3, n, n + 3, n + 2])

@@ -1,6 +1,6 @@
 shader_type canvas_item;
 render_mode blend_premul_alpha;
-// 들렸다 내려앉는 땅 (GwLiftedGround, 37): 금으로 갈라진 조각마다 그 자리 바닥 그림 그대로 들썩 들린다. 바깥이 높게 기울고, 밑으로 짙은 흙 단면과 그늘이 보인다.
+// 들렸다 내려앉는 땅 (GwLiftedGround · GwLiftPlan, 37): 금으로 갈라진 조각마다 그 자리 바닥 그림 그대로 들썩 들린다. 바깥이 높게 기울고, 밑으로 짙은 흙 단면과 그늘이 보인다.
 // UV = 땅에서의 px, COLOR = (들리기 시작하는 때 / LATE, 높이 / TOP, 갈래 (0 그늘 · 0.5 흙 단면 · 1 윗면), 이 점이 들리는 몫),
 // CUSTOM0 = (윗면·그늘: 가장자리에서 안쪽으로 px · 단면: 위 0 → 밑 1, 내려앉기 시작하는 때, 밝기, 제멋대로 값).
 
@@ -21,10 +21,10 @@ uniform vec4 pit : source_color = vec4(0.075, 0.045, 0.028, 1.0);
 const float LATE = 1.0;
 const float TOP = 120.0;
 const float RISE = 0.09;
-const float DROP = 0.1;
+const float DROP = 0.09;
 const float TUCKED = 7.0;  // 윗면 밑에 가려지는 단면의 윗부분 (px)
 const float SEEP = 0.14;  // 앉은 뒤 제 바닥으로 스며드는 시간
-const float THICK = 30.0;  // 흙 단면의 두께 (px). 그 밑은 그늘
+const vec2 THICK = vec2(30.0, 42.0);  // 흙 단면의 두께 (px, 밝은 바닥 · 어두운 바닥). 그 밑은 그늘
 
 varying flat float kind;
 varying flat float rnd;
@@ -35,15 +35,16 @@ varying vec2 px;
 varying vec3 glow;
 varying float up;     // 들린 몫
 varying float wall;   // 단면의 높이 (px)
+varying float dim;    // 어두운 바닥인 몫: 들린 면이 바닥에 묻히지 않게 단면을 높이고 가장자리에 붓선
 varying float after;  // 내려앉은 뒤 흐른 시간
 
-// 확 들려 (맞는 순간 가장 높다) 조금 가라앉은 채 버티다가, 털썩 떨어져 한 번 작게 튄다.
+// 확 들려 (맞는 순간 가장 높다) 천천히 가라앉으며 버티다가 (멎어 있지 않는다), 털썩 떨어져 한 번 작게 튄다.
 float risen(float a, float fall) {
 	if (a <= 0.0) {
 		return 0.0;
 	}
 	float k = min(a / RISE, 1.0);
-	float h = (1.0 - pow(1.0 - k, 3.0)) * mix(1.0, 0.8, smoothstep(RISE, RISE + 0.16, a));
+	float h = (1.0 - pow(1.0 - k, 3.0)) * (1.0 - 0.18 * smoothstep(RISE, RISE + 0.16, a) - 0.14 * clamp((a - RISE - 0.16) / 0.5, 0.0, 1.0));
 	float d = clamp(fall / DROP, 0.0, 1.0);
 	float hop = fall > DROP ? 0.09 * sin(PI * min((fall - DROP) / 0.09, 1.0)) : 0.0;
 	return h * (1.0 - d * d) + hop;
@@ -72,6 +73,7 @@ void vertex() {
 	after = fall - DROP;
 	up = risen(t - COLOR.r * LATE, fall);
 	float high = COLOR.g * TOP * COLOR.a * up;
+	dim = 1.0 - smoothstep(0.1, 0.26, dot(ground(UV), LUMA));
 	dirt = vec3(0.0);
 	glow = vec3(0.0);
 	for (int i = 0; i < 4; i++) {
@@ -81,7 +83,7 @@ void vertex() {
 	vec2 at = VERTEX - wobble(UV);
 	if (kind == 1.0) {
 		dirt = cut_soil(UV);
-		wall = min(high, THICK);
+		wall = min(high, mix(THICK.x, THICK.y, dim));
 		high -= wall * inner;
 	}
 	if (kind > 0.5) {
@@ -103,8 +105,8 @@ void fragment() {
 			float hair = texture(noise_tex, vec2(along / 52.0, deep / 260.0) + seed * 2.0).r;
 			float clod = texture(noise_tex, vec2(along, deep * 1.5) / 105.0 - seed).r;
 			vec3 c = dirt * mix(0.8, 0.3, smoothstep(0.1, 0.95, inner)) * mix(0.55, 1.35, smoothstep(0.3, 0.7, 0.6 * hair + 0.4 * clod));
-			float lip = (1.0 - smoothstep(0.5, 2.0 + 5.0 * smoothstep(0.35, 0.65, clod), deep - TUCKED * min(wall / THICK, 1.0))) * smoothstep(0.3, 0.5, hair);
-			c = mix(c, dirt * mix(1.15, 1.75, wood), 0.85 * lip);  // 뜯긴 앞턱의 밝은 결: 둘레 금의 턱과 같은 흙빛, 붓이 눌린 데만
+			float lip = (1.0 - smoothstep(0.5, 2.0 + 5.0 * smoothstep(0.35, 0.65, clod), deep - TUCKED * min(wall / THICK.x, 1.0))) * smoothstep(0.3, 0.5, hair);
+			c = mix(c, dirt * mix(1.15, 1.6, wood), mix(0.85, 0.6, dim) * lip);  // 뜯긴 앞턱의 밝은 결: 둘레 금의 턱과 같은 흙빛, 붓이 눌린 데만
 			float a = smoothstep(1.0, 6.0, wall) * (1.0 - smoothstep(0.0, 0.12, inner - 0.5 - 0.95 * (0.55 * clod + 0.45 * hair) + 0.12));
 			o = vec4(c * a, a);
 		} else {  // 윗면: 그 자리 바닥 그대로 (둘레의 갈라진 땅이 눌려 어두운 만큼만 같이 어둡다)
@@ -115,6 +117,8 @@ void fragment() {
 			float rough = 0.5 + 5.0 * smoothstep(0.42, 0.66, 0.75 * grit + 0.25 * texture(noise_tex, px / 19.0).r);  // 갈필로 뜯긴 가장자리
 			float a = smoothstep(rough - 1.5, rough + 1.5, inner);
 			c *= mix(0.66, 1.0, smoothstep(rough, rough + 4.0, inner));
+			float line = (1.0 - smoothstep(rough + 1.0, rough + 5.0, inner)) * smoothstep(0.38, 0.6, texture(noise_tex, vec2(px.x + px.y, px.x - px.y) / 85.0 + seed).r);
+			c = mix(c, min(c * 3.0, vec3(0.6)), 0.6 * dim * line * min(up * 2.0, 1.0));  // 어두운 바닥: 가장자리에 그 바닥색 그대로 밝은 붓선, 붓이 눌린 데만
 			a *= smoothstep(0.0, 0.12, up + step(0.0, after)) * (1.0 - smoothstep(0.03, SEEP, after));
 			o = vec4(c * a, a);
 		}

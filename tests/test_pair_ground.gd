@@ -113,13 +113,13 @@ func test_nothing_without_cracked_ground_and_once_per_ground() -> void:
 	assert_int(_art(GwQuakeGround).size()).is_equal(1)
 	_cast(rb, &"tap", runs)
 	await _run(runs, 20)
-	assert_int(_art(GwGroundBurst).size()).is_equal(1)  # 부른 땅에 그림이 있다
+	assert_int(_art(GwLiftedGround).size()).is_equal(1)  # 부른 땅에 그림이 있다
 	assert_dict(SynergyBrokenGround.mark(player)).is_empty()
 	await _run(runs, 90)
-	assert_int(_art(GwGroundBurst).size()).is_equal(0)
+	assert_int(_art(GwLiftedGround).size()).is_equal(0)
 	_cast(rb, &"tap", runs)
 	await _run(runs, 20)
-	assert_int(_art(GwGroundBurst).size()).is_equal(0)
+	assert_int(_art(GwLiftedGround).size()).is_equal(0)
 
 
 func test_ground_waits_five_seconds_then_closes() -> void:
@@ -217,91 +217,71 @@ func test_pair_adds_a_little_to_both_finished_rows() -> void:
 	assert_float(mob).is_between(1.0, 1.15)
 
 
-## 뒤의 두 판 사이 틈: 자로 그은 줄이 아니라 좌우로 꺾인다. 맞닿은 두 변만 같은 값으로 꺾이고, 판의 그물은 접히지 않는다.
-func test_the_seam_bends_and_stays_shut() -> void:
-	var rng := RandomNumberGenerator.new()
-	for k in 24:
-		var plates := BrokenGround.plan(270.0, Vector2.from_angle(k * 0.7) * 60.0 * (k % 4))
-		rng.seed = k
-		var phase := rng.randf() * TAU
-		var bent := BrokenGroundFx.seams(plates)
-		var shared := {}  # 꺾이는 변의 값 → 그 변을 가진 판 수
-		for i in plates.size():
-			for s: Vector3 in bent[i]:
-				if s.x > 0.0:
-					shared[s] = int(shared.get(s, 0)) + 1
-			var shape := BrokenGroundFx._ragged(plates[i].shape, plates[i].at, rng, bent[i], phase)
-			for q in shape.size():  # 가운데서 펼친 조각이 뒤집히지 않는다
-				var area := (shape[q] - plates[i].at).cross(shape[(q + 1) % shape.size()] - plates[i].at) * 0.5
-				assert_float(area).override_failure_message("%d %d %f" % [k, i, area]).is_greater(-50.0)
-		assert_int(shared.size()).is_greater(0)
-		for s: Vector3 in shared:
-			assert_int(int(shared[s])).is_equal(2)
-			var xs := range(int(s.y), int(s.z), 4).map(func(y: int) -> float: return BrokenGroundFx.bend(y, s, phase))
-			assert_float(float(xs.max()) - float(xs.min())).is_greater(s.x * 0.5)
-			assert_float(BrokenGroundFx.bend(s.y, s, phase)).is_equal_approx(0.0, 0.01)
+func _lifted(from: Vector2, mark: float, seal: Rect2 = Rect2()) -> GwLiftPair:
+	var p := GwLiftPair.new(290.0, BrokenGround.WAVE, seal, mark)
+	while p.look():
+		pass
+	p.aim(from, BrokenGround.plan(270.0, from))
+	while p.weave():
+		pass
+	return p
 
 
-## 그 꺾임이 그려지는 그물까지 간다: 맞닿은 변의 점들이 곧은 줄에서 벗어난 폭 (이빨만이면 5px 안쪽).
-func test_the_drawn_seam_is_not_a_ruler_line() -> void:
-	var plates := BrokenGround.plan(270.0, Vector2.ZERO)
-	var bent := BrokenGroundFx.seams(plates)
-	for k in 8:
-		var arr := BrokenGroundFx.mesh(plates).surface_get_arrays(0)
-		var uvs: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
-		var cols: PackedColorArray = arr[Mesh.ARRAY_COLOR]
-		var more: PackedFloat32Array = arr[Mesh.ARRAY_CUSTOM0]
-		var seen := 0
-		for n in plates.size():
-			var shape := plates[n].shape
-			for e in shape.size():
-				var s: Vector3 = bent[n][e]
-				if s.x <= 0.0:
-					continue
-				seen += 1
-				var u := shape[e].direction_to(shape[(e + 1) % shape.size()])
-				var off := []
-				for i in uvs.size():  # 윗면(COLOR.b 1)에서 이 판(CUSTOM0.y)의 점만
-					var d := u.cross(uvs[i] - shape[e])
-					if cols[i].b > 0.75 and roundi(more[i * 2 + 1]) == n and uvs[i].y > s.y + 15.0 and uvs[i].y < s.z - 15.0 and absf(d) < 25.0:
-						off.append(d)
-				assert_int(off.size()).is_greater(3)
-				assert_float(float(off.max()) - float(off.min())).override_failure_message(str(off)).is_greater(6.0)
-		assert_int(seen).is_equal(2)
-
-
-## 번지는 땅의 칸은 바닥에 그린 금을 따라 뜯기니 꺾지 않는다.
-func test_the_spreading_ground_does_not_bend() -> void:
-	var plates := BrokenGround.plan(270.0, Vector2.ZERO)
-	for p in plates:
-		p.crumbs = 3
-	for one: Array in BrokenGroundFx.seams(plates):
-		assert_bool(one.all(func(s: Vector3) -> bool: return s == Vector3.ZERO)).is_true()
-
-
-## 터지는 흙 (37): 셀 수 있을 만큼 (판마다 둘, 모두 열), 그 판이 때리는 때에. 뿌리는 모두 맞는 땅 안 (갈라진 땅 안이고 친 자리에서 REACH 안). 낮고, 마지막 박자의 두 판에서 하나씩만 높다.
-func test_the_burst_stays_on_the_ground_that_hits() -> void:
+## 금 조각마다 (37): 제 자리를 맡은 판정의 판이 때리는 때에 들리고, 맞는 동안 떠 있고, 다섯 판이 꽂히는 때에 앉는다. 친 자리에서 닿지 않는 땅은 안 들린다. 바깥이 높다.
+func test_pieces_lift_with_the_plate_that_hits() -> void:
 	for from: Vector2 in [Vector2.ZERO, Vector2(-130, 50), Vector2(0, 260)]:
-		for run in 20:
-			var plates := BrokenGround.plan(270.0, from)
-			var got := GwGroundBurst.field_strokes(270.0, from, plates, run)
-			assert_int(got.size()).is_equal(10)
-			var tall := got.filter(func(s: GwGroundBurst.Stroke) -> bool: return s.high > 185.0)
-			assert_int(tall.size()).is_equal(2)
-			assert_object(BrokenGround.owner(plates, tall[0].root)).is_not_same(BrokenGround.owner(plates, tall[1].root))
-			for s: GwGroundBurst.Stroke in tall:
-				assert_bool(BrokenGround.owner(plates, s.root).last).is_true()
-				assert_float(s.high).is_less(GwGroundBurst.HIGH)
-			for s in got:
-				assert_float(s.root.length()).is_less(270.0)
-				assert_float(s.root.distance_to(from)).is_less(BrokenGround.REACH)
-				assert_float(s.when).is_equal(BrokenGround.owner(plates, s.root).when)
-	assert_array(GwGroundBurst.field_strokes(270.0, Vector2(590, 0), BrokenGround.plan(270.0, Vector2(590, 0)), 1)).is_empty()
+		for n in 6:
+			var plan := _lifted(from, n / 6.0 + 0.01)
+			assert_int(plan.pieces.size()).is_greater(12)
+			for p in plan.pieces:
+				var plate := BrokenGround.owner(plan.plates, p.at)
+				assert_float(p.when).is_between(plate.when, plate.when + GwLiftPair.RIPPLE)
+				assert_float(p.fall).is_greater(p.when + GwLiftPlan.RISE)
+				assert_float(p.fall + GwLiftPlan.DROP).is_between(BrokenGround.DOWN_AT - 0.06, BrokenGround.DOWN_AT + 0.02)
+				assert_float(p.high).is_between(30.0, GwLiftPlan.TOP)
+				assert_bool(plan._stays(p)).is_equal(p.at.distance_to(from) < BrokenGround.REACH)
 
 
-## 획의 뿌리는 땅에 그려진 바로 그 금에 놓인다: 두 셰이더의 칸 셈이 같다.
-func test_the_burst_reads_the_same_cells() -> void:
-	var ground := GwQuakeGround.SHADER.code
-	var burst := GwGroundBurst.SHADER.code
-	for bit: String in ["vec3(0.1031, 0.103, 0.0973)", "a.yzx + 33.33", "seed * vec2(37.7, 17.3)", "0.25 + 0.5 * abs(fract((a.xx + a.yz) * a.zy) * 2.0 - 1.0) + vec2(shift(c.y), 0.0)", "0.12 + 0.76 * fract(sin(vec2(dot(c, vec2(12.9898, 78.233)) + seed * 37.7, dot(c, vec2(39.346, 11.135)) + seed * 17.3)) * 43758.5453)", "0.5 * mod(row, 2.0)", "seed * 19.0", "cell = 86.0"]:
-		assert_bool(ground.contains(bit) and burst.contains(bit)).override_failure_message(bit).is_true()
+## 내려찍는 틀에 자리가 달라졌어도 처음부터 그 자리로 짠 것과 같은 때에 들린다.
+func test_a_late_step_is_followed() -> void:
+	var plan := _lifted(Vector2(-60, 0), 0.31)
+	var at := Vector2(-20, 70)
+	plan.aim(at, BrokenGround.plan(270.0, at))
+	assert_int(plan._order.size()).is_greater(0)
+	while plan.weave():
+		pass
+	plan.bake()
+	var right := _lifted(at, 0.31)
+	right.bake()
+	assert_array(plan.pieces.map(func(p: GwLiftPlan.Piece) -> float: return p.when)).is_equal(right.pieces.map(func(p: GwLiftPlan.Piece) -> float: return p.when))
+	var faces := func(p: GwLiftPlan) -> int: return (p.mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX] as PackedInt32Array).size()
+	assert_int(faces.call(plan)).is_equal(faces.call(right))
+
+
+## 짝패가 든 땅은 뒤늦은 물결이 빼앗지 않고, 물결이 든 땅은 짝패가 넘겨받는다.
+func test_the_pair_takes_the_ground_over() -> void:
+	ctx = SkillContext.new()
+	ctx.fx = auto_free(FxLayer.new())
+	add_child(ctx.fx)
+	var ground := GwQuakeGround.stamp(ctx.fx, Vector2(40, 0), 290.0, 1.0, 2, true)
+	var wave := GwLiftedGround.raise(ctx, ground, GwLiftPlan.new(290.0, 0.7, Rect2(), ground.mark))
+	var pair := GwLiftedGround.raise(ctx, ground, _lifted(Vector2.ZERO, ground.mark))
+	assert_object(pair).is_not_null()
+	assert_bool(wave.is_queued_for_deletion()).is_true()
+	assert_object(GwLiftedGround.raise(ctx, ground, GwLiftPlan.new(290.0, 0.7, Rect2(), ground.mark))).is_null()
+	assert_bool(pair.is_queued_for_deletion()).is_false()
+
+
+## 짝이 있으면 어떤 정복자의 땅이든 되짚을 수 있는 칸으로 갈라진다 (들릴 조각이 그려진 금과 맞게). 구역을 넘으면 기다리던 셈도 버린다.
+func test_the_pair_cracks_the_ground_it_can_lift() -> void:
+	var rb := _build(GW, {&"pair_ground": 1})
+	_layer()
+	var runs := []
+	_cast(rb, &"counter", runs)
+	await _run(runs, 90)
+	var ground := _art(GwQuakeGround)[0] as GwQuakeGround
+	assert_float((ground.material as ShaderMaterial).get_shader_parameter("loose")).is_equal(1.0)
+	var plan := SynergyBrokenGround.mark(player).plan as GwLiftPair
+	assert_float(plan._cells._seed).is_equal(ground.mark)
+	assert_bool(plan.look()).is_false()  # 기다리는 동안 다 봤다
+	assert_int(plan.pieces.size()).is_greater(12)
