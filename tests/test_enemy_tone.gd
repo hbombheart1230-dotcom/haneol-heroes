@@ -79,7 +79,26 @@ func test_riders_are_lifted_not_blackened() -> void:
 			assert_float(float(m.get_shader_parameter("tone_sat"))).override_failure_message(id).is_equal_approx(d.tone.saturation, 0.001)
 
 
-## 객귀의 서늘한 말 색은 보라(사임당 것)가 아니다.
-func test_ghost_rider_cool_is_not_purple() -> void:
-	var c := (load("res://data/enemies/gu_yan_rider.tres") as EnemyData).tone.warm_color
-	assert_float(c.h).is_between(0.45, 0.62)
+## 객귀 말만 따로 칠한다 (밤색 몸·먹빛 갈기): 같은 몸을 쓰는 모용 기마의 말 그림은 그대로.
+func test_ghost_horse_has_its_own_coat() -> void:
+	var coats := {}
+	for id: String in ["yodong_rider", "gu_yan_rider"]:
+		var l := load("res://data/live3d/%s.tres" % id) as Live3DHeroData
+		var n: Node = auto_free((load(l.model_path) as PackedScene).instantiate())
+		var m := (n.find_child("Horse", true, false) as MeshInstance3D).get_active_material(0) as BaseMaterial3D
+		assert_int(m.cull_mode).is_equal(BaseMaterial3D.CULL_DISABLED)
+		coats[id] = m.albedo_texture.resource_path.get_file()
+	assert_dict(coats).is_equal({"yodong_rider": "horse_albedo.png", "gu_yan_rider": "ghost_horse_albedo.png"})
+
+
+## 먹 테두리를 얇게 하려고 우두머리 테두리 폭을 줄이지 않는다: 치기 직전 호박 테가 그 폭으로 선다 (독립 검토 12-29). 바깥 먹선(line_px)만 가늘게.
+func test_riders_keep_the_amber_strike_band() -> void:
+	for id: String in ["yodong_rider", "gu_yan_rider", "fg_rider"]:
+		var d := load("res://data/enemies/%s.tres" % id) as EnemyData
+		var m := EnemySprite3D.material_for(d, load("res://data/live3d/%s.tres" % id) as Live3DHeroData, null)
+		assert_float(float(m.get_shader_parameter("ink_outline_px"))).override_failure_message(id).is_greater_equal(BossInk.data().outline(1).x)
+
+
+## 고리 기마의 색을 고쳐도 갈로한 필살의 말 떼는 그대로 (독립 검토 12-29).
+func test_herd_contrast_is_its_own() -> void:
+	assert_float((load("res://data/vfx/pilsal/galohan_herd.tres") as StampedeData).contrast).is_equal_approx(1.2, 0.001)

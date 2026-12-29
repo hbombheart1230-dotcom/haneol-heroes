@@ -1,14 +1,12 @@
 [gd_resource type="Resource" script_class="EnemyToneData" format=3]
 
-; 객귀 기마: 같은 몸에 서늘한 색, 검은 덩어리는 아니게 (12-29)
+; 객귀 기마: 밝은 밤색 말에 먹빛 갈기, 찬 흰 갑옷과 붉은 천 (12-29). 말 그림은 yodong_rider_horse/ghost.tscn
 [ext_resource type="Script" path="res://scripts/data/enemy_tone_data.gd" id="1_tone"]
 
 [resource]
 script = ExtResource("1_tone")
-saturation = 1.05
-warm_color = Color(0.15, 0.3, 0.36, 1)
-warm_mix = 0.55
-highlight = 0.06
-lift = 0.05
-line_px = 1.2
-ink_outline_px = 1.2
+saturation = 1.2
+highlight = 0.08
+lift = 0.03
+line_px = 0.5
+ink_outline_px = 2.0
