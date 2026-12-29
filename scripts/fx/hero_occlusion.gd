@@ -52,7 +52,7 @@ func _process(_delta: float) -> void:
 			var e := n as Enemy
 			if over or not _big(e) or e.sprite == null or not e.sprite.visible:
 				continue
-			if e.global_position.y > feet + data.front_margin and _rect(e.sprite).intersects(hr):
+			if e.global_position.y > feet + data.front_margin and foe_rect(e).intersects(hr):
 				now.append(e)
 	for v in covering:
 		var e := MetaRef.valid(v) as Enemy
@@ -94,7 +94,7 @@ func _layers(foes: Array, hero: AnimatedSprite2D, now: Array[Enemy]) -> void:
 				z = 0
 				var key := StringName("%s_%d" % [GHOST, e.get_instance_id()])
 				var to_hero := (player.global_position - e.global_position).normalized() if player else Vector2.DOWN
-				_show_ghost(g, key, e.sprite, e.global_position, to_hero if to_hero != Vector2.ZERO else Vector2.DOWN, _rect(e.sprite).size.y * 0.7)
+				_show_ghost(g, key, e.sprite, e.global_position, to_hero if to_hero != Vector2.ZERO else Vector2.DOWN, foe_rect(e).size.y * 0.7)
 				marks.append([g, key])
 		set_layer_z(e, z)
 	for old in foe_marks:  # 지난 틀의 테두리 중 이번에 안 그린 것은 지운다 (적이 나왔거나 사라짐)
@@ -127,9 +127,9 @@ static func set_layer_z(e: Node2D, z: int) -> void:
 
 ## 이 적을 가리는 거인 (거인 발이 더 아래 = 앞이고 그림이 겹침). 없으면 null.
 func _giant_in_front(e: Enemy, giants: Array[Enemy]) -> Enemy:
-	var r := _rect(e.sprite)
+	var r := foe_rect(e)
 	for g in giants:
-		if g.global_position.y > e.global_position.y + data.front_margin and _rect(g.sprite).intersects(r):
+		if g.global_position.y > e.global_position.y + data.front_margin and foe_rect(g).intersects(r):
 			return g
 	return null
 
@@ -169,6 +169,13 @@ static func _rect(s: AnimatedSprite2D) -> Rect2:
 	var sz := tex.get_size() * s.global_scale.abs()
 	var c := s.global_position + s.offset * s.global_scale
 	return Rect2(c - sz * 0.5 if s.centered else c, sz)
+
+
+## 적의 겹침 사각형: 치켜든 무기 때문에 늘 넓힌 칸(EnemySprite.ROOM)의 빈 여백은 뺀다 (37: 안 닿은 영웅까지 가려진 것으로 읽히지 않게).
+static func foe_rect(e: Enemy) -> Rect2:
+	var r := _rect(e.sprite)
+	var sz := r.size / maxf(float(e.get_meta(EnemySprite.ROOM, 1.0)), 1.0)
+	return Rect2(r.get_center() - sz * 0.5, sz)
 
 
 ## 영웅의 겹침 사각형: 굽힌 몸·누운 몸 때문에 3D 화면이 넓어진 동안에도 평소 칸 크기로 (넓은 화면의 빈 가장자리가 안 겹친 적까지 겹친 것으로 읽히지 않게).

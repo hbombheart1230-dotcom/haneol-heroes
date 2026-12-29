@@ -46,6 +46,7 @@ var sprite_dir := -1
 var sprite_name: StringName = &""
 ## 구워진 스프라이트 (data.sprite_sheet가 있을 때).
 var sprite: AnimatedSprite2D
+var _tell_shown := false  # 지난 틱에 예고·빈틈 그림이 있었나 (끝난 틀에 한 번 지운다)
 ## 예고 공격 (data.attack이 있을 때만).
 var attack: EnemyAttack
 ## 넉백 속도 (매 프레임 감쇠).
@@ -254,8 +255,10 @@ func _physics_process(delta: float) -> void:
 		if charge_run:
 			charge_run.tick(self, delta)
 		busy = attack.is_busy()
+		if busy or _tell_shown:
+			queue_redraw()  # 끝난 틀에 한 번 더: 빈틈 소용돌이가 다음에 맞을 때까지 남았다 (12-29)
+		_tell_shown = busy
 		if busy:
-			queue_redraw()
 			if data and data.is_boss:
 				BossHell.windup_tick(self)  # 지옥 방향 틀기 (정해 둔 차례만)
 			if brain:

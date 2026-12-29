@@ -2,6 +2,7 @@
   "name": "biryeo_chieftain",
   "model": "res://assets/models/meshy/biryeo_chieftain/animated.glb",
   "ortho_size": 2.6,
+  "live3d_room": 1.4,
   "frame": 224,
   "live3d_id": "boss_general",
   "live3d_render_scale": 2.0,

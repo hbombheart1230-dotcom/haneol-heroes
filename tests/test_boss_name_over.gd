@@ -42,3 +42,31 @@ func test_names_go_back_when_bars_are_off() -> void:
 	bars.bars()
 	assert_bool(e.has_meta(EnemyNameTag.OVER)).is_false()
 	assert_array(bars._bosses).is_empty()
+
+
+## 막대를 꺼도 '광폭 · 무적' 글이 떠 있는 동안은 이름이 쉰다 (12-29: 이 설정에서만 두 글이 겹쳤다).
+func test_names_rest_under_big_words_with_bars_off_too() -> void:
+	GameSettings.enemy_hp_bars = false
+	var e := _boss()
+	var bars: EnemyBars = auto_free(EnemyBars.new())
+	add_child(bars)
+	bars.set_process(false)
+	var fb: Feedback = auto_free(Feedback.new())
+	fb.fx = auto_free(FxLayer.new())
+	var old := Feedback.instance
+	Feedback.instance = fb
+	fb.fx.add_label(Vector2.ZERO, "광폭 · 무적", Color.WHITE, 80, 1.0, BossFrenzyMark.RIM, BossFrenzyMark.TAG)
+	e.set_meta(BossFrenzyRoar.ROAR, true)
+	bars.bars()
+	bars._mark_rests()
+	assert_bool(e.has_meta(EnemyNameTag.REST)).is_true()
+	for on: bool in [true, false]:  # 글이 떠 있는 동안 설정을 켰다 꺼도 쉰다
+		GameSettings.enemy_hp_bars = on
+		bars.bars()
+		bars._mark_rests()
+		assert_bool(e.has_meta(EnemyNameTag.REST)).is_true()
+	fb.fx._process(10.0)
+	bars.bars()
+	bars._mark_rests()
+	assert_bool(e.has_meta(EnemyNameTag.REST)).is_false()  # 글이 걷히면 이름이 돌아온다
+	Feedback.instance = old

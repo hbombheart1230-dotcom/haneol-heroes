@@ -5,12 +5,14 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
 [ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="9_mark"]
 [ext_resource type="Resource" path="res://data/enemies/draw/mukpo/stem_slide.tres" id="s_slide"]
+[ext_resource type="Resource" path="res://data/vfx/hit/grape_burst.tres" id="grape"]
 
 [sub_resource type="Resource" id="Grapes"]
 script = ExtResource("9_mark")
 count = 3
 spread = 175.0
 radius = 75.0
+hit = ExtResource("grape")
 
 [sub_resource type="Resource" id="Q_pounce"]
 script = ExtResource("2_attack")

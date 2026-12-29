@@ -25,4 +25,13 @@ extends Resource
 @export var jitter: float = 0.0
 ## 포기를 건너뛸 확률 (0~1) — 지도 한가운데를 지나는 테두리(2·3장 걷는 영역 끝)가 울타리처럼 이어 보이지 않게.
 @export_range(0.0, 1.0) var skip_chance: float = 0.0
+## 무더기 (37, 만주·신라의 풀 줄이 꺾인 밧줄처럼 보였다): 0보다 크면 이 길이(px)마다 풀이 몰렸다 비었다 하고, 키도 무더기를 따라 다르다.
+## 발치 그림자 띠는 빠짐없이 이어져 걷는 끝은 그대로 읽힌다. 0 = 예전처럼 고르게.
+@export var clump_px: float = 0.0
+## 비는 자리의 몫 (0~1).
+@export_range(0.0, 1.0) var clump_gap: float = 0.45
+## 꺾이는 데서 이 거리(px) 안은 풀이 성기어지고 안팎으로 흩어진다.
+@export var corner_px: float = 150.0
+## 세로로 선 테두리는 풀이 위아래로 겹쳐 새끼줄이 된다: 이 몫만큼 더 성기게.
+@export_range(0.0, 1.0) var side_thin: float = 0.6
 @export var seed: int = 3

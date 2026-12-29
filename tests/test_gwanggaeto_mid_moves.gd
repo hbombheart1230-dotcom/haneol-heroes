@@ -241,7 +241,10 @@ func test_archer_shields_between_on_drum_beat() -> void:
 		t += DT
 	assert_int(e.attack.state).is_equal(EnemyAttack.State.WINDUP)
 	assert_object(e.attack.data.spawn_on_strike).is_not_null()
-	assert_float(e.attack.target_point.y).is_between(-260.0, -140.0)
+	# 궁수와 영웅 사이(aim_frac)에 세운다. 세로값으로 재지 않는다: 옆으로 도는 버릇의 씨앗이 노드 번호라 선 자리가 판마다 다르다
+	var spot := e.global_position.lerp(player.global_position, e.attack.data.aim_frac)
+	assert_float(e.attack.target_point.distance_to(spot)).is_less(6.0)
+	assert_float(e.attack.data.aim_frac).is_between(0.35, 0.65)
 	e.attack.cancel()
 
 

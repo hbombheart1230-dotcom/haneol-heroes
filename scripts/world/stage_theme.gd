@@ -37,6 +37,9 @@ func entry_line(hero_name: String) -> String:
 @export_file("*.png") var background_path: String = ""
 ## 지도를 그릴 월드 영역. 걸어 다닐 부분이 전장(Arena.rect)에 맞게 만든다.
 @export var background_rect: Rect2 = Rect2()
+## 카메라가 지도 위·아래 끝 밖을 볼 때 (CameraBounds) 민바탕 한지 대신 그림을 거울처럼 비춰 이어 그린다 (37: 카메라가 밖을 보는 일곱 전장 모두 — 아래 띠·위쪽 민바탕이 바닥과 다른 빛이었다).
+## 구역 그림과 색 보정을 그대로 물려받아 빛과 결이 늘 맞고, 지도와 함께 한 번에 그린다 (한지 띠보다 그리기가 하나 준다).
+@export var map_spill: bool = false
 ## 큰 지도 (끝없는 싸움 12-22): 그림 한 장 대신 이 결 그림을 background_rect 전체에 되풀이 (floor_base 빛으로 입힘).
 ## background_path가 있으면 쓰지 않는다. 비면 지금 그대로. 되풀이 한 칸 크기(월드 px).
 @export var floor_tile: Texture2D

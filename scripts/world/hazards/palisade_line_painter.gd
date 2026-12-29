@@ -1,294 +1,258 @@
 extends SetPiecePainter
-## 솟는 목책 (33, PalisadeLineData): 깎은 말뚝 하나하나가 적 쪽으로 비스듬히 솟아 튀었다 멈춘다 — 솟는 때(판정의 획과 같음)·빠르기·키·기울기·스러지는 때가 모두 다르다.
-## 큰 타에 말뚝 사이로 조선 군사 셋이 저마다 제 무기로 한꺼번에 치고 나온다 (나온 쪽 말뚝이 몸을 가린다). 영웅·적장 둘레의 말뚝은 몸 아래, 나머지는 적 위.
+## 솟는 목책 (33 → 37, PalisadeLineData · PalisadePlan): 통나무 토막이 졸병 발밑에서 흙을 뚫고 솟아 튀었다 멈추고, 옆으로 번져 울타리가 된다.
+## 튕긴 졸병이 떨어지는 때에 틈의 군사가 한 사람씩 친다 (palisade_guard.gd). 모두 적·영웅 몸 아래 층이라 영웅과 붉은 예고를 덮지 않는다.
+## 그리기: 흙먼지, 발 높이 차례로 (그림자 · 토막 묶음 · 군사)를 군사 수 + 1번, 튀는 흙, 발밑 먼지, 칼 획.
 
-const TIP := 0.3  ## 깎은 끝의 맨 위 폭 몫 (그림 둘레 번짐이 네모로 잘려 보이지 않게)
-const FADE := 22.0  ## 밑동이 흙 속으로 옅어지는 높이 (px)
-const MEN_KEY := 1000  ## 예고에 비키는 번호 (SetPieceReds)가 말뚝과 겹치지 않게
+const GAP := Vector2(0.012, 0.004)  ## 말뚝 사이 금의 반폭 (칸의 몫)
+const GUARD := "res://scripts/world/hazards/palisade_guard.gd"
 
 var d: PalisadeLineData
+var wall: Array[PalisadePlan.Piece] = []
+var guard: RefCounted
 var _wood: SetPieceCrowd
 var _soil: SetPieceCrowd
-var _men: SetPieceCrowd
-var _size := Vector2.ZERO
-## 말뚝 [자리(px, 화면 왼쪽 위 기준), 솟는 때, 번호, 솟는 시간, 기울기, 스러지는 때, 크기 배율, 큰 타에 다시 솟는 몫, 줄], 위 → 아래.
-var stakes: Array = []
-## 군사 [자리, 향하는 쪽(±1), 무기 각도, 늦은 몫(초), 몸을 가리는 말뚝의 번호, 번호]
-var men: Array = []
-var _kept: Dictionary = {}  # 말뚝 번호 → [나온 몫, 그 그림]: 서 있는 동안은 다시 계산하지 않는다
+var _shade := SetPieceBatch.new()
+var _dust := SetPieceBatch.new()
+var _foes: Array[Enemy] = []  ## 번호 → 졸병
+var _known := {}  ## 자리를 정한 졸병: instance id → 번호
+var _next := 0  ## 다음 토막 번호
+var _solid: Array[Rect2] = []  ## 큰 소품 그림 칸 (화면 왼쪽 위 기준, 시작할 때)
+var _seen_u := INF
+var _tone := Color.WHITE  ## 무대 바닥과 같은 색 보정을 받은 나무 빛
 
 
 func _init(owner_show: Node2D) -> void:
 	super(owner_show)
 	d = show.data.scene as PalisadeLineData
-	_wood = SetPieceCrowd.new(d.stake, 1_419)
+	_wood = SetPieceCrowd.new(d.wood, 1_419)
 	_soil = SetPieceCrowd.new(d.soil, 1_419)
-	_men = SetPieceCrowd.new(d.men, 1_419)
+	guard = load(GUARD).new(show, d.guard)
+	guard.late = d.late
 
 
 func begin() -> void:
 	super()
-	_size = view().size
-	stakes.clear()
-	men.clear()
-	_kept.clear()
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 1_419
-	var rows := sweep().strokes
-	for r in rows.size():
-		var s := rows[r]
-		var last := r == rows.size() - 1
-		var line: Array = []
-		for i in d.stake.count:
-			var t := (i + 0.5) / d.stake.count
-			var at := s.at(t, _size) + _wood.shift[i]
-			var tilt := deg_to_rad(d.lean.x * facing(at) + rng.randf_range(-d.lean.y, d.lean.y))
-			line.append([at, lerpf(s.from_u, s.to_u, t) + rng.randf_range(-0.002, 0.002), i,
-				rng.randf_range(d.rise.x, d.rise.y), tilt, d.sink.x + d.sink.y * r + d.sink.z * t,
-				d.last_row if last else 1.0, d.lunge.x * (2.0 if last else 1.0), r])
-		stakes.append_array(line)
-		_station(line, r, rng)
-	stakes.sort_custom(func(p: Array, q: Array) -> bool: return p[0].y < q[0].y)
-	for m: Array in men:
-		m[4] = stakes.find(m[4])
-	men.sort_custom(func(p: Array, q: Array) -> bool: return p[0].y < q[0].y)
+	_foes.clear()
+	_known.clear()
+	_seen_u = INF
+	_tone = d.wood_color
+	if StageLook.now:
+		var to := FloorGrade.apply(d.wood_mean, StageLook.now)
+		_tone *= Color.WHITE.lerp(Color(to.r / d.wood_mean.r, to.g / d.wood_mean.g, to.b / d.wood_mean.b), d.graded)
+	var o := pin(0)
+	var size := view().size
+	var at: Array[Vector2] = []
+	for e in _grunts():
+		_known[e.get_instance_id()] = _foes.size()
+		_foes.append(e)
+		at.append(e.global_position - o)
+	var hero := _hero() - o
+	_solid = props(o)
+	wall = PalisadePlan.pieces(d, sweep(), at, size, hero, facing, _solid)
+	_next = wall.size()
+	var men := PalisadePlan.men(d, sweep(), at, size, hero, warn(), wall, _solid)
+	wall = PalisadePlan.open_gaps(d, wall, men)
+	_sort()
+	guard.enlist(men, _foes)
 
 
-## 적 쪽 (±1): 우두머리가 있으면 그쪽, 없으면 영웅에게서 바깥쪽.
-func facing(at: Vector2) -> float:
-	var foe := _foe()
-	if foe != Vector2.INF:
-		return 1.0 if foe.x >= at.x else -1.0
-	var hero := _hero()
-	return 1.0 if hero == Vector2.INF or at.x >= hero.x else -1.0
+func _sort() -> void:
+	wall.sort_custom(func(p: PalisadePlan.Piece, q: PalisadePlan.Piece) -> bool: return p.at.y < q.at.y)
 
 
-## 한 줄의 군사: 화면 안의 이웃한 말뚝 둘 사이마다 고르게, 마지막 줄은 하나 더. 나온 쪽(등 쪽) 말뚝이 몸을 가린다.
-func _station(line: Array, r: int, rng: RandomNumberGenerator) -> void:
-	var by_x := line.filter(func(k: Array) -> bool: return k[0].x > -20.0 and k[0].x < _size.x + 20.0)
-	if by_x.size() < 2:
-		return
-	by_x.sort_custom(func(p: Array, q: Array) -> bool: return p[0].x < q[0].x)
-	var hero := _hero()
-	var count := d.men.count + (1 if line[0][6] > 1.0 else 0)
-	for j in count:
-		var g := clampi(floori((j + 0.5) / count * (by_x.size() - 1)), 0, by_x.size() - 2)
-		var at: Vector2 = (by_x[g][0] + by_x[g + 1][0]) * 0.5 + Vector2(0, 12)
-		if hero != Vector2.INF and SetPieceReds.near_lead(at, [SetPieceReds.body(hero, 0.0)], d.men_clear, d.men.size.y * 0.5):
-			continue
-		var side := facing(at)
-		var foe := _foe()
-		var ang := deg_to_rad(d.aim_deg.x * 0.6)
-		if foe != Vector2.INF:
-			var off := foe - at - Vector2(0, -90)
-			ang = clampf(atan2(off.y, absf(off.x)), deg_to_rad(d.aim_deg.x), deg_to_rad(d.aim_deg.y))
-		men.append([at, side, ang + rng.randf_range(-0.07, 0.07), rng.randf_range(0.0, 0.015), by_x[g if side > 0.0 else g + 1], r * d.men.count + j])
+## 화면 안에서 온전히 쓰러질 졸병.
+func _grunts() -> Array[Enemy]:
+	var out: Array[Enemy] = []
+	if show.ev is BattleEvent:
+		for pair in SetPieceReact.targets(show.ev):
+			if pair[1] >= 1.0 and view().has_point(pair[0].global_position):
+				out.append(pair[0])
+	return out
 
 
 func _hero() -> Vector2:
 	var h: Node = show.ev.host
 	var p: Variant = h.player if h else null
-	return (p as Node2D).global_position - view().position if is_instance_valid(p) else Vector2.INF
+	return (p as Node2D).global_position if is_instance_valid(p) else Vector2.INF
 
 
-func _foe() -> Vector2:
+## 적 쪽 (±1, 화면 자리 at에서): 우두머리가 있으면 그쪽, 없으면 영웅에게서 바깥쪽.
+func facing(at: Vector2) -> float:
+	var o := pin(0)
 	if show.ev.host:
 		for n in show.ev.host.enemies():
 			var e := n as Enemy
 			if e and is_instance_valid(e) and e.data and e.data.is_boss and e.health and e.health.is_alive():
-				return e.global_position - view().position
-	return Vector2.INF
-
-
-## 말뚝이 땅 위로 나온 몫 (0 = 땅속, 1 = 다 섬, 넘치면 튀어 오름).
-func out_of_ground(k: Array, u: float) -> float:
-	var age: float = u - k[1]
-	if age <= 0.0:
-		return 0.0
-	var up := minf(age / k[3], 1.0)
-	up += d.overshoot * maxf(1.0 - absf(age - k[3]) / (d.settle if age > k[3] else k[3]), 0.0)
-	if u >= 0.0:
-		up += k[7] * maxf(1.0 - u / d.lunge.y, 0.0)
-	return up * (1.0 - smoothstep(k[5], k[5] + d.sink_time, u))
-
-
-## 무기가 뻗은 몫 (0 = 말뚝 뒤, 1 = 다 뻗음). 뻗을 때는 확, 거둘 때는 천천히.
-func stab_out(m: Array, u: float) -> float:
-	var t: float = u - m[3]
-	if t <= d.stab.x or t >= d.stab.w:
-		return 0.0
-	if t < d.stab.y:
-		return pow((t - d.stab.x) / (d.stab.y - d.stab.x), 2.0)
-	return 1.0 - smoothstep(d.stab.z, d.stab.w, t)
+				return 1.0 if e.global_position.x - o.x >= at.x else -1.0
+	return 1.0 if at.x >= _hero().x - o.x else -1.0
 
 
 func paint(part: int) -> void:
-	var v := view()
-	_size = v.size
+	if part == AllyShow.Part.FIRE:
+		return
 	reds.look()
-	var bodies := leads()
-	if part != AllyShow.Part.FIRE:
-		_dust()
-		_stand(bodies, true)
-	if reds.tops(part):
-		_stand(bodies, false)
+	_watch(show.u)
+	guard.paint_rear(show.u)
+	_fence(show.u)
+	guard.paint_cuts()
 
 
-func _stand(bodies: Array[Rect2], low: bool) -> void:
-	var u: float = show.u
+## 아직 안 솟은 토막은 제 졸병을 따라간다 (화면이 움직이면 쓰러지는 때도 달라진다). 늦게 들어온 졸병 밑에도 토막 하나.
+func _watch(u: float) -> void:
+	if u == _seen_u or u > 0.1:
+		return
+	_seen_u = u
+	var o := pin(0)
+	var v := view()
+	for p in wall:
+		if p.foe < 0 or u >= p.up_u:
+			continue
+		var e := MetaRef.valid(_foes[p.foe]) as Enemy
+		if e and e.health and e.health.is_alive():
+			if u < p.up_u - d.crack:  # 땅이 갈라진 뒤엔 자리를 안 옮긴다
+				p.at = e.global_position - o + p.lean
+			p.up_u = maxf(sweep().land_u(e.global_position - v.position, v.size), u)
+	var hero := _hero() - o
+	wall = wall.filter(func(p: PalisadePlan.Piece) -> bool:  # 아직 안 솟았는데 영웅이 왔거나 졸병이 배 앞으로 밀려갔으면 거둔다
+		return u >= p.up_u - d.crack or not (PalisadePlan.near(d, p.at, hero) or p.foe >= 0 and PalisadePlan.blocked(d, p.at, _solid)))
+	_sort()
+	for e in _grunts():
+		if u < 0.0 and not _known.has(e.get_instance_id()):
+			_add(e, e.global_position, maxf(sweep().land_u(e.global_position - v.position, v.size), u))
+	_catch(u)
+
+
+## 판정이 그림보다 먼저 돈다: 방금 튕긴 몸은 여기서 본다. 토막이 아직이면 바로 솟고, 들어오자마자 튕겨 토막이 없으면 그 밑에 하나.
+func _catch(u: float) -> void:
+	if not show.ev is BattleEvent:
+		return
+	var s := show.ev.sweep as SetPieceSweep
+	for one: Array in s._air:
+		var e := instance_from_id(one[0]) as Enemy
+		if e == null:
+			continue
+		var t := minf(one[1] / s.d.fell_toss.y, 1.0)
+		var ground := e.global_position + Vector2(0.0, 4.0 * s.d.fell_toss.x * t * (1.0 - t))
+		var own := false
+		for p in wall:
+			if p.foe >= 0 and p.foe == _known.get(one[0], -1):
+				own = true
+				if p.up_u > u:
+					p.up_u = u - minf(one[1], d.rise * 0.5)
+		if own or one[1] > 0.12:
+			continue
+		var at := ground - pin(0)  # 영웅 곁·이웃 때문에 제 토막이 없던 졸병: 둘레에 선 것이 없으면 이제 하나
+		if not _known.has(one[0]) or not wall.any(func(q: PalisadePlan.Piece) -> bool: return q.up_u <= u + 0.05 and absf(q.at.x - at.x) < d.step and absf(q.at.y - at.y) < 80.0):
+			_add(e, ground, u - one[1])
+
+
+func _add(e: Enemy, ground: Vector2, up_u: float) -> void:
+	_known[e.get_instance_id()] = _foes.size()
+	_foes.append(e)
+	var o := pin(0)
+	var v := view()
+	var p := PalisadePlan.stray(d, sweep(), ground - v.position, v.size, _foes.size())
+	p.at = ground - o + p.lean
+	if wall.size() >= d.most or PalisadePlan.near(d, p.at, _hero() - o) or PalisadePlan.blocked(d, p.at, _solid):
+		return
+	p.up_u = up_u
+	p.side = facing(p.at)
+	p.foe = _foes.size() - 1
+	p.id = _next
+	_next += 1
+	PalisadePlan.unlike(d, wall, p)
+	wall.append(p)
+	_sort()
+
+
+func _fence(u: float) -> void:
+	var o := pin(0)
+	for b in [_shade, _dust]:
+		b.open()
 	_wood.open()
 	_soil.open()
-	for n in stakes.size():
-		var k: Array = stakes[n]
-		if u < k[1]:
+	var see := 0.45 if reds.big else 1.0
+	var seen: Array[PalisadePlan.Piece] = []
+	for p in wall:
+		if u < p.up_u - d.crack or u > p.sink_u + d.sink_time + d.dust_life:
 			continue
-		var at: Vector2 = pin(n) + k[0]
-		var tall: float = d.stake.size.y * k[6]
-		var short := reds.squat(n, at, tall)
-		var red := reds.is_low(n)
-		if (red or near_lead(at, bodies, d.hero_clear + d.soil.size.x * k[6] * 0.5, tall)) == low:  # 흙은 말뚝보다 넓게 튄다
-			_spurt(k, at, u - k[1])
-		if _under(n, at, bodies) == low:
-			_post(n, at, out_of_ground(k, u) * short)
-	show.stamps += _wood.flush(show._cv)
+		seen.append(p)
+		_puff(p, o + p.at, u - p.up_u, 1.0, p.id)
+		_puff(p, o + p.at, u - p.sink_u, 0.7, p.id)
+		_spurt(p, o + p.at, u - p.up_u + d.crack * 0.5, p.id)
+	_dust.flush(show._cv, d.dust_tex)
+	var k := 0
+	for i: int in guard.order + [-1]:  # 발 높이 차례: 뒤 토막 → 군사 → 앞 토막. 군사가 선 데서만 나눠 그린다
+		while k < seen.size() and (i < 0 or seen[k].at.y + o.y <= guard.foot(i)):
+			_piece(seen[k], o + seen[k].at, u, see * reds.squat(seen[k].id, o + seen[k].at, d.wood.size.y))
+			k += 1
+		_shade.flush(show._cv, d.guard.shadow)
+		_shade.open()
+		show.stamps += _wood.flush(show._cv)
+		_wood.open()
+		if i >= 0:
+			guard.paint_man(i)
 	show.stamps += _soil.flush(show._cv)
-	if u > d.stab.x and u < d.stab.w + 0.05:
-		_stab(u, low, bodies)
 
 
-## n째 말뚝이 몸 아래 층인가 (예고에 걸쳤거나 영웅·적장 곁).
-func _under(n: int, at: Vector2, bodies: Array[Rect2]) -> bool:
-	return reds.is_low(n) or near_lead(at, bodies, d.hero_clear, d.stake.size.y * stakes[n][6])
+## 토막 하나. 다 서서 가만히 있으면 한 번 만든 것을 그대로 다시 잇는다 (영웅이 달려도 땅에 박힌 월드 자리라 같다).
+func _piece(p: PalisadePlan.Piece, at: Vector2, u: float, see: float) -> void:
+	if not PalisadePlan.still(d, p, u):
+		_build(p, at, u, see)
+	elif p.kept_see == see:
+		_wood.again(p.kept[0])
+		_shade.again(p.kept[1])
+	else:
+		var a := _wood.size()
+		var b := _shade.size()
+		_build(p, at, u, see)
+		p.kept = [_wood.taken(a), _shade.taken(b)]
+		p.kept_see = see
 
 
-## 군사가 몸 아래 층인가: 발치뿐 아니라 다 뻗은 무기 끝까지 본다 (영웅·적장·붉은 예고 위를 가로지르지 않게).
-func spear_under(m: Array, at: Vector2, bodies: Array[Rect2]) -> bool:
-	if reds.is_low(MEN_KEY + m[5]) or near_lead(at, bodies, d.men_clear, d.men.size.y * 0.5):
-		return true
-	var way := Vector2(m[1] * cos(m[2]), sin(m[2]))
-	var hand := at - Vector2(0, d.men.size.y * (d.men.foot.y - d.hand))
-	for i in 4:
-		var p := hand + way * d.reach * i / 3.0
-		if near_lead(p, bodies, SetPieceReds.BODY.x) or reds.on_red(p, 0.0):
-			return true
-	return false
+## 토막 하나: 땅이 먼저 갈라져 부풀고, 말뚝이 저마다 조금씩 어긋나 제 기운 쪽으로 솟는다. 말뚝 사이의 새끼줄은 이어져 있어 다 서면 팽팽해진다.
+func _build(p: PalisadePlan.Piece, at: Vector2, u: float, see: float) -> void:
+	var box := d.wood.size * p.size * (d.low_size if p.cell == d.low_cell else 1.0)
+	var top := (d.ground - d.wood.foot.y) * box.y  # 땅에 박힌 줄 (밑동에서)
+	var tilt := -p.side * deg_to_rad(d.kick) * clampf(1.0 - (u - p.up_u) / d.rise, 0.0, 1.0)
+	var col := Color(_tone, see)
+	var cuts := d.cuts[p.cell]
+	var pts := PackedVector2Array()
+	var uvs := PackedVector2Array()
+	var up := 0.0
+	for k in cuts.size() + 1:
+		var h := PalisadePlan.out_of_ground(d, p, u, PalisadePlan.wait(d, p, k))
+		var out := minf(h, 1.0)
+		up = maxf(up, out)
+		for edge: Vector2 in [cuts[k - 1] + GAP if k > 0 else Vector2.ZERO, cuts[k] - GAP if k < cuts.size() else Vector2.ONE]:
+			var low := lerpf(edge.x, edge.y, out)  # 땅에 걸린 자리의 그림 가로: 제 기운 쪽을 따라 미끄러져 나온다
+			pts.append(Vector2((edge.x + edge.y - low - d.wood.foot.x) * box.x, -d.ground * box.y * h))
+			pts.append(Vector2((edge.y - d.wood.foot.x) * box.x, 0.0))
+			uvs.append(Vector2(edge.x, 0.0))
+			uvs.append(Vector2(low, d.ground * out))
+	if up > 0.01:
+		_wood.weave(p.cell, Transform2D(tilt, Vector2(p.side, 1.0), 0.0, at + Vector2(0.0, top)), pts, uvs, col)
+	var open := maxf(up, 0.8 * smoothstep(-d.crack, 0.0, u - p.up_u) if u < p.sink_u else 0.0)
+	_shade.quad(at + Vector2(0.0, -4.0), box * Vector2(d.shade.x, d.shade.y), 0.0, Color(d.guard.shadow_color, d.shade.z * open * see))
+	var wide := lerpf(0.35, 1.0, open)
+	_wood.quad(p.cell, Transform2D(0.0, Vector2(p.side * wide, lerpf(0.5, 1.0, open)), 0.0, at), Rect2(-d.wood.foot.x * box.x, (d.mound - d.wood.foot.y) * box.y, box.x, (1.0 - d.mound) * box.y), Color(col, see * smoothstep(0.0, 0.5, open)), Rect2(0.0, d.mound, 1.0, 1.0 - d.mound))
 
 
-## 말뚝 하나: 땅속은 안 보인다 — 깎은 끝부터 나온 만큼만, 넘치면 통째로 뛰어오른다. 먹 테를 먼저 깔고 나무를 얹는다.
-func _post(n: int, at: Vector2, h: float) -> void:
-	if h <= 0.02:
+## 솟는 자리와 가라앉는 자리의 흙먼지: 양옆으로 하나씩 낮게 퍼진다.
+func _puff(p: PalisadePlan.Piece, at: Vector2, age: float, much: float, i: int) -> void:
+	var t := age / d.dust_life
+	if t < 0.0 or t >= 1.0:
 		return
-	var kept: Array = _kept.get(n, [-1.0])
-	if kept[0] == h:
-		_wood.again(kept[1])
-		return
-	var k: Array = stakes[n]
-	var from := _wood.size()
-	_trunk(k, at, h, d.edge_px, d.edge)
-	_trunk(k, at, h, 0.0, d.wood)
-	_kept[n] = [h, _wood.taken(from)]
+	for side: float in [-1.0, 1.0]:
+		var own := fposmod(i * 0.618 + side * 0.21, 1.0)
+		var s := d.dust * p.size * much * (0.45 + 0.6 * sqrt(t)) * (0.8 + 0.4 * own)
+		_dust.quad(at + Vector2(side * (24.0 + 46.0 * sqrt(t)), -6.0 - 16.0 * t), s, side * (0.1 + 0.2 * own), Color(d.dust_color, d.dust_color.a * (1.0 - t * t)), side < 0.0)
 
 
-## 말뚝 몸: 몸통은 그림 조각을 되비춰 이어 이음매가 없고, 밑동은 어두워지며 흙 속으로 사라진다 (네모 끝이 안 보이게).
-func _trunk(k: Array, at: Vector2, h: float, grow: float, col: Color) -> void:
-	var i: int = k[2]
-	var box: Vector2 = d.stake.size * Vector2(1.0, _wood.scale[i]) * k[6]
-	var c := posmod(i * 2 + k[8], d.posts.size())
-	var piece := d.posts[c]
-	var tex := d.stake.tex.get_size()
-	var per := box.x / (piece.size.x * tex.x)  # 그림 1px이 화면 몇 px인가: 가로세로 비율 그대로
-	var seen := box.y * minf(h, 1.0) + grow
-	var y := -seen - maxf(h - 1.0, 0.0) * box.y * 0.45
-	var bottom := y + seen
-	var xf := Transform2D(k[4], at)
-	var turn: bool = (i + k[8]) % 2 == 1  # 같은 끝이 되풀이돼 보이지 않게 좌우를 바꾼다
-	var neck := lerpf(piece.position.y, piece.end.y, d.shoulder[c])
-	var from := Vector4(piece.position.y, neck, TIP, 1.0)  # 그림의 위 → 아래, 폭 몫 위 → 아래
-	var src := piece
-	var part := 0
-	while y < bottom - 0.5:
-		var fades := bottom - y <= FADE + 0.5
-		var long := absf(from.y - from.x) * tex.y * per
-		var cut := minf(long, bottom - y if fades else bottom - FADE - y)
-		var t := cut / long
-		var end := lerpf(from.x, from.y, t)
-		_wood.slab(xf, Rect2(-box.x * 0.5 - grow, y, box.x + grow * 2.0, cut),
-			Rect2(src.end.x if turn else src.position.x, from.x, -src.size.x if turn else src.size.x, end - from.x),
-			_shade(col, bottom - y), _shade(col, bottom - y - cut), Vector2(from.z, lerpf(from.z, from.w, t)))
-		y += cut
-		if cut < long - 0.01:
-			from = Vector4(end, from.y, lerpf(from.z, from.w, t), from.w)
-			continue
-		part += 1
-		if part == 1:
-			from = Vector4(neck, piece.end.y, 1.0, 1.0)
-		else:  # 몸통 조각을 위아래로 되비추며
-			src = d.trunk
-			from = Vector4(src.end.y, src.position.y, 1.0, 1.0) if part % 2 == 0 else Vector4(src.position.y, src.end.y, 1.0, 1.0)
-
-
-## 밑에서 up px 위의 색.
-func _shade(col: Color, up: float) -> Color:
-	var k := 1.0 - smoothstep(0.0, FADE * 3.0, up)
-	return Color(col.r * lerpf(1.0, 0.4, k), col.g * lerpf(1.0, 0.36, k), col.b * lerpf(1.0, 0.34, k), col.a * smoothstep(0.0, FADE, up))
-
-
-## 말뚝 사이로 치고 나온 군사 (이웃과 줄마다 다른 군사), 나오고 들어가는 동안은 그 위로 등 쪽 말뚝을 다시 덮는다.
-func _stab(u: float, low: bool, bodies: Array[Rect2]) -> void:
-	_men.open()
-	_wood.open()
-	var kinds := d.men.cells.y
-	for m: Array in men:
-		var out := stab_out(m, u)
-		if out <= 0.02:
-			continue
-		var n: int = m[4]
-		var at: Vector2 = pin(n) + m[0]  # 가리는 말뚝과 같은 땅에
-		reds.squat(MEN_KEY + m[5], at, d.men.size.y * 0.5)
-		if spear_under(m, at, bodies) != low:
-			continue
-		var side: float = m[1]
-		var way := Vector2(side * cos(m[2]), sin(m[2]))
-		var feet := at - way * d.stab_back * (1.0 - out)
-		var col := Color(1, 1, 1, smoothstep(0.0, 0.3, out) if u > d.stab.z else 1.0)
-		var frame := 0 if out < 0.3 else (1 if out < 0.85 and u < 0.0 else 2)
-		if u > d.stab.z and out < 0.7:
-			frame = 3
-		var s := d.men.size * _men.scale[m[5] % d.men.count]
-		var xf := Transform2D(m[2] * 0.6 * side, Vector2(side, 1.0), 0.0, feet)
-		var kind: int = (m[5] + m[5] / d.men.count) % kinds
-		_men.quad(d.men.first_cell + kind * d.men.cells.x + frame, xf, Rect2(-d.men.foot * s, s), col)
-		var post: Vector2 = pin(n) + stakes[n][0]
-		if out < 0.6 and _under(n, post, bodies) == low:  # 나오는 동안만 가린다 — 다 나오면 군사가 앞에
-			_post(n, post, out_of_ground(stakes[n], u) * reds.now(n))
-	show.stamps += _men.flush(show._cv)
-	show.stamps += _wood.flush(show._cv)
-
-
-## 말뚝이 뚫고 나온 자리에서 흙덩이가 위로 튀었다 떨어진다 (말뚝마다 크기·기울기가 다르게).
-func _spurt(k: Array, at: Vector2, age: float) -> void:
+## 뚫고 나온 자리에서 흙덩이가 위로 튀었다 떨어진다.
+func _spurt(p: PalisadePlan.Piece, at: Vector2, age: float, i: int) -> void:
 	var t := age / d.soil_life
-	if t >= 1.0:
+	if t < 0.0 or t >= 1.0:
 		return
-	var i: int = k[2]
-	var box: Vector2 = d.soil.size * k[6] * (0.6 + 0.5 * fposmod(i * 0.618, 1.0))
-	var col := Color(d.soil_color, d.soil_color.a * (1.0 - t * t))
-	_soil.quad(int(t * d.soil.frames), Transform2D(k[4], Vector2(-1.0 if i % 2 else 1.0, 1.0), 0.0, at), Rect2(-d.soil.foot * box, box), col)
-
-
-## 박히는 자리와 가라앉는 자리마다 흙먼지 한 덩이.
-func _dust() -> void:
-	var a: AllyShowData = show.data
-	for n in stakes.size():
-		var k: Array = stakes[n]
-		var i: int = k[2]
-		var age: float = show.u - k[1] - k[3] * 0.5
-		var small := 1.0
-		if show.u > k[5]:
-			age = show.u - k[5]
-			small = 0.6
-		if age < 0.0 or age > d.dust_life:
-			continue
-		var t := age / d.dust_life
-		var s := d.dust * _size.x * _wood.scale[i] * (0.5 + 0.7 * t) * small
-		show._stamp(a.puff_region, pin(n) + k[0] + Vector2(0, -6.0 - 14.0 * t), i * 2.4, Vector2(s, s * 0.6), Color(d.dust_color, d.dust_color.a * (1.0 - t)), false)
+	var box: Vector2 = d.soil.size * p.size * (0.7 + 0.5 * fposmod(i * 0.618, 1.0))
+	_soil.quad(int(t * d.soil.frames), Transform2D(0.0, Vector2(-1.0 if i % 2 else 1.0, 1.0), 0.0, at), Rect2(-d.soil.foot * box, box), Color(d.soil_color, d.soil_color.a * (1.0 - t * t)))

@@ -226,9 +226,12 @@ static func name_rests(e: Enemy) -> bool:
 	return box.has_area() and e.is_inside_tree() and box.intersects(e.get_viewport().get_canvas_transform() * EnemyNameTag.rect(e))
 
 
-## 쉬는 이름 위의 성질·변종 글(EnemyNameTag.draw가 적에 그린다)도 함께 쉬게 표를 단다.
+## 쉬는 이름 위의 성질·변종 글(EnemyNameTag.draw가 적에 그린다)도 함께 쉬게 표를 단다. 막대를 끈 설정에서는 적이 스스로 그리는 이름도 (12-29).
 func _mark_rests() -> void:
-	for e: Enemy in _bosses + _elites + _mids:
+	var named: Array[Enemy] = _bosses + _elites + _mids
+	if not GameSettings.enemy_hp_bars and is_inside_tree():
+		named.assign(get_tree().get_nodes_in_group(Enemy.GROUP).filter(func(n: Node) -> bool: return n is Enemy and EnemyNameTag.shows_name(n)))
+	for e in named:
 		var on := name_rests(e)
 		if on == e.has_meta(EnemyNameTag.REST):
 			continue

@@ -142,6 +142,7 @@ func release() -> void:
 func shake_off() -> void:
 	if _mine and foe._stun_left <= _hold - bound() + 0.05:
 		foe._stun_left = 0.0
+		foe.queue_redraw()  # 노란 기절 고리를 지운다 (쉬던 적은 다음에 맞을 때까지 남았다, 12-29)
 	release()
 
 

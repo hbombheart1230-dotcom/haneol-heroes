@@ -51,6 +51,7 @@
 [ext_resource type="Resource" path="res://data/feel/tier_look.tres" id="tier_look"]
 [ext_resource type="Resource" path="res://data/stages/setpieces/myeongnyang_anwi.tres" id="sp_setpiece"]
 [ext_resource type="Resource" path="res://data/vfx/element/kurushima_typhoon_troop.tres" id="stage_element"]
+[ext_resource type="Resource" path="res://data/stages/edges/ship_deck.tres" id="bank_ship_deck"]
 
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("w_wave")
@@ -140,6 +141,7 @@ exits = PackedVector2Array(259, -1643)
 
 [sub_resource type="Resource" id="Zone_enemy"]
 script = ExtResource("z_script")
+edge_bank = ExtResource("bank_ship_deck")
 hazards = Array[ExtResource("h_script")]([ExtResource("hz_2"), ExtResource("ev_myeongnyang_whirlpool"), ExtResource("sp_setpiece")])
 title = "난파선"
 waves = 2
@@ -153,6 +155,7 @@ exits = PackedVector2Array(414, -1114)
 
 [sub_resource type="Resource" id="Zone_flag"]
 script = ExtResource("z_script")
+edge_bank = ExtResource("bank_ship_deck")
 look = ExtResource("look_flag")
 hazards = Array[ExtResource("h_script")]([ExtResource("hz_3"), ExtResource("ev_myeongnyang_whirlpool"), ExtResource("sp_setpiece")])
 title = "대장선"
@@ -208,6 +211,7 @@ prop_scale_min = 0.45
 prop_scale_max = 0.65
 background_path = "res://assets/backgrounds/myeongnyang_shore.png"
 background_rect = Rect2(-1130, -1841, 2258, 3386)
+map_spill = true
 prop_inset = 300.0
 walk_area = PackedVector2Array(105, -1753, 347, -1753, 414, -1334, 568, -1114, 634, -959, 810, -805, 855, -607, 921, -298, 855, 143, 744, 363, 678, 804, 568, 1091, 105, 1223, -468, 1201, -689, 1025, -711, 760, -777, 540, -843, 99, -865, -298, -865, -607, -711, -805, -557, -959, -248, -1114, 17, -1246, 105, -1466)
 map_blockers = PackedVector3Array()
