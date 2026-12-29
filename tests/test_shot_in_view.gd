@@ -195,3 +195,33 @@ func test_off_screen_archer_does_not_queue() -> void:
 	assert_dict(ShotTurns._waits).is_empty()
 	assert_dict(TellTurn._asks).is_empty()
 	TellTurn.reset()
+
+
+## 옆·위에서 걸어 들어와 제자리(slot_tolerance)에 선 줄이 정말 쏜다: 영웅이 가만히 있어도 갇히지 않고, 시작한 사람은 모두 몸 가운데가 화면 안 (재검토).
+func test_line_that_walked_in_really_shoots() -> void:
+	var v := _view()
+	for side: Array in [[Vector2(v.end.x + 200.0, v.get_center().y), Vector2.LEFT], [Vector2(v.get_center().x, v.position.y - 200.0), Vector2.DOWN]]:
+		var d := FormationData.new()
+		d.shape = FormationData.Shape.LINE
+		d.count = 4
+		d.member = GUNNER
+		d.stop_range = 360.0
+		var b := FormationBrain.new(d, sp, side[0], side[1])
+		var all: Array[Enemy] = []
+		var began := {}
+		for i in 4:
+			var e := _foe(GUNNER, b.slot_point(i))
+			b.join(e, i)
+			all.append(e)
+		for tick in 900:
+			b.tick(1.0 / 60.0)
+			for e in all:
+				if e.attack.state == EnemyAttack.State.WINDUP and not began.has(e):
+					began[e] = true
+					assert_bool(v.has_point(e.global_position + GUNNER.sprite_offset * EnemySprite.look(e))).is_true()
+				if e.attack.state == EnemyAttack.State.READY:
+					e.global_position += b.steer(e) / 60.0
+				e.attack.tick(1.0 / 60.0, e.global_position, hero)
+		assert_int(began.size()).override_failure_message("%s에서 온 줄: 쏜 사람 %d/4" % [side[1], began.size()]).is_greater(2)
+		for e in all:
+			e.free()

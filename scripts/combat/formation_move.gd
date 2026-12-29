@@ -33,7 +33,7 @@ static func anchor(b: FormationBrain, delta: float, player: Node2D, walk_in: boo
 				return true
 			b.anchor = b.spawner.bounded(b.anchor + to / maxf(dist, 1.0) * signf(gap) * minf(speed * delta, absf(gap)))
 		FormationData.Move.HOLD:  # 화면 밖에 생긴 제자리 대형: 화면 안쪽까지 걸어 들어온 뒤 선다 (12-10)
-			if b._held or not b.spawner.is_inside_tree() or OffscreenCatchup.hold_ready(b.spawner.get_viewport(), b.anchor) or dist < 1.0:
+			if b._held or not b.spawner.is_inside_tree() or FormationWalkIn.inside(b, b.spawner.get_viewport()) or dist < 1.0:
 				b._held = true  # 한 번 섰으면 다시 따라오지 않는다 (둘레 덫은 영웅이 벗어날 수 있게, 독립 검토)
 				return true
 			b.anchor = b.spawner.bounded(b.anchor + to / dist * minf(speed * delta, dist))

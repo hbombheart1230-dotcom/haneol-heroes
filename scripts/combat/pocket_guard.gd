@@ -186,7 +186,7 @@ static func feet_rect(e: Enemy) -> Rect2:
 	if not r.has_area():
 		return Rect2()
 	var ai := Enemy.ai_data()
-	var half := e.body_radius * e.size_mult * ai.shot_body_inset
+	var half := e.body_radius * e.size_mult * ai.shot_body_inset if e.formation == null else 0.0  # 대형 구성원은 제 줄에 서니 몸 가운데만 화면 안이면 된다 (가장자리 30px 안에 선 줄이 통째로 못 쏘지 않게, 재검토)
 	var wall := minf(half, ai.rush_screen_inset)
 	var mid := e.data.sprite_offset * EnemySprite.look(e)  # 발 → 몸 가운데
 	var cam := e.get_viewport().get_camera_2d()
