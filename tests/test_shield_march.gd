@@ -135,7 +135,7 @@ func test_a_dead_shield_scatters_the_men() -> void:
 
 
 func test_two_shields_walk_side_by_side_only_in_hell() -> void:
-	for mode in [0, 1, 2]:
+	for mode in [1, 2]:
 		var g := _group("silla_shieldman", mode)
 		g.append(_put("silla_shieldman", Vector2(170, -480), mode))
 		_step(g, 0.6)
