@@ -88,3 +88,25 @@ func test_leaves_early_when_far() -> void:
 		e.attack._cooldown = 1.0
 	assert_bool(RanksStrike.leaves(w[1][0], w[0], 143.0)).is_true()
 	assert_bool(RanksStrike.leaves(w[1][1], w[0], 143.0)).is_false()
+
+
+## 대장이 표를 쥐고 있어도 정예가 제 표로 들어온다 (표가 하나면 그동안 자리에 서 있기만 했다). 대장 홀로 규칙은 그대로.
+func test_boss_ticket_does_not_stop_the_elite() -> void:
+	var w := _world([])
+	var p: Player = w[0]
+	var who: Array[Enemy] = []
+	for c: Array in [["waegun_commander", Vector2(0, -260)], ["waegun_elite", Vector2(0, 420)]]:
+		var e := ENEMY.instantiate() as Enemy
+		e.data = load("res://data/enemies/%s.tres" % c[0]) as EnemyData
+		e.target = p
+		e.position = c[1]
+		p.get_parent().add_child(e)
+		e.set_physics_process(false)
+		e.attack._cooldown = 0.0
+		who.append(e)
+	CommanderFormation.refresh(get_tree(), p)
+	assert_bool(BossRanks.on(CommanderFormation.members)).is_true()
+	for e in who:
+		CommanderEngage.steer(e, p, CommanderMoves.data(), Vector2.ZERO, _now)
+	assert_bool(CommanderEngage.has_ticket(who[0])).is_true()
+	assert_bool(CommanderEngage.has_ticket(who[1])).is_true()
