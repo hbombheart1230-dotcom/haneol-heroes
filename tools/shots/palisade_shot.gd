@@ -21,6 +21,8 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(out)
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()
 	seed(5)
+	for t in TipList.get_default().tips:  # 안내 띠가 가리지 않게
+		GameSettings.mark_tip_seen(t.id)
 	var props := a.size() > 1 and a[1] == "prop"
 	if a.size() > 1 and a[1] == "cover":
 		await _cover(out)
