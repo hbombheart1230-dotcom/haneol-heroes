@@ -38,7 +38,7 @@ static func raise(ctx: SkillContext, ground: GwQuakeGround, plan: GwLiftPlan) ->
 	g._pair = plan is GwLiftSlab
 	if g._pair:
 		g._ride = GwSlabRide.new(ctx, plan, ground.center)
-	g.life = plan.settled() + FADE
+	g.life = plan.settled() + plan.fade()
 	var host := ground.get_parent()
 	host.add_child(g)
 	g.z_as_relative = ground.z_as_relative

@@ -40,7 +40,9 @@ func tick(t: float) -> void:
 	_t = t
 	if t < FIND:
 		_find_cracks()
-	elif t >= BrokenGround.DOWN_AT:
+	elif t >= BrokenGround.DOWN_AT and not _cracks.is_empty():
+		if t < INF:
+			_puff()
 		for q: Variant in _cracks:
 			if is_instance_valid(q):
 				q.cut = Callable()
@@ -84,6 +86,17 @@ func _find_cracks() -> void:
 		if q and not _cracks.has(q) and q.global_position.distance_to(center) < plan.reach * 2.0:
 			_cracks.append(q)
 			q.cut = _over_the_cut.bind(q)
+
+
+## 쾅 떨어지는 순간 덩이의 앞쪽 둘레에서 뇌진격의 흙먼지가 인다 (새 그림 없음).
+func _puff() -> void:
+	var dust: Variant = _cracks[-1].dust if is_instance_valid(_cracks[-1]) else null
+	if not is_instance_valid(dust):
+		return
+	for i in plan.shape.size():
+		var v := plan.shape[i]
+		if v.y > 0.0 or i % 2 == 0:
+			dust.pop(dust.to_local(center + v * 0.96), v, 40.0 + 6.0 * (i % 4))
 
 
 func end() -> void:

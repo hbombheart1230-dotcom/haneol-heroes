@@ -14,6 +14,7 @@ const RIM := 0.55    ## 바닥에 놓인 것이 이보다 바깥이면 (맞는 �
 const NOTCH := 58.0  ## 둘레가 이보다 얕게 패였으면 메우고, 이보다 (BLUNT) 무디게 꺾인 모서리는 편다 (px)
 const BLUNT := 6.0
 const HALO := 54.0   ## 덩이 둘레에 번지는 그늘의 폭 (px): 윗면이 둘레 땅과 같은 색이라 이것으로 뜬 것이 읽힌다
+const FADE := 0.3    ## 떨어진 뒤 벌어진 둘레가 아물며 제 바닥으로 스며드는 시간 (초, 셰이더의 SEEP)
 const LEAST := 0.6   ## 바닥에 놓인 것을 피해도 이만큼은 남아야 피한다 (몫)
 
 var from := Vector2.ZERO
@@ -184,6 +185,10 @@ func settled() -> float:
 	return BrokenGround.DOWN_AT
 
 
+func fade() -> float:
+	return FADE
+
+
 func shader() -> Shader:
 	return SLAB
 
@@ -212,19 +217,19 @@ static func risen(t: float, k: float) -> float:
 
 ## 덩이의 그물 (셰이더 머리글의 짜임).
 class Slab extends Sheet:
-	func put(v: Vector2, inner: float, kind: float, thick: float, rnd: float, rim := 0.0, lit := 1.0) -> void:
+	func put(v: Vector2, inner: float, kind: float, thick: float, rnd: float, rim := 0.0, lit := 1.0, tail := 0.0) -> void:
 		pts.append(Vector3(v.x, v.y, 0.0))
 		uvs.append(v)
-		more.append_array([inner, kind, thick, 0.0])
+		more.append_array([inner, kind, thick, tail])
 		cols.append(Color(rnd, rim, lit))
 
 	## 변 하나와 가운데 c가 이루는 세모.
 	func side(c: Vector2, a: Vector2, b: Vector2, kind: float, rnd: float, rim := 0.0) -> void:
 		var hub := pts.size()
 		var n := maxi(roundi(a.distance_to(b) / STEP), 1)
-		put(c, absf(a.direction_to(b).cross(c - a)), kind, 0.0, rnd, rim)
+		put(c, absf(a.direction_to(b).cross(c - a)), kind, c.x, rnd, rim, 1.0, c.y)
 		for i in n + 1:
-			put(a.lerp(b, float(i) / n), 0.0, kind, 0.0, rnd, rim)
+			put(a.lerp(b, float(i) / n), 0.0, kind, c.x, rnd, rim, 1.0, c.y)
 			if i > 0:
 				idx.append_array([hub, hub + i, hub + i + 1])
 
@@ -274,7 +279,7 @@ class Slab extends Sheet:
 			for j in n + 1:
 				var v := (r[0] as Vector2).lerp(r[1], float(j) / n)
 				var x := (v.x - box.get_center().x) / maxf(box.size.x * 0.5, 1.0)
-				var thick := deep * sqrt(maxf(1.0 - x * x, 0.0)) * (0.86 + 0.16 * sin(v.x * 0.037 + 1.3) + 0.12 * sin(v.x * 0.091))
+				var thick := deep * sqrt(maxf(1.0 - x * x, 0.0)) * (0.76 + 0.18 * sin(v.x * 0.037 + 1.3) + 0.17 * sin(v.x * 0.091) + 0.14 * sin(v.x * 0.19 + 0.7))
 				for k in 2:
 					put(v - Vector2(0.0, TUCK), k, 1.0, thick + TUCK, 0.0, 0.0, lit)
 				if j > 0:

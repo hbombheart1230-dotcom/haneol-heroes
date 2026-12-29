@@ -262,7 +262,7 @@ func _quake_at_center() -> QuakeEarthFx:
 ## 셰이더가 같은 수를 쓴다: 올라선 몸이 땅과 함께 오르내린다.
 func test_the_slab_shader_knows_the_same_numbers() -> void:
 	for bit: String in ["HIGH = %.1f;" % GwLiftSlab.HIGH, "LOW = %.2f;" % GwLiftSlab.LOW, "RISE = %.2f;" % GwLiftSlab.UP, "LATE = %.2f;" % GwLiftSlab.WAIT,
-			"FALL_AT = %.2f;" % BrokenGround.FALL_AT, "DROP = %.2f;" % BrokenGround.DROP, "SEEP = %.2f;" % GwLiftedGround.FADE]:
+			"FALL_AT = %.2f;" % BrokenGround.FALL_AT, "DROP = %.2f;" % BrokenGround.DROP, "SEEP = %.2f;" % GwLiftSlab.FADE]:
 		assert_bool(GwLiftSlab.SLAB.code.contains(bit)).override_failure_message(bit).is_true()
 
 

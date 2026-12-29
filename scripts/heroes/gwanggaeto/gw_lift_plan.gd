@@ -147,6 +147,11 @@ func settled() -> float:
 	return pieces.reduce(func(t: float, p: Piece) -> float: return maxf(t, p.fall), 0.0) + DROP
 
 
+## 앉은 뒤 제 바닥으로 스며드는 시간 (초).
+func fade() -> float:
+	return GwLiftedGround.FADE
+
+
 func shader() -> Shader:
 	return GwLiftedGround.SHADER
 
