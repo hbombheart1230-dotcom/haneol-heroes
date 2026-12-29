@@ -301,7 +301,7 @@ static func velocity_of(e: Enemy) -> Vector2:
 			return ShieldWall.step(b, e, pace, now)
 		return Vector2.ZERO if b.phase == Phase.PLANT else _way(e, e.global_position, p) * pace * (DATA.gather_pace if b.phase == Phase.GATHER or b.lags else 1.0)
 	if _missed(b, now) > 0.4:  # 방패병이 기절했다 (제 틱이 멎음)
-		b.scatter((e.target as Node2D).global_position, now)
+		b.scatter((MetaRef.valid(e.target) as Node2D).global_position, now)
 		return Vector2.ZERO
 	var to := spot_of(b, b.men.find(e)) - e.global_position
 	return to.limit_length(1.0) * minf(pace, to.length() / 0.12)
