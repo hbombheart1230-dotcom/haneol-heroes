@@ -9,6 +9,7 @@ extends Node2D
 ## 그림만 움직인다 (몸·충돌은 그대로 — 판 결과에 안 닿음). 처음 그릴 때 EnemyArt가 붙인다. 그림이 바뀔 때만 다시 그린다 (판 동안 세 번).
 
 const NAME := &"PalisadeArt"
+const ENEMY_ID := &"gyeongbok_palisade"
 const RISE := preload("res://assets/props/gyeongbok/palisade_rise.png")
 const STAND := preload("res://assets/props/gyeongbok/palisade_stand.png")
 const FALL := preload("res://assets/props/gyeongbok/palisade_fall.png")

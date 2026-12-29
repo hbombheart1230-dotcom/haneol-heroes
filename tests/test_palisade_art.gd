@@ -75,7 +75,7 @@ func test_three_pictures_share_canvas_floor_and_centre() -> void:
 		var box := Rect2i()
 		for y in im.get_height():
 			for x in im.get_width():
-				if im.get_pixel(x, y).get_luminance() > 0.2 and im.get_pixel(x, y).a > 0.9:  # 그림자가 아닌 몸
+				if im.get_pixel(x, y).a > 0.92:  # 그림자가 아닌 몸
 					box = Rect2i(x, y, 1, 1) if box.size == Vector2i.ZERO else box.merge(Rect2i(x, y, 1, 1))
 		floors.append(box.end.y)
 		assert_float(box.get_center().x).is_equal_approx(im.get_width() * 0.5, 8.0)
@@ -95,3 +95,16 @@ func test_height_carries_over_when_the_picture_swaps() -> void:
 	a._process(PalisadeArt.RISE_TIME * 0.002)
 	assert_object(a._tex).is_same(PalisadeArt.STAND)
 	assert_float(a.scale.y).is_equal_approx(before, 0.02)
+
+
+## 공용 발밑 그림자는 목책만 뺀다: 다른 물건·졸병·대장은 그대로. 목책의 막는 몸과 체력도 그대로다.
+func test_only_the_palisade_drops_the_shared_foot_shadow() -> void:
+	var wall: Enemy = _wall(3.0)[0]
+	assert_bool(EnemyArt.casts_foot_shadow(wall)).is_false()
+	for id: String in ["waegun_soldier", "jurchen_soldier", "jurchen_chieftain", "silla_boss_shield", "noryang_burning_plank", "hansan_bamboo_shield", "pilsal_powder_keg"]:
+		var e := sp.spawn_at(load("res://data/enemies/%s.tres" % id), Vector2(900, 0))
+		assert_bool(EnemyArt.casts_foot_shadow(e)).override_failure_message(id).is_true()
+	assert_float(wall.body_radius).is_equal(30.0)
+	assert_int(wall.data.max_hp).is_equal(90)
+	assert_float(wall.data.lifetime).is_equal(6.0)
+	assert_bool(wall.data.blocks_hero).is_true()
