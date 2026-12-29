@@ -17,6 +17,8 @@ static func data() -> CommanderSpacingData:
 		return override
 	if _data == null:
 		_data = load(PATH) as CommanderSpacingData
+		if OS.get_environment("HH_BOSS_RANKS") == "0" and _data:
+			_data.rank_on = false  # 시뮬 짝 '전' (12-29 대장전 대형 끔)
 		if OS.get_environment("HH_CMD_FORM") == "0" and _data:
 			_data.form_on = false  # 시뮬 짝 '전' (12-25 대형·차례 끔 = 12-10 간격 그대로)
 	return _data

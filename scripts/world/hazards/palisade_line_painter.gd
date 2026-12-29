@@ -47,7 +47,7 @@ func begin() -> void:
 		_foes.append(e)
 		at.append(e.global_position - o)
 	var hero := _hero() - o
-	_solid = _props(o)
+	_solid = props(o)
 	wall = PalisadePlan.pieces(d, sweep(), at, size, hero, facing, _solid)
 	_next = wall.size()
 	var men := PalisadePlan.men(d, sweep(), at, size, hero, warn(), wall, _solid)
@@ -67,17 +67,6 @@ func _grunts() -> Array[Enemy]:
 		for pair in SetPieceReact.targets(show.ev):
 			if pair[1] >= 1.0 and view().has_point(pair[0].global_position):
 				out.append(pair[0])
-	return out
-
-
-## 무대의 큰 소품 그림 칸 (화면 왼쪽 위 기준).
-func _props(o: Vector2) -> Array[Rect2]:
-	var out: Array[Rect2] = []
-	var ob: Obstacles = show.ev.host.obstacles if show.ev.host else null
-	var arena := ob.get_parent() as Arena if ob else null
-	if arena and arena.occluders:
-		for r in arena.occluders.pictures():
-			out.append(Rect2(r.position - o, r.size))
 	return out
 
 
@@ -206,8 +195,23 @@ func _fence(u: float) -> void:
 	show.stamps += _soil.flush(show._cv)
 
 
-## 토막 하나: 땅이 먼저 갈라져 부풀고, 말뚝이 저마다 조금씩 어긋나 제 기운 쪽으로 솟는다. 말뚝 사이의 새끼줄은 이어져 있어 다 서면 팽팽해진다.
+## 토막 하나. 다 서서 가만히 있으면 한 번 만든 것을 그대로 다시 잇는다 (영웅이 달려도 땅에 박힌 월드 자리라 같다).
 func _piece(p: PalisadePlan.Piece, at: Vector2, u: float, see: float) -> void:
+	if not PalisadePlan.still(d, p, u):
+		_build(p, at, u, see)
+	elif p.kept_see == see:
+		_wood.again(p.kept[0])
+		_shade.again(p.kept[1])
+	else:
+		var a := _wood.size()
+		var b := _shade.size()
+		_build(p, at, u, see)
+		p.kept = [_wood.taken(a), _shade.taken(b)]
+		p.kept_see = see
+
+
+## 토막 하나: 땅이 먼저 갈라져 부풀고, 말뚝이 저마다 조금씩 어긋나 제 기운 쪽으로 솟는다. 말뚝 사이의 새끼줄은 이어져 있어 다 서면 팽팽해진다.
+func _build(p: PalisadePlan.Piece, at: Vector2, u: float, see: float) -> void:
 	var box := d.wood.size * p.size * (d.low_size if p.cell == d.low_cell else 1.0)
 	var top := (d.ground - d.wood.foot.y) * box.y  # 땅에 박힌 줄 (밑동에서)
 	var tilt := -p.side * deg_to_rad(d.kick) * clampf(1.0 - (u - p.up_u) / d.rise, 0.0, 1.0)

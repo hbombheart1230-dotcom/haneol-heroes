@@ -180,19 +180,22 @@ ink_shadow = Color(0.05, 0.07, 0.05, 0.55)
 ink_shadow_size = 1.05
 
 [sub_resource type="Resource" id="OwnBand"]
-; 12-22 모양 바꾸기 (사용자 승인): 뱃칼 찌르기 = 물살 한 획
+; 12-22 모양 바꾸기 (사용자 승인): 뱃칼 찌르기 = 물살 한 획. 37: 어두운 갑판에 묻히고 맞는 틀에 반만 그어져 있던 것 → 맑은 물빛, 맞는 틀에 다 그어져 있게
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_band")
-tint = Color(0.86, 0.96, 0.95, 1)
-tail_w = 0.9
-tip_w = 0.5
-tail_chase = 0.17
+tint = Color(1, 1, 1, 1)
+body_color = Color(0.58, 1, 0.9, 1)
+rim_color = Color(0.03, 0.13, 0.1, 1)
+light_color = Color(0.93, 1, 0.97, 1)
+tail_w = 1.0
+tip_w = 0.8
+tail_chase = 0.24
 grow = 1.0
 under_bodies = true
-start_k = 0.5
-draw_on = 0.18
+start_k = 0.92
+draw_on = 0.1
 hold = 0.12
-dry = 0.05
+dry = 0.13
 
 [resource]
 script = ExtResource("1_set")

@@ -11,7 +11,8 @@ const GAP := 0.5
 ## 줄마다 벌어진 각 (안쪽 줄은 원 안에 들게 짧다), 굵기 배, 늦음 (초).
 const DEGS: Array[float] = [80.0, 100.0, 86.0]
 const W: Array[float] = [1.0, 1.0, 0.9]
-const LATE: Array[float] = [0.02, 0.0, 0.035]
+const LATE: Array[float] = [0.01, 0.0, 0.02]
+const SPLASH_AT := 0.03  ## 진흙이 튀는 때 (초): 줄이 맞는 틀에 다 그어져 있어 (37) 손 앞머리도 그때 멈춘다
 
 
 static func strike(e: Enemy, d: EnemyAttackData, look: ElementStrokeData, splash: BossHitData = null, tier: int = 0) -> bool:
@@ -31,7 +32,7 @@ static func strike(e: Enemy, d: EnemyAttackData, look: ElementStrokeData, splash
 		var tip := head(e.attack.target_point, aim, d.radius, side)
 		var who: WeakRef = weakref(e)
 		var r := d.radius * 0.55
-		TickDelay.after(f.fx, 0.1, func() -> void:
+		TickDelay.after(f.fx, SPLASH_AT, func() -> void:
 			var body := who.get_ref() as Enemy
 			UnderBody.above(body, BossHitFx.play(splash, tip, r, 0.0, body)))
 	return true

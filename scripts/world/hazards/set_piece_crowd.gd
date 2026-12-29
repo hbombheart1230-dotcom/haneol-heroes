@@ -83,13 +83,13 @@ func slab(xf: Transform2D, box: Rect2, part: Rect2, high: Color, low: Color, pin
 func weave(n: int, xf: Transform2D, pts: PackedVector2Array, uvs: PackedVector2Array, col: Color) -> void:
 	var one := Vector2.ONE / Vector2(d.cells)
 	var home := Vector2(n % d.cells.x, n / d.cells.x)
-	var o := _pts.size()
-	for k in pts.size():
-		_pts.append(xf * pts[k])
-		_uvs.append((home + uvs[k]) * one)
-		_cols.append(col)
-		if k >= 2 and k % 2 == 0:
-			_idx.append_array([o + k - 2, o + k, o + k + 1, o + k - 2, o + k + 1, o + k - 1])
+	var from := _pts.size()
+	for k in range(2, pts.size(), 2):  # 골 사이마다 네모 하나 (점을 나눠 쓰지 않아 떠 둔 것을 그대로 다시 이을 수 있다)
+		for i: int in [k - 2, k, k + 1, k - 1]:
+			_pts.append(xf * pts[i])
+			_uvs.append((home + uvs[i]) * one)
+			_cols.append(col)
+	_idx.append_array(SetPieceBatch.quad_idx(from / 4, _pts.size() / 4))
 
 
 func size() -> int:
@@ -106,9 +106,7 @@ func again(kept: Array) -> void:
 	_pts.append_array(kept[0])
 	_uvs.append_array(kept[1])
 	_cols.append_array(kept[2])
-	while o < _pts.size():
-		_idx.append_array([o, o + 1, o + 2, o, o + 2, o + 3])
-		o += 4
+	_idx.append_array(SetPieceBatch.quad_idx(o / 4, _pts.size() / 4))
 
 
 ## 모은 것을 한 번에 그린다. 그린 낱 수.

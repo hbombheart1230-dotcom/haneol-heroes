@@ -246,6 +246,8 @@ static func hidden_art(a: EnemyAttackData, fx: EnemyFxSet, deep: int = 0) -> Str
 			out.append("FoldPaper")
 		if a.marks.fall:
 			out.append("AcornFall")
+		if a.marks.roll:
+			out.append("LogRollFx")
 		if a.marks.jaws:
 			out.append("TrapSnapFx")
 	if fx and fx.element_set() and fx.element_set().spike_leaps.has(BossElementFx.move_id(a)):

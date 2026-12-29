@@ -15,6 +15,8 @@ extends Resource
 @export var z: int = 0
 ## 켜면 띠 표시에서 물 면 하나가 띠를 가로질러 밀고 간다 (TideBandFx). 다른 겹은 그리지 않는다.
 @export var surge: bool = false
+## 물이 맞는 틀에 이미 들어와 있는 만큼(초, TideBandFx 시계). 크면 처음부터 굵다.
+@export var surge_from: float = 0.03
 ## 세우는 기술(깃발·방패, EnemyAttackData.spawn_toward_px)이 터지는 자리. 세운 것이 맞는 원 밖에 서면 (모용희 방패 성벽: 반지름 70, 90 비껴 섬)
 ## 꼭 "맞는 원"으로 — 아니면 그림 없는 곳에서 맞는다. 세우지 않는 기술은 늘 맞는 원.
 @export_enum("꽂힌 점", "맞는 원") var at: int = 0
@@ -95,6 +97,8 @@ extends Resource
 ## 먼지 덩이 전체의 바깥을 두르는 짙은 먹 테 (0 = 예전의 옅은 그늘, 1 = 짙고 또렷이): 누런 바닥에서도 흙이 읽히게.
 @export_range(0.0, 1.0) var dust_rim: float = 0.0
 @export_group("길을 따라 잇달아 (돌진)")
+## 있으면 달린 길 전체를 맞는 틀부터 붓 한 획으로 긋는다 (띠 폭, 37 갈로한 말 돌진: 발굽 흙은 몸을 따라 늦게 온다).
+@export var road: ElementStrokeData
 ## 돌진·띠에 걸면: 이 간격(px)마다 디디며 run_time초에 끝까지 간다. 넓은 띠는 줄을 나눠 채운다 (줄마다 반 걸음 어긋남).
 ## step_r = 한 번의 반지름 (px, 줄 폭 안으로 줄임).
 @export var step_px: float = 74.0

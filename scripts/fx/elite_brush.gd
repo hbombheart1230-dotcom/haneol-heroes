@@ -156,7 +156,7 @@ static func strike(e: Enemy, d: EnemyAttackData) -> bool:
 		return ElementStrokeFx.band(f.fx, b.pull, from + way, -way, way.length(), d.width * b.pull_wide, FxWeightData.tier_of(e, d), false) != null
 	if cuts(b, d):
 		var to := from + e.attack.aim_dir * d.length
-		StrikeLead.at_hit(_answer.bind(e, d, b.cut_hit, to, d.width * b.cut_hit_k, 0.0 if b.cut_leads else b.cut.draw_on * 0.5))  # 끝 터짐은 맞는 틀에 (미리 긋는 중이면 붙잡아 둠)
+		StrikeLead.at_hit(_answer.bind(e, d, b.cut_hit, to, d.width * b.cut_hit_k, cut_wait(b)))  # 끝 터짐은 맞는 틀에 (미리 긋는 중이면 붙잡아 둠)
 		return ElementStrokeFx.band(f.fx, b.cut, from, to - from, d.length, d.width * b.cut_wide, FxWeightData.tier_of(e, d), false) != null
 	return false
 
@@ -168,6 +168,12 @@ const PULL_GAP := 45.0
 ## 끌려오는 획의 길이 (순수): 겨눈 자리 바로 앞에서 몸까지, 판정 띠 안에서.
 static func pull_reach(from: Vector2, aim: Vector2, target: Vector2, length: float) -> float:
 	return clampf((target - from).dot(aim) - PULL_GAP, length * 0.25, length)
+
+
+## 끝 터짐을 늦추는 초: 붓끝은 빨리 나가 끝에서 느려지니 반이면 거의 끝에 닿는다. 미리 긋는 획은 맞는 틀에 이미 다 그어져 늦추지 않고,
+## 겨눔이 바뀌어 맞는 틀에 새로 긋는 획은 붓끝을 기다린다 (12-29).
+static func cut_wait(b: EliteBrushData) -> float:
+	return 0.0 if StrikeLead._early else b.cut.draw_on * 0.5
 
 
 ## 곧게 긋는 칼인가 (순수): 가로로 쓰는 띠·비스듬한 띠·미는 찌르기는 아님.

@@ -6,18 +6,32 @@ const CELLS := 5
 enum Pose { STEP, NOCK, HALF, FULL, LOOSE }
 
 var d: ArcherRowData
+var shift := PackedFloat32Array()  ## 궁수마다 큰 소품 꼭대기를 비켜 옆으로 옮긴 px
 var shots: Array[PackedFloat32Array] = []  ## 궁수마다 놓는 때 (차례 순)
 
 
 ## times = 차례가 닿는 때.
 func _init(data: ArcherRowData, times: PackedFloat32Array) -> void:
 	d = data
+	shift.resize(d.spots.size())
 	for i in d.spots.size():
 		var own := fposmod(i * 0.618034, 1.0) * d.late
 		var line := PackedFloat32Array()
 		for t in times:
 			line.append(t - d.lead + own)
 		shots.append(line)
+
+
+## 소품(o 기준 칸) 꼭대기에 설 궁수는 옆으로 비켜 선다.
+func clear_tops(props: Array[Rect2], size: Vector2) -> void:
+	for i in d.spots.size():
+		var dx := PropOccluders.side_step(d.spots[i] * size, props, 40.0, size.x - 40.0)
+		shift[i] = dx if dx != INF else 0.0
+
+
+## 궁수 i의 발 자리 (o 기준).
+func foot(i: int, size: Vector2) -> Vector2:
+	return d.spots[i] * size + Vector2(shift[i], 0.0)
 
 
 ## 궁수 i의 [자세(없으면 -1), 제자리에서 옆으로 난 거리(px), 물러나는 중인가].
@@ -51,7 +65,7 @@ func paint(bodies: SetPieceCrowd, shade: SetPieceBatch, u: float, o: Vector2, si
 		var p := pose(i, u)
 		if p[0] < 0:
 			continue
-		var at := o + d.spots[i] * size + Vector2(p[1], 0.0)
+		var at := o + foot(i, size) + Vector2(p[1], 0.0)
 		var sc := bodies.scale[i % bodies.scale.size()]
 		var box := d.crowd.size * sc
 		var here := alpha * minf(2.0 * (1.0 - absf(p[1]) / d.step_far), 1.0)  # 나오고 물러날 때 옅게
@@ -67,5 +81,5 @@ func flying(u: float, o: Vector2, size: Vector2) -> Array:
 			var age := u - shot
 			if age >= 0.0 and age < d.shot_life:
 				var dir := Vector2.from_angle(deg_to_rad(d.aim_deg + 9.0 * sin(i * 2.4)))
-				out.append([o + d.spots[i] * size + d.hand + dir * (110.0 + d.shot_speed * age), dir, minf(age / 0.09, 1.0)])
+				out.append([o + foot(i, size) + d.hand + dir * (110.0 + d.shot_speed * age), dir, minf(age / 0.09, 1.0)])
 	return out
