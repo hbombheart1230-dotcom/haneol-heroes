@@ -162,7 +162,7 @@ static func _begin(hero: Node2D) -> void:
 	if boss == null or hero == null:
 		_places = {}
 		return
-	var ids := _order.map(func(o: Array) -> int: return (o[0] as Enemy).get_instance_id() if is_instance_valid(o[0]) else 0)
+	var ids := _order.map(func(o: Array) -> int: return o[0].get_instance_id() if is_instance_valid(o[0]) else 0)
 	for k: int in _places.keys():
 		if not k in ids:
 			_places.erase(k)
@@ -186,10 +186,12 @@ static func _advance(hero: Node2D, n: int) -> void:
 	while int(_job["i"]) < _order.size() and n > 0:
 		var o: Array = _order[int(_job["i"])]
 		_job["i"] = int(_job["i"]) + 1
-		if not is_instance_valid(o[0]) or (o[0] as Enemy).health.is_dead():
+		if not is_instance_valid(o[0]):
+			continue
+		var e: Enemy = o[0]
+		if e.health.is_dead():
 			continue
 		n -= 1
-		var e: Enemy = o[0]
 		var ask := [DrawnApart.body_of(e), o[1], o[2], float(o[3]) + (d.rank_far if show else 0.0), INF if show or role(e) != 2 else float(o[3])]
 		var q := DrawnApart.place(axis, ask, taken, CommanderFormation._half, d, open_of(e, hero), room)
 		if q == Vector2.INF:
