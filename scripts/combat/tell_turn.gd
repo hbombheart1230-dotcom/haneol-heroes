@@ -56,7 +56,7 @@ static func holds(e: Enemy) -> bool:
 		return true  # 화면 밖이라 아직 못 쏘는 졸병은 차례를 묻지도 적지도 않는다: 안에 있는 적을 기다리게 하지 않게 (12-29 검토)
 	if ShotTurns.takes(e, d):  # 대형 밖에서 쏘는 졸병: 같은 쪽 셋까지 함께, 다음 묶음은 쉼 뒤에
 		var say := ShotTurns.ask(e, p, d, now)
-		if say == ShotTurns.Say.JOIN and _pact(e):
+		if say == ShotTurns.Say.JOIN and (_pact(e) or _wait(e, p, false, 0.0, d, now, true)):  # 면제는 같은 묶음끼리만: 다른 공격과의 간격·예고 수는 그대로 지킨다 (12-29)
 			say = ShotTurns.Say.HOLD
 		if say == ShotTurns.Say.HOLD:
 			ShotTurns.wait(e, now)
@@ -96,7 +96,7 @@ static func _pact(e: Enemy) -> bool:
 	return tells(e.get_tree()).any(func(o: Enemy) -> bool: return is_instance_valid(o) and o != e and o.attack and o.attack.state == EnemyAttack.State.WINDUP and together(o))
 
 
-static func _wait(e: Enemy, p: Player, big: bool, waited: float, d: TellTurnData, now: float) -> bool:
+static func _wait(e: Enemy, p: Player, big: bool, waited: float, d: TellTurnData, now: float, joins := false) -> bool:  # joins = 막 뜬 쏘기 묶음에 드는 중
 	var mode := e.difficulty_mode
 	var chief := CommanderSpacing.spaces(e)
 	if chief:
@@ -109,6 +109,8 @@ static func _wait(e: Enemy, p: Player, big: bool, waited: float, d: TellTurnData
 	for o in tells(e.get_tree()):
 		if o == e or not is_instance_valid(o) or o.attack == null or o.attack.state != EnemyAttack.State.WINDUP:
 			continue
+		if joins and ShotTurns.mate(o):
+			continue  # 함께 쏘는 묶음은 하나로 친다
 		if chief and CommanderSpacing.spaces(o):
 			continue  # 적장끼리는 CommanderTurn
 		var theirs := CommanderSpacing.strike_in(o.attack)
@@ -124,7 +126,7 @@ static func _wait(e: Enemy, p: Player, big: bool, waited: float, d: TellTurnData
 		if theirs > d.at(d.place_left, mode) and not e.attack.is_shoot() and not o.attack.is_shoot() and CommanderTurn.overlaps(e, p, o.attack):
 			return true
 		same += int(o_big == big and not o.data.is_boss)
-	return not long and (same >= d.cap(big, mode) or _senior(e.get_instance_id(), big, now, waited, d))
+	return not long and (same >= d.cap(big, mode) or (not joins and _senior(e.get_instance_id(), big, now, waited, d)))
 
 
 ## 같은 급에서 더 오래 기다린 적이 있나 (지금도 묻고 있는).
