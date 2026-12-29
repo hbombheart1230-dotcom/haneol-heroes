@@ -24,6 +24,9 @@ static var _front := Vector2.ZERO
 static var _dealt := -INF
 static var _dealt_ids: Array = []
 static var _half := Vector2.INF
+## 벌어지는 쪽을 몸마다 새로 세는 간격 (초, 0 = 걸음마다).
+static var part_every := 0.2
+const PART_META := &"part_cache"
 
 
 static func reset() -> void:
@@ -306,6 +309,19 @@ static func settle(e: Enemy) -> Vector2:
 
 ## 다른 적장에게서 벌어지는 쪽 (겹칠수록 셈, 겹치지 않으면 ZERO).
 static func parting(e: Enemy) -> Vector2:
+	if part_every <= 0.0:
+		return _parting_now(e)
+	var now := FightSense.now()
+	var c: Array = e.get_meta(PART_META, [])  # [시각, roster, 값] — 몸마다 엇갈려 (id) 0.2초에 한 번만 새로 셈
+	if c.size() == 3 and c[1] == EnemySteer.roster and now >= float(c[0]) and now - float(c[0]) < part_every:
+		return c[2]
+	var v := _parting_now(e)
+	e.set_meta(PART_META, [now - part_every * 0.25 * float(e._seed_id() % 4), EnemySteer.roster, v])
+	return v
+
+
+## 새로 센 벌어지는 쪽 (겹침이 풀리는 데 0.2초는 걸리므로 몸마다 그 사이는 앞 값; 몸이 나오거나 사라지면 roster가 올라 바로 새로).
+static func _parting_now(e: Enemy) -> Vector2:
 	if BossRanks.on(members):
 		return BossRanks.parting(e) * CommanderSpacing.data().part_push
 	return NearBodies.oval_push(e) * CommanderSpacing.data().part_push
