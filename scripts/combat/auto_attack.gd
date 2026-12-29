@@ -24,6 +24,7 @@ var _ranged_cd: float = 0.0
 var _glyph_i: int = 0
 var _swing_dir: Vector2 = Vector2.DOWN
 var _swing_time: float = 0.0
+var aimed: Node2D  # 이번 근접이 겨눈 적 (없으면 null)
 ## 던지는 중인 탄: 손을 떠나기까지 남은 시간과 방향.
 var _release_left: float = -1.0
 var _release_dir: Vector2 = Vector2.ZERO
@@ -135,6 +136,7 @@ func tick(delta: float, enemy_list: Array) -> void:
 		_hold = 0.0
 		if _melee_cd <= 0.0:
 			keep.commit(player, d, nearest)
+			aimed = nearest
 			_melee(from, to_nearest, enemy_list)
 	elif d.use_ranged and _ranged_cd <= 0.0:
 		if d.use_melee and dist <= d.melee_range * d.engage_mult and _hold < d.engage_hold_max:
@@ -193,6 +195,7 @@ func manual_strike(step: int, ranged: bool, enemy_list: Array = []) -> void:
 		_fire(from, to.normalized() if to.length_squared() > 0.0001 else player.facing, to if nearest else Vector2.ZERO)
 		ranged_step = 0
 	else:
+		aimed = nearest
 		_step_in(to, list, step, nearest != null)
 		_melee(from, to, list, step)
 		player.slow_for(stats().swing_slow_time, stats().swing_move_mult, true)  # 휘두르는 동안 느리게 (M1)

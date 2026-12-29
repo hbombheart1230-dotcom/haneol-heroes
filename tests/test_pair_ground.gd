@@ -44,7 +44,7 @@ func _art(kind: Script) -> Array:
 	return ctx.fx.get_parent().find_children("*", "Node2D", true, false).filter(func(n: Node) -> bool: return n.get_script() == kind)
 
 
-## 판 다섯이 잇달아 (하나 → 둘 → 가장 큰 둘) 한 덩어리로, 모두 친 자리에서 340 안. 모든 자리에 임자가 있고 그 자리는 그 판의 그림 안.
+## 판정의 판 다섯이 잇달아 (하나 → 둘 → 가장 큰 둘) 한 덩어리로, 모두 친 자리에서 340 안. 모든 자리에 임자가 있고 그 자리는 그 판의 그림 안.
 func test_five_plates_in_three_beats_cover_the_ground() -> void:
 	for from: Vector2 in [Vector2.ZERO, Vector2(-130, 50), Vector2(-200, 0), Vector2(0, 260)]:
 		var plates := BrokenGround.plan(270.0, from)
@@ -113,13 +113,13 @@ func test_nothing_without_cracked_ground_and_once_per_ground() -> void:
 	assert_int(_art(GwQuakeGround).size()).is_equal(1)
 	_cast(rb, &"tap", runs)
 	await _run(runs, 20)
-	assert_int(_art(BrokenGroundFx).size()).is_equal(1)  # 부른 땅에 그림이 있다
+	assert_int(_art(GwGroundBurst).size()).is_equal(1)  # 부른 땅에 그림이 있다
 	assert_dict(SynergyBrokenGround.mark(player)).is_empty()
 	await _run(runs, 90)
-	assert_int(_art(BrokenGroundFx).size()).is_equal(0)
+	assert_int(_art(GwGroundBurst).size()).is_equal(0)
 	_cast(rb, &"tap", runs)
 	await _run(runs, 20)
-	assert_int(_art(BrokenGroundFx).size()).is_equal(0)
+	assert_int(_art(GwGroundBurst).size()).is_equal(0)
 
 
 func test_ground_waits_five_seconds_then_closes() -> void:
@@ -277,3 +277,31 @@ func test_the_spreading_ground_does_not_bend() -> void:
 		p.crumbs = 3
 	for one: Array in BrokenGroundFx.seams(plates):
 		assert_bool(one.all(func(s: Vector3) -> bool: return s == Vector3.ZERO)).is_true()
+
+
+## 터지는 흙 (37): 셀 수 있을 만큼 (판마다 둘, 모두 열), 그 판이 때리는 때에. 뿌리는 모두 맞는 땅 안 (갈라진 땅 안이고 친 자리에서 REACH 안). 낮고, 마지막 박자의 두 판에서 하나씩만 높다.
+func test_the_burst_stays_on_the_ground_that_hits() -> void:
+	for from: Vector2 in [Vector2.ZERO, Vector2(-130, 50), Vector2(0, 260)]:
+		for run in 20:
+			var plates := BrokenGround.plan(270.0, from)
+			var got := GwGroundBurst.field_strokes(270.0, from, plates, run)
+			assert_int(got.size()).is_equal(10)
+			var tall := got.filter(func(s: GwGroundBurst.Stroke) -> bool: return s.high > 185.0)
+			assert_int(tall.size()).is_equal(2)
+			assert_object(BrokenGround.owner(plates, tall[0].root)).is_not_same(BrokenGround.owner(plates, tall[1].root))
+			for s: GwGroundBurst.Stroke in tall:
+				assert_bool(BrokenGround.owner(plates, s.root).last).is_true()
+				assert_float(s.high).is_less(GwGroundBurst.HIGH)
+			for s in got:
+				assert_float(s.root.length()).is_less(270.0)
+				assert_float(s.root.distance_to(from)).is_less(BrokenGround.REACH)
+				assert_float(s.when).is_equal(BrokenGround.owner(plates, s.root).when)
+	assert_array(GwGroundBurst.field_strokes(270.0, Vector2(590, 0), BrokenGround.plan(270.0, Vector2(590, 0)), 1)).is_empty()
+
+
+## 획의 뿌리는 땅에 그려진 바로 그 금에 놓인다: 두 셰이더의 칸 셈이 같다.
+func test_the_burst_reads_the_same_cells() -> void:
+	var ground := GwQuakeGround.SHADER.code
+	var burst := GwGroundBurst.SHADER.code
+	for bit: String in ["vec3(0.1031, 0.103, 0.0973)", "a.yzx + 33.33", "seed * vec2(37.7, 17.3)", "0.25 + 0.5 * abs(fract((a.xx + a.yz) * a.zy) * 2.0 - 1.0) + vec2(shift(c.y), 0.0)", "0.12 + 0.76 * fract(sin(vec2(dot(c, vec2(12.9898, 78.233)) + seed * 37.7, dot(c, vec2(39.346, 11.135)) + seed * 17.3)) * 43758.5453)", "0.5 * mod(row, 2.0)", "seed * 19.0", "cell = 86.0"]:
+		assert_bool(ground.contains(bit) and burst.contains(bit)).override_failure_message(bit).is_true()

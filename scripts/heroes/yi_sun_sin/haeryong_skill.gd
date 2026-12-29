@@ -303,9 +303,11 @@ func _fan_cut(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float, dm
 			var dd := YiFinisherFrame.get_default().clean_dragon
 			if look < 1.0:  # 덧타 그림은 모두 beat_end초 안에 끝나게 (번호가 뒤일수록 짧게)
 				dd = dd.duplicate() as InkDragonData
-				var kk := clampf((beat_end - delay) / maxf(dd.sweep_time * (1.0 + dd.body_len) + dd.fade_time, 0.01), 0.3, 1.0)
+				var kk := clampf((beat_end - delay) / maxf(dd.sweep_time + (dd.dry_hold + dd.dry_time if dd.dry_time > 0.0 else dd.sweep_time * dd.body_len + dd.fade_time), 0.01), 0.3, 1.0)
 				dd.sweep_time *= kk
 				dd.fade_time *= kk
+				dd.dry_time *= kk
+				dd.dry_hold *= kk
 			var dr := InkDragonFx.spawn(ctx, dd, center, dir, fan_reach() + ring_edge_px, fan_deg(), vfx_level)
 			YiSwingStroke.brush_node(dr)
 			if dr and look < 1.0:

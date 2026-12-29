@@ -27,7 +27,7 @@ static func chase(e: Enemy, neighbors: Array) -> Vector2:
 		return march
 	if e.formation:  # 대형 구성원: 자기 자리로 (줄 유지는 FormationBrain)
 		return e.formation.steer(e)
-	var gallop := GallopRun.velocity_of(e)  # 기마 돌진 지나가기 (둘레 돌기 대신)
+	var gallop := GallopRun.velocity_of(e)  # 졸병 기마: 달려와 서고, 노려보다 돌진 (37)
 	if gallop != Vector2.INF:
 		return gallop
 	var to_target := e.target.global_position - e.global_position
@@ -146,7 +146,10 @@ static func busy(e: Enemy) -> Vector2:
 	var back := BossCage.back_off(e)  # 방패 우리: 제 우리에 들지 않게 예고 앞머리에 뒤로 물러섬 (29)
 	if back != Vector2.ZERO:
 		return back
-	var gallop := GallopRun.busy_velocity(e)  # 기마: 예고 동안 통로로 모아 달림, 돌진 뒤 넘쳐 나감
+	var ride := RiderStance.busy_velocity(e) if e.data and e.data.stance else Vector2.INF  # 기마 중장: 돌진 예고는 제자리에서, 달린 뒤 버티고 돌아선다 (37)
+	if ride != Vector2.INF:
+		return ride
+	var gallop := GallopRun.busy_velocity(e)  # 졸병 기마: 같은 짜임
 	if gallop != Vector2.INF:
 		return gallop
 	if a and a.state == EnemyAttack.State.WINDUP and a.slam_leap and a.windup_left() <= Enemy.AI.slam_leap_time:

@@ -80,8 +80,21 @@ func test_shade_stands_clear_of_the_hero_and_picks_the_strongest() -> void:
 	assert_float((p[0] as Vector2).distance_to(Vector2(300, 0))).is_greater_equal(HeroShade.GAP - 0.01)
 	assert_object(p[1]).is_null()
 	assert_float(HeroShade.STRONG_K).is_greater(1.0)
-	var total := HeroShade.APPEAR + HeroShade.RUN + HeroShade.BREATH + HeroShade.CUT + HeroShade.FADE
+	var total := HeroShade.APPEAR + HeroShade.RUN + HeroShade.BREATH + HeroShade.CUT
 	assert_float(total).is_between(0.7, 0.9)
+	assert_float(HeroShade.FADE).is_less(HeroShade.CUT)  # 베는 동작 안에서 옅어진다
+	var near := Vector2(70, 0)  # 몸 그림만 APART까지 더 떨어진다. 이미 멀면 그대로
+	assert_vector(near + HeroShade.apart(near, Vector2.ZERO, Vector2.RIGHT)).is_equal_approx(Vector2(HeroShade.APART, 0), Vector2.ONE * 0.01)
+	assert_vector(HeroShade.apart(Vector2(300, 0), Vector2.ZERO, Vector2.RIGHT)).is_equal(Vector2.ZERO)
+	assert_vector(HeroShade.apart(Vector2.ZERO, Vector2.ZERO, Vector2.RIGHT)).is_equal(Vector2(-HeroShade.SHIFT, 0))  # 겹쳐 서면 달려온 쪽으로
+
+
+## 분신의 획이 말없이 안 그려지던 일이 다시 없게: 그리는 데 드는 붓 그림과 시간 값이 정본 자료에 있다.
+func test_shade_slash_has_its_brush() -> void:
+	var dash := (load("res://data/heroes/yi_sun_sin.tres") as HeroData).kit.dash as PadoSkill
+	assert_object(dash.vfx_impact).is_not_null()
+	assert_object(dash.vfx_impact.strip).is_not_null()
+	assert_object(YiFinisherFrame.get_default().swing_hit).is_not_null()
 
 
 func test_trail_form_gives_the_dash_a_shade() -> void:

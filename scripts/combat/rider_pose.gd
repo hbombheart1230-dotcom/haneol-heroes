@@ -11,13 +11,21 @@ const LYING := ["hit", "down", "fly"]
 ## after = 끝을 지나 버티기 시작한 뒤 초 (도중에 끊기면 그 자세에서 버틴다).
 static func at(d: RiderFxData, ready: float, gone: float, after: float) -> float:
 	if gone < 0.0:
-		var k := smoothstep(0.0, 0.45, ready)
-		return lerpf(maxf(d.pose.x - 0.17, 0.0), d.pose.x, k)
+		var k := smoothstep(0.0, d.paw_span.x, ready)
+		return lerpf(maxf(d.pose.x - 0.17, 0.0), d.pose.x, k) - d.paw_swing * paw(d, ready)
 	var stride := lerpf(d.pose.y, d.pose.z, clampf(gone, 0.0, 1.0))
 	if after <= 0.0:
 		return stride
 	var b := clampf(after / maxf(d.brake, 0.01), 0.0, 1.0)
 	return lerpf(stride, d.pose.w, 1.0 - (1.0 - b) * (1.0 - b))
+
+
+## 앞발 긁기 (순수): 0 = 모은 자세, 1 = 앞발을 내밀었다. 천천히 내밀고 확 긁어 당긴다. 긁는 때 밖이면 0 (마지막은 멎는다).
+static func paw(d: RiderFxData, ready: float) -> float:
+	if d.paws <= 0 or ready <= d.paw_span.x or ready >= d.paw_span.y:
+		return 0.0
+	var f := fposmod((ready - d.paw_span.x) / (d.paw_span.y - d.paw_span.x) * d.paws, 1.0)
+	return smoothstep(0.0, 0.55, f) * (1.0 - smoothstep(0.6, 0.85, f))
 
 
 ## 달리기 동작 한 바퀴의 초: 3D 동작은 구운 시트의 길이로 늘려 쓴다 (EnemySprite3D.durations → ClipSlicer).
@@ -44,7 +52,10 @@ static func drive(e: Enemy, rig: Node, anim: String, face: Vector2) -> bool:
 	fx.pin(d.pose.w)
 	fx.measure()
 	if fx.run != RiderFx.Run.GOING and fx.after > d.brake:  # 버틴 뒤에는 선 자세로 숨을 고른다 (제자리 달리기 없게)
-		rig.play_body("idle", false, -1.0, 1.0)
+		if e.velocity.length() > EnemyMotionData.get_default().idle_below:  # 버틴 뒤 돌아서는 걸음 (RiderStance)
+			rig.play_body("run", false, -1.0, EnemySprite3D.run_rate(e, rig.data))
+		else:
+			rig.play_body("idle", false, -1.0, 1.0)
 	else:
 		rig.play_body("run", false, at(d, 1.0, fx.gone, fx.after) * loop(e.data), 1.0)
 	return true

@@ -1,11 +1,11 @@
 class_name EnemyToneData
 extends Resource
 ## 무대 색 맞추기 (12-14 묵포공 '다 반만 빼기' + Codex 손질): 원래 그림 색이 먹 그림 무대와 따로 노는 적의 몸 색을
-## 셰이더에서 고친다 (shaders/enemy_tone.gdshaderinc, 실시간 3D·구운 그림 모두). 텍스처 원본은 그대로.
+## 셰이더에서 고친다 (shaders/enemy_tone.gdshaderinc, 실시간 3D·구운 그림 모두). 이 자료는 텍스처를 바꾸지 않는다.
 ## EnemyData.tone에 넣은 적만 켜진다. 빨강(예고 전용)·금색(무력화 전용)은 쓰지 않는다.
 
-## 몸 채도 배율 (1 = 그대로, 0 = 먹 단색).
-@export_range(0.0, 1.0) var saturation: float = 1.0
+## 몸 채도 배율 (1 = 그대로, 0 = 먹 단색, 1 위 = 더 짙게: 3D 적은 EnemyData.sat_override를 받지 않는다).
+@export_range(0.0, 1.6) var saturation: float = 1.0
 ## 붉은 천(붉은 정도가 높은 곳)을 바꿀 색과 비율. 몸의 빨강을 없애는 데 쓴다.
 @export var cloth_color: Color = Color(0.2, 0.2, 0.2)
 @export_range(0.0, 1.0) var cloth_mix: float = 0.0

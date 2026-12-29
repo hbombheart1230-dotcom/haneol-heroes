@@ -105,11 +105,10 @@ func lunge_u(q: float) -> float:
 func _gathered(i: int, way: PackedVector2Array) -> PackedVector2Array:
 	var q := gather_q()
 	var m := smoothstep(0.0, braid.merge_at, q)
-	var from := 0.45 * clampf((_t - hit_at) / maxf(braid.bite_stay + braid.split, 0.001), 0.0, 1.0)
 	var loose := swing() * (1.0 - smoothstep(0.45, 0.95, q))
 	for k in way.size():
 		var v := float(k) / (way.size() - 1)
-		var u := lerpf(from, lunge_u(q), v)
+		var u := lerpf(0.0, lunge_u(q), v)
 		var off := line_way(u).orthogonal() * -loose * sin(weave(i, v)) * smoothstep(0.0, 0.2, v) * smoothstep(0.0, 0.25, 1.0 - v)
 		way[k] = way[k].lerp(line_at(u) + off, m)
 	return way
@@ -119,9 +118,9 @@ func weave(i: int, v: float) -> float:
 	return TAU * (braid.bite_weave * (1.0 - v) + float(i) / n)
 
 
-## t초의 절대 z: 도는 첫 동안은 skill_art_z(바닥 위·적과 영웅 밑). 예전엔 -1이라 바닥 그림 밑으로 몸이 묻혔다.
+## t초의 절대 z: 도는 첫 동안과 문 뒤(settled)는 skill_art_z(바닥 위·적과 영웅 밑). 예전엔 -1이라 바닥 그림 밑으로 몸이 묻혔다.
 func layer_z(t: float) -> int:
-	if t < braid.behind_s:
+	if t < braid.behind_s or t >= settled():
 		return Feedback.instance.feel.skill_art_z if Feedback.instance else 0
 	return 5
 
@@ -129,21 +128,20 @@ func layer_z(t: float) -> int:
 func _process(delta: float) -> void:
 	super(delta)
 	z_index = layer_z(_t)  # 12-28: 영웅 둘레를 도는 첫 동안은 바닥 위·사람 밑 (몸을 덮지 않게), 앞으로 빠져나가면 기술 층
-	if material is ShaderMaterial:  # 비늘을 되짚어 놓아 그림 가로 자리로는 꼬리를 모른다: 마름 대신 꼬리를 실제로 걷는다
-		var split := braid.burst_time - braid.burst_hold if burst_px > 0.0 else braid.split
-		(material as ShaderMaterial).set_shader_parameter("erode", clampf((_t - life() + split) / maxf(split, 0.001), 0.0, 1.0))  # 끝은 머리와 목이 같이 갈라진다
+	if material is ShaderMaterial:  # 비늘을 되짚어 놓아 그림 가로 자리로는 꼬리를 모른다: 자리마다 마름(dry_look)만 쓴다
 		(material as ShaderMaterial).set_shader_parameter("tail_dry", 0.0)
+	if _over and _over.z_index != OVER_AFTER_Z and _t >= (last_bite() + braid.over_after if line.is_empty() else hit_at + braid.bite_over.y):
+		_over.z_index = OVER_AFTER_Z  # 문 뒤 머리: 적 위, 붉은 예고보다는 아래
+	dry_look()  # 머리부터 꼬리로 마른다
 
 
 ## i째 머리가 지금 적 위에 있는가 (무는 순간 앞뒤만).
 func over(i: int, t: float) -> bool:
+	if t >= settled() and burst_px <= 0.0:  # 몸이 적 아래로 내려가도 머리는 다 마를 때까지 위에
+		return t < head_gone()
 	if not line.is_empty():
 		return t >= hit_at - braid.bite_over.x and t < hit_at + braid.bite_over.y
 	return t >= show_at(i) - braid.over_before and t < show_at(i) + braid.over_after
-
-
-func _col() -> Color:
-	return data.tint
 
 
 ## 마리마다 색표를 셰이더에 (가닥 1~3; 첫째는 그림 그대로). 재질을 못 얻으면 (붓 그림 끔) 색은 그대로.
@@ -182,7 +180,7 @@ func last_biter(beats: int) -> int:
 func life() -> float:
 	if not line.is_empty():
 		return hit_at + braid.bite_stay + braid.split
-	return last_bite() + (braid.burst_time if burst_px > 0.0 else braid.gone) + tail_wait
+	return last_bite() + (braid.burst_time + braid.burst_stay if burst_px > 0.0 else braid.gone) + tail_wait
 
 
 func last_bite() -> float:
@@ -223,18 +221,24 @@ func strand_p(i: int, t: float) -> float:
 	return e + braid.lunge * lerpf(q * q * q, q, braid.lunge_k)
 
 
-## 꼬리의 때: 모인 뒤에는 더 안 걷히고, 무는 용은 모이라는 말이 올 때까지(tail_wait) 걷기를 미룬다 (한 틀 당겨졌다 되돌아오지 않게).
+## 마르기 시작하는 때: 사라지기 split초 전 (부서지는 용은 burst_dry초 전, 문 뒤에).
+func dry_from() -> float:
+	return maxf(life() - braid.burst_dry, last_bite()) if burst_px > 0.0 else life() - braid.split
+
+
+## 몸이 적과 영웅 아래로 내려가는 때: 문 순간 (꼬리가 안 걷히니 영웅을 오래 덮지 않게). 터져 나가는 용은 머리가 다 마른 뒤.
+func settled() -> float:
+	return head_gone() if burst_px > 0.0 else dry_from() - braid.bite_stay
+
+
+## 꼬리의 때: 문 뒤에는 그은 자리에 머문다 (머리 쪽에서만 마르게).
 func tail_t() -> float:
-	return minf(_t, last_bite() if not line.is_empty() else maxf(last_bite(), _t - tail_wait))
+	return minf(_t, last_bite())
 
 
-## t초에 i째 꼬리가 있는 길 (머리 h). 꼬리는 모두 한 자리에서 같이 따라오고, 문 뒤 빨리 걷히되 목은 남는다.
+## t초에 i째 꼬리가 있는 길 (머리 h). 꼬리는 모두 한 자리에서 같이 따라온다.
 func tail_p(i: int, h: float, t: float) -> float:
-	var tail := clampf((t - braid.late * (n - 1)) / data.sweep_time - braid.body_len, 0.0, maxf(h - braid.keep_len, 0.0))
-	if burst_px > 0.0:  # 꼬리가 앞으로 딸려 가며 몸째 터진다
-		return lerpf(tail, maxf(tail, h - braid.burst_keep), clampf((t - last_bite()) / maxf(braid.burst_time, 0.001), 0.0, 1.0))
-	var neck := maxf(h - head_px().x * braid.neck_k / run_px(), 0.0)
-	return lerpf(tail, maxf(tail, neck), clampf((t - last_bite()) / maxf(braid.gone - braid.split, 0.001), 0.0, 1.0))
+	return clampf((t - braid.late * (n - 1)) / data.sweep_time - braid.body_len, 0.0, maxf(h - braid.keep_len, 0.0))
 
 
 ## 부서지는 용: i째 용의 몸 자리 v(꼬리 0 ~ 머리 1)가 문 뒤 바깥으로 나간 거리(px). 빨리 튀고 끝에서 느려진다.
@@ -265,18 +269,16 @@ func _path(i: int, from: float, to: float, segs: int, h: float) -> PackedVector2
 	var tall := head_px().y
 	var amp_out := minf(tall * braid.lane_k * 0.5 * (n - 1), reach * braid.spread_k * 0.5)  # 12-28: 반지름으로 벌어지는 폭은 닿는 끝의 spread_k 안 (안쪽 머리가 영웅 얼굴·뒤로 안 감)  # 무는 순간: 머리들이 나란히, 맨 바깥은 닿는 끝을 조금 넘어
 	var out := reach + tall * braid.out_k - amp_out + amp_out * sin(YiBraidData.at(braid.ang, n, i))
-	var rise := maxf(data.rise, 0.001)
 	var part := maxf(braid.part, 0.001)
-	var from_part := end_of(i) - part
 	var at := PackedVector2Array()
 	for k in segs + 1:
 		var p := lerpf(from, to, float(k) / maxi(segs, 1))
-		var up := smoothstep(0.0, 1.0, p / rise)
+		var up := smoothstep(0.0, 1.0, p / maxf(data.rise, 0.001))
 		var sway := maxf(up, braid.start_sway)  # 처음부터 마리끼리 맞은편에서 갈라진다 (둘 180도, 셋 120도, 넷 90도)
 		var near := lerpf(braid.tight, 1.0, smoothstep(0.0, 1.0, (h - p) / braid.tight_len))
 		if join > 0.0:
 			near *= smoothstep(0.0, 1.0, (p - from) / join)
-		var rad := lerpf(lerpf(low, r, up) + amp * sway * near * sin(wind(i, p)), out, smoothstep(0.0, 1.0, (p - from_part) / part))
+		var rad := lerpf(lerpf(low, r, up) + amp * sway * near * sin(wind(i, p)), out, smoothstep(0.0, 1.0, (p - end_of(i) + part) / part))
 		at.append(Vector2.from_angle(dir.angle() + side * lerpf(-half, half, p)) * rad)
 	return at
 
@@ -292,7 +294,6 @@ func point(p: float) -> Vector2:
 
 
 func _draw() -> void:
-	var col := _col()
 	var pts := PackedVector2Array()
 	var uvs := PackedVector2Array()
 	var cols := PackedColorArray()
@@ -330,8 +331,7 @@ func _draw() -> void:
 			uvs.append(Vector2(u, float(i) + 0.01))  # y의 정수 몫 = 가닥 번호 (셰이더 strands)
 			uvs.append(Vector2(u, float(i) + 0.99))
 			var front := lerpf(cos(wind(i, p)), cos(weave(i, v)), m) * 0.5 + 0.5
-			var c := col * lerpf(lerpf(braid.shade, 1.0, front), 1.0, smoothstep(0.5, 0.95, q))
-			c.a = col.a
+			var c := inked(Color(data.tint * lerpf(lerpf(braid.shade, 1.0, front), 1.0, smoothstep(0.5, 0.95, q)), data.tint.a), ink_left(v))
 			cols.append(c)
 			cols.append(c)
 			if k > 0:  # 깊이(위) + 꼭짓점 번호(아래)를 한 수에 담아 정렬
@@ -353,7 +353,7 @@ func _heads(on: Node2D, up: bool) -> void:
 	for k in n:
 		var i := k if line.is_empty() else n - 1 - k  # 모일 때는 앞장선 머리 하나가 맨 위에 남는다
 		if over(i, _t) == up:
-			_head(on, i, _col())
+			_head(on, i, data.tint)
 
 
 ## i째 머리가 보는 쪽(라디안): 가는 동안은 길의 방향, 물 때는 모두의 앞에서 부채처럼 벌어진 쪽 (바깥 머리는 바깥, 안쪽은 안쪽).
@@ -385,16 +385,14 @@ func _head(on: Node2D, i: int, col: Color) -> void:
 		turn = lerp_angle(turn, line_way(lunge_u(q)).angle(), m)
 		s = s.lerp(data.head_size * braid.bite_head, smoothstep(0.2, 1.0, q)) if i == 0 else s * lerpf(1.0, 0.6, m)
 	on.draw_set_transform(at, turn - data.head_angle * side, Vector2(braid.head_x[i % 4], side * braid.head_y[i % 4]))
-	if data.head_rim.a > 0.0:
-		var o := s * data.head_rim_size
-		on.draw_texture_rect(data.head_tex, Rect2(Vector2(-s.x * data.head_neck - (o.x - s.x) * 0.5, -o.y * 0.5), o), false,
-			Color(data.head_rim, data.head_rim.a * col.a))
-	if i == 0 or material == null:
-		on.draw_texture_rect(data.head_tex, Rect2(Vector2(-s.x * data.head_neck, -s.y * 0.5), s), false, col)
-	else:  # 둘째부터는 색표 가닥 번호를 UV에 실어 같은 그림에 다른 색 (셰이더 strands)
+	var same := i == 0 or material == null
+	_head_art(on, s, col, same)
+	if not same:  # 둘째부터는 색표 가닥 번호를 UV에 실어 같은 그림에 다른 색 (셰이더 strands)
 		var r := Rect2(Vector2(-s.x * data.head_neck, -s.y * 0.5), s)
+		var neck := inked(col, head_left(0.0))
+		var nose := inked(col, head_left(1.0))
 		var pts := quad(r)  # 위 draw_set_transform이 이미 걸려 있다: 모서리를 또 곱하면 머리가 두 배로 밀려 목에서 떨어진다 (12-28)
 		var uvs := PackedVector2Array([Vector2(0, i + 0.01), Vector2(1, i + 0.01), Vector2(1, i + 0.99), Vector2(0, i + 0.99)])
-		RenderingServer.canvas_item_add_triangle_array(on.get_canvas_item(), PackedInt32Array([0, 1, 2, 0, 2, 3]), pts, PackedColorArray([col, col, col, col]), uvs, PackedInt32Array(),
+		RenderingServer.canvas_item_add_triangle_array(on.get_canvas_item(), PackedInt32Array([0, 1, 2, 0, 2, 3]), pts, PackedColorArray([neck, nose, nose, neck]), uvs, PackedInt32Array(),
 			PackedFloat32Array(), data.head_tex.get_rid())
 	on.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

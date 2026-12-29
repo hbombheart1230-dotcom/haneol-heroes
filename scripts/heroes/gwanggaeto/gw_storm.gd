@@ -80,7 +80,7 @@ static func warm(parent: Node) -> void:
 	GwQuakeGround.warm(parent)  # 정복자의 땅도 같이
 	DeepSealFx.warm(parent)
 	ConquerorSealFx.warm(parent)
-	BrokenGroundFx.warm(parent)
+	BrokenGroundFx.warm(parent); GwGroundBurst.warm(parent)
 
 
 ## 싸움이 비고 패가 열렸다 (CastLife.settle): 이미 꽂힌 벼락은 멈춘 화면에 얼어붙지 않고 마저 꺼진다.
@@ -310,11 +310,11 @@ func path_ember(a: Vector2, b: Vector2, time: float) -> void:
 	_live.put(_last_run[0] if _last_run else _along(a, b), _now, FALL, _last_run[1] % GwStormMesh.RUNS if _last_run else 0, 5.0, 2.0, FALL + time)
 
 
-## 2: 그 획이 뒤에서 앞으로 달려와 (GATHER초, 갈수록 빠르고 굵게) to의 몸을 꿰고 박힌다. 박힌 채 0.15초 희게, 그 뒤 앞으로 빨려 들며 꺼진다.
+## 2: 그 획이 뒤에서 앞으로 달려와 (GATHER초, 갈수록 빠르고 굵게) to의 몸을 꿰고 박힌다. 박힌 채 0.22초 희게, 그 뒤 앞으로 빨려 들며 꺼진다.
 func path_lance(a: Vector2, to: Vector2) -> void:
 	var way := (to - a).normalized() if a.distance_to(to) > 1.0 else Vector2.RIGHT
 	var from := to - way * maxf(a.distance_to(to), LANCE_MIN)
-	_live_top.put(_along(from, to + way * 80.0), _now, 0.0, _last_run[1] % GwStormMesh.RUNS if _last_run else 0, 7.0, 0.0, GATHER + 0.26)
+	_live_top.put(_along(from, to + way * 80.0), _now, 0.0, _last_run[1] % GwStormMesh.RUNS if _last_run else 0, 7.0, 0.0, GATHER + 0.33)
 
 
 ## 3: 박히는 순간 그 발밑이 크게 갈라지며 전기가 땅을 기며 흩어진다. over = 벼락이 몸을 꿰고 머리 위로 터져 나간다 (꽂히는 벼락만: 짝 '벼락 길'은 그대로).
@@ -332,11 +332,11 @@ func path_plant(to: Vector2, r: float = 80.0, over: bool = false) -> void:
 func _overhead(from: Vector2) -> void:
 	var side := 1.0 if VfxRng.f() < 0.5 else -1.0
 	var up := Vector2.UP.rotated(side * VfxRng.range_f(0.12, 0.34)) * VfxRng.range_f(165.0, 190.0)
-	_live_top.put(_along(from, from + up), _now, 0.0, VfxRng.range_i(GwStormMesh.LINKS.x, GwStormMesh.LINKS.y), 6.0, 6.0, 0.3)
+	_live_top.put(_along(from, from + up), _now, 0.0, VfxRng.range_i(GwStormMesh.LINKS.x, GwStormMesh.LINKS.y), 6.0, 6.0, 0.36)
 	for limb in LIMBS:
 		side = -side
 		var at := from + up * limb.x
-		_arcs.put(_along(at, at + up.normalized().rotated(side * VfxRng.range_f(0.55, 1.1)) * limb.y * VfxRng.range_f(0.8, 1.2)), _now, -0.03, _pick(&"arc"), 3.0, VfxRng.f(), 0.12)  # 줄기가 뻗은 뒤에 갈라지고 함께 꺼진다
+		_arcs.put(_along(at, at + up.normalized().rotated(side * VfxRng.range_f(0.55, 1.1)) * limb.y * VfxRng.range_f(0.8, 1.2)), _now, -0.03, _pick(&"arc"), 3.0, VfxRng.f(), 0.18)  # 줄기가 뻗은 뒤에 갈라지고 함께 꺼진다
 
 
 ## 튀는 벼락 (낙뢰 변형) 1: 적에게서 옆 적으로 번갯줄 하나가 발밑으로 달려가고, 가는 불씨로 남는다. 반환: 그림 벌 (번쩍일 때 같은 획).
@@ -346,11 +346,11 @@ func web_link(a: Vector2, b: Vector2) -> int:
 	return set_no
 
 
-## 2: 이어진 그 줄들이 함께 한 번 번쩍인다 (몸 위로 0.1초만).
+## 2: 이어진 그 줄들이 함께 한 번 번쩍인다 (몸 위로 0.16초만).
 func web_flash(a: Vector2, b: Vector2, set_no: int) -> void:
 	var xf := _along(a + Vector2(0, -26), b + Vector2(0, -26), 1.0)
-	_live_top.put(xf, _now, 0.03, set_no, 6.0, 6.0, 0.3)
-	_live.put(_along(a, b, 1.0), _now, 0.03, set_no, 6.0, 2.0, 0.3)  # 몸 위의 것이 걷힌 뒤 바닥에서 꺼진다
+	_live_top.put(xf, _now, 0.03, set_no, 6.0, 6.0, 0.36)
+	_live.put(_along(a, b, 1.0), _now, 0.03, set_no, 6.0, 2.0, 0.36)  # 몸 위의 것이 걷힌 뒤 바닥에서 꺼진다
 
 
 ## 감전 지대에서 i번째로 튀는 자리 (반경 1 원 안, 시험).

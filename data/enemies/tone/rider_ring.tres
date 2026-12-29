@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="EnemyToneData" format=3]
+
+; 고리 기마(졸병, 구운 시트): 어두운 쪽만 덜 눌리게 (12-29)
+[ext_resource type="Script" path="res://scripts/data/enemy_tone_data.gd" id="1_tone"]
+
+[resource]
+script = ExtResource("1_tone")
+saturation = 1.25
+highlight = 0.04
+lift = 0.02

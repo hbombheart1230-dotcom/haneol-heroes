@@ -115,20 +115,21 @@ func test_body_cues_change_only_in_no_floor_mode() -> void:
 	assert_float(d.flash_time_for(2, ai.strike_flash_time)).is_equal(d.flash_time)  # ③ 더 일찍
 	assert_float(d.shake_px_for(2, ai.windup_shake_px)).is_equal(d.shake_px)  # ③ 더 세게
 	assert_float(d.shake_px_for(2, 0.0)).is_equal(0.0)  # 떨림을 끈 데이터면 그대로 끔
-	assert_str(String(d.windup_sfx_for(HEAVY.attack, 2))).is_equal("tell_slam")  # ② SLAM은 새 소리 (북잡이 북과 겹치지 않게)
+	assert_str(String(d.windup_sfx_for(HEAVY.attack, 2))).is_empty()  # ② 종류별 예고 소리는 없앴다 (사용자 37)
 
 
-## ② 종류별 소리는 모두 지금 있는 소리 (소리 묶음에 있는 이름), 공격에 정한 소리가 있으면 그것.
-func test_kind_sounds_exist_and_own_sound_wins() -> void:
-	var d := _rec()
-	var bank := FileAccess.get_file_as_string("res://data/audio/sfx_bank.tres")
-	for k in d.kind_sfx:
-		assert_bool(bank.contains('&"%s": [' % String(d.kind_sfx[k]))).override_failure_message(String(d.kind_sfx[k])).is_true()
-	for k in EnemyAttackData.Kind.size():
-		assert_bool(d.kind_sfx.has(k)).is_true()
-	var own := HEAVY.attack.duplicate() as EnemyAttackData
-	own.windup_sfx = &"e_gun_windup"
-	assert_str(String(d.windup_sfx_for(own, 2))).is_empty()  # 정한 소리는 지금 규칙(play_sfx)이 낸다
+## ② 지옥은 치기 전 소리가 없다 (사용자 37 "예고 소리 빼"). 공격에 따로 정한 소리(총 장전)는 나고, 보통·어려움은 예고음 하나 그대로.
+func test_hell_tells_are_silent_unless_the_attack_has_its_own() -> void:
+	assert_dict(TellShowData.get_default().kind_sfx).is_empty()
+	for kind: int in EnemyAttackData.Kind.values():
+		var d := EnemyAttackData.new()
+		d.kind = kind
+		for level in [0, 1]:
+			assert_str(String(EnemyActions.windup_sound(d, level))).is_equal("e_windup")
+		assert_str(String(EnemyActions.windup_sound(d, 2))).override_failure_message(str(kind)).is_empty()
+		d.windup_sfx = &"e_gun_windup"
+		for level in 3:
+			assert_str(String(EnemyActions.windup_sound(d, level))).is_equal("e_gun_windup")
 
 
 ## ⑤ 가에서도 바닥 예고를 남기는 규칙: 일제 사격·짧은 예고·사격·큰 충격파·당기기·묶기·대장군 충격파.
