@@ -152,11 +152,9 @@ static func clean(m: Node) -> void:
 	var late := func() -> void:  # 그 칸에 막 생긴 글도 그려지기 전에
 		if is_instance_valid(m) and m.is_inside_tree():
 			hush(m)
-	var probe := OS.get_environment("HH_SHOT_LATE")  # 시험용: none = 안 이음, leak = 안 풂
-	if probe != "none":
-		RenderingServer.frame_pre_draw.connect(late)
-		if probe != "leak":  # 엔진 쪽 신호에 이어진 채 꺼지면 스크립트가 먼저 사라져 죽는다 (종료코드 134)
-			m.tree_exiting.connect(func() -> void: RenderingServer.frame_pre_draw.disconnect(late), CONNECT_ONE_SHOT)
+	RenderingServer.frame_pre_draw.connect(late)
+	# 풀지 않으면 꺼질 때 스크립트가 먼저 사라져 죽는다 (종료코드 134, 12-29 견줌)
+	m.tree_exiting.connect(func() -> void: RenderingServer.frame_pre_draw.disconnect(late), CONNECT_ONE_SHOT)
 	print("[promo] clean zoom %s" % (str(cam.zoom) if cam else "-"))
 
 
