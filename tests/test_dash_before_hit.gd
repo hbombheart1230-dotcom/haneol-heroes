@@ -133,3 +133,71 @@ func test_veil_lets_go_when_the_second_blow_is_forgiven() -> void:
 	assert_float(cue.veil_now()).is_equal(0.0)
 	cue.free()
 	GameTime.film_ms = -1
+
+
+## 맞을 참이 아니면 예전처럼 박힘이 다 끝난 뒤에 나간다 (타격감). 맞을 참이라 먼저 나가면 봐주기가 아니라 제때 피한 것, 칸은 한 번.
+func test_the_held_dash_waits_for_the_bite_unless_a_blow_lands() -> void:
+	var gifts := [0]
+	player.late.forgiven.connect(func(_i: Dictionary) -> void: gifts[0] += 1)
+	player.bite.start(BladeBiteData.new(), 0.08)
+	assert_bool(player.request_dash(Vector2.UP)).is_true()
+	var full := player.dash.charges
+	for i in 4:
+		player.bite.tick(DT)
+		player.apply_contact_damage(DT, 0)
+		assert_bool(player.is_dashing()).is_false()
+		assert_int(player.dash.charges).is_equal(full)
+	player.bite.tick(DT)
+	assert_bool(player.is_dashing()).is_true()
+	assert_int(player.dash.charges).is_equal(full - 1)
+	assert_int(evades).is_equal(0)
+	before_test()
+	player.late.forgiven.connect(func(_i: Dictionary) -> void: gifts[0] += 1)
+	player.bite.start(BladeBiteData.new(), 0.08)
+	player.request_dash(Vector2.UP)
+	player.bite.tick(DT)
+	assert_int(EnemyAttackPhase.land(_aimed(), player)).is_equal(EnemyAttack.Result.EVADED)
+	for i in 6:
+		player.bite.tick(DT)
+		_tick()
+	assert_int(player.dash.charges).is_equal(full - 1)
+	assert_int(evades).is_equal(1)
+	assert_int(gifts[0]).is_equal(0)
+
+
+## 봐준 뒤 0.3초는 이어진 회피도 화면 번쩍을 뺀다. 봐준 적이 없으면 그대로.
+func test_no_flash_right_after_forgiveness() -> void:
+	assert_bool(player.late.hushed()).is_false()
+	EnemyAttackPhase.land(_aimed(), player)
+	assert_bool(player.late.hushed()).is_false()
+	_tick()
+	player.request_dash(Vector2.UP)
+	assert_bool(player.late.hushed()).is_true()
+	_t += 0.25
+	assert_bool(player.late.hushed()).is_true()
+	_t += 0.1
+	assert_bool(player.late.hushed()).is_false()
+
+
+class FakeMain extends Node:
+	var player: Player
+	var offer_wait := false
+
+
+## 죽는 한 대를 쥔 동안에는 패를 열지 않고 기다린다 (패를 고르고 나서 쓰러지지 않게).
+func test_cards_wait_for_a_held_death() -> void:
+	SceneBeat.reset()
+	var m: FakeMain = auto_free(FakeMain.new())
+	m.player = player
+	add_child(m)
+	assert_bool(RunOffers.falling(m)).is_false()
+	player.health.current = 1
+	EnemyAttackPhase.land(_aimed(), player)
+	assert_bool(player.is_dead()).is_false()
+	RunOffers.offer_after_beat(m)
+	RunOffers.poll_beat(m)
+	assert_bool(m.offer_wait).is_true()
+	for i in 8:
+		_tick()
+	assert_bool(player.is_dead()).is_true()
+	assert_bool(RunOffers.falling(m)).is_false()

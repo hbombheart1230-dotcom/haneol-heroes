@@ -138,7 +138,7 @@ func _on_damaged(_e: Node, _t: int, _amount: int, _inc: int, _mult: float, appli
 	if _pending.is_empty():
 		_flush.call_deferred()
 	var p: Player = MetaRef.valid(_main.player) as Player if is_instance_valid(_main) else null
-	_pending.append([applied, p.dash.charges if p and p.dash else -1])
+	_pending.append([applied, p.dash.charges if p and p.dash else -1, HitRecord.real_cell()])
 
 
 ## 내닫기 줄 (HitRecordDash): 쓴 그 순간에 바로 적는다 (맞음 줄처럼 원인을 기다릴 것이 없음). 화면 꼬리표(recorded)는 안 냄.
@@ -151,6 +151,7 @@ func _on_dash(_dir: Vector2) -> void:
 	var lv: int = _main.progress.level if _main.progress else 0
 	var h := HitRecordDash.row(p, now, _wave(), lv, _enemies())
 	h["zone"] = pos.zone(_main)
+	h["real"] = HitRecord.real_cell()
 	lines.append(HitRecord.line(h))
 	_dirty = true
 
@@ -207,6 +208,7 @@ func _flush() -> void:
 	var lv: int = _main.progress.level if _main.progress else 0
 	for pa: Array in _pending:
 		var h := record.hit(p, pa[0], p.hit_log.final_cause, MetaRef.valid(p.hit_log.src), now, _wave(), lv, view_rect(), _enemies(), pa[1])
+		h["real"] = pa[2]
 		_hits += 1
 		if more:
 			more.last_hit = h

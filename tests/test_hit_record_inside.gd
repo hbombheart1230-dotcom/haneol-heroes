@@ -130,8 +130,8 @@ func test_reads_only() -> void:
 	assert_bool(e.attack._evaded).is_false()
 
 
-## insides 글이 줄의 칸 수를 깨지 않는다 (뒤는 ang·x·y·zone·note 빈칸).
+## insides 글이 줄의 칸 수를 깨지 않는다 (뒤는 ang·x·y·zone·note·real 빈칸).
 func test_line_stays_whole() -> void:
 	var l := HitRecord.line({"row": "dash", "insides": HitRecordInside.cell(_p, [_foe(Vector2(0, -200), EnemyAttackData.Kind.CHARGE, Vector2.DOWN)])})
 	assert_int(l.split(",").size()).is_equal(HitRecord.COLUMNS.size())
-	assert_bool(l.ends_with(",jurchen_soldier:charge:1:0:200,,,,,")).is_true()
+	assert_bool(l.ends_with(",jurchen_soldier:charge:1:0:200,,,,,,")).is_true()
