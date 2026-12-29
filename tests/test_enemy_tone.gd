@@ -58,3 +58,28 @@ func test_squirrel_run_clip_pinned() -> void:
 	assert_float(l.run_px_per_sec).is_equal_approx(185.5, 0.01)
 	var move := (load(SQUIRREL) as EnemyData).move_speed
 	assert_float(move / l.run_px_per_sec).is_less(1.6)  # 재생 상한(EnemySprite3D.run_rate) 안: 발이 미끄러지지 않게
+
+
+## 기마 다섯 (12-29 사용자 "기마병 중장들 너무 칙칙해"): 색 맞추기가 켜져 있고 검게 누르지 않으며, 대비로 어두운 쪽을 더 누르지 않는다.
+const RIDERS: Array[String] = ["yodong_rider", "gu_yan_rider", "fg_rider", "manchuria_ring_rider", "yodong_ring_rider"]
+
+
+func test_riders_are_lifted_not_blackened() -> void:
+	for id in RIDERS:
+		var d := load("res://data/enemies/%s.tres" % id) as EnemyData
+		assert_object(d.tone).override_failure_message(id).is_not_null()
+		assert_float(d.tone.shadow).override_failure_message(id).is_equal(0.0)
+		assert_float(d.tone.lift).override_failure_message(id).is_greater(0.0)
+		assert_float(d.body_contrast).override_failure_message(id).is_less_equal(1.05)
+		var path := "res://data/live3d/%s.tres" % id
+		if ResourceLoader.exists(path):
+			var l := load(path) as Live3DHeroData
+			assert_float(float(l.ink["wash_amount"])).override_failure_message(id).is_less_equal(0.2)
+			var m := EnemySprite3D.material_for(d, l, null)
+			assert_float(float(m.get_shader_parameter("tone_sat"))).override_failure_message(id).is_equal_approx(d.tone.saturation, 0.001)
+
+
+## 객귀의 서늘한 말 색은 보라(사임당 것)가 아니다.
+func test_ghost_rider_cool_is_not_purple() -> void:
+	var c := (load("res://data/enemies/gu_yan_rider.tres") as EnemyData).tone.warm_color
+	assert_float(c.h).is_between(0.45, 0.62)

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="EnemyToneData" format=3]
+
+; 객귀 기마: 같은 몸에 서늘한 색, 검은 덩어리는 아니게 (12-29)
+[ext_resource type="Script" path="res://scripts/data/enemy_tone_data.gd" id="1_tone"]
+
+[resource]
+script = ExtResource("1_tone")
+saturation = 1.05
+warm_color = Color(0.15, 0.3, 0.36, 1)
+warm_mix = 0.8
+highlight = 0.06
+lift = 0.05
+line_px = 1.2
+ink_outline_px = 1.2
