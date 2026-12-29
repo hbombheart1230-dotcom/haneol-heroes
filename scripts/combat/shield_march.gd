@@ -217,7 +217,7 @@ static func _opened(b: ShieldBand, p: Player, now: float) -> bool:
 	elif b.flank < 0.0:
 		b.flank = now
 	elif now - b.flank >= DATA.flank_time:
-		ShieldGrunt.drop(near, now, near.data.behaviour.heavy_break_time)  # 돌아 들어온 보람: 방패가 무너진다
+		ShieldWall.fall(near, now)  # 돌아 들어온 보람: 방패가 무너진다
 	for s in b.shields.duplicate():
 		if not is_instance_valid(s) or s.health.is_dead() or s.is_stunned() or ShieldGrunt.is_down(s, now):
 			b.lose(s, now)

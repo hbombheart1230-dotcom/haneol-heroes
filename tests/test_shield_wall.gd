@@ -159,6 +159,32 @@ func test_a_gap_opens_and_the_neighbours_close_it() -> void:
 		assert_bool(ShieldMarch.bound(e)).is_false()
 
 
+## 선 방패 사이로 걸어서는 못 들어간다. 옆걸음과 뒤로 돈 자리는 막지 않는다.
+func test_the_hero_cannot_walk_through_a_standing_shield() -> void:
+	var g := _crew(3)
+	_step(g, 2.6)
+	var b := _wall(g)
+	var s: Enemy = b.shields[1]
+	hero.global_position = s.global_position + b.front * 30.0
+	_step(g, 0.3)
+	assert_float((hero.global_position - s.global_position).dot(b.front)).is_greater(ShieldMarch.DATA.wall_keep - 8.0)
+	var back := s.global_position - b.front * 60.0
+	hero.global_position = back
+	_step(g, DT * 1.5)
+	assert_vector(hero.global_position).is_equal_approx(back, Vector2.ONE)
+
+
+## 무너진 방패는 뒤로 밀려나 줄에 틈이 난다.
+func test_a_fallen_shield_is_thrown_back_out_of_the_line() -> void:
+	var g := _crew(3)
+	_step(g, 2.6)
+	var b := _wall(g)
+	var s: Enemy = b.shields[1]
+	ShieldWall.fall(s, now)
+	_step(g, 0.4)
+	assert_float((s.global_position - b.at).dot(b.front)).is_less(-25.0)
+
+
 ## 옆으로 돌아가면 가까운 끝 방패부터 열린다 (벽 전체가 한 번에 무너지지는 않는다).
 func test_going_round_opens_the_near_end_first() -> void:
 	var g := _crew(4)

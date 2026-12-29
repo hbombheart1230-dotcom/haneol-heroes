@@ -56,6 +56,16 @@ extends Resource
 @export var wall_turn_deg: float = 28.0
 ## 첫 세움 뒤에는 영웅에게서 이만큼까지 밀고 온다 (px, 방패로 밀치기가 닿는 거리).
 @export var push_dist: float = 135.0
+## 선 방패 앞 이만큼 안으로 걸어 들어온 영웅은 제 걸음 빠르기까지만 도로 밀린다 (px, 0 = 끔). 옆걸음과 내닫기는 그대로라 갇히지 않는다.
+@export var wall_keep: float = 58.0
+## 무너질 때 뒤로 밀려나는 힘 (px/초): 줄에 틈이 바로 보이게.
+@export var fall_push: float = 420.0
+## 방패에서 튀는 한지빛 획: 막힌 타의 길이와 굵기 (px), 무너질 때는 fall_look배, 남는 초, 색.
+@export var clink_px: float = 46.0
+@export var clink_width: float = 9.0
+@export var fall_look: float = 2.0
+@export var clink_life: float = 0.22
+@export var clink_color: Color = Color(0.95, 0.91, 0.82, 0.95)
 ## 방패 하나가 무너진 틈이 비어 있는 초 (그 뒤 옆 방패가 메운다).
 @export var close_time: float = 1.0
 ## 줄 뒤로 첫 줄·다음 줄 (px).

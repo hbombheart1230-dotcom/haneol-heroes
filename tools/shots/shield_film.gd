@@ -49,6 +49,7 @@ func _film(out: String, secs: float, mode: String, w: PackedStringArray) -> void
 		sp.waves._start(int(w[2]) - 1)  # 바로 시작 (구역 넘기 ZoneHop이 숨 고르기를 붙든다)
 	var tally := HideTally.new()
 	var n := -1
+	var were := {}
 	for f in 3600:
 		await process_frame
 		p.health.current = p.health.max
@@ -69,6 +70,12 @@ func _film(out: String, secs: float, mode: String, w: PackedStringArray) -> void
 				print("SF wait f=%d phase=%d index=%d live=%d came=%s paused=%s" % [f, sp.waves.phase, sp.waves.index, live.size(), came, paused])
 			continue
 		tally.tick(self, p)
+		for x in get_nodes_in_group(Enemy.GROUP):  # 언제 무너졌는지 (영상의 초)
+			var s := x as Enemy
+			var down := ShieldGrunt.active(s) and ShieldGrunt.is_down(s, EnemyAttack.now_sec())
+			if down and not were.get(s, false):
+				print("SF fall %.2f at %s" % [n / 60.0, s.global_position - p.global_position])
+			were[s] = down
 		if w.size() > 3 and w[3] == "go":
 			p.set_move_input(_to_wall(p) if n > 240 else Vector2.ZERO)
 		if n % 2 == 0:

@@ -79,8 +79,7 @@ static func on_hit(e: Enemy, now: float, heavy: bool) -> void:
 		return
 	if ShieldBand.leads(e) and ShieldBlock.blocking(e):  # 무리의 앞: 평타(3타째 포함)로는 안 내려간다. 기술 네 가지(4타·내닫아 치기·반격·꾹)는 한 번에
 		if BossSkillBreak.pending(e) != BossSkillBreak.Kind.NONE:
-			drop(e, now, b.heavy_break_time)
-			ShieldMarch.thud(e)
+			ShieldWall.fall(e, now)
 		else:
 			clink(e, now)
 	elif heavy:
@@ -101,6 +100,7 @@ static func clink(e: Enemy, now: float) -> void:
 		return
 	e.set_meta(LAST_HIT, now)
 	if e.reaction:
-		e.reaction.jolt(-(e.get_meta(ShieldBlock.FACE, Vector2.DOWN) as Vector2), 0.5)
+		e.reaction.jolt(-(e.get_meta(ShieldBlock.FACE, Vector2.DOWN) as Vector2), 1.0)
+	ShieldPose.sparks(e, 1.0)
 	if Feedback.instance:
 		Feedback.instance.play(&"mat_blunt", 0.05, 1.3)

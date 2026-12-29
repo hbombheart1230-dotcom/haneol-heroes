@@ -91,6 +91,28 @@ static func tick(b: ShieldBand, hero: Vector2, way: Vector2, dt: float, moving: 
 	var sp := lead.get_parent() as EnemySpawner
 	if sp:
 		b.at = sp.bounded(b.at)
+	if DATA.wall_keep > 0.0:
+		_keep_out(b, MetaRef.valid(lead.target) as Player, dt)
+
+
+## 방패 하나가 무너진다: 튀는 획과 먼지, 뒤로 밀려나 줄에 틈이 바로 보인다.
+static func fall(e: Enemy, now: float) -> void:
+	ShieldGrunt.drop(e, now, e.data.behaviour.heavy_break_time)
+	e.knockback -= (e.get_meta(ShieldBlock.FACE, Vector2.DOWN) as Vector2) * DATA.fall_push
+	ShieldMarch.thud(e)
+	ShieldPose.sparks(e, DATA.fall_look)
+
+
+## 선 방패 사이로 걸어 들어오지 못한다: 앞에서 파고든 만큼 도로 민다 (제 걸음 빠르기까지, 내닫는 중·뒤로 돈 뒤는 그대로).
+static func _keep_out(b: ShieldBand, p: Player, dt: float) -> void:
+	if p == null or p.is_dashing():
+		return
+	for s in b.shields:
+		var off := p.global_position - s.global_position
+		var deep := DATA.wall_keep - off.dot(b.front)
+		if deep > 0.0 and deep < DATA.wall_keep and absf(off.dot(b.front.orthogonal())) < DATA.wall_gap * 0.5 and ShieldBlock.blocking(s):
+			p.move_and_collide(b.front * minf(deep, p.move_speed * dt))
+			return
 
 
 ## 이 방패의 자리.
