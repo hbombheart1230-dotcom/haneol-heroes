@@ -290,7 +290,13 @@ func test_bodies_ride_the_lump() -> void:
 	assert_bool(ride._over_the_cut(low * 0.95, _quake_at_center())).is_true()
 	ride.tick(BrokenGround.DOWN_AT)
 	assert_bool(on.has_meta(GwSlabRide.RAISED)).is_false()
+	var bars: EnemyBars = auto_free(EnemyBars.new())
+	assert_float(bars._feet(on).y).is_equal(on.global_position.y)
 	ride.tick(0.2)
+	assert_float(bars._feet(on).y).is_equal_approx(on.global_position.y - GwSlabRide.surface(on), 0.01)
+	on.set_meta(EnemyNameTag.TAG_Y, -90.0)  # 막대 자리가 벌써 올려 그린 머리에서 왔다: 두 번 올리지 않는다
+	assert_float(bars._feet(on).y).is_equal(on.global_position.y)
+	on.remove_meta(EnemyNameTag.TAG_Y)
 	ride.end()
 	assert_bool(on.has_meta(GwSlabRide.RAISED)).is_false()
 

@@ -11,6 +11,7 @@ var ctx: SkillContext
 var plan: GwLiftSlab
 var center := Vector2.ZERO
 var _on: Array[Enemy] = []
+var _fallen := {}  # 땅 위에서 쓰러진 몸 → [그때 더 올려 그린 높이, 그때 땅 높이, 아직 남은 몫]
 var _seal: ConquerorSealFx
 var _cracks: Array[QuakeEarthFx] = []
 var _t := 0.0
@@ -20,15 +21,13 @@ func _init(p_ctx: SkillContext, p_plan: GwLiftSlab, p_center: Vector2) -> void:
 	ctx = p_ctx
 	plan = p_plan
 	center = p_center
-	if ctx.player == null:
-		return
-	_seal = ConquerorSealFx.find(ctx, center)
+	if ctx.player and Geometry2D.is_point_in_polygon(Vector2.ZERO, plan.shape):  # 옥새 밑이 안 들렸으면 (멀리서 쳤다) 그대로 둔다
+		_seal = ConquerorSealFx.find(ctx, center)
 
 
 ## 그 적이 딛고 선 땅이 들린 높이 (그림자, 체력줄).
 static func surface(e: Enemy) -> float:
 	return e.get_meta(RAISED) if e.has_meta(RAISED) else 0.0
-
 
 
 ## 몸을 더 올릴 높이 (EnemySprite가 묻는다): 스스로 뜬 만큼은 뺀다.
@@ -40,6 +39,11 @@ func tick(t: float) -> void:
 	_t = t
 	if t < FIND:
 		_find_cracks()
+	elif t >= BrokenGround.DOWN_AT:
+		for q: Variant in _cracks:
+			if is_instance_valid(q):
+				q.cut = Callable()
+		_cracks.clear()
 	var now: Array[Enemy] = []
 	if t < BrokenGround.DOWN_AT:
 		for e in ctx.enemies_in_radius(center, plan.reach):
@@ -52,9 +56,19 @@ func tick(t: float) -> void:
 				now.append(e)
 				e.queue_redraw()
 	for e: Variant in _on:
-		if is_instance_valid(e) and not now.has(e):
-			_down(e)
+		if not is_instance_valid(e) or now.has(e):
+			continue
+		if e.health.is_alive():
+			e.remove_meta(RAISED)
+			e.queue_redraw()
+		else:
+			_fallen[e] = [maxf(raised(e) - RisingRockFx.raised(e), 0.0), maxf(surface(e), 1.0), 1.0]
 	_on = now
+	for e: Variant in _fallen.keys():
+		if is_instance_valid(e):
+			_lay(e, t)
+		else:
+			_fallen.erase(e)
 	if is_instance_valid(_seal):
 		_seal.global_position = center - Vector2(0.0, plan.height(Vector2.ZERO, t))
 
@@ -71,9 +85,6 @@ func _find_cracks() -> void:
 
 func end() -> void:
 	tick(INF)
-	for q: Variant in _cracks:
-		if is_instance_valid(q):
-			q.cut = Callable()
 
 
 ## 금의 이 자리(금 그림에서의 px)가 들린 땅의 앞턱 밖, 흙 단면이나 비워진 자리 위인가.
@@ -83,9 +94,17 @@ func _over_the_cut(at: Vector2, quake: QuakeEarthFx) -> bool:
 	return h > 1.0 and Geometry2D.is_point_in_polygon(p, plan.shape) and not Geometry2D.is_point_in_polygon(p + Vector2(0.0, h), plan.shape)
 
 
-## 내려놓는다. 쓰러진 몸은 자세를 더 안 고르니 뜬 채 굳지 않게 여기서.
-func _down(e: Enemy) -> void:
-	if e.sprite and not e.health.is_alive():
-		e.sprite.position.y += raised(e)
-	e.remove_meta(RAISED)
+## 쓰러진 몸은 자세를 더 안 고르니 여기서 땅을 따라 올리고 내린다: 먼저 뚝 떨어지지도, 뜬 채 굳지도 않게.
+func _lay(e: Enemy, t: float) -> void:
+	var f: Array = _fallen[e]
+	var h := plan.height(e.global_position - center, t) if t < BrokenGround.DOWN_AT else 0.0
+	var k: float = h / f[1]
+	if e.sprite:
+		e.sprite.position.y += f[0] * (f[2] - k)
+	f[2] = k
+	if h > 0.0:
+		e.set_meta(RAISED, h)
+	else:
+		e.remove_meta(RAISED)
+		_fallen.erase(e)
 	e.queue_redraw()

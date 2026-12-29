@@ -265,7 +265,7 @@ func _draw() -> void:
 		var k := clampf((g - float(p["at"])) / maxf(1.0 - float(p["at"]), 0.001), 0.0, 1.0)
 		if k > 0.0:
 			if p.has("from"):
-				var shown := _grown(p) * long
+				var shown := minf(_grown(p) * long, _room(p))
 				_strip(s, p["pts"], float(p["w"]) * slim, shown, shown, run, tint)  # 자랄수록 굵어진다
 			else:
 				var thin := 1.0 - 0.6 * run
@@ -279,16 +279,17 @@ func _draw() -> void:
 				if _many and root > 0.0:
 					part = (1.0 - shut_k) if back > root else 0.0
 				if part > 0.01 and k > 0.0:
-					_strip(s, p["pts"], float(p["w"]) * thin * slim * (1.0 if root <= 0.0 or shut_k <= 0.0 else minf(part * 3.0, 1.0)), minf(k * part * _segs(p), _room(p)), minf(part * _segs(p), _room(p)), 0.0, tint)
+					var room := _room(p)
+					_strip(s, p["pts"], float(p["w"]) * thin * slim * (1.0 if root <= 0.0 or shut_k <= 0.0 else minf(part * 3.0, 1.0)), minf(k * part * _segs(p), room), minf(part * _segs(p), room), 0.0, tint)
 	s.flush(self, data.crack_tex)
 
 
 ## 금이 끊기지 않고 갈 수 있는 마디 수.
 func _room(p: Dictionary) -> float:
 	var pts: PackedVector2Array = p["pts"]
-	for i in pts.size() * 6 - 5 if cut.is_valid() else 0:
-		if cut.call(_at(pts, i / 6.0)):
-			return maxf(i / 6.0, 0.05)
+	for i in pts.size() * 4 - 3 if cut.is_valid() else 0:
+		if cut.call(_at(pts, i / 4.0)):
+			return maxf(i / 4.0, 0.05)
 	return INF
 
 

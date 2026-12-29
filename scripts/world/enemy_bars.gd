@@ -89,7 +89,7 @@ func bars() -> Array:
 		out.append([e.global_position, r, e.data != null and e.data.is_elite, mid, e])
 	_aim()
 	for b: Array in out:
-		b[0] += Vector2(0, EnemyNameTag.base_y(b[4]) - GwSlabRide.surface(b[4]))
+		b[0] += Vector2(0, EnemyNameTag.base_y(b[4])) + _feet(b[4]) - (b[4] as Enemy).global_position
 		var en: Enemy = b[4]
 		b[4] = is_same(en, _aimed)
 		b.append(en)  # 5: 적 (시안 나가 발밑 호를 그릴 때)
@@ -262,9 +262,9 @@ func _draw_names() -> void:
 		EnemyNameTag.draw_name(self, _aimed, _feet(_aimed), _hero_name_alpha(_aimed))
 
 
-## 그려진 발 자리: 들린 땅 위면 그만큼 위 (GwSlabRide).
+## 그려진 발 자리: 들린 땅 위면 그만큼 위 (GwSlabRide). 막대 자리가 올려 그린 머리에서 온 몸(_seat_all)은 벌써 올라 있다.
 static func _feet(e: Enemy) -> Vector2:
-	return e.global_position - Vector2(0.0, GwSlabRide.surface(e))
+	return e.global_position - Vector2(0.0, 0.0 if e.has_meta(EnemyNameTag.TAG_Y) else GwSlabRide.surface(e))
 
 
 ## 영웅이 이름 자리에 서면 이름을 옅게.
