@@ -148,6 +148,30 @@ func test_a_hero_safe_at_the_old_moment_stays_safe() -> void:
 	assert_int(_hp()).is_equal(full)
 
 
+## 답 못 한 필살의 돌진: 몸이 닿을 때 반드시 맞고, 그 사이 다른 것은 안 얹힌다. 그 사이 찬 무력화는 맞은 뒤에 열린다.
+func test_the_sure_blow_lands_with_the_body_and_a_break_waits() -> void:
+	var data := load(SHIMAZU) as EnemyData
+	var d := _longest(data)
+	var e := _ready_to_strike(data, d, Vector2(0, d.length - 20.0))
+	e.attack.set_meta(BossPilsalAnswer.ATTACK_MUST, e.get_instance_id())
+	var due := BossRun.late(e, e.attack, hero)
+	var full := _hp()
+	e._physics_process(DT)
+	assert_object(e.charge_run).is_not_null()
+	assert_bool(hero.is_invulnerable()).is_true()
+	assert_bool(SwingThrough.defers(e)).is_true()
+	var opened := [0]
+	SwingThrough.later(e, &"break", func() -> void: opened[0] += 1)
+	SwingThrough.tick(e)
+	assert_int(opened[0]).is_equal(0)
+	var got := _time_to_hit(e) + DT
+	assert_float(got).is_between(due - 0.001, due + STEP)
+	assert_int(_hp()).is_less(full)
+	assert_bool(SwingThrough.defers(e)).is_false()
+	SwingThrough.tick(e)
+	assert_int(opened[0]).is_equal(1)
+
+
 ## 달려가는 파도: 바닥은 한 번만 깔리고 물마루가 닿을 때 맞는다.
 func test_the_deck_wave_lays_one_floor_and_hits_on_arrival() -> void:
 	var data := load(DECK) as EnemyData

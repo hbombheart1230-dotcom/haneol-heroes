@@ -88,7 +88,9 @@ static func start(e: Enemy) -> void:
 	r.must = a.has_meta(BossPilsalAnswer.ATTACK_MUST)
 	TellSound.strike(e, r.d)
 	leaving = true
+	ChargeFx.road_only = not sweeps(r.d)  # 띠 끝에서 몸보다 먼저 터지던 그림은 닿거나 설 때, 몸 앞머리에서 (_finish)
 	EnemyAttackFx.strike(e)
+	ChargeFx.road_only = false
 	leaving = false
 	TroopHitFx.strike(e)
 	e.charge_run = r
@@ -103,11 +105,21 @@ static func start(e: Enemy) -> void:
 		r.time = maxf(r.d.charge_time, 0.01)
 		r.base = _end(e, a, 0.0)
 		r.stop = _end(e, a, r.d.miss_overshoot)
+		r.from = r.start_at
+		r.open = a.charge_end()
 		MountStride.note_charge(e, r.base, r.time)
 		e._charge_to(r.base, r.time)
 		BossBinds.raise_walls(e, r.d)
 	if BossMark.marks_for(e):
 		BossMark.fire(e)
+	var p := MetaRef.valid(e.target) as Player
+	if r.must and p:  # 예전에는 이 타의 맞은 뒤 무적이 막던 화살·졸병이 기다리는 사이 한 대 더 얹지 않게 (이 타는 무적을 보지 않는다)
+		p.grant_invulnerability(late(e, a, p) + 0.05)
+
+
+## 기절해도 이미 떠난 몸·물결의 시계는 간다 (그림보다 늦게 맞지 않게).
+func halted(e: Enemy) -> void:
+	tick(e, e.get_physics_process_delta_time())
 
 
 ## 이번 틱에 닿았나. NONE = 아직 오는 중.
@@ -153,11 +165,13 @@ func _finish(e: Enemy, r: EnemyAttack.Result) -> void:
 		var want := a.charge_end() + a.aim_dir * (d.slide_px + (0.0 if hit else d.miss_overshoot))
 		a.last_charge_clipped = (base if hit else stop).distance_to(want) > 1.0
 		if not hit:
-			if e._charge_tw != null and d.miss_overshoot > 0.0:
-				e._charge_to(stop, maxf(time - elapsed, 0.12))
+			if e._charge_tw != null:
+				e._charge_to(stop if d.miss_overshoot > 0.0 else base, maxf(time - elapsed, 0.12 if d.miss_overshoot > 0.0 else 0.01))
+				e._charge_tw.tween_callback(ChargeFx.stopped.bind(e, self))
 			MidCues.on_charge_missed(e)
-	if d.follow_up == null:
-		PilsalCam.boss_strike(e, d)
+		else:
+			ChargeFx._burst(e, self, e.global_position, true)
+	PilsalCam.boss_strike(e, d)
 	laid = sweep != null
 	EnemyActions.settle(e, r)
 	laid = false
