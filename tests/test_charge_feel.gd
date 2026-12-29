@@ -30,16 +30,19 @@ func test_constellation_widens_with_charge_same_count_and_damage() -> void:
 	assert_float(ex_lo[4].length()).is_equal_approx(500.0, 0.5)  # 끌어 고른 거리는 그대로
 
 
-func test_canvas_beats_and_last_squeeze_grow_with_charge() -> void:
+func test_canvas_beats_and_mark_grow_with_charge() -> void:
 	var s := (load(SA) as HeroData).kit.charge as CanvasSkill
 	assert_int(s.hits_for(0.0)).is_less(s.hits_for(1.0))
 	assert_int(s.hits_for(1.0)).is_equal(4)
-	assert_int(s.last_extra(0.0)).is_equal(0)  # 조금 모으면 덧피해 없음 (예전 먹 자국과 같게)
-	var was := [0, 0.0]
+	assert_float(s._stage_val(s.mark_by_stage, 0.0, -1.0)).is_equal(0.0)  # 조금 모으면 자국 없음
+	assert_float(s._stage_val(s.mark_by_stage, 1.0, -1.0)).is_between(1.4, 1.6)  # 남는 먹은 짧게 (12-29, 전에는 3초)
+	assert_float(s.mark_slow).is_less(1.0)
+	var was := [0.0, 0.0]
 	for c: float in [0.34, 0.67, 1.0]:
-		assert_int(s.last_extra(c)).is_greater(was[0])
-		assert_float(s._stage_val(s.ring_by_stage, c, 0.0)).is_greater(was[1])  # 많이 모을수록 고리 획이 굵다
-		was = [s.last_extra(c), s._stage_val(s.ring_by_stage, c, 0.0)]
+		for i in 2:  # 많이 모을수록 자국이 길고 고리 획이 굵다
+			var v := s._stage_val([s.mark_by_stage, s.ring_by_stage][i], c, 0.0)
+			assert_float(v).is_greater(was[i])
+			was[i] = v
 	assert_float(was[1]).is_equal(1.0)  # 다 모으면 그림 그대로의 굵기
 
 

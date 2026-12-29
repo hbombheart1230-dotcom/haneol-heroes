@@ -187,6 +187,19 @@ func test_zones_with_their_own_tick_end_too() -> void:
 		assert_bool(is_instance_valid(shade)).override_failure_message("남는 그늘 · " + fate).is_equal(fate == "그대로")
 
 
+## 화폭을 펼치고 넘어가면, 뒤늦게 끝난 화폭이 새 구역에 먹 자국을 남기지 않는다.
+func test_a_canvas_leaves_no_mark_in_a_new_zone() -> void:
+	for fate: String in FATES:
+		_ink()
+		var run := CanvasSkill.TrapRun.new(player.hero.kit.charge as CanvasSkill, ctx, [] as Array[Enemy], Vector2.ZERO, 90.0)
+		run.mark_time = 0.5
+		var n := await _then(fate, 0.05)
+		assert_int(n).is_equal(0)
+		run.tick(9.0)
+		await _wait(0.7)
+		_check(fate, int(enemies[-1].get_meta(&"n")), "화폭 먹 자국")
+
+
 ## 화폭 변형 (풀리기 전·풀리는 사이·조이기 전).
 func test_canvas_forms_do_not_strike_a_new_zone() -> void:
 	for what: String in ["풀릴 화폭", "풀리는 화폭", "조일 화폭"]:

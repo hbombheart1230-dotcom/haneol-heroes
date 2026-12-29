@@ -28,6 +28,7 @@ func test_empty_tables_keep_old() -> void:
 func test_ink_mark_ends_quiet() -> void:
 	var z := DamageZone.new()
 	assert_bool(z.quiet_end).is_false()  # 다른 영역은 예전처럼 마지막 큰 한 번
+	assert_int((SA.kit.charge as CanvasSkill).mark_damage).is_greater(0)
 	z.free()
 
 
