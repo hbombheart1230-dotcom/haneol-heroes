@@ -26,6 +26,7 @@ var hero := Vector2.ZERO  # 기술을 낸 자리
 var spot := Vector2.ZERO  # 솟을 자리: 고른 순간의 발밑 (뛰어 나가면 빗나간다)
 var gather := 0.35  ## 금이 다 모여드는 시간
 var tall := 90.0
+var tone := Color.WHITE  # 짝패 무너지는 땅: 금의 흰 테가 그 땅의 흙빛으로 (GwSlabRide)
 var side := 1.0  ## 큰 판이 서는 쪽: 영웅이 왼쪽이면 오른쪽 (1), 오른쪽이면 왼쪽 (-1)
 var feet := Vector2.ZERO  # 적의 자리에서 발까지
 var hold := INF  ## 땅에 선 바위의 끝 = 맞는 자리의 끝 (px)
@@ -51,6 +52,7 @@ static func spawn(ctx: SkillContext, d: EarthCrackData, p_foe: Enemy, center: Ve
 	var at := fx.spot + fx.feet
 	fx._paths = plan(at, center, reach, tips, VfxRng.i())
 	ctx.add_to_world(fx, at)
+	GwSlabRide.meet(fx)
 	return fx
 
 
@@ -182,7 +184,7 @@ func _draw() -> void:
 	var fade := 1.0 - clampf((_t - gather - UP - STAND) / (DROP + GONE), 0.0, 1.0)
 	if fade <= 0.0:
 		return
-	var tint := Color(data.tint, data.tint.a * fade)
+	var tint := Color(data.tint * tone, data.tint.a * fade)
 	var gape := GAPE * clampf((_t - gather) / UP, 0.0, 1.0) if _slabs else 0.0
 	var s := BrushStrip.new()
 	for pts in _paths:

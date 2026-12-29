@@ -14,6 +14,7 @@ const RIM := 0.55    ## 바닥에 놓인 것이 이보다 바깥이면 (맞는 �
 const NOTCH := 58.0  ## 둘레가 이보다 얕게 패였으면 메우고, 이보다 (BLUNT) 무디게 꺾인 모서리는 편다 (px)
 const BLUNT := 6.0
 const HALO := 54.0   ## 덩이 둘레에 번지는 그늘의 폭 (px): 윗면이 둘레 땅과 같은 색이라 이것으로 뜬 것이 읽힌다
+const BROW := 9.0    ## 어두운 바닥에서 뒤쪽 테두리에 얹는 밝은 결의 자리 (px)
 const FADE := 0.3    ## 떨어진 뒤 벌어진 둘레가 아물며 제 바닥으로 스며드는 시간 (초, 셰이더의 SEEP)
 const LEAST := 0.6   ## 바닥에 놓인 것을 피해도 이만큼은 남아야 피한다 (몫)
 
@@ -97,7 +98,7 @@ func bake(things: Array[Rect2] = []) -> void:
 	under.lid(shape, 0.0)
 	under.soil(shape, DEEP)
 	under.lid(shape, 2.0)
-	mesh = Slab.join(under, _body, kept.keys().map(func(id: Vector2i) -> Piece: return _of[id]))
+	mesh = Slab.join(under, _body, kept.keys().map(func(id: Vector2i) -> Piece: return _of[id]), shape)
 
 
 ## 칸을 따라 구불거리는 둘레를 큰 면 몇 개로: 얕게 패인 데는 메우고 무딘 모서리는 편다. 가운데에서 다 보이지 않으면 볼록하게.
@@ -256,6 +257,24 @@ class Slab extends Sheet:
 			var q := (k + 2) % many
 			idx.append_array([first + k, first + k + 1, first + q + 1, first + k, first + q + 1, first + q])
 
+	## 등 돌린 (먼) 변의 윗면에 밝은 결 한 줄 (4): 어두운 바닥에서는 뒤쪽 테두리가 둘레에 묻힌다 (메인 12-30).
+	func brow(line: PackedVector2Array) -> void:
+		var c := GwLiftSlab.middle(line)
+		for i in line.size():
+			var a := line[i]
+			var b := line[(i + 1) % line.size()]
+			var far := (b.x - a.x) / a.distance_to(b)  # 둘레는 시계 방향: 위를 보는 변은 오른쪽으로 간다
+			if far < 0.1:
+				continue
+			var n := maxi(roundi(a.distance_to(b) / STEP), 1)
+			for j in n + 1:
+				var v := a.lerp(b, float(j) / n)
+				put(v, 0.0, 4.0, 0.0, far)
+				put(v + v.direction_to(c) * BROW, 1.0, 4.0, 0.0, far)
+				if j > 0:
+					var k := pts.size() - 4
+					idx.append_array([k, k + 1, k + 3, k, k + 3, k + 2])
+
 	static func span(line: PackedVector2Array) -> Rect2:
 		var box := Rect2(line[0], Vector2.ZERO)
 		for v in line:
@@ -287,7 +306,7 @@ class Slab extends Sheet:
 					idx.append_array([k, k + 1, k + 3, k, k + 3, k + 2])
 
 	## 덩이 위에, 남은 조각의 윗면만 (사이로 금이 보인다).
-	static func join(under: Slab, top: Slab, kept: Array) -> ArrayMesh:
+	static func join(under: Slab, top: Slab, kept: Array, line: PackedVector2Array) -> ArrayMesh:
 		var first := under.pts.size()
 		under.pts.append_array(top.pts)
 		under.uvs.append_array(top.uvs)
@@ -296,4 +315,5 @@ class Slab extends Sheet:
 		for p: Piece in kept:
 			for i in range(p.parts[0].x, p.parts[0].y):
 				under.idx.append(first + top.idx[i])
+		under.brow(line)
 		return under.build(HIGH + 20.0)

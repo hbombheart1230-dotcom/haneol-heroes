@@ -255,10 +255,6 @@ func test_the_lump_leaves_the_things_at_its_edge() -> void:
 		assert_int(plan.shape.size()).is_between(5, 16)  # 칸을 따라 구불거리지 않는 큰 면들
 
 
-func _quake_at_center() -> QuakeEarthFx:
-	return auto_free(QuakeEarthFx.new())
-
-
 ## 셰이더가 같은 수를 쓴다: 올라선 몸이 땅과 함께 오르내린다.
 func test_the_slab_shader_knows_the_same_numbers() -> void:
 	for bit: String in ["HIGH = %.1f;" % GwLiftSlab.HIGH, "LOW = %.2f;" % GwLiftSlab.LOW, "RISE = %.2f;" % GwLiftSlab.UP, "LATE = %.2f;" % GwLiftSlab.WAIT,
@@ -283,11 +279,6 @@ func test_bodies_ride_the_lump() -> void:
 	assert_vector(on.global_position).is_equal(Vector2(60, 40))
 	assert_float(GwSlabRide.raised(off)).is_equal(0.0)
 	assert_float(GwSlabRide.surface(on)).is_equal(GwSlabRide.raised(on))
-	assert_bool(ride._over_the_cut(plan.shape[0] * 0.2, _quake_at_center())).is_false()
-	var low := Vector2.ZERO  # 앞턱 바로 안쪽: 들린 동안 흙 단면 위
-	for v in plan.shape:
-		low = v if v.y > low.y else low
-	assert_bool(ride._over_the_cut(low * 0.95, _quake_at_center())).is_true()
 	ride.tick(BrokenGround.DOWN_AT)
 	assert_bool(on.has_meta(GwSlabRide.RAISED)).is_false()
 	var bars: EnemyBars = auto_free(EnemyBars.new())
@@ -299,6 +290,35 @@ func test_bodies_ride_the_lump() -> void:
 	on.remove_meta(EnemyNameTag.TAG_Y)
 	ride.end()
 	assert_bool(on.has_meta(GwSlabRide.RAISED)).is_false()
+
+
+## 이 짝패의 땅에서만 뇌진격의 별 모양 금은 땅의 금에 자리를 내준다. 완성 변형의 그림은 떨어질 때까지 덩이 밑, 그 뒤엔 위. 혼자 쓴 뇌진격은 그대로.
+func test_the_ground_cracks_instead_of_the_star() -> void:
+	var rb := _build(GW, {&"pair_ground": 1})
+	_layer()
+	var runs := []
+	_cast(rb, &"tap", runs)
+	await _run(runs, 20)
+	var alone := _art(QuakeEarthFx)[0] as QuakeEarthFx
+	assert_bool(alone.lent).is_false()
+	assert_that(alone.tone).is_equal(Color.WHITE)
+	alone.free()
+	_cast(rb, &"counter", runs)
+	await _run(runs, 90)
+	_cast(rb, &"tap", runs)
+	while _art(QuakeEarthFx).is_empty():
+		await _run(runs, 1)
+	var quake := _art(QuakeEarthFx)[0] as QuakeEarthFx
+	var slab := _art(GwLiftedGround)[0] as GwLiftedGround
+	assert_bool(quake.lent).is_true()
+	assert_that(quake.tone).is_equal(GwSlabRide.EARTH)
+	assert_bool(quake.is_greater_than(slab)).is_false()
+	slab._ride.tick(BrokenGround.DOWN_AT)
+	assert_bool(quake.is_greater_than(slab)).is_true()
+	var late: QuakeEarthFx = auto_free(QuakeEarthFx.new())
+	add_child(late)
+	GwSlabRide.meet(late)  # 떨어진 뒤의 것은 안 건드린다
+	assert_that(late.tone).is_equal(Color.WHITE)
 
 
 ## 짝패가 든 땅은 뒤늦은 물결이 빼앗지 않고, 물결이 든 땅은 짝패가 넘겨받는다.
