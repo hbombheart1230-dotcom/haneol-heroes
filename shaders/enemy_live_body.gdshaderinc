@@ -69,6 +69,8 @@ uniform vec4 flash_rim : source_color = vec4(0.0, 0.0, 0.0, 0.0);
 uniform float texel_scale = 1.0;
 // 3D 칸을 늘 넓힌 배 (Live3DHeroData.room): 발치 빛·물듦의 높이를 몸 기준으로 되돌린다. 1 = 예전 그대로.
 uniform float cell_room = 1.0;
+// 나는 동안 카메라를 위로 옮긴 몫 (FlyCell, 원래 칸 높이의 절반 = 1): 몸 높이를 되돌린다.
+uniform float cell_raise = 0.0;
 // 우두머리 먹 테두리 (BossInkData, enemy_rim.gdshader와 같은 값·같은 식): 바깥 먹선 바깥 두께(구운 칸 px)·진하기·먹색. 0이면 없음.
 // 몸 채도 배율 (BossInk 대비색: 우두머리·중간 우두머리만 1보다 크다).
 uniform float body_sat = 1.0;
@@ -100,7 +102,7 @@ float a_in(vec2 p, float a) {
 
 void fragment() {
 	vec2 px = TEXTURE_PIXEL_SIZE * texel_scale;
-	float body_y = 0.5 + (UV.y - 0.5) * cell_room;  // 칸을 넓혀도 머리 0 ~ 발 1
+	float body_y = 0.5 + (UV.y - 0.5) * cell_room - 0.5 * cell_raise;  // 칸을 넓혀도 머리 0 ~ 발 1
 	vec4 src = texture(TEXTURE, UV);
 	vec2 cell = UV / px;
 	// 붓 굵기 흔들림

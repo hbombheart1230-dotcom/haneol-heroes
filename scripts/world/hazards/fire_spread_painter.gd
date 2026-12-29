@@ -151,6 +151,7 @@ func _aim(v: Rect2) -> void:
 		var flight := remap(n.r, d.nest_size.x, d.nest_size.y, d.arrow_flight.x, d.arrow_flight.y)
 		n.launch = maxf(sweep().land_u(n.at - v.position, v.size) - flight, d.bows.late[n.ship] + d.bows.push_time - warn())  # 배가 서기 전에는 쏘지 않는다
 		n.land = maxf(sweep().land_u(n.at - v.position, v.size), n.launch + 0.16)
+		bows.due[n.ship] = maxf(bows.due[n.ship], n.launch + d.bows.recoil.y)
 
 
 func _track(u: float) -> void:
@@ -228,7 +229,7 @@ func _flame(at: Vector2, lit: float, r: float) -> Flame:
 
 
 func paint(part: int) -> void:
-	bows.view = view()
+	bows.follow(view())
 	reds.look()
 	if part != AllyShow.Part.FIRE:
 		_track(show.u)

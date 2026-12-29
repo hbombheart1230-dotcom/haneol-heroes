@@ -18,6 +18,7 @@
 | 졸병 | Footsoldier / grunt | 이름에는 앞, 설명에는 뒤 |
 | 패 · 강화 | Talisman | |
 | 큰 변형 | Transformation | |
+| 변형 (완성 때 둘 중 하나) | Form | |
 | 짝 | Pair | |
 | 갈래 | Path | 예전 branch |
 | 경지 | Mastery | |
@@ -41,7 +42,7 @@
 | 정음진 | True Sounds | 훈민정음의 '바른 소리' (正音) |
 | 스물여덟 자 | All 28 Letters | 처음 만든 글자 수. 설명에 his alphabet |
 | 유성 · 성좌진 | Meteor · Constellation | |
-| 해시계 멈춤 | Stilled Sundial | 앙부일구. 패에서는 Sundial, 바늘 대신 shadow |
+| 해시계 멈춤 | Stilled Sundial | 앙부일구. 패에서는 Sundial, 바늘 대신 shadow (바늘 자체가 꽂히는 변형만 needle, hand는 사람 손으로 읽힘). shade는 순신의 분신 |
 | 풀벌레 부르기 | Painted Swarm | 초충도에서 나온 벌레. 패에서는 Swarm, 벌레는 insects |
 | 화접도 | Butterfly Scroll | 나비 그림 한 폭 |
 | 발묵 · 먹구름 | Ink Bloom · Black Cloud | 먹을 터뜨려 번지게 하는 붓 솜씨 |

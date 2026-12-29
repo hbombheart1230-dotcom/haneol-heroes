@@ -91,20 +91,27 @@ func test_point_in_line_with_a_corner_is_not_thrown_to_the_edge() -> void:
 	assert_int(tried).is_greater(2000)
 
 
+## 4군 여진 마을의 기록 때 (31) 다각형: 선을 당기면 (37) 엔진이 긋는 선이 달라져 그 자리가 다시 나지 않으므로 그대로 적어 둔다.
+const GARRISON_31 := [Vector2(-182, -1003), Vector2(237, -1003), Vector2(281, -1114), Vector2(546, -915), Vector2(634, -695), Vector2(722, -298), Vector2(766, 143), Vector2(700, 584), Vector2(546, 870), Vector2(281, 1069), Vector2(105, 1355), Vector2(-248, 1355), Vector2(-336, 1091), Vector2(-557, 892), Vector2(-711, 540), Vector2(-755, 143), Vector2(-689, -254), Vector2(-513, -607), Vector2(-380, -871)]
+
+
 ## 기록에 잡힌 두 자리 (30 만주 벌판 402px, 31 4군 6진 214px; 기록은 1px 반올림이라 스친 꼭짓점 선 위의 가장 가까운 점).
 func test_the_two_recorded_jumps_stay_in_place() -> void:
 	for c in [["manchuria_395", Vector2(-127.3, 394.7)], ["four_garrisons_1443", Vector2(-44.1, 1132.9)]]:
 		var st := load("res://data/stages/%s.tres" % c[0]) as StageTheme
 		var hits := 0
-		for z in st.zones:
-			if z.walk_area.size() < 3:
+		var polys: Array = st.zones.map(func(z: ZoneData) -> PackedVector2Array: return z.walk_area)
+		if c[0] == "four_garrisons_1443":
+			polys.append(PackedVector2Array(GARRISON_31))
+		for poly: PackedVector2Array in polys:
+			if poly.size() < 3:
 				continue
-			for v in z.walk_area:
-				var p := Geometry2D.get_closest_point_to_segment_uncapped(c[1], v, _far(z.walk_area))
-				if p.distance_to(c[1]) > 2.0 or not _deep(z.walk_area, p, 100.0):
+			for v in poly:
+				var p := Geometry2D.get_closest_point_to_segment_uncapped(c[1], v, _far(poly))
+				if p.distance_to(c[1]) > 2.0 or not _deep(poly, p, 100.0):
 					continue
 				hits += 1
-				assert_vector(WalkArea.clamp_point(z.walk_area, p)).is_equal(p)
+				assert_vector(WalkArea.clamp_point(poly, p)).is_equal(p)
 		assert_int(hits).override_failure_message(str(c)).is_greater_equal(1)
 
 

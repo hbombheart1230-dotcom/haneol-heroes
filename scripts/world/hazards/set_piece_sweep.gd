@@ -33,15 +33,18 @@ func tick(u: float) -> void:
 func _ram(u: float, view: Rect2) -> void:
 	var scene := ev.data.show.scene if ev.data.show else null
 	var b := scene.get(&"bows") as AllyBowsData if scene else null
-	if b == null or b.ram.x <= 0.0:
+	if b == null or b.ram.x <= 0.0 or ev.show_node == null or ev.show_node.u == INF:
 		return
+	var bows := ev.show_node._ships.get(&"bows") as AllyBowsGround
+	bows.follow(view)  # 배가 땅에 자리 잡는 때를 그리기가 아니라 판정 틱에 맞춘다
 	var warn := ev.data.warn_time
-	var small := b.right_fit(ev.get_viewport_rect().size.y)  # 큰 단추 설정: 오른쪽 배는 묶음째 줄어 있다 (AllyBows.frame)
+	var small := b.right_fit(ev.get_viewport_rect().size.y).x  # 큰 단추 설정: 오른쪽 배는 묶음째 줄어 있다 (AllyBowsGround._stand)
 	for i in b.count():
-		var fit := small.x if b.side[i] > 0 else 1.0
-		var pin := view.position + view.size * Vector2(1.0, small.y)
-		var tip := pin.lerp(view.get_center() + b.tip_at(i, u, warn, view.size), fit)
-		var high := b.size_of(i, view.size).y * fit
+		if u >= bows._left[i]:
+			continue  # 물러나는 배
+		var fit := small if b.side[i] > 0 else 1.0
+		var tip := bows.frame(i, u, 0.0).origin
+		var high := bows.size_at(i).y * fit
 		var side := float(b.side[i])
 		var coming := u < b.late[i] + b.push_time - warn + 0.05
 		for pair in SetPieceReact.targets(ev):
@@ -52,7 +55,7 @@ func _ram(u: float, view: Rect2) -> void:
 			var deep := (at.x - tip.x) * side + b.ram.z  # 뱃머리 앞에서 배 쪽으로 들어온 거리
 			if deep < 0.0 or (not coming and (deep > 90.0 or pair[1] < 1.0)) or absf(at.y - tip.y) > high * 0.5 + 8.0:
 				continue
-			var stop := lerpf(pin.x, view.get_center().x + b.tip_at(i, b.leave.x, warn, view.size).x, fit) - side * (70.0 + 24.0 * (felled % 4))
+			var stop := bows._stand(i, b.leave.x, 0.0).origin.x - side * (70.0 + 24.0 * (felled % 4))
 			if pair[1] < 1.0 or not _fell(en, Vector2(-side, -0.12), Vector3(stop - at.x, b.ram.x, b.ram.y)):
 				_shove(en, tip.x - side * (b.ram.z + 1.0))
 

@@ -105,8 +105,8 @@ func test_a_miss_reels_in_and_a_broken_windup_shows_nothing() -> void:
 	_wind(e, v)
 	e.attack.last_hit = false
 	assert_bool(EliteBrush.strike(e, d)).is_true()
-	assert_int(v.phase).is_equal(ChainSnareFx.Phase.BACK_IN)
-	for i in 14:
+	assert_int(v.phase).is_equal(ChainSnareFx.Phase.REACHING)
+	for i in 18:
 		if not v.is_queued_for_deletion():
 			v._process(DT)
 	assert_bool(v.is_queued_for_deletion()).is_true()
@@ -193,10 +193,39 @@ func test_rope_moves_draw_a_strand() -> void:
 		assert_object((load("res://data/enemies/draw/%s.tres" % f) as EnemyAttackData).bind_look).is_null()
 
 
-## 던지는 자리는 판정 띠 안.
-func test_reach_stays_in_the_band() -> void:
-	assert_vector(ChainSnareFx.reach(Vector2.ZERO, Vector2.DOWN, Vector2(10, 300), 460.0)).is_equal(Vector2(0, 300))
-	assert_vector(ChainSnareFx.reach(Vector2.ZERO, Vector2.DOWN, Vector2(0, 900), 460.0)).is_equal(Vector2(0, 460))
+## 줄은 판정이 닿는 데까지 간다 (37): 겨눈 뒤 뒤로 걸어도 맞는 틀에 줄 끝이 몸에 있고, 순간이동하지 않는다.
+func test_the_line_is_on_the_body_when_it_binds() -> void:
+	for f: String in ["manchuria_mid/bow_snare", "noryang_mid/hook_pull", "sejong_saimdang_mid/ts_chain"]:
+		var d: EnemyAttackData = load("res://data/enemies/draw/%s.tres" % f)
+		player.global_position = Vector2(0, 170)
+		var e := _open(d)
+		var v := ChainSnareFx.arm(e)
+		player.global_position = Vector2(0, minf(d.length - 20.0, 340.0))  # 예고 동안 뒤로
+		assert_bool(e.attack.contains(player.global_position)).override_failure_message(f).is_true()
+		_wind(e, v)
+		var before := v._tip
+		e.attack.last_hit = true
+		EliteBrush.strike(e, d)
+		assert_int(v.phase).is_equal(ChainSnareFx.Phase.HOLD)
+		assert_float(before.distance_to(v._tip)).override_failure_message(f).is_less(80.0)  # 한 틀에 날아가는 거리
+		v.free()
+
+
+## 빗나간 줄은 판정 끝까지 마저 날아갔다가 거둔다.
+func test_a_missed_line_reaches_the_end_of_the_lane() -> void:
+	var d: EnemyAttackData = load("res://data/enemies/draw/manchuria_mid/bow_snare.tres")
+	var e := _open(d)
+	var v := ChainSnareFx.arm(e)
+	_wind(e, v)
+	player.global_position += Vector2(300, 0)
+	e.attack.last_hit = false
+	EliteBrush.strike(e, d)
+	var far := 0.0
+	for i in 8:
+		v._process(DT)
+		far = maxf(far, v._tip.y - e.global_position.y)
+	assert_float(far).is_greater(d.length * 0.9)
+	assert_float(far).is_less_equal(d.length + 1.0)
 
 
 ## 가장자리 빛은 노량(불)·요동(서리)만. 구루시마·이만주 사슬은 그대로.

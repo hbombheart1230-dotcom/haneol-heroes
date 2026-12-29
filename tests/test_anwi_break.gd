@@ -88,7 +88,7 @@ func test_bows_only_push_in_from_the_edge() -> void:
 			for f in int((EVENT.warn_time + b.leave.y) * 60.0):
 				var u := f / 60.0 - EVENT.warn_time
 				var tip := AllyBows.tip_at(b, i, u, EVENT.warn_time, view)
-				assert_float(tip.x * b.side[i] + size.x).override_failure_message("배 %d u %.2f: 배 뒤가 화면 안" % [i, u]).is_greater(view.x * 0.5 + b.recoil.x)
+				assert_float(tip.x * b.side[i] + size.x * b.solid).override_failure_message("배 %d u %.2f: 배 뒤가 화면 안" % [i, u]).is_greater_equal(view.x * 0.5)
 				assert_float(tip.x * b.side[i]).override_failure_message("배 %d u %.2f: 가운데를 덮음" % [i, u]).is_greater(0.0)
 	var ev := _event()
 	ev.begin_warn()

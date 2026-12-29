@@ -8,6 +8,8 @@ extends Node2D
 enum Mode { FLY, BITE, SNAP, LEFT }
 
 const SHADER := preload("res://shaders/link_atlas.gdshader")
+const HAND_DOWN := 0.12
+const LAY_K := 20.0  # 빗나가 놓은 사슬이 띠 가운데로 곧게 눕는 빠르기 (초당)
 
 var d: ChainLinksData
 var mode := Mode.FLY
@@ -26,6 +28,13 @@ var _soft: Array[PackedVector2Array] = []  # 이번 틀의 고른 밧줄 (그림
 var _rope: RopeStrand  # 밧줄로 그릴 때 (ChainLinksData.strand_px)
 var _cast: RopeStrand
 var _ground: Node2D
+var _shade: Node2D  # 고리의 바닥 그림자
+## 빗나간 사슬이 못 나가는 띠 (37): 시작·방향·반폭. 반폭 0 = 안 막음 (늘).
+var band_at := Vector2.ZERO
+var band_dir := Vector2.RIGHT
+var band_half := 0.0
+var _hand := 0.0  # 던진 손이 띠 가운데 줄에서 떨어진 만큼 (놓은 뒤 HAND_DOWN초에 띠로 내려온다)
+var _loose := Vector2.ZERO  # 놓은 순간의 손 쪽 끝
 var _kinds := PackedByteArray()  # 고리마다 아틀라스 칸 번호 (셰이더 INSTANCE_CUSTOM.x와 같음, v6 = 0 납작·1 옆면)
 
 
@@ -55,6 +64,7 @@ static func make(parent: Node2D, data: ChainLinksData, shadow: Color, drop: Vect
 		mi.texture = data.atlas
 		mi.material = mat
 		if i == 0:
+			c._shade = mi
 			mi.position = drop
 			mi.modulate = shadow
 			if ground:
@@ -111,12 +121,15 @@ func ropes() -> Array[VerletRope]:
 
 ## 밧줄은 손 앞에 남은 줄이 각지게 꺾이지 않게 이웃 점과 고른다 (순수, 양 끝은 그대로).
 static func eased(at: PackedVector2Array) -> PackedVector2Array:
+	var was := at.duplicate()
 	var out := at.duplicate()
-	for k in 8:
-		var was := out.duplicate()
+	for k in 8:  # 두 줄을 번갈아 쓴다 (양 끝은 둘 다 그대로)
 		for i in range(1, out.size() - 1):
 			out[i] = (was[i - 1] + was[i] * 2.0 + was[i + 1]) * 0.25
-	return out
+		var keep := was
+		was = out
+		out = keep
+	return was
 
 
 func _draw() -> void:
@@ -178,6 +191,8 @@ func begin_left() -> void:
 	_t = 0.0
 	a.pin_head = false
 	a.pin_tail = true
+	if not a.points.is_empty():
+		_loose = a.points[0]
 
 
 ## 칠 자리가 맞음: 둘레 고리를 흔들고 가까운 줄 점을 옆으로 민다 (관성으로 출렁).
@@ -199,14 +214,20 @@ func tick(delta: float, from: Vector2, tip: Vector2, alpha: float) -> void:
 	var straight := from.distance_to(tip)
 	match mode:
 		Mode.FLY:
-			a.set_length(straight * d.slack_fly)
+			a.set_length(straight * (d.slack_fly if band_half <= 0.0 else 1.0))
 		Mode.BITE:
 			a.set_length(straight * (0.99 if _t < d.bite_taut_t else d.slack_bite))
 		Mode.SNAP:
 			a.set_length(_full * lerpf(1.0, d.reel_to, clampf(_t / 0.35, 0.0, 1.0)))
-	a.step(delta, from, tip if mode != Mode.LEFT else _aim)
+	if mode == Mode.LEFT and band_half > 0.0:  # 띠에 놓인 사슬은 튕기지 않고 그 자리에 눕는다 (줄로 두면 갈고리를 지나 띠 끝 밖으로 날아갔다)
+		a.points = laid(a.points, foot(_loose), foot(_aim), 1.0 - exp(-LAY_K * delta))
+	else:
+		a.step(delta, from, tip if mode != Mode.LEFT else _aim)
 	if b:
 		b.step(delta, _aim, _aim)
+	if band_half > 0.0:
+		var up := _hand * (1.0 - clampf(_t / HAND_DOWN, 0.0, 1.0)) if mode == Mode.LEFT else _hand
+		a.points = kept(a.points, band_at, band_dir, band_half - d.link_px * 0.3, up)
 	if _rope:
 		_alpha = alpha
 		_soft.clear()
@@ -216,6 +237,42 @@ func tick(delta: float, from: Vector2, tip: Vector2, alpha: float) -> void:
 		_ground.queue_redraw()
 		return
 	_fill(alpha)
+
+
+## 빗나간 사슬은 예고 띠 안에만 (맞지 않은 영웅 위를 지나가 맞은 것처럼 보이던 것, 37). 그림자는 고리 바로 밑으로.
+func keep_in(at: Vector2, dir: Vector2, half: float, hand: Vector2) -> void:
+	band_at = at
+	band_dir = dir.normalized()
+	band_half = half
+	_hand = absf((hand - at).dot(band_dir.orthogonal()))
+	a.gravity = Vector2.ZERO  # 땅에 놓인 사슬: 처져서 옆으로 접히지 않게
+	if _shade:
+		_shade.position = Vector2(0, d.shadow_drop * 0.5)
+
+
+## 줄의 점을 띠 안으로 (순수): 띠 옆으로 벗어난 몫만 줄인다. 손에서 나온 첫 마디들은 손 높이에서 띠로 고르게 내려온다.
+static func kept(pts: PackedVector2Array, at: Vector2, dir: Vector2, half: float, hand: float = 0.0) -> PackedVector2Array:
+	var out := pts.duplicate()
+	var side := dir.orthogonal()
+	var room := maxf(half, 0.0)
+	for i in pts.size():
+		var off := (pts[i] - at).dot(side)
+		var lim := maxf(room, hand * (1.0 - float(i) / maxf(pts.size() * 0.25, 1.0)))
+		out[i] += side * (clampf(off, -lim, lim) - off)
+	return out
+
+
+## 자리를 띠의 가운데 줄에 내린 점.
+func foot(p: Vector2) -> Vector2:
+	return band_at + band_dir * (p - band_at).dot(band_dir)
+
+
+## 줄의 점을 from → to 곧은 줄의 고른 자리로 k만큼 (순수).
+static func laid(pts: PackedVector2Array, from: Vector2, to: Vector2, k: float) -> PackedVector2Array:
+	var out := pts.duplicate()
+	for i in pts.size():
+		out[i] = pts[i].lerp(from.lerp(to, float(i) / maxf(pts.size() - 1, 1.0)), k)
+	return out
 
 
 func _shake(i: int, n: int) -> Vector2:

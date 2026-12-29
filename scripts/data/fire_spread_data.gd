@@ -22,7 +22,7 @@ extends SetPieceSceneData
 @export var side_size: Vector2 = Vector2(0.3, 0.62)  ## 둘레 불의 크기 (가운데 불 몫)
 @export var creep_size: Vector2 = Vector2(12, 21)  ## 불자리 사이를 기어가는 낮은 불 (px)
 @export var creep_step: float = 40.0  ## 기어가는 불의 사이(px)
-@export var creep_far: float = 340.0  ## 이보다 먼 불자리는 잇지 않는다
+@export var creep_far: float = 400.0  ## 이보다 먼 불자리는 잇지 않는다
 @export var tongues: Vector3 = Vector3(5, 0.36, 0.5)  ## 불 하나의 혀 수, 폭, 혀 반폭 (서로 겹쳐 한 몸으로)
 @export var root_arc: float = 0.4  ## 혀 뿌리가 한 줄로 서지 않게 휘는 몫
 @export var by_prop: float = 20.0  ## 큰 소품 앞의 불은 이만큼(px 반지름)까지만 (소품에 겹쳐 떠 보이지 않게)

@@ -47,7 +47,11 @@ func _run(ev: BattleEvent, to: float, seen: Callable = Callable()) -> void:
 		ev.clock.warn = -u
 		ev.show_node._physics_process(0.0)
 		ev.sweep.tick(u)
-		ev.show_node._ships.paint(AllyShow.Part.HULL)
+		var p: Variant = ev.show_node._ships  # 그리기 말고 셈만 (_draw 밖)
+		p.bows.follow(p.view())
+		p.reds.look()
+		p._track(ev.show_node.u)
+		p._burn()
 		if seen.is_valid():
 			seen.call(u)
 		u += 1.0 / 60.0
@@ -72,7 +76,10 @@ func test_grunts_fall_where_fire_lands() -> void:
 		for e in foes:
 			if is_instance_valid(e) and not e.health.is_alive() and not fell.has(e):
 				fell[e] = true
-				if not painter._free(e.global_position):
+				var early: bool = EVENT.sweep.land_u(e.global_position - v.position, v.size) > u
+				if early:  # 불보다 먼저 = 뱃머리에 받힘
+					assert_float(u).is_less(d.bows.late[2] + d.bows.push_time - EVENT.warn_time + 0.05)
+				if early or not painter._free(e.global_position):
 					continue
 				var near: Array = painter.nests.filter(func(n: Variant) -> bool: return n.set_down and n.at.distance_to(e.global_position) < d.catch_near and n.land < u + 0.15)
 				assert_int(near.size()).override_failure_message("u %.2f %s 곁에 불이 없음" % [u, e.global_position - v.position]).is_greater(0))
@@ -97,7 +104,6 @@ func test_grunts_fall_where_fire_lands() -> void:
 func test_bow_rams_and_hides_who_stands_there() -> void:
 	var ev := _event()
 	var v := ev.host.view_rect()
-	ev.host.player.global_position = v.position + v.size * Vector2(0.3, 0.5)
 	var b := (EVENT.show.scene as FireSpreadData).bows
 	var foes: Array[Enemy] = []
 	for y: float in [0.2, 0.28, 0.45, 0.52, 0.7, 0.78]:
@@ -116,6 +122,7 @@ func test_bow_rams_and_hides_who_stands_there() -> void:
 	var bows := ev.show_node._ships.bows as AllyBows
 	var ready := b.late[2] + b.push_time - EVENT.warn_time + 0.06
 	_run(ev, ready)
+	ev.host.player.global_position = v.position + v.size * Vector2(0.3, 0.5)
 	for e in foes:
 		if is_instance_valid(e):
 			assert_bool(e.health.is_alive()).override_failure_message("뱃전에 선 졸병").is_false()
@@ -310,7 +317,7 @@ func test_bows_only_push_in_from_the_edge() -> void:
 			for f in int((EVENT.warn_time + b.leave.y) * 60.0):
 				var u := f / 60.0 - EVENT.warn_time
 				var tip := AllyBows.tip_at(b, i, u, EVENT.warn_time, view)
-				assert_float(tip.x * b.side[i] + size.x).override_failure_message("배 %d u %.2f: 배 뒤가 화면 안" % [i, u]).is_greater(view.x * 0.5 + b.recoil.x)
+				assert_float(tip.x * b.side[i] + size.x * b.solid).override_failure_message("배 %d u %.2f: 배 뒤가 화면 안" % [i, u]).is_greater_equal(view.x * 0.5)
 				assert_float(tip.x * b.side[i]).override_failure_message("배 %d u %.2f: 가운데를 덮음" % [i, u]).is_greater(0.0)
 	var ev := _event()
 	ev.begin_warn()
