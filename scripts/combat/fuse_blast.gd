@@ -131,6 +131,7 @@ func _strike() -> void:
 		if p.dashed_within(EnemyAttack.escape_window) and contains(p.dash_start_position()):
 			HitLog.evade_from(source, p, true)  # 내닫아 빠져나감
 		return
+	p.bite.dash_out()
 	if p.is_dashing():
 		HitLog.evade_from(source, p, true)
 		return

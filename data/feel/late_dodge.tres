@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="LateDodgeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/late_dodge_data.gd" id="1_ld"]
+
+[resource]
+script = ExtResource("1_ld")
+window = 0.06
+frame_max = 0.034
+claim_max = 0.5
