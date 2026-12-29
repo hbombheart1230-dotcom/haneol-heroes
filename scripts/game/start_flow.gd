@@ -77,6 +77,7 @@ func next() -> void:
 		var progress := CampaignProgress.new(main.stages, GameSettings.hero_cleared)
 		sel.open(player.hero, progress, HeroUnlock.open_heroes(main.playable_heroes()))  # 잠긴 영웅의 전장은 원정에 없음
 		_watch_purchase()
+		HeroWarmAhead.begin(main, player.hero)  # 목록을 보는 동안 영웅 몫을 조금씩 미리 데운다 (첫 판 시작 멈칫, 끊김 37)
 		StageShelf.request(RunPick.card_by_id(main, progress.current(player.hero)))  # 이어 갈 전장을 뒤에서 미리
 	else:
 		_run_or_list()
@@ -246,6 +247,7 @@ func _wait_for_stage(id: StringName) -> void:
 
 ## 전장 목록의 "영웅 고르기": 영웅 고르기로 (고르면 그 영웅 이야기 → 전장 목록).
 func _on_change_hero() -> void:
+	HeroWarmAhead.stop(main)  # 앞 영웅 몫을 붙들지 않게
 	Feedback.ui()
 	_drop_select_signals()
 	GameSettings.hero_picked = false
