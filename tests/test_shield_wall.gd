@@ -237,3 +237,45 @@ func test_the_shield_side_is_drawn_over_the_neighbour() -> void:
 	assert_vector(ShieldMarch.look(b.shields[0], Vector2(0.4, 0.9).normalized())).is_equal_approx(Vector2.DOWN.rotated(PI / 4.0), Vector2.ONE * 0.01)
 	assert_int(ShieldPose.cell(b.shields[0], false)).is_between(-1, 0)
 	assert_int(ShieldPose.cell(b.shields[0], true)).is_equal(-1)  # 치는 동안은 제 예고 동작
+
+
+## 앞길의 돌은 줄 전체가 함께 비켜 간다: 걷는 내내 옆 사람과의 사이가 고르다.
+func test_the_whole_line_goes_round_a_rock_together() -> void:
+	var g := _crew(4)
+	_step(g, 2.0)
+	var b := _wall(g)
+	var rock := b.at + b.front * 90.0
+	sp.blocked_check = func(p: Vector2, r: float) -> bool: return p.distance_to(rock) < 30.0 + r
+	for i in 40:
+		_step(g, 0.05)
+		for k in 3:
+			var gap := b.shields[k + 1].global_position.distance_to(b.shields[k].global_position)
+			assert_float(gap).is_between(ShieldMarch.DATA.wall_gap - 16.0, ShieldMarch.DATA.wall_gap + 16.0)
+	for s in b.shields:
+		assert_float(s.global_position.distance_to(rock)).is_greater(30.0)
+	sp.blocked_check = Callable()
+
+
+## 두 벽 사이에 끼어도 옆걸음으로 빠져나온다. 무너진 틈으로는 들어간다.
+func test_the_hero_is_never_stuck_between_walls_and_may_enter_the_hole() -> void:
+	var g := _crew(3)
+	for x: float in [-60.0, 0.0, 60.0]:
+		g.append(_put(ID, Vector2(x, 460)))
+	_step(g, 7.0)
+	var free := 0
+	for i in 90:
+		hero.global_position += Vector2.RIGHT * hero.move_speed * DT
+		_step(g, DT * 1.01)
+		if hero.global_position.x > 150.0:
+			free = i
+			break
+	assert_int(free).is_greater(0)
+	hero.global_position = Vector2(0, 60)
+	var b := _wall(g)
+	var s: Enemy = b.shields[1]
+	var hole := s.global_position
+	ShieldWall.fall(s, now)
+	_step(g, DT * 2.0)
+	hero.global_position = hole + b.front * 30.0
+	_step(g, 0.1)
+	assert_float((hero.global_position - hole).dot(b.front)).is_less(45.0)

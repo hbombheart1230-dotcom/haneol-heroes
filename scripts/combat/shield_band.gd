@@ -22,6 +22,8 @@ var wall := false
 var width := 0
 var cells: Dictionary = {}  # 적 번호 → 칸
 var close_at := INF
+var aside := 0.0  # 돌을 비켜 옆으로 옮길 거리 (front.orthogonal() 쪽)
+var aside_at := 0.0  # 다음에 볼 시각
 var hole := -1.0  # 무너진 칸 (메울 때까지)
 
 

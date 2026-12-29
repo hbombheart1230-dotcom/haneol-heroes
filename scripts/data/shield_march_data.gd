@@ -58,8 +58,14 @@ extends Resource
 @export var wall_turn_deg: float = 28.0
 ## 첫 세움 뒤에는 영웅에게서 이만큼까지 밀고 온다 (px, 방패로 밀치기가 닿는 거리).
 @export var push_dist: float = 135.0
-## 선 방패 앞 이만큼 안으로 걸어 들어온 영웅은 제 걸음 빠르기까지만 도로 밀린다 (px, 0 = 끔). 옆걸음과 내닫기는 그대로라 갇히지 않는다.
-@export var wall_keep: float = 58.0
+## 선 방패 앞면: 영웅은 이보다 가까이 못 다가선다 (px, 0 = 끔): 걸음도 평타의 내딛기도. 옆걸음과 내닫기, 무너진 틈은 그대로라 갇히지 않는다.
+@export var wall_keep: float = 88.0
+## 도로 미는 빠르기 (영웅 걸음의 배, 내딛는 걸음보다 빠르게).
+@export var keep_speed: float = 1.5
+## 앞길의 돌·통을 줄 전체가 함께 비켜 가려고 내다보는 거리와 옆으로 옮길 한 걸음·끝 (px). 저마다 돌아가면 줄이 갈라진다.
+@export var ahead: float = 110.0
+@export var aside_step: float = 28.0
+@export var aside_max: float = 168.0
 ## 무너질 때 뒤로 밀려나는 힘 (px/초): 줄에 틈이 바로 보이게.
 @export var fall_push: float = 420.0
 ## 방패에서 튀는 먹 획 (군기 '막힘' 획과 같은 색): 막힌 타의 길이와 굵기 (px), 무너질 때는 fall_look배, 남는 초, 색.

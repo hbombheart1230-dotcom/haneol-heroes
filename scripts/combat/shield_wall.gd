@@ -102,6 +102,9 @@ static func tick(b: ShieldBand, hero: Vector2, way: Vector2, dt: float, moving: 
 	if off > DATA.lag * 2.0:  # 장애물에 걸렸다: 줄을 몸 있는 데로
 		b.at = b.at.lerp(middle(b), minf(dt * 2.0, 1.0))
 	elif moving:
+		_look_aside(b, now)
+		if b.aside != 0.0:
+			way = (way * 0.4 + b.front.orthogonal() * signf(b.aside)).normalized()
 		b.at += way * lead.move_speed * lead.speed_scale() * (DATA.wall_pace if off < DATA.wall_gap * 0.5 and not b.lags else DATA.wall_pace * DATA.gather_pace) * dt
 	var sp := lead.get_parent() as EnemySpawner
 	if sp:
@@ -129,8 +132,36 @@ static func _keep_out(b: ShieldBand, p: Player, dt: float) -> void:
 		var off := p.global_position - s.global_position
 		var deep := DATA.wall_keep - off.dot(b.front)
 		if deep > 0.0 and deep < DATA.wall_keep and absf(off.dot(b.front.orthogonal())) < DATA.wall_gap * 0.5 and ShieldBlock.blocking(s):
-			p.move_and_collide(b.front * minf(deep, p.move_speed * dt))
+			p.move_and_collide(b.front * minf(deep, p.move_speed * DATA.keep_speed * dt))
 			return
+
+
+## 줄이 갈 앞에 돌·통이 있나 (look_gap초에 한 번). 있으면 네 칸이 모두 비는 가장 가까운 옆자리를 찾아 줄째 옮긴다.
+static func _look_aside(b: ShieldBand, now: float) -> void:
+	if now < b.aside_at:
+		return
+	b.aside_at = now + DATA.look_gap
+	b.aside = 0.0
+	var sp := b.shields[0].get_parent() as EnemySpawner
+	if sp == null or not sp.blocked_check.is_valid() or _clear(b, sp, 0.0):
+		return
+	var k := DATA.aside_step
+	while k <= DATA.aside_max:
+		for s: float in [k, -k]:
+			if _clear(b, sp, s):
+				b.aside = s
+				return
+		k += DATA.aside_step
+
+
+static func _clear(b: ShieldBand, sp: EnemySpawner, off: float) -> bool:
+	var side := b.front.orthogonal()
+	for s in b.shields:
+		var p := point(b, s) + side * off
+		for f: float in [0.0, 0.5, 1.0]:
+			if bool(sp.blocked_check.call(p + b.front * DATA.ahead * f, sp.spawn_clearance)):
+				return false
+	return true
 
 
 ## 이 방패의 자리.
@@ -152,7 +183,7 @@ static func step(b: ShieldBand, e: Enemy, pace: float, now: float) -> Vector2:
 	var to := point(b, e) - e.global_position
 	if ShieldMarch.holding(e, now):
 		if to.length() < DATA.wall_gap * 0.3:
-			return Vector2.ZERO  # 세운 채로는 미끄러지지 않는다
+			return to * 4.0  # 맞아 밀린 만큼 세운 채 도로 붙는다
 		ShieldMarch.lower(e)  # 옆이 비었다: 방패를 들고 메우러 간다
 	return to.limit_length(1.0) * minf(pace, to.length() / 0.12)
 

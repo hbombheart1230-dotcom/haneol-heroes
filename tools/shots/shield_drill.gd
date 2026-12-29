@@ -50,6 +50,9 @@ func _run() -> void:
 		var go := Vector2.ZERO
 		if wall:
 			var near := wall.shields[0]
+			if n % 15 == 0:
+				var xs := wall.shields.map(func(s: Enemy) -> int: return roundi((s.global_position - wall.at).dot(wall.front.orthogonal())))
+				print("DR line %.2f %s hero %d" % [n / 60.0, xs, roundi((p.global_position - wall.at).dot(wall.front))])
 			for s in wall.shields:
 				near = s if s.global_position.distance_to(p.global_position) < near.global_position.distance_to(p.global_position) else near
 			var off := near.global_position - p.global_position
