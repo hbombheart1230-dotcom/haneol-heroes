@@ -267,6 +267,27 @@ func test_standing_boss_does_not_slide() -> void:
 	assert_vector(BossRanks.skirt(boss, Vector2.ZERO, 100.0)).is_equal(Vector2.ZERO)
 
 
+## 화면 밖의 적장은 자리 곁이라도 서 있지 않고 들어오고, 밖에 오래 있었으면 따라붙기 배율 (OffscreenCatchup)만큼 빨리 걷는다. 안에서는 제 걸음.
+func test_offscreen_foe_comes_in_fast() -> void:
+	var w := _world()
+	var p: Player = w[1]
+	var cam := Camera2D.new()
+	(w[0] as Node).add_child(cam)
+	cam.make_current()
+	_foe("waegun_commander", Vector2(0, -200), p, w[0])
+	var half := CommanderFormation.view_half(p)
+	var e := _foe("waegun_heavy", Vector2(half.x + 120.0, 0), p, w[0])
+	var v := Vector2.ZERO
+	for i in 120:
+		_now += 1.0 / 60.0
+		CommanderFormation.has_slot(e, p)
+		v = BossRanks.walk(e, p, Vector2(half.x - 60.0, 0), e.move_speed)
+	assert_float(v.x).is_less(0.0)
+	assert_float(v.length()).is_greater(e.move_speed * 1.6)
+	e.global_position = Vector2(half.x - 100.0, 0)
+	assert_float(BossRanks.walk(e, p, Vector2(half.x - 60.0, 0), e.move_speed).length()).is_less_equal(e.move_speed * 1.51)
+
+
 ## 자리를 여러 틱에 나눠 재도 한 번에 잰 것과 같은 자리다.
 func test_measure_in_batches() -> void:
 	var w := _world()
