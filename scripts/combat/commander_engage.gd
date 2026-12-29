@@ -65,6 +65,11 @@ static func keeps_row(e: Enemy) -> bool:
 		and BossChaseDash.velocity_of(e) == Vector2.INF and not (e.brain and e.brain.sweep_left > 0.0)
 
 
+## 지금 치러 들어가는 중인가 (붙기 차례를 쥠).
+static func going_in(e: Enemy) -> bool:
+	return _ticket(e)[0] == e.get_instance_id()
+
+
 ## 표 놓기 (기절·조용함·죽음, CommanderMovesActs.drop_all).
 static func drop(e: Enemy) -> void:
 	for t: Array in _tickets:
@@ -100,7 +105,7 @@ static func steer(e: Enemy, p: Player, d: CommanderMovesData, chase: Vector2, no
 		else:
 			return BossRanks.go_in(e, p, chase, CommanderMovesActs.own_speed(e))  # 들어간다 (대장전은 제 자리의 각으로)
 	var ready := a.state == EnemyAttack.State.READY and (a.cooldown_left() <= d.engage_lead or (_ranks() and RanksStrike.leaves(e, p, CommanderMovesActs.own_speed(e)))) and now >= float(e.get_meta(REST, -INF))
-	if ready and _can_take(e, now, d):
+	if ready and not RiderStance.holds_back(e) and _can_take(e, now, d):
 		t[0] = me
 		t[1] = now
 		t[2] = a.windup_serial
@@ -114,14 +119,14 @@ static func steer(e: Enemy, p: Player, d: CommanderMovesData, chase: Vector2, no
 		return CommanderFormation.walk(e, p, CommanderMovesActs.own_speed(e))
 	if not e.has_meta(SIDE):
 		e.set_meta(SIDE, 1.0 if e._seed_id() % 2 == 0 else -1.0)
-	var dir := ring_dir(e.global_position, p.global_position, ring_of(p, d), d.ring_band, float(e.get_meta(SIDE)), d.orbit_k)
+	var dir := ring_dir(e.global_position, p.global_position, RiderStance.ring(e, ring_of(p, d)), d.ring_band, float(e.get_meta(SIDE)), 0.0 if e.data.stance else d.orbit_k)
 	return dir * maxf(chase.length(), CommanderMovesActs.own_speed(e))
 
 
 ## 영웅이 먼저 붙으면 물러남: 기술 쉬는 중(표 없음)에 영웅 칼 안이면 바깥·옆으로 한 걸음 (back_px를 step_time에, back_cooldown마다).
 ## 걸음은 CommanderMovesActs.STEP으로 (A 피하기와 같은 길). 걸음 속도, 안 물러나면 INF.
 static func _back(e: Enemy, p: Player, d: CommanderMovesData, now: float) -> Vector2:
-	if d.back_px <= 0.0 or now < float(e.get_meta(BACK_NEXT, -INF)):
+	if d.back_px <= 0.0 or e.data.stance or now < float(e.get_meta(BACK_NEXT, -INF)):
 		return Vector2.INF
 	var reach := CommanderMovesActs.hero_reach(p)
 	var off := e.global_position - p.global_position
