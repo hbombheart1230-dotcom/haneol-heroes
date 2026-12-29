@@ -94,6 +94,22 @@ func test_result_buttons_are_two_and_separate() -> void:
 	assert_str(String(RunEnd.action_at(v, Vector2(10, 10)))).is_equal("")
 
 
+## 칭호가 뜬 이긴 판에서만 단추가 내려가고, 내려간 자리가 그대로 눌린다 (12-29).
+func test_result_buttons_move_down_only_with_a_title() -> void:
+	var v := Vector2(720, 1280)
+	var hud: Hud = auto_free(Hud.new())
+	hud.state = GameState.new()
+	hud.state.result = GameState.Result.VICTORY
+	assert_float(ResultDrawer.down(hud)).is_equal(0.0)
+	hud.run_record = {"title": "지옥을 건넌 자"}
+	assert_float(ResultDrawer.down(hud)).is_equal(ResultDrawer.TITLE_DOWN)
+	for lower: Rect2 in [ResultDrawer.replay_rect(v, ResultDrawer.TITLE_DOWN), ResultDrawer.list_rect(v, ResultDrawer.TITLE_DOWN)]:
+		assert_bool(ResultDrawer._panel(v).grow(-12.0).encloses(lower)).is_true()
+		assert_str(String(RunEnd.action_at(v, Vector2(lower.get_center().x, lower.end.y - 3.0), hud))).is_not_empty()
+	hud.state.result = GameState.Result.DEFEAT
+	assert_float(ResultDrawer.down(hud)).is_equal(0.0)
+
+
 func test_stage_select_locks_coming_and_expedition_views_other_heroes() -> void:
 	var yi: HeroData = load("res://data/heroes/yi_sun_sin.tres")
 	var all: Array[HeroData] = []

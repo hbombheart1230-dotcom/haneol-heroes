@@ -29,7 +29,7 @@ static func draw(s: SettingsScreen) -> void:
 			UiStyle.state_panel(s, t, on)
 			UiStyle.state_text(s, t.position + Vector2(0, t.size.y * 0.5 + 12.0), word, 32, on, Color(UiStyle.PAPER, 0.6), t.size.x)
 	var rp := s.replay_rect()
-	UiStyle.button(s, rp, "다시 보기", UiStyle.fit_px(UiStyle.BODY_FONT, "다시 보기", 26, rp.size.x - 16.0))
+	UiStyle.button(s, rp, "다시 보기", UiStyle.fit_px(UiStyle.BODY_FONT, "다시 보기", UiStyle.BUTTON_PX, (rp.size.x - 16.0) / 0.85, 30))
 	UiStyle.button(s, s.close_rect(), "닫기", 40)
 	UiStyle.button(s, s.exit_rect(), SettingsScreen.EXIT_TEXT.get(s.exit_mode, SettingsScreen.EXIT_TEXT[&"title"])[0], 40)  # 확인 중이어도 나가기 글 그대로
 	SettingsFoot.draw(s)
@@ -60,5 +60,5 @@ static func _slider(c: SettingsScreen, s: Rect2, v: float) -> void:
 	var knob := Vector2(s.position.x + s.size.x * v, mid)
 	c.draw_circle(knob, 18.0, UiStyle.HANJI_ON)
 	c.draw_arc(knob, 18.0, 0.0, TAU, 24, UiStyle.CELADON, 3.0)
-	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(s.position.x, mid - 26), "%d" % roundi(v * 100.0), 22,
+	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(s.position.x, mid - 26), "%d" % roundi(v * 100.0), UiStyle.NOTE_PX,
 		Color(UiStyle.PAPER, 0.8), s.size.x)

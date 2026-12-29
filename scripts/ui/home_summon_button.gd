@@ -324,7 +324,7 @@ func _draw() -> void:
 func _draw_count(st: Vector2, ok: bool) -> void:
 	draw_circle(st, 17.0, UiStyle.GOLD if ok else UiStyle.GOLD_DIM)
 	draw_circle(st, 14.5, UiStyle.SEAL_INK if ok else Color(0.3, 0.25, 0.22))
-	UiStyle.text(self, UiStyle.TITLE_FONT, st + Vector2(-14.5, 8.0), str(rules.charges), 22, Ink.PAPER, 29.0,
+	UiStyle.text(self, UiStyle.TITLE_FONT, st + Vector2(-14.5, 9.0), str(rules.charges), UiStyle.NOTE_PX, Ink.PAPER, 29.0,
 		Color(0, 0, 0, 0.0), 0)
 
 

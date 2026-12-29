@@ -208,7 +208,7 @@ static func _flank_extra(small_px: int) -> float:
 
 ## 영어 작은 글이 칸을 넘으면 맞춰 줄인다 (한국어는 그대로). 아래 14가 최소.
 static func _sm(s: String, px: int, width: float) -> int:
-	return UiStyle.fit_px(UiStyle.BODY_FONT, s, px, width - 24.0, mini(px, 14))
+	return UiStyle.fit_px(UiStyle.BODY_FONT, s, px, width - 24.0, mini(px, UiStyle.NOTE_PX))
 
 
 ## "칭호 · 이름" → [칭호, 이름] (번역 뒤에 나눔: en도 같은 " · "). " · "가 없으면 ["", 통째].

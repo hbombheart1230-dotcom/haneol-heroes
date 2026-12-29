@@ -120,7 +120,7 @@ func test_marks_keep_clear_of_the_neighbours() -> void:
 	for n in [3, 4]:
 		var dot := SkillStepMarks.step(r, n) * SkillStepMarks.DOT + SkillStepMarks.BACK_PX
 		assert_float(low - dot).is_greater_equal(r)  # 그림 아래
-		assert_float(low + dot).is_less_equal(r + SkillButtonDrawer.HINT_DROP - UiStyle.BODY_FONT.get_ascent(14) * 0.85)  # 조작 글 위
+		assert_float(low + dot).is_less_equal(r + SkillButtonDrawer.HINT_DROP - UiStyle.BODY_FONT.get_ascent(UiStyle.NOTE_PX) * 0.72)  # 조작 글 위
 		for j in n * 2:
 			assert_float(absf(SkillStepMarks.dot_at(j, n, r, low).x) + dot).is_less_equal(r + 2.0)
 	var inner := r * (SkillStepMarks.FRAME_AT - SkillStepMarks.FRAME_BACK * 0.5)
@@ -139,6 +139,28 @@ func test_marks_keep_clear_of_the_neighbours() -> void:
 		assert_float(bottom).is_less(ally.center(vp, true).y - ally.radius - 7.0)
 		assert_float(bottom).is_less(home.button_center(vp, true).y - home.button_radius - 7.0)
 		assert_bool(SkillButtonDrawer.status_rect(vp).has_point(SkillButtonDrawer.status_center(vp, 0) + Vector2(0, r + SkillButtonDrawer.HINT_DROP + 3.0))).is_true()
+
+
+## 기술 이름(아래 줄·윗줄)과 손짓 글이 옆 칸 글·화면 끝에 안 닿는다: 네 영웅, 한·영 (12-29 글자 키운 뒤).
+func test_names_and_hints_do_not_touch_their_neighbours() -> void:
+	var font := UiStyle.BODY_FONT
+	var w := func(s: String) -> float:
+		return font.get_string_size(Loc.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, SkillButtonDrawer.word_px(font, s)).x if s != "" else 0.0
+	for lang: String in [Loc.KO, Loc.EN]:
+		Loc.apply(lang)
+		for hero: String in HEROES:
+			var kit := (load("res://data/heroes/%s.tres" % hero) as HeroData).kit
+			for first: SkillDef in [kit.tap, kit.counter]:  # 톡 자리는 반격 얼굴로 바뀐다
+				var names: Array = [first, kit.dash, kit.charge].map(func(d: SkillDef) -> PackedStringArray: return SkillButtonDrawer.name_lines(font, d.display_name))
+				var rows: Array = [SkillButtonDrawer.HINTS]
+				for up in 2:
+					rows.append(names.map(func(l: PackedStringArray) -> String: return l[l.size() - 1 - up] if up < l.size() else ""))
+				for row: Array in rows:
+					for i in 2:
+						var gap: float = SkillButtonDrawer.STATUS_GAP - (w.call(row[i]) + w.call(row[i + 1])) * 0.5
+						assert_float(gap).override_failure_message("%s %s %s" % [lang, hero, row]).is_greater_equal(4.0)
+					assert_float(w.call(row[2]) * 0.5).is_less(SkillButtonDrawer.STATUS_RIGHT)
+	Loc.apply(Loc.KO)
 
 
 ## Hud에 붙는 자리: 단추 층의 자식이라 단추 위, 처치·시간 글 아래.
