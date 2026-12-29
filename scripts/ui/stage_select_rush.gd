@@ -74,4 +74,4 @@ static func draw(c: CanvasItem, vp: Vector2, what: int, h: HeroData, own: bool =
 	UiStyle.button(c, rect(vp, own), label(), 30, what == -5 or BossRush.armed)
 	if own and BossRush.armed:
 		var s := path_label(h)
-		UiStyle.button(c, path_rect(vp), s, UiStyle.fit_px(UiStyle.TITLE_FONT, s, 26, path_rect(vp).size.x - 24.0, 18), what == -7)
+		UiStyle.button(c, path_rect(vp), s, UiStyle.fit_px(UiStyle.TITLE_FONT, s, UiStyle.BUTTON_PX, (path_rect(vp).size.x - 24.0) / 0.85, 29), what == -7)
