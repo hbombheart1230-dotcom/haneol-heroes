@@ -50,6 +50,13 @@ func _run() -> void:
 			list.open(main.hero_by_id(StringName(id)), CampaignProgress.new(main.stages, GameSettings.hero_cleared), main.heroes)
 			await _frames(12)
 			await _shot("stage_%s_%s" % [id, "full" if bought else "free"])
+	GameSettings.full_unlocked = true  # 원정: 다른 영웅들의 전장을 차례로
+	main.stage_select.open(main.hero_by_id(&"yi_sun_sin"), CampaignProgress.new(main.stages, GameSettings.hero_cleared), main.heroes)
+	await _frames(12)
+	for i in 3:
+		main.stage_select.press(-2 if i == 0 else -3)
+		await _frames(24)
+		await _shot("expedition_%d" % i)
 	State.end()
 	print("[store] menu done size %s" % str(root.size))
 	quit()

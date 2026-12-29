@@ -2,7 +2,7 @@
 """광고 59초·스토어 그림 촬영표 (33). 장면마다 capture.yml 명령을 찍어 준다. 실행은 하지 않는다.
 
 python tools/shots/promo_shots.py                목록
-python tools/shots/promo_shots.py C01 <전체 SHA>  그 장면의 명령
+python tools/shots/promo_shots.py C01 <전체 SHA> [en]  그 장면의 명령 (en = 게임 말을 영어로: 영어 스토어 그림)
 콘티와 글은 노트 폴더 promo33/plan.md. 상태(패·기술·아군)의 뜻은 promo_state.gd.
 """
 import re
@@ -72,27 +72,31 @@ FILM_SHOTS.update({
 })
 CAST3 = "HH_SHOT_CAST_AT=0.8,HH_SHOT_CAST_EVERY=3,HH_SHOT_SOLO=1"
 STILL_SHOTS = {
-    "S1": ("한 손가락 / 칼바람", YI, "waves 12 6", "HH_SHOT_FOES=10,HH_SHOT_BUILD=charge.3.3.sweep,HH_SHOT_CAST=charge," + CAST3),
-    "S2": ("실제 역사 / 구루시마 등장", YI2, "boss 7 0", ""),
-    "S4": ("손맛 / 정복자의 일격", GW, "waves 12 6", "HH_SHOT_FOES=10,HH_SHOT_BUILD=counter.3.3.sweep,HH_SHOT_CAST=counter," + CAST3),
-    "S5": ("우리 군사 / 학익진", YI, "waves 6 6", "HH_SHOT_FOES=10,HH_SHOT_ALLY=0.5,HH_SHOT_SOLO=1"),
-    "S6": ("우리말 / 변형 고르기", YI, "major 3 1", ""),
+    # 한산 3~4물결은 갑판이 밝고 5~6은 까맘. 만주 5~6물결은 바닥이 보라
+    "S1": ("한 손가락 / 칼바람", YI, "waves 12 4", "HH_SHOT_FOES=10,HH_SHOT_BUILD=charge.3.3.sweep,HH_SHOT_CAST=charge,HH_SHOT_STAY=1.8," + CAST3),
+    "S2": ("실제 역사 / 구루시마 등장", YI2, "boss 6 0", "HH_SHOT_EVERY=3"),
+    "S4": ("손맛 / 정복자의 일격", GW, "waves 12 3", "HH_SHOT_FOES=10,HH_SHOT_BUILD=counter.3.3.sweep,HH_SHOT_CAST=counter," + CAST3),
+    "S5": ("우리 군사 / 학익진", YI, "waves 6 4", "HH_SHOT_EVERY=3,HH_SHOT_FOES=10,HH_SHOT_ALLY=0.5,HH_SHOT_SOLO=1"),
+    "S6": ("우리말 / 변형 고르기", YI, "major 3 1", "HH_SHOT_EVERY=6"),
     "S7": ("그림 속 싸움 / 사임당 화폭", SA, "waves 12 5", "HH_SHOT_FOES=8,HH_SHOT_BUILD=charge.3.3.sweep,HH_SHOT_CAST=charge," + CAST3),
-    "S8": ("우리 가락 / 한산도 와키자카 싸움", YI, "boss 12 5", "HH_SHOT_BUILD=charge.3.3.sweep,HH_SHOT_CAST=charge," + CAST3),
+    "S8": ("함께 싸우기 / 신라 구원의 순신과 광개토", ("yi_sun_sin", "silla_relief_400"), "waves 7 3", "HH_SHOT_EVERY=3,HH_SHOT_FOES=10,HH_SHOT_SUMMON=0.6"),
+    "S9": ("함께 싸우기 / 초충도의 세종과 사임당", ("sejong", "chochungdo"), "waves 7 3", "HH_SHOT_EVERY=3,HH_SHOT_FOES=10,HH_SHOT_SUMMON=0.6"),
 }
 
 
-def command(key: str, sha: str) -> str:
+def command(key: str, sha: str, lang: str = "ko") -> str:
     if key == "M1":  # 원정 고르기: 단추를 차례로 누르는 메뉴 영상
         script, args, env, fps, size = "res://tools/shots/promo_menu.gd", "{OUT}", "HH_LANG=ko", 60, "1080x1920"
     elif key == "S3":  # 영웅 고르기는 판이 아니라 메뉴
-        script, args, env, fps, size = MENU, "{OUT} ko", "HH_LANG=ko", 30, "1440x2560"
+        script, args, env, fps, size = MENU, "{OUT} " + lang, "HH_LANG=" + lang, 30, "1440x2560"
     else:
         film = key in FILM_SHOTS
         what, (hero, stage), args, extra = (FILM_SHOTS if film else STILL_SHOTS)[key]
         script, args = AP, "{OUT} " + args
         miss = "" if "HH_AP_MISS" in extra else "HH_AP_MISS=0,"
-        env = f"HH_AP_STAGE={stage},HH_AP_HERO={hero},HH_AP_SEEDS=11,{miss}HH_LANG=ko," + (FILM if film else STILL)
+        env = f"HH_AP_STAGE={stage},HH_AP_HERO={hero},HH_AP_SEEDS=11,{miss}HH_LANG={lang}," + (FILM if film else STILL)
+        if "HH_SHOT_EVERY=" in extra:
+            env = env.replace("HH_SHOT_EVERY=1,", "")
         env += "," + extra if extra else ""
         if not film and "HH_SHOT_CAST=" in extra:  # 등장 카드·패 고르기·아군은 기술과 상관없이 모든 칸
             env += ",HH_SHOT_BEST=1"
@@ -111,7 +115,7 @@ def main() -> int:
     if not re.fullmatch(r"[0-9a-f]{40}", sha) or (key not in ("S3", "M1") and key not in FILM_SHOTS and key not in STILL_SHOTS):
         print("장면 이름과 40자 SHA가 필요합니다", file=sys.stderr)
         return 2
-    print(command(key, sha))
+    print(command(key, sha, "en" if sys.argv[3:] == ["en"] else "ko"))
     return 0
 
 
