@@ -22,6 +22,7 @@ const float LATE = 1.0;
 const float TOP = 120.0;
 const float RISE = 0.09;
 const float DROP = 0.1;
+const float TUCKED = 7.0;  // 윗면 밑에 가려지는 단면의 윗부분 (px)
 const float SEEP = 0.14;  // 앉은 뒤 제 바닥으로 스며드는 시간
 const float THICK = 30.0;  // 흙 단면의 두께 (px). 그 밑은 그늘
 
@@ -58,7 +59,7 @@ vec3 cut_soil(vec2 p) {
 	float y = dot(c, LUMA);
 	vec3 inside = mix(soil.rgb, timber.rgb, wood);
 	c = mix(c, inside * (y / dot(inside, LUMA)), mix(0.5, 0.92, wood));  // 드러난 속은 물들지 않은 흙빛
-	return c * max(1.0, mix(0.2, 0.25, wood) / max(y, 0.02));  // 밤 무대에서도 단면이 읽히게
+	return c * max(1.0, mix(0.2, 0.34, wood) / max(y, 0.02));  // 밤 무대에서도 단면이 읽히게
 }
 
 void vertex() {
@@ -102,13 +103,15 @@ void fragment() {
 			float hair = texture(noise_tex, vec2(along / 52.0, deep / 260.0) + seed * 2.0).r;
 			float clod = texture(noise_tex, vec2(along, deep * 1.5) / 105.0 - seed).r;
 			vec3 c = dirt * mix(0.8, 0.3, smoothstep(0.1, 0.95, inner)) * mix(0.55, 1.35, smoothstep(0.3, 0.7, 0.6 * hair + 0.4 * clod));
+			float lip = (1.0 - smoothstep(0.5, 2.0 + 5.0 * smoothstep(0.35, 0.65, clod), deep - TUCKED * min(wall / THICK, 1.0))) * smoothstep(0.3, 0.5, hair);
+			c = mix(c, dirt * mix(1.15, 1.75, wood), 0.85 * lip);  // 뜯긴 앞턱의 밝은 결: 둘레 금의 턱과 같은 흙빛, 붓이 눌린 데만
 			float a = smoothstep(1.0, 6.0, wall) * (1.0 - smoothstep(0.0, 0.12, inner - 0.5 - 0.95 * (0.55 * clod + 0.45 * hair) + 0.12));
 			o = vec4(c * a, a);
 		} else {  // 윗면: 그 자리 바닥 그대로 (둘레의 갈라진 땅이 눌려 어두운 만큼만 같이 어둡다)
 			vec3 c = min(mix(ground(px), wash.rgb, wash.a) + glow, vec3(1.0));
 			float dark = 0.05 + 0.13 * (1.0 - length(px) / reach);
 			c = c * (1.0 - dark) + vec3(0.34, 0.13, 0.02) * dark * 0.6;
-			c *= 1.0 + light * min(up, 1.0);
+			c *= 1.0 + (light + 0.2 * (1.0 - smoothstep(0.12, 0.3, dot(c, LUMA)))) * min(up, 1.0);  // 어두운 바닥에서는 들린 면이 빛을 조금 더 받는다
 			float rough = 0.5 + 5.0 * smoothstep(0.42, 0.66, 0.75 * grit + 0.25 * texture(noise_tex, px / 19.0).r);  // 갈필로 뜯긴 가장자리
 			float a = smoothstep(rough - 1.5, rough + 1.5, inner);
 			c *= mix(0.66, 1.0, smoothstep(rough, rough + 4.0, inner));
