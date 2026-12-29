@@ -13,10 +13,9 @@ const BOTH := ["언어 · Language", "한국어", "확인 · OK", "한", "얼"] 
 const NOTE_MIN := UiStyle.NOTE_PX
 const BODY_MIN := UiStyle.BODY_PX
 ## 시험판에만 있는 글은 옮기지 않아도 된다.
-const TEST_ONLY := ["출시판처럼", "시험용: 돈이 나가지 않습니다"]
-## 영웅 고르기: 카드 안 꼬리표("…깨면 열립니다")는 이름표 크기 (카드를 누르면 같은 글이 화면 아래에 본문 크기로 나온다).
+const TEST_ONLY := ["출시판처럼"]
 ## 패의 설명: 1초에 읽히게 줄 수를 안 늘린다 (12-29). 변형·짝패의 긴 한 줄 몇 장은 그래서 이 크기까지 작다 (가장 긴 영어 줄, 메인이 그대로 두기로 함).
-const TIGHT := {"upgrade_cards.gd": 20, "hero_select.gd": UiStyle.NOTE_PX}
+const TIGHT := {"upgrade_cards.gd": 20}
 
 
 static func run(log: Array[Dictionary], vp: Vector2, gear: bool) -> Array[Dictionary]:
