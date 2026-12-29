@@ -113,11 +113,11 @@ static func start(e: Enemy) -> void:
 		MountStride.note_charge(e, r.base, r.time)
 		e._charge_to(r.base, r.time)
 		BossBinds.raise_walls(e, r.d)
+	var p := MetaRef.valid(e.target) as Player
+	if r.must and p:  # 예전에는 이 타의 맞은 뒤 무적이 막던 화살·졸병·옆 띠가 기다리는 사이 한 대 더 얹지 않게 (이 타는 무적을 보지 않는다). 달아나면 늦게 닿으니 다 달릴 때까지
+		p.grant_invulnerability(r.time + 0.05)
 	if BossMark.marks_for(e):
 		BossMark.fire(e)
-	var p := MetaRef.valid(e.target) as Player
-	if r.must and p:  # 예전에는 이 타의 맞은 뒤 무적이 막던 화살·졸병이 기다리는 사이 한 대 더 얹지 않게 (이 타는 무적을 보지 않는다)
-		p.grant_invulnerability(late(e, a, p) + 0.05)
 
 
 ## 기절해도 이미 떠난 몸·물결의 시계는 간다 (그림보다 늦게 맞지 않게).
@@ -133,12 +133,13 @@ static func or_later(paint: Callable, plan: Dictionary) -> void:
 		paint.call()
 
 
-func _blast(e: Enemy, aim: Vector2) -> void:
-	if blast.is_empty() or e.health.is_dead() or e.attack == null:
+## 기록은 셈이 끝나면 놓이므로(RefCounted) 트윈이 r을 쥐고 있게 넘긴다.
+static func _blast(r: BossRun, e: Enemy, aim: Vector2) -> void:
+	if r.blast.is_empty() or e.health.is_dead() or e.attack == null:
 		return
-	(blast[1] as Dictionary)["pos"] = e.global_position + aim * e.body_radius * e.size_mult
-	(blast[0] as Callable).call()
-	blast = []
+	(r.blast[1] as Dictionary)["pos"] = e.global_position + aim * e.body_radius * e.size_mult
+	(r.blast[0] as Callable).call()
+	r.blast = []
 
 
 ## 이번 틱에 닿았나. NONE = 아직 오는 중.
@@ -188,10 +189,10 @@ func _finish(e: Enemy, r: EnemyAttack.Result) -> void:
 		if not hit:
 			if e._charge_tw != null:
 				e._charge_to(stop if d.miss_overshoot > 0.0 else base, maxf(time - elapsed, 0.12 if d.miss_overshoot > 0.0 else 0.01))
-				e._charge_tw.tween_callback(_blast.bind(e, a.aim_dir))
+				e._charge_tw.tween_callback(BossRun._blast.bind(self, e, a.aim_dir))
 			MidCues.on_charge_missed(e)
 		else:
-			_blast(e, a.aim_dir)
+			_blast(self, e, a.aim_dir)
 	PilsalCam.boss_strike(e, d)
 	laid = sweep != null
 	EnemyActions.settle(e, r)

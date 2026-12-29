@@ -294,3 +294,24 @@ func test_every_band_waits_for_its_moving_picture() -> void:
 			assert_float(got).is_greater_equal(0.0)
 			assert_float(was - got).override_failure_message(str(b[0])).is_less_equal(BandFront.LATE + 0.005)
 		e.free()
+
+
+## 피한 돌진도 몸이 설 때 터짐을 그린다 (기록이 먼저 놓여 사라지던 것).
+func test_a_dodged_charge_still_bursts_where_the_body_stops() -> void:
+	var data := load(SHIMAZU) as EnemyData
+	var d := _longest(data)
+	var at := Vector2(0, d.length - 20.0)
+	var e := _ready_to_strike(data, d, at)
+	e._physics_process(DT)
+	var plan := {"pos": Vector2.ZERO}
+	var drawn := [0]
+	(e.charge_run as BossRun).blast = [func() -> void: drawn[0] += 1, plan]
+	hero.global_position = at + Vector2(d.width * 2.0, 0)
+	assert_float(_time_to_hit(e)).is_equal(-1.0)
+	assert_object(e.charge_run).is_null()
+	for i in 120:
+		if drawn[0] > 0:
+			break
+		await get_tree().physics_frame
+	assert_int(drawn[0]).is_equal(1)
+	assert_float((plan["pos"] as Vector2).y).is_greater(d.length * 0.5)
