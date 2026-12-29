@@ -169,10 +169,11 @@ func test_names_and_hints_do_not_touch_their_neighbours() -> void:
 			for k in rows.size():
 				var row: Array = rows[k]
 				var hint := k < 2
+				var shift := 0.0 if hint or row[2] == "" else SkillButtonDrawer.name_shift(font, row[2], 2)
 				for i in 2:
-					var gap: float = SkillButtonDrawer.STATUS_GAP - (w.call(row[i], hint) + w.call(row[i + 1], hint)) * 0.5
+					var gap: float = SkillButtonDrawer.STATUS_GAP - (w.call(row[i], hint) + w.call(row[i + 1], hint)) * 0.5 + (shift if i == 1 else 0.0)
 					assert_float(gap).override_failure_message("%s %s %s" % [lang, hero, row]).is_greater_equal(8.0 if hint else 4.0)  # 손짓 글은 한 문장으로 읽히지 않게 더 띄운다
-				assert_float(w.call(row[2], hint) * 0.5).is_less(SkillButtonDrawer.STATUS_RIGHT)
+				assert_float(w.call(row[2], hint) * 0.5 + shift).is_less(SkillButtonDrawer.STATUS_RIGHT - 4.0)
 	Loc.apply(Loc.KO)
 
 

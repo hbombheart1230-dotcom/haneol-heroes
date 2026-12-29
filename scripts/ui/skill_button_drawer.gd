@@ -110,13 +110,20 @@ static func _draw_status(canvas: CanvasItem, controller: TouchController, sc: Sk
 			_draw_face(canvas, def, def.color, c, r, false, 0.0)
 		var names := name_lines(font, def.display_name)
 		for n in names.size():
-			_word(canvas, font, c + Vector2(0, -edge - 8 - (names.size() - 1 - n) * NAME_LINE), names[n], 0.95, word_px(font, names[n]))
+			_word(canvas, font, c + Vector2(name_shift(font, names[n], i), -edge - 8 - (names.size() - 1 - n) * NAME_LINE), names[n], 0.95, word_px(font, names[n]))
 		_word(canvas, font, c + Vector2(0, maxf(edge + 20.0, r + HINT_DROP)), hint, 0.8)
 
 
 ## 순수: 이름을 단추 칸 안에서 두 줄까지 나눈 것 (맨 아래 줄이 단추 바로 위), 줄마다 글자 크기.
 static func name_lines(font: Font, s: String) -> PackedStringArray:
 	return UpgradeCards.wrap_lines(font, s, UiStyle.NOTE_PX, STATUS_GAP - 4.0, 2)
+
+
+## 맨 오른쪽 칸 이름이 칸보다 넓으면 (영어 Constellation) 넘친 몫의 반만큼 화면 끝 쪽으로: 가운데 칸 이름에 안 닿게.
+static func name_shift(font: Font, line: String, i: int) -> float:
+	if i < STATUS_COUNT - 1:
+		return 0.0
+	return maxf(0.0, font.get_string_size(Loc.t(line), HORIZONTAL_ALIGNMENT_LEFT, -1, word_px(font, line)).x - STATUS_GAP) * 0.25
 
 
 static func word_px(font: Font, line: String) -> int:
