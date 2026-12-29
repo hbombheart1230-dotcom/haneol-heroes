@@ -260,16 +260,22 @@ func test_easy_silla_keeps_only_the_look() -> void:
 			e.free()
 		AttackTokens.clear()
 	var s := _put("silla_shieldman", Vector2(0, -200), 0)
-	s.velocity = Vector2(0, 90)
-	ShieldMarch.tick(s, now)
+	var still := func(secs: float, v: Vector2) -> void:
+		for i in ceili(secs / DT):
+			now += DT
+			s.velocity = v
+			ShieldMarch.tick(s, now)
+	still.call(0.3, Vector2(0, 90))
 	assert_bool(ShieldMarch.holding(s, now)).is_false()
-	s.velocity = Vector2.ZERO
-	ShieldMarch.tick(s, now)
+	still.call(DT, Vector2.ZERO)  # 막 멈춘 한 틱으로는 세우지 않는다 (치고 나서 바로 걷는 때)
+	assert_bool(ShieldMarch.holding(s, now)).is_false()
+	now += 1.0  # 기절에서 깬 첫 틱도
+	still.call(DT, Vector2.ZERO)
+	assert_bool(ShieldMarch.holding(s, now)).is_false()
+	still.call(0.3, Vector2.ZERO)
 	assert_bool(ShieldMarch.holding(s, now)).is_true()
 	assert_vector(ShieldMarch.velocity_of(s)).is_equal(Vector2.INF)
-	s.velocity = Vector2(0, 90)
-	ShieldMarch.tick(s, now)
+	still.call(DT, Vector2(0, 90))
 	assert_bool(ShieldMarch.holding(s, now)).is_false()
-	s.velocity = Vector2.ZERO
-	ShieldMarch.tick(s, now)  # 바로 다시 세우지는 않는다
+	still.call(0.3, Vector2.ZERO)  # 바로 다시 세우지는 않는다
 	assert_bool(ShieldMarch.holding(s, now)).is_false()

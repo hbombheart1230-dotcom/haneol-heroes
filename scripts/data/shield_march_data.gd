@@ -55,8 +55,9 @@ extends Resource
 @export var sound: StringName = &"thud"
 ## 대장이 예고하는 동안 이 안의 방패병이 제자리에 방패를 세운다 (px).
 @export var boss_radius: float = 340.0
-## 모습만 (ShieldPose): 이보다 느리면 선 것, 이보다 빨리 걸으면 방패를 든다 (px/초). 세워 두는 시간과 다시 세우기까지 (초).
+## 모습만 (ShieldPose): 이보다 느리게 pose_wait초 이어지면 선 것, 이보다 빨리 걸으면 방패를 든다 (px/초). 세워 두는 시간과 다시 세우기까지 (초).
 @export var pose_still: float = 12.0
+@export var pose_wait: float = 0.15
 @export var pose_walk: float = 40.0
 @export var pose_time: float = 1.6
 @export var pose_rest: float = 1.2
