@@ -369,6 +369,20 @@ func test_other_stops_are_not_cut() -> void:
 	assert_float(Engine.time_scale).is_equal(1.0)
 
 
+func test_dark_veil_lets_go_without_a_jump() -> void:
+	GameTime.film_ms = 5000
+	var cue := HurtCue.attach(self, player)
+	_strike()
+	assert_float(cue.veil_now()).is_equal(1.0)
+	GameTime.film_ms += 33
+	_press_after(0.03)
+	GameTime.film_ms += 17
+	assert_float(cue.veil_now()).is_between(0.6, 0.99)
+	GameTime.film_ms += int(cue.data.fade * 1000.0)
+	assert_float(cue.veil_now()).is_equal(0.0)
+	cue.free()
+
+
 func _frames(n: int) -> void:
 	for i in n:
 		await get_tree().process_frame

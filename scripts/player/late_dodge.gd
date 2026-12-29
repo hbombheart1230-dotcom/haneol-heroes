@@ -133,6 +133,11 @@ func gave(e: Enemy) -> bool:
 	return _giving and _said.any(func(h: Dictionary) -> bool: return _enemy(h) == e)
 
 
+## 지금 피함을 알리는 중인가 (ParryFx: 화면 번쩍만 뺀다).
+func giving() -> bool:
+	return _giving
+
+
 ## 매 틱 (PlayerHurt.contact): 창이 지난 맞음은 굳힌다.
 func tick(p: Player) -> void:
 	if _hits.is_empty():
