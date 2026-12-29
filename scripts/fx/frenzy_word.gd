@@ -8,6 +8,8 @@ const OVER := &"over"
 const Z := 20
 ## 머무는 때의 이 몫까지는 또렷하고, 그 뒤에 옅어진다.
 const FULL := 0.8
+## 글 밑줄이 보이는 화면 위 끝에서 이만큼(높이의 몫)보다 위로 못 간다: 거인은 머리가 높아 글이 대장 체력 칸 뒤로 들어갔다.
+const TOP := 0.215
 
 var _tag: StringName
 
@@ -28,6 +30,11 @@ static func lift(fx: FxLayer, tag: StringName) -> FrenzyWord:
 ## 진하기 (순수): k = 지난 몫 0~1.
 static func alpha(k: float) -> float:
 	return clampf((1.0 - k) / (1.0 - FULL), 0.0, 1.0)
+
+
+## 글 밑줄 자리 (순수): 위 칸에 닿으면 그 아래로.
+static func under_bar(y: float, seen: Rect2) -> float:
+	return maxf(y, seen.position.y + seen.size.y * TOP) if seen.has_area() else y
 
 
 func _record() -> Dictionary:
@@ -52,5 +59,6 @@ func _draw() -> void:
 	var a := alpha(float(f["t"]) / float(f["dur"]))
 	var w := float(f["w"])
 	var at: Vector2 = (f["pos"] as Vector2) + Vector2(-w * 0.5, -im.number_rise * FxLayer.rise_k(f, im) - 30.0)
+	at.y = under_bar(at.y, CameraView.rect(get_viewport()))
 	draw_string_outline(UiStyle.TITLE_FONT, at, f["text"], HORIZONTAL_ALIGNMENT_CENTER, w, int(f["size"]), int(f["rim"]), Color(im.number_outline_color, a))
 	draw_string(UiStyle.TITLE_FONT, at, f["text"], HORIZONTAL_ALIGNMENT_CENTER, w, int(f["size"]), Color(f["color"] as Color, a))

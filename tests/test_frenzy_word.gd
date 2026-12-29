@@ -27,3 +27,10 @@ func test_it_stays_clear_until_the_end() -> void:
 	assert_float(FrenzyWord.alpha(0.79)).is_equal(1.0)
 	assert_float(FrenzyWord.alpha(0.9)).is_between(0.3, 0.7)
 	assert_float(FrenzyWord.alpha(1.0)).is_equal(0.0)
+
+
+func test_a_giant_word_stays_below_the_health_bar() -> void:
+	var seen := Rect2(0, 1000, 700, 1000)
+	assert_float(FrenzyWord.under_bar(1050.0, seen)).is_equal_approx(1215.0, 0.1)
+	assert_float(FrenzyWord.under_bar(1500.0, seen)).is_equal(1500.0)
+	assert_float(FrenzyWord.under_bar(50.0, Rect2())).is_equal(50.0)
