@@ -99,5 +99,5 @@ func test_the_star_rain_thickens_with_the_step() -> void:
 	assert_vector(StarShower.new(s, ctx, 0.34).look).is_equal(Vector2.ONE)
 	var two := StarShower.new(s, ctx, 0.67).look
 	var full := StarShower.new(s, ctx, 1.0).look
-	assert_float(two.x * two.y).is_greater(1.3)
-	assert_float(full.x * full.y).is_greater(two.x * two.y * 1.2)
+	assert_float(two.x * two.y).is_greater(1.15)
+	assert_float(full.x * full.y).is_between(two.x * two.y * 1.15, 1.6)  # 더 굵으면 패 끝에서 영웅과 적을 가린다
