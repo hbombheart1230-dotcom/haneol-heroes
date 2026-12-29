@@ -183,7 +183,8 @@ func _ground(ctx: SkillContext, center: Vector2, k: float) -> void:
 		return
 	var ground: GwQuakeGround = null
 	if quake_ground:
-		ground = GwQuakeGround.stamp(ctx.fx, center, radius + ring_edge_px, k, SkillGrowthData.get_default().stage_of(vfx_level), restamp_delay > 0.0 and seal_ratio <= 0.0)
+		var lifts := (restamp_delay > 0.0 and seal_ratio <= 0.0) or (ctx.player != null and not SynergyBrokenGround.mark(ctx.player).is_empty())  # 조각이 들릴 땅 (이어 솟는 땅, 짝패)
+		ground = GwQuakeGround.stamp(ctx.fx, center, radius + ring_edge_px, k, SkillGrowthData.get_default().stage_of(vfx_level), lifts)
 	if stamp_vfx and (seal_ratio <= 0.0 or restamp_delay <= 0.0) and SkillFxGate.open(self, stamp_from_stage):  # 깊은 옥새는 제 자리에 한 번만
 		var seal := ConquerorSealFx.stamp(ctx, stamp_vfx, center, k, vfx_level)
 		if ground and seal:
@@ -214,14 +215,14 @@ func _burst(ctx: SkillContext, center: Vector2) -> void:
 		ctx.fx.add_slash(center, center + d, 8.0, 0.3, fx_color)
 
 
-## 이어 솟는 땅: 옥새는 처음 한 번, 그 둘레의 갈라진 판이 가운데서 바깥으로 이어 솟는다 (GroundHeaveRun).
+## 이어 솟는 땅: 옥새는 처음 한 번, 그 둘레의 금 조각이 가운데서 바깥으로 이어 들렸다 내려앉는다 (GroundHeaveRun, GwLiftedGround).
 class HeaveRun extends GroundHeaveRun:
 	var skill: ConquerorSkill
 	var ground: GwQuakeGround
 	var _dust: GroundDust
-	var _wave: Node2D  # 번지는 땅: 금에서 터지는 획들 · 완성: 낮게 솟았다 무너지는 판들
-	const PLAN_STEPS := 5  # 틀마다 보는 칸 수: 첫 쿵부터 솟을 때까지 (0.46초) 30틀에서도 다 본다
-	var _plan: RollingGround  # 완성의 판들을 기다리는 동안 틀마다 조금씩 미리 셈한다
+	var _wave: GwLiftedGround  # 들렸다 앉는 조각들
+	const PLAN_STEPS := 6  # 틀마다 보는 칸과 조각 수: 첫 쿵부터 솟을 때까지 30틀에서도 다 본다 (변형이 나오는 때는 여섯 박, 0.85초)
+	var _plan: GwLiftPlan  # 기다리는 동안 틀마다 조금씩 미리 셈한다
 	var _thrown := 0
 
 	func _init(p_skill: ConquerorSkill, p_ctx: SkillContext, p_center: Vector2, first: int) -> void:
@@ -232,15 +233,15 @@ class HeaveRun extends GroundHeaveRun:
 			roundi(p_skill.damage * p_skill.restamp_ratio), p_skill.stun_time, p_skill.boss_stun_mult, p_skill.heave_sfx)
 
 	func tick(delta: float) -> bool:
-		if skill.wave_push <= 0.0 and not _begun and not finished and is_instance_valid(ctx.fx):
+		if not _begun and not finished and is_instance_valid(ctx.fx):
 			if _plan:
 				for i in PLAN_STEPS:
 					if not _plan.step():
-						_plan.bake()
 						break
 			else:
 				var under := GwQuakeGround.find(ctx.fx, center, skill.radius + skill.ring_edge_px)
-				_plan = RollingGround.ready_for(ctx, under, time) if under else null
+				if under:
+					_plan = GwLiftPlan.new(under.reach, time, GwLiftPlan.sealed(ctx, under), under.mark, GwLiftPlan.SPREAD if skill.wave_push > 0.0 else GwLiftPlan.FULL)
 		return super(delta)
 
 	func _targets() -> Array[Enemy]:
@@ -264,10 +265,7 @@ class HeaveRun extends GroundHeaveRun:
 		ground = GwQuakeGround.find(ctx.fx, center, skill.radius + skill.ring_edge_px) if is_instance_valid(ctx.fx) else null
 		if ground:
 			ground.heave(time)
-			if skill.wave_push > 0.0:
-				_wave = GwGroundBurst.rolling(ctx.fx, ground, time, RollingGround.sealed(ctx, ground))
-			else:
-				_wave = RollingGround.roll(ctx, ground, time, _plan)
+			_wave = GwLiftedGround.raise(ctx, ground, _plan)
 			_dust = GroundDust.new()
 			ground.add_child(_dust)
 

@@ -1,4 +1,4 @@
-// 그 자리의 무대 바닥이 화면에 보이는 색 (BrokenGroundFx._floor가 값을 싣는다): 광개토의 땅 그림들이 같이 쓴다. noise_tex는 부르는 쪽에.
+// 그 자리의 무대 바닥이 화면에 보이는 색 (GwFloorLook가 값을 싣는다): 광개토의 땅 그림들이 같이 쓴다. noise_tex는 부르는 쪽에.
 uniform sampler2D floor_tex : repeat_enable, filter_linear;
 uniform bool has_floor = false;
 uniform bool graded = false;  // 무대에 색 보정 재질이 있다: floor_grade는 COLOR(이미 그림이 곱해진 값)에 그림을 또 곱하므로 여기서도 두 번
