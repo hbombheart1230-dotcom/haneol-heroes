@@ -14,6 +14,7 @@ const SKIN_HIGH := 0.885
 const OVER_AFTER_Z := 5  ## 문 뒤 머리의 층: 적 위, 붉은 예고 아래
 const DRY_GAIN := 10.0  ## 흩어질 때 마름 문턱의 크기 (ink_stroke의 erode_gain)
 const DRY_BODY := 0.93  ## 짙은 몸이 마르기 시작하는 문턱 × 잡음
+const DRY_THIN := 0.63  ## 한 마리 용은 작게 그려져 붓 결이 옅게 찍힌다: 같은 문턱이면 훨씬 먼저 말라 버린다
 const DRY_NOISE := Vector2(0.73, 0.27)  ## 먼저 마르는 잡음 → 맨 나중에 마르는 잡음 (찍은 그림에서 잰 InkNoise의 쓰이는 폭)
 const SKIN_HEAD := 0.94  ## 머리에 닿는 자리 (그림 맨 끝은 흩어진 물결이라 목이 끊겨 보인다)
 
@@ -42,6 +43,7 @@ var _over: Node2D
 var _over_from: float = 0.0
 var _over_to: float = 0.0
 var _t: float = 0.0
+var _alone: bool = false  ## 꽈배기가 아닌 한 마리
 
 
 static func spawn(ctx: SkillContext, d: InkDragonData, center: Vector2, p_dir: Vector2, p_reach: float, deg: float, level: int = 0, made: InkDragonFx = null) -> InkDragonFx:
@@ -50,6 +52,7 @@ static func spawn(ctx: SkillContext, d: InkDragonData, center: Vector2, p_dir: V
 		return null
 	var fx := made if made else InkDragonFx.new()  # made = 꽈배기 (YiDragonBraid)
 	fx.data = d
+	fx._alone = made == null
 	fx.dir = p_dir.normalized()
 	fx.reach = p_reach
 	fx.half = deg_to_rad(deg) * 0.5
@@ -150,14 +153,14 @@ func scatter_k() -> float:
 
 ## k만큼 흩어졌을 때의 erode. 셰이더는 문턱 × 잡음 > 짙기인 데를 지우므로, 지워지는 잡음의 경계가 고르게 내려가게 거꾸로 셈한다
 ## (문턱을 고르게 올리면 끝까지 온전하다가 마지막 한 칸에 몰려 사라진다).
-static func scatter_erode(k: float) -> float:
-	return minf(k / 0.1, 1.0) * DRY_BODY / lerpf(DRY_NOISE.x, DRY_NOISE.y, k) / DRY_GAIN
+static func scatter_erode(k: float, body: float = DRY_BODY) -> float:
+	return minf(k / 0.1, 1.0) * body / lerpf(DRY_NOISE.x, DRY_NOISE.y, k) / DRY_GAIN
 
 
 func _scatter() -> void:
 	if data.scatter > 0.0 and scatter_end() > 0.0 and material is ShaderMaterial:
 		(material as ShaderMaterial).set_shader_parameter("erode_gain", DRY_GAIN)
-		(material as ShaderMaterial).set_shader_parameter("erode", scatter_erode(scatter_k()))
+		(material as ShaderMaterial).set_shader_parameter("erode", scatter_erode(scatter_k(), DRY_THIN if _alone else DRY_BODY))
 		if edge_fit and scatter_k() > 0.0:  # 꼬리 먼저 마름은 흩어짐에 자리를 내준다 (겹치면 0장만 훨씬 빨리 사라졌다)
 			(material as ShaderMaterial).set_shader_parameter("tail_dry", 0.0)
 
