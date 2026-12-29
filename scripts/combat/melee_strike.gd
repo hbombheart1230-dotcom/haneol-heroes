@@ -74,7 +74,6 @@ static func add_close(a: AutoAttack, d: BasicAttackData, from: Vector2, enemy_li
 			continue
 		var turn := rad_to_deg(absf(a._swing_dir.angle_to(off)))
 		var close := room <= d.close_gap and turn <= d.close_arc * 0.5
-		close = close or d.near_gap > 0.0 and room <= d.near_gap and turn <= d.near_arc * 0.5
 		if not close and d.aimed_gap >= 0.0 and is_same(e, a.aimed):  # 칠 때 앞에 있던 적: 몸이 겹쳤으면 지나쳐도 맞는다
 			close = room <= 0.0 or room <= d.aimed_gap and turn <= d.aimed_arc * 0.5
 		if close:
