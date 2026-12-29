@@ -50,6 +50,12 @@ float risen(float k) {
 	return h * (1.0 - d * d);
 }
 
+// 찍은 자리에서 r(닿는 끝 = 1)만큼 떨어진 금이 벌어진 몫: 찍는 순간 확 번지고, 이어 솟음(뇌진격 완성)과 함께 둘레까지 간다. 가운데가 가장 깊다
+float torn_at(float r) {
+	float go = 0.75 * (1.0 - pow(1.0 - min(t / 0.08, 1.0), 3.0)) + 0.6 * smoothstep(0.2, 0.42, t);
+	return smoothstep(0.0, 0.16, go - r) * pow(1.0 - smoothstep(0.0, 1.05, r), 1.4);
+}
+
 void vertex() {
 	kind = CUSTOM0.y;
 	inner = CUSTOM0.x;
@@ -76,15 +82,9 @@ void vertex() {
 		at.y += wall * inner;
 		at.x += (mid - at.x) * 0.14 * inner * wall / 70.0;  // 밑으로 갈수록 오므라든다: 접시가 아니라 뜯겨 나온 흙덩이
 	} else if (kind == 2.0 && rim < 0.5 && after > 0.0) {
-		at.y -= (2.0 + 7.0 * rnd) * sin(PI * min(after / (0.08 + 0.07 * rnd), 1.0));  // 부서지며 조각마다 따로 튄다
+		at.y -= (1.5 + 5.0 * rnd) * (1.0 - smoothstep(0.02, 0.15, torn_at(distance(UV, spot) / reach))) * sin(PI * min(after / (0.08 + 0.07 * rnd), 1.0));  // 부서지며 조각마다 따로 튄다. 크게 벌어진 금 둘레는 그대로: 튀는 틈으로 밑바닥이 밝은 줄로 비쳤다
 	}
 	VERTEX = at;
-}
-
-// 찍은 자리에서 r(닿는 끝 = 1)만큼 떨어진 금이 벌어진 몫: 찍는 순간 확 번지고, 이어 솟음(뇌진격 완성)과 함께 둘레까지 간다. 가운데가 가장 깊다
-float torn_at(float r) {
-	float go = 0.75 * (1.0 - pow(1.0 - min(t / 0.08, 1.0), 3.0)) + 0.6 * smoothstep(0.2, 0.42, t);
-	return smoothstep(0.0, 0.16, go - r) * pow(1.0 - smoothstep(0.0, 1.05, r), 1.4);
 }
 
 // 눌려 꺼진 자리 (q = 그 자리의 반지름 몫): 그 바닥의 흙 그대로, 위쪽 턱은 그늘지고 아래쪽 턱은 빛을 받는다. 부스러기도 같은 바닥 색
@@ -127,7 +127,7 @@ void fragment() {
 			vec2 off = px - spot;
 			float d = length(off);
 			float torn = torn_at(d / reach);
-			if (d < 260.0) {
+			if (d < 175.0) {
 				c = crushed(c, off, d, grit);
 			}
 			c *= 1.0 + (1.0 - rim) * 0.34 * torn * (rnd - 0.5);  // 가까운 조각일수록 저마다 기울어 밝기가 다르다
@@ -137,7 +137,6 @@ void fragment() {
 			float torn_px = 12.0 * torn * (1.0 - rim) * (0.3 + 1.2 * smoothstep(0.25, 0.7, texture(noise_tex, px / 170.0 + seed * 7.0).r)) + 2.5 * torn * (grit - 0.5);
 			float past = seal > 0.0 ? smoothstep(seal * 0.95, seal * 1.5, max(abs(px.x), abs(px.y))) : 1.0;  // 옥새 둘레에서는 가늘어진다: 굵은 금이 그 네모의 변에서 뚝 잘렸다
 			gap += max(split, torn_px) * past;
-			c = mix(c, pit.rgb, 0.9 * rim * step(0.0, after) * smoothstep(0.02, 0.2, torn));  // 튀는 조각 사이로 비치는 밑바닥도 금 속이다
 			float bare = seal > 0.0 ? smoothstep(seal * 0.93, seal * 1.02, max(abs(px.x), abs(px.y))) : 1.0;
 			// 벌어진 금은 깊다: 이쪽을 보는 먼 벽에는 흙이 드러나고 밑은 어둡다
 			float wall_in = smoothstep(0.15, 0.75, -normalize(vec2(dFdx(inner), dFdy(inner)) + vec2(1e-5)).y) * smoothstep(3.0, 8.0, gap);

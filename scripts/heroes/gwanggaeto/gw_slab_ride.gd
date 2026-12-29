@@ -55,7 +55,7 @@ func tick(t: float) -> void:
 		if t < INF:
 			_puff()
 		for n: Variant in _under:
-			if is_instance_valid(n) and (not n is QuakeEarthFx or n.lent):
+			if t < INF and is_instance_valid(n) and (not n is QuakeEarthFx or n.lent):
 				_place(n, 1)
 	if ctx.player and t < BrokenGround.DOWN_AT:
 		AirSlamFx.thin(ctx.player.get_parent(), center, plan.reach, DUST)
@@ -106,7 +106,8 @@ func _take(fx: Node2D) -> void:
 	var quake := fx as QuakeEarthFx
 	if quake and _quake == null:
 		_quake = quake
-		quake.lent = Geometry2D.is_point_in_polygon(plan.from, plan.shape)  # 땅 밖에서 쳤으면 제 금이 덩이 앞까지 온다
+		var feet := plan.from + Vector2(0.0, GwLiftSlab.HIGH)  # 들린 동안 영웅의 발밑에 보이는 땅
+		quake.lent = Geometry2D.is_point_in_polygon(plan.from, plan.shape) and Geometry2D.is_point_in_polygon(feet, plan.shape)  # 땅 밖이나 앞턱에서 쳤으면 제 금이 덩이 밑으로 뻗는다
 	_under.append(fx)
 	_place(fx, 0)
 

@@ -315,6 +315,13 @@ func test_the_ground_cracks_instead_of_the_star() -> void:
 	assert_bool(quake.is_greater_than(slab)).is_false()
 	slab._ride.tick(BrokenGround.DOWN_AT)
 	assert_bool(quake.is_greater_than(slab)).is_true()
+	var edge := GwLiftSlab.middle(slab._ride.plan.shape)
+	for v in slab._ride.plan.shape:
+		edge = v * 0.95 if v.y > edge.y else edge
+	slab._ride.plan.from = edge  # 앞턱에서 쳤다: 꺼진 자리가 덩이 위에 안 보이니 제 금을 그대로 둔다
+	slab._ride._quake = null
+	slab._ride._take(quake)
+	assert_bool(quake.lent).is_false()
 	var late: QuakeEarthFx = auto_free(QuakeEarthFx.new())
 	GwSlabRide.meet(late)  # 떨어진 뒤의 것은 안 건드린다
 	assert_that(late.tone).is_equal(Color.WHITE)

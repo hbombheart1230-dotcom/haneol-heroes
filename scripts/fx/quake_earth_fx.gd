@@ -299,6 +299,11 @@ func _strip(s: BrushStrip, pts: PackedVector2Array, w: float, shown: float, whol
 		if i == 0:  # 땅 가르기의 밑동: 구덩이 안으로 들어가며 뾰족하게 모인다 (구덩이 끝에서 곧은 줄로 잘려 보였다, 33)
 			at *= 1.0 - 0.45 * wide
 			n *= 1.0 - 0.85 * wide
+			if lent:  # 가운데 자국이 없으니 밑동이 드러난다: 찍은 자리에서 실금으로 시작해 굵어진다
+				at *= 0.3
+				n *= 0.1
+		elif i == 1 and lent:
+			n *= 0.5
 		s.pair(at - n, at + n, grain(f / whole, wide), tint, tint)
 		if float(i) >= shown:
 			break
