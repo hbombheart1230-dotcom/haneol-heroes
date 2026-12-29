@@ -64,11 +64,11 @@ func tick(list: Array, p: Node2D, view: Rect2, now: float) -> void:
 		rec.clear()
 
 
-## 예고 소리: 1 제 소리(공격에 적힌 것·지옥의 종류별), 2 공통 예고음(EnemyAIData.attack_sfx 기본값), 0 없음. EnemyActions가 예고를 열 때 고르는 차례와 같다.
+## 예고 소리: 1 제 소리(공격에 적힌 것·지옥의 종류별), 2 공통 예고음(EnemyAIData.attack_sfx 기본값), 0 없음 (지옥은 제 소리가 없으면 0). EnemyActions가 예고를 열 때 고르는 차례와 같다.
 static func sfx_code(a: EnemyAttack) -> int:
 	if a.data.windup_sfx != &"" or TellShowData.get_default().windup_sfx_for(a.data, a.tell_level) != &"":
 		return 1
-	return 2 if EnemyActions.sfx_for(a.data, true) != &"" else 0
+	return 2 if EnemyActions.windup_sound(a.data, a.tell_level) != &"" else 0
 
 
 ## 영웅 그림 밑(영웅보다 위쪽, 가까이), 또는 앞(아래)에 그려지는 다른 적 밑.

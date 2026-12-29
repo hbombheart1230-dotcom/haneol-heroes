@@ -100,10 +100,9 @@ func test_kill_fx_none_style_skips_army_bits() -> void:
 
 func test_reward_sounds_exist_in_bank() -> void:
 	var bank: SoundBank = load("res://data/audio/sfx_bank.tres")
-	for kind in [&"gugak_bang", &"gugak_buk", &"gugak_jing"]:
+	for kind in [&"gugak_buk", &"gugak_jing"]:
 		assert_bool(bank.has(kind)).is_true()
-	assert_float(bank.db(&"gugak_bang")).is_less(bank.db(&"hit"))  # 방울은 타격음보다 작게
 	var r := RewardFx.new()
-	assert_str(String(r.reward_sfx)).is_equal("gugak_bang")
+	assert_str(String(r.reward_sfx)).is_empty()  # 방울을 뺐다 (사용자 37): 글·빛만
 	assert_float(r.sfx_gap).is_greater(0.0)
 	r.free()

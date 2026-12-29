@@ -92,8 +92,7 @@ func _attack(stage: String, e: EnemyData, a: EnemyAttackData, mode: int, gap: fl
 			TellShowData.Mode.LATE:
 				floor = "%.2f" % minf(ts.late_window, a.windup)
 	var target := mode == 2 and floor == "없음" and a.kind == EnemyAttackData.Kind.SLAM and a.radius > 0.0
-	var own := ts.windup_sfx_for(a, mode)
-	var snd := own if own != &"" else EnemyActions.sfx_for(a, true)
+	var snd := EnemyActions.windup_sound(a, mode)
 	var sheet := e.sprite_sheet
 	var body := "숨음" if a.leap else ("보임" if a.live_anim != &"" or (sheet and sheet.anim_names.has(String(a.anim))) else "없음")
 	print("[tell-cue] %d|%s|%s|%s|%s|%s|%.2f|%.2f|%s|%s|%s|%s|%.2f|%s|%d|%d" % [mode, stage, e.id,

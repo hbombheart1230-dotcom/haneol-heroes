@@ -57,7 +57,7 @@ func test_gaps_keep_it_from_getting_noisy() -> void:
 func test_wired_only_in_the_real_run_and_by_chosen_difficulty() -> void:
 	assert_bool(FileAccess.get_file_as_string("res://scripts/player/player_ground_fx.gd").contains("HeroVoice.new()")).is_true()
 	var acts := FileAccess.get_file_as_string("res://scripts/combat/enemy_actions.gd")
-	assert_bool(acts.contains("windup_sfx_for(e.attack.data, e.attack.tell_level)")).is_true()
+	assert_bool(acts.contains("windup_sound(e.attack.data, e.attack.tell_level)")).is_true()
 	assert_bool(acts.contains("e.data.voice.say(e, &\"windup\")")).is_true()
 	assert_bool(FileAccess.get_file_as_string("res://scripts/combat/boss_frenzy.gd").contains("e.data.voice.say(e, &\"frenzy\")")).is_true()
 	assert_bool(FileAccess.get_file_as_string("res://scripts/combat/enemy_death.gd").contains("e.data.voice.say(e, &\"death\")")).is_true()
