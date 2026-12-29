@@ -119,7 +119,7 @@ func _blots() -> void:
 		var way: Vector2 = _ink[k][2].rotated((g - 0.5) * 0.9) * d.ink_size.x * (0.75 + 0.5 * g)
 		var at: Vector2 = _ink[k][0] + MID * 0.5
 		brush.gone = clampf((t - 0.3) / 0.7, 0.0, 1.0)
-		brush.ribbon(SaBrushBatch.arc(at - way * 0.4, at + way * 0.6, (g - 0.5) * 0.5, 8), d.ink_size.y * (0.8 + 0.4 * fposmod(k * 0.754878, 1.0)), d.ink_colors[k % d.ink_colors.size()], 0.0, clampf(t / 0.16, 0.0, 1.0))
+		brush.ribbon(SaBrushBatch.arc(at - way * 0.4, at + way * 0.6, (g - 0.5) * 0.5, 8), d.ink_size.y * (0.8 + 0.4 * fposmod(k * 0.754878, 1.0)) * (1.0 if k % 2 == 0 else -1.0), d.ink_colors[k % d.ink_colors.size()], 0.0, clampf(t / 0.16, 0.0, 1.0))
 	brush.flush(show._cv, d.ink_tex)
 	show.stamps += 1
 

@@ -44,9 +44,9 @@ extends SetPieceSceneData
 @export var shadow_color: Color = Color(0.1, 0.12, 0.1, 0.16)
 @export var shadow_drop: float = 46.0
 @export var ink_tex: Texture2D  ## 쓰러진 벌레 자리에 튀는 붓 획 (뾰족한 끝 = 오른쪽)
-@export var ink_colors: PackedColorArray = PackedColorArray([Color(0.1, 0.34, 0.27, 0.9), Color(0.2, 0.48, 0.36, 0.85), Color(0.08, 0.24, 0.22, 0.9)])  ## 옥빛 먹
-@export var ink_size: Vector2 = Vector2(190, 84)  ## 길이, 폭
-@export var ink_life: float = 0.5
+@export var ink_colors: PackedColorArray = PackedColorArray([Color(0.3, 0.62, 0.47, 0.9), Color(0.44, 0.74, 0.58, 0.85), Color(0.2, 0.5, 0.4, 0.9)])  ## 옥빛 먹
+@export var ink_size: Vector2 = Vector2(180, 62)  ## 길이, 폭
+@export var ink_life: float = 0.42
 
 
 func painter() -> String:
