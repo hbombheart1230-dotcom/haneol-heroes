@@ -12,6 +12,13 @@ extends Resource
 @export var melee_range: float = 110.0
 @export var melee_arc_degrees: float = 140.0
 @export var melee_damage: int = 12
+## 붙은 적 (37, 사용자 "안쪽이 안 맞아"): 영웅 몸 + 적 몸 + close_gap(px) 안의 적은 타별 부채꼴이 좁아도 앞쪽 close_arc도 안이면 맞는다.
+## 몸이 가까우면 부채꼴 끝이 몇십 px뿐이라 겹쳐 선 적도 가운데 점이 밖이면 빠졌다. 음수면 끔.
+@export var close_gap: float = -1.0
+@export var close_arc: float = 110.0
+## 겨눈 적은 내딛는 동안 옆으로 비껴도 맞는다: 몸 사이가 aimed_gap(px) 안이고 앞쪽 aimed_arc도 안. 음수면 끔.
+@export var aimed_gap: float = -1.0
+@export var aimed_arc: float = 180.0
 ## 근접 베기 그림 색 (CombatFeelData.crescent_art에 곱함).
 @export var swing_color: Color = Color(0.55, 0.85, 1.0, 0.9)
 ## 근접 적중 시 적을 밀어내는 힘 (피격 반응).
