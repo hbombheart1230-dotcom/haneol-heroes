@@ -40,6 +40,8 @@ func tick(delta: float, charging: bool, c: float, pos: Vector2, stage: int = 0, 
 		_was_full = false
 		_spark_cd = 0.0
 		_stage = 0
+		if wait > 0.0:  # 쿨타임 고리는 늘 처음 크기 (앞 모으기에서 커진 채 남지 않게)
+			_grown = 1.0
 		return false
 	if stages > 0 and stage > _stage and stage < stages and data:
 		_pulse_left = data.stage_pulse_time
