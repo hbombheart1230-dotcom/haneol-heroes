@@ -16,7 +16,7 @@ length = 560.0
 width = 80.0
 damage = 15
 cooldown = 1.8
-recovery = 0.35
+recovery = 0.5
 charge_time = 0.3
 slide_px = 180.0
 
