@@ -281,6 +281,7 @@ func test_the_thrust_shows_its_band_in_hell() -> void:
 		_run(12.0, func() -> bool: return pairs.step == FoePairs.Step.AMBUSH)
 		assert_int(pairs.step).override_failure_message(id).is_equal(FoePairs.Step.AMBUSH)
 		assert_bool(ts.floor_visible(boss.attack, boss.attack.tell_level)).override_failure_message(id + ": 예고 없는 찌르기").is_true()
+		assert_bool(pairs.moves.sized(FoePairs.table().ambush, boss).floor_shown and not pairs.moves.sized(FoePairs.table().ambush, mate).floor_shown).override_failure_message("사냥의 대장도 같고 중장은 그대로").is_true()
 		_clear()
 	_fight("manchuria_395", 1)
 	_run(12.0, func() -> bool: return pairs.step == FoePairs.Step.AMBUSH)
@@ -378,14 +379,17 @@ func test_it_looks_for_a_captain_only_now_and_then() -> void:
 	mate = _captain(Vector2(150, 60))
 	pairs.tick(DT)
 	assert_object(pairs.herder).override_failure_message("틀마다 훑는다").is_null()
+	var spare := _captain(Vector2(150, -60))
+	pairs.tick(DT)
+	spare.free()
+	assert_object(pairs.herder).override_failure_message("둘이면 FoePairs가 따로 훑어 짝짓는다").is_null()
 	for i in 18:
 		pairs.tick(DT)
 		now += DT
 	assert_object(pairs.herder).is_same(mate)
-	var left := pairs.left
 	mate.health.current = 0
 	pairs.tick(DT)
-	left = pairs.left
+	var left := pairs.left
 	for i in 60:
 		pairs.tick(DT)
 		now += DT

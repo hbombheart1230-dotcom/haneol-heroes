@@ -15,10 +15,13 @@ var _made := {}
 func sized(src: EnemyAttackData, e: Enemy) -> EnemyAttackData:
 	var own: EnemyAttackData = e.attack.patterns[0] if not e.attack.patterns.is_empty() else e.attack.data
 	var k := float(own.get_meta(StatBands.BAND, 1.0)) if own else 1.0
-	var key := [src, k]
+	# 지옥: 열두 대장의 이 동작은 내려치기·돌기라 곧은 찌르기로 안 읽힌다 → 대장의 찌르기 띠만 바닥에 보인다 (본편·사냥 모두)
+	var shown := src.kind == EnemyAttackData.Kind.THRUST and e.data.is_boss and TellShowData.get_default().no_floor(e.attack.tell_level)
+	var key := [src, k, shown]
 	if not _made.has(key):
 		var c := src.duplicate() as EnemyAttackData
 		c.damage = roundi(src.damage * k)
+		c.floor_shown = src.floor_shown or shown
 		c.set_meta(FoePairs.MINE, true)
 		_made[key] = c
 	return _made[key]

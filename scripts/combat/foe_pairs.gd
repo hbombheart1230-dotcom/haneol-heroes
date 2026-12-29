@@ -257,7 +257,7 @@ static func _ready_for(e: Enemy) -> bool:
 
 ## 짝 찾기: 짝이 서는 판 (open)에서, 짝 없는 적장 둘 (먼저 나온 차례대로). 영웅에게 가까운 쪽이 몰이.
 func _find() -> void:
-	if not open() or with_boss:  # 본편 대장전의 짝은 FoePairBoss가 정한다
+	if not open() or with_boss or look > 0.0:  # 본편 대장전의 짝은 FoePairBoss가 정한다 (아직 짝이 없어도)
 		return
 	var free: Array[Enemy] = []
 	for c in sp.get_children():

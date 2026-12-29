@@ -143,7 +143,6 @@ static func herd_for(p: FoePairs) -> EnemyAttackData:
 static func thrust_for(p: FoePairs) -> EnemyAttackData:
 	var c := p.moves.sized(p.data.ambush, p.waiter).duplicate() as EnemyAttackData
 	c.no_lane_flanks = true
-	c.floor_shown = TellShowData.get_default().no_floor(p.waiter.attack.tell_level)  # 지옥: 열두 대장의 이 동작은 내려치기·돌기라 곧은 찌르기로 안 읽힌다 → 이 띠만 바닥에 보인다
 	c.set_meta(FoePairs.MINE, true)
 	return c
 
