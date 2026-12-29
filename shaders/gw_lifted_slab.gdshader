@@ -93,7 +93,9 @@ void fragment() {
 			c = mix(c, pit.rgb, 0.8 * (1.0 - rim) * bare * (1.0 - smoothstep(gap - 0.7, gap + 0.9, inner)));
 			float rough = 1.0 + 13.0 * smoothstep(0.36, 0.66, bite);  // 갈필로 뜯긴 바깥
 			float edge = mix(1.0, smoothstep(rough - 1.5, rough + 1.5, inner), rim);
-			c *= mix(1.0, mix(0.45, 1.0, smoothstep(rough, rough + 10.0, inner)), rim);
+			float ink = rough + 3.0 + 15.0 * smoothstep(0.3, 0.7, texture(noise_tex, px / 170.0 + seed * 7.0).r);  // 굵기가 다른 먹 붓 가장자리: 윗면이 둘레 땅과 같은 색이라 뒤와 옆이 묻히지 않게
+			c = mix(c, pit.rgb, 0.82 * rim * (1.0 - smoothstep(ink - 3.0, ink + 4.0, inner)) * (0.7 + 0.3 * grit));
+			c *= mix(1.0, mix(0.72, 1.0, smoothstep(ink, ink + 22.0, inner)), rim);
 			float a = edge * smoothstep(0.0, 0.05, up + step(0.0, after)) * (1.0 - smoothstep(0.05, SEEP, after));
 			o = vec4(c * a, a);
 		}
