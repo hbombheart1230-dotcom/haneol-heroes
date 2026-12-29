@@ -7,7 +7,7 @@
 script = ExtResource("1_tone")
 saturation = 1.05
 warm_color = Color(0.15, 0.3, 0.36, 1)
-warm_mix = 0.8
+warm_mix = 1.0
 highlight = 0.06
 lift = 0.05
 line_px = 1.2
