@@ -2,6 +2,7 @@
   "name": "cc_grasshopper",
   "model": "res://assets/models/meshy/cc_grasshopper/animated.glb",
   "ortho_size": 2.2,
+  "live3d_fly_raise": 0.6,
   "frame": 160,
   "style": "ink",
   "ink": {
