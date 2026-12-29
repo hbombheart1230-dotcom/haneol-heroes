@@ -35,6 +35,9 @@ moments = {
 "replace": true,
 "snd": [["gugak_bang", 8.0, 1.2]]
 },
+&"boss_in": {
+"snd": [["gugak_buk", 3.0, 0.7]]
+},
 &"call": {
 "focus": [6.0, 0.5],
 "replace": true,

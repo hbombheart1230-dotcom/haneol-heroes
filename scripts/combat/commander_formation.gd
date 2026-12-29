@@ -17,13 +17,9 @@ static var members: Array[Enemy] = []
 static var bodies: Array[Enemy] = []
 ## 적 번호 → 자리 [앞 방향에서 각(라디안), 거리].
 static var _slots := {}
-## 대장이 아닌 큰 몸 둘의 가운데가 이만큼 (px) 넘게 떨어졌으면 그림이 절대 안 닿는다 (DrawnApart.apart ≥ 1): 짝마다 셈하기 전에 거른다.
-static var clear_px := INF
 ## members의 대장 (refresh가 한 번 찾는다, BossRanks.boss_of). led = 대장이 있었나 (지워진 몸은 null과 같다고 나와서 따로).
 static var lead: Enemy = null
 static var led := false
-## 같은 것을 발 자리 타원 (gap_of)으로: 이만큼 떨어지면 part_push가 ZERO.
-static var oval_px := INF
 static var _front := Vector2.ZERO
 static var _dealt := -INF
 static var _dealt_ids: Array = []
@@ -64,8 +60,9 @@ static func refresh(tree: SceneTree, hero: Node2D) -> void:
 	_tree = tree
 	bodies = []
 	var bigs := CommanderSpacing.bigs(tree)
-	_measure_far(bigs)  # 분신도 벌어지는 셈을 부르므로 거르기 전에
+	NearBodies.measure(bigs)  # 분신도 벌어지는 셈을 부르므로 거르기 전에
 	bodies.assign(bigs.filter(func(e: Enemy) -> bool: return not EnemyClones.is_decoy(e)))  # 분신은 차례·자리를 안 갖는다
+	NearBodies.take(bodies)
 	members = []
 	members.assign(bodies.filter(CommanderSpacing.spaces))
 	lead = null
@@ -216,8 +213,9 @@ static func walk(e: Enemy, p: Player, speed: float) -> Vector2:
 	var sway := 0.0 if e.data.stance else 1.0  # 기마는 선 자리에서 흔들리지 않는다 (37)
 	var dir := _front.rotated(float(s[0]) + deg_to_rad(d.sway_deg) * sin(ph) * sway)
 	var at := fit(dir * (float(s[1]) + d.sway_px * cos(ph * 0.7) * sway), _half, d.view_pad)
-	for o in members:  # 대장이 움직여 자리를 덮으면 그 곁으로 비킨 자리
-		if o != e and is_instance_valid(o) and o.data.is_boss:
+	for i in (members.size() if led else 0):  # 대장이 움직여 자리를 덮으면 그 곁으로 비킨 자리
+		var o := members[i]
+		if is_instance_valid(o) and o != e and o.data.is_boss:
 			at = BossRanks.beside(e, o, at, p, 0.0) if d.rank_on else beside(at, ahead(o) - p.global_position, gap_of(e, o), _half, d.view_pad)
 	return walk_dir(e.global_position - p.global_position, at, speed, d)
 
@@ -308,16 +306,9 @@ static func settle(e: Enemy) -> Vector2:
 
 ## 다른 적장에게서 벌어지는 쪽 (겹칠수록 셈, 겹치지 않으면 ZERO).
 static func parting(e: Enemy) -> Vector2:
-	var out := Vector2.ZERO
 	if BossRanks.on(members):
 		return BossRanks.parting(e) * CommanderSpacing.data().part_push
-	var cut := INF if e.data.is_boss else oval_px * oval_px
-	var me := e.global_position
-	for o in bodies:
-		if o == e or not is_instance_valid(o) or not o.is_inside_tree() or (not o.data.is_boss and me.distance_squared_to(o.global_position) > cut):
-			continue
-		out += part_push(e.global_position - ahead(o), gap_of(e, o), e._seed_id() < o._seed_id())
-	return out * CommanderSpacing.data().part_push
+	return NearBodies.oval_push(e) * CommanderSpacing.data().part_push
 
 
 ## 비켜야 할 자리: 대장은 boss_ahead초 뒤에 올 곳 (걸어오는 대장을 미리 비킴), 그 밖엔 지금 자리.
@@ -330,36 +321,10 @@ static func ahead(o: Enemy) -> Vector2:
 	return o.global_position + o.velocity * CommanderSpacing.data().boss_ahead
 
 
-static func _measure_far(bigs: Array[Enemy]) -> void:
-	var most := Vector2.ZERO
-	var low := 0.0
-	for e in bigs:
-		if not e.data.is_boss:
-			var b := DrawnApart.body_of(e)
-			most = most.max(Vector2(b.x, b.y))
-			low = maxf(low, absf(b.z - b.y * 0.5))
-	var d := CommanderSpacing.data()
-	clear_px = Vector2(most.x, most.y + low * 2.0).length() * 1.02  # 32비트 셈의 끝자리 여유
-	oval_px = maxf(most.x * d.gap_x, most.y * d.gap_y) * 1.02
-
-
-## 다른 큰 몸 그림까지 가장 가까운 정도 (DrawnApart.apart, 1 이상 = 안 덮임).
-## limit보다 먼 것은 얼마나 먼지 안 잰다 (INF).
-static func nearest(e: Enemy, limit: float) -> float:
-	var least := INF
-	var cut := INF if e.data.is_boss else pow(clear_px * limit, 2.0)
-	var mine := DrawnApart.body_of(e)
-	var me := e.global_position
-	for o in bodies:
-		if is_instance_valid(o) and o != e and o.is_inside_tree() and (o.data.is_boss or me.distance_squared_to(o.global_position) <= cut):
-			least = minf(least, DrawnApart.apart(me - o.global_position, mine, DrawnApart.body_of(o)))
-	return least
-
-
 ## 지금 다른 적장과 많이 겹쳐 있나 (타원 k배 안).
 static func crowded(e: Enemy, k: float) -> bool:
 	if BossRanks.on(members):
-		return nearest(e, k) < k
+		return NearBodies.nearest(e, k) < k
 	for o in bodies:
 		if o != e and is_instance_valid(o) and o.is_inside_tree() and ((e.global_position - o.global_position) / gap_of(e, o)).length() < k:
 			return true
