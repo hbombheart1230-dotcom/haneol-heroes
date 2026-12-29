@@ -95,6 +95,8 @@ func test_every_boss_run_hits_when_the_picture_arrives() -> void:
 				continue
 			done[key] = true
 			hero.health.current = 100000
+			hero._hurt_cd = 0.0  # 앞 공격에 맞은 뒤의 무적
+			hero._skill_invuln = 0.0
 			var e := _ready_to_strike(b[1], d, Vector2(0, d.length - 8.0))
 			var was := BossRun.late(e, e.attack, hero)
 			var got := _time_to_hit(e)
@@ -130,6 +132,15 @@ func test_stepping_out_or_dashing_before_the_body_comes_is_safe() -> void:
 	hero.request_dash(Vector2.RIGHT)
 	assert_float(_time_to_hit(e)).is_equal(-1.0)
 	assert_int(e.attack.strikes).is_equal(1)
+
+
+## 벽에 막혀 몸이 못 간 앞쪽에 서 있으면 몸이 설 때 맞는다 (붉은 띠 안인데 안 맞지 않게).
+func test_a_blocked_charge_still_hits_the_rest_of_its_lane() -> void:
+	var data := load(SHIMAZU) as EnemyData
+	var d := _longest(data)
+	sp.blocked_check = func(p: Vector2, _r: float) -> bool: return p.y > d.length * 0.4
+	var e := _ready_to_strike(data, d, Vector2(0, d.length - 20.0))
+	assert_float(_time_to_hit(e)).is_between(d.charge_time - 0.001, d.charge_time + STEP)
 
 
 ## 예고 끝에 무적이던 영웅은 예전처럼 안 맞는다 — 몸이 오는 사이 무적이 풀려도.

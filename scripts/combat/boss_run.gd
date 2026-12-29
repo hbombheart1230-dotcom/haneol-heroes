@@ -162,7 +162,9 @@ func _meet(e: Enemy, a: EnemyAttack, p: Player) -> EnemyAttack.Result:
 	_rear = front - reach
 	if not over:
 		return EnemyAttack.Result.NONE
-	return a.strike(p) if must or not inside else EnemyAttack.Result.MISSED
+	if must or not inside or at > front + reach:  # 벽·장애물에 막혀 몸이 못 간 앞쪽도 붉은 띠다: 길 그림이 다 뻗는 때(몸이 선 때)에 예전처럼 맞는다
+		return a.strike(p)
+	return EnemyAttack.Result.MISSED
 
 
 ## 지금 몸 가운데(물결은 물마루)의 띠 위 자리 px.
