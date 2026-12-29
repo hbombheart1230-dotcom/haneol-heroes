@@ -33,6 +33,9 @@ const SIZE_PX := 256
 static func run(parent: Node, hero: HeroData, stage: StageTheme, extra: Array = []) -> Dictionary:
 	if not enabled or parent == null:
 		return {}
+	HeroWarmAhead.stop(parent)  # 목록에서 미리 데우던 것: 남은 몫은 아래에서 나눠 마저 (한 것은 WarmMarks)
+	if parent.is_inside_tree() and hero != null:
+		WarmMarks.open(hero.id, FoldRewarm.key_of(parent.get_viewport()))  # 그 사이 폴드를 접었거나 다른 영웅이면 표를 버린다
 	var t0 := Time.get_ticks_usec()
 	var more := extra.filter(func(r: Variant) -> bool: return r != null) if not skip.has("extra") else []
 	var found := collect(roots(hero, stage) + more)
@@ -51,6 +54,7 @@ static func run(parent: Node, hero: HeroData, stage: StageTheme, extra: Array = 
 				layer.extra_heroes.append(String((r as HeroData).id))
 		layer.words = found["words"]
 		layer.flow = found["flow"]
+		layer.flow_per_frame = 1  # 한 틀에 하나씩: 첫 틀에 모두 컴파일하지 않게 (끊김 37)
 		layer.texts = warm_texts(hero, stage, parent.get_viewport().get_visible_rect().size.x if parent.is_inside_tree() else 0.0)
 		hide_in_view(parent, layer)
 		FoldRewarm.watch(parent, hero, stage)  # 접고 펼 때 글자판을 새 배율로 다시 데운다 (싸움 가운데 몰리지 않게)
@@ -87,6 +91,7 @@ static func more(parent: Node, foes: Array) -> void:
 	var layer := FxWarmupLayer.new()
 	layer.textures = found["textures"]
 	layer.flow = found["flow"]
+	layer.flow_per_frame = 1
 	parent.add_child(layer)
 
 
@@ -131,11 +136,20 @@ static func lazy_paths() -> PackedStringArray:
 ## 자원 그래프를 따라가며 모은다: textures (Texture2D), vfx (SkillVfxData), sheets ([시트, 칸 수(Vector2i), 장 수]),
 ## words (기술 이름 — 컷인 글씨), flow (그림 없이 그리는 효과의 셰이더 — 이 판 대장이 쓰는 것만, 12-23). 순수 계산 (그리기·만들기 없음).
 static func collect(start: Array) -> Dictionary:
-	var found := {"textures": [], "vfx": [], "sheets": [], "words": PackedStringArray(), "flow": [], "intros": []}
+	var found := empty_found()
 	var seen := {}
 	for r in start:
 		_walk(r, found, seen, 0)
 	return found
+
+
+static func empty_found() -> Dictionary:
+	return {"textures": [], "vfx": [], "sheets": [], "words": PackedStringArray(), "flow": [], "intros": []}
+
+
+## 시작점 하나씩 나눠 모은다 (HeroWarmAhead: 틀마다 조금). seen은 이어서 쓰는 것.
+static func collect_into(r: Variant, found: Dictionary, seen: Dictionary) -> void:
+	_walk(r, found, seen, 1)
 
 
 static func _walk(v: Variant, found: Dictionary, seen: Dictionary, depth: int) -> void:

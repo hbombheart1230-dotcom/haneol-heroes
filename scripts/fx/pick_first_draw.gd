@@ -17,6 +17,12 @@ var _pics: Array[Texture2D] = []
 var _forms: Array[UpgradeDef] = []
 var _build: RunBuild  # 기술 그림을 쓰는 변형·짝패도 같은 길로 (제 그림 없는 패)
 var _at := 0
+var _form_at := 0
+## 한 틀에 그리는 변형·짝패 수.
+const FORMS_PER_FRAME := 2
+## HeroWarmAhead: 쉴 때인지, 그린 것을 WarmMarks에 적을지.
+var _rest := Callable()
+var _mark := false
 ## 바로 앞 틀에 그린 그림 이름 (최대 셋): 느린 틀 기록(FrameLogExtra first_pics)이 읽는다. 다 그리면 비운다.
 static var drawn := PackedStringArray()
 
@@ -25,10 +31,22 @@ static var drawn := PackedStringArray()
 static func run(parent: Node, hero: HeroData) -> void:
 	if not FxWarmup.enabled or parent == null or FxWarmup.skip.has("draw"):
 		return
+	_start(parent, hero, SheetPreload.live_textures())
+
+
+## 전장 목록에서 영웅의 패 그림만 미리 (HeroWarmAhead).
+static func ahead(parent: Node, hero: HeroData, rest: Callable) -> void:
+	_start(parent, hero, [], rest)
+
+
+static func _start(parent: Node, hero: HeroData, foes: Array[Texture2D], rest := Callable()) -> void:
 	var n := PickFirstDraw.new()
-	n._pics = SheetPreload.live_textures()
+	n._rest = rest
+	n._mark = rest.is_valid()
+	n._pics = foes
 	n._pics.append_array(card_pictures(hero))
-	n._forms = special_cards(hero)
+	n._pics.assign(n._pics.filter(func(t: Texture2D) -> bool: return not WarmMarks.has(t)))
+	n._forms.assign(special_cards(hero).filter(func(u: UpgradeDef) -> bool: return not WarmMarks.has(u)))
 	n._build = RunBuild.new()
 	n._build.hero = hero
 	if n._pics.is_empty() and n._forms.is_empty():
@@ -68,7 +86,9 @@ func _process(_dt: float) -> void:
 	var vp := get_viewport()
 	if vp is SubViewport:  # FxWarmupLayer와 같이 가운데에 둔다 (화면 밖은 그리기에서 빠진다)
 		position = Vector2(vp.size) * 0.5
-	if _at >= _pics.size() + 2:
+	if _rest.is_valid() and _rest.call():
+		return
+	if _at >= _pics.size() and _form_at >= _forms.size():
 		drawn = PackedStringArray()
 		get_parent().queue_free()  # 숨은 화면째 지운다
 		return
@@ -88,11 +108,17 @@ func _draw() -> void:
 		n += 1
 		if drawn.size() < 3:
 			drawn.append(tex.resource_path.get_file() if tex != null and tex.resource_path != "" else "tex%d" % _at)
+		if _mark:
+			WarmMarks.add(tex)
 		if tex != null:
 			draw_texture_rect(tex, Rect2(GRID_FROM + Vector2(_at % GRID_COLS, (_at / GRID_COLS) % GRID_COLS) * GRID_STEP, Vector2(4, 4)), false)
 	if _at >= _pics.size():
-		for u in _forms:  # 변형·짝패 제 그림: 실제 패 그림과 같은 다각형 길
+		while _form_at < _forms.size() and n < FORMS_PER_FRAME:  # 변형·짝패 제 그림: 실제 패 그림과 같은 다각형 길
+			var u := _forms[_form_at]
+			_form_at += 1
+			n += 1
 			if drawn.size() < 3:
 				drawn.append(String(u.id))
 			FormPairArt.draw(self, _build, u, CARD, 0.012)
-		_at += 1
+			if _mark:
+				WarmMarks.add(u)
