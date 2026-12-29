@@ -21,7 +21,10 @@ func _film(out: String, secs: float, mode: String, w: PackedStringArray) -> void
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d_%s.cfg" % [OS.get_process_id(), w[0]]
 	seed(11)
 	DifficultyList.get_default().all_open = true
-	GameSettings.difficulty_id = StringName(mode)
+	var scene := load("res://scenes/main.tscn") as PackedScene  # 쥐고 있는 동안 판 설정은 한 벌: 아직 안 열린 난이도도 그 단계로 (fg_rider_clip과 같은 길)
+	var first := scene.instantiate()
+	first.run_config.difficulty_level = DifficultyList.get_default().level_of(StringName(mode))
+	first.free()
 	GameSettings.tips_enabled = false
 	var main: Node = await ShotStage.open(self, StringName(w[0]), StringName(w[1]), 11)
 	var sp := main.get_node("EnemySpawner") as EnemySpawner
@@ -70,7 +73,7 @@ func _film(out: String, secs: float, mode: String, w: PackedStringArray) -> void
 		n += 1
 		if n >= int(secs * 60.0):
 			break
-	print("SF ", w[0], " mode ", sp.difficulty_mode, " ", tally.line(mode))
+	print("SF ", w[0], " level ", sp.difficulty_mode, " ", tally.line(mode))
 	main.queue_free()
 	for i in 10:
 		await process_frame
