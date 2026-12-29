@@ -6,10 +6,10 @@ extends "res://tools/shots/store_ap.gd"
 
 enum Step { PLACE, WAIT, DODGE, ANSWER, AFTER }
 
-## attack: 대장 공격 이름, dist: 대장 아래로 이만큼 떨어져 섬(px), away: 내닫는 쪽 (0 = 공격선의 옆, 1 = 대장 반대쪽), back: 되받아치러 다가가는 거리
+## attack: 대장 공격 이름, dist: 대장 아래로 이만큼 떨어져 섬(px), away: 옆으로 내달을 때 섞는 앞뒤 (- = 대장 쪽으로 비스듬히, + = 대장 반대쪽), back: 되받아치러 다가가는 거리
 const PLANS := {
-	"frog": {"attack": "read_pull", "dist": [330.0, 300.0, 350.0], "away": 0.0, "back": 230.0, "charge": false, "hp": [0.7, 0.7, 0.7]},
-	"ice": {"attack": "giant_stomp", "dist": [180.0, 195.0, 180.0], "away": 0.72, "back": 235.0, "charge": true, "hp": [0.25, 0.25, 0.03]},
+	"frog": {"attack": "read_pull", "dist": [330.0, 300.0, 350.0], "away": -0.6, "back": 230.0, "charge": false, "hp": [0.7, 0.7, 0.7]},
+	"ice": {"attack": "giant_stomp", "dist": [180.0, 195.0, 180.0], "away": 0.7, "back": 250.0, "charge": true, "hp": [0.25, 0.25, 0.03]},
 }
 const LEAD := [0.27, 0.34, 0.22]  ## 공격이 닿기 몇 초 전에 내닫나 (찍을 때마다)
 const SIDE := [1.0, -1.0, -1.0]
@@ -22,6 +22,7 @@ var _st := 0.0  # 이 걸음에 들어온 뒤 초
 var _tap := 0.0
 var _grip := -1.0  # 기 모으는 남은 초 (-1 = 안 모음)
 var _hp0 := 0
+var _ok_t := 0.0  # 찍어도 되는 상태로 지난 초
 
 
 func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss: float, r: Dictionary) -> void:
@@ -35,6 +36,20 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 		return
 	_st += 1.0 / 60.0
 	_duel(m.player, b, bot.caster, bot._t)
+
+
+## 찍기 시작: 등장·광폭 외침·변신·필살이 다 지나고 대장이 맞을 수 있는 때부터.
+func _start(m: Node) -> void:
+	var b := _boss(m)
+	if b == null or _guarded(b) or b.has_meta(BossFrenzy.PENDING) or BossBigBeat.gathering(b) or b.has_meta(BossFrame.GROGGY):
+		_ok_t = 0.0
+		return
+	if bool(_plan.charge) and not GiantForm.grown(b):
+		_ok_t = 0.0
+		return
+	_ok_t += 1.0 / 60.0
+	if _ok_t >= 1.5:
+		super(m)
 
 
 func _go(s: Step, note: String) -> void:
@@ -63,7 +78,7 @@ func _duel(p: Player, b: Enemy, c: SkillCaster, now: float) -> void:
 			p.set_move_input(Vector2.ZERO)
 			if a.state == EnemyAttack.State.WINDUP and a.strike_left() <= float(LEAD[_take]):
 				var side := to.normalized().orthogonal() * float(SIDE[_take])
-				var dir := side.lerp(-to.normalized(), float(_plan.away)).normalized()
+				var dir := (side - to.normalized() * float(_plan.away)).normalized()
 				var ok := p.request_dash(dir)
 				_go(Step.DODGE, "내닫기 %s 공격 %s 닿기까지 %.2f" % [ok, a.data.resource_name, a.strike_left()])
 			elif _st > 5.0:
