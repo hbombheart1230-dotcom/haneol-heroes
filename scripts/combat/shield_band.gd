@@ -22,6 +22,7 @@ var wall := false
 var width := 0
 var cells: Dictionary = {}  # 적 번호 → 칸
 var close_at := INF
+var hole := -1.0  # 무너진 칸 (메울 때까지)
 
 
 static func band_of(e: Enemy) -> ShieldBand:
@@ -52,12 +53,19 @@ func add(o: Enemy) -> void:
 	o.brain.on_ring = false
 
 
+## 이 방패의 칸이 빈다.
+func open(e: Enemy, now: float) -> void:
+	hole = float(cells.get(e.get_instance_id(), -1.0))
+	close_at = now + ShieldMarch.DATA.close_time
+
+
 ## 방패 하나가 무리에서 빠진다. 그 칸은 비어 있다가 close_time초 뒤 옆 방패들이 메운다.
 func lose(s: Variant, now: float) -> void:
 	shields.erase(s)
 	flank = -1.0
 	close_at = now + ShieldMarch.DATA.close_time
 	if is_instance_valid(s):
+		open(s, now)
 		ShieldMarch.lower(s)
 		of.erase((s as Enemy).get_instance_id())
 		(s as Enemy).set_meta(ShieldMarch.REST, now + ShieldMarch.DATA.broken_rest)
@@ -102,7 +110,7 @@ static func fell(e: Enemy) -> void:
 		return
 	b.shields.erase(e)
 	b.flank = -1.0
-	b.close_at = EnemyAttack.now_sec() + ShieldMarch.DATA.close_time
+	b.open(e, EnemyAttack.now_sec())
 	if b.shields.is_empty():
 		var p := MetaRef.valid(e.target) as Node2D
 		b.scatter(p.global_position if p else e.global_position, EnemyAttack.now_sec())
@@ -118,7 +126,7 @@ static func gone(e: Enemy) -> void:
 	if b.shields.has(e):
 		b.shields.erase(e)
 		b.flank = -1.0
-		b.close_at = EnemyAttack.now_sec() + ShieldMarch.DATA.close_time
+		b.open(e, EnemyAttack.now_sec())
 		if b.shields.is_empty():
 			b.end(EnemyAttack.now_sec(), ShieldMarch.DATA.rest)
 

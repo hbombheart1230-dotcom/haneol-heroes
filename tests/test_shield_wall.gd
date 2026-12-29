@@ -221,3 +221,17 @@ func test_nobody_in_the_wall_is_faster_than_its_own_walk() -> void:
 		_step(g, DT * 1.01)
 		for e: Enemy in g:
 			assert_float((e.velocity - e.knockback).length()).is_less_equal(e.move_speed * e.speed_scale() + 1.0)
+
+
+## 겹쳐 그리는 차례: 뒤 사람 → 방패들. 아래를 볼 때 왼쪽 사람이 오른쪽 사람을 덮는다 (방패 든 쪽). 다른 적의 차례는 그대로.
+func test_the_shield_side_is_drawn_over_the_neighbour() -> void:
+	var g := _crew(4)
+	var last := _put("waegun_soldier", Vector2(900, 900))
+	_step(g, 2.6)
+	var b := _wall(g)
+	for i in 3:
+		assert_int(b.shields[i].get_index()).is_greater(b.shields[i + 1].get_index())
+	for o in b.men:
+		assert_int(o.get_index()).is_less(b.shields[3].get_index())
+	assert_int(last.get_index()).is_equal(sp.get_child_count() - 1)
+	assert_vector(ShieldMarch.look(b.shields[0], Vector2(0.4, 0.9).normalized())).is_equal(Vector2.DOWN)

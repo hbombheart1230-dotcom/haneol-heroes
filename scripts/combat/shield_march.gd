@@ -269,7 +269,11 @@ static func holding(e: Enemy, now: float) -> bool:
 
 
 ## 그림이 볼 쪽 (EnemySprite): 세워 둔 동안은 방패 든 어깨를 앞으로 반 칸 튼다 (방패가 옆이 아니라 몸 앞에). 막는 앞면(FACE)은 그대로.
+## 벽에 선 동안은 틀지 않고 곧게: 방패가 옆 사람 앞을 덮어 한 줄로 이어진다.
 static func look(e: Enemy, face: Vector2) -> Vector2:
+	var b := band_of(e)
+	if b and b.wall and b.shields.has(e):
+		return Vector2(0.0, signf(face.y)) if absf(face.y) > 0.6 else face
 	return face.rotated(PI / 4.0) if e.has_meta(&"pose") and holding(e, EnemyAttack.now_sec()) else face
 
 

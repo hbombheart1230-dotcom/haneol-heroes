@@ -45,10 +45,10 @@ extends Resource
 @export var flank_time: float = 0.3
 @export var flank_dist: float = 260.0
 @export_group("방패 벽 (ShieldWall)")
-## 이 안의 방패병끼리 (px) 많아야 wall_max명이 어깨를 맞댄다: 몸 사이(px), 뒤에 숨는 사람 수.
+## 이 안의 방패병끼리 (px) 많아야 wall_max명이 어깨를 맞댄다: 몸 사이(px, 굽은 방패가 옆 사람 앞을 덮어 방패끼리 이어져 보이는 값), 뒤에 숨는 사람 수.
 @export var pair_radius: float = 460.0
 @export var wall_max: int = 4
-@export var wall_gap: float = 78.0
+@export var wall_gap: float = 56.0
 @export var wall_men: int = 5
 ## 줄 맞추기를 기다리는 끝 (초). 밀고 오는 빠르기(제 걸음의 몫)와 줄이 도는 빠르기(도/초: 영웅이 옆으로 돌면 못 따라온다).
 @export var wall_gather: float = 2.5
@@ -60,14 +60,16 @@ extends Resource
 @export var wall_keep: float = 58.0
 ## 무너질 때 뒤로 밀려나는 힘 (px/초): 줄에 틈이 바로 보이게.
 @export var fall_push: float = 420.0
-## 방패에서 튀는 한지빛 획: 막힌 타의 길이와 굵기 (px), 무너질 때는 fall_look배, 남는 초, 색.
+## 방패에서 튀는 먹 획 (군기 '막힘' 획과 같은 색): 막힌 타의 길이와 굵기 (px), 무너질 때는 fall_look배, 남는 초, 색.
 @export var clink_px: float = 46.0
 @export var clink_width: float = 9.0
 @export var fall_look: float = 2.0
 @export var clink_life: float = 0.22
-@export var clink_color: Color = Color(0.95, 0.91, 0.82, 0.95)
+@export var clink_color: Color = Color(0.7, 0.69, 0.66, 0.85)
 ## 방패 하나가 무너진 틈이 비어 있는 초 (그 뒤 옆 방패가 메운다).
 @export var close_time: float = 1.0
+## 그동안 틈의 양옆은 이만큼 더 벌어져 선다 (px).
+@export var hole_part: float = 16.0
 ## 줄 뒤로 첫 줄·다음 줄 (px).
 @export var wall_back: float = 70.0
 @export var wall_row: float = 62.0

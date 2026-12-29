@@ -15,9 +15,24 @@ static func cell(b: ShieldBand) -> void:
 	b.width = b.shields.size()
 	b.wall = b.wall or b.width > 1
 	b.close_at = INF
+	b.hole = -1.0
 	b.cells.clear()
 	for i in b.width:
 		b.cells[b.shields[i].get_instance_id()] = i
+	_stack(b)
+
+
+## 그리는 차례 (적은 나온 차례대로 겹쳐 그려진다): 뒤 사람 → 방패들, 방패 든 쪽 사람이 옆 사람을 덮게. 서로의 차례만 맞바꾼다.
+static func _stack(b: ShieldBand) -> void:
+	var row: Array[Enemy] = b.shields.duplicate()
+	row.reverse()
+	var order: Array[Enemy] = b.men + row if b.front.y >= 0.0 else row + b.men
+	var home := b.shields[0].get_parent()
+	order.assign(order.filter(func(e: Enemy) -> bool: return is_instance_valid(e) and e.get_parent() == home))
+	var at: Array = order.map(func(e: Enemy) -> int: return e.get_index())
+	at.sort()
+	for k in order.size():
+		home.move_child(order[k], at[k])
 
 
 static func start(b: ShieldBand, hero: Vector2) -> void:
@@ -98,6 +113,9 @@ static func tick(b: ShieldBand, hero: Vector2, way: Vector2, dt: float, moving: 
 ## 방패 하나가 무너진다: 튀는 획과 먼지, 뒤로 밀려나 줄에 틈이 바로 보인다.
 static func fall(e: Enemy, now: float) -> void:
 	ShieldGrunt.drop(e, now, e.data.behaviour.heavy_break_time)
+	if e.reaction:  # 뒤로 젖혀져 눕는다 (있는 넘어짐: 치던 것도 끊긴다)
+		e.reaction.jolt(-(e.get_meta(ShieldBlock.FACE, Vector2.DOWN) as Vector2))
+		EnemyHits.knock_down(e, true)
 	e.knockback -= (e.get_meta(ShieldBlock.FACE, Vector2.DOWN) as Vector2) * DATA.fall_push
 	ShieldMarch.thud(e)
 	ShieldPose.sparks(e, DATA.fall_look)
@@ -117,7 +135,9 @@ static func _keep_out(b: ShieldBand, p: Player, dt: float) -> void:
 
 ## 이 방패의 자리.
 static func point(b: ShieldBand, e: Enemy) -> Vector2:
-	return b.at + b.front.orthogonal() * (int(b.cells.get(e.get_instance_id(), 0)) - (b.width - 1) * 0.5) * DATA.wall_gap
+	var i := int(b.cells.get(e.get_instance_id(), 0))
+	var part := signf(i - b.hole) * DATA.hole_part if b.hole >= 0.0 else 0.0  # 틈이 난 동안 양옆이 벌어져 선다
+	return b.at + b.front.orthogonal() * ((i - (b.width - 1) * 0.5) * DATA.wall_gap + part)
 
 
 ## 다 모였나.
