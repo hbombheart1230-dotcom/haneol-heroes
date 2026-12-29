@@ -13,14 +13,7 @@ var sp: EnemySpawner
 
 
 func before_test() -> void:
-	hero = auto_free(Player.new())
-	var h := Health.new()
-	h.name = "Health"
-	hero.add_child(h)
-	add_child(hero)
-	hero.set_physics_process(false)
-	hero.health.max = 100000
-	hero.health.current = 100000
+	hero = _new_hero()
 	sp = auto_free(EnemySpawner.new())
 	sp.enemy_scene = preload("res://scenes/enemy.tscn")
 	sp.target = hero
@@ -29,7 +22,21 @@ func before_test() -> void:
 	sp.set_physics_process(false)
 
 
+func _new_hero() -> Player:
+	var p := Player.new()
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	add_child(p)
+	p.set_physics_process(false)
+	p.health.max = 100000
+	p.health.current = 100000
+	return p
+
+
 func after_test() -> void:
+	if is_instance_valid(hero):
+		hero.free()
 	EnemyAttack.active_windups = 0
 
 
@@ -94,9 +101,9 @@ func test_every_boss_run_hits_when_the_picture_arrives() -> void:
 			if not _moving(d) or done.has(key):
 				continue
 			done[key] = true
-			hero.health.current = 100000
-			hero._hurt_cd = 0.0  # 앞 공격에 맞은 뒤의 무적
-			hero._skill_invuln = 0.0
+			hero.free()  # 앞 공격의 무적·밀려남이 남지 않게 새 영웅
+			hero = _new_hero()
+			sp.target = hero
 			var e := _ready_to_strike(b[1], d, Vector2(0, d.length - 8.0))
 			var was := BossRun.late(e, e.attack, hero)
 			var got := _time_to_hit(e)
