@@ -69,6 +69,8 @@ static var fake_store: bool = false
 static var hero_id: StringName = &""
 ## 이번 실행에서 영웅을 이미 골랐는지 (앱을 새로 켜면 고르기 화면부터).
 static var hero_picked: bool = false
+## 메뉴(입장·영웅 고르기)를 거쳐 고른 영웅 (저장 안 함). hero_picked만 켜고 판을 바로 여는 시험·도구는 비어 있어, 잠긴 영웅이라도 막지 않는다 (StartFlow).
+static var hero_menu_pick: StringName = &""
 ## 이번 실행에서 인트로를 지나갔는지.
 static var title_seen: bool = false
 ## 오프닝 영상을 봤는지 (저장, 사용자 12-07: 설치 뒤 처음 한 번). 설정 "이야기 다시 보기"가 끈다.

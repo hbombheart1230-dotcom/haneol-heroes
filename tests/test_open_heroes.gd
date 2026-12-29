@@ -184,10 +184,26 @@ func test_refund_during_a_run_goes_to_hero_select() -> void:
 	assert_bool(main.waiting_pick).is_false()
 	shop.server = false
 	GameSettings.full_unlocked = false
+	GameSettings.save_settings()  # 진짜 환불처럼 저장까지 (장면을 새로 열면 파일을 다시 읽는다)
+	GameSettings.replay_start = true  # 결과 화면 "다시 하기"
 	main.queue_free()
 	await get_tree().process_frame
 	await _scene()
 	assert_bool(main.hero_select.is_open()).is_true()
+	assert_bool(GameSettings.replay_start).is_false()
+
+
+## 메뉴를 안 거치고 판을 바로 여는 시험·촬영 도구는 새 저장에서도 어느 영웅으로든 그대로 열린다.
+func test_direct_start_is_not_stopped() -> void:
+	LockRig.fresh_memory()
+	GameSettings.title_seen = true
+	GameSettings.opening_seen = true
+	GameSettings.hero_id = &"sejong"
+	GameSettings.hero_picked = true
+	await _scene()
+	assert_bool(HeroUnlock.enforcing()).is_true()
+	assert_bool(main.hero_select.is_open()).is_false()
+	assert_bool(main.waiting_pick).is_false()
 
 
 ## 사면 바로 넷. 이기기 전에 환불하면 다시 순신만, 산 채로 이겼으면 환불 뒤에도 넷 (연출 없음).

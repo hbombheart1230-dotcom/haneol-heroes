@@ -51,6 +51,8 @@ func is_open() -> bool:
 
 ## 떠 있는 사이 사거나 환불됨: 잠긴 카드를 바로 다시 (StartFlow).
 func set_locks(p_locks: Dictionary) -> void:
+	if locks == p_locks:
+		return  # 앱에 돌아올 때의 구매 조회도 알린다: 달라진 것이 없으면 떠 있는 안내를 지우지 않는다
 	locks = p_locks
 	notice = ""
 	queue_redraw()
