@@ -8,7 +8,7 @@ enum Step { PLACE, WAIT, DODGE, ANSWER, AFTER }
 
 ## attack: 대장 공격 이름, dist: 대장 아래로 이만큼 떨어져 섬(px), away: 옆으로 내달을 때 섞는 앞뒤 (- = 대장 쪽으로 비스듬히, + = 대장 반대쪽), back: 되받아치러 다가가는 거리
 const PLANS := {
-	"frog": {"attack": "read_pull", "dist": [330.0, 300.0, 350.0], "away": -0.6, "back": 230.0, "charge": false, "hp": [0.7, 0.7, 0.7]},
+	"frog": {"attack": "read_pull", "dist": [330.0, 300.0, 350.0], "away": -0.6, "back": 230.0, "charge": false, "hp": [0.8, 0.8, 0.8]},
 	"ice": {"attack": "giant_stomp", "dist": [180.0, 195.0, 180.0], "away": 0.7, "back": 250.0, "charge": true, "hp": [0.25, 0.25, 0.03]},
 }
 const LEAD := [0.27, 0.34, 0.22]  ## 공격이 닿기 몇 초 전에 내닫나 (찍을 때마다)
@@ -22,11 +22,16 @@ var _st := 0.0  # 이 걸음에 들어온 뒤 초
 var _tap := 0.0
 var _grip := -1.0  # 기 모으는 남은 초 (-1 = 안 모음)
 var _hp0 := 0
+var _placing := false  # 찍기 전, 자리 잡는 중
+var _tries := 0
 var _ok_t := 0.0  # 찍어도 되는 상태로 지난 초
 
 
 func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss: float, r: Dictionary) -> void:
-	if not _rec or _done:
+	if not (_rec or _placing) or _done:
+		var w := _boss(m) if m.spawner.boss_spawned_once else null
+		if w and (_mode != "frenzy" or BossFrenzy.on(w)):  # 찍기 전에 쓰러지거나 체력 문턱의 필살로 넘어가지 않게
+			w.health.current = maxi(w.health.current, int(w.health.max * (0.25 if _mode == "frenzy" else 0.8)))
 		super(m, bot, zh, tally, tap, miss, r)
 		return
 	_marks.watch(m.player, bot.caster)
@@ -35,7 +40,27 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 	if b == null or paused or not m.state.is_playing() or m.is_choosing():
 		return
 	_st += 1.0 / 60.0
-	_duel(m.player, b, bot.caster, bot._t)
+	if _step < Step.ANSWER and (_guarded(b) or BossBigBeat.gathering(b) or b.has_meta(BossFrame.GROGGY)):
+		_again("필살·외침이 끼어듦")
+		return
+	_duel(m, m.player, b, bot.caster, bot._t)
+
+
+## 어긋난 찍기를 버리고 처음부터 (봇이 다시 싸우다가 때가 되면 자리부터). 여덟 번까지.
+func _again(why: String) -> void:
+	_tries += 1
+	print("[duel] 다시 %d: %s" % [_tries, why])
+	if _tries > 8:
+		return
+	_rec = false
+	_placing = false
+	_ok_t = 0.0
+	_n = 0
+	_grip = -1.0
+	_csv = PackedStringArray([StoreMarks.HEAD])
+	_snd.clear()
+	_step = Step.PLACE
+	_st = 0.0
 
 
 ## 찍기 시작: 등장·광폭 외침·변신·필살이 다 지나고 대장이 맞을 수 있는 때부터.
@@ -48,8 +73,10 @@ func _start(m: Node) -> void:
 		_ok_t = 0.0
 		return
 	_ok_t += 1.0 / 60.0
-	if _ok_t >= 1.5:
-		super(m)
+	if _ok_t >= 1.5 and not _placing:
+		_placing = true
+		_step = Step.PLACE
+		_st = 0.0
 
 
 func _go(s: Step, note: String) -> void:
@@ -58,7 +85,7 @@ func _go(s: Step, note: String) -> void:
 	print("[duel] %.2f %s" % [_n * _every / _fps, note])
 
 
-func _duel(p: Player, b: Enemy, c: SkillCaster, now: float) -> void:
+func _duel(m: Node, p: Player, b: Enemy, c: SkillCaster, now: float) -> void:
 	var to: Vector2 = b.global_position - p.global_position
 	var a := b.attack
 	match _step:
@@ -73,6 +100,9 @@ func _duel(p: Player, b: Enemy, c: SkillCaster, now: float) -> void:
 			if (goal.length() < 16.0 and _st > 0.8 or _st > 6.0) and a.state == EnemyAttack.State.READY and not a.is_chaining():
 				p.set_move_input(Vector2.ZERO)
 				_only(b)
+				a.hold(1.4)  # 앞 여유
+				if not _rec:
+					super._start(m)
 				_go(Step.WAIT, "자리 잡음 dist %.0f 치우침 %.0f" % [to.length(), to.x])
 		Step.WAIT:
 			p.set_move_input(Vector2.ZERO)
@@ -81,10 +111,13 @@ func _duel(p: Player, b: Enemy, c: SkillCaster, now: float) -> void:
 				var dir := (side - to.normalized() * float(_plan.away)).normalized()
 				var ok := p.request_dash(dir)
 				_go(Step.DODGE, "내닫기 %s 공격 %s 닿기까지 %.2f" % [ok, a.data.resource_name, a.strike_left()])
-			elif _st > 5.0:
-				_go(Step.AFTER, "공격이 안 나옴 상태 %d 공격 %s" % [a.state, a.data.resource_name if a.data else ""])
+			elif _st > 5.0 or a.data and a.data.resource_name != str(_plan.attack):
+				_again("공격이 안 나옴 상태 %d 공격 %s" % [a.state, a.data.resource_name if a.data else ""])
 		Step.DODGE:
 			if a.state != EnemyAttack.State.WINDUP and not p.is_dashing():
+				if not c.is_counter_open():
+					_again("못 피함")
+					return
 				a.hold(2.0)  # 되받아치는 동안 이어 치지 않게 (공격 뒤 빈틈)
 				_hp0 = b.health.current
 				_go(Step.ANSWER, "피한 뒤: 대장 상태 %d 반격 열림 %s 영웅 체력 %d dist %.0f" % [a.state, c.is_counter_open(), p.health.current, to.length()])
