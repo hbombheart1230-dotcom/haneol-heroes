@@ -233,6 +233,8 @@ static func slam(ctx: SkillContext, beats: int = 0) -> int:
 	if dmg <= 0:
 		return 0
 	var cap := cap_of(r, en.health.max, rank(en) >= 3)
+	if tap.one_target and rank(en) >= 3:
+		cap = roundi(cap * r.cap_focus_k)
 	dmg = mini(dmg, cap)
 	var from: Array = []
 	for i in mini(pile.size(), r.pile_cap):
