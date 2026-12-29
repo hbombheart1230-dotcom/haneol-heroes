@@ -253,6 +253,10 @@ func test_the_lump_leaves_the_things_at_its_edge() -> void:
 		assert_int(_faces(_lifted(Vector2.ZERO, mark, [Rect2(-10, 40, 20, 20)] as Array[Rect2]))).is_equal(whole)
 
 
+func _quake_at_center() -> QuakeEarthFx:
+	return auto_free(QuakeEarthFx.new())
+
+
 func _faces(p: GwLiftPlan) -> int:
 	return (p.mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX] as PackedInt32Array).size()
 
@@ -278,6 +282,12 @@ func test_bodies_ride_the_lump() -> void:
 	assert_float(GwSlabRide.raised(on)).is_between(GwLiftSlab.HIGH * 0.6, GwLiftSlab.HIGH)
 	assert_vector(on.global_position).is_equal(Vector2(60, 40))
 	assert_float(GwSlabRide.raised(off)).is_equal(0.0)
+	assert_float(GwSlabRide.surface(on)).is_equal(GwSlabRide.raised(on))
+	assert_bool(ride._over_the_cut(plan.shape[0] * 0.2, _quake_at_center())).is_false()
+	var low := Vector2.ZERO  # 앞턱 바로 안쪽: 들린 동안 흙 단면 위
+	for v in plan.shape:
+		low = v if v.y > low.y else low
+	assert_bool(ride._over_the_cut(low * 0.95, _quake_at_center())).is_true()
 	ride.tick(BrokenGround.DOWN_AT)
 	assert_bool(on.has_meta(GwSlabRide.RAISED)).is_false()
 	ride.tick(0.2)

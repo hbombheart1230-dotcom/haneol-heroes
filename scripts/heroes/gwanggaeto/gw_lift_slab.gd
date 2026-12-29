@@ -10,6 +10,7 @@ const LOW := 0.74
 const UP := 0.1
 const WAIT := 0.04   ## 먼 끝이 이만큼 늦게 (초)
 const DEEP := 74.0   ## 흙 단면의 가장 두꺼운 데 (px)
+const RIM := 0.55    ## 바닥에 놓인 것이 이보다 바깥이면 (맞는 끝의 몫) 그 둘레는 안 들린다. 안쪽 것은 잠깐 덮인다: 피하면 덩이가 깊이 패여 통째로 안 읽힌다
 const LEAST := 0.6   ## 바닥에 놓인 것을 피해도 이만큼은 남아야 피한다 (몫)
 
 var from := Vector2.ZERO
@@ -112,6 +113,8 @@ func _kept(things: Array[Rect2]) -> Dictionary:
 	all = _whole(all)
 	var least := all.size() * LEAST
 	for r in things:
+		if r.get_center().length() < reach * RIM:
+			continue
 		var less := all.duplicate()
 		var open := false  # 덩이의 가장자리에 닿아 있다: 한가운데를 비우면 구멍이 난다
 		for id: Vector2i in all:

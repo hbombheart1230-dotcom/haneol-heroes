@@ -93,7 +93,7 @@ void fragment() {
 			c = mix(c, pit.rgb, 0.8 * (1.0 - rim) * bare * (1.0 - smoothstep(gap - 0.7, gap + 0.9, inner)));
 			float rough = 1.0 + 13.0 * smoothstep(0.36, 0.66, bite);  // 갈필로 뜯긴 바깥
 			float edge = mix(1.0, smoothstep(rough - 1.5, rough + 1.5, inner), rim);
-			c *= mix(1.0, mix(0.6, 1.0, smoothstep(rough, rough + 7.0, inner)), rim);
+			c *= mix(1.0, mix(0.45, 1.0, smoothstep(rough, rough + 10.0, inner)), rim);
 			float a = edge * smoothstep(0.0, 0.05, up + step(0.0, after)) * (1.0 - smoothstep(0.05, SEEP, after));
 			o = vec4(c * a, a);
 		}

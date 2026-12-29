@@ -22,6 +22,7 @@ var _stopped := -1.0  # 그만둔 때 솟는 앞 (자라던 금이 한순간에 
 var _kick_at := INF  # 마지막으로 벌컥 벌어진 때
 var _kick_k := 1.0  # 그때 벌어진 만큼
 var _many: QuakeMany  # 많은 진동: 타마다 자라는 금 (없으면 처음부터 끝까지 그대로)
+var cut := Callable()  # 이 자리에서 금이 끊기나: 들린 땅의 앞턱 (GwSlabRide)
 var _shuts := false  # 이어 솟은 땅(완성·변형)은 갉아 지우지 않고 끝에서부터 다물어진다
 
 
@@ -278,8 +279,17 @@ func _draw() -> void:
 				if _many and root > 0.0:
 					part = (1.0 - shut_k) if back > root else 0.0
 				if part > 0.01 and k > 0.0:
-					_strip(s, p["pts"], float(p["w"]) * thin * slim * (1.0 if root <= 0.0 or shut_k <= 0.0 else minf(part * 3.0, 1.0)), k * part * _segs(p), part * _segs(p), 0.0, tint)
+					_strip(s, p["pts"], float(p["w"]) * thin * slim * (1.0 if root <= 0.0 or shut_k <= 0.0 else minf(part * 3.0, 1.0)), minf(k * part * _segs(p), _room(p)), minf(part * _segs(p), _room(p)), 0.0, tint)
 	s.flush(self, data.crack_tex)
+
+
+## 금이 끊기지 않고 갈 수 있는 마디 수.
+func _room(p: Dictionary) -> float:
+	var pts: PackedVector2Array = p["pts"]
+	for i in pts.size() * 6 - 5 if cut.is_valid() else 0:
+		if cut.call(_at(pts, i / 6.0)):
+			return maxf(i / 6.0, 0.05)
+	return INF
 
 
 ## 꺾인 길을 따라 갈라짐 그림 띠 (UV x = 밑동 0 → whole마디에서 1), shown마디까지만. wide = 가운데가 굵어진 몫 (밑동은 그대로라 잘린 면이 안 보인다). s에 새 띠로 보탠다.
