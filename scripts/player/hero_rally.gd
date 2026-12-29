@@ -25,6 +25,18 @@ func reset() -> void:
 	_carry = 0.0
 
 
+## 늦은 회피 봐주기 (LateDodge): 맞기 전 상태를 적어 두고 되돌린다.
+func snap() -> Array:
+	return [pool, left, _fade_rate, _carry]
+
+
+func restore(s: Array) -> void:
+	pool = s[0]
+	left = s[1]
+	_fade_rate = s[2]
+	_carry = s[3]
+
+
 func active() -> bool:
 	return pool > 0.0
 

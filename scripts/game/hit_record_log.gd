@@ -58,6 +58,7 @@ func _ready() -> void:
 	var p: Player = _main.player
 	p.health.damaged.connect(_on_damaged)
 	p.dash_started.connect(_on_dash)
+	p.late.forgiven.connect(_on_late)
 	_heal = HitRecordHeal.new(_main, p, _on_heal)
 	if HitRecordMore.enabled():
 		more = HitRecordMore.new(_main)
@@ -158,6 +159,12 @@ func _on_dash(_dir: Vector2) -> void:
 func _on_skill_cast(slot: SkillCaster.Slot, hits: int) -> void:
 	if slot == SkillCaster.Slot.COUNTER:
 		_add_event(func(p: Player, lv: int) -> Dictionary: return HitRecordEvent.counter_row(p, now, _wave(), lv, hits))
+
+
+## 봐준 늦은 회피 줄 (HitRecordEvent.late_row). 맞음 줄이 없는 판도 파일로 남긴다.
+func _on_late(info: Dictionary) -> void:
+	_hits += 1
+	_add_event(func(p: Player, lv: int) -> Dictionary: return HitRecordEvent.late_row(p, now, _wave(), lv, info))
 
 
 ## 필살 답 줄 (HitRecordAnswer): 우두머리의 답 상태를 읽기만 한다.

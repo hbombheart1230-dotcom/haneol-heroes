@@ -8,11 +8,16 @@ extends RefCounted
 static func request(p: Player, direction: Vector2) -> bool:
 	if p.hinder.locked():  # 삼켜짐: 내닫으려 해도 뱃속 (두드림은 누를 때 이미 셌다, TouchController)
 		return false
-	if p.knock.active() and not p.knock.request_tech():  # 날거나 쓰러진 중: 착지 순간이면 낙법 (HeroKnock)
+	var late := p.late.can(p)  # 늦은 회피 봐주기: 방금 맞은 한 대를 되돌리며 내닫는다 (그 한 대로 날아가는 중이어도)
+	if p.knock.active() and not late and not p.knock.request_tech():  # 날거나 쓰러진 중: 착지 순간이면 낙법 (HeroKnock)
 		return false
 	if p.bite.hold_dash(direction, p.dash.can_consume()):  # 칼이 박혀 멈춘 중: 풀릴 때 바로 (BladeBite)
+		if late:
+			p.late.claim()
 		return true
 	if p.hinder.blast.hold_dash(direction):  # 필살 큰 밀기 중: 풀리는 순간 (HeroBlast)
+		if late:
+			p.late.claim()
 		return true
 	var chained := p.is_dashing() or (p.hero != null and p.hero.dash_dir != null and p._since_dash_end < p.hero.dash_dir.chain_gap)
 	if p.is_dashing():
@@ -30,6 +35,8 @@ static func request(p: Player, direction: Vector2) -> bool:
 	if not p.dash.try_consume():
 		blocked(p, dir)
 		return false
+	if late:
+		p.late.undo(p)
 	p._dash_dir = dir.normalized()
 	p._dash_time_left = p.dash_duration
 	p._dash_dk = 1.0
@@ -46,6 +53,8 @@ static func request(p: Player, direction: Vector2) -> bool:
 	if p.dash_runner:
 		p.dash_runner.on_start(p.global_position, p._dash_dir)
 	p.dash_started.emit(p._dash_dir)
+	if late:
+		p.late.announce(p)
 	HapticPlayer.cue(Feedback.instance, &"dash")  # 지금(설정 0)은 진동 없음
 	return true
 

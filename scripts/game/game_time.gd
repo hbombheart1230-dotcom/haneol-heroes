@@ -101,6 +101,19 @@ static func _log(applied: float, scale: float, merged: bool, tag: StringName, as
 		trace.pop_front()  # 긴 판에서도 최근 것만
 
 
+## 늦은 회피 봐주기 (LateDodge): 맞기 전에 mark, 봐주면 unstop — 그 사이 걸린 맞은 멈춤을 바로 끊는다. 그 전부터 멈춰 있었으면 그대로 둔다.
+static func mark() -> Array:
+	return [is_stopped(), _last_end_ms]
+
+
+static func unstop(m: Array) -> void:
+	if m[0] or not is_stopped():
+		return
+	_stop_until_ms = now_ms()
+	_last_end_ms = m[1]
+	_on_frame()
+
+
 static func is_stopped() -> bool:
 	return now_ms() < _stop_until_ms
 

@@ -35,7 +35,10 @@ static func strike(a: EnemyAttack, player: Player) -> EnemyAttack.Result:
 	if inside and a.data.damage <= 0 and a.data.push_distance > 0.0:  # 피해 없이 밀기만 (오시와케 징 12-23): 0 피해는 맞음으로 안 쳐서 안 밀렸다
 		return EnemyAttack.Result.MISSED if player.is_invulnerable() else EnemyAttack.Result.HIT
 	if inside:
-		return EnemyAttack.Result.HIT if player.apply_hit(a.damage_for(player)) else EnemyAttack.Result.MISSED
+		player.late.offer = a if LateDodge.fits(a, HitLog.fresh() as Enemy) else null  # 늦은 회피를 봐주는 공격
+		var ok := player.apply_hit(a.damage_for(player))
+		player.late.offer = null
+		return EnemyAttack.Result.HIT if ok else EnemyAttack.Result.MISSED
 	return EnemyAttack.Result.MISSED
 
 

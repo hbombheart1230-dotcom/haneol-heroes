@@ -55,6 +55,7 @@ func _ready() -> void:
 	set_process(false)
 	if player:
 		player.hurt.connect(_on_hurt)
+		player.hurt_undone.connect(_clear)
 
 
 func _on_hurt(amount: int) -> void:

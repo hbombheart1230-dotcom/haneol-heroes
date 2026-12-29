@@ -6,6 +6,7 @@ extends RefCounted
 
 ## 접촉 피해. amount는 이번 프레임 닿아 있는 적들 중 최대 피해량(없으면 0). 반환: 실제로 피해를 받았으면 true.
 static func contact(p: Player, delta: float, amount: int, cause: StringName) -> bool:
+	p.late.tick(p)  # 늦은 회피 창이 지난 맞음을 굳힌다
 	p._hurt_cd = maxf(p._hurt_cd - delta, 0.0)
 	if amount <= 0 or p.health == null or p.is_dead() or p.is_invulnerable():
 		return false
@@ -31,22 +32,32 @@ static func take(p: Player, amount: int, cause: StringName) -> bool:
 	amount = p.brace.apply(amount)
 	if PlayerGuard.block(p):  # 막기 (판 안 패): 한 번 막고 깨진다
 		return false
+	var late := p.late.wants(p)  # 늦은 회피 봐주기 (LateDodge): 창 안에 내닫으면 이 한 대를 되돌린다
+	var dying := late and p.late.begin(p, amount)  # 죽는 한 대는 창이 지난 뒤에 깎는다
 	p.hit_log.note(cause)  # 깎기 전에 (쓰러지는 신호가 마지막 원인을 보게)
 	var missing_after := p.health.max - maxi(p.health.current - amount, 0)
-	p.health.damage(amount)
-	if p.hero and p.hero.rally and not p.is_dead():  # 되찾기 (광개토 G안 12-13): 맞은 몫 일부를 옅게 남긴다 (쓰러지는 타는 안 남김)
+	if not dying:
+		p.health.damage(amount)
+	if p.hero and p.hero.rally and not dying and not p.is_dead():  # 되찾기 (광개토 G안 12-13): 맞은 몫 일부를 옅게 남긴다 (쓰러지는 타는 안 남김)
 		p.rally.on_hurt(p.hero.rally, amount, missing_after, cause)
-		StageSmarts.on_hero_hurt(p)  # 전장 똑똑함: 되찾는 틈을 노리는 정예 (어려움부터)
 	var react := Feedback.feel_data().reaction_data()
 	p._hurt_total = HurtResponse.invuln_for(amount, p.health.max, p.hurt_invuln_time, react)
 	p._hurt_cd = p._hurt_total
-	if p.is_inside_tree() and not p.is_dead():
-		HurtResponse.breathe(p.global_position, p.get_tree().get_nodes_in_group(Enemy.GROUP), react)
+	if not late and not p.is_dead():
+		shake_off(p)
 	Feedback.player_hurt(float(amount) / maxf(p.health.max, 1.0))
 	if not p.is_dead():  # 맞는 순간 멈춤·밀림·움찔 (죽는 타는 쓰러짐 연출이 맡음)
 		p.hurt_beat.fire(p, p.hit_log.src, GameTime.now_ms())
 	p.hurt.emit(amount)
 	return true
+
+
+## 맞은 뒤 적 쪽 일: 되찾는 틈을 노리는 정예 (StageSmarts, 어려움부터)와 숨 돌릴 틈 밀어내기. 봐줄 수 있는 타면 창이 지난 뒤 LateDodge가 부른다.
+static func shake_off(p: Player) -> void:
+	if p.hero and p.hero.rally:
+		StageSmarts.on_hero_hurt(p)
+	if p.is_inside_tree():
+		HurtResponse.breathe(p.global_position, p.get_tree().get_nodes_in_group(Enemy.GROUP), Feedback.feel_data().reaction_data())
 
 
 ## 가벼운 맞음 (불길·독 늪 같은 바닥 지속 피해 — 16.1 "맞은지도 모르겠는데 죽어"): 무적·밀쳐내기·숨 돌릴 틈은 없이

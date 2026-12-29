@@ -8,6 +8,15 @@ extends RefCounted
 ##  - row=card: 패를 고른 한 건. tag = 패 id, kind = major(큰 변형)/pick(보통), lv = 그때 경지.
 
 
+##  - row=late: 늦은 회피를 봐준 한 건 (LateDodge). tag = lived(죽을 뻔함)/ok, dmg = 되돌린 피해, enemy·kind = 친 적과 공격, wind = 맞은 뒤 초,
+##    multi = 되돌린 대 수. ok면 같은 때의 맞음 줄이 앞에 그대로 있다 (그 피해는 되돌려졌다). lived면 체력을 깎기 전이라 맞음 줄이 없다.
+static func late_row(p: Node, now: float, wave: String, level: int, info: Dictionary) -> Dictionary:
+	var pl := p as Player
+	return {"row": "late", "t": now, "wave": wave, "lv": level, "hero": String(pl.hero.id) if pl and pl.hero else "-",
+		"tag": "lived" if info["lived"] else "ok", "dmg": info["dmg"], "enemy": info["enemy"], "kind": info["kind"],
+		"wind": info["age"], "multi": info["hits"], "ch": pl.dash.charges if pl and pl.dash else 0}
+
+
 ## 반격 한 건. hits = SkillCaster.skill_cast의 두 번째 값.
 static func counter_row(p: Node, now: float, wave: String, level: int, hits: int) -> Dictionary:
 	var pl := p as Player

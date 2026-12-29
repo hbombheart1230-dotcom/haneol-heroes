@@ -89,6 +89,7 @@ var last_kind: int = -1
 var last_struck: EnemyAttackData
 ## 바로 전 타가 영웅에게 맞았나 · 대장 평타 차례 (CommanderBasic, 없으면 null = 기술만).
 var last_hit: bool = false
+var hit_kept_follow := false  # 맞혀서만 피한 자리 이어치기를 쉬는 중 (늦은 회피로 봐주면 다시 잇는다, EnemyAttackPhase.forgive)
 var basic: CommanderBasic
 ## 마지막 틱의 영웅 거리 (끊길 때 다음 공격 고르기에 쓴다).
 var _last_dist: float = INF
