@@ -132,6 +132,7 @@ static func raise(ctx: SkillContext, ground: GwQuakeGround, time: float, ready: 
 	g._mat.set_shader_parameter("reach", ground.reach)
 	g._mat.set_shader_parameter("wood", 1.0 if GroundHitFx.floor_kind() == &"wood" else 0.0)
 	BrokenGroundFx._floor(g._mat, ctx.fx, ground.center)
+	_lights(g._mat, ctx.fx, ground)
 	g.life = time + HOLD + FALLING + 0.03 + DROP + FADE
 	var host := ground.get_parent()
 	host.add_child(g)
@@ -140,6 +141,31 @@ static func raise(ctx: SkillContext, ground: GwQuakeGround, time: float, ready: 
 	host.move_child(g, ground.get_index() + 1)
 	g.global_position = ground.center
 	return g
+
+
+## 그 자리에 깔린 빛 웅덩이 (가까운 넷까지)를 조각에도 싣는다.
+static func _lights(m: ShaderMaterial, fx: Node, ground: GwQuakeGround) -> void:
+	var arena := fx.get_parent().get_node_or_null(^"Arena") as Arena if fx.get_parent() else null
+	var lights := arena.lights if arena else null
+	if lights == null or not lights.visible:
+		return
+	var near := []
+	for p: Array in lights.pools:
+		var at: Vector2 = lights.to_global(p[0]) - ground.center
+		if at.length() < ground.reach + float(p[1]):
+			near.append([at, p[1], p[2], p[3]])
+	var hero := lights.hero_glow
+	if hero.visible:
+		near.append([hero.global_position - ground.center, hero._rect.size.x * 0.5, hero._color, hero._rect.size.y / hero._rect.size.x])
+	near.sort_custom(func(a: Array, b: Array) -> bool: return (a[0] as Vector2).length() - float(a[1]) < (b[0] as Vector2).length() - float(b[1]))
+	var pools := PackedVector4Array()
+	var colors := PackedVector4Array()
+	for i in 4:
+		var p: Array = near[i] if i < near.size() else [Vector2.ZERO, 1.0, Color.TRANSPARENT, 1.0]
+		pools.append(Vector4(p[0].x, p[0].y, p[1], p[3]))
+		colors.append(Vector4(p[2].r, p[2].g, p[2].b, p[2].a))
+	m.set_shader_parameter("pool", pools)
+	m.set_shader_parameter("pool_color", colors)
 
 
 ## 그 땅에 앞서 선 것(들린 조각, 터진 획)은 새것에 자리를 내준다.

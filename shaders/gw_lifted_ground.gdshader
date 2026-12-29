@@ -11,7 +11,9 @@ uniform float seed = 0.0;
 uniform float reach = 330.0;
 uniform float wood = 0.0;  // 그 바닥이 나무 갑판
 uniform vec4 soil : source_color = vec4(0.42, 0.28, 0.16, 1.0);
-uniform vec4 timber : source_color = vec4(0.42, 0.32, 0.22, 1.0);
+uniform vec4 timber : source_color = vec4(0.46, 0.32, 0.215, 1.0);
+uniform vec4 pool[4];      // 바닥에 깔린 빛 웅덩이 (LightPools: 달빛, 화톳불): 가운데 px, 반지름, 세로 배율. 빠지면 조각만 어둡게 뜬다
+uniform vec4 pool_color[4];
 uniform vec4 pit : source_color = vec4(0.075, 0.045, 0.028, 1.0);
 
 const float LATE = 1.0;
@@ -26,6 +28,7 @@ varying flat float light;
 varying flat vec3 dirt;
 varying float inner;
 varying vec2 px;
+varying vec3 glow;
 varying float up;     // 들린 몫
 varying float wall;   // 단면의 높이 (px)
 varying float after;  // 내려앉은 뒤 흐른 시간
@@ -52,7 +55,7 @@ vec3 cut_soil(vec2 p) {
 	float y = dot(c, LUMA);
 	vec3 inside = mix(soil.rgb, timber.rgb, wood);
 	c = mix(c, inside * (y / dot(inside, LUMA)), mix(0.5, 0.92, wood));  // 드러난 속은 물들지 않은 흙빛
-	return c * max(1.0, 0.2 / max(y, 0.02));  // 밤 무대에서도 단면이 읽히게
+	return c * max(1.0, mix(0.2, 0.25, wood) / max(y, 0.02));  // 밤 무대에서도 단면이 읽히게
 }
 
 void vertex() {
@@ -66,6 +69,11 @@ void vertex() {
 	up = risen(t - COLOR.r * LATE, fall);
 	float high = COLOR.g * TOP * COLOR.a * up;
 	dirt = vec3(0.0);
+	glow = vec3(0.0);
+	for (int i = 0; i < 4; i++) {
+		float d = length((UV - pool[i].xy) / vec2(1.0, max(pool[i].w, 0.01))) / max(pool[i].z, 1.0);
+		glow += pool_color[i].rgb * pool_color[i].a * (d < 0.35 ? mix(1.0, 0.55, d / 0.35) : 0.55 * max(1.0 - (d - 0.35) / 0.65, 0.0));
+	}
 	vec2 at = VERTEX - wobble(UV);
 	if (kind == 1.0) {
 		dirt = cut_soil(UV);
@@ -94,13 +102,13 @@ void fragment() {
 			float a = smoothstep(1.0, 6.0, wall) * (1.0 - smoothstep(0.0, 0.12, inner - 0.5 - 0.95 * (0.55 * clod + 0.45 * hair) + 0.12));
 			o = vec4(c * a, a);
 		} else {  // 윗면: 그 자리 바닥 그대로 (둘레의 갈라진 땅이 눌려 어두운 만큼만 같이 어둡다)
-			vec3 c = ground(px);
+			vec3 c = min(ground(px) + glow, vec3(1.0));
 			float dark = 0.05 + 0.13 * (1.0 - length(px) / reach);
 			c = c * (1.0 - dark) + vec3(0.34, 0.13, 0.02) * dark * 0.6;
 			c *= 1.0 + light * min(up, 1.0);
-			float rough = 1.5 + 8.0 * smoothstep(0.35, 0.7, 0.6 * grit + 0.4 * texture(noise_tex, px / 17.0).r);  // 갈필로 뜯긴 가장자리
+			float rough = 0.5 + 5.0 * smoothstep(0.42, 0.66, 0.75 * grit + 0.25 * texture(noise_tex, px / 19.0).r);  // 갈필로 뜯긴 가장자리
 			float a = smoothstep(rough - 1.5, rough + 1.5, inner);
-			c *= mix(0.62, 1.0, smoothstep(rough, rough + 5.0, inner));
+			c *= mix(0.66, 1.0, smoothstep(rough, rough + 4.0, inner));
 			a *= smoothstep(0.0, 0.12, up + step(0.0, after)) * (1.0 - smoothstep(0.03, 0.14, after));
 			o = vec4(c * a, a);
 		}

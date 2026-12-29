@@ -1,5 +1,5 @@
 extends CardsV4Rig
-## 이어 솟는 땅의 그림: 완성은 판이 안에서 밖으로 낮게 (33, RollingGround), 번지는 땅은 금에서 터지는 획 (37, GwGroundBurst.rolling). 때가 피해와 맞고, 맞는 끝을 넘지 않고, 옥새가 누른 땅은 그대로다.
+## 이어 솟는 땅의 그림: 완성은 판이 안에서 밖으로 낮게 (33, RollingGround), 번지는 땅은 금 조각이 그대로 들린다 (37, test_lifted_ground). 때가 피해와 맞고, 맞는 끝을 넘지 않고, 옥새가 누른 땅은 그대로다.
 
 const REACH := 330.0
 const TIME := 0.7
@@ -43,9 +43,9 @@ func test_the_sealed_ground_does_not_lift() -> void:
 				assert_bool(seal.grow(-36.0).has_point(v)).is_false()  # 가장자리에 모서리만 걸친 칸까지 (넓이는 NICK 안)
 
 
-func test_both_forms_roll_once_and_go_away() -> void:
+func test_the_full_form_rolls_once_and_goes_away() -> void:
 	SkillGrowthData.mode = 0
-	for card: StringName in [&"conq_spread", &"major_restamp"]:
+	for card: StringName in [&"major_restamp"]:
 		var want := {&"conq_power": 3, &"conq_wide": 3}
 		want[card] = 1
 		var c := _build(GW, want).hero.kit.counter as ConquerorSkill
@@ -58,17 +58,6 @@ func test_both_forms_roll_once_and_go_away() -> void:
 		assert_int(RollingGround.plan(end, TIME, seal).size()).override_failure_message("끝 %.0f 옥새 %.0f" % [end, side]).is_between(MANY.x, MANY.y)
 		GwQuakeGround.stamp(ctx.fx, Vector2.ZERO, c.radius + c.ring_edge_px, 1.0, 2)
 		var run := ConquerorSkill.HeaveRun.new(c, ctx, Vector2.ZERO, 0)
-		if card == &"conq_spread":  # 번지는 땅: 판을 들지도 셈하지도 않는다. 획만
-			while run.left > -0.05:
-				run.tick(1.0 / 60.0)
-			assert_object(run._plan).is_null()
-			assert_array(ctx.fx.find_children("*", "BrokenGroundFx", true, false)).is_empty()
-			var burst := run._wave as GwGroundBurst
-			assert_object(burst).is_not_null()
-			assert_float(burst.life).is_between(run.time, run.time + 0.7)
-			assert_bool(run.cancel()).is_true()
-			assert_bool(burst.is_queued_for_deletion()).is_true()
-			continue
 		for i in 8:  # 쾅과 솟음 사이에 틀마다 조금씩 미리 셈해 둔다
 			run.tick(1.0 / 60.0)
 		assert_float(run.left).is_greater(0.0)
@@ -243,26 +232,3 @@ func test_the_full_seal_lifts_lower() -> void:
 	var high: float = RollingGround.plan(REACH, TIME, Rect2(), 0.3).map(func(p: BrokenGround.Plate) -> float: return p.high).max()
 	assert_float(high).is_between(20.0, 95.0)
 	assert_bool((load("res://shaders/gw_broken_ground.gdshader") as Shader).code.contains("TOPPLE = %.2f" % RollingGround.TOPPLE)).is_true()
-
-
-## 번지는 땅의 획 (37): 셀 수 있을 만큼 두 줄, 안에서 밖으로. 피해가 지나기 바로 앞에 나오고, 뿌리는 맞는 끝 안이고 옥새 밖이다. 바깥 줄이 높다.
-func test_the_spread_bursts_in_two_rows_with_the_damage() -> void:
-	for side: float in [0.0, 182.0, 320.0]:
-		var seal := Rect2(-side * 0.5, -side * 0.5, side, side)
-		for n in 20:
-			var got := GwGroundBurst.row_strokes(REACH, TIME, seal, n)
-			assert_int(got.size()).is_equal(11)
-			for s in got:
-				var far := s.root.length()
-				assert_float(far).is_less(REACH * 0.95)
-				assert_bool(seal.grow(30.0).has_point(s.root)).is_false()
-				var tip := s.root.x + signf(s.tilt) * s.high * (sin(absf(s.tilt)) + s.bend)  # 눕는 끝까지 맞는 땅 안
-				assert_float(Vector2(tip, s.root.y).length()).is_less_equal(REACH + 1.0)
-				assert_float(s.when + GwGroundBurst.LEAD).is_equal_approx(TIME * far / REACH, 0.001)
-				assert_float(s.when).is_less(GwGroundBurst.LATE)
-				assert_float(s.high).is_less(GwGroundBurst.HIGH)
-			got.sort_custom(func(a: GwGroundBurst.Stroke, b: GwGroundBurst.Stroke) -> bool: return a.when < b.when)
-			assert_float(got[-1].when - got[0].when).is_greater(0.1)
-			var mean := func(some: Array) -> float: return some.reduce(func(sum: float, s: GwGroundBurst.Stroke) -> float: return sum + s.high, 0.0) / some.size()
-			assert_float(mean.call(got.slice(4))).is_greater(mean.call(got.slice(0, 4)) * 1.1)
-	assert_str(GwGroundBurst.SHADER.code).contains("LATE = %.1f;" % GwGroundBurst.LATE)

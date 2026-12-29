@@ -1,7 +1,7 @@
 class_name RollingGround
 extends RefCounted
 ## 정복자 완성의 이어 솟는 땅 (33, 사용자 12-28 "땅 들어올리는거 그래픽 개선해"): 옥새 둘레의 갈라진 칸들이 안에서 밖으로 한 줄씩 낮게 솟았다가 바깥으로 기울어 무너지며 앉는다. 갈수록 높다.
-## 번지는 땅은 판을 들지 않는다 (37, GwGroundBurst.rolling). 들린 면과 옆면은 그 자리 바닥 그림과 그 재질. 피해가 지나는 때에 선다 (ConquerorSkill.HeaveRun과 같은 속도).
+## 번지는 땅은 금 조각을 그대로 드는 GwLiftedGround (37). 들린 면과 옆면은 그 자리 바닥 그림과 그 재질. 피해가 지나는 때에 선다 (ConquerorSkill.HeaveRun과 같은 속도).
 ## 그물·셰이더는 짝패 무너지는 땅의 것 (BrokenGroundFx), 그리기 하나. 그림뿐, 난수 없는 셈 (시험).
 
 const BAND := Vector2(0.46, 0.97)  ## 들리는 칸의 가운데가 놓이는 데 (맞는 끝의 몫): 그 안은 가운데에 찍힌 옥새의 땅
