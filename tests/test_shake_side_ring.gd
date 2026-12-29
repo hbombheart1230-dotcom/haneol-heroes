@@ -35,6 +35,8 @@ func _enemy(pos: Vector2, tier: int = 0) -> Enemy:
 	e.global_position = pos
 	e.health.max = 99999
 	e.health.current = 99999
+	if e.poise:
+		e.poise.gauge_max = 1.0e9  # 시험 중에 저절로 휘청이지 않게 (휘청이면 옆 고리를 다시 맞는다)
 	enemies.append(e)
 	return e
 
