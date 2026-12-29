@@ -69,7 +69,9 @@ func _run() -> void:
 	Clean.clean(main)
 	var push := float(OS.get_environment("HH_SHOT_PUSH")) if Clean.clean_on() else 0.0
 	var cam := player.get_node_or_null("Camera2D") as Camera2D
-	var zoom0 := cam.zoom if cam else Vector2.ONE
+	var zoom0 := Vector2.ONE
+	for g in main.find_children("*", "GiantFrame", true, false):
+		zoom0 = (g as GiantFrame)._rest
 	var pushed := 0.0
 	var n := 0
 	var times := PackedStringArray()  # 인코딩 약속 (encode_frames.py): 장마다 지난 ms
@@ -87,7 +89,7 @@ func _run() -> void:
 		if what == "aside" and wind and absf(player.global_position.x - at.x) < 190.0:
 			player.move_input = Vector2.RIGHT
 		elif what in ["chain", "fail"] and e.has_meta(PilsalHookAnswer.AIM):  # fail: 팽팽한 사슬 한가운데에 갇혀 선다
-			var spot := PilsalHookAnswer.strike_point(PilsalHookAnswer.mouth(e), e.get_meta(PilsalHookAnswer.AIM), 0.05 if what == "chain" else 0.3)
+			var spot := PilsalHookAnswer.strike_point(PilsalHookAnswer.mouth(e), e.get_meta(PilsalHookAnswer.AIM), 0.05 if what == "chain" else 0.3) + (Vector2(0, 70) if what == "fail" else Vector2.ZERO)
 			if player.global_position.distance_to(spot) > 40.0:
 				player.move_input = (spot - player.global_position).normalized()
 		elif what == "tide":
@@ -112,8 +114,8 @@ func _run() -> void:
 		Clean.hush(main)
 		if push > 0.0 and cam and PilsalHookAnswer.bitten(e):  # 광고: 사슬이 박히면 카메라가 영웅에게 다가간다
 			pushed = minf(pushed + 1.0 / 60.0 / 1.4, 1.0)
-			cam.zoom = zoom0.lerp(zoom0 * push, ease(pushed, 0.3))
-			cam.set_meta(&"base_zoom", cam.zoom)
+			for g in main.find_children("*", "GiantFrame", true, false):  # 거인 판의 카메라는 이 노드가 매 틀 잡는다
+				(g as GiantFrame)._rest = zoom0 * lerpf(1.0, push, ease(pushed, 0.3))
 		if f % STEP == 0:
 			if Clean.clean_on():
 				root.get_texture().get_image().save_jpg("%s/f_%04d.jpg" % [out, n], 0.95)

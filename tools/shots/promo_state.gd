@@ -171,8 +171,10 @@ static func hush(m: Node) -> void:
 			c.visible = false
 	for l in m.find_children("*", "SkillCutin", true, false):
 		(l as CanvasLayer).visible = false
-	for k: String in ["BigBeatCueView", "AnswerMark"]:  # 필살 안내: 띠 글·칠 자리 화살표
-		for c in m.find_children("*", k, true, false):
+	for k: String in ["BigBeatCueView", "AnswerMark"]:  # 필살 안내: 띠 글(판 밖 층에 걸린다)·답 표식
+		for c in m.get_tree().root.find_children("*", k, true, false):
 			c.set(&"visible", false)
+	for c in m.find_children("*", "PilsalChainView", true, false):  # 사슬의 칠 자리 화살표
+		(c as PilsalChainView)._top.visible = false
 	for c in m.find_children("*", "PilsalBodyGold", true, false):  # 몸의 금빛 테: 원래 먹 테로
 		c.call(&"_restore")
