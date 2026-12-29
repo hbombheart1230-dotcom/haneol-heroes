@@ -32,11 +32,9 @@ func test_head_keeps_its_way_after_the_sweep() -> void:
 			assert_float(absf(angle_difference(last, fx.path_way(p).angle()))).is_less(0.15)
 
 
-## 울돌목의 용도 머리부터 꼬리로 마르고, 머리는 휘감은 뒤 0.17초 또렷하다.
-func test_coil_dries_from_the_head() -> void:
+## 울돌목의 용도 휘감는 것은 그대로, 걷히는 것만 같은 비율로 천천히.
+func test_coil_leaves_slower() -> void:
 	var fx: InkDragonFx = auto_free(InkDragonFx.new())
 	fx.data = SynergyDragonCoil.new()._data()
-	assert_float(fx.dry_from() - fx.data.sweep_time).is_equal_approx(0.17, 0.001)
-	fx._t = lerpf(fx.dry_from(), fx.life(), 0.5)
-	assert_float(fx.ink_left(1.0)).is_equal(0.0)
-	assert_float(fx.ink_left(0.0)).is_equal(1.0)
+	assert_float(fx.bite_t()).is_equal(0.5)
+	assert_float(fx.life() - 0.5).is_equal_approx((fx.art_life() - 0.5 - 0.09) * 1.3 + 0.198, 0.001)

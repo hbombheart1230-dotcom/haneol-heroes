@@ -38,7 +38,7 @@ static func velocity_of(e: Enemy) -> Vector2:
 	var own := e.move_speed * e.speed_scale()
 	var turn := CommanderFormation.rush_orbit(e)  # 다른 적장이 돌진 중: 옆으로 돌며 기다린다 (12-25)
 	var s := RiderStance.of(e)
-	var near := d.close_px if s.standing else d.stand_px - d.stand_band  # 한번 서면 영웅이 바짝 붙기 전까지 그 자리 (언 바닥에서 미끄러져도)
+	var near := d.close_px if s.standing else minf(d.stand_px - d.stand_band, d.near_px)  # 한번 서면 영웅이 바짝 붙기 전까지 그 자리 (언 바닥에서 미끄러져도). 폰 옆쪽은 화면 안이 290px까지라 더 멀리 나가라 하면 안팎으로 맴돈다
 	var v := turn * own
 	if turn == Vector2.ZERO:  # 멀면 달려와 stand_px에서 서고, 너무 붙었으면 걸어 나간다
 		v = to_hero * own * (d.run_mult if dist > d.stand_px + d.stand_band or (dist > near and not RiderStance.in_view(e)) else -1.0 if dist < near else 0.0)

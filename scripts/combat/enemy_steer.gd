@@ -22,6 +22,9 @@ static func chase(e: Enemy, neighbors: Array) -> Vector2:
 	var pair := BossEscortWalk.velocity_of(e)  # 호위: 대장 곁으로 걸어와 섬 · 대장: 비켜선 자리에 섬
 	if pair != Vector2.INF:
 		return pair
+	var march := ShieldMarch.velocity_of(e)  # 방패 무리: 앞장선 방패병과 뒤에 숨은 졸병·활
+	if march != Vector2.INF:
+		return march
 	if e.formation:  # 대형 구성원: 자기 자리로 (줄 유지는 FormationBrain)
 		return e.formation.steer(e)
 	var gallop := GallopRun.velocity_of(e)  # 졸병 기마: 달려와 서고, 노려보다 돌진 (37)
@@ -82,7 +85,7 @@ static func sense(e: Enemy) -> void:
 	var t := MetaRef.valid(e.target) as Player  # 풀숲에 속아 헛자리를 쫓는 적은 무리에서 빠져 저 혼자 간다 (GrassHide)
 	var sp := e.get_parent() as EnemySpawner
 	# 막 맞아서 못 치는 것으로 치는 것은 들어온 졸병만: 줄에서 쏘이는 무리는 도리어 들어온다 (먼 데서 쏘는 세종, 4군)
-	if e.attack and t and b.in_squad() and b.sweep_left <= 0.0 and not (b.ready_in <= b.squads.lead and FarAnswers.rushing(e)):  # 휩쓸고 지나가거나, 먼 데서 맞고 내닫는 적은 제 길로
+	if e.attack and t and not ShieldMarch.bound(e) and b.in_squad() and b.sweep_left <= 0.0 and not (b.ready_in <= b.squads.lead and FarAnswers.rushing(e)):  # 휩쓸고 지나가거나, 먼 데서 맞고 내닫는 적은 제 길로
 		if GruntSquads.quiet_for(EnemyAttack.now_sec()) > 0.5 and (TellUnderUi.banner_holding() or SetPieceHush.holding() or BossHush.holds(e)):  # 조용할 때만 묻는다 (싸게)
 			GruntSquads.hush(EnemyAttack.now_sec())
 		GruntSquads.report(b.id, b.squads, EnemyAttack.now_sec(), t.global_position, t.walk_area,
