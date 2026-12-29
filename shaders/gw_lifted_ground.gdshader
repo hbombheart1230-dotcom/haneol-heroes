@@ -14,6 +14,7 @@ uniform vec4 soil : source_color = vec4(0.42, 0.28, 0.16, 1.0);
 uniform vec4 timber : source_color = vec4(0.46, 0.32, 0.215, 1.0);
 uniform vec4 pool[4];      // 바닥에 깔린 빛 웅덩이 (LightPools: 달빛, 화톳불): 가운데 px, 반지름, 세로 배율. 빠지면 조각만 어둡게 뜬다
 uniform vec4 pool_color[4];
+uniform vec2 hero_at = vec2(0.0);  // 넷째 = 영웅 발밑의 빛: 영웅을 따라간다
 uniform vec4 wash = vec4(0.0);  // 구역의 색 덮개 (ZoneWash): 빠지면 밤바다의 조각만 붉게 뜬다
 uniform vec4 pit : source_color = vec4(0.075, 0.045, 0.028, 1.0);
 
@@ -21,6 +22,7 @@ const float LATE = 1.0;
 const float TOP = 120.0;
 const float RISE = 0.09;
 const float DROP = 0.1;
+const float SEEP = 0.14;  // 앉은 뒤 제 바닥으로 스며드는 시간
 const float THICK = 30.0;  // 흙 단면의 두께 (px). 그 밑은 그늘
 
 varying flat float kind;
@@ -72,7 +74,7 @@ void vertex() {
 	dirt = vec3(0.0);
 	glow = vec3(0.0);
 	for (int i = 0; i < 4; i++) {
-		float d = length((UV - pool[i].xy) / vec2(1.0, max(pool[i].w, 0.01))) / max(pool[i].z, 1.0);
+		float d = length((UV - (i == 3 ? hero_at : pool[i].xy)) / vec2(1.0, max(pool[i].w, 0.01))) / max(pool[i].z, 1.0);
 		glow += pool_color[i].rgb * pool_color[i].a * (d < 0.35 ? mix(1.0, 0.55, d / 0.35) : 0.55 * max(1.0 - (d - 0.35) / 0.65, 0.0));
 	}
 	vec2 at = VERTEX - wobble(UV);
@@ -89,7 +91,7 @@ void vertex() {
 
 void fragment() {
 	vec4 o = vec4(0.0);
-	if (up > 0.001) {
+	if (up > 0.001 || (after > 0.0 && after < SEEP)) {
 		float grit = texture(noise_tex, px / 46.0 + rnd * 3.0).r;
 		if (kind < 0.5) {  // 비워진 자리와 옆 땅에 지는 그늘
 			float a = 0.9 * smoothstep(0.05, 0.6, up) * smoothstep(0.0, 13.0, inner + 9.0 * (grit - 0.5));
@@ -110,7 +112,7 @@ void fragment() {
 			float rough = 0.5 + 5.0 * smoothstep(0.42, 0.66, 0.75 * grit + 0.25 * texture(noise_tex, px / 19.0).r);  // 갈필로 뜯긴 가장자리
 			float a = smoothstep(rough - 1.5, rough + 1.5, inner);
 			c *= mix(0.66, 1.0, smoothstep(rough, rough + 4.0, inner));
-			a *= smoothstep(0.0, 0.12, up + step(0.0, after)) * (1.0 - smoothstep(0.03, 0.14, after));
+			a *= smoothstep(0.0, 0.12, up + step(0.0, after)) * (1.0 - smoothstep(0.03, SEEP, after));
 			o = vec4(c * a, a);
 		}
 	}

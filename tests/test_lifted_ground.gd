@@ -54,7 +54,7 @@ func test_the_outer_edge_is_higher_and_the_sealed_ground_stays() -> void:
 ## 셰이더가 같은 수를 쓴다.
 func test_the_shader_knows_the_same_times() -> void:
 	var code := GwLiftedGround.SHADER.code
-	for bit: String in ["LATE = %.1f;" % GwLiftedGround.LATE, "TOP = %.1f;" % GwLiftedGround.TOP, "RISE = %.2f;" % GwLiftedGround.RISE, "DROP = %.1f;" % GwLiftedGround.DROP]:
+	for bit: String in ["LATE = %.1f;" % GwLiftedGround.LATE, "TOP = %.1f;" % GwLiftedGround.TOP, "RISE = %.2f;" % GwLiftedGround.RISE, "DROP = %.1f;" % GwLiftedGround.DROP, "SEEP = %.2f;" % GwLiftedGround.FADE]:
 		assert_bool(code.contains(bit)).override_failure_message(bit).is_true()
 
 
@@ -69,7 +69,7 @@ func test_the_spread_lifts_once_and_goes_away() -> void:
 	while run.left > 0.07:  # 들리기 몇 틀 앞에 다 짜여 있다 (30틀 기기에서도)
 		run.tick(1.0 / 30.0)
 	assert_bool(run._begun).is_false()
-	assert_object(run._plan.mesh).is_not_null()
+	assert_bool(run._plan.step()).is_false()
 	while run.left > -0.05:
 		run.tick(1.0 / 60.0)
 	assert_array(ctx.fx.find_children("*", "BrokenGroundFx", true, false)).is_empty()
@@ -83,3 +83,52 @@ func test_the_spread_lifts_once_and_goes_away() -> void:
 	run._wave = next
 	assert_bool(run.cancel()).is_true()
 	assert_bool(next.is_queued_for_deletion()).is_true()
+
+
+## 바닥에 놓인 것(불, 단지, 화약통)을 덮을 조각은 안 들린다: 그 조각의 면만 그물에서 빠진다.
+func test_nothing_on_the_ground_is_covered() -> void:
+	var whole := _plan(182.0, 0.31)
+	var jar := Rect2(-20.0, 190.0, 40.0, 50.0)
+	var bare := GwLiftedGround.Plan.new(REACH, TIME, Rect2(-91, -91, 182, 182), 0.31)
+	while bare.step():
+		pass
+	bare.bake([jar] as Array[Rect2])
+	assert_int(_faces(bare.mesh)).is_less(_faces(whole.mesh))
+	var arr := bare.mesh.surface_get_arrays(0)
+	for i: int in arr[Mesh.ARRAY_INDEX]:
+		var p: Vector3 = arr[Mesh.ARRAY_VERTEX][i]
+		var kind: float = arr[Mesh.ARRAY_COLOR][i].b
+		if kind > 0.9:
+			assert_bool(jar.grow(-6.0).has_point(Vector2(p.x, p.y))).is_false()
+	var full := GwLiftedGround.Plan.new(REACH, TIME, Rect2(-91, -91, 182, 182), 0.31)
+	while full.step():
+		pass
+	full.bake([Rect2(-400, -400, 800, 800)] as Array[Rect2])
+	assert_object(full.mesh).is_null()
+
+
+func _faces(m: ArrayMesh) -> int:
+	return (m.surface_get_arrays(0)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+
+
+## 무대에 놓인 것을 찾는다: 단지, 떨어진 탕약, 타는 풀 칸 (안 타는 칸은 아니다).
+func test_the_ground_things_are_found() -> void:
+	var main := auto_free(Node2D.new()) as Node2D
+	var field := BreakableField.new()
+	field.name = "Breakables"
+	field.set_physics_process(false)
+	field.data = BreakableData.new()
+	field.potions.append({"pos": Vector2(50, 60), "age": 0.0, "tier": 0})
+	main.add_child(field)
+	assert_int(GroundThings.in_area(main, Rect2(0, 0, 100, 100)).size()).is_equal(1)
+	assert_array(GroundThings.in_area(main, Rect2(400, 400, 100, 100))).is_empty()
+	var d := FireData.new()
+	d.patches = PackedVector3Array([Vector3(0, 0, 200)])
+	var fire := auto_free(GrassFire.new(d)) as GrassFire
+	var out: Array[Rect2] = []
+	GroundThings._hazard(fire, out)
+	assert_array(out).is_empty()
+	fire.grid.ignite(Vector2.ZERO, d.cell)
+	GroundThings._hazard(fire, out)
+	assert_int(out.size()).is_equal(fire.grid.burning)
+	assert_int(out.size()).is_greater(0)

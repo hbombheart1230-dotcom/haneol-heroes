@@ -220,7 +220,7 @@ class HeaveRun extends GroundHeaveRun:
 	var ground: GwQuakeGround
 	var _dust: GroundDust
 	var _wave: Node2D  # 번지는 땅: 들렸다 앉는 조각들 · 완성: 낮게 솟았다 무너지는 판들
-	const PLAN_STEPS := 6  # 틀마다 보는 칸과 조각 수: 첫 쿵부터 솟을 때까지 (0.46초) 30틀에서도 다 본다
+	const PLAN_STEPS := 6  # 틀마다 보는 칸과 조각 수: 첫 쿵부터 솟을 때까지 30틀에서도 다 본다 (변형이 나오는 때는 여섯 박, 0.85초)
 	var _plan: RefCounted  # 번지는 땅의 조각들(GwLiftedGround.Plan) · 완성의 판들(RollingGround)을 기다리는 동안 틀마다 조금씩 미리 셈한다
 	var _thrown := 0
 
@@ -236,7 +236,8 @@ class HeaveRun extends GroundHeaveRun:
 			if _plan:
 				for i in PLAN_STEPS:
 					if not _plan.step():
-						_plan.bake()
+						if _plan is RollingGround:  # 번지는 땅은 들리는 틀에 바닥에 놓인 것을 보고 묶는다
+							_plan.bake()
 						break
 			else:
 				var under := GwQuakeGround.find(ctx.fx, center, skill.radius + skill.ring_edge_px)
