@@ -20,6 +20,8 @@ static func contact(p: Player, delta: float, amount: int, cause: StringName) -> 
 
 ## 적 공격 타격. 무적이면 무시.
 static func hit(p: Player, amount: int, cause: StringName) -> bool:
+	if amount > 0 and p.health != null and not p.is_dead():
+		p.bite.dash_out()  # 먼저 누른 내닫기 (BladeBite)
 	if amount <= 0 or p.health == null or p.is_dead() or p.is_invulnerable():
 		return false
 	return p._take_hit(amount, cause)

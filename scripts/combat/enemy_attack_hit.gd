@@ -26,6 +26,8 @@ static func strike(a: EnemyAttack, player: Player) -> EnemyAttack.Result:
 	if a._evaded:
 		return EnemyAttack.Result.EVADED
 	var inside := contains(a, player.global_position)
+	if inside:
+		player.bite.dash_out()  # 칼이 박힌 멈춤이 쥐고 있던 내닫기
 	if inside and player.is_dashing():
 		player.register_evade(a.is_big_hit())
 		return EnemyAttack.Result.EVADED
