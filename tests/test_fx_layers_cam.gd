@@ -90,7 +90,8 @@ func test_stack_plays_layers_in_time() -> void:
 		v.decal_time = 2.0
 	VfxStack.play(s, dec, Vector2.ZERO, Vector2.RIGHT, 100.0)
 	assert_int(dec.count()).is_equal(1)  # 0초 겹은 바로
-	await await_millis(400)
+	for i in ceili(0.4 * Engine.physics_ticks_per_second):  # 늦은 겹은 물리 틱으로 센다: 화면 시간 타이머는 앞 프레임이 길면 틱보다 먼저 끝난다
+		await get_tree().physics_frame
 	assert_int(dec.count()).is_equal(2)  # 0.15초 겹은 뒤에
 	dec.free()
 

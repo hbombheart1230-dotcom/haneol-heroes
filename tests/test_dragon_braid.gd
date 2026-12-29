@@ -178,7 +178,8 @@ func test_burst_hits_end_with_the_picture() -> void:
 			ctx.enemy_source = func() -> Array: return [e]
 			e.global_position = Vector2(s.fan_reach() * float(case[0]) + s.ring_edge_px + SkillContext.edge_of(e), 0.0)
 			HaeryongForms._shatter(s, ctx, Vector2.ZERO, Vector2.RIGHT, CastLife.zone_of(ctx))
-			await get_tree().create_timer(0.3).timeout
+			for i in ceili(0.3 * Engine.physics_ticks_per_second):  # 부서지는 피해는 물리 틱으로 센다: 화면 시간 타이머는 앞 프레임이 길면 틱보다 먼저 끝난다
+				await get_tree().physics_frame
 			assert_bool(e.health.current < 100000).override_failure_message("%d마리, 끝의 %s배" % [beats, case[0]]).is_equal(case[1])
 			player.queue_free()
 			e.queue_free()
@@ -290,7 +291,8 @@ func _cast(beats: int, finish := 0.0, boss := false) -> Dictionary:
 			out["all"] = (c as YiDragonBraid).all_at_once
 		elif c is InkDragonFx:
 			out["plain"] += 1
-	await get_tree().create_timer(0.6).timeout
+	for i in ceili(0.6 * Engine.physics_ticks_per_second):  # 무는 피해는 물리 틱으로 센다: 화면 시간 타이머는 앞 프레임이 길면 틱보다 먼저 끝난다
+		await get_tree().physics_frame
 	out["damage"] = 100000 - e.health.current
 	for c in get_children():
 		if not c in before:
