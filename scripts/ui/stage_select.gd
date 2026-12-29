@@ -17,7 +17,7 @@ const HEAD_R := 64.0
 const CHANGE_W := 190.0
 const CHANGE_PX := UiStyle.BUTTON_PX
 ## 아래 줄 단추 셋 (영웅 고르기·원정·난이도): 화면 아래에서 띄운 높이와 단추 높이.
-const ROW_UP := 156.0
+const ROW_UP := 152.0
 const ROW_H := 108.0
 ## 원정 보기 "다음 영웅의 전장" 단추 (손가락 닿는 크기: 높이 88 이상, 글 약 32px).
 const NEXT_W := 264.0

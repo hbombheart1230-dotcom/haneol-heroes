@@ -52,7 +52,7 @@ static func draw(c: CanvasItem, r: Rect2, pressed: bool, hero: HeroData = null, 
 		return
 	# 단추 위에 자물쇠 + "<단계>: <여는 조건>" 한 줄 (단추 폭보다 길어 위로 띄운다)
 	var line := lock_line(locked, progress)
-	var y := r.position.y - 12.0
+	var y := r.position.y - 11.0
 	var w := UiStyle.BODY_FONT.get_string_size(Loc.t(line), HORIZONTAL_ALIGNMENT_LEFT, -1, UiStyle.BODY_PX).x
 	var x := r.end.x - w
 	lock_icon(c, Vector2(x - 16.0, y - 9.0), Color(UiStyle.PAPER, 0.75))
