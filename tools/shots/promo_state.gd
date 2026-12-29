@@ -38,6 +38,8 @@ func begin(m: Node) -> void:
 			_pair(b, StringName(part))
 		else:
 			_fill(b, p)
+	if clean_on() and _cast != "":  # 광고: 정한 때에 바로 나가게 (앞에서 쓴 기술이 식는 중이면 몇 초 밀린다)
+		(m.get_node("Player/SkillCaster") as SkillCaster)._cd[SLOTS[_cast]] = 0.0
 	b.pending_forms.clear()  # 변형을 적지 않은 기술: 찍는 도중에 고르기 화면이 열리지 않게
 
 
@@ -155,6 +157,14 @@ static func hush(m: Node) -> void:
 	if not clean_on():
 		return
 	(m.get_node("HUD") as CanvasLayer).visible = false
+	FxLayer.numbers_hidden = true
+	for l in m.get_node("Feedback").get_children():  # 승리 도장·붓글씨 층
+		if l is CanvasLayer:
+			(l as CanvasLayer).visible = false
+	for e in m.spawner.get_children():
+		var g := e.get_node_or_null("GuardIcon") as CanvasItem
+		if g:
+			g.self_modulate.a = 0.0
 	for n: String in HIDE:
 		var c := m.get_node_or_null(n) as CanvasItem
 		if c:

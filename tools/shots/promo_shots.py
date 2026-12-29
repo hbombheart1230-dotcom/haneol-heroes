@@ -87,7 +87,7 @@ STILL_SHOTS = {
 CLEAN = "HH_SHOT_EVERY=1,HH_SHOT_FPS=60,HH_SHOT_MP4=1,HH_SHOT_CRF=16,HH_SHOT_NO_COMBO=1,HH_SHOT_NO_BARS=1,HH_SHOT_CLEAN=1,HH_SHOT_ZOOM=1.5"
 SILLA = "silla_relief_400"
 AD_SHOTS = {
-    "N1": ("여는 한 획: 칼바람이 떼를 가름 ★", ("yi_sun_sin", SILLA), "waves 6 3", "HH_SHOT_FOES=11,HH_SHOT_BUILD=charge.3.3.sweep,HH_SHOT_CAST=charge,HH_SHOT_CAST_AT=0.8,HH_SHOT_CAST_EVERY=2.8,HH_SHOT_SOLO=1,HH_SHOT_STAY=1.8"),
+    "N1": ("여는 한 획: 칼바람이 떼를 가름 ★", ("yi_sun_sin", SILLA), "waves 6 3", "HH_SHOT_FOES=14,HH_SHOT_NEAR=8,HH_SHOT_BUILD=charge.3.3.sweep,HH_SHOT_CAST=charge,HH_SHOT_CAST_AT=0.4,HH_SHOT_CAST_EVERY=2.8,HH_SHOT_SOLO=1,HH_SHOT_STAY=1.8"),
     "N2": ("끊지 않은 한 판: 떼 속으로, 피함, 막타 ★", ("yi_sun_sin", SILLA), "waves 15 2", "HH_SHOT_FOES=9,HH_SHOT_BUILD=charge.3.3.sweep-dash.3.3.sweep,HH_SHOT_CAST=charge,HH_SHOT_CAST_AT=9,HH_SHOT_STAY=1.8"),
     "N3": ("광개토 낙뢰", ("gwanggaeto", SILLA), "waves 6 3", SOLO8 + "HH_SHOT_BUILD=charge.3.3.focus,HH_SHOT_CAST=charge,HH_SHOT_CAST_EVERY=2.8"),
     "N4": ("광개토 정복자의 일격 ★", GW, "waves 6 2", SOLO8 + "HH_SHOT_BUILD=counter.3.3.sweep,HH_SHOT_CAST=counter,HH_SHOT_CAST_EVERY=2.8"),

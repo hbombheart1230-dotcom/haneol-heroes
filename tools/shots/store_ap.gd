@@ -259,10 +259,10 @@ func _start(m: Node) -> void:
 
 ## 정한 기술·아군을 찍는 장면은 영웅이 화면 가운데쯤이고 적 셋 이상이 곁일 때부터 (전장 가장자리에서 시작하지 않게).
 func _framed(m: Node) -> bool:
-	if OS.get_environment("HH_SHOT_CAST") == "" and OS.get_environment("HH_SHOT_ALLY") == "" and OS.get_environment("HH_SHOT_SUMMON") == "":
+	if OS.get_environment("HH_SHOT_NEAR") == "" and OS.get_environment("HH_SHOT_CAST") == "" and OS.get_environment("HH_SHOT_ALLY") == "" and OS.get_environment("HH_SHOT_SUMMON") == "":
 		return true
 	var near := _in_view(m).filter(func(e: Enemy) -> bool: return e.global_position.distance_to(m.player.global_position) < 230.0)
-	return Rect2(0.36, 0.38, 0.28, 0.26).has_point(StoreMarks._at(m.player, root)) and near.size() >= 3
+	return Rect2(0.36, 0.38, 0.28, 0.26).has_point(StoreMarks._at(m.player, root)) and near.size() >= maxi(int(OS.get_environment("HH_SHOT_NEAR")), 3)
 
 
 func _alive(m: Node) -> int:
