@@ -2,6 +2,7 @@
   "name": "jurchen_archer",
   "model": "res://assets/models/meshy/jurchen_archer/jurchen_archer_v2_web_meshyrig.glb",
   "ortho_size": 2.2,
+  "live3d_fly_view": 1.7,
   "stride_m": 0.99,
   "frame": 160,
   "style": "ink",

@@ -2,6 +2,7 @@
   "name": "biryeo_soldier",
   "model": "res://assets/models/meshy/biryeo_soldier/animated.glb",
   "ortho_size": 2.2,
+  "live3d_fly_view": 1.8,
   "stride_m": 3.0112,
   "frame": 160,
   "style": "ink",

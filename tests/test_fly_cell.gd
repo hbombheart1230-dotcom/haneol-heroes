@@ -50,10 +50,16 @@ func test_leave_restores_a_flying_cell() -> void:
 	assert_bool(e.has_meta(FlyCell.UNTIL)).is_false()
 
 
-func test_job_carries_the_width() -> void:
-	var job: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tools/bake/jobs/waegun_gunner.json"))
-	var d := load("res://data/live3d/waegun_gunner_captain.tres") as Live3DHeroData
-	assert_float(Live3DHeroData.from_job(job).fly_view).is_equal_approx(d.fly_view, 0.001)
+## 칸은 솟는 몸을 담을 만큼 (tools/live3d/room_probe.gd로 잰 fly 값 + 테두리 여유, 지나치게 넓지 않게) · 굽기 자료와 같은 값.
+func test_width_holds_the_leap_and_matches_the_job() -> void:
+	for row: Array in [["waegun_gunner_captain", "waegun_gunner", 1.75], ["jurchen_bow_captain", "jurchen_archer", 1.55],
+			["gu_jurchen_bow_chief", "jurchen_archer", 1.55], ["khitan_bow_captain", "biryeo_archer", 1.58],
+			["jurchen_horn", "jurchen_soldier", 1.65], ["khitan_shaman", "biryeo_soldier", 1.72],
+			["cc2_hopper_leader", "cc_grasshopper", 1.65], ["cc_hopper_captain", "cc_grasshopper", 1.65], ["cc_beetle_drummer", "cc_beetle", 1.62]]:
+		var job: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tools/bake/jobs/%s.json" % row[1]))
+		var d := load("res://data/live3d/%s.tres" % row[0]) as Live3DHeroData
+		assert_float(d.fly_view).override_failure_message(row[0]).is_between(float(row[2]) + 0.05, float(row[2]) + 0.2)
+		assert_float(Live3DHeroData.from_job(job).fly_view).override_failure_message(row[1]).is_equal_approx(d.fly_view, 0.001)
 
 
 func _enemy() -> Enemy:

@@ -2,6 +2,7 @@
   "name": "cc_beetle",
   "model": "res://assets/models/meshy/cc_beetle/animated.glb",
   "ortho_size": 2.4,
+  "live3d_fly_view": 1.8,
   "frame": 160,
   "style": "ink",
   "ink": {
