@@ -110,9 +110,9 @@ func test_owner_and_rules_off_never_see_the_panel() -> void:
 	assert_bool(sel.purchase_panel.visible).is_false()
 
 
-## 열리는 것 다섯 줄 (12-25 적장 사냥·네 영웅): 폰·폴드, 조건이 있든 없든 값 줄 위에서 끝나고, 영어도 창 폭 안에 들어간다.
-func test_five_lines_fit_above_the_price() -> void:
-	assert_int(PurchasePanel.LINES.size()).is_equal(5)
+## 열리는 것 네 줄 (12-29: 처음부터 열린 네 영웅 고르기는 뺌): 폰·폴드, 조건이 있든 없든 값 줄 위에서 끝나고, 영어도 창 폭 안에 들어간다.
+func test_four_lines_fit_above_the_price() -> void:
+	assert_int(PurchasePanel.LINES.size()).is_equal(4)
 	var panel: PurchasePanel = auto_free(PurchasePanel.new())
 	add_child(panel)
 	for en: bool in [false, true]:
