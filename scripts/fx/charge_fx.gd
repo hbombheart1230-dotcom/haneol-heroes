@@ -28,7 +28,7 @@ static func front(e: Enemy, r: ChargeRun, body: Vector2) -> Vector2:
 ## 닿았다: 몸 앞머리에서.
 static func hit(e: Enemy, r: ChargeRun) -> void:
 	_flash(e, r, true)
-	_burst(e, r, r.from.lerp(r.base, clampf(r.elapsed / r.time, 0.0, 1.0)), true)
+	_burst(e, r, r.body_at(), true)
 
 
 ## 미끄러짐까지 끝나 섰다 (트윈의 끝 — 누가 끊었으면 안 온다).

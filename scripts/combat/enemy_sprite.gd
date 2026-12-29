@@ -115,7 +115,10 @@ static func update(e: Enemy, busy: bool) -> void:
 	elif e.velocity.length() > EnemyMotionData.get_default().idle_below:
 		anim = "run"
 	var face := Vector2.DOWN
-	if busy and a:
+	var ride := RiderStance.face(e, busy)
+	if ride != Vector2.ZERO:
+		face = ride  # 기마: 머리가 가는 쪽 (두세 걸음으로 돌아선다, 37)
+	elif busy and a:
 		face = a.aim_dir
 	elif e.has_meta(BossDebuff.META) and BossDragRun.riding(e):
 		face = BossDragRun.riding(e).way  # 올가미로 끌고 달림: 달리는 쪽을 본다 (29)

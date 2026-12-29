@@ -143,6 +143,9 @@ static func busy(e: Enemy) -> Vector2:
 	var back := BossCage.back_off(e)  # 방패 우리: 제 우리에 들지 않게 예고 앞머리에 뒤로 물러섬 (29)
 	if back != Vector2.ZERO:
 		return back
+	var ride := RiderStance.busy_velocity(e) if e.data and e.data.stance else Vector2.INF  # 기마 중장: 돌진 예고는 제자리에서, 달린 뒤 버티고 돌아선다 (37)
+	if ride != Vector2.INF:
+		return ride
 	var gallop := GallopRun.busy_velocity(e)  # 기마: 예고 동안 통로로 모아 달림, 돌진 뒤 넘쳐 나감
 	if gallop != Vector2.INF:
 		return gallop

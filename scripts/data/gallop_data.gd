@@ -19,6 +19,32 @@ extends Resource
 ## 빠져나가기: 돌진 뒤나 영웅에게 close_px 안으로 붙으면 곧게 달려 runout_px 밖까지 나간 뒤에야 돈다 (곁에서 좁게 맴돌지 않게).
 @export var close_px: float = 120.0
 @export var runout_px: float = 300.0
+@export_group("서고·터지고·멎기 (37, RiderStance)")
+## 영웅에서 이만큼(px) 떨어져 선다. 졸병 기마는 ± stand_band 안이면 그 자리.
+@export var stand_px: float = 340.0
+@export var stand_band: float = 40.0
+## 서서 노려보는 초 (짧게~길게, 설 때마다 다름).
+@export var stand_sec: Vector2 = Vector2(0.8, 1.4)
+## 가려는 걸음이 제 빠르기의 이 몫을 넘으면 떠나고, 이 몫 아래면 선다 (자리의 작은 흔들림은 따라가지 않는다).
+@export var go_from: float = 0.9
+@export var stop_below: float = 0.4
+## 다른 큰 몸과 이만큼 겹치면 서 있을 초를 다 안 채우고 비킨다.
+@export var part_from: float = 0.3
+## 돌아서기: 볼 쪽이 turn_from도 넘게 어긋나면 turn_to도까지, 초마다 step_turn_deg도, step_speed px/s의 작은 걸음으로.
+@export var turn_from: float = 32.0
+@export var turn_to: float = 7.0
+@export var step_turn_deg: float = 165.0
+@export var step_speed: float = 75.0
+## 걷는 중 머리 돌리기 (°/s)와 빨라지기 (px/s²).
+@export var walk_turn_deg: float = 190.0
+@export var walk_accel: float = 420.0
+## 서느라 돌진을 미루는 끝 (초).
+@export var wait_max: float = 3.5
+## 돌진에 걸리는 초의 배율 (길이는 그대로), 끝에서 미끄러지는 초와 더 미끄러지는 px, 멎은 뒤 버티는 초.
+@export var burst_mult: float = 0.7
+@export var skid_sec: float = 0.26
+@export var skid_px: float = 30.0
+@export var brace_sec: float = 0.5
 @export_group("공격 중")
 ## 예고 동안 통로 안으로 달려 들어가는 빠르기 (move_speed 배율): 서서 기다리지 않고 모아 달린다.
 @export var windup_run: float = 0.55

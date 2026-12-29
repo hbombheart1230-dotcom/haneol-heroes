@@ -71,22 +71,20 @@ static func velocity_of(e: Enemy) -> Vector2:
 		return Vector2.INF
 	var g := of(e)
 	e.z_index = 0
-	var dt := e.get_physics_process_delta_time()
 	var to_hero := EnemySteer.dir_to_target(e)
 	var dist := e.global_position.distance_to(e.target.global_position) if e.target else 0.0
-	g.run_out = g.break_off(dist, d)
-	if g.run_out and g.speed > 60.0 and e.get_real_velocity().length() < g.speed * 0.35:
-		g.run_out = false  # 벽·가장자리에 막힘: 그 자리에서 돌아선다
-	var want := g.heading if g.run_out else to_hero
+	var own := e.move_speed * e.speed_scale()
 	var turn := CommanderFormation.rush_orbit(e)  # 다른 적장이 돌진 중: 옆으로 돌며 기다린다 (12-25)
-	if turn != Vector2.ZERO:
-		want = turn
-		g.run_out = false
-	g.steer(want, dt, d, e.move_speed * e.speed_scale())
-	if e.attack and e.attack.state == EnemyAttack.State.READY and (g.run_out or not g.aligned(to_hero, d)):
-		e.attack.hold(dt * 1.5)  # 줄이 안 맞으면 겨누지 않는다 (옆으로 겨눠 몸이 휙 돌지 않게)
+	var v := turn * own
+	if turn == Vector2.ZERO:  # 멀면 달려와 stand_px에서 서고, 너무 붙었으면 걸어 나간다
+		v = to_hero * own * (d.run_mult if dist > d.stand_px + d.stand_band else -1.0 if dist < d.close_px else 0.0)
+	var s := RiderStance.of(e)
+	var out := s.go(e, v, e.target if e.target else e, d, own, turn != Vector2.ZERO)
+	g.heading = s.heading
+	g.speed = s.speed
+	g.turn_w = 0.0
 	hooves(e, g, d)
-	return g.heading * g.speed
+	return out
 
 
 ## 공격 중 이동 (EnemySteer.busy): 예고 동안 통로 안으로 모아 달리고, 돌진 뒤엔 앞으로 미끄러지며 느려진다. 기마가 아니면 INF.
@@ -96,25 +94,17 @@ static func busy_velocity(e: Enemy) -> Vector2:
 	if d == null or a == null:
 		return Vector2.INF
 	var g := of(e)
-	var dt := e.get_physics_process_delta_time()
 	var base := e.move_speed * e.speed_scale()
 	g.turn_w = 0.0
 	e.z_index = d.charge_z  # 돌진 예고·돌진 동안 앞 층 (velocity_of에서 되돌림)
-	if e.is_charging():  # 돌진 미끄러짐(트윈)이 몸을 옮긴다: 끝나면 달리던 빠르기 그대로 넘쳐 나간다
-		g.heading = a.aim_dir
-		g.run_out = true
-		g.speed = base * d.run_mult
-		hooves(e, g, d)
+	var out := RiderStance.busy_velocity(e)
+	var s := RiderStance.of(e)
+	g.heading = s.heading
+	g.speed = base * d.run_mult if e.is_charging() else s.speed
+	if e.is_charging() or a.state == EnemyAttack.State.WINDUP:
 		shove(e, g, d)
-		return Vector2.ZERO
-	if a.state == EnemyAttack.State.WINDUP:
-		g.heading = a.aim_dir
-		g.approach(base * d.windup_run, dt, d)
-		shove(e, g, d)
-	else:
-		g.approach(base * d.turn_mult, dt, d)
 	hooves(e, g, d)
-	return g.heading * g.speed
+	return Vector2.ZERO if out == Vector2.INF else out
 
 
 ## 몸이 볼 쪽 (달리는 쪽). 기마가 아니면 ZERO.

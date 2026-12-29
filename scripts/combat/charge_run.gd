@@ -16,6 +16,8 @@ var base := Vector2.ZERO  # 달리는 끝 (띠 끝, 벽이면 그 앞)
 var stop := Vector2.ZERO  # 빗나갔을 때 미끄러짐까지의 끝 (벽이면 그 앞)
 var open := Vector2.ZERO  # 막히지 않았을 때 달리는 끝
 var time := 0.15
+var ease := 0.0  # 처음이 빠르고 끝이 느린 정도 (기마, RiderStance.share). 0 = 고르게
+var skid := 0.0  # 기마가 발굽으로 더 미끄러지는 px
 var elapsed := 0.0
 var _rear := -INF  # 지난 틱 몸 뒤꿈치 (띠 위 거리): 그보다 뒤는 이미 지나간 자리
 var _fresh := true
@@ -54,29 +56,46 @@ static func launch(e: Enemy) -> void:
 	r.from = e.global_position
 	r.base = a.charge_end()
 	r.open = r.base
-	var end := r.base + a.aim_dir * (r.d.miss_overshoot + r.d.slide_px)
+	var ride := RiderStance.data_of(e)
+	r.skid = ride.skid_px if ride else 0.0
+	var end := r.base + a.aim_dir * (r.d.miss_overshoot + r.d.slide_px + r.skid)
 	r.stop = EnemyActions.charge_stop(e, end) if e.data and e.data.boss_feel else end
 	if r.from.distance_to(r.stop) < r.from.distance_to(r.base):
 		r.base = r.stop
-	r.time = maxf(r.d.charge_time * clampf(r.from.distance_to(r.base) / maxf(r.d.length, 1.0), 0.1, 1.0), 0.01)
+	r.time = maxf(r.d.charge_time * (ride.burst_mult if ride else 1.0) * clampf(r.from.distance_to(r.base) / maxf(r.d.length, 1.0), 0.1, 1.0), 0.01)
+	if ride:  # 끝의 빠르기가 미끄러짐으로 이어지게 (툭 끊기지 않게) — 남는 빠르기는 처음에 몰린다
+		var slip := 2.0 * r.base.distance_to(r.stop) / minf(ride.skid_sec, maxf(r._rest() - r.time, SLIDE_MIN))
+		r.ease = clampf(1.0 - slip * r.time / maxf(r.from.distance_to(r.base), 1.0), 0.0, 0.9)
 	e.charge_run = r
 	r._go(e, r.stop)
 	ChargeFx.launch(e, r)  # 떠날 때는 길만 (36)
 	BossBinds.raise_walls(e, r.d)
 
 
-## 남은 띠를 고르게 달리고, 끝에서 to까지 미끄러지며 선다.
+## 몸이 지금 있는 자리 (띠 위).
+func body_at() -> Vector2:
+	return from.lerp(base, RiderStance.share(clampf(elapsed / time, 0.0, 1.0), ease))
+
+
+## 달린 뒤 다음 예고까지 (초, 달리는 때 포함).
+func _rest() -> float:
+	return d.recovery if d.miss_recovery <= 0.0 else minf(d.recovery, d.miss_recovery)
+
+
+## 남은 띠를 달리고 (기마가 아니면 고르게), 끝에서 to까지 미끄러지며 선다.
 func _go(e: Enemy, to: Vector2) -> void:
 	e._stop_charge()
 	var left := maxf(time - elapsed, 0.01)
 	var speed := from.distance_to(base) / time
 	MountStride.note_charge(e, base, time, speed)
 	e._charge_tw = e.create_tween()
-	e._charge_tw.tween_property(e, "global_position", base, left)
+	if ease > 0.0:
+		e._charge_tw.tween_method(func(u: float) -> void: e.global_position = from.lerp(base, RiderStance.share(u, ease)), clampf(elapsed / time, 0.0, 1.0), 1.0, left)
+	else:
+		e._charge_tw.tween_property(e, "global_position", base, left)
 	var slide := base.distance_to(to)
 	if slide > 1.0:
-		var rest := d.recovery if d.miss_recovery <= 0.0 else minf(d.recovery, d.miss_recovery)
-		var t := clampf(2.0 * slide / maxf(speed, 1.0), SLIDE_MIN, maxf(rest - time, SLIDE_MIN))  # 다음 예고 전에 선다
+		var t := clampf(2.0 * slide / maxf(speed * (1.0 - ease), 1.0), SLIDE_MIN, maxf(_rest() - time, SLIDE_MIN))  # 다음 예고 전에 선다
 		e._charge_tw.tween_property(e, "global_position", to, t).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	e._charge_tw.tween_callback(ChargeFx.stood.bind(e, self))
 
@@ -125,7 +144,7 @@ func _meet(e: Enemy, a: EnemyAttack, p: Player) -> EnemyAttack.Result:
 	EnemyAttackHit.check_escape(a, p)
 	if a._evaded:
 		return EnemyAttack.Result.EVADED
-	var body := (from.lerp(base, clampf(elapsed / time, 0.0, 1.0)) - a.aim_origin).dot(a.aim_dir)
+	var body := (body_at() - a.aim_origin).dot(a.aim_dir)
 	var reach := e.body_radius * e.size_mult + p.body_radius
 	var at := (p.global_position - a.aim_origin).dot(a.aim_dir)
 	var inside := a.contains(p.global_position)
@@ -140,11 +159,11 @@ func _meet(e: Enemy, a: EnemyAttack, p: Player) -> EnemyAttack.Result:
 func _finish(e: Enemy, r: EnemyAttack.Result) -> void:
 	e.charge_run = null
 	var way := e.attack.aim_dir
-	var want := open + way * (d.slide_px + (0.0 if r == EnemyAttack.Result.HIT else d.miss_overshoot))
+	var want := open + way * (d.slide_px + skid + (0.0 if r == EnemyAttack.Result.HIT else d.miss_overshoot))
 	e.attack.last_charge_clipped = (want - stop).dot(way) > 1.0  # 벽에 막혔으면 이어 달리는 돌진은 꺾인다
 	EnemyAttackPhase.settle_run(e.attack, r)
 	if r == EnemyAttack.Result.HIT and d.miss_overshoot > 0.0 and e._charge_tw and e._charge_tw.is_valid():  # 맞았으면 덜 미끄러진다 (예전과 같은 끝)
-		_go(e, base + (stop - base).limit_length(d.slide_px))
+		_go(e, base + (stop - base).limit_length(d.slide_px + skid))
 	if r == EnemyAttack.Result.HIT:
 		ChargeFx.hit(e, self)  # 터짐·땅 울림. 빗나갔으면 섰을 때 (ChargeFx.stood)
 	if r != EnemyAttack.Result.HIT:

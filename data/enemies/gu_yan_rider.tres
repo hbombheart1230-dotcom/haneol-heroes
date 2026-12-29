@@ -23,6 +23,7 @@
 [ext_resource type="Resource" path="res://data/vfx/enemy/north_mid_fx.tres" id="fx_north"]
 [ext_resource type="Resource" path="res://data/vfx/rider/gu_yan_rider.tres" id="rider_fx"]
 
+[ext_resource type="Resource" path="res://data/enemies/feel/rider_stance.tres" id="rider_stance"]
 [sub_resource type="Resource" id="Rider_charge"]
 script = ExtResource("2_attack")
 kind = 4
@@ -47,7 +48,7 @@ pulled_fresh = 1.0
 script = ExtResource("2_attack")
 kind = 4
 anim = &"run"
-trigger_range = 300.0
+trigger_range = 400.0
 windup = 0.85
 length = 380.0
 width = 90.0
@@ -76,7 +77,7 @@ live_anim = &"l1_attack"
 script = ExtResource("2_attack")
 kind = 4
 anim = &"run"
-trigger_range = 300.0
+trigger_range = 400.0
 windup = 0.85
 length = 380.0
 width = 90.0
@@ -163,6 +164,7 @@ draw_pool = ExtResource("draw_pool")
 [resource]
 script = ExtResource("1_enemy")
 attack_fx = ExtResource("fx_north")
+stance = ExtResource("rider_stance")
 rider = ExtResource("rider_fx")
 traits = Array[ExtResource("g_trait_script")]([ExtResource("g_growth_late_strike")])
 id = &"gu_yan_rider"
