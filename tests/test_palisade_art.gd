@@ -78,7 +78,7 @@ func test_three_pictures_share_canvas_floor_and_centre() -> void:
 				if im.get_pixel(x, y).a > 0.92:  # 그림자가 아닌 몸
 					box = Rect2i(x, y, 1, 1) if box.size == Vector2i.ZERO else box.merge(Rect2i(x, y, 1, 1))
 		floors.append(box.end.y)
-		assert_float(box.get_center().x).is_equal_approx(im.get_width() * 0.5, 8.0)
+		assert_float(float(box.get_center().x)).is_equal_approx(im.get_width() * 0.5, 8.0)
 	assert_int(floors.max() - floors.min()).is_less_equal(6)
 	# 몸 키는 예전과 같은 약 105px, 밑동은 발 아래 15px쯤
 	var px := 30.0 * PalisadeArt.HEIGHT / PalisadeArt.STAND.get_height()

@@ -1,8 +1,8 @@
 extends SceneTree
 ## 목책 (PalisadeArt) 세 모습: 진짜 판에서 영웅·졸병 곁에 솟는 중 · 서 있음 · 무너지는 중을 나란히 세우고 찍는다 (12-29 입체감).
 ## 전/후는 같은 스크립트를 두 판(커밋)에서 돌려 견준다. 솟음은 바닥에서 자라는 네 순간을 따로 찍는다.
-## godot --path . --resolution 756x840 -s res://tools/shots/palisade_shot.gd -- <출력 폴더> [무대 영웅 | prop 무대 영웅 소품이름… | cover]
-## cover = 4군 매복에서 군사가 숨어 밀고 들어오는 목책 (공사장 구역). prop = 흩뿌린 소품 하나 곁에 영웅을 세워 찍기만 한다 (납작한지 보는 눈금). 결과 줄: PALISADE <이름> 그리기 <n>
+## godot --path . --resolution 756x840 -s res://tools/shots/palisade_shot.gd -- <출력 폴더> [무대 영웅 | prop 무대 영웅 소품이름… | ally 장면이름 무대]
+## ally = 아군 지원 장면의 목책 (data/stages/setpieces의 이름). prop = 흩뿌린 소품 하나 곁에 영웅을 세워 찍기만 한다 (납작한지 보는 눈금). 결과 줄: PALISADE <이름> 그리기 <n>
 
 const WALL := preload("res://data/enemies/gyeongbok_palisade.tres")
 const FOE := preload("res://data/enemies/jurchen_soldier.tres")
@@ -24,8 +24,8 @@ func _run() -> void:
 	for t in TipList.get_default().tips:  # 안내 띠가 가리지 않게
 		GameSettings.mark_tip_seen(t.id)
 	var props := a.size() > 1 and a[1] == "prop"
-	if a.size() > 1 and a[1] == "cover":
-		await _cover(out)
+	if a.size() > 1 and a[1] == "ally":
+		await _ally(out, a[2], a[3])
 		quit()
 		return
 	var k := 2 if props else 1
@@ -68,20 +68,41 @@ func _walls(out: String, stage: String) -> void:
 		await _save(out, "%s_%d" % [stage, i])
 
 
-func _cover(out: String) -> void:
-	var scene := load("res://data/vfx/ally/setpiece/four_ambush_scene.tres") as AmbushSceneData
-	scene.covers = [scene.covers[1]] as Array[AmbushCoverData]
-	main = await ShotStage.open(self, &"four_garrisons_1443", &"sejong")
+## 아군 지원 장면의 목책: 세워지는 차례 여섯 장, 그다음 영웅이 옆으로 달리는 동안 여섯 장 (화면이 움직여도 바닥에 붙어 있는지).
+func _ally(out: String, piece: String, stage: String) -> void:
+	if piece == "four_garrisons_pajeo":  # 공사장 구역의 숨는 곳 (목책·재목)
+		var scene := load("res://data/vfx/ally/setpiece/four_ambush_scene.tres") as AmbushSceneData
+		scene.covers = [scene.covers[1]] as Array[AmbushCoverData]
+	main = await ShotStage.open(self, StringName(stage), &"sejong")
+	p = main.get_node("Player") as Player
+	p.health.max = 99999
+	p.health.current = 99999
 	await _frames(300)
+	var sp := main.get_node("EnemySpawner") as EnemySpawner
 	var host := (main.get_node("Arena") as Arena).hazards
-	host.setup([load("res://data/stages/setpieces/four_garrisons_pajeo.tres")] as Array[StageHazardData])
-	await _frames(4)
-	var ev := host.get_child(host.get_child_count() - 1) as BattleEvent
-	ev.set_piece = null
-	ev.begin_warn()
-	for i in 6:
-		await _frames(18)
-		await _save(out, "cover_%d" % i)
+	var data := load("res://data/stages/setpieces/%s.tres" % piece) as StageHazardData
+	for pass_name: String in ["stand", "run"]:
+		for c in get_nodes_in_group(Enemy.GROUP):
+			c.queue_free()
+		for i in 6:
+			var e := sp.spawn_at(FOE, p.global_position + Vector2((i % 3 - 1) * 150.0, -230.0 + (i / 3) * 420.0))
+			if e:
+				e.speed_mult = 0.0
+				if e.attack:
+					e.attack.hold(9999.0)
+		host.setup([data] as Array[StageHazardData])
+		await _frames(4)
+		var ev := host.get_child(host.get_child_count() - 1) as BattleEvent
+		ev.set_piece = null
+		ev.begin_warn()
+		print("ALLY %s 예고 %.2f초" % [piece, data.warn_time])
+		if pass_name == "run":
+			await _frames(int(data.warn_time * 60.0))
+			p.set_move_input(Vector2.RIGHT)
+		for i in 6:
+			await _frames(18 if pass_name == "stand" else 9)
+			await _save(out, "%s_%s_%d" % [piece, pass_name, i])
+		p.set_move_input(Vector2.ZERO)
 
 
 func _props(out: String, names: PackedStringArray) -> void:

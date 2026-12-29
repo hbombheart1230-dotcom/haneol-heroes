@@ -49,6 +49,7 @@ pics = Array[Texture2D]([ExtResource("8_pal"), ExtResource("9_tim")])
 tall = PackedFloat32Array(157.5, 118)
 sink = PackedFloat32Array(0.108, 0.03)
 mirror = false
+own_shadow = PackedInt32Array(0)
 tint = Color(0.86, 0.82, 0.78, 1)
 inset = 44.0
 

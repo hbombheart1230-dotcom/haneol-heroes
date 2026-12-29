@@ -109,8 +109,9 @@ func paint(shade: SetPieceBatch, u: float, burst: float, o: Vector2, now: Vector
 		var a := (minf(up * 1.6, 1.0) if _look.grows else 1.0) * thin * edge_fade(foot.x - now.x, side, size.x)
 		if a <= 0.0:
 			continue
-		shade.quad(foot + Vector2(0, 1), Vector2(sz.x * 0.8, maxf(tall * 0.24, 22.0)), 0.0, Color(d.ground_color, d.ground_color.a * a))
-		shade.quad(foot + Vector2(sz.x * 0.06, 0), Vector2(sz.x * 0.66, maxf(tall * 0.13, 12.0)), 0.0, Color(d.ground_color, d.ground_color.a * a))
+		if not _look.own_shadow.has(n):
+			shade.quad(foot + Vector2(0, 1), Vector2(sz.x * 0.8, maxf(tall * 0.24, 22.0)), 0.0, Color(d.ground_color, d.ground_color.a * a))
+			shade.quad(foot + Vector2(sz.x * 0.06, 0), Vector2(sz.x * 0.66, maxf(tall * 0.13, 12.0)), 0.0, Color(d.ground_color, d.ground_color.a * a))
 		var c := foot + Vector2(0, _look.sink[n] * tall) + Vector2(0, -sz.y * grow * 0.5).rotated(ang)
 		_batches[n].quad(c, sz * Vector2(1.0, grow), ang, Color(_look.tint, _look.tint.a * a), _look.mirror and own > 0.5)
 
