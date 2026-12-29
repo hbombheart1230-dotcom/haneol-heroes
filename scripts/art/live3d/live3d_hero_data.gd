@@ -23,6 +23,8 @@ extends Resource
 @export var wide_view: float = 1.6
 ## 늘 이만큼 넓은 칸 (12-29 명량 쌍칼 검객: 치켜든 칼이 칸 위에서 잘림). 크기·가운데는 그대로, 그리는 픽셀만 제곱으로 는다. 1 = 예전 그대로.
 @export var room: float = 1.0
+## 적: 날아가는 동작(fly) 동안만 이만큼 넓은 칸 (FlyCell). 0 = 안 넓힘.
+@export var fly_view: float = 0.0
 ## 영웅: 굽히거나 누운 몸이 펴진 뒤 이만큼(초) 넓은 채로 둔다 (잇달아 맞을 때 화면 크기를 바꾸는 횟수를 줄임, PlayerView3D).
 @export var wide_hold: float = 2.0
 @export var cam_pos: Vector3 = Vector3(0, 6.0, 7.0)
@@ -83,6 +85,7 @@ static func from_job(job: Dictionary) -> Live3DHeroData:
 	d.frame = int(job.get("frame", 256))
 	d.render_scale = float(job.get("live3d_render_scale", 1.0))  # 우두머리는 2 (한산 대장과 같게, 시험판 4 화질)
 	d.room = float(job.get("live3d_room", 1.0))
+	d.fly_view = float(job.get("live3d_fly_view", 0.0))
 	d.light = job.get("light", {})
 	d.ink = job.get("ink", {}) if job.get("style", "") == "ink" else {}
 	var rig: Variant = job.get("rigid", {})
