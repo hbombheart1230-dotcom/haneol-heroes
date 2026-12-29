@@ -53,6 +53,8 @@ func test_canvas_holds_until_the_last_squeeze() -> void:
 	assert_float(s.delay - float(paint["scroll_on"])).is_between(0.2, 0.3)
 	for c: float in [0.0, 0.34, 0.67, 1.0]:
 		assert_float(s.hold_for(c)).is_greater(s.delay + 0.1)
+	for c: float in [0.67, 1.0]:  # 거의 모으면 정예(stun_scale 0.5)도 끝까지
+		assert_float(s.hold_for(c) * 0.5).is_greater(s.delay)
 
 
 func test_lightning_last_bolt_bigger_only_when_full() -> void:
