@@ -7,3 +7,4 @@ script = ExtResource("1_ld")
 window = 0.06
 frame_max = 0.034
 claim_max = 0.5
+flash_quiet = 0.3

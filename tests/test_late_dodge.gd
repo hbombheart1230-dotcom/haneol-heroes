@@ -300,6 +300,7 @@ func test_record_line() -> void:
 	_press_after(0.03)
 	var row := HitRecordEvent.late_row(player, 1.0, "w1", 1, infos[0])
 	assert_str(row["row"]).is_equal("late")
+	assert_str(row["real"]).is_equal("%.3f" % _t)
 	assert_str(row["tag"]).is_equal("lived")
 	assert_str(row["enemy"]).is_equal(String(CHASER.id))
 	assert_int(HitRecord.line(row).split(",").size()).is_equal(HitRecord.COLUMNS.size())

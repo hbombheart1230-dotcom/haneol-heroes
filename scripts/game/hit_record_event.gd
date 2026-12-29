@@ -14,7 +14,7 @@ static func late_row(p: Node, now: float, wave: String, level: int, info: Dictio
 	var pl := p as Player
 	return {"row": "late", "t": now, "wave": wave, "lv": level, "hero": String(pl.hero.id) if pl and pl.hero else "-",
 		"tag": "lived" if info["lived"] else "ok", "dmg": info["dmg"], "enemy": info["enemy"], "kind": info["kind"],
-		"wind": info["age"], "multi": info["hits"], "ch": pl.dash.charges if pl and pl.dash else 0}
+		"wind": info["age"], "multi": info["hits"], "ch": pl.dash.charges if pl and pl.dash else 0, "real": HitRecord.real_cell()}
 
 
 ## 반격 한 건. hits = SkillCaster.skill_cast의 두 번째 값.

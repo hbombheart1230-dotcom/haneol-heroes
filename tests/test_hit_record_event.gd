@@ -27,7 +27,9 @@ func _col(line: String, name: String) -> String:
 
 
 func test_columns_unchanged() -> void:
-	assert_int(HitRecord.COLUMNS.size()).is_equal(36)
+	assert_int(HitRecord.COLUMNS.size()).is_equal(37)
+	assert_str(HitRecord.COLUMNS[35]).is_equal("note")
+	assert_str(HitRecord.COLUMNS[36]).is_equal("real")  # 새 칸은 맨 뒤
 	assert_str(HitRecord.COLUMNS[31]).is_equal("ang")
 	assert_str(HitRecord.COLUMNS[30]).is_equal("insides")
 	assert_str(HitRecord.COLUMNS[29]).is_equal("tell_dist")  # 앞 칸 차례는 그대로

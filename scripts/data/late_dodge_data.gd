@@ -10,6 +10,8 @@ const PATH := "res://data/feel/late_dodge.tres"
 @export var frame_max: float = 0.034
 ## 누른 내닫기를 칼 박힘·큰 밀기가 쥐고 있으면 풀릴 때까지 기다리는 시간 (초).
 @export var claim_max: float = 0.5
+## 봐준 뒤 이만큼은 이어진 회피도 화면을 하얗게 번쩍이지 않는다 (초): 맞은 어두움이 걷히는 중이라 튀어 보인다.
+@export var flash_quiet: float = 0.3
 
 static var _cached: LateDodgeData
 

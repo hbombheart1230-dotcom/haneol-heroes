@@ -28,7 +28,7 @@ static func on_evade(fb: Feedback, d: ParryFeelData) -> void:
 		fb.play(d.clang_sfx, 0.0, d.clang_pitch)
 	if d.evade_stop_time > 0.0 and stop_allowed(fb):
 		GameTime.stop_world(fb.get_tree(), d.evade_stop_time, d.evade_stop_scale, 0.0, false, 0.0, &"evade")  # 피하기 = 기술 밖
-	if d.screen_flash_alpha > 0.0 and not fb.player.late.giving():  # 늦은 회피는 맞은 어두움에서 곧장 하얘지면 깜빡여 보인다
+	if d.screen_flash_alpha > 0.0 and not fb.player.late.hushed():  # 늦은 회피와 바로 뒤의 회피는 맞은 어두움에서 곧장 하얘지면 깜빡여 보인다
 		flash(fb, d)
 
 

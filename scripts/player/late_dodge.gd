@@ -20,6 +20,7 @@ var _hits: Array[Dictionary] = []
 var _claimed_at := -1.0
 var _said: Array[Dictionary] = []
 var _giving := false
+var _gave_at := -1.0e9
 
 
 ## 봐주는 공격인가: 예고 있는 몸 공격만. 필살 사슬·붙잡기·끌기·묶기·디버프·날아오는 것은 아니다.
@@ -114,6 +115,7 @@ func announce(p: Player) -> void:
 		lived = lived or h["fatal"] > 0
 	var e := _enemy(said[0])
 	_giving = true
+	_gave_at = _now()[0]
 	_said = said
 	HitLog.evade_from(e, p, big)
 	_giving = false
@@ -133,9 +135,9 @@ func gave(e: Enemy) -> bool:
 	return _giving and _said.any(func(h: Dictionary) -> bool: return _enemy(h) == e)
 
 
-## 지금 피함을 알리는 중인가 (ParryFx: 화면 번쩍만 뺀다).
-func giving() -> bool:
-	return _giving
+## 방금 봐줬나 (ParryFx: 이 동안 회피의 화면 번쩍만 뺀다).
+func hushed() -> bool:
+	return _now()[0] - _gave_at < LateDodgeData.get_default().flash_quiet
 
 
 ## 매 틱 (PlayerHurt.contact): 창이 지난 맞음은 굳힌다.
