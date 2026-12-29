@@ -120,6 +120,7 @@ extends SkillDef
 @export var rain_counts: PackedInt32Array = PackedInt32Array()
 @export var rain_sizes: PackedFloat32Array = PackedFloat32Array()
 @export var rain_color: Color = Color(1, 0.86, 0.45, 1)
+@export var rain_by_stage: PackedVector2Array = PackedVector2Array()  ## 모으기 칸(0~stages)마다 별비의 [크기, 굵기] 배율 (사용자 12-29, 비면 1)
 ## 떨어지기 시작하는 높이(px, 바로 위), 흩어지는 반경(터짐 반경 배), 가장 이른 닿음(fall_delay 배, 1 = 다 같이 닿음).
 @export var rain_height: float = 460.0
 @export var rain_scatter: float = 0.8
@@ -227,9 +228,7 @@ static func fit_scale(origin: Vector2, pts: PackedVector2Array, lo: Vector2, hi:
 
 ## 모으기 마디 값 (표가 비거나 마디 정보가 없으면 dflt).
 func _by_stage(table: PackedFloat32Array, c: float, dflt: float) -> float:
-	if table.is_empty() or c < 0.0 or charge_scaling == null:
-		return dflt
-	return table[clampi(charge_scaling.stage_of(c), 0, table.size() - 1)]
+	return ChargeScaling.pick(table, charge_scaling, c, dflt)
 
 
 func shower_mult_for(charge: float) -> float:

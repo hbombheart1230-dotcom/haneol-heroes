@@ -147,6 +147,15 @@ func test_card_core_and_cover() -> void:
 	assert_bool(card.encloses(c)).is_true()
 	assert_bool(StageCardDrawer.core(c).is_equal_approx(c)).is_true()
 	assert_bool(card.encloses(StageCardSeal.rect(card)) and card.encloses(StageCardRecord.rect(card))).is_true()
+	for lines in [1, 2]:  # 글 묶음: 줄 수·기록 줄에 맞춰 세로 가운데, 안쪽 금선(9)에 안 닿고 기록 줄은 누를 자리 안
+		for record: bool in [false, true]:
+			var ys := StageCardDrawer.base_y(c, lines, record)
+			var top := ys[0] - StageCardDrawer.HEAD_UP
+			var end: float = (ys[3] if record else ys[2] + StageCardDrawer.LINE_STEP * (lines - 1)) + StageCardDrawer.FOOT
+			assert_float(top - c.position.y).is_greater(9.0)
+			assert_float(absf((top + end) * 0.5 - c.get_center().y)).is_less_equal(1.0)
+			var tap := StageCardRecord.rect(card)
+			assert_bool(not record or (tap.position.y <= ys[3] - 20.0 and tap.end.y >= ys[3] + 4.0)).is_true()
 	for box: Vector2 in [Vector2(660, 370), Vector2(530, 770), Vector2(178, 240)]:
 		var s := StageCardDrawer.cover(Vector2(1024, 1536), box, Vector2(0.9, 0.1))
 		assert_float(s.size.x / s.size.y).is_equal_approx(box.x / box.y, 0.01)

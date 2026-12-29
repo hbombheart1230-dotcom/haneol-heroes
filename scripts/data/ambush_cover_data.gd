@@ -7,6 +7,8 @@ extends Resource
 @export var tall: PackedFloat32Array = PackedFloat32Array([120.0])  ## 그림마다 그리는 키 (px)
 @export var sink: PackedFloat32Array = PackedFloat32Array([0.0])  ## 그림 아래 빈 몫 (0~1): 밑동이 바닥에 닿게 내린다
 @export var tint: Color = Color.WHITE
+@export var mirror: bool = true  ## 거짓 = 그림을 뒤집지 않는다 (빛과 그림자 쪽이 그려진 것)
+@export var own_shadow: PackedInt32Array = PackedInt32Array()  ## 그림에 바닥 그림자가 이미 있는 것 (pics 차례): 밑에 또 깔지 않는다
 @export var grows: bool = false  ## 참 = 풀처럼 자란다, 거짓 = 옆에서 밀고 들어온다
 @export var sway: float = 0.03  ## 흔들리는 각 (라디안)
 @export var kick: float = 0.05  ## 군사가 뛰쳐나올 때 젖혀지는 각

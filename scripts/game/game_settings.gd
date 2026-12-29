@@ -69,6 +69,8 @@ static var fake_store: bool = false
 static var hero_id: StringName = &""
 ## 이번 실행에서 영웅을 이미 골랐는지 (앱을 새로 켜면 고르기 화면부터).
 static var hero_picked: bool = false
+## 메뉴(입장·영웅 고르기)를 거쳐 고른 영웅 (저장 안 함). hero_picked만 켜고 판을 바로 여는 시험·도구는 비어 있어, 잠긴 영웅이라도 막지 않는다 (StartFlow).
+static var hero_menu_pick: StringName = &""
 ## 이번 실행에서 인트로를 지나갔는지.
 static var title_seen: bool = false
 ## 오프닝 영상을 봤는지 (저장, 사용자 12-07: 설치 뒤 처음 한 번). 설정 "이야기 다시 보기"가 끈다.
@@ -200,7 +202,7 @@ static func load_settings(path: String = "") -> void:
 		full_unlocked = PurchaseStore.load_state(path, null, false, true)  # 진행 파일만 없어졌어도 Play 구매는 남긴다 (시험 구매는 새로)
 	if last_load == SafeConfig.Loaded.MISSING or last_load == SafeConfig.Loaded.CORRUPT or save_blocked:
 		Loc.apply(Loc.KO)  # 아직 안 고름: 고르기 화면 전까지 한국어 (언어는 그대로 빈 값)
-		heroes_all_open = false  # 처음 깐 앱: 순서 규칙(HeroUnlock)이 켜진 판이면 순신부터 차례로 (12-27부터 끔)
+		heroes_all_open = false  # 처음 깐 앱: 영웅 여는 규칙(HeroUnlock)대로 순신부터
 		DifficultyUnlock.ensure_opened(level_cleared)  # 새 저장은 옛 저장이 아니다
 		return
 	SaveMigration.migrate(cfg)  # 옛 저장(버전 칸 없음 = 0)을 지금 모양으로 (저장 때 버전이 파일에 적힌다)

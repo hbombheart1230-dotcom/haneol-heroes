@@ -73,6 +73,13 @@ func between(lo: float, hi: float, c: float) -> float:
 	return lerpf(lo, hi, k(c))
 
 
+## 모으기 칸(0 = 1칸 전 ~ stages = 다 모음)마다의 값: 표가 비거나 칸 정보가 없으면 dflt.
+static func pick(table: PackedFloat32Array, sc: ChargeScaling, c: float, dflt: float) -> float:
+	if table.is_empty() or c < 0.0 or sc == null:
+		return dflt
+	return table[clampi(sc.stage_of(c), 0, table.size() - 1)]
+
+
 ## 피해: 기술의 최소·최대 피해를 곡선으로, 다 모았으면 full_bonus배.
 func damage_at(lo: int, hi: int, c: float) -> int:
 	return maxi(roundi(between(lo, hi, c) * (full_bonus if is_full(c) else 1.0)), 1)

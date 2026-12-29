@@ -18,6 +18,8 @@ extends Resource
 @export var frame_keep_prio: int = 2
 ## 피치 무작위 범위 (배율). 같은 소리 반복이 덜 거슬리게.
 @export var pitch_range: Vector2 = Vector2(0.94, 1.06)
+## 종류별 늘 곱하는 음높이 (없으면 1): 맑은 3.5kHz 확인음(confirm_big)이 기계음 "삑"으로 들려 낮춘다 (사용자 36).
+@export var pitch_mul: Dictionary = {}
 
 @export_group("소리 묶음 '새로' (12-17 사용자 '소리도 좀 풍부하게')")
 ## rich 묶음의 변형을 지금 변형에 더하고(rich_replace 종류는 바꿈), 새 종류(서브 쿵·바람 오름·갑옷 일어섬·몸 쓰러짐)를 낸다.
@@ -118,7 +120,7 @@ func max_of(kind: StringName) -> int:
 func pitch_of(kind: StringName, rng: RandomNumberGenerator) -> float:
 	if tonal.has(kind):
 		return rng.randf_range(tonal_range.x, tonal_range.y) * pow(2.0, tune_semis / 12.0)
-	return rng.randf_range(pitch_range.x, pitch_range.y)
+	return rng.randf_range(pitch_range.x, pitch_range.y) * float(pitch_mul.get(kind, 1.0))
 
 
 ## 같이 낼 겹 [[종류, 음높이 배율], ...].

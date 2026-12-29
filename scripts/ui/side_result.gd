@@ -46,14 +46,14 @@ static func draw(hud: Hud, cv: CanvasItem, panel: Rect2) -> void:
 	var cx := panel.position.x
 	var w := panel.size.x
 	var s := stats(hud)
-	UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, panel.position.y + 205), s, UiStyle.fit_px(UiStyle.BODY_FONT, s, 30, w - 40.0, 18), UiStyle.PAPER, w)
+	UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, panel.position.y + 205), s, UiStyle.fit_px(UiStyle.BODY_FONT, s, 30, w - 40.0), UiStyle.PAPER, w)
 	if not locked(hud):  # 잠겨 멈춘 판은 이 자리에 까닭 줄 (겹쳤다, 12-24)
-		UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, panel.position.y + 250), data(hud).title, 22, Color(UiStyle.PAPER, 0.7), w)
+		UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, panel.position.y + 250), data(hud).title, UiStyle.NOTE_PX, Color(UiStyle.PAPER, 0.7), w)
 	var fresh := bool(hud.side_result.get("new", false)) and not locked(hud)
 	var line := record_line(hud)
 	if locked(hud):
-		UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, panel.end.y - 260), line, 22, Color(UiStyle.GOLD, 0.9), w)
-		UiStyle.button(cv, buy_rect(hud.size), "전체판 열기", 30)
+		UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, panel.end.y - 260), line, UiStyle.BODY_PX, Color(UiStyle.GOLD, 0.9), w)
+		UiStyle.button(cv, buy_rect(hud.size), "전체판 열기", UiStyle.BUTTON_PX)
 	else:
 		UiStyle.text(cv, UiStyle.TITLE_FONT if fresh else UiStyle.BODY_FONT, Vector2(cx, panel.end.y - 170), line,
-			UiStyle.fit_px(UiStyle.BODY_FONT, line, 30 if fresh else 22, w - 40.0, 16), UiStyle.GOLD if fresh else Color(UiStyle.PAPER, 0.8), w)
+			UiStyle.fit_px(UiStyle.BODY_FONT, line, 30 if fresh else UiStyle.NOTE_PX, w - 40.0), UiStyle.GOLD if fresh else Color(UiStyle.PAPER, 0.8), w)

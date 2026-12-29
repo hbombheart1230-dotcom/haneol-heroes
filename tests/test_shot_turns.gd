@@ -161,6 +161,57 @@ func test_a_dash_end_shot_is_outside_the_turn() -> void:
 	assert_float(ShotTurns._at).is_equal(at)
 
 
+## 저 혼자 치는 근접 졸병: left초 뒤에 친다.
+func _melee(left: float) -> Enemy:
+	var e := ENEMY.instantiate() as Enemy
+	e.data = load("res://data/enemies/chaser.tres") as EnemyData
+	e.target = _hero
+	e.difficulty_mode = 1
+	e.position = Vector2(-300, 0)
+	_root.add_child(e)
+	e.set_physics_process(false)
+	assert_bool(e.attack.begin_windup(e.global_position, _hero)).is_true()
+	TellTurn.lone(e)
+	e.attack.late_hold = 0.0
+	e.attack._timer = left
+	return e
+
+
+## 묶음에 드는 쏘기도 묶음 밖의 공격과는 치는 순간을 띄운다: 첫 사격과 0.31초 벌어진 공격에, 0.14초 뒤 든 둘째 사격이 0.17초까지 붙던 것 (12-29).
+func test_joining_keeps_the_gap_to_other_attacks() -> void:
+	var d := TellTurn.data()
+	assert_float(d.at(d.grunt_beat, 1)).is_equal_approx(0.3, 0.001)
+	for k: Array in [[0.31, true], [0.6, false]]:
+		CommanderMoves.reset()
+		EnemyAttack.active_windups = 0
+		_now += 10.0
+		var a := _ninja(Vector2(200, 0), 1)
+		var b := _ninja(Vector2(190, 60), 1)
+		var other := _melee(CommanderSpacing.strike_in_new(a.attack) + float(k[0]))
+		_shoot(a)
+		_now += 0.14
+		a.attack._timer -= 0.14
+		other.attack._timer -= 0.14
+		assert_int(ShotTurns.ask(b, _hero, d, _now)).is_equal(ShotTurns.Say.JOIN)
+		assert_bool(TellTurn.holds(b)).override_failure_message("첫 사격과 %.2f초" % k[0]).is_equal(k[1])
+		for e: Enemy in [a, b, other]:
+			e.free()
+
+
+## 묶음에 드는 쏘기도 묶음 밖의 예고 수 상한을 지킨다 (묶음은 하나로 친다).
+func test_joining_keeps_the_cap() -> void:
+	var d := TellTurn.data()
+	var a := _ninja(Vector2(200, 0), 1)
+	var b := _ninja(Vector2(190, 60), 1)
+	_shoot(a)
+	var hit := CommanderSpacing.strike_in_new(a.attack)
+	var others: Array[Enemy] = []
+	for i in d.cap(false, 1):
+		assert_bool(TellTurn.holds(b)).override_failure_message("%d개" % i).is_false()
+		others.append(_melee(hit + 0.5 * (i + 1)))
+	assert_bool(TellTurn.holds(b)).is_true()
+
+
 ## 기다리다 쓰러진 적이 쌓이지 않는다.
 func test_old_waits_are_dropped() -> void:
 	var a := _ninja(Vector2(200, 0), 1)

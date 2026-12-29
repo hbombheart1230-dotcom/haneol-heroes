@@ -121,12 +121,15 @@ func ropes() -> Array[VerletRope]:
 
 ## 밧줄은 손 앞에 남은 줄이 각지게 꺾이지 않게 이웃 점과 고른다 (순수, 양 끝은 그대로).
 static func eased(at: PackedVector2Array) -> PackedVector2Array:
+	var was := at.duplicate()
 	var out := at.duplicate()
-	for k in 8:
-		var was := out.duplicate()
+	for k in 8:  # 두 줄을 번갈아 쓴다 (양 끝은 둘 다 그대로)
 		for i in range(1, out.size() - 1):
 			out[i] = (was[i - 1] + was[i] * 2.0 + was[i + 1]) * 0.25
-	return out
+		var keep := was
+		was = out
+		out = keep
+	return was
 
 
 func _draw() -> void:

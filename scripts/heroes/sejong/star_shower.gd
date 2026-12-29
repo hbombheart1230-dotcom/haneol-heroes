@@ -15,6 +15,8 @@ var _struck := {}
 var radius_mult := 1.0
 ## 유성 한 별 피해 배율 (모은 마디, ConstellationSkill.shower_mult_for).
 var damage_mult := 1.0
+## 모으기 칸의 별비 [크기, 굵기] 배율 (그림만, 큰 별은 그대로).
+var look := Vector2.ONE
 
 
 func _init(p_skill: ConstellationSkill, p_ctx: SkillContext, charge: float = 1.0) -> void:
@@ -22,6 +24,8 @@ func _init(p_skill: ConstellationSkill, p_ctx: SkillContext, charge: float = 1.0
 	ctx = p_ctx
 	radius_mult = lerpf(p_skill.shower_min_radius_mult, 1.0, clampf(charge, 0.0, 1.0))
 	damage_mult = p_skill.shower_mult_for(charge)
+	if not p_skill.rain_by_stage.is_empty() and p_skill.charge_scaling:
+		look = p_skill.rain_by_stage[mini(p_skill.charge_scaling.stage_of(charge), p_skill.rain_by_stage.size() - 1)]
 
 
 ## 별 i가 박힌 자리 위로 유성 하나 (fall_delay초 뒤 떨어짐).
@@ -68,9 +72,9 @@ func _queue(at: Vector2, delay: float, core: bool, i: int) -> void:
 				var off := Vector2.from_angle(VfxRng.f() * TAU) * spread * sqrt(VfxRng.f()) * Vector2(1.0, 0.6)  # 바닥 원근
 				var d := delay * VfxRng.range_f(clampf(skill.rain_early, 0.0, 1.0), 1.0)  # 맞는 때보다 늦지 않게 (끝남을 미루지 않음)
 				var to := at + off
-				var sz := skill.rain_size() * VfxRng.range_f(0.8, 1.15)
+				var sz := skill.rain_size() * look.x * VfxRng.range_f(0.8, 1.15)
 				var head := to - Vector2(0, sz * skill.rain_head_k)  # 별 머리가 to에 닿게
-				recs.append(ctx.fx.add_fall(skill.rain_art, head - Vector2(0, skill.rain_height), head, d, sz, 90.0, skill.rain_color))
+				recs.append(ctx.fx.add_fall(skill.rain_art, head - Vector2(0, skill.rain_height), head, d, sz, 90.0, skill.rain_color, look.y))
 				_drops.append({"at": to, "left": d})
 			_tail(at, delay, spread, n, recs)
 	elif ctx.fx and skill.fall_art:  # 하늘에서 내려오는 그림 (떨어지는 시간 = 기다리는 시간)
@@ -94,9 +98,9 @@ func _tail(at: Vector2, delay: float, spread: float, n: int, recs: Array[Diction
 		var off := Vector2.from_angle(VfxRng.f() * TAU) * spread * sqrt(VfxRng.f()) * Vector2(1.0, 0.6)
 		var d := delay + skill.rain_linger * (float(k + 1) / m) * VfxRng.range_f(0.7, 1.0)
 		var to := at + off
-		var sz := skill.rain_size() * VfxRng.range_f(0.7, 1.0)
+		var sz := skill.rain_size() * look.x * VfxRng.range_f(0.7, 1.0)
 		var head := to - Vector2(0, sz * skill.rain_head_k)
-		recs.append(ctx.fx.add_fall(skill.rain_art, head - Vector2(0, skill.rain_height), head, d, sz, 90.0, skill.rain_color))  # 그만두면 같이 지움
+		recs.append(ctx.fx.add_fall(skill.rain_art, head - Vector2(0, skill.rain_height), head, d, sz, 90.0, skill.rain_color, look.y))  # 그만두면 같이 지움
 		if skill.rain_land_vfx:
 			var v := skill.rain_land_vfx
 			var lv := skill.vfx_level

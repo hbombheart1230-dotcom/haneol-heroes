@@ -233,7 +233,7 @@ func _build(p: PalisadePlan.Piece, at: Vector2, u: float, see: float) -> void:
 	if up > 0.01:
 		_wood.weave(p.cell, Transform2D(tilt, Vector2(p.side, 1.0), 0.0, at + Vector2(0.0, top)), pts, uvs, col)
 	var open := maxf(up, 0.8 * smoothstep(-d.crack, 0.0, u - p.up_u) if u < p.sink_u else 0.0)
-	_shade.quad(at + Vector2(0.0, -4.0), box * Vector2(d.shade.x, d.shade.y), 0.0, Color(d.guard.shadow_color, d.shade.z * open * see))
+	_shade.quad(at + d.shade_at, box * Vector2(d.shade.x, d.shade.y), 0.0, Color(d.guard.shadow_color, d.shade.z * open * see))
 	var wide := lerpf(0.35, 1.0, open)
 	_wood.quad(p.cell, Transform2D(0.0, Vector2(p.side * wide, lerpf(0.5, 1.0, open)), 0.0, at), Rect2(-d.wood.foot.x * box.x, (d.mound - d.wood.foot.y) * box.y, box.x, (1.0 - d.mound) * box.y), Color(col, see * smoothstep(0.0, 0.5, open)), Rect2(0.0, d.mound, 1.0, 1.0 - d.mound))
 

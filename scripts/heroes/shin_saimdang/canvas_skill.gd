@@ -4,6 +4,9 @@ extends SkillDef
 
 const RING_OVER := 0.3  ## 끝을 두른 먹 고리가 조임이 끝난 뒤 남는 초
 const MARK_DRY := 2.5  ## 넓게를 고르면 먹 자국의 그림은 이만큼 빨리 마른다
+const WHITE_IN := 0.84  ## 다 모음의 흰 고리는 먹 고리의 바로 안쪽에 (반경의 배): 바깥이면 다 넓힌 화폭에서 화면 밖으로 나간다
+const WHITE_BAND := 0.4
+const WHITE_TIME := 0.35
 
 @export var min_radius: float = 160.0
 @export var max_radius: float = 320.0
@@ -44,6 +47,8 @@ const MARK_DRY := 2.5  ## 넓게를 고르면 먹 자국의 그림은 이만큼 
 ## 먹 독 (메인 12-08 방안): 0보다 크면 먹 자국이 0.25초마다 이만큼 피해 (자국 시간 mark_by_stage 동안, 성장·칸 피해 배율 받음).
 ## 0이면 느림만 (지금).
 @export var mark_damage: int = 0
+## 마디마다 끝을 두른 고리 획의 굵기 (1 = 그림 그대로, 바깥 끝은 가두는 끝 그대로). 비면 1.
+@export var ring_by_stage: PackedFloat32Array = PackedFloat32Array()
 @export_group("모으며 조준 (끌면)")
 ## 모으는 동안 끌면 화폭 가운데를 그 방향으로 이만큼(px) 옮긴다 (끌지 않으면 영웅 자리).
 @export var steer_offset: float = 200.0
@@ -95,7 +100,10 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	_with_flair(0, func() -> void: ChargeRelease.play(ctx, self, c, center, ctx.player.facing))  # 모은 만큼 흔들림, 다 모았으면 번쩍임 (장이 늘어도 0장만큼만)
 	if CanvasForms.on(self):  # 고른 변형은 화폭이 닫힌 뒤에 이어진다
 		CanvasForms.after(self, ctx, center, radius_for(c))
-	return open(ctx, c, center)
+	var run := open(ctx, c, center)
+	if ctx.fx and range_rings and charge_scaling and charge_scaling.is_full(c):  # 먹 고리보다 나중에 = 위에
+		ctx.fx.add_ring(center, radius_for(c) * WHITE_IN, WHITE_TIME, Color.WHITE, false, false, null, 0.0, WHITE_BAND)
+	return run
 
 
 ## 펼칠 가운데: 영웅 자리, 끌어서 조준했으면 그쪽으로 steer_offset.
@@ -136,8 +144,9 @@ func open(ctx: SkillContext, c: float, center: Vector2) -> TrapRun:
 			trapped.append(en)
 	_with_flair(1, func() -> void: ctx.impact(center, Vector2.ZERO, minf(r, art_max * 0.5), -1.0, center, r))  # 무대 장치(화약통)는 맞는 반경 그대로. 두루마리가 가두는 동안 가운데부터 양옆으로 펼쳐진다 (판정 크기)
 	if ctx.fx and range_rings:
-		ctx.fx.add_ring(center, r, delay + RING_OVER, fx_color)
-		ctx.fx.add_ring(center, r * 0.97, delay + RING_OVER, Color(Ink.INK, 0.6))
+		var band := _stage_val(ring_by_stage, c, 1.0)
+		ctx.fx.add_ring(center, r, delay + RING_OVER, fx_color, false, false, null, 0.0, band)
+		ctx.fx.add_ring(center, r * 0.97, delay + RING_OVER, Color(Ink.INK, 0.6), false, false, null, 0.0, band)
 	if hold_rim > 0:
 		CanvasHold.start(ctx, center, r, trapped, hold_for(c), fx_color)
 	var n := hits_for(c)

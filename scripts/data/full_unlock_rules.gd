@@ -21,8 +21,12 @@ extends Resource
 
 
 func is_slot_free(hero_id: StringName, slot_index: int) -> bool:
-	var list: PackedInt32Array = PackedInt32Array(free_slots.get(String(hero_id), free_slots.get("*", PackedInt32Array([0]))))
-	return list.has(slot_index)
+	return slots_for(hero_id).has(slot_index)
+
+
+## 이 영웅의 무료 칸 번호들 ("*" = 적지 않은 영웅).
+func slots_for(hero_id: StringName) -> PackedInt32Array:
+	return PackedInt32Array(free_slots.get(String(hero_id), free_slots.get("*", PackedInt32Array([0]))))
 
 
 func is_difficulty_free(level: int) -> bool:

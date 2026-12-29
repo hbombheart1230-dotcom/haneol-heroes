@@ -9,8 +9,13 @@ const TAP_MIN := 84.0
 const SLACK := 2.0
 ## 언어를 고르는 글은 두 말을 함께 쓴다.
 const BOTH := ["언어 · Language", "한국어", "확인 · OK", "한", "얼"]  # 끝 둘은 첫 화면 낙관
+## 가장 작은 글: 덧글 12dp = 24px. 우리말 문장("…다"·"…요"로 끝나는 풀이·안내)은 본문 14dp = 28px (UiStyle 글자 단계, 12-29).
+const NOTE_MIN := UiStyle.NOTE_PX
+const BODY_MIN := UiStyle.BODY_PX
 ## 시험판에만 있는 글은 옮기지 않아도 된다.
 const TEST_ONLY := ["출시판처럼"]
+## 패의 설명: 1초에 읽히게 줄 수를 안 늘린다 (12-29). 변형·짝패의 긴 한 줄 몇 장은 그래서 이 크기까지 작다 (가장 긴 영어 줄, 메인이 그대로 두기로 함).
+const TIGHT := {"upgrade_cards.gd": 20}
 
 
 static func run(log: Array[Dictionary], vp: Vector2, gear: bool) -> Array[Dictionary]:
@@ -41,6 +46,35 @@ static func run(log: Array[Dictionary], vp: Vector2, gear: bool) -> Array[Dictio
 		if minf(r.size.x, r.size.y) < TAP_MIN * minf(1.0, 720.0 / vp.x * 1.17 if vp.x > 720.0 else 1.0):
 			_add(out, "작음", _label(log, r), "%d×%d" % [r.size.x, r.size.y], false)
 	return out
+
+
+## 기준보다 작은 글 (화면 크기와 상관없이 px로 본다: 가장 좁은 폰이 가장 작다).
+static func small(log: Array[Dictionary]) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for e in log:
+		if e["kind"] != "text" or _floating(e) or TEST_ONLY.any(func(t: String) -> bool: return String(e["text"]).begins_with(t)):
+			continue
+		var who: Script = e["owner"].get_script() if e["owner"] else null
+		var least: int = TIGHT.get(who.resource_path.get_file() if who else "", BODY_MIN if is_sentence(e["text"]) and not _note(e) else NOTE_MIN)
+		if e["px"] < least:
+			_add(out, "작은 글", e["text"], "%d < %d" % [e["px"], least])
+	return out
+
+
+## 문장이지만 덧글 크기(12dp)로 두는 두 자리만 (메인 12-29): 영웅 카드 안의 여는 조건 꼬리표 (같은 글이 화면 아래에는 본문 크기로 나온다),
+## 구매 창의 시험용 글 (시험판에만).
+static func _note(e: Dictionary) -> bool:
+	if e["owner"] is PurchasePanel:
+		return e["text"] == Loc.t(PurchasePanel.TEST_NOTE)
+	var sel := e["owner"] as HeroSelect
+	if sel == null or not sel.locks.values().has(e["text"]):
+		return false
+	return range(sel.heroes.size()).any(func(i: int) -> bool: return sel.slot_rect(i).encloses(e["rect"]))
+
+
+static func is_sentence(s: String) -> bool:
+	s = s.strip_edges().trim_suffix(".")
+	return s.length() >= 6 and (s.ends_with("다") or s.ends_with("요"))
 
 
 ## 자리를 알 수 없는 글: 원점(기준선 y ≤ 0)에 그려 놓고 옮기는 글(튀어나오는 글)·적 머리 위 이름·예열 글자.

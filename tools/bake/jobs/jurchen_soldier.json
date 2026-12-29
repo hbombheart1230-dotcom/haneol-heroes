@@ -2,6 +2,7 @@
   "name": "jurchen_soldier",
   "model": "res://assets/models/meshy/jurchen_soldier/animated.glb",
   "ortho_size": 2.2,
+  "live3d_fly_raise": 0.6,
   "stride_m": 3.3206,
   "frame": 160,
   "style": "ink",
