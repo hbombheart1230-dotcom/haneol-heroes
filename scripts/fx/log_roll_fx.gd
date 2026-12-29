@@ -1,20 +1,25 @@
 class_name LogRollFx
 extends Node2D
-## 띠를 따라 구르는 통나무 (37, BossMarkData.roll): 맞기 조금 전 띠 끝 쪽에서 굴러 와, 띠가 터지는 바로 그때 띠 가운데를 깔고 지나간다.
-## 픽셀마다 비춰 그린 둥근 나무라 (log_roll.gdshader) 간 만큼 껍질이 돈다. 그림일 뿐 판정·예고는 BossMark 그대로. 그리기 한 번 (그늘 + 나무).
+## 띠를 따라 구르는 통나무 그림 (37, BossMarkData.roll): 치기 조금 전 띠 밖에서 굴러 와, 치는 순간부터 띠를 처음부터 끝까지 지난다.
+## 자리는 LogRollMark(판정)의 것 그대로 — 그림이 몸을 지나는 때가 맞는 때다. 지나는 자리마다 바닥이 답한다 (BossMarkData.hit).
+## 픽셀마다 비춰 그린 둥근 나무라 (log_roll.gdshader) 간 만큼 껍질이 돈다. 그리기 한 번 (그늘 + 나무).
 
 const SHADER := preload("res://shaders/log_roll.gdshader")
-const JUST := 0.1  ## 터지기 이만큼(초) 안에 사라진 띠는 터진 것이다 (끊긴 띠도 struck이 켜진다)
 const PAD := 1.25  ## 칸이 나무보다 이만큼 넓다 (반지름의 몫)
 
 var d: LogRollData
-var mark: BossMark
+var mark: LogRollMark
 var way := Vector2.RIGHT
 var half := 48.0
-var _t := -INF  # 맞는 순간부터 잰 초
+var band := 1500.0
+var _hit: BossHitData
+var _wide := 100.0
+var _spots := PackedFloat32Array()  # 바닥이 답할 자리 (way로 잰 px, 구르는 차례)
+var _next := 0
+var _t := -INF  # 치는 순간부터 잰 초
 
 
-static func attach(m: BossMark) -> LogRollFx:
+static func attach(m: LogRollMark) -> LogRollFx:
 	var host := m.get_parent()
 	if host == null or GameTime.clock.is_valid():
 		return null
@@ -22,7 +27,12 @@ static func attach(m: BossMark) -> LogRollFx:
 	f.d = m.data.roll
 	f.mark = m
 	f.half = m.data.band_width * 0.5 * f.d.long_k
-	f.way = rolls(m.dir)
+	f.way = m.way()
+	f.band = m.band_len()
+	f._hit = m.data.hit
+	f._wide = m.data.band_width
+	for p in BossHitFx.along(Vector2.ZERO, f.way, f.band, f._wide):
+		f._spots.append(p.dot(f.way))
 	host.add_child(f)
 	f.global_position = m.global_position
 	BossHitFx.below_bodies(host, f)
@@ -48,40 +58,39 @@ func _ready() -> void:
 	material = m
 
 
-## 띠가 사라진다: 터졌으면 이제부터 제 시계로 마저 구르고, 끊겼으면 같이 사라진다.
+## 띠가 사라진다: 다 굴렀거나 영웅에게 닿은 것이면 제 시계로 마저 구르고, 끊기거나 치워졌으면 같이 사라진다.
 func _mark_gone() -> void:
-	if mark != null and mark.struck and not mark._must_hidden and _t > -JUST and not _broken(mark.source):
-		_t = 0.0
+	if mark != null and mark.done:
+		_t = mark._age
 		mark = null
 	else:
 		queue_free()
 
 
-## 주인이 쓰러졌거나 멎어서 끊긴 띠인가 (맞기 직전에 끊겨도 헛구르지 않게).
-static func _broken(e: Variant) -> bool:
-	if e == null:
-		return false
-	return not is_instance_valid(e) or (e as Enemy).health.is_dead() or (e as Enemy).is_stunned() or (e as Enemy).is_frozen() \
-		or (e as Enemy).attack.state == EnemyAttack.State.READY
-
-
 func _process(delta: float) -> void:
-	if mark != null:
-		if not mark.struck:
-			_t = -mark.time_left()
-	else:
+	if mark == null:
 		_t += delta
-		if _t > d.after + d.fade:
+		if _t > d.span(band) + d.after + d.fade:
 			queue_free()
 			return
+	else:
+		if not mark.struck:
+			_t = mark._age if mark.rolling else -mark.time_left()
+		if way != mark.way():  # 예고 중에 띠가 돌았다
+			way = mark.way()
+			(material as ShaderMaterial).set_shader_parameter("axis", way.orthogonal())
+		global_position = mark.global_position
+	while _next < _spots.size() and _t >= 0.0 and d.at(_t, band) >= _spots[_next]:
+		BossHitFx.play(_hit, global_position + way * _spots[_next], _wide * BossHitFx.BAND_R)
+		_next += 1
 	queue_redraw()
 
 
 func _draw() -> void:
-	var a := d.alpha(_t)
+	var a := d.alpha(_t, band)
 	if a <= 0.0 or (mark != null and mark._must_hidden):
 		return
-	var far := d.at(_t)
+	var far := d.at(_t, band)
 	(material as ShaderMaterial).set_shader_parameter("roll", far / d.radius)
 	var up := absf(sin(PI * far / d.hop_px)) * d.hop
 	_quad(way * far + Vector2(0.0, d.radius * 0.55), Color(0, 0, 0, 0.5 * a))
