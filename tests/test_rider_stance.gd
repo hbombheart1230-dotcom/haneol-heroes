@@ -64,6 +64,14 @@ func test_an_overlapped_rider_gives_way_to_a_small_push() -> void:
 	assert_vector(s.step(Vector2(60, 0), Vector2.RIGHT, DT, d, 150.0, false, 1)).is_equal(Vector2.ZERO)
 
 
+## 대장전: 정해진 걸음을 그대로 간다 (그림이 안 겹치게 짠 자리와 길). 서면 노려본 초를 센다.
+func test_in_the_ranks_the_given_step_is_kept() -> void:
+	assert_vector(s.in_ranks(Vector2(-140, 30), Vector2.RIGHT, DT, d, 150.0, 1)).is_equal(Vector2(-140, 30))
+	for i in 180:
+		assert_float(s.in_ranks(Vector2.ZERO, Vector2.RIGHT, DT, d, 150.0, 1).length()).is_less(d.step_speed * 0.3)
+	assert_bool(s.ripe).is_true()
+
+
 ## 돌아서기를 멈춘 각도에서는 늘 돌진할 수 있다 (사이에 끼어 못 치는 각이 없게).
 func test_no_angle_is_left_between_turning_and_charging() -> void:
 	for x: GallopData in [d, load("res://data/enemies/feel/rider_stance.tres"), load("res://data/enemies/feel/gallop_rider.tres")]:

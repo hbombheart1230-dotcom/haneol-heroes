@@ -30,7 +30,7 @@ extends Resource
 ## 영웅 곁에서 걸어 나갈 때 적어도 벌리는 px (돌진), 칼은 제 닿는 거리의 이 몫.
 @export var near_px: float = 225.0
 @export var near_melee: float = 0.85
-## 중장은 영웅에서 stand_px + 이만큼 안이고 clear_px 안에 다른 큰 몸이 없으면, 정해진 자리까지 돌아가지 않고 거기 선다 (대장전은 제 자리까지).
+## 중장은 영웅에서 stand_px + 이만큼 안이고 clear_px 안에 다른 큰 몸이 없으면, 정해진 자리까지 돌아가지 않고 거기 선다 (대장전은 BossRanks 자리 그대로).
 @export var settle_px: float = 50.0
 @export var clear_px: float = 230.0
 ## 영웅이 crowd_px 안에 이만큼(초) 붙어 있으면 걸어 나가기를 그만두고 그 자리에서 맞선다.

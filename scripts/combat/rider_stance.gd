@@ -78,7 +78,7 @@ func go(e: Enemy, v: Vector2, p: Node2D, d: GallopData, own: float, urged: bool)
 	var to := (p.global_position - e.global_position).normalized()
 	if e.attack.is_chaining():  # 이어지는 공격: 걸어 물러나지 않고 그 자리에서 돌아선다
 		v = Vector2.ZERO
-	elif e.data.stance and settled(e, p, d):
+	elif e.data.stance and not ranked() and settled(e, p, d):
 		v = Vector2.ZERO
 	_at = EnemyAttack.now_sec()
 	if e.global_position.distance_to(p.global_position) > d.crowd_px or (standing and not ripe and _crowded <= 0.0):
@@ -87,7 +87,8 @@ func go(e: Enemy, v: Vector2, p: Node2D, d: GallopData, own: float, urged: bool)
 		_crowded += dt
 		if _crowded >= d.crowd_sec:  # 영웅이 붙어 떨어지지 않거나 벽에 몰렸다: 등을 보이고 걷지 않고 그 자리에서 맞선다
 			v = Vector2.ZERO
-	var out := step(v, to, dt, d, own, urged, e._seed_id() + e.attack.windup_serial * 7)
+	var dice := e._seed_id() + e.attack.windup_serial * 7
+	var out := in_ranks(v, to, dt, d, own, dice) if e.data.stance and ranked() else step(v, to, dt, d, own, urged, dice)
 	if e.has_meta(MidAnswers.BEFORE):  # 끌어온 영웅을 바로 치는 답 등: 곧 지나갈 틈이라 기다리지 않는다
 		e.attack.remove_meta(WAIT)
 	else:
@@ -95,12 +96,34 @@ func go(e: Enemy, v: Vector2, p: Node2D, d: GallopData, own: float, urged: bool)
 	return out
 
 
-## 여기서 서도 되나: 치러 들어가는 길이 아니고, 서는 거리 안이고, 곁에 다른 큰 몸이 없다. 대장전은 제 자리(BossRanks)까지, 남의 돌진 앞에서는 비킨다.
+## 대장전인가: 자리와 길(BossRanks)이 그림이 안 겹치게 짜여 있어 걸음을 무겁게 거르지 않는다.
+static func ranked() -> bool:
+	return BossRanks.on(CommanderFormation.members)
+
+
+## 순수: 대장전의 걸음. 정해진 걸음 그대로 가고, 설 때만 서서 노려본다 (돌아서는 걸음은 반의반만 움직인다).
+func in_ranks(v: Vector2, to: Vector2, dt: float, d: GallopData, own: float, dice: int) -> Vector2:
+	if heading == Vector2.ZERO:
+		heading = to
+	if v.length() >= own * 0.2:
+		leave()
+		_steer(v.normalized(), dt, d.step_turn_deg * 1.5)
+		speed = v.length()
+		return v
+	if not standing:
+		standing = true
+		need = lerpf(d.stand_sec.x, d.stand_sec.y, FightSense.roll(dice, 37))
+	var out := turn(to, dt, d) * 0.25
+	stood += 0.0 if turning else dt
+	ripe = ripe or stood >= need
+	return out
+
+
+## 여기서 서도 되나: 치러 들어가는 길이 아니고, 서는 거리 안이고, 곁에 다른 큰 몸이 없다. 남의 돌진 앞에서는 비킨다.
 func settled(e: Enemy, p: Node2D, d: GallopData) -> bool:
 	var dist := e.global_position.distance_to(p.global_position)
 	var near := d.crowd_px if standing else room(e, d)  # 한번 서면 (돌아서며 조금 다가왔어도) 영웅이 붙기 전까지 그 자리
-	if CommanderEngage.going_in(e) or not in_view(e) or dist > d.stand_px + d.settle_px or dist < near or BossRanks.on(CommanderFormation.members) \
-			or CommanderFormation.rush_orbit(e) != Vector2.ZERO:
+	if CommanderEngage.going_in(e) or not in_view(e) or dist > d.stand_px + d.settle_px or dist < near or CommanderFormation.rush_orbit(e) != Vector2.ZERO:
 		return false
 	for o in CommanderFormation.bodies:
 		if o != e and is_instance_valid(o) and o.global_position.distance_to(e.global_position) < d.clear_px:
@@ -207,6 +230,8 @@ static func busy_velocity(e: Enemy) -> Vector2:
 	if s.stopped < d.brace_sec:
 		return Vector2.ZERO
 	var to := EnemySteer.dir_to_target(e)
+	if e.data.stance and ranked():
+		return s.turn(to, dt, d) * 0.25
 	if e.data.stance and s.heading.dot(to) < 0.0 and e.target and e.global_position.distance_to(e.target.global_position) < d.near_px and in_view(e):
 		s.speed = move_toward(s.speed, CommanderMovesActs.own_speed(e) * d.walk_mult, d.walk_accel * dt)  # 영웅을 지나쳤다: 돌아섰다 다시 등지지 않고 가던 쪽으로 걸어 나간 뒤 한 번에 돌아선다
 		return s.heading * s.speed
