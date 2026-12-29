@@ -1,8 +1,8 @@
 class_name RisingRockFx
 extends Node2D
-## 뇌진격 몰아치기 '솟는 바위'의 그림 (32): 바깥에서 가장 센 적의 발밑으로 달려드는 금 + 그 금에서 쐐기 바위들이 부챗살로 치솟아 적을 받쳐 올렸다 떨어진다.
-## 바위는 RisingRockMesh의 그물에 짝패 '무너지는 땅'의 셰이더 (결은 뇌진격 구덩이의 먹결), 금은 뇌진격의 금. 새 그림 없음 (따로 그린 바위산은 뺐다, 메인 12-26).
-## 그리기 둘 (금 띠 한 묶음, 바위 그물 하나)과 흙먼지. 모두 몸 아래 층이라 몸을 덮지 않는다.
+## 뇌진격 몰아치기 '솟는 바위'의 그림 (32): 바깥에서 가장 센 적의 발밑으로 달려드는 금 + 그 금에서 흙이 붓 획 다섯으로 치솟아 적을 받쳐 올렸다 부서져 떨어진다 (37).
+## 획은 GwGroundBurst.bunch, 금은 뇌진격의 금. 새 그림 없음 (따로 그린 바위산은 뺐다, 메인 12-26).
+## 그리기 둘 (금 띠 한 묶음, 획 그물 하나)과 흙먼지. 모두 몸 아래 층이라 몸을 덮지 않는다.
 ## 시간은 게임 시간이라 멈칫에 같이 선다. 그림뿐, 판정·피해는 RisingRockRun.
 
 const UP := 0.06    ## 판이 다 솟는 시간 (초)
@@ -13,9 +13,11 @@ const SHIFT := 1600.0  ## 다시 고른 자리로 금이 옮겨 가는 빠르기
 const MIN_CRACKS := 5
 const JOINTS := 7
 const CRACK_W := 46.0
-const GAPE := 1.5  ## 솟는 순간 금의 밑동이 이만큼 더 벌어진다 (몫): 판이 그 틈에서 솟아 금과 한 덩이로 읽힌다
+const GAPE := 1.5  ## 솟는 순간 금의 밑동이 이만큼 더 벌어진다 (몫): 흙이 그 틈에서 터져 나온다
 const LEAST := 92.0
-const BIG := 1.4     ## 바위 그물을 통째로 키우는 배율: 밑동은 맞는 자리 안 그대로, 키가 자란다 (메인 12-28)
+const MOST := 210.0   ## 대장의 키 (이보다 커도 획은 안 큰다)
+const SMALL := 0.8    ## 흙먼지: 졸병·중장에게도 대장에게 이는 것의 이 몫보다 작지 않다 (메인 12-26)
+const WIDE_MOST := 124.0  ## 먼지를 걷는 폭의 끝 (px)
 const PUSH := 28.0  ## 솟는 바위가 맞은 적의 몸을 받쳐 올리는 높이 (px, 그림만: 자리와 판정은 땅 그대로)
 const THIN := 0.3   ## 바위 앞의 흙먼지는 이만큼만 남는다 (졸병은 바위가 먼지에 묻혔다, 메인 12-27)
 const RAISED := &"rock_raised"
@@ -34,7 +36,7 @@ var ground: Node  # 무대 바닥을 찾는 자리 (FxLayer)
 var _paths: Array[PackedVector2Array] = []  # 바깥 끝 → 발밑 (노드 = 발밑이 원점)
 var _t := 0.0
 var _stopped := false
-var _slabs: BrokenGroundFx
+var _slabs: GwGroundBurst
 var _carries := false  # 지금 이 바위가 적을 받치고 있다
 
 
@@ -61,7 +63,7 @@ func aim(p_foe: Enemy) -> void:
 	foe = p_foe
 	spot = p_foe.global_position
 	feet = Vector2(0.0, p_foe.body_radius * FEET)
-	tall = clampf(-GuardIcon.head_top(p_foe, GuardIconData.get_default()), LEAST, RisingRockMesh.MOST)
+	tall = clampf(-GuardIcon.head_top(p_foe, GuardIconData.get_default()), LEAST, MOST)
 	hold = RisingRockRun.HIT + SkillContext.edge_of(p_foe)
 	side = -1.0 if spot.x < hero.x else 1.0
 
@@ -157,20 +159,17 @@ func _exit_tree() -> void:
 
 ## 바위가 선 동안 그 앞의 흙먼지를 걷는다. 솟은 뒤에 떠오른 졸병의 먼지도 (쿵이 여섯이면 바위가 먼저 솟는다).
 func _clear_dust() -> void:
-	AirSlamFx.thin(foe.get_parent() if is_instance_valid(foe) else get_parent(), global_position, minf(hold, RisingRockMesh.WIDE_MOST) + 75.0, THIN)
+	AirSlamFx.thin(foe.get_parent() if is_instance_valid(foe) else get_parent(), global_position, minf(hold, WIDE_MOST) + 75.0, THIN)
 
 
 func _burst() -> void:
 	var dust := GroundDust.new()  # 밀려 나온 흙먼지: 양옆으로 낮게, 판 뒤
 	add_child(dust)
-	var puff := maxf(tall, RisingRockMesh.MOST * RisingRockMesh.SMALL) * 0.32  # 바위처럼 졸병·중장에게도 대장의 0.8배 아래로 안 준다
+	var puff := maxf(tall, MOST * SMALL) * 0.32  # 바위처럼 졸병·중장에게도 대장의 0.8배 아래로 안 준다
 	for i in 4:
 		var out := Vector2.from_angle((0.0 if i % 2 == 0 else PI) + VfxRng.range_f(-0.45, 0.45))
 		dust.pop(out * puff, out, puff)
-	_slabs = BrokenGroundFx.stone(RisingRockMesh.mesh(RisingRockMesh.around(tall, hold / BIG, side, VfxRng.i())), ground, spot)
-	for k: Array in [["up_time", UP], ["fall_at", UP + STAND], ["down_time", DROP]]:
-		_slabs.set_time(k[0], k[1])
-	_slabs.scale = Vector2.ONE * BIG
+	_slabs = GwGroundBurst.bunch(tall, hold, side, ground, spot)
 	add_child(_slabs)
 
 
