@@ -22,6 +22,8 @@ flame_tex = ExtResource("5_f")
 chip_tex = ExtResource("6_c")
 push_time = 0.36
 leave = Vector2(0.25, 0.8)
+ram = Vector3(70, 0.42, 26)
+front = true
 
 [resource]
 script = ExtResource("1_s")

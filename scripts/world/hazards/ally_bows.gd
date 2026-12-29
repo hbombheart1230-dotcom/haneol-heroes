@@ -1,9 +1,38 @@
 class_name AllyBows
 extends RefCounted
 ## 뱃머리 포격의 그리기 (AllyBowsData): 배·그림자, 땅을 긁는 먼지, 포구 불·연기, 닿은 자리의 널조각·먼지. 판정과 무관 — AllyShow의 u와 화면을 읽기만 한다.
-## 배·먼지·흰 연기·닿은 자리는 몸 층(적·영웅 아래), 포구 불·먹 연기는 위 층 (영웅·적장 둘레와 붉은 예고 위는 아래 층).
+## 배·먼지·흰 연기·닿은 자리는 몸 층(적·영웅 아래, front면 배 뒤의 졸병을 가리게 바로 위 층), 포구 불·먹 연기는 위 층 (영웅·적장 둘레와 붉은 예고 위는 아래 층).
 
 ## 크기·비킴을 하나하나 다르게 (고른 줄무늬로 보이지 않게).
+const FRONT_Z := 1  ## 앞에 그리는 배의 층, 그 위로 올리는 적은 하나 위
+const MAN := Vector2(45.0, 130.0)  ## 몸 반폭·키
+
+
+## 배를 졸병 앞에 그리는 층 (AllyBowsData.front). 장면이 도는 동안만 다시 그리고, 끝나면 올려 둔 적을 내려놓는다.
+class Deck extends Node2D:
+	var bows: WeakRef
+	var _lit := false
+
+	func _process(_delta: float) -> void:
+		var b := bows.get_ref() as AllyBows
+		var on: bool = b != null and b.show.active()
+		if on or _lit:
+			queue_redraw()
+		if b and _lit and not on:
+			b.settle()
+		_lit = on
+
+	func _exit_tree() -> void:
+		var b := bows.get_ref() as AllyBows
+		if b:
+			b.settle()
+
+	func _draw() -> void:
+		var b := bows.get_ref() as AllyBows
+		if b and b.show.active():
+			b.paint_front(self)
+
+
 const UNEVEN: Array[float] = [1.0, 0.85, 1.18, 0.78, 1.1, 0.72, 1.2, 0.9]
 
 var show: Node2D
@@ -18,60 +47,51 @@ var bursts: Array = []
 var _q := QuadBatch.new()
 var _hulls: Array[Transform2D] = []  # 화면 자리 → 배마다 그림 몫 (화면이 움직일 때만 다시)
 var _hulls_at := Rect2()
+var _sorted: Array = []  # [때, 화면]: 한 때에 한 번만 정한다
+var _fronts := PackedByteArray()
+var _boxes: Array[Rect2] = []
+var _ups: Array = []  # 배에 걸친 적 가운데 가리면 안 되는 것 [적, 몸]
+var _raised: Dictionary = {}  # 배 위로 올린 적 instance id → 예전 z
 
 
 func _init(owner_show: Node2D, data: AllyBowsData, red_look: SetPieceReds) -> void:
 	show = owner_show
 	d = data
 	reds = red_look
+	_fronts.resize(d.count())
+	if d.front:
+		var deck := Deck.new()
+		deck.name = "Deck"
+		deck.bows = weakref(self)
+		deck.z_as_relative = false
+		deck.z_index = FRONT_Z
+		show.add_child(deck)
 
 
 func reset(now: Rect2, warn_time: float) -> void:
+	settle()
+	_sorted.clear()
 	view = now
 	warn = warn_time
 	shots.clear()
 	bursts.clear()
 
 
-## 들어온 몫: 0 = 화면 밖, 1 = 제자리. 끝에서 앞으로 밀렸다 선다 (1을 조금 넘었다 돌아옴). 물러날 때는 천천히 떼어져 빨라진다.
-static func pushed(b: AllyBowsData, i: int, u: float, warn_time: float) -> float:
-	var t := clampf((u + warn_time - b.late[i]) / maxf(b.push_time, 0.01), 0.0, 1.0) - 1.0
-	var out := 1.0 + (b.push_over + 1.0) * t * t * t + b.push_over * t * t
-	return out - 1.15 * pow(clampf((u - b.leave.x) / maxf(b.leave.y - b.leave.x, 0.01), 0.0, 1.0), 2.0)
-
-
-## 뱃머리 끝의 자리 (화면 가운데 기준 px, 그림의 오른쪽 변 가운데 높이).
 static func tip_at(b: AllyBowsData, i: int, u: float, warn_time: float, size: Vector2) -> Vector2:
-	return Vector2(b.side[i] * (0.5 - b.at[i].x * pushed(b, i, u, warn_time)), b.at[i].y) * size
+	return b.tip_at(i, u, warn_time, size)
 
 
-## 큰 기술 단추를 켠 설정에서 오른쪽 배들이 단추 뒤에 가리지 않게 (크기 몫, 붙잡는 위 끝의 화면 높이 몫). 끄면 크기 몫 1.
-static func right_fit(b: AllyBowsData, screen_h: float) -> Vector2:
-	if not GameSettings.skill_button_enabled:
-		return Vector2.ONE
-	var top := 1.0
-	var low := 0.0
-	for i in b.count():
-		if b.side[i] > 0:
-			var half := b.tall * b.scale[i] * 0.5
-			top = minf(top, 0.5 + b.at[i].y - half)
-			low = maxf(low, 0.5 + b.at[i].y + half + 0.03)  # 기운 밑동 몫
-	return Vector2(BigButtonRoom.fit(top, low, screen_h), top)
-
-
-## 뱃머리 그림의 크기 (px).
 static func size_of(b: AllyBowsData, i: int, size: Vector2) -> Vector2:
-	var high := b.tall * b.scale[i] * size.y
-	return Vector2(high * b.tex.get_width() / b.tex.get_height(), high)
+	return b.size_of(i, size)
 
 
 ## 배 i의 그림이 놓이는 틀: 원점 = 뱃머리 끝, x = 뱃머리 쪽 (왼쪽 배는 +x, 오른쪽 배는 거울).
 func frame(i: int, u: float, kick: float) -> Transform2D:
-	var over := maxf(pushed(d, i, u, warn) - 1.0, 0.0)  # 밀렸다 서는 동안 숙는다
+	var over := maxf(d.pushed(i, u, warn) - 1.0, 0.0)  # 밀렸다 서는 동안 숙는다
 	var ang := deg_to_rad(d.tilt_deg + d.lean[i] + d.dip_deg * minf(over * 14.0, 1.0) - d.recoil.z * kick)
 	var at := view.get_center() + tip_at(d, i, u, warn, view.size) + Vector2(d.side[i] * d.recoil.x * kick, 0.0)
 	var xf := Transform2D(0.0, Vector2(-d.side[i], 1.0), 0.0, at) * Transform2D(ang, Vector2.ZERO)
-	var fit := right_fit(d, show.get_viewport_rect().size.y) if d.side[i] > 0 else Vector2.ONE
+	var fit := d.right_fit(show.get_viewport_rect().size.y) if d.side[i] > 0 else Vector2.ONE
 	if fit.x >= 1.0:
 		return xf
 	var pin := view.position + view.size * Vector2(1.0, fit.y)  # 오른쪽 가장자리·맨 윗배의 위 끝을 붙잡고 묶음째 줄인다
@@ -92,6 +112,97 @@ func covers(p: Vector2) -> bool:
 	return false
 
 
+## 배 i를 졸병 앞에 그리나 (_sort가 한 때에 한 번 정한다).
+func in_front(i: int) -> bool:
+	if not d.front:
+		return false
+	_sort()
+	return _fronts[i] == 1
+
+
+## 배마다 앞·아래를 정한다. 아래로 가는 때: 필살 예고 동안, 영웅이나 영웅과 겹친 적장이 배에 걸쳤을 때, 배에 붉은 예고가 걸칠 때.
+func _sort() -> void:
+	if _sorted == [show.u, view]:
+		return
+	_sorted = [show.u, view]
+	var host: Node = show.ev.host
+	var at: Variant = host.player if host else null
+	var hero := _man((at as Node2D).global_position) if is_instance_valid(at) else Rect2()
+	_boxes.clear()
+	_ups.clear()
+	for i in d.count():
+		_boxes.append(picture(i))
+		_fronts[i] = 0 if reds.big or _boxes[i].intersects(hero) or reds.box_on_red(_boxes[i].intersection(view)) else 1
+	for n in show.get_tree().get_nodes_in_group(Enemy.GROUP):
+		var e := n as Enemy
+		if e == null or e.data == null:
+			continue
+		var lead := e.data.is_boss or CommanderBrain.is_commander(e)
+		var man := SetPieceReds.body_of(e).grow_individual(MAN.x, 0.0, MAN.x, 0.0) if lead else _man(e.global_position)
+		if not _boxes.any(func(b: Rect2) -> bool: return b.intersects(man)) or not lead and _boxes.any(func(b: Rect2) -> bool: return b.has_point(e.global_position)):
+			continue
+		_ups.append([e, man])
+		if man.intersects(hero):  # 영웅 위로 올릴 수는 없다: 배가 내려간다
+			for i in d.count():
+				if _boxes[i].intersects(man):
+					_fronts[i] = 0
+
+
+## 배 i의 그림이 지금 덮는 화면 칸.
+func picture(i: int) -> Rect2:
+	var size := size_of(d, i, view.size)
+	return frame(i, show.u, 0.0) * Rect2(-size * Vector2(1.0, 0.5), size)
+
+
+static func _man(at: Vector2) -> Rect2:
+	return Rect2(at.x - MAN.x, at.y - MAN.y, MAN.x * 2.0, MAN.y)
+
+
+## 앞에 그린 배에 가리면 안 되는 적을 배 위 층으로 올린다: 적장·우두머리는 늘, 졸병은 발이 배 그림 밖(배 앞)일 때.
+func _raise() -> void:
+	_sort()
+	var now := {}
+	for one: Array in _ups:
+		var e: Enemy = one[0]
+		var man: Rect2 = one[1]
+		if not range(d.count()).any(func(i: int) -> bool: return _fronts[i] == 1 and _boxes[i].intersects(man)):
+			continue
+		var id := e.get_instance_id()
+		now[id] = true
+		if not _raised.has(id) and e.z_index <= FRONT_Z:
+			_raised[id] = e.z_index
+			e.z_index = FRONT_Z + 1
+	for id: int in _raised.keys():
+		if not now.has(id):
+			_lower(id)
+
+
+func _lower(id: int) -> void:
+	var e := instance_from_id(id) as Enemy
+	if e and e.z_index == FRONT_Z + 1:
+		e.z_index = _raised[id]
+	_raised.erase(id)
+
+
+## 올려 둔 적을 모두 제 층으로.
+func settle() -> void:
+	for id: int in _raised.keys():
+		_lower(id)
+
+
+## 졸병 앞 층의 그리기: 배 → 먼지 → 흰 연기.
+func paint_front(cv: Node2D) -> void:
+	view = show.view_now()
+	reds.look()
+	_raise()
+	var was: Node2D = show._cv
+	show._cv = cv
+	ships(true)
+	ground(true)
+	smokes(true)
+	show._cv = was
+
+
 ## 쏜 뒤 밀린 몫 (1 → 0): 확 밀리고 천천히 돌아온다.
 func kick_of(i: int, u: float) -> float:
 	var kick := 0.0
@@ -108,7 +219,7 @@ func muzzle(s: Array, u: float) -> Vector2:
 
 
 ## 배: 위에 선 배부터 그려 아래 배가 앞에 온다. 배마다 밑에 붙은 그림자 → 몸. 온 배가 그리기 한 번.
-func ships() -> void:
+func ships(front: bool = false) -> void:
 	var u: float = show.u
 	if u >= d.leave.y:
 		return
@@ -116,6 +227,8 @@ func ships() -> void:
 	order.sort_custom(func(a: int, b: int) -> bool: return d.at[a].y < d.at[b].y)
 	_q.open()
 	for i: int in order:
+		if in_front(i) != front:
+			continue
 		var size := size_of(d, i, view.size)
 		var box := Rect2(-size * Vector2(1.0, 0.5), size)
 		var xf := frame(i, u, kick_of(i, u))
@@ -126,11 +239,13 @@ func ships() -> void:
 
 
 ## 밑동이 땅을 긁는 먼지: 들어와 멎을 때까지와 빠지기 시작할 때, 닿은 자리에서 배가 가는 쪽으로 낮게.
-func ground() -> void:
+func ground(front: bool = false) -> void:
 	var u: float = show.u
 	var c := d.keel.size()
 	_q.open()
 	for i in d.count():
+		if in_front(i) != front:
+			continue
 		var size := size_of(d, i, view.size)
 		for k in c * 4:
 			var leaving := k >= c * 3
@@ -152,12 +267,12 @@ func _dust(at: Vector2, way: Vector2, size: Vector2, t: float, flip: bool) -> vo
 
 
 ## 흰 포연: 포구에서 앞으로 두 덩이가 부풀며 밀려 나가고, 아래쪽부터 풀려 걷힌다.
-func smokes() -> void:
+func smokes(front: bool = false) -> void:
 	_q.open()
 	for j in shots.size():
 		var s: Array = shots[j]
 		var age: float = show.u - s[2]
-		if age < 0.0 or age > d.smoke_life:
+		if age < 0.0 or age > d.smoke_life or in_front(s[0]) != front:
 			continue
 		var out := float(-d.side[s[0]])
 		var q: float = UNEVEN[(j * 3) % UNEVEN.size()] * s[4]

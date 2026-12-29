@@ -7,6 +7,7 @@ extends RefCounted
 ## 층을 그리는 차례(위가 먼저일 수 있다)와 상관없게, 번호마다 한 때(u)에 한 번만 재고 두 층이 같은 답을 쓴다.
 
 const BODY := Vector3(60.0, 240.0, 70.0)  ## 보통 몸: 반폭(그림마다의 clear에 이미 든 몫), 위로 키(대장), 발 아래 px
+const STEP := 60.0  ## 큰 그림을 짚는 사이(px)
 
 var show: Node2D
 ## 필살 범위가 보이는 중.
@@ -101,6 +102,17 @@ func _goal(at: Vector2, tall: float) -> float:
 	return show.data.scene.under_red if big or on_red(at, tall) else 1.0
 
 
+## 큰 그림의 칸 box에 붉은 예고가 걸치나 (STEP 간격으로 촘촘히 짚는다).
+func box_on_red(box: Rect2) -> bool:
+	if _reds.is_empty() or not box.has_area():
+		return false
+	for x in ceili(box.size.x / STEP) + 1:
+		for y in ceili(box.size.y / (STEP * 1.5)) + 1:
+			if on_red(Vector2(minf(box.position.x + x * STEP, box.end.x), minf(box.position.y + (y + 1) * STEP * 1.5, box.end.y)), STEP):
+				return true
+	return false
+
+
 ## 발이 at인 키 tall의 그림이 붉은 예고에 걸치는가 (발·가운데·끝).
 func on_red(at: Vector2, tall: float) -> bool:
 	for i in _reds.size():
@@ -121,9 +133,14 @@ func leads() -> Array[Rect2]:
 	for n in show.get_tree().get_nodes_in_group(Enemy.GROUP):
 		var e := n as Enemy
 		if e and e.data and (e.data.is_boss or CommanderBrain.is_commander(e)) and e.health and e.health.is_alive():
-			var giant := GiantFrame.is_giant(e, GiantFrameData.get_default())
-			_leads.append(body(e.global_position, e.data.look_size * (PilsalPushPlan.FORM_GROW if GiantForm.on(e) else 1.0) if giant else 0.0))
+			_leads.append(body_of(e))
 	return _leads
+
+
+## 적장·우두머리의 몸 자리 (거인은 제 그림 크기로).
+static func body_of(e: Enemy) -> Rect2:
+	var giant := GiantFrame.is_giant(e, GiantFrameData.get_default())
+	return body(e.global_position, e.data.look_size * (PilsalPushPlan.FORM_GROW if GiantForm.on(e) else 1.0) if giant else 0.0)
 
 
 ## 발이 at인 몸의 자리. px = 거인 그림 크기 (0 = 보통 몸).

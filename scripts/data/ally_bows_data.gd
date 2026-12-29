@@ -23,6 +23,10 @@ extends Resource
 @export var shadow: Color = Color(0.05, 0.035, 0.025, 0.5)  ## 뱃머리 밑에 붙은 그림자
 @export var shadow_drop: PackedFloat32Array = PackedFloat32Array([0.075, 0.035])  ## 그림자가 내려앉은 거리 (배 높이 몫, 넓은 것 → 붙은 것)
 
+@export_group("들어오는 길의 적")
+@export var ram: Vector3 = Vector3.ZERO  ## 받혀 날아가는 높이(px)·시간(초), 뱃머리 앞 닿는 거리(px). 0 = 안 받는다. 받힌 졸병은 배 앞에 떨어지고, 정예·중장은 앞으로 밀리기만 한다 (SetPieceSweep)
+@export var front: bool = false  ## 배 뒤에 선 졸병을 배가 가린다. 영웅·적장과 배 앞에 선 적은 늘 배 위에
+
 @export_group("땅을 긁는 먼지")
 @export var dust_tex: Texture2D  ## 왼쪽이 굵고 오른쪽으로 흩어지는 흙먼지 획
 @export var dust: Vector3 = Vector3(230, 78, 0.45)  ## 길이·폭(px), 걷히는 시간(초)
@@ -60,3 +64,35 @@ func count() -> int:
 
 func warm_textures() -> Array[Texture2D]:
 	return [tex, dust_tex, flame_tex, chip_tex]
+
+
+## 들어온 몫: 0 = 화면 밖, 1 = 제자리. 끝에서 앞으로 밀렸다 선다 (1을 조금 넘었다 돌아옴). 물러날 때는 천천히 떼어져 빨라진다.
+func pushed(i: int, u: float, warn_time: float) -> float:
+	var t := clampf((u + warn_time - late[i]) / maxf(push_time, 0.01), 0.0, 1.0) - 1.0
+	var out := 1.0 + (push_over + 1.0) * t * t * t + push_over * t * t
+	return out - 1.15 * pow(clampf((u - leave.x) / maxf(leave.y - leave.x, 0.01), 0.0, 1.0), 2.0)
+
+
+## 뱃머리 끝의 자리 (화면 가운데 기준 px, 그림의 오른쪽 변 가운데 높이).
+func tip_at(i: int, u: float, warn_time: float, size: Vector2) -> Vector2:
+	return Vector2(side[i] * (0.5 - at[i].x * pushed(i, u, warn_time)), at[i].y) * size
+
+
+## 뱃머리 그림의 크기 (px).
+func size_of(i: int, size: Vector2) -> Vector2:
+	var high := tall * scale[i] * size.y
+	return Vector2(high * tex.get_width() / tex.get_height(), high)
+
+
+## 큰 기술 단추를 켠 설정에서 오른쪽 배들이 단추 뒤에 가리지 않게 (크기 몫, 붙잡는 위 끝의 화면 높이 몫). 끄면 크기 몫 1.
+func right_fit(screen_h: float) -> Vector2:
+	if not GameSettings.skill_button_enabled:
+		return Vector2.ONE
+	var top := 1.0
+	var low := 0.0
+	for i in count():
+		if side[i] > 0:
+			var half := tall * scale[i] * 0.5
+			top = minf(top, 0.5 + at[i].y - half)
+			low = maxf(low, 0.5 + at[i].y + half + 0.03)  # 기운 밑동 몫
+	return Vector2(BigButtonRoom.fit(top, low, screen_h), top)
