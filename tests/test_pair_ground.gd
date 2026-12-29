@@ -217,8 +217,8 @@ func test_pair_adds_a_little_to_both_finished_rows() -> void:
 	assert_float(mob).is_between(1.0, 1.15)
 
 
-func _lifted(from: Vector2, mark: float, seal: Rect2 = Rect2()) -> GwLiftPair:
-	var p := GwLiftPair.new(290.0, BrokenGround.WAVE, seal, mark)
+func _lifted(from: Vector2, mark: float) -> GwLiftPair:
+	var p := GwLiftPair.new(290.0, BrokenGround.WAVE, Rect2(), mark)
 	while p.look():
 		pass
 	p.aim(from, BrokenGround.plan(270.0, from))
@@ -242,20 +242,35 @@ func test_pieces_lift_with_the_plate_that_hits() -> void:
 				assert_bool(plan._stays(p)).is_equal(p.at.distance_to(from) < BrokenGround.REACH)
 
 
-## 내려찍는 틀에 자리가 달라졌어도 처음부터 그 자리로 짠 것과 같은 때에 들린다.
+## 뛰어오른 동안 조금 걸었으면 박자가 바뀐 조각만 다시 짠다 (내려찍는 틀에 셈이 몰리지 않게). 때는 처음부터 그 자리로 짠 것과 두 틀 안에서 같다. 멀리 옮겼으면 모두 다시.
 func test_a_late_step_is_followed() -> void:
-	var plan := _lifted(Vector2(-60, 0), 0.31)
-	var at := Vector2(-20, 70)
-	plan.aim(at, BrokenGround.plan(270.0, at))
-	assert_int(plan._order.size()).is_greater(0)
-	while plan.weave():
-		pass
-	plan.bake()
-	var right := _lifted(at, 0.31)
-	right.bake()
-	assert_array(plan.pieces.map(func(p: GwLiftPlan.Piece) -> float: return p.when)).is_equal(right.pieces.map(func(p: GwLiftPlan.Piece) -> float: return p.when))
-	var faces := func(p: GwLiftPlan) -> int: return (p.mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX] as PackedInt32Array).size()
-	assert_int(faces.call(plan)).is_equal(faces.call(right))
+	for step: Array in [[Vector2(-75, 32), 0.45], [Vector2(40, 170), 1.0]]:
+		var plan := _lifted(Vector2(-60, 0), 0.31)
+		plan.aim(step[0], BrokenGround.plan(270.0, step[0]))
+		assert_float(float(plan._order.size()) / plan.pieces.size()).is_less_equal(step[1])
+		while plan.weave():
+			pass
+		plan.bake()
+		var right := _lifted(step[0], 0.31)
+		right.bake()
+		for i in plan.pieces.size():
+			assert_int(plan.pieces[i].beat).is_equal(right.pieces[i].beat)
+			assert_float(plan.pieces[i].when).is_equal_approx(right.pieces[i].when, GwLiftPair.RIPPLE)
+		assert_int(_faces(plan)).is_equal(_faces(right))
+
+
+func _faces(p: GwLiftPlan) -> int:
+	return (p.mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX] as PackedInt32Array).size()
+
+
+## 옥새가 아직 찍혀 있으면 그 밑은 안 들린다.
+func test_the_sealed_ground_stays_under_the_pair() -> void:
+	var open := _lifted(Vector2.ZERO, 0.2)
+	var shut := _lifted(Vector2.ZERO, 0.2)
+	open.bake()
+	shut.hole = Rect2(-90, -90, 180, 180)
+	shut.bake()
+	assert_int(_faces(shut)).is_less(_faces(open))
 
 
 ## 짝패가 든 땅은 뒤늦은 물결이 빼앗지 않고, 물결이 든 땅은 짝패가 넘겨받는다.
@@ -272,7 +287,7 @@ func test_the_pair_takes_the_ground_over() -> void:
 	assert_bool(pair.is_queued_for_deletion()).is_false()
 
 
-## 짝이 있으면 어떤 정복자의 땅이든 되짚을 수 있는 칸으로 갈라진다 (들릴 조각이 그려진 금과 맞게). 구역을 넘으면 기다리던 셈도 버린다.
+## 짝이 있으면 어떤 정복자의 땅이든 되짚을 수 있는 칸으로 갈라진다 (들릴 조각이 그려진 금과 맞게). 구역을 넘으면 들린 조각도 걷힌다.
 func test_the_pair_cracks_the_ground_it_can_lift() -> void:
 	var rb := _build(GW, {&"pair_ground": 1})
 	_layer()
@@ -285,3 +300,10 @@ func test_the_pair_cracks_the_ground_it_can_lift() -> void:
 	assert_float(plan._cells._seed).is_equal(ground.mark)
 	assert_bool(plan.look()).is_false()  # 기다리는 동안 다 봤다
 	assert_int(plan.pieces.size()).is_greater(12)
+	_cast(rb, &"tap", runs)
+	var pair := runs[-1] as SynergyBrokenGround.BreakRun
+	while _art(GwLiftedGround).is_empty():
+		await _run(runs, 1)
+	assert_float(ground._stay).is_greater(0.0)
+	assert_bool(pair.cancel()).is_true()
+	assert_bool((_art(GwLiftedGround)[0] as Node).is_queued_for_deletion()).is_true()

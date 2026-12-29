@@ -23,7 +23,7 @@ func test_pieces_rise_outward_with_the_damage_and_settle_from_the_outside() -> v
 			for p in pieces:
 				var far := p.at.length() / REACH
 				assert_float(p.when).is_equal_approx(maxf(TIME * far - GwLiftPlan.RISE, 0.0), 0.001)  # 피해가 지날 때 정점
-				assert_float(p.fall).is_greater(TIME)  # 물결이 다 간 뒤에 앉는다
+				assert_float(p.fall).is_greater(TIME * far + 0.01)  # 피해가 지난 뒤에 앉는다
 				assert_float(p.when).is_less(GwLiftPlan.LATE)
 				assert_float(p.high).is_between(20.0, GwLiftPlan.TOP)
 				for v in p.shape:

@@ -73,7 +73,7 @@ void vertex() {
 	after = fall - DROP;
 	up = risen(t - COLOR.r * LATE, fall);
 	float high = COLOR.g * TOP * COLOR.a * up;
-	dim = 1.0 - smoothstep(0.1, 0.26, dot(ground(UV), LUMA));
+	dim = 1.0 - smoothstep(0.1, 0.26, dot(mix(ground(UV), wash.rgb, wash.a), LUMA));
 	dirt = vec3(0.0);
 	glow = vec3(0.0);
 	for (int i = 0; i < 4; i++) {

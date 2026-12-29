@@ -11,8 +11,9 @@ const DROP := 0.09
 const SPREAD := Vector2(36.0, 66.0)  ## 바깥 끝이 들리는 높이 (px, 가운데 → 맞는 끝): 번지는 땅
 const FULL := Vector2(30.0, 54.0)    ## 완성 솟는 땅: 낮게
 const LEAN := 0.3    ## 조각의 안쪽 끝은 (1 - 2 LEAN)만큼만 들린다
-const HOLD := 0.05   ## 물결이 끝까지 간 뒤 버티는 시간 (초)
-const FALLING := 0.15 ## 바깥이 앉기 시작해 가운데가 앉기 시작할 때까지 (초)
+const OUTER := 0.86  ## 가장 바깥 조각의 자리 (맞는 끝의 몫)
+const HOLD := 0.05   ## 가장 바깥 조각이 정점에 선 뒤 버티는 시간 (초): 길면 다 들린 채 멈춘 것으로 보였다 (메인 12-29)
+const FALLING := 0.2 ## 바깥이 앉기 시작해 가운데가 앉기 시작할 때까지 (초)
 const NICK := 1300.0 ## 이보다 작게 (px²) 옥새에 걸친 칸은 들린다 (옥새가 위에 그려진다)
 const STEP := 13.0   ## 둘레를 나누는 간격과 어긋나는 깊이 (px)
 const JAG := 3.0
@@ -43,6 +44,7 @@ class Piece extends RefCounted:
 	var when := 0.0    ## 들리기 시작하는 때 (초)
 	var fall := 0.0    ## 내려앉기 시작하는 때
 	var odd := 0.0     ## -1 ~ 1
+	var beat := -1     ## 맡은 판의 박자 (짝패만)
 	var parts: Array[Vector2i] = []  ## 그늘, 몸이 그물의 어디인지 (면 번호의 처음과 끝)
 
 	## 들린 채로 이것들 가운데 하나라도 덮나.
@@ -114,7 +116,7 @@ func _fit(p: Piece) -> void:
 	_lean(p, p.at)
 	p.high = lerpf(high.x, high.y, far) * (1.0 + 0.24 * p.odd)
 	p.when = maxf(time * far - RISE, 0.0)  # 피해가 지나는 때에 가장 높다
-	p.fall = time + HOLD + FALLING * (1.0 - far) + 0.02 * p.odd
+	p.fall = time * OUTER + HOLD + FALLING * (1.0 - minf(far / OUTER, 1.0)) + 0.02 * p.odd
 
 
 ## out(영웅에게서 조각으로)의 바깥이 높게, 조각마다 조금씩 다르게.

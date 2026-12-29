@@ -58,7 +58,8 @@ class KeepRun extends SkillRun:
 				ground.keep(float(m.until) - SynergyMark.now())
 				m.plan = GwLiftPair.new(ground.reach, BrokenGround.WAVE, Rect2(), ground.mark)
 		elif m.has("plan"):
-			(m.plan as GwLiftPlan).look()  # 기다리는 동안 틀마다 칸 하나씩 본다
+			for i in 3:
+				(m.plan as GwLiftPlan).look()  # 기다리는 동안 틀마다 칸 셋씩 본다
 		return false
 
 	func cancel() -> bool:
@@ -85,6 +86,7 @@ class BreakRun extends SkillRun:
 	var reach := 0.0
 	var _t := 0.0
 	var _done := {}
+	var _lifted: GwLiftedGround
 	var _art: GwLiftPair  # 들릴 조각들 (땅이 기다리는 동안 본 것)
 	const WEAVE := 10  # 뛰어오른 동안 틀마다 짜는 조각 수
 
@@ -152,9 +154,12 @@ class BreakRun extends SkillRun:
 		if not m.has("plan"):
 			return
 		if _art == null:
-			_art = m.plan
-			while _art.look():
-				pass
+			for i in WEAVE:  # 갈라지자마자 쳤으면 아직 볼 칸이 남았다: 이것도 틀마다 나눠서
+				if not (m.plan as GwLiftPair).look():
+					_art = m.plan
+					break
+			if _art == null:
+				return
 			var from := ctx.player.global_position - (m.at as Vector2)
 			_art.aim(from, BrokenGround.plan(float(m.reach), from))
 		for i in WEAVE:
@@ -168,7 +173,8 @@ class BreakRun extends SkillRun:
 			pass
 		_art.hole = GwLiftPlan.sealed(ctx, ground)
 		_art.aim(hit_at - center, plates)
-		if GwLiftedGround.raise(ctx, ground, _art):
+		_lifted = GwLiftedGround.raise(ctx, ground, _art)
+		if _lifted:
 			ground.linger(BrokenGround.DOWN_AT - 0.2)
 
 	func _strike(en: Enemy) -> void:
@@ -183,5 +189,7 @@ class BreakRun extends SkillRun:
 	func cancel() -> bool:
 		if finished:
 			return false
+		if is_instance_valid(_lifted):
+			_lifted.queue_free()  # 구역을 넘으면 들린 조각도 함께 걷는다
 		finished = true
 		return true
