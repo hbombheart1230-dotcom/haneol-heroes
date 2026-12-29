@@ -98,3 +98,43 @@ func test_off_by_default() -> void:
 	var d := BasicAttackData.new()
 	assert_float(d.close_gap).is_less(0.0)
 	assert_float(d.aimed_gap).is_less(0.0)
+
+
+## 몸이 큰 대장이라도 먼 사거리는 늘지 않고, 몸이 닿으면 맞는다.
+func test_big_bodies_do_not_stretch_the_reach() -> void:
+	_hero("yi_sun_sin")
+	a.chain_step = 1
+	var big := _foe(0.0, 185.0)  # 1타 사거리 155 밖, 몸 사이는 90 안
+	big.body_radius = 98.0
+	a.aimed = big
+	a._swing_dir = Vector2.RIGHT
+	MeleeStrike.strike(a, p.global_position, [big])
+	assert_bool(_hurt(big)).is_false()
+	big.global_position = Vector2.from_angle(deg_to_rad(80.0)) * 120.0
+	MeleeStrike.strike(a, p.global_position, [big])
+	assert_bool(_hurt(big)).is_true()
+
+
+func test_auto_swing_keeps_the_aimed_foe_and_forgets_a_gone_one() -> void:
+	_hero("shin_saimdang")
+	var foe := _foe(0.0, 40.0)
+	p.set_move_input(Vector2.DOWN)
+	for i in 20:
+		PlayerMove.compute(p, DT)
+	for i in 60:
+		p.position += PlayerMove.compute(p, DT) * DT
+		a.tick(DT, [foe])
+		if _hurt(foe):
+			break
+	assert_bool(_hurt(foe)).is_true()
+	var gone: Enemy = ENEMY_SCENE.instantiate()
+	add_child(gone)
+	a.aimed = gone
+	gone.free()
+	var other := _foe(180.0, 40.0)
+	a.chain_step = 2
+	a._swing_dir = Vector2.RIGHT
+	p.global_position = Vector2.ZERO
+	other.global_position = Vector2(-40, 0)
+	MeleeStrike.strike(a, Vector2.ZERO, [other])
+	assert_bool(_hurt(other)).is_false()

@@ -63,12 +63,15 @@ static func strike(a: AutoAttack, from: Vector2, enemy_list: Array) -> void:
 static func add_close(a: AutoAttack, d: BasicAttackData, from: Vector2, enemy_list: Array, hits: Array[Node2D]) -> void:
 	if a.player == null or (d.close_gap < 0.0 and d.aimed_gap < 0.0):
 		return
+	var reach := d.melee_range * ComboSteps.at(d.step_range_mults, a.chain_step, 1.0)
 	for n in enemy_list:
 		var e := (n if is_instance_valid(n) else null) as Enemy
 		if e == null or hits.has(e) or EnemyLeap.is_hidden(e):
 			continue
 		var off := e.global_position - from
 		var room := off.length() - e.body_radius * e.size_mult - a.player.body_radius
+		if room > 0.0 and off.length() > reach:  # 몸이 큰 대장이라도 이 타의 사거리는 그대로
+			continue
 		var turn := rad_to_deg(absf(a._swing_dir.angle_to(off)))
 		var close := room <= d.close_gap and turn <= d.close_arc * 0.5
 		if not close and d.aimed_gap >= 0.0 and is_same(e, a.aimed):  # 칠 때 앞에 있던 적: 몸이 겹쳤으면 지나쳐도 맞는다
