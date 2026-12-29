@@ -143,9 +143,12 @@ static func raise(ctx: SkillContext, ground: GwQuakeGround, time: float, ready: 
 	return g
 
 
-## 그 자리에 깔린 빛 웅덩이 (가까운 넷까지)를 조각에도 싣는다.
+## 바닥 위에 깔린 구역 색 덮개와 빛 웅덩이 (가까운 넷까지)를 조각에도 싣는다: 둘레와 같은 색이라야 그 땅이 들린 것으로 읽힌다.
 static func _lights(m: ShaderMaterial, fx: Node, ground: GwQuakeGround) -> void:
 	var arena := fx.get_parent().get_node_or_null(^"Arena") as Arena if fx.get_parent() else null
+	var wash := arena.get_node_or_null(^"ZoneWash") as ZoneWash if arena else null
+	if wash and wash.visible:
+		m.set_shader_parameter("wash", Vector4(wash.color.r, wash.color.g, wash.color.b, wash.color.a))
 	var lights := arena.lights if arena else null
 	if lights == null or not lights.visible:
 		return
@@ -241,7 +244,7 @@ class Sheet extends RefCounted:
 		for i in edge.size():
 			var u := edge[i].direction_to(edge[(i + 1) % edge.size()])
 			room = minf(room, absf(u.cross(p.at - edge[i])))
-		var light := 0.06 - 0.12 * p.way.y  # 이쪽으로 기운 먼 조각은 밝고, 등을 돌린 가까운 조각은 어둡다
+		var light := 0.03 - 0.08 * p.way.y  # 이쪽으로 기운 먼 조각은 밝고, 등을 돌린 가까운 조각은 어둡다
 		add(p, p.at, off, kind, maxf(room, 16.0), light)
 		for i in edge.size():
 			add(p, edge[i], off, kind, 0.0, light)

@@ -14,6 +14,7 @@ uniform vec4 soil : source_color = vec4(0.42, 0.28, 0.16, 1.0);
 uniform vec4 timber : source_color = vec4(0.46, 0.32, 0.215, 1.0);
 uniform vec4 pool[4];      // 바닥에 깔린 빛 웅덩이 (LightPools: 달빛, 화톳불): 가운데 px, 반지름, 세로 배율. 빠지면 조각만 어둡게 뜬다
 uniform vec4 pool_color[4];
+uniform vec4 wash = vec4(0.0);  // 구역의 색 덮개 (ZoneWash): 빠지면 밤바다의 조각만 붉게 뜬다
 uniform vec4 pit : source_color = vec4(0.075, 0.045, 0.028, 1.0);
 
 const float LATE = 1.0;
@@ -102,7 +103,7 @@ void fragment() {
 			float a = smoothstep(1.0, 6.0, wall) * (1.0 - smoothstep(0.0, 0.12, inner - 0.5 - 0.95 * (0.55 * clod + 0.45 * hair) + 0.12));
 			o = vec4(c * a, a);
 		} else {  // 윗면: 그 자리 바닥 그대로 (둘레의 갈라진 땅이 눌려 어두운 만큼만 같이 어둡다)
-			vec3 c = min(ground(px) + glow, vec3(1.0));
+			vec3 c = min(mix(ground(px), wash.rgb, wash.a) + glow, vec3(1.0));
 			float dark = 0.05 + 0.13 * (1.0 - length(px) / reach);
 			c = c * (1.0 - dark) + vec3(0.34, 0.13, 0.02) * dark * 0.6;
 			c *= 1.0 + light * min(up, 1.0);
