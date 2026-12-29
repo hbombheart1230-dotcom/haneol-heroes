@@ -5,6 +5,7 @@ extends RefCounted
 ##   HH_SHOT_BUILD=charge.3.3.sweep-tap.3.3.focus-pair_wave   기술.넓게.많이[.sweep|focus] 를 - 로 잇고, 한 낱말이면 짝패 id
 ##   HH_SHOT_CAST=charge   찍는 동안 이 기술을 저절로 (tap|dash|charge|counter), HH_SHOT_CAST_AT=0.6 (첫 때, 초), HH_SHOT_CAST_EVERY=0 (0 = 한 번)
 ##   HH_SHOT_THEN=charge   CAST가 나가고 HH_SHOT_THEN_GAP=1.0초 뒤 이 기술도 한 번 (두 기술이 이어지는 장면)
+##   HH_SHOT_THICK=9       앞쪽(좌우 45도, HH_SHOT_REACH=300px)에 적이 이만큼 모인 쪽을 보고, 모일 때까지 2.5초 기다렸다 CAST
 ##   HH_SHOT_STAY=1.8      CAST가 나간 뒤 이 초 동안 봇이 손을 뗀다 (제자리에서 끝까지 휘두르는 기술: 칼바람은 떠나면 막타를 그림자가 침)
 ##   HH_SHOT_SOLO=1        CAST에 적은 기술만 나가게 (나머지는 식는 중으로 둠): 두 기술이 겹쳐 영웅을 가리지 않게
 ##   HH_SHOT_ALLY=0.5      찍기 시작하고 이 초에 아군 단추를 누른다
@@ -19,6 +20,8 @@ var _ally := _num("HH_SHOT_ALLY", -1.0)
 var _help := _num("HH_SHOT_SUMMON", -1.0)
 var _then := OS.get_environment("HH_SHOT_THEN")
 var _then_t := INF
+var _thick := int(_num("HH_SHOT_THICK", 0.0))
+var _reach := _num("HH_SHOT_REACH", 300.0)
 var _solo := OS.get_environment("HH_SHOT_SOLO") == "1"
 var _stay := _num("HH_SHOT_STAY", 0.0)
 var stay_left := 0.0  ## 봇이 손을 떼고 있을 남은 초
@@ -111,21 +114,39 @@ func tick(m: Node, caster: SkillCaster, foes: Array, dt: float) -> void:
 	var slot: SkillCaster.Slot = SLOTS[_cast]
 	if not caster.is_ready(slot) or foes.is_empty():
 		return
-	_face(m.player, caster, foes)
+	var thick := _thickest(m.player, foes) if _thick > 0 else Vector2.ZERO
+	if _thick > 0 and thick.length() < _thick and _t < _next + 2.5:
+		return
+	_face(m.player, caster, foes, thick.normalized())
 	if slot == SkillCaster.Slot.COUNTER:
 		caster.open_counter(1.0)  # 피한 뒤 열리는 틈과 같은 길
 	caster.cast(slot, 1.0 if slot == SkillCaster.Slot.CHARGE else 0.0)
 	fired = true
 	stay_left = _stay
-	print("[promo] cast %s at %.2f" % [_cast, _t])
+	print("[promo] cast %s at %.2f thick %.0f" % [_cast, _t, thick.length()])
 	_next = _t + _every if _every > 0.0 else INF
 	if _then != "" and _cast != _then:
 		_next = INF
 		_then_t = _t + _num("HH_SHOT_THEN_GAP", 1.0)
 
 
-## 가까운 적 여섯의 가운데로 (떼에 맞게 나가야 장면이 된다).
-func _face(p: Player, caster: SkillCaster, foes: Array) -> void:
+## 적이 가장 빽빽한 쪽 (방향 × 그쪽 적 수).
+func _thickest(p: Player, foes: Array) -> Vector2:
+	var best := Vector2.ZERO
+	for i in 16:
+		var dir := Vector2.from_angle(TAU * i / 16.0)
+		var n := 0
+		for e: Enemy in foes:
+			var to := e.global_position - p.global_position
+			if to.length() < _reach and absf(dir.angle_to(to)) < PI / 4.0:
+				n += 1
+		if n > best.length() + 0.5:
+			best = dir * n
+	return best
+
+
+## 가까운 적 여섯의 가운데로 (떼에 맞게 나가야 장면이 된다). to가 있으면 그쪽으로.
+func _face(p: Player, caster: SkillCaster, foes: Array, to := Vector2.ZERO) -> void:
 	var near := foes.duplicate()
 	near.sort_custom(func(a: Enemy, b: Enemy) -> bool:
 		return a.global_position.distance_squared_to(p.global_position) < b.global_position.distance_squared_to(p.global_position))
@@ -133,7 +154,7 @@ func _face(p: Player, caster: SkillCaster, foes: Array) -> void:
 	var n := mini(near.size(), 6)
 	for i in n:
 		mid += (near[i] as Enemy).global_position / n
-	var dir := (mid - p.global_position).normalized()
+	var dir := to if to != Vector2.ZERO else (mid - p.global_position).normalized()
 	if dir == Vector2.ZERO:
 		return
 	p.facing = dir
