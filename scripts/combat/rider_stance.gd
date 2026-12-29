@@ -62,9 +62,11 @@ static func walk(e: Enemy, v: Vector2, p: Player) -> Vector2:
 	if d == null:
 		return v
 	var s := of(e)
-	if BossChaseDash.velocity_of(e) != Vector2.INF:  # 따라붙는 내닫기 (제 예고가 있다)
+	var dash := BossChaseDash.velocity_of(e) != Vector2.INF
+	if dash or (v != Vector2.ZERO and BossEscortWalk.velocity_of(e) != Vector2.INF):  # 따라붙는 내닫기 (제 예고가 있다) · 호위로 대장 곁 제 자리까지 걷기
 		s.heading = v.normalized() if v != Vector2.ZERO else s.heading
 		s.leave()
+		s._at = EnemyAttack.now_sec()
 		return v
 	s.stroll = true
 	return s.go(e, v, p, d, CommanderMovesActs.own_speed(e), CommanderFormation.parting(e).length() > d.part_from)
