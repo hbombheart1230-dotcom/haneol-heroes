@@ -7,7 +7,7 @@ extends RefCounted
 ## 뒤에 있는 동안 졸병은 치지 않는다. 무리 고르기는 방패병마다 look_gap초에 한 번, 나머지는 제 무리만 본다. 난수 없음. 어려움부터 길막기와 내닫기 막기.
 
 enum Phase { GATHER, MARCH, PLANT }
-const DATA := preload("res://data/combat/shield_march.tres")
+static var DATA: ShieldMarchData = load("res://data/combat/shield_march.tres")  # preload는 불러오는 차례에 따라 순환 참조
 const REST := &"shield_march_rest"
 const LOOK := &"shield_march_look"
 const GUARD := "guard"

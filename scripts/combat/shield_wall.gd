@@ -4,7 +4,7 @@ extends RefCounted
 ## 줄 가운데(at)와 앞쪽(front)만 앞 방패의 틱에서 움직이고, 방패마다 제 칸으로 걷는다. 앞쪽은 느리게 돌아서 옆으로 돌아가면 끝 방패부터 열린다.
 ## 하나가 빠지면 그 칸이 close_time초 비었다가 남은 방패가 어깨를 다시 맞댄다. 난수 없음.
 
-const DATA := preload("res://data/combat/shield_march.tres")
+static var DATA: ShieldMarchData = load("res://data/combat/shield_march.tres")  # preload는 불러오는 차례에 따라 순환 참조
 
 
 ## 방패들을 지금 선 차례대로 칸에 넣는다 (서로 엇갈려 지나가지 않게).
