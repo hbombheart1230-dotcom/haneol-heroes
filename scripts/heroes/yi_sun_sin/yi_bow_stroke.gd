@@ -369,8 +369,9 @@ static func _long(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, cent
 ## 또렷한 줄은 셋까지: 새 줄 100% · 95% · 80%, 그 앞은 마르기 시작 (clear = 새 줄 말고 또렷이 둘 줄 수, quick = 새 줄이 그어지는 동안 다 걷힌다).
 static func _keep_three(n: YiBowStroke, quick: bool, clear := 2) -> void:
 	_recent = _recent.filter(func(o: Variant) -> bool: return is_instance_valid(o) and (o as Node).is_inside_tree())
-	for q in _recent.size():  # 뒤에서부터 q째 줄
-		var o: YiBowStroke = _recent[_recent.size() - 1 - q]
+	var mine := _recent.filter(func(o: YiBowStroke) -> bool: return o._ctx == n._ctx)  # 겹친 다른 칼바람(동료·짝패)의 줄은 안 건드린다
+	for q in mine.size():  # 뒤에서부터 q째 줄
+		var o: YiBowStroke = mine[mine.size() - 1 - q]
 		if q < clear:
 			o.cres_mul = [0.95, 0.8][q]
 			o.cres_dry = 0.1 * (q + 1)
