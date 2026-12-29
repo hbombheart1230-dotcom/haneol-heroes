@@ -68,7 +68,7 @@ static func find(fx: Node, at: Vector2, hit_reach: float) -> GwQuakeGround:
 	return g
 
 
-## 갈라진 판이 가운데서 맞는 끝까지 time초에 걸쳐 이어 솟는다 (정복자 완성). 다 솟을 때까지 땅이 남는다.
+## 갈라진 판이 가운데서 맞는 끝까지 time초에 걸쳐 이어 솟는다 (정복자 완성).
 func heave(time: float) -> void:
 	_heave_at = _since
 	_heave_time = maxf(time, 0.01)
@@ -102,6 +102,12 @@ func keep(sec: float) -> void:
 	_keep = _since + maxf(sec, 0.0)
 
 
+## 지금부터 sec초는 걷히기 시작하지 않는다 (그 위에서 조각이 들렸다 앉는 동안). 기다림(keep)이 끝나도 남는다.
+func linger(sec: float) -> void:
+	_stay = maxf(_since + sec - HOLD, _stay)
+	_show()
+
+
 ## 기다림이 끝났다: 지금부터 보통처럼 걷힌다.
 func release() -> void:
 	if _keep > 0.0:
@@ -129,7 +135,7 @@ static func warm(parent: Node) -> void:
 	g.beat(1.0)
 
 
-## loose = 판이 서는 땅(번지는 땅, 완성)의 칸 (GwQuakeCells). 다른 땅은 예전 칸 그대로.
+## loose = 조각이 들리는 땅(번지는 땅, 완성, 짝패 무너지는 땅)의 칸 (GwQuakeCells). 다른 땅은 예전 칸 그대로.
 func _dress(stage: int, loose: bool = false) -> void:
 	var m := ShaderMaterial.new()
 	m.shader = SHADER

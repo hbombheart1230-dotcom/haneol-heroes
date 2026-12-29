@@ -4,7 +4,7 @@ extends Resource
 
 @export var on: bool = true
 ## 보통에서만, 이 방패병은 한 번에 이만큼의 무리만 (0 = 무리도 대장 곁 방패도 없이 모습만, ShieldPose). 없는 이름과 어려움·지옥은 그대로.
-@export var easy_bands: Dictionary[StringName, int] = {&"silla_shieldman": 0}
+@export var easy_bands: Dictionary[StringName, int] = {&"silla_shieldman": 1}
 ## 무리를 고르는 사이 (초).
 @export var look_gap: float = 0.25
 ## 방패병이 영웅에게서 이 사이에 있을 때만 무리를 짓는다 (px).
@@ -44,12 +44,50 @@ extends Resource
 ## 영웅이 앞면 밖에 이만큼(초) 이 거리(px) 안에 있으면 방패가 무너진다.
 @export var flank_time: float = 0.3
 @export var flank_dist: float = 260.0
-## 방패 둘이 나란히 (고른 난이도 이 값부터): 옆 사이(px), 번갈아 내딛는 박자(초), 앞선 쪽이 이만큼 앞서면 기다림.
-@export var pair_mode: int = 2
+@export_group("방패 벽 (ShieldWall)")
+## 이 안의 방패병끼리 (px) 많아야 wall_max명이 어깨를 맞댄다: 몸 사이(px, 굽은 방패가 옆 사람 앞을 덮어 방패끼리 이어져 보이는 값), 뒤에 숨는 사람 수.
 @export var pair_radius: float = 460.0
-@export var pair_gap: float = 92.0
-@export var pair_step: float = 0.6
-@export var pair_lead: float = 60.0
+@export var wall_max: int = 4
+@export var wall_gap: float = 56.0
+@export var wall_men: int = 5
+## 벽이 화면 아래를 볼 때 서 있는 그림: 방패병 → (치기 동작의 칸, 도는 각도). 굽은 그림 가운데 방패가 몸 앞에 곧게 선 칸이다 (세우는 자세는 방패가 옆구리). 없으면 세우는 자세 그대로 (4군: 이미 몸 앞).
+@export var wall_cells: Dictionary[StringName, Vector2i] = {&"yodong_shieldman": Vector2i(0, 45), &"silla_shieldman": Vector2i(4, 0)}
+## 줄 맞추기를 기다리는 끝 (초). 밀고 오는 빠르기(제 걸음의 몫)와 줄이 도는 빠르기(도/초: 영웅이 옆으로 돌면 못 따라온다).
+@export var wall_gather: float = 2.5
+@export var wall_pace: float = 0.62
+@export var wall_turn_deg: float = 28.0
+## 첫 세움 뒤에는 영웅에게서 이만큼까지 밀고 온다 (px, 방패로 밀치기가 닿는 거리).
+@export var push_dist: float = 135.0
+## 선 방패 앞면: 영웅은 이보다 가까이 못 다가선다 (px, 0 = 끔): 걸음도 평타의 내딛기도. 옆걸음과 내닫기, 무너진 틈은 그대로라 갇히지 않는다.
+@export var wall_keep: float = 88.0
+## 도로 미는 빠르기 (영웅 걸음의 배, 내딛는 걸음보다 빠르게).
+@export var keep_speed: float = 1.5
+## 앞길의 돌·통을 줄 전체가 함께 비켜 가려고 내다보는 거리와 옆으로 옮길 한 걸음·끝 (px). 저마다 돌아가면 줄이 갈라진다.
+@export var ahead: float = 110.0
+@export var aside_step: float = 28.0
+@export var aside_max: float = 168.0
+## 무너질 때 뒤로 밀려나는 힘 (px/초): 줄에 틈이 바로 보이게.
+@export var fall_push: float = 420.0
+## 방패에서 튀는 먹 획 (군기 '막힘' 획과 같은 색): 막힌 타의 길이와 굵기 (px), 무너질 때는 fall_look배, 남는 초, 색.
+@export var clink_px: float = 46.0
+@export var clink_width: float = 9.0
+@export var fall_look: float = 2.0
+@export var clink_life: float = 0.22
+@export var clink_color: Color = Color(0.7, 0.69, 0.66, 0.85)
+## 방패 하나가 무너진 틈이 비어 있는 초 (그 뒤 옆 방패가 메운다).
+@export var close_time: float = 1.0
+## 그동안 틈의 양옆은 이만큼 더 벌어져 선다 (px).
+@export var hole_part: float = 16.0
+## 줄 뒤로 첫 줄·다음 줄 (px).
+@export var wall_back: float = 70.0
+@export var wall_row: float = 62.0
+## 영웅과의 가로 차이를 이만큼만 센다 (1 = 그대로): 비스듬한 줄은 세로 화면에서 겹쳐 뭉쳐 보여 되도록 가로로 눕힌다.
+@export var wall_flat: float = 0.45
+## 첫 무리로 나올 때: 첫 방패병은 영웅의 위나 아래 이만큼 (px), 다음은 그 옆에 붙어 나온다 (0 = 흩어져 나옴).
+@export var wall_from: float = 430.0
+## 고른 난이도 이 값까지는 벽이 서 있는 동안 활 차례가 한 줄뿐 (-1 = 끔).
+@export var one_line_mode: int = 0
+@export_group("")
 ## 세울 때: 먼지, 소리.
 @export var dust: SkillVfxData
 @export var sound: StringName = &"thud"

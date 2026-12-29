@@ -151,6 +151,8 @@ func tick(delta: float) -> void:
 		if not drum.holds(self) and not volley_blocked():  # 다른 대형 일제 사격과 엇갈릴 때까지는 기다림도 세지 않는다
 			_aim_wait += delta
 			FormationAim.all(self, player as Player)
+		elif ShieldWall.mutes(self) and walk.wants(self, player):
+			cycle.halt_again()  # 벽 때문에 오래 못 쏘는 줄도 영웅이 떠나면 겨눔을 접고 따라 걷는다 (12-29 검토)
 	elif cycle.phase == FormationCycle.Phase.AIM and volley.pending():  # 뒤 무리 차례를 기다리는 중 (앞 무리가 다 쏘았어도)
 		FormationAim.late(self, volley.due(delta), player as Player)
 	elif cycle.phase == FormationCycle.Phase.AIM and _aiming.all(func(e: Variant) -> bool:
@@ -245,6 +247,8 @@ func break_aim() -> void:
 func volley_blocked() -> bool:
 	if spawner == null:
 		return false
+	if ShieldWall.mutes(self):  # 방패 벽이 서 있는 동안 쏘는 차례는 한 줄만 (보통)
+		return true
 	var now := EnemyAttack.now_sec()
 	for o: FormationBrain in spawner.formations:
 		if o != self and not o.is_over() and now - o.aimed_at < data.volley_gap:
