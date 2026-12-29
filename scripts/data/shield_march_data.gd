@@ -34,6 +34,11 @@ extends Resource
 ## 풀린 뒤 같은 방패병이 다시 무리를 짓기까지, 무너졌을 때는 더 길게 (초).
 @export var rest: float = 4.0
 @export var broken_rest: float = 8.0
+## 영웅이 이보다 멀어지거나 앞 방패가 화면 밖에 이만큼(초) 있으면 무리를 푼다 (화면 밖에 멈춰 선 무리가 없게).
+@export var lost: float = 780.0
+@export var off_time: float = 0.5
+## 앞 방패가 이만큼(초) 제 틱을 못 돌면(기절 등) 남은 방패가 잇는다.
+@export var mate_after: float = 0.25
 ## 영웅이 앞면 밖에 이만큼(초) 이 거리(px) 안에 있으면 방패가 무너진다.
 @export var flank_time: float = 0.3
 @export var flank_dist: float = 260.0

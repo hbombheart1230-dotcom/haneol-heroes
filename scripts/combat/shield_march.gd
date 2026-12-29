@@ -22,6 +22,7 @@ class Band:
 	var planted := 0
 	var volley := false  # 세운 뒤 뒤의 활·총이 겨눴다
 	var flank := -1.0
+	var off := -1.0  # 앞 방패가 화면 밖으로 나간 시각
 
 
 static var _of: Dictionary = {}  # 적 번호 → Band
@@ -45,8 +46,12 @@ static func tick(e: Enemy, now: float) -> void:
 		return
 	var b := band_of(e)
 	if b:
-		b.seen = now
 		if b.shields[0] == e:
+			b.seen = now
+			_run(b, now)
+		elif now - b.seen > DATA.mate_after:  # 앞 방패의 제 틱이 멎음 (기절·뜸·얼음): 남은 방패가 잇는다
+			_lose(b, b.shields[0], now)
+			b.seen = now
 			_run(b, now)
 		return
 	var boss := _boss()
@@ -64,7 +69,7 @@ static func _boss() -> Enemy:
 ## 혼자인 방패병이 무리를 지을 수 있나.
 static func _free(e: Enemy, now: float) -> bool:
 	var p := MetaRef.valid(e.target) as Player
-	if p == null or p.is_dead() or bound(e) or now < float(e.get_meta(REST, -INF)) or ShieldGrunt.is_down(e, now) \
+	if p == null or p.is_dead() or e.formation or bound(e) or now < float(e.get_meta(REST, -INF)) or ShieldGrunt.is_down(e, now) \
 			or e.health.is_dead() or e.is_stunned() or e.attack == null or e.attack.is_busy():
 		return false
 	var d := e.global_position.distance_to(p.global_position)
@@ -113,7 +118,7 @@ static func _form(e: Enemy, now: float) -> void:
 
 ## 뒤에 숨을 졸병: 차례를 기다리는 근접 졸병 (치는 중·들어가는 중·움찔·큰 몸은 아님).
 static func _follows(o: Enemy) -> bool:
-	return o.brain != null and o.brain.in_squad() and not CommanderSpacing.is_big(o) and not bound(o) and not GruntSquads.is_inside(o.brain.id) \
+	return o.brain != null and o.brain.in_squad() and o.brain.sweep_left <= 0.0 and not CommanderSpacing.is_big(o) and not bound(o) and not GruntSquads.is_inside(o.brain.id) \
 		and o.attack != null and not o.attack.is_busy() and not o.is_stunned() and not TroopFlinch.flinching(o)
 
 
@@ -140,6 +145,13 @@ static func _run(b: Band, now: float) -> void:
 		_end(b, now, DATA.rest)
 		return
 	var d := e.global_position.distance_to(p.global_position)
+	if not OffscreenCatchup.is_off(e.get_viewport(), e.global_position, 0.0):
+		b.off = -1.0
+	elif b.off < 0.0:
+		b.off = now
+	if d > DATA.lost or (b.off >= 0.0 and now - b.off >= DATA.off_time):  # 영웅이 떠났다: 풀어 주어 저마다 따라붙는다 (OffscreenCatchup)
+		_end(b, now, DATA.rest)
+		return
 	if _opened(b, p, now):
 		return
 	for o in b.men:
@@ -188,15 +200,21 @@ static func _opened(b: Band, p: Player, now: float) -> bool:
 		ShieldGrunt.drop(e, now, e.data.behaviour.heavy_break_time)  # 돌아 들어온 보람: 방패가 무너진다
 	for s in b.shields.duplicate():
 		if not is_instance_valid(s) or s.health.is_dead() or s.is_stunned() or ShieldGrunt.is_down(s, now):
-			b.shields.erase(s)
-			b.flank = -1.0
-			if is_instance_valid(s):
-				_of.erase(s.get_instance_id())
-				s.set_meta(REST, now + DATA.broken_rest)
+			_lose(b, s, now)
 	if b.shields.is_empty():
 		_scatter(b, p.global_position, now)
 		return true
 	return b.shields[0] != e
+
+
+## 방패 하나가 무리에서 빠진다.
+static func _lose(b: Band, s: Enemy, now: float) -> void:
+	b.shields.erase(s)
+	b.flank = -1.0
+	if is_instance_valid(s):
+		_lower(s)
+		_of.erase(s.get_instance_id())
+		s.set_meta(REST, now + DATA.broken_rest)
 
 
 ## 뒤에 숨었던 무리가 움찔하며 물러난다 (TroopFlinch와 같은 몸짓·같은 잠금).
@@ -218,6 +236,7 @@ static func _leave(b: Band, o: Variant) -> void:
 static func _end(b: Band, now: float, rest: float) -> void:
 	for s in b.shields:
 		if is_instance_valid(s):
+			_lower(s)  # 세운 채 풀리면 미끄러지지 않게
 			s.set_meta(REST, now + rest)
 	for id: int in _of.keys():
 		if _of[id] == b:
@@ -240,6 +259,20 @@ static func fell(e: Enemy) -> void:
 	if b.shields.is_empty():
 		var p := MetaRef.valid(e.target) as Node2D
 		_scatter(b, p.global_position if p else e.global_position, EnemyAttack.now_sec())
+
+
+## 죽지 않고 치워졌다 (Enemy._exit_tree: 멀리 남은 적 치우기·수명). 흩어짐 없이 푼다.
+static func gone(e: Enemy) -> void:
+	var b := band_of(e)
+	if b == null:
+		return
+	_of.erase(e.get_instance_id())
+	b.men.erase(e)
+	if b.shields.has(e):
+		b.shields.erase(e)
+		b.flank = -1.0
+		if b.shields.is_empty():
+			_end(b, EnemyAttack.now_sec(), DATA.rest)
 
 
 ## 뒤에 숨은 활·총의 줄 (없으면 null).

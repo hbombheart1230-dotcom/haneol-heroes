@@ -185,3 +185,52 @@ func test_archers_of_a_line_hide_too() -> void:
 	_step(all, 0.1)
 	assert_bool(ShieldMarch.bound(all[1])).is_false()
 	sp.formations.clear()
+
+
+## 죽지 않고 치워진 졸병·방패병이 무리에 남지 않는다 (멀리 남은 적 치우기).
+func test_removed_without_dying_leaves_the_group() -> void:
+	var g := _group()
+	_step(g, 1.0)
+	var b := ShieldMarch.band_of(g[0])
+	var man: Enemy = b.men[0]
+	var n: int = b.men.size()
+	g.erase(man)
+	man.free()
+	assert_int(b.men.size()).is_equal(n - 1)
+	var left: Array = b.men.duplicate()
+	_step(g, 0.1)
+	var lead: Enemy = g.pop_front()
+	lead.free()
+	for o: Enemy in left:
+		assert_bool(ShieldMarch.bound(o)).is_false()
+	_step(g, 0.2)
+
+
+## 영웅이 멀리 떠나면 바로 풀린다 (방패를 세운 채 남지도 않는다).
+func test_it_lets_go_when_the_hero_runs_away() -> void:
+	var g := _group()
+	for i in 60:
+		if ShieldMarch.holding(g[0], now):
+			break
+		_step(g, 0.1)
+	assert_bool(ShieldMarch.holding(g[0], now)).is_true()
+	hero.global_position = Vector2(0, 1500)
+	_step(g, DT * 1.5)
+	for e: Enemy in g:
+		assert_bool(ShieldMarch.bound(e)).is_false()
+	assert_bool(ShieldMarch.holding(g[0], now)).is_false()
+
+
+## 지옥의 두 방패: 앞 방패가 기절하면 남은 방패가 무리를 잇는다.
+func test_the_mate_takes_over_from_a_stunned_lead() -> void:
+	var g := _group("silla_shieldman", 2)
+	g.append(_put("silla_shieldman", Vector2(170, -480), 2))
+	_step(g, 0.6)
+	var b := ShieldMarch.band_of(g[0])
+	var mate: Enemy = b.shields[1]
+	b.shields[0].stun(3.0)
+	_step(g, 0.5)
+	assert_int(b.shields.size()).is_equal(1)
+	assert_object(b.shields[0]).is_same(mate)
+	assert_bool(ShieldMarch.bound(g[0])).is_false()
+	assert_bool(ShieldMarch.bound(b.men[0])).is_true()
