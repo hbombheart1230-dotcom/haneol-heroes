@@ -113,6 +113,33 @@ RAW_SHOTS = {
     "R5": ("사임당 화폭 다음 매화", SA, "waves 8 5", CROWD + "HH_SHOT_BUILD=charge.3.3.sweep-counter.3.3.sweep,HH_SHOT_CAST=charge,HH_SHOT_THEN=counter,HH_SHOT_THEN_GAP=1.6"),
     "R6": ("원정: 세종이 초충도에서 정음진", ("sejong", "chochungdo"), "waves 7 3", CROWD + "HH_SHOT_NEAR_R=380,HH_SHOT_REACH=420,HH_SHOT_BUILD=tap.3.3.sweep,HH_SHOT_CAST=tap,HH_SHOT_CAST_EVERY=2.6"),
 }
+BOSS = "res://tools/shots/ad_boss.gd"
+_Y, _G, _S, _M = "yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"
+FULL = "tap.3.3.sweep-counter.3.3.sweep"
+RAW_SHOTS.update({
+    # 대장마다 가장 다른 기술 하나. 배 위 대장 셋(와키·구루시마·시마즈)은 게임의 '적장 사냥' 들판에서
+    "R11": ("와키 부채바람", (_Y, "hansan_1592"), "boss 16 6", "HH_BOSS_FIELD=1,HH_SHOT_BUILD=" + FULL),
+    "R12": ("구루시마 쇠사슬 갈고리", (_Y, "myeongnyang_1597"), "boss 16 6", "HH_BOSS_FIELD=1,HH_SHOT_BUILD=" + FULL),
+    "R13": ("시마즈 불판자", (_Y, "noryang_1598"), "boss 16 6", "HH_BOSS_FIELD=1,HH_SHOT_BUILD=" + FULL),
+    "R14": ("갈로한 도끼·올가미", (_G, "manchuria_395"), "boss 16 9", "HH_BOSS_FIELD=0,HH_SHOT_BUILD=" + FULL),
+    "R15": ("오시와케 징", (_G, SILLA), "boss 12 9", "HH_BOSS_FIELD=0,HH_SHOT_BUILD=" + FULL),
+    "R16": ("소다 화약 항아리", (_S, "tsushima_1419"), "boss 14 9", "HH_BOSS_FIELD=0,HH_SHOT_BUILD=" + FULL),
+    "R17": ("이만주 사냥 도약·덫", (_S, "four_garrisons_1443"), "boss 16 9", "HH_BOSS_FIELD=0,HH_SHOT_BUILD=" + FULL),
+    "R18": ("갈다합 도끼", (_S, "gyeongbokgung_1433"), "boss 16 9", "HH_BOSS_FIELD=0,HH_SHOT_BUILD=" + FULL),
+    "R19": ("죽림공 낫 두 번", (_M, "chochungdo2_garden"), "boss 14 9", "HH_BOSS_FIELD=0,HH_SHOT_BUILD=" + FULL),
+    "R20": ("묵포공 도토리 벼락", (_M, "mukpodo_garden"), "boss 16 9", "HH_BOSS_FIELD=0,HH_SHOT_BUILD=" + FULL),
+    "R21": ("광개토 낙뢰가 떼를 침", (_G, SILLA), "waves 9 3", CROWD + "HH_SHOT_BUILD=charge.3.3.focus,HH_SHOT_CAST=charge,HH_SHOT_CAST_EVERY=2.8"),
+})
+# 함께 싸우기 여섯 짝: 한 영웅이 상대의 전장(땅)에 가서 부른다. 부른 영웅이 치는 동안 제 기술도 나간다
+PAIR = "HH_SHOT_FOES=14,HH_SHOT_NEAR=6,HH_SHOT_NEAR_R=380,HH_SHOT_SOLO=1,HH_SHOT_SUMMON=0.6,HH_SHOT_CAST_AT=1.7,HH_SHOT_CAST_EVERY=2.2,"
+RAW_SHOTS.update({
+    "R31": ("순신 + 사임당 (초충도)", (_Y, "chochungdo"), "waves 8 3", PAIR + "HH_SHOT_BUILD=dash.3.3.sweep,HH_SHOT_CAST=dash"),
+    "R32": ("순신 + 광개토 (신라 구원)", (_Y, SILLA), "waves 8 3", PAIR + "HH_SHOT_BUILD=dash.3.3.sweep,HH_SHOT_CAST=dash"),
+    "R33": ("세종 + 광개토 (만주)", (_S, "manchuria_395"), "waves 8 3", PAIR + "HH_SHOT_BUILD=tap.3.3.sweep,HH_SHOT_CAST=tap"),
+    "R34": ("세종 + 사임당 (오죽헌)", (_S, "chochungdo2_garden"), "waves 8 3", PAIR + "HH_SHOT_BUILD=charge.3.3.sweep,HH_SHOT_CAST=charge"),
+    "R35": ("광개토 + 사임당 (묵포도)", (_G, "mukpodo_garden"), "waves 8 3", PAIR + "HH_SHOT_BUILD=charge.3.3.focus,HH_SHOT_CAST=charge"),
+    "R36": ("순신 + 세종 (4군)", (_Y, "four_garrisons_1443"), "waves 8 3", PAIR + "HH_SHOT_BUILD=tap.3.3.sweep,HH_SHOT_CAST=tap"),
+})
 
 
 def raw_command(key: str, sha: str, take: int) -> str:
@@ -121,13 +148,13 @@ def raw_command(key: str, sha: str, take: int) -> str:
     env = f"HH_AP_STAGE={stage},HH_AP_HERO={hero},HH_AP_SEEDS={11 if duel else (11, 23, 37)[take - 1]},HH_AP_MISS=0,HH_LANG=ko,{PHONE},{extra}"
     if duel:
         env += f",HH_DUEL_TAKE={take}"
-    return (f"MSYS_NO_PATHCONV=1 gh workflow run capture.yml --ref ci/capture -f ref={sha} -f script={DUEL if duel else AP} "
+    return (f"MSYS_NO_PATHCONV=1 gh workflow run capture.yml --ref ci/capture -f ref={sha} -f script={DUEL if duel else BOSS if "HH_BOSS_FIELD" in extra else AP} "
             f"-f args='{{OUT}} {args}' -f resolution=1080x1920 -f fixed_fps=60 -f timeout_min=38 -f hh_env={env}")
 
 
 def command(key: str, sha: str, lang: str = "ko") -> str:
     if key == "M1":  # 원정 고르기: 단추를 차례로 누르는 메뉴 영상
-        script, args, env, fps, size = "res://tools/shots/promo_menu.gd", "{OUT}", "HH_LANG=ko", 60, "1080x1920"
+        script, args, env, fps, size = "res://tools/shots/promo_menu.gd", "{OUT}", "HH_LANG=ko,HH_MENU_HERO=sejong", 60, "1080x1920"
     elif key == "S3":  # 영웅 고르기는 판이 아니라 메뉴
         script, args, env, fps, size = MENU, "{OUT} " + lang, "HH_LANG=" + lang, 30, "1440x2560"
     elif key in ("N10", "N12"):  # 구루시마 필살의 해법: 팽팽한 쇠사슬을 끊어 기세를 꺾음 (N12 = 못 끊고 맞음)
