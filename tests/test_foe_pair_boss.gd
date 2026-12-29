@@ -351,16 +351,20 @@ func test_the_recovery_keeps_its_own_swing() -> void:
 func test_a_captain_on_the_edge_does_not_block_another() -> void:
 	var cam: Camera2D = auto_free(Camera2D.new())
 	add_child(cam)
-	cam.global_position = player.global_position
+	var view := get_viewport().get_visible_rect().size
+	cam.zoom = Vector2.ONE * minf(view.x, view.y) / 660.0  # 짧은 쪽 반폭 330
 	cam.make_current()
-	cam.force_update_scroll()
 	_fight("yodong_402", 1, false)
 	var half: Vector2 = sp.view_half()
 	var short := Vector2.DOWN if half.y < half.x else Vector2.RIGHT
 	var edge := minf(half.x, half.y) - 50.0
 	var near := _captain(player.global_position + short * edge)
-	mate = _captain(player.global_position + Vector2(short.y, short.x) * (edge + 40.0))
-	assert_int(FightSense.on_screen(sp, near.global_position, FoePairs.table().boss_edge)).is_equal(0)
+	mate = _captain(player.global_position)
+	cam.global_position = player.global_position
+	cam.force_update_scroll()
+	near.global_position = player.global_position + short * edge
+	mate.global_position = player.global_position - short * (330.0 - 130.0) + Vector2(short.y, short.x) * 220.0  # 더 멀지만 안쪽
+	assert_int(FightSense.on_screen(sp, near.global_position, FoePairs.table().boss_edge)).override_failure_message("%s %s %s" % [half, near.global_position, CameraView.center(cam)]).is_equal(0)
 	assert_int(FightSense.on_screen(sp, mate.global_position, FoePairs.table().boss_edge)).is_equal(1)
 	_run(8.0, func() -> bool: return pairs.live())
 	assert_int(pairs.step).is_equal(FoePairs.Step.CALL)
