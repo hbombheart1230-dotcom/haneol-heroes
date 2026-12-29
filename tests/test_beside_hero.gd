@@ -26,7 +26,7 @@ func after_test() -> void:
 
 ## [대장, 영웅]
 func _pair(id: String, at: Vector2, trigger: float = 340.0) -> Array:
-	var root: Node2D = auto_free(Node2D.new())
+	var root := Node2D.new()  # 시험이 끝나면 시험 판과 함께 지워진다
 	add_child(root)
 	var p := Player.new()
 	root.add_child(p)
@@ -142,4 +142,6 @@ func test_other_bosses_are_exactly_the_same() -> void:
 				c.data = load("res://data/enemies/feel/boss_chase_dash.tres")
 				c._aim()
 				got.append([BossRanks.skirt(b, -at.normalized() * 150.0, 150.0), c.dir, c.travel, BossRanks.open_dir(b, Vector2.DOWN, 180.0)])
+				b.get_parent().free()  # 앞 판의 대장이 남아 옆걸음 셈에 끼지 않게
+				CommanderMoves.reset()
 			assert_array(got[0]).override_failure_message(id).is_equal(got[1])

@@ -103,9 +103,10 @@ static func walk(boss: Enemy, v: Vector2) -> Vector2:
 	var goal := _goal(boss, hero.global_position, half)
 	if goal == Vector2.INF:
 		return v
-	var slack := clampf(boss.attack.data.trigger_range - goal.length() - 6.0, 4.0, 40.0)  # 닿는 거리 안에서만 느슨하게
-	var gap := off.distance_to(goal)
-	if gap < (slack if boss.has_meta(STAND) else minf(slack, 10.0)):
+	var reach := boss.attack.data.trigger_range - 10.0
+	var clear := CommanderSpacing.drawn(boss).x * 0.5 + HERO_HALF - SLIP
+	# 닿으면 선다. 선 뒤에는 닿는 거리 안이고 안 덮는 동안 그대로: 영웅의 잔걸음을 따라 좌우로 오가지 않게
+	if off.distance_to(goal) < 10.0 or (boss.has_meta(STAND) and off.length() < reach and absf(off.x) >= clear):
 		boss.set_meta(STAND, true)
 		return Vector2.ZERO
 	boss.remove_meta(STAND)
