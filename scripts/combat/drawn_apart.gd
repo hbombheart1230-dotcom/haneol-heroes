@@ -130,6 +130,7 @@ static func _find(axis: Vector2, a: Array, side: float, taken: Array, lows: Pack
 	var ats := PackedVector2Array()
 	for t: Array in taken:
 		ats.append(t[0])
+	var hot := 0
 	var wide := reach_deg((taken[0] as Array)[1], d)
 	for back in (1 if a.size() > 4 and float(a[4]) <= float(a[3]) else 3):  # 더 물러설 수 없으면 한 번만
 		var r := minf(float(a[3]) + back * d.rank_far, float(a[4]) if a.size() > 4 else INF)
@@ -137,9 +138,12 @@ static func _find(axis: Vector2, a: Array, side: float, taken: Array, lows: Pack
 		while deg <= wide:
 			var q := CommanderFormation.fit(axis.rotated(deg_to_rad(deg) * side) * r, half, d.view_pad)
 			var k := room if taken.is_empty() else INF
-			for i in lows.size():
-				k = minf(k, worst((q - ats[i] + lows[i]) / gaps[i]))
+			for j in lows.size():  # 방금 막은 몸부터 (가장 작은 값이라 차례는 상관없다)
+				var i := (hot + j) % lows.size()
+				var u := (q - ats[i] + lows[i]) / gaps[i]
+				k = minf(k, maxf(absf(u.x), absf(u.y)))
 				if k <= most:
+					hot = i
 					break
 			if k > most and open.call(q):
 				best = q

@@ -101,3 +101,48 @@ func test_freed_in_the_same_tick() -> void:
 	assert_bool(CommanderFormation.bodies.all(func(e: Variant) -> bool: return is_instance_valid(e))).is_true()
 	EnemyAttack.clock = Callable()
 	CommanderMoves.reset()
+
+
+## 몸이 많을 때 먼 짝을 거르는 셈 (NearBodies)이 모든 짝을 하나씩 센 것과 같다.
+func test_near_bodies() -> void:
+	var now := [60.0]
+	EnemyAttack.clock = func() -> float: return now[0]
+	CommanderMoves.reset()
+	var root: Node2D = auto_free(Node2D.new())
+	add_child(root)
+	var p := Player.new()
+	root.add_child(p)
+	p.set_physics_process(false)
+	for id: String in ["waegun_commander", "waegun_elite", "waegun_elite", "waegun_heavy", "waegun_elite", "waegun_heavy", "jurchen_chieftain"]:
+		var e := (load("res://scenes/enemy.tscn") as PackedScene).instantiate() as Enemy
+		e.data = load("res://data/enemies/%s.tres" % id) as EnemyData
+		e.target = p
+		root.add_child(e)
+		e.set_physics_process(false)
+	for i in 300:
+		now[0] += 0.1
+		CommanderFormation.refresh(get_tree(), p)
+		for e in CommanderFormation.bodies:
+			e.global_position = _at(320.0)
+			e.velocity = _at(200.0)
+		var room := _rng.randf_range(0.9, 1.3)
+		for e in CommanderFormation.bodies:
+			var mine := DrawnApart.body_of(e)
+			var least := INF
+			var push := Vector2.ZERO
+			var oval := Vector2.ZERO
+			for o in CommanderFormation.bodies:
+				if o == e:
+					continue
+				var off := e.global_position - o.global_position
+				var tie := e._seed_id() < o._seed_id()
+				least = minf(least, OLD.apart(off, mine, DrawnApart.body_of(o)))
+				oval += CommanderFormation.part_push(e.global_position - CommanderFormation.ahead(o), CommanderFormation.gap_of(e, o), tie)
+				if not o.data.is_boss:
+					push += OLD.push(off, mine, DrawnApart.body_of(o), tie, room)
+			var got := NearBodies.nearest(e, room)
+			assert_bool(got == least if least < room else got >= room).override_failure_message("가장 가까운 정도 %d번째 %f %f" % [i, got, least]).is_true()
+			assert_bool(NearBodies.push(e, mine, room) == push).override_failure_message("밀기 %d번째" % i).is_true()
+			assert_bool(NearBodies.oval_push(e) == oval).override_failure_message("타원 %d번째" % i).is_true()
+	EnemyAttack.clock = Callable()
+	CommanderMoves.reset()
