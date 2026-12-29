@@ -234,4 +234,6 @@ func test_the_shield_side_is_drawn_over_the_neighbour() -> void:
 	for o in b.men:
 		assert_int(o.get_index()).is_less(b.shields[3].get_index())
 	assert_int(last.get_index()).is_equal(sp.get_child_count() - 1)
-	assert_vector(ShieldMarch.look(b.shields[0], Vector2(0.4, 0.9).normalized())).is_equal(Vector2.DOWN)
+	assert_vector(ShieldMarch.look(b.shields[0], Vector2(0.4, 0.9).normalized())).is_equal_approx(Vector2.DOWN.rotated(PI / 4.0), Vector2.ONE * 0.01)
+	assert_int(ShieldPose.cell(b.shields[0], false)).is_between(-1, 0)
+	assert_int(ShieldPose.cell(b.shields[0], true)).is_equal(-1)  # 치는 동안은 제 예고 동작

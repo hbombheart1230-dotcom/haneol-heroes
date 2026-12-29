@@ -50,6 +50,8 @@ extends Resource
 @export var wall_max: int = 4
 @export var wall_gap: float = 56.0
 @export var wall_men: int = 5
+## 벽이 화면 아래를 볼 때 서 있는 그림: 방패병 → (치기 동작의 칸, 도는 각도). 굽은 그림 가운데 방패가 몸 앞에 곧게 선 칸이다 (세우는 자세는 방패가 옆구리). 없으면 세우는 자세 그대로 (4군: 이미 몸 앞).
+@export var wall_cells: Dictionary[StringName, Vector2i] = {&"yodong_shieldman": Vector2i(0, 45), &"silla_shieldman": Vector2i(4, 0)}
 ## 줄 맞추기를 기다리는 끝 (초). 밀고 오는 빠르기(제 걸음의 몫)와 줄이 도는 빠르기(도/초: 영웅이 옆으로 돌면 못 따라온다).
 @export var wall_gather: float = 2.5
 @export var wall_pace: float = 0.62

@@ -39,3 +39,13 @@ static func sparks(e: Enemy, k: float) -> void:
 		var dir := f.rotated((i - (n - 1) * 0.5) * 0.75)
 		var far := d.clink_px * k * (0.7 + 0.3 * (i % 2))
 		Feedback.vfx_stroke(c + dir * far * 0.3, c + dir * far, d.clink_width * sqrt(k), d.clink_life * sqrt(k), d.clink_color)
+
+
+## 벽에 서 있는 방패병의 그림 칸 (EnemySprite, "attack" 동작에서, ShieldMarchData.wall_cells). 아니면 -1. 치는 중·걷는 중·무너진 동안은 제 그림.
+static func cell(e: Enemy, busy: bool) -> int:
+	if busy or not ShieldBand.bound(e) or not ShieldMarch.DATA.wall_cells.has(e.data.id):
+		return -1
+	var b := ShieldBand.band_of(e)
+	if not b.wall or b.front.y < 0.6 or not b.shields.has(e) or (e.velocity - e.knockback).length() > ShieldMarch.DATA.pose_walk:
+		return -1
+	return ShieldMarch.DATA.wall_cells[e.data.id].x

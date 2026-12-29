@@ -273,7 +273,9 @@ static func holding(e: Enemy, now: float) -> bool:
 static func look(e: Enemy, face: Vector2) -> Vector2:
 	var b := band_of(e)
 	if b and b.wall and b.shields.has(e):
-		return Vector2(0.0, signf(face.y)) if absf(face.y) > 0.6 else face
+		if absf(face.y) <= 0.6:
+			return face
+		return Vector2.UP if face.y < 0.0 else Vector2.DOWN.rotated(deg_to_rad((DATA.wall_cells.get(e.data.id, Vector2i.ZERO) as Vector2i).y))
 	return face.rotated(PI / 4.0) if e.has_meta(&"pose") and holding(e, EnemyAttack.now_sec()) else face
 
 
