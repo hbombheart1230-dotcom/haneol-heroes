@@ -1,46 +1,46 @@
 class_name FlyCell
 extends RefCounted
-## 날아가는 동작 동안만 3D 칸을 넓힌다 (12-29 왜군 총병 중장: 몸이 솟아 갓과 총이 칸 위에서 곧게 잘림).
-## 늘 넓은 칸(Live3DHeroData.room)은 그리는 픽셀이 늘 느니, 몸이 솟는 동작만 (Live3DHeroData.fly_view). 크기·가운데는 그대로.
+## 날아가는 동작 동안 3D 카메라를 위로 옮긴다 (12-29 왜군 총병 중장·활 중장·딱정벌레 고수…: 몸이 솟아 칸 위에서 곧게 잘림).
+## 솟은 몸은 키가 아니라 자리가 칸을 벗어난다 → 칸 크기(그리는 픽셀)는 그대로 두고 보는 자리만 (Live3DHeroData.fly_raise).
+## 옮긴 만큼 스프라이트를 되올려 화면의 몸 자리는 그대로. 칸을 1.8배로 넓히는 길은 셋이 뜨는 동안 틀마다 +15ms였다 (Actions).
 
 const KEY := "fly"
-const UNTIL := &"fly_cell_until"
-## 동작이 끝나고도 이만큼(초): 다음 동작으로 섞여 내려오는 동안 잘리지 않게.
-const LINGER := 0.3
+## 지금 옮긴 몫 (0~1)
+const UP := &"fly_cell_up"
 
 
-## EnemySprite3D.sync가 매번 부른다. 넓힐 값이 없는 적은 바로 나간다.
-static func tick(e: Enemy, rig: Node, anim: String) -> void:
-	var d: Live3DHeroData = rig.data
-	if d.fly_view <= d.room:
+## EnemySprite3D.sync 뒤에 (지금 튼 동작을 보고). 옮길 값이 없는 적은 바로 나간다.
+static func tick(e: Enemy) -> void:
+	var rig := EnemySprite3D.rig_of(e)
+	if rig == null or (rig.data as Live3DHeroData).fly_raise <= 0.0:
 		return
-	var now := EnemyAttack.now_sec()
-	if anim == KEY:
-		if not e.has_meta(UNTIL):
-			fit(e, rig, d.fly_view)
-		e.set_meta(UNTIL, now + LINGER)
-	elif e.has_meta(UNTIL) and now >= float(e.get_meta(UNTIL)):
-		leave(e, rig)
+	if rig.body_anim() == KEY:
+		fit(e, rig, 1.0)
+	elif e.has_meta(UP):  # 다음 동작으로 섞여 내려오는 동안 같은 빠르기로 따라 내려온다 (바로 바뀌면 바로)
+		var sec: float = rig.blend_sec()
+		fit(e, rig, float(e.get_meta(UP)) - e.get_physics_process_delta_time() / sec if sec > 0.0 else 0.0)
 
 
-## 넓힌 칸을 바로 되돌린다 (나는 채 쓰러져 EnemyDeathPose가 제 넓이로 바꾸기 전에도).
-static func leave(e: Enemy, rig: Node) -> void:
-	if e.has_meta(UNTIL):
-		e.remove_meta(UNTIL)
-		fit(e, rig, (rig.data as Live3DHeroData).room)
+## 바로 제자리로 (나는 채 쓰러져 EnemyDeathPose가 이어받기 전에도).
+static func leave(e: Enemy) -> void:
+	var rig := EnemySprite3D.rig_of(e)
+	if rig and e.has_meta(UP):
+		fit(e, rig, 0.0)
 
 
-## 칸을 k배로 맞추고 스프라이트에 다시 단다 (스프라이트는 화면 크기가 바뀐 것을 모른다). 칸 크기로 몸을 재는 곳(ROOM)도 함께.
 static func fit(e: Enemy, rig: Node, k: float) -> void:
-	rig.widen(k)
-	e.set_meta(EnemySprite.ROOM, k)
+	k = clampf(k, 0.0, 1.0)
+	if is_equal_approx(k, float(e.get_meta(UP, 0.0))):
+		return
+	if k > 0.0:
+		e.set_meta(UP, k)
+	else:
+		e.remove_meta(UP)
+	var d: Live3DHeroData = rig.data
+	rig.raise(d.fly_raise * k)
 	if e.sprite == null:
 		return
+	e.sprite.offset.y = -0.5 * d.fly_raise * k * d.frame * d.render_scale
 	var m := e.sprite.material as ShaderMaterial
 	if m:
-		m.set_shader_parameter("cell_room", k)
-	var an := e.sprite.animation
-	var speed := e.sprite.speed_scale
-	e.sprite.sprite_frames = EnemySprite3D.PV3D.single_frames(e.data.sprite_sheet, rig.texture())
-	e.sprite.play(an)
-	e.sprite.speed_scale = speed
+		m.set_shader_parameter("cell_raise", d.fly_raise * k)

@@ -277,7 +277,6 @@ static func sync(e: Enemy, anim: String, face: Vector2, frame_driven: bool) -> v
 	var rig := rig_of(e)
 	if rig == null:
 		return
-	FlyCell.tick(e, rig, anim)  # 솟는 몸이 칸 위에서 잘리지 않게, 나는 동안만 넓은 칸 (37)
 	if BossGrabView.drive(e, rig):  # 갈다합: 영웅을 손에 들고 던짐 (29)
 		return
 	if PilsalFallBody.drive(e, rig):  # 오이당: 침을 삼키고 뒤로 넘어짐 (27)

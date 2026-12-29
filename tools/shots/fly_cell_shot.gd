@@ -1,5 +1,5 @@
 extends SceneTree
-## 날아가는 동작의 3D 칸 넓히기(FlyCell) 끔·켬 견줌: 진짜 무대에서 적 하나씩 영웅 네 쪽에 세우고 "크게 날리기"를 건다.
+## 날아가는 동작의 3D 칸 카메라 올리기(FlyCell) 끔·켬 견줌: 진짜 무대에서 적 하나씩 영웅 네 쪽에 세우고 "크게 날리기"를 건다.
 ## 칸 네 변에 닿은 화소 (truth/edge.csv, 0 = 안 잘림) + 칸 위까지 다 들어오게 오린 화면 (<적>_<off|on>_<쪽>_<칸>.png, cell_ = 3D 칸 그대로).
 ## capture.yml: script=res://tools/shots/fly_cell_shot.gd args="{OUT} <적+적…> <무대> <영웅>" fixed_fps=60 resolution=1080x1920
 ## 틀 시간: args="{OUT} <적+적+적> <무대> <영웅> time" → 셋이 한 틀에 함께 뜰 때 틀마다 걸린 ms (truth/time.csv)
@@ -62,28 +62,29 @@ func _look(out: String, ids: PackedStringArray) -> void:
 				var e := _spawn(id, Vector2.RIGHT.rotated(side * TAU / 4.0) * FAR)
 				var rig := EnemySprite3D.rig_of(e)
 				var d: Live3DHeroData = rig.data
-				var full := d.fly_view
-				d.fly_view = full if mode == "on" else 0.0
+				var full := d.fly_raise
+				d.fly_raise = full if mode == "on" else 0.0
 				for i in 30:
 					await process_frame
 				_push([e])
 				for n in 30:
 					await process_frame
 					await RenderingServer.frame_post_draw
-					if n % 3 != 0:
+					if n % 3 != 0 and n < 18:
 						continue
 					rows.append("%s,%s,%d,%d,%s,%d" % [id, mode, side, n, rig.body_anim(), _edge(rig.texture().get_image())])
-					if n % 6 == 0:
+					if n in [0, 12, 21]:
 						var tag := "%s_%s_%d_%02d.png" % [id, mode, side, n]
 						_crop(e).save_png(out + "/" + tag)
-						rig.texture().get_image().save_png(out + "/cell_" + tag)
-				d.fly_view = full
+						if side % 2 == 0:
+							rig.texture().get_image().save_png(out + "/cell_" + tag)
+				d.fly_raise = full
 				e.queue_free()
 				await process_frame
 	_write(out + "/truth/edge.csv", rows)
 
 
-## 끔·켬을 번갈아: 셋을 한 틀에 날리고 그 뒤 WATCH 틀의 걸린 시간 (칸이 넓어지는 틀과 되돌아오는 틀이 다 든다).
+## 끔·켬을 번갈아: 셋을 한 틀에 날리고 그 뒤 WATCH 틀의 걸린 시간 (카메라가 오르는 틀과 되돌아오는 틀이 다 든다).
 func _time(out: String, ids: PackedStringArray) -> void:
 	var foes: Array[Enemy] = []
 	var wide := {}
@@ -91,12 +92,12 @@ func _time(out: String, ids: PackedStringArray) -> void:
 		var e := _spawn(ids[i], Vector2.RIGHT.rotated(i * TAU / ids.size()) * FAR)
 		foes.append(e)
 		var d: Live3DHeroData = EnemySprite3D.rig_of(e).data
-		wide[d] = d.fly_view
+		wide[d] = d.fly_raise
 	var rows := PackedStringArray(["trial,mode,frame,ms,flying,wide"])
 	for t in TRIALS:
 		var on := t % 2 == 1
 		for d: Live3DHeroData in wide:
-			d.fly_view = wide[d] if on else 0.0
+			d.fly_raise = wide[d] if on else 0.0
 		for i in foes.size():
 			foes[i].attack.cancel()
 			foes[i].attack.hold(9999.0)
@@ -109,14 +110,14 @@ func _time(out: String, ids: PackedStringArray) -> void:
 			await process_frame
 			var now := Time.get_ticks_usec()
 			var flying := foes.filter(func(e: Enemy) -> bool: return EnemySprite3D.rig_of(e).body_anim() == FlyCell.KEY).size()
-			var broad := foes.filter(func(e: Enemy) -> bool: return e.has_meta(FlyCell.UNTIL)).size()
+			var broad := foes.filter(func(e: Enemy) -> bool: return e.has_meta(FlyCell.UP)).size()
 			rows.append("%d,%s,%d,%.3f,%d,%d" % [t, "on" if on else "off", n, (now - was) / 1000.0, flying, broad])
 			was = now
 	var e0 := foes[0]
 	var rig := EnemySprite3D.rig_of(e0)
 	var at := Time.get_ticks_usec()
 	for i in 100:
-		FlyCell.fit(e0, rig, 1.8 if i % 2 == 0 else rig.data.room)
+		FlyCell.fit(e0, rig, 1.0 if i % 2 == 0 else 0.0)
 	print("[fly] fit 한 번 %.3fms (CPU만, 그리기 빼고)" % ((Time.get_ticks_usec() - at) / 100000.0))
 	_write(out + "/truth/time.csv", rows)
 
