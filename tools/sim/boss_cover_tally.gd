@@ -192,7 +192,7 @@ func _note(boss: Enemy, m: Enemy, half: Vector2, rects: Dictionary, dt: float) -
 		how = "m_hit"
 	elif m.has_meta(BossEscortWalk.BESIDE) and EnemyAttack.now_sec() < float((m.get_meta(BossEscortWalk.BESIDE) as Array)[2]):
 		how = "m_beside"
-	elif CommanderEngage.holder() == me:
+	elif CommanderEngage.has_ticket(m):
 		how = "m_ticket"
 	elif CommanderFormation._slots.has(me):
 		how = "m_slot"

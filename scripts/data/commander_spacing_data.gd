@@ -96,6 +96,8 @@ extends Resource
 @export var rank_early_max: float = 1.6
 @export var rank_stay: bool = true
 @export var rank_give_up: float = 1.0
+## 붙기 표를 쥐고도 못 치고 놓은 적장은 이만큼 (초) 뒤에 다시 받는다 (친 뒤에는 engage_rest 그대로).
+@export var rank_retry: float = 0.3
 ## 떠돌이 졸병: 큰 몸이 이만큼 (초) 안에 치면 그려진 몸 타원의 clear_k배 밖으로 비킨다.
 @export var clear_lead: float = 0.6
 @export var clear_k: float = 0.8

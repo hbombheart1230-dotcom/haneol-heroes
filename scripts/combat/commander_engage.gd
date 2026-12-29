@@ -9,10 +9,9 @@ extends RefCounted
 ## 영웅이 먼저 붙으면 (기술 쉬는 중) 맞고 서 있지 않고 한 걸음 물러난다 (_back). 평타는 표(CommanderBasic)에 줄이 있는 적장만 (12-22, 12-21 '기술만'은 풀림).
 ## 맞아 멈춤(개별 히트스톱) 동안에도 쉬는 시계는 간다 (tick_frozen): 칼 안 시간의 10~18%가 멈춤이었다 (12-21 탐침).
 
-## 표를 쥔 적 (instance id, 0 = 비었음)·받은 시각·받을 때의 예고 번호.
-static var _holder: int = 0
-static var _since: float = -INF
-static var _serial: int = -1
+## 표 [쥔 적 (instance id, 0 = 비었음), 받은 시각, 받을 때의 예고 번호]. 둘째 표는 대장전 대형의 대장 것 (37): 표가 하나면 대장이 쥔 동안
+## 정예가 자리에 서 있기만 해 덜 쳤다. 예고가 겹치는 것은 CommanderTurn·TellTurn이, 몸이 겹치는 것은 BossRanks가 막는다.
+static var _tickets: Array = [[0, -INF, -1], [0, -INF, -1]]
 ## 적별: 다시 표를 받을 수 있는 시각 · 도는 쪽.
 const REST := &"engage_rest_until"
 const SIDE := &"engage_side"
@@ -24,9 +23,7 @@ static var counts := {}
 
 
 static func reset() -> void:
-	_holder = 0
-	_since = -INF
-	_serial = -1
+	_tickets = [[0, -INF, -1], [0, -INF, -1]]
 	counts.clear()
 	CommanderFormation.reset()
 
@@ -36,7 +33,20 @@ static func _count(k: String) -> void:
 
 
 static func holder() -> int:
-	return _holder
+	return _tickets[1][0] if _tickets[1][0] != 0 else _tickets[0][0]
+
+
+## 이 적이 표를 쥐고 있나.
+static func has_ticket(e: Enemy) -> bool:
+	return _tickets.any(func(t: Array) -> bool: return t[0] == e.get_instance_id())
+
+
+static func _ranks() -> bool:
+	return BossRanks.on(CommanderFormation.members)
+
+
+static func _ticket(e: Enemy) -> Array:
+	return _tickets[int(e.data.is_boss and _ranks())]
 
 
 ## 이 적의 걸음을 붙기 차례가 맡나: 칼로 치는 적장이고 다른 특별한 걸음 중이 아님.
@@ -57,15 +67,17 @@ static func keeps_row(e: Enemy) -> bool:
 
 ## 표 놓기 (기절·조용함·죽음, CommanderMovesActs.drop_all).
 static func drop(e: Enemy) -> void:
-	if _holder == e.get_instance_id():
-		_holder = 0
+	for t: Array in _tickets:
+		if t[0] == e.get_instance_id():
+			t[0] = 0
 
 
 ## CommanderMovesActs.tick 끝 (다른 행동이 걸음을 안 바꿨을 때). chase를 바꿔 돌려준다.
 static func steer(e: Enemy, p: Player, d: CommanderMovesData, chase: Vector2, now: float) -> Vector2:
 	var pair := BossEscortWalk.velocity_of(e)  # 대장과 호위가 나란히 서고 비켜서는 걸음이 대형·붙기 차례보다 먼저 (33)
 	if pair != Vector2.INF:
-		if _holder == e.get_instance_id() and e.attack.windup_serial != _serial:
+		var had := _ticket(e)
+		if had[0] == e.get_instance_id() and e.attack.windup_serial != had[2]:
 			_release(e, now, d, "strike")
 		drop(e)
 		return pair
@@ -79,18 +91,19 @@ static func steer(e: Enemy, p: Player, d: CommanderMovesData, chase: Vector2, no
 		drop(e)
 		return chase
 	var me := e.get_instance_id()
-	if _holder == me:
-		if a.windup_serial != _serial:
+	var t := _ticket(e)
+	if t[0] == me:
+		if a.windup_serial != t[2]:
 			_release(e, now, d, "strike")  # 쳤다 → 빠진다
-		elif now - _since > d.engage_max:
+		elif now - t[1] > d.engage_max + (d.stale_extra if RanksStrike.pressing(e) else 0.0):  # 곧장 들어가는 중이면 조금 더
 			_release(e, now, d, "timeout")  # 못 닿음 (영웅이 내닫아 멀어짐 등)
 		else:
 			return BossRanks.go_in(e, p, chase, CommanderMovesActs.own_speed(e))  # 들어간다 (대장전은 제 자리의 각으로)
-	var ready := a.state == EnemyAttack.State.READY and (a.cooldown_left() <= d.engage_lead or (BossRanks.on(CommanderFormation.members) and RanksStrike.leaves(e, p, CommanderMovesActs.own_speed(e)))) and now >= float(e.get_meta(REST, -INF))
+	var ready := a.state == EnemyAttack.State.READY and (a.cooldown_left() <= d.engage_lead or (_ranks() and RanksStrike.leaves(e, p, CommanderMovesActs.own_speed(e)))) and now >= float(e.get_meta(REST, -INF))
 	if ready and _can_take(e, now, d):
-		_holder = me
-		_since = now
-		_serial = a.windup_serial
+		t[0] = me
+		t[1] = now
+		t[2] = a.windup_serial
 		_count("grant")
 		return BossRanks.go_in(e, p, chase, CommanderMovesActs.own_speed(e))
 	var back := _back(e, p, d, now)
@@ -134,18 +147,19 @@ static func tick_frozen(e: Enemy, delta: float) -> void:
 
 
 static func _release(e: Enemy, now: float, d: CommanderMovesData, why: String) -> void:
-	_holder = 0
-	e.set_meta(REST, now + d.engage_rest)
+	_ticket(e)[0] = 0
+	e.set_meta(REST, now + (d.engage_rest if why == "strike" or not _ranks() else CommanderSpacing.data().rank_retry))  # 대장전: 자리에 못 닿아 놓은 것은 금방 다시
 	_count(why)
 
 
 ## 표가 비었나 (쥔 적이 사라졌거나 오래 쥐고 있으면 빈 것으로). 대장은 정예·중장에게서 뺏는다.
 static func _can_take(e: Enemy, now: float, d: CommanderMovesData) -> bool:
-	if _holder == 0:
+	var t := _ticket(e)
+	if t[0] == 0:
 		return true
-	var h := instance_from_id(_holder) as Enemy
-	if h == null or not is_instance_valid(h) or (h.health != null and h.health.is_dead()) or now - _since > d.engage_max + d.stale_extra:
-		_holder = 0
+	var h := instance_from_id(t[0]) as Enemy
+	if h == null or not is_instance_valid(h) or (h.health != null and h.health.is_dead()) or now - t[1] > d.engage_max + d.stale_extra:
+		t[0] = 0
 		return true
 	if e.data.is_boss and not h.data.is_boss:
 		return true

@@ -160,4 +160,4 @@ func _doing(e: Enemy, p: Player) -> String:
 	if off.x > 330.0 or off.y > 587.0:
 		return "_off"
 	var m: Array = e.get_meta(RanksStrike.GOING, [])
-	return "_none" if m.size() > 1 and m[1] == Vector2.INF else ("_far" if CommanderEngage.holder() == e.get_instance_id() or not CommanderSpacing.spaces(e) else "_wait")
+	return "_none" if m.size() > 1 and m[1] == Vector2.INF else ("_far" if CommanderEngage.has_ticket(e) or not CommanderSpacing.spaces(e) else "_wait")

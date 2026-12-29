@@ -34,7 +34,7 @@ static func press(e: Enemy, p: Node2D) -> bool:
 		e.remove_meta(LATE)
 		return false
 	var m: Array = e.get_meta(LATE, [now, now])
-	if now < float(m[1]) or now - float(m[1]) > 0.3:
+	if now < float(m[1]) or now - float(m[1]) > 0.6:  # 표를 놓았다 다시 받는 사이 (rank_retry)는 이어 센다
 		m = [now, now]
 	m[1] = now
 	e.set_meta(LATE, m)
