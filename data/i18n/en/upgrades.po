@@ -25,7 +25,7 @@ msgid "땅이 길게 갈라진다"
 msgstr "Long cracks strike foes"
 
 msgid "솟던 땅이 멈추지 않고\n앞과 옆으로 길게 갈라진다"
-msgstr "The heave runs on, splitting\nlong cracks ahead and aside"
+msgstr "The heave runs on, splitting\nlong cracks ahead and to the sides"
 
 msgid "정복자의 일격 · 번지는 땅"
 msgstr "Conqueror's Blow · Rolling Earth"
@@ -1139,13 +1139,13 @@ msgid "적을 화폭 안에 굳혀\n1초 더 가둔다"
 msgstr "Foes in the scroll are held fast\nfor 1s longer"
 
 msgid "매화 · 꽃잎 튐"
-msgstr "Plum · Leaping Petals"
+msgstr "Plum · Petal Hop"
 
 msgid "맞은 적에게서 꽃잎 둘이 튀어\n옆 적을 친다"
 msgstr "Two petals leap from each foe hit\nand strike others nearby"
 
 msgid "해시계 · 남는 그늘"
-msgstr "Sundial · Lingering Shade"
+msgstr "Sundial · Lingering Shadow"
 
 msgid "바늘이 쓸고 간 그늘이 2.5초 남아\n들어온 적도 느려진다"
 msgstr "Its shadow lingers for 2.5s,\nslowing foes who step in"
@@ -1427,10 +1427,10 @@ msgid "한 번 더 긋는다"
 msgstr "Drawn once more"
 
 msgid "해시계 그늘이 남는다"
-msgstr "Sundial shade lingers"
+msgstr "Sundial shadow lingers"
 
 msgid "그늘이 남는다"
-msgstr "The shade lingers"
+msgstr "The shadow lingers"
 
 msgid "한 마리 더"
 msgstr "1 more insect"
@@ -1559,7 +1559,7 @@ msgid "긴 칼바람"
 msgstr "Long Gale"
 
 msgid "앞으로 검기"
-msgstr "Blades ahead"
+msgstr "Sword waves ahead"
 
 msgid "모두 한 적만 문다"
 msgstr "All bite the same foe"
@@ -1613,7 +1613,7 @@ msgid "꽃잎이 가장 센 적 위로 모여\n한꺼번에 쏟아진다"
 msgstr "Petals gather over the strongest foe\nand pour down like rain"
 
 msgid "꽃잎이 센 적에게 쏟아진다"
-msgstr "Petals pour on the strongest"
+msgstr "Petals pour on one foe"
 
 msgid "피어난 그림"
 msgstr "Scroll Bloom"
@@ -1639,7 +1639,7 @@ msgstr "Meteor · Star Shower"
 
 #: data/upgrades/sejong_major.tres
 msgid "작은 별이 사방에 쏟아진다"
-msgstr "Small stars pour out all around"
+msgstr "Small stars pour outward"
 
 #: data/upgrades/sejong_major.tres
 msgid "유성이 떨어진 자리에서 바깥으로\n작은 별이 쏟아져 졸병을 쓸어 낸다"
@@ -1647,7 +1647,7 @@ msgstr "Small stars pour outward from the impact\nand sweep grunts away"
 
 #: data/upgrades/sejong_major.tres
 msgid "유성 · 꽂히는 별"
-msgstr "Meteor · Pinning Stars"
+msgstr "Meteor · Plunging Star"
 
 #: data/upgrades/sejong_major.tres
 msgid "별 셋이 큰 유성이 된다"
@@ -1683,27 +1683,27 @@ msgstr "Light from each star gathers\nand strikes the strongest foe"
 
 #: data/upgrades/sejong_major.tres
 msgid "해시계 · 도는 그늘"
-msgstr "Sundial · Sweeping Shade"
+msgstr "Sundial · Sweeping Shadow"
 
 #: data/upgrades/sejong_major.tres
 msgid "그늘이 한 바퀴 돌며 친다"
-msgstr "A shade spins and strikes"
+msgstr "The shadow sweeps around"
 
 #: data/upgrades/sejong_major.tres
 msgid "바늘의 긴 그늘이 한 바퀴 돌며\n닿은 졸병을 치고 늦춘다"
-msgstr "The hand casts a long shade that sweeps round,\nhitting and slowing grunts"
+msgstr "The long shadow sweeps round,\nhitting and slowing grunts"
 
 #: data/upgrades/sejong_major.tres
 msgid "해시계 · 멎은 바늘"
-msgstr "Sundial · Stopped Hand"
+msgstr "Sundial · Stopped Needle"
 
 #: data/upgrades/sejong_major.tres
 msgid "바늘이 센 적에게 꽂힌다"
-msgstr "The hand stabs one foe"
+msgstr "The needle stabs one foe"
 
 #: data/upgrades/sejong_major.tres
 msgid "바늘이 멎었다가 가장 센 적에게 꽂힌다\n둘레 졸병은 잠깐 멈춘다"
-msgstr "The hand stops, then stabs the strongest foe\nNearby grunts freeze for a moment"
+msgstr "The needle stops, then stabs the strongest foe\nNearby grunts freeze for a moment"
 
 #: data/upgrades/sejong_major.tres
 msgid "정오의 별"
@@ -1715,7 +1715,7 @@ msgstr "A star hits shaded foes"
 
 #: data/upgrades/sejong_major.tres
 msgid "해시계 바늘이 정오에 서면\n그늘에 든 가장 센 적에게 유성이 떨어진다"
-msgstr "When the sundial strikes noon,\na meteor falls on the strongest foe in its shade"
+msgstr "When the sundial strikes noon,\na meteor falls on the strongest foe in its shadow"
 
 #: data/upgrades/sejong_major.tres
 msgid "별이 된 글자"
@@ -1823,7 +1823,7 @@ msgstr "Using Tide Strike sends Blade Gale out once more"
 
 #: data/upgrades/yi_sun_sin_major.tres
 msgid "반격이 들어가면 그 자리에서 해룡참이 솟아 둘레를 휘감는다"
-msgstr "When a counter lands, Dragon Cleave rises there and coils around"
+msgstr "When a Counter lands, Dragon Cleave rises there and coils around"
 
 msgid "벼락 길"
 msgstr "Thunder Road"
