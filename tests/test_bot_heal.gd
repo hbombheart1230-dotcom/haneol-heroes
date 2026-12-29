@@ -252,6 +252,7 @@ func test_panel_is_the_balanced_eight() -> void:
 func test_the_ear_hears_only_what_the_game_plays() -> void:
 	var keep := BotHands.P
 	BotHands.P = BotProfile.of("human").duplicate()
+	BotHands.P.merge({"pose_react": 0.3})
 	BotHands.P["ear"] = 1.0
 	for id in ["waegun_captain", "boss_general"]:  # 정예, 대장 (졸병은 종류 없는 소리라 원래 못 듣는다)
 		for level in 3:
