@@ -112,7 +112,7 @@ func paint(shade: SetPieceBatch, u: float, burst: float, o: Vector2, now: Vector
 		shade.quad(foot + Vector2(0, 1), Vector2(sz.x * 0.8, maxf(tall * 0.24, 22.0)), 0.0, Color(d.ground_color, d.ground_color.a * a))
 		shade.quad(foot + Vector2(sz.x * 0.06, 0), Vector2(sz.x * 0.66, maxf(tall * 0.13, 12.0)), 0.0, Color(d.ground_color, d.ground_color.a * a))
 		var c := foot + Vector2(0, _look.sink[n] * tall) + Vector2(0, -sz.y * grow * 0.5).rotated(ang)
-		_batches[n].quad(c, sz * Vector2(1.0, grow), ang, Color(_look.tint, _look.tint.a * a), own > 0.5)
+		_batches[n].quad(c, sz * Vector2(1.0, grow), ang, Color(_look.tint, _look.tint.a * a), _look.mirror and own > 0.5)
 
 
 ## 화면이 움직여 안쪽으로 들어온 만큼 옅어진다 (싸움터 한가운데 서 있지 않게). x = 지금 화면 왼쪽 끝에서의 거리.
