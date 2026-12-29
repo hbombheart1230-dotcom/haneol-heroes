@@ -18,7 +18,7 @@ func test_live_riders_use_mounted_model_and_horse_clips() -> void:
 	var hc: Dictionary = _job("fg_rider")["live3d_horse"]
 	for id in LIVE:
 		var d := load("res://data/live3d/%s.tres" % id) as Live3DHeroData
-		assert_str(d.model_path).is_equal("res://assets/live3d/yodong_rider_horse/model.scn")
+		assert_str(d.model_path).is_equal("res://assets/live3d/yodong_rider_horse/%s" % ("ghost.tscn" if id == "gu_yan_rider" else "model.scn"))
 		for c: Dictionary in d.clips:
 			var a := load(String(c["file"])) as Animation
 			assert_str(String(c["file"]).get_file()).override_failure_message("%s %s" % [id, c["key"]]).starts_with("horse_")

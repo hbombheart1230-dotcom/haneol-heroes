@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
 ; 요동(402) 모용희 '선비 기병 부르기': 거란 기마(manchuria_ring_rider) 수치 그대로, 그림만 후연 돌격 기병 시트(졸병 크기). (전장 명단 점검 ①, 12-08). 원본 manchuria_ring_rider.tres 수치를 고치면 이것도 같이.
 
+[ext_resource type="Resource" path="res://data/enemies/tone/rider_ring.tres" id="tone_rider"]
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
 [ext_resource type="Resource" path="res://data/enemies/feel/gallop_behaviour.tres" id="gallop_beh"]
@@ -42,7 +43,8 @@ sprite_offset = Vector2(0, -44.94)
 rim_color = Color(1, 0.72, 0.3, 0.9)
 rim_width = 3.0
 body_lift = 0.0
-body_contrast = 1.2
+body_contrast = 1.05
+tone = ExtResource("tone_rider")
 ghost_color = Color(0.78, 0.48, 0.7, 0.5)
 ghost_fire_scale = 1.0
 sat_override = 1.62
