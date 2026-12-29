@@ -10,7 +10,8 @@ extends SetPieceSceneData
 @export var cuts: Array[PackedVector2Array] = []  ## 칸마다 말뚝 사이를 가르는 금 (x = 칸 맨 위에서, y = 땅에서의 가로 몫): 말뚝이 저마다 솟는다
 @export var stagger: float = 0.035  ## 말뚝마다 어긋나 솟는 시간
 @export var crack: float = 0.09  ## 땅이 먼저 갈라져 부푸는 시간
-@export var shade: Vector3 = Vector3(1.12, 0.34, 0.6)  ## 밑동 그림자: 폭·높이 (토막의 몫), 진하기
+@export var shade: Vector3 = Vector3(1.0, 0.21, 0.6)  ## 밑동 그림자: 폭·높이 (토막의 몫), 진하기
+@export var shade_at: Vector2 = Vector2(6.0, -9.0)  ## 그림자 가운데: 흙 밑으로 처지지 않고 빛 반대쪽(오른쪽)으로 조금 (12-29)
 @export var low_cell: int = 4  ## 말뚝 셋짜리 낮은 토막 (뒤에서 받치는 군사 앞, 줄에서 떨어진 졸병 밑)
 @export var low_size: float = 1.25  ## 낮은 토막을 이만큼 키워 다른 토막과 말뚝 굵기·키를 맞춘다
 @export var prop_room: Vector2 = Vector2(58, 96)  ## 큰 소품(부서진 배 등) 그림에 걸치면 안 세운다: 토막의 반폭과 키 (px). 소품 밑동보다 앞이면 선다
