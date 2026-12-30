@@ -11,6 +11,7 @@ const UP := 0.1
 const WAIT := 0.04   ## 먼 끝이 이만큼 늦게 (초)
 const DEEP := 78.0   ## 흙 단면의 가장 두꺼운 데 (px)
 const RIM := 0.55    ## 바닥에 놓인 것이 이보다 바깥이면 (맞는 끝의 몫) 그 둘레는 안 들린다. 안쪽 것은 잠깐 덮인다: 피하면 덩이가 깊이 패여 통째로 안 읽힌다
+const RAGGED := Vector2(0.86, 0.95)  ## 둘레가 드나드는 데 (맞는 끝의 몫): 판정의 원에 가깝게, 매끈한 원은 아니게
 const NOTCH := 58.0  ## 둘레가 이보다 얕게 패였으면 메우고, 이보다 (BLUNT) 무디게 꺾인 모서리는 편다 (px)
 const BLUNT := 6.0
 const HALO := 54.0   ## 덩이 둘레에 번지는 그늘의 폭 (px): 윗면이 둘레 땅과 같은 색이라 이것으로 뜬 것이 읽힌다
@@ -38,10 +39,10 @@ func look() -> bool:
 		return false
 	var id: Vector2i = _todo.pop_back()
 	var p := Piece.new()
-	for v: Array in _cells.cell(id):
+	for v: Array in _cell(id):
 		p.shape.append(v[0])
 		p.at += v[0]
-	if p.shape.size() > 2 and Array(p.shape).all(func(v: Vector2) -> bool: return v.length() <= reach * 0.985):
+	if p.shape.size() > 2:
 		p.at /= p.shape.size()
 		p.odd = sin(p.at.x * 0.37 + p.at.y * 0.61)
 		pieces.append(p)
@@ -50,13 +51,21 @@ func look() -> bool:
 	return true
 
 
+## 칸의 둘레: 땅 끝에 걸친 칸은 그 끝에서 뜯긴다 (통째로 빼면 판정보다 네댓 걸음 안쪽만 들려, 안 들린 땅 위의 적이 맞았다).
+func _cell(id: Vector2i) -> Array:
+	return _cells.cell(id).map(func(v: Array) -> Array:
+		var at: Vector2 = v[0]
+		var a := at.angle() + _cells._seed * TAU
+		return [at.limit_length(reach * lerpf(RAGGED.x, RAGGED.y, 0.5 + 0.3 * sin(a * 5.0) + 0.2 * sin(a * 11.0 + 2.0))), v[1]])
+
+
 ## 조각 하나의 윗면.
 func weave() -> bool:
 	if _order.is_empty():
 		return false
 	var p: Piece = _order.pop_back()
 	var id: Vector2i = _of.find_key(p)
-	var cell := _cells.cell(id)
+	var cell := _cell(id)
 	var s: Slab = _body
 	var start := s.idx.size()
 	_next[id] = cell.map(func(v: Array) -> Vector2i: return v[1])
@@ -84,7 +93,7 @@ func bake(things: Array[Rect2] = []) -> void:
 		return
 	var poly := {}
 	for id: Vector2i in kept:
-		poly[id] = _cells.cell(id)
+		poly[id] = _cell(id)
 	shape = facets(GwQuakeCells.outline(poly))
 	if shape.size() < 3:
 		return

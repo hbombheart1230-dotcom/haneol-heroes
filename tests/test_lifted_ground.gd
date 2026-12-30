@@ -141,3 +141,25 @@ func test_the_ground_things_are_found() -> void:
 	GroundThings._hazard(fire, out)
 	assert_int(out.size()).is_equal(fire.grid.burning)
 	assert_int(out.size()).is_greater(0)
+
+
+## 무너지는 땅: 들리는 둘레가 치는 둘레(원 250, 친 자리에서 REACH 안)와 15% 안에서 맞는다 — 안 들린 땅 위의 적이 맞지 않게 (메인 12-30).
+func test_the_slab_is_as_wide_as_the_hit() -> void:
+	const JUDGED := 250.0
+	for hit: Vector2 in [Vector2(-110, 40), Vector2.ZERO, Vector2(0, 200)]:
+		var off := 0
+		for s in 4:
+			var slab := GwLiftSlab.new(JUDGED + 20.0, 0.13 + 0.23 * s)
+			slab.aim(hit, BrokenGround.plan(JUDGED, hit))
+			while slab.step():
+				pass
+			slab.bake()
+			for i in 24:
+				var way := Vector2.from_angle(TAU * i / 24.0)
+				var want := JUDGED
+				while (way * want).distance_to(hit) > BrokenGround.REACH:
+					want -= 4.0
+				var inside := Geometry2D.is_point_in_polygon(way * want * 0.85, slab.shape)
+				var beyond := Geometry2D.is_point_in_polygon(way * want * 1.15, slab.shape)
+				off += int(not inside) + int(beyond)
+		assert_int(off).override_failure_message("친 자리 %s: 96곳 가운데 %d곳이 어긋난다" % [hit, off]).is_less_equal(4)
