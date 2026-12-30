@@ -56,6 +56,7 @@ class KeepRun extends SkillRun:
 			ground = GwQuakeGround.find(fx, m.at, m.reach + edge)
 			if ground:
 				ground.keep(float(m.until) - SynergyMark.now())
+				ground.pass_under(GroundThings.pictures(fx.get_parent()))
 				m.plan = GwLiftSlab.new(ground.reach, ground.mark)
 		elif m.has("plan"):
 			for i in 3:

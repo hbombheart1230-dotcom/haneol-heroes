@@ -48,6 +48,28 @@ static func _props(arena: Arena, out: Array[Rect2]) -> void:
 				out.append(_body(l.rect()))
 
 
+## 그림 한 장으로 놓인 것들 (납작한 것도): [그림, 네모 (세계 좌표), 그림자 진하기, 밑동, 아직 있나]. 들린 땅 위에 그대로 다시 그리는 데 쓴다 (GwSlabThings).
+static func pictures(main: Node) -> Array:
+	var out := []
+	var arena := main.get_node_or_null(^"Arena") as Arena if main else null
+	if arena and arena.props and arena.props.visible and arena.props.theme:
+		var t := arena.props.theme
+		for it in arena.props.items:
+			if int(it[1]) == 2:
+				var tex := t.prop_textures[int(it[3])]
+				out.append([tex, StageProps.picture_rect(it[0], tex.get_size() * float(it[2])), t.prop_shadow, it[0], Callable()])
+	if arena and arena.landmarks and arena.landmarks.visible:
+		for l in arena.landmarks.items:
+			if l and l.texture:
+				out.append([l.texture, l.rect(), l.shadow, l.position, Callable()])
+	var field := main.get_node_or_null(^"Breakables") as BreakableField if main else null
+	if field and field.data and field.data.texture:
+		var ts := field.data.texture.get_size()
+		for p in field.jars:
+			out.append([field.data.texture, StageProps.picture_rect(p, Vector2(ts.x / ts.y, 1.0) * field.data.display_height), 1.0, p, func() -> bool: return field.jars.has(p)])
+	return out
+
+
 ## 그림 둘레의 빈 데를 뺀 몸통.
 static func _body(r: Rect2) -> Rect2:
 	return r.grow_individual(-r.size.x * 0.18, -r.size.y * 0.18, -r.size.x * 0.18, -r.size.y * 0.1)

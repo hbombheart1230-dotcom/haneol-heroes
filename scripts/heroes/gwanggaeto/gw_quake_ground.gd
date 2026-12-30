@@ -27,6 +27,8 @@ var _lean_at := -1.0  # 판이 한 곳(옥새)으로 기울기 시작한 때
 var _lean_time := 0.0
 var _lean_hard := 1.0
 var _keep := 0.0  # 짝패 무너지는 땅: 뇌진격을 기다리며 남는 시간 (다시 울려도 그대로)
+var _over: Array = []  # 금이 밑으로 지나는 물건 [그림, 네모 (세계 좌표), …, 아직 있나]
+var _over_n := -1
 var _stay := 0.0  # 솟는 동안 더 버티는 시간 (그만둬도 남아서 천천히 걷힌다)
 
 
@@ -108,6 +110,31 @@ func linger(sec: float) -> void:
 	_show()
 
 
+## 이 물건들(GroundThings.pictures) 위로는 금을 긋지 않는다: 걸친 것 가운데 큰 넷. 물건을 덧그리지 않으니 층도 그리는 수도 그대로 (메인 12-30, 노량 큰북).
+func pass_under(things: Array) -> void:
+	_over = things.filter(func(p: Array) -> bool:
+		var r := p[1] as Rect2
+		return center.distance_to(center.clamp(r.position, r.end)) < reach)
+	_over.sort_custom(func(a: Array, b: Array) -> bool: return (a[1] as Rect2).get_area() > (b[1] as Rect2).get_area())
+	_over_n = -1
+	_pass()
+
+
+## 깨진 단지는 뺀다. 달라졌을 때만 셰이더에 넘긴다.
+func _pass() -> void:
+	_over = _over.filter(func(p: Array) -> bool: return not (p[4] as Callable).is_valid() or p[4].call())
+	if _over.size() == _over_n:
+		return
+	_over_n = _over.size()
+	var m := material as ShaderMaterial
+	var boxes := PackedVector4Array()
+	for i in 4:
+		var r := _over[i][1] as Rect2 if i < _over_n else Rect2()
+		boxes.append(Vector4(r.position.x - center.x, r.position.y - center.y, r.size.x, r.size.y))
+		m.set_shader_parameter("over_" + "abcd"[i], _over[i][0] if i < _over_n else null)
+	m.set_shader_parameter("over_box", boxes)
+
+
 ## 기다림이 끝났다: 지금부터 보통처럼 걷힌다.
 func release() -> void:
 	if _keep > 0.0:
@@ -171,6 +198,8 @@ func _process(delta: float) -> void:
 	if _since >= LIFE + maxf(_stay, _keep):  # 쾅이 안 와도 (구역 넘기) 옅어지며 사라진다
 		queue_free()
 		return
+	if _over_n > 0:
+		_pass()
 	_show()
 
 

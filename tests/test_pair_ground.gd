@@ -111,9 +111,11 @@ func test_nothing_without_cracked_ground_and_once_per_ground() -> void:
 	_cast(rb, &"counter", runs)
 	await _run(runs, 60)
 	assert_int(_art(GwQuakeGround).size()).is_equal(1)
+	assert_int((_art(GwQuakeGround)[0] as GwQuakeGround)._over_n).is_equal(0)  # 둘레의 물건을 찾아 보았다 (여기는 없다)
 	_cast(rb, &"tap", runs)
 	await _run(runs, 20)
 	assert_int(_art(GwLiftedGround).size()).is_equal(1)  # 부른 땅에 그림이 있다
+	assert_object((_art(GwLiftedGround)[0] as Node).get_child(-1)).is_instanceof(GwSlabThings)  # 못 피한 물건은 땅 그물 위에
 	assert_dict(SynergyBrokenGround.mark(player)).is_empty()
 	await _run(runs, 90)
 	assert_int(_art(GwLiftedGround).size()).is_equal(0)
