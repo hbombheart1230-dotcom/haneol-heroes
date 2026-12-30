@@ -17,7 +17,7 @@ extends Resource
 @export var charge_time_by_level: PackedFloat32Array = PackedFloat32Array()
 @export var follow_gap_by_level: PackedFloat32Array = PackedFloat32Array()
 @export var recovery_by_level: PackedFloat32Array = PackedFloat32Array()
-## 그 난이도의 예고 · 숨었다 떨어지기의 굳은 뒤 (초, 배율이 아님). 비었거나 0이면 그대로, 원래보다 짧아지지 않는다.
+## 그 난이도의 예고 · 숨었다 떨어지기의 굳은 뒤 (초, 배율이 아님). 비었거나 0이면 그대로, 원래보다 짧아지지 않는다. 예고는 보통 칸도 읽는다 (39).
 @export var windup_by_level: PackedFloat32Array = PackedFloat32Array()
 @export var leap_lock_by_level: PackedFloat32Array = PackedFloat32Array()
 ## 막아 두기 벽 쌍을 이만큼 더 (경복궁 무게추). 동시 상한(path_wall_cap)도 그만큼 같이 오른다.
