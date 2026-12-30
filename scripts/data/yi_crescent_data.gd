@@ -104,6 +104,7 @@ extends Resource
 @export var top_end: float = -0.08  ## 넷째 장의 가장 먼 줄은 막타 뒤 이만큼까지 또렷하다
 @export var echo_thick: float = 1.0  ## 짝패가 부른 칼바람(물결 탄 칼바람)의 물결 높이 배: 0장 크기라 밝은 바닥에서 실처럼 가늘던 것 (39, 그림만)
 @export var echo_shade: float = 1.0  ## 그 물결의 밑 먹 그림자 진하기 배
+@export var echo_root: float = 0.0  ## 그 물결이 그어지는 동안 떠난 쪽에서 가늘게 모이는 몫 (YiBowStroke.cres_root)
 @export var spread_thick: float = 0.85  ## 번지는 바람: 물결 높이 배 (줄이 많아 이웃 줄끼리 붙지 않게 기본보다 덜 두껍다, 38)
 @export var wrap_half: PackedFloat32Array = PackedFloat32Array([130.0, 200.0, 270.0, 340.0])  ## 번지는 바람: 양옆까지 감는 앞 줄들의 반 폭 px (안에서 밖으로, YiStormRows.spread)
 @export var wrap_step: float = 4.0  ## 화면이 짧을 때 (옆으로 쏠 때) 그 뒤 줄들의 앞날 사이 px: 거의 그 자리에서 펴지며 양 끝이 벌어진다

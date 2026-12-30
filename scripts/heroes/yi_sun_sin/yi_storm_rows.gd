@@ -113,3 +113,17 @@ static func long_at(s: BladeStormSkill, l: YiCrescentData, center: Vector2, dir:
 	var turn := most * l.long_fan[j % l.long_fan.size()]
 	var side := dir.orthogonal() * -signf(turn) * l.long_from * 0.2
 	return [center + dir * l.long_from + side, center + dir.rotated(turn) * far, 1.0 if j % 2 == 0 else -1.0, th]
+
+
+## 짝패가 부른 칼바람 (물결 탄 칼바람, 39)의 물결: 0장 크기라 가늘던 것을 두껍고 진하게, 그어지는 동안 떠난 쪽은 붓끝처럼. 그림만.
+static func called(n: YiBowStroke, l: YiCrescentData) -> void:
+	n.cres_th *= l.echo_thick
+	n.cres_shade.a = minf(n.cres_shade.a * l.echo_shade, 1.0)
+	n.cres_root = l.echo_root
+
+
+## 그어진 몫 k인 획의 자리 u(0 = 떠난 쪽)에서 굵기의 몫. 그림의 가는 꼬리는 다 그어질 때쯤 나오므로, 그 전에는 떠난 쪽 root만큼을 가늘게 모은다.
+static func root_k(u: float, k: float, root: float) -> float:
+	if root <= 0.0 or k >= 1.0:
+		return 1.0
+	return lerpf(1.0, lerpf(0.06, 1.0, sin(minf(u / root, 1.0) * PI * 0.5)), minf((1.0 - k) * 4.0, 1.0))

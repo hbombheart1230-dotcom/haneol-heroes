@@ -40,6 +40,7 @@ var cres_mul := 1.0  ## 묵은 줄일수록 옅게 (잔 칼 줄: 새 줄 100% �
 var cres_ratio := 0.528  ## 반지름 / 현 (막타 3번: 285 / 540). 넓게 벌려도 휨의 비율은 그대로
 var cres_sin := 0.9  ## 가장 둥글 때 반각의 사인 (1 = 온전한 반원, 번지는 바람 38)
 var cres_tip := 0.0  ## 획 앞쪽 이 몫이 끝으로 갈수록 뾰족해진다 (긴 칼바람, 38)
+var cres_root := 0.0  ## 그어지는 동안 떠난 쪽 이 몫이 붓끝처럼 가늘어진다: 그림의 가는 꼬리가 아직 안 나와 뭉툭하게 끊겨 보이던 것 (39)
 var cres_thin := 0.0  ## 날아가며 얇아져 끝에서 남는 굵기 몫 (0 = 모양과 같은 비율로 커진다)
 var cres_grow := Vector2.ZERO  ## 날아가며 [처음 굵기 몫, 다 굵어지는 날아간 몫] (y 0 = 안 씀, 긴 칼바람 막타 38)
 var cres_chord := 550.0
@@ -275,7 +276,7 @@ func _draw_crescent(k: float, shade: bool, on: CanvasItem) -> void:
 		var p := u * k
 		var ang := (p * 2.0 - 1.0) * phi * side
 		var radial := dir * cos(ang) - ortho * sin(ang)
-		var tw := w * (1.0 - 0.85 * pow(clampf((u - 1.0 + cres_tip) / cres_tip, 0.0, 1.0), 1.6)) if cres_tip > 0.0 else w
+		var tw := w * YiStormRows.root_k(u, k, cres_root) * (1.0 - 0.85 * pow(clampf((u - 1.0 + cres_tip) / cres_tip, 0.0, 1.0), 1.6) if cres_tip > 0.0 else 1.0)
 		for j in ROWS:
 			var v := float(j) / (ROWS - 1)
 			var thr := 0.08 + 0.92 * (u * 0.8 + fposmod(sin(float(_seed + j * 7) * 12.9898) * 43758.5453, 1.0) * 0.2)  # 꼬리부터 결마다 다른 길이로 마른다
@@ -343,12 +344,12 @@ static func row(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, center
 	var rc := crescent_rc(0.0, chord)
 	var sag := chord * float(g[2]) if g.size() > 2 else rc * (1.0 - cos(asin(minf(chord * 0.5 / rc, 0.9))))
 	var sgn := 1.0 if YiCrescentFx.ltr(l, j, dir) else -1.0  # 긋는 쪽 = 칼끝 표 (side +1 = 몸 기준 왼→오)
-	var echo := ctx.has_meta(SynergyEcho.META_ECHO)  # 짝패가 부른 칼바람 (39)
 	YiCrescentFx._at(ctx, sw.peak_t(), t, func(_parent: Node, age: float) -> void:
-		var n := YiBowStroke.crescent(ctx, s, sw, mid, fwd, sgn, wave_px(s) * l.charge_thick[step] * (l.spread_thick if s.side_cuts > 0 else 1.0) * (l.echo_thick if echo else 1.0), chord, sag)
+		var n := YiBowStroke.crescent(ctx, s, sw, mid, fwd, sgn, wave_px(s) * l.charge_thick[step] * (l.spread_thick if s.side_cuts > 0 else 1.0), chord, sag)
 		if n == null:
 			return
-		n.cres_shade.a = minf(n.cres_shade.a * (l.echo_shade if echo else 1.0), 1.0)
+		if ctx.has_meta(SynergyEcho.META_ECHO):
+			YiStormRows.called(n, l)
 		n.cres_seed = 12 + j
 		n._t = age
 		if g.size() > 2:  # 번지는 바람: 처짐에 맞는 휨 (반원까지)
