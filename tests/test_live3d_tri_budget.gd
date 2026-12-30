@@ -4,8 +4,8 @@ extends GdUnitTestSuite
 ## 무늬가 뭉개지면 색을 점으로 옮기지 말고 그림을 다시 굽는다: rebake_prep.gd → rebake_albedo.py.
 
 const MOST := 50000
-## 사람과 말이 함께인 몸.
-const RIDER := {"fg_rider": 75000}
+## 사람과 말이 함께인 몸. 여진 기마 75000 → 76000: 손에 쥔 칼과 등의 활 소품(2742)이 더해져서 (12-30).
+const RIDER := {"fg_rider": 76000}
 ## 원래대로 둔 몸 (12-23): 줄이면 활 당길 때 활 안쪽 면에 어두운 줄이 남는다 (그림을 다시 구워도).
 const WAITING := {"yodong_archer": 153000}
 

@@ -16,9 +16,11 @@ func _initialize() -> void:
 		var d := load(Pack.data_path(job, n)) as Live3DHeroData
 		var model: Node = (load(d.model_path) as PackedScene).instantiate()
 		var hidden := 0
+		var folded := 0
 		for cfg: Dictionary in job["rigid"]:
 			if cfg.get("hide", false):
 				hidden += RigidWeapon.apply(model, cfg)
+				folded += _drop_folded(model, cfg["hide_point"])
 		var bones: Array = (job["prop"] as Array).map(func(p: Dictionary) -> String: return String(p["bone"]))
 		for att: BoneAttachment3D in model.find_children("*", "BoneAttachment3D", true, false):
 			if not bones.has(String(att.bone_name)):  # 다른 뼈로 옮긴 소품의 옛 자리 (12-30 활: 엉덩이 → 등)
@@ -31,7 +33,34 @@ func _initialize() -> void:
 			node.owner = model
 		var ps := PackedScene.new()
 		ps.pack(model)
-		print("SWAP %s hidden=%d props=%d save=%d" % [n, hidden, props, ResourceSaver.save(ps, d.model_path, ResourceSaver.FLAG_COMPRESS)])
+		print("SWAP %s hidden=%d folded=%d props=%d save=%d" % [n, hidden, folded, props, ResourceSaver.save(ps, d.model_path, ResourceSaver.FLAG_COMPRESS)])
 		model.free()
 		LevelClip.patch(root, d.model_path, d, job)
 	quit()
+
+
+## 거둔 것이 한 점으로 접힌 세모(안 보임)를 목록에서 뺀다. 뺀 세모 수.
+static func _drop_folded(model: Node, point: Array) -> int:
+	var at := Vector3(point[0], point[1], point[2])
+	var gone := 0
+	for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		var src := mi.mesh as ArrayMesh
+		if src == null or mi.skin == null:
+			continue
+		var out := ArrayMesh.new()
+		for s in src.get_surface_count():
+			var arr := src.surface_get_arrays(s)
+			var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+			var keep := PackedInt32Array()
+			for t in range(0, idx.size() - 2, 3):
+				if v[idx[t]].is_equal_approx(at) and v[idx[t + 1]].is_equal_approx(at) and v[idx[t + 2]].is_equal_approx(at):
+					gone += 1
+				else:
+					keep.append_array([idx[t], idx[t + 1], idx[t + 2]])
+			arr[Mesh.ARRAY_INDEX] = keep
+			var eight := (arr[Mesh.ARRAY_BONES] as PackedInt32Array).size() == v.size() * 8
+			out.add_surface_from_arrays(src.surface_get_primitive_type(s), arr, [], {}, Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS if eight else 0)
+			out.surface_set_material(s, src.surface_get_material(s))
+		mi.mesh = out
+	return gone
