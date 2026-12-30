@@ -263,8 +263,8 @@ func _process(_delta: float) -> void:
 		_piece_stall = 0
 	elif _piece_i < _pieces.size():
 		_piece_stall += 1
-	if _piece_i < _pieces.size() and _piece_stall < 5:
-		_left = maxi(_left, 2)  # 글 조각이 남았으면 다 그릴 때까지 산다 (시간 예산이라 몇 틀 걸릴지 모른다; 5틀 내내 못 그리면 그리기가 없는 곳이니 놓는다)
+	if _piece_i < _pieces.size() and (_piece_stall < 5 or DisplayServer.get_name() != "headless"):
+		_left = maxi(_left, 2)  # 글 조각이 남았으면 다 그릴 때까지 산다 (시간 예산이라 몇 틀 걸릴지 모른다). 그리기가 없는 헤드리스에서만 5틀 내내 못 그리면 놓는다 — 폰에서는 조각을 놓지 않는다
 	for c in get_children():  # 재질 갈래는 자기 물결부터 원래 프레임 수 + 한 번(비우기)만, 글 갈래(null)는 끝까지
 		if (c as CanvasItem).material == null or c.has_meta(&"from") or (_tick > _wave(c) and _tick <= _wave(c) + _full + 1):
 			(c as CanvasItem).queue_redraw()
