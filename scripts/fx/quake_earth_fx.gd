@@ -263,9 +263,9 @@ func _draw() -> void:
 		var pop := lerpf(data.slam_pop, 1.0, clampf(_t / 0.06, 0.0, 1.0))
 		var s := reach * data.slam_k * pop * (1.0 + (QuakeMany.LAST_SLAM * _many.grown(_t) if _many else 0.0)) * (1.0 + 0.22 * maxf(burst(front()), jolt()))  # 솟기 시작하며 가운데가 한 번 확 부푼다
 		draw_texture_rect(data.slam_tex, Rect2(-Vector2.ONE * s * 0.5, Vector2.ONE * s), false, Color(data.tint * tone, data.tint.a * (1.0 - shut_k)))
-	var run := 0.0  # 땅 가르기의 금이 자란 몫
+	var run := 0.0  # 땅 가르기의 앞줄이 자란 몫 (뒤의 짧은 줄은 먼저 다 자라니 빼고)
 	for p in _paths:
-		if p.has("from"):
+		if p.has("from") and float(p["slim"]) >= 1.0:
 			run = maxf(run, _share(p))
 	var s := BrushStrip.new()  # 갈래 띠 모두 한 묶음 (같은 그림·재질, 그리는 차례 그대로 → 그리기 호출 갈래 수 → 1, 12-20)
 	for p in _paths:
@@ -273,7 +273,8 @@ func _draw() -> void:
 		if k > 0.0 and (not lent or p.has("from")):
 			if p.has("from"):
 				var shown := _grown(p) * long
-				_strip(s, p["pts"], float(p["w"]) * slim * lerpf(1.0, float(p["slim"]), _share(p)), shown, shown, run, tint, p.has("thin_root"))  # 자랄수록 굵어진다
+				var own := _share(p)
+				_strip(s, p["pts"], float(p["w"]) * slim * lerpf(1.0, float(p["slim"]), own), shown, shown, own, tint, p.has("thin_root"))  # 자랄수록 굵어진다
 			else:
 				var thin := 1.0 - 0.6 * run
 				var back := thin * long  # 땅 가르기면 나머지 금은 짧게 물러난다

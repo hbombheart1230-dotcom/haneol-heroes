@@ -120,6 +120,7 @@ func test_cancel_stops_the_lines() -> void:
 ## 처음 그어진 큰 금이 그대로 자란다: 금이 늘지 않고, 그 끝이 줄 쪽 340에 닿는다.
 func test_the_same_cracks_grow() -> void:
 	var q := _q()
+	VfxRng.seed_for_test(7)
 	var fx := QuakeEarthFx.spawn(ctx, q.earth, Vector2.ZERO, q.reach() + q.ring_edge_px, 4, q.wide_k())
 	var count := fx._paths.size()
 	var run := EarthSplitRun.new(q, ctx, Vector2.ZERO, Vector2.ZERO, fx)
