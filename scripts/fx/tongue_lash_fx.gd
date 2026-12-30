@@ -4,10 +4,10 @@ extends BossSwallowView
 ## 혀·뻗는 때는 삼킴(BossSwallowView)과 같은 것. 거는 곳 = BossElementSet.tongues. 끌기·판정은 읽기만 한다.
 
 const LASH := &"tongue_lash"  # StrikeLift가 이 이름으로 찾아 막 위로 올린다
-const SLIM := 0.78  ## 삼킬 때보다 가늘게: 뿌리가 입보다 좁다
+const SLIM := 0.95  ## 삼킬 때보다 가늘게: 뿌리가 입보다 좁다
 const BLUNT := 0.6  ## 뭉툭한 끝 (삼킬 때 퍼지는 넓이의 몫)
 const LIP := 46.0  ## 뿌리가 입안 어둠에 잠긴 길이 (px)
-const BOW := 26.0  ## 휜 만큼 (px)
+const BOW := 44.0  ## 휜 만큼 (px): 늘 영웅이 선 띠 쪽으로
 const INSIDE := Vector2(0, -22)  ## 뿌리 자리: 삼킬 때(턱 끝)보다 위, 입 줄
 const SNATCH := 0.35  ## 끄는 시간의 이 몫 동안 띠 끝에서 영웅으로 되감긴다
 
@@ -33,7 +33,7 @@ static func strike(e: Enemy, d: EnemyAttackData) -> bool:
 	var v := MetaRef.live(e, LASH) as TongueLashFx
 	if v and v.phase == Phase.WAIT and v._serial == e.attack.windup_serial:
 		v._far = lane_end(e)
-		v._launch(v._far)
+		v._shoot(e, v._far)
 		v._tongue.tip = v._far
 		v._from_tip = v._far
 		var p := MetaRef.valid(e.target) as Player
@@ -56,6 +56,13 @@ static func owns(e: Enemy, d: EnemyAttackData) -> bool:
 static func lane_end(e: Enemy) -> Vector2:
 	var a := e.attack
 	return (a.aim_origin if a.aim_origin != Vector2.ZERO else e.global_position) + a.aim_dir * a.data.length
+
+
+## 입은 띠 가운데에서 비켜나 있다: 휜 배가 띠 쪽을 향해, 혀가 영웅 옆이 아니라 영웅 위를 지나게.
+func _shoot(e: Enemy, goal: Vector2) -> void:
+	_launch(goal)
+	var way := goal - _tongue.mouth
+	_tongue.hook = 1.0 if way.orthogonal().dot(e.global_position - _tongue.mouth) >= 0.0 else -1.0
 
 
 func mouth_now(e: Enemy) -> Vector2:
@@ -86,7 +93,7 @@ func _lash(e: Enemy, delta: float) -> void:
 		if left > SHOOT:
 			return
 		var goal := lane_end(e)
-		_launch(goal)
+		_shoot(e, goal)
 		var k := clampf(1.0 - left / SHOOT, 0.0, 1.0)
 		_tongue.open = smoothstep(0.0, 0.35, k)
 		_tongue.step(delta, from, from.lerp(goal, 1.0 - (1.0 - k) * (1.0 - k)), k)

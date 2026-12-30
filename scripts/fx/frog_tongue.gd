@@ -30,7 +30,7 @@ var _spot := Vector2.ZERO  # 붙은 바닥 자리
 var _strands: Array = []  # [바닥 자리, 끝의 어느 쪽 (-1~1), 끊긴 뒤 초 (음수 = 이어짐)]
 var _drops: Array = []  # [자리, 빠르기, 크기]
 var _damp := 0.82
-var _hook := 1.0  # 끝이 말리는 쪽
+var hook := 1.0  ## 끝이 말리고 가운데가 휘는 쪽 (±1)
 var _bulge := 0.0  # 살 덩이가 지나는 자리 (0 뿌리 → 1 끝)
 var _pts := PackedVector2Array()
 var _uvs := PackedVector2Array()
@@ -56,8 +56,8 @@ func shoot(from: Vector2, toward: Vector2) -> void:
 	_rope.iterations = 12
 	_rope.pin_tail = true
 	_rope.reset(from, from + (toward - from).normalized() * 12.0, N)
-	_hook = 1.0 if VfxRng.f() > 0.5 else -1.0
-	var side := (toward - from).orthogonal().normalized() * VfxRng.range_f(11.0, 15.0) * _hook
+	hook = 1.0 if VfxRng.f() > 0.5 else -1.0
+	var side := (toward - from).orthogonal().normalized() * VfxRng.range_f(11.0, 15.0) * hook
 	for i in range(2, N - 2):
 		_rope.push(i, side * sin(float(i) / (N - 1) * PI))
 
@@ -186,7 +186,7 @@ func _flesh(far: float) -> void:
 	for i in range(1, pts.size()):
 		walked.append(walked[i - 1] + pts[i].distance_to(pts[i - 1]))
 	var tight := smoothstep(REST * 0.9, REST * 2.2, far)
-	var side := (tip - mouth).orthogonal().normalized() * _hook
+	var side := (tip - mouth).orthogonal().normalized() * hook
 	var curl := side * 26.0 * small * (1.0 - wet)
 	for i in N + 10:  # 몸 N점 (줄을 따라) + 끝 10점 (촘촘히)
 		var u := (1.0 - end_px / far) * i / (N - 1.0) if i < N else 1.0 - end_px / far * (1.0 - (i - N + 1) / 10.0)

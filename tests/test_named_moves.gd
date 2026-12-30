@@ -131,3 +131,20 @@ func test_the_tail_stroke_passes_in_front_of_the_hero() -> void:
 	var mid := fx.at(0.5, 0.0).rotated(fx.rotation)
 	assert_float(mid.normalized().dot(Vector2.DOWN)).is_greater(0.99)
 	assert_float(fx.at(0.0, 0.0).rotated(fx.rotation).normalized().dot(Vector2.UP)).is_greater(0.99)
+
+
+## 휜 배는 늘 영웅이 선 띠 쪽: 입이 옆으로 비켜나 있어도 혀가 바깥으로 불룩하지 않다.
+func test_the_tongue_bows_toward_the_lane() -> void:
+	var d := load("res://data/enemies/frenzy/chochungdo_tongue_pull.tres") as EnemyAttackData
+	for off: float in [-70.0, 70.0]:
+		var b := rig.boss(FROG)
+		rig.player.global_position = b.global_position + Vector2(0, 240)
+		_ready_to_hit(b, d, 43 + int(off > 0.0))
+		var v := TongueLashFx.stand(b)
+		v.set_process(false)
+		v._mouth = Vector2(off, -320)
+		v._head.rig = null  # 자료의 입 자리로
+		v._process(DT)
+		var way := v._tongue.tip - v._tongue.mouth
+		assert_float((way.orthogonal() * v._tongue.hook).x * off).is_less(0.0)
+		v.free()
