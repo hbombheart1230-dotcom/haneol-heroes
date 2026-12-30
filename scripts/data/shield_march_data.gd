@@ -51,6 +51,10 @@ extends Resource
 @export var pair_near: float = 460.0
 @export var wall_max: int = 4
 @export var wall_apart: float = 0.86
+## 나아가다 한 방패가 제 칸에서 간격의 이 몫보다 처지면 (돌·화로에 걸림) 줄째 그쪽으로 맞춘다.
+@export var stuck: float = 0.6
+## 같은 쪽의 둘째 벽은 앞 벽에서 이만큼 뒤에 선다 (px).
+@export var wall_behind: float = 150.0
 @export var wall_men: int = 5
 ## 벽이 화면 아래를 볼 때 서 있는 그림: 방패병 → (치기 동작의 칸, 도는 각도). 굽은 그림 가운데 방패가 몸 앞에 곧게 선 칸이다 (세우는 자세는 방패가 옆구리). 없으면 세우는 자세 그대로 (4군: 이미 몸 앞).
 @export var wall_cells: Dictionary[StringName, Vector2i] = {&"yodong_shieldman": Vector2i(0, 45), &"silla_shieldman": Vector2i(4, 0)}

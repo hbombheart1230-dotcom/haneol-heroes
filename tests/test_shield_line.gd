@@ -187,3 +187,66 @@ func test_the_four_shields_lead_their_wave() -> void:
 				for at in w.formation_after:
 					assert_int(at).is_greater_equal(4)
 		assert_int(walls).is_equal(3)
+
+
+## 방패 하나가 화로에 걸려 못 나아가면 줄째 그쪽으로 맞춰 가로줄을 지킨다 (12-30 4군: 둘이 43도로 비스듬히 섰다).
+func test_a_stuck_shield_does_not_tilt_the_line() -> void:
+	var a := _put(ID, Vector2(-36, -430))
+	var c := _put(ID, Vector2(36, -430))
+	_tree_step(2.0)
+	for i in 150:  # c는 y -330 아래로 못 간다
+		_tree_step(DT)
+		c.global_position.y = minf(c.global_position.y, -330.0)
+	assert_float(rad_to_deg(absf(atan2(a.global_position.y - c.global_position.y, c.global_position.x - a.global_position.x)))).is_less(ShieldLineTally.TILT)
+
+
+## 5·6번째 방패: 건너편이 막혔으면 첫 줄 위가 아니라 원래 뽑은 자리로 간다.
+func test_the_fifth_shield_never_rises_on_the_first_row() -> void:
+	var d := load("res://data/enemies/%s.tres" % ID) as EnemyData
+	sp.blocked_check = func(p: Vector2, _r: float) -> bool: return p.y > 0.0
+	for i in 4:
+		ShieldRow.place(sp, d, Vector2(20, -300), Vector2.ZERO)
+	for i in 2:
+		assert_vector(ShieldRow.place(sp, d, Vector2(33, 44), Vector2.ZERO)).is_equal(Vector2(33, 44))
+	sp.blocked_check = Callable()
+
+
+## 같은 쪽에 벽이 둘이면 한 자리에 포개지지 않고 앞뒤로 선다.
+func test_two_walls_on_one_side_stand_apart() -> void:
+	for k in 6:
+		_put(ID, Vector2(-108 + 72 * (k % 4), -430 - 150 * int(k / 4.0)))
+	_tree_step(14.0)
+	var walls: Array = []
+	for b: ShieldBand in ShieldBand.of.values():
+		if b.wall and not walls.has(b):
+			walls.append(b)
+	assert_int(walls.size()).is_equal(2)
+	assert_float(walls[0].at.distance_to(walls[1].at)).is_greater(100.0)
+
+
+## 멈출 자리에 닿으면 곧 다시 방패를 세운다 (5초를 채우며 서 있지 않는다).
+func test_the_wall_plants_when_it_arrives() -> void:
+	for x: float in [-105.0, -35.0, 35.0, 105.0]:
+		_put(ID, Vector2(x, -430))
+	_tree_step(12.0)
+	var b := _band()
+	var idle := 0.0
+	var worst := 0.0
+	for i in 480:
+		_tree_step(DT)
+		idle = idle + DT if b.phase == ShieldMarch.Phase.MARCH else 0.0
+		worst = maxf(worst, idle)
+	assert_float(b.at.distance_to(hero.global_position)).is_between(80.0, 150.0)
+	assert_float(worst).is_less(1.5)
+
+
+## 영웅이 줄과 같은 높이로 옆에 멀리 있어도 벽은 멈춰 있지 않고 다시 가로막는다.
+func test_a_hero_level_with_the_line_is_faced_again() -> void:
+	hero.global_position = Vector2(-380, 0)
+	_put(ID, Vector2(-36, -430))
+	_put(ID, Vector2(36, -430))
+	_tree_step(2.0)
+	var b := _band()
+	hero.global_position = b.at + Vector2(-420, -30)
+	_tree_step(10.0)
+	assert_float(absf(hero.global_position.x - b.at.x)).is_less(200.0)

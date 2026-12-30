@@ -103,17 +103,23 @@ static func _run(b: ShieldBand, dt: float, now: float) -> void:
 	for o in b.men:
 		if o.formation == null:
 			o.attack.hold(0.1)  # 졸병은 뒤에 있는 동안 치지 않는다
+	var there := false  # 벽이 설 자리에 닿았다
 	if b.wall:
 		ShieldWall.one_strikes(b)
-		var goal := ShieldWall.goal(b, p.global_position)
-		ShieldWall.tick(b, p.global_position, _way(e, b.at, p, goal - p.global_position), dt, b.phase == Phase.MARCH and goal.distance_to(b.at) > 6.0, now)
+		var to := ShieldWall.goal(b, p.global_position) - b.at
+		there = to.length() <= 6.0
+		var way := to.normalized()
+		var ahead := _way(e, b.at, p)
+		if not ahead.is_equal_approx(b.at.direction_to(p.global_position)):  # 앞길 막기는 가로로만: 세로는 설 자리를 지킨다
+			way = Vector2(ahead.x, way.y).normalized()
+		ShieldWall.tick(b, p.global_position, way, dt, b.phase == Phase.MARCH and not there, now)
 	match b.phase:
 		Phase.GATHER:
 			if (now - b.since >= DATA.gather_time and (not b.wall or ShieldWall.ready(b) or now - b.since >= DATA.wall_gather)) or (d <= DATA.plant_dist and not b.wall):
 				_to(b, Phase.MARCH, now)
 		Phase.MARCH:
 			var line := b.line()
-			if d <= (DATA.push_dist if b.wall and b.planted > 0 else DATA.plant_dist) or now - b.since >= DATA.march_max or (line and line.is_aiming() and d <= DATA.plant_far):
+			if there or d <= (DATA.push_dist if b.wall and b.planted > 0 else DATA.plant_dist) or now - b.since >= DATA.march_max or (line and line.is_aiming() and d <= DATA.plant_far):
 				_to(b, Phase.PLANT, now)
 				b.planted += 1
 				for s in b.shields:
@@ -253,8 +259,8 @@ static func spot_of(b: ShieldBand, i: int) -> Vector2:
 
 
 ## 나아갈 쪽: 영웅에게. 어려움부터는 영웅이 걷는 앞길로.
-static func _way(e: Enemy, from: Vector2, p: Player, off: Vector2 = Vector2.ZERO) -> Vector2:
-	var way := (p.global_position + off - from).normalized()
+static func _way(e: Enemy, from: Vector2, p: Player) -> Vector2:
+	var way := (p.global_position - from).normalized()
 	for t in EnemyTraits.active(e):
 		if t.kind == EnemyTraitData.Kind.BLOCK_PATH:
 			way = ReadMoves.block_path(e, way, t)

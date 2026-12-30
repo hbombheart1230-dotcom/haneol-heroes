@@ -72,13 +72,21 @@ static func toward(b: ShieldBand, hero: Vector2) -> Vector2:
 static func goal(b: ShieldBand, hero: Vector2) -> Vector2:
 	var side := 1.0 if b.front.y >= 0.0 else -1.0
 	var far := (hero.y - b.at.y) * side
-	return b.at if far <= 0.0 else hero - Vector2(0.0, side * clampf(far, minf(DATA.wall_keep, DATA.push_dist), DATA.push_dist))
+	if far <= 0.0:
+		return b.at
+	var back := 0.0
+	for o: ShieldBand in ShieldBand.of.values():  # 같은 쪽에 더 가까운 벽이 있으면 그 뒤에 선다 (한 자리에 포개지지 않게)
+		if o != b and o.wall and o.front.y * side > 0.0:
+			var gap := far - (hero.y - o.at.y) * side
+			if gap > 0.0 or (gap == 0.0 and o.get_instance_id() < b.get_instance_id()):
+				back = DATA.wall_behind
+	return hero - Vector2(0.0, side * (clampf(far, minf(DATA.wall_keep, DATA.push_dist), DATA.push_dist) + back))
 
 
 ## 영웅이 줄 뒤에 about_time초 있으면 그 자리에서 뒤로 돈다 (칸은 지금 선 차례로 다시, 앞면은 저마다 제 빠르기로 돈다).
 static func _about(b: ShieldBand, hero: Vector2, now: float) -> void:
 	var side := 1.0 if b.front.y >= 0.0 else -1.0
-	if (hero.y - b.at.y) * side > -DATA.wall_keep:
+	if (hero.y - b.at.y) * side >= 0.0:
 		b.behind = -1.0
 	elif b.behind < 0.0:
 		b.behind = now
@@ -122,15 +130,16 @@ static func tick(b: ShieldBand, hero: Vector2, way: Vector2, dt: float, moving: 
 		cell(b)
 	var lead := b.shields[0]
 	var off := 0.0
-	var far := 0
+	var pull := Vector2.ZERO
+	var near := 0
 	for s in b.shields:
-		var k := s.global_position.distance_to(point(b, s))
-		if k > DATA.lag * 2.0:
-			far += 1  # 아직 돌아오는 방패: 줄을 끌고 가지 않는다
-		else:
-			off = maxf(off, k)
-	if far * 2 > b.shields.size():  # 반 넘게 못 왔다 (장애물): 줄을 몸 있는 데로
-		b.at = b.at.lerp(middle(b.shields), minf(dt * 2.0, 1.0))
+		var to := s.global_position - point(b, s)
+		if to.length() <= b.gap * 2.0:  # 더 먼 것은 아직 둘러 오는 방패: 줄을 끌고 가지 않는다
+			off = maxf(off, to.length())
+			pull += to
+			near += 1
+	if near == 0 or (off > b.gap * DATA.stuck and b.phase != ShieldMarch.Phase.GATHER):  # 돌·화로에 걸렸다: 줄을 몸 있는 데로
+		b.at = b.at + pull / near * minf(dt * 2.0, 1.0) if near > 0 else b.at.lerp(middle(b.shields), minf(dt * 2.0, 1.0))
 	elif moving:
 		_look_aside(b, now)
 		if b.aside != 0.0:

@@ -18,7 +18,8 @@ static func place(sp: EnemySpawner, d: EnemyData, at: Vector2, hero: Vector2) ->
 	var row: Dictionary = sp.get_meta(ROW, {})
 	var same: bool = not row.is_empty() and row["wave"] == wave and now - float(row["at"]) <= dd.row_wait
 	if not same or int(row["n"]) >= dd.wall_max:  # 넷을 넘으면 다음 벽은 건너편에서
-		row = _pick(sp, d, at, hero, -float(row["side"]) if same else (-1.0 if at.y <= hero.y else 1.0))
+		var side := -1.0 if at.y <= hero.y else 1.0
+		row = _pick(sp, d, at, hero, [-float(row["side"])] if same else [side, -side])
 		row["wave"] = wave
 	row["at"] = now
 	sp.set_meta(ROW, row)
@@ -39,12 +40,12 @@ static func _open(sp: EnemySpawner, p: Vector2) -> bool:
 	return sp.bounded(p) == p and not (sp.blocked_check.is_valid() and bool(sp.blocked_check.call(p, sp.spawn_clearance))) and sp.pockets.out(p) == p
 
 
-static func _pick(sp: EnemySpawner, d: EnemyData, at: Vector2, hero: Vector2, side: float) -> Dictionary:
+static func _pick(sp: EnemySpawner, d: EnemyData, at: Vector2, hero: Vector2, sides: Array) -> Dictionary:
 	var dd: ShieldMarchData = ShieldMarch.DATA
 	var body: Vector4 = CommanderSpacing.data().bodies.get(d.id, CommanderSpacing.data().body_default)
 	var best := {}
 	var most := -1
-	for s: float in [side, -side]:
+	for s: float in sides:
 		for x: float in SHIFTS:
 			var row := {"n": 0, "slot": 0, "side": s, "gap": body.x / maxf(body.w, 0.01) * dd.wall_apart,
 				"mid": hero + Vector2(clampf(at.x - hero.x, -90.0, 90.0) + x, dd.wall_from * s)}
@@ -56,4 +57,6 @@ static func _pick(sp: EnemySpawner, d: EnemyData, at: Vector2, hero: Vector2, si
 				best = row
 			if open == dd.wall_max:
 				return best
+	if sides.size() == 1 and most < 2:  # 건너편이 막혔다: 첫 줄 위에 겹치지 않게 원래 뽑은 자리로
+		best["slot"] = SLOTS.size()
 	return best
