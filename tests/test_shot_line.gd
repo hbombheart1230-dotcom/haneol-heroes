@@ -179,3 +179,15 @@ func test_picture_tilts_toward_the_line() -> void:
 		assert_float(absf(a.tilt())).is_less_equal(deg_to_rad(25.0) + 0.001)
 		a.traveled = 100.0
 		assert_float(a.tilt()).is_equal(0.0)
+
+
+## 보통의 줄 쏘기만 겨눔이 조금 길다 (줄 위에 서면 꼭 맞게 된 만큼 빠져나올 틈). 어려움·지옥, 다른 공격, 포물선은 그대로.
+func test_normal_shots_aim_a_little_longer() -> void:
+	var d := TellShowData.get_default()
+	var a := GUNNER.attack
+	assert_float(d.windup_for(a, 0) - a.windup).is_between(0.05, 0.15)
+	assert_float(d.windup_for(a, 1)).is_equal(a.windup)
+	assert_float(d.windup_for(a, 2)).is_equal(a.windup)
+	var slam := a.duplicate() as EnemyAttackData
+	slam.kind = EnemyAttackData.Kind.SLAM
+	assert_float(d.windup_for(slam, 0)).is_equal(slam.windup)
