@@ -80,13 +80,18 @@ func test_one_file_holds_the_colour() -> void:
 func test_every_wind_picture_is_mostly_bright_silver() -> void:
 	var tone := load("res://data/vfx/ramp/hansan_tone.tres") as Gradient
 	var seen := {}
-	for part in ["", "_troop"]:
-		var set := load("res://data/vfx/element/waki_dry%s.tres" % part) as BossElementSet
-		for slot in ["cone", "ring", "slam", "charge", "pull", "hit_stroke"]:
-			var s: ElementStrokeData = set.get(slot)
-			if s == null or seen.has(s.body_tex):
+	for path: String in ["waki_dry", "waki_dry_troop", "elite/hansan"]:
+		var set := load("res://data/vfx/element/%s.tres" % path) as Resource
+		for pr in set.get_property_list():
+			if not (pr["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE and pr["usage"] & PROPERTY_USAGE_STORAGE):
 				continue
-			seen[s.body_tex] = true
+			var s := set.get(pr["name"]) as ElementStrokeData if set.get(pr["name"]) is ElementStrokeData else null
+			if s == null or s.tone == null:
+				continue
+			assert_float(s.body_color.a).override_failure_message("%s %s: 세 색이 띠를 덮어 칠한다" % [path, pr["name"]]).is_equal(0.0)
+			if seen.has([s.body_tex, s.tone_range]):
+				continue
+			seen[[s.body_tex, s.tone_range]] = true
 			var img := s.body_tex.get_image()
 			if img.is_compressed():
 				img.decompress()

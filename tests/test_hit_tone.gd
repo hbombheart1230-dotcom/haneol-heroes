@@ -79,6 +79,20 @@ func test_arc_comes_from_the_hitter() -> void:
 	assert_float(w.x + w.y * d.arc_time + half * (1.0 + TroopHitFx.ARC_GROW)).is_equal_approx(r * d.arc_to, 0.01)
 
 
+## 졸병까지 전장 색을 입는 것은 한산뿐이고 (hit_small), 정예·중장만 제 획으로 긋는다 (39).
+func test_only_hansan_grunts_wear_silver() -> void:
+	var d := TroopHitData.get_default()
+	for id: String in SETS:
+		var el := _el(id)
+		var mine := id == "waki_dry_troop"
+		assert_object(TroopHitFx.own_stroke(el, false)).override_failure_message(id).is_null()
+		assert_bool(TroopHitFx.own_stroke(el, true) != null).override_failure_message(id).is_equal(mine)
+		var l: PaintFlashLayer = auto_free(PaintFlashLayer.new())
+		TroopHitFx.play(l, _enemy(false, el))
+		assert_that(l._color[_arc(l)]).override_failure_message(id).is_equal(TroopHitFx.arc_tone(d, el) if mine else d.arc_color)
+	assert_object(TroopHitFx.own_stroke(null, true)).is_null()
+
+
 ## 한산 (39): 호는 제 휜 획으로 몸 아래에. 크기·다가오는 길은 공용 호와 같다.
 func test_hansan_arc_is_its_own_stroke_at_the_same_size() -> void:
 	var d := TroopHitData.get_default()

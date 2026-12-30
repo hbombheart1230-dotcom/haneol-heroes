@@ -113,12 +113,6 @@ static func piece_of(fx: EnemyFxSet) -> BandPieceData:
 		out.body = el.band.body
 		out.rim = el.band.rim
 		out.light = el.band.light
-		if el.band.tone:  # 띠는 그 그림의 밝기에 맞춘 것이라 그림도 같이
-			out.tone = el.band.tone
-			out.tone_range = el.band.tone_range
-			out.tex = el.band.tex
-			out.crop = el.band.crop
-			out.flip = el.band.flip
 		_tinted[key] = out
 	return _tinted[key]
 
