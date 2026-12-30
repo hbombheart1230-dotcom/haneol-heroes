@@ -8,6 +8,7 @@ const HEAVE_DUST := [[0.3, 40.0], [0.42, 44.0], [0.54, 48.0], [0.66, 52.0], [0.7
 const OUTSIDE := 0.65  ## 자란 금의 원 밖은 벌컥 벌어지는 몫을 이만큼 뺀다
 const EVEN := 1.5  ## 자란 금의 방향을 앞뒤 이만큼(마디)에서 본다: 금의 반폭이 마디보다 길어 꺾인 마디에서 띠가 접히며 세로로 잘린 계단이 졌다 (38)
 const KICK := 0.2  ## 한 번 더 칠 때 땅이 벌컥 벌어졌다 앉는 시간 (초)
+const ROOT := 0.18  ## 땅 가르기의 금이 실금에서 제 굵기까지 가는 길의 몫 (길면 구덩이에서 떨어져 보인다)
 
 var data: EarthCrackData
 var reach := 180.0
@@ -312,8 +313,9 @@ func _strip(s: BrushStrip, pts: PackedVector2Array, w: float, shown: float, whol
 			at *= 0.3 if hair else 1.0
 		var u := grain(f / whole, wide)
 		if hair:  # 짝패(가운데 자국이 없다)와 땅 가르기(다섯 줄이면 밑동이 네모난 조각처럼 보였다, 38): 밑동에도 먼 끝의 그림을 뒤집어 붙여 실금으로 시작한다 (밑동 그림은 잘린 면이라 곧은 쐐기로 보였다)
-			n *= lerpf(0.5, 1.0, smoothstep(0.0, 3.0, f))
-			u = lerpf(1.0, grain(0.4, wide), f / whole / 0.4) if f < whole * 0.4 else u
+			var root := 0.4 if lent else ROOT
+			n *= lerpf(0.5, 1.0, smoothstep(0.0, 3.0 if lent else 1.5, f))
+			u = lerpf(1.0, grain(root, wide), f / whole / root) if f < whole * root else u
 		s.pair(at - n, at + n, u, tint, tint)
 		if float(i) >= shown:
 			break
