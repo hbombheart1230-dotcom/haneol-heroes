@@ -86,15 +86,14 @@ func _behind(b: ShieldBand, f: FormationBrain) -> int:
 func test_the_line_rises_behind_the_shields() -> void:
 	var d := load("res://data/formations/yodong_bowman_arc.tres") as FormationData
 	assert_bool(ShieldScreen.fits(d)).is_true()
-	assert_bool(ShieldScreen.fits(load("res://data/formations/four_garrisons_hunt_ring.tres"))).is_false()
 	var shield := load("res://data/enemies/%s.tres" % ID) as EnemyData
 	for i in 4:
 		ShieldRow.place(sp, shield, Vector2(20, -300), Vector2.ZERO)
 	var wall := ShieldScreen.behind(sp, d)
-	assert_int(wall.size()).is_equal(4)
+	assert_int(wall.size()).is_equal(5)
 	assert_float((wall[1] as Vector2).y).is_equal(1.0)
 	for i in 8:
-		assert_float(ShieldScreen.spot(wall[0], wall[1], wall[2], wall[3], i).y).is_less((wall[0] as Vector2).y - 50.0)
+		assert_float(ShieldScreen.spot(wall[0], wall[1], wall[2], wall[3], wall[4], i).y).is_less((wall[0] as Vector2).y - 50.0)
 	assert_array(ShieldScreen.behind(sp, d)).is_empty()  # 한 줄에 한 번
 
 
@@ -106,7 +105,7 @@ func test_the_arc_gathers_behind_the_wall_and_the_wall_stays() -> void:
 	var b := _band()
 	assert_object(b.host).is_same(f)
 	assert_int(_behind(b, f)).is_equal(8)
-	assert_float(b.at.distance_to(hero.global_position)).is_between(ShieldMarch.DATA.screen_dist - 12.0, ShieldMarch.DATA.screen_dist + 40.0)
+	assert_float(b.at.distance_to(hero.global_position)).is_between(ShieldMarch.DATA.screen_dist - 12.0, ShieldMarch.DATA.screen_dist + 60.0)
 	_tree_step(6.0)
 	assert_float(b.at.distance_to(hero.global_position)).is_greater(ShieldMarch.DATA.screen_dist - 12.0)
 	assert_int(_behind(b, f)).is_equal(8)
@@ -169,3 +168,58 @@ func test_the_wall_crosses_over_when_the_hero_stays_behind() -> void:
 	_tree_step(9.0)
 	assert_float(b.front.y).is_less(0.0)
 	assert_int(_behind(b, b.host)).is_greater_equal(6)
+
+
+## 영웅이 밀고 들어와도 벽은 영웅을 쫓지 않고, 떨어지면 도로 제 거리로 물러난다. 활병은 예전 거리(380)쯤.
+func test_the_wall_gives_ground_instead_of_pushing() -> void:
+	_row()
+	var f := _line(Vector2(0, -400))
+	_tree_step(8.0)
+	var b := _band()
+	hero.global_position = b.at + b.front * 170.0
+	_tree_step(9.0)
+	assert_float(b.at.distance_to(hero.global_position)).is_greater(230.0)
+	var sum := 0.0
+	for e: Enemy in f.alive():
+		sum += e.global_position.distance_to(hero.global_position)
+	assert_float(sum / f.alive().size()).is_between(320.0, 430.0)
+
+
+## 방패가 반 무너지면 활병이 겨눔을 놓치고 양옆으로 갈라진다. 바로 다시 숨지 않는다.
+func test_a_broken_wall_splits_the_archers() -> void:
+	_row()
+	var f := _line(Vector2(0, -400))
+	_tree_step(8.0)
+	var b := _band()
+	var wide := func() -> float:
+		var xs := f.alive().map(func(e: Enemy) -> float: return e.global_position.x)
+		return float(xs.max()) - float(xs.min())
+	var was: float = wide.call()
+	b.shields[0].health.kill()
+	_tree_step(0.3)
+	assert_object(b.host).is_same(f)
+	b.shields[0].health.kill()
+	_tree_step(0.1)
+	assert_object(b.host).is_null()
+	assert_bool(f.is_aiming()).is_false()
+	_tree_step(1.2)
+	assert_float(wide.call()).is_greater(was + 120.0)
+	assert_object(ShieldScreen.of_line(f)).is_null()
+
+
+## 영웅을 둘러싼 원 (4군): 벽 쪽 활병만 벽 뒤로 가고 나머지는 제자리.
+func test_only_the_near_side_of_a_ring_goes_behind() -> void:
+	_row(4, -265.0)
+	var d := load("res://data/formations/four_garrisons_hunt_ring.tres") as FormationData
+	var f := FormationBrain.new(d, sp, Vector2.ZERO, Vector2.DOWN)
+	sp.formations.append(f)
+	for i in d.count:
+		f.join(_put(String(d.member.id), f.slot_point(i)), i)
+	_tree_step(6.0)
+	var b := _band()
+	assert_object(b.host).is_same(f)
+	assert_int(b.men.size()).is_equal(3)
+	assert_int(_behind(b, f)).is_equal(3)
+	assert_float(b.at.distance_to(hero.global_position)).is_between(190.0, 260.0)
+	var below := f.alive().filter(func(e: Enemy) -> bool: return e.global_position.y > 100.0)
+	assert_int(below.size()).is_equal(3)

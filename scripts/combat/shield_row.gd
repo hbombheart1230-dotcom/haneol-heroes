@@ -49,7 +49,7 @@ static func _pick(sp: EnemySpawner, d: EnemyData, at: Vector2, hero: Vector2, si
 	for s: float in sides:
 		for x: float in SHIFTS:
 			var row := {"n": 0, "slot": 0, "side": s, "gap": body.x / maxf(body.w, 0.01) * dd.wall_apart,
-				"mid": hero + Vector2(clampf(at.x - hero.x, -90.0, 90.0) + x, (dd.screen_from if screen else dd.wall_from) * s)}
+				"mid": hero + Vector2(clampf(at.x - hero.x, -90.0, 90.0) + x, (ShieldScreen.stop(screen) + dd.screen_lead if screen else dd.wall_from) * s)}
 			var open := 0
 			for k in dd.wall_max:
 				open += int(_open(sp, _slot(row, k)) and (not screen or _open(sp, _slot(row, k) + Vector2(0.0, (dd.wall_back + dd.wall_row) * s))))  # 뒤에 활병이 설 데까지
@@ -64,10 +64,13 @@ static func _pick(sp: EnemySpawner, d: EnemyData, at: Vector2, hero: Vector2, si
 
 
 ## 이번 물결에 벽 뒤로 갈 활·총 줄이 있나.
-static func _screens(sp: EnemySpawner) -> bool:
+static func _screens(sp: EnemySpawner) -> FormationData:
 	if sp.waves == null or sp.waves.index < 0 or sp.waves.index >= sp.waves.data.waves.size():
-		return false
-	return sp.waves.data.waves[sp.waves.index].formations.any(func(f: FormationData) -> bool: return ShieldScreen.fits(f))
+		return null
+	for f: FormationData in sp.waves.data.waves[sp.waves.index].formations:
+		if ShieldScreen.fits(f):
+			return f
+	return null
 
 
 ## 방금 한 줄로 나온 방패들인가 (아직 벽이 되기 전: 영웅이 가까워도 무리를 짓는다).

@@ -96,9 +96,17 @@ extends Resource
 @export var wall_beside: float = 0.5
 ## 첫 무리로 나올 때: 첫 방패병은 영웅의 위나 아래 이만큼 (px), 다음은 그 옆에 붙어 나온다 (0 = 흩어져 나옴).
 @export var wall_from: float = 430.0
-## 활병 앞을 막는 벽 (ShieldScreen): 영웅에게서 이만큼에서 멈춰 뒤의 줄을 지킨다 (px, 0 = 끔). 그 물결의 방패가 나오는 거리, 나온 지 이만큼(초)은 '방금'.
-@export var screen_dist: float = 225.0
-@export var screen_from: float = 320.0
+## 활병 앞을 막는 벽 (ShieldScreen): 영웅에게서 이만큼에서 멈춰 뒤의 줄을 지킨다 (px, 0 = 끔). 뒤 두 줄의 가운데가 활 줄의 제 거리(380)다. 원은 가까이 서므로 따로 (290).
+@export var screen_dist: float = 270.0
+@export var screen_ring: float = 215.0
+## 원에서 벽 뒤로 오는 몫 (벽 쪽 활병만).
+@export var ring_share: float = 0.35
+## 반이 무너지면 활병이 갈라져 달아난다: 초, 제 걸음의 배, 옆 1에 뒤로 이만큼.
+@export var split_time: float = 1.4
+@export var split_speed: float = 1.7
+@export var split_back: float = 0.45
+## 그 물결의 방패는 멈출 자리보다 이만큼 뒤에서 나온다. 나온 지 fresh_time초는 '방금'.
+@export var screen_lead: float = 50.0
 @export var fresh_time: float = 2.0
 ## 활병 앞으로 자리를 옮길 때 방패가 다 오기를 기다리는 끝 (초).
 @export var trip_max: float = 8.0

@@ -80,8 +80,9 @@ static func goal(b: ShieldBand, hero: Vector2) -> Vector2:
 			var gap := far - (hero.y - o.at.y) * side
 			if gap > 0.0 or (gap == 0.0 and o.get_instance_id() < b.get_instance_id()):
 				back = DATA.wall_behind
-	var stop := DATA.screen_dist if b.host else DATA.push_dist  # 활병을 맡았으면 그 앞을 지킨다
-	return hero - Vector2(0.0, side * (clampf(far, minf(DATA.wall_keep, stop), stop) + back))
+	if b.host:  # 활병을 맡았으면 영웅을 밀지 않고 그 앞을 지킨다 (다가오면 조금씩 물러나고, 코앞이면 버틴다)
+		return hero - Vector2(0.0, side * (ShieldScreen.stop(b.host.data) + back))
+	return hero - Vector2(0.0, side * (clampf(far, minf(DATA.wall_keep, DATA.push_dist), DATA.push_dist) + back))
 
 
 ## 영웅이 줄 뒤에 about_time초 있으면 그 자리에서 뒤로 돈다 (칸은 지금 선 차례로 다시, 앞면은 저마다 제 빠르기로 돈다).
@@ -265,7 +266,7 @@ static func step(b: ShieldBand, e: Enemy, pace: float, now: float) -> Vector2:
 static func spot(b: ShieldBand, i: int) -> Vector2:
 	var n := maxi(b.width, 2)
 	if b.host:
-		return ShieldScreen.spot(b.at, b.front, b.gap, n, i)
+		return ShieldScreen.spot(b.at, b.front, b.gap, n, ShieldScreen.planned(b.host.data, n), i)
 	@warning_ignore("integer_division")
 	var row := i / n
 	return b.at - b.front * (DATA.wall_back + DATA.wall_row * row) + b.front.orthogonal() * (i % n - (n - 1) * 0.5) * b.gap

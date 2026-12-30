@@ -27,7 +27,7 @@ func active(b: FormationBrain, player: Node2D) -> bool:
 
 ## 단계와 상관없이 걸어 들어와야 하는 자리인지. 겨누기 바로 앞에서도 묻는다 (FormationAim: 절반 넘게 화면 안이어야 일제 사격 시작, 12-29).
 func wants(b: FormationBrain, player: Node2D) -> bool:
-	if ShieldScreen.of_line(b):
+	if ShieldScreen.anchor(b) != Vector2.INF:
 		return false  # 방패 벽이 데리고 걷는다
 	var cu := OffscreenCatchup.get_default()
 	if cu == null or not cu.enabled or not cu.formation_walk_in or b.spawner == null or not b.spawner.is_inside_tree():

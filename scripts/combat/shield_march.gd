@@ -232,6 +232,9 @@ static func velocity_of(e: Enemy) -> Vector2:
 	var now := EnemyAttack.now_sec()
 	var b := band_of(e)
 	if b == null:
+		var run := ShieldScreen.run_of(e, now)
+		if run != Vector2.INF:
+			return run
 		return Vector2.ZERO if _boss() and DATA.cap(e) != 0 and ShieldGrunt.active(e) and holding(e, now) else Vector2.INF
 	var p := MetaRef.valid(e.target) as Player
 	if b.shields.is_empty() or (p == null and not (b.wall and MetaRef.valid(e.target))):

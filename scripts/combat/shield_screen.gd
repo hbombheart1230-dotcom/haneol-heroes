@@ -5,12 +5,30 @@ extends RefCounted
 ## 쏘는 박자·예고·수·피해는 그대로. 벽이 다 무너지면 활병이 움찔하고 (ShieldBand.scatter) 제 모양으로 돌아간다. 난수 없음.
 
 
-## 이 줄을 맡을 수 있나: 쏘는 줄·호 (영웅을 둘러싼 원은 아직 아님).
+const RUN := &"shield_split"  # 갈라져 달아나는 활병: [쪽, 끝 시각]
+
+
+## 이 줄을 맡을 수 있나: 쏘는 줄·호, 영웅을 둘러싼 원 (원은 벽 쪽 활병만 뒤로).
 static func fits(d: FormationData) -> bool:
-	if ShieldMarch.DATA.screen_dist <= 0.0 or d == null or d.member == null or d.shape == FormationData.Shape.RING:
+	if ShieldMarch.DATA.screen_dist <= 0.0 or d == null or d.member == null:
 		return false
 	var a := d.member.behaviour.attack if d.member.behaviour and d.member.behaviour.attack else d.member.attack
 	return a != null and a.kind == EnemyAttackData.Kind.SHOOT
+
+
+## 벽이 멈추는 거리: 뒤의 활병이 제 원래 거리에 서게.
+static func stop(d: FormationData) -> float:
+	return ShieldMarch.DATA.screen_ring if d.shape == FormationData.Shape.RING else ShieldMarch.DATA.screen_dist
+
+
+## 벽 뒤로 갈 사람 수 (n = 방패 수).
+static func planned(d: FormationData, n: int) -> int:
+	return mini(ceili(d.count * ShieldMarch.DATA.ring_share) if d.shape == FormationData.Shape.RING else d.count, n * 2)
+
+
+## 원의 이 자리(가운데에서 본 쪽)가 벽 쪽인가. 원이 아니면 늘 참.
+static func on_side(d: FormationData, off: Vector2, front: Vector2) -> bool:
+	return d.shape != FormationData.Shape.RING or off.normalized().dot(-front) > 0.5
 
 
 ## 이 줄을 맡은 벽 (없으면 null).
@@ -25,6 +43,8 @@ static func of_line(f: FormationBrain) -> ShieldBand:
 
 ## 벽의 한 틱: 맡은 줄이 끝났으면 놓고, 없으면 찾고, 늦게 나온 활병을 뒤에 세운다 (look_gap초에 한 번).
 static func tick(b: ShieldBand, hero: Vector2, now: float) -> void:
+	if b.host and b.shields.size() * 2 <= b.most:  # 반이 무너졌다: 뒤가 갈라져 달아난다
+		split(b, hero, now)
 	if now < b.host_at:
 		return
 	b.host_at = now + ShieldMarch.DATA.look_gap
@@ -34,16 +54,17 @@ static func tick(b: ShieldBand, hero: Vector2, now: float) -> void:
 		b.host = _find(b)
 		if b.host == null:
 			return
+		b.most = b.shields.size()
 		_take_side(b, hero, now)
 	for o in b.men.duplicate():  # 활병 자리: 졸병은 제 싸움으로
 		if is_instance_valid(o) and o.formation != b.host:
 			b.leave(o)
-	var most := maxi(b.width, 2) * 2
+	var most := planned(b.host.data, maxi(b.width, 2))
 	var more := false
 	for m: Enemy in b.host.alive():
 		if b.men.size() >= most:
 			break  # 다 못 숨으면 나머지는 양옆 제자리
-		if not ShieldBand.bound(m) and not m.is_stunned() and not TroopFlinch.flinching(m):
+		if on_side(b.host.data, b.host.slot_point(m.formation_slot) - b.host.anchor, b.front) and not ShieldBand.bound(m) and not m.is_stunned() and not TroopFlinch.flinching(m):
 			b.men.append(m)
 			b.add(m)
 			more = true
@@ -56,7 +77,7 @@ static func _find(b: ShieldBand) -> FormationBrain:
 	var sp := b.shields[0].get_parent() as EnemySpawner
 	var best: FormationBrain = null
 	for f: FormationBrain in (sp.formations if sp else []):
-		if not f.is_over() and fits(f.data) and of_line(f) == null \
+		if not f.is_over() and fits(f.data) and EnemyAttack.now_sec() >= f.wall_rest and of_line(f) == null \
 				and (best == null or f.anchor.distance_squared_to(b.at) < best.anchor.distance_squared_to(b.at)):
 			best = f
 	return best
@@ -65,7 +86,7 @@ static func _find(b: ShieldBand) -> FormationBrain:
 ## 줄이 영웅 건너편이면 벽이 그쪽으로 돌아가 선다 (방패는 영웅을 둘러 온다).
 static func _take_side(b: ShieldBand, hero: Vector2, now: float) -> void:
 	var side := 1.0 if b.host.anchor.y <= hero.y else -1.0
-	if side * b.front.y > 0.0:
+	if side * b.front.y > 0.0 or b.host.data.shape == FormationData.Shape.RING:
 		return
 	var d: ShieldMarchData = ShieldMarch.DATA
 	b.front = Vector2(0.0, side)
@@ -78,18 +99,57 @@ static func _take_side(b: ShieldBand, hero: Vector2, now: float) -> void:
 	ShieldMarch._to(b, ShieldMarch.Phase.GATHER, now)
 
 
-## 벽 뒤 i번째 자리: 벽 너비만큼 두 줄, 반 칸씩 엇갈려 방패 사이로 보인다. n = 한 줄의 칸 수.
-static func spot(at: Vector2, front: Vector2, gap: float, n: int, i: int) -> Vector2:
+## 벽 뒤 i번째 자리: 벽 너비 안에 두 줄 (왼쪽부터 앞뒤로 채운다), 반 칸씩 엇갈려 방패 사이로 보인다. n = 방패 수, count = 뒤에 설 사람 수.
+static func spot(at: Vector2, front: Vector2, gap: float, n: int, count: int, i: int) -> Vector2:
 	var d: ShieldMarchData = ShieldMarch.DATA
+	var rows := maxi(ceili(float(count) / n), 1)
+	var cols := ceili(float(count) / rows)
 	@warning_ignore("integer_division")
-	var row := i / n
-	return at - front * (d.wall_back + d.wall_row * row) + front.orthogonal() * ((i % n - (n - 1) * 0.5 + (0.25 if row % 2 == 0 else -0.25)) * gap)
+	var col := i / rows
+	return at - front * (d.wall_back + d.wall_row * (i % rows)) \
+		+ front.orthogonal() * (col - (cols - 1) * 0.5 + (0.25 if i % 2 == 0 else -0.25) * float(rows > 1)) * gap
+
+
+## 벽이 뚫렸다: 활병이 움찔하고 겨눔을 놓친 채 양옆·뒤로 갈라져 달아났다가 제 모양으로 돌아간다. 그동안과 한동안은 다시 숨지 않는다.
+static func split(b: ShieldBand, hero: Vector2, now: float) -> void:
+	var d: ShieldMarchData = ShieldMarch.DATA
+	var f := b.host
+	b.host = null
+	f.wall_rest = now + d.broken_rest
+	var side := b.front.orthogonal()
+	var run: Array[Enemy] = []
+	for o in b.men.duplicate():
+		if is_instance_valid(o) and o.formation == f and not o.health.is_dead():
+			run.append(o)
+		b.leave(o)
+	run.sort_custom(func(x: Enemy, y: Enemy) -> bool: return x.global_position.dot(side) < y.global_position.dot(side))
+	for i in run.size():
+		var o := run[i]
+		var out := (-1.0 if i * 2 < run.size() else 1.0) * lerpf(1.0, 0.35, 1.0 - absf(i * 2.0 / maxf(run.size() - 1, 1) - 1.0))
+		o.set_meta(RUN, [(side * out - b.front * d.split_back).normalized(), now + d.split_time])
+		if o.attack:
+			o.attack.cancel()
+			o.attack.hold(d.split_time)
+		if not o.is_stunned():
+			TroopFlinch.flinch(o, hero, now, TroopFlinch.data())
+	f.break_aim()
+
+
+## 갈라져 달아나는 걸음 (아니면 INF).
+static func run_of(e: Enemy, now: float) -> Vector2:
+	if not e.has_meta(RUN):
+		return Vector2.INF
+	var r: Array = e.get_meta(RUN)
+	if now >= float(r[1]):
+		e.remove_meta(RUN)
+		return Vector2.INF
+	return (r[0] as Vector2) * e.move_speed * e.speed_scale() * ShieldMarch.DATA.split_speed
 
 
 ## 대형 가운데 (FormationMove): 맡은 벽의 바로 뒤. INF면 제 걸음대로.
 static func anchor(f: FormationBrain) -> Vector2:
 	var b := of_line(f)
-	return b.at - b.front * ShieldMarch.DATA.wall_back if b else Vector2.INF
+	return b.at - b.front * ShieldMarch.DATA.wall_back if b and f.data.shape != FormationData.Shape.RING else Vector2.INF
 
 
 ## 새로 나올 줄이 설 벽 뒤 [가운데, 앞쪽, 사이, 칸 수]: 줄이 없는 벽, 아니면 방금 나온 방패들 (아직 벽이 되기 전). 없으면 빈 배열.
@@ -98,8 +158,9 @@ static func behind(sp: EnemySpawner, f: FormationData) -> Array:
 		return []
 	for b: ShieldBand in ShieldBand.of.values():
 		if b.wall and not b.shields.is_empty() and b.shields[0].get_parent() == sp and (b.host == null or b.host.is_over()):
-			return [b.at, b.front, b.gap, maxi(b.width, 2)]
-	return ShieldRow.waiting(sp)
+			return [b.at, b.front, b.gap, maxi(b.width, 2), planned(f, maxi(b.width, 2))]
+	var row := ShieldRow.waiting(sp)
+	return row if row.is_empty() else row + [planned(f, row[3])]
 
 
 ## 영웅이 from에서 친 평타가 앞의 방패에 막혀 이 활병에게 안 닿나 (무너진 칸은 열려 있다. 기술은 묻지 않는다).
