@@ -58,7 +58,7 @@ static func _count(tree: SceneTree) -> void:
 	_at = Engine.get_physics_frames()
 	_by.clear()
 	_size.clear()
-	for n in tree.get_nodes_in_group(CritterSkill.GROUP):
+	for n in tree.get_nodes_in_group(CritterSkill.GROUP) + tree.get_nodes_in_group(CritterMate.SITTING):
 		var c := n as SummonCritter
 		if c and c.perch > 0.0 and not c.is_queued_for_deletion() and is_instance_valid(c.target):
 			var id := c.target.get_instance_id()

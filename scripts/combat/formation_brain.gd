@@ -43,6 +43,7 @@ var aimed_at := -INF
 var _offsets := PackedVector2Array()
 ## 밖에 처진 대형 걸어 들어오기 (12-13, FormationWalkIn).
 var walk := FormationWalkIn.new()
+var wall_rest := -INF  # 방패 벽이 뚫린 뒤 이때까지는 다시 숨지 않는다 (ShieldScreen)
 var _done := false
 ## 0 이상이면 끝난 뒤 늦게 온 구성원도 이 초 뒤 흩어져 사라진다 (쏘고 물러난 줄, BossFrameCalls.leave). 음수 = 혼자 싸움 (예전 그대로).
 var late_life := -1.0

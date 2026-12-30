@@ -8,6 +8,7 @@ extends SceneTree
 ## 로컬 Godot 금지(12-21) → Actions에서: gdunit.yml -f scripts=res://tools/live3d/horse_mount.gd -f hh_env=HH_HORSE_JOB=fg_rider
 ##   결과는 $RUNNER_TEMP/scripts/horse/<id>/ (아티팩트 gdunit-scripts) → 같은 경로로 저장소에 복사. RUNNER_TEMP가 없으면 저장소에 바로.
 ## 같은 원본에 두 번 돌리지 않는다 (model.scn이 이미 말 뼈를 가졌으면 멈춤 — 깨끗한 model.scn은 git에서 되돌려 쓴다).
+## 여진 기마(fg_rider)는 이 뒤에 swap_weapon.gd를 돌려야 칼을 쥐고 활을 등에 멘다.
 ## 결과 줄: [horse] … (발굽 높이·디딘 발 보폭 run_px_per_sec)
 
 const Pose := preload("res://tools/live3d/horse_mount_pose.gd")
@@ -61,7 +62,11 @@ func _run(id: String) -> void:
 				clip.erase("end")
 	d.run_px_per_sec = Clip.stride(pose, hap, c, float(dur.get("run", 0.0)), d)
 	for node in model.find_children("*", "", true, false):
-		node.owner = model
+		var up := node.get_parent()
+		while up != model and up.scene_file_path == "":
+			up = up.get_parent()
+		if up == model:  # 소품 씬(활·칼) 속 노드는 그 씬이 주인
+			node.owner = model
 	var ps := PackedScene.new()
 	ps.pack(model)
 	print("[horse] %s model save %d data save %d run_px %.1f" % [id, ResourceSaver.save(ps, out + "/model.scn",

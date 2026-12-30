@@ -21,6 +21,9 @@ var glint: float = 0.0
 var level_t: float = 0.0
 var card_pulse: float = 0.0
 var hurt_t: float = 0.0
+## 막기 하나를 막 쓴 뒤 남은 시간 (그 방패가 톡 커졌다 옅어짐)과 지난 틀까지 막은 횟수.
+var guard_t: float = 0.0
+var _guard_used: int = 0
 ## 큰 한 방 맞는 느낌 (BigHitFeelData, 기본 꺼짐): 깎인 몫 남김·흔들림·멈춤.
 var big := BigHitFeel.new()
 ## 낮은 체력 알림 (12-21): 띠 빨강·처음 떨어질 때 한 번 떨림.
@@ -81,6 +84,11 @@ func tick(delta: float) -> void:
 	card_pulse = maxf(card_pulse - delta, 0.0)
 	hurt_t = maxf(hurt_t - delta, 0.0)
 	big.tick(delta)
+	guard_t = maxf(guard_t - delta, 0.0)
+	var pg := player.get_node_or_null(^"Guard") as PlayerGuard if player else null
+	if pg and pg.used != _guard_used:
+		guard_t = GuardStrokeData.get_default().spent_time if pg.used > _guard_used else 0.0
+		_guard_used = pg.used
 	for p in pops:
 		p[1] -= delta
 	pops = pops.filter(func(p: Array) -> bool: return p[1] > 0.0)
@@ -193,12 +201,15 @@ func guard_count() -> Vector2i:
 func _draw_guard(c: CanvasItem) -> void:
 	var n := guard_count()
 	var d := GuardStrokeData.get_default()
-	if n.y <= 0 or d.icon == null:
+	if (n.y <= 0 and guard_t <= 0.0) or d.icon == null:
 		return
-	for i in n.y:
+	var k := guard_t / d.spent_time
+	for i in maxi(n.y, n.x + 1 if k > 0.0 else 0):  # 덧막기를 쓰면 자리 수도 줄지만 그 방패까지 보인다
 		var at := d.icon_at + Vector2(d.icon_gap * (i % d.icon_row), -d.icon_px * (i / d.icon_row))
-		c.draw_texture_rect(d.icon, Rect2(at - Vector2.ONE * d.icon_px * 0.5, Vector2.ONE * d.icon_px), false,
-			Color(1, 1, 1, 1.0 if i < n.x else d.spent_alpha))
+		var now := k if i == n.x else 0.0  # 막 쓴 방패
+		var px := d.icon_px * lerpf(1.0, d.spent_pop, now)
+		c.draw_texture_rect(d.icon, Rect2(at - Vector2.ONE * px * 0.5, Vector2.ONE * px), false,
+			Color(1, 1, 1, 1.0 if i < n.x else lerpf(d.spent_alpha if i < n.y else 0.0, 1.0, now)))
 
 
 ## 붓 획으로 그릴 가장 짧은 몫 (높이 배): 이보다 짧으면 붓머리가 찌그러지니 먹 번짐 (BigHitFeel·InkPaint.fill_part와 같은 0.8).
@@ -248,6 +259,8 @@ static func warm_texts() -> Array:
 	out.append([UiStyle.BODY_FONT, "처치 0123456789", 20, 4])
 	out.append([UiStyle.TITLE_FONT, "× 0123456789", 24, 5])  # 패 수
 	out.append([UiStyle.BODY_FONT, "0123456789", 16, 3])  # 체력 수
+	var guard := GuardStrokeData.get_default()
+	out.append([UiStyle.TITLE_FONT, Loc.t(guard.word), guard.word_px, guard.word_rim])  # 막은 순간 (GuardStroke)
 	return out
 
 

@@ -132,6 +132,7 @@ func _half_now() -> float:
 
 
 const EXIT_V := 2000.0  ## 다 채움 막타가 길이 끝을 지난 뒤 화면 밖으로 나가는 빠르기 (px/초, 점점 빨라진다)
+var tex_from := 0.0  ## 띠 그림을 이 몫부터 쓴다 (물결 띠의 앞 절반은 실처럼 가늘다: 짧은 획은 굵은 몸만)
 var exit_px := 0.0  ## 길이 끝(arc_r) 너머로 더 나갈 거리
 
 
@@ -197,8 +198,8 @@ func _draw() -> void:
 			var across: float = ACROSS[j]
 			var c := FOAM if j < 2 else ink
 			pts.append(at + n * front * (1.0 - 2.0 * across))
-			uvs.append(Vector2(1.0 - k + p, across if front > 0.0 else 1.0 - across))
-			cols.append(Color(c.r * br, c.g * br, c.b * br, alpha * lerpf(1.0, THIN[j], minf(bow * 2.0, 1.0))))
+			uvs.append(Vector2(lerpf(tex_from, 1.0, 1.0 - k + p), across if front > 0.0 else 1.0 - across))
+			cols.append(Color(c.r * br, c.g * br, c.b * br, alpha * cres_mul * lerpf(1.0, THIN[j], minf(bow * 2.0, 1.0))))
 			if i > 0 and j > 0:
 				var q := i * row + j
 				idx.append_array([q - row - 1, q - row, q - 1, q - row, q, q - 1])

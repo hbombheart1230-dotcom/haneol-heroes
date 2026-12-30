@@ -43,6 +43,11 @@ func progress() -> float:
 	return clampf(_t / maxf(_hold + _time, 0.001), 0.0, 1.0) if _t >= 0.0 else 0.0
 
 
+## 다 날아갈 때까지 남은 초.
+func left() -> float:
+	return maxf(_hold + _time - _t, 0.0) if _t >= 0.0 else 0.0
+
+
 func dir() -> Vector2:
 	return _dir
 

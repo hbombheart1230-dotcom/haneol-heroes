@@ -10,13 +10,16 @@ const LOW := 0.86
 const UP := 0.1
 const WAIT := 0.04   ## 먼 끝이 이만큼 늦게 (초)
 const DEEP := 78.0   ## 흙 단면의 가장 두꺼운 데 (px)
-const RIM := 0.55    ## 바닥에 놓인 것이 이보다 바깥이면 (맞는 끝의 몫) 그 둘레는 안 들린다. 안쪽 것은 잠깐 덮인다: 피하면 덩이가 깊이 패여 통째로 안 읽힌다
+const RIM := 0.55    ## 바닥에 놓인 것이 이보다 바깥이면 (맞는 끝의 몫) 그 바로 앞에서 곧게 끊는다. 안쪽 것은 잠깐 덮인다: 피하면 덩이가 반토막 난다
+const RAGGED := Vector2(0.86, 0.95)  ## 둘레가 드나드는 데 (맞는 끝의 몫): 판정의 원에 가깝게, 매끈한 원은 아니게
 const NOTCH := 58.0  ## 둘레가 이보다 얕게 패였으면 메우고, 이보다 (BLUNT) 무디게 꺾인 모서리는 편다 (px)
 const BLUNT := 6.0
+const INSET := 12.0  ## 부채의 축은 모든 변에서 이만큼 안쪽 (px)
 const HALO := 54.0   ## 덩이 둘레에 번지는 그늘의 폭 (px): 윗면이 둘레 땅과 같은 색이라 이것으로 뜬 것이 읽힌다
 const BROW := 9.0    ## 어두운 바닥에서 뒤쪽 테두리에 얹는 밝은 결의 자리 (px)
 const FADE := 0.3    ## 떨어진 뒤 벌어진 둘레가 아물며 제 바닥으로 스며드는 시간 (초, 셰이더의 SEEP)
-const LEAST := 0.6   ## 바닥에 놓인 것을 피해도 이만큼은 남아야 피한다 (몫)
+const FEW := 6         ## 이만큼까지만 피한다 (불난 풀밭은 타는 칸마다 하나씩이라 한 틀에 셈이 몰린다)
+const LEAST := 0.7   ## 바닥에 놓인 것을 피해도 이만큼은 남아야 피한다 (몫)
 
 var from := Vector2.ZERO
 var way := Vector2.UP
@@ -38,10 +41,10 @@ func look() -> bool:
 		return false
 	var id: Vector2i = _todo.pop_back()
 	var p := Piece.new()
-	for v: Array in _cells.cell(id):
+	for v: Array in _cell(id):
 		p.shape.append(v[0])
 		p.at += v[0]
-	if p.shape.size() > 2 and Array(p.shape).all(func(v: Vector2) -> bool: return v.length() <= reach * 0.985):
+	if p.shape.size() > 2:
 		p.at /= p.shape.size()
 		p.odd = sin(p.at.x * 0.37 + p.at.y * 0.61)
 		pieces.append(p)
@@ -50,13 +53,21 @@ func look() -> bool:
 	return true
 
 
+## 칸의 둘레: 땅 끝에 걸친 칸은 그 끝에서 뜯긴다 (통째로 빼면 판정보다 네댓 걸음 안쪽만 들려, 안 들린 땅 위의 적이 맞았다).
+func _cell(id: Vector2i) -> Array:
+	return _cells.cell(id).map(func(v: Array) -> Array:
+		var at: Vector2 = v[0]
+		var a := at.angle() + _cells._seed * TAU
+		return [at.limit_length(reach * lerpf(RAGGED.x, RAGGED.y, 0.5 + 0.3 * sin(a * 5.0) + 0.2 * sin(a * 11.0 + 2.0))), v[1]])
+
+
 ## 조각 하나의 윗면.
 func weave() -> bool:
 	if _order.is_empty():
 		return false
 	var p: Piece = _order.pop_back()
 	var id: Vector2i = _of.find_key(p)
-	var cell := _cells.cell(id)
+	var cell := _cell(id)
 	var s: Slab = _body
 	var start := s.idx.size()
 	_next[id] = cell.map(func(v: Array) -> Vector2i: return v[1])
@@ -79,14 +90,16 @@ func aim(at: Vector2, plates: Array[BrokenGround.Plate]) -> void:
 func bake(things: Array[Rect2] = []) -> void:
 	if mesh != null:
 		return
-	var kept := _kept(things)
+	var kept := _kept()
 	if kept.is_empty():
 		return
 	var poly := {}
 	for id: Vector2i in kept:
-		poly[id] = _cells.cell(id)
+		poly[id] = _cell(id)
 	shape = facets(GwQuakeCells.outline(poly))
-	if shape.size() < 3:
+	if shape.size() > 2:
+		shape = facets(_spare(kept, things))
+	if shape.size() < 3 or middle(shape) == Vector2.INF:
 		return
 	near = INF
 	far = -INF
@@ -101,7 +114,7 @@ func bake(things: Array[Rect2] = []) -> void:
 	mesh = Slab.join(under, _body, kept.keys().map(func(id: Vector2i) -> Piece: return _of[id]), shape)
 
 
-## 칸을 따라 구불거리는 둘레를 큰 면 몇 개로: 얕게 패인 데는 메우고 무딘 모서리는 편다. 가운데에서 다 보이지 않으면 볼록하게.
+## 칸을 따라 구불거리는 둘레를 큰 면 몇 개로: 얕게 패인 데는 메우고 무딘 모서리는 편다. 한자리에서 다 보이지 않으면 얕은 것부터 메워 간다.
 static func facets(line: PackedVector2Array) -> PackedVector2Array:
 	var out := line.duplicate()
 	while out.size() > 4:
@@ -118,49 +131,102 @@ static func facets(line: PackedVector2Array) -> PackedVector2Array:
 		if best < 0:
 			break
 		out.remove_at(best)
-	var c := middle(out)
-	for i in out.size():
-		if (out[i] - c).cross(out[(i + 1) % out.size()] - c) <= 0.0:
-			var hull := Geometry2D.convex_hull(line)
-			hull.resize(hull.size() - 1)
-			return hull if (hull[0] - c).cross(hull[1] - c) > 0.0 else _turned(hull)
+	while out.size() > 4 and middle(out) == Vector2.INF:
+		var flat := -1
+		var least := INF
+		for i in out.size():
+			var a := out[posmod(i - 1, out.size())]
+			var into := (a - out[i]).cross(a.direction_to(out[(i + 1) % out.size()]))
+			if into >= 0.0 and into < least:
+				least = into
+				flat = i
+		if flat < 0:  # 깊은 홈이 바늘처럼 접혔다: 홈의 끝 (땅 가운데에 가장 가까운 점)을 없앤다
+			for i in out.size():
+				if flat < 0 or out[i].length() < out[flat].length():
+					flat = i
+		out.remove_at(flat)
 	return out
 
 
-static func _turned(line: PackedVector2Array) -> PackedVector2Array:
-	line.reverse()
-	return line
-
-
+## 둘레의 모든 변이 보이는 자리 (부채로 나눠 그릴 축): 꼭짓점의 가운데, 거기서 안 보이는 변이 있으면 다 보이는 자리의 가운데. 없으면 INF.
 static func middle(line: PackedVector2Array) -> Vector2:
 	var c := Vector2.ZERO
 	for v in line:
 		c += v / line.size()
+	for i in line.size():
+		if (line[i] - c).cross(line[(i + 1) % line.size()] - c) <= 0.0:
+			return GwQuakeCells.hub(line, INSET)
 	return c
 
 
-## 들리는 칸들: 판정이 닿는 땅 (친 자리에서 REACH 안)에서 바닥에 놓인 것이 가장자리에 있으면 그 칸은 두고, 가장 크게 이어진 한 덩이.
-func _kept(things: Array[Rect2]) -> Dictionary:
+## 들리는 칸들: 판정이 닿는 땅 (친 자리에서 REACH 안) 가운데 가장 크게 이어진 한 덩이.
+func _kept() -> Dictionary:
 	var all := {}
 	for id: Vector2i in _of:
 		if (_of[id] as Piece).at.distance_to(from) < BrokenGround.REACH:
 			all[id] = true
-	all = _whole(all)
-	var least := all.size() * LEAST
+	return _whole(all)
+
+
+## 가장자리 바닥에 놓인 것 바로 앞에서 덩이를 곧은 변 하나로 끊는다 (그것을 피해 홈을 파면 외딴 검은 구덩이로 보였다): 땅이 가장 많이 남는 쪽으로. 너무 잘리거나 영웅이 덩이 밖에 서게 되면 그대로 두고 잠깐 덮는다 (땅이 위로 들리니 먼 쪽에 놓인 것이 흔히 그렇다).
+func _spare(kept: Dictionary, things: Array[Rect2]) -> PackedVector2Array:
+	var least := area(shape) * LEAST
+	var stands := Geometry2D.is_point_in_polygon(from, shape)
+	var out := shape
+	var lines := []
+	var seen := 0
 	for r in things:
-		if r.get_center().length() < reach * RIM:
+		var shut := r.grow(-6.0).grow_side(SIDE_BOTTOM, HIGH)  # 이 땅이 들리면 그것을 덮는다
+		if seen >= FEW or r.get_center().length() < reach * RIM or not shut.intersects(Slab.span(out)):
 			continue
-		var less := all.duplicate()
-		var open := false  # 덩이의 가장자리에 닿아 있다: 한가운데를 비우면 구멍이 난다
-		for id: Vector2i in all:
-			var p: Piece = _of[id]
-			p.high = HIGH
-			if p.covers([r] as Array[Rect2]):
-				less.erase(id)
-				open = open or (_next[id] as Array).any(func(n: Vector2i) -> bool: return not all.has(n))
-		if open and less.size() >= least and _whole(less).size() == less.size():
-			all = less
-	return all
+		seen += 1
+		var best := PackedVector2Array()
+		var most := least
+		var line := []
+		for i in 24:
+			var n := Vector2.from_angle(TAU * i / 24.0)
+			var at := Vector2(shut.end.x if n.x < 0.0 else shut.position.x, shut.end.y if n.y < 0.0 else shut.position.y)
+			var cut := BrokenGround._cut(out, at, n)
+			if area(cut) > most and not (stands and (from - at).dot(n) > 0.0):
+				best = cut
+				most = area(cut)
+				line = [at, n]
+		if best.is_empty() or most > area(out) - 1.0:
+			continue
+		out = best
+		lines.append(line)
+	for id: Vector2i in kept.keys() if not lines.is_empty() else []:
+		_trim(kept, id, lines)
+	return out
+
+
+## 끊긴 변에 걸친 조각은 거기까지만.
+func _trim(kept: Dictionary, id: Vector2i, lines: Array) -> void:
+	var p: Piece = _of[id]
+	var left := p.shape
+	for l: Array in lines:
+		left = BrokenGround._cut(left, l[0], l[1])
+	if left == p.shape:
+		return
+	if left.size() < 3:
+		kept.erase(id)
+		return
+	p.shape = left
+	p.at = Vector2.ZERO
+	for v in left:
+		p.at += v / left.size()
+	var s: Slab = _body
+	var start := s.idx.size()
+	for i in left.size():
+		s.side(p.at, left[i], left[(i + 1) % left.size()], 2.0, 0.5 + 0.5 * p.odd)
+	p.parts[0] = Vector2i(start, s.idx.size())
+
+
+static func area(line: PackedVector2Array) -> float:
+	var out := 0.0
+	for i in line.size():
+		out += line[i].cross(line[(i + 1) % line.size()]) * 0.5
+	return out
 
 
 ## 이어진 덩이 가운데 가장 큰 것.

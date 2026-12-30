@@ -58,6 +58,8 @@ static func touching(p: Vector2, r: float, shooter: Enemy, d: FriendlyFireData, 
 			continue
 		if d.skip_same_formation and shooter and shooter.formation and en.formation == shooter.formation:
 			continue
+		if ShieldScreen.mates(shooter, en):
+			continue
 		var reach := r + en.body_radius * en.size_mult * d.body_scale
 		if p.distance_squared_to(en.global_position) <= reach * reach and not EnemyLeap.is_hidden(en):
 			return en

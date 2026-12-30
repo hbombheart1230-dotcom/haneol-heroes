@@ -4,6 +4,7 @@ extends SceneTree
 ## 손뼈에 붙인 소품 칼("prop")은 이미 모델 안에 있으므로 작업의 pos·rot으로 자리만 맞춘다 (쌍칼 조장 왼칼이 손에서 떨어져 뜨던 것, 12-29).
 ## 아직 없는 소품은 새로 붙인다 (활을 등에 멘 채 빈손으로 쏘던 궁수 둘, 총대장의 조총, 12-29).
 ## 동작의 "live_level"(총을 겨눈 쪽으로, LevelClip)도 이미 꺼낸 anims/*.res에 새긴다.
+## "flag"(FlagCloth)가 있으면 깃대에 달린 천만 새 뼈로 흔들리게 한다.
 ## 묶기·모으기(cut)는 몇 번 해도 같다. 작업 JSON의 rigid가 정본이라 다음 pack 때도 그대로 들어간다.
 ##   godot --headless --path . -s res://tools/live3d/rigid_patch.gd -- four_garrisons_chief [biryeo_chieftain ...]
 
@@ -29,6 +30,8 @@ func _initialize() -> void:
 			count += int(BladeTwin.apply(model, job["blade_twin"])["copied"])
 		for cfg: Dictionary in list:
 			count += RigidWeapon.apply(model, cfg)
+		if job.has("flag"):
+			count += FlagCloth.apply(model, job["flag"])
 		if job.has("mesh_patch"):
 			count += MeshPatch.apply(model, job["mesh_patch"])
 		count += place_props(model, props if props is Array else [props])
@@ -42,6 +45,8 @@ func _initialize() -> void:
 		print("RIGID %s → %s verts=%d save=%d" % [n, d.model_path, count, err])
 		model.free()
 		LevelClip.patch(root, d.model_path, d, job)
+		if job.has("flag"):  # 깃발 천의 흔들림 (손목을 고친 뒤)
+			FlagCloth.patch(root, d.model_path, d, job["flag"])
 	quit()
 
 

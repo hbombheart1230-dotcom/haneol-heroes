@@ -133,7 +133,7 @@ func _draw() -> void:
 	_brush()
 	if landed:  # 하늘에서 뭉친 그 별 하나가 발밑에 박혀 남는다
 		var k := clampf((_t - land_at()) / d.dive_glow, 0.0, 1.0)
-		StarTail.star(self, skill.orbit_art, _aim, Vector2.ONE * d.dive_px * (1.0 - 0.3 * k), Color(1, 1, 1, 1.0 - k * k * k))
+		StarTail.star(self, skill.orbit_art, _aim, Vector2.ONE * d.dive_stuck_px * (1.0 - 0.3 * k), Color(1, 1, 1, 1.0 - k * k * k))
 
 
 ## 하늘(처음)에서 발밑(끝)으로 그은 붓 획 하나: 흩날리는 글자의 꼬리와 같은 붓 (SjBrushMesh) — 옆이 갈라지고, 두께가 고르지 않고, 하늘 쪽이 마른 붓처럼 끊긴다. 색은 별빛의 금·흰빛과 먹 테.

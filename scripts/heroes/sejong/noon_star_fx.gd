@@ -144,9 +144,9 @@ func light(t: float) -> Vector2:
 	return a.bezier_interpolate(a + _leave() * reach * 0.6, center + _leave() * reach * 0.95, top, k)
 
 
-## 작은 별 i가 앉을 자리 (맞을 자리에서): 첫 별은 그 적의 발밑, 나머지는 둘레에 고르게 (맞는 넓이 안).
+## 작은 별 i가 앉을 자리 (맞을 자리에서): 첫 별은 그 적의 발밑, 나머지는 둘레에 고르게 (맞는 넓이 안). 둘이면 양옆: 위아래에 앉으면 첫 별의 획과 겹쳤다.
 func seat(i: int) -> Vector2:
-	return Vector2.ZERO if i == 0 else Vector2.from_angle(start + TAU * i / (eff.stars - 1)) * star.radius * eff.star_spread * Vector2(1.0, 0.7)
+	return Vector2.ZERO if i == 0 else Vector2.from_angle(TAU * i / (eff.stars - 1)) * star.radius * eff.star_spread * Vector2(1.0, 0.7)
 
 
 ## 첫 별의 획: 하늘에서 맞을 자리까지 곧게 (자리는 _brush.position이 따라간다).

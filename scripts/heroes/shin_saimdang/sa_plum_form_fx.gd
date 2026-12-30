@@ -9,7 +9,7 @@ const PALE := SaPlumBrush.PALE
 const FLOWER := 140.0
 const BLOOMS: Array[Vector3] = [Vector3(1.2, 0.95, -0.35), Vector3(0.9, 0.62, 0.6), Vector3(0.68, 0.78, -0.9)]  ## 꽃 셋 (크기, 납작한 몫, 기운 각): 붙인 듯 같은 꽃이 되지 않게
 const OPEN := 0.11       ## 꽃이 벌어지는 초: 맞는 순간에 다 핀다
-const LEAP_DRY := 0.3    ## 마지막 타 뒤 꽃과 남은 꽃잎이 마르는 초
+const LEAP_DRY := 0.2    ## 마지막 타 뒤 꽃이 마르는 초
 const STREAM := 6          ## 튀는 줄기 하나의 꽃잎
 const STREAM_GAP := 0.17   ## 앞 꽃잎과의 사이 (한 번 튀는 길의 몫)
 const STREAM_SIZE := 78.0
@@ -27,7 +27,7 @@ const ROOT_NEAR := 90.0    ## 이보다 가까운 꽃에서는 떠나지 않는�
 const DRY := 0.45
 const PETALS := 130
 const BALL := 45.0         ## 머리 위 덩이의 반지름
-const COLUMN := 34.0       ## 깔때기 아래 폭의 절반 (위는 MOUTH배)
+const COLUMN := 24.0       ## 깔때기 아래 폭의 절반 (위는 MOUTH배)
 const MOUTH := 2.8
 const GATHER := 0.15       ## 모여드는 꽃잎의 처음과 끝 사이: 쏟아지는 동안까지 줄이 이어진다 (한꺼번에 떠나면 그 뒤 싸우는 자리가 빈다)
 const RISE := 0.22         ## 꽃잎 하나가 모여드는 초
@@ -152,12 +152,11 @@ func _process(delta: float) -> void:
 
 
 func life() -> float:
-	return PlumForms.RAIN[-1] + DRY + 0.15 if spot else _last + 0.05 + LEAP_DRY
+	return PlumForms.RAIN[-1] + DRY + 0.15 if spot else _last + maxf(0.05 + LEAP_DRY, REST)  # 길에 남은 꽃잎이 다 걷힐 때까지
 
 
 func _dry() -> float:
-	var time := DRY if spot else LEAP_DRY
-	return clampf((_t - life() + time) / time, 0.0, 1.0)
+	return clampf((_t - life() + DRY) / DRY if spot else (_t - _last - 0.05) / LEAP_DRY, 0.0, 1.0)
 
 
 func _paint_bark() -> void:
@@ -297,7 +296,7 @@ func _pour() -> void:
 				long = lerpf(1.0, 1.7, off)
 				turn = lerp_angle(turn, PI * 0.5 - NOSE, off)
 				a = lerpf(1.0, 0.7, off)
-			over = at.y < head or _t >= hit - 0.1  # 몸 앞을 지나는 것은 닿기 전 0.1초뿐
+			over = at.y < head or (_t >= hit - 0.1 and i % 2 == 0)  # 몸 앞을 지나는 것은 닿기 전 0.1초, 절반만: 나머지는 몸 뒤로 흘러 적이 묻히지 않는다
 		else:
 			var k := clampf((_t - leave - drop) / 0.36, 0.0, 1.0)
 			at = feet + (d["far"] as Vector2) * Vector2(SPLASH, SPLASH * 0.55) * (1.0 - pow(1.0 - k, 4.0)) - Vector2(0.0, 20.0 * sin(k * PI))
