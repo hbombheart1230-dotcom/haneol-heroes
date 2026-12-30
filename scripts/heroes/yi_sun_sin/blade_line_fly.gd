@@ -44,7 +44,7 @@ static func _fly(s: BladeStormSkill, ctx: SkillContext, center: Vector2, dir: Ve
 	sw.peak_at = 1.0
 	sw.hold = flight
 	sw.dry = 0.08
-	var th := YiBowStroke.wave_px(s) * k * l.charge_thick[YiCrescentFx.charge_step(s, total)] * l.long_final_k
+	var th := (YiBowStroke.wave_px(s) if l.long_final_px.is_empty() else GrowthStep.k(l.long_final_px, s.vfx_level)) * k * l.charge_thick[YiCrescentFx.charge_step(s, total)]
 	var n := YiBowStroke.crescent(ctx, s, sw, center, dir, 1.0, th, chord, s.line_len)
 	if n == null:
 		return
