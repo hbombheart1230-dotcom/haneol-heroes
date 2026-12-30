@@ -84,9 +84,11 @@ func test_the_back_lines_follow_the_front() -> void:
 	var q := _q()
 	for b in q.rift_back:
 		for off: float in [12.0, 24.0]:
-			_foe(Vector2.from_angle(deg_to_rad(b.x + off)) * (q.rift_len * b.y - 10.0), SOLDIER)
-	var run := EarthSplitRun.new(q, ctx, Vector2.ZERO)
+			_foe(Vector2.from_angle(deg_to_rad(b.x + off * signf(b.x))) * (q.rift_len * b.y - 10.0), SOLDIER)
+	var run := EarthSplitRun.new(q, ctx, Vector2.ZERO)  # 적은 옆줄(78 + 24도)이 못 닿는 뒤쪽에만
 	assert_float(absf(run.ways[1].angle_to(Vector2.RIGHT))).is_less(0.001)
+	assert_float(run.slims[3]).is_less(0.8)
+	assert_float(run.slims[4]).is_less(run.slims[3])
 	assert_float(run.fars[3]).is_less(run.fars[1])
 	assert_float(absf(run.fars[3] - run.fars[4])).is_greater(15.0)
 	var angles := Array(run.ways).map(func(w: Vector2) -> float: return fposmod(rad_to_deg(w.angle()), 360.0))
