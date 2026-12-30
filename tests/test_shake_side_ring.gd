@@ -206,3 +206,68 @@ func test_the_wide_band_stops_on_the_boss_but_not_on_grunts() -> void:
 	assert_int(early[0]).is_between(1, 4)
 	assert_int(b[0]).is_equal(early[0])
 	assert_int(g[0]).is_greater(int(early[1]) + 3)
+
+
+## 되울림 (정음진 큰 변형): 옆 졸병이 맞은 자리에서 울려도, 고리를 떨쳐 낸 대장·중장은 안 맞고 졸병은 맞는다. 고리가 끝난 뒤 남은 것도 같다 (38).
+func test_the_echo_stops_with_its_ring() -> void:
+	for tier: int in [2, 3]:
+		var at := Vector2(6000.0 * tier, 0)
+		var grunt := _enemy(at + Vector2(300, 0))
+		var big := _enemy(at + Vector2(300, 110), tier)
+		var s := _skill(false)
+		s.echo_hits = 1
+		s.glyph_hit_radius = 200.0
+		s.echo_push = 0.0
+		_cast(at, s)
+		var o := _ring()
+		var fx := o.echo
+		_run(0.1)
+		var b := _count(big)
+		var g := _count(grunt)
+		fx._strike(grunt.global_position, "ㄱ")
+		assert_int(b[0]).override_failure_message("떨쳐 내기 전에는 맞는다 급 %d" % tier).is_equal(1)
+		_run(0.5)
+		b[0] = 0
+		g[0] = 0
+		fx._strike(grunt.global_position, "ㄱ")
+		assert_int(b[0]).override_failure_message("떨쳐 낸 뒤 급 %d" % tier).is_equal(0)
+		assert_int(g[0]).is_equal(1)
+		o.free()
+		fx._strike(grunt.global_position, "ㄱ")
+		assert_int(b[0]).override_failure_message("고리가 끝난 뒤 급 %d" % tier).is_equal(0)
+		assert_int(g[0]).is_equal(2)
+		big.set_meta(BossBreak.UNTIL, EnemyAttack.now_sec() + 100.0)
+		fx._strike(grunt.global_position, "ㄱ")
+		assert_int(b[0]).override_failure_message("휘청 동안은 맞는다 급 %d" % tier).is_equal(1)
+		fx.free()
+		enemies.clear()
+
+
+## 되울림이 먼저 친 대장은 되울림끼리만 0.25초를 센다 (고리의 첫 타를 빼앗지 않는다). 막 맞은 채 고리가 끝나면 남은 시간을 이어 잰다 (38 검토).
+func test_the_echo_counts_on_its_own_clock() -> void:
+	var at := Vector2(30000, 0)
+	var grunt := _enemy(at + Vector2(300, 0))
+	var big := _enemy(at + Vector2(300, 110), 2)
+	var s := _skill(false)
+	s.echo_hits = 1
+	s.glyph_hit_radius = 200.0
+	s.echo_push = 0.0
+	_cast(at, s)
+	var o := _ring()
+	var fx := o.echo
+	var b := _count(big)
+	fx._strike(grunt.global_position, "ㄱ")
+	assert_int(b[0]).is_equal(1)
+	assert_bool((o.get_meta(BossShake.SPENT, {}) as Dictionary).has(big.get_instance_id())).override_failure_message("고리의 시계를 켜지 않는다").is_false()
+	fx._age += 0.3
+	fx._strike(grunt.global_position, "ㄱ")
+	assert_int(b[0]).override_failure_message("되울림끼리도 0.25초까지").is_equal(1)
+	o.set_meta(BossShake.SPENT, {big.get_instance_id(): [o.born, o._age - 0.1]})  # 0.1초 전에 고리가 처음 쳤다
+	o.free()
+	fx._strike(grunt.global_position, "ㄱ")
+	assert_int(b[0]).override_failure_message("끝날 때 아직 0.1초: 맞는다").is_equal(2)
+	fx._age += 0.2
+	fx._strike(grunt.global_position, "ㄱ")
+	assert_int(b[0]).override_failure_message("끝난 뒤에도 시간이 간다").is_equal(2)
+	fx.free()
+	enemies.clear()

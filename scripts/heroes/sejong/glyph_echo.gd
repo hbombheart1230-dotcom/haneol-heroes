@@ -9,6 +9,12 @@ const SLOTS := 12
 
 var ctx: SkillContext
 var skill: JeongeumSkill
+## 이 되울림을 부르는 고리. 대장·중장이 고리를 떨쳐 낸 때를 읽기만 한다 (적으면 고리의 첫 타를 잃는다).
+var ring: OrbitGlyphs:
+	set(v):
+		ring = v
+		_timed = v != null
+		_born = v.born if v else 0
 var pending: Array[Dictionary] = []  # {at, pos}
 ## 친 수 (시험·기록).
 var hits := 0
@@ -19,6 +25,9 @@ var _age := 0.0
 var _last := -INF  # 마지막으로 쓴 때
 var _left := 0  # 아직 안 친 되울림
 var _over := false  # 고리가 끝남: 남은 것만 울리고 지운다
+var _timed := false  # 고리가 부른 되울림: 대장·중장은 shake_delay초까지만
+var _born := 0
+var _seen := {}  # 대장·중장 → 처음 맞은 때 (_age): 고리가 안 건드린 적과, 고리가 끝난 뒤
 
 
 static func make(p_ctx: SkillContext, s: JeongeumSkill) -> GlyphEcho:
@@ -57,6 +66,34 @@ func note(en: Enemy, ch: String) -> void:
 
 func close() -> void:
 	_over = true
+	if not is_instance_valid(ring):
+		return
+	_timed = _timed and not (is_instance_valid(ring.follow) and ring.follow is Player)
+	var touched: Dictionary = ring.get_meta(BossShake.SPENT, {})
+	for id in touched:  # 고리가 재던 시간을 이어 잰다
+		if int(touched[id][0]) == ring.born:
+			_seen[id] = _age - (ring._age - float(touched[id][1]))
+
+
+## 대장·중장이 이 고리를 떨쳐 냈나 (BossShake.spent와 같은 규칙): 옆 졸병이 맞은 자리의 되울림에도 처음 맞은 지 shake_delay초 뒤부터 안 맞는다 (38).
+func shaken(en: Enemy) -> bool:
+	var d := BossShake.DATA
+	if not _timed or not d.enabled or d.shake_delay < 0.0 or not CritterSwat.is_boss_tier(en) or BossBreak.broken(en):
+		return false
+	var id := en.get_instance_id()
+	if not _over and is_instance_valid(ring):
+		if is_instance_valid(ring.follow) and (ring.follow == en or ring.follow is Player):
+			return false
+		if ring.born != _born:  # 이어 준 고리는 새로 센다
+			_born = ring.born
+			_seen.clear()
+		var was: Array = (ring.get_meta(BossShake.SPENT, {}) as Dictionary).get(id, [])
+		if not was.is_empty() and int(was[0]) == ring.born:
+			return ring._age - float(was[1]) >= d.shake_delay
+	if not _seen.has(id):
+		_seen[id] = _age
+		return false
+	return _age - float(_seen[id]) >= d.shake_delay
 
 
 func _physics_process(delta: float) -> void:
@@ -73,7 +110,7 @@ func _strike(at: Vector2, ch: String) -> void:
 		return
 	var dmg := maxi(roundi(skill.damage * skill.echo_frac), 1)
 	for en in ctx.enemies_in_radius(at, skill.glyph_hit_radius):
-		if not en.health.is_alive():
+		if not en.health.is_alive() or shaken(en):
 			continue
 		var big := BranchRule.commander(en) or BranchRule.boss(en)
 		en.soft_hit = big  # 큰 적은 피해만 (도는 글자의 boss_soft와 같게)
