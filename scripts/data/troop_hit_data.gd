@@ -42,16 +42,16 @@ const PATH := "res://data/feel/troop_hit.tres"
 @export var hit_arc: Vector2 = Vector2(2.4, 4.2)
 ## 획의 가장 긴 길이 (px, 보이는 길이가 영웅 키의 0.8배쯤): 중갑·방패도 졸병 획이다.
 @export var hit_long: float = 136.0
-## 찌르기: 무기 끝에서 영웅 몸 가운데까지. 굵기와 가장 짧은 길이 (px), 제 몸을 덮어도 되는 몫, 꼬리가 말라 가늘어지는 몫.
+## 찌르기: 때린 놈의 몸 앞에서 영웅 몸 가운데까지. 붙어 있으면 그 길이 그대로 영웅을 꿰뚫어 붓끝이 등 뒤로 나온다 (몸 사이가 좁아 획이 영웅 뒤에 다 묻히지 않게).
+## 굵기 (px), 제 몸을 덮어도 되는 몫, 꼬리가 말라 가늘어지는 몫.
 @export var hit_thick: float = 17.0
-@export var hit_short: float = 48.0
 @export var hit_over: float = 0.25
-@export var hit_dry: float = 0.45
+@export var hit_dry: float = 0.3
 @export var hit_time: float = 0.22
 @export var hit_alpha: float = 0.95
 ## 붓 호의 배가 영웅 몸 가장자리(때린 쪽)에 닿게 가운데에서 물린 거리와, 뜬 동안 다가오는 거리 (px).
-@export var hit_back: float = 18.0
-@export var hit_push: float = 12.0
+@export var hit_back: float = 20.0
+@export var hit_push: float = 8.0
 ## 내려치기의 기울기 (라디안).
 @export var hit_tilt: float = 0.5
 ## 한 번에 또렷한 획의 수: 떼로 맞아도 새 것 둘만.

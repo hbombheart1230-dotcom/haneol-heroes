@@ -124,19 +124,19 @@ func test_only_a_grunt_that_hit_the_hero_strokes_above_the_veil() -> void:
 	for kind: int in [EnemyAttackData.Kind.SLAM, EnemyAttackData.Kind.CONE, EnemyAttackData.Kind.CHARGE, EnemyAttackData.Kind.THRUST]:
 		for r: float in [34.0, 90.0]:  # 방패병도 졸병 획의 길이를 넘지 않는다
 			var one := _layer()
-			TroopHitFx.hit_line(one, d, kind, Vector2.ZERO, 34.0, Vector2(60, 0), chest, r)
+			TroopHitFx.hit_line(one, d, kind, Vector2.ZERO, 34.0, Vector2.RIGHT, chest, r)
 			var way := Vector2.from_angle(one._rot[0])
 			assert_float((one._pos[0] + way * one._size[0].x * 0.5).distance_to(chest)).is_less_equal(d.hit_back + d.hit_push + 0.1)
 			assert_float(way.x).is_greater(0.8)
 			assert_float(maxf(one._size[0].x, one._size[0].y)).is_less_equal(d.hit_long + 0.1)
 	HeroOcclusion.hero_covered = true
 	var hid := _layer()
-	TroopHitFx.hit_line(hid, d, EnemyAttackData.Kind.THRUST, Vector2.ZERO, 34.0, Vector2(60, 0), chest, 34.0)
+	TroopHitFx.hit_line(hid, d, EnemyAttackData.Kind.THRUST, Vector2.ZERO, 34.0, Vector2.RIGHT, chest, 34.0)
 	HeroOcclusion.hero_covered = false
 	assert_int(hid.live_on(L.FRONT)).is_equal(0)
 	assert_int(hid.live_on(L.TOP)).is_equal(1)
 	for i in 5:
-		TroopHitFx.hit_line(l, d, EnemyAttackData.Kind.THRUST, Vector2(i * 1000, 0), 34.0, Vector2(i * 1000 + 40, 0), Vector2(i * 1000 + 150, 0), 40.0)
+		TroopHitFx.hit_line(l, d, EnemyAttackData.Kind.THRUST, Vector2(i * 1000, 0), 34.0, Vector2.RIGHT, Vector2(i * 1000 + 150, 0), 40.0)
 	assert_int(l.live_on(L.FRONT)).is_equal(d.hit_most)
 	assert_int(l.live_count()).is_equal(range(l._t.size()).filter(func(i: int) -> bool: return l._t[i] >= 0.0).size())
 	var xs: Array = range(l._t.size()).filter(func(i: int) -> bool: return l._t[i] >= 0.0 and l._layer[i] == L.FRONT).map(func(i: int) -> int: return i)
@@ -144,13 +144,14 @@ func test_only_a_grunt_that_hit_the_hero_strokes_above_the_veil() -> void:
 		assert_float(l._pos[i].x).is_greater(3000.0)  # 남은 것은 마지막 둘
 
 
-## 찌르기: 제 몸을 덮는 길이는 획의 1/4까지, 붙어 있으면 짧게, 꼬리는 가늘고 옅게.
+## 찌르기: 제 몸을 덮는 길이는 획의 1/4까지, 멀면 붓끝이 영웅 몸에, 붙어 있으면 꿰뚫고 나온다. 꼬리는 가늘고 옅게.
 func test_a_thrust_barely_covers_its_own_body() -> void:
 	var d := TroopHitData.get_default()
-	for far: float in [75.0, 90.0, 110.0, 150.0, 260.0]:
-		var n := TroopHitFx.thrust_len(d, Vector2.ZERO, 34.0, Vector2(10, 0), Vector2(far, 0))
-		assert_float(n - (far - 34.0)).is_less_equal(n * d.hit_over + 0.1)
-	assert_float(TroopHitFx.thrust_len(d, Vector2.ZERO, 34.0, Vector2(10, 0), Vector2(40, 0))).is_equal(d.hit_short)
+	for far: float in [40.0, 75.0, 110.0, 150.0, 260.0]:
+		var from := TroopHitFx.thrust_from(d, far, 34.0)
+		assert_float(34.0 - from).is_less_equal(d.hit_long * d.hit_over + 0.1)
+		assert_float(from + d.hit_long).is_greater_equal(far)
+	assert_float(TroopHitFx.thrust_from(d, 260.0, 34.0) + d.hit_long).is_equal_approx(260.0, 0.1)
 	var b := InkBatch.new()
 	PaintFlashLayer.dried(b, Transform2D.IDENTITY, Vector2(100, 20), Color.WHITE, Color.WHITE, 0.4)
 	assert_float(b.colors[0].a).is_equal(0.0)
