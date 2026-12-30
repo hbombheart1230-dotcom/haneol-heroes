@@ -111,6 +111,7 @@ func test_nothing_without_cracked_ground_and_once_per_ground() -> void:
 	_cast(rb, &"counter", runs)
 	await _run(runs, 60)
 	assert_int(_art(GwQuakeGround).size()).is_equal(1)
+	assert_int((_art(GwQuakeGround)[0] as GwQuakeGround)._over_n).is_equal(0)  # 둘레의 물건을 찾아 보았다 (여기는 없다)
 	_cast(rb, &"tap", runs)
 	await _run(runs, 20)
 	assert_int(_art(GwLiftedGround).size()).is_equal(1)  # 부른 땅에 그림이 있다

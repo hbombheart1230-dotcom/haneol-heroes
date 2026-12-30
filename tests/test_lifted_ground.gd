@@ -214,17 +214,13 @@ func test_a_jar_on_the_slab_is_found_and_gone_when_broken() -> void:
 	ground.center = center
 	ground.reach = 270.0
 	ground._dress(0)
-	GwSlabThings.over(main, ground)
-	GwSlabThings.over(main, ground)  # 같은 땅에 두 번 불러도 하나
-	assert_int(ground.get_child_count()).is_equal(1)
-	var still := ground.get_child(0) as GwSlabThings
-	assert_int(still._items.size()).is_equal(1)
-	assert_float(still.lift(still._items[0])).is_equal(0.0)
+	ground.pass_under(GroundThings.pictures(main))
+	assert_int(ground._over.size()).is_equal(1)  # 금도 그 단지 밑으로 지난다
+	var box: Vector4 = ground.material.get_shader_parameter("over_box")[0]
+	var r := (GroundThings.pictures(main)[0][1] as Rect2)
+	assert_vector(Vector2(box.x, box.y) + center).is_equal_approx(r.position, Vector2.ONE * 0.01)
+	assert_vector(Vector2(box.z, box.w)).is_equal_approx(r.size, Vector2.ONE * 0.01)
 	field.jars.remove_at(0)
 	assert_bool(on._items[0][5].call()).is_false()
-	still._process(0.0)
-	assert_array(still._items).is_empty()
-	assert_float(still.modulate.a).is_equal(1.0)
-	ground._since = GwQuakeGround.LIFE
-	still._process(0.0)
-	assert_float(still.modulate.a).is_equal(0.0)
+	ground._pass()
+	assert_float((ground.material.get_shader_parameter("over_box")[0] as Vector4).z).is_equal(0.0)
