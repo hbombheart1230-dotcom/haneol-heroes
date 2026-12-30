@@ -23,6 +23,8 @@ var fat_k := 1.0  ## 살 굵기 배율 (33, FxWeightData.debuff)
 var pad_k := 1.0  ## 붙은 끝의 넓이 배율
 var lip := 0.0  ## 뿌리가 입안 어둠에 잠긴 길이 (px, 0 = 뿌리부터 다 보임)
 var bow := 0.0  ## 가운데가 옆으로 휜 만큼 (px)
+var calm := 0.0  ## 줄 물리 대신 완만한 활 하나로 그리는 몫 (0 = 물리 그대로, 1 = 뿌리부터 끝까지 한 번만 휨)
+var shut := 0.0  ## 떨어진 끝이 오므라든 정도 (0 = 퍼진 채, 1 = 다 오므림)
 var _rope := VerletRope.new()
 var _t := 0.0
 var _stuck := -1.0  # 붙은 뒤 초 (음수 = 아직)
@@ -174,24 +176,24 @@ func _ropes() -> void:
 func _flesh(far: float) -> void:
 	var fat := thick(far)
 	var hit := exp(-_stuck / SPLAT * 1.6) if _stuck >= 0.0 else 0.0  # 붙은 순간 가장 납작
-	var wet := 0.55 + 0.45 * hit if _stuck >= 0.0 else 0.0  # 붙어 있는 동안의 넓은 끝
+	var wet := (0.55 + 0.45 * hit) * (1.0 - shut) if _stuck >= 0.0 else 0.0  # 붙어 있는 동안의 넓은 끝
 	var pad := PAD * pad_k
 	var end_px := minf(lerpf(72.0, pad * lerpf(0.8, 0.62, hit), wet), far * 0.5)
 	var small := lerpf(0.5, 1.0, smoothstep(40.0, 200.0, far))  # 짧게 나온 혀는 전체가 작다 (덩어리로 뭉치지 않게)
 	var line := PackedVector2Array()
 	var wide := PackedFloat32Array()
 	var tone := PackedColorArray()
-	var pts := _soft(_rope.points)
+	var pts := body_points()
 	var walked := PackedFloat32Array([0.0])
 	for i in range(1, pts.size()):
 		walked.append(walked[i - 1] + pts[i].distance_to(pts[i - 1]))
 	var tight := smoothstep(REST * 0.9, REST * 2.2, far)
 	var side := (tip - mouth).orthogonal().normalized() * hook
-	var curl := side * 26.0 * small * (1.0 - wet)
+	var curl := side * 26.0 * small * (1.0 - wet) * (1.0 - 0.7 * shut)
 	for i in N + 10:  # 몸 N점 (줄을 따라) + 끝 10점 (촘촘히)
 		var u := (1.0 - end_px / far) * i / (N - 1.0) if i < N else 1.0 - end_px / far * (1.0 - (i - N + 1) / 10.0)
 		var r := clampf(1.0 - (1.0 - u) * far / end_px, 0.0, 1.0)
-		line.append(_along(pts, walked, u) + curl * r * r + side * bow * small * sin(PI * u))
+		line.append(_along(pts, walked, u) + curl * r * r)
 		var w := lerpf(BASE, THIN, smoothstep(0.0, 0.9, u)) * fat * fat_k + 9.0 * exp(-pow((u - _bulge * 0.8) / 0.16, 2.0))
 		w = lerpf(w, pad * (1.0 + 0.8 * hit), smoothstep(0.0, 0.75, r) * wet)
 		var out := smoothstep(0.0, lip, u * far) if lip > 0.0 else 1.0  # 입안: 좁고 어둠에 잠겼다가 입술에서 다 나온다
@@ -205,6 +207,19 @@ func _flesh(far: float) -> void:
 		broad.append(wide[i] * 1.12)
 	_ribbon(under, broad, Color(0, 1, 0, 0.5))
 	_ribbon(line, wide, Color.WHITE, tone)
+
+
+## 살이 지나는 줄: 물리의 줄을 calm만큼 활 하나로 편다. 활은 짧게 나왔을 때 덜 휘어 뿌리가 꺾이지 않는다.
+func body_points() -> PackedVector2Array:
+	var pts := _soft(_rope.points)
+	if bow == 0.0:
+		return pts
+	var way := tip - mouth
+	var belly := way * 0.5 + way.orthogonal().normalized() * hook * 2.0 * minf(bow, way.length() * 0.1)
+	for i in pts.size():
+		var u := i / float(pts.size() - 1)
+		pts[i] = pts[i].lerp(mouth + belly * 2.0 * u * (1.0 - u) + way * u * u, calm)
+	return pts
 
 
 ## 줄의 꺾인 데를 편다 (그릴 때만, 두 끝은 그대로).
