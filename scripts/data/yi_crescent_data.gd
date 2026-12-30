@@ -94,11 +94,13 @@ extends Resource
 @export var charge_thick := PackedFloat32Array([0.75, 0.87, 1.0])  ## 모은 칸마다 물결·막타 굵기 (닿는 끝은 그대로)
 @export var charge_stay := PackedFloat32Array([0.8, 0.9, 1.0])  ## 모은 칸마다 머무는 시간
 @export var row_stay: Vector2 = Vector2(0.2, 0.2)  ## 줄이 다 그어진 뒤 또렷이 머무는 초, 꼬리부터 마르는 초 (37)
-@export var stay_from: float = 400.0  ## 닿는 끝이 이보다 길면 (넓게 장부터) 줄이 두 줄 뒤까지, 마지막 두 줄은 막타 직전까지 머문다 (37)
+@export var stay_from: float = 430.0  ## 닿는 끝이 이보다 길면 (넓게 장부터) 줄이 두 줄 뒤까지, 마지막 두 줄은 막타 직전까지 머문다 (37)
 @export var stay_end: float = 0.1  ## 막타 이 초 전부터 마른다
 @export var seen_pad: float = 24.0  ## 줄의 앞날과 화면 끝 사이 px
 @export var seen_min: float = 200.0  ## 옆이 좁은 화면에서도 마지막 줄은 이만큼 앞에
-@export var top_from: float = 700.0  ## 닿는 끝이 이보다 길면 넷째 장: 줄 양 끝이 더 길다 (YiStormRows.longer)
+@export var row_most: float = 820.0  ## 줄 한 획의 가장 긴 현 px (38: 닿는 끝이 길어져도 양 끝이 화면 밖으로 안 잘리게. 앞날 자리는 그대로)
+@export var ease_at: Vector2 = Vector2(550.0, 800.0)  ## 닿는 끝이 이 사이에서 앞 줄들이 점점 가까이 모인다 (row_ease)
+@export var top_from: float = 750.0  ## 닿는 끝이 이보다 길면 넷째 장: 줄 양 끝이 더 길다 (YiStormRows.longer)
 @export var top_end: float = -0.08  ## 넷째 장의 가장 먼 줄은 막타 뒤 이만큼까지 또렷하다
 @export var wrap_rows: int = 4  ## 번지는 바람: 옆까지 감아 도는 가까운 줄 수
 @export var wrap_deg: float = 98.0  ## 첫 줄 양 끝의 각 (도)
@@ -144,7 +146,7 @@ func arc_front(a: Vector2, b: Vector2, bend: Vector2) -> PackedVector2Array:
 
 ## 닿는 끝이 화면(위로 약 540px)보다 멀면 앞 줄들은 화면 안에 모으고 마지막 줄만 끝까지 간다 (37).
 func row_ease(reach: float) -> float:
-	return lerpf(1.0, 1.4, clampf((reach - 490.0) / 230.0, 0.0, 1.0))
+	return lerpf(1.0, 1.4, clampf((reach - ease_at.x) / (ease_at.y - ease_at.x), 0.0, 1.0))
 
 
 ## 몸 앞에서 칼마다 맞는 거리 (긴 칼바람은 첫 줄 거리 그대로).

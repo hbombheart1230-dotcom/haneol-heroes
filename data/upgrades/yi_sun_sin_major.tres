@@ -340,7 +340,7 @@ script = ExtResource("3_mod")
 target = &"charge"
 property = &"reach_add"
 op = 0
-value = 220.0
+value = 140.0
 
 [sub_resource type="Resource" id="Mod_major_lance_c0"]
 script = ExtResource("3_mod")

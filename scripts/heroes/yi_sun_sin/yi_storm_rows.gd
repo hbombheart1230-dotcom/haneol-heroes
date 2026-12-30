@@ -46,12 +46,12 @@ static func top(s: BladeStormSkill, l: YiCrescentData) -> bool:
 
 
 ## 넷째 장: 앞날은 그 자리에 두고 양 끝만 길게 (먼 줄일수록, 화면 폭 wide의 0.92까지·맞는 부채 끝까지). 셋째 장과 한눈에 다르게.
-static func longer(s: BladeStormSkill, center: Vector2, dir: Vector2, a: Vector2, b: Vector2, u: float, wide: float) -> Array:
+static func longer(s: BladeStormSkill, l: YiCrescentData, center: Vector2, dir: Vector2, a: Vector2, b: Vector2, u: float, wide: float) -> Array:
 	var chord := a.distance_to(b)
 	var mid := (a + b) * 0.5
 	var front := (mid - center).dot(dir) + SAG * chord
 	var slope := tan(deg_to_rad(s.cone_deg) * 0.5 + 0.15)  # in_cone의 여유까지
-	var most := minf(2.0 * slope * front / (1.0 + 2.0 * slope * SAG), wide * 0.92)
+	var most := minf(2.0 * slope * front / (1.0 + 2.0 * slope * SAG), minf(wide * 0.92, l.row_most))
 	var to := lerpf(chord, maxf(most, chord), u)
 	var half := (b - a) / maxf(chord, 1.0) * to * 0.5
 	mid -= dir * SAG * (to - chord)
@@ -85,7 +85,7 @@ static func on_screen(s: BladeStormSkill, l: YiCrescentData, center: Vector2, di
 	var k := lerpf(near, far, pow(u, l.wide_ease) if s.side_cuts > 0 else u) / maxf(d, 1.0)  # 번지는 바람: 줄이 많아 가까운 줄끼리 더 띄운다
 	var a := center + ((g[0] as Vector2) - center) * k
 	var b := center + ((g[1] as Vector2) - center) * k
-	return longer(s, center, dir, a, b, u, wide) if top(s, l) else [a, b]
+	return longer(s, l, center, dir, a, b, u, wide) if top(s, l) else [a, b]
 
 
 ## 긴 칼바람의 줄 j [시작, 끝, 휜 쪽]: 칼끝에서 부챗살처럼 조금씩 벌어져, 그때 맞는 거리까지 (화면 끝 안).

@@ -25,7 +25,7 @@ func _rig(kind: int) -> void:
 	var s := _storm()
 	if kind == 1:
 		s.vfx_level = SkillRows.pack(0, 4, 0)
-		s.radius = 720.0
+		s.radius = 800.0
 		s.cone_deg = 78.0
 	elif kind == LANCE:
 		s.line_k = 1

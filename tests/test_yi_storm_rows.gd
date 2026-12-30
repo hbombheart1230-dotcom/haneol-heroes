@@ -14,7 +14,7 @@ func _storm(radius: float, cone: float) -> BladeStormSkill:
 
 ## 0.45초부터 막타 0.1초 전까지 또렷한 줄이 늘 둘 이상 (3·4장).
 func test_two_rows_stay_clear_until_the_finale() -> void:
-	for wide: Vector2 in [Vector2(620, 80), Vector2(720, 78)]:
+	for wide: Vector2 in [Vector2(700, 80), Vector2(800, 78)]:
 		var s := _storm(wide.x, wide.y)
 		var l := s.look.crescent
 		var total := YiFinalWave.hit_total(s, s.cut_total(1.0))
@@ -31,7 +31,7 @@ func test_two_rows_stay_clear_until_the_finale() -> void:
 
 ## 패 없는 칼바람은 머무는 초도 자리도 그대로.
 func test_no_card_rows_are_untouched() -> void:
-	var s := _storm(360.0, 100.0)
+	var s := _storm(400.0, 100.0)
 	var l := s.look.crescent
 	for j in 4:
 		assert_float(YiStormRows.stay(s, l, j, 4, 0.1, 1.0, HOLD)).is_equal(HOLD)
@@ -44,7 +44,7 @@ func test_no_card_rows_are_untouched() -> void:
 ## 보통 폰(위 480)·폴드 안쪽(위 320) 모두 앞날이 화면 안이고, 줄은 차례로 앞으로 간다.
 func test_rows_stop_inside_the_screen() -> void:
 	for seen: float in [320.0, 480.0, 540.0]:
-		var s := _storm(720.0, 78.0)
+		var s := _storm(800.0, 78.0)
 		var l := s.look.crescent
 		var was := 0.0
 		for j in 4:
@@ -59,7 +59,7 @@ func test_rows_stop_inside_the_screen() -> void:
 
 ## 긴 칼바람: 줄은 가는 폭보다 훨씬 길게 앞으로, 갈수록 짧아지지 않고 화면 끝 안.
 func test_long_strokes_run_forward() -> void:
-	var s := _storm(820.0, 23.0)
+	var s := _storm(940.0, 23.0)
 	s.line_k = 1
 	var l := s.look.crescent
 	var was := 0.0
@@ -76,8 +76,8 @@ func test_long_strokes_run_forward() -> void:
 ## 넷째 장은 셋째 장보다 양 끝이 눈에 띄게 길고 (마지막 줄 15% 넘게), 앞날은 화면 안, 끝은 맞는 부채 안.
 func test_fourth_card_rows_are_longer() -> void:
 	for wide: float in [660.0, 1056.0]:
-		var three := _storm(620.0, 80.0)
-		var four := _storm(720.0, 78.0)
+		var three := _storm(700.0, 80.0)
+		var four := _storm(800.0, 78.0)
 		var a := YiStormRows.on_screen(three, three.look.crescent, Vector2.ZERO, Vector2.UP, 3, 4, 540.0, wide)
 		var b := YiStormRows.on_screen(four, four.look.crescent, Vector2.ZERO, Vector2.UP, 3, 4, 540.0, wide)
 		var was := (a[0] as Vector2).distance_to(a[1])
@@ -89,9 +89,25 @@ func test_fourth_card_rows_are_longer() -> void:
 
 ## 번지는 바람: 가까운 줄의 양 끝이 옆 90도 너머까지 감아 돈다.
 func test_spread_rows_wrap_to_the_sides() -> void:
-	var s := _storm(720.0, 138.0)
+	var s := _storm(800.0, 138.0)
 	s.side_cuts = 8
 	var p := YiStormRows.on_screen(s, s.look.crescent, Vector2.ZERO, Vector2.UP, 0, 10, 540.0, 660.0)
 	for q: Vector2 in p:
 		assert_float(absf(rad_to_deg(Vector2.UP.angle_to(q)))).is_greater(90.0)
 		assert_float(q.length()).is_less(340.0)
+
+
+## 닿는 끝이 길어져도 줄 한 획은 row_most를 안 넘고, 앞날은 넓히기 전 자리 그대로다 (38).
+func test_rows_never_grow_past_the_longest_stroke() -> void:
+	var s := _storm(800.0, 78.0)
+	var l := s.look.crescent.duplicate() as YiCrescentData
+	var fronts: Array[float] = []
+	for most: float in [l.row_most, 9999.0]:
+		l.row_most = most
+		for j in 9:
+			var g := YiCrescentFx._row(s, l, Vector2.ZERO, Vector2.UP, j, 9)
+			var chord := (g[0] as Vector2).distance_to(g[1])
+			assert_float(chord).is_less_equal(most + 0.5)
+			if j == 8:
+				fronts.append(-((g[0] as Vector2) + (g[1] as Vector2)).y * 0.5 + YiStormRows.SAG * chord)
+	assert_float(absf(fronts[0] - fronts[1])).override_failure_message(str(fronts)).is_less(8.0)

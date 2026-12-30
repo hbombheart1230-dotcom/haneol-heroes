@@ -196,7 +196,7 @@ static func hits_at(s: BladeStormSkill, d: float, n: int, total: float) -> int:
 ## 반환: [시작, 끝, 휜 폭 px, 불룩한 쪽(앞)].
 static func _row(s: BladeStormSkill, l: YiCrescentData, center: Vector2, dir: Vector2, j: int, r: int) -> Array:
 	var d := row_d(s, l, dir, j, r)
-	var half := deg_to_rad(s.cone_deg) * 0.5
+	var half := minf(deg_to_rad(s.cone_deg) * 0.5, asin(minf(l.row_most * 0.5 / d, 1.0)) if s.side_cuts <= 0 else PI)  # 번지는 바람은 감아 도는 제 줄
 	var a := center + dir.rotated(-half) * d
 	var b := center + dir.rotated(half) * d
 	var mid := (a + b) * 0.5

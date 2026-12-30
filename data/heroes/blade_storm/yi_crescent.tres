@@ -19,6 +19,7 @@ fly_time = 0.26
 row_near = 170.0
 up_extra = 30.0
 last_px = 90.0
+wave_px = PackedFloat32Array(62, 73, 81, 86, 88)
 long_px = 84.0
 long_tip = 0.3
 long_final_px = PackedFloat32Array(77, 90, 99, 106, 109)
