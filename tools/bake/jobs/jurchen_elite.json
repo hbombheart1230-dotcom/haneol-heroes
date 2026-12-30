@@ -2,6 +2,7 @@
   "name": "jurchen_elite",
   "model": "res://assets/models/meshy/jurchen_elite/animated.glb",
   "ortho_size": 2.4,
+  "live3d_room": 1.15,
   "frame": 160,
   "style": "ink",
   "ink": {
@@ -13,6 +14,7 @@
   "lossy_quality": 0.5,
   "anims": [
     {
+      "live_level": {"bone": "RightHand", "from": [-0.286, 0, 0.268], "to": [-0.286, 1.75, 0.272], "side": [-1, 0, 0], "side_to": [-0.2, -1, 0.6], "keys": [[0, 0.4, 0.88, 0]]},
       "key": "idle",
       "src": "Idle",
       "frames": 4,
@@ -20,6 +22,7 @@
       "loop": true
     },
     {
+      "live_level": {"bone": "RightHand", "from": [-0.286, 0, 0.268], "to": [-0.286, 1.75, 0.272], "side": [-1, 0, 0], "side_to": [-0.2, -1, 0.6], "keys": [[0, 0.6, 0.85, 0]]},
       "key": "run",
       "src": "Run 2",
       "frames": 6,
@@ -27,6 +30,7 @@
       "loop": true
     },
     {
+      "live_level": {"bone": "RightHand", "from": [-0.286, 0, 0.268], "to": [-0.286, 1.75, 0.272], "side": [-1, 0, 0], "side_to": [-0.2, -1, 0.6], "keys": [[0, 0.45, 0.85, 0.05], [0.35, 0.6, 0.6, 0.1], [0.6, 0.9, 0.3, 0], [0.8, 1, 0.05, -0.1], [0.95, 1, 0.05, -0.1], [1.2, 0.6, 0.8, 0.2]]},
       "key": "attack",
       "src": "Thrust Slash",
       "frames": 6,
@@ -37,6 +41,7 @@
       "strike": 0.55
     },
     {
+      "live_level": {"bone": "RightHand", "from": [-0.286, 0, 0.268], "to": [-0.286, 1.75, 0.272], "side": [-1, 0, 0], "side_to": [-0.2, -1, 0.6], "keys": [[0, 0.15, 1, 0.3]]},
       "key": "hit",
       "src": "Hit Reaction",
       "frames": 3,
@@ -68,12 +73,14 @@
   "live3d_render_scale": 2.0,
   "live_clips": [
     {
+      "live_level": {"bone": "RightHand", "from": [-0.286, 0, 0.268], "to": [-0.286, 1.75, 0.272], "side": [-1, 0, 0], "side_to": [-0.2, -1, 0.6], "keys": [[0, 0.25, 1, 0.2]]},
       "key": "walk",
       "src": "Walk_Fight_Forward",
       "from": "res://assets/models/meshy/waegun_heavy/animated.glb",
       "loop": true
     },
     {
+      "live_level": {"bone": "RightHand", "from": [-0.286, 0, 0.268], "to": [-0.286, 1.75, 0.272], "side": [-1, 0, 0], "side_to": [-0.2, -1, 0.6], "keys": [[0, 0.45, 0.85, 0.05], [0.35, 0.6, 0.6, 0.1], [0.6, 0.9, 0.3, 0], [0.8, 1, 0.05, -0.1], [0.95, 1, 0.05, -0.1], [1.2, 0.6, 0.8, 0.2]]},
       "key": "l1_attack",
       "src": "Thrust Slash",
       "loop": false,
@@ -92,5 +99,7 @@
   ],
   "live3d_max_tex": 2048,
   "live3d_run_px": 496.5,
-  "live3d_walk_px": 81.2
+  "live3d_walk_px": 81.2,
+  "rigid": {"bone": "RightHand", "grow": 0.004, "tear": true, "boxes": [[-0.286, -0.02, 0.268, -0.286, 1.8, 0.272, 0.046], [-0.66, 0.84, 0.04, -0.335, 1.82, 0.36], [-0.66, 1.5, 0.1, -0.2, 1.85, 0.36]]},
+  "flag": {"bone": "FlagCloth", "on": "RightHand", "at": [-0.29, 1.55, 0.268], "pole": [[-0.286, 0, 0.268], [-0.286, 1.8, 0.272]], "hang": [-0.5, -0.85, -0.1], "side": [-1, 0, 0], "boxes": [[-0.66, 0.84, 0.04, -0.3, 1.5, 0.36], [-0.66, 1.5, 0.04, -0.32, 1.75, 0.36]], "near": 0.04, "far": 0.24}
 }
