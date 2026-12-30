@@ -3,7 +3,7 @@ extends RefCounted
 ## 졸병·정예·중장 돌진의 달리는 몸 (12-28 사용자 "잡몹들한테 왜 맞는지 모르게 맞는"): 예고가 끝나는 순간 띠 전체를 한꺼번에 치지 않고,
 ## 몸이 띠를 달려가 앞머리가 영웅에 닿는 때에 친다. 닿기 전에 띠 밖으로 나가거나 내닫는 중이면 피한 것 (EnemyAttackHit 규칙 그대로),
 ## 몸이 이미 지나간 자리는 안 맞고, 달리다 맞아 멈추면 (Enemy._stop_charge) 거기서 끝. 띠의 자리·폭·예고·피해는 그대로.
-## 대장(is_boss)은 예전처럼 예고 끝에 친다 — EnemySetup이 ON 표시를 단 공격만 이 길.
+## 대장(is_boss)은 EnemySetup이 ON 표시를 달지 않는다 — 늦게 닿을 때만 제 길로 (BossRun).
 ##   EnemyAttackPhase.land → LAUNCHED → EnemyActions → launch, 그 뒤 Enemy._physics_process가 매 틱 tick, 끝나면 _finish.
 
 const ON := &"charge_run"
@@ -19,6 +19,7 @@ var time := 0.15
 var ease := 0.0  # 처음이 빠르고 끝이 느린 정도 (기마, RiderStance.share). 0 = 고르게
 var skid := 0.0  # 기마가 발굽으로 더 미끄러지는 px
 var elapsed := 0.0
+var rooted := false  # 몸이 달리지 않는 것 (BossRun의 물결)
 var _rear := -INF  # 지난 틱 몸 뒤꿈치 (띠 위 거리): 그보다 뒤는 이미 지나간 자리
 var _fresh := true
 var burst := false  # 터짐을 이미 그렸나 (ChargeFx)
@@ -32,7 +33,7 @@ static func deferred(a: EnemyAttack) -> bool:
 
 ## 몸이 맞힐 수 있게 달리는 중 (띠를 남기는 동안). 죽거나 기절·띄워져 멈춘 몸은 아니다.
 static func running(e: Enemy) -> bool:
-	return e.charge_run != null and e._charge_tw != null and e.attack.state == EnemyAttack.State.RECOVER \
+	return e.charge_run != null and (e._charge_tw != null or e.charge_run.rooted) and e.attack.state == EnemyAttack.State.RECOVER \
 		and not e.is_stunned() and not e.health.is_dead()
 
 
@@ -40,9 +41,9 @@ static func running(e: Enemy) -> bool:
 ## from = 내닫기를 시작한 자리: 몸이 닿는 틀에 띠 안에서 내닫던 것도 (회피 신호는 그 틀에 난다, 달리는 중).
 static func just_evaded(e: Enemy, from: Vector2) -> bool:
 	var a := e.attack
-	if a.state != EnemyAttack.State.RECOVER or not deferred(a):
+	if a.state != EnemyAttack.State.RECOVER or not (deferred(a) or e.charge_run != null):
 		return false
-	if e.charge_run != null and e._charge_tw != null:  # 끝 틱에는 트윈이 먼저 끝나 있을 수 있다 (미끄러짐 없는 돌진·벽 앞): 그래도 아직 달리는 셈이다 (36)
+	if e.charge_run != null and (e._charge_tw != null or e.charge_run.rooted):  # 끝 틱에는 트윈이 먼저 끝나 있을 수 있다 (미끄러짐 없는 돌진·벽 앞): 그래도 아직 달리는 셈이다 (36)
 		return a._evaded or a.contains(from)
 	return e.is_charging() and a._evaded
 
@@ -114,10 +115,10 @@ func tick(e: Enemy, delta: float) -> void:
 	if a.data != d:  # 달리는 사이 공격이 바뀌었다: 다른 꼴로 치지 않는다
 		e.charge_run = null
 		return
-	if e._charge_tw == null:  # 맞아서 멈춘 몸: 못 닿았다
+	if e._charge_tw == null and not rooted:  # 맞아서 멈춘 몸: 못 닿았다
 		_finish(e, EnemyAttack.Result.MISSED)
 		return
-	if e._charge_tw.is_valid() and not e._charge_tw.is_running():
+	if e._charge_tw and e._charge_tw.is_valid() and not e._charge_tw.is_running():
 		e._charge_tw.play()
 	elapsed += 0.0 if _fresh else delta
 	_fresh = false
@@ -132,7 +133,7 @@ func tick(e: Enemy, delta: float) -> void:
 
 ## 기절·넘어짐·띄워짐으로 못 움직이는 틱 (Enemy가 tick 대신): 끊긴 달리기는 풀릴 때까지 미루지 않고 바로 빗나감으로 맺는다 (36).
 func halted(e: Enemy) -> void:
-	if e._charge_tw == null or e.attack == null or e.attack.state != EnemyAttack.State.RECOVER or e.attack.data != d:
+	if (e._charge_tw == null and not rooted) or e.attack == null or e.attack.state != EnemyAttack.State.RECOVER or e.attack.data != d:
 		tick(e, 0.0)
 
 

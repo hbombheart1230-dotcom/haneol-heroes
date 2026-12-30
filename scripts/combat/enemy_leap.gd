@@ -23,6 +23,9 @@ var _counted := false
 var _trail_on := false
 ## 땅굴 들어간 자리 (긴 금의 시작).
 var _dig_from := Vector2.INF
+## 땅속에서 나아가는 쪽 (갈라지는 획의 방향)과 지난 자리.
+var _way := Vector2.DOWN
+var _last := Vector2.INF
 
 ## 지금 숨어 있는(뛰기·땅굴 예고 중인) 적 수 — 위험 예고 상한 LeapFeelData.max_at_once.
 static var live: int = 0
@@ -71,6 +74,8 @@ static func start(e: Enemy) -> void:
 	s._trail_on = s.style == EnemyAttackData.LeapStyle.BURROW  # 땅굴: 지나온 자리 금 (12-09)
 	if s._trail_on:
 		s._dig_from = e.global_position
+		s._last = e.global_position
+		s._way = _toward(e)
 	mark(e, d)  # 재주 하나에 모양 하나 (Codex 12-09): 그림자 걸음 = 검은 잔상, 땅굴 = 땅 갈라짐
 	puff(e)  # 사라지는(뛰어오르는) 자리에 연기·흙 (smoke_vfx 있을 때만)
 	if e.health:
@@ -171,6 +176,13 @@ static func land(e: Enemy) -> void:
 		s._restore(true)
 
 
+## 처음 나아가는 쪽 = 영웅 쪽.
+static func _toward(e: Enemy) -> Vector2:
+	var p := MetaRef.valid(e.target) as Node2D
+	var to := p.global_position - e.global_position if p else Vector2.DOWN
+	return to.normalized() if to != Vector2.ZERO else Vector2.DOWN
+
+
 func _uncount() -> void:
 	if _counted:
 		live = maxi(live - 1, 0)
@@ -228,10 +240,48 @@ func _restore(landed: bool = false) -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
+	if _last != Vector2.INF and _last.distance_squared_to(global_position) > 0.25:
+		_way = _way.lerp((global_position - _last).normalized(), minf(delta * 12.0, 1.0)).normalized()
+	_last = global_position
 	queue_redraw()
 
 
+## 바닥 예고 없는 판(지옥)의 뛰기 그림자 [크기 몫, 진하기] (순수): since = 굳은 지 몇 초 (음수 = 따라오는 중), fall = 떨어진 몫 0~1.
+static func hell_shadow(since: float, fall: float, air: float) -> Vector2:
+	var f := LeapFeelData.default()
+	var loose := Vector2(lerpf(1.0, f.hell_air_scale, air), f.hell_air_alpha)  # 짙음 = 굳음 하나뿐 (뛰어오를 때도 옅게)
+	if since < 0.0:
+		return loose
+	var tight := Vector2(lerpf(f.hell_lock_scale, f.hell_land_scale, fall * fall), f.hell_lock_alpha)
+	return loose.lerp(tight, clampf(since / (LockCue.SNAP * 0.5), 0.0, 1.0))
+
+
+## 바닥 예고 없는 판에서 땅 그림자가 떨어질 자리를 말하는 뛰기인가 (다치지 않는 걸음은 예전 그림자).
+static func hell_told(e: Enemy) -> bool:
+	return jumping(e) and LockCue.lock_of(e.attack.data) > 0.0 and TellShowData.get_default().no_floor(e.attack.tell_level)
+
+
+## 가장자리는 부드러운 먹 그늘 (Ink.pool), 속은 굳은 뒤에만 한 겹 더: 영웅 발밑, 몸 아래.
+func _draw_hell_shadow() -> void:
+	var a := enemy.attack
+	var since := LockCue.since(enemy)
+	var lock := maxf(a.data.leap_lock, 0.01)
+	var k := hell_shadow(since, 1.0 - clampf(a.strike_left() / lock, 0.0, 1.0), JumpLook.rise(lift(enemy)))  # 늦게 치는 공격도 진짜 치기까지 한 번만 커진다
+	draw_set_transform(Vector2(0.0, enemy.body_radius * 0.7) if a.data.leap_shadow_grow <= 0.0 else Vector2.ZERO, 0.0, Vector2(1.0, 0.5))
+	var f := LeapFeelData.default()
+	var r := maxf(radius, f.hell_min_radius) * k.x
+	if since >= 0.0:
+		Ink.pool(self, r * f.hell_rim_scale, Color(Ink.PAPER, f.hell_rim_alpha))
+	Ink.pool(self, r, Color(Ink.INK, k.y))
+	if since >= 0.0:
+		Ink.pool(self, r * 0.7, Color(Ink.INK, k.y * 0.6))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
 func _draw() -> void:
+	if hell_told(enemy):
+		_draw_hell_shadow()
+		return
 	if _trail_on and _dig_from != Vector2.INF:  # 들어간 자리부터 지금 자리까지 긴 금 한 줄 (12-09 Codex: 작은 표시 말고 길)
 		CrackMark.draw_line_on(self, to_local(_dig_from), Vector2.ZERO, CrackMark.COLOR.a, 0)
 	var jump := style == EnemyAttackData.LeapStyle.JUMP
@@ -240,6 +290,8 @@ func _draw() -> void:
 	draw_set_transform(Vector2(0.0, enemy.body_radius * 0.7) if jump and enemy.attack.data.leap_shadow_grow <= 0.0 else Vector2.ZERO, 0.0, Vector2(1.0, 0.55))  # 납작한 그림자 (붓 그림만, 기본 도형 금지 12-02)
 	InkPaint.wash(self, Vector2.ZERO, r, Color(color, color.a * (0.7 + 0.3 * k) * (JumpLook.shadow(JumpLook.rise(lift(enemy))).y if jump else 1.0)))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	if style == EnemyAttackData.LeapStyle.BURROW and LeapWake.draw(self, EliteBrush.of(enemy), _way, r, _t):
+		return
 	if style == EnemyAttackData.LeapStyle.BURROW:  # 땅 밑: 솟은 흙 둔덕 — 끊긴 붓 획 셋 (온 고리는 매끈한 원으로 읽힘, 그림 검사 46850370632)
 		for i in 3:
 			var a0 := _t * 0.6 + i * TAU / 3.0 + 0.35 * sin(_t * 1.7 + i)

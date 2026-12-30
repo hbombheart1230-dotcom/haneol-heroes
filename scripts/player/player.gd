@@ -22,6 +22,7 @@ var last_evade_big: bool = false
 var last_evade_ranged: bool = false
 var hit_log := HitLog.new()  # 이 판에 무엇에 맞았나 (쓰러짐 화면 한 줄용)
 var hurt_beat := HurtBeat.new()  # 맞는 순간 멈춤·밀림·움찔 차례 (HurtFeelData)
+var art_over_left := 0.0  ## 이 초 동안 몸을 기술 그림 위에 그린다 (PlayerSpriteLook, CombatFeelData.cast_over_fx_z)
 var late := LateDodge.new()  # 늦은 회피 봐주기 (LateDodgeData)
 var knock := HeroKnock.new()  # 우두머리 강타에 날아감·뜸·쓰러짐 (HeroKnockData)
 var contact_src: Enemy = null  # 이번 프레임 가장 아프게 닿은 적 (맞은 기록용)

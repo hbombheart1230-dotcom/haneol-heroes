@@ -223,7 +223,7 @@ func header() -> PackedStringArray:
 	var rc: RunConfig = _main.run_config
 	return PackedStringArray([
 		"# hero=%s stage=%s difficulty=%d result=%s device=%s rec=%d toggles=%s" % [hero.id if hero else &"-",
-			rc.stage.id if rc and rc.stage else &"-", rc.difficulty_level if rc else -1, result, OS.get_model_name(), HitRecord.VERSION, TestToggles.applied_summary] + " " + BuildStamp.text(),
+			rc.stage.id if rc and rc.stage else &"-", rc.difficulty_level if rc else -1, result, OS.get_model_name(), HitRecord.VERSION, TestToggles.applied_summary] + " " + BuildStamp.text() + RunKind.text(_main),
 		HitRecord.header(),
 	])
 

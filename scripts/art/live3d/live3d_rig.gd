@@ -332,6 +332,12 @@ func _next_in(branch: String, anim: String, now: String) -> String:
 	return anim + TreeBuilder.AGAIN if now == anim and tree.tree_root.has_node("%s_%s%s" % [branch, anim, TreeBuilder.AGAIN]) else anim
 
 
+## 섞여 나가는 동작을 한 자리에 붙든다 (놔두면 섞이는 동안 앞으로 돌아간다: 내려앉는 몸이 다시 솟음).
+func pin_body(anim: String, at: float) -> void:
+	if anim != _body and has_anim(anim):
+		tree.set(TreeBuilder.seek_param("body", anim), at)
+
+
 func body_anim() -> String:
 	return _body
 

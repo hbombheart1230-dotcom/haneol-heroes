@@ -246,13 +246,25 @@ func test_the_ground_lifts_as_one_lump() -> void:
 
 ## 가장자리에 놓인 것은 두고 들리고, 한가운데 것 때문에 구멍이 나지는 않는다.
 func test_the_lump_leaves_the_things_at_its_edge() -> void:
+	var bare := 0
 	for n in 6:
 		var mark := n / 6.0 + 0.01
 		var plan := _lifted(Vector2.ZERO, mark)
-		var whole := plan._kept([] as Array[Rect2]).size()
-		assert_int(plan._kept([Rect2(190, 40, 60, 60)] as Array[Rect2]).size()).is_less(whole)
-		assert_int(plan._kept([Rect2(-10, 40, 20, 20)] as Array[Rect2]).size()).is_equal(whole)
-		assert_int(plan.shape.size()).is_between(5, 16)  # 칸을 따라 구불거리지 않는 큰 면들
+		assert_array(_lifted(Vector2.ZERO, mark, [Rect2(-10, 40, 20, 20)] as Array[Rect2]).shape).is_equal(plan.shape)
+		assert_int(plan.shape.size()).is_between(5, 19)  # 칸을 따라 구불거리지 않는 큰 면들
+		assert_bool(Geometry2D.is_point_in_polygon(Vector2(225, 70), plan.shape)).is_true()
+		var kept := _lifted(Vector2.ZERO, mark, [Rect2(200, 45, 50, 50)] as Array[Rect2])
+		assert_bool(Geometry2D.is_point_in_polygon(Vector2(225, 70), kept.shape)).is_false()
+		assert_float(GwLiftSlab.area(kept.shape)).is_greater(GwLiftSlab.area(plan.shape) * 0.7)
+	for n in 60:  # 무엇이 어디 놓여 있든 땅은 온전히 들리고, 그것을 피해 홈이 패이지 않는다 (홈은 외딴 검은 구덩이로 보였다)
+		var at := Vector2.from_angle(n * 2.4) * (165.0 + n * 1.3)
+		var mark := fposmod(n * 0.237, 1.0)
+		var kept := _lifted(Vector2.ZERO, mark, [Rect2(at - Vector2(25, 25), Vector2(50, 50))] as Array[Rect2])
+		assert_object(kept.mesh).override_failure_message("%d" % n).is_not_null()
+		var whole := GwLiftSlab.area(_lifted(Vector2.ZERO, mark).shape)
+		assert_float(GwLiftSlab.area(kept.shape)).override_failure_message("%d" % n).is_greater(whole * 0.69)
+		bare += int(not Geometry2D.is_point_in_polygon(at, kept.shape))
+	assert_int(bare).is_greater_equal(40)  # 거의 덮지 않는다
 
 
 ## 셰이더가 같은 수를 쓴다: 올라선 몸이 땅과 함께 오르내린다.
@@ -325,7 +337,11 @@ func test_the_ground_cracks_instead_of_the_star() -> void:
 	var edge := GwLiftSlab.middle(slab._ride.plan.shape)
 	for v in slab._ride.plan.shape:
 		edge = v * 0.95 if v.y > edge.y else edge
-	slab._ride.plan.from = edge  # 앞턱에서 쳤다: 꺼진 자리가 덩이 위에 안 보이니 제 금을 그대로 둔다
+	slab._ride.plan.from = edge  # 앞턱에서 쳤다: 제 금이 흙 단면 밑으로 비어져 나오지 않게 여기도 땅의 금으로
+	slab._ride._quake = null
+	slab._ride._take(quake)
+	assert_bool(quake.lent).is_true()
+	slab._ride.plan.from = edge * 1.3  # 들린 땅 밖에서 쳤다: 제 금을 그대로 둔다
 	slab._ride._quake = null
 	slab._ride._take(quake)
 	assert_bool(quake.lent).is_false()

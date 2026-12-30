@@ -104,8 +104,7 @@ func _take(fx: Node2D) -> void:
 	var quake := fx as QuakeEarthFx
 	if quake and _quake == null:
 		_quake = quake
-		var feet := plan.from + Vector2(0.0, GwLiftSlab.HIGH)  # 들린 동안 영웅의 발밑에 보이는 땅
-		quake.lent = Geometry2D.is_point_in_polygon(plan.from, plan.shape) and Geometry2D.is_point_in_polygon(feet, plan.shape)  # 땅 밖이나 앞턱에서 쳤으면 제 금이 덩이 밑으로 뻗는다
+		quake.lent = Geometry2D.is_point_in_polygon(plan.from, plan.shape)  # 땅 밖에서 쳤으면 제 금을 그린다. 앞턱은 덩이의 금으로 (제 금은 흙 단면 밑으로 비어져 나왔다)
 	_under.append(fx)
 	_place(fx, 0)
 

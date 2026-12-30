@@ -175,6 +175,7 @@ func begin_run() -> void:
 	music_cue(&"stage")  # 다시 시작하면 무대 곡으로 (같으면 이어서)
 	var hero_id: StringName = player.hero.id if player and player.hero else &""
 	RunTutorialStart.begin(self, hero_id)  # 처음이면 연습 안내 (조건·내용은 그 파일)
+	RunKind.mark(self)  # 기록 머리줄의 판 종류
 	FoePairs.begin(self)  # 협공: 본편과 적장 사냥
 	LandingRead.begin(self)  # 내린 자리 이어 노리기: 어려움·지옥
 	if FoeHunt.begin(self):  # 적장 사냥: 넘겨받은 것을 입고, 덤·가르침 패 없이

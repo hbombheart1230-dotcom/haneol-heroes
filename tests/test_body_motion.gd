@@ -151,3 +151,19 @@ func test_counter_blink_hold_and_ink_ghost() -> void:
 	assert_bool(m.blink_ghost).is_true()
 	assert_float(m.blink_ghost_color.v).is_less(0.3)  # 먹빛
 	assert_float(m.blink_ghost_life).is_greater(0.2)
+
+
+## 시전이 끝난 뒤의 기술 그림 (그림자 베기의 획, 38): 그 초 동안만 몸이 그림 위로 올라오고 제자리로 돌아온다. 큰 적에 가려져 있으면 올라오지 않는다.
+func test_the_body_rises_over_late_art_for_its_time() -> void:
+	var feel := Feedback.feel_data()
+	view._oneshot_left = 0.0
+	view._over_fx = false
+	for covered: bool in [true, false]:
+		HeroOcclusion.hero_covered = covered
+		player.art_over_left = 0.1
+		PlayerSpriteLook.apply(view, 0.05, feel)
+		assert_int(view.z_index).is_equal(0 if covered else feel.cast_over_fx_z)
+	HeroOcclusion.hero_covered = false
+	PlayerSpriteLook.apply(view, 0.06, feel)
+	PlayerSpriteLook.apply(view, 0.05, feel)
+	assert_int(view.z_index).is_equal(0)

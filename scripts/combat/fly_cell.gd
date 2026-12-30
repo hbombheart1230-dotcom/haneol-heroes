@@ -12,7 +12,7 @@ const UP := &"fly_cell_up"
 ## EnemySprite3D.sync 뒤에 (지금 튼 동작을 보고). 옮길 값이 없는 적은 바로 나간다.
 static func tick(e: Enemy) -> void:
 	var rig := EnemySprite3D.rig_of(e)
-	if rig == null or (rig.data as Live3DHeroData).fly_raise <= 0.0:
+	if rig == null or (rig.data as Live3DHeroData).fly_raise == 0.0:
 		return
 	if rig.body_anim() == KEY:
 		fit(e, rig, 1.0)

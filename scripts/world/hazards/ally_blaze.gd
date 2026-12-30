@@ -7,6 +7,7 @@ extends GhostFire
 var list: Array = []
 var show: Node2D
 var _lit := false
+var arc := 0.0  ## 혀 뿌리가 한 줄로 서지 않게: 가장자리 혀는 이만큼(반지름 몫) 뒤에서, 하나 걸러 조금 앞에서 솟는다
 
 
 func _init(owner_show: Node2D, z: int) -> void:
@@ -20,6 +21,16 @@ func _init(owner_show: Node2D, z: int) -> void:
 	width = 0.42
 	tongue_half = 0.55
 	tongue_alpha = 0.95
+
+
+func unit_shape(theta: float) -> PackedVector2Array:
+	var pts := super(theta)
+	if arc > 0.0:
+		for k in tongues:
+			var dy := arc * (0.45 * (k % 2) - _u(k) * _u(k))
+			for i in (SEG + 1) * 2:
+				pts[4 + k * (SEG + 1) * 2 + i].y += dy * (1.0 - float(i / 2) / SEG)
+	return pts
 
 
 ## 쉬는 동안은 다시 그리지 않는다 (끝난 뒤 한 번 비우기만).

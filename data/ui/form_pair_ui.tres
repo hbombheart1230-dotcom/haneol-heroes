@@ -24,6 +24,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/icons/forms/critter_flutter.png" id="art_critter_flutter"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/forms/ink_spatter.png" id="art_ink_spatter"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/forms/plum_branch.png" id="art_plum_branch"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/forms/major_focus.png" id="art_major_focus"]
 
 [resource]
 script = ExtResource("1_fp")
@@ -50,7 +51,8 @@ art = {
 &"star_pop": ExtResource("art_star_pop"),
 &"critter_flutter": ExtResource("art_critter_flutter"),
 &"ink_spatter": ExtResource("art_ink_spatter"),
-&"plum_branch": ExtResource("art_plum_branch")
+&"plum_branch": ExtResource("art_plum_branch"),
+&"major_focus": ExtResource("art_major_focus")
 }
 focus_centers = {
 &"major_follow": Vector2(0.4, 0.44)

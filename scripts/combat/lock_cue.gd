@@ -6,6 +6,8 @@ extends RefCounted
 
 ## [예고 번호, 굳은 때 (EnemyAttack.age)]
 const META := &"lock_cue"
+## 무리에 가려진 채 굳은 예고 번호 (굳을 때 한 번 정하고 내려칠 때까지 그대로).
+const CROWD := &"lock_crowd"
 ## 있는 소리에서: 0.03초짜리 짧은 딱. 세종 해시계 째깍과 같은 음원이지만 이름을 따로 둔다 (서로 간격·목소리 수로 지우지 않게), 더 낮고 크게.
 const SFX := &"lock_click"
 const PITCH := 0.72
@@ -34,6 +36,8 @@ static func tick(e: Enemy) -> void:
 	if lock <= 0.0 or (a.windup_left() > lock and not a._holding) or since(e) >= 0.0:
 		return
 	e.set_meta(META, [a.windup_serial, a.age])
+	if a.data.leap and TellShowData.get_default().no_floor(a.tell_level) and _covered(e):
+		e.set_meta(CROWD, a.windup_serial)
 	if Feedback.instance:
 		FeedbackAudio.play(Feedback.instance, SFX, 0.05, PITCH, 0.0, DB, true)
 
@@ -44,6 +48,23 @@ static func since(e: Enemy) -> float:
 		return -1.0
 	var m: Array = e.get_meta(META)
 	return e.attack.age - float(m[1]) if int(m[0]) == e.attack.windup_serial else -1.0
+
+
+## 이번 예고가 무리 속에서 굳었나 (떨어질 자리 그림자가 선 몸들에 가려짐).
+static func crowded(e: Enemy) -> bool:
+	return e.has_meta(CROWD) and int(e.get_meta(CROWD)) == e.attack.windup_serial
+
+
+static func _covered(e: Enemy) -> bool:
+	var f := LeapFeelData.default()
+	var at := spot(e.attack)
+	var n := 0
+	for o in e.get_tree().get_nodes_in_group(Enemy.GROUP):
+		var en := o as Enemy
+		if en != null and en != e and en.health != null and en.health.is_alive() and not EnemyLeap.is_hidden(en) \
+				and en.global_position.distance_to(at) <= f.hell_crowd_px:
+			n += 1
+	return n >= f.hell_crowd_n
 
 
 ## 순수: 점의 크기 배율 (s = 굳은 지 몇 초, 음수 = 따라오는 중).

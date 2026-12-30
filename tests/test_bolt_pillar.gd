@@ -158,3 +158,27 @@ func test_small_bolts_of_the_forms_stay_within_the_end() -> void:
 				assert_int(at.size()).override_failure_message("%s: 잔벼락이 안 떨어짐" % form).is_greater(1)
 				assert_int(_hits(enemies[0])).is_greater(0)
 				assert_int(_hits(enemies[2])).is_equal(0)
+
+
+## 마지막 타 (38): 변형의 기둥은 거듭 치는 것의 마지막 때를 알고 그 뒤 LAST_HOLD만큼 더 선다. 완성은 그런 때가 없다 (그림 그대로).
+func test_the_last_blow_is_known_to_the_pillar_of_the_form_only() -> void:
+	for form: bool in [true, false]:
+		enemies.clear()
+		var all := {&"bolt_more": 3, &"bolt_power": 3, &"major_pillar": 1}
+		if form:
+			all[&"bolt_pillar"] = 1
+		var rb := _build(GW, all)
+		_foe(Vector2(90, 0), BOSS)
+		ctx.skill = rb.hero.kit.charge
+		var sk := ctx.skill as LightningSkill
+		ctx.fx = auto_free(FxLayer.new())
+		add_child(ctx.fx)
+		sk.cast(ctx, 1.0)
+		var posts := ctx.fx.get_children().filter(func(n: Node) -> bool: return n is StandBoltFx and not n.is_queued_for_deletion())
+		assert_int(posts.size()).is_equal(1)
+		var p: StandBoltFx = posts[0]
+		var last := sk.pillar_gap * (sk.pillar_strikes - 1)
+		assert_float(p.last).is_equal_approx(last if form else 0.0, 0.001)
+		assert_float(p.stand).is_equal_approx(last + StandBoltFx.TAIL + (StandBoltFx.LAST_HOLD if form else 0.0), 0.001)
+		p.free()
+		await _frames(150)

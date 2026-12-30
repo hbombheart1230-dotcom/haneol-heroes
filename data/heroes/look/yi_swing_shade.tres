@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SwingStripData" format=3]
+
+; 순신 분신의 한 획 (파도격 변형 '그림자 베기', 38): 맞기 0.12초 앞부터 꼬리 → 머리로 그어지고, 맞는 순간 가장 굵고 진하고, 꼬리부터 마른다.
+[ext_resource type="Script" path="res://scripts/data/swing_strip_data.gd" id="1_sw"]
+
+[resource]
+script = ExtResource("1_sw")
+draw = 0.12
+peak_at = 1.0
+hold = 0.08
+dry = 0.26
+swell = Vector2(0.6, 0.8)
+taper_in = 0.08
+taper_out = 0.2
+tail_min = 0.3
+ink_peak = 0.3
+tail_lead = 0.9

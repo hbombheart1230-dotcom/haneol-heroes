@@ -8,8 +8,10 @@ extends RefCounted
 const PENDING := &"swing_pending"
 
 
-## 지금 미뤄야 하나 (틀 우두머리, 예고 중).
+## 지금 미뤄야 하나 (틀 우두머리 예고 중, 또는 예고가 끝난 돌진·물결이 아직 영웅에 닿기 전 — BossRun 38).
 static func defers(e: Enemy) -> bool:
+	if e != null and e.charge_run is BossRun:
+		return true
 	if e == null or e.attack == null or e.attack.state != EnemyAttack.State.WINDUP:
 		return false
 	var f := BossFrame.of(e)

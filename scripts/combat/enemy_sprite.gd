@@ -82,7 +82,7 @@ static func lively(e: Enemy) -> bool:
 			return true
 		if e.attack.windup_left() <= maxf(SNAP_WINDUP, tell + e.get_physics_process_delta_time()):
 			return true
-	return (e.brain != null and e.brain.is_hopping()) or e.has_meta(&"pose") or e.has_meta(RisingRockFx.RAISED) or e.has_meta(GwSlabRide.RAISED)
+	return (e.brain != null and e.brain.is_hopping()) or e.has_meta(&"pose") or e.has_meta(RisingRockFx.RAISED) or e.has_meta(GwSlabRide.RAISED) or e.has_meta(FlyLand.DOWN)
 
 
 ## 걷기 재생 배율: 제 이동 속도면 1, 느리면 느리게 (너무 느리거나 빠르지 않게 0.4~1.3).
@@ -160,7 +160,7 @@ static func update(e: Enemy, busy: bool) -> void:
 	if anim == "fly":  # 날아간 만큼 칸을 고른다
 		var nf := sheet.frame_count(anim)
 		e.sprite.speed_scale = 0.0
-		e.sprite.frame = mini(int(_fly_progress(e) * nf), nf - 1)
+		e.sprite.frame = mini(int(FlyLand.share(e, FlyLand.phase(e)) * nf), nf - 1)  # 내려오며 되감아 발부터 (FlyLand)
 	elif not fell.is_empty():
 		e.sprite.speed_scale = 0.0
 		e.sprite.frame = fell[1]
@@ -184,6 +184,7 @@ static func update(e: Enemy, busy: bool) -> void:
 		else:
 			e.sprite.frame = AttackTiming.enemy_frame(a.state == EnemyAttack.State.RECOVER, wr.x, wr.y, hit_at, sheet.frame_count(anim))
 	EnemySprite3D.sync(e, anim, face, busy and a != null and anim != "hit" and not sheet.is_loop(anim) and not down)
+	FlyLand.track(e, anim)
 	FlyCell.tick(e)  # 솟는 몸이 3D 칸 위에서 잘리지 않게 (37)
 	pose(e, EnemyHalt.shake_px(e))  # 우두머리 예고 중 맞음: 멈춤 없이 떨림만
 
@@ -250,7 +251,7 @@ static func pose(e: Enemy, shake_px: float) -> void:
 	var r := e.reaction
 	var belly := BossFlingView.body(e) if e.has_meta(BossFlingView.BODY) else []  # 오이당 배 튕기기: 꾹꾹 눌렸다 들이받음 (27) — 제 웅크림·내딛기 대신
 	var bm: Array = [belly[0], belly[1], 0.0] if not belly.is_empty() else BossMotion.pose(e)  # 우두머리급 예고 웅크림·침 내딛기 (그림만)
-	var sq: Vector2 = (r.squash_mult() if r else Vector2.ONE) * (bm[0] as Vector2) * CommanderMoves.tell_squash(e) * JumpLook.squash(e)  # 적장 행동 티 (몸 낮춤)
+	var sq: Vector2 = (r.squash_mult() if r else Vector2.ONE) * (bm[0] as Vector2) * CommanderMoves.tell_squash(e) * JumpLook.squash(e) * FlyLand.squash(e)  # 적장 행동 티 (몸 낮춤)
 	var size := Vector2.ONE * base_scale(e) * sq
 	var gp := GallopRun.lift(e)  # 졸병 기마: 다리 박자에 뜸
 	var rp := EnemyMotion.recover_pose(e)  # 밀린 뒤 다시 서기

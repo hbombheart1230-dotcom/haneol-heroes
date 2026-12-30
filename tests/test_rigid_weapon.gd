@@ -73,10 +73,7 @@ func test_kurushima_blade_is_bound_to_the_hilt_bone() -> void:
 	assert_int(_bound_in_packed("myeong_kurushima", "myeong_kurushima")).is_greater(55)
 
 
-## 12-16 사용자 "4군6진 기마병 창이 휜다": 다라치 활이 손뼈와 말 엉덩이 상자(Hips, 키 1.0 아래)에 반씩 묶여 Z로 꺾임
-## → rigid 목록 둘째(손)가 활대·주먹을 다시 손뼈에. 하한 = 12-16 가공 때 손에 묶인 정점(활 678 중 캡슐 안)보다 조금 낮게.
-func test_four_garrisons_rider_bow_is_bound_to_the_hand() -> void:
-	assert_int(_bound_in_packed("fg_rider", "fg_rider", 1)).is_greater(200)  # 12-23 세모를 줄여 정점이 677 → 216
+## 여진 기마의 활은 12-30부터 등에 멘 소품이다 (test_held_sword_and_pole.gd): 손에 묶인 활 정점을 세던 시험은 뺐다.
 
 
 ## 굽기 설정의 rigid 캡슐 안 정점이 모두 그 뼈 100%인지 보고 그 수를 돌려준다 (rigid가 목록이면 at번째).

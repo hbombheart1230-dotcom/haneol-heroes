@@ -157,6 +157,64 @@ func test_the_dot_is_loose_then_snaps_and_settles() -> void:
 	assert_float(LockCue.dot_scale(1.0)).is_equal(1.0)
 
 
+## 12-30 '올챙이 알 같은 동그라미': 뛰는 몸은 과녁 표시 없이 땅 그림자 하나 — 따라오는 동안 작고 옅게, 굳으면 바로 짙어지고 떨어질수록 커진다.
+func test_the_hell_jump_shadow_darkens_at_the_lock_and_grows_to_the_ground() -> void:
+	var follow := EnemyLeap.hell_shadow(-1.0, 0.0, 1.0)
+	var locked := EnemyLeap.hell_shadow(LockCue.SNAP * 0.5, 0.2, 1.0)
+	var land := EnemyLeap.hell_shadow(0.4, 1.0, 0.0)
+	assert_float(locked.y).is_greater(follow.y * 2.0)
+	assert_float(locked.x).is_greater(follow.x * 1.4)
+	assert_float(land.x).is_greater(locked.x * 1.2)
+	assert_float(land.y).is_equal(locked.y)
+
+
+## 그 그림자는 지옥의 다치는 뛰기에만 (보통·어려움·땅굴·다치지 않는 걸음은 예전 그대로).
+func test_only_harmful_hell_jumps_use_the_hell_shadow() -> void:
+	for row: Array in [[0, 0, 10, false], [1, 0, 10, false], [2, 0, 10, true], [2, 1, 10, false], [2, 0, 0, false]]:
+		var d := _leap()
+		d.leap_style = row[1]
+		d.damage = row[2]
+		var e := _enemy(row[0], d)
+		e.attack.tell_level = row[0]
+		EnemyLeap.start(e)
+		assert_bool(EnemyLeap.hell_told(e)).override_failure_message(str(row)).is_equal(row[3])
+
+
+## 무리에 가려진 채 굳으면 붓 획도: 굳을 때 한 번 정하고, 그 뒤 무리가 흩어지거나 모여도 그대로. 다음 예고는 새로.
+func test_the_crowd_is_judged_once_at_the_lock() -> void:
+	var e := _enemy(2, _leap())
+	e.attack.tell_level = 2
+	EnemyLeap.start(e)
+	var foes: Array[Enemy] = []
+	for i in LeapFeelData.default().hell_crowd_n:
+		var o := _enemy(2, EnemyAttackData.new())
+		o.global_position = e.global_position + Vector2(30.0 * (i + 1), 0.0)
+		foes.append(o)
+	e.attack.target_point = e.global_position
+	e.attack._timer = 0.5
+	LockCue.tick(e)
+	assert_bool(LockCue.crowded(e)).is_false()  # 굳기 전에는 그림자만
+	e.attack._timer = 0.3
+	LockCue.tick(e)
+	assert_bool(LockCue.crowded(e)).is_true()
+	foes[0].global_position += Vector2(900, 0)
+	LockCue.tick(e)
+	assert_bool(LockCue.crowded(e)).is_true()
+	e.attack.windup_serial += 1
+	assert_bool(LockCue.crowded(e)).is_false()
+	LockCue.tick(e)  # 한 명 빠져 모자람
+	assert_bool(LockCue.crowded(e)).is_false()
+
+
+func test_the_aim_mark_has_no_disc_dot_or_ring_and_jumps_skip_it() -> void:
+	var src := FileAccess.get_file_as_string("res://scripts/combat/enemy_art.gd")
+	var mark := src.substr(src.find("static func _slam_mark("))
+	mark = mark.substr(0, mark.find("\n\n\n"))
+	for bad: String in ["wash(", "DOT", "ring(", "stain("]:
+		assert_bool(mark.contains(bad)).override_failure_message(bad).is_false()
+	assert_int(src.find("if EnemyLeap.jumping(e) and not (EnemyLeap.hell_told(e) and LockCue.crowded(e)):")).is_between(1, src.find("_slam_mark(c, e.to_local"))
+
+
 func test_the_dot_stands_where_it_will_hit() -> void:
 	var e := _enemy(2, _leap())
 	e.attack.target_point = Vector2(70, 30)

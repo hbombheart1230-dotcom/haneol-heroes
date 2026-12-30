@@ -11,15 +11,15 @@ extends SetPieceSceneData
 @export var after: float = 0.85
 
 @export_group("떼")
-@export var tail_time: float = 0.46  ## 맨 뒤 나비가 머리보다 늦는 시간
-@export var tail_pow: float = 1.0  ## 클수록 앞이 빽빽하고 꼬리가 성기다
-@export var lane: float = 195.0  ## 길에서 옆으로 벌어지는 폭
+@export var tail_time: float = 0.36  ## 맨 뒤 나비가 머리보다 늦는 시간
+@export var tail_pow: float = 1.25  ## 클수록 앞이 빽빽하고 꼬리가 성기다
+@export var lane: float = 135.0  ## 길에서 옆으로 벌어지는 폭
 @export var sway: Vector2 = Vector2(20, 26)  ## 저마다 떠다니는 거리 (길 쪽, 옆)
-@export var small: Vector2 = Vector2(52, 92)  ## 작은 나비의 폭
+@export var small: Vector2 = Vector2(58, 96)  ## 작은 나비의 폭
 @export var big: Vector2 = Vector2(125, 165)  ## 큰 나비의 폭
 @export_range(0.0, 1.0) var big_part: float = 0.065  ## 큰 나비의 몫 (모두 떼의 앞쪽)
 @export var big_gap: float = 0.06  ## 큰 나비끼리 앞뒤로 떨어지는 시간 (길에서 130px쯤 = 몸 하나)
-@export var big_lane: float = 0.35  ## 큰 나비가 좌우로 갈라서는 몫 (lane의)
+@export var big_lane: float = 0.5  ## 큰 나비가 좌우로 갈라서는 몫 (lane의)
 @export var big_calm: float = 0.4  ## 큰 나비가 제 줄에서 흔들리는 몫
 @export var hero_room: float = 100.0  ## 영웅 둘레를 비우는 반지름
 @export var foe_room: float = 62.0  ## 살아 있는 적의 몸 가운데 둘레에서 비켜 나는 반지름
@@ -43,10 +43,10 @@ extends SetPieceSceneData
 @export_group("그림자·먹")
 @export var shadow_color: Color = Color(0.1, 0.12, 0.1, 0.16)
 @export var shadow_drop: float = 46.0
-@export var ink_tex: Texture2D  ## 쓰러진 벌레가 번지는 먹
-@export var ink_color: Color = Color(0.09, 0.1, 0.11, 0.6)
-@export var ink_size: Vector2 = Vector2(50, 150)
-@export var ink_life: float = 0.6
+@export var ink_tex: Texture2D  ## 쓰러진 벌레 자리에 튀는 붓 획 (뾰족한 끝 = 오른쪽)
+@export var ink_colors: PackedColorArray = PackedColorArray([Color(0.3, 0.62, 0.47, 0.9), Color(0.44, 0.74, 0.58, 0.85), Color(0.2, 0.5, 0.4, 0.9)])  ## 옥빛 먹
+@export var ink_size: Vector2 = Vector2(180, 62)  ## 길이, 폭
+@export var ink_life: float = 0.42
 
 
 func painter() -> String:

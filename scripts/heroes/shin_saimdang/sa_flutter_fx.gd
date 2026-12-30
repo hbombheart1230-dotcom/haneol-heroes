@@ -13,8 +13,8 @@ const SLIDE := 0.22   ## 떨쳐진 뒤 곁의 적으로 옮겨 앉는 초
 const DRY := 0.35
 const STAGGER := 0.045  ## 나비가 떠나는 사이 (CritterForms의 무는 때와 같게)
 const BOW := 0.3        ## 두 줄기가 옆으로 벌어지는 몫 (거리에서)
-const SNAP := 0.07      ## 두 획이 다물리는 초
-const JAW := 0.34       ## 다문 획이 보이는 초
+const SNAP := 0.05      ## 두 획이 다물리는 초
+const JAW := 0.2       ## 다문 획이 보이는 초
 
 var ways: Array[PackedVector2Array] = []
 var starts := PackedFloat32Array()
@@ -161,7 +161,7 @@ func _jaw(b: SaBrushBatch, age: float, big: float) -> void:
 	for side: float in [-1.0, 1.0]:
 		var out := spot + Vector2(side * r.x * 0.45 * (1.0 - k * k), 0.0)
 		var hook := SaBrushBatch.arc(Vector2(side * r.x * 1.05, -r.y * 2.1) + out, Vector2(-side * r.x * 0.32, r.y * 0.75) + out, side * 0.34, 14)
-		SaThreadFx.hairs(b, hook, r.x * 0.4, func(u: float) -> float: return smoothstep(0.0, 0.2, u + 0.12) * (1.0 - 0.55 * u), clampf(old * 1.5 - 0.6, 0.0, 0.85), maxf(k, 0.12), 1.0 - old * old)
+		SaThreadFx.hairs(b, hook, r.x * 0.34, func(u: float) -> float: return smoothstep(0.0, 0.2, u + 0.12) * (1.0 - 0.55 * u), 0.85 * old, maxf(k, 0.12), 1.0 - old * old)
 
 
 func _draw() -> void:

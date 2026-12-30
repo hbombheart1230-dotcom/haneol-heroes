@@ -111,6 +111,9 @@ func _stage2(job: Dictionary, out: String, n: String) -> void:
 	var rig: Variant = job.get("rigid", {})  # 무기를 손뼈에만 묶어 저장 (게임은 다시 하지 않는다: tools/는 APK에 없다)
 	for one: Dictionary in (rig as Array if rig is Array else ([rig] if not (rig as Dictionary).is_empty() else [])):  # 두 손 무기면 목록
 		print("rigid weapon verts: ", RigidWeapon.apply(model, one))
+	if job.has("flag"):  # 깃대는 손뼈에, 천은 새 뼈에 (RigidWeapon 뒤)
+		print("flag cloth: ", FlagCloth.apply(model, job["flag"]))
+		d.upper_bones.append(String(job["flag"]["bone"]))
 	if job.has("mesh_patch"):  # 칼을 뗀 자리의 구멍 (RigidWeapon 뒤)
 		print("mesh patch: ", MeshPatch.apply(model, job["mesh_patch"]))
 	d.rigid = {}
@@ -132,6 +135,8 @@ func _stage2(job: Dictionary, out: String, n: String) -> void:
 	model.free()
 	d.model_path = out + "/model.scn"
 	LevelClip.patch(root, d.model_path, d, job)  # 손에 든 총을 겨눈 쪽으로 (동작의 "live_level")
+	if job.has("flag"):
+		FlagCloth.patch(root, d.model_path, d, job["flag"])
 	var why := frozen_refusal(data_path(job, n))
 	if not why.is_empty():  # 모델·동작 파일은 새로, 3D 설정(동작 구간)은 손대지 않는다
 		push_error(why)
