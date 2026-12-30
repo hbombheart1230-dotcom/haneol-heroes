@@ -49,7 +49,9 @@ static func enter(a: EnemyAttack, clip: Dictionary) -> Vector2:
 	if secs <= 0.0 or a.state != EnemyAttack.State.WINDUP:
 		return Vector2.ZERO
 	var gone := a.windup_ratio() * a._windup_total
-	return Vector2(secs, 1.0) if gone < secs + 0.1 else Vector2.ZERO  # 섞기가 끝날 때까지만 트리를 흘린다 (멈추면 앞 동작에 갇힌다)
+	if gone >= secs + 0.1:  # 섞기가 끝날 때까지만 트리를 흘린다
+		return Vector2.ZERO
+	return Vector2(secs if gone < 0.05 else -1.0, 1.0)  # 예고 도중에 (맞았다가) 돌아오면 바로: 섞다 멈추면 두 자세 사이에 갇힌다
 
 
 ## 그 적의 지금 공격 → 3D 동작 시각 (원본 초).
