@@ -29,6 +29,7 @@
 
 [ext_resource type="Resource" path="res://data/vfx/element/frenzy/soda.tres" id="frenzy_el"]
 [ext_resource type="Resource" path="res://data/vfx/jar/soda_jar.tres" id="jar"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/soda_snare.tres" id="snare"]
 [ext_resource type="Resource" path="res://data/vfx/flow/soda_palette.tres" id="hit_tone"]
 
 [sub_resource type="Resource" id="BandBrush"]
@@ -248,6 +249,10 @@ bursts = {
 "연막 낙하": ExtResource("flow_land")
 }
 ; 화약 항아리 (30 간판): 심지가 타는 옹기를 던지고, 닿는 틀에 깨지며 그 틈에서 불, 뒤에 낮은 연기 → 낮은 불줄기(장판).
+; 올가미 던지기 (39): 줄이 없고 터짐이 띠 밖에 뜨던 것 → 손에서 나가는 밧줄 하나
+snares = {
+"올가미 던지기": ExtResource("snare")
+}
 jars = {
 "화약 항아리": ExtResource("jar")
 }

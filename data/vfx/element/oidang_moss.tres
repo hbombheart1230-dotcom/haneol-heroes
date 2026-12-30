@@ -198,6 +198,10 @@ frenzy = ExtResource("frenzy_el")
 frenzy_ring = Color(0.66, 0.84, 0.34, 1)
 element = &"moss"
 quiet_windup = true
+; 긴 혀 끌기 (39): 이끼 띠 대신 삼킬 때와 같은 혀 하나
+tongues = {
+"frenzy_tongue": Vector2(0, -320)
+}
 pull = SubResource("Tongue")
 slam = SubResource("Spread")
 ring = SubResource("Bump")
