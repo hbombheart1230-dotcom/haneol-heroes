@@ -179,3 +179,20 @@ func test_ground_answer_grows_on_hard() -> void:
 	for who: String in ["적장", "대장"]:
 		assert_float(got[who + "1"]).override_failure_message(str(got)).is_greater(got[who + "0"] * 1.05)
 	assert_float(got["졸병1"]).is_equal_approx(got["졸병0"], 0.01)
+
+
+## 39 칼 베기 다섯: 베는 타는 모두 미리 긋고, 이름이 같은 내려찍기(모용희 둘째 타)는 예전 그대로.
+func test_five_cuts_lead_but_the_chop_does_not() -> void:
+	for c: Array in [["silla_relief_chief", "칼 베기"], ["four_garrisons_chief", "칼 베기"], ["yodong_murongxi", "칼 휘두르기"], ["myeongnyang_kurushima", "뱃칼 베기"]]:
+		var e := _enemy(load("res://data/enemies/%s.tres" % c[0]))
+		var led := 0
+		for a in _moves(e.data):
+			if a.move_name != c[1]:
+				continue
+			var cut := a.kind != EnemyAttackData.Kind.SLAM
+			led += int(cut)
+			assert_bool(StrikeLeadData.skips(e, a)).override_failure_message(StrikeLeadData.key(e, a)).is_equal(not cut)
+			if cut:
+				assert_bool(StrikeLead.fits(e, a)).override_failure_message(StrikeLeadData.key(e, a)).is_true()
+				assert_bool(SlamBeat.big(e, a)).override_failure_message(StrikeLeadData.key(e, a)).is_false()
+		assert_int(led).override_failure_message(c[0]).is_greater(0)

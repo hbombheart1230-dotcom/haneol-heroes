@@ -10,8 +10,11 @@ palette = ExtResource("pal")
 draw = 0.08
 hold = 0.05
 dry = 0.42
-bow = 0.5
-depth = 0.72
+; 39: 한 획을 굵고 진하게 — 맞는 순간 예고 띠를 채운다 (안쪽이 비치던 몸을 채움, 새 조각 없음)
+bow = 0.35
+depth = 0.8
+cover = 0.4
+inner_fade = 0.35
 edge_px = 7.0
 leaves = 4
 leaf_px = 11.0
