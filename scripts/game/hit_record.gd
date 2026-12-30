@@ -88,7 +88,7 @@ static func _ctr(a: EnemyAttack) -> String:
 	var t: PackedStringArray = []
 	if a.shot_lead_k > 0.0 or a.lead_k > 0.0:
 		t.append("lead")
-	if a.late_hold > 0.0:
+	if a.late_hold > 0.0 and not a._chain_hit and not a.is_shoot():  # 이어치기 다음 타·사격은 실제로 안 늦춘다
 		t.append("late")
 	return "+".join(t) if not t.is_empty() else "-"
 

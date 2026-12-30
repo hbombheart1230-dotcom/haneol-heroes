@@ -25,6 +25,7 @@ static func all(b: FormationBrain, player: Player) -> void:
 	while true:
 		for e: Enemy in now:
 			if is_instance_valid(e) and e.attack.begin_windup(e.global_position, player):
+				LateStop.settle(e)  # 지옥에서 늦게 치는 정예: 바닥·멎음이 보이게 (여긴 on_windup을 안 지난다)
 				b._aiming.append(e)
 		if not b._aiming.is_empty() or not b.volley.pending():
 			break
@@ -46,6 +47,7 @@ static func together(b: FormationBrain, player: Player) -> bool:
 		return false
 	for e: Enemy in b.alive():
 		if b.why_not(e) == "" and e.attack.begin_windup(e.global_position, player):
+			LateStop.settle(e)
 			b._aiming.append(e)
 	if b._aiming.is_empty():
 		return false
@@ -65,6 +67,7 @@ static func late(b: FormationBrain, list: Array, player: Player) -> void:
 	var started: Array = []
 	for e: Enemy in list:
 		if e.formation == b and not e.health.is_dead() and b.why_not(e) == "" and e.attack.begin_windup(e.global_position, player):
+			LateStop.settle(e)
 			started.append(e)
 	if started.is_empty():
 		return
