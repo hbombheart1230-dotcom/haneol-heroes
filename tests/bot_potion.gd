@@ -69,6 +69,6 @@ static func tick(bot: Object, p: Player, now: float) -> bool:
 		_rest_until = now + REST
 	var dir := (to - pos).normalized()
 	p.set_move_input(dir)
-	if jar and pos.distance_to(to) <= DASH_IN and not p.is_dashing() and p.dash.can_consume() and p.request_dash(dir):
+	if jar and pos.distance_to(to) <= DASH_IN and not p.is_dashing() and p.dash.can_consume() and BotLift.dash(p, dir):
 		c["dash"] += 1
 	return true

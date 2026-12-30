@@ -45,7 +45,7 @@ static func why(inf: Dictionary, now: float) -> String:
 	if float(inf["notice"]) > now:
 		return "late"
 	if bool(inf.get("no_dash", false)):
-		return "empty"
+		return "held" if bool(inf.get("nd_full", false)) else "empty"
 	match String(inf["plan"]):
 		"dashed":
 			return "dashed"
@@ -61,6 +61,15 @@ static func calm(inside: bool, dash: float, moved: float) -> String:
 	if inside:
 		return "calm_in"
 	return "calm_dash" if dash < 0.4 else ("calm_walk" if moved > 30.0 else "calm_still")
+
+
+## 셈만 (12-28, calm_in이 봇의 눈 탓인가): 알아챘고 맞을 자리 안인데 아직 아무 일도 안 정한 예고마다, 이 틱에 피하기 판단을 했나 (봄) 무엇에 밀려 걸렀나.
+static func skip(seen: Array, p: Player, what: String, dt: float) -> void:
+	for inf: Dictionary in seen:
+		var a: EnemyAttack = inf["a"]
+		if a.state == EnemyAttack.State.WINDUP and not a.is_shoot() and String(inf["plan"]) in ["", "calm"] and a.contains(p.global_position):
+			var s: Dictionary = inf.get_or_add("skip", {})
+			s[what] = snappedf(float(s.get(what, 0.0)) + dt, 0.001)
 
 
 static func on_hit(p: Player, src: Variant, cause: String, amount: int, now: float) -> void:
@@ -79,8 +88,13 @@ static func on_hit(p: Player, src: Variant, cause: String, amount: int, now: flo
 		var e := inf["e"] as Enemy
 		var live := not inf.has("end_pos")  # 예고가 막 끝난 틱에 맞음: 지금 자리로 본다
 		k = calm((not e.attack.is_shoot() and e.attack.contains(p.global_position)) if live else bool(inf["end_in"]), p._since_dash_start, 0.0 if live else p.global_position.distance_to(inf["end_pos"]))
+	elif k == "late":
+		BotFocus.on_late(inf, amount, at)
 	elif k == "none" and cause != "attack":
 		k = "none_" + cause
+		if cause == "mark":
+			inf = {"name": BotMarkOwner.name_of(BotMetrics._struck_mark(p.global_position))}  # 셈만: 줄의 이름 칸
+	BotWindow.on_hit(p, wave, inf, k, cause in ["attack", "arrow", "mark"], amount, at)
 	var w: Dictionary = c.get_or_add(wave, {})
 	var x: Array = w.get_or_add(k, [0, 0])
 	x[0] += 1
@@ -107,9 +121,9 @@ static func watch(p: Player, list: Array, dt: float) -> void:
 	for e: Enemy in list:
 		if e.data == null or not e.data.is_elite or e.data.is_boss:
 			continue
-		var d := e.global_position.distance_to(pos)
+		var d := e.global_position.distance_to(pos)  # 참자리: 셈만
 		n += 1
-		mid += e.global_position
+		mid += e.global_position  # 참자리: 셈만
 		close += 1 if d <= CLOSE else 0
 		if d < low:
 			low = d
