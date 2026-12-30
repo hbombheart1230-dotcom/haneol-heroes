@@ -140,6 +140,11 @@ func test_measured_moves_are_never_reused() -> void:
 		e.remove_meta(key)
 		assert_bool(_late(e)).override_failure_message(key).is_true()
 		assert_bool(_late(e)).override_failure_message(key).is_false()
+	e.set_meta(BossEscortWalk.YIELD, [now + 1.0, Vector2.RIGHT, Vector2.ZERO])  # 호위에게 자리를 내주는 동안만 (12-30)
+	assert_bool(_late(e)).is_true()
+	now += 2.0
+	assert_bool(_late(e)).is_true()
+	assert_bool(_late(e)).is_false()
 
 
 ## 같은 그리기 틀의 다음 걸음.
