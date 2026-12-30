@@ -249,8 +249,7 @@ func _physics_process(delta: float) -> void:
 		giant.tick(delta)  # 큰 박자 뒤 (물때 시작을 같은 틱에 본다)
 	_tick_rhythm(delta)
 	if is_instance_valid(boss) and boss.data and not boss.data.is_boss:  # 중간 우두머리 무리: 졸병에게서 예고 자리를 비워 둔다
-		if EnemyThink.stage_fresh(self):  # 늦은 틀의 둘째 걸음부터는 앞 값 그대로 (WindupReserve._by에 남아 있다)
-			WindupReserve.note(self, WindupReserve.for_group([boss] + group_cached(), feel.group_windup_cap))
+		WindupReserve.note(self, WindupReserve.for_group([boss] + group_cached(), feel.group_windup_cap))
 	else:
 		WindupReserve.note(self, 0)
 	if chase and is_instance_valid(chase):

@@ -211,6 +211,8 @@ static func on_result(e: Enemy, hit: bool) -> void:
 	if b == null:
 		return
 	if laid(b):
+		if BossRun.laid:  # 물결이 떠날 때 이미 깔았다
+			return
 		e.set_meta(SERIAL, int(e.get_meta(SERIAL, 0)) + 1)
 		if b.round_floor:
 			e.set_meta(FIELD, SlipField.lay(e, b, a.target_point, a.aim_dir, a.data.radius, a.data.radius))

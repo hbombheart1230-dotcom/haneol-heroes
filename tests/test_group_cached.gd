@@ -70,3 +70,16 @@ func test_new_member_mid_frame_is_seen() -> void:
 	st.append(BossStaging.of(m))
 	_same(st)
 	assert_int(st[0].group_cached().size()).is_equal(3)
+
+
+## 비워 둘 예고 자리는 물리 걸음마다 센다: 같은 그리기 틀의 뒤 걸음에서 하나가 겨누기 시작하면 바로 줄어든다 (12-30).
+func test_the_reserve_is_counted_every_step() -> void:
+	var st := _three()
+	st[0]._physics_process(1.0 / 60.0)
+	assert_int(WindupReserve.slots()).is_equal(WindupReserve.for_group([st[0].boss] + st[0].group(), st[0].feel.group_windup_cap))
+	var was := WindupReserve.slots()
+	assert_int(was).is_greater(0)
+	st[1].boss.attack.state = EnemyAttack.State.WINDUP
+	st[0]._physics_process(1.0 / 60.0)
+	assert_int(WindupReserve.slots()).is_equal(was - 1)
+	st[1].boss.attack.state = EnemyAttack.State.READY

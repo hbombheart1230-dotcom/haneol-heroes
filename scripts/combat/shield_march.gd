@@ -59,13 +59,14 @@ static func tick(e: Enemy, now: float) -> void:
 static func _seen(b: ShieldBand, now: float) -> float:
 	var dt := clampf(now - b.clock, 0.0, 0.05)
 	b.clock = now
+	b.watch = now
 	b.missed = 0.0
 	return dt
 
 
 static func _missed(b: ShieldBand, now: float) -> float:
-	b.missed += minf(now - b.clock, 0.05)
-	b.clock = now
+	b.missed += minf(now - b.watch, 0.05)
+	b.watch = now
 	return b.missed
 
 
@@ -117,6 +118,7 @@ static func _form(e: Enemy, now: float) -> void:
 		return
 	b.since = now
 	b.clock = now
+	b.watch = now
 	for o: Enemy in b.shields + b.men:
 		b.add(o)
 	if b.shields.size() > 1:

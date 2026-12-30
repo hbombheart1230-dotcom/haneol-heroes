@@ -120,14 +120,3 @@ func test_forced_reuse_never_skips_a_busy_step() -> void:
 	assert_int(busy_steps).is_greater(10)
 	assert_int(skipped_busy).is_equal(0)
 	assert_int(reused).is_greater(10)
-
-
-func test_windup_reserve_not_double_booked_when_reused() -> void:
-	WindupReserve.clear()
-	var s := Object.new()
-	assert_bool(EnemyThink.stage_fresh(s)).is_true()
-	WindupReserve.note(s, 2)
-	s.set_meta(&"think_at", [Engine.get_process_frames(), Engine.get_physics_frames() - 1])
-	assert_bool(EnemyThink.stage_fresh(s)).is_false()  # 같은 틀의 뒤 걸음: 앞 값 그대로
-	assert_int(WindupReserve.slots()).is_equal(2)  # 자리가 겹쳐 늘지 않음
-	s.free()

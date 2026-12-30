@@ -275,6 +275,8 @@ func _draw() -> void:
 	for list in _by_layer:
 		list.clear()
 	for f in _fx:  # 겹마다 다시 훑지 않고 한 번에 나눠 담는다 (12-23)
+		if f.has(FrenzyWord.OVER):  # 몸 위 층이 따로 그린다
+			continue
 		_by_layer[layer_of(f["kind"])].append(f)
 	for layer in 4:
 		for f: Dictionary in _by_layer[layer]:

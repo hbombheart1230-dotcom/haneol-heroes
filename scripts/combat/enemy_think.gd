@@ -21,17 +21,7 @@ static func fresh(e: Enemy, busy: bool) -> bool:
 
 
 ## 생각을 건너뛰면 느려지거나 더 가는 적인가. 기마(중장·졸병)의 걸음은 돌기·붙는 빠르기·노려보기·기다림을 dt로 재고 (RiderStance.go),
-## 비켜서기·따라붙는 내닫기·물러남은 남은 거리만큼만 가야 한다 (하는 동안만). 싸움 시계(now_sec)로 재는 것은 그리기 틀마다만 흘러 여기 들지 않는다.
+## 비켜서기·호위에게 자리 내주기·따라붙는 내닫기·물러남은 남은 거리만큼만 가야 한다 (하는 동안만). 싸움 시계(now_sec)로 재는 것은 그리기 틀마다만 흘러 여기 들지 않는다.
 static func own_clock(e: Enemy) -> bool:
-	return RiderStance.data_of(e) != null or e.has_meta(BossFrameStep.STEP) or e.has_meta(BossFallBack.META) or BossChaseDash.velocity_of(e) != Vector2.INF
-
-
-## 중간 우두머리 무리 예약 칸(WindupReserve)도 같은 틀의 첫 걸음에서만.
-static func stage_fresh(s: Object) -> bool:
-	var pf := Engine.get_process_frames()
-	var ph := Engine.get_physics_frames()
-	var last: Array = s.get_meta(&"think_at", [-1, -1])
-	var reuse: bool = on and int(last[0]) == pf and int(last[1]) != ph
-	if not reuse:
-		s.set_meta(&"think_at", [pf, ph])
-	return not reuse
+	return RiderStance.data_of(e) != null or e.has_meta(BossFrameStep.STEP) or e.has_meta(BossFallBack.META) \
+		or BossEscortWalk.yielding(e) or BossChaseDash.velocity_of(e) != Vector2.INF

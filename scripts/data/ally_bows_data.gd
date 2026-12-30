@@ -24,6 +24,10 @@ extends Resource
 @export var shadow: Color = Color(0.05, 0.035, 0.025, 0.5)  ## 뱃머리 밑에 붙은 그림자
 @export var shadow_drop: PackedFloat32Array = PackedFloat32Array([0.075, 0.035])  ## 그림자가 내려앉은 거리 (배 높이 몫, 넓은 것 → 붙은 것)
 
+@export_group("들어오는 길의 적")
+@export var ram: Vector3 = Vector3.ZERO  ## 받혀 날아가는 높이(px)·시간(초), 뱃머리 앞 닿는 거리(px). 0 = 안 받는다. 받힌 졸병은 배 앞에 떨어지고, 정예·중장은 앞으로 밀리기만 한다 (SetPieceSweep)
+@export var front: bool = false  ## 배 뒤에 선 졸병을 배가 가린다. 영웅·적장과 배 앞에 선 적은 늘 배 위에
+
 @export_group("땅을 긁는 먼지")
 @export var dust_tex: Texture2D  ## 왼쪽이 굵고 오른쪽으로 흩어지는 흙먼지 획
 @export var dust: Vector3 = Vector3(230, 78, 0.45)  ## 길이·폭(px), 걷히는 시간(초)

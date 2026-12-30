@@ -262,7 +262,7 @@ static func draw(e: Enemy, d: EnemyAttackData) -> void:
 	var under := own or art_under or (fx != null and fx.slam_under_bodies and d.kind == K.SLAM)
 	i = BorrowedMoveLook.snug(fx, d, EnemyFxSet.Slot.IMPACT, i, ip)
 	if i: BorrowedMoveLook.tip_scatter(fx, d, ip)
-	ArtTrim.wrap(fx, d, origin, e.attack, func() -> void: play(BossBrush.adopt(i, fx), ip, sc, under, boost, fr.free_radius(i, t) if fr and i else 0.0))
+	BossRun.or_later(func() -> void: ArtTrim.wrap(fx, d, origin, e.attack, func() -> void: play(BossBrush.adopt(i, fx), ip, sc, under, boost, fr.free_radius(i, t) if fr and i else 0.0)), ip)  # 대장 돌진의 터짐은 몸이 닿을 때 (38)
 	if fr and not d.spawn_on_strike and not BossElementFx.clears_donut(fx, d, i) and not BossElementFx.no_mark(fx, d):
 		StrikeLead.at_hit(mark_telegraph.bind(FxWeightData.data().art(BossElementFx.mark(fx, fr), t), d, origin, e.attack.target_point, e.attack.aim_dir, fr.link_vfx(fx)))
 

@@ -11,7 +11,7 @@ var felled: int = 0
 const OWE := 1.5
 var _owed := PackedInt64Array()
 var _owe_left := 0.0
-var _air: Array = []  # 튕겨 오른 몸 [instance id, 지난 시간, 옆으로 가는 쪽(px), 예전 z]
+var _air: Array = []  # 튕겨 오른 몸 [instance id, 지난 시간, 옆으로 가는 쪽(px), 예전 z, 높이, 시간]
 
 
 func _init(owner_event: BattleEvent, data: SetPieceSweepData) -> void:
@@ -22,10 +22,50 @@ func _init(owner_event: BattleEvent, data: SetPieceSweepData) -> void:
 ## 예고 동안: 닿는 때가 지난 졸병을 쓰러뜨린다.
 func tick(u: float) -> void:
 	var view := ev.host.view_rect()
+	_ram(u, view)
 	for pair in SetPieceReact.targets(ev):
 		var en := MetaRef.valid(pair[0]) as Enemy  # 앞 졸병이 쓰러지며 함께 사라졌을 수 있다
 		if en and pair[1] >= 1.0 and view.has_point(en.global_position) and u >= d.land_u(en.global_position - view.position, view.size):
 			_fell(en)
+
+
+## 밀고 들어오는 뱃머리의 길에 선 적 (AllyBowsData.ram): 졸병은 받혀 배 앞으로 날아가 쓰러지고, 못 쓰러지는 졸병과 정예·중장은 배 앞으로 밀린다. 우두머리는 그대로.
+func _ram(u: float, view: Rect2) -> void:
+	var scene := ev.data.show.scene if ev.data.show else null
+	var b := scene.get(&"bows") as AllyBowsData if scene else null
+	if b == null or b.ram.x <= 0.0 or ev.show_node == null or ev.show_node.u == INF:
+		return
+	var bows := ev.show_node._ships.get(&"bows") as AllyBowsGround
+	bows.follow(view)  # 그리지 않는 틱에도 배가 땅에 자리 잡게
+	var warn := ev.data.warn_time
+	for i in b.count():
+		if u >= bows._left[i]:
+			continue  # 물러나는 배
+		var tip := bows.frame(i, u, 0.0).origin
+		var high := bows.size_at(i).y
+		var side := float(b.side[i])
+		var coming := u < b.late[i] + b.push_time - warn + 0.05
+		for pair in SetPieceReact.targets(ev):
+			var en := MetaRef.valid(pair[0]) as Enemy
+			if en == null or not view.has_point(en.global_position):
+				continue
+			var at := en.global_position
+			var deep := (at.x - tip.x) * side + b.ram.z  # 뱃머리 앞에서 배 쪽으로 들어온 거리
+			if deep < 0.0 or (not coming and (deep > 90.0 or pair[1] < 1.0)) or absf(at.y - tip.y) > high * 0.5 + 8.0:
+				continue
+			var stop := bows._stand(i, b.leave.x, 0.0).origin.x - side * (70.0 + 24.0 * (felled % 4))
+			if pair[1] < 1.0 or not _fell(en, Vector2(-side, -0.12), Vector3(stop - at.x, b.ram.x, b.ram.y)):
+				_shove(en, tip.x - side * (b.ram.z + 1.0))
+
+
+## 배 앞으로 민다. 걸어 둔 예고는 몸을 따라오고(TellDrift), 자리가 박힌 예고·돌진 중인 적은 밀지 않는다.
+func _shove(en: Enemy, x: float) -> void:
+	var a := en.attack
+	if en._charge_tw != null or a and a.state == EnemyAttack.State.WINDUP and not TellDrift.follows(en, a.data):
+		return
+	var was := en.global_position
+	en.global_position.x = x
+	TellDrift.note(en, en.global_position - was)
 
 
 ## 큰 타: 화면에 남은 졸병 모두, 정예·중장은 제 몫. 맞은 수.
@@ -69,11 +109,11 @@ func fly(delta: float) -> void:
 	for k in range(_air.size() - 1, -1, -1):
 		var one: Array = _air[k]
 		var en := instance_from_id(one[0]) as Enemy
-		var was := minf(one[1] / d.fell_toss.y, 1.0)
+		var was := minf(one[1] / one[5], 1.0)
 		one[1] += delta
-		var now := minf(one[1] / d.fell_toss.y, 1.0)
+		var now := minf(one[1] / one[5], 1.0)
 		if en and en.is_inside_tree():
-			en.global_position += Vector2(one[2] * (now - was), -4.0 * d.fell_toss.x * (now * (1.0 - now) - was * (1.0 - was)))
+			en.global_position += Vector2(one[2] * (now - was), -4.0 * one[4] * (now * (1.0 - now) - was * (1.0 - was)))
 			en.z_index = one[3] if now >= 1.0 else _air_z(one[3])
 		if en == null or now >= 1.0:
 			_air.remove_at(k)
@@ -95,11 +135,17 @@ func _mark_plain(en: Variant, on: bool) -> void:
 
 
 ## 졸병 하나를 쓰러뜨린다. 뛰어올라 숨은 몸은 건너뛰고 (내려오면 다음 틱에 다시), 방패·일어나는 중의 배율은 거치지 않는다.
-func _fell(en: Enemy) -> bool:
+## push·toss: 뱃머리에 받혀 가는 쪽, 날아가는 (옆 px, 높이, 시간). 0이면 획과 fell_toss대로.
+func _fell(en: Enemy, push: Vector2 = Vector2.ZERO, toss: Vector3 = Vector3.ZERO) -> bool:
 	if not en.health.damageable or not en.health.killable or en.phase_invuln > 0.0:
 		return false
+	var bows := ev.show_node._ships.get(&"bows") as AllyBows if ev.show_node and ev.show_node._ships else null
+	if bows:
+		bows.let_go(en)
 	var view := ev.host.view_rect()
-	var blow := d.blow(en.global_position - view.position, view.size)
+	var blow := push if push != Vector2.ZERO else d.blow(en.global_position - view.position, view.size)
+	if toss == Vector3.ZERO:
+		toss = Vector3(d.fell_toss.x * (0.2 if felled % 2 == 0 else -0.2), d.fell_toss.x, d.fell_toss.y)
 	if blow != Vector2.ZERO:
 		en.set_meta(EnemyDamage.BLOW, blow)
 	_mark_plain(en, true)
@@ -110,8 +156,8 @@ func _fell(en: Enemy) -> bool:
 	if is_instance_valid(en) and en.has_meta(EnemyDamage.BLOW):
 		en.remove_meta(EnemyDamage.BLOW)
 	_mark_plain(en, false)
-	if d.fell_toss.x > 0.0 and is_instance_valid(en) and en.has_meta(EnemyDeathPose.META):
-		_air.append([en.get_instance_id(), 0.0, d.fell_toss.x * (0.2 if felled % 2 == 0 else -0.2), en.z_index])
+	if toss.y > 0.0 and is_instance_valid(en) and en.has_meta(EnemyDeathPose.META):
+		_air.append([en.get_instance_id(), 0.0, toss.x, en.z_index, toss.y, toss.z])
 		if ev.show_node:  # 뜬 몸이 솟은 그림에 묻히지 않게 (붉은 예고 테보다는 아래)
 			en.z_index = _air_z(en.z_index)
 	felled += 1

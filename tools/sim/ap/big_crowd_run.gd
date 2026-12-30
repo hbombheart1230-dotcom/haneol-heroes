@@ -9,6 +9,7 @@ const STAGES := ["hansan_1592", "noryang_1598", "manchuria_395", "myeongnyang_15
 var _big: BigCrowdTally
 var _cover: BossCoverTally  # 대장이 있는 동안 덮인 까닭
 var _pairs: TellPairTally  # 바닥 예고끼리 겹친 시간을 짝마다 (12-30)
+var _wall: WallTally  # 방패 벽이 다가오는 빠르기 (12-30)
 var _diff := "normal"
 
 
@@ -45,9 +46,11 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 	_big = null
 	_cover = null
 	_pairs = null
+	_wall = WallTally.new()
 	var r: Dictionary = await super(st, hero_path, s, miss)
 	if _cover:
 		_cover.finish("%s/%s/%s %s" % [_stage, hero_path.get_file().get_basename(), plan().get("difficulty", "normal"), r["result"]], s)
+	print(_wall.pace_line("%s/%s seed %d" % [_stage, _diff, s]))
 	if _pairs:
 		_pairs.finish("%s/%s/%s %s" % [_stage, hero_path.get_file().get_basename(), plan().get("difficulty", "normal"), r["result"]], s)
 	if _big:
@@ -60,4 +63,5 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 		_big = BigCrowdTally.begin(self, bot.player)
 		_cover = BossCoverTally.begin(self, bot.player)
 		_pairs = TellPairTally.begin(self, bot.player, _big)
+	_wall.tick(bot.player)
 	super(m, bot, zh, tally, tap, miss, r)
