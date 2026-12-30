@@ -182,7 +182,7 @@ func _sync(job: Dictionary, n: String) -> void:
 			c["file"] = res
 		else:
 			push_error("%s: clip %s not packed yet (%s) — run stage 1·2" % [n, f.get("src", ""), res])
-		for k in ["start", "end", "times", "strike_i", "swing_sec", "yaw", "face"]:
+		for k in ["start", "end", "times", "strike_i", "swing_sec", "yaw", "face", "lift_by"]:
 			if f.has(k):
 				c[k] = f[k]
 			else:
