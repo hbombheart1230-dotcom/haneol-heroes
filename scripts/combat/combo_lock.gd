@@ -7,7 +7,7 @@ var target: Enemy = null
 
 
 func active() -> bool:
-	return target != null and is_instance_valid(target) and not target.health.is_dead()
+	return target != null and is_instance_valid(target) and not target.health.is_dead() and not target.has_meta(EnemyDeathPose.META)
 
 
 func release() -> void:

@@ -24,6 +24,7 @@ static func begin(e: Enemy) -> bool:
 static func ride_off(e: Enemy) -> void:
 	if e.attack:
 		e.attack.cancel()
+	e.health.damageable = false  # 이미 걸려 있던 기술·대장 쓰러짐 정리가 떠나는 몸을 처치로 세지 않게
 	e.remove_from_group(Enemy.GROUP)
 	leave(e)
 
