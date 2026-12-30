@@ -63,8 +63,8 @@ func test_only_commanders_wear_it() -> void:
 	assert_float(l._life[_arc(l)]).is_equal_approx(d.arc_time, 0.001)
 	var l2: PaintFlashLayer = auto_free(PaintFlashLayer.new())
 	TroopHitFx.play(l2, _enemy(false, el))
-	assert_that(l2._color[_arc(l2)]).is_equal(d.arc_color)
-	assert_vector(l2._vel[_arc(l2)]).is_equal(Vector2.ZERO)
+	assert_that(l2._color[_arc(l2)]).is_equal(Color(d.arc_color, d.hit_alpha))  # 졸병: 공용 색, 막 위의 짧은 획 (39)
+	assert_float(l2._life[_arc(l2)]).is_equal_approx(d.hit_time, 0.001)
 
 
 ## 앞머리가 때린 쪽에서 떠나, 다 컸을 때 맞닿는 자리 바로 앞에서 멈춘다.
@@ -89,7 +89,7 @@ func test_only_hansan_grunts_wear_silver() -> void:
 		assert_bool(TroopHitFx.own_stroke(el, true) != null).override_failure_message(id).is_equal(mine)
 		var l: PaintFlashLayer = auto_free(PaintFlashLayer.new())
 		TroopHitFx.play(l, _enemy(false, el))
-		assert_that(l._color[_arc(l)]).override_failure_message(id).is_equal(TroopHitFx.arc_tone(d, el) if mine else d.arc_color)
+		assert_that(l._color[_arc(l)]).override_failure_message(id).is_equal(Color(TroopHitFx.arc_tone(d, el) if mine else d.arc_color, d.hit_alpha))
 	assert_object(TroopHitFx.own_stroke(null, true)).is_null()
 
 
