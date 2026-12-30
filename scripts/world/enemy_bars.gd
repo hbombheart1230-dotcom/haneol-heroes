@@ -89,7 +89,7 @@ func bars() -> Array:
 		out.append([e.global_position, r, e.data != null and e.data.is_elite, mid, e])
 	_aim()
 	for b: Array in out:
-		b[0] += Vector2(0, EnemyNameTag.base_y(b[4])) + _feet(b[4]) - (b[4] as Enemy).global_position
+		b[0] += Vector2(0, EnemyNameTag.base_y(b[4])) + _feet(b[4]) - (MetaRef.valid(b[4]) as Enemy).global_position
 		var en: Enemy = b[4]
 		b[4] = is_same(en, _aimed)
 		b.append(en)  # 5: 적 (시안 나가 발밑 호를 그릴 때)
