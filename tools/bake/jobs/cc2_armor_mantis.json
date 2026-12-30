@@ -2,6 +2,7 @@
   "name": "cc2_armor_mantis",
   "model": "res://assets/models/meshy/cc_mantis/animated.glb",
   "ortho_size": 2.4,
+  "live3d_fly_raise": 0.6,
   "frame": 160,
   "style": "ink",
   "ink": {
