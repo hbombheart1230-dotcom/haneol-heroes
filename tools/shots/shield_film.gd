@@ -1,6 +1,7 @@
 extends SceneTree
 ## 방패병이 든 물결 영상 (12-29 방패 무리 전/후, 두 판 모두 도는 도구). 영웅은 서서 저절로 치고, 체력은 채운다.
 ## 물결 뒤에 :go를 붙이면 4초 뒤부터 가까운 벽 앞으로 걸어가 싸운다 (막힘·무너짐·메움).
+## :still = 가만히 서서 방패병은 치지 않고 보기만 (줄이 서는 것), :round = 3초 뒤부터 벽 둘레를 옆으로 돈다. 둘 다 0.5초마다 [line] 줄.
 ## -- <출력> <초> <난이도 normal|hard|hell> <무대:영웅:물결> …   첫 방패병이 화면에 든 때부터 30틀로 찍는다: <출력>/<무대>/f_000.jpg
 
 
@@ -17,7 +18,8 @@ func _run() -> void:
 
 
 func _film(out: String, secs: float, mode: String, w: PackedStringArray) -> void:
-	var dir := "%s/%s_%s_%s" % [out, w[0], mode, w[2]]
+	var way := w[3] if w.size() > 3 else ""
+	var dir := "%s/%s_%s_%s%s" % [out, w[0], mode, w[2], way]
 	DirAccess.make_dir_recursive_absolute(dir)
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d_%s.cfg" % [OS.get_process_id(), w[0]]
 	seed(11)
@@ -48,6 +50,7 @@ func _film(out: String, secs: float, mode: String, w: PackedStringArray) -> void
 	else:
 		sp.waves._start(int(w[2]) - 1)  # 바로 시작 (구역 넘기 ZoneHop이 숨 고르기를 붙든다)
 	var tally := HideTally.new()
+	var line := ShieldLineTally.new()
 	var n := -1
 	var were := {}
 	for f in 3600:
@@ -70,6 +73,13 @@ func _film(out: String, secs: float, mode: String, w: PackedStringArray) -> void
 				print("SF wait f=%d phase=%d index=%d live=%d came=%s paused=%s" % [f, sp.waves.phase, sp.waves.index, live.size(), came, paused])
 			continue
 		tally.tick(self, p)
+		line.tick(self)
+		if way in ["still", "round"]:  # 줄만 본다: 영웅은 치지 않는다
+			(p.get_node("AutoAttack") as Node).process_mode = Node.PROCESS_MODE_DISABLED
+			if n % 30 == 0:
+				_say(p, line, n / 60.0)
+		if way == "round":
+			p.set_move_input(_round(p) if n > 180 else Vector2.ZERO)
 		for x in get_nodes_in_group(Enemy.GROUP):  # 언제 무너졌는지 (영상의 초)
 			var s := x as Enemy
 			var down := ShieldGrunt.active(s) and ShieldGrunt.is_down(s, EnemyAttack.now_sec())
@@ -79,10 +89,11 @@ func _film(out: String, secs: float, mode: String, w: PackedStringArray) -> void
 		if w.size() > 3 and w[3] == "go":
 			p.set_move_input(_to_wall(p) if n > 240 else Vector2.ZERO)
 		if n % 2 == 0:
-			root.get_texture().get_image().save_jpg("%s/f_%03d.jpg" % [dir, n / 2], 0.85)
+			_shot("%s/f_%03d.jpg" % [dir, n / 2], way)
 		n += 1
 		if n >= int(secs * 60.0):
 			break
+	print(line.line_text("%s/%s/%s" % [w[0], mode, way]))
 	print("SF ", w[0], " level ", sp.difficulty_mode, " ", tally.line(mode))
 	main.queue_free()
 	for i in 10:
@@ -97,3 +108,32 @@ func _to_wall(p: Player) -> Vector2:
 			if is_instance_valid(s) and s.global_position.distance_to(p.global_position) < best.length():
 				best = s.global_position - p.global_position
 	return best.normalized() if best != Vector2.INF and best.length() > 100.0 else Vector2.ZERO
+
+
+func _shot(path: String, way: String) -> void:
+	var img := root.get_texture().get_image()
+	if way != "":
+		img.resize(img.get_width() / 2, img.get_height() / 2, Image.INTERPOLATE_LANCZOS)
+	img.save_jpg(path, 0.85)
+
+
+## 방패마다 영웅에서 본 자리와 벽의 단계.
+func _say(p: Player, line: ShieldLineTally, sec: float) -> void:
+	var out: PackedStringArray = []
+	for x in get_nodes_in_group(Enemy.GROUP):
+		var e := x as Enemy
+		if e.data and e.data.behaviour and e.data.behaviour.blocks_dash and not e.health.is_dead():
+			var b := ShieldBand.band_of(e)
+			var off := (e.global_position - p.global_position).round()
+			out.append("(%d,%d)%s" % [off.x, off.y, "-" if b == null else ("%d" % b.phase if b.wall else "s")])
+	var m := line.last
+	print("[line] %.1f %s | %s" % [sec, " ".join(out), "덮임 %.2f 기울기 %.0f 사이 %.0f 수 %d" % [m.cover, m.tilt, m.gap, m.n] if not m.is_empty() else "벽 없음"])
+
+
+## 가장 가까운 벽을 한쪽 옆으로 돈다 (멀면 조금 다가선다).
+func _round(p: Player) -> Vector2:
+	for b: ShieldBand in ShieldBand.of.values():
+		if b.wall and not b.shields.is_empty():
+			var to := b.at - p.global_position
+			return (to.normalized().orthogonal() + to.normalized() * clampf((to.length() - 260.0) / 200.0, -0.6, 0.6)).normalized()
+	return Vector2.ZERO

@@ -45,10 +45,16 @@ extends Resource
 @export var flank_time: float = 0.3
 @export var flank_dist: float = 260.0
 @export_group("방패 벽 (ShieldWall)")
-## 이 안의 방패병끼리 (px) 많아야 wall_max명이 어깨를 맞댄다: 몸 사이(px, 굽은 방패가 옆 사람 앞을 덮어 방패끼리 이어져 보이는 값), 뒤에 숨는 사람 수.
-@export var pair_radius: float = 460.0
+## 이 안의 방패병끼리 (px, 영웅 건너편까지) 많아야 wall_max명이 한 줄로 어깨를 맞댄다: 사이는 그려진 몸 너비의 이 몫 (0.2 아래로만 겹쳐 하나하나 보인다), 뒤에 숨는 사람 수.
+@export var pair_radius: float = 900.0
+## 이보다 먼 (건너편) 방패병은 제 곁에 짝이 없을 때만 불러 온다 (px).
+@export var pair_near: float = 460.0
 @export var wall_max: int = 4
-@export var wall_gap: float = 56.0
+@export var wall_apart: float = 0.86
+## 나아가다 한 방패가 제 칸에서 간격의 이 몫보다 처지면 (돌·화로에 걸림) 줄째 그쪽으로 맞춘다.
+@export var stuck: float = 0.6
+## 같은 쪽의 둘째 벽은 앞 벽에서 이만큼 뒤에 선다 (px).
+@export var wall_behind: float = 150.0
 @export var wall_men: int = 5
 ## 벽이 화면 아래를 볼 때 서 있는 그림: 방패병 → (치기 동작의 칸, 도는 각도). 굽은 그림 가운데 방패가 몸 앞에 곧게 선 칸이다 (세우는 자세는 방패가 옆구리). 없으면 세우는 자세 그대로 (4군: 이미 몸 앞).
 @export var wall_cells: Dictionary[StringName, Vector2i] = {&"yodong_shieldman": Vector2i(0, 45), &"silla_shieldman": Vector2i(4, 0)}
@@ -60,7 +66,7 @@ extends Resource
 @export var fall_until: PackedFloat32Array = PackedFloat32Array([0.1, 0.17, 0.26, 0.7, 0.82, 0.92, 1.0])
 @export var fall_turn: int = 4
 ## 줄 맞추기를 기다리는 끝 (초). 밀고 오는 빠르기(제 걸음의 몫)와 줄이 도는 빠르기(도/초: 영웅이 옆으로 돌면 못 따라온다).
-@export var wall_gather: float = 2.5
+@export var wall_gather: float = 1.5
 @export var wall_pace: float = 0.62
 @export var wall_turn_deg: float = 28.0
 ## 첫 세움 뒤에는 영웅에게서 이만큼까지 밀고 온다 (px, 방패로 밀치기가 닿는 거리).
@@ -90,8 +96,36 @@ extends Resource
 @export var wall_row: float = 62.0
 ## 영웅과의 가로 차이를 이만큼만 센다 (1 = 그대로): 비스듬한 줄은 세로 화면에서 겹쳐 뭉쳐 보여 되도록 가로로 눕힌다.
 @export var wall_flat: float = 0.45
+## 줄은 가로에서 이만큼(도)까지만 기운다: 영웅이 옆에 있어도 세로 행렬이 되지 않는다. 영웅이 줄 뒤에 about_time초 있으면 뒤로 돈다.
+@export var wall_tilt: float = 25.0
+@export var about_time: float = 1.2
+## 처음 설 자리: 영웅의 위나 아래, 가로로는 그 거리의 이 몫까지만 벗어난다.
+@export var wall_beside: float = 0.5
 ## 첫 무리로 나올 때: 첫 방패병은 영웅의 위나 아래 이만큼 (px), 다음은 그 옆에 붙어 나온다 (0 = 흩어져 나옴).
 @export var wall_from: float = 430.0
+## 활병 앞을 막는 벽 (ShieldScreen): 영웅에게서 이만큼에서 멈춰 뒤의 줄을 지킨다 (px, 0 = 끔). 뒤 두 줄의 가운데가 활 줄의 제 거리(380)다. 원은 가까이 서므로 따로 (290).
+@export var screen_dist: float = 270.0
+@export var screen_ring: float = 215.0
+## 원에서 벽 뒤로 오는 몫 (벽 쪽 활병만).
+@export var ring_share: float = 0.35
+## 원에서 벽 쪽으로 치는 폭 (가운데에서 본 쪽의 cos).
+@export var ring_side: float = 0.5
+## 방패 하나가 가려 주는 옆 폭과 뒤 두 줄이 엇갈리는 폭 (방패 사이의 몫).
+@export var cover_part: float = 0.55
+@export var row_shift: float = 0.25
+## 반이 무너지면 활병이 갈라져 달아난다: 초, 제 걸음의 배, 옆 1에 뒤로 이만큼.
+@export var split_time: float = 1.4
+@export var split_speed: float = 1.7
+@export var split_back: float = 0.45
+## 가운데 활병이 옆으로 가는 몫 (가장 바깥이 1).
+@export var split_inner: float = 0.35
+## 그 물결의 방패는 멈출 자리보다 이만큼 뒤에서 나온다. 나온 지 fresh_time초는 '방금'.
+@export var screen_lead: float = 50.0
+@export var fresh_time: float = 2.0
+## 활병 앞으로 자리를 옮길 때 방패가 다 오기를 기다리는 끝 (초).
+@export var trip_max: float = 8.0
+## 앞 방패병이 나온 지 이만큼(초) 안에 나오면 같은 줄이다.
+@export var row_wait: float = 6.0
 ## 고른 난이도 이 값까지는 벽이 서 있는 동안 활 차례가 한 줄뿐 (-1 = 끔).
 @export var one_line_mode: int = 0
 @export_group("")

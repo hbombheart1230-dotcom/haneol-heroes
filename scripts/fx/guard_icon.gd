@@ -211,6 +211,8 @@ func _process(_delta: float) -> void:
 	var want := 1.0 if guarding(_e) and not _e.has_meta(EnemyDeathPose.META) and not EnemyLeap.is_hidden(_e) else 0.0
 	if want == 0.0 and _pulse > 0.0:
 		want = 1.0  # 뛰는 동안은 남김 (막힌 그 타가 마지막이어도 보이게)
+	if ShieldScreen.fronts(_e):
+		want = 0.0  # 활 앞의 벽: 든 방패가 곧 표지다. 머리 위 방패는 뒤 활병의 가슴에 겹쳐 활병이 막는 것처럼 보였다 (12-30)
 	_a = move_toward(_a, want, dt / maxf(d.fade_time, 0.01))
 	_pulse = maxf(_pulse - dt, 0.0)
 	visible = _a > 0.01
