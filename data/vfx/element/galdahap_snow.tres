@@ -288,6 +288,26 @@ draw_on = 0.18
 hold = 0.12
 dry = 0.05
 
+[sub_resource type="Resource" id="GrabBand"]
+; 39 붙잡아 던지기: 손을 뻗은 띠를 눈 쓸린 한 획이 덮는다 (OwnBand와 같은 붓과 색). 맞는 틀에 거의 다 그어져 있다
+script = ExtResource("2_stroke")
+body_tex = ExtResource("t_plow")
+body_color = Color(0.827, 0.886, 0.914, 1)
+rim_color = Color(0.133, 0.196, 0.227, 1)
+light_color = Color(1, 1, 1, 1)
+tint = Color(1, 1, 1, 1)
+tail_w = 0.7
+tip_w = 0.75
+grow = 1.0
+band_crop = Rect2(0.3, 0.06, 0.7, 0.9)
+band_broad = 1.05
+band_over = 0.05
+under_bodies = true
+start_k = 0.85
+draw_on = 0.12
+hold = 0.14
+dry = 0.25
+
 [resource]
 script = ExtResource("1_set")
 sweep_flow = ExtResource("sweep_flow")
@@ -303,6 +323,7 @@ cone_art = SubResource("V_swing_full")
 ring = SubResource("Shrug")
 ring_moves = PackedStringArray("greed_shrug")
 own_band = SubResource("OwnBand")
+grab_band = SubResource("GrabBand")
 own_band_thrust = false
 gather = SubResource("Gather")
 gather_r = Vector2(130, 40)

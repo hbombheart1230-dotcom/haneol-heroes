@@ -66,6 +66,11 @@ extends Resource
 @export var line_gap: float = 0.2
 ## 한 바퀴(360°) 도는 베기에 대신 긋는 것: 꼬리가 먼저 마르고 안에서 바깥으로 감겨 고리로 안 보인다. 없으면 이 획 그대로.
 @export var spin: BladeCutData
+## 몸 → 끝으로 곧게 내려 베는 띠(EnemyAttackData.swept 아님)에 대신 긋는 것 (39): 띠의 한쪽 반이 아니라 온 폭을 채운다. 없으면 이 획 그대로.
+@export var chop: BladeCutData
+## 곧은 띠의 길이를 판정 끝 너머로 늘리는 몫, 폭 배율 (39, 둘 다 판정의 15% 안): 영웅 몸 밖으로 획이 나온다.
+@export_range(0.0, 0.15) var over: float = 0.0
+@export_range(1.0, 1.15) var broad: float = 1.0
 ## 이 날이 베는 둘레의 가는 대 (BambooReapFx): 예고 때 서고, 날이 지난 차례대로 잘려 넘어간다. 온 둘레를 도는 부채꼴만. 없으면 안 선다.
 @export var grove: BambooReapData
 @export_group("튀는 조각 (풀잎·눈·얼음)")

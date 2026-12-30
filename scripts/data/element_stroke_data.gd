@@ -77,6 +77,10 @@ extends Resource
 @export var lead_bend: float = 0.2
 ## 획 그림을 가로로 이 몫까지만 쓴다 (1 = 다): 그림 끝이 머리카락처럼 가늘어 획 끝이 안 보일 때 줄인다.
 @export var tex_end: float = 1.0
+## 곧은 띠(band)에서 그림의 이 자리만 쓴다 (39): 붓 그림의 위아래 빈 여백까지 띠 폭으로 쳐서 실제 획이 반 폭으로 그려지던 것. 폭 배율과 판정 끝 너머로 늘리는 몫 (둘 다 판정의 15% 안).
+@export var band_crop: Rect2 = Rect2(0, 0, 1, 1)
+@export_range(1.0, 1.15) var band_broad: float = 1.0
+@export_range(0.0, 0.15) var band_over: float = 0.0
 ## 0보다 크면 꼬리가 앞끝을 이 초만큼 늦게 뒤쫓는다: 획이 한 자리에 서지 않고 시작 각 → 끝 각으로 지나간다. 0 = 꼬리는 제자리.
 @export var tail_chase: float = 0.0
 ## 나올 때 이미 칠해진 몫 (칼 닿는 순간 획이 거의 다 보이게 — 순신 정점 붓 터짐 splash_start와 같은 뜻, Codex 12-20).

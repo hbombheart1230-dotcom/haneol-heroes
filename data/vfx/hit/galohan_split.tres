@@ -5,3 +5,8 @@
 
 [resource]
 script = ExtResource("1_s")
+; 39: 도끼 획이 대장 몸 위가 아니라 맞는 원을 비스듬히 가로질러 꽂힌다
+swing_in = 0.62
+swing_high = 1.3
+swing_side = 0.75
+swing_wide = 0.3

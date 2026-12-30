@@ -34,7 +34,9 @@ static func strike(e: Enemy, d: EnemyAttackData) -> bool:
 		BambooReapFx.cut(e, c, at, aim)
 		return cone(f.fx, c, at, aim, d.radius, d.angle_degrees, float(d.sweep_side) if d.sweep_side != 0 else (BossElementFx.next_side(e) if c.alternate else -1.0), tier) != null
 	var ax := d.long_axis(at, aim)
-	return play(f.fx, c, ax[0], ax[1], float(ax[2]), aim, tier) != null
+	c = c.chop if c.chop and not d.swept() else c
+	var way := (ax[1] as Vector2) - (ax[0] as Vector2)
+	return play(f.fx, c, ax[0], (ax[1] as Vector2) + way * c.over, float(ax[2]) * c.broad, aim, tier) != null
 
 
 ## 부채꼴: 날 = 판정 끝. side = 쓸고 가는 쪽 (±1).

@@ -191,6 +191,10 @@ tail_w = 1.0
 tip_w = 0.85
 tex_end = 0.76
 tail_chase = 0.24
+; 39: 붓 그림의 빈 여백을 잘라 획이 띠를 채운다, 끝은 영웅 발 아래까지
+band_crop = Rect2(0.1, 0.05, 0.7, 0.72)
+band_broad = 1.12
+band_over = 0.12
 grow = 1.0
 under_bodies = true
 start_k = 0.92

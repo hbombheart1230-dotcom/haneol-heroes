@@ -26,6 +26,9 @@ extends Resource
 @export var thick: float = 0.62
 ## 내려베기(곧은 줄)의 끝이 붓끝처럼 가늘어지기 시작하는 길이 (길의 몫, 끝에서부터). 0 = 네모난 끝 그대로.
 @export_range(0.0, 1.0) var tip: float = 0.0
+## 내려베기가 옆으로 휘는 만큼 (판정 폭의 몫)과 판정 끝 너머로 늘리는 몫 (39): 곧은 줄은 영웅 몸 뒤에 통째로 묻혔다.
+@export_range(0.0, 0.5) var bow: float = 0.0
+@export_range(0.0, 0.15) var over: float = 0.0
 @export var hair_k: float = 1.0
 ## 채움 더하기 (+ = 꽉 찬 물, - = 성긴 바람).
 @export var cover: float = 0.0

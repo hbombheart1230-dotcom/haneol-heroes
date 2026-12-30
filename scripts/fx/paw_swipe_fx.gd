@@ -12,6 +12,8 @@ const GAP := 0.54
 const FILL := 0.55
 ## 줄마다 벌어진 각 (안쪽 줄은 원 안에 들게 짧다), 굵기 배, 늦음 (초).
 const DEGS: Array[float] = [82.0, 90.0, 74.0]
+## 바깥 줄만 굵게 (39): 안쪽 두 줄은 큰 몸과 영웅에 가려, 보이는 것은 바깥 한 줄이다. 굵어진 만큼 안쪽으로.
+const BROAD: Array[float] = [1.5, 1.15, 1.0]
 const W: Array[float] = [1.0, 1.0, 1.0]
 ## 4단계의 덧줄: 바깥 줄과 가운데 줄 사이를 메우는 가는 줄 (원 안). 물러남(GAP의 배), 굵기 배.
 const MORE := Vector2(0.88, 0.5)
@@ -31,6 +33,10 @@ static func strike(e: Enemy, d: EnemyAttackData, look: ElementStrokeData, splash
 		var i := mini(n, DEGS.size() - 1)
 		var from := e.attack.target_point - aim * d.radius * back(n)
 		for s in ElementStrokeFx.cone(UnderBody.of(e), look, from, aim, d.radius * OUT, DEGS[i], side, 0, (W[i] if n == i else MORE.y) * w.line_k(tier)):
+			if n == i:
+				s.radius -= s.width * (BROAD[i] - 1.0) * 0.5
+				s.width *= BROAD[i]
+			s.uv = look.band_crop
 			s.delay = LATE[i]
 			s.z_as_relative = true  # 대장 그늘(몸과 같은 층) 위, 몸 그림 아래: 바닥 층(절대 0)에 두면 그늘에 덮여 안쪽 줄이 묻혔다 (37)
 			s.z_index = 0
