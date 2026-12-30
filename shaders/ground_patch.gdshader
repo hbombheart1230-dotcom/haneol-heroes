@@ -302,7 +302,7 @@ void fragment() {
 		float wet = smoothstep(-0.10, 0.16, dry + (hair - 0.62) * 0.75 * (1.0 - smoothstep(0.1, 0.9, dry)));
 		wet = max(wet, smoothstep(reach * (fray + 0.12), reach * (fray + 0.3), e));
 		wet = max(wet, smoothstep(-6.0, 12.0, shared_in));
-		a *= mix(0.5, 1.0, wet);
+		a *= mix(0.66, 1.0, wet);
 		c = mix(c, mix(deep_col.rgb, ink_col.rgb, 0.4), line * 0.45 * wet * (1.0 - wet) * 4.0);
 		if (tide > 0.5) {
 			float damp = smoothstep(0.5, 1.0, tide) * wet * max(1.0 - smoothstep(0.0, 0.5, dry + (hair - 0.5) * 0.3), 1.0 - smoothstep(0.0, reach * 0.2, e + (vn(p * 0.06) - 0.3) * 26.0));
@@ -310,7 +310,7 @@ void fragment() {
 			c = mix(c, mix(deep_col.rgb, ink_col.rgb, 0.5), damp);
 			a = max(a, damp * 0.8);
 		}
-		end_k = 0.8;  // 판정 끝의 선은 조금만 옅게 (맞는 범위가 읽히게)
+		end_k = 0.9;
 	}
 	// 물감이 몰린 띠: 끝선 바로 안쪽이 살짝 짙다, 폭이 자리마다 다르다
 	float band_w = 7.0 + 15.0 * vn(p * 0.021 + 3.0);
