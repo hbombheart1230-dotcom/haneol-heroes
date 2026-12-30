@@ -8,7 +8,7 @@ extends RefCounted
 ## 디버그 빌드에서만 나오고, 값이 없으면 빈칸.
 
 ## FrameLogBook.SLOW_COLUMNS 뒤쪽 칸과 같은 차례.
-const COLUMNS := "boss_anim,boss_frame,anim_first,telegraphs,marks,skill,skill_ago,proc_ms,phys_ms,rest_ms,render_cpu_ms,render_gpu_ms,tex_mb,voices,hand,hand_ids,first_pics"
+const COLUMNS := "boss_anim,boss_frame,anim_first,telegraphs,marks,skill,skill_ago,proc_ms,phys_ms,rest_ms,render_cpu_ms,render_gpu_ms,tex_mb,voices,hand,hand_ids,first_pics,vib_ago_ms,vib_n,snd_n,hz"
 ## 이 동작이 이 판에서 처음 나온 뒤 이만큼(초) 안의 느린 틀을 '처음'으로 센다.
 const FIRST_WINDOW := 1.0
 
@@ -116,6 +116,7 @@ func values(ms: float = 0.0) -> Array:
 		"%.0f" % (Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0),
 		voices,
 		_hand_kind(), _hand_ids(), "|".join(PickFirstDraw.drawn),
+		FrameLogTally.vib_ago_ms(), FrameLogTally.vib_n, FrameLogTally.snd_n, "%.0f" % FrameLogTally.hz(),
 	]
 
 

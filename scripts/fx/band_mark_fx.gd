@@ -142,6 +142,13 @@ static func dress(fx: ElementStrokeFx, piece: BandPieceData) -> void:
 	fx.tex = piece.tex
 	fx.uv = piece.uv()
 	fx.colour(piece.body, piece.rim, piece.light)
+	if piece.tone:
+		var m := fx.material as ShaderMaterial
+		m.set_shader_parameter("body_col", Color.TRANSPARENT)
+		m.set_shader_parameter("use_tone", true)
+		m.set_shader_parameter("tone_tex", piece.tone)
+		m.set_shader_parameter("tone_range", piece.tone_range)
+		m.set_shader_parameter("tone_solid", 1.0)
 	if piece.flip:  # 꼬리부터 마르게
 		(fx.material as ShaderMaterial).set_shader_parameter("axis", Vector2.LEFT)
 

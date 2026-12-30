@@ -138,5 +138,12 @@ func view_rect() -> Rect2:
 	return Rect2(c - size * 0.5, size)
 
 
+## 판이 멈춘 채 화면이 to로 옮겨 가기 직전 (FrenzyFreeze): 화면 안만 그리는 장치가 미리 그려 둔다.
+func draw_ahead(to: Rect2) -> void:
+	for c in get_children():
+		if c.has_method(&"draw_ahead"):
+			c.call(&"draw_ahead", to)
+
+
 func _enter_tree() -> void:
 	add_to_group(GROUP)

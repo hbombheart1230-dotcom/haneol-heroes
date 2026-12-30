@@ -33,6 +33,7 @@ var _shade: Node2D  # 고리의 바닥 그림자
 var band_at := Vector2.ZERO
 var band_dir := Vector2.RIGHT
 var band_half := 0.0
+var band_far := 0.0  # 띠의 먼 끝 (39: 날아가던 힘으로 끝을 지나치지 않게). 0 = 안 막음
 var _hand := 0.0  # 던진 손이 띠 가운데 줄에서 떨어진 만큼 (놓은 뒤 HAND_DOWN초에 띠로 내려온다)
 var _loose := Vector2.ZERO  # 놓은 순간의 손 쪽 끝
 var _kinds := PackedByteArray()  # 고리마다 아틀라스 칸 번호 (셰이더 INSTANCE_CUSTOM.x와 같음, v6 = 0 납작·1 옆면)
@@ -228,6 +229,8 @@ func tick(delta: float, from: Vector2, tip: Vector2, alpha: float) -> void:
 	if band_half > 0.0:
 		var up := _hand * (1.0 - clampf(_t / HAND_DOWN, 0.0, 1.0)) if mode == Mode.LEFT else _hand
 		a.points = kept(a.points, band_at, band_dir, band_half - d.link_px * 0.3, up)
+		for i in (a.points.size() if band_far > 0.0 else 0):
+			a.points[i] -= band_dir * maxf((a.points[i] - band_at).dot(band_dir) - band_far, 0.0)
 	if _rope:
 		_alpha = alpha
 		_soft.clear()
@@ -240,10 +243,11 @@ func tick(delta: float, from: Vector2, tip: Vector2, alpha: float) -> void:
 
 
 ## 빗나간 사슬은 예고 띠 안에만 (맞지 않은 영웅 위를 지나가 맞은 것처럼 보이던 것, 37). 그림자는 고리 바로 밑으로.
-func keep_in(at: Vector2, dir: Vector2, half: float, hand: Vector2) -> void:
+func keep_in(at: Vector2, dir: Vector2, half: float, hand: Vector2, far: float = 0.0) -> void:
 	band_at = at
 	band_dir = dir.normalized()
 	band_half = half
+	band_far = far
 	_hand = absf((hand - at).dot(band_dir.orthogonal()))
 	a.gravity = Vector2.ZERO  # 땅에 놓인 사슬: 처져서 옆으로 접히지 않게
 	if _shade:

@@ -31,5 +31,5 @@ static func strike(e: Enemy, d: EnemyAttackData) -> bool:
 		return FlowLineFx.line(f.fx, flow, ax[0], way.normalized(), way.length(), float(ax[2]), tier) != null
 	if d.kind == EnemyAttackData.Kind.THRUST:
 		var origin := e.attack.aim_origin if e.attack.aim_origin != Vector2.ZERO else e.global_position
-		return FlowLineFx.line(f.fx, flow, origin, aim, d.length, d.width, tier) != null
+		return FlowLineFx.line(f.fx, flow, origin, aim, d.length, d.width, tier, flow.tip) != null
 	return false

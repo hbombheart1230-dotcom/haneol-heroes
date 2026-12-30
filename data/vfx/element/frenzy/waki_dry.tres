@@ -7,10 +7,10 @@
 
 [sub_resource type="Resource" id="Aura"]
 script = ExtResource("2_au")
-ink = Color(0.07, 0.07, 0.075, 0.9)
-deep = Color(0.279, 0.276, 0.276, 1)
-main = Color(0.359, 0.354, 0.354, 1)
-light = Color(0.6, 0.59, 0.575, 1)
+ink = Color(0.136, 0.146, 0.172, 0.9)
+deep = Color(0.544, 0.55, 0.563, 1)
+main = Color(0.689, 0.693, 0.702, 1)
+light = Color(0.941, 0.941, 0.943, 1)
 flow = 1.25
 lean = 0.32
 streak = 1.6
@@ -22,5 +22,5 @@ body_rim = 0.8
 body_gap = 0.5
 under_alpha = 0.0
 burst_tex = ExtResource("t_burst")
-burst_tint = Color(0.596, 0.586, 0.571, 0.95)
+burst_tint = Color(0.937, 0.938, 0.94, 0.95)
 burst_thick = 0.12

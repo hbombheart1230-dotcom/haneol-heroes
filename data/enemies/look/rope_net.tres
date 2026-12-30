@@ -1,15 +1,11 @@
 [gd_resource type="Resource" script_class="ShotLookData" format=3]
 
+; 던진 밧줄 타래 (39): 둥근 공 하나로 보이던 것 → 있는 밧줄 소품. 맞으면 발이 엉켜 느려진다.
 [ext_resource type="Script" path="res://scripts/data/shot_look_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/props/myeongnyang/rope_coil.png" id="2_art"]
 
 [resource]
 script = ExtResource("1")
-ball_radius = 17.0
-ball_color = Color(0.52, 0.4, 0.24, 0.9)
-ball_rim = Color(0.12, 0.08, 0.05, 1.0)
-ball_shine = Color(0.92, 0.85, 0.66, 0.7)
-tail_length = 40.0
-tail_width = 10.0
-tail_color = Color(0.45, 0.35, 0.22, 0.75)
-glow_mult = 1.6
-glow_alpha = 0.25
+art = ExtResource("2_art")
+art_rect = Rect2(-30, -20, 60, 40)
+ink_tail = false

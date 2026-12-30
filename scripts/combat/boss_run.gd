@@ -93,11 +93,13 @@ static func start(e: Enemy) -> void:
 	leaving = true
 	_held = []
 	_wave = sweeps(r.d)
+	var was := StrikeLift.before(e)
 	EnemyAttackFx.strike(e)
 	r.blast = _held
 	_held = []
 	leaving = false
 	TroopHitFx.strike(e)
+	r.art = StrikeLift.after(e, was)
 	e.charge_run = r
 	if sweeps(r.d):
 		r.rooted = true
@@ -192,7 +194,11 @@ func _finish(e: Enemy, r: EnemyAttack.Result) -> void:
 				e._charge_tw.tween_callback(BossRun._blast.bind(self, e, a.aim_dir))
 			MidCues.on_charge_missed(e)
 		else:
+			var was := StrikeLift.before(e)
 			_blast(self, e, a.aim_dir)
+			StrikeLift.up([art, StrikeLift.after(e, was)])
+	elif hit:
+		StrikeLift.up([art])
 	PilsalCam.boss_strike(e, d)
 	laid = sweep != null
 	EnemyActions.settle(e, r)

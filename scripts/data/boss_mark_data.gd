@@ -45,6 +45,8 @@ enum Place { AROUND, ACROSS, FLANKS, STUCK, PATH }
 @export var patch: GroundPatchData
 ## 있으면 이 자리로 진짜 도토리가 떨어져 튀고 구르다 멈춘다 (AcornFall, 12-23) — 띄우는 그림 대신. 판정·예고는 그대로.
 @export var fall: AcornFallData
+## 있으면 적의 손에서 이 돌이 날아와 터지는 틀에 이 자리에 닿는다 (LassoStoneFx, 39). 그림만.
+@export var stone: LassoThrowData
 ## 켜면 이 자리에 쇠덫이 벌어져 있다가 칠 때 맞물린다 (TrapSnapFx, 12-23 이만주 사냥 덫) — 띄우는 그림 대신. 주 공격 자리에도 하나.
 @export var jaws: bool = false
 ## 있으면 칠 때부터 통나무 하나가 띠를 처음부터 끝까지 구르고, 몸을 지나는 때에 맞는다 (LogRollMark, 37). 예고 시간·띠·피해는 그대로.

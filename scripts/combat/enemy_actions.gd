@@ -11,6 +11,7 @@ static func on_attack_result(e: Enemy, r: EnemyAttack.Result) -> void:
 			BossRun.start(e)
 		return
 	var d := e.attack.data
+	var was := StrikeLift.before(e) if r == EnemyAttack.Result.HIT and HurtCue.lift_z > 0 else {}
 	EnemyLeap.land(e)  # 솟기·뛰기: 그림자 자리에 몸이 나타나며 내려친다
 	SlamWeight.land(e)  # 떨어지던 추가 닿는다: 쿵 (땅 갈라짐·돌먼지·흔들림)
 	TellSound.strike(e, d)  # 휘두름·내려침·발사 소리 (E1)
@@ -19,6 +20,8 @@ static func on_attack_result(e: Enemy, r: EnemyAttack.Result) -> void:
 	elif not BossDebuff.own_art(d):  # 사슬·혀는 제 그림이 있다
 		EnemyAttackFx.strike(e)  # 지휘관 휘두름 자취·맞닿음 터짐 (겉모습만, 돌진 전 자리에서)
 	TroopHitFx.strike(e)  # 졸개·정예·중장 친 순간 번쩍·먹 호·병종 그림 (겉모습만, 12-17)
+	if not was.is_empty():  # 영웅을 맞힌 그림만 어두운 막 위로 (39)
+		StrikeLift.up([StrikeLift.after(e, was)])
 	if r == EnemyAttack.Result.FIRED:
 		fire_arrow(e)
 	elif d.kind == EnemyAttackData.Kind.CHARGE:
@@ -229,20 +232,22 @@ static func charge_stop(e: Enemy, end: Vector2) -> Vector2:
 	return end
 
 
-## 화살·조총 탄은 무기 끝(맞닿는 프레임의 활·총구)에서 나가고, 조총은 거기서 불꽃이 터진다 (T2).
+## 화살·조총 탄은 예고 줄 위에서 나고(판정, ShotLine 39) 그림은 무기 끝(맞닿는 프레임의 활·총구)에서 줄로 합류한다. 조총 불꽃은 총구에서 (T2).
 static func fire_arrow(e: Enemy) -> void:
 	var d := e.attack.data
 	var tip := EnemySprite.weapon_tip(e, String(d.anim), e.attack.aim_dir)
+	var hero := MetaRef.valid(e.target) as Player
 	for dir in SmartMoves.shot_dirs(e.attack):  # 부채 화살이면 마지막 발이 여러 발 (예고 줄도 같은 방향들)
 		var a := EnemyArrow.new()
 		a.direction = dir
-		a.setup(MetaRef.valid(e.target) as Player, tip, d)
+		a.setup(hero, e.global_position, d)
+		a.start_on_line(tip)
 		a.shooter = e
 		a.volley_key = VolleyBeat.key_for(e)
 		a.visual_scale = e.data.shot_scale if e.data else 1.0
 		a.streak = ShotTrailData.streak_of(e, d)
-		if d.stick_on_miss and MetaRef.valid(e.target) is Player:  # 쏠 때 영웅 자리에서 꽂힌다
-			a.stick_at = tip.distance_to((MetaRef.valid(e.target) as Player).global_position)
+		if d.stick_on_miss and hero:  # 쏠 때 영웅 자리에서 꽂힌다
+			a.stick_at = a.global_position.distance_to(hero.global_position)
 		e.get_parent().add_child(a)
 	if d.fire_vfx:
 		Feedback.vfx_burst(d.fire_vfx, tip, e.attack.aim_dir)

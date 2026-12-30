@@ -128,7 +128,7 @@ func _draw() -> void:
 
 ## 유성 그림 하나: 불덩이가 at에 오게 (그림의 불덩이는 왼쪽 아래 구석께).
 static func ball(c: CanvasItem, tex: Texture2D, at: Vector2, turn: float, px: float, a: float) -> void:
-	if tex and a > 0.0:
+	if tex and a > 0.0 and px > 0.0:
 		c.draw_set_transform(at, turn)
 		c.draw_texture_rect(tex, Rect2(Vector2(-0.24, -0.76) * px, Vector2.ONE * px), false, Color(1, 1, 1, a))
 

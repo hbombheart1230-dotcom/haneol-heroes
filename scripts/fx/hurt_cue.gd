@@ -131,6 +131,9 @@ func _clear() -> void:
 
 ## 봐준 한 대 (LateDodge): 머물지 않고 지금부터 걷힌다. 한 칸에 확 밝아지면 깜빡여 보인다.
 func _let_go() -> void:
+	var strokes := PaintFlashLayer.shared()
+	if strokes:  # 봐준 한 대는 맞은 것이 아니다: 졸병의 획도 걷는다
+		strokes.keep_newest(PaintFlashLayer.Layer.FRONT, 0)
 	if not visible:
 		return
 	if _chain_ms >= _veil_ms:  # 이어 맞던 중의 옅은 어두움: 지금부터 걷힌다

@@ -154,3 +154,75 @@ func test_charge_windup_holds_the_swing_clip_not_the_walk() -> void:
 	assert_str(rig.body_anim()).is_equal(String(a.data.live_anim))
 	assert_float(rig.body_speed()).is_equal(0.0)
 	a.state = EnemyAttack.State.READY
+
+
+## 아다랑가 (39): 깊이 숙인 서기에서 허리 편 쏘기로 0.15초에 걸쳐 이어진다. 그 뒤 자세·예고 길이는 바로 바뀌던 때와 같다.
+func test_clan_chief_eases_into_the_shot() -> void:
+	var e := _enemy("res://data/enemies/fg_clan_chief.tres", true)
+	var ys := _head_heights(e, 0.0, 0.3)
+	var from := ys[0]
+	var to := ys[-1]
+	assert_float(absf(to - from)).is_greater(0.05)  # 서기와 쏘기는 머리 높이가 다르다
+	for i in range(1, ys.size()):
+		assert_float(absf(ys[i] - ys[i - 1])).override_failure_message("%d틀째 머리가 튐: %s" % [i, ys]).is_less(absf(to - from) * 0.45)
+	assert_float(EnemySprite3D.rig_of(e).body_speed()).is_equal(0.0)
+	var late := _head_heights(_enemy("res://data/enemies/fg_clan_chief.tres", true), 0.3, 0.02)  # 첫머리를 지나 바뀌면 전처럼 바로
+	assert_float(late[-1]).is_equal_approx(to, 0.02)
+
+
+## 예고 도중에 맞거나 서기가 한 틀 스쳐도 두 자세 사이에 갇히지 않는다 (독립 검토).
+func test_an_interrupted_ease_never_sticks() -> void:
+	var clean := _head_heights(_enemy("res://data/enemies/fg_clan_chief.tres", true), 0.0, 0.6)
+	for row: Array in [["hit", 6], ["hit", 9], ["hit", 12], ["hit", 14], ["idle", 0], ["idle", 5], ["idle", 12]]:
+		var got := _head_heights(_enemy("res://data/enemies/fg_clan_chief.tres", true), 0.0, 0.6, row[0], row[1])
+		assert_float(got[-1]).override_failure_message("%s: 끝 자세 %.3f, 원래 %.3f" % [row, got[-1], clean[-1]]).is_equal_approx(clean[-1], 0.01)
+
+
+## 이어 들어가기는 고른 동작만: 값이 없는 동작·다른 적은 전과 같은 (섞지 않음, 멈춘 트리).
+func test_only_the_clan_chief_eases_in() -> void:
+	var a := _enemy("res://data/enemies/fg_clan_chief.tres", true).attack
+	a.state = EnemyAttack.State.WINDUP
+	a._windup_total = 1.0
+	a._timer = 1.0
+	assert_vector(LiveAttackMotion.enter(a, {"enter": 0.15})).is_equal(Vector2(0.15, 1.0))
+	assert_vector(LiveAttackMotion.enter(a, {})).is_equal(Vector2.ZERO)
+	a._timer = 0.8
+	assert_vector(LiveAttackMotion.enter(a, {"enter": 0.15})).is_equal(Vector2(-1.0, 1.0))
+	a._timer = 0.6
+	assert_vector(LiveAttackMotion.enter(a, {"enter": 0.15})).is_equal(Vector2.ZERO)
+	for f in DirAccess.get_files_at("res://data/live3d"):
+		var d := load("res://data/live3d/" + f.trim_suffix(".remap")) as Live3DHeroData
+		if d and f.get_basename() != "fg_clan_chief":
+			for c in d.clips:
+				assert_bool(c.has("enter")).override_failure_message(f).is_false()
+
+
+## 0.4초 서 있다가 쏘기 예고를 gone초 지난 데서 시작해 secs초: 틀마다 머리 높이 (첫 값 = 서 있던 것).
+func _head_heights(e: Enemy, gone: float, secs: float, cut := "", cut_at := 0) -> PackedFloat32Array:
+	e.set_physics_process(false)
+	var rig := EnemySprite3D.rig_of(e)
+	var skel := rig.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	var head := skel.find_bone("Head")
+	var out := PackedFloat32Array()
+	rig.play_body("idle", false, -1.0, 1.0)
+	for i in 24:
+		rig.set_facing(Vector2.DOWN, 1.0 / 60.0)
+		rig.tree.advance(1.0 / 60.0)
+	out.append(skel.to_global(skel.get_bone_global_pose(head).origin).y)
+	var a := e.attack
+	for p: EnemyAttackData in e.data.patterns:
+		if p.kind == EnemyAttackData.Kind.SHOOT:
+			a.data = p
+	a.state = EnemyAttack.State.WINDUP
+	a._windup_total = a.data.windup
+	for i in int(secs * 60.0) + 1:
+		a._timer = a.data.windup - gone - i / 60.0
+		if cut != "" and i == cut_at:  # 이 틀만 다른 동작이 스친다 (맞음, 이어 쏘기 사이의 서기)
+			rig.play_body(cut, false, 0.0, 1.0 if cut == "idle" else 0.0)
+			rig.tree.advance(1.0 / 60.0)
+			continue
+		EnemySprite3D.sync(e, String(a.data.anim), Vector2.DOWN, true)
+		rig.tree.advance(1.0 / 60.0)
+		out.append(skel.to_global(skel.get_bone_global_pose(head).origin).y)
+	a.state = EnemyAttack.State.READY
+	return out
