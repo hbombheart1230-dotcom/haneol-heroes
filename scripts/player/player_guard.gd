@@ -15,6 +15,8 @@ var left: int = 0
 ## 덧막기 (기본 보상 패 FillerCard.guard_extra, 12-15): 최대를 넘는 막기. 먼저 쓰이고, 다음 숨 고르기(refill)에 사라진다.
 var bonus: int = 0
 var _cap: int = 0
+## 이 판에 막은 횟수 (초상 옆 방패가 톡 뛰는 신호, HeroBadge). 덧막기가 숨 고르기에 사라진 것은 안 센다.
+var used: int = 0
 
 
 static func attach(p: Player) -> PlayerGuard:
@@ -72,6 +74,7 @@ func consume() -> bool:
 		left -= 1
 	else:
 		return false
+	used += 1
 	GuardStroke.block_at(player, hit_side(player))
 	player.grant_invulnerability(Feedback.feel_data().guard_invuln_time)
 	if Feedback.instance:

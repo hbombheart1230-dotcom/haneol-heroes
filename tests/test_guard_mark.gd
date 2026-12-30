@@ -63,7 +63,7 @@ func test_one_stroke_at_a_time() -> void:
 ## 0.5초 안에, 다음 막기(막은 뒤 무적)보다 먼저 끝난다. 방패는 얼굴(머리)을 덮지 않는다: 아래에서 맞으면 낮게, 위면 머리 옆.
 func test_shield_is_short_and_keeps_the_face_clear() -> void:
 	var d := GuardStrokeData.get_default()
-	assert_float(d.life).is_less_equal(0.5)
+	assert_float(d.life + d.stop).is_less_equal(0.5)
 	assert_float(d.life + d.stop).is_less(Feedback.feel_data().guard_invuln_time)
 	assert_float(GuardStroke.seat(Vector2.DOWN, d).y - d.height * 0.5).is_greater(-76.0)
 	var half := d.height * GuardStroke.ART.size.x * 0.5
@@ -116,7 +116,9 @@ func test_badge_pops_the_spent_shield() -> void:
 	b.tick(0.01)
 	assert_float(b.guard_t).is_greater(0.3)
 	b.tick(1.0)
-	g.refill()
+	PlayerGuard.add_bonus(b.player, 2)
+	b.tick(0.01)
+	g.refill()  # 덧막기가 사라져 수가 줄어도 막은 것이 아니다
 	b.tick(0.01)
 	assert_float(b.guard_t).is_equal(0.0)
 
@@ -188,3 +190,30 @@ func test_block_shows_the_stroke_in_a_normal_run() -> void:
 	Feedback.instance = was
 	assert_object(p.get_node_or_null(GuardStroke.NAME)).is_not_null()
 	assert_float((p.get_node(GuardStroke.NAME) as Node2D).position.x).is_less(0.0)
+
+
+## 막으면 0.05초쯤 멈춘다. 필살을 막을 때(small 꺼짐)는 앞 방패까지 치우고, 시뮬 시계에서는 아무것도 안 그리고 안 멈춘다.
+func test_stop_and_the_times_it_stays_out() -> void:
+	var fb: Feedback = auto_free(Feedback.new())
+	fb.fx = auto_free(FxLayer.new())
+	var was := Feedback.instance
+	Feedback.instance = fb
+	var p := _player(1)
+	GameTime.reset_all()
+	GuardStroke.block_at(p, Vector2.LEFT)
+	assert_bool(GameTime.is_stopped()).is_true()
+	assert_object(p.get_node_or_null(GuardStroke.NAME)).is_not_null()
+	GameTime.reset_all()
+	GuardStroke.small = false
+	GuardStroke.block_at(p, Vector2.LEFT)
+	GuardStroke.small = true
+	assert_object(p.get_node_or_null(GuardStroke.NAME)).is_null()
+	assert_bool(GameTime.is_stopped()).is_false()
+	GameTime.clock = func() -> int: return 1000
+	GuardStroke.block_at(p, Vector2.LEFT)
+	var stopped := GameTime.is_stopped()
+	GameTime.clock = Callable()
+	GameTime.reset_all()
+	Feedback.instance = was
+	assert_bool(stopped).is_false()
+	assert_object(p.get_node_or_null(GuardStroke.NAME)).is_null()

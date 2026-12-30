@@ -21,9 +21,9 @@ var glint: float = 0.0
 var level_t: float = 0.0
 var card_pulse: float = 0.0
 var hurt_t: float = 0.0
-## 막기 하나를 막 쓴 뒤 남은 시간 (그 방패가 톡 커졌다 옅어짐)과 지난 틀의 남은 수.
+## 막기 하나를 막 쓴 뒤 남은 시간 (그 방패가 톡 커졌다 옅어짐)과 지난 틀까지 막은 횟수.
 var guard_t: float = 0.0
-var _last_guard: int = -1
+var _guard_used: int = 0
 ## 큰 한 방 맞는 느낌 (BigHitFeelData, 기본 꺼짐): 깎인 몫 남김·흔들림·멈춤.
 var big := BigHitFeel.new()
 ## 낮은 체력 알림 (12-21): 띠 빨강·처음 떨어질 때 한 번 떨림.
@@ -85,10 +85,10 @@ func tick(delta: float) -> void:
 	hurt_t = maxf(hurt_t - delta, 0.0)
 	big.tick(delta)
 	guard_t = maxf(guard_t - delta, 0.0)
-	var guard := guard_count().x
-	if guard < _last_guard:
-		guard_t = GuardStrokeData.get_default().spent_time
-	_last_guard = guard
+	var pg := player.get_node_or_null(^"Guard") as PlayerGuard if player else null
+	if pg and pg.used != _guard_used:
+		guard_t = GuardStrokeData.get_default().spent_time if pg.used > _guard_used else 0.0
+		_guard_used = pg.used
 	for p in pops:
 		p[1] -= delta
 	pops = pops.filter(func(p: Array) -> bool: return p[1] > 0.0)

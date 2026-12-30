@@ -15,13 +15,13 @@ const PATH := "res://data/feel/guard_stroke.tres"
 ## 맞은 쪽으로 기우는 각(라디안, 옆에서 맞을 때), 받은 쪽에서 밀리는 거리(px).
 @export var tilt: float = 0.14
 @export var recoil: float = 9.0
-## 나타날 때 크기 → 1 (pop초). 금은 crack_from~crack_to초에 가고, 조각은 break_at초부터 벌어지며 life초에 다 사라진다.
+## 나타날 때 크기 → 1 (pop초). 금은 crack_from~crack_to초에 가고, 조각은 break_at초부터 벌어지며 life초에 다 사라진다 (멈춤 stop까지 더해 0.5초).
 @export var start_scale: float = 1.3
 @export var pop: float = 0.05
 @export var crack_from: float = 0.1
 @export var crack_to: float = 0.2
 @export var break_at: float = 0.2
-@export var life: float = 0.48
+@export var life: float = 0.45
 ## 조각이 벌어지는 거리 · 내려앉는 거리(px) · 도는 각(라디안), 방패 둘레의 먹 테(px), 금 굵기(px)와 먹색.
 @export var spread: float = 22.0
 @export var sink: float = 12.0
@@ -44,7 +44,7 @@ const PATH := "res://data/feel/guard_stroke.tres"
 ## 글 밑줄 높이 (발에서 위로 px), 층 (적 이름·막대 위), 또렷이 머무는 시간 (그 뒤 life까지 옅어짐).
 @export var word_up: float = 150.0
 @export var word_z: int = 21
-@export var word_hold: float = 0.34
+@export var word_hold: float = 0.32
 @export_group("남은 수 (초상 옆, 체력 띠 바로 위)")
 @export var icon: Texture2D
 ## 방패 그림 칸 크기(px, 그림은 칸 너비의 절반쯤), 방패 사이, 첫 방패 자리 (초상 오른쪽·체력 띠 바로 위: 물결 글·우두머리 띠와 안 겹침).

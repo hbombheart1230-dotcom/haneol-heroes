@@ -14,6 +14,8 @@ const BENDS: Array[Vector2] = [Vector2(0.8, 0.34), Vector2(0.52, 0.82), Vector2(
 const ENDS: Array[Vector2] = [Vector2(0.72, 0.0), Vector2(0.6, 1.0), Vector2(0.0, 0.74)]
 const CORNERS := [[Vector2(1, 0), Vector2(1, 1)], [Vector2(0, 1)], [Vector2(0, 0)]]
 
+## 금 끝이 방패 그림 안에서 멈추는 몫 (꺾인 곳 → 그림 끝, 그 밖은 빈 자리).
+const REACH: Array[float] = [0.56, 0.9, 0.64]
 ## 조각이 도는 쪽.
 const TURN: Array[float] = [1.0, -0.6, -1.0]
 
@@ -42,17 +44,22 @@ static func block_at(p: Player, dir: Vector2) -> void:
 	if fb == null or fb.fx == null or p == null or not p.is_inside_tree() or GameTime.clock.is_valid():
 		return
 	if not small:
+		clear(p)  # 바로 앞 막기의 방패가 필살 막기의 큰 깨짐 밑에 남지 않게
 		return
 	add(p, dir)
 	if SkillCaster.hit_stop_on_for(p.get_tree(), p):
 		GameTime.stop_world(p.get_tree(), GuardStrokeData.get_default().stop, 0.05, 0.0, true, 0.0, &"guard_block")
 
 
-static func add(p: Player, dir: Vector2) -> GuardStroke:
+static func clear(p: Player) -> void:
 	var old := p.get_node_or_null(NAME)
 	if old:
 		p.remove_child(old)
 		old.queue_free()
+
+
+static func add(p: Player, dir: Vector2) -> GuardStroke:
+	clear(p)
 	var d := GuardStrokeData.get_default()
 	var g := GuardStroke.new()
 	g.name = NAME
@@ -60,6 +67,7 @@ static func add(p: Player, dir: Vector2) -> GuardStroke:
 	g.position = seat(g._dir, d)
 	g.rotation = g._dir.x * d.tilt
 	g.z_index = d.draw_z
+	g.add_to_group(SealChoice.BATTLE_TEXT)  # 패 고르기 화면 동안 숨김
 	p.add_child(g)
 	_live = weakref(g)
 	var w := Word.new()
@@ -161,7 +169,7 @@ func _draw() -> void:
 		var m := _at(BENDS[i], size) + off
 		InkPaint.along(self, InkPaint.EDGE, h, h.lerp(m, minf(k * 2.0, 1.0)), d.crack_px, ink, 0.12)
 		if k > 0.5:
-			var e := _at(ENDS[i].lerp(HIT, 0.1), size) + off
+			var e := _at(BENDS[i].lerp(ENDS[i], REACH[i]), size) + off
 			InkPaint.along(self, InkPaint.EDGE, m, m.lerp(e, k * 2.0 - 1.0), d.crack_px * 0.8, ink, 0.12)
 
 
