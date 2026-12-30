@@ -87,14 +87,39 @@ func test_fourth_card_rows_are_longer() -> void:
 		assert_float(-((b[0] as Vector2) + (b[1] as Vector2)).y * 0.5 + YiStormRows.SAG * now).is_less(540.0)
 
 
-## 번지는 바람: 가까운 줄의 양 끝이 옆 90도 너머까지 감아 돈다.
-func test_spread_rows_wrap_to_the_sides() -> void:
-	var s := _storm(800.0, 138.0)
+## 번지는 바람 (38, 앞쪽 반원): 첫 줄 끝은 바로 옆, 어느 줄도 등 뒤로 안 가고, 앞날은 차례로 나가며 화면 폭 안에 양 끝이 보인다.
+func test_spread_rows_are_a_front_half_circle() -> void:
+	var s := _storm(800.0, 179.0)
 	s.side_cuts = 8
-	var p := YiStormRows.on_screen(s, s.look.crescent, Vector2.ZERO, Vector2.UP, 0, 10, 540.0, 660.0)
-	for q: Vector2 in p:
-		assert_float(absf(rad_to_deg(Vector2.UP.angle_to(q)))).is_greater(90.0)
-		assert_float(q.length()).is_less(340.0)
+	var l := s.look.crescent
+	for view: Vector2 in [Vector2(540, 660), Vector2(336, 1540)]:
+		var was := 0.0
+		for j in 10:
+			var p := YiStormRows.on_screen(s, l, Vector2.ZERO, Vector2.UP, j, 10, view.x, view.y)
+			var chord := (p[0] as Vector2).distance_to(p[1])
+			var front := -((p[0] as Vector2) + (p[1] as Vector2)).y * 0.5 + YiStormRows.HIT_SAG * chord
+			assert_float(front).is_between(was + 12.0, view.x)
+			was = front
+			assert_float(front - YiStormRows.SAG * chord).override_failure_message("줄 %d 끝" % j).is_greater(-6.0)  # 양 끝이 등 뒤로 안 간다
+			assert_float(chord).is_less_equal(minf(l.row_most, view.y * 0.92) + 0.5)
+			if j == 0:
+				assert_float(front - YiStormRows.SAG * chord).is_less(6.0)  # 바로 옆까지 감아 돈다
+				assert_float(chord * 0.5).is_greater(230.0)
+
+
+## 번지는 바람이 맞는 자리: 정면은 닿는 끝까지, 바로 옆은 맞고 등 뒤는 안 맞는다.
+func test_spread_hits_the_front_half_only() -> void:
+	var s := _storm(800.0, 179.0)
+	s.side_cuts = 8
+	assert_bool(s.in_cone(Vector2.ZERO, Vector2.UP, Vector2(200, 0))).is_true()
+	assert_bool(s.in_cone(Vector2.ZERO, Vector2.UP, Vector2(200, 40))).is_false()
+	for k in 2:
+		assert_float(absf(rad_to_deg(Vector2.UP.angle_to(s.side_dir(Vector2.UP, k)))) + s.side_deg * 0.5 + rad_to_deg(0.1)).is_less(90.0)
+	var hit := func(at: Vector2, t: float) -> bool: return YiCrescentFx.touches_rows(s, Vector2.ZERO, Vector2.UP, 34, 1.6, t, at, 14.0)
+	assert_bool(hit.call(Vector2(0, -720), 1.55)).is_true()
+	assert_bool(hit.call(Vector2(0, -720), 0.3)).is_false()
+	assert_bool(hit.call(Vector2(0, 60), 1.55)).is_false()
+	assert_bool(hit.call(Vector2(560, -300), 1.55)).is_false()  # 그린 폭 밖
 
 
 ## 닿는 끝이 길어져도 줄 한 획은 row_most를 안 넘고, 앞날은 넓히기 전 자리 그대로다 (38).

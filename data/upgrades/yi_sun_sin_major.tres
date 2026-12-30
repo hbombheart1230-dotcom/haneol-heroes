@@ -119,7 +119,7 @@ script = ExtResource("3_mod")
 target = &"charge"
 property = &"cone_add"
 op = 0
-value = 60.0
+value = 101.0  ; 38 사용자: 앞쪽 반원 180도 (넷째 장 78 → 179, 보통 셋째 장 80 → 181)
 
 [sub_resource type="Resource" id="Mod_major_triple_c4"]
 script = ExtResource("3_mod")

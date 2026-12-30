@@ -205,7 +205,7 @@ func _in_reach(ctx: SkillContext, center: Vector2, dir: Vector2) -> int:
 
 func in_cone(center: Vector2, dir: Vector2, p: Vector2) -> bool:
 	var off := p - center
-	return off.length_squared() < 1.0 or absf(dir.angle_to(off)) <= deg_to_rad(cone_deg) * 0.5 + 0.15
+	return off.length_squared() < 1.0 or absf(dir.angle_to(off)) <= minf(deg_to_rad(cone_deg) * 0.5 + 0.15, PI * 0.5 + 0.05)  # 바로 옆까지, 등 뒤는 안 맞는다
 
 
 ## 잔 칼 한 번: 부채 안 적을 묶고 (넉백 없음) 작은 몫, 멈춤은 첫 칼만 (가운데는 흘려 다다닥).
