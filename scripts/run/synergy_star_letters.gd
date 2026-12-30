@@ -22,7 +22,7 @@ extends SynergyCall
 @export var lock_before: float = 0.1
 ## 별 둘 사이의 줄이 이어지는 시간, 다 이어진 뒤 머무는 시간, 스러지는 시간.
 @export var link: float = 0.12
-@export var glow: float = 0.42
+@export var glow: float = 0.3
 @export var fade: float = 0.25
 @export_group("글자")
 @export var word: String = "ㅂㅕㄹ"

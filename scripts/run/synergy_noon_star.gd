@@ -33,7 +33,7 @@ const NOON := 6  ## 십이지 '오'의 눈금 (자 = 0): 한 바퀴의 절반
 @export var lead_ray_px: float = 18.0
 @export var lead_hairs: float = 5.0
 @export var lead_pop: float = 1.2
-@export var lead_time: float = 0.24
+@export var lead_time: float = 0.22
 @export var lead_lift: float = 40.0
 @export_group("떨어지는 순간 (메인 12-26 '아, 이거')")
 ## 0장 유성보다 이만큼 크게: 터짐·맞는 넓이 함께.
