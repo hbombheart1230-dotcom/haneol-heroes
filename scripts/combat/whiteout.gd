@@ -16,12 +16,14 @@ const TOLD := &"whiteout_tell"
 ## 지금 화면에 있는 눈보라 수. 들고 날 때 세므로 걷히거나 장면이 바뀌면 저절로 0, 둘이 겹쳐도 하나가 걷혔다고 꺼지지 않는다.
 static var _up := 0
 
+const GROUP := &"screen_veil"  ## 광폭 멈춤이 부른다 (FrenzyFreeze._zoom → draw_ahead)
 const CUE_AT := 0.4  ## 화살촉이 뜨는 때 (rise_time의 몫)
 
 var clear := 230.0
 var _cued := false
 var lane := 0.0  # 지금 걷힌 길의 길이 (px)
 var _drawn := Vector2.ZERO  # 지금 그린 반 크기
+var _ahead := Vector2.ZERO  # 광폭 멈춤 동안 카메라가 갈 데까지의 반 크기 (평소 0)
 
 
 ## 어려움·지옥은 바닥 예고를 늦게만 보이거나 숨긴다 (TellShowData). 앞이 좁은 동안에는 그 규칙을 풀어 모든 예고를 처음부터 다 보인다
@@ -35,6 +37,7 @@ static func keeps_tell(a: EnemyAttack) -> bool:
 
 func _enter_tree() -> void:
 	_up += 1
+	add_to_group(GROUP)
 
 
 func _exit_tree() -> void:
@@ -79,6 +82,7 @@ func want_clear() -> float:
 
 
 func _physics_process(delta: float) -> void:
+	_ahead = Vector2.ZERO
 	super(delta)
 	var want := want_clear()
 	clear = lerpf(clear, want, 1.0 - exp(-(data.open_ease if data.open_ease > 0.0 and want > clear else data.clear_ease) * delta))
@@ -149,6 +153,12 @@ func _look() -> void:
 		m.set_shader_parameter(["tell_a", "tell_b", "tell_c"][i], list[i] if i < list.size() else Vector3.ZERO)
 
 
+## 광폭 멈춤이 걸리는 순간: 멈춘 동안은 화면을 따라가지 못하니, 카메라가 갈 자리(월드)까지 네모를 넓혀 둔다. 풀리면 제 크기로 (_physics_process).
+func draw_ahead(area: Rect2) -> void:
+	_ahead = (area.position - global_position).abs().max((area.end - global_position).abs()) + Vector2(80, 80)
+	queue_redraw()
+
+
 func _draw() -> void:
 	if material == null:
 		return
@@ -161,4 +171,5 @@ func _draw() -> void:
 ## 화면 반 크기 + 흔들림 여유.
 func _quad_half() -> Vector2:
 	var cam := get_viewport().get_camera_2d()
-	return CameraView.half(get_viewport(), cam) + Vector2(80, 80) if cam else Vector2(500, 800)
+	var half := CameraView.half(get_viewport(), cam) + Vector2(80, 80) if cam else Vector2(500, 800)
+	return half.max(_ahead)

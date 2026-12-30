@@ -4,5 +4,6 @@
 
 [resource]
 script = ExtResource("1_f")
-rain_glow = 0.28
+rain_glow = 0.19
+rain_px = 80.0
 rain_land_px = 212.0

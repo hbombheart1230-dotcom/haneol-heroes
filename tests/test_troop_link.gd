@@ -138,7 +138,7 @@ func test_line_aims_on_first_beat_and_fires_with_the_last() -> void:
 	var land := now + a.windup_left()
 	_until(v, v.data.beats)
 	assert_float(absf(now - land)).is_less(0.11)
-	assert_float(a._windup_total).is_equal_approx(a.data.windup, 0.001)  # 예고 길이 그대로
+	assert_float(a._windup_total).is_equal_approx(TellShowData.get_default().windup_for(a.data, a.tell_level), 0.001)  # 예고 길이 그대로
 
 
 func test_only_one_line_per_beat() -> void:

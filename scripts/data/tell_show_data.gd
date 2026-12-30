@@ -16,6 +16,8 @@ const RINGED := &"tell_ringed"
 ## 광폭 우두머리 바닥(BossFrenzyData.windup_min 0.8)보다 짧아질 수 있다 — 나를 고르면 함께 정할 것.
 @export var short_mult: float = 0.6
 @export var short_min: float = 0.6
+## 줄로 쏘는 탄(SHOOT, 포물선 빼고)의 겨눔에 더하는 초 (난이도별 보통·어려움·지옥, 비면 0). 39: 탄이 예고 줄 위로 날면서 줄 위에 서면 꼭 맞게 되어, 보통은 그만큼 빠져나올 틈을 준다.
+@export var shot_add: PackedFloat32Array = PackedFloat32Array()
 ## (다) 바닥 예고가 뜨는 마지막 구간(초).
 @export var late_window: float = 0.4
 ## 늘 바닥 예고를 보이는 공격 (EnemyAttackData.resource_scene_unique_id 또는 resource_path) — 가·다에서도.
@@ -151,5 +153,11 @@ func floor_visible(a: EnemyAttack, level: int) -> bool:
 ## 예고 시간 (나에서만 줄임).
 func windup_for(d: EnemyAttackData, level: int) -> float:
 	if mode_for(level) != Mode.SHORT or keeps_floor(d):
-		return d.windup
+		return d.windup + shot_extra(d, level)
 	return maxf(d.windup * short_mult, minf(short_min, d.windup))
+
+
+func shot_extra(d: EnemyAttackData, level: int) -> float:
+	if d.kind != EnemyAttackData.Kind.SHOOT or d.lob != null or level < 0 or level >= shot_add.size():
+		return 0.0
+	return shot_add[level]
