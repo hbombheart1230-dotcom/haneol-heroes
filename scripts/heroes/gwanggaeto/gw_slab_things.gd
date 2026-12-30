@@ -1,9 +1,10 @@
 class_name GwSlabThings
 extends Node2D
 ## 들린 땅덩이(GwLiftSlab) 위에 선 물건 (38, 메인 12-30: 못 피한 큰북이 땅에 덮여 0.5초 사라졌다): 소품·표지·단지를 그 그림 그대로 땅 위 층에 한 번 더 그린다.
-## 밑동이 다 땅 안이면 땅과 함께 오르내리고, 가장자리에 걸친 것은 제자리에 서 있다 (끊긴 변 밖에 뜨지 않게). 금도 물건 위로는 안 지난다. 그림만, 자리와 막는 것은 그대로.
+## 폭이 다 땅 안이면 땅과 함께 오르내리고, 가장자리에 걸친 것은 제자리에 서 있다 (끊긴 변 밖에 뜨지 않게). 금도 물건 위로는 안 지난다. 그림자는 땅을 타는 것만: 선 것은 제 그림자가 그대로 보인다. 그림만, 자리와 막는 것은 그대로.
 
-const FOOT := 0.3  ## 밑동의 반 폭 (그림 폭의 몫)
+const FOOT := 0.45  ## 땅에 다 올라야 하는 반 폭 (그림 폭의 몫): 큰 표지가 덜 걸친 채 오르면 땅 밖에 남은 제 그림과 두 겹이 된다
+const SEEP := 0.12  ## 땅이 앉고 나서 옅어지기 시작하는 때 (gw_lifted_slab 셰이더와 같은 값)
 
 var plan: GwLiftSlab
 var _items: Array = []  # [그림, 네모 (땅 가운데에서의 px), 그림자 진하기, 밑동, 땅을 타나, 아직 있나(Callable)]
@@ -40,10 +41,15 @@ func lift(it: Array) -> float:
 	return plan.height(it[3], _t) if it[4] and _t < BrokenGround.DOWN_AT else 0.0
 
 
+## 땅을 탄 물건의 그림자 몫: 땅이 옅어지는 바로 그만큼.
+func shadow() -> float:
+	return 1.0 - smoothstep(SEEP, GwLiftSlab.FADE, _t - BrokenGround.DOWN_AT)
+
+
 func _draw() -> void:
-	var left := clampf(1.0 - (_t - BrokenGround.DOWN_AT) / GwLiftSlab.FADE, 0.0, 1.0)  # 땅이 스며들며 제 그림자가 드러나는 만큼 걷는다 (겹쳐 짙어지지 않게)
+	var left := shadow()  # 땅이 스며들며 제 그림자가 드러나는 만큼 걷는다 (겹쳐 짙어지지 않게)
 	for it: Array in _items:
 		if (it[5] as Callable).is_valid() and not it[5].call():
 			continue
 		var up := Vector2(0.0, -lift(it))
-		StageProps.picture(self, it[0], Rect2(it[1].position + up, it[1].size), it[3] + up, it[2] * left)
+		StageProps.picture(self, it[0], Rect2(it[1].position + up, it[1].size), it[3] + up, it[2] * left if it[4] else 0.0)

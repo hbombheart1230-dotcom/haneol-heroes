@@ -181,3 +181,34 @@ func test_things_stand_on_the_slab() -> void:
 	assert_float(on.lift(on._items[1])).is_equal(0.0)
 	on.tick(BrokenGround.DOWN_AT)
 	assert_float(on.lift(on._items[0])).is_equal(0.0)
+	assert_float(on.shadow()).is_equal(1.0)
+	on.tick(BrokenGround.DOWN_AT + GwLiftSlab.FADE)
+	assert_float(on.shadow()).is_equal_approx(0.0, 0.001)
+	var code: String = load("res://shaders/gw_lifted_slab.gdshader").code
+	assert_bool(code.contains("smoothstep(%s, SEEP" % GwSlabThings.SEEP)).is_true()
+
+
+## 무대에서 찾은 단지는 땅 가운데에서의 자리로 옮겨 그리고, 깨지면 바로 뺀다.
+func test_a_jar_on_the_slab_is_found_and_gone_when_broken() -> void:
+	var main := auto_free(Node2D.new()) as Node2D
+	var field := BreakableField.new()
+	field.name = "Breakables"
+	field.set_physics_process(false)
+	field.data = BreakableData.new()
+	field.data.texture = PlaceholderTexture2D.new()
+	var center := Vector2(1000, -400)
+	field.jars = PackedVector2Array([center + Vector2(30, 80), center + Vector2(900, 0)])
+	main.add_child(field)
+	var slab := GwLiftSlab.new(270.0, 0.31)
+	slab.aim(Vector2.ZERO, BrokenGround.plan(250.0, Vector2.ZERO))
+	while slab.step():
+		pass
+	slab.bake()
+	var on := auto_free(GwSlabThings.new(slab)) as GwSlabThings
+	on.gather(main, center)
+	assert_int(on._items.size()).is_equal(1)
+	assert_vector(on._items[0][3]).is_equal(Vector2(30, 80))
+	assert_bool(on._items[0][4]).is_true()
+	assert_bool(on._items[0][5].call()).is_true()
+	field.jars.remove_at(0)
+	assert_bool(on._items[0][5].call()).is_false()
