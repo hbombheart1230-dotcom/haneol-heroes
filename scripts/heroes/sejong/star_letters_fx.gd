@@ -1,10 +1,10 @@
 class_name StarLettersFx
 extends Node2D
 ## 짝패 '별이 된 글자'의 그림과 한 방 (32): 자모 셋이 한 박자에 하나씩 획이 모여 적을 찍고, 바로 떠올라 센 적의 머리 위 하늘에서 '별' 한 글자로 모인다.
-## 잠깐 머문 뒤 획이 한 점으로 모여 큰 별 하나가 되고, 거기서 흰 별 셋이 떼 사이로 퍼져 내려앉고, 그 셋을 이은 갈라진 땅의 먹선(ConstellationSeam, 땅 위)이 닿은 적을 한 번 더 친다 (완성의 거듭 긋기를 대신한다).
-## 새 그림 없음: 글자 = SjBrushMesh (찍히는 글자의 붓 획), 별 = StarThread (성좌진 변형), 줄 = 성좌진의 남는 별자리 그대로.
-## 몸을 덮지 않는다: 자모는 찍히는 순간 앞뒤 0.1초만 몸 위, 써질 때와 떠오르는 동안은 몸 아래 층, 하늘에 다 와서 다시 위 (적 예고 테 아래).
-## ㄹ은 센 적을 따라가다 찍히기 lock_before초 전에 못박는다 (비키면 빗나간다). 그리기 = 글자마다 둘 (먹 테, 획) + 별빛.
+## 잠깐 머문 뒤 획이 한 점으로 모여 큰 별 하나가 되고, 거기서 흰 빛 셋이 떼 사이로 퍼져 별로 내려앉고, 그 셋을 이은 갈라진 땅의 먹선(ConstellationSeam, 땅 위)이 닿은 적을 한 번 더 친다 (완성의 거듭 긋기를 대신한다).
+## 새 그림 없음: 글자 = SjBrushMesh (찍히는 글자의 붓 획), 나는 빛 = StarThread (성좌진 변형), 내려앉은 별 = StarTail.star (정오의 별과 같은 그림), 줄 = 성좌진의 남는 별자리 그대로.
+## 몸을 덮지 않는다: 자모는 찍히는 순간 앞뒤 0.1초만 몸 위, 써질 때와 떠오르는 동안은 몸 아래 층, 하늘에 다 와서 다시 위 (적 예고 테 아래). 내려앉은 별은 빛살이 가늘어 몸 위에 둔다.
+## ㄹ은 센 적을 따라가다 찍히기 lock_before초 전에 못박는다 (비키면 빗나간다). 그리기 = 글자마다 둘 (먹 테, 획) + 별빛 + 내려앉은 별 (글자가 걷힌 뒤).
 
 const PRESS := 0.04    ## 찍히기 이만큼 전부터 몸 위 (초)
 const CLEAR := 0.85    ## 떠오른 정도가 이만큼이면 하늘이다 (몸을 벗어났다)
@@ -144,6 +144,7 @@ func _physics_process(delta: float) -> void:
 	for i in _pics.size():
 		_show(i)
 	_light.queue_redraw()
+	queue_redraw()
 	if _t >= over_at() + eff.fade:
 		queue_free()
 
@@ -291,6 +292,17 @@ func _show(i: int) -> void:
 		pic.z_as_relative = false
 		var f := Feedback.instance
 		pic.z_index = 5 if up == 1 or f == null or f.feel == null else f.feel.skill_art_z
+
+
+## 내려앉은 세 별: 닿는 순간 흰 점이 하늘의 그 별로 크게 피었다가, 줄이 이어진 뒤 줄어들며 걷힌다 (정오의 별과 같은 그림, 38: 작은 흰 점 셋으로 끝나 약했다).
+func _draw() -> void:
+	var sky_star := ctx.player.hero.kit.get(&"dash") as MeteorSkill if is_instance_valid(ctx.player) and ctx.player.hero and ctx.player.hero.kit else null
+	if _t < star_at() or stars.is_empty() or sky_star == null or sky_star.orbit_art == null:
+		return
+	var pop := exp(-(_t - star_at()) * 14.0)
+	var left := shown()
+	for i in stars.size():
+		StarTail.star(self, sky_star.orbit_art, place(i), Vector2.ONE * eff.land_px * (1.0 + 0.35 * pop) * lerpf(0.6, 1.0, left), Color(1, 1, 1, left))
 
 
 ## 별자리 전체의 진하기 (끝에서 스러진다).
