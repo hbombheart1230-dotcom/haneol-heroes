@@ -235,6 +235,7 @@ func test_a_jar_on_the_slab_is_found_and_gone_when_broken() -> void:
 func test_the_lifted_ground_darkens_with_the_sky() -> void:
 	assert_float(GwLiftedGround.sky(null, get_tree())).is_equal(0.0)
 	var night := auto_free(BossPilsalSky.new()) as BossPilsalSky
+	night.data = BossPilsalLookData.data()
 	night.set_process(false)
 	night.sky_a = 0.5
 	night.add_to_group(BossPilsalSky.GROUP)
