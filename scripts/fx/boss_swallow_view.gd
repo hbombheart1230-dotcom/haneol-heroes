@@ -40,16 +40,20 @@ static func make(e: Enemy) -> BossSwallowView:
 	if e.get_parent() == null:
 		return null
 	var v := BossSwallowView.new()
-	v.boss = weakref(e)
-	v._serial = e.attack.windup_serial
-	v._mouth = e.attack.data.debuff.mouth
-	v.z_index = 7
-	e.get_parent().add_child(v)
-	v.global_position = Vector2.ZERO
-	v._tongue = FrogTongue.make(v)
-	v._tongue.fat_k = FxWeightData.data().debuff(e, FrogTongue.BASE)
-	v._head = Live3DBonePoints.new(EnemySprite3D.rig_of(e), PackedStringArray(["headfront", "Head"]))
+	v._fit(e, e.attack.data.debuff.mouth)
 	return v
+
+
+func _fit(e: Enemy, mouth: Vector2) -> void:
+	boss = weakref(e)
+	_serial = e.attack.windup_serial
+	_mouth = mouth
+	z_index = 7
+	e.get_parent().add_child(self)
+	global_position = Vector2.ZERO
+	_tongue = FrogTongue.make(self)
+	_tongue.fat_k = FxWeightData.data().debuff(e, FrogTongue.BASE)
+	_head = Live3DBonePoints.new(EnemySprite3D.rig_of(e), PackedStringArray(["headfront", "Head"]))
 
 
 func gulp(p: Player, secs: float) -> void:

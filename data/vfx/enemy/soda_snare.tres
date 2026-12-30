@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="LassoSnareData" format=3]
+
+; 소다 올가미 던지기 (39): 갈로한 올가미와 같은 밧줄, 고리만 띠 폭(90px)에 맞게 작다. 띠 위 겨눈 자리에 누웠다 조인다.
+[ext_resource type="Script" path="res://scripts/data/lasso_snare_data.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+loop_from = Vector2(30, 12)
+loop_to = Vector2(64, 25)
+; 소다는 몸과 옷자락이 커서 줄 끝을 몸 뒤로 보내면 끊겨 보인다: 허리까지 앞으로
+behind_px = 0.0
