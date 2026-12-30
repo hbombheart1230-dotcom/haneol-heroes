@@ -228,7 +228,7 @@ func test_the_light_hands_over_to_the_star() -> void:
 	_spin(run, fx.land_at() + 0.05 - fx._t)
 	assert_bool(fx.landed and fx._brush.visible).is_true()
 	assert_float(fx.lead_size(0.0)).is_greater(falling * 2.0)  # 작게 떨어지다 닿는 순간 크게 핀다 (39)
-	assert_float(fx.lead_size(0.0) * fx.star.orbit_art_px * 0.5).is_less(fx.star.radius)
+	assert_float(fx.lead_size(0.0) * fx.star.orbit_art_px * 0.5 + run.eff.lead_lift).is_less(fx.star.radius)
 	assert_float((fx._brush.material as ShaderMaterial).get_shader_parameter("hairs")).is_greater(1.0)  # 붓 그림이 아니라 털 (잎으로 보였다)
 	_spin(run, fx.land_at() + run.eff.lead_time + 0.03 - fx._t)
 	assert_bool(fx._brush.visible).is_false()  # 빛살은 곧 걷힌다
