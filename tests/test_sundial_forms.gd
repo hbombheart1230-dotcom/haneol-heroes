@@ -60,6 +60,37 @@ func test_form_comes_on_top_of_the_shade() -> void:
 				n.free()
 
 
+## 마지막 타 뒤 남은 그늘 그림은 0.3초 안에 판 전체가 똑같이 옅어져 사라진다 (38: 반쪽 원이 남아 보였다). 느려짐은 shade_time 그대로.
+func test_shade_picture_goes_evenly_after_the_last_hit() -> void:
+	for form: StringName in [&"", &"sundial_turn", &"sundial_stab"]:
+		var cards := FULL.duplicate()
+		if form != &"":
+			cards[form] = 1
+		var s := _build(SJ, cards).hero.kit.counter as SundialSkill
+		ctx.skill = s
+		for turns: int in [1, 5]:
+			var z := SundialShade.lay(ctx, s, Vector2.ZERO, turns)
+			z.set_physics_process(false)
+			var ends := z.sweep * turns + SundialForms.last_hit(s)
+			var inks := func(age: float) -> Array:
+				z._age = age
+				return range(SundialShade.PIECES).map(func(i: int) -> float: return snappedf(z.ink(z.sweep * i / SundialShade.PIECES), 0.001))
+			var first := z.sweep * (SundialShade.PIECES - 1) / SundialShade.PIECES
+			if form == &"":  # 변형 없는 완성은 전과 같다
+				for age: float in [0.3, ends, ends + 0.4]:
+					z._age = age
+					assert_float(z.ink(0.2)).is_equal(z.depth(0.2))
+			else:
+				for age: float in [ends - 0.01, ends + 0.1, ends + 0.2]:
+					var got: Array = inks.call(age)
+					assert_float(got.min()).override_failure_message("%s %d바퀴 %.2f" % [form, turns, age]).is_equal(got.max())
+				assert_float((inks.call(ends - 0.01) as Array).min()).is_equal(1.0)
+				assert_float((inks.call(ends + 0.301) as Array).max()).is_equal(0.0)
+				assert_float(z.depth(first)).is_greater(0.0)  # 느려짐은 아직 남는다
+			assert_float(z.duration).is_equal_approx(z.sweep * turns + s.shade_time, 0.001)
+			z.free()
+
+
 func test_turn_hits_everyone_in_reach_once() -> void:
 	var foes := []
 	for i in 12:

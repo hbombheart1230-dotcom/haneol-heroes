@@ -78,3 +78,42 @@ func test_dragon_stays_until_the_bite() -> void:
 			for i in fx.BODY_SEGS:
 				long += way[i].distance_to(way[i + 1])
 			assert_float(long).override_failure_message("%d마리 %d째 몸 길이 %d" % [n, k, long]).is_greater(120.0)
+
+
+## 목과 꼬리 풀림은 무는 용이 모이는 몫(q)대로만 바뀐다: 모이기 전 꽈배기 용은 그대로, 툭 바뀌는 틀이 없다 (38).
+func test_the_look_turns_with_the_gather() -> void:
+	var b := YiBraidData.get_default()
+	for v in [0.0, 0.2, 0.8, 1.0]:
+		assert_float(YiBiteLook.neck(b, 0.0, v)).is_equal(1.0)
+		assert_float(YiBiteLook.tail(b, 0.0, v)).is_equal(1.0)
+	assert_float(YiBiteLook.neck(b, 1.0, 1.0)).is_equal_approx(b.bite_neck, 0.001)
+	assert_float(YiBiteLook.neck(b, 1.0, 0.4)).is_equal(1.0)  # 몸 굵기는 그대로
+	assert_float(YiBiteLook.tail(b, 1.0, 0.0)).is_equal(0.0)
+	assert_float(YiBiteLook.tail(b, 1.0, 1.0)).is_equal(1.0)
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/ink_stroke.gdshader")
+	var was := 0.0
+	for k in 13:
+		YiBiteLook.loosen(m, k / 12.0)
+		var now: float = m.get_shader_parameter("tail_loose")
+		assert_float(now - was).is_between(0.0, 0.15)
+		was = now
+	assert_float(was).is_equal(1.0)
+
+
+## 모이지 않는 용(완성·부서지는 용)은 꼬리가 풀리지 않는다.
+func test_only_the_biting_dragon_loosens() -> void:
+	for bites: bool in [false, true]:
+		var fx := _braid(3, Vector2.UP)
+		add_child(fx)
+		fx.set_process(false)
+		StrokeReveal.attach(fx)
+		assert_object(fx.material).is_instanceof(ShaderMaterial)
+		fx.paint_palette()
+		fx._t = fx.last_bite()
+		if bites:
+			fx.gather(Vector2(40, -190), BODY, HaeryongForms.BITE_AT)
+			fx._t = fx.hit_at
+		fx._process(0.0)
+		var k: Variant = (fx.material as ShaderMaterial).get_shader_parameter("tail_loose")
+		assert_float(float(k) if k != null else 0.0).is_equal(1.0 if bites else 0.0)
