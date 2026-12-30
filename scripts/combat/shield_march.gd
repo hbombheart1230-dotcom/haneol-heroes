@@ -52,7 +52,7 @@ static func tick(e: Enemy, now: float) -> void:
 		_guard_boss(e, boss, now)
 	elif now >= float(e.get_meta(LOOK, -INF)):
 		e.set_meta(LOOK, now + DATA.look_gap)
-		_form(e, now)
+		ShieldCall.form(e, now)
 
 
 ## 이 무리가 돌았다. 반환 = 지난번부터 흐른 초 (벽이 나아가는 몫, 긴 끊김은 잘라서).
@@ -72,75 +72,6 @@ static func _missed(b: ShieldBand, now: float) -> float:
 
 static func _boss() -> Enemy:
 	return CommanderFormation.lead if CommanderFormation.led and is_instance_valid(CommanderFormation.lead) and not CommanderFormation.lead.health.is_dead() else null
-
-
-## 혼자인 방패병이 무리를 지을 수 있나.
-static func _free(e: Enemy, now: float) -> bool:
-	var p := MetaRef.valid(e.target) as Player
-	if p == null or p.is_dead() or e.formation or bound(e) or now < float(e.get_meta(REST, -INF)) or ShieldGrunt.is_down(e, now) \
-			or e.health.is_dead() or e.is_stunned() or e.attack == null or e.attack.is_busy():
-		return false
-	var d := e.global_position.distance_to(p.global_position)
-	return d >= DATA.near and d <= DATA.far and not OffscreenCatchup.is_off(e.get_viewport(), e.global_position, 0.0)
-
-
-static func _form(e: Enemy, now: float) -> void:
-	if not _free(e, now):
-		return
-	var hero := e.target.global_position
-	if ShieldWall.join(e, hero) or DATA.full(e, ShieldBand.of):
-		return
-	var b := ShieldBand.new()
-	b.shields.append(e)
-	var near: Array[Enemy] = []
-	var mates: Array[Enemy] = []
-	for n in EnemySteer.peers(e.get_tree()):
-		if not is_instance_valid(n):
-			continue
-		var o := n as Enemy
-		if o == null or o == e or o.data == null or o.health.is_dead():
-			continue
-		if o.data.is_boss:
-			return
-		var d := o.global_position.distance_to(e.global_position)
-		if d <= DATA.call_radius and _follows(o):
-			near.append(o)
-		elif d <= DATA.pair_radius and ShieldGrunt.active(o) and o.data.behaviour.blocks_dash and _free(o, now):
-			mates.append(o)
-	var closer := func(x: Enemy, y: Enemy) -> bool:
-		return x.global_position.distance_squared_to(e.global_position) < y.global_position.distance_squared_to(e.global_position)
-	mates.sort_custom(closer)
-	b.shields.append_array(mates.slice(0, DATA.wall_max - 1))
-	near.append_array(_archers(e))
-	near.sort_custom(closer)
-	b.men.assign(near.slice(0, DATA.men_max if b.shields.size() < 2 else DATA.wall_men))
-	if b.men.size() < DATA.men_min and b.shields.size() < 2:
-		return
-	b.since = now
-	b.clock = now
-	b.watch = now
-	for o: Enemy in b.shields + b.men:
-		b.add(o)
-	if b.shields.size() > 1:
-		ShieldWall.start(b, hero)
-
-
-## 뒤에 숨을 졸병: 차례를 기다리는 근접 졸병 (치는 중·들어가는 중·움찔·큰 몸은 아님).
-static func _follows(o: Enemy) -> bool:
-	return o.brain != null and o.brain.in_squad() and o.brain.sweep_left <= 0.0 and not CommanderSpacing.is_big(o) and not bound(o) and not GruntSquads.is_inside(o.brain.id) \
-		and o.attack != null and not o.attack.is_busy() and not o.is_stunned() and not TroopFlinch.flinching(o)
-
-
-## 곁의 쏘는 줄(둥근 대형 아님)에서 뒤에 숨을 활·총. 대형에는 그대로 남아 줄과 같은 순간에 쏘고, 풀리면 제자리로 돌아간다.
-static func _archers(e: Enemy) -> Array[Enemy]:
-	var out: Array[Enemy] = []
-	var sp := e.get_parent() as EnemySpawner
-	for f: FormationBrain in (sp.formations if sp else []):
-		if not f.is_over() and f.data.shape != FormationData.Shape.RING:
-			for m: Enemy in f.alive():
-				if m.attack and m.attack.is_shoot() and not bound(m) and not m.is_stunned() and m.global_position.distance_to(e.global_position) <= DATA.line_radius:
-					out.append(m)
-	return out
 
 
 ## 한 틱: 빠진 사람 빼기 → 무너짐 → 단계.
@@ -174,10 +105,11 @@ static func _run(b: ShieldBand, dt: float, now: float) -> void:
 			o.attack.hold(0.1)  # 졸병은 뒤에 있는 동안 치지 않는다
 	if b.wall:
 		ShieldWall.one_strikes(b)
-		ShieldWall.tick(b, p.global_position, _way(e, b.at, p), dt, b.phase == Phase.MARCH and d > DATA.push_dist, now)
+		var goal := ShieldWall.goal(b, p.global_position)
+		ShieldWall.tick(b, p.global_position, _way(e, b.at, p, goal - p.global_position), dt, b.phase == Phase.MARCH and goal.distance_to(b.at) > 6.0, now)
 	match b.phase:
 		Phase.GATHER:
-			if (now - b.since >= DATA.gather_time and (not b.wall or ShieldWall.ready(b) or now - b.since >= DATA.wall_gather)) or d <= DATA.plant_dist:
+			if (now - b.since >= DATA.gather_time and (not b.wall or ShieldWall.ready(b) or now - b.since >= DATA.wall_gather)) or (d <= DATA.plant_dist and not b.wall):
 				_to(b, Phase.MARCH, now)
 		Phase.MARCH:
 			var line := b.line()
@@ -321,8 +253,8 @@ static func spot_of(b: ShieldBand, i: int) -> Vector2:
 
 
 ## 나아갈 쪽: 영웅에게. 어려움부터는 영웅이 걷는 앞길로.
-static func _way(e: Enemy, from: Vector2, p: Player) -> Vector2:
-	var way := (p.global_position - from).normalized()
+static func _way(e: Enemy, from: Vector2, p: Player, off: Vector2 = Vector2.ZERO) -> Vector2:
+	var way := (p.global_position + off - from).normalized()
 	for t in EnemyTraits.active(e):
 		if t.kind == EnemyTraitData.Kind.BLOCK_PATH:
 			way = ReadMoves.block_path(e, way, t)
