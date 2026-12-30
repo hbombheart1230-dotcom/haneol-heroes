@@ -104,10 +104,10 @@ static func fits(e: Enemy, d: EnemyAttackData) -> bool:
 	if (d.leap and d.leap_land_vfx and fx.hits.has(d.leap_land_vfx)) or (d.marks and d.marks.jaws):
 		return false
 	var h := BossHitFx.pick(e, d, fx)
-	if h is BossHitData or (h is ElementStrokeData and d.kind == EnemyAttackData.Kind.SLAM):
-		return false
 	var s := fx.element_set()
 	var id := BossElementFx.move_id(d)
+	if (h is BossHitData and (d.kind == EnemyAttackData.Kind.SLAM or s == null or s.cut_for(id, d) == null)) or (h is ElementStrokeData and d.kind == EnemyAttackData.Kind.SLAM):  # 벤 자국이 있는 베기는 그 획만 그린다
+		return false
 	return s == null or not (s.jars.has(id) or s.spike_leaps.has(id) or s.bursts.has(id))
 
 
