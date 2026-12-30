@@ -130,6 +130,8 @@ extends Resource
 @export var attack_fx: EnemyFxSet
 ## 말 탄 중장의 말발굽·돌진 (35, RiderFx·RiderPose). 비우면 예전 그대로.
 @export var rider: RiderFxData
+## 기마 중장의 움직임: 서서 노려보다 → 제자리에서 모아 → 확 터져 나가고 → 버티며 멎는다 (37, RiderStance). 비우면 걷는 적장 그대로.
+@export var stance: GallopData
 
 @export_group("망령 (사람 모습 + 수묵·후처리)")
 ## 망령 빛 색 (군대마다). 알파 0이면 망령 처리 없음 (곤충 등). 알파 = 세기.

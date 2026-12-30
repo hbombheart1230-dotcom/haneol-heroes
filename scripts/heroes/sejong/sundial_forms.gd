@@ -7,6 +7,12 @@ static func picked(s: SundialSkill) -> bool:
 	return s.turn_ratio > 0.0 or s.stab_ratio > 0.0
 
 
+## 순수: 마지막 바퀴가 끝난 뒤 변형의 마지막 타까지 (초): 그늘이 다 돎 · 바늘이 꽂힘.
+static func last_hit(s: SundialSkill) -> float:
+	var d := SundialFormData.get_default()
+	return d.wait + (d.turn_grow + d.turn_time if s.turn_ratio > 0.0 else d.stab_rise + d.stab_hold + d.stab_fall)
+
+
 ## 마지막 바퀴가 끝나면 finish. 그 사이 구역을 넘거나 쓰러지면 나오지 않는다.
 static func start(ctx: SkillContext, s: SundialSkill, center: Vector2, turns: int) -> TickDelay:
 	var sweep := s.vfx_impact.piece_sweep if s.vfx_impact else 0.9

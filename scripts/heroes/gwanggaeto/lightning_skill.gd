@@ -156,7 +156,7 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 		if mark:
 			mark.from = ctx.player.global_position
 		if big and pillar > 1 and leap_count <= 0 and vfx_impact:  # 이어진 기둥 하나 (32)
-			post = StandBoltFx.spawn(ctx, tg, t + last_gap, pillar_gap * (pillar - 1) + 0.04, pillar_gap, big_strands, big_thick * pillar_thick, pillar_grow)
+			post = StandBoltFx.spawn(ctx, tg, t + last_gap, pillar_gap * (pillar - 1) + StandBoltFx.TAIL, pillar_gap, big_strands, big_thick * pillar_thick, pillar_grow)
 		var blow := roundi(damage * leap_big) if big and leap_count > 0 and pillar > 1 else damage
 		hits += _bolt(ctx, rake, tg.global_position, blow, t + (last_gap if big else 0.0), big, false, false, post, mark, wk)
 		beat_hits.append({"pos": tg.global_position, "t": t + (last_gap if big else 0.0)})

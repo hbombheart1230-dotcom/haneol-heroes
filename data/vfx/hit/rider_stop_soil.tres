@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="BossHitData" format=3]
 
-; 구연 기병의 돌진이 멈춘 자리 (35, 마른 흙): 앞발이 버틴 땅이 폭 가득 한 번 크게 갈라져 터진다.
+; 요동 기마의 돌진이 멈춘 자리 (35, 마른 흙): 앞발이 버틴 땅이 폭 가득 한 번 크게 갈라져 터진다.
 [ext_resource type="Script" path="res://scripts/data/boss_hit_data.gd" id="1_hit"]
 [ext_resource type="Resource" path="res://data/vfx/flow/soil_palette.tres" id="2_pal"]
 

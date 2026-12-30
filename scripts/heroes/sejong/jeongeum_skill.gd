@@ -139,6 +139,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	var inner := _ring(ctx, radius, spin, center, follow)
 	if echo_hits > 0:
 		inner.echo = GlyphEcho.make(ctx, self)
+		inner.echo.ring = inner
 		inner.tree_exiting.connect(inner.echo.close)
 	if JeongForms.has_finish(self):
 		JeongForms.arm(inner, self, ctx)

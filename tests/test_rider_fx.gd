@@ -1,7 +1,9 @@
 extends GdUnitTestSuite
 ## 말 탄 중장의 발굽·돌진 (35, RiderFx·RiderPose·RiderFxData): 그림만 바뀌고, 몸짓이 간 거리와 맞고, 기술 그림이 걸려 있다.
 
-const RIDERS := ["fg_rider", "gu_yan_rider"]
+const RIDERS := ["fg_rider", "gu_yan_rider", "yodong_rider"]
+## 요동 기마는 마른 흙, 객귀 후연 기병은 눈·얼음 원소를 쓰는 전장(경복궁·4군)에만 나와 다라치의 언 땅을 같이 쓴다 (38).
+const SHARED := {"yodong_rider": "gu_yan_rider", "gu_yan_rider": "fg_rider"}
 
 
 func _enemy(id: String) -> EnemyData:
@@ -10,14 +12,14 @@ func _enemy(id: String) -> EnemyData:
 
 ## 돌진 그림 한 벌.
 func _fx(id: String) -> RiderFxData:
-	return load("res://data/vfx/rider/%s.tres" % id)
+	return load("res://data/vfx/rider/%s.tres" % SHARED.get(id, id))
 
 
 ## 예고는 몸을 모은 자세에서 멎고, 달리는 동안은 간 거리만큼만 뻗고, 멈춘 뒤 버티는 자세로 선다. 거꾸로 돌지 않는다.
 func test_the_charge_pose_follows_the_ground_covered() -> void:
 	var d := _fx("fg_rider")
 	assert_float(RiderPose.at(d, 1.0, -1.0, 0.0)).is_equal_approx(d.pose.x, 0.001)
-	assert_float(RiderPose.at(d, 0.5, -1.0, 0.0)).is_equal_approx(d.pose.x, 0.001)
+	assert_float(RiderPose.at(d, d.paw_span.y, -1.0, 0.0)).is_equal_approx(d.pose.x, 0.001)  # 긁기가 끝나면 멎는다
 	assert_float(RiderPose.at(d, 1.0, 0.0, 0.0)).is_equal_approx(d.pose.y, 0.001)
 	assert_float(RiderPose.at(d, 1.0, 1.0, 0.0)).is_equal_approx(d.pose.z, 0.001)
 	assert_float(RiderPose.at(d, 1.0, 1.0, d.brake)).is_equal_approx(d.pose.w, 0.001)
@@ -75,9 +77,25 @@ func test_the_brace_dust_is_warmed_without_the_charge_art() -> void:
 	assert_bool(FxWarmup.collect([_enemy("yodong_ring_rider")])["flow"].has(BossHitFx.JET)).is_true()
 
 
-## 돌진 그림은 말 탄 중장 둘에만 걸려 있다.
-func test_only_the_two_riders_have_it() -> void:
+## 돌진 그림은 말 탄 중장에만 걸려 있다.
+func test_only_the_heavy_riders_have_it() -> void:
 	for id: String in RIDERS:
 		assert_object(_enemy(id).rider).is_same(_fx(id))
 	assert_object(_enemy("fg_soldier").rider).is_null()
-	assert_object(_enemy("yodong_rider").rider).is_null()
+
+
+## 예고 동안 앞발을 두 번 내밀었다 긁어 당기고, 끝 무렵에는 멎는다 (37).
+func test_the_hoof_paws_twice_then_holds_still() -> void:
+	var d := _fx("fg_rider")
+	var digs := 0
+	var was := 0.0
+	for i in 101:
+		var now := RiderPose.paw(d, i / 100.0)
+		assert_float(now).is_between(0.0, 1.0)
+		digs += int(was >= 0.6 and now < 0.6)
+		was = now
+	assert_int(digs).is_equal(d.paws)
+	for id: String in RIDERS:
+		for a: EnemyAttackData in _enemy(id).patterns:
+			if a.kind == EnemyAttackData.Kind.CHARGE:
+				assert_float((1.0 - d.paw_span.y) * a.windup).is_greater_equal(0.095)

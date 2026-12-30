@@ -8,7 +8,7 @@ static func draw(e: Enemy, _slowed: bool, stunned: bool, _slow_amount: float = 0
 	var r := e.body_radius
 	# 느려짐은 발밑에 아무것도 그리지 않는다 (12-24: 바닥 호도 번짐도 뺌 — 느린 것은 움직임으로 보인다)
 	if stunned:  # 기절: 머리 위 번개 고리
-		var top := Vector2(0, -r * 2.2)
+		var top := Vector2(0, -r * 2.2 - GwSlabRide.surface(e))
 		var spin := Time.get_ticks_msec() * 0.008
 		InkPaint.arc(e, top, r * 0.6, spin, spin + PI * 1.3, 7.0, Color(1.0, 0.9, 0.3, 0.95), 12)
 	_draw_poise(e)
@@ -44,7 +44,7 @@ static func _draw_poise(e: Enemy) -> void:
 			e.get_tree().create_timer(left + 0.05, false).timeout.connect(e.queue_redraw)
 	var ratio := p.bar_ratio()
 	var w := maxf(e.body_radius * EnemySprite.look(e) * 2.2, 36.0)  # 그림 크기를 따라 (크기 기준표)
-	var at := Vector2(-w * 0.5, e.body_radius * EnemySprite.look(e) + 6.0)
+	var at := Vector2(-w * 0.5, e.body_radius * EnemySprite.look(e) + 6.0 - GwSlabRide.surface(e))
 	var col := ai.armor_bar_color
 	if not p.is_armored():
 		col = Color(col, 0.35)  # 깨짐: 흐리게 (다시 차는 중)

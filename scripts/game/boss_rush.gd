@@ -24,6 +24,7 @@ static func begin(m: Node) -> bool:
 	var sp: EnemySpawner = m.spawner
 	if not on() or sp == null or sp.waves == null or m.player == null or m.run_config == null or m.run_config.stage == null:
 		return false
+	RunKind.rush(m)  # 기록 머리줄의 판 종류
 	var t := table()
 	var row := t.row(m.player.hero.id, m.run_config.stage.id) if t else {}
 	var way := RushPath.way_for(m.player.hero)
@@ -42,6 +43,7 @@ static func begin(m: Node) -> bool:
 
 ## 고른 길로 갖춰 입는다 (RushPath). 안 골랐으면 섞어서 = 표 그대로.
 static func dress(m: Node, row: Dictionary, way: StringName) -> void:
+	RunKind.rush_cards(m, way, row)
 	if way == RushPath.HAND:
 		RushPath.by_hand(m, row)
 		return

@@ -17,6 +17,7 @@ late = PackedFloat32Array(0)
 lean = PackedFloat32Array(-5)
 tex = ExtResource("3_t")
 wood = Color(0.91, 0.82, 0.74, 1)
+front = true
 dust_tex = ExtResource("4_d")
 flame_tex = ExtResource("5_f")
 chip_tex = ExtResource("6_c")

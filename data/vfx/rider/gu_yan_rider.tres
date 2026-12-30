@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="RiderFxData" format=3]
 
-; 나그네 기마(구연)의 말 (35): 여러 전장에 나오므로 마른 흙.
+; 요동 기마의 말 (35): 마른 흙. 객귀 후연 기병은 눈·얼음 원소를 쓰는 전장(경복궁·4군)에만 나와 언 땅(fg_rider)을 쓴다 (38).
 [ext_resource type="Script" path="res://scripts/data/rider_fx_data.gd" id="1_r"]
 [ext_resource type="Resource" path="res://data/vfx/flow/soil_palette.tres" id="2_pal"]
 [ext_resource type="Resource" path="res://data/vfx/hit/rider_stop_soil.tres" id="3_stop"]

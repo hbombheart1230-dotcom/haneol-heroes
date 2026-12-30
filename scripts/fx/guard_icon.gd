@@ -89,9 +89,10 @@ static func head_y(e: Enemy, d: GuardIconData) -> float:
 static func head_top(e: Enemy, d: GuardIconData) -> float:
 	var s := e.sprite
 	if s and s.sprite_frames and s.sprite_frames.has_animation(s.animation):
-		var tex := s.sprite_frames.get_frame_texture(s.animation, s.frame)
+		var tex := s.sprite_frames.get_frame_texture(s.animation, s.frame) if FallPose.cells(e).is_empty() else FallPose.standing(e)
+		var top := FallPose.squash(e).y  # 닿을 때 눌림은 키에 안 넣는다 (보통 1)
 		if tex:
-			return s.position.y - tex.get_height() / float(e.get_meta(EnemySprite.ROOM, 1.0)) * 0.5 * absf(s.scale.y) * d.head_trim
+			return (s.position.y - tex.get_height() / float(e.get_meta(EnemySprite.ROOM, 1.0)) * 0.5 * absf(s.scale.y) * d.head_trim) / top
 	return -e.body_radius * EnemySprite.look(e) * 3.0
 
 
@@ -210,6 +211,8 @@ func _process(_delta: float) -> void:
 	var want := 1.0 if guarding(_e) and not _e.has_meta(EnemyDeathPose.META) and not EnemyLeap.is_hidden(_e) else 0.0
 	if want == 0.0 and _pulse > 0.0:
 		want = 1.0  # 뛰는 동안은 남김 (막힌 그 타가 마지막이어도 보이게)
+	if ShieldScreen.fronts(_e):
+		want = 0.0  # 활 앞의 벽: 든 방패가 곧 표지다. 머리 위 방패는 뒤 활병의 가슴에 겹쳐 활병이 막는 것처럼 보였다 (12-30)
 	_a = move_toward(_a, want, dt / maxf(d.fade_time, 0.01))
 	_pulse = maxf(_pulse - dt, 0.0)
 	visible = _a > 0.01

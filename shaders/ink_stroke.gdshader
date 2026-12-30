@@ -49,6 +49,8 @@ uniform float strands = 0.0;
 uniform vec4 pal_d1; uniform vec4 pal_l1; uniform vec2 pal_c1;
 uniform vec4 pal_d2; uniform vec4 pal_l2; uniform vec2 pal_c2;
 uniform vec4 pal_d3; uniform vec4 pal_l3; uniform vec2 pal_c3;
+// 무는 용 (38): 모이는 몫만큼 꼬리 끝이 붓결대로 풀린다 (정점 알파 = 문턱). 0 = 끔.
+uniform float tail_loose = 0.0;
 
 // --- 폭이 바뀌는 띠 (12-28 와키 필살 톱니): 1이면 UV.y = 폭 번호(정수) + 폭 위치 × 0.5. 마디 네모를 세모 둘로 나누면 폭이 줄 때 두 세모의 그림 결이
 // 다른 쪽을 봐 가장자리가 톱니로 꺾인다 → 폭을 무게로 싣고 픽셀에서 나눠 곧게 편다 (점·그리기 수 그대로). 0 = 끔. ---
@@ -93,6 +95,10 @@ void fragment() {
 					min(texture(TEXTURE, uv + vec2(0.0, px.y)).a, texture(TEXTURE, uv - vec2(0.0, px.y)).a));
 				rgb = mix(rgb, vec3(0.05, 0.12, 0.38), (1.0 - smoothstep(0.2, 0.8, inn)) * 0.9);
 			}
+		}
+		if (tail_loose > 0.0 && TEXTURE_PIXEL_SIZE.y > TEXTURE_PIXEL_SIZE.x * 3.0) {  // 길쭉한 몸 그림만 (옅게 깐 머리 테는 그대로)
+			float hair = texture(noise_tex, vec2(uv.x * 0.9, uv.y * 5.0)).r * 0.8;
+			t.a *= mix(1.0, smoothstep(hair, hair + 0.15, vcol.a), tail_loose);
 		}
 		c = vec4(rgb * vcol.rgb, t.a * vcol.a);
 	}

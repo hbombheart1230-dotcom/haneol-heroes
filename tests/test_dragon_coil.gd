@@ -17,3 +17,24 @@ func test_damage_is_positive_ratio_of_tap() -> void:
 	var eff := SynergyDragonCoil.new()
 	eff.ratio = 0.5
 	assert_int(eff._damage(tap)).is_equal(20)
+
+
+## 12-29: 끝을 지나 더 나가지 않는 용도 머리는 끝에서 보던 쪽 그대로다 (나아감이 0이라 화면 오른쪽으로 홱 돌던 것).
+func test_head_keeps_its_way_after_the_sweep() -> void:
+	var fx: InkDragonFx = auto_free(InkDragonFx.new())
+	fx.data = SynergyDragonCoil.new()._data()
+	fx.reach = 300.0 / fx.data.radius_k
+	fx.half = deg_to_rad(165.0)
+	for dir: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
+		fx.dir = dir
+		var last := fx.path_way(0.99).angle()
+		for p in [1.02, 1.5, 2.0]:
+			assert_float(absf(angle_difference(last, fx.path_way(p).angle()))).is_less(0.15)
+
+
+## 울돌목의 용도 휘감는 것은 그대로, 걷히는 것만 같은 비율로 천천히.
+func test_coil_leaves_slower() -> void:
+	var fx: InkDragonFx = auto_free(InkDragonFx.new())
+	fx.data = SynergyDragonCoil.new()._data()
+	assert_float(fx.bite_t()).is_equal(0.5)
+	assert_float(fx.life() - 0.5).is_equal_approx((fx.art_life() - 0.5 - 0.09) * 1.3 + 0.198, 0.001)

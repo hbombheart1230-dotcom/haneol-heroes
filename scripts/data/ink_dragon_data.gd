@@ -46,6 +46,15 @@ extends Resource
 ## 머리가 부채 한쪽 끝에서 다른 끝까지 지나가는 시간 = 판정 차례 (부채 wave_time 대신). 그 뒤 꼬리가 빠지고 fade_time에 옅어진다.
 @export var sweep_time: float = 0.34
 @export var fade_time: float = 0.08
+## 다 휘감고 문 뒤에만 그림의 시간이 느려진다 (37, 사용자 12-29 "이전거로 사라지는 속도만 조금 늘려주면"): 모습은 그대로, 사라지는 데 걸리는 시간만 길다.
+## after_slow = 꼬리부터 줄어드는 동안의 배, end_slow = 마지막 end_span초(느려지기 전 시간)에 머리가 흩어지는 동안의 배. 1 = 그대로.
+@export var after_slow: float = 1.0
+@export var end_slow: float = 1.0
+@export var end_span: float = 0.09
+## 사라지기 직전 이만큼(초, 실제 시간) 동안 붓 결을 따라 고르게 흩어진다 (12-29: 끝 한 칸에 몰려 확 꺼지던 것). 0 = 예전 마름.
+@export var scatter: float = 0.0
+## 한 마리(0장)는 수명이 끝나기 이만큼(초) 앞에서 다 흩어진다 (예전에 옅어져 안 보이던 때와 같게).
+@export var scatter_early: float = 0.05
 
 @export_group("새 판")
 ## 있으면 이 그림판으로 그린다 (손그림 해룡, 12-17 '순신 효과'). 길·박자는 이 판 것 그대로 써야 판정이 같다.

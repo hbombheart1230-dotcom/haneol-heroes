@@ -51,6 +51,15 @@ const PATH := "res://data/combat/air_juggle.tres"
 ## 흙기둥 색: 먹 (밝은 흙빛은 누런 땅에 묻혔다, 12-16 캡처). 내리꽂기 먹 자취와 달리 아래→위로 자라고 옅다.
 @export var up_column_color: Color = Color(0.1, 0.08, 0.07, 0.55)
 @export var up_column_rise: float = 0.18
+@export_group("내려앉음 (FlyLand)")
+## 나는 동작: 날아간 몫이 fly_out이면 다 펴지고, fly_back부터 되감아 땅에 닿을 때 선다.
+@export var fly_out: float = 0.35
+@export var fly_back: float = 0.6
+## 3D 몸(중장 등)이 펴지는 몫: 다 펴면 그림이 솟아 전보다 훨씬 높이 난다.
+@export var fly_open_3d: float = 0.4
+## 땅에 닿은 뒤 눌림 (모양, 초).
+@export var touch_squash: Vector2 = Vector2(1.14, 0.84)
+@export var touch_time: float = 0.13
 @export_group("내리꽂기 그림 (AirSlamFx)")
 ## 3타 내리꽂기: 맞은 높이 → 발 세로 먹 자취, 땅에 닿으면 발밑 먹 먼지 (영웅 날아감과 같은 붓 그림), 흔들림.
 @export var slam_streak_tex: Texture2D

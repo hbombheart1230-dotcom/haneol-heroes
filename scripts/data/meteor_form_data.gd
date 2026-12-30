@@ -18,7 +18,7 @@ const PATH := "res://data/vfx/meteor_forms.tres"
 @export var rain_scatter: float = 0.07
 @export var rain_fall: float = 0.24
 @export var rain_glow: float = 0.42
-## 떨어지기 시작하는 자리 (목표 기준 px), 유성 크기, 터짐 크기, 꼬리 굵기 (px), 꼬리가 끌리는 시간 (초).
+## 떨어지기 시작하는 자리 (목표 기준 px), 유성 크기, 터짐 크기 (눈에 보이는 반지름은 이것의 0.43배: 맞는 반경 rain_radius에 맞추고, 위아래는 거기에 StarRainFx.FLAT), 꼬리 굵기 (px), 꼬리가 끌리는 시간 (초).
 @export var rain_from: Vector2 = Vector2(170, -330)
 @export var rain_px: float = 120.0
 @export var rain_land_px: float = 230.0
@@ -34,15 +34,16 @@ const PATH := "res://data/vfx/meteor_forms.tres"
 @export var dive_breath: float = 0.1
 @export var dive_fall: float = 0.12
 @export var dive_lock: float = 0.1
-## 하늘 자리 (목표 기준 px), 모이는 별 크기, 유성(박힌 별) 크기, 하늘에서 그은 붓 획의 굵기 (px, 붓 그림의 빈 가장자리까지).
+## 하늘 자리 (목표 기준 px), 모이는 별 크기, 유성 크기, 박혀 남는 별 크기 (빛살 끝 = 반의 0.92배, dive_hit의 1.15배까지), 하늘에서 그은 붓 획의 굵기 (px, 붓 그림의 빈 가장자리까지).
 @export var dive_from: Vector2 = Vector2(170, -340)
 @export var dive_star_px: float = 90.0
-@export var dive_px: float = 200.0
+@export var dive_px: float = 250.0
+@export var dive_stuck_px: float = 200.0
 @export var dive_tail_px: float = 58.0
 ## 머리의 금빛 흰 덩이 (흰 심 px), 닿는 순간 커지는 배, 그 번쩍임이 꺼지는 시간 (초).
 @export var dive_head_px: float = 62.0
 @export var dive_flash_k: float = 1.5
-@export var dive_flash: float = 0.14
+@export var dive_flash: float = 0.18
 ## 닿은 자리에서 이 안(px, 몸 가운데까지)이면 맞는다.
 @export var dive_hit: float = 80.0
 ## 발밑 터짐의 크기 (px), 박힌 채 남는 시간, 닿은 뒤 유성의 불꽃이 걷히는 시간 (초).

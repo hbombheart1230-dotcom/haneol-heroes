@@ -71,7 +71,6 @@ static var _d: YiBraidData
 
 @export_group("부서지는 용 (변형): 문 뒤 몸째 앞으로 터져 나가며 물보라로 갈라진다")
 @export var burst_time: float = 0.17  ## 터져 나가 다 사라지기까지(초)
-@export var burst_hold: float = 0.0  ## 온전한 몸으로 튀는 시간(초). 그 뒤 갈라진다
 @export var burst_near: float = 0.75  ## 물보라의 들쭉날쭉: 덜 나가는 자리의 몫 (더 나가는 자리 = 1)
 @export var burst_keep: float = 0.35  ## 끝에 남는 몸 길이 (길 몫). 꼬리는 앞으로 딸려 간다
 @export var burst_wave: float = 11.0  ## 몸 하나에 들고 나는 굽이(라디안)
@@ -83,7 +82,9 @@ static var _d: YiBraidData
 @export var bite_side: float = 50.0  ## 과녁에 옆에서 파고드는 각(도): 벌린 입이 옆모습으로 보이게
 @export var bite_bend: float = 60.0  ## 몸이 휘는 각(도)
 @export var bite_body: float = 85.0  ## 모인 용의 굵기(px)
-@export var bite_head: float = 1.6  ## 모인 용의 머리 (head_size 배, 무는 순간 큰 적 앞에서 읽히게 1.08 → 1.6, 몸 굵기 bite_body는 그대로)
+@export var bite_head: float = 1.92  ## 모인 용의 머리 (head_size 배, 무는 순간 큰 적 앞에서 읽히게 1.08 → 1.6 → 38 사용자 "1.2배" 1.92, 몸 굵기 bite_body는 그대로)
+@export var bite_neck: float = 1.25  ## 머리 바로 뒤 목의 굵기 배 (머리만 매단 것처럼 안 보이게)
+@export var bite_dry: float = 0.35  ## 꼬리 끝에서 몸의 이만큼까지 붓결로 풀린다 (곧은 변으로 잘려 보였다)
 @export var behind_s: float = 0.14  ## 나온 뒤 이 초까지는 영웅 뒤 층
 @export var start_out: float = 0.0  ## 용이 나오는 자리 = 영웅 중심에서 이만큼 밖 (영웅 몸을 덮지 않게)
 @export var start_sway: float = 0.0  ## 나오는 순간부터 벌어지는 정도 (마리 수에 따라 맞은편)

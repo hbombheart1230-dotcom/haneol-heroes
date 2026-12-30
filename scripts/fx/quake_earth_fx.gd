@@ -6,7 +6,9 @@ extends Node2D
 ## 솟는 앞이 여기(닿는 끝 몫)를 지날 때 흙먼지 한 번씩 [거리 몫, 너비 px]: 바깥일수록 크다 (12-26: 금마다 돌 서른 남짓이 적을 덮었다).
 const HEAVE_DUST := [[0.3, 40.0], [0.42, 44.0], [0.54, 48.0], [0.66, 52.0], [0.78, 56.0], [0.9, 60.0]]
 const OUTSIDE := 0.65  ## 자란 금의 원 밖은 벌컥 벌어지는 몫을 이만큼 뺀다
+const EVEN := 1.5  ## 자란 금의 방향을 앞뒤 이만큼(마디)에서 본다: 금의 반폭이 마디보다 길어 꺾인 마디에서 띠가 접히며 세로로 잘린 계단이 졌다 (38)
 const KICK := 0.2  ## 한 번 더 칠 때 땅이 벌컥 벌어졌다 앉는 시간 (초)
+const ROOT := 0.3  ## 땅 가르기의 금이 구덩이 가운데서 제 굵기까지 넓어지는 길의 몫 (원 끝은 0.4 바깥이라 맞는 폭과는 상관없다)
 
 var data: EarthCrackData
 var reach := 180.0
@@ -22,6 +24,8 @@ var _stopped := -1.0  # 그만둔 때 솟는 앞 (자라던 금이 한순간에 
 var _kick_at := INF  # 마지막으로 벌컥 벌어진 때
 var _kick_k := 1.0  # 그때 벌어진 만큼
 var _many: QuakeMany  # 많은 진동: 타마다 자라는 금 (없으면 처음부터 끝까지 그대로)
+var tone := Color.WHITE  # 짝패 무너지는 땅: 금의 흰 테가 그 땅의 흙빛으로 (GwSlabRide)
+var lent := false  # 내려친 자국과 금을 들린 땅이 제 금으로 그린다: 여기서는 땅 가르기로 자란 금만
 var _shuts := false  # 이어 솟은 땅(완성·변형)은 갉아 지우지 않고 끝에서부터 다물어진다
 
 
@@ -41,6 +45,7 @@ static func spawn(ctx: SkillContext, d: EarthCrackData, center: Vector2, p_reach
 	fx.dust = GroundDust.new()
 	fx.add_child(fx.dust)
 	StrokeReveal.attach(fx, Vector2.RIGHT, 0.35)  # 마름: 갈래 끝(가는 곳)부터
+	GwSlabRide.meet(fx)
 	return fx
 
 
@@ -117,18 +122,21 @@ func face(ways: PackedVector2Array) -> void:
 		left.erase(best)
 		var turn := Transform2D(_tip(_paths[best]).angle_to(w), Vector2.ZERO)
 		_paths[best]["pts"] = turn * (_paths[best]["pts"] as PackedVector2Array)
+		_paths[best]["thin_root"] = true
 		if best + 1 < _paths.size() and float(_paths[best + 1]["at"]) > 0.0:  # 그 금의 곁가지도 같이
 			_paths[best + 1]["pts"] = turn * (_paths[best + 1]["pts"] as PackedVector2Array)
 
 
-## 땅 가르기: ways 쪽에 가장 가까운 큰 금들이 원 끝에서 far까지 그대로 자란다 (새 획을 얹지 않고 그 금의 길을 늘인다).
-func rift(ways: PackedVector2Array, far: float) -> void:
+## 땅 가르기: ways 쪽에 가장 가까운 큰 금들이 원 끝에서 저마다의 끝(fars)까지 저마다의 굵기(slims, 없으면 1)로 그대로 자란다 (새 획을 얹지 않고 그 금의 길을 늘인다).
+func rift(ways: PackedVector2Array, fars: PackedFloat32Array, slims := PackedFloat32Array()) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = VfxRng.i()
 	var left := _paths.filter(func(p: Dictionary) -> bool: return float(p["at"]) <= 0.0)
-	for w in ways:
+	for j in ways.size():
 		if left.is_empty():
 			return
+		var w := ways[j]
+		var far := fars[j]
 		var best: Dictionary = left[0]
 		for p: Dictionary in left:
 			if absf(_tip(p).angle_to(w)) < absf(_tip(best).angle_to(w)):
@@ -140,6 +148,7 @@ func rift(ways: PackedVector2Array, far: float) -> void:
 		best["from"] = pts.size() - 1
 		best["tip"] = tip.length()
 		best["far"] = far
+		best["slim"] = slims[j] if j < slims.size() else 1.0
 		for i in range(1, n + 1):
 			var k := float(i) / n
 			var way := tip.lerp(w * far, k)  # 제 끝에서 갈 쪽으로 천천히 돌아선다
@@ -232,7 +241,7 @@ func front() -> float:
 
 func _process(delta: float) -> void:
 	_t += delta
-	while dust and _thrown < HEAVE_DUST.size() and front() >= HEAVE_DUST[_thrown][0]:
+	while dust and not lent and _thrown < HEAVE_DUST.size() and front() >= HEAVE_DUST[_thrown][0]:
 		pop(_thrown * 2 + _thrown / 3, HEAVE_DUST[_thrown][0], HEAVE_DUST[_thrown][1])  # 잇달아 다른 쪽에서
 		_thrown += 1
 	StrokeReveal.dry(self, 0.0 if _shuts else _t - data.draw - _hold, data.dry)
@@ -250,22 +259,23 @@ func _draw() -> void:
 	var shut_k := shut()
 	var long := 1.0 - 0.8 * shut_k
 	var slim := 1.0 - 0.75 * shut_k
-	var tint := Color(data.tint, data.tint.a * (1.0 - smoothstep(0.6, 1.0, shut_k)))
-	if data.slam_tex:
+	var tint := Color(data.tint * tone, data.tint.a * (1.0 - smoothstep(0.6, 1.0, shut_k)))
+	if data.slam_tex and not lent:
 		var pop := lerpf(data.slam_pop, 1.0, clampf(_t / 0.06, 0.0, 1.0))
 		var s := reach * data.slam_k * pop * (1.0 + (QuakeMany.LAST_SLAM * _many.grown(_t) if _many else 0.0)) * (1.0 + 0.22 * maxf(burst(front()), jolt()))  # 솟기 시작하며 가운데가 한 번 확 부푼다
-		draw_texture_rect(data.slam_tex, Rect2(-Vector2.ONE * s * 0.5, Vector2.ONE * s), false, Color(data.tint, data.tint.a * (1.0 - shut_k)))
-	var run := 0.0  # 땅 가르기의 금이 자란 몫
+		draw_texture_rect(data.slam_tex, Rect2(-Vector2.ONE * s * 0.5, Vector2.ONE * s), false, Color(data.tint * tone, data.tint.a * (1.0 - shut_k)))
+	var run := 0.0  # 땅 가르기의 앞줄이 자란 몫 (뒤의 짧은 줄은 먼저 다 자라니 빼고)
 	for p in _paths:
-		if p.has("from"):
+		if p.has("from") and float(p["slim"]) >= 1.0:
 			run = maxf(run, _share(p))
 	var s := BrushStrip.new()  # 갈래 띠 모두 한 묶음 (같은 그림·재질, 그리는 차례 그대로 → 그리기 호출 갈래 수 → 1, 12-20)
 	for p in _paths:
 		var k := clampf((g - float(p["at"])) / maxf(1.0 - float(p["at"]), 0.001), 0.0, 1.0)
-		if k > 0.0:
+		if k > 0.0 and (not lent or p.has("from")):
 			if p.has("from"):
 				var shown := _grown(p) * long
-				_strip(s, p["pts"], float(p["w"]) * slim, shown, shown, run, tint)  # 자랄수록 굵어진다
+				var own := _share(p)
+				_strip(s, p["pts"], float(p["w"]) * slim * lerpf(1.0, float(p["slim"]), own), shown, shown, own, tint, p.has("thin_root"))  # 자랄수록 굵어진다
 			else:
 				var thin := 1.0 - 0.6 * run
 				var back := thin * long  # 땅 가르기면 나머지 금은 짧게 물러난다
@@ -278,25 +288,36 @@ func _draw() -> void:
 				if _many and root > 0.0:
 					part = (1.0 - shut_k) if back > root else 0.0
 				if part > 0.01 and k > 0.0:
-					_strip(s, p["pts"], float(p["w"]) * thin * slim * (1.0 if root <= 0.0 or shut_k <= 0.0 else minf(part * 3.0, 1.0)), k * part * _segs(p), part * _segs(p), 0.0, tint)
+					_strip(s, p["pts"], float(p["w"]) * thin * slim * (1.0 if root <= 0.0 or shut_k <= 0.0 else minf(part * 3.0, 1.0)), k * part * _segs(p), part * _segs(p), 0.0, tint, p.has("thin_root"))
 	s.flush(self, data.crack_tex)
 
 
 ## 꺾인 길을 따라 갈라짐 그림 띠 (UV x = 밑동 0 → whole마디에서 1), shown마디까지만. wide = 가운데가 굵어진 몫 (밑동은 그대로라 잘린 면이 안 보인다). s에 새 띠로 보탠다.
-func _strip(s: BrushStrip, pts: PackedVector2Array, w: float, shown: float, whole: float, wide: float, tint: Color) -> void:
+func _strip(s: BrushStrip, pts: PackedVector2Array, w: float, shown: float, whole: float, wide: float, tint: Color, thin_root: bool = false) -> void:
 	var segs := pts.size() - 1
 	s.cut()
 	for i in segs + 1:
 		var f := minf(float(i), shown)
 		var at := _at(pts, f)
-		var tan := (_at(pts, minf(f + 0.05, segs)) - _at(pts, maxf(f - 0.05, 0.0))).normalized()
+		var span := lerpf(0.05, EVEN, 0.0 if lent else wide)
+		var tan := (_at(pts, minf(f + span, segs)) - _at(pts, maxf(f - span, 0.0))).normalized()
+		if wide > 0.0 and not lent and i > 0 and f < segs:
+			at = at.lerp((_at(pts, f - 0.66) + _at(pts, minf(f + 0.66, segs)) + at) / 3.0, wide * minf(segs - f, 1.0))  # 끝점은 제자리
 		var up := _lift(at.length() / reach, wide)
 		at.y -= up * 13.0
 		var n := Vector2(-tan.y, tan.x) * w * 0.5 * girth(f / whole, wide, up)
 		if i == 0:  # 땅 가르기의 밑동: 구덩이 안으로 들어가며 뾰족하게 모인다 (구덩이 끝에서 곧은 줄로 잘려 보였다, 33)
 			at *= 1.0 - 0.45 * wide
 			n *= 1.0 - 0.85 * wide
-		s.pair(at - n, at + n, grain(f / whole, wide), tint, tint)
+			at *= 0.3 if lent or thin_root else 1.0
+		var u := grain(f / whole, wide)
+		if thin_root and not lent and f < whole * ROOT:  # 땅 가르기: 줄이 다섯이면 밑동의 잘린 면이 네모난 조각처럼 보였다 (38). 결이 들쭉날쭉한 몸 그림을 되짚어 붙이고 폭은 가운데서부터 넓어진다
+			n *= lerpf(0.25, 1.0, f / whole / ROOT)
+			u = grain(2.0 * ROOT - f / whole, wide)
+		if lent:  # 짝패는 가운데 자국이 없으니 밑동이 드러난다: 밑동에도 먼 끝의 그림을 뒤집어 붙여 실금으로 시작한다 (밑동 그림은 잘린 면이라 곧은 쐐기로 보였다)
+			n *= lerpf(0.5, 1.0, smoothstep(0.0, 3.0, f))
+			u = lerpf(1.0, grain(0.4, wide), f / whole / 0.4) if f < whole * 0.4 else u
+		s.pair(at - n, at + n, u, tint, tint)
 		if float(i) >= shown:
 			break
 

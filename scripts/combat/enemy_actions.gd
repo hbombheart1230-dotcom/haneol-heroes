@@ -4,8 +4,11 @@ extends RefCounted
 
 
 static func on_attack_result(e: Enemy, r: EnemyAttack.Result) -> void:
-	if r == EnemyAttack.Result.LAUNCHED:  # 졸병·정예·중장 돌진: 몸이 달려가 닿을 때 친다
-		ChargeRun.launch(e)
+	if r == EnemyAttack.Result.LAUNCHED:  # 돌진: 몸이 달려가 닿을 때 친다 (대장은 늦게 닿을 때만, BossRun)
+		if ChargeRun.deferred(e.attack):
+			ChargeRun.launch(e)
+		else:
+			BossRun.start(e)
 		return
 	var d := e.attack.data
 	EnemyLeap.land(e)  # 솟기·뛰기: 그림자 자리에 몸이 나타나며 내려친다
@@ -83,8 +86,7 @@ static func on_windup(e: Enemy) -> void:
 		e.attack.target_point = e.global_position.lerp(e.attack.target_point, k)
 		e.attack.aim_origin = e.global_position
 		e.attack.walkup_px = 0.0
-	var own := TellShowData.get_default().windup_sfx_for(e.attack.data, e.attack.tell_level)  # ② 가: 종류별 예고 소리 (고른 난이도로, 똑똑함 단계 아님)
-	TellSound.play(e, own if own != &"" else sfx_for(e.attack.data, true))  # 급(졸병·정예·대장)마다 크기·높낮이 (예고 소리 E1)
+	TellSound.play(e, windup_sound(e.attack.data, e.attack.tell_level))  # 급(졸병·정예·대장)마다 크기·높낮이 (예고 소리 E1). 고른 난이도로 (똑똑함 단계 아님)
 	BossPilsalDodge.on_windup(e)  # 필살 마지막 칼: 예고 길이 손잡이 (내닫기 읽기보다 먼저 — 마지막 칼은 읽기가 건너뜀)
 	BossFrameRead.aim(e)  # 보스 틀: 내닫기 끝 자리 다시 겨눔·무적 끝에 맞춘 예고 (띠도 그 자리에 깔리게 먼저)
 	if BossMark.marks_for(e):
@@ -99,8 +101,7 @@ static func on_windup(e: Enemy) -> void:
 		BossHell.on_windup(e)  # 지옥 반 박자 늦춤·방향 틀기 차례 (지옥만; 예고를 여는 모든 길이 여기를 지난다 — 통합 검토)
 		BossFrameRead.late(e)  # 보스 틀: 큰 수 늦게 치기 (데이터 late_hold)
 	CommanderBeat.on_windup(e)  # 적장 큰 공격: 늦게 치기 차례 + 둘레 졸병 같은 박자 (CommanderThreatData)
-	if e.data and e.data.is_boss:
-		LateStop.settle(e)  # 지옥 늦춤이 보이게 (예고·몸이 멎음), 잇달아 늦추지 않게
+	LateStop.settle(e)  # 지옥 늦춤이 보이게 (예고·몸이 멎음), 대장은 잇달아 늦추지 않게. 정예·중장은 보이기만 (37)
 	if e.data and e.data.voice:  # 우두머리 기합: 공격 예고 (4초 간격이라 큰 공격 위주로 들림, VoiceData.gaps)
 		e.data.voice.say(e, &"windup")
 
@@ -258,9 +259,25 @@ static func sfx_for(d: EnemyAttackData, windup: bool) -> StringName:
 	return pair[0 if windup else 1] if pair.size() == 2 else &""
 
 
-## volley = 대형의 일제 사격 (대형 밖 철포병은 예전 그대로): 같은 소리를 VolleyFeelData.sfx_gap 안에 한 번만 (8발이 한 묶음).
-static func play_sfx(d: EnemyAttackData, windup: bool, volley: bool = false) -> void:
-	var k := sfx_for(d, windup)
+## 그 난이도의 예고 소리: 지옥(바닥 예고 없음)은 공격에 따로 정한 것(총 장전 등)만 나고 나머지는 소리 없이 (사용자 37 "예고 소리 빼").
+static func windup_sound(d: EnemyAttackData, level: int) -> StringName:
+	var ts := TellShowData.get_default()
+	var kind := ts.windup_sfx_for(d, level)
+	if kind != &"" or (d.windup_sfx == &"" and ts.no_floor(level)):
+		return kind
+	return sfx_for(d, true)
+
+
+## 대형의 겨눔: 여럿을 대신해 한 번, 졸병 크기로.
+static func play_windup(a: EnemyAttack) -> void:
+	var k := windup_sound(a.data, a.tell_level)
+	if k != &"" and Feedback.instance:
+		Feedback.instance.play(k, 0.06)
+
+
+## 치는 소리. volley = 대형의 일제 사격 (대형 밖 철포병은 예전 그대로): 같은 소리를 VolleyFeelData.sfx_gap 안에 한 번만 (8발이 한 묶음).
+static func play_sfx(d: EnemyAttackData, volley: bool = false) -> void:
+	var k := sfx_for(d, false)
 	if k != &"" and Feedback.instance:
 		Feedback.instance.play(k, VolleyFeelData.default().sfx_gap if volley else 0.06)  # 일제 사격은 한 묶음 소리
 

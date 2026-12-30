@@ -3,6 +3,7 @@ extends RefCounted
 ## 3D 동작의 손목을 돌려 손에 든 총이 쏘는 내내 겨눈 쪽을 곧게 본다 (12-29 총병 중장 둘: 총신이 갓 위로 섰다).
 ## 굽기의 LevelWeapon을 동작 파일(anims/*.res)에 미리 새긴다 — 게임은 아무것도 더 하지 않는다. 몇 번 해도 같다.
 ## 작업 동작의 "live_level" = LevelWeapon의 "level" 꼴 {"bone", "from", "to"} (3D 전용, 굽는 그림은 "level").
+## "keys"가 있으면 앞 대신 시각마다 정한 쪽으로 (AimKeys: 깃대는 세우고, 찌를 때만 눕힌다).
 
 const STEP := 1.0 / 30.0
 
@@ -28,6 +29,13 @@ static func apply(host: Node, model: Node3D, clip: Animation, cfg: Dictionary, y
 	var keys: Array[Quaternion] = []
 	var n := ceili(clip.length / STEP)
 	var ways: Array[Vector3] = []
+	var turn := model.global_transform.basis * Basis(Vector3.UP, deg_to_rad(-yaw))
+	if cfg.has("keys"):
+		var own: Array[Vector3] = []
+		for k in n + 1:
+			ap.seek(minf(k * STEP, clip.length), true)
+			own.append(ClearClip.gun(model, skel, cfg)[1])
+		ways = AimKeys.ways(own, STEP, clip.length, cfg["keys"], turn)
 	if clear:
 		var seen := []
 		for k in n + 1:
@@ -36,7 +44,9 @@ static func apply(host: Node, model: Node3D, clip: Animation, cfg: Dictionary, y
 		ways = ClearClip.choose(seen)
 	for k in n + 1:
 		ap.seek(minf(k * STEP, clip.length), true)
-		LevelWeapon.apply(model, skel, cfg, ways[k] if clear else forward)
+		LevelWeapon.apply(model, skel, cfg, forward if ways.is_empty() else ways[k])
+		if cfg.has("side") and not ways.is_empty():
+			AimKeys.twist(model, skel, cfg, ways[k], turn * AimKeys.dir(cfg["side_to"]))
 		keys.append(skel.get_bone_pose_rotation(bone))
 	for k in range(clip.track_get_key_count(t) - 1, -1, -1):
 		clip.track_remove_key(t, k)

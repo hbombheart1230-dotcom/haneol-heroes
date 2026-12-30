@@ -20,7 +20,8 @@ HERO = {"pair_wave": "yi_sun_sin", "pair_dragon": "yi_sun_sin", "pair_ground": "
 # 36의 쓸어버리기 열두 장: 옆 몰아치기(기술 그림을 당긴 것)와 밝기가 맞게 어둠은 펴지 않고 TONE만 곱한다 (사용자가 12-28에 본 그 밝기)
 SWEEP = {"major_tide": "yi_sun_sin", "major_radial": "yi_sun_sin", "major_triple": "yi_sun_sin", "sign_storm": "yi_sun_sin",
          "bolt_leap": "gwanggaeto", "jeong_gale": "sejong", "meteor_rain": "sejong", "sundial_turn": "sejong",
-         "star_pop": "sejong", "critter_flutter": "shin_saimdang", "ink_spatter": "shin_saimdang", "plum_branch": "shin_saimdang"}
+         "star_pop": "sejong", "critter_flutter": "shin_saimdang", "ink_spatter": "shin_saimdang", "plum_branch": "shin_saimdang",
+         "major_focus": "shin_saimdang"}  # 38: 몰아치기에서 첫 제 그림 (한 놈 물기, 기술 그림을 당긴 것으로는 뜻이 안 읽혔다)
 TONE = 0.88
 
 DARK, LIGHT, CURVE = 22, 211, 0.35  # 옛 기술 그림의 가장 어두운 곳·밝은 곳 (밝기 1%·99%), 중간 어둠을 누르는 세기

@@ -23,7 +23,7 @@ func _ready() -> void:
 	add_child(fill_top)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	var on := enemy != null and EnemyArt.telling(enemy)
 	_pin(on and ChargeRun.running(enemy))
 	if on or _was:
@@ -31,19 +31,19 @@ func _process(_delta: float) -> void:
 		fill_top.queue_redraw()
 	_was = on
 	if on:
-		_rank()
+		_rank(delta)
 		TellOwnBody.update(enemy, self, fill_top)  # 치는 적의 몸짓을 띠가 덮지 않게
 
 
 ## 곧 맞을 것은 또렷하게, 나머지 졸병 예고는 옅게 (TellFirst). 새 예고는 바로, 뜬 뒤에는 짧게 스며 바뀐다.
-func _rank() -> void:
+func _rank(delta: float) -> void:
 	var s := TelegraphStyleData.default()
 	var a := TellFirst.alpha(enemy)
 	var fill := TellFirst.fill(enemy)
 	if _serial != enemy.attack.windup_serial:
 		_serial = enemy.attack.windup_serial
 	else:
-		var step := get_process_delta_time() / maxf(s.first_blend, 0.001)
+		var step := delta / maxf(s.first_blend, 0.001)
 		a = move_toward(modulate.a, a, step)
 		fill = move_toward(fill_top.modulate.a, fill, step)
 	if modulate.a != a:

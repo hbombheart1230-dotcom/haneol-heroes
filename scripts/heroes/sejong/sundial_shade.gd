@@ -45,6 +45,15 @@ func depth(at: float) -> float:
 	return clampf((_age - at) / 0.12, 0.0, 1.0) * clampf(left / 0.6, 0.0, 1.0)
 
 
+## 순수: 그림의 짙기. 변형을 고른 판은 마지막 타(바늘이 꽂힘 · 그늘이 다 돎) 뒤 shade_out초에 판 전체가 고르게 옅어진다
+## (38: 조각 차례로 걷히며 반쪽 원이 1초 넘게 남아 보였다). 느려짐은 depth 그대로.
+func ink(at: float) -> float:
+	if not SundialForms.picked(skill):
+		return depth(at)
+	var gone := (_age - sweep * turns - SundialForms.last_hit(skill)) / SundialFormData.get_default().shade_out
+	return clampf((_age - at) / 0.12, 0.0, 1.0) * clampf(1.0 - gone, 0.0, 1.0)
+
+
 func _physics_process(delta: float) -> void:
 	if ctx and over():  # DamageZone와 같은 규칙
 		queue_free()
@@ -76,7 +85,7 @@ func _draw() -> void:
 	var uvs := PackedVector2Array()
 	var idx := PackedInt32Array()
 	for i in PIECES:
-		var a := depth(sweep * i / PIECES)
+		var a := ink(sweep * i / PIECES)
 		if a <= 0.0:
 			continue
 		var a0 := start_ang + dir_sign * TAU * i / PIECES

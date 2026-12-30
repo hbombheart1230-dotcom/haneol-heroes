@@ -1,9 +1,13 @@
 extends GdUnitTestSuite
 ## 풀벌레 나비 수와 피해 (31): 진짜 연타 · 털기 속에서 잰다. [critter-full] 줄: 판|손|패|떼 피해|대장 피해|가장 많을 때|평균 마릿수.
+## 정예 매화는 60초·씨 여덟로 잰다 (메인 12-29): 30초는 매화가 한 번 더 나가느냐가 끝에 걸려 1.29로 튀었다 (60초에선 화폭 앞의 0.975).
 ## 완성에서 서른이 화면을 덮던 것을 29처럼 크고 적은 나비 여덟 (갈라지는 순간 열, 대장에게는 다섯)로. 줄인 몫은 옆 졸병으로 옮겨 앉아 문다.
 
 const Rig := preload("res://tests/hero_dps_rig.gd")
 const SECS := 30.0
+const MINUTE := 60.0
+const ELITE_PLUM_MINUTE := 19372.0  ## 화폭 바꾸기 전(304f1e60) 정예 완성 매화, 60초 씨 1~8 평균
+var secs := SECS
 const HANDS := {
 	"0장": {},
 	"많이1": {&"critter_long": 1},
@@ -60,7 +64,7 @@ func _fight(ground: String, cards: Dictionary, plum: bool, run_seed: int) -> Dic
 		boss.health.damaged.connect(func(_a: Node, _b: int, _c: int, _d: int, _e: float, applied: int) -> void:
 			big[0] += applied if rig.src.begins_with("1번") or rig.src.begins_with("3번") else 0)
 	var got := {"most": 0, "sum": 0, "n": 0}
-	rig.run(SECS, func() -> void:
+	rig.run(secs, func() -> void:
 		if boss:
 			BossShake.tick(boss)
 		elif mid and CritterSwat.is_boss_tier(mid):
@@ -122,7 +126,7 @@ func test_full_is_few_big_butterflies_and_the_damage_holds() -> void:
 				if hand == "완성" and ground == "중장떼":  # 큰 벌레가 중장병에 묶여도 졸병은 29만큼 (메인 12-26)
 					# 매화 위쪽 1.6 → 1.75 (12-27 메인): 발묵·화폭 크기·채움이 바뀌어 졸병이 밀려나는 자리가 달라짐 (두 값만 f3f90abb로 되돌리면 1.46)
 					assert_float(float(sum["dmg"]) / BESIDE_HEAVY_29[i]).is_between([0.85, 1.0][i], [1.2, 1.75][i])
-				if hand == "완성" and ground == "정예":
+				if hand == "완성" and ground == "정예" and not plum:  # 매화는 아래 1분 시험
 					assert_float(float(sum["dmg"]) / ELITE_WAS[i]).is_between(0.9, 1.2)
 				if hand == "완성" and ground == "대장":  # 많이 3장보다 약하지 않고, 고치기 전보다 세지 않다
 					assert_int(sum["boss"]).is_greater_equal(last["boss"] + i)
@@ -130,6 +134,19 @@ func test_full_is_few_big_butterflies_and_the_damage_holds() -> void:
 					if plum:
 						assert_int(sum["boss"]).is_greater(BOSS_PLUM_29)
 				last = sum
+	SkillGrowthData.mode = -1
+
+
+func test_elite_plum_holds_over_a_minute() -> void:
+	SkillGrowthData.mode = 0
+	secs = MINUTE
+	var sum := 0.0
+	for s in range(1, 9):
+		var r: Dictionary = await _fight("정예", HANDS["완성"], true, s)
+		sum += float(r["dmg"]) / 8.0
+	secs = SECS
+	print("[critter-minute] 정예|매화|%.0f|%.3f" % [sum, sum / ELITE_PLUM_MINUTE])
+	assert_float(sum / ELITE_PLUM_MINUTE).is_between(0.9, 1.2)
 	SkillGrowthData.mode = -1
 
 

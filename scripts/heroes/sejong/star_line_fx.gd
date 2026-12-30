@@ -13,10 +13,12 @@ var _to := Vector2.ZERO
 var _flash := FLASH
 var again := false  ## 거듭 반짝임으로 다시 켜진 획
 var _thick := 16.0  ## 획의 반 굵기 (px)
+var rests := false  ## 그은 뒤 가늘어져 실선으로 남는다 (0장은 그대로 마른다)
+var _age := 0.0     ## 처음 그은 뒤 흐른 초 (거듭 반짝여도 안 되돌아간다)
 
 
 ## a → b로 한 획. thick = 획의 반 굵기 (px). 화면(Feedback)이 없으면 null.
-static func spawn(p_d: ConstellationLightData, a: Vector2, b: Vector2, thick: float) -> StarLineFx:
+static func spawn(p_d: ConstellationLightData, a: Vector2, b: Vector2, thick: float, p_rests := false) -> StarLineFx:
 	var f := Feedback.instance
 	if f == null or f.fx == null or f.fx.get_parent() == null:
 		return null
@@ -31,6 +33,7 @@ static func spawn(p_d: ConstellationLightData, a: Vector2, b: Vector2, thick: fl
 	fx.d = p_d
 	fx._to = b
 	fx._thick = thick
+	fx.rests = p_rests
 	fx.add_to_group(GROUP)
 	fx.process_mode = Node.PROCESS_MODE_PAUSABLE  # 판(ALWAYS) 바로 아래: 패를 고르는 동안 함께 멈춘다 (SkillContext.add_to_world와 같게)
 	f.fx.get_parent().add_child(fx)
@@ -55,6 +58,7 @@ static func path(to: Vector2, bow: float) -> PackedVector2Array:
 
 func _process(delta: float) -> void:
 	_t += delta
+	_age += delta
 	_flash += delta
 	if _t >= d.stroke_life:
 		queue_free()
@@ -67,6 +71,7 @@ func _look() -> void:
 	m.set_shader_parameter("age", _t)
 	var heat := maxf(1.0 - _flash / FLASH, 0.0)
 	var press := sin(PI * clampf((_t - d.stroke_draw) / maxf(d.stroke_press_time, 0.01), 0.0, 1.0)) if not again else heat * d.stroke_again  # 거듭 칠 때는 치는 틀에 가장 굵다
-	m.set_shader_parameter("thick", _thick * (1.0 + d.stroke_press * press))
+	var thin := lerpf(1.0, d.stroke_rest, smoothstep(0.0, d.stroke_rest_time, _age - d.stroke_draw)) if rests else 1.0
+	m.set_shader_parameter("thick", _thick * thin * (1.0 + d.stroke_press * press))
 	m.set_shader_parameter("heat", heat * (d.stroke_again_heat if again else 1.0))
 	m.set_shader_parameter("gone", clampf((_t - d.stroke_life + d.stroke_dry) / maxf(d.stroke_dry, 0.01), 0.0, 1.0))

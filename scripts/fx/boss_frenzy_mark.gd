@@ -34,4 +34,5 @@ static func tick(e: Enemy) -> void:
 		var at := e.global_position + Vector2(0, -e.body_radius * EnemySprite.look(e) * 1.2)
 		# 글 뒤 먹 받침은 뺐다 (12-28): 글만 떠오르고 받침은 바닥에 남아 검은 네모 띠로 보였다. 글은 제 먹 테두리를 굵게 해 흰 종이 위에서도 읽힌다.
 		fb.fx.add_label(at, "광폭 · 무적", Color(1.0, 1.0, 1.0), 80, secs / maxf(Feedback.feel_data().impact_data().number_time * 1.3, 0.01), RIM, TAG)
+		FrenzyWord.lift(fb.fx, TAG)
 	# 먹 고리는 FrenzyRing이 판 시간으로 퍼뜨린다 (그림과 닿으면 피해가 같은 고리, 12-17). 여기는 글만.

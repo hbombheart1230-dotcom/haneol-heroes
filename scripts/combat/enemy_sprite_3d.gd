@@ -288,10 +288,10 @@ static func sync(e: Enemy, anim: String, face: Vector2, frame_driven: bool) -> v
 	var l: Live3DHeroData = rig.data
 	var slump := BreakSlump.time(e, l.clip(BreakSlump.KEY))  # 무력화: 주저앉음·버팀·일어남 (12-15 연구 안 A)
 	if slump >= 0.0:
-		rig.set_facing(face, e.get_physics_process_delta_time())
+		rig.set_facing(face, EnemySpriteFrame.dt_of(e))
 		rig.play_body(BreakSlump.KEY, false, slump, 0.0)
 		return
-	rig.set_facing(face, e.get_physics_process_delta_time())
+	rig.set_facing(face, EnemySpriteFrame.dt_of(e))
 	var cut := ChargeCut.key(e, l) if frame_driven or anim in ChargeCut.DASHES else ""  # 돌진: 닿는 때에 내려침 (36)
 	if cut != "":
 		var c := l.clip(cut)
@@ -315,6 +315,8 @@ static func sync(e: Enemy, anim: String, face: Vector2, frame_driven: bool) -> v
 		rig.play_body(key, false, maxf(t - float(clip.get("start", 0.0)), 0.0), 0.0)
 	elif key != anim and bool(clip.get("loop", false)):  # 3D만의 되풀이 동작 (덮치기 달리기 등): 시트 칸이 멈춰 있어도 돈다
 		rig.play_body(key, false, -1.0, 0.0 if a and (LateStop.stopped(a) or SlamBeat.still(e)) else 1.0)  # 지옥 늦춤·튀어나가기 직전의 숨: 달리던 다리도 멎는다
+	elif key == FlyCell.KEY and clip.has("end"):  # 날아간 만큼 (멈춘 시트를 따라 한 자세로 얼어 있던 것, FlyLand)
+		FlyLand.drive(e, rig, clip)
 	elif key == "run":
 		var k := move_clip(e, l)
 		rig.play_body(k, false, -1.0, run_rate(e, l, l.walk_px_per_sec if k == "walk" else -1.0))

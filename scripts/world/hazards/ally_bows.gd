@@ -1,37 +1,51 @@
 class_name AllyBows
-extends RefCounted
+extends AllyBowsGround
 ## 뱃머리 포격의 그리기 (AllyBowsData): 배·그림자, 땅을 긁는 먼지, 포구 불·연기, 닿은 자리의 널조각·먼지. 판정과 무관 — AllyShow의 u와 화면을 읽기만 한다.
-## 배는 저마다 들어오기 시작한 때의 화면으로 자리를 한 번 정하고 그 뒤로는 땅에 붙는다 (follow, 12-29 사용자 "카메라 이동하면 둥둥 떠다녀서"). 물러날 때만 지금 화면 밖까지 더 물러난다.
-## 배·먼지·흰 연기·닿은 자리는 몸 층(적·영웅 아래), 포구 불·먹 연기는 위 층 (영웅·적장 둘레와 붉은 예고 위는 아래 층).
+## 자리·물러남은 AllyBowsGround.
+## 배·먼지·흰 연기·닿은 자리는 몸 층(적·영웅 아래, front면 배 뒤의 졸병을 가리게 바로 위 층), 포구 불·먹 연기는 위 층 (영웅·적장 둘레와 붉은 예고 위는 아래 층).
 
-const CLEAR := 40.0  ## 물러난 배가 화면 밖으로 더 나가는 px (기운 뱃머리 몫)
-const BACK_IN := 30.0  ## 스러지는 뒤쪽이 화면 안으로 이만큼 들어오면 지나쳐 간 것
-const FOLDED := 660.0  ## 이보다 넓은 화면(px)은
-const WIDE_IN := 0.25  ## 넓은 만큼의 이 몫을 더 봐준다: 서서 치는 걸음(한 묶음 135px)에 화면이 비켜도 배가 먼저 안 떠나게
-const FADE := 0.4  ## 뒤쪽이 보이는 배는 끌려 나가며 이 시간(초)에 옅어진다
-const BODY: Array[Vector2] = [Vector2(-22, 0), Vector2(22, 0), Vector2(-22, -45), Vector2(22, -45), Vector2(0, -90)]  ## 영웅의 발·허리·머리 자리 px
-const FAR := 450.0  ## 물러날 때 더 갈 수 있는 px. 영웅이 이보다 멀리 배를 지나쳐 갔으면 화면을 가로질러 쫓지 않고 옅어지며 떠난다
+const FRONT_Z := 1  ## 앞에 그리는 배의 층, 그 위로 올리는 적은 하나 위
+const MAN := Vector2(45.0, 130.0)  ## 몸 반폭·키
+const HERO: Array[Vector2] = [Vector2(-40, 0), Vector2(40, 0), Vector2(-40, -60), Vector2(40, -60), Vector2(-28, -125), Vector2(28, -125)]  ## 배가 영웅을 덮지 않게 보는 자리 px
+
+
+## 배를 졸병 앞에 그리는 층 (AllyBowsData.front). 장면이 도는 동안만 다시 그리고, 끝나면 올려 둔 적을 내려놓는다.
+class Deck extends Node2D:
+	var bows: WeakRef
+	var _lit := false
+
+	func _process(_delta: float) -> void:
+		var b := bows.get_ref() as AllyBows
+		var on: bool = b != null and b.show.active()
+		if on or _lit:
+			queue_redraw()
+		if b and _lit and not on:
+			b.settle()
+		_lit = on
+
+	func _exit_tree() -> void:
+		var b := bows.get_ref() as AllyBows
+		if b:
+			b.settle()
+
+	func _draw() -> void:
+		var b := bows.get_ref() as AllyBows
+		if b and b.show.active():
+			b.paint_front(self)
+
+
 ## 크기·비킴을 하나하나 다르게 (고른 줄무늬로 보이지 않게).
 const UNEVEN: Array[float] = [1.0, 0.85, 1.18, 0.78, 1.1, 0.72, 1.2, 0.9]
 
-var show: Node2D
-var d: AllyBowsData
 var reds: SetPieceReds
-var view := Rect2()
-var warn := 1.5
-## 쏜 포 [배, 포구 번호, 쏘는 때, 과녁, 크기 몫].
-var shots: Array = []
 ## 닿은 자리 [자리, 닿는 때, 크기 px].
 var bursts: Array = []
 var _q := QuadBatch.new()
-var _hulls: Array[Transform2D] = []  # 땅의 자리 → 배마다 그림 몫 (배 자리가 새로 정해질 때만 다시)
-var _hulls_at := Rect2()
-var _homes: Dictionary = {}  # 배 번호 → 들어오기 시작한 때의 화면 (그 뒤로 안 바뀐다)
-var _away := PackedFloat32Array()  # 배마다 물러날 때 더 가는 거리 px (늘기만 한다)
-var _left := PackedFloat32Array()  # 배마다 물러나기 시작한 때 (영웅이 올라오거나 지나쳐 가면 앞당겨진다)
-var _bare: Dictionary = {}  # 배 번호 → 물러나기 시작할 때 스러지는 뒤쪽이 보였나 (끌려 나가며 옅어진다)
-var _faint := PackedFloat32Array()  # 배마다 옅어지며 떠나는 몫 (0~1, 늘기만 한다)
-var _starts: Dictionary = {}  # 배가 걷힌 뒤 떠난 포탄의 자리 (떠날 때의 화면 가장자리 밖, 한 번 정하면 그대로)
+var _sorted: Array = []  # [때, 화면]: 한 때에 한 번만 정한다
+var _fronts := PackedByteArray()
+var _boxes: Array[Rect2] = []
+var _ups: Array = []  # 배에 걸친 적 가운데 가리면 안 되는 것 [적, 몸]
+var _raised: Dictionary = {}  # 배 위로 올린 적 instance id → 예전 z
 var _marks: Dictionary = {}  # 배가 물러나며 긁은 먼지의 자리 (한 번 정하면 그대로)
 
 
@@ -39,96 +53,22 @@ func _init(owner_show: Node2D, data: AllyBowsData, red_look: SetPieceReds) -> vo
 	show = owner_show
 	d = data
 	reds = red_look
+	_fronts.resize(d.count())
+	if d.front:
+		var deck := Deck.new()
+		deck.name = "Deck"
+		deck.bows = weakref(self)
+		deck.z_as_relative = false
+		deck.z_index = FRONT_Z
+		show.add_child(deck)
 
 
 func reset(now: Rect2, warn_time: float) -> void:
-	view = now
-	warn = warn_time
-	shots.clear()
+	settle()
+	_sorted.clear()
 	bursts.clear()
-	_homes.clear()
-	_hulls.clear()
 	_marks.clear()
-	_starts.clear()
-	_bare.clear()
-	_away.resize(d.count())
-	_away.fill(0.0)
-	_faint.resize(d.count())
-	_faint.fill(0.0)
-	_left.resize(d.count())
-	_left.fill(d.leave.x)
-
-
-## 그리기 앞에 한 번: 지금 화면. 막 들어오는 배는 여기서 땅에 자리를 잡고, 물러나는 배는 지금 화면 밖까지 갈 거리를 잰다.
-func follow(now: Rect2) -> void:
-	view = now
-	for i in d.count():
-		if not _homes.has(i) and show.u + warn >= d.late[i]:
-			_homes[i] = now
-			_hulls.clear()
-		if show.u < _left[i] and show.u >= d.late[i] + d.push_time - warn and (_back_shows(i, WIDE_IN * maxf(now.size.x - FOLDED, 0.0)) or show.u >= _done(i) and _hero_on(i)):
-			_left[i] = show.u
-			_hulls.clear()
-		if show.u >= _left[i] and not _bare.has(i):
-			_bare[i] = _left[i] < d.leave.x or _back_shows(i)
-		if show.u > _left[i] and not _bare[i]:
-			var tip := _stand(i, d.leave.y, 0.0).origin.x
-			var side := float(d.side[i])
-			var edge := now.end.x if side > 0.0 else now.position.x
-			var past := (now.position.x if side > 0.0 else now.end.x)
-			var need := (edge - tip) * side + CLEAR
-			_faint[i] = maxf(_faint[i], smoothstep(FAR - 150.0, FAR, need))
-			if (tip + side * size_at(i).x - past) * side > 0.0:  # 영웅이 배를 다 지나쳐 가 배가 화면 반대쪽에 있으면 그대로
-				_away[i] = maxf(_away[i], minf(need, FAR))
-
-
-## 배 i가 제 포를 다 쏘고 되밀림도 끝난 때.
-func _done(i: int) -> float:
-	var last := d.late[i] + d.push_time - warn
-	for s: Array in shots:
-		if s[0] == i:
-			last = maxf(last, s[2] + d.recoil.y)
-	return last
-
-
-## 영웅의 몸이 뱃머리 그림에 걸쳤나 (스러지는 뒤쪽은 뺀다).
-func _hero_on(i: int) -> bool:
-	var host: Node = show.ev.host
-	var hero := MetaRef.valid(host.player) as Node2D if host else null
-	if hero == null:
-		return false
-	var hull := (frame(i, show.u, 0.0) * Transform2D(0.0, size_at(i), 0.0, Vector2.ZERO)).affine_inverse()
-	for p: Vector2 in BODY:
-		if _on_hull(hull * (hero.global_position + p)):
-			return true
-	return false
-
-
-## 그림 몫의 자리 q(뱃머리 끝 가운데가 0)가 배의 온전한 몸 위인가 (기운 틀의 빈 모서리는 뺀다).
-func _on_hull(q: Vector2) -> bool:
-	return q.x > -d.solid and q.x < -0.03 and q.y > -0.28 and q.y < 0.47
-
-
-## 영웅이 배를 지나쳐 달려 스러지는 뒤쪽이 화면에 들어왔나.
-func _back_shows(i: int, more: float = 0.0) -> bool:
-	var deep := BACK_IN + more
-	var size := size_at(i)
-	var back := frame(i, show.u, 0.0) * Vector2(-size.x * d.solid, 0.0)
-	return view.grow(-deep).has_point(Vector2(back.x, clampf(back.y, view.position.y + deep, view.end.y - deep - 1.0))) and view.intersects(Rect2(back - size * 0.5, size))
-
-
-## 배 i의 때: 일찍 물러난 배는 물러나는 만큼 앞서 간다.
-func when(i: int, u: float) -> float:
-	return u if u <= _left[i] else u - _left[i] + d.leave.x
-
-
-## 배 i가 자리 잡은 화면 (아직이면 지금 화면).
-func home(i: int) -> Rect2:
-	return _homes.get(i, view)
-
-
-func size_at(i: int) -> Vector2:
-	return size_of(d, i, home(i).size)
+	moor(now, warn_time)
 
 
 ## 뱃머리 끝의 자리·그림 크기 (AllyBowsData).
@@ -136,85 +76,113 @@ static func tip_at(b: AllyBowsData, i: int, u: float, warn_time: float, size: Ve
 	return b.tip_at(i, u, warn_time, size)
 
 
-## 뱃머리 그림의 크기 (px).
 static func size_of(b: AllyBowsData, i: int, size: Vector2) -> Vector2:
 	return b.size_of(i, size)
 
 
-## 배 i의 그림이 놓이는 틀: 원점 = 뱃머리 끝, x = 뱃머리 쪽 (왼쪽 배는 +x, 오른쪽 배는 거울).
-func frame(i: int, u: float, kick: float) -> Transform2D:
-	u = when(i, u)
-	var out := clampf((u - d.leave.x) / maxf(d.leave.y - d.leave.x, 0.01), 0.0, 1.0)
-	return _stand(i, u, kick).translated(Vector2(d.side[i] * _away[i] * out * out, 0.0))
+## 배 i를 졸병 앞에 그리나 (_sort가 한 때에 한 번 정한다).
+func in_front(i: int) -> bool:
+	if not d.front:
+		return false
+	_sort()
+	return _fronts[i] == 1
 
 
-## 배 i의 진하기: 뒤쪽이 보이는 배와 화면 밖까지 물러날 수 없는 배만 떠나며 옅어진다.
-func shown(i: int, u: float) -> float:
-	if _bare.get(i, false):
-		return 1.0 - smoothstep(0.0, minf(FADE, d.leave.y - d.leave.x), u - _left[i])
-	return 1.0 - _faint[i] * smoothstep(0.35, 1.0, (when(i, u) - d.leave.x) / maxf(d.leave.y - d.leave.x, 0.01))
+## 배마다 앞·아래를 정한다. 아래로 가는 때: 필살 예고 동안, 영웅이나 영웅과 겹친 적장이 배에 걸쳤을 때, 배에 붉은 예고가 걸칠 때.
+func _sort() -> void:
+	if _sorted == [show.u, view]:
+		return
+	_sorted = [show.u, view]
+	var host: Node = show.ev.host
+	var at: Variant = host.player if host else null
+	var hero := _man((at as Node2D).global_position) if is_instance_valid(at) else Rect2()
+	_boxes.clear()
+	_ups.clear()
+	for i in d.count():
+		_boxes.append(picture(i))
+		_fronts[i] = 0 if reds.big or _hero_on(i, HERO) or reds.box_on_red(_boxes[i].intersection(view)) else 1
+	for n in show.get_tree().get_nodes_in_group(Enemy.GROUP):
+		var e := n as Enemy
+		if e == null or e.data == null:
+			continue
+		var lead := e.data.is_boss or CommanderBrain.is_commander(e)
+		var man := SetPieceReds.body_of(e).grow_individual(MAN.x, 0.0, MAN.x, 0.0) if lead else _man(e.global_position)
+		if not _boxes.any(func(b: Rect2) -> bool: return b.intersects(man)) or not lead and _boxes.any(func(b: Rect2) -> bool: return b.has_point(e.global_position)):
+			continue
+		_ups.append([e, man])
+		if man.intersects(hero):  # 영웅 위로 올릴 수는 없다: 배가 내려간다
+			for i in d.count():
+				if _boxes[i].intersects(man):
+					_fronts[i] = 0
 
 
-func _stand(i: int, u: float, kick: float) -> Transform2D:
-	var at_home := home(i)
-	var over := maxf(d.pushed(i, u, warn) - 1.0, 0.0)  # 밀렸다 서는 동안 숙는다
-	var ang := deg_to_rad(d.tilt_deg + d.lean[i] + d.dip_deg * minf(over * 14.0, 1.0) - d.recoil.z * kick)
-	var at := at_home.get_center() + tip_at(d, i, u, warn, at_home.size) + Vector2(d.side[i] * d.recoil.x * kick, 0.0)
-	return Transform2D(0.0, Vector2(-d.side[i], 1.0), 0.0, at) * Transform2D(ang, Vector2.ZERO)
+## 배 i의 그림이 지금 덮는 화면 칸.
+func picture(i: int) -> Rect2:
+	if when(i, show.u) >= d.leave.y or shown(i, show.u) <= 0.0:
+		return Rect2(Vector2(1e7, 1e7), Vector2.ZERO)  # 떠난 배
+	var size := size_at(i)
+	return frame(i, show.u, 0.0) * Rect2(-size * Vector2(1.0, 0.5), size)
 
 
-## 다 들어와 선 배의 몸이 덮는 자리인가 (우리 배 위에 불을 피우지 않게).
-func covers(p: Vector2) -> bool:
-	if _hulls.is_empty() or _homes.size() < d.count() and _hulls_at != view:
-		_hulls.clear()
-		_hulls_at = view
-		for i in d.count():
-			if _left[i] < d.leave.x:
-				continue  # 먼저 떠난 배
-			_hulls.append((frame(i, d.leave.x, 0.0) * Transform2D(0.0, size_at(i), 0.0, Vector2.ZERO)).affine_inverse())
-	for h in _hulls:
-		if _on_hull(h * p):
-			return true
-	return false
+static func _man(at: Vector2) -> Rect2:
+	return Rect2(at.x - MAN.x, at.y - MAN.y, MAN.x * 2.0, MAN.y)
 
 
-## 쏜 뒤 밀린 몫 (1 → 0): 확 밀리고 천천히 돌아온다.
-func kick_of(i: int, u: float) -> float:
-	var kick := 0.0
-	for s: Array in shots:
-		var age: float = u - s[2]
-		if s[0] == i and age >= 0.0 and not late_shot(s):
-			kick = maxf(kick, minf(age / 0.03, 1.0) * pow(maxf(1.0 - age / maxf(d.recoil.y, 0.01), 0.0), 1.6) * minf(s[4], 1.0))
-	return kick
+## 앞에 그린 배에 가리면 안 되는 적을 배 위 층으로 올린다: 적장·우두머리는 늘, 졸병은 발이 배 그림 밖(배 앞)일 때.
+func _raise() -> void:
+	_sort()
+	var now := {}
+	for one: Array in _ups:
+		var e := MetaRef.valid(one[0]) as Enemy
+		if e == null:  # 두 그림 사이에 치워진 적
+			continue
+		var man: Rect2 = one[1]
+		if not range(d.count()).any(func(i: int) -> bool: return _fronts[i] == 1 and _boxes[i].intersects(man)):
+			continue
+		var id := e.get_instance_id()
+		now[id] = true
+		if not _raised.has(id) and e.z_index <= FRONT_Z:
+			_raised[id] = e.z_index
+			e.z_index = FRONT_Z + 1
+	for id: int in _raised.keys():
+		if not now.has(id):
+			_lower(id)
 
 
-## 배가 걷히기 시작한 뒤에 쏠 포인가 (포구 불·연기 없이 포탄만, 닿는 때와 자리는 그대로).
-func late_shot(s: Array) -> bool:
-	return _bare.get(s[0], false) and s[2] > _left[s[0]]
+## 쓰러지기 앞서 제 층으로 (뜬 몸이 올린 층을 제 층으로 기억하지 않게).
+func let_go(e: Enemy) -> void:
+	if _raised.has(e.get_instance_id()):
+		_lower(e.get_instance_id())
 
 
-## 배가 걷힌 뒤의 포탄이 떠나는 자리: 배가 서 있던 포구, 화면 안이면 배가 물러난 쪽 가장자리 밖.
-func _beyond(s: Array) -> Vector2:
-	var key := Vector3(s[0], s[1], s[2])
-	if _starts.has(key):
-		return _starts[key]
-	var at := _stand(s[0], d.leave.x, 0.0) * ((d.guns[s[1] % d.guns.size()] - Vector2(1.0, 0.5)) * size_at(s[0]))
-	if view.grow(CLEAR).has_point(at):
-		at.x = view.end.x + CLEAR if d.side[s[0]] > 0 else view.position.x - CLEAR
-	if show.u >= s[2]:
-		_starts[key] = at
-	return at
+func _lower(id: int) -> void:
+	var e := instance_from_id(id) as Enemy
+	if e and e.z_index == FRONT_Z + 1:
+		e.z_index = _raised[id]
+	_raised.erase(id)
 
 
-## 때 u에 포구 구멍이 있는 자리 (배와 같이 밀린다).
-func muzzle(s: Array, u: float) -> Vector2:
-	if late_shot(s):
-		return _beyond(s)
-	return frame(s[0], u, kick_of(s[0], u)) * ((d.guns[s[1] % d.guns.size()] - Vector2(1.0, 0.5)) * size_at(s[0]))
+## 올려 둔 적을 모두 제 층으로.
+func settle() -> void:
+	for id: int in _raised.keys():
+		_lower(id)
+
+
+## 졸병 앞 층의 그리기: 배 → 먼지 → 흰 연기.
+func paint_front(cv: Node2D) -> void:
+	follow(show.view_now())
+	reds.look()
+	_raise()
+	var was: Node2D = show._cv
+	show._cv = cv
+	ships(true)
+	ground(true)
+	smokes(true)
+	show._cv = was
 
 
 ## 배: 위에 선 배부터 그려 아래 배가 앞에 온다. 배마다 밑에 붙은 그림자 → 몸. 온 배가 그리기 한 번.
-func ships() -> void:
+func ships(front: bool = false) -> void:
 	var u: float = show.u
 	if u >= d.leave.y:
 		return
@@ -222,7 +190,7 @@ func ships() -> void:
 	order.sort_custom(func(a: int, b: int) -> bool: return d.at[a].y < d.at[b].y)
 	_q.open()
 	for i: int in order:
-		if when(i, u) >= d.leave.y:
+		if in_front(i) != front or when(i, u) >= d.leave.y:
 			continue
 		var size := size_at(i)
 		var box := Rect2(-size * Vector2(1.0, 0.5), size)
@@ -235,11 +203,13 @@ func ships() -> void:
 
 
 ## 밑동이 땅을 긁는 먼지: 들어와 멎을 때까지와 빠지기 시작할 때, 닿은 자리에서 배가 가는 쪽으로 낮게.
-func ground() -> void:
+func ground(front: bool = false) -> void:
 	var u: float = show.u
 	var c := d.keel.size()
 	_q.open()
 	for i in d.count():
+		if in_front(i) != front:
+			continue
 		var size := size_at(i)
 		for k in c * 4:
 			var leaving := k >= c * 3
@@ -264,12 +234,12 @@ func _dust(at: Vector2, way: Vector2, size: Vector2, t: float, flip: bool) -> vo
 
 
 ## 흰 포연: 포구에서 앞으로 두 덩이가 부풀며 밀려 나가고, 아래쪽부터 풀려 걷힌다.
-func smokes() -> void:
+func smokes(front: bool = false) -> void:
 	_q.open()
 	for j in shots.size():
 		var s: Array = shots[j]
 		var age: float = show.u - s[2]
-		if age < 0.0 or age > d.smoke_life or late_shot(s):
+		if age < 0.0 or age > d.smoke_life or late_shot(s) or in_front(s[0]) != front:
 			continue
 		var out := float(-d.side[s[0]])
 		var q: float = UNEVEN[(j * 3) % UNEVEN.size()] * s[4]

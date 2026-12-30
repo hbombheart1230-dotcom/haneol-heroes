@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/live3d/yodong_rider_horse/model.scn" id="1_model"]
+[ext_resource type="Texture2D" path="res://assets/live3d/yodong_rider_horse/ghost_horse_albedo.png" id="2_horse"]
+
+[sub_resource type="StandardMaterial3D" id="Horse_mat"]
+cull_mode = 2
+albedo_texture = ExtResource("2_horse")
+
+[node name="Ghost" instance=ExtResource("1_model")]
+
+[node name="Horse" parent="Armature/Skeleton3D" index="1"]
+surface_material_override/0 = SubResource("Horse_mat")

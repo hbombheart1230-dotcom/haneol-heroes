@@ -128,7 +128,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	var line := []
 	_strip(ctx, a, b, line)  # 길을 따라 먹 번짐 띠
 	var steps := maxi(roundi(a.distance_to(b) / width), 1)
-	var fin := {"stopped": false, "shook": false, "hit": {}}  # 웅덩이 여럿이 같은 순간 지면: 멈춤·흔들림 한 번, 적마다 마무리 한 번
+	var fin := {"stopped": false, "shook": false, "hit": {}, "tip": b}  # 웅덩이 여럿이 같은 순간 지면: 멈춤·흔들림 한 번, 적마다 마무리 한 번
 	var wet: Array[DamageZone] = []  # 지금 짙은 번짐 (거듭 번지면 걷는다)
 	for i in steps + 1:  # 길을 따라 먹 웅덩이 여러 개
 		var z := _pool(ctx, damage)
@@ -188,7 +188,7 @@ func _finale(z: DamageZone, ctx: SkillContext, fin: Dictionary) -> int:
 			if ctx.hit(en, finale_damage, false):
 				n += 1
 	if finale_vfx:
-		Feedback.vfx_burst(finale_vfx, at, Vector2.ZERO, look(), z.cur_radius())
+		_ring(finale_vfx, at, fin.get("tip", Vector2.INF), Vector2.ZERO, z.cur_radius())
 	if n > 0 and not bool(fin["stopped"]) and finale_stop > 0.0:  # 실제로 맞힌 웅덩이에서 한 번 (검토: 빈 꼬리 웅덩이가 먼저 써 버리던 것)
 		fin["stopped"] = true
 		ctx.hit_stop(finale_stop)
@@ -227,24 +227,35 @@ func rebloom_waves(ctx: SkillContext, a: Vector2, b: Vector2, steps: int, wet: A
 	return rebloom
 
 
+## 먹 꽃 그림 하나. 붓길이 있으면 길 끝 tip을 넘어가는 꽃은 방울만 튄다: 29에서는 영웅 발밑의 짙은 먹 위에 피던 꽃이, 뻗은 붓끝에서는 빈 고리로 남아 톱니바퀴 같았다 (38). 끝은 붓길이 갈라지며 마른다.
+func _ring(d: SkillVfxData, at: Vector2, tip: Vector2, dir: Vector2, r: float) -> void:
+	if shows_ring(at, tip, r):
+		Feedback.vfx_burst(d, at, dir, look(), r)
+	elif Feedback.instance and Feedback.instance.skill_vfx:
+		Feedback.instance.skill_vfx.burst(d, at, dir, look())
+
+
+func shows_ring(at: Vector2, tip: Vector2, r: float) -> bool:
+	return wide_cards() == 0 or at.distance_to(tip) >= r
+
+
 ## 길 a→b를 따라 먹 꽃이 차례로 번진다 (꼬리에서 머리로), 끝에서 크게. 반환: 예약한 그림 수 (시험).
 func blooms(ctx: SkillContext, a: Vector2, b: Vector2) -> int:
 	if bloom_vfx == null or ctx.player == null or not ctx.player.is_inside_tree():
 		return 0
 	var host: Node = ctx.player.get_parent()  # 판 동안 남는 무대 (틱 시계: 멈춤·느려짐과 같이)
 	var n := maxi(bloom_count, 1)
-	var lv := look()
 	var fit := width * path_bloom if wide_cards() > 0 else 0.0  # 붓길 위에서는 길만 하게
 	for i in n:
 		var at := a.lerp(b, (i + 0.5) / n)
 		var k := i
 		TickDelay.after(host, bloom_gap * i, func() -> void:
-			Feedback.vfx_burst(bloom_vfx, at, b - a, lv, fit)
+			_ring(bloom_vfx, at, b, b - a, fit)
 			if bloom_sfx != &"" and Feedback.instance:
 				Feedback.instance.play(bloom_sfx, 0.0, 1.0 + 0.06 * k))
 	if end_bloom_vfx:
 		TickDelay.after(host, bloom_gap * n, func() -> void:
-			Feedback.vfx_burst(end_bloom_vfx, b, b - a, lv, fit)
+			_ring(end_bloom_vfx, b, b, b - a, fit)
 			Feedback.shake(end_bloom_shake)
 			if end_bloom_sfx != &"" and Feedback.instance:
 				Feedback.instance.play(end_bloom_sfx, 0.0))

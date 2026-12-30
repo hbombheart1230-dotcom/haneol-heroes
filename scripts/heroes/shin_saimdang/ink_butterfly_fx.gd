@@ -19,6 +19,7 @@ const COLS := 6
 const POOL := 135.0     ## 번진 먹의 옆 폭 px
 const WET: Array[Color] = [Color(0.13, 0.06, 0.19), Color(0.17, 0.09, 0.25), Color(0.25, 0.16, 0.34), Color(0.1, 0.05, 0.15)]    ## 땅의 먹 [밑동, 가운데, 끝, 고인 가장자리]
 const DRY: Array[Color] = [Color(0.2, 0.09, 0.32), Color(0.82, 0.66, 0.98), Color(0.15, 0.06, 0.24), Color(0.13, 0.05, 0.2)]  ## 날개: 짙은 밑동, 맑은 보라, 먹으로 두른 끝
+const TRIM := Color(0.93, 0.88, 0.84, 0.95)  ## 날개 가장자리의 가는 한지빛 (노량 바닥에 묻히지 않게, 38)
 const HERO := Rect2(0, -64, 46, 82)  ## 영웅 몸 [가운데, 반 크기]
 const NAMES: Array[StringName] = [&"deep", &"mid", &"paper", &"pool"]
 const MARK := 0.3
@@ -119,6 +120,7 @@ func _process(delta: float) -> void:
 	var k := smoothstep(SHUT * 0.7, LIFT, _t)  # 접힌 먹에 빛깔이 돈다
 	for i in NAMES.size():
 		_mat.set_shader_parameter(NAMES[i], WET[i].lerp(DRY[i], k))
+	_mat.set_shader_parameter(&"trim", Color(TRIM, TRIM.a * smoothstep(SHUT * 0.2, SHUT * 0.8, _t)))  # 접혀 서는 어두운 먹일 때부터
 	for c: Node2D in [self, _shade, _ink, _wing, _body, _cut]:
 		c.queue_redraw()
 

@@ -15,7 +15,7 @@ const KEEP := 16
 const FORGET := 1.0
 
 ## 지금 차례 밖에서 쏘는 적 (긴 내닫기 끝 노림, GrowthCounters가 그 줄에서만 건다).
-static var free: Enemy = null
+static var landing: Enemy = null  # 이름이 free면 밖에서 읽을 때 Object.free가 잡힌다
 static var _serial := 0
 static var _at := -INF
 static var _dir := Vector2.ZERO
@@ -27,7 +27,7 @@ static var _waits := {}  # 적 번호 → [기다리기 시작한 시각, 마지
 static func reset() -> void:
 	_sizes = {}
 	_waits = {}
-	free = null
+	landing = null
 	_at = -INF
 	_dir = Vector2.ZERO
 	_count = 0
@@ -36,7 +36,7 @@ static func reset() -> void:
 ## 이 차례를 받는 적: 어려움부터, 대형에 들지 않은 쏘는 졸병. 정예·대장·큰 몸, 일제 사격(volley), 북 박자에 쏘는 적은 제 규칙대로.
 static func takes(e: Enemy, d: TellTurnData) -> bool:
 	return e.difficulty_mode >= d.shot_from and e.formation == null and e.attack.is_shoot() and not e.attack.data.volley \
-			and not e.attack.beat_hold.is_valid() and e != free and not CommanderSpacing.is_big(e)
+			and not e.attack.beat_hold.is_valid() and e != landing and not CommanderSpacing.is_big(e)
 
 
 ## 지금 쏘아도 되나: OPEN 새 묶음을 연다 · JOIN 막 뜬 묶음에 든다 · HOLD 다음 묶음까지 기다린다.

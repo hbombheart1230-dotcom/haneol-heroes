@@ -117,7 +117,7 @@ func header() -> PackedStringArray:
 	var view := DisplayServer.window_get_size()
 	return PackedStringArray([
 		"hero=%s stage=%s difficulty=%d result=%s" % [hero.id if hero else &"-",
-			rc.stage.id if rc and rc.stage else &"-", rc.difficulty_level if rc else -1, result],
+			rc.stage.id if rc and rc.stage else &"-", rc.difficulty_level if rc else -1, result] + RunKind.text(_main),
 		BuildStamp.text(),
 		"device=%s os=%s refresh=%.0f window=%dx%d slow_ms=%.0f" % [OS.get_model_name(), OS.get_name(),
 			DisplayServer.screen_get_refresh_rate(), view.x, view.y, book.slow_ms],

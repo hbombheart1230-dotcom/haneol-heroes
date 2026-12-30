@@ -23,7 +23,7 @@ extends Resource
 @export var wide_view: float = 1.6
 ## 늘 이만큼 넓은 칸 (12-29 명량 쌍칼 검객: 치켜든 칼이 칸 위에서 잘림). 크기·가운데는 그대로, 그리는 픽셀만 제곱으로 는다. 1 = 예전 그대로.
 @export var room: float = 1.0
-## 적: 날아가는 동작(fly) 동안 카메라를 위로 옮기는 몫 (FlyCell, 원래 칸 높이의 절반 = 1). 0 = 안 옮김.
+## 적: 날아가는 동작(fly) 동안 카메라를 위로 옮기는 몫 (FlyCell, 원래 칸 높이의 절반 = 1). 0 = 안 옮김, 빼기 = 아래로 (무릎이 꺾여 칸 아래로 나가는 몸).
 @export var fly_raise: float = 0.0
 ## 영웅: 굽히거나 누운 몸이 펴진 뒤 이만큼(초) 넓은 채로 둔다 (잇달아 맞을 때 화면 크기를 바꾸는 횟수를 줄임, PlayerView3D).
 @export var wide_hold: float = 2.0

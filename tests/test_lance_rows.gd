@@ -10,8 +10,8 @@ func _lance() -> BladeStormSkill:
 	s.look.crescent = s.look.crescent.duplicate() as YiCrescentData
 	s.look.crescent.tex_stroke = false
 	s.line_k = 1
-	s.cone_deg *= 0.29
-	s.radius += 100.0
+	s.cone_deg *= 0.38
+	s.radius += 140.0
 	return s
 
 

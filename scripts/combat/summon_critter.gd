@@ -1,9 +1,9 @@
 class_name SummonCritter
 extends Node2D
 ## 내 편 소환물 (사임당 풀벌레): 가까운 적에게 날아가 닿으면 hit_interval초마다 피해. bites번 물면 사라진다 (lifetime은 물 적이 없을 때의 안전 상한).
-## 그림 속 생물처럼 먹선으로 그린다 (나비·방아깨비).
+## 그림 속 생물처럼 먹선으로 그린다 (나비).
 
-enum Kind { BUTTERFLY, GRASSHOPPER }
+enum Kind { BUTTERFLY }
 
 var ctx: SkillContext
 var kind: Kind = Kind.BUTTERFLY
@@ -41,6 +41,8 @@ var shy := false  ## 켜면 우두머리급은 다른 적이 없을 때만 고�
 var troops_first := false  ## 켜면 둘레에 졸병이 있는 동안 졸병만 고르고, 없을 때만 모으기 규칙대로 센 적에게 간다 (번지는 나비: 쓸어버리기)
 var scattered := false  ## 우두머리가 털어 내 졸병에게 흩어진 벌레 (shaken)
 var pile_bites := 0  ## 모인 힘으로 세는 입 (0이면 bites): 많이 패의 입은 작은 나비가 물지만 큰 나비 세기에는 그대로 든다
+var mates: Array[SummonCritter] = []  ## 그림만: 이 벌레의 입을 나눠 무는 짝나비들과 지금까지의 차례 (CritterMate)
+var turns := 0
 var _sit := Vector2.ZERO
 var _push := Vector2.ZERO  ## 그림만: 영웅 몸을 비킨 만큼 (CritterLook.step)
 var _seat := Vector3.ZERO
@@ -118,6 +120,7 @@ func swatted() -> void:
 		return
 	if swat_vfx:
 		Feedback.vfx_burst(swat_vfx, global_position)
+	CritterMate.throw_off(self)
 	queue_free()
 
 

@@ -12,13 +12,13 @@ const UP := &"fly_cell_up"
 ## EnemySprite3D.sync 뒤에 (지금 튼 동작을 보고). 옮길 값이 없는 적은 바로 나간다.
 static func tick(e: Enemy) -> void:
 	var rig := EnemySprite3D.rig_of(e)
-	if rig == null or (rig.data as Live3DHeroData).fly_raise <= 0.0:
+	if rig == null or (rig.data as Live3DHeroData).fly_raise == 0.0:
 		return
 	if rig.body_anim() == KEY:
 		fit(e, rig, 1.0)
 	elif e.has_meta(UP):  # 다음 동작으로 섞여 내려오는 동안 같은 빠르기로 따라 내려온다 (바로 바뀌면 바로)
 		var sec: float = rig.blend_sec()
-		fit(e, rig, float(e.get_meta(UP)) - e.get_physics_process_delta_time() / sec if sec > 0.0 else 0.0)
+		fit(e, rig, float(e.get_meta(UP)) - EnemySpriteFrame.dt_of(e) / sec if sec > 0.0 else 0.0)
 
 
 ## 바로 제자리로 (나는 채 쓰러져 EnemyDeathPose가 이어받기 전에도).

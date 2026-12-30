@@ -22,9 +22,12 @@ static func chase(e: Enemy, neighbors: Array) -> Vector2:
 	var pair := BossEscortWalk.velocity_of(e)  # 호위: 대장 곁으로 걸어와 섬 · 대장: 비켜선 자리에 섬
 	if pair != Vector2.INF:
 		return pair
+	var march := ShieldMarch.velocity_of(e)  # 방패 무리: 앞장선 방패병과 뒤에 숨은 졸병·활
+	if march != Vector2.INF:
+		return march
 	if e.formation:  # 대형 구성원: 자기 자리로 (줄 유지는 FormationBrain)
 		return e.formation.steer(e)
-	var gallop := GallopRun.velocity_of(e)  # 기마 돌진 지나가기 (둘레 돌기 대신)
+	var gallop := GallopRun.velocity_of(e)  # 졸병 기마: 달려와 서고, 노려보다 돌진 (37)
 	if gallop != Vector2.INF:
 		return gallop
 	var to_target := e.target.global_position - e.global_position
@@ -82,7 +85,7 @@ static func sense(e: Enemy) -> void:
 	var t := MetaRef.valid(e.target) as Player  # 풀숲에 속아 헛자리를 쫓는 적은 무리에서 빠져 저 혼자 간다 (GrassHide)
 	var sp := e.get_parent() as EnemySpawner
 	# 막 맞아서 못 치는 것으로 치는 것은 들어온 졸병만: 줄에서 쏘이는 무리는 도리어 들어온다 (먼 데서 쏘는 세종, 4군)
-	if e.attack and t and b.in_squad() and b.sweep_left <= 0.0 and not (b.ready_in <= b.squads.lead and FarAnswers.rushing(e)):  # 휩쓸고 지나가거나, 먼 데서 맞고 내닫는 적은 제 길로
+	if e.attack and t and not ShieldMarch.bound(e) and b.in_squad() and b.sweep_left <= 0.0 and not (b.ready_in <= b.squads.lead and FarAnswers.rushing(e)):  # 휩쓸고 지나가거나, 먼 데서 맞고 내닫는 적은 제 길로
 		if GruntSquads.quiet_for(EnemyAttack.now_sec()) > 0.5 and (TellUnderUi.banner_holding() or SetPieceHush.holding() or BossHush.holds(e)):  # 조용할 때만 묻는다 (싸게)
 			GruntSquads.hush(EnemyAttack.now_sec())
 		GruntSquads.report(b.id, b.squads, EnemyAttack.now_sec(), t.global_position, t.walk_area,
@@ -143,7 +146,10 @@ static func busy(e: Enemy) -> Vector2:
 	var back := BossCage.back_off(e)  # 방패 우리: 제 우리에 들지 않게 예고 앞머리에 뒤로 물러섬 (29)
 	if back != Vector2.ZERO:
 		return back
-	var gallop := GallopRun.busy_velocity(e)  # 기마: 예고 동안 통로로 모아 달림, 돌진 뒤 넘쳐 나감
+	var ride := RiderStance.busy_velocity(e) if e.data and e.data.stance else Vector2.INF  # 기마 중장: 돌진 예고는 제자리에서, 달린 뒤 버티고 돌아선다 (37)
+	if ride != Vector2.INF:
+		return ride
+	var gallop := GallopRun.busy_velocity(e)  # 졸병 기마: 같은 짜임
 	if gallop != Vector2.INF:
 		return gallop
 	if a and a.state == EnemyAttack.State.WINDUP and a.slam_leap and a.windup_left() <= Enemy.AI.slam_leap_time:

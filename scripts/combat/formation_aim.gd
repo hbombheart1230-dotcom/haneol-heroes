@@ -25,6 +25,7 @@ static func all(b: FormationBrain, player: Player) -> void:
 	while true:
 		for e: Enemy in now:
 			if is_instance_valid(e) and e.attack.begin_windup(e.global_position, player):
+				LateStop.settle(e)  # 지옥에서 늦게 치는 정예: 바닥·멎음이 보이게 (여긴 on_windup을 안 지난다)
 				b._aiming.append(e)
 		if not b._aiming.is_empty() or not b.volley.pending():
 			break
@@ -35,7 +36,7 @@ static func all(b: FormationBrain, player: Player) -> void:
 			b.cycle.aim_done()
 		return
 	b.aimed_at = EnemyAttack.now_sec()
-	EnemyActions.play_sfx((MetaRef.valid(b._aiming[0]) as Enemy).attack.data, true)  # 예고 소리는 한 번 (여럿이 겹치지 않게)
+	EnemyActions.play_windup((MetaRef.valid(b._aiming[0]) as Enemy).attack)  # 예고 소리는 한 번 (여럿이 겹치지 않게)
 	_group_sfx(b)
 	b.aimed.emit(b._aiming)
 
@@ -46,13 +47,14 @@ static func together(b: FormationBrain, player: Player) -> bool:
 		return false
 	for e: Enemy in b.alive():
 		if b.why_not(e) == "" and e.attack.begin_windup(e.global_position, player):
+			LateStop.settle(e)
 			b._aiming.append(e)
 	if b._aiming.is_empty():
 		return false
 	b.together = true
 	b.cycle.aim_now()
 	b.aimed_at = EnemyAttack.now_sec()
-	EnemyActions.play_sfx((MetaRef.valid(b._aiming[0]) as Enemy).attack.data, true)
+	EnemyActions.play_windup((MetaRef.valid(b._aiming[0]) as Enemy).attack)
 	b.aimed.emit(b._aiming)
 	return true
 
@@ -65,12 +67,13 @@ static func late(b: FormationBrain, list: Array, player: Player) -> void:
 	var started: Array = []
 	for e: Enemy in list:
 		if e.formation == b and not e.health.is_dead() and b.why_not(e) == "" and e.attack.begin_windup(e.global_position, player):
+			LateStop.settle(e)
 			started.append(e)
 	if started.is_empty():
 		return
 	b._aiming.append_array(started)
 	b.aimed_at = EnemyAttack.now_sec()  # 다른 대형은 이 무리 겨눔에서도 volley_gap을 띄운다
-	EnemyActions.play_sfx((MetaRef.valid(started[0]) as Enemy).attack.data, true)  # 방금 겨눈 적 (begin_windup 통과)
+	EnemyActions.play_windup((MetaRef.valid(started[0]) as Enemy).attack)  # 방금 겨눈 적 (begin_windup 통과)
 	_group_sfx(b)
 	b.aimed.emit(started)
 
