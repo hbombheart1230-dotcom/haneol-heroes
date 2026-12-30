@@ -216,6 +216,11 @@ func test_a_jar_on_the_slab_is_found_and_gone_when_broken() -> void:
 	ground._dress(0)
 	ground.pass_under(GroundThings.pictures(main))
 	assert_int(ground._over.size()).is_equal(1)  # 금도 그 단지 밑으로 지난다
+	var fx := Node2D.new()
+	main.add_child(fx)
+	add_child(main)
+	var plain := GwQuakeGround.stamp(fx, center, 270.0, 1.0, 0)  # 짝패 없는 보통 정복자도
+	assert_int(plain._over.size()).is_equal(1)
 	var box: Vector4 = ground.material.get_shader_parameter("over_box")[0]
 	var r := (GroundThings.pictures(main)[0][1] as Rect2)
 	assert_vector(Vector2(box.x, box.y) + center).is_equal_approx(r.position, Vector2.ONE * 0.01)
