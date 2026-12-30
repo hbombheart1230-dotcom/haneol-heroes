@@ -141,6 +141,35 @@ func test_boss_falling_after_the_hero_saves_no_win() -> void:
 	await _drop(main)
 
 
+## 대장이 쓰러질 때 늦은 회피가 죽는 한 대를 쥐고 있으면 이김을 아직 적지 않는다: 피하면 그때 적고, 못 피하면 진 판 (12-30).
+func test_win_waits_for_a_held_fatal_blow() -> void:
+	for dodged: bool in [true, false]:
+		var t := [100.0]
+		LateDodge.clock = func() -> Array: return [t[0], 1.0 / 60.0]
+		var main: Node = await _open_main()
+		main.state.elapsed = 90.0
+		var p := main.player as Player
+		p.late.offer = EnemyAttack.new(load("res://data/enemies/chaser.tres").attack, 0.0)
+		assert_bool(p.late.begin(p, 99999)).is_true()
+		p.late.offer = null
+		var boss: Enemy = (main.get_node("EnemySpawner") as EnemySpawner).spawn_boss()
+		boss.health.kill()
+		assert_bool(WinHold.held(main)).is_false()
+		assert_bool(_on_disk().has(STAGE)).is_false()
+		if dodged:
+			p.late.undo(p)
+			assert_bool(WinHold.held(main)).is_true()
+			assert_bool(_on_disk().has(STAGE)).is_true()
+		else:
+			t[0] += 5.0
+			p.late.tick(p)
+			assert_bool(p.is_dead()).is_true()
+			assert_bool(WinHold.held(main)).is_false()
+			assert_bool(_on_disk().has(STAGE)).is_false()
+		LateDodge.clock = Callable()
+		await _drop(main)
+
+
 ## 끝내 답하지 않는 창구.
 class SilentBackend extends PurchaseBackend:
 	var starts := 0

@@ -8,6 +8,7 @@ const STAGES := ["hansan_1592", "noryang_1598", "manchuria_395", "myeongnyang_15
 
 var _big: BigCrowdTally
 var _cover: BossCoverTally  # 대장이 있는 동안 덮인 까닭
+var _wall: WallTally  # 방패 벽이 다가오는 빠르기 (12-30)
 var _diff := "normal"
 
 
@@ -43,9 +44,11 @@ func _names(env: String, fallback: Array) -> Array:
 func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 	_big = null
 	_cover = null
+	_wall = WallTally.new()
 	var r: Dictionary = await super(st, hero_path, s, miss)
 	if _cover:
 		_cover.finish("%s/%s/%s %s" % [_stage, hero_path.get_file().get_basename(), plan().get("difficulty", "normal"), r["result"]], s)
+	print(_wall.pace_line("%s/%s seed %d" % [_stage, _diff, s]))
 	if _big:
 		_big.finish("%s/%s/%s %s" % [_stage, hero_path.get_file().get_basename(), plan().get("difficulty", "normal"), r["result"]], s)
 	return r
@@ -55,4 +58,5 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 	if _big == null:
 		_big = BigCrowdTally.begin(self, bot.player)
 		_cover = BossCoverTally.begin(self, bot.player)
+	_wall.tick(bot.player)
 	super(m, bot, zh, tally, tap, miss, r)

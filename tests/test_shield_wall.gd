@@ -99,6 +99,33 @@ func test_it_pushes_on_until_it_reaches_the_hero() -> void:
 	assert_bool(ShieldMarch.bound(g[3])).is_false()  # 졸병은 벽 뒤에 갇혀 있지 않는다
 
 
+## 게임에서는 나무 차례로 돈다 (앞 방패가 늘 맨 뒤, ShieldWall._stack): 그래도 벽은 밀고 오고 영웅 쪽으로 돈다 (12-30: 0초만 흘러 멈춰 있었다).
+func test_it_walks_and_turns_when_the_lead_shield_ticks_last() -> void:
+	var g := _crew(4)
+	_tree_step(2.6)
+	var b := _wall(g)
+	for s: Enemy in b.shields.slice(1):
+		assert_int(s.get_index()).is_less(b.shields[0].get_index())
+	var from := b.at.length()
+	var turned := b.front
+	hero.global_position = Vector2(300, 0)
+	_tree_step(1.0)
+	assert_float(rad_to_deg(absf(turned.angle_to(b.front)))).is_greater(5.0)
+	hero.global_position = Vector2.ZERO
+	_tree_step(11.0)
+	assert_float(from).is_greater(350.0)
+	assert_float(b.at.length()).is_less(200.0)
+	assert_int(b.shields.size()).is_equal(4)
+
+
+func _tree_step(secs: float) -> void:
+	for i in int(secs / DT):
+		now += DT
+		for e in sp.get_children():
+			if e is Enemy and not (e as Enemy).health.is_dead():
+				(e as Enemy)._physics_process(DT)
+
+
 ## 첫 무리로 나오는 방패병은 영웅의 위나 아래 한쪽에 나란히 모여 나온다. 졸병과 막힌 자리는 뽑은 자리 그대로.
 func test_the_shields_of_a_wave_rise_side_by_side() -> void:
 	var d := load("res://data/enemies/%s.tres" % ID) as EnemyData

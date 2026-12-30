@@ -9,6 +9,7 @@ const SLOTS := [SkillCaster.Slot.TAP, SkillCaster.Slot.DASH, SkillCaster.Slot.CH
 var t := 0
 var open: Array[Dictionary] = []
 var done: PackedStringArray = []
+var pace := {}  # 벽 → [나아가는 중(MARCH)인 초, 그동안 줄 가운데가 간 px, 앞 틱의 가운데, 방패 수] (12-30: 벽이 정말 다가오나)
 
 
 func tick(p: Player) -> void:
@@ -18,6 +19,7 @@ func tick(p: Player) -> void:
 	var c := p.get_node("SkillCaster") as SkillCaster
 	var ready := SLOTS.filter(func(s: int) -> bool: return c.is_ready(s)).size()
 	for b: ShieldBand in ShieldBand.of.values():
+		_pace(b)
 		if b.wall and not b.shields.is_empty() and not open.any(func(w: Dictionary) -> bool: return w.b == b) and _far(b, p) < NEAR:
 			open.append({"b": b, "crew": b.shields.duplicate(), "at": t, "near": 0, "empty": 0, "ready": ready, "passed": -1.0})
 	for w: Dictionary in open.duplicate():
@@ -29,6 +31,28 @@ func tick(p: Player) -> void:
 		w.empty += int(ready == 0)
 		if w.passed < 0.0 and (p.global_position - b.at).dot(b.front) < -20.0:
 			w.passed = (t - int(w.at)) / 60.0
+
+
+func _pace(b: ShieldBand) -> void:
+	if not b.wall or b.shields.is_empty():
+		return
+	if not pace.has(b):
+		pace[b] = [0.0, 0.0, b.at, b.shields.size()]
+	var w: Array = pace[b]
+	if b.phase == ShieldMarch.Phase.MARCH:
+		w[0] += 1.0 / 60.0
+		w[1] += b.at.distance_to(w[2])
+	w[2] = b.at
+	w[3] = maxi(w[3], b.shields.size())
+
+
+## 벽마다: 방패 수/나아가는 중인 초/간 px/초마다 px.
+func pace_line(label: String) -> String:
+	var out: PackedStringArray = []
+	for w: Array in pace.values():
+		if w[0] > 0.2:
+			out.append("%d/%.1f/%.0f/%.0f" % [w[3], w[0], w[1], w[1] / w[0]])
+	return "[wall-pace] %s | %s" % [label, " ".join(out)]
 
 
 static func _broken(s: Variant) -> bool:
