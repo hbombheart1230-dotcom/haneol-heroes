@@ -49,7 +49,7 @@ static func begin(e: Enemy) -> bool:
 	p._rest_ms = int(rest * 1000.0)
 	p._fall_ms = maxi(int((hold - rest) * 1000.0), 1)
 	p._fade_ms = maxi(int(e.data.death_fade * 1000.0), 1)
-	p._dir = _dir_of(e)
+	p._dir = fall_dir(e)
 	e.set_meta(META, p)
 	e.add_child(p)
 	p._still(e)
@@ -138,6 +138,16 @@ func _apply(fall: float, fade: float) -> void:
 		enemy.sprite.frame = mini(int(fall * n), n - 1)
 	if enemy.sprite:
 		enemy.sprite.modulate.a = 1.0 - fade
+
+
+## 쓰러지는 그림의 방향 번호. 날던 몸은 보이던 줄 그대로: 날아가는 그림은 앞뒤가 반대로 구워져 있어
+## (SpriteSheetSet.row_shifts를 안 받음) 바로 선 죽는 그림으로 바뀌면 공중에서 휙 돈다.
+static func fall_dir(e: Enemy) -> int:
+	var dir := _dir_of(e)
+	var s := e.data.sprite_sheet
+	if e.sprite == null or s == null or not s.has_anim(ANIM) or not String(e.sprite.animation).begins_with("fly_"):
+		return dir
+	return posmod(s.row(s.anim_names.find("fly"), dir) - s.row(s.anim_names.find(ANIM), 0), s.directions)
 
 
 ## 지금 보는 방향 번호 (애니메이션 이름 끝 "_<번호>").
