@@ -182,3 +182,18 @@ func test_the_last_blow_is_known_to_the_pillar_of_the_form_only() -> void:
 		assert_float(p.stand).is_equal_approx(last + StandBoltFx.TAIL + (StandBoltFx.LAST_HOLD if form else 0.0), 0.001)
 		p.free()
 		await _frames(150)
+
+
+## 변형의 큰 벼락 (39): 기둥·솟는 빛·큰 불꽃은 몸 뒤 겹에, 작은 불꽃 하나만 몸 위에. 그 밖의 큰 벼락은 예전 겹 그대로.
+func test_the_big_bolt_of_a_form_stands_behind_the_foe() -> void:
+	for behind: bool in [true, false]:
+		var s := GwStorm.new()
+		add_child(auto_free(s))
+		s.set_process(false)
+		s.fall(Vector2.ZERO, 0.0, true, false, 3, 1.0, 0.1, 0.0, behind)
+		s.land_big(Vector2.ZERO, 100.0, false, false, behind)
+		assert_int(s._big.live() + s._shafts.live() + s._burst.live()).is_equal(0 if behind else 3)
+		assert_int(s._sparks.live()).is_equal(1 if behind else 3)
+		assert_int(s._behind.values().reduce(func(n: int, l: GwStormLayer) -> int: return n + l.live(), 0)).is_equal(6 if behind else 0)
+		for l: GwStormLayer in s._behind.values():
+			assert_object(l.get_parent()).is_same(s._under)
