@@ -125,3 +125,50 @@ func test_no_freeze_when_already_paused_or_in_sim() -> void:
 	assert_bool(FrenzyFreeze.sim_clock()).is_true()
 	GameTime.clock = Callable()
 	assert_bool(get_tree().paused).is_false()
+
+
+## 멈춘 동안 들불은 다시 그려지지 않는다: 멈추기 직전에 대장 쪽 화면까지 그려 두고, 풀리면 제 화면만 그린다 (39, 옛 화면 끝에서 불자리가 곧게 잘려 보였다).
+func test_fire_is_drawn_ahead_to_where_the_camera_goes() -> void:
+	var e := _boss()
+	cam.global_position = Vector2.ZERO
+	cam.make_current()
+	cam.reset_smoothing()
+	await get_tree().process_frame
+	var hz: StageHazards = auto_free(StageHazards.new())
+	add_child(hz)
+	var d := (load("res://data/stages/hazards/manchuria_fire.tres") as FireData).duplicate() as FireData
+	var side := hz.view_rect().end.x + 160.0  # 불자리 가운데가 지금 화면 오른쪽 끝에서 두 칸 밖
+	d.patches = PackedVector3Array([Vector3(side, 0.0, 200.0)])
+	var list: Array[StageHazardData] = [d]
+	hz.setup(list)
+	var fire := hz.get_child(0) as GrassFire
+	fire.grid.ignite(Vector2(side, 0.0), 300.0)
+	fire.queue_redraw()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_int(_unlit(fire)).is_greater(0)  # 지금 화면에서는 먼 쪽 칸이 안 그려져 있다
+	e.global_position = Vector2(side, 0.0)
+	var whole := hz.view_rect()
+	cam.set_meta(&"base_zoom", cam.zoom)
+	cam.zoom *= 1.3  # 정예 마무리로 당겨진 화면에서 걸려도
+	var f := FrenzyFreeze.begin(e, _short(), self, cam)
+	assert_object(f).is_not_null()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_bool(get_tree().paused).is_true()
+	assert_int(_unlit(fire)).is_equal(0)
+	assert_bool(fire._seen().encloses(whole)).is_true()  # 돌아올 원래 화면까지
+	f.finish()
+	assert_bool(fire._seen().has_point(Vector2(side + 200.0, 0.0))).is_true()
+	for i in 3:
+		await get_tree().physics_frame
+	assert_bool(fire._seen().has_point(Vector2(side + 200.0, 0.0))).is_false()  # 풀리면 제 화면만
+
+
+## 타는데 불길이 안 선 칸 수.
+func _unlit(fire: GrassFire) -> int:
+	var n := 0
+	for i in fire.grid.size():
+		if fire.grid.state[i] == FireGrid.State.BURNING and fire.view.heat[i * FireView.TUFTS] < 0.0:
+			n += 1
+	return n
