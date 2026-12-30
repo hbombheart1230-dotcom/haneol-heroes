@@ -157,6 +157,26 @@ func test_the_dot_is_loose_then_snaps_and_settles() -> void:
 	assert_float(LockCue.dot_scale(1.0)).is_equal(1.0)
 
 
+## 12-30 '올챙이 알 같은 동그라미': 뛰는 몸은 과녁 표시 없이 땅 그림자 하나 — 따라오는 동안 작고 옅게, 굳으면 바로 짙어지고 떨어질수록 커진다.
+func test_the_hell_jump_shadow_darkens_at_the_lock_and_grows_to_the_ground() -> void:
+	var follow := EnemyLeap.hell_shadow(-1.0, 0.0, 1.0)
+	var locked := EnemyLeap.hell_shadow(LockCue.SNAP * 0.5, 0.2, 1.0)
+	var land := EnemyLeap.hell_shadow(0.4, 1.0, 0.0)
+	assert_float(locked.y).is_greater(follow.y * 2.0)
+	assert_float(locked.x).is_greater(follow.x * 1.4)
+	assert_float(land.x).is_greater(locked.x * 1.2)
+	assert_float(land.y).is_equal(locked.y)
+
+
+func test_the_aim_mark_has_no_disc_dot_or_ring_and_jumps_skip_it() -> void:
+	var src := FileAccess.get_file_as_string("res://scripts/combat/enemy_art.gd")
+	var mark := src.substr(src.find("static func _slam_mark("))
+	mark = mark.substr(0, mark.find("\n\n\n"))
+	for bad: String in ["wash(", "DOT", "ring(", "stain("]:
+		assert_bool(mark.contains(bad)).override_failure_message(bad).is_false()
+	assert_int(src.find("if EnemyLeap.jumping(e):")).is_between(1, src.find("_slam_mark(c, e.to_local"))
+
+
 func test_the_dot_stands_where_it_will_hit() -> void:
 	var e := _enemy(2, _leap())
 	e.attack.target_point = Vector2(70, 30)

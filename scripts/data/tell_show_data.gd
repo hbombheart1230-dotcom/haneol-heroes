@@ -53,9 +53,11 @@ const RINGED := &"tell_ringed"
 ## ③ 맞기 직전 번쩍·떨림을 더 일찍(초)·세게(px) — 지금은 0.15초·3px.
 @export var flash_time: float = 0.32
 @export var shake_px: float = 5.5
-## ④ 영웅 자리에 떨어지는 공격(SLAM)은 큰 원 대신 떨어질 자리에 작은 표시 (반지름 px, 먹 점 + 한지 테).
+## ④ 영웅 자리에 떨어지는 공격(SLAM)은 큰 원 대신 떨어질 자리에 작은 표시 (반지름 px, 조여드는 붓 획 넷 — 획 길이·굵기는 반지름 배수).
 @export var slam_mark: bool = true
 @export var slam_mark_radius: float = 14.0
+@export var slam_mark_stroke: float = 0.95
+@export var slam_mark_thick: float = 0.6
 ## 치기 직전 호박빛 (12-25, 세 난이도 같은 색·때는 저마다): 처음 이만큼(초)은 몸 전체가 튀고, 그 뒤엔 실루엣 테만 남는다.
 @export var strike_pop: float = 0.08
 

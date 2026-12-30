@@ -231,7 +231,33 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
+## 바닥 예고 없는 판(지옥)의 뛰기 그림자 [크기 몫, 진하기] (순수): since = 굳은 지 몇 초 (음수 = 따라오는 중), fall = 떨어진 몫 0~1.
+static func hell_shadow(since: float, fall: float, air: float) -> Vector2:
+	var f := LeapFeelData.default()
+	var loose := Vector2(lerpf(1.0, f.hell_air_scale, air), lerpf(f.hell_lock_alpha, f.hell_air_alpha, air))
+	if since < 0.0:
+		return loose
+	var tight := Vector2(lerpf(f.hell_lock_scale, f.hell_land_scale, fall * fall), f.hell_lock_alpha)
+	return loose.lerp(tight, clampf(since / (LockCue.SNAP * 0.5), 0.0, 1.0))
+
+
+## 가장자리는 부드러운 먹 그늘 (Ink.pool), 속은 굳은 뒤에만 한 겹 더: 영웅 발밑, 몸 아래.
+func _draw_hell_shadow() -> void:
+	var a := enemy.attack
+	var since := LockCue.since(enemy)
+	var lock := maxf(a.data.leap_lock, 0.01)
+	var k := hell_shadow(since, 1.0 - clampf(LateStop.left(a) / lock, 0.0, 1.0), JumpLook.rise(lift(enemy)))
+	draw_set_transform(Vector2(0.0, enemy.body_radius * 0.7) if a.data.leap_shadow_grow <= 0.0 else Vector2.ZERO, 0.0, Vector2(1.0, 0.5))
+	Ink.pool(self, radius * k.x, Color(Ink.INK, k.y))
+	if since >= 0.0:
+		Ink.pool(self, radius * k.x * 0.7, Color(Ink.INK, k.y * 0.6))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
 func _draw() -> void:
+	if jumping(enemy) and TellShowData.get_default().no_floor(enemy.attack.tell_level):
+		_draw_hell_shadow()
+		return
 	if _trail_on and _dig_from != Vector2.INF:  # 들어간 자리부터 지금 자리까지 긴 금 한 줄 (12-09 Codex: 작은 표시 말고 길)
 		CrackMark.draw_line_on(self, to_local(_dig_from), Vector2.ZERO, CrackMark.COLOR.a, 0)
 	var jump := style == EnemyAttackData.LeapStyle.JUMP

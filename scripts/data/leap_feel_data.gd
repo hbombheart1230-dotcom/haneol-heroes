@@ -34,6 +34,14 @@ static var _cached: LeapFeelData
 @export var press_time: float = 0.034
 @export var land_time: float = 0.1
 @export var press_squash: Vector2 = Vector2(1.1, 0.86)
+@export_group("바닥 예고 없는 판(지옥)의 뛰기 그림자")
+## 뛰는 몸은 땅 그림자 하나로 떨어질 자리를 말한다 (12-30, 과녁 점 대신): 따라오는 동안 [크기 몫, 진하기], 굳는 순간부터 진하기,
+## 굳자마자 크기 몫 → 땅에 닿을 때 크기 몫. 크기 1 = 보통의 땅 그림자.
+@export var hell_air_scale: float = 0.6
+@export var hell_air_alpha: float = 0.4
+@export var hell_lock_alpha: float = 0.95
+@export var hell_lock_scale: float = 0.95
+@export var hell_land_scale: float = 1.35
 @export_group("땅굴 자취")
 ## 지나온 자리에 흙 둔덕 획을 이 간격(px)마다 하나 남긴다.
 @export var trail_every_px: float = 22.0
