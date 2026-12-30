@@ -270,7 +270,7 @@ script = ExtResource("3_mod")
 target = &"dash"
 property = &"spatter_ratio"
 op = 0
-value = 9.0
+value = 8.0
 
 [sub_resource type="Resource" id="Up_ink_spatter"]
 script = ExtResource("2_up")
@@ -314,7 +314,7 @@ script = ExtResource("3_mod")
 target = &"charge"
 property = &"clamp_ratio"
 op = 0
-value = 0.68
+value = 0.71
 
 [sub_resource type="Resource" id="Up_canvas_clamp"]
 script = ExtResource("2_up")
@@ -358,7 +358,7 @@ script = ExtResource("3_mod")
 target = &"counter"
 property = &"rain_ratio"
 op = 0
-value = 0.48
+value = 0.52
 
 [sub_resource type="Resource" id="Up_plum_rain"]
 script = ExtResource("2_up")

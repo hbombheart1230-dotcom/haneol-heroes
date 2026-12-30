@@ -266,7 +266,7 @@ script = ExtResource("3_mod")
 target = &"dash"
 property = &"dive_ratio"
 op = 0
-value = 0.75
+value = 0.95
 
 [sub_resource type="Resource" id="Up_meteor_dive"]
 script = ExtResource("2_up")

@@ -259,8 +259,8 @@ stage_reach = PackedFloat32Array(400, 460, 550, 700, 800)
 range_end = 800.0
 stage_deg = PackedFloat32Array(100, 90, 82, 80, 78)
 stage_dmg_k = PackedFloat32Array(1.10, 1.16, 1.175, 1.185, 1.185)
-done_dmg_k = 1.07
-done_crowd_k = 1.36
+done_dmg_k = 1.27
+done_crowd_k = 1.08
 stage_crowd_k = PackedFloat32Array(1.2, 1.18, 1.28, 1.38, 1.42)
 
 [sub_resource type="Resource" id="Skill_counter"]

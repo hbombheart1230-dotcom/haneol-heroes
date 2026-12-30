@@ -180,7 +180,7 @@ script = ExtResource("3_mod")
 target = &"counter"
 property = &"blade_damage"
 op = 1
-value = 1.5
+value = 1.4
 
 [sub_resource type="Resource" id="Mod_major_radial_2"]
 script = ExtResource("3_mod")
@@ -218,7 +218,7 @@ script = ExtResource("3_mod")
 target = &"counter"
 property = &"follow_after_ratio"
 op = 0
-value = 0.45
+value = 0.6
 
 [sub_resource type="Resource" id="Mod_major_follow_c0"]
 script = ExtResource("3_mod")
