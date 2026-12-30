@@ -269,6 +269,8 @@ func _bake(job: Dictionary) -> void:
 					var t := BakeTip.sample_time(anim, win, f, frames, anim["loop"])
 					ap.seek(minf(t, length), true)
 					ap.pause()
+					if anim.has("lift_by"):  # 때마다 다른 만큼 (실시간 3D의 Live3DHeroData.clips lift_by와 같은 표)
+						_model.position.y += ClipSlicer.beat_source(t, anim["lift_by"])
 					if anim.has("wobble"):  # 클립 자세를 통째로 눕히고 굴리기 (늑대 넘어짐·날아감·죽음, BakeWobble)
 						_model.transform = BakeWobble.transform(_model_rest, anim["wobble"], f, frames)
 				_lock_root(job)
