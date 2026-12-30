@@ -21,6 +21,11 @@ static func take(main: Node) -> void:
 	if st == null or hero == null or held(main) or player.is_dead() or not main.state.is_playing() \
 			or BossRush.on() or SideMode.of(main) != &"":
 		return
+	if player.late.fatal():  # 죽는 한 대를 쥔 채 (LateDodge 창): 아직 이긴 판이 아니다. 그 한 대를 내닫기로 피했을 때 적는다
+		var later := WinHold.take.bind(main)
+		if not player.hurt_undone.is_connected(later):
+			player.hurt_undone.connect(later, CONNECT_ONE_SHOT)
+		return
 	var gs: Script = GameSettings
 	_before = {}
 	for k in KEYS:  # 원래 것은 그대로 치워 두고 사본에 적는다
