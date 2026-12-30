@@ -30,3 +30,10 @@ static func off(traveled: float, over: float) -> float:
 		return 0.0
 	var u := 1.0 - maxf(traveled, 0.0) / over
 	return u * u
+
+
+## 합류하는 동안 그림이 기우는 각 (라디안): side = 무기 끝이 줄에서 옆으로 벗어난 px (탄 기준 아래가 +). 그림이 가는 쪽을 보되 most까지만, 줄에 붙으며 0.
+static func tilt(side: float, traveled: float, over: float, most: float) -> float:
+	if over <= 0.0 or traveled >= over:
+		return 0.0
+	return clampf(atan(-side * 2.0 * (1.0 - maxf(traveled, 0.0) / over) / over), -most, most)

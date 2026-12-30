@@ -164,3 +164,18 @@ func test_picture_joins_smoothly() -> void:
 		assert_float(last - now).is_less(7.0)  # 한 번에 튀지 않게
 		last = now
 	assert_float(last).is_equal(0.0)
+
+
+## 합류하는 동안 그림은 가는 쪽으로 기운다 (무기 끝이 줄보다 위면 아래로), 줄에 붙으면 곧다.
+func test_picture_tilts_toward_the_line() -> void:
+	player.global_position = Vector2(-400, 0)
+	for up: float in [-60.0, 60.0]:
+		var a: EnemyArrow = auto_free(EnemyArrow.new())
+		a.direction = Vector2.LEFT
+		a.setup(player, Vector2.ZERO, GUNNER.attack)
+		a.start_on_line(Vector2(-40, up))
+		var way := a.direction.rotated(a.tilt())
+		assert_float(signf(way.y)).is_equal(-signf(up))
+		assert_float(absf(a.tilt())).is_less_equal(deg_to_rad(25.0) + 0.001)
+		a.traveled = 100.0
+		assert_float(a.tilt()).is_equal(0.0)

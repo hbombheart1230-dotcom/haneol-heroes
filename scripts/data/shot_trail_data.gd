@@ -32,6 +32,8 @@ static var _cached: ShotTrailData
 ## 그림이 무기 끝에서 예고 줄로 합류하는 거리 (px, 영웅까지 거리의 절반을 넘지 않는다) · 바짝 붙은 영웅 앞에서 태어나는 여유 (px).
 @export var join_px: float = 100.0
 @export var start_margin: float = 8.0
+## 합류하는 동안 탄 그림이 가는 쪽으로 기우는 가장 큰 각 (도).
+@export var join_tilt_deg: float = 25.0
 
 @export_group("원소 꼬리 (정예·중장의 화살, 33)")
 ## 전장 원소 (BossElementSet.element) → 색. 보라·붉은색 없음 (사임당 것·예고 것). 불·화약은 주황·재.

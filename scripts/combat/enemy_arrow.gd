@@ -73,6 +73,11 @@ func aside() -> Vector2:
 	return _aside * ShotLine.off(traveled, _join)
 
 
+## 합류하는 동안 그림의 기울기: 옆으로 미끄러지지 않고 가는 쪽을 본다.
+func tilt() -> float:
+	return ShotLine.tilt(_aside.rotated(-direction.angle()).y, traveled, _join, deg_to_rad(ShotTrailData.default().join_tilt_deg))
+
+
 func _ready() -> void:
 	rotation = direction.angle()
 	if ShotTrailData.default().enabled:  # 기술 효과에 묻히지 않게, 자취·그림자는 전장 층 (ShotTrailData)
@@ -146,11 +151,12 @@ func _physics_process(delta: float) -> void:
 ## 그림 한 장 (쇠 화살촉·나무 대·양쪽 깃털·먹 꼬리, InkPaint.ARROW). 촉 끝이 옛 그림 끝(+20)과 비슷하게 오고 몸통은 뒤로 길다. 판정(radius)과는 별개로 겉모습만.
 func _draw() -> void:
 	var up := Vector2.UP.rotated(-rotation) * lift() + aside().rotated(-rotation)
+	var turn := tilt()
 	if up != Vector2.ZERO:
-		draw_set_transform(up)
+		draw_set_transform(up, turn)
 	if not is_equal_approx(visual_scale, 1.0):  # 탄 자리(그림 오른쪽 끝)를 기준으로 키운다
 		var tip_x := look.texture_rect().end.x if look and not has_meta(PilsalReflectAnswer.DUD) else 24.0  # 촉 끝은 제자리, 몸통만 뒤로 늘어난다
-		draw_set_transform(up + Vector2(tip_x * (1.0 - visual_scale), 0.0), 0.0, Vector2.ONE * visual_scale)
+		draw_set_transform(up + Vector2(tip_x * (1.0 - visual_scale), 0.0).rotated(turn), turn, Vector2.ONE * visual_scale)
 	if look and not has_meta(PilsalReflectAnswer.DUD):  # 조총 탄: 불빛 꼬리 + 납탄 한 장 (ShotLookData.texture, 화살처럼 그림 한 장)
 		draw_texture_rect(look.texture(), look.texture_rect(), false)
 		return
