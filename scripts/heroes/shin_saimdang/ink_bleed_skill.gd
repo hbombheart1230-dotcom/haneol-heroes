@@ -115,7 +115,7 @@ func _pool(ctx: SkillContext, dmg: float) -> DamageZone:
 	z.slow_factor = slow_start if slow_start >= 0.0 else slow_factor
 	if slow_start >= 0.0:
 		z.slow_end = slow_factor
-	z.color = fx_color
+	z.color = Color(SaInkPathFx.WET, fx_color.a) if SaInkPathFx.dark() else fx_color  # 0장의 먹빛은 노량 갑판과 같은 밝기라 묻혔다: 어두운 바닥에서는 젖은 먹으로 짙게 (39)
 	if wide_cards() > 0:
 		z.art_share = wide_side_ink
 	return z

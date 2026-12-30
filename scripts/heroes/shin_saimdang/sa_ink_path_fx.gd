@@ -16,6 +16,8 @@ const GLINT := Color(0.4, 0.33, 0.47)     ## 붓이 마른 가는 결
 ## 붓털 줄: 가운데에서 옆으로 (폭의 몫), 굵기, 시작을 늦춤, 끝이 더 나감, 진하기
 const HAIRS := [[-0.36, 0.26, 0.22, -0.3, 0.5], [0.37, 0.24, 0.3, -0.12, 0.46], [-0.2, 0.36, 0.05, 0.12, 0.5],
 	[0.2, 0.36, 0.1, 0.28, 0.5], [0.0, 0.42, 0.0, 0.1, 0.4]]
+const RIM := 0.45          ## 어두운 바닥에서만: 획의 붓털 줄마다 밑에 까는 한지빛의 진하기 (39: 노량의 보랏빛 갑판에 보라 먹이 묻혔다)
+const RIM_EDGE := 14.0     ## 그 한지빛이 획 밖으로 비치는 폭 (양쪽 합 px)
 const TAILS: Array[int] = [2, 2, 3, 3]  ## 넓게 1~4장: 끝에서 갈라지는 가는 획
 const FAN: Array[float] = [-0.07, 0.08, 0.0]
 const OUT: Array[float] = [0.35, 0.2, 0.6]     ## 길 끝에서 더 스치는 거리 (폭의 몫): 맞는 끝(웅덩이의 끝 반경 0.8) 안
@@ -165,16 +167,26 @@ func _hand() -> void:
 	m.set_shader_parameter(&"grow", grown(_t))
 
 
+## 보라 먹이 묻히는 어두운 바닥인가 (적 예고의 붓 테와 같은 문턱).
+static func dark() -> bool:
+	return TelegraphStyleData.default().dark_floor()
+
+
 ## 획의 몸을 다 그은 모습으로 한 번만.
 func _build() -> void:
 	var side := (way[-1] - way[0]).orthogonal().normalized() * wide
 	var fwd := (way[-1] - way[0]).normalized() * wide
+	var lines: Array[PackedVector2Array] = []
 	for h in HAIRS:
 		var line := PackedVector2Array()
 		for i in way.size():
 			var u := float(i) / (way.size() - 1)
 			line.append(way[i] + side * h[0] + fwd * lerpf(h[2], h[3], u))
-		_add(line, wide * h[1], Color(PALE, h[4]), 0.0, 1.0, 2.4, BODY)
+		lines.append(line)
+		if dark():
+			_add(line, wide * h[1] + RIM_EDGE, Color(SaInkThrowFx.PAPER, RIM), 0.0, 1.0, 2.4, BODY)
+	for i in HAIRS.size():
+		_add(lines[i], wide * HAIRS[i][1], Color(PALE, HAIRS[i][4]), 0.0, 1.0, 2.4, BODY)
 	_add(way, wide * CORE, Color(WET, 0.8), 0.0, 1.0, 2.0, BODY)
 	_lines(-1, BODY)
 
@@ -190,6 +202,8 @@ func _build_tips() -> void:
 func _tip(line: PackedVector2Array, w: float, soak: float, id: int) -> void:
 	_ink.soak = 0.7  # 옅은 먹은 몸을 벗어날 때쯤 온다 (검은 심 위에 옅은 얼룩으로 얹히지 않게)
 	_ink.dry = 0.75  # 끝 3분의 1은 붓결만 남는다
+	if dark():
+		_add(line, wide * w + RIM_EDGE, Color(SaInkThrowFx.PAPER, RIM), 0.0, 1.0, 0.0, TAIL)
 	_add(line, wide * w, Color(PALE, 0.62), 0.0, 1.0, 0.0, TAIL)
 	_ink.soak = soak
 	_ink.dry = 0.85
