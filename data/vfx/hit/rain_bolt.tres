@@ -8,8 +8,8 @@
 script = ExtResource("1_hit")
 palette = ExtResource("2_pal")
 shots = 1
-shot_tall = 0.62
-shot_wide = 0.13
+shot_tall = 0.7
+shot_wide = 0.095
 shot_lean = 0.0
 jets = true
 thick = 0.1

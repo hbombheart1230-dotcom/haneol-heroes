@@ -8,3 +8,4 @@
 script = ExtResource("1")
 art = ExtResource("2_art")
 art_rect = Rect2(-30, -20, 60, 40)
+ink_tail = false

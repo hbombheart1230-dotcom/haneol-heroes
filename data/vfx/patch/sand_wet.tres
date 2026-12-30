@@ -6,11 +6,11 @@
 [resource]
 script = ExtResource("1_l")
 deep = Color(0.2, 0.14, 0.08, 1)
-body = Color(0.7, 0.55, 0.33, 1)
-light = Color(0.87, 0.74, 0.51, 1)
+body = Color(0.56, 0.42, 0.24, 1)
+light = Color(0.76, 0.61, 0.38, 1)
 shine = Color(1, 0.95, 0.8, 1)
 ink = Color(0.04, 0.03, 0.03, 1)
-cover = 0.7
+cover = 0.82
 ragged = 0.09
 bleed = 44.0
 fray = 0.3

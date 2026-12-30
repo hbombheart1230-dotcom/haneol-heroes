@@ -300,9 +300,10 @@ void fragment() {
 		wet = max(wet, smoothstep(reach * (fray + 0.12), reach * (fray + 0.3), e));
 		a *= mix(0.4, 1.0, wet);
 		c = mix(c, mix(deep_col.rgb, ink_col.rgb, 0.4), line * 0.45 * wet * (1.0 - wet) * 4.0);
-		float damp = smoothstep(0.5, 1.0, tide) * (1.0 - smoothstep(0.0, reach * 0.26, e + (hair - 0.5) * 16.0)) * (0.6 + 0.4 * dab);  // 젖은 먹빛 테 (tide 0.5 넘는 재질만): 바닥과 색이 같아도 자리가 읽힌다
+		float damp = smoothstep(0.5, 1.0, tide) * wet * max(1.0 - smoothstep(0.0, 0.5, dry + (hair - 0.5) * 0.3), 1.0 - smoothstep(0.0, reach * 0.2, e + (vn(p * 0.06) - 0.3) * 26.0));
+		damp *= smoothstep(0.08, 0.42, vn(vec2(u * 0.012, v * 0.045) + seed));  // 젖은 먹빛은 획 끝에 고이고 군데군데 끊긴다 (tide 0.5 넘는 재질만): 바닥과 색이 같아도 자리가 읽힌다
 		c = mix(c, mix(deep_col.rgb, ink_col.rgb, 0.5), damp);
-		a = max(a, damp * 0.72);
+		a = max(a, damp * 0.8);
 		end_k = 0.55;  // 판정 끝의 선은 옅게
 	}
 	// 물감이 몰린 띠: 끝선 바로 안쪽이 살짝 짙다, 폭이 자리마다 다르다
