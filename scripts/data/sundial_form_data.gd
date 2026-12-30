@@ -6,6 +6,8 @@ const PATH := "res://data/vfx/sundial_forms.tres"
 
 ## 마지막 바퀴가 끝난 뒤 시작까지 (초): 판이 깨져 흩어질 때.
 @export var wait: float = 0.05
+## 마지막 타 뒤 남은 그늘 그림이 판 전체로 고르게 옅어져 사라지는 시간 (초, SundialShade.ink; 느려짐은 그대로).
+@export var shade_out: float = 0.3
 @export_group("미리 알림 (판이 도는 동안, SundialForms.Omen)")
 ## 바늘의 끝과 축 뒤 뿌리 (px), 도는 내내 굵어지는 바늘의 굵기 (px, 처음 → 끝), 도는 그늘이 바늘 뒤로 벌어지는 각 (라디안, 끝).
 @export var needle_reach: float = 360.0  ## 맞는 끝 340 + 졸병 몸 20
