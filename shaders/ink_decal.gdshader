@@ -99,8 +99,10 @@ void fragment() {
 	float alpha = t.a * keep;
 	if (army) {  // 회색 붓 그림을 군대 색 띠로 (밝기 → 띠 색, 수명이 줄면 어두운 쪽), 사라지는 가장자리는 먹색
 		float x = clamp(dot(t.rgb, vec3(0.299, 0.587, 0.114)) - ramp_cool * (1.0 - clamp(va, 0.0, 1.0)), 0.01, 0.99);
-		vec3 rc = texture(ramp_tex, vec2(x, (row + 0.5) / 42.0)).rgb * vec3(vcol.r);
+		vec4 rt = texture(ramp_tex, vec2(x, (row + 0.5) / 42.0));  // 알파 = 1 - VfxRamp.solid
+		vec3 rc = rt.rgb * vec3(vcol.r);
 		col = mix(rc, ink.rgb, burn * edge_ink);
+		alpha = mix(smoothstep(0.15, 0.6, t.a) * keep, alpha, rt.a);
 	} else if ((layered || ramped) && !tinted) {
 		// 그림 모양 안쪽 정도 (둘레 네 점의 알파 평균): 안쪽 = 빛 심, 바깥 = 바다색으로 물들고 흐르며 갉아짐. 고리·띠 모양에도 맞는다.
 		float o = 0.022;

@@ -174,7 +174,7 @@ dust_size = Vector2(80, 24)
 dust_by_tier = PackedInt32Array(4, 4, 6, 8, 10)
 dust_speed = Vector2(260, 460)
 dust_life = Vector2(0.25, 0.45)
-dust_tint = Color(1.09, 0.981, 1.02, 0.95)
+dust_tint = Color(1.21, 1.07, 1.1, 0.95)
 
 [sub_resource type="Resource" id="Fan_stroke"]
 script = ExtResource("3_stroke")
