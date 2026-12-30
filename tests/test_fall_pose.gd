@@ -2,7 +2,7 @@ extends GdUnitTestSuite
 ## 넘어짐 동작이 없는 졸병의 넘어짐 (FallPose 38): 통째로 돌지 않고 죽는 동작의 칸으로 무너졌다 거꾸로 일어난다. 시간은 그대로.
 
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
-const HEAVY := preload("res://data/enemies/waegun_heavy.tres")
+const VETERAN := preload("res://data/enemies/silla_wae_veteran.tres")
 const DT := 1.0 / 60.0
 
 var player: Player
@@ -73,10 +73,10 @@ func test_table_matches_the_sheets() -> void:
 		assert_bool(c[0] >= 1 and c[0] <= c[1] and c[1] < sheet.frame_count("death") and c[2] <= c[1]).override_failure_message(id).is_true()
 
 
-## 아군 포격에 넘어지는 무사: 도는 각 0, 죽는 동작의 칸, 정해진 시간에 일어나고, 닿을 때 한 번 눌린다.
-func test_heavy_falls_without_turning_the_whole_picture() -> void:
-	var e := _spawn(HEAVY)
-	assert_bool(EnemyHits.knock_down(e, true)).is_true()
+## 강타에 넘어지는 고참: 도는 각 0, 죽는 동작의 칸, 정해진 시간에 일어나고, 닿을 때 한 번 눌린다.
+func test_soldier_falls_without_turning_the_whole_picture() -> void:
+	var e := _spawn(VETERAN)
+	assert_bool(EnemyHits.knock_down(e)).is_true()
 	var total := Feedback.feel_data().impact_data().down_time
 	var flat := e.sprite.scale.y
 	var pressed := 0
@@ -102,9 +102,9 @@ func test_heavy_falls_without_turning_the_whole_picture() -> void:
 
 ## 누운 동안 영웅이 둘레를 돌아도 몸은 돌지 않고, 일어나며 돌아본다.
 func test_a_lying_body_does_not_spin() -> void:
-	var e := _spawn(HEAVY)
+	var e := _spawn(VETERAN)
 	var was := e.sprite_dir
-	EnemyHits.knock_down(e, true)
+	EnemyHits.knock_down(e)
 	player.global_position = Vector2(0, -400)  # 뒤로 돌아감
 	while e.reaction.down_progress() < FallPoseData.get_default().rise_at - 0.02:
 		_step(e)
@@ -116,7 +116,7 @@ func test_a_lying_body_does_not_spin() -> void:
 
 ## 주저앉음은 앉는 칸까지만.
 func test_sitting_stops_at_the_sitting_cell() -> void:
-	var e := _spawn(HEAVY)
+	var e := _spawn(VETERAN)
 	assert_bool(e.reaction.sit_down(1.4, 0.45)).is_true()
 	var deep := 0
 	while e.reaction.is_down():
@@ -124,15 +124,15 @@ func test_sitting_stops_at_the_sitting_cell() -> void:
 		if e.reaction.is_down():
 			deep = maxi(deep, e.sprite.frame)
 			assert_float(e.sprite.rotation).is_equal_approx(0.0, 0.001)
-	assert_int(deep).is_equal(3)
+	assert_int(deep).is_equal(2)
 
 
 ## 머리 위 표지·체력 띠·누른 자리를 재는 키는 넘어져도 그대로.
 func test_head_height_stays() -> void:
-	var e := _spawn(HEAVY)
+	var e := _spawn(VETERAN)
 	var g := GuardIconData.get_default()
 	var tall := GuardIcon.head_top(e, g)
-	EnemyHits.knock_down(e, true)
+	EnemyHits.knock_down(e)
 	while e.reaction.is_down():
 		_step(e)
 		if e.reaction.down_progress() > e.reaction.lift_share():  # 떠 있는 동안은 뜬 만큼 높다, 닿은 뒤로는 눌림까지 같음
@@ -141,8 +141,8 @@ func test_head_height_stays() -> void:
 
 ## 누운 몸을 쳐도 벌떡 서지 않는다 (개별 멈춤 동안은 자세만 다시 놓으므로 맞는 동작이 걸리면 그대로 보였다).
 func test_hit_while_lying_keeps_lying() -> void:
-	var e := _spawn(HEAVY)
-	EnemyHits.knock_down(e, true)
+	var e := _spawn(VETERAN)
+	EnemyHits.knock_down(e)
 	while e.reaction.down_progress() < 0.5:
 		_step(e)
 	EnemySprite.start_hit(e)
@@ -153,10 +153,10 @@ func test_hit_while_lying_keeps_lying() -> void:
 
 ## 표에 없는 적은 예전 그대로 눕는다.
 func test_others_keep_the_old_fall() -> void:
-	var d := HEAVY.duplicate() as EnemyData
+	var d := VETERAN.duplicate() as EnemyData
 	d.id = &"someone_else"
 	var e := _spawn(d)
-	EnemyHits.knock_down(e, true)
+	EnemyHits.knock_down(e)
 	for i in 30:
 		_step(e)
 	assert_float(absf(e.sprite.rotation)).is_greater(1.0)
