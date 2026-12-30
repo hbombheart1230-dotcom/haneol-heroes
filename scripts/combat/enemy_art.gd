@@ -149,7 +149,7 @@ static func telegraph_part(e: Enemy, c: CanvasItem, part: int) -> void:
 	if not ts.floor_visible(a, a.tell_level) and not (runs and not ts.no_floor(a.tell_level)) and not Whiteout.keeps_tell(a) and not BossDebuff.keeps_tell(a):  # 난이도별 예고 보이기 (가·다, 기본은 늘 보임)
 		if part & RIM != 0 and ts.no_floor(a.tell_level) and ts.slam_mark:
 			var tracked := LockCue.lock_of(a.data) > 0.0
-			if EnemyLeap.jumping(e):  # 뛰는 몸: 땅 그림자 하나로 말한다 (EnemyLeap, 굳는 순간 짙고 커짐)
+			if EnemyLeap.jumping(e) and not (EnemyLeap.hell_told(e) and LockCue.crowded(e)):  # 뛰는 몸: 땅 그림자 하나로 말한다 (굳는 순간 짙고 커짐). 무리에 가려질 때만 굳은 뒤 획도
 				return
 			if tracked or (a.data.kind == EnemyAttackData.Kind.SLAM and a.data.radius > 0.0):  # ④ 떨어질 자리 작은 표시 (반지름 0 = 부르기, 떨어지는 것 없음). 따라오는 공격은 띠도: 굳는 순간 조여든다 (LockCue)
 				_slam_mark(c, e.to_local(LockCue.spot(a) if tracked else a.target_point), ts.slam_mark_radius, LockCue.dot_scale(LockCue.since(e)) if tracked else lerpf(LockCue.LOOSE, 1.0, a.windup_ratio()), a.windup_ratio())
@@ -190,7 +190,7 @@ static func _tell_shape(e: Enemy, c: CanvasItem, a: EnemyAttack, origin: Vector2
 
 
 ## ④ 가: 영웅 자리에 떨어지는 공격의 떨어질 자리 — 짧은 붓 획 넷이 가운데로 조여든다 (12-30 사용자 '올챙이 알 같은 동그라미': 원판·점·테를 뺌).
-## 먹 획 + 옅은 한지 테 (어두운 노량에서도, 빨강 아님). open = 벌어진 몫 (LockCue.dot_scale), 굳는 순간 딱 모인다. 한 그림이라 묶음 하나.
+## 먹 획 + 옅은 한지 테 (어두운 노량에서도, 빨강 아님). open = 벌어진 몫 (LockCue.dot_scale), 굳는 순간 딱 모인다. 가운데로 갈수록 끝이 마르는 획. 한 그림이라 묶음 하나.
 static func _slam_mark(c: CanvasItem, at: Vector2, r: float, open: float, k: float) -> void:
 	var ts := TellShowData.get_default()
 	var near := r * ts.slam_mark_gap * open  # 획의 뾰족한 끝이 모이는 자리
@@ -199,7 +199,7 @@ static func _slam_mark(c: CanvasItem, at: Vector2, r: float, open: float, k: flo
 		var col := Color(0.97, 0.93, 0.82, 0.55 + 0.25 * k) if paper else Color(0.08, 0.07, 0.08, 0.75 + 0.2 * k)
 		for i in 4:
 			var way := Vector2.from_angle(TAU * (i + 0.5) / 4.0 + 0.12) * Vector2(1.0, 0.75)  # 땅에 누운 듯 납작하게
-			InkPaint.along(c, InkPaint.STROKE, at + way * far, at + way * near, r * ts.slam_mark_thick * (1.7 if paper else 1.0), col, 0.1 if paper else 0.0)
+			InkPaint.along(c, InkPaint.STREAK, at + way * far, at + way * near, r * ts.slam_mark_thick * (1.35 if paper else 1.0), col, 0.06 if paper else 0.0)
 
 
 ## 붓 그림 한 장을 a→b로 늘여 그린다 (기본 도형 대신, 불붙은 널판).

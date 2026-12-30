@@ -58,7 +58,7 @@ const RINGED := &"tell_ringed"
 @export var slam_mark_radius: float = 14.0
 @export var slam_mark_gap: float = 1.15
 @export var slam_mark_stroke: float = 1.2
-@export var slam_mark_thick: float = 0.5
+@export var slam_mark_thick: float = 0.6
 ## 치기 직전 호박빛 (12-25, 세 난이도 같은 색·때는 저마다): 처음 이만큼(초)은 몸 전체가 튀고, 그 뒤엔 실루엣 테만 남는다.
 @export var strike_pop: float = 0.08
 

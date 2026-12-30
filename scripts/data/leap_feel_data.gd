@@ -46,6 +46,9 @@ static var _cached: LeapFeelData
 @export var hell_lock_alpha: float = 0.95
 @export var hell_lock_scale: float = 1.05
 @export var hell_land_scale: float = 1.35
+## 굳는 순간 떨어질 자리 둘레 이 거리(px) 안에 선 다른 적이 이 수 이상이면 그림자가 몸들에 가려진다 → 맨 위 층 붓 획 넷도.
+@export var hell_crowd_px: float = 100.0
+@export var hell_crowd_n: int = 3
 @export_group("땅굴 자취")
 ## 지나온 자리에 흙 둔덕 획을 이 간격(px)마다 하나 남긴다.
 @export var trail_every_px: float = 22.0
