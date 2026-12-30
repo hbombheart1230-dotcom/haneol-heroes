@@ -110,6 +110,7 @@ func _watch_marks(e: Enemy) -> void:
 		var id := m.get_instance_id()
 		if not _marks.has(id):
 			_marks[id] = true
+			BotMarkOwner.seen(m, e.attack)
 			_mark_use = [_use_key, _use]
 			_mark_age = 0.0
 

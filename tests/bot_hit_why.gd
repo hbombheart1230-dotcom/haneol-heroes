@@ -92,6 +92,8 @@ static func on_hit(p: Player, src: Variant, cause: String, amount: int, now: flo
 		BotFocus.on_late(inf, amount, at)
 	elif k == "none" and cause != "attack":
 		k = "none_" + cause
+		if cause == "mark":
+			inf = {"name": BotMarkOwner.name_of(BotMetrics._struck_mark(p.global_position))}  # 셈만: 줄의 이름 칸
 	BotWindow.on_hit(p, wave, inf, k, cause in ["attack", "arrow", "mark"], amount, at)
 	var w: Dictionary = c.get_or_add(wave, {})
 	var x: Array = w.get_or_add(k, [0, 0])
