@@ -49,6 +49,9 @@ uniform float strands = 0.0;
 uniform vec4 pal_d1; uniform vec4 pal_l1; uniform vec2 pal_c1;
 uniform vec4 pal_d2; uniform vec4 pal_l2; uniform vec2 pal_c2;
 uniform vec4 pal_d3; uniform vec4 pal_l3; uniform vec2 pal_c3;
+// 무는 용 (38): 가닥마다의 색에서 bite_k만큼 이 세 색으로 (어두운 획 · 몸 · 흰 갈기, 경계는 그림 밝기) + 바깥 윤곽. 0 = 끔.
+uniform float bite_k = 0.0;
+uniform vec4 bite_dark; uniform vec4 bite_mid; uniform vec4 bite_light; uniform vec4 bite_rim; uniform vec4 bite_cut;
 
 // --- 폭이 바뀌는 띠 (12-28 와키 필살 톱니): 1이면 UV.y = 폭 번호(정수) + 폭 위치 × 0.5. 마디 네모를 세모 둘로 나누면 폭이 줄 때 두 세모의 그림 결이
 // 다른 쪽을 봐 가장자리가 톱니로 꺾인다 → 폭을 무게로 싣고 픽셀에서 나눠 곧게 편다 (점·그리기 수 그대로). 0 = 끔. ---
@@ -84,8 +87,8 @@ void fragment() {
 		else if (sid > 1.5) { dk = pal_d2.rgb; lt = pal_l2.rgb; cc = pal_c2; }
 		else if (sid > 0.5) { dk = pal_d1.rgb; lt = pal_l1.rgb; cc = pal_c1; }
 		vec3 rgb = t.rgb;
+		float lm = dot(t.rgb, vec3(0.333));
 		if (sid > 0.5) {
-			float lm = dot(t.rgb, vec3(0.333));
 			rgb = mix(dk, lt, smoothstep(cc.x, cc.y, lm));
 			if (sid < 1.5) {  // 흰 물보라 몸: 밝은 바닥에서 묻히지 않게 남색 가는 테
 				vec2 px = TEXTURE_PIXEL_SIZE * 4.0;
@@ -93,6 +96,13 @@ void fragment() {
 					min(texture(TEXTURE, uv + vec2(0.0, px.y)).a, texture(TEXTURE, uv - vec2(0.0, px.y)).a));
 				rgb = mix(rgb, vec3(0.05, 0.12, 0.38), (1.0 - smoothstep(0.2, 0.8, inn)) * 0.9);
 			}
+		}
+		if (bite_k > 0.0) {
+			vec3 to = mix(mix(bite_dark.rgb, bite_mid.rgb, smoothstep(bite_cut.x, bite_cut.y, lm)), bite_light.rgb, smoothstep(bite_cut.z, bite_cut.w, lm));
+			vec2 px = TEXTURE_PIXEL_SIZE * 3.0;
+			float inn = min(min(texture(TEXTURE, uv + vec2(px.x, 0.0)).a, texture(TEXTURE, uv - vec2(px.x, 0.0)).a),
+				min(texture(TEXTURE, uv + vec2(0.0, px.y)).a, texture(TEXTURE, uv - vec2(0.0, px.y)).a));
+			rgb = mix(rgb, mix(to, bite_rim.rgb, (1.0 - smoothstep(0.2, 0.8, inn)) * bite_rim.a), bite_k);
 		}
 		c = vec4(rgb * vcol.rgb, t.a * vcol.a);
 	}

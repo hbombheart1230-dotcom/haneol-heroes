@@ -82,7 +82,14 @@ static var _d: YiBraidData
 @export var bite_side: float = 50.0  ## 과녁에 옆에서 파고드는 각(도): 벌린 입이 옆모습으로 보이게
 @export var bite_bend: float = 60.0  ## 몸이 휘는 각(도)
 @export var bite_body: float = 85.0  ## 모인 용의 굵기(px)
-@export var bite_head: float = 1.6  ## 모인 용의 머리 (head_size 배, 무는 순간 큰 적 앞에서 읽히게 1.08 → 1.6, 몸 굵기 bite_body는 그대로)
+@export var bite_head: float = 1.92  ## 모인 용의 머리 (head_size 배, 무는 순간 큰 적 앞에서 읽히게 1.08 → 1.6 → 38 사용자 "1.2배" 1.92, 몸 굵기 bite_body는 그대로)
+@export var bite_neck: float = 1.25  ## 머리 바로 뒤 목의 굵기 배 (머리만 매단 것처럼 안 보이게)
+## 무는 용의 색 (38 사용자 "색이 좀 바뀌면 잘 보일 듯"): 모이기 시작할 때 남색 → 무는 순간 이 색. 어두운 획 · 몸 · 갈기 · 바깥 윤곽(a = 세기), 그림 밝기의 경계 넷.
+@export var bite_dark: Color = Color(0.03, 0.13, 0.36)
+@export var bite_mid: Color = Color(0.05, 0.6, 0.68)
+@export var bite_light: Color = Color(0.97, 1.0, 1.0)
+@export var bite_rim: Color = Color(0.04, 0.1, 0.32, 0.9)
+@export var bite_cut: Vector4 = Vector4(0.14, 0.27, 0.46, 0.72)
 @export var behind_s: float = 0.14  ## 나온 뒤 이 초까지는 영웅 뒤 층
 @export var start_out: float = 0.0  ## 용이 나오는 자리 = 영웅 중심에서 이만큼 밖 (영웅 몸을 덮지 않게)
 @export var start_sway: float = 0.0  ## 나오는 순간부터 벌어지는 정도 (마리 수에 따라 맞은편)
