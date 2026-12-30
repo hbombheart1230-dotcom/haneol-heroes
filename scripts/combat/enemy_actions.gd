@@ -161,7 +161,7 @@ static func plant(e: Enemy, d: EnemyAttackData) -> void:
 		return
 	var n := 0
 	for c in sp.get_children():
-		if c is Enemy and (c as Enemy).data == d.spawn_on_strike and not (c as Enemy).health.is_dead():
+		if c is Enemy and (c as Enemy).data == d.spawn_on_strike and not (c as Enemy).health.is_dead() and not c.has_meta(EnemyDeathPose.META):  # 떠나는 기마는 자리를 안 차지한다
 			n += 1
 	var side := e.attack.aim_dir.orthogonal()
 	var far := BossFlagFar.frame_for(e, d)  # 군기 멀리 여럿 (12-17 시험): 영웅 발밑 대신 전장 둘레

@@ -24,8 +24,8 @@ func _physics_process(delta: float) -> void:
 		return
 	if left <= 0.0:
 		var en := MetaRef.valid(target) as Enemy
-		if en and GallopRun.data_of(en) != null and not en.health.is_dead():  # 기마는 툭 사라지지 않고 달려 나간다. 이미 내달린 돌진은 마치고
-			if en.is_charging():
+		if en and GallopRun.data_of(en) != null and not en.health.is_dead():  # 기마는 툭 사라지지 않고 달려 나간다. 이미 내달린 돌진은 마치고, 띄워지거나 묶였으면 풀린 뒤에
+			if en.is_charging() or en.is_stunned():
 				return
 			EnemyRetreat.ride_off(en)
 			queue_free()

@@ -103,6 +103,12 @@ func test_called_rider_rides_off_and_does_not_hold_the_wave() -> void:
 		assert_bool(w.is_in_group(Enemy.GROUP)).is_false()
 		assert_int(sp.alive_count()).is_equal(0)
 		assert_int(wave.tick(0.0, sp.alive_count(), false)).is_equal(WaveRunner.Event.CLEARED)
+		w.health.damage(9999)  # 이미 걸려 있던 기술이 닿아도 처치로 세지 않는다
+		w.health.kill()
+		assert_bool(w.health.is_dead()).is_false()
+		var lock := ComboLock.new()
+		lock.target = w
+		assert_bool(lock.active()).is_false()
 		var r := w.get_meta(EnemyDeathPose.META) as EnemyRetreat
 		var from := w.global_position
 		r._start_ms -= int(d.retreat_time * 600.0)
@@ -113,3 +119,19 @@ func test_called_rider_rides_off_and_does_not_hold_the_wave() -> void:
 		r._process(0.0)
 		assert_bool(w.is_queued_for_deletion()).is_true()
 		await get_tree().process_frame
+
+
+## 묶이거나 띄워진 기마는 풀린 뒤에 떠나고, 예고 중이면 그 예고를 거두고 떠난다 (39).
+func test_a_held_rider_waits_and_a_winding_rider_drops_its_tell() -> void:
+	var w := sp.spawn_at(load("res://data/enemies/yodong_ring_rider.tres"), player.global_position + Vector2(0, -200))
+	w.set_physics_process(false)
+	var l := Lifetime.attach(sp, w, 0.1)
+	l.set_physics_process(false)
+	w._stun_left = 0.5
+	l._physics_process(0.2)
+	assert_bool(w.has_meta(EnemyDeathPose.META)).is_false()
+	w._stun_left = 0.0
+	w.attack.state = EnemyAttack.State.WINDUP
+	l._physics_process(0.2)
+	assert_bool(w.has_meta(EnemyDeathPose.META)).is_true()
+	assert_int(w.attack.state).is_not_equal(EnemyAttack.State.WINDUP)
