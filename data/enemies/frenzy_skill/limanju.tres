@@ -30,6 +30,7 @@ kind = 2
 seconds = PackedFloat32Array(2.2, 3.0, 3.4)
 slip = PackedFloat32Array(0.4, 0.55, 0.6)
 hell_follow = SubResource("Rush")
+follow_shown = true
 word = "얼음 밖으로!"
 spread_width = 680.0
 spread_time = 0.42
