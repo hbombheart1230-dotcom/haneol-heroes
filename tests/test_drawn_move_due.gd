@@ -91,6 +91,22 @@ func test_after_the_wait_in_reach_it_comes_first_even_if_the_kind_repeats() -> v
 	assert_object(a.data).is_same(due)
 
 
+## 대장마다 제 기다림 (BossDrawPool.due_wait): 오이당만 10초, 나머지는 20초.
+func test_a_commander_can_have_its_own_wait() -> void:
+	var due := _atk(K.SLAM, 200.0, "ㄱ")
+	var e := _boss([_atk(K.CONE, 500.0), due] as Array[EnemyAttackData], 2)
+	e.data.boss_feel = BossFeelData.new()
+	e.data.boss_feel.draw_pool = BossDrawPool.new()
+	e.data.boss_feel.draw_pool.due_wait = 10.0
+	DrawnMoveDue.setup(e)
+	e.attack.age = 10.0
+	assert_object(DrawnMoveDue.pick(e.attack, 150.0)).is_null()
+	e.attack.age = 10.1
+	assert_object(DrawnMoveDue.pick(e.attack, 150.0)).is_same(due)
+	assert_float((load("res://data/enemies/draw/oidang_pool.tres") as BossDrawPool).due_wait).is_equal(10.0)
+	assert_float((load("res://data/enemies/draw/kurushima_pool.tres") as BossDrawPool).due_wait).is_equal(0.0)
+
+
 ## 바꾸지 않는 때: 안 닿음, 이어치기 중, 큰 박자로 잠김, 고르기 밖에서 끼운 것, 시작 문이 닫힘. 골라 둔 것이 그대로 남아 쫓아다니지 않는다.
 func test_leaves_the_chosen_move_alone() -> void:
 	var plain := _atk(K.CONE, 500.0)

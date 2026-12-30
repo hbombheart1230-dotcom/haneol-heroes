@@ -107,4 +107,5 @@ draws_by_mode = PackedInt32Array(0, 1, 2)
 max_control = 1
 forbidden = PackedStringArray("control+control")
 first_windup_extra = 0.3
+due_wait = 10.0
 announce = false

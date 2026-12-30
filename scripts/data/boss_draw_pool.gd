@@ -18,3 +18,5 @@ extends Resource
 @export var forbidden: PackedStringArray = PackedStringArray(["control+control", "wall+pull", "root+multi", "field+field"])
 ## 처음 쓸 때 예고를 이만큼(초) 더 길게.
 @export var first_windup_extra: float = 0.3
+## 지옥 대장: 뽑힌 기술이 이만큼(초) 넘게 안 나오면 앞세운다 (DrawnMoveDue). 0 = 모든 대장의 값 (DrawnMoveDue.WAIT).
+@export var due_wait: float = 0.0

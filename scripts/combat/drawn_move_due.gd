@@ -14,6 +14,7 @@ const HOLD := &"drawn_hold"  ## 앞세울 것이 시작 문을 기다리기 시�
 const FORCED := &"drawn_forced"  ## 고르기 밖에서 끼운 공격 (AttackSwap.to·BossFlag: 군기 꽂기·광폭 밀고 당기기·버릇 읽기): 목록에 있는 기술이어도 밀어내지 않는다
 const HOLD_MAX := 0.6  ## 큰 한 방은 앞에 잠깐 숨죽인다 (BossHush 0.25초): 그동안 골라 둔 작은 기술이 먼저 나가지 않게
 const WAIT := 20.0  ## 12초는 받는 피해가 선(±10%)에 걸쳤다 (+10.0%, 12-28)
+const OWN_WAIT := &"drawn_wait"  ## 이 대장만의 기다림 (BossDrawPool.due_wait)
 const REACH := 1.3  ## 다가서며 치는 기술(돌진·뛰어들기)은 닿는 거리의 이만큼까지. 제자리 기술은 닿는 거리 안에서만
 
 
@@ -26,6 +27,9 @@ static func setup(e: Enemy) -> void:
 		seen[d.draw_name] = e.attack.age
 	if not seen.is_empty():
 		e.attack.set_meta(META, seen)
+		var pool := e.data.boss_feel.draw_pool if e.data.boss_feel else null
+		if pool != null and pool.due_wait > 0.0:
+			e.attack.set_meta(OWN_WAIT, pool.due_wait)
 
 
 ## 예고가 나왔다 (EnemyAttackPhase.begin).
@@ -107,9 +111,10 @@ static func pick(a: EnemyAttack, dist: float) -> EnemyAttackData:
 	var seen: Dictionary = a.get_meta(META)
 	if a.has_meta(PUT):
 		return null
+	var wait := float(a.get_meta(OWN_WAIT, WAIT))
 	var out: EnemyAttackData = null
 	for d: EnemyAttackData in FoeHuntControl.pool(a):  # 적장 사냥: 제어 뒤엔 제어를 뺀다
-		if not seen.has(d.draw_name) or a.age - float(seen[d.draw_name]) <= WAIT:
+		if not seen.has(d.draw_name) or a.age - float(seen[d.draw_name]) <= wait:
 			continue
 		if dist < d.min_range or dist > d.trigger_range * (REACH if steps_in(d) else 1.0) or not BossPatternPicker._ready(d, a.used_at, a.age):
 			continue
