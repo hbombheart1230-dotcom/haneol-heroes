@@ -76,24 +76,32 @@ func _lift() -> StrikeLift:
 	return StrikeLift._live if is_instance_valid(StrikeLift._live) else null
 
 
-func test_the_stroke_that_hit_rises_over_the_veil_then_returns() -> void:
-	for row: Array in [["waegun_commander", "부채바람 세 자락"], ["noryang_shimazu", "칼 베기"]]:
-		GameTime.film_ms += 5000
-		var e := _enemy(row[0])
-		_strike(e, row[1])
-		assert_bool(e.attack.last_hit).override_failure_message(str(row)).is_true()
-		assert_int(HurtCue.lift_z).is_equal(cue.data.hero_z)
-		var mine: Array = _lift()._was.map(func(w: Array) -> Node: return w[0]).filter(func(n: Node) -> bool: return _strokes().has(n))  # 예고 때 몸으로 모이던 획은 이 공격의 그림이 아니다
-		assert_int(mine.size()).override_failure_message(str(row)).is_greater(0)
-		for n: Node2D in mine:
-			assert_int(StrikeLift.z_of(n)).override_failure_message(str(row)).is_between(cue.data.veil_z + 1, cue.data.hero_z)
-		GameTime.film_ms += 1000
-		cue._step()
-		_lift()._process(DT)
-		for n: Node2D in mine:
-			assert_int(StrikeLift.z_of(n)).override_failure_message(str(row)).is_less(cue.data.veil_z)
-		assert_bool(StrikeLift._live.is_queued_for_deletion()).is_true()
-		e.free()
+func _rises_then_returns(id: String, move: String) -> void:
+	var e := _enemy(id)
+	_strike(e, move)
+	assert_bool(e.attack.last_hit).is_true()
+	assert_int(HurtCue.lift_z).is_equal(cue.data.hero_z)
+	assert_object(_lift()).is_not_null()
+	var mine: Array = _lift()._was.map(func(w: Array) -> Node: return w[0]).filter(func(n: Node) -> bool: return _strokes().has(n))  # 예고 때 몸으로 모이던 획은 이 공격의 그림이 아니다
+	assert_int(mine.size()).is_greater(0)
+	for n: Node2D in mine:
+		assert_int(StrikeLift.z_of(n)).is_between(cue.data.veil_z + 1, cue.data.hero_z)
+	GameTime.film_ms += 1000
+	cue._step()
+	_lift()._process(DT)
+	for n: Node2D in mine:
+		assert_int(StrikeLift.z_of(n)).is_less(cue.data.veil_z)
+	assert_bool(StrikeLift._live.is_queued_for_deletion()).is_true()
+
+
+## 맞기 전부터 그어 둔 획 (StrikeLead).
+func test_the_early_stroke_rises_over_the_veil_then_returns() -> void:
+	_rises_then_returns("waegun_commander", "부채바람 세 자락")
+
+
+## 맞는 틀에 처음 그어지는 획.
+func test_the_stroke_drawn_on_the_hit_rises_too() -> void:
+	_rises_then_returns("noryang_shimazu", "칼 베기")
 
 
 func test_a_miss_raises_nothing() -> void:
