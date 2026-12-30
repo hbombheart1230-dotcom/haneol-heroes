@@ -209,6 +209,6 @@ func down() -> void:
 func _back() -> void:
 	for w: Array in _was:
 		if is_instance_valid(w[0]):
-			(w[0] as CanvasItem).z_index = w[1]
-			(w[0] as CanvasItem).z_as_relative = w[2]
+			w[0].z_index = w[1]
+			w[0].z_as_relative = w[2]
 	_was.clear()
