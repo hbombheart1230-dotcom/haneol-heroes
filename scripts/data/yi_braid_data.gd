@@ -84,6 +84,7 @@ static var _d: YiBraidData
 @export var bite_body: float = 85.0  ## 모인 용의 굵기(px)
 @export var bite_head: float = 1.92  ## 모인 용의 머리 (head_size 배, 무는 순간 큰 적 앞에서 읽히게 1.08 → 1.6 → 38 사용자 "1.2배" 1.92, 몸 굵기 bite_body는 그대로)
 @export var bite_neck: float = 1.25  ## 머리 바로 뒤 목의 굵기 배 (머리만 매단 것처럼 안 보이게)
+@export var bite_dry: float = 0.35  ## 꼬리 끝에서 몸의 이만큼까지 붓결로 풀린다 (곧은 변으로 잘려 보였다)
 ## 무는 용의 색 (38 사용자 "색이 좀 바뀌면 잘 보일 듯"): 모이기 시작할 때 남색 → 무는 순간 이 색. 어두운 획 · 몸 · 갈기 · 바깥 윤곽(a = 세기), 그림 밝기의 경계 넷.
 @export var bite_dark: Color = Color(0.03, 0.13, 0.36)
 @export var bite_mid: Color = Color(0.05, 0.6, 0.68)

@@ -27,3 +27,8 @@ static func turn(m: ShaderMaterial, b: YiBraidData, q: float) -> void:
 ## 몸 자리 v (0 꼬리 ~ 1 머리)의 굵기 배: 머리 쪽만 목으로 굵어진다.
 static func neck(b: YiBraidData, q: float, v: float) -> float:
 	return lerpf(1.0, b.bite_neck, smoothstep(0.55, 1.0, v) * smoothstep(0.2, 1.0, q))
+
+
+## 몸 자리 v의 짙기: 꼬리 끝이 곧은 변으로 끊기지 않고 붓결대로 풀린다 (셰이더가 문턱으로 쓴다).
+static func tail(b: YiBraidData, q: float, v: float) -> float:
+	return lerpf(1.0, smoothstep(0.0, b.bite_dry, v), smoothstep(0.0, 1.0, q))

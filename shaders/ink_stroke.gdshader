@@ -103,6 +103,8 @@ void fragment() {
 			float inn = min(min(texture(TEXTURE, uv + vec2(px.x, 0.0)).a, texture(TEXTURE, uv - vec2(px.x, 0.0)).a),
 				min(texture(TEXTURE, uv + vec2(0.0, px.y)).a, texture(TEXTURE, uv - vec2(0.0, px.y)).a));
 			rgb = mix(rgb, mix(to, bite_rim.rgb, (1.0 - smoothstep(0.2, 0.8, inn)) * bite_rim.a), bite_k);
+			float hair = texture(noise_tex, vec2(uv.x * 0.9, uv.y * 5.0)).r * 0.8;  // 꼬리 끝은 붓결대로 풀린다 (정점 알파 = 문턱)
+			t.a *= mix(1.0, smoothstep(hair, hair + 0.15, vcol.a), bite_k);
 		}
 		c = vec4(rgb * vcol.rgb, t.a * vcol.a);
 	}

@@ -328,7 +328,7 @@ func _draw() -> void:
 			uvs.append(Vector2(u, float(i) + 0.99))
 			var front := lerpf(cos(wind(i, p)), cos(weave(i, v)), m) * 0.5 + 0.5
 			var c := col * lerpf(lerpf(braid.shade, 1.0, front), 1.0, smoothstep(0.5, 0.95, q))
-			c.a = col.a
+			c.a = col.a * (YiBiteLook.tail(braid, q, v) if q > 0.0 else 1.0)
 			cols.append(c)
 			cols.append(c)
 			if k > 0:  # 깊이(위) + 꼭짓점 번호(아래)를 한 수에 담아 정렬
