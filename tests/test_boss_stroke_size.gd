@@ -124,3 +124,35 @@ func test_the_axe_lands_inside_the_circle() -> void:
 	assert_float(d.swing_in).is_between(0.5, 0.8)
 	var old := AxeSplitData.new()
 	assert_float(old.swing_in + old.swing_side).is_equal(0.0)
+
+
+## 오시와케 긴 창 (39): 네 자리(제 차례 · 방패벽 뒤 · 읽기 뒤 · 지옥) 모두 띠를 채우는 쇠빛 한 획을 긋고, 이름은 서로 달라 고르기에 안 섞인다.
+func test_the_long_spear_fills_its_band() -> void:
+	var e := _enemy("silla_relief_chief")
+	var s: BossElementSet = load("res://data/vfx/element/oshiwake_iron.tres")
+	var d: BladeCutData = load("res://data/vfx/flow/oshiwake_spear.tres")
+	var hell: EnemyAttackData = (load("res://data/enemies/frenzy_skill/oshiwake.tres").attack as EnemyAttackData).debuff.hell_follow
+	var seen := {}
+	var all: Array = [hell]
+	for p: EnemyAttackData in e.data.patterns:
+		var a := p
+		while a:
+			all.append(a)
+			a = a.follow_up
+	for a: EnemyAttackData in all:
+		if not String(a.resource_name).begins_with("long_spear"):
+			continue
+		seen[String(a.resource_name)] = true
+		assert_object(s.cut_for(BossElementFx.move_id(a), a)).is_same(d)
+		e.attack.data = a
+		e.attack.aim_dir = Vector2.DOWN
+		assert_bool(StrikeLead.fits(e, a)).is_true()  # 맞기 0.12초 앞부터 긋는다
+		assert_bool(BladeCutFx.strike(e, a)).is_true()
+	assert_array(seen.keys()).contains(["long_spear", "long_spear_wall", "long_spear_hell"])
+	for i in 21:
+		var k := i / 20.0
+		var top := BladeCutFx.edge(d, k, 80.0 * d.broad)
+		assert_float(top).is_less_equal(40.0 * OVER + 0.01)
+		assert_float(top - BladeCutFx.thickness(d, k, 80.0 * d.broad)).is_greater_equal(-40.0 * OVER - 1.0)
+	assert_float(BladeCutFx.thickness(d, 0.6, 80.0 * d.broad)).is_greater(70.0)
+	assert_float(d.over).is_less_equal(0.15)
