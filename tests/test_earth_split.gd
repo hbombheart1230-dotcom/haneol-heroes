@@ -337,7 +337,7 @@ func test_the_grown_crack_does_not_fold_at_the_joints() -> void:
 				continue
 			var pts: PackedVector2Array = p["pts"]
 			var s := BrushStrip.new()
-			fx._strip(s, pts, float(p["w"]) * float(p["slim"]), pts.size() - 1, pts.size() - 1, 1.0, Color.WHITE)
+			fx._strip(s, pts, float(p["w"]) * float(p["slim"]), pts.size() - 1, pts.size() - 1, 1.0, Color.WHITE, p.has("thin_root"))
 			for i in range(2, pts.size()):
 				for side in 2:
 					all += 1

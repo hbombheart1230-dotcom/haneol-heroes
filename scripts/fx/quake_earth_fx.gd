@@ -121,6 +121,7 @@ func face(ways: PackedVector2Array) -> void:
 		left.erase(best)
 		var turn := Transform2D(_tip(_paths[best]).angle_to(w), Vector2.ZERO)
 		_paths[best]["pts"] = turn * (_paths[best]["pts"] as PackedVector2Array)
+		_paths[best]["thin_root"] = true
 		if best + 1 < _paths.size() and float(_paths[best + 1]["at"]) > 0.0:  # 그 금의 곁가지도 같이
 			_paths[best + 1]["pts"] = turn * (_paths[best + 1]["pts"] as PackedVector2Array)
 
@@ -272,7 +273,7 @@ func _draw() -> void:
 		if k > 0.0 and (not lent or p.has("from")):
 			if p.has("from"):
 				var shown := _grown(p) * long
-				_strip(s, p["pts"], float(p["w"]) * slim * lerpf(1.0, float(p["slim"]), _share(p)), shown, shown, run, tint)  # 자랄수록 굵어진다
+				_strip(s, p["pts"], float(p["w"]) * slim * lerpf(1.0, float(p["slim"]), _share(p)), shown, shown, run, tint, p.has("thin_root"))  # 자랄수록 굵어진다
 			else:
 				var thin := 1.0 - 0.6 * run
 				var back := thin * long  # 땅 가르기면 나머지 금은 짧게 물러난다
@@ -285,13 +286,14 @@ func _draw() -> void:
 				if _many and root > 0.0:
 					part = (1.0 - shut_k) if back > root else 0.0
 				if part > 0.01 and k > 0.0:
-					_strip(s, p["pts"], float(p["w"]) * thin * slim * (1.0 if root <= 0.0 or shut_k <= 0.0 else minf(part * 3.0, 1.0)), k * part * _segs(p), part * _segs(p), 0.0, tint)
+					_strip(s, p["pts"], float(p["w"]) * thin * slim * (1.0 if root <= 0.0 or shut_k <= 0.0 else minf(part * 3.0, 1.0)), k * part * _segs(p), part * _segs(p), 0.0, tint, p.has("thin_root"))
 	s.flush(self, data.crack_tex)
 
 
 ## 꺾인 길을 따라 갈라짐 그림 띠 (UV x = 밑동 0 → whole마디에서 1), shown마디까지만. wide = 가운데가 굵어진 몫 (밑동은 그대로라 잘린 면이 안 보인다). s에 새 띠로 보탠다.
-func _strip(s: BrushStrip, pts: PackedVector2Array, w: float, shown: float, whole: float, wide: float, tint: Color) -> void:
+func _strip(s: BrushStrip, pts: PackedVector2Array, w: float, shown: float, whole: float, wide: float, tint: Color, thin_root: bool = false) -> void:
 	var segs := pts.size() - 1
+	var hair := lent or thin_root
 	s.cut()
 	for i in segs + 1:
 		var f := minf(float(i), shown)
@@ -306,9 +308,9 @@ func _strip(s: BrushStrip, pts: PackedVector2Array, w: float, shown: float, whol
 		if i == 0:  # 땅 가르기의 밑동: 구덩이 안으로 들어가며 뾰족하게 모인다 (구덩이 끝에서 곧은 줄로 잘려 보였다, 33)
 			at *= 1.0 - 0.45 * wide
 			n *= 1.0 - 0.85 * wide
-			at *= 0.3 if lent else 1.0
+			at *= 0.3 if hair else 1.0
 		var u := grain(f / whole, wide)
-		if lent:  # 가운데 자국이 없으니 밑동이 드러난다: 밑동에도 먼 끝의 그림을 뒤집어 붙여 실금으로 시작한다 (밑동 그림은 잘린 면이라 곧은 쐐기로 보였다)
+		if hair:  # 짝패(가운데 자국이 없다)와 땅 가르기(다섯 줄이면 밑동이 네모난 조각처럼 보였다, 38): 밑동에도 먼 끝의 그림을 뒤집어 붙여 실금으로 시작한다 (밑동 그림은 잘린 면이라 곧은 쐐기로 보였다)
 			n *= lerpf(0.5, 1.0, smoothstep(0.0, 3.0, f))
 			u = lerpf(1.0, grain(0.4, wide), f / whole / 0.4) if f < whole * 0.4 else u
 		s.pair(at - n, at + n, u, tint, tint)
