@@ -91,6 +91,16 @@ extends Resource
 @export var rank_tip: float = 0.95
 @export var rank_strike: float = 1.03
 @export var rank_lean: float = 8.0
+## 거대한 대장 곁 (12-29, GiantSide): 그림이 커서 곁의 큰 몸이 덮이는 대장.
+@export var giants: Array[StringName] = [&"cc_frog", &"tsushima_pirate_chief", &"yodong_murongxi", &"four_garrisons_chief"]
+## 내려앉는 대장에게 밀려나는 거리 (px, 이보다 멀면 안 밀림)·시간 (초)·다시 밀릴 때까지 (초) · 덮인 채 맞은 몸의 밀림 (rank_shove의 배).
+@export var push_px: float = 170.0
+@export var push_time: float = 0.22
+@export var push_rest: float = 0.8
+@export var giant_shove: float = 1.6
+## 덮인 채 치고 쉬는 몸이 걸어 나가기 시작하는 때 (쉬는 시간의 몫) · 빠르기 (px/초).
+@export var giant_from: float = 0.2
+@export var giant_leave: float = 260.0
 ## 적장이 덜 치지 않게 (37, 대형을 끈 때와 짝지어 잼): 칠 때가 되면 칠 자리에 가 있게 미리 떠난다 (걸을 시간의 배, 많아야 rank_early_max초) · 차례를 기다리는 동안 닿는 자리에 그대로 선다 · 칠 때가 됐는데 이만큼 (초) 못 닿으면 한 번에 하나만 곧장 들어간다 (0 = 안 들어감).
 @export var rank_early: float = 1.0
 @export var rank_early_max: float = 1.6

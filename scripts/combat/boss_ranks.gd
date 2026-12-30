@@ -22,6 +22,7 @@ static func reset() -> void:
 	_places = {}
 	_order = []
 	_at = -INF
+	GiantSide.reset()
 	_job = {}
 	RanksStrike.reset()
 
