@@ -170,8 +170,8 @@ func land_big(at: Vector2, reach: float, soft: bool = false, stones: bool = true
 	_big_cracks.put(ground, _now, OPEN, set_no, 1.3 if soft else 1.0, 1.6, 1.6)
 	(_behind[&"shaft"] if behind else _shafts).put(ground, _now, OPEN, set_no, 4.0, 0.3 if soft else 0.62, 0.62)
 	(_behind[&"burst"] if behind else _burst).put(Transform2D(0.0, Vector2(reach * 1.5, reach * 0.5), 0.0, at), _now, 0.0, 0, 2.0, 0.22, 0.22)
-	if stones:
-		_stones.put(_at(at), _now, 0.0, 0, 1.0, 1.15, 1.15)
+	if stones: _stones.put(_at(at), _now, 0.0, 0, 1.0, 1.15, 1.15)
+	if behind: _sparks.put(_at(at), _now, 0.0, _pick(&"spark"), 1.0, 0.26, 0.26)  # 맞은 자리는 몸 위에도 작게 튄다
 	for i in 3:
 		(_behind[&"spark"] if behind else _sparks).put(_at(at), _now, 0.0, (i + _count) % int(GwStormMesh.SETS[&"spark"]), 1.9 - 0.3 * i, 0.42, 0.42)
 	for i in int(GwStormMesh.SETS[&"crawl"]):
@@ -179,11 +179,11 @@ func land_big(at: Vector2, reach: float, soft: bool = false, stones: bool = true
 
 
 ## 한 기둥의 거듭 꽂힘: 갈라짐과 불꽃만, 빛은 아주 짧게 (쌓여 하얘지지 않게). swell = 벼락 기둥이 굵어진 배율: 발밑의 빛이 함께 커진다.
-func land_again(at: Vector2, reach: float, swell: float = 1.0, behind: bool = false) -> void:
+func land_again(at: Vector2, reach: float, swell: float = 1.0) -> void:
 	_cracks.put(Transform2D(0.0, Vector2(reach, reach * SQUASH), 0.0, at), _now, 0.0, _pick(&"crack"), 0.0, 0.55, 0.8)
 	_light(at, reach * 1.1 * swell, 0.08 if swell <= 1.0 else 0.13)
 	_count += 1
-	(_behind[&"spark"] if behind else _sparks).put(_at(at), _now, 0.0, _pick(&"spark"), 1.0, 0.26, 0.26)
+	_sparks.put(_at(at), _now, 0.0, _pick(&"spark"), 1.0, 0.26, 0.26)
 
 
 ## 이 낙뢰의 큰 벼락에 돌이 튀는가: 0장에서 자란 것까지만 (완성 = 한 기둥, 변형 = 튀는 벼락·벼락 기둥은 아니다).

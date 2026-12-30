@@ -248,7 +248,7 @@ func _bolt(ctx: SkillContext, rake: WaveRake, spot: Vector2, dmg: int, delay: fl
 				if last_sfx != &"" and Feedback.instance:
 					Feedback.instance.play(last_sfx, 0.0, 0.85)
 			elif again:
-				storm.land_again(at, sr + splash_edge_px, post.swell() if is_instance_valid(post) else 1.0, pillar_grow > 1.0)
+				storm.land_again(at, sr + splash_edge_px, post.swell() if is_instance_valid(post) else 1.0)
 			elif big:
 				storm.land_big(at, sr + splash_edge_px, leap_count > 0, GwStorm.stony(self), FoeMark.form(self))
 			else:
