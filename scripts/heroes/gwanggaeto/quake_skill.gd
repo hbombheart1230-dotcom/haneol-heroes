@@ -76,6 +76,8 @@ const DUST_FAR := 0.35     ## 그 밖의 먼지가 남는 몫
 @export var rift_len: float = 0.0
 @export var rift_lines: int = 3
 @export var rift_fan: float = 78.0  ## 줄 사이 (도)
+## 뒤쪽 비스듬히 두 줄 (38 사용자: 셋이 삼지창 같다): [앞줄에서 벌어진 각(도), rift_len의 몫, 앞줄 굵기의 몫]. 굵기가 같으면 다섯 모난 별로 보였다: 뒤 둘은 가늘게 빠지고 각도·길이·굵기가 서로 다르다.
+@export var rift_back: PackedVector3Array = PackedVector3Array([Vector3(165.0, 0.92, 0.7), Vector3(-128.0, 0.78, 0.4)])
 @export var rift_width: float = 28.0  ## 먼 끝의 폭. 원 바로 밖은 보이는 금만큼 넓다 (EarthSplitRun.hit_width)
 ## 땅 가르기에서 대장이 받는 몫 (내리치기와 솟음 모두) · 졸병이 솟음에서 받는 몫.
 @export var rift_boss: float = 0.8

@@ -1,5 +1,5 @@
 extends CardsV4Rig
-## 뇌진격 쓸어버리기 '땅 가르기' (32): 완성의 솟음이 원 끝에서 멈추지 않고 앞과 양옆 세 줄로 340까지 이어진다. 원 밖은 줄 위의 적만 한 번.
+## 뇌진격 쓸어버리기 '땅 가르기' (32): 완성의 솟음이 원 끝에서 멈추지 않고 앞과 양옆 세 줄로 340까지, 뒤쪽 비스듬히 두 줄은 조금 짧게 이어진다 (38). 원 밖은 줄 위의 적만 한 번.
 
 const DT := 1.0 / 60.0
 const CARDS := {&"quake_heavy": 3, &"quake_wide": 3, &"major_aftershock": 1, &"earth_split": 1}
@@ -32,20 +32,22 @@ func _play(run: EarthSplitRun, stop_at: float = INF) -> void:
 		run.tick(DT)
 
 
-func test_only_foes_on_the_three_lines_are_hit_outside() -> void:
+func test_only_foes_on_the_lines_are_hit_outside() -> void:
 	var q := _q()
 	assert_float(q.rift_len).is_between(q.reach() + 50.0, 340.0)
 	var on := [_foe(Vector2(310, 0), SOLDIER)]
 	for s: float in [1.0, -1.0]:
 		on.append(_foe(Vector2.from_angle(deg_to_rad(q.rift_fan * s)) * 310.0, SOLDIER))
+	for b in q.rift_back:
+		on.append(_foe(Vector2.from_angle(deg_to_rad(b.x)) * (q.rift_len * b.y - 10.0), SOLDIER))
 	var between := _foe(Vector2.from_angle(deg_to_rad(q.rift_fan * 0.5)) * 330.0, SOLDIER)
-	var behind := _foe(Vector2(-330, 0), SOLDIER)
+	var behind := _foe(Vector2(-340, 0), SOLDIER)
 	var past := _foe(Vector2(430, 0), SOLDIER)
 	var inside := _foe(Vector2(-90, 0), SOLDIER)
 	var run := EarthSplitRun.new(q, ctx, Vector2.ZERO)
-	assert_int(run.ways.size()).is_equal(3)
+	assert_int(run.ways.size()).is_equal(5)
 	_play(run)
-	assert_array(on.map(_n)).is_equal([1, 1, 1])
+	assert_array(on.map(_n)).is_equal([1, 1, 1, 1, 1])
 	assert_array([between, behind, past].map(_n)).is_equal([0, 0, 0])
 	assert_int(_n(inside)).is_equal(1)
 	assert_int(int(inside.get_meta(&"raw"))).is_equal(roundi(roundi(q.damage * q.aftershock_ratio) * q.rift_crowd * q.fill_of(inside)))
@@ -77,6 +79,24 @@ func test_lines_turn_a_little_toward_foes() -> void:
 	assert_float(absf(run.ways[1].angle_to(Vector2.RIGHT))).is_less_equal(deg_to_rad(24.1))
 
 
+## 뒤쪽 두 줄 (38): 뒤에 적이 몰려도 앞줄은 바라보는 쪽 그대로, 두 줄은 길이가 다르고 앞줄보다 짧고, 어느 두 줄 사이도 고른 별(72도)이 아니다.
+func test_the_back_lines_follow_the_front() -> void:
+	var q := _q()
+	for b in q.rift_back:
+		for off: float in [12.0, 24.0]:
+			_foe(Vector2.from_angle(deg_to_rad(b.x + off * signf(b.x))) * (q.rift_len * b.y - 10.0), SOLDIER)
+	var run := EarthSplitRun.new(q, ctx, Vector2.ZERO)  # 적은 옆줄(78 + 24도)이 못 닿는 뒤쪽에만
+	assert_float(absf(run.ways[1].angle_to(Vector2.RIGHT))).is_less(0.001)
+	assert_float(run.slims[3]).is_less(0.8)
+	assert_float(run.slims[4]).is_less(run.slims[3])
+	assert_float(run.fars[3]).is_less(run.fars[1])
+	assert_float(absf(run.fars[3] - run.fars[4])).is_greater(15.0)
+	var angles := Array(run.ways).map(func(w: Vector2) -> float: return fposmod(rad_to_deg(w.angle()), 360.0))
+	angles.sort()
+	var gaps := range(5).map(func(i: int) -> float: return fposmod(angles[(i + 1) % 5] - angles[i], 360.0))
+	assert_float(gaps.max() - gaps.min()).is_greater(20.0)
+
+
 ## 원에 닿는 적은 어차피 맞는다: 그쪽으로 돌다가 멀리 있는 적을 놓치지 않는다 (검토 12-28).
 func test_foes_the_circle_reaches_do_not_turn_the_lines() -> void:
 	var q := _q()
@@ -100,6 +120,7 @@ func test_cancel_stops_the_lines() -> void:
 ## 처음 그어진 큰 금이 그대로 자란다: 금이 늘지 않고, 그 끝이 줄 쪽 340에 닿는다.
 func test_the_same_cracks_grow() -> void:
 	var q := _q()
+	VfxRng.seed_for_test(7)
 	var fx := QuakeEarthFx.spawn(ctx, q.earth, Vector2.ZERO, q.reach() + q.ring_edge_px, 4, q.wide_k())
 	var count := fx._paths.size()
 	var run := EarthSplitRun.new(q, ctx, Vector2.ZERO, Vector2.ZERO, fx)
@@ -114,9 +135,9 @@ func test_the_same_cracks_grow() -> void:
 	fx._t += QuakeEarthFx.KICK
 	assert_float(fx.jolt()).is_equal_approx(0.0, 0.001)
 	var grown := fx._paths.filter(func(p: Dictionary) -> bool: return p.has("from"))
-	assert_int(grown.size()).is_equal(3)
-	for w in run.ways:
-		assert_bool(grown.any(func(p: Dictionary) -> bool: return QuakeEarthFx._tip(p).distance_to(w * q.rift_len) < 1.0)).is_true()
+	assert_int(grown.size()).is_equal(5)
+	for i in run.ways.size():
+		assert_bool(grown.any(func(p: Dictionary) -> bool: return QuakeEarthFx._tip(p).distance_to(run.ways[i] * run.fars[i]) < 1.0)).is_true()
 	fx.free()
 
 
@@ -161,7 +182,7 @@ func test_calm_keeps_what_has_grown() -> void:
 	var fx := QuakeEarthFx.spawn(ctx, q.earth, Vector2.ZERO, q.reach() + q.ring_edge_px, 4, q.wide_k())
 	fx.set_process(false)
 	fx.heave(0.0, 0.25)
-	fx.rift(PackedVector2Array([Vector2.RIGHT]), 340.0)
+	fx.rift(PackedVector2Array([Vector2.RIGHT]), PackedFloat32Array([340.0]))
 	fx._t += 0.22
 	var p: Dictionary = fx._paths.filter(func(d: Dictionary) -> bool: return d.has("from"))[0]
 	var before := fx._share(p)
@@ -222,8 +243,8 @@ func _most(fx: QuakeEarthFx, run: EarthSplitRun, ink: Image) -> Vector2:
 				var x := clampi(int(QuakeEarthFx.grain(clampf(s + d * 0.01, 0.0, 1.0), 1.0) * ink.get_width()), 0, ink.get_width() - 1)
 				for y in ink.get_height():
 					solid += float(ink.get_pixel(x, y).a > 0.5) / ink.get_height() / 9.0
-			var hit := run.hit_width(r)
-			var seen := float(p["w"]) * QuakeEarthFx.girth(s, 1.0, fx._lift(r / fx.reach, 1.0)) * solid / hit
+			var hit := run.hit_width(r, float(p["far"]), float(p["slim"]))
+			var seen := float(p["w"]) * float(p["slim"]) * QuakeEarthFx.girth(s, 1.0, fx._lift(r / fx.reach, 1.0)) * solid / hit
 			out.y = maxf(out.y, seen)
 			if hit > run.skill.rift_width + 8.0:
 				out.x = minf(out.x, seen)
@@ -317,7 +338,7 @@ func test_the_grown_crack_does_not_fold_at_the_joints() -> void:
 				continue
 			var pts: PackedVector2Array = p["pts"]
 			var s := BrushStrip.new()
-			fx._strip(s, pts, float(p["w"]), pts.size() - 1, pts.size() - 1, 1.0, Color.WHITE)
+			fx._strip(s, pts, float(p["w"]) * float(p["slim"]), pts.size() - 1, pts.size() - 1, 1.0, Color.WHITE, p.has("thin_root"))
 			for i in range(2, pts.size()):
 				for side in 2:
 					all += 1
