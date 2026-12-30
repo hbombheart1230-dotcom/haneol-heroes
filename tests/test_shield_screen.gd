@@ -330,3 +330,30 @@ func test_new_shields_do_not_undo_the_break() -> void:
 	b.shields[0].health.kill()
 	await _tree_step(0.1)
 	assert_object(b.host).is_null()
+
+
+## 활 앞의 벽인 동안만 머리 위 막힘 방패를 숨긴다 (뒤 활병에게 겹친다). 벽이 풀리거나 혼자면 그대로 보인다.
+func test_the_guard_icon_hides_only_in_front_of_archers() -> void:
+	_row()
+	_line(Vector2(0, -400))
+	await _tree_step(8.0)
+	var b := _band()
+	var s := b.shields[0]
+	var g := GuardIcon.new()
+	g._e = s
+	g.texture = GuardIconData.get_default().texture
+	s.add_child(g)
+	var run := func() -> void:
+		for i in 30:
+			g._ms = Time.get_ticks_msec() - 100
+			g._process(0.1)
+	g._a = 1.0
+	g._pulse = 9.0
+	run.call()
+	assert_bool(ShieldScreen.fronts(s)).is_true()
+	assert_bool(ShieldScreen.fronts(b.men[0])).is_false()
+	assert_bool(g.visible).is_false()
+	b.host = null
+	g._pulse = 9.0
+	run.call()
+	assert_bool(g.visible).is_true()

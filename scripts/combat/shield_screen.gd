@@ -191,6 +191,12 @@ static func covers(e: Enemy, from: Vector2) -> bool:
 		return is_instance_valid(s) and absf((s.global_position - b.at).dot(b.front)) <= b.gap and absf((s.global_position - at).dot(b.front.orthogonal())) <= b.gap * ShieldMarch.DATA.cover_part)
 
 
+## 활 앞의 벽으로 서 있는 방패병인가.
+static func fronts(e: Enemy) -> bool:
+	var b := ShieldBand.band_of(e)
+	return b != null and b.wall and b.host != null and b.shields.has(e)
+
+
 ## 뒤 활병의 살은 제 앞의 방패를 맞히지 않는다 (FriendlyFire).
 static func mates(a: Enemy, o: Enemy) -> bool:
 	var b := ShieldBand.band_of(a) if a else null
