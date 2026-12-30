@@ -289,3 +289,20 @@ func _head_windup(e: Enemy) -> float:
 	assert_object(d).is_not_null()
 	_open(e, d)
 	return e.attack._windup_total
+
+
+## 멎은 그림이 치는 때를 바꾸지 않는다: 예고가 거의 찬(진짜 시계) 늦는 중장의 시계는 다른 적장과 겹쳐도 더 늦춰지지 않는다 (CommanderTurn.stagger, 검토 12-30).
+func test_frozen_picture_does_not_stall_the_clock() -> void:
+	var pair: Array[Enemy] = []
+	for i in 2:
+		var e: Enemy = auto_free(_captain(load("res://data/enemies/silla_spear.tres") as EnemyData, 2))
+		e.attack.late_hold = 0.3
+		_head_windup(e)
+		pair.append(e)
+	var until := CommanderSpacing.data().stall_until
+	for raw: float in [until + 0.05, until - 0.3]:
+		for e in pair:
+			e.attack._timer = e.attack._windup_total * (1.0 - raw)
+		var was := pair[0].attack._timer + pair[1].attack._timer
+		CommanderTurn.stagger(pair, 0.1)
+		assert_bool(pair[0].attack._timer + pair[1].attack._timer > was + 0.001).is_equal(raw < until)
