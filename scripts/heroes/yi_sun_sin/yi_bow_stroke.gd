@@ -38,6 +38,7 @@ var cres_strands := 8  ## 결 가닥 수
 var cres_seed := 3
 var cres_mul := 1.0  ## 묵은 줄일수록 옅게 (잔 칼 줄: 새 줄 100% → 78% → 56%)
 var cres_ratio := 0.528  ## 반지름 / 현 (막타 3번: 285 / 540). 넓게 벌려도 휨의 비율은 그대로
+var cres_tip := 0.0  ## 획 앞쪽 이 몫이 끝으로 갈수록 뾰족해진다 (긴 칼바람, 38)
 var cres_thin := 0.0  ## 날아가며 얇아져 끝에서 남는 굵기 몫 (0 = 모양과 같은 비율로 커진다)
 var cres_chord := 550.0
 var _ctx: SkillContext
@@ -271,13 +272,14 @@ func _draw_crescent(k: float, shade: bool, on: CanvasItem) -> void:
 		var p := u * k
 		var ang := (p * 2.0 - 1.0) * phi * side
 		var radial := dir * cos(ang) - ortho * sin(ang)
+		var tw := w * (1.0 - 0.85 * pow(clampf((u - 1.0 + cres_tip) / cres_tip, 0.0, 1.0), 1.6)) if cres_tip > 0.0 else w
 		for j in ROWS:
 			var v := float(j) / (ROWS - 1)
 			var thr := 0.08 + 0.92 * (u * 0.8 + fposmod(sin(float(_seed + j * 7) * 12.9898) * 43758.5453, 1.0) * 0.2)  # 꼬리부터 결마다 다른 길이로 마른다
 			var a := 1.0 if dry_k <= 0.0 else clampf((thr - dry_k) / 0.25, 0.0, 1.0)
 			var need := cres_dry * (0.25 + 0.75 * v)
 			a *= cres_mul * (1.0 if need <= 0.0 else clampf((_vn(v, p, cres_strands, 5, cres_seed) - need + 0.18) / 0.18, 0.0, 1.0))
-			pts.append(c0 + radial * (top - w * v))
+			pts.append(c0 + radial * (top - w * 0.5 + tw * (0.5 - v)))
 			uvs.append(Vector2(1.0 - k + p, v))
 			cols.append(Color(cres_shade, dim * a) if shade else Color(br, br, br, a))
 	RenderingServer.canvas_item_add_triangle_array(on.get_canvas_item(), _grid(), pts, cols, uvs, PackedInt32Array(), PackedFloat32Array(), tex.get_rid())
@@ -362,6 +364,7 @@ static func _long(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, cent
 		if n == null:
 			return
 		n.cres_ratio = l.long_ratio
+		n.cres_tip = l.long_tip
 		n.cres_seed = 12 + j
 		n._t = age
 		_keep_three(n, true))

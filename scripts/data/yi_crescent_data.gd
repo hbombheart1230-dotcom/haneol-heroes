@@ -108,6 +108,8 @@ extends Resource
 @export var long_from: float = 60.0  ## 획이 시작하는 자리 (칼끝, px)
 @export var long_min: float = 160.0  ## 가장 짧은 획
 @export var long_px: float = 46.0  ## 획 그림 높이 px
+@export var long_tip: float = 0.0  ## 획 앞쪽 이 몫이 뾰족하게 모인다 (38: 굵어진 만큼 끝이 뭉툭한 덩어리로 보이지 않게). 0 = 그림 그대로
+@export var long_final_k: float = 1.0  ## 긴 칼바람 막타 초승달의 높이 배 (38)
 @export var long_ratio: float = 1.9  ## 휨 (반지름 ÷ 길이): 클수록 곧다
 @export var long_turn: float = 4.0  ## 가운데에서 양옆으로 벌어지는 각 (도)
 @export_group("막타 머묾")
