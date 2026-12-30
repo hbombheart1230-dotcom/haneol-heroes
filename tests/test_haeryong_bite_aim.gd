@@ -107,12 +107,13 @@ func test_only_the_biting_dragon_turns() -> void:
 		var fx := _braid(3, Vector2.UP)
 		add_child(fx)
 		fx.set_process(false)
+		StrokeReveal.attach(fx)
+		assert_object(fx.material).is_instanceof(ShaderMaterial)
 		fx.paint_palette()
 		fx._t = fx.last_bite()
 		if bites:
 			fx.gather(Vector2(40, -190), BODY, HaeryongForms.BITE_AT)
 			fx._t = fx.hit_at
 		fx._process(0.0)
-		var k: Variant = (fx.material as ShaderMaterial).get_shader_parameter("bite_k") if fx.material is ShaderMaterial else null
-		if fx.material is ShaderMaterial:
-			assert_bool(k != null and float(k) > 0.9).is_equal(bites)
+		var k: Variant = (fx.material as ShaderMaterial).get_shader_parameter("bite_k")
+		assert_float(float(k) if k != null else 0.0).is_equal(1.0 if bites else 0.0)
