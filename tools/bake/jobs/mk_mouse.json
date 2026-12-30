@@ -93,6 +93,7 @@
       "fps": 10.0,
       "loop": false,
       "yaw": 180,
+      "row_shift": 4,
       "from": "res://assets/models/meshy/waegun_soldier/animated_extra3.glb",
       "start": 0.5,
       "end": 1.6

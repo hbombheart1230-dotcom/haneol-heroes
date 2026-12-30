@@ -129,12 +129,15 @@ static func _rect_distance_to_origin(box: Rect2) -> float:
 ## 그림 소품: 아래 가운데를 바닥 위치에 맞추고 옅은 그림자를 깐다.
 func _picture(c: CanvasItem, p: Vector2, scale: float, index: int) -> void:
 	var tex := theme.prop_textures[index]
-	var size := tex.get_size() * scale
-	var rect := picture_rect(p, size)
+	picture(c, tex, picture_rect(p, tex.get_size() * scale), p, theme.prop_shadow)
+
+
+## 그림 하나와 그 바닥 그림자 (밑동 = p).
+static func picture(c: CanvasItem, tex: Texture2D, rect: Rect2, p: Vector2, shade: float, tint: Color = Color.WHITE) -> void:
 	# 구워 둔 바닥 그림자 (12-24, 그리기 수는 예전 번짐 한 번과 같다). 그림자 그림이 없는 것 (누운 것 등)은 예전 먹 번짐
-	if theme.prop_shadow > 0.0 and not PropShadow.draw(c, tex, rect, theme.prop_shadow):
-		InkPaint.stain(c, p + Vector2(0, -4), size.x * 0.42, Color(Ink.INK, 0.18 * theme.prop_shadow), 0.4)  # 먹 번짐 그림자 (12-20)
-	c.draw_texture_rect(tex, rect, false)
+	if shade > 0.0 and not PropShadow.draw(c, tex, rect, shade):
+		InkPaint.stain(c, p + Vector2(0, -4), rect.size.x * 0.42, Color(Ink.INK, 0.18 * shade), 0.4)  # 먹 번짐 그림자 (12-20)
+	c.draw_texture_rect(tex, rect, false, tint)
 
 
 func _grass(c: CanvasItem, p: Vector2, s: float, sd: float) -> void:

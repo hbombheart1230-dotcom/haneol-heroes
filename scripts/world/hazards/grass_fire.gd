@@ -212,7 +212,7 @@ func _draw() -> void:
 		_cache_cells(c)
 	var wide := seen.grow(c)  # 바탕 얼룩은 한 칸 넘게 퍼진다: 화면 끝에서 툭 나타나지 않게
 	for i in grid.size():
-		if grid.state[i] == FireGrid.State.DRY and wide.has_point(grid.at[i]):
+		if grid.unburnt(i) and wide.has_point(grid.at[i]):
 			var p := grid.at[i] + _jit[i]  # 칸마다 조금씩 비틀어 줄 맞춘 격자로 안 보이게 (미리 계산해 둔 값)
 			var odd := _jitter(i + 991, 1.0)  # 바탕 얼룩은 크기와 자리를 더 흩는다: 같은 타원이 줄 서 보이지 않게 (33)
 			_stain(p + odd * c * 0.3, c * (0.68 + 0.3 * odd.x), Color(data.dry_color, 0.2 + 0.05 * odd.y), 0.55 + 0.2 * odd.y, odd.x * PI)

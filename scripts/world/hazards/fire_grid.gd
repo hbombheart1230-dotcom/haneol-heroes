@@ -16,6 +16,8 @@ var burning := 0
 var ash_since := 1e9
 ## 예고에 비켜 작아졌다가 다시 자라는 중 남은 초 (0보다 크면 영웅은 그 칸에서 데지 않는다).
 var calm := PackedFloat32Array()
+## 타지 않고 젖기만 한 칸 (1): 재처럼 regrow_time까지 안 붙지만 탄 적이 없으니 재 자국을 그리지 않는다 (38: 물 기술이 지나간 마른 자리마다 큰 검은 얼룩이 졌다).
+var wet := PackedByteArray()
 var _index := {}
 var _near: Array[PackedInt32Array] = []
 
@@ -37,6 +39,7 @@ func _init(d: FireData) -> void:
 				state.append(State.DRY)
 				age.append(0.0)
 				calm.append(0.0)
+				wet.append(0)
 	for i in at.size():
 		var k := _key(at[i])
 		var n := PackedInt32Array()
@@ -117,12 +120,13 @@ func douse(p: Vector2, r: float) -> int:
 	var n := 0
 	for i in at.size():
 		if state[i] != State.ASH and at[i].distance_to(p) <= r + data.cell * 0.5:
+			wet[i] = int(state[i] == State.DRY)
 			if state[i] == State.BURNING:
 				n += 1
 				burning -= 1
+				ash_since = 0.0
 			state[i] = State.ASH
 			age[i] = 0.0
-			ash_since = 0.0
 			version += 1
 	return n
 
@@ -150,6 +154,7 @@ func step(dt: float) -> PackedInt32Array:
 				age[i] += dt
 				if age[i] >= data.regrow_time:
 					state[i] = State.DRY
+					wet[i] = 0
 					age[i] = 0.0
 					version += 1
 	for j in spread:
@@ -158,6 +163,11 @@ func step(dt: float) -> PackedInt32Array:
 	burning += spread.size()
 	version += int(not spread.is_empty())
 	return spread
+
+
+## 탄 적 없는 칸인가 (마른 풀 그림 그대로): 마른 칸과 젖기만 한 칸.
+func unburnt(i: int) -> bool:
+	return state[i] == State.DRY or wet[i] == 1
 
 
 ## 곧 불이 옮겨붙을 마른 칸인가 (이웃 불이 smoke_time 안에 번진다) — 연기로 미리 보인다.

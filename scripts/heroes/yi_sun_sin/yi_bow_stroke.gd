@@ -38,7 +38,10 @@ var cres_strands := 8  ## 결 가닥 수
 var cres_seed := 3
 var cres_mul := 1.0  ## 묵은 줄일수록 옅게 (잔 칼 줄: 새 줄 100% → 78% → 56%)
 var cres_ratio := 0.528  ## 반지름 / 현 (막타 3번: 285 / 540). 넓게 벌려도 휨의 비율은 그대로
+var cres_sin := 0.9  ## 가장 둥글 때 반각의 사인 (1 = 온전한 반원, 번지는 바람 38)
+var cres_tip := 0.0  ## 획 앞쪽 이 몫이 끝으로 갈수록 뾰족해진다 (긴 칼바람, 38)
 var cres_thin := 0.0  ## 날아가며 얇아져 끝에서 남는 굵기 몫 (0 = 모양과 같은 비율로 커진다)
+var cres_grow := Vector2.ZERO  ## 날아가며 [처음 굵기 몫, 다 굵어지는 날아간 몫] (y 0 = 안 씀, 긴 칼바람 막타 38)
 var cres_chord := 550.0
 var _ctx: SkillContext
 var _cut := 0.0  ## 그만둔 뒤 지난 초
@@ -254,12 +257,13 @@ func _draw_crescent(k: float, shade: bool, on: CanvasItem) -> void:
 	var e := pow(clampf((_t - fly_t0) / fly_t, 0.0, 1.0), 1.6) if fly_t > 0.0 else 1.0
 	var sc := lerpf(cres_chord0_k, 1.0, e)  # 날아가며 모양이 그대로 커진다 (반지름·현·굵기 같은 비율)
 	var chord := cres_chord * sc
-	var rc := maxf(chord * cres_ratio, chord * 0.5 / 0.9)
-	var phi := asin(minf(chord * 0.5 / rc, 0.9))
+	var rc := maxf(chord * cres_ratio, chord * 0.5 / cres_sin)
+	var phi := asin(minf(chord * 0.5 / rc, cres_sin))
 	var c0 := dir * (_arc_now() - rc)  # 원호 중심: 앞날 가운데가 앞 끝에 닿는다
 	var ortho := dir.orthogonal()
 	var dry_k := clampf((_t - sw.draw - sw.hold) / maxf(sw.dry, 0.001), 0.0, 1.0)
-	var th := minf(cres_th * (lerpf(1.0, cres_thin, e) if cres_thin > 0.0 else sc) * sw.volume(_t), rc * 0.8)
+	var tk := lerpf(cres_grow.x, 1.0, minf(e / cres_grow.y, 1.0)) if cres_grow.y > 0.0 else (lerpf(1.0, cres_thin, e) if cres_thin > 0.0 else sc)
+	var th := minf(cres_th * tk * sw.volume(_t), rc * 0.8)
 	var pts := PackedVector2Array()
 	var uvs := PackedVector2Array()
 	var cols := PackedColorArray()
@@ -271,19 +275,20 @@ func _draw_crescent(k: float, shade: bool, on: CanvasItem) -> void:
 		var p := u * k
 		var ang := (p * 2.0 - 1.0) * phi * side
 		var radial := dir * cos(ang) - ortho * sin(ang)
+		var tw := w * (1.0 - 0.85 * pow(clampf((u - 1.0 + cres_tip) / cres_tip, 0.0, 1.0), 1.6)) if cres_tip > 0.0 else w
 		for j in ROWS:
 			var v := float(j) / (ROWS - 1)
 			var thr := 0.08 + 0.92 * (u * 0.8 + fposmod(sin(float(_seed + j * 7) * 12.9898) * 43758.5453, 1.0) * 0.2)  # 꼬리부터 결마다 다른 길이로 마른다
 			var a := 1.0 if dry_k <= 0.0 else clampf((thr - dry_k) / 0.25, 0.0, 1.0)
 			var need := cres_dry * (0.25 + 0.75 * v)
 			a *= cres_mul * (1.0 if need <= 0.0 else clampf((_vn(v, p, cres_strands, 5, cres_seed) - need + 0.18) / 0.18, 0.0, 1.0))
-			pts.append(c0 + radial * (top - w * v))
+			pts.append(c0 + radial * (top - w * 0.5 + tw * (0.5 - v)))
 			uvs.append(Vector2(1.0 - k + p, v))
 			cols.append(Color(cres_shade, dim * a) if shade else Color(br, br, br, a))
 	RenderingServer.canvas_item_add_triangle_array(on.get_canvas_item(), _grid(), pts, cols, uvs, PackedInt32Array(), PackedFloat32Array(), tex.get_rid())
 
 
-## 잔 칼 물결 한 획의 높이 px: 29의 값(20 × 2.4~4.0)을 장마다.
+## 잔 칼 물결 한 획의 높이 px: 자료의 wave_px를 장마다.
 static func wave_px(s: BladeStormSkill) -> float:
 	return GrowthStep.k(s.look.crescent.wave_px, s.vfx_level, 48.0)
 
@@ -336,32 +341,37 @@ static func row(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, center
 	if fwd.dot(dir) < 0.0:
 		fwd = -fwd
 	var rc := crescent_rc(0.0, chord)
-	var sag := rc * (1.0 - cos(asin(minf(chord * 0.5 / rc, 0.9))))
+	var sag := chord * float(g[2]) if g.size() > 2 else rc * (1.0 - cos(asin(minf(chord * 0.5 / rc, 0.9))))
 	var sgn := 1.0 if YiCrescentFx.ltr(l, j, dir) else -1.0  # 긋는 쪽 = 칼끝 표 (side +1 = 몸 기준 왼→오)
 	YiCrescentFx._at(ctx, sw.peak_t(), t, func(_parent: Node, age: float) -> void:
-		var n := YiBowStroke.crescent(ctx, s, sw, mid, fwd, sgn, wave_px(s) * l.charge_thick[step], chord, sag)
+		var n := YiBowStroke.crescent(ctx, s, sw, mid, fwd, sgn, wave_px(s) * l.charge_thick[step] * (l.spread_thick if s.side_cuts > 0 else 1.0), chord, sag)
 		if n == null:
 			return
 		n.cres_seed = 12 + j
 		n._t = age
+		if g.size() > 2:  # 번지는 바람: 처짐에 맞는 휨 (반원까지)
+			n.cres_sin = sin(2.0 * atan(2.0 * float(g[2])))
+			n.cres_ratio = 0.5 / n.cres_sin
 		_keep_three(n, s.side_cuts > 0, 1 if s.side_cuts > 0 else 2))
 
 
 ## 긴 칼바람의 한 줄 (37): 칼에서 앞으로 길게 뻗는 가는 획. 칼 쪽부터 그어지고 칼 쪽(꼬리)부터 마른다. 끝은 그때 맞는 거리까지.
 static func _long(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, center: Vector2, dir: Vector2, j: int, r: int, t: float, total: float, sw: SwingStripData, seen: float) -> void:
-	var p := YiStormRows.long_at(s, l, center, dir, j, r, t, total, seen)
+	var th := l.long_px * GrowthStep.k(l.thick_by_stage, s.vfx_level) * l.charge_thick[YiCrescentFx.charge_step(s, total)]
+	var p := YiStormRows.long_at(s, l, center, dir, j, r, t, total, seen, th)
 	var a: Vector2 = p[0]
 	var b: Vector2 = p[1]
 	var bow: float = p[2]
+	th = p[3]
 	var chord := a.distance_to(b)
 	var rc := chord * l.long_ratio
 	var sag := rc - sqrt(rc * rc - chord * chord * 0.25)
-	var th := l.long_px * GrowthStep.k(l.thick_by_stage, s.vfx_level) * l.charge_thick[YiCrescentFx.charge_step(s, total)]
 	YiCrescentFx._at(ctx, sw.peak_t(), t, func(_parent: Node, age: float) -> void:
-		var n := YiBowStroke.crescent(ctx, s, sw, (a + b) * 0.5, (b - a).normalized().orthogonal() * bow, bow, th, chord, sag * 0.5)
+		var n := YiBowStroke.crescent(ctx, s, sw, (a + b) * 0.5, (b - a).normalized().orthogonal() * bow, bow, th, chord, (sag + th) * 0.5)  # 굵기의 가운데가 줄 위에 (어느 쪽으로 휘어도 부채 끝이 같게)
 		if n == null:
 			return
 		n.cres_ratio = l.long_ratio
+		n.cres_tip = l.long_tip
 		n.cres_seed = 12 + j
 		n._t = age
 		_keep_three(n, true))

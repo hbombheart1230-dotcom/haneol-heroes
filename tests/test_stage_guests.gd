@@ -85,6 +85,21 @@ func test_hell_swaps_mid_slot() -> void:
 	assert_int(out.size()).is_equal(group.size())
 
 
+## 명량 지옥 넷째 물결 (메인 12-30): 떠도는 여진 족장이 와도 영웅 그림자를 부리는 모리 다카마사는 남는다 (자리를 내주는 것은 수군 부장).
+func test_myeongnyang_hell_keeps_the_shadow_mid() -> void:
+	for mode in 3:
+		var sp := _spawner("myeongnyang_1597", mode)
+		var seen := 0
+		for w: WaveData in _st("myeongnyang_1597").waves.waves:
+			if w.elite_group.is_empty():
+				continue
+			seen += 1
+			var ids := StageGuests.group(sp, w.elite_group).map(func(d: EnemyData) -> String: return String(d.id))
+			var third := "fg_clan_chief" if mode == 2 else "my_vice_admiral"
+			assert_array(ids).override_failure_message("난이도 %d: %s" % [mode, str(ids)]).contains_exactly_in_any_order(["myeong_inferno", "myeong_shadow", third])
+		assert_int(seen).is_equal(1)
+
+
 func test_rolls_once_per_run() -> void:
 	var sp := _spawner("tsushima_1419", 2)
 	var a := StageGuests.rolled(sp)

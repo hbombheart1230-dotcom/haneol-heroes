@@ -54,6 +54,7 @@ func test_douse_puts_out_fire_and_wets_dry_grass() -> void:
 	assert_int(g.count(FireGrid.State.BURNING)).is_equal(0)
 	assert_int(g.ignite(Vector2(520, 40), 10.0)).is_equal(0)  # 젖은 자리는 안 붙는다
 	assert_int(g.ignite(Vector2(600, 40), 10.0)).is_equal(1)
+	assert_array([g.unburnt(0), g.unburnt(1)]).is_equal([false, true])
 
 
 func test_pick_ember_prefers_dry_cells_near_enemies_on_screen() -> void:
@@ -225,7 +226,8 @@ func test_fire_picture_sits_on_the_burning_cells() -> void:
 	assert_int(f.view.art.points.size()).is_equal(0)
 	f.grid.douse(f.grid.at[0], 999.0)
 	f._draw()
-	assert_int(f.view.art.shown).is_equal(15)  # 끈 자리는 재 (세 칸과 둘레의 땅만, 불길 없음)
+	assert_int(f.ash_drawn).is_equal(2)  # 타던 두 칸만 재. 탄 적 없이 젖은 셋째 칸은 자국이 없다 (38)
+	assert_int(f.view.art.shown).is_equal(12)  # 두 칸과 둘레의 땅만, 불길 없음
 	_steps(f.grid, f.data.ash_fade + 0.1)
 	f._draw()
 	assert_int(f.view.art.shown).is_equal(0)  # 재도 사라지면 남는 그림이 없다

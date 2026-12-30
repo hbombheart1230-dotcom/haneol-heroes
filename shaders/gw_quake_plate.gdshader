@@ -22,6 +22,12 @@ uniform float seal = 0.0;                  // 가운데에 찍힌 옥새의 반 
 uniform float seal_gone = 0.0;             // 옥새가 걷힌 몫: 걷히는 만큼 그 밑의 금이 드러난다 (빈 네모가 남지 않게)
 uniform float loose = 0.0;                 // 1 = 판이 서는 땅(번지는 땅, 완성)의 칸 (GwQuakeCells와 같은 셈). 0장·깊은 옥새는 0 = 29의 칸 그대로
 uniform float night = 0.0;                 // 1 = 어두운 바닥: 검은 금이 묻히므로 한쪽 턱의 흙빛을 짙게, 쿵에는 옅은 금빛으로 (뇌진격 QuakeMany와 같은 색). 0 = 예전 그대로
+// 땅 위에 선 물건의 그림과 네모 (가운데에서의 px, 자리와 크기): 금이 그 밑으로 지난다 (38). 크기 0 = 없음
+uniform sampler2D over_a : filter_linear;
+uniform sampler2D over_b : filter_linear;
+uniform sampler2D over_c : filter_linear;
+uniform sampler2D over_d : filter_linear;
+uniform vec4 over_box[4];
 uniform float cell = 86.0;                 // 판 하나의 크기 px
 uniform vec4 pit : source_color = vec4(0.075, 0.045, 0.028, 1.0);
 uniform vec4 soil : source_color = vec4(0.25, 0.14, 0.075, 1.0);
@@ -111,6 +117,11 @@ void vertex() {
 	}
 }
 
+float bare_of(sampler2D pic, vec4 box, vec2 here) {
+	vec2 at = (here - box.xy) / max(box.zw, vec2(1.0));
+	return box.z <= 0.0 || at != clamp(at, vec2(0.0), vec2(1.0)) ? 1.0 : 1.0 - textureLod(pic, at, 0.0).a;
+}
+
 void fragment() {
 	if (kind == 1.0) {
 		vec2 q = px / vec2(58.0, 30.0);
@@ -196,6 +207,6 @@ void fragment() {
 				o *= left * (1.0 - smoothstep(1.0, 1.03, r));
 			}
 		}
-		COLOR = o;
+		COLOR = o * bare_of(over_a, over_box[0], px) * bare_of(over_b, over_box[1], px) * bare_of(over_c, over_box[2], px) * bare_of(over_d, over_box[3], px);
 	}
 }

@@ -50,6 +50,8 @@ func test_a_fallen_shieldman_kneels_instead_of_lying_down() -> void:
 			assert_int(e.sprite.frame).is_equal(ShieldPose.fall(e)[1])
 			if cell == "death":
 				assert_int(e.sprite.frame).is_less(3)
+			EnemySprite.start_hit(e)  # 꿇은 채 맞아도 그 칸 그대로 (개별 멈춤 동안 선 그림이 비치지 않게)
+			assert_str(String(e.sprite.animation).get_slice("_", 0)).is_equal(cell)
 			e.reaction.tick(1.0 / 60.0)
 		assert_bool(names.has("death")).is_true()
 		assert_array(ShieldPose.fall(e)).is_empty()

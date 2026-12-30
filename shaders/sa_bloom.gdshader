@@ -10,6 +10,8 @@ uniform vec4 mid : source_color = vec4(0.94, 0.52, 0.66, 1.0);
 uniform vec4 paper : source_color = vec4(0.985, 0.90, 0.875, 1.0);
 uniform vec4 pool : source_color = vec4(0.86, 0.36, 0.53, 1.0);  // 물이 고인 가장자리
 
+uniform vec4 trim : source_color = vec4(0.0);  // 먹에서 난 나비: 어두운 바닥에서 읽히게 가장자리에 가는 한지빛 (a = 진하기, 0 = 없음)
+
 varying flat vec3 st;  // 씨앗이 경계 값이라 점마다 흔들리지 않게
 varying float seen;    // COLOR.a = 보이는 몫 (대장 몸 자리를 비울 때)
 
@@ -36,6 +38,8 @@ void fragment() {
 	vec3 col = mix(mix(deep.rgb, mid.rgb, smoothstep(0.05, 0.45, t)), paper.rgb, smoothstep(0.4, 0.95, t));
 	float rim = (1.0 - smoothstep(0.0, 0.10, inside - wob)) * 0.75 * smoothstep(0.3, 0.6, blot) * (1.0 - smoothstep(0.8, 1.0, s));
 	col = mix(col, pool.rgb, rim);
+	float line = trim.a * smoothstep(-0.02, 0.01, inside - wob) * (1.0 - smoothstep(0.03, 0.06, inside - wob)) * (1.0 - 0.6 * grain);
+	col = mix(col, trim.rgb, line);
 	a *= 0.97 - 0.07 * smoothstep(0.5, 1.0, t);  // 옅은 끝도 바닥의 웅덩이가 비쳐 탁해지지 않게
 	a *= smoothstep(-0.02, 0.16, st.g * 1.4 - s - (grain - 0.5) * 0.5);
 	float cut = gone * 1.05;

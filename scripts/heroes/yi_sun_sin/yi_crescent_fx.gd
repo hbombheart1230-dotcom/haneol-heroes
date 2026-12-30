@@ -196,7 +196,7 @@ static func hits_at(s: BladeStormSkill, d: float, n: int, total: float) -> int:
 ## 반환: [시작, 끝, 휜 폭 px, 불룩한 쪽(앞)].
 static func _row(s: BladeStormSkill, l: YiCrescentData, center: Vector2, dir: Vector2, j: int, r: int) -> Array:
 	var d := row_d(s, l, dir, j, r)
-	var half := deg_to_rad(s.cone_deg) * 0.5
+	var half := minf(deg_to_rad(s.cone_deg) * 0.5, asin(minf(l.row_most * 0.5 / d, 1.0)))
 	var a := center + dir.rotated(-half) * d
 	var b := center + dir.rotated(half) * d
 	var mid := (a + b) * 0.5
@@ -209,6 +209,8 @@ static func _row(s: BladeStormSkill, l: YiCrescentData, center: Vector2, dir: Ve
 		var half_v := (b - a).normalized() * l.line_min_w * 0.5 if a != b else dir.orthogonal() * l.line_min_w * 0.5
 		a = m2 - half_v
 		b = m2 + half_v
+	if s.side_cuts > 0:
+		var g := YiStormRows.spread(l, center, dir, j, r, row_d(s, l, dir, r - 1, r) * YiStormRows.SPREAD_K); return [g[0], g[1], 0.0, dir, g[2]]  # 번지는 바람: 앞쪽 반원 (38), 맞는 띠는 그린 호까지만
 	var bend := lerpf(l.row_bend.x, l.row_bend.y, float(j) / maxf(r - 1, 1)) * GrowthStep.k(l.thick_by_stage, s.vfx_level) * (l.line_bend_k if s.is_line() else 1.0)  # 띠 두께는 px: 닿는 끝이 길어져도 굵어지지 않고 장마다 ×1.15까지 (33)  # 긴 칼바람: 줄이 좁은 만큼 띠를 두껍게 (흰 마루 px가 완성의 줄만큼 남도록, 12-28)
 	if j % 2 == 1:
 		return [b, a, bend, dir]
@@ -234,16 +236,14 @@ static func touches_rows(s: BladeStormSkill, center: Vector2, dir: Vector2, n: i
 		var bend: float = float(p[2]) * l.touch_k
 		if l.tex_stroke and j == last:  # 그림이 닿으면 맞는다: 그려진 초승달 앞끝(현 가운데 + 처짐)까지 (검토 12-28)
 			var chord: float = (p[0] as Vector2).distance_to(p[1]); var rc := YiBowStroke.crescent_rc(0.0, chord)
-			bend = maxf(bend, rc * (1.0 - cos(asin(minf(chord * 0.5 / rc, 0.9)))))
-			pts.append_array(l.arc_front(p[0], p[1], dir * bend)); bend = 0.0  # 양끝은 뒤로 휜다: 그려진 호만큼만 (37)
+			bend = maxf(bend, chord * float(p[4]) if p.size() > 4 else rc * (1.0 - cos(asin(minf(chord * 0.5 / rc, 0.9)))))
+			pts.append_array(l.arc_front(p[0], p[1], dir * bend, p.size() > 4)); bend = 0.0  # 양끝은 뒤로 휜다: 그려진 호만큼만 (37)
 		var push := dir * (bend if j == last else (-float(p[2]) * l.touch_back if j == first else 0.0))
 		pts.append(p[0] + push)
 		pts.append(p[1] + push)
 	var hull := Geometry2D.convex_hull(pts)
-	if hull.size() < 4:
-		return false
-	if Geometry2D.is_point_in_polygon(pos, hull):
-		return true
+	if hull.size() < 4 or Geometry2D.is_point_in_polygon(pos, hull):
+		return hull.size() >= 4
 	for i in hull.size() - 1:
 		if Geometry2D.get_closest_point_to_segment(pos, hull[i], hull[i + 1]).distance_to(pos) <= body:
 			return true

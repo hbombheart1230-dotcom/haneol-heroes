@@ -22,6 +22,12 @@ var _rig: Node
 var _clip_len: float = 0.0
 var _dir: int = 0
 var _burst := false
+## 날던 그림으로 죽은 몸 (구운 칸): 선 칸을 건너뛴다 (FallPoseData.air_cell).
+var _flew := false
+## 뜬 채 죽은 몸 (나는 그림이 아니어도, 3D 몸은 뛰던 중만): 그림이 떠 있던 높이(px)·크기 → air_drop초에 바닥으로. 0이면 서서 죽음.
+var _rise: float = 0.0
+var _size := Vector2.ONE
+var _landed: float = 0.0
 
 
 ## 죽는 동작을 쓸 수 있으면 시작하고 true. 아니면 false (부른 쪽이 지금처럼 지운다).
@@ -49,7 +55,9 @@ static func begin(e: Enemy) -> bool:
 	p._rest_ms = int(rest * 1000.0)
 	p._fall_ms = maxi(int((hold - rest) * 1000.0), 1)
 	p._fade_ms = maxi(int(e.data.death_fade * 1000.0), 1)
-	p._dir = _dir_of(e)
+	p._dir = fall_dir(e)
+	p._flew = rig == null and e.sprite != null and String(e.sprite.animation).begins_with("fly_")
+	p._mark_rise(e)
 	e.set_meta(META, p)
 	e.add_child(p)
 	p._still(e)
@@ -123,6 +131,7 @@ func _process(_delta: float) -> void:
 	if ph.y > 0.0 and not _burst:
 		_burst = true
 		Feedback.enemy_dissolved(enemy)
+	_land()
 	_apply(ph.x, ph.y)
 	if ph.y >= 1.0:
 		enemy.queue_free()
@@ -135,9 +144,43 @@ func _apply(fall: float, fade: float) -> void:
 		_rig.play_body(ANIM, false, fall * _clip_len, 0.0)
 	elif enemy.sprite:
 		var n := enemy.data.sprite_sheet.frame_count(ANIM)
-		enemy.sprite.frame = mini(int(fall * n), n - 1)
+		var cell := int(fall * n)
+		if _flew:
+			cell = maxi(cell, FallPoseData.get_default().air_cell)
+		enemy.sprite.frame = mini(cell, n - 1)
 	if enemy.sprite:
 		enemy.sprite.modulate.a = 1.0 - fade
+
+
+## 죽는 순간 그림이 바닥(또는 올라선 판) 위로 얼마나 떠 있나. 맞아 밀린 몸짓만큼(air_min 아래)은 뜬 것으로 안 본다.
+func _mark_rise(e: Enemy) -> void:
+	if e.sprite == null or _rig and (e.brain == null or e.brain.hop_lift() <= 0.0):  # 3D 몸은 통통 뛰던 중만: 땅에서 내딛던 몸짓은 뜬 것이 아니다
+		return
+	var ground := e.data.sprite_offset.y * EnemySprite.look(e) - maxf(RisingRockFx.raised(e), GwSlabRide.raised(e))
+	var up := ground - e.sprite.position.y
+	_rise = up if up >= FallPoseData.get_default().air_min else 0.0
+	_size = e.sprite.scale
+
+
+## 뜬 그림을 바닥까지 내린다 (그림만, 적의 자리·판정은 그대로). 자리를 덮어쓰지 않고 더한다: 솟은 돌판이 내려앉히는 몫과 함께 간다.
+func _land() -> void:
+	if _rise <= 0.0 or _landed >= 1.0 or enemy.sprite == null:
+		return
+	var u := clampf((GameTime.now_ms() - _start_ms) / 1000.0 / maxf(FallPoseData.get_default().air_drop, 0.001), 0.0, 1.0)
+	u *= u
+	enemy.sprite.position.y += _rise * (u - _landed)
+	enemy.sprite.scale = _size.lerp(Vector2.ONE * EnemySprite.base_scale(enemy), u)
+	_landed = u
+
+
+## 쓰러지는 그림의 방향 번호. 날던 몸은 보이던 줄 그대로: 날아가는 그림은 앞뒤가 반대로 구워져 있어
+## (SpriteSheetSet.row_shifts를 안 받음) 바로 선 죽는 그림으로 바뀌면 공중에서 휙 돈다.
+static func fall_dir(e: Enemy) -> int:
+	var dir := _dir_of(e)
+	var s := e.data.sprite_sheet
+	if e.sprite == null or s == null or not s.has_anim(ANIM) or not String(e.sprite.animation).begins_with("fly_"):
+		return dir
+	return posmod(s.row(s.anim_names.find("fly"), dir) - s.row(s.anim_names.find(ANIM), 0), s.directions)
 
 
 ## 지금 보는 방향 번호 (애니메이션 이름 끝 "_<번호>").

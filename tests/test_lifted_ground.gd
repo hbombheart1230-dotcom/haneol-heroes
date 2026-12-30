@@ -161,3 +161,91 @@ func test_the_slab_is_as_wide_as_the_hit() -> void:
 					if far < 0.85 or far > 1.15:
 						off += int(Geometry2D.is_point_in_polygon(at, slab.shape) != (far < 1.0))
 			assert_int(off).override_failure_message("친 자리 %s: %d곳이 어긋난다" % [hit, off]).is_equal(0)
+
+
+## 못 피한 물건은 덮이지 않고 들린 땅 위에 선다: 밑동이 땅 안이면 함께 오르내리고, 가장자리에 걸치면 제자리, 멀면 안 그린다 (메인 12-30, 노량 큰북).
+func test_things_stand_on_the_slab() -> void:
+	var slab := GwLiftSlab.new(270.0, 0.31)
+	slab.aim(Vector2.ZERO, BrokenGround.plan(250.0, Vector2.ZERO))
+	while slab.step():
+		pass
+	slab.bake()
+	var on := auto_free(GwSlabThings.new(slab)) as GwSlabThings
+	var tex := PlaceholderTexture2D.new()
+	for foot: Vector2 in [Vector2(40, 60), Vector2(235, 0), Vector2(900, 0)]:
+		on.put(tex, StageProps.picture_rect(foot, Vector2(100, 120)), 1.0, foot)
+	assert_int(on._items.size()).is_equal(2)
+	on.tick(0.2)
+	assert_float(on.lift(on._items[0])).is_equal_approx(slab.height(Vector2(40, 60), 0.2), 0.01)
+	assert_float(on.lift(on._items[0])).is_greater(80.0)
+	assert_float(on.lift(on._items[1])).is_equal(0.0)
+	on.tick(BrokenGround.DOWN_AT)
+	assert_float(on.lift(on._items[0])).is_equal(0.0)
+	assert_float(on.shadow()).is_equal(1.0)
+	on.tick(BrokenGround.DOWN_AT + GwLiftSlab.FADE)
+	assert_float(on.shadow()).is_equal_approx(0.0, 0.001)
+	var code: String = load("res://shaders/gw_lifted_slab.gdshader").code
+	assert_bool(code.contains("smoothstep(%s, SEEP" % GwSlabThings.SEEP)).is_true()
+
+
+## 무대에서 찾은 단지는 땅 가운데에서의 자리로 옮겨 그리고, 깨지면 바로 뺀다.
+func test_a_jar_on_the_slab_is_found_and_gone_when_broken() -> void:
+	var main := auto_free(Node2D.new()) as Node2D
+	var field := BreakableField.new()
+	field.name = "Breakables"
+	field.set_physics_process(false)
+	field.data = BreakableData.new()
+	field.data.texture = PlaceholderTexture2D.new()
+	var center := Vector2(1000, -400)
+	field.jars = PackedVector2Array([center + Vector2(30, 80), center + Vector2(900, 0)])
+	main.add_child(field)
+	var slab := GwLiftSlab.new(270.0, 0.31)
+	slab.aim(Vector2.ZERO, BrokenGround.plan(250.0, Vector2.ZERO))
+	while slab.step():
+		pass
+	slab.bake()
+	var on := auto_free(GwSlabThings.new(slab)) as GwSlabThings
+	on.gather(main, center)
+	assert_int(on._items.size()).is_equal(1)
+	assert_vector(on._items[0][3]).is_equal(Vector2(30, 80))
+	assert_bool(on._items[0][4]).is_true()
+	assert_bool(on._items[0][5].call()).is_true()
+	var ground := auto_free(GwQuakeGround.new()) as GwQuakeGround
+	ground.center = center
+	ground.reach = 270.0
+	ground._dress(0)
+	ground.pass_under(GroundThings.pictures(main))
+	assert_int(ground._over.size()).is_equal(1)  # 금도 그 단지 밑으로 지난다
+	var fx := Node2D.new()
+	main.add_child(fx)
+	add_child(main)
+	var plain := GwQuakeGround.stamp(fx, center, 270.0, 1.0, 0)  # 짝패 없는 보통 정복자도
+	assert_int(plain._over.size()).is_equal(1)
+	var box: Vector4 = ground.material.get_shader_parameter("over_box")[0]
+	var r := (GroundThings.pictures(main)[0][1] as Rect2)
+	assert_vector(Vector2(box.x, box.y) + center).is_equal_approx(r.position, Vector2.ONE * 0.01)
+	assert_vector(Vector2(box.z, box.w)).is_equal_approx(r.size, Vector2.ONE * 0.01)
+	field.jars.remove_at(0)
+	assert_bool(on._items[0][5].call()).is_false()
+	ground._pass()
+	assert_float((ground.material.get_shader_parameter("over_box")[0] as Vector4).z).is_equal(0.0)
+
+
+## 하늘이 어두우면(기 모으기, 대장 필살) 들린 땅과 물건도 그만큼 어둡다: 둘레보다 환하게 뜨지 않는다 (메인 12-30).
+func test_the_lifted_ground_darkens_with_the_sky() -> void:
+	assert_float(GwLiftedGround.sky(null, get_tree())).is_equal(0.0)
+	var night := auto_free(BossPilsalSky.new()) as BossPilsalSky
+	night.data = BossPilsalLookData.data()
+	night.set_process(false)
+	night.sky_a = 0.5
+	night.add_to_group(BossPilsalSky.GROUP)
+	add_child(night)
+	assert_float(GwLiftedGround.sky(null, get_tree())).is_equal_approx(0.5 * GwLiftedGround.INK, 0.001)
+	var g := auto_free(GwLiftedGround._make(_plan(0.0, 0.31))) as GwLiftedGround
+	g._things = GwSlabThings.new(null)
+	g.add_child(g._things)
+	add_child(g)
+	g._dim()
+	assert_float(g._mat.get_shader_parameter("sky")).is_equal_approx(0.5 * GwLiftedGround.INK, 0.001)
+	assert_float(g._things.tint([null, Rect2(), 1.0, Vector2.ZERO, true, Callable()]).r).is_equal_approx(1.0 - 0.5 * GwLiftedGround.INK, 0.01)
+	assert_float(g._things.tint([null, Rect2(), 1.0, Vector2.ZERO, true, func() -> bool: return true]).r).is_equal(1.0)  # 단지는 하늘 위

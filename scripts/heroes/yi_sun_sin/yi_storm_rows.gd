@@ -2,6 +2,9 @@ class_name YiStormRows
 extends RefCounted
 ## 칼바람 줄 쌓기의 계산 (순수·정적): 칼 시각표, 줄이 늦게 닿아 못 맞은 잔 칼의 이어 맞기 (BladeStormSkill에서 뗌, 400줄 규칙).
 
+const SPREAD_K := 1.04  ## 번지는 바람: 줄 거리에 대한 앞날 (맞는 끝까지)
+const WRAP_SAG := 0.45  ## 거의 반원인 줄의 처짐 ÷ 현 (0.5 = 온전한 반원)
+const ROW_SAG := 0.3134  ## 보통 줄의 처짐 ÷ 현 (YiBowStroke의 그림: 반지름 = 현 × 0.5 ÷ 0.9)
 const SAG := 0.528 - 0.1696  ## 초승달의 처짐 ÷ 현 (YiBowStroke.crescent_rc: 반지름 = 현 × 0.528)
 
 
@@ -46,34 +49,43 @@ static func top(s: BladeStormSkill, l: YiCrescentData) -> bool:
 
 
 ## 넷째 장: 앞날은 그 자리에 두고 양 끝만 길게 (먼 줄일수록, 화면 폭 wide의 0.92까지·맞는 부채 끝까지). 셋째 장과 한눈에 다르게.
-static func longer(s: BladeStormSkill, center: Vector2, dir: Vector2, a: Vector2, b: Vector2, u: float, wide: float) -> Array:
+static func longer(s: BladeStormSkill, l: YiCrescentData, center: Vector2, dir: Vector2, a: Vector2, b: Vector2, u: float, wide: float) -> Array:
 	var chord := a.distance_to(b)
 	var mid := (a + b) * 0.5
 	var front := (mid - center).dot(dir) + SAG * chord
 	var slope := tan(deg_to_rad(s.cone_deg) * 0.5 + 0.15)  # in_cone의 여유까지
-	var most := minf(2.0 * slope * front / (1.0 + 2.0 * slope * SAG), wide * 0.92)
+	var most := minf(2.0 * slope * front / (1.0 + 2.0 * slope * SAG), minf(wide * 0.92, l.row_most))
 	var to := lerpf(chord, maxf(most, chord), u)
 	var half := (b - a) / maxf(chord, 1.0) * to * 0.5
 	mid -= dir * SAG * (to - chord)
 	return [mid - half, mid + half]
 
 
-## 번지는 바람의 가까운 줄: 양 끝이 옆(옆 칼이 닿는 각)까지 감아 돌고, 줄마다 앞으로 펴져 다음 줄에 이어진다.
-static func wrapped(l: YiCrescentData, half: float, center: Vector2, dir: Vector2, j: int, wide: float) -> Array:
-	var ang := lerpf(deg_to_rad(l.wrap_deg), half, float(j) / l.wrap_rows)
-	var far := minf(l.wrap_r.x + l.wrap_r.y * j, wide * 0.5)
-	var a := center + dir.rotated(-ang) * far
-	var b := center + dir.rotated(ang) * far
-	var mid := (a + b) * 0.5
-	var tilt := deg_to_rad(l.row_tilt) * (0.5 if j % 2 == 0 else -0.5)
-	return [mid + (a - mid).rotated(tilt), mid + (b - mid).rotated(tilt)]
+## 번지는 바람의 줄 (38, 앞쪽 반원): [시작, 끝, 처짐 ÷ 현]. 앞의 wrap_half 줄들은 양 끝이 순신과 같은 높이에 오는 거의 온전한 반원으로 안에서 밖으로 퍼지고,
+## 그 뒤 줄은 폭의 한계(row_most·화면 폭)를 지킨 채 앞날이 end까지 나가며 조금씩 펴진다. 맞는 줄과 그리는 줄이 같이 쓴다.
+static func spread(l: YiCrescentData, center: Vector2, dir: Vector2, j: int, r: int, end: float, wide := INF) -> Array:
+	var n := mini(l.wrap_half.size(), maxi(r - 2, 1))
+	var half := minf(l.wrap_half[mini(j, n - 1)], wide * 0.49)
+	var sag := WRAP_SAG
+	var front := half * 2.0 * sag
+	if j >= n:
+		var u := float(j - n + 1) / maxf(r - n, 1)
+		front = lerpf(front, maxf(end, front), u)
+		sag = lerpf(WRAP_SAG, ROW_SAG, u)
+		half = minf(front / (2.0 * sag), minf(l.row_most * 0.5, wide * 0.46))
+	var mid := dir * (front - sag * 2.0 * half)
+	var side := (dir.orthogonal() * half).rotated(deg_to_rad(l.row_tilt) * (0.4 if j % 2 == 0 else -0.4))
+	return [center + mid + side, center + mid - side, sag]
 
 
 ## 그리는 줄 [시작, 끝]: 맞는 줄(YiCrescentFx._row)과 같되, 앞날이 화면 끝(seen)을 넘으면 모든 줄을 그 안에 고르게 (맞는 거리는 그대로).
 static func on_screen(s: BladeStormSkill, l: YiCrescentData, center: Vector2, dir: Vector2, j: int, r: int, seen: float, wide := INF) -> Array:
+	var u := float(j) / maxf(r - 1, 1)
+	if s.side_cuts > 0:
+		var end := YiCrescentFx.row_d(s, l, dir, r - 1, r) * SPREAD_K
+		var least: float = l.wrap_half[-1] * 2.0 * WRAP_SAG + l.wrap_step * maxi(r - l.wrap_half.size(), 0)  # 옆으로 쏴 화면이 짧아도 앞의 반원들은 그대로, 뒤 줄은 화면 끝에서 펴진다
+		return spread(l, center, dir, j, r, minf(end, maxf(seen - l.seen_pad, least)), wide)
 	var half := deg_to_rad(s.cone_deg) * 0.5
-	if s.side_cuts > 0 and j < l.wrap_rows:
-		return wrapped(l, half, center, dir, j, wide)
 	var g := YiCrescentFx._row(s, l, center, dir, j, r)
 	var front := cos(half) + 2.0 * sin(half) * SAG  # 줄 거리 1에 앞날이 나가는 거리 (crescent_rc의 처짐)
 	var far := maxf((seen - l.seen_pad) / front, l.seen_min)
@@ -81,20 +93,23 @@ static func on_screen(s: BladeStormSkill, l: YiCrescentData, center: Vector2, di
 		return [g[0], g[1]]
 	var d := YiCrescentFx.row_d(s, l, dir, j, r)
 	var near := minf(YiCrescentFx.row_d(s, l, dir, 0, r), far * 0.6)
-	var u := float(j) / maxf(r - 1, 1)
-	var k := lerpf(near, far, pow(u, l.wide_ease) if s.side_cuts > 0 else u) / maxf(d, 1.0)  # 번지는 바람: 줄이 많아 가까운 줄끼리 더 띄운다
+	var k := lerpf(near, far, u) / maxf(d, 1.0)
 	var a := center + ((g[0] as Vector2) - center) * k
 	var b := center + ((g[1] as Vector2) - center) * k
-	return longer(s, center, dir, a, b, u, wide) if top(s, l) else [a, b]
+	return longer(s, l, center, dir, a, b, u, wide) if top(s, l) else [a, b]
 
 
-## 긴 칼바람의 줄 j [시작, 끝, 휜 쪽]: 칼끝에서 부챗살처럼 조금씩 벌어져, 그때 맞는 거리까지 (화면 끝 안).
-static func long_at(s: BladeStormSkill, l: YiCrescentData, center: Vector2, dir: Vector2, j: int, r: int, t: float, total: float, seen: float) -> Array:
+## 긴 칼바람의 줄 j [시작, 끝, 휜 쪽, 굵기]: 칼끝에서 부챗살처럼 벌어져, 그때 맞는 거리까지 (화면 끝 안). 굵기 th까지 더한 바깥 끝이 맞는 부채(cone_deg)의 끝이다 (38).
+static func long_at(s: BladeStormSkill, l: YiCrescentData, center: Vector2, dir: Vector2, j: int, r: int, t: float, total: float, seen: float, th := 0.0) -> Array:
+	var half := deg_to_rad(s.cone_deg) * 0.5
 	var reach := 0.0  # 여기까지 그어진 가장 먼 줄
 	for i in r:
 		if YiCrescentFx.row_time(l, i, r, total, s) <= t + 0.001:
 			reach = maxf(reach, YiCrescentFx.row_dist(s, l, i, r))
+	reach = minf(reach * (cos(half) + 2.0 * sin(half) * ROW_SAG), s.radius)  # 맞는 띠의 앞날 (YiCrescentFx.touches_rows)
 	var far := maxf(minf(reach, seen - l.seen_pad), l.long_from + l.long_min)
-	var turn: float = deg_to_rad(l.long_turn) * [-1.0, 1.0, 0.0][j % 3]
+	th = minf(th, (far - l.long_from) * l.long_slim)
+	var most := maxf(half - asin(minf(th * l.long_ink / (far * 0.7), 0.9)), deg_to_rad(l.long_turn))  # 획은 길이의 7할쯤이 가장 굵다
+	var turn := most * l.long_fan[j % l.long_fan.size()]
 	var side := dir.orthogonal() * -signf(turn) * l.long_from * 0.2
-	return [center + dir * l.long_from + side, center + dir.rotated(turn) * far, 1.0 if j % 2 == 0 else -1.0]
+	return [center + dir * l.long_from + side, center + dir.rotated(turn) * far, 1.0 if j % 2 == 0 else -1.0, th]

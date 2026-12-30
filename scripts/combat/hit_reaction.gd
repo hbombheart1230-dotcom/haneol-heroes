@@ -178,6 +178,16 @@ func down_progress() -> float:
 	return _sit * minf(minf(k / 0.15, (1.0 - k) / 0.2), 1.0) if _sit > 0.0 else k
 
 
+## 주저앉은 깊이의 몫 (0~1, 다 앉으면 1). 주저앉은 것이 아니면 -1 (FallPose).
+func sit_share() -> float:
+	return down_progress() / _sit if _sit > 0.0 and down_left > 0.0 else -1.0
+
+
+## 넘어진 시간 가운데 떠 있는 몫 (FallPose).
+func lift_share() -> float:
+	return _down_lift_time / maxf(down_total, 0.001)
+
+
 ## 넘어짐 동작이 없을 때 눕히는 기울기(라디안): 맞은 방향 쪽으로 처음 20% 동안 넘어가 누웠다가 마지막 20%에 일어난다.
 func down_tilt(max_deg: float) -> float:
 	if down_left <= 0.0:

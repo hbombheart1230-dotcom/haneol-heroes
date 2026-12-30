@@ -22,8 +22,9 @@ extends Resource
 ## (12-28 봇: 명량 보통 넷째 물결 피해의 46%가 사본이었다.) 비면 늘 내닫기마다.
 @export var after_strike_by_level: PackedInt32Array = PackedInt32Array()
 @export_group("칠 자리")
-## 내닫기가 끝나자마자 칠 자리에 뜨는 먹 그림자 (크기 = hit_radius, 치는 순간까지). 투명하면 없음. 빨강은 예고 전용이라 무대 원소 색 먹.
-@export var mark_color: Color = Color(0, 0, 0, 0)
+## 내닫기가 끝나자마자 칠 자리에 여느 적 예고와 같은 붉은 붓 원 (크기 = hit_radius, 치는 순간까지).
+## (12-28~12-30에는 무대 원소 색 초록 번짐이라 위험으로 안 읽혔다.)
+@export var show_mark: bool = false
 @export_group("")
 ## 사본 먹빛 (영웅 그림을 이 색으로 물들임 — 빨강은 예고 전용이라 먹만).
 @export var color: Color = Color(0.05, 0.04, 0.07, 0.62)
