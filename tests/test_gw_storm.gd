@@ -392,3 +392,16 @@ func test_the_ground_is_already_open_when_the_big_bolt_lands() -> void:
 	assert_float(s._big_cracks.data[0].r).is_equal_approx(1.0 - GwStorm.OPEN, 0.0001)
 	assert_float(s._shafts.data[0].r).is_equal_approx(1.0 - GwStorm.OPEN, 0.0001)
 	assert_float(s._stones.data[0].r).is_equal_approx(1.0, 0.0001)
+
+
+## 변형의 큰 벼락 (39): 기둥·솟는 빛·큰 불꽃은 몸 뒤 겹에, 작은 불꽃 하나만 몸 위에. 그 밖의 큰 벼락은 예전 겹 그대로.
+func test_the_big_bolt_of_a_form_stands_behind_the_foe() -> void:
+	for behind: bool in [true, false]:
+		var s := _storm()
+		s.fall(Vector2.ZERO, 0.0, true, false, 3, 1.0, 0.1, 0.0, behind)
+		s.land_big(Vector2.ZERO, 100.0, false, false, behind)
+		assert_int(s._big.live() + s._shafts.live() + s._burst.live()).is_equal(0 if behind else 3)
+		assert_int(s._sparks.live()).is_equal(1 if behind else 3)
+		assert_int(s._behind.values().reduce(func(n: int, l: GwStormLayer) -> int: return n + l.live(), 0)).is_equal(6 if behind else 0)
+		for l: GwStormLayer in s._behind.values():
+			assert_object(l.get_parent()).is_same(s._under)
