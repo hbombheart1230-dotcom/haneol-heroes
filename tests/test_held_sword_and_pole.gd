@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 손에 든 것 (12-29): 여진 기마는 칼을 쥐고 베며 활은 안장에, 여진 정예병의 깃대는 곧고 천만 흔들린다.
+## 손에 든 것 (12-29): 여진 기마는 칼을 쥐고 베며 활은 등에, 여진 정예병의 깃대는 곧고 천만 흔들린다.
 
 const Lib := preload("res://scripts/art/live3d/live3d_library.gd")
 
@@ -23,20 +23,40 @@ func _stand(d: Live3DHeroData) -> Array:
 	return [model, ap, model.find_children("*", "Skeleton3D", true, false)[0]]
 
 
-func test_rider_holds_a_sword_and_hangs_the_bow() -> void:
+func test_rider_holds_a_sword_and_wears_the_bow() -> void:
 	var d: Live3DHeroData = load("res://data/live3d/fg_rider.tres")
 	var job := _job("fg_rider")
 	var s := _stand(d)
 	var held := {}
 	for att: BoneAttachment3D in (s[0] as Node).find_children("*", "BoneAttachment3D", true, false):
 		held[att.bone_name] = att.get_child(0).get_child(0).scene_file_path.get_file()
-	assert_dict(held).is_equal({"RightHand": "saber_r.scn", "Hips": "bow_l.scn"})
+	assert_dict(held).is_equal({"RightHand": "saber_r.scn", "Spine01": "bow_l.scn"})
 	var hide: Dictionary = (job["rigid"] as Array).filter(func(r: Dictionary) -> bool: return r.get("hide", false))[0]
 	var mi := (s[0] as Node).find_children("*", "MeshInstance3D", true, false).filter(func(m: MeshInstance3D) -> bool: return m.skin != null)[0] as MeshInstance3D
 	var left := 0
 	for v: Vector3 in mi.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
 		left += int(RigidWeapon.inside(v, hide["boxes"]))
 	assert_int(left).override_failure_message("손에 옛 활이 %d점 남음" % left).is_equal(0)
+
+
+## 활은 등에 붙어 있다: 옆에서 꼬리처럼 뒤로 뻗지 않는다 (12-30, 전에는 0.67m 뒤까지). 서고 달리고 베는 내내.
+func test_rider_bow_stays_on_the_back() -> void:
+	var s := _stand(load("res://data/live3d/fg_rider.tres"))
+	var att := (s[0] as Node).find_children("*", "BoneAttachment3D", true, false).filter(func(a: BoneAttachment3D) -> bool: return a.bone_name == "Spine01")[0] as BoneAttachment3D
+	var mi := att.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+	var pts: PackedVector3Array = mi.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var ap: AnimationPlayer = s[1]
+	var skel: Skeleton3D = s[2]
+	var hold := att.global_transform.affine_inverse() * mi.global_transform
+	for key: String in ["idle", "run", "l1_attack"]:
+		var back := 0.0
+		ap.play(key)
+		for i in 12:
+			ap.seek(ap.get_animation(key).length * i / 12.0, true)
+			var x := (s[0] as Node3D).global_transform.affine_inverse() * skel.global_transform * skel.get_bone_global_pose(skel.find_bone("Spine01")) * hold
+			for p in pts:
+				back = minf(back, (x * p).z)
+		assert_float(back).override_failure_message("%s: 활이 %.2fm 뒤로 뻗음" % [key, -back]).is_greater(-0.4)
 
 
 func test_rider_blade_points_ahead_when_it_lands() -> void:
