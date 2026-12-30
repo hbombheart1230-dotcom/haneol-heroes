@@ -21,6 +21,7 @@ var _cam: Camera2D
 var _cam_mode := Node.PROCESS_MODE_INHERIT
 var _cam_offset := Vector2.ZERO
 var _cam_zoom := Vector2.ONE
+var _tw: Tween
 ## 우두머리 그림 노드와 원래 process_mode (멈춘 동안만 늘 돌게).
 var _shown: Array = []
 
@@ -121,6 +122,7 @@ func _zoom(cam: Camera2D) -> void:
 	tw.tween_property(cam, "offset", _cam_offset, t_out).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	tw.parallel().tween_property(cam, "zoom", _cam_zoom, t_out).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	cam.set_meta(&"zoom_tween", tw)
+	_tw = tw
 
 
 func _process(delta: float) -> void:
@@ -168,6 +170,8 @@ func _restore() -> void:
 		if is_instance_valid(p[0]):
 			(p[0] as Node).process_mode = p[1]
 	_shown.clear()
+	if _tw and _tw.is_valid():
+		_tw.kill()  # 남겨 두면 풀린 다음 틀에 카메라를 다시 우두머리 쪽으로 민다 (일찍 풀리거나 틀이 짧을 때, 39)
 	if _cam and is_instance_valid(_cam):
 		_cam.process_mode = _cam_mode
 		_cam.offset = _cam_offset
