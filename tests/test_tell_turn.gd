@@ -131,6 +131,7 @@ func test_boss_lets_a_heavy_finish_first() -> void:
 		assert_bool(bool(b.attack.big_defer.call())).override_failure_message("mode %d" % mode).is_true()
 		_now += 1.0
 		assert_float(_until_open(TellTurn.boss_waits.bind(b))).is_equal_approx(d.boss_wait, 0.05)
+		assert_bool(TellTurn.boss_waits(b)).is_false()  # 같은 때 다른 기술로 또 물어도 처음부터 다시 기다리지 않는다
 		_now += 1.0
 		h.attack._timer = d.boss_left * 0.5
 		assert_bool(TellTurn.boss_waits(b)).is_false()
@@ -142,6 +143,35 @@ func test_boss_lets_a_heavy_finish_first() -> void:
 		for e: Enemy in [b, h, g]:
 			e.free()
 		CommanderMoves.reset()
+
+
+## 지옥의 앞세운 기술: 기다리다 버려지기 (DrawnMoveDue.HOLD_MAX) 전에 풀어 준다.
+func test_boss_lets_a_drawn_move_out_in_time() -> void:
+	var b := _foe("waegun_commander", Vector2(0, -120), 2)
+	var h := _foe("waegun_heavy", Vector2(-120, 0), 2)
+	_tell(h, 30.0)
+	b.attack.set_meta(DrawnMoveDue.HOLD, [b.attack.age, EnemyAttackData.new(), b.attack.data])
+	assert_bool(TellTurn.boss_waits(b)).is_true()
+	b.attack.age += DrawnMoveDue.HOLD_MAX - 0.1
+	assert_bool(TellTurn.boss_waits(b)).is_false()
+	h.attack.cancel()
+
+
+## 내닫기 끝 내려치기 (0.3초 안에만 침)는 졸병 도형을 기다리지 않는다: 기다리면 어려움·지옥에서 늘 때를 놓친다.
+func test_dash_end_does_not_wait_for_grunt_shapes() -> void:
+	for mode in 3:
+		var g := _foe("waegun_soldier", Vector2(80, 0), mode)
+		var h := _foe("waegun_heavy", Vector2(-120, 0), mode)
+		_tell(g, 30.0)
+		assert_bool(TellTurn.holds(h)).is_true()
+		ShotTurns.free = h
+		assert_bool(TellTurn.holds(h) or TellTurn.holds(h)).is_false()
+		ShotTurns.free = null
+		g.attack.cancel()
+		g.free()
+		h.free()
+		CommanderMoves.reset()
+		_now += 1.0
 
 
 ## 협공 (이 문을 지나지 않고 뜬 졸병 예고 — 대형 일제·북·함성 돌격) 동안 저 혼자 치는 졸병은 쉰다. 협공 자신은 묻지 않는다.

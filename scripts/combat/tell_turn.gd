@@ -115,8 +115,8 @@ static func _wait(e: Enemy, p: Player, big: bool, waited: float, d: TellTurnData
 			continue  # 적장끼리는 CommanderTurn
 		var theirs := CommanderSpacing.strike_in(o.attack)
 		var o_big := CommanderSpacing.is_big(o)
-		if long or (big and not o_big):
-			if CommanderSpacing.clashes(mine, theirs, d.clash) or (not long and waited < d.at(d.big_over_wait, mode) and _covers(e, p, o, d.at(d.place_left, mode))):
+		if long or (big and not o_big):  # 내닫기 끝 내려치기 (ShotTurns.free)는 0.3초 안에만 치므로 졸병 도형을 기다리지 않는다
+			if CommanderSpacing.clashes(mine, theirs, d.clash) or (not long and ShotTurns.free != e and waited < d.at(d.big_over_wait, mode) and _covers(e, p, o, d.at(d.place_left, mode))):
 				return true
 			continue
 		if not big and together(o) and mine - theirs < d.at(d.joint_gap, mode):
@@ -138,20 +138,23 @@ const BOSS_ASK := &"tell_turn_boss"  # [기다리기 시작한 때, 마지막으
 
 
 ## 대장이 다른 큰 몸의 도형 위에 새 예고를 얹지 않게 잠깐 미룬다 (EnemyAttack.big_defer, 다른 문이 다 열렸을 때만). 많아야 boss_wait초.
+## 광폭 (숨죽임 없음, BossHush.defer와 같은 조건)과 지옥의 앞세운 기술이 곧 버려질 때는 미루지 않는다.
 static func boss_waits(e: Enemy) -> bool:
 	var d := data()
 	var p := MetaRef.valid(e.target) as Player
 	if not d.on or joining or d.boss_wait <= 0.0 or p == null or e.attack == null or not e.is_inside_tree():
 		return false
+	var cb := CommanderBasic.of(e)
+	if DrawnMoveDue.running_out(e.attack) or (cb and cb.data.frenzy_trash_free and cb.frenzy()):
+		return false
 	var now := FightSense.now()
 	var ask: Array = e.get_meta(BOSS_ASK, [now, now])
 	if now - float(ask[1]) > 0.3 or now < float(ask[1]):
 		ask = [now, now]
-	if now - float(ask[0]) < d.boss_wait:
-		for o in tells(e.get_tree()):
-			if o != e and is_instance_valid(o) and o.attack and o.attack.state == EnemyAttack.State.WINDUP and CommanderSpacing.gives_way(o) and _covers(e, p, o, d.boss_left):
-				e.set_meta(BOSS_ASK, [ask[0], now])
-				return true
+	for o in tells(e.get_tree()):
+		if o != e and is_instance_valid(o) and o.attack and o.attack.state == EnemyAttack.State.WINDUP and CommanderSpacing.gives_way(o) and _covers(e, p, o, d.boss_left):
+			e.set_meta(BOSS_ASK, [ask[0], now])  # 다 기다렸어도 남겨 둔다: 같은 때 묻는 다른 기술 (DrawnMoveDue)이 처음부터 다시 기다리지 않게
+			return now - float(ask[0]) < d.boss_wait
 	e.remove_meta(BOSS_ASK)
 	return false
 
