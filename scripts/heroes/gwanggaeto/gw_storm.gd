@@ -21,13 +21,9 @@ const SQUASH := 0.62  ## 땅 그림을 바닥에 눕히는 비율 (VfxGround와 
 ## 그림 안: ga = 금빛 몸에 먹 결, na = 가운데만 뜨거운 심.
 static var look := &"na"
 
-var _now := 0.0
-var _count := 0
-var _under: Node2D
-var _over: Node2D
-var _bolts: GwStormLayer
-var _big: GwStormLayer
-var _arcs: GwStormLayer
+var _now := 0.0; var _count := 0
+var _under: Node2D; var _over: Node2D
+var _bolts: GwStormLayer; var _big: GwStormLayer; var _arcs: GwStormLayer
 var _crawl: GwStormLayer
 var _low: GwStormLayer  # 감전 지대: 몸 아래 땅을 달리는 전기
 var _live: GwStormLayer  # 남은 벼락: 길에 남은 한 획
@@ -36,15 +32,13 @@ const GATHER := 0.2  ## 불씨가 달려와 꽂히는 시간 (gw_bolt gather_tim
 const LIMBS: Array[Vector2] = [Vector2(0.28, 105.0), Vector2(0.55, 72.0), Vector2(0.78, 48.0)]  ## 박힌 몸에서 터지는 벼락의 곁가지 [줄기의 몫, 길이 px]
 const LANCE_MIN := 260.0  ## 꽂히는 창의 가장 짧은 길이 (px)
 var _last_run := []  # 마지막으로 길을 달린 굵은 벼락 [자리, 벌]
-var _cracks: GwStormLayer
-var _glow: GwStormLayer
-var _shafts: GwStormLayer
-var _burst: GwStormLayer
-var _big_cracks: GwStormLayer
-var _sparks: GwStormLayer
-var _stones: GwStormLayer
-var _trails: GwStormLayer
+var _cracks: GwStormLayer; var _glow: GwStormLayer
+var _shafts: GwStormLayer; var _burst: GwStormLayer
+var _big_cracks: GwStormLayer; var _sparks: GwStormLayer
+var _stones: GwStormLayer; var _trails: GwStormLayer
 var _runs: GwStormLayer
+var _behind := {}  # 변형의 큰 벼락: 기둥·솟는 빛·불꽃이 맞는 적의 몸 뒤에 선다 (빛이 대장의 몸과 예고 동작을 덮었다, 39)
+var _pierce_at := 0.0; var _pierce: GwPierce  # 그 기둥은 닿는 순간만 몸을 꿰뚫는다 (_pierce_at = 닿는 때)
 
 
 ## fx(FxLayer)에 붙은 것 (없으면 만든다).
@@ -105,12 +99,14 @@ func _ready() -> void:
 	_crawl = _layer(_under, &"crawl", BOLT, 12, hot)
 	_low = _layer(_under, &"run", BOLT, 6, hot.merged({"ebb": Vector2(0.12, 0.3)}))
 	_live = _layer(_under, &"live", BOLT, 26, hot.merged({"pulse": LIVE_BEAT}))
+	_behind = {&"big": _layer(_under, &"big", BOLT, 3, hot), &"shaft": _layer(_under, &"shaft", CRACK, 3, hot), &"burst": _layer(_under, &"glow", CRACK, 6, {}), &"spark": _layer(_under, &"spark", DEBRIS, 12, hot)}
 	_stones = _layer(_over, &"stone", DEBRIS, 3, {"stones": true})
 	_bolts = _layer(_over, &"bolt", BOLT, 16, hot)
 	_arcs = _layer(_over, &"arc", BOLT, 28, hot)
 	_shafts = _layer(_over, &"shaft", CRACK, 3, hot)
 	_runs = _layer(_over, &"run", BOLT, 20, hot)
 	_big = _layer(_over, &"big", BOLT, 3, hot)
+	_pierce = GwPierce.new(_layer(_over, &"big", BOLT, 3, hot), _behind[&"big"])
 	_live_top = _layer(_over, &"live", BOLT, 14, hot.merged({"gather_time": GATHER}))
 	_burst = _layer(_over, &"glow", CRACK, 3, {})
 	_sparks = _layer(_over, &"spark", DEBRIS, 20, hot)
@@ -124,21 +120,25 @@ func _process(delta: float) -> void:
 	_now += delta
 	if process_mode == Node.PROCESS_MODE_ALWAYS and not get_tree().paused:
 		process_mode = Node.PROCESS_MODE_INHERIT
-	for l: GwStormLayer in [_glow, _cracks, _big_cracks, _trails, _crawl, _low, _live, _live_top, _runs, _shafts, _stones, _bolts, _arcs, _big, _burst, _sparks]:
+	for l: GwStormLayer in [_glow, _cracks, _big_cracks, _trails, _crawl, _low, _live, _live_top, _runs, _shafts, _stones, _bolts, _arcs, _big, _burst, _sparks, _pierce.front] + _behind.values():
 		l.tick(_now)
+	_pierce.tick(int(_now >= _pierce_at - GwPierce.NEAR), delta)
 	if Feedback.instance and is_instance_valid(Feedback.instance.player):  # 영웅을 덮지 않게 비치는 자리
-		for l: GwStormLayer in [_big, _live_top]:
+		for l: GwStormLayer in [_big, _live_top, _behind[&"big"], _pierce.front]:
 			if l.live() > 0:
 				(l.material as ShaderMaterial).set_shader_parameter("hero", Feedback.instance.player.global_position)
 
 
 ## 맞기까지 left초 남았을 때 하늘에서 꽂기 시작 (left < FALL이면 그만큼 건너뛴다).
 ## strands = 큰 기둥으로 끌려드는 곁줄기 수 (0~8), thick = 기둥 굵기 배율 — 자료(LightningSkill.big_strands·big_thick)에서 와서 패가 키울 수 있다.
-func fall(at: Vector2, left: float, big: bool, faint: bool = false, strands: int = 3, thick: float = 1.0, stay: float = 0.49, dim_at: float = 0.0) -> void:
+func fall(at: Vector2, left: float, big: bool, faint: bool = false, strands: int = 3, thick: float = 1.0, stay: float = 0.49, dim_at: float = 0.0, behind: bool = false) -> void:
 	var early := FALL - clampf(left, 0.0, FALL)
 	if big:
-		_big.put(_at(at), _now, early, _pick(&"big"), 1.0 + clampf(dim_at, 0.0, 0.45),  # dim_at초 뒤부터 반 밝기 (0 = 없음)
-			clampi(strands, 0, GwStormMesh.STRANDS) + clampf(thick, 0.2, 7.5) / 8.0, FALL + stay)
+		var xf := _at(at); var set_no := _pick(&"big")
+		_pierce_at = _now + FALL - early if behind else _pierce_at
+		for l: GwStormLayer in ([_behind[&"big"], _pierce.front] if behind else [_big]):  # 같은 기둥을 앞·뒤 겹이 때를 나눠 그린다
+			l.put(xf, _now, early, set_no, 1.0 + clampf(dim_at, 0.0, 0.45),  # dim_at초 뒤부터 반 밝기 (0 = 없음)
+				clampi(strands, 0, GwStormMesh.STRANDS) + clampf(thick, 0.2, 7.5) / 8.0, FALL + stay)
 		return
 	var main := not faint and (thick > 1.0 or _count % MAIN_EVERY == 0)
 	_count += 1
@@ -161,19 +161,19 @@ func land(at: Vector2, reach: float, faint: bool = false, wide: float = 1.0) -> 
 
 ## 큰 벼락이 맞은 순간: 크게 갈라지는 땅, 솟는 흙·돌, 사방 불꽃, 땅을 기는 전기.
 ## soft = 땅의 빛만 0.1초 뒤 반으로 (튀는 벼락의 첫 줄이 묻히지 않게, 갈라진 땅은 그대로).
-## stones = 튀는 돌: 0장에서 자란 것까지만. 완성·변형에서는 모난 먹 테가 벌집처럼 보여 뺐다 (메인 12-28).
-func land_big(at: Vector2, reach: float, soft: bool = false, stones: bool = true) -> void:
+## behind = 솟는 빛과 불꽃이 몸 뒤에서 터진다 (변형). stones = 튀는 돌: 0장에서 자란 것까지만. 완성·변형에서는 모난 먹 테가 벌집처럼 보여 뺐다 (메인 12-28).
+func land_big(at: Vector2, reach: float, soft: bool = false, stones: bool = true, behind: bool = false) -> void:
 	_glow.put(Transform2D(0.0, Vector2(reach, reach * SQUASH) * 2.0, 0.0, at), _now, 0.0, 0, 3.0, 1.7, 1.7)
 	_light(at, reach * 3.2, 0.3 if soft else 0.75)
 	var set_no := _pick(&"big_crack")
 	var ground := Transform2D(0.0, Vector2(reach, reach * SQUASH) * GROUND_K, 0.0, at)
 	_big_cracks.put(ground, _now, OPEN, set_no, 1.3 if soft else 1.0, 1.6, 1.6)
-	_shafts.put(ground, _now, OPEN, set_no, 4.0, 0.3 if soft else 0.62, 0.62)
-	_burst.put(Transform2D(0.0, Vector2(reach * 1.5, reach * 0.5), 0.0, at), _now, 0.0, 0, 2.0, 0.22, 0.22)
-	if stones:
-		_stones.put(_at(at), _now, 0.0, 0, 1.0, 1.15, 1.15)
+	(_behind[&"shaft"] if behind else _shafts).put(ground, _now, OPEN, set_no, 4.0, 0.3 if soft else 0.62, 0.62)
+	(_behind[&"burst"] if behind else _burst).put(Transform2D(0.0, Vector2(reach * 1.5, reach * 0.5), 0.0, at), _now, 0.0, 0, 2.0, 0.22, 0.22)
+	if stones: _stones.put(_at(at), _now, 0.0, 0, 1.0, 1.15, 1.15)
+	if behind: _sparks.put(_at(at), _now, 0.0, _pick(&"spark"), 1.0, 0.26, 0.26)  # 맞은 자리는 몸 위에도 작게 튄다
 	for i in 3:
-		_sparks.put(_at(at), _now, 0.0, (i + _count) % int(GwStormMesh.SETS[&"spark"]), 1.9 - 0.3 * i, 0.42, 0.42)
+		(_behind[&"spark"] if behind else _sparks).put(_at(at), _now, 0.0, (i + _count) % int(GwStormMesh.SETS[&"spark"]), 1.9 - 0.3 * i, 0.42, 0.42)
 	for i in int(GwStormMesh.SETS[&"crawl"]):
 		_crawl.put(Transform2D(0.0, Vector2(reach, reach * SQUASH) * VfxRng.range_f(1.0, 1.3), 0.0, at), _now, 0.0, i, 2.0, VfxRng.f(), 0.8)
 
@@ -204,7 +204,7 @@ func arc(a: Vector2, b: Vector2) -> void:
 ## 벽력돌파 1: 내닫는 순간 지나온 길 a→b가 가늘게 쩍 갈라진다. width = 판정 폭.
 func path_open(a: Vector2, b: Vector2, width: float, soot: bool = true, crack: float = 1.3) -> void:
 	if soot:
-		_scorch(a, b, width, 0.8, 1.1)
+		_scorch(a, b, width, 0.8, 0.9)
 	var set_no := _pick(&"trail")
 	_trails.put(_along(a, b), _now, 0.0, set_no, 0.0, crack, crack)
 
@@ -251,7 +251,7 @@ func path_beat(stroke: Array, width: float, hold: float = 0.0, k: float = 1.0, l
 ## crack = 그을린 금이 남는 초: 꽂히는 벼락은 불씨가 걷힐 때 금도 함께 걷혀 길이 빈다 (남은 벼락과 갈리게, 33).
 func path_burn(a: Vector2, b: Vector2, width: float, soot: bool = true, crack: float = 1.5) -> void:
 	if soot:
-		_scorch(a, b, width, 1.15, 1.7)
+		_scorch(a, b, width, 1.15, 1.0)
 	var set_no := _pick(&"trail")
 	_trails.put(_along(a, b), _now, 0.0, set_no, 1.0, crack, crack)
 	for k: float in [0.3, 0.65, 1.0]:
@@ -358,11 +358,11 @@ static func field_spot(turn: float, i: int, roll: float) -> Vector2:
 	return Vector2.from_angle(turn + TAU * i / 3.0) * lerpf(0.5, 0.85, roll)
 
 
-## 길 a→b를 따라 길쭉한 그을음 (반 폭 = 폭 × k): 넓은 벼락 패는 폭만큼 (37, 메인 12-29).
+## 길 a→b를 따라 길쭉한 그을음 (반 폭 = 폭 × k): 넓은 벼락 패는 폭만큼 (37). 3.4 = 길을 따라 마른 붓결로 갈라지는 그을음 (39): 한 덩이로 두면 끝난 뒤 검은 구름으로 남았다.
 func _scorch(a: Vector2, b: Vector2, width: float, k: float, life: float) -> void:
 	var half := width * k
 	var d := b - a
-	_glow.put(Transform2D(d * 0.5 + d.normalized() * half, d.normalized().orthogonal() * half, (a + b) * 0.5), _now, 0.0, 0, 3.0, life, life)
+	_glow.put(Transform2D(d * 0.5 + d.normalized() * half, d.normalized().orthogonal() * half, (a + b) * 0.5), _now, 0.0, 0, 3.4, life, life)
 
 
 ## 길이 1 그물을 a→b에 (비틀지 않고 고르게 늘린다). flip = +1/-1로 뒤집기를 정한다 (0이면 아무 쪽).
