@@ -115,8 +115,8 @@ static func _wait(e: Enemy, p: Player, big: bool, waited: float, d: TellTurnData
 			continue  # 적장끼리는 CommanderTurn
 		var theirs := CommanderSpacing.strike_in(o.attack)
 		var o_big := CommanderSpacing.is_big(o)
-		if long or (big and not o_big):  # 내닫기 끝 내려치기 (ShotTurns.free)는 0.3초 안에만 치므로 졸병 도형을 기다리지 않는다
-			if CommanderSpacing.clashes(mine, theirs, d.clash) or (not long and ShotTurns.free != e and waited < d.at(d.big_over_wait, mode) and _covers(e, p, o, d.at(d.place_left, mode))):
+		if long or (big and not o_big):  # 내닫기 끝 내려치기 (ShotTurns.landing)는 0.3초 안에만 치므로 졸병 도형을 기다리지 않는다
+			if CommanderSpacing.clashes(mine, theirs, d.clash) or (not long and ShotTurns.landing != e and waited < d.at(d.big_over_wait, mode) and _covers(e, p, o, d.at(d.place_left, mode))):
 				return true
 			continue
 		if not big and together(o) and mine - theirs < d.at(d.joint_gap, mode):

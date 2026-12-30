@@ -35,9 +35,9 @@ static func tick(e: Enemy, t: EnemyTraitData) -> void:
 			var wait := CommanderBrain.react_left(e, &"see_dash")  # 적장은 사람 반응 뒤에만 (0 = 읽음, -1 = 놓침, 그 밖은 늘 0)
 			if wait > 0.0 and FightSense.now() - seen <= window:
 				return  # 아직 반응 중: 내려앉은 자리 기억한 채 기다림
-			ShotTurns.free = e  # 내려앉은 자리를 노린 쏘기는 쏘기 묶음 차례 밖 (이 갈래 안에서만)
+			ShotTurns.landing = e  # 내려앉은 자리를 노린 쏘기는 쏘기 묶음 차례 밖 (이 갈래 안에서만)
 			var held := wait == 0.0 and FightSense.now() - seen <= window and TellTurn.holds(e)
-			ShotTurns.free = null
+			ShotTurns.landing = null
 			if held:
 				return  # 예고 차례만 기다리는 중: 내려앉은 자리를 기억한 채 (독립 검토)
 			e.remove_meta(&"long_dash_seen")
@@ -45,16 +45,16 @@ static func tick(e: Enemy, t: EnemyTraitData) -> void:
 			if wait != 0.0 or FightSense.now() - seen > window:  # 바빴던 사이 내려앉은 건 늦게 치지 않는다
 				return
 			e.attack.shot_lead_k = 0.0  # 끝 자리는 그 자리 그대로 (내닫기 끝 미끄럼으로 앞질러 겨누지 않게, 다음 틱 성질이 되돌림)
-			ShotTurns.free = e
+			ShotTurns.landing = e
 			var open := shot_gates_open(e)
-			ShotTurns.free = null
+			ShotTurns.landing = null
 			if not open:  # 끝 자리 겨누기도 대형 박자·시작 문 한 곳(예고 상한·박자·큰 한 방)을 지킨다 — 근접도 (12-20: 예전엔 사격만)
 				return
-			ShotTurns.free = e
+			ShotTurns.landing = e
 			if not CommanderSpacing.holds(e) and want_dash_end(e.attack, true, e.global_position, p.global_position, t.dash_end_range, t.dash_end_kinds, t.dash_end_shoot) and e.attack.begin_windup(e.global_position, p):
 				e.set_meta(&"ctr_tag", &"dash_end")  # 맞은 기록: 반격 버릇 표시
 				EnemyActions.on_windup(e)  # 예고 소리·함께 터질 표시 (tick 밖에서 시작해 Enemy가 못 본다)
-			ShotTurns.free = null
+			ShotTurns.landing = null
 		EnemyTraitData.Kind.GUARD_BREAK:
 			var g := p.get_node_or_null("Guard") as PlayerGuard
 			if not e.has_meta(&"base_attack"):  # 원래 공격 (움직임 버릇의 공격일 수도 있다, EnemySetup)

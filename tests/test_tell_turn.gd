@@ -164,9 +164,9 @@ func test_dash_end_does_not_wait_for_grunt_shapes() -> void:
 		var h := _foe("waegun_heavy", Vector2(-120, 0), mode)
 		_tell(g, 30.0)
 		assert_bool(TellTurn.holds(h)).is_true()
-		ShotTurns.free = h
+		ShotTurns.landing = h
 		assert_bool(TellTurn.holds(h) or TellTurn.holds(h)).is_false()
-		ShotTurns.free = null
+		ShotTurns.landing = null
 		g.attack.cancel()
 		g.free()
 		h.free()

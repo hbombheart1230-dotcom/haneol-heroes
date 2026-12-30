@@ -153,11 +153,11 @@ func test_a_dash_end_shot_is_outside_the_turn() -> void:
 	far.set_meta(&"long_dash_seen", _now)
 	assert_bool(TellTurn.holds(far)).is_true()
 	var at := ShotTurns._at
-	ShotTurns.free = far
+	ShotTurns.landing = far
 	assert_bool(TellTurn.holds(far)).is_false()
 	assert_bool(far.attack.begin_windup(far.global_position, _hero)).is_true()
 	TellTurn.started(far)
-	ShotTurns.free = null
+	ShotTurns.landing = null
 	assert_float(ShotTurns._at).is_equal(at)
 
 
