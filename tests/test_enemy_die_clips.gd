@@ -51,3 +51,23 @@ func test_first_chapter_mids_still_fly_too() -> void:  # 시트에 죽음 동작
 	for id in MIDS:
 		var d := load("res://data/enemies/%s.tres" % id) as EnemyData
 		assert_float(d.death_hold).override_failure_message(id).is_equal(0.0)
+
+
+## 죽는 그림은 거의 다 앞뒤가 반대로 구워졌다 → 시트가 반 바퀴 옆 줄을 준다 (row_shifts, 38). 바르게 구운 셋은 그대로.
+## 새 시트의 death를 구울 때 돌리지 않았으면 RIGHT에 적는다. 두 번 돌리지 않게 방패병·졸병 넘어짐의 더 돌릴 칸은 0.
+func test_death_rows_face_the_way_the_body_stood() -> void:
+	const RIGHT := ["fg_hound", "manchuria_ring_rider", "yodong_ring_rider"]
+	var seen := {}
+	for f in DirAccess.get_files_at("res://data/enemies"):
+		var d := load("res://data/enemies/" + f.trim_suffix(".remap")) as EnemyData if f.trim_suffix(".remap").ends_with(".tres") else null
+		if d == null or d.sprite_sheet == null or not d.sprite_sheet.has_anim("death") or ResourceLoader.exists("res://data/live3d/%s.tres" % d.id):
+			continue
+		var s := d.sprite_sheet
+		var name := s.resource_path.get_file().get_basename()
+		seen[name] = true
+		var i := s.anim_names.find("death")
+		assert_int(posmod(s.row(i, 2) - 2, s.directions)).override_failure_message(name).is_equal(0 if name in RIGHT else 4)
+		assert_int(s.row(s.anim_names.find("idle"), 2)).override_failure_message(name).is_equal(2)
+	assert_int(seen.size()).is_greater(50)
+	assert_int(ShieldMarch.DATA.fall_turn).is_equal(0)
+	assert_int(FallPoseData.get_default().turn).is_equal(0)
