@@ -218,12 +218,16 @@ static func _heavy(b: Array) -> bool:
 	return b[2] or b[3]
 
 
-## 이름표가 쉬는 때 (12-29): '광폭 · 무적' 글이 대장 몸 위에 떠 있는 동안, "경지 오름" 글이 이름 자리에 떠 있는 동안.
+## 이름표가 쉬는 때 (12-29): '광폭 · 무적' 글이 대장 몸 위에 떠 있는 동안, "경지 오름"·"막았다" 글이 이름 자리에 떠 있는 동안.
 static func name_rests(e: Enemy) -> bool:
 	if BossFrenzyRoar.roaring(e) and BossFrenzyMark.word_up():
 		return true
-	var box := HeroBadge.level_box()
-	return box.has_area() and e.is_inside_tree() and box.intersects(e.get_viewport().get_canvas_transform() * EnemyNameTag.rect(e))
+	if not e.is_inside_tree():
+		return false
+	for box: Rect2 in [HeroBadge.level_box(), GuardStroke.word_box()]:
+		if box.has_area() and box.intersects(e.get_viewport().get_canvas_transform() * EnemyNameTag.rect(e)):
+			return true
+	return false
 
 
 ## 쉬는 이름 위의 성질·변종 글(EnemyNameTag.draw가 적에 그린다)도 함께 쉬게 표를 단다. 막대를 끈 설정에서는 적이 스스로 그리는 이름도 (12-29).
