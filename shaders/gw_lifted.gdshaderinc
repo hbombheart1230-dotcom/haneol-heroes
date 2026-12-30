@@ -10,6 +10,7 @@ uniform vec4 pool[4];      // 바닥에 깔린 빛 웅덩이 (LightPools: 달빛
 uniform vec4 pool_color[4];
 uniform vec2 hero_at = vec2(0.0);  // 넷째 = 영웅 발밑의 빛: 영웅을 따라간다
 uniform vec4 wash = vec4(0.0);  // 구역의 색 덮개 (ZoneWash): 빠지면 밤바다의 조각만 붉게 뜬다
+uniform float sky = 0.0;  // 바닥에 드리운 어두운 하늘 (기 모으기, 대장 필살): 빠지면 들린 땅만 환하게 뜬다 (38)
 uniform vec4 pit : source_color = vec4(0.075, 0.045, 0.028, 1.0);
 
 const float TUCKED = 7.0;  // 윗면 밑에 가려지는 단면의 윗부분 (px)
