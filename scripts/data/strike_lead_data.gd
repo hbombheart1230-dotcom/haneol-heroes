@@ -7,7 +7,7 @@ const PATH := "res://data/vfx/strike_lead.tres"
 
 static var _made: StrikeLeadData
 
-## 쓰는 기술: "적 이름/기술 이름", 이름 없는 기술은 "적 이름/종류/반지름/길이" (key).
+## 쓰는 기술: "적 이름/기술 이름", 이름 없는 기술은 "적 이름/종류/반지름/길이" (key). 이름이 같은 타 가운데 한 종류만이면 뒤에 "/종류" (모용희 칼 휘두르기의 베기만).
 @export var moves: PackedStringArray = PackedStringArray()
 ## 그 가운데 미리 긋지 않고 맞는 틀에 한 번에 터지는 큰 내려찍기 (낙뢰식, StrikeSnap).
 @export var snap: PackedStringArray = PackedStringArray()
@@ -36,7 +36,10 @@ static func key(e: Enemy, d: EnemyAttackData) -> String:
 
 ## 이 기술은 예전 그대로인가.
 static func skips(e: Enemy, d: EnemyAttackData) -> bool:
-	return e == null or e.data == null or d == null or not (data().every or data()._set.has(key(e, d)))
+	if e == null or e.data == null or d == null:
+		return true
+	var k := key(e, d)
+	return not (data().every or data()._set.has(k) or data()._set.has("%s/%d" % [k, d.kind]))
 
 
 ## 맞는 틀에 한 번에 터지는 기술인가.

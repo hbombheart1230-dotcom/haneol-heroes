@@ -11,6 +11,7 @@ static func on_attack_result(e: Enemy, r: EnemyAttack.Result) -> void:
 			BossRun.start(e)
 		return
 	var d := e.attack.data
+	var was := StrikeLift.before(e) if r == EnemyAttack.Result.HIT and HurtCue.lift_z > 0 else {}
 	EnemyLeap.land(e)  # 솟기·뛰기: 그림자 자리에 몸이 나타나며 내려친다
 	SlamWeight.land(e)  # 떨어지던 추가 닿는다: 쿵 (땅 갈라짐·돌먼지·흔들림)
 	TellSound.strike(e, d)  # 휘두름·내려침·발사 소리 (E1)
@@ -19,6 +20,8 @@ static func on_attack_result(e: Enemy, r: EnemyAttack.Result) -> void:
 	elif not BossDebuff.own_art(d):  # 사슬·혀는 제 그림이 있다
 		EnemyAttackFx.strike(e)  # 지휘관 휘두름 자취·맞닿음 터짐 (겉모습만, 돌진 전 자리에서)
 	TroopHitFx.strike(e)  # 졸개·정예·중장 친 순간 번쩍·먹 호·병종 그림 (겉모습만, 12-17)
+	if not was.is_empty():  # 영웅을 맞힌 그림만 어두운 막 위로 (39)
+		StrikeLift.up([StrikeLift.after(e, was)])
 	if r == EnemyAttack.Result.FIRED:
 		fire_arrow(e)
 	elif d.kind == EnemyAttackData.Kind.CHARGE:

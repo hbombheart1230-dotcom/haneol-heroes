@@ -10,12 +10,18 @@ palette = ExtResource("pal")
 draw = 0.08
 hold = 0.05
 dry = 0.42
-bow = 0.5
-depth = 0.72
+; 39: 한 획을 굵고 진하게 — 맞는 순간 예고 띠를 채운다 (안쪽이 비치던 몸을 채움, 새 조각 없음)
+bow = 0.35
+depth = 0.8
+cover = 0.4
+inner_fade = 0.35
 edge_px = 7.0
 leaves = 4
 leaf_px = 11.0
 leaf_fat = 0.1
 leaf_fly = 120.0
 leaf_life = 0.4
-rough = 1.0
+; 39: 시작을 눌러 굵게, 끝은 가늘게 (휘두른 쪽이 읽힌다). 떨림은 톱니가 아니라 긴 붓결
+hump_pow = 0.6
+press = 1.0
+rough = 0.3

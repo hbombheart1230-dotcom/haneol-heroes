@@ -1,8 +1,7 @@
 class_name BossHitFx
 extends Node2D
 ## 대장 기술이 맞는 순간 (30, BossHitData): 같은 그림을 둥글게 찍던 덩어리 대신 그물 + 셰이더 + 던진 물체 셈.
-## 겹마다 그리기 한 번 (GwStormLayer를 그대로 씀) — 표시 여덟이 한꺼번에 터져도 수는 같다. 자료 하나에 노드 하나, 적들과 같은 층의 맨 아래.
-## 모두 몸 아래 (영웅과 적을 덮지 않게). 난수는 VfxRng, 판정은 읽기만.
+## 겹마다 그리기 한 번 (GwStormLayer를 그대로 씀) — 표시 여덟이 한꺼번에 터져도 수는 같다. 자료 하나에 노드 하나, 적들과 같은 층의 맨 아래. 모두 몸 아래 (영웅과 적을 덮지 않게). 난수는 VfxRng, 판정은 읽기만.
 
 const JET := preload("res://shaders/boss_hit_jet.gdshader")
 const PEAK := preload("res://shaders/boss_hit_peak.gdshader")
@@ -20,6 +19,7 @@ const DARK := 0.05  ## 맞기 이만큼(초) 앞서 바닥이 어두워진다 (�
 const EARLY := 0.045  ## 맞는 순간 이미 솟아 있게 (초)
 
 var d: BossHitData
+var bursts := 0  # 지금까지 터진 수 (StrikeLift: 이번에 터진 것인가)
 var _now := 0.0
 var _jets: GwStormLayer
 var _crown: GwStormLayer
@@ -304,6 +304,7 @@ func _ready() -> void:
 ## wait = 이만큼(초) 뒤에 솟는다 (띠를 따라 차례로). by = 친 적: 그 적이 미리 어둡게 해 두었으면 그늘을 또 깔지 않는다.
 func hit(at: Vector2, radius: float, inner: float = 0.0, wait: float = 0.0, by: Enemy = null) -> void:
 	_steady()
+	bursts += 1
 	set_process(true)
 	var xf := Transform2D(0.0, Vector2(radius, radius), 0.0, at)
 	var was: Dictionary = _braces.get(by.get_instance_id(), {}) if by else {}
@@ -349,10 +350,9 @@ func drop_early(at: Vector2, radius: float, age: float) -> Array:
 ## 여기 이미 떨어져 있나 (맞는 순간 또 떨어뜨리지 않게).
 func _took(at: Vector2) -> bool:
 	var got := false
-	for f: Array in _fallen:
-		if (f[0] as Vector2).distance_to(at) <= BossHitExtra.SLIP and _shots.holds(f[1], f[3]):
-			f[2] = true
-			got = true
+	for f: Array in _fallen.filter(func(a: Array) -> bool: return (a[0] as Vector2).distance_to(at) <= BossHitExtra.SLIP and _shots.holds(a[1], a[3])):
+		f[2] = true
+		got = true
 	return got
 
 

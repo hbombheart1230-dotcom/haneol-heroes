@@ -25,6 +25,7 @@ var _fresh := true
 var burst := false  # 터짐을 이미 그렸나 (ChargeFx)
 var flashed := false  # 병종 번쩍(TroopHitFx)도
 var rang := false  # 땅이 울렸나 (SlamBeat)
+var art := {}  # 떠날 때 그은 것 (StrikeLift: 맞으면 닿는 그림과 함께 막 위로)
 
 
 static func deferred(a: EnemyAttack) -> bool:
