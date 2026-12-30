@@ -193,12 +193,12 @@ static func _tell_shape(e: Enemy, c: CanvasItem, a: EnemyAttack, origin: Vector2
 ## 먹 획 + 옅은 한지 테 (어두운 노량에서도, 빨강 아님). open = 벌어진 몫 (LockCue.dot_scale), 굳는 순간 딱 모인다. 한 그림이라 묶음 하나.
 static func _slam_mark(c: CanvasItem, at: Vector2, r: float, open: float, k: float) -> void:
 	var ts := TellShowData.get_default()
-	var far := r * 1.25 * open
-	var near := maxf(far - r * ts.slam_mark_stroke, 0.0)
+	var near := r * ts.slam_mark_gap * open  # 획의 뾰족한 끝이 모이는 자리
+	var far := near + r * ts.slam_mark_stroke
 	for paper in [true, false]:
-		var col := Color(0.97, 0.93, 0.82, 0.3 + 0.2 * k) if paper else Color(0.08, 0.07, 0.08, 0.6 + 0.35 * k)
+		var col := Color(0.97, 0.93, 0.82, 0.55 + 0.25 * k) if paper else Color(0.08, 0.07, 0.08, 0.75 + 0.2 * k)
 		for i in 4:
-			var way := Vector2.from_angle(TAU * (i + 0.5) / 4.0 + 0.12)
+			var way := Vector2.from_angle(TAU * (i + 0.5) / 4.0 + 0.12) * Vector2(1.0, 0.75)  # 땅에 누운 듯 납작하게
 			InkPaint.along(c, InkPaint.STROKE, at + way * far, at + way * near, r * ts.slam_mark_thick * (1.7 if paper else 1.0), col, 0.1 if paper else 0.0)
 
 
