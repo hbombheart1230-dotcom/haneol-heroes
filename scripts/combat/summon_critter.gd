@@ -120,6 +120,7 @@ func swatted() -> void:
 		return
 	if swat_vfx:
 		Feedback.vfx_burst(swat_vfx, global_position)
+	CritterMate.throw_off(self)
 	queue_free()
 
 
