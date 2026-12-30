@@ -2,6 +2,7 @@ extends SceneTree
 ## 방패병이 든 물결 영상 (12-29 방패 무리 전/후, 두 판 모두 도는 도구). 영웅은 서서 저절로 치고, 체력은 채운다.
 ## 물결 뒤에 :go를 붙이면 4초 뒤부터 가까운 벽 앞으로 걸어가 싸운다 (막힘·무너짐·메움).
 ## :still = 가만히 서서 방패병은 치지 않고 보기만 (줄이 서는 것), :round = 3초 뒤부터 벽 둘레를 옆으로 돈다. 둘 다 0.5초마다 [line] 줄.
+## :fall = 가만히 서 있고 5초에 벽의 안쪽 방패 하나가 쓰러진다 (옆이 빈자리를 메우는 것).
 ## -- <출력> <초> <난이도 normal|hard|hell> <무대:영웅:물결> …   첫 방패병이 화면에 든 때부터 30틀로 찍는다: <출력>/<무대>/f_000.jpg
 
 
@@ -74,10 +75,12 @@ func _film(out: String, secs: float, mode: String, w: PackedStringArray) -> void
 			continue
 		tally.tick(self, p)
 		line.tick(self)
-		if way in ["still", "round"]:  # 줄만 본다: 영웅은 치지 않는다
+		if way in ["still", "round", "fall"]:  # 줄만 본다: 영웅은 치지 않는다
 			(p.get_node("AutoAttack") as Node).process_mode = Node.PROCESS_MODE_DISABLED
 			if n % 30 == 0:
 				_say(p, line, n / 60.0)
+		if way == "fall" and n == 300:
+			_fell()
 		if way == "round":
 			p.set_move_input(_round(p) if n > 180 else Vector2.ZERO)
 		for x in get_nodes_in_group(Enemy.GROUP):  # 언제 무너졌는지 (영상의 초)
@@ -128,6 +131,19 @@ func _say(p: Player, line: ShieldLineTally, sec: float) -> void:
 			out.append("(%d,%d)%s" % [off.x, off.y, "-" if b == null else ("%d" % b.phase if b.wall else "s")])
 	var m := line.last
 	print("[line] %.1f %s | %s" % [sec, " ".join(out), "덮임 %.2f 기울기 %.0f 사이 %.0f 수 %d" % [m.cover, m.tilt, m.gap, m.n] if not m.is_empty() else "벽 없음"])
+
+
+## 가장 긴 벽의 안쪽 방패 하나를 쓰러뜨린다.
+func _fell() -> void:
+	var best: ShieldBand = null
+	for b: ShieldBand in ShieldBand.of.values():
+		if b.wall and (best == null or b.shields.size() > best.shields.size()):
+			best = b
+	if best == null or best.shields.size() < 3:
+		print("[line] 쓰러뜨릴 벽 없음")
+		return
+	print("[line] 5.0 안쪽 방패 쓰러짐 (%d명 벽)" % best.shields.size())
+	best.shields[1].health.kill()
 
 
 ## 가장 가까운 벽을 한쪽 옆으로 돈다 (멀면 조금 다가선다).
