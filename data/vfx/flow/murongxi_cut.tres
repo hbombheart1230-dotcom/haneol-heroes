@@ -22,4 +22,5 @@ drift_reach = 0.95
 drift_time = 0.85
 flakes = 34
 big_flakes = 4
-rough = 1.0
+; 39: 획이 굵어지니 1.0은 빗살처럼 보여 순신 칼바람(0.3)만큼
+rough = 0.25
