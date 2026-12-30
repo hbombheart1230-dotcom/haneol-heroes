@@ -246,4 +246,5 @@ func test_the_lifted_ground_darkens_with_the_sky() -> void:
 	add_child(g)
 	g._dim()
 	assert_float(g._mat.get_shader_parameter("sky")).is_equal_approx(0.5 * GwLiftedGround.INK, 0.001)
-	assert_float(g._things.modulate.r).is_equal_approx(1.0 - 0.5 * GwLiftedGround.INK, 0.01)
+	assert_float(g._things.tint([null, Rect2(), 1.0, Vector2.ZERO, true, Callable()]).r).is_equal_approx(1.0 - 0.5 * GwLiftedGround.INK, 0.01)
+	assert_float(g._things.tint([null, Rect2(), 1.0, Vector2.ZERO, true, func() -> bool: return true]).r).is_equal(1.0)  # 단지는 하늘 위

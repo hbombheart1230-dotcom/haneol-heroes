@@ -9,6 +9,7 @@ const SEEP := 0.12  ## 땅이 앉고 나서 옅어지기 시작하는 때 (gw_li
 var plan: GwLiftSlab
 var _items: Array = []  # [그림, 네모 (땅 가운데에서의 px), 그림자 진하기, 밑동, 땅을 타나, 아직 있나(Callable)]
 var _t := 0.0
+var dark := 0.0  ## 어두운 하늘이 바닥을 덮은 몫 (GwLiftedGround.sky)
 
 
 func _init(p_plan: GwLiftSlab) -> void:
@@ -46,10 +47,16 @@ func shadow() -> float:
 	return 1.0 - smoothstep(SEEP, GwLiftSlab.FADE, _t - BrokenGround.DOWN_AT)
 
 
+## 소품과 표지는 하늘 밑이라 함께 어둡다. 단지(아직 있나를 묻는 것)는 원래 하늘 위에 그려져 제 밝기 그대로.
+func tint(it: Array) -> Color:
+	var k := 1.0 if (it[5] as Callable).is_valid() else 1.0 - dark
+	return Color(k, k, k)
+
+
 func _draw() -> void:
 	var left := shadow()  # 땅이 스며들며 제 그림자가 드러나는 만큼 걷는다 (겹쳐 짙어지지 않게)
 	for it: Array in _items:
 		if (it[5] as Callable).is_valid() and not it[5].call():
 			continue
 		var up := Vector2(0.0, -lift(it))
-		StageProps.picture(self, it[0], Rect2(it[1].position + up, it[1].size), it[3] + up, it[2] * left if it[4] else 0.0)
+		StageProps.picture(self, it[0], Rect2(it[1].position + up, it[1].size), it[3] + up, it[2] * left if it[4] else 0.0, tint(it))

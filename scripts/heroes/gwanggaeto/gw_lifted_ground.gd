@@ -60,16 +60,16 @@ static func raise(ctx: SkillContext, ground: GwQuakeGround, plan: GwLiftPlan) ->
 
 ## 하늘은 바닥 바로 위 층이라 그 위에 그리는 들린 땅과 물건은 안 덮는다: 그만큼 스스로 어두워진다.
 func _dim() -> void:
-	var a := sky(_hero, get_tree())
+	var a := sky(_hero if is_instance_valid(_hero) else null, get_tree())
 	_mat.set_shader_parameter("sky", a)
 	if _things:
-		_things.modulate = Color(1.0 - a, 1.0 - a, 1.0 - a)
+		_things.dark = a
 
 
 ## 지금 하늘이 바닥을 어둡게 하는 몫 (0~1): 영웅의 기 모으기와 대장들의 필살.
 static func sky(hero: Player, tree: SceneTree) -> float:
 	var left := 1.0
-	var mine := ChargeBuildupFx.of(hero) if is_instance_valid(hero) else null
+	var mine := ChargeBuildupFx.of(hero)
 	if mine:
 		left *= 1.0 - INK * mine.sky_a
 	for s in tree.get_nodes_in_group(BossPilsalSky.GROUP):
