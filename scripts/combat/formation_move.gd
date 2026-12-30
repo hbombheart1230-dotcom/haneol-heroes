@@ -13,7 +13,8 @@ static func anchor(b: FormationBrain, delta: float, player: Node2D, walk_in: boo
 	var wall := ShieldScreen.anchor(b)  # 방패 벽 뒤에 숨은 줄: 벽을 따라간다
 	if wall != Vector2.INF:
 		b.anchor = b.spawner.bounded(wall)
-		return true
+		var far := player.global_position.distance_to(b.anchor) - b.data.stop_range  # 왔는지는 제 거리로: 쏘는 박자는 벽이 없을 때와 같다
+		return far <= b.data.kite_band and (b.data.move != FormationData.Move.KITE or far >= -b.data.kite_band)
 	var to := player.global_position - b.anchor
 	var dist := to.length()
 	var speed := (b.data.member.move_speed if b.data.member else 0.0) * b.data.speed_mult

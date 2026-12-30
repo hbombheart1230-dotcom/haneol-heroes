@@ -254,7 +254,8 @@ static func velocity_of(e: Enemy) -> Vector2:
 ## 뒤 자리: 방패에서 앞면 반대쪽.
 static func spot_of(b: ShieldBand, i: int) -> Vector2:
 	if b.wall:
-		return ShieldWall.spot(b, i)
+		var p := ShieldWall.spot(b, i)
+		return b.host.spawner.pockets.out(b.host.spawner.bounded(p)) if b.host and b.host.spawner else p  # 바위 주머니·전장 밖이면 가까운 열린 곳 (FormationBrain.slot_point와 같이)
 	var s := b.shields[0]
 	var f: Vector2 = s.get_meta(ShieldBlock.FACE, Vector2.DOWN)
 	var d: ShieldMarchData = DATA  # 상수에서 바로 읽으면 --import 때 분석기가 null로 접어 Parse Error

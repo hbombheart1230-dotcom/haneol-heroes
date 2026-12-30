@@ -101,10 +101,17 @@ extends Resource
 @export var screen_ring: float = 215.0
 ## 원에서 벽 뒤로 오는 몫 (벽 쪽 활병만).
 @export var ring_share: float = 0.35
+## 원에서 벽 쪽으로 치는 폭 (가운데에서 본 쪽의 cos).
+@export var ring_side: float = 0.5
+## 방패 하나가 가려 주는 옆 폭과 뒤 두 줄이 엇갈리는 폭 (방패 사이의 몫).
+@export var cover_part: float = 0.55
+@export var row_shift: float = 0.25
 ## 반이 무너지면 활병이 갈라져 달아난다: 초, 제 걸음의 배, 옆 1에 뒤로 이만큼.
 @export var split_time: float = 1.4
 @export var split_speed: float = 1.7
 @export var split_back: float = 0.45
+## 가운데 활병이 옆으로 가는 몫 (가장 바깥이 1).
+@export var split_inner: float = 0.35
 ## 그 물결의 방패는 멈출 자리보다 이만큼 뒤에서 나온다. 나온 지 fresh_time초는 '방금'.
 @export var screen_lead: float = 50.0
 @export var fresh_time: float = 2.0

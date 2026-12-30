@@ -75,7 +75,7 @@ static func _archers(e: Enemy) -> Array[Enemy]:
 	var out: Array[Enemy] = []
 	var sp := e.get_parent() as EnemySpawner
 	for f: FormationBrain in (sp.formations if sp else []):
-		if not f.is_over() and f.data.shape != FormationData.Shape.RING:
+		if not f.is_over() and f.data.shape != FormationData.Shape.RING and EnemyAttack.now_sec() >= f.wall_rest:  # 막 뚫린 줄은 쉬는 동안 다시 숨지 않는다
 			for m: Enemy in f.alive():
 				if m.attack and m.attack.is_shoot() and not ShieldBand.bound(m) and not m.is_stunned() and m.global_position.distance_to(e.global_position) <= ShieldMarch.DATA.line_radius:
 					out.append(m)

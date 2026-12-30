@@ -90,6 +90,8 @@ static func _about(b: ShieldBand, hero: Vector2, now: float) -> void:
 	var side := 1.0 if b.front.y >= 0.0 else -1.0
 	if (hero.y - b.at.y) * side >= 0.0:
 		b.behind = -1.0
+	elif b.host and (b.at.y - hero.y) * side <= ShieldScreen.depth():
+		b.behind = -1.0  # 활병 사이에 있다: 넘어가도 또 등 뒤라 왔다 갔다만 한다. 등을 내준 채 무너진다
 	elif b.behind < 0.0:
 		b.behind = now
 	elif now - b.behind >= DATA.about_time:
@@ -97,7 +99,7 @@ static func _about(b: ShieldBand, hero: Vector2, now: float) -> void:
 		if b.host:  # 활병을 가운데 두고 반대쪽으로 돌아가 다시 막는다
 			b.trip = true
 			ShieldMarch._to(b, ShieldMarch.Phase.GATHER, now)
-			b.at -= Vector2(0.0, side) * (DATA.wall_back * 2.0 + DATA.wall_row)
+			b.at -= Vector2(0.0, side) * ShieldScreen.depth()
 		b.front = Vector2(0.0, -side)
 		b.front = toward(b, hero)
 		ShieldScreen.line_up(b)
@@ -118,6 +120,7 @@ static func join(e: Enemy, hero: Vector2) -> bool:
 				or b.shields[0].global_position.distance_to(e.global_position) > DATA.pair_radius or ShieldCall._paired(e, b.shields[0]):
 			continue
 		b.shields.append(e)
+		b.most = maxi(b.most, b.shields.size())
 		b.add(e)
 		if b.wall:
 			cell(b)

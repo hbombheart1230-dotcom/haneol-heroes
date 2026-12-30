@@ -228,3 +228,89 @@ func test_only_the_near_side_of_a_ring_goes_behind() -> void:
 	assert_float(b.at.distance_to(hero.global_position)).is_between(190.0, 260.0)
 	var below := f.alive().filter(func(e: Enemy) -> bool: return e.global_position.y > 100.0)
 	assert_int(below.size()).is_equal(3)
+
+
+## 진짜 평타: 벽 앞에서 친 광개토 3타는 활병을 끌지도 맞히지도 못한다. 방패가 없으면 맞는다.
+func test_a_real_swing_and_its_pull_stop_at_the_wall() -> void:
+	_row()
+	var f := _line(Vector2(0, -400))
+	await _tree_step(8.0)
+	var b := _band()
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	p.hero = load("res://data/heroes/gwanggaeto.tres")
+	add_child(p)
+	p.set_physics_process(false)
+	p.global_position = b.at + b.front * 70.0
+	var atk := AutoAttack.new()
+	atk.name = "AutoAttack"
+	atk.player = p
+	atk.data = p.hero.attack
+	p.add_child(atk)
+	atk.set_physics_process(false)
+	atk.chain_step = 3
+	atk._swing_dir = -b.front
+	var hurt := func(e: Enemy) -> bool: return e.health.current < e.health.max
+	MeleePull.on_windup(atk, p.global_position, -b.front, f.alive(), 0.4)
+	assert_bool(f.alive().any(func(e: Enemy) -> bool: return e.launch.active())).is_false()
+	b.men.clear()  # 띄워져 무리에서 잠깐 빠진 때에도 막힌다
+	MeleeStrike.strike(atk, p.global_position, f.alive())
+	assert_bool(f.alive().any(hurt)).is_false()
+	b.shields.clear()
+	MeleeStrike.strike(atk, p.global_position, f.alive())
+	assert_bool(f.members.any(hurt)).is_true()
+	BladeBite.reset()
+	GameTime.reset_all()
+
+
+## 뒤 활병의 살은 제 앞 방패를 지나가고, 벽 밖의 적은 예전대로 맞힌다.
+func test_arrows_pass_their_own_shields() -> void:
+	_row()
+	_line(Vector2(0, -400))
+	await _tree_step(8.0)
+	var b := _band()
+	var d := FriendlyFireData.new()
+	var s := b.shields[0]
+	assert_object(FriendlyFire.touching(s.global_position, 14.0, b.men[0], d, [s])).is_null()
+	assert_object(FriendlyFire.touching(s.global_position, 14.0, null, d, [s])).is_same(s)
+
+
+## 영웅이 활병 사이에 들어와 있으면 벽은 왔다 갔다 하지 않는다.
+func test_the_wall_does_not_shuttle_when_the_hero_is_among_the_archers() -> void:
+	_row()
+	_line(Vector2(0, -400))
+	await _tree_step(8.0)
+	var b := _band()
+	hero.global_position = b.at - b.front * 100.0
+	var turns := 0
+	var was := b.front.y
+	for i in 60:
+		await _tree_step(0.1)
+		turns += int(signf(b.front.y) != signf(was))
+		was = b.front.y
+	assert_int(turns).is_less_equal(1)
+
+
+## 막 뚫린 줄은 새 방패병이 와도 쉬는 동안 다시 숨지 않는다.
+func test_new_shields_do_not_take_the_broken_line_back() -> void:
+	_row()
+	var f := _line(Vector2(0, -400))
+	await _tree_step(8.0)
+	for s in _band().shields.duplicate():
+		s.health.kill()
+	_row(2, -300.0)
+	await _tree_step(3.0)
+	assert_bool(f.alive().any(func(e: Enemy) -> bool: return ShieldBand.bound(e))).is_false()
+
+
+## 쏘는 박자는 제 거리로 잰다: 벽 뒤에 있어도 영웅이 멀면 아직 온 것이 아니다.
+func test_the_beat_waits_for_the_old_range() -> void:
+	_row()
+	var f := _line(Vector2(0, -400))
+	await _tree_step(8.0)
+	f.cycle.phase = FormationCycle.Phase.MOVE
+	assert_bool(FormationMove.anchor(f, DT, hero)).is_true()
+	hero.global_position += _band().front * 200.0
+	assert_bool(FormationMove.anchor(f, DT, hero)).is_false()
