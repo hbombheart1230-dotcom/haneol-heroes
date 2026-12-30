@@ -116,7 +116,7 @@ static func _wait(e: Enemy, p: Player, big: bool, waited: float, d: TellTurnData
 		var theirs := CommanderSpacing.strike_in(o.attack)
 		var o_big := CommanderSpacing.is_big(o)
 		if long or (big and not o_big):
-			if CommanderSpacing.clashes(mine, theirs, d.clash) or (not long and waited < d.big_over_wait and _covers(e, p, o, d.at(d.place_left, mode))):
+			if CommanderSpacing.clashes(mine, theirs, d.clash) or (not long and waited < d.at(d.big_over_wait, mode) and _covers(e, p, o, d.at(d.place_left, mode))):
 				return true
 			continue
 		if not big and together(o) and mine - theirs < d.at(d.joint_gap, mode):

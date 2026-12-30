@@ -109,7 +109,7 @@ func test_big_goes_before_grunts() -> void:
 	var g := _foe("waegun_soldier", Vector2(80, 0))
 	var h := _foe("waegun_heavy", Vector2(-120, 0))
 	_tell(g, 30.0)
-	assert_float(_until_open(TellTurn.holds.bind(h))).is_equal_approx(TellTurn.data().big_over_wait, 0.05)
+	assert_float(_until_open(TellTurn.holds.bind(h))).is_equal_approx(TellTurn.data().at(TellTurn.data().big_over_wait, h.difficulty_mode), 0.05)
 	g.attack._timer = 0.05
 	_now += 1.0
 	assert_bool(TellTurn.holds(h)).is_false()
