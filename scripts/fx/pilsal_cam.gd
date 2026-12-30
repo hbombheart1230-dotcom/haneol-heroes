@@ -53,6 +53,8 @@ static func tells(tree: SceneTree) -> Array[Vector3]:
 
 ## 대장 필살: 큰 박자 사슬의 마지막 칼이 칠 때 (EnemyAttackFx.strike).
 static func boss_strike(e: Enemy, d: EnemyAttackData) -> void:
+	if BossRun.leaving:  # 몸이 닿을 때 (BossRun)
+		return
 	var b := BossBigBeat.of(e)
 	if b == null or d == null or d.follow_up != null or not b.in_chain(d):
 		return

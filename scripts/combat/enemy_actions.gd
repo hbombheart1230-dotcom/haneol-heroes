@@ -4,8 +4,11 @@ extends RefCounted
 
 
 static func on_attack_result(e: Enemy, r: EnemyAttack.Result) -> void:
-	if r == EnemyAttack.Result.LAUNCHED:  # 졸병·정예·중장 돌진: 몸이 달려가 닿을 때 친다
-		ChargeRun.launch(e)
+	if r == EnemyAttack.Result.LAUNCHED:  # 돌진: 몸이 달려가 닿을 때 친다 (대장은 늦게 닿을 때만, BossRun)
+		if ChargeRun.deferred(e.attack):
+			ChargeRun.launch(e)
+		else:
+			BossRun.start(e)
 		return
 	var d := e.attack.data
 	EnemyLeap.land(e)  # 솟기·뛰기: 그림자 자리에 몸이 나타나며 내려친다
