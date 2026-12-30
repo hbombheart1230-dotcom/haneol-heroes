@@ -343,10 +343,12 @@ static func row(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, center
 	var rc := crescent_rc(0.0, chord)
 	var sag := chord * float(g[2]) if g.size() > 2 else rc * (1.0 - cos(asin(minf(chord * 0.5 / rc, 0.9))))
 	var sgn := 1.0 if YiCrescentFx.ltr(l, j, dir) else -1.0  # 긋는 쪽 = 칼끝 표 (side +1 = 몸 기준 왼→오)
+	var echo := ctx.has_meta(SynergyEcho.META_ECHO)  # 짝패가 부른 칼바람 (39)
 	YiCrescentFx._at(ctx, sw.peak_t(), t, func(_parent: Node, age: float) -> void:
-		var n := YiBowStroke.crescent(ctx, s, sw, mid, fwd, sgn, wave_px(s) * l.charge_thick[step] * (l.spread_thick if s.side_cuts > 0 else 1.0), chord, sag)
+		var n := YiBowStroke.crescent(ctx, s, sw, mid, fwd, sgn, wave_px(s) * l.charge_thick[step] * (l.spread_thick if s.side_cuts > 0 else 1.0) * (l.echo_thick if echo else 1.0), chord, sag)
 		if n == null:
 			return
+		n.cres_shade.a = minf(n.cres_shade.a * (l.echo_shade if echo else 1.0), 1.0)
 		n.cres_seed = 12 + j
 		n._t = age
 		if g.size() > 2:  # 번지는 바람: 처짐에 맞는 휨 (반원까지)
