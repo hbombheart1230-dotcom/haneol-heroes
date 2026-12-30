@@ -57,6 +57,7 @@ extends SkillDef
 ## 큰 변형 "거듭 별자리" (v4): 다 그은 뒤 처음부터 이만큼 더 긋는다 (선 피해만 다시, 별비·큰 별은 한 번). redraw_k = 다시 그을 때 별 사이 시간 배.
 @export var redraws: int = 0
 @export var redraw_k: float = 0.35
+@export var redraw_follow := false  ## 합치지 말 것: 다시 그을 때 센 적의 지금 자리로
 ## 변형 (32, StarForms): 0보다 크면 거듭 긋는 대신 별이 한꺼번에 터짐 / 별빛이 가장 센 적에게 모임. 피해 = damage × 이 비율.
 @export var pop_ratio: float = 0.0
 @export var gather_ratio: float = 0.0
@@ -301,6 +302,24 @@ class StarChainRun extends SkillRun:
 	var boomed := 0
 	var origin: Vector2
 	var charge := 1.0
+	var turned := PackedVector2Array()
+
+	## 같은 별자리를 그대로 돌리고 늘여 마지막 별이 가장 센 적의 지금 자리에 오게.
+	func _turn() -> void:
+		turned = PackedVector2Array()
+		var home := ctx.player.global_position
+		var foe := StrongestFoe.of(StrongestFoe.fair(ctx.enemies_in_radius(home, 420.0), home, 420.0))
+		if foe == null or StrongestFoe.might(foe) <= 0:
+			return
+		var a := pts[pts.size() - 1] - origin
+		var b := foe.global_position - origin
+		print("[별] 옮김 %.0fpx" % a.distance_to(b))
+		if a.length() < 1.0:
+			return
+		var k := clampf(b.length() / a.length(), 0.5, 1.5)
+		for p in pts:
+			turned.append(origin + (p - origin).rotated(a.angle_to(b)) * k)
+		turned[turned.size() - 1] = foe.global_position
 
 	func _init(p_skill: ConstellationSkill, p_ctx: SkillContext, p_pts: PackedVector2Array, p_full: bool = false,
 			p_charge: float = 1.0) -> void:
@@ -349,6 +368,8 @@ class StarChainRun extends SkillRun:
 				next = 0
 				prev = origin
 				struck.clear()
+				if skill.redraw_follow:
+					_turn()
 			if next >= pts.size():
 				if hold == null and (shower == null or shower.done()):
 					var chain := PackedVector2Array([origin])
@@ -361,7 +382,7 @@ class StarChainRun extends SkillRun:
 				break
 			if not is_instance_valid(rake):  # 타 나눔 노드가 먼저 풀렸다 (구역 넘기·적 정리): 남은 별은 바로 친다
 				rake = null
-			hits += skill.link(ctx, prev, pts[next], struck, rake)
+			hits += skill.link(ctx, prev, pts[next] if turned.is_empty() or again == 0 else turned[next], struck, rake)
 			if shower and again == 0:
 				shower.add_star(pts[next], next)
 				if full and next == pts.size() - 1:
@@ -370,7 +391,7 @@ class StarChainRun extends SkillRun:
 					shower.add_core_visual(pts[next], skill.near_core_scale)  # 거의: 작은 큰 별 (피해 없음)
 			if skill.link_light and again == 0 and next == pts.size() - 1:  # 번쩍은 처음 다 그었을 때 한 번 (거듭 별자리: 선이 겹친 위에 또 번쩍이면 화면이 하얘진다)
 				skill.link_light.on_done(origin, pts, skill.vfx_level, StarForms.finished(skill))
-			prev = pts[next]
+			prev = pts[next] if turned.is_empty() or again == 0 else turned[next]
 			next += 1
 			if next == pts.size() and again == 0: form = StarForms.finish(skill, ctx, pts)
 			if next == pts.size() and again == 0 and skill.star_burst_radius > 0.0:
