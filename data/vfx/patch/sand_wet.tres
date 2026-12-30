@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="PatchLookData" format=3]
+
+; 젖은 모래 (39, 소 사다모리): 모래 바닥에서도 자리가 읽히게 몸은 sand, 깊은 데는 진흙, 끝은 기름의 먹빛 (있는 색만).
+[ext_resource type="Script" path="res://scripts/data/patch_look_data.gd" id="1_l"]
+
+[resource]
+script = ExtResource("1_l")
+deep = Color(0.2, 0.14, 0.08, 1)
+body = Color(0.7, 0.55, 0.33, 1)
+light = Color(0.87, 0.74, 0.51, 1)
+shine = Color(1, 0.95, 0.8, 1)
+ink = Color(0.04, 0.03, 0.03, 1)
+cover = 0.7
+ragged = 0.09
+bleed = 44.0
+fray = 0.3
+line = 0.95
+grain_px = 80.0
+stretch = 3.2
+flow = 0.35
+grain = 0.6
+gloss = 0.0
+specks = 0.45
+tide = 0.95

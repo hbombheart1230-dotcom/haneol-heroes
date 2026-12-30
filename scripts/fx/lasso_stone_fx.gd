@@ -9,6 +9,7 @@ var d: LassoThrowData
 var _legs: LassoLegs
 var _from := Vector2.INF
 var _turn := 0.0
+var _age := 0.0
 
 
 static func make(e: Enemy, m: BossMark, data: LassoThrowData) -> LassoStoneFx:
@@ -47,6 +48,7 @@ func _land() -> void:
 
 
 func _process(delta: float) -> void:
+	_age += delta
 	if not is_instance_valid(mark) or not is_instance_valid(boss):
 		queue_free()
 		return
@@ -63,7 +65,7 @@ func _draw() -> void:
 		_from = _legs.hand()
 	var at := arc(_from, mark.global_position, k, d.high)
 	var size := Vector2(d.stone_px, d.stone_px * d.tex.get_height() / d.tex.get_width())
-	var seen := clampf((mark._fuse - mark.time_left()) / 0.12, 0.0, 1.0)
+	var seen := clampf((mark._fuse - mark.time_left() if mark._fuse > 0.0 else _age) / 0.12, 0.0, 1.0)  # 공격에 딸린 표시는 도화선이 없다
 	if k > 0.0:
 		var g := _from.lerp(mark.global_position, k)
 		g.y = lerpf(boss.global_position.y, mark.global_position.y, k)

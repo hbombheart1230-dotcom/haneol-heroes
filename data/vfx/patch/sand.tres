@@ -13,6 +13,7 @@ ink = Color(0.34, 0.24, 0.12, 1)
 cover = 0.7
 ragged = 0.09
 bleed = 44.0
+fray = 0.3
 line = 0.5
 grain_px = 80.0
 stretch = 3.2

@@ -37,6 +37,7 @@ uniform float specks = 0.0;
 uniform float dapple = 0.0;
 uniform float shatter = 0.0;  // 깨진 얼음판: 둘레가 모난 조각으로 끊기고, 겹친 판은 한 장으로 잇는다 (33)
 uniform float hollow = 0.0;  // 가운데가 비침: 테두리 조각만 남고 안쪽은 살얼음
+uniform float fray = 0.0;  // 붓으로 번진 가장자리 (39): 물감 몸이 반지름의 이 몫까지 결 따라 들쭉날쭉 물러나고, 판정 끝까지는 옅은 번짐만
 uniform float t = 0.0;
 uniform vec2 foot = vec2(1e6);
 uniform float step_age = 9.0;
@@ -279,15 +280,40 @@ void fragment() {
 	bright = clamp(bright, 0.0, 1.0);
 	c = mix(c, shine_col.rgb, bright);
 	a = max(a, bright * 0.85);
+	float end_k = 1.0;
+	if (fray > 0.0) {  // 반듯한 동그라미가 아니라 넓은 붓을 옆으로 몇 번 문지른 꼴: 획마다 끝나는 데가 다르고 끝은 마른 털로 갈라진다
+		float reach = spot[mine].z;
+		float seed = spot[mine].w * 57.0;
+		float tilt = (spot[mine].w - 0.5) * 0.7;
+		vec2 along = vec2(cos(tilt), sin(tilt));
+		vec2 o = p - spot[mine].xy;
+		float u = dot(o, along);
+		float v = o.y * along.x - o.x * along.y + (vn(vec2(u / 70.0 + seed, 5.0)) - 0.5) * 16.0;  // 획이 살짝 휜다
+		float side = u < 0.0 ? 13.0 : 0.0;
+		float room = sqrt(max(reach * reach - v * v, 0.0)) - abs(u);  // 획을 따라 판정 끝까지 남은 길
+		float row = v / (reach * 0.3) + seed;
+		float dab = mix(hash1(vec2(floor(row), side + 3.0)), hash1(vec2(floor(row) + 1.0, side + 3.0)), smoothstep(0.35, 0.65, fract(row)));  // 붓 한 번의 너비마다 끝이 다르다
+		float hair = vn(vec2(v / 3.6, seed + side + u / 90.0));
+		float back = reach * fray * (0.15 + 1.1 * dab);
+		float dry = clamp((room - back) / (reach * 0.42), -1.0, 1.0);  // 0 = 획 끝, 안으로 갈수록 젖음
+		float wet = smoothstep(-0.10, 0.16, dry + (hair - 0.62) * 0.75 * (1.0 - smoothstep(0.1, 0.9, dry)));
+		wet = max(wet, smoothstep(reach * (fray + 0.12), reach * (fray + 0.3), e));
+		a *= mix(0.4, 1.0, wet);
+		c = mix(c, mix(deep_col.rgb, ink_col.rgb, 0.4), line * 0.45 * wet * (1.0 - wet) * 4.0);
+		float damp = smoothstep(0.5, 1.0, tide) * (1.0 - smoothstep(0.0, reach * 0.26, e + (hair - 0.5) * 16.0)) * (0.6 + 0.4 * dab);  // 젖은 먹빛 테 (tide 0.5 넘는 재질만): 바닥과 색이 같아도 자리가 읽힌다
+		c = mix(c, mix(deep_col.rgb, ink_col.rgb, 0.5), damp);
+		a = max(a, damp * 0.72);
+		end_k = 0.55;  // 판정 끝의 선은 옅게
+	}
 	// 물감이 몰린 띠: 끝선 바로 안쪽이 살짝 짙다, 폭이 자리마다 다르다
 	float band_w = 7.0 + 15.0 * vn(p * 0.021 + 3.0);
-	float band = smoothstep(0.0, 3.0, e) * (1.0 - smoothstep(band_w * 0.35, band_w, e)) * (0.35 + 0.65 * vn(p * 0.034 + 21.0));
+	float band = smoothstep(0.0, 3.0, e) * (1.0 - smoothstep(band_w * 0.35, band_w, e)) * (0.35 + 0.65 * vn(p * 0.034 + 21.0)) * end_k;
 	c = mix(c, deep_col.rgb, band * tide);
 	a = max(a, min(a + band * tide * 0.45, 0.9));
 	// 젖은 끝선: 붓이 눌렸다 들린 굵기, 군데군데 끊긴다 (판정의 끝)
 	float press_k = vn(p * 0.026 + 5.0) * 0.7 + vn(p * 0.09) * 0.3;
 	float wet = mix(0.7, 5.4, smoothstep(0.3, 0.75, press_k));
-	float rim = smoothstep(-1.2, 0.2, e) * (1.0 - smoothstep(wet, wet + 1.8, e)) * smoothstep(0.24, 0.36, press_k) * mix(0.5, 1.0, vn(p * 0.15 + 2.0));
+	float rim = smoothstep(-1.2, 0.2, e) * (1.0 - smoothstep(wet, wet + 1.8, e)) * smoothstep(0.24, 0.36, press_k) * mix(0.5, 1.0, vn(p * 0.15 + 2.0)) * end_k;
 	c = mix(c, mix(deep_col.rgb, ink_col.rgb, 0.5), rim * 0.8);
 	a = max(a, rim * line);
 	COLOR = vec4(c, clamp(a, 0.0, 1.0) * smoothstep(-1.2, 0.2, e));

@@ -203,3 +203,35 @@ func test_the_stone_lands_when_the_ring_bursts() -> void:
 	assert_float(LassoStoneFx.flown(0.8, 0.42)).is_equal(0.0)
 	assert_float(LassoStoneFx.flown(0.0, 0.42)).is_equal(1.0)
 	assert_vector(LassoStoneFx.arc(Vector2(5, -90), Vector2(180, 40), 1.0, 90.0)).is_equal_approx(Vector2(180, 40), Vector2.ONE * 0.01)
+
+
+## 중장이 던지는 돌 하나 (39): 예고 안에 손을 떠나고, 표시 하나에 돌 하나.
+func test_a_thrown_stone_flies_inside_the_warning() -> void:
+	for path: String in ["res://data/enemies/draw/gwanggaeto_mid/one_stone.tres", "res://data/enemies/draw/manchuria_mid/shaman_stone.tres"]:
+		var a := load(path) as EnemyAttackData
+		assert_object(a.marks.stone).is_not_null()
+		assert_object(a.marks.stone.tex).is_not_null()
+		assert_float(a.marks.stone.fly).is_less(a.windup)
+		assert_bool(a.marks.stone.bits == null).is_true()  # 깨지는 그림은 표시의 stone_burst 하나
+	var e := _boss(0)
+	var m: BossMark = auto_free(BossMark.new())
+	m.data = (load("res://data/enemies/draw/gwanggaeto_mid/one_stone.tres") as EnemyAttackData).marks
+	m.source = e
+	add_child(m)
+	m.set_physics_process(false)
+	var held := GameTime.clock
+	GameTime.clock = Callable()
+	var n := LassoStoneFx.make(e, m, m.data.stone)
+	GameTime.clock = held
+	assert_object(n).is_not_null()
+	n.set_process(false)
+	n.queue_free()
+
+
+## 바닥 장판의 붓 끝 (39)은 다섯 재질만, 모용희의 얼음은 그대로.
+func test_frayed_floor_keeps_the_ice() -> void:
+	for id: String in ["mud", "sand", "sand_wet", "leaf_mire", "oil", "snow"]:
+		assert_float((load("res://data/vfx/patch/%s.tres" % id) as PatchLookData).fray).is_greater(0.0)
+	for f in DirAccess.get_files_at("res://data/vfx/patch"):
+		if f.begins_with("ice"):
+			assert_float((load("res://data/vfx/patch/" + f) as PatchLookData).fray).is_equal(0.0)
