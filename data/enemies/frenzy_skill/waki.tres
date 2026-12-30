@@ -156,7 +156,7 @@ script = ExtResource("3_stroke")
 body_tex = ExtResource("t_wind")
 tone = SubResource("gt")
 tone_solid = 1.0
-tone_dim = 0.18
+tone_dim = 0.28
 tint = Color(1, 1, 1, 1)
 tail_w = 0.85
 tip_w = 0.55
@@ -174,14 +174,14 @@ dust_size = Vector2(80, 24)
 dust_by_tier = PackedInt32Array(4, 4, 6, 8, 10)
 dust_speed = Vector2(260, 460)
 dust_life = Vector2(0.25, 0.45)
-dust_tint = Color(1.05, 0.951, 0.989, 0.95)
+dust_tint = Color(1.09, 0.981, 1.02, 0.95)
 
 [sub_resource type="Resource" id="Fan_stroke"]
 script = ExtResource("3_stroke")
 body_tex = ExtResource("t_wind")
 tone = SubResource("gt")
 tone_solid = 1.0
-tone_dim = 0.18
+tone_dim = 0.28
 tint = Color(1, 1, 1, 1)
 width_px = 96.0
 sweep_k = 1.0
