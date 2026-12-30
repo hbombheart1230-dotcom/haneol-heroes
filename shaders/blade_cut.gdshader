@@ -83,7 +83,8 @@ void fragment() {
 		float s = UV.x;
 		float jag = n(vec2(s * len * 0.045 + seed * 7.0, seed)) - 0.5;
 		if (press > 0.0) {
-			jag = mix(jag, (n(vec2(s * len * 0.0011 + seed * 7.0, seed)) - 0.5) * 1.5 + (n(vec2(s * len * 0.0031 + seed * 3.0, seed + 0.3)) - 0.5) * 0.6, press);
+			float slow = soft_n(vec2(s * len * 0.0010 + seed * 7.0, seed)) - 0.5;  // 거른 잡음: 꺾이지 않는 느린 휨
+			jag = mix(jag, slow * (1.0 - smoothstep(0.0, band_w * 0.22, UV.y)), press);  // 바깥 가장자리만 — 속의 결까지 함께 물결치면 지층처럼 보인다
 		}
 		float d = UV.y + jag * 26.0 * rough;
 		float hump = sin(PI * pow(clamp(s, 0.0, 1.0), hump_pow));
