@@ -15,6 +15,7 @@ const GAP := 70.0       ## 벨 때 영웅과 최소 이만큼(px) 떨어진다
 const APART := 100.0    ## 멈춰 벨 때 몸 그림은 영웅에게서 이만큼(px) 떨어져 보인다 (그림만: 벨 자리는 _pos 그대로, 37)
 const SHIFT := 50.0     ## 그렇게 옮기는 가장 큰 몫 (px)
 const SWING: SwingStripData = preload("res://data/heroes/look/yi_swing_shade.tres")  ## 베는 획의 박자 (맞기 0.12초 앞부터, 38)
+const WAVE: Texture2D = preload("res://assets/vfx/wave_band_indigo.png")  ## YiCrescentFx.wave()와 같은 그림 (싸움 중에 읽지 않게 미리)
 const STROKE_W := 96.0  ## 획 굵기 (px)
 const STROKE_FROM := 0.42  ## 물결 띠에서 굵은 몸이 시작하는 몫
 const STAND := 65.0     ## 적 앞에 서는 거리
@@ -143,9 +144,10 @@ func _stroke() -> void:
 		return
 	var c := _to + _dir * 55.0
 	var side := _dir.orthogonal() * 90.0
-	var arc := YiArcStroke.cut(ctx, YiCrescentFx.wave(), SWING, c - side, c + side, 90.0, _dir, STROKE_W)
+	var arc := YiArcStroke.cut(ctx, WAVE, SWING, c - side, c + side, 90.0, _dir, STROKE_W)
 	if arc != null:
 		arc.tex_from = STROKE_FROM
+		arc._ctx = ctx  # 맞기 전에 쓰러지거나 끊기면 획도 0.15초에 걷힌다 (안 맞는 획이 남지 않게)
 		arc.z_index = z_index + 1
 
 

@@ -199,7 +199,7 @@ func _draw() -> void:
 			var c := FOAM if j < 2 else ink
 			pts.append(at + n * front * (1.0 - 2.0 * across))
 			uvs.append(Vector2(lerpf(tex_from, 1.0, 1.0 - k + p), across if front > 0.0 else 1.0 - across))
-			cols.append(Color(c.r * br, c.g * br, c.b * br, alpha * lerpf(1.0, THIN[j], minf(bow * 2.0, 1.0))))
+			cols.append(Color(c.r * br, c.g * br, c.b * br, alpha * cres_mul * lerpf(1.0, THIN[j], minf(bow * 2.0, 1.0))))
 			if i > 0 and j > 0:
 				var q := i * row + j
 				idx.append_array([q - row - 1, q - row, q - 1, q - row, q, q - 1])

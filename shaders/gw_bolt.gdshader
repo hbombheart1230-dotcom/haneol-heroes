@@ -205,7 +205,7 @@ void vertex() {
 	vec2 n = (COLOR.rg * 2.0 - 1.0) * 2.0;
 	if (k < 1.5 && trunk > 0.9) {  // 땅에 닿는 끝은 뾰족하게 모인다 (뚝 잘린 직선이 아니게)
 		bool thick = k > 0.5 && fract(inst.w) * 8.0 > 1.05;  // 굵어진 큰 기둥은 폭만큼 위에서부터: 마지막 한 마디에서만 좁히면 그 마디가 비스듬한 직선으로 섰다 (33)
-		float foot = sm(1.0, thick ? 1.0 - clamp(ext / (last_blow > 0.0 && age - fall >= last_blow - 0.015 ? 1000.0 : 1800.0), 0.045, 0.3) : 0.955, s);
+		float foot = sm(1.0, thick ? 1.0 - clamp(ext / 1800.0, 0.045, 0.3) : 0.955, s);
 		body *= mix(0.12, 1.0, sqrt(foot));
 		ext *= mix(thick ? 0.2 : 0.45, 1.0, foot);
 	}
