@@ -5,6 +5,7 @@ extends RefCounted
 ## 대장(우두머리)은 제 큰 그림이 있어 빼고, 궁수(화살 그림 탄)는 화살 꽂힘이 이미 읽혀서 뺀다.
 
 const L := PaintFlashLayer.Layer
+const CHEST := Vector2(0, -46)  ## 영웅 발에서 몸 가운데까지
 const ARC_GROW := 0.35  ## 붓 호가 끝까지 커지는 몫
 ## 공격이 나간 횟수 (꺼져 있어도 셈 — 낱장 도구가 앞뒤 같은 순간을 고르려고).
 static var strike_count := 0
@@ -84,15 +85,32 @@ static func edge_tone(d: TroopHitData, el: BossElementSet) -> Color:
 	return Color(el.hit_tone.get(el.hit_edge) as Color, arc_alpha(d, el)) if el and el.hit_tone and el.hit_edge != &"" else Color.TRANSPARENT
 
 
-## 졸병이 영웅을 맞힌 한 획 (39): 때린 쪽에서 들어와 at(영웅 몸 가운데)에 닿는다. 내려치기의 호는 위에서 떨어지는 쪽으로 기운다.
-static func hit_line(l: PaintFlashLayer, d: TroopHitData, kind: int, at: Vector2, aim: Vector2, r: float, el: BossElementSet = null) -> void:
+## 졸병이 영웅을 맞힌 한 획 (39): 때린 쪽에서 들어와 영웅 몸(chest)에 닿는다. 내려치기의 호는 위에서 떨어지는 쪽으로 기운다.
+## body = 때린 놈의 몸 가운데, wide = 그 반지름, tip = 무기 끝.
+static func hit_line(l: PaintFlashLayer, d: TroopHitData, kind: int, body: Vector2, wide: float, tip: Vector2, chest: Vector2, r: float,
+		el: BossElementSet = null) -> void:
 	var own := el != null and el.hit_small  # 졸병도 그 전장의 색 (한산 은빛)
-	var cut := kind != EnemyAttackData.Kind.THRUST and kind != EnemyAttackData.Kind.CHARGE
-	var way := aim.rotated(d.hit_tilt if aim.x >= 0.0 else -d.hit_tilt) if kind == EnemyAttackData.Kind.SLAM else aim
-	var size := (d.hit_arc if cut else d.hit_line) * r
-	l.put(L.FRONT, d.arc_art if cut else d.stroke_art, at - way * (size.x * 0.5 + (r * d.hit_back if cut else 0.0)), way * r * d.hit_push / d.hit_time, size, way.angle(), 0.0,
-		d.hit_time, Color(arc_tone(d, el) if own else d.arc_color, d.hit_alpha), edge_tone(d, el) if own else Color.TRANSPARENT)
+	var c := Color(arc_tone(d, el) if own else d.arc_color, d.hit_alpha)
+	var edge := edge_tone(d, el) if own else Color.TRANSPARENT
+	var way := (chest - body).normalized() if chest.distance_to(body) > 1.0 else Vector2.DOWN
+	if kind == EnemyAttackData.Kind.THRUST or kind == EnemyAttackData.Kind.CHARGE:
+		var size := thrust_len(d, body, wide, tip, chest)
+		if chest.distance_to(tip) > size and (chest - tip).dot(way) > 0.0:
+			way = (chest - tip).normalized()
+		l.put(L.FRONT, d.stroke_art, chest - way * size * 0.5, Vector2.ZERO, Vector2(size, d.hit_thick), way.angle(), 0.0, d.hit_time, c, edge, d.hit_dry)
+	else:
+		if kind == EnemyAttackData.Kind.SLAM:
+			way = way.rotated(d.hit_tilt if way.x >= 0.0 else -d.hit_tilt)
+		var size := d.hit_arc * minf(r, d.hit_long / d.hit_arc.y)
+		l.put(L.FRONT, d.arc_art, chest - way * (size.x * 0.5 + d.hit_back + d.hit_push), way * d.hit_push / d.hit_time, size, way.angle(), 0.0,
+			d.hit_time, c, edge)
 	l.keep_newest(L.FRONT, d.hit_most)
+
+
+## 찌르기 획의 길이 (순수): 무기 끝까지, 다만 제 몸을 덮는 것은 획의 hit_over까지. 붙어 있으면 짧다.
+static func thrust_len(d: TroopHitData, body: Vector2, wide: float, tip: Vector2, chest: Vector2) -> float:
+	var gap := maxf(chest.distance_to(body) - wide, 0.0)
+	return clampf(minf(chest.distance_to(tip), gap / (1.0 - d.hit_over)), d.hit_short, d.hit_long)
 
 
 ## landed = 영웅이 정말 맞았다 (EnemyAttack.last_hit). 빗나갔거나 피했거나 막았으면 '맞았다' 그림(번쩍·먹 심·불똥·맞은 자국·
@@ -121,7 +139,9 @@ static func play(l: PaintFlashLayer, e: Enemy, landed: bool = true, atk: EnemyAt
 	var big := e.data.is_elite or e.data.boss_feel != null
 	var line := landed and not big and a.kind != EnemyAttackData.Kind.SHOOT  # 졸병이 맞혔다: 막 위의 한 획이 먹 심·옛 호를 대신한다 (39)
 	if line:
-		hit_line(l, d, int(a.kind), at, aim, r, tone_set(e, a))
+		var chest := (e.target.global_position + CHEST) if is_instance_valid(e.target) else at
+		hit_line(l, d, int(a.kind), origin + lift, maxf(e.body_radius * EnemySprite.look(e), d.min_radius), EnemySprite.weapon_tip(e, String(a.anim), aim),
+			chest, r, tone_set(e, a))
 	if landed or a.kind == EnemyAttackData.Kind.SHOOT:  # 쏘는 것은 손끝의 번쩍 (맞음이 아님)
 		if not line:
 			l.put(L.TOP, d.splat_art, at, Vector2.ZERO, Vector2.ONE * r * d.ink_k, VfxRng.f() * TAU, 0.5, d.ink_time, d.ink_color)

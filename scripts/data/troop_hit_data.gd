@@ -37,18 +37,23 @@ const PATH := "res://data/feel/troop_hit.tres"
 @export var commander_k: float = 1.5
 
 @export_group("졸병이 영웅을 맞힌 획 (39)")
-## 짧은 붓 한 획이 어두운 막 위에 뜬다: 때린 졸병 쪽에서 들어온다. 베기 = 붓 호(arc_art), 내려치기 = 비스듬히 기운 붓 호, 찌르기·돌진 = 가는 곧은 획(stroke_art).
-## 먹 심(ink) 대신이라 그리는 수는 그대로. 크기 = 기준 반지름의 배 (길이, 굵기).
-@export var hit_line: Vector2 = Vector2(4.6, 0.5)
+## 짧은 붓 한 획이 어두운 막 위에 뜬다. 때린 졸병 쪽에서 들어온다. 베기 = 붓 호(arc_art), 내려치기 = 비스듬히 기운 붓 호, 찌르기·돌진 = 가는 곧은 획(stroke_art).
+## 먹 심(ink) 대신이라 그리는 수는 그대로. 붓 호의 크기 = 기준 반지름의 배 (깊이, 길이), 길이는 hit_long에서 막힌다.
 @export var hit_arc: Vector2 = Vector2(2.4, 4.2)
+## 획의 가장 긴 길이 (px, 보이는 길이가 영웅 키의 0.8배쯤): 중갑·방패도 졸병 획이다.
+@export var hit_long: float = 136.0
+## 찌르기: 무기 끝에서 영웅 몸 가운데까지. 굵기와 가장 짧은 길이 (px), 제 몸을 덮어도 되는 몫, 꼬리가 말라 가늘어지는 몫.
+@export var hit_thick: float = 17.0
+@export var hit_short: float = 48.0
+@export var hit_over: float = 0.25
+@export var hit_dry: float = 0.45
 @export var hit_time: float = 0.22
 @export var hit_alpha: float = 0.95
-## 붓 호의 배는 영웅 몸 앞(때린 쪽)에 선다: 영웅이 획 위에 그려져 가운데가 묻히지 않게 (기준 반지름의 배).
-@export var hit_back: float = 0.6
+## 붓 호의 배가 영웅 몸 가장자리(때린 쪽)에 닿게 가운데에서 물린 거리와, 뜬 동안 다가오는 거리 (px).
+@export var hit_back: float = 18.0
+@export var hit_push: float = 12.0
 ## 내려치기의 기울기 (라디안).
 @export var hit_tilt: float = 0.5
-## 획이 뜬 동안 영웅 쪽으로 더 나아가는 몫 (기준 반지름의 배).
-@export var hit_push: float = 0.5
 ## 한 번에 또렷한 획의 수: 떼로 맞아도 새 것 둘만.
 @export var hit_most: int = 2
 
