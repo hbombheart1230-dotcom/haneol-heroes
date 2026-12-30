@@ -293,12 +293,13 @@ func has_anim(anim: String) -> bool:
 
 ## 몸 동작: 바뀌거나 restart면 섞어서 seek초(없으면 처음)부터, 그대로면 seek >= 0일 때만 그 시각으로.
 ## speed 0 = 멈춤 (역경직·착지 멈칫·충전 자세).
-func play_body(anim: String, restart: bool, seek: float, speed: float) -> void:
+## enter > 0이면 그 초에 걸쳐 앞 자세에서 섞는다 (부르는 쪽이 그동안 speed 1을 준다, LiveAttackMotion.enter).
+func play_body(anim: String, restart: bool, seek: float, speed: float, enter: float = 0.0) -> void:
 	if not has_anim(anim):
 		anim = "idle"
 	if anim != _body or restart:
 		# 멈춘 채(speed 0) 바꾸면 섞기 시간도 멈춰 앞 동작에 갇힌다 → 그때는 바로 바꾼다
-		(tree.tree_root.get_node("body") as AnimationNodeTransition).xfade_time = float(_blends.get(anim, data.blend_time)) if speed > 0.0 else 0.0
+		(tree.tree_root.get_node("body") as AnimationNodeTransition).xfade_time = 0.0 if speed <= 0.0 else enter if enter > 0.0 else float(_blends.get(anim, data.blend_time))
 		_body_in = _next_in("body", anim, _body_in)
 		tree.set("parameters/body/transition_request", _body_in)
 		_body = anim

@@ -42,6 +42,16 @@ static func time_at(times: Array, f: float) -> float:
 	return lerpf(float(times[i]), float(times[j]), f - i)
 
 
+## 예고 첫머리에 앞 자세에서 이어 들어가기 (clip "enter" 초, 39 아다랑가: 깊이 숙인 서기 → 허리 편 쏘기). (섞는 초, 트리 빠르기).
+## 자세의 시각은 늘 clip_time이 놓으니 예고 길이·치는 때는 그대로. 값이 없으면 (0, 0) = 전처럼 바로 바뀐다.
+static func enter(a: EnemyAttack, clip: Dictionary) -> Vector2:
+	var secs := float(clip.get("enter", 0.0))
+	if secs <= 0.0 or a.state != EnemyAttack.State.WINDUP:
+		return Vector2.ZERO
+	var gone := a.windup_ratio() * a._windup_total
+	return Vector2(secs, 1.0) if gone < secs + 0.1 else Vector2.ZERO  # 섞기가 끝날 때까지만 트리를 흘린다 (멈추면 앞 동작에 갇힌다)
+
+
 ## 그 적의 지금 공격 → 3D 동작 시각 (원본 초).
 static func clip_time(e: Enemy, clip: Dictionary) -> float:
 	var a := e.attack
