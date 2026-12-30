@@ -58,7 +58,7 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	if not is_instance_valid(mark) or not is_instance_valid(boss):
+	if not is_instance_valid(mark) or not is_instance_valid(boss) or not is_finite(mark.time_left()):  # 예고가 끊긴 틀: 손으로 되돌아가 보이지 않게
 		return
 	var k := flown(mark.time_left(), d.fly)
 	if k <= 0.0 or not _from.is_finite():

@@ -213,19 +213,22 @@ func test_a_thrown_stone_flies_inside_the_warning() -> void:
 		assert_object(a.marks.stone.tex).is_not_null()
 		assert_float(a.marks.stone.fly).is_less(a.windup)
 		assert_bool(a.marks.stone.bits == null).is_true()  # 깨지는 그림은 표시의 stone_burst 하나
-	var e := _boss(0)
-	var m: BossMark = auto_free(BossMark.new())
-	m.data = (load("res://data/enemies/draw/gwanggaeto_mid/one_stone.tres") as EnemyAttackData).marks
-	m.source = e
-	add_child(m)
-	m.set_physics_process(false)
+	var world: Node2D = auto_free(Node2D.new())
+	add_child(world)
+	var e := load("res://scenes/enemy.tscn").instantiate() as Enemy
+	e.data = load("res://data/enemies/boss_general.tres")
+	world.add_child(e)
+	e.set_physics_process(false)
+	e.attack.data = load("res://data/enemies/draw/gwanggaeto_mid/one_stone.tres")
+	e.attack.state = EnemyAttack.State.WINDUP
+	e.attack._timer = 1.0
+	e.attack.target_point = Vector2(200, 0)
 	var held := GameTime.clock
 	GameTime.clock = Callable()
-	var n := LassoStoneFx.make(e, m, m.data.stone)
+	var marks := BossMark.spawn(e)
 	GameTime.clock = held
-	assert_object(n).is_not_null()
-	n.set_process(false)
-	n.queue_free()
+	assert_int(marks.size()).is_equal(1)
+	assert_int(world.get_children().filter(func(n: Node) -> bool: return n is LassoStoneFx).size()).is_equal(1)
 
 
 ## 바닥 장판의 붓 끝 (39)은 다섯 재질만, 모용희의 얼음은 그대로.
