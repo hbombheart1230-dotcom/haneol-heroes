@@ -17,14 +17,14 @@ func after_test() -> void:
 
 
 ## 예고를 진짜로 굴린다: [결과, 맞는 틀의 사슬 끝, 그 앞 틀까지 걸린 초, 마지막으로 휘돌리던 틀의 끝].
-func _run(aside: bool) -> Array:
+func _run(aside: bool, at: Vector2 = Vector2(0, 320)) -> Array:
 	var player: Player = auto_free(Player.new())
 	var h := Health.new()
 	h.name = "Health"
 	player.add_child(h)
 	add_child(player)
 	player.set_physics_process(false)
-	player.global_position = Vector2(0, 320)
+	player.global_position = at
 	var e: Enemy = auto_free((load("res://scenes/enemy.tscn") as PackedScene).instantiate())
 	e.data = load("res://data/enemies/waegun_commander.tres")
 	add_child(e)
@@ -44,7 +44,7 @@ func _run(aside: bool) -> Array:
 		if not v._leads:
 			spun = v._tip
 		elif aside:
-			player.global_position = Vector2(200, 320)
+			player.global_position = at + at.orthogonal().normalized() * 200.0
 		secs += DT
 		var r := e.attack.tick(DT, e.global_position, player)
 		if r != EnemyAttack.Result.NONE:
@@ -75,3 +75,23 @@ func test_a_dodged_chain_stays_on_the_aimed_line() -> void:
 	v.miss((got[5] as Enemy).attack.charge_end())
 	assert_int(v.phase).is_equal(BossChainView.Phase.THROWN)
 	v.free()
+
+
+## 손을 떠난 뒤 비켜나도 사슬은 띠의 먼 끝을 지나치지 않고 띠 안에 놓인다.
+func test_a_chain_already_in_flight_stops_at_the_end_of_the_band() -> void:
+	for deg: float in [0.0, 60.0, 90.0, 180.0, 270.0]:
+		var dir := Vector2.from_angle(deg_to_rad(deg))
+		var got := _run(true, dir * 455.0)
+		assert_int(got[0]).is_equal(EnemyAttack.Result.MISSED)
+		var v: BossChainView = got[1]
+		var a: EnemyAttack = (got[5] as Enemy).attack
+		assert_bool(v._leads).is_true()
+		v.miss(a.charge_end())
+		for i in 30:
+			v._process(DT)
+			var pts := v._links.a.points
+			for k in pts.size():
+				assert_float((pts[k] - a.charge_end()).dot(a.aim_dir)).override_failure_message("%s° %d틀 %d점" % [deg, i, k]).is_less_equal(1.0)
+				if k >= ceili(pts.size() * 0.25) or i >= 15:
+					assert_float(absf((pts[k] - a.aim_origin).dot(a.aim_dir.orthogonal()))).is_less_equal(a.data.width * 0.5)
+		v.free()

@@ -76,7 +76,7 @@ func miss(at: Vector2) -> void:
 		if e:
 			_from = e.global_position + Vector2(0, -LIFT * 0.62)
 		if e and e.attack and e.attack.data and e.attack.data.width > 0.0:
-			_links.keep_in(e.attack.aim_origin, e.attack.aim_dir, e.attack.data.width * 0.5, _from)
+			_links.keep_in(e.attack.aim_origin, e.attack.aim_dir, e.attack.data.width * 0.5, _from, (e.attack.charge_end() - e.attack.aim_origin).dot(e.attack.aim_dir))
 
 
 func _throw(at: Vector2) -> void:
