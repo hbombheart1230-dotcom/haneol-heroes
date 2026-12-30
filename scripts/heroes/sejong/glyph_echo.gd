@@ -9,6 +9,7 @@ const SLOTS := 12
 
 var ctx: SkillContext
 var skill: JeongeumSkill
+var ring: OrbitGlyphs  ## 이 되울림을 부르는 고리 (대장을 더 못 치는지 같이 센다)
 var pending: Array[Dictionary] = []  # {at, pos}
 ## 친 수 (시험·기록).
 var hits := 0
@@ -19,6 +20,7 @@ var _age := 0.0
 var _last := -INF  # 마지막으로 쓴 때
 var _left := 0  # 아직 안 친 되울림
 var _over := false  # 고리가 끝남: 남은 것만 울리고 지운다
+var _shook := {}  # 고리가 끝날 때 이미 떨쳐 낸 대장·중장
 
 
 static func make(p_ctx: SkillContext, s: JeongeumSkill) -> GlyphEcho:
@@ -57,6 +59,18 @@ func note(en: Enemy, ch: String) -> void:
 
 func close() -> void:
 	_over = true
+	if is_instance_valid(ring):
+		var seen: Dictionary = ring.get_meta(BossShake.SPENT, {})
+		for id in seen:
+			if ring._age - float(seen[id][1]) >= BossShake.DATA.shake_delay:
+				_shook[id] = true
+
+
+## 대장·중장이 이 고리를 이미 떨쳐 냈나 (BossShake.spent): 옆 졸병이 맞은 자리의 되울림에도 더 안 맞는다 (38).
+func shaken(en: Enemy) -> bool:
+	if is_instance_valid(ring) and not _over:
+		return BossShake.spent(ring, en)
+	return _shook.has(en.get_instance_id()) and not BossBreak.broken(en)
 
 
 func _physics_process(delta: float) -> void:
@@ -73,7 +87,7 @@ func _strike(at: Vector2, ch: String) -> void:
 		return
 	var dmg := maxi(roundi(skill.damage * skill.echo_frac), 1)
 	for en in ctx.enemies_in_radius(at, skill.glyph_hit_radius):
-		if not en.health.is_alive():
+		if not en.health.is_alive() or shaken(en):
 			continue
 		var big := BranchRule.commander(en) or BranchRule.boss(en)
 		en.soft_hit = big  # 큰 적은 피해만 (도는 글자의 boss_soft와 같게)
