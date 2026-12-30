@@ -229,10 +229,14 @@ func rebloom_waves(ctx: SkillContext, a: Vector2, b: Vector2, steps: int, wet: A
 
 ## 먹 꽃 그림 하나. 붓길이 있으면 길 끝 tip을 넘어가는 꽃은 방울만 튄다: 29에서는 영웅 발밑의 짙은 먹 위에 피던 꽃이, 뻗은 붓끝에서는 빈 고리로 남아 톱니바퀴 같았다 (38). 끝은 붓길이 갈라지며 마른다.
 func _ring(d: SkillVfxData, at: Vector2, tip: Vector2, dir: Vector2, r: float) -> void:
-	if wide_cards() == 0 or at.distance_to(tip) >= r:
+	if shows_ring(at, tip, r):
 		Feedback.vfx_burst(d, at, dir, look(), r)
 	elif Feedback.instance and Feedback.instance.skill_vfx:
 		Feedback.instance.skill_vfx.burst(d, at, dir, look())
+
+
+func shows_ring(at: Vector2, tip: Vector2, r: float) -> bool:
+	return wide_cards() == 0 or at.distance_to(tip) >= r
 
 
 ## 길 a→b를 따라 먹 꽃이 차례로 번진다 (꼬리에서 머리로), 끝에서 크게. 반환: 예약한 그림 수 (시험).
