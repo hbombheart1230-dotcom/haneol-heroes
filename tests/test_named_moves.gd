@@ -39,6 +39,15 @@ func _ready_to_hit(b: Enemy, d: EnemyAttackData, serial: int) -> void:
 	b.attack._timer = 0.0001
 
 
+func _feedback() -> Feedback:
+	var fb: Feedback = auto_free(Feedback.new())
+	fb.fx = auto_free(FxLayer.new())
+	add_child(fb.fx)
+	add_child(fb)
+	Feedback.instance = fb
+	return fb
+
+
 func _soda_throw() -> EnemyAttackData:
 	for a: EnemyAttackData in SODA.patterns:
 		if a.move_name == "올가미 던지기":
@@ -64,10 +73,21 @@ func test_the_long_tongue_holds_the_pulled_hero() -> void:
 		v._process(DT)
 		if i * DT > d.pull_time * TongueLashFx.SNATCH:
 			assert_float(v._tongue.tip.distance_to(rig.player.global_position + TongueLashFx.CHEST)).is_less(1.0)
+	_reels_in(v)
+
+
+## 되감기: 툭 사라지지 않고 보이는 채로 입까지 돌아간 뒤 지워진다.
+func _reels_in(v: TongueLashFx) -> void:
+	var far := INF
 	for i in 60:
-		if not v.is_queued_for_deletion():
-			v._process(DT)
+		v._process(DT)
+		if v.is_queued_for_deletion():
+			break
+		if v.phase == BossSwallowView.Phase.OUT:
+			assert_bool(v._tongue.visible).is_true()
+			far = v._tongue.length()
 	assert_bool(v.is_queued_for_deletion()).is_true()
+	assert_float(far).is_less(60.0)
 
 
 ## 빗나가도 띠 끝까지 뻗었다 돌아온다. 띠 밖으로는 안 나간다.
@@ -81,12 +101,30 @@ func test_a_missed_tongue_reaches_the_end_of_its_lane() -> void:
 	b.attack.last_hit = false
 	assert_bool(TongueLashFx.strike(b, d)).is_true()
 	assert_vector(v._tongue.tip).is_equal_approx(b.global_position + Vector2(0, d.length), Vector2.ONE)
+	_reels_in(v)
+
+
+## 다른 적이 이미 잡아 끌리지 않는 영웅에게는 붙지 않는다.
+func test_the_tongue_does_not_stick_to_a_hero_it_cannot_pull() -> void:
+	var d := load("res://data/enemies/frenzy/chochungdo_tongue_pull.tres") as EnemyAttackData
+	var b := rig.boss(FROG)
+	rig.player.global_position = b.global_position + Vector2(0, 240)
+	_ready_to_hit(b, d, 45)
+	var v := TongueLashFx.stand(b)
+	v.set_process(false)
+	assert_bool(rig.player.cc_guard.root(self, 1.0, 0.0)).is_true()
+	assert_bool(rig.player.cc_guard.blocks(b)).is_true()
+	b.attack.last_hit = true
+	assert_bool(TongueLashFx.strike(b, d)).is_true()
+	assert_int(v.phase).is_equal(BossSwallowView.Phase.OUT)
+	rig.player.cc_guard.free_root()
 
 
 ## 소다 올가미: 띠(THRUST)로 던지지만 묶는 기술이다. 고리는 띠 위 띠 폭만큼, 정말 묶였을 때만 감긴다.
 func test_soda_throws_a_rope_along_the_lane_and_binds() -> void:
 	var d := _soda_throw()
 	assert_object(d).is_not_null()
+	_feedback()
 	for bound: bool in [true, false]:
 		var b := rig.boss(SODA)
 		rig.player.global_position = b.global_position + Vector2(0, 300)
@@ -101,7 +139,7 @@ func test_soda_throws_a_rope_along_the_lane_and_binds() -> void:
 		if bound:
 			assert_bool(rig.player.cc_guard.root(b, d.root_time, 0.0)).is_true()
 		b.attack.last_hit = bound
-		assert_bool(BossElementFx.burst(b, d, b.data.attack_fx)).is_true()
+		EnemyAttackFx.draw(b, d)  # 게임이 부르는 길
 		v._process(v.data.cinch + 0.01)
 		assert_int(v.phase).is_equal(LassoSnareFx.Phase.HOLD if bound else LassoSnareFx.Phase.REEL)
 		rig.player.cc_guard.free_root()
@@ -110,18 +148,14 @@ func test_soda_throws_a_rope_along_the_lane_and_binds() -> void:
 
 ## 꼬리: 획은 등 뒤에서 시작해 길 한가운데에서 영웅 앞을 지난다 (뒤집혀 맞는 순간 절반이 몸 뒤에 숨던 것).
 func test_the_tail_stroke_passes_in_front_of_the_hero() -> void:
-	var fb: Feedback = auto_free(Feedback.new())
-	fb.fx = auto_free(FxLayer.new())
-	add_child(fb.fx)
-	add_child(fb)
-	Feedback.instance = fb
+	var fb := _feedback()
 	var d: EnemyAttackData = null
 	for a: EnemyAttackData in load("res://data/enemies/draw/mukpo_pool.tres").skills:
 		if a.resource_name == "tail_swipe":
 			d = a
 	var b := rig.boss(MUKPO)
 	_ready_to_hit(b, d, 60)
-	assert_bool(BossHitFx.strike(b, d, load("res://data/vfx/enemy/mukpo_fx.tres"))).is_true()
+	EnemyAttackFx.draw(b, d)  # 게임이 부르는 길
 	var fx: BladeCutFx = null
 	for c in fb.fx.get_children():
 		if c is BladeCutFx:

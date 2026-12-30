@@ -22,6 +22,7 @@ static func stand(e: Enemy) -> TongueLashFx:
 	v._tongue.pad_k = BLUNT
 	v._tongue.lip = LIP
 	v._tongue.bow = BOW
+	v._dir = Vector2.ZERO  # 뱉는 것이 아니다: OUT = 입으로 되감기
 	e.set_meta(LASH, v)
 	return v
 
@@ -37,7 +38,7 @@ static func strike(e: Enemy, d: EnemyAttackData) -> bool:
 		v._tongue.tip = v._far
 		v._from_tip = v._far
 		var p := MetaRef.valid(e.target) as Player
-		if e.attack.last_hit and p and not p.is_dead():
+		if e.attack.last_hit and p and not p.is_dead() and not (p.cc_guard and p.cc_guard.blocks(e)):  # 다른 적이 이미 잡았으면 끌리지 않는다
 			v.hero = weakref(p)
 			v._gulp = maxf(d.pull_time, 0.02)
 			v._tongue.stick(v._far)
@@ -60,6 +61,8 @@ static func lane_end(e: Enemy) -> Vector2:
 
 ## 입은 띠 가운데에서 비켜나 있다: 휜 배가 띠 쪽을 향해, 혀가 영웅 옆이 아니라 영웅 위를 지나게.
 func _shoot(e: Enemy, goal: Vector2) -> void:
+	if _tongue.visible:  # 나온 뒤에는 휜 쪽이 안 바뀐다
+		return
 	_launch(goal)
 	var way := goal - _tongue.mouth
 	_tongue.hook = 1.0 if way.orthogonal().dot(e.global_position - _tongue.mouth) >= 0.0 else -1.0
