@@ -35,6 +35,8 @@ extends Resource
 
 ## 토막 사이를 이어 그린다 (12-26, BossBrush.ribbon): 네모 토막은 하나씩 빠질 때 가운데가 곧게 비고 끝이 자로 자른 듯했다. false = 예전 토막.
 @export var joined: bool = false
+## 토막 하나를 이만큼 잘게 나누고 굵기와 진하기를 이웃 토막까지 이어 바꾼다 (38, StripFine): 토막마다 네모로 뚝 잘려 보이지 않게. 그리기 수는 그대로. 0 = 예전 토막.
+@export var fine: int = 0
 
 
 ## 머리 끝 굵기 배율 (u = 보인 길이 중 자리, 1 = 머리 끝).

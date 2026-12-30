@@ -151,6 +151,8 @@ func show_fire(seen: Rect2) -> void:
 			data[px] = int(lerpf(128.0, 255.0, ebb(g.age[i], fire.data.burn_time, lot(i, 41))))  # 반 넘으면 타는 칸, 나머지는 아직 잘 타는 정도
 			quiet[i] = move_toward(quiet[i], float(hush[i]), dt * 5.0)
 			data[px + 3] = int(quiet[i] * 255.0)
+		elif g.wet[i]:  # 젖기만 한 칸: 자국 없음
+			continue
 		elif g.state[i] == FireGrid.State.ASH:
 			var k := GrassFire.ash_alpha(g.age[i], fire.data.ash_fade)
 			if k <= 0.0:
