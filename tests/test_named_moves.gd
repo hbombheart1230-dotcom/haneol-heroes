@@ -167,6 +167,28 @@ func test_the_tail_stroke_passes_in_front_of_the_hero() -> void:
 	assert_float(fx.at(0.0, 0.0).rotated(fx.rotation).normalized().dot(Vector2.UP)).is_greater(0.99)
 
 
+## 뿌리가 꺾이지 않는다: 나가는 내내 첫 마디가 혀끝 쪽에서 25°를 안 넘는다. 떨어지면 끝이 오므라들고 0.15초에 입으로 든다.
+func test_the_tongue_leaves_the_mouth_without_a_kink() -> void:
+	var d := load("res://data/enemies/frenzy/chochungdo_tongue_pull.tres") as EnemyAttackData
+	var b := rig.boss(FROG)
+	rig.player.global_position = b.global_position + Vector2(0, 240)
+	_ready_to_hit(b, d, 47)
+	var v := TongueLashFx.stand(b)
+	v.set_process(false)
+	for left: float in [0.09, 0.07, 0.05, 0.03, 0.01]:
+		b.attack._timer = left
+		v._process(DT)
+		var pts := v._tongue.body_points()
+		if v._tongue.length() > 8.0:
+			assert_float(absf(rad_to_deg((pts[1] - pts[0]).angle_to(v._tongue.tip - v._tongue.mouth)))).is_less(25.0)
+	b.attack.last_hit = false
+	TongueLashFx.strike(b, d)
+	v._process(TongueLashFx.BACK * 0.5)
+	assert_float(v._tongue.shut).is_equal(1.0)
+	v._process(TongueLashFx.BACK)
+	assert_bool(v.is_queued_for_deletion()).is_true()
+
+
 ## 휜 배는 늘 영웅이 선 띠 쪽: 입이 옆으로 비켜나 있어도 혀가 바깥으로 불룩하지 않다.
 func test_the_tongue_bows_toward_the_lane() -> void:
 	var d := load("res://data/enemies/frenzy/chochungdo_tongue_pull.tres") as EnemyAttackData
