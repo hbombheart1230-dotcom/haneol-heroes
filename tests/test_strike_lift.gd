@@ -80,11 +80,10 @@ func test_the_stroke_that_hit_rises_over_the_veil_then_returns() -> void:
 	for row: Array in [["waegun_commander", "부채바람 세 자락"], ["noryang_shimazu", "칼 베기"]]:
 		GameTime.film_ms += 5000
 		var e := _enemy(row[0])
-		var had := _strokes()
 		_strike(e, row[1])
 		assert_bool(e.attack.last_hit).override_failure_message(str(row)).is_true()
 		assert_int(HurtCue.lift_z).is_equal(cue.data.hero_z)
-		var mine := _strokes().filter(func(n: Node) -> bool: return not had.has(n))
+		var mine: Array = _lift()._was.map(func(w: Array) -> Node: return w[0]).filter(func(n: Node) -> bool: return _strokes().has(n))  # 예고 때 몸으로 모이던 획은 이 공격의 그림이 아니다
 		assert_int(mine.size()).override_failure_message(str(row)).is_greater(0)
 		for n: Node2D in mine:
 			assert_int(StrikeLift.z_of(n)).override_failure_message(str(row)).is_between(cue.data.veil_z + 1, cue.data.hero_z)
