@@ -93,7 +93,7 @@ func _pairs(d: EnemyData) -> Array:
 
 
 func test_normal_has_no_second_move() -> void:
-	for id: String in ["cc_frog"]:
+	for id: String in ["cc_frog", "yodong_murongxi"]:
 		assert_int(_pairs(BossLevels.apply(_raw(id), 0)).size()).override_failure_message(id).is_equal(0)
 	var raw := _find(_raw("cc_frog"), "giant_leap")
 	var n := _find(BossLevels.apply(_raw("cc_frog"), 0), "giant_leap")
@@ -106,7 +106,7 @@ func test_normal_has_no_second_move() -> void:
 
 ## 예고 바닥과 바닥 그림: 광폭 뒤 빠르기로 옮긴 사본, 내닫기를 읽힌 때까지.
 func test_second_move_is_always_told() -> void:
-	for id: String in ["cc_frog"]:
+	for id: String in ["cc_frog", "yodong_murongxi"]:
 		for mode in [1, 2]:
 			var pairs := _pairs(_kit(id, mode))
 			assert_int(pairs.size()).override_failure_message(id).is_greater(0)
@@ -240,3 +240,31 @@ func test_two_shots_leave_a_way_between() -> void:
 func test_no_second_shot_when_still_or_at_the_edge() -> void:
 	assert_int((_cannon(Vector2.ZERO)[1] as Array).size()).is_equal(1)
 	assert_int((_cannon(Vector2(300, 0), Rect2(-600, -600, 800, 1200))[1] as Array).size()).is_equal(1)  # 오른쪽 벽이 200px 앞
+
+
+## 모용희 눈보라 뒤 갈고리: 마지막 고리까지 피하고 밖(310px 너머)에 있을 때만, 몫만큼. 안쪽으로 파고든 영웅에게는 없다.
+func test_snow_hook_only_catches_the_one_outside() -> void:
+	FightRng.seed_run(9)
+	for mode in [1, 2]:
+		var e := _boss("yodong_murongxi", mode)
+		var last: EnemyAttackData = null
+		for a: EnemyAttackData in e.data.patterns:
+			if a.move_name == "눈보라 고리":
+				last = a
+		while not last.has_meta(FollowShare.SHARE):
+			last = last.follow_up
+		assert_int(last.follow_up.kind).is_equal(EnemyAttackData.Kind.PULL)
+		assert_object(last.follow_up.follow_up).is_null()  # 갈고리 뒤 찍기는 없다
+		e.attack.data = last
+		for near in [true, false]:
+			player.global_position = Vector2(0, 60 if near else 460)
+			e.attack.aim_origin = Vector2.ZERO
+			var n := 0
+			for i in 400:
+				e.attack._skip_follow = false
+				FollowShare.settle(e.attack, EnemyAttack.Result.MISSED, player)
+				n += 0 if e.attack._skip_follow else 1
+			if near:
+				assert_int(n).is_equal(0)
+			else:
+				assert_float(n / 400.0).is_between([0.0, 0.25, 0.52][mode], [0.0, 0.41, 0.68][mode])

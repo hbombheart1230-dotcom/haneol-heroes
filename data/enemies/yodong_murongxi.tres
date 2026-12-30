@@ -10,6 +10,7 @@
 [ext_resource type="Resource" path="res://data/vfx/enemy/murongxi_giant_shock.tres" id="hv_giant_shock"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
 [ext_resource type="Script" path="res://scripts/data/attack_track_data.gd" id="track"]
+[ext_resource type="Script" path="res://scripts/data/attack_level_data.gd" id="lvl"]
 [ext_resource type="Script" path="res://scripts/data/boss_phase_data.gd" id="4_phase"]
 [ext_resource type="Resource" path="res://data/enemies/yodong_soldier.tres" id="5_soldier"]
 [ext_resource type="Resource" path="res://data/enemies/yodong_bowman.tres" id="6_gunner"]
@@ -115,6 +116,35 @@ follow_gap = 0.4
 track = SubResource("Track_sweep")
 pick_kind = 3
 
+[sub_resource type="Resource" id="M_snow_hook"]
+script = ExtResource("2_attack")
+resource_name = "snow_hook"
+kind = 5
+anim = &"attack"
+live_anim = &"l_upward"
+trigger_range = 2000.0
+windup = 0.9
+length = 480.0
+width = 90.0
+damage = 10
+cooldown = 2.2
+recovery = 1.4
+bypass_cap = true
+pull_distance = 220.0
+pull_time = 0.3
+fair_link = true
+floor_shown = true
+frenzy_tell_by_level = PackedFloat32Array(0, 0.6, 0.5)
+read_tell_by_level = PackedFloat32Array(0, 0.6, 0.5)
+
+[sub_resource type="Resource" id="Snow_out_level"]
+script = ExtResource("lvl")
+follow_by_level = Array[ExtResource("2_attack")]([null, SubResource("M_snow_hook"), SubResource("M_snow_hook")])
+follow_by_level_gap = 0.4
+follow_share_by_level = PackedFloat32Array(0, 0.33, 0.6)
+follow_recovery = 0.4
+follow_min_dist = 310.0
+
 [sub_resource type="Resource" id="M_snow_c"]
 script = ExtResource("2_attack")
 kind = 2
@@ -129,6 +159,7 @@ cooldown = 2.2
 recovery = 1.0
 bypass_cap = true
 strike_sfx = &"e_heavy"
+level_up = SubResource("Snow_out_level")
 
 [sub_resource type="Resource" id="M_snow_b3"]
 script = ExtResource("2_attack")
@@ -179,6 +210,7 @@ cooldown = 2.2
 recovery = 1.0
 bypass_cap = true
 strike_sfx = &"e_heavy"
+level_up = SubResource("Snow_out_level")
 
 [sub_resource type="Resource" id="M_snow"]
 script = ExtResource("2_attack")
