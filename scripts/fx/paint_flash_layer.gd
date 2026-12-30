@@ -5,7 +5,8 @@ extends Node2D
 ## (InkBatch, 쓰는 그림 수만큼 그리기 호출). 비면 그리지도 돌지도 않는다.
 ## 세 층: 바닥(몸 아래, Feedback.decals 밑) · 위(몸 위) · 빛(더하기 섞기: 번쩍·불똥).
 
-enum Layer { FLOOR, TOP, ADD }
+## FRONT = 맞은 순간의 어두운 막 위, 영웅과 같은 층 (HurtCueData.hero_z): 영웅을 맞힌 졸병 획만 (39).
+enum Layer { FLOOR, TOP, ADD, FRONT }
 const META := &"paint_flash_layer"
 const CAP := 48
 ## 앞날 색을 따로 준 조각: 그림 너비의 x까지 뒤 색, y부터 앞날 색, 사이는 번짐. 초승달의 굵은 배(0.74부터)는 거의 뒤 색이고
@@ -30,6 +31,7 @@ var _tex_index := {}
 var _batches: Array[InkBatch] = []
 var _floor: Node2D
 var _add: Node2D
+var _front: Node2D
 
 
 func _init(cap: int = CAP) -> void:
@@ -52,6 +54,11 @@ func _init(cap: int = CAP) -> void:
 	_add.material = m
 	add_child(_add)
 	_add.draw.connect(_draw_layer.bind(_add, Layer.ADD))
+	_front = Node2D.new()
+	_front.z_as_relative = false
+	_front.z_index = HurtCueData.get_default().hero_z
+	add_child(_front)
+	_front.draw.connect(_draw_layer.bind(_front, Layer.FRONT))
 	_floor = Node2D.new()
 	_floor.draw.connect(_draw_layer.bind(_floor, Layer.FLOOR))
 
@@ -123,6 +130,19 @@ func live_on(lay: Layer) -> int:
 	return n
 
 
+## 그 층에 most개까지만: 넘치면 가장 먼저 놓인 것을 지운다 (새로 맞은 것이 보이게).
+func keep_newest(lay: Layer, most: int) -> void:
+	while live_on(lay) > most:
+		var old := -1
+		for k in _t.size():  # _next부터 돌면 놓인 차례
+			var i := (_next + k) % _t.size()
+			if _t[i] >= 0.0 and _layer[i] == lay:
+				old = i
+				break
+		_t[old] = -1.0
+		_live -= 1
+
+
 func _process(delta: float) -> void:
 	if _live == 0:
 		return
@@ -145,6 +165,7 @@ func step(delta: float) -> void:
 func _redraw() -> void:
 	queue_redraw()
 	_add.queue_redraw()
+	_front.queue_redraw()
 	if is_instance_valid(_floor):
 		_floor.queue_redraw()
 
