@@ -51,7 +51,8 @@ static func _fly(s: BladeStormSkill, ctx: SkillContext, center: Vector2, dir: Ve
 	n.fly_r0 = FROM + 40.0
 	n.fly_t = flight
 	n.cres_ratio = l.long_fly_ratio
-	n.cres_chord0_k = n.fly_r0 / s.line_len  # 거리에 비례해 벌어지고 굵어진다 = 부채 (38)
+	n.cres_chord0_k = width_at(s, n.fly_r0) / visible_width(s)  # 37의 크기로 떠나 부채 폭까지 벌어진다 (38)
+	n.cres_grow = Vector2(minf(GrowthStep.k(l.long_final_h0, s.vfx_level, INF) / maxf(GrowthStep.k(l.long_final_px, s.vfx_level), 1.0), 1.0), (l.long_final_full - n.fly_r0) / maxf(s.line_len - n.fly_r0, 1.0))
 	n.z_as_relative = false
 	n.z_index = 2  # 적 위, 순신 아래
 
@@ -100,14 +101,20 @@ static func final_radius(s: BladeStormSkill) -> float:
 	return visible_width(s) / (2.0 * sin(deg_to_rad(arc_deg(s)) * 0.5))
 
 
-## 초승달이 (앞으로 along, 옆으로 y) 자리를 지날 때 앞날의 거리. 거리에 비례해 커지는 같은 모양이라 반씩 좁혀 찾는다 (끝에서도 못 닿으면 line_len).
+## 앞날이 front를 지날 때 막타 초승달의 현 (_fly의 그림과 inside의 판정이 같이 쓴다): 37의 폭에서 떠나 끝에서 부채 폭.
+static func width_at(s: BladeStormSkill, front: float) -> float:
+	var most := visible_width(s)
+	var r0 := FROM + 40.0
+	return lerpf(minf(GrowthStep.k(s.look.crescent.long_final_w0, s.vfx_level, most), most), most, clampf((front - r0) / maxf(s.line_len - r0, 1.0), 0.0, 1.0))
+
+
+## 초승달이 (앞으로 along, 옆으로 y) 자리를 지날 때 앞날의 거리. 갈수록 커지는 같은 모양이라 반씩 좁혀 찾는다 (끝에서도 못 닿으면 line_len).
 static func front_at(s: BladeStormSkill, along: float, y: float) -> float:
-	var bow := visible_width(s) * s.look.crescent.long_fly_ratio / s.line_len
 	var lo := along
 	var hi := s.line_len
 	for i in 10:
 		var r := (lo + hi) * 0.5
-		var c := bow * r
+		var c := width_at(s, r) * s.look.crescent.long_fly_ratio
 		if r - c + sqrt(maxf(c * c - y * y, 0.0)) < along:
 			lo = r
 		else:
@@ -115,7 +122,7 @@ static func front_at(s: BladeStormSkill, along: float, y: float) -> float:
 	return hi
 
 
-## 막타가 맞는 자리 (38: 처음부터 끝까지 같은 폭의 띠 → 그림처럼 거리에 비례해 벌어지는 부채). body = 적 몸.
+## 막타가 맞는 자리 (38: 37과 같은 폭의 띠에서 떠나 그림처럼 벌어진다, 어디서도 37보다 좁지 않다). body = 적 몸.
 static func inside(s: BladeStormSkill, center: Vector2, dir: Vector2, p: Vector2, body: float) -> bool:
 	var along := (p - center).dot(dir)
 	var y := absf((p - center).dot(dir.orthogonal()))
@@ -123,10 +130,7 @@ static func inside(s: BladeStormSkill, center: Vector2, dir: Vector2, p: Vector2
 		return false
 	if s.look == null or s.look.crescent == null:
 		return y <= s.line_w * 0.5 + body
-	var near := s.look.crescent.long_near
-	if y <= near.x + body and center.distance_to(p) <= near.y:
-		return true
-	return y <= visible_width(s) * WIDTH_K * 0.5 * front_at(s, along, y) / s.line_len + body
+	return y <= width_at(s, front_at(s, along, y)) * WIDTH_K * 0.5 + maxf(body, ON_LINE_PAD)
 
 
 ## 막타 초승달의 보이는 폭 (px, 날아가는 방향에 수직인 현) — 맞는 폭은 이것의 WIDTH_K배.

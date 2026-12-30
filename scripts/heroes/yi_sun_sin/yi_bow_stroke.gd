@@ -40,6 +40,7 @@ var cres_mul := 1.0  ## 묵은 줄일수록 옅게 (잔 칼 줄: 새 줄 100% �
 var cres_ratio := 0.528  ## 반지름 / 현 (막타 3번: 285 / 540). 넓게 벌려도 휨의 비율은 그대로
 var cres_tip := 0.0  ## 획 앞쪽 이 몫이 끝으로 갈수록 뾰족해진다 (긴 칼바람, 38)
 var cres_thin := 0.0  ## 날아가며 얇아져 끝에서 남는 굵기 몫 (0 = 모양과 같은 비율로 커진다)
+var cres_grow := Vector2.ZERO  ## 날아가며 [처음 굵기 몫, 다 굵어지는 날아간 몫] (y 0 = 안 씀, 긴 칼바람 막타 38)
 var cres_chord := 550.0
 var _ctx: SkillContext
 var _cut := 0.0  ## 그만둔 뒤 지난 초
@@ -260,7 +261,8 @@ func _draw_crescent(k: float, shade: bool, on: CanvasItem) -> void:
 	var c0 := dir * (_arc_now() - rc)  # 원호 중심: 앞날 가운데가 앞 끝에 닿는다
 	var ortho := dir.orthogonal()
 	var dry_k := clampf((_t - sw.draw - sw.hold) / maxf(sw.dry, 0.001), 0.0, 1.0)
-	var th := minf(cres_th * (lerpf(1.0, cres_thin, e) if cres_thin > 0.0 else sc) * sw.volume(_t), rc * 0.8)
+	var tk := lerpf(cres_grow.x, 1.0, minf(e / cres_grow.y, 1.0)) if cres_grow.y > 0.0 else (lerpf(1.0, cres_thin, e) if cres_thin > 0.0 else sc)
+	var th := minf(cres_th * tk * sw.volume(_t), rc * 0.8)
 	var pts := PackedVector2Array()
 	var uvs := PackedVector2Array()
 	var cols := PackedColorArray()

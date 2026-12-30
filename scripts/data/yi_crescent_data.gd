@@ -114,7 +114,9 @@ extends Resource
 @export var long_ratio: float = 1.9  ## 휨 (반지름 ÷ 길이): 클수록 곧다
 @export var long_turn: float = 4.0  ## 가운데에서 양옆으로 벌어지는 가장 작은 각 (도)
 @export var long_fan: PackedFloat32Array = PackedFloat32Array([-1.0, 0.33, -0.33, 1.0])  ## 줄마다 놓이는 자리 (부채 끝 = ±1): 함께 남는 셋이 늘 0.66 넘게 떨어져 겹쳐 붙지 않고, 자리가 넷이라 살 셋짜리로 안 보인다 (38)
-@export var long_near: Vector2 = Vector2(100.0, 130.0)  ## 막타: 코앞(거리 y px 안)에 붙은 적은 옆으로 x px까지 맞는다 (부채가 좁은 자리에서 붙은 적을 놓치지 않게, 38)
+@export var long_final_w0: PackedFloat32Array = PackedFloat32Array()  ## 막타 초승달이 떠날 때의 현 px, 넓게 장마다 (37의 크기 = 하한). 여기서부터 끝의 부채 폭까지 벌어진다 (38). 비면 처음부터 끝 폭
+@export var long_final_h0: PackedFloat32Array = PackedFloat32Array()  ## 막타가 떠날 때의 높이 px, 넓게 장마다 (37의 두께 = 하한)
+@export var long_final_full: float = 300.0  ## 막타가 이 거리(px)를 지나면 long_final_px 두께가 다 찬다 (화면 가운데쯤)
 @export var long_ink: float = 0.25  ## 획 한쪽으로 보이는 붓결 (그림 높이의 몫): 이만큼 더한 바깥 끝이 부채 끝에 온다 (그림은 가운데쯤에서 높이의 절반만 차 있다)
 @export var long_fly_ratio: float = 0.62  ## 막타 초승달의 휨 (반지름 ÷ 현): 작을수록 둥글다 (양 끝이 부채 밖으로 처지지 않을 만큼, 38)
 @export_group("막타 머묾")
