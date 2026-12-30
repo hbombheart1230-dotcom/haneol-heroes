@@ -98,7 +98,7 @@ static func long_at(s: BladeStormSkill, l: YiCrescentData, center: Vector2, dir:
 	reach = minf(reach * (cos(half) + 2.0 * sin(half) * HIT_SAG), s.radius)  # 맞는 띠의 앞날 (YiCrescentFx.touches_rows)
 	var far := maxf(minf(reach, seen - l.seen_pad), l.long_from + l.long_min)
 	th = minf(th, (far - l.long_from) * l.long_slim)
-	var most := maxf(half - asin(minf(th * 0.5 / (far * 0.7), 0.9)), deg_to_rad(l.long_turn))  # 획은 길이의 7할쯤이 가장 굵다
+	var most := maxf(half - asin(minf(th * l.long_ink / (far * 0.7), 0.9)), deg_to_rad(l.long_turn))  # 획은 길이의 7할쯤이 가장 굵다
 	var turn := most * l.long_fan[j % l.long_fan.size()]
 	var side := dir.orthogonal() * -signf(turn) * l.long_from * 0.2
 	return [center + dir * l.long_from + side, center + dir.rotated(turn) * far, 1.0 if j % 2 == 0 else -1.0, th]

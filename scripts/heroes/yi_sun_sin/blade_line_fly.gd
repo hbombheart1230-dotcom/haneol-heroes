@@ -51,8 +51,7 @@ static func _fly(s: BladeStormSkill, ctx: SkillContext, center: Vector2, dir: Ve
 	n.fly_r0 = FROM + 40.0
 	n.fly_t = flight
 	n.cres_ratio = l.long_fly_ratio
-	n.cres_chord0_k = n.fly_r0 / s.line_len  # 거리에 비례해 벌어진다 = 부채 (38)
-	n.cres_thin = 1.0  # 굵기는 그대로 (가까이에서는 현에 맞춰 가늘다)
+	n.cres_chord0_k = n.fly_r0 / s.line_len  # 거리에 비례해 벌어지고 굵어진다 = 부채 (38)
 	n.z_as_relative = false
 	n.z_index = 2  # 적 위, 순신 아래
 

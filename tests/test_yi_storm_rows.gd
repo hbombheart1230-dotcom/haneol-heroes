@@ -148,13 +148,13 @@ func test_long_strokes_fill_the_fan_and_stay_inside() -> void:
 		for j in 12:
 			var p := YiStormRows.long_at(s, l, Vector2.ZERO, Vector2.UP, j, 12, 1.79, 1.8, seen, l.long_px)
 			for u: float in [0.5, 0.6, 0.7, 0.8]:
-				for e: float in [-0.5, 0.5]:
+				for e: float in [-l.long_ink, l.long_ink]:
 					var q := (p[0] as Vector2).lerp(p[1], u) + ((p[1] as Vector2) - p[0]).normalized().orthogonal() * float(p[3]) * e * (1.0 if u <= 0.7 else 0.8)
 					var a := rad_to_deg(Vector2.UP.angle_to(q))
 					assert_float(absf(a)).override_failure_message("줄 %d 몫 %.1f 각 %.1f" % [j, u, a]).is_less(29.64 * 0.5 + 2.5)
 					widest[0 if a < 0.0 else 1] = maxf(widest[0 if a < 0.0 else 1], absf(a))
 		for w: float in widest:
 			assert_float(w).override_failure_message(str(widest)).is_greater(29.64 * 0.5 - 1.5)
-	for j in 5:
-		var at := [l.long_fan[j % 5], l.long_fan[(j + 1) % 5], l.long_fan[(j + 2) % 5]]
-		assert_float(minf(minf(absf(at[0] - at[1]), absf(at[1] - at[2])), absf(at[0] - at[2]))).is_greater(0.4)
+	for j in 4:
+		var at := [l.long_fan[j % 4], l.long_fan[(j + 1) % 4], l.long_fan[(j + 2) % 4]]
+		assert_float(minf(minf(absf(at[0] - at[1]), absf(at[1] - at[2])), absf(at[0] - at[2]))).is_greater(0.6)
