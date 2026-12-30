@@ -26,6 +26,8 @@ const BLOOM := 0.32  ## 솟구친 꽃이 서 있는 초
 const DRY := 0.35    ## 바닥 얼룩이 옅어지는 초
 const LAG := [0.45, 0.62, 0.6, 0.8, 1.25]  ## 마르는 차례 (작을수록 먼저): 몸, 보라 속, 붓털 셋 — 넓은 몸이 먼저 걷히고 가는 붓털이 끝으로 갈수록 남아 안쪽 끝이 뭉툭하지 않다
 const ROOT := [0.55, 0.42, 0.18, 0.3, 0.12]  ## 이어 뻗는 획·모여드는 줄기의 떠난 쪽이 스며 나오는 몫 (같은 차례): 시작도 저마다 달라 네모지게 끊기지 않는다
+const PAPER := Color(0.93, 0.88, 0.84, 0.8)  ## 솟구친 획 둘레의 가는 한지빛: 어두운 바닥에서도 어디까지 터졌나 읽히게 (38)
+const EDGE := 7.0  ## 그 폭 (양쪽 합 px)
 const HEART := Color(0.4, 0.22, 0.56)  ## 획 속의 보라 (가운데 절반). 먹빛은 가장자리와 끝에만
 
 var ways: Array[PackedVector2Array] = []
@@ -168,12 +170,30 @@ func _draw_flow() -> void:
 	var up := clampf((_t - _end) / 0.09, 0.0, 1.0)
 	if up > 0.0:
 		var off := clampf((_t - _end - _hold) / PASS, 0.0, 1.0)
-		for i: int in ([0, 6, 1, 5, 2, 4, 3] if off < 1.0 else []):  # 바깥 꽃잎부터: 가운데가 맨 위 (보라 속이 한쪽으로 덮이지 않게)
-			var side := (i - 3) / 3.0
-			var h := tall * (1.0 - 0.38 * absf(side)) * LONG[i]
-			var root := Vector2(side * 26.0, 6.0)
-			_stroke(b, SaBrushBatch.arc(root, root + Vector2(side * tall * 0.95, -h), -0.2 * side + BENDS[i] * 0.5), PETAL * WIDTHS[i], i, off, sqrt(up))
+		var order: Array = [0, 6, 1, 5, 2, 4, 3] if off < 1.0 else []  # 바깥 꽃잎부터: 가운데가 맨 위 (보라 속이 한쪽으로 덮이지 않게)
+		for i: int in order:  # 한지빛은 모두 맨 밑에: 꽃 전체의 둘레에만 보인다
+			_rim(b, _petal(i), PETAL * WIDTHS[i], i, off, sqrt(up))
+		for i: int in order:
+			_stroke(b, _petal(i), PETAL * WIDTHS[i], i, off, sqrt(up))
 	b.flush(_flow, SaBrushBatch.LINE)
+
+
+func _petal(i: int) -> PackedVector2Array:
+	var side := (i - 3) / 3.0
+	var root := Vector2(side * 26.0, 6.0)
+	return SaBrushBatch.arc(root, root + Vector2(side * tall * 0.95, -tall * (1.0 - 0.38 * absf(side)) * LONG[i]), -0.2 * side + BENDS[i] * 0.5)
+
+
+## _stroke의 몸과 붓털 자리에 EDGE만큼 넓은 한지빛 밑획.
+func _rim(b: SaBrushBatch, way: PackedVector2Array, wide: float, i: int, off: float, to: float) -> void:
+	var turn := 1.0 if i % 2 == 0 else -1.0
+	b.soak = 0.0
+	b.gone = pow(off, LAG[0])
+	b.ribbon(way, wide + EDGE, PAPER, 0.0, to * 0.91)
+	for n in HAIRS.size():
+		var h: Array = HAIRS[n]
+		b.gone = pow(off, LAG[2 + n])
+		b.ribbon(SaBrushBatch.beside(way, wide * float(h[0]) * turn, 0.5, 1.0), wide * float(h[1]) + EDGE, PAPER, 0.0, minf(to * (float(h[2]) + 0.01), 1.0))
 
 
 ## 붓 획 하나: 먹빛 몸과 저마다 다른 데서 끝나는 붓털 셋, 속은 보라, 그 위에 마른 결 하나. off = 안쪽부터 마른 몫, next = 떠난 쪽이 스며 나오는 획.

@@ -61,3 +61,14 @@ func test_review_fixes_in_source() -> void:
 	assert_bool(ib.contains("n > 0 and not bool(fin[\"stopped\"])")).is_true()
 	var s := _skill()
 	assert_float(s.width * s.grow_to).is_less(s.width)  # 끝 반경 < 웅덩이 간격 (겹침 줄임)
+
+
+## 뻗은 붓끝에는 빈 먹 고리가 없다 (38: 톱니바퀴로 보였다). 길 위의 꽃과 0장은 그대로.
+func test_no_empty_ring_at_the_brush_tip() -> void:
+	var s := _skill().duplicate() as InkBleedSkill
+	var seen := []
+	for wide in [0, 4]:
+		s.vfx_level = SkillRows.pack(0, wide, 0) if wide > 0 else 0
+		for far in [0.0, 200.0]:
+			seen.append(s.shows_ring(Vector2(far, 0), Vector2.ZERO, 72.0))
+	assert_array(seen).is_equal([true, true, false, true])

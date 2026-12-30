@@ -117,6 +117,12 @@ func test_a_link_is_one_stroke_that_flashes_again() -> void:
 	assert_object(b).is_not_same(a)
 	a._process(l.stroke_life)
 	assert_bool(a.is_queued_for_deletion()).is_true()
+	var c: StarLineFx = auto_free(StarLineFx.spawn(l, Vector2(0, 300), Vector2(200, 300), 16.0, true))  # 패를 고른 획: 그은 뒤 실선으로, 거듭 반짝여도 다시 굵은 잎이 되지 않는다 (38)
+	c._process(l.stroke_draw)
+	assert_float(float((c.material as ShaderMaterial).get_shader_parameter("thick"))).is_equal_approx(16.0, 0.01)
+	c._process(l.stroke_rest_time)
+	StarLineFx.spawn(l, Vector2(0, 300), Vector2(200, 300), 16.0, true)
+	assert_float(float((c.material as ShaderMaterial).get_shader_parameter("thick"))).is_less(16.0 * 0.6)
 	Feedback.instance = was
 
 

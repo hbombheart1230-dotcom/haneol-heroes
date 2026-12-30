@@ -22,6 +22,8 @@ extends Resource
 @export var stroke_again: float = 1.6  ## 거듭 반짝임이 칠 때 눌림의 배
 @export var stroke_again_heat: float = 0.5  ## 거듭 칠 때 밝아지는 몫: 굵기와 별이 맡고, 줄은 가장 밝은 틀에도 금빛 (흰 줄로 보였다)
 @export var stroke_press_time: float = 0.14
+@export var stroke_rest: float = 0.28  ## 패를 고른 성좌진: 그은 뒤 stroke_rest_time에 이 몫으로 가늘어져 실선으로 남는다 (거듭 반짝이는 동안 큰 잎처럼 서 있지 않게, 38)
+@export var stroke_rest_time: float = 0.25
 @export var stroke_core: Color = Color(1.0, 0.96, 0.72)  ## 가운데 (순백 아님)
 @export var stroke_gold: Color = Color(0.995, 0.889, 0.496)  ## 몸 = 떨어지는 별 색 (star_shower_new.color)
 @export var stroke_deep: Color = Color(1.0, 0.74, 0.24)  ## 바깥 금빛
@@ -39,7 +41,7 @@ func on_link(prev: Vector2, p: Vector2, level: int, thick: float = 1.0, hero := 
 		var clear := maxf(finish_clear * (1.0 if done else 0.45) - prev.distance_to(hero), 0.0)  # 영웅 몸 위에는 긋지 않는다
 		if clear >= prev.distance_to(p) - 20.0:
 			return false
-		var line := StarLineFx.spawn(self, prev.move_toward(p, clear), p, thick)
+		var line := StarLineFx.spawn(self, prev.move_toward(p, clear), p, thick, GlyphRows.picked(level))
 		if line and line.again and flash:  # 거듭 반짝임: 그 별도 작게 다시 반짝 (37)
 			Feedback.vfx_burst(flash, p, Vector2.ZERO, level)
 		return true
