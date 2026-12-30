@@ -193,10 +193,9 @@ func is_line() -> bool:
 	return line_k > 0 or cone_deg < 60.0
 
 
-## 외줄기 막타의 줄 안인가: 영웅 앞 닿는 끝까지, 폭 line_w (+몸 반쪽).
-func on_line(center: Vector2, dir: Vector2, p: Vector2) -> bool:
-	var off := p - center
-	return off.dot(dir) >= 0.0 and off.dot(dir) <= line_len and absf(off.dot(dir.orthogonal())) <= (BladeLineFly.visible_width(self) * BladeLineFly.WIDTH_K if look != null and look.crescent != null else line_w) * 0.5 + BladeLineFly.ON_LINE_PAD
+## 외줄기 막타가 맞는 자리인가: 영웅 앞 닿는 끝까지, 그림만큼 (+몸 반쪽).
+func on_line(center: Vector2, dir: Vector2, p: Vector2, body := BladeLineFly.ON_LINE_PAD) -> bool:
+	return BladeLineFly.inside(self, center, dir, p, body)
 
 
 ## 부채 안·닿는 끝(radius)까지 서 있는 적 수 (화면은 안 본다: 그림이 닿은 적은 화면 밖이라도 맞는다).
@@ -206,7 +205,7 @@ func _in_reach(ctx: SkillContext, center: Vector2, dir: Vector2) -> int:
 
 func in_cone(center: Vector2, dir: Vector2, p: Vector2) -> bool:
 	var off := p - center
-	return off.length_squared() < 1.0 or absf(dir.angle_to(off)) <= deg_to_rad(cone_deg) * 0.5 + 0.15
+	return off.length_squared() < 1.0 or absf(dir.angle_to(off)) <= minf(deg_to_rad(cone_deg) * 0.5 + 0.15, PI * 0.5 + 0.05)  # 바로 옆까지, 등 뒤는 안 맞는다
 
 
 ## 잔 칼 한 번: 부채 안 적을 묶고 (넉백 없음) 작은 몫, 멈춤은 첫 칼만 (가운데는 흘려 다다닥).

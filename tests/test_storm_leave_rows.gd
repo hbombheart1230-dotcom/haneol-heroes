@@ -25,12 +25,12 @@ func _rig(kind: int) -> void:
 	var s := _storm()
 	if kind == 1:
 		s.vfx_level = SkillRows.pack(0, 4, 0)
-		s.radius = 720.0
+		s.radius = 800.0
 		s.cone_deg = 78.0
 	elif kind == LANCE:
 		s.line_k = 1
-		s.cone_deg = 23.0
-		s.radius = 820.0
+		s.cone_deg = 29.6
+		s.radius = 940.0
 
 
 ## 한 번 쓰며 [틱, 자리] 물결 목록과 틱마다의 피해. at틱에 how("" = 서 있음, "walk", "dash")로 떠난다.

@@ -44,12 +44,15 @@ static func _fly(s: BladeStormSkill, ctx: SkillContext, center: Vector2, dir: Ve
 	sw.peak_at = 1.0
 	sw.hold = flight
 	sw.dry = 0.08
-	var th := YiBowStroke.wave_px(s) * k * l.charge_thick[YiCrescentFx.charge_step(s, total)]
+	var th := (YiBowStroke.wave_px(s) if l.long_final_px.is_empty() else GrowthStep.k(l.long_final_px, s.vfx_level)) * k * l.charge_thick[YiCrescentFx.charge_step(s, total)]
 	var n := YiBowStroke.crescent(ctx, s, sw, center, dir, 1.0, th, chord, s.line_len)
 	if n == null:
 		return
 	n.fly_r0 = FROM + 40.0
 	n.fly_t = flight
+	n.cres_ratio = l.long_fly_ratio
+	n.cres_chord0_k = width_at(s, n.fly_r0) / visible_width(s)  # 37의 크기로 떠나 부채 폭까지 벌어진다 (38)
+	n.cres_grow = Vector2(minf(GrowthStep.k(l.long_final_h0, s.vfx_level, INF) / maxf(GrowthStep.k(l.long_final_px, s.vfx_level), 1.0), 1.0), (l.long_final_full - n.fly_r0) / maxf(s.line_len - n.fly_r0, 1.0))
 	n.z_as_relative = false
 	n.z_index = 2  # 적 위, 순신 아래
 
@@ -62,7 +65,6 @@ static func _trace(s: BladeStormSkill, ctx: SkillContext, center: Vector2, dir: 
 ## 줄 위 적: 초승달이 지나는 순간(거리/속도 뒤) 아직 줄 안이면 맞는다. 처음 맞은 적 자리에 먹 튐 한 번.
 static func _pierce(s: BladeStormSkill, ctx: SkillContext, center: Vector2, dir: Vector2, dmg_hit: Callable) -> void:
 	var r0 := FROM + 40.0
-	var rc := YiBowStroke.crescent_rc(0.0, visible_width(s))
 	var splashed := [false]
 	var struck := YiFinalWave.sweep_hits(s, ctx, center, dir, dmg_hit) if YiFinalWave.on(s) else {}  # 훑는 획이 닿는 가까운 적은 그 순간
 	for en in ctx.enemies_in_radius(center, s.line_len + 40.0):
@@ -71,14 +73,12 @@ static func _pierce(s: BladeStormSkill, ctx: SkillContext, center: Vector2, dir:
 		if along < 0.0 or along > s.line_len or struck.has(en.get_instance_id()):
 			continue
 		var id := en.get_instance_id()  # 번호로 쥔다: 나는 동안 지워진 적을 쥔 람다는 오류 줄을 낸다
-		var y := minf(absf(rel.dot(dir.orthogonal())), rc * 0.9)
-		var lag := rc - sqrt(rc * rc - y * y)  # 초승달 호는 옆으로 갈수록 앞날보다 뒤: 그림이 그 자리를 지날 때 맞는다
-		var kk := clampf((along + lag - r0) / maxf(s.line_len - r0, 1.0), 0.0, 1.0)  # 앞날 = r0 + (끝-r0)·k^1.6 (YiBowStroke 가속)
+		var kk := clampf((front_at(s, along, absf(rel.dot(dir.orthogonal()))) - r0) / maxf(s.line_len - r0, 1.0), 0.0, 1.0)  # 초승달 호는 옆으로 갈수록 앞날보다 뒤: 그림이 그 자리를 지날 때 맞는다. 앞날 = r0 + (끝-r0)·k^1.6 (YiBowStroke 가속)
 		TickDelay.after(ctx.player, pow(kk, 1.0 / 1.6) * FINAL_FLY, func() -> void:
 			var who: Enemy = instance_from_id(id) if is_instance_id_valid(id) else null
 			if ctx.stopped or who == null or not is_instance_valid(ctx.player) or ctx.player.is_dead():
 				return
-			if not s.on_line(center, dir, who.global_position):
+			if not s.on_line(center, dir, who.global_position, SkillContext.edge_of(who)):
 				return  # 비켜섰다
 			dmg_hit.call(who)
 			if not splashed[0] and s.vfx_hit != null and not (who.reaction != null and who.reaction.is_down()):  # 누운 몸이 첫 먹 튐을 가져가지 않는다
@@ -99,6 +99,38 @@ static func arc_deg(s: BladeStormSkill) -> float:
 ## 막타 초승달의 그린 반경 (_fly와 _pierce가 같이 쓴다).
 static func final_radius(s: BladeStormSkill) -> float:
 	return visible_width(s) / (2.0 * sin(deg_to_rad(arc_deg(s)) * 0.5))
+
+
+## 앞날이 front를 지날 때 막타 초승달의 현 (_fly의 그림과 inside의 판정이 같이 쓴다): 37의 폭에서 떠나 끝에서 부채 폭.
+static func width_at(s: BladeStormSkill, front: float) -> float:
+	var most := visible_width(s)
+	var r0 := FROM + 40.0
+	return lerpf(minf(GrowthStep.k(s.look.crescent.long_final_w0, s.vfx_level, most), most), most, clampf((front - r0) / maxf(s.line_len - r0, 1.0), 0.0, 1.0))
+
+
+## 초승달이 (앞으로 along, 옆으로 y) 자리를 지날 때 앞날의 거리. 갈수록 커지는 같은 모양이라 반씩 좁혀 찾는다 (끝에서도 못 닿으면 line_len).
+static func front_at(s: BladeStormSkill, along: float, y: float) -> float:
+	var lo := along
+	var hi := s.line_len
+	for i in 10:
+		var r := (lo + hi) * 0.5
+		var c := width_at(s, r) * s.look.crescent.long_fly_ratio
+		if r - c + sqrt(maxf(c * c - y * y, 0.0)) < along:
+			lo = r
+		else:
+			hi = r
+	return hi
+
+
+## 막타가 맞는 자리 (38: 37과 같은 폭의 띠에서 떠나 그림처럼 벌어진다, 어디서도 37보다 좁지 않다). body = 적 몸.
+static func inside(s: BladeStormSkill, center: Vector2, dir: Vector2, p: Vector2, body: float) -> bool:
+	var along := (p - center).dot(dir)
+	var y := absf((p - center).dot(dir.orthogonal()))
+	if along < 0.0 or along > s.line_len:
+		return false
+	if s.look == null or s.look.crescent == null:
+		return y <= s.line_w * 0.5 + body
+	return y <= width_at(s, front_at(s, along, y)) * WIDTH_K * 0.5 + maxf(body, ON_LINE_PAD)
 
 
 ## 막타 초승달의 보이는 폭 (px, 날아가는 방향에 수직인 현) — 맞는 폭은 이것의 WIDTH_K배.

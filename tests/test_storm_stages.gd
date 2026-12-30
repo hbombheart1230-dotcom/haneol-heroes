@@ -92,12 +92,12 @@ func test_side_cuts_stop_at_340_even_when_the_fan_reaches_further() -> void:
 	assert_float(d._side_look().radius).is_equal_approx(340.0 * d.side_out, 0.01)
 
 
-## 영웅 자료 (사용자 12-29 "3 4 단계도 각도도 좀 넓고 훨씬 앞으로 나가게"): 앞 길이 360 → 720, 셋째 장부터 크게 뛴다 (보통은 석 장까지). 각은 78도 아래로 안 좁아지고 옆 폭은 장마다 넓어진다.
+## 영웅 자료 (사용자 12-29 "3 4 단계도 각도도 좀 넓고 훨씬 앞으로 나가게"): 앞 길이 400 → 800 (38 "거리랑 검기 두께"), 셋째 장부터 크게 뛴다 (보통은 석 장까지). 각은 78도 아래로 안 좁아지고 옆 폭은 장마다 넓어진다.
 func test_hero_table_reaches_much_further_from_the_third_card() -> void:
 	var d := (load("res://data/heroes/yi_sun_sin.tres") as HeroData).kit.charge as BladeStormSkill
-	assert_array(Array(d.stage_reach)).is_equal([360.0, 410.0, 490.0, 620.0, 720.0])
+	assert_array(Array(d.stage_reach)).is_equal([400.0, 460.0, 550.0, 700.0, 800.0])
 	assert_array(Array(d.stage_deg)).is_equal([100.0, 90.0, 82.0, 80.0, 78.0])
-	assert_float(d.range_end).is_equal(720.0)
+	assert_float(d.range_end).is_equal(800.0)
 	assert_float(d.stage_reach[3] - d.stage_reach[2]).is_greater_equal(100.0)
 	var was := 0.0
 	for i in 5:

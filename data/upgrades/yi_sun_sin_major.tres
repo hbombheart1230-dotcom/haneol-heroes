@@ -105,7 +105,7 @@ script = ExtResource("3_mod")
 target = &"charge"
 property = &"side_at"
 op = 0
-value = 18.0
+value = -18.0  ; 38: 부채가 180도로 넓어져도 옆 칼은 지금 자리(32도). 두 쪽이 정면에서 겹쳐 대장 피해가 그대로다
 
 [sub_resource type="Resource" id="Mod_major_triple_c2"]
 script = ExtResource("3_mod")
@@ -119,7 +119,7 @@ script = ExtResource("3_mod")
 target = &"charge"
 property = &"cone_add"
 op = 0
-value = 60.0
+value = 101.0  ; 38 사용자: 앞쪽 반원 180도 (넷째 장 78 → 179, 보통 셋째 장 80 → 181)
 
 [sub_resource type="Resource" id="Mod_major_triple_c4"]
 script = ExtResource("3_mod")
@@ -333,14 +333,14 @@ script = ExtResource("3_mod")
 target = &"charge"
 property = &"cone_k"
 op = 1
-value = 0.29  ; 37: 닿는 끝 820 (각 78도 × 0.29 → 820px에서 옆 폭 ≈ 전과 같음: 길어지되 넓어지지 않는다)
+value = 0.38  ; 38 사용자 "긴 칼바람도 30도": 넷째 장 78도 → 29.6도, 보통 셋째 장 80도 → 30.4도
 
 [sub_resource type="Resource" id="Mod_major_lance_1"]
 script = ExtResource("3_mod")
 target = &"charge"
 property = &"reach_add"
 op = 0
-value = 100.0
+value = 140.0
 
 [sub_resource type="Resource" id="Mod_major_lance_c0"]
 script = ExtResource("3_mod")
