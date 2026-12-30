@@ -17,6 +17,7 @@ func test_hit_width_matches_visible_width() -> void:
 	for r: float in [400.0, 524.0, 700.0]:
 		var s := _skill(r)
 		var half := BladeLineFly.visible_width(s) * BladeLineFly.WIDTH_K * 0.5
+		s.look.crescent.long_near = Vector2.ZERO  # 코앞 덤은 아래에서 따로
 		for y: float in [half * 0.2, half * 0.5, half * 0.8]:
 			var front: float = y / half * s.line_len  # 이 옆자리가 막 맞기 시작하는 앞날
 			var c := BladeLineFly.visible_width(s) * s.look.crescent.long_fly_ratio * front / s.line_len
@@ -44,7 +45,9 @@ func test_the_long_storm_is_a_thirty_degree_fan() -> void:
 		assert_float(s.cone_deg).is_between(29.0, 31.0)
 		var fan := 2.0 * s.radius * sin(deg_to_rad(15.0))
 		assert_float(BladeLineFly.visible_width(s) / fan).is_between(0.95, 1.08)
-		assert_bool(s.on_line(Vector2.ZERO, Vector2.UP, Vector2(90.0, -120.0), 20.0)).is_false()
+		assert_bool(s.on_line(Vector2.ZERO, Vector2.UP, Vector2(90.0, -140.0), 20.0)).is_false()
+		for a: float in [0.0, 30.0, 60.0]:  # 코앞에 붙은 적은 비껴 서도 맞는다
+			assert_bool(s.on_line(Vector2.ZERO, Vector2.UP, Vector2.UP.rotated(deg_to_rad(a)) * 120.0, 14.0)).is_true()
 		assert_bool(s.on_line(Vector2.ZERO, Vector2.UP, Vector2(150.0, -s.radius * 0.85), 20.0)).is_true()
 
 

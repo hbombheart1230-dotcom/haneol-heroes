@@ -116,6 +116,7 @@ extends Resource
 @export var long_ratio: float = 1.9  ## 휨 (반지름 ÷ 길이): 클수록 곧다
 @export var long_turn: float = 4.0  ## 가운데에서 양옆으로 벌어지는 가장 작은 각 (도)
 @export var long_fan: PackedFloat32Array = PackedFloat32Array([-1.0, 1.0, 0.0, -0.55, 0.55])  ## 줄마다 놓이는 자리 (부채 끝 = ±1): 셋이 함께 남아도 늘 다른 자리라 살 셋짜리로 안 보인다 (38)
+@export var long_near: Vector2 = Vector2(100.0, 130.0)  ## 막타: 코앞(거리 y px 안)에 붙은 적은 옆으로 x px까지 맞는다 (부채가 좁은 자리에서 붙은 적을 놓치지 않게, 38)
 @export var long_fly_ratio: float = 0.8  ## 막타 초승달의 휨 (반지름 ÷ 현): 양 끝이 부채 밖으로 처지지 않게 완성의 흰 물결만큼 곧다 (38)
 @export_group("막타 머묾")
 @export var sweep_stay: Vector2 = Vector2(0.05, 0.4)  ## 막타 훑는 획이 다 벤 뒤 머무는 초, 영웅 쪽 뿌리부터 마르는 초

@@ -124,6 +124,9 @@ static func inside(s: BladeStormSkill, center: Vector2, dir: Vector2, p: Vector2
 		return false
 	if s.look == null or s.look.crescent == null:
 		return y <= s.line_w * 0.5 + body
+	var near := s.look.crescent.long_near
+	if y <= near.x + body and center.distance_to(p) <= near.y:
+		return true
 	return y <= visible_width(s) * WIDTH_K * 0.5 * front_at(s, along, y) / s.line_len + body
 
 
