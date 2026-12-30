@@ -9,7 +9,7 @@ const PALE := SaPlumBrush.PALE
 const FLOWER := 140.0
 const BLOOMS: Array[Vector3] = [Vector3(1.2, 0.95, -0.35), Vector3(0.9, 0.62, 0.6), Vector3(0.68, 0.78, -0.9)]  ## 꽃 셋 (크기, 납작한 몫, 기운 각): 붙인 듯 같은 꽃이 되지 않게
 const OPEN := 0.11       ## 꽃이 벌어지는 초: 맞는 순간에 다 핀다
-const LEAP_DRY := 0.2    ## 마지막 타 뒤 꽃과 남은 꽃잎이 마르는 초
+const LEAP_DRY := 0.2    ## 마지막 타 뒤 꽃이 마르는 초
 const STREAM := 6          ## 튀는 줄기 하나의 꽃잎
 const STREAM_GAP := 0.17   ## 앞 꽃잎과의 사이 (한 번 튀는 길의 몫)
 const STREAM_SIZE := 78.0
@@ -152,12 +152,11 @@ func _process(delta: float) -> void:
 
 
 func life() -> float:
-	return PlumForms.RAIN[-1] + DRY + 0.15 if spot else _last + 0.05 + LEAP_DRY
+	return PlumForms.RAIN[-1] + DRY + 0.15 if spot else _last + maxf(0.05 + LEAP_DRY, REST)  # 길에 남은 꽃잎이 다 걷힐 때까지
 
 
 func _dry() -> float:
-	var time := DRY if spot else LEAP_DRY
-	return clampf((_t - life() + time) / time, 0.0, 1.0)
+	return clampf((_t - life() + DRY) / DRY if spot else (_t - _last - 0.05) / LEAP_DRY, 0.0, 1.0)
 
 
 func _paint_bark() -> void:

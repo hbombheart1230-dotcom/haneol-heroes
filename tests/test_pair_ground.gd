@@ -246,13 +246,18 @@ func test_the_ground_lifts_as_one_lump() -> void:
 
 ## 가장자리에 놓인 것은 두고 들리고, 한가운데 것 때문에 구멍이 나지는 않는다.
 func test_the_lump_leaves_the_things_at_its_edge() -> void:
+	var bare := 0
 	for n in 6:
 		var mark := n / 6.0 + 0.01
 		var plan := _lifted(Vector2.ZERO, mark)
 		var whole := plan._kept([] as Array[Rect2]).size()
 		assert_int(plan._kept([Rect2(190, 40, 60, 60)] as Array[Rect2]).size()).is_less(whole)
 		assert_int(plan._kept([Rect2(-10, 40, 20, 20)] as Array[Rect2]).size()).is_equal(whole)
-		assert_int(plan.shape.size()).is_between(5, 16)  # 칸을 따라 구불거리지 않는 큰 면들
+		assert_int(plan.shape.size()).is_between(5, 19)  # 칸을 따라 구불거리지 않는 큰 면들
+		assert_bool(Geometry2D.is_point_in_polygon(Vector2(225, 70), plan.shape)).is_true()
+		var kept := _lifted(Vector2.ZERO, mark, [Rect2(200, 45, 50, 50)] as Array[Rect2])
+		bare += int(not Geometry2D.is_point_in_polygon(Vector2(225, 70), kept.shape))
+	assert_int(bare).is_greater_equal(5)  # 놓인 것의 자리는 거의 비워 둔다 (너무 깊이 패이면 메운다)
 
 
 ## 셰이더가 같은 수를 쓴다: 올라선 몸이 땅과 함께 오르내린다.

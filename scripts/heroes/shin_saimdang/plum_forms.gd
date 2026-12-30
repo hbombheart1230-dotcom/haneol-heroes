@@ -39,7 +39,7 @@ static func _leap(s: PlumBlossomSkill, ctx: SkillContext, center: Vector2, home:
 	var hops := plan(StrongestFoe.fair(ctx.enemies_in_radius(center, FoeSpot.SEEK), home), center)
 	var fx := SaPlumFormFx.leap(ctx, center, hops, tree.blossoms() if tree else PackedVector2Array())
 	if tree:
-		tree.burst_in(maxf(fx.last_hit() - PlumTree.SWELL - PlumTree.HOLD, 0.0) if fx else 0.0)  # 마지막 타에 꽃이 흩어진다
+		tree.burst_in(maxf(fx.last_hit() - PlumTree.SWELL - PlumTree.HOLD, 0.0) if fx else 0.0)  # 마지막 타에 꽃이 흩어진다 (한두 번만 튀면 나무가 흔들린 뒤, 0.1~0.2초 늦게)
 	var dmg := maxi(roundi(s.damage * s.branch_ratio), 1)
 	var gen := CastLife.zone_of(ctx)
 	for h: Array in hops:

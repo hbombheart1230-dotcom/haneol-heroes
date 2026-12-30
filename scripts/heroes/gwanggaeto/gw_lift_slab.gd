@@ -14,6 +14,7 @@ const RIM := 0.55    ## 바닥에 놓인 것이 이보다 바깥이면 (맞는 �
 const RAGGED := Vector2(0.86, 0.95)  ## 둘레가 드나드는 데 (맞는 끝의 몫): 판정의 원에 가깝게, 매끈한 원은 아니게
 const NOTCH := 58.0  ## 둘레가 이보다 얕게 패였으면 메우고, 이보다 (BLUNT) 무디게 꺾인 모서리는 편다 (px)
 const BLUNT := 6.0
+const INSET := 12.0  ## 부채의 축은 모든 변에서 이만큼 안쪽 (px)
 const HALO := 54.0   ## 덩이 둘레에 번지는 그늘의 폭 (px): 윗면이 둘레 땅과 같은 색이라 이것으로 뜬 것이 읽힌다
 const BROW := 9.0    ## 어두운 바닥에서 뒤쪽 테두리에 얹는 밝은 결의 자리 (px)
 const FADE := 0.3    ## 떨어진 뒤 벌어진 둘레가 아물며 제 바닥으로 스며드는 시간 (초, 셰이더의 SEEP)
@@ -95,7 +96,7 @@ func bake(things: Array[Rect2] = []) -> void:
 	for id: Vector2i in kept:
 		poly[id] = _cell(id)
 	shape = facets(GwQuakeCells.outline(poly))
-	if shape.size() < 3:
+	if shape.size() < 3 or middle(shape) == Vector2.INF:
 		return
 	near = INF
 	far = -INF
@@ -110,7 +111,7 @@ func bake(things: Array[Rect2] = []) -> void:
 	mesh = Slab.join(under, _body, kept.keys().map(func(id: Vector2i) -> Piece: return _of[id]), shape)
 
 
-## 칸을 따라 구불거리는 둘레를 큰 면 몇 개로: 얕게 패인 데는 메우고 무딘 모서리는 편다. 가운데에서 다 보이지 않으면 볼록하게.
+## 칸을 따라 구불거리는 둘레를 큰 면 몇 개로: 얕게 패인 데는 메우고 무딘 모서리는 편다. 한자리에서 다 보이지 않으면 (바닥에 놓인 것을 피해 깊이 패였다) 얕은 것부터 메워 간다.
 static func facets(line: PackedVector2Array) -> PackedVector2Array:
 	var out := line.duplicate()
 	while out.size() > 4:
@@ -127,24 +128,29 @@ static func facets(line: PackedVector2Array) -> PackedVector2Array:
 		if best < 0:
 			break
 		out.remove_at(best)
-	var c := middle(out)
-	for i in out.size():
-		if (out[i] - c).cross(out[(i + 1) % out.size()] - c) <= 0.0:
-			var hull := Geometry2D.convex_hull(line)
-			hull.resize(hull.size() - 1)
-			return hull if (hull[0] - c).cross(hull[1] - c) > 0.0 else _turned(hull)
+	while out.size() > 4 and middle(out) == Vector2.INF:
+		var flat := -1
+		var least := INF
+		for i in out.size():
+			var a := out[posmod(i - 1, out.size())]
+			var into := (a - out[i]).cross(a.direction_to(out[(i + 1) % out.size()]))
+			if into >= 0.0 and into < least:
+				least = into
+				flat = i
+		if flat < 0:
+			break
+		out.remove_at(flat)
 	return out
 
 
-static func _turned(line: PackedVector2Array) -> PackedVector2Array:
-	line.reverse()
-	return line
-
-
+## 둘레의 모든 변이 보이는 자리 (부채로 나눠 그릴 축): 꼭짓점의 가운데, 거기서 안 보이는 변이 있으면 다 보이는 자리의 가운데. 없으면 INF.
 static func middle(line: PackedVector2Array) -> Vector2:
 	var c := Vector2.ZERO
 	for v in line:
 		c += v / line.size()
+	for i in line.size():
+		if (line[i] - c).cross(line[(i + 1) % line.size()] - c) <= 0.0:
+			return GwQuakeCells.hub(line, INSET)
 	return c
 
 
