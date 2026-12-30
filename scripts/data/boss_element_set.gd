@@ -175,6 +175,8 @@ extends Resource
 @export var hit_edge: StringName = &""
 ## 그 호의 진하기 (37, 만주: 비치면 노란 바닥이 배어 올리브색 그림자가 됐다). 0 = 공용 (TroopHitData.arc_color 알파).
 @export var hit_alpha: float = 0.0
+## 졸병이 친 순간의 붓 호도 이 색으로 (39, 한산 은빛). 끄면 졸병은 공용 크림빛.
+@export var hit_small: bool = false
 ## 이 무대 정예·중장의 제 붓 획 (35, EliteBrush): 베기·밀쳐내기·돌진·일섬. 비면 예전 그림.
 @export var elite: EliteBrushData
 

@@ -109,9 +109,11 @@ static func play(l: PaintFlashLayer, e: Enemy, landed: bool = true, atk: EnemyAt
 	if a.kind == EnemyAttackData.Kind.SLAM and not big:
 		GroundHitFx.troop(at - lift, maxf(a.radius, r), e.data.super_armor)  # 졸병 내려찍기: 그 바닥이 맞아 튄다 (정예·중장은 제 기술 그림)
 	elif a.kind != EnemyAttackData.Kind.SHOOT and landed:
+		var el := tone_set(e, a)
+		var own := big or (el != null and el.hit_small)
 		var way := arc_way(d, r) if big else Vector2(r * 0.4, 0.0)
 		l.put(L.TOP, d.arc_art, at + aim * way.x, aim * way.y, Vector2(1.0, 0.53) * r * d.arc_k, aim.angle(), ARC_GROW,
-			d.arc_time, arc_tone(d, tone_set(e, a)) if big else d.arc_color, edge_tone(d, tone_set(e, a)) if big else Color.TRANSPARENT)
+			d.arc_time, arc_tone(d, el) if own else d.arc_color, edge_tone(d, el) if own else Color.TRANSPARENT)
 	if e.data.super_armor and landed:  # 중갑·방패: 부딪힘 불똥
 		for i in d.sparks:
 			var turn := aim.angle() + VfxRng.range_f(-0.7, 0.7)

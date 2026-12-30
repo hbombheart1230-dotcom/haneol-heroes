@@ -4,11 +4,19 @@
 [ext_resource type="Script" path="res://scripts/data/band_piece_data.gd" id="1_p"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_stroke.png" id="t"]
 
+[sub_resource type="Gradient" id="g"]
+offsets = PackedFloat32Array(0, 0.05, 0.12, 0.22, 0.42, 0.62, 0.8)
+colors = PackedColorArray(0.039, 0.05, 0.079, 1, 0.109, 0.12, 0.146, 1, 0.231, 0.24, 0.263, 1, 0.413, 0.42, 0.437, 1, 0.656, 0.66, 0.67, 1, 0.949, 0.95, 0.952, 1, 1, 1, 1, 1)
+
+[sub_resource type="GradientTexture1D" id="gt"]
+gradient = SubResource("g")
+
 [resource]
 script = ExtResource("1_p")
 tex = ExtResource("t")
 crop = Rect2(0.04, 0.02, 0.82, 0.82)
 slash_width = 62.0
-body = Color(0.427, 0.434, 0.451, 1)
+body = Color(0.457, 0.464, 0.48, 1)
 rim = Color(0.103, 0.114, 0.14, 1)
-light = Color(0.884, 0.886, 0.889, 1)
+light = Color(0.997, 0.997, 0.997, 1)
+tone = SubResource("gt")

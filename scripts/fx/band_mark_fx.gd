@@ -113,6 +113,8 @@ static func piece_of(fx: EnemyFxSet) -> BandPieceData:
 		out.body = el.band.body
 		out.rim = el.band.rim
 		out.light = el.band.light
+		if own.tex == el.band.tex:  # 띠는 그 그림의 밝기에 맞춘 것
+			out.tone = el.band.tone
 		_tinted[key] = out
 	return _tinted[key]
 
@@ -142,6 +144,12 @@ static func dress(fx: ElementStrokeFx, piece: BandPieceData) -> void:
 	fx.tex = piece.tex
 	fx.uv = piece.uv()
 	fx.colour(piece.body, piece.rim, piece.light)
+	if piece.tone:
+		var m := fx.material as ShaderMaterial
+		m.set_shader_parameter("body_col", Color.TRANSPARENT)
+		m.set_shader_parameter("use_tone", true)
+		m.set_shader_parameter("tone_tex", piece.tone)
+		m.set_shader_parameter("tone_solid", 1.0)
 	if piece.flip:  # 꼬리부터 마르게
 		(fx.material as ShaderMaterial).set_shader_parameter("axis", Vector2.LEFT)
 
