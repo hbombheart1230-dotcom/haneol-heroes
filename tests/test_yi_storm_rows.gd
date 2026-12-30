@@ -50,7 +50,7 @@ func test_rows_stop_inside_the_screen() -> void:
 		for j in 4:
 			var p := YiStormRows.on_screen(s, l, Vector2.ZERO, Vector2.UP, j, 4, seen)
 			var chord := (p[0] as Vector2).distance_to(p[1])
-			var rc := YiBowStroke.crescent_rc(0.0, chord)
+			var rc := YiStormStrokes.crescent_rc(0.0, chord)
 			var front := -((p[0] as Vector2) + (p[1] as Vector2)).y * 0.5 + rc - sqrt(rc * rc - chord * chord * 0.25)
 			assert_float(front).override_failure_message("화면 %d 줄 %d 앞날 %.0f" % [seen, j, front]).is_less(seen)
 			assert_float(front).is_greater(was + 15.0)
@@ -202,16 +202,16 @@ func test_spread_side_cuts_still_cross_in_front() -> void:
 			assert_float(s.side_deg * 0.5 - a).is_greater(0.0)
 
 
-## 물결 탄 칼바람 (39): 부른 물결만 두껍고 진하고, 그어지는 동안 떠난 쪽이 뭉툭하지 않다. 다 그어지면 그림 그대로.
-func test_the_called_wave_is_thicker_and_starts_like_a_brush_tip() -> void:
+## 물결 탄 칼바람 (39): 부른 물결만 두껍고 진하다. 모든 물결은 그어지는 동안 떠난 쪽이 뭉툭하지 않고, 다 그어지면 그림 그대로.
+func test_the_called_wave_is_thicker_and_every_wave_starts_like_a_brush_tip() -> void:
 	var l := _storm(400.0, 100.0).look.crescent
 	var n := auto_free(YiBowStroke.new()) as YiBowStroke
-	assert_float(n.cres_root).is_equal(0.0)  # 직접 쓰는 칼바람은 그대로
 	n.cres_th = 60.0
 	n.cres_shade = Color(0, 0, 0, 0.9)
 	YiStormRows.called(n, l)
 	assert_float(n.cres_th).is_greater(70.0)
 	assert_float(n.cres_shade.a).is_equal(1.0)
+	n.cres_root = l.brush_root
 	for k: float in [0.2, 0.5, 0.75]:
 		var was := 0.0
 		for i in 11:
@@ -220,5 +220,6 @@ func test_the_called_wave_is_thicker_and_starts_like_a_brush_tip() -> void:
 			was = w
 		assert_float(YiStormRows.root_k(0.0, k, n.cres_root)).is_less(0.1)
 		assert_float(was).is_equal(1.0)
-	assert_float(YiStormRows.root_k(0.0, 1.0, n.cres_root)).is_equal(1.0)
+	for u: float in [0.0, 0.3, 1.0]:
+		assert_float(YiStormRows.root_k(u, 1.0, n.cres_root)).is_equal(1.0)
 	assert_float(YiStormRows.root_k(0.0, 0.5, 0.0)).is_equal(1.0)

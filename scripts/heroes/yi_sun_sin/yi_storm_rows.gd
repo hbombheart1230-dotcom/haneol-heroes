@@ -5,7 +5,7 @@ extends RefCounted
 const SPREAD_K := 1.04  ## 번지는 바람: 줄 거리에 대한 앞날 (맞는 끝까지)
 const WRAP_SAG := 0.45  ## 거의 반원인 줄의 처짐 ÷ 현 (0.5 = 온전한 반원)
 const ROW_SAG := 0.3134  ## 보통 줄의 처짐 ÷ 현 (YiBowStroke의 그림: 반지름 = 현 × 0.5 ÷ 0.9)
-const SAG := 0.528 - 0.1696  ## 초승달의 처짐 ÷ 현 (YiBowStroke.crescent_rc: 반지름 = 현 × 0.528)
+const SAG := 0.528 - 0.1696  ## 초승달의 처짐 ÷ 현 (YiStormStrokes.crescent_rc: 반지름 = 현 × 0.528)
 
 
 ## 칼 n개의 시각(초, 첫 칼 0 ~ 막타 total): 잔 칼 간격은 accel.x → accel.y배로 고르게 변하고 막타 앞은 final_pause배, 전체를 total에 맞춘다.
@@ -115,11 +115,10 @@ static func long_at(s: BladeStormSkill, l: YiCrescentData, center: Vector2, dir:
 	return [center + dir * l.long_from + side, center + dir.rotated(turn) * far, 1.0 if j % 2 == 0 else -1.0, th]
 
 
-## 짝패가 부른 칼바람 (물결 탄 칼바람, 39)의 물결: 0장 크기라 가늘던 것을 두껍고 진하게, 그어지는 동안 떠난 쪽은 붓끝처럼. 그림만.
+## 짝패가 부른 칼바람 (물결 탄 칼바람, 39)의 물결: 0장 크기라 가늘던 것을 두껍고 진하게. 그림만.
 static func called(n: YiBowStroke, l: YiCrescentData) -> void:
 	n.cres_th *= l.echo_thick
 	n.cres_shade.a = minf(n.cres_shade.a * l.echo_shade, 1.0)
-	n.cres_root = l.echo_root
 
 
 ## 그어진 몫 k인 획의 자리 u(0 = 떠난 쪽)에서 굵기의 몫. 그림의 가는 꼬리는 다 그어질 때쯤 나오므로, 그 전에는 떠난 쪽 root만큼을 가늘게 모은다.
