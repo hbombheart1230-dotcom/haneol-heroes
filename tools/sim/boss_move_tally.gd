@@ -148,7 +148,7 @@ func _killer_of(e: Enemy, p: Player, cause: StringName, struck: bool) -> String:
 		if cause == &"arrow" and not _shot.is_empty():
 			return String(_shot[0])
 		return "_other:%s" % cause
-	var en := src as Enemy
+	var en := MetaRef.valid(src) as Enemy  # 마지막에 친 적이 이미 풀렸을 수 있다 (38 재기 대마도 354)
 	return "add:%s:%s" % [String(en.data.id) if en and is_instance_valid(en) and en.data else "-", cause]
 
 
