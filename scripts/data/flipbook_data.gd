@@ -42,6 +42,8 @@ extends Resource
 @export var plain: bool = false
 ## 있으면 그림 밝기로 이 띠에서 색을 찾아 다시 칠한다 (왼쪽 = 어두운 곳). 움직임·모양은 그대로.
 @export var tone: GradientTexture1D
+## 그 그림의 밝기 범위 (낮은 값, 높은 값, 굽이): 그림마다 결의 밝기가 달라도 띠의 같은 자리에 걸리게 (39). (0, 1, 1) = 그대로.
+@export var tone_range: Vector3 = Vector3(0, 1, 1)
 @export_group("흐름 섞기 (방법 3)")
 ## 칸 i → i+1 흐름 그림 (tools/vfx/flipbook_flow.py, 같은 칸 배치, RG = 칸 UV 움직임). 있으면 칸 사이를 흐름으로 밀며 섞는다
 ## (6칸이 끊기지 않고 흐름). plain이면 안 씀.

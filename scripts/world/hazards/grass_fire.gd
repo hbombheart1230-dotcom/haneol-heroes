@@ -24,6 +24,8 @@ var _wet: Array[Node2D] = []
 var _pace := RedrawPace.new()
 var _still_key := Vector3i(1 << 30, 0, -1)
 var _was_active := true
+## 판이 멈춘 채 카메라만 옮겨 갈 때 (광폭 멈춤) 더 그려 둘 곳. 판이 다시 흐르면 비운다.
+var _ahead := Rect2()
 ## 불·재·연기·불씨 그림 (마른 풀만 여기서 그린다).
 var view: FireView
 ## 지난 그리기에서 재 자국을 그린 칸 수 (시험: 옅어진 뒤 0).
@@ -97,7 +99,16 @@ func _douse(pos: Vector2, r: float) -> void:
 	queue_redraw()
 
 
+## 곧 판이 멈춘 채 화면이 to로 옮겨 간다 (FrenzyFreeze): 멈춘 동안은 다시 그리지 않으니 가는 길까지 지금 한 번 그려 둔다 (옛 화면 끝에서 불자리가 곧게 잘려 보였다, 39).
+func draw_ahead(to: Rect2) -> void:
+	_ahead = to
+	queue_redraw()
+
+
 func _physics_process(delta: float) -> void:
+	if _ahead.has_area():
+		_ahead = Rect2()
+		queue_redraw()
 	if host:
 		match clock.step(delta, host.running() and not host.must_hold(), host.boss()):  # 반드시 맞는 필살 칼 동안 새 불씨 미룸
 			HazardClock.Event.WARN:
@@ -202,7 +213,10 @@ const WASH_K := 1.9
 
 ## 그리고 살피는 곳: 화면과 그 둘레 한 칸 남짓.
 func _seen() -> Rect2:
-	return host.view_rect().grow(data.cell + 40.0) if host else Rect2(-1e6, -1e6, 2e6, 2e6)
+	if host == null:
+		return Rect2(-1e6, -1e6, 2e6, 2e6)
+	var now := host.view_rect()
+	return (now.merge(_ahead) if _ahead.has_area() else now).grow(data.cell + 40.0)
 
 
 func _draw() -> void:

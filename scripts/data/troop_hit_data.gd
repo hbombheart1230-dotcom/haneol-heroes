@@ -37,12 +37,16 @@ const PATH := "res://data/feel/troop_hit.tres"
 @export var commander_k: float = 1.5
 
 @export_group("졸병이 영웅을 맞힌 획 (39)")
-## 짧은 붓 한 획이 어두운 막 위에 뜬다: 베기 = 붓 호(arc_art), 찌르기·돌진 = 곧은 획(stroke_art), 내려치기 = 위에서 내려오는 곧은 획.
+## 짧은 붓 한 획이 어두운 막 위에 뜬다: 때린 졸병 쪽에서 들어온다. 베기 = 붓 호(arc_art), 내려치기 = 비스듬히 기운 붓 호, 찌르기·돌진 = 가는 곧은 획(stroke_art).
 ## 먹 심(ink) 대신이라 그리는 수는 그대로. 크기 = 기준 반지름의 배 (길이, 굵기).
-@export var hit_line: Vector2 = Vector2(4.2, 0.9)
-@export var hit_arc: Vector2 = Vector2(2.2, 3.4)
+@export var hit_line: Vector2 = Vector2(4.6, 0.5)
+@export var hit_arc: Vector2 = Vector2(2.4, 4.2)
 @export var hit_time: float = 0.22
 @export var hit_alpha: float = 0.95
+## 붓 호의 배는 영웅 몸 앞(때린 쪽)에 선다: 영웅이 획 위에 그려져 가운데가 묻히지 않게 (기준 반지름의 배).
+@export var hit_back: float = 0.6
+## 내려치기의 기울기 (라디안).
+@export var hit_tilt: float = 0.5
 ## 획이 뜬 동안 영웅 쪽으로 더 나아가는 몫 (기준 반지름의 배).
 @export var hit_push: float = 0.5
 ## 한 번에 또렷한 획의 수: 떼로 맞아도 새 것 둘만.

@@ -84,6 +84,7 @@ static func play(f: Feedback, kind: StringName, min_gap: float, pitch: float, mi
 	p.volume_db += db_add
 	p.bus = SfxFocus.BUS if crowd and SfxFocus.has_bus() else &"SFX"
 	p.pitch_scale = maxf(p.pitch_scale * pitch, min_pitch)  # min_pitch: 무작위 폭으로 이 밑으로 내려가지 않게 (낮은 음 끊김)
+	FrameLogTally.snd()
 	p.play()
 	if bank:
 		for l: Array in bank.layers_of(kind):  # 소리 묶음 '새로': 겹 (북 처치 밑 서브 쿵 등) — 겹의 겹은 없음

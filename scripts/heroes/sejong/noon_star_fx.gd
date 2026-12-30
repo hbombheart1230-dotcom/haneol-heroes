@@ -1,6 +1,6 @@
 class_name NoonStarFx
 extends Node2D
-## 짝패 '정오의 별'의 그림과 한 방 (32): 바늘 끝에 붙은 빛이 판의 눈금을 따라 돌다가, '오'에 서는 순간 판을 떠나 휘어 솟고, 하늘에서 작은 별 여럿으로 갈라져 가장 센 적과 그 둘레의 그늘 위로 곧게 떨어진다 (33: 유성의 불덩이 대신, 비스듬히 하나가 박히는 꽂히는 별과 갈리게).
+## 짝패 '정오의 별'의 그림과 한 방 (32): 바늘 끝에 붙은 빛이 판의 눈금을 따라 돌다가, '오'에 서는 순간 판을 떠나 휘어 솟고, 하늘에서 별 하나가 작게 맺혀 가장 센 적 위로 곧게 떨어지고 닿는 순간 크게 핀다 (39: 둘레의 작은 별은 어수선해 뺐다, stars로 늘릴 수 있다; 33: 유성의 불덩이 대신, 비스듬히 하나가 박히는 꽂히는 별과 갈리게).
 ## 센 적에게 가는 첫 별만 굵은 금빛 붓 획으로 내리꽂히고, 닿은 자리에 세로로 긴 붓 별이 꽂혔다가 곧 걷힌다 (여섯이 다 같은 크기라 어느 별이 치는지 금빛 판 위에서 안 읽혔다).
 ## 새 그림 없음: 붓 꼬리(StarTail)와 도는 별의 그림, 유성의 터짐 그대로 (MeteorSkill.strike, 크기 eff.size배, 여진 없이 한 번). 닿기 lock_before초 전에 자리를 못박아, 비키면 빗나간다.
 ## 닿는 순간 적의 발밑에서 흙과 먹이 옆으로 퍼지고 (BossHitFx, 적 아래 층), 맞은 센 적은 크게 휘청이며, 둘레 졸병은 바깥으로 반 걸음 밀린다.
@@ -217,7 +217,12 @@ func _draw() -> void:
 	for i in eff.stars:
 		var k := clampf((_t - span(i).y) / eff.star_stay, 0.0, 1.0)  # 닿으면 그 자리에 박혀 잠깐 남는다
 		var at := fall(i, _t) - (Vector2(0, eff.lead_lift) if i == 0 and landed else Vector2.ZERO)
-		StarTail.star(self, star.orbit_art, at, Vector2.ONE * star.orbit_art_px * (eff.lead_big if i == 0 else eff.star_small) * lerpf(0.35, 1.0, grow) * (1.0 - 0.3 * k), Color(1, 1, 1, grow * (1.0 - k * k * k)))
+		StarTail.star(self, star.orbit_art, at, Vector2.ONE * star.orbit_art_px * (lead_size(k) if i == 0 else eff.star_small) * lerpf(0.35, 1.0, grow) * (1.0 - 0.3 * k), Color(1, 1, 1, grow * (1.0 - k * k * k)))
+
+
+## 첫 별의 크기: 떨어질 때는 lead_fall 몫, 닿는 틀에 lead_pop배로 피었다가 곧 제 크기로 (k = 박혀 있는 몫).
+func lead_size(k: float) -> float:
+	return eff.lead_big * (lerpf(eff.lead_pop, 1.0, minf(k * 5.0, 1.0)) if landed else eff.lead_fall)
 
 
 func _add(tails: StarTail, path: Callable, from: float, px: float, fade: float, both: bool, long := 1.0) -> void:

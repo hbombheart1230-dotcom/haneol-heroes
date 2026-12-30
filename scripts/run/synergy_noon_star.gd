@@ -35,6 +35,8 @@ const NOON := 6  ## 십이지 '오'의 눈금 (자 = 0): 한 바퀴의 절반
 @export var lead_pop: float = 1.2
 @export var lead_time: float = 0.22
 @export var lead_lift: float = 40.0
+## 떨어지는 동안의 별 크기 (lead_big의 몫): 작게 떨어지다 닿는 순간 큰 별이 핀다 (39).
+@export var lead_fall: float = 1.0
 @export_group("떨어지는 순간 (메인 12-26 '아, 이거')")
 ## 0장 유성보다 이만큼 크게: 터짐·맞는 넓이 함께.
 @export var size: float = 1.4

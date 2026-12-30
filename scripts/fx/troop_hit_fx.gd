@@ -74,18 +74,24 @@ static func arc_tone(d: TroopHitData, el: BossElementSet) -> Color:
 	return Color(el.hit_tone.get(el.hit_shade) as Color, arc_alpha(d, el)) if el and el.hit_tone else d.arc_color
 
 
+## 정예·중장의 호를 공용 그림 대신 긋는 전장의 제 획 (순수, 39). 없으면 null.
+static func own_stroke(el: BossElementSet, big: bool) -> ElementStrokeData:
+	return el.hit_stroke if big and el else null
+
+
 ## 그 호의 앞날 색 (순수, 37): 원소가 hit_edge를 정했을 때만, 아니면 투명 = 한 톤.
 static func edge_tone(d: TroopHitData, el: BossElementSet) -> Color:
 	return Color(el.hit_tone.get(el.hit_edge) as Color, arc_alpha(d, el)) if el and el.hit_tone and el.hit_edge != &"" else Color.TRANSPARENT
 
 
-## 졸병이 영웅을 맞힌 한 획 (39): 붓끝이 at(영웅 몸 가운데)에 닿게 놓는다. 찌르기·돌진은 겨눈 쪽으로, 내려치기는 위에서.
-static func hit_line(l: PaintFlashLayer, d: TroopHitData, kind: int, at: Vector2, aim: Vector2, r: float) -> void:
-	var cut := kind == EnemyAttackData.Kind.CONE or kind == EnemyAttackData.Kind.SHOCKWAVE
-	var way := (aim * 0.6 + Vector2.DOWN).normalized() if kind == EnemyAttackData.Kind.SLAM else aim
+## 졸병이 영웅을 맞힌 한 획 (39): 때린 쪽에서 들어와 at(영웅 몸 가운데)에 닿는다. 내려치기의 호는 위에서 떨어지는 쪽으로 기운다.
+static func hit_line(l: PaintFlashLayer, d: TroopHitData, kind: int, at: Vector2, aim: Vector2, r: float, el: BossElementSet = null) -> void:
+	var own := el != null and el.hit_small  # 졸병도 그 전장의 색 (한산 은빛)
+	var cut := kind != EnemyAttackData.Kind.THRUST and kind != EnemyAttackData.Kind.CHARGE
+	var way := aim.rotated(d.hit_tilt if aim.x >= 0.0 else -d.hit_tilt) if kind == EnemyAttackData.Kind.SLAM else aim
 	var size := (d.hit_arc if cut else d.hit_line) * r
-	l.put(L.FRONT, d.arc_art if cut else d.stroke_art, at - way * size.x * 0.5, way * r * d.hit_push / d.hit_time, size, way.angle(), 0.0,
-		d.hit_time, Color(d.arc_color, d.hit_alpha))
+	l.put(L.FRONT, d.arc_art if cut else d.stroke_art, at - way * (size.x * 0.5 + (r * d.hit_back if cut else 0.0)), way * r * d.hit_push / d.hit_time, size, way.angle(), 0.0,
+		d.hit_time, Color(arc_tone(d, el) if own else d.arc_color, d.hit_alpha), edge_tone(d, el) if own else Color.TRANSPARENT)
 	l.keep_newest(L.FRONT, d.hit_most)
 
 
@@ -115,7 +121,7 @@ static func play(l: PaintFlashLayer, e: Enemy, landed: bool = true, atk: EnemyAt
 	var big := e.data.is_elite or e.data.boss_feel != null
 	var line := landed and not big and a.kind != EnemyAttackData.Kind.SHOOT  # 졸병이 맞혔다: 막 위의 한 획이 먹 심·옛 호를 대신한다 (39)
 	if line:
-		hit_line(l, d, int(a.kind), at, aim, r)
+		hit_line(l, d, int(a.kind), at, aim, r, tone_set(e, a))
 	if landed or a.kind == EnemyAttackData.Kind.SHOOT:  # 쏘는 것은 손끝의 번쩍 (맞음이 아님)
 		if not line:
 			l.put(L.TOP, d.splat_art, at, Vector2.ZERO, Vector2.ONE * r * d.ink_k, VfxRng.f() * TAU, 0.5, d.ink_time, d.ink_color)
@@ -123,9 +129,14 @@ static func play(l: PaintFlashLayer, e: Enemy, landed: bool = true, atk: EnemyAt
 	if a.kind == EnemyAttackData.Kind.SLAM and not big:
 		GroundHitFx.troop(at - lift, maxf(a.radius, r), e.data.super_armor)  # 졸병 내려찍기: 그 바닥이 맞아 튄다 (정예·중장은 제 기술 그림)
 	elif big and a.kind != EnemyAttackData.Kind.SHOOT and landed:
+		var el := tone_set(e, a)
 		var way := arc_way(d, r)
-		l.put(L.TOP, d.arc_art, at + aim * way.x, aim * way.y, Vector2(1.0, 0.53) * r * d.arc_k, aim.angle(), ARC_GROW,
-			d.arc_time, arc_tone(d, tone_set(e, a)), edge_tone(d, tone_set(e, a)))
+		var stroke := own_stroke(el, big)
+		if stroke and Feedback.instance:
+			HitArcFx.play(Feedback.instance.fx, stroke, at, aim, r * d.arc_k, way)
+		else:
+			l.put(L.TOP, d.arc_art, at + aim * way.x, aim * way.y, Vector2(1.0, 0.53) * r * d.arc_k, aim.angle(), ARC_GROW,
+				d.arc_time, arc_tone(d, el), edge_tone(d, el))
 	if e.data.super_armor and landed:  # 중갑·방패: 부딪힘 불똥
 		for i in d.sparks:
 			var turn := aim.angle() + VfxRng.range_f(-0.7, 0.7)

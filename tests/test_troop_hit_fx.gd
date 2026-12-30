@@ -77,7 +77,7 @@ func test_grunt_slam_has_no_arc() -> void:
 	var l := _layer()
 	TroopHitFx.play(l, _enemy(EnemyAttackData.Kind.SLAM))
 	assert_int(l.live_on(L.TOP)).is_equal(0)
-	assert_int(l.live_on(L.FRONT)).is_equal(1)  # 위에서 내려오는 곧은 획
+	assert_int(l.live_on(L.FRONT)).is_equal(1)  # 비스듬한 붓 호
 	assert_int(l.live_on(L.FLOOR)).is_equal(1)
 	var l2 := _layer()  # 정예는 제 기술 그림이 있어 예전 그대로
 	TroopHitFx.play(l2, _enemy(EnemyAttackData.Kind.SLAM, func(e: Enemy) -> void: e.data.is_elite = true))
@@ -124,8 +124,8 @@ func test_only_a_grunt_that_hit_the_hero_strokes_above_the_veil() -> void:
 		var one := _layer()
 		TroopHitFx.hit_line(one, d, kind, Vector2(30, 40), Vector2.RIGHT, 40.0)
 		var way := Vector2.from_angle(one._rot[0])
-		assert_vector(one._pos[0] + way * one._size[0].x * 0.5).is_equal_approx(Vector2(30, 40), Vector2.ONE * 0.1)
-		assert_float(way.dot(Vector2.DOWN if kind == EnemyAttackData.Kind.SLAM else Vector2.RIGHT)).is_greater(0.8)
+		assert_vector(one._pos[0] + way * one._size[0].x * 0.5).is_equal_approx(Vector2(30, 40), Vector2.ONE * 40.0 * d.hit_back)
+		assert_float(way.dot(Vector2.RIGHT)).is_greater(0.8)
 	for i in 5:
 		TroopHitFx.hit_line(l, d, EnemyAttackData.Kind.THRUST, Vector2(i * 100, 0), Vector2.RIGHT, 40.0)
 	assert_int(l.live_on(L.FRONT)).is_equal(d.hit_most)
