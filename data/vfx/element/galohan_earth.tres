@@ -232,10 +232,10 @@ script = ExtResource("2_stroke")
 body_tex = ExtResource("t_earth")
 tint = Color(1, 1, 1, 1)
 tail_w = 1.0
-tip_w = 0.8
 tail_chase = 0.17
 ; 39: 붓 그림의 빈 여백을 잘라 획이 띠를 채운다
-band_crop = Rect2(0.03, 0.14, 0.62, 0.6)
+tip_w = 0.3
+band_crop = Rect2(0.06, 0.13, 0.4, 0.62)
 band_broad = 1.12
 band_over = 0.05
 grow = 1.0

@@ -4,6 +4,7 @@
 
 [ext_resource type="Resource" path="res://data/vfx/hit/galdahap_mark.tres" id="hit_mark"]
 [ext_resource type="Resource" path="res://data/vfx/hit/galdahap_ring.tres" id="hit_ring"]
+[ext_resource type="Resource" path="res://data/vfx/hit/galdahap_hunt_ring.tres" id="hit_hunt"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/galdahap_mark_snow.tres" id="v_mark"]
 [ext_resource type="Resource" path="res://data/feel/boss_fx_frame.tres" id="frame"]
 [ext_resource type="Script" path="res://scripts/data/enemy_fx_set.gd" id="1_set"]
@@ -31,7 +32,7 @@ hero = ExtResource("h_hero")
 hero_only = Array[ExtResource("2_vfx")]([ExtResource("h_ring")])
 element = ExtResource("element")
 hits = {
-"사냥 고리": ExtResource("hit_ring"),
+"사냥 고리": ExtResource("hit_hunt"),
 "beat_ring3": ExtResource("hit_ring"),
 ExtResource("v_mark"): ExtResource("hit_mark")
 }

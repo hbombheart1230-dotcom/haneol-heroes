@@ -26,14 +26,22 @@ static func before(e: Enemy) -> Dictionary:
 	if f == null or f.fx == null or not f.fx.is_inside_tree() or GameTime.clock.is_valid():
 		return {}
 	var kids := {}
-	for c in f.fx.get_children():
-		if c is CanvasItem and (c as CanvasItem).visible:
-			kids[c] = true
+	for c in _strokes(e):
+		kids[c] = true
 	mark()
 	var lead := MetaRef.live(e, StrikeLead.META) as StrikeLead  # 맞기 전부터 그어 둔 것
 	for a: Array in (lead._arts if lead else []):
 		a[1][LEAD] = _count
 	return {"kids": kids, "count": _count, "hits": _hits(e), "strokes": lead._strokes.map(func(s: Array) -> Variant: return s[0]) if lead else []}
+
+
+## 획이 놓이는 두 곳의 것: 효과 층, 그리고 거인의 그늘 위에 긋는 칸(UnderBody, 오이당 앞발).
+static func _strokes(e: Enemy) -> Array:
+	var out: Array = Feedback.instance.fx.get_children()
+	var under := e.get_node_or_null(^"UnderBody") if e else null
+	if under:
+		out.append_array(under.get_children())
+	return out.filter(func(c: Node) -> bool: return c is CanvasItem and (c as CanvasItem).visible)
 
 
 ## 지금 층마다 놓여 있는 조각에 표를 하고 그 번호를 준다 (미리 긋기 StrikeLead도 쓴다).
@@ -60,8 +68,8 @@ static func after(e: Enemy, was: Dictionary) -> Dictionary:
 	for s in was["strokes"]:
 		if is_instance_valid(s):
 			out["nodes"].append(s)
-	for c in Feedback.instance.fx.get_children():
-		if c is CanvasItem and (c as CanvasItem).visible and not (was["kids"] as Dictionary).has(c) and not c is VfxDecals:
+	for c in _strokes(e):
+		if not (was["kids"] as Dictionary).has(c) and not c is VfxDecals:
 			out["nodes"].append(c)
 	out["nodes"].append_array(_own(e))
 	var hits := _hits(e)

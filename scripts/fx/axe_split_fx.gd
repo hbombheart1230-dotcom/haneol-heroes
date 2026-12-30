@@ -164,6 +164,7 @@ func _swing() -> void:
 	var aside := way.orthogonal() * radius * data.swing_side * (1.0 if way.orthogonal().x >= 0.0 else -1.0)
 	from += aside * 0.8
 	bend += aside
+	end -= aside * 0.75  # 원을 비스듬히 가로질러 반대쪽 발 아래에 박힌다
 	var head := clampf(0.55 + 0.45 * _t / maxf(data.swing_draw, 0.001), 0.0, 1.0)
 	for core: bool in [false, true]:
 		var col := Color(data.swing_edge if core else data.swing_body, (1.0 if core else data.swing_body.a) * fade)
