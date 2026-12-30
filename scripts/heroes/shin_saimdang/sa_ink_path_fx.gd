@@ -183,8 +183,9 @@ func _build() -> void:
 			var u := float(i) / (way.size() - 1)
 			line.append(way[i] + side * h[0] + fwd * lerpf(h[2], h[3], u))
 		lines.append(line)
-		if dark():
-			_add(line, wide * h[1] + RIM_EDGE, Color(SaInkThrowFx.PAPER, RIM), 0.0, 1.0, 2.4, BODY)
+	if dark():
+		for x: float in [-0.47, 0.47]:
+			_add(SaBrushBatch.beside(way, x * wide), 11.0, Color(SaInkThrowFx.PAPER, 0.7), 0.06 if x < 0.0 else 0.0, 0.86 if x < 0.0 else 1.0, 2.4, BODY)
 	for i in HAIRS.size():
 		_add(lines[i], wide * HAIRS[i][1], Color(PALE, HAIRS[i][4]), 0.0, 1.0, 2.4, BODY)
 	_add(way, wide * CORE, Color(WET, 0.8), 0.0, 1.0, 2.0, BODY)
