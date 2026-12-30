@@ -69,7 +69,7 @@ func test_shoot_attack_aims_then_fires_without_direct_damage() -> void:
 	assert_vector(a.aim_dir).is_equal_approx(Vector2.LEFT, Vector2(0.001, 0.001))
 	var fired := false
 	var t := 0.0
-	while t < ARCHER.attack.windup + 0.05:
+	while t < TellShowData.get_default().windup_for(ARCHER.attack, 0) + 0.05:
 		t += DT
 		if a.tick(DT, Vector2(300, 0), player) == EnemyAttack.Result.FIRED:
 			fired = true
@@ -81,7 +81,7 @@ func test_archer_enemy_spawns_arrow() -> void:
 	var e := _enemy(ARCHER, Vector2(300, 0))
 	e.attack = EnemyAttack.new(ARCHER.attack, 0.0)
 	var t := 0.0
-	while t < ARCHER.attack.windup + 0.1:
+	while t < TellShowData.get_default().windup_for(ARCHER.attack, 0) + 0.1:
 		t += DT
 		e._physics_process(DT)
 	var arrows := get_children().filter(func(c: Node) -> bool: return c is EnemyArrow)
