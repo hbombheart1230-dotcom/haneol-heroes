@@ -15,8 +15,9 @@ const GAP := 70.0       ## 벨 때 영웅과 최소 이만큼(px) 떨어진다
 const APART := 100.0    ## 멈춰 벨 때 몸 그림은 영웅에게서 이만큼(px) 떨어져 보인다 (그림만: 벨 자리는 _pos 그대로, 37)
 const SHIFT := 50.0     ## 그렇게 옮기는 가장 큰 몫 (px)
 const SWING: SwingStripData = preload("res://data/heroes/look/yi_swing_shade.tres")  ## 베는 획의 박자 (맞기 0.12초 앞부터, 38)
-const WAVE: Texture2D = preload("res://assets/vfx/wave_band_indigo.png")  ## YiCrescentFx.wave()와 같은 그림 (싸움 중에 읽지 않게 미리)
+const WAVE: Texture2D = preload("res://assets/vfx/wave_band.png")  ## 파도격의 잿빛 물결 띠 그대로 (쪽빛 띠는 옆의 물보라·분신과 따로 놀았다, 메인 12-30)
 const STROKE_W := 96.0  ## 획 굵기 (px)
+const NEAR_HERO := 160.0  ## 획 가운데에서 이 안(px)에 영웅이 있으면 그 몸을 획 위에 그린다
 const STROKE_FROM := 0.42  ## 물결 띠에서 굵은 몸이 시작하는 몫
 const STAND := 65.0     ## 적 앞에 서는 거리
 const STRONG_SIDE := 260.0  ## 센 적은 길 옆으로 이만큼(px)까지도 고른다
@@ -149,6 +150,8 @@ func _stroke() -> void:
 		arc.tex_from = STROKE_FROM
 		arc._ctx = ctx  # 맞기 전에 쓰러지거나 끊기면 획도 0.15초에 걷힌다 (안 맞는 획이 남지 않게)
 		arc.z_index = z_index + 1
+		if player.global_position.distance_to(c) < NEAR_HERO:  # 획이 영웅 몸 뒤로 지나간다 (몸을 덮었다, 38)
+			player.art_over_left = SWING.life()
 
 
 ## 베는 순간: 앞쪽 적을 치고, 가장 센 적에게 STRONG_K배.

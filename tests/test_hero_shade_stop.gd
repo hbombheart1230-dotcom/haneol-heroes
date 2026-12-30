@@ -36,5 +36,6 @@ func test_the_shade_draws_then_hits() -> void:
 			if s._cut and hit < 0:
 				hit = i
 		assert_int(hit - drew).is_between(7, 8)
+		assert_float(player.art_over_left).is_equal(0.0)  # 그림(Feedback)이 없으면 몸 층도 안 건드린다
 		assert_int(int(en.get_meta(&"n"))).is_equal(0 if stopped else 1)
 		s.queue_free()
