@@ -125,14 +125,16 @@ func face(ways: PackedVector2Array) -> void:
 			_paths[best + 1]["pts"] = turn * (_paths[best + 1]["pts"] as PackedVector2Array)
 
 
-## 땅 가르기: ways 쪽에 가장 가까운 큰 금들이 원 끝에서 far까지 그대로 자란다 (새 획을 얹지 않고 그 금의 길을 늘인다).
-func rift(ways: PackedVector2Array, far: float) -> void:
+## 땅 가르기: ways 쪽에 가장 가까운 큰 금들이 원 끝에서 저마다의 끝(fars)까지 그대로 자란다 (새 획을 얹지 않고 그 금의 길을 늘인다).
+func rift(ways: PackedVector2Array, fars: PackedFloat32Array) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = VfxRng.i()
 	var left := _paths.filter(func(p: Dictionary) -> bool: return float(p["at"]) <= 0.0)
-	for w in ways:
+	for j in ways.size():
 		if left.is_empty():
 			return
+		var w := ways[j]
+		var far := fars[j]
 		var best: Dictionary = left[0]
 		for p: Dictionary in left:
 			if absf(_tip(p).angle_to(w)) < absf(_tip(best).angle_to(w)):
