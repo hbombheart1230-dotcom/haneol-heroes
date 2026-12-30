@@ -6,13 +6,36 @@ extends Node2D
 const FOOT := 0.45  ## 땅에 다 올라야 하는 반 폭 (그림 폭의 몫): 큰 표지가 덜 걸친 채 오르면 땅 밖에 남은 제 그림과 두 겹이 된다
 const SEEP := 0.12  ## 땅이 앉고 나서 옅어지기 시작하는 때 (gw_lifted_slab 셰이더와 같은 값)
 
-var plan: GwLiftSlab
+var plan: GwLiftSlab  # 없으면 아직 안 들린, 금만 간 땅
+var _reach := 0.0  # 그 금의 끝
 var _items: Array = []  # [그림, 네모 (땅 가운데에서의 px), 그림자 진하기, 밑동, 땅을 타나, 아직 있나(Callable)]
 var _t := 0.0
 
 
-func _init(p_plan: GwLiftSlab) -> void:
+func _init(p_plan: GwLiftSlab = null) -> void:
 	plan = p_plan
+
+
+## 짝패를 기다리며 갈라진 채 남는 땅: 금이 물건 위로 지나지 않게 그 위에 물건을 한 번 더 둔다. 금과 함께 걷힌다.
+static func over(main: Node, ground: GwQuakeGround) -> void:
+	for c in ground.get_children():
+		if c is GwSlabThings:
+			return
+	var g := GwSlabThings.new()
+	g._reach = ground.reach
+	g.gather(main, ground.center)
+	ground.add_child(g)
+
+
+func _process(_delta: float) -> void:
+	var ground := get_parent() as GwQuakeGround
+	if ground == null:
+		return
+	modulate.a = ground.stands()
+	var here := _items.filter(func(it: Array) -> bool: return not (it[5] as Callable).is_valid() or it[5].call())
+	if here.size() < _items.size():  # 깨진 단지
+		_items = here
+		queue_redraw()
 
 
 ## 무대의 물건 가운데 이 땅이 덮을 것들.
@@ -22,6 +45,10 @@ func gather(main: Node, center: Vector2) -> void:
 
 
 func put(tex: Texture2D, r: Rect2, shade: float, foot: Vector2, there: Callable = Callable()) -> void:
+	if plan == null:  # 서 있을 뿐이다
+		if Vector2.ZERO.clamp(r.position, r.end).length() < _reach:
+			_items.append([tex, r, shade, foot, false, there])
+		return
 	var shut := r.grow_side(SIDE_BOTTOM, GwLiftSlab.HIGH)
 	var box := PackedVector2Array([shut.position, Vector2(shut.end.x, shut.position.y), shut.end, Vector2(shut.position.x, shut.end.y)])
 	if Geometry2D.intersect_polygons(plan.shape, box).is_empty():

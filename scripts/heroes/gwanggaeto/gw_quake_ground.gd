@@ -108,6 +108,11 @@ func linger(sec: float) -> void:
 	_show()
 
 
+## 아직 걷히지 않은 몫 (1 → 0).
+func stands() -> float:
+	return 1.0 - smoothstep(HOLD, LIFE, _since - maxf(_stay, _keep))
+
+
 ## 기다림이 끝났다: 지금부터 보통처럼 걷힌다.
 func release() -> void:
 	if _keep > 0.0:

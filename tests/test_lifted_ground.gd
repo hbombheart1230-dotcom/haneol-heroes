@@ -210,5 +210,21 @@ func test_a_jar_on_the_slab_is_found_and_gone_when_broken() -> void:
 	assert_vector(on._items[0][3]).is_equal(Vector2(30, 80))
 	assert_bool(on._items[0][4]).is_true()
 	assert_bool(on._items[0][5].call()).is_true()
+	var ground := auto_free(GwQuakeGround.new()) as GwQuakeGround
+	ground.center = center
+	ground.reach = 270.0
+	ground._dress(0)
+	GwSlabThings.over(main, ground)
+	GwSlabThings.over(main, ground)  # 같은 땅에 두 번 불러도 하나
+	assert_int(ground.get_child_count()).is_equal(1)
+	var still := ground.get_child(0) as GwSlabThings
+	assert_int(still._items.size()).is_equal(1)
+	assert_float(still.lift(still._items[0])).is_equal(0.0)
 	field.jars.remove_at(0)
 	assert_bool(on._items[0][5].call()).is_false()
+	still._process(0.0)
+	assert_array(still._items).is_empty()
+	assert_float(still.modulate.a).is_equal(1.0)
+	ground._since = GwQuakeGround.LIFE
+	still._process(0.0)
+	assert_float(still.modulate.a).is_equal(0.0)
