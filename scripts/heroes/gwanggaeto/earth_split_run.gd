@@ -16,6 +16,7 @@ var dir: Vector2
 var quake: QuakeEarthFx
 var ways := PackedVector2Array()  # 자랄 쪽 (단위). 앞의 rift_lines개가 앞과 양옆, 그 뒤가 rift_back
 var fars := PackedFloat32Array()  # 그 줄들이 닿는 끝 (px)
+var slims := PackedFloat32Array()  # 그 줄들의 굵기 (앞줄 = 1)
 
 
 func _init(p_skill: QuakeSkill, p_ctx: SkillContext, p_center: Vector2, p_dir: Vector2 = Vector2.ZERO, p_quake: QuakeEarthFx = null) -> void:
@@ -51,9 +52,11 @@ func _aim() -> void:
 	var front := ways[skill.rift_lines / 2]
 	for i in skill.rift_lines:
 		fars.append(_reach())
+		slims.append(1.0)
 	for b in skill.rift_back:
 		ways.append(front.rotated(deg_to_rad(b.x)))
 		fars.append(maxf(skill.rift_len * b.y, skill.reach()))
+		slims.append(b.z)
 
 
 ## 금 위(원 밖)의 적.
@@ -61,17 +64,18 @@ func _on(tried: PackedVector2Array) -> Array[Enemy]:
 	var out: Array[Enemy] = []
 	for i in tried.size():
 		var far := fars[i] if i < fars.size() else _reach()
+		var slim := slims[i] if i < slims.size() else 1.0
 		var from := center + tried[i] * skill.reach()
 		var to := center + tried[i] * far
 		for en in ctx.enemies_near_segment(from, to, hit_width(skill.reach()) * 0.5):
 			var p := Geometry2D.get_closest_point_to_segment(en.global_position, from, to)
-			if not out.has(en) and p.distance_to(en.global_position) <= hit_width(p.distance_to(center), far) * 0.5 + SkillContext.edge_of(en):
+			if not out.has(en) and p.distance_to(en.global_position) <= hit_width(p.distance_to(center), far, slim) * 0.5 + SkillContext.edge_of(en):
 				out.append(en)
 	return out
 
 
-## 가운데에서 r(px)만큼 떨어진 금(far까지 가는, 0이면 앞줄)이 맞는 폭: 보이는 금의 굵기를 따라 줄어들되 rift_width보다 가늘지 않다. 순수.
-func hit_width(r: float, far: float = 0.0) -> float:
+## 가운데에서 r(px)만큼 떨어진 금(far까지 가는, 0이면 앞줄. slim = 앞줄 굵기의 몫)이 맞는 폭: 보이는 금의 굵기를 따라 줄어들되 rift_width보다 가늘지 않다. 순수.
+func hit_width(r: float, far: float = 0.0, slim: float = 1.0) -> float:
 	far = far if far > 0.0 else _reach()
 	var d := skill.earth
 	if d == null:
@@ -82,7 +86,7 @@ func hit_width(r: float, far: float = 0.0) -> float:
 	var more := QuakeEarthFx.more_joints(d, edge, tip, far)
 	var f := (d.joints * inverse_lerp(start, tip, r) if r < tip else d.joints + more * inverse_lerp(tip, maxf(far, tip + 1.0), r)) / (d.joints + more)
 	var at := clampf((f - 0.4) * 10.0, 0.0, SHAPE.size() - 1.001)
-	return maxf(d.width_px * skill.wide_k() * lerpf(SHAPE[int(at)], SHAPE[int(at) + 1], at - floorf(at)), skill.rift_width)
+	return maxf(slim * d.width_px * skill.wide_k() * lerpf(SHAPE[int(at)], SHAPE[int(at) + 1], at - floorf(at)), skill.rift_width)
 
 
 func _targets() -> Array[Enemy]:
@@ -100,7 +104,7 @@ func _amount(en: Enemy) -> int:
 
 func _begin() -> void:
 	if is_instance_valid(quake):
-		quake.rift(ways, fars)
+		quake.rift(ways, fars, slims)
 
 
 ## 끝까지 갈라진 순간: 금들이 한 번 벌컥 벌어졌다 앉는다. 금이 스르르 멎기만 해서 치는 맛이 없었다 (33). 그림만.

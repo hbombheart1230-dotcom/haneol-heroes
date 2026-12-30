@@ -125,8 +125,8 @@ func face(ways: PackedVector2Array) -> void:
 			_paths[best + 1]["pts"] = turn * (_paths[best + 1]["pts"] as PackedVector2Array)
 
 
-## 땅 가르기: ways 쪽에 가장 가까운 큰 금들이 원 끝에서 저마다의 끝(fars)까지 그대로 자란다 (새 획을 얹지 않고 그 금의 길을 늘인다).
-func rift(ways: PackedVector2Array, fars: PackedFloat32Array) -> void:
+## 땅 가르기: ways 쪽에 가장 가까운 큰 금들이 원 끝에서 저마다의 끝(fars)까지 저마다의 굵기(slims, 없으면 1)로 그대로 자란다 (새 획을 얹지 않고 그 금의 길을 늘인다).
+func rift(ways: PackedVector2Array, fars: PackedFloat32Array, slims := PackedFloat32Array()) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = VfxRng.i()
 	var left := _paths.filter(func(p: Dictionary) -> bool: return float(p["at"]) <= 0.0)
@@ -146,6 +146,7 @@ func rift(ways: PackedVector2Array, fars: PackedFloat32Array) -> void:
 		best["from"] = pts.size() - 1
 		best["tip"] = tip.length()
 		best["far"] = far
+		best["slim"] = slims[j] if j < slims.size() else 1.0
 		for i in range(1, n + 1):
 			var k := float(i) / n
 			var way := tip.lerp(w * far, k)  # 제 끝에서 갈 쪽으로 천천히 돌아선다
@@ -271,7 +272,7 @@ func _draw() -> void:
 		if k > 0.0 and (not lent or p.has("from")):
 			if p.has("from"):
 				var shown := _grown(p) * long
-				_strip(s, p["pts"], float(p["w"]) * slim, shown, shown, run, tint)  # 자랄수록 굵어진다
+				_strip(s, p["pts"], float(p["w"]) * slim * lerpf(1.0, float(p["slim"]), _share(p)), shown, shown, run, tint)  # 자랄수록 굵어진다
 			else:
 				var thin := 1.0 - 0.6 * run
 				var back := thin * long  # 땅 가르기면 나머지 금은 짧게 물러난다

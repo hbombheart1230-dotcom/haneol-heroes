@@ -240,8 +240,8 @@ func _most(fx: QuakeEarthFx, run: EarthSplitRun, ink: Image) -> Vector2:
 				var x := clampi(int(QuakeEarthFx.grain(clampf(s + d * 0.01, 0.0, 1.0), 1.0) * ink.get_width()), 0, ink.get_width() - 1)
 				for y in ink.get_height():
 					solid += float(ink.get_pixel(x, y).a > 0.5) / ink.get_height() / 9.0
-			var hit := run.hit_width(r, float(p["far"]))
-			var seen := float(p["w"]) * QuakeEarthFx.girth(s, 1.0, fx._lift(r / fx.reach, 1.0)) * solid / hit
+			var hit := run.hit_width(r, float(p["far"]), float(p["slim"]))
+			var seen := float(p["w"]) * float(p["slim"]) * QuakeEarthFx.girth(s, 1.0, fx._lift(r / fx.reach, 1.0)) * solid / hit
 			out.y = maxf(out.y, seen)
 			if hit > run.skill.rift_width + 8.0:
 				out.x = minf(out.x, seen)
