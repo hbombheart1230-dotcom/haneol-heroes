@@ -15,8 +15,8 @@ static var _cache: FallPoseData
 ## 땅에 닿은 뒤 눌림 한 번 (모양, 초). 뜬 적의 착지(AirJuggleData.touch_*)와 같은 값.
 @export var touch_squash: Vector2 = Vector2(1.14, 0.84)
 @export var touch_time: float = 0.13
-## 뜬 채 죽은 졸병 (EnemyDeathPose): 날던 몸은 죽는 동작을 이 칸부터 (0·1은 선 자세라 공중에서 벌떡 선다), 떠 있던 자리에서 바닥까지 내려오는 시간(초), 이 높이(px)부터 뜬 것.
-@export var air_cell: int = 2
+## 뜬 채 죽은 졸병 (EnemyDeathPose): 날던 몸은 죽는 동작을 이 칸부터 (0~2는 아직 선 자세라 공중에서 벌떡 선다), 떠 있던 자리에서 바닥까지 내려오는 시간(초), 이 높이(px)부터 뜬 것.
+@export var air_cell: int = 3
 @export var air_drop: float = 0.08
 @export var air_min: float = 16.0
 
