@@ -114,6 +114,7 @@ static func _wave(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: V
 		if n == null:
 			return
 		n.cres_ratio = float(g[2]) / maxf(g[1], 1.0)
+		n.cres_sin = clampf(0.5 / maxf(n.cres_ratio, 0.01), 0.9, 0.9999)  # 번지는 바람: 흰 줄도 바로 옆까지 감는 반원 (맞는 자리 그대로)
 		n.cres_chord0_k = float(g[0]) / s.radius
 		n.cres_thin = l.wave_thin
 		n.fly_r0 = g[0]
@@ -191,7 +192,7 @@ static func exit_px(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir:
 		return 0.0
 	var t := _edge(ctx, center, dir)
 	var g := shape(s, dir)
-	var sag := float(g[2]) - sqrt(maxf(float(g[2]) * float(g[2]) - float(g[1]) * float(g[1]) * 0.25, 0.0))
+	var sag := minf(float(g[2]) - sqrt(maxf(float(g[2]) * float(g[2]) - float(g[1]) * float(g[1]) * 0.25, 0.0)), YiStormRows.ROW_SAG * float(g[1]))  # 반원의 양 끝은 이미 화면 옆 밖이라 더 나갈 것 없다
 	return maxf(minf(t + 60.0, 1100.0) + sag + YiBowStroke.wave_px(s) - s.radius, 0.0)
 
 

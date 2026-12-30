@@ -2,7 +2,6 @@ class_name YiStormRows
 extends RefCounted
 ## 칼바람 줄 쌓기의 계산 (순수·정적): 칼 시각표, 줄이 늦게 닿아 못 맞은 잔 칼의 이어 맞기 (BladeStormSkill에서 뗌, 400줄 규칙).
 
-const HIT_SAG := 0.298  ## 맞는 띠의 앞날이 현보다 나가는 몫 (touches_rows: 0.528 × (1 - cos(asin 0.9)))
 const SPREAD_K := 1.04  ## 번지는 바람: 줄 거리에 대한 앞날 (맞는 끝까지)
 const WRAP_SAG := 0.45  ## 거의 반원인 줄의 처짐 ÷ 현 (0.5 = 온전한 반원)
 const ROW_SAG := 0.3134  ## 보통 줄의 처짐 ÷ 현 (YiBowStroke의 그림: 반지름 = 현 × 0.5 ÷ 0.9)
@@ -107,7 +106,7 @@ static func long_at(s: BladeStormSkill, l: YiCrescentData, center: Vector2, dir:
 	for i in r:
 		if YiCrescentFx.row_time(l, i, r, total, s) <= t + 0.001:
 			reach = maxf(reach, YiCrescentFx.row_dist(s, l, i, r))
-	reach = minf(reach * (cos(half) + 2.0 * sin(half) * HIT_SAG), s.radius)  # 맞는 띠의 앞날 (YiCrescentFx.touches_rows)
+	reach = minf(reach * (cos(half) + 2.0 * sin(half) * ROW_SAG), s.radius)  # 맞는 띠의 앞날 (YiCrescentFx.touches_rows)
 	var far := maxf(minf(reach, seen - l.seen_pad), l.long_from + l.long_min)
 	th = minf(th, (far - l.long_from) * l.long_slim)
 	var most := maxf(half - asin(minf(th * l.long_ink / (far * 0.7), 0.9)), deg_to_rad(l.long_turn))  # 획은 길이의 7할쯤이 가장 굵다

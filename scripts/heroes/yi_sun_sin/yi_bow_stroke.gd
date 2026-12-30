@@ -288,7 +288,7 @@ func _draw_crescent(k: float, shade: bool, on: CanvasItem) -> void:
 	RenderingServer.canvas_item_add_triangle_array(on.get_canvas_item(), _grid(), pts, cols, uvs, PackedInt32Array(), PackedFloat32Array(), tex.get_rid())
 
 
-## 잔 칼 물결 한 획의 높이 px: 29의 값(20 × 2.4~4.0)을 장마다.
+## 잔 칼 물결 한 획의 높이 px: 자료의 wave_px를 장마다.
 static func wave_px(s: BladeStormSkill) -> float:
 	return GrowthStep.k(s.look.crescent.wave_px, s.vfx_level, 48.0)
 

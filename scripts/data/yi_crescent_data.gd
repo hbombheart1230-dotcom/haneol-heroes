@@ -83,7 +83,7 @@ extends Resource
 @export var fly_start_k: float = 0.3  ## 막타: 영웅 앞에서 이 몫의 반지름으로 그어져
 @export var fly_time: float = 0.2  ## 이 시간에 길이 끝까지 날아간다 (끝 = 맞는 순간)
 @export var row_draw: float = 0.12  ## 줄 하나 그어지는 시간 (초)
-@export var wave_px: PackedFloat32Array = PackedFloat32Array([48.0, 56.0, 62.0, 66.0, 68.0])  ## 붓획 잔 칼 물결 그림 높이 px, 넓게 장마다 (29: 20 × 2.4~4.0)
+@export var wave_px: PackedFloat32Array = PackedFloat32Array([48.0, 56.0, 62.0, 66.0, 68.0])  ## 붓획 잔 칼 물결 그림 높이 px, 넓게 장마다 (실제 값은 yi_crescent.tres)
 ## 막타 (YiFinalWave): 29의 훑는 획 — 장마다 29의 반경(px, × final_stroke_len_k = 획 길이)·훑는 각·보이는 끝 몫
 @export var sweep_r: PackedFloat32Array = PackedFloat32Array([334.0, 379.5, 379.5, 387.0, 391.0])
 @export var sweep_deg: float = 220.0
@@ -104,7 +104,7 @@ extends Resource
 @export var top_end: float = -0.08  ## 넷째 장의 가장 먼 줄은 막타 뒤 이만큼까지 또렷하다
 @export var spread_thick: float = 0.85  ## 번지는 바람: 물결 높이 배 (줄이 많아 이웃 줄끼리 붙지 않게 기본보다 덜 두껍다, 38)
 @export var wrap_half: PackedFloat32Array = PackedFloat32Array([130.0, 200.0, 270.0, 340.0])  ## 번지는 바람: 양옆까지 감는 앞 줄들의 반 폭 px (안에서 밖으로, YiStormRows.spread)
-@export var wrap_step: float = 6.0  ## 화면이 짧을 때 (옆으로 쏠 때) 그 뒤 줄들의 앞날 사이 px: 거의 그 자리에서 펴지며 양 끝이 벌어진다
+@export var wrap_step: float = 4.0  ## 화면이 짧을 때 (옆으로 쏠 때) 그 뒤 줄들의 앞날 사이 px: 거의 그 자리에서 펴지며 양 끝이 벌어진다
 @export_group("긴 칼바람 획 (37)")
 @export var long_from: float = 60.0  ## 획이 시작하는 자리 (칼끝, px)
 @export var long_min: float = 160.0  ## 가장 짧은 획
@@ -124,7 +124,7 @@ extends Resource
 @export var sweep_stay: Vector2 = Vector2(0.05, 0.4)  ## 막타 훑는 획이 다 벤 뒤 머무는 초, 영웅 쪽 뿌리부터 마르는 초
 @export var wave_hold: float = 0.08  ## 흰 줄이 길이 끝에 닿은 뒤 머무는 초
 @export var wave_from: float = 130.0  ## 흰 줄이 떠나는 거리 px (칼끝)
-@export var wave_round: Vector2 = Vector2(0.5556, 0.8)  ## 흰 줄의 휨 (반지름 ÷ 현) 가장 둥근·가장 곧은
+@export var wave_round: Vector2 = Vector2(0.5, 0.8)  ## 흰 줄의 휨 (반지름 ÷ 현) 가장 둥근(반원)·가장 곧은
 @export var wave_thin: float = 0.55  ## 길이 끝에서 남는 굵기 몫
 @export var wave_dry: float = 0.32  ## 끝에서 풀어지는 초
 @export var last_px: float = 0.0  ## > 0이면 막타 띠 두께 px (반지름과 떼어서), 장마다 thick_by_stage
@@ -142,9 +142,18 @@ func charge_step(t: float) -> int:
 	return 2 if t + 0.0005 >= charge_at.y else (1 if t + 0.0005 >= charge_at.x else 0)
 
 
-## 그려진 초승달 앞날의 점들: 가운데가 bend만큼 앞, 양끝은 현 위.
-func arc_front(a: Vector2, b: Vector2, bend: Vector2) -> PackedVector2Array:
+## 그려진 초승달 앞날의 점들: 가운데가 bend만큼 앞, 양끝은 현 위. arc = 그린 원호 그대로 (번지는 바람의 반원은 어깨가 넓어 어림으로는 모자란다).
+func arc_front(a: Vector2, b: Vector2, bend: Vector2, arc := false) -> PackedVector2Array:
 	var out := PackedVector2Array()
+	if arc and a != b and bend != Vector2.ZERO:
+		var half := a.distance_to(b) * 0.5
+		var sag := bend.length()
+		var rc := (half * half + sag * sag) / (2.0 * sag)
+		var phi := 2.0 * atan(sag / half)
+		var c := (a + b) * 0.5 + bend.normalized() * (sag - rc)
+		for i in range(-4, 5):
+			out.append(c + bend.normalized().rotated(phi * i / 4.0) * rc)
+		return out
 	for u: float in [0.25, 0.5, 0.75]:
 		out.append(a.lerp(b, u) + bend * (1.0 - pow(u * 2.0 - 1.0, 2.0)))
 	return out

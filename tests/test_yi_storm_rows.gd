@@ -73,7 +73,7 @@ func test_long_strokes_run_forward() -> void:
 	assert_float(was).is_greater(480.0)
 
 
-## 넷째 장은 셋째 장보다 양 끝이 눈에 띄게 길고 (마지막 줄 15% 넘게), 앞날은 화면 안, 끝은 맞는 부채 안.
+## 넷째 장은 셋째 장보다 양 끝이 눈에 띄게 길고 (마지막 줄 10% 넘게), 앞날은 화면 안, 끝은 맞는 부채 안.
 func test_fourth_card_rows_are_longer() -> void:
 	for wide: float in [660.0, 1056.0]:
 		var three := _storm(700.0, 80.0)
@@ -99,7 +99,8 @@ func test_spread_rows_are_a_front_half_circle() -> void:
 			var chord := (p[0] as Vector2).distance_to(p[1])
 			var ends := -((p[0] as Vector2) + (p[1] as Vector2)).y * 0.5  # 양 끝의 높이 (0 = 순신 바로 옆)
 			var front := ends + float(p[2]) * chord
-			assert_float(front).override_failure_message("줄 %d 앞날 %.0f" % [j, front]).is_greater(was + (25.0 if j < 4 or view.x > 400.0 else 4.0))
+			assert_float(front).override_failure_message("줄 %d 앞날 %.0f" % [j, front]).is_greater(was + (25.0 if j < 4 or view.x > 400.0 else 3.0))
+			assert_float(front).is_less(view.x)  # 앞날은 화면 안
 			was = front
 			assert_float(ends).is_between(-1.0, view.x - 40.0)  # 양 끝은 등 뒤로 안 가고 화면 안에 보인다
 			assert_float(chord).is_less_equal(minf(l.row_most, view.y * 0.98) + 0.5)
@@ -126,6 +127,23 @@ func test_spread_hits_the_front_half_only() -> void:
 	assert_bool(hit.call(Vector2(0, -720), 0.3)).is_false()
 	assert_bool(hit.call(Vector2(0, 60), 1.55)).is_false()
 	assert_bool(hit.call(Vector2(560, -300), 1.55)).is_false()  # 그린 폭 밖
+
+
+## 번지는 바람 (38 검토): 그린 반원의 어디에 닿든 맞는다 (다 채운 줄 수). 막타의 흰 줄도 바로 옆까지 감는 반원이라 그림이 안 간 옆이 맞지 않는다.
+func test_spread_hits_where_it_is_drawn() -> void:
+	var s := _storm(800.0, 179.0)
+	s.side_cuts = 8
+	var l := s.look.crescent
+	var r := 10
+	for j in 4:
+		var p := YiCrescentFx._row(s, l, Vector2.ZERO, Vector2.UP, j, r)
+		for q: Vector2 in l.arc_front(p[0], p[1], Vector2.UP * float(p[4]) * (p[0] as Vector2).distance_to(p[1]), true):
+			assert_float(q.length()).is_between(l.wrap_half[j] * 0.88, l.wrap_half[j] * 1.02)  # 원호의 모든 점이 거의 같은 거리 = 반원
+			assert_float(q.y).is_less(l.wrap_half[j] * 0.05)
+	var g := YiFinalWave.shape(s, Vector2.UP)
+	var end := asin(minf(float(g[1]) * 0.5 / float(g[2]), 0.9999))
+	var tip := Vector2(sin(end) * float(g[2]), -(s.radius - float(g[2]) + float(g[2]) * cos(end)))  # 길이 끝에서 그린 줄의 오른쪽 끝
+	assert_float(rad_to_deg(Vector2.UP.angle_to(tip))).is_greater(85.0)
 
 
 ## 닿는 끝이 길어져도 줄 한 획은 row_most를 안 넘고, 앞날은 넓히기 전 자리 그대로다 (38).
