@@ -110,7 +110,7 @@ static func _wave(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: V
 	sw.hold = l.fly_time - l.row_draw + (0.4 if out > 0.0 else l.wave_hold)
 	sw.dry = l.wave_dry
 	YiCrescentFx._at(ctx, 0.0, hit_in, func(_parent: Node, age: float) -> void:
-		var n := YiBowStroke.crescent(ctx, s, sw, center, dir, 1.0, YiBowStroke.wave_px(s) * l.charge_thick[step], g[1], s.radius)
+		var n := YiStormStrokes.crescent(ctx, s, sw, center, dir, 1.0, YiStormStrokes.wave_px(s) * l.charge_thick[step], g[1], s.radius)
 		if n == null:
 			return
 		n.cres_ratio = float(g[2]) / maxf(g[1], 1.0)
@@ -193,7 +193,7 @@ static func exit_px(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir:
 	var t := _edge(ctx, center, dir)
 	var g := shape(s, dir)
 	var sag := minf(float(g[2]) - sqrt(maxf(float(g[2]) * float(g[2]) - float(g[1]) * float(g[1]) * 0.25, 0.0)), YiStormRows.ROW_SAG * float(g[1]))  # 반원의 양 끝은 이미 화면 옆 밖이라 더 나갈 것 없다
-	return maxf(minf(t + 60.0, 1100.0) + sag + YiBowStroke.wave_px(s) - s.radius, 0.0)
+	return maxf(minf(t + 60.0, 1100.0) + sag + YiStormStrokes.wave_px(s) - s.radius, 0.0)
 
 
 ## 시전 자리에서 겨눈 쪽 화면 끝까지의 거리 (화면을 모르면 INF).

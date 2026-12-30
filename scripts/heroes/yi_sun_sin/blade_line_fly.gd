@@ -21,7 +21,7 @@ static func fire(s: BladeStormSkill, ctx: SkillContext, center: Vector2, dir: Ve
 		return
 	var l: YiCrescentData = s.look.crescent if s.look != null else null
 	draw = draw and l != null
-	if draw and not l.tex_stroke:  # 37: 붓획 판은 앞으로 길게 뻗는 줄(YiBowStroke._long)이 막타까지 잇는다 (작은 초승달 셋은 덩어리로 보였다)
+	if draw and not l.tex_stroke:  # 37: 붓획 판은 앞으로 길게 뻗는 줄(YiStormStrokes._long)이 막타까지 잇는다 (작은 초승달 셋은 덩어리로 보였다)
 		for j in 3:
 			_later(ctx, maxf(total - BREATH - FLY - (2 - j) * GAP, 0.0), func() -> void:
 				_fly(s, ctx, center, dir, SIZES[j], FLY, total))
@@ -44,8 +44,8 @@ static func _fly(s: BladeStormSkill, ctx: SkillContext, center: Vector2, dir: Ve
 	sw.peak_at = 1.0
 	sw.hold = flight
 	sw.dry = 0.08
-	var th := (YiBowStroke.wave_px(s) if l.long_final_px.is_empty() else GrowthStep.k(l.long_final_px, s.vfx_level)) * k * l.charge_thick[YiCrescentFx.charge_step(s, total)]
-	var n := YiBowStroke.crescent(ctx, s, sw, center, dir, 1.0, th, chord, s.line_len)
+	var th := (YiStormStrokes.wave_px(s) if l.long_final_px.is_empty() else GrowthStep.k(l.long_final_px, s.vfx_level)) * k * l.charge_thick[YiCrescentFx.charge_step(s, total)]
+	var n := YiStormStrokes.crescent(ctx, s, sw, center, dir, 1.0, th, chord, s.line_len)
 	if n == null:
 		return
 	n.fly_r0 = FROM + 40.0
