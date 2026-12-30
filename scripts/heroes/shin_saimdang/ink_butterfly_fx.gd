@@ -9,7 +9,7 @@ const HOLD := 0.06     ## 날개를 맞대고 서 있는 초
 const CLOSED := 0.14   ## 맞댄 날개가 벌어진 몫 (0이면 실처럼 가늘어진다)
 const LIFT := 0.4      ## 날개가 되어 떠나는 초 (여기부터 길을 난다)
 const FLY := 0.46
-const FADE := 0.3
+const FADE := 0.2
 const HIGH := 62.0     ## 나는 높이 px
 const SIZE := 158.0    ## 날개 하나의 길이 px
 ## 날개 [머리 쪽에서 벌어진 각, 길이, 휨, 너비]: 앞날개, 뒷날개. 반대쪽은 거울.
