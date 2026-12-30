@@ -32,6 +32,7 @@ static func drive(e: Enemy, rig: Node, clip: Dictionary) -> void:
 	var dead := e.health != null and e.health.is_dead()
 	if not dead and p > 0.0 and left <= ahead:
 		rig.play_body("idle", false, -1.0, 1.0)
+		rig.pin_body(FlyCell.KEY, 0.0)
 		return
 	if not dead:
 		p /= maxf(1.0 - ahead * (1.0 - p) / maxf(left, 0.001), 0.001)  # 되감기는 섞기 시작할 때 끝난다
