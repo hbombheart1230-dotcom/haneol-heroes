@@ -28,7 +28,6 @@ var _lined := {}
 var _pics: Array[MeshInstance2D] = []
 var _over := PackedInt32Array()
 var _light: Node2D
-var _brush: MeshInstance2D  # 내려앉은 별 셋의 붓 빛살 (그물 하나, 그때는 글자가 이미 걷혔다)
 var _seams: Array[ConstellationSeam] = []
 
 
@@ -145,7 +144,7 @@ func _physics_process(delta: float) -> void:
 	for i in _pics.size():
 		_show(i)
 	_light.queue_redraw()
-	_land_stars()
+	queue_redraw()
 	if _t >= over_at() + eff.fade:
 		queue_free()
 
@@ -295,34 +294,15 @@ func _show(i: int) -> void:
 		pic.z_index = 5 if up == 1 or f == null or f.feel == null else f.feel.skill_art_z
 
 
-## 세 별이 내려앉는 순간 흰 점이 금빛 붓 별로 터지고 (터지는 별과 같은 붓, 38: 작은 흰 점 셋으로 끝나 약했다), 줄이 이어진 뒤 결을 따라 마른다.
-func _land_stars() -> void:
-	if _t < star_at() or stars.is_empty():
+## 내려앉은 세 별: 닿는 순간 흰 점이 하늘의 그 별로 크게 피었다가, 줄이 이어진 뒤 줄어들며 걷힌다 (정오의 별과 같은 그림, 38: 작은 흰 점 셋으로 끝나 약했다).
+func _draw() -> void:
+	var sky_star := ctx.player.hero.kit.get(&"dash") as MeteorSkill if is_instance_valid(ctx.player) and ctx.player.hero and ctx.player.hero.kit else null
+	if _t < star_at() or stars.is_empty() or sky_star == null or sky_star.orbit_art == null:
 		return
-	if _brush == null:
-		_brush = MeshInstance2D.new()
-		_brush.mesh = rays()
-		_brush.material = SjBrushMesh.material({"kind": 1, "fly": 1.0, "age": 1.0, "tail": 1.0, "hot": StarThread.WHITE, "ink": Color(StarThread.INK, 1.0)})
-		add_child(_brush)
-	var age := _t - star_at()
-	var m := _brush.material as ShaderMaterial
-	m.set_shader_parameter("thick", eff.ray_px * (1.0 + 0.5 * exp(-age * 28.0)))
-	m.set_shader_parameter("heat", 0.9 * maxf(1.0 - age * 10.0, 0.0))
-	m.set_shader_parameter("gone", clampf((_t - line_at(spots.size() - 2)) / (eff.glow + eff.fade), 0.0, 1.0))
-
-
-## 별마다 빛살 넷 (끝 → 가운데: 가운데가 굵다), 위아래가 길고 조금씩 기운다.
-func rays() -> ArrayMesh:
-	var ways: Array[PackedVector2Array] = []
+	var pop := exp(-(_t - star_at()) * 14.0)
+	var left := shown()
 	for i in stars.size():
-		var tilt := VfxRng.range_f(-0.25, 0.25)
-		for r in 4:
-			var out := (Vector2.from_angle(PI * 0.5 * r) * eff.ray).rotated(tilt)
-			var way := PackedVector2Array()
-			for q in 5:
-				way.append(place(i) + out * (1.0 - q / 4.0))
-			ways.append(way)
-	return SjBrushMesh.ribbons(ways)
+		StarTail.star(self, sky_star.orbit_art, place(i), Vector2.ONE * eff.land_px * (1.0 + 0.35 * pop) * lerpf(0.6, 1.0, left), Color(1, 1, 1, left))
 
 
 ## 별자리 전체의 진하기 (끝에서 스러진다).
