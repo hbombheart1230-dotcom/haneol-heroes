@@ -11,13 +11,13 @@
 [sub_resource type="Resource" id="Pal"]
 ; 한산 바람 띠(hansan_tone)와 같은 먹잿빛 식구
 script = ExtResource("3_s")
-hot = Color(1, 1, 1, 1)
-core = Color(1, 1, 1, 1)
-body = Color(0.677, 0.681, 0.69, 1)
-deep = Color(0.266, 0.274, 0.296, 1)
-ash_dark = Color(0.266, 0.274, 0.296, 1)
-ash_light = Color(1, 1, 1, 1)
-ink = Color(0.0925, 0.104, 0.13, 1)
+hot = Color(0.987, 0.987, 0.988, 1)
+core = Color(0.941, 0.941, 0.943, 1)
+body = Color(0.8, 0.802, 0.808, 1)
+deep = Color(0.47, 0.477, 0.493, 1)
+ash_dark = Color(0.47, 0.477, 0.493, 1)
+ash_light = Color(0.941, 0.941, 0.943, 1)
+ink = Color(0.136, 0.146, 0.172, 1)
 
 [sub_resource type="Resource" id="Heavy"]
 script = ExtResource("2_h")
@@ -39,8 +39,8 @@ chips = true
 chip_size = 0.14
 chip_long = 2.4
 chip_rise = 0.42
-chip_dark = Color(0.184, 0.194, 0.217, 1)
-chip_light = Color(0.958, 0.959, 0.96, 1)
+chip_dark = Color(0.289, 0.298, 0.319, 1)
+chip_light = Color(0.911, 0.912, 0.914, 1)
 
 [resource]
 script = ExtResource("1_k")
@@ -50,8 +50,8 @@ piece_art = ExtResource("t_dot")
 pieces = Vector2i(4, 5)
 piece_size = Vector2(9, 16)
 piece_ratio = 0.6
-piece_light = Color(1, 1, 1, 1)
-piece_shade = Color(0.354, 0.362, 0.381, 1)
+piece_light = Color(0.941, 0.941, 0.943, 1)
+piece_shade = Color(0.592, 0.597, 0.609, 1)
 out_speed = Vector2(70, 180)
 up_speed = Vector2(220, 330)
 spin = 7.0
@@ -59,4 +59,4 @@ dust_art = ExtResource("t_wash")
 dust = Vector2i(2, 3)
 dust_size = Vector2(56, 88)
 dust_speed = 110.0
-dust_color = Color(0.673, 0.677, 0.686, 0.32)
+dust_color = Color(0.799, 0.801, 0.807, 0.32)

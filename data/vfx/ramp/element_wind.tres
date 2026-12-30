@@ -11,3 +11,4 @@ script = ExtResource("1_ramp")
 gradient = ExtResource("g")
 slot = 19
 solid = 1.0
+fit = Vector3(0.15, 0.97, 1.3)

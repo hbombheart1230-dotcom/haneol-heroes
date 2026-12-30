@@ -41,6 +41,7 @@ uniform vec4 light_col : source_color = vec4(1.0);
 uniform bool use_tone = false;
 uniform sampler2D tone_tex : source_color, repeat_disable, filter_linear;
 // 색 띠를 쓸 때만 (한산 은빛 39): 속이 비치지 않게 (0 = 그대로), 마르면서 빛줄기가 꼬리부터 식는 몫 (0 = 그대로).
+uniform vec3 tone_range = vec3(0.0, 1.0, 1.0);  // 그림의 낮은 값·높은 값·굽이 → 띠의 0~1
 uniform float tone_solid = 0.0;
 uniform float tone_dim = 0.0;
 // 테 두께 (그림 px), 밝은 결 문턱 (낮을수록 많다).
@@ -131,7 +132,9 @@ void fragment() {
 	}
 	if (use_tone) {
 		float cool = 1.0 - tone_dim * clamp(erode * (2.0 - at.x), 0.0, 1.0);
-		c.rgb = texture(tone_tex, vec2(dot(c.rgb, vec3(0.299, 0.587, 0.114)) * cool, 0.5)).rgb;
+		float tl = dot(c.rgb, vec3(0.299, 0.587, 0.114));
+		tl = pow(clamp((tl - tone_range.x) / (tone_range.y - tone_range.x), 0.0, 1.0), tone_range.z);
+		c.rgb = texture(tone_tex, vec2(tl * cool, 0.5)).rgb;
 		c.a = mix(c.a, smoothstep(0.15, 0.6, c.a), tone_solid);
 	}
 	if (body_col.a > 0.0) {  // 그림은 꼴·농담만 빌리고 색은 셋으로 다시 칠한다

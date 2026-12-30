@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_band_c.png" id="t_band"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_stroke_c.png" id="t_cone"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_fan.png" id="t_arc"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_dust.png" id="t_dust"]
 
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_flagburst.png" id="t_flag"]
@@ -23,6 +24,7 @@ gradient = ExtResource("g")
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
 tone = SubResource("gt")
+tone_range = Vector3(0.23, 0.99, 3.5)
 tone_solid = 1.0
 tone_dim = 0.28
 body_tex = ExtResource("t_band")
@@ -47,6 +49,7 @@ dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
 [sub_resource type="Resource" id="Cone"]
 script = ExtResource("2_stroke")
 tone = SubResource("gt")
+tone_range = Vector3(0.62, 0.99, 1)
 tone_solid = 1.0
 tone_dim = 0.28
 body_tex = ExtResource("t_cone")
@@ -74,6 +77,7 @@ dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
 [sub_resource type="Resource" id="Ring"]
 script = ExtResource("2_stroke")
 tone = SubResource("gt")
+tone_range = Vector3(0.23, 0.99, 3.5)
 tone_solid = 1.0
 tone_dim = 0.28
 body_tex = ExtResource("t_band")
@@ -98,6 +102,7 @@ dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
 [sub_resource type="Resource" id="Slam"]
 script = ExtResource("2_stroke")
 tone = SubResource("gt")
+tone_range = Vector3(0.23, 0.99, 3.5)
 tone_solid = 1.0
 tone_dim = 0.28
 body_tex = ExtResource("t_band")
@@ -122,12 +127,13 @@ echo_delay = 0.05
 echo_width_k = 0.85
 dust_tex = ExtResource("t_dust")
 dust_size = Vector2(44, 15)
-dust_tint = Color(1.4, 1.24, 1.26, 0.9)
+dust_tint = Color(1.32, 1.17, 1.2, 0.9)
 dust_by_tier = PackedInt32Array(3, 3, 4, 4, 6)
 
 [sub_resource type="Resource" id="Charge"]
 script = ExtResource("2_stroke")
 tone = SubResource("gt")
+tone_range = Vector3(0.23, 0.99, 3.5)
 tone_solid = 1.0
 tone_dim = 0.28
 body_tex = ExtResource("t_band")
@@ -150,7 +156,7 @@ echo_delay = 0.05
 echo_width_k = 0.7
 dust_tex = ExtResource("t_dust")
 dust_size = Vector2(44, 15)
-dust_tint = Color(1.4, 1.24, 1.26, 0.9)
+dust_tint = Color(1.32, 1.17, 1.2, 0.9)
 dust_by_tier = PackedInt32Array(3, 3, 4, 4, 6)
 
 [sub_resource type="Resource" id="V_spread"]
@@ -160,19 +166,18 @@ decal = ExtResource("t_flag")
 paint_sweep = 1.0
 paint_from = 0.22
 paint_out = true
-glow_color = Color(0.39, 0.397, 0.415, 1)
+glow_color = Color(0.633, 0.637, 0.648, 1)
 
 [resource]
 script = ExtResource("1_set")
 hit_tone = ExtResource("hit_tone")
-hit_shade = &"deep"
-hit_edge = &"hot"
-hit_alpha = 1.0
+hit_art = ExtResource("t_arc")
+hit_alpha = 0.9
 hit_small = true
 troop_floor = ExtResource("troop_floor")
 elite = ExtResource("elite")
 art_ramp = ExtResource("r_art")
-mark_tint = Color(1.4, 1.24, 1.26, 1)
+mark_tint = Color(1.32, 1.17, 1.2, 1)
 own_cone = true
 element = &"wind"
 move_ramp = ExtResource("r_art")

@@ -44,6 +44,8 @@ const ALL: Array[String] = ["res://data/vfx/ramp/yi_sun_sin.tres", "res://data/v
 @export var deep: Gradient
 ## 군대·원소 칸: 그림의 옅은 결까지 속이 비치지 않게 하는 몫 (0 = 그림 투명도 그대로). 띠 그림의 알파에 1 - 값으로 싣는다.
 @export_range(0.0, 1.0) var solid: float = 0.0
+## 이 띠를 쓰는 그림들의 밝기 범위 (낮은 값, 높은 값, 굽이) → 띠의 0~1 (39). 띠 그림을 구울 때 미리 편다.
+@export var fit: Vector3 = Vector3(0, 1, 1)
 ## 안 '다': 그림 모양대로 번지는 더하기 빛 세기 (0 = 끔). 빛 층에 그림 자체를 한 번 더 그려 그림 종류당 그리기 +1.
 @export_range(0.0, 2.0) var shape_glow: float = 0.0
 ## 안 '다': 빛 색 (띠의 밝은 쪽이 기본).
@@ -79,7 +81,7 @@ static func atlas() -> ImageTexture:
 		var base := _slot_of(r) * 2
 		var deep_g := r.deep_lit if r.deep_lit else (r.deep if r.deep else r.gradient)
 		for x in ATLAS_W:
-			var u := float(x) / (ATLAS_W - 1)
+			var u := pow(clampf((float(x) / (ATLAS_W - 1) - r.fit.x) / (r.fit.y - r.fit.x), 0.0, 1.0), r.fit.z)
 			img.set_pixel(x, base, Color(r.gradient.sample(u), 1.0 - r.solid))
 			img.set_pixel(x, base + 1, Color(deep_g.sample(u), 1.0 - r.solid))
 	_atlas = ImageTexture.create_from_image(img)

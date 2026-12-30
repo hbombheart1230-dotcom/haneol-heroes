@@ -215,6 +215,7 @@ func _attach() -> void:
 	if data and data.tone:
 		m.set_shader_parameter("use_tone", true)
 		m.set_shader_parameter("tone_tex", data.tone)
+		m.set_shader_parameter("tone_range", data.tone_range)
 		m.set_shader_parameter("tone_solid", data.tone_solid)
 		m.set_shader_parameter("tone_dim", data.tone_dim)
 

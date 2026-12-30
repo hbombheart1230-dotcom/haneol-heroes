@@ -112,8 +112,12 @@ static func play(l: PaintFlashLayer, e: Enemy, landed: bool = true, atk: EnemyAt
 		var el := tone_set(e, a)
 		var own := big or (el != null and el.hit_small)
 		var way := arc_way(d, r) if big else Vector2(r * 0.4, 0.0)
-		l.put(L.TOP, d.arc_art, at + aim * way.x, aim * way.y, Vector2(1.0, 0.53) * r * d.arc_k, aim.angle(), ARC_GROW,
-			d.arc_time, arc_tone(d, el) if own else d.arc_color, edge_tone(d, el) if own else Color.TRANSPARENT)
+		if own and el and el.hit_art:  # 정사각 그림: 초승달 키가 공용 호와 같게
+			l.put(L.TOP, el.hit_art, at + aim * way.x, aim * way.y, Vector2.ONE * 0.64 * r * d.arc_k, aim.angle(), ARC_GROW,
+				d.arc_time, Color(el.mark_tint, arc_alpha(d, el)))
+		else:
+			l.put(L.TOP, d.arc_art, at + aim * way.x, aim * way.y, Vector2(1.0, 0.53) * r * d.arc_k, aim.angle(), ARC_GROW,
+				d.arc_time, arc_tone(d, el) if own else d.arc_color, edge_tone(d, el) if own else Color.TRANSPARENT)
 	if e.data.super_armor and landed:  # 중갑·방패: 부딪힘 불똥
 		for i in d.sparks:
 			var turn := aim.angle() + VfxRng.range_f(-0.7, 0.7)
