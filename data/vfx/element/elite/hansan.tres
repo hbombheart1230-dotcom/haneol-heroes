@@ -16,6 +16,9 @@ gradient = ExtResource("g")
 [sub_resource type="Resource" id="Cone"]
 script = ExtResource("2_s")
 tone = SubResource("gt")
+tone_range = Vector3(0.6, 0.99, 1)
+tone_solid = 1.0
+tone_dim = 0.28
 body_tex = ExtResource("t_cone")
 width_px = 104.0
 sweep_k = 1.0
@@ -39,6 +42,9 @@ dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
 [sub_resource type="Resource" id="Push"]
 script = ExtResource("2_s")
 tone = SubResource("gt")
+tone_range = Vector3(0.6, 0.99, 1)
+tone_solid = 1.0
+tone_dim = 0.28
 body_tex = ExtResource("t_cone")
 width_px = 120.0
 radius_k = 0.8
@@ -80,6 +86,9 @@ crack_life = 0.35
 [sub_resource type="Resource" id="Charge"]
 script = ExtResource("2_s")
 tone = SubResource("gt")
+tone_range = Vector3(0.2, 0.98, 1.8)
+tone_solid = 1.0
+tone_dim = 0.28
 body_tex = ExtResource("t_charge")
 under_bodies = true
 tail_w = 0.75
@@ -110,12 +119,15 @@ chips = true
 chip_size = 0.12
 chip_long = 1.4
 chip_rise = 0.4
-chip_dark = Color(0.17, 0.168, 0.17, 1)
-chip_light = Color(0.56, 0.55, 0.54, 1)
+chip_dark = Color(0.289, 0.298, 0.319, 1)
+chip_light = Color(0.911, 0.912, 0.914, 1)
 
 [sub_resource type="Resource" id="Cut"]
 script = ExtResource("2_s")
 tone = SubResource("gt")
+tone_range = Vector3(0.6, 0.99, 1)
+tone_solid = 1.0
+tone_dim = 0.28
 body_tex = ExtResource("t_cone")
 under_bodies = true
 tail_w = 0.5
@@ -146,19 +158,16 @@ chips = true
 chip_size = 0.16
 chip_long = 2.4
 chip_rise = 0.25
-chip_dark = Color(0.17, 0.168, 0.17, 1)
-chip_light = Color(0.56, 0.55, 0.54, 1)
+chip_dark = Color(0.289, 0.298, 0.319, 1)
+chip_light = Color(0.911, 0.912, 0.914, 1)
 chip_shard = true
-
-[sub_resource type="Gradient" id="lane_g"]
-offsets = PackedFloat32Array(0, 0.4, 0.78, 0.9, 0.97)
-colors = PackedColorArray(0.05, 0.05, 0.055, 1, 0.11, 0.11, 0.113, 1, 0.2, 0.199, 0.199, 1, 0.4, 0.395, 0.39, 1, 0.6, 0.59, 0.575, 1)
-
-[sub_resource type="GradientTexture1D" id="lane_gt"]
-gradient = SubResource("lane_g")
 
 [sub_resource type="Resource" id="LaneEdge"]
 script = ExtResource("2_s")
+tone = SubResource("gt")
+tone_range = Vector3(0.2, 0.98, 0.8)
+tone_solid = 1.0
+tone_dim = 0.28
 body_tex = ExtResource("t_charge")
 under_bodies = true
 tail_w = 0.9
@@ -174,11 +183,11 @@ dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
 
 [sub_resource type="Resource" id="Lane"]
 script = ExtResource("2_s")
-tone = SubResource("lane_gt")
+tone = SubResource("gt")
+tone_range = Vector3(0.2, 0.98, 1.8)
+tone_solid = 1.0
+tone_dim = 0.28
 body_tex = ExtResource("t_charge")
-body_color = Color(0.21, 0.209, 0.211, 1)
-rim_color = Color(0.05, 0.05, 0.055, 1)
-light_color = Color(0.86, 0.85, 0.83, 1)
 under_bodies = true
 tail_w = 0.9
 tip_w = 0.8
@@ -209,8 +218,8 @@ chips = true
 chip_size = 0.16
 chip_long = 2.4
 chip_rise = 0.25
-chip_dark = Color(0.17, 0.168, 0.17, 1)
-chip_light = Color(0.56, 0.55, 0.54, 1)
+chip_dark = Color(0.289, 0.298, 0.319, 1)
+chip_light = Color(0.911, 0.912, 0.914, 1)
 chip_shard = true
 step_px = 190.0
 step_r = 44.0
@@ -219,6 +228,9 @@ run_time = 0.0
 [sub_resource type="Resource" id="Shove"]
 script = ExtResource("2_s")
 tone = SubResource("gt")
+tone_range = Vector3(0.6, 0.99, 1)
+tone_solid = 1.0
+tone_dim = 0.28
 body_tex = ExtResource("t_cone")
 width_px = 104.0
 sweep_k = 0.96
