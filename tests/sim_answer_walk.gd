@@ -18,16 +18,16 @@ static func tick(boss: Enemy, p: Player, force := false) -> Enemy:
 	for w: Variant in boss.get_meta(BossPilsalAnswer.TARGETS, []):
 		if not is_instance_valid(w) or (w as Enemy).health.is_dead():
 			continue
-		var d := p.global_position.distance_to((w as Enemy).global_position)
+		var d := p.global_position.distance_to(BotSight.at(w))
 		if d < bd:
 			bd = d
 			best = w as Enemy
 	if best == null:
 		return null
-	var dir := (best.global_position - p.global_position).normalized()
+	var dir := (BotSight.at(best) - p.global_position).normalized()
 	p.set_move_input(dir if bd > NEAR else Vector2.ZERO)
 	if bd > DASH_FROM and not p.is_dashing() and p.dash.can_consume():
-		p.request_dash(dir)
+		BotLift.dash(p, dir)  # 봇의 손을 거친다 (12-26: 모으다 내닫던 샛길). 봇이 없는 판은 request_dash 그대로
 	return best
 
 
@@ -54,16 +54,16 @@ static func flag_tick(boss: Enemy, p: Player, force := false) -> Enemy:
 			f.set_meta(SEEN, now)
 		if now - float(f.get_meta(SEEN)) < FLAG_NOTICE:
 			continue
-		var d := p.global_position.distance_to(f.global_position)
+		var d := p.global_position.distance_to(BotSight.at(f))
 		if d < bd:
 			bd = d
 			best = f
 	if best == null:
 		return null
-	var dir := (best.global_position - p.global_position).normalized()
+	var dir := (BotSight.at(best) - p.global_position).normalized()
 	p.set_move_input(dir if bd > NEAR else Vector2.ZERO)
 	if bd > DASH_FROM and p.dash.can_consume():
-		p.request_dash(dir)
+		BotLift.dash(p, dir)  # 봇의 손을 거친다 (12-26: 모으다 내닫던 샛길). 봇이 없는 판은 request_dash 그대로
 	return best
 
 
