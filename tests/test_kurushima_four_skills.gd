@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## 구루시마 기술 4개 (메인 12-13, 결정 7 B안): 보통 = ① 뱃칼 베기 · ② 화포 한 방 · 간판 뱃전 갈고리 · 필살 물때 포격 (큰 박자, 외침 글자),
-## 어려움·지옥은 뽑기 묶음 (물살 띠 · 꺾인 물살 · 화포 세 발)에서 +1·+2. 붙박이 거인이라 거리 띠에 빈 곳이 없어야 한다
+## 어려움·지옥은 뽑기 묶음 (물살 띠 · 꺾인 물살 · 화포 네 발)에서 +1·+2. 붙박이 거인이라 거리 띠에 빈 곳이 없어야 한다
 ## (가까우면 칼, 중간·멀면 갈고리·화포 — 같은 종류 연속 금지 뒤에도 닿는 수가 남음). 기세는 ② 화포만, 뱃전은 화포(뽑기 세 발 포함) 뒤에 열림.
 ## 대장 틀 boss_frame_kurushima: 군기 없음·갑옷 1·읽기 0·비켜서기 0, 체력·피해 올리기 없음. 부르기 (메인 12-13 대장 보완):
 ## 주기·그로기·등장 근접 = 창병 myeong_ashigaru, 광폭 중장 = 쌍칼 myeong_shadow, 등장 중장 = 가토 my_vice_admiral, 와키 조총 줄 없음, 물러섬 0.
@@ -79,7 +79,7 @@ func test_hard_and_hell_draw_one_and_two_from_own_pool() -> void:
 	assert_bool(pool.announce).is_false()
 	assert_array(Array(pool.draws_by_mode)).is_equal([0, 1, 2])
 	var pool_names: Array = pool.skills.map(func(a: EnemyAttackData) -> String: return a.draw_name)
-	assert_array(pool_names).contains_exactly_in_any_order(["물살 띠", "꺾인 물살", "화포 세 발"])
+	assert_array(pool_names).contains_exactly_in_any_order(["물살 띠", "꺾인 물살", "화포 네 발"])
 	for s in 12:
 		for lv in [1, 2, 4]:
 			assert_int(_skills(BossDraw.apply(d, s, -1, lv, 1)).size()).is_equal(5)
@@ -137,7 +137,7 @@ func test_cannon_opens_the_deck_and_draw_cannon_too() -> void:
 	var opens := d.boss_feel.fixed_giant.open_after
 	assert_bool(opens.has("cannon")).is_true()
 	assert_bool(opens.has("cannon_big")).is_true()
-	var draw: EnemyAttackData = d.boss_feel.draw_pool.skills.filter(func(a: EnemyAttackData) -> bool: return a.draw_name == "화포 세 발")[0]
+	var draw: EnemyAttackData = d.boss_feel.draw_pool.skills.filter(func(a: EnemyAttackData) -> bool: return a.draw_name == "화포 네 발")[0]
 	assert_bool(opens.has(String(draw.resource_name))).is_true()
 	var b := rig.boss(d)
 	var g := FixedGiant.of(b)

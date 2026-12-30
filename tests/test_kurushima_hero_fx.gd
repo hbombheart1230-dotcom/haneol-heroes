@@ -56,7 +56,7 @@ func test_sea_colour_and_light_glow() -> void:
 			assert_bool(purple or redish).override_failure_message(str(c)).is_false()
 
 
-## ② 화포 한 방·화포 세 발은 영웅급에서 포탄 터짐, 필살 물때 포격 표시는 물기둥 (벌의 hero_mark).
+## ② 화포 한 방·화포 네 발은 영웅급에서 포탄 터짐, 필살 물때 포격 표시는 물기둥 (벌의 hero_mark).
 ## 필살 Beat_tide_marks에는 hero_top_vfx를 일부러 비워 둔다 — 그래서 벌의 hero_mark(물기둥)를 쓴다.
 func test_cannon_and_tide_marks_differ_at_hero_grade() -> void:
 	var boss := load(BOSS) as EnemyData
@@ -72,7 +72,7 @@ func test_cannon_and_tide_marks_differ_at_hero_grade() -> void:
 	assert_object(fx.mark_vfx(beat.marks.top_vfx, beat.marks.hero_top_vfx)).is_same(fx.hero_mark)
 	var three := false
 	for s: EnemyAttackData in (load(POOL) as BossDrawPool).skills:
-		if s.draw_name == "화포 세 발":
+		if s.draw_name == "화포 네 발":
 			three = true
 			assert_object(fx.mark_vfx(s.marks.top_vfx, s.marks.hero_top_vfx)).is_same(load(HERO_CANNON))
 	assert_bool(three).is_true()
