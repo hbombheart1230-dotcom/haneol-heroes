@@ -64,7 +64,7 @@ static func _attack(e: Enemy, data: EnemyData) -> void:
 	if e.attack and BigHit.applies_to(e):  # 큰 한 방: 예고 있는 큰 공격은 영웅 최대 체력 대비 (BigHitData), 보스 틀이면 필살 사슬만
 		e.attack.hit_damage = func(d: EnemyAttackData, p: Player) -> int: return BossFrame.hit_damage(e, d, p)
 	if e.attack and data.is_boss:  # 다른 적 예고가 떠 있으면 큰 한 방 예고를 잠깐 미룸 (BossHushData.defer_max, 안 '가')
-		e.attack.big_defer = func() -> bool: return FoeHuntControl.defers(e) or BossDebuff.defers(e) or BossHush.defer(e) or BossFairGate.unread_held(e)  # + 끌어온 뒤 못 읽는 수 잠깐 없음 (틀만)
+		e.attack.big_defer = func() -> bool: return FoeHuntControl.defers(e) or BossDebuff.defers(e) or BossHush.defer(e) or BossFairGate.unread_held(e) or TellTurn.boss_waits(e)  # + 끌어온 뒤 못 읽는 수 잠깐 없음 (틀만)
 	if e.attack and not data.is_boss:  # 졸병·정예·중장 돌진은 몸이 닿을 때 친다 (ChargeRun, 대장은 예고 끝)
 		e.attack.set_meta(ChargeRun.ON, true)
 	if e.attack and not data.is_boss:  # 우두머리 큰 한 방 동안 새 공격 멈춤 (BossHushData)

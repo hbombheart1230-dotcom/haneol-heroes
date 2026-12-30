@@ -95,6 +95,12 @@ static func waiting(a: EnemyAttack) -> bool:
 	return h[1] == a.data and a.age - float(h[0]) < HOLD_MAX
 
 
+## 앞세울 것이 기다리다 곧 버려지나 (문 안에서 묻는다: 그때 a.data는 앞세울 것이라 waiting으로는 모른다).
+static func running_out(a: EnemyAttack) -> bool:
+	var h: Array = a.get_meta(HOLD) if a.has_meta(HOLD) else []
+	return not h.is_empty() and h[2] != null and h[2] == a.data and a.age - float(h[0]) > HOLD_MAX - 0.15
+
+
 ## 시작 문을 기다리는 앞세울 것이 큰 한 방인가 (BossHush.big_tell: 저절로 골라진 큰 한 방처럼 주변이 먼저 숨죽인다).
 static func waiting_big(a: EnemyAttack) -> bool:
 	return waiting(a) and BigHit.is_big((a.get_meta(HOLD) as Array)[2])

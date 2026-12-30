@@ -95,17 +95,83 @@ func test_second_heavy_waits_for_the_first() -> void:
 		CommanderMoves.reset()
 
 
-## 큰 몸은 졸병을 기다리지 않는다 (한순간 겹침만 피함), 졸병은 큰 몸을 기다린다.
+## 문을 물어 풀릴 때까지 걸린 초 (3초 넘으면 -1).
+func _until_open(gate: Callable) -> float:
+	for i in 180:
+		if not gate.call():
+			return i / 60.0
+		_now += 1.0 / 60.0
+	return -1.0
+
+
+## 큰 몸은 졸병 도형이 떨어지기를 짧게만 기다린다 (많아야 big_over_wait), 졸병은 큰 몸을 기다린다.
 func test_big_goes_before_grunts() -> void:
 	var g := _foe("waegun_soldier", Vector2(80, 0))
 	var h := _foe("waegun_heavy", Vector2(-120, 0))
-	_tell(g, 0.4)
+	_tell(g, 30.0)
+	assert_float(_until_open(TellTurn.holds.bind(h))).is_equal_approx(TellTurn.data().at(TellTurn.data().big_over_wait, h.difficulty_mode), 0.05)
+	g.attack._timer = 0.05
+	_now += 1.0
 	assert_bool(TellTurn.holds(h)).is_false()
 	g.attack.cancel()
 	_tell(h, 0.9)
 	_now += 1.0
 	assert_bool(TellTurn.holds(g)).is_true()
 	h.attack.cancel()
+
+
+## 대장은 중장 도형 위에 새 예고를 얹지 않게 짧게만 미룬다: 곧 칠 것·졸병 것·안 겹치는 것은 기다리지 않는다.
+func test_boss_lets_a_heavy_finish_first() -> void:
+	var d := TellTurn.data()
+	for mode in 3:
+		var b := _foe("waegun_commander", Vector2(0, -120), mode)
+		var h := _foe("waegun_heavy", Vector2(-120, 0), mode)
+		_tell(h, 30.0)
+		assert_bool(b.attack.is_shoot()).is_false()
+		assert_bool(bool(b.attack.big_defer.call())).override_failure_message("mode %d" % mode).is_true()
+		_now += 1.0
+		assert_float(_until_open(TellTurn.boss_waits.bind(b))).is_equal_approx(d.boss_wait, 0.05)
+		assert_bool(TellTurn.boss_waits(b)).is_false()  # 같은 때 다른 기술로 또 물어도 처음부터 다시 기다리지 않는다
+		_now += 1.0
+		h.attack._timer = d.boss_left * 0.5
+		assert_bool(TellTurn.boss_waits(b)).is_false()
+		h.attack.cancel()
+		var g := _foe("waegun_soldier", Vector2(80, 0), mode)
+		_tell(g, 30.0)
+		assert_bool(TellTurn.boss_waits(b)).is_false()
+		g.attack.cancel()
+		for e: Enemy in [b, h, g]:
+			e.free()
+		CommanderMoves.reset()
+
+
+## 지옥의 앞세운 기술: 기다리다 버려지기 (DrawnMoveDue.HOLD_MAX) 전에 풀어 준다.
+func test_boss_lets_a_drawn_move_out_in_time() -> void:
+	var b := _foe("waegun_commander", Vector2(0, -120), 2)
+	var h := _foe("waegun_heavy", Vector2(-120, 0), 2)
+	_tell(h, 30.0)
+	b.attack.set_meta(DrawnMoveDue.HOLD, [b.attack.age, EnemyAttackData.new(), b.attack.data])
+	assert_bool(TellTurn.boss_waits(b)).is_true()
+	b.attack.age += DrawnMoveDue.HOLD_MAX - 0.1
+	assert_bool(TellTurn.boss_waits(b)).is_false()
+	h.attack.cancel()
+
+
+## 내닫기 끝 내려치기 (0.3초 안에만 침)는 졸병 도형을 기다리지 않는다: 기다리면 어려움·지옥에서 늘 때를 놓친다.
+func test_dash_end_does_not_wait_for_grunt_shapes() -> void:
+	for mode in 3:
+		var g := _foe("waegun_soldier", Vector2(80, 0), mode)
+		var h := _foe("waegun_heavy", Vector2(-120, 0), mode)
+		_tell(g, 30.0)
+		assert_bool(TellTurn.holds(h)).is_true()
+		ShotTurns.landing = h
+		assert_bool(TellTurn.holds(h) or TellTurn.holds(h)).is_false()
+		ShotTurns.landing = null
+		g.attack.cancel()
+		g.free()
+		h.free()
+		CommanderMoves.reset()
+		_now += 1.0
 
 
 ## 협공 (이 문을 지나지 않고 뜬 졸병 예고 — 대형 일제·북·함성 돌격) 동안 저 혼자 치는 졸병은 쉰다. 협공 자신은 묻지 않는다.

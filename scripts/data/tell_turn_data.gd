@@ -9,7 +9,13 @@ extends Resource
 ## 큰 몸끼리는 이만큼(초).
 @export var big_beat: PackedFloat32Array = PackedFloat32Array([0.65, 0.5, 0.42])
 ## 새 도형이 이미 뜬 도형과 겹치면, 앞 것이 칠 때까지 이만큼(초) 넘게 남은 동안은 시작하지 않는다.
-@export var place_left: PackedFloat32Array = PackedFloat32Array([0.2, 0.3, 0.35])
+## 0.2·0.3·0.35에서는 졸병 예고 끝 0.15초쯤이 늘 겹쳤다 (12-30 재기, 물결에서 가장 큰 짝). 보통 0.1은 받은 피해가 5% 올라 (288짝) 그 중간.
+@export var place_left: PackedFloat32Array = PackedFloat32Array([0.15, 0.12, 0.15])
+## 큰 몸은 졸병 도형 위에도 겹쳐 시작하지 않되, 졸병 때문에는 많아야 이만큼(초)만 기다린다 (0 = 안 기다림).
+@export var big_over_wait: PackedFloat32Array = PackedFloat32Array([0.25, 0.5, 0.5])
+## 대장은 중장·정예·무사의 도형과 겹치는 새 예고를, 앞 것이 칠 때까지 boss_left초 안으로 남을 때까지 미룬다. 많아야 boss_wait초 (0 = 안 미룸). 이어치기와 쏘기는 그대로.
+@export var boss_left: float = 0.12
+@export var boss_wait: float = 0.6
 ## 협공이 떠 있으면 졸병은 그것이 떨어지고 이만큼(초) 넘게 지나 칠 예고만 시작한다 (다 쉬면 줄이 많은 한산·노량에서 졸병이 절반만 쳤다, 12-29 재기).
 @export var joint_gap: PackedFloat32Array = PackedFloat32Array([0.3, 0.25, 0.2])
 ## 동시에 뜨는 큰 몸 예고 수 · 저 혼자 치는 졸병 예고 수.
