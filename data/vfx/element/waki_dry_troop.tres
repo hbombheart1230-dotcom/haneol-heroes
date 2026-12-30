@@ -24,7 +24,7 @@ gradient = ExtResource("g")
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
 tone = SubResource("gt")
-tone_range = Vector3(0.23, 0.99, 3.5)
+tone_range = Vector3(0.1, 0.99, 2.2)
 tone_solid = 1.0
 tone_dim = 0.28
 body_tex = ExtResource("t_band")
@@ -49,7 +49,7 @@ dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
 [sub_resource type="Resource" id="Cone"]
 script = ExtResource("2_stroke")
 tone = SubResource("gt")
-tone_range = Vector3(0.62, 0.99, 1)
+tone_range = Vector3(0.6, 0.99, 1)
 tone_solid = 1.0
 tone_dim = 0.28
 body_tex = ExtResource("t_cone")
@@ -77,7 +77,7 @@ dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
 [sub_resource type="Resource" id="Ring"]
 script = ExtResource("2_stroke")
 tone = SubResource("gt")
-tone_range = Vector3(0.23, 0.99, 3.5)
+tone_range = Vector3(0.1, 0.99, 2.2)
 tone_solid = 1.0
 tone_dim = 0.28
 body_tex = ExtResource("t_band")
@@ -102,7 +102,7 @@ dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
 [sub_resource type="Resource" id="Slam"]
 script = ExtResource("2_stroke")
 tone = SubResource("gt")
-tone_range = Vector3(0.23, 0.99, 3.5)
+tone_range = Vector3(0.1, 0.99, 2.2)
 tone_solid = 1.0
 tone_dim = 0.28
 body_tex = ExtResource("t_band")
@@ -133,7 +133,7 @@ dust_by_tier = PackedInt32Array(3, 3, 4, 4, 6)
 [sub_resource type="Resource" id="Charge"]
 script = ExtResource("2_stroke")
 tone = SubResource("gt")
-tone_range = Vector3(0.23, 0.99, 3.5)
+tone_range = Vector3(0.1, 0.99, 2.2)
 tone_solid = 1.0
 tone_dim = 0.28
 body_tex = ExtResource("t_band")

@@ -44,7 +44,7 @@ strokes = false
 [sub_resource type="Resource" id="Ring"]
 script = ExtResource("2_stroke")
 tone = SubResource("gt")
-tone_range = Vector3(0.23, 0.99, 3.5)
+tone_range = Vector3(0.1, 0.99, 2.2)
 tone_solid = 1.0
 tone_dim = 0.28
 echo_delay = 0.0
@@ -83,7 +83,7 @@ tint = Color(1, 1, 1, 1)
 ; 12-22 부채바람 세 자락 (사용자 승인 23): 부채꼴 베기 = 바람 한 획이 판정 부채의 바깥 끝을 따라 시작 각에서 끝 각까지 쓸고 지나감 (칠 때부터 0.3초, 앞끝이 다 간 뒤 꼬리부터 지워짐, 타마다 굵어짐). 크게 멈춘 먹 초승달(wind_fan)·옆 채움·뒤 자국 대신.
 script = ExtResource("2_stroke")
 tone = SubResource("gt")
-tone_range = Vector3(0.62, 0.99, 1)
+tone_range = Vector3(0.6, 0.99, 1)
 tone_solid = 1.0
 tone_dim = 0.28
 body_tex = ExtResource("t_stroke")
@@ -116,7 +116,7 @@ dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
 tone = SubResource("gt")
-tone_range = Vector3(0.23, 0.99, 3.5)
+tone_range = Vector3(0.1, 0.99, 2.2)
 tone_solid = 1.0
 tone_dim = 0.28
 echo_delay = 0.02
@@ -142,7 +142,7 @@ width_by_tier = PackedFloat32Array(1, 1, 1, 1, 1.3)
 [sub_resource type="Resource" id="Hook"]
 script = ExtResource("2_stroke")
 tone = SubResource("gt")
-tone_range = Vector3(0.23, 0.99, 3.5)
+tone_range = Vector3(0.1, 0.99, 2.2)
 tone_solid = 1.0
 tone_dim = 0.28
 body_tex = ExtResource("t_band")
@@ -172,7 +172,7 @@ width_by_tier = PackedFloat32Array(1, 1, 1, 1, 1.3)
 [sub_resource type="Resource" id="Flag"]
 script = ExtResource("2_stroke")
 tone = SubResource("gt")
-tone_range = Vector3(0.23, 0.99, 3.5)
+tone_range = Vector3(0.1, 0.99, 2.2)
 tone_solid = 1.0
 tone_dim = 0.28
 body_tex = ExtResource("t_band")
