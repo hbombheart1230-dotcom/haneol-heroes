@@ -97,6 +97,7 @@ static func update(e: Enemy, busy: bool) -> void:
 	var anim := "idle"
 	var down := e.reaction != null and e.reaction.is_down()
 	var posed := pose_anim(e)
+	var fall := FallPose.cell(e) if down else -1  # 넘어짐 동작이 없는 졸병: 죽는 동작의 칸으로
 	var wall := ShieldPose.cell(e, busy) if not down else -1  # 방패 벽: 방패가 몸 앞에 선 칸
 	if wall >= 0 and sheet.has_anim("attack"):
 		anim = "attack"
@@ -104,7 +105,7 @@ static func update(e: Enemy, busy: bool) -> void:
 		anim = posed
 		busy = false
 	elif down:  # 넘어짐 (B8): 넘어짐 동작이 있으면 그것, 없으면 맞는 동작 마지막 칸을 눕힌다 (pose)
-		anim = "down" if sheet.has_anim("down") else ("hit" if sheet.has_anim("hit") else "idle")
+		anim = "down" if sheet.has_anim("down") else FallPose.ANIM if fall >= 0 else ("hit" if sheet.has_anim("hit") else "idle")
 	elif ((e.launch and e.launch.active()) or AirJuggle.flying(e)) and sheet.has_anim("fly"):  # 크게 날아가는·띄워진 동안 (가벼운 적, HitWeightData)
 		anim = "fly"
 	elif e.reaction and e.reaction.shows_hit_anim() and sheet.has_anim("hit") 			and not (busy and e.reaction.tier != HitReaction.Tier.TRASH):  # 정예·우두머리는 공격 중이면 공격 자세 (맞음은 번쩍임·흔들림만)
@@ -129,6 +130,8 @@ static func update(e: Enemy, busy: bool) -> void:
 		face = ShieldMarch.look(e, e.get_meta(ShieldBlock.FACE))  # 방패병: 그림도 막는 앞면 쪽 (천천히 도는 것이 보여야 돌아가 칠 수 있다)
 	elif e.target and is_instance_valid(e.target):
 		face = e.target.global_position - e.global_position
+	if fall >= 0:
+		face = FallPose.look(e, face)
 	face = EnemyMotion.face(e, face, busy)  # 몸 돌림 무게 (8방향 바로 휙 대신, 그림만)
 	var dir := EnemyMotion.dir_of(e, face)
 	var same_anim := anim == e.sprite_anim
@@ -158,6 +161,9 @@ static func update(e: Enemy, busy: bool) -> void:
 		var nf := sheet.frame_count(anim)
 		e.sprite.speed_scale = 0.0
 		e.sprite.frame = mini(int(_fly_progress(e) * nf), nf - 1)
+	elif fall >= 0:
+		e.sprite.speed_scale = 0.0
+		e.sprite.frame = mini(fall, sheet.frame_count(anim) - 1)
 	elif down:
 		var n := sheet.frame_count(anim)
 		e.sprite.speed_scale = 0.0
@@ -244,7 +250,7 @@ static func pose(e: Enemy, shake_px: float) -> void:
 	var r := e.reaction
 	var belly := BossFlingView.body(e) if e.has_meta(BossFlingView.BODY) else []  # 오이당 배 튕기기: 꾹꾹 눌렸다 들이받음 (27) — 제 웅크림·내딛기 대신
 	var bm: Array = [belly[0], belly[1], 0.0] if not belly.is_empty() else BossMotion.pose(e)  # 우두머리급 예고 웅크림·침 내딛기 (그림만)
-	var sq: Vector2 = (r.squash_mult() if r else Vector2.ONE) * (bm[0] as Vector2) * CommanderMoves.tell_squash(e) * JumpLook.squash(e)  # 적장 행동 티 (몸 낮춤)
+	var sq: Vector2 = (r.squash_mult() if r else Vector2.ONE) * (bm[0] as Vector2) * CommanderMoves.tell_squash(e) * JumpLook.squash(e) * FallPose.squash(e)  # 적장 행동 티 (몸 낮춤)
 	var size := Vector2.ONE * base_scale(e) * sq
 	var gp := GallopRun.lift(e)  # 졸병 기마: 다리 박자에 뜸
 	var rp := EnemyMotion.recover_pose(e)  # 밀린 뒤 다시 서기
@@ -258,7 +264,7 @@ static func pose(e: Enemy, shake_px: float) -> void:
 	if r and ((e.launch and e.launch.active()) or AirJuggle.flying(e)) and not e.data.sprite_sheet.has_anim("fly"):  # 날아가는 동작이 없으면 그림을 돌린다 (launch_spin_deg)
 		turn += r.launch_spin(_fly_progress(e), e.launch.dir().x if e.launch.active() else e.last_hit_dir().x)
 	if r and r.is_down() and not e.data.sprite_sheet.has_anim("down"):
-		turn = r.down_tilt(Feedback.feel_data().impact_data().down_tilt_deg)
+		turn = r.down_tilt(Feedback.feel_data().impact_data().down_tilt_deg) if FallPose.cells(e).is_empty() else 0.0
 	var roar := FrenzyRoarMotion.offset(e)  # 광폭 포효 몸짓: 젖힘·커짐·떨림 (없으면 [0, 1, 0])
 	turn += float(roar[0])
 	size *= float(roar[1])

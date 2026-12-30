@@ -89,7 +89,7 @@ static func head_y(e: Enemy, d: GuardIconData) -> float:
 static func head_top(e: Enemy, d: GuardIconData) -> float:
 	var s := e.sprite
 	if s and s.sprite_frames and s.sprite_frames.has_animation(s.animation):
-		var tex := s.sprite_frames.get_frame_texture(s.animation, s.frame)
+		var tex := s.sprite_frames.get_frame_texture(s.animation, s.frame) if FallPose.cells(e).is_empty() else FallPose.standing(e)
 		if tex:
 			return s.position.y - tex.get_height() / float(e.get_meta(EnemySprite.ROOM, 1.0)) * 0.5 * absf(s.scale.y) * d.head_trim
 	return -e.body_radius * EnemySprite.look(e) * 3.0
