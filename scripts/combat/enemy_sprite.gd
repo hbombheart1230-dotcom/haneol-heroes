@@ -96,6 +96,7 @@ static func update(e: Enemy, busy: bool) -> void:
 	var a := e.attack
 	var anim := "idle"
 	var down := e.reaction != null and e.reaction.is_down()
+	var fell := ShieldPose.fall(e) if down else []  # 방패병: 눕히지 않고 무릎을 꿇는다
 	var posed := pose_anim(e)
 	var wall := ShieldPose.cell(e, busy) if not down else -1  # 방패 벽: 방패가 몸 앞에 선 칸
 	if wall >= 0 and sheet.has_anim("attack"):
@@ -103,6 +104,8 @@ static func update(e: Enemy, busy: bool) -> void:
 	elif posed != "" and not down:  # 정해진 시간 동안 보이는 동작 (보스 단계 전환 외침 등, BossStaging)
 		anim = posed
 		busy = false
+	elif not fell.is_empty():
+		anim = fell[0]
 	elif down:  # 넘어짐 (B8): 넘어짐 동작이 있으면 그것, 없으면 맞는 동작 마지막 칸을 눕힌다 (pose)
 		anim = "down" if sheet.has_anim("down") else ("hit" if sheet.has_anim("hit") else "idle")
 	elif ((e.launch and e.launch.active()) or AirJuggle.flying(e)) and sheet.has_anim("fly"):  # 크게 날아가는·띄워진 동안 (가벼운 적, HitWeightData)
@@ -135,7 +138,7 @@ static func update(e: Enemy, busy: bool) -> void:
 	if anim != e.sprite_anim or dir != e.sprite_dir:  # 이름은 동작·방향이 바뀔 때만 새로 만든다 (걸음마다 글자 만들기, 2026-12-03)
 		e.sprite_anim = anim
 		e.sprite_dir = dir
-		e.sprite_name = StringName("%s_%d" % [anim, dir])
+		e.sprite_name = StringName("%s_%d" % [anim, posmod(dir + int(fell[2]), sheet.directions) if not fell.is_empty() else dir])
 	if e.sprite.animation != e.sprite_name:
 		var f := e.sprite.frame
 		var fp := e.sprite.frame_progress
@@ -158,6 +161,9 @@ static func update(e: Enemy, busy: bool) -> void:
 		var nf := sheet.frame_count(anim)
 		e.sprite.speed_scale = 0.0
 		e.sprite.frame = mini(int(FlyLand.share(e, FlyLand.phase(e)) * nf), nf - 1)  # 내려오며 되감아 발부터 (FlyLand)
+	elif not fell.is_empty():
+		e.sprite.speed_scale = 0.0
+		e.sprite.frame = fell[1]
 	elif down:
 		var n := sheet.frame_count(anim)
 		e.sprite.speed_scale = 0.0
@@ -258,7 +264,10 @@ static func pose(e: Enemy, shake_px: float) -> void:
 	var turn: float = (r.tilt() if r else 0.0) + EnemyHitLean.apply(e) + float(bm[2]) + float(rp[1]) + float(gt[1])
 	if r and ((e.launch and e.launch.active()) or AirJuggle.flying(e)) and not e.data.sprite_sheet.has_anim("fly"):  # 날아가는 동작이 없으면 그림을 돌린다 (launch_spin_deg)
 		turn += r.launch_spin(_fly_progress(e), e.launch.dir().x if e.launch.active() else e.last_hit_dir().x)
-	if r and r.is_down() and not e.data.sprite_sheet.has_anim("down"):
+	var kneels := not ShieldPose.fall(e).is_empty()  # 무릎 꿇는 방패병: 돌리지도 띄우지도 않는다
+	if kneels:
+		turn = 0.0
+	elif r and r.is_down() and not e.data.sprite_sheet.has_anim("down"):
 		turn = r.down_tilt(Feedback.feel_data().impact_data().down_tilt_deg)
 	var roar := FrenzyRoarMotion.offset(e)  # 광폭 포효 몸짓: 젖힘·커짐·떨림 (없으면 [0, 1, 0])
 	turn += float(roar[0])
@@ -285,7 +294,7 @@ static func pose(e: Enemy, shake_px: float) -> void:
 		turn = MountSteady.turn(turn, EnemyMotionData.get_default())
 	var off := e.data.sprite_offset * look(e) * presence * JumpLook.body_scale(air)
 	off.y *= sq.y * float(roar[1])  # 발(원점)은 제자리에 두고 몸만 눌린다 (커질 때도 발은 그대로)
-	var lift := up + (r.down_lift() if r else 0.0) + AirLook.height(e) - FixedGiant.sink(e) - PilsalIceSink.depth(e) - DeepSealFx.depth(e) + maxf(RisingRockFx.raised(e), GwSlabRide.raised(e)) + gp
+	var lift := up + (r.down_lift() if r and not kneels else 0.0) + AirLook.height(e) - FixedGiant.sink(e) - PilsalIceSink.depth(e) - DeepSealFx.depth(e) + maxf(RisingRockFx.raised(e), GwSlabRide.raised(e)) + gp
 	var at := off + (r.lean_offset() if r and not (four and r.lean == null) else Vector2.ZERO) + (bm[1] as Vector2) + (gt[2] as Vector2) * (0.0 if four else look(e)) + Vector2(shake_px + windup_shake(e) + float(roar[2]), -lift)
 	at += off.rotated(float(roar[0]) + tied.x) - off + PilsalLassoBody.foot_shift(e, absf(off.y))  # 젖힘은 발을 축으로 (몸 가운데를 축으로 돌리면 발이 미끄러진다)
 	var col := flash_color(e)
