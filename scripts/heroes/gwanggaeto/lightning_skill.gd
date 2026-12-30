@@ -244,7 +244,7 @@ func _bolt(ctx: SkillContext, rake: WaveRake, spot: Vector2, dmg: int, delay: fl
 			sk.vfx_impact = GwStorm.quiet(keep)
 			if again and not thin and pillar_grow > 1.0:  # 벼락 기둥의 끝: 땅을 크게 가른다
 				storm.land_big(at, (sr + splash_edge_px) * 1.3, false, GwStorm.stony(self), true)
-				StandBoltFx.foot(storm, at, sr + splash_edge_px)
+				storm.land_foot(at, sr + splash_edge_px)
 				ctx.shake(last_shake)
 				if last_sfx != &"" and Feedback.instance:
 					Feedback.instance.play(last_sfx, 0.0, 0.85)

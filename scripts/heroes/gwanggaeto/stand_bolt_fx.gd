@@ -54,12 +54,6 @@ func blows() -> int:
 	return 0 if t < -GwPierce.NEAR else (2 if last > 0.0 and t >= last - 0.015 else 1)
 
 
-## 벼락 기둥의 마지막 타: 발치의 흰 빛이 몸 뒤 땅에서 터진다 (land_big이 쓰는 빛을 겹쳐 희게, 39).
-static func foot(storm: GwStorm, at: Vector2, reach: float) -> void:
-	for k: float in [2.0, 1.4]:
-		storm._behind[&"burst"].put(Transform2D(0.0, Vector2(reach * k, reach * k * 0.5), 0.0, at), storm._now, 0.0, 0, 2.0, 0.34, 0.34)
-
-
 ## 싸움이 비고 패가 열렸다 (CastLife.settle): 아직 안 꽂혔으면 버리고, 서 있으면 멈춘 동안 마저 꺼진다.
 func run_out() -> void:
 	if _drawn:

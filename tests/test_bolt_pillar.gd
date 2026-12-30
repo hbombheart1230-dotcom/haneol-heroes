@@ -191,7 +191,7 @@ func test_the_last_blow_is_known_to_the_pillar_of_the_form_only() -> void:
 			assert_array(p._layers.map(func(l: GwStormLayer) -> bool: return l.visible)).is_equal([true, false])
 			var s := GwStorm.of(ctx.fx)
 			var lit: int = s._behind[&"burst"].live()
-			StandBoltFx.foot(s, Vector2.ZERO, 80.0)
+			s.land_foot(Vector2.ZERO, 80.0)
 			assert_int(s._behind[&"burst"].live()).is_equal(lit + 2)
 			assert_int(s._burst.live()).is_equal(0)
 		p.free()
