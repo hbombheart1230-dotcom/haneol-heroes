@@ -242,7 +242,8 @@ func test_lifted_body_lands_whatever_it_was_showing() -> void:
 ## 3D 몸은 통통 뛰던 중에 죽을 때만 내려온다 (초충도 메뚜기 중장, 솟은 돌판 위면 판까지). 땅에서 죽은 3D 중장은 내딛던 몸짓 그대로 자리도 크기도 안 바뀐다.
 func test_3d_body_lands_only_from_a_hop() -> void:
 	for one: Array in [["cc_hopper_captain", true, 0.0], ["cc_hopper_captain", true, 60.0], ["cc_hopper_captain", false, 0.0],
-			["waegun_captain", false, 0.0], ["waegun_elite", false, 0.0], ["silla_elite_captain", false, 0.0]]:
+			["waegun_elite", false, 0.0], ["cc_mantis", false, 0.0], ["silla_spear", false, 0.0], ["tsushima_ronin", false, 0.0],
+			["yodong_rider", false, 0.0], ["gu_khitan_chief", false, 0.0]]:  # 몸이 남는 3D 중장·정예
 		var why := str(one)
 		var e := _spawn(_load("res://data/enemies/%s.tres" % one[0]))
 		assert_object(EnemySprite3D.rig_of(e)).override_failure_message(why).is_not_null()
