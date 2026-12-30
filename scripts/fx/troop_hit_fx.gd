@@ -1,10 +1,11 @@
 class_name TroopHitFx
 extends RefCounted
 ## 졸개·정예·중장 '친 순간' (TroopHitData, 메인 12-17): 공격이 나갈 때(EnemyActions.on_attack_result) 한 번 부른다.
-## 그림은 짧은 붓 조각 층(PaintFlashLayer)에: 빛(번쩍·총구·불똥) · 위(먹 호·연기) · 바닥(흙먼지·자국).
+## 그림은 짧은 붓 조각 층(PaintFlashLayer)에: 빛(번쩍·총구·불똥) · 위(먹 호·연기) · 바닥(흙먼지·자국) · 막 위(졸병이 영웅을 맞힌 한 획, 39).
 ## 대장(우두머리)은 제 큰 그림이 있어 빼고, 궁수(화살 그림 탄)는 화살 꽂힘이 이미 읽혀서 뺀다.
 
 const L := PaintFlashLayer.Layer
+const CHEST := Vector2(0, -70)  ## 영웅 발에서 몸 가운데까지
 const ARC_GROW := 0.35  ## 붓 호가 끝까지 커지는 몫
 ## 공격이 나간 횟수 (꺼져 있어도 셈 — 낱장 도구가 앞뒤 같은 순간을 고르려고).
 static var strike_count := 0
@@ -84,6 +85,33 @@ static func edge_tone(d: TroopHitData, el: BossElementSet) -> Color:
 	return Color(el.hit_tone.get(el.hit_edge) as Color, arc_alpha(d, el)) if el and el.hit_tone and el.hit_edge != &"" else Color.TRANSPARENT
 
 
+## 졸병이 영웅을 맞힌 한 획 (39): 때린 쪽에서 들어와 영웅 몸(chest)에 닿는다. 내려치기의 호는 위에서 떨어지는 쪽으로 기운다.
+## body = 때린 놈의 몸 가운데, wide = 그 반지름, aim = 때린 놈에게서 영웅 쪽 (바닥에서 본 방향).
+static func hit_line(l: PaintFlashLayer, d: TroopHitData, kind: int, body: Vector2, wide: float, aim: Vector2, chest: Vector2, r: float,
+		el: BossElementSet = null) -> void:
+	var lay := L.TOP if HeroOcclusion.hero_covered else L.FRONT  # 큰 적에 가린 영웅은 막 위로 안 올라오니 획도 그 적 위로 올리지 않는다
+	var own := el != null and el.hit_small  # 졸병도 그 전장의 색 (한산 은빛)
+	var c := Color(arc_tone(d, el) if own else d.arc_color, d.hit_alpha)
+	var edge := edge_tone(d, el) if own else Color.TRANSPARENT
+	var way := aim
+	if kind == EnemyAttackData.Kind.THRUST or kind == EnemyAttackData.Kind.CHARGE:
+		way = (chest - body).normalized() if chest.distance_to(body) > 1.0 else aim
+		l.put(lay, d.stroke_art, body + way * (thrust_from(d, chest.distance_to(body), wide) + d.hit_long * 0.5), Vector2.ZERO,
+			Vector2(d.hit_long, d.hit_thick), way.angle(), 0.0, d.hit_time, c, edge, d.hit_dry)
+	else:
+		if kind == EnemyAttackData.Kind.SLAM:
+			way = way.rotated(d.hit_tilt if way.x >= 0.0 else -d.hit_tilt)
+		var size := d.hit_arc * minf(r, d.hit_long / d.hit_arc.y)
+		l.put(lay, d.arc_art, chest - way * (size.x * 0.5 + d.hit_back + d.hit_push), way * d.hit_push / d.hit_time, size, way.angle(), 0.0,
+			d.hit_time, c, edge)
+	l.keep_newest(L.FRONT, d.hit_most)
+
+
+## 찌르기 획의 꼬리 자리 (순수, 때린 놈의 몸 가운데에서 px): 붓끝이 영웅에 닿는 데서 시작하되, 제 몸을 덮는 것은 획의 hit_over까지.
+static func thrust_from(d: TroopHitData, far: float, wide: float) -> float:
+	return maxf(far - d.hit_long, wide - d.hit_long * d.hit_over)
+
+
 ## landed = 영웅이 정말 맞았다 (EnemyAttack.last_hit). 빗나갔거나 피했거나 막았으면 '맞았다' 그림(번쩍·먹 심·불똥·맞은 자국·
 ## 붓 호)은 없다. 남는 것: 총구, 졸병이 바닥을 때린 조각, 말발굽 먼지. 피해 0인 기술(부르기·자세·장막)은 아무것도 없다 (36).
 static func play(l: PaintFlashLayer, e: Enemy, landed: bool = true, atk: EnemyAttackData = null) -> void:
@@ -108,21 +136,27 @@ static func play(l: PaintFlashLayer, e: Enemy, landed: bool = true, atk: EnemyAt
 	if a.kind == EnemyAttackData.Kind.SHOOT:  # 수리검 등: 손끝 번쩍만
 		at = EnemySprite.weapon_tip(e, String(a.anim), aim)
 	var big := e.data.is_elite or e.data.boss_feel != null
+	var line := landed and not big and a.kind != EnemyAttackData.Kind.SHOOT  # 졸병이 맞혔다: 막 위의 한 획이 먹 심·옛 호를 대신한다 (39)
+	if line:
+		var hero := e.target if is_instance_valid(e.target) else null
+		var to := hero.global_position - origin if hero and hero.global_position.distance_to(origin) > 1.0 else aim
+		hit_line(l, d, int(a.kind), origin + lift, maxf(e.body_radius * EnemySprite.look(e), d.min_radius), to.normalized(),
+			hero.global_position + CHEST if hero else at, r, tone_set(e, a))
 	if landed or a.kind == EnemyAttackData.Kind.SHOOT:  # 쏘는 것은 손끝의 번쩍 (맞음이 아님)
-		l.put(L.TOP, d.splat_art, at, Vector2.ZERO, Vector2.ONE * r * d.ink_k, VfxRng.f() * TAU, 0.5, d.ink_time, d.ink_color)
+		if not line:
+			l.put(L.TOP, d.splat_art, at, Vector2.ZERO, Vector2.ONE * r * d.ink_k, VfxRng.f() * TAU, 0.5, d.ink_time, d.ink_color)
 		l.put(L.ADD, d.flash_art, at, Vector2.ZERO, Vector2.ONE * r * d.flash_k, 0.0, 0.3, d.flash_time, d.flash_color)
 	if a.kind == EnemyAttackData.Kind.SLAM and not big:
 		GroundHitFx.troop(at - lift, maxf(a.radius, r), e.data.super_armor)  # 졸병 내려찍기: 그 바닥이 맞아 튄다 (정예·중장은 제 기술 그림)
-	elif a.kind != EnemyAttackData.Kind.SHOOT and landed:
+	elif big and a.kind != EnemyAttackData.Kind.SHOOT and landed:
 		var el := tone_set(e, a)
-		var own := big or (el != null and el.hit_small)
-		var way := arc_way(d, r) if big else Vector2(r * 0.4, 0.0)
-		var stroke := own_stroke(el, big)
+		var way := arc_way(d, r)
+		var stroke := own_stroke(el, true)
 		if stroke and Feedback.instance:
 			HitArcFx.play(Feedback.instance.fx, stroke, at, aim, r * d.arc_k, way)
 		else:
 			l.put(L.TOP, d.arc_art, at + aim * way.x, aim * way.y, Vector2(1.0, 0.53) * r * d.arc_k, aim.angle(), ARC_GROW,
-				d.arc_time, arc_tone(d, el) if own else d.arc_color, edge_tone(d, el) if own else Color.TRANSPARENT)
+				d.arc_time, arc_tone(d, el), edge_tone(d, el))
 	if e.data.super_armor and landed:  # 중갑·방패: 부딪힘 불똥
 		for i in d.sparks:
 			var turn := aim.angle() + VfxRng.range_f(-0.7, 0.7)

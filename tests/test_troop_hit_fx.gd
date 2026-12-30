@@ -67,15 +67,17 @@ func test_grunt_gets_flash_arc_and_ground_mark() -> void:
 	var l := _layer()
 	TroopHitFx.play(l, _enemy(EnemyAttackData.Kind.THRUST))
 	assert_int(l.live_on(L.ADD)).is_equal(1)  # 찬 빛 번짐 (별 심 없음)
-	assert_int(l.live_on(L.TOP)).is_equal(2)  # 먹 심 + 붓 호
+	assert_int(l.live_on(L.TOP)).is_equal(0)  # 먹 심·옛 호 대신
+	assert_int(l.live_on(L.FRONT)).is_equal(1)  # 막 위의 한 획 (39)
 	assert_int(l.live_on(L.FLOOR)).is_equal(1)  # 짧은 바닥 자국 (몸 → 바닥 이음)
 
 
-## 12-24 troops-29: 졸병 내려찍기는 초승달 없이 그 바닥이 튄다 (GroundHitFx, 전투 화면에서만), 찌르기는 예전 초승달 그대로.
-func test_grunt_slam_has_no_arc() -> void:
+## 12-24 troops-29: 졸병 내려찍기는 그 바닥이 튄다 (GroundHitFx, 전투 화면에서만). 39: 맞혔으면 막 위에 기운 붓 호 하나.
+func test_grunt_slam_strokes_only_above_the_veil() -> void:
 	var l := _layer()
 	TroopHitFx.play(l, _enemy(EnemyAttackData.Kind.SLAM))
-	assert_int(l.live_on(L.TOP)).is_equal(1)  # 먹 심만
+	assert_int(l.live_on(L.TOP)).is_equal(0)
+	assert_int(l.live_on(L.FRONT)).is_equal(1)  # 비스듬한 붓 호
 	assert_int(l.live_on(L.FLOOR)).is_equal(1)
 	var l2 := _layer()  # 정예는 제 기술 그림이 있어 예전 그대로
 	TroopHitFx.play(l2, _enemy(EnemyAttackData.Kind.SLAM, func(e: Enemy) -> void: e.data.is_elite = true))
@@ -107,3 +109,51 @@ func test_layer_caps_and_expires() -> void:
 	assert_int(l.live_count()).is_equal(PaintFlashLayer.CAP)  # 넘치면 가장 오래된 칸을 덮음
 	l.step(1.0)
 	assert_int(l.live_count()).is_equal(0)
+
+
+## 39: 막 위의 획은 영웅을 맞힌 졸병 것만 — 빗나감·정예·총은 아니다. 붓끝은 영웅 몸에, 떼로 맞아도 새 것 둘만.
+func test_only_a_grunt_that_hit_the_hero_strokes_above_the_veil() -> void:
+	var d := TroopHitData.get_default()
+	var l := _layer()
+	assert_int(l._front.z_index).is_greater(HurtCueData.get_default().veil_z)
+	TroopHitFx.play(l, _enemy(EnemyAttackData.Kind.THRUST), false)
+	TroopHitFx.play(l, _enemy(EnemyAttackData.Kind.CONE, func(e: Enemy) -> void: e.data.is_elite = true))
+	TroopHitFx.play(l, _enemy(EnemyAttackData.Kind.SHOOT, func(e: Enemy) -> void: e.attack.data.shot_look = ShotLookData.new()))
+	assert_int(l.live_on(L.FRONT)).is_equal(0)
+	var chest := Vector2(200, 0)
+	for kind: int in [EnemyAttackData.Kind.SLAM, EnemyAttackData.Kind.CONE, EnemyAttackData.Kind.CHARGE, EnemyAttackData.Kind.THRUST]:
+		for r: float in [34.0, 90.0]:  # 방패병도 졸병 획의 길이를 넘지 않는다
+			var one := _layer()
+			TroopHitFx.hit_line(one, d, kind, Vector2.ZERO, 34.0, Vector2.RIGHT, chest, r)
+			var way := Vector2.from_angle(one._rot[0])
+			assert_float((one._pos[0] + way * one._size[0].x * 0.5).distance_to(chest)).is_less_equal(d.hit_back + d.hit_push + 0.1)
+			assert_float(way.x).is_greater(0.8)
+			assert_float(maxf(one._size[0].x, one._size[0].y)).is_less_equal(d.hit_long + 0.1)
+	HeroOcclusion.hero_covered = true
+	var hid := _layer()
+	TroopHitFx.hit_line(hid, d, EnemyAttackData.Kind.THRUST, Vector2.ZERO, 34.0, Vector2.RIGHT, chest, 34.0)
+	HeroOcclusion.hero_covered = false
+	assert_int(hid.live_on(L.FRONT)).is_equal(0)
+	assert_int(hid.live_on(L.TOP)).is_equal(1)
+	for i in 5:
+		TroopHitFx.hit_line(l, d, EnemyAttackData.Kind.THRUST, Vector2(i * 1000, 0), 34.0, Vector2.RIGHT, Vector2(i * 1000 + 150, 0), 40.0)
+	assert_int(l.live_on(L.FRONT)).is_equal(d.hit_most)
+	assert_int(l.live_count()).is_equal(range(l._t.size()).filter(func(i: int) -> bool: return l._t[i] >= 0.0).size())
+	var xs: Array = range(l._t.size()).filter(func(i: int) -> bool: return l._t[i] >= 0.0 and l._layer[i] == L.FRONT).map(func(i: int) -> int: return i)
+	for i: int in xs:
+		assert_float(l._pos[i].x).is_greater(3000.0)  # 남은 것은 마지막 둘
+
+
+## 찌르기: 제 몸을 덮는 길이는 획의 1/4까지, 멀면 붓끝이 영웅 몸에, 붙어 있으면 꿰뚫고 나온다. 꼬리는 가늘고 옅게.
+func test_a_thrust_barely_covers_its_own_body() -> void:
+	var d := TroopHitData.get_default()
+	for far: float in [40.0, 75.0, 110.0, 150.0, 260.0]:
+		var from := TroopHitFx.thrust_from(d, far, 34.0)
+		assert_float(34.0 - from).is_less_equal(d.hit_long * d.hit_over + 0.1)
+		assert_float(from + d.hit_long).is_greater_equal(far)
+	assert_float(TroopHitFx.thrust_from(d, 260.0, 34.0) + d.hit_long).is_equal_approx(260.0, 0.1)
+	var b := InkBatch.new()
+	PaintFlashLayer.dried(b, Transform2D.IDENTITY, Vector2(100, 20), Color.WHITE, Color.WHITE, 0.4)
+	assert_float(b.colors[0].a).is_equal(0.0)
+	assert_float(absf(b.points[0].y)).is_less(1.0)
+	assert_float(b.colors[b.colors.size() - 1].a).is_equal(1.0)
