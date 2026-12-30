@@ -169,3 +169,26 @@ func test_a_mate_finds_the_next_worm() -> void:
 	await get_tree().physics_frame
 	assert_object(m.lead).is_not_null()
 	assert_bool(m.lead.mates.has(m)).is_true()
+
+
+## 39: 한 놈 물기의 대장 몫을 올려도 절반 규칙은 그대로 탄다. 정예가 받는 한 입의 절반을 넘지 않는다. (떨쳐 내기와 큰 나비 상한은 test_sa_forms)
+func test_prey_still_halves_on_a_boss() -> void:
+	var raw := {}
+	for foe: EnemyData in [BOSS, preload("res://data/enemies/elite_warrior_captain.tres")]:
+		enemies.clear()
+		var rb := _build(SA, {&"major_focus": 1})
+		var s := rb.hero.kit.tap as CritterSkill
+		assert_float(s.boss_bite_scale).is_equal(0.5)
+		var e := _foe(Vector2(120, 0), foe)
+		var bites: Array[int] = []
+		e.health.damaged.connect(func(_e: Node, _t: HealthActionType.Enum, a: int, _i: int, _m: float, _ap: int) -> void: bites.append(a))
+		ctx.skill = s
+		CritterForms._prey(s, ctx)
+		for i in 120:
+			await get_tree().physics_frame
+		assert_int(bites.size()).is_greater(0)
+		raw[foe] = bites.max()
+		if foe == BOSS:
+			assert_int(raw[foe]).is_equal(roundi(s.damage * s.bite_scale * s.prey_ratio * 0.5 * s.prey_to_boss))
+	var got := raw.values()
+	assert_int(got[0] * 2).is_less_equal(got[1])
