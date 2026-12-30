@@ -109,7 +109,7 @@ func _pulse() -> int:
 			if not is_instance_valid(en) or seen.has(en.get_instance_id()) or not en.health.is_alive():
 				continue
 			seen[en.get_instance_id()] = true
-			if ctx.hit(en, dmg, false):
+			if ctx.hit(en, roundi(dmg * StarForms.boss_k(skill, en)), false):
 				hits += 1
 	if is_instance_valid(_art):
 		_art.pulse(1.0 - float(pulses - 1) / maxf(total - 1, 1.0))

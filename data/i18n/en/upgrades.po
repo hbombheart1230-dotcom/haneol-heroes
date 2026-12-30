@@ -1390,8 +1390,8 @@ msgstr "Meteor blasts wider"
 msgid "성좌진이 한 번 더 친다"
 msgstr "Constellation strikes again"
 
-msgid "성좌진이 더 넓게 친다"
-msgstr "Constellation hits wider"
+msgid "성좌진이 더 넓게, 대장은 더 세게 친다"
+msgstr "Constellation hits wider, and bosses harder"
 
 msgid "해시계가 한 바퀴 더 친다"
 msgstr "Sundial sweeps once more"
@@ -1402,8 +1402,8 @@ msgstr "1 more turn"
 msgid "해시계가 더 넓게 늦춘다"
 msgstr "Sundial slows a wider area"
 
-msgid "별빛 줄과 별이 더 넓게 친다"
-msgstr "Star lines and stars hit wider"
+msgid "별빛 줄과 별이 더 넓게 치고\n대장은 더 세게 친다"
+msgstr "Star lines and stars hit wider,\nand bosses harder"
 
 msgid "해시계가 더 넓어지고 더 오래 늦춘다"
 msgstr "Sundial grows wider and slows longer"

@@ -322,3 +322,19 @@ func test_the_joining_sparkle_stays_small() -> void:
 	assert_float(v.count * v.size.y * v.size.y * (s.max_stars + 1)).is_less(720.0 * 1280.0 * 0.03)
 	assert_array([v.level_count, v.level_size]).is_equal([0.0, 0.0])  # 완성에서도 그대로
 	assert_float(v.color.b).is_less(0.7)  # 순백이 아니라 연노랑
+
+
+## 넓게 장 수마다 대장과 중장이 더 받는다 (39). 0장, 졸병은 그대로이고 장이 늘 때 줄지 않는다.
+func test_wide_cards_hit_bosses_harder_only() -> void:
+	enemies.clear()
+	var boss := _foe(Vector2(40, 0), BOSS)
+	var man := _foe(Vector2(-40, 0), SOLDIER)
+	var last := 0.0
+	for n in 4:
+		var s := _build(SJ, {&"star_dmg": n} if n > 0 else {}).hero.kit.charge as ConstellationSkill
+		var k := StarForms.boss_k(s, boss)
+		assert_float(StarForms.line_k(s, boss)).is_equal(k)
+		assert_float(StarForms.boss_k(s, man)).is_equal(1.0)
+		assert_float(k).is_equal_approx(StarFormData.get_default().boss_by_wide[n], 0.001)
+		assert_float(k).is_greater(last)
+		last = k

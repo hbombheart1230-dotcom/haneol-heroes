@@ -8,6 +8,7 @@ var ctx: SkillContext
 var pts := PackedVector2Array()    # 다 그은 별자리 (세계)
 var nodes := PackedVector2Array()  # 튀어 나가 앉을 자리, 잇는 차례대로 (세계)
 var damage := 0
+var boss_k := 1.0  ## 대장과 중장의 몫 (StarForms.boss_share)
 var d: StarFormData
 var hits := 0
 var popped := false
@@ -16,11 +17,12 @@ var _brush: MeshInstance2D  # 터질 때의 붓 획들 (그물 하나)
 var _dots: Node2D
 
 
-static func spawn(p_ctx: SkillContext, p_pts: PackedVector2Array, p_damage: int) -> StarPopFx:
+static func spawn(p_ctx: SkillContext, p_pts: PackedVector2Array, p_damage: int, p_boss_k: float = 1.0) -> StarPopFx:
 	var fx := StarPopFx.new()
 	fx.ctx = p_ctx
 	fx.pts = p_pts
 	fx.damage = p_damage
+	fx.boss_k = p_boss_k
 	fx.d = StarFormData.get_default()
 	fx.z_as_relative = false
 	fx.z_index = 5
@@ -120,7 +122,7 @@ func _pop() -> void:
 				continue
 			done[en.get_instance_id()] = true
 			var big := CritterSwat.is_boss_tier(en)
-			if JeongForms.strike(ctx, en, roundi(damage * (d.pop_boss if big else 1.0)), false):
+			if JeongForms.strike(ctx, en, roundi(damage * (d.pop_boss * boss_k if big else 1.0)), false):
 				hits += 1
 				if not big and en.health.is_alive() and en.launch and not en.launch.active():
 					var way := en.global_position - Geometry2D.get_closest_point_to_segment(en.global_position, a, nodes[i])
