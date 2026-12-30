@@ -123,3 +123,13 @@ func test_the_aim_circle_is_what_gets_picked() -> void:
 			assert_int(int(outside.get_meta(&"raw"))).override_failure_message(why + " 밖").is_equal(0)
 			inside.remove_from_group(Enemy.GROUP)
 			outside.remove_from_group(Enemy.GROUP)
+
+
+## 많은 벼락 (39): 석 장까지는 지직임도 한 번씩, 넉 장째는 벼락만 는다. 한 타 피해는 0장부터 넉 장까지 그대로다.
+func test_the_fourth_card_adds_bolts_only() -> void:
+	SkillGrowthData.mode = 1
+	for k in 5:
+		var s := _build(GW, {&"bolt_more": k} if k > 0 else {}).hero.kit.charge as LightningSkill
+		assert_int(s.max_bolts).is_equal(GW.kit.charge.max_bolts + 3 * k)
+		assert_int(s.crackle_hits).is_equal(GW.kit.charge.crackle_hits + mini(k, 3))
+		assert_float(float(s.damage) / s.crackle_hits).is_equal_approx(float(GW.kit.charge.damage) / GW.kit.charge.crackle_hits, 0.35)

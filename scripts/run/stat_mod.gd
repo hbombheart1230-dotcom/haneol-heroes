@@ -13,6 +13,8 @@ enum Op { ADD, MUL }
 ## 타수 같은 "나눠 치는 수"를 올릴 때 짝 피해 속성 (예: beats ↔ damage). 비어 있지 않으면 property가 old → new로
 ## 바뀐 만큼 이 속성을 new/old배 한다 → 한 타 피해는 그대로, 한 번 더 친다 (판 안 패: 숨은 % 대신 보이는 +1타).
 @export var scale_with: StringName = &""
+## 0보다 크면 같은 패의 이 장까지만 듣는다 (4장째에는 안 느는 칸: 낙뢰 지직임).
+@export var until: int = 0
 
 
 ## 현재 값에 적용한 결과. 정수 속성은 반올림하되 늘리는 변화면 최소 1은 오르게 한다.

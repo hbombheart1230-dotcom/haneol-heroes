@@ -93,6 +93,8 @@ func apply(u: UpgradeDef) -> bool:
 	var leveled := {}
 	var mods: Array[StatMod] = u.mods + u.chosen_mods if chosen else u.mods
 	for m in mods:
+		if m.until > 0 and int(picked.get(u.id, 0)) >= m.until:
+			continue
 		var obj := target_of(m.target)
 		if obj == null or not (m.property in obj):
 			push_error("RunBuild: %s.%s 없음 (%s)" % [m.target, m.property, u.id])
