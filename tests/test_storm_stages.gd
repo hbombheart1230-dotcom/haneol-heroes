@@ -92,11 +92,11 @@ func test_side_cuts_stop_at_340_even_when_the_fan_reaches_further() -> void:
 	assert_float(d._side_look().radius).is_equal_approx(340.0 * d.side_out, 0.01)
 
 
-## 영웅 자료 (사용자 12-29 "3 4 단계도 각도도 좀 넓고 훨씬 앞으로 나가게"): 앞 길이 360 → 720, 셋째 장부터 크게 뛴다 (보통은 석 장까지). 각은 78도 아래로 안 좁아지고 옆 폭은 장마다 넓어진다.
+## 영웅 자료 (사용자 12-29 "훨씬 앞으로 나가게", 12-30 "칼바람 최종 폭을 넓혀줘"): 앞 길이 360 → 720, 셋째 장부터 크게 뛴다 (보통은 석 장까지). 각은 장마다 좁아지지 않아 영웅 가까이도, 끝의 옆 폭도 안 줄어든다.
 func test_hero_table_reaches_much_further_from_the_third_card() -> void:
 	var d := (load("res://data/heroes/yi_sun_sin.tres") as HeroData).kit.charge as BladeStormSkill
 	assert_array(Array(d.stage_reach)).is_equal([360.0, 410.0, 490.0, 620.0, 720.0])
-	assert_array(Array(d.stage_deg)).is_equal([100.0, 90.0, 82.0, 80.0, 78.0])
+	assert_array(Array(d.stage_deg)).is_equal([100.0, 100.0, 100.0, 104.0, 110.0])
 	assert_float(d.range_end).is_equal(720.0)
 	assert_float(d.stage_reach[3] - d.stage_reach[2]).is_greater_equal(100.0)
 	var was := 0.0
@@ -106,7 +106,25 @@ func test_hero_table_reaches_much_further_from_the_third_card() -> void:
 		was = w
 		if i > 0:
 			assert_float(d.stage_reach[i]).is_greater(d.stage_reach[i - 1])  # 앞 길이는 매 장 커진다
-			assert_float(d.stage_deg[i]).is_less(d.stage_deg[i - 1])
+			assert_float(d.stage_deg[i]).is_greater_equal(d.stage_deg[i - 1])
+
+
+## 긴 칼바람은 넓게가 넓어져도 폭이 그대로다 (38): 3장·4장 모두 예전 각 80·78도 × 0.29. 번지는 바람은 보통보다 뚜렷이 넓되 등 뒤로 안 감는다.
+func test_the_long_wind_keeps_its_width_and_the_spread_stays_in_front() -> void:
+	var base := (load("res://data/heroes/yi_sun_sin.tres") as HeroData).kit.charge as BladeStormSkill
+	for stage: int in [3, 4]:
+		var d := base.duplicate() as BladeStormSkill
+		d.vfx_level = SkillRows.level_for(stage, 0)
+		var plain := BladeStormStages.apply(d).cone_deg
+		d.cone_k = 0.29
+		assert_float(BladeStormStages.apply(d).cone_deg).is_equal_approx([80.0, 78.0][stage - 3] * 0.29, 0.01)
+		d.cone_k = 1.0
+		var pool := load("res://data/upgrades/yi_sun_sin_major.tres") as UpgradePool
+		for u: UpgradeDef in pool.upgrades:
+			for m: StatMod in u.chosen_mods:
+				if u.id == &"major_triple" and m.property == &"cone_add":
+					d.cone_add = m.value
+		assert_float(BladeStormStages.apply(d).cone_deg).is_between(plain + 40.0, 160.0)
 
 
 ## 줄은 넓게 한 장마다 하나 더 (5 → 9), 줄의 옆 폭은 닿는 끝만큼 길어지고 (사용자 12-29) 띠 두께는 px (닿는 끝을 안 따라가 ×1.15 안).

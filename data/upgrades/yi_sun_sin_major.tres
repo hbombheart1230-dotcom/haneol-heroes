@@ -119,7 +119,7 @@ script = ExtResource("3_mod")
 target = &"charge"
 property = &"cone_add"
 op = 0
-value = 60.0
+value = 45.0  ; 38: 넓게가 110도로 넓어져 155도 안팎 (등 뒤로는 안 감는다)
 
 [sub_resource type="Resource" id="Mod_major_triple_c4"]
 script = ExtResource("3_mod")

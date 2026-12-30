@@ -10,8 +10,9 @@ static func apply(d: BladeStormSkill) -> BladeStormSkill:
 	var c := d.duplicate() as BladeStormSkill
 	if not d.stage_reach.is_empty():
 		c.radius = GrowthStep.k(d.stage_reach, d.vfx_level, d.radius)
-	if not d.stage_deg.is_empty():
-		c.cone_deg = GrowthStep.k(d.stage_deg, d.vfx_level, d.cone_deg)
+	var deg := d.narrow_deg if d.cone_k < 1.0 and not d.narrow_deg.is_empty() else d.stage_deg
+	if not deg.is_empty():
+		c.cone_deg = GrowthStep.k(deg, d.vfx_level, d.cone_deg)
 	c.radius += d.reach_add
 	c.cone_deg = c.cone_deg * d.cone_k + d.cone_add
 	if d.reach_add > 0.0 and c.is_line():  # 외줄기 막타도 그려진 끝까지 (완성 때 맞던 자리가 변형 뒤 340에서 끊기지 않게)

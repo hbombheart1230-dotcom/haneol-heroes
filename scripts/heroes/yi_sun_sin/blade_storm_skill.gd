@@ -13,6 +13,7 @@ extends SkillDef
 ## 넓게 장 수마다 닿는 끝(px)과 베는 각(도) (32, 사용자 "각도를 좁히면서 앞으로 넓히는 건 어때"): 비면 끔. 성장·한계가 다 정해진 뒤 SkillGrowthData가 덮는다 (칼바람만의 예외).
 @export var stage_reach: PackedFloat32Array = PackedFloat32Array()
 @export var stage_deg: PackedFloat32Array = PackedFloat32Array()
+@export var narrow_deg: PackedFloat32Array = PackedFloat32Array()  ## 긴 칼바람(cone_k < 1)의 바탕 각: 넓게가 넓어져도 그 폭은 그대로 (38). 비면 stage_deg
 ## 카드(긴·번지는 바람)가 성장표 위에 얹는 몫: 닿는 끝 +reach_add, 각 ×cone_k + cone_add (표로 덮여도 카드는 남는다).
 @export var reach_add: float = 0.0
 @export var cone_k: float = 1.0
@@ -84,8 +85,7 @@ var crowd_k: float = 1.0
 @export var finish_tail_by_stage: PackedFloat32Array = PackedFloat32Array()
 ## 칼선·끝 그림 (BladeStormFx).
 @export var look: BladeStormLook
-## 이번 칼질이 사임당 방식 시제품인가 (cast마다 정함, 그림만).
-var _swing := false
+var _swing := false  ## 이번 칼질이 사임당 방식 시제품인가 (cast마다 정함, 그림만)
 
 
 func cast(ctx: SkillContext, charge: float) -> SkillRun:
