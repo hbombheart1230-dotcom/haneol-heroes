@@ -101,6 +101,8 @@ func _zoom(cam: Camera2D) -> void:
 	_cam_zoom = cam.get_meta(&"base_zoom", cam.zoom)
 	cam.set_meta(&"base_zoom", _cam_zoom)
 	var pan := (boss.global_position - cam.get_screen_center_position()) * data.freeze_pan
+	var half := CameraView.half(cam.get_viewport(), cam)
+	get_tree().call_group(StageHazards.GROUP, &"draw_ahead", Rect2(cam.get_screen_center_position() + pan - half, half * 2.0))
 	var t_in := minf(data.freeze_zoom_in, data.freeze_time * 0.5)
 	var t_out := minf(data.freeze_zoom_out, data.freeze_time - t_in)
 	var tw := cam.create_tween().set_ignore_time_scale(true).set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
