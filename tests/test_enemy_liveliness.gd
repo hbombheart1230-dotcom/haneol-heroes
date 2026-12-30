@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## 적 생기 (12-09, 사용자 "기마병은 회전목마"): 졸병 기마의 돌진(GallopRun, 서고 멎는 짜임은 test_rider_stance)·걸음 맞춤·몸 돌림 무게 (EnemyMotion).
 
-const RIDERS := ["manchuria_ring_rider", "yodong_ring_rider"]
+const RIDERS := ["manchuria_ring_rider", "yodong_ring_rider", "fg_ring_rider"]
 
 
 func test_riders_gallop_and_charge_through() -> void:

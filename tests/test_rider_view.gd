@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 
 const DT := 1.0 / 60.0
 const HALF_X := 330.0  # 폰 720폭 ÷ 무대 확대 1.09 ÷ 2
-const GRUNTS := ["manchuria_ring_rider", "yodong_ring_rider"]
+const GRUNTS := ["manchuria_ring_rider", "yodong_ring_rider", "fg_ring_rider"]
 
 var hero: Player
 

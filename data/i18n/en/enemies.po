@@ -1164,6 +1164,10 @@ msgstr "Yan Elite · Ga Dubal"
 msgid "후연 기마"
 msgstr "Yan Rider"
 
+#: data/enemies/fg_ring_rider.tres:display_name
+msgid "여진 기마"
+msgstr "Jurchen Rider"
+
 #: data/enemies/silla_elite_captain.tres:display_name
 msgid "왜 정예병 · 이와와케"
 msgstr "Wae Elite · Iwawake"

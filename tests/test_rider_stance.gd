@@ -121,7 +121,7 @@ func test_heavy_riders_can_charge_from_where_they_stand() -> void:
 				assert_float(a.trigger_range).override_failure_message(id).is_greater_equal(e.stance.stand_px + e.stance.settle_px)
 				assert_float(a.length).is_equal(380.0)
 				assert_float(a.charge_time * e.stance.burst_mult).is_equal_approx(0.12, 0.001)
-	for id: String in ["manchuria_ring_rider", "yodong_ring_rider"]:
+	for id: String in ["manchuria_ring_rider", "yodong_ring_rider", "fg_ring_rider"]:
 		var e := load("res://data/enemies/%s.tres" % id) as EnemyData
 		assert_float(e.attack.trigger_range).is_greater_equal(e.behaviour.gallop.stand_px + e.behaviour.gallop.stand_band)
 

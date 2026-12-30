@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+; 4군 6진(1443) 몰이꾼 '기마 부르기': 기마 졸병(manchuria_ring_rider) 수치 그대로, 그림만 여진 기마 시트(fg_rider)를 졸병 크기로 (39: 걷는 졸병이 나오던 것). 원본 수치를 고치면 이것도 같이.
+
+[ext_resource type="Resource" path="res://data/enemies/tone/rider_jurchen.tres" id="tone_rider"]
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
+[ext_resource type="Resource" path="res://data/enemies/feel/gallop_behaviour.tres" id="gallop_beh"]
+[ext_resource type="Resource" path="res://assets/sprites/fg_rider/fg_rider.tres" id="3_sheet"]
+
+[sub_resource type="Resource" id="Attack_slam"]
+script = ExtResource("2_attack")
+kind = 4
+anim = &"run"
+trigger_range = 380.0
+windup = 0.6
+length = 560.0
+width = 80.0
+damage = 15
+cooldown = 1.8
+recovery = 0.5
+charge_time = 0.3
+slide_px = 180.0
+
+[resource]
+script = ExtResource("1_enemy")
+id = &"fg_ring_rider"
+display_name = "여진 기마"
+stagger_time = 0.3
+hit_resets_attack = true
+max_hp = 40
+xp = 1
+move_speed = 260.0
+lifetime = 8.0
+contact_damage = 0
+body_radius = 20.0
+color = Color(0.75, 0.2, 0.25, 1)
+attack = SubResource("Attack_slam")
+behaviour = ExtResource("gallop_beh")
+sprite_sheet = ExtResource("3_sheet")
+sprite_scale = 1.596
+art_scale = 0.892
+sprite_offset = Vector2(0, -43.15)
+rim_color = Color(1, 0.72, 0.3, 0.9)
+rim_width = 3.0
+body_lift = 0.0
+body_contrast = 1.05
+tone = ExtResource("tone_rider")
+ghost_color = Color(0.78, 0.48, 0.7, 0.5)
+ghost_fire_scale = 1.0
+sat_override = 1.62
+death_hold = 0.6
