@@ -12,6 +12,7 @@ static func pulse(ms: int = 30, amplitude: float = 0.5) -> bool:
 	if not GameSettings.haptics_enabled or ms <= 0:
 		return false
 	last = [ms, amplitude]
+	FrameLogTally.vib()
 	if not AndroidVibrator.pulse(ms, amplitude):  # 미디어(게임) 쓰임 — 터치 진동 설정에 막히지 않게
 		Input.vibrate_handheld(ms, clampf(amplitude, 0.0, 1.0))
 	return true
@@ -23,6 +24,7 @@ static func wave(steps: Array) -> bool:
 	if not GameSettings.haptics_enabled or steps.is_empty():
 		return false
 	last = [int(steps[0][1]), float(steps[0][2])]
+	FrameLogTally.vib()
 	if AndroidVibrator.wave(steps):
 		return true
 	pulse(int(steps[0][1]), float(steps[0][2]))

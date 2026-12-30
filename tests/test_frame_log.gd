@@ -211,7 +211,7 @@ func test_sum_line_ends_with_the_kill_fx_average() -> void:
 
 
 func test_new_slow_columns_come_last_in_this_order() -> void:
-	assert_str(FrameLogExtra.COLUMNS).ends_with(",hand,hand_ids,first_pics")
+	assert_str(FrameLogExtra.COLUMNS).ends_with(",hand,hand_ids,first_pics,vib_ago_ms,vib_n,snd_n,hz")
 	assert_str(FrameLogBook.SLOW_COLUMNS).ends_with(FrameLogExtra.COLUMNS)
 
 
@@ -243,3 +243,23 @@ func test_hero_state_knows_who_slowed_the_hero() -> void:
 	assert_str(HitRecord.state_of(p)).not_contains("swing")
 	p.cc_guard.root(self, 0.5, 0.1)
 	assert_int(FrameLog.hero_state(p)).is_equal(FrameLogBook.HeroState.SLOWED | FrameLogBook.HeroState.BOUND)
+
+
+## 기준선: 느리지 않은 틀만 있어도 1초마다 base 줄 하나, 진동·소리 시작은 그 1초 몫이고 줄을 쓰면 비워진다.
+func test_base_line_every_second_with_outside_counts() -> void:
+	FrameLogTally.sec_vib = 0
+	FrameLogTally.sec_snd = 0
+	FrameLogTally.vib()
+	FrameLogTally.vib()
+	FrameLogTally.snd()
+	var book := FrameLogBook.new()
+	for i in 70:
+		book.add(16.0, func() -> Array: return [])
+	var text := book.text(PackedStringArray())
+	var bases: Array = Array(text.split("\n")).filter(func(l: String) -> bool: return l.begins_with("base,"))
+	assert_int(bases.size()).is_equal(1)
+	var cols: PackedStringArray = (bases[0] as String).split(",")
+	assert_int(cols.size()).is_equal(FrameLogBook.BASE_COLUMNS.split(",").size())
+	assert_str(cols[5]).is_equal("2")  # vib
+	assert_str(cols[6]).is_equal("1")  # snd
+	assert_int(FrameLogTally.sec_vib).is_equal(0)
