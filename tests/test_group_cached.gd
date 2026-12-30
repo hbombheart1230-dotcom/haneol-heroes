@@ -72,14 +72,32 @@ func test_new_member_mid_frame_is_seen() -> void:
 	assert_int(st[0].group_cached().size()).is_equal(3)
 
 
-## 비워 둘 예고 자리는 물리 걸음마다 센다: 같은 그리기 틀의 뒤 걸음에서 하나가 겨누기 시작하면 바로 줄어든다 (12-30).
+## 비워 둘 예고 자리는 물리 걸음마다 센다: 같은 그리기 틀의 뒤 걸음에서 하나가 겨누기 시작하면 그 걸음에 줄어든다 (12-30).
+## 엔진을 일부러 늦춰 한 그리기 틀에 물리 걸음이 여럿 돌게 한다 (폰이 밀릴 때 그대로).
 func test_the_reserve_is_counted_every_step() -> void:
 	var st := _three()
-	st[0]._physics_process(1.0 / 60.0)
-	assert_int(WindupReserve.slots()).is_equal(WindupReserve.for_group([st[0].boss] + st[0].group(), st[0].feel.group_windup_cap))
-	var was := WindupReserve.slots()
-	assert_int(was).is_greater(0)
-	st[1].boss.attack.state = EnemyAttack.State.WINDUP
-	st[0]._physics_process(1.0 / 60.0)
-	assert_int(WindupReserve.slots()).is_equal(was - 1)
+	for s: BossStaging in st:
+		s.set_physics_process(false)
+		s.boss.set_physics_process(false)
+	var seen := {"frame": -1, "first": 0, "later": -1}
+	var step := func() -> void:
+		if seen["later"] >= 0:
+			return
+		var late: bool = Engine.get_process_frames() == seen["frame"]
+		st[1].boss.attack.state = EnemyAttack.State.WINDUP if late else EnemyAttack.State.READY
+		st[0]._physics_process(1.0 / 60.0)
+		seen["later" if late else "first"] = WindupReserve.slots()
+		seen["frame"] = Engine.get_process_frames()
+	var ticks := Engine.physics_ticks_per_second
+	Engine.physics_ticks_per_second = 240
+	get_tree().physics_frame.connect(step)
+	for i in 60:
+		if seen["later"] >= 0:
+			break
+		OS.delay_msec(30)
+		await get_tree().process_frame
+	get_tree().physics_frame.disconnect(step)
+	Engine.physics_ticks_per_second = ticks
 	st[1].boss.attack.state = EnemyAttack.State.READY
+	assert_int(seen["first"]).is_greater(0)
+	assert_int(seen["later"]).is_equal(int(seen["first"]) - 1)
