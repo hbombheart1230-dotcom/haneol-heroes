@@ -8,7 +8,9 @@ var _keep: Array
 
 
 func before_test() -> void:
-	_keep = [SkillGrowthData.mode, SkillGrowthData.top_open]
+	_keep = [SkillGrowthData.mode, SkillGrowthData.top_open, CardFree.on, CardFree.cap_all]
+	CardFree.on = false  # 앞 스위트의 전장 차리기가 남긴 곁 모드 값 (게임은 판마다 StageApply가 다시 정함)
+	CardFree.cap_all = false
 	SkillGrowthData.mode = 1
 	SkillGrowthData.top_open = true
 
@@ -16,6 +18,8 @@ func before_test() -> void:
 func after_test() -> void:
 	SkillGrowthData.mode = _keep[0]
 	SkillGrowthData.top_open = _keep[1]
+	CardFree.on = _keep[2]
+	CardFree.cap_all = _keep[3]
 	SynergyState.reset()
 
 

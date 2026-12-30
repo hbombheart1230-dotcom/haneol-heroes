@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 
 const KEYS := ["title_seen", "opening_seen", "intro_seen", "hero_picked", "hero_id", "hero_cleared", "cleared_stages", "hero_clears",
 	"level_cleared", "stage_picked", "stage_id", "hero_stages", "tutorial_enabled", "tutorial_done", "tutorial_seen_heroes", "coach_seen",
-	"story_enabled", "want_stage_list", "seen_stories", "tips_seen", "tips_enabled", "full_unlocked", "difficulty_id", "test_open_all"]
+	"story_enabled", "want_stage_list", "seen_stories", "tips_seen", "tips_enabled", "full_unlocked", "difficulty_id", "test_open_all", "hero_menu_pick"]
 
 var _saved := {}
 
@@ -33,6 +33,7 @@ func _main(hero: StringName, lesson: bool) -> Node:
 	GameSettings.intro_seen = true
 	GameSettings.hero_picked = true
 	GameSettings.hero_id = hero
+	GameSettings.hero_menu_pick = &""  # 앞 스위트가 남기면 잠긴 영웅 판은 영웅 고르기에서 멈춤
 	GameSettings.hero_stages = {}
 	GameSettings.stage_picked = false
 	GameSettings.want_stage_list = false
