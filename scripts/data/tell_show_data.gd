@@ -56,8 +56,8 @@ const RINGED := &"tell_ringed"
 ## ④ 영웅 자리에 떨어지는 공격(SLAM)은 큰 원 대신 떨어질 자리에 작은 표시 (반지름 px, 조여드는 붓 획 넷 — 가운데 빈 틈·획 길이·굵기는 반지름 배수).
 @export var slam_mark: bool = true
 @export var slam_mark_radius: float = 14.0
-@export var slam_mark_gap: float = 0.6
-@export var slam_mark_stroke: float = 1.35
+@export var slam_mark_gap: float = 1.15
+@export var slam_mark_stroke: float = 1.2
 @export var slam_mark_thick: float = 0.5
 ## 치기 직전 호박빛 (12-25, 세 난이도 같은 색·때는 저마다): 처음 이만큼(초)은 몸 전체가 튀고, 그 뒤엔 실루엣 테만 남는다.
 @export var strike_pop: float = 0.08

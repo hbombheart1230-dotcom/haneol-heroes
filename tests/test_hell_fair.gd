@@ -168,6 +168,18 @@ func test_the_hell_jump_shadow_darkens_at_the_lock_and_grows_to_the_ground() -> 
 	assert_float(land.y).is_equal(locked.y)
 
 
+## 그 그림자는 지옥의 다치는 뛰기에만 (보통·어려움·땅굴·다치지 않는 걸음은 예전 그대로).
+func test_only_harmful_hell_jumps_use_the_hell_shadow() -> void:
+	for row: Array in [[0, 0, 10, false], [1, 0, 10, false], [2, 0, 10, true], [2, 1, 10, false], [2, 0, 0, false]]:
+		var d := _leap()
+		d.leap_style = row[1]
+		d.damage = row[2]
+		var e := _enemy(row[0], d)
+		e.attack.tell_level = row[0]
+		EnemyLeap.start(e)
+		assert_bool(EnemyLeap.hell_told(e)).override_failure_message(str(row)).is_equal(row[3])
+
+
 func test_the_aim_mark_has_no_disc_dot_or_ring_and_jumps_skip_it() -> void:
 	var src := FileAccess.get_file_as_string("res://scripts/combat/enemy_art.gd")
 	var mark := src.substr(src.find("static func _slam_mark("))
