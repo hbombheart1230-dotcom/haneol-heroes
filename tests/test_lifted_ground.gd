@@ -161,3 +161,23 @@ func test_the_slab_is_as_wide_as_the_hit() -> void:
 					if far < 0.85 or far > 1.15:
 						off += int(Geometry2D.is_point_in_polygon(at, slab.shape) != (far < 1.0))
 			assert_int(off).override_failure_message("친 자리 %s: %d곳이 어긋난다" % [hit, off]).is_equal(0)
+
+
+## 못 피한 물건은 덮이지 않고 들린 땅 위에 선다: 밑동이 땅 안이면 함께 오르내리고, 가장자리에 걸치면 제자리, 멀면 안 그린다 (메인 12-30, 노량 큰북).
+func test_things_stand_on_the_slab() -> void:
+	var slab := GwLiftSlab.new(270.0, 0.31)
+	slab.aim(Vector2.ZERO, BrokenGround.plan(250.0, Vector2.ZERO))
+	while slab.step():
+		pass
+	slab.bake()
+	var on := auto_free(GwSlabThings.new(slab)) as GwSlabThings
+	var tex := PlaceholderTexture2D.new()
+	for foot: Vector2 in [Vector2(40, 60), Vector2(235, 0), Vector2(900, 0)]:
+		on.put(tex, StageProps.picture_rect(foot, Vector2(100, 120)), 1.0, foot)
+	assert_int(on._items.size()).is_equal(2)
+	on.tick(0.2)
+	assert_float(on.lift(on._items[0])).is_equal_approx(slab.height(Vector2(40, 60), 0.2), 0.01)
+	assert_float(on.lift(on._items[0])).is_greater(80.0)
+	assert_float(on.lift(on._items[1])).is_equal(0.0)
+	on.tick(BrokenGround.DOWN_AT)
+	assert_float(on.lift(on._items[0])).is_equal(0.0)

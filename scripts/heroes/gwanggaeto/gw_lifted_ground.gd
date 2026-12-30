@@ -12,6 +12,7 @@ var _t := 0.0
 var _mat: ShaderMaterial
 var _glow: LightPools.HeroGlow
 var _ride: GwSlabRide  # 짝패의 땅덩이에 올라선 몸들
+var _things: GwSlabThings  # 그 땅 위에 선 물건
 var _pair := false  # 짝패가 든 땅: 물결이 뒤늦게 빼앗지 않는다
 
 
@@ -38,6 +39,9 @@ static func raise(ctx: SkillContext, ground: GwQuakeGround, plan: GwLiftPlan) ->
 	g._pair = plan is GwLiftSlab
 	if g._pair:
 		g._ride = GwSlabRide.new(ctx, plan, ground.center, g)
+		g._things = GwSlabThings.new(plan)
+		g._things.gather(ctx.fx.get_parent(), ground.center)
+		g.add_child(g._things)
 	g.life = plan.settled() + plan.fade()
 	var host := ground.get_parent()
 	host.add_child(g)
@@ -125,6 +129,7 @@ func _process(delta: float) -> void:
 		_mat.set_shader_parameter("hero_at", _glow.global_position - global_position)
 	if _ride:
 		_ride.tick(_t)
+		_things.tick(_t)
 	if _t >= life:
 		queue_free()
 
