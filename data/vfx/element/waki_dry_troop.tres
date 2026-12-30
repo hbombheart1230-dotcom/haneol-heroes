@@ -11,7 +11,6 @@
 [ext_resource type="Script" path="res://scripts/data/element_stroke_data.gd" id="2_stroke"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_band_c.png" id="t_band"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_stroke_c.png" id="t_cone"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_fan.png" id="t_arc"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_dust.png" id="t_dust"]
 
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/wind/wind_flagburst.png" id="t_flag"]
@@ -171,9 +170,10 @@ glow_color = Color(0.633, 0.637, 0.648, 1)
 [resource]
 script = ExtResource("1_set")
 hit_tone = ExtResource("hit_tone")
-hit_art = ExtResource("t_arc")
-hit_alpha = 0.9
+hit_shade = &"hot"
+hit_alpha = 0.95
 hit_small = true
+hit_big = false
 troop_floor = ExtResource("troop_floor")
 elite = ExtResource("elite")
 art_ramp = ExtResource("r_art")

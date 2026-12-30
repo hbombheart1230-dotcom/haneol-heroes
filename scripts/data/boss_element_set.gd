@@ -177,8 +177,8 @@ extends Resource
 @export var hit_alpha: float = 0.0
 ## 졸병이 친 순간의 붓 호도 이 색으로 (39, 한산 은빛). 끄면 졸병은 공용 크림빛.
 @export var hit_small: bool = false
-## 그 호의 제 그림 (39, 바람 부채: 결이 갈라진 초승달). 비면 공용 brush_crescent. 색은 mark_tint로 곱한다.
-@export var hit_art: Texture2D
+## 정예·중장에게도 이 호를 그리나 (39): 제 붓 획(elite)이 이미 치는 길을 긋는 전장은 끈다 — 몸 위에 겹쳐 다리를 가렸다.
+@export var hit_big: bool = true
 ## 이 무대 정예·중장의 제 붓 획 (35, EliteBrush): 베기·밀쳐내기·돌진·일섬. 비면 예전 그림.
 @export var elite: EliteBrushData
 
