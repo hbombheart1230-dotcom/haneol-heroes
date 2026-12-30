@@ -18,6 +18,7 @@ const INSET := 12.0  ## 부채의 축은 모든 변에서 이만큼 안쪽 (px)
 const HALO := 54.0   ## 덩이 둘레에 번지는 그늘의 폭 (px): 윗면이 둘레 땅과 같은 색이라 이것으로 뜬 것이 읽힌다
 const BROW := 9.0    ## 어두운 바닥에서 뒤쪽 테두리에 얹는 밝은 결의 자리 (px)
 const FADE := 0.3    ## 떨어진 뒤 벌어진 둘레가 아물며 제 바닥으로 스며드는 시간 (초, 셰이더의 SEEP)
+const FEW := 6         ## 이만큼까지만 피한다 (불난 풀밭은 타는 칸마다 하나씩이라 한 틀에 셈이 몰린다)
 const LEAST := 0.7   ## 바닥에 놓인 것을 피해도 이만큼은 남아야 피한다 (몫)
 
 var from := Vector2.ZERO
@@ -167,15 +168,18 @@ func _kept() -> Dictionary:
 	return _whole(all)
 
 
-## 가장자리 바닥에 놓인 것 바로 앞에서 덩이를 곧은 변 하나로 끊는다 (그것을 피해 홈을 파면 외딴 검은 구덩이로 보였다): 땅이 가장 많이 남는 쪽으로. 너무 잘리거나 영웅이 덩이 밖에 서게 되면 그대로 두고 잠깐 덮는다.
+## 가장자리 바닥에 놓인 것 바로 앞에서 덩이를 곧은 변 하나로 끊는다 (그것을 피해 홈을 파면 외딴 검은 구덩이로 보였다): 땅이 가장 많이 남는 쪽으로. 너무 잘리거나 영웅이 덩이 밖에 서게 되면 그대로 두고 잠깐 덮는다 (땅이 위로 들리니 먼 쪽에 놓인 것이 흔히 그렇다).
 func _spare(kept: Dictionary, things: Array[Rect2]) -> PackedVector2Array:
 	var least := area(shape) * LEAST
 	var stands := Geometry2D.is_point_in_polygon(from, shape)
 	var out := shape
+	var lines := []
+	var seen := 0
 	for r in things:
-		if r.get_center().length() < reach * RIM:
-			continue
 		var shut := r.grow(-6.0).grow_side(SIDE_BOTTOM, HIGH)  # 이 땅이 들리면 그것을 덮는다
+		if seen >= FEW or r.get_center().length() < reach * RIM or not shut.intersects(Slab.span(out)):
+			continue
+		seen += 1
 		var best := PackedVector2Array()
 		var most := least
 		var line := []
@@ -190,15 +194,18 @@ func _spare(kept: Dictionary, things: Array[Rect2]) -> PackedVector2Array:
 		if best.is_empty() or most > area(out) - 1.0:
 			continue
 		out = best
-		for id: Vector2i in kept.keys():
-			_trim(kept, id, line[0], line[1])
+		lines.append(line)
+	for id: Vector2i in kept.keys() if not lines.is_empty() else []:
+		_trim(kept, id, lines)
 	return out
 
 
 ## 끊긴 변에 걸친 조각은 거기까지만.
-func _trim(kept: Dictionary, id: Vector2i, at: Vector2, n: Vector2) -> void:
+func _trim(kept: Dictionary, id: Vector2i, lines: Array) -> void:
 	var p: Piece = _of[id]
-	var left := BrokenGround._cut(p.shape, at, n)
+	var left := p.shape
+	for l: Array in lines:
+		left = BrokenGround._cut(left, l[0], l[1])
 	if left == p.shape:
 		return
 	if left.size() < 3:
