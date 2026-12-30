@@ -14,7 +14,6 @@ static func strike(a: AutoAttack, from: Vector2, enemy_list: Array) -> void:
 	var hits := Targeting.in_arc(enemy_list, from, a._swing_dir, d.melee_range * ComboSteps.at(d.step_range_mults, a.chain_step, 1.0),
 		d.melee_arc_degrees * ComboSteps.at(d.step_arc_mults, a.chain_step, 1.0))  # 타별 모양 (3타 좁고 길게)
 	add_close(a, d, from, enemy_list, hits)
-	hits.assign(hits.filter(func(e: Node2D) -> bool: return not (e is Enemy and ShieldScreen.covers(e, from))))  # 방패 벽 뒤의 활병: 평타는 앞의 방패에 막힌다
 	var bite_t := bite(a, hits)  # 휘두름 한 번에 멈춤 한 번 (피해·처치 멈춤보다 먼저 건다)
 	for e in hits:
 		var h := e.get_node_or_null("Health") as Health

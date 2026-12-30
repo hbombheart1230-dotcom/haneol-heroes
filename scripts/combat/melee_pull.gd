@@ -27,8 +27,6 @@ static func on_windup(atk: AutoAttack, from: Vector2, dir: Vector2, enemy_list: 
 			continue
 		if (en.global_position - from).dot(dir) < 0.0:
 			continue  # 영웅 뒤 적은 영웅을 뚫고 끌지 않는다 (검토 3)
-		if ShieldScreen.covers(en, from):
-			continue  # 방패 벽 뒤의 활병은 벽을 뚫고 끌려오지 않는다
 		var off := at - en.global_position
 		var dist := off.length()
 		if dist > p.radius:
