@@ -24,7 +24,7 @@ var _dir: int = 0
 var _burst := false
 ## 날던 그림으로 죽은 몸 (구운 칸): 선 칸을 건너뛴다 (FallPoseData.air_cell).
 var _flew := false
-## 뜬 채 죽은 몸 (구운 칸, 나는 그림이 아니어도): 그림이 떠 있던 높이(px)·크기 → air_drop초에 바닥으로. 0이면 서서 죽음.
+## 뜬 채 죽은 몸 (나는 그림이 아니어도, 3D 몸은 뛰던 중만): 그림이 떠 있던 높이(px)·크기 → air_drop초에 바닥으로. 0이면 서서 죽음.
 var _rise: float = 0.0
 var _size := Vector2.ONE
 var _landed: float = 0.0
@@ -154,7 +154,7 @@ func _apply(fall: float, fade: float) -> void:
 
 ## 죽는 순간 그림이 바닥(또는 올라선 판) 위로 얼마나 떠 있나. 맞아 밀린 몸짓만큼(air_min 아래)은 뜬 것으로 안 본다.
 func _mark_rise(e: Enemy) -> void:
-	if _rig or e.sprite == null:
+	if e.sprite == null or _rig and (e.brain == null or e.brain.hop_lift() <= 0.0):  # 3D 몸은 통통 뛰던 중만: 땅에서 내딛던 몸짓은 뜬 것이 아니다
 		return
 	var ground := e.data.sprite_offset.y * EnemySprite.look(e) - maxf(RisingRockFx.raised(e), GwSlabRide.raised(e))
 	var up := ground - e.sprite.position.y
