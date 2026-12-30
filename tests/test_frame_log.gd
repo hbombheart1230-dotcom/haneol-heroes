@@ -263,3 +263,17 @@ func test_base_line_every_second_with_outside_counts() -> void:
 	assert_str(cols[5]).is_equal("2")  # vib
 	assert_str(cols[6]).is_equal("1")  # snd
 	assert_int(FrameLogTally.sec_vib).is_equal(0)
+
+
+func test_tally_reset_clears_the_last_run_and_hz_is_cached() -> void:
+	FrameLogTally.vib()
+	FrameLogTally.snd()
+	FrameLogTally.reset()
+	assert_int(FrameLogTally.vib_n).is_equal(0)
+	assert_int(FrameLogTally.snd_n).is_equal(0)
+	assert_int(FrameLogTally.sec_vib).is_equal(0)
+	assert_int(FrameLogTally.vib_ago_ms()).is_equal(-1)
+	var a := FrameLogTally.hz()
+	FrameLogTally._hz = 123.0  # 둔 값이 5초 안에는 그대로 나온다
+	assert_float(FrameLogTally.hz()).is_equal(123.0)
+	FrameLogTally._hz = a

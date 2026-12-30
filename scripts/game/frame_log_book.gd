@@ -136,7 +136,7 @@ func _close_base() -> void:
 			for p: AudioStreamPlayer in fb._players:
 				voices += int(p.playing)
 		bases.append("base,%.2f,%.1f,%.1f,%d,%d,%d,%d,%.0f" % [t, _b_sum / maxi(_b_frames, 1), _b_max, _b_frames,
-			FrameLogTally.sec_vib, FrameLogTally.sec_snd, voices, DisplayServer.screen_get_refresh_rate()])
+			FrameLogTally.sec_vib, FrameLogTally.sec_snd, voices, FrameLogTally.hz()])
 	FrameLogTally.sec_vib = 0
 	FrameLogTally.sec_snd = 0
 	_b_t = 0.0

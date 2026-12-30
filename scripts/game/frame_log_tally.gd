@@ -29,3 +29,27 @@ static func vib_ago_ms() -> int:
 		return -1
 	var d := (Time.get_ticks_usec() - vib_at_us) / 1000
 	return d if d <= 5000 else -1
+
+
+## 화면 주사율: 안드로이드로 넘어가는 호출이라 5초에 한 번만 묻고 둔 값을 쓴다 (느린 틀·base 줄이 새로 묻지 않게).
+const HZ_EVERY_MS := 5000
+static var _hz := 0.0
+static var _hz_at_ms := -HZ_EVERY_MS
+
+
+static func hz() -> float:
+	var now := Time.get_ticks_msec()
+	if now - _hz_at_ms >= HZ_EVERY_MS:
+		_hz_at_ms = now
+		_hz = DisplayServer.screen_get_refresh_rate()
+	return _hz
+
+
+## 새 판 시작 (FrameLog._ready): 앱을 안 껐다 켜도 앞 판 몫이 남지 않게 비운다.
+static func reset() -> void:
+	vib_at_us = 0
+	vib_n = 0
+	snd_n = 0
+	sec_vib = 0
+	sec_snd = 0
+	_hz_at_ms = -HZ_EVERY_MS

@@ -116,7 +116,7 @@ func values(ms: float = 0.0) -> Array:
 		"%.0f" % (Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0),
 		voices,
 		_hand_kind(), _hand_ids(), "|".join(PickFirstDraw.drawn),
-		FrameLogTally.vib_ago_ms(), FrameLogTally.vib_n, FrameLogTally.snd_n, "%.0f" % DisplayServer.screen_get_refresh_rate(),
+		FrameLogTally.vib_ago_ms(), FrameLogTally.vib_n, FrameLogTally.snd_n, "%.0f" % FrameLogTally.hz(),
 	]
 
 
