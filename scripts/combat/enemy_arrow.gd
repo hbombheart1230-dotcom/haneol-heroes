@@ -59,13 +59,13 @@ func setup(p_target: Player, origin: Vector2, data: EnemyAttackData) -> void:
 func start_on_line(tip: Vector2) -> void:
 	var from := global_position
 	var t := ShotTrailData.default()
-	var gap := ShotLine.gap(from, direction, target)
 	var reach := radius + player_radius
+	var gap := ShotLine.gap(from, direction, target, reach)
 	var ahead := ShotLine.ahead(from, direction, tip, gap, reach, t.start_margin)
 	global_position = from + direction * ahead
 	max_range = maxf(max_range - ahead, 1.0)
 	_aside = tip - global_position
-	_join = ShotLine.join(gap - ahead if gap < INF else 0.0, reach, t.join_px)
+	_join = ShotLine.join(gap - ahead, reach, t.join_px)
 
 
 ## 지금 그림이 판정 자리에서 벗어난 만큼 (전장 좌표).

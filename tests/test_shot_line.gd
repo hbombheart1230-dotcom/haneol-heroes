@@ -7,6 +7,17 @@ const GUNNER := preload("res://data/enemies/waegun_gunner.tres")
 const DT := 1.0 / 60.0
 const TIPS: Array[Vector2] = [Vector2(0, -70), Vector2(50, -60), Vector2(-50, -60), Vector2(70, 0), Vector2(20, 40)]
 
+## 진짜 step()으로 나는 탄. 영웅 맞히기만 세고 넘긴다 (잇달아 맞는 시험이라 맞은 뒤 무적에 걸리지 않게).
+class Shot extends EnemyArrow:
+	var hits := 0
+
+	func _hit(_t: Player) -> bool:
+		hits += 1
+		return true
+
+
+const SHIELD := preload("res://data/enemies/silla_boss_shield.tres")
+
 var player: Player
 var sp: EnemySpawner
 
@@ -30,29 +41,26 @@ func after_test() -> void:
 	EnemyAttack.active_windups = 0
 
 
-## 탄 하나를 날려 [맞음, 닿은 때 그림 어긋남, 태어난 거리]. 영웅은 줄 위 dist에서 옆으로 side.
-func _fly(dir: Vector2, tip: Vector2, dist: float, side: float) -> Array:
-	player.global_position = dir * dist + dir.orthogonal() * side
-	var a: EnemyArrow = EnemyArrow.new()
+## 탄 하나를 from에서 날려 [맞음, 닿은 때 그림 어긋남, 태어난 거리]. 영웅은 줄 위 dist에서 옆으로 side, run으로 걷는다.
+func _fly(dir: Vector2, tip: Vector2, dist: float, side: float, run := Vector2.ZERO, from := Vector2.ZERO) -> Array:
+	player.global_position = from + dir * dist + dir.orthogonal() * side
+	var a := Shot.new()
 	a.direction = dir
-	a.setup(player, Vector2.ZERO, GUNNER.attack)
-	a.start_on_line(tip)
+	a.setup(player, from, GUNNER.attack)
+	a.start_on_line(from + tip)
 	a.set_physics_process(false)
 	sp.add_child(a)
-	var born := a.global_position
-	assert_vector(born + a.aside()).is_equal_approx(tip if a._join > 0.0 else born, Vector2.ONE * 0.01)  # 그림은 무기 끝에서
-	var hit := false
-	var far := 0.0
-	for i in 200:
-		a.global_position += dir * a.speed * DT
-		a.traveled += a.speed * DT
-		if a.global_position.distance_to(player.global_position) <= a.radius + a.player_radius:
-			hit = true
-			far = a.aside().length()
-			break
+	var born := a.global_position - from
+	if a._join > 0.0:
+		assert_vector(born + a.aside()).is_equal_approx(tip, Vector2.ONE * 0.01)  # 그림은 무기 끝에서
 	assert_float(absf(born.dot(dir.orthogonal()))).is_less(0.01)  # 줄 위에서 난다
+	for i in 200:
+		player.global_position += run * DT
+		if a.step(DT):
+			break
+	var out := [a.hits > 0, a.aside().length(), born.dot(dir)]
 	a.free()
-	return [hit, far, born.dot(dir)]
+	return out
 
 
 func test_on_the_line_hits_and_beside_the_band_misses() -> void:
@@ -69,15 +77,45 @@ func test_on_the_line_hits_and_beside_the_band_misses() -> void:
 					assert_bool(_fly(dir, tip, dist, side)[0]).override_failure_message("띠 밖에서 맞음 %d %s %.0f %.0f" % [i, tip, dist, side]).is_false()
 
 
+## 영웅이 쏘는 적에게 마주 달려들어도 (가장 빠른 걸음 400) 맞는 순간 그림은 판정 5px 안. 적이 원점이 아닌 자리에서도.
+func test_picture_is_on_the_hit_when_the_hero_runs_in() -> void:
+	for i in 8:
+		var dir := Vector2.from_angle(i * PI / 4.0)
+		for tip in TIPS:
+			for dist: float in [60.0, 72.0, 90.0, 130.0, 200.0, 400.0]:
+				var r := _fly(dir, tip, dist, 0.0, dir * -400.0, Vector2(130, -90))
+				assert_bool(r[0]).is_true()
+				assert_float(r[1]).override_failure_message("달려들 때 그림이 어긋남 %d %s %.0f" % [i, tip, dist]).is_less_equal(5.0)
+
+
+## 엄폐물은 줄 위에 있어야 막는다. 무기 높이(줄에서 120px 위)에 있는 것은 못 막는다.
+func test_cover_counts_on_the_line() -> void:
+	var w: Enemy = sp.spawn_at(SHIELD, Vector2(150, 0))
+	w.set_physics_process(false)
+	w.global_position = Vector2(150, 0)
+	assert_bool(_fly(Vector2.RIGHT, Vector2(20, -60), 320.0, 0.0)[0]).is_false()
+	w.global_position = Vector2(150, -120)
+	assert_bool(_fly(Vector2.RIGHT, Vector2(20, -60), 320.0, 0.0)[0]).is_true()
+
+
+## 옆으로 비킨 영웅은 이 줄의 탄을 앞당겨 막지 않고, 겹쳐 선 영웅은 지나쳐 태어나지 않는다.
+func test_gap_only_counts_a_hero_on_this_line() -> void:
+	for c: Array in [[Vector2(20, 250), INF], [Vector2(-60, 0), INF], [Vector2(-5, 0), 0.0], [Vector2(90, 20), 90.0]]:
+		player.global_position = c[0]
+		assert_float(ShotLine.gap(Vector2.ZERO, Vector2.RIGHT, player, 36.0)).is_equal(c[1])
+	assert_float(ShotLine.gap(Vector2.ZERO, Vector2.RIGHT, null, 36.0)).is_equal(INF)
+	assert_bool(_fly(Vector2.RIGHT, Vector2(50, -60), -5.0, 0.0)[0]).is_true()
+
+
 func test_ahead_and_join_limits() -> void:
 	assert_float(ShotLine.ahead(Vector2.ZERO, Vector2.RIGHT, Vector2(50, -60), 270.0, 36.0, 8.0)).is_equal(50.0)
 	assert_float(ShotLine.ahead(Vector2.ZERO, Vector2.RIGHT, Vector2(-80, 0), 270.0, 36.0, 8.0)).is_equal(0.0)  # 뒤로는 발밑까지만
 	assert_float(ShotLine.ahead(Vector2.ZERO, Vector2.RIGHT, Vector2(50, 0), 60.0, 36.0, 8.0)).is_equal(16.0)  # 바짝 붙은 영웅 앞
 	assert_float(ShotLine.ahead(Vector2.ZERO, Vector2.RIGHT, Vector2(50, 0), 20.0, 36.0, 8.0)).is_equal(0.0)
 	assert_float(ShotLine.ahead(Vector2.ZERO, Vector2.RIGHT, Vector2(50, 0), INF, 36.0, 8.0)).is_equal(50.0)
-	assert_float(ShotLine.join(500.0, 36.0, 100.0)).is_equal(100.0)
-	assert_float(ShotLine.join(120.0, 36.0, 100.0)).is_equal(60.0)
-	assert_float(ShotLine.join(44.0, 36.0, 100.0)).is_equal(8.0)
+	assert_float(ShotLine.join(INF, 36.0, 100.0)).is_equal(100.0)
+	assert_float(ShotLine.join(120.0, 36.0, 100.0)).is_equal(42.0)
+	assert_float(ShotLine.join(44.0, 36.0, 100.0)).is_equal(4.0)
 	assert_float(ShotLine.join(20.0, 36.0, 100.0)).is_equal(0.0)
 	assert_float(ShotLine.off(0.0, 100.0)).is_equal(1.0)
 	assert_float(ShotLine.off(100.0, 100.0)).is_equal(0.0)
