@@ -211,6 +211,16 @@ func test_every_late_captain_is_told_on_hell() -> void:
 					if e.attack.late_hold > 0.0:
 						seen += 1
 						_told(e, "%s %s 난이도 %d" % [id, d.move_name, mode], mode == 2)
+						if mode == 2 and seen == 1:  # 견줌: 멎음 표시를 떼고 같은 늦춤으로 치게 하면 똑같은 때에 친다
+							var with := _over
+							_open(e, d)
+							e.attack.late_hold = 0.3
+							e.attack.remove_meta(LateStop.STOP)
+							_over = -e.attack.strike_left()
+							while e.attack.state == EnemyAttack.State.WINDUP:
+								e.attack.tick(DT, e.global_position, null)
+								_over += DT
+							assert_float(_over).override_failure_message("%s 표시 없을 때와 치는 때" % id).is_equal_approx(with, DT * 1.1)
 						if seen % 2 == 0:
 							break
 			if mode == 2 and seen > 0:
@@ -219,6 +229,9 @@ func test_every_late_captain_is_told_on_hell() -> void:
 			e.free()
 	assert_int(by_trait).is_greater_equal(19)
 	assert_int(by_beat).is_greater_equal(2)
+
+
+var _over := 0.0  # 앞 공격이 적힌 초보다 더 걸린 초 (틱 올림)
 
 
 func _told(e: Enemy, why: String, hell: bool) -> void:
@@ -234,7 +247,8 @@ func _told(e: Enemy, why: String, hell: bool) -> void:
 		hidden += int(not TellShowData.get_default().floor_visible(a, 2))
 		a.tick(DT, e.global_position, null)
 		n += 1
-	assert_float(n * DT).override_failure_message(why + " 치는 때").is_equal_approx(secs, DT * 1.5)
+	_over = n * DT - secs
+	assert_float(_over).override_failure_message(why + " 치는 때").is_between(-DT * 0.1, DT * 2.1)  # 예고 끝과 늦춤 끝에서 틱 올림 한 번씩 (예전에도, 보통도 같다)
 	if hell:
 		assert_int(hidden).override_failure_message(why + " 바닥 안 보임").is_equal(0)
 		assert_int(still).override_failure_message(why + " 멎음").is_greater_equal(12)
