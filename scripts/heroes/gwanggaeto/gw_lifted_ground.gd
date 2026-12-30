@@ -5,6 +5,7 @@ extends Node2D
 ## 바닥에 놓인 것(불, 단지, 화약통 …)이 있는 자리는 안 들린다 (GroundThings). 셈과 그물은 GwLiftPlan (번지는 땅, 완성 솟는 땅), 짝패 무너지는 땅은 통째로 GwLiftSlab. 큰 판 하나가 아니라 바닥에 그려진 금의 칸 그대로다. 옥새가 누른 땅은 안 들린다. 그물 하나, 그리기 하나, 몸 아래 층. 그림뿐, 난수 없는 셈.
 
 const SHADER := preload("res://shaders/gw_lifted_ground.gdshader")
+const INK := 0.83    ## 하늘 그림(ink_wash_rect)의 평균 진하기
 const FADE := 0.14   ## 앉은 뒤 제 바닥으로 스며드는 시간 (셰이더의 SEEP)
 
 var life := 0.0
@@ -13,6 +14,7 @@ var _mat: ShaderMaterial
 var _glow: LightPools.HeroGlow
 var _ride: GwSlabRide  # 짝패의 땅덩이에 올라선 몸들
 var _things: GwSlabThings  # 그 땅 위에 선 물건
+var _hero: Player
 var _pair := false  # 짝패가 든 땅: 물결이 뒤늦게 빼앗지 않는다
 
 
@@ -36,6 +38,7 @@ static func raise(ctx: SkillContext, ground: GwQuakeGround, plan: GwLiftPlan) ->
 	g._mat.set_shader_parameter("wood", 1.0 if GroundHitFx.floor_kind() == &"wood" else 0.0)
 	GwFloorLook.dress(g._mat, ctx.fx, ground.center)
 	g._lights(ctx.fx, ground)
+	g._hero = ctx.player
 	g._pair = plan is GwLiftSlab
 	if g._pair:
 		g._ride = GwSlabRide.new(ctx, plan, ground.center, g)
@@ -51,7 +54,27 @@ static func raise(ctx: SkillContext, ground: GwQuakeGround, plan: GwLiftPlan) ->
 	g.global_position = ground.center
 	if g._ride:
 		g._ride.adopt()
+	g._dim()
 	return g
+
+
+## 하늘은 바닥 바로 위 층이라 그 위에 그리는 들린 땅과 물건은 안 덮는다: 그만큼 스스로 어두워진다.
+func _dim() -> void:
+	var a := sky(_hero if is_instance_valid(_hero) else null, get_tree())
+	_mat.set_shader_parameter("sky", a)
+	if _things:
+		_things.dark = a
+
+
+## 지금 하늘이 바닥을 어둡게 하는 몫 (0~1): 영웅의 기 모으기와 대장들의 필살.
+static func sky(hero: Player, tree: SceneTree) -> float:
+	var left := 1.0
+	var mine := ChargeBuildupFx.of(hero)
+	if mine:
+		left *= 1.0 - INK * mine.sky_a
+	for s in tree.get_nodes_in_group(BossPilsalSky.GROUP):
+		left *= 1.0 - INK * (s as BossPilsalSky).sky_a
+	return 1.0 - left
 
 
 ## 바닥 위에 깔린 구역 색 덮개와 빛 웅덩이 (가까운 셋과 영웅 발밑)를 조각에도 싣는다: 둘레와 같은 색이라야 그 땅이 들린 것으로 읽힌다.
@@ -125,6 +148,7 @@ static func warm(parent: Node) -> void:
 func _process(delta: float) -> void:
 	_t += delta
 	_mat.set_shader_parameter("t", _t)
+	_dim()
 	if is_instance_valid(_glow):
 		_mat.set_shader_parameter("hero_at", _glow.global_position - global_position)
 	if _ride:

@@ -44,6 +44,7 @@ static func stamp(fx: Node, at: Vector2, hit_reach: float, k: float, stage: int,
 		g.center = at
 		g.reach = hit_reach
 		g._dress(clampi(stage, 0, STAGES - 1), loose)
+		g.pass_under(GroundThings.pictures(fx.get_parent()))
 		host.add_child(g)
 		if decals:  # 도장보다 먼저 그린다
 			g.z_as_relative = decals.z_as_relative

@@ -6,6 +6,7 @@ extends Node2D
 ## 솟는 앞이 여기(닿는 끝 몫)를 지날 때 흙먼지 한 번씩 [거리 몫, 너비 px]: 바깥일수록 크다 (12-26: 금마다 돌 서른 남짓이 적을 덮었다).
 const HEAVE_DUST := [[0.3, 40.0], [0.42, 44.0], [0.54, 48.0], [0.66, 52.0], [0.78, 56.0], [0.9, 60.0]]
 const OUTSIDE := 0.65  ## 자란 금의 원 밖은 벌컥 벌어지는 몫을 이만큼 뺀다
+const EVEN := 1.5  ## 자란 금의 방향을 앞뒤 이만큼(마디)에서 본다: 금의 반폭이 마디보다 길어 꺾인 마디에서 띠가 접히며 세로로 잘린 계단이 졌다 (38)
 const KICK := 0.2  ## 한 번 더 칠 때 땅이 벌컥 벌어졌다 앉는 시간 (초)
 
 var data: EarthCrackData
@@ -292,7 +293,10 @@ func _strip(s: BrushStrip, pts: PackedVector2Array, w: float, shown: float, whol
 	for i in segs + 1:
 		var f := minf(float(i), shown)
 		var at := _at(pts, f)
-		var tan := (_at(pts, minf(f + 0.05, segs)) - _at(pts, maxf(f - 0.05, 0.0))).normalized()
+		var span := lerpf(0.05, EVEN, 0.0 if lent else wide)
+		var tan := (_at(pts, minf(f + span, segs)) - _at(pts, maxf(f - span, 0.0))).normalized()
+		if wide > 0.0 and not lent and i > 0 and f < segs:
+			at = at.lerp((_at(pts, f - 0.66) + _at(pts, minf(f + 0.66, segs)) + at) / 3.0, wide * minf(segs - f, 1.0))  # 끝점은 제자리
 		var up := _lift(at.length() / reach, wide)
 		at.y -= up * 13.0
 		var n := Vector2(-tan.y, tan.x) * w * 0.5 * girth(f / whole, wide, up)

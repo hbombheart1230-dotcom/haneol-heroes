@@ -89,7 +89,7 @@ func test_soldier_falls_without_turning_the_whole_picture() -> void:
 			break
 		assert_float(e.sprite.rotation).is_equal_approx(0.0, 0.001)
 		assert_str(String(e.sprite.animation)).starts_with("death_")
-		assert_str(String(e.sprite.animation)).is_equal("death_%d" % posmod(e.sprite_dir + 4, 8))  # 앞뒤가 반대로 구워진 그림
+		assert_str(String(e.sprite.animation)).is_equal("death_%d" % e.sprite_dir)  # 앞뒤는 시트가 돌려 준다 (row_shifts)
 		lay = lay or e.sprite.frame == 2
 		if e.sprite.scale.y < flat * 0.9:
 			pressed += 1

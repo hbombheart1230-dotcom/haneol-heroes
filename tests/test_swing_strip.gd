@@ -220,3 +220,32 @@ func test_ribbon_leaves_the_fan_cache() -> void:
 	var sw := load("res://data/vfx/element/boss_brush_swing.tres") as SwingStripData
 	BossBrush.ribbon(node.get_canvas_item(), tex, 120.0, 1.0, 40.0, sw, 0.1, 3, Color.WHITE)
 	assert_int(g.idx.size()).is_equal(n)
+
+
+## 미는 물살 (38): 띠의 토막을 잘게 이어 그린다. 토막 가운데는 예전 값 그대로, 이웃 조각끼리는 뚝 뛰지 않는다. 패가 켤 때만.
+func test_fine_strip_keeps_the_middles_and_has_no_steps() -> void:
+	var sw := YiSwingStroke.fit_life(YiFinisherFrame.get_default().swing_hit, 0.4, 8)
+	assert_int(sw.fine).is_equal(8)
+	assert_int(YiSwingStroke.fit_life(YiFinisherFrame.get_default().swing_hit, 0.4).fine).is_equal(0)
+	var n := sw.slices
+	for step in 10:
+		var t := sw.draw + sw.hold + sw.dry * step / 9.0
+		var kept := PackedFloat32Array()
+		for i in n:
+			kept.append(sw.slice_alpha(t, float(i + 1) / n, 7 + i))
+		for i in n:
+			assert_float(StripFine.left(kept, (i + 0.5) / n)).is_equal_approx(kept[i], 0.001)
+		for i in n * 8 - 1:
+			var a := StripFine.left(kept, (i + 0.5) / (n * 8))
+			assert_float(absf(a - StripFine.left(kept, (i + 1.5) / (n * 8)))).is_less(0.2)
+
+
+## 패가 실제 기술까지 닿는다: 미는 물살을 고르면 파도격의 띠를 잘게 그리고, 안 고르면 예전 그대로다.
+func test_only_the_tide_card_turns_the_fine_strip_on() -> void:
+	var yi := load("res://data/heroes/yi_sun_sin.tres") as HeroData
+	assert_int(int(yi.kit.dash.get("band_fine"))).is_equal(0)
+	var pool: Resource = load("res://data/upgrades/yi_sun_sin_major.tres")
+	var tide: UpgradeDef = pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.id == &"major_tide")[0]
+	var mine: Array = tide.chosen_mods.filter(func(m: StatMod) -> bool: return m.property == &"band_fine")
+	assert_int(mine.size()).is_equal(1)
+	assert_int(int(mine[0].apply_to(yi.kit.dash.get("band_fine")))).is_greater(0)

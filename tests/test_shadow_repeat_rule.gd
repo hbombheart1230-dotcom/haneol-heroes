@@ -146,7 +146,9 @@ func test_the_spot_shows_at_once_and_strikes_after_seven_tenths() -> void:
 	p.global_position = Vector2(30, 40)
 	_dash(p)
 	assert_array(m.marks()).is_equal([Vector2(30, 40)])
-	assert_float(SHADOW.mirror_copy.mark_color.a).is_greater(0.4)
+	assert_bool(SHADOW.mirror_copy.show_mark).is_true()
+	assert_object(m._top).is_not_null()  # 테는 여느 예고와 같은 층
+	assert_int(m._top.z_index).is_equal(Enemy.ai_data().telegraph_rim_z)
 	assert_int(_wait(p, m, 0.66)).is_equal(0)
 	assert_int(m.marks().size()).is_equal(1)
 	assert_int(_wait(p, m, 0.08)).is_equal(SHADOW.mirror_copy.damage)

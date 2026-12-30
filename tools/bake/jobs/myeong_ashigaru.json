@@ -164,6 +164,7 @@
       "fps": 10.0,
       "loop": false,
       "yaw": 180,
+      "row_shift": 4,
       "start": 1.4,
       "end": 2.5,
       "aim": true

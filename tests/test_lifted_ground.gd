@@ -216,6 +216,11 @@ func test_a_jar_on_the_slab_is_found_and_gone_when_broken() -> void:
 	ground._dress(0)
 	ground.pass_under(GroundThings.pictures(main))
 	assert_int(ground._over.size()).is_equal(1)  # 금도 그 단지 밑으로 지난다
+	var fx := Node2D.new()
+	main.add_child(fx)
+	add_child(main)
+	var plain := GwQuakeGround.stamp(fx, center, 270.0, 1.0, 0)  # 짝패 없는 보통 정복자도
+	assert_int(plain._over.size()).is_equal(1)
 	var box: Vector4 = ground.material.get_shader_parameter("over_box")[0]
 	var r := (GroundThings.pictures(main)[0][1] as Rect2)
 	assert_vector(Vector2(box.x, box.y) + center).is_equal_approx(r.position, Vector2.ONE * 0.01)
@@ -224,3 +229,23 @@ func test_a_jar_on_the_slab_is_found_and_gone_when_broken() -> void:
 	assert_bool(on._items[0][5].call()).is_false()
 	ground._pass()
 	assert_float((ground.material.get_shader_parameter("over_box")[0] as Vector4).z).is_equal(0.0)
+
+
+## 하늘이 어두우면(기 모으기, 대장 필살) 들린 땅과 물건도 그만큼 어둡다: 둘레보다 환하게 뜨지 않는다 (메인 12-30).
+func test_the_lifted_ground_darkens_with_the_sky() -> void:
+	assert_float(GwLiftedGround.sky(null, get_tree())).is_equal(0.0)
+	var night := auto_free(BossPilsalSky.new()) as BossPilsalSky
+	night.data = BossPilsalLookData.data()
+	night.set_process(false)
+	night.sky_a = 0.5
+	night.add_to_group(BossPilsalSky.GROUP)
+	add_child(night)
+	assert_float(GwLiftedGround.sky(null, get_tree())).is_equal_approx(0.5 * GwLiftedGround.INK, 0.001)
+	var g := auto_free(GwLiftedGround._make(_plan(0.0, 0.31))) as GwLiftedGround
+	g._things = GwSlabThings.new(null)
+	g.add_child(g._things)
+	add_child(g)
+	g._dim()
+	assert_float(g._mat.get_shader_parameter("sky")).is_equal_approx(0.5 * GwLiftedGround.INK, 0.001)
+	assert_float(g._things.tint([null, Rect2(), 1.0, Vector2.ZERO, true, Callable()]).r).is_equal_approx(1.0 - 0.5 * GwLiftedGround.INK, 0.01)
+	assert_float(g._things.tint([null, Rect2(), 1.0, Vector2.ZERO, true, func() -> bool: return true]).r).is_equal(1.0)  # 단지는 하늘 위

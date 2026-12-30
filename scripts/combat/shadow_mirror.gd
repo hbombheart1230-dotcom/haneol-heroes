@@ -34,6 +34,8 @@ var _strikes := -1
 ## 구운 칸 동작 시각 (3D 영웅: 화면 판은 칸이 하나라 동작이 바뀐 뒤 흐른 시간으로 칸을 고른다).
 var _anim := ""
 var _anim_t := 0.0
+## 칠 자리 예고의 테 층 (TelegraphTop, 채움은 이 노드).
+var _top: Node2D
 
 ## 3D 영웅 사본이 쓰는 구운 동작 (판 시작 때 이것만 읽는다 — warm). 나머지 동작은 가까운 것으로.
 const BAKED := ["idle", "run", "attack", "dash"]
@@ -44,6 +46,8 @@ static func attach(e: Enemy, d: MirrorCopyData) -> ShadowMirror:
 	m.name = String(NODE)
 	m.data = d
 	m.enemy = e
+	if d.show_mark:
+		m._top = TelegraphTop.attach(m, func() -> void: m._paint_marks(m._top, false, true))
 	e.add_child(m)  # 그림자 중간의 자식: 그 적의 그리기 차례에 그린다 (전장 좌표는 _draw에서 되돌림, 검토 12-08)
 	return m
 
@@ -52,7 +56,7 @@ func _physics_process(delta: float) -> void:
 	if not is_instance_valid(enemy) or enemy.health == null or enemy.health.is_dead():
 		_shown = []
 		_events.clear()  # 칠 자리 그림자도 함께 사라진다 (이제 아무것도 안 친다)
-		queue_redraw()
+		TelegraphTop.redraw(self, _top)
 		set_physics_process(false)
 		return
 	_bind()
@@ -71,7 +75,7 @@ func _physics_process(delta: float) -> void:
 		_snaps.pop_front()
 	if not _snaps.is_empty() and float(_snaps[0][0]) <= at:
 		_shown = _snaps[0]
-	queue_redraw()
+	TelegraphTop.redraw(self, _top)
 
 
 ## 치켜듦 (12-25): 곧 칠 내닫기가 cue_lead초 안이면 사본이 치켜들고, 내닫기마다 그 순간에 정예의 예고 소리 (잇달아 내달아도 하나하나 0.35초 전). 갓 맞아 이번엔 안 다치면 없음.
@@ -274,15 +278,24 @@ func _baked(view: PlayerView, live_anim: String, delta: float) -> Texture2D:
 
 ## 칠 자리들 (이번에 다칠 수 있는 것만): 내닫기가 끝난 바로 그때부터 치는 순간까지.
 func marks() -> Array:
-	return _events.filter(func(ev: Array) -> bool: return int(ev[1]) == Ev.DASH and _cd <= float(ev[0]) + data.delay - _t).map(func(ev: Array) -> Vector2: return ev[2])
+	return _due().map(func(ev: Array) -> Vector2: return ev[2])
+
+
+func _due() -> Array:
+	return _events.filter(func(ev: Array) -> bool: return int(ev[1]) == Ev.DASH and _cd <= float(ev[0]) + data.delay - _t)
+
+
+## 칠 자리 = 여느 적 예고와 같은 붉은 붓 원 (치는 순간까지 차오르고 직전에 번쩍). 그리는 도구가 변형을 새로 잡으므로 자리·크기는 여기서 옮긴다.
+func _paint_marks(c: CanvasItem, fill: bool, rim: bool) -> void:
+	for ev: Array in _due():
+		var left := float(ev[0]) + data.delay - _t
+		TelegraphPaint.circle(c, to_local(ev[2]), data.hit_radius / maxf(absf(global_scale.x), 0.01), clampf(1.0 - left / data.delay, 0.0, 1.0),
+			left <= Enemy.ai_data().strike_flash_time, fill, rim, 3.0)
 
 
 func _draw() -> void:
-	if data.mark_color.a > 0.0 and not _events.is_empty():
-		draw_set_transform_matrix(get_global_transform().affine_inverse())
-		for at: Vector2 in marks():
-			InkPaint.stain(self, at, data.hit_radius, data.mark_color)
-		draw_set_transform_matrix(Transform2D.IDENTITY)
+	if data.show_mark:
+		_paint_marks(self, true, false)
 	if _shown.is_empty() or _shown[2] == null:
 		return
 	draw_set_transform_matrix(get_global_transform().affine_inverse() * (_shown[1] as Transform2D))  # 전장 좌표 → 이 노드
