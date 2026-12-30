@@ -286,3 +286,27 @@ func _extra_keys(id: String) -> Array[String]:
 			for a in job.get("anims", []):
 				out.append(String(a["key"]))
 	return out
+
+
+## 다른 뼈대에서 빌린 동작이 땅에서 뜬 만큼 내린다 (clip lift_by, 39 말 탄 북잡이): 원본 시각으로 읽고, 표가 없으면 그대로.
+func test_lift_moves_only_the_root_height() -> void:
+	var lift := [[0.0, -0.5], [2.0, 0.5]]
+	var plain := ClipSlicer.slice(_src(), Vector2(0.0, 2.0), 1.0, false, ROOT, Vector3(9, 0, 7))
+	var moved := ClipSlicer.slice(_src(), Vector2(0.0, 2.0), 1.0, false, ROOT, Vector3(9, 0, 7), [], [], lift)
+	for t: float in [0.0, 0.5, 1.0]:
+		var d := moved.position_track_interpolate(0, t) - plain.position_track_interpolate(0, t)
+		assert_vector(d).is_equal_approx(Vector3(0, t - 0.5, 0), Vector3.ONE * 0.001)
+
+
+## 후란두 (정예, 실시간 3D): 살아 움직이는 동작은 모두 몸을 내리고, 쓰러져 누운 끝은 올린다.
+func test_mounted_drummer_stands_on_the_ground() -> void:
+	var d := load("res://data/live3d/fg_driver_elite.tres") as Live3DHeroData
+	for c in d.clips:
+		var lift: Array = c.get("lift_by", [])
+		assert_int(lift.size()).override_failure_message(String(c["key"])).is_greater_equal(2)
+		var end := float(c.get("end", (lift[-1] as Array)[0]))
+		var y := ClipSlicer.beat_source(end, lift)
+		if c["key"] in ["down", "fly", "death"]:
+			assert_float(y).is_between(0.45, 0.7)
+		else:
+			assert_float(y).is_between(-0.95, -0.5)
