@@ -1,6 +1,6 @@
 extends SetPiecePainter
 ## 초충도 나비 떼 그리기 (33): 자리는 ButterflyFlock, 그리기는 SetPieceCrowd (층마다 한 번).
-## 그림자·먹 번짐과 영웅·중장·대장 둘레, 붉은 예고 위의 나비는 몸 아래 층, 나머지는 위 층. 예고 위에서는 작아진다 (SetPieceReds). 쓰러진 벌레 자리에 먹이 번졌다 걷힌다.
+## 그림자·붓 획과 영웅·중장·대장 둘레, 붉은 예고 위의 나비는 몸 아래 층, 나머지는 위 층. 예고 위에서는 작아진다 (SetPieceReds). 쓰러진 벌레 자리에는 나비가 지나간 쪽으로 붓 획이 튄다.
 
 const BODY_CLEAR := 95.0
 const LOOK_TURNS := 4  # 적을 비킬 거리는 나비마다 네 번에 한 번 다시 잰다 (S20)
@@ -17,7 +17,7 @@ var _want := PackedVector2Array()
 var _look := 0
 var _posed_at := INF
 var _foes: Dictionary = {}  # 졸병 instance id → 마지막 자리
-var _ink: Array[Vector3] = []  # (x, y, 번지기 시작한 때)
+var _ink: Array = []  # [자리, 튄 때, 나비가 지나간 쪽]
 
 
 func _init(owner_show: Node2D) -> void:
@@ -85,7 +85,7 @@ func _place() -> void:
 		_under[i] = 1 if reds.is_low(i) or near_lead(p.origin, bodies, BODY_CLEAR) else 0
 
 
-## 화면 안 졸병이 쓰러지면 그 자리에 먹 한 점.
+## 화면 안 졸병이 쓰러지면 그 자리에 붓 획 하나.
 func _watch(u: float, v: Rect2) -> void:
 	var now := {}
 	for n in show.get_tree().get_nodes_in_group(Enemy.GROUP):
@@ -95,22 +95,33 @@ func _watch(u: float, v: Rect2) -> void:
 	if u <= 0.05:
 		for id: int in _foes:
 			if not now.has(id) and v.has_point(_foes[id]):
-				_ink.append(Vector3(_foes[id].x, _foes[id].y, u))
+				_ink.append([_foes[id], u, _along(_foes[id] - v.position, v.size)])
 	_foes = now
 
 
+## 화면 자리 p 곁을 지나는 떼의 길이 향한 쪽.
+func _along(p: Vector2, size: Vector2) -> Vector2:
+	var c := sweep().strokes[0].curve(size)
+	var off := c.get_closest_offset(p)
+	return (c.sample_baked(off + 20.0) - c.sample_baked(off - 20.0)).normalized()
+
+
+## 쓰러진 자리마다 나비가 지나간 쪽으로 튀는 붓 획 하나: 확 뻗고, 떠난 쪽부터 마른다 (모두 모아 그리기 한 번).
 func _blots() -> void:
-	if d.ink_tex == null:
+	if d.ink_tex == null or _ink.is_empty():
 		return
+	var brush := SaBrushBatch.new()
 	for k in _ink.size():
-		var b := _ink[k]
-		var t: float = (show.u - b.z) / d.ink_life
-		if t >= 1.0:
+		var t: float = (show.u - _ink[k][1]) / d.ink_life
+		if t < 0.0 or t >= 1.0:
 			continue
-		var w := lerpf(d.ink_size.x, d.ink_size.y, 1.0 - pow(1.0 - t, 3.0)) * (0.8 + 0.4 * fposmod(k * 0.618034, 1.0))
-		show._cv.draw_set_transform(Vector2(b.x, b.y), k * 2.4)
-		show._cv.draw_texture_rect(d.ink_tex, Rect2(-w * 0.5, -w * 0.4, w, w * 0.8), false, Color(d.ink_color, d.ink_color.a * (1.0 - t)))
-	show._cv.draw_set_transform(Vector2.ZERO)
+		var g := fposmod(k * 0.618034, 1.0)
+		var way: Vector2 = _ink[k][2].rotated((g - 0.5) * 0.9) * d.ink_size.x * (0.75 + 0.5 * g)
+		var at: Vector2 = _ink[k][0] + MID * 0.5
+		brush.gone = clampf((t - 0.3) / 0.7, 0.0, 1.0)
+		brush.ribbon(SaBrushBatch.arc(at - way * 0.4, at + way * 0.6, (g - 0.5) * 0.5, 8), d.ink_size.y * (0.8 + 0.4 * fposmod(k * 0.754878, 1.0)) * (1.0 if k % 2 == 0 else -1.0), d.ink_colors[k % d.ink_colors.size()], 0.0, clampf(t / 0.16, 0.0, 1.0))
+	brush.flush(show._cv, d.ink_tex)
+	show.stamps += 1
 
 
 ## 나비를 한 묶음으로: shadow = 바닥 그림자 모두, 아니면 under 층에 드는 나비만.
