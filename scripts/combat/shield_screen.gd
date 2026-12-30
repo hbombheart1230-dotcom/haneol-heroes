@@ -43,7 +43,7 @@ static func of_line(f: FormationBrain) -> ShieldBand:
 
 ## 벽의 한 틱: 맡은 줄이 끝났으면 놓고, 없으면 찾고, 늦게 나온 활병을 뒤에 세운다 (look_gap초에 한 번).
 static func tick(b: ShieldBand, hero: Vector2, now: float) -> void:
-	if b.host and b.shields.size() * 2 <= b.most:  # 반이 무너졌다: 뒤가 갈라져 달아난다
+	if b.host and b.broken * 2 >= b.most:  # 반이 무너졌다: 뒤가 갈라져 달아난다
 		split(b, hero, now)
 	if now < b.host_at:
 		return
@@ -55,6 +55,7 @@ static func tick(b: ShieldBand, hero: Vector2, now: float) -> void:
 		if b.host == null:
 			return
 		b.most = b.shields.size()
+		b.broken = 0
 		_take_side(b, hero, now)
 	for o in b.men.duplicate():  # 활병 자리: 졸병은 제 싸움으로
 		if is_instance_valid(o) and o.formation != b.host:

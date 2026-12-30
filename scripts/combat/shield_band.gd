@@ -24,7 +24,8 @@ var width := 0
 var gap := 0.0  # 방패 사이 (그려진 너비로, ShieldWall.cell)
 var host: FormationBrain  # 뒤에 숨긴 활·총의 줄 (ShieldScreen)
 var trip := false  # 활병 앞으로 자리를 옮기는 중 (방패가 걸어오는 동안 줄 자리는 그대로)
-var most := 0  # 줄을 맡을 때의 방패 수
+var most := 0  # 줄을 맡은 동안 가장 많았던 방패 수
+var broken := 0  # 줄을 맡은 뒤 무너진 방패 수 (새로 온 방패가 지우지 않는다)
 var host_at := 0.0  # 다음에 볼 시각
 var behind := -1.0  # 영웅이 줄 뒤로 간 시각
 var cells: Dictionary = {}  # 적 번호 → 칸
@@ -64,6 +65,7 @@ func add(o: Enemy) -> void:
 
 ## 이 방패의 칸이 빈다.
 func open(e: Enemy, now: float) -> void:
+	broken += 1
 	hole = float(cells.get(e.get_instance_id(), -1.0))
 	close_at = now + ShieldMarch.DATA.close_time
 

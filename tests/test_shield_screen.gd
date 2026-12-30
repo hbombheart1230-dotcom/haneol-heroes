@@ -314,3 +314,19 @@ func test_the_beat_waits_for_the_old_range() -> void:
 	assert_bool(FormationMove.anchor(f, DT, hero)).is_true()
 	hero.global_position += _band().front * 200.0
 	assert_bool(FormationMove.anchor(f, DT, hero)).is_false()
+
+
+## 무너지는 사이 새 방패가 와도 둘째가 무너지면 갈라진다 (신라 돌기: 끝없이 이어 붙어 한 덩어리로 남던 것).
+func test_new_shields_do_not_undo_the_break() -> void:
+	_row()
+	var f := _line(Vector2(0, -400))
+	await _tree_step(8.0)
+	var b := _band()
+	b.shields[0].health.kill()
+	await _tree_step(0.1)
+	assert_bool(ShieldWall.join(_put(ID, b.at + Vector2(110, 0)), hero.global_position)).is_true()
+	assert_int(b.shields.size()).is_equal(4)
+	assert_object(b.host).is_same(f)
+	b.shields[0].health.kill()
+	await _tree_step(0.1)
+	assert_object(b.host).is_null()
