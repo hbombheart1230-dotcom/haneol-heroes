@@ -116,17 +116,44 @@ static func _wait(e: Enemy, p: Player, big: bool, waited: float, d: TellTurnData
 		var theirs := CommanderSpacing.strike_in(o.attack)
 		var o_big := CommanderSpacing.is_big(o)
 		if long or (big and not o_big):
-			if CommanderSpacing.clashes(mine, theirs, d.clash):
+			if CommanderSpacing.clashes(mine, theirs, d.clash) or (not long and waited < d.big_over_wait and _covers(e, p, o, d.at(d.place_left, mode))):
 				return true
 			continue
 		if not big and together(o) and mine - theirs < d.at(d.joint_gap, mode):
 			return true  # 협공이 떠 있는 동안 저 혼자 치는 졸병은 쉰다: 협공이 떨어진 뒤에 칠 것만 미리 예고한다
 		if CommanderSpacing.clashes(mine, theirs, d.at(d.big_beat if big and o_big else d.grunt_beat, mode)):
 			return true
-		if theirs > d.at(d.place_left, mode) and not e.attack.is_shoot() and not o.attack.is_shoot() and CommanderTurn.overlaps(e, p, o.attack):
+		if _covers(e, p, o, d.at(d.place_left, mode)):
 			return true
 		same += int(o_big == big and not o.data.is_boss)
 	return not long and (same >= d.cap(big, mode) or (not joins and _senior(e.get_instance_id(), big, now, waited, d)))
+
+
+## 지금 시작하면 o의 도형과 겹치고, o가 칠 때까지 left초 넘게 남았나 (쏘기는 바닥 도형이 아니다).
+static func _covers(e: Enemy, p: Player, o: Enemy, left: float) -> bool:
+	return CommanderSpacing.strike_in(o.attack) > left and not e.attack.is_shoot() and not o.attack.is_shoot() and CommanderTurn.overlaps(e, p, o.attack)
+
+
+const BOSS_ASK := &"tell_turn_boss"  # [기다리기 시작한 때, 마지막으로 물은 때]
+
+
+## 대장이 다른 큰 몸의 도형 위에 새 예고를 얹지 않게 잠깐 미룬다 (EnemyAttack.big_defer, 다른 문이 다 열렸을 때만). 많아야 boss_wait초.
+static func boss_waits(e: Enemy) -> bool:
+	var d := data()
+	var p := MetaRef.valid(e.target) as Player
+	if not d.on or joining or d.boss_wait <= 0.0 or p == null or e.attack == null or not e.is_inside_tree():
+		return false
+	var now := FightSense.now()
+	var ask: Array = e.get_meta(BOSS_ASK, [now, now])
+	if now - float(ask[1]) > 0.3 or now < float(ask[1]):
+		ask = [now, now]
+	if now - float(ask[0]) < d.boss_wait:
+		for o in tells(e.get_tree()):
+			if o != e and is_instance_valid(o) and o.attack and o.attack.state == EnemyAttack.State.WINDUP and CommanderSpacing.gives_way(o) and _covers(e, p, o, d.boss_left):
+				e.set_meta(BOSS_ASK, [ask[0], now])
+				return true
+	e.remove_meta(BOSS_ASK)
+	return false
 
 
 ## 같은 급에서 더 오래 기다린 적이 있나 (지금도 묻고 있는).
