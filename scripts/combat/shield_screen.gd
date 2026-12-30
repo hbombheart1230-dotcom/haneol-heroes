@@ -73,6 +73,7 @@ static func _take_side(b: ShieldBand, hero: Vector2, now: float) -> void:
 	var sp := b.shields[0].get_parent() as EnemySpawner
 	if sp:
 		b.at = sp.bounded(b.at)
+	b.trip = true
 	ShieldWall.cell(b)
 	ShieldMarch._to(b, ShieldMarch.Phase.GATHER, now)
 
@@ -112,7 +113,7 @@ static func covers(e: Enemy, from: Vector2) -> bool:
 		return false
 	var at := from.lerp(e.global_position, near / (near - deep))
 	return b.shields.any(func(s: Enemy) -> bool:
-		return is_instance_valid(s) and absf((s.global_position - at).dot(b.front.orthogonal())) <= b.gap * 0.55)
+		return is_instance_valid(s) and absf((s.global_position - b.at).dot(b.front)) <= b.gap and absf((s.global_position - at).dot(b.front.orthogonal())) <= b.gap * 0.55)
 
 
 ## 뒤 활병의 살은 제 앞의 방패를 맞히지 않는다 (FriendlyFire).

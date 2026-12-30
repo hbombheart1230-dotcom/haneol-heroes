@@ -94,6 +94,8 @@ static func _about(b: ShieldBand, hero: Vector2, now: float) -> void:
 	elif now - b.behind >= DATA.about_time:
 		b.behind = -1.0
 		if b.host:  # 활병을 가운데 두고 반대쪽으로 돌아가 다시 막는다
+			b.trip = true
+			ShieldMarch._to(b, ShieldMarch.Phase.GATHER, now)
 			b.at -= Vector2(0.0, side) * (DATA.wall_back * 2.0 + DATA.wall_row)
 		b.front = Vector2(0.0, -side)
 		b.front = toward(b, hero)
@@ -141,7 +143,10 @@ static func tick(b: ShieldBand, hero: Vector2, way: Vector2, dt: float, moving: 
 			off = maxf(off, to.length())
 			pull += to
 			near += 1
-	if near == 0 or (off > b.gap * DATA.stuck and b.phase != ShieldMarch.Phase.GATHER):  # 돌·화로에 걸렸다: 줄을 몸 있는 데로
+	b.trip = b.trip and near * 2 < b.shields.size() and now - b.since < DATA.trip_max
+	if b.trip:
+		pass  # 새 자리로 걸어오는 중: 줄은 기다린다
+	elif near == 0 or (off > b.gap * DATA.stuck and b.phase != ShieldMarch.Phase.GATHER):  # 돌·화로에 걸렸다: 줄을 몸 있는 데로
 		b.at = b.at + pull / near * minf(dt * 2.0, 1.0) if near > 0 else b.at.lerp(middle(b.shields), minf(dt * 2.0, 1.0))
 	elif moving:
 		_look_aside(b, now)

@@ -100,6 +100,8 @@ extends Resource
 @export var screen_dist: float = 225.0
 @export var screen_from: float = 320.0
 @export var fresh_time: float = 2.0
+## 활병 앞으로 자리를 옮길 때 방패가 다 오기를 기다리는 끝 (초).
+@export var trip_max: float = 8.0
 ## 앞 방패병이 나온 지 이만큼(초) 안에 나오면 같은 줄이다.
 @export var row_wait: float = 6.0
 ## 고른 난이도 이 값까지는 벽이 서 있는 동안 활 차례가 한 줄뿐 (-1 = 끔).

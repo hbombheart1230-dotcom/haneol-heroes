@@ -116,7 +116,7 @@ static func _run(b: ShieldBand, dt: float, now: float) -> void:
 		ShieldWall.tick(b, p.global_position, way, dt, b.phase == Phase.MARCH and not there, now)
 	match b.phase:
 		Phase.GATHER:
-			if (now - b.since >= DATA.gather_time and (not b.wall or ShieldWall.ready(b) or now - b.since >= DATA.wall_gather)) or (d <= DATA.plant_dist and not b.wall):
+			if (now - b.since >= DATA.gather_time and (not b.wall or ShieldWall.ready(b) or now - b.since >= (DATA.trip_max if b.trip else DATA.wall_gather))) or (d <= DATA.plant_dist and not b.wall):
 				_to(b, Phase.MARCH, now)
 		Phase.MARCH:
 			var line := b.line()

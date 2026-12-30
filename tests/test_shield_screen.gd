@@ -156,3 +156,15 @@ func test_the_two_let_go_of_each_other() -> void:
 		s.health.kill()
 	assert_object(ShieldScreen.of_line(g)).is_null()
 	assert_bool(g.alive().any(func(e: Enemy) -> bool: return ShieldBand.bound(e))).is_false()
+
+
+## 영웅이 활병 뒤로 돌아가 있으면 벽도 반대쪽으로 넘어가 다시 그 앞을 막는다.
+func test_the_wall_crosses_over_when_the_hero_stays_behind() -> void:
+	_row()
+	_line(Vector2(0, -400))
+	_tree_step(8.0)
+	var b := _band()
+	hero.global_position = b.at + Vector2(0, -700)
+	_tree_step(9.0)
+	assert_float(b.front.y).is_less(0.0)
+	assert_int(_behind(b, b.host)).is_greater_equal(6)
