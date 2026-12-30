@@ -62,7 +62,7 @@ func _film(out: String, follow: bool) -> void:
 	top.layer = 100
 	var word := Label.new()
 	word.text = "따라가며 다시 긋기" if follow else "지금 (38)"
-	word.add_theme_font_size_override("font_size", 40)
+	word.add_theme_font_size_override("font_size", 64)
 	word.add_theme_constant_override("outline_size", 12)
 	word.add_theme_color_override("font_outline_color", Color(0.1, 0.09, 0.08))
 	word.position = Vector2(28, 90)
@@ -76,9 +76,9 @@ func _film(out: String, follow: bool) -> void:
 		if f == 24:
 			player.facing = Vector2.UP
 			(player.get_node("SkillCaster") as SkillCaster).cast(SkillCaster.Slot.CHARGE, 1.0)
-		player.set_move_input(Vector2(0.75, 0.25) if f > 40 and f < 190 else Vector2.ZERO)
+		player.set_move_input(Vector2(0.2, 0.12) if f > 40 and f < 230 else Vector2.ZERO)
 		await RenderingServer.frame_post_draw
-		if f % 60 == 0:
+		if f % 30 == 0:
 			print("[별] %d 대장 %s 영웅 %s 깎임 %d" % [f, boss.global_position - home, player.global_position - home, boss.health.max - boss.health.current])
 		if f % 2 == 0:
 			lines.append("%d %d" % [int(f * 1000.0 / 60.0), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
