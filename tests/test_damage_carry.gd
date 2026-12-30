@@ -46,7 +46,20 @@ func test_every_small_hit_counts_on_armor() -> void:
 			var e := _enemy(mult)
 			for i in 200:
 				e.health.damage(amount)
-				assert_float(absf(_lost(e) - amount * mult * (i + 1))).override_failure_message("×%s, 한 타 %d, %d번째" % [mult, amount, i + 1]).is_less(0.6 + mult)
+				var due := maxf(amount * mult, roundi(amount * mult)) * (i + 1)  # 올림으로 얻던 덤은 그대로
+				assert_float(absf(_lost(e) - due)).override_failure_message("×%s, 한 타 %d, %d번째" % [mult, amount, i + 1]).is_less(0.6 + mult)
+
+
+## 어느 타도 예전보다 덜 주지 않는다 (0장도): 섞어 쳐도 하나하나 반올림한 합 아래로 안 간다.
+func test_nobody_gets_weaker_than_plain_rounding() -> void:
+	var e := _enemy(0.25)
+	var was := 0
+	for i in 60:
+		var amount: int = [10, 1, 14, 3, 5, 2, 11][i % 7]
+		was += roundi(amount * 0.25)
+		e.health.damage(amount)
+		assert_int(_lost(e)).is_greater_equal(was - 1)
+	assert_int(_lost(e)).is_greater(was)  # 사라지던 1짜리 타가 이제 센다
 
 
 func test_plain_grunt_is_untouched() -> void:
