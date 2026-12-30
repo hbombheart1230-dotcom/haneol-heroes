@@ -12,6 +12,12 @@ extends Resource
 ## 맞은 자리에서 밖으로 휘어 나가는 획(맞는 틀에 다 그어짐)과 땅이 답하는 것. 제 그림이 있는 것(부르기·비·침)은 그대로.
 @export var slam: ElementStrokeData
 @export var slam_hit: BossHitData
+@export_group("땅굴 (EnemyLeap BURROW, 38)")
+## 땅속을 지나는 동안 앞머리 양옆으로 갈라지는 획 그림 (잿빛 둔덕 획 셋 대신). 비면 예전 둔덕.
+@export var burrow_tex: Texture2D
+## 획 길이·굵기 (그림자 반지름의 배). 그림에서 쓰는 가로 끝 (가는 꼬리는 뺀다).
+@export var burrow_size := Vector2(1.5, 0.42)
+@export var burrow_tex_end: float = 0.8
 @export_group("밀쳐내기 (SHOCKWAVE)")
 ## 이 이름의 기술만 (move_name): 몸에서 밖으로 휘어 나가는 획 + 바닥이 답함.
 @export var push_moves: PackedStringArray = PackedStringArray()
