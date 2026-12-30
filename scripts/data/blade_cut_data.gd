@@ -59,6 +59,8 @@ extends Resource
 @export var bristle_n: float = 1.0
 ## 거친 붓 (33): 가장자리 톱니·끊기는 날 선·갈라지는 끝. 0 = 매끈한 날 그대로.
 @export_range(0.0, 1.0) var rough: float = 0.0
+## 한 붓 획 (39): 가장자리 떨림을 1px 톱니 대신 긴 붓결로, 날 선은 시작이 굵고 끝이 가늘게 (휘두른 쪽이 읽힌다). 0 = 예전 그대로. hump_pow 0.6쯤과 함께.
+@export_range(0.0, 1.0) var press: float = 0.0
 ## 나란히 긋는 줄 수와 사이 (부채꼴만, 반지름의 몫): 쌍낫 2, 발톱 3. 줄마다 그리기 한 번.
 @export var lines: int = 1
 @export var line_gap: float = 0.2

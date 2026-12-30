@@ -28,6 +28,7 @@ uniform float tail_split = 0.0; // 갈필 꼬리: 뒤쪽이 가는 결로 갈라
 uniform float bristle_n = 1.0;  // 그 결의 촘촘함
 uniform float draw_t = 0.08;
 uniform float rough = 0.0;      // 거친 붓 (33, 매끈하게 닫힌 날 금지): 가장자리 톱니, 끊기는 날 선, 갈라지는 끝. 0 = 그대로
+uniform float press = 0.0;      // 한 붓 획 (39): 떨림을 긴 붓결로 (잡음을 촘촘히 읽어 생기던 같은 간격의 톱니 없음), 날 선은 시작이 굵고 끝이 가늘게
 uniform sampler2D brush_tex : source_color, repeat_disable, filter_linear;  // 순신 기술 붓 (파도격 wave_band): 모양은 그대로 두고 색·붓결만 읽는다 (길이 따라 한 번 늘림)
 uniform float brush_k = 0.0;
 uniform sampler2D crest_tex : source_color, repeat_disable, filter_linear;  // 위쪽 물마루 가장자리 띠 (wave_crest_strip)
@@ -80,7 +81,11 @@ void fragment() {
 		COLOR = vec4(leaf_c, 1.0);
 	} else {
 		float s = UV.x;
-		float d = UV.y + (n(vec2(s * len * 0.045 + seed * 7.0, seed)) - 0.5) * 26.0 * rough;
+		float jag = n(vec2(s * len * 0.045 + seed * 7.0, seed)) - 0.5;
+		if (press > 0.0) {
+			jag = mix(jag, (n(vec2(s * len * 0.0011 + seed * 7.0, seed)) - 0.5) * 1.5 + (n(vec2(s * len * 0.0031 + seed * 3.0, seed + 0.3)) - 0.5) * 0.6, press);
+		}
+		float d = UV.y + jag * 26.0 * rough;
 		float hump = sin(PI * pow(clamp(s, 0.0, 1.0), hump_pow));
 		float q = d / (band_w * depth * pow(max(hump, 0.0), mix(0.85, 0.3, blunt)) + 1.0);
 		float x = s * len / band_w;
@@ -120,11 +125,11 @@ void fragment() {
 		}
 		// 날 선: 양 끝으로 가늘어지는 밝은 줄, 바깥에 가는 먹 한 올
 		float taper = pow(max(sin(PI * clamp(s, 0.0, 1.0)), 0.0), mix(0.5, 0.18, blunt));
-		float ew = max(edge_px * taper * mix(0.7, 1.25, s) * (0.7 + 0.6 * st), 0.01);  // 꼬리는 가늘고 끝 쪽이 굵게
+		float ew = max(edge_px * taper * mix(mix(0.7, 1.25, s), mix(1.5, 0.35, s), press) * (0.7 + 0.6 * st), 0.01);  // 꼬리는 가늘고 끝 쪽이 굵게
 		float line = (1.0 - smoothstep(ew * 0.55, ew, abs(d - ew * 0.6))) * tip * smoothstep(0.0, 0.12, keep + 0.22) * step(0.6, ew);
 		float rim = (1.0 - smoothstep(1.2, 2.6, abs(d + 1.2))) * tip * taper * (1.0 - smoothstep(0.55, 1.0, burn + (fi - 0.5) * 0.5));
 		if (rough > 0.0) {  // 날 선과 먹 테는 토막으로 끊기고, 끝 쪽은 댓잎처럼 두세 갈래로
-			float cut = smoothstep(0.42, 0.52, n(vec2(s * len * 0.022 + seed * 9.0, 0.37)));
+			float cut = smoothstep(0.42, 0.52, n(vec2(s * len * mix(0.022, 0.0016, press) + seed * 9.0, 0.37)));
 			line *= mix(1.0, cut, rough);
 			rim *= mix(1.0, cut, rough);
 			float fork = smoothstep(0.40, 0.50, n(vec2(x * 0.25 + seed, q * 3.6 + seed * 4.0)));

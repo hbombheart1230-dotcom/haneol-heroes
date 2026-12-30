@@ -6,8 +6,15 @@ extends Node
 ##   before(치는 그림을 그리기 전) → after(새로 생긴 것) → up(맞았고 막이 떠 있으면)
 
 const LIFT := &"strike_lift_%d"
+## 적의 메타에 걸어 두고 _serial로 예고를 세는 그림: 정예·중장 쇠사슬, 올가미(소다·갈로한), 긴 혀(오이당, 이름으로만 찾는다).
+const OWN: Array[StringName] = [ChainSnareFx.META, LassoSnareFx.META, &"tongue_lash"]
+
+## 조각에 붙이는 표: 그때까지 있던 것에 센 번호(SEEN), 맞기 전부터 그어 둔 것에 이번 번호(LEAD). 목록을 베끼거나 서로 견주지 않는다.
+const SEEN := &"lift_seen"
+const LEAD := &"lift_lead"
 
 static var _live: StrikeLift
+static var _count := 0
 
 var _was: Array = []  # [노드, 제 층, 상대 층인가]
 var _from := 0
@@ -22,12 +29,16 @@ static func before(e: Enemy) -> Dictionary:
 	for c in f.fx.get_children():
 		if c is CanvasItem and (c as CanvasItem).visible:
 			kids[c] = true
-	var had := {}
+	_count += 1
 	for l in StrikeLead.layers():
-		had[l] = _lists(l).map(func(a: Array) -> Array: return a.duplicate())
+		for list: Array in _lists(l):
+			for it: Dictionary in list:
+				if not it.has(SEEN):
+					it[SEEN] = _count
 	var lead := MetaRef.live(e, StrikeLead.META) as StrikeLead  # 맞기 전부터 그어 둔 것
-	return {"kids": kids, "had": had, "hits": _hits(e), "strokes": lead._strokes.map(func(s: Array) -> Variant: return s[0]) if lead else [],
-		"arts": lead._arts.map(func(a: Array) -> Dictionary: return a[1]) if lead else []}
+	for a: Array in (lead._arts if lead else []):
+		a[1][LEAD] = _count
+	return {"kids": kids, "count": _count, "hits": _hits(e), "strokes": lead._strokes.map(func(s: Array) -> Variant: return s[0]) if lead else []}
 
 
 ## 그 뒤 이 공격이 놓은 것: {nodes, items: [층, 목록 차례, 조각]}.
@@ -47,12 +58,10 @@ static func after(e: Enemy, was: Dictionary) -> Dictionary:
 		if hits[n] != (was["hits"] as Dictionary).get(n, 0):
 			out["nodes"].append(n)
 	for l in StrikeLead.layers():
-		var had: Array = (was["had"] as Dictionary).get(l, [[], [], []])
 		var lists := _lists(l)
 		for k in lists.size():
-			for it: Dictionary in lists[k]:  # 층이 꽉 차면 묵은 조각이 밀려나 수가 그대로라, 수가 아니라 조각으로 견준다
-				var same := func(a: Dictionary) -> bool: return is_same(a, it)
-				if not (had[k] as Array).any(same) or (was["arts"] as Array).any(same):
+			for it: Dictionary in lists[k]:  # 층이 꽉 차면 묵은 조각이 밀려나 수가 그대로라, 수가 아니라 표로 가린다
+				if int(it.get(SEEN, was["count"] + 1)) > int(was["count"]) or it.get(LEAD, 0) == was["count"]:
 					out["items"].append([l, k, it])
 	return out
 
@@ -81,7 +90,7 @@ static func up(arts: Array) -> StrikeLift:
 	return n
 
 
-## 따로 그리는 그림 (예고 때부터 떠 있어 '새로 생긴 것'이 아니다): 디버프 제 그림(쇠사슬·혀·올가미)과 정예·중장의 쇠사슬.
+## 따로 그리는 그림 (예고 때부터 떠 있어 '새로 생긴 것'이 아니다): 디버프 제 그림(BossDebuff.VIEW)과 던지는 줄(OWN).
 ## 그 안의 바닥 그림은 제 층을 스스로 고르므로 남는다. 새 그림도 BossDebuff.VIEW에 걸면 같이 올라온다.
 static func _own(e: Enemy) -> Array:
 	var d := e.attack.data if e.attack else null
@@ -91,9 +100,10 @@ static func _own(e: Enemy) -> Array:
 	var view := MetaRef.live(e, BossDebuff.VIEW) as CanvasItem
 	if view and BossDebuff.own_art(d):
 		out.append(view)
-	var snare := MetaRef.live(e, ChainSnareFx.META) as ChainSnareFx
-	if snare and snare._serial == e.attack.windup_serial and EliteBrush.chains(EliteBrush.of(e), d):
-		out.append(snare)
+	for key in OWN:
+		var n := MetaRef.live(e, key) as CanvasItem
+		if n and int(n.get(&"_serial")) == e.attack.windup_serial:  # 이번 예고에 걸어 둔 것만
+			out.append(n)
 	return out
 
 
@@ -115,19 +125,17 @@ static func _lists(l: VfxDecals) -> Array:
 	return [l._items, l._strips, l.pieces._sets]
 
 
-## 이 적 둘레의 맞는 순간 그림(BossHitFx)과 거기 놓인 것의 표시: 한 번 만들어 다시 쓰는 노드라 '새로 생긴 것'에 안 잡힌다. 표시가 바뀐 것만 이번에 터진 것이다.
+## 이 적 둘레의 맞는 순간 그림(BossHitFx)과 거기 놓인 것의 표시: 한 번 만들어 다시 쓰는 노드라 '새로 생긴 것'에 안 잡힌다. 터진 수가 는 것만 이번에 터진 것이다.
 static func _hits(e: Enemy) -> Dictionary:
 	var out := {}
 	for host: Node in [e, e.get_parent()]:
 		for c in (host.get_children() if host else []):
 			if c is BossHitFx and c.is_processing():
 				var live: int = c._puffs.size()
-				var mark: Array = [c._puffs, c._fallen]
 				for l: GwStormLayer in (c as BossHitFx).layers():
 					live += l.live()
-					mark.append_array([l._next, l.data])
 				if live > 0:
-					out[c] = hash(mark)
+					out[c] = (c as BossHitFx).bursts
 	return out
 
 
@@ -145,7 +153,7 @@ func _take(l: VfxDecals, kind: int, it: Dictionary) -> void:
 		_raise(l)
 		return
 	var from: Array = _lists(l)[kind]
-	for i in from.size():
+	for i in range(from.size() - 1, -1, -1):  # 새 조각은 끝에 있다
 		if is_same(from[i], it):
 			from.remove_at(i)
 			var to := layer(l)

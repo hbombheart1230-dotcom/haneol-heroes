@@ -113,6 +113,20 @@ func test_the_chain_rises_and_returns() -> void:
 	assert_int(StrikeLift.z_of(v)).is_less(cue.data.veil_z)
 
 
+## 던지는 줄(쇠사슬·올가미·긴 혀)은 적의 메타와 이번 예고의 번호로 찾는다: 지난 예고의 것은 그대로.
+func test_thrown_lines_rise_only_for_this_windup() -> void:
+	for key: StringName in StrikeLift.OWN:
+		for stale: bool in [false, true]:
+			var e := _enemy("waegun_commander")
+			e.attack.data = e.data.patterns[0]
+			var n: ChainSnareFx = auto_free(ChainSnareFx.new())
+			n._serial = e.attack.windup_serial - int(stale)
+			n.set_process(false)
+			add_child(n)
+			e.set_meta(key, n)
+			assert_array(StrikeLift._own(e)).override_failure_message("%s %s" % [key, stale]).is_equal([] if stale else [n])
+
+
 ## 맞는 틀에 처음 그어지는 획.
 func test_the_stroke_drawn_on_the_hit_rises_too() -> void:
 	_rises_then_returns("noryang_shimazu", "칼 베기")
@@ -245,3 +259,36 @@ func test_next_hit_and_death_leave_nothing_raised() -> void:
 func test_lift_ends_with_the_veil() -> void:
 	var d := HurtCueData.get_default()
 	assert_float(d.art_up).is_less_equal(d.hold_big + d.fade + 0.001)
+
+
+## 예고 때 어두워지는 바닥만으로는 '터진 것'이 아니다. 같은 칸으로 한 바퀴 돌아와도 터진 것은 안다.
+func test_bursts_are_counted_not_compared() -> void:
+	var e := _enemy("yodong_murongxi")
+	var d := BossHitData.new()
+	d.palette = FlowPaletteData.new()
+	d.jets = true
+	d.shade = true
+	var n := BossHitFx.play(d, Vector2(0, 100), 60.0, 0.0, e)
+	var was := StrikeLift._hits(e)
+	n._shade.put(Transform2D.IDENTITY, 0.0, 0.0, 0, 3.0, 1.0, 1.0)
+	assert_dict(StrikeLift._hits(e)).is_equal(was)
+	for i in d.slots:
+		BossHitFx.play(d, Vector2(0, 100), 60.0, 0.0, e)
+	assert_int(StrikeLift._hits(e)[n]).is_greater(was[n])
+
+
+## 곧은 내려베기의 끝은 붓끝처럼 가늘게, 시작의 굵기는 그대로 (시마즈 평타).
+func test_the_straight_chop_ends_in_a_point() -> void:
+	var d: FlowRibbonData = load("res://data/vfx/flow/shimazu_basic.tres")
+	var fx := FlowLineFx.line(Feedback.instance.fx, d, Vector2.ZERO, Vector2.DOWN, 200.0, 100.0, 0, d.tip)
+	var wide := func(s: float) -> float: return fx.at(s, 1.0).distance_to(fx.at(s, 0.0))
+	assert_float(wide.call(0.2)).is_equal_approx(31.0, 0.01)
+	assert_float(wide.call(1.0)).is_less(4.0)
+	assert_float(fx.at(1.0, 0.5).x).is_equal_approx(200.0, 0.01)
+
+
+## 세 대장의 칼 획은 앞이 굵고 끝이 가늘다 (좌우가 같은 렌즈 꼴이 아니다).
+func test_three_cuts_start_heavy_and_end_thin() -> void:
+	for f: String in ["oshiwake_blade", "limanju_blade", "murongxi_cut"]:
+		var d: BladeCutData = load("res://data/vfx/flow/%s.tres" % f)
+		assert_float(BladeCutFx.thickness(d, 0.25, 100.0)).override_failure_message(f).is_greater(BladeCutFx.thickness(d, 0.8, 100.0) * 1.8)
