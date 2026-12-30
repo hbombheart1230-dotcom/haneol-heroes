@@ -1,0 +1,171 @@
+extends GdUnitTestSuite
+## 영웅을 맞힌 공격의 그림만 어두운 막 위·영웅 몸 아래로 (39, StrikeLift). 빗나간 것·나눠 쓰는 층·다른 적의 그림은 그대로, 막이 걷히면 제 층으로.
+
+const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
+const DT := 1.0 / 60.0
+
+var player: Player
+var cue: HurtCue
+var _was: Feedback
+
+
+func before_test() -> void:
+	_was = Feedback.instance
+	GameTime.film_ms = 100000
+	HeroOcclusion.hero_covered = false
+	var f := auto_free(Feedback.new()) as Feedback
+	f.fx = auto_free(FxLayer.new())
+	f.fx.z_index = 5
+	add_child(f.fx)
+	add_child(f)
+	player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	player.add_child(h)
+	add_child(player)
+	player.set_physics_process(false)
+	player.global_position = Vector2(0, 150)
+	cue = auto_free(HurtCue.attach(self, player)) as HurtCue
+
+
+func after_test() -> void:
+	HurtCue.cancel()
+	HeroOcclusion.hero_covered = false
+	EnemyAttack.active_windups = 0
+	EnemyLeap.live = 0
+	Feedback.instance = _was
+	GameTime.film_ms = -1
+
+
+func _enemy(id: String) -> Enemy:
+	var e: Enemy = ENEMY_SCENE.instantiate()
+	e.data = load("res://data/enemies/%s.tres" % id)
+	add_child(auto_free(e))
+	e.set_physics_process(false)
+	e.target = player
+	e.global_position = Vector2.ZERO
+	return e
+
+
+## 이 기술을 진짜 길로 끝까지 친다 (예고 → 치는 순간 → 그림).
+func _strike(e: Enemy, move: String) -> void:
+	for d: EnemyAttackData in e.data.patterns:
+		if BossElementFx.move_id(d) == move:
+			e.attack.data = d
+	assert_str(BossElementFx.move_id(e.attack.data)).is_equal(move)
+	e.attack._end_windup()
+	e.attack.state = EnemyAttack.State.READY
+	assert_bool(e.attack.begin_windup(e.global_position, player)).is_true()
+	EnemyActions.on_windup(e)
+	EnemyAttackFx.windup(e)
+	for i in 300:
+		var r := e.attack.tick(DT, e.global_position, player)
+		var lead := MetaRef.live(e, StrikeLead.META) as StrikeLead
+		if lead and r == EnemyAttack.Result.NONE:
+			lead._process(DT)
+		if r != EnemyAttack.Result.NONE:
+			EnemyActions.on_attack_result(e, r)
+			return
+
+
+func _strokes() -> Array:
+	return Feedback.instance.fx.get_children().filter(func(n: Node) -> bool: return (n is ElementStrokeFx or n is FlowRibbonFx) and not n.is_queued_for_deletion())
+
+
+func _lift() -> StrikeLift:
+	return StrikeLift._live if is_instance_valid(StrikeLift._live) else null
+
+
+func test_the_stroke_that_hit_rises_over_the_veil_then_returns() -> void:
+	for row: Array in [["waegun_commander", "부채바람 세 자락"], ["noryang_shimazu", "칼 베기"]]:
+		GameTime.film_ms += 5000
+		var e := _enemy(row[0])
+		var had := _strokes()
+		_strike(e, row[1])
+		assert_bool(e.attack.last_hit).override_failure_message(str(row)).is_true()
+		assert_int(HurtCue.lift_z).is_equal(cue.data.hero_z)
+		var mine := _strokes().filter(func(n: Node) -> bool: return not had.has(n))
+		assert_int(mine.size()).override_failure_message(str(row)).is_greater(0)
+		for n: Node2D in mine:
+			assert_int(StrikeLift.z_of(n)).override_failure_message(str(row)).is_between(cue.data.veil_z + 1, cue.data.hero_z)
+		GameTime.film_ms += 1000
+		cue._step()
+		_lift()._process(DT)
+		for n: Node2D in mine:
+			assert_int(StrikeLift.z_of(n)).override_failure_message(str(row)).is_less(cue.data.veil_z)
+		assert_bool(StrikeLift._live.is_queued_for_deletion()).is_true()
+		e.free()
+
+
+func test_a_miss_raises_nothing() -> void:
+	player.global_position = Vector2(0, 900)
+	cue.show_hit(false)  # 다른 맞음의 막이 떠 있어도
+	var e := _enemy("waegun_commander")
+	_strike(e, "부채바람 세 자락")
+	assert_bool(e.attack.last_hit).is_false()
+	assert_int(_strokes().size()).is_greater(0)
+	for n: Node2D in _strokes():
+		assert_int(StrikeLift.z_of(n)).is_less(cue.data.veil_z)
+
+
+## 큰 적에 가린 영웅은 올라오지 않으니 그림도 그대로 (영웅을 덮지 않게).
+func test_covered_hero_keeps_everything_down() -> void:
+	HeroOcclusion.hero_covered = true
+	var e := _enemy("waegun_commander")
+	_strike(e, "부채바람 세 자락")
+	assert_bool(e.attack.last_hit).is_true()
+	for n: Node2D in _strokes():
+		assert_int(StrikeLift.z_of(n)).is_less(cue.data.veil_z)
+
+
+## 나눠 쓰는 층은 제자리, 이 공격의 조각만 옮겨진다. 앞서 떠 있던 조각은 남는다.
+func test_only_this_attacks_pieces_leave_the_shared_layer() -> void:
+	var e := _enemy("waegun_commander")
+	var l := EnemyAttackFx.layer()
+	var v := SkillVfxData.new()
+	v.decal = PlaceholderTexture2D.new()
+	v.decal_time = 1.0
+	l.burst(v, Vector2.ZERO)
+	var old := l.count()
+	assert_int(old).is_greater(0)
+	var z := StrikeLift.z_of(l)
+	cue.show_hit(false)
+	var was := StrikeLift.before(e)
+	l.burst(v, Vector2(50, 0))
+	var n := StrikeLift.up([StrikeLift.after(e, was)])
+	assert_object(n).is_not_null()
+	assert_int(l.count()).is_equal(old)
+	assert_int(StrikeLift.z_of(l)).is_equal(z)
+	var top := StrikeLift.layer(l)
+	assert_int(top.count()).is_equal(old)
+	assert_int(StrikeLift.z_of(top)).is_equal(cue.data.hero_z)
+	n.down()
+	assert_int(StrikeLift.z_of(top)).is_equal(z)
+	assert_int(top.count()).is_equal(old)  # 남은 조각은 거기서 마저 마른다
+
+
+## 한 번 만들어 다시 쓰는 터짐(BossHitFx)도 둘째 맞음부터 빠지지 않고, 이어 맞아도 제 층을 잊지 않는다.
+func test_reused_burst_rises_every_time_and_keeps_its_own_layer() -> void:
+	var e := _enemy("waegun_commander")
+	var d := BossHitData.new()
+	d.palette = FlowPaletteData.new()
+	d.crown = true
+	var home := 0
+	for i in 3:
+		cue.show_hit(false)
+		var was := StrikeLift.before(e)
+		var n := BossHitFx.play(d, Vector2(0, 100), 80.0, 0.0, e)
+		assert_object(n).is_not_null()
+		if i == 0:
+			home = StrikeLift.z_of(n)
+		assert_object(StrikeLift.up([StrikeLift.after(e, was)])).override_failure_message("%d번째" % i).is_not_null()
+		assert_int(StrikeLift.z_of(n)).is_equal(cue.data.hero_z)
+		GameTime.film_ms += 100
+	_lift().down()
+	assert_int(StrikeLift.z_of(BossHitFx.seat(d, e))).is_equal(home)
+
+
+## 올리는 시간은 막보다 길지 않다.
+func test_lift_ends_with_the_veil() -> void:
+	var d := HurtCueData.get_default()
+	assert_float(d.art_up).is_less_equal(d.hold_big + d.fade + 0.001)

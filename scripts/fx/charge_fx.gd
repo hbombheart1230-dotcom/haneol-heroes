@@ -12,11 +12,14 @@ static var road_only := false
 
 ## 달리기 시작 (ChargeRun.launch).
 static func launch(e: Enemy, r: ChargeRun) -> void:
+	var was := StrikeLift.before(e)
 	if RiderFx.launch(e, r):  # 말 탄 중장: 갈린 길과 버틴 자리가 따로 있다
 		r.burst = true
+		r.art = StrikeLift.after(e, was)
 		return
 	road_only = true
 	EnemyAttackFx.strike(e)
+	r.art = StrikeLift.after(e, was)
 	road_only = false
 
 
@@ -27,8 +30,10 @@ static func front(e: Enemy, r: ChargeRun, body: Vector2) -> Vector2:
 
 ## 닿았다: 몸 앞머리에서.
 static func hit(e: Enemy, r: ChargeRun) -> void:
+	var was := StrikeLift.before(e)
 	_flash(e, r, true)
 	_burst(e, r, r.body_at(), true)
+	StrikeLift.up([r.art, StrikeLift.after(e, was)])
 
 
 ## 미끄러짐까지 끝나 섰다 (트윈의 끝 — 누가 끊었으면 안 온다).

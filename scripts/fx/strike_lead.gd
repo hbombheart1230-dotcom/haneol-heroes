@@ -175,13 +175,19 @@ func _start() -> void:
 		if full > 0.0:
 			_strokes.append([c, full])
 			c.set_process(false)
-		elif c is CanvasItem and (c as CanvasItem).visible:
-			_held.append(c)
-			c.set_process(false)
-			(c as CanvasItem).visible = false
+			if c is FlowRibbonFx: c.get_children().map(_hold)  # 띠 끝에서 부딪치는 조각은 맞는 틀에
+		else:
+			_hold(c)
 	for l in layers():
 		_take(l, had.get(l, [0, 0, 0, 0]))
 	_inside(true)
+
+
+func _hold(c: Node) -> void:
+	if c is CanvasItem and (c as CanvasItem).visible:
+		_held.append(c)
+		c.set_process(false)
+		(c as CanvasItem).visible = false
 
 
 ## 맞기 전에는 예고 원 안에서만 긋고 (붉은 표시를 넘지 않게), 맞는 틀에 제 크기로 터진다.
@@ -199,10 +205,8 @@ func _inside(on: bool) -> void:
 			narrow(x, data, _aim[0])
 		elif x and _shape.has(x.get_instance_id()):
 			var was: Array = _shape[x.get_instance_id()]
-			x.half = was[0]
-			x.shift = was[1]
-			x.width = was[2]
-			x.twist_amp = was[3]
+			x.half = was[0]; x.shift = was[1]
+			x.width = was[2]; x.twist_amp = was[3]
 	for a in _arts:
 		var it: Dictionary = a[1]
 		if not it.has("size"):
@@ -337,8 +341,7 @@ func _release() -> void:
 	for s in _strokes:
 		if is_instance_valid(s[0]):
 			_keep.append([s[0], float(s[1]), float(s[1])])
-	_strokes.clear()
-	_arts.clear()
+	_strokes.clear(); _arts.clear()
 	_done = true
 	_give_back()
 	for n in _held:
@@ -390,10 +393,7 @@ func _drop() -> void:
 		for i in range(list.size() - 1, -1, -1):
 			if is_same(list[i], a[1]):
 				list.remove_at(i)
-	_strokes.clear()
-	_held.clear()
-	_arts.clear()
-	_marks.clear()
-	_calls.clear()
+	for l: Array in [_strokes, _held, _arts, _marks, _calls]:
+		l.clear()
 	set_process(false)
 	queue_free()
