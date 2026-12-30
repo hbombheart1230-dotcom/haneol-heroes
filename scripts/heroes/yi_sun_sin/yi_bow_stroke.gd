@@ -253,6 +253,11 @@ func _add_shade() -> void:
 			_draw_crescent(k, true, c))
 
 
+## 그어진 만큼 k에서 길이 u(떠난 쪽 0 → 앞머리 1)의 굵기 몫: 떠난 쪽 붓끝(다 그어지면 1) × 앞 끝.
+func taper(u: float, k: float) -> float:
+	return YiStormRows.root_k(u, k, cres_root) * (1.0 - 0.85 * pow(clampf((u - 1.0 + cres_tip) / cres_tip, 0.0, 1.0), 1.6) if cres_tip > 0.0 else 1.0)
+
+
 func _draw_crescent(k: float, shade: bool, on: CanvasItem) -> void:
 	var br := sw.ink(_t) * sw.bright_k
 	var e := pow(clampf((_t - fly_t0) / fly_t, 0.0, 1.0), 1.6) if fly_t > 0.0 else 1.0
@@ -276,7 +281,7 @@ func _draw_crescent(k: float, shade: bool, on: CanvasItem) -> void:
 		var p := u * k
 		var ang := (p * 2.0 - 1.0) * phi * side
 		var radial := dir * cos(ang) - ortho * sin(ang)
-		var tw := w * YiStormRows.root_k(u, k, cres_root) * (1.0 - 0.85 * pow(clampf((u - 1.0 + cres_tip) / cres_tip, 0.0, 1.0), 1.6) if cres_tip > 0.0 else 1.0)
+		var tw := w * taper(u, k)
 		for j in ROWS:
 			var v := float(j) / (ROWS - 1)
 			var thr := 0.08 + 0.92 * (u * 0.8 + fposmod(sin(float(_seed + j * 7) * 12.9898) * 43758.5453, 1.0) * 0.2)  # 꼬리부터 결마다 다른 길이로 마른다

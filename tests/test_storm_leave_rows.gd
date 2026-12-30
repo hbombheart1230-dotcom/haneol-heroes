@@ -46,6 +46,7 @@ func _rig(kind: int) -> void:
 		s.vfx_level = SkillRows.pack(0, 4, 4)
 		s.radius = 800.0
 		s.cone_deg = 78.0
+		player.global_position = Vector2(600, 1100)  # 화면 안에 서서 위로: 흰 줄이 화면 밖까지 나간다
 	if root >= 0.0:
 		s.look = s.look.duplicate() as BladeStormLook
 		s.look.crescent = s.look.crescent.duplicate() as YiCrescentData
@@ -86,7 +87,7 @@ func test_rows_and_damage_are_the_same_after_leaving() -> void:
 				assert_array(gone[1]).override_failure_message("판 %d %s %d틱 피해" % [kind, how, at]).is_equal(still[1])
 
 
-## 붓끝처럼 모이는 것 (39)은 그어지는 동안의 그림만: 끄고 켠 두 판에서 다섯 판 모두 획의 때·자리·크기·모양과 피해가 같고, 맞는 순간에는 이미 다 그어져 있다.
+## 붓끝처럼 모이는 것 (39)은 그어지는 동안의 그림만: 끄고 켠 두 판에서 다섯 판 모두 획의 때·자리·크기와 피해가 같고, 다 그어진 뒤(머묾·마름·날아감) 굵기는 어디서나 끈 것과 같다.
 func test_the_brush_tip_changes_nothing_but_the_drawing() -> void:
 	for kind in 5:
 		var got: Array = []
@@ -103,10 +104,11 @@ func test_the_brush_tip_changes_nothing_but_the_drawing() -> void:
 func _shapes(kind: int, on: float) -> Array:
 	before_test()
 	_rig(kind)
-	var foes := [_enemy_at(Vector2(0, -150)), _enemy_at(Vector2(40, -340))]
+	var foes := [_enemy_at(player.global_position + Vector2(0, -150)), _enemy_at(player.global_position + Vector2(40, -340))]
 	var seen := {}
 	var rows: Array = []
 	var hurt: Array = []
+	var out := 0.0
 	_cast()
 	for i in ceili((_storm().cut_total(1.0) + 0.5) / DT):
 		_tick(Vector2.ZERO)
@@ -116,7 +118,24 @@ func _shapes(kind: int, on: float) -> Array:
 				continue
 			seen[n.get_instance_id()] = true
 			assert_float(n.cres_root).is_equal(on)  # 모든 물결 획에
-			assert_float(n.sw.shown(n.sw.peak_t())).is_greater_equal(0.999)  # 맞는 순간 = 다 그어진 순간
+			_same_when_drawn(n, on)
+			out = maxf(out, n.exit_px)
 			rows.append([i, n.global_position, n.dir, n.side, n.cres_th, n.cres_chord, n.cres_ratio, n.cres_sin, n.cres_tip, n.arc_r, n.fly_r0, n.fly_t, n.exit_px, n.sw.draw, n.sw.hold, n.sw.dry])
 		hurt.append([_taken(foes[0]), _taken(foes[1])])
+	if kind == FULL:
+		assert_float(out).is_greater(0.0)
 	return [rows, hurt]
+
+
+## 이 획의 굵기를 붓끝 없는 것(38)과 견준다: 그어지는 절반에는 떠난 쪽만 가늘고, 다 그어진 때부터 끝까지는 똑같다.
+func _same_when_drawn(n: YiBowStroke, on: float) -> void:
+	var plain := YiBowStroke.new()
+	plain.cres_tip = n.cres_tip
+	if on > 0.0:
+		assert_float(n.taper(0.0, 0.5)).is_less(plain.taper(0.0, 0.5) * 0.2)
+	for t: float in [n.sw.draw, n.sw.draw + n.sw.hold * 0.5, n.sw.draw + n.sw.hold, n.sw.life(), n.sw.life() + 1.0]:
+		var k := n.sw.shown(t)
+		assert_float(k).is_equal(1.0)
+		for i in 11:
+			assert_float(n.taper(i / 10.0, k)).is_equal(plain.taper(i / 10.0, k))
+	plain.free()
