@@ -150,10 +150,10 @@ func test_the_long_spear_fills_its_band() -> void:
 		assert_bool(StrikeLead.fits(e, a)).is_true()  # 맞기 0.12초 앞부터 긋는다
 		assert_bool(BladeCutFx.strike(e, a)).is_true()
 	assert_array(seen.keys()).contains(["long_spear", "long_spear_wall", "long_spear_hell"])
-	for i in 21:
-		var k := i / 20.0
-		var top := BladeCutFx.edge(d, k, 80.0 * d.broad)
-		assert_float(top).is_less_equal(40.0 * OVER + 0.01)
-		assert_float(top - BladeCutFx.thickness(d, k, 80.0 * d.broad)).is_greater_equal(-40.0 * OVER - 1.0)
-	assert_float(BladeCutFx.thickness(d, 0.6, 80.0 * d.broad)).is_greater(70.0)
-	assert_float(d.over).is_less_equal(0.15)
+	var fx := Feedback.instance.fx.get_children().filter(func(n: Node) -> bool: return n is PushStrokeFx).back() as PushStrokeFx
+	assert_object(fx).is_not_null()  # 벤 자국이 아니라 곧은 찌름
+	assert_array(Feedback.instance.fx.get_children().filter(func(n: Node) -> bool: return n is BladeCutFx)).is_empty()
+	var last := e.attack.data
+	assert_float(fx._len).is_between(last.length, last.length * OVER)
+	assert_float(fx._w).is_between(last.width, last.width * OVER)
+	assert_float(absf(angle_difference(fx.global_rotation, PI * 0.5))).is_less(0.01)

@@ -68,6 +68,8 @@ extends Resource
 @export var spin: BladeCutData
 ## 몸 → 끝으로 곧게 내려 베는 띠(EnemyAttackData.swept 아님)에 대신 긋는 것 (39): 띠의 한쪽 반이 아니라 온 폭을 채운다. 없으면 이 획 그대로.
 @export var chop: BladeCutData
+## 있으면 벤 자국 대신 이 곧은 찌름을 긋는다 (39 긴 창): 앞날을 길게 젖힌 미는 획(PushStrokeFx)이 창끝이 된다. over·broad는 이 자료의 것.
+@export var stab: PushStrokeData
 ## 곧은 띠의 길이를 판정 끝 너머로 늘리는 몫, 폭 배율 (39, 둘 다 판정의 15% 안): 영웅 몸 밖으로 획이 나온다.
 @export_range(0.0, 0.15) var over: float = 0.0
 @export_range(1.0, 1.15) var broad: float = 1.0

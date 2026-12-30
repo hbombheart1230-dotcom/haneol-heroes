@@ -36,7 +36,10 @@ static func strike(e: Enemy, d: EnemyAttackData) -> bool:
 	var ax := d.long_axis(at, aim)
 	c = c.chop if c.chop and not d.swept() else c
 	var way := (ax[1] as Vector2) - (ax[0] as Vector2)
-	return play(f.fx, c, ax[0], (ax[1] as Vector2) + way * c.over, float(ax[2]) * c.broad, aim, tier) != null
+	var end := (ax[1] as Vector2) + way * c.over
+	if c.stab:
+		return PushStrokeFx.play(f.fx, c.stab, ax[0], end, float(ax[2]) * c.broad, tier) != null
+	return play(f.fx, c, ax[0], end, float(ax[2]) * c.broad, aim, tier) != null
 
 
 ## 부채꼴: 날 = 판정 끝. side = 쓸고 가는 쪽 (±1).
