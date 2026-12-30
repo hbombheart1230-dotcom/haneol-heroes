@@ -80,9 +80,9 @@ func test_debt_waits_through_invulnerable_and_follows_a_new_mult() -> void:
 		e.health.damage(50)
 	assert_int(_lost(e)).is_equal(0)  # 무적은 그대로 무적
 	_set_mult(e, 0.25)
-	e.health.damage(3)  # 0.25 + 0.75
+	e.health.damage(1)  # 빚이 없으면 0이 되는 타: 무적을 지나온 빚이 갚아 준다
 	assert_int(_lost(e)).is_equal(1)
-	assert_float(e._damage_owed).is_equal_approx(0.0, 0.001)
+	assert_float(e._damage_owed).is_equal_approx(-0.5, 0.001)
 
 
 func test_real_mult_change_keeps_the_debt() -> void:  # update_mult가 새로 만드는 보정에도 빚이 실린다
