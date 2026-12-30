@@ -68,7 +68,7 @@ func test_shade_picture_goes_evenly_after_the_last_hit() -> void:
 			cards[form] = 1
 		var s := _build(SJ, cards).hero.kit.counter as SundialSkill
 		ctx.skill = s
-		for turns in [1, 5]:
+		for turns: int in [1, 5]:
 			var z := SundialShade.lay(ctx, s, Vector2.ZERO, turns)
 			z.set_physics_process(false)
 			var ends := z.sweep * turns + SundialForms.last_hit(s)
