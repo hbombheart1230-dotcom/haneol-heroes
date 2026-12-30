@@ -123,6 +123,11 @@ RAW_SHOTS.update({
     "R22": ("와키 부채바람, 적장 사냥의 경복궁 바닥 (한산 자리는 밧줄이 보여 배로 읽힘)", (_Y, "hansan_1592"), "boss 14 9", "HH_BOSS_FIELD=1,HH_BOSS_FLOOR=gyeongbokgung_1433"),
     "R24": ("갈로한 말 돌진, 적장 사냥의 만주 바닥", (_Y, "manchuria_395"), "boss 14 9", "HH_BOSS_FIELD=1,HH_BOSS_FLOOR=manchuria_395"),
     "R23": ("시마즈 불판자, 적장 사냥의 신라 바닥 (노량 자리는 너무 어두움)", (_Y, "noryang_1598"), "boss 14 9", "HH_BOSS_FIELD=1,HH_BOSS_FLOOR=" + SILLA),
+    # 38 다시 찍기 (12-31): 밝은 바닥, 대장 몸 너머로 피해 온몸이 남게
+    "R41": ("와키 부채바람, 밝은 신라 바닥", (_Y, "hansan_1592"), "boss 14 9", "HH_BOSS_FIELD=1,HH_BOSS_THROUGH=1,HH_BOSS_FLOOR=" + SILLA),
+    "R42": ("시마즈 불판자, 밝은 신라 바닥", (_Y, "noryang_1598"), "boss 14 9", "HH_BOSS_FIELD=1,HH_BOSS_THROUGH=1,HH_BOSS_FLOOR=" + SILLA),
+    "R43": ("이만주 사냥 도약, 밝은 4군 바닥", (_M, "four_garrisons_1443"), "boss 14 9", "HH_BOSS_FIELD=1,HH_BOSS_THROUGH=1,HH_BOSS_FLOOR=four_garrisons_1443"),
+    "R44": ("죽림공 낫 두 번, 온몸", (_M, "chochungdo2_garden"), "boss 14 13", "HH_BOSS_FIELD=0,HH_BOSS_THROUGH=1"),
     "R14": ("갈로한 도끼·올가미", (_Y, "manchuria_395"), "boss 14 13", "HH_BOSS_FIELD=0"),
     "R15": ("오시와케 징", (_G, SILLA), "boss 14 13", "HH_BOSS_FIELD=0"),
     "R16": ("소다 화약 항아리", (_S, "tsushima_1419"), "boss 14 13", "HH_BOSS_FIELD=0"),

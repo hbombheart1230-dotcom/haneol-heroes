@@ -31,6 +31,7 @@ var _side := 1.0
 var _tap := 0.0
 var _countered := false
 var _floor := OS.get_environment("HH_BOSS_FLOOR")  # 적장 사냥: 어려움으로 오를 때 깔리는 바닥 (그 난이도 첫 대장의 전장 id)
+var _through := OS.get_environment("HH_BOSS_THROUGH") == "1"  # 옆이 아니라 대장 몸 너머로 내닫는다 (피한 뒤에도 대장이 화면 가운데에 온몸으로 남게)
 var _counter := OS.get_environment("HH_BOSS_COUNTER") == "1"  # 되받아치는 기술도 (대장의 기술을 가리므로 보통은 베기만)
 
 
@@ -104,7 +105,7 @@ func _act(p: Player, b: Enemy, c: SkillCaster) -> void:
 			if a.state == EnemyAttack.State.WINDUP and a.strike_left() <= LEAD:
 				_side = -_side
 				var side := to.normalized().orthogonal() * _side
-				p.request_dash((side - to.normalized() * 0.25).normalized())
+				p.request_dash(((side * 0.45 + to.normalized()) if _through else (side - to.normalized() * 0.25)).normalized())
 				_go(Step.AWAY, "내닫기 %s 닿기까지 %.2f" % [a.data.move_name, a.strike_left()])
 			elif _st > 4.0:
 				_go(Step.PLACE, "공격이 안 나옴")
