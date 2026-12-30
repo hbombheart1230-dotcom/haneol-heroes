@@ -11,9 +11,12 @@ static func draw(ci: RID, tex: Texture2D, length: float, k: float, w: float, sw:
 	var n := maxi(sw.slices, 1)
 	var size := tex.get_size()
 	var parts := n * sw.fine
+	var kept := PackedFloat32Array()  # 토막의 남음은 틀마다 한 번만 센다
+	for i in n:
+		kept.append(sw.slice_alpha(t, float(i + 1) / n, seed + i))
 	for i in parts:
 		var u := (i + 0.5) / parts
-		var alpha := left(sw, t, u, n, seed)
+		var alpha := left(kept, u)
 		if StripTip.px > 0.0:
 			alpha *= clampf((length - shown * u) / StripTip.px, 0.0, 1.0)
 		if alpha <= 0.0:
@@ -24,8 +27,9 @@ static func draw(ci: RID, tex: Texture2D, length: float, k: float, w: float, sw:
 
 
 ## 띠의 u 자리(0 꼬리 → 1 머리)에 남은 정도: 예전 토막 가운데의 값을 이웃끼리 잇는다 (순수).
-static func left(sw: SwingStripData, t: float, u: float, n: int, seed: int) -> float:
+static func left(kept: PackedFloat32Array, u: float) -> float:
+	var n := kept.size()
 	var at := clampf(u * n - 0.5, 0.0, n - 1.0)
 	var i := int(at)
 	var j := mini(i + 1, n - 1)
-	return lerpf(sw.slice_alpha(t, float(i + 1) / n, seed + i), sw.slice_alpha(t, float(j + 1) / n, seed + j), smoothstep(0.0, 1.0, at - i))
+	return lerpf(kept[i], kept[j], smoothstep(0.0, 1.0, at - i))

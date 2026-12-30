@@ -296,7 +296,7 @@ func _strip(s: BrushStrip, pts: PackedVector2Array, w: float, shown: float, whol
 		var span := lerpf(0.05, EVEN, 0.0 if lent else wide)
 		var tan := (_at(pts, minf(f + span, segs)) - _at(pts, maxf(f - span, 0.0))).normalized()
 		if wide > 0.0 and not lent and i > 0 and f < segs:
-			at = at.lerp((_at(pts, f - 0.66) + _at(pts, minf(f + 0.66, segs)) + at) / 3.0, wide)
+			at = at.lerp((_at(pts, f - 0.66) + _at(pts, minf(f + 0.66, segs)) + at) / 3.0, wide * minf(segs - f, 1.0))  # 끝점은 제자리
 		var up := _lift(at.length() / reach, wide)
 		at.y -= up * 13.0
 		var n := Vector2(-tan.y, tan.x) * w * 0.5 * girth(f / whole, wide, up)
