@@ -12,8 +12,16 @@ func _run() -> void:
 	var out: String = OS.get_cmdline_user_args()[0]
 	GameSettings.settings_path = OS.get_user_data_dir() + "/star_%d.cfg" % OS.get_process_id()
 	GameSettings.tips_enabled = false
-	for follow: bool in [false, true]:
-		await _film(out, follow)
+	if OS.get_cmdline_user_args().size() > 1:
+		await _film(out, OS.get_cmdline_user_args()[1] == "follow")
+		quit()
+		return
+	for one in ["now", "follow"]:  # 판마다 새로 켠다: 다시 긋기 전까지 똑같은 싸움이게
+		var said := []
+		OS.execute(OS.get_executable_path(), ["--path", ".", "--rendering-driver", "opengl3", "--resolution", "720x1680", "--fixed-fps", "60", "-s", "res://tools/shots/star_follow_film.gd", "--", out, one], said, true)
+		for l in str(said[0]).split("\n"):
+			if l.contains("[별]") or l.contains("SCRIPT ERROR"):
+				print(l)
 	_join(out)
 	print("[별] 끝")
 	quit()
@@ -56,8 +64,8 @@ func _film(out: String, follow: bool) -> void:
 	var c := _clock
 	GameTime.clock = func() -> int: return int(c[0])
 	var boss := _foe(sp, home + Vector2(0, -290), "four_garrisons_chief")
-	for i in 8:
-		_foe(sp, home + Vector2(0, -230) + Vector2.from_angle(TAU * i / 8.0 + 0.3) * (110.0 + 45.0 * (i % 2)), "fg_soldier")
+	for i in 5:
+		_foe(sp, home + Vector2(0, -230) + Vector2.from_angle(TAU * i / 5.0 + 0.3) * (110.0 + 45.0 * (i % 2)), "fg_soldier")
 	var top := CanvasLayer.new()
 	top.layer = 100
 	var word := Label.new()
@@ -71,15 +79,18 @@ func _film(out: String, follow: bool) -> void:
 	var dir := "%s/%s" % [out, "follow" if follow else "now"]
 	DirAccess.make_dir_recursive_absolute(dir)
 	var lines := PackedStringArray()
+	var chain: Variant = null
 	for f in FRAMES:
 		_clock[0] += 1000.0 / 60.0
 		if f == 24:
 			player.facing = Vector2.UP
-			(player.get_node("SkillCaster") as SkillCaster).cast(SkillCaster.Slot.CHARGE, 1.0)
-		player.set_move_input(Vector2(0.2, 0.12) if f > 40 and f < 230 else Vector2.ZERO)
+			var run: Variant = (player.get_node("SkillCaster") as SkillCaster).cast(SkillCaster.Slot.CHARGE, 1.0)
+			print("[별] 별자리 ", run.pts if run else run)
+			chain = run
+		player.set_move_input(Vector2(0.09, 0.06) if f > 40 and f < 230 else Vector2.ZERO)
 		await RenderingServer.frame_post_draw
 		if f % 30 == 0:
-			print("[별] %d 대장 %s 영웅 %s 깎임 %d" % [f, boss.global_position - home, player.global_position - home, boss.health.max - boss.health.current])
+			print("[별] %d 대장 %s 영웅 %s 깎임 %d 별 %s" % [f, boss.global_position - home, player.global_position - home, boss.health.max - boss.health.current, [chain.next, chain.again, chain.cancelled, chain.finished] if chain else []])
 		if f % 2 == 0:
 			lines.append("%d %d" % [int(f * 1000.0 / 60.0), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
 			root.get_texture().get_image().save_png("%s/f_%03d.png" % [dir, f / 2])
