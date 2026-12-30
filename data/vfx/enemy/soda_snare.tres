@@ -7,3 +7,5 @@
 script = ExtResource("1_d")
 loop_from = Vector2(30, 12)
 loop_to = Vector2(64, 25)
+; 소다는 몸과 옷자락이 커서 줄 끝을 몸 뒤로 보내면 끊겨 보인다: 허리까지 앞으로
+behind_px = 0.0
