@@ -185,3 +185,54 @@ func test_one_trick_per_attack() -> void:
 	_open(e, d)
 	assert_bool(LateStop.on(e.attack)).is_false()
 	assert_bool(bool(e.get_meta(&"hell_turn_armed", false))).is_true()
+
+
+## 37: 늦게 치는 중장·정예(LATE_STRIKE)도 지옥에서는 바닥이 처음부터 보이고, 치켜든 채 멎고, 잇달아 늦추지 않는다. 보통·어려움은 그대로.
+func test_captain_late_strike_is_told_on_hell() -> void:
+	for id: String in ["silla_spear", "waegun_elite"]:
+		for mode in [0, 1, 2]:
+			var e := _boss(id, mode)
+			for late: bool in [true, mode < 2, true]:
+				e.attack.late_hold = 0.3  # 쉬는 동안 GrowthCounters가 넣는 값
+				var secs := _head_windup(e)
+				assert_bool(e.attack.late_hold > 0.0).override_failure_message("%s 난이도 %d" % [id, mode]).is_equal(late)
+				assert_bool(LateStop.on(e.attack)).is_equal(late and mode == 2)
+				assert_float(e.attack.strike_left()).is_equal_approx(secs + (0.3 if late else 0.0), 0.001)
+				if mode == 2:
+					assert_bool(TellShowData.get_default().floor_visible(e.attack, 2)).is_equal(late)
+
+
+## 멎는 동안 바닥도 몸도 서고(0.3초), 3단 찌르기의 둘째 타는 늦추지 않으며 맞은 기록에도 '늦춤'으로 적히지 않는다.
+func test_captain_stops_and_chain_is_not_late() -> void:
+	var e := _boss("silla_spear", 2)
+	e.attack.late_hold = 0.3
+	_head_windup(e)
+	assert_str(HitRecord._ctr(e.attack)).is_equal("late")
+	var still := 0
+	for i in 200:
+		if e.attack.state != EnemyAttack.State.WINDUP:
+			break
+		still += int(LateStop.stopped(e.attack))
+		e.attack.tick(DT, e.global_position, null)
+	assert_int(still).is_between(16, 19)
+	e.attack.state = EnemyAttack.State.READY
+	e.attack.late_hold = 0.3
+	e.attack.data = _head(e, 6).follow_up
+	e.attack._chained = true
+	assert_bool(e.attack.begin_windup(e.global_position, player)).is_true()
+	EnemyActions.on_windup(e)
+	assert_bool(LateStop.on(e.attack)).is_false()
+	assert_float(e.attack.strike_left()).is_equal_approx(e.attack._windup_total, 0.001)
+	assert_bool(TellShowData.get_default().floor_visible(e.attack, 2)).is_true()  # 둘째·셋째는 원래 바닥이 보인다 (floor_shown)
+	assert_str(HitRecord._ctr(e.attack)).not_contains("late")
+
+
+## 첫 공격을 진짜 길로 열고 그 예고 초를 준다 (바닥이 지옥에서 안 보이는 공격으로).
+func _head_windup(e: Enemy) -> float:
+	var d: EnemyAttackData = null
+	for q: EnemyAttackData in e.data.patterns if not e.data.patterns.is_empty() else [e.data.attack]:
+		if q and (d == null or q.kind == EnemyAttackData.Kind.THRUST) and not TellShowData.get_default().keeps_floor(q) and not q.leap:
+			d = q
+	assert_object(d).is_not_null()
+	_open(e, d)
+	return e.attack._windup_total
