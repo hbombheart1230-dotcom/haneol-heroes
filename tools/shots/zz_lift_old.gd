@@ -1,0 +1,194 @@
+class_name StrikeLiftOld
+extends Node
+## 영웅을 맞힌 공격의 그림만 어두운 막 위로 (39, 메인 12-31): 막(HurtCue)이 몸 아래의 그림을 다 덮어, 정작 무엇에 맞았는지가 가장 어두웠다.
+## 막이 떠 있는 동안만 막 위·영웅 몸 아래 (HurtCueData.hero_z, 영웅은 나무에서 뒤라 늘 위)로 올렸다가 제 층으로 되돌린다. 막의 세기·길이, 판정·때는 그대로.
+## 여럿이 나눠 쓰는 층(VfxDecals)은 올리지 않는다: 그 공격이 놓은 조각만 제 층(LIFT)으로 옮겨 거기서 마저 마른다. 새 그림은 없다.
+##   before(치는 그림을 그리기 전) → after(새로 생긴 것) → up(맞았고 막이 떠 있으면)
+
+const LIFT := &"strike_lift_%d"
+
+static var _live: StrikeLiftOld
+
+var _was: Array = []  # [노드, 제 층, 상대 층인가]
+var _from := 0
+
+
+## 치는 그림을 그리기 전의 모습. {} = 볼 것 없음 (시뮬·화면 없는 판).
+static func before(e: Enemy) -> Dictionary:
+	var f := Feedback.instance
+	if f == null or f.fx == null or not f.fx.is_inside_tree() or GameTime.clock.is_valid():
+		return {}
+	var kids := {}
+	for c in f.fx.get_children():
+		if c is CanvasItem and (c as CanvasItem).visible:
+			kids[c] = true
+	var had := {}
+	for l in StrikeLead.layers():
+		had[l] = _lists(l).map(func(a: Array) -> Array: return a.duplicate())
+	var lead := MetaRef.live(e, StrikeLead.META) as StrikeLead  # 맞기 전부터 그어 둔 것
+	return {"kids": kids, "had": had, "hits": _hits(e), "strokes": lead._strokes.map(func(s: Array) -> Variant: return s[0]) if lead else [],
+		"arts": lead._arts.map(func(a: Array) -> Dictionary: return a[1]) if lead else []}
+
+
+## 그 뒤 이 공격이 놓은 것: {nodes, items: [층, 목록 차례, 조각]}.
+static func after(e: Enemy, was: Dictionary) -> Dictionary:
+	var out := {"nodes": [], "items": []}
+	if was.is_empty() or Feedback.instance == null or Feedback.instance.fx == null:
+		return out
+	for s in was["strokes"]:
+		if is_instance_valid(s):
+			out["nodes"].append(s)
+	for c in Feedback.instance.fx.get_children():
+		if c is CanvasItem and (c as CanvasItem).visible and not (was["kids"] as Dictionary).has(c) and not c is VfxDecals:
+			out["nodes"].append(c)
+	out["nodes"].append_array(_own(e))
+	var hits := _hits(e)
+	for n: BossHitFx in hits:
+		if hits[n] != (was["hits"] as Dictionary).get(n, 0):
+			out["nodes"].append(n)
+	for l in StrikeLead.layers():
+		var had: Array = (was["had"] as Dictionary).get(l, [[], [], []])
+		var lists := _lists(l)
+		for k in lists.size():
+			for it: Dictionary in lists[k]:  # 층이 꽉 차면 묵은 조각이 밀려나 수가 그대로라, 수가 아니라 조각으로 견준다
+				var same := func(a: Dictionary) -> bool: return is_same(a, it)
+				if not (had[k] as Array).any(same) or (was["arts"] as Array).any(same):
+					out["items"].append([l, k, it])
+	return out
+
+
+## 맞았으면 올린다 (막이 떠 있고 영웅이 큰 적에 가리지 않았을 때만). 올렸으면 그 마디.
+static func up(arts: Array) -> StrikeLiftOld:
+	if HurtCue.lift_z <= 0 or HeroOcclusion.hero_covered or Feedback.instance == null or Feedback.instance.fx == null:
+		return null
+	if is_instance_valid(_live):  # 앞 타의 그림은 제 층으로: 지금 때린 것만
+		_live.down()
+	var n := StrikeLiftOld.new()
+	n._from = GameTime.now_ms()
+	n.process_priority = 91  # 막(HurtCue 90)이 걷힌 그 틀에 같이
+	for a: Dictionary in arts:
+		for x in a.get("nodes", []):
+			if is_instance_valid(x) and not (x as Node).is_queued_for_deletion() and _lifts(x):
+				n._raise(x)
+		for it: Array in a.get("items", []):
+			if is_instance_valid(it[0]):
+				n._take(it[0], it[1], it[2])
+	if n._was.is_empty():
+		n.free()
+		return null
+	Feedback.instance.fx.add_child(n)
+	_live = n
+	return n
+
+
+## 따로 그리는 그림 (예고 때부터 떠 있어 '새로 생긴 것'이 아니다): 디버프 제 그림(쇠사슬·혀·올가미)과 정예·중장의 쇠사슬.
+## 그 안의 바닥 그림은 제 층을 스스로 고르므로 남는다. 새 그림도 BossDebuff.VIEW에 걸면 같이 올라온다.
+static func _own(e: Enemy) -> Array:
+	var d := e.attack.data if e.attack else null
+	if d == null:
+		return []
+	var out: Array = []
+	var view := MetaRef.live(e, BossDebuff.VIEW) as CanvasItem
+	if view and BossDebuff.own_art(d):
+		out.append(view)
+	var snare := MetaRef.live(e, ChainSnareFx.META) as ChainSnareFx
+	if snare and snare._serial == e.attack.windup_serial and EliteBrush.chains(EliteBrush.of(e), d):
+		out.append(snare)
+	return out
+
+
+## 올릴 그림인가: 제 층을 스스로 고르는 것(FireScar)·함께 쓰는 땅과 붓 조각 층(PaintFlashLayer)·이미 막 위인 것(접점 섬광)은 아니다.
+static func _lifts(x: CanvasItem) -> bool:
+	if x is FireScar or x is GroundHitFx or x is PaintFlashLayer or x is SkillVfx or x is HurtCue:
+		return false
+	return z_of(x) < HurtCueData.get_default().veil_z
+
+
+## 화면에서의 층.
+static func z_of(x: CanvasItem) -> int:
+	var z := x.z_index
+	var p := x.get_parent() as CanvasItem
+	return z + z_of(p) if x.z_as_relative and p else z
+
+
+static func _lists(l: VfxDecals) -> Array:
+	return [l._items, l._strips, l.pieces._sets]
+
+
+## 이 적 둘레의 맞는 순간 그림(BossHitFx)과 거기 놓인 것의 표시: 한 번 만들어 다시 쓰는 노드라 '새로 생긴 것'에 안 잡힌다. 표시가 바뀐 것만 이번에 터진 것이다.
+static func _hits(e: Enemy) -> Dictionary:
+	var out := {}
+	for host: Node in [e, e.get_parent()]:
+		for c in (host.get_children() if host else []):
+			if c is BossHitFx and c.is_processing():
+				var live: int = c._puffs.size()
+				var mark: Array = [c._puffs, c._fallen]
+				for l: GwStormLayer in (c as BossHitFx).layers():
+					live += l.live()
+					mark.append_array([l._next, l.data])
+				if live > 0:
+					out[c] = hash(mark)
+	return out
+
+
+func _raise(x: CanvasItem) -> void:
+	if _was.any(func(w: Array) -> bool: return is_same(w[0], x)):
+		return
+	_was.append([x, x.z_index, x.z_as_relative])
+	x.z_as_relative = false
+	x.z_index = HurtCue.lift_z
+
+
+## 나눠 쓰는 층의 조각 하나를 제 층으로. 판정을 아는 손질 층(ArtTrim)은 그 공격 혼자 쓰니 층째.
+func _take(l: VfxDecals, kind: int, it: Dictionary) -> void:
+	if l != EnemyAttackFx.floor_layer() and l != EnemyAttackFx.layer():
+		_raise(l)
+		return
+	var from: Array = _lists(l)[kind]
+	for i in from.size():
+		if is_same(from[i], it):
+			from.remove_at(i)
+			var to := layer(l)
+			_lists(to)[kind].append(it)
+			_raise(to)
+			return
+
+
+## l의 조각을 받아 두는 층 (층마다 하나, 처음 맞을 때 만들어 계속 쓴다): 내린 뒤에도 l과 같은 높이에서 마저 마른다.
+static func layer(l: VfxDecals) -> VfxDecals:
+	var f := Feedback.instance
+	var key := StringName(LIFT % int(l == EnemyAttackFx.floor_layer()))
+	var kept := MetaRef.live(f, key) as VfxDecals
+	if kept:
+		return kept
+	var n := VfxDecals.new(f.feel)
+	n.name = "StrikeLift%d" % int(l == EnemyAttackFx.floor_layer())
+	n.paint_rank = l.paint_rank
+	n.z_as_relative = false
+	n.z_index = z_of(l)
+	f.fx.add_child(n)
+	f.set_meta(key, n)
+	return n
+
+
+func _process(_delta: float) -> void:
+	if HurtCue.lift_z <= 0 or HeroOcclusion.hero_covered or GameTime.now_ms() - _from >= int(HurtCueData.get_default().art_up * 1000.0):
+		down()
+
+
+func _exit_tree() -> void:
+	_back()
+
+
+func down() -> void:
+	_back()
+	set_process(false)
+	queue_free()
+
+
+func _back() -> void:
+	for w: Array in _was:
+		if is_instance_valid(w[0]):
+			(w[0] as CanvasItem).z_index = w[1]
+			(w[0] as CanvasItem).z_as_relative = w[2]
+	_was.clear()
