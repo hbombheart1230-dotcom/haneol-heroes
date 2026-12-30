@@ -22,9 +22,11 @@ const PATH := "res://data/feel/guard_stroke.tres"
 @export var crack_to: float = 0.2
 @export var break_at: float = 0.2
 @export var life: float = 0.48
-## 조각이 벌어지는 거리 · 내려앉는 거리(px), 금 굵기(px)와 색.
-@export var spread: float = 16.0
+## 조각이 벌어지는 거리 · 내려앉는 거리(px) · 도는 각(라디안), 방패 둘레의 먹 테(px), 금 굵기(px)와 먹색.
+@export var spread: float = 22.0
 @export var sink: float = 12.0
+@export var turn: float = 0.22
+@export var rim_px: float = 4.0
 @export var crack_px: float = 5.0
 @export var crack_ink: Color = Color(0.1, 0.09, 0.11, 0.95)
 ## 그리는 층 (몸·적 위, 맞음 섬광 20 아래).

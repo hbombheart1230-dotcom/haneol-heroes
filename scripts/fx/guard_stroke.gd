@@ -7,12 +7,15 @@ extends Node2D
 const NAME := "GuardStroke"
 ## 방패 그림 (128칸) 안에서 방패가 차지하는 자리.
 const ART := Rect2(0.19, 0.0, 0.62, 1.0)
-## 금: 부딪힌 자리(그림 0~1)에서 꺾인 곳 → 그림 끝. 이웃한 두 금 사이가 한 조각 (시계 방향, 사이의 모서리 CORNERS).
+## 금: 부딪힌 자리(그림 0~1)에서 꺾인 곳 → 그림 끝. 이웃한 두 금 사이가 한 조각, 모두 셋 (시계 방향, 사이의 모서리 CORNERS).
 ## 부딪힌 자리는 방패 무늬 아래 옆: 금이 무늬와 이어져 글자처럼 읽히지 않게.
 const HIT := Vector2(0.66, 0.66)
-const BENDS: Array[Vector2] = [Vector2(0.78, 0.38), Vector2(0.84, 0.7), Vector2(0.6, 0.82), Vector2(0.36, 0.7), Vector2(0.3, 0.56)]
-const ENDS: Array[Vector2] = [Vector2(0.7, 0.0), Vector2(1.0, 0.62), Vector2(0.62, 1.0), Vector2(0.0, 0.84), Vector2(0.0, 0.3)]
-const CORNERS: Dictionary[int, Vector2] = {0: Vector2(1, 0), 1: Vector2(1, 1), 2: Vector2(0, 1), 4: Vector2(0, 0)}
+const BENDS: Array[Vector2] = [Vector2(0.8, 0.34), Vector2(0.52, 0.82), Vector2(0.34, 0.62)]
+const ENDS: Array[Vector2] = [Vector2(0.72, 0.0), Vector2(0.6, 1.0), Vector2(0.0, 0.74)]
+const CORNERS := [[Vector2(1, 0), Vector2(1, 1)], [Vector2(0, 1)], [Vector2(0, 0)]]
+
+## 조각이 도는 쪽.
+const TURN: Array[float] = [1.0, -0.6, -1.0]
 
 ## 끄면 그리지 않는다 (필살을 막을 때는 깨지는 큰 획과 글이 따로, PilsalShieldBreak).
 static var small := true
@@ -103,8 +106,7 @@ static func pieces() -> Array[PackedVector2Array]:
 		for i in ENDS.size():
 			var j := (i + 1) % ENDS.size()
 			var poly := PackedVector2Array([HIT, BENDS[i], ENDS[i]])
-			if CORNERS.has(i):
-				poly.append(CORNERS[i])
+			poly.append_array(PackedVector2Array(CORNERS[i] as Array))
 			poly.append_array([ENDS[j], BENDS[j]])
 			var out := PackedVector2Array()
 			for k in Geometry2D.triangulate_polygon(poly):
@@ -134,24 +136,25 @@ func _draw() -> void:
 	var size := Vector2(d.height * ART.size.x / ART.size.y, d.height) * lerpf(d.start_scale, 1.0, pop)
 	var g := clampf((_t - d.break_at) / (d.life - d.break_at), 0.0, 1.0)
 	var go := 1.0 - (1.0 - g) * (1.0 - g)
-	var a := 1.0 - g * g
+	var a := 1.0 - g * g * g
 	var push := Vector2(-_dir.x, 0.0) * d.recoil * pop * clampf(1.0 - (_t - d.pop) / 0.12, 0.0, 1.0)  # 받은 순간 몸 쪽으로 밀렸다 제자리
 	var pts := PackedVector2Array()
 	var uvs := PackedVector2Array()
-	for i in ENDS.size():
-		var off := push + drift(i, go, d)
-		for uv in pieces()[i]:
-			pts.append(_at(uv, size) + off)
-			uvs.append(ART.position + uv * ART.size)
 	var cols := PackedColorArray()
-	cols.resize(pts.size())
-	cols.fill(Color(1, 1, 1, a))
+	for rim: float in [d.rim_px, 0.0]:  # 가는 먹 테 (같은 그림을 조금 크게 먹색으로, 적 머리 위 막힘 방패와 갈리게) → 방패. 한 묶음
+		var col := Color(d.crack_ink, a * a) if rim > 0.0 else Color(1, 1, 1, a)
+		for i in ENDS.size():
+			var mid := _at(middle(i), size)
+			for uv in pieces()[i]:
+				pts.append((_at(uv, size + Vector2.ONE * rim * 2.0) - mid).rotated(TURN[i] * d.turn * go) + mid + push + drift(i, go, d))
+				uvs.append(ART.position + uv * ART.size)
+				cols.append(col)
 	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), PackedInt32Array(range(pts.size())), pts, cols, uvs,
 		PackedInt32Array(), PackedFloat32Array(), d.icon.get_rid())
 	var k := clampf((_t - d.crack_from) / (d.crack_to - d.crack_from), 0.0, 1.0)
-	if k <= 0.0:
+	if k <= 0.0 or go >= 1.0:
 		return
-	var ink := Color(d.crack_ink, d.crack_ink.a * a)
+	var ink := Color(d.crack_ink, d.crack_ink.a * (1.0 - go))  # 벌어지면 틈이 금을 대신한다
 	for i in ENDS.size():
 		var off := push + (drift(i, go, d) + drift((i + ENDS.size() - 1) % ENDS.size(), go, d)) * 0.5
 		var h := _at(HIT, size) + off
@@ -164,5 +167,12 @@ func _draw() -> void:
 
 ## 조각 i가 벌어진 만큼 (순수): 부딪힌 자리에서 바깥으로 조금, 아래로 내려앉는다.
 static func drift(i: int, go: float, d: GuardStrokeData) -> Vector2:
-	var mid: Vector2 = (ENDS[i] + ENDS[(i + 1) % ENDS.size()]) * 0.5 + (Vector2.ZERO if not CORNERS.has(i) else (CORNERS[i] - HIT) * 0.4)
-	return (mid - HIT).normalized() * d.spread * go + Vector2(0.0, d.sink * go * go)
+	return (middle(i) - HIT).normalized() * d.spread * go + Vector2(0.0, d.sink * go * go)
+
+
+## 조각 i의 가운데쯤 (그림 0~1 자리).
+static func middle(i: int) -> Vector2:
+	var sum := HIT + ENDS[i] + ENDS[(i + 1) % ENDS.size()]
+	for c: Vector2 in CORNERS[i]:
+		sum += c
+	return sum / (3.0 + (CORNERS[i] as Array).size())
