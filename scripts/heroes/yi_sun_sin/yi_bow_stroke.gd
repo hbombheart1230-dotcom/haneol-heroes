@@ -341,12 +341,12 @@ static func row(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, center
 	var sag := rc * (1.0 - cos(asin(minf(chord * 0.5 / rc, 0.9))))
 	var sgn := 1.0 if YiCrescentFx.ltr(l, j, dir) else -1.0  # 긋는 쪽 = 칼끝 표 (side +1 = 몸 기준 왼→오)
 	YiCrescentFx._at(ctx, sw.peak_t(), t, func(_parent: Node, age: float) -> void:
-		var n := YiBowStroke.crescent(ctx, s, sw, mid, fwd, sgn, wave_px(s) * l.charge_thick[step], chord, sag)
+		var n := YiBowStroke.crescent(ctx, s, sw, mid, fwd, sgn, wave_px(s) * l.charge_thick[step] * (l.spread_thick if s.side_cuts > 0 else 1.0), chord, sag)
 		if n == null:
 			return
 		n.cres_seed = 12 + j
 		n._t = age
-		_keep_three(n, s.side_cuts > 0, 1 if s.side_cuts > 0 else 2))
+		_keep_three(n, s.side_cuts > 0, 0 if s.side_cuts > 0 else 2))  # 번지는 바람: 새 줄이 그어지면 앞 줄은 바로 마른다 (겹친 덩어리로 안 보이게)
 
 
 ## 긴 칼바람의 한 줄 (37): 칼에서 앞으로 길게 뻗는 가는 획. 칼 쪽부터 그어지고 칼 쪽(꼬리)부터 마른다. 끝은 그때 맞는 거리까지.

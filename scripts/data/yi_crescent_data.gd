@@ -102,6 +102,7 @@ extends Resource
 @export var ease_at: Vector2 = Vector2(550.0, 800.0)  ## 닿는 끝이 이 사이에서 앞 줄들이 점점 가까이 모인다 (row_ease)
 @export var top_from: float = 750.0  ## 닿는 끝이 이보다 길면 넷째 장: 줄 양 끝이 더 길다 (YiStormRows.longer)
 @export var top_end: float = -0.08  ## 넷째 장의 가장 먼 줄은 막타 뒤 이만큼까지 또렷하다
+@export var spread_thick: float = 0.85  ## 번지는 바람: 물결 높이 배 (줄이 많아 이웃 줄끼리 붙지 않게 기본보다 덜 두껍다, 38)
 @export var wide_ease: float = 0.8  ## 번지는 바람 (앞쪽 반원, YiStormRows.spread): 1보다 작으면 가까운 줄 사이가 벌어진다
 @export_group("긴 칼바람 획 (37)")
 @export var long_from: float = 60.0  ## 획이 시작하는 자리 (칼끝, px)
