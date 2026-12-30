@@ -177,9 +177,23 @@ func test_the_last_blow_is_known_to_the_pillar_of_the_form_only() -> void:
 		var posts := ctx.fx.get_children().filter(func(n: Node) -> bool: return n is StandBoltFx and not n.is_queued_for_deletion())
 		assert_int(posts.size()).is_equal(1)
 		var p: StandBoltFx = posts[0]
+		p.set_process(false)
 		var last := sk.pillar_gap * (sk.pillar_strikes - 1)
 		assert_float(p.last).is_equal_approx(last if form else 0.0, 0.001)
 		assert_float(p.stand).is_equal_approx(last + StandBoltFx.TAIL + (StandBoltFx.LAST_HOLD if form else 0.0), 0.001)
+		assert_bool(p._pierce != null).is_equal(form)
+		p._process(p.wait - GwStorm.FALL * 0.5)
+		p._process(GwStorm.FALL * 0.5)
+		if form:  # 꿰뚫는 겹이 정말 기둥에 이어져 있다 (39)
+			assert_array(p._layers.map(func(l: GwStormLayer) -> bool: return l.visible)).is_equal([false, true])
+			for i in 6:
+				p._process(1.0 / 60.0)
+			assert_array(p._layers.map(func(l: GwStormLayer) -> bool: return l.visible)).is_equal([true, false])
+			var s := GwStorm.of(ctx.fx)
+			var lit: int = s._behind[&"burst"].live()
+			StandBoltFx.foot(s, Vector2.ZERO, 80.0)
+			assert_int(s._behind[&"burst"].live()).is_equal(lit + 2)
+			assert_int(s._burst.live()).is_equal(0)
 		p.free()
 		await _frames(150)
 

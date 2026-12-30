@@ -307,7 +307,7 @@ func test_the_soot_stays_with_the_wide_cards() -> void:
 	assert_bool(((load(GW) as HeroData).kit.dash as ThunderTrailSkill).fills_road()).is_false()
 
 
-## 그을음 (z 3)만 센다. 빛 웅덩이는 z 2.
+## 길의 그을음 (z 3.4)만 센다. 빛 웅덩이는 z 2.
 func _soot(s: GwStorm) -> int:
 	return Array(s._glow.data).filter(func(c: Color) -> bool: return is_equal_approx(c.b, 3.4)).size()
 

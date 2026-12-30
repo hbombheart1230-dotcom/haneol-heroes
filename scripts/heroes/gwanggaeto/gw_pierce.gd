@@ -22,12 +22,15 @@ func _init(p_front: GwStormLayer, p_back: GwStormLayer) -> void:
 
 ## 겹들의 tick 바로 뒤에 부른다. blow = 지금까지 몸을 꿰뚫은 번수 (0 = 아직 떨어지는 중: 앞 겹만).
 func tick(blow: int, delta: float) -> void:
+	var scale := _scale
+	_scale = Engine.time_scale
+	if front.live() == 0 and back.live() == 0:
+		return
 	if blow != _blow:
 		_blow = blow
 		_since = 0.0
 	else:
-		_since += minf(delta / maxf(_scale, 0.01), STEP)
-	_scale = Engine.time_scale
+		_since += minf(delta / maxf(scale, 0.01), STEP)
 	var v := veil(_since) if blow > 0 else 1.0
 	(front.material as ShaderMaterial).set_shader_parameter("veil", v)
 	front.visible = front.live() > 0 and v > 0.0
