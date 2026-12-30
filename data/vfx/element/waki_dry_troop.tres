@@ -122,7 +122,7 @@ echo_delay = 0.05
 echo_width_k = 0.85
 dust_tex = ExtResource("t_dust")
 dust_size = Vector2(44, 15)
-dust_tint = Color(1.05, 0.951, 0.989, 0.9)
+dust_tint = Color(1.2, 1.07, 1.09, 0.9)
 dust_by_tier = PackedInt32Array(3, 3, 4, 4, 6)
 
 [sub_resource type="Resource" id="Charge"]
@@ -150,7 +150,7 @@ echo_delay = 0.05
 echo_width_k = 0.7
 dust_tex = ExtResource("t_dust")
 dust_size = Vector2(44, 15)
-dust_tint = Color(1.05, 0.951, 0.989, 0.9)
+dust_tint = Color(1.2, 1.07, 1.09, 0.9)
 dust_by_tier = PackedInt32Array(3, 3, 4, 4, 6)
 
 [sub_resource type="Resource" id="V_spread"]
@@ -160,7 +160,7 @@ decal = ExtResource("t_flag")
 paint_sweep = 1.0
 paint_from = 0.22
 paint_out = true
-glow_color = Color(0.377, 0.389, 0.411, 1)
+glow_color = Color(0.466, 0.472, 0.488, 1)
 
 [resource]
 script = ExtResource("1_set")
@@ -168,7 +168,7 @@ hit_tone = ExtResource("hit_tone")
 troop_floor = ExtResource("troop_floor")
 elite = ExtResource("elite")
 art_ramp = ExtResource("r_art")
-mark_tint = Color(1.05, 0.951, 0.989, 1)
+mark_tint = Color(1.2, 1.07, 1.09, 1)
 own_cone = true
 element = &"wind"
 move_ramp = ExtResource("r_art")
