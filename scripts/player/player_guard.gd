@@ -1,7 +1,7 @@
 class_name PlayerGuard
 extends Node2D
 ## 막기 (판 안 패 "막기", HeroData.guard_charges): 맞는 순간 한 번 막는다. 남은 수는 초상 옆 작은 붓 방패 (HeroBadge),
-## 막은 순간은 맞은 쪽에 붓 획 하나 + "막았다" (GuardStroke). 예전 발밑 먹 고리는 뺌 (사용자 12-23 "영웅 발밑에 검정 고리 뭔지").
+## 막은 순간은 맞은 쪽에 금 가는 붓 방패 + "막았다" (GuardStroke). 예전 발밑 먹 고리는 뺌 (사용자 12-23 "영웅 발밑에 검정 고리 뭔지").
 ## 숨 고르기마다 다시 찬다 (RunLevels.plan_break → refill). 패를 고르면 늘어난 만큼 바로 찬다.
 ## 예전 "강건 최대 체력 +25"(안 보이는 체력) 대신 보이는 방어 (사용자 2026-12-01 "보이지도 않는 방어력은 올릴 필요 없어").
 ## 막기 횟수는 영웅 데이터(guard_charges), 막은 뒤 무적은 CombatFeelData.guard_invuln_time.

@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 막기 그림 (사용자 12-23 "영웅 발밑에 검정 고리 뭔지"): 고리 대신 체력 띠 옆 붓 방패 수 + 맞은 쪽 붓 획. 규칙은 그대로.
+## 막기 그림 (사용자 12-23 "영웅 발밑에 검정 고리 뭔지"): 고리 대신 체력 띠 옆 붓 방패 수 + 맞은 쪽 붓 방패 (12-30). 규칙은 그대로.
 
 
 func _player(charges: int) -> Player:
@@ -58,6 +58,81 @@ func test_one_stroke_at_a_time() -> void:
 	var s := GuardStroke.add(p, Vector2.RIGHT)
 	assert_object(p.get_node(GuardStroke.NAME)).is_same(s)
 	assert_float(s.position.x).is_greater(0.0)
+
+
+## 0.5초 안에, 다음 막기(막은 뒤 무적)보다 먼저 끝난다. 방패는 얼굴(머리)을 덮지 않는다: 아래에서 맞으면 낮게, 위면 몸 뒤.
+func test_shield_is_short_and_keeps_the_face_clear() -> void:
+	var d := GuardStrokeData.get_default()
+	assert_float(d.life).is_less_equal(0.5)
+	assert_float(d.life + d.stop).is_less(Feedback.feel_data().guard_invuln_time)
+	assert_float(GuardStroke.seat(Vector2.DOWN, d).y - d.height * 0.5).is_greater(-76.0)
+	var p := _player(1)
+	assert_bool(GuardStroke.add(p, Vector2.UP).show_behind_parent).is_true()
+	assert_bool(GuardStroke.add(p, Vector2.LEFT).show_behind_parent).is_false()
+
+
+## 조각을 모으면 방패 그림 전체 (빈 곳·겹친 곳 없음).
+func test_pieces_cover_the_whole_shield() -> void:
+	var area := 0.0
+	for tris in GuardStroke.pieces():
+		assert_int(tris.size()).is_greater(5)
+		for i in range(0, tris.size(), 3):
+			area += absf((tris[i + 1] - tris[i]).cross(tris[i + 2] - tris[i])) * 0.5
+	assert_float(area).is_equal_approx(1.0, 0.001)
+
+
+## 막은 때에는 맞음 신호(붉은 번쩍·몸짓이 듣는 것)와 맞은 소리가 없고 막은 소리만 난다.
+func test_block_sends_no_hurt() -> void:
+	var p := _player(1)
+	var hurts := [0]
+	p.hurt.connect(func(_n: int) -> void: hurts[0] += 1)
+	var heard: Array[StringName] = []
+	FeedbackAudio.probe = func(kind: StringName, _g: float, _p: float, _d: float, _k: bool) -> void: heard.append(kind)
+	var fb: Feedback = auto_free(Feedback.new())
+	fb.fx = auto_free(FxLayer.new())
+	add_child(fb)
+	var was := Feedback.instance
+	Feedback.instance = fb
+	assert_bool(p.apply_hit(10)).is_false()
+	Feedback.instance = was
+	FeedbackAudio.probe = Callable()
+	assert_int(hurts[0]).is_equal(0)
+	assert_int(p.health.current).is_equal(p.health.max)
+	assert_bool(heard.has(&"guard_block")).is_true()
+	assert_bool(heard.has(&"hurt")).is_false()
+	GameTime.reset()
+
+
+## 초상 옆: 하나 쓰면 그 방패가 톡 커졌다 옅어지고, 채우거나 처음 볼 때는 아니다.
+func test_badge_pops_the_spent_shield() -> void:
+	var b := HeroBadge.new()
+	b.player = _player(2)
+	b.tick(0.01)
+	assert_float(b.guard_t).is_equal(0.0)
+	var g := b.player.get_node("Guard") as PlayerGuard
+	g.consume()
+	b.tick(0.01)
+	assert_float(b.guard_t).is_greater(0.3)
+	b.tick(1.0)
+	g.refill()
+	b.tick(0.01)
+	assert_float(b.guard_t).is_equal(0.0)
+
+
+## 글 자리에 든 적 이름표만 쉰다.
+func test_names_rest_under_the_word() -> void:
+	var p := _player(1)
+	assert_bool(GuardStroke.word_box().has_area()).is_false()
+	GuardStroke.add(p, Vector2.LEFT)
+	var e: Enemy = auto_free((load("res://scenes/enemy.tscn") as PackedScene).instantiate())
+	e.data = load("res://data/enemies/myeongnyang_kurushima.tres")
+	add_child(e)
+	e.set_physics_process(false)
+	var word := e.get_viewport().get_canvas_transform().affine_inverse() * GuardStroke.word_box().get_center()
+	e.global_position += word - EnemyNameTag.rect(e).get_center()
+	assert_bool(EnemyBars.name_rests(e)).is_true()
+	e.global_position.y += 400.0
+	assert_bool(EnemyBars.name_rests(e)).is_false()
 
 
 ## 발밑 고리는 없다: 막기 마디는 아무것도 그리지 않는다. 패 글에도 고리가 없다.
