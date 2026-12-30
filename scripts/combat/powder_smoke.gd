@@ -126,6 +126,13 @@ func _half() -> Vector2:
 	return CameraView.half(get_viewport(), cam) + PAD if cam else Vector2(500, 800)
 
 
+func draw_ahead(area: Rect2) -> void:
+	super(area)
+	_size = _half().max(_ahead)
+	if _small:
+		_fit_small()
+
+
 ## 연기 네모를 작은 화면으로 옮기고, 이 노드는 그 그림 한 장만 늘려 건다 (작은 화면의 색은 알파가 이미 곱해져 있다).
 func _go_small() -> void:
 	_small = SubViewport.new()
@@ -148,7 +155,7 @@ func _go_small() -> void:
 ## 작은 화면 크기 = 진짜 화면 px × 몫 (늘어난 논리 px가 아니라 — 0.5면 가로세로 반, 넷에 하나).
 func _fit_small() -> void:
 	var real := Vector2(get_window().size) * _res
-	_small.size = Vector2i((real * _size / (_size - PAD).max(Vector2.ONE)).ceil()).max(Vector2i(16, 16))
+	_small.size = Vector2i((real * _size / (_half() - PAD).max(Vector2.ONE)).ceil()).max(Vector2i(16, 16))
 	_sheet.position = Vector2(_small.size) * 0.5
 	_sheet.scale = Vector2(_small.size) / (_size * 2.0)
 	_sheet.queue_redraw()

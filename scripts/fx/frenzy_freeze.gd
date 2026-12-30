@@ -103,7 +103,9 @@ func _zoom(cam: Camera2D) -> void:
 	var pan := (boss.global_position - cam.get_screen_center_position()) * data.freeze_pan
 	var half := cam.get_viewport_rect().size / _cam_zoom * 0.5  # 돌아올 기준 배율로 (마무리 확대 중에 걸렸으면 지금 화면은 더 좁다)
 	var home := Rect2(CameraView.center(cam) - half, half * 2.0)
-	get_tree().call_group(StageHazards.GROUP, &"draw_ahead", home.merge(Rect2(home.position + pan, home.size)))
+	var seen := home.merge(Rect2(home.position + pan, home.size))
+	get_tree().call_group(StageHazards.GROUP, &"draw_ahead", seen)
+	get_tree().call_group(Whiteout.GROUP, &"draw_ahead", seen)
 	var t_in := minf(data.freeze_zoom_in, data.freeze_time * 0.5)
 	var t_out := minf(data.freeze_zoom_out, data.freeze_time - t_in)
 	var tw := cam.create_tween().set_ignore_time_scale(true).set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)

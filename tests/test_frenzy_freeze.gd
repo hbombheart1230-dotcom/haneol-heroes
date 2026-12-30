@@ -165,6 +165,33 @@ func test_fire_is_drawn_ahead_to_where_the_camera_goes() -> void:
 	assert_bool(fire._seen().has_point(Vector2(side + 200.0, 0.0))).is_false()  # 풀리면 제 화면만
 
 
+## 눈보라·연기도 멈춘 동안 화면을 따라가지 못한다: 대장이 어느 쪽에 있어도 카메라가 가는 데까지 네모가 덮는다 (39, 끝이 곧은 줄로 보였다).
+func test_the_veil_covers_where_the_camera_goes() -> void:
+	var e := _boss()
+	cam.global_position = Vector2.ZERO
+	cam.make_current()
+	cam.reset_smoothing()
+	await get_tree().process_frame
+	for veil: Whiteout in [Whiteout.new(), PowderSmoke.new()]:
+		add_child(auto_free(veil))
+		veil.set_physics_process(false)
+		veil.material = ShaderMaterial.new()
+		for at: Vector2 in [Vector2(500, 900), Vector2(-500, -900)]:
+			veil._ahead = Vector2.ZERO
+			veil.global_position = CameraView.center(cam)
+			e.global_position = at
+			var home := CameraView.rect(get_viewport())
+			var d := _short()
+			var f := FrenzyFreeze.begin(e, d, self, cam)
+			assert_object(f).is_not_null()
+			var s: Vector2 = (veil as PowderSmoke)._size if veil is PowderSmoke else veil._quad_half()
+			var quad := Rect2(veil.global_position - s, s * 2.0)
+			assert_bool(quad.encloses(home)).is_true()
+			assert_bool(quad.encloses(Rect2(home.position + at * d.freeze_pan, home.size))).is_true()
+			f.finish()
+			await get_tree().process_frame
+
+
 ## 타는데 불길이 안 선 칸 수.
 func _unlit(fire: GrassFire) -> int:
 	var n := 0
