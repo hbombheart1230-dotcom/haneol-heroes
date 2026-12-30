@@ -13,10 +13,13 @@ const WALK := 60.0
 ## 표시 자리들. 첫 자리 = 예고 자리, 둘째 = 앞자리 (있으면).
 static func spots(a: EnemyAttack, d: BossMarkData, p: Player, sp: EnemySpawner) -> Array[Vector2]:
 	var out: Array[Vector2] = [a.target_point]
-	if p == null or not is_instance_valid(p) or p.velocity.length() < WALK or not (d.ahead_share >= 1.0 or FightRng.f() < d.ahead_share):
+	if p == null or not is_instance_valid(p):
+		return out
+	var go := p.velocity if p.is_dashing() else p.walk_velocity()  # 제 걸음만 (velocity에는 구루시마 조류·끌림이 섞여, 서 있어도 가는 것으로 보인다)
+	if go.length() < WALK or not (d.ahead_share >= 1.0 or FightRng.f() < d.ahead_share):
 		return out
 	var far := maxf(d.spread, a.data.radius + d.radius + GAP)
-	var at := a.target_point + p.velocity.normalized() * far
+	var at := a.target_point + go.normalized() * far
 	if sp == null or sp.bounded(at).distance_to(at) <= 2.0:
 		out.append(at)
 	return out

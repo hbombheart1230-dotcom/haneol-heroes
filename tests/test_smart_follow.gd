@@ -198,7 +198,7 @@ func test_cannon_marks_by_mode() -> void:
 		assert_float(c.windup).is_equal(raw.windup)
 
 
-func _cannon(vel: Vector2, arena := Rect2()) -> Array:
+func _cannon(vel: Vector2, arena := Rect2(), drift := Vector2.ZERO) -> Array:
 	var sp: EnemySpawner = auto_free(EnemySpawner.new())
 	sp.enemy_scene = ENEMY_SCENE
 	sp.target = player
@@ -209,7 +209,8 @@ func _cannon(vel: Vector2, arena := Rect2()) -> Array:
 	var e: Enemy = sp.spawn_at(_kit("myeongnyang_kurushima", 2), Vector2.ZERO)
 	e.set_physics_process(false)
 	e.difficulty_mode = 2
-	player.velocity = vel
+	player._walk_vel = vel
+	player.velocity = vel + drift
 	var a := e.attack
 	a._end_windup()
 	a.state = EnemyAttack.State.READY
@@ -227,6 +228,7 @@ func test_two_shots_leave_a_way_between() -> void:
 	var a: EnemyAttack = got[0]
 	var marks: Array = got[1]
 	assert_int(marks.size()).is_equal(2)
+	marks.sort_custom(func(x: BossMark, y: BossMark) -> bool: return x.global_position.distance_to(a.target_point) < y.global_position.distance_to(a.target_point))
 	assert_vector((marks[0] as BossMark).global_position).is_equal_approx(a.target_point, Vector2.ONE)
 	assert_float((marks[1] as BossMark).global_position.x).is_greater(a.target_point.x + 300.0)
 	var free := 0
@@ -239,6 +241,7 @@ func test_two_shots_leave_a_way_between() -> void:
 
 func test_no_second_shot_when_still_or_at_the_edge() -> void:
 	assert_int((_cannon(Vector2.ZERO)[1] as Array).size()).is_equal(1)
+	assert_int((_cannon(Vector2.ZERO, Rect2(), Vector2(70, 0))[1] as Array).size()).is_equal(1)  # 조류에 떠밀리는 것은 가는 것이 아니다
 	assert_int((_cannon(Vector2(300, 0), Rect2(-600, -600, 800, 1200))[1] as Array).size()).is_equal(1)  # 오른쪽 벽이 200px 앞
 
 
