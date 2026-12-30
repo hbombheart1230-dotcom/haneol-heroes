@@ -322,3 +322,17 @@ func test_the_joining_sparkle_stays_small() -> void:
 	assert_float(v.count * v.size.y * v.size.y * (s.max_stars + 1)).is_less(720.0 * 1280.0 * 0.03)
 	assert_array([v.level_count, v.level_size]).is_equal([0.0, 0.0])  # 완성에서도 그대로
 	assert_float(v.color.b).is_less(0.7)  # 순백이 아니라 연노랑
+
+
+## 39: 완성의 다시 긋는 줄은 처음 줄보다 세다. 적의 급을 가리지 않는다 (대장만 더 받는 숨은 몫이 아니다).
+func test_the_second_drawing_hits_harder_for_everyone() -> void:
+	var r := _finish(&"", [[Vector2(40, -40), BOSS]])
+	var s: ConstellationSkill = r.s
+	assert_float(s.redraw_ratio).is_greater(1.0)
+	var boss: Enemy = r.foes[0]
+	assert_float(StarForms.line_k(s, boss)).is_equal(1.0)
+	s.link(ctx, PTS[1], PTS[2], {})
+	var first := int(boss.get_meta(&"raw"))
+	s.link(ctx, PTS[1], PTS[2], {}, null, s.redraw_ratio)
+	assert_int(first).is_greater(0)
+	assert_int(int(boss.get_meta(&"raw")) - first).is_equal(roundi(s.damage * s.redraw_ratio))

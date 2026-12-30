@@ -57,6 +57,7 @@ extends SkillDef
 ## 큰 변형 "거듭 별자리" (v4): 다 그은 뒤 처음부터 이만큼 더 긋는다 (선 피해만 다시, 별비·큰 별은 한 번). redraw_k = 다시 그을 때 별 사이 시간 배.
 @export var redraws: int = 0
 @export var redraw_k: float = 0.35
+@export var redraw_ratio: float = 3.0  ## 다시 긋는 줄의 한 타 (damage의 배, 모든 적 똑같이): 완성의 보이는 추가 타
 ## 변형 (32, StarForms): 0보다 크면 거듭 긋는 대신 별이 한꺼번에 터짐 / 별빛이 가장 센 적에게 모임. 피해 = damage × 이 비율.
 @export var pop_ratio: float = 0.0
 @export var gather_ratio: float = 0.0
@@ -248,10 +249,10 @@ func _is_full(charge: float) -> bool:
 
 ## 별 하나를 찍고 앞 별과 잇는다: 그 선에 닿은 적 (별마다 처음 맞는 적만) + 별 터짐. 맞은 수.
 ## rake가 있으면 선에 닿은 적은 twinkle_hits타로 (피해 나눔, 멈춤은 별자리가 다 끝난 뒤 한 번).
-func link(ctx: SkillContext, prev: Vector2, p: Vector2, struck: Dictionary, rake: WaveRake = null) -> int:
-	var hits := 0; var done := StarForms.finished(self); var from := ctx.player.global_position
-	var pl := WaveRake.plan(damage, twinkle_hits, twinkle_last_weight, 0.0, 0.0) if rake else []
-	var each := PackedInt32Array([maxi(roundi(damage / float(maxi(twinkle_hits, 1))), 1)])  # 거듭 반짝임 한 타 = 별빛 한 타 몫
+func link(ctx: SkillContext, prev: Vector2, p: Vector2, struck: Dictionary, rake: WaveRake = null, k := 1.0) -> int:
+	var dmg := roundi(damage * k); var hits := 0; var done := StarForms.finished(self); var from := ctx.player.global_position
+	var pl := WaveRake.plan(dmg, twinkle_hits, twinkle_last_weight, 0.0, 0.0) if rake else []
+	var each := PackedInt32Array([maxi(roundi(dmg / float(maxi(twinkle_hits, 1))), 1)])  # 거듭 반짝임 한 타 = 별빛 한 타 몫
 	for i in more_twinkles if rake and link_light else 0:
 		rake.schedule_fx(more_gap * (i + 1), func() -> void: link_light.on_link(prev, p, vfx_level, StarForms.link_k(self), from, done))
 	ctx.blow_flight = p - prev  # 별 줄이 그어지는 쪽 (끝나면 지움)
@@ -264,7 +265,7 @@ func link(ctx: SkillContext, prev: Vector2, p: Vector2, struck: Dictionary, rake
 			for i in more_twinkles:
 				rake.schedule(en, more_gap * (i + 1), StarForms.line_share(self, en, each), PackedFloat32Array([0.0]), (p - prev).normalized())
 			hits += 1
-		elif ctx.hit(en, roundi(damage * StarForms.line_k(self, en))):
+		elif ctx.hit(en, roundi(dmg * StarForms.line_k(self, en))):
 			struck[en.get_instance_id()] = true
 			hits += 1
 	ctx.blow_flight = Vector2.ZERO
@@ -361,7 +362,7 @@ class StarChainRun extends SkillRun:
 				break
 			if not is_instance_valid(rake):  # 타 나눔 노드가 먼저 풀렸다 (구역 넘기·적 정리): 남은 별은 바로 친다
 				rake = null
-			hits += skill.link(ctx, prev, pts[next], struck, rake)
+			hits += skill.link(ctx, prev, pts[next], struck, rake, skill.redraw_ratio if again > 0 else 1.0)
 			if shower and again == 0:
 				shower.add_star(pts[next], next)
 				if full and next == pts.size() - 1:
