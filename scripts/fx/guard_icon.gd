@@ -90,8 +90,9 @@ static func head_top(e: Enemy, d: GuardIconData) -> float:
 	var s := e.sprite
 	if s and s.sprite_frames and s.sprite_frames.has_animation(s.animation):
 		var tex := s.sprite_frames.get_frame_texture(s.animation, s.frame) if FallPose.cells(e).is_empty() else FallPose.standing(e)
+		var top := FallPose.squash(e).y  # 닿을 때 눌림은 키에 안 넣는다 (보통 1)
 		if tex:
-			return s.position.y - tex.get_height() / float(e.get_meta(EnemySprite.ROOM, 1.0)) * 0.5 * absf(s.scale.y) * d.head_trim
+			return (s.position.y - tex.get_height() / float(e.get_meta(EnemySprite.ROOM, 1.0)) * 0.5 * absf(s.scale.y) * d.head_trim) / top
 	return -e.body_radius * EnemySprite.look(e) * 3.0
 
 

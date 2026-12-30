@@ -132,9 +132,22 @@ func test_head_height_stays() -> void:
 	var g := GuardIconData.get_default()
 	var tall := GuardIcon.head_top(e, g)
 	EnemyHits.knock_down(e, true)
-	while e.reaction.lift_share() + 0.2 > e.reaction.down_progress():  # 눌림이 끝난 뒤
+	while e.reaction.is_down():
 		_step(e)
-	assert_float(GuardIcon.head_top(e, g)).is_equal_approx(tall, 1.0)
+		if e.reaction.down_progress() > e.reaction.lift_share():  # 떠 있는 동안은 뜬 만큼 높다, 닿은 뒤로는 눌림까지 같음
+			assert_float(GuardIcon.head_top(e, g)).is_equal_approx(tall, 1.5)
+
+
+## 누운 몸을 쳐도 벌떡 서지 않는다 (개별 멈춤 동안은 자세만 다시 놓으므로 맞는 동작이 걸리면 그대로 보였다).
+func test_hit_while_lying_keeps_lying() -> void:
+	var e := _spawn(HEAVY)
+	EnemyHits.knock_down(e, true)
+	while e.reaction.down_progress() < 0.5:
+		_step(e)
+	EnemySprite.start_hit(e)
+	EnemySprite.pose(e, 0.0)
+	assert_str(String(e.sprite.animation)).starts_with("death_")
+	assert_int(e.sprite.frame).is_equal(4)
 
 
 ## 표에 없는 적은 예전 그대로 눕는다.

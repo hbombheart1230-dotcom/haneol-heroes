@@ -223,7 +223,7 @@ static func weapon_tip(e: Enemy, anim: String, dir: Vector2) -> Vector2:
 ## 맞는 동작을 첫 프레임부터 (개별 멈춤 동안은 이 프레임에 멈춘 채 떤다).
 static func start_hit(e: Enemy) -> void:
 	var sheet := e.data.sprite_sheet
-	if not sheet.has_anim("hit"):
+	if not sheet.has_anim("hit") or not FallPose.cells(e).is_empty():  # 누운 몸은 맞아도 벌떡 서지 않는다
 		return
 	var face := Vector2.DOWN
 	if e.target and is_instance_valid(e.target):
