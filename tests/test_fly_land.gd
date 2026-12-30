@@ -66,10 +66,14 @@ func test_the_3d_body_follows_the_flight() -> void:
 		if not e.launch.active():
 			break
 		EnemySprite3D.sync(e, "fly", Vector2.DOWN, false)
+		if rig.body_anim() == "idle":
+			break
 		seen.append(rig._seek)
 	assert_int(seen.size()).is_greater(6)
-	assert_float(seen.max()).is_greater(0.3)
-	assert_float(seen[-1]).is_less(seen.max() - 0.1)
+	assert_float(seen.max()).is_greater(0.12)
+	assert_float(seen[-1]).is_less(seen.max() - 0.05)
+	assert_str(rig.body_anim()).is_equal("idle")  # 닿기 전에 선 자세로 섞기 시작
+	assert_bool(e.launch.active()).is_true()
 
 
 func _enemy(id: String) -> Enemy:

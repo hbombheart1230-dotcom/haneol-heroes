@@ -8,17 +8,34 @@ const DOWN := &"fly_down"  ## 닿은 때 (게임 초)
 const UP := &"fly_up"  ## 나는 동작 중
 
 
-## 나는 동작의 몫 0~1 (순수): out까지 다 펴지고, back부터 되감아 1에서 0.
+## 나는 동작의 몫 0~1 (순수): out까지 다 펴지고, back부터 점점 빠르게 되감아 1에서 0 (떨어지는 속도가 붙는다).
 static func cell(progress: float, out: float, back: float) -> float:
 	if progress < back:
 		return clampf(progress / maxf(out, 0.001), 0.0, 1.0)
-	return smoothstep(0.0, 1.0, clampf((1.0 - progress) / maxf(1.0 - back, 0.001), 0.0, 1.0))
+	var k := clampf((progress - back) / maxf(1.0 - back, 0.001), 0.0, 1.0)
+	return 1.0 - k * k
 
 
 ## 지금 보일 몫. 죽은 몸은 되감지 않는다 (서면서 사라지지 않게).
 static func share(e: Enemy, progress: float) -> float:
 	var d := AirJuggleData.get_default()
 	return progress if e.health == null or e.health.is_dead() else cell(progress, d.fly_out, d.fly_back)
+
+
+## 3D 몸: 나는 동작은 첫 자세부터 떠 있다 → 닿기 섞는 시간만큼 앞서 선 자세로 섞기 시작해, 닿는 때 발이 땅에 있다.
+static func drive(e: Enemy, rig: Node, clip: Dictionary) -> void:
+	var d := AirJuggleData.get_default()
+	var a := AirJuggle.of(e)
+	var left: float = a.left() if a and a.active() and a.disabled else e.launch.left()
+	var p := EnemySprite._fly_progress(e)
+	var ahead: float = minf((rig.data as Live3DHeroData).blend_time, left / maxf(1.0 - p, 0.001) * 0.5)
+	var dead := e.health != null and e.health.is_dead()
+	if not dead and p > 0.0 and left <= ahead:
+		rig.play_body("idle", false, -1.0, 1.0)
+		return
+	if not dead:
+		p /= maxf(1.0 - ahead * (1.0 - p) / maxf(left, 0.001), 0.001)  # 되감기는 섞기 시작할 때 끝난다
+	rig.play_body(FlyCell.KEY, false, share(e, minf(p, 1.0)) * d.fly_open_3d * (float(clip["end"]) - float(clip.get("start", 0.0))), 0.0)
 
 
 ## 동작을 고를 때마다: 나는 동작이 끝난 순간을 적는다 (넘어짐·맞음으로 이어지면 그 동작이 제 몸짓을 한다).

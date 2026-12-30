@@ -55,6 +55,8 @@ const PATH := "res://data/combat/air_juggle.tres"
 ## 나는 동작: 날아간 몫이 fly_out이면 다 펴지고, fly_back부터 되감아 땅에 닿을 때 선다.
 @export var fly_out: float = 0.35
 @export var fly_back: float = 0.6
+## 3D 몸(중장 등)이 펴지는 몫: 다 펴면 그림이 솟아 전보다 훨씬 높이 난다.
+@export var fly_open_3d: float = 0.4
 ## 땅에 닿은 뒤 눌림 (모양, 초).
 @export var touch_squash: Vector2 = Vector2(1.14, 0.84)
 @export var touch_time: float = 0.13

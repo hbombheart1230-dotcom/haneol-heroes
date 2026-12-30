@@ -97,8 +97,12 @@ func active() -> bool:
 func progress() -> float:
 	if not active():
 		return 0.0
-	var left := (vy + sqrt(maxf(vy * vy + 2.0 * g * h, 0.0))) / maxf(g, 1.0)
-	return clampf(_air_t / maxf(_air_t + left, 0.0001), 0.0, 1.0)
+	return clampf(_air_t / maxf(_air_t + left(), 0.0001), 0.0, 1.0)
+
+
+## 지금 속도로 바닥까지 남은 초.
+func left() -> float:
+	return (vy + sqrt(maxf(vy * vy + 2.0 * g * h, 0.0))) / maxf(g, 1.0) if active() else 0.0
 
 
 ## 바로 내려놓는다 (죽음 등).
