@@ -1,5 +1,5 @@
 extends SceneTree
-## 초충도 역사 장면 나비 색 견주기 (12-16 "나비색도 다르게 너무 비슷해"): 실제 초충도 판 위에 사임당·풀벌레(기술 나비·방아깨비)·
+## 초충도 역사 장면 나비 색 견주기 (12-16 "나비색도 다르게 너무 비슷해"): 실제 초충도 판 위에 사임당·풀벌레(기술 나비)·
 ## 수박밭 적을 두고, 장면 나비 자리(크게, 적게)에 지금 그림 / 시험 그림들을 바꿔 끼워 한 장씩 찍는다.
 ## godot --path . --resolution 540x960 -s res://tools/shots/butterfly_board_shot.gd -- <출력 폴더> <시험 png>...
 
@@ -33,11 +33,11 @@ func _run() -> void:
 			e.set_physics_process(false)
 	var skill := (load("res://data/heroes/shin_saimdang.tres") as HeroData).kit.tap as CritterSkill
 	var crit := [[SummonCritter.Kind.BUTTERFLY, Vector2(-70, -60), 0.25], [SummonCritter.Kind.BUTTERFLY, Vector2(60, -100), 1.0],
-		[SummonCritter.Kind.GRASSHOPPER, Vector2(20, 40), 0.5]]
+		[SummonCritter.Kind.BUTTERFLY, Vector2(20, 40), 0.5]]
 	for c in crit:
 		var s := SummonCritter.new()
 		s.kind = c[0]
-		s.art = skill.butterfly_art if c[0] == SummonCritter.Kind.BUTTERFLY else skill.grasshopper_art
+		s.art = skill.butterfly_art
 		s.art_size = skill.critter_size
 		s.position = at + c[1]
 		main.add_child(s)
