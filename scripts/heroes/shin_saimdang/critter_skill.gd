@@ -1,6 +1,6 @@
 class_name CritterSkill
 extends SkillDef
-## 사임당 · 풀벌레 부르기(가칭): 초충도 속 나비·방아깨비를 불러 알아서 적을 공격. 한 마리가 bites번 물면 사라진다.
+## 사임당 · 풀벌레 부르기(가칭): 초충도 속 나비를 불러 알아서 적을 공격. 한 마리가 bites번 물면 사라진다.
 ## 사용자 2026-11-26 "사임당 풀벌레 너프해야되는데 초가 아니라 타격 횟수로": 끝을 시간이 아니라 무는 횟수로.
 
 const GROUP := &"hero_critters"
@@ -24,9 +24,8 @@ const REACH := 80.0       ## 완성의 한 입이 옆 적까지 무는 넓이의
 @export var damage: int = 8
 @export var hit_interval: float = 0.5
 @export var speed: float = 380.0
-## 그려 넣은 나비·방아깨비 그림 (B안, 비면 꽃잎 모양으로 그림)과 크기(px).
+## 그려 넣은 나비 그림 (방아깨비는 뺐다: 사용자 12-30 "시체같아". B안, 비면 꽃잎 모양으로 그림)과 크기(px).
 @export var butterfly_art: Texture2D
-@export var grasshopper_art: Texture2D
 @export var critter_size: float = 64.0
 @export_group("큰 변형 · 화접도")
 ## 소환 수에 더해지는 나비 수 (큰 변형).
@@ -198,8 +197,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	var on_two := CritterForms.start(self, ctx)
 	var crew: Array[SummonCritter] = []
 	for i in n:
-		var kind := SummonCritter.Kind.GRASSHOPPER if i % 2 == 1 and i < count else SummonCritter.Kind.BUTTERFLY
-		var c := make_critter(ctx, kind, grasshopper_art if kind == SummonCritter.Kind.GRASSHOPPER else butterfly_art, life,
+		var c := make_critter(ctx, SummonCritter.Kind.BUTTERFLY, butterfly_art, life,
 			extra_bites if extra_bites > 0 and i >= count else roundi((bites - long_cards * long_bites) * share))
 		if i < count:
 			c.pile_bites = roundi(bites * share)

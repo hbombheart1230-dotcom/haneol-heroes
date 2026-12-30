@@ -1,9 +1,9 @@
 class_name SummonCritter
 extends Node2D
 ## 내 편 소환물 (사임당 풀벌레): 가까운 적에게 날아가 닿으면 hit_interval초마다 피해. bites번 물면 사라진다 (lifetime은 물 적이 없을 때의 안전 상한).
-## 그림 속 생물처럼 먹선으로 그린다 (나비·방아깨비).
+## 그림 속 생물처럼 먹선으로 그린다 (나비).
 
-enum Kind { BUTTERFLY, GRASSHOPPER }
+enum Kind { BUTTERFLY }
 
 var ctx: SkillContext
 var kind: Kind = Kind.BUTTERFLY
