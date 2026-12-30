@@ -229,20 +229,22 @@ static func charge_stop(e: Enemy, end: Vector2) -> Vector2:
 	return end
 
 
-## 화살·조총 탄은 무기 끝(맞닿는 프레임의 활·총구)에서 나가고, 조총은 거기서 불꽃이 터진다 (T2).
+## 화살·조총 탄은 예고 줄 위에서 나고(판정, ShotLine 39) 그림은 무기 끝(맞닿는 프레임의 활·총구)에서 줄로 합류한다. 조총 불꽃은 총구에서 (T2).
 static func fire_arrow(e: Enemy) -> void:
 	var d := e.attack.data
 	var tip := EnemySprite.weapon_tip(e, String(d.anim), e.attack.aim_dir)
+	var hero := MetaRef.valid(e.target) as Player
 	for dir in SmartMoves.shot_dirs(e.attack):  # 부채 화살이면 마지막 발이 여러 발 (예고 줄도 같은 방향들)
 		var a := EnemyArrow.new()
 		a.direction = dir
-		a.setup(MetaRef.valid(e.target) as Player, tip, d)
+		a.setup(hero, e.global_position, d)
+		a.start_on_line(tip)
 		a.shooter = e
 		a.volley_key = VolleyBeat.key_for(e)
 		a.visual_scale = e.data.shot_scale if e.data else 1.0
 		a.streak = ShotTrailData.streak_of(e, d)
-		if d.stick_on_miss and MetaRef.valid(e.target) is Player:  # 쏠 때 영웅 자리에서 꽂힌다
-			a.stick_at = tip.distance_to((MetaRef.valid(e.target) as Player).global_position)
+		if d.stick_on_miss and hero:  # 쏠 때 영웅 자리에서 꽂힌다
+			a.stick_at = a.global_position.distance_to(hero.global_position)
 		e.get_parent().add_child(a)
 	if d.fire_vfx:
 		Feedback.vfx_burst(d.fire_vfx, tip, e.attack.aim_dir)

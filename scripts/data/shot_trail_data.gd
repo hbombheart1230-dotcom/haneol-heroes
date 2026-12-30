@@ -28,6 +28,11 @@ static var _cached: ShotTrailData
 @export var shadow_width: float = 14.0
 @export var shadow_color: Color = Color(0.05, 0.04, 0.06, 0.35)
 
+@export_group("예고 줄 위로 (39, ShotLine)")
+## 그림이 무기 끝에서 예고 줄로 합류하는 거리 (px, 영웅까지 거리의 절반을 넘지 않는다) · 바짝 붙은 영웅 앞에서 태어나는 여유 (px).
+@export var join_px: float = 100.0
+@export var start_margin: float = 8.0
+
 @export_group("원소 꼬리 (정예·중장의 화살, 33)")
 ## 전장 원소 (BossElementSet.element) → 색. 보라·붉은색 없음 (사임당 것·예고 것). 불·화약은 주황·재.
 @export var streak_tint: Dictionary[StringName, Color] = {}

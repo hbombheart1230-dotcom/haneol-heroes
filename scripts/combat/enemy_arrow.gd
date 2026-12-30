@@ -36,6 +36,9 @@ var low_from: float = 0.0
 const HIGH_PX := 120.0
 const SINK_SEC := 0.12
 var _up := 0.0  # 뜬 몫 0~1 (답 탄)
+## 그림만 줄에서 벗어난 만큼 (무기 끝 − 태어난 자리)과 줄에 합류하는 거리 (ShotLine). 판정은 늘 global_position.
+var _aside := Vector2.ZERO
+var _join := 0.0
 
 
 func setup(p_target: Player, origin: Vector2, data: EnemyAttackData) -> void:
@@ -51,6 +54,25 @@ func setup(p_target: Player, origin: Vector2, data: EnemyAttackData) -> void:
 	slow_time = data.hit_slow_time
 
 
+## 예고 줄 위에서 나게 (ShotLine): setup이 적의 자리에 둔 탄을 무기 끝 tip이 줄에 내린 자리로 옮기고, 그림은 tip에서 합류한다.
+## 끝까지 거리는 예고 줄 끝 그대로 (줄도 적의 자리부터 잰다).
+func start_on_line(tip: Vector2) -> void:
+	var from := global_position
+	var t := ShotTrailData.default()
+	var gap := ShotLine.gap(from, direction, target)
+	var reach := radius + player_radius
+	var ahead := ShotLine.ahead(from, direction, tip, gap, reach, t.start_margin)
+	global_position = from + direction * ahead
+	max_range = maxf(max_range - ahead, 1.0)
+	_aside = tip - global_position
+	_join = ShotLine.join(gap - ahead if gap < INF else 0.0, reach, t.join_px)
+
+
+## 지금 그림이 판정 자리에서 벗어난 만큼 (전장 좌표).
+func aside() -> Vector2:
+	return _aside * ShotLine.off(traveled, _join)
+
+
 func _ready() -> void:
 	rotation = direction.angle()
 	if ShotTrailData.default().enabled:  # 기술 효과에 묻히지 않게, 자취·그림자는 전장 층 (ShotTrailData)
@@ -63,6 +85,8 @@ func _ready() -> void:
 func step(delta: float) -> bool:
 	var move := direction * speed * delta
 	global_position += move
+	if traveled < _join:
+		queue_redraw()  # 그림이 줄로 합류하는 동안만
 	traveled += move.length()
 	var answer := has_meta(BossPilsalAnswer.SHOT)  # 답 탄은 제 방패·졸병에 막히지 않는다 (12-23: 되받을 것이 안 와서 아는 손도 39%)
 	var low := true
@@ -121,7 +145,7 @@ func _physics_process(delta: float) -> void:
 
 ## 그림 한 장 (쇠 화살촉·나무 대·양쪽 깃털·먹 꼬리, InkPaint.ARROW). 촉 끝이 옛 그림 끝(+20)과 비슷하게 오고 몸통은 뒤로 길다. 판정(radius)과는 별개로 겉모습만.
 func _draw() -> void:
-	var up := Vector2.UP.rotated(-rotation) * lift()
+	var up := Vector2.UP.rotated(-rotation) * lift() + aside().rotated(-rotation)
 	if up != Vector2.ZERO:
 		draw_set_transform(up)
 	if not is_equal_approx(visual_scale, 1.0):  # 탄 자리(그림 오른쪽 끝)를 기준으로 키운다
