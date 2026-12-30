@@ -34,7 +34,6 @@
 [ext_resource type="Resource" path="res://data/vfx/skill/shin_saimdang_critter_hit.tres" id="vs_critter_hit"]
 [ext_resource type="Resource" path="res://data/heroes/charge/shin_saimdang.tres" id="charge_marker"]
 [ext_resource type="Texture2D" path="res://assets/vfx/butterfly.png" id="art_butterfly"]
-[ext_resource type="Texture2D" path="res://assets/vfx/grasshopper.png" id="art_grasshopper"]
 [ext_resource type="Texture2D" path="res://assets/ui/portraits/shin_saimdang.png" id="portrait"]
 [ext_resource type="Texture2D" path="res://assets/ui/hero_cut/shin_saimdang.png" id="line_art"]
 [ext_resource type="Resource" path="res://data/heroes/levels/shin_saimdang_level_up.tres" id="lv_up"]
@@ -126,7 +125,6 @@ range_rings = false
 prey_hold = 3.0
 flutter_troop_k = 2.38
 butterfly_art = ExtResource("art_butterfly")
-grasshopper_art = ExtResource("art_grasshopper")
 critter_size = 84.0
 bites = 4
 damage = 5

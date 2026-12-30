@@ -13,8 +13,7 @@ static func flap(c: SummonCritter) -> float:
 
 
 static func pose(c: SummonCritter) -> Vector2:
-	var f := absf(flap(c))
-	return Vector2(0.55 + 0.45 * f, 1.0) if c.kind == SummonCritter.Kind.BUTTERFLY else Vector2(1.0, 0.85 + 0.15 * f)
+	return Vector2(0.55 + 0.45 * absf(flap(c)), 1.0)
 
 
 static func size(c: SummonCritter) -> float:

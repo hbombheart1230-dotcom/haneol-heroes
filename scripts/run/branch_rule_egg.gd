@@ -130,14 +130,13 @@ func _hatch(g: Dictionary, tree: SceneTree) -> void:
 		var c := SummonCritter.new()
 		c.ctx = ctx
 		c.owner_node = ctx.player
-		c.kind = SummonCritter.Kind.GRASSHOPPER
 		c.lifetime = float(v(&"life"))
 		c.bites = int(v(&"bites"))
 		c.damage = tpl.damage
 		c.hit_interval = tpl.hit_interval
 		c.speed = tpl.speed
 		c.color = tpl.fx_color
-		c.art = tpl.grasshopper_art
+		c.art = tpl.butterfly_art
 		c.art_size = tpl.critter_size * size_mult
 		c.touch_radius = tpl.touch_radius
 		c.bite_scale = tpl.bite_scale
