@@ -105,7 +105,7 @@ func lunge_u(q: float) -> float:
 func _gathered(i: int, way: PackedVector2Array) -> PackedVector2Array:
 	var q := gather_q()
 	var m := smoothstep(0.0, braid.merge_at, q)
-	var from := 0.45 * clampf((_t - hit_at) / maxf(braid.bite_stay + braid.split, 0.001), 0.0, 1.0)
+	var from := 0.45 * clampf((art_t() - hit_at) / maxf(braid.bite_stay + braid.split, 0.001), 0.0, 1.0)
 	var loose := swing() * (1.0 - smoothstep(0.45, 0.95, q))
 	for k in way.size():
 		var v := float(k) / (way.size() - 1)
@@ -129,10 +129,6 @@ func layer_z(t: float) -> int:
 func _process(delta: float) -> void:
 	super(delta)
 	z_index = layer_z(_t)  # 12-28: 영웅 둘레를 도는 첫 동안은 바닥 위·사람 밑 (몸을 덮지 않게), 앞으로 빠져나가면 기술 층
-	if material is ShaderMaterial:  # 비늘을 되짚어 놓아 그림 가로 자리로는 꼬리를 모른다: 마름 대신 꼬리를 실제로 걷는다
-		var split := braid.burst_time - braid.burst_hold if burst_px > 0.0 else braid.split
-		(material as ShaderMaterial).set_shader_parameter("erode", clampf((_t - life() + split) / maxf(split, 0.001), 0.0, 1.0))  # 끝은 머리와 목이 같이 갈라진다
-		(material as ShaderMaterial).set_shader_parameter("tail_dry", 0.0)
 
 
 ## i째 머리가 지금 적 위에 있는가 (무는 순간 앞뒤만).
@@ -140,10 +136,6 @@ func over(i: int, t: float) -> bool:
 	if not line.is_empty():
 		return t >= hit_at - braid.bite_over.x and t < hit_at + braid.bite_over.y
 	return t >= show_at(i) - braid.over_before and t < show_at(i) + braid.over_after
-
-
-func _col() -> Color:
-	return data.tint
 
 
 ## 마리마다 색표를 셰이더에 (가닥 1~3; 첫째는 그림 그대로). 재질을 못 얻으면 (붓 그림 끔) 색은 그대로.
@@ -179,10 +171,18 @@ func last_biter(beats: int) -> int:
 	return best
 
 
-func life() -> float:
+func bite_t() -> float:
+	return last_bite() if line.is_empty() else hit_at
+
+
+func art_life() -> float:
 	if not line.is_empty():
 		return hit_at + braid.bite_stay + braid.split
 	return last_bite() + (braid.burst_time if burst_px > 0.0 else braid.gone) + tail_wait
+
+
+func scatter_end() -> float:
+	return life()
 
 
 func last_bite() -> float:
@@ -225,7 +225,7 @@ func strand_p(i: int, t: float) -> float:
 
 ## 꼬리의 때: 모인 뒤에는 더 안 걷히고, 무는 용은 모이라는 말이 올 때까지(tail_wait) 걷기를 미룬다 (한 틀 당겨졌다 되돌아오지 않게).
 func tail_t() -> float:
-	return minf(_t, last_bite() if not line.is_empty() else maxf(last_bite(), _t - tail_wait))
+	return minf(_t, last_bite() if not line.is_empty() else maxf(last_bite(), art_t() - tail_wait))
 
 
 ## t초에 i째 꼬리가 있는 길 (머리 h). 꼬리는 모두 한 자리에서 같이 따라오고, 문 뒤 빨리 걷히되 목은 남는다.
@@ -292,7 +292,7 @@ func point(p: float) -> Vector2:
 
 
 func _draw() -> void:
-	var col := _col()
+	var col := data.tint
 	var pts := PackedVector2Array()
 	var uvs := PackedVector2Array()
 	var cols := PackedColorArray()
@@ -353,7 +353,7 @@ func _heads(on: Node2D, up: bool) -> void:
 	for k in n:
 		var i := k if line.is_empty() else n - 1 - k  # 모일 때는 앞장선 머리 하나가 맨 위에 남는다
 		if over(i, _t) == up:
-			_head(on, i, _col())
+			_head(on, i, data.tint)
 
 
 ## i째 머리가 보는 쪽(라디안): 가는 동안은 길의 방향, 물 때는 모두의 앞에서 부채처럼 벌어진 쪽 (바깥 머리는 바깥, 안쪽은 안쪽).

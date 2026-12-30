@@ -1,7 +1,7 @@
 class_name TellSound
 extends RefCounted
 ## 예고 소리의 세기를 친 적의 급으로 (소리 점검 12-24): 졸병·정예·대장이 같은 예고음을 같은 크기로 내서 대장의 큰 수가 떼 속에 묻혔다.
-## 소리 종류(예고음 하나 규칙·지옥의 종류별 소리)는 그대로 — 급이 높을수록 크고 낮게, 떼 소리에 밀리지 않게만.
+## 소리 종류(예고음 하나 규칙, 지옥은 공격에 따로 정한 것만)는 그대로 — 급이 높을수록 크고 낮게, 떼 소리에 밀리지 않게만.
 ## 대장의 큰 한 방(BigHit)은 떼 소리도 잠깐 낮춘다. 값은 TellShowData.
 
 enum Rank { TROOP, ELITE, BOSS }
@@ -21,7 +21,7 @@ static func strike(e: Enemy, d: EnemyAttackData) -> void:
 	var r := rank(e)
 	var kind := EnemyActions.sfx_for(d, false)
 	if r == Rank.TROOP:
-		EnemyActions.play_sfx(d, false, e != null and e.formation != null)
+		EnemyActions.play_sfx(d, e != null and e.formation != null)
 	elif Feedback.instance and kind != &"":
 		var s := TellShowData.get_default()
 		var boss := r == Rank.BOSS

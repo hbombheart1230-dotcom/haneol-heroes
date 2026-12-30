@@ -29,7 +29,7 @@ static func draw(e: Enemy) -> void:
 		var air := AirLook.shadow(e)  # 뜬 몸: 그림자는 땅에 남아 작고 옅게
 		if RisingRockFx.raised(e) > 0.0:
 			air.y *= 0.2  # 바위에 올라선 몸: 그림자가 받치는 바위를 시커멓게 덮었다 (33)
-		Ink.weight_shadow(e, Vector2(0, r * 0.7 + FixedGiant.sink(e)), rr * feel.enemy_shadow_scale * (feel.boss_shadow_scale if boss else 1.0) * air.x * JumpLook.shadow(e.air_k).x,
+		Ink.weight_shadow(e, Vector2(0, r * 0.7 + FixedGiant.sink(e) - GwSlabRide.surface(e)), rr * feel.enemy_shadow_scale * (feel.boss_shadow_scale if boss else 1.0) * air.x * JumpLook.shadow(e.air_k).x,
 			JumpLook.ink(e, minf(lerpf(feel.enemy_shadow_alpha, feel.enemy_shadow_alpha_big, big) * (feel.boss_shadow_alpha if boss else 1.0), 0.9)) * air.y, Transform2D.IDENTITY, boss)
 	if e.sprite:
 		return  # 몸은 구워진 스프라이트가 그린다

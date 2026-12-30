@@ -24,6 +24,9 @@ static var _front := Vector2.ZERO
 static var _dealt := -INF
 static var _dealt_ids: Array = []
 static var _half := Vector2.INF
+## 벌어지는 쪽을 몸마다 새로 세는 간격 (초, 0 = 걸음마다).
+static var part_every := 0.2
+const PART_META := &"part_cache"
 
 
 static func reset() -> void:
@@ -143,7 +146,7 @@ static func _deal(hero: Node2D, d: CommanderSpacingData) -> void:
 	var a := row_angles(near.size(), boss, d.front_deg, side)
 	var b := row_angles(far.size(), boss or near.size() % 2 == 1, d.back_deg, lean)
 	for i in near.size():
-		_slots[near[i].get_instance_id()] = [deg_to_rad(a[i]), ring]
+		_slots[near[i].get_instance_id()] = [deg_to_rad(a[i]), RiderStance.ring(near[i], ring)]
 	for i in far.size():
 		_slots[far[i].get_instance_id()] = [deg_to_rad(b[i]), back_dist(far[i], ring)]
 
@@ -211,8 +214,9 @@ static func walk(e: Enemy, p: Player, speed: float) -> Vector2:
 		return BossRanks.walk(e, p, rank, speed)
 	var s: Array = _slots[e.get_instance_id()]
 	var ph := FightSense.now() * d.sway_speed + float(e._seed_id() % 7)
-	var dir := _front.rotated(float(s[0]) + deg_to_rad(d.sway_deg) * sin(ph))
-	var at := fit(dir * (float(s[1]) + d.sway_px * cos(ph * 0.7)), _half, d.view_pad)
+	var sway := 0.0 if e.data.stance else 1.0  # 기마는 선 자리에서 흔들리지 않는다 (37)
+	var dir := _front.rotated(float(s[0]) + deg_to_rad(d.sway_deg) * sin(ph) * sway)
+	var at := fit(dir * (float(s[1]) + d.sway_px * cos(ph * 0.7) * sway), _half, d.view_pad)
 	for i in (members.size() if led else 0):  # 대장이 움직여 자리를 덮으면 그 곁으로 비킨 자리
 		var o := members[i]
 		if is_instance_valid(o) and o != e and o.data.is_boss:
@@ -309,6 +313,19 @@ static func settle(e: Enemy) -> Vector2:
 
 ## 다른 적장에게서 벌어지는 쪽 (겹칠수록 셈, 겹치지 않으면 ZERO).
 static func parting(e: Enemy) -> Vector2:
+	if part_every <= 0.0:
+		return _parting_now(e)
+	var now := FightSense.now()
+	var c: Array = e.get_meta(PART_META, [])  # [시각, roster, 값] — 몸마다 엇갈려 (id) 0.2초에 한 번만 새로 셈
+	if c.size() == 3 and c[1] == EnemySteer.roster and now >= float(c[0]) and now - float(c[0]) < part_every:
+		return c[2]
+	var v := _parting_now(e)
+	e.set_meta(PART_META, [now - part_every * 0.25 * float(e._seed_id() % 4), EnemySteer.roster, v])
+	return v
+
+
+## 새로 센 벌어지는 쪽 (겹침이 풀리는 데 0.2초는 걸리므로 몸마다 그 사이는 앞 값; 몸이 나오거나 사라지면 roster가 올라 바로 새로).
+static func _parting_now(e: Enemy) -> Vector2:
 	if BossRanks.on(members):
 		return BossRanks.parting(e) * CommanderSpacing.data().part_push
 	return NearBodies.oval_push(e) * CommanderSpacing.data().part_push

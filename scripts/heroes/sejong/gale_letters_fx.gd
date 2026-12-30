@@ -1,10 +1,9 @@
 class_name GaleLettersFx
 extends Node2D
-## 정음진 쓸어버리기 '흩날리는 글자' (32): 큰 글자 여덟이 바람에 날리듯 휘며 바깥으로 쓸려 나가고, 저마다 긴 붓 꼬리를 끈다.
-## 지나가는 끝에 닿은 적은 한 번씩 맞고 졸병은 바깥으로 밀린다. 몸 아래 층, 그리기 둘 (꼬리 한 그물, 글자 한 묶음).
+## 정음진 쓸어버리기 '흩날리는 글자' (32): 큰 글자 여덟이 바람에 날리듯 휘며 바깥으로 쓸려 나간다 (잎처럼 보이던 붓 꼬리는 37에서 뺌).
+## 지나가는 끝에 닿은 적은 한 번씩 맞고 졸병은 바깥으로 밀린다. 몸 아래 층, 그리기 하나 (글자 한 묶음).
 
 const NEAR := 60.0  ## 떠나는 자리 (가운데에서 px)
-const STEPS := 26
 
 var ctx: SkillContext
 var look: SjLetterData
@@ -14,7 +13,6 @@ var hits := 0
 var _t := 0.0
 var _turn := 0.0
 var _done := {}
-var _mat: ShaderMaterial
 var _band: SjBand
 
 
@@ -43,28 +41,15 @@ static func head(k: float) -> float:
 
 func _ready() -> void:
 	_turn = VfxRng.f() * TAU
-	var ways: Array[PackedVector2Array] = []
-	for i in d.gale_letters.length():
-		var w := PackedVector2Array()
-		for j in STEPS + 1:
-			w.append(at_path(i, float(j) / STEPS, _turn, d))
-		ways.append(w)
-	_mat = SjBrushMesh.material({"kind": 1, "thick": d.gale_tail, "fly": d.gale_time})
-	var m := MeshInstance2D.new()
-	m.mesh = SjBrushMesh.ribbons(ways)
-	m.material = _mat
-	add_child(m)
 	if look:
 		_band = SjBand.make(self, look, d.gale_letters, d.gale_px, 0.0, 0.08, 1.0)
+		(_band.material as ShaderMaterial).set_shader_parameter("slender", 1.0)  # 글자 꼴 그대로 가늘게 마른다
 
 
 func _physics_process(delta: float) -> void:
 	_t += delta
 	var h := head(_t / d.gale_time)
-	_mat.set_shader_parameter("age", _t)
 	var gone := clampf((_t - d.gale_time + 0.1) / d.gale_dry, 0.0, 1.0)
-	_mat.set_shader_parameter("heat", 0.5 * (1.0 - h))
-	_mat.set_shader_parameter("gone", gone)
 	if _band:
 		var pts := PackedVector2Array()
 		var rot := PackedFloat32Array()

@@ -102,6 +102,9 @@ func relocate(e: Enemy, around: Vector2, rise: float) -> void:
 	var sp := e.get_parent() as EnemySpawner
 	if sp == null:
 		return
+	if ShieldBand.bound(e):  # 옮겨진 사람을 방패 무리가 기다리며 줄째 끌려가지 않게 (12-29 검토)
+		ShieldBand.gone(e)
+		e.set_meta(ShieldMarch.REST, EnemyAttack.now_sec() + ShieldMarch.DATA.rest)
 	var dmin := 260.0
 	var dmax := 420.0
 	if sp.waves and sp.waves.data:

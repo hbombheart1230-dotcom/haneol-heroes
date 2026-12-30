@@ -35,11 +35,9 @@ const RINGED := &"tell_ringed"
 @export_group("가: 몸짓 손질 (가일 때만, 2026-12-02 몸짓 읽기 목록)")
 ## ① 가일 때 앞질러 겨누기 끔 (가벼운 잡몹이 영웅 앞 150px를 치면 바닥 원 없이는 못 읽는다).
 @export var no_lead_aim: bool = true
-## ② 공격 종류별 예고 소리 (공격에 따로 정한 windup_sfx가 없을 때만, 지금 있는 소리만): Kind 번호 → sfx 이름.
-## (EnemyAttackData.Kind 번호) 0 SLAM 북(땅 내리침), 1 SHOOT 활, 2 SHOCKWAVE 징(넓게 퍼짐), 3 CONE 칼 휘두름, 4 CHARGE 무거운 발,
-## 5 PULL 편경(줄), 6 THRUST 창.
-## 새 예고 소리 7개 (2026-12-02 사용자 OK, build/plan/tell_sfx: 국악기 가공·직접 합성, 북잡이 박자·영웅 소리와 겹치지 않게).
-@export var kind_sfx: Dictionary = {0: &"tell_slam", 1: &"tell_shoot", 2: &"tell_shockwave", 3: &"tell_cone", 4: &"tell_charge", 5: &"tell_pull", 6: &"tell_thrust"}
+## ② 공격 종류별 예고 소리: Kind 번호 → sfx 이름. 비어 있으면 지옥에서 치기 전 소리가 없다 (사용자 37 "예고 소리 빼" — 몸짓·번쩍·표시만).
+## 공격에 따로 정한 windup_sfx(총 장전 등)는 그대로 난다 (EnemyActions.windup_sound).
+@export var kind_sfx: Dictionary = {}
 ## 예고 소리의 급 (TellSound, 소리 점검 12-24): 정예·중장, 대장이 낼 때 더할 dB와 높낮이. 대장 큰 한 방은 떼 소리를 boss_focus_db만큼 boss_focus_time초 낮춘다.
 @export var elite_db: float = 9.0
 @export var elite_pitch: float = 0.92
@@ -111,7 +109,7 @@ func shake_px_for(level: int, base: float) -> float:
 	return maxf(shake_px, base) if no_floor(level) and base > 0.0 else base
 
 
-## ② 예고 소리 (가이고 공격에 따로 정한 소리가 없을 때만 종류별 — 비스듬한 띠는 칼 휘두름, 아니면 빈 이름 = 지금 규칙).
+## ② 예고 소리 (가이고 공격에 따로 정한 소리가 없을 때만 종류별 — 비스듬한 띠는 칼 휘두름, 아니면 빈 이름).
 func windup_sfx_for(d: EnemyAttackData, level: int) -> StringName:
 	if not no_floor(level) or d == null or d.windup_sfx != &"":
 		return &""

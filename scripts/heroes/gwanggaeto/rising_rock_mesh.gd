@@ -140,7 +140,7 @@ class Buf:
 			v.append(Vector3(p.x, s.base, 0.0))
 			uv.append(Vector2(p.x, s.base))
 			c0.append_array([0.0, light])
-			col.append(Color(s.start, s.high / BrokenGroundFx.TOP, 1.0, clampf((s.base - p.y) / s.high, 0.0, 1.0)))
+			col.append(Color(s.start, s.high / RisingRockSlab.TOP, 1.0, clampf((s.base - p.y) / s.high, 0.0, 1.0)))
 		for i in Geometry2D.triangulate_polygon(face):
 			idx.append(at + i)
 
@@ -156,7 +156,7 @@ class Buf:
 				v.append(Vector3(p.x, s.base, 0.0))
 				uv.append(Vector2(p.x, s.base))
 				c0.append_array([w, light])
-				col.append(Color(s.start, s.high / BrokenGroundFx.TOP, 1.0, clampf((s.base - p.y) / s.high, 0.0, 1.0)))
+				col.append(Color(s.start, s.high / RisingRockSlab.TOP, 1.0, clampf((s.base - p.y) / s.high, 0.0, 1.0)))
 
 
 ## COLOR = (솟는 때, 높이 / TOP, 1, 들리는 몫), UV = 땅에서의 px, CUSTOM0 = (획의 가로, 밝기).

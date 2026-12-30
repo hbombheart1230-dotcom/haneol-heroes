@@ -89,7 +89,7 @@ static func charge_speed(e: Enemy) -> float:
 	var t := float(c[2])
 	if float(c[3]) > 0.0:  # 고르게 달리고 끝에서 미끄러짐
 		return float(c[3]) * (1.0 if e.charge_run != null else 0.5)
-	var u := clampf((e._charge_tw.get_total_elapsed_time() + e.get_physics_process_delta_time() * 0.5) / t, 0.0, 1.0)
+	var u := clampf((e._charge_tw.get_total_elapsed_time() + EnemySpriteFrame.dt_of(e) * 0.5) / t, 0.0, 1.0)
 	return ease_out_speed(Vector2(c[0]).distance_to(c[1]), t, u)
 
 

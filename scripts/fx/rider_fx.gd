@@ -22,6 +22,7 @@ var _base := Vector2.ZERO
 var _way := Vector2.DOWN
 var _phase := 0.0
 var _still := 0.0
+var _dug := 0.0  # 예고에서 마지막으로 본 긁기
 var _lead := 1.0  # 먼저 닿는 쪽
 
 
@@ -87,6 +88,17 @@ func riding(a: EnemyAttack) -> bool:
 	return run != Run.NONE and a.state == EnemyAttack.State.RECOVER and (run == Run.GOING or after <= data.brake or move == a.data)
 
 
+## 돌진 예고에 앞발이 긁어 당기는 틀마다 그 발밑의 땅이 뒤로 튄다 (RiderPose.paw, 있는 발굽 먼지 하나).
+func _dig() -> void:
+	var a := enemy.attack
+	var rush := a != null and a.data != null and a.state == EnemyAttack.State.WINDUP and a.data.kind == EnemyAttackData.Kind.CHARGE
+	var now := RiderPose.paw(data, a.windup_ratio()) if rush else 0.0
+	if rush and _dug >= 0.6 and now < 0.6 and _ready_wake():
+		_still = 0.0
+		_kick(a.aim_dir, data.hoof_at.x, _lead, 0, 0.0)
+	_dug = now
+
+
 ## 달리는 몸을 지켜본다: 트윈이 제 끝까지 가면 선 것, 누가 끊었으면 (맞아 멈춤·기절·죽음·다른 공격) 끊긴 것.
 ## 공격 칸(attack.data)은 안 본다: 협공(FoePairs)은 맞은 틱에 원래 공격으로 되돌리지만 몸은 아직 미끄러진다.
 func _watch(delta: float) -> void:
@@ -138,6 +150,7 @@ func _ready_wake() -> bool:
 
 func _physics_process(delta: float) -> void:
 	_watch(delta)
+	_dig()
 	var rig := EnemySprite3D.rig_of(enemy)
 	if rig == null or not is_instance_valid(rig):
 		return

@@ -48,6 +48,13 @@ var sprite_dir := -1
 var sprite_name: StringName = &""
 ## 구워진 스프라이트 (data.sprite_sheet가 있을 때).
 var sprite: AnimatedSprite2D
+## 생각 다시 안 하기 (EnemyThink): 앞 걸음의 방향·성질 결과와 그때의 그리기·물리 틀 번호.
+var think_pf := -1
+var think_ph := -1
+var think_ok := false
+var think_vel := Vector2.ZERO
+var think_adj := Vector2.ZERO
+var think_hopped := false
 var _tell_shown := false  # 지난 틱에 예고·빈틈 그림이 있었나 (끝난 틀에 한 번 지운다)
 ## 예고 공격 (data.attack이 있을 때만).
 var attack: EnemyAttack
@@ -265,10 +272,15 @@ func _physics_process(delta: float) -> void:
 				BossHell.windup_tick(self)  # 지옥 방향 틀기 (정해 둔 차례만)
 			if brain:
 				brain.revealed = true  # 숨은 채로 치지 않는다 (예고는 늘 보이게, Codex de7556d)
-	EnemyMeleeContext.apply(self)  # 근접 똑똑하게 (난이도·쿨다운·영웅 속도를 두뇌·공격에)
-	var chase := EnemySteer.busy(self) if busy else compute_velocity(EnemySteer.peers(get_tree()))
+	var think := EnemyThink.fresh(self, busy)  # 늦은 틀의 둘째 걸음부터는 앞 결과를 쓴다
+	if think:
+		EnemyMeleeContext.apply(self)  # 근접 똑똑하게 (난이도·쿨다운·영웅 속도를 두뇌·공격에)
+	var chase := EnemySteer.busy(self) if busy else (compute_velocity(EnemySteer.peers(get_tree())) if think else think_vel)
+	if think and not busy:
+		think_vel = chase
 	var plan := chase  # 제 걸음 (TellDrift: 여기서 벗어난 만큼이 밀린 것)
 	var was := global_position
+	var hopped := false
 	if brain:
 		brain.tick_sweep(delta)
 		var hop_to := Vector2.ZERO  # 뛰는 꼴만 방향을 셈 (대형 자리 셈이 무거움, tick_hop은 다른 꼴이면 보지 않음)
@@ -277,10 +289,16 @@ func _physics_process(delta: float) -> void:
 		var hop := brain.tick_hop(delta, hop_to, busy or PocketGuard.must_come(self))  # 쏘는 벌레가 화면 밖이면 옆으로 뛰지 않고 걸어 들어옴
 		if hop != Vector2.ZERO:
 			chase = hop
+			hopped = true
 		ShieldGrunt.tick(self, delta, EnemyAttack.now_sec())  # 방패병: 천천히 도는 앞면·내닫기 막기 (없으면 아무것도 안 함)
 		_update_damage_mult()
 	if not busy:
-		chase = EnemyTraits.adjust(self, chase)  # 난이도가 켠 성질 (흩어짐·방패막이), 없으면 그대로
+		if think or hopped or think_hopped:
+			chase = EnemyTraits.adjust(self, chase)  # 난이도가 켠 성질 (흩어짐·방패막이), 없으면 그대로
+			think_adj = chase
+			think_hopped = hopped
+		else:
+			chase = think_adj
 	var want := chase  # 장애물 따라 돌기 전 가려던 쪽 (EnemyUnstick: 돌린 뒤는 옆걸음이라 '다가가려 함'으로 안 보인다, 검토)
 	if _detour_left > 0.0:
 		_detour_left -= delta
@@ -338,6 +356,7 @@ func is_charging() -> bool:
 
 func _exit_tree() -> void:
 	EnemySteer.roster += 1  # 나무에서 빠짐 = 무리에서도 빠짐
+	ShieldMarch.gone(self)
 	if attack:
 		attack.cancel()
 	if brain:

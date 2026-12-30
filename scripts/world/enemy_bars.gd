@@ -89,7 +89,7 @@ func bars() -> Array:
 		out.append([e.global_position, r, e.data != null and e.data.is_elite, mid, e])
 	_aim()
 	for b: Array in out:
-		b[0] += Vector2(0, EnemyNameTag.base_y(b[4]))
+		b[0] += Vector2(0, EnemyNameTag.base_y(b[4])) + _feet(b[4]) - (b[4] as Enemy).global_position
 		var en: Enemy = b[4]
 		b[4] = is_same(en, _aimed)
 		b.append(en)  # 5: 적 (시안 나가 발밑 호를 그릴 때)
@@ -246,20 +246,25 @@ func _draw_names() -> void:
 	_mark_rests()
 	for e in _bosses:
 		if not e.has_meta(EnemyNameTag.REST):
-			EnemyNameTag.draw_name(self, e, e.global_position, e.modulate.a)
+			EnemyNameTag.draw_name(self, e, _feet(e), e.modulate.a)
 	var hero := MetaRef.valid(_elites[0].target) as Player if not _elites.is_empty() else null
 	var struck := BossBarOwner.struck_by(hero) if hero else null
 	for e in _elites:
 		var a := name_alpha(e, is_same(e, struck))
 		if a > 0.0 and not e.has_meta(EnemyNameTag.REST):
-			EnemyNameTag.draw_name(self, e, e.global_position, a * _hero_name_alpha(e))
+			EnemyNameTag.draw_name(self, e, _feet(e), a * _hero_name_alpha(e))
 	for e in _mids:  # 중장 이름은 여기서 (적 몸 그림 위로): 겨눈 것만 또렷, 나머지는 처음 나올 때 잠깐
 		if e != _aimed:
 			var a := name_alpha(e, false)
 			if a > 0.0 and not e.has_meta(EnemyNameTag.REST):
-				EnemyNameTag.draw_name(self, e, e.global_position, a * _hero_name_alpha(e))
+				EnemyNameTag.draw_name(self, e, _feet(e), a * _hero_name_alpha(e))
 	if _aimed and _mids.has(_aimed) and not _aimed.has_meta(EnemyNameTag.REST):
-		EnemyNameTag.draw_name(self, _aimed, _aimed.global_position, _hero_name_alpha(_aimed))
+		EnemyNameTag.draw_name(self, _aimed, _feet(_aimed), _hero_name_alpha(_aimed))
+
+
+## 그려진 발 자리: 들린 땅 위면 그만큼 위 (GwSlabRide). 막대 자리가 올려 그린 머리에서 온 몸(_seat_all)은 벌써 올라 있다.
+static func _feet(e: Enemy) -> Vector2:
+	return e.global_position - Vector2(0.0, 0.0 if e.has_meta(EnemyNameTag.TAG_Y) else GwSlabRide.surface(e))
 
 
 ## 영웅이 이름 자리에 서면 이름을 옅게.

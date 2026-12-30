@@ -46,10 +46,13 @@ static func tick(e: Enemy, delta: float, now: float) -> void:
 	var b := e.data.behaviour
 	var to := EnemySteer.dir_to_target(e)
 	if b.turn_rate_deg > 0.0:
-		e.set_meta(ShieldBlock.FACE, turn(e.get_meta(ShieldBlock.FACE, Vector2.ZERO), to, b.turn_rate_deg, delta))
+		e.set_meta(ShieldBlock.FACE, turn(e.get_meta(ShieldBlock.FACE, Vector2.ZERO), ShieldWall.facing(e, to), b.turn_rate_deg, delta))
+	ShieldMarch.tick(e, now)
+	if ShieldWall.stands(e, now):
+		e.knockback = Vector2.ZERO  # 벽에 선 방패는 막은 타에 밀리지 않는다 (움찔은 그림만)
 	if b.blocks_dash and MoveTier.reads(e):  # 정면 내닫기 막기는 어려움부터 (영웅 탈출 수단, 메인 12-04)
 		_block_dash(e, b, now)
-	if e.attack and e.attack.state != EnemyAttack.State.READY and e.has_meta(&"pose") and String((e.get_meta(&"pose") as Array)[0]) == "break":
+	if e.attack and e.attack.state != EnemyAttack.State.READY and e.has_meta(&"pose") and String((e.get_meta(&"pose") as Array)[0]) in ["break", ShieldMarch.GUARD]:
 		e.remove_meta(&"pose")  # 방패 내린 채 밀치기를 시작하면 무너짐 동작보다 공격 예고 동작이 먼저
 
 
@@ -76,7 +79,12 @@ static func on_hit(e: Enemy, now: float, heavy: bool) -> void:
 	var b := e.data.behaviour
 	if b.guard_break_hits <= 0 or is_down(e, now):
 		return
-	if heavy:
+	var leads := ShieldBand.leads(e)
+	if leads and BossSkillBreak.pending(e) != BossSkillBreak.Kind.NONE:  # 무리의 앞: 기술 네 가지(4타·내닫아 치기·반격·꾹)는 어느 쪽에서든 한 번에
+		ShieldWall.fall(e, now)
+	elif leads and ShieldBlock.blocking(e):  # 평타(3타째 포함)로는 앞에서 안 내려간다
+		clink(e, now)
+	elif heavy:
 		drop(e, now, b.heavy_break_time)
 	elif ShieldBlock.blocking(e):
 		if now - float(e.get_meta(LAST_HIT, -99.0)) > b.guard_break_time:
@@ -86,3 +94,15 @@ static func on_hit(e: Enemy, now: float, heavy: bool) -> void:
 		e.set_meta(HITS, n)
 		if n >= b.guard_break_hits:
 			drop(e, now, b.guard_break_time)
+
+
+## 막힌 타: 방패가 뒤로 밀리듯 움찔하고 둔탁한 소리 (머리 위 방패는 GuardIcon이 뛰게 한다). 잇단 타에 소리가 겹치지 않게 사이를 둔다.
+static func clink(e: Enemy, now: float) -> void:
+	if now - float(e.get_meta(LAST_HIT, -99.0)) < 0.12:
+		return
+	e.set_meta(LAST_HIT, now)
+	if e.reaction:
+		e.reaction.jolt(-(e.get_meta(ShieldBlock.FACE, Vector2.DOWN) as Vector2), 1.0)
+	ShieldPose.sparks(e, 1.0)
+	if Feedback.instance:
+		Feedback.instance.play(&"mat_blunt", 0.05, 1.3)

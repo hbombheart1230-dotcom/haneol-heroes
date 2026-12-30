@@ -140,7 +140,7 @@ func call_ally() -> bool:
 	if not shown() or ev == null or not rules.use():
 		return false
 	ev.set_piece.ask()
-	BigMoment.fire(&"ally_call")  # 누른 순간 부름 방울 (장면 소리는 예고 뒤에 온다)
+	BigMoment.fire(&"ally_call")  # 누른 순간 부름 북 (장면 소리는 예고 뒤에 온다)
 	_flash = data.flash_time
 	_hint_left = 0.0
 	called.emit(ev)

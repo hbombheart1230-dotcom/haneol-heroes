@@ -111,6 +111,7 @@ var _last_hit: Dictionary = {}
 
 ## 한 번 맞힘 (마지막 한 바퀴는 크게). 우두머리급이고 boss_soft면 피해만 (멈칫·경직·큰 멈춤 없음).
 func _hit(en: Enemy, now: float) -> bool:
+	if BossShake.spent(self, en): _last_hit.erase(en.get_instance_id()); return false  # 옆 고리는 대장급을 shake_delay초까지만 (친 때를 지워 다른 고리를 안 막는다)
 	var soft := boss_soft and CritterSwat.is_boss_tier(en)
 	if soft: en.soft_hit = true
 	var ok := ctx.tick_hit(en, damage, not soft and now + hit_interval > duration)

@@ -15,6 +15,12 @@ extends Resource
 @export var pile_full: int = 8
 @export var pile_cap: int = 12
 @export var slam_k: float = 80.0
+## 대장(rank 3)에게 가는 큰 나비의 배수. 반격 박자 다섯(5~7초)·60초 평균이 36의 1.23배여서 1/1.23 (메인 12-29). 중장·정예·졸병은 그대로.
+@export var boss_k: float = 0.81
+## 한 놈 물기(one_target)를 골랐을 때의 대장 배수: 하나만 무는 변형이 대장에게 완성보다 약하지 않게 (메인 12-29).
+@export var boss_k_focus: float = 1.0
+## 한 놈 물기를 골랐을 때 대장 큰 나비 상한(cap_boss)의 배수 (메인 12-29).
+@export var cap_focus_k: float = 1.03
 ## 거듭 꽃잎(매화 타수)이 이 수 이상이면 큰 나비가 한 번 더 (둘째는 second_share 몫, 같은 적, second_delay초 뒤).
 @export var second_beats: int = 6
 @export var second_share: float = 0.5
