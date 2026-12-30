@@ -187,9 +187,41 @@ func test_the_veil_covers_where_the_camera_goes() -> void:
 			var s: Vector2 = (veil as PowderSmoke)._size if veil is PowderSmoke else veil._quad_half()
 			var quad := Rect2(veil.global_position - s, s * 2.0)
 			assert_bool(quad.encloses(home)).is_true()
-			assert_bool(quad.encloses(Rect2(home.position + at * d.freeze_pan, home.size))).is_true()
+			var near := home.size / d.freeze_zoom
+			assert_bool(quad.encloses(Rect2(home.get_center() + at * d.freeze_pan - near * 0.5, near))).is_true()
 			f.finish()
 			await get_tree().process_frame
+
+
+## 영웅과 대장이 전장 끝에 있어도 당긴 화면은 카메라 한계 안에 머문다 (39, 지도 밖 바탕색 띠가 보였다). 가운데에서는 대장이 화면 한가운데.
+func test_the_zoomed_view_stays_inside_the_limits() -> void:
+	var e := _boss()
+	var v := get_viewport().get_visible_rect().size
+	cam.limit_left = roundi(-v.x)
+	cam.limit_right = roundi(v.x)
+	cam.limit_top = roundi(-v.y)
+	cam.limit_bottom = roundi(v.y)
+	cam.make_current()
+	var room := Rect2(-v, v * 2.0).grow(1.5)
+	for way: Vector2 in [Vector2.ZERO, Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT, Vector2(1, 1), Vector2(-1, -1)]:
+		cam.global_position = way * v * 0.8
+		cam.reset_smoothing()
+		await get_tree().process_frame
+		await get_tree().process_frame
+		e.global_position = way * v * 0.95 + Vector2(20, 10)
+		var d := _short()
+		d.freeze_time = 5.0
+		var f := FrenzyFreeze.begin(e, d, self, cam)
+		f.set_process(false)
+		for step: float in [0.02, 0.02, 0.02]:
+			(cam.get_meta(&"zoom_tween") as Tween).custom_step(step)
+			await get_tree().process_frame
+			var half := v / cam.zoom * 0.5
+			assert_bool(room.encloses(Rect2(cam.get_screen_center_position() - half, half * 2.0))).override_failure_message("%s %s" % [way, cam.get_screen_center_position()]).is_true()
+		assert_float(cam.zoom.x).is_equal_approx(d.freeze_zoom, 0.01)
+		if way == Vector2.ZERO:
+			assert_vector(cam.get_screen_center_position()).is_equal_approx(e.global_position, Vector2.ONE)
+		f.finish()
 
 
 ## 타는데 불길이 안 선 칸 수.
