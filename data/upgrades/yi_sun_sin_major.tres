@@ -105,7 +105,7 @@ script = ExtResource("3_mod")
 target = &"charge"
 property = &"side_at"
 op = 0
-value = 18.0
+value = -18.0  ; 38: 부채가 180도로 넓어져도 옆 칼은 지금 자리(32도). 두 쪽이 정면에서 겹쳐 대장 피해가 그대로다
 
 [sub_resource type="Resource" id="Mod_major_triple_c2"]
 script = ExtResource("3_mod")

@@ -158,3 +158,21 @@ func test_long_strokes_fill_the_fan_and_stay_inside() -> void:
 	for j in 4:
 		var at := [l.long_fan[j % 4], l.long_fan[(j + 1) % 4], l.long_fan[(j + 2) % 4]]
 		assert_float(minf(minf(absf(at[0] - at[1]), absf(at[1] - at[2])), absf(at[0] - at[2]))).is_greater(0.6)
+
+
+## 번지는 바람: 180도로 넓혀도 옆 칼 둘이 정면에서 겹친다 (넓어졌다고 대장이 덜 맞지 않게, 38).
+func test_spread_side_cuts_still_cross_in_front() -> void:
+	var pool := load("res://data/upgrades/yi_sun_sin_major.tres") as UpgradePool
+	var triple: UpgradeDef = pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.id == &"major_triple")[0]
+	for wide: Vector2 in [Vector2(700, 80), Vector2(800, 78)]:
+		var s := _storm(wide.x, wide.y)
+		for m in triple.chosen_mods:
+			if m.property == &"side_at" or m.property == &"side_deg":
+				s.set(m.property, float(s.get(m.property)) + m.value)
+			elif m.property == &"cone_add":
+				s.cone_deg += m.value
+		assert_float(s.cone_deg).is_between(178.0, 182.0)
+		for k in 2:
+			var a := absf(rad_to_deg(Vector2.UP.angle_to(s.side_dir(Vector2.UP, k))))
+			assert_float(a).is_equal_approx(32.0, 0.1)
+			assert_float(s.side_deg * 0.5 - a).is_greater(0.0)
