@@ -11,6 +11,7 @@ extends Resource
 ## again = true: 같은 동작이 바로 이어질 때도 섞는다 (Live3DTree가 쌍둥이 입력을 하나 더 만든다).
 ## yaw = 도: 몸 전체를 그만큼 돌려 튼다 (+ = 왼쪽). 옆으로 겨누는 활 동작에서 활이 과녁을 보게, 얼굴은 되돌아본다 (ClipSlicer.turn·face).
 ## face = 0~1: 되돌아보는 몫 (없으면 Live3DLibrary.HEAD_KEEP). 0 = 얼굴도 몸과 함께 돈다 (원본이 뒤로 겨누는 총병 yaw 180).
+## lift_by = [[원본 초, m], …]: 다른 뼈대에서 빌린 동작이 땅에서 뜬 만큼 몸을 내린다 (빼기 = 아래로, 점 사이는 곧게. 39 말 탄 북잡이).
 ## hop = [[결과 초, px], …]: 그림만 위로 솟는 높이, 마지막 점 = 땅에 닿음 (서서 칠 때, PlayerView3D._hop).
 @export var clips: Array[Dictionary] = []
 ## 카메라 (굽기와 같은 각도): 직교 크기(m), 위치, 바라보는 점. 화면 크기(px)는 구운 칸과 같다.
@@ -107,6 +108,8 @@ static func from_job(job: Dictionary) -> Live3DHeroData:
 			c["yaw"] = float(a["live_yaw"])
 		if a.has("live_face"):
 			c["face"] = float(a["live_face"])
+		if a.has("lift_by"):
+			c["lift_by"] = a["lift_by"]
 		if a.has("start"):
 			c["start"] = float(a["start"])
 		if a.has("end"):

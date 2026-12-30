@@ -11,8 +11,9 @@ const STEP := 1.0 / 60.0
 ## win = (start, end) 초. loop면 반복 동작 (끝 → 처음이 이어진다).
 ## times(칸마다 원본 시각, 굽기 작업의 "times")가 있으면 고르게 나눈 결과 시각에 그 원본 시각을 놓고 사이를 잇는다
 ## (준비에 칸을 많이, 베는 순간에 적게 = 준비는 천천히, 베기는 빠르게. 구운 칸과 같은 박자).
+## lift = [[원본 초, 뿌리 뼈 단위 높이], …]: 뿌리 뼈를 그만큼 올리고 내린다 (clip "lift_by").
 static func slice(src: Animation, win: Vector2, out_len: float, loop: bool, root_track: NodePath = NodePath(""),
-		root_rest: Vector3 = Vector3.ZERO, times: Array = [], beats: Array = []) -> Animation:
+		root_rest: Vector3 = Vector3.ZERO, times: Array = [], beats: Array = [], lift: Array = []) -> Animation:
 	var a := Animation.new()
 	a.length = maxf(out_len, STEP)
 	a.loop_mode = Animation.LOOP_LINEAR if loop else Animation.LOOP_NONE
@@ -35,7 +36,7 @@ static func slice(src: Animation, win: Vector2, out_len: float, loop: bool, root
 				Animation.TYPE_POSITION_3D:
 					var p := src.position_track_interpolate(t, st)
 					if path == root_track:
-						p = Vector3(root_rest.x, p.y, root_rest.z)
+						p = Vector3(root_rest.x, p.y + (beat_source(st, lift) if lift.size() >= 2 else 0.0), root_rest.z)
 					a.position_track_insert_key(i, ot, p)
 				Animation.TYPE_ROTATION_3D:
 					a.rotation_track_insert_key(i, ot, src.rotation_track_interpolate(t, st))

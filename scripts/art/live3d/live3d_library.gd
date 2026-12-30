@@ -30,7 +30,7 @@ static func step(d: Live3DHeroData, model: Node, durations: Dictionary, n: int =
 		var bi := skel.find_bone(d.root_bone)
 		_partial[key] = {"lib": AnimationLibrary.new(), "i": 0, "sources": {},  # 파일 → 동작 (추가 파일은 동작 하나씩)
 			"root": NodePath("%s:%s" % [d.skeleton_path, d.root_bone]),
-			"rest": skel.get_bone_rest(bi).origin if bi >= 0 else Vector3.ZERO}
+			"rest": skel.get_bone_rest(bi).origin if bi >= 0 else Vector3.ZERO, "unit": _unit(skel, model)}
 	var st: Dictionary = _partial[key]
 	var ap := model.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	var lib: AnimationLibrary = st["lib"]
@@ -50,7 +50,8 @@ static func step(d: Live3DHeroData, model: Node, durations: Dictionary, n: int =
 		var beats: Array = c.get("beats", [])
 		if beats.size() >= 2:
 			out_len = maxf(out_len, float((beats[-1] as Array)[0]))
-		var out := ClipSlicer.slice(src, win, out_len, bool(c.get("loop", false)), st["root"], st["rest"], times, beats)
+		var out := ClipSlicer.slice(src, win, out_len, bool(c.get("loop", false)), st["root"], st["rest"], times, beats,
+			lift_units(c.get("lift_by", []), float(st["unit"])))
 		if c.has("yaw"):
 			ClipSlicer.turn(out, st["root"], float(c["yaw"]))
 			ClipSlicer.face(out, model.find_children("*", "Skeleton3D", true, false)[0], st["root"], HEAD, -float(c["yaw"]) * float(c.get("face", HEAD_KEEP)))
@@ -60,6 +61,21 @@ static func step(d: Live3DHeroData, model: Node, durations: Dictionary, n: int =
 	_cache[key] = lib
 	_partial.erase(key)
 	return true
+
+
+## 동작의 높이 표(m)를 뿌리 뼈 단위로 (unit = 뼈대 1이 몇 m).
+static func lift_units(lift: Array, unit: float) -> Array:
+	return lift.map(func(p: Array) -> Array: return [float(p[0]), float(p[1]) / unit])
+
+
+## 뼈대 1이 모델에서 몇 m인가 (Meshy 모델은 뼈대가 cm라 0.01).
+static func _unit(skel: Node3D, model: Node) -> float:
+	var s := 1.0
+	var n: Node = skel
+	while n is Node3D and n != model:
+		s *= (n as Node3D).scale.y
+		n = n.get_parent()
+	return maxf(s, 0.0001)
 
 
 ## 다 만들어 둔 것이 있나.
