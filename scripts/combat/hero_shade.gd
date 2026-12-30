@@ -14,6 +14,9 @@ const CUT := 0.25       ## 베는 동작이 흐르는 시간
 const GAP := 70.0       ## 벨 때 영웅과 최소 이만큼(px) 떨어진다
 const APART := 100.0    ## 멈춰 벨 때 몸 그림은 영웅에게서 이만큼(px) 떨어져 보인다 (그림만: 벨 자리는 _pos 그대로, 37)
 const SHIFT := 50.0     ## 그렇게 옮기는 가장 큰 몫 (px)
+const SWING: SwingStripData = preload("res://data/heroes/look/yi_swing_shade.tres")  ## 베는 획의 박자 (맞기 0.12초 앞부터, 38)
+const STROKE_W := 96.0  ## 획 굵기 (px)
+const STROKE_FROM := 0.42  ## 물결 띠에서 굵은 몸이 시작하는 몫
 const STAND := 65.0     ## 적 앞에 서는 거리
 const STRONG_SIDE := 260.0  ## 센 적은 길 옆으로 이만큼(px)까지도 고른다
 const REACH := 150.0    ## 물길 끝 너머로 찾는 거리
@@ -31,6 +34,7 @@ var _foe: Enemy
 var _pos := Vector2.ZERO
 var skill: PadoSkill
 var _cut := false
+var _drew := false
 var _traced := false
 var _cut_t := 0.0
 var _tex: Texture2D
@@ -116,6 +120,8 @@ func _physics_process(delta: float) -> void:
 			_traced = true
 			if skill != null and skill.vfx_impact and skill.vfx_impact.strip:
 				YiSwingStroke.strip(ctx, skill.vfx_impact.strip, _from, _to, 18.0, 0.4, 0.0, 0.5)
+		if run_t >= RUN + BREATH - SWING.peak_t() and not _drew:
+			_stroke()
 		if run_t >= RUN + BREATH and not _cut:
 			_slash()
 	_alpha = clampf(_t / APPEAR, 0.0, 1.0) * clampf((APPEAR + RUN + BREATH + CUT - _t) / FADE, 0.0, 1.0)
@@ -129,19 +135,27 @@ static func can_cut(c: SkillContext, p: Player) -> bool:
 	return c != null and not c.stopped and p != null and is_instance_valid(p) and not p.is_dead()
 
 
-## 순신의 붓 획 하나 (파도격과 같은 물결 띠 그림·SwingStrip) — 발 앞쪽을 가로질러 긋고, 가장 센 적에게 STRONG_K배.
+## 순신의 붓 획 하나: 맞을 자리(_to 앞, 지름 180)를 가로질러 맞기 앞서 그어지기 시작해 맞는 순간 가장 진하다. 적 몸 위에.
+## 획은 맞은 뒤에야 나타났고, 띠의 실 같은 앞 절반까지 늘여 써서 맞는 폭의 반도 안 보였다 (38).
+func _stroke() -> void:
+	_drew = true
+	if skill == null or not skill.vfx_impact or not can_cut(ctx, player):
+		return
+	var c := _to + _dir * 55.0
+	var side := _dir.orthogonal() * 90.0
+	var arc := YiArcStroke.cut(ctx, YiCrescentFx.wave(), SWING, c - side, c + side, 90.0, _dir, STROKE_W)
+	if arc != null:
+		arc.tex_from = STROKE_FROM
+		arc.z_index = z_index + 1
+
+
+## 베는 순간: 앞쪽 적을 치고, 가장 센 적에게 STRONG_K배.
 func _slash() -> void:
 	_cut = true
 	_cut_t = _t
 	if not can_cut(ctx, player):
 		return  # 영웅이 쓰러졌거나 시전이 끊겼다: 베지 않고 옅어진다
 	var c := _pos + _dir * 55.0
-	var side := _dir.orthogonal() * 90.0
-	if skill != null and skill.vfx_impact and skill.vfx_impact.strip:  # 파도격과 같은 물결 붓을 휘어 한 획, 적 몸 위에 (brush_swing이 12-21부터 비어 예전 획은 아예 안 그려졌다, 37)
-		var arc := YiArcStroke.cut(ctx, skill.vfx_impact.strip, YiArcStroke.timed(YiFinisherFrame.get_default().swing_hit, 0.1, 0.2),
-			c - side, c + side, 90.0, _dir, 80.0, Color.WHITE, 0.05)
-		if arc != null:
-			arc.z_index = z_index + 1
 	for en in ctx.enemies_in_radius(c, 90.0):
 		if en.health.is_alive():
 			var k := (skill.shade_strong_k if skill != null and skill.shade_strong_k > 0.0 else STRONG_K) if en == _foe and StrongestFoe.rank(en) >= 1 else (skill.shade_crowd_k if skill != null else 1.0)

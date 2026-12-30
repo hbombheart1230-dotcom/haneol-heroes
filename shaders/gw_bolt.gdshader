@@ -29,6 +29,7 @@ uniform float stand_beat = 0.12;
 uniform float grow = 1.0;
 uniform float heart = 0.0;  // 1 = 벼락 기둥: 칠 때마다 가운데 흰 심이 굵어진다 (기둥 굵기는 그대로)
 uniform vec2 part = vec2(-1.0, 9.0);  // 꽂힌 뒤 이 사이(초)에만 그린다 (몸 앞 겹과 뒤 겹이 때를 나눈다)
+uniform float last_blow = 0.0;  // 벼락 기둥 (38): 꽂힌 뒤 이 초에 마지막으로 친다. 0.1초 앞서 숨을 죽이듯 가늘어졌다가 치는 순간 가장 굵게, 몸 앞에서 (0 = 없음)
 uniform float gather = 0.075;  // 큰 벼락: 맞은 뒤 곁줄기가 기둥으로 끌려드는 초
 
 // 거꾸로 된 끝(a > b)도 되는 smoothstep: 엔진 것은 그때 값을 약속하지 않는다 (폰마다 다를 수 있음).
@@ -91,6 +92,19 @@ float kind_of(float z) {
 	return floor(z + 0.5);
 }
 
+// 선 기둥이 방금 친 뒤 지난 초: 마지막 타 뒤로는 더 뛰지 않는다.
+float since_blow(float t) {
+	return last_blow > 0.0 && t >= last_blow ? t - last_blow : mod(t, stand_beat);
+}
+
+// 마지막 타의 굵기 배율: 숨 (1 → 0.45) → 치는 순간 1.4 → 1.15로 서 있다가 여느 끝처럼 가늘어진다.
+float last_k(float t) {
+	if (last_blow <= 0.0 || t < last_blow - 0.1) {
+		return 1.0;
+	}
+	return t < last_blow - 0.015 ? mix(1.0, 0.45, sm(last_blow - 0.1, last_blow - 0.05, t)) : mix(1.4, 1.15, sm(last_blow + 0.05, last_blow + 0.13, t));
+}
+
 // 맞은 뒤 밝기: 번쩍 → 꺼질 듯 → 다시 번쩍 → 사라짐.
 float light_at(float k, float t) {
 	if (stand <= 0.0 && k == 1.0 && t > fract(inst.z)) {  // 벼락 길: 다음 벼락이 떨어질 때 앞의 것은 반으로 식는다
@@ -99,10 +113,11 @@ float light_at(float k, float t) {
 		}
 	}
 	if (stand > 0.0) {
-		if (t < part.x || t >= part.y) {
+		bool front = last_blow > 0.0 && t >= last_blow - 0.015 && t < last_blow + 0.1;  // 마지막 타의 순간은 다시 몸 앞 겹이 맡는다 (한 번에 한 겹)
+		if (part.x < 0.0 ? t >= part.y && !front : t < part.x || front) {
 			return 0.0;
 		}
-		return t < 0.0 ? 1.0 : (0.74 + 0.26 * exp(-mod(t, stand_beat) * 16.0)) * clamp(1.0 - (t - stand - 0.07) / 0.07, 0.0, 1.0);  // 먼저 가늘어지고(vertex의 gone) 그 다음 어두워진다
+		return t < 0.0 ? 1.0 : (0.74 + 0.26 * exp(-since_blow(t) * 16.0)) * clamp(1.0 - (t - stand - 0.07) / 0.07, 0.0, 1.0);  // 먼저 가늘어지고(vertex의 gone) 그 다음 어두워진다
 	}
 	if (t < 0.0) {
 		return 1.0;
@@ -161,7 +176,7 @@ void vertex() {
 	float strand = trunk > 0.25 && trunk < 0.75 && k > 0.5 && k < 1.5 ? floor((trunk - 0.3) / 0.05 + 0.5) : -1.0;
 	float pull = 0.0;
 	if (k > 0.5 && k < 1.5) {
-		base *= fract(inst.w) * 8.0 * (stand > 0.0 ? mix(1.0, grow, clamp((age - fall) / stand, 0.0, 1.0)) : 1.0);
+		base *= fract(inst.w) * 8.0 * (stand > 0.0 ? mix(1.0, grow, clamp((age - fall) / stand, 0.0, 1.0)) * last_k(age - fall) : 1.0);
 		if (strand >= 0.0) {
 			pull = sm(0.0, gather, age - fall);
 			on *= step(strand + 0.5, floor(inst.w)) * step(pull, 0.999);  // 수만큼만, 다 끌려들면 기둥의 것
@@ -190,7 +205,7 @@ void vertex() {
 	vec2 n = (COLOR.rg * 2.0 - 1.0) * 2.0;
 	if (k < 1.5 && trunk > 0.9) {  // 땅에 닿는 끝은 뾰족하게 모인다 (뚝 잘린 직선이 아니게)
 		bool thick = k > 0.5 && fract(inst.w) * 8.0 > 1.05;  // 굵어진 큰 기둥은 폭만큼 위에서부터: 마지막 한 마디에서만 좁히면 그 마디가 비스듬한 직선으로 섰다 (33)
-		float foot = sm(1.0, thick ? 1.0 - clamp(ext / 1800.0, 0.045, 0.3) : 0.955, s);
+		float foot = sm(1.0, thick ? 1.0 - clamp(ext / (last_blow > 0.0 && age - fall >= last_blow - 0.015 ? 1000.0 : 1800.0), 0.045, 0.3) : 0.955, s);
 		body *= mix(0.12, 1.0, sqrt(foot));
 		ext *= mix(thick ? 0.2 : 0.45, 1.0, foot);
 	}
@@ -262,7 +277,7 @@ void fragment() {
 	float along = s * (k > 0.5 && k < 1.5 ? 6.0 : 4.0);
 	if (stand > 0.0 && t > 0.0) {  // 서 있는 동안: 가장자리가 지직이고, 뛸 때마다 희게
 		along -= floor(t * 16.0) * 0.37;
-		fresh = max(fresh, 0.7 * exp(-mod(t, stand_beat) * 20.0));
+		fresh = max(fresh, 0.7 * exp(-since_blow(t) * 20.0));
 	}
 	float n1 = texture(noise_tex, vec2(along * 1.3 + seed, seed * 0.7)).r;
 	float n2 = texture(noise_tex, vec2(along * 4.7 - seed, seed + 0.31)).r;
@@ -318,7 +333,8 @@ void fragment() {
 	} else {  // 나: 가운데만 뜨겁게
 		float c = sm(b * mix(0.6, 0.95, flash), b * 0.16, d);
 		if (heart > 0.5) {
-			float hits = clamp(floor(max(t, 0.0) / stand_beat + 0.05) / max(floor(stand / stand_beat + 0.05), 1.0), 0.0, 1.0);
+			float till = last_blow > 0.0 ? last_blow : stand;
+			float hits = clamp(floor(max(t, 0.0) / stand_beat + 0.05) / max(floor(till / stand_beat + 0.05), 1.0), 0.0, 1.0);
 			float w = b * mix(0.1, 0.9, hits) * (1.0 + 0.25 * flash);
 			c = sm(w + 1.5, w * 0.7, d);
 		}
