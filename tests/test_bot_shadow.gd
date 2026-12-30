@@ -26,6 +26,9 @@ func after_test() -> void:
 
 func test_name_is_bot18_with_one_more_habit() -> void:
 	assert_str(BotHands.base_of("v20persona7")).is_equal("persona7")
+	assert_str(BotHands.base_of("v22persona7")).is_equal("persona7")
+	assert_str(BotHands.hand_of("v22panel", 11, 3)).is_equal("v22persona0")
+	assert_bool(BotHands.refuses("v22persona7", "res://tools/sim/game_autopilot.gd")).is_false()
 	assert_str(BotHands.hand_of("v20panel", 11, 3)).is_equal("v20persona0")
 	assert_bool(BotHands.refuses("v20persona7", "res://tools/sim/game_autopilot.gd")).is_false()
 	assert_bool(BotShadow.on()).is_false()
