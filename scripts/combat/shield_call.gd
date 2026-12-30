@@ -6,7 +6,7 @@ extends RefCounted
 ## 혼자인 방패병이 무리를 지을 수 있나.
 static func _free(e: Enemy, now: float) -> bool:
 	var p := MetaRef.valid(e.target) as Player
-	if p == null or p.is_dead() or e.formation or bound(e) or now < float(e.get_meta(REST, -INF)) or ShieldGrunt.is_down(e, now) \
+	if p == null or p.is_dead() or e.formation or ShieldBand.bound(e) or now < float(e.get_meta(ShieldMarch.REST, -INF)) or ShieldGrunt.is_down(e, now) \
 			or e.health.is_dead() or e.is_stunned() or e.attack == null or e.attack.is_busy():
 		return false
 	var d := e.global_position.distance_to(p.global_position)
@@ -66,7 +66,7 @@ static func _paired(o: Enemy, e: Enemy) -> bool:
 
 ## 뒤에 숨을 졸병: 차례를 기다리는 근접 졸병 (치는 중·들어가는 중·움찔·큰 몸은 아님).
 static func _follows(o: Enemy) -> bool:
-	return o.brain != null and o.brain.in_squad() and o.brain.sweep_left <= 0.0 and not CommanderSpacing.is_big(o) and not bound(o) and not GruntSquads.is_inside(o.brain.id) \
+	return o.brain != null and o.brain.in_squad() and o.brain.sweep_left <= 0.0 and not CommanderSpacing.is_big(o) and not ShieldBand.bound(o) and not GruntSquads.is_inside(o.brain.id) \
 		and o.attack != null and not o.attack.is_busy() and not o.is_stunned() and not TroopFlinch.flinching(o)
 
 
@@ -77,6 +77,6 @@ static func _archers(e: Enemy) -> Array[Enemy]:
 	for f: FormationBrain in (sp.formations if sp else []):
 		if not f.is_over() and f.data.shape != FormationData.Shape.RING:
 			for m: Enemy in f.alive():
-				if m.attack and m.attack.is_shoot() and not bound(m) and not m.is_stunned() and m.global_position.distance_to(e.global_position) <= ShieldMarch.DATA.line_radius:
+				if m.attack and m.attack.is_shoot() and not ShieldBand.bound(m) and not m.is_stunned() and m.global_position.distance_to(e.global_position) <= ShieldMarch.DATA.line_radius:
 					out.append(m)
 	return out

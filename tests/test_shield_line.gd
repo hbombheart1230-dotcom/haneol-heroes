@@ -172,3 +172,18 @@ func test_the_line_turns_about_when_the_hero_stays_behind() -> void:
 	assert_float(b.front.y).is_less(0.0)
 	assert_int(b.shields.size()).is_equal(4)
 	assert_bool(_is_line(b)).is_true()
+
+
+## 벽을 쌓는 물결은 방패 넷이 맨 먼저 나온다: 활 대형이 화면 자리를 먼저 차지하면 나머지가 한참 뒤에 딴 데서 걸어 들어왔다.
+func test_the_four_shields_lead_their_wave() -> void:
+	for id: String in ["yodong_402", "silla_relief_400", "four_garrisons_1443"]:
+		var st := load("res://data/stages/%s.tres" % id) as StageTheme
+		var walls := 0
+		for w: WaveData in st.waves.waves:
+			var is_shield := func(d: EnemyData) -> bool: return d.behaviour != null and d.behaviour.blocks_dash
+			if w.enemies.any(is_shield):
+				walls += 1
+				assert_bool(w.enemies.slice(0, 4).all(is_shield)).override_failure_message(id).is_true()
+				for at in w.formation_after:
+					assert_int(at).is_greater_equal(4)
+		assert_int(walls).is_equal(3)
