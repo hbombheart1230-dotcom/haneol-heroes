@@ -248,9 +248,13 @@ func _draw_hell_shadow() -> void:
 	var lock := maxf(a.data.leap_lock, 0.01)
 	var k := hell_shadow(since, 1.0 - clampf(LateStop.left(a) / lock, 0.0, 1.0), JumpLook.rise(lift(enemy)))
 	draw_set_transform(Vector2(0.0, enemy.body_radius * 0.7) if a.data.leap_shadow_grow <= 0.0 else Vector2.ZERO, 0.0, Vector2(1.0, 0.5))
-	Ink.pool(self, radius * k.x, Color(Ink.INK, k.y))
+	var f := LeapFeelData.default()
+	var r := maxf(radius, f.hell_min_radius) * k.x
 	if since >= 0.0:
-		Ink.pool(self, radius * k.x * 0.7, Color(Ink.INK, k.y * 0.6))
+		Ink.pool(self, r * f.hell_rim_scale, Color(Ink.PAPER, f.hell_rim_alpha))
+	Ink.pool(self, r, Color(Ink.INK, k.y))
+	if since >= 0.0:
+		Ink.pool(self, r * 0.7, Color(Ink.INK, k.y * 0.6))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
