@@ -50,3 +50,14 @@ static func cell(e: Enemy, busy: bool) -> int:
 	if not b.wall or b.front.y < 0.6 or not b.shields.has(e) or (e.velocity - e.knockback).length() > d.pose_walk:
 		return -1
 	return d.wall_cells[e.data.id].x
+
+
+## 넘어진 방패병의 그림 칸 [동작, 칸, 돌릴 방향 수] (EnemySprite, ShieldMarchData.fall_*). 넘어지지 않았거나 자료에 없는 적이면 빈 배열 (예전대로 눕힌다).
+static func fall(e: Enemy) -> Array:
+	var d: ShieldMarchData = ShieldMarch.DATA
+	if e.reaction == null or not e.reaction.is_down() or not d.fall_ids.has(e.data.id):
+		return []
+	var i := 0
+	while i < d.fall_until.size() - 1 and e.reaction.down_progress() > d.fall_until[i]:
+		i += 1
+	return [d.fall_anims[i], d.fall_cells[i], d.fall_turn if d.fall_anims[i] == "death" else 0]

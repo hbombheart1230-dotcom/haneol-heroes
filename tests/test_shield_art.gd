@@ -27,3 +27,29 @@ func test_shield_pushes_out_and_falls() -> void:
 	var broke := ShieldProp.offsets("break", 1.0, 0.4, 1.0)
 	assert_float(broke.y).is_less(hold.y)
 	assert_float(broke.z).is_greater(1.0)
+
+
+## 무너진 방패병은 눕지 않는다 (12-30 사용자 "들어 눕는건 뭐야"): 돌지도 뜨지도 않고, 누운 칸(death 3번째 뒤)을 쓰지 않으며, 끝에는 도로 선다.
+func test_a_fallen_shieldman_kneels_instead_of_lying_down() -> void:
+	var d := ShieldMarch.DATA
+	assert_int(d.fall_cells.size()).is_equal(d.fall_anims.size())
+	assert_int(d.fall_until.size()).is_equal(d.fall_anims.size())
+	for id in d.fall_ids:
+		var e: Enemy = auto_free(preload("res://scenes/enemy.tscn").instantiate())
+		e.data = load("res://data/enemies/%s.tres" % id)
+		add_child(e)
+		e.set_physics_process(false)
+		assert_bool(e.reaction.knock_down(Feedback.feel_data().impact_data())).override_failure_message(id).is_true()
+		var names := {}
+		while e.reaction.is_down():
+			EnemySprite.update(e, false)
+			var cell := String(e.sprite.animation).get_slice("_", 0)
+			names[cell] = true
+			assert_float(e.sprite.rotation).is_equal(0.0)
+			assert_float(e.reaction.down_left if e.sprite.position.y < e.data.sprite_offset.y * EnemySprite.look(e) - 1.0 else 0.0).is_equal(0.0)
+			assert_int(e.sprite.frame).is_equal(ShieldPose.fall(e)[1])
+			if cell == "death":
+				assert_int(e.sprite.frame).is_less(3)
+			e.reaction.tick(1.0 / 60.0)
+		assert_bool(names.has("death")).is_true()
+		assert_array(ShieldPose.fall(e)).is_empty()
