@@ -2,8 +2,8 @@ extends GdUnitTestSuite
 ## 말 탄 중장의 발굽·돌진 (35, RiderFx·RiderPose·RiderFxData): 그림만 바뀌고, 몸짓이 간 거리와 맞고, 기술 그림이 걸려 있다.
 
 const RIDERS := ["fg_rider", "gu_yan_rider", "yodong_rider"]
-## 요동 기마는 구연과 같은 말이라 그림 한 벌을 같이 쓴다 (37).
-const SHARED := {"yodong_rider": "gu_yan_rider"}
+## 요동 기마는 마른 흙, 객귀 후연 기병은 눈·얼음 전장에만 나와 다라치의 언 땅을 같이 쓴다 (38).
+const SHARED := {"yodong_rider": "gu_yan_rider", "gu_yan_rider": "fg_rider"}
 
 
 func _enemy(id: String) -> EnemyData:
