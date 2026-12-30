@@ -180,8 +180,10 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	var kit: SkillKit = ctx.player.hero.kit if ctx.player and ctx.player.hero else null
 	var life := float(effective(&"lifetime", lifetime, kit))
 	var n := count + extra_butterflies
+	var before := n + long_cards * LITTLES  # 변형이 없었으면 보였을 나비
 	if max_alive > 0:
 		n = mini(n, max_alive)
+		before = n + long_cards * LITTLES
 		if finished():
 			n = mini(n, seat_max - 1 if _only_bosses(ctx) else shown_max)  # 대장뿐이면 한 자리는 갈라질 나비 몫
 			_trim(ctx, 0 if flutter_ratio > 0.0 else shown_max - n - long_cards * LITTLES)
@@ -193,6 +195,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		n = mini(n, CritterForms.THREADS)
 	var once := [true]  # 이번 부름의 첫 갈라짐은 자리가 차 있어도 나온다
 	var on_two := CritterForms.start(self, ctx)
+	var crew: Array[SummonCritter] = []
 	for i in n:
 		var c := make_critter(ctx, SummonCritter.Kind.BUTTERFLY, butterfly_art, life,
 			extra_bites if extra_bites > 0 and i >= count else roundi((bites - long_cards * long_bites) * share))
@@ -204,10 +207,13 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		c.add_to_group(GROUP)
 		if CritterForms.on(self):
 			c.on_second = on_two
+			crew.append(c)
 		elif spill > 0:
 			c.on_second = _spill.bind(ctx, life, once)
 		ctx.add_to_world(c, ctx.player.global_position + Vector2.from_angle(TAU * i / n) * 40.0)
-	if not CritterForms.on(self):  # 변형의 작은 나비는 물결과 줄로 온다 (CritterForms)
+	if CritterForms.on(self):  # 변형의 작은 나비는 물결과 줄로 오고 (CritterForms), 앉은 나비가 줄어 보이지 않게 짝나비가 붙는다
+		n += CritterMate.call_in(self, ctx, crew, before)
+	else:
 		n += _littles(ctx, mini(count, n), life)
 	if ctx.fx:
 		ctx.fx.add_ring(ctx.player.global_position, 70.0, 0.4, fx_color)
