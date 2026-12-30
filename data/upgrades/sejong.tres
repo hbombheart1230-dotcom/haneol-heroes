@@ -186,10 +186,9 @@ script = ExtResource("2_up")
 id = &"star_dmg"
 word = "더 넓게"
 row = &"wide"
-line = "성좌진이 더 넓게, 대장은 더 세게 친다"
+line = "성좌진이 더 넓게 친다"
 title = "성좌진 · 굵은 별빛"
-description = "별빛 줄과 별이 더 넓게 치고
-대장은 더 세게 친다"
+description = "별빛 줄과 별이 더 넓게 친다"
 icon = ExtResource("icon_star_dmg")
 color = Color(0.86, 0.68, 0.32, 1)
 max_stacks = 3

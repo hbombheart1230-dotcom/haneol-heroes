@@ -12,7 +12,7 @@ const PATH := "res://data/vfx/star_forms.tres"
 @export var seam_by_wide: PackedFloat32Array = PackedFloat32Array([62.0, 83.0, 111.0, 148.0, 197.0])
 ## 거듭 긋는 완성의 별 줄이 그 위에 더 주는 몫 (31의 떼 피해만큼).
 @export var line_crowd: float = 1.2
-## 대장과 중장이 성좌진의 모든 타(별 줄·별·큰 별·남는 별자리·변형)에서 받는 몫, 넓게 장 수마다. 넓게 패의 글에 적혀 있다 (39: 세종은 떼에 세고 대장에게 약했다).
+## 대장과 중장이 성좌진의 모든 타(별 줄·별·큰 별·남는 별자리·변형)에서 받는 몫, 넓게 장 수마다 (39: 세종은 떼에 세고 대장에게 약했다).
 @export var boss_by_wide: PackedFloat32Array = PackedFloat32Array([1.0, 1.15, 1.3, 1.5, 1.7])
 @export_group("터지는 별 (쓸어버리기)")
 ## 빛점이 튀어 나가 선까지 다 이어지는 시간, 그 가운데 선이 이어지는 몫, 터진 뒤 먹 선이 끊기기 시작하는 때 (짝패의 글자도 이때 시작), 번쩍부터 다 사라지기까지 (초).
