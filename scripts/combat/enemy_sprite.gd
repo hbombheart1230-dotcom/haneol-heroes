@@ -157,7 +157,7 @@ static func update(e: Enemy, busy: bool) -> void:
 	if anim == "fly":  # 날아간 만큼 칸을 고른다
 		var nf := sheet.frame_count(anim)
 		e.sprite.speed_scale = 0.0
-		e.sprite.frame = mini(int(FlyLand.share(e, _fly_progress(e)) * nf), nf - 1)  # 내려오며 되감아 발부터 (FlyLand)
+		e.sprite.frame = mini(int(FlyLand.share(e, FlyLand.phase(e)) * nf), nf - 1)  # 내려오며 되감아 발부터 (FlyLand)
 	elif down:
 		var n := sheet.frame_count(anim)
 		e.sprite.speed_scale = 0.0

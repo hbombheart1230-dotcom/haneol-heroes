@@ -55,6 +55,35 @@ func test_falling_down_after_the_flight_keeps_its_own_motion() -> void:
 	assert_bool(e.has_meta(FlyLand.DOWN)).is_false()
 
 
+## 벽에 막혀 남은 높이를 떨어지는 동안은 누르지 않고, 닿을 때 한 번.
+func test_a_blocked_flight_presses_only_when_it_reaches_the_ground() -> void:
+	var e := _enemy("waegun_gunner_captain")
+	e.launch.start(Vector2.RIGHT, 100.0, 0.0, 0.4, 0.0, 60.0)
+	e.launch.tick(0.2)
+	FlyLand.track(e, "fly")
+	e.launch.stop()
+	FlyLand.track(e, "idle")
+	assert_float(e.launch.lift()).is_greater(0.0)
+	assert_bool(e.has_meta(FlyLand.DOWN)).is_false()
+	for i in 30:
+		e.launch.tick(0.02)
+	FlyLand.track(e, "idle")
+	assert_bool(e.has_meta(FlyLand.DOWN)).is_true()
+
+
+## 여러 번 다시 띄워도 떨어지기 전에는 되감지 않는다.
+func test_relifts_do_not_unwind_while_rising() -> void:
+	var a := EnemyAir.new()
+	a.g = 900.0
+	a.h = 80.0
+	a.vy = 300.0
+	a._air_t = 5.0
+	assert_float(a.progress()).is_greater(0.8)
+	assert_float(a.arc()).is_less_equal(0.5)
+	a.vy = -300.0
+	assert_float(a.arc()).is_between(0.5, 1.0)
+
+
 ## 3D 몸은 날아간 몫으로 자세를 고른다 (한 자세로 얼지 않게).
 func test_the_3d_body_follows_the_flight() -> void:
 	var e := _enemy("cc2_mantis")

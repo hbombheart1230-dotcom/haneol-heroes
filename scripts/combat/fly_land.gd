@@ -16,6 +16,12 @@ static func cell(progress: float, out: float, back: float) -> float:
 	return 1.0 - k * k
 
 
+## 나는 진행 (0~1): 띄워진 몸은 오르내림(EnemyAir.arc), 아니면 날아간 몫.
+static func phase(e: Enemy) -> float:
+	var a := AirJuggle.of(e)
+	return a.arc() if a and a.active() and a.disabled else e.launch.progress()
+
+
 ## 지금 보일 몫. 죽은 몸은 되감지 않는다 (서면서 사라지지 않게).
 static func share(e: Enemy, progress: float) -> float:
 	var d := AirJuggleData.get_default()
@@ -27,7 +33,7 @@ static func drive(e: Enemy, rig: Node, clip: Dictionary) -> void:
 	var d := AirJuggleData.get_default()
 	var a := AirJuggle.of(e)
 	var left: float = a.left() if a and a.active() and a.disabled else e.launch.left()
-	var p := EnemySprite._fly_progress(e)
+	var p := phase(e)
 	var ahead: float = minf((rig.data as Live3DHeroData).blend_time, left / maxf(1.0 - p, 0.001) * 0.5)
 	var dead := e.health != null and e.health.is_dead()
 	if not dead and p > 0.0 and left <= ahead:
@@ -43,7 +49,7 @@ static func drive(e: Enemy, rig: Node, clip: Dictionary) -> void:
 static func track(e: Enemy, anim: String) -> void:
 	if anim == "fly":
 		e.set_meta(UP, true)
-	elif e.has_meta(UP):
+	elif e.has_meta(UP) and e.launch.lift() <= 0.0:  # 벽에 막혀 남은 높이를 떨어지는 동안은 아직 안 닿았다
 		e.remove_meta(UP)
 		if anim == "idle" or anim == "run":
 			e.set_meta(DOWN, EnemyAttack.now_sec())

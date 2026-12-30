@@ -100,6 +100,14 @@ func progress() -> float:
 	return clampf(_air_t / maxf(_air_t + left(), 0.0001), 0.0, 1.0)
 
 
+## 0~1 오르내림 (꼭대기 0.5): 여러 번 다시 띄워 진행이 커져도, 떨어지기 시작해야 0.5를 넘는다 (FlyLand 되감기).
+func arc() -> float:
+	if vy >= 0.0:
+		return minf(progress(), 0.5)
+	var t := -vy / maxf(g, 1.0)
+	return 0.5 + 0.5 * t / maxf(t + left(), 0.0001)
+
+
 ## 지금 속도로 바닥까지 남은 초.
 func left() -> float:
 	return (vy + sqrt(maxf(vy * vy + 2.0 * g * h, 0.0))) / maxf(g, 1.0) if active() else 0.0
