@@ -181,3 +181,59 @@ func test_body_killed_in_flight_keeps_its_row() -> void:
 			assert_int(s.row(s.anim_names.find("death"), d)).is_equal(s.row(s.anim_names.find("fly"), 1))
 		else:
 			assert_int(d).is_equal(1)
+
+
+## 날다가 죽은 몸은 선 칸을 건너뛰고 air_drop 안에 바닥에 닿는다. 눕는 때·전체 길이는 서서 죽은 몸과 같다.
+func test_body_killed_in_flight_skips_standing_cells_and_lands() -> void:
+	var f := FallPoseData.get_default()
+	var cells := {}
+	for anim: String in ["fly", "idle"]:
+		var e := _spawn(_load(SOLDIER))
+		var ground := e.data.sprite_offset.y * EnemySprite.look(e)
+		e.sprite.play(StringName(anim + "_1"))
+		if anim == "fly":
+			e.sprite.position.y = ground - 80.0
+		e.hit_power = HitReaction.Power.LIGHT
+		e.health.damage(9999)
+		var p := EnemyDeathPose.of(e)
+		var t0 := now_ms
+		var seen := PackedInt32Array()
+		if anim == "fly":
+			assert_float(e.sprite.position.y).is_equal_approx(ground - 80.0, 0.5)
+		for i in 60:
+			p._process(0.0)
+			seen.append(e.sprite.frame)
+			if anim == "fly" and now_ms - t0 >= int(f.air_drop * 1000.0) + 1:
+				assert_float(e.sprite.position.y).is_equal_approx(ground, 0.5)
+			now_ms += 10
+			if e.sprite.modulate.a < 1.0:
+				break
+		now_ms = t0
+		cells[anim] = seen
+	assert_int(cells["fly"][0]).is_equal(f.air_cell)
+	assert_int(cells["idle"][0]).is_equal(0)
+	assert_int(cells["fly"].size()).is_equal(cells["idle"].size())
+	for i in cells["fly"].size():
+		assert_int(cells["fly"][i]).is_equal(maxi(cells["idle"][i], f.air_cell))
+
+
+## 나는 그림이 아니어도(맞는 그림으로) 뜬 채 죽으면 바닥에 닿고, 솟은 돌판이 내리는 몫은 지우지 않는다. 서서 죽은 몸은 안 움직인다.
+func test_lifted_body_lands_whatever_it_was_showing() -> void:
+	var f := FallPoseData.get_default()
+	for up: float in [80.0, f.air_min - 2.0]:
+		var e := _spawn(_load(SOLDIER))
+		var ground := e.data.sprite_offset.y * EnemySprite.look(e)
+		e.sprite.play(&"hit_1")
+		e.sprite.position.y = ground - up
+		e.hit_power = HitReaction.Power.LIGHT
+		e.health.damage(9999)
+		var p := EnemyDeathPose.of(e)
+		assert_int(e.sprite.frame).is_equal(0)
+		var t0 := now_ms
+		now_ms += 40
+		p._process(0.0)
+		e.sprite.position.y += 5.0  # 다른 것이 더한 몫 (돌판)
+		now_ms += 60
+		p._process(0.0)
+		assert_float(e.sprite.position.y).is_equal_approx(ground + 5.0 - (0.0 if up > f.air_min else up), 0.5)
+		now_ms = t0
