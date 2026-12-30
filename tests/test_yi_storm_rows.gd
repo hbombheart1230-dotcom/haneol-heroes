@@ -87,24 +87,30 @@ func test_fourth_card_rows_are_longer() -> void:
 		assert_float(-((b[0] as Vector2) + (b[1] as Vector2)).y * 0.5 + YiStormRows.SAG * now).is_less(540.0)
 
 
-## 번지는 바람 (38, 앞쪽 반원): 첫 줄 끝은 바로 옆, 어느 줄도 등 뒤로 안 가고, 앞날은 차례로 나가며 화면 폭 안에 양 끝이 보인다.
+## 번지는 바람 (38, 앞쪽 반원): 앞의 네 줄은 양 끝이 순신과 같은 높이에서 130 → 340px로 퍼지는 거의 온전한 반원, 어느 줄도 등 뒤로 안 가고 앞날은 차례로 나간다.
 func test_spread_rows_are_a_front_half_circle() -> void:
 	var s := _storm(800.0, 179.0)
 	s.side_cuts = 8
 	var l := s.look.crescent
-	for view: Vector2 in [Vector2(540, 660), Vector2(336, 1540)]:
+	for view: Vector2 in [Vector2(540, 720), Vector2(336, 1680)]:
 		var was := 0.0
 		for j in 10:
 			var p := YiStormRows.on_screen(s, l, Vector2.ZERO, Vector2.UP, j, 10, view.x, view.y)
 			var chord := (p[0] as Vector2).distance_to(p[1])
-			var front := -((p[0] as Vector2) + (p[1] as Vector2)).y * 0.5 + YiStormRows.HIT_SAG * chord
-			assert_float(front).is_between(was + 12.0, view.x)
+			var ends := -((p[0] as Vector2) + (p[1] as Vector2)).y * 0.5  # 양 끝의 높이 (0 = 순신 바로 옆)
+			var front := ends + float(p[2]) * chord
+			assert_float(front).override_failure_message("줄 %d 앞날 %.0f" % [j, front]).is_greater(was + 25.0)
 			was = front
-			assert_float(front - YiStormRows.SAG * chord).override_failure_message("줄 %d 끝" % j).is_greater(-6.0)  # 양 끝이 등 뒤로 안 간다
-			assert_float(chord).is_less_equal(minf(l.row_most, view.y * 0.92) + 0.5)
-			if j == 0:
-				assert_float(front - YiStormRows.SAG * chord).is_less(6.0)  # 바로 옆까지 감아 돈다
-				assert_float(chord * 0.5).is_greater(230.0)
+			assert_float(ends).is_between(-1.0, view.x - 40.0)  # 양 끝은 등 뒤로 안 가고 화면 안에 보인다
+			assert_float(chord).is_less_equal(minf(l.row_most, view.y * 0.98) + 0.5)
+			if j < 4:
+				assert_float(ends).is_equal_approx(0.0, 1.0)
+				assert_float(chord * 0.5).is_equal_approx([130.0, 200.0, 270.0, 340.0][j], 1.0)
+				assert_float(front / (chord * 0.5)).is_greater(0.85)  # 거의 온전한 반원
+	for r in [2, 3, 5]:  # 줄이 적어도 마지막 줄은 맞는 끝까지
+		var last := YiCrescentFx._row(s, l, Vector2.ZERO, Vector2.UP, r - 1, r)
+		var c := (last[0] as Vector2).distance_to(last[1])
+		assert_float(-((last[0] as Vector2) + (last[1] as Vector2)).y * 0.5 + float(last[4]) * c).is_greater(700.0)
 
 
 ## 번지는 바람이 맞는 자리: 정면은 닿는 끝까지, 바로 옆은 맞고 등 뒤는 안 맞는다.
