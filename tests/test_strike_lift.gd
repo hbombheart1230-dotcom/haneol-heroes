@@ -99,6 +99,20 @@ func test_the_early_stroke_rises_over_the_veil_then_returns() -> void:
 	_rises_then_returns("waegun_commander", "부채바람 세 자락")
 
 
+## 따로 그리는 쇠사슬도: 고리만 올라오고 막이 걷히면 제 층으로.
+func test_the_chain_rises_and_returns() -> void:
+	var e := _enemy("waegun_commander")
+	_strike(e, "쇠사슬 끌기")
+	assert_bool(e.attack.last_hit).is_true()
+	var v := MetaRef.live(e, BossDebuff.VIEW) as CanvasItem
+	assert_object(v).is_not_null()
+	assert_int(StrikeLift.z_of(v)).is_equal(cue.data.hero_z)
+	GameTime.film_ms += 1000
+	cue._step()
+	_lift()._process(DT)
+	assert_int(StrikeLift.z_of(v)).is_less(cue.data.veil_z)
+
+
 ## 맞는 틀에 처음 그어지는 획.
 func test_the_stroke_drawn_on_the_hit_rises_too() -> void:
 	_rises_then_returns("noryang_shimazu", "칼 베기")

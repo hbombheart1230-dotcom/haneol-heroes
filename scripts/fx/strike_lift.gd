@@ -41,6 +41,7 @@ static func after(e: Enemy, was: Dictionary) -> Dictionary:
 	for c in Feedback.instance.fx.get_children():
 		if c is CanvasItem and (c as CanvasItem).visible and not (was["kids"] as Dictionary).has(c) and not c is VfxDecals:
 			out["nodes"].append(c)
+	out["nodes"].append_array(_own(e))
 	var hits := _hits(e)
 	for n: BossHitFx in hits:
 		if hits[n] != (was["hits"] as Dictionary).get(n, 0):
@@ -78,6 +79,22 @@ static func up(arts: Array) -> StrikeLift:
 	Feedback.instance.fx.add_child(n)
 	_live = n
 	return n
+
+
+## 따로 그리는 그림 (예고 때부터 떠 있어 '새로 생긴 것'이 아니다): 디버프 제 그림(쇠사슬·혀·올가미)과 정예·중장의 쇠사슬.
+## 그 안의 바닥 그림은 제 층을 스스로 고르므로 남는다. 새 그림도 BossDebuff.VIEW에 걸면 같이 올라온다.
+static func _own(e: Enemy) -> Array:
+	var d := e.attack.data if e.attack else null
+	if d == null:
+		return []
+	var out: Array = []
+	var view := MetaRef.live(e, BossDebuff.VIEW) as CanvasItem
+	if view and BossDebuff.own_art(d):
+		out.append(view)
+	var snare := MetaRef.live(e, ChainSnareFx.META) as ChainSnareFx
+	if snare and snare._serial == e.attack.windup_serial and EliteBrush.chains(EliteBrush.of(e), d):
+		out.append(snare)
+	return out
 
 
 ## 올릴 그림인가: 제 층을 스스로 고르는 것(FireScar)·함께 쓰는 땅과 붓 조각 층(PaintFlashLayer)·이미 막 위인 것(접점 섬광)은 아니다.
