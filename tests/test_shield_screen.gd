@@ -34,6 +34,7 @@ func after_test() -> void:
 	AttackTokens.clear()
 	CommanderFormation.reset()
 	BossSim.reset_globals()
+	await get_tree().process_frame  # 지우기로 한 살·예고가 다 치워진 뒤에 센다
 
 
 func _put(id: String, at: Vector2) -> Enemy:
