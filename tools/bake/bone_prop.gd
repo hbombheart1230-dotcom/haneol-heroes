@@ -17,7 +17,7 @@ static func apply(model: Node, cfg) -> void:
 			continue
 		var att := BoneAttachment3D.new()
 		att.bone_name = String(item["bone"])
-		skel.add_child(att)
+		skel.add_child(att, true)  # 겹치지 않는 이름: 자동 이름(@…@2)은 저장된 모델의 옛 소품과 같아져 저장할 때 하나가 사라진다 (12-30)
 		var root := Node3D.new()
 		var p: Array = item.get("pos", [0, 0, 0])
 		var r: Array = item.get("rot", [0, 0, 0])
