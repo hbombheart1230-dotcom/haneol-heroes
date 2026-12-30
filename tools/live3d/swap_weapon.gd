@@ -2,6 +2,8 @@ extends SceneTree
 ## 가공 모델의 손에 든 것을 다른 소품으로 바꾼다 (12-29 여진 기마: 활을 들고 베던 것 → 칼을 쥐고 활은 등에).
 ## 굽기 작업의 "rigid" 가운데 "hide"가 있는 것만 주먹 속으로 거두고, "prop"을 붙이고, 동작의 "live_level"을 새긴다.
 ## rigid_patch.gd와 달리 나머지 "rigid"는 다시 하지 않는다: 말 탄 모델은 그 "Hips" 항목이 말 다리를 엉덩이뼈로 되돌린다.
+## 되돌릴 때는 저장소의 model.scn에서 시작한다. 원본부터 다시 가공하면(pack_model → horse_mount → 이것) 지금 모델과 같지 않다:
+## 세모 줄이기(decimate_models.gd)가 빠지고, "Horse_Tail7" 묶기는 말 뼈가 생기기 전에 지나가 버린다 (77ec17d5f처럼 따로).
 ## 몇 번 해도 같다. pack_model도 같은 작업 값을 쓴다.
 ##   godot --headless --path . -s res://tools/live3d/swap_weapon.gd -- fg_rider [...]
 
