@@ -325,4 +325,4 @@ func test_the_grown_crack_does_not_fold_at_the_joints() -> void:
 		fx.free()
 	print("[split-fold] ", folds, " / ", all)
 	assert_int(all).is_greater(50)
-	assert_float(float(folds) / all).is_less(0.05)
+	assert_float(float(folds) / all).is_less(0.01)  # 고치기 전 24/576
