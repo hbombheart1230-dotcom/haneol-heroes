@@ -6,6 +6,7 @@ extends "res://tools/sim/game_autopilot.gd"
 ## 줄 모으기: tools/sim/surv_report.py (영웅별 버틴 시간·경지·카드 간격·진 까닭).
 
 const SurvProbe := preload("res://tools/sim/surv_probe.gd")
+const SurvDmg := preload("res://tools/sim/surv_dmg.gd")
 const AllCards := preload("res://tools/sim/all_cards.gd")
 
 
@@ -14,6 +15,8 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 	var probe := SurvProbe.new()
 	probe.immortal = OS.get_environment("HH_SURV_IMMORTAL") == "1"
 	root.add_child(probe)
+	var dmg := SurvDmg.new()
+	root.add_child(dmg)
 	if OS.get_environment("HH_AP_ALLCARDS") == "1" and root.get_node_or_null("AllCards") == null:
 		var ac := AllCards.new()
 		ac.name = "AllCards"
@@ -42,5 +45,7 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 			var k := String(h[8])
 			by[k] = int(by.get(k, 0)) + int(h[4])
 		print("[vs-surv-hits] %s: %s" % [tag, JSON.stringify(by)])
+	print(dmg.line(tag))
 	probe.queue_free()
+	dmg.queue_free()
 	return r
