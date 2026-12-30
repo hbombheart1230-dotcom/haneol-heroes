@@ -35,7 +35,7 @@ func _run() -> void:
 		(h as StageHazards).setup(empty)
 	home = p.global_position
 	var modes := (a[6] if a.size() > 6 else "0-1-2").split("-")
-	for tag: String in ["old1"] + Array(modes).map(func(m: String) -> String: return "new" + m):
+	for tag: String in (["old1"] if a[5] != "-" else []) + Array(modes).map(func(m: String) -> String: return "new" + m):
 		var mode := int(tag.right(1))
 		sp.difficulty_mode = mode
 		sp.difficulty_level = [0, 3, 4][mode]
