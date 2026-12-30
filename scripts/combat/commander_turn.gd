@@ -139,7 +139,7 @@ static func stagger(members: Array[Enemy], delta: float) -> void:
 			var late := a if x > y or (x == y and a._seed_id() > b._seed_id()) else b
 			if not CommanderSpacing.yields(late):
 				late = b if late == a else a
-			if CommanderSpacing.yields(late) and not late.attack._holding and late.attack.windup_ratio() < d.stall_until:
+			if CommanderSpacing.yields(late) and not late.attack._holding and 1.0 - late.attack._timer / maxf(late.attack._windup_total, 0.001) < d.stall_until:  # 진짜 시계로 (지옥 늦춤은 그림의 진행만 멎는다, LateStop)
 				late.attack._timer += delta * d.stall
 				counts["stall"] = int(counts.get("stall", 0)) + 1
 
