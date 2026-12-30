@@ -110,10 +110,13 @@ extends Resource
 @export var long_from: float = 60.0  ## 획이 시작하는 자리 (칼끝, px)
 @export var long_min: float = 160.0  ## 가장 짧은 획
 @export var long_px: float = 46.0  ## 획 그림 높이 px
+@export var long_slim: float = 0.3  ## 획 굵기는 길이의 이 몫까지 (짧은 첫 줄이 덩어리로 안 보이게, 38)
 @export var long_tip: float = 0.0  ## 획 앞쪽 이 몫이 뾰족하게 모인다 (38: 굵어진 만큼 끝이 뭉툭한 덩어리로 보이지 않게). 0 = 그림 그대로
 @export var long_final_px: PackedFloat32Array = PackedFloat32Array()  ## 긴 칼바람 막타 초승달의 높이 px, 넓게 장마다 (38). 비면 wave_px
 @export var long_ratio: float = 1.9  ## 휨 (반지름 ÷ 길이): 클수록 곧다
-@export var long_turn: float = 4.0  ## 가운데에서 양옆으로 벌어지는 각 (도)
+@export var long_turn: float = 4.0  ## 가운데에서 양옆으로 벌어지는 가장 작은 각 (도)
+@export var long_fan: PackedFloat32Array = PackedFloat32Array([-1.0, 1.0, 0.0, -0.55, 0.55])  ## 줄마다 놓이는 자리 (부채 끝 = ±1): 셋이 함께 남아도 늘 다른 자리라 살 셋짜리로 안 보인다 (38)
+@export var long_fly_ratio: float = 0.8  ## 막타 초승달의 휨 (반지름 ÷ 현): 양 끝이 부채 밖으로 처지지 않게 완성의 흰 물결만큼 곧다 (38)
 @export_group("막타 머묾")
 @export var sweep_stay: Vector2 = Vector2(0.05, 0.4)  ## 막타 훑는 획이 다 벤 뒤 머무는 초, 영웅 쪽 뿌리부터 마르는 초
 @export var wave_hold: float = 0.08  ## 흰 줄이 길이 끝에 닿은 뒤 머무는 초

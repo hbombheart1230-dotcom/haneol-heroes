@@ -2,6 +2,7 @@ class_name YiStormRows
 extends RefCounted
 ## 칼바람 줄 쌓기의 계산 (순수·정적): 칼 시각표, 줄이 늦게 닿아 못 맞은 잔 칼의 이어 맞기 (BladeStormSkill에서 뗌, 400줄 규칙).
 
+const HIT_SAG := 0.298  ## 맞는 띠의 앞날이 현보다 나가는 몫 (touches_rows: 0.528 × (1 - cos(asin 0.9)))
 const SAG := 0.528 - 0.1696  ## 초승달의 처짐 ÷ 현 (YiBowStroke.crescent_rc: 반지름 = 현 × 0.528)
 
 
@@ -88,13 +89,17 @@ static func on_screen(s: BladeStormSkill, l: YiCrescentData, center: Vector2, di
 	return longer(s, l, center, dir, a, b, u, wide) if top(s, l) else [a, b]
 
 
-## 긴 칼바람의 줄 j [시작, 끝, 휜 쪽]: 칼끝에서 부챗살처럼 조금씩 벌어져, 그때 맞는 거리까지 (화면 끝 안).
-static func long_at(s: BladeStormSkill, l: YiCrescentData, center: Vector2, dir: Vector2, j: int, r: int, t: float, total: float, seen: float) -> Array:
+## 긴 칼바람의 줄 j [시작, 끝, 휜 쪽, 굵기]: 칼끝에서 부챗살처럼 벌어져, 그때 맞는 거리까지 (화면 끝 안). 굵기 th까지 더한 바깥 끝이 맞는 부채(cone_deg)의 끝이다 (38).
+static func long_at(s: BladeStormSkill, l: YiCrescentData, center: Vector2, dir: Vector2, j: int, r: int, t: float, total: float, seen: float, th := 0.0) -> Array:
+	var half := deg_to_rad(s.cone_deg) * 0.5
 	var reach := 0.0  # 여기까지 그어진 가장 먼 줄
 	for i in r:
 		if YiCrescentFx.row_time(l, i, r, total, s) <= t + 0.001:
 			reach = maxf(reach, YiCrescentFx.row_dist(s, l, i, r))
+	reach = minf(reach * (cos(half) + 2.0 * sin(half) * HIT_SAG), s.radius)  # 맞는 띠의 앞날 (YiCrescentFx.touches_rows)
 	var far := maxf(minf(reach, seen - l.seen_pad), l.long_from + l.long_min)
-	var turn: float = deg_to_rad(l.long_turn) * [-1.0, 1.0, 0.0][j % 3]
+	th = minf(th, (far - l.long_from) * l.long_slim)
+	var most := maxf(half - asin(minf(th * 0.5 / (far * 0.7), 0.9)), deg_to_rad(l.long_turn))  # 획은 길이의 7할쯤이 가장 굵다
+	var turn := most * l.long_fan[j % l.long_fan.size()]
 	var side := dir.orthogonal() * -signf(turn) * l.long_from * 0.2
-	return [center + dir * l.long_from + side, center + dir.rotated(turn) * far, 1.0 if j % 2 == 0 else -1.0]
+	return [center + dir * l.long_from + side, center + dir.rotated(turn) * far, 1.0 if j % 2 == 0 else -1.0, th]

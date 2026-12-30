@@ -351,16 +351,17 @@ static func row(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, center
 
 ## 긴 칼바람의 한 줄 (37): 칼에서 앞으로 길게 뻗는 가는 획. 칼 쪽부터 그어지고 칼 쪽(꼬리)부터 마른다. 끝은 그때 맞는 거리까지.
 static func _long(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, center: Vector2, dir: Vector2, j: int, r: int, t: float, total: float, sw: SwingStripData, seen: float) -> void:
-	var p := YiStormRows.long_at(s, l, center, dir, j, r, t, total, seen)
+	var th := l.long_px * GrowthStep.k(l.thick_by_stage, s.vfx_level) * l.charge_thick[YiCrescentFx.charge_step(s, total)]
+	var p := YiStormRows.long_at(s, l, center, dir, j, r, t, total, seen, th)
 	var a: Vector2 = p[0]
 	var b: Vector2 = p[1]
 	var bow: float = p[2]
+	th = p[3]
 	var chord := a.distance_to(b)
 	var rc := chord * l.long_ratio
 	var sag := rc - sqrt(rc * rc - chord * chord * 0.25)
-	var th := l.long_px * GrowthStep.k(l.thick_by_stage, s.vfx_level) * l.charge_thick[YiCrescentFx.charge_step(s, total)]
 	YiCrescentFx._at(ctx, sw.peak_t(), t, func(_parent: Node, age: float) -> void:
-		var n := YiBowStroke.crescent(ctx, s, sw, (a + b) * 0.5, (b - a).normalized().orthogonal() * bow, bow, th, chord, sag * 0.5)
+		var n := YiBowStroke.crescent(ctx, s, sw, (a + b) * 0.5, (b - a).normalized().orthogonal() * bow, bow, th, chord, (sag + th) * 0.5)  # 굵기의 가운데가 줄 위에 (어느 쪽으로 휘어도 부채 끝이 같게)
 		if n == null:
 			return
 		n.cres_ratio = l.long_ratio

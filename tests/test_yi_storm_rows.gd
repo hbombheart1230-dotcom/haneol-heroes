@@ -59,14 +59,14 @@ func test_rows_stop_inside_the_screen() -> void:
 
 ## 긴 칼바람: 줄은 가는 폭보다 훨씬 길게 앞으로, 갈수록 짧아지지 않고 화면 끝 안.
 func test_long_strokes_run_forward() -> void:
-	var s := _storm(940.0, 23.0)
+	var s := _storm(940.0, 29.64)
 	s.line_k = 1
 	var l := s.look.crescent
 	var was := 0.0
 	for j in 10:
-		var p := YiStormRows.long_at(s, l, Vector2.ZERO, Vector2.UP, j, 10, YiCrescentFx.row_time(l, j, 10, 1.8, s), 1.8, 540.0)
+		var p := YiStormRows.long_at(s, l, Vector2.ZERO, Vector2.UP, j, 10, YiCrescentFx.row_time(l, j, 10, 1.8, s), 1.8, 540.0, l.long_px)
 		var far := (p[1] as Vector2).length()
-		assert_float((p[0] as Vector2).distance_to(p[1])).is_greater(l.long_px * 3.0)
+		assert_float((p[0] as Vector2).distance_to(p[1])).is_greater(float(p[3]) * 3.0)
 		assert_float(far).is_less(540.0)
 		assert_float(far).is_greater_equal(was - 0.5)
 		was = far
@@ -111,3 +111,25 @@ func test_rows_never_grow_past_the_longest_stroke() -> void:
 			if j == 8:
 				fronts.append(-((g[0] as Vector2) + (g[1] as Vector2)).y * 0.5 + YiStormRows.SAG * chord)
 	assert_float(absf(fronts[0] - fronts[1])).override_failure_message(str(fronts)).is_less(8.0)
+
+
+## 긴 칼바람 30도 (38): 획들은 굵기까지 더해 맞는 부채를 채우고 그 밖으로 안 나간다. 이어진 셋은 늘 다른 자리.
+func test_long_strokes_fill_the_fan_and_stay_inside() -> void:
+	var s := _storm(940.0, 29.64)
+	s.line_k = 1
+	var l := s.look.crescent
+	for seen: float in [540.0, INF]:
+		var widest := [0.0, 0.0]
+		for j in 12:
+			var p := YiStormRows.long_at(s, l, Vector2.ZERO, Vector2.UP, j, 12, 1.79, 1.8, seen, l.long_px)
+			for u: float in [0.5, 0.6, 0.7, 0.8]:
+				for e: float in [-0.5, 0.5]:
+					var q := (p[0] as Vector2).lerp(p[1], u) + ((p[1] as Vector2) - p[0]).normalized().orthogonal() * float(p[3]) * e * (1.0 if u <= 0.7 else 0.8)
+					var a := rad_to_deg(Vector2.UP.angle_to(q))
+					assert_float(absf(a)).override_failure_message("줄 %d 몫 %.1f 각 %.1f" % [j, u, a]).is_less(29.64 * 0.5 + 2.5)
+					widest[0 if a < 0.0 else 1] = maxf(widest[0 if a < 0.0 else 1], absf(a))
+		for w: float in widest:
+			assert_float(w).override_failure_message(str(widest)).is_greater(29.64 * 0.5 - 1.5)
+	for j in 5:
+		var at := [l.long_fan[j % 5], l.long_fan[(j + 1) % 5], l.long_fan[(j + 2) % 5]]
+		assert_float(minf(minf(absf(at[0] - at[1]), absf(at[1] - at[2])), absf(at[0] - at[2]))).is_greater(0.4)
