@@ -237,3 +237,37 @@ func test_lifted_body_lands_whatever_it_was_showing() -> void:
 		p._process(0.0)
 		assert_float(e.sprite.position.y).is_equal_approx(ground + 5.0 - (0.0 if up > f.air_min else up), 0.5)
 		now_ms = t0
+
+
+## 3D 몸은 통통 뛰던 중에 죽을 때만 내려온다 (초충도 메뚜기 중장, 솟은 돌판 위면 판까지). 땅에서 죽은 3D 중장은 내딛던 몸짓 그대로 자리도 크기도 안 바뀐다.
+func test_3d_body_lands_only_from_a_hop() -> void:
+	for one: Array in [["cc_hopper_captain", true, 0.0], ["cc_hopper_captain", true, 60.0], ["cc_hopper_captain", false, 0.0],
+			["waegun_elite", false, 0.0], ["cc_mantis", false, 0.0], ["silla_spear", false, 0.0], ["tsushima_ronin", false, 0.0],
+			["yodong_rider", false, 0.0], ["gu_khitan_chief", false, 0.0]]:  # 몸이 남는 3D 중장·정예
+		var why := str(one)
+		var e := _spawn(_load("res://data/enemies/%s.tres" % one[0]))
+		assert_object(EnemySprite3D.rig_of(e)).override_failure_message(why).is_not_null()
+		if one[2] > 0.0:
+			e.set_meta(GwSlabRide.RAISED, one[2])
+		if one[1]:
+			e.brain._hop_left = e.brain.beh.hop_time * 0.5
+		var ground := e.data.sprite_offset.y * EnemySprite.look(e) - float(one[2])
+		e.sprite.position = Vector2(3.0, ground - 107.0 if one[1] else ground - 40.0)
+		e.sprite.scale = Vector2.ONE * EnemySprite.base_scale(e) * 1.08
+		var at := e.sprite.position
+		var size := e.sprite.scale
+		e.health.current = 1
+		e.health.damage(9999)
+		var p := EnemyDeathPose.of(e)
+		assert_object(p).override_failure_message(why).is_not_null()
+		var t0 := now_ms
+		for i in 5:
+			now_ms += 30
+			p._process(0.0)
+			if not one[1]:
+				assert_vector(e.sprite.position).override_failure_message(why).is_equal(at)
+				assert_vector(e.sprite.scale).override_failure_message(why).is_equal(size)
+		if one[1]:
+			assert_float(e.sprite.position.y).override_failure_message(why).is_equal_approx(ground, 0.5)
+			assert_float(e.sprite.scale.y).override_failure_message(why).is_equal_approx(EnemySprite.base_scale(e), 0.001)
+		now_ms = t0
