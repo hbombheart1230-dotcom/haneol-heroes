@@ -20,6 +20,9 @@ var mouth := Vector2.ZERO  # 뿌리 (전장 좌표)
 var tip := Vector2.ZERO
 var open := 0.0  # 입이 벌어진 정도
 var fat_k := 1.0  ## 살 굵기 배율 (33, FxWeightData.debuff)
+var pad_k := 1.0  ## 붙은 끝의 넓이 배율
+var lip := 0.0  ## 뿌리가 입안 어둠에 잠긴 길이 (px, 0 = 뿌리부터 다 보임)
+var bow := 0.0  ## 가운데가 옆으로 휜 만큼 (px)
 var _rope := VerletRope.new()
 var _t := 0.0
 var _stuck := -1.0  # 붙은 뒤 초 (음수 = 아직)
@@ -172,7 +175,8 @@ func _flesh(far: float) -> void:
 	var fat := thick(far)
 	var hit := exp(-_stuck / SPLAT * 1.6) if _stuck >= 0.0 else 0.0  # 붙은 순간 가장 납작
 	var wet := 0.55 + 0.45 * hit if _stuck >= 0.0 else 0.0  # 붙어 있는 동안의 넓은 끝
-	var end_px := minf(lerpf(72.0, PAD * lerpf(0.8, 0.62, hit), wet), far * 0.5)
+	var pad := PAD * pad_k
+	var end_px := minf(lerpf(72.0, pad * lerpf(0.8, 0.62, hit), wet), far * 0.5)
 	var small := lerpf(0.5, 1.0, smoothstep(40.0, 200.0, far))  # 짧게 나온 혀는 전체가 작다 (덩어리로 뭉치지 않게)
 	var line := PackedVector2Array()
 	var wide := PackedFloat32Array()
@@ -182,15 +186,17 @@ func _flesh(far: float) -> void:
 	for i in range(1, pts.size()):
 		walked.append(walked[i - 1] + pts[i].distance_to(pts[i - 1]))
 	var tight := smoothstep(REST * 0.9, REST * 2.2, far)
-	var curl := (tip - mouth).orthogonal().normalized() * _hook * 26.0 * small * (1.0 - wet)
+	var side := (tip - mouth).orthogonal().normalized() * _hook
+	var curl := side * 26.0 * small * (1.0 - wet)
 	for i in N + 10:  # 몸 N점 (줄을 따라) + 끝 10점 (촘촘히)
 		var u := (1.0 - end_px / far) * i / (N - 1.0) if i < N else 1.0 - end_px / far * (1.0 - (i - N + 1) / 10.0)
 		var r := clampf(1.0 - (1.0 - u) * far / end_px, 0.0, 1.0)
-		line.append(_along(pts, walked, u) + curl * r * r)
+		line.append(_along(pts, walked, u) + curl * r * r + side * bow * small * sin(PI * u))
 		var w := lerpf(BASE, THIN, smoothstep(0.0, 0.9, u)) * fat * fat_k + 9.0 * exp(-pow((u - _bulge * 0.8) / 0.16, 2.0))
-		w = lerpf(w, PAD * (1.0 + 0.8 * hit), smoothstep(0.0, 0.75, r) * wet)
-		wide.append(w * small * lerpf(0.6, 1.0, smoothstep(0.0, 0.08, u)))
-		tone.append(Color(r, 0.0, tight * (1.0 - r), 1.0))
+		w = lerpf(w, pad * (1.0 + 0.8 * hit), smoothstep(0.0, 0.75, r) * wet)
+		var out := smoothstep(0.0, lip, u * far) if lip > 0.0 else 1.0  # 입안: 좁고 어둠에 잠겼다가 입술에서 다 나온다
+		wide.append(w * small * lerpf(0.6, 1.0, smoothstep(0.0, 0.08, u)) * lerpf(0.7, 1.0, out))
+		tone.append(Color(r, 0.0, tight * (1.0 - r), out))
 	var under := PackedVector2Array()  # 그늘: 제 몸과 색이 가까운 배 위에서도 혀가 떠 보이게
 	var broad := PackedFloat32Array()
 	for i in line.size():

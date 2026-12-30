@@ -1,9 +1,15 @@
 class_name TongueLashFx
 extends BossSwallowView
-## 긴 혀 끌기 (39 오이당): 입에서 나온 혀 하나가 띠를 따라 뻗어 영웅에 붙고, 끄는 동안 이어져 있다가 되감긴다. 빗나가면 띠 끝까지 뻗었다 돌아온다.
-## 혀·입 자리·뻗는 때는 삼킴(BossSwallowView)과 같은 것. 거는 곳 = BossElementSet.tongues. 끌기·판정은 읽기만 한다.
+## 긴 혀 끌기 (39 오이당): 입안에서 나온 혀 하나가 치는 틀에 예고 띠의 끝까지 닿고, 되감기며 영웅을 낚아채 끌다가 입으로 돌아간다. 빗나가면 그냥 돌아온다.
+## 혀·뻗는 때는 삼킴(BossSwallowView)과 같은 것. 거는 곳 = BossElementSet.tongues. 끌기·판정은 읽기만 한다.
 
-const LASH := &"tongue_lash"
+const LASH := &"tongue_lash"  # StrikeLift가 이 이름으로 찾아 막 위로 올린다
+const SLIM := 0.78  ## 삼킬 때보다 가늘게: 뿌리가 입보다 좁다
+const BLUNT := 0.6  ## 뭉툭한 끝 (삼킬 때 퍼지는 넓이의 몫)
+const LIP := 46.0  ## 뿌리가 입안 어둠에 잠긴 길이 (px)
+const BOW := 26.0  ## 휜 만큼 (px)
+const INSIDE := Vector2(0, -22)  ## 뿌리 자리: 삼킬 때(턱 끝)보다 위, 입 줄
+const SNATCH := 0.35  ## 끄는 시간의 이 몫 동안 띠 끝에서 영웅으로 되감긴다
 
 
 ## 예고 시작 (BossElementFx.windup).
@@ -12,6 +18,10 @@ static func stand(e: Enemy) -> TongueLashFx:
 		return null
 	var v := TongueLashFx.new()
 	v._fit(e, e.data.attack_fx.element_set().tongues[BossElementFx.move_id(e.attack.data)])
+	v._tongue.fat_k *= SLIM
+	v._tongue.pad_k = BLUNT
+	v._tongue.lip = LIP
+	v._tongue.bow = BOW
 	e.set_meta(LASH, v)
 	return v
 
@@ -22,17 +32,34 @@ static func strike(e: Enemy, d: EnemyAttackData) -> bool:
 		return false
 	var v := MetaRef.live(e, LASH) as TongueLashFx
 	if v and v.phase == Phase.WAIT and v._serial == e.attack.windup_serial:
+		v._far = lane_end(e)
+		v._launch(v._far)
+		v._tongue.tip = v._far
+		v._from_tip = v._far
 		var p := MetaRef.valid(e.target) as Player
 		if e.attack.last_hit and p and not p.is_dead():
-			v.gulp(p, d.pull_time)
+			v.hero = weakref(p)
+			v._gulp = maxf(d.pull_time, 0.02)
+			v._tongue.stick(v._far)
+			v._go(Phase.GULP)
 		else:
-			v.miss(e.global_position + e.attack.aim_dir * d.length + CHEST)
+			v._go(Phase.OUT)
 	return true
 
 
 static func owns(e: Enemy, d: EnemyAttackData) -> bool:
 	var s := e.data.attack_fx.element_set() if e.data and e.data.attack_fx else null
 	return s != null and d != null and s.tongues.has(BossElementFx.move_id(d))
+
+
+## 예고 띠의 끝 (바닥).
+static func lane_end(e: Enemy) -> Vector2:
+	var a := e.attack
+	return (a.aim_origin if a.aim_origin != Vector2.ZERO else e.global_position) + a.aim_dir * a.data.length
+
+
+func mouth_now(e: Enemy) -> Vector2:
+	return super(e) + INSIDE * e.global_scale.abs()
 
 
 func _process(delta: float) -> void:
@@ -45,14 +72,28 @@ func _process(delta: float) -> void:
 	if phase == Phase.GULP:
 		var p := hero.get_ref() as Player if hero else null
 		if p == null or p.is_dead() or _t >= _gulp:  # 다 끌었다: 붙은 자리에서 떨어져 되감긴다
-			miss(_tongue.tip)
+			_far = _tongue.tip
+			_from_tip = _tongue.tip
+			_go(Phase.OUT)
 	_lash(e, delta)
 
 
-## 끄는 동안은 삼킴과 다르다: 혀끝이 입으로 가지 않고 끌리는 몸에 붙어 있다.
+## 삼킴과 다른 두 때: 치는 틀엔 영웅이 아니라 띠 끝에 닿고, 끄는 동안 혀끝은 입이 아니라 끌리는 몸에 붙어 있다.
 func _lash(e: Enemy, delta: float) -> void:
-	if phase != Phase.GULP:
+	var from := e.global_position + mouth_now(e)
+	if phase == Phase.WAIT:
+		var left := EnemyAttackPhase.strike_left(e.attack)
+		if left > SHOOT:
+			return
+		var goal := lane_end(e)
+		_launch(goal)
+		var k := clampf(1.0 - left / SHOOT, 0.0, 1.0)
+		_tongue.open = smoothstep(0.0, 0.35, k)
+		_tongue.step(delta, from, from.lerp(goal, 1.0 - (1.0 - k) * (1.0 - k)), k)
+	elif phase == Phase.GULP:
+		var k := clampf(_t / _gulp, 0.0, 1.0)
+		var at := (hero.get_ref() as Player).global_position + CHEST
+		_tongue.open = 1.0
+		_tongue.step(delta, from, _far.lerp(at, smoothstep(0.0, SNATCH, k)), 1.0 - k)
+	else:
 		super(e, delta)
-		return
-	_tongue.open = 1.0
-	_tongue.step(delta, e.global_position + mouth_now(e), (hero.get_ref() as Player).global_position + CHEST, 1.0 - clampf(_t / _gulp, 0.0, 1.0))
