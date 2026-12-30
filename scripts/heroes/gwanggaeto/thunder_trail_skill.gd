@@ -18,7 +18,7 @@ extends SkillDef
 ## 0보다 크면 내리친 경로 가운데에 이 시간(초) 감전 지대가 남는다.
 @export var field_time: float = 0.0
 @export var field_reach: PackedFloat32Array = PackedFloat32Array()  ## 넓게 0~4장의 지대 반지름 (px, 비면 길 폭). 줄이려던 것은 줄기의 폭이지 지대가 아니다 (12-26)
-@export var field_damage: int = 6
+@export var field_damage: int = 12
 ## 0보다 크면 (변형 꽂히는 벼락) 남은 전기가 길 끝으로 몰려와 이 안(px)의 가장 센 적에게 한 번 꽂힌다: 피해 = field_damage × field_final_hits.
 @export var field_final: float = 0.0
 @export var field_final_hits: float = 19.5

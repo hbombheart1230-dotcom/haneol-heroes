@@ -42,7 +42,7 @@ extends SkillDef
 @export_group("큰 변형 · 땅이 이어 솟음 (12-25: 같은 자리에 옥새까지 또 찍던 되찍기를 바꿈)")
 ## 0보다 크면 마지막 쾅에서 이 시간(초) 뒤부터 갈라진 판이 바깥으로 이어 솟는다 (옥새·소리·흔들림을 또 내지 않는다). 지나가는 적에게 피해 restamp_ratio배 한 번.
 @export var restamp_delay: float = 0.0
-@export var restamp_ratio: float = 0.7
+@export var restamp_ratio: float = 1.2
 ## 가운데에서 맞는 끝까지 가는 시간(초) · 돌 구르는 여음 (이것 하나).
 @export var heave_time: float = 0.5
 @export var heave_sfx: StringName = &"rumble"
@@ -52,15 +52,15 @@ extends SkillDef
 @export var wave_push: float = 0.0
 @export var wave_time: float = 0.7
 ## 물결 한 번의 피해 (damage의 배): 졸병 · 대장과 중장. 정예는 완성(restamp_ratio) 그대로. 기술 전체로 떼에서 완성의 1.25배, 대장에게 0.78배쯤.
-@export var wave_crowd: float = 1.125
-@export var wave_boss: float = 0.33
+@export var wave_crowd: float = 1.9
+@export var wave_boss: float = 0.69
 ## 번지는 땅에서 대장이 내리찍기에서 받는 몫: 대장은 마지막 물결만 줄여서는 완성의 0.86배 밑으로 안 내려간다 (12-26 실측).
 @export var wave_boss_strike: float = 0.8
 @export_group("몰아치기 · 깊은 옥새 (32)")
 ## 0보다 크면 완성의 바깥으로 솟는 땅 대신, 옥새가 가장 센 적의 발밑에 좁고 깊게 찍힌다 (DeepSealRun). 그 적에게만 damage × 이 비율.
 @export var seal_ratio: float = 0.0
 ## 옥새로 바꾸면 졸병이 내리찍기에서 받는 몫 (떼에서 완성의 0.7배 이상).
-@export var seal_crowd_strike: float = 1.1
+@export var seal_crowd_strike: float = 1.42
 @export var seal_size: float = 260.0
 @export var seal_time: float = 0.14
 ## 졸병·정예가 박혀 못 움직이는 시간 (초).

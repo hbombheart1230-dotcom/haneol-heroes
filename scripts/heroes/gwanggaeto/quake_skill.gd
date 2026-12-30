@@ -60,7 +60,7 @@ const DUST_FAR := 0.35     ## 그 밖의 먼지가 남는 몫
 ## 0보다 크면 내리찍고 이 시간(초) 뒤부터 갈라진 금을 따라 땅이 가운데서 맞는 끝까지 이어 솟는다 (그림·소리·흔들림을 또 내지 않는다).
 ## 솟음이 지나가는 적에게 피해 aftershock_ratio배 한 번. 띄우거나 끌거나 기절시키지 않는다.
 @export var aftershock_delay: float = 0.0
-@export var aftershock_ratio: float = 0.7
+@export var aftershock_ratio: float = 1.2
 ## 가운데에서 맞는 끝까지 가는 시간(초) · 돌 구르는 여음 (이것 하나).
 @export var heave_time: float = 0.5
 @export var heave_sfx: StringName = &"rumble"
@@ -70,7 +70,7 @@ const DUST_FAR := 0.35     ## 그 밖의 먼지가 남는 몫
 @export var rock_ratio: float = 0.0
 @export var gather_time: float = 0.34
 ## 바위로 바꾸면 졸병이 내리치기에서 받는 몫 (떼에서 완성의 0.7배 이상).
-@export var rock_crowd_strike: float = 1.1
+@export var rock_crowd_strike: float = 1.42
 @export_group("쓸어버리기 · 땅 가르기 (32)")
 ## 0보다 크면 완성의 솟음이 원 끝에서 멈추지 않고, 큰 금 rift_lines개가 이 길이(px)까지 그대로 자란다 (EarthSplitRun). 자란 금 위의 적도 한 번 맞는다.
 @export var rift_len: float = 0.0

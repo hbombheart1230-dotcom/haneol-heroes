@@ -196,7 +196,7 @@ script = ExtResource("3_mod")
 target = &"tap"
 property = &"rock_ratio"
 op = 0
-value = 1.2
+value = 1.8
 
 [sub_resource type="Resource" id="Up_quake_rock"]
 script = ExtResource("2_up")
