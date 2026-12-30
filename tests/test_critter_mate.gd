@@ -132,6 +132,24 @@ func test_a_shaken_worm_takes_its_mates_along() -> void:
 	assert_int(_alive(CritterMate.SITTING)).is_equal(rest)
 
 
+## 한 놈 물기: 물결을 기다리는 사이 다시 부르면 앞 부름의 짝나비는 안 온다.
+func test_a_second_call_drops_the_waiting_mates() -> void:
+	var rb := _build(SA)
+	rb.apply(_card(rb.hero, &"major_focus"))
+	_foe(Vector2(110, 0), UnframedBoss.of(BOSS)).set_meta(BossBreak.UNTIL, INF)
+	ctx.fx = auto_free(FxLayer.new())
+	add_child(ctx.fx)
+	var tap := rb.hero.kit.tap as CritterSkill
+	ctx.skill = tap
+	tap.cast(ctx, 0.0)
+	for i in 30:
+		await get_tree().physics_frame
+	tap.cast(ctx, 0.0)
+	for i in 55:  # 앞 부름의 때 (1.2초)는 지났고 뒤 부름의 때는 아직
+		await get_tree().physics_frame
+	assert_int(_alive(CritterMate.SITTING)).is_equal(0)
+
+
 ## 큰 벌레가 먼저 사라지면 짝나비는 남은 벌레에게 옮겨 붙는다.
 func test_a_mate_finds_the_next_worm() -> void:
 	var rb := _build(SA, FULL)

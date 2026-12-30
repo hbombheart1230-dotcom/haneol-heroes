@@ -7,6 +7,7 @@ extends SummonCritter
 const SITTING := &"critter_mates"  ## 풀벌레 무리(CritterSkill.GROUP)에는 안 든다: 마릿수·쌓임·털기의 셈에 안 잡힌다
 const SIZE := 78.0  ## 작게: 큰 나비와 그 줄이 먼저 읽힌다
 const GONE := 0.5
+const CALL := &"critter_mate_call"  ## 영웅 메타: 몇 번째 부름인지. 물결을 기다리는 사이 다시 불렀으면 앞 부름의 것은 안 온다
 const SOON := 0.15  ## 다시 부르면 앞서 부른 짝나비가 이만에 옅어진다 (새 나비와 겹쳐 너무 많지 않게)
 const FAR := 700.0  ## 큰 벌레가 이보다 멀면 곁으로 (구역을 넘을 때 큰 벌레만 옮겨진다)
 const THROWN := 380.0  ## 털려 나가는 빠르기 (px/초, 사라질 때까지 느려진다)
@@ -31,11 +32,15 @@ static func call_in(s: CritterSkill, ctx: SkillContext, p_crew: Array[SummonCrit
 		var many := maxi(mini(before, SHOWN) - p_crew.size(), 0)
 		join(p_crew, many)
 		return many
+	var call: int = int(ctx.player.get_meta(CALL, 0)) + 1
+	ctx.player.set_meta(CALL, call)
 	TickDelay.after(ctx.player.get_parent(), AFTER_WAVE, func() -> void:
 		var left: Array[SummonCritter] = []
 		for c: Variant in p_crew:
 			if is_instance_valid(c) and not c.is_queued_for_deletion() and is_instance_valid(c.target) and CritterSwat.is_boss_tier(c.target):
 				left.append(c)
+		if left.is_empty() or not is_instance_valid(left[0].owner_node) or int(left[0].owner_node.get_meta(CALL, 0)) != call:
+			return
 		join(left, maxi(mini(before, SHOWN_PREY) - p_crew.size(), 0)))
 	return 0
 
