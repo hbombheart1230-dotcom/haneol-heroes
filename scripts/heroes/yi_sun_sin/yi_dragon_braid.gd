@@ -128,6 +128,8 @@ func layer_z(t: float) -> int:
 
 func _process(delta: float) -> void:
 	super(delta)
+	if not line.is_empty() and material is ShaderMaterial:
+		YiBiteLook.turn(material as ShaderMaterial, braid, gather_q())
 	z_index = layer_z(_t)  # 12-28: 영웅 둘레를 도는 첫 동안은 바닥 위·사람 밑 (몸을 덮지 않게), 앞으로 빠져나가면 기술 층
 
 
@@ -141,13 +143,8 @@ func over(i: int, t: float) -> bool:
 ## 마리마다 색표를 셰이더에 (가닥 1~3; 첫째는 그림 그대로). 재질을 못 얻으면 (붓 그림 끔) 색은 그대로.
 func paint_palette() -> void:
 	var m := material as ShaderMaterial
-	if m == null:
-		return
-	m.set_shader_parameter("strands", 1.0)
-	for k in 3:
-		m.set_shader_parameter("pal_d%d" % (k + 1), braid.pal_dark[k])
-		m.set_shader_parameter("pal_l%d" % (k + 1), braid.pal_light[k])
-		m.set_shader_parameter("pal_c%d" % (k + 1), braid.pal_cut[k])
+	if m:
+		YiBiteLook.strands(m, braid)
 
 
 ## i째 용이 무는 모습이 그려지는 시각 (그림만 — 때리는 시각 bite_at은 그대로). 한꺼번에 물 때는 같다.
@@ -323,7 +320,7 @@ func _draw() -> void:
 			var p := lerpf(tail, h, v)
 			var at := way[k]
 			var tan := (way[mini(k + 1, BODY_SEGS)] - way[maxi(k - 1, 0)]).normalized()
-			var nn := Vector2(-tan.y, tan.x) * side * w * 0.5 * lerpf(braid.tail_w, 1.0, minf(v * 3.0, 1.0))
+			var nn := Vector2(-tan.y, tan.x) * side * w * 0.5 * lerpf(braid.tail_w, 1.0, minf(v * 3.0, 1.0)) * (YiBiteLook.neck(braid, q, v) if q > 0.0 else 1.0)
 			var u := skin_u((1.0 - v) * long, w, long / BODY_SEGS)
 			pts.append(at - nn)
 			pts.append(at + nn)
@@ -331,7 +328,7 @@ func _draw() -> void:
 			uvs.append(Vector2(u, float(i) + 0.99))
 			var front := lerpf(cos(wind(i, p)), cos(weave(i, v)), m) * 0.5 + 0.5
 			var c := col * lerpf(lerpf(braid.shade, 1.0, front), 1.0, smoothstep(0.5, 0.95, q))
-			c.a = col.a
+			c.a = col.a * (YiBiteLook.tail(braid, q, v) if q > 0.0 else 1.0)
 			cols.append(c)
 			cols.append(c)
 			if k > 0:  # 깊이(위) + 꼭짓점 번호(아래)를 한 수에 담아 정렬
