@@ -10,7 +10,7 @@ static func _free(e: Enemy, now: float) -> bool:
 			or e.health.is_dead() or e.is_stunned() or e.attack == null or e.attack.is_busy():
 		return false
 	var d := e.global_position.distance_to(p.global_position)
-	return d >= ShieldMarch.DATA.near and d <= ShieldMarch.DATA.far and not OffscreenCatchup.is_off(e.get_viewport(), e.global_position, 0.0)
+	return d >= (ShieldMarch.DATA.wall_keep if ShieldRow.fresh(e.get_parent() as EnemySpawner) else ShieldMarch.DATA.near) and d <= ShieldMarch.DATA.far and not OffscreenCatchup.is_off(e.get_viewport(), e.global_position, 0.0)
 
 
 static func form(e: Enemy, now: float) -> void:

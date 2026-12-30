@@ -22,6 +22,8 @@ var front := Vector2.ZERO
 var wall := false
 var width := 0
 var gap := 0.0  # 방패 사이 (그려진 너비로, ShieldWall.cell)
+var host: FormationBrain  # 뒤에 숨긴 활·총의 줄 (ShieldScreen)
+var host_at := 0.0  # 다음에 볼 시각
 var behind := -1.0  # 영웅이 줄 뒤로 간 시각
 var cells: Dictionary = {}  # 적 번호 → 칸
 var close_at := INF

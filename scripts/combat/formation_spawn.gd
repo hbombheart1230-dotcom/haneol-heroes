@@ -11,7 +11,11 @@ static func spawn(sp: EnemySpawner, d: FormationData) -> FormationBrain:
 	var t := sp.target.global_position
 	var anchor := t
 	var facing := Vector2.DOWN
-	if d.shape != FormationData.Shape.RING:
+	var wall := ShieldScreen.behind(sp, d)  # 방패 벽이 있으면 그 바로 뒤에 두 줄로
+	if not wall.is_empty():
+		facing = wall[1]
+		anchor = sp.bounded(wall[0] - facing * ShieldMarch.DATA.wall_back)
+	elif d.shape != FormationData.Shape.RING:
 		var up := -1.0 if sp.rng.randf() < 0.5 else 1.0
 		var other := _live_anchor(sp)
 		if other != Vector2.INF:  # 이미 대형이 있으면 영웅 반대쪽에 (두 묶음이 겹쳐 서지 않게)
@@ -26,7 +30,7 @@ static func spawn(sp: EnemySpawner, d: FormationData) -> FormationBrain:
 	var placed := 0
 	for i in d.count:
 		var slot := i
-		var at: Variant = free_point(sp, b.slot_point(i))  # 바위·가림막 속 자리면 그 자리 가까이 빈 곳 (모양 유지)
+		var at: Variant = free_point(sp, b.slot_point(i) if wall.is_empty() or i >= int(wall[3]) * 2 else ShieldScreen.spot(wall[0], facing, wall[2], wall[3], i))  # 바위·가림막 속 자리면 그 자리 가까이 빈 곳 (모양 유지)
 		if at == null:  # 둘레가 다 막혔다: 이 구성원은 내지 않는다 (바위 속에 서지 않게; 대형은 빈자리로 센다)
 			b.skip()
 			continue

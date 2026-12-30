@@ -43,15 +43,16 @@ static func _open(sp: EnemySpawner, p: Vector2) -> bool:
 static func _pick(sp: EnemySpawner, d: EnemyData, at: Vector2, hero: Vector2, sides: Array) -> Dictionary:
 	var dd: ShieldMarchData = ShieldMarch.DATA
 	var body: Vector4 = CommanderSpacing.data().bodies.get(d.id, CommanderSpacing.data().body_default)
+	var screen := _screens(sp)
 	var best := {}
 	var most := -1
 	for s: float in sides:
 		for x: float in SHIFTS:
 			var row := {"n": 0, "slot": 0, "side": s, "gap": body.x / maxf(body.w, 0.01) * dd.wall_apart,
-				"mid": hero + Vector2(clampf(at.x - hero.x, -90.0, 90.0) + x, dd.wall_from * s)}
+				"mid": hero + Vector2(clampf(at.x - hero.x, -90.0, 90.0) + x, (dd.screen_from if screen else dd.wall_from) * s)}
 			var open := 0
 			for k in dd.wall_max:
-				open += int(_open(sp, _slot(row, k)))
+				open += int(_open(sp, _slot(row, k)) and (not screen or _open(sp, _slot(row, k) + Vector2(0.0, (dd.wall_back + dd.wall_row) * s))))  # 뒤에 활병이 설 데까지
 			if open > most:
 				most = open
 				best = row
@@ -60,3 +61,31 @@ static func _pick(sp: EnemySpawner, d: EnemyData, at: Vector2, hero: Vector2, si
 	if sides.size() == 1 and most < 2:  # 건너편이 막혔다: 첫 줄 위에 겹치지 않게 원래 뽑은 자리로
 		best["slot"] = SLOTS.size()
 	return best
+
+
+## 이번 물결에 벽 뒤로 갈 활·총 줄이 있나.
+static func _screens(sp: EnemySpawner) -> bool:
+	if sp.waves == null or sp.waves.index < 0 or sp.waves.index >= sp.waves.data.waves.size():
+		return false
+	return sp.waves.data.waves[sp.waves.index].formations.any(func(f: FormationData) -> bool: return ShieldScreen.fits(f))
+
+
+## 방금 한 줄로 나온 방패들인가 (아직 벽이 되기 전: 영웅이 가까워도 무리를 짓는다).
+static func fresh(sp: EnemySpawner) -> bool:
+	var row: Dictionary = sp.get_meta(ROW, {}) if sp else {}
+	return not row.is_empty() and int(row["n"]) >= 2 and EnemyAttack.now_sec() - float(row["at"]) <= ShieldMarch.DATA.fresh_time
+
+
+## 줄을 기다리는 방패들 [가운데, 앞쪽, 사이, 칸 수] (ShieldScreen.behind). 한 줄에 한 번만 내준다.
+static func waiting(sp: EnemySpawner) -> Array:
+	if not fresh(sp):
+		return []
+	var row: Dictionary = sp.get_meta(ROW)
+	if row.has("used"):
+		return []
+	row["used"] = true
+	var n := int(row["n"])
+	var mid := Vector2.ZERO
+	for k in n:
+		mid += _slot(row, k)
+	return [mid / n, Vector2(0.0, -float(row["side"])), row["gap"], n]

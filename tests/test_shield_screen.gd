@@ -1,0 +1,158 @@
+extends GdUnitTestSuite
+## 방패 벽은 활병 앞을 막는다 (12-30 사용자 "뒤에 원거리를 막아줘야지"): 같은 쪽에 나와 뒤에 두 줄로 숨기고, 두고 가지 않는다.
+
+const DT := 1.0 / 60.0
+const ID := "yodong_shieldman"
+
+var hero: Player
+var sp: EnemySpawner
+var now := 100.0
+
+
+func before_test() -> void:
+	hero = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	hero.add_child(h)
+	add_child(hero)
+	hero.set_physics_process(false)
+	hero.health.max = 100000
+	hero.health.current = 100000
+	sp = auto_free(EnemySpawner.new())
+	sp.enemy_scene = preload("res://scenes/enemy.tscn")
+	sp.target = hero
+	sp.horde_enabled = false
+	add_child(sp)
+	sp.set_physics_process(false)
+	AttackTokens.clear()
+	CommanderFormation.reset()
+	now = 100.0
+	EnemyAttack.clock = func() -> float: return now
+
+
+func after_test() -> void:
+	AttackTokens.clear()
+	CommanderFormation.reset()
+	BossSim.reset_globals()
+
+
+func _put(id: String, at: Vector2) -> Enemy:
+	var e: Enemy = sp.spawn_at(load("res://data/enemies/%s.tres" % id), at)
+	e.global_position = at
+	e.set_physics_process(false)
+	return e
+
+
+func _tree_step(secs: float) -> void:
+	for i in int(secs / DT):
+		now += DT
+		for e in sp.get_children():
+			if e is Enemy and not (e as Enemy).health.is_dead():
+				(e as Enemy)._physics_process(DT)
+		FormationSpawn.tick_all(sp, DT)
+
+
+func _band() -> ShieldBand:
+	for b: ShieldBand in ShieldBand.of.values():
+		if b.wall:
+			return b
+	return null
+
+
+func _row(n: int = 4, y: float = -320.0) -> void:
+	for i in n:
+		_put(ID, Vector2((i - (n - 1) * 0.5) * 71.0, y))
+
+
+## 활 줄 하나: 예고 없이 바로 세운다.
+func _line(at: Vector2) -> FormationBrain:
+	var d := load("res://data/formations/yodong_bowman_arc.tres") as FormationData
+	var f := FormationBrain.new(d, sp, at, at.direction_to(hero.global_position))
+	sp.formations.append(f)
+	for i in d.count:
+		var e := _put("yodong_bowman", f.slot_point(i))
+		f.join(e, i)
+	return f
+
+
+func _behind(b: ShieldBand, f: FormationBrain) -> int:
+	return f.alive().filter(func(e: Enemy) -> bool:
+		var off := e.global_position - b.at
+		return off.dot(b.front) < -20.0 and absf(off.dot(b.front.orthogonal())) < b.gap * 2.5).size()
+
+
+## 활 대형은 방금 나온 방패 줄의 바로 뒤, 영웅 반대쪽에 두 줄로 나온다.
+func test_the_line_rises_behind_the_shields() -> void:
+	var d := load("res://data/formations/yodong_bowman_arc.tres") as FormationData
+	assert_bool(ShieldScreen.fits(d)).is_true()
+	assert_bool(ShieldScreen.fits(load("res://data/formations/four_garrisons_hunt_ring.tres"))).is_false()
+	var shield := load("res://data/enemies/%s.tres" % ID) as EnemyData
+	for i in 4:
+		ShieldRow.place(sp, shield, Vector2(20, -300), Vector2.ZERO)
+	var wall := ShieldScreen.behind(sp, d)
+	assert_int(wall.size()).is_equal(4)
+	assert_float((wall[1] as Vector2).y).is_equal(1.0)
+	for i in 8:
+		assert_float(ShieldScreen.spot(wall[0], wall[1], wall[2], wall[3], i).y).is_less((wall[0] as Vector2).y - 50.0)
+	assert_array(ShieldScreen.behind(sp, d)).is_empty()  # 한 줄에 한 번
+
+
+## 반원으로 흩어진 활병이 벽 뒤로 모이고, 벽은 그 앞에서 멈춰 기다린다.
+func test_the_arc_gathers_behind_the_wall_and_the_wall_stays() -> void:
+	_row()
+	var f := _line(Vector2(0, -400))
+	_tree_step(8.0)
+	var b := _band()
+	assert_object(b.host).is_same(f)
+	assert_int(_behind(b, f)).is_equal(8)
+	assert_float(b.at.distance_to(hero.global_position)).is_between(ShieldMarch.DATA.screen_dist - 12.0, ShieldMarch.DATA.screen_dist + 40.0)
+	_tree_step(6.0)
+	assert_float(b.at.distance_to(hero.global_position)).is_greater(ShieldMarch.DATA.screen_dist - 12.0)
+	assert_int(_behind(b, f)).is_equal(8)
+
+
+## 활 대형이 건너편에 있으면 벽이 그쪽으로 돌아가 앞을 막는다.
+func test_the_wall_goes_round_to_the_archers() -> void:
+	_row()
+	_line(Vector2(0, 400))
+	_tree_step(12.0)
+	var b := _band()
+	assert_float(b.front.y).is_less(0.0)
+	assert_float(b.at.y).is_greater(0.0)
+	assert_int(_behind(b, b.host)).is_greater_equal(6)
+
+
+## 앞에서 친 평타는 방패에 막혀 활병에게 안 닿고, 옆에서 치거나 앞의 방패가 없으면 닿는다.
+func test_a_basic_swing_does_not_reach_through_the_wall() -> void:
+	_row()
+	_line(Vector2(0, -400))
+	_tree_step(8.0)
+	var b := _band()
+	var m := b.men[0]
+	var front := m.global_position + b.front * 160.0
+	assert_bool(ShieldScreen.covers(m, front)).is_true()
+	assert_bool(ShieldScreen.covers(m, m.global_position - b.front * 60.0)).is_false()
+	assert_bool(ShieldScreen.covers(b.shields[0], front)).is_false()
+	b.shields.assign(b.shields.filter(func(s: Enemy) -> bool: return absf(s.global_position.x - m.global_position.x) > b.gap * 0.6))
+	assert_bool(ShieldScreen.covers(m, front)).is_false()
+
+
+## 벽이 다 무너지면 줄은 제 모양으로 돌아가고, 활병이 다 쓰러지면 벽은 다시 영웅에게 다가온다.
+func test_the_two_let_go_of_each_other() -> void:
+	_row()
+	var f := _line(Vector2(0, -400))
+	_tree_step(8.0)
+	var b := _band()
+	for m in f.alive():
+		(m as Enemy).health.kill()
+	_tree_step(10.0)
+	assert_object(b.host).is_null()
+	assert_float(b.at.distance_to(hero.global_position)).is_less(170.0)
+	_tree_step(0.1)
+	var g := _line(Vector2(0, -400))
+	_tree_step(2.0)
+	assert_object(b.host).is_same(g)
+	for s in b.shields.duplicate():
+		s.health.kill()
+	assert_object(ShieldScreen.of_line(g)).is_null()
+	assert_bool(g.alive().any(func(e: Enemy) -> bool: return ShieldBand.bound(e))).is_false()

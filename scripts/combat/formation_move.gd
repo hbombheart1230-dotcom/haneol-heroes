@@ -10,6 +10,10 @@ extends RefCounted
 static func anchor(b: FormationBrain, delta: float, player: Node2D, walk_in: bool = false) -> bool:
 	if player == null or b.cycle.phase == FormationCycle.Phase.FORM or not (b.cycle.is_moving() or walk_in or b.drum.waiting):
 		return false
+	var wall := ShieldScreen.anchor(b)  # 방패 벽 뒤에 숨은 줄: 벽을 따라간다
+	if wall != Vector2.INF:
+		b.anchor = b.spawner.bounded(wall)
+		return true
 	var to := player.global_position - b.anchor
 	var dist := to.length()
 	var speed := (b.data.member.move_speed if b.data.member else 0.0) * b.data.speed_mult

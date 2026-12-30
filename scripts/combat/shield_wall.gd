@@ -80,7 +80,8 @@ static func goal(b: ShieldBand, hero: Vector2) -> Vector2:
 			var gap := far - (hero.y - o.at.y) * side
 			if gap > 0.0 or (gap == 0.0 and o.get_instance_id() < b.get_instance_id()):
 				back = DATA.wall_behind
-	return hero - Vector2(0.0, side * (clampf(far, minf(DATA.wall_keep, DATA.push_dist), DATA.push_dist) + back))
+	var stop := DATA.screen_dist if b.host else DATA.push_dist  # 활병을 맡았으면 그 앞을 지킨다
+	return hero - Vector2(0.0, side * (clampf(far, minf(DATA.wall_keep, stop), stop) + back))
 
 
 ## 영웅이 줄 뒤에 about_time초 있으면 그 자리에서 뒤로 돈다 (칸은 지금 선 차례로 다시, 앞면은 저마다 제 빠르기로 돈다).
@@ -92,6 +93,8 @@ static func _about(b: ShieldBand, hero: Vector2, now: float) -> void:
 		b.behind = now
 	elif now - b.behind >= DATA.about_time:
 		b.behind = -1.0
+		if b.host:  # 활병을 가운데 두고 반대쪽으로 돌아가 다시 막는다
+			b.at -= Vector2(0.0, side) * (DATA.wall_back * 2.0 + DATA.wall_row)
 		b.front = Vector2(0.0, -side)
 		b.front = toward(b, hero)
 		cell(b)
@@ -256,6 +259,8 @@ static func step(b: ShieldBand, e: Enemy, pace: float, now: float) -> Vector2:
 ## 뒤 자리 [줄에서 뒤로, 옆으로]: 방패 하나하나의 바로 뒤부터 채운다.
 static func spot(b: ShieldBand, i: int) -> Vector2:
 	var n := maxi(b.width, 2)
+	if b.host:
+		return ShieldScreen.spot(b.at, b.front, b.gap, n, i)
 	@warning_ignore("integer_division")
 	var row := i / n
 	return b.at - b.front * (DATA.wall_back + DATA.wall_row * row) + b.front.orthogonal() * (i % n - (n - 1) * 0.5) * b.gap

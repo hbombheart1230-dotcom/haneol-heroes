@@ -96,6 +96,10 @@ extends Resource
 @export var wall_beside: float = 0.5
 ## 첫 무리로 나올 때: 첫 방패병은 영웅의 위나 아래 이만큼 (px), 다음은 그 옆에 붙어 나온다 (0 = 흩어져 나옴).
 @export var wall_from: float = 430.0
+## 활병 앞을 막는 벽 (ShieldScreen): 영웅에게서 이만큼에서 멈춰 뒤의 줄을 지킨다 (px, 0 = 끔). 그 물결의 방패가 나오는 거리, 나온 지 이만큼(초)은 '방금'.
+@export var screen_dist: float = 225.0
+@export var screen_from: float = 320.0
+@export var fresh_time: float = 2.0
 ## 앞 방패병이 나온 지 이만큼(초) 안에 나오면 같은 줄이다.
 @export var row_wait: float = 6.0
 ## 고른 난이도 이 값까지는 벽이 서 있는 동안 활 차례가 한 줄뿐 (-1 = 끔).

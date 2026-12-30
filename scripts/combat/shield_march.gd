@@ -106,6 +106,7 @@ static func _run(b: ShieldBand, dt: float, now: float) -> void:
 	var there := false  # 벽이 설 자리에 닿았다
 	if b.wall:
 		ShieldWall.one_strikes(b)
+		ShieldScreen.tick(b, p.global_position, now)
 		var to := ShieldWall.goal(b, p.global_position) - b.at
 		there = to.length() <= 6.0
 		var way := to.normalized()
