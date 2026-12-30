@@ -1,7 +1,7 @@
 class_name StandBoltFx
 extends Node2D
 ## 낙뢰 완성 '한 기둥'과 변형 '벼락 기둥' (32): 거듭 떨어지는 벼락이 아니라 이어진 기둥 하나가 한 적 위에 서서 짓누른다.
-## 꽂히는 순간 FRONT초만 몸 앞에서 환하고, 그 뒤로는 몸들 뒤에 서서 맞는 적이 보인다. 적이 움직이면 따라간다.
+## 꽂히는 순간 FRONT초만 몸 앞에서 환하고, 그 뒤로는 몸들 뒤에 서서 맞는 적이 보인다. 변형은 닿는 순간부터 몸 뒤에 선다 (39: 대장의 몸과 예고가 읽히게). 적이 움직이면 따라간다.
 ## 같은 그물 한 벌을 앞·뒤 두 겹이 때를 나눠 그린다 (한 번에 그리기 하나). 그림뿐, 판정과 피해는 LightningSkill.
 
 const FRONT := 0.1   ## 몸 앞에 있는 시간 (초)
@@ -59,9 +59,10 @@ func _ready() -> void:
 	add_to_group(CastLife.RUN_OUT)
 	z_as_relative = false
 	var f := Feedback.instance
+	var ahead := 0.0 if grow > 1.0 else FRONT
 	for front: bool in [false, true]:
 		var l := GwStormLayer.make(self, GwStormMesh.of(&"big"), GwStorm.BOLT, 1, {"core": 1.0 if GwStorm.look == &"na" or grow > 1.0 else 0.0,
-			"stand": stand, "stand_beat": beat, "grow": minf(grow, 1.12), "heart": 1.0 if grow > 1.0 else 0.0, "last_blow": last, "part": Vector2(-1.0, FRONT) if front else Vector2(FRONT, 9.0)})
+			"stand": stand, "stand_beat": beat, "grow": minf(grow, 1.12), "heart": 1.0 if grow > 1.0 else 0.0, "last_blow": last, "part": Vector2(-1.0, ahead) if front else Vector2(ahead, 9.0)})
 		l.z_as_relative = false
 		l.z_index = 5 if front else (f.feel.skill_art_z if f and f.feel else 0)
 		_layers.append(l)

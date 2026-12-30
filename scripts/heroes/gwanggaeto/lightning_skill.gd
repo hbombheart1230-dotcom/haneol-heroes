@@ -233,7 +233,7 @@ func _bolt(ctx: SkillContext, rake: WaveRake, spot: Vector2, dmg: int, delay: fl
 		rake.schedule_fx(maxf(delay - GwStorm.FALL, 0.0), func() -> void:
 			if is_instance_valid(storm):
 				storm.fall(mark.now() if mark else spot, delay, big and not thin, false, big_strands, big_thick * (pillar_thick if pillar_strikes > 1 else 1.0) if big and not thin else wk,
-					pillar_stay(again) if big and pillar_strikes > 1 else 0.49))
+					pillar_stay(again) if big and pillar_strikes > 1 else 0.49, 0.0, FoeMark.form(self)))
 	var draw := func() -> void:
 		var at := mark.now() if mark else spot
 		if vfx_impact == null and ctx.fx:
@@ -243,14 +243,14 @@ func _bolt(ctx: SkillContext, rake: WaveRake, spot: Vector2, dmg: int, delay: fl
 		if is_instance_valid(storm):  # 그림은 GwStorm이 맡고, 여기서는 소리·떨림·무대 장치만
 			sk.vfx_impact = GwStorm.quiet(keep)
 			if again and not thin and pillar_grow > 1.0:  # 벼락 기둥의 끝: 땅을 크게 가른다
-				storm.land_big(at, (sr + splash_edge_px) * 1.3, false, GwStorm.stony(self))
+				storm.land_big(at, (sr + splash_edge_px) * 1.3, false, GwStorm.stony(self), true)
 				ctx.shake(last_shake)
 				if last_sfx != &"" and Feedback.instance:
 					Feedback.instance.play(last_sfx, 0.0, 0.85)
 			elif again:
-				storm.land_again(at, sr + splash_edge_px, post.swell() if is_instance_valid(post) else 1.0)
+				storm.land_again(at, sr + splash_edge_px, post.swell() if is_instance_valid(post) else 1.0, pillar_grow > 1.0)
 			elif big:
-				storm.land_big(at, sr + splash_edge_px, leap_count > 0, GwStorm.stony(self))
+				storm.land_big(at, sr + splash_edge_px, leap_count > 0, GwStorm.stony(self), FoeMark.form(self))
 			else:
 				storm.land(at, sr + splash_edge_px, false, lerpf(1.0, 1.6, clampf(wk - 1.0, 0.0, 1.0)))
 		ctx.impact(at, Vector2.ZERO, sr, sr + splash_edge_px)
