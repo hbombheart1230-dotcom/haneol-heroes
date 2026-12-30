@@ -5,5 +5,5 @@
 [resource]
 script = ExtResource("1_fp")
 cells = {
-&"silla_wae_veteran": PackedInt32Array(1, 4, 2)
+&"silla_wae_veteran": PackedInt32Array(1, 2, 2)
 }

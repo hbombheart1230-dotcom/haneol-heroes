@@ -5,7 +5,7 @@ extends Resource
 const PATH := "res://data/feel/fall_pose.tres"
 static var _cache: FallPoseData
 
-## 적 id → 죽는 동작에서 쓸 칸 [땅에 닿는 칸, 다 누운 칸, 주저앉는 칸]. 없는 적은 예전대로 눕힌다 (down_tilt_deg).
+## 적 id → 죽는 동작에서 쓸 칸 [땅에 닿는 칸, 가장 낮은 칸, 주저앉는 칸] (엎드린 칸은 칼끝이 그림 칸에서 잘려 무릎까지만). 없는 적은 예전대로 눕힌다 (down_tilt_deg).
 @export var cells: Dictionary = {}
 ## 죽는 동작은 앞뒤가 반대로 구워져 있다: 돌려 고를 방향 수 (8방향, 반 바퀴). 여덟 시트를 눈으로 확인 (12-30).
 @export var turn: int = 4

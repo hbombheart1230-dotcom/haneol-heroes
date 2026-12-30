@@ -90,7 +90,7 @@ func test_soldier_falls_without_turning_the_whole_picture() -> void:
 		assert_float(e.sprite.rotation).is_equal_approx(0.0, 0.001)
 		assert_str(String(e.sprite.animation)).starts_with("death_")
 		assert_str(String(e.sprite.animation)).is_equal("death_%d" % posmod(e.sprite_dir + 4, 8))  # 앞뒤가 반대로 구워진 그림
-		lay = lay or e.sprite.frame == 4
+		lay = lay or e.sprite.frame == 2
 		if e.sprite.scale.y < flat * 0.9:
 			pressed += 1
 			assert_float(t).is_greater_equal(Feedback.feel_data().impact_data().down_lift_time - 0.001)
@@ -148,7 +148,7 @@ func test_hit_while_lying_keeps_lying() -> void:
 	EnemySprite.start_hit(e)
 	EnemySprite.pose(e, 0.0)
 	assert_str(String(e.sprite.animation)).starts_with("death_")
-	assert_int(e.sprite.frame).is_equal(4)
+	assert_int(e.sprite.frame).is_equal(2)
 
 
 ## 표에 없는 적은 예전 그대로 눕는다.
