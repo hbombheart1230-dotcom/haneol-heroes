@@ -1,0 +1,80 @@
+extends GdUnitTestSuite
+## 뜬 몸이 땅에 닿는 순간 (FlyLand, 12-30): 떨어지는 동안 되감아 발부터 닿고, 닿으면 짧게 눌린다. 그림만.
+
+const Switch := preload("res://scripts/art/live3d/live3d_switch.gd")
+const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
+
+var _was: Variant
+var _now := 100.0
+
+
+func before_test() -> void:
+	_was = ProjectSettings.get_setting(Switch.SETTING, true)
+	ProjectSettings.set_setting(Switch.SETTING, true)
+	_now = 100.0
+	EnemyAttack.clock = func() -> float: return _now
+
+
+func after_test() -> void:
+	ProjectSettings.set_setting(Switch.SETTING, _was)
+	EnemyAttack.clock = Callable()
+
+
+func test_the_body_opens_then_unwinds_to_its_feet_without_a_jump() -> void:
+	var d := AirJuggleData.get_default()
+	assert_float(FlyLand.cell(0.0, d.fly_out, d.fly_back)).is_equal(0.0)
+	assert_float(FlyLand.cell(d.fly_out, d.fly_out, d.fly_back)).is_equal_approx(1.0, 0.001)
+	assert_float(FlyLand.cell(1.0, d.fly_out, d.fly_back)).is_equal_approx(0.0, 0.001)
+	var was := 0.0
+	for i in 101:
+		var now := FlyLand.cell(i / 100.0, d.fly_out, d.fly_back)
+		assert_float(absf(now - was)).is_less(0.06)
+		was = now
+
+
+func test_touching_the_ground_presses_once_and_comes_back() -> void:
+	var e := _enemy("waegun_gunner_captain")
+	assert_vector(FlyLand.squash(e)).is_equal(Vector2.ONE)
+	FlyLand.track(e, "idle")  # 날지 않았으면 눌림 없음
+	assert_bool(e.has_meta(FlyLand.DOWN)).is_false()
+	FlyLand.track(e, "fly")
+	FlyLand.track(e, "idle")
+	assert_float(FlyLand.squash(e).y).is_less(0.9)
+	_now += AirJuggleData.get_default().touch_time + 0.01
+	assert_vector(FlyLand.squash(e)).is_equal(Vector2.ONE)
+	assert_bool(e.has_meta(FlyLand.DOWN)).is_false()
+	FlyLand.track(e, "idle")
+	assert_bool(e.has_meta(FlyLand.DOWN)).is_false()
+
+
+func test_falling_down_after_the_flight_keeps_its_own_motion() -> void:
+	var e := _enemy("waegun_gunner_captain")
+	FlyLand.track(e, "fly")
+	FlyLand.track(e, "down")
+	FlyLand.track(e, "idle")
+	assert_bool(e.has_meta(FlyLand.DOWN)).is_false()
+
+
+## 3D 몸은 날아간 몫으로 자세를 고른다 (한 자세로 얼지 않게).
+func test_the_3d_body_follows_the_flight() -> void:
+	var e := _enemy("cc2_mantis")
+	var rig: Node = EnemySprite3D.rig_of(e)
+	e.launch.start(Vector2.RIGHT, 100.0, 0.04, 0.6, 0.04, 40.0)
+	var seen: Array[float] = []
+	for i in 12:
+		e.launch.tick(0.05)
+		if not e.launch.active():
+			break
+		EnemySprite3D.sync(e, "fly", Vector2.DOWN, false)
+		seen.append(rig._seek)
+	assert_int(seen.size()).is_greater(6)
+	assert_float(seen.max()).is_greater(0.3)
+	assert_float(seen[-1]).is_less(seen.max() - 0.1)
+
+
+func _enemy(id: String) -> Enemy:
+	var e: Enemy = ENEMY_SCENE.instantiate()
+	e.data = load("res://data/enemies/%s.tres" % id)
+	add_child(auto_free(e))
+	e.set_physics_process(false)
+	return e
