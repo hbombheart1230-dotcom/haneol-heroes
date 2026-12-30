@@ -208,13 +208,13 @@ func test_the_front_of_the_pillar_lasts_three_frames_even_in_hit_stop() -> void:
 		s.set_process(false)
 		s.fall(Vector2.ZERO, 0.0, true, false, 3, 1.0, 0.49, 0.0, true)
 		var p := s._pierce
-		p.tick(0, 1.0)
-		assert_bool(p.front.visible and not p.back.visible).is_true()
 		var keep := Engine.time_scale
-		Engine.time_scale = slow
+		p.tick(0, 1.0 / 60.0)
+		assert_bool(p.front.visible and not p.back.visible).is_true()
+		Engine.time_scale = slow  # 닿는 틀에 멈칫이 걸린다: 그 틀의 delta는 아직 앞 배율이다
 		for blow in [1, 2]:
 			for i in 6:
-				p.tick(blow, slow / 60.0)
+				p.tick(blow, (1.0 if blow == 1 and i == 0 else slow) / 60.0)
 				assert_bool(p.back.visible).override_failure_message("뒤 겹 %d번째 틀" % i).is_equal(i >= 3)
 				assert_bool(p.front.visible).override_failure_message("앞 겹 %d번째 틀" % i).is_equal(i < 5)
 		Engine.time_scale = keep

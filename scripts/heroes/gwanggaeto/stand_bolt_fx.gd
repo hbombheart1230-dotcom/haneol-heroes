@@ -51,7 +51,7 @@ func swell() -> float:
 ## 몸을 꿰뚫은 번수: 닿기 전 0, 닿은 뒤 1, 마지막 타부터 2 (셰이더의 last_blow와 같은 때).
 func blows() -> int:
 	var t := _t - wait
-	return 0 if t < 0.0 else (2 if last > 0.0 and t >= last - 0.015 else 1)
+	return 0 if t < -GwPierce.NEAR else (2 if last > 0.0 and t >= last - 0.015 else 1)
 
 
 ## 벼락 기둥의 마지막 타: 발치의 흰 빛이 몸 뒤 땅에서 터진다 (land_big이 쓰는 빛을 겹쳐 희게, 39).

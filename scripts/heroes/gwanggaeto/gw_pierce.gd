@@ -5,11 +5,14 @@ extends RefCounted
 
 const HOLD := 0.045  ## 3틀 (60틀 기준)
 const FADE := 0.035
+const NEAR := 0.012  ## 닿기 이만큼(초) 앞부터 닿은 것으로 센다: 멈칫이 닿기 직전 틀에 걸리면 앞 겹에 오래 매였다
+const STEP := 1.0 / 30.0  ## 한 틀에 세는 끝 (초)
 
 var front: GwStormLayer
 var back: GwStormLayer
 var _blow := 0
 var _since := 0.0
+var _scale := 1.0  # 이번 틀의 delta에 든 시간 배율: 엔진은 틀의 처음 값을 쓰므로, 그 뒤 걸린 멈칫은 다음 틀부터다
 
 
 func _init(p_front: GwStormLayer, p_back: GwStormLayer) -> void:
@@ -23,7 +26,8 @@ func tick(blow: int, delta: float) -> void:
 		_blow = blow
 		_since = 0.0
 	else:
-		_since += delta / maxf(Engine.time_scale, 0.01)
+		_since += minf(delta / maxf(_scale, 0.01), STEP)
+	_scale = Engine.time_scale
 	var v := veil(_since) if blow > 0 else 1.0
 	(front.material as ShaderMaterial).set_shader_parameter("veil", v)
 	front.visible = front.live() > 0 and v > 0.0

@@ -122,7 +122,7 @@ func _process(delta: float) -> void:
 		process_mode = Node.PROCESS_MODE_INHERIT
 	for l: GwStormLayer in [_glow, _cracks, _big_cracks, _trails, _crawl, _low, _live, _live_top, _runs, _shafts, _stones, _bolts, _arcs, _big, _burst, _sparks, _pierce.front] + _behind.values():
 		l.tick(_now)
-	_pierce.tick(int(_now >= _pierce_at), delta)
+	_pierce.tick(int(_now >= _pierce_at - GwPierce.NEAR), delta)
 	if Feedback.instance and is_instance_valid(Feedback.instance.player):  # 영웅을 덮지 않게 비치는 자리
 		for l: GwStormLayer in [_big, _live_top, _behind[&"big"], _pierce.front]:
 			if l.live() > 0:
