@@ -57,6 +57,15 @@ var _full: int = 0
 var _tick: int = 0
 var _chunks: Array = []  # 프레임마다 그릴 글 [[글꼴, 글 조각, px, 테두리], ...]
 var _chunk_i: int = 0
+## 0보다 크면 글을 한 틀에 이 마이크로초만큼만 그린다 (S20: 글자 한 자를 글자판에 처음 그리는 데 ~0.6ms라 32자 묶음이 한 틀 17~20ms,
+## 판 시작 1~2초에 40틀 몰려 50ms 넘는 틀 20여 개였다, 12-31). 글꼴·글·크기·테두리·그리는 글자는 그대로, 틀 사이 나누는 데만 쓴다. 0 = 예전(한 틀 한 묶음).
+var text_budget_us: int = 0
+## 시간 예산으로 그릴 글 조각 [글꼴, 글, px, 테두리] (조각 하나는 PIECE_CHARS자 안). _ready가 채운다.
+var _pieces: Array = []
+var _piece_i: int = 0
+var _piece_seen: int = -1
+var _piece_stall: int = 0
+const PIECE_CHARS := 4
 var _uv := PackedVector2Array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)])
 var _cols := PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 1)])
 
@@ -64,7 +73,10 @@ var _cols := PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1,
 func _ready() -> void:
 	z_index = 100
 	modulate = Color(1, 1, 1, ALPHA)
-	_chunks = chunks(WarmMarks.fresh(_word_rows() + texts), chars_per_frame)
+	var rows: Array = WarmMarks.fresh(_word_rows() + texts)
+	_chunks = chunks(rows, chars_per_frame)
+	if text_budget_us > 0:
+		_pieces = WarmTextPieces.pieces(WarmTextPieces.digits_first(rows), PIECE_CHARS)
 	_full = frames
 	_sample = textures[0] if not textures.is_empty() else null
 	textures = textures.filter(func(t: Variant) -> bool: return t is Texture2D and not WarmMarks.has(t))
@@ -246,6 +258,13 @@ func _process(_delta: float) -> void:
 		_show_piece()
 	if not _reveal.is_empty() or (flow_per_frame > 0 and _flow_i < flow.size()):
 		_left = maxi(_left, _full + 2)  # 겹이 남았으면 다 그릴 때까지 산다
+	if _piece_i != _piece_seen:
+		_piece_seen = _piece_i
+		_piece_stall = 0
+	elif _piece_i < _pieces.size():
+		_piece_stall += 1
+	if _piece_i < _pieces.size() and _piece_stall < 5:
+		_left = maxi(_left, 2)  # 글 조각이 남았으면 다 그릴 때까지 산다 (시간 예산이라 몇 틀 걸릴지 모른다; 5틀 내내 못 그리면 그리기가 없는 곳이니 놓는다)
 	for c in get_children():  # 재질 갈래는 자기 물결부터 원래 프레임 수 + 한 번(비우기)만, 글 갈래(null)는 끝까지
 		if (c as CanvasItem).material == null or c.has_meta(&"from") or (_tick > _wave(c) and _tick <= _wave(c) + _full + 1):
 			(c as CanvasItem).queue_redraw()
@@ -319,6 +338,9 @@ func _draw_flow(n: Node2D) -> void:
 
 ## 글은 프레임마다 한 묶음씩 (앞 묶음은 이미 글자판에), 글 갈래(재질 없음)만.
 func _draw_text_chunk(n: Node2D) -> void:
+	if text_budget_us > 0:
+		_draw_text_budget(n)
+		return
 	if n.material == null and _chunk_i < _chunks.size():
 		for t: Array in _chunks[_chunk_i]:
 			if int(t[2]) <= 0:  # 크기 0 글은 그리지 않는다 (글꼴 엔진 오류 줄, 12-17)
@@ -349,3 +371,20 @@ static func chunks(list: Array, per: int) -> Array:
 	if not cur.is_empty():
 		out.append(cur)
 	return out
+
+
+## 시간 예산으로: 글 조각을 하나씩 그리며 text_budget_us가 지나면 멈추고 남은 것은 다음 틀로 (한 틀에 적어도 한 조각).
+func _draw_text_budget(n: Node2D) -> void:
+	if n.material != null or _piece_i >= _pieces.size():
+		return
+	var t0 := Time.get_ticks_usec()
+	while _piece_i < _pieces.size():
+		var t: Array = _pieces[_piece_i]
+		_piece_i += 1
+		if int(t[2]) > 0:  # 크기 0 글은 그리지 않는다 (글꼴 엔진 오류 줄, 12-17)
+			UiStyle.text(n, t[0], Vector2(-40, 0), t[1], t[2], Color.WHITE, -1.0, Color.BLACK, t[3])
+			if mark:
+				WarmMarks.add_text(t[0], t[1], t[2], t[3])
+		if Time.get_ticks_usec() - t0 >= text_budget_us:
+			break
+
