@@ -6,6 +6,8 @@ extends Node2D
 
 const FRONT := 0.1   ## 몸 앞에 있는 시간 (초)
 const NARROW := 0.62  ## 벼락 기둥(변형)은 완성보다 좁은 한 줄로 서고, 굵기 대신 흰 심이 자란다
+const LAST_HOLD := 0.12  ## 벼락 기둥(변형): 마지막 타 뒤 굵은 채 이만큼 더 서 있다 (땅 금만 남고 기둥이 먼저 사라졌다, 38)
+const TAIL := 0.04  ## stand에 든 마지막 타 뒤의 몫 (LightningSkill이 더해 준다)
 const FADE := 0.14   ## 다 선 뒤 끝에서부터 가늘어지며 꺼지는 시간 (셰이더와 같다)
 
 var foe: Enemy
@@ -15,6 +17,7 @@ var beat := 0.12     ## 굵게 뛰는 간격 = 맞는 간격
 var strands := 3
 var thick := 1.4     ## 처음 굵기
 var grow := 1.0      ## 끝 굵기 / 처음 굵기
+var last := 0.0      ## 마지막 타가 치는 때 (꽂힌 뒤 초, 0 = 없음): 숨 → 가장 굵게 (셰이더 last_blow)
 var _t := 0.0
 var _drawn := false
 var _layers: Array[GwStormLayer] = []
@@ -31,6 +34,9 @@ static func spawn(ctx: SkillContext, p_foe: Enemy, p_wait: float, p_stand: float
 	s.strands = p_strands if p_grow <= 1.0 else 0
 	s.thick = p_thick * (NARROW if p_grow > 1.0 else 1.0)
 	s.grow = p_grow
+	if p_grow > 1.0:
+		s.last = p_stand - TAIL
+		s.stand += LAST_HOLD
 	ctx.fx.add_child(s)  # GwStorm과 같은 자리: 적들보다 먼저 그려져 뒤 겹이 몸에 가린다
 	s.global_position = p_foe.global_position
 	return s
@@ -38,7 +44,7 @@ static func spawn(ctx: SkillContext, p_foe: Enemy, p_wait: float, p_stand: float
 
 ## 지금 기둥이 처음의 몇 배로 굵은가 (땅 빛이 자라는 몫. 변형의 기둥 그림은 굵기 대신 흰 심이 자란다).
 func swell() -> float:
-	return lerpf(1.0, grow, clampf((_t - wait) / maxf(stand, 0.01), 0.0, 1.0))
+	return lerpf(1.0, grow, clampf((_t - wait) / maxf(last if last > 0.0 else stand, 0.01), 0.0, 1.0))
 
 
 ## 싸움이 비고 패가 열렸다 (CastLife.settle): 아직 안 꽂혔으면 버리고, 서 있으면 멈춘 동안 마저 꺼진다.
@@ -55,7 +61,7 @@ func _ready() -> void:
 	var f := Feedback.instance
 	for front: bool in [false, true]:
 		var l := GwStormLayer.make(self, GwStormMesh.of(&"big"), GwStorm.BOLT, 1, {"core": 1.0 if GwStorm.look == &"na" or grow > 1.0 else 0.0,
-			"stand": stand, "stand_beat": beat, "grow": minf(grow, 1.12), "heart": 1.0 if grow > 1.0 else 0.0, "part": Vector2(-1.0, FRONT) if front else Vector2(FRONT, 9.0)})
+			"stand": stand, "stand_beat": beat, "grow": minf(grow, 1.12), "heart": 1.0 if grow > 1.0 else 0.0, "last_blow": last, "part": Vector2(-1.0, FRONT) if front else Vector2(FRONT, 9.0)})
 		l.z_as_relative = false
 		l.z_index = 5 if front else (f.feel.skill_art_z if f and f.feel else 0)
 		_layers.append(l)
