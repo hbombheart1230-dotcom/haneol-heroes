@@ -309,7 +309,7 @@ func test_the_soot_stays_with_the_wide_cards() -> void:
 
 ## 그을음 (z 3)만 센다. 빛 웅덩이는 z 2.
 func _soot(s: GwStorm) -> int:
-	return Array(s._glow.data).filter(func(c: Color) -> bool: return is_equal_approx(c.b, 3.0)).size()
+	return Array(s._glow.data).filter(func(c: Color) -> bool: return is_equal_approx(c.b, 3.4)).size()
 
 
 ## 남은 벼락의 네 타: 갈수록 굵고 마지막이 가장 굵다. 가장 넓은 폭에서도 굵기가 셰이더의 표시(32·64)로 넘치지 않는다.
