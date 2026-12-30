@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="RiderFxData" format=3]
 
-; 다라치의 말 (35): 언 땅을 차는 발굽과 돌진.
+; 다라치와 객귀 후연 기병의 말 (35, 38): 언 땅을 차는 발굽과 돌진.
 [ext_resource type="Script" path="res://scripts/data/rider_fx_data.gd" id="1_r"]
 [ext_resource type="Resource" path="res://data/vfx/flow/frost_soil_palette.tres" id="2_pal"]
 [ext_resource type="Resource" path="res://data/vfx/hit/rider_stop.tres" id="3_stop"]
