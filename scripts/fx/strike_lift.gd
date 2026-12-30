@@ -24,7 +24,7 @@ static func before(e: Enemy) -> Dictionary:
 			kids[c] = true
 	var had := {}
 	for l in StrikeLead.layers():
-		had[l] = _lists(l).map(func(a: Array) -> int: return a.size())
+		had[l] = _lists(l).map(func(a: Array) -> Array: return a.duplicate())
 	var lead := MetaRef.live(e, StrikeLead.META) as StrikeLead  # 맞기 전부터 그어 둔 것
 	return {"kids": kids, "had": had, "hits": _hits(e), "strokes": lead._strokes.map(func(s: Array) -> Variant: return s[0]) if lead else [],
 		"arts": lead._arts.map(func(a: Array) -> Dictionary: return a[1]) if lead else []}
@@ -43,15 +43,15 @@ static func after(e: Enemy, was: Dictionary) -> Dictionary:
 			out["nodes"].append(c)
 	var hits := _hits(e)
 	for n: BossHitFx in hits:
-		if n.get_parent() == e or int(hits[n]) > int((was["hits"] as Dictionary).get(n, 0)):
+		if hits[n] != (was["hits"] as Dictionary).get(n, 0):
 			out["nodes"].append(n)
 	for l in StrikeLead.layers():
-		var had: Array = (was["had"] as Dictionary).get(l, [0, 0, 0])
+		var had: Array = (was["had"] as Dictionary).get(l, [[], [], []])
 		var lists := _lists(l)
 		for k in lists.size():
-			for i in lists[k].size():
-				var it: Dictionary = lists[k][i]
-				if i >= int(had[k]) or (was["arts"] as Array).any(func(a: Dictionary) -> bool: return is_same(a, it)):
+			for it: Dictionary in lists[k]:  # 층이 꽉 차면 묵은 조각이 밀려나 수가 그대로라, 수가 아니라 조각으로 견준다
+				var same := func(a: Dictionary) -> bool: return is_same(a, it)
+				if not (had[k] as Array).any(same) or (was["arts"] as Array).any(same):
 					out["items"].append([l, k, it])
 	return out
 
@@ -80,9 +80,9 @@ static func up(arts: Array) -> StrikeLift:
 	return n
 
 
-## 올릴 그림인가: 제 층을 스스로 고르는 것(FireScar)·함께 쓰는 땅·이미 막 위인 것(접점 섬광)은 아니다.
+## 올릴 그림인가: 제 층을 스스로 고르는 것(FireScar)·함께 쓰는 땅과 붓 조각 층(PaintFlashLayer)·이미 막 위인 것(접점 섬광)은 아니다.
 static func _lifts(x: CanvasItem) -> bool:
-	if x is FireScar or x is GroundHitFx or x is SkillVfx or x is HurtCue:
+	if x is FireScar or x is GroundHitFx or x is PaintFlashLayer or x is SkillVfx or x is HurtCue:
 		return false
 	return z_of(x) < HurtCueData.get_default().veil_z
 
@@ -98,17 +98,19 @@ static func _lists(l: VfxDecals) -> Array:
 	return [l._items, l._strips, l.pieces._sets]
 
 
-## 이 적의 맞는 순간 그림(BossHitFx)과 거기 떠 있는 수: 한 번 만들어 다시 쓰는 노드라 '새로 생긴 것'에 안 잡힌다.
+## 이 적 둘레의 맞는 순간 그림(BossHitFx)과 거기 놓인 것의 표시: 한 번 만들어 다시 쓰는 노드라 '새로 생긴 것'에 안 잡힌다. 표시가 바뀐 것만 이번에 터진 것이다.
 static func _hits(e: Enemy) -> Dictionary:
 	var out := {}
 	for host: Node in [e, e.get_parent()]:
 		for c in (host.get_children() if host else []):
 			if c is BossHitFx and c.is_processing():
 				var live: int = c._puffs.size()
+				var mark: Array = [c._puffs, c._fallen]
 				for l: GwStormLayer in (c as BossHitFx).layers():
 					live += l.live()
+					mark.append_array([l._next, l.data])
 				if live > 0:
-					out[c] = live
+					out[c] = hash(mark)
 	return out
 
 

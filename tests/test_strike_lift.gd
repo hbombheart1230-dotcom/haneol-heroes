@@ -172,6 +172,61 @@ func test_reused_burst_rises_every_time_and_keeps_its_own_layer() -> void:
 	assert_int(StrikeLift.z_of(BossHitFx.seat(d, e))).is_equal(home)
 
 
+## 나눠 쓰는 층이 꽉 차 묵은 조각이 밀려나도 이 공격의 조각은 옮겨진다.
+func test_a_full_shared_layer_still_gives_up_the_new_piece() -> void:
+	var e := _enemy("waegun_commander")
+	var l := EnemyAttackFx.layer()
+	var v := SkillVfxData.new()
+	v.decal = PlaceholderTexture2D.new()
+	v.decal_time = 1.0
+	for i in 60:
+		l.burst(v, Vector2(i, 0))
+	var full := l.count()
+	cue.show_hit(false)
+	var was := StrikeLift.before(e)
+	l.burst(v, Vector2(500, 0))
+	assert_int(l.count()).is_equal(full)
+	assert_object(StrikeLift.up([StrikeLift.after(e, was)])).is_not_null()
+	assert_int(l.count()).is_equal(full - 1)
+	assert_int(StrikeLift.layer(l).count()).is_equal(1)
+
+
+## 앞서 터져 아직 떠 있는 그림은 다음 공격이 맞아도 올라오지 않는다.
+func test_an_older_burst_stays_down() -> void:
+	var e := _enemy("waegun_commander")
+	var d := BossHitData.new()
+	d.palette = FlowPaletteData.new()
+	d.crown = true
+	var old := BossHitFx.play(d, Vector2(0, 100), 80.0, 0.0, e)
+	cue.show_hit(false)
+	var was := StrikeLift.before(e)
+	assert_object(StrikeLift.up([StrikeLift.after(e, was)])).is_null()
+	assert_int(StrikeLift.z_of(old)).is_less(cue.data.veil_z)
+
+
+## 이어 맞거나 한 틀에 둘이 때리면 앞 그림은 제 층으로 내려가고 마지막 것만 남는다. 때린 적이 죽어도 남는 것이 없다.
+func test_next_hit_and_death_leave_nothing_raised() -> void:
+	var a := _enemy("waegun_commander")
+	var b := _enemy("noryang_shimazu")
+	var seen: Array = []
+	for e: Enemy in [a, b]:
+		cue.show_hit(false)
+		var was := StrikeLift.before(e)
+		var n := Node2D.new()
+		Feedback.instance.fx.add_child(n)
+		seen.append([n, StrikeLift.z_of(n)])
+		assert_object(StrikeLift.up([StrikeLift.after(e, was)])).is_not_null()
+		assert_int(StrikeLift.z_of(n)).is_equal(cue.data.hero_z)
+	assert_int(StrikeLift.z_of(seen[0][0])).is_equal(seen[0][1])
+	remove_child(b)
+	seen[1][0].free()
+	GameTime.film_ms += 1000
+	cue._step()
+	_lift()._process(DT)
+	assert_array(_lift()._was).is_empty()
+	assert_bool(_lift().is_queued_for_deletion()).is_true()
+
+
 ## 올리는 시간은 막보다 길지 않다.
 func test_lift_ends_with_the_veil() -> void:
 	var d := HurtCueData.get_default()
