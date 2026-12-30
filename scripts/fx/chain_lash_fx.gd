@@ -15,11 +15,13 @@ const HAND := 72.0  ## 손 높이 (px, 발에서). 무기 끝 기록은 다 휘�
 ## 걸린 디버프 표시 (= BossDebuff.META). BossDebuff·BossChainView를 이름으로 부르면 SkillVfxData → 적 공격 그림 → 여기 → 디버프 → FarAnswers의 자료로
 ## 도는 읽기 고리가 생겨, 디버프 시험을 혼자 돌리면 스크립트가 안 읽혔다. 값이 같은지는 test_chain_lash가 본다.
 const DEBUFF := &"boss_debuff"
+const META := &"chain_lash"  ## 적에게 걸어 둔 이번 사슬 (StrikeLift가 맞힌 순간 막 위로)
 
 var boss: WeakRef
 var _hand := Vector2.ZERO  # 대장 자리 기준
 var _at := Vector2.ZERO
 var _t := 0.0
+var _serial := 0
 var stay := STAY
 var _links: ChainLinks
 
@@ -35,6 +37,8 @@ static func strike(e: Enemy, d: EnemyAttackData) -> ChainLashFx:
 		return null
 	var v := ChainLashFx.new()
 	v.boss = weakref(e)
+	v._serial = e.attack.windup_serial
+	e.set_meta(META, v)
 	v.z_index = 7  # 몸 위 (BossChainView와 같은 층)
 	e.get_parent().add_child(v)
 	e.get_parent().move_child(v, 0)  # 그늘은 몸 뒤 바닥에

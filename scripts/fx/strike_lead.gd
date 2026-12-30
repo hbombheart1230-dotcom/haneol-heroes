@@ -159,9 +159,7 @@ func _start() -> void:
 	var kids := {}
 	for c in host.get_children():
 		kids[c] = true
-	var had := {}
-	for l in layers():
-		had[l] = [l._items.size(), l._strips.size(), l.pieces._sets.size(), l.ground._items.size()]
+	var had := StrikeLift.mark()  # 층이 꽉 차 묵은 조각이 밀려나도 새로 놓은 것을 안다 (수로 세지 않는다)
 	_early = true
 	_later = []
 	EnemyAttackFx.draw(enemy, data)
@@ -179,7 +177,7 @@ func _start() -> void:
 		else:
 			_hold(c)
 	for l in layers():
-		_take(l, had.get(l, [0, 0, 0, 0]))
+		_take(l, had)
 	_inside(true)
 
 
@@ -276,23 +274,25 @@ static func _full(n: Node) -> float:
 	return 0.0
 
 
-func _take(l: VfxDecals, had: Array) -> void:
+func _take(l: VfxDecals, had: int) -> void:
 	if l.has_meta(ArtTrim.TWEEN):  # 층째 튀어나가는 그림 (밀어내기·도끼 내려찍기): 다 벌어지는 때가 맞는 틀이 되게 함께 앞당겼으니 온전히 뜨지 않고 그어지게
-		for i in range(mini(had[0], l._items.size()), l._items.size()):
-			var v: SkillVfxData = l._items[i]["data"]
+		for it in l._items.filter(func(i: Dictionary) -> bool: return StrikeLift.fresh(i, had)):
+			var v: SkillVfxData = it["data"]
 			if not StrokeReveal.owns(v):
 				StrokeReveal.adopt(v, BossBrush.KEY)
 				_lent.append(v)
-	_sort(l._items, mini(had[0], l._items.size()), func(it: Dictionary) -> float: return StrokeReveal.draw_on_of(it["data"]) if StrokeReveal.owns(it["data"]) else 0.0)
-	_sort(l._strips, mini(had[1], l._strips.size()), func(it: Dictionary) -> float: return (it["swing"] as SwingStripData).draw if it.has("swing") and it["swing"] else 0.0)
-	_sort(l.pieces._sets, mini(had[2], l.pieces._sets.size()), func(it: Dictionary) -> float: return StrokeReveal.pieces_on(it["data"]))
-	_sort(l.ground._items, mini(had[3], l.ground._items.size()), func(_it: Dictionary) -> float: return 0.0)
+	_sort(l._items, had, func(it: Dictionary) -> float: return StrokeReveal.draw_on_of(it["data"]) if StrokeReveal.owns(it["data"]) else 0.0)
+	_sort(l._strips, had, func(it: Dictionary) -> float: return (it["swing"] as SwingStripData).draw if it.has("swing") and it["swing"] else 0.0)
+	_sort(l.pieces._sets, had, func(it: Dictionary) -> float: return StrokeReveal.pieces_on(it["data"]))
+	_sort(l.ground._items, had, func(_it: Dictionary) -> float: return 0.0)
 
 
 ## 새로 놓인 조각: 그어지는 것은 나이를 맞추고, 아닌 것은 빼 두었다 맞는 틀에 넣는다.
-func _sort(list: Array, from: int, full_of: Callable) -> void:
-	for i in range(list.size() - 1, from - 1, -1):
+func _sort(list: Array, had: int, full_of: Callable) -> void:
+	for i in range(list.size() - 1, -1, -1):
 		var it: Dictionary = list[i]
+		if not StrikeLift.fresh(it, had):
+			continue
 		var full: float = full_of.call(it)
 		if full > 0.0:
 			_arts.append([list, it, full])

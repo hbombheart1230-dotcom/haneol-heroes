@@ -292,3 +292,26 @@ func test_three_cuts_start_heavy_and_end_thin() -> void:
 	for f: String in ["oshiwake_blade", "limanju_blade", "murongxi_cut"]:
 		var d: BladeCutData = load("res://data/vfx/flow/%s.tres" % f)
 		assert_float(BladeCutFx.thickness(d, 0.25, 100.0)).override_failure_message(f).is_greater(BladeCutFx.thickness(d, 0.8, 100.0) * 1.8)
+
+
+## 층이 꽉 찬 채로 맞기 전부터 그은 조각도 안다: 묵은 조각이 밀려나 수가 그대로여도, 다른 적의 조각은 건드리지 않고.
+func test_an_early_piece_in_a_full_layer_is_known_and_rises() -> void:
+	var e := _enemy("waegun_commander")
+	var l := EnemyAttackFx.layer()
+	var item := func(at: float) -> Dictionary: return {"pos": Vector2(at, 0), "t": 0.0, "life": 1.0}
+	for i in 24:
+		l._items.append(item.call(i))
+	var had := StrikeLift.mark()
+	l._items.pop_front()
+	var mine: Dictionary = item.call(99.0)
+	l._items.append(mine)
+	var lead: StrikeLead = auto_free(StrikeLead.new())
+	lead._sort(l._items, had, func(_it: Dictionary) -> float: return 0.1)
+	assert_int(lead._arts.size()).is_equal(1)
+	assert_bool(is_same(lead._arts[0][1], mine)).is_true()
+	e.set_meta(StrikeLead.META, lead)
+	var items: Array = StrikeLift.after(e, StrikeLift.before(e))["items"]
+	e.remove_meta(StrikeLead.META)
+	assert_int(items.size()).is_equal(1)
+	assert_bool(is_same(items[0][2], mine)).is_true()
+	l._items.clear()

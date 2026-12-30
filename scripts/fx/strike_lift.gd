@@ -6,8 +6,8 @@ extends Node
 ##   before(치는 그림을 그리기 전) → after(새로 생긴 것) → up(맞았고 막이 떠 있으면)
 
 const LIFT := &"strike_lift_%d"
-## 적의 메타에 걸어 두고 _serial로 예고를 세는 그림: 정예·중장 쇠사슬, 올가미(소다·갈로한), 긴 혀(오이당, 이름으로만 찾는다).
-const OWN: Array[StringName] = [ChainSnareFx.META, LassoSnareFx.META, &"tongue_lash"]
+## 적의 메타에 걸어 두고 _serial로 예고를 세는 그림: 정예·중장 쇠사슬, 와키 사슬 끝 베기, 올가미(소다·갈로한), 긴 혀(오이당, 이름으로만 찾는다).
+const OWN: Array[StringName] = [ChainSnareFx.META, ChainLashFx.META, LassoSnareFx.META, &"tongue_lash"]
 
 ## 조각에 붙이는 표: 그때까지 있던 것에 센 번호(SEEN), 맞기 전부터 그어 둔 것에 이번 번호(LEAD). 목록을 베끼거나 서로 견주지 않는다.
 const SEEN := &"lift_seen"
@@ -29,16 +29,27 @@ static func before(e: Enemy) -> Dictionary:
 	for c in f.fx.get_children():
 		if c is CanvasItem and (c as CanvasItem).visible:
 			kids[c] = true
-	_count += 1
-	for l in StrikeLead.layers():
-		for list: Array in _lists(l):
-			for it: Dictionary in list:
-				if not it.has(SEEN):
-					it[SEEN] = _count
+	mark()
 	var lead := MetaRef.live(e, StrikeLead.META) as StrikeLead  # 맞기 전부터 그어 둔 것
 	for a: Array in (lead._arts if lead else []):
 		a[1][LEAD] = _count
 	return {"kids": kids, "count": _count, "hits": _hits(e), "strokes": lead._strokes.map(func(s: Array) -> Variant: return s[0]) if lead else []}
+
+
+## 지금 층마다 놓여 있는 조각에 표를 하고 그 번호를 준다 (미리 긋기 StrikeLead도 쓴다).
+static func mark() -> int:
+	_count += 1
+	for l in StrikeLead.layers():
+		for list: Array in _lists(l) + [l.ground._items]:
+			for it: Dictionary in list:
+				if not it.has(SEEN):
+					it[SEEN] = _count
+	return _count
+
+
+## count번 표를 한 뒤에 놓인 조각인가.
+static func fresh(it: Dictionary, count: int) -> bool:
+	return int(it.get(SEEN, count + 1)) > count
 
 
 ## 그 뒤 이 공격이 놓은 것: {nodes, items: [층, 목록 차례, 조각]}.
@@ -61,7 +72,7 @@ static func after(e: Enemy, was: Dictionary) -> Dictionary:
 		var lists := _lists(l)
 		for k in lists.size():
 			for it: Dictionary in lists[k]:  # 층이 꽉 차면 묵은 조각이 밀려나 수가 그대로라, 수가 아니라 표로 가린다
-				if int(it.get(SEEN, was["count"] + 1)) > int(was["count"]) or it.get(LEAD, 0) == was["count"]:
+				if fresh(it, was["count"]) or it.get(LEAD, 0) == was["count"]:
 					out["items"].append([l, k, it])
 	return out
 
@@ -92,13 +103,14 @@ static func up(arts: Array) -> StrikeLift:
 
 ## 따로 그리는 그림 (예고 때부터 떠 있어 '새로 생긴 것'이 아니다): 디버프 제 그림(BossDebuff.VIEW)과 던지는 줄(OWN).
 ## 그 안의 바닥 그림은 제 층을 스스로 고르므로 남는다. 새 그림도 BossDebuff.VIEW에 걸면 같이 올라온다.
+## 방패 우리는 뺀다: 앞 방패가 제 층을 따로 써서 뒤 방패와 바닥 그늘만 올라온다.
 static func _own(e: Enemy) -> Array:
 	var d := e.attack.data if e.attack else null
 	if d == null:
 		return []
 	var out: Array = []
 	var view := MetaRef.live(e, BossDebuff.VIEW) as CanvasItem
-	if view and BossDebuff.own_art(d):
+	if view and BossDebuff.own_art(d) and not view is BossCageView:
 		out.append(view)
 	for key in OWN:
 		var n := MetaRef.live(e, key) as CanvasItem
