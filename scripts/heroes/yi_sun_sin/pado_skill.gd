@@ -55,6 +55,8 @@ extends SkillDef
 ## 남긴 물길 그림의 굵기·밝기 배 (1 = 그대로). 미는 물살(내달린 길이 또렷이 남는 변형)만 패가 키운다. 판정 폭은 그대로.
 @export var leave_path_thick: float = 1.0
 @export var leave_path_bright: float = 1.0
+## 연타 띠의 토막을 이만큼 잘게 이어 그린다 (SwingStripData.fine). 미는 물살만 패가 켠다: 흰 물거품이 네모 칸으로 잘려 보였다 (38). 0 = 예전 토막.
+@export var band_fine: int = 0
 
 @export_group("형 · 분신 (32, 되짚어 베기)")
 ## 0보다 크면 파도격을 쓸 때마다 delay초 뒤 남색 분신이 지난 길을 그대로 내달리며 벤다 (한 타 피해 × 이 비율, 가장 센 적에게 가장 크게). 0이면 없음.
@@ -110,7 +112,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	ctx.set_meta(HOLD_PUSH, true)  # 물살: 이 물길의 마지막 벰(메아리가 있으면 메아리)에만 민다 — 먼저 밀려나면 남은 벰을 다 헛친다
 	run.strike()
 	run.hits += YiWaterPath.strike_all(ctx, roundi(damage_per_hit * hit_count * path_follow_ratio),
-		vfx_impact.strip if vfx_impact else null, hit_band_k)
+		vfx_impact.strip if vfx_impact else null, hit_band_k, band_fine)
 	if echo_ratio > 0.0:
 		_echo(ctx, a, b)
 	if shade_ratio > 0.0:  # 형 '되짚어 베기' (32): 남색 분신이 0.5초 뒤 같은 길을 벤다
@@ -279,7 +281,8 @@ class PadoRun extends SkillRun:
 		elif tex:
 			var back := skill.more_gap > 0.0 and n >= skill.base_hits and (n - skill.base_hits) % 2 == 0  # 덧타는 되돌아오는 쪽부터 번갈아
 			var line := skill.seg(n, a, b)
-			YiSwingStroke.strip(ctx, tex, line[1 if back else 0] + side, line[0 if back else 1] + side, w, skill.hit_band_time, 0.05, 1.0, hit_in)
+			YiSwingStroke.strip(ctx, tex, line[1 if back else 0] + side, line[0 if back else 1] + side, w, skill.hit_band_time, 0.05, 1.0, hit_in,
+				Color(0, 0, 0, 0), 1.3, skill.band_fine)
 		elif ctx.fx:
 			ctx.fx.add_slash(a + side, b + side, 10.0, 0.18, Color(0.7, 0.95, 1.0))
 

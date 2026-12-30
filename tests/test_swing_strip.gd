@@ -220,3 +220,18 @@ func test_ribbon_leaves_the_fan_cache() -> void:
 	var sw := load("res://data/vfx/element/boss_brush_swing.tres") as SwingStripData
 	BossBrush.ribbon(node.get_canvas_item(), tex, 120.0, 1.0, 40.0, sw, 0.1, 3, Color.WHITE)
 	assert_int(g.idx.size()).is_equal(n)
+
+
+## 미는 물살 (38): 띠의 토막을 잘게 이어 그린다. 토막 가운데는 예전 값 그대로, 이웃 조각끼리는 뚝 뛰지 않는다. 패가 켤 때만.
+func test_fine_strip_keeps_the_middles_and_has_no_steps() -> void:
+	var sw := YiSwingStroke.fit_life(YiFinisherFrame.get_default().swing_hit, 0.4, 8)
+	assert_int(sw.fine).is_equal(8)
+	assert_int(YiSwingStroke.fit_life(YiFinisherFrame.get_default().swing_hit, 0.4).fine).is_equal(0)
+	var n := sw.slices
+	for step in 10:
+		var t := sw.draw + sw.hold + sw.dry * step / 9.0
+		for i in n:
+			assert_float(StripFine.left(sw, t, (i + 0.5) / n, n, 7)).is_equal_approx(sw.slice_alpha(t, float(i + 1) / n, 7 + i), 0.001)
+		for i in n * 8 - 1:
+			var a := StripFine.left(sw, t, (i + 0.5) / (n * 8), n, 7)
+			assert_float(absf(a - StripFine.left(sw, t, (i + 1.5) / (n * 8), n, 7))).is_less(0.2)

@@ -13,7 +13,7 @@ static func on() -> bool:
 ## 아니면 정리판 그대로 (Feedback.vfx_strip).
 ## shadow: 띠 밑 먹 그림자 (정리판과 같게, 사임당식은 칠해지기 시작할 때 같이).
 static func strip(ctx: SkillContext, tex: Texture2D, a: Vector2, b: Vector2, w: float, time: float, reveal: float,
-		bright := 1.0, hit_in := 0.0, shadow := Color(0, 0, 0, 0), shadow_size := 1.3) -> void:
+		bright := 1.0, hit_in := 0.0, shadow := Color(0, 0, 0, 0), shadow_size := 1.3, fine := 0) -> void:
 	var f := YiFinisherFrame.get_default()
 	if not on() or f.swing_hit == null:
 		if hit_in <= 0.0 or ctx == null or ctx.player == null:
@@ -21,22 +21,24 @@ static func strip(ctx: SkillContext, tex: Texture2D, a: Vector2, b: Vector2, w: 
 		else:
 			_later(ctx, hit_in, func() -> void: Feedback.vfx_strip(tex, a, b, w, time, reveal, bright, shadow, shadow_size))
 		return
-	paint(ctx, fit_life(f.swing_hit, time) if f.clean_life else f.swing_hit, tex, a, b, w, bright, hit_in,
+	paint(ctx, fit_life(f.swing_hit, time, fine) if f.clean_life else f.swing_hit, tex, a, b, w, bright, hit_in,
 		shadow if shadow.a > 0.0 else f.paint_ink, shadow_size if shadow.a > 0.0 else f.paint_ink_size)
 
 
 static var _fit: Dictionary = {}
 
 
+## fine: 토막을 잘게 이어 그린다 (SwingStripData.fine).
 ## 사임당 띠 sw를 맞은 뒤 정리판 수명 time초만 남게 (hold 20%·dry 80%), 정점 밝힘 없이. 같은 수명은 한 번만 만든다 (띠마다 새 자원 안 만듦).
-static func fit_life(sw: SwingStripData, time: float) -> SwingStripData:
+static func fit_life(sw: SwingStripData, time: float, fine := 0) -> SwingStripData:
 	if sw == null or time <= 0.0:
 		return sw
-	var key := "%d:%d" % [sw.get_instance_id(), roundi(time * 1000.0)]
+	var key := "%d:%d:%d" % [sw.get_instance_id(), roundi(time * 1000.0), fine]
 	if not _fit.has(key):
 		var d := sw.duplicate() as SwingStripData
 		d.hold = time * 0.2
 		d.dry = time * 0.8
+		d.fine = fine
 		d.ink_peak = 0.0  # 정리판 밝기 그대로 (정점 더 밝힘 없음: 칼바람 잔 칼 흰 몫 20.14의 2.6배였음, 12-21)
 		_fit[key] = d
 	return _fit[key]
