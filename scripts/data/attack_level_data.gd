@@ -33,6 +33,12 @@ extends Resource
 ## (EnemyAttackData.follow_if_evaded — 어려움 읽는 수 '이어 치기'). 틈 follow_by_level_gap초 (BossLevels가 규칙 0.3초 아래로 안 내림).
 @export var follow_by_level: Array[EnemyAttackData] = []
 @export var follow_by_level_gap: float = 0.4
+## 그 이어 치기를 하는 몫 (난이도별 0~1, FollowShare). 비면 늘 (예전 그대로), 0이면 그 난이도에는 안 붙는다 (보스 틀이 보통에 어려움 것을 읽어도).
+@export var follow_share_by_level: PackedFloat32Array = PackedFloat32Array()
+## 몫에 들어 이어 칠 때 첫 타 뒤 회복 (초, 0이면 첫 타의 회복 그대로). 안 이어 치면 첫 타의 때릴 틈이 그대로 남는다.
+@export var follow_recovery: float = 0.0
+## 0보다 크면 칠 때 영웅이 이만큼(px)보다 멀리 있을 때만 (고리 밖으로 나간 쪽).
+@export var follow_min_dist: float = 0.0
 ## 난이도별로 바꿔 까는 장판 (독·불 바닥). 칸이 null이거나 없으면 원래 patch 그대로.
 @export var patch_by_level: Array[GroundPatchData] = []
 

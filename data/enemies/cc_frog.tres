@@ -220,6 +220,35 @@ level_up = SubResource("Spit_level")
 drop_weight = ExtResource("sw_spit")
 track = SubResource("Track_spit")
 
+[sub_resource type="Resource" id="Fr_leap_tongue"]
+script = ExtResource("2_attack")
+resource_name = "leap_tongue"
+kind = 5
+anim = &"attack"
+live_anim = &"l1_attack"
+trigger_range = 2000.0
+windup = 0.8
+length = 620.0
+width = 90.0
+damage = 19
+cooldown = 1.6
+recovery = 1.6
+bypass_cap = true
+pull_distance = 260.0
+pull_time = 0.3
+fair_link = true
+floor_shown = true
+frenzy_tell_by_level = PackedFloat32Array(0, 0.6, 0.5)
+read_tell_by_level = PackedFloat32Array(0, 0.6, 0.5)
+
+[sub_resource type="Resource" id="Big_leap_level"]
+script = ExtResource("lvl")
+leap_lock_by_level = PackedFloat32Array(0, 0, 0.55)
+follow_by_level = Array[ExtResource("2_attack")]([null, SubResource("Fr_leap_tongue"), SubResource("Fr_leap_tongue")])
+follow_by_level_gap = 0.4
+follow_share_by_level = PackedFloat32Array(0, 0.33, 0.66)
+follow_recovery = 0.5
+
 [sub_resource type="Resource" id="Fr_big_leap"]
 script = ExtResource("2_attack")
 resource_name = "giant_leap"
@@ -240,7 +269,7 @@ leap_lock = 0.45
 leap_follow_speed = 340.0
 leap_land_vfx = ExtResource("land_mud")
 leap_shadow_grow = 0.45
-level_up = SubResource("Leap_fair_level")
+level_up = SubResource("Big_leap_level")
 
 [sub_resource type="Resource" id="Fr_stomp"]
 script = ExtResource("2_attack")
@@ -433,7 +462,7 @@ down_time = 2.0
 script = ExtResource("giant_script")
 current_speed = 0.0
 flip_on_beat = false
-open_after = PackedStringArray("giant_leap", "beat_leap")
+open_after = PackedStringArray("giant_leap", "leap_tongue", "beat_leap")
 open_time = 1.6
 closed_mult = 0.7
 sink_px = 0.0

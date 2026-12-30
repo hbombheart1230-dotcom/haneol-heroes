@@ -1,0 +1,182 @@
+extends GdUnitTestSuite
+## 순한 대장의 이어지는 둘째 수 (38, FollowShare): 어려움·지옥에서만, 첫 수를 피했을 때만, 정해진 몫만큼 섞어서.
+## 예고 바닥(어려움 .6 · 지옥 .5초)과 바닥 그림을 지키고 보통·피해는 그대로.
+
+const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
+const DT := 1.0 / 60.0
+const FLOOR := [0.0, 0.6, 0.5]
+
+var player: Player
+
+
+func before_test() -> void:
+	EnemyLeap.live = 0
+	player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	player.add_child(h)
+	add_child(player)
+	player.set_physics_process(false)
+	player.global_position = Vector2(0, 450)
+	player.health.max = 9999
+	player.health.current = 9999
+
+
+func after_test() -> void:
+	EnemyAttack.active_windups = 0
+	EnemyLeap.live = 0
+
+
+func _raw(id: String) -> EnemyData:
+	return load("res://data/enemies/%s.tres" % id) as EnemyData
+
+
+## 판이 입히는 차례대로 (StageApply.boss_kit: 난이도판 → 빠르기).
+func _kit(id: String, mode: int) -> EnemyData:
+	return BossSpeed.apply(BossLevels.apply(_raw(id), mode))
+
+
+func _lists(d: EnemyData) -> Array:
+	var out: Array = [d.patterns]
+	for ph: BossPhaseData in d.phases:
+		out.append(ph.patterns)
+	return out
+
+
+func _find(d: EnemyData, name: String) -> EnemyAttackData:
+	for a: EnemyAttackData in d.patterns:
+		if a.resource_name == name:
+			return a
+	return null
+
+
+func _boss(id: String, mode: int) -> Enemy:
+	var e: Enemy = ENEMY_SCENE.instantiate()
+	e.data = _kit(id, mode)
+	add_child(auto_free(e))
+	e.set_physics_process(false)
+	e.target = player
+	e.global_position = Vector2.ZERO
+	e.difficulty_mode = mode
+	e.difficulty_level = 3
+	return e
+
+
+## d를 처음 수로 겨눠 칠 때까지 틱을 돌린다 (영웅은 away로 비켜 있다).
+func _land(e: Enemy, d: EnemyAttackData, away: Vector2) -> void:
+	var a := e.attack
+	a._end_windup()
+	a.state = EnemyAttack.State.READY
+	a._chained = false
+	a.data = d
+	assert_bool(a.begin_windup(e.global_position, player)).is_true()
+	a.late_hold = 0.0
+	player.global_position = away
+	for i in 600:
+		a.tick(DT, e.global_position, player)
+		if a.state == EnemyAttack.State.RECOVER:
+			return
+	fail("치지 않았다")
+
+
+## 둘째 수가 붙은 자리 전부: [첫 수, 둘째 수].
+func _pairs(d: EnemyData) -> Array:
+	var out: Array = []
+	for l: Array in _lists(d):
+		for h: EnemyAttackData in l:
+			var a := h
+			while a:
+				if a.has_meta(FollowShare.SHARE):
+					out.append([a, a.follow_up])
+				a = a.follow_up
+	return out
+
+
+func test_normal_has_no_second_move() -> void:
+	for id: String in ["cc_frog"]:
+		assert_int(_pairs(BossLevels.apply(_raw(id), 0)).size()).override_failure_message(id).is_equal(0)
+	var raw := _find(_raw("cc_frog"), "giant_leap")
+	var n := _find(BossLevels.apply(_raw("cc_frog"), 0), "giant_leap")
+	assert_object(n.follow_up).is_null()
+	assert_bool(n.follow_if_evaded).is_false()
+	assert_float(n.windup).is_equal(raw.windup)
+	assert_int(n.damage).is_equal(raw.damage)
+	assert_float(n.recovery).is_equal_approx(raw.recovery * _raw("cc_frog").boss_feel.frame.gap_mult, 0.001)
+
+
+## 예고 바닥과 바닥 그림: 광폭 뒤 빠르기로 옮긴 사본, 내닫기를 읽힌 때까지.
+func test_second_move_is_always_told() -> void:
+	for id: String in ["cc_frog"]:
+		for mode in [1, 2]:
+			var pairs := _pairs(_kit(id, mode))
+			assert_int(pairs.size()).override_failure_message(id).is_greater(0)
+			for p: Array in pairs:
+				var heads := BossSpeedAfter.list_for([p[0]], mode)
+				for h: EnemyAttackData in [p[0], heads[0]]:
+					assert_float(h.follow_up.windup).is_greater_equal(FLOOR[mode])
+					assert_bool(h.follow_up.floor_shown).is_true()
+				var e := _boss(id, mode)
+				for frenzy in [false, true]:
+					if frenzy:
+						e.set_meta(BossFrenzy.META, true)
+					var a := e.attack
+					a._end_windup()
+					a.state = EnemyAttack.State.READY
+					a.data = (heads[0] as EnemyAttackData).follow_up if frenzy else (p[1] as EnemyAttackData)
+					a._chained = true
+					player._since_dash_start = 0.1
+					assert_bool(a.begin_windup(e.global_position, player)).is_true()
+					EnemyActions.on_windup(e)
+					assert_float(a.windup_left()).override_failure_message("%s %d" % [id, mode]).is_greater_equal(FLOOR[mode] - 0.001)
+					assert_bool(TellShowData.get_default().floor_visible(a, mode)).is_true()
+				e.queue_free()
+
+
+## 몫: 지옥 셋에 둘쯤, 어려움 셋에 하나쯤. 맞았으면 없음. 안 이은 때는 첫 수의 때릴 틈 그대로.
+func test_frog_tongue_is_mixed_and_only_after_a_miss() -> void:
+	FightRng.seed_run(5)
+	var got := {}
+	for mode in [1, 2]:
+		var e := _boss("cc_frog", mode)
+		var leap := _find(e.data, "giant_leap")
+		var a := e.attack
+		a.data = leap
+		var n := 0
+		for i in 600:
+			a._skip_follow = false
+			a._timer = leap.recovery
+			FollowShare.settle(a, EnemyAttack.Result.MISSED, player)
+			n += 0 if a._skip_follow else 1
+			assert_float(a._timer).is_equal(leap.recovery if a._skip_follow else leap.level_up.follow_recovery)
+		got[mode] = n / 600.0
+	assert_float(got[1]).is_between(0.26, 0.40)
+	assert_float(got[2]).is_between(0.59, 0.73)
+
+
+func test_frog_real_path_leap_then_tongue_or_rest() -> void:
+	FightRng.seed_run(11)
+	var e := _boss("cc_frog", 2)
+	var leap := _find(e.data, "giant_leap")
+	var seen := {}
+	for i in 12:
+		player.global_position = Vector2(0, 450)
+		_land(e, leap, Vector2(400, 450))
+		var tongue := not e.attack._skip_follow
+		seen[tongue] = true
+		var t := 0.0
+		while e.attack.state == EnemyAttack.State.RECOVER:
+			e.attack.tick(DT, e.global_position, player)
+			t += DT
+		assert_bool(e.attack.data.resource_name == "leap_tongue").is_equal(tongue)
+		assert_float(t).is_equal_approx(leap.level_up.follow_recovery if tongue else leap.recovery, 0.05)
+	assert_int(seen.size()).is_equal(2)  # 둘 다 나온다
+
+
+## 혀 뒤에는 도약 뒤만큼 열린 틈 (진흙 틈 + 회복), 피해는 여느 혀와 같다.
+func test_frog_tongue_leaves_an_opening() -> void:
+	var raw := _raw("cc_frog")
+	var t: EnemyAttackData = _find(raw, "giant_leap").level_up.follow_by_level[2]
+	assert_object(t.follow_up).is_null()
+	assert_float(t.recovery).is_greater_equal(1.5)
+	assert_int(t.damage).is_equal(_find(raw, "read_pull").damage)
+	assert_bool(raw.boss_feel.fixed_giant.open_after.has(t.resource_name)).is_true()

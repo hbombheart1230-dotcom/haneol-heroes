@@ -140,10 +140,11 @@ static func _attack(a: EnemyAttackData, level: int, done: Dictionary, rl: int = 
 		c.follow_gap = maxf(u.repeat_gap, MIN_FOLLOW_GAP)
 		c.chain_repeat = true
 	var fu := a.level_up if rl > 0 else null  # 보스 틀: 보통에서도 피한 자리 이어치기 (키우기 u는 level 그대로)
-	if fu and c.follow_up == null and rl < fu.follow_by_level.size() and fu.follow_by_level[rl]:
+	if fu and c.follow_up == null and rl < fu.follow_by_level.size() and fu.follow_by_level[rl] and FollowShare.wanted(fu, level):
 		c.follow_up = _attack(fu.follow_by_level[rl], level, done, rl, gm)
 		c.follow_gap = maxf(fu.follow_by_level_gap, MIN_FOLLOW_GAP)
 		c.follow_if_evaded = true
+		FollowShare.mark(c, fu, level)
 		c.chain_repeat = c.follow_up.kind == c.kind  # 같은 꼴은 일부러 잇는 다시 겨눔 (리듬 규칙 '종류 다름'에서 뺌, 격노가 또 잇지 않게)
 	if gm != 1.0:  # 보스 틀 몰아치기: 공격 사이 틈만 (이어치기 안 틈은 follow_gap이라 그대로)
 		c.cooldown *= gm

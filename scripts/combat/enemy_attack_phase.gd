@@ -161,6 +161,7 @@ static func land(a: EnemyAttack, player: Player) -> EnemyAttack.Result:
 		a._skip_follow = true
 	if TraitLink.rests(a):  # 중장 성질의 고리: 세 번에 한 번쯤만
 		a._skip_follow = true
+	FollowShare.settle(a, r, player)  # 섞어서 잇는 수: 몫에 안 들면 이번엔 홑공격
 	a.hit_kept_follow = by_hit and not a._skip_follow
 	a._skip_follow = a._skip_follow or by_hit
 	a._cooldown = a.data.follow_gap if a.data.follow_up and not a._skip_follow else a.data.cooldown

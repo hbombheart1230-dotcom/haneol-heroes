@@ -56,7 +56,7 @@ func test_hard_reads_on() -> void:
 			var hard := BossLevels.apply(e, mode)
 			var found := 0
 			for a: EnemyAttackData in hard.patterns:
-				if a.follow_if_evaded and a.track == null:
+				if a.follow_if_evaded and a.track == null and not a.has_meta(FollowShare.SHARE):  # 섞어서 잇는 수(38)는 test_smart_follow
 					found += 1
 					assert_object(a.follow_up).is_not_null()
 					assert_object(a.follow_up.follow_up).is_null()  # 한 번만
