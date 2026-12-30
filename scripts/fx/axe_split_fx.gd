@@ -174,7 +174,7 @@ func _swing() -> void:
 		for i in STEPS:
 			var u := head * (i + 1) / STEPS
 			var p := from.lerp(bend, u).lerp(bend.lerp(end, u), u) + shift
-			_strip(last, p, thick * sin(PI * clampf(u - head / STEPS, 0.04, 0.9)), thick * sin(PI * clampf(u, 0.04, 0.9)), col)
+			_strip(last, p, thick * sin(PI * pow(clampf(u - head / STEPS, 0.04, 0.9), data.swing_heavy)), thick * sin(PI * pow(clampf(u, 0.04, 0.9), data.swing_heavy)), col)
 			last = p
 
 

@@ -8,7 +8,7 @@
 script = ExtResource("1_hit")
 palette = ExtResource("2_pal")
 crown = true
-reach = 1.2
+reach = 1.08
 rise = 0.62
 fingers = 13.0
 thick = 0.18
@@ -27,5 +27,5 @@ chip_dark = Color(0.66, 0.7, 0.74, 1)
 chip_light = Color(1, 1, 1, 1)
 chip_long = 1.15
 cool = 0.12
-peak = 1.15
+peak = 1.13
 fill = 0.62

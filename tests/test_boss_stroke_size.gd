@@ -87,7 +87,7 @@ func test_uncropped_bands_are_unchanged() -> void:
 	assert_that(fx.uv).is_equal(Rect2(0, 0, 1, 1))
 
 
-## 평타 내려베기: 가운데가 옆으로 휘어 나오고 양 끝은 겨눈 줄 위, 판정 밖 15% 안. 굵기는 기술 획(띠 폭)의 절반까지.
+## 평타 내려베기: 가운데가 옆으로 휘어 나오고 양 끝은 겨눈 줄 위, 판정 밖 15% 안. 굵기는 그대로 (12-23 평타 규칙, test_commander_basic).
 func test_the_basic_cut_bows_out_from_behind_the_hero() -> void:
 	var d: FlowRibbonData = load("res://data/vfx/flow/shimazu_basic.tres")
 	var fx := FlowLineFx.line(Feedback.instance.fx, d, Vector2.ZERO, Vector2.DOWN, 260.0, 100.0, 0, d.tip)
@@ -96,7 +96,6 @@ func test_the_basic_cut_bows_out_from_behind_the_hero() -> void:
 	for i in 21:
 		for v: float in [0.0, 1.0]:
 			assert_float(absf(fx.at(i / 20.0, v).y)).is_less_equal(50.0 * OVER + 0.01)
-	assert_float(d.thick).is_less_equal(0.5)
 	var plain := FlowLineFx.line(Feedback.instance.fx, d, Vector2.ZERO, Vector2.DOWN, 260.0, 100.0)  # 가로 쓸기는 곧게, 띠 길이 그대로
 	assert_float(plain.at(1.0, 0.5).x).is_equal_approx(260.0, 0.01)
 	assert_float(plain.at(0.5, 0.5).y).is_equal_approx(0.0, 0.01)
