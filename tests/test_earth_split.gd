@@ -299,7 +299,7 @@ func test_a_heaved_crack_shuts_instead_of_wearing_away() -> void:
 	assert_float(mat.get_shader_parameter("reveal")).is_equal(1.0)
 
 
-## 자란 금은 꺾인 마디에서 접히지 않는다 (38: 접힌 자리가 세로로 잘려 계단처럼 보였다): 양 가장자리가 길을 거슬러 가는 마디가 거의 없다.
+## 자란 금은 꺾인 마디에서 접히지 않는다 (38: 접힌 자리가 세로로 잘려 계단처럼 보였다): 양 가장자리가 길을 거슬러 가는 마디가 거의 없다. 가장 굵게 벌어지는 순간에 센다.
 func test_the_grown_crack_does_not_fold_at_the_joints() -> void:
 	var q := SkillGrowthData.get_default().scaled_def(_build(GW, CARDS).hero.kit.tap) as QuakeSkill
 	var folds := 0
@@ -311,6 +311,7 @@ func test_the_grown_crack_does_not_fold_at_the_joints() -> void:
 		var fx := QuakeEarthFx.spawn(ctx, q.earth, Vector2.ZERO, q.reach() + q.ring_edge_px, 4, q.wide_k())
 		var run := EarthSplitRun.new(q, ctx, Vector2.ZERO, Vector2.ZERO, fx)
 		_watch(run, fx)
+		fx._t = fx._kick_at  # 가장 굵게 벌컥 벌어지는 순간
 		for p: Dictionary in fx._paths:
 			if not p.has("from"):
 				continue
