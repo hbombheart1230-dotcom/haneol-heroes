@@ -33,6 +33,8 @@ func after_test() -> void:
 	FrameLog.force = false
 	HitRecordLog.force = false
 	for d: String in [FrameLog.dir, HitRecordLog.dir]:
+		if not DirAccess.dir_exists_absolute(d):
+			continue
 		for n in DirAccess.get_files_at(d):
 			DirAccess.remove_absolute(d.path_join(n))
 	FrameLog.dir = FrameLog.DIR
@@ -85,8 +87,7 @@ func test_main_run() -> void:
 
 
 func test_boss_rush_and_its_cards() -> void:
-	var branch: StringName = RushPath.ways(load(YI))[0]
-	for c: Array in [[&"", "표대로"], [branch, "갈래:%s" % branch], [RushPath.HAND, "손으로"]]:
+	for c: Array in [[&"", "표대로"], [RushPath.MIXED, "표대로"], [RushPath.HAND, "손으로"]]:
 		BossRush.armed = true
 		RushPath.picked = c[0]
 		var main := await _open()
@@ -95,6 +96,27 @@ func test_boss_rush_and_its_cards() -> void:
 		_check(main, "kind=대장바로 cards=%s" % c[1])
 		main.free()
 		get_tree().paused = false
+
+
+class BuildStub extends Node:
+	var build := RunBuild.new()
+
+
+## 갈래 길과 표에 패가 없는 판 (지금 네 영웅은 갈래가 없어 지은 영웅으로).
+func test_branch_and_empty_table() -> void:
+	var br := BranchDef.new()
+	br.id = &"blade"
+	var h := HeroData.new()
+	h.upgrade_pool = UpgradePool.new()
+	h.upgrade_pool.branches.append(br)
+	var m: BuildStub = auto_free(BuildStub.new())
+	m.build.hero = h
+	RunKind.rush(m)
+	assert_str(RunKind.text(m)).is_equal(" kind=대장바로 cards=-")  # 길을 묻는 중
+	RunKind.rush_cards(m, &"blade", {"stacks": {"a": 1}})
+	assert_str(RunKind.text(m)).is_equal(" kind=대장바로 cards=갈래:blade")
+	RunKind.rush_cards(m, RushPath.MIXED, {})
+	assert_str(RunKind.text(m)).is_equal(" kind=대장바로 cards=-")
 
 
 func test_endless() -> void:
