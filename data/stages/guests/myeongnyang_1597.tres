@@ -10,7 +10,7 @@ script = ExtResource("2_r")
 enemy = ExtResource("e0")
 slot = 1
 chance = PackedFloat32Array(0.0, 0.0, 1.0)
-replace_id = &"myeong_shadow"
+replace_id = &"my_vice_admiral"
 intro = "바다 건너 끌려온 여진 족장"
 
 [sub_resource type="Resource" id="Row_1"]
