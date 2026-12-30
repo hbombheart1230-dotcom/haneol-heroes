@@ -177,8 +177,8 @@ extends Resource
 @export var hit_alpha: float = 0.0
 ## 졸병이 친 순간의 붓 호도 이 색으로 (39, 한산 은빛). 끄면 졸병은 공용 크림빛.
 @export var hit_small: bool = false
-## 정예·중장에게도 이 호를 그리나 (39): 제 붓 획(elite)이 이미 치는 길을 긋는 전장은 끈다 — 몸 위에 겹쳐 다리를 가렸다.
-@export var hit_big: bool = true
+## 정예·중장의 그 호를 공용 그림 대신 이 획으로 몸 아래에 긋는다 (39 한산, HitArcFx: 크기·길은 공용 호와 같다). 비면 공용 그림.
+@export var hit_stroke: ElementStrokeData
 ## 이 무대 정예·중장의 제 붓 획 (35, EliteBrush): 베기·밀쳐내기·돌진·일섬. 비면 예전 그림.
 @export var elite: EliteBrushData
 

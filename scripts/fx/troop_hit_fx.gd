@@ -112,7 +112,9 @@ static func play(l: PaintFlashLayer, e: Enemy, landed: bool = true, atk: EnemyAt
 		var el := tone_set(e, a)
 		var own := big or (el != null and el.hit_small)
 		var way := arc_way(d, r) if big else Vector2(r * 0.4, 0.0)
-		if not big or el == null or el.hit_big:
+		if big and el and el.hit_stroke and Feedback.instance:
+			HitArcFx.play(Feedback.instance.fx, el.hit_stroke, at, aim, r * d.arc_k, way)
+		else:
 			l.put(L.TOP, d.arc_art, at + aim * way.x, aim * way.y, Vector2(1.0, 0.53) * r * d.arc_k, aim.angle(), ARC_GROW,
 				d.arc_time, arc_tone(d, el) if own else d.arc_color, edge_tone(d, el) if own else Color.TRANSPARENT)
 	if e.data.super_armor and landed:  # 중갑·방패: 부딪힘 불똥
