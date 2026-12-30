@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="1_atk"]
 [ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="2_mark"]
 [ext_resource type="Resource" path="res://data/vfx/hit/stone_burst.tres" id="hit"]
+[ext_resource type="Resource" path="res://data/combat/thrown_stone.tres" id="stone"]
 
 [sub_resource type="Resource" id="M"]
 script = ExtResource("2_mark")
@@ -12,6 +13,7 @@ count = 1
 spread = 190.0
 radius = 85.0
 hit = ExtResource("hit")
+stone = ExtResource("stone")
 
 [resource]
 script = ExtResource("1_atk")

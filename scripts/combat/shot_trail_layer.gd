@@ -138,7 +138,7 @@ func _paint_shot(a: EnemyArrow, d: ShotTrailData) -> void:
 	var arrow := a.look == null  # 총알·포탄은 그림이 작고 어두워 종이빛 번짐 그대로
 	if not arrow:
 		_b.wash(p - dir * d.halo_len * 0.35 * k, Vector2(d.halo_len * 0.65, d.halo_width * 0.5) * k, dir.angle(), d.halo_color)
-	if tail > 2.0:
+	if tail > 2.0 and (arrow or a.look.ink_tail):
 		_b.tail(p, p - dir * tail, d.trail_width * k, d.trail_color)
 	if arrow:
 		_paint_streak(a, d, p, dir, k)

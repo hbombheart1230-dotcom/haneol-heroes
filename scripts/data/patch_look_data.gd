@@ -13,6 +13,8 @@ extends Resource
 @export_range(0.0, 1.0) var cover: float = 0.85
 @export_range(0.0, 0.1) var ragged: float = 0.08
 @export var bleed: float = 34.0
+## 붓으로 번진 끝 (39): 물감 몸이 반지름의 이 몫까지 털 결대로 물러나고 판정 끝까지는 옅은 번짐 (0 = 전과 같음).
+@export_range(0.0, 0.4) var fray: float = 0.0
 ## 판정 끝의 가는 젖은 선 진하기.
 @export_range(0.0, 1.0) var line: float = 0.75
 ## 결: 크기(px) · 흐르는 빠르기 · 세기.
@@ -60,7 +62,7 @@ func material() -> ShaderMaterial:
 	m.shader = PatchFloor.SHADER
 	for k: String in ["deep", "body", "light", "shine", "ink", "crack"]:
 		m.set_shader_parameter(k + "_col", get(k))
-	for k: String in ["cover", "ragged", "bleed", "line", "grain_px", "flow", "grain", "gloss", "sticky", "bubbles", "bubble_px", "foam", "ripples", "weeds",
+	for k: String in ["cover", "ragged", "bleed", "fray", "line", "grain_px", "flow", "grain", "gloss", "sticky", "bubbles", "bubble_px", "foam", "ripples", "weeds",
 			"tide", "stretch", "sky", "cracks", "crack_px", "glow", "specks", "dapple", "shatter", "hollow"]:
 		m.set_shader_parameter(k, get(k))
 	if lite():
