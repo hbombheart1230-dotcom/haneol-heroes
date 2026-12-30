@@ -187,19 +187,72 @@ func test_one_trick_per_attack() -> void:
 	assert_bool(bool(e.get_meta(&"hell_turn_armed", false))).is_true()
 
 
-## 37: 늦게 치는 중장·정예(LATE_STRIKE)도 지옥에서는 바닥이 처음부터 보이고, 치켜든 채 멎고, 잇달아 늦추지 않는다. 보통·어려움은 그대로.
-func test_captain_late_strike_is_told_on_hell() -> void:
-	for id: String in ["silla_spear", "waegun_elite"]:
-		for mode in [0, 1, 2]:
-			var e := _boss(id, mode)
-			for late: bool in [true, mode < 2, true]:
-				e.attack.late_hold = 0.3  # 쉬는 동안 GrowthCounters가 넣는 값
-				var secs := _head_windup(e)
-				assert_bool(e.attack.late_hold > 0.0).override_failure_message("%s 난이도 %d" % [id, mode]).is_equal(late)
-				assert_bool(LateStop.on(e.attack)).is_equal(late and mode == 2)
-				assert_float(e.attack.strike_left()).is_equal_approx(secs + (0.3 if late else 0.0), 0.001)
-				if mode == 2:
-					assert_bool(TellShowData.get_default().floor_visible(e.attack, 2)).is_equal(late)
+## 37: 늦게 치는 정예·중장 전부 (늦게 치기 성질 LATE_STRIKE + 성질 없는 적장의 큰 공격 CommanderBeat): 지옥에서 늦추는 예고면 바닥이
+## 처음부터 끝까지 보이고, 멎는 때가 있고, 실제 치는 때는 예고 + 늦춤 그대로다. 잇달아 와도 늦춤은 그대로. 보통·어려움은 표시가 없다.
+func test_every_late_captain_is_told_on_hell() -> void:
+	var by_trait := 0
+	var by_beat := 0
+	for f in DirAccess.get_files_at("res://data/enemies"):
+		var id := f.trim_suffix(".remap").trim_suffix(".tres")
+		var data := load("res://data/enemies/%s.tres" % id) as EnemyData
+		if data == null or data.is_boss or not (data.is_elite or data.boss_feel):
+			continue
+		for mode in [2, 1, 0]:
+			var e := _captain(data, mode)
+			var late := EnemyTraits.active(e).filter(func(t: EnemyTraitData) -> bool: return t.kind == EnemyTraitData.Kind.LATE_STRIKE)
+			var seen := 0
+			for d: EnemyAttackData in (e.attack.patterns if not e.attack.patterns.is_empty() else [e.attack.data]):
+				if d == null or d.kind == EnemyAttackData.Kind.SHOOT or (late.is_empty() and not d.has_meta(CommanderKit.BIG)):
+					continue
+				for i in 10:  # 큰 공격은 열에 넷만 늦춘다 (late_roll)
+					for t: EnemyTraitData in late:
+						GrowthCounters.tick(e, t)
+					_open(e, d)
+					if e.attack.late_hold > 0.0:
+						seen += 1
+						_told(e, "%s %s 난이도 %d" % [id, d.move_name, mode], mode == 2)
+						if seen % 2 == 0:
+							break
+			if mode == 2 and seen > 0:
+				by_trait += int(not late.is_empty())
+				by_beat += int(late.is_empty())
+			e.free()
+	assert_int(by_trait).is_greater_equal(19)
+	assert_int(by_beat).is_greater_equal(2)
+
+
+func _told(e: Enemy, why: String, hell: bool) -> void:
+	var a := e.attack
+	var secs := a._windup_total + a.late_hold
+	assert_float(a.strike_left()).override_failure_message(why).is_equal_approx(secs, 0.001)
+	assert_bool(LateStop.on(a)).override_failure_message(why).is_equal(hell)
+	var n := 0
+	var still := 0
+	var hidden := 0
+	while a.state == EnemyAttack.State.WINDUP and n < 400:
+		still += int(LateStop.stopped(a))
+		hidden += int(not TellShowData.get_default().floor_visible(a, 2))
+		a.tick(DT, e.global_position, null)
+		n += 1
+	assert_float(n * DT).override_failure_message(why + " 치는 때").is_equal_approx(secs, DT * 1.5)
+	if hell:
+		assert_int(hidden).override_failure_message(why + " 바닥 안 보임").is_equal(0)
+		assert_int(still).override_failure_message(why + " 멎음").is_greater_equal(12)
+	else:
+		assert_int(still).override_failure_message(why).is_equal(0)
+
+
+## 난이도를 넣고 세운 적장 (EnemySpawner처럼 _ready 전에).
+func _captain(data: EnemyData, mode: int) -> Enemy:
+	var e: Enemy = ENEMY_SCENE.instantiate()
+	e.data = data
+	e.difficulty_mode = mode
+	e.difficulty_level = 3
+	add_child(e)
+	e.set_physics_process(false)
+	e.target = player
+	e.global_position = Vector2.ZERO
+	return e
 
 
 ## 멎는 동안 바닥도 몸도 서고(0.3초), 3단 찌르기의 둘째 타는 늦추지 않으며 맞은 기록에도 '늦춤'으로 적히지 않는다.

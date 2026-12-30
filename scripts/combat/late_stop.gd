@@ -11,6 +11,7 @@ const LAST := &"hell_late_last"  ## 적에: 바로 앞 첫 타를 늦췄나
 
 
 ## 예고가 열리고 늦춤이 다 정해진 뒤 (EnemyActions, 맨 끝): 바로 앞 첫 타를 늦췄으면 이번은 제때, 늦추면 멎음 표시.
+## 정예·중장은 늦추는 차례를 그대로 두고 표시만 한다.
 static func settle(e: Enemy) -> void:
 	var a := e.attack
 	if a == null:
@@ -22,7 +23,7 @@ static func settle(e: Enemy) -> void:
 	if t == null and (e.data == null or e.data.is_boss):
 		return
 	var stop := t.feint_stop_left if t else STOP_LEFT
-	if a.late_hold > 0.0 and (bool(e.get_meta(LAST, false)) or special(e)):
+	if t and a.late_hold > 0.0 and (bool(e.get_meta(LAST, false)) or special(e)):  # 대장만: 정예·중장은 치는 때를 안 바꾼다 (보이기만, 메인 12-30)
 		a.late_hold = 0.0
 	e.set_meta(LAST, a.late_hold > 0.0)
 	if a.late_hold > 0.0:
