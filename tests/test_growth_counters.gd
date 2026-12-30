@@ -53,7 +53,7 @@ func test_late_hold_skips_shots_and_zero_is_old() -> void:
 		var t := 0.0
 		while t < 1.5 and a.tick(DT, Vector2.ZERO, p) == EnemyAttack.Result.NONE:
 			t += DT
-		assert_float(t).is_less(0.65)
+		assert_float(t).is_less(TellShowData.get_default().windup_for(d, 0) + 0.05)  # 보통의 쏘기는 겨눔이 조금 길다 (shot_add), 숨 고르기 0.3은 없음
 
 
 ## 이어치기 다음 타는 숨 고르지 않는다 (콤보마다 한 박자씩 늘지 않게).
