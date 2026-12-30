@@ -98,6 +98,29 @@ radius = 120.0
 top_vfx = ExtResource("fx_k_cannon")
 hero_top_vfx = ExtResource("fx_k_hero_cannon")
 
+[sub_resource type="Resource" id="K_cannon_two_hard"]
+script = ExtResource("9_mark")
+place = 5
+count = 2
+spread = 350.0
+radius = 120.0
+ahead_share = 0.5
+top_vfx = ExtResource("fx_k_cannon")
+hero_top_vfx = ExtResource("fx_k_hero_cannon")
+
+[sub_resource type="Resource" id="K_cannon_two"]
+script = ExtResource("9_mark")
+place = 5
+count = 2
+spread = 350.0
+radius = 120.0
+top_vfx = ExtResource("fx_k_cannon")
+hero_top_vfx = ExtResource("fx_k_hero_cannon")
+
+[sub_resource type="Resource" id="K_cannon_level"]
+script = ExtResource("lvl")
+marks_by_level = Array[ExtResource("9_mark")]([null, SubResource("K_cannon_two_hard"), SubResource("K_cannon_two")])
+
 [sub_resource type="Resource" id="K_cannon"]
 script = ExtResource("2_attack")
 kind = 0
@@ -113,6 +136,7 @@ recovery = 0.4
 bypass_cap = true
 min_range = 0.0
 marks = SubResource("K_cannon_marks")
+level_up = SubResource("K_cannon_level")
 momentum_big = true
 resource_name = "cannon"
 

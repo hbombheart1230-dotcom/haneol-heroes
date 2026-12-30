@@ -111,7 +111,7 @@ static func has_flanks(e: EnemyData, d: EnemyAttackData) -> bool:
 
 ## 가운데가 처음부터 보이는 공격인가 (TellShowData.middle_told와 같은 규칙): 양옆 띠, 또는 둘레 원이 깔리고 가운데도 친다.
 static func has_beside(e: EnemyData, d: EnemyAttackData) -> bool:
-	return has_flanks(e, d) or (d.marks != null and d.marks.place == BossMarkData.Place.AROUND and (d.kind != EnemyAttackData.Kind.SLAM or d.radius > 0.0))
+	return has_flanks(e, d) or (d.marks != null and d.marks.place in [BossMarkData.Place.AROUND, BossMarkData.Place.AHEAD] and (d.kind != EnemyAttackData.Kind.SLAM or d.radius > 0.0))
 
 
 ## 바닥 예고 보이기 (TellShowData): now = 내내, late = 맞기 late_window초 전부터만, none = 바닥 없음 (몸짓·소리만).

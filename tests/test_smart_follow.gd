@@ -180,3 +180,63 @@ func test_frog_tongue_leaves_an_opening() -> void:
 	assert_float(t.recovery).is_greater_equal(1.5)
 	assert_int(t.damage).is_equal(_find(raw, "read_pull").damage)
 	assert_bool(raw.boss_feel.fixed_giant.open_after.has(t.resource_name)).is_true()
+
+
+## 구루시마 화포: 보통은 한 발 그대로, 어려움 절반·지옥 늘 두 발. 피해·예고·반지름은 그대로.
+func test_cannon_marks_by_mode() -> void:
+	var raw := _find(_raw("myeongnyang_kurushima"), "cannon")
+	var n := _find(BossLevels.apply(_raw("myeongnyang_kurushima"), 0), "cannon")
+	assert_object(n.marks).is_same(raw.marks)
+	assert_int(raw.marks.place).is_equal(BossMarkData.Place.AROUND)
+	for mode in [1, 2]:
+		var c := _find(BossLevels.apply(_raw("myeongnyang_kurushima"), mode), "cannon")
+		assert_int(c.marks.place).is_equal(BossMarkData.Place.AHEAD)
+		assert_float(c.marks.ahead_share).is_equal([0.0, 0.5, 1.0][mode])
+		assert_float(c.marks.spread).is_greater_equal(c.radius + c.marks.radius + MarkAhead.GAP)
+		assert_float(c.marks.radius).is_equal(raw.marks.radius)
+		assert_int(c.damage).is_equal(raw.damage)
+		assert_float(c.windup).is_equal(raw.windup)
+
+
+func _cannon(vel: Vector2, arena := Rect2()) -> Array:
+	var sp: EnemySpawner = auto_free(EnemySpawner.new())
+	sp.enemy_scene = ENEMY_SCENE
+	sp.target = player
+	sp.horde_enabled = false
+	sp.arena_rect = arena
+	add_child(sp)
+	sp.set_physics_process(false)
+	var e: Enemy = sp.spawn_at(_kit("myeongnyang_kurushima", 2), Vector2.ZERO)
+	e.set_physics_process(false)
+	e.difficulty_mode = 2
+	player.velocity = vel
+	var a := e.attack
+	a._end_windup()
+	a.state = EnemyAttack.State.READY
+	a._chained = false
+	a.data = _find(e.data, "cannon")
+	assert_bool(a.begin_windup(e.global_position, player)).is_true()
+	EnemyActions.on_windup(e)
+	var marks := sp.get_children().filter(func(n: Node) -> bool: return n is BossMark and not (n as BossMark).struck)
+	return [a, marks]
+
+
+## 선 자리와 가던 쪽 앞, 사이는 100px 넘게 빈다. 둘 다 처음부터 보인다. 서 있거나 앞이 전장 밖이면 한 발.
+func test_two_shots_leave_a_way_between() -> void:
+	var got := _cannon(Vector2(300, 0))
+	var a: EnemyAttack = got[0]
+	var marks: Array = got[1]
+	assert_int(marks.size()).is_equal(2)
+	assert_vector((marks[0] as BossMark).global_position).is_equal_approx(a.target_point, Vector2.ONE)
+	assert_float((marks[1] as BossMark).global_position.x).is_greater(a.target_point.x + 300.0)
+	var free := 0
+	for x in range(0, 360, 5):
+		var at := a.target_point + Vector2(x, 0)
+		free += 0 if a.contains(at) or marks.any(func(m: BossMark) -> bool: return m.contains(at)) else 5
+	assert_int(free).is_greater_equal(95)
+	assert_bool(TellShowData.get_default().floor_visible(a, 2)).is_true()
+
+
+func test_no_second_shot_when_still_or_at_the_edge() -> void:
+	assert_int((_cannon(Vector2.ZERO)[1] as Array).size()).is_equal(1)
+	assert_int((_cannon(Vector2(300, 0), Rect2(-600, -600, 800, 1200))[1] as Array).size()).is_equal(1)  # 오른쪽 벽이 200px 앞

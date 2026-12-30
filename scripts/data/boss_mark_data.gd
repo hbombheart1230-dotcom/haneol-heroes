@@ -9,7 +9,8 @@ enum Shape { CIRCLE, BAND }
 ## 길이 = 줄 길이 + 앞뒤 path_pad, 폭 band_width.
 ## STUCK = 그 적이 꽂아 둔 칼 자리마다 (StuckBlade, 명량 쌍칼 무사 — 꽂힌 게 없으면 아무 표시도 없다).
 ## FLANKS = 줄 공격(돌진·찌르기) 양옆에 줄과 나란한 띠 둘 (빠질 길 막기, 사용자 결정 2026-12-01): 남은 길은 줄을 따라 앞뒤·몸 뚫기.
-enum Place { AROUND, ACROSS, FLANKS, STUCK, PATH }
+## AHEAD = 영웅이 선 자리(예고 자리)에 하나 + 가던 쪽 앞 spread px에 하나 (MarkAhead, 38 구루시마 화포 두 발).
+enum Place { AROUND, ACROSS, FLANKS, STUCK, PATH, AHEAD }
 
 @export var shape: Shape = Shape.CIRCLE
 @export var place: Place = Place.AROUND
@@ -18,6 +19,8 @@ enum Place { AROUND, ACROSS, FLANKS, STUCK, PATH }
 @export var spread: float = 170.0
 ## 원 반지름(px).
 @export var radius: float = 80.0
+## AHEAD: 앞 발을 함께 쏘는 몫 (0~1, 나머지는 선 자리 한 발만).
+@export var ahead_share: float = 1.0
 ## 띠 길이·폭(px, BAND).
 @export var band_length: float = 1400.0
 @export var band_width: float = 120.0

@@ -74,6 +74,8 @@ static func spawn(e: Enemy) -> Array[BossMark]:
 			aim = ((ln[1] as Vector2) - (ln[0] as Vector2)).normalized()
 			blen = (ln[0] as Vector2).distance_to(ln[1]) + d.path_pad * 2.0
 			spots.append(((ln[0] as Vector2) + (ln[1] as Vector2)) * 0.5)
+	elif d.place == BossMarkData.Place.AHEAD:
+		spots = MarkAhead.spots(a, d, MetaRef.valid(e.target) as Player, parent as EnemySpawner)
 	else:
 		for i in d.count:  # 예고 자리 둘레에 고르게 (보스 쪽 반대부터 비껴서: 첫 자리가 보스와 영웅 사이를 막지 않게)
 			spots.append(at + Vector2.from_angle(aim.angle() + TAU * (i + 0.5) / maxi(d.count, 1)) * d.spread)
@@ -104,7 +106,9 @@ static func spawn(e: Enemy) -> Array[BossMark]:
 		out.append(m)
 	if d.jaws:
 		TrapSnapFx.lay_center(e, a.data.radius)
-	if d.place == BossMarkData.Place.AROUND and not out.is_empty() and (a.data.kind != EnemyAttackData.Kind.SLAM or a.data.radius > 0.0):
+	if d.place == BossMarkData.Place.AHEAD:
+		MarkAhead.settle(a, out, MetaRef.valid(e.target) as Player, parent as EnemySpawner)
+	if d.place in [BossMarkData.Place.AROUND, BossMarkData.Place.AHEAD] and not out.is_empty() and (a.data.kind != EnemyAttackData.Kind.SLAM or a.data.radius > 0.0):
 		a.set_meta(TellShowData.RINGED, a.data)  # 가운데도 처음부터 보이게
 	if d.place == BossMarkData.Place.FLANKS and not leaves_way(a, out, MetaRef.valid(e.target) as Player, parent as EnemySpawner):
 		for m in out:  # 벽·가장자리·바위 때문에 빠질 길이 하나도 없으면 띠를 깔지 않는다 (줄 공격만, Codex 9bacc8ea)
