@@ -71,6 +71,11 @@ void fragment() {
 		vec2 p = vec2(u, s * 2.0 - 1.0);
 		float r = length(p) + (texture(noise_tex, p * 0.35 + 0.2).r - 0.5) * 0.75 + (texture(noise_tex, p * 1.1).r - 0.5) * 0.3;
 		float a = sm(0.85, 0.3, r) * min(age / 0.05, 1.0) * sm(1.0, 0.55, k) * 0.78;
+		if (inst.z > 3.2) {  // 벽력돌파의 길: 뭉친 먹이 아니라 길을 따라 갈라지는 마른 붓결
+			float bend = p.y + (texture(noise_tex, p * 0.23 + inst.x).r - 0.5) * 0.5;  // 자로 그은 줄이 아니게
+			float hair = texture(noise_tex, vec2(p.x * 0.26 + inst.x, bend * 0.85)).r * 0.75 + texture(noise_tex, vec2(p.x * 0.6, bend * 2.4 + 0.3)).r * 0.25;
+			a *= sm(0.47, 0.64, hair) * 0.8 * sm(1.0, 0.35, abs(p.y));
+		}
 		COLOR = vec4(ink.rgb * a, a);
 	} else if (inst.z > 1.5) {
 		float r = length(vec2(u, s * 2.0 - 1.0));

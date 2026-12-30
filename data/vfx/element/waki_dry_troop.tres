@@ -23,6 +23,9 @@ gradient = ExtResource("g")
 [sub_resource type="Resource" id="Gather"]
 script = ExtResource("2_stroke")
 tone = SubResource("gt")
+tone_range = Vector3(0.1, 0.99, 2.2)
+tone_solid = 1.0
+tone_dim = 0.28
 body_tex = ExtResource("t_band")
 width_px = 60.0
 radius_k = 0.5
@@ -45,6 +48,9 @@ dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
 [sub_resource type="Resource" id="Cone"]
 script = ExtResource("2_stroke")
 tone = SubResource("gt")
+tone_range = Vector3(0.6, 0.99, 1)
+tone_solid = 1.0
+tone_dim = 0.28
 body_tex = ExtResource("t_cone")
 width_px = 66.0
 sweep_k = 1.0
@@ -70,6 +76,9 @@ dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
 [sub_resource type="Resource" id="Ring"]
 script = ExtResource("2_stroke")
 tone = SubResource("gt")
+tone_range = Vector3(0.1, 0.99, 2.2)
+tone_solid = 1.0
+tone_dim = 0.28
 body_tex = ExtResource("t_band")
 width_px = 64.0
 radius_k = 0.72
@@ -92,6 +101,9 @@ dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
 [sub_resource type="Resource" id="Slam"]
 script = ExtResource("2_stroke")
 tone = SubResource("gt")
+tone_range = Vector3(0.1, 0.99, 2.2)
+tone_solid = 1.0
+tone_dim = 0.28
 body_tex = ExtResource("t_band")
 width_px = 104.0
 radius_k = 0.7
@@ -114,12 +126,15 @@ echo_delay = 0.05
 echo_width_k = 0.85
 dust_tex = ExtResource("t_dust")
 dust_size = Vector2(44, 15)
-dust_tint = Color(0.83, 0.72, 0.717, 0.9)
+dust_tint = Color(1.32, 1.17, 1.2, 0.9)
 dust_by_tier = PackedInt32Array(3, 3, 4, 4, 6)
 
 [sub_resource type="Resource" id="Charge"]
 script = ExtResource("2_stroke")
 tone = SubResource("gt")
+tone_range = Vector3(0.1, 0.99, 2.2)
+tone_solid = 1.0
+tone_dim = 0.28
 body_tex = ExtResource("t_band")
 width_px = 104.0
 radius_k = 1.0
@@ -140,7 +155,7 @@ echo_delay = 0.05
 echo_width_k = 0.7
 dust_tex = ExtResource("t_dust")
 dust_size = Vector2(44, 15)
-dust_tint = Color(0.83, 0.72, 0.717, 0.9)
+dust_tint = Color(1.32, 1.17, 1.2, 0.9)
 dust_by_tier = PackedInt32Array(3, 3, 4, 4, 6)
 
 [sub_resource type="Resource" id="V_spread"]
@@ -150,15 +165,37 @@ decal = ExtResource("t_flag")
 paint_sweep = 1.0
 paint_from = 0.22
 paint_out = true
-glow_color = Color(0.325, 0.321, 0.321, 1)
+glow_color = Color(0.633, 0.637, 0.648, 1)
+
+[sub_resource type="Resource" id="HitArc"]
+script = ExtResource("2_stroke")
+tone = SubResource("gt")
+tone_range = Vector3(0.6, 0.99, 1)
+tone_solid = 1.0
+tone_dim = 0.28
+body_tex = ExtResource("t_cone")
+tail_w = 0.75
+tip_w = 0.65
+tex_end = 0.9
+grow = 1.0
+start_k = 0.6
+draw_on = 0.08
+hold = 0.08
+dry = 0.17
+dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
+strokes_by_tier = PackedInt32Array(1, 1, 1, 1, 1)
 
 [resource]
 script = ExtResource("1_set")
 hit_tone = ExtResource("hit_tone")
+hit_shade = &"hot"
+hit_alpha = 0.95
+hit_small = true
+hit_stroke = SubResource("HitArc")
 troop_floor = ExtResource("troop_floor")
 elite = ExtResource("elite")
 art_ramp = ExtResource("r_art")
-mark_tint = Color(0.83, 0.72, 0.717, 1)
+mark_tint = Color(1.32, 1.17, 1.2, 1)
 own_cone = true
 element = &"wind"
 move_ramp = ExtResource("r_art")

@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## 한산 바람 색 시안 (12-28, 사용자 "순신이랑 적 스킬 색이나 모양이 좀 많이 비슷하던데… 특히 한산"): 휜 바람 그림의 모양·크기·시간은 그대로, 색만.
 
-const OWN_COLOURS := ["tone", "dust_tint", "cut_tint"]
+const OWN_COLOURS := ["tone", "tone_range", "tone_solid", "tone_dim", "dust_tint", "cut_tint"]
 
 
 func test_new_fields_default_to_todays_look() -> void:
@@ -13,6 +13,12 @@ func test_new_fields_default_to_todays_look() -> void:
 	assert_that(ElementStrokeData.new().cut_tint).is_equal(Color.WHITE)
 	assert_object(FlipbookData.new().tone).is_null()
 	assert_object(ElementStrokeData.new().tone).is_null()
+	for range3: Vector3 in [ElementStrokeData.new().tone_range, FlipbookData.new().tone_range, BandPieceData.new().tone_range, VfxRamp.new().fit]:
+		assert_vector(range3).is_equal(Vector3(0, 1, 1))
+	assert_float(ElementStrokeData.new().tone_solid + ElementStrokeData.new().tone_dim + VfxRamp.new().solid).is_equal(0.0)
+	assert_object(BandPieceData.new().tone).is_null()
+	assert_object(s.hit_stroke).is_null()
+	assert_bool(s.hit_small).is_false()
 
 
 ## 색을 뺀 모든 값이 지금 바람과 같다 (메인: 자리·크기·움직임까지 그대로).
@@ -63,12 +69,51 @@ func test_one_file_holds_the_colour() -> void:
 		var set := load("res://data/vfx/element/waki_dry%s.tres" % part) as BossElementSet
 		assert_object(set.cone.tone.gradient).is_same(tone)
 		assert_object(set.art_ramp.gradient).is_same(tone)
-	for c in tone.colors:  # 순백·옥색·쪽빛 없음
-		assert_float(c.r).is_less(0.95)
-		assert_float(c.b).is_less_equal(c.r + 0.01)
+	for i in tone.colors.size():  # 은빛 (39): 흰 빛줄기는 띠의 맨 위에만, 푸른 기는 아주 조금 (순신의 물결과 안 섞이게)
+		var c := tone.colors[i]
+		assert_float(c.b - c.r).is_between(0.0, 0.04)
+		if tone.offsets[i] < 0.8:
+			assert_float(c.r).is_less(0.9)
 
 
-## 띠를 안 거치는 색(띠 표시·광폭 기운·고리·사슬·필살 빛·번짐)도 누런 기·푸른 기 없는 먹잿빛 (사용자 12-28: 모래색이 남아 있었다).
+## 은으로 보이게 (39): 획 그림마다 밝기 범위를 맞춰, 그림이 달라도 몸의 반 넘게 밝은 은이고 어두운 결이 남는다.
+func test_every_wind_picture_is_mostly_bright_silver() -> void:
+	var tone := load("res://data/vfx/ramp/hansan_tone.tres") as Gradient
+	var seen := {}
+	for path: String in ["waki_dry", "waki_dry_troop", "elite/hansan"]:
+		var set := load("res://data/vfx/element/%s.tres" % path) as Resource
+		for pr in set.get_property_list():
+			if not (pr["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE and pr["usage"] & PROPERTY_USAGE_STORAGE):
+				continue
+			var s := set.get(pr["name"]) as ElementStrokeData if set.get(pr["name"]) is ElementStrokeData else null
+			if s == null or s.tone == null:
+				continue
+			assert_float(s.body_color.a).override_failure_message("%s %s: 세 색이 띠를 덮어 칠한다" % [path, pr["name"]]).is_equal(0.0)
+			if seen.has([s.body_tex, s.tone_range]):
+				continue
+			seen[[s.body_tex, s.tone_range]] = true
+			var img := s.body_tex.get_image()
+			if img.is_compressed():
+				img.decompress()
+			var n := 0
+			var bright := 0
+			var dark := 0
+			for y in range(0, img.get_height(), 4):
+				for x in range(0, img.get_width(), 4):
+					var c := img.get_pixel(x, y)
+					if c.a < 0.5:
+						continue
+					var l := c.r * 0.299 + c.g * 0.587 + c.b * 0.114
+					var v := tone.sample(pow(clampf((l - s.tone_range.x) / (s.tone_range.y - s.tone_range.x), 0.0, 1.0), s.tone_range.z)).v
+					n += 1
+					bright += int(v > 0.55)
+					dark += int(v < 0.5)
+			assert_float(float(bright) / n).override_failure_message(s.body_tex.resource_path).is_greater(0.6)
+			assert_float(float(dark) / n).override_failure_message(s.body_tex.resource_path).is_greater(0.02)
+	assert_int(seen.size()).is_greater(1)
+
+
+## 띠를 안 거치는 색(띠 표시·광폭 기운·고리·사슬·필살 빛·번짐)도 누런 기·푸른 기 없는 은빛 (사용자 12-28: 모래색이 남아 있었다).
 func test_colours_outside_the_ramp_are_ash_too() -> void:
 	var seen := 0
 	for path in ["res://data/vfx/band/waki.tres", "res://data/vfx/element/frenzy/waki_dry.tres", "res://data/vfx/element/waki_dry.tres",

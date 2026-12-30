@@ -22,6 +22,7 @@ const ALLOWED := {
 	"res://scripts/data/voice_data.gd": "소리",
 	"res://scripts/store/play_purchase_backend.gd": "구매 확인 다시 시도 간격 (싸움 밖, 판 결과에 안 닿음; Google 기한이 실제 시간이라 실제 시각·ignore_time_scale이 맞음, 12-20)",
 	"res://scripts/game/frame_log.gd": "기록",
+	"res://scripts/game/frame_log_tally.gd": "진동·소리 셈의 마지막 진동 때 (FrameLog 기록만, 읽기만, 판 결과에 안 닿음, 39)",
 	"res://scripts/game/frame_log_extra.gd": "느린 틀 기록 칸의 틀 시간·첫 사용 창 (화면 있는 시험판만 붙음, 읽기만, 판 결과에 안 닿음, 12-28)",
 	"res://scripts/game/frame_log_probe.gd": "위 기록 칸의 틀·물리 틱 시간 재기 (기록만, 12-28)",
 	"res://scripts/data/frame_cap.gd": "그리기 상한 걸림·풀림 기록 줄의 시각 (판정·시뮬 안 닿음, 12-23)",

@@ -48,6 +48,7 @@ clips = Array[Dictionary]([{
 "times": [0.0, 0.32, 0.52, 0.62, 1.05, 1.25, 1.6]
 }, {
 "end": 1.87,
+"enter": 0.15,
 "file": "res://assets/live3d/jurchen_chieftain/anims/heavyhammerswing.res",
 "key": "l1_attack2",
 "loop": false,

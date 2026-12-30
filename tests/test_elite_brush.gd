@@ -262,7 +262,7 @@ func test_curtain_spreads_instead_of_bursting() -> void:
 func test_falling_things_land_by_the_strike() -> void:
 	assert_str(FileAccess.get_file_as_string("res://shaders/boss_hit_shot.gdshader")).contains("mix(COLOR.b, COLOR.g, order) * scatter")
 	const FALL := 0.06  # boss_hit_shot.gdshader
-	for id in ["rain_spear", "rain_spear_leaf", "rain_ink", "rain_spit", "spit_land", "ink_splash", "rain_arrow", "rain_arrow_ice", "rain_ball", "rain_flare"]:
+	for id in ["rain_spear", "rain_spear_leaf", "rain_ink", "rain_spit", "spit_land", "ink_splash", "rain_arrow", "rain_arrow_ice", "rain_ball", "rain_flare", "rain_bolt"]:
 		var h := _hit(id)
 		assert_float(h.shot_lead).override_failure_message(id).is_greater(0.0)
 		var down := 0

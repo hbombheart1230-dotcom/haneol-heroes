@@ -31,6 +31,7 @@ var _waist := 0.9
 var _fall := Vector4.ZERO
 var _slide := 0.0  # 보는 쪽 앞뒤로 밀린 거리(m), 넘어짐 자세일 때만
 var _bend: Node
+var _held := 0.0  # 지금 동작을 이어 온 초 (set_facing이 센다)
 var _head: Node  # 머리 잡기 (data.head_keep < 1)
 var _spine := -1  # 돌릴 척추가 있나 (-1 = 아직 안 봄)
 
@@ -142,6 +143,7 @@ func _add_lights(world: Node3D, light: Dictionary) -> void:
 
 ## 화면 방향(2D, y 아래) → 모델 회전. 굽기의 방향 d와 같은 식, 칸 없이 turn_speed로 따라간다.
 func set_facing(v: Vector2, delta: float) -> void:
+	_held += delta
 	if v.length_squared() < 0.0001:
 		return
 	_yaw = rotate_toward(_yaw, target_yaw(v), data.turn_speed * delta)
@@ -293,15 +295,18 @@ func has_anim(anim: String) -> bool:
 
 ## 몸 동작: 바뀌거나 restart면 섞어서 seek초(없으면 처음)부터, 그대로면 seek >= 0일 때만 그 시각으로.
 ## speed 0 = 멈춤 (역경직·착지 멈칫·충전 자세).
-func play_body(anim: String, restart: bool, seek: float, speed: float) -> void:
+## enter > 0이면 그 초에 걸쳐 앞 자세에서 섞는다 (부르는 쪽이 그동안 speed 1을 준다, LiveAttackMotion.enter). 앞 자세가 그만큼 이어진 때만:
+## 이어 쏘기 사이에 한 틀 스친 서기에서는 섞지 않는다. 음수 = 바로.
+func play_body(anim: String, restart: bool, seek: float, speed: float, enter: float = 0.0) -> void:
 	if not has_anim(anim):
 		anim = "idle"
 	if anim != _body or restart:
 		# 멈춘 채(speed 0) 바꾸면 섞기 시간도 멈춰 앞 동작에 갇힌다 → 그때는 바로 바꾼다
-		(tree.tree_root.get_node("body") as AnimationNodeTransition).xfade_time = float(_blends.get(anim, data.blend_time)) if speed > 0.0 else 0.0
+		(tree.tree_root.get_node("body") as AnimationNodeTransition).xfade_time = 0.0 if speed <= 0.0 or enter < 0.0 or _held < enter else enter if enter > 0.0 else float(_blends.get(anim, data.blend_time))
 		_body_in = _next_in("body", anim, _body_in)
 		tree.set("parameters/body/transition_request", _body_in)
 		_body = anim
+		_held = 0.0
 		if _head:
 			_head.follow(anim, speed <= 0.0)
 		seek = maxf(seek, 0.0)  # 입력을 되돌리지 않으므로 시작 시각을 늘 준다

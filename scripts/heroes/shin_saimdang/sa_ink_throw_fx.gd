@@ -26,8 +26,10 @@ const BLOOM := 0.32  ## 솟구친 꽃이 서 있는 초
 const DRY := 0.35    ## 바닥 얼룩이 옅어지는 초
 const LAG := [0.45, 0.62, 0.6, 0.8, 1.25]  ## 마르는 차례 (작을수록 먼저): 몸, 보라 속, 붓털 셋 — 넓은 몸이 먼저 걷히고 가는 붓털이 끝으로 갈수록 남아 안쪽 끝이 뭉툭하지 않다
 const ROOT := [0.55, 0.42, 0.18, 0.3, 0.12]  ## 이어 뻗는 획·모여드는 줄기의 떠난 쪽이 스며 나오는 몫 (같은 차례): 시작도 저마다 달라 네모지게 끊기지 않는다
-const PAPER := Color(0.93, 0.88, 0.84, 0.8)  ## 솟구친 획 둘레의 가는 한지빛: 어두운 바닥에서도 어디까지 터졌나 읽히게 (38)
-const EDGE := 7.0  ## 그 폭 (양쪽 합 px)
+const PAPER := Color(0.93, 0.88, 0.84, 0.95)  ## 솟구친 획 둘레의 가는 한지빛: 어두운 바닥에서도 어디까지 터졌나 읽히게 (38)
+const EDGE := 16.0  ## 그 폭 (양쪽 합 px, 39: 7 → 16 노량에서 흐리던 것)
+const CORE := 0.52  ## 획 속 보라의 폭 (굵기의 몫)
+const PETAL_CORE := 0.76  ## 솟구친 꽃잎은 더 넓게: 먹빛 몸은 어두운 바닥에 묻힌다 (39)
 const HEART := Color(0.4, 0.22, 0.56)  ## 획 속의 보라 (가운데 절반). 먹빛은 가장자리와 끝에만
 
 var ways: Array[PackedVector2Array] = []
@@ -174,7 +176,7 @@ func _draw_flow() -> void:
 		for i: int in order:  # 한지빛은 모두 맨 밑에: 꽃 전체의 둘레에만 보인다
 			_rim(b, _petal(i), PETAL * WIDTHS[i], i, off, sqrt(up))
 		for i: int in order:
-			_stroke(b, _petal(i), PETAL * WIDTHS[i], i, off, sqrt(up))
+			_stroke(b, _petal(i), PETAL * WIDTHS[i], i, off, sqrt(up), false, PETAL_CORE)
 	b.flush(_flow, SaBrushBatch.LINE)
 
 
@@ -197,7 +199,7 @@ func _rim(b: SaBrushBatch, way: PackedVector2Array, wide: float, i: int, off: fl
 
 
 ## 붓 획 하나: 먹빛 몸과 저마다 다른 데서 끝나는 붓털 셋, 속은 보라, 그 위에 마른 결 하나. off = 안쪽부터 마른 몫, next = 떠난 쪽이 스며 나오는 획.
-func _stroke(b: SaBrushBatch, way: PackedVector2Array, wide: float, i: int, off: float, to: float, next: bool = false) -> void:
+func _stroke(b: SaBrushBatch, way: PackedVector2Array, wide: float, i: int, off: float, to: float, next: bool = false, core: float = CORE) -> void:
 	var turn := 1.0 if i % 2 == 0 else -1.0
 	b.gone = pow(off, LAG[0])
 	b.soak = ROOT[0] if next else 0.0
@@ -209,7 +211,7 @@ func _stroke(b: SaBrushBatch, way: PackedVector2Array, wide: float, i: int, off:
 		b.ribbon(SaBrushBatch.beside(way, wide * float(h[0]) * turn, 0.5, 1.0), wide * float(h[1]), SaInkPathFx.WET, 0.0, to * float(h[2]))
 	b.gone = pow(off, LAG[1])
 	b.soak = ROOT[1] if next else 0.0
-	b.ribbon(way, wide * 0.52, HEART, 0.04, to * 0.86)
+	b.ribbon(way, wide * core, HEART, 0.04, to * 0.86)
 	b.gone = off
 	b.ribbon(SaBrushBatch.beside(way, wide * -0.1 * turn), wide * 0.1, SaInkPathFx.WET, 0.1, to * 0.7)
 	b.ribbon(SaBrushBatch.beside(way, wide * 0.1 * turn), wide * 0.08, SaBrushBatch.VIOLET, 0.12, to * 0.8)

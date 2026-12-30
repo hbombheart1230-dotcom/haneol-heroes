@@ -23,4 +23,4 @@ fit_uncapped = true
 art_fill = 1.05
 gold_ring = false
 glow = 0.1
-glow_color = Color(0.325, 0.321, 0.321, 1)
+glow_color = Color(0.633, 0.637, 0.648, 1)

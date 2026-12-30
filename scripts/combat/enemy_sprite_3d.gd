@@ -307,7 +307,8 @@ static func sync(e: Enemy, anim: String, face: Vector2, frame_driven: bool) -> v
 	if anim == WindupBeat.ATTACK and WindupBeat.charge_wait(e):  # 돌진 예고: 젖혀 버티다 뛰쳐나감 (36)
 		rig.play_body(key, false, maxf(WindupBeat.charge_time(e, clip) - float(clip.get("start", 0.0)), 0.0), 0.0)
 	elif (frame_driven or key != anim) and a and clip.has("strike_i"):
-		rig.play_body(key, false, maxf(LiveAttackMotion.clip_time(e, clip) - float(clip.get("start", 0.0)), 0.0), 0.0)
+		var into := LiveAttackMotion.enter(a, clip)
+		rig.play_body(key, false, maxf(LiveAttackMotion.clip_time(e, clip) - float(clip.get("start", 0.0)), 0.0), into.y, into.x)
 	elif frame_driven and a and clip.has("times"):
 		var wr := BossMotion.ratios(e)
 		var t := attack_time(clip["times"], e.data.sprite_sheet.strike_frame(anim),

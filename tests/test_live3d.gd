@@ -286,3 +286,67 @@ func _extra_keys(id: String) -> Array[String]:
 			for a in job.get("anims", []):
 				out.append(String(a["key"]))
 	return out
+
+
+## 다른 뼈대에서 빌린 동작이 땅에서 뜬 만큼 내린다 (clip lift_by, 39 말 탄 북잡이): 원본 시각으로 읽고, 표가 없으면 그대로.
+func test_lift_moves_only_the_root_height() -> void:
+	var lift := [[0.0, -0.5], [2.0, 0.5]]
+	var plain := ClipSlicer.slice(_src(), Vector2(0.0, 2.0), 1.0, false, ROOT, Vector3(9, 0, 7))
+	var moved := ClipSlicer.slice(_src(), Vector2(0.0, 2.0), 1.0, false, ROOT, Vector3(9, 0, 7), [], [], lift)
+	for t: float in [0.0, 0.5, 1.0]:
+		var d := moved.position_track_interpolate(0, t) - plain.position_track_interpolate(0, t)
+		assert_vector(d).is_equal_approx(Vector3(0, t - 0.5, 0), Vector3.ONE * 0.001)
+
+
+## 후란두 (정예, 실시간 3D): 살아 움직이는 동작은 모두 몸을 내리고, 쓰러져 누운 끝은 올린다.
+func test_mounted_drummer_stands_on_the_ground() -> void:
+	var d := load("res://data/live3d/fg_driver_elite.tres") as Live3DHeroData
+	for c in d.clips:
+		var lift: Array = c.get("lift_by", [])
+		assert_int(lift.size()).override_failure_message(String(c["key"])).is_greater_equal(2)
+		var end := float(c.get("end", (lift[-1] as Array)[0]))
+		var y := ClipSlicer.beat_source(end, lift)
+		if c["key"] in ["down", "fly", "death"]:
+			assert_float(y).is_between(0.45, 0.7)
+		else:
+			assert_float(y).is_between(-0.95, -0.5)
+
+
+## 높이 표가 묶음(Live3DLibrary)까지 가서 엉덩이가 말안장 높이에 있다 (표를 빠뜨리거나 단위가 100배 틀리면 여기서 걸린다).
+func test_mounted_drummer_hips_after_the_library() -> void:
+	var d := load("res://data/live3d/fg_driver_elite.tres") as Live3DHeroData
+	var model: Node3D = auto_free((load(d.model_path) as PackedScene).instantiate())
+	add_child(model)
+	var lib: AnimationLibrary = load("res://scripts/art/live3d/live3d_library.gd").get_or_build(d, model, {})
+	var ap := AnimationPlayer.new()
+	model.add_child(ap)
+	ap.root_node = ap.get_path_to(model)
+	ap.add_animation_library(&"", lib)
+	var skel := model.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	var hips := skel.find_bone(d.root_bone)
+	for key: String in ["idle", "run", "attack", "l1_attack", "hit"]:
+		var length := lib.get_animation(key).length
+		ap.play(key)
+		for i in 7:
+			ap.seek(length * i / 6.0, true)
+			var y := model.to_local(skel.to_global(skel.get_bone_global_pose(hips).origin)).y
+			assert_float(y).override_failure_message("%s %d/6: 엉덩이 %.2fm" % [key, i, y]).is_between(1.0, 1.4)
+
+
+## 굽기 일감과 3D 설정의 높이 표가 같다 (한쪽만 고치면 구운 시트와 3D 몸이 어긋난다).
+func test_mounted_drummer_job_matches_the_live_table() -> void:
+	var d := load("res://data/live3d/fg_driver_elite.tres") as Live3DHeroData
+	var job: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tools/bake/jobs/fg_driver.json"))
+	var seen := 0
+	for a: Dictionary in job["anims"] + job.get("live_clips", []):
+		var c := d.clip(String(a["key"]))
+		if c.is_empty() or not a.has("lift_by"):
+			continue
+		seen += 1
+		var want: Array = a["lift_by"]
+		var have: Array = c.get("lift_by", [])
+		assert_int(have.size()).override_failure_message(String(a["key"])).is_equal(want.size())
+		for i in mini(have.size(), want.size()):
+			assert_float(float(have[i][0])).is_equal_approx(float(want[i][0]), 0.001)
+			assert_float(float(have[i][1])).is_equal_approx(float(want[i][1]), 0.001)
+	assert_int(seen).is_greater_equal(6)

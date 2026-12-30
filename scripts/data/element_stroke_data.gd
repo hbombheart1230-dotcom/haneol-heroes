@@ -41,6 +41,12 @@ extends Resource
 @export var light_color: Color = Color(1, 1, 1, 1)
 ## 있으면 그림 밝기로 이 띠에서 색을 찾아 다시 칠한다 (왼쪽 = 어두운 곳). 결·모양은 그대로.
 @export var tone: GradientTexture1D
+## 그 그림의 밝기 범위 (낮은 값, 높은 값, 굽이): 그림마다 결의 밝기가 달라도 띠의 같은 자리에 걸리게 (39). (0, 1, 1) = 그대로.
+@export var tone_range: Vector3 = Vector3(0, 1, 1)
+## 띠를 쓸 때: 1이면 속이 비치지 않는다 (그림의 옅은 결까지 단단하게), 0 = 그림 투명도 그대로.
+@export var tone_solid: float = 0.0
+## 띠를 쓸 때: 마르면서 밝은 결이 꼬리부터 식는 몫 (칠 때 가장 밝다), 0 = 안 식음.
+@export var tone_dim: float = 0.0
 @export_group("시간")
 ## 그어짐 (사임당 draw_on 0.24).
 @export var draw_on: float = 0.24

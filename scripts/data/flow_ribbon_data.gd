@@ -24,6 +24,8 @@ extends Resource
 @export_group("꼴")
 ## 띠 깊이 = 판정 반지름의 몫 (안쪽으로). 대장의 베기는 영웅의 베기보다 커야 한다.
 @export var thick: float = 0.62
+## 내려베기(곧은 줄)의 끝이 붓끝처럼 가늘어지기 시작하는 길이 (길의 몫, 끝에서부터). 0 = 네모난 끝 그대로.
+@export_range(0.0, 1.0) var tip: float = 0.0
 @export var hair_k: float = 1.0
 ## 채움 더하기 (+ = 꽉 찬 물, - = 성긴 바람).
 @export var cover: float = 0.0

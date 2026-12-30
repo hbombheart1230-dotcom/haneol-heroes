@@ -28,6 +28,8 @@ const PATH := "res://data/feel/hurt_cue.tres"
 ## 층: 내 기술 그림(5~11) 위, 날아오는 탄(18)·예고(21·22) 아래. 영웅·발밑 체력 띠는 막 위.
 @export var veil_z: int = 16
 @export var hero_z: int = 17
+## 때린 공격의 그림을 막 위(영웅과 같은 층, 영웅 몸 아래)에 두는 가장 긴 시간 (실제 초, 큰 맞음의 막이 다 걷힐 때까지). 이어 맞는 옅은 어두움까지 따라가지 않는다 (StrikeLift).
+@export var art_up: float = 0.34
 
 @export_group("손: 맞음만 두 박자")
 @export var haptic: HapticPattern

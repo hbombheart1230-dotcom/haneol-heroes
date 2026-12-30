@@ -12,6 +12,10 @@ extends Resource
 @export var body: Color = Color(0.6, 0.6, 0.6, 1)
 @export var rim: Color = Color(0.07, 0.08, 0.1, 1)
 @export var light: Color = Color(1, 1, 1, 1)
+## 있으면 세 색 대신 그림 밝기 → 색 띠로 (39, 한산 은빛: 어두운 골과 흰 빛줄기가 붓결을 따라 산다).
+@export var tone: GradientTexture1D
+## 그 그림의 밝기 범위 (낮은 값, 높은 값, 굽이): 그림마다 결의 밝기가 달라도 띠의 같은 자리에 걸리게 (39). (0, 1, 1) = 그대로.
+@export var tone_range: Vector3 = Vector3(0, 1, 1)
 ## 네모 띠를 벨 때의 굵기 px: 그림의 길이·굵기 비율에 맞춘다 (가는 붓을 굵게 누르면 털벌레처럼 보였다).
 @export var slash_width: float = 110.0
 ## 있으면 붓 획 대신 길 효과 (RoadFx, 30): 돌진 양옆 띠를 가운데 길과 같은 말로 (이만주 얼음 금).
