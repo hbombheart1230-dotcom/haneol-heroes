@@ -9,9 +9,11 @@ const BOSSES := ["res://data/enemies/waegun_commander.tres", "res://data/enemies
 var sp: EnemySpawner
 var player: Player
 var cam: Camera2D
+var _window: Vector2i
 
 
 func before_test() -> void:
+	_window = get_tree().root.size
 	player = auto_free(Player.new())
 	var h := Health.new()
 	h.name = "Health"
@@ -29,6 +31,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	get_tree().root.size = _window
 	if is_instance_valid(FrenzyFreeze.current):
 		FrenzyFreeze.current.finish()
 	get_tree().paused = false
@@ -203,14 +206,12 @@ func test_the_veil_covers_where_the_camera_goes() -> void:
 	cam.global_position = Vector2.ZERO
 	cam.make_current()
 	var root := get_tree().root
-	var was := root.size
-	for size: Vector2i in [was, Vector2i(1080, 2520), Vector2i(1968, 2184), Vector2i(1080, 2400), Vector2i(405, 720)]:
+	for size: Vector2i in [_window, Vector2i(1080, 2520), Vector2i(1968, 2184), Vector2i(1080, 2400), Vector2i(405, 720)]:
 		root.size = size
 		cam.reset_smoothing()
 		await get_tree().process_frame
 		await get_tree().process_frame
 		await _veils_cover(e, "%s (보이는 %s)" % [size, get_viewport().get_visible_rect().size])
-	root.size = was
 
 
 func _veils_cover(e: Enemy, what: String) -> void:
