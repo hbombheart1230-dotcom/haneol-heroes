@@ -165,7 +165,7 @@ glow_color = Color(0.39, 0.397, 0.415, 1)
 [resource]
 script = ExtResource("1_set")
 hit_tone = ExtResource("hit_tone")
-hit_shade = &"deep"
+hit_shade = &"body"
 hit_edge = &"hot"
 hit_alpha = 1.0
 hit_small = true
