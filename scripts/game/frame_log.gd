@@ -47,6 +47,7 @@ static func attach(m: Node) -> FrameLog:
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	process_priority = 1000  # 그 프레임의 다른 일이 끝난 뒤에 잰다
+	FrameLogTally.reset()  # 앞 판의 진동·소리 세기를 지운다 (앱을 안 껐다 켠 다음 판)
 	_extra = FrameLogExtra.new(_main)
 	_extra.start()
 	get_tree().node_added.connect(_on_node_added)
