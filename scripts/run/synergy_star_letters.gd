@@ -15,14 +15,14 @@ extends SynergyCall
 @export var rise: float = 0.2
 ## 머무는 끝에 획이 한 점으로 모여 큰 별 하나가 되는 시간 (초, stay 안에서), 그 별의 크기 (px).
 @export var merge: float = 0.15
-@export var core_px: float = 64.0
+@export var core_px: float = 80.0
 @export var stay: float = 0.3
 @export var part: float = 0.2
 ## ㄹ과 별의 자리는 찍히기·닿기 이만큼 전에 못박는다.
 @export var lock_before: float = 0.1
 ## 별 둘 사이의 줄이 이어지는 시간, 다 이어진 뒤 머무는 시간, 스러지는 시간.
 @export var link: float = 0.12
-@export var glow: float = 0.3
+@export var glow: float = 0.42
 @export var fade: float = 0.25
 @export_group("글자")
 @export var word: String = "ㅂㅕㄹ"
@@ -51,6 +51,9 @@ extends SynergyCall
 @export var shakes: PackedFloat32Array = PackedFloat32Array([0.2, 0.2, 0.5])
 @export_group("별과 줄")
 @export var star_px: float = 26.0
+## 내려앉은 별의 붓 빛살 길이 (px, 가로·세로; 줄이 맞는 폭 + 졸병 몸 안)와 반 굵기.
+@export var ray: Vector2 = Vector2(50, 66)
+@export var ray_px: float = 16.0
 ## 별이 앉는 높이 (발에서 px), 줄에서 이만큼 안의 적이 맞는다 (px, 몸은 따로).
 @export var star_lift: float = 30.0
 ## 영웅에서 이만큼 안에는 별이 앉지 않는다 (줄이 영웅을 덮지 않게, px).
