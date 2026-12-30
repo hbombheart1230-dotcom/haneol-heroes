@@ -185,7 +185,6 @@ target = &"charge"
 property = &"crackle_hits"
 op = 0
 value = 1.0
-scale_with = &"damage"
 
 [sub_resource type="Resource" id="Mod_bolt_wide_0"]
 script = ExtResource("3_mod")
