@@ -271,3 +271,60 @@ func test_snow_hook_only_catches_the_one_outside() -> void:
 				assert_int(n).is_equal(0)
 			else:
 				assert_float(n / 400.0).is_between([0.0, 0.25, 0.52][mode], [0.0, 0.41, 0.68][mode])
+
+
+## 진짜 길(land)로: 맞았으면 늘 없음, 늦은 회피로 봐주면 제때 피한 박자로 잇는다.
+func test_hit_never_chains_and_forgiven_keeps_the_beat() -> void:
+	FightRng.seed_run(3)
+	var e := _boss("cc_frog", 2)
+	var leap := _find(e.data, "giant_leap")
+	leap.set_meta(FollowShare.SHARE, 1.0)
+	_land(e, leap, Vector2(0, 450))
+	assert_bool(e.attack.last_hit).is_true()
+	assert_bool(e.attack._skip_follow).is_true()
+	EnemyAttackPhase.forgive(e)
+	assert_bool(e.attack._skip_follow).is_false()
+	assert_float(e.attack._timer).is_equal_approx(leap.level_up.follow_recovery, 0.02)
+
+
+## 광폭 몰아침 값으로 옮긴 사본에서도 둘째 타 뒤 1.2초는 쉰다.
+func test_opening_survives_the_onslaught() -> void:
+	for id: String in ["cc_frog", "yodong_murongxi"]:
+		for p: Array in _pairs(_kit(id, 2)):
+			var head: EnemyAttackData = BossSpeedAfter.list_for([p[0]], 2)[0]
+			var e := _boss(id, 2)
+			var a := e.attack
+			a._end_windup()
+			a.state = EnemyAttack.State.READY
+			a.last_struck = head
+			a.data = head.follow_up
+			a._chained = true
+			assert_bool(a.begin_windup(e.global_position, player)).is_true()
+			player.global_position = Vector2(900, 900)
+			for i in 200:
+				if a.state == EnemyAttack.State.RECOVER:
+					break
+				a.tick(DT, e.global_position, player)
+			assert_float(a._timer).override_failure_message(id).is_greater_equal(1.2)
+			player.global_position = Vector2(0, 450)
+
+
+## 대장이 화면 밖이면 잇지 않고, 이은 뒤 화면 밖에서 묵으면 버린다.
+func test_no_follow_from_off_screen() -> void:
+	var e := _boss("cc_frog", 2)
+	var leap := _find(e.data, "giant_leap")
+	leap.set_meta(FollowShare.SHARE, 1.0)
+	var a := e.attack
+	a.start_check = func(_p: Vector2) -> bool: return false
+	a.data = leap
+	a._skip_follow = false
+	FollowShare.settle(a, EnemyAttack.Result.MISSED, player)
+	assert_bool(a._skip_follow).is_true()
+	a.start_check = Callable()
+	_land(e, leap, Vector2(400, 450))
+	assert_bool(a._skip_follow).is_false()
+	a.start_check = func(_p: Vector2) -> bool: return false
+	for i in 150:
+		a.tick(DT, e.global_position, player)
+	assert_bool(a.is_chaining()).is_false()
+	assert_str(a.data.resource_name).is_not_equal("leap_tongue")

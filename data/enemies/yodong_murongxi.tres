@@ -143,6 +143,7 @@ follow_by_level = Array[ExtResource("2_attack")]([null, SubResource("M_snow_hook
 follow_by_level_gap = 0.4
 follow_share_by_level = PackedFloat32Array(0, 0.33, 0.6)
 follow_recovery = 0.4
+follow_rest = 1.2
 follow_min_dist = 310.0
 
 [sub_resource type="Resource" id="M_snow_c"]

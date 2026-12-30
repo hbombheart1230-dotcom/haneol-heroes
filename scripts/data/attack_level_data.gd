@@ -37,6 +37,8 @@ extends Resource
 @export var follow_share_by_level: PackedFloat32Array = PackedFloat32Array()
 ## 몫에 들어 이어 칠 때 첫 타 뒤 회복 (초, 0이면 첫 타의 회복 그대로). 안 이어 치면 첫 타의 때릴 틈이 그대로 남는다.
 @export var follow_recovery: float = 0.0
+## 그 둘째 타 뒤에 꼭 쉬는 초 (0이면 둘째 타의 회복 그대로): 광폭 빠르기가 회복을 줄여도 잘 피한 사람이 때릴 틈.
+@export var follow_rest: float = 0.0
 ## 0보다 크면 칠 때 영웅이 이만큼(px)보다 멀리 있을 때만 (고리 밖으로 나간 쪽).
 @export var follow_min_dist: float = 0.0
 ## 난이도별로 바꿔 까는 장판 (독·불 바닥). 칸이 null이거나 없으면 원래 patch 그대로.

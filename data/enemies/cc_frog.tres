@@ -248,6 +248,7 @@ follow_by_level = Array[ExtResource("2_attack")]([null, SubResource("Fr_leap_ton
 follow_by_level_gap = 0.4
 follow_share_by_level = PackedFloat32Array(0, 0.33, 0.66)
 follow_recovery = 0.5
+follow_rest = 1.2
 
 [sub_resource type="Resource" id="Fr_big_leap"]
 script = ExtResource("2_attack")

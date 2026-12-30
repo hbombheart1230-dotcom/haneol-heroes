@@ -16,6 +16,8 @@ static func may_start(a: EnemyAttack, self_pos: Vector2, player: Player) -> bool
 		if DrawnMoveDue.waiting(a):
 			return false
 	if not ((a._chained or dist <= a.data.trigger_range + a._walkup()) and gates_open(a, self_pos)):
+		if FollowShare.linked(a):  # 섞어서 이은 둘째 타가 화면 밖에서 묵었다가 불쑥 나가지 않게
+			_drop_stale_chain(a)
 		return false
 	return DrawnMoveDue.take(a, self_pos, dist) or not DrawnMoveDue.waiting(a)  # 지옥 대장: 오래 안 나온 뽑힌 기술 먼저
 
@@ -203,6 +205,7 @@ static func forgive(e: Enemy) -> void:
 	if a.hit_kept_follow:  # 피한 자리 이어치기
 		a.hit_kept_follow = false
 		a._skip_follow = false
+		FollowShare.forgiven(a)
 	elif a.data.follow_if_hit:  # 맞았을 때만 잇는 수
 		a._skip_follow = true
 	a._cooldown = maxf((a.data.follow_gap if a.data.follow_up and not a._skip_follow else a.data.cooldown) - a._since_strike, 0.0)
