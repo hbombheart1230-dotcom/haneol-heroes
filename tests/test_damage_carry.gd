@@ -99,6 +99,8 @@ func test_real_mult_change_keeps_the_debt() -> void:  # update_mult가 새로 �
 func test_the_last_hit_leaves_nothing() -> void:
 	var e := _enemy(0.25)
 	e.health.current = 5
+	e.health.damage(1)
+	assert_int((e.health.modifiers[HealthActionType.Enum.NONE] as HealthModifier).incrementer).is_equal(1)  # 갚을 것이 있는 채로 쓰러진다
 	e.health.damage(400)
 	assert_bool(e.health.is_dead()).is_true()
 	assert_float(e._damage_owed).is_equal(0.0)
