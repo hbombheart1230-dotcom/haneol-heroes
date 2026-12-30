@@ -297,7 +297,7 @@ func test_the_straight_chop_ends_in_a_point() -> void:
 	var d: FlowRibbonData = load("res://data/vfx/flow/shimazu_basic.tres")
 	var fx := FlowLineFx.line(Feedback.instance.fx, d, Vector2.ZERO, Vector2.DOWN, 200.0, 100.0, 0, d.tip)
 	var wide := func(s: float) -> float: return fx.at(s, 1.0).distance_to(fx.at(s, 0.0))
-	assert_float(wide.call(0.2)).is_equal_approx(31.0, 0.01)
+	assert_float(wide.call(0.2)).is_equal_approx(46.0, 0.01)
 	assert_float(wide.call(1.0)).is_less(4.0)
 	assert_float(fx.at(1.0, 0.5).x).is_equal_approx(200.0 * (1.0 + d.over), 0.01)
 

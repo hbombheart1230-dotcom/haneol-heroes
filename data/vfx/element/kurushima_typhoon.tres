@@ -188,11 +188,10 @@ body_color = Color(0.58, 1, 0.9, 1)
 rim_color = Color(0.03, 0.13, 0.1, 1)
 light_color = Color(0.93, 1, 0.97, 1)
 tail_w = 0.5
-tip_w = 0.3
-tex_end = 0.76
+tip_w = 0.7
 tail_chase = 0.24
-; 39: 붓 그림의 빈 여백을 잘라 획이 띠를 채운다, 끝은 영웅 발 아래까지
-band_crop = Rect2(0.1, 0.05, 0.7, 0.72)
+; 39: 붓 그림의 빈 여백을 잘라 획이 띠를 채운다, 끝은 영웅 발 아래까지, 그림의 붓끝을 다 써서 가늘게 빠진다
+band_crop = Rect2(0.1, 0.05, 0.86, 0.72)
 band_broad = 1.12
 band_over = 0.12
 grow = 1.0

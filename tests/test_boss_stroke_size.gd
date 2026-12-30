@@ -69,7 +69,7 @@ func test_cropped_bands_stay_near_the_judged_band() -> void:
 	for f: String in ["kurushima_typhoon", "galohan_earth", "galdahap_snow"]:
 		var s: BossElementSet = load("res://data/vfx/element/%s.tres" % f)
 		var d := s.grab_band if s.grab_band else s.own_band
-		assert_bool(Rect2(0, 0, 1, 1).encloses(d.band_crop)).override_failure_message(f).is_true()
+		assert_bool(Rect2(0, 0, 1, 1).encloses(d.band_crop.abs())).override_failure_message(f).is_true()
 		assert_float(d.band_crop.size.y).is_less(1.0)
 		for tier in 5:
 			var fx := ElementStrokeFx.band(Feedback.instance.fx, d, Vector2.ZERO, Vector2.DOWN, 300.0, 100.0, tier, false)
@@ -116,6 +116,7 @@ func test_the_grab_draws_one_stroke_over_its_reach() -> void:
 	var fx := bands.call()[0] as ElementStrokeFx
 	assert_float(fx.line_len).is_between(e.attack.data.length, e.attack.data.length * OVER)
 	assert_float(fx.tip()).is_greater(0.8)  # 맞는 틀에 거의 다 그어져 있다
+	assert_float(fx.uv.size.x).is_less(0.0)  # 흩어지는 꼬리가 띠 끝 쪽
 
 
 ## 갈로한 도끼: 획이 맞는 원 안에 꽂힌다 (예전엔 원의 대장 쪽 가장자리).
