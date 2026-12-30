@@ -165,13 +165,56 @@ func test_fire_is_drawn_ahead_to_where_the_camera_goes() -> void:
 	assert_bool(fire._seen().has_point(Vector2(side + 200.0, 0.0))).is_false()  # 풀리면 제 화면만
 
 
-## 눈보라·연기도 멈춘 동안 화면을 따라가지 못한다: 대장이 어느 쪽에 있어도 카메라가 가는 데까지 네모가 덮는다 (39, 끝이 곧은 줄로 보였다).
-func test_the_veil_covers_where_the_camera_goes() -> void:
+## 풀린 뒤에는 카메라가 그 자리·배율 그대로다: 당기거나 돌아오던 트윈이 남아 다음 틀에 다시 밀지 않는다 (39). 새로 걸린 다른 확대는 끄지 않는다.
+func test_the_camera_stays_put_after_the_freeze() -> void:
 	var e := _boss()
 	cam.global_position = Vector2.ZERO
 	cam.make_current()
 	cam.reset_smoothing()
 	await get_tree().process_frame
+	e.global_position = Vector2(500, 900)
+	var d := _short()
+	d.freeze_time = 5.0  # 틀이 아무리 길어도 풀 때 트윈이 아직 돌고 있다
+	d.freeze_zoom_in = 2.0
+	d.freeze_zoom_out = 2.0
+	var f := FrenzyFreeze.begin(e, d, self, cam)
+	f.set_process(false)
+	(cam.get_meta(&"zoom_tween") as Tween).custom_step(0.5)
+	assert_float(cam.offset.length()).is_greater(10.0)
+	f.finish()
+	for i in 3:
+		await get_tree().process_frame
+		assert_vector(cam.offset).is_equal(Vector2.ZERO)
+		assert_vector(cam.zoom).is_equal(Vector2.ONE)
+	f = FrenzyFreeze.begin(e, d, self, cam)
+	f.set_process(false)
+	(cam.get_meta(&"zoom_tween") as Tween).kill()
+	var other := cam.create_tween()
+	other.tween_interval(5.0)
+	cam.set_meta(&"zoom_tween", other)
+	f.finish()
+	assert_bool(other.is_valid()).is_true()
+
+
+## 눈보라·연기도 멈춘 동안 화면을 따라가지 못한다: 대장이 어느 쪽에 있어도 카메라가 가는 데까지 네모가 덮는다 (39, 끝이 곧은 줄로 보였다).
+## 화면 크기마다: 시험 창 그대로, 접은 Fold, 편 Fold, S20, 창 기본.
+func test_the_veil_covers_where_the_camera_goes() -> void:
+	var e := _boss()
+	cam.global_position = Vector2.ZERO
+	cam.make_current()
+	var root := get_tree().root
+	var was := root.size
+	for size: Vector2i in [was, Vector2i(1080, 2520), Vector2i(1968, 2184), Vector2i(1080, 2400), Vector2i(405, 720)]:
+		root.size = size
+		cam.reset_smoothing()
+		await get_tree().process_frame
+		await get_tree().process_frame
+		await _veils_cover(e, "%s (보이는 %s)" % [size, get_viewport().get_visible_rect().size])
+	root.size = was
+
+
+func _veils_cover(e: Enemy, what: String) -> void:
+	print("[veil-size] ", what)
 	for veil: Whiteout in [Whiteout.new(), PowderSmoke.new()]:
 		add_child(auto_free(veil))
 		veil.set_physics_process(false)
@@ -186,9 +229,10 @@ func test_the_veil_covers_where_the_camera_goes() -> void:
 			assert_object(f).is_not_null()
 			var s: Vector2 = (veil as PowderSmoke)._size if veil is PowderSmoke else veil._quad_half()
 			var quad := Rect2(veil.global_position - s, s * 2.0)
-			assert_bool(quad.encloses(home)).is_true()
+			assert_bool(quad.encloses(home)).override_failure_message("%s: 지금 화면 %s ⊄ %s" % [what, home, quad]).is_true()
 			var near := home.size / d.freeze_zoom
-			assert_bool(quad.encloses(Rect2(home.get_center() + at * d.freeze_pan - near * 0.5, near))).is_true()
+			var there := Rect2(home.get_center() + at * d.freeze_pan - near * 0.5, near)
+			assert_bool(quad.encloses(there)).override_failure_message("%s: 갈 화면 %s ⊄ %s" % [what, there, quad]).is_true()
 			f.finish()
 			await get_tree().process_frame
 
