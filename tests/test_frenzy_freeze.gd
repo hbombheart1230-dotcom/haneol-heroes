@@ -148,12 +148,16 @@ func test_fire_is_drawn_ahead_to_where_the_camera_goes() -> void:
 	await get_tree().process_frame
 	assert_int(_unlit(fire)).is_greater(0)  # 지금 화면에서는 먼 쪽 칸이 안 그려져 있다
 	e.global_position = Vector2(side, 0.0)
+	var whole := hz.view_rect()
+	cam.set_meta(&"base_zoom", cam.zoom)
+	cam.zoom *= 1.3  # 정예 마무리로 당겨진 화면에서 걸려도
 	var f := FrenzyFreeze.begin(e, _short(), self, cam)
 	assert_object(f).is_not_null()
 	await get_tree().process_frame
 	await get_tree().process_frame
 	assert_bool(get_tree().paused).is_true()
 	assert_int(_unlit(fire)).is_equal(0)
+	assert_bool(fire._seen().encloses(whole)).is_true()  # 돌아올 원래 화면까지
 	f.finish()
 	assert_bool(fire._seen().has_point(Vector2(side + 200.0, 0.0))).is_true()
 	for i in 3:
