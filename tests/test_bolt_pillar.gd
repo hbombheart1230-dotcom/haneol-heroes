@@ -192,8 +192,38 @@ func test_the_big_bolt_of_a_form_stands_behind_the_foe() -> void:
 		s.set_process(false)
 		s.fall(Vector2.ZERO, 0.0, true, false, 3, 1.0, 0.1, 0.0, behind)
 		s.land_big(Vector2.ZERO, 100.0, false, false, behind)
+		assert_int(s._pierce.front.live()).is_equal(1 if behind else 0)
 		assert_int(s._big.live() + s._shafts.live() + s._burst.live()).is_equal(0 if behind else 3)
 		assert_int(s._sparks.live()).is_equal(1 if behind else 3)
 		assert_int(s._behind.values().reduce(func(n: int, l: GwStormLayer) -> int: return n + l.live(), 0)).is_equal(6 if behind else 0)
 		for l: GwStormLayer in s._behind.values():
 			assert_object(l.get_parent()).is_same(s._under)
+
+
+## 꿰뚫는 순간 (39): 닿기 전과 닿은 뒤 세 틀은 앞 겹만, 그 뒤 옅어지며 뒤 겹만. 멈칫(시간 0.05배) 동안에도 같은 틀 수다.
+func test_the_front_of_the_pillar_lasts_three_frames_even_in_hit_stop() -> void:
+	for slow: float in [1.0, 0.05]:
+		var s := GwStorm.new()
+		add_child(auto_free(s))
+		s.set_process(false)
+		s.fall(Vector2.ZERO, 0.0, true, false, 3, 1.0, 0.49, 0.0, true)
+		var p := s._pierce
+		p.tick(0, 1.0)
+		assert_bool(p.front.visible and not p.back.visible).is_true()
+		var keep := Engine.time_scale
+		Engine.time_scale = slow
+		for blow in [1, 2]:
+			for i in 6:
+				p.tick(blow, slow / 60.0)
+				assert_bool(p.back.visible).override_failure_message("뒤 겹 %d번째 틀" % i).is_equal(i >= 3)
+				assert_bool(p.front.visible).override_failure_message("앞 겹 %d번째 틀" % i).is_equal(i < 5)
+		Engine.time_scale = keep
+
+
+func test_blows_of_the_standing_pillar() -> void:
+	var p: StandBoltFx = auto_free(StandBoltFx.new())
+	p.wait = 0.2
+	p.last = 0.6
+	for x: Array in [[0.1, 0], [0.21, 1], [0.7, 1], [0.81, 2]]:
+		p._t = x[0]
+		assert_int(p.blows()).is_equal(x[1])

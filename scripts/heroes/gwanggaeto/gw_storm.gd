@@ -21,13 +21,9 @@ const SQUASH := 0.62  ## 땅 그림을 바닥에 눕히는 비율 (VfxGround와 
 ## 그림 안: ga = 금빛 몸에 먹 결, na = 가운데만 뜨거운 심.
 static var look := &"na"
 
-var _now := 0.0
-var _count := 0
-var _under: Node2D
-var _over: Node2D
-var _bolts: GwStormLayer
-var _big: GwStormLayer
-var _arcs: GwStormLayer
+var _now := 0.0; var _count := 0
+var _under: Node2D; var _over: Node2D
+var _bolts: GwStormLayer; var _big: GwStormLayer; var _arcs: GwStormLayer
 var _crawl: GwStormLayer
 var _low: GwStormLayer  # 감전 지대: 몸 아래 땅을 달리는 전기
 var _live: GwStormLayer  # 남은 벼락: 길에 남은 한 획
@@ -36,14 +32,13 @@ const GATHER := 0.2  ## 불씨가 달려와 꽂히는 시간 (gw_bolt gather_tim
 const LIMBS: Array[Vector2] = [Vector2(0.28, 105.0), Vector2(0.55, 72.0), Vector2(0.78, 48.0)]  ## 박힌 몸에서 터지는 벼락의 곁가지 [줄기의 몫, 길이 px]
 const LANCE_MIN := 260.0  ## 꽂히는 창의 가장 짧은 길이 (px)
 var _last_run := []  # 마지막으로 길을 달린 굵은 벼락 [자리, 벌]
-var _cracks: GwStormLayer
-var _glow: GwStormLayer
+var _cracks: GwStormLayer; var _glow: GwStormLayer
 var _shafts: GwStormLayer; var _burst: GwStormLayer
-var _big_cracks: GwStormLayer
-var _sparks: GwStormLayer
+var _big_cracks: GwStormLayer; var _sparks: GwStormLayer
 var _stones: GwStormLayer; var _trails: GwStormLayer
 var _runs: GwStormLayer
 var _behind := {}  # 변형의 큰 벼락: 기둥·솟는 빛·불꽃이 맞는 적의 몸 뒤에 선다 (빛이 대장의 몸과 예고 동작을 덮었다, 39)
+var _pierce_at := 0.0; var _pierce: GwPierce  # 그 기둥은 닿는 순간만 몸을 꿰뚫는다 (_pierce_at = 닿는 때)
 
 
 ## fx(FxLayer)에 붙은 것 (없으면 만든다).
@@ -104,13 +99,14 @@ func _ready() -> void:
 	_crawl = _layer(_under, &"crawl", BOLT, 12, hot)
 	_low = _layer(_under, &"run", BOLT, 6, hot.merged({"ebb": Vector2(0.12, 0.3)}))
 	_live = _layer(_under, &"live", BOLT, 26, hot.merged({"pulse": LIVE_BEAT}))
-	_behind = {&"big": _layer(_under, &"big", BOLT, 3, hot), &"shaft": _layer(_under, &"shaft", CRACK, 3, hot), &"burst": _layer(_under, &"glow", CRACK, 3, {}), &"spark": _layer(_under, &"spark", DEBRIS, 12, hot)}
+	_behind = {&"big": _layer(_under, &"big", BOLT, 3, hot), &"shaft": _layer(_under, &"shaft", CRACK, 3, hot), &"burst": _layer(_under, &"glow", CRACK, 6, {}), &"spark": _layer(_under, &"spark", DEBRIS, 12, hot)}
 	_stones = _layer(_over, &"stone", DEBRIS, 3, {"stones": true})
 	_bolts = _layer(_over, &"bolt", BOLT, 16, hot)
 	_arcs = _layer(_over, &"arc", BOLT, 28, hot)
 	_shafts = _layer(_over, &"shaft", CRACK, 3, hot)
 	_runs = _layer(_over, &"run", BOLT, 20, hot)
 	_big = _layer(_over, &"big", BOLT, 3, hot)
+	_pierce = GwPierce.new(_layer(_over, &"big", BOLT, 3, hot), _behind[&"big"])
 	_live_top = _layer(_over, &"live", BOLT, 14, hot.merged({"gather_time": GATHER}))
 	_burst = _layer(_over, &"glow", CRACK, 3, {})
 	_sparks = _layer(_over, &"spark", DEBRIS, 20, hot)
@@ -124,10 +120,11 @@ func _process(delta: float) -> void:
 	_now += delta
 	if process_mode == Node.PROCESS_MODE_ALWAYS and not get_tree().paused:
 		process_mode = Node.PROCESS_MODE_INHERIT
-	for l: GwStormLayer in [_glow, _cracks, _big_cracks, _trails, _crawl, _low, _live, _live_top, _runs, _shafts, _stones, _bolts, _arcs, _big, _burst, _sparks] + _behind.values():
+	for l: GwStormLayer in [_glow, _cracks, _big_cracks, _trails, _crawl, _low, _live, _live_top, _runs, _shafts, _stones, _bolts, _arcs, _big, _burst, _sparks, _pierce.front] + _behind.values():
 		l.tick(_now)
+	_pierce.tick(int(_now >= _pierce_at), delta)
 	if Feedback.instance and is_instance_valid(Feedback.instance.player):  # 영웅을 덮지 않게 비치는 자리
-		for l: GwStormLayer in [_big, _live_top, _behind[&"big"]]:
+		for l: GwStormLayer in [_big, _live_top, _behind[&"big"], _pierce.front]:
 			if l.live() > 0:
 				(l.material as ShaderMaterial).set_shader_parameter("hero", Feedback.instance.player.global_position)
 
@@ -137,8 +134,11 @@ func _process(delta: float) -> void:
 func fall(at: Vector2, left: float, big: bool, faint: bool = false, strands: int = 3, thick: float = 1.0, stay: float = 0.49, dim_at: float = 0.0, behind: bool = false) -> void:
 	var early := FALL - clampf(left, 0.0, FALL)
 	if big:
-		(_behind[&"big"] if behind else _big).put(_at(at), _now, early, _pick(&"big"), 1.0 + clampf(dim_at, 0.0, 0.45),  # dim_at초 뒤부터 반 밝기 (0 = 없음)
-			clampi(strands, 0, GwStormMesh.STRANDS) + clampf(thick, 0.2, 7.5) / 8.0, FALL + stay)
+		var xf := _at(at); var set_no := _pick(&"big")
+		_pierce_at = _now + FALL - early if behind else _pierce_at
+		for l: GwStormLayer in ([_behind[&"big"], _pierce.front] if behind else [_big]):  # 같은 기둥을 앞·뒤 겹이 때를 나눠 그린다
+			l.put(xf, _now, early, set_no, 1.0 + clampf(dim_at, 0.0, 0.45),  # dim_at초 뒤부터 반 밝기 (0 = 없음)
+				clampi(strands, 0, GwStormMesh.STRANDS) + clampf(thick, 0.2, 7.5) / 8.0, FALL + stay)
 		return
 	var main := not faint and (thick > 1.0 or _count % MAIN_EVERY == 0)
 	_count += 1

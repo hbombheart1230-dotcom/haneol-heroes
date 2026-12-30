@@ -29,6 +29,7 @@ uniform float stand_beat = 0.12;
 uniform float grow = 1.0;
 uniform float heart = 0.0;  // 1 = 벼락 기둥: 칠 때마다 가운데 흰 심이 굵어진다 (기둥 굵기는 그대로)
 uniform vec2 part = vec2(-1.0, 9.0);  // 꽂힌 뒤 이 사이(초)에만 그린다 (몸 앞 겹과 뒤 겹이 때를 나눈다)
+uniform float veil = 1.0;  // 이 겹의 짙기 (GwPierce: 몸 앞 겹이 옅어지며 뒤 겹으로 넘어간다)
 uniform float last_blow = 0.0;  // 벼락 기둥 (38): 꽂힌 뒤 이 초에 마지막으로 친다. 0.1초 앞서 숨을 죽이듯 가늘어졌다가 치는 순간 가장 굵게 (0 = 없음)
 uniform float gather = 0.075;  // 큰 벼락: 맞은 뒤 곁줄기가 기둥으로 끌려드는 초
 
@@ -367,5 +368,5 @@ void fragment() {
 		paint *= 1.0 - body_near * 0.25;
 		cover *= 1.0 - body_near * 0.25;
 	}
-	COLOR = vec4(paint, cover);
+	COLOR = vec4(paint, cover) * veil;
 }
