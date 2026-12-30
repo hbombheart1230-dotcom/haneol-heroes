@@ -87,7 +87,7 @@ func _film(out: String, follow: bool) -> void:
 			var run: Variant = (player.get_node("SkillCaster") as SkillCaster).cast(SkillCaster.Slot.CHARGE, 1.0)
 			print("[별] 별자리 ", run.pts if run else run)
 			chain = run
-		player.set_move_input(Vector2(0.09, 0.06) if f > 40 and f < 230 else Vector2.ZERO)
+		player.set_move_input(Vector2(-0.8, 0.45) if f > 70 and f < 140 else Vector2.ZERO)
 		await RenderingServer.frame_post_draw
 		if f % 30 == 0:
 			print("[별] %d 대장 %s 영웅 %s 깎임 %d 별 %s" % [f, boss.global_position - home, player.global_position - home, boss.health.max - boss.health.current, [chain.next, chain.again, chain.cancelled, chain.finished] if chain else []])
