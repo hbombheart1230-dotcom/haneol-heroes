@@ -26,10 +26,10 @@ const PATH := "res://data/vfx/star_forms.tres"
 ## 빛점 지름 (작은 것, 큰 것), 발에서 뜬 높이, 먹 선 굵기, 터지는 별의 빛살 굵기 (px).
 @export var pop_dot: Vector2 = Vector2(14, 20)
 @export var pop_lift: float = 30.0
-@export var pop_ink_px: float = 13.0
+@export var pop_ink_px: float = 9.0
 @export var pop_flash_px: float = 34.0
 ## 별을 잇는 획이 옆으로 휘는 몫과 그 끝 (px: 맞는 폭 pop_line 안), 점 너머로 뻗는 몫 (선 길이의).
-@export var pop_bow: float = 0.1
+@export var pop_bow: float = 0.15
 @export var pop_bow_max: float = 32.0
 @export var pop_over: float = 0.04
 ## 점마다 터지는 붓 별: 빛살의 길이 (px, 가로·세로; 맞는 폭 pop_line + 졸병 몸 안), 잇는 획의 굵기 몫.

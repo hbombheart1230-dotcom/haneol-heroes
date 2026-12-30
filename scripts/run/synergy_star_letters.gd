@@ -51,6 +51,8 @@ extends SynergyCall
 @export var shakes: PackedFloat32Array = PackedFloat32Array([0.2, 0.2, 0.5])
 @export_group("별과 줄")
 @export var star_px: float = 26.0
+## 내려앉은 별 그림의 크기 (px).
+@export var land_px: float = 135.0
 ## 별이 앉는 높이 (발에서 px), 줄에서 이만큼 안의 적이 맞는다 (px, 몸은 따로).
 @export var star_lift: float = 30.0
 ## 영웅에서 이만큼 안에는 별이 앉지 않는다 (줄이 영웅을 덮지 않게, px).

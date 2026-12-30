@@ -7,6 +7,8 @@ static var _cache: FallPoseData
 
 ## 적 id → 죽는 동작에서 쓸 칸 [땅에 닿는 칸, 다 누운 칸, 주저앉는 칸]. 없는 적은 예전대로 눕힌다 (down_tilt_deg).
 @export var cells: Dictionary = {}
+## 죽는 동작은 앞뒤가 반대로 구워져 있다: 돌려 고를 방향 수 (8방향, 반 바퀴). 여덟 시트를 눈으로 확인 (12-30).
+@export var turn: int = 4
 ## 넘어진 시간의 몫: 다 눕는 때, 일어나기 시작하는 때.
 @export var lie_at: float = 0.48
 @export var rise_at: float = 0.6

@@ -153,13 +153,22 @@ func _threads(px: float, c: Color, out := StarThread.new()) -> StarThread:
 		var a := spot(i)
 		var b := spot(i + 1)
 		if snap <= 0.0:
-			out.line(PackedVector2Array([a, a.lerp(b, k * 0.5), a.lerp(b, k)]), px, c)
+			var way := PackedVector2Array()
+			for q in 9:
+				way.append(a.lerp(b, k * q / 8.0) + bow(a, b, i) * sin(PI * k * q / 8.0))
+			out.line(way, px, c)
 			continue
 		var part := 0.5 * (1.0 - snap * snap)
 		var curl := (b - a).orthogonal().normalized() * 26.0 * snap * (1.0 if i % 2 == 0 else -1.0)
-		out.line(PackedVector2Array([a, a.lerp(b, part * 0.6), a.lerp(b, part) + curl]), px, Color(c, c.a * (1.0 - snap)))
-		out.line(PackedVector2Array([b, b.lerp(a, part * 0.6), b.lerp(a, part) - curl]), px, Color(c, c.a * (1.0 - snap)))
+		var side := bow(a, b, i)
+		out.line(PackedVector2Array([a, a.lerp(b, part * 0.6) + side * sin(PI * part * 0.6), a.lerp(b, part) + side * sin(PI * part) + curl]), px, Color(c, c.a * (1.0 - snap)))
+		out.line(PackedVector2Array([b, b.lerp(a, part * 0.6) + side * sin(PI * part * 0.6), b.lerp(a, part) + side * sin(PI * part) - curl]), px, Color(c, c.a * (1.0 - snap)))
 	return out
+
+
+## 선 i가 옆으로 휘는 가운데 (먹 선과 터지는 획이 같은 길: 자로 그은 줄로 안 보이게).
+func bow(a: Vector2, b: Vector2, i: int) -> Vector2:
+	return ((b - a).orthogonal() * d.pop_bow).limit_length(d.pop_bow_max) * (1.0 if i % 2 == 0 else -1.0)
 
 
 func _draw() -> void:
@@ -186,7 +195,7 @@ func strokes() -> ArrayMesh:
 		var a: Vector2 = at[i]
 		var b: Vector2 = at[i + 1]
 		var over := (b - a) * d.pop_over
-		var side := ((b - a).orthogonal() * d.pop_bow).limit_length(d.pop_bow_max) * (1.0 if i % 2 == 0 else -1.0)
+		var side := bow(a, b, i)
 		if i % 2 == 1:
 			var c := a
 			a = b

@@ -21,6 +21,7 @@ static func bite(c: SummonCritter, t: Enemy) -> void:
 		if c.pop_dmg > 0 and c.bites > 0 and c.hits >= c.bites:
 			pop(c, t)
 		CritterBiteFx.play(c, t)
+		CritterMate.turn(c, t)
 	c._hopped = c._hopped + 1 if free else 0
 	c._hopping = bit and c._hopped < c.hops and (c.bites <= 0 or c.hits < c.bites) and CritterAim.hop_on(c, t)
 	c._cd = 0.0 if c._hopping else c.bite_gap(t)

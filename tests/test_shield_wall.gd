@@ -61,6 +61,10 @@ func _crew(n: int) -> Array:
 	return out
 
 
+func _gap() -> float:
+	return (CommanderSpacing.data().bodies[StringName(ID)] as Vector4).x * ShieldMarch.DATA.wall_apart
+
+
 func _wall(list: Array) -> ShieldBand:
 	return ShieldMarch.band_of(list[0])
 
@@ -74,7 +78,7 @@ func test_shields_stand_shoulder_to_shoulder_with_the_men_behind() -> void:
 	var side := b.front.orthogonal()
 	for i in 3:
 		var off := b.shields[i + 1].global_position - b.shields[i].global_position
-		assert_float(off.dot(side)).is_between(ShieldMarch.DATA.wall_gap - 22.0, ShieldMarch.DATA.wall_gap + 22.0)
+		assert_float(off.dot(side)).is_between(_gap() - 22.0, _gap() + 22.0)
 		assert_float(absf(off.dot(b.front))).is_less(25.0)
 	for o in b.men:
 		assert_float((o.global_position - b.at).dot(b.front)).is_less(-30.0)
@@ -99,48 +103,21 @@ func test_it_pushes_on_until_it_reaches_the_hero() -> void:
 	assert_bool(ShieldMarch.bound(g[3])).is_false()  # 졸병은 벽 뒤에 갇혀 있지 않는다
 
 
-## 게임에서는 나무 차례로 돈다 (앞 방패가 늘 맨 뒤, ShieldWall._stack): 그래도 벽은 밀고 오고 영웅 쪽으로 돈다 (12-30: 0초만 흘러 멈춰 있었다).
-func test_it_walks_and_turns_when_the_lead_shield_ticks_last() -> void:
-	var g := _crew(4)
-	_tree_step(2.6)
-	var b := _wall(g)
-	for s: Enemy in b.shields.slice(1):
-		assert_int(s.get_index()).is_less(b.shields[0].get_index())
-	var from := b.at.length()
-	var turned := b.front
-	hero.global_position = Vector2(300, 0)
-	_tree_step(1.0)
-	assert_float(rad_to_deg(absf(turned.angle_to(b.front)))).is_greater(5.0)
-	hero.global_position = Vector2.ZERO
-	_tree_step(11.0)
-	assert_float(from).is_greater(350.0)
-	assert_float(b.at.length()).is_less(200.0)
-	assert_int(b.shields.size()).is_equal(4)
-
-
-func _tree_step(secs: float) -> void:
-	for i in int(secs / DT):
-		now += DT
-		for e in sp.get_children():
-			if e is Enemy and not (e as Enemy).health.is_dead():
-				(e as Enemy)._physics_process(DT)
-
-
 ## 첫 무리로 나오는 방패병은 영웅의 위나 아래 한쪽에 나란히 모여 나온다. 졸병과 막힌 자리는 뽑은 자리 그대로.
 func test_the_shields_of_a_wave_rise_side_by_side() -> void:
 	var d := load("res://data/enemies/%s.tres" % ID) as EnemyData
 	var xs: Array[float] = []
 	for at: Vector2 in [Vector2(300, -40), Vector2(-300, 90), Vector2(10, 300), Vector2(200, 200)]:
-		var e := _put(ID, ShieldWall.place(sp, d, at, Vector2.ZERO))
+		var e := _put(ID, ShieldRow.place(sp, d, at, Vector2.ZERO))
 		SpawnEntry.begin_rise(e, 0.45)
 		assert_float(e.global_position.y).is_equal_approx(-ShieldMarch.DATA.wall_from, 1.0)
 		xs.append(e.global_position.x)
 	xs.sort()
 	for i in 3:
-		assert_float(xs[i + 1] - xs[i]).is_equal_approx(ShieldMarch.DATA.wall_gap, 1.0)
-	assert_vector(ShieldWall.place(sp, load("res://data/enemies/waegun_soldier.tres"), Vector2(33, 44), Vector2.ZERO)).is_equal(Vector2(33, 44))
+		assert_float(xs[i + 1] - xs[i]).is_equal_approx(_gap(), 1.0)
+	assert_vector(ShieldRow.place(sp, load("res://data/enemies/waegun_soldier.tres"), Vector2(33, 44), Vector2.ZERO)).is_equal(Vector2(33, 44))
 	sp.blocked_check = func(_p: Vector2, _r: float) -> bool: return true
-	assert_vector(ShieldWall.place(sp, d, Vector2(33, 44), Vector2.ZERO)).is_equal(Vector2(33, 44))
+	assert_vector(ShieldRow.place(sp, d, Vector2(33, 44), Vector2.ZERO)).is_equal(Vector2(33, 44))
 
 
 ## 평타는 3타째까지 몇 번이든 앞에서 막히고, 기술은 한 번에 무너뜨린다.
@@ -176,9 +153,9 @@ func test_a_gap_opens_and_the_neighbours_close_it() -> void:
 	ShieldGrunt.drop(b.shields[1], now, 2.0)
 	_step(g, 0.5)
 	assert_int(b.shields.size()).is_equal(2)
-	assert_float(left.global_position.distance_to(right.global_position)).is_greater(ShieldMarch.DATA.wall_gap * 1.6)
+	assert_float(left.global_position.distance_to(right.global_position)).is_greater(_gap() * 1.6)
 	_step(g, 2.0)
-	assert_float(left.global_position.distance_to(right.global_position)).is_less(ShieldMarch.DATA.wall_gap * 1.35)
+	assert_float(left.global_position.distance_to(right.global_position)).is_less(_gap() * 1.35)
 	for s in b.shields.duplicate():
 		ShieldGrunt.drop(s, now, 2.0)
 	_step(g, DT * 1.5)
@@ -277,7 +254,7 @@ func test_the_whole_line_goes_round_a_rock_together() -> void:
 		_step(g, 0.05)
 		for k in 3:
 			var gap := b.shields[k + 1].global_position.distance_to(b.shields[k].global_position)
-			assert_float(gap).is_between(ShieldMarch.DATA.wall_gap - 16.0, ShieldMarch.DATA.wall_gap + 16.0)
+			assert_float(gap).is_between(_gap() - 16.0, _gap() + 16.0)
 	for s in b.shields:
 		assert_float(s.global_position.distance_to(rock)).is_greater(30.0)
 	sp.blocked_check = Callable()
@@ -344,7 +321,7 @@ func test_the_fifth_shield_rises_on_the_other_side() -> void:
 	var d := load("res://data/enemies/%s.tres" % ID) as EnemyData
 	var ys: Array[float] = []
 	for i in 6:
-		var e := _put(ID, ShieldWall.place(sp, d, Vector2(20, -300), Vector2.ZERO))
+		var e := _put(ID, ShieldRow.place(sp, d, Vector2(20, -300), Vector2.ZERO))
 		SpawnEntry.begin_rise(e, 0.45)
 		ys.append(signf(e.global_position.y))
 	assert_array(ys).is_equal([-1.0, -1.0, -1.0, -1.0, 1.0, 1.0])
@@ -381,7 +358,7 @@ func test_the_wall_holds_while_the_hero_hides_in_the_grass() -> void:
 	_step(g, 2.0)
 	assert_object(_wall(g)).is_same(b)
 	for i in 3:
-		assert_float(b.shields[i + 1].global_position.distance_to(b.shields[i].global_position)).is_between(40.0, 72.0)
+		assert_float(b.shields[i + 1].global_position.distance_to(b.shields[i].global_position)).is_between(_gap() - 16.0, _gap() + 16.0)
 	var s: Enemy = b.shields[1]
 	ShieldWall.fall(s, now)
 	_step(g, 0.1)

@@ -89,6 +89,7 @@ func test_heavy_falls_without_turning_the_whole_picture() -> void:
 			break
 		assert_float(e.sprite.rotation).is_equal_approx(0.0, 0.001)
 		assert_str(String(e.sprite.animation)).starts_with("death_")
+		assert_str(String(e.sprite.animation)).is_equal("death_%d" % posmod(e.sprite_dir + 4, 8))  # 앞뒤가 반대로 구워진 그림
 		lay = lay or e.sprite.frame == 4
 		if e.sprite.scale.y < flat * 0.9:
 			pressed += 1

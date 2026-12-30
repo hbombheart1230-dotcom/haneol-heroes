@@ -38,6 +38,22 @@ func test_camera_rises_only_while_flying_and_the_body_stays_put() -> void:
 	assert_bool(e.has_meta(FlyCell.UP)).is_false()
 
 
+## 신라 술사: 무릎이 꺾여 발이 칸 아래로 나간다 → 카메라를 내린다. 철갑 사마귀는 올린다 (12-30).
+func test_the_camera_can_also_go_down() -> void:
+	var e := _enemy("res://data/enemies/silla_shaman.tres")
+	var rig: Node = EnemySprite3D.rig_of(e)
+	var spot := _hips_on_screen(e, rig)
+	rig.play_body("fly", false, -1.0, 0.0)
+	FlyCell.tick(e)
+	assert_float(rig._cam.v_offset).is_less(-0.1)
+	assert_vector(_hips_on_screen(e, rig)).is_equal_approx(spot, Vector2(0.6, 0.6))
+	FlyCell.leave(e)
+	assert_float(rig._cam.v_offset).is_equal(0.0)
+	for row: Array in [["silla_shaman", "silla_shaman"], ["cc2_mantis", "cc2_armor_mantis"]]:
+		var job: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tools/bake/jobs/%s.json" % row[1]))
+		assert_float(Live3DHeroData.from_job(job).fly_raise).is_equal_approx((load("res://data/live3d/%s.tres" % row[0]) as Live3DHeroData).fly_raise, 0.001)
+
+
 func test_instant_change_and_leave_put_it_back_at_once() -> void:
 	var e := _enemy()
 	var rig: Node = EnemySprite3D.rig_of(e)
@@ -80,9 +96,9 @@ func _hips_on_screen(e: Enemy, rig: Node) -> Vector2:
 	return rig.screen_px(Vector3(0, 0.9, 0)) - Vector2(rig.viewport.size) * 0.5 + e.sprite.offset
 
 
-func _enemy() -> Enemy:
+func _enemy(path: String = CAPTAIN) -> Enemy:
 	var e: Enemy = ENEMY_SCENE.instantiate()
-	e.data = load(CAPTAIN)
+	e.data = load(path)
 	add_child(auto_free(e))
 	e.set_physics_process(false)
 	return e

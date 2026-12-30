@@ -52,7 +52,7 @@ static func tick(e: Enemy, now: float) -> void:
 		_guard_boss(e, boss, now)
 	elif now >= float(e.get_meta(LOOK, -INF)):
 		e.set_meta(LOOK, now + DATA.look_gap)
-		_form(e, now)
+		ShieldCall.form(e, now)
 
 
 ## 이 무리가 돌았다. 반환 = 지난번부터 흐른 초 (벽이 나아가는 몫, 긴 끊김은 잘라서).
@@ -72,75 +72,6 @@ static func _missed(b: ShieldBand, now: float) -> float:
 
 static func _boss() -> Enemy:
 	return CommanderFormation.lead if CommanderFormation.led and is_instance_valid(CommanderFormation.lead) and not CommanderFormation.lead.health.is_dead() else null
-
-
-## 혼자인 방패병이 무리를 지을 수 있나.
-static func _free(e: Enemy, now: float) -> bool:
-	var p := MetaRef.valid(e.target) as Player
-	if p == null or p.is_dead() or e.formation or bound(e) or now < float(e.get_meta(REST, -INF)) or ShieldGrunt.is_down(e, now) \
-			or e.health.is_dead() or e.is_stunned() or e.attack == null or e.attack.is_busy():
-		return false
-	var d := e.global_position.distance_to(p.global_position)
-	return d >= DATA.near and d <= DATA.far and not OffscreenCatchup.is_off(e.get_viewport(), e.global_position, 0.0)
-
-
-static func _form(e: Enemy, now: float) -> void:
-	if not _free(e, now):
-		return
-	var hero := e.target.global_position
-	if ShieldWall.join(e, hero) or DATA.full(e, ShieldBand.of):
-		return
-	var b := ShieldBand.new()
-	b.shields.append(e)
-	var near: Array[Enemy] = []
-	var mates: Array[Enemy] = []
-	for n in EnemySteer.peers(e.get_tree()):
-		if not is_instance_valid(n):
-			continue
-		var o := n as Enemy
-		if o == null or o == e or o.data == null or o.health.is_dead():
-			continue
-		if o.data.is_boss:
-			return
-		var d := o.global_position.distance_to(e.global_position)
-		if d <= DATA.call_radius and _follows(o):
-			near.append(o)
-		elif d <= DATA.pair_radius and ShieldGrunt.active(o) and o.data.behaviour.blocks_dash and _free(o, now):
-			mates.append(o)
-	var closer := func(x: Enemy, y: Enemy) -> bool:
-		return x.global_position.distance_squared_to(e.global_position) < y.global_position.distance_squared_to(e.global_position)
-	mates.sort_custom(closer)
-	b.shields.append_array(mates.slice(0, DATA.wall_max - 1))
-	near.append_array(_archers(e))
-	near.sort_custom(closer)
-	b.men.assign(near.slice(0, DATA.men_max if b.shields.size() < 2 else DATA.wall_men))
-	if b.men.size() < DATA.men_min and b.shields.size() < 2:
-		return
-	b.since = now
-	b.clock = now
-	b.watch = now
-	for o: Enemy in b.shields + b.men:
-		b.add(o)
-	if b.shields.size() > 1:
-		ShieldWall.start(b, hero)
-
-
-## 뒤에 숨을 졸병: 차례를 기다리는 근접 졸병 (치는 중·들어가는 중·움찔·큰 몸은 아님).
-static func _follows(o: Enemy) -> bool:
-	return o.brain != null and o.brain.in_squad() and o.brain.sweep_left <= 0.0 and not CommanderSpacing.is_big(o) and not bound(o) and not GruntSquads.is_inside(o.brain.id) \
-		and o.attack != null and not o.attack.is_busy() and not o.is_stunned() and not TroopFlinch.flinching(o)
-
-
-## 곁의 쏘는 줄(둥근 대형 아님)에서 뒤에 숨을 활·총. 대형에는 그대로 남아 줄과 같은 순간에 쏘고, 풀리면 제자리로 돌아간다.
-static func _archers(e: Enemy) -> Array[Enemy]:
-	var out: Array[Enemy] = []
-	var sp := e.get_parent() as EnemySpawner
-	for f: FormationBrain in (sp.formations if sp else []):
-		if not f.is_over() and f.data.shape != FormationData.Shape.RING:
-			for m: Enemy in f.alive():
-				if m.attack and m.attack.is_shoot() and not bound(m) and not m.is_stunned() and m.global_position.distance_to(e.global_position) <= DATA.line_radius:
-					out.append(m)
-	return out
 
 
 ## 한 틱: 빠진 사람 빼기 → 무너짐 → 단계.
@@ -172,16 +103,24 @@ static func _run(b: ShieldBand, dt: float, now: float) -> void:
 	for o in b.men:
 		if o.formation == null:
 			o.attack.hold(0.1)  # 졸병은 뒤에 있는 동안 치지 않는다
+	var there := false  # 벽이 설 자리에 닿았다
 	if b.wall:
 		ShieldWall.one_strikes(b)
-		ShieldWall.tick(b, p.global_position, _way(e, b.at, p), dt, b.phase == Phase.MARCH and d > DATA.push_dist, now)
+		ShieldScreen.tick(b, p.global_position, now)
+		var to := ShieldWall.goal(b, p.global_position) - b.at
+		there = to.length() <= 6.0
+		var way := to.normalized()
+		var ahead := _way(e, b.at, p)
+		if not ahead.is_equal_approx(b.at.direction_to(p.global_position)):  # 앞길 막기는 가로로만: 세로는 설 자리를 지킨다
+			way = Vector2(ahead.x, way.y).normalized()
+		ShieldWall.tick(b, p.global_position, way, dt, b.phase == Phase.MARCH and not there, now)
 	match b.phase:
 		Phase.GATHER:
-			if (now - b.since >= DATA.gather_time and (not b.wall or ShieldWall.ready(b) or now - b.since >= DATA.wall_gather)) or d <= DATA.plant_dist:
+			if (now - b.since >= DATA.gather_time and (not b.wall or ShieldWall.ready(b) or now - b.since >= (DATA.trip_max if b.trip else DATA.wall_gather))) or (d <= DATA.plant_dist and not b.wall):
 				_to(b, Phase.MARCH, now)
 		Phase.MARCH:
 			var line := b.line()
-			if d <= (DATA.push_dist if b.wall and b.planted > 0 else DATA.plant_dist) or now - b.since >= DATA.march_max or (line and line.is_aiming() and d <= DATA.plant_far):
+			if there or d <= (DATA.push_dist if b.wall and b.planted > 0 else DATA.plant_dist) or now - b.since >= DATA.march_max or (line and line.is_aiming() and d <= DATA.plant_far):
 				_to(b, Phase.PLANT, now)
 				b.planted += 1
 				for s in b.shields:
@@ -293,6 +232,9 @@ static func velocity_of(e: Enemy) -> Vector2:
 	var now := EnemyAttack.now_sec()
 	var b := band_of(e)
 	if b == null:
+		var run := ShieldScreen.run_of(e, now)
+		if run != Vector2.INF:
+			return run
 		return Vector2.ZERO if _boss() and DATA.cap(e) != 0 and ShieldGrunt.active(e) and holding(e, now) else Vector2.INF
 	var p := MetaRef.valid(e.target) as Player
 	if b.shields.is_empty() or (p == null and not (b.wall and MetaRef.valid(e.target))):
@@ -312,7 +254,8 @@ static func velocity_of(e: Enemy) -> Vector2:
 ## 뒤 자리: 방패에서 앞면 반대쪽.
 static func spot_of(b: ShieldBand, i: int) -> Vector2:
 	if b.wall:
-		return ShieldWall.spot(b, i)
+		var p := ShieldWall.spot(b, i)
+		return b.host.spawner.pockets.out(b.host.spawner.bounded(p)) if b.host and b.host.spawner else p  # 바위 주머니·전장 밖이면 가까운 열린 곳 (FormationBrain.slot_point와 같이)
 	var s := b.shields[0]
 	var f: Vector2 = s.get_meta(ShieldBlock.FACE, Vector2.DOWN)
 	var d: ShieldMarchData = DATA  # 상수에서 바로 읽으면 --import 때 분석기가 null로 접어 Parse Error

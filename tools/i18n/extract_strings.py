@@ -12,7 +12,7 @@ SKIP_DIRS = {'addons', 'tests', 'tools', 'docs', 'build', 'i18n'}
 SKIP_FILES = {
     'scripts/store/release_gate.gd',  # 출시 관문 글 (빌드 도구만 읽음, 화면 아님)
     'scripts/game/perf_stats.gd', 'scripts/input/touch_controller.gd', 'scripts/input/touch_move_input.gd',
-    'scripts/game/frame_log.gd', 'scripts/game/hit_record_log.gd', 'scripts/game/hit_record.gd',
+    'scripts/game/frame_log.gd', 'scripts/game/hit_record_log.gd', 'scripts/game/hit_record.gd', 'scripts/game/run_kind.gd',
     'scripts/game/test_toggles.gd', 'scripts/ui/test_settings_screen.gd', 'data/ui/wording_rules.json', 'data/ui/wording_en.json',
     'scripts/ui/josa.gd', 'scripts/game/loc.gd', 'scripts/ui/language_pick.gd', 'export_presets.cfg',
     'data/vfx/strike_lead.tres',  # '적 이름/기술' 열쇠 목록 (StrikeLeadData가 찾는 값, 화면 아님)

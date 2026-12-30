@@ -17,6 +17,15 @@ static func cells(e: Enemy) -> PackedInt32Array:
 	return FallPoseData.get_default().cells.get(e.data.id, none)
 
 
+## 넘어진 적이 지금 보일 [동작, 칸, 돌릴 방향 수], 제 칸이 없으면 빈 배열 (EnemySprite가 묻는 한 곳). 방패병은 제 자료의 무릎 (ShieldPose.fall).
+static func of(e: Enemy) -> Array:
+	var wall := ShieldPose.fall(e)
+	if not wall.is_empty():
+		return wall
+	var c := cell(e)
+	return [ANIM, c, FallPoseData.get_default().turn] if c >= 0 else []
+
+
 ## 지금 보일 칸, 안 쓰면 -1.
 static func cell(e: Enemy) -> int:
 	var c := cells(e)
