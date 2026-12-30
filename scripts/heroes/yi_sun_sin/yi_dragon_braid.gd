@@ -129,7 +129,7 @@ func layer_z(t: float) -> int:
 func _process(delta: float) -> void:
 	super(delta)
 	if not line.is_empty() and material is ShaderMaterial:
-		YiBiteLook.turn(material as ShaderMaterial, braid, gather_q())
+		YiBiteLook.loosen(material as ShaderMaterial, gather_q())
 	z_index = layer_z(_t)  # 12-28: 영웅 둘레를 도는 첫 동안은 바닥 위·사람 밑 (몸을 덮지 않게), 앞으로 빠져나가면 기술 층
 
 
