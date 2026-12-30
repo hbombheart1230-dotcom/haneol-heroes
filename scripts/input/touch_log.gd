@@ -136,7 +136,7 @@ func header() -> String:
 	var win := DisplayServer.window_get_size()
 	return "# device=%s window=%dx%d view=%dx%d unit=%.2f dpi=%d hz=%.0f dash_sense=%d charge_start=%d rows=%d" % [OS.get_model_name(), win.x, win.y,
 		vis.x, vis.y, TouchUnit.of(vis), DisplayServer.screen_get_dpi(), DisplayServer.screen_get_refresh_rate(),
-		GameSettings.dash_sense, GameSettings.charge_start, rows.size()] + " " + BuildStamp.text()
+		GameSettings.dash_sense, GameSettings.charge_start, rows.size()] + " " + BuildStamp.text() + RunKind.text(_main)
 
 
 func write() -> void:
