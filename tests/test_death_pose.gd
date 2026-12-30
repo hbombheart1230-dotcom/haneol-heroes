@@ -164,3 +164,20 @@ func _commander(live: bool) -> Enemy:
 	ProjectSettings.set_setting(EnemySprite3D.Switch.SETTING, was)
 	e.set_physics_process(false)
 	return e
+
+
+## 날다가 약한 타로 죽은 졸병은 날던 줄 그대로 쓰러진다 (공중에서 휙 돌지 않게), 서 있다 죽으면 보던 쪽 그대로 (38).
+func test_body_killed_in_flight_keeps_its_row() -> void:
+	for anim: String in ["fly", "idle"]:
+		var e := _spawn(_load(SOLDIER))
+		var s := e.data.sprite_sheet
+		e.sprite.play(StringName(anim + "_1"))
+		e.hit_power = HitReaction.Power.LIGHT
+		e.health.damage(9999)
+		assert_object(EnemyDeathPose.of(e)).override_failure_message(anim).is_not_null()
+		var d := int(String(e.sprite.animation).trim_prefix("death_"))
+		assert_str(String(e.sprite.animation)).starts_with("death_")
+		if anim == "fly":
+			assert_int(s.row(s.anim_names.find("death"), d)).is_equal(s.row(s.anim_names.find("fly"), 1))
+		else:
+			assert_int(d).is_equal(1)
