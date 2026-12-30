@@ -56,7 +56,7 @@ func test_every_ramp_is_on_its_own_row() -> void:
 		var r := load(p) as VfxRamp
 		for u in [0.0, 0.2, 0.6, 1.0]:
 			var x := roundi(u * (VfxRamp.ATLAS_W - 1))
-			var want := r.gradient.sample(float(x) / (VfxRamp.ATLAS_W - 1))
+			var want := r.gradient.sample(pow(clampf((float(x) / (VfxRamp.ATLAS_W - 1) - r.fit.x) / (r.fit.y - r.fit.x), 0.0, 1.0), r.fit.z))
 			var got := img.get_pixel(x, VfxRamp.atlas_row(r) - VfxRamp.atlas_row(r) % 2)
 			assert_float(maxf(absf(got.r - want.r), maxf(absf(got.g - want.g), absf(got.b - want.b)))).override_failure_message(p).is_less(0.006)
 

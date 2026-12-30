@@ -79,6 +79,30 @@ func test_arc_comes_from_the_hitter() -> void:
 	assert_float(w.x + w.y * d.arc_time + half * (1.0 + TroopHitFx.ARC_GROW)).is_equal_approx(r * d.arc_to, 0.01)
 
 
+## 한산 (39): 호는 제 휜 획으로 몸 아래에. 크기·다가오는 길은 공용 호와 같다.
+func test_hansan_arc_is_its_own_stroke_at_the_same_size() -> void:
+	var d := TroopHitData.get_default()
+	var s := _el("waki_dry_troop").hit_stroke
+	assert_object(s).is_not_null()
+	assert_float(s.life()).is_between(d.arc_time * 0.8, d.arc_time * 1.2)
+	for id: String in SETS:
+		assert_bool(_el(id).hit_stroke != null).override_failure_message(id).is_equal(id == "waki_dry_troop")
+	var root: Node2D = auto_free(Node2D.new())
+	add_child(root)
+	var wide := 300.0
+	var way := TroopHitFx.arc_way(d, wide / d.arc_k)
+	var fx := HitArcFx.play(root, s, Vector2(40, 60), Vector2.DOWN, wide, way)
+	assert_bool(fx.z_as_relative).is_false()
+	fx._t = s.draw_on
+	fx._build(0.0, 1.0)
+	var box := Rect2(fx.to_global(fx._pts[0]), Vector2.ZERO)
+	for p in fx._pts:
+		box = box.expand(fx.to_global(p))
+	assert_float(box.size.y).is_between(wide * 0.9, wide * 1.15)  # 겨눈 쪽(아래)으로 긴 변
+	assert_float(box.size.x).is_between(wide * 0.45, wide * 0.6)
+	assert_float(box.end.y).is_between(60.0 + way.x + wide * 0.4, 60.0 + way.x + wide * 0.6)  # 앞머리 = 공용 호의 앞머리
+
+
 func _butt() -> EnemyAttackData:
 	return load("res://data/enemies/draw/hansan_mid/gun_butt.tres") as EnemyAttackData
 
