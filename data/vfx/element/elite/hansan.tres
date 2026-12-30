@@ -116,8 +116,8 @@ chips = true
 chip_size = 0.12
 chip_long = 1.4
 chip_rise = 0.4
-chip_dark = Color(0.245, 0.254, 0.277, 1)
-chip_light = Color(0.813, 0.816, 0.821, 1)
+chip_dark = Color(0.286, 0.295, 0.316, 1)
+chip_light = Color(0.777, 0.78, 0.786, 1)
 
 [sub_resource type="Resource" id="Cut"]
 script = ExtResource("2_s")
@@ -154,13 +154,13 @@ chips = true
 chip_size = 0.16
 chip_long = 2.4
 chip_rise = 0.25
-chip_dark = Color(0.245, 0.254, 0.277, 1)
-chip_light = Color(0.813, 0.816, 0.821, 1)
+chip_dark = Color(0.286, 0.295, 0.316, 1)
+chip_light = Color(0.777, 0.78, 0.786, 1)
 chip_shard = true
 
 [sub_resource type="Gradient" id="lane_g"]
 offsets = PackedFloat32Array(0, 0.4, 0.78, 0.9, 0.97)
-colors = PackedColorArray(0.0984, 0.109, 0.135, 1, 0.176, 0.185, 0.21, 1, 0.281, 0.29, 0.312, 1, 0.604, 0.609, 0.621, 1, 0.87, 0.872, 0.876, 1)
+colors = PackedColorArray(0.112, 0.123, 0.149, 1, 0.205, 0.214, 0.238, 1, 0.328, 0.337, 0.356, 1, 0.631, 0.635, 0.646, 1, 0.825, 0.827, 0.832, 1)
 
 [sub_resource type="GradientTexture1D" id="lane_gt"]
 gradient = SubResource("lane_g")
@@ -186,9 +186,9 @@ tone = SubResource("lane_gt")
 tone_solid = 1.0
 tone_dim = 0.18
 body_tex = ExtResource("t_charge")
-body_color = Color(0.294, 0.303, 0.324, 1)
-rim_color = Color(0.0984, 0.109, 0.135, 1)
-light_color = Color(0.939, 0.94, 0.942, 1)
+body_color = Color(0.343, 0.352, 0.371, 1)
+rim_color = Color(0.112, 0.123, 0.149, 1)
+light_color = Color(0.915, 0.917, 0.919, 1)
 under_bodies = true
 tail_w = 0.9
 tip_w = 0.8
@@ -219,8 +219,8 @@ chips = true
 chip_size = 0.16
 chip_long = 2.4
 chip_rise = 0.25
-chip_dark = Color(0.245, 0.254, 0.277, 1)
-chip_light = Color(0.813, 0.816, 0.821, 1)
+chip_dark = Color(0.286, 0.295, 0.316, 1)
+chip_light = Color(0.777, 0.78, 0.786, 1)
 chip_shard = true
 step_px = 190.0
 step_r = 44.0
