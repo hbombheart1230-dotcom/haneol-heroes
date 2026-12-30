@@ -79,3 +79,37 @@ func test_3d_commander_turns_away_and_runs() -> void:
 		return  # 3D 꺼진 환경
 	assert_bool(EnemyRetreat.begin(e)).is_true()
 	assert_str(rig.body_anim()).is_equal("run")
+
+
+## 부른 기마의 때가 다하면(EnemyData.lifetime) 툭 사라지지 않고 달려 나가며 옅어지고, 그 순간부터 남은 적 수에 들지 않아 물결이 끝난다 (39).
+func test_called_rider_rides_off_and_does_not_hold_the_wave() -> void:
+	var ws := WaveSetData.new()
+	ws.waves = [WaveData.new(), WaveData.new()] as Array[WaveData]
+	for id: String in ["fg_ring_rider", "yodong_ring_rider"]:
+		var d := load("res://data/enemies/%s.tres" % id) as EnemyData
+		var w := sp.spawn_at(d, player.global_position + Vector2(0, -200))
+		w.set_physics_process(false)
+		assert_int(sp.alive_count()).is_equal(1)
+		var l := Lifetime.attach(sp, w, d.lifetime)
+		l.set_physics_process(false)
+		l._physics_process(d.lifetime - 0.1)
+		assert_int(sp.alive_count()).is_equal(1)
+		var wave := WaveRunner.new(ws, 0.0)  # 나올 적은 다 나온 물결
+		wave.index = 0
+		wave.phase = WaveRunner.Phase.RUN
+		assert_int(wave.tick(0.0, sp.alive_count(), false)).is_equal(WaveRunner.Event.NONE)
+		l._physics_process(0.2)
+		assert_bool(w.is_queued_for_deletion()).is_false()
+		assert_bool(w.is_in_group(Enemy.GROUP)).is_false()
+		assert_int(sp.alive_count()).is_equal(0)
+		assert_int(wave.tick(0.0, sp.alive_count(), false)).is_equal(WaveRunner.Event.CLEARED)
+		var r := w.get_meta(EnemyDeathPose.META) as EnemyRetreat
+		var from := w.global_position
+		r._start_ms -= int(d.retreat_time * 600.0)
+		r._process(0.0)
+		assert_float(w.sprite.modulate.a).is_less(0.5)
+		assert_float(w.global_position.y).is_less(from.y)
+		r._start_ms -= int(d.retreat_time * 600.0)
+		r._process(0.0)
+		assert_bool(w.is_queued_for_deletion()).is_true()
+		await get_tree().process_frame
