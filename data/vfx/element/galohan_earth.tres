@@ -235,8 +235,8 @@ tail_w = 1.0
 ; 39: 치고 들어온 쪽은 붓이 눌린 듯 굵고 끝으로 갈라지며 마른다. 꼬리를 지우지 않는다 (지우면 양 끝이 뾰족한 물렛가락이 됐다)
 tip_w = 0.4
 band_crop = Rect2(0.0, 0.1, 0.52, 0.7)
-band_broad = 1.12
-band_over = 0.05
+band_broad = 1.0
+band_over = 0.03
 grow = 1.0
 under_bodies = true
 start_k = 0.5
