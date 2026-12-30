@@ -84,7 +84,7 @@ static func on_screen(s: BladeStormSkill, l: YiCrescentData, center: Vector2, di
 	var u := float(j) / maxf(r - 1, 1)
 	if s.side_cuts > 0:
 		var end := YiCrescentFx.row_d(s, l, dir, r - 1, r) * SPREAD_K
-		var least: float = l.wrap_half[-1] * 2.0 * WRAP_SAG + l.wrap_step * maxi(r - l.wrap_half.size(), 0)  # 옆으로 쏴 화면이 짧으면 앞 가운데는 화면 밖으로 나가고 양 끝이 보인다 (한자리에 겹치지 않게)
+		var least: float = l.wrap_half[-1] * 2.0 * WRAP_SAG + l.wrap_step * maxi(r - l.wrap_half.size(), 0)  # 옆으로 쏴 화면이 짧아도 앞의 반원들은 그대로, 뒤 줄은 화면 끝에서 펴진다
 		return spread(l, center, dir, j, r, minf(end, maxf(seen - l.seen_pad, least)), wide)
 	var half := deg_to_rad(s.cone_deg) * 0.5
 	var g := YiCrescentFx._row(s, l, center, dir, j, r)

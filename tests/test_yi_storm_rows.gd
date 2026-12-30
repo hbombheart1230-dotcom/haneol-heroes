@@ -99,7 +99,7 @@ func test_spread_rows_are_a_front_half_circle() -> void:
 			var chord := (p[0] as Vector2).distance_to(p[1])
 			var ends := -((p[0] as Vector2) + (p[1] as Vector2)).y * 0.5  # 양 끝의 높이 (0 = 순신 바로 옆)
 			var front := ends + float(p[2]) * chord
-			assert_float(front).override_failure_message("줄 %d 앞날 %.0f" % [j, front]).is_greater(was + 25.0)
+			assert_float(front).override_failure_message("줄 %d 앞날 %.0f" % [j, front]).is_greater(was + (25.0 if j < 4 or view.x > 400.0 else 4.0))
 			was = front
 			assert_float(ends).is_between(-1.0, view.x - 40.0)  # 양 끝은 등 뒤로 안 가고 화면 안에 보인다
 			assert_float(chord).is_less_equal(minf(l.row_most, view.y * 0.98) + 0.5)

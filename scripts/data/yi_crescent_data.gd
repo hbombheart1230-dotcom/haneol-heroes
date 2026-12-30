@@ -104,7 +104,7 @@ extends Resource
 @export var top_end: float = -0.08  ## 넷째 장의 가장 먼 줄은 막타 뒤 이만큼까지 또렷하다
 @export var spread_thick: float = 0.85  ## 번지는 바람: 물결 높이 배 (줄이 많아 이웃 줄끼리 붙지 않게 기본보다 덜 두껍다, 38)
 @export var wrap_half: PackedFloat32Array = PackedFloat32Array([130.0, 200.0, 270.0, 340.0])  ## 번지는 바람: 양옆까지 감는 앞 줄들의 반 폭 px (안에서 밖으로, YiStormRows.spread)
-@export var wrap_step: float = 30.0  ## 그 뒤 줄들의 가장 좁은 사이 px
+@export var wrap_step: float = 6.0  ## 화면이 짧을 때 (옆으로 쏠 때) 그 뒤 줄들의 앞날 사이 px: 거의 그 자리에서 펴지며 양 끝이 벌어진다
 @export_group("긴 칼바람 획 (37)")
 @export var long_from: float = 60.0  ## 획이 시작하는 자리 (칼끝, px)
 @export var long_min: float = 160.0  ## 가장 짧은 획
