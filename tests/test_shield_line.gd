@@ -48,23 +48,26 @@ func test_it_walks_and_turns_when_the_lead_shield_ticks_last() -> void:
 	for i in 4:
 		_put(ID, Vector2(-180 + 120 * i, -470 - 40 * (i % 2)))
 	_put("waegun_soldier", Vector2(-50, -620))
-	_tree_step(2.6)
+	await _tree_step(2.6)
 	var b := _band()
 	for s: Enemy in b.shields.slice(1):
 		assert_int(s.get_index()).is_less(b.shields[0].get_index())
 	var from := b.at.length()
 	var turned := b.front
 	hero.global_position = Vector2(300, 0)
-	_tree_step(1.0)
+	await _tree_step(1.0)
 	assert_float(rad_to_deg(absf(turned.angle_to(b.front)))).is_greater(5.0)
 	hero.global_position = Vector2.ZERO
-	_tree_step(11.0)
+	await _tree_step(11.0)
 	assert_float(from).is_greater(350.0)
 	assert_float(b.at.length()).is_less(200.0)
 	assert_int(b.shields.size()).is_equal(4)
 
 
+## 물리 틀 안에서 굴린다: 밖이면 move_and_slide가 그리는 틀의 시간으로 걸어 한 걸음이 몇 배가 된다.
 func _tree_step(secs: float) -> void:
+	if not Engine.is_in_physics_frame():
+		await get_tree().physics_frame
 	for i in int(secs / DT):
 		now += DT
 		for e in sp.get_children():
@@ -116,7 +119,7 @@ func test_a_straggler_from_the_other_side_comes_round_to_the_row() -> void:
 	var lone := _put(ID, Vector2(40, 400))
 	var near := INF
 	for i in 80:
-		_tree_step(0.1)
+		await _tree_step(0.1)
 		near = minf(near, lone.global_position.length())
 	var b := _band()
 	assert_int(b.shields.size()).is_equal(4)
@@ -130,13 +133,13 @@ func test_the_line_lies_across_the_screen_even_beside_the_hero() -> void:
 	hero.global_position = Vector2(-330, -300)
 	for y: float in [-470.0, -390.0, -310.0, -230.0]:
 		_put(ID, Vector2(60, y))
-	_tree_step(5.0)
+	await _tree_step(5.0)
 	var b := _band()
 	assert_bool(_is_line(b)).override_failure_message(str(ShieldLineTally.measure(b.shields))).is_true()
 	assert_float((hero.global_position - b.at).dot(b.front)).is_greater(0.0)
 	for k in 20:  # 영웅이 둘레를 천천히 돈다 (방패 가까이는 안 간다)
 		hero.global_position = b.at + Vector2.DOWN.rotated(-0.08 * k) * signf(b.front.y) * 330.0
-		_tree_step(0.1)
+		await _tree_step(0.1)
 		assert_float(absf(rad_to_deg(Vector2(0, signf(b.front.y)).angle_to(b.front)))).is_less_equal(ShieldMarch.DATA.wall_tilt + 0.5)
 
 
@@ -147,7 +150,7 @@ func test_it_waits_for_the_line_but_not_long() -> void:
 	var began := -1.0
 	var from := Vector2.INF
 	for i in 40:
-		_tree_step(0.1)
+		await _tree_step(0.1)
 		var b := _band()
 		if b and from == Vector2.INF:
 			from = b.at
@@ -163,12 +166,12 @@ func test_it_waits_for_the_line_but_not_long() -> void:
 func test_the_line_turns_about_when_the_hero_stays_behind() -> void:
 	for x: float in [-105.0, -35.0, 35.0, 105.0]:
 		_put(ID, Vector2(x, -430))
-	_tree_step(2.0)
+	await _tree_step(2.0)
 	var b := _band()
 	hero.global_position = b.at + Vector2(0, -400)
-	_tree_step(0.5)
+	await _tree_step(0.5)
 	assert_float(b.front.y).is_greater(0.0)
-	_tree_step(1.5)
+	await _tree_step(1.5)
 	assert_float(b.front.y).is_less(0.0)
 	assert_int(b.shields.size()).is_equal(4)
 	assert_bool(_is_line(b)).is_true()
@@ -193,9 +196,9 @@ func test_the_four_shields_lead_their_wave() -> void:
 func test_a_stuck_shield_does_not_tilt_the_line() -> void:
 	var a := _put(ID, Vector2(-36, -430))
 	var c := _put(ID, Vector2(36, -430))
-	_tree_step(2.0)
+	await _tree_step(2.0)
 	for i in 150:  # c는 y -330 아래로 못 간다
-		_tree_step(DT)
+		await _tree_step(DT)
 		c.global_position.y = minf(c.global_position.y, -330.0)
 	assert_float(rad_to_deg(absf(atan2(a.global_position.y - c.global_position.y, c.global_position.x - a.global_position.x)))).is_less(ShieldLineTally.TILT)
 
@@ -215,7 +218,7 @@ func test_the_fifth_shield_never_rises_on_the_first_row() -> void:
 func test_two_walls_on_one_side_stand_apart() -> void:
 	for k in 6:
 		_put(ID, Vector2(-108 + 72 * (k % 4), -430 - 150 * int(k / 4.0)))
-	_tree_step(14.0)
+	await _tree_step(14.0)
 	var walls: Array = []
 	for b: ShieldBand in ShieldBand.of.values():
 		if b.wall and not walls.has(b):
@@ -228,12 +231,12 @@ func test_two_walls_on_one_side_stand_apart() -> void:
 func test_the_wall_plants_when_it_arrives() -> void:
 	for x: float in [-105.0, -35.0, 35.0, 105.0]:
 		_put(ID, Vector2(x, -430))
-	_tree_step(12.0)
+	await _tree_step(12.0)
 	var b := _band()
 	var idle := 0.0
 	var worst := 0.0
 	for i in 480:
-		_tree_step(DT)
+		await _tree_step(DT)
 		idle = idle + DT if b.phase == ShieldMarch.Phase.MARCH else 0.0
 		worst = maxf(worst, idle)
 	assert_float(b.at.distance_to(hero.global_position)).is_between(80.0, 150.0)
@@ -245,8 +248,8 @@ func test_a_hero_level_with_the_line_is_faced_again() -> void:
 	hero.global_position = Vector2(-380, 0)
 	_put(ID, Vector2(-36, -430))
 	_put(ID, Vector2(36, -430))
-	_tree_step(2.0)
+	await _tree_step(2.0)
 	var b := _band()
 	hero.global_position = b.at + Vector2(-420, -30)
-	_tree_step(10.0)
+	await _tree_step(10.0)
 	assert_float(absf(hero.global_position.x - b.at.x)).is_less(200.0)

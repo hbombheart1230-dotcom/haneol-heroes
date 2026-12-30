@@ -44,7 +44,10 @@ func _put(id: String, at: Vector2) -> Enemy:
 	return e
 
 
+## 물리 틀 안에서 굴린다: 밖이면 move_and_slide가 그리는 틀의 시간으로 걸어 한 걸음이 몇 배가 된다.
 func _tree_step(secs: float) -> void:
+	if not Engine.is_in_physics_frame():
+		await get_tree().physics_frame
 	for i in int(secs / DT):
 		now += DT
 		for e in sp.get_children():
@@ -101,12 +104,14 @@ func test_the_line_rises_behind_the_shields() -> void:
 func test_the_arc_gathers_behind_the_wall_and_the_wall_stays() -> void:
 	_row()
 	var f := _line(Vector2(0, -400))
-	_tree_step(8.0)
+	await _tree_step(8.0)
 	var b := _band()
 	assert_object(b.host).is_same(f)
 	assert_int(_behind(b, f)).is_equal(8)
+	for i in b.men.size():  # 저마다 제자리에 닿는다 (서로 걸려 굳지 않음). 겨누며 물러나는 몫(73px)까지
+		assert_float(b.men[i].global_position.distance_to(ShieldMarch.spot_of(b, i))).is_less(80.0)
 	assert_float(b.at.distance_to(hero.global_position)).is_between(ShieldMarch.DATA.screen_dist - 12.0, ShieldMarch.DATA.screen_dist + 60.0)
-	_tree_step(6.0)
+	await _tree_step(6.0)
 	assert_float(b.at.distance_to(hero.global_position)).is_greater(ShieldMarch.DATA.screen_dist - 12.0)
 	assert_int(_behind(b, f)).is_equal(8)
 
@@ -115,7 +120,7 @@ func test_the_arc_gathers_behind_the_wall_and_the_wall_stays() -> void:
 func test_the_wall_goes_round_to_the_archers() -> void:
 	_row()
 	_line(Vector2(0, 400))
-	_tree_step(12.0)
+	await _tree_step(12.0)
 	var b := _band()
 	assert_float(b.front.y).is_less(0.0)
 	assert_float(b.at.y).is_greater(0.0)
@@ -126,7 +131,7 @@ func test_the_wall_goes_round_to_the_archers() -> void:
 func test_a_basic_swing_does_not_reach_through_the_wall() -> void:
 	_row()
 	_line(Vector2(0, -400))
-	_tree_step(8.0)
+	await _tree_step(8.0)
 	var b := _band()
 	var m := b.men[0]
 	var front := m.global_position + b.front * 160.0
@@ -141,16 +146,16 @@ func test_a_basic_swing_does_not_reach_through_the_wall() -> void:
 func test_the_two_let_go_of_each_other() -> void:
 	_row()
 	var f := _line(Vector2(0, -400))
-	_tree_step(8.0)
+	await _tree_step(8.0)
 	var b := _band()
 	for m in f.alive():
 		(m as Enemy).health.kill()
-	_tree_step(10.0)
+	await _tree_step(10.0)
 	assert_object(b.host).is_null()
 	assert_float(b.at.distance_to(hero.global_position)).is_less(170.0)
-	_tree_step(0.1)
+	await _tree_step(0.1)
 	var g := _line(Vector2(0, -400))
-	_tree_step(2.0)
+	await _tree_step(2.0)
 	assert_object(b.host).is_same(g)
 	for s in b.shields.duplicate():
 		s.health.kill()
@@ -162,10 +167,10 @@ func test_the_two_let_go_of_each_other() -> void:
 func test_the_wall_crosses_over_when_the_hero_stays_behind() -> void:
 	_row()
 	_line(Vector2(0, -400))
-	_tree_step(8.0)
+	await _tree_step(8.0)
 	var b := _band()
 	hero.global_position = b.at + Vector2(0, -700)
-	_tree_step(9.0)
+	await _tree_step(9.0)
 	assert_float(b.front.y).is_less(0.0)
 	assert_int(_behind(b, b.host)).is_greater_equal(6)
 
@@ -174,10 +179,10 @@ func test_the_wall_crosses_over_when_the_hero_stays_behind() -> void:
 func test_the_wall_gives_ground_instead_of_pushing() -> void:
 	_row()
 	var f := _line(Vector2(0, -400))
-	_tree_step(8.0)
+	await _tree_step(8.0)
 	var b := _band()
 	hero.global_position = b.at + b.front * 170.0
-	_tree_step(9.0)
+	await _tree_step(9.0)
 	assert_float(b.at.distance_to(hero.global_position)).is_greater(230.0)
 	var sum := 0.0
 	for e: Enemy in f.alive():
@@ -189,20 +194,20 @@ func test_the_wall_gives_ground_instead_of_pushing() -> void:
 func test_a_broken_wall_splits_the_archers() -> void:
 	_row()
 	var f := _line(Vector2(0, -400))
-	_tree_step(8.0)
+	await _tree_step(8.0)
 	var b := _band()
 	var wide := func() -> float:
 		var xs := f.alive().map(func(e: Enemy) -> float: return e.global_position.x)
 		return float(xs.max()) - float(xs.min())
 	var was: float = wide.call()
 	b.shields[0].health.kill()
-	_tree_step(0.3)
+	await _tree_step(0.3)
 	assert_object(b.host).is_same(f)
 	b.shields[0].health.kill()
-	_tree_step(0.1)
+	await _tree_step(0.1)
 	assert_object(b.host).is_null()
 	assert_bool(f.is_aiming()).is_false()
-	_tree_step(1.2)
+	await _tree_step(1.2)
 	assert_float(wide.call()).is_greater(was + 120.0)
 	assert_object(ShieldScreen.of_line(f)).is_null()
 
@@ -215,7 +220,7 @@ func test_only_the_near_side_of_a_ring_goes_behind() -> void:
 	sp.formations.append(f)
 	for i in d.count:
 		f.join(_put(String(d.member.id), f.slot_point(i)), i)
-	_tree_step(6.0)
+	await _tree_step(6.0)
 	var b := _band()
 	assert_object(b.host).is_same(f)
 	assert_int(b.men.size()).is_equal(3)

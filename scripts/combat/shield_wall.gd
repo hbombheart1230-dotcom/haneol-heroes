@@ -100,6 +100,7 @@ static func _about(b: ShieldBand, hero: Vector2, now: float) -> void:
 			b.at -= Vector2(0.0, side) * (DATA.wall_back * 2.0 + DATA.wall_row)
 		b.front = Vector2(0.0, -side)
 		b.front = toward(b, hero)
+		ShieldScreen.line_up(b)
 		cell(b)
 
 

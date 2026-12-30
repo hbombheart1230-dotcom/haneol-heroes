@@ -69,7 +69,14 @@ static func tick(b: ShieldBand, hero: Vector2, now: float) -> void:
 			b.add(m)
 			more = true
 	if more:
+		line_up(b)
 		ShieldWall._stack(b)
+
+
+## 뒤 사람을 왼쪽부터 세워 자리를 준다: 서로 엇갈려 지나가다 몸에 걸려 굳지 않게 (자리도 왼쪽부터라 다시 불러도 바뀌지 않는다).
+static func line_up(b: ShieldBand) -> void:
+	var side := b.front.orthogonal()
+	b.men.sort_custom(func(x: Enemy, y: Enemy) -> bool: return x.global_position.dot(side) < y.global_position.dot(side))
 
 
 ## 아직 벽이 없는 줄 가운데 가장 가까운 것.
@@ -107,7 +114,7 @@ static func spot(at: Vector2, front: Vector2, gap: float, n: int, count: int, i:
 	@warning_ignore("integer_division")
 	var col := i / rows
 	return at - front * (d.wall_back + d.wall_row * (i % rows)) \
-		+ front.orthogonal() * (col - (cols - 1) * 0.5 + (0.25 if i % 2 == 0 else -0.25) * float(rows > 1)) * gap
+		+ front.orthogonal() * (col - (cols - 1) * 0.5 + (-0.25 if i % 2 == 0 else 0.25) * float(rows > 1)) * gap
 
 
 ## 벽이 뚫렸다: 활병이 움찔하고 겨눔을 놓친 채 양옆·뒤로 갈라져 달아났다가 제 모양으로 돌아간다. 그동안과 한동안은 다시 숨지 않는다.
