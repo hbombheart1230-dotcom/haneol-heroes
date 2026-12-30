@@ -119,3 +119,47 @@ func test_mark_vfx_priority() -> void:
 		fx.grade = g
 		assert_object(fx.mark_vfx(own, hero_own)).is_same(own)
 		assert_object(fx.mark_vfx(own, null)).is_same(own)
+
+
+## 39: 화포 네 발 — 떨어지는 수 = 이름 (가운데 하나 + 둘레 셋), 가운데도 둘레와 같은 터짐, 회오리 획은 안 겹친다.
+## 그림의 붓 끝은 맞는 원의 0.95~1.15배, 커지지 않는다 (안 맞는 곳까지 터져 보이던 것).
+func test_four_cannons_fit_their_circles() -> void:
+	var fx := (load(BOSS) as EnemyData).attack_fx
+	var keep := fx.grade
+	fx.grade = EnemyFxSet.Grade.HERO
+	var found: EnemyAttackData = null
+	for s: EnemyAttackData in (load(POOL) as BossDrawPool).skills:
+		if s.resource_name == "cannon_draw":
+			found = s
+	assert_str(found.draw_name).is_equal("화포 네 발")
+	assert_int(found.marks.count + 1).is_equal(4)
+	var centre := EnemyAttackFx.pick(found, fx, SLOT.IMPACT)
+	var round_art := BossElementFx.swap_any(fx, fx.mark_vfx(found.marks.top_vfx, found.marks.hero_top_vfx))
+	assert_object(centre).is_not_null()
+	assert_object(centre.decal).is_same(round_art.decal)
+	assert_bool(fx.element.no_stroke.has(BossElementFx.move_id(found))).is_true()
+	assert_bool(round_art.fit_exact and round_art.fit_uncapped).is_true()  # 붓 부풂 없음
+	var reach := _reach(round_art.decal) * round_art.fitted_size(1.0) * 0.5 * fx.boost()
+	assert_float(reach).is_between(0.95, 1.15)
+	fx.grade = keep
+
+
+## 그림 한가운데에서 붓이 닿는 끝 (먹의 97%가 드는 반지름, 그림 반폭 = 1).
+func _reach(t: Texture2D) -> float:
+	var img := t.get_image()
+	img.decompress()
+	var half := img.get_width() * 0.5
+	var bins := PackedFloat32Array()
+	bins.resize(151)
+	var all := 0.0
+	for y in range(0, img.get_height(), 4):
+		for x in range(0, img.get_width(), 4):
+			var a := img.get_pixel(x, y).a
+			bins[int(Vector2(x - half, y - half).length() / half * 100.0)] += a
+			all += a
+	var sum := 0.0
+	for i in bins.size():
+		sum += bins[i]
+		if sum >= all * 0.97:
+			return i / 100.0
+	return 1.5
