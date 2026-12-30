@@ -382,6 +382,9 @@ static func _keep_three(n: YiBowStroke, quick: bool, clear := 2) -> void:
 		if q < clear:
 			o.cres_mul = [0.95, 0.8][q]
 			o.cres_dry = 0.1 * (q + 1)
+		elif clear == 0 and q == 0:  # 번지는 바람: 바로 앞 줄은 다 그어지고 새 줄이 나올 때까지만 남는다 (물결이 끊기는 틈이 없게)
+			o.sw.hold = minf(o.sw.hold, maxf(o._t - o.sw.draw, 0.0) + 0.05)
+			o.sw.dry = minf(o.sw.dry, 0.12)
 		else:
 			o._t = maxf(o._t, o.sw.draw + o.sw.hold)  # 그 앞 줄은 지금부터 결대로 마른다
 			if quick:
