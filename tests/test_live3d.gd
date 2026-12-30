@@ -310,3 +310,43 @@ func test_mounted_drummer_stands_on_the_ground() -> void:
 			assert_float(y).is_between(0.45, 0.7)
 		else:
 			assert_float(y).is_between(-0.95, -0.5)
+
+
+## 높이 표가 묶음(Live3DLibrary)까지 가서 엉덩이가 말안장 높이에 있다 (표를 빠뜨리거나 단위가 100배 틀리면 여기서 걸린다).
+func test_mounted_drummer_hips_after_the_library() -> void:
+	var d := load("res://data/live3d/fg_driver_elite.tres") as Live3DHeroData
+	var model: Node3D = auto_free((load(d.model_path) as PackedScene).instantiate())
+	add_child(model)
+	var lib: AnimationLibrary = load("res://scripts/art/live3d/live3d_library.gd").get_or_build(d, model, {})
+	var ap := AnimationPlayer.new()
+	model.add_child(ap)
+	ap.root_node = ap.get_path_to(model)
+	ap.add_animation_library(&"", lib)
+	var skel := model.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	var hips := skel.find_bone(d.root_bone)
+	for key: String in ["idle", "run", "attack", "l1_attack", "hit"]:
+		var length := lib.get_animation(key).length
+		ap.play(key)
+		for i in 7:
+			ap.seek(length * i / 6.0, true)
+			var y := model.to_local(skel.to_global(skel.get_bone_global_pose(hips).origin)).y
+			assert_float(y).override_failure_message("%s %d/6: 엉덩이 %.2fm" % [key, i, y]).is_between(1.0, 1.4)
+
+
+## 굽기 일감과 3D 설정의 높이 표가 같다 (한쪽만 고치면 구운 시트와 3D 몸이 어긋난다).
+func test_mounted_drummer_job_matches_the_live_table() -> void:
+	var d := load("res://data/live3d/fg_driver_elite.tres") as Live3DHeroData
+	var job: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tools/bake/jobs/fg_driver.json"))
+	var seen := 0
+	for a: Dictionary in job["anims"] + job.get("live_clips", []):
+		var c := d.clip(String(a["key"]))
+		if c.is_empty() or not a.has("lift_by"):
+			continue
+		seen += 1
+		var want: Array = a["lift_by"]
+		var have: Array = c.get("lift_by", [])
+		assert_int(have.size()).override_failure_message(String(a["key"])).is_equal(want.size())
+		for i in mini(have.size(), want.size()):
+			assert_float(float(have[i][0])).is_equal_approx(float(want[i][0]), 0.001)
+			assert_float(float(have[i][1])).is_equal_approx(float(want[i][1]), 0.001)
+	assert_int(seen).is_greater_equal(6)
