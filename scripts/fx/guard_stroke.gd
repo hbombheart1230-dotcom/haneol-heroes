@@ -8,9 +8,10 @@ const NAME := "GuardStroke"
 ## 방패 그림 (128칸) 안에서 방패가 차지하는 자리.
 const ART := Rect2(0.19, 0.0, 0.62, 1.0)
 ## 금: 부딪힌 자리(그림 0~1)에서 꺾인 곳 → 그림 끝. 이웃한 두 금 사이가 한 조각 (시계 방향, 사이의 모서리 CORNERS).
-const HIT := Vector2(0.52, 0.42)
-const BENDS: Array[Vector2] = [Vector2(0.58, 0.2), Vector2(0.68, 0.5), Vector2(0.58, 0.68), Vector2(0.4, 0.62), Vector2(0.36, 0.34)]
-const ENDS: Array[Vector2] = [Vector2(0.64, 0.0), Vector2(1.0, 0.42), Vector2(0.68, 1.0), Vector2(0.0, 0.76), Vector2(0.0, 0.2)]
+## 부딪힌 자리는 방패 무늬 아래 옆: 금이 무늬와 이어져 글자처럼 읽히지 않게.
+const HIT := Vector2(0.66, 0.66)
+const BENDS: Array[Vector2] = [Vector2(0.78, 0.38), Vector2(0.84, 0.7), Vector2(0.6, 0.82), Vector2(0.36, 0.7), Vector2(0.3, 0.56)]
+const ENDS: Array[Vector2] = [Vector2(0.7, 0.0), Vector2(1.0, 0.62), Vector2(0.62, 1.0), Vector2(0.0, 0.84), Vector2(0.0, 0.3)]
 const CORNERS: Dictionary[int, Vector2] = {0: Vector2(1, 0), 1: Vector2(1, 1), 2: Vector2(0, 1), 4: Vector2(0, 0)}
 
 ## 끄면 그리지 않는다 (필살을 막을 때는 깨지는 큰 획과 글이 따로, PilsalShieldBreak).
@@ -55,10 +56,7 @@ static func add(p: Player, dir: Vector2) -> GuardStroke:
 	g._dir = dir.normalized() if dir.length_squared() > 0.0001 else Vector2.UP
 	g.position = seat(g._dir, d)
 	g.rotation = g._dir.x * d.tilt
-	if g._dir.y < -0.5:  # 위(뒤)에서 맞음: 몸 뒤에 서서 얼굴을 안 가린다
-		g.show_behind_parent = true
-	else:
-		g.z_index = d.draw_z
+	g.z_index = d.draw_z
 	p.add_child(g)
 	_live = weakref(g)
 	var w := Word.new()
@@ -76,9 +74,12 @@ static func add(p: Player, dir: Vector2) -> GuardStroke:
 	return g
 
 
-## 방패 가운데의 자리 (발 기준, 순수): 옆은 넓게, 위·아래는 짧게.
+## 방패 가운데의 자리 (발 기준, 순수): 옆은 넓게, 위·아래는 짧게. 위에서 맞으면 머리 옆으로 비켜 선다 (얼굴도 안 가리고 몸 뒤에 묻히지도 않게).
 static func seat(dir: Vector2, d: GuardStrokeData) -> Vector2:
-	return Vector2(dir.x * d.out_side, -d.body_up + dir.y * (d.out_up if dir.y < 0.0 else d.out_down))
+	var x := dir.x * d.out_side
+	if dir.y < 0.0:
+		x = (-1.0 if dir.x < 0.0 else 1.0) * maxf(absf(x), d.out_side * minf(-dir.y * 2.0, 1.0))
+	return Vector2(x, -d.body_up + dir.y * (d.out_up if dir.y < 0.0 else d.out_down))
 
 
 static func word_width(d: GuardStrokeData) -> float:

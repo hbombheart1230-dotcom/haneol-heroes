@@ -10,7 +10,7 @@ const PATH := "res://data/feel/guard_stroke.tres"
 @export var height: float = 100.0
 @export var body_up: float = 46.0
 @export var out_side: float = 50.0
-@export var out_up: float = 46.0
+@export var out_up: float = 26.0
 @export var out_down: float = 24.0
 ## 맞은 쪽으로 기우는 각(라디안, 옆에서 맞을 때), 받은 쪽에서 밀리는 거리(px).
 @export var tilt: float = 0.14
@@ -20,14 +20,14 @@ const PATH := "res://data/feel/guard_stroke.tres"
 @export var pop: float = 0.05
 @export var crack_from: float = 0.1
 @export var crack_to: float = 0.2
-@export var break_at: float = 0.24
+@export var break_at: float = 0.2
 @export var life: float = 0.48
 ## 조각이 벌어지는 거리 · 내려앉는 거리(px), 금 굵기(px)와 색.
-@export var spread: float = 13.0
+@export var spread: float = 16.0
 @export var sink: float = 12.0
-@export var crack_px: float = 7.0
+@export var crack_px: float = 5.0
 @export var crack_ink: Color = Color(0.1, 0.09, 0.11, 0.95)
-## 그리는 층 (몸·적 위, 맞음 섬광 20 아래). 위에서 맞으면 영웅 몸 뒤에 선다.
+## 그리는 층 (몸·적 위, 맞음 섬광 20 아래).
 @export var draw_z: int = 6
 ## 막은 순간의 멈춤(초).
 @export var stop: float = 0.05

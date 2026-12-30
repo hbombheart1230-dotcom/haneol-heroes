@@ -60,15 +60,17 @@ func test_one_stroke_at_a_time() -> void:
 	assert_float(s.position.x).is_greater(0.0)
 
 
-## 0.5초 안에, 다음 막기(막은 뒤 무적)보다 먼저 끝난다. 방패는 얼굴(머리)을 덮지 않는다: 아래에서 맞으면 낮게, 위면 몸 뒤.
+## 0.5초 안에, 다음 막기(막은 뒤 무적)보다 먼저 끝난다. 방패는 얼굴(머리)을 덮지 않는다: 아래에서 맞으면 낮게, 위면 머리 옆.
 func test_shield_is_short_and_keeps_the_face_clear() -> void:
 	var d := GuardStrokeData.get_default()
 	assert_float(d.life).is_less_equal(0.5)
 	assert_float(d.life + d.stop).is_less(Feedback.feel_data().guard_invuln_time)
 	assert_float(GuardStroke.seat(Vector2.DOWN, d).y - d.height * 0.5).is_greater(-76.0)
-	var p := _player(1)
-	assert_bool(GuardStroke.add(p, Vector2.UP).show_behind_parent).is_true()
-	assert_bool(GuardStroke.add(p, Vector2.LEFT).show_behind_parent).is_false()
+	var half := d.height * GuardStroke.ART.size.x * 0.5
+	for a in range(-180, 0, 10):  # 위 반원
+		var at := GuardStroke.seat(Vector2.from_angle(deg_to_rad(a)), d)
+		if at.y - d.height * 0.5 < -76.0 and at.y + d.height * 0.5 > -100.0:
+			assert_float(absf(at.x)).override_failure_message(str(a)).is_greater(half + 12.0)
 
 
 ## 조각을 모으면 방패 그림 전체 (빈 곳·겹친 곳 없음).
