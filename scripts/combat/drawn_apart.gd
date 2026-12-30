@@ -45,11 +45,11 @@ static func push(off: Vector2, a: Vector3, b: Vector3, tie: bool, room: float = 
 ## 대장 그림에서 빠지는 네 쪽 가운데 가장 가까운 열린 쪽. 벽에 막힌 쪽은 버리고 화면 밖으로 나가는 쪽은 꺼린다
 ## shun = 영웅 자리: 그를 지나가는 쪽도 꺼린다
 ## (대장이 전장 가장자리에 서면 벽 쪽으로 밀려 끼어 있던 것, 12-29 재기).
-static func way_out(e: Enemy, off: Vector2, boss: Vector3, shun: Vector2 = Vector2.INF) -> Vector2:
+static func way_out(e: Enemy, off: Vector2, boss: Vector3, shun: Vector2 = Vector2.INF, keep: bool = true) -> Vector2:
 	var a := body_of(e)
 	var gap := box(a, boss) * CommanderSpacing.data().rank_push
 	var c := off + Vector2(0.0, (a.z - a.y * 0.5) - (boss.z - boss.y * 0.5))
-	var kept := GiantSide.kept_way(e)
+	var kept := GiantSide.kept_way(e) if keep else Vector2.ZERO
 	var sp := e.get_parent() as EnemySpawner
 	var best := Vector2(signf(c.x) if c.x != 0.0 else 1.0, 0.0)
 	var least := INF

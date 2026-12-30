@@ -86,6 +86,52 @@ func test_telling_bodies_and_other_bosses_stay() -> void:
 	assert_vector((o[1] as Enemy).global_position).is_equal(Vector2(30, -210))
 
 
+## 달리는 돌진은 제 길로: 대장이 내려앉아도 밀지 않고 맞은 자세도 안 씌운다 (독립 검토).
+func test_charging_bodies_keep_their_run() -> void:
+	var w := _fight("cc_frog", Vector2(120, -210))
+	var e: Enemy = w[1]
+	e.charge_run = ChargeRun.new()
+	_land(w, 0.3)
+	assert_vector(e.global_position).is_equal(Vector2(120, -210))
+	assert_bool(e.has_meta(&"pose")).is_false()
+	e.charge_run = null
+
+
+## 걸어 나가던 쪽을 기억해도, 내려앉을 때는 지금 가까운 쪽으로 밀린다 (대장이 넘어온 뒤, 독립 검토).
+func test_landing_forgets_the_walked_way() -> void:
+	var w := _fight("cc_frog", Vector2(-120, -210))
+	var e: Enemy = w[1]
+	GiantSide.keep_way(e, Vector2.RIGHT)
+	_land(w, 0.3)
+	assert_float(e.global_position.x).is_less(-160.0)
+
+
+## 밀리는 도중 예고를 시작하면 밀림도 맞은 자세도 거기서 끝난다.
+func test_a_tell_ends_the_push() -> void:
+	var w := _fight("cc_frog", Vector2(120, -210))
+	var e: Enemy = w[1]
+	_land(w, 0.05)
+	assert_bool(GiantSide.pushing(e)).is_true()
+	assert_bool(e.has_meta(&"pose")).is_true()
+	e.attack.state = EnemyAttack.State.WINDUP
+	_step(w)
+	var at := e.global_position
+	for i in 10:
+		_step(w)
+	assert_vector(e.global_position).is_equal(at)
+	assert_bool(e.has_meta(&"pose")).is_false()
+
+
+## 내딛는 걸음으로 와서 덮은 대장도 민다.
+func test_a_step_pushes_too() -> void:
+	var w := _fight("tsushima_pirate_chief", Vector2(150, -210))
+	var e: Enemy = w[1]
+	(w[0] as Enemy).set_meta(BossFrameStep.STEP, {"dir": Vector2.RIGHT, "left": 0.0, "last": Vector2.ZERO, "stuck": 0.0, "speed": 1.0})
+	_step(w)
+	assert_bool(GiantSide.pushing(e)).is_true()
+	assert_float(((e.get_meta(GiantSide.PUSHED) as Array)[1] as Vector2).x).is_greater(0.0)
+
+
 ## 때린 쪽과 바깥쪽을 섞되 영웅 쪽으로는 안 간다.
 func test_mixed_never_goes_to_the_hero() -> void:
 	assert_vector(GiantSide.mixed(Vector2.RIGHT, Vector2.ZERO, Vector2.DOWN)).is_equal(Vector2.ZERO)

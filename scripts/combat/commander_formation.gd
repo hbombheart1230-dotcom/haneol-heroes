@@ -81,6 +81,7 @@ static func refresh(tree: SceneTree, hero: Node2D) -> void:
 		_slots = {}
 		_front = Vector2.ZERO
 		_dealt_ids = []
+		GiantSide.reset()
 		return
 	GiantSide.watch(hero, gap)
 	_half = view_half(hero)
@@ -296,7 +297,8 @@ static func settle(e: Enemy) -> Vector2:
 	var d := CommanderSpacing.data()
 	var a := e.attack
 	if not d.form_on or a == null or a.state != EnemyAttack.State.RECOVER or a.is_chaining() \
-			or e.is_charging() or e.formation != null or not CommanderSpacing.gives_way(e) or not e.is_inside_tree() or GallopRun.data_of(e) != null:
+			or e.is_charging() or e.formation != null or not CommanderSpacing.gives_way(e) or not e.is_inside_tree() or GallopRun.data_of(e) != null \
+			or (a.recover_ratio() < d.settle_from and GiantSide.now_giant() == null):
 		return Vector2.ZERO
 	refresh(e.get_tree(), MetaRef.valid(e.target) as Node2D)
 	var out := GiantSide.leave(e) if BossRanks.on(members) else Vector2.ZERO  # 거대한 대장에 덮였으면 더 일찍, 더 빨리

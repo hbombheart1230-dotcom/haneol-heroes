@@ -54,29 +54,46 @@ static func watch(hero: Node2D, gap: float) -> void:
 		_slide(e, clampf(gap, 0.0, STEP_MAX))
 
 
+## 지금 밀 수 있는 몸인가: 돌진 중·뜬 몸·누운 몸·솟는 중인 몸은 제 움직임이 있다.
+static func _can(e: Enemy) -> bool:
+	return BossRanks.takes(e) and not e.launch.active() and not e.is_charging() and e.charge_run == null and not e.has_meta(SpawnEntry.RISE_META) and not (e.reaction and e.reaction.is_down())
+
+
+## 지금 밀리는 중인가 (그동안은 걸어 나가기·맞은 밀림이 겹쳐 더해지지 않는다).
+static func pushing(e: Enemy) -> bool:
+	var m: Array = e.get_meta(PUSHED, [])
+	return not m.is_empty() and FightSense.now() >= float(m[0]) and FightSense.now() - float(m[0]) < CommanderSpacing.data().push_time
+
+
 static func _start(e: Enemy, boss: Enemy, hero: Node2D, rest: float) -> void:
 	var d := CommanderSpacing.data()
 	var m: Array = e.get_meta(PUSHED, [])
-	if not BossRanks.takes(e) or e.launch.active() or e.attack.state == EnemyAttack.State.WINDUP or (not m.is_empty() and absf(FightSense.now() - float(m[0])) < rest):
+	if not _can(e) or e.attack.state == EnemyAttack.State.WINDUP or (not m.is_empty() and absf(FightSense.now() - float(m[0])) < rest):
 		return
 	var off := e.global_position - boss.global_position
 	var body := DrawnApart.body_of(boss)
 	if DrawnApart.apart(off, DrawnApart.body_of(e), body) >= 1.0:
 		return
-	var way := DrawnApart.way_out(e, off, body, hero.global_position)
+	var way := DrawnApart.way_out(e, off, body, hero.global_position, false)  # 걸어 나가던 쪽은 안 따른다: 대장이 넘어왔으면 그쪽은 이제 멀다
 	var px := DrawnApart.far_out(off, DrawnApart.body_of(e), body, way)
 	if px > d.push_px:
-		return  # 한 번에 못 나간다 (벽 곁이라 대장 너머로 가야 함): 그림을 가로질러 밀리느니 걸어서
+		return  # 한 번에 못 나간다 (한가운데거나 벽 곁): 그림을 가로질러 밀리느니 걸어서
 	e.set_meta(PUSHED, [FightSense.now(), way, px * 2.0 / d.push_time])
 	EnemySprite.show_pose(e, &"hit", d.push_time + 0.05)
 
 
 static func _slide(e: Enemy, dt: float) -> void:
-	var m: Array = e.get_meta(PUSHED, [])
-	if m.is_empty():
+	if not pushing(e):
+		return
+	var m: Array = e.get_meta(PUSHED)
+	if e.attack.state == EnemyAttack.State.WINDUP or not _can(e):  # 제 일을 시작했다: 밀림도 맞은 자세도 여기까지 (예고 자세가 바로 보이게)
+		e.remove_meta(PUSHED)
+		var pose: Array = e.get_meta(&"pose", [])
+		if not pose.is_empty() and String(pose[0]) == "hit":
+			e.remove_meta(&"pose")
 		return
 	var v := float(m[2]) * maxf(1.0 - (FightSense.now() - float(m[0])) / CommanderSpacing.data().push_time, 0.0)
-	if v > 0.0 and e.attack.state != EnemyAttack.State.WINDUP:
+	if v > 0.0:
 		e.move_and_collide((m[1] as Vector2) * v * dt)
 		WalkArea.keep_enemy(e)
 
@@ -94,7 +111,7 @@ static func mixed(hit: Vector2, out: Vector2, to_hero: Vector2) -> Vector2:
 ## 치고 쉬는 동안 그림에서 걸어 나가는 걸음 (CommanderFormation.settle), 안 덮였거나 아직이면 ZERO.
 static func leave(e: Enemy) -> Vector2:
 	var boss := now_giant()
-	if boss == null or boss == e or e.attack.is_chaining() or e.attack.recover_ratio() < CommanderSpacing.data().giant_from:
+	if boss == null or boss == e or pushing(e) or e.attack.is_chaining() or e.attack.recover_ratio() < CommanderSpacing.data().giant_from:
 		return Vector2.ZERO
 	var off := e.global_position - boss.global_position
 	var body := DrawnApart.body_of(boss)
