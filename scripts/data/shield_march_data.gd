@@ -55,9 +55,9 @@ extends Resource
 ## 넘어진 동안의 그림 (그림만): 눕히지 않고 휘청 → 무릎 꿇고 버팀 → 되짚어 일어남. 칸마다 동작·칸 번호·넘어짐 진행 어디까지 (0~1).
 ## death는 셋째 칸(2)까지만: 그 뒤는 누운 그림이라 죽은 것처럼 보인다. death 그림은 앞뒤가 반대로 구워져 있어 fall_turn칸(8방향) 돌려 고른다.
 @export var fall_ids: Array[StringName] = [&"yodong_shieldman", &"silla_shieldman", &"fg_shieldman"]
-@export var fall_anims: PackedStringArray = ["break", "break", "death", "death", "death", "death", "break"]
-@export var fall_cells: PackedInt32Array = [1, 2, 0, 1, 2, 0, 5]
-@export var fall_until: PackedFloat32Array = [0.1, 0.17, 0.26, 0.7, 0.82, 0.92, 1.0]
+@export var fall_anims: PackedStringArray = PackedStringArray(["break", "break", "death", "death", "death", "death", "break"])
+@export var fall_cells: PackedInt32Array = PackedInt32Array([1, 2, 0, 1, 2, 0, 5])
+@export var fall_until: PackedFloat32Array = PackedFloat32Array([0.1, 0.17, 0.26, 0.7, 0.82, 0.92, 1.0])
 @export var fall_turn: int = 4
 ## 줄 맞추기를 기다리는 끝 (초). 밀고 오는 빠르기(제 걸음의 몫)와 줄이 도는 빠르기(도/초: 영웅이 옆으로 돌면 못 따라온다).
 @export var wall_gather: float = 2.5
