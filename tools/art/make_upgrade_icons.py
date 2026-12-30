@@ -156,12 +156,12 @@ def make_icon(hero: str, uid: str) -> Image.Image:
     out = frame.copy()
     out.paste(art, (0, 0), _inner_mask())
     out = ink_icons.ink(out, ink_icons.LEVELS[ink_icons.APPLIED], ink_icons.HEROES[hero][0])  # 수묵 (효과 표시 얹기 전)
-    if sp["badge"] == "major":  # 큰 변형: 안쪽 금빛 테 ("star" = 금빛 테 없이 다른 표지와 같은 크기의 별)
+    if sp["badge"] == "major":  # 큰 변형: 안쪽 금빛 테
         ring = Image.new("RGBA", (WORK, WORK), (0, 0, 0, 0))
         ImageDraw.Draw(ring).rounded_rectangle([INSET + 3, INSET + 3, WORK - INSET - 4, WORK - INSET - 4], RADIUS - 3,
                                                outline=(255, 214, 110, 220), width=4)
         out.alpha_composite(ring.filter(ImageFilter.GaussianBlur(1.2)))
-    b = badge("major" if sp["badge"] == "star" else sp["badge"], int(WORK * (MAJOR_BADGE if sp["badge"] == "major" else BADGE)))
+    b = badge(sp["badge"], int(WORK * (MAJOR_BADGE if sp["badge"] == "major" else BADGE)))
     out.alpha_composite(b, (WORK - b.width - 4, WORK - b.height - 4))
     return out.resize((SIZE, SIZE), Image.LANCZOS)
 

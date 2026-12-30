@@ -162,7 +162,6 @@ SPEC = {
     ("shin_saimdang", "brush"): _s("bg", "damage", tone="bright",
                                    over=[("brush_stroke", 1.1, 0.5, 0.5, -30, 0.9), ("proj_ink", 0.9, 0.5, 0.5, -30, 1.0)],
                                    gpt=True),
-    ("shin_saimdang", "major_focus"): _s("icon:critters", "star", gpt=True),  # 한 놈 물기 (12-30): 한 적에게 모인 나비 다섯 (GPT_DIR)
     ("shin_saimdang", "major_butterflies"): _s("icon:critters", "major", 1.2, (0.5, 0.5), "dark",
                                                over=[("critter_swarm", 0.95, 0.5, 0.5, 0, 1.0)]),
     ("shin_saimdang", "major_cloud"): _s("icon:ink_bleed", "major", 1.2, (0.5, 0.5), "dark",
