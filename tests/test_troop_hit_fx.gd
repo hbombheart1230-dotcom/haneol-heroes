@@ -72,8 +72,8 @@ func test_grunt_gets_flash_arc_and_ground_mark() -> void:
 	assert_int(l.live_on(L.FLOOR)).is_equal(1)  # 짧은 바닥 자국 (몸 → 바닥 이음)
 
 
-## 12-24 troops-29: 졸병 내려찍기는 초승달 없이 그 바닥이 튄다 (GroundHitFx, 전투 화면에서만), 찌르기는 예전 초승달 그대로.
-func test_grunt_slam_has_no_arc() -> void:
+## 12-24 troops-29: 졸병 내려찍기는 그 바닥이 튄다 (GroundHitFx, 전투 화면에서만). 39: 맞혔으면 막 위에 기운 붓 호 하나.
+func test_grunt_slam_strokes_only_above_the_veil() -> void:
 	var l := _layer()
 	TroopHitFx.play(l, _enemy(EnemyAttackData.Kind.SLAM))
 	assert_int(l.live_on(L.TOP)).is_equal(0)
@@ -129,9 +129,16 @@ func test_only_a_grunt_that_hit_the_hero_strokes_above_the_veil() -> void:
 			assert_float((one._pos[0] + way * one._size[0].x * 0.5).distance_to(chest)).is_less_equal(d.hit_back + d.hit_push + 0.1)
 			assert_float(way.x).is_greater(0.8)
 			assert_float(maxf(one._size[0].x, one._size[0].y)).is_less_equal(d.hit_long + 0.1)
+	HeroOcclusion.hero_covered = true
+	var hid := _layer()
+	TroopHitFx.hit_line(hid, d, EnemyAttackData.Kind.THRUST, Vector2.ZERO, 34.0, Vector2(60, 0), chest, 34.0)
+	HeroOcclusion.hero_covered = false
+	assert_int(hid.live_on(L.FRONT)).is_equal(0)
+	assert_int(hid.live_on(L.TOP)).is_equal(1)
 	for i in 5:
 		TroopHitFx.hit_line(l, d, EnemyAttackData.Kind.THRUST, Vector2(i * 1000, 0), 34.0, Vector2(i * 1000 + 40, 0), Vector2(i * 1000 + 150, 0), 40.0)
 	assert_int(l.live_on(L.FRONT)).is_equal(d.hit_most)
+	assert_int(l.live_count()).is_equal(range(l._t.size()).filter(func(i: int) -> bool: return l._t[i] >= 0.0).size())
 	var xs: Array = range(l._t.size()).filter(func(i: int) -> bool: return l._t[i] >= 0.0 and l._layer[i] == L.FRONT).map(func(i: int) -> int: return i)
 	for i: int in xs:
 		assert_float(l._pos[i].x).is_greater(3000.0)  # 남은 것은 마지막 둘

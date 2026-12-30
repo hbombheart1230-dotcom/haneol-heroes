@@ -3,7 +3,7 @@ extends Node2D
 ## 짧은 붓 그림 조각 층 (12-17): 졸개 친 순간(TroopHitFx)·아군 나타남(AllyArrivalFx)이 함께 쓴다.
 ## 조각은 미리 잡은 칸(CAP)을 돌려 쓰고 (넘치면 가장 오래된 것을 덮음 — 군중에서 비용 상한), 그림 한 장마다 한 번에 그린다
 ## (InkBatch, 쓰는 그림 수만큼 그리기 호출). 비면 그리지도 돌지도 않는다.
-## 세 층: 바닥(몸 아래, Feedback.decals 밑) · 위(몸 위) · 빛(더하기 섞기: 번쩍·불똥).
+## 네 층: 막 위(FRONT) · 바닥(몸 아래, Feedback.decals 밑) · 위(몸 위) · 빛(더하기 섞기: 번쩍·불똥).
 
 ## FRONT = 맞은 순간의 어두운 막 위, 영웅과 같은 층 (HurtCueData.hero_z): 영웅을 맞힌 졸병 획만 (39).
 enum Layer { FLOOR, TOP, ADD, FRONT }

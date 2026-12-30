@@ -1,7 +1,7 @@
 class_name TroopHitFx
 extends RefCounted
 ## 졸개·정예·중장 '친 순간' (TroopHitData, 메인 12-17): 공격이 나갈 때(EnemyActions.on_attack_result) 한 번 부른다.
-## 그림은 짧은 붓 조각 층(PaintFlashLayer)에: 빛(번쩍·총구·불똥) · 위(먹 호·연기) · 바닥(흙먼지·자국).
+## 그림은 짧은 붓 조각 층(PaintFlashLayer)에: 빛(번쩍·총구·불똥) · 위(먹 호·연기) · 바닥(흙먼지·자국) · 막 위(졸병이 영웅을 맞힌 한 획, 39).
 ## 대장(우두머리)은 제 큰 그림이 있어 빼고, 궁수(화살 그림 탄)는 화살 꽂힘이 이미 읽혀서 뺀다.
 
 const L := PaintFlashLayer.Layer
@@ -89,6 +89,7 @@ static func edge_tone(d: TroopHitData, el: BossElementSet) -> Color:
 ## body = 때린 놈의 몸 가운데, wide = 그 반지름, tip = 무기 끝.
 static func hit_line(l: PaintFlashLayer, d: TroopHitData, kind: int, body: Vector2, wide: float, tip: Vector2, chest: Vector2, r: float,
 		el: BossElementSet = null) -> void:
+	var lay := L.TOP if HeroOcclusion.hero_covered else L.FRONT  # 큰 적에 가린 영웅은 막 위로 안 올라오니 획도 그 적 위로 올리지 않는다
 	var own := el != null and el.hit_small  # 졸병도 그 전장의 색 (한산 은빛)
 	var c := Color(arc_tone(d, el) if own else d.arc_color, d.hit_alpha)
 	var edge := edge_tone(d, el) if own else Color.TRANSPARENT
@@ -97,12 +98,12 @@ static func hit_line(l: PaintFlashLayer, d: TroopHitData, kind: int, body: Vecto
 		var size := thrust_len(d, body, wide, tip, chest)
 		if chest.distance_to(tip) > size and (chest - tip).dot(way) > 0.0:
 			way = (chest - tip).normalized()
-		l.put(L.FRONT, d.stroke_art, chest - way * size * 0.5, Vector2.ZERO, Vector2(size, d.hit_thick), way.angle(), 0.0, d.hit_time, c, edge, d.hit_dry)
+		l.put(lay, d.stroke_art, chest - way * size * 0.5, Vector2.ZERO, Vector2(size, d.hit_thick), way.angle(), 0.0, d.hit_time, c, edge, d.hit_dry)
 	else:
 		if kind == EnemyAttackData.Kind.SLAM:
 			way = way.rotated(d.hit_tilt if way.x >= 0.0 else -d.hit_tilt)
 		var size := d.hit_arc * minf(r, d.hit_long / d.hit_arc.y)
-		l.put(L.FRONT, d.arc_art, chest - way * (size.x * 0.5 + d.hit_back + d.hit_push), way * d.hit_push / d.hit_time, size, way.angle(), 0.0,
+		l.put(lay, d.arc_art, chest - way * (size.x * 0.5 + d.hit_back + d.hit_push), way * d.hit_push / d.hit_time, size, way.angle(), 0.0,
 			d.hit_time, c, edge)
 	l.keep_newest(L.FRONT, d.hit_most)
 
@@ -151,7 +152,7 @@ static func play(l: PaintFlashLayer, e: Enemy, landed: bool = true, atk: EnemyAt
 	elif big and a.kind != EnemyAttackData.Kind.SHOOT and landed:
 		var el := tone_set(e, a)
 		var way := arc_way(d, r)
-		var stroke := own_stroke(el, big)
+		var stroke := own_stroke(el, true)
 		if stroke and Feedback.instance:
 			HitArcFx.play(Feedback.instance.fx, stroke, at, aim, r * d.arc_k, way)
 		else:
