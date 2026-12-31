@@ -49,6 +49,14 @@ func _users() -> Dictionary:
 	return out
 
 
+## 구운 공격 줄이 화면에 나오는 적인가. 달리는 그림으로만 돌진하는 졸병(fg_ring_rider)은 그 줄을 안 쓴다 (EnemySprite.update, WindupBeat.charge_wait).
+func _shows_attack(id: String) -> bool:
+	var d := load(ENEMIES + id + ".tres") as EnemyData
+	var a := d.attack
+	return a == null or a.anim != &"run" or a.follow_up != null or d.is_boss or not d.sprite_sheet.has_anim("run") \
+		or not WindupBeat.beat(d.sprite_sheet, WindupBeat.ATTACK).is_empty()
+
+
 func test_turned_attacks_are_on_the_seen_list() -> void:
 	var turned := _turned()
 	assert_int(turned.size()).is_greater(0)  # 일감을 실제로 읽었다
@@ -61,7 +69,7 @@ func test_listed_sheets_are_still_unseen() -> void:
 	var users := _users()
 	for n: String in ONLY_3D:
 		for id: String in users.get(n, []):
-			assert_bool(FileAccess.file_exists("res://data/live3d/%s.tres" % id)).override_failure_message(
+			assert_bool(FileAccess.file_exists("res://data/live3d/%s.tres" % id) or not _shows_attack(id)).override_failure_message(
 				"%s: 구운 그림으로 나오면 등을 보이고 친다 (%s)" % [id, n]).is_true()
 	for n: String in UNUSED:
 		assert_array(users.get(n, [])).override_failure_message(n + ": 이제 쓰는 시트").is_empty()
