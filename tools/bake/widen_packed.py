@@ -83,10 +83,8 @@ def jobs(names):
 
 def recolours(name, img):
     """구운 뒤 색 맞춤 후보 (표시 파일 값): 그 뒤 다시 구워 표시만 남은 시트가 있어(북방 졸병 12-16) 옛 칸과 견줘 고른다."""
-    toned, exposed = SPR % (name, ".toned"), SPR % (name, ".exposed")
-    out = {"그대로": img}
-    if os.path.exists(toned):
-        out["tone"] = tone_sheet.tone_image(img)
+    exposed = SPR % (name, ".exposed")
+    out = {"그대로": img, "tone": tone_sheet.tone_image(img)}
     if os.path.exists(exposed):
         g = json.load(open(exposed))["gamma"]
         for k in list(out):
@@ -120,6 +118,8 @@ def finish(names):
             picks = recolours(name, raw)
             how = min(picks, key=lambda k: compare(old, cell, picks[k])[0])
             new, got = picks[how], compare(old, cell, picks[how])
+            if got[2] > 3 or got[3] > 1.5:  # 옛 그림과 다르면 담지 않는다 (색 맞춤·모델·그림 들여오기 설정이 그때와 다름)
+                sys.exit("%s %s 옛 그림과 다름: 색 맞춤 %s, 색 차이 %.2f (나쁜 칸 %.2f), 어긋난 몸 %.2f%% (%.2f%%)" % (name, key, how, got[0], got[2], got[1], got[3]))
             half, reach = wide / 2, 0
             for w in cells(new, wide):
                 ys, xs = np.nonzero(w[..., 3])
@@ -130,9 +130,8 @@ def finish(names):
             for k, w in enumerate(cells(new, wide)):
                 out.paste(Image.fromarray(w[o2:o2 + size, o2:o2 + size]), (k % n * size, k // n * size))
             out.save(SPR % (name + "_cut", key) + ".png")
-            print("%s %s 칸 %d → %d, 잘린 칸 %d → %d, 색 맞춤 %s, 옛 칸 자리와 색 차이 %.2f (나쁜 칸 %.2f), 어긋난 몸 %.2f%% (%.2f%%)%s" % (
-                name, key, cell, size, cut(old, cell), cut(out, size), how, got[0], got[2], got[1], got[3],
-                "  << 옛 그림과 다름" if got[2] > 3 or got[3] > 1.5 else ""))
+            print("%s %s 칸 %d → %d, 잘린 칸 %d → %d, 색 맞춤 %s, 옛 칸 자리와 색 차이 %.2f (나쁜 칸 %.2f), 어긋난 몸 %.2f%% (%.2f%%)" % (
+                name, key, cell, size, cut(old, cell), cut(out, size), how, got[0], got[2], got[1], got[3]))
 
 
 if __name__ == "__main__":
