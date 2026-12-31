@@ -1,7 +1,7 @@
 class_name StandBoltFx
 extends Node2D
 ## 낙뢰 완성 '한 기둥'과 변형 '벼락 기둥' (32): 거듭 떨어지는 벼락이 아니라 이어진 기둥 하나가 한 적 위에 서서 짓누른다.
-## 꽂히는 순간 FRONT초만 몸 앞에서 환하고, 그 뒤로는 몸들 뒤에 서서 맞는 적이 보인다. 적이 움직이면 따라간다.
+## 꽂히는 순간 FRONT초만 몸 앞에서 환하고, 그 뒤로는 몸들 뒤에 서서 맞는 적이 보인다. 변형은 닿는 첫 순간과 마지막 타의 세 틀만 몸을 꿰뚫는다 (GwPierce, 39: 대장의 몸과 예고가 읽히게). 적이 움직이면 따라간다.
 ## 같은 그물 한 벌을 앞·뒤 두 겹이 때를 나눠 그린다 (한 번에 그리기 하나). 그림뿐, 판정과 피해는 LightningSkill.
 
 const FRONT := 0.1   ## 몸 앞에 있는 시간 (초)
@@ -21,6 +21,7 @@ var last := 0.0      ## 마지막 타가 치는 때 (꽂힌 뒤 초, 0 = 없음)
 var _t := 0.0
 var _drawn := false
 var _layers: Array[GwStormLayer] = []
+var _pierce: GwPierce  # 변형만
 
 
 static func spawn(ctx: SkillContext, p_foe: Enemy, p_wait: float, p_stand: float, p_beat: float, p_strands: int, p_thick: float, p_grow: float) -> StandBoltFx:
@@ -47,6 +48,12 @@ func swell() -> float:
 	return lerpf(1.0, grow, clampf((_t - wait) / maxf(last if last > 0.0 else stand, 0.01), 0.0, 1.0))
 
 
+## 몸을 꿰뚫은 번수: 닿기 전 0, 닿은 뒤 1, 마지막 타부터 2 (셰이더의 last_blow와 같은 때).
+func blows() -> int:
+	var t := _t - wait
+	return 0 if t < -GwPierce.NEAR else (2 if last > 0.0 and t >= last - 0.015 else 1)
+
+
 ## 싸움이 비고 패가 열렸다 (CastLife.settle): 아직 안 꽂혔으면 버리고, 서 있으면 멈춘 동안 마저 꺼진다.
 func run_out() -> void:
 	if _drawn:
@@ -61,10 +68,12 @@ func _ready() -> void:
 	var f := Feedback.instance
 	for front: bool in [false, true]:
 		var l := GwStormLayer.make(self, GwStormMesh.of(&"big"), GwStorm.BOLT, 1, {"core": 1.0 if GwStorm.look == &"na" or grow > 1.0 else 0.0,
-			"stand": stand, "stand_beat": beat, "grow": minf(grow, 1.12), "heart": 1.0 if grow > 1.0 else 0.0, "last_blow": last, "part": Vector2(-1.0, FRONT) if front else Vector2(FRONT, 9.0)})
+			"stand": stand, "stand_beat": beat, "grow": minf(grow, 1.12), "heart": 1.0 if grow > 1.0 else 0.0, "last_blow": last, "part": Vector2(-1.0, 9.0) if grow > 1.0 else (Vector2(-1.0, FRONT) if front else Vector2(FRONT, 9.0))})
 		l.z_as_relative = false
 		l.z_index = 5 if front else (f.feel.skill_art_z if f and f.feel else 0)
 		_layers.append(l)
+	if grow > 1.0:
+		_pierce = GwPierce.new(_layers[1], _layers[0])
 
 
 func _process(delta: float) -> void:
@@ -79,6 +88,8 @@ func _process(delta: float) -> void:
 			l.put(xf, _t, _t - (wait - GwStorm.FALL), set_no, 1.0, clampi(strands, 0, GwStormMesh.STRANDS) + clampf(thick, 0.2, 7.5) / 8.0, GwStorm.FALL + stand + FADE)
 	for l in _layers:
 		l.tick(_t)
+	if _pierce:
+		_pierce.tick(blows(), delta)
 	if Feedback.instance and is_instance_valid(Feedback.instance.player):
 		(_layers[1].material as ShaderMaterial).set_shader_parameter("hero", Feedback.instance.player.global_position)
 	if _t > wait + stand + FADE + 0.05:

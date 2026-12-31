@@ -177,8 +177,67 @@ func test_the_last_blow_is_known_to_the_pillar_of_the_form_only() -> void:
 		var posts := ctx.fx.get_children().filter(func(n: Node) -> bool: return n is StandBoltFx and not n.is_queued_for_deletion())
 		assert_int(posts.size()).is_equal(1)
 		var p: StandBoltFx = posts[0]
+		p.set_process(false)
 		var last := sk.pillar_gap * (sk.pillar_strikes - 1)
 		assert_float(p.last).is_equal_approx(last if form else 0.0, 0.001)
 		assert_float(p.stand).is_equal_approx(last + StandBoltFx.TAIL + (StandBoltFx.LAST_HOLD if form else 0.0), 0.001)
+		assert_bool(p._pierce != null).is_equal(form)
+		p._process(p.wait - GwStorm.FALL * 0.5)
+		p._process(GwStorm.FALL * 0.5)
+		if form:  # 꿰뚫는 겹이 정말 기둥에 이어져 있다 (39)
+			assert_array(p._layers.map(func(l: GwStormLayer) -> bool: return l.visible)).is_equal([false, true])
+			for i in 6:
+				p._process(1.0 / 60.0)
+			assert_array(p._layers.map(func(l: GwStormLayer) -> bool: return l.visible)).is_equal([true, false])
+			var s := GwStorm.of(ctx.fx)
+			var lit: int = s._behind[&"burst"].live()
+			s.land_foot(Vector2.ZERO, 80.0)
+			assert_int(s._behind[&"burst"].live()).is_equal(lit + 2)
+			assert_int(s._burst.live()).is_equal(0)
 		p.free()
 		await _frames(150)
+
+
+## 변형의 큰 벼락 (39): 기둥·솟는 빛·큰 불꽃은 몸 뒤 겹에, 작은 불꽃 하나만 몸 위에. 그 밖의 큰 벼락은 예전 겹 그대로.
+func test_the_big_bolt_of_a_form_stands_behind_the_foe() -> void:
+	for behind: bool in [true, false]:
+		var s := GwStorm.new()
+		add_child(auto_free(s))
+		s.set_process(false)
+		s.fall(Vector2.ZERO, 0.0, true, false, 3, 1.0, 0.1, 0.0, behind)
+		s.land_big(Vector2.ZERO, 100.0, false, false, behind)
+		assert_int(s._pierce.front.live()).is_equal(1 if behind else 0)
+		assert_int(s._big.live() + s._shafts.live() + s._burst.live()).is_equal(0 if behind else 3)
+		assert_int(s._sparks.live()).is_equal(1 if behind else 3)
+		assert_int(s._behind.values().reduce(func(n: int, l: GwStormLayer) -> int: return n + l.live(), 0)).is_equal(6 if behind else 0)
+		for l: GwStormLayer in s._behind.values():
+			assert_object(l.get_parent()).is_same(s._under)
+
+
+## 꿰뚫는 순간 (39): 닿기 전과 닿은 뒤 세 틀은 앞 겹만, 그 뒤 옅어지며 뒤 겹만. 멈칫(시간 0.05배) 동안에도 같은 틀 수다.
+func test_the_front_of_the_pillar_lasts_three_frames_even_in_hit_stop() -> void:
+	for slow: float in [1.0, 0.05]:
+		var s := GwStorm.new()
+		add_child(auto_free(s))
+		s.set_process(false)
+		s.fall(Vector2.ZERO, 0.0, true, false, 3, 1.0, 0.49, 0.0, true)
+		var p := s._pierce
+		var keep := Engine.time_scale
+		p.tick(0, 1.0 / 60.0)
+		assert_bool(p.front.visible and not p.back.visible).is_true()
+		Engine.time_scale = slow  # 닿는 틀에 멈칫이 걸린다: 그 틀의 delta는 아직 앞 배율이다
+		for blow in [1, 2]:
+			for i in 6:
+				p.tick(blow, (1.0 if blow == 1 and i == 0 else slow) / 60.0)
+				assert_bool(p.back.visible).override_failure_message("뒤 겹 %d번째 틀" % i).is_equal(i >= 3)
+				assert_bool(p.front.visible).override_failure_message("앞 겹 %d번째 틀" % i).is_equal(i < 5)
+		Engine.time_scale = keep
+
+
+func test_blows_of_the_standing_pillar() -> void:
+	var p: StandBoltFx = auto_free(StandBoltFx.new())
+	p.wait = 0.2
+	p.last = 0.6
+	for x: Array in [[0.1, 0], [0.21, 1], [0.7, 1], [0.81, 2]]:
+		p._t = x[0]
+		assert_int(p.blows()).is_equal(x[1])

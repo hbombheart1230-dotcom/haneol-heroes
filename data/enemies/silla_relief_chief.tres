@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
 
+[ext_resource type="Script" path="res://scripts/data/attack_level_data.gd" id="lvl"]
 [ext_resource type="Script" path="res://scripts/data/attack_track_data.gd" id="track"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/oshiwake_arrow_hit.tres" id="hv_osh_hit"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/oshiwake_ripple_ring.tres" id="hv_ripple_ring"]
@@ -199,6 +200,11 @@ strike_sfx = &"e_heavy"
 follow_up = SubResource("W_ripple2")
 follow_gap = 0.25
 
+[sub_resource type="Resource" id="Spear_level"]
+; 긴 창 (39, 보통 대장이 8.0으로 튐): 보통만 예고 .85 → .97. 0 = 그대로 (어려움·지옥)
+script = ExtResource("lvl")
+windup_by_level = PackedFloat32Array(0.97, 0, 0)
+
 [sub_resource type="Resource" id="W_long_spear"]
 script = ExtResource("2_attack")
 kind = 6
@@ -214,6 +220,7 @@ recovery = 0.8
 bypass_cap = true
 track = SubResource("Track_spear")
 resource_name = "long_spear_wall"
+level_up = SubResource("Spear_level")
 
 [sub_resource type="Resource" id="W_spear_solo"]
 script = ExtResource("2_attack")
@@ -229,6 +236,7 @@ cooldown = 1.8
 recovery = 0.8
 bypass_cap = true
 track = SubResource("Track_spear")
+level_up = SubResource("Spear_level")
 pick_max_level = 0
 no_lane_flanks = true
 resource_name = "long_spear"

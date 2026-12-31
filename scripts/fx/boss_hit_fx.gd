@@ -132,8 +132,8 @@ static func strike(e: Enemy, a: EnemyAttackData, fx: EnemyFxSet) -> bool:
 		h = FxWeightData.data().hit(h as BossHitData, tier)
 	if h is ElementStrokeData and a.kind == EnemyAttackData.Kind.SLAM:  # 손바닥이 둥근 자리를 쓸고 간 세 줄 (오이당 앞발). "기술 이름+"에 걸린 것은 손 앞머리에서 튀어 오른다
 		return PawSwipeFx.strike(e, a, h, found(fx, BossElementFx.move_id(a) + "+") as BossHitData, tier)
-	if h is BladeCutData:  # 무기가 지나간 길 (꼬리 휘두르기: 등 뒤에서 한 바퀴)
-		return BladeCutFx.cone(f.fx, h, e.global_position, -e.attack.aim_dir if a.angle_degrees >= 360.0 else e.attack.aim_dir, a.radius, a.angle_degrees,
+	if h is BladeCutData:  # 무기가 지나간 길. 한 바퀴(꼬리 휘두르기)도 겨눈 쪽 그대로: 길의 처음은 겨눈 쪽의 반대 = 등 뒤, 영웅은 길의 한가운데 (39: 뒤집으면 영웅 앞에서 시작해 절반이 몸 뒤에 숨었다)
+		return BladeCutFx.cone(f.fx, h, e.global_position, e.attack.aim_dir, a.radius, a.angle_degrees,
 			float(a.sweep_side) if a.sweep_side != 0 else 1.0, tier) != null
 	if h is ElementStrokeData:
 		var side := float(a.sweep_side) if a.sweep_side != 0 else 1.0

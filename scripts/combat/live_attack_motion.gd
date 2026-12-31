@@ -8,6 +8,21 @@ extends RefCounted
 ##   3) 회복: 친 자세 버팀 뒤 부드럽게 (BossMotion.recover)
 ## k = 우두머리급 세기 (BossMotion.weight: 우두머리 1, 중간 0.7, 나머지 0 → 곧게).
 
+## 공격 사본에: 난이도 때문에 늘어난 예고의 몫 (늘어난 초 / 예고, BossLevels). 치켜들기·휘두름은 늘기 전 빠르기, 버팀만 길어진다.
+const HELD := &"tell_held"
+
+
+## 늘어난 예고의 진행 r → 늘기 전 예고의 진행 (순수). held = 늘어난 몫, snap = 늘기 전 예고에서 휘두름이 시작하는 진행.
+static func held_ratio(r: float, held: float, snap: float) -> float:
+	var keep := 1.0 - held  # 늘기 전 길이 (늘어난 예고를 1로)
+	var up := BossMotionData.get_default().apex * snap * keep  # 다 치켜든 때까지
+	var hold := snap * keep - up
+	if r <= up or held <= 0.0 or hold <= 0.0:
+		return minf(r / maxf(keep, 0.001), 1.0)
+	if r < up + hold + held:
+		return (up + (r - up) * hold / (hold + held)) / keep
+	return (r - held) / keep
+
 
 ## 예고 진행 r(0~1, 실제 칠 때까지) → 칸 번호(소수). windup_secs = 그 예고 길이(초).
 static func windup_index(times: Array, s: int, r: float, windup_secs: float, k: float, swing_mult: float = 1.0) -> float:
@@ -42,6 +57,18 @@ static func time_at(times: Array, f: float) -> float:
 	return lerpf(float(times[i]), float(times[j]), f - i)
 
 
+## 예고 첫머리에 앞 자세에서 이어 들어가기 (clip "enter" 초, 39 아다랑가: 깊이 숙인 서기 → 허리 편 쏘기). (섞는 초, 트리 빠르기).
+## 자세의 시각은 늘 clip_time이 놓으니 예고 길이·치는 때는 그대로. 값이 없으면 (0, 0) = 전처럼 바로 바뀐다.
+static func enter(a: EnemyAttack, clip: Dictionary) -> Vector2:
+	var secs := float(clip.get("enter", 0.0))
+	if secs <= 0.0 or a.state != EnemyAttack.State.WINDUP:
+		return Vector2.ZERO
+	var gone := a.windup_ratio() * a._windup_total
+	if gone >= secs + 0.1:  # 섞기가 끝날 때까지만 트리를 흘린다
+		return Vector2.ZERO
+	return Vector2(secs if gone < 0.05 else -1.0, 1.0)  # 예고 도중에 (맞았다가) 돌아오면 바로: 섞다 멈추면 두 자세 사이에 갇힌다
+
+
 ## 그 적의 지금 공격 → 3D 동작 시각 (원본 초).
 static func clip_time(e: Enemy, clip: Dictionary) -> float:
 	var a := e.attack
@@ -61,6 +88,11 @@ static func clip_time(e: Enemy, clip: Dictionary) -> float:
 	var r := a.strike_progress()
 	if s > 0 and s < times.size() and SlamBeat.breathes(e):  # 큰 한 방: 치켜든 꼭대기에서 한 번 숨을 멈춘다 (35)
 		r = SlamBeat.ratio(a, minf((float(times[s]) - float(times[s - 1])) / maxf(mult, 0.1), a._windup_total * 0.5))
+	var held := float(a.data.get_meta(HELD, 0.0)) if a.data else 0.0
+	if held > 0.0 and s > 0 and s < times.size():  # 난이도로 늘린 예고: 치켜든 채 버티는 동안만 길다
+		var was := strike_total(a) * (1.0 - held)
+		var swing := minf((float(times[s]) - float(times[s - 1])) / maxf(mult, 0.1), was * 0.5)
+		return time_at(times, windup_index(times, s, held_ratio(r, held, 1.0 - swing / maxf(was, 0.001)), was, k, mult))
 	return time_at(times, windup_index(times, s, r, strike_total(a), k, mult))
 
 

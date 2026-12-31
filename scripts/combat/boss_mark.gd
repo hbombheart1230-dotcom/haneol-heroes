@@ -95,6 +95,8 @@ static func spawn(e: Enemy) -> Array[BossMark]:
 			m.paper = FoldPaper.attach(m)
 		if d.fall:
 			m.acorns = AcornFall.attach(m)
+		if d.stone:
+			LassoStoneFx.make(e, m, d.stone)
 		if d.roll:
 			LogRollFx.attach(m as LogRollMark)
 		if d.jaws:

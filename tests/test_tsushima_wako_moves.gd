@@ -35,3 +35,17 @@ func test_net_slows_briefly() -> void:
 	assert_object(a.shot_look).is_not_null()
 	assert_float(a.projectile_range).is_less(500.0)  # 짧게 던짐
 	assert_bool(a.projectile_to_edge).is_false()
+
+
+## 던진 것이 둥근 공이 아니라 밧줄 타래 그림이다 (39).
+func test_net_has_a_picture() -> void:
+	assert_object(NET.attack.shot_look.art).is_not_null()
+
+
+## 니이 야타로의 두 비는 떨어지는 모양이 다르다: 쇠뇌는 곧고 짧게, 조명은 비스듬히 길게 (39). 맞는 자리·때는 공격 자료 그대로.
+func test_two_rains_fall_differently() -> void:
+	var bolt := load("res://data/vfx/hit/rain_bolt.tres") as BossHitData
+	var flare := load("res://data/vfx/hit/rain_flare.tres") as BossHitData
+	assert_float(absf(bolt.shot_lean)).is_less(0.1)
+	assert_float(flare.shot_lean).is_greater(0.7)
+	assert_float(flare.shot_tall).is_greater(bolt.shot_tall * 1.8)

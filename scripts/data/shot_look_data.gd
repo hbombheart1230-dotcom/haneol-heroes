@@ -17,6 +17,8 @@ extends Resource
 ## 구운 붓 그림 (있으면 위 납탄 값 대신 이 그림 한 장, 표창 등 — 적 다양화 12-08). art_rect = 탄 자리 기준 그릴 사각 (오른쪽이 진행 방향).
 @export var art: Texture2D
 @export var art_rect: Rect2 = Rect2(-76, -20, 96, 40)
+## 탄 뒤로 곧은 먹 자취 (ShotTrailLayer). 밧줄 타래처럼 던진 물건은 자루 달린 것으로 보여 끈다 (39).
+@export var ink_tail: bool = true
 
 var _tex: ImageTexture
 

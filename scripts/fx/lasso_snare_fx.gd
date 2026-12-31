@@ -33,7 +33,8 @@ var caught := false  # 이번에 정말 묶었다
 var stood := Vector2.ZERO  # 묶인 순간 영웅의 발 (원의 가운데가 아닐 수 있다)
 var floor_y := 0.0  # 고리 밑 땅의 높이 (그림자)
 var radius := 100.0
-var line := false  # 곧은 띠로 당기는 던지기 (광폭 "올가미 던지기" 33): 묶지 않고 끌기만 한다
+var line := false  # 곧은 띠로 던진다 (광폭 "올가미 던지기" 33, 소다 39): 고리는 띠 위에만 눕는다
+var drag := false  # 그 가운데 묶지 않고 끌기만 하는 것 (PULL)
 var rough := 0.5  # 고리 꼴의 세기 (돌 땐 반, 누우면 온전히, 조이면 0)
 var kin := 0.0  # 던질 때마다 다른 꼴
 var mark_knot := 0.0  # 누웠을 때의 매듭 쪽 (자국의 꼴)
@@ -54,9 +55,10 @@ static func stand(e: Enemy) -> LassoSnareFx:
 	v._boss = weakref(e)
 	v._legs = LassoLegs.new(e)
 	v._serial = e.attack.windup_serial
-	v.line = e.attack.data.kind == EnemyAttackData.Kind.PULL
+	v.drag = e.attack.data.kind == EnemyAttackData.Kind.PULL
+	v.line = v.drag or e.attack.data.kind == EnemyAttackData.Kind.THRUST
 	v.radius = e.attack.data.width * 0.5 if v.line else e.attack.data.radius
-	v._hold_max = maxf(e.attack.data.pull_time - d.cinch, 0.0) + 0.05 if v.line else e.attack.data.root_time + 0.15
+	v._hold_max = maxf(e.attack.data.pull_time - d.cinch, 0.0) + 0.05 if v.drag else e.attack.data.root_time + 0.15
 	v._ang = e.attack.aim_dir.angle() + PI
 	v.z_index = 7  # 몸 위, 맞음 섬광(20) 아래
 	v.material = RopeStrand.material()
@@ -83,7 +85,7 @@ static func strike(e: Enemy, d: EnemyAttackData) -> bool:
 	var v := MetaRef.live(e, META) as LassoSnareFx
 	if v and v._serial == e.attack.windup_serial and v.phase <= Phase.FLY:
 		v.land = v._spot(e.attack)
-		v._close(MetaRef.valid(e.target) as Player if not v.line or e.attack.last_hit else null)
+		v._close(MetaRef.valid(e.target) as Player if not v.drag or e.attack.last_hit else null)
 	return true
 
 
@@ -133,7 +135,7 @@ func _puff(at: Vector2, go: Vector2, px: float, life: float) -> void:
 ## 이 올가미에 묶인 영웅 (없으면 null = 빗나갔거나, 풀렸거나, 쓰러졌거나, 남이 묶은 것).
 func held() -> Player:
 	var p := _hero.get_ref() as Player if _hero else null
-	if line:
+	if drag:
 		var by := _boss.get_ref() as Enemy
 		return p if p and not p.is_dead() and not (p.cc_guard and p.cc_guard.blocks(by)) else null  # 다른 적이 이미 잡았으면 끌리지 않는다
 	return p if p and not p.is_dead() and p.cc_guard and p.cc_guard.rooted_by(_boss.get_ref() as Enemy) else null

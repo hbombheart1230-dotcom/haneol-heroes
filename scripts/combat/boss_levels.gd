@@ -99,7 +99,11 @@ static func _attack(a: EnemyAttackData, level: int, done: Dictionary, rl: int = 
 		return done[a]
 	var c := a.duplicate() as EnemyAttackData
 	done[a] = c
-	var u := a.level_up if level > 0 else null  # 보통은 키우기 없음 (이어치기 떼기만)
+	var u := a.level_up if level > 0 else null  # 보통은 키우기 없음 (이어치기 떼기·예고 늘리기만)
+	if a.level_up and level == 0:  # 보통에서도 '봐도 못 피하는 것'의 예고는 길게 (39 오시와케 긴 창). 늘어난 몫은 그림이 치켜든 채 버티는 데만 쓴다
+		c.windup = AttackLevelData.secs(a.level_up.windup_by_level, 0, a.windup)
+		if c.windup > a.windup:
+			c.set_meta(LiveAttackMotion.HELD, 1.0 - a.windup / c.windup)
 	if u:
 		c.length = a.length * AttackLevelData.at(u.length_by_level, level)
 		c.trigger_range = a.trigger_range * AttackLevelData.at(u.length_by_level, level)

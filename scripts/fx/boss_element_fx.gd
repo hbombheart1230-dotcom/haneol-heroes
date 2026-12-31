@@ -16,7 +16,7 @@ static func windup(e: Enemy) -> void:
 	PowderJarFx.start(e)
 	BambooReapFx.stand(e)
 	HardFx.windup(e)
-	LassoSnareFx.stand(e)
+	LassoSnareFx.stand(e); TongueLashFx.stand(e)
 	lead_brush(e)
 	EliteBrush.windup(e)
 	LaneBrush.windup(e)
@@ -121,7 +121,7 @@ const LEAP_FROM := &"leap_from"  # 뛴 자리 (예고 시작)
 static func burst(e: Enemy, d: EnemyAttackData, fx: EnemyFxSet) -> bool:
 	if on(fx) and fx.element_set().jars.has(move_id(d)) and PowderJarFx.hit(e, e.attack.target_point, d.radius):  # 던진 항아리가 깨진다
 		return true
-	if LassoSnareFx.strike(e, d) or RoadFx.strike(e, d, fx) or ChargeFx.holds(e, d, fx) or BossHitFx.strike(e, d, fx):
+	if LassoSnareFx.strike(e, d) or TongueLashFx.strike(e, d) or RoadFx.strike(e, d, fx) or ChargeFx.holds(e, d, fx) or BossHitFx.strike(e, d, fx):
 		return true
 	var f := Feedback.instance
 	if d.marks and d.marks.jaws and TrapSnapFx.hit(e):  # 놓아 둔 쇠덫이 맞물린다
