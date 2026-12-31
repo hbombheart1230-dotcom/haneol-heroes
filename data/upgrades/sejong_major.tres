@@ -203,7 +203,7 @@ script = ExtResource("3_mod")
 target = &"tap"
 property = &"gale_ratio"
 op = 0
-value = 2.75
+value = 2.5
 
 [sub_resource type="Resource" id="Up_jeong_gale"]
 script = ExtResource("2_up")
@@ -245,7 +245,7 @@ script = ExtResource("3_mod")
 target = &"dash"
 property = &"rain_ratio"
 op = 0
-value = 0.82
+value = 0.4
 
 [sub_resource type="Resource" id="Up_meteor_rain"]
 script = ExtResource("2_up")
@@ -266,7 +266,7 @@ script = ExtResource("3_mod")
 target = &"dash"
 property = &"dive_ratio"
 op = 0
-value = 1.2
+value = 0.95
 
 [sub_resource type="Resource" id="Up_meteor_dive"]
 script = ExtResource("2_up")
@@ -350,7 +350,7 @@ script = ExtResource("3_mod")
 target = &"counter"
 property = &"stab_ratio"
 op = 0
-value = 0.75
+value = 0.45
 
 [sub_resource type="Resource" id="Up_sundial_stab"]
 script = ExtResource("2_up")

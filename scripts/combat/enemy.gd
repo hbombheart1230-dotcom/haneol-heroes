@@ -104,6 +104,7 @@ var art_mult: float = 1.0  ## 그림만의 배율 (크기 기준표, EnemyData.a
 var speed_mult: float = 1.0
 var hp_mult: float = 1.0
 var _damage_mult: float = 1.0
+var _damage_owed: float = 0.0  ## 갑옷 배율에서 정수로 깎이며 사라진 피해: 다음 타가 갚는다 (EnemyDamage.carry)
 ## 지금 맞으면 반격·뒤치기인지 (HitBonus 깃발, 피해 배율과 같은 값으로 글자를 띄운다).
 var _bonus: int = 0
 ## 영웅 3타째 강타가 이번 피해인지 (AutoAttack이 피해 직전에 켜고 바로 끈다).
@@ -325,7 +326,8 @@ func _physics_process(delta: float) -> void:
 		queue_redraw()
 
 
-func _on_damaged(_entity: Node, _type: HealthActionType.Enum, _amount: int, _inc: int, _mul: float, applied: int) -> void:
+func _on_damaged(_entity: Node, _type: HealthActionType.Enum, amount: int, _inc: int, mul: float, applied: int) -> void:
+	EnemyDamage.carry(self, amount * mul, applied)
 	EnemyDamage.on_damaged(self, applied)
 
 

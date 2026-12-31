@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## 사임당 변형을 진짜 싸움 틀에서 (32): 진짜 연타 · 매화 · 대장의 공격과 털기 (BossShake·CritterSwat) 속 피해. [forms-real] 줄에 수를 남긴다.
-## 대장은 매화 없이는 완성보다 세지 않고, 매화와 함께면 조금 세다 (풀벌레 너프 역사, 메인 12-26).
+## 대장은 매화 없이는 (붙어 물기만으로는) 온 피해의 6% 아래고, 매화와 함께면 조금 세다 (풀벌레 너프 역사, 메인 12-26).
 
 const Rig := preload("res://tests/hero_dps_rig.gd")
 const Ttk := preload("res://tests/hero_boss_ttk.gd")
@@ -8,6 +8,9 @@ const SECS := 45.0
 ## 떼 변형 두 칸에서만 재는 오차 (메인 12-29): 같은 값이 러너 CPU를 타 번지는 나비 벌레만이 1.146 (AMD EPYC 9V45) ~ 1.165 (Intel 6975P)였다.
 ## 정한 창 1.15~1.35는 그대로. 오차를 늘려 통과시키지 않는다: 다음에 걸리면 값을 고친다.
 const CPU_WOBBLE := 0.02
+## 매화 없이 풀벌레만으로 대장·중장에게 낸 피해 / 매화까지 쓴 싸움의 피해, 이보다 크면 안 된다 (메인 12-31). 앞서는 여덟 싸움 합 240 아래였다:
+## 갑옷에 0으로 사라지던 입을 갚자 완성 652, 한 놈 물기 926 (약 4%·5%). 갚기 전 판(704954bc)은 옛 한도 240 아래로 통과, 갚기만 넣은 판(ad71807e)에서 넘었다 (12-31).
+const BARE_SHARE := 0.06
 const HOME := {"waegun_commander": "hansan_1592", "boss_general": "manchuria_395"}  ## 대장전 (매화)은 이 전장의 진짜 체력으로: 큰 나비의 체력 12% 상한이 걸려야 터지는 횟수가 보인다 (12-28)
 const FULL := {&"critter_more": 3, &"critter_long": 3, &"major_butterflies": 1, &"ink_dmg": 3, &"ink_long": 3, &"ink_splash": 1}
 const FOES := {"떼": ["waegun_soldier"], "섞임": ["waegun_commander"], "대장": ["waegun_commander", "boss_general"], "정예": ["elite_warrior_captain"]}
@@ -80,6 +83,8 @@ func _grounds() -> Array:
 func test_forms_in_a_real_fight() -> void:
 	print("[forms-real] CPU %s" % OS.get_processor_name())  # 값이 러너 CPU를 탄다: 떨어지면 이것부터 견준다
 	for ground: String in _grounds():
+		var bare := {}
+		var fights := {false: 0, true: 0}  # 완성으로 싸운 판 수 (변형마다 같다)
 		for plum: bool in [false, true]:
 			var sums := {}
 			for form: StringName in [&"", &"critter_flutter", &"major_focus", &"major_cloud", &"ink_spatter"]:
@@ -91,15 +96,20 @@ func test_forms_in_a_real_fight() -> void:
 					for s in range(5, 23 if beats else 17 if ground == "정예" and plum else 9):  # 대장·정예 하나 앞은 씨 넷이면 ±15% 흔들린다
 						# 대장전의 매화는 싸움마다 5~7초로 고르게 다른 간격 (12-28): 늘 6초면 씨앗이 달라도 같은 박자만 되풀이해, 큰 나비 한 방이 나오고 안 나오고가 러너마다 갈렸다 (같은 SHA가 0.99배·1.29배)
 						var got: Dictionary = await _fight(ground, foe, form, plum, s, 5.0 + 2.0 * fposmod(s * 0.618034, 1.0) if beats else 6.0)
+						fights[plum] += 1 if form == &"" else 0
 						for k: String in sum:
 							sum[k] += got[k]
 				sums[form] = sum
 				print("[forms-real] %s|%s|%s|%s" % [ground, "매화" if plum else "벌레만", form if form else &"완성", sum])
 			var bug := func(f: StringName) -> float: return float(sums[f]["벌레"]) / maxf(sums[&""]["벌레"], 1.0)
-			if ground == "대장" and not plum:  # 붙어 물기만으로는 어느 변형도 완성보다 세지 않다
-				for f: StringName in sums:  # 완성이 거의 0이라 배수 대신 숫자로: 한 싸움 (45초)에 서른 아래
-					assert_int(int(sums[f]["벌레"])).override_failure_message(str(f)).is_less(30 * 4 * FOES[ground].size())
+			if ground == "대장" and not plum:
+				bare = sums
 			elif ground == "대장":
+				for f: StringName in sums:  # 매화 없이 붙어 물기만으로는 대장에게 약하다: 한 싸움 (45초)의 풀벌레만 / 매화까지 다 쓴 풀벌레 + 먹
+					var alone: float = float(bare[f]["벌레"]) / fights[false]
+					var whole: float = float(sums[f]["벌레"] + sums[f]["먹"]) / fights[true]
+					print("[forms-real] 풀벌레만 %s %.1f / %.0f = %.2f%%" % [f if f else &"완성", alone, whole, alone / whole * 100.0])
+					assert_float(alone / whole).override_failure_message("%s 풀벌레만 %.3f" % [f, alone / whole]).is_between(0.001, BARE_SHARE)
 				# 진짜 체력으로 (12-28): 상한이 안 걸리는 체력에서는 큰 나비가 터지는 횟수가 안 보여, 한 놈 물기가 벌레만 견주면 완성의 두 배인 것을 놓쳤다. 매화 꽃잎까지 더한 수라 벌레만 견준 배수보다 1에 가깝다.
 				# 열여덟 싸움: 한 놈 물기 1.07배 (입마다 힘을 남기던 때는 1.45배), 번지는 나비 0.96배 (힘 5이던 때는 1.25배)
 				assert_float(bug.call(&"critter_flutter")).is_between(0.8, 1.15)  # 대장전에서 헛패가 되지 않게 매화로만 돌려받는다

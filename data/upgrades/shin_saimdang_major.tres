@@ -248,7 +248,7 @@ script = ExtResource("3_mod")
 target = &"tap"
 property = &"flutter_ratio"
 op = 0
-value = 13.6
+value = 14.5
 
 [sub_resource type="Resource" id="Up_critter_flutter"]
 script = ExtResource("2_up")
@@ -270,7 +270,7 @@ script = ExtResource("3_mod")
 target = &"dash"
 property = &"spatter_ratio"
 op = 0
-value = 6.4
+value = 7.4
 
 [sub_resource type="Resource" id="Up_ink_spatter"]
 script = ExtResource("2_up")
@@ -292,7 +292,7 @@ script = ExtResource("3_mod")
 target = &"charge"
 property = &"unroll_ratio"
 op = 0
-value = 1.02
+value = 0.85
 
 [sub_resource type="Resource" id="Up_canvas_unroll"]
 script = ExtResource("2_up")
@@ -314,7 +314,7 @@ script = ExtResource("3_mod")
 target = &"charge"
 property = &"clamp_ratio"
 op = 0
-value = 1.05
+value = 0.73
 
 [sub_resource type="Resource" id="Up_canvas_clamp"]
 script = ExtResource("2_up")
@@ -358,7 +358,7 @@ script = ExtResource("3_mod")
 target = &"counter"
 property = &"rain_ratio"
 op = 0
-value = 0.55
+value = 0.52
 
 [sub_resource type="Resource" id="Up_plum_rain"]
 script = ExtResource("2_up")

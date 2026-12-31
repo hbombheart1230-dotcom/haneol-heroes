@@ -78,6 +78,29 @@ static func update_mult(e: Enemy) -> void:
 	if is_equal_approx(m, e._damage_mult):
 		return
 	e._damage_mult = m
-	var mod := HealthModifier.new(0, m)
+	var mod := HealthModifier.new(_owed_hit(e), m)
 	e.health.modifiers[HealthActionType.Enum.NONE] = mod
 	e.health.modifiers[HealthActionType.Enum.KINETIC] = mod
+
+
+## 체력은 정수로만 깎인다: 갑옷(×0.25)에 맞은 작은 타가 0이 되며 사라지지 않게, 깎인 소수를 다음 타에 얹는다 (39).
+## 올림으로 더 준 타는 그대로 둔다 (순신 평타 10 → 3): 갚게 하면 0장부터 대장에게 약해진다. exact = 배율대로의 피해.
+static func carry(e: Enemy, exact: float, applied: int) -> void:
+	if e.health.is_dead():
+		e._damage_owed = 0.0
+		var last := e.health.modifiers.get(HealthActionType.Enum.NONE) as HealthModifier
+		if last:
+			last.incrementer = 0
+		return
+	var due := maxf(exact, roundi(exact))
+	if e._damage_owed == 0.0 and due == applied:  # 갑옷이 없는 졸병은 늘 여기서 끝난다
+		return
+	e._damage_owed += due - applied
+	var mod := e.health.modifiers.get(HealthActionType.Enum.NONE) as HealthModifier
+	if mod:
+		mod.incrementer = _owed_hit(e)  # KINETIC도 같은 것을 나눠 쓴다 (update_mult)
+
+
+## 빚을 다음 타의 배율 앞 피해로 (모자라게 잘라 1보다 작은 빚에는 흔들리지 않게). 무적(×0)인 동안에는 쥐고만 있는다.
+static func _owed_hit(e: Enemy) -> int:
+	return 0 if e._damage_mult <= 0.0 else maxi(int(e._damage_owed / e._damage_mult), 0)  # 더 준 것을 도로 빼앗지 않는다: 어느 타도 예전보다 덜 주지 않는다
