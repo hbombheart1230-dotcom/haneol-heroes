@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## 사임당 변형을 진짜 싸움 틀에서 (32): 진짜 연타 · 매화 · 대장의 공격과 털기 (BossShake·CritterSwat) 속 피해. [forms-real] 줄에 수를 남긴다.
-## 대장은 매화 없이는 완성보다 세지 않고, 매화와 함께면 조금 세다 (풀벌레 너프 역사, 메인 12-26).
+## 대장은 매화 없이는 (붙어 물기만으로는) 온 피해의 6% 아래고, 매화와 함께면 조금 세다 (풀벌레 너프 역사, 메인 12-26).
 
 const Rig := preload("res://tests/hero_dps_rig.gd")
 const Ttk := preload("res://tests/hero_boss_ttk.gd")
@@ -9,7 +9,7 @@ const SECS := 45.0
 ## 정한 창 1.15~1.35는 그대로. 오차를 늘려 통과시키지 않는다: 다음에 걸리면 값을 고친다.
 const CPU_WOBBLE := 0.02
 ## 매화 없이 풀벌레만으로 대장·중장에게 낸 피해 / 매화까지 쓴 싸움의 피해, 이보다 크면 안 된다 (메인 12-31). 앞서는 여덟 싸움 합 240 아래였다:
-## 갑옷에 0으로 사라지던 입을 갚자 완성 652, 한 놈 물기 926 (약 4%·5%). 고치기 전 값은 확인 중.
+## 갑옷에 0으로 사라지던 입을 갚자 완성 652, 한 놈 물기 926 (약 4%·5%). 갚기 전 판(704954bc)은 옛 한도 240 아래로 통과, 갚기만 넣은 판(ad71807e)에서 넘었다 (12-31).
 const BARE_SHARE := 0.06
 const HOME := {"waegun_commander": "hansan_1592", "boss_general": "manchuria_395"}  ## 대장전 (매화)은 이 전장의 진짜 체력으로: 큰 나비의 체력 12% 상한이 걸려야 터지는 횟수가 보인다 (12-28)
 const FULL := {&"critter_more": 3, &"critter_long": 3, &"major_butterflies": 1, &"ink_dmg": 3, &"ink_long": 3, &"ink_splash": 1}
@@ -106,8 +106,8 @@ func test_forms_in_a_real_fight() -> void:
 				bare = sums
 			elif ground == "대장":
 				for f: StringName in sums:  # 매화 없이 붙어 물기만으로는 대장에게 약하다: 한 싸움 (45초)의 풀벌레만 / 매화까지 다 쓴 풀벌레 + 먹
-					var alone := float(bare[f]["벌레"]) / fights[false]
-					var whole := float(sums[f]["벌레"] + sums[f]["먹"]) / fights[true]
+					var alone: float = float(bare[f]["벌레"]) / fights[false]
+					var whole: float = float(sums[f]["벌레"] + sums[f]["먹"]) / fights[true]
 					print("[forms-real] 풀벌레만 %s %.1f / %.0f = %.2f%%" % [f if f else &"완성", alone, whole, alone / whole * 100.0])
 					assert_float(alone / whole).override_failure_message("%s 풀벌레만 %.3f" % [f, alone / whole]).is_between(0.001, BARE_SHARE)
 				# 진짜 체력으로 (12-28): 상한이 안 걸리는 체력에서는 큰 나비가 터지는 횟수가 안 보여, 한 놈 물기가 벌레만 견주면 완성의 두 배인 것을 놓쳤다. 매화 꽃잎까지 더한 수라 벌레만 견준 배수보다 1에 가깝다.
