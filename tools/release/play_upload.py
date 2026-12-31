@@ -7,7 +7,7 @@ JWT 서명은 JDK(JwtSign.java)로 한다 — 새 파이썬 패키지 없이 (�
   읽기만:   python tools/release/play_upload.py --check
   올리기:   python tools/release/play_upload.py --aab build/release/x.aab --notes tools/release/notes/0.4.1-ko.txt
             (기본 트랙 alpha, status draft, 커밋은 --commit 을 줄 때만. 커밋은 changesNotSentForReview=true)
-출시(rollout)·검토 전송·프로덕션·스토어 등록정보·테스터는 건드리지 않는다.
+프로덕션은 초안(draft)으로만 올린다 (--release 거절). 스토어 등록정보·테스터는 건드리지 않는다.
 """
 import argparse
 import base64
@@ -137,8 +137,10 @@ def main() -> None:
     kp = key_path(a.key)
     if not kp.is_file():
         sys.exit(f"열쇠 파일이 없습니다: {kp}")
-    if a.track not in ("alpha", "internal"):
-        sys.exit("이 스크립트는 비공개 테스트(alpha)와 내부 테스트(internal) 트랙만 다룬다")
+    if a.track not in ("alpha", "internal", "production"):
+        sys.exit("이 스크립트는 비공개 테스트(alpha)·내부 테스트(internal)·프로덕션 초안(production)만 다룬다")
+    if a.track == "production" and a.release:
+        sys.exit("프로덕션은 초안(draft)으로만 올린다: 검토 전송·출시는 콘솔에서 사람이 한다")
     edit = Edit(access_token(kp), a.package)
     try:
         print(f"[play] {a.package} {a.track} 지금: {summarize(edit.get_track(a.track))}")
