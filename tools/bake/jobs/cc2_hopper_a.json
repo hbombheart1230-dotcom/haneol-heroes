@@ -15,7 +15,9 @@
     {
       "key": "idle",
       "frame": 224,
-      "snap": {"row": 56},
+      "snap": {
+        "row": 56
+      },
       "src": "Idle",
       "from": "res://assets/models/meshy/waegun_soldier/animated.glb",
       "frames": 4,
@@ -28,7 +30,10 @@
     {
       "key": "run",
       "frame": 224,
-      "snap": {"row": 56, "band": 4},
+      "snap": {
+        "row": 56,
+        "band": 4
+      },
       "src": "Walk_Fight_Forward",
       "from": "res://assets/models/meshy/waegun_heavy/animated.glb",
       "frames": 8,
@@ -43,12 +48,15 @@
       "frames": 6,
       "fps": 10.0,
       "loop": false,
-      "aim": true
+      "aim": true,
+      "frame": 224
     },
     {
       "key": "hit",
-      "frame": 224,
-      "snap": {"row": 56},
+      "frame": 240,
+      "snap": {
+        "row": 56
+      },
       "src": "Hit_Reaction",
       "from": "res://assets/models/meshy/waegun_soldier/animated.glb",
       "frames": 3,
@@ -76,7 +84,8 @@
         2.03,
         2.34,
         2.97
-      ]
+      ],
+      "frame": 272
     },
     {
       "key": "death",
@@ -87,7 +96,8 @@
       "yaw": 180,
       "row_shift": 4,
       "start": 1.4,
-      "end": 2.5
+      "end": 2.5,
+      "frame": 288
     }
   ]
 }
