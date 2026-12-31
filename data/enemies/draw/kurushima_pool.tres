@@ -124,7 +124,8 @@ recovery = 0.4
 bypass_cap = true
 marks = SubResource("Cannon3_marks")
 resource_name = "cannon_draw"
-draw_name = "화포 세 발"
+impact_vfx = ExtResource("6_hero_cannon")
+draw_name = "화포 네 발"
 
 [resource]
 script = ExtResource("1_pool")

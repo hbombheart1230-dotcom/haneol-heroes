@@ -56,7 +56,7 @@ func test_pool_skills_are_korean_and_never_clash_with_the_base() -> void:
 	var d := load(BOSS) as EnemyData
 	var pool := d.boss_feel.draw_pool
 	var names: Array = pool.skills.map(func(a: EnemyAttackData) -> String: return a.draw_name)
-	assert_array(names).contains_exactly_in_any_order(["물살 띠", "꺾인 물살", "화포 세 발"])
+	assert_array(names).contains_exactly_in_any_order(["물살 띠", "꺾인 물살", "화포 네 발"])
 	var latin := RegEx.create_from_string("[A-Za-z]")
 	for n: String in names:
 		assert_object(latin.search(n)).is_null()

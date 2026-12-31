@@ -160,8 +160,8 @@ msgstr "Current Band"
 msgid "꺾인 물살"
 msgstr "Broken Current"
 
-msgid "화포 세 발"
-msgstr "Three Cannons"
+msgid "화포 네 발"
+msgstr "Four Cannons"
 
 msgid "꼬리 휘두르기"
 msgstr "Tail Swing"
