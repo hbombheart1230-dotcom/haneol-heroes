@@ -97,3 +97,19 @@ func test_the_skid_of_a_grunt_rider_is_not_faster_than_its_run() -> void:
 		var run := a.charge_time * d.burst_mult
 		var slip := 2.0 * (a.slide_px + d.skid_px) / minf(d.skid_sec, a.recovery - run)
 		assert_float(slip).override_failure_message("%s %.0f > %.0f" % [id, slip, a.length / run]).is_less_equal(a.length / run)
+
+
+## 부른 기마 졸병이 선·예고·돌진·회복 내내 등을 보이는 구운 공격 줄(fg_rider, yaw 180)을 한 번도 안 보인다: 달리는 그림으로만 친다 (39).
+func test_a_called_rider_never_shows_the_baked_attack_row() -> void:
+	var e := _foe("fg_ring_rider", Vector2(520, 0))
+	var seen := {}  # 공격 상태 → 그동안 보인 동작들
+	var t := 0.0
+	while t < 7.0 and is_instance_valid(e) and not e.health.is_dead():
+		await get_tree().physics_frame
+		t += DT
+		if is_instance_valid(e):
+			(seen.get_or_add(e.attack.state, {}) as Dictionary)[String(e.sprite_anim)] = true
+	print("[rider_view] fg_ring_rider ", seen)
+	assert_bool(seen.has(EnemyAttack.State.WINDUP) and seen.has(EnemyAttack.State.RECOVER)).override_failure_message("한 번도 안 쳤다 %s" % seen).is_true()
+	for s: int in seen:
+		assert_bool((seen[s] as Dictionary).has("attack")).override_failure_message("구운 공격 줄이 보인다 %s" % seen).is_false()
