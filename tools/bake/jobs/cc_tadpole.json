@@ -25,7 +25,8 @@
       "wobble": {
         "yaw": 8,
         "bob": 0.03
-      }
+      },
+      "frame": 192
     },
     {
       "key": "run",
@@ -36,7 +37,8 @@
         "yaw": 22,
         "bob": 0.06,
         "roll": 6
-      }
+      },
+      "frame": 192
     },
     {
       "key": "attack",
@@ -48,7 +50,8 @@
         "lunge": 0.5,
         "pitch": -12,
         "yaw": 10
-      }
+      },
+      "frame": 208
     },
     {
       "key": "hit",
@@ -58,7 +61,8 @@
       "wobble": {
         "roll": 16,
         "pitch": 8
-      }
+      },
+      "frame": 192
     }
   ]
 }

@@ -23,6 +23,8 @@ uniform float shadow_hue = 0.5;
 // 바깥 먹선 고르게 (0이면 예전 붓 흔들림·마른 붓): 굵기 line_px 고정, 진하기 line_alpha.
 uniform float line_uniform = 0.0;
 uniform float line_alpha = 0.85;
+// 붓 흔들림이 시작하는 자리 (칸 px): 큰 칸으로 다시 구울 때 (새 칸 - 옛 칸) / 2 → 옛 칸 자리의 먹선·번짐이 화소까지 같다 (widen_packed.py).
+uniform float origin = 0.0;
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -63,7 +65,7 @@ void fragment() {
 	if (tone > 0.0) {
 		src.rgb = tone_map(src.rgb);
 	}
-	vec2 cell = UV / px;
+	vec2 cell = UV / px - origin;
 	// 붓 굵기 흔들림
 	float w = mix(line_px * (0.7 + 0.6 * vnoise(cell * 0.15)), line_px, line_uniform);
 	float reach = 0.0;

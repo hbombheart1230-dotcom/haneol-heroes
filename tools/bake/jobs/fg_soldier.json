@@ -53,7 +53,8 @@
       "loop": false,
       "from": "res://assets/models/meshy/jurchen_soldier/animated_extra2.glb",
       "start": 0.55,
-      "end": 6.3
+      "end": 6.3,
+      "frame": 208
     },
     {
       "key": "fly",
@@ -64,7 +65,8 @@
       "yaw": 180,
       "from": "res://assets/models/meshy/waegun_soldier/animated_extra3.glb",
       "start": 0.05,
-      "end": 0.45
+      "end": 0.45,
+      "frame": 272
     },
     {
       "key": "death",
@@ -76,7 +78,8 @@
       "row_shift": 4,
       "from": "res://assets/models/meshy/waegun_soldier/animated_extra3.glb",
       "start": 0.5,
-      "end": 1.6
+      "end": 1.6,
+      "frame": 208
     }
   ],
   "_note": "4군 6진 여진 전사: 경복궁 여진 전사 모델을 겨울 털가죽(잿빛 흰색·갈색)으로 (2026-12-07 3장 차별화 ① 가, 같은 뼈대·동작, recolor.gdshader)"
