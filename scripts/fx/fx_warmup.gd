@@ -26,6 +26,8 @@ static var _keep: Array = []
 const MAX_DEPTH := 10
 ## 예열 그리기 화면 한 변 (px): 그림은 가운데 ±60 안에 모인다. 화면 밖은 그리기에서 빠지니 너무 작게 하지 않는다.
 const SIZE_PX := 256
+## 판 시작 글자 예열이 한 틀에 쓰는 시간 (마이크로초). S20에서 32자 묶음이 17~20ms로 판 시작 1~2초에 50ms 넘는 틀을 20여 개 만들었다 (12-31).
+const TEXT_BUDGET_US := 3000
 
 
 ## 이 판 예열: 모으고, 미리 만들고, 그리기 한 번을 parent 밑에 건다. 반환: 모은 것 (없으면 빈 사전).
@@ -55,6 +57,7 @@ static func run(parent: Node, hero: HeroData, stage: StageTheme, extra: Array = 
 		layer.words = found["words"]
 		layer.flow = found["flow"]
 		layer.flow_per_frame = 1  # 한 틀에 하나씩: 첫 틀에 모두 컴파일하지 않게 (끊김 37)
+		layer.text_budget_us = TEXT_BUDGET_US
 		layer.texts = warm_texts(hero, stage, parent.get_viewport().get_visible_rect().size.x if parent.is_inside_tree() else 0.0)
 		hide_in_view(parent, layer)
 		FoldRewarm.watch(parent, hero, stage)  # 접고 펼 때 글자판을 새 배율로 다시 데운다 (싸움 가운데 몰리지 않게)
