@@ -29,6 +29,7 @@
 
 [ext_resource type="Resource" path="res://data/vfx/element/frenzy/oshiwake.tres" id="frenzy_el"]
 [ext_resource type="Resource" path="res://data/vfx/flow/oshiwake_blade.tres" id="blade"]
+[ext_resource type="Resource" path="res://data/vfx/flow/oshiwake_spear.tres" id="spear"]
 [ext_resource type="Resource" path="res://data/vfx/flow/oshiwake_push.tres" id="push"]
 [ext_resource type="Resource" path="res://data/vfx/hit/oshiwake_plant.tres" id="plant"]
 [ext_resource type="Resource" path="res://data/vfx/flow/oshiwake_palette.tres" id="hit_tone"]
@@ -148,9 +149,13 @@ element = &"iron"
 move_ramp = ExtResource("r_move")
 tint_rest = true
 snug = true
-; 30: 칼 베기 = 휜 벤 자국 (긴 창 찌르기는 베기가 아니라 그대로) · 밀어내기 = 앞으로 미는 한 획 · 방패벽 = 박히며 흙이 튐.
+; 30: 칼 베기 = 휜 벤 자국 · 긴 창 (39) = 곧은 쇠빛 한 획 (전에는 띠가 비고 끝의 쇠 깃만 나왔다) · 밀어내기 = 앞으로 미는 한 획 · 방패벽 = 박히며 흙이 튐.
 cuts = {
-"칼 베기": ExtResource("blade")
+"칼 베기": ExtResource("blade"),
+"long_spear": ExtResource("spear"),
+"long_spear_wall": ExtResource("spear"),
+"long_spear_read": ExtResource("spear"),
+"long_spear_hell": ExtResource("spear")
 }
 push = ExtResource("push")
 plant = ExtResource("plant")

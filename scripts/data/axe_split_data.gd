@@ -39,5 +39,12 @@ extends Resource
 @export var swing_edge: Color = Color(0.95, 0.68, 0.32)
 ## 획의 반폭 (반지름의 몫).
 @export var swing_wide: float = 0.22
+## 획이 꽂히는 자리: 0 = 날 쪽 끝 (맞는 원의 가장자리), 0.5 = 원 가운데, 1 = 먼 끝 (39: 획이 대장 몸 위에만 있었다). 획이 시작하는 높이 (반지름의 몫).
+@export_range(0.0, 1.0) var swing_in: float = 0.0
+@export var swing_high: float = 1.6
+## 획이 옆에서 비스듬히 들어오는 만큼 (반지름의 몫): 곧게 내려오면 영웅 몸 뒤에 묻힌다. 0 = 곧게.
+@export var swing_side: float = 0.0
+## 획이 가장 굵은 자리를 꽂히는 끝 쪽으로 미는 몫 (1 = 가운데).
+@export var swing_heavy: float = 1.0
 ## 돌 밑 그늘: 밝은 흙바닥에 겹쳐도 풀빛이 안 돌게 붉은 갈색.
 @export var stone_shadow: Color = Color(0.34, 0.13, 0.03, 0.55)

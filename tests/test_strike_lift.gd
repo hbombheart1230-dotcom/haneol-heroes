@@ -99,6 +99,21 @@ func test_the_early_stroke_rises_over_the_veil_then_returns() -> void:
 	_rises_then_returns("waegun_commander", "부채바람 세 자락")
 
 
+## 거인의 그늘 위에 긋는 칸(UnderBody)의 획도 (오이당 앞발): 효과 층이 아니라 대장의 자식이라 막 아래 남아 어두웠다.
+func test_the_paw_strokes_under_the_giant_rise_too() -> void:
+	var e := _enemy("cc_frog")
+	_strike(e, "앞발 후려치기")
+	assert_bool(e.attack.last_hit).is_true()
+	assert_object(_lift()).is_not_null()
+	var under := e.get_node(^"UnderBody").get_children()
+	assert_int(under.size()).is_greater(0)
+	var up: Array = _lift()._was.map(func(w: Array) -> Node: return w[0])
+	assert_bool(under.any(func(n: Node) -> bool: return up.has(n))).is_true()
+	_lift().down()
+	for n: Node2D in under:
+		assert_int(StrikeLift.z_of(n)).is_less(cue.data.veil_z)
+
+
 ## 따로 그리는 쇠사슬도: 고리만 올라오고 막이 걷히면 제 층으로.
 func test_the_chain_rises_and_returns() -> void:
 	var e := _enemy("waegun_commander")
@@ -282,9 +297,9 @@ func test_the_straight_chop_ends_in_a_point() -> void:
 	var d: FlowRibbonData = load("res://data/vfx/flow/shimazu_basic.tres")
 	var fx := FlowLineFx.line(Feedback.instance.fx, d, Vector2.ZERO, Vector2.DOWN, 200.0, 100.0, 0, d.tip)
 	var wide := func(s: float) -> float: return fx.at(s, 1.0).distance_to(fx.at(s, 0.0))
-	assert_float(wide.call(0.2)).is_equal_approx(31.0, 0.01)
+	assert_float(wide.call(0.2)).is_equal_approx(46.0, 0.01)
 	assert_float(wide.call(1.0)).is_less(4.0)
-	assert_float(fx.at(1.0, 0.5).x).is_equal_approx(200.0, 0.01)
+	assert_float(fx.at(1.0, 0.5).x).is_equal_approx(200.0 * (1.0 + d.over), 0.01)
 
 
 ## 세 대장의 칼 획은 앞이 굵고 끝이 가늘다 (좌우가 같은 렌즈 꼴이 아니다).

@@ -11,11 +11,12 @@ draw = 0.1
 hold = 0.02
 dry = 0.28
 ; 39: 한 획을 굵고 진하게 — 성기던 몸을 채움 (눈발은 그대로)
-bow = 0.22
-depth = 0.75
+; 크기 1걸음: 띠의 윗부분이 비던 것을 몸 쪽까지
+bow = 0.18
+depth = 1.0
 edge_px = 4.5
-cover = 0.25
-inner_fade = 0.35
+cover = 0.5
+inner_fade = 0.25
 leaves = 0
 drift = 1.0
 drift_reach = 0.95
@@ -23,6 +24,6 @@ drift_time = 0.85
 flakes = 34
 big_flakes = 4
 ; 39: 시작을 눌러 굵게, 끝은 가늘게 (휘두른 쪽이 읽힌다). 떨림은 톱니가 아니라 긴 붓결
-hump_pow = 0.6
+hump_pow = 0.7
 press = 1.0
 rough = 0.3

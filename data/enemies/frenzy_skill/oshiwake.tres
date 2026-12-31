@@ -21,6 +21,7 @@ cooldown = 2.4
 recovery = 1.0
 bypass_cap = true
 no_lane_flanks = true
+resource_name = "long_spear_hell"
 
 [sub_resource type="Resource" id="Cage"]
 script = ExtResource("3_debuff")

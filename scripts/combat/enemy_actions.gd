@@ -19,6 +19,8 @@ static func on_attack_result(e: Enemy, r: EnemyAttack.Result) -> void:
 		PilsalCam.boss_strike(e, d)
 	elif not BossDebuff.own_art(d):  # 사슬·혀는 제 그림이 있다
 		EnemyAttackFx.strike(e)  # 지휘관 휘두름 자취·맞닿음 터짐 (겉모습만, 돌진 전 자리에서)
+	else:
+		BossGrabView.reach(e)
 	TroopHitFx.strike(e)  # 졸개·정예·중장 친 순간 번쩍·먹 호·병종 그림 (겉모습만, 12-17)
 	if not was.is_empty():  # 영웅을 맞힌 그림만 어두운 막 위로 (39)
 		StrikeLift.up([StrikeLift.after(e, was)])

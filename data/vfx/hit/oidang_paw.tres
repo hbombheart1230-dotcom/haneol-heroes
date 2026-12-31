@@ -17,6 +17,8 @@ under_bodies = true
 tail_w = 0.8
 tip_w = 0.8
 tex_end = 0.76
+; 39: 붓 그림의 빈 여백을 잘라 줄이 제 굵기로
+band_crop = Rect2(0.08, 0.05, 0.92, 0.8)
 start_k = 0.9
 draw_on = 0.2
 hold = 0.16

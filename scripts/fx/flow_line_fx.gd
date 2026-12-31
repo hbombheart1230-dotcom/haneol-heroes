@@ -6,6 +6,7 @@ extends FlowRibbonFx
 const POINT := 0.08  ## 붓끝에 남는 굵기
 
 var _len := 100.0
+var _bow := 0.0  # 옆으로 휘는 px (FlowRibbonData.bow, 내려베기만)
 var _tip := 0.0  # 끝에서 이만큼(길의 몫)부터 가늘어진다 (FlowRibbonData.tip, 내려베기만)
 
 
@@ -20,7 +21,10 @@ static func line(parent: Node, d: FlowRibbonData, origin: Vector2, aim: Vector2,
 	var fx := FlowLineFx.new()
 	fx.data = d
 	fx._len = length
-	fx._r = length
+	if tip > 0.0:
+		fx._len *= 1.0 + d.over
+		fx._bow = width * d.bow
+	fx._r = fx._len
 	fx._tip = tip
 	fx._w = maxf(width * d.thick, 6.0)
 	fx.rotation = aim.angle()
@@ -31,4 +35,4 @@ static func line(parent: Node, d: FlowRibbonData, origin: Vector2, aim: Vector2,
 ## 길 s (0 몸 쪽 ~ 1 바깥 끝), 폭 v (0 ~ 1): 바깥 가장자리가 v=1.
 func at(s: float, v: float) -> Vector2:
 	var k := lerpf(1.0, POINT, pow(clampf((s - 1.0 + _tip) / _tip, 0.0, 1.0), 1.5)) if _tip > 0.0 else 1.0
-	return Vector2(s * _len, (v - 0.5) * _w * k)  # 두께 = _w 하나 (부채 띠처럼 안쪽 끝이 아니라 줄 가운데가 판정 길)
+	return Vector2(s * _len, (v - 0.5) * _w * k + _bow * sin(PI * s))  # 두께 = _w 하나 (부채 띠처럼 안쪽 끝이 아니라 줄 가운데가 판정 길)

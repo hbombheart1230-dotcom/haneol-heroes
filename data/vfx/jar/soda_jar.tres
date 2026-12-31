@@ -8,8 +8,9 @@
 [sub_resource type="Resource" id="Flash"]
 script = ExtResource("2_h")
 palette = ExtResource("pal")
-peak = 0.96
-fill = 0.45
+; 39: 0.96 · 0.45 → 맞는 원에 닿고 속이 찬다
+peak = 1.1
+fill = 0.58
 peak_time = 0.15
 jets = false
 life = 0.9

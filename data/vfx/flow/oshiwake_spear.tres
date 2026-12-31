@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="BladeCutData" format=3]
+
+; 오시와케 긴 창 (39): 몸 → 띠 끝으로 곧게 내지르는 쇠빛 찌름 한 획. 밀어내기와 같은 획(PushStrokeFx)의 앞날을 길게 젖혀 좌우가 같은 뾰족한 창끝으로, 붓결은 몸까지. 색은 칼 베기와 같은 쇠빛.
+[ext_resource type="Script" path="res://scripts/data/blade_cut_data.gd" id="1_c"]
+[ext_resource type="Script" path="res://scripts/data/push_stroke_data.gd" id="2_p"]
+[ext_resource type="Resource" path="res://data/vfx/flow/oshiwake_steel.tres" id="pal"]
+
+[sub_resource type="Resource" id="Stab"]
+script = ExtResource("2_p")
+palette = ExtResource("pal")
+draw = 0.1
+hold = 0.1
+dry = 0.32
+start_k = 0.4
+bow = 1.9
+depth = 5.0
+edge_px = 34.0
+
+[resource]
+script = ExtResource("1_c")
+palette = ExtResource("pal")
+stab = SubResource("Stab")
+over = 0.08
+broad = 1.1

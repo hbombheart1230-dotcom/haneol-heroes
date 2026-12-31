@@ -40,6 +40,8 @@ extends Resource
 @export var own_band: ElementStrokeData
 ## 끄면 own_band를 돌진에만 쓴다 (죽림공: 낫 움켜잡기 찌르기는 제 그림이 있음).
 @export var own_band_thrust: bool = true
+## 붙잡아 던지기(BossGrabView)로 손을 뻗은 띠의 한 획 (39): 맞든 빗나가든 닿은 자리가 보이게. null = 안 그음.
+@export var grab_band: ElementStrokeData
 ## 켜면 own_band를 긋는 기술도 띠 끝의 맞닿음 그림을 함께 그린다 (시마즈: 칼 획 끝에 불, 37). 끄면 획만.
 @export var own_band_tip: bool = false
 ## 길을 따라 나는 효과 (RoadFx, 30): {공격 종류 (EnemyAttackData.Kind): RoadFxData}. 있으면 그 종류의 치는 그림은 이것만. 빌려 쓰는 정예·중장은 예전대로.

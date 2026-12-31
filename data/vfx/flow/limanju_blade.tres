@@ -4,9 +4,36 @@
 [ext_resource type="Script" path="res://scripts/data/blade_cut_data.gd" id="1_c"]
 [ext_resource type="Resource" path="res://data/vfx/flow/ice_palette.tres" id="pal"]
 
+[sub_resource type="Resource" id="Chop"]
+; 39: 몸 → 끝으로 내려 베는 띠. 왼쪽 반만 덮던 것을 온 폭으로, 끝은 영웅 발 아래까지
+script = ExtResource("1_c")
+palette = ExtResource("pal")
+draw = 0.06
+hold = 0.06
+dry = 0.3
+bow = 0.18
+depth = 0.86
+cover = 0.95
+inner_fade = 0.12
+blunt = 0.35
+edge_px = 6.0
+over = 0.12
+broad = 1.12
+leaves = 5
+leaf_px = 18.0
+leaf_fat = 0.35
+leaf_fly = 130.0
+crack = 1.0
+crack_time = 0.42
+crack_reach = 0.3
+hump_pow = 0.7
+press = 1.0
+rough = 0.3
+
 [resource]
 script = ExtResource("1_c")
 palette = ExtResource("pal")
+chop = SubResource("Chop")
 draw = 0.06
 hold = 0.04
 dry = 0.3

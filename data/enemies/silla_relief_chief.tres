@@ -72,6 +72,7 @@ cooldown = 1.8
 recovery = 0.8
 bypass_cap = true
 track = SubResource("Track_spear")
+resource_name = "long_spear_read"
 
 [sub_resource type="Resource" id="W_cut3"]
 script = ExtResource("2_attack")
@@ -218,6 +219,7 @@ cooldown = 1.8
 recovery = 0.8
 bypass_cap = true
 track = SubResource("Track_spear")
+resource_name = "long_spear_wall"
 level_up = SubResource("Spear_level")
 
 [sub_resource type="Resource" id="W_spear_solo"]

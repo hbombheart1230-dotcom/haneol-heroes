@@ -154,16 +154,16 @@ static func band(parent: Node, d: ElementStrokeData, origin: Vector2, aim: Vecto
 	var fx := ElementStrokeFx.new()
 	fx.data = d
 	fx.dir = -aim.normalized()  # 길은 끝에서 거꾸로 잰다 (point: p 0 = 몸, 1 = 띠 끝)
-	fx.line_len = length
-	fx.tex = d.body_tex
-	fx.width = band_w / maxf(d.grow, 1.0)
+	fx.line_len = length * (1.0 + d.band_over)
+	fx.tex = d.body_tex; fx.uv = d.band_crop
+	fx.width = band_w * d.band_broad / maxf(d.grow, 1.0)
 	fx._t = d.start_age()
 	fx.z_index = 5
 	if d.under_bodies:
 		fx.z_as_relative = false
 		fx.z_index = Feedback.instance.feel.skill_art_z if Feedback.instance else 0
 	parent.add_child(fx)
-	fx.global_position = origin + aim.normalized() * length
+	fx.global_position = origin + aim.normalized() * fx.line_len
 	fx._attach()
 	if tier > 0:
 		var w := FxWeightData.data()

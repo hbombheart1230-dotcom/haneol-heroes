@@ -157,10 +157,14 @@ func _swing() -> void:
 	var fade := 1.0 - smoothstep(data.flash * 0.8, data.swing_gone, _t)
 	if fade <= 0.0:
 		return
-	var hit := _screen(_main[0])
-	var from := hit + Vector2(0.0, -radius * 1.6) - way * radius * 0.45
-	var bend := hit + Vector2(0.0, -radius * 1.1) + way * radius * 0.4
+	var hit := _screen(_main[0].lerp(_main[STEPS], data.swing_in))
+	var from := hit + Vector2(0.0, -radius * data.swing_high) - way * radius * 0.45
+	var bend := hit + Vector2(0.0, -radius * data.swing_high * 0.69) + way * radius * 0.4
 	var end := hit + way * radius * 0.2
+	var aside := way.orthogonal() * radius * data.swing_side * (1.0 if way.orthogonal().x >= 0.0 else -1.0)
+	from += aside * 0.8
+	bend += aside
+	end -= aside * 0.75  # 원을 비스듬히 가로질러 반대쪽 발 아래에 박힌다
 	var head := clampf(0.55 + 0.45 * _t / maxf(data.swing_draw, 0.001), 0.0, 1.0)
 	for core: bool in [false, true]:
 		var col := Color(data.swing_edge if core else data.swing_body, (1.0 if core else data.swing_body.a) * fade)
@@ -170,7 +174,7 @@ func _swing() -> void:
 		for i in STEPS:
 			var u := head * (i + 1) / STEPS
 			var p := from.lerp(bend, u).lerp(bend.lerp(end, u), u) + shift
-			_strip(last, p, thick * sin(PI * clampf(u - head / STEPS, 0.04, 0.9)), thick * sin(PI * clampf(u, 0.04, 0.9)), col)
+			_strip(last, p, thick * sin(PI * pow(clampf(u - head / STEPS, 0.04, 0.9), data.swing_heavy)), thick * sin(PI * pow(clampf(u, 0.04, 0.9), data.swing_heavy)), col)
 			last = p
 
 

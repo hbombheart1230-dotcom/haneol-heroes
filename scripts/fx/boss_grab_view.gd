@@ -102,6 +102,16 @@ func _exit_tree() -> void:
 	_rise()
 
 
+## 손을 뻗는 순간 (EnemyActions, 맞든 빗나가든): 닿은 띠를 한 획으로. 맞으면 다른 치는 그림처럼 막 위로 올라간다 (StrikeLift).
+static func reach(e: Enemy) -> void:
+	var d := e.attack.data
+	var s := e.data.attack_fx.element_set() if e.data and e.data.attack_fx else null
+	var f := Feedback.instance
+	if d.debuff == null or d.debuff.kind != BossDebuffData.Kind.GRAB or s == null or s.grab_band == null or f == null or f.fx == null:
+		return
+	ElementStrokeFx.band(f.fx, s.grab_band, e.attack.aim_origin if e.attack.aim_origin != Vector2.ZERO else e.global_position, e.attack.aim_dir, d.length, d.width)
+
+
 func miss(_at_pos: Vector2) -> void:
 	queue_free()
 
