@@ -143,7 +143,7 @@ func enemies() -> Array:
 	if not is_instance_valid(spawner):  # 판이 끝난 뒤 남은 기술 타이머가 부를 때
 		return out
 	for c in spawner.get_children():
-		if c is Enemy and is_instance_valid(c) and not (c as Enemy).health.is_dead():
+		if c is Enemy and is_instance_valid(c) and not (c as Enemy).health.is_dead() and not c.has_meta(EnemyDeathPose.META):
 			out.append(c)
 	return out
 

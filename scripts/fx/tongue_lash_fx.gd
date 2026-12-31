@@ -9,6 +9,8 @@ const BLUNT := 0.6  ## 뭉툭한 끝 (삼킬 때 퍼지는 넓이의 몫)
 const LIP := 46.0  ## 뿌리가 입안 어둠에 잠긴 길이 (px)
 const BOW := 44.0  ## 휜 만큼 (px): 늘 영웅이 선 띠 쪽으로
 const INSIDE := Vector2(0, -22)  ## 뿌리 자리: 삼킬 때(턱 끝)보다 위, 입 줄
+const LOOSE := 0.6  ## 끄는 동안은 활의 이만큼만 (나머지는 줄 물리의 출렁임)
+const BACK := 0.15  ## 떨어진 뒤 입으로 다 들어가는 때 (초)
 const SNATCH := 0.35  ## 끄는 시간의 이 몫 동안 띠 끝에서 영웅으로 되감긴다
 
 
@@ -22,7 +24,7 @@ static func stand(e: Enemy) -> TongueLashFx:
 	v._tongue.pad_k = BLUNT
 	v._tongue.lip = LIP
 	v._tongue.bow = BOW
-	v._dir = Vector2.ZERO  # 뱉는 것이 아니다: OUT = 입으로 되감기
+	v._tongue.calm = 1.0
 	e.set_meta(LASH, v)
 	return v
 
@@ -75,14 +77,13 @@ func mouth_now(e: Enemy) -> Vector2:
 func _process(delta: float) -> void:
 	_t += delta
 	var e := boss.get_ref() as Enemy if boss else null
-	if e == null or (phase == Phase.OUT and _t > MISS.y) \
+	if e == null or (phase == Phase.OUT and _t > BACK) \
 			or (phase == Phase.WAIT and (e.attack == null or e.attack.state != EnemyAttack.State.WINDUP or e.attack.windup_serial != _serial) and _t > 0.05):
 		queue_free()
 		return
 	if phase == Phase.GULP:
 		var p := hero.get_ref() as Player if hero else null
 		if p == null or p.is_dead() or _t >= _gulp:  # 다 끌었다: 붙은 자리에서 떨어져 되감긴다
-			_far = _tongue.tip
 			_from_tip = _tongue.tip
 			_go(Phase.OUT)
 	_lash(e, delta)
@@ -104,6 +105,11 @@ func _lash(e: Enemy, delta: float) -> void:
 		var k := clampf(_t / _gulp, 0.0, 1.0)
 		var at := (hero.get_ref() as Player).global_position + CHEST
 		_tongue.open = 1.0
+		_tongue.calm = LOOSE
 		_tongue.step(delta, from, _far.lerp(at, smoothstep(0.0, SNATCH, k)), 1.0 - k)
 	else:
-		super(e, delta)
+		var k := clampf(_t / BACK, 0.0, 1.0)
+		_tongue.calm = 1.0
+		_tongue.shut = smoothstep(0.0, 0.3, k)
+		_tongue.open = 1.0 - smoothstep(0.7, 1.0, k)
+		_tongue.step(delta, from, _from_tip.lerp(from, smoothstep(0.0, 1.0, k)), 0.0)

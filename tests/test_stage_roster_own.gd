@@ -130,3 +130,19 @@ func _walk(path: String, seen: Dictionary) -> void:
 	var re := RegEx.create_from_string("path=\"(res://[^\"]+)\"")
 	for m in re.search_all(text):
 		_walk(m.get_string(1), seen)
+
+
+## 기마를 부르는 기술은 말 탄 병사를 부른다 (39: 걷는 졸병이 나오던 것).
+func test_rider_calls_bring_riders() -> void:
+	for c: Array in [["gwanggaeto_mid/call_riders", "yodong_ring_rider"], ["sejong_saimdang_mid/fg_call", "fg_ring_rider"]]:
+		var a := load("res://data/enemies/draw/%s.tres" % c[0]) as EnemyAttackData
+		assert_str(String(a.spawn_on_strike.id)).is_equal(c[1])
+		assert_bool(EnemyMotionData.new().mount_ids.has(c[1])).is_true()
+	var n := _e("fg_ring_rider")
+	var o := _e("manchuria_ring_rider")
+	assert_int(n.max_hp).is_equal(o.max_hp)
+	assert_float(n.move_speed).is_equal(o.move_speed)
+	assert_float(n.lifetime).is_equal(o.lifetime)
+	assert_int(n.attack.damage).is_equal(o.attack.damage)
+	assert_float(n.attack.length).is_equal(o.attack.length)
+	assert_float(n.sprite_scale * n.sprite_sheet.frame_size).is_equal_approx(o.sprite_scale * o.sprite_sheet.frame_size, 0.1)

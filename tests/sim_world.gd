@@ -50,7 +50,9 @@ static func tick_world(s: BossSim, list: Array, res: Dictionary) -> void:
 			continue
 		var before := player.health.current
 		var key := ""
-		if c is Enemy and is_instance_valid(c) and not (c as Enemy).health.is_dead():
+		if c is Enemy and is_instance_valid(c) and c.has_meta(EnemyDeathPose.META) and not (c as Enemy).health.is_dead():  # 떠나는 기마 (EnemyRetreat.ride_off): 싸우지 않고 물러나기만
+			(MetaRef.live(c, EnemyDeathPose.META) as EnemyRetreat)._process(BossSim.DT)
+		elif c is Enemy and is_instance_valid(c) and not (c as Enemy).health.is_dead():
 			var e := c as Enemy
 			var kind: int = e.attack.data.kind if e.attack else -1
 			e._physics_process(BossSim.DT)

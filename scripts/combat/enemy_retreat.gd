@@ -16,6 +16,20 @@ var _burst := false
 static func begin(e: Enemy) -> bool:
 	if e == null or e.data == null or not e.data.defeat_retreat:
 		return false
+	leave(e)
+	return true
+
+
+## 살아서 떠남 (Lifetime: 부른 기마 졸병의 때가 다함, 39): 같은 모습으로 달아난다. 하던 예고는 거두고, 겨눔·남은 적 수에서 바로 빠진다.
+static func ride_off(e: Enemy) -> void:
+	if e.attack:
+		e.attack.cancel()
+	e.health.damageable = false  # 이미 걸려 있던 기술·대장 쓰러짐 정리가 떠나는 몸을 처치로 세지 않게
+	e.remove_from_group(Enemy.GROUP)
+	leave(e)
+
+
+static func leave(e: Enemy) -> void:
 	var r := EnemyRetreat.new()
 	r.name = "Retreat"
 	r.enemy = e
@@ -27,7 +41,6 @@ static func begin(e: Enemy) -> bool:
 	e.set_meta(EnemyDeathPose.META, r)  # 남은 몸 표시 (Enemy._draw: 이름표·막대 없이 그림만, 스포너: 살아 있는 수에서 뺌)
 	e.add_child(r)
 	r._still(e)
-	return true
 
 
 ## 진행 (순수, 시험용): 0 → 1.

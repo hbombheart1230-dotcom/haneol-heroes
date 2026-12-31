@@ -57,6 +57,7 @@ func test_first_chapter_mids_still_fly_too() -> void:  # 시트에 죽음 동작
 ## 새 시트의 death를 구울 때 돌리지 않았으면 RIGHT에 적는다. 두 번 돌리지 않게 방패병·졸병 넘어짐의 더 돌릴 칸은 0.
 func test_death_rows_face_the_way_the_body_stood() -> void:
 	const RIGHT := ["fg_hound", "manchuria_ring_rider", "yodong_ring_rider"]
+	const IDLE := {"fg_rider": 1}  # 여진 기마: 서기·맞음도 45° 틀어져 구워져 시트가 되돌린다 (달리기 줄이 기준, 39)
 	var seen := {}
 	for f in DirAccess.get_files_at("res://data/enemies"):
 		var d := load("res://data/enemies/" + f.trim_suffix(".remap")) as EnemyData if f.trim_suffix(".remap").ends_with(".tres") else null
@@ -67,7 +68,7 @@ func test_death_rows_face_the_way_the_body_stood() -> void:
 		seen[name] = true
 		var i := s.anim_names.find("death")
 		assert_int(posmod(s.row(i, 2) - 2, s.directions)).override_failure_message(name).is_equal(0 if name in RIGHT else 4)
-		assert_int(s.row(s.anim_names.find("idle"), 2)).override_failure_message(name).is_equal(2)
+		assert_int(s.row(s.anim_names.find("idle"), 2)).override_failure_message(name).is_equal(IDLE.get(name, 2))
 	assert_int(seen.size()).is_greater(50)
 	assert_int(ShieldMarch.DATA.fall_turn).is_equal(0)
 	assert_int(FallPoseData.get_default().turn).is_equal(0)

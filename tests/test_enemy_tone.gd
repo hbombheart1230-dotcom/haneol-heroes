@@ -61,7 +61,7 @@ func test_squirrel_run_clip_pinned() -> void:
 
 
 ## 기마 다섯 (12-29 사용자 "기마병 중장들 너무 칙칙해"): 색 맞추기가 켜져 있고 검게 누르지 않으며, 대비로 어두운 쪽을 더 누르지 않는다.
-const RIDERS: Array[String] = ["yodong_rider", "gu_yan_rider", "fg_rider", "manchuria_ring_rider", "yodong_ring_rider"]
+const RIDERS: Array[String] = ["yodong_rider", "gu_yan_rider", "fg_rider", "manchuria_ring_rider", "yodong_ring_rider", "fg_ring_rider"]
 
 
 func test_riders_are_lifted_not_blackened() -> void:
