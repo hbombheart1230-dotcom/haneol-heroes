@@ -62,6 +62,7 @@ func test_lattice_follows_late_changes() -> void:
 	assert_bool(n.crescent_mesh(1.0, false)[2] == _old(n, 1.0, false)[2]).is_true()
 
 
+## 값만 적는다 (시각은 기계 따라 흔들려 시험으로 삼지 않는다).
 func test_cost_line() -> void:
 	var n := _cases()[13]
 	n._t = 0.1
@@ -76,7 +77,6 @@ func test_cost_line() -> void:
 		us[0] += t1 - t0
 		us[1] += Time.get_ticks_usec() - t1
 	print("[crescent-mesh] old %.0f us, new %.0f us per layer (PC, 디버그 판)" % [us[0] / 180.0, us[1] / 180.0])
-	assert_int(us[1]).is_less(us[0])
 
 
 ## 고치기 전 식 그대로 (53e91699의 _draw_crescent).

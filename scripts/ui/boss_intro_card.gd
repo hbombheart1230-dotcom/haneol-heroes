@@ -134,7 +134,7 @@ func _process(delta: float) -> void:
 		hold_attacks()
 	if progress() >= 1.0:
 		_mark_all()
-		_start_ms = -1  # 본 기록은 다음 저장 때 (판 끝·메뉴) 함께: 시간이 막 제 속도로 돌아온 틀에 저장 파일을 쓰지 않는다 (HintRule과 같은 규칙)
+		_start_ms = -1  # 여기서 저장하지 않는다: 시간이 막 제 속도로 돌아온 틀에 파일을 쓰던 것. 이 기록을 읽는 곳은 없고(카드는 늘 다 보임), 남은 값은 판 끝·메뉴의 다음 저장 때 쓰인다
 	queue_redraw()
 
 

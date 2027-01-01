@@ -143,7 +143,7 @@ static var _lazy := PackedStringArray()
 
 
 ## 자원 그래프를 따라가며 모은다: textures (Texture2D), vfx (SkillVfxData), sheets ([시트, 칸 수(Vector2i), 장 수]),
-## words (기술 이름 — 컷인 글씨), flow (그림 없이 그리는 효과의 셰이더 — 이 판 대장이 쓰는 것만, 12-23). 순수 계산 (그리기·만들기 없음).
+## words (기술 이름 — 컷인 글씨), flow (그림 없이 그리는 효과의 셰이더 — 이 판 대장이 쓰는 것만, 12-23). 순수 계산 (납탄 그림 한 장만 여기서 만든다: 자원이 갖고 있어 한 번).
 static func collect(start: Array) -> Dictionary:
 	var found := empty_found()
 	var seen := {}
