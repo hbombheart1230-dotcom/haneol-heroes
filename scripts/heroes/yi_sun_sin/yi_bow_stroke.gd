@@ -223,18 +223,6 @@ static func _grid() -> PackedInt32Array:
 	return _idx
 
 
-static func _vn(v: float, p: float, nv: int, np_: int, seed: int) -> float:
-	var a := clampf(v, 0.0, 1.0) * nv
-	var b := clampf(p, 0.0, 1.0) * np_
-	var i := int(a)
-	var j := int(b)
-	var f := a - i
-	var g := b - j
-	f = f * f * (3.0 - 2.0 * f)
-	g = g * g * (3.0 - 2.0 * g)
-	return lerpf(lerpf(_h(i, j, seed), _h(i + 1, j, seed), f), lerpf(_h(i, j + 1, seed), _h(i + 1, j + 1, seed), f), g)
-
-
 static func _h(i: int, j: int, seed: int) -> float:
 	return fposmod(sin(float(i) * 127.1 + float(j) * 311.7 + float(seed) * 74.7) * 43758.5453, 1.0)
 
@@ -259,6 +247,28 @@ func taper(u: float, k: float) -> float:
 
 
 func _draw_crescent(k: float, shade: bool, on: CanvasItem) -> void:
+	var m := crescent_mesh(k, shade)
+	RenderingServer.canvas_item_add_triangle_array(on.get_canvas_item(), _grid(), m[0], m[2], m[1], PackedInt32Array(), PackedFloat32Array(), tex.get_rid())
+
+
+var _lat := PackedFloat64Array()  ## 붓결 잡음 격자 (_h): 가닥 수·씨앗이 그대로면 늘 같아 한 번만 셈한다
+var _lat_key := Vector2i(-1, 0)
+
+
+func _lattice() -> PackedFloat64Array:
+	var key := Vector2i(cres_strands, cres_seed)
+	if _lat_key != key:
+		_lat_key = key
+		_lat.resize((cres_strands + 2) * 7)
+		for i in cres_strands + 2:
+			for j in 7:
+				_lat[i * 7 + j] = _h(i, j, cres_seed)
+	return _lat
+
+
+## 초승달 그물의 [자리, 그림 자리, 색] (정점 588개, 살아 있는 획마다 매 틀). 줄(굵기)마다·마디(길이)마다 같은 셈은 한 번만 —
+## 값은 정점마다 따로 셈하던 때와 마지막 자리까지 같다 (tests/test_crescent_mesh.gd가 옛 셈과 견준다).
+func crescent_mesh(k: float, shade: bool) -> Array:
 	var br := sw.ink(_t) * sw.bright_k
 	var e := pow(clampf((_t - fly_t0) / fly_t, 0.0, 1.0), 1.6) if fly_t > 0.0 else 1.0
 	var sc := lerpf(cres_chord0_k, 1.0, e)  # 날아가며 모양이 그대로 커진다 (반지름·현·굵기 같은 비율)
@@ -270,25 +280,62 @@ func _draw_crescent(k: float, shade: bool, on: CanvasItem) -> void:
 	var dry_k := clampf((_t - sw.draw - sw.hold) / maxf(sw.dry, 0.001), 0.0, 1.0)
 	var tk := lerpf(cres_grow.x, 1.0, minf(e / cres_grow.y, 1.0)) if cres_grow.y > 0.0 else (lerpf(1.0, cres_thin, e) if cres_thin > 0.0 else sc)
 	var th := minf(cres_th * tk * sw.volume(_t), rc * 0.8)
+	var dim := cres_shade.a * SHADE_K * (1.0 - clampf(_t / sw.life(), 0.0, 1.0))
+	var w := th * (cres_shade_k if shade else 1.0)
+	var top := rc + (w - th) * 0.5 - w * 0.5  # 그림자는 획 둘레로 고르게 (29와 같게)
+	var drying := dry_k > 0.0
+	var gaps := cres_dry > 0.0  # 결이 끊기는 획
+	# 줄마다 같은 값: 굵기 자리, 결이 남는 문턱, 마르는 차례, 잡음 격자 줄과 그 사이 몫
+	var vs := PackedFloat64Array()
+	var needs := PackedFloat64Array()
+	var grain := PackedFloat64Array()
+	var li := PackedInt32Array()
+	var lf := PackedFloat64Array()
+	for j in ROWS:
+		var v := float(j) / (ROWS - 1)
+		vs.append(v)
+		needs.append(cres_dry * (0.25 + 0.75 * v))
+		grain.append(fposmod(sin(float(_seed + j * 7) * 12.9898) * 43758.5453, 1.0) * 0.2 if drying else 0.0)  # 결마다 다른 길이로 마른다
+		var a0 := clampf(v, 0.0, 1.0) * cres_strands
+		var f := a0 - int(a0)
+		li.append(int(a0) * 7)
+		lf.append(f * f * (3.0 - 2.0 * f))
+	var lat := _lattice() if gaps else PackedFloat64Array()
+	var n := (SEGS + 1) * ROWS
 	var pts := PackedVector2Array()
 	var uvs := PackedVector2Array()
 	var cols := PackedColorArray()
-	var dim := cres_shade.a * SHADE_K * (1.0 - clampf(_t / sw.life(), 0.0, 1.0))
-	var w := th * (cres_shade_k if shade else 1.0)
-	var top := rc + (w - th) * 0.5  # 그림자는 획 둘레로 고르게 (29와 같게)
+	pts.resize(n)
+	uvs.resize(n)
+	cols.resize(n)
+	var same := not drying and not gaps  # 온 획이 한 색
+	if same:
+		cols.fill(Color(cres_shade, dim * cres_mul) if shade else Color(br, br, br, cres_mul))
+	var q := 0
 	for i in SEGS + 1:
 		var u := float(i) / SEGS
 		var p := u * k
 		var ang := (p * 2.0 - 1.0) * phi * side
 		var radial := dir * cos(ang) - ortho * sin(ang)
 		var tw := w * taper(u, k)
+		var at_u := 1.0 - k + p
+		var b0 := clampf(p, 0.0, 1.0) * 5
+		var bj := int(b0)
+		var g := b0 - bj
+		g = g * g * (3.0 - 2.0 * g)
 		for j in ROWS:
-			var v := float(j) / (ROWS - 1)
-			var thr := 0.08 + 0.92 * (u * 0.8 + fposmod(sin(float(_seed + j * 7) * 12.9898) * 43758.5453, 1.0) * 0.2)  # 꼬리부터 결마다 다른 길이로 마른다
-			var a := 1.0 if dry_k <= 0.0 else clampf((thr - dry_k) / 0.25, 0.0, 1.0)
-			var need := cres_dry * (0.25 + 0.75 * v)
-			a *= cres_mul * (1.0 if need <= 0.0 else clampf((_vn(v, p, cres_strands, 5, cres_seed) - need + 0.18) / 0.18, 0.0, 1.0))
-			pts.append(c0 + radial * (top - w * 0.5 + tw * (0.5 - v)))
-			uvs.append(Vector2(1.0 - k + p, v))
-			cols.append(Color(cres_shade, dim * a) if shade else Color(br, br, br, a))
-	RenderingServer.canvas_item_add_triangle_array(on.get_canvas_item(), _grid(), pts, cols, uvs, PackedInt32Array(), PackedFloat32Array(), tex.get_rid())
+			var v := vs[j]
+			pts[q] = c0 + radial * (top + tw * (0.5 - v))
+			uvs[q] = Vector2(at_u, v)
+			if not same:
+				var a := clampf((0.08 + 0.92 * (u * 0.8 + grain[j]) - dry_k) / 0.25, 0.0, 1.0) if drying else 1.0  # 꼬리부터 마른다
+				var need := needs[j]
+				if need > 0.0:
+					var o := li[j] + bj
+					var f := lf[j]
+					a *= cres_mul * clampf((lerpf(lerpf(lat[o], lat[o + 7], f), lerpf(lat[o + 1], lat[o + 8], f), g) - need + 0.18) / 0.18, 0.0, 1.0)
+				else:
+					a *= cres_mul
+				cols[q] = Color(cres_shade, dim * a) if shade else Color(br, br, br, a)
+			q += 1
+	return [pts, uvs, cols]
