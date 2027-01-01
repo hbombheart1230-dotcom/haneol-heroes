@@ -27,8 +27,9 @@ extends Resource
 ## 적: 날아가는 동작(fly) 동안 카메라를 위로 옮기는 몫 (FlyCell, 원래 칸 높이의 절반 = 1). 0 = 안 옮김, 빼기 = 아래로 (무릎이 꺾여 칸 아래로 나가는 몸).
 @export var fly_raise: float = 0.0
 ## 영웅: 굽히거나 누운 몸이 펴진 뒤 이만큼(초) 넓은 채로 둔다 (잇달아 맞을 때 화면 크기를 바꾸는 횟수를 줄임, PlayerView3D).
-## 화면 크기를 바꿀 때마다 그래픽 메모리를 지우고 새로 잡는다: 2초면 세게 맞을 때마다 두 번이라, 판 내내 한 번만 넓힌다 (40 끊김. 몸 크기·자리는 같다). 2 = 예전 그대로.
-@export var wide_hold: float = 3600.0
+## 화면 크기를 바꿀 때마다 그래픽 메모리를 지우고 새로 잡는다 (폴드 홀로 선 멈칫의 후보, 끊김 기록 view_ago_ms로 확인). 크게(3600) 두면 판 내내 한 번만 바꾸는 대신
+## 그리는 픽셀이 2.56배, 붓결 무늬 자리가 조금 달라진다 → 폰에서 견준 뒤에 정한다 (40).
+@export var wide_hold: float = 2.0
 @export var cam_pos: Vector3 = Vector3(0, 6.0, 7.0)
 @export var cam_target: Vector3 = Vector3(0, 0.9, 0)
 ## 조명 (굽기 작업의 "light"와 같은 키).

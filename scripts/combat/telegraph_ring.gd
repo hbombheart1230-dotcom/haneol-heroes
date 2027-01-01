@@ -34,7 +34,7 @@ static func _fill(c: CanvasItem, center: Vector2, inner: float, outer: float, s:
 
 
 ## 채움 묶음 [삼각형 번호, 점, 색, 그림 좌표]. 한지 고리는 그대로 다시 쓰고, 먹 고리는 바깥 반지름만 k마다 달라 나머지 셈(출렁임·방향)을 다시 쓴다.
-## 값은 _annulus 둘을 이은 것과 비트까지 같다 (tests/test_telegraph_ring_fill.gd).
+## 값은 _annulus 둘을 이은 것과 비트까지 같다 (tests/test_hitch_40.gd).
 static func _fill_mesh(inner: float, outer: float, s: TelegraphStyleData, k: float, seed: float) -> Array:
 	var n := maxi(32, int(TAU * outer * 0.8 / s.seg_px))
 	var w := Vector2(s.ring_wobble, s.ring_feather)

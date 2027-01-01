@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 끊김 (40): 다시 쓰는 묶음이 새로 만든 것과 비트까지 같고, 영웅 3D 화면 크기는 판 내내 한 번만 바뀐다.
+## 끊김 (40): 다시 쓰는 묶음이 새로 만든 것과 비트까지 같고, 영웅 3D 화면 크기를 바꾼 횟수를 기록이 센다.
 
 const PROJECTILE_SCENE := preload("res://scenes/projectile.tscn")
 
@@ -128,8 +128,8 @@ func test_spawn_makes_only_the_copy_it_uses() -> void:
 	assert_array(calls).is_equal(["data", "elite", "data"])
 
 
-## 세게 맞아 굽힐 때마다 3D 화면을 다시 잡지 않는다: 처음 한 번 넓히고 그 판 내내 그대로.
-func test_hero_view_is_resized_once_per_run() -> void:
+## 세게 맞아 굽힐 때마다 3D 화면을 두 번 다시 잡는다 (넓힘·줄임). wide_hold를 크게 두면 판 내내 한 번 — 끊김 기록(view_n)이 그대로 센다.
+func test_log_counts_hero_view_resizes() -> void:
 	var was: Variant = ProjectSettings.get_setting("hh/art/live3d", true)
 	ProjectSettings.set_setting("hh/art/live3d", true)
 	var p: Player = auto_free(Player.new())
@@ -152,14 +152,21 @@ func test_hero_view_is_resized_once_per_run() -> void:
 	ProjectSettings.set_setting("hh/art/live3d", was)
 	var rig: Node = v.get("rig")
 	assert_object(rig).is_not_null()
-	FrameLogTally.reset()
-	for hit in 4:
-		v.call(&"pose_body", Vector2.ZERO, Vector2.ZERO, 0.0, 0.5, 1.0)
-		v._update_sprite(0.016)
-		v.call(&"pose_body", Vector2.ZERO, Vector2.ZERO, 0.0, 0.0, 0.0)
-		for i in 10:
-			v._update_sprite(1.0)
-	assert_int(FrameLogTally.view_n).is_equal(1)
+	var live: Live3DHeroData = v.get(&"live")
+	var hold := live.wide_hold
+	var counts := []
+	for secs: float in [hold, 3600.0]:
+		live.wide_hold = secs
+		FrameLogTally.reset()
+		for hit in 4:
+			v.call(&"pose_body", Vector2.ZERO, Vector2.ZERO, 0.0, 0.5, 1.0)
+			v._update_sprite(0.016)
+			v.call(&"pose_body", Vector2.ZERO, Vector2.ZERO, 0.0, 0.0, 0.0)
+			for i in 10:
+				v._update_sprite(1.0)
+		counts.append(FrameLogTally.view_n)
+	live.wide_hold = hold
+	assert_array(counts).is_equal([8, 1])
 	assert_int(FrameLogTally.ago_ms(FrameLogTally.view_at_us)).is_greater_equal(0)
 	FrameLogTally.reset()
 	assert_int(FrameLogTally.view_n).is_equal(0)
