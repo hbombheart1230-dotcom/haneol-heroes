@@ -132,8 +132,7 @@ static func _rim(c: CanvasItem, kind: Rim, a: float, b: float, at: Vector2, angl
 	var key := Vector4i(roundi(a), roundi(b * 100.0), roundi(seed), ((look * 2 + int(thin)) * 6 + mark) * 3 + near)
 	var e: Array = _cache.get(key, [])
 	if e.is_empty():
-		if _cache.size() >= CACHE_MAX:
-			_cache.clear()
+		TelegraphRing.trim(_cache, CACHE_MAX)
 		if thin:  # 겹친 졸병 띠: 작은 먹 붓 토막, 판정 안쪽으로만 (TelegraphThin, 12-22)
 			e = TelegraphThin.build(TelegraphThin.band_pts(a, b, s.seg_px) if kind == Rim.BAND else _rim_pts(kind, a, b, s), s, seed)
 		else:
@@ -151,15 +150,15 @@ static func _fill(c: CanvasItem, kind: Rim, a: float, b: float, at: Vector2, ang
 	var key := Vector4i(roundi(a), roundi(b * 100.0), 0, -1 - kind)  # 크기는 칸을 따로 (한 수로 더하면 서로 겹친다)
 	var e: Array = _cache.get(key, [])
 	if e.is_empty():
-		if _cache.size() >= CACHE_MAX:
-			_cache.clear()
+		TelegraphRing.trim(_cache, CACHE_MAX)
 		var step := TelegraphStyleData.default().seg_px
 		var pts := _cone_pts(a, b, step) if kind == Rim.CONE else _band_pts(a, b, step)
 		pts.remove_at(pts.size() - 1)  # 닫는 점은 첫 점과 같다 (채움 삼각분할용)
-		e = [pts, _grain_uvs(pts)]
+		e = [pts, _grain_uvs(pts), Geometry2D.triangulate_polygon(pts)]  # 삼각분할도 한 번만 (draw_polygon은 그릴 때마다 다시 나눈다, 40)
 		_cache[key] = e
 	c.draw_set_transform(at, angle, scale)
-	c.draw_polygon(e[0], PackedColorArray([col]), e[1], InkPaint.WASH_RECT)
+	if not (e[2] as PackedInt32Array).is_empty():
+		RenderingServer.canvas_item_add_triangle_array(c.get_canvas_item(), e[2], e[0], PackedColorArray([col]), e[1], PackedInt32Array(), PackedFloat32Array(), InkPaint.WASH_RECT.get_rid())
 	c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
