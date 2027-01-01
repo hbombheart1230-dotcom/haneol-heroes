@@ -125,6 +125,9 @@ func tick(delta: float, enemy_list: Array) -> void:
 		return
 	if player.hinder.hushed():  # 숨죽이기 (갈다합 필살 답): 손을 뗀 동안 저절로 치지 않는다
 		return
+	var s := stats()
+	if _hold == 0.0 and (not s.use_melee or _melee_cd > 0.0) and (not s.use_ranged or _ranged_cd > 0.0):
+		return  # 어느 쪽도 아직 못 친다: 대상을 골라도 버린다 (고르기는 상태·난수를 안 건드린다, 걸음마다 적 수 × 여러 번)
 	var from := player.global_position
 	var nearest := RangedAim.target(self, enemy_list)  # 앞쪽 우선 (aim_back_penalty 0 = 가장 가까운 적)
 	if nearest == null:
