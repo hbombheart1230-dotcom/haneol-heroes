@@ -17,6 +17,7 @@ class Squad:
 	var struck := {}  # 들어온 뒤 친 졸병
 	var tell_at := -INF  # 북이 부른 무리 (BeatCall): 이때부터 예고를 시작할 수 있다
 	var coming_at := -INF  # 북이 부르는 중 (BeatBuff): 이때까지 제 차례로는 안 들어오고, 들어올 자리는 비워 둔다
+	var spots := []  # 지금 자리 셈 [대형, 수, 각, 자리들]: 무리 하나가 같은 줄을 사람마다 다시 세지 않게 (40)
 	var guests := {}  # 줄 끝에 자리를 부탁한 밖의 적 (ask_place) → 마지막으로 부탁한 시각
 
 
@@ -154,7 +155,10 @@ static func ask_place(id: int, at: Vector2) -> Vector2:
 static func _spot(s: Squad, i: int, sd: GruntSquadData, theta: float) -> Vector2:
 	var d: FormationData = sd.inside if s.inside else sd.wait
 	var out := Vector2.from_angle(theta)
-	return WalkArea.clamp_point(_ground, s.center + out * d.radius + FormationLayout.offsets(d, _size(s), -out)[i])
+	var n := _size(s)
+	if s.spots.is_empty() or s.spots[0] != d or s.spots[1] != n or s.spots[2] != theta:
+		s.spots = [d, n, theta, FormationLayout.offsets(d, n, -out)]
+	return WalkArea.clamp_point(_ground, s.center + out * d.radius + (s.spots[3] as PackedVector2Array)[i])
 
 
 ## 자리로 가는 걸음 (길이 ≤ 1): 영웅 건너편이면 가로지르지 않고 둘레로 돌고, 닿으면 자리가 옮는 만큼만, 뒷걸음은 천천히.

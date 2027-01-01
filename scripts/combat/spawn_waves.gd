@@ -68,9 +68,9 @@ static func warn(sp: EnemySpawner, d: EnemyData, at: Vector2, elite: bool = fals
 		sp._warnings = maxi(sp._warnings - 1, 0)
 		if not sp.active:
 			return
-		var dd: EnemyData = sp.data_scaler.call(d) if sp.data_scaler.is_valid() else d
+		var dd := SpawnEntry.scaled(sp, d, elite)
 		if elite:
-			sp.spawn_elite(at, null if d == sp.elite_data else (sp.elite_scaler.call(d) if sp.elite_scaler.is_valid() else dd))
+			sp.spawn_elite(at, dd)
 		else:
 			sp.spawn_at(dd, at, configure)
 	var front := 0  # 바닥 예고: 무대 바닥(z 0) 위, 적 몸 아래 = 앞쪽 자식 (예고끼리는 만든 순서)

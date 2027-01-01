@@ -10,14 +10,18 @@ const RISE_META := &"spawn_rising"
 const WALK_IN_TRIES := 6
 
 
+## 난이도에 맞춘 적 자료 사본 (elite_data 그대로면 null = 생성기 몫). 쓸 사본 하나만 만든다 (정예는 버릴 사본까지 둘이었다, 40).
+static func scaled(sp: EnemySpawner, d: EnemyData, elite: bool) -> EnemyData:
+	if elite and d == sp.elite_data:
+		return null
+	var by := sp.elite_scaler if elite and sp.elite_scaler.is_valid() else sp.data_scaler
+	return by.call(d) if by.is_valid() else d
+
+
 ## 솟아오름: 바로 만들고 rise_time초 동안 눌렸다 펴지며 올라온다.
 static func rise(sp: EnemySpawner, d: EnemyData, at: Vector2, elite: bool, w: WaveData) -> Enemy:
-	var dd: EnemyData = sp.data_scaler.call(d) if sp.data_scaler.is_valid() else d
-	var e: Enemy
-	if elite:
-		e = sp.spawn_elite(at, null if d == sp.elite_data else (sp.elite_scaler.call(d) if sp.elite_scaler.is_valid() else dd))
-	else:
-		e = sp.spawn_at(dd, at)
+	var dd := scaled(sp, d, elite)
+	var e := sp.spawn_elite(at, dd) if elite else sp.spawn_at(dd, at)
 	if e == null:
 		return null
 	begin_rise(e, w.rise_time)

@@ -8,10 +8,10 @@ extends RefCounted
 static func run(sd: GruntSquadData, now: float) -> void:
 	var all := GruntSquads._squads
 	var owed := now - GruntSquads._owed_at < sd.in_max  # 막 물러난 무리의 이어받을 무리가 아직 안 들어왔다: 그동안은 남은 무리가 붙어 있는다
-	var next := not owed and all.any(func(s: GruntSquads.Squad) -> bool: return _can_go(s, sd, now, false))
 	for s in all:  # 다 친 무리는 물러난다. 줄에서 이어받을 무리가 없으면 남아서 싸운다 (둘뿐이면 둘 다 붙는다)
 		var age := now - s.since
-		if s.inside and age >= sd.in_min and (left(s, sd) == 0 or age > sd.in_max) and next:
+		if s.inside and age >= sd.in_min and (left(s, sd) == 0 or age > sd.in_max) \
+				and not owed and all.any(func(o: GruntSquads.Squad) -> bool: return _can_go(o, sd, now, false)):
 			enter(s, false, sd, now)
 			GruntSquads._out_at = now
 			if all.filter(func(o: GruntSquads.Squad) -> bool: return o.inside).size() < sd.at(sd.most):  # 앞당겨 들어와(wake) 넘친 몫이면 이어받을 것이 없다
@@ -135,14 +135,14 @@ static func _pressed(fronts: Array, sd: GruntSquadData, now: float) -> bool:
 static func _can_go(s: GruntSquads.Squad, sd: GruntSquadData, now: float, empty: bool) -> bool:
 	if s.inside or now < s.coming_at:  # 북이 부르는 중인 무리는 둘째 번 북에 들어온다 (BeatBuff)
 		return false
+	if GruntSquads._near(s) >= sd.reach:
+		return false
 	var ok := 0
 	var off := 0.0
 	for i in s.ids.size():
 		var m: GruntSquads.Man = GruntSquads._men[s.ids[i]]
 		ok += int(m.ready_in <= sd.lead)
 		off += m.at.distance_to(GruntSquads._spot(s, i, sd, s.theta))
-	if GruntSquads._near(s) >= sd.reach:
-		return false
 	return ok > 0 if empty else ok >= s.ids.size() * sd.ready_part and (off / s.ids.size() < sd.formed or now - s.since > sd.wait_max)
 
 
