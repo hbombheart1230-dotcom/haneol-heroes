@@ -11,6 +11,9 @@ const ENEMY_LIVE := preload("res://shaders/enemy_live.gdshader")  # 3D 우두머
 const INK_STROKE := preload("res://shaders/ink_stroke.gdshader")  # 붓 획 그어짐 (StrokeReveal, 12-16)
 const SHOCKWAVE := preload("res://shaders/shockwave.gdshader")  # 맞는 순간 일렁임 (화면 읽기, 12-16)
 const INK_SHADOW := preload("res://shaders/ink_shadow.gdshader")  # 순신 칼바람 그림자 (첫 떠남에 컴파일하지 않게, 12-23)
+## 싸움 중에 처음 그려지던 것 (40 끊김): 광폭 기운 둘, 큰 적에 가린 영웅 윤곽, 회피 테두리, 여러 장 효과, 거인 기운.
+const LATE := [preload("res://shaders/frenzy_rise.gdshader"), preload("res://shaders/frenzy_field.gdshader"), preload("res://shaders/hero_xray.gdshader"),
+	preload("res://shaders/silhouette.gdshader"), preload("res://shaders/flipbook_ink.gdshader"), preload("res://shaders/aura_ramp.gdshader")]
 ## 거의 안 보이는 불투명도 (0이면 그리기에서 빠질 수 있다).
 const ALPHA := 0.012
 
@@ -203,7 +206,7 @@ static func materials(hero: String = "", extra: PackedStringArray = PackedString
 	var flat := CanvasItemMaterial.new()  # 반 해상도 연기 (PowderSmoke)
 	flat.blend_mode = CanvasItemMaterial.BLEND_MODE_PREMULT_ALPHA
 	var out: Array = [null, add, flat]
-	for sh in [INK_DECAL, INK_VFX, ENEMY_RIM, ENEMY_LIVE, DeepSealFx.LIVE_SOIL, ConquerorSealFx.SHADER, INK_STROKE, SHOCKWAVE, INK_SHADOW, YiBowStroke.WAVE, TellOwnBody.SHADER, ScrollBloomFx.BLOOM, SaInkPathFx.GROW]:
+	for sh in [INK_DECAL, INK_VFX, ENEMY_RIM, ENEMY_LIVE, DeepSealFx.LIVE_SOIL, ConquerorSealFx.SHADER, INK_STROKE, SHOCKWAVE, INK_SHADOW, YiBowStroke.WAVE, TellOwnBody.SHADER, ScrollBloomFx.BLOOM, SaInkPathFx.GROW] + LATE:
 		if not _hero_uses(sh, hero) and not _any_uses(sh, extra):
 			continue
 		var m := ShaderMaterial.new()
