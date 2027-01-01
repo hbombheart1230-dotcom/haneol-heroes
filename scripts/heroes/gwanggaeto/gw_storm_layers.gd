@@ -39,6 +39,8 @@ var _runs: GwStormLayer
 var _behind := {}  # 변형의 큰 벼락: 기둥·솟는 빛·불꽃이 맞는 적의 몸 뒤에 선다 (빛이 대장의 몸과 예고 동작을 덮었다, 39)
 var _pierce: GwPierce  # 그 기둥은 닿는 순간만 몸을 꿰뚫는다
 var _pierce_at := 0.0  # 닿는 때
+var _all: Array[GwStormLayer] = []  # 매 틀 시간을 넣는 겹 모두 (차례 그대로, 한 번만 모은다)
+var _clear: Array[GwStormLayer] = []  # 영웅을 덮지 않게 비치는 겹
 
 
 func _ready() -> void:
@@ -74,6 +76,9 @@ func _ready() -> void:
 	_live_top = _layer(_over, &"live", BOLT, 14, hot.merged({"gather_time": GATHER}))
 	_burst = _layer(_over, &"glow", CRACK, 3, {})
 	_sparks = _layer(_over, &"spark", DEBRIS, 20, hot)
+	_all.assign([_glow, _cracks, _big_cracks, _trails, _crawl, _low, _live, _live_top, _runs, _shafts,
+		_stones, _bolts, _arcs, _big, _burst, _sparks, _pierce.front] + _behind.values())
+	_clear.assign([_big, _live_top, _behind[&"big"], _pierce.front])
 
 
 func _layer(parent: Node, kind: StringName, shader: Shader, cap: int, uniforms: Dictionary) -> GwStormLayer:
@@ -84,13 +89,11 @@ func _process(delta: float) -> void:
 	_now += delta
 	if process_mode == Node.PROCESS_MODE_ALWAYS and not get_tree().paused:
 		process_mode = Node.PROCESS_MODE_INHERIT
-	var layers := [_glow, _cracks, _big_cracks, _trails, _crawl, _low, _live, _live_top, _runs, _shafts,
-		_stones, _bolts, _arcs, _big, _burst, _sparks, _pierce.front]
-	for l: GwStormLayer in layers + _behind.values():
+	for l in _all:
 		l.tick(_now)
 	_pierce.tick(int(_now >= _pierce_at - GwPierce.NEAR), delta)
 	if Feedback.instance and is_instance_valid(Feedback.instance.player):  # 영웅을 덮지 않게 비치는 자리
-		for l: GwStormLayer in [_big, _live_top, _behind[&"big"], _pierce.front]:
+		for l in _clear:
 			if l.live() > 0:
 				(l.material as ShaderMaterial).set_shader_parameter("hero", Feedback.instance.player.global_position)
 

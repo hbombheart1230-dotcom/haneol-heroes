@@ -15,6 +15,8 @@ func _process(delta: float) -> void:
 		_hook()
 	if _t < 99.0:
 		_t += delta
+		if _walk == null or _t >= _walk.data.trail_life:
+			_t = 99.0  # 꼬리가 다 사라졌다: 이 틀에 한 번 지우고 그만 (예전엔 99초까지 빈 그림을 틀마다 다시 그렸다)
 		queue_redraw()
 
 

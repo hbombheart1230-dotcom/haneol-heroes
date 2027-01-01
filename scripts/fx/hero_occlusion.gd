@@ -86,9 +86,13 @@ func _layers(foes: Array, hero: AnimatedSprite2D, now: Array[Enemy]) -> void:
 			continue
 		if not owns_z(e):
 			continue  # 다른 기능이 올린 층: 그 기능이 0으로 되돌릴 때까지 손대지 않는다 (테두리도 없음 — 그 몸은 거인 위에 그려진다)
+		if not any:  # 거인이 없으면 늘 0 (layer_of): 적마다 등급·크기를 묻지 않는다
+			set_layer_z(e, 0)
+			continue
 		var threat := _threat(e)
-		var z := layer_of(any, is_giant(e, data), threat, data) if data else 0
-		if any and threat and not is_giant(e, data) and e.sprite != null and e.sprite.visible:
+		var giant := is_giant(e, data)
+		var z := layer_of(true, giant, threat, data)  # any면 data는 늘 있다
+		if threat and not giant and e.sprite != null and e.sprite.visible:
 			var g := _giant_in_front(e, giants)
 			if g:
 				z = 0

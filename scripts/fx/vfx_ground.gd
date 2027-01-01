@@ -31,6 +31,8 @@ func mark(d: SkillVfxData, pos: Vector2, level: int, size_k: float = 1.0) -> voi
 
 
 func _process(delta: float) -> void:
+	if _items.is_empty():
+		return  # 그릴 것도 지울 것도 없다 (마지막 자국이 사라진 틀은 아래에서 한 번 더 그려 지운다)
 	step(delta)
 	queue_redraw()
 

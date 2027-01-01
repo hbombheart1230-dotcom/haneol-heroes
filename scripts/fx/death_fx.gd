@@ -164,6 +164,7 @@ func _bit(kind: Bit, pos: Vector2, vel: Vector2, life: float, size: float, grav:
 		kind = Bit.BLOB
 	var i := _b_next
 	_b_next = (_b_next + 1) % _b_t.size()
+	_rest = false
 	_b_kind[i] = kind
 	_b_pos[i] = pos
 	_b_vel[i] = vel
@@ -181,6 +182,7 @@ func _bit(kind: Bit, pos: Vector2, vel: Vector2, life: float, size: float, grav:
 func _mark(pos: Vector2, tex: Texture2D, size: float, grow: float, slide: float, life: float, color: Color) -> void:
 	var i := _m_next
 	_m_next = (_m_next + 1) % _m_t.size()
+	_rest = false
 	_m_pos[i] = pos
 	_m_t[i] = 0.0
 	_m_life[i] = maxf(life, 0.01)
@@ -193,6 +195,8 @@ func _mark(pos: Vector2, tex: Texture2D, size: float, grow: float, slide: float,
 
 
 func _process(delta: float) -> void:
+	if _rest:
+		return  # 살아 있는 칸이 없다: 빈 칸을 틀마다 훑지 않는다 (_bit·_mark가 깨운다)
 	# 그릴 것이 없으면 다시 그리지 않는다 (비운 뒤 한 번만 지움, FxLayer와 같이) — 2026-12-03 한가한 틀 측정
 	var was := _shown
 	step(delta)
@@ -200,9 +204,11 @@ func _process(delta: float) -> void:
 	if _shown or was:
 		queue_redraw()
 		_light.queue_redraw()
+	_rest = not _shown
 
 
 var _shown := false
+var _rest := false
 
 
 ## 남은 조각·자국이 있나.
