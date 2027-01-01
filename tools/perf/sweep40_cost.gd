@@ -39,8 +39,37 @@ func _run() -> void:
 	GameSettings.save_settings()
 	print("[sweep40] save_settings (boss card end) %.2f ms" % (_us(3, func() -> void: GameSettings.save_settings()) / 1000.0))
 	SafeConfig.remove_all(GameSettings.settings_path)
+	_tells()
+	_copies()
 	await _fight()
 	quit()
+
+
+## 예고 채움: 그릴 때마다 하던 삼각분할, 충격파 고리 다시 만들기.
+func _tells() -> void:
+	var cone := TelegraphPaint._cone_pts(220.0, 0.7, TelegraphStyleData.default().seg_px)
+	print("[sweep40] cone fill triangulation, %d points: %.0f us each draw (two per tell)" % [cone.size(), _us(50, func() -> void: Geometry2D.triangulate_polygon(cone))])
+	var s := TelegraphStyleData.default()
+	var old := _us(10, func() -> void:
+		var pts := PackedVector2Array()
+		var cols := PackedColorArray()
+		var uvs := PackedVector2Array()
+		var idx := PackedInt32Array()
+		for r1: float in [380.0, 260.0]:
+			TelegraphRing._annulus(pts, cols, uvs, idx, 140.0, r1, 380.0, maxi(32, int(TAU * 380.0 * 0.8 / s.seg_px)), Color.WHITE, Vector2(s.ring_wobble, s.ring_feather), 1.0))
+	TelegraphRing._fill_mesh(140.0, 380.0, s, 0.1, 1.0)
+	var now := _us(10, func() -> void: TelegraphRing._fill_mesh(140.0, 380.0, s, 0.5, 1.0))
+	print("[sweep40] ring fill old %.0f us, new %.0f us each draw" % [old, now])
+
+
+## 정예 하나가 나올 때 만들고 버리던 난이도 사본.
+func _copies() -> void:
+	var curve := DifficultyCurve.new()
+	for id: String in ["myeongnyang_kurushima", "waegun_commander"]:
+		var path := "res://data/enemies/%s.tres" % id
+		if ResourceLoader.exists(path):
+			var d := load(path) as EnemyData
+			print("[sweep40] thrown-away copy of %s: %.2f ms" % [id, _us(5, func() -> void: curve.scaled(d, 1)) / 1000.0])
 
 
 func _sheets(id: String) -> void:
