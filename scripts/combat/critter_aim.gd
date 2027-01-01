@@ -21,11 +21,12 @@ static func pick(c: SummonCritter) -> Enemy:
 		var troops := foes.filter(func(e: Enemy) -> bool: return CritterPile.rank(e) == 0 and CritterForms.open(e) and StrongestFoe.seen(e))
 		if not troops.is_empty():
 			foes = troops
+	var seats := {}  # 대장급에 앉은 벌레 수 (이 함수가 끝날 때까지 아무 벌레도 목표를 바꾸지 않는다)
 	var top_tier: Enemy = null  # shy: 다른 적이 하나도 없을 때만
 	for en in foes:
 		if en.health.is_alive():
 			var d := en.global_position.distance_to(c.global_position)
-			if CritterBossRules.seated_out(c, en):
+			if CritterBossRules.seated_out(c, en, seats):
 				continue
 			if c.shy and CritterSwat.is_boss_tier(en):
 				top_tier = en
@@ -43,7 +44,8 @@ static func pick(c: SummonCritter) -> Enemy:
 		var focus_pick: Enemy = null
 		for en in foes:
 			var rk := CritterPile.rank(en)
-			if en.health.is_alive() and rk >= 1 and not CritterBossRules.seated_out(c, en) and (rk > top or (rk == top and en.global_position.distance_to(c.global_position) < focus_pick.global_position.distance_to(c.global_position))):
+			if en.health.is_alive() and rk >= 1 and (rk > top or (rk == top and en.global_position.distance_to(c.global_position) < focus_pick.global_position.distance_to(c.global_position))) \
+					and not CritterBossRules.seated_out(c, en, seats):
 				top = rk
 				focus_pick = en
 		if focus_pick != null:

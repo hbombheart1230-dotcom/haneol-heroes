@@ -4,12 +4,17 @@ extends RefCounted
 
 
 ## 이 대장급에 자리가 없는지 (seat_max): 이미 앉은 벌레는 그대로.
-static func seated_out(c: SummonCritter, en: Enemy) -> bool:
+## seats = 한 번 고르는 동안 같이 쓰는 셈판 (적 → 앉은 수): 비어 있으면 벌레 무리를 한 번만 훑어 채운다 (적마다 다시 세지 않게).
+static func seated_out(c: SummonCritter, en: Enemy, seats: Dictionary = {}) -> bool:
 	if c.seat_max <= 0 or en == c.target or not CritterSwat.is_boss_tier(en):
 		return false
-	return c.get_tree().get_nodes_in_group(CritterSkill.GROUP).filter(func(n: Node) -> bool:
-		var o := n as SummonCritter
-		return o != null and o != c and o.owner_node == c.owner_node and not o.is_queued_for_deletion() and is_instance_valid(o.target) and o.target == en).size() >= c.seat_max
+	if seats.is_empty():
+		seats[&"counted"] = true
+		for n in c.get_tree().get_nodes_in_group(CritterSkill.GROUP):
+			var o := n as SummonCritter
+			if o != null and o != c and o.owner_node == c.owner_node and not o.is_queued_for_deletion() and is_instance_valid(o.target):
+				seats[o.target] = int(seats.get(o.target, 0)) + 1
+	return int(seats.get(en, 0)) >= c.seat_max
 
 
 ## 우두머리급이 몸에서 떨쳐 냄 (BossShake, CritterSwat 털기). 모으기가 켜져 센 적에 몰렸던 벌레는 죽지 않고 흩어져 남은 입을 둘레 졸병에게 쓴다
