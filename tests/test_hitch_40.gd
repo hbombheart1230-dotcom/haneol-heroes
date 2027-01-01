@@ -170,3 +170,20 @@ func test_log_counts_hero_view_resizes() -> void:
 	assert_int(FrameLogTally.ago_ms(FrameLogTally.view_at_us)).is_greater_equal(0)
 	FrameLogTally.reset()
 	assert_int(FrameLogTally.view_n).is_equal(0)
+
+
+## 물리 틱이 끝나 다음 일이 시작될 때까지가 엔진 몫으로 쌓이고, 틀 끝에 비운다.
+func test_log_splits_the_physics_engine_share() -> void:
+	var x := FrameLogExtra.new(null)
+	x.server(false)
+	assert_int(x.srv_us).is_equal(0)  # 시작이 없으면 세지 않는다
+	x.server(true)
+	OS.delay_usec(2000)
+	x.server(false)
+	var one := x.srv_us
+	assert_int(one).is_greater_equal(2000)
+	OS.delay_usec(2000)
+	x.server(false)
+	assert_int(x.srv_us).is_equal(one)
+	x.reset()
+	assert_int(x.srv_us).is_equal(0)

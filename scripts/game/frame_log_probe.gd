@@ -19,11 +19,14 @@ func _ready() -> void:
 
 func _process(_d: float) -> void:
 	if kind == Kind.BEGIN:
+		extra.server(false)
 		extra.frame_begin_us = Time.get_ticks_usec()
 
 
 func _physics_process(_d: float) -> void:
 	if kind == Kind.BEGIN:
+		extra.server(false)
 		extra.tick_begin_us = Time.get_ticks_usec()
 	elif extra.tick_begin_us > 0:
 		extra.phys_us += Time.get_ticks_usec() - extra.tick_begin_us
+		extra.server(true)
