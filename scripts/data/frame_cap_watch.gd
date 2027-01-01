@@ -18,7 +18,9 @@ func _process(_delta: float) -> void:
 	var now := Time.get_ticks_msec()
 	if now >= _next:
 		_next = now + FrameCap.data().watch_ms
+		var us := Time.get_ticks_usec()
 		FrameCap.apply()
+		FrameLogTally.java(us)
 
 
 func _notification(what: int) -> void:

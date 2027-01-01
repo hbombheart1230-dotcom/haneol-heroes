@@ -39,7 +39,10 @@ func _process(_delta: float) -> void:
 	if now < _next:
 		return
 	_next = now + CHECK_MS
-	on_focus(bool(_activity.hasWindowFocus()))
+	var us := Time.get_ticks_usec()
+	var has := bool(_activity.hasWindowFocus())
+	FrameLogTally.java(us)
+	on_focus(has)
 
 
 ## 지금 창에 초점이 있나를 봤다 (시험에서 바로 부른다).

@@ -44,7 +44,10 @@ func _process(_delta: float) -> void:
 	if now < _next:
 		return
 	_next = now + CHECK_MS
-	on_types(_types())
+	var us := Time.get_ticks_usec()
+	var types := _types()
+	FrameLogTally.java(us)
+	on_types(types)
 
 
 ## 지금 소리 나가는 곳들을 봤다 (시험에서 바로 부른다).

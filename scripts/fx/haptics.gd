@@ -13,8 +13,10 @@ static func pulse(ms: int = 30, amplitude: float = 0.5) -> bool:
 		return false
 	last = [ms, amplitude]
 	FrameLogTally.vib()
+	var us := Time.get_ticks_usec()
 	if not AndroidVibrator.pulse(ms, amplitude):  # 미디어(게임) 쓰임 — 터치 진동 설정에 막히지 않게
 		Input.vibrate_handheld(ms, clampf(amplitude, 0.0, 1.0))
+	FrameLogTally.java(us)
 	return true
 
 
@@ -25,7 +27,10 @@ static func wave(steps: Array) -> bool:
 		return false
 	last = [int(steps[0][1]), float(steps[0][2])]
 	FrameLogTally.vib()
-	if AndroidVibrator.wave(steps):
+	var us := Time.get_ticks_usec()
+	var sent := AndroidVibrator.wave(steps)
+	FrameLogTally.java(us)
+	if sent:
 		return true
 	pulse(int(steps[0][1]), float(steps[0][2]))
 	var tree := Engine.get_main_loop() as SceneTree

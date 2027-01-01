@@ -87,7 +87,10 @@ func setup(d: Live3DHeroData, durations: Dictionary, model: Node3D = null) -> vo
 ## 늘 넓은 칸(data.room)보다 좁아지지 않는다.
 func widen(k: float) -> void:
 	k = maxf(k, data.room)
-	viewport.size = Vector2i(roundi(data.frame * data.render_scale * k), roundi(data.frame * data.render_scale * k))
+	var px := Vector2i.ONE * roundi(data.frame * data.render_scale * k)
+	if viewport.size != px:
+		viewport.size = px
+		FrameLogTally.view()
 	_cam.size = data.ortho_size * k
 
 

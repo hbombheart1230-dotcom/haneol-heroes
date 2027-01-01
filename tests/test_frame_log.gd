@@ -211,7 +211,7 @@ func test_sum_line_ends_with_the_kill_fx_average() -> void:
 
 
 func test_new_slow_columns_come_last_in_this_order() -> void:
-	assert_str(FrameLogExtra.COLUMNS).ends_with(",hand,hand_ids,first_pics,vib_ago_ms,vib_n,snd_n,hz")
+	assert_str(FrameLogExtra.COLUMNS).ends_with(",hand,hand_ids,first_pics,vib_ago_ms,vib_n,snd_n,hz,view_ago_ms,view_n,java_ms")
 	assert_str(FrameLogBook.SLOW_COLUMNS).ends_with(FrameLogExtra.COLUMNS)
 
 

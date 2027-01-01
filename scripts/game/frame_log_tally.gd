@@ -7,6 +7,10 @@ extends RefCounted
 static var vib_at_us := 0
 static var vib_n := 0
 static var snd_n := 0
+## 3D 그림 화면(SubViewport) 크기를 바꾼 횟수와 마지막 때, 안드로이드에 물은 부름 가운데 이 틀에 가장 길었던 것 (마이크로초) — 40 폴드 멈칫.
+static var view_at_us := 0
+static var view_n := 0
+static var java_us := 0
 ## 이번 1초 구간 합 (FrameLog가 1초마다 base 줄로 내고 비운다).
 static var sec_vib := 0
 static var sec_snd := 0
@@ -23,11 +27,25 @@ static func snd() -> void:
 	sec_snd += 1
 
 
+static func view() -> void:
+	view_at_us = Time.get_ticks_usec()
+	view_n += 1
+
+
+## 안드로이드 부름 하나가 끝났다 (from_us = 부르기 바로 앞 시각).
+static func java(from_us: int) -> void:
+	java_us = maxi(java_us, Time.get_ticks_usec() - from_us)
+
+
 ## 마지막 진동에서 지난 ms (5초 넘었거나 없으면 -1).
 static func vib_ago_ms() -> int:
-	if vib_at_us == 0:
+	return ago_ms(vib_at_us)
+
+
+static func ago_ms(at_us: int) -> int:
+	if at_us == 0:
 		return -1
-	var d := (Time.get_ticks_usec() - vib_at_us) / 1000
+	var d := (Time.get_ticks_usec() - at_us) / 1000
 	return d if d <= 5000 else -1
 
 
@@ -50,6 +68,9 @@ static func reset() -> void:
 	vib_at_us = 0
 	vib_n = 0
 	snd_n = 0
+	view_at_us = 0
+	view_n = 0
+	java_us = 0
 	sec_vib = 0
 	sec_snd = 0
 	_hz_at_ms = -HZ_EVERY_MS
