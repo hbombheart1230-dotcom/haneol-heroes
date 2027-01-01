@@ -134,9 +134,7 @@ func _process(delta: float) -> void:
 		hold_attacks()
 	if progress() >= 1.0:
 		_mark_all()
-		_start_ms = -1
-		if apply_effects:  # 본 기록 (시험은 설정 파일을 건드리지 않는다)
-			GameSettings.save_settings()
+		_start_ms = -1  # 본 기록은 다음 저장 때 (판 끝·메뉴) 함께: 시간이 막 제 속도로 돌아온 틀에 저장 파일을 쓰지 않는다 (HintRule과 같은 규칙)
 	queue_redraw()
 
 
