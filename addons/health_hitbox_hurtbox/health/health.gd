@@ -149,7 +149,8 @@ func apply_modified_action(action: HealthModifiedAction) -> void:
 		Affect.HEAL:
 			_heal(mod_ac)
 		_:
-			_log("%s affect unimplemented" % Health.Affect.find_key(affect))
+			if verbose_debug:
+				_log("%s affect unimplemented" % Health.Affect.find_key(affect))
 
 
 ## Apply the specified amount of damage if damageable and not dead.
@@ -171,53 +172,62 @@ func heal(amount: int, incrementer: int = 0, multiplier: float = 1.0, type: Heal
 ## Apply the specified amount of damage if damageable and not dead.
 func _damage(mod_ac: HealthModifiedAction) -> void:
 	if not damageable:
-		_log("%s cannot be damaged" % entity)
+		if verbose_debug:
+			_log("%s cannot be damaged" % entity)
 		not_damageable.emit(entity)
 		return
 	
 	if is_dead():
-		_log("%s is already dead" % entity)
+		if verbose_debug:
+			_log("%s is already dead" % entity)
 		already_dead.emit(entity)
 		return
 	
 	var applied := clampi(roundi((mod_ac.amount + mod_ac.incrementer) * mod_ac.multiplier), 0, current)
 	if applied == current and not killable:
-		_log("%s is not killable" % entity)
+		if verbose_debug:
+			_log("%s is not killable" % entity)
 		not_killable.emit(entity)
 		return
 
 	var is_first_hit := is_full() and applied > 0
 	current -= applied
-	_log(
-		"%s affect=%s type=%s amount=%d incrementer=%d multiplier=%0.4f applied=%d current=%d"
-		% [entity, Affect.find_key(mod_ac.affect), HealthActionType.Enum.find_key(mod_ac.type), mod_ac.amount, mod_ac.incrementer, mod_ac.multiplier, applied, current]
-	)
+	if verbose_debug:
+		_log(
+			"%s affect=%s type=%s amount=%d incrementer=%d multiplier=%0.4f applied=%d current=%d"
+			% [entity, Affect.find_key(mod_ac.affect), HealthActionType.Enum.find_key(mod_ac.type), mod_ac.amount, mod_ac.incrementer, mod_ac.multiplier, applied, current]
+		)
 	damaged.emit(entity, mod_ac.type, mod_ac.amount, mod_ac.incrementer, mod_ac.multiplier, applied)
 	action_applied.emit(mod_ac, applied)
 	
 	if is_first_hit:
-		_log("%s first hit" % entity)
+		if verbose_debug:
+			_log("%s first hit" % entity)
 		first_hit.emit(entity)
 	
 	if is_dead():
-		_log("%s died" % entity)
+		if verbose_debug:
+			_log("%s died" % entity)
 		died.emit(entity)
 
 
 ## apply the specified amount of healing if healable, not full, or dead and revivable.
 func _heal(mod_ac: HealthModifiedAction) -> void:
 	if not healable:
-		_log("%s is not healable" % entity)
+		if verbose_debug:
+			_log("%s is not healable" % entity)
 		not_healable.emit(entity)
 		return
 	
 	if is_full():
-		_log("%s already has full health" % entity)
+		if verbose_debug:
+			_log("%s already has full health" % entity)
 		already_full.emit(entity)
 		return
 	
 	if is_dead() and not revivable:
-		_log("%s cannot be revived" % entity)
+		if verbose_debug:
+			_log("%s cannot be revived" % entity)
 		not_revivable.emit(entity)
 		return
 	
@@ -225,27 +235,31 @@ func _heal(mod_ac: HealthModifiedAction) -> void:
 	
 	var applied := clampi(roundi((mod_ac.amount + mod_ac.incrementer) * mod_ac.multiplier), 0, max - current)
 	current += applied
-	_log(
-		"%s affect=%s type=%s amount=%d incrementer=%d multiplier=%0.4f applied=%d current=%d"
-		% [entity, Affect.find_key(mod_ac.affect), HealthActionType.Enum.find_key(mod_ac.type), mod_ac.amount, mod_ac.incrementer, mod_ac.multiplier, applied, current]
-	)
+	if verbose_debug:
+		_log(
+			"%s affect=%s type=%s amount=%d incrementer=%d multiplier=%0.4f applied=%d current=%d"
+			% [entity, Affect.find_key(mod_ac.affect), HealthActionType.Enum.find_key(mod_ac.type), mod_ac.amount, mod_ac.incrementer, mod_ac.multiplier, applied, current]
+		)
 	healed.emit(entity, mod_ac.type, mod_ac.amount, mod_ac.incrementer, mod_ac.multiplier, applied)
 	action_applied.emit(mod_ac, applied)
 	
 	if current == max and applied > 0:
-		_log("%s has full health" % entity)
+		if verbose_debug:
+			_log("%s has full health" % entity)
 		full.emit(entity)
 	
 	if notify_revived:
-		_log("%s revived" % entity)
+		if verbose_debug:
+			_log("%s revived" % entity)
 		revived.emit(entity)
 
 
 func _get_modifier(type: HealthActionType.Enum) -> HealthModifier:
-	return modifiers.get(type, HealthModifier.new())
+	var m: HealthModifier = modifiers.get(type)  # [HH patch] 있는 것을 꺼낼 때마다 기본값을 새로 만들지 않게
+	return m if m else HealthModifier.new()
 
 
-## [HH patch] verbose_debug가 켜져 있을 때만 로그를 출력한다 (원본 v5.0.4는 항상 출력).
+## [HH patch] verbose_debug가 켜져 있을 때만 로그를 출력한다 (원본 v5.0.4는 항상 출력). 부르는 쪽도 켜져 있을 때만 글을 만든다 (맞을 때마다 안 찍을 글을 만들지 않게).
 ## 상위 버전(main)에 같은 이름의 옵션이 있어 업그레이드 시 충돌 없이 대체된다.
 @export var verbose_debug: bool = false
 
