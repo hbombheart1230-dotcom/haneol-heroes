@@ -284,10 +284,10 @@ func _physics_process(delta: float) -> void:
 	var hopped := false
 	if brain:
 		brain.tick_sweep(delta)
-		var hop_to := Vector2.ZERO  # 뛰는 꼴만 방향을 셈 (대형 자리 셈이 무거움, tick_hop은 다른 꼴이면 보지 않음)
-		if brain.style() == EnemyBehaviourData.Style.HOP:
-			hop_to = formation.hop_dir(self) if formation else EnemySteer.hop_dir(self)
-		var hop := brain.tick_hop(delta, hop_to, busy or PocketGuard.must_come(self))  # 쏘는 벌레가 화면 밖이면 옆으로 뛰지 않고 걸어 들어옴
+		var hop := Vector2.ZERO
+		if brain.style() == EnemyBehaviourData.Style.HOP:  # 뛰는 꼴만 셈 (대형 자리·화면 셈이 무거움, 다른 꼴이면 tick_hop은 늘 ZERO)
+			hop = brain.tick_hop(delta, formation.hop_dir(self) if formation else EnemySteer.hop_dir(self),
+				busy or PocketGuard.must_come(self))  # 쏘는 벌레가 화면 밖이면 옆으로 뛰지 않고 걸어 들어옴
 		if hop != Vector2.ZERO:
 			chase = hop
 			hopped = true

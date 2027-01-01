@@ -61,9 +61,10 @@ static func adjust(e: Enemy, chase: Vector2) -> Vector2:
 			continue  # 무리의 자리로 가는 중 (GruntSquads)
 		match t.kind:
 			EnemyTraitData.Kind.SCATTER:
-				var to := e.target.global_position - e.global_position
-				var side := 1.0 if e._seed_id() % 2 == 0 else -1.0
-				out = scatter_dir(out, to.normalized(), to.length(), _finisher_cue(e.target), t, side)
+				if _finisher_cue(e.target):  # 고리가 없으면 scatter_dir은 그대로 돌려준다: 셈하지 않는다
+					var to := e.target.global_position - e.global_position
+					var side := 1.0 if e._seed_id() % 2 == 0 else -1.0
+					out = scatter_dir(out, to.normalized(), to.length(), true, t, side)
 			EnemyTraitData.Kind.FLANK:
 				var to2 := e.target.global_position - e.global_position
 				out = flank_dir(out, to2.length(), t, 1.0 if e._seed_id() % 2 == 0 else -1.0)
@@ -125,9 +126,9 @@ static func _aiming_ally(e: Enemy, t: EnemyTraitData) -> Enemy:
 	var best_d := t.ally_radius
 	for n in e.get_tree().get_nodes_in_group(Enemy.GROUP):
 		var o := n as Enemy
-		if o == null or o == e or o.data == null or o.health.is_dead() or o.attack == null:
+		if o == null or o == e or o.attack == null or o.attack.state != EnemyAttack.State.WINDUP:  # 겨누는 적은 몇 안 된다: 가장 싼 것부터
 			continue
-		if not t.ally_ids.has(String(o.data.id)) or o.attack.state != EnemyAttack.State.WINDUP:
+		if o.data == null or o.health.is_dead() or not t.ally_ids.has(String(o.data.id)):
 			continue
 		var d := o.global_position.distance_to(e.global_position)
 		if d < best_d:

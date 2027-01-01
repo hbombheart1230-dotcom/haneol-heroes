@@ -249,9 +249,10 @@ static func pose(e: Enemy, shake_px: float) -> void:
 	if e.launch and e.is_stunned():
 		e.launch.drop_lift()  # 끌려 뜬 채 기절하지 않게 (Codex b61bcce3)
 	var r := e.reaction
+	var fallen := r != null and r.is_down()  # 선 몸은 넘어짐 칸을 묻지 않는다 (FallPose·ShieldPose는 넘어졌을 때만 값이 있다)
 	var belly := BossFlingView.body(e) if e.has_meta(BossFlingView.BODY) else []  # 오이당 배 튕기기: 꾹꾹 눌렸다 들이받음 (27) — 제 웅크림·내딛기 대신
 	var bm: Array = [belly[0], belly[1], 0.0] if not belly.is_empty() else BossMotion.pose(e)  # 우두머리급 예고 웅크림·침 내딛기 (그림만)
-	var sq: Vector2 = (r.squash_mult() if r else Vector2.ONE) * (bm[0] as Vector2) * CommanderMoves.tell_squash(e) * JumpLook.squash(e) * FlyLand.squash(e) * FallPose.squash(e)  # 적장 행동 티 (몸 낮춤)
+	var sq: Vector2 = (r.squash_mult() if r else Vector2.ONE) * (bm[0] as Vector2) * CommanderMoves.tell_squash(e) * JumpLook.squash(e) * FlyLand.squash(e) * (FallPose.squash(e) if fallen else Vector2.ONE)  # 적장 행동 티 (몸 낮춤)
 	var size := Vector2.ONE * base_scale(e) * sq
 	var gp := GallopRun.lift(e)  # 졸병 기마: 다리 박자에 뜸
 	var rp := EnemyMotion.recover_pose(e)  # 밀린 뒤 다시 서기
@@ -264,8 +265,8 @@ static func pose(e: Enemy, shake_px: float) -> void:
 	var turn: float = (r.tilt() if r else 0.0) + EnemyHitLean.apply(e) + float(bm[2]) + float(rp[1]) + float(gt[1])
 	if r and ((e.launch and e.launch.active()) or AirJuggle.flying(e)) and not e.data.sprite_sheet.has_anim("fly"):  # 날아가는 동작이 없으면 그림을 돌린다 (launch_spin_deg)
 		turn += r.launch_spin(_fly_progress(e), e.launch.dir().x if e.launch.active() else e.last_hit_dir().x)
-	var kneels := not ShieldPose.fall(e).is_empty()  # 무릎 꿇는 방패병: 띄우지 않는다
-	if not FallPose.of(e).is_empty():  # 제 칸으로 넘어진다: 돌리지 않는다
+	var kneels := fallen and not ShieldPose.fall(e).is_empty()  # 무릎 꿇는 방패병: 띄우지 않는다
+	if fallen and not FallPose.of(e).is_empty():  # 제 칸으로 넘어진다: 돌리지 않는다
 		turn = 0.0
 	elif r and r.is_down() and not e.data.sprite_sheet.has_anim("down"):
 		turn = r.down_tilt(Feedback.feel_data().impact_data().down_tilt_deg)

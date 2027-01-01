@@ -49,4 +49,7 @@ static func clamp_point(poly: PackedVector2Array, p: Vector2) -> Vector2:
 static func keep_enemy(e: Node2D) -> void:
 	var sp := e.get_parent() as EnemySpawner
 	if sp and sp.walk_area.size() >= 3:
-		e.global_position = clamp_point(sp.walk_area, e.global_position)
+		var at := e.global_position
+		var to := clamp_point(sp.walk_area, at)
+		if to != at:  # 안이면 같은 자리를 다시 쓰지 않는다 (쓰면 아이 마디까지 자리 셈이 다시 돈다)
+			e.global_position = to

@@ -54,14 +54,16 @@ static func touching(p: Vector2, r: float, shooter: Enemy, d: FriendlyFireData, 
 		var en := e as Enemy
 		if en == null or en == shooter or en.health == null or not en.health.is_alive():
 			continue
+		var reach := r + en.body_radius * en.size_mult * d.body_scale
+		if p.distance_squared_to(en.global_position) > reach * reach:  # 먼 적이 거의 다: 거리부터 본다
+			continue
 		if not d.hit_bosses and en.data and en.data.is_boss:
 			continue
 		if d.skip_same_formation and shooter and shooter.formation and en.formation == shooter.formation:
 			continue
 		if ShieldScreen.mates(shooter, en):
 			continue
-		var reach := r + en.body_radius * en.size_mult * d.body_scale
-		if p.distance_squared_to(en.global_position) <= reach * reach and not EnemyLeap.is_hidden(en):
+		if not EnemyLeap.is_hidden(en):
 			return en
 	return null
 
