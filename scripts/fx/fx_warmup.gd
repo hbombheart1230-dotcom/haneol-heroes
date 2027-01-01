@@ -121,6 +121,8 @@ static func roots(hero: HeroData, stage: StageTheme) -> Array:
 ## 전역 클래스 스크립트의 const PATH(또는 …_PATH) 가운데 .tres·.res를 가리키는 것: 처음 쓸 때 load()하는 설정 자원들.
 ## (스크립트는 이미 읽혀 있고 상수 사전만 본다. 새 설정을 const PATH로 두면 자동으로 들어온다.)
 static func lazy_paths() -> PackedStringArray:
+	if not _lazy.is_empty():
+		return _lazy  # 스크립트 상수는 실행 중에 안 바뀐다: 판마다 클래스 천여 개를 다시 훑지 않는다
 	var out := PackedStringArray()
 	for c in ProjectSettings.get_global_class_list():
 		if not String(c["path"]).begins_with("res://scripts/"):  # 애드온·도구 스크립트를 새로 컴파일하지 않게 (내보낼 때 빠지는 것도)
@@ -133,7 +135,11 @@ static func lazy_paths() -> PackedStringArray:
 			var v: Variant = consts[k]
 			if v is String and (k == "PATH" or String(k).ends_with("_PATH")) and (v as String).begins_with("res://") 					and ((v as String).ends_with(".tres") or (v as String).ends_with(".res")) and ResourceLoader.exists(v) and not out.has(v):
 				out.append(v)
+	_lazy = out
 	return out
+
+
+static var _lazy := PackedStringArray()
 
 
 ## 자원 그래프를 따라가며 모은다: textures (Texture2D), vfx (SkillVfxData), sheets ([시트, 칸 수(Vector2i), 장 수]),
@@ -183,6 +189,8 @@ static func _walk(v: Variant, found: Dictionary, seen: Dictionary, depth: int) -
 		found["intros"].append(r)
 	if r is SkillVfxData:
 		found["vfx"].append(r)
+	if r is ShotLookData and (r as ShotLookData).art == null:  # 조총 납탄: 첫 발 때 점마다 칠하던 그림을 지금 (한 번 만들어 자원이 갖고 있다)
+		found["textures"].append((r as ShotLookData).texture())
 	if r is SnowSlideData and not found["flow"].has(SnowBalls.SHADER):  # 갈다합 필살의 눈 (30)
 		found["flow"].append_array([SnowBalls.SHADER, SnowBalls.MASS])
 	if r is StrikeFieldData and not found["flow"].has((r as StrikeFieldData).shader()):  # 위험한 곳을 채우는 필살 (33): 표시만 — 그물째 StrikeField.warm이 데운다

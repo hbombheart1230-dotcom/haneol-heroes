@@ -13,7 +13,8 @@ static var probe: Callable
 ## Feedback._ready: 합성 소리, 목소리 수만큼 재생기 (일시정지 중에도), 음악 재생기 (트리 루트에 하나).
 static func setup(f: Feedback) -> void:
 	for kind in SfxSynth.DURATIONS.keys():
-		f._sounds[kind] = SfxSynth.make(kind)
+		if f.bank == null or not f.bank.has(kind):  # 소리 묶음에 있으면 play가 늘 그것을 낸다: 판마다 안 들릴 소리를 점마다 셈하지 않는다
+			f._sounds[kind] = SfxSynth.make(kind)
 	f._voices = SfxVoices.new(f.sfx_voices)
 	f._playing.resize(f.sfx_voices)
 	for i in f.sfx_voices:

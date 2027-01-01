@@ -253,12 +253,12 @@ static func warm_texts() -> Array:
 		out.append([UiStyle.TITLE_FONT, "0123456789", px, 0])
 	for px in _stepped(48, 1.25):
 		out.append([UiStyle.TITLE_FONT, "경지 오름", px, 7])
-	out.append([UiStyle.BODY_FONT, "패 +1 · 다음 숨 고르기에서 고른다", 22, 4])
+	out.append([UiStyle.BODY_FONT, "패 +1 · 다음 숨 고르기에서 고른다", UiStyle.BODY_PX, 4])  # 그리는 곳과 같은 상수로 (12-29 읽기 크기를 키운 뒤 예열만 옛 크기 22·20·16에 남아 있었다)
 	var pops := " ".join(PackedStringArray(LABELS.values())) + " +0123456789"
-	out.append([UiStyle.BODY_FONT, pops, 22, 4])  # 행동 점수 ("연타 +3")
-	out.append([UiStyle.BODY_FONT, "처치 0123456789", 20, 4])
+	out.append([UiStyle.BODY_FONT, pops, UiStyle.NOTE_PX, 4])  # 행동 점수 ("연타 +3")
+	out.append([UiStyle.BODY_FONT, "처치 0123456789", UiStyle.NOTE_PX, 4])
 	out.append([UiStyle.TITLE_FONT, "× 0123456789", 24, 5])  # 패 수
-	out.append([UiStyle.BODY_FONT, "0123456789", 16, 3])  # 체력 수
+	out.append([UiStyle.BODY_FONT, "0123456789", UiStyle.NOTE_PX, 5])  # 체력 수
 	var guard := GuardStrokeData.get_default()
 	out.append([UiStyle.TITLE_FONT, Loc.t(guard.word), guard.word_px, guard.word_rim])  # 막은 순간 (GuardStroke)
 	return out

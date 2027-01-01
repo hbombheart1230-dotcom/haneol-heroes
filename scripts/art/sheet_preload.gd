@@ -11,7 +11,10 @@ static var _live: Array[SpriteSheetSet] = []
 
 ## st에서 닿는 시트를 모두 미리 읽고, 지난 전장에만 있던 시트의 그림은 놓는다. 읽은 시트 수.
 static func stage(st: StageTheme) -> int:
-	return _swap(collect(st, true) if st else ([] as Array[SpriteSheetSet]))
+	var n := _swap(collect(st, true) if st else ([] as Array[SpriteSheetSet]))
+	for s in _live:
+		s.shared_sprite_frames()  # 칸 묶음(시트마다 300칸 안팎)도 지금: 그 적이 싸움 중 처음 나오는 틀에 만들던 것
+	return n
 
 
 ## 전장은 그대로 두고 적만 바뀔 때 (적장 사냥의 다음 싸움): 이 적들의 시트만 쥐고 지난 싸움 것은 놓는다. 읽은 시트 수.
