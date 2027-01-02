@@ -1,7 +1,8 @@
 class_name YiStormShare
 extends RefCounted
 ## 칼바람 한 번의 잔 칼이 누구에게 닿고 얼마를 주나. 환영검기는 초승달이 닿는 때가 예전 박자와 달라, 칼마다 같은 몫이면 먼 적과 비스듬한 적이 덜 맞는다 (400px에서 -28%).
-## 그래서 적이 처음 맞는 칼에 그 자리가 예전 박자로 맞았을 만큼을 정하고, 그 자리에 닿을 칼들에 고르게 나눈다. 환영검기가 없으면 칼마다 small 그대로.
+## 그래서 예전 박자의 칼을 그림 없이 함께 돌려, 그 칼이 닿은 만큼만 빚으로 적고 새 줄이 닿을 때 갚는다. 적이 움직여도 예전 칼 하나를 두 번 받지 않고,
+## 한 번에 들어가는 크기도 예전 칼 그대로라 갑옷·표식의 반올림이 달라지지 않는다. 환영검기가 없으면 칼마다 한 번.
 ## 줄이 덮은 띠는 시전마다 줄마다 한 번만 만든다 (적마다·칼마다 다시 만들지 않게).
 
 var s: BladeStormSkill
@@ -12,7 +13,7 @@ var charge: float
 var _hulls: Array[PackedVector2Array] = []  ## 줄 j까지 그어진 띠
 var _row_at := PackedInt32Array()  ## 칼 k 때 그어진 마지막 줄 (없으면 -1)
 var _old: YiStormShare  ## 환영검기를 뺀 같은 칼바람 (처음 물을 때 한 번만)
-var _seen := {}  ## 적 번호 → [칼 k까지 앞서 닿는 칼 수(k마다), 닿는 칼 수, 예전 박자로 맞는 잔 칼 수]
+var _owed := {}  ## 적 번호 → 아직 안 갚은 예전 칼 수
 
 
 func _init(p_s: BladeStormSkill, at: Vector2, d: Vector2, c: float, cuts: int, sec: float) -> void:
@@ -46,48 +47,46 @@ func _hull(j: int) -> PackedVector2Array:
 	return _hulls[j]
 
 
-## 이 적이 잔 칼 k번째에 받는 피해 (small = 예전 칼 하나의 피해). 늦게 걸어 들어온 적은 놓친 칼의 몫을 잃는다.
-func part(en: Enemy, small: int, k: int) -> int:
+## 잔 칼 k번째: 예전 박자로 이때쯤 지나간 칼이 이 적에게 닿았으면 (지금 자리로) 그만큼 빚으로 적는다. 닿는 끝 안의 적마다 칼마다 부른다.
+func owe(en: Enemy, k: int) -> void:
 	if YiStormBurst.of(s) == null:
-		return small
-	var id := en.get_instance_id()
-	if not _seen.has(id):
-		_seen[id] = _plan(en)
-	var plan: Array = _seen[id]
-	var all := maxi(plan[1], 1)
-	return YiStormBurst.part(small, plan[2], mini(plan[0][k], all - 1), all + 1)
-
-
-## 막타가 함께 갚는 몫: 예전 박자의 줄은 스쳤지만 환영검기의 줄은 한 번도 안 닿는 먼 끝자리.
-func missed(en: Enemy, small: int) -> int:
-	if YiStormBurst.of(s) == null or _seen.has(en.get_instance_id()):
-		return 0
-	var plan := _plan(en)
-	return small * int(plan[2]) if plan[1] == 0 else 0
-
-
-func _plan(en: Enemy) -> Array:
+		return
 	if _old == null:
 		var was := s.duplicate() as BladeStormSkill
 		was.look = s.look.duplicate() as BladeStormLook
 		was.look.burst = null
 		_old = YiStormShare.new(was, center, dir, charge, was.cut_count(charge), YiFinalWave.hit_total(was, was.cut_total(charge)))
-	var before := PackedInt32Array()
-	var sum := 0
-	for on in cuts_on(en):
-		before.append(sum)
-		sum += int(on)
-	return [before, sum, _old.cuts_on(en).count(true)]
+	var id := en.get_instance_id()
+	for j in range(old_at(k, n - 1, _old.n - 1), old_at(k + 1, n - 1, _old.n - 1)):
+		if _old.reaches(en, j):
+			_owed[id] = int(_owed.get(id, 0)) + 1
 
 
-## 지금 자리에 그대로 서 있는 적에게 잔 칼 0 ~ n - 2가 닿는지 (줄마다 한 번만 견준다).
-func cuts_on(en: Enemy) -> Array:
+## 순수: 잔 칼 k번째(모두 now개)가 맡는 예전 칼의 시작 번호 (모두 was개를 고르게, 첫 칼은 첫 칼이 맡는다).
+static func old_at(k: int, now: int, was: int) -> int:
+	return (k * was + now - 1) / now
+
+
+## 새 줄이 닿았다: 밀린 빚을 모두 갚는다 (환영검기가 없으면 늘 한 번). 대장·중장은 예전처럼 칼마다 따로 쳐 갑옷에서 깎이는 셈이 그대로이고, 졸병은 한 숫자로 모은다.
+func pay(ctx: SkillContext, en: Enemy, small: int, stop: bool) -> bool:
+	var id := en.get_instance_id()
+	var owed := int(_owed.get(id, 0)) if YiStormBurst.of(s) else 1
+	_owed.erase(id)
+	var apart := owed if CritterSwat.is_boss_tier(en) else mini(owed, 1)
+	var ok := false
+	for i in apart:
+		if ctx.hit(en, small * owed / apart, stop and i == 0, HitReaction.Power.LIGHT):
+			ok = true
+	return ok
+
+
+## 막타 바로 앞: 새 줄이 그 뒤로 안 닿은 자리의 남은 빚.
+func settle(ctx: SkillContext, en: Enemy, small: int) -> void:
+	if YiStormBurst.of(s):
+		pay(ctx, en, small, false)
+
+
+## 잔 칼 k번째가 지금 자리의 이 적에게 닿는가 (몸 앞은 칼마다, 그 너머는 줄이 덮은 띠).
+func reaches(en: Enemy, k: int) -> bool:
 	var ep := en.global_position
-	var out := []
-	out.resize(n - 1)
-	out.fill(s.in_cone(center, dir, ep) and ep.distance_to(center) <= s.look.crescent.hit_dist(s.is_line()))
-	if out[0]:
-		return out
-	for k in n - 1:
-		out[k] = out[k - 1] if k > 0 and _row_at[k] == _row_at[k - 1] else touches(en, k)
-	return out
+	return s.in_cone(center, dir, ep) and ep.distance_to(center) <= s.look.crescent.hit_dist(s.is_line()) or touches(en, k)

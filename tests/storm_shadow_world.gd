@@ -62,9 +62,9 @@ func _storm() -> BladeStormSkill:
 	return caster.kit.charge as BladeStormSkill
 
 
-func _enemy_at(pos: Vector2) -> Enemy:
+func _enemy_at(pos: Vector2, data: EnemyData = HEAVY) -> Enemy:
 	var e: Enemy = ENEMY_SCENE.instantiate()
-	e.data = HEAVY
+	e.data = data
 	add_child(auto_free(e))
 	e.set_physics_process(false)
 	e.global_position = pos

@@ -97,7 +97,7 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	var center := ctx.player.global_position
 	var dir := aim(ctx)
 	var dmg := charge_scaling.damage_at(min_damage, max_damage, c) if charge_scaling else roundi(lerpf(min_damage, max_damage, c))
-	var cut_dmg := YiStormBurst.shares(self, dmg, charge_scaling.k(c) if charge_scaling else c, n)  # [잔 칼, 큰 칼, 잔 칼 수]
+	var cut_dmg := YiStormBurst.shares(self, dmg, charge_scaling.k(c) if charge_scaling else c, n)  # [잔 칼, 큰 칼]
 	var last := cut_dmg.y
 	var share := YiStormShare.new(self, center, dir, c, n, total)
 	var run := YiStormRun.begin(ctx, self, center, dir, span, total)  # 무적·제자리, 도중에 떠나면 그림자
@@ -216,6 +216,7 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, k: int, n: int, gap:
 	var rows_mode := look != null and look.crescent != null and n > 2
 	for en in ctx.enemies_in_radius(center, radius):
 		var ep := en.global_position
+		share.owe(en, k)
 		if rows_mode:  # 12-28: 맞는 자리 = 보이는 줄들이 덮은 띠 + 몸 앞 row_near (칼마다)
 			var near := in_cone(center, dir, ep) and ep.distance_to(center) <= look.crescent.hit_dist(is_line())
 			if not near and not share.touches(en, k):
@@ -225,8 +226,7 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, k: int, n: int, gap:
 		elif not in_cone(center, dir, ep):
 			continue
 		_hold(en, k, gap, n)
-		var bite := share.part(en, _vs(en, dmg), k)
-		if bite > 0 and ctx.hit(en, bite, k == 0, HitReaction.Power.LIGHT):
+		if share.pay(ctx, en, _vs(en, dmg), k == 0):
 			BladeStormFx.tick(ctx, en, k, hits)
 			BladeStormFx.flash(self, en, k + hits)
 			hits += 1
@@ -266,8 +266,9 @@ func _final(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, small: i
 		SkillMultiHit.finale(ctx)
 		return
 	var strike := func(en: Enemy) -> void:
+		share.settle(ctx, en, _vs(en, small))
 		ComboSteps.push_out(en, center, final_launch, final_knockback)
-		ctx.hit(en, maxi(roundi(_vs(en, maxi(dmg - int(pre.get(en.get_instance_id(), 0)), 1)) * YiFinalWave.side_k(self, en, center, dir)), 1) + share.missed(en, _vs(en, small)), true)
+		ctx.hit(en, maxi(roundi(_vs(en, maxi(dmg - int(pre.get(en.get_instance_id(), 0)), 1)) * YiFinalWave.side_k(self, en, center, dir)), 1), true)
 	if YiFinalWave.on(self):  # 가까이는 훑는 획이 지날 때, 그 너머는 흰 줄이 닿을 때
 		YiFinalWave.hits(self, ctx, center, dir, strike)
 	else:

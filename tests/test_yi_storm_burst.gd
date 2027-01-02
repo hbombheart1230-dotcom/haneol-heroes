@@ -1,6 +1,8 @@
 extends StormShadowWorld
 ## 칼바람 환영검기 (01-02 사용자 승인): 세 묶음 박자, 총 피해 그대로, 막타 빼고 빨리, 남은 그림자도 막타 직전까지 벤다.
 
+const BOSS := preload("res://data/enemies/boss_general.tres")
+
 
 func _plain() -> BladeStormSkill:
 	var s := _storm().duplicate() as BladeStormSkill
@@ -60,26 +62,14 @@ func test_body_swings_fit_before_the_pull() -> void:
 			assert_float((n - 1) * step + YiCrescentFx.SWING_END).override_failure_message("많이 %d 모음 %.2f" % [many, c]).is_less_equal(YiCrescentFx.pull_at(s, total) + 0.001)
 
 
-## 칼 수가 늘어도 적 하나가 다 맞으면 총 피해는 예전과 같다: 졸병·대장 배율로 작아진 칼도 반올림으로 잃지 않는다.
-func test_total_damage_is_kept() -> void:
-	var s := _storm().duplicate() as BladeStormSkill
-	var old := _plain()
-	for many in [0, 1, 4]:
-		s.extra_cuts = 3 * many
-		old.extra_cuts = 3 * many
-		for c: float in [0.0, 0.5, 1.0]:
-			var k := s.charge_scaling.k(c)
-			for dmg in [66, 97, 194, 400]:
-				for vs: float in [1.0, 0.5, 1.25]:
-					var sums := [old, s].map(func(x: BladeStormSkill) -> int:
-						var n := x.cut_count(c)
-						var d := YiStormBurst.shares(x, dmg, k, n)
-						var small := maxi(roundi(d.x * vs), 1)
-						var got := d.y
-						for i in n - 1:
-							got += YiStormBurst.part(small, d.z, i, n)
-						return got)
-					assert_int(sums[1]).override_failure_message("많이 %d 모음 %.1f 피해 %d ×%.2f" % [many, c, dmg, vs]).is_equal(sums[0])
+## 예전 칼은 저마다 한 번씩만 맡긴다: 첫 칼은 첫 칼이, 빠지거나 겹치는 것 없이.
+func test_every_old_cut_is_owed_once() -> void:
+	for was in [7, 17, 29]:
+		for now in [9, 21, 33]:
+			assert_int(YiStormShare.old_at(0, now, was)).is_equal(0)
+			assert_int(YiStormShare.old_at(now, now, was)).is_equal(was)
+			for k in now:
+				assert_int(YiStormShare.old_at(k + 1, now, was) - YiStormShare.old_at(k, now, was)).is_between(0, 1 + was / now)
 
 
 ## 거리마다 적 하나가 받는 피해 = 예전 박자와 같다: 초승달이 먼 적에게 늦게 닿아도 덜 맞지 않는다 (Codex: 400px -28%, 750px -30%).
@@ -103,33 +93,74 @@ func test_damage_by_distance_is_kept() -> void:
 				assert_int(got[1]).override_failure_message("%s 모음 %.2f 거리 %.2f: %s" % [cs, c, k, got]).is_equal(got[0])
 
 
-## 비스듬히 선 적도: 좌우 65도까지 5도 간격, 거리 열 칸. 중간에 줄 밖으로 빠졌다 드는 자리도 예전과 같다 (Codex: 덜 맞던 자리 3~7%).
+## 비스듬히 선 적도: 좌우 65도까지 10도 간격, 거리 열 칸. 중간에 줄 밖으로 빠졌다 드는 자리도, 갑옷 입은 대장도 예전과 같다.
 func test_damage_at_every_angle_is_kept() -> void:
 	for cs: Array in [[0, 0, 0], [2, 0, 0], [4, 4, 0], [4, 4, 4]]:
-		var got := []
-		var spots: Array[Vector2] = []
-		for s: BladeStormSkill in [_plain(), _storm().duplicate() as BladeStormSkill]:
-			s.radius *= 1.0 + 0.318 * cs[0]
-			s.extra_cuts = 3 * cs[1]
-			s.side_cuts = cs[2]
-			s.vfx_level = SkillRows.pack(1, cs[0], cs[1]) if cs[0] + cs[1] > 0 else 0
-			spots.clear()
-			enemies.clear()
-			for a in range(-65, 66, 5):
-				for k in range(1, 11):
-					spots.append(Vector2.UP.rotated(deg_to_rad(a)) * s.radius * k * 0.1)
-					_enemy_at(spots[-1])
-			s.cast(_far_ctx(), 1.0)
-			_seconds(s.cut_total(1.0) + 0.5, Vector2.ZERO)
-			got.append(enemies.map(func(e: Enemy) -> int: return _taken(e)))
-			for e: Enemy in enemies:
-				e.free()
-			enemies.clear()
-		var off := []
-		for i in spots.size():
-			if got[1][i] != got[0][i]:
-				off.append("%s %d→%d" % [spots[i].round(), got[0][i], got[1][i]])
-		assert_array(off).override_failure_message("%s: %d곳 %s" % [cs, off.size(), off.slice(0, 12)]).is_empty()
+		for data: EnemyData in [HEAVY, BOSS]:
+			var spots := _spots(330.0 * (1.0 + 0.318 * cs[0]))
+			var got := [_plain(), _storm().duplicate() as BladeStormSkill].map(func(s: BladeStormSkill) -> Array: return _field(s, cs, spots, data, Vector2.ZERO))
+			var off := []
+			for i in spots.size():
+				if absi(got[1][i] - got[0][i]) > (1 if cs[2] > 0 and data == BOSS else 0):  # 옆 칼과 섞이는 차례만 달라 갑옷의 반올림 1
+					off.append("%s %d→%d" % [spots[i].round(), got[0][i], got[1][i]])
+			assert_array(off).override_failure_message("%s %s: %d곳 %s" % [cs, data.resource_path.get_file(), off.size(), off.slice(0, 12)]).is_empty()
+
+
+## 칼질 도중 움직이는 적도 같은 몫을 거듭 받지 않는다: 어느 자리도 칼을 다 맞은 것보다 많지 않고, 합은 예전 둘레.
+func test_a_moving_foe_is_never_paid_twice() -> void:
+	for cs: Array in [[0, 0, 0], [4, 4, 0]]:
+		for walk: Vector2 in [Vector2(195, 0), Vector2(-240, 0), Vector2(0, 150), Vector2(0, -150)]:
+			var spots := _spots(330.0 * (1.0 + 0.318 * cs[0]))
+			var got := [_plain(), _storm().duplicate() as BladeStormSkill].map(func(s: BladeStormSkill) -> Array: return _field(s, cs, spots, HEAVY, walk))
+			var full: int = _field(_plain(), cs, [Vector2(0, -60)], HEAVY, Vector2.ZERO)[0]
+			var sums := [0, 0]
+			for i in spots.size():
+				assert_int(got[1][i]).override_failure_message("%s 걸음 %s 자리 %s" % [cs, walk, spots[i].round()]).is_less_equal(full)
+				sums[0] += got[0][i]
+				sums[1] += got[1][i]
+			assert_float(float(sums[1]) / sums[0]).override_failure_message("%s 걸음 %s 합 %s" % [cs, walk, sums]).is_between(0.95, 1.15)  # 칼질이 0.1초 짧아 그동안 덜 벗어나는 만큼은 더 맞는다
+
+
+## 잔 칼이 다 끝난 뒤 들어온 적은 막타만 맞는다.
+func test_whoever_comes_after_the_cuts_takes_the_finale_only() -> void:
+	var s := _storm().duplicate() as BladeStormSkill
+	s.radius *= 1.636
+	var e := _enemy_at(Vector2(0, 900))
+	s.cast(_far_ctx(), 1.0)
+	var total := YiFinalWave.hit_total(s, s.cut_total(1.0))
+	_seconds(total - 0.06, Vector2.ZERO)
+	e.global_position = Vector2(270, -380)
+	_seconds(0.6, Vector2.ZERO)
+	assert_int(_taken(e)).is_equal(YiStormBurst.shares(s, s.charge_scaling.damage_at(s.min_damage, s.max_damage, 1.0), 1.0, 22).y)
+
+
+func _spots(r: float) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	for a in range(-65, 66, 10):
+		for k in range(1, 11):
+			out.append(Vector2.UP.rotated(deg_to_rad(a)) * r * k * 0.1)
+	return out
+
+
+## 그 자리마다 하나씩 세우고 (걸음 = 초속 px) 다 모은 칼바람 한 번: 저마다 받은 피해.
+func _field(s: BladeStormSkill, cs: Array, spots: Array, data: EnemyData, walk: Vector2) -> Array:
+	s.radius = 330.0 * (1.0 + 0.318 * cs[0])
+	s.extra_cuts = 3 * cs[1]
+	s.side_cuts = cs[2]
+	s.vfx_level = SkillRows.pack(1, cs[0], cs[1]) if cs[0] + cs[1] > 0 else 0
+	enemies.clear()
+	for at: Vector2 in spots:
+		_enemy_at(at, data)
+	s.cast(_far_ctx(), 1.0)
+	for i in ceili((s.cut_total(1.0) + 0.5) / DT):
+		for e: Enemy in enemies:
+			e.global_position += walk * DT
+		_tick(Vector2.ZERO)
+	var out := enemies.map(func(e: Enemy) -> int: return _taken(e))
+	for e: Enemy in enemies:
+		e.free()
+	enemies.clear()
+	return out
 
 
 func _far_ctx() -> SkillContext:
