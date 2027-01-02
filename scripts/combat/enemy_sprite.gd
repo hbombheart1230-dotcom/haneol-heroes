@@ -278,7 +278,7 @@ static func pose(e: Enemy, shake_px: float) -> void:
 	var air := JumpLook.rise(up) if not AirJuggle.flying(e) else 0.0  # 뛰어 뜬 몸: 조금 크게, 땅 그림자는 작고 옅게 (사용자 12-29)
 	JumpLook.track(e, air, up)
 	size *= JumpLook.body_scale(air)
-	var presence := BossDuelPresence.step(e, EnemySpriteFrame.dt_of(e))  # 맞서는 장수: 간판 쓸기 예고·체크 동안 그림만 크게
+	var presence := BossDuelPresence.step(e, e.get_physics_process_delta_time())  # 맞서는 장수: 간판 쓸기 예고·체크 동안 그림만 크게
 	size *= presence
 	if e.has_meta(PilsalLobAnswer.BODY):  # 오이당: 침을 삼켜 부풀고 뒤집힘 (12-22)
 		var gulp := PilsalLobAnswer.body(e)

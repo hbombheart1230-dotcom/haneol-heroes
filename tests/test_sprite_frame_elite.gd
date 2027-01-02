@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 정예·중장·변종·3D 몸의 그림 고르기도 그리기 프레임당 한 번 (대장전 걸음 비용, 12-29). 우두머리급도 (40), 영웅을 쥐거나 누운 몸만 걸음마다.
+## 정예·중장·변종·3D 몸의 그림 고르기도 그리기 프레임당 한 번 (대장전 걸음 비용, 12-29). 우두머리급만 걸음마다.
 
 
 func _enemy(id: String) -> Enemy:
@@ -35,46 +35,12 @@ func test_elite_waits_for_the_draw_frame() -> void:
 	assert_bool(EnemySpriteFrame._pending.has(e)).is_true()
 
 
-func test_boss_waits_for_the_draw_frame() -> void:
+func test_boss_tier_still_ticks_every_step() -> void:
 	var id := _first(true)
 	assert_str(id).is_not_empty()
 	var e := _enemy(id)
 	EnemySpriteFrame.step(e, false)
-	assert_bool(EnemySpriteFrame._pending.has(e)).is_true()
-
-
-## 영웅을 쥐거나 누운 몸은 걸음마다, 앞 걸음에 올린 줄도 남기지 않는다 (한 틀에 두 번 고르지 않게).
-func test_held_bodies_tick_every_step() -> void:
-	var e := _enemy(_first(true))
-	for m: StringName in [BossDebuff.META, PilsalFallBody.BODY, BossHeldPose.META]:
-		assert_bool(EnemySpriteFrame.own_body(e)).is_false()
-		e.set_meta(m, 0.0)
-		assert_bool(EnemySpriteFrame.own_body(e)).is_true()
-		e.remove_meta(m)
-	EnemySpriteFrame.step(e, false)
-	assert_bool(EnemySpriteFrame._pending.has(e)).is_true()
-	e.set_meta(BossHeldPose.META, [&"none", 0.0, 0.0, 0.0, 1.0, INF])
-	EnemySpriteFrame.step(e, false)
 	assert_bool(EnemySpriteFrame._pending.has(e)).is_false()
-	assert_bool(EnemySpriteFrame._owed.has(e)).is_false()
-
-
-## 늦은 틀(두 걸음)에 한 번 골라도 맞서는 장수의 커짐은 걸음마다 고른 것과 같은 만큼 나아간다.
-func test_duel_presence_keeps_its_pace() -> void:
-	var e := _enemy("waegun_commander")
-	assert_object(BossDuelData.of_data(e.data)).is_not_null()
-	var one := e.get_physics_process_delta_time()
-	for i in 6:  # 걸음마다
-		e.set_meta(BossBreakCheck.UNTIL, INF)
-		BossDuelPresence.step(e, EnemySpriteFrame.dt_of(e))
-	var want := float(e.get_meta(BossDuelPresence.K))
-	assert_float(want).is_greater(0.0)
-	e.remove_meta(BossDuelPresence.K)
-	EnemySpriteFrame._flush_dt = one * 2.0
-	for i in 3:  # 두 걸음씩 세 틀
-		BossDuelPresence.step(e, EnemySpriteFrame.dt_of(e))
-	EnemySpriteFrame._flush_dt = 0.0
-	assert_float(float(e.get_meta(BossDuelPresence.K))).is_equal_approx(want, 0.0001)
 
 
 ## 3D 몸 돌아서기 등 시간 단위 쪽이 건너뛴 걸음을 메운다: 틀에 고르는 중이면 쌓인 시간, 아니면 걸음 하나.
