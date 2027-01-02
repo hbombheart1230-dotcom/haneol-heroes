@@ -38,21 +38,7 @@ static func _rows_draw(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData,
 		_at(ctx, l.cut.draw, t, func(parent: Node, age: float) -> void:
 			var node := BladeCutFx.play(parent, cd, p[0], p[1], p[2], p[3])
 			_aged(node, age)
-			lift_then_drop(node, l, j < l.behind_rows))  # 걷힘 = 획 자신이 꼬리부터 마르는 것 (held의 hold·dry). 통째 투명도로 옅어지지 않는다 (33)
-
-
-## 막 그어질 때만 적 위로 (lift_s초), 그 뒤엔 적 밑으로 내린다.
-static func lift_then_drop(node: Node2D, l: YiCrescentData, behind := false) -> void:
-	if node == null or not node.is_inside_tree() or l.lift_s <= 0.0:  # lift_s 0 = 올리지 않는다 (순신 위를 덮지 않게, 33)
-		return
-	var z := node.z_index
-	var rel := node.z_as_relative
-	node.z_as_relative = false
-	node.z_index = l.head_z
-	node.get_tree().create_timer(l.lift_s, false).timeout.connect(func() -> void:
-		if is_instance_valid(node):
-			node.z_index = l.row_z if behind else z
-			node.z_as_relative = rel and not behind)
+			YiStormStrokes.lift_then_drop(node, l, j < l.behind_rows))  # 걷힘 = 획 자신이 꼬리부터 마르는 것 (held의 hold·dry). 통째 투명도로 옅어지지 않는다 (33)
 
 
 static func row_time(l: YiCrescentData, j: int, r: int, total: float, s: BladeStormSkill = null) -> float:
@@ -61,6 +47,9 @@ static func row_time(l: YiCrescentData, j: int, r: int, total: float, s: BladeSt
 		var waves := 2 if r < 8 else 3
 		var wi := mini(j * waves / maxi(r, 1), waves - 1)
 		return total * lerpf(l.line_t.x, l.line_t.y, (float(wi) + float(w.x) / maxf(w.y, 1)) / waves)
+	var burst := YiStormBurst.of(s)
+	if burst:
+		return YiStormBurst.row_time(burst, s, j, r, total)
 	if l.beat_sync and s != null:
 		return _beat_time(l, j, r, total, s)
 	return total * lerpf(l.row_t.x, l.row_t.y, float(j) / maxf(r - 1, 1))
@@ -106,7 +95,8 @@ static func place(s: BladeStormSkill, center: Vector2, dir: Vector2, k: int, sid
 ## 가로 베기 줄 수 (새 붓획 = 휘두름마다 하나, 옛 판은 5 + 넓게·많이)
 static func rows(s: BladeStormSkill, n: int, total := -1.0) -> int:
 	if total > 0.0 and not s.is_line() and s.look != null and s.look.crescent != null and s.look.crescent.tex_stroke:
-		return swings(s, total)  # 새 붓획 초승달 = 휘두름마다 하나 (사용자 12-28), 막타 앞 당김과 막타는 뺀다
+		var burst := YiStormBurst.of(s)
+		return YiStormBurst.rows(burst, s, charge_step(s, total)) if burst else swings(s, total)  # 새 붓획 초승달 = 휘두름마다 하나 (사용자 12-28), 막타 앞 당김과 막타는 뺀다
 	return clampi(5 + (SkillRows.wide_of(s.vfx_level) if SkillRows.packed(s.vfx_level) else 0) + maxi(s.extra_cuts, 0), 2, maxi(n - 2, 2))
 
 
@@ -120,13 +110,17 @@ static func pull_at(s: BladeStormSkill, total: float) -> float:
 
 ## 휘두름 수 (= 그리는 초승달 수): 모은 만큼·패만큼 정해진 수 (0장 4, 많이 장마다 5·6·7·8). 막타를 늦춰도 수는 그대로, 간격(step)이 펴진다.
 static func swings(s: BladeStormSkill, total: float) -> int:
+	var burst := YiStormBurst.of(s)
+	if burst:
+		return YiStormBurst.swings(burst, s, pull_at(s, total) - SWING_END)
 	var more := maxi(s.extra_cuts, 0)
 	return charge_step(s, total) + 2 + more / 3  # 많이 한 장 = 잔 칼 셋 = 초승달 하나
 
 
 ## 모은 칸 (0 = 한 칸, 1 = 두 칸, 2 = 다 모음): 칼질 총 시간에서 많이 패가 늘린 몫을 뺀 값으로 센다 (긴 칼바람은 막타를 당기지 않는다).
 static func charge_step(s: BladeStormSkill, total: float) -> int:
-	return s.look.crescent.charge_step(total - maxi(s.extra_cuts, 0) * s.extra_cut_time + (0.0 if s.is_line() or not YiFinalWave.on(s) else s.look.crescent.finale_early))
+	var span := total - maxi(s.extra_cuts, 0) * s.extra_cut_time + (0.0 if s.is_line() or not YiFinalWave.on(s) else s.look.crescent.finale_early)
+	return s.look.crescent.charge_step(span / YiStormBurst.time_k(s))
 
 
 ## 휘두름 간격 (초): 막타 앞 당김까지 빈 시간이 없게 고르게 편다 (사용자 12-28 '칼이랑 맞추고 좀 늦춰야'). 긴 칼바람은 자료 그대로.
@@ -135,7 +129,8 @@ static func step(s: BladeStormSkill, total: float) -> float:
 	var was := m.blink_step if m != null and m.blink_step > 0.0 else 0.12
 	if s.is_line() or not YiFinalWave.on(s):
 		return was
-	return maxf((pull_at(s, total) - SWING_END) / (swings(s, total) - 1), 0.08)
+	var burst := YiStormBurst.of(s)
+	return maxf((pull_at(s, total) - SWING_END) / (swings(s, total) - 1), burst.step_min if burst else 0.08)
 
 
 ## 줄 j를 긋는 쪽: 몸 기준 왼→오인가 (칼끝 표의 방향, 동작·겨눈 쪽마다. beat_ltr = 동작 3 × 쪽 4(오른·아래·왼·위)).
@@ -308,7 +303,7 @@ static func _sweep(ctx: SkillContext, s: BladeStormSkill, d: BladeCutData, cente
 	_at(ctx, d.draw, hit_in, func(parent: Node, age: float) -> void:
 		var node := cone(ctx, parent, d, center, dir, s.radius * size, last_deg(s), side, s.look.crescent, age)
 		_aged(node, age)
-		lift_then_drop(node, s.look.crescent))
+		YiStormStrokes.lift_then_drop(node, s.look.crescent))
 
 
 ## 막타가 훑는 각 (도).

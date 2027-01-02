@@ -12,6 +12,7 @@ var _pts := PackedVector2Array()
 var _fan := PackedInt32Array()
 ## 띠 두께 고정 판 (BandFan): 바깥 테 + 안쪽 테 점, 그 삼각형 차례.
 var _band := PackedInt32Array()
+var _open := PackedInt32Array()  # 가운데를 비운 띠 (SkillVfxData.band_open)
 var _bpts := PackedVector2Array()
 var _buvs := PackedVector2Array()
 var _bcols := PackedColorArray()
@@ -36,6 +37,7 @@ func _init(arc_steps: int) -> void:
 	_uvs.resize(n)
 	_cols.resize(n)
 	_band = BandFan.indices(n - 1)
+	_open = BandFan.indices(n - 1, true)
 	_bpts.resize(2 * n - 1)
 	_buvs.resize(2 * n - 1)
 	_bcols.resize(2 * n - 1)
@@ -100,14 +102,14 @@ func draw_set(v: VfxPieces, st: Dictionary, canvas: CanvasItem = null, paint_k: 
 		# 기술 모습 성장 꾸밈: 같은 그림·uv라 고리 그림의 빈 가운데는 꾸밈도 비어 있다 (덩어리 없음)
 		LookDecor.piece(d, _fan, _pts, _cols, _uvs, center + shift, mid.rotated(d.piece_dir * PI * 0.5))
 		if d.band_inner_uv > 0.0 and (bk < 0.999 or d.band_hollow):  # 키운 그림의 띠를 예전 두께로 (안쪽 테를 바깥 테 쪽으로 당긴다), 또는 가운데 비움
-			_draw_band(ci, center + shift, radius * grow, (radius - d.band_inner_uv * size) * bk * grow, d.band_inner_uv, rot, tex)
+			_draw_band(ci, center + shift, radius * grow, (radius - d.band_inner_uv * size) * bk * grow, d.band_inner_uv, rot, tex, d.band_open)
 			continue
 		RenderingServer.canvas_item_add_triangle_array(ci, _fan, _pts, _cols, _uvs, _none_i, _none_f, tex.get_rid())
 	LookDecor.flush(v.decor.get_canvas_item(), tex)  # 기술 모습 성장 조각 꾸밈: 이 묶음 한 번에
 
 
 ## 띠 두께 고정 조각 (BandFan): 바깥 테는 _pts 그대로, 안쪽 테는 thick(px) 안쪽에 uv 띠 안쪽 끝.
-func _draw_band(ci: RID, c: Vector2, rim_r: float, thick: float, band_uv: float, rot: float, tex: Texture2D) -> void:
+func _draw_band(ci: RID, c: Vector2, rim_r: float, thick: float, band_uv: float, rot: float, tex: Texture2D, open: bool = false) -> void:
 	var m := _pts.size() - 1
 	_bpts[0] = _pts[0]
 	_buvs[0] = _uvs[0]
@@ -121,7 +123,7 @@ func _draw_band(ci: RID, c: Vector2, rim_r: float, thick: float, band_uv: float,
 		_bpts[m + j + 1] = inn[0]
 		_buvs[m + j + 1] = inn[1]
 		_bcols[m + j + 1] = _cols[j + 1]
-	RenderingServer.canvas_item_add_triangle_array(ci, _band, _bpts, _bcols, _buvs, _none_i, _none_f, tex.get_rid())
+	RenderingServer.canvas_item_add_triangle_array(ci, _open if open else _band, _bpts, _bcols, _buvs, _none_i, _none_f, tex.get_rid())
 
 
 ## 두루마리 펼침: 세로 띠가 가운데부터 양옆으로 차례로 펼쳐진다 (바깥 가장자리는 투명 → 먹으로 갉힘).

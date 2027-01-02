@@ -57,8 +57,8 @@ func _run() -> void:
 		print("[글] 별 %d" % (sk as ConstellationSkill).star_count(1.0))
 	if sk is SundialSkill:
 		var su := sk as SundialSkill
-		go = fire - roundi((su.vfx_impact.piece_sweep * (maxi(su.sweeps, 1) + su.more_sweeps) + SundialFormData.get_default().wait) * 60.0)
-		print("[글] 바퀴 %d" % (maxi(su.sweeps, 1) + su.more_sweeps))
+		go = fire - roundi(su.vfx_impact.piece_sweep * 60.0)
+		print("[글] 바늘 %d" % su.hands())
 	for mode: String in MODES:
 		sk.set(PROPS[slot][0], RATIO[slot][0] if mode == "sweep" else 0.0)
 		sk.set(PROPS[slot][1], RATIO[slot][1] if mode == "focus" else 0.0)

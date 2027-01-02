@@ -11,6 +11,7 @@ var ctx: SkillContext
 var skill: SundialSkill
 var foe: Enemy
 var damage := 0
+var gen := 0  ## 떠난 구역: 넘어가면 꽂지 않고 사라진다
 var d: SundialFormData
 var home := Vector2.ZERO
 var start_ang := 0.0  ## 판의 바늘이 다 돌고 선 각: 여기서 이어 돈다
@@ -31,6 +32,7 @@ static func spawn(p_ctx: SkillContext, s: SundialSkill, at: Vector2, ang: float,
 	fx.skill = s
 	fx.foe = p_foe
 	fx.damage = p_damage
+	fx.gen = CastLife.zone_of(p_ctx)
 	fx.home = at
 	fx.start_ang = ang
 	fx.d = SundialFormData.get_default()
@@ -52,7 +54,7 @@ func land_at() -> float:
 
 func _physics_process(delta: float) -> void:
 	_t += delta
-	if ctx.player == null or not is_instance_valid(ctx.player) or ctx.player.is_dead():
+	if CastLife.over(ctx, gen):
 		queue_free()
 		return
 	if not landed:

@@ -33,12 +33,13 @@ func test_manchuria_arc_fits_gwanggaeto_chain() -> void:
 
 
 ## 둥근 진은 영웅을 가운데 두고 둘러싼다 (사용자 2026-11-26 "영웅을 두고 동그랗게 서는게 간진데").
-## 숨을 데가 없는 대신 세종 해시계 멈춤(반경 300) 한 바퀴에 여덟이 다 들고, 원정 영웅은 내닫기로 구성원 사이를 뚫고 나간다.
+## 숨을 데가 없는 대신 넓게를 다 모은 세종 해시계 멈춤(반경 310) 한 바퀴에 여덟이 다 들고 (0장은 220이라 한쪽만, 사용자 01-02 "0장을 더 줄여"), 원정 영웅은 내닫기로 구성원 사이를 뚫고 나간다.
 func test_gyeongbok_ring_surrounds_hero_inside_sundial() -> void:
 	assert_int(RING.count).is_equal(8)
 	assert_int(RING.shape).is_equal(FormationData.Shape.RING)
 	assert_int(RING.move).is_equal(FormationData.Move.HOLD)
-	var sundial: float = SJ.kit.counter.radius  # 해시계 멈춤 = 세종 둘레 원 한 바퀴
+	var wide: StatMod = SJ.upgrade_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.id == &"sundial_long")[0].mods[0]
+	var sundial: float = SJ.kit.counter.radius + wide.value * SkillRows.TOP
 	assert_float(RING.radius).is_less_equal(sundial)
 	assert_float(RING.radius).is_greater(200.0)  # 영웅 바로 옆에 붙지 않는다
 

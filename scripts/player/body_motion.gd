@@ -125,7 +125,8 @@ static func blink(p: Player, def: SkillDef, dirs: Array[Vector2], stops: bool = 
 					_play(view, m, m.anims.size() - 1, m.pull_lead + m.pull_tail, def.hero_over_fx, def.cast_lead, 0)
 					view.set_meta(META_RIG, String(m.pull_rig))
 				else:
-					_play(view, m, k, m.blink_step, def.hero_over_fx, def.cast_lead))
+					_play(view, m, k, m.blink_step, def.hero_over_fx, def.cast_lead)
+					view._oneshot_speed = m.blink_speed)
 	_at(p, maxf(m.blink_step * dirs.size(), pull_at + m.pull_lead + 0.1 if pull else 0.0) + m.blink_return, func() -> void:
 		if is_instance_valid(view) and (not live.is_valid() or live.call()):
 			if m.blink_ghost and offset(view).length() > 1.0 and ghost_fx(view):

@@ -10,6 +10,9 @@ const SAG := 0.528 - 0.1696  ## 초승달의 처짐 ÷ 현 (YiStormStrokes.cresc
 
 ## 칼 n개의 시각(초, 첫 칼 0 ~ 막타 total): 잔 칼 간격은 accel.x → accel.y배로 고르게 변하고 막타 앞은 final_pause배, 전체를 total에 맞춘다.
 static func cut_times(s: BladeStormSkill, n: int, total: float) -> PackedFloat32Array:
+	var burst := YiStormBurst.of(s)
+	if burst and n > 4:
+		return YiStormBurst.times(burst, n, total)
 	var out := PackedFloat32Array([0.0])
 	if n < 2:
 		return out
@@ -126,3 +129,11 @@ static func root_k(u: float, k: float, root: float) -> float:
 	if root <= 0.0 or k >= 1.0:
 		return 1.0
 	return lerpf(1.0, lerpf(0.06, 1.0, sin(minf(u / root, 1.0) * PI * 0.5)), minf((1.0 - k) * 4.0, 1.0))
+
+
+## 몸 휘두름 n번의 쪽: 모자라면 처음부터 되풀이한다 (번쩍임 간격으로 센 수가 휘두름보다 적을 때 몸이 먼저 멎지 않게).
+static func swing_dirs(dirs: Array[Vector2], n: int) -> Array[Vector2]:
+	var out := dirs.slice(0, n)
+	while out.size() < n:
+		out.append(dirs[out.size() % dirs.size()])
+	return out

@@ -76,10 +76,10 @@ func test_hero_charge_is_the_blade_storm() -> void:
 	assert_object(s.look).is_not_null()
 	assert_float(s.radius).is_equal(330.0)
 	assert_float(s.cone_deg).is_equal(100.0)  # 0장부터 앞으로 길게 (12-27)
-	assert_int(s.cut_count(0.0)).is_equal(8)
-	assert_int(s.cut_count(1.0)).is_equal(18)
-	assert_float(s.cut_total(0.0)).is_equal_approx(0.6, 0.001)
-	assert_float(s.cut_total(1.0)).is_equal_approx(1.1, 0.001)
+	assert_int(s.cut_count(0.0)).is_equal(10)  # 환영검기 (01-02): 8~18칼 → 10~22칼, 1.1초 → 1초
+	assert_int(s.cut_count(1.0)).is_equal(22)
+	assert_float(s.cut_total(0.0)).is_equal_approx(0.545, 0.001)
+	assert_float(s.cut_total(1.0)).is_equal_approx(1.0, 0.001)
 
 
 ## 적 하나당 총 피해 = 예전 물결 한 줄기 셈 (바로 놓음·반·가득), 부채 밖·반경 밖은 안 맞음.
@@ -137,9 +137,16 @@ func test_side_cuts_hit_the_front_flanks_only() -> void:
 
 ## 완성의 먼저 스치는 획 (31): 겨눈 대장 자리를 지나가니 막타보다 먼저 한 번 더 벤다. 한 적이 받는 합은 완성 전과 같고, 획 밖의 적은 막타를 온전히 맞는다.
 func test_finish_small_stroke_hits_ahead_and_keeps_the_sum() -> void:
+	_finish_keeps_the_sum(false)
+	_finish_keeps_the_sum(true)
+
+
+func _finish_keeps_the_sum(burst: bool) -> void:
 	var s := _storm()
 	s.grand = true
-	s.look = (HERO.kit.charge as BladeStormSkill).look  # 획의 크기·각·몫이 여기 있다
+	s.look = (HERO.kit.charge as BladeStormSkill).look.duplicate()
+	if not burst:
+		s.look.burst = null
 	assert_object(s.look.crescent).is_not_null()
 	var l := s.look.crescent
 	var near := _enemy_at(Vector2(0, -120))
@@ -308,18 +315,6 @@ func test_death_releases_the_stand() -> void:
 	player.health.current = 0
 	assert_bool(run.tick(DT)).is_true()
 	assert_float(player.stand_left).is_equal(0.0)
-
-
-## 12-19 환영검무식: 잔 칼 간격이 점점 빨라지고 막타 앞 한 박 쉼, 첫 칼 0·막타 = 총 시간.
-func test_cuts_speed_up_then_pause_before_the_final() -> void:
-	var s := HERO.kit.charge as BladeStormSkill
-	var at := s.cut_times(18, 1.1)
-	assert_int(at.size()).is_equal(18)
-	assert_float(at[0]).is_equal(0.0)
-	assert_float(at[17]).is_equal_approx(1.1, 0.0001)
-	for i in range(2, 17):
-		assert_float(at[i] - at[i - 1]).is_less_equal(at[i - 1] - at[i - 2] + 0.0001)  # 빨라짐
-	assert_float(at[17] - at[16]).is_greater(at[16] - at[15])  # 막타 앞 쉼
 
 
 ## 고정 적 하나, 다 모음 18타: 첫 타는 누르는 순간, 맞은 횟수 18, 피해 합 = 예전 물결 셈.

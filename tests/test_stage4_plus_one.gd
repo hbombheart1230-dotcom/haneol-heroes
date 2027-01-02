@@ -1,13 +1,13 @@
 extends GdUnitTestSuite
 ## 4단계 '하나 더' (사용자 2026-12-07, 메인 승인 표 — 노트 stage4_plus_one_12-07.md): 맨 위 단계에서 기술마다 개수 칸 +1,
-## 한 번 치는 피해 숫자는 그대로. 3단계·보통(상한 3단계)에서는 그대로. 해시계는 바늘 한 바퀴 더 (총 피해 나눔).
+## 한 번 치는 피해 숫자는 그대로. 3단계·보통(상한 3단계)에서는 그대로. 해시계는 바늘 하나 더.
 
 const HEROES := ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]
 ## 영웅 → [탭, 내닫기, 모으기, 반격]의 '하나 더' 칸 (표와 같게).
 const TABLE := {
 	"yi_sun_sin": [["beats"], ["hit_count"], ["extra_cuts"], ["cuts"]],
 	"gwanggaeto": [["beats"], ["beats"], ["max_bolts"], ["beats"]],
-	"sejong": [["glyphs"], ["extra_stars"], ["max_stars"], ["sweeps"]],
+	"sejong": [["glyphs"], ["extra_stars"], ["max_stars"], ["more_sweeps"]],
 	"shin_saimdang": [["count", "max_alive"], ["bloom_count"], ["hits_by_stage"], ["beats"]],
 }
 const DAMAGE_PROPS := ["damage", "damage_per_hit", "min_damage", "max_damage", "blade_damage", "finale_damage"]
@@ -152,21 +152,13 @@ func test_sweep_zero_time_hits_all_turns() -> void:
 	assert_bool(run.finished).is_true()
 
 
-## 바퀴마다 나눈 몫: 31을 둘로 → 15 + 16, 한 바퀴면 그대로, 합은 늘 그대로.
-func test_turn_damage_split() -> void:
-	assert_int(SundialSkill.turn_damage(31, 2, 0)).is_equal(15)
-	var cv: CanvasSkill = _kit("shin_saimdang")[2]  # 끝 칸 더하기는 사본에만 (묶음 배열 참조로 원본이 늘던 것, 검토 시험 6≠5)
+## 끝 칸 더하기는 사본에만.
+func test_top_plus_leaves_the_source_alone() -> void:
+	var cv: CanvasSkill = _kit("shin_saimdang")[2]  # (묶음 배열 참조로 원본이 늘던 것, 검토 시험 6≠5)
 	var before := cv.hits_by_stage[cv.hits_by_stage.size() - 1]
 	_at(cv, 9)
 	_at(cv, 9)
 	assert_int(cv.hits_by_stage[cv.hits_by_stage.size() - 1]).is_equal(before)
-	assert_int(SundialSkill.turn_damage(31, 2, 1)).is_equal(16)
-	assert_int(SundialSkill.turn_damage(30, 1, 0)).is_equal(30)
-	for t in [1, 2, 3]:
-		var sum := 0
-		for k in t:
-			sum += SundialSkill.turn_damage(30, t, k)
-		assert_int(sum).is_equal(30)
 	var s: SundialSkill = _kit("sejong")[3]
-	assert_int(s.sweeps).is_equal(1)  # 데이터 기본 한 바퀴, 4단계에 둘
-	assert_int(int(_at(s, 9).get("sweeps"))).is_equal(2)
+	assert_int(s.hands()).is_equal(1)  # 데이터 기본 바늘 하나, 4단계에 둘
+	assert_int((_at(s, 9) as SundialSkill).hands()).is_equal(2)

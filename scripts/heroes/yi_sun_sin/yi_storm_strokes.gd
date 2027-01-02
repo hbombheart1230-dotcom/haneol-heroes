@@ -43,6 +43,11 @@ static func row(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, center
 	sw.peak_at = 1.0
 	sw.hold = YiStormRows.stay(s, l, j, r, t, total, l.row_stay.x * l.charge_stay[step])  # 뒤 줄이 남은 채 새 줄이 더 앞에 쌓인다 (또렷한 줄은 셋까지)
 	sw.dry = l.row_stay.y * l.charge_stay[step]
+	var burst := YiStormBurst.of(s)
+	if burst:
+		sw.draw = burst.draw
+		sw.hold = burst.hold
+		sw.dry = burst.dry
 	sw.swell.y = 0.85  # 마를 때 통째로 가늘어지지 않고 꼬리부터 (37)
 	var seen := YiFinalWave.seen(ctx, center, dir)
 	if s.is_line():
@@ -71,6 +76,8 @@ static func row(ctx: SkillContext, s: BladeStormSkill, l: YiCrescentData, center
 			n.cres_sin = sin(2.0 * atan(2.0 * float(g[2])))
 			n.cres_ratio = 0.5 / n.cres_sin
 		_keep_three(n, s.side_cuts > 0, 1 if s.side_cuts > 0 else 2))
+	if burst and g.size() == 2 and t + burst.echo_late < total - 0.03:
+		YiStormBurst.echo(burst, ctx, s, sw, center, mid, fwd, sgn, Vector3(wave_px(s) * l.charge_thick[step], chord, sag), j, t)
 
 
 ## 긴 칼바람의 한 줄 (37): 칼에서 앞으로 길게 뻗는 가는 획. 칼 쪽부터 그어지고 칼 쪽(꼬리)부터 마른다. 끝은 그때 맞는 거리까지.
@@ -113,3 +120,17 @@ static func _keep_three(n: YiBowStroke, quick: bool, clear := 2) -> void:
 
 static func crescent_rc(_reach: float, chord: float) -> float:
 	return maxf(chord * 0.528, chord * 0.5 / 0.9)
+
+
+## 막 그어질 때만 적 위로 (lift_s초), 그 뒤엔 적 밑으로 내린다.
+static func lift_then_drop(node: Node2D, l: YiCrescentData, behind := false) -> void:
+	if node == null or not node.is_inside_tree() or l.lift_s <= 0.0:  # lift_s 0 = 올리지 않는다 (순신 위를 덮지 않게, 33)
+		return
+	var z := node.z_index
+	var rel := node.z_as_relative
+	node.z_as_relative = false
+	node.z_index = l.head_z
+	node.get_tree().create_timer(l.lift_s, false).timeout.connect(func() -> void:
+		if is_instance_valid(node):
+			node.z_index = l.row_z if behind else z
+			node.z_as_relative = rel and not behind)

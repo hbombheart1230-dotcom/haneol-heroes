@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="YiStormBurstData" format=3]
+; 칼바람 환영검기 (사용자 01-02 "몸짓도 그림자도 검기도 막타 빼고는 빨리 그려지고 사라지게 다이내믹하게 환영검기"). 값 설명은 스크립트.
+
+[ext_resource type="Script" path="res://scripts/data/yi_storm_burst_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")

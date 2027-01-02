@@ -29,7 +29,7 @@ static func on_land(en: Enemy) -> AirSlamFx:
 		if h > 0.0:
 			fx._marks.append([en.global_position, h, 0.0, false])
 		fx._marks.append([en.global_position, 0.0, 0.0, false])
-		Feedback.shake(fx.data.slam_shake)
+		Feedback.shake_to(fx.data.slam_shake)  # 여럿이 함께 떨어져도 한 번 몫까지만 (40: 다섯이면 18px까지 쌓였다)
 	return fx
 
 

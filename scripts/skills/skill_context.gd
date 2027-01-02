@@ -261,8 +261,8 @@ func foretell(pos: Vector2) -> void:
 
 
 ## 휘감는 기술: 바라보는 방향부터 vfx_impact.piece_sweep초에 한 바퀴 돌며 targets를 차례로 strike.
-## 그림(조각 등장·바늘)도 같은 방향·같은 시간으로 펼친다. 눈금이 있으면 지날 때마다 번쩍.
-func sweep(center: Vector2, targets: Array[Enemy], strike: Callable, turns: int = 1) -> SweepRun:
+## delays를 주면 적마다 그 시각에 (해시계: 바늘이 여럿). 그림(조각 등장·바늘)도 같은 방향·같은 시간으로 펼친다. 눈금이 있으면 지날 때마다 번쩍.
+func sweep(center: Vector2, targets: Array[Enemy], strike: Callable, delays: PackedFloat32Array = PackedFloat32Array()) -> SweepRun:
 	var v := skill.vfx_impact if skill else null
 	var start := player.facing.angle() if player and player.facing.length_squared() > 0.0001 else -PI * 0.5
 	var dir_sign := v.piece_dir if v else 1.0
@@ -271,7 +271,7 @@ func sweep(center: Vector2, targets: Array[Enemy], strike: Callable, turns: int 
 	var level := skill.vfx_level if skill else 0
 	var on_tick := func(i: int) -> void: SkillStageFx.tick(v, center, start, i, level)
 	defer_stop = t > 0.0 and Feedback.feel_data().sweep_final_stop > 0.0  # 시작 방향 적(누르는 순간)부터 미룬다
-	return SweepRun.new(strike, center, targets, start, dir_sign, t, ticks, on_tick if ticks > 0 else Callable(), _sweep_done, turns)
+	return SweepRun.new(strike, center, targets, start, dir_sign, t, ticks, on_tick if ticks > 0 else Callable(), _sweep_done, 1, delays)
 
 
 ## 앞으로 펴지는 파도 (해룡참 부채): 적마다 정한 시각(delays)에 벤다. 멈춤은 휘감기와 같이 끝에 한 번 크게 (sweep_final_stop).

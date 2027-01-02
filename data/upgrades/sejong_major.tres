@@ -160,18 +160,18 @@ mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_stopped_0")])
 [sub_resource type="Resource" id="Mod_sundial_shade_0"]
 script = ExtResource("3_mod")
 target = &"counter"
-property = &"shade_time"
+property = &"finale_share"
 op = 0
-value = 2.5
+value = 0.45
 
 [sub_resource type="Resource" id="Up_sundial_shade"]
 script = ExtResource("2_up")
 id = &"sundial_shade"
 auto = true
-word = "그늘이 남는다"
-line = "해시계 그늘이 남는다"
-title = "해시계 · 남는 그늘"
-description = "바늘이 쓸고 간 그늘이 2.5초 남아\n들어온 적도 느려진다"
+word = "판이 깨진다"
+line = "해시계가 깨지며 크게 친다"
+title = "해시계 · 깨지는 판"
+description = "바늘이 다 돌면 해시계가 깨지며\n모두를 크게 한 번 친다"
 icon = ExtResource("icon_sundial_shade")
 color = Color(0.72, 0.15, 0.12, 1)
 max_stacks = 1
@@ -338,7 +338,7 @@ form_of = &"counter"
 side = &"sweep"
 line = "그늘이 한 바퀴 돌며 친다"
 title = "해시계 · 도는 그늘"
-description = "바늘의 긴 그늘이 한 바퀴 돌며\n닿은 졸병을 치고 늦춘다"
+description = "긴 그늘이 해시계 밖까지 함께 돌며\n닿은 졸병을 치고 늦춘다"
 icon = ExtResource("icon_major_double")
 color = Color(0.72, 0.15, 0.12, 1)
 max_stacks = 1

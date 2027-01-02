@@ -1,8 +1,8 @@
 class_name SynergyNoonStar
 extends SynergyCall
 ## 세종 짝패 '정오의 별' (32, 메인 12-26): 해시계(counter)를 쓰면 바늘이 '오' 눈금에 서는 순간, 판 안의 가장 센 적 하나에게 0장의 size배 유성(dash) 하나가 떨어진다 (NoonStarFx).
-## 판에 적이 없으면 안 떨어지고 (다음 바퀴의 정오에 다시 본다), 떨어진 뒤 lock초는 다시 안 부른다. 유성의 쉬는 시간과 따로 (캐스터를 거치지 않는다).
-## 해시계·유성 파일은 그대로 둔다: 해시계의 자리와 바퀴는 발동 직전 같은 셈으로 읽는다.
+## 그때 판에 적이 없으면 뒤따르는 바늘이 정오에 설 때마다 다시 보고 (40: 바늘 여럿이 한 바퀴를 함께 돈다), 떨어진 뒤 lock초는 다시 안 부른다. 유성의 쉬는 시간과 따로 (캐스터를 거치지 않는다).
+## 해시계·유성 파일은 그대로 둔다: 해시계의 자리와 바늘은 발동 직전 같은 셈으로 읽는다.
 
 const NOON := 6  ## 십이지 '오'의 눈금 (자 = 0): 한 바퀴의 절반
 
@@ -92,7 +92,7 @@ static func pick(ctx: SkillContext, center: Vector2, r: float) -> Enemy:
 	return StrongestFoe.of(StrongestFoe.fair(ctx.enemies_in_radius(center, r), center))
 
 
-## 정오를 기다린다: 바퀴마다 '오'에 바늘이 서는 때 한 번씩 보고, 적이 있으면 그 하나만.
+## 정오를 기다린다: 첫 바늘이 '오'에 서는 때부터 바늘마다 한 번씩 보고, 적이 있으면 그 하나만.
 class NoonRun extends SkillRun:
 	var eff: SynergyNoonStar
 	var star: MeteorSkill
@@ -100,7 +100,7 @@ class NoonRun extends SkillRun:
 	var center: Vector2
 	var radius: float
 	var sweep: float
-	var turns: int
+	var hands: int
 	var fx: NoonStarFx
 	var dial_ctx: SkillContext  # 바늘이 치는 시전 (그림만 잠깐 재운다)
 	var loud: SkillDef
@@ -109,7 +109,7 @@ class NoonRun extends SkillRun:
 	var way: float
 	var _aim := Vector2.ZERO
 	var _t := 0.0
-	var _turn := 0
+	var _looks := 0
 	var foe_found := false
 	var _until := INF
 	var _since := 0.0  # 별이 떠난 뒤
@@ -129,7 +129,7 @@ class NoonRun extends SkillRun:
 		ctx.set_meta(EnemyFling.META_CAST, true)  # 졸병이 멀리 날아가지 않는다: 반 걸음만 밀려 판 위에 남는다
 		center = SkillAim.point(c, true) if SkillAim.enabled(c) else c.player.global_position
 		radius = dial.radius
-		turns = maxi(dial.sweeps, 1) + dial.more_sweeps
+		hands = dial.hands()
 		var v := dial.vfx_impact
 		sweep = v.piece_sweep if v else 0.9
 		var facing := c.player.facing.angle() if c.player.facing.length_squared() > 0.0001 else -PI * 0.5
@@ -159,9 +159,9 @@ class NoonRun extends SkillRun:
 		_t += delta
 		if foe_found:
 			return _hush(delta)
-		if _t < sweep * (_turn + float(NOON) / 12.0):
+		if _t < noon_at(_looks):
 			return false
-		_turn += 1
+		_looks += 1
 		var free := float(ctx.player.get_meta(eff._key(), -INF)) <= SynergyMark.now()  # 기다리는 사이 다른 해시계가 불렀으면 이번 정오는 거른다
 		var foe := SynergyNoonStar.pick(ctx, center, radius) if free else null
 		if foe:
@@ -172,10 +172,16 @@ class NoonRun extends SkillRun:
 				fx.launch(foe)
 			foe_found = true
 			return false
-		if _turn >= turns:
+		if noon_at(_looks) >= sweep:
 			_fade()
 			finished = true
+		elif is_instance_valid(fx):
+			fx.start -= way * TAU / hands  # 빛은 다음에 정오에 설 바늘로 옮겨 탄다: 늘 그 바늘에서 떠난다
 		return finished
+
+	## i번째로 보는 때 (초): 첫 바늘이 반 바퀴를 돈 때, 그 뒤로는 다음 바늘이 그 자리에 설 때마다.
+	func noon_at(i: int) -> float:
+		return sweep * (float(NOON) / 12.0 + float(i) / hands)
 
 	## 별이 떨어지는 동안과 닿은 직후: 바늘이 떨어질 자리 둘레를 지나는 틀에는 타격 그림(금빛 부채·글자) 없는 해시계로 친다.
 	func _hush(delta: float) -> bool:
@@ -194,8 +200,10 @@ class NoonRun extends SkillRun:
 			_wake()
 			finished = true
 			return true
-		var tip := center + Vector2.from_angle(start + way * TAU * _t / sweep) * radius
-		var near := Geometry2D.get_closest_point_to_segment(_aim, center, tip).distance_to(_aim) <= star.radius * eff.hush_reach
+		var near := false
+		for k in hands:
+			var tip := center + Vector2.from_angle(start + way * TAU * _t / sweep + TAU * k / hands) * radius
+			near = near or Geometry2D.get_closest_point_to_segment(_aim, center, tip).distance_to(_aim) <= star.radius * eff.hush_reach
 		if near and quiet == null:
 			quiet = loud.duplicate() as SkillDef
 			quiet.vfx_hit = null

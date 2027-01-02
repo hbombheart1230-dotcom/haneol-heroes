@@ -67,9 +67,26 @@ func test_the_star_goes_to_the_strongest_at_noon_only() -> void:
 	assert_int(int(enemies[1].get_meta(&"raw"))).is_equal(run.star.damage)
 
 
+## 바늘이 여럿이면 첫 정오에 적이 없어도 뒤따르는 바늘이 정오에 설 때 다시 본다. 바늘 하나면 한 번뿐.
+func test_later_hands_look_again() -> void:
+	for more in [0, 3]:
+		_clock += 10.0
+		var run := _cast([[Vector2(2000, 0), BOSS]], {&"sundial_again": more} if more > 0 else {})
+		assert_int(run.hands).is_equal(more + 1)
+		_spin(run, run.sweep * 0.5 + 0.05)
+		assert_bool(run.foe_found).is_false()
+		enemies[0].global_position = run.center + Vector2(100, 0)
+		_spin(run, run.sweep * 0.3)
+		assert_bool(run.foe_found).is_equal(more > 0)
+		if more > 0:  # 빛은 그때 정오에 선 바늘의 자리에서 떠난다
+			var noon := Vector2.from_angle(run.start + run.way * PI)
+			assert_float((run.fx.rim(run.fx._go) - run.center).normalized().dot(noon)).is_greater(0.95)
+		run.cancel()
+
+
 func test_no_foe_no_star() -> void:
 	var run := _cast([])
-	_spin(run, run.sweep * run.turns + 0.5)
+	_spin(run, run.sweep + 0.5)
 	assert_bool(run.finished).is_true()
 	assert_bool(is_instance_valid(run.fx) and run.fx.landed).is_false()
 	assert_object(_eff().on_cast(ctx, 0.0)).is_not_null()  # 안 떨어졌으면 잠기지도 않는다
@@ -130,7 +147,7 @@ func test_a_waiting_dial_keeps_the_lock() -> void:
 	var one := _cast([[Vector2(100, 0), BOSS]])
 	var two := _eff().on_cast(ctx, 0.0) as SynergyNoonStar.NoonRun
 	_spin(one, one.sweep * 0.5 + 0.02)
-	_spin(two, two.sweep * two.turns + 0.5)
+	_spin(two, two.sweep + 0.5)
 	assert_bool(one.foe_found).is_true()
 	assert_bool(two.foe_found).is_false()
 	assert_bool(two.finished).is_true()

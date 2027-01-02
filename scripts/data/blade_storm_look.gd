@@ -58,6 +58,8 @@ extends Resource
 
 ## 초승달 검기 (12-25 사용자): 있으면 잔 칼·막타를 그림 띠 대신 휜 칼날 한 획으로 긋는다 (YiCrescentFx).
 @export var crescent: YiCrescentData
+## 환영검기 (01-02): 세 묶음 박자, 막타 빼고 빨리 긋고 빨리 거둔다 (YiStormBurst). 비면 예전 박자.
+@export var burst: YiStormBurstData
 
 @export_group("환영검무식 연속 베기 (12-19 사용자 '칼바람은 고정 상태로 칼질만', 참고 느낌·구조만)")
 ## 켜면 칼마다 짧고 곧은 칼줄 하나를 명중 순간부터 flurry_draw초에 칠한다 (미리 칠하지 않아 한 줄씩 탁탁).

@@ -27,6 +27,14 @@ func before_test() -> void:
 	ctx.fx = fx
 
 
+## 환영검기를 뺀 예전 박자 (휘두름 하나에 초승달 하나).
+func _plain() -> BladeStormSkill:
+	var s := _storm(false)
+	s.look = s.look.duplicate() as BladeStormLook
+	s.look.burst = null
+	return s
+
+
 func _storm(flat := true) -> BladeStormSkill:
 	var s := (YI.kit.charge as BladeStormSkill).duplicate() as BladeStormSkill
 	if flat:  # 줄·막타 시험은 평평한 채움(BladeCutFx) 판으로 (33 새 붓획은 아래 따로)
@@ -243,7 +251,7 @@ func test_finale_side_share_only_for_side_troops() -> void:
 
 ## 막타 때 (사용자 12-28 "칼이랑 맞추고 좀 늦춰야"): 쓴 뒤 1.0초, 다 채움도 그보다 0.45초 넘게 늦지 않다. 휘두름은 막타 앞까지 고르게.
 func test_finale_lands_on_the_last_big_swing() -> void:
-	var s := _storm(false)
+	var s := _plain()
 	for many in [0, 1, 2, 3, 4]:
 		s.extra_cuts = 3 * many
 		var span := s.cut_total(1.0)
@@ -259,7 +267,7 @@ func test_finale_lands_on_the_last_big_swing() -> void:
 
 ## 칼끝 표 (12-28): 새 붓획 초승달은 휘두름마다 하나, 칼이 앞을 지나는 때에 다 그어지고, 방향은 동작·겨눈 쪽의 표대로. 막타 앞 당김의 칼도 막타가 떠나는 때에 앞을 지난다.
 func test_rows_follow_swings_and_blade_crossings() -> void:
-	var s := _storm(false)
+	var s := _plain()
 	var l := s.look.crescent
 	l.tex_stroke = true
 	var total := YiFinalWave.hit_total(s, 1.1)
@@ -282,7 +290,7 @@ func test_rows_follow_swings_and_blade_crossings() -> void:
 
 ## 많이 0~4장(모으기 가득): 초승달 4·5·6·7·8개 = 한 장에 휘두름 하나씩, 칼 수와 칼마다 피해는 그대로 (12-28).
 func test_many_cards_add_one_stroke_each() -> void:
-	var s := _storm(false)
+	var s := _plain()
 	assert_float(s.extra_cut_time).is_equal_approx(0.035, 0.0001)
 	var small := -1
 	for k in 5:
@@ -294,7 +302,7 @@ func test_many_cards_add_one_stroke_each() -> void:
 
 ## 모은 칸 (사용자 12-29 "기모으는 차이가 없는데?"): 한 칸 2획, 두 칸 3획, 다 모음 4획. 굵기·머무는 시간도 칸마다 다르고 많이 패는 그 위에 얹힌다.
 func test_each_charge_step_shows_more_strokes() -> void:
-	var s := _storm(false)
+	var s := _plain()
 	var l := s.look.crescent
 	for many in [0, 1, 4]:
 		s.extra_cuts = 3 * many

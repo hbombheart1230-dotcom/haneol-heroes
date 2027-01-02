@@ -45,6 +45,8 @@ var rim_ink: float = 0.0
 ## 띠 폭 몫·점 수명 (영웅마다 heroes[id].blade_share·life, 없으면 data 값): 긴 창은 좁게.
 var share: float = 0.35
 var life: float = 0.22
+var _quick_life := 0.0
+var _quick_until := 0.0
 ## 새 판 (heroes[id].fresh, 12-17 순신 '파도물결'): 띠 안쪽(손 쪽) → 바깥(칼끝) 색 사이와 흰 물마루·물보라 자식.
 var inner := Color.WHITE
 var outer := Color.WHITE
@@ -112,9 +114,20 @@ func clip(dir: Vector2, secs: float) -> void:
 	clip_until = _clock + secs
 
 
+## secs초 동안 띠가 sec초만 남게 (칼바람 환영검기: 잔 칼 자취를 빨리 거둔다). unclip이 함께 푼다.
+func quick(sec: float, secs: float) -> void:
+	_quick_life = sec
+	_quick_until = _clock + secs
+
+
+func _life_now() -> float:
+	return minf(_quick_life, life) if _clock < _quick_until else life
+
+
 ## 잘라내기를 푼다. 칼끝이 앞쪽 밖에 있었으면 옛 띠를 지운다 (다음 자리까지 곧게 이어지지 않게).
 func unclip() -> void:
 	clip_dir = Vector2.ZERO
+	_quick_until = 0.0
 	if _clip_cut:
 		_pts.clear()
 		_clip_cut = false
@@ -196,7 +209,7 @@ func _process(delta: float) -> void:
 	_clock += delta
 	if _stroke_mat:
 		material = _stroke_mat if fresh_on() else _ink_mat
-	while not _pts.is_empty() and _clock - float(_pts[0]["t"]) > life:
+	while not _pts.is_empty() and _clock - float(_pts[0]["t"]) > _life_now():
 		var gone: Dictionary = _pts.pop_front()
 		if crest:
 			crest.drop(gone)
@@ -282,7 +295,7 @@ func _draw() -> void:
 	var turned := dry_by_turn(src, parry_sweep) if hit_back else PackedFloat32Array()
 	for i in n:
 		var p: Dictionary = src[n - 1 - i]  # 0 = 새것 (칼끝, 굵은 털 쪽)
-		var age := clampf((_clock - float(p["t"])) / maxf(life, 0.001), 0.0, 1.0)
+		var age := clampf((_clock - float(p["t"])) / maxf(_life_now(), 0.001), 0.0, 1.0)
 		if not turned.is_empty() and p.get("parry", false):
 			age = maxf(age, turned[n - 1 - i])
 		var tip: Vector2 = p["tip"]

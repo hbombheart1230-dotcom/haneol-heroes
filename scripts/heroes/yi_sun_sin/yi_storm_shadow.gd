@@ -19,6 +19,7 @@ var dir := Vector2.UP
 var total := 1.0
 var lead := 0.05
 var pull_at := -1.0  ## >= 0: 영웅과 같은 새 박자 (휘두름 수 + 이 때부터 당김)
+var wind_at := -1.0  ## 막타 자세를 잡는 때 (환영검기: 칼질이 이어지는 동안 당김에서 멈추지 않고 벤다, 사용자 01-02)
 var sweep := Vector2.ZERO  ## 막타 획의 [반각(rad), 훑는 초]: 0이면 옛 막타 자세 (data.final_anim)
 var face_aim := false  ## 몸이 늘 겨눈 쪽을 본다 (새 붓획 초승달 칼바람)
 var t := 0.0
@@ -53,11 +54,14 @@ static func spawn(run: YiStormRun) -> YiStormShadow:
 	var new_beat := not run.skill.is_line() and look.crescent != null and look.crescent.tex_stroke and look.body_motion.pull_lead > 0.0
 	s.dirs = BladeStormFx.body_dirs(run.skill, look.body_motion, run.dir, run.total)
 	if new_beat:  # 영웅 몸과 같은 박자: 줄 수만큼 휘두르고 마지막은 당김
-		s.dirs = s.dirs.slice(0, YiCrescentFx.swings(run.skill, run.total))
+		s.dirs = YiStormRows.swing_dirs(s.dirs, YiCrescentFx.swings(run.skill, run.total))
 		s.dirs.append(run.dir)
 		s.pull_at = maxf(YiCrescentFx.pull_at(run.skill, run.total), float(s.dirs.size() - 2) * s.motion.blink_step + YiCrescentFx.SWING_END)
 		if sheet_has(s.sheet, s.motion.pull_sheet):
 			s.sweep = Vector2(YiFinalWave.sweep_half(run.skill), look.sweep_time)
+		s.wind_at = s.pull_at
+		if YiStormBurst.of(run.skill) and s.sweep.x > 0.0:
+			s._keep_slashing(YiStormBurst.of(run.skill).shadow_wind)
 	s.t = run.elapsed
 	s._scale = Vector2.ONE * h.sprite_scale * _live_ratio(view, h.sprite_sheet)
 	s._offset = h.sprite_offset
@@ -71,6 +75,14 @@ static func spawn(run: YiStormRun) -> YiStormShadow:
 	s.global_position = run.center
 	s._pose()
 	return s
+
+
+## 막타 획이 돌기 직전까지 같은 박자로 벰을 잇는다 (전에는 당김 0.25초 동안 한 자세로 서 있었다).
+func _keep_slashing(wind: float) -> void:
+	wind_at = maxf(total - sweep.y * 0.5 - wind, pull_at)
+	var n := dirs.size() - 1
+	for k in range(n, ceili(wind_at / maxf(motion.blink_step, 0.001))):
+		dirs.insert(k, dirs[k - 3] if k >= 3 else dirs[k % n])
 
 
 ## 3D 화면 판과 구운 칸의 크기 비 (DashLookFx._baked_frame과 같은 셈). 2D 영웅은 1.
@@ -140,24 +152,24 @@ static func swing_cell(deg: PackedFloat32Array, want: float, face: float) -> Vec
 ## 시각 at의 [벰 번호, 동작, 칸, 보는 쪽, 자리]: 벰마다 영웅 몸(BodyMotion.blink)과 같은 동작·쪽·자리, 끝은 막타가 total에 닿는 자세.
 func pose_at(at: float) -> Array:
 	var n := dirs.size()
-	if sweep.x > 0.0 and at >= pull_at:  # 막타: 몸(YiBladeTurn)과 같은 가로 베기, 획이 도는 각 그대로
+	if sweep.x > 0.0 and at >= wind_at:  # 막타: 몸(YiBladeTurn)과 같은 가로 베기, 획이 도는 각 그대로
 		var u := clampf((at - total) / maxf(sweep.y, 0.001) + 0.5, 0.0, 1.0)
 		var e := u * u * (3.0 - 2.0 * u)
 		var want := dir.angle() + lerpf(-sweep.x, sweep.x, e)
 		var cell := swing_cell(data.swing_deg, want, want + lerpf(2.0, 0.3, e))
 		return [n - 1, String(motion.pull_sheet), cell.y, Vector2.from_angle(TAU * cell.x / 8.0), dirs[n - 1] * maxf(motion.pull_px, 0.0)]
-	if at >= total - data.final_lead:
+	if sweep.x <= 0.0 and at >= total - data.final_lead:
 		var anim := String(data.final_anim)
 		var f := sheet.strike_frame(anim) + floori((at - total) * _fps(anim))
 		var out := 1.0 - pow(1.0 - clampf((at - total + data.final_lead) / maxf(data.final_lead, 0.001), 0.0, 1.0), 2.0)
 		return [n, anim, clampi(f, 0, sheet.frame_count(anim) - 1), dir, dir * data.final_px * out]
-	if pull_at >= 0.0 and at >= pull_at:  # 당김: 끝 동작을 0번 칸부터
+	if pull_at >= 0.0 and at >= maxf(pull_at, wind_at):  # 당김: 끝 동작을 0번 칸부터
 		var pa := String(motion.anims[motion.anims.size() - 1])
 		return [n - 1, pa, clampi(floori((at - pull_at) * _fps(pa)), 0, sheet.frame_count(pa) - 1), dir, dirs[n - 1] * motion.blink_px]
 	var k := clampi(floori(at / maxf(motion.blink_step, 0.001)), 0, n - 1 - (1 if pull_at >= 0.0 else 0))
 	var a := String(motion.anims[k % motion.anims.size()])
 	var from := BodyMotion.beat_from(player_view, motion, k, a, lead) if is_instance_valid(player_view) else 0
-	var fr := from + floori((at - motion.blink_step * k) * _fps(a))
+	var fr := from + floori((at - motion.blink_step * k) * _fps(a) * motion.blink_speed)
 	return [k, a, clampi(fr, 0, sheet.frame_count(a) - 1), dir if face_aim else dirs[k], dirs[k] * motion.blink_px]  # 자리는 벰마다, 보는 쪽은 (새 초승달 칼바람) 늘 겨눈 쪽
 
 

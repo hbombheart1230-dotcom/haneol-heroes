@@ -1003,8 +1003,8 @@ msgid "해시계 · 거듭 쓸기"
 msgstr "Sundial · Second Sweep"
 
 #: data/upgrades/sejong.tres
-msgid "바늘이 한 바퀴 더 돌며\n작게 또 친다"
-msgstr "The shadow sweeps around again\nfor smaller hits"
+msgid "바늘이 하나 더 함께 돌며\n작게 또 친다"
+msgstr "One more shadow sweeps along\nfor smaller hits"
 
 msgid "한 방"
 msgstr "Burst"
@@ -1030,8 +1030,8 @@ msgid "별자리 +%s"
 msgstr "Constellations +%s"
 
 #: data/ui/upgrade_readout.tres
-msgid "한 바퀴 +%s"
-msgstr "Sweeps +%s"
+msgid "바늘 +%s"
+msgstr "Shadows +%s"
 
 msgid "땅이 더 넓게 울린다"
 msgstr "The quake spreads wider"
@@ -1144,11 +1144,11 @@ msgstr "Plum · Petal Hop"
 msgid "맞은 적에게서 꽃잎 둘이 튀어\n옆 적을 친다"
 msgstr "Two petals leap from each foe hit\nand strike others nearby"
 
-msgid "해시계 · 남는 그늘"
-msgstr "Sundial · Lingering Shadow"
+msgid "해시계 · 깨지는 판"
+msgstr "Sundial · Shattering Dial"
 
-msgid "바늘이 쓸고 간 그늘이 2.5초 남아\n들어온 적도 느려진다"
-msgstr "Its shadow lingers for 2.5s,\nslowing foes who step in"
+msgid "바늘이 다 돌면 해시계가 깨지며\n모두를 크게 한 번 친다"
+msgstr "The dial shatters at the end,\nstriking all foes hard"
 
 msgid "파도격 · 넓은 물길"
 msgstr "Tide Strike · Broad Wake"
@@ -1393,11 +1393,11 @@ msgstr "Constellation strikes again"
 msgid "성좌진이 더 넓게 친다"
 msgstr "Constellation hits wider"
 
-msgid "해시계가 한 바퀴 더 친다"
-msgstr "Sundial sweeps once more"
+msgid "해시계 바늘이 하나 더 친다"
+msgstr "Sundial gains a shadow"
 
-msgid "한 바퀴 더"
-msgstr "1 more turn"
+msgid "바늘 하나 더"
+msgstr "1 more shadow"
 
 msgid "해시계가 더 넓게 늦춘다"
 msgstr "Sundial slows a wider area"
@@ -1405,8 +1405,8 @@ msgstr "Sundial slows a wider area"
 msgid "별빛 줄과 별이 더 넓게 친다"
 msgstr "Star lines and stars hit wider"
 
-msgid "해시계가 더 넓어지고 더 오래 늦춘다"
-msgstr "Sundial grows wider and slows longer"
+msgid "해시계가 더 넓어져\n더 많은 적을 치고 늦춘다"
+msgstr "Sundial grows wider,\nhitting and slowing more foes"
 
 msgid "정음진 끝에 글자가 튄다"
 msgstr "28 letters burst out"
@@ -1426,11 +1426,11 @@ msgstr "Constellation drawn twice"
 msgid "한 번 더 긋는다"
 msgstr "Drawn once more"
 
-msgid "해시계 그늘이 남는다"
-msgstr "Sundial shadow lingers"
+msgid "해시계가 깨지며 크게 친다"
+msgstr "Sundial shatters on foes"
 
-msgid "그늘이 남는다"
-msgstr "The shadow lingers"
+msgid "판이 깨진다"
+msgstr "The dial shatters"
 
 msgid "한 마리 더"
 msgstr "1 more insect"
@@ -1690,8 +1690,8 @@ msgid "그늘이 한 바퀴 돌며 친다"
 msgstr "A shadow sweeps foes"
 
 #: data/upgrades/sejong_major.tres
-msgid "바늘의 긴 그늘이 한 바퀴 돌며\n닿은 졸병을 치고 늦춘다"
-msgstr "The long shadow sweeps round,\nhitting and slowing grunts"
+msgid "긴 그늘이 해시계 밖까지 함께 돌며\n닿은 졸병을 치고 늦춘다"
+msgstr "A long shadow sweeps past the dial,\nhitting and slowing grunts"
 
 #: data/upgrades/sejong_major.tres
 msgid "해시계 · 멎은 바늘"

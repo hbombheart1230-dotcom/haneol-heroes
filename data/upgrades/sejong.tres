@@ -216,20 +216,6 @@ max_stacks = 3
 weight = 1.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_star_fast_0")])
 
-[sub_resource type="Resource" id="Mod_sundial_long_0"]
-script = ExtResource("3_mod")
-target = &"counter"
-property = &"slow_time"
-op = 0
-value = 0.5
-
-[sub_resource type="Resource" id="Mod_sundial_long_1"]
-script = ExtResource("3_mod")
-target = &"counter"
-property = &"mark_time"
-op = 0
-value = 0.5
-
 [sub_resource type="Resource" id="Mod_sundial_long_2"]
 script = ExtResource("3_mod")
 target = &"counter"
@@ -241,8 +227,8 @@ value = 1.1
 script = ExtResource("3_mod")
 target = &"counter"
 property = &"radius"
-op = 1
-value = 1.0415
+op = 0
+value = 22.5
 
 [sub_resource type="Resource" id="Up_sundial_long"]
 script = ExtResource("2_up")
@@ -251,12 +237,12 @@ word = "더 넓게"
 row = &"wide"
 line = "해시계가 더 넓게 늦춘다"
 title = "해시계 · 긴 그림자"
-description = "해시계가 더 넓어지고 더 오래 늦춘다"
+description = "해시계가 더 넓어져\n더 많은 적을 치고 늦춘다"
 icon = ExtResource("icon_sundial_long")
 color = Color(0.72, 0.15, 0.12, 1)
 max_stacks = 3
 weight = 1.0
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_sundial_long_wide"), SubResource("Mod_sundial_long_0"), SubResource("Mod_sundial_long_1"), SubResource("Mod_sundial_long_2")])
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_sundial_long_wide"), SubResource("Mod_sundial_long_2")])
 
 [sub_resource type="Resource" id="Mod_sundial_dmg_v0"]
 script = ExtResource("3_mod")
@@ -286,11 +272,11 @@ value = 1.0
 [sub_resource type="Resource" id="Up_sundial_again"]
 script = ExtResource("2_up")
 id = &"sundial_again"
-word = "한 바퀴 더"
+word = "바늘 하나 더"
 row = &"many"
-line = "해시계가 한 바퀴 더 친다"
+line = "해시계 바늘이 하나 더 친다"
 title = "해시계 · 거듭 쓸기"
-description = "바늘이 한 바퀴 더 돌며\n작게 또 친다"
+description = "바늘이 하나 더 함께 돌며\n작게 또 친다"
 icon = ExtResource("icon_sundial_again")
 color = Color(0.72, 0.15, 0.12, 1)
 max_stacks = 3
