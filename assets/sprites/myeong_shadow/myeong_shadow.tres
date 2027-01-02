@@ -8,6 +8,7 @@ frame_size = 256
 directions = 8
 anim_names = PackedStringArray("idle", "run", "attack", "hit", "down", "fly", "death")
 texture_paths = PackedStringArray("res://assets/sprites/myeong_shadow/idle.png", "res://assets/sprites/myeong_shadow/run.png", "res://assets/sprites/myeong_shadow/attack.png", "res://assets/sprites/myeong_shadow/hit.png", "res://assets/sprites/myeong_shadow/down.png", "res://assets/sprites/myeong_shadow/fly.png", "res://assets/sprites/myeong_shadow/death.png")
+cell_sizes = PackedInt32Array(256, 256, 256, 256, 256, 256, 256)
 frame_counts = PackedInt32Array(4, 8, 6, 3, 8, 6, 6)
 fps = PackedFloat32Array(6.0, 10.0, 10.0, 12.0, 10.0, 12.0, 10.0)
 loops = Array[bool]([true, true, false, false, false, false, false])

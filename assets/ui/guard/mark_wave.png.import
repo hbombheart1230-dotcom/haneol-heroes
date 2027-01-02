@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/mark_wave.png-65569f68daf70e31e6e0e1ce6b3d8e8
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.92
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

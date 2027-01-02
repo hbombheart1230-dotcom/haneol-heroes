@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/major_focus.png-18bce7a15526c8f74e4c7a927d171
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.92
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

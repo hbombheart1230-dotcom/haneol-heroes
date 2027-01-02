@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/kur_hook.png-cad371e88815531d0d9ce59f08df9edc
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.96
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

@@ -3,6 +3,7 @@ extends GdUnitTestSuite
 ## export_presets.cfg 의 exclude_filter 에 낱개 파일로 적은 그림은 APK 에 안 들어간다.
 ## 누가 그 그림을 다시 쓰기 시작하면 폰에서만 그림이 비므로, 게임 코드·데이터가 참조하지 않는지 여기서 확인한다.
 
+const ExcludeRefs := preload("res://tests/test_export_exclude_refs.gd")
 const PRESETS := "res://export_presets.cfg"
 const SCAN_DIRS := ["res://scripts", "res://scenes", "res://data", "res://assets", "res://shaders"]
 const SCAN_EXT := ["gd", "tres", "tscn", "gdshader"]
@@ -66,6 +67,8 @@ func test_excluded_images_are_not_referenced_by_the_game() -> void:
 			continue  # 같이 빠지는 파일끼리의 참조는 괜찮다 (예: 빠진 중간 우두머리 소개 .tres → 그 초상)
 		var body := FileAccess.get_file_as_string(src)
 		for p in excluded:
+			if ExcludeRefs.lazy_sheet(body, p):
+				continue  # 3D 몸만 쓰는 시트의 그림 (test_export_3d_sheets가 지킨다)
 			if body.contains("res://" + p) or (uids.has(p) and body.contains(uids[p])):
 				hits.append("%s -> %s" % [src, p])
 	assert_array(hits).override_failure_message(
