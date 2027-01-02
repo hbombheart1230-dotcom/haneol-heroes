@@ -8,8 +8,8 @@
 script = ExtResource("1_c")
 palette = ExtResource("pal")
 draw = 0.13
-hold = 0.04
-dry = 0.55
+hold = 0.26
+dry = 0.63
 depth = 0.52
 edge_px = 4.0
 cover = 0.4

@@ -7,7 +7,7 @@
 [resource]
 script = ExtResource("1_hit")
 palette = ExtResource("2_pal")
-life = 0.8
+life = 1.15
 shade = false
 squash = 1.0
 jets = true
