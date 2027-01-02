@@ -89,9 +89,7 @@ static func plain_mult(e: Enemy) -> float:
 	var m := e.affix.damage_taken_mult if e.affix else 1.0
 	if a and a.state == EnemyAttack.State.RECOVER:
 		m *= e.brain.ai.punish_mult
-	if e._bonus != HitBonus.NONE:
-		m *= HitBonus.mult(e._bonus, feel)
-	m *= HeroGrowth.run_damage_mult
+	m *= HitBonus.mult(e._bonus, feel) * HeroGrowth.run_damage_mult
 	if e.phase_invuln > 0.0:
 		m *= 0.0
 	if e.has_meta(FixedGiant.META):

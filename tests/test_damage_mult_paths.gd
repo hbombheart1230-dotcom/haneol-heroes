@@ -81,3 +81,21 @@ func test_held_back_time_is_counted_later() -> void:
 	assert_float(a.unstick._t).is_equal_approx(1.2, 0.001)
 	a.unstick.step(a, 0.02, want, false)
 	assert_float(a.unstick._t).is_equal_approx(1.2, 0.001)
+
+
+## 옮길 때가 다 된 걸음은 늦은 틀의 둘째 걸음이라도 바로 센다: 미루면 그새 공격을 시작해 옮김이 취소된다.
+func test_unstick_does_not_wait_when_it_is_due() -> void:
+	var e := sp.spawn_at(load("res://data/enemies/cc_mouse.tres") as EnemyData, Vector2(300, 0))
+	e.set_physics_process(false)
+	var ai := Enemy.ai_data()
+	var u := EnemyUnstick.new()
+	u._t = ai.unstick_secs - 0.5
+	u.step(e, 1.0 / 60.0, Vector2.ZERO, false)
+	assert_float(u._owed).is_greater(0.0)  # 아직 멀었다: 모아 둔다
+	u._t = ai.unstick_secs - 0.001
+	u.step(e, 1.0 / 60.0, Vector2.ZERO, false)
+	assert_float(u._owed).is_equal(0.0)  # 다 됐다: 이 걸음에 센다
+	u = EnemyUnstick.new()
+	u._pocket_t = minf(ai.pocket_secs, ai.unstick_secs) - 0.001
+	u.step(e, 1.0 / 60.0, Vector2.ZERO, false)
+	assert_float(u._owed).is_equal(0.0)
