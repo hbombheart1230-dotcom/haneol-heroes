@@ -28,7 +28,7 @@ func test_band_is_one_stroke_to_hit_edge() -> void:
 		var d := _atk(c[1], c[2], c[3])
 		var s := BossElementFx.own_band(fx, d)
 		assert_object(s).override_failure_message(id).is_not_null()
-		assert_float(s.life()).override_failure_message(id).is_less_equal(0.351)
+		assert_float(s.life()).override_failure_message(id).is_less_equal(0.75)
 		assert_bool(s.under_bodies).is_true()
 		var f := ElementStrokeFx.band(parent, s, Vector2(10, 20), Vector2.RIGHT, d.length, d.width)
 		assert_vector(f.global_position + f.point(0.0)).is_equal_approx(Vector2(10, 20), Vector2(0.5, 0.5))

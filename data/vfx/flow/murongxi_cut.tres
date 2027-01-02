@@ -8,8 +8,8 @@
 script = ExtResource("1_c")
 palette = ExtResource("pal")
 draw = 0.1
-hold = 0.02
-dry = 0.28
+hold = 0.1
+dry = 0.36
 ; 39: 한 획을 굵고 진하게 — 성기던 몸을 채움 (눈발은 그대로)
 ; 크기 1걸음: 띠의 윗부분이 비던 것을 몸 쪽까지
 bow = 0.18
@@ -20,7 +20,7 @@ inner_fade = 0.25
 leaves = 0
 drift = 1.0
 drift_reach = 0.95
-drift_time = 0.85
+drift_time = 1.1
 flakes = 34
 big_flakes = 4
 ; 39: 시작을 눌러 굵게, 끝은 가늘게 (휘두른 쪽이 읽힌다). 떨림은 톱니가 아니라 긴 붓결

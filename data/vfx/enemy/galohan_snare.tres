@@ -5,3 +5,7 @@
 
 [resource]
 script = ExtResource("1_d")
+wide = 25.0
+furrow_px = 34.0
+furrow_long = 120.0
+drop = 0.7

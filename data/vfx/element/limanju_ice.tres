@@ -248,8 +248,8 @@ grow = 1.0
 under_bodies = true
 start_k = 0.5
 draw_on = 0.18
-hold = 0.12
-dry = 0.05
+hold = 0.24
+dry = 0.3
 
 [sub_resource type="Resource" id="Trim"]
 script = ExtResource("5_trim")

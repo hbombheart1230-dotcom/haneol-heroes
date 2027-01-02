@@ -59,17 +59,17 @@ dust_by_tier = PackedInt32Array(0, 0, 0, 0, 0)
 [sub_resource type="Resource" id="Cone"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_band")
-width_px = 84.0
+width_px = 100.0
 radius_k = 0.8
 sweep_k = 0.95
 tail_w = 0.6
 tip_w = 0.3
 tint = Color(1, 1, 1, 0.95)
 grow = 1.2
-start_k = 0.5
-draw_on = 0.16
-hold = 0.35
-dry = 0.35
+start_k = 0.66
+draw_on = 0.24
+hold = 0.42
+dry = 0.38
 thin_to = 0.8
 strokes_by_tier = PackedInt32Array(1, 1, 2, 2, 3)
 echo_delay = 0.05
@@ -117,7 +117,7 @@ width_by_tier = PackedFloat32Array(1, 1, 1, 1, 1.2)
 [sub_resource type="Resource" id="Charge"]
 script = ExtResource("2_stroke")
 body_tex = ExtResource("t_band")
-width_px = 84.0
+width_px = 76.0
 width_by_tier = PackedFloat32Array(1, 1, 1, 1, 1)
 radius_k = 1.0
 twist_turns = 0.8
@@ -128,7 +128,7 @@ tint = Color(1, 1, 1, 0.95)
 grow = 1.1
 start_k = 0.55
 draw_on = 0.14
-hold = 0.3
+hold = 0.25
 dry = 0.35
 under_bodies = true
 thin_to = 0.85
@@ -176,7 +176,7 @@ grow = 1.1
 under_bodies = true
 start_k = 0.7
 draw_on = 0.16
-hold = 0.34
+hold = 0.56
 dry = 0.4
 dust_tex = ExtResource("t_ember")
 dust_size = Vector2(36, 36)
@@ -301,7 +301,7 @@ art_swap = {
 "res://assets/vfx/enemy/shimazu_fx.png@512,0": SubResource("N_burst"),
 "res://assets/vfx/enemy/shimazu_fx.png@0,512": SubResource("N_cres"),
 ExtResource("o_cut"): SubResource("N_cut"),
-ExtResource("o_slash"): SubResource("N_slash"),
+ExtResource("o_slash"): null,
 ExtResource("o_break"): SubResource("N_break"),
 ExtResource("o_planks"): SubResource("N_planks"),
 ExtResource("o_siege"): SubResource("N_siege"),

@@ -9,4 +9,4 @@ leaves = 30
 leaf = Color(0.3, 0.58, 0.22, 1)
 leaf_px = 38.0
 leaf_fly = 130.0
-leaf_life = 0.7
+leaf_life = 1.1

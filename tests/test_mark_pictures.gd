@@ -60,7 +60,8 @@ func test_shimazu_thrust_keeps_the_fire_at_the_tip() -> void:
 	assert_object(EnemyAttackFx.pick(d, fx, EnemyFxSet.Slot.STRIKE)).is_null()
 	assert_object(EnemyAttackFx.pick(d, fx, EnemyFxSet.Slot.IMPACT)).is_not_null()
 	d.kind = EnemyAttackData.Kind.CHARGE
-	assert_object(BossElementFx.own_band(fx, d)).is_null()  # 돌진은 제 불 띠 그대로
+	assert_object(BossElementFx.own_band(fx, d)).is_same(fx.element.charge_band)  # 돌진은 길을 채우는 불 획 하나 (찌르기 끝 획과 따로)
+	assert_float(fx.element.charge_band.life()).is_less_equal(1.1)
 
 
 func test_kurushima_tide_is_the_thick_wave() -> void:

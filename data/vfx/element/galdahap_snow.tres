@@ -285,8 +285,8 @@ grow = 1.0
 under_bodies = true
 start_k = 0.5
 draw_on = 0.18
-hold = 0.12
-dry = 0.05
+hold = 0.24
+dry = 0.3
 
 [sub_resource type="Resource" id="GrabBand"]
 ; 39 붙잡아 던지기: 손을 뻗은 띠를 눈 쓸린 한 획이 덮는다 (OwnBand와 같은 붓과 색). 맞는 틀에 거의 다 그어져 있다.

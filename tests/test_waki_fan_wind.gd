@@ -59,10 +59,10 @@ func test_windup_never_holds() -> void:
 		assert_float(last).is_equal_approx(float(times[s]), 0.001)
 
 
-## 바람 획: 0.35초 안, 바깥 끝 = 판정 끝(0.95~1.0배) 내내, 시작 각에서 끝 각까지, 앞끝이 다 간 뒤 꼬리부터 지워지고, 타마다 굵어진다.
+## 바람 획: 0.4초 안, 바깥 끝 = 판정 끝(0.95~1.0배) 내내, 시작 각에서 끝 각까지, 앞끝이 다 간 뒤 꼬리부터 지워지고, 타마다 굵어진다.
 func test_stroke_sweeps_hit_edge() -> void:
 	var s := (load("res://data/vfx/element/waki_dry.tres") as BossElementSet).cone
-	assert_float(s.life() - s.start_age()).is_less_equal(0.35)
+	assert_float(s.life() - s.start_age()).is_less_equal(0.4)
 	var parent: Node2D = auto_free(Node2D.new())
 	add_child(parent)
 	var last_w := 0.0

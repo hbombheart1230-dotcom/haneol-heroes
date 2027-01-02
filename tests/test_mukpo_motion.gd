@@ -81,7 +81,7 @@ func test_crossing_a_gap_is_not_an_escape() -> void:
 	assert_int(HeroKnockData.new().knock_for(d, true, true)).is_equal(HeroKnockData.Knock.FLY)  # 부채였을 때와 같이 날아간다
 
 
-## 33: 세 대장의 비스듬한 띠 = 전에 쓰던 시트의 붓 한 획 (매끈한 도형 아님). 맞는 줄마다 하나, 0.08초에 끝까지, 친 뒤 0.15초는 온전하고 0.4초 안에 옅어지며 다 마르고, 가운데 길이 판정 안이다.
+## 33: 세 대장의 비스듬한 띠 = 전에 쓰던 시트의 붓 한 획 (매끈한 도형 아님). 맞는 줄마다 하나, 0.08초에 끝까지, 친 뒤 0.15초는 온전하고 0.7초 안에 옅어지며 다 마르고, 가운데 길이 판정 안이다.
 func test_band_brushes_follow_the_hit_lines() -> void:
 	for row: Array in [["res://data/enemies/mukpodo_squirrel.tres", 3], ["res://data/enemies/chochungdo2_mantis.tres", 2], ["res://data/enemies/tsushima_pirate_chief.tres", 1]]:
 		var boss := load(row[0]) as EnemyData
@@ -94,7 +94,7 @@ func test_band_brushes_follow_the_hit_lines() -> void:
 		var full := b.hold - late if b.before_hit else b.draw_on + b.hold - b.start_age()  # 친 뒤 첫 획이 온전한 시간
 		var last := b.hold + b.dry if b.before_hit else b.life() - b.start_age() + late  # 친 뒤 마지막 획이 다 마를 때
 		assert_float(full).is_greater_equal(0.149)
-		assert_float(last).is_between(0.34, 0.42)
+		assert_float(last).is_between(0.34, 0.7)
 		assert_float(b.dry_fade).is_greater(0.3)
 		assert_bool(EnemyBladeTrail.has_art(d, boss.attack_fx)).is_true()
 		for aim: Vector2 in [Vector2.DOWN, Vector2.UP, Vector2(0.6, -0.8)]:

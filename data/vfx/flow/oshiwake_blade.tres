@@ -8,8 +8,8 @@
 script = ExtResource("1_c")
 palette = ExtResource("pal")
 draw = 0.08
-hold = 0.05
-dry = 0.42
+hold = 0.16
+dry = 0.44
 ; 39: 한 획을 굵고 진하게 — 맞는 순간 예고 띠를 채운다 (안쪽이 비치던 몸을 채움, 새 조각 없음)
 ; 크기 1걸음: 띠의 윗부분이 비던 것을 몸 쪽까지
 bow = 0.26

@@ -90,7 +90,7 @@ func test_galdahap_charges_leave_a_snow_stroke() -> void:
 		add_child(n)
 		var drawn := ElementStrokeFx.band(n, s, Vector2.ZERO, Vector2.RIGHT, 450.0, 100.0)
 		assert_object(drawn).is_not_null()
-		assert_float(s.life()).is_less_equal(0.351)
+		assert_float(s.life()).is_less_equal(0.75)  # 등급 맞추기 (01-03): 대장 기술 그림이 짧아 모자랐다. 다음 예고 전에는 마른다
 
 
 ## 오이당: 획 없이 젖은 이끼와 물방울만, 큰 몸 밖까지 튀고 갈수록 처진다. 벌·댓잎은 판정 안 그대로.
