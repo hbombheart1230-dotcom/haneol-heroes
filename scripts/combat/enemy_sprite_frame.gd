@@ -2,7 +2,8 @@ class_name EnemySpriteFrame
 ## 잡몹 그림 고르기·자세를 그리기 프레임당 한 번만 (화면 그대로).
 ## 물리 따라잡기로 한 프레임에 물리 걸음이 여러 번 돌면 화면엔 마지막 걸음의 그림만 보인다 → 잡몹은 걸음마다 줄에 올리고
 ## 그 프레임의 _process(EnemySpawner)에서 한 번 고른다 (S20 무리 4~6물결, 적 물리의 약 3할이 그림 고르기, 12-14).
-## 우두머리급만 걸음마다 그대로 (BossDuelPresence가 물리 걸음 시간으로 나아간다). 정예·중장·변종·3D 몸도 이제 그리기 프레임당 한 번
+## 대장·중간 우두머리도 (40, S20 대장전 끝: 몸 하나 한 걸음 0.24ms × 네다섯): 커짐(BossDuelPresence)은 쌓인 시간(dt_of)으로 나아간다.
+## 걸음마다 그대로인 것은 영웅을 쥐거나 누워 몸이 판정·뼈 자리와 맞물린 때만 (own_body). 정예·중장·변종·3D 몸도 그리기 프레임당 한 번
 ## (그림 칸을 읽어 터지는 판정·소리가 없고, 걸음 걸이는 EnemyGait.elapsed가 건너뛴 걸음을 메운다. 대장전 걸음 비용 7.5ms → 줄임, 12-29).
 ## 생성기가 없으면(시험 몸) 예전처럼 걸음마다. 같은 프레임 안에 물리가 꺼진(죽음·날아감·물러남) 적은 줄에서 빠진다.
 ## 정적 신호 연결은 쓰지 않는다 (끝날 때 남으면 종료가 멈춘다): 줄을 비우는 쪽은 장면 노드인 생성기.
@@ -16,11 +17,18 @@ static var _flush_dt := 0.0  # 지금 고르는 적이 이 틀에서 쌓은 시�
 
 ## 물리 걸음마다 Enemy가 부른다.
 static func step(e: Enemy, busy: bool) -> void:
-	if not on or host == null or not is_instance_valid(host) or not host.is_inside_tree() or CritterSwat.is_boss_tier(e):
+	if not on or host == null or not is_instance_valid(host) or not host.is_inside_tree() or own_body(e):
+		_pending.erase(e)  # 이 틀 앞 걸음에 올린 것이 남아 두 번 고르지 않게
+		_owed.erase(e)
 		EnemySprite.tick(e, busy)
 		return
 	_pending[e] = busy
 	_owed[e] = float(_owed.get(e, 0.0)) + e.get_physics_process_delta_time()
+
+
+## 몸 자세를 걸음마다 놓아야 하는 때: 영웅을 쥔·끄는 대장(BossDebuff), 삼키고 넘어지는 거인(PilsalFallBody), 치켜들고 버팀(BossHeldPose).
+static func own_body(e: Enemy) -> bool:
+	return e.has_meta(BossDebuff.META) or e.has_meta(PilsalFallBody.BODY) or e.has_meta(BossHeldPose.META)
 
 
 ## 그리기 프레임마다 생성기가 부른다 (모든 물리 걸음 뒤, 그리기 전).
