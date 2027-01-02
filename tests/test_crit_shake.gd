@@ -24,20 +24,39 @@ func _skill_hits(fb: Feedback, n: int, damage: int) -> float:
 	return _peak(fb)
 
 
-func _heavy(fb: Feedback) -> float:
+func _heavy(fb: Feedback, n: int = 1) -> float:
 	fb.trauma = 0.0
 	fb._kick = Vector2.ZERO
-	RangedFeel.heavy(null, Vector2.RIGHT)
+	for i in n:
+		RangedFeel.heavy(null, Vector2.RIGHT)
+	return _peak(fb)
+
+
+## 연속 타격의 한 틱이 n명을 함께 맞힘 (광개토 벼락 길 등).
+func _ticks(fb: Feedback, n: int) -> float:
+	fb.trauma = 0.0
+	fb._kick = Vector2.ZERO
+	var ctx := SkillContext.new()
+	ctx.player = auto_free(Player.new())
+	ctx.origin = Vector2.ZERO
+	for i in n:
+		var en: Enemy = auto_free(load("res://scenes/enemy.tscn").instantiate())
+		add_child(en)
+		en.global_position = Vector2(100, 0)
+		SkillMultiHit.tick(ctx, en)
 	return _peak(fb)
 
 
 func test_crit_moves_the_screen_a_little() -> void:
 	var fb := _fb()
-	var got := {"heavy": _heavy(fb), "skill1": _skill_hits(fb, 1, 80), "skill5": _skill_hits(fb, 5, 80), "skill15": _skill_hits(fb, 15, 80)}
+	var got := {"heavy": _heavy(fb), "skill1": _skill_hits(fb, 1, 80), "skill5": _skill_hits(fb, 5, 80), "skill15": _skill_hits(fb, 15, 80),
+		"heavy5": _heavy(fb, 5), "tick1": _ticks(fb, 1), "tick15": _ticks(fb, 15)}
 	print("[crit-shake] ", got)
 	for k: String in got:
 		assert_float(got[k]).override_failure_message("%s %.1fpx" % [k, got[k]]).is_between(0.5, MAX_PX)
 	assert_float(got["skill15"]).is_equal_approx(got["skill5"], 0.01)  # 적 수만큼 쌓이지 않음
+	assert_float(got["heavy5"]).is_equal_approx(got["heavy"], 0.01)  # 여러 발이 함께 맞아도 한 발 몫
+	assert_float(got["tick15"]).is_equal_approx(got["tick1"], 0.01)
 
 
 ## 이미 더 크게 밀린 화면(정예 처치 등)은 크리티컬이 줄이지도 키우지도 않는다.
