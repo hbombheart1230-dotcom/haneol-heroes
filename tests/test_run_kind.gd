@@ -50,6 +50,7 @@ func _all_off() -> void:
 	FoeHunt.stop()
 	BossRush.armed = false
 	RushPath.reset()
+	CardFree.on = false  # 곁 모드 판이 켠 채 남아 뒤 스위트의 한 줄 장 수가 4로 바뀌지 않게
 
 
 func _open() -> Node:
