@@ -100,8 +100,8 @@ func test_gwanggaeto_conqueror_close_and_heavy() -> void:
 
 func test_sejong_sundial_far_and_slow() -> void:
 	var s := SJ.kit.counter as SundialSkill
-	assert_float(s.radius).is_equal(360.0)
-	assert_float(s.slow_time).is_equal(3.0)
+	assert_float(s.radius).is_equal(220.0)
+	assert_float(s.slow_time).is_equal(2.0)
 	assert_float(s.vfx_impact.piece_sweep).is_equal_approx(0.9, 0.001)
 	assert_int(s.damage).is_equal(30)
 

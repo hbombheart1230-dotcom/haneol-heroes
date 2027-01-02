@@ -5,15 +5,17 @@ extends RefCounted
 ## 그림을 판정 끝까지 키워도 띠는 예전 두께 그대로 (해룡참 4타, 사용자 07f0d8f "두께는 그냥 두고 원 둘레 크기를").
 
 
-## 바깥 테 점 m개짜리 부채꼴의 삼각형 차례.
-static func indices(m: int) -> PackedInt32Array:
+## 바깥 테 점 m개짜리 부채꼴의 삼각형 차례. open이면 띠만 (가운데~안쪽 테의 부채 없음).
+static func indices(m: int, open: bool = false) -> PackedInt32Array:
 	var idx := PackedInt32Array()
 	for j in m - 1:
 		var o0 := j + 1
 		var o1 := j + 2
 		var i0 := m + j + 1
 		var i1 := m + j + 2
-		idx.append_array([0, i0, i1, i0, o0, o1, i0, o1, i1])
+		if not open:
+			idx.append_array([0, i0, i1])
+		idx.append_array([i0, o0, o1, i0, o1, i1])
 	return idx
 
 

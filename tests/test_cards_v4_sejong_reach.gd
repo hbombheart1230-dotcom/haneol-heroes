@@ -6,7 +6,7 @@ const Lib := preload("res://tests/hero_balance_lib.gd")
 const WIDE := {"tap": "jeong_wide", "dash": "meteor_wide", "charge": "star_dmg", "counter": "sundial_long"}
 const SLOT := {"tap": SkillCaster.Slot.TAP, "dash": SkillCaster.Slot.DASH, "charge": SkillCaster.Slot.CHARGE, "counter": SkillCaster.Slot.COUNTER}
 ## 26에서 패 없이 경지만으로 오르던 크기 (바탕 × 1.0, 끝 340).
-const FIRST := {"tap": 110.0, "dash": 130.0, "charge": 62.0, "counter": 289.0}  # 해시계만 0.85배로 시작 (30: 처음부터 화면 끝이라 넓게가 안 보였음)
+const FIRST := {"tap": 110.0, "dash": 130.0, "charge": 62.0, "counter": 220.0}  # 해시계는 작게 시작해 넓게로 자란다 (사용자 01-02 "0장을 더 줄여")
 
 
 func after_test() -> void:
@@ -31,7 +31,7 @@ func _def(slot: String, stage: int, n: int) -> SkillDef:
 func _main(slot: String, d: SkillDef) -> float:
 	if slot == "tap":  # 정음진은 바깥 끝 (고리 + 글자 + 띠)
 		return float(d.get("radius")) + float(d.get("glyph_hit_radius")) + float(d.get("wide_px"))
-	return float(d.get({"dash": "radius", "charge": "line_width", "counter": "slow_time"}[slot]))
+	return float(d.get({"dash": "radius", "charge": "line_width", "counter": "radius"}[slot]))
 
 
 func test_size_table() -> void:
@@ -64,13 +64,13 @@ func test_no_cards_not_smaller_than_26() -> void:
 		assert_float(v).override_failure_message("%s %.1f" % [slot, v]).is_greater_equal(FIRST[slot] - 0.1)
 
 
-## 넓게 3장(2단계)이면 그림이 패 없을 때보다 25% 넘게 커 보인다. 해시계는 지름이 이미 화면 끝이라 적 머리 위 바늘이 커진다.
+## 넓게 3장(2단계)이면 그림이 패 없을 때보다 25% 넘게 커 보인다.
 func test_wide_three_looks_bigger() -> void:
 	for slot: String in WIDE:
 		var v: Array[float] = []
 		for c: Array in [[0, 0], [1, 1], [2, 3]]:
 			var d := await _def(slot, c[0], c[1])
-			v.append((d as ConstellationSkill).thick() if slot == "charge" else (float(d.get("radius")) + float(d.get("wide_px")) if slot == "tap" else float(d.get("mark_size" if slot == "counter" else "radius"))))
+			v.append((d as ConstellationSkill).thick() if slot == "charge" else (float(d.get("radius")) + float(d.get("wide_px")) if slot == "tap" else float(d.get("radius"))))
 		print("[sj-look] %s 0장 %.2f 1장 %.2f 3장 %.2f = %.2f배" % [slot, v[0], v[1], v[2], v[2] / v[0]])
 		assert_float(v[2] / v[0]).override_failure_message(slot).is_greater_equal(1.25)
 		assert_float(v[1]).is_greater(v[0])
@@ -88,7 +88,7 @@ func test_top_with_wide_reaches_the_edge() -> void:
 	var r := float(tap.get("radius"))
 	var g := float(tap.get("glyph_hit_radius"))
 	assert_float(r + g + GlyphWideBand.capped(r, g, float(tap.get("wide_px")))).is_equal_approx(272.0, 1.0)
-	assert_float(float((await _def("counter", 4, 4)).get("radius"))).is_between(335.0, 340.5)
+	assert_float(float((await _def("counter", 4, 4)).get("radius"))).is_equal_approx(310.0, 0.5)  # 적 몸까지 330 = 화면 가로 끝
 
 
 ## 유성은 화면 끝까지 가지 않는다 (사용자 12-26): 넓게 장마다 130·143·157·172·188.

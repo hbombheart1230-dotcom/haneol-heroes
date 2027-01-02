@@ -26,7 +26,7 @@
 되울림 +%s	Echoes +%s
 도는 별 %s	Orbiting stars %s
 별자리 +%s	Constellations +%s
-한 바퀴 +%s	Sweeps +%s
+바늘 +%s	Shadows +%s
 땅이 더 넓게 울린다	The quake spreads wider
 금을 따라 돌이 더 솟는다	More rocks burst along the cracks
 벼락이 한 번 더 친다	Lightning strikes twice
@@ -67,8 +67,8 @@
 적을 화폭 안에 굳혀\n1초 더 가둔다	Foes in the scroll are held fast\nfor 1s longer
 매화 · 꽃잎 튐	Plum · Petal Hop
 맞은 적에게서 꽃잎 둘이 튀어\n옆 적을 친다	Two petals leap from each foe hit\nand strike others nearby
-해시계 · 남는 그늘	Sundial · Lingering Shadow
-바늘이 쓸고 간 그늘이 2.5초 남아\n들어온 적도 느려진다	Its shadow lingers for 2.5s,\nslowing foes who step in
+해시계 · 깨지는 판	Sundial · Shattering Dial
+바늘이 다 돌면 해시계가 깨지며\n모두를 크게 한 번 친다	The dial shatters at the end,\nstriking all foes hard
 칼바람이 세 번 더 벤다	Blade Gale cuts 3 more times
 파도격 · 굵은 물길	Tide Strike · Broad Wake
 물길이 더 굵어진다	The wake grows thicker
@@ -80,6 +80,6 @@
 파도격 · 물살	Tide Strike · Undertow
 맞은 졸병이 미끄러져\n다른 적과 부딪힌다	Grunts you hit slide\nand crash into other foes
 # 세종 가지 (feat/cards-v4-sejong)
-바늘이 한 바퀴 더 돌며\n작게 또 친다	The shadow sweeps around again\nfor smaller hits
+바늘이 하나 더 함께 돌며\n작게 또 친다	One more shadow sweeps along\nfor smaller hits
 다 모아 놓으면 큰 벼락 자리에\n번개가 세 번 더 친다	At full charge, lightning strikes\nthe big bolt's mark 3 more times
 적을 1초 더 가둔다	Traps foes 1s longer

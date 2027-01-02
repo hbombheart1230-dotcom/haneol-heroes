@@ -180,12 +180,19 @@ func test_forms_do_what_the_text_says() -> void:
 	assert_float((_skill(&"counter", [&"major_stopped"]) as SundialSkill).freeze_time).is_equal_approx(0.8, 0.001)
 
 
-## 거듭 쓸기: 더 도는 바퀴마다 앞 바퀴의 40%, 3장 = 2.2배 (메인 12-24).
+## 거듭 쓸기: 더 있는 바늘마다 첫 바늘의 40%, 3장 = 2.2배 (메인 12-24).
 func test_more_sweeps_hit_smaller() -> void:
-	var near := [Vector2(80, 0)]
-	var one := _sum(_lost(&"counter", [], near))
-	assert_int(_sum(_lost(&"counter", [&"sundial_again"], near))).is_equal(roundi(one * 1.4))
-	assert_int(_sum(_lost(&"counter", [&"sundial_again", &"sundial_again", &"sundial_again"], near))).is_equal(roundi(one * 2.2))
+	var s := _skill(&"counter") as SundialSkill
+	for n in [0, 1, 3]:
+		s.more_sweeps = n
+		var want := 0
+		for hit in s.hit_list():
+			want += roundi(hit * s.crowd_by_wide[0])
+		assert_int(_sum(s.hit_list())).is_equal(roundi(s.damage * (1.0 + 0.4 * n)))
+		var cards := []
+		cards.resize(n)
+		cards.fill(&"sundial_again")
+		assert_int(_sum(_lost(&"counter", cards, [Vector2(80, 0)]))).is_equal(want)
 
 
 func _ctx(list: Array) -> SkillContext:
@@ -214,26 +221,45 @@ func _foe(at: Vector2) -> Enemy:
 	return e
 
 
-## 남는 그늘: 바늘이 지난 자리만, 마지막으로 지난 뒤 2.5초, 늦게 들어온 적도 느려진다. 피해 없음.
-func test_shade_slows_whoever_enters_the_swept_part() -> void:
-	var late := _foe(Vector2(900, 0))
-	var ctx := _ctx([late])
-	var s := _skill(&"counter", [&"sundial_shade"]) as SundialSkill
-	ctx.skill = s
-	var z := SundialShade.lay(ctx, s, Vector2.ZERO, 1)
-	z.set_physics_process(false)
-	z._physics_process(DT)
-	late.global_position = Vector2(-150, 0)  # 반 바퀴 쪽: 아직 안 지났다
-	for i in 12:
-		z._physics_process(DT)
-	assert_float(late.speed_scale()).is_equal(1.0)
-	for i in 60:
-		z._physics_process(DT)
-	assert_float(late.speed_scale()).is_equal_approx(s.slow_factor, 0.001)
-	assert_int(late.health.current).is_equal(late.health.max)
-	for i in 200:
-		z._physics_process(DT)
-	assert_bool(z.is_queued_for_deletion()).is_true()
+## 완성 '깨지는 판'은 바늘의 몫을 마지막 한 방으로 옮길 뿐, 한 적이 받는 합은 그대로다.
+func test_the_finale_moves_damage_not_adds() -> void:
+	for n in 5:
+		var s := _skill(&"counter") as SundialSkill
+		s.more_sweeps = n
+		var plain := Array(s.hit_list())
+		s.finale_share = 0.45
+		var full := Array(s.hit_list())
+		assert_int(_sum(full)).is_equal(_sum(plain))
+		assert_int(full.size()).is_equal(n + 2)
+		assert_int(plain[-1]).is_equal(0)
+		assert_float(float(full[-1]) / _sum(full)).is_equal_approx(0.45, 0.05)
+
+
+## 바늘 여럿은 고르게 벌어져 한 바퀴 안에 모두 지나간다.
+func test_all_hands_pass_in_one_turn() -> void:
+	for n in [1, 3, 5]:
+		for at: float in [0.0, 0.2, 0.85]:
+			var times := range(n).map(func(k: int) -> float: return SundialSkill.hand_time(at, k, n, 0.9))
+			times.sort()
+			assert_float(times[0]).is_between(0.0, 0.9 / n + 0.001)
+			for k in range(1, n):
+				assert_float(times[k] - times[k - 1]).is_equal_approx(0.9 / n, 0.001)
+			assert_float(times[-1]).is_less(0.9)
+
+
+## 졸병 보충은 넓게가 모일수록 줄고, 대장·중장은 받지 않는다.
+func test_soldiers_get_the_small_plate_back() -> void:
+	var s := _skill(&"counter") as SundialSkill
+	var foe := _foe(Vector2.ZERO)
+	var boss := _foe(Vector2.ZERO)
+	boss.data = load("res://data/enemies/boss_general.tres")
+	var last := INF
+	for wide in 5:
+		s.vfx_level = SkillRows.pack(1, wide, 0) if wide > 0 else 0
+		assert_float(s.crowd_share(foe)).is_less(last)
+		assert_float(s.crowd_share(boss)).is_equal(1.0)
+		last = s.crowd_share(foe)
+	assert_float(last).is_equal(1.0)
 
 
 ## 멈춘 시간: 멈춘 적의 바늘은 서 있고, 풀리면 다시 돈다.
@@ -259,8 +285,7 @@ func test_hand_stays_until_the_slow_ends() -> void:
 		var e := _foe(Vector2(100, 0))
 		var ctx := _ctx([e])
 		var s := ((load("res://data/heroes/sejong.tres") as HeroData).kit.counter as SundialSkill).duplicate() as SundialSkill
-		s.slow_time += 0.5 * n
-		s.mark_time += 0.5 * n
+		s.slow_time += 0.5 * n  # 다른 길로 더 길어져도
 		ctx.skill = s
 		e.set_physics_process(false)
 		e.slow(s.slow_factor, s.slow_time)

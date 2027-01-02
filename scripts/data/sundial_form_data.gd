@@ -4,22 +4,16 @@ extends Resource
 
 const PATH := "res://data/vfx/sundial_forms.tres"
 
-## 마지막 바퀴가 끝난 뒤 시작까지 (초): 판이 깨져 흩어질 때.
-@export var wait: float = 0.05
-## 마지막 타 뒤 남은 그늘 그림이 판 전체로 고르게 옅어져 사라지는 시간 (초, SundialShade.ink; 느려짐은 그대로).
-@export var shade_out: float = 0.3
-@export_group("미리 알림 (판이 도는 동안, SundialForms.Omen)")
-## 바늘의 끝과 축 뒤 뿌리 (px), 도는 내내 굵어지는 바늘의 굵기 (px, 처음 → 끝), 도는 그늘이 바늘 뒤로 벌어지는 각 (라디안, 끝).
+@export_group("미리 알림 (멎은 바늘이 떠나기 전, SundialForms.Omen)")
+## 바늘의 끝과 축 뒤 뿌리 (px), 도는 내내 굵어지는 바늘의 굵기 (px, 처음 → 끝).
 @export var needle_reach: float = 360.0  ## 맞는 끝 340 + 졸병 몸 20
 @export var needle_back: float = 60.0
 @export var omen_thick: Vector2 = Vector2(220, 340)
-@export var omen_wake: float = 1.2
 ## 멎은 바늘: 판에서 떠오르듯 그림자가 처지는 거리 (px, 끝).
 @export var omen_lift: float = 26.0
 @export_group("도는 그늘 (쓸어버리기)")
-## 한 바퀴 도는 시간, 돌기 전에 뜸 들이는 시간, 다 돌고 걷히는 시간 (초).
-@export var turn_time: float = 0.62
-@export var turn_grow: float = 0.1
+## 첫 바늘보다 늦게 떠나는 시간, 다 돌고 걷히는 시간 (초). 한 바퀴 도는 시간은 바늘과 같다 (SkillVfxData.piece_sweep): 바늘 뒤에 붙어 돌고 판이 깨질 때 함께 끝난다.
+@export var turn_grow: float = 0.05
 @export var turn_fade: float = 0.2
 ## 맞는 끝 (px, 몸 가운데까지; 그림의 끝은 needle_reach), 뒤에 끌리는 잔상의 수와 사이 각.
 @export var turn_reach: float = 340.0
@@ -41,6 +35,8 @@ const PATH := "res://data/vfx/sundial_forms.tres"
 @export var turn_flinch: float = 1.35
 @export var turn_shake: float = 0.06
 @export_group("멎은 바늘 (몰아치기)")
+## 판의 바늘이 다 돌기 이만큼 전에 떠난다 (초): 판이 깨지는 한 방 바로 뒤에 꽂힌다.
+@export var stab_lead: float = 0.35
 ## 바늘이 돌아 적을 가리키기까지, 멎어 들리는 시간, 꽂히는 시간, 걷히는 시간 (초).
 @export var stab_rise: float = 0.28
 @export var stab_hold: float = 0.12

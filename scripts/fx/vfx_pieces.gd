@@ -9,8 +9,8 @@ extends Node2D
 ## VfxDecals의 수묵 번짐 셰이더를 같이 쓰고(use_parent_material), 빛은 더하기 층 하나에 그린다.
 ## 그릴 때 배열을 새로 만들지 않는다 (조각 다각형 버퍼를 한 번 만들어 채워 쓴다). 상한은 SkillStageFeel.
 
-## 지금 부르는 판의 넓게 흩어짐 배율 (해시계: 마지막 판이 아니면 0). 부르는 쪽이 앞뒤로 되돌린다 (FxCoverage.cap_k처럼).
-static var wide_k := 1.0
+## 지금 부르는 판에서 함께 도는 바늘 수 (해시계 거듭 쓸기, 고르게 벌어진다). 부르는 쪽이 앞뒤로 되돌린다 (FxCoverage.cap_k처럼).
+static var hands_n := 1
 var stage: SkillStageFeel
 ## 조각 묶음 {data, pos, rot, start, size, t, life, bright}
 var _sets: Array[Dictionary] = []
@@ -138,15 +138,16 @@ func pieces(d: SkillVfxData, pos: Vector2, dir: Vector2, level: int, size: float
 	_sets.append({"data": d, "pos": pos, "rot": rot, "start": start, "size": size, "grow": BossBrush.grow_of(d, pl.get("grow", d.decal_grow)),
 		"glow_k": pl.get("glow_k", d.glow_size), "flash_k": pl.get("flash_k", stage.flash_scale * 1.3),
 		"flash": d.piece_flash * light, "core": pl.get("core", 1.0), "band_k": pl.get("band_k", 1.0),
-		"scatter": d.wide_scatter * wide_k * SkillRows.wide_of(level) if SkillRows.packed(level) else 0.0,
+		"scatter": d.wide_scatter * SkillRows.wide_of(level) if SkillRows.packed(level) else 0.0,
 		"t": 0.0, "life": life, "bright": d.bright_for(level), "glow": d.glow_for(level) * light,
 		"share": GrowthStep.k(d.piece_share_by_stage, level)})
 	_cap(_sets, stage.max_piece_sets)
 	_last_size[d] = size
 	if d.sweep_hand and GrowthStep.on(d.hand_from_stage, level):
-		_hands.append({"data": d, "pos": pos, "start": start, "r": size * d.hand_length,
-			"t": 0.0, "sweep": maxf(d.piece_sweep, 0.01), "life": d.piece_sweep + stage.hand_linger})
-		_cap(_hands, stage.max_hands)
+		for i in hands_n:
+			_hands.append({"data": d, "pos": pos, "start": start + TAU * i / hands_n, "r": size * d.hand_length,
+				"t": 0.0, "sweep": maxf(d.piece_sweep, 0.01), "life": d.piece_sweep + stage.hand_linger})
+		_cap(_hands, maxi(stage.max_hands, hands_n))
 
 
 ## 눈금 하나 번쩍 (해시계 바늘이 지날 때, SweepRun.on_tick). i번째 / n개, 시작 방향 start.

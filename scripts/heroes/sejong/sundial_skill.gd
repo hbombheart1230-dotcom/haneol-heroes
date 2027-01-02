@@ -3,21 +3,22 @@ extends SkillDef
 ## 세종 · 해시계 멈춤(가칭, 앙부일구): 회피 직후 주변 적의 시간을 크게 느리게 하고 피해.
 ## 느려짐·멈춤은 누르는 순간 모두에게 (지키는 힘 그대로). 해시계 판이 조각으로 펼쳐지는 동안 그림자 바늘이
 ## 한 바퀴 돌며 눈금마다 번쩍이고, 바늘이 지나는 적부터 차례로 피해 (SweepRun).
+## 40 (사용자 01-02 "시간이 너무 길어 … 넓이랑 맞는 타격수로"): 많이 패는 바퀴가 아니라 바늘 수다. 바늘 여럿이 한 바퀴를 함께 돌아
+## 패를 아무리 모아도 1초쯤에 끝난다. 완성은 그늘을 남기지 않고 판이 깨지며 모두를 크게 한 번 친다 (SundialBreak).
 
-@export var radius: float = 300.0
-@export var radius_base: float = 360.0  ## 패 없을 때의 반경 (wide_k)
+@export var radius: float = 220.0
+@export var radius_base: float = 220.0  ## 패 없을 때의 반경 (wide_k)
 ## 그림(vfx_impact) 끝 = 닿는 끝: 반경 + 적 몸 (왜군 병사 몸 20px, SkillContext.edge_of) — 해룡참·반격과 같음.
 @export var ring_edge_px: float = 20.0
 @export var damage: int = 30
 @export var slow_factor: float = 0.3
 @export var slow_time: float = 2.0
-## 바늘이 도는 바퀴 수 (4단계 '하나 더', 사용자 2026-12-07 — SkillDef.top_plus_props): 바퀴마다 같은 적을 한 번씩,
-## 총 피해는 그대로 나눔 (남는 몫은 마지막 바퀴). 뒤 바퀴는 발동 순간의 피해 배율을 지킨다 (반격 배율이 도중에 풀려도).
-@export var sweeps: int = 1
-## 많이 패 "거듭 쓸기" (패 v4): 바늘이 이 수만큼 더 돈다. 더 도는 바퀴는 damage의 more_frac만큼 작게 치고, 숫자도 more_number배로 작게 뜬다 (메인 12-24: 3장 = 2.2배).
+## 많이 패 "거듭 쓸기": 바늘이 이 수만큼 더 있어 한 바퀴를 고르게 벌려 함께 돈다. 더 있는 바늘은 damage의 more_frac만큼 작게 치고, 숫자도 more_number배로 작게 뜬다 (3장 = 2.2배).
 @export var more_sweeps: int = 0
 @export var more_frac: float = 0.4
 @export var more_number: float = 0.75
+## 졸병·중간 적이 받는 바늘 피해의 배율 (넓게 0~4장): 판이 작은 앞 장에서 줄어든 떼의 피해를 채운다. 대장·중장은 그대로.
+@export var crowd_by_wide: PackedFloat32Array = PackedFloat32Array()
 @export_group("넓게 · 깨지는 판 (SundialBreak, 32)")
 @export var break_share: float = 0.1    ## 판이 깨질 때의 피해 = 해시계 피해 × 이 값 × 넓게 장 수 (0이면 끔)
 @export var break_after: float = 0.05   ## 바늘이 다 돌고 나서 초
@@ -25,13 +26,13 @@ extends SkillDef
 @export_group("큰 변형 · 멈춘 시간")
 ## 0보다 크면 느려진 적이 이 초 동안 완전히 멈춘다 (기절).
 @export var freeze_time: float = 0.0
-@export_group("큰 변형 · 남는 그늘 (패 v4)")
-## 0보다 크면 바늘이 쓸고 간 자리가 이 초 동안 남아 들어온 적도 느리게 한다 (SundialShade). 색 = 판 그림에 곱하는 먹빛.
-@export var shade_time: float = 0.0
-@export var shade_color: Color = Color(0.5, 0.42, 0.3, 0.5)
-@export var shade_rim: Color = Color(0.42, 0.37, 0.32, 0.55)  ## 남는 그늘의 구름무늬 테: 29의 밝기 (금빛 테는 해시계가 둘로 보였다, 메인 12-26)
+@export_group("큰 변형 · 깨지는 해시계 (완성)")
+## 0보다 크면 바늘이 다 돈 뒤 판이 깨지며 판 위의 모두를 크게 한 번 친다: 총 피해 가운데 그 한 방의 몫 (바늘 몫에서 옮김, 합은 그대로).
+@export var finale_share: float = 0.0
+@export var finale_shake: float = 0.3
+@export var finale_sfx: StringName = &"gugak_jing"
 @export_group("변형 (32, SundialForms·SundialFormData)")
-## 0보다 크면 남는 그늘에 더해: 긴 그늘이 한 바퀴 쓺 / 바늘이 가장 센 적에게 꽂힘. 피해 = damage × 이 비율.
+## 0보다 크면 완성에 더해: 긴 그늘이 바늘과 함께 판 밖까지 한 바퀴 쓺 / 바늘이 가장 센 적에게 꽂힘. 피해 = damage × 이 비율.
 @export var turn_ratio: float = 0.0
 @export var stab_ratio: float = 0.0
 @export_group("")
@@ -86,65 +87,83 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		DamageMark.put(en, expose_steady, slow_time)
 		targets.append(en)
 	var mults := SundialBreak.mults_of(targets)
-	VfxPieces.wide_k = 0.0 if more_sweeps > 0 else 1.0  # 넓게의 큰 흩어짐은 깨지는 한 방이 오는 마지막 판에만
+	VfxPieces.hands_n = hands()
 	ctx.impact(center, Vector2.ZERO, radius, radius + ring_edge_px)
-	VfxPieces.wide_k = 1.0
+	VfxPieces.hands_n = 1
 	if pulse_ripple:
 		ImpactExtras.ripple(ctx, center, radius)
 	if ctx.fx and range_rings:
 		ctx.fx.add_ring(center, radius, 0.6, fx_color)
 	# 명중 멈춤은 SkillHitStop 공통 규칙 (피해 비례, D3)
-	var run := ctx.sweep(center, targets, _striker(ctx, targets), maxi(sweeps, 1) + more_sweeps)
-	SundialFx.start(ctx, self, center, targets, run)
-	if SkillRows.packed(vfx_level):
-		SundialBreak.start(ctx, self, center, mults, maxi(sweeps, 1) + more_sweeps, SkillRows.wide_of(vfx_level))
-	if SundialForms.picked(self):
-		SundialForms.start(ctx, self, center, maxi(sweeps, 1) + more_sweeps)
-	if shade_time > 0.0:  # 변형은 완성에 더해진다 (메인 12-27)
-		SundialShade.lay(ctx, self, center, maxi(sweeps, 1) + more_sweeps)
 	var v := vfx_impact
-	for k in more_sweeps if v else 0:  # 거듭 쓸기: 더 도는 바퀴마다 해시계 판도 다시 펼쳐진다 (판이 흩어진 뒤 허공에서 치지 않게). 흔들림·소리는 처음 한 번
-		var dir := ctx.player.facing
-		TickDelay.after(ctx.world, v.piece_sweep * (maxi(sweeps, 1) + k), func() -> void:
-			FxCoverage.cap_k = wide_k()  # 첫 바퀴 판과 같은 크기로
-			VfxPieces.wide_k = 1.0 if k == more_sweeps - 1 else 0.0
-			Feedback.vfx_burst(v, center, dir, vfx_level, radius + ring_edge_px, radius)
-			VfxPieces.wide_k = 1.0
-			FxCoverage.cap_k = 1.0)
+	var sweep := v.piece_sweep if v else 0.0
+	var all: Array[Enemy] = []
+	var delays := PackedFloat32Array()
+	for en in targets:
+		var at := SweepRun.delay_of(center, en.global_position, SundialForms.angle_of(ctx), v.piece_dir if v else 1.0, sweep)
+		for k in hands():
+			all.append(en)
+			delays.append(hand_time(at, k, hands(), sweep))
+	var hits := hit_list()
+	var run := ctx.sweep(center, all, _striker(ctx, hits, mults), delays)
+	run.announce_hits = targets.size()
+	SundialFx.start(ctx, self, center, targets, run)
+	SundialBreak.start(ctx, self, center, mults, SkillRows.wide_of(vfx_level) if SkillRows.packed(vfx_level) else 0, hits[-1])
+	if SundialForms.picked(self):  # 변형은 완성에 더해진다 (메인 12-27)
+		SundialForms.start(ctx, self, center)
 	return run
 
 
-## 바퀴마다 나눈 피해로 치는 함수 (적마다 몇 번째 바퀴인지 센다). 한 바퀴면 예전 그대로 damage.
-func _striker(ctx: SkillContext, targets: Array[Enemy]) -> Callable:
-	var turns := maxi(sweeps, 1) + more_sweeps
-	if turns == 1:
-		return func(en: Enemy) -> bool: return ctx.hit(en, damage)
-	var base := maxi(sweeps, 1)
+## 함께 도는 바늘 수.
+func hands() -> int:
+	return 1 + more_sweeps
+
+
+## 순수: 첫 바늘이 at초에 지나는 자리를 k번째 바늘(0부터, n자루가 고르게 벌어져 앞서 돈다)이 지나는 시각.
+static func hand_time(at: float, k: int, n: int, sweep: float) -> float:
+	return fposmod(at - sweep * k / n, sweep) if sweep > 0.0 else 0.0
+
+
+## 순수: 적 하나가 차례로 받는 피해 [바늘마다…, 판이 깨지는 한 방 (완성이 아니면 0)].
+func hit_list() -> PackedInt32Array:
+	var n := hands()
+	var more := maxi(roundi(damage * more_frac), 1)
+	var out := PackedInt32Array()
+	if finale_share <= 0.0:
+		out.append(damage)
+		for k in n - 1:
+			out.append(more)
+		out.append(0)
+		return out
+	var total := damage + more * (n - 1)
+	var each := maxi(roundi(total * (1.0 - finale_share) / n), 1)
+	for k in n:
+		out.append(each)
+	out.append(total - each * n)
+	return out
+
+
+## 이 적이 받는 바늘 피해의 배율 (crowd_by_wide).
+func crowd_share(en: Enemy) -> float:
+	if crowd_by_wide.is_empty() or CritterSwat.is_boss_tier(en):
+		return 1.0
+	return crowd_by_wide[mini(SkillGrowthData.get_default().wide_cards(vfx_level), crowd_by_wide.size() - 1)]
+
+
+## 적마다 몇 번째 바늘인지 세어 hits의 그 몫으로 친다. 뒤 바늘은 발동 순간의 피해 배율을 지킨다.
+func _striker(ctx: SkillContext, hits: PackedInt32Array, mults: Dictionary) -> Callable:
 	var seen := {}
-	var mults := {}
-	for en in targets:
-		mults[en.get_instance_id()] = en._damage_mult
 	return func(en: Enemy) -> bool:
 		var id := en.get_instance_id()
 		var k := int(seen.get(id, 0))
 		seen[id] = k + 1
-		var dmg := turn_damage(damage, base, k) if k < base else maxi(roundi(damage * more_frac), 1)
-		var m0 := float(mults.get(id, en._damage_mult))
-		if k > 0 and m0 > 0.0 and en._damage_mult > 0.0:  # 발동 때 무적(배율 0)이었으면 지금 배율 그대로
-			dmg = roundi(dmg * m0 / en._damage_mult)
-		if k < base or ctx.fx == null:
-			return ctx.hit(en, dmg)
+		var dmg := roundi(hits[k] * crowd_share(en))
+		if k == 0 or ctx.fx == null:
+			return ctx.hit(en, dmg if k == 0 else SundialBreak.kept(en, dmg, mults))
 		ctx.fx.number_scale = more_number
-		var ok := ctx.hit(en, dmg)
+		var ok := ctx.hit(en, SundialBreak.kept(en, dmg, mults))
 		ctx.fx.number_scale = 1.0
 		return ok
-
-
-## k번째 바퀴(0부터)의 몫: 총 피해를 바퀴 수로 나누고 남는 몫은 마지막 바퀴에 (순수 계산, 시험).
-static func turn_damage(total: int, turns: int, k: int) -> int:
-	var n := maxi(turns, 1)
-	var each := total / n
-	return each if k < n - 1 else total - each * (n - 1)
 
 
 ## 판 시작 예열(TextWarm)이 미리 그릴 글자 [글꼴, 글, px, 테두리 px]: 눈금 글자(FxLayer.add_label → 숫자와 같은 그리기, 크기 없으면 label_size).

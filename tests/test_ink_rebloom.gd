@@ -167,7 +167,7 @@ func test_ink_forms_do_not_strike_a_new_zone() -> void:
 			_check(fate, await _then(fate, 1.2, Vector2(100, 0)), "터지는 먹" if burst else "흩뿌린 먹")
 
 
-## 제 틱을 따로 도는 영역도 같은 규칙: 튀는 벼락의 그물, 해시계의 남는 그늘.
+## 제 틱을 따로 도는 영역도 같은 규칙: 튀는 벼락의 그물.
 func test_zones_with_their_own_tick_end_too() -> void:
 	for fate: String in FATES:
 		_ink()
@@ -179,12 +179,6 @@ func test_zones_with_their_own_tick_end_too() -> void:
 		add_child(web)
 		await _wait(0.05)
 		_check(fate, await _then(fate, 1.2, Vector2(80, 0)), "튀는 벼락")
-		_ink()
-		var s := SJ.kit.counter.duplicate() as SundialSkill
-		s.shade_time = 2.0
-		var shade := SundialShade.lay(ctx, s, Vector2.ZERO, 1)
-		await _then(fate, 0.05)
-		assert_bool(is_instance_valid(shade)).override_failure_message("남는 그늘 · " + fate).is_equal(fate == "그대로")
 
 
 ## 화폭을 펼치고 넘어가면, 뒤늦게 끝난 화폭이 새 구역에 먹 자국을 남기지 않는다.

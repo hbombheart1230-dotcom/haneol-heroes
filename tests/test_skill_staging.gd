@@ -95,15 +95,15 @@ func test_sundial_slows_everyone_at_once_then_ticks_hit_in_order() -> void:
 	player.hero = SJ
 	var s: SundialSkill = SJ.kit.counter.duplicate()
 	ctx.skill = s
-	var front := _enemy_at(Vector2(150, 0))
-	var back := _enemy_at(Vector2(-150, 0))
+	var front := _enemy_at(Vector2(90, 0))
+	var back := _enemy_at(Vector2(-90, 0))
 	var run := s.cast(ctx, 0.0)
 	assert_float(front.speed_scale()).is_less(1.0)
 	assert_float(back.speed_scale()).is_less(1.0)  # 느려짐은 모두에게 바로 (지키는 힘 그대로)
-	assert_int(front.health.current).is_equal(1000 - s.damage)
+	assert_int(front.health.current).is_equal(1000 - roundi(s.damage * s.crowd_share(front)))
 	assert_int(back.health.current).is_equal(1000)
 	_run(run, 1.0)
-	assert_int(back.health.current).is_equal(1000 - s.damage)
+	assert_int(back.health.current).is_equal(1000 - roundi(s.damage * s.crowd_share(front)))
 	assert_int(run.hits).is_equal(2)
 
 

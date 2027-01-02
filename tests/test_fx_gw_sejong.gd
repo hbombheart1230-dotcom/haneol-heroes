@@ -118,9 +118,16 @@ func test_sundial_stage_shapes() -> void:
 		pc.pieces(d, Vector2.ZERO, Vector2.UP, level, 400.0)
 		assert_float(float(pc._sets[-1]["share"])).is_equal(1.0)
 		assert_int(pc._hands.size()).is_equal(1)
+		VfxPieces.hands_n = 5  # 거듭 쓸기: 바늘이 고르게 벌어져 함께 돈다
+		pc._hands.clear()
+		pc.pieces(d, Vector2.ZERO, Vector2.UP, level, 400.0)
+		VfxPieces.hands_n = 1
+		assert_int(pc._hands.size()).is_equal(5)
+		assert_float(float(pc._hands[1]["start"]) - float(pc._hands[0]["start"])).is_equal_approx(TAU / 5.0, 0.001)
 	assert_bool(GrowthStep.on(d.tick_from_stage, 3)).is_false()
 	assert_bool(GrowthStep.on(d.tick_from_stage, 6)).is_true()
-	assert_object(d.stage_look).is_not_null()
+	assert_object(d.stage_look).is_null()  # 단계 꾸밈은 판을 가려 뺐다 (40)
+	assert_bool(d.band_open).is_true()
 
 
 func test_constellation_has_link_light() -> void:

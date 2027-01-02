@@ -1,6 +1,6 @@
 class_name SundialTurnFx
 extends Node2D
-## 해시계 쓸어버리기 '도는 그늘' (32, 메인 12-26): 판이 깨진 자리에서 완성의 그 바늘(SundialNeedle)이 큰 그늘을 끌며 한 바퀴 쓴다. 그늘은 해시계 판 그림의 눈금 자리 (새 그림 없음).
+## 해시계 쓸어버리기 '도는 그늘' (32, 메인 12-26): 해시계의 첫 바늘에 바로 붙어 큰 바늘(SundialNeedle)이 그늘을 끌며 판 밖까지 한 바퀴 쓴다 (40: 판과 함께 끝난다). 그늘은 해시계 판 그림의 눈금 자리 (새 그림 없음).
 ## 지나는 순간 닿은 적마다 한 번 맞고, 졸병은 제자리에서 젖혀지며 느려진다. 바닥 층 (몸을 덮지 않음), 끝에 고리가 남지 않는다. 그리기 셋.
 ## 33: 바늘 뒤에 금빛 붓 띠가 꼬리가 갈라지며 따라 돌고, 맞은 졸병마다 별가루 (흐린 눈금 그늘만으로는 치는 것이 안 보였다). 띠의 바깥 끝 = 바늘의 끝.
 
@@ -14,6 +14,8 @@ var d: SundialFormData
 var start_ang := 0.0
 var dir_sign := 1.0
 var hits := 0
+var time := 0.9  ## 한 바퀴 (판의 바늘과 같다)
+var gen := 0
 var _t := 0.0
 var _brush: MeshInstance2D
 var _done := {}
@@ -27,6 +29,8 @@ static func spawn(p_ctx: SkillContext, s: SundialSkill, at: Vector2, ang: float,
 	fx.damage = p_damage
 	fx.d = SundialFormData.get_default()
 	fx.dir_sign = s.vfx_impact.piece_dir if s.vfx_impact else 1.0
+	fx.time = s.vfx_impact.piece_sweep if s.vfx_impact else 0.9
+	fx.gen = SundialForms.zone_of(p_ctx)
 	fx.start_ang = ang
 	p_ctx.add_to_world(fx, at)
 	SjBrushMesh.under(fx)
@@ -54,7 +58,7 @@ func _make_brush() -> MeshInstance2D:
 ## 띠의 머리 = 바늘. 다 돌면 꼬리가 바늘을 따라잡으며 마른다.
 func _sweep() -> void:
 	var now := turned(_t) / TAU
-	var left := clampf(1.0 - (_t - d.turn_grow - d.turn_time) / d.turn_fade, 0.0, 1.0)
+	var left := clampf(1.0 - (_t - d.turn_grow - time) / d.turn_fade, 0.0, 1.0)
 	_brush.visible = now > 0.01 and left > 0.0
 	var m := _brush.material as ShaderMaterial
 	m.set_shader_parameter("age", 1.0 - sqrt(1.0 - now))
@@ -62,22 +66,21 @@ func _sweep() -> void:
 	m.set_shader_parameter("gone", (1.0 - left) * 0.7)
 
 
-## 순수: age초에 바늘 그늘이 돈 각 (0~TAU). 천천히 떼어 빠르게 돌고 끝에서 멎는다.
+## 순수: age초에 바늘 그늘이 돈 각 (0~TAU): 판의 바늘과 같은 빠르기로 고르게.
 func turned(age: float) -> float:
-	var k := clampf((age - d.turn_grow) / d.turn_time, 0.0, 1.0)
-	return TAU * k * k * (3.0 - 2.0 * k)
+	return TAU * clampf((age - d.turn_grow) / time, 0.0, 1.0)
 
 
 func _physics_process(delta: float) -> void:
 	_t += delta
-	if ctx.player == null or not is_instance_valid(ctx.player) or ctx.player.is_dead():
+	if ctx.player == null or not is_instance_valid(ctx.player) or ctx.player.is_dead() or SundialForms.zone_of(ctx) != gen:
 		queue_free()
 		return
-	if _t >= d.turn_grow and _t - delta < d.turn_grow + d.turn_time:  # 다 돌면 그만 친다 (스러지는 그늘은 치지 않음)
+	if _t >= d.turn_grow and _t - delta < d.turn_grow + time:  # 다 돌면 그만 친다 (스러지는 그늘은 치지 않음)
 		_cut(turned(_t))
 	_sweep()
 	queue_redraw()
-	if _t >= d.turn_grow + d.turn_time + d.turn_fade:
+	if _t >= d.turn_grow + time + d.turn_fade:
 		queue_free()
 
 
@@ -111,9 +114,9 @@ func _cut(gone: float) -> void:
 
 
 func _draw() -> void:
-	var a := clampf(1.0 - (_t - d.turn_grow - d.turn_time) / d.turn_fade, 0.0, 1.0)
+	var a := clampf(1.0 - (_t - d.turn_grow - time) / d.turn_fade, 0.0, 1.0)
 	var now := turned(_t)
-	var span := minf(d.omen_wake + now, d.turn_wake) * a  # 다 돌면 그늘의 꼬리가 바늘을 따라잡으며 걷힌다
+	var span := minf(now, d.turn_wake) * a  # 다 돌면 그늘의 꼬리가 바늘을 따라잡으며 걷힌다
 	wake(self, skill, start_ang + dir_sign * now, dir_sign, span, Color(d.wake_color, d.wake_color.a * a))
 	var needle := SundialNeedle.new()
 	for i in range(d.turn_trails, -1, -1):  # 뒤에 끌리는 잔상 → 바늘 (완성의 바늘과 같은 셈)

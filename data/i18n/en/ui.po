@@ -1783,8 +1783,8 @@ msgstr "Sorceress of Ink"
 msgid "베기"
 msgstr "Cuts"
 
-msgid "한 바퀴"
-msgstr "Extra turn"
+msgid "바늘"
+msgstr "Shadows"
 
 msgid "베는 폭"
 msgstr "Arc width"
