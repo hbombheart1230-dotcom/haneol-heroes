@@ -37,6 +37,9 @@ extends Resource
 	-77, -7, 173, 153, -119, -45])
 @export var hand_px: float = 42.0  ## 그림자 손의 높이: 막타 획의 뿌리를 발밑에서 이만큼 위로
 @export var cam_px: float = 90.0  ## 떠난 뒤 막타까지 화면이 시전 자리 쪽으로 덜 따라가는 px, 많아야 (StormLagCam, 0 = 끔)
+@export var cam_py: float = 230.0  ## 위아래로는 이만큼까지 (세로로 긴 화면이라 여유가 있다: 뒤로 멀리 달아나도 그림자와 막타가 보이게, 01-02)
+@export var cam_ahead: float = 260.0  ## 위아래로 잡을 때 그림자에서 겨눈 쪽으로 이만큼 앞(적과 막타 획)까지 화면에 든다
+@export var cam_after: float = 0.15  ## 막타 뒤 이만큼(초) 더 잡고 있다가 돌아온다
 @export var cam_margin: float = 110.0  ## 그림자가 화면 끝에서 이만큼 안에 들어올 만큼만 (넓은 화면이면 안 움직인다)
 @export_group("사라짐")
 ## 막타 뒤 머무는 시간, 붓결로 흩어지는 시간, 그만둘 때(다시 시전·쓰러짐·구역 넘기) 흩어지는 시간 (초), 흩어지며 흐르는 거리(px).

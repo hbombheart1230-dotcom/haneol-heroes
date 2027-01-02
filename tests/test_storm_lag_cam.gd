@@ -51,9 +51,11 @@ func test_camera_hangs_back_until_the_finale_then_returns_smoothly() -> void:
 
 ## 그림자가 화면 안에 넉넉하면 안 움직이고 (펼친 폴드), 좁으면 모자란 만큼만, 많아야 90.
 func test_moves_only_as_much_as_the_shadow_needs() -> void:
-	assert_vector(StormLagCam.need(Vector2(-311, 0), Vector2(528, 587), 110.0, 90.0)).is_equal(Vector2.ZERO)
-	assert_float(StormLagCam.need(Vector2(-260, 0), Vector2(330, 587), 110.0, 90.0).x).is_equal_approx(-40.0, 0.01)
-	assert_float(StormLagCam.need(Vector2(-500, 0), Vector2(330, 587), 110.0, 90.0).x).is_equal_approx(-90.0, 0.01)
+	assert_vector(StormLagCam.need(Vector2(-311, 0), Vector2(528, 587), 110.0, Vector2(90, 230))).is_equal(Vector2.ZERO)
+	assert_float(StormLagCam.need(Vector2(-260, 0), Vector2(330, 587), 110.0, Vector2(90, 230)).x).is_equal_approx(-40.0, 0.01)
+	assert_float(StormLagCam.need(Vector2(-500, 0), Vector2(330, 587), 110.0, Vector2(90, 230)).x).is_equal_approx(-90.0, 0.01)
+	assert_vector(StormLagCam.need(Vector2(0, -600), Vector2(330, 587), 110.0, Vector2(90, 230))).is_equal_approx(Vector2(0, -123), Vector2(0.01, 0.01))  # 뒤로 멀리 달아나도 그림자가 화면 안
+	assert_float(StormLagCam.need(Vector2(0, -900), Vector2(330, 587), 110.0, Vector2(90, 230)).y).is_equal_approx(-230.0, 0.01)
 
 
 ## 영웅이 지도 끝에 막힌 화면에서 달려도 모자란 만큼 화면이 옮겨 간다 (영웅이 아니라 막힌 화면에서부터 셈).
@@ -64,10 +66,9 @@ func test_pull_counts_from_the_held_view_at_the_map_edge() -> void:
 	var half := CameraView.half(cam.get_viewport(), cam)
 	cam.limit_right = roundi(player.global_position.x - 50.0 + half.x)
 	cam.limit_left = cam.limit_right - 4000
-	_lag().limit = 40.0
+	_lag().limit = Vector2(40.0, 40.0)
 	_lag().run.center = player.global_position + Vector2(-200, 0)  # 시전 자리는 왼쪽, 영웅은 오른쪽 끝
-	_lag()._k = 1.0
-	_lag()._process(0.0)
+	_lag()._process(1.0)
 	assert_float(CameraView.held(cam, half, player.global_position + cam.position).x).is_equal_approx(player.global_position.x - 90.0, 1.0)
 
 
@@ -89,7 +90,7 @@ func test_a_new_dash_or_a_hit_lets_go_at_once() -> void:
 			assert_bool(player.request_dash(Vector2.RIGHT)).is_true()
 		else:
 			player.hurt.emit(1)
-		_step(ceili(StormLagCam.QUIT / DT) + 1)
+		_step(ceili(0.26 / DT) + 1)  # 끝까지(옆 90·위아래 230) 잡았어도 0.25초 안에
 		assert_vector(cam.position).override_failure_message(how).is_equal(Vector2.ZERO)
 
 

@@ -97,8 +97,8 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	var center := ctx.player.global_position
 	var dir := aim(ctx)
 	var dmg := charge_scaling.damage_at(min_damage, max_damage, c) if charge_scaling else roundi(lerpf(min_damage, max_damage, c))
-	var small := maxi(roundi(dmg * (1.0 - final_share) / float(maxi(n - 1 - maxi(extra_cuts, 0), 1))), 1)  # 칼 수가 늘면 한 칼 피해는 그대로 (총 피해가 칼 수만큼 늘어난다, 패 v4 '잔칼'이 정말 한 번 더 맞게)
-	var last := maxi(dmg - small * (n - 1 - maxi(extra_cuts, 0)), 1)  # 큰 칼은 원래 몫 그대로 (잔칼이 늘어도 줄지 않는다, 12-25 검토)
+	var cut_dmg := YiStormBurst.shares(self, dmg, charge_scaling.k(c) if charge_scaling else c, n)  # [잔 칼, 큰 칼]
+	var last := cut_dmg.y
 	var run := YiStormRun.begin(ctx, self, center, dir, span, total)  # 무적·제자리, 도중에 떠나면 그림자
 	ctx.player.facing = dir
 	_swing = YiSwingStroke.on()  # 사임당 방식 시제품 (12-18): 정리판 그림 그대로, 칼질 박자대로 그어지며 자람
@@ -135,7 +135,7 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 		TickDelay.after(ctx.player, maxf(total - look.crescent.pre_lead, 0.0), func() -> void:
 			if not run.finished and is_instance_valid(ctx.player) and not ctx.player.is_dead():
 				run.hits += _pre_cut(ctx, center, dir, last, pre))
-	run.hits = _cut(ctx, center, dir, 0, n, gap, small)
+	run.hits = _cut(ctx, center, dir, 0, n, gap, cut_dmg.x)
 	run.announce_hits = maxi(run.hits, _in_reach(ctx, center, dir))  # 언제나 누르는 순간 알림 (31처럼 첫 칼이 닿던 자리 = 부채 안·닿는 끝까지 서 있는 적 수, 아무도 없으면 0): 놓는 순간 손맛·충전 보상이 늦지 않게
 	for i in range(1, n):
 		var kk := i
@@ -146,22 +146,23 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 				_final(ctx, center, dir, last, c, pre)
 				run.finish_in(span - total)
 			else:
-				run.hits += _cut(ctx, center, dir, kk, n, gap, small)
+				run.hits += _cut(ctx, center, dir, kk, n, gap, cut_dmg.x)
 				if kk <= side_cuts * 2:
-					run.hits += _side_cut(ctx, center, dir, kk, n, gap, maxi(roundi(small * side_ratio), 1)))
+					run.hits += _side_cut(ctx, center, dir, kk, n, gap, maxi(roundi(cut_dmg.x * side_ratio), 1)))
 	return run
 
 
 ## 충전 c의 칼 수 (첫 칼 + 잔 칼 + 마지막 큰 칼).
 func cut_count(c: float) -> int:
 	var k := charge_scaling.k(c) if charge_scaling else clampf(c, 0.0, 1.0)
-	return maxi(roundi(lerpf(cuts.x, cuts.y, k)), 2) + maxi(extra_cuts, 0)
+	var by := YiStormBurst.cuts(self)
+	return maxi(roundi(lerpf(by.x, by.y, k)), 2) + maxi(extra_cuts, 0)
 
 
 ## 충전 c에서 첫 칼 ~ 마지막 큰 칼까지 걸리는 시간(초).
 func cut_total(c: float) -> float:
 	var k := charge_scaling.k(c) if charge_scaling else clampf(c, 0.0, 1.0)
-	return lerpf(cut_time.x, cut_time.y, k) + maxi(extra_cuts, 0) * extra_cut_time
+	return lerpf(cut_time.x, cut_time.y, k) * YiStormBurst.time_k(self) + maxi(extra_cuts, 0) * extra_cut_time
 
 
 ## 외줄기는 한 놈을 겨누는 칼: 손으로 겨누지 않았으면 닿는 끝 안 가장 센 적 쪽 (대장이 있으면 대장). 겨눈 방향이면 그대로.

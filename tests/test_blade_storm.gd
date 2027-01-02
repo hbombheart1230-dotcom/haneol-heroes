@@ -76,10 +76,10 @@ func test_hero_charge_is_the_blade_storm() -> void:
 	assert_object(s.look).is_not_null()
 	assert_float(s.radius).is_equal(330.0)
 	assert_float(s.cone_deg).is_equal(100.0)  # 0장부터 앞으로 길게 (12-27)
-	assert_int(s.cut_count(0.0)).is_equal(8)
-	assert_int(s.cut_count(1.0)).is_equal(18)
-	assert_float(s.cut_total(0.0)).is_equal_approx(0.6, 0.001)
-	assert_float(s.cut_total(1.0)).is_equal_approx(1.1, 0.001)
+	assert_int(s.cut_count(0.0)).is_equal(10)  # 환영검기 (01-02): 8~18칼 → 10~22칼, 1.1초 → 1초
+	assert_int(s.cut_count(1.0)).is_equal(22)
+	assert_float(s.cut_total(0.0)).is_equal_approx(0.545, 0.001)
+	assert_float(s.cut_total(1.0)).is_equal_approx(1.0, 0.001)
 
 
 ## 적 하나당 총 피해 = 예전 물결 한 줄기 셈 (바로 놓음·반·가득), 부채 밖·반경 밖은 안 맞음.
@@ -139,7 +139,9 @@ func test_side_cuts_hit_the_front_flanks_only() -> void:
 func test_finish_small_stroke_hits_ahead_and_keeps_the_sum() -> void:
 	var s := _storm()
 	s.grand = true
-	s.look = (HERO.kit.charge as BladeStormSkill).look  # 획의 크기·각·몫이 여기 있다
+	s.look = (HERO.kit.charge as BladeStormSkill).look.duplicate()
+	s.look.burst = null  # 번지는 바람은 초승달이 먼 적에 닿는 때가 달라 환영검기에서는 잔 칼 몫이 다르다: 막타에서 빼는 셈만 본다
+	# 획의 크기·각·몫이 여기 있다
 	assert_object(s.look.crescent).is_not_null()
 	var l := s.look.crescent
 	var near := _enemy_at(Vector2(0, -120))
@@ -312,7 +314,9 @@ func test_death_releases_the_stand() -> void:
 
 ## 12-19 환영검무식: 잔 칼 간격이 점점 빨라지고 막타 앞 한 박 쉼, 첫 칼 0·막타 = 총 시간.
 func test_cuts_speed_up_then_pause_before_the_final() -> void:
-	var s := HERO.kit.charge as BladeStormSkill
+	var s := (HERO.kit.charge as BladeStormSkill).duplicate() as BladeStormSkill
+	s.look = s.look.duplicate()
+	s.look.burst = null  # 예전 박자 (환영검기 박자는 test_yi_storm_burst)
 	var at := s.cut_times(18, 1.1)
 	assert_int(at.size()).is_equal(18)
 	assert_float(at[0]).is_equal(0.0)

@@ -19,6 +19,8 @@ static func body(ctx: SkillContext, s: BladeStormSkill, dir: Vector2, total: flo
 	if trail != null and s.look.crescent != null and s.look.crescent.tex_stroke and not s.is_line():
 		if not live.is_valid() or live.call():
 			trail.clip(dir, total + 0.3)  # 떠난 뒤(그림자)에는 걸지 않는다
+			if YiStormBurst.of(s):
+				trail.quick(YiStormBurst.of(s).trail_life, YiCrescentFx.pull_at(s, total))
 	if not s.is_line() and s.look.crescent != null and s.look.crescent.tex_stroke and m.pull_lead > 0.0:
 		dirs = dirs.slice(0, YiCrescentFx.swings(s, total))  # 휘두름은 줄 수만, 마지막은 당김 (칼이 앞을 지날 때 막타가 떠난다)
 		dirs.append(dir)

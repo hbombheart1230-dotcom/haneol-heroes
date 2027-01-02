@@ -22,6 +22,7 @@ enum Kind {
 @export_group("순간이동 세 벰 (BLINK)")
 ## 벰 하나에 머무는 시간(초). 벰의 판정 시각(cut_gap)과 따로 — 몸이 읽힐 만큼 (견본 12-07: cut_gap 0.08의 두 배).
 @export var blink_step: float = 0.16
+@export var blink_speed: float = 1.0  ## 벰 동작의 빠르기 배 (당김은 그대로)
 ## 시전 자리에서 벰 쪽으로 몸이 나타나는 거리(px).
 @export var blink_px: float = 120.0
 ## 마지막 벰 뒤 제자리로 돌아오기까지 더 기다리는 시간(초).

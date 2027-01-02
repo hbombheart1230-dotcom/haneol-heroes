@@ -25,6 +25,8 @@ static func hit_total(s: BladeStormSkill, span: float) -> float:
 static func motion(s: BladeStormSkill, total: float) -> BodyMotionData:
 	var m := s.look.body_motion.duplicate() as BodyMotionData
 	m.blink_step = YiCrescentFx.step(s, total)
+	if YiStormBurst.of(s):
+		YiStormBurst.quicken(YiStormBurst.of(s), m)
 	return m
 
 

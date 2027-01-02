@@ -10,6 +10,9 @@ const SAG := 0.528 - 0.1696  ## 초승달의 처짐 ÷ 현 (YiStormStrokes.cresc
 
 ## 칼 n개의 시각(초, 첫 칼 0 ~ 막타 total): 잔 칼 간격은 accel.x → accel.y배로 고르게 변하고 막타 앞은 final_pause배, 전체를 total에 맞춘다.
 static func cut_times(s: BladeStormSkill, n: int, total: float) -> PackedFloat32Array:
+	var burst := YiStormBurst.of(s)
+	if burst and n > 4:
+		return YiStormBurst.times(burst, n, total)
 	var out := PackedFloat32Array([0.0])
 	if n < 2:
 		return out

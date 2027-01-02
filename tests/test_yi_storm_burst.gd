@@ -1,0 +1,125 @@
+extends StormShadowWorld
+## 칼바람 환영검기 (01-02 사용자 승인): 세 묶음 박자, 총 피해 그대로, 막타 빼고 빨리, 남은 그림자도 막타 직전까지 벤다.
+
+
+func _plain() -> BladeStormSkill:
+	var s := _storm().duplicate() as BladeStormSkill
+	s.look = s.look.duplicate() as BladeStormLook
+	s.look.burst = null
+	return s
+
+
+func test_cuts_come_in_three_flurries_with_rests() -> void:
+	var s := _storm()
+	assert_object(YiStormBurst.of(s)).is_not_null()
+	var n := s.cut_count(1.0)
+	assert_int(n).is_equal(22)
+	var at := s.cut_times(n, 0.9)
+	assert_int(at.size()).is_equal(n)
+	assert_float(at[0]).is_equal(0.0)
+	assert_float(at[n - 1]).is_equal_approx(0.9, 0.0001)
+	var rests := []
+	for i in range(1, n):
+		assert_float(at[i]).is_greater(at[i - 1])
+		if at[i] - at[i - 1] > 0.06:
+			rests.append(i)
+	assert_array(rests).is_equal([5, 12, 21])  # 5 · 7 · 9칼 뒤
+	assert_float(at[21] - at[20]).is_greater(at[5] - at[4])  # 막타 앞이 가장 길다
+
+
+func test_rows_grow_with_charge_and_cards_and_end_before_the_finale() -> void:
+	var s := _storm().duplicate() as BladeStormSkill
+	for many in [0, 1, 4]:
+		s.extra_cuts = 3 * many
+		var was := 0
+		for c: float in [0.34, 0.67, 1.0]:
+			var total := YiFinalWave.hit_total(s, s.cut_total(c))
+			assert_int(YiStormBurst.count_at(s.look.burst, s, total)).override_failure_message("많이 %d 모음 %.2f" % [many, c]).is_between(s.cut_count(c) - 1, s.cut_count(c) + 1)
+			var r := YiCrescentFx.rows(s, s.cut_count(c), total)
+			assert_int(r).is_greater(was)
+			was = r
+			var t := -1.0
+			for j in r:
+				var at := YiCrescentFx.row_time(s.look.crescent, j, r, total, s)
+				assert_float(at).is_greater_equal(t)
+				t = at
+			assert_float(t).is_less(total - 0.04)
+		assert_int(was).is_equal(9 + many)
+
+
+## 덜 모아도 휘두름이 겹치지 않고 당김 앞에 끝난다.
+func test_body_swings_fit_before_the_pull() -> void:
+	var s := _storm().duplicate() as BladeStormSkill
+	for many in [0, 4]:
+		s.extra_cuts = 3 * many
+		for c: float in [0.0, 0.34, 0.67, 1.0]:
+			var total := YiFinalWave.hit_total(s, s.cut_total(c))
+			var n := YiCrescentFx.swings(s, total)
+			var step := YiCrescentFx.step(s, total)
+			assert_float(step).is_greater_equal(s.look.burst.step_min - 0.001)
+			assert_float((n - 1) * step + YiCrescentFx.SWING_END).override_failure_message("많이 %d 모음 %.2f" % [many, c]).is_less_equal(YiCrescentFx.pull_at(s, total) + 0.001)
+
+
+## 칼 수가 늘어도 적 하나가 다 맞으면 총 피해는 예전과 같다.
+func test_total_damage_is_kept() -> void:
+	var s := _storm().duplicate() as BladeStormSkill
+	var old := _plain()
+	for many in [0, 1, 4]:
+		s.extra_cuts = 3 * many
+		old.extra_cuts = 3 * many
+		for c: float in [0.0, 0.5, 1.0]:
+			var k := s.charge_scaling.k(c)
+			for dmg in [66, 194, 400]:
+				var sums := [old, s].map(func(x: BladeStormSkill) -> int:
+					var n := x.cut_count(c)
+					var d := YiStormBurst.shares(x, dmg, k, n)
+					return d.x * (n - 1) + d.y)
+				assert_int(sums[1]).override_failure_message("많이 %d 모음 %.1f 피해 %d" % [many, c, dmg]).is_equal(sums[0])
+
+
+func test_long_storm_keeps_its_own_beat() -> void:
+	var s := _storm().duplicate() as BladeStormSkill
+	s.line_k = 1
+	assert_object(YiStormBurst.of(s)).is_null()
+	assert_int(s.cut_count(1.0)).is_equal(18)
+	assert_float(s.cut_total(1.0)).is_equal_approx(1.1, 0.001)
+
+
+## 떠난 뒤 그림자는 막타 자세(0.1초 안쪽)에 들기 전까지 한 자세로 0.06초 넘게 멈추지 않는다 (사용자 "빠져나오면 그림자 움직임이 멈추는거 같은데").
+func test_the_shadow_keeps_slashing_until_the_finale() -> void:
+	_cast_and_walk()
+	var sh: YiStormShadow = _shadow()
+	assert_object(sh).is_not_null()
+	if sh.sweep.x <= 0.0:
+		fail("그림자가 막타 획 없이 섰다")
+		return
+	assert_float(sh.total - sh.sweep.y * 0.5 - sh.wind_at).is_less_equal(0.06)
+	var same := 0
+	var was := []
+	var t := 0.2
+	while t < sh.wind_at:
+		var p := sh.pose_at(t)
+		same = same + 1 if p == was else 0
+		assert_int(same).override_failure_message("%.2f초 %s" % [t, p]).is_less(4)
+		was = p
+		t += DT
+
+
+func _shadow() -> YiStormShadow:
+	for n in get_tree().get_nodes_in_group(SHADOW_GROUP):
+		if not n.is_queued_for_deletion():
+			return n as YiStormShadow
+	return null
+
+
+## 칼끝 먹 띠는 잔 칼 동안만 짧고 떠나면 풀린다.
+func test_blade_trail_is_quick_only_during_the_small_cuts() -> void:
+	var trail: BladeTrailFx = auto_free(BladeTrailFx.new())
+	trail.life = 0.22
+	trail.quick(0.09, 0.6)
+	assert_float(trail._life_now()).is_equal_approx(0.09, 0.0001)
+	trail._clock += 0.61
+	assert_float(trail._life_now()).is_equal_approx(0.22, 0.0001)
+	trail.quick(0.09, 0.6)
+	trail.unclip()
+	assert_float(trail._life_now()).is_equal_approx(0.22, 0.0001)

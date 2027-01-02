@@ -213,10 +213,10 @@ func _blade_storm_full(commander: bool) -> void:
 	var dm := ch.charge_scaling.damage_mult(1.0, ch.vfx_level)
 	var want := ch.charge_scaling.damage_at(maxi(roundi(ch.get("min_damage") * dm), 1), maxi(roundi(ch.get("max_damage") * dm), 1), 1.0)
 	if not commander:  # 0장의 졸병 몫 (12-28 메인 승인): 맞는 수가 준 만큼 졸병에게 세다
-		want = maxi(roundi(want * GrowthStep.k(ch.get("stage_crowd_k"), ch.vfx_level, 1.0)), 1) + 10  # 초승달이 첫 휘두름에 닿아 잔 칼 한 번 더 (test_storm_shadow의 TAKEN_150)
+		want = maxi(roundi(want * GrowthStep.k(ch.get("stage_crowd_k"), ch.vfx_level, 1.0)), 1) + 5  # 초승달이 첫 휘두름에 닿아 잔 칼 한 번 더, 작은 칼마다 반올림 (test_storm_shadow의 TAKEN_150)
 	var got := e.health.max - e.health.current
-	if commander:  # 타마다 반올림 (8×14 + 82 = 194, 12-28)
-		assert_float(float(got)).is_between(want * 0.97, want * 1.03)
+	if commander:  # 타마다 반올림, 환영검기는 초승달이 일찍 닿아 조금 더 (206, 01-02)
+		assert_float(float(got)).is_between(want * 0.97, want * 1.05)
 	else:
 		assert_int(got).is_equal(want)
 
