@@ -1,0 +1,69 @@
+물리 2D: 일이 적으면 일꾼에게 나누지 않고 그 자리에서 한다 (한얼 40, docs/research/perf_plan_40.md 2번)
+
+GodotStep2D::step은 걸음마다 일을 두 번 일꾼 모두에게 나눠 주고 두 번 기다린다. 일이 하나뿐이어도 그렇다.
+한얼은 걸음마다 닿음이 수십 개이고 서로 미는 강체가 없어, 깨우고 기다리는 시간이 일보다 길다.
+Godot 4.7.2-stable 기준. 결과는 같다 (나누는 길도 일끼리 서로 기대지 않는 것을 전제로 한다).
+
+--- a/modules/godot_physics_2d/godot_step_2d.cpp
++++ b/modules/godot_physics_2d/godot_step_2d.cpp
+@@ -41,6 +41,13 @@
+ #define ISLAND_SIZE_RESERVE 512
+ #define CONSTRAINT_COUNT_RESERVE 1024
+ 
++// HANEOL: below this many constraints the work is done on the calling thread.
++// Splitting wakes every pool thread (one task each, even for a single element) and then waits for the
++// group, twice per step. For small workloads that wake-and-wait costs more than the work itself, and on
++// phones it stalls the step whenever a sleeping core is slow to wake. Results don't depend on this:
++// the threaded path already requires setups and islands to be independent of each other.
++#define THREADED_CONSTRAINT_MIN 256
++
+ void GodotStep2D::_populate_island(GodotBody2D *p_body, LocalVector<GodotBody2D *> &p_body_island, LocalVector<GodotConstraint2D *> &p_constraint_island) {
+ 	p_body->set_island_step(_step);
+ 
+@@ -242,8 +249,14 @@
+ 	/* SETUP CONSTRAINTS / PROCESS COLLISIONS */
+ 
+ 	uint32_t total_constraint_count = all_constraints.size();
+-	WorkerThreadPool::GroupID group_task = WorkerThreadPool::get_singleton()->add_template_group_task(this, &GodotStep2D::_setup_constraint, nullptr, total_constraint_count, -1, true, SNAME("Physics2DConstraintSetup"));
+-	WorkerThreadPool::get_singleton()->wait_for_group_task_completion(group_task);
++	if (total_constraint_count < THREADED_CONSTRAINT_MIN) {
++		for (uint32_t constraint_index = 0; constraint_index < total_constraint_count; ++constraint_index) {
++			_setup_constraint(constraint_index);
++		}
++	} else {
++		WorkerThreadPool::GroupID group_task = WorkerThreadPool::get_singleton()->add_template_group_task(this, &GodotStep2D::_setup_constraint, nullptr, total_constraint_count, -1, true, SNAME("Physics2DConstraintSetup"));
++		WorkerThreadPool::get_singleton()->wait_for_group_task_completion(group_task);
++	}
+ 
+ 	{ //profile
+ 		profile_endtime = OS::get_singleton()->get_ticks_usec();
+@@ -254,16 +267,27 @@
+ 	/* PRE-SOLVE CONSTRAINT ISLANDS */
+ 
+ 	// WARNING: This doesn't run on threads, because it involves thread-unsafe processing.
++	uint32_t solve_constraint_count = 0;
+ 	for (uint32_t island_index = 0; island_index < island_count; ++island_index) {
+ 		_pre_solve_island(constraint_islands[island_index]);
++		solve_constraint_count += constraint_islands[island_index].size();
+ 	}
+ 
+ 	/* SOLVE CONSTRAINT ISLANDS */
+ 
+ 	// WARNING: `_solve_island` modifies the constraint islands for optimization purpose,
+ 	// their content is not reliable after these calls and shouldn't be used anymore.
+-	group_task = WorkerThreadPool::get_singleton()->add_template_group_task(this, &GodotStep2D::_solve_island, nullptr, island_count, -1, true, SNAME("Physics2DConstraintSolveIslands"));
+-	WorkerThreadPool::get_singleton()->wait_for_group_task_completion(group_task);
++	if (solve_constraint_count < THREADED_CONSTRAINT_MIN) {
++		// Areas drop out in pre-solve, so without colliding rigid bodies there is nothing left here.
++		if (solve_constraint_count > 0) {
++			for (uint32_t island_index = 0; island_index < island_count; ++island_index) {
++				_solve_island(island_index);
++			}
++		}
++	} else {
++		WorkerThreadPool::GroupID group_task = WorkerThreadPool::get_singleton()->add_template_group_task(this, &GodotStep2D::_solve_island, nullptr, island_count, -1, true, SNAME("Physics2DConstraintSolveIslands"));
++		WorkerThreadPool::get_singleton()->wait_for_group_task_completion(group_task);
++	}
+ 
+ 	{ //profile
+ 		profile_endtime = OS::get_singleton()->get_ticks_usec();
