@@ -123,6 +123,7 @@ func header() -> PackedStringArray:
 		"device=%s os=%s refresh=%.0f window=%dx%d slow_ms=%.0f" % [OS.get_model_name(), OS.get_name(),
 			DisplayServer.screen_get_refresh_rate(), view.x, view.y, book.slow_ms],
 		"framecap=%s events=%s" % ["on" if FrameCap.is_on() else "off", ", ".join(FrameCap.events) if not FrameCap.events.is_empty() else "-"],  # 상한 걸림·풀림과 그때 화면 (접었다 폈을 때 확인, 12-22)
+		"pace=%s" % FramePacer.summary,  # 화면 박자에 맞췄는지, 늦은 그림 수 (40)
 	])
 
 

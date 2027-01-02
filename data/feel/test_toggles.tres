@@ -32,4 +32,12 @@ items = Array[Dictionary]([{
 "prop": "on",
 "res": "res://data/combat/frenzy_roll.tres",
 "values": [false, true]
+}, {
+"default": 0,
+"id": &"frame_pace",
+"label": "화면 간격 (그림 내보내는 때)",
+"names": ["화면에 맞춤", "예전"],
+"prop": "pace",
+"res": "res://data/feel/frame_cap.tres",
+"values": [true, false]
 }])

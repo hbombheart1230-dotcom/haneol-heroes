@@ -2,7 +2,9 @@ class_name FrameCap
 extends Resource
 ## 120Hz 화면에서 그리기를 60으로 고르게 묶는다 (끊김 12-22, 사용자 폴드7: 화면 부드러움 '표준'(60Hz)으로 바꾸면 광개토 끊김이 덜함).
 ## 물리는 60틱 고정·보간 없음인데 그리기가 화면 주사율(120)대로 달리면 틀마다 물리 0걸음/1걸음이 섞여 8/17/25ms로 고르지 않게 보인다.
-## Engine.max_fps = 60이면 안드로이드 Swappy(프레임 페이싱, 기본 켬)가 120Hz에서 스왑을 두 번에 한 번으로 맞춘다 (S20 120Hz 실측: 물리 0걸음 틀 33% → 0.3%).
+## Engine.max_fps = 60이면 엔진이 틀마다 1/60초가 되도록 자서 물리 한 걸음에 그림 하나가 된다 (S20 120Hz 실측: 물리 0걸음 틀 33% → 0.3%).
+## 예전 설명(Swappy가 스왑을 맞춘다)은 틀렸다: 4.7.2의 Swappy는 Vulkan에만 이어져 있고 이 게임은 gl_compatibility다.
+## 그 잠은 시계만 보고 화면이 바뀌는 때는 안 본다 → FramePacer가 화면 박자에 맞춘다 (40, 아래 pace).
 ## 60·90Hz 폰은 건드리지 않는다 (90은 60으로 못 나눠 오히려 고르지 않음).
 ## 판 시작(MainWiring)에 넣고, FrameCapWatch가 판 도중 화면이 바뀌면 다시 맞춘다. headless(시뮬·시험)와 빨리 돌리는 봇(초당 물리 ≠ 60)은 건드리지 않는다.
 ## 수치는 data/feel/frame_cap.tres.
@@ -18,6 +20,18 @@ const PATH := "res://data/feel/frame_cap.tres"
 @export var keep_below_hz: float = 70.0
 ## 판 도중 화면을 다시 보는 간격 (ms, 실제 시간).
 @export_range(500, 10000) var watch_ms: int = 2000
+
+@export_group("화면 박자 (FramePacer)")
+## 켬: 그림을 화면이 가져가는 때에서 늘 같은 만큼 앞에 낸다. 끔: 시계만 보는 예전 상한.
+@export var pace: bool = true
+## 화면이 가져가는 마감보다 더 앞에 낼 여유 (ms). 크면 늦은 틀에 너그럽고 그만큼 늦게 보인다. 화면 한 번의 반까지만 쓴다.
+@export_range(0.5, 8.0) var pace_margin_ms: float = 4.0
+## 안드로이드에 화면 시각을 다시 묻는 간격 (ms).
+@export_range(100, 2000) var pace_ask_ms: int = 250
+## 받은 화면 시각이 이보다 낡으면 예전 상한으로 (ms).
+@export_range(500, 5000) var pace_stale_ms: int = 1500
+## 켜진 동안 엔진 상한을 cap보다 이만큼 위에 둔다 (둘이 함께 자면 박자가 밀린다).
+@export_range(1, 30) var pace_spare_fps: int = 4
 
 static var _data: FrameCap
 static var _on := false
