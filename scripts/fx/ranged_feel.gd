@@ -146,7 +146,7 @@ static func heavy(en: Enemy, dir: Vector2) -> void:
 	if fb == null:
 		return
 	fb.add_trauma(ImpactFx.capped_trauma(fb.trauma, im.heavy_trauma, im.trauma_cap), dir)
-	fb.kick(dir, im.heavy_kick_px)
+	fb.kick(dir, im.heavy_kick_px, im.heavy_kick_px)
 	ImpactFx.heavy_slow(fb.get_tree(), im)
 	if im.heavy_gugak != &"":
 		fb.play(im.heavy_gugak, im.heavy_gugak_gap)

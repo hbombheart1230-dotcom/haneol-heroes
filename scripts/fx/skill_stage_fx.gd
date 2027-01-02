@@ -23,9 +23,8 @@ static func on_hit(d: SkillVfxData, pos: Vector2, dir: Vector2, damage: int, lev
 	if calm:  # 흔들림 한 번 기술 (SkillDef.shake_once): 맞은 적마다 밀지도 흔들지도 않음
 		return
 	var st := SkillStageFeel.get_default()
-	f.kick(dir, st.kick_for(damage))
-	var im := f.feel.impact_data()  # 여러 번 맞아도 흔들림이 쌓여 넘치지 않게 (ImpactFx.capped_trauma)
-	f.add_trauma(ImpactFx.capped_trauma(f.trauma, st.trauma_for(damage), im.trauma_cap), dir)
+	f.kick(dir, st.kick_for(damage), st.kick_cap)  # 한 번에 여럿을 맞혀도 한 명 몫까지만 (40: 적 수만큼 쌓여 15명에 140px 밀렸다)
+	f.add_trauma(ImpactFx.capped_trauma(f.trauma, st.trauma_for(damage), st.trauma_cap), dir)  # 여러 번 맞아도 흔들림이 쌓이지 않게
 
 
 ## 발동 순간: 기술 소리 층 + 강화 단계 흔들림 (기술 컷인은 없음 — 컷인은 영웅 대사 때 HeroLineView, 사용자 12-09).

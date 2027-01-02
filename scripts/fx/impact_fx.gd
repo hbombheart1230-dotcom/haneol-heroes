@@ -36,7 +36,7 @@ static func melee_hit(pos: Vector2, dir: Vector2, d: BasicAttackData, heavy: boo
 	if d.heavy_hit_sfx != &"":
 		fb.play(d.heavy_hit_sfx, 0.0)
 	fb.add_trauma(capped_trauma(fb.trauma, im.heavy_trauma, im.trauma_cap), dir)  # 겹친 흔들림 상한
-	fb.kick(dir, im.heavy_kick_px)
+	fb.kick(dir, im.heavy_kick_px, im.heavy_kick_px)
 	heavy_slow(fb.get_tree(), im)  # 칼 박힘 중에도 3타 늦은 감속 (박힘은 그림만 세우고, 감속은 그 뒤 시간 전체: 하데스처럼 닿고 조금 뒤)
 	if im.heavy_gugak != &"":
 		fb.play(im.heavy_gugak, im.heavy_gugak_gap)  # 꽹과리 한 타

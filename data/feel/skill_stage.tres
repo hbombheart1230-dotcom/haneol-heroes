@@ -4,3 +4,7 @@
 
 [resource]
 script = ExtResource("1_stage")
+kick_per_damage = 0.04
+kick_cap = 3.0
+trauma_per_damage = 0.002
+trauma_cap = 0.15

@@ -72,10 +72,10 @@ const PATH := "res://data/feel/skill_stage.tres"
 @export var big_core: float = 0.25
 
 @export_group("명중 밀림 (기술)")
-## 기술이 맞을 때마다 화면을 맞은 방향으로 민다: 피해 × per_damage px (최대 cap).
+## 기술이 맞을 때마다 화면을 맞은 방향으로 민다: 피해 × per_damage px (최대 cap, 여럿을 맞혀 겹쳐도 cap까지).
 @export var kick_per_damage: float = 0.12
 @export var kick_cap: float = 9.0
-## 흔들림 더하기: 피해 × per_damage (최대 cap).
+## 흔들림 더하기: 피해 × per_damage (최대 cap, 겹쳐도 cap까지).
 @export var trauma_per_damage: float = 0.004
 @export var trauma_cap: float = 0.22
 
