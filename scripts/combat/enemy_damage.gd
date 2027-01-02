@@ -66,15 +66,47 @@ static func on_damaged(e: Enemy, applied: int) -> void:
 	e.queue_redraw()
 
 
+## 정면을 막는 적까지 모두 셈하는 배율 (맞았을 때 띄울 글자 깃발 _bonus도 정한다).
+static func full_mult(e: Enemy) -> float:
+	var to_p := EnemySteer.dir_to_target(e)
+	var facing := ShieldBlock.facing(e, e.attack.aim_dir if e.attack and e.attack.is_busy() else to_p)  # 세운 방패는 고정 앞면
+	e._bonus = EnemyHits.bonus_flags(e)
+	return e.brain.damage_mult(e.attack, facing, to_p, e.affix.damage_taken_mult if e.affix else 1.0) \
+		* HitBonus.mult(e._bonus, EnemyHits.impact()) * HeroGrowth.run_damage_mult * (0.0 if e.phase_invuln > 0.0 else 1.0) * FixedGiant.mult(e) * BossBreak.mult(e) * GiantOpening.mult(e)  # 영웅 성장 피해 배율 · 고정 거대형 뱃전
+
+
+## 정면을 막지 않는 적 (front_guard_deg 0): full_mult와 같은 값을, 늘 1인 곱은 묻지 않고 (적마다 걸음마다 불려 S20 무리에서 가장 비싼 셈, 40).
+static func plain_mult(e: Enemy) -> float:
+	var a := e.attack
+	var to_p := EnemySteer.dir_to_target(e)
+	var body := to_p  # EnemyHits.body_facing과 같은 차례
+	if a and a.is_busy():
+		body = a.aim_dir
+	elif e.velocity.length_squared() > 100.0:
+		body = e.velocity.normalized()
+	var feel := EnemyHits.impact()
+	e._bonus = HitBonus.flags(a != null and a.state == EnemyAttack.State.WINDUP, body, to_p, feel.back_arc_deg)
+	var m := e.affix.damage_taken_mult if e.affix else 1.0
+	if a and a.state == EnemyAttack.State.RECOVER:
+		m *= e.brain.ai.punish_mult
+	if e._bonus != HitBonus.NONE:
+		m *= HitBonus.mult(e._bonus, feel)
+	m *= HeroGrowth.run_damage_mult
+	if e.phase_invuln > 0.0:
+		m *= 0.0
+	if e.has_meta(FixedGiant.META):
+		m *= FixedGiant.mult(e)
+	if e.data and e.data.is_boss:
+		m *= BossBreak.mult(e)
+	return m * GiantOpening.mult(e) if e.has_meta(GiantOpening.LEFT) else m
+
+
 ## 받는 피해 배율 (경직 처벌 × 정면 방패 × 변종 × 반격·뒤치기)을 체력 애드온의 modifier로. 바뀔 때만 새로 만든다.
 static func update_mult(e: Enemy) -> void:
 	if e.brain == null:
 		return
-	var to_p := EnemySteer.dir_to_target(e)
-	var facing := ShieldBlock.facing(e, e.attack.aim_dir if e.attack and e.attack.is_busy() else to_p)  # 세운 방패는 고정 앞면
-	e._bonus = EnemyHits.bonus_flags(e)
-	var m := e.brain.damage_mult(e.attack, facing, to_p, e.affix.damage_taken_mult if e.affix else 1.0) \
-		* HitBonus.mult(e._bonus, EnemyHits.impact()) * HeroGrowth.run_damage_mult * (0.0 if e.phase_invuln > 0.0 else 1.0) * FixedGiant.mult(e) * BossBreak.mult(e) * GiantOpening.mult(e)  # 영웅 성장 피해 배율 · 고정 거대형 뱃전
+	var beh := e.brain.beh
+	var m := full_mult(e) if beh and beh.front_guard_deg > 0.0 else plain_mult(e)  # 정면을 막는 적만 앞면을 셈한다 (대부분의 졸병은 아래 짧은 길, 같은 값)
 	if is_equal_approx(m, e._damage_mult):
 		return
 	e._damage_mult = m
