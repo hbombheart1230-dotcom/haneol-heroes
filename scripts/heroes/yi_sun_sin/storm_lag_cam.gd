@@ -66,6 +66,13 @@ static func need(d: Vector2, half: Vector2, edge: float, most: Vector2) -> Vecto
 	return (d.sign() * (d.abs() + Vector2(edge, edge) - half).clamp(Vector2.ZERO, most))
 
 
+## 순수: 그림자(시전 자리 d)와 그 앞 칼바람(d + storm)이 함께 들어오게: 뒤로 달아나면 칼바람이, 앞으로 달려 나가면 그림자가 먼저 벗어난다.
+static func both(d: Vector2, storm: Vector2, half: Vector2, edge: float, most: Vector2) -> Vector2:
+	var a := need(d, half, edge, most)
+	var b := need(d + storm, half, edge, most)
+	return Vector2(a.x if absf(a.x) > absf(b.x) else b.x, a.y if absf(a.y) > absf(b.y) else b.y)
+
+
 func _on_dash(_d: Vector2) -> void:
 	_quit = true
 
@@ -98,7 +105,7 @@ func _process(delta: float) -> void:
 	var half := CameraView.half(cam.get_viewport(), cam)
 	var mid := CameraView.held(cam, half, hero.global_position)
 	if not _letting_go:
-		_by = _by.move_toward(need(run.center + Vector2(0.0, run.dir.y * ahead) - mid, half, margin, limit), SPEED * delta)
+		_by = _by.move_toward(both(run.center - mid, Vector2(0.0, run.dir.y * ahead), half, margin, limit), SPEED * delta)
 	cam.position = (mid - hero.global_position + _by) * smoothstep(0.0, 1.0, _k) if _by != Vector2.ZERO else Vector2.ZERO  # 지도 끝에 막힌 화면에서부터 센다
 	if _letting_go and _k <= 0.0:
 		cam.position = Vector2.ZERO

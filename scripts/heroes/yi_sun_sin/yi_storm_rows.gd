@@ -129,3 +129,11 @@ static func root_k(u: float, k: float, root: float) -> float:
 	if root <= 0.0 or k >= 1.0:
 		return 1.0
 	return lerpf(1.0, lerpf(0.06, 1.0, sin(minf(u / root, 1.0) * PI * 0.5)), minf((1.0 - k) * 4.0, 1.0))
+
+
+## 몸 휘두름 n번의 쪽: 모자라면 처음부터 되풀이한다 (번쩍임 간격으로 센 수가 휘두름보다 적을 때 몸이 먼저 멎지 않게).
+static func swing_dirs(dirs: Array[Vector2], n: int) -> Array[Vector2]:
+	var out := dirs.slice(0, n)
+	while out.size() < n:
+		out.append(dirs[out.size() % dirs.size()])
+	return out

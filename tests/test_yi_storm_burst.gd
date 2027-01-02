@@ -60,7 +60,7 @@ func test_body_swings_fit_before_the_pull() -> void:
 			assert_float((n - 1) * step + YiCrescentFx.SWING_END).override_failure_message("많이 %d 모음 %.2f" % [many, c]).is_less_equal(YiCrescentFx.pull_at(s, total) + 0.001)
 
 
-## 칼 수가 늘어도 적 하나가 다 맞으면 총 피해는 예전과 같다.
+## 칼 수가 늘어도 적 하나가 다 맞으면 총 피해는 예전과 같다: 졸병·대장 배율로 작아진 칼도 반올림으로 잃지 않는다.
 func test_total_damage_is_kept() -> void:
 	var s := _storm().duplicate() as BladeStormSkill
 	var old := _plain()
@@ -69,12 +69,43 @@ func test_total_damage_is_kept() -> void:
 		old.extra_cuts = 3 * many
 		for c: float in [0.0, 0.5, 1.0]:
 			var k := s.charge_scaling.k(c)
-			for dmg in [66, 194, 400]:
-				var sums := [old, s].map(func(x: BladeStormSkill) -> int:
-					var n := x.cut_count(c)
-					var d := YiStormBurst.shares(x, dmg, k, n)
-					return d.x * (n - 1) + d.y)
-				assert_int(sums[1]).override_failure_message("많이 %d 모음 %.1f 피해 %d" % [many, c, dmg]).is_equal(sums[0])
+			for dmg in [66, 97, 194, 400]:
+				for vs: float in [1.0, 0.5, 1.25]:
+					var sums := [old, s].map(func(x: BladeStormSkill) -> int:
+						var n := x.cut_count(c)
+						var d := YiStormBurst.shares(x, dmg, k, n)
+						var small := maxi(roundi(d.x * vs), 1)
+						var got := d.y
+						for i in n - 1:
+							got += YiStormBurst.part(small, d.z, i, n)
+						return got)
+					assert_int(sums[1]).override_failure_message("많이 %d 모음 %.1f 피해 %d ×%.2f" % [many, c, dmg, vs]).is_equal(sums[0])
+
+
+## 몸이 실제로 휘두르는 수 = 정한 수: 많이 넷이어도 막타 앞에서 먼저 멎지 않는다 (영웅과 그림자 같은 길).
+func test_the_body_swings_as_many_times_as_planned() -> void:
+	var s := _storm().duplicate() as BladeStormSkill
+	for many in [0, 4]:
+		s.extra_cuts = 3 * many
+		var total := YiFinalWave.hit_total(s, s.cut_total(1.0))
+		var n := YiCrescentFx.swings(s, total)
+		assert_int(n).is_equal(s.look.burst.swings + 3 * many / 2)
+		var dirs := BladeStormFx.body_dirs(s, s.look.body_motion, Vector2.UP, total)
+		var got := YiStormRows.swing_dirs(dirs, n)
+		assert_int(got.size()).is_equal(n)
+		assert_array(got.slice(0, mini(n, dirs.size()))).is_equal(dirs.slice(0, n))
+
+
+## 환영검기가 없을 때의 예전 박자. 12-19 환영검무식: 잔 칼 간격이 점점 빨라지고 막타 앞 한 박 쉼, 첫 칼 0·막타 = 총 시간.
+func test_cuts_speed_up_then_pause_before_the_final() -> void:
+	var s := _plain()
+	var at := s.cut_times(18, 1.1)
+	assert_int(at.size()).is_equal(18)
+	assert_float(at[0]).is_equal(0.0)
+	assert_float(at[17]).is_equal_approx(1.1, 0.0001)
+	for i in range(2, 17):
+		assert_float(at[i] - at[i - 1]).is_less_equal(at[i - 1] - at[i - 2] + 0.0001)  # 빨라짐
+	assert_float(at[17] - at[16]).is_greater(at[16] - at[15])  # 막타 앞 쉼
 
 
 func test_long_storm_keeps_its_own_beat() -> void:

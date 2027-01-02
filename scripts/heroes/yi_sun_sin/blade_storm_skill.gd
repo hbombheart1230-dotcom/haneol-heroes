@@ -97,7 +97,7 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	var center := ctx.player.global_position
 	var dir := aim(ctx)
 	var dmg := charge_scaling.damage_at(min_damage, max_damage, c) if charge_scaling else roundi(lerpf(min_damage, max_damage, c))
-	var cut_dmg := YiStormBurst.shares(self, dmg, charge_scaling.k(c) if charge_scaling else c, n)  # [잔 칼, 큰 칼]
+	var cut_dmg := YiStormBurst.shares(self, dmg, charge_scaling.k(c) if charge_scaling else c, n)  # [잔 칼, 큰 칼, 잔 칼 수]
 	var last := cut_dmg.y
 	var run := YiStormRun.begin(ctx, self, center, dir, span, total)  # 무적·제자리, 도중에 떠나면 그림자
 	ctx.player.facing = dir
@@ -135,7 +135,7 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 		TickDelay.after(ctx.player, maxf(total - look.crescent.pre_lead, 0.0), func() -> void:
 			if not run.finished and is_instance_valid(ctx.player) and not ctx.player.is_dead():
 				run.hits += _pre_cut(ctx, center, dir, last, pre))
-	run.hits = _cut(ctx, center, dir, 0, n, gap, cut_dmg.x)
+	run.hits = _cut(ctx, center, dir, 0, n, gap, cut_dmg.x, cut_dmg.z)
 	run.announce_hits = maxi(run.hits, _in_reach(ctx, center, dir))  # 언제나 누르는 순간 알림 (31처럼 첫 칼이 닿던 자리 = 부채 안·닿는 끝까지 서 있는 적 수, 아무도 없으면 0): 놓는 순간 손맛·충전 보상이 늦지 않게
 	for i in range(1, n):
 		var kk := i
@@ -146,7 +146,7 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 				_final(ctx, center, dir, last, c, pre)
 				run.finish_in(span - total)
 			else:
-				run.hits += _cut(ctx, center, dir, kk, n, gap, cut_dmg.x)
+				run.hits += _cut(ctx, center, dir, kk, n, gap, cut_dmg.x, cut_dmg.z)
 				if kk <= side_cuts * 2:
 					run.hits += _side_cut(ctx, center, dir, kk, n, gap, maxi(roundi(cut_dmg.x * side_ratio), 1)))
 	return run
@@ -210,7 +210,7 @@ func in_cone(center: Vector2, dir: Vector2, p: Vector2) -> bool:
 
 
 ## 잔 칼 한 번: 부채 안 적을 묶고 (넉백 없음) 작은 몫, 멈춤은 첫 칼만 (가운데는 흘려 다다닥).
-func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, k: int, n: int, gap: float, dmg: int) -> int:
+func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, k: int, n: int, gap: float, dmg: int, pool: int) -> int:
 	var hits := 0
 	ctx.blow_side = -1  # 보이는 획이 모두 오른쪽 → 왼쪽 (BladeStormFx._flurry_cut): 몸도 그쪽으로 거듭
 	var rows_mode := look != null and look.crescent != null and n > 2
@@ -227,7 +227,7 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, k: int, n: int, gap:
 		elif not in_cone(center, dir, ep):
 			continue
 		_hold(en, k, gap, n)
-		if ctx.hit(en, _vs(en, dmg), k == 0, HitReaction.Power.LIGHT):
+		if ctx.hit(en, YiStormBurst.part(_vs(en, dmg), pool, k, n), k == 0, HitReaction.Power.LIGHT):
 			BladeStormFx.tick(ctx, en, k, hits)
 			BladeStormFx.flash(self, en, k + hits)
 			hits += 1

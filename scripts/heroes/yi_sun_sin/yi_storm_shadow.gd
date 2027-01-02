@@ -54,7 +54,7 @@ static func spawn(run: YiStormRun) -> YiStormShadow:
 	var new_beat := not run.skill.is_line() and look.crescent != null and look.crescent.tex_stroke and look.body_motion.pull_lead > 0.0
 	s.dirs = BladeStormFx.body_dirs(run.skill, look.body_motion, run.dir, run.total)
 	if new_beat:  # 영웅 몸과 같은 박자: 줄 수만큼 휘두르고 마지막은 당김
-		s.dirs = s.dirs.slice(0, YiCrescentFx.swings(run.skill, run.total))
+		s.dirs = YiStormRows.swing_dirs(s.dirs, YiCrescentFx.swings(run.skill, run.total))
 		s.dirs.append(run.dir)
 		s.pull_at = maxf(YiCrescentFx.pull_at(run.skill, run.total), float(s.dirs.size() - 2) * s.motion.blink_step + YiCrescentFx.SWING_END)
 		if sheet_has(s.sheet, s.motion.pull_sheet):

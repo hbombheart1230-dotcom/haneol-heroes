@@ -101,3 +101,13 @@ func test_slump_camera_takes_over() -> void:
 	assert_bool(StormLagCam.hand_over(cam)).is_true()
 	assert_object(_lag()).is_null()
 	assert_bool(StormLagCam.hand_over(cam)).is_false()
+
+
+## 위로 겨누고 위로 멀리 달려 나가면 뒤에 남은 그림자를, 아래로 달아나면 앞의 칼바람을 잡는다.
+func test_running_ahead_keeps_the_shadow_in_view() -> void:
+	var half := Vector2(330, 587)
+	var most := Vector2(90, 230)
+	var storm := Vector2(0, -260)
+	assert_float(StormLagCam.both(Vector2(0, 600), storm, half, 110.0, most).y).is_equal_approx(123.0, 0.01)
+	assert_float(StormLagCam.both(Vector2(0, -300), storm, half, 110.0, most).y).is_equal_approx(-83.0, 0.01)
+	assert_vector(StormLagCam.both(Vector2(0, 100), storm, half, 110.0, most)).is_equal(Vector2.ZERO)
