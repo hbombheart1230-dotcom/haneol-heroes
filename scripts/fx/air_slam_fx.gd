@@ -29,15 +29,8 @@ static func on_land(en: Enemy) -> AirSlamFx:
 		if h > 0.0:
 			fx._marks.append([en.global_position, h, 0.0, false])
 		fx._marks.append([en.global_position, 0.0, 0.0, false])
-		_shake(fx.data.slam_shake)
+		Feedback.shake_to(fx.data.slam_shake)  # 여럿이 함께 떨어져도 한 번 몫까지만 (40: 다섯이면 18px까지 쌓였다)
 	return fx
-
-
-## 여럿이 함께 떨어져도 화면은 한 번 몫까지만 (40, 크리티컬 흔들림과 같은 규칙. 다섯이면 18px까지 쌓였다).
-static func _shake(amount: float) -> void:
-	var fb := Feedback.instance
-	if fb:
-		fb.add_trauma(ImpactFx.capped_trauma(fb.trauma, amount, amount))
 
 
 ## 땅에서 처음 띄움: 발에서 peak(그린 높이)까지 up_column_rise초 동안 자라는 흙기둥 + 발밑 흙먼지 (흔들림 없음 — 뇌진격 자기 흔들림).
