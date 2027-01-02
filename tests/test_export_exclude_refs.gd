@@ -58,6 +58,13 @@ static func refs(body: String, is_script: bool) -> PackedStringArray:
 	return out
 
 
+## 시트가 제 그림을 글자 경로로만 적은 참조인가 (SpriteSheetSet.texture_paths: 그릴 때만 읽는다).
+## 3D 몸만 쓰는 적의 시트는 그림만 빼고 담는다 — 정말 안 읽는지는 test_export_3d_sheets가 지킨다.
+static func lazy_sheet(body: String, path: String) -> bool:
+	return body.contains("res://scripts/art/sprite_sheet_set.gd") and path.ends_with(".png") \
+			and not body.contains("[ext_resource type=\"Texture2D\"")
+
+
 func _walk(dir: String, into: PackedStringArray) -> void:
 	for d in DirAccess.get_directories_at(dir):
 		if d.begins_with("."):
@@ -81,7 +88,8 @@ func test_kept_files_do_not_reference_excluded_ones() -> void:
 		var rel := src.trim_prefix("res://")
 		if excluded(rel, _filters) or rel in KEYS_ONLY:
 			continue
-		for r in refs(FileAccess.get_file_as_string(src), src.ends_with(".gd")):
+		var body := FileAccess.get_file_as_string(src)
+		for r in refs(body, src.ends_with(".gd")):
 			var path := r
 			if r.begins_with("uid://"):
 				var id := ResourceUID.text_to_id(r)
@@ -90,7 +98,8 @@ func test_kept_files_do_not_reference_excluded_ones() -> void:
 				path = ResourceUID.get_id_path(id)
 			var target := path.trim_prefix("res://")
 			var hit := "%s -> %s" % [rel, target]
-			if excluded(target, _filters) and (FileAccess.file_exists(path) or ResourceLoader.exists(path)) and not hit in LATENT:
+			if excluded(target, _filters) and (FileAccess.file_exists(path) or ResourceLoader.exists(path)) \
+					and not hit in LATENT and not lazy_sheet(body, path):
 				hits.append(hit)
 	assert_array(hits).override_failure_message(
 		"내보내기에서 빠지는 파일을 남는 파일이 부릅니다 (폰에서 장면이 안 열림). export_presets.cfg 빼기 목록에서 지우거나 참조를 바꾸세요:\n%s"
