@@ -142,10 +142,10 @@ func add_trauma(amount: float, dir: Vector2 = Vector2.ZERO) -> void:
 		_shake_dir = dir.normalized()
 
 
-## 화면을 dir 쪽으로 px만큼 밀었다가 돌아오게 한다.
-func kick(dir: Vector2, px: float) -> void:
+## 화면을 dir 쪽으로 px만큼 밀었다가 돌아오게 한다. 밀림은 cap(px)까지만 쌓인다 (이미 더 밀렸으면 그만큼까지).
+func kick(dir: Vector2, px: float, cap: float = INF) -> void:
 	if dir.length_squared() > 0.0001 and px > 0.0:
-		_kick += dir.normalized() * px
+		_kick = (_kick + dir.normalized() * px).limit_length(maxf(_kick.length(), cap))
 		_shake_dir = dir.normalized()
 
 
