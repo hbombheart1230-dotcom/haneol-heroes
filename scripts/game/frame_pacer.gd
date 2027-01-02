@@ -29,6 +29,7 @@ class VsyncClock extends RefCounted:
 	var _choreo = null
 	var _callback = null
 	var _start = null
+	var _started := false
 
 	func open() -> bool:
 		if not Engine.has_singleton("AndroidRuntime"):
@@ -40,21 +41,25 @@ class VsyncClock extends RefCounted:
 		_callback = JavaClassWrapper.create_sam_callback("android.view.Choreographer$FrameCallback", on_frame)
 		if activity == null or _system == null or _choreo_class == null or _callback == null:
 			return false
-		display = activity.getWindowManager().getDefaultDisplay()
+		var displays = activity.getSystemService("display")  # DisplayManager. 창에서 얻는 화면 객체는 숨은 클래스를 거친다
+		display = displays.getDisplay(0) if displays != null else null  # 0 = 기본 화면 (폴드는 접든 펴든 같은 번호)
+		if display == null:
+			return false
 		_start = rt.createRunnableFromGodotCallable(_on_ui)
 		activity.runOnUiThread(_start)  # Choreographer는 화면 스레드의 것을 써야 한다
-		ok = display != null
-		return ok
+		ok = true
+		return true
 
 	func _on_ui() -> void:
 		_choreo = _choreo_class.getInstance()
+		_started = true  # 다 넣은 뒤에 알린다 (읽는 쪽은 게임 스레드)
 
 	func on_frame(ns: int) -> void:
 		frame_ns = ns
 
 	## 다음 화면 시각을 알려 달라고 한다 (어느 스레드에서나 된다).
 	func ask() -> void:
-		if _choreo != null:
+		if _started and _choreo != null:
 			_choreo.postFrameCallback(_callback)
 
 	func hz() -> float:
