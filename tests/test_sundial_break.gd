@@ -105,11 +105,33 @@ func test_the_finale_follows_whoever_the_hands_hit() -> void:
 		for hit in s.hit_list():
 			sum += hit
 			crowd += roundi(hit * s.crowd_share(foe))
+		assert_int(sum).is_equal(66)  # 30 + 12 × 3 (거듭 쓸기 셋)
 		assert_int(99999 - boss.health.current).override_failure_message("걸어 나감 %s" % walks).is_equal(sum)
 		if walks:
 			assert_int(99999 - foe.health.current).is_equal(crowd)
 		else:
 			assert_int(99999 - foe.health.current).is_greater(crowd)
+
+
+## 바늘을 모두 무적으로 넘기고 나간 대장은 완성의 한 방도 안 받는다 (따라가는 것은 바늘에 맞은 적뿐).
+func test_the_finale_leaves_who_dodged_every_hand() -> void:
+	var c := _ctx()
+	var s := c.player.hero.kit.counter as SundialSkill
+	c.skill = s
+	s.finale_share = 0.45
+	var boss := _soldier(Vector2(40, 0), "boss_general")
+	var keep := boss.health.modifiers.duplicate()
+	for k in [HealthActionType.Enum.NONE, HealthActionType.Enum.KINETIC]:
+		boss.health.modifiers[k] = HealthModifier.new(0, 0.0)
+	var run := s.cast(c, 0.0)
+	for i in ceili((s.vfx_impact.piece_sweep + 0.02) / DT):
+		run.tick(DT)
+		await get_tree().physics_frame
+	boss.health.modifiers = keep
+	boss.global_position = Vector2(s.radius + 400.0, 0)
+	for i in 20:
+		await get_tree().physics_frame
+	assert_int(boss.health.current).is_equal(99999)
 
 
 ## 진짜로 쓰면: 가운데(겨눈) 적이 바늘에 맞아 반격 배율이 풀려도, 깨지는 한 방은 누른 순간의 배율로 온다.

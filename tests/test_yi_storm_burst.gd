@@ -100,8 +100,36 @@ func test_damage_by_distance_is_kept() -> void:
 					e.free()
 					enemies.clear()
 					return lost)
-				# 바로 놓은 칼은 피해가 아주 작아 칼마다 적어도 1씩 더 들어갈 수 있다
-				assert_int(got[1]).override_failure_message("%s 모음 %.2f 거리 %.2f: %s" % [cs, c, k, got]).is_between(got[0], got[0] + (2 if c <= 0.0 else 0))
+				assert_int(got[1]).override_failure_message("%s 모음 %.2f 거리 %.2f: %s" % [cs, c, k, got]).is_equal(got[0])
+
+
+## 비스듬히 선 적도: 좌우 65도까지 5도 간격, 거리 열 칸. 중간에 줄 밖으로 빠졌다 드는 자리도 예전과 같다 (Codex: 덜 맞던 자리 3~7%).
+func test_damage_at_every_angle_is_kept() -> void:
+	for cs: Array in [[0, 0, 0], [2, 0, 0], [4, 4, 0], [4, 4, 4]]:
+		var got := []
+		var spots: Array[Vector2] = []
+		for s: BladeStormSkill in [_plain(), _storm().duplicate() as BladeStormSkill]:
+			s.radius *= 1.0 + 0.318 * cs[0]
+			s.extra_cuts = 3 * cs[1]
+			s.side_cuts = cs[2]
+			s.vfx_level = SkillRows.pack(1, cs[0], cs[1]) if cs[0] + cs[1] > 0 else 0
+			spots.clear()
+			enemies.clear()
+			for a in range(-65, 66, 5):
+				for k in range(1, 11):
+					spots.append(Vector2.UP.rotated(deg_to_rad(a)) * s.radius * k * 0.1)
+					_enemy_at(spots[-1])
+			s.cast(_far_ctx(), 1.0)
+			_seconds(s.cut_total(1.0) + 0.5, Vector2.ZERO)
+			got.append(enemies.map(func(e: Enemy) -> int: return _taken(e)))
+			for e: Enemy in enemies:
+				e.free()
+			enemies.clear()
+		var off := []
+		for i in spots.size():
+			if got[1][i] != got[0][i]:
+				off.append("%s %d→%d" % [spots[i].round(), got[0][i], got[1][i]])
+		assert_array(off).override_failure_message("%s: %d곳 %s" % [cs, off.size(), off.slice(0, 12)]).is_empty()
 
 
 func _far_ctx() -> SkillContext:

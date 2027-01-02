@@ -19,29 +19,29 @@ static func kept(en: Enemy, dmg: int, mults: Dictionary) -> int:
 	return roundi(dmg * was / en._damage_mult) if was > 0.0 and en._damage_mult > 0.0 else dmg
 
 
-## big = 완성의 한 방 (0이면 없음), cards = 넓게 장 수.
-static func start(ctx: SkillContext, s: SundialSkill, center: Vector2, mults: Dictionary, cards: int, big: int = 0) -> TickDelay:
+## big = 완성의 한 방 (0이면 없음), cards = 넓게 장 수, struck = 바늘에 정말 맞은 적 번호 (도는 동안 채워진다).
+static func start(ctx: SkillContext, s: SundialSkill, center: Vector2, mults: Dictionary, cards: int, big: int = 0, struck: Dictionary = {}) -> TickDelay:
 	if (cards <= 0 or s.break_share <= 0.0) and big <= 0 or s.vfx_impact == null:
 		return null
 	var gen := SundialForms.zone_of(ctx)
 	return TickDelay.after(ctx.world, s.vfx_impact.piece_sweep + s.break_after, func() -> void:
 		if JeongForms.alive(ctx) and SundialForms.zone_of(ctx) == gen:  # 쓰러지거나 구역을 넘긴 뒤에는 치지 않는다
-			strike(ctx, s, center, mults, cards, big))
+			strike(ctx, s, center, mults, cards, big, struck))
 
 
 ## 치는 적: 판 위의 모두. 완성의 한 방은 바늘의 몫을 옮긴 것이라, 바늘에 맞고 판 밖으로 나간 적도 받는다 (바늘처럼 쫓아간다, 걸어 나가 피하지 못하게).
-static func _hit_by(ctx: SkillContext, s: SundialSkill, center: Vector2, mults: Dictionary, big: int) -> Array[Enemy]:
+static func _hit_by(ctx: SkillContext, s: SundialSkill, center: Vector2, struck: Dictionary, big: int) -> Array[Enemy]:
 	var out: Array[Enemy] = []
 	out.assign(ctx.enemies_in_radius(center, s.radius))
 	if big > 0:
-		for id: int in mults:
+		for id: int in struck:
 			var en := instance_from_id(id) as Enemy if is_instance_id_valid(id) else null
 			if en and en.is_inside_tree() and not out.has(en):
 				out.append(en)
 	return out
 
 
-static func strike(ctx: SkillContext, s: SundialSkill, center: Vector2, mults: Dictionary, cards: int, big: int = 0) -> void:
+static func strike(ctx: SkillContext, s: SundialSkill, center: Vector2, mults: Dictionary, cards: int, big: int = 0, struck: Dictionary = {}) -> void:
 	var first := big <= 0
 	var was := ctx.origin
 	ctx.origin = center  # 튐과 젖힘도 판에서 바깥으로 (그사이 영웅이 내달렸어도)
@@ -50,7 +50,7 @@ static func strike(ctx: SkillContext, s: SundialSkill, center: Vector2, mults: D
 		Feedback.shake_to(s.finale_shake)
 		if Feedback.instance:
 			Feedback.instance.play(s.finale_sfx, 0.0)
-	for en in _hit_by(ctx, s, center, mults, big):
+	for en in _hit_by(ctx, s, center, struck, big):
 		var boss := CritterSwat.is_boss_tier(en)
 		if not en.health.is_alive() or en._damage_mult <= 0.0 or (boss and big <= 0):
 			continue

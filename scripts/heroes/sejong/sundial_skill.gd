@@ -105,10 +105,11 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 			all.append(en)
 			delays.append(hand_time(at, k, hands(), sweep))
 	var hits := hit_list()
-	var run := ctx.sweep(center, all, _striker(ctx, hits, mults), delays)
+	var struck := {}  # 바늘에 정말 맞은 적
+	var run := ctx.sweep(center, all, _striker(ctx, hits, mults, struck), delays)
 	run.announce_hits = targets.size()
 	SundialFx.start(ctx, self, center, targets, run)
-	SundialBreak.start(ctx, self, center, mults, SkillRows.wide_of(vfx_level) if SkillRows.packed(vfx_level) else 0, hits[-1])
+	SundialBreak.start(ctx, self, center, mults, SkillRows.wide_of(vfx_level) if SkillRows.packed(vfx_level) else 0, hits[-1], struck)
 	if SundialForms.picked(self):  # 변형은 완성에 더해진다 (메인 12-27)
 		SundialForms.start(ctx, self, center)
 	return run
@@ -151,18 +152,21 @@ func crowd_share(en: Enemy) -> float:
 
 
 ## 적마다 몇 번째 바늘인지 세어 hits의 그 몫으로 친다. 뒤 바늘은 발동 순간의 피해 배율을 지킨다.
-func _striker(ctx: SkillContext, hits: PackedInt32Array, mults: Dictionary) -> Callable:
+func _striker(ctx: SkillContext, hits: PackedInt32Array, mults: Dictionary, struck: Dictionary) -> Callable:
 	var seen := {}
 	return func(en: Enemy) -> bool:
 		var id := en.get_instance_id()
 		var k := int(seen.get(id, 0))
 		seen[id] = k + 1
 		var dmg := roundi(hits[k] * crowd_share(en))
-		if k == 0 or ctx.fx == null:
-			return ctx.hit(en, dmg if k == 0 else SundialBreak.kept(en, dmg, mults))
-		ctx.fx.number_scale = more_number
-		var ok := ctx.hit(en, SundialBreak.kept(en, dmg, mults))
-		ctx.fx.number_scale = 1.0
+		var before := en.health.current
+		if k > 0 and ctx.fx:
+			ctx.fx.number_scale = more_number
+		var ok := ctx.hit(en, dmg if k == 0 else SundialBreak.kept(en, dmg, mults))
+		if k > 0 and ctx.fx:
+			ctx.fx.number_scale = 1.0
+		if en.health.current < before:  # 무적으로 넘긴 바늘은 세지 않는다
+			struck[id] = true
 		return ok
 
 

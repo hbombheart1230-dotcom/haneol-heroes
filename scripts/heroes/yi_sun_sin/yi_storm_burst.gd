@@ -101,7 +101,8 @@ static func shares(s: BladeStormSkill, dmg: int, k: float, n: int) -> Vector3i:
 ## 잔 칼 n - 1개 가운데 k번째(0부터)의 몫: small짜리 pool번을 고르게 나눈다. 다 맞으면 합이 small × pool 그대로 (칼마다 반올림해 잃지 않는다).
 static func part(small: int, pool: int, k: int, n: int) -> int:
 	var sum := small * pool
-	return maxi(sum * (k + 1) / (n - 1) - sum * k / (n - 1), 1)
+	var m := n - 1
+	return (sum * (k + 1) + m - 1) / m - (sum * k + m - 1) / m  # 올림: 작은 합도 첫 칼부터 들어간다, 모자라면 0인 칼이 있다
 
 
 ## 잔 칼마다 졸병을 묶는 초: 묶음 사이 쉼과 막타 앞 쉼에도 풀리지 않게.

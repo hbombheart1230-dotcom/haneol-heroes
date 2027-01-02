@@ -18,6 +18,7 @@ var _sets: Array[Dictionary] = []
 var _last_size: Dictionary = {}
 ## 바늘 {data, pos, start, r, t, sweep, life}
 var _hands: Array[Dictionary] = []
+var _hands_was := 0  # 바로 앞 판의 바늘 수
 ## 눈금·번쩍임 빛 {pos, size, color, t, life, star}
 var _glints: Array[Dictionary] = []
 ## 4단계 표지 빛 (LookDecor.signature) — 눈금 빛과 상한을 따로 (세종 별 여러 번이 해시계 눈금을 밀어내지 않게)
@@ -147,7 +148,8 @@ func pieces(d: SkillVfxData, pos: Vector2, dir: Vector2, level: int, size: float
 		for i in hands_n:
 			_hands.append({"data": d, "pos": pos, "start": start + TAU * i / hands_n, "r": size * d.hand_length,
 				"t": 0.0, "sweep": maxf(d.piece_sweep, 0.01), "life": d.piece_sweep + stage.hand_linger})
-		_cap(_hands, maxi(stage.max_hands, hands_n * 2))  # 이어 쓴 앞 판의 바늘은 다 돌 때까지
+		_cap(_hands, maxi(stage.max_hands, hands_n + _hands_was))  # 이어 쓴 앞 판의 바늘은 다 돌 때까지
+		_hands_was = hands_n
 
 
 ## 눈금 하나 번쩍 (해시계 바늘이 지날 때, SweepRun.on_tick). i번째 / n개, 시작 방향 start.

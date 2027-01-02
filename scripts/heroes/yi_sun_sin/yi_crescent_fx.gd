@@ -222,27 +222,7 @@ static func touches_rows(s: BladeStormSkill, center: Vector2, dir: Vector2, n: i
 	for j in r:
 		if row_time(l, j, r, total, s) <= t + 0.001:
 			last = j
-	if last < 0:
-		return false
-	var first := maxi(last - l.keep_rows, 0)
-	var pts := PackedVector2Array([center])  # 띠의 뒤쪽 끝 = 영웅 (한 번 훑은 자리는 막타까지 칼바람 속, 12-28 메인)
-	for j in range(first, last + 1):
-		var p := _row(s, l, center, dir, j, r)
-		var bend: float = float(p[2]) * l.touch_k
-		if l.tex_stroke and j == last:  # 그림이 닿으면 맞는다: 그려진 초승달 앞끝(현 가운데 + 처짐)까지 (검토 12-28)
-			var chord: float = (p[0] as Vector2).distance_to(p[1]); var rc := YiStormStrokes.crescent_rc(0.0, chord)
-			bend = maxf(bend, chord * float(p[4]) if p.size() > 4 else rc * (1.0 - cos(asin(minf(chord * 0.5 / rc, 0.9)))))
-			pts.append_array(l.arc_front(p[0], p[1], dir * bend, p.size() > 4)); bend = 0.0  # 양끝은 뒤로 휜다: 그려진 호만큼만 (37)
-		var push := dir * (bend if j == last else (-float(p[2]) * l.touch_back if j == first else 0.0))
-		pts.append(p[0] + push)
-		pts.append(p[1] + push)
-	var hull := Geometry2D.convex_hull(pts)
-	if hull.size() < 4 or Geometry2D.is_point_in_polygon(pos, hull):
-		return hull.size() >= 4
-	for i in hull.size() - 1:
-		if Geometry2D.get_closest_point_to_segment(pos, hull[i], hull[i + 1]).distance_to(pos) <= body:
-			return true
-	return false
+	return last >= 0 and YiStormRows.in_hull(YiStormRows.row_hull(s, center, dir, r, last), pos, body)
 
 
 ## 막지 않고 남아 있다가 마르는 자료 (hold초 뒤 dry초).

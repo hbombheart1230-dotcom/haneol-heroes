@@ -143,7 +143,7 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 			if run.finished or not is_instance_valid(ctx.player) or ctx.player.is_dead():
 				return
 			if kk == n - 1:
-				_final(ctx, center, dir, last, c, pre)
+				_final(ctx, center, dir, last, cut_dmg.x, share, pre)
 				run.finish_in(span - total)
 			else:
 				run.hits += _cut(ctx, center, dir, kk, n, gap, cut_dmg.x, share)
@@ -214,20 +214,19 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, k: int, n: int, gap:
 	var hits := 0
 	ctx.blow_side = -1  # 보이는 획이 모두 오른쪽 → 왼쪽 (BladeStormFx._flurry_cut): 몸도 그쪽으로 거듭
 	var rows_mode := look != null and look.crescent != null and n > 2
-	var total := gap * (n - 1)
-	var t_now := cut_times(n, total)[k] if rows_mode else 0.0
 	for en in ctx.enemies_in_radius(center, radius):
 		var ep := en.global_position
 		if rows_mode:  # 12-28: 맞는 자리 = 보이는 줄들이 덮은 띠 + 몸 앞 row_near (칼마다)
 			var near := in_cone(center, dir, ep) and ep.distance_to(center) <= look.crescent.hit_dist(is_line())
-			if not near and not YiCrescentFx.touches_rows(self, center, dir, n, total, t_now, ep, SkillContext.edge_of(en)):
+			if not near and not share.touches(en, k):
 				if in_cone(center, dir, ep):
 					_hold(en, k, gap, n)  # 줄이 아직 닿지 않은 먼 적도 전처럼 묶는다 (걸어 나가 부채 밖으로 빠지지 않게)
 				continue  # 띠 밖 (아직 줄이 안 간 먼 적, 옆 적)
 		elif not in_cone(center, dir, ep):
 			continue
 		_hold(en, k, gap, n)
-		if ctx.hit(en, share.part(en, _vs(en, dmg), k), k == 0, HitReaction.Power.LIGHT):
+		var bite := share.part(en, _vs(en, dmg), k)
+		if bite > 0 and ctx.hit(en, bite, k == 0, HitReaction.Power.LIGHT):
 			BladeStormFx.tick(ctx, en, k, hits)
 			BladeStormFx.flash(self, en, k + hits)
 			hits += 1
@@ -261,14 +260,14 @@ func _hold(en: Enemy, k: int, gap: float, n: int) -> void:
 
 
 ## 마지막 큰 칼: 엇갈린 두 칼 + 크게 날림 + 큰 멈춤 한 번, 화면 안에서 부서지는 짧은 해일.
-func _final(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, c: float, pre := {}) -> void:
+func _final(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, small: int, share: YiStormShare, pre := {}) -> void:
 	ctx.blow_side = 0  # 엇갈린 두 칼: 곧게 뒤로
 	if is_line():  # 막타는 날아가는 초승달 (BladeLineFly.fire가 cast에서 미리 걸어 둠)
 		SkillMultiHit.finale(ctx)
 		return
 	var strike := func(en: Enemy) -> void:
 		ComboSteps.push_out(en, center, final_launch, final_knockback)
-		ctx.hit(en, maxi(roundi(_vs(en, maxi(dmg - int(pre.get(en.get_instance_id(), 0)), 1)) * YiFinalWave.side_k(self, en, center, dir)), 1), true)
+		ctx.hit(en, maxi(roundi(_vs(en, maxi(dmg - int(pre.get(en.get_instance_id(), 0)), 1)) * YiFinalWave.side_k(self, en, center, dir)), 1) + share.missed(en, _vs(en, small)), true)
 	if YiFinalWave.on(self):  # 가까이는 훑는 획이 지날 때, 그 너머는 흰 줄이 닿을 때
 		YiFinalWave.hits(self, ctx, center, dir, strike)
 	else:
