@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/acorn.png-49bbdc07094a4ab02745bae4b2a3235c.ct
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.92
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/siege.png-fca8895f7b8f22172ef41d71928ce8b6.ct
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.92
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
