@@ -2,14 +2,16 @@ class_name PhysicsCatchup
 extends Resource
 ## 밀린 물리 따라잡기 (끊김 12-13, 메인 결정 a): 한 프레임이 늦으면 다음 프레임에 물리를 몇 걸음까지 몰아 돌릴지 (Engine.max_physics_steps_per_frame).
 ## 엔진 기본 8이면 한 번 늦은 프레임이 8걸음 몰림 → 다시 늦음으로 번져 100~150ms 프레임이 2초까지 이어졌다 (S20 한산 1·2물결).
-## 4·3이면 그때 게임이 잠깐 느려지는 대신 끊김이 짧다. 12-18부터 3 (사용자 Fold 7 "조금 나은 거 같네", 12-20 확정).
+## 4·3이면 그때 게임이 잠깐 느려지는 대신 끊김이 짧다. 12-18부터 3, 40부터 2.
+## 2인 까닭 (S20 cap_1231: 초충도2·묵포도 네 판, 5초씩 3과 2를 번갈아): 적 14마리 넘게 몰릴 때 50ms+ 프레임이 분당 214 → 13,
+## 대신 그때 게임이 3~4% 더 느리게 흐른다 (빠르기 0.97 → 0.94). 적이 적을 때는 둘이 같다.
 ## 판 시작(MainWiring)에 넣는다. headless(시뮬·시험)와 빨리 돌리는 봇(초당 물리 ≠ 60)은 건드리지 않는다 — 봇이 스스로 정한 값을 지킨다.
 
 const PATH := "res://data/feel/physics_catchup.tres"
 const BASE_TICKS := 60
 
 ## 한 프레임에 몰아 돌릴 물리 걸음 최대.
-@export_range(1, 8) var max_steps: int = 3
+@export_range(1, 8) var max_steps: int = 2
 ## 깊은 멈춤(Engine.time_scale ≤ freeze_scale) 동안의 걸음 최대 (12-18 4타 끊김: S20 4타 명중 50ms+ 프레임의 절반이 멈춤 중 3걸음).
 ## 멈춤 중 한 걸음은 게임 시간 약 1.6ms만 나아가서 빼도 보이지 않는다. 0 = 끔.
 @export_range(0, 8) var freeze_steps: int = 2

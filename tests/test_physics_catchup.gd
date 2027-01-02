@@ -1,11 +1,11 @@
 extends GdUnitTestSuite
-## 밀린 물리 따라잡기 (PhysicsCatchup, 끊김 12-13): 파일 값 3 (12-18 사용자 Fold 7 "조금 나은 거 같네", 20.14부터), 시뮬·시험(headless)과 빨리 돌리는 봇은 엔진 값을 안 건드린다.
+## 밀린 물리 따라잡기 (PhysicsCatchup, 끊김 12-13): 파일 값 2 (40, S20 cap_1231 잰 값; 그 앞은 3), 시뮬·시험(headless)과 빨리 돌리는 봇은 엔진 값을 안 건드린다.
 ## 숫자는 데이터에서 읽는다 (기준 4절).
 
 
-func test_file_value_is_three() -> void:
+func test_file_value_is_two() -> void:
 	var d := load(PhysicsCatchup.PATH) as PhysicsCatchup
-	assert_int(d.max_steps).is_equal(3)
+	assert_int(d.max_steps).is_equal(2)
 	assert_int(d.max_steps).is_less(int(ProjectSettings.get_setting("physics/common/max_physics_steps_per_frame", 8)))
 
 
