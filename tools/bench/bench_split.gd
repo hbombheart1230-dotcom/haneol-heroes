@@ -2,16 +2,19 @@ extends RefCounted
 ## 끊김 측정용: 한 프레임의 시간을 나눠 잰다 (물리·_process·_draw·그리기 제출·나머지). 측정용 앱에서만 쓴다.
 ## 방법: 시각 표시를 이어 찍어, 앞 표시부터 지금까지를 한 칸에 더한다 (칸끼리 겹치지 않는다).
 ##  - SceneTree.physics_frame / process_frame, RenderingServer.frame_pre_draw / frame_post_draw
-##  - 감시 노드 셋 (우선순위 499·599·900): 노드를 '그 밖 < 적·전투(500) < 효과·투사체(600)' 차례로 돌게 해 사이를 잰다
+##  - 감시 노드 넷 (우선순위 -1000·499·599·900): 노드를 '그 밖 < 적·전투(500) < 효과·투사체(600)' 차례로 돌게 해 사이를 잰다
 ##  - 모든 CanvasItem의 draw 신호. 4.7은 신호를 _draw보다 **먼저** 낸다(2026-12-03 시험): 신호부터 다음 표시까지가 그 항목 몫.
 ##    그래서 내 연결을 다른 draw 연결(신호로 그리는 층)보다 앞에 둔다. 묶음 끝은 첫 신호 때 걸어 둔 미룬 호출이 닫는다.
+##  - bot = 자동 플레이의 생각 (physics_frame 신호, 노드들보다 먼저). 사람이 하는 판에는 없는 시간이라 따로 뺀다: 대장전에서 한 걸음에 10~15ms로
+##    튀어 게임이 느린 것처럼 보였다 (S20, 01-03)
 ## 한계: 엔진 Control(글 칸 등)의 자체 그리기는 신호 앞이라 앞 항목에 섞인다. 우선순위를 바꾸므로 도는 차례가 조금 다르다.
 
-const COLS := "t_s,ms,alive,died,spawned,boss,steps,ph_other,ph_combat,ph_shot,ph_server,pr_other,pr_combat,pr_fx,flush," \
+const COLS := "t_s,ms,alive,died,spawned,boss,steps,bot,ph_other,ph_combat,ph_shot,ph_server,pr_other,pr_combat,pr_fx,flush," \
 	+ "draw_combat,draw_fx,draw_ui,draw_world,draw_hero,render,rest,rcpu,rgpu,draws,objects,prims,nodes,fx_rec,impacts,kill_rec"
-const PHASES := ["ph_other", "ph_combat", "ph_shot", "ph_server", "pr_other", "pr_combat", "pr_fx", "flush",
+const PHASES := ["bot", "ph_other", "ph_combat", "ph_shot", "ph_server", "pr_other", "pr_combat", "pr_fx", "flush",
 	"draw_combat", "draw_fx", "draw_ui", "draw_world", "draw_hero", "render", "rest"]
 const CROWD := 12
+const PRIO_FIRST := -1000
 const PRIO_COMBAT := 500
 const PRIO_LATE := 600
 const SHOTS := ["projectile", "enemy_arrow", "damage_zone", "orbit_glyphs", "ground_patch", "summon_critter", "wave_rake"]
@@ -43,12 +46,12 @@ class Sentinel extends Node:
 
 func _init(tree: SceneTree) -> void:
 	_tree = tree
-	for i in 3:
+	for i in 4:
 		var s := Sentinel.new()
 		s.split = self
 		s.index = i
 		s.process_mode = Node.PROCESS_MODE_ALWAYS
-		s.process_priority = [PRIO_COMBAT - 1, PRIO_LATE - 1, 900][i]
+		s.process_priority = [PRIO_COMBAT - 1, PRIO_LATE - 1, 900, PRIO_FIRST][i]
 		s.process_physics_priority = s.process_priority
 		tree.root.add_child.call_deferred(s)
 	tree.node_added.connect(_on_node_added)
@@ -96,10 +99,10 @@ func _tail() -> String:
 
 func sentinel(index: int, physics: bool) -> void:
 	if physics:
-		_mark(["ph_other", "ph_combat", "ph_shot"][index])
+		_mark(["ph_other", "ph_combat", "ph_shot", "bot"][index])
 		if index == 2:
 			_in = "phys"
-	else:
+	elif index < 3:
 		_mark(["pr_other", "pr_combat", "pr_fx"][index])
 		if index == 2:
 			_in = "flush"

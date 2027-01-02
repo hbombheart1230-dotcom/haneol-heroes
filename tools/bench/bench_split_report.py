@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 CROWD, CALM = 12, 6
-SCRIPT = [("물리: 그 밖(영웅·판)", ["ph_other"]), ("물리: 적·전투", ["ph_combat"]), ("물리: 투사체·장판", ["ph_shot"]),
+SCRIPT = [("물리: 봇의 생각(사람 판에는 없음)", ["bot"]), ("물리: 그 밖(영웅·판)", ["ph_other"]), ("물리: 적·전투", ["ph_combat"]), ("물리: 투사체·장판", ["ph_shot"]),
           ("물리: 서버·뒷정리", ["ph_server"]), ("_process: 그 밖", ["pr_other"]), ("_process: 적·전투", ["pr_combat"]),
           ("_process: 효과", ["pr_fx"]), ("미룬 호출·트윈", ["flush"]), ("_draw: 효과", ["draw_fx"]),
           ("_draw: 적·전투", ["draw_combat"]), ("_draw: 세계(막대·바닥)", ["draw_world"]), ("_draw: 화면 글·단추", ["draw_ui"]),
@@ -27,7 +27,7 @@ def load(folder: Path):
 
 
 def mean(rows, keys):
-    return sum(sum(r[k] for k in keys) for r in rows) / max(len(rows), 1)
+    return sum(sum(r[k] for k in keys if k in r) for r in rows) / max(len(rows), 1)
 
 
 def report(folder: Path) -> str:
@@ -45,7 +45,7 @@ def report(folder: Path) -> str:
 
     md.append("| 프레임 수 | " + " | ".join(str(len(g)) for _, g in groups) + " | |")
     line("프레임 길이", ["ms"])
-    line("스크립트·물리 합 (아래 13칸)", [k for _, ks in SCRIPT for k in ks])
+    line("스크립트·물리 합 (아래 14칸)", [k for _, ks in SCRIPT for k in ks])
     for name, keys in SCRIPT:
         line(name, keys)
     for name, keys in WAIT:
