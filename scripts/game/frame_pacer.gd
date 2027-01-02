@@ -91,7 +91,7 @@ func _ready() -> void:
 	if _clock == null:
 		_clock = VsyncClock.new()
 		if not _clock.open():
-			summary = "off (화면 시각을 못 받음)"
+			summary = "off (no vsync clock)"
 	RenderingServer.frame_post_draw.connect(_on_drawn)
 
 
@@ -127,7 +127,7 @@ func _engage(on: bool) -> void:
 		_on = on
 		if not on:
 			_pace.reset()
-		FrameCap.events.append("%.1fs 간격 %s" % [Time.get_ticks_msec() / 1000.0, "맞춤" if on else "끔"])
+		FrameCap.events.append("%.1fs pace %s" % [Time.get_ticks_msec() / 1000.0, "on" if on else "off"])
 	if FrameCap.is_on():
 		Engine.max_fps = FrameCap.data().cap + (FrameCap.data().pace_spare_fps if on else 0)
 	summary = "%s per=%d shown=%d late=%d" % ["on" if on else "off", _pace.per_frame, _shown, _late]
