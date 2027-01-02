@@ -73,3 +73,12 @@ func test_prop_textures_use_etc2_with_mipmaps() -> void:
 		assert_bool(p["mips"]).override_failure_message("%s: 밉맵 꺼짐" % f).is_true()
 		assert_bool(p["hq"]).override_failure_message("%s: 휴대폰 ETC2 아님" % f).is_false()
 	assert_int(n).is_equal(8)
+
+
+## 소품은 화면에서 작다 (창 한 자루가 수백 픽셀): 가로세로 1024까지만 (용량 2027-01-02, 33MB → 6MB. 게임 화면 크기로 견줘 차이 48dB 이상).
+func test_prop_textures_are_capped() -> void:
+	for f in DirAccess.get_files_at(LIVE3D.path_join("props")):
+		if f.ends_with(".jpg.import"):
+			var cfg := ConfigFile.new()
+			assert_int(cfg.load(LIVE3D.path_join("props").path_join(f))).is_equal(OK)
+			assert_int(int(cfg.get_value("params", "process/size_limit", 0))).override_failure_message("%s: 1024로 줄이지 않음" % f).is_equal(1024)
