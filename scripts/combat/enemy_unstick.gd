@@ -15,23 +15,6 @@ var _pocket_t: float = 0.0
 var _pocket_from := Vector2.INF
 ## 옮긴 횟수 (시험·탐침).
 var moved: int = 0
-var _owed := 0.0  # 늦은 틀의 둘째 걸음부터 미뤄 둔 시간 (step)
-
-
-## 걸음마다: 늦은 틀의 둘째 걸음(생각을 다시 하지 않은 걸음, fresh false)은 시간만 모으고 다음 걸음에 한꺼번에 센다.
-## 옮길 때가 다 된 걸음은 미루지 않는다: 한 걸음 늦추면 그새 공격을 시작해 옮김이 통째로 취소될 수 있다. 틀당 한 걸음이면 (제때 도는 폰·시뮬·시험) tick 그대로.
-func step(e: Enemy, delta: float, wanted: Vector2, fresh: bool) -> void:
-	_owed += delta
-	if fresh or _due():
-		var d := _owed
-		_owed = 0.0
-		tick(e, d, wanted)
-
-
-## 미뤄 둔 시간까지 더하면 옮길 때가 되나.
-func _due() -> bool:
-	var ai := Enemy.ai_data()
-	return _t + _owed >= ai.unstick_secs or (_pocket_t > 0.0 and _pocket_t + _owed >= minf(ai.pocket_secs, ai.unstick_secs))
 
 
 ## Enemy._physics_process에서 move_and_slide 뒤: wanted = 이번 틱 가려던 속도 (밀림 빼고).

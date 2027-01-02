@@ -320,7 +320,7 @@ func _physics_process(delta: float) -> void:
 	if busy:
 		TellDrift.note(self, global_position - was, plan * delta)
 	EnemySteer.note_obstacle(self)
-	unstick.step(self, delta, want, think or hopped)
+	unstick.tick(self, delta, want)
 	if _flash > 0.0:
 		_flash = maxf(_flash - delta, 0.0)
 		queue_redraw()
