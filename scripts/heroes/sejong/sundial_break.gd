@@ -29,6 +29,18 @@ static func start(ctx: SkillContext, s: SundialSkill, center: Vector2, mults: Di
 			strike(ctx, s, center, mults, cards, big))
 
 
+## 치는 적: 판 위의 모두. 완성의 한 방은 바늘의 몫을 옮긴 것이라, 바늘에 맞고 판 밖으로 나간 적도 받는다 (바늘처럼 쫓아간다, 걸어 나가 피하지 못하게).
+static func _hit_by(ctx: SkillContext, s: SundialSkill, center: Vector2, mults: Dictionary, big: int) -> Array[Enemy]:
+	var out: Array[Enemy] = []
+	out.assign(ctx.enemies_in_radius(center, s.radius))
+	if big > 0:
+		for id: int in mults:
+			var en := instance_from_id(id) as Enemy if is_instance_id_valid(id) else null
+			if en and en.is_inside_tree() and not out.has(en):
+				out.append(en)
+	return out
+
+
 static func strike(ctx: SkillContext, s: SundialSkill, center: Vector2, mults: Dictionary, cards: int, big: int = 0) -> void:
 	var first := big <= 0
 	var was := ctx.origin
@@ -38,11 +50,11 @@ static func strike(ctx: SkillContext, s: SundialSkill, center: Vector2, mults: D
 		Feedback.shake_to(s.finale_shake)
 		if Feedback.instance:
 			Feedback.instance.play(s.finale_sfx, 0.0)
-	for en in ctx.enemies_in_radius(center, s.radius):
+	for en in _hit_by(ctx, s, center, mults, big):
 		var boss := CritterSwat.is_boss_tier(en)
 		if not en.health.is_alive() or en._damage_mult <= 0.0 or (boss and big <= 0):
 			continue
-		var dmg := roundi(big * s.crowd_share(en) + (0.0 if boss else s.damage * s.break_share * cards))
+		var dmg := roundi(big * s.crowd_share(en) + (0.0 if boss or en.global_position.distance_to(center) > s.radius + SkillContext.edge_of(en) else s.damage * s.break_share * cards))  # 넓게의 몫은 판 위에서만
 		if not ctx.hit(en, maxi(kept(en, dmg, mults), 1), false):
 			continue
 		if en.reaction and not boss:  # 날리지 않고 제자리에서 크게 움찔: 가둔 떼를 유성·성좌진으로 이어 치기 좋은 것이 해시계의 맛

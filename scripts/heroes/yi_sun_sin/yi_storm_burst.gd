@@ -90,7 +90,7 @@ static func swings(d: YiStormBurstData, s: BladeStormSkill, room: float) -> int:
 
 
 ## [잔 칼 하나, 큰 칼, 잔 칼 수]의 피해 셈: 늘 예전 칼 수로. 칼 수가 늘면 한 칼 피해는 그대로 (패 v4 '잔칼'이 정말 한 번 더 맞게), 큰 칼은 원래 몫 그대로 (12-25 검토).
-## 환영검기는 이 잔 칼 피해의 합을 적마다 제 칼 수로 나눠 친다 (part).
+## 환영검기는 이 잔 칼 피해의 합을 적마다 제 칼 수로 나눠 친다 (YiStormShare).
 static func shares(s: BladeStormSkill, dmg: int, k: float, n: int) -> Vector3i:
 	var more := maxi(s.extra_cuts, 0)
 	var old := n - more if of(s) == null else maxi(roundi(lerpf(s.cuts.x, s.cuts.y, k)), 2)
@@ -98,10 +98,16 @@ static func shares(s: BladeStormSkill, dmg: int, k: float, n: int) -> Vector3i:
 	return Vector3i(small, maxi(dmg - small * (old - 1), 1), old - 1 + more)
 
 
-## 잔 칼 k번째(0부터, 잔 칼 n - 1개)의 몫: small짜리 pool번을 고르게 나눈다. 다 맞으면 합이 small × pool 그대로 (칼마다 반올림해 잃지 않는다).
+## 잔 칼 n - 1개 가운데 k번째(0부터)의 몫: small짜리 pool번을 고르게 나눈다. 다 맞으면 합이 small × pool 그대로 (칼마다 반올림해 잃지 않는다).
 static func part(small: int, pool: int, k: int, n: int) -> int:
 	var sum := small * pool
 	return maxi(sum * (k + 1) / (n - 1) - sum * k / (n - 1), 1)
+
+
+## 잔 칼마다 졸병을 묶는 초: 묶음 사이 쉼과 막타 앞 쉼에도 풀리지 않게.
+static func hold(s: BladeStormSkill, gap: float, n: int) -> float:
+	var d := of(s)
+	return maxf(gap * s.hold_gaps, maxf(d.rest, d.last_rest) * gap * (n - 1) + d.hold_more) if d else gap * s.hold_gaps
 
 
 ## 몸 동작 자료를 빠르게 (막타 당김은 그대로).

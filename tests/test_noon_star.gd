@@ -78,6 +78,9 @@ func test_later_hands_look_again() -> void:
 		enemies[0].global_position = run.center + Vector2(100, 0)
 		_spin(run, run.sweep * 0.3)
 		assert_bool(run.foe_found).is_equal(more > 0)
+		if more > 0:  # 빛은 그때 정오에 선 바늘의 자리에서 떠난다
+			var noon := Vector2.from_angle(run.start + run.way * PI)
+			assert_float((run.fx.rim(run.fx._go) - run.center).normalized().dot(noon)).is_greater(0.95)
 		run.cancel()
 
 

@@ -80,6 +80,38 @@ func test_break_hits_each_foe_on_the_plate_once_after_the_turn() -> void:
 			assert_float(e.reaction._k).is_equal_approx(plain.reaction._k * s.break_flinch, 0.001)
 
 
+## 완성의 한 방은 바늘의 몫을 옮긴 것: 바늘에 맞고 판 밖으로 걸어 나간 대장도 받아, 한 적이 받는 합이 그대로다. 넓게의 몫은 판 위에서만.
+func test_the_finale_follows_whoever_the_hands_hit() -> void:
+	for walks: bool in [false, true]:
+		var c := _ctx()
+		var s := c.player.hero.kit.counter as SundialSkill
+		c.skill = s
+		s.vfx_level = SkillRows.pack(2, 3, 3)
+		s.more_sweeps = 3
+		s.finale_share = 0.45
+		var boss := _soldier(Vector2(40, 0), "boss_general")
+		var foe := _soldier(Vector2(-40, 0))
+		var run := s.cast(c, 0.0)
+		for i in ceili((s.vfx_impact.piece_sweep + 0.02) / DT):
+			run.tick(DT)
+			await get_tree().physics_frame
+		if walks:
+			boss.global_position = Vector2(s.radius + 400.0, 0)
+			foe.global_position = Vector2(-s.radius - 400.0, 0)
+		for i in 20:
+			await get_tree().physics_frame
+		var sum := 0
+		var crowd := 0
+		for hit in s.hit_list():
+			sum += hit
+			crowd += roundi(hit * s.crowd_share(foe))
+		assert_int(99999 - boss.health.current).override_failure_message("걸어 나감 %s" % walks).is_equal(sum)
+		if walks:
+			assert_int(99999 - foe.health.current).is_equal(crowd)
+		else:
+			assert_int(99999 - foe.health.current).is_greater(crowd)
+
+
 ## 진짜로 쓰면: 가운데(겨눈) 적이 바늘에 맞아 반격 배율이 풀려도, 깨지는 한 방은 누른 순간의 배율로 온다.
 func test_cast_keeps_the_press_mult_for_the_aimed_foe() -> void:
 	var c := _ctx()

@@ -147,7 +147,7 @@ func pieces(d: SkillVfxData, pos: Vector2, dir: Vector2, level: int, size: float
 		for i in hands_n:
 			_hands.append({"data": d, "pos": pos, "start": start + TAU * i / hands_n, "r": size * d.hand_length,
 				"t": 0.0, "sweep": maxf(d.piece_sweep, 0.01), "life": d.piece_sweep + stage.hand_linger})
-		_cap(_hands, maxi(stage.max_hands, hands_n))
+		_cap(_hands, maxi(stage.max_hands, hands_n * 2))  # 이어 쓴 앞 판의 바늘은 다 돌 때까지
 
 
 ## 눈금 하나 번쩍 (해시계 바늘이 지날 때, SweepRun.on_tick). i번째 / n개, 시작 방향 start.

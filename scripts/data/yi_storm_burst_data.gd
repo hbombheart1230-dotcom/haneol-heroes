@@ -14,6 +14,8 @@ extends Resource
 ## 묶음 사이 쉼, 막타 앞 쉼: 막타 때에 대한 몫.
 @export var rest: float = 0.0778
 @export var last_rest: float = 0.1222
+## 졸병이 쉼보다 이만큼 더 묶인다 (초).
+@export var hold_more: float = 0.04
 ## 모은 칸(한 칸·두 칸·다 모음)마다 초승달 수. 많이 장은 잔 칼 셋마다 하나 더.
 @export var rows: PackedInt32Array = PackedInt32Array([4, 6, 9])
 @export_group("검기")

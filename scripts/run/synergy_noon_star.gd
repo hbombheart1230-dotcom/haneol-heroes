@@ -175,6 +175,8 @@ class NoonRun extends SkillRun:
 		if noon_at(_looks) >= sweep:
 			_fade()
 			finished = true
+		elif is_instance_valid(fx):
+			fx.start -= way * TAU / hands  # 빛은 다음에 정오에 설 바늘로 옮겨 탄다: 늘 그 바늘에서 떠난다
 		return finished
 
 	## i번째로 보는 때 (초): 첫 바늘이 반 바퀴를 돈 때, 그 뒤로는 다음 바늘이 그 자리에 설 때마다.

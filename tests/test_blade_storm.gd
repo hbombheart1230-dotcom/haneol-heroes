@@ -167,7 +167,7 @@ func _finish_keeps_the_sum(burst: bool) -> void:
 	assert_int(_taken(near) - before[0]).is_greater_equal(part)  # 가까운 적은 스치는 획의 몫을 받는다 (12-27: 먼 적은 줄이 닿는 때부터 맞아 잔 칼 몫이 달라진다)
 	_run(l.pre_lead + 0.1)
 	assert_int(_taken(near)).is_equal(sum[0])  # 정면 적: 옆 칼은 안 닿고, 합은 그대로
-	assert_int(_taken(far)).is_between(sum[1], roundi(sum[1] * (1.45 if burst else 1.0)))  # 환영검기: 완성의 넓은 초승달이 먼 적에 먼저 닿아 잔 칼을 덜 놓친다
+	assert_int(_taken(far)).is_equal(sum[1])
 
 
 ## 다 모은 막타의 몫 (BladeStormSkill.cast와 같은 셈).

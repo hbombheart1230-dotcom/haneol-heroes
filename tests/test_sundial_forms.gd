@@ -190,6 +190,18 @@ func test_a_turning_shade_ends_with_the_zone() -> void:
 	assert_bool(r.fx.is_queued_for_deletion()).is_true()
 
 
+## 이미 떠난 멎은 바늘도 구역을 넘기면 꽂히지 않고 사라진다 (새 구역의 적을 치지 않는다).
+func test_a_flying_needle_ends_with_the_zone() -> void:
+	spawner = auto_free(EnemySpawner.new())
+	var r := _finish(&"sundial_stab", [[Vector2(40, 0), BOSS]])
+	_run(r.fx, 0.1)
+	spawner.zone_gen += 1
+	_run(r.fx, 2.0)
+	assert_array(_hits(r)).is_equal([0])
+	assert_bool(r.fx.landed).is_false()
+	assert_bool(r.fx.is_queued_for_deletion()).is_true()
+
+
 ## 그림자가 이미 지나간 자리로 걸어 들어온 적은 맞지 않고, 아직 안 지난 자리의 적은 맞는다.
 func test_turn_does_not_hit_where_it_has_already_passed() -> void:
 	var r := _finish(&"sundial_turn", [[Vector2(900, 0), SOLDIER], [Vector2(901, 0), SOLDIER]])

@@ -82,6 +82,51 @@ func test_total_damage_is_kept() -> void:
 					assert_int(sums[1]).override_failure_message("많이 %d 모음 %.1f 피해 %d ×%.2f" % [many, c, dmg, vs]).is_equal(sums[0])
 
 
+## 거리마다 적 하나가 받는 피해 = 예전 박자와 같다: 초승달이 먼 적에게 늦게 닿아도 덜 맞지 않는다 (Codex: 400px -28%, 750px -30%).
+func test_damage_by_distance_is_kept() -> void:
+	for cs: Array in [[0, 0, 0], [2, 0, 0], [4, 0, 0], [0, 4, 0], [4, 4, 0], [4, 4, 4]]:  # [넓게, 많이, 옆 칼]
+		for c: float in [0.0, 0.34, 1.0]:
+			for k: float in [0.2, 0.45, 0.7, 0.85, 0.97]:
+				var got := [_plain(), _storm().duplicate() as BladeStormSkill].map(func(s: BladeStormSkill) -> int:
+					s.radius *= 1.0 + 0.318 * cs[0]
+					s.extra_cuts = 3 * cs[1]
+					s.side_cuts = cs[2]
+					s.vfx_level = SkillRows.pack(1, cs[0], cs[1]) if cs[0] + cs[1] > 0 else 0
+					enemies.clear()
+					var e := _enemy_at(Vector2(0, -s.radius * k))
+					s.cast(_far_ctx(), c)
+					_seconds(s.cut_total(c) + 0.5, Vector2.ZERO)
+					var lost := _taken(e)
+					e.free()
+					enemies.clear()
+					return lost)
+				# 바로 놓은 칼은 피해가 아주 작아 칼마다 적어도 1씩 더 들어갈 수 있다
+				assert_int(got[1]).override_failure_message("%s 모음 %.2f 거리 %.2f: %s" % [cs, c, k, got]).is_between(got[0], got[0] + (2 if c <= 0.0 else 0))
+
+
+func _far_ctx() -> SkillContext:
+	var x := SkillContext.new()
+	x.player = player
+	x.world = self
+	x.projectile_scene = PROJECTILE_SCENE
+	x.hit_stop_enabled = false
+	x.enemy_source = func() -> Array: return enemies
+	return x
+
+
+## 졸병은 묶음 사이 쉼과 막타 앞 쉼에도 풀리지 않는다.
+func test_soldiers_stay_held_through_the_rests() -> void:
+	var s := _storm().duplicate() as BladeStormSkill
+	for many in [0, 4]:
+		s.extra_cuts = 3 * many
+		for c: float in [0.34, 1.0]:
+			var n := s.cut_count(c)
+			var total := YiFinalWave.hit_total(s, s.cut_total(c))
+			var at := s.cut_times(n, total)
+			for i in range(1, n):
+				assert_float(YiStormBurst.hold(s, total / (n - 1), n)).is_greater(at[i] - at[i - 1] + DT)
+
+
 ## 몸이 실제로 휘두르는 수 = 정한 수: 많이 넷이어도 막타 앞에서 먼저 멎지 않는다 (영웅과 그림자 같은 길).
 func test_the_body_swings_as_many_times_as_planned() -> void:
 	var s := _storm().duplicate() as BladeStormSkill
