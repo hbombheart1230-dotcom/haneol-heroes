@@ -47,6 +47,27 @@ func _ticks(fb: Feedback, n: int) -> float:
 	return _peak(fb)
 
 
+## 내리꽂힌 n명이 함께 땅에 닿음 (광개토 띄워서 패기).
+func _slams(fb: Feedback, n: int) -> float:
+	fb.trauma = 0.0
+	fb._kick = Vector2.ZERO
+	for i in n:
+		var en: Enemy = auto_free(load("res://scenes/enemy.tscn").instantiate())
+		add_child(en)
+		en.global_position = Vector2(100 + 40 * i, 0)
+		auto_free(AirSlamFx.on_land(en))
+	return _peak(fb)
+
+
+func test_slam_landing_does_not_stack() -> void:
+	var fb := _fb()
+	var one := _slams(fb, 1)
+	var five := _slams(fb, 5)
+	print("[slam-shake] 1명 %.2fpx, 5명 %.2fpx" % [one, five])
+	assert_float(one).is_between(0.5, MAX_PX)
+	assert_float(five).is_equal_approx(one, 0.01)
+
+
 func test_crit_moves_the_screen_a_little() -> void:
 	var fb := _fb()
 	var got := {"heavy": _heavy(fb), "skill1": _skill_hits(fb, 1, 80), "skill5": _skill_hits(fb, 5, 80), "skill15": _skill_hits(fb, 15, 80),
