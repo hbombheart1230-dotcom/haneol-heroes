@@ -248,13 +248,13 @@ static func fills_slam(fx: EnemyFxSet, d: EnemyAttackData) -> bool:
 	return on(fx) and d != null and d.kind == EnemyAttackData.Kind.SLAM and d.impact_vfx == null
 
 
-## 대장 제 띠 획 (BossElementSet.own_band): 제 원소를 가진 벌의 돌진·찌르기만 (빌린 무대 원소·돌진 칸이 있는 돌진은 null).
+## 대장 제 띠 획 (BossElementSet.own_band): 제 원소를 가진 벌의 돌진·찌르기만 (빌린 무대 원소는 null, 돌진은 charge_band가 먼저).
 static func own_band(fx: EnemyFxSet, d: EnemyAttackData) -> ElementStrokeData:
 	if fx == null or fx.element == null or d == null or d.length <= 1.0:
 		return null
-	if (d.kind == EnemyAttackData.Kind.THRUST and fx.element.own_band_thrust) or (d.kind == EnemyAttackData.Kind.CHARGE and fx.element.charge == null):
-		return fx.element.own_band
-	return null
+	if d.kind == EnemyAttackData.Kind.CHARGE:
+		return fx.element.charge_band if fx.element.charge_band or fx.element.charge else fx.element.own_band
+	return fx.element.own_band if d.kind == EnemyAttackData.Kind.THRUST and fx.element.own_band_thrust else null
 
 
 ## 대장 제 비스듬한 띠의 붓 획 (BossElementSet.band_brush, 33). 빌린 무대 원소는 null.

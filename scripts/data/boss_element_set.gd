@@ -40,6 +40,8 @@ extends Resource
 @export var own_band: ElementStrokeData
 ## 끄면 own_band를 돌진에만 쓴다 (죽림공: 낫 움켜잡기 찌르기는 제 그림이 있음).
 @export var own_band_thrust: bool = true
+## 돌진이 지나간 길의 한 획 (40): 있으면 꼬인 줄(charge)·길 그림·자국 원 대신 이 획 하나가 띠를 채운다. null = 예전대로.
+@export var charge_band: ElementStrokeData
 ## 붙잡아 던지기(BossGrabView)로 손을 뻗은 띠의 한 획 (39): 맞든 빗나가든 닿은 자리가 보이게. null = 안 그음.
 @export var grab_band: ElementStrokeData
 ## 켜면 own_band를 긋는 기술도 띠 끝의 맞닿음 그림을 함께 그린다 (시마즈: 칼 획 끝에 불, 37). 끄면 획만.
